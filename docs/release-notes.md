@@ -26,3 +26,9 @@ Features:
 Features:
 
 * `first-person-movement`: Party movement with collision on terrain and in indoor maps
+
+## 0.6.0 (2026-12-11)
+
+Features:
+
+* `object-collision`: Collision boxes for placed models and monsters

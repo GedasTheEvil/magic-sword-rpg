@@ -1,12 +1,12 @@
 # Collision boxes for placed models and monsters
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs [first-person-movement](solved/first-person-movement.feature.md) first.
+Status: solved 2026-12-11 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs [first-person-movement](first-person-movement.feature.md) first.
 
 ## Idea
 
 The user's word (2026-12-11, after the map-outdoor play): walking into a tree or a monster, the party goes around it,
 not through it. Small things are low enough to jump over. A collision box per object, as decided in
-[design.md](../design.md#movement) (Blocking).
+[design.md](../../design.md#movement) (Blocking).
 
 ## Plan
 
