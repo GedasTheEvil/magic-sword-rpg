@@ -2,9 +2,10 @@
 # screen (plan party-create). Each follows the creation rule: its class's tier 1 row (classes.tsv), the attributes
 # within their ranges and the bonus points, skills: two picked from the class's list (the two fixed come with it).
 # sex: male or female; portrait: media/textures/portraits/<portrait>.png (plan party-ui: placeholders until plan portraits).
-# items: what each starts with in the grid (plan inventory-screen), item ids, each at its first free cell.
+# items: what each starts with in the grid (plan inventory-screen), each at its first free cell: an item id, or
+# id+enchantment(=amount) for a magic one, found unidentified (plan unidentified-items: Egle identifies the ring).
 name	sex	class	portrait	might	intellect	personality	endurance	accuracy	speed	skills	items
 Darius	male	warrior	warrior_male	25	7	7	22	17	12	shield bodybuilding	sword plate_armour knights_plate leather_armour
 Ruta	female	herbalist	herbalist_female	9	17	17	15	13	15	body foraging	dagger chanterelle bilberry potion_healing
-Gintaras	male	seer	seer_male	9	9	25	15	11	15	mind meditation	mace amulet
-Egle	female	witch	witch_female	7	25	12	13	10	17	air meditation	staff ring_gem potion_might
+Gintaras	male	seer	seer_male	9	9	25	15	11	15	mind meditation	mace amulet+of_health=7
+Egle	female	witch	witch_female	7	25	12	13	10	17	air identify_item	staff ring_gem+of_might=3 potion_might

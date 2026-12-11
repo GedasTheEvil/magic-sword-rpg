@@ -25,7 +25,7 @@ bool InventoryGrid::fits(int x, int y, ItemCells cells) const {
 	return std::ranges::none_of(placed, [&](const PlacedItem& p) { return overlaps(p, x, y, cells); });
 }
 
-bool InventoryGrid::place(const std::string& item, int x, int y, ItemCells cells) {
+bool InventoryGrid::place(const Item& item, int x, int y, ItemCells cells) {
 	if (!fits(x, y, cells))
 		return false;
 	placed.push_back({item, x, y, cells});
@@ -41,6 +41,11 @@ std::optional<std::pair<int, int>> InventoryGrid::freeCell(ItemCells cells) cons
 }
 
 const PlacedItem* InventoryGrid::at(int x, int y) const {
+	const auto it = std::ranges::find_if(placed, [&](const PlacedItem& p) { return overlaps(p, x, y, {}); });
+	return it == placed.end() ? nullptr : &*it;
+}
+
+PlacedItem* InventoryGrid::at(int x, int y) {
 	const auto it = std::ranges::find_if(placed, [&](const PlacedItem& p) { return overlaps(p, x, y, {}); });
 	return it == placed.end() ? nullptr : &*it;
 }

@@ -299,18 +299,18 @@ TEST_CASE("equipping: the skill known, the slot and the slots it covers free") {
 	CHECK(canEquip(items, c, item("sword"), at(Slot::OffHand)) == EquipCheck::WrongSlot);
 	CHECK(canEquip(items, c, item("spear"), at(Slot::MainHand)) == EquipCheck::SkillMissing);
 	CHECK(canEquip(items, c, item("plate"), at(Slot::Body)) == EquipCheck::SkillMissing);
-	CHECK(equip(items, c, item("shield"), at(Slot::OffHand)) == EquipCheck::Ok);
+	CHECK(equip(items, c, Item{"shield"}, at(Slot::OffHand)) == EquipCheck::Ok);
 	CHECK(canEquip(items, c, item("greatsword"), at(Slot::MainHand)) == EquipCheck::SlotTaken); // the shield
-	CHECK(unequip(items, c, at(Slot::OffHand)) == "shield");
-	CHECK(equip(items, c, item("greatsword"), at(Slot::MainHand)) == EquipCheck::Ok);
+	CHECK(unequip(items, c, at(Slot::OffHand)).id == "shield");
+	CHECK(equip(items, c, Item{"greatsword"}, at(Slot::MainHand)) == EquipCheck::Ok);
 	CHECK(coveredBy(items, c, at(Slot::OffHand)) == at(Slot::MainHand));
 	CHECK(canEquip(items, c, item("shield"), at(Slot::OffHand)) == EquipCheck::SlotTaken);
-	CHECK(unequip(items, c, at(Slot::OffHand)) == "greatsword"); // taken off by the hand it covers
+	CHECK(unequip(items, c, at(Slot::OffHand)).id == "greatsword"); // taken off by the hand it covers
 	CHECK(c.doll[static_cast<size_t>(at(Slot::MainHand))].empty());
-	CHECK(equip(items, c, item("boots"), at(Slot::Feet)) == EquipCheck::Ok);
+	CHECK(equip(items, c, Item{"boots"}, at(Slot::Feet)) == EquipCheck::Ok);
 	CHECK(canEquip(items, c, item("leather_boots"), at(Slot::Body)) == EquipCheck::SlotTaken); // the feet
 	for (int r = 0; r < RING_SLOTS; r++)
-		CHECK(equip(items, c, item("ring"), at(Slot::Ring) + r) == EquipCheck::Ok);
+		CHECK(equip(items, c, Item{"ring"}, at(Slot::Ring) + r) == EquipCheck::Ok);
 	CHECK(canEquip(items, c, item("ring"), at(Slot::Ring)) == EquipCheck::SlotTaken);
 	CHECK(canEquip(items, c, item("ring"), DOLL_POSITIONS) == EquipCheck::WrongSlot);
 }
@@ -336,7 +336,7 @@ TEST_CASE("equipping: an item's rank needs the skill at that rank or above (plan
 
 TEST_CASE("the inventory grid: an item fits inside, over no other; moves between characters") {
 	InventoryGrid a, b;
-	CHECK(a.place("spear", 0, 0, {1, 5}));
+	CHECK(a.place(Item{"spear"}, 0, 0, {1, 5}));
 	CHECK_FALSE(a.fits(0, 4, {2, 2})); // over the spear
 	CHECK(a.fits(1, 4, {2, 2}));
 	CHECK_FALSE(a.fits(GRID_WIDTH - 1, 0, {2, 1})); // out on the right
@@ -344,21 +344,21 @@ TEST_CASE("the inventory grid: an item fits inside, over no other; moves between
 	CHECK_FALSE(a.fits(-1, 0, {1, 1}));
 	CHECK(a.freeCell({2, 2}) == std::pair{1, 0});
 	REQUIRE(a.at(0, 3) != nullptr);
-	CHECK(a.at(0, 3)->item == "spear");
+	CHECK(a.at(0, 3)->item.id == "spear");
 	CHECK(a.at(1, 3) == nullptr);
 	CHECK(moveItem(a, 0, 2, b, std::pair{3, 1}));
 	CHECK(a.items().empty());
 	REQUIRE(b.at(3, 5) != nullptr);
-	CHECK(b.at(3, 5)->item == "spear");
-	CHECK(b.place("armour", 4, 0, {2, 3}));
+	CHECK(b.at(3, 5)->item.id == "spear");
+	CHECK(b.place(Item{"armour"}, 4, 0, {2, 3}));
 	CHECK_FALSE(moveItem(b, 3, 1, b, std::pair{4, 2})); // over the armour: stays
-	CHECK(b.at(3, 1)->item == "spear");
+	CHECK(b.at(3, 1)->item.id == "spear");
 	CHECK_FALSE(moveItem(a, 0, 0, b)); // nothing there
 	InventoryGrid full;
 	for (int x = 0; x < GRID_WIDTH; x++)
-		full.place("pole", x, 0, {1, GRID_HEIGHT});
+		full.place(Item{"pole"}, x, 0, {1, GRID_HEIGHT});
 	CHECK_FALSE(moveItem(b, 4, 0, full)); // no room: stays
-	CHECK(b.at(4, 0)->item == "armour");
+	CHECK(b.at(4, 0)->item.id == "armour");
 }
 
 TEST_CASE("the shipped party tables load, the default party follows the creation rule") {

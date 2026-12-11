@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <format>
+#include <limits>
 #include <utility>
 
 // --- Health, mana, conditions ---
@@ -195,17 +196,18 @@ void giveStartingItems(
 	MapErrors fileErrors(tablesDir + "/party_default.tsv");
 	for (size_t i = 0; i < party.members.size() && i < partyTables.defaultParty.size(); i++) {
 		const CreationChoice& choice = partyTables.defaultParty[i];
-		for (const std::string& id : choice.items) {
-			const ItemRow* item = tables.item(id);
-			if (item == nullptr) {
-				fileErrors.add(choice.line, "items: no item '" + id + "' (content/tables/items/)");
+		for (const std::string& text : choice.items) {
+			std::string why;
+			const std::optional<Item> item = parseItem(tables, text, why);
+			if (!item) {
+				fileErrors.add(choice.line, "items: " + why);
 				continue;
 			}
-			const ItemCells cells = itemCellsOf(*item, mediaDir);
+			const ItemCells cells = itemCellsOf(*tables.item(item->id), mediaDir);
 			InventoryGrid& grid = party.members[i].inventory;
 			const std::optional<std::pair<int, int>> at = grid.freeCell(cells);
-			if (!at || !grid.place(id, at->first, at->second, cells))
-				fileErrors.add(choice.line, "items: no room for '" + id + "' in " + choice.name + "'s grid");
+			if (!at || !grid.place(*item, at->first, at->second, cells))
+				fileErrors.add(choice.line, "items: no room for '" + text + "' in " + choice.name + "'s grid");
 		}
 	}
 	errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
@@ -216,8 +218,8 @@ void giveStartingItems(
 namespace {
 
 const ItemRow* itemAt(const Tables& tables, const Character& c, int position) {
-	const std::string& id = c.doll[static_cast<size_t>(position)];
-	return id.empty() ? nullptr : tables.item(id);
+	const Item& item = c.doll[static_cast<size_t>(position)];
+	return item.empty() ? nullptr : tables.item(item.id);
 }
 
 // The doll position of a covered slot (not a ring's: an item covers no ring).
@@ -257,18 +259,75 @@ EquipCheck canEquip(const Tables& tables, const Character& c, const ItemRow& ite
 	return EquipCheck::Ok;
 }
 
-EquipCheck equip(const Tables& tables, Character& c, const ItemRow& item, int position) {
-	const EquipCheck check = canEquip(tables, c, item, position);
+EquipCheck equip(const Tables& tables, Character& c, const Item& item, int position) {
+	const ItemRow* row = tables.item(item.id);
+	if (row == nullptr)
+		return EquipCheck::NotWorn;
+	const EquipCheck check = canEquip(tables, c, *row, position);
 	if (check == EquipCheck::Ok)
-		c.doll[static_cast<size_t>(position)] = item.id;
+		c.doll[static_cast<size_t>(position)] = item;
 	return check;
 }
 
-std::string unequip(const Tables& tables, Character& c, int position) {
+Item unequip(const Tables& tables, Character& c, int position) {
 	const int at = coveredBy(tables, c, position);
 	if (at < 0)
 		return {};
 	return std::exchange(c.doll[static_cast<size_t>(at)], {});
+}
+
+// --- Identifying ---
+
+int identifyPower(SkillLevel known) {
+	if (known.level < 1)
+		return 0;
+	if (known.rank == Rank::Grandmaster)
+		return std::numeric_limits<int>::max();
+	return known.level * (static_cast<int>(known.rank) + 1);
+}
+
+IdentifyCheck canIdentify(const Tables& tables, const Character& c, const Item& item) {
+	if (item.identified)
+		return IdentifyCheck::Known;
+	const SkillLevel known = c.skill(Skill::IdentifyItem);
+	if (known.level < 1)
+		return IdentifyCheck::NoSkill;
+	return identifyPower(known) >= identifyDifficulty(tables, item) ? IdentifyCheck::Ok : IdentifyCheck::TooHard;
+}
+
+IdentifyCheck identify(const Tables& tables, Character& c, Item& item) {
+	const IdentifyCheck check = canIdentify(tables, c, item);
+	if (check == IdentifyCheck::Ok)
+		item.identified = true;
+	return check;
+}
+
+std::string identifyText(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const Character& c,
+	const Item& item,
+	IdentifyCheck check
+) {
+	const std::string& skill = partyTables.skill(Skill::IdentifyItem).name;
+	switch (check) {
+	case IdentifyCheck::Ok:
+		return std::format("{} identifies the {}", c.name, itemName(tables, item));
+	case IdentifyCheck::Known:
+		return {};
+	case IdentifyCheck::NoSkill:
+		return std::format("{} has no {} skill", c.name, skill);
+	case IdentifyCheck::TooHard:
+		return std::format(
+			"The {} needs {} {}: {} has {}",
+			itemName(tables, item),
+			skill,
+			identifyDifficulty(tables, item),
+			c.name,
+			identifyPower(c.skill(Skill::IdentifyItem))
+		);
+	}
+	return {};
 }
 
 // --- The dump ---

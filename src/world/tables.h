@@ -120,6 +120,8 @@ struct TextureRow {
 
 // --- Items ---
 
+constexpr int MAX_TREASURE_LEVEL = 6; // MM's treasure levels: the range an enchantment rolls at
+
 enum class ItemKind : std::uint8_t { Melee, Ranged, Armour, Jewellery, Reagent, Potion, Quest, Book, Misc };
 constexpr int ITEM_KINDS = 9;
 // The files in content/tables/items/, by ItemKind.
@@ -201,6 +203,9 @@ struct ItemRow {
 	std::string model; // media/models/items/<model>.md3 (lying in the world); empty: none yet
 	std::string texture; // media/textures/items/<texture>.png; default: the model's
 	int value = 0; // gold
+	// The Identify item power it needs (plan unidentified-items): 0 known when found; above 0 found unidentified
+	// (potions). An enchanted item is found unidentified whatever this says (src/rules/item.h).
+	int identify = 0;
 	// Worn and wielded items (melee, ranged, armour, jewellery).
 	std::optional<Slot> slot;
 	std::vector<Slot> covers; // every slot it takes, its own first; nothing else goes in them
@@ -267,8 +272,6 @@ constexpr std::array<const char*, 18> EFFECT_NAMES = {
 	"damage_earth"
 };
 [[nodiscard]] bool weaponOnly(Effect effect);
-
-constexpr int MAX_TREASURE_LEVEL = 6; // MM's treasure levels: the range an enchantment rolls at
 
 struct EnchantmentRow {
 	std::string id, name; // name: the suffix ("of Fire")

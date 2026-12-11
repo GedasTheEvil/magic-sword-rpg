@@ -101,7 +101,8 @@ void checkFamilies(const std::vector<MonsterRow>& rows, MapErrors& errors) {
 
 // --- Items ---
 
-constexpr TsvColumn COMMON[] = {{"id", true}, {"name", true}, {"picture"}, {"model"}, {"texture"}, {"value"}};
+constexpr TsvColumn COMMON[] =
+	{{"id", true}, {"name", true}, {"picture"}, {"model"}, {"texture"}, {"value"}, {"identify"}};
 constexpr TsvColumn WEAPON[] = {{"skill", true}, {"rank"}, {"damage", true}, {"attack"}, {"doll_offset"}};
 constexpr TsvColumn MELEE[] = {{"two_handed"}};
 constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill", true}, {"rank"}, {"armour"}, {"doll_offset"}};
@@ -415,6 +416,7 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 		if (item.model.empty() && !item.texture.empty())
 			r.error("texture", "without a model");
 		item.value = r.integer("value", 0, 1000000, 0);
+		item.identify = r.integer("identify", 0, MAX_TREASURE_LEVEL, 0);
 		readWorn(r, item);
 		if (kind == ItemKind::Book) {
 			item.text = r.id("text");

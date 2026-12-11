@@ -41,7 +41,7 @@ dollRect(const CharacterScreenLayout& layout, int position, ItemCells cells, int
 
 // An item the pointer holds, taken out of where it was (put back there when its drop is refused).
 struct HeldItem {
-	std::string item; // its id
+	Item item;
 	ItemCells cells;
 	int grabX = 0, grabY = 0; // the cell of it the pointer took, from its top left
 	int member = 0; // the character it came from...
@@ -105,12 +105,31 @@ void putBack(Party& party, const HeldItem& held);
 	const Tables& tables,
 	const PartyTables& partyTables,
 	const Character& c,
-	const ItemRow& item,
+	const Item& item,
 	int position,
 	EquipCheck check
 );
-// An item's tooltip: its name, its numbers, the skill it needs and the rank (plan item-skill-ranks), its value.
-[[nodiscard]] std::string itemText(const PartyTables& partyTables, const ItemRow& item);
+// An item's tooltip: its name, its numbers, its enchantment, the skill it needs and the rank (plan item-skill-ranks),
+// its value. An unidentified one (plan unidentified-items): "Unknown ring", its plain numbers, that its magic is off
+// and how to identify it, no value.
+[[nodiscard]] std::string itemText(const Tables& tables, const PartyTables& partyTables, const Item& item);
+
+// --- Identifying (plan unidentified-items) ---
+
+// The item under (x, y) in the character's grid or on its doll; none where there is none.
+[[nodiscard]] Item*
+itemAt(Party& party, int member, const Tables& tables, const CharacterScreenLayout& layout, float x, float y);
+// A right-click on an item: the character tries to identify it (identify, character.h). The message line's text
+// (identifyText); empty where there is no item or it is known.
+std::string identifyAt(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	Party& party,
+	int member,
+	const CharacterScreenLayout& layout,
+	float x,
+	float y
+);
 // A slot's words: "main hand", "body".
 [[nodiscard]] std::string slotText(Slot slot);
 

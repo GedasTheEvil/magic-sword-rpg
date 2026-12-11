@@ -34,6 +34,16 @@ void CharacterView::itemPicture(const ItemRow& item, const Rect& r, float alpha)
 		ui::field(r, alpha);
 }
 
+void CharacterView::unknownMark(const Rect& r) {
+	const float side = 2.2f;
+	const Rect mark = {r.x + r.w - side - 0.2f, r.y + r.h - side - 0.2f, side, side};
+	ui::field(mark, 1.f);
+	ui::strokeRect(mark, ui::WOOD_LIGHT, 1.f, 1.f);
+	ui::beginText();
+	ui::textCenteredIn(small_, mark, "?", ui::ORNAMENT_RED, 1.f);
+	ui::beginShapes();
+}
+
 void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY, int now) {
 	ui::ensureScreenFonts(title_, heading_, body_, small_, 6.f, fontGeneration_);
 	glDisable(GL_DEPTH_TEST);
@@ -74,7 +84,7 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY, in
 
 	// The dragged item last, over everything: the cell it was taken by under the pointer.
 	if (frame.held != nullptr && frame.pointer)
-		if (const ItemRow* item = frame.tables->item(frame.held->item)) {
+		if (const ItemRow* item = frame.tables->item(frame.held->item.id)) {
 			const float cell = layout.cell;
 			const ItemCells cells = frame.held->cells;
 			const float w = static_cast<float>(cells.w) * cell, h = static_cast<float>(cells.h) * cell;
@@ -92,7 +102,7 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
 	ui::field(layout.doll, 1.f, ui::LINEN_SHADE);
 	ui::strokeRect(layout.doll, ui::WOOD, 1.f, 1.5f);
-	const ItemRow* held = frame.held != nullptr ? tables.item(frame.held->item) : nullptr;
+	const ItemRow* held = frame.held != nullptr ? tables.item(frame.held->item.id) : nullptr;
 	// While an item is dragged over the doll, the well it would go to shows; red when it would be refused.
 	int target = -1;
 	bool fits = false;
@@ -113,11 +123,14 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 		}
 	}
 	for (int p = 0; p < DOLL_POSITIONS; p++) {
-		const std::string& id = c.doll[static_cast<size_t>(p)];
-		const ItemRow* item = id.empty() ? nullptr : tables.item(id);
+		const Item& on = c.doll[static_cast<size_t>(p)];
+		const ItemRow* item = on.empty() ? nullptr : tables.item(on.id);
 		if (item == nullptr)
 			continue;
-		itemPicture(*item, dollRect(layout, p, picture(*item).cells, item->dollX, item->dollY));
+		const Rect r = dollRect(layout, p, picture(*item).cells, item->dollX, item->dollY);
+		itemPicture(*item, r);
+		if (!on.identified)
+			unknownMark(r);
 	}
 	if (target >= 0) {
 		const Rect& well = layout.wells[static_cast<size_t>(target)];
@@ -153,8 +166,10 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 		const bool hovered = frame.pointer && frame.held == nullptr && r.contains(frame.x, frame.y);
 		if (hovered)
 			ui::fillRect(r, ui::LINEN_HOVER, ui::LINEN_HOVER, 1.f);
-		if (const ItemRow* item = tables.item(p.item))
+		if (const ItemRow* item = tables.item(p.item.id))
 			itemPicture(*item, r);
+		if (!p.item.identified)
+			unknownMark(r);
 	}
 	ui::strokeRect(g, ui::WOOD, 1.f, 1.5f);
 }
@@ -164,14 +179,15 @@ void CharacterView::hoverTooltip(const CharacterViewFrame& frame, const Characte
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
 	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, frame.x, frame.y)) {
 		if (const PlacedItem* p = c.inventory.at(cell->first, cell->second))
-			if (const ItemRow* item = tables.item(p->item))
-				ui::tooltip(gridRect(layout, p->x, p->y, p->cells), itemText(*frame.partyTables, *item));
+			ui::tooltip(gridRect(layout, p->x, p->y, p->cells), itemText(tables, *frame.partyTables, p->item));
 		return;
 	}
 	const int well = wellAt(layout, frame.x, frame.y);
 	const int by = coveredBy(tables, c, well);
 	if (by < 0)
 		return;
-	if (const ItemRow* item = tables.item(c.doll[static_cast<size_t>(by)]))
-		ui::tooltip(layout.wells[static_cast<size_t>(well)], itemText(*frame.partyTables, *item));
+	ui::tooltip(
+		layout.wells[static_cast<size_t>(well)],
+		itemText(tables, *frame.partyTables, c.doll[static_cast<size_t>(by)])
+	);
 }

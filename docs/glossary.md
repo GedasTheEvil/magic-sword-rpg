@@ -93,6 +93,10 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | inventory picture | | an item's one flat picture, in the grid and on the doll; its grid cells from its pixel size (64 a cell) | `media/textures/inventory/`, `itemCells`, `tools/item_pictures.py` |
 | enchantment | | MM's random bonus on a base item ("Sword of Fire"): applies to weapons, worn items or any | `EnchantmentRow`, `content/tables/enchantments.tsv` |
 | treasure level | | MM's 1 to 6: the range an enchantment rolls at | `MAX_TREASURE_LEVEL` |
+| item (instance) | | one item the party has: its row's id, the enchantment on it and its amount, whether identified; saved as it is | `Item`, `rules/item.h` |
+| unidentified item | Unknown sword | an item found with an enchantment, or whose row's `identify` is above 0 (potions): named "Unknown" and its type, its magic off until identified (plan unidentified-items) | `Item::identified`, `unknownName`, `activeEnchantment` |
+| identify difficulty | | the Identify item power an item needs: the larger of its row's `identify` and its enchantment's lowest treasure level | `identifyDifficulty` |
+| identify power | | the Identify item skill's level times its rank's factor (normal 1, expert 2, master 3); grandmaster: anything | `identifyPower`, `canIdentify` |
 | dice | | `3d4`, `2d6+1` or a plain number, in the tables' damage and amount cells | `Dice`, `parseDice` |
 | unidentified item | Unknown sword | an item not yet identified: "Unknown" and its type (plan unidentified-items) | |
 

@@ -45,6 +45,8 @@ class CharacterView {
 	void doll(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	void grid(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	void itemPicture(const ItemRow& item, const ui::Rect& r, float alpha = 1.f);
+	// The "?" in the top right corner of an unidentified item (plan unidentified-items).
+	void unknownMark(const ui::Rect& r);
 	void hoverTooltip(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 };
 

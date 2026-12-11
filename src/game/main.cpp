@@ -28,7 +28,8 @@
 // Shift runs, Space jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
 // (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), 1 to 4 select a
 // character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (plan
-// inventory-screen: drag items in the grid, onto the doll, onto a portrait), C opens the spellbook (or its button; plan
+// inventory-screen: drag items in the grid, onto the doll, onto a portrait; a right-click identifies one, plan
+// unidentified-items), C opens the spellbook (or its button; plan
 // party-ui), Escape closes them, else quits.
 
 #include "character_view.h"
@@ -878,6 +879,15 @@ int main(int argc, char* argv[]) {
 				looking = false;
 				closeScreen(); // the free look has no pointer
 				SDL_SetWindowRelativeMouseMode(window.window, cam.freeLook);
+			} else if (!cam.freeLook && screen >= 0 && !held && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+					   event.button.button == SDL_BUTTON_RIGHT) {
+				// On the character's screen: a right-click on an item identifies it (plan unidentified-items).
+				float x = 0.f, y = 0.f;
+				screenPoint(event.button.x, event.button.y, x, y);
+				ui::hideTooltip();
+				if (const std::string text = identifyAt(tables, *partyTables, party, screen, screenLayout, x, y);
+					!text.empty())
+					ui::message(text);
 			} else if (!cam.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
 					   event.button.button == SDL_BUTTON_RIGHT)
 				looking = SDL_SetWindowRelativeMouseMode(window.window, true);

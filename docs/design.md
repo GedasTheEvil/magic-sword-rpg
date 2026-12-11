@@ -257,6 +257,20 @@ The pictures are `media/textures/inventory/<id>.png`, 64 pixels a grid cell, ren
 **Enchantments**, MM's random bonuses on a base item ("Long sword of Fire"): one table; each applies to weapons, worn
 items (armour and jewellery: the protections) or any.
 
+**Unidentified items** (plan unidentified-items, 2026-12-11). An item the party has is its row, the enchantment on it
+(with its rolled amount) and whether it is identified (`Item`, `src/rules/item.h`: plain values, saved as they are).
+Found unidentified: every enchanted item, and a row whose `identify` column is above 0 (potions; plain gear is known).
+Until identified it shows as "Unknown" and its type (a weapon's skill, armour's slot, ring, amulet, potion: "Unknown
+ring") with a `?` mark on its picture; its plain numbers (damage, armour) work, its magic does not, and its value is
+hidden. Identifying: the Identify item skill, MM's way. An item needs a power (its difficulty): the larger of its row's
+`identify` and its enchantment's lowest treasure level (1 to 6); a character's power is the skill's level times its
+rank's factor (normal 1, expert 2, master 3), grandmaster identifies anything. A right-click on an item on the
+character's screen: that character tries; a refusal says what it needs ("The Unknown potion needs Identify item 2:
+Egle has 1"). Once identified, it stays so. Later (their plans): picking an item up in the world tries the best
+identifier in the party; shops identify for a fee; a scroll or spell may identify one. Shop price (the shops' plan,
+MM's "sold cheap"): a shop buys an unidentified item for its base row's sale price alone, no enchantment factor, and
+halved; an identified one at its value (`itemValue`: the row's value times the enchantment's price factor).
+
 ## Monsters
 
 Tables (plan data-tables): one row per tier, MM's families of three (`rat`, `rat_giant`, `rat_plague`); ids stay

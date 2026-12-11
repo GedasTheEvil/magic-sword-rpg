@@ -1,6 +1,7 @@
 #ifndef INVENTORY_H
 #define INVENTORY_H
 
+#include "item.h"
 #include "../world/tables.h"
 #include <optional>
 #include <string>
@@ -22,7 +23,7 @@ struct ItemCells {
 [[nodiscard]] ItemCells itemCellsOf(const ItemRow& item, const std::string& mediaDir);
 
 struct PlacedItem {
-	std::string item; // its id
+	Item item;
 	int x = 0, y = 0; // the top left cell
 	ItemCells cells;
 };
@@ -32,12 +33,13 @@ class InventoryGrid {
 	// Whether an item of `cells` fits with its top left at (x, y): inside the grid, over no other item.
 	[[nodiscard]] bool fits(int x, int y, ItemCells cells) const;
 	// Puts it there if it fits.
-	bool place(const std::string& item, int x, int y, ItemCells cells);
+	bool place(const Item& item, int x, int y, ItemCells cells);
 	// The first cell it fits at, row by row from the top left (MM's auto-placing of a picked up item).
 	[[nodiscard]] std::optional<std::pair<int, int>> freeCell(ItemCells cells) const;
 	// Takes out the item that covers (x, y).
 	std::optional<PlacedItem> take(int x, int y);
 	[[nodiscard]] const PlacedItem* at(int x, int y) const;
+	[[nodiscard]] PlacedItem* at(int x, int y);
 	[[nodiscard]] const std::vector<PlacedItem>& items() const { return placed; }
 
   private:

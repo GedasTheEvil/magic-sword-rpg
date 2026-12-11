@@ -123,10 +123,10 @@ std::optional<HeldItem> pickUp(
 	const int position = coveredBy(tables, c, well);
 	if (position < 0)
 		return std::nullopt;
-	std::string id = unequip(tables, c, position);
-	const ItemRow* row = tables.item(id);
+	Item item = unequip(tables, c, position);
+	const ItemRow* row = tables.item(item.id);
 	const ItemCells cells = row != nullptr ? itemCellsOf(*row, mediaDir) : ItemCells{};
-	return HeldItem{std::move(id), cells, cells.w / 2, cells.h / 2, member, std::nullopt, position};
+	return HeldItem{std::move(item), cells, cells.w / 2, cells.h / 2, member, std::nullopt, position};
 }
 
 int dollPositionFor(const Tables& tables, const Character& c, const ItemRow& item, int well) {
@@ -156,7 +156,7 @@ DropTarget dropTarget(
 	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, x, y))
 		return {.on = DropOn::Grid, .x = cell->first - held.grabX, .y = cell->second - held.grabY};
 	if (layout.doll.contains(x, y)) {
-		const ItemRow* item = tables.item(held.item);
+		const ItemRow* item = tables.item(held.item.id);
 		const int position = item != nullptr ? dollPositionFor(tables, shown, *item, wellAt(layout, x, y)) : -1;
 		return {.on = DropOn::Doll, .position = position};
 	}
@@ -179,8 +179,8 @@ std::string drop(
 	const HeldItem& held,
 	const DropTarget& target
 ) {
-	const ItemRow* item = tables.item(held.item);
-	const std::string name = item != nullptr ? item->name : held.item;
+	const ItemRow* item = tables.item(held.item.id);
+	const std::string name = itemName(tables, held.item);
 	std::string refused;
 	switch (target.on) {
 	case DropOn::Nowhere:
@@ -194,10 +194,10 @@ std::string drop(
 		Character& c = party.members[static_cast<size_t>(shown)];
 		if (item == nullptr)
 			break;
-		const EquipCheck check = equip(tables, c, *item, target.position);
+		const EquipCheck check = equip(tables, c, held.item, target.position);
 		if (check == EquipCheck::Ok)
 			return {};
-		refused = equipRefusal(tables, partyTables, c, *item, target.position, check);
+		refused = equipRefusal(tables, partyTables, c, held.item, target.position, check);
 		break;
 	}
 	case DropOn::Portrait: {
@@ -225,24 +225,29 @@ std::string equipRefusal(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	const Character& c,
-	const ItemRow& item,
+	const Item& held,
 	int position,
 	EquipCheck check
 ) {
+	const ItemRow* row = tables.item(held.id);
+	if (row == nullptr || check == EquipCheck::Ok)
+		return {};
+	const ItemRow& item = *row;
+	const std::string name = itemName(tables, held); // "Unknown ring" until identified
 	const auto rankName = [&](Rank r) { return partyTables.rankName[static_cast<size_t>(r)]; };
 	switch (check) {
 	case EquipCheck::Ok:
 		return {};
 	case EquipCheck::NotWorn:
-		return std::format("{} cannot be worn", item.name);
+		return std::format("{} cannot be worn", name);
 	case EquipCheck::WrongSlot:
-		return std::format("The {} goes on the {}", item.name, item.slot ? slotText(*item.slot) : "doll");
+		return std::format("The {} goes on the {}", name, item.slot ? slotText(*item.slot) : "doll");
 	case EquipCheck::SkillMissing:
 		return std::format("{} has no {} skill", c.name, partyTables.skill(item.skill).name);
 	case EquipCheck::RankTooLow:
 		return std::format(
 			"The {} needs {} at {}: {} is at {}",
-			item.name,
+			name,
 			partyTables.skill(item.skill).name,
 			rankName(item.rank),
 			c.name,
@@ -263,8 +268,12 @@ std::string equipRefusal(
 	return {};
 }
 
-std::string itemText(const PartyTables& partyTables, const ItemRow& item) {
-	std::string text = item.name;
+std::string itemText(const Tables& tables, const PartyTables& partyTables, const Item& held) {
+	const ItemRow* row = tables.item(held.id);
+	if (row == nullptr)
+		return held.id;
+	const ItemRow& item = *row;
+	std::string text = itemName(tables, held);
 	if (item.damage.count > 0) {
 		text += "\nDamage " + diceText(item.damage);
 		if (item.attack != 0)
@@ -274,6 +283,8 @@ std::string itemText(const PartyTables& partyTables, const ItemRow& item) {
 	}
 	if (item.armour > 0)
 		text += std::format("\nArmour {}", item.armour);
+	if (const EnchantmentRow* e = activeEnchantment(tables, held))
+		text += "\n" + enchantmentText(*e, held.amount);
 	if (item.slot)
 		text += "\nWorn on the " + slotText(*item.slot);
 	if (item.skill != Skill::None) {
@@ -281,7 +292,42 @@ std::string itemText(const PartyTables& partyTables, const ItemRow& item) {
 		if (item.rank != Rank::Normal)
 			text += " at " + partyTables.rankName[static_cast<size_t>(item.rank)];
 	}
-	if (item.value > 0)
-		text += std::format("\nValue {} gold", item.value);
+	if (!held.identified)
+		text += std::format(
+			"\nNot identified: its magic does not work\nRight-click to identify ({} {})",
+			partyTables.skill(Skill::IdentifyItem).name,
+			identifyDifficulty(tables, held)
+		);
+	else if (const int value = itemValue(tables, held); value > 0)
+		text += std::format("\nValue {} gold", value);
 	return text;
+}
+
+// --- Identifying ---
+
+Item* itemAt(Party& party, int member, const Tables& tables, const CharacterScreenLayout& layout, float x, float y) {
+	Character& c = party.members[static_cast<size_t>(member)];
+	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, x, y)) {
+		PlacedItem* placed = c.inventory.at(cell->first, cell->second);
+		return placed != nullptr ? &placed->item : nullptr;
+	}
+	const int position = coveredBy(tables, c, wellAt(layout, x, y));
+	return position >= 0 ? &c.doll[static_cast<size_t>(position)] : nullptr;
+}
+
+std::string identifyAt(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	Party& party,
+	int member,
+	const CharacterScreenLayout& layout,
+	float x,
+	float y
+) {
+	Item* item = itemAt(party, member, tables, layout, x, y);
+	if (item == nullptr)
+		return {};
+	Character& c = party.members[static_cast<size_t>(member)];
+	const IdentifyCheck check = identify(tables, c, *item);
+	return identifyText(tables, partyTables, c, *item, check);
 }

@@ -15,6 +15,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Characters and the party: health and mana, conditions, skill ranks, the creation rule, equipping, `--party-dump` (`Character`, `Party`, `createCharacter`, `canEquip`) | `rules/character.*`, `game/main.cpp` |
 | Inventory grid: fitting, placing, moving items between characters (`InventoryGrid`, `moveItem`) | `rules/inventory.*` |
 | Character screen (inventory screen): paper doll wells, grid, drag and drop, equip refusal messages, item tooltip, starting items, `--character`, `--skill` (`characterScreen`, `pickUp`, `drop`, `equipRefusal`, `itemText`, `CharacterView`, `giveStartingItems`) | `rules/character_screen.*`, `game/character_view.*`, `game/main.cpp`, `rules/character.*` |
+| Unidentified items: the item instance (`Item`: id, enchantment, amount, identified), "Unknown" names, magic off until identified, the identify difficulty and power, a right-click identifies, the `?` mark, `id+enchantment=amount` in party_default.tsv (`foundItem`, `itemName`, `activeEnchantment`, `parseItem`, `identify`, `identifyAt`) | `rules/item.*`, `rules/character.*`, `rules/character_screen.*`, `game/character_view.*` |
 | Table check of every table, map and named file (`bin/tablecheck`, in `make check`) | `tools/tablecheck/tablecheck.cpp` |
 | A table aligned in the terminal (`tools/table.py show FILE`) | `tools/table.py` |
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |

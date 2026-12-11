@@ -39,7 +39,7 @@ struct Character {
 	int health = 0, healthMax = 0, mana = 0, manaMax = 0;
 	std::bitset<CONDITIONS> conditions; // Good is none set
 	std::array<int, MAGIC_SCHOOLS> resist{}; // the class's; gear and spells add (their plans)
-	std::array<std::string, DOLL_POSITIONS> doll; // the item id at its own position; a covered one stays empty
+	std::array<Item, DOLL_POSITIONS> doll; // the item at its own position; a covered one stays empty
 	InventoryGrid inventory;
 
 	[[nodiscard]] int attribute(Attribute a) const { return attributes[static_cast<size_t>(a)]; }
@@ -119,13 +119,35 @@ enum class EquipCheck : std::uint8_t { Ok, NotWorn, WrongSlot, SkillMissing, Ran
 // Whether `item` goes on the doll at `position`: a worn item, its slot that position's, its skill known at the item's
 // rank or above (plan item-skill-ranks), every slot it covers free (a two-handed weapon takes the off hand too).
 [[nodiscard]] EquipCheck canEquip(const Tables& tables, const Character& c, const ItemRow& item, int position);
-// Puts it on if canEquip allows it.
-EquipCheck equip(const Tables& tables, Character& c, const ItemRow& item, int position);
+// Puts it on if canEquip allows it (for its row).
+EquipCheck equip(const Tables& tables, Character& c, const Item& item, int position);
 // The position of the item covering `position` (itself, or the main hand for a two-handed weapon's off hand); -1:
 // free.
 [[nodiscard]] int coveredBy(const Tables& tables, const Character& c, int position);
-// Takes off the item covering `position`: its id, empty when there is none.
-std::string unequip(const Tables& tables, Character& c, int position);
+// Takes off the item covering `position`: empty when there is none.
+Item unequip(const Tables& tables, Character& c, int position);
+
+// --- Identifying (plan unidentified-items) ---
+
+// The Identify item power of a skill: its level times its rank's factor (normal 1, expert 2, master 3), MM's;
+// grandmaster identifies anything. 0 when not known.
+[[nodiscard]] int identifyPower(SkillLevel known);
+
+enum class IdentifyCheck : std::uint8_t { Ok, Known, NoSkill, TooHard };
+// Whether the character can identify the item: unidentified, its Identify item power at the item's difficulty
+// (identifyDifficulty, item.h) or above.
+[[nodiscard]] IdentifyCheck canIdentify(const Tables& tables, const Character& c, const Item& item);
+// Identifies it if canIdentify allows it.
+IdentifyCheck identify(const Tables& tables, Character& c, Item& item);
+// The message line's text: "Egle identifies the Gem ring of Might", "Darius has no Identify item skill", "The Unknown
+// potion needs Identify item 2: Egle has 1"; empty for Known.
+[[nodiscard]] std::string identifyText(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const Character& c,
+	const Item& item,
+	IdentifyCheck check
+);
 
 // The party as text: per character the class, attributes, health, mana, skills, condition (bin/game --party-dump).
 [[nodiscard]] std::string partyDump(const PartyTables& tables, const Party& party);

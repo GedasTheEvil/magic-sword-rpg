@@ -123,8 +123,9 @@ struct CreationChoice {
 	std::string classId;
 	std::array<int, ATTRIBUTES> attributes{};
 	std::vector<Skill> picks;
-	std::vector<std::string>
-		items; // the starting items, in the grid (party_default.tsv's items; plan inventory-screen)
+	// The starting items, in the grid (party_default.tsv's items; plan inventory-screen): each `id`,
+	// `id+enchantment` or `id+enchantment=amount` (parseItem, item.h; plan unidentified-items).
+	std::vector<std::string> items;
 	int line = 0; // party_default.tsv's
 };
 

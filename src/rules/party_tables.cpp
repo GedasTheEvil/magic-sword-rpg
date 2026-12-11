@@ -364,7 +364,8 @@ std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& 
 			c.attributes[static_cast<size_t>(a)] =
 				r.integer(ATTRIBUTE_NAMES[static_cast<size_t>(a)], 0, MAX_ATTRIBUTE, 0);
 		c.picks = readSkills(r, "skills");
-		c.items = r.ids("items");
+		for (const MapLine& words : splitMapLines(r.cell("items")))
+			c.items.insert(c.items.end(), words.words.begin(), words.words.end());
 		if (r.rowOk())
 			rows.push_back(std::move(c));
 	}
