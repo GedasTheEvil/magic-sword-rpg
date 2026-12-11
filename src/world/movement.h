@@ -13,8 +13,9 @@
 // game, the map checker and the unit tests move it the same way.
 //
 // One update: the move for the keys held, in steps of at most 0.2 m, each pushed out of the walls (a wall is an edge
-// whose far side has no room for the body: no floor in reach, no headroom, too steep), then the feet follow the floor
-// (up a step, down as far as a step) or the body falls.
+// whose far side has no room for the body: no floor in reach, no headroom, too steep; indoors the far side counts only
+// in a sector that joins the edge, plan movement-unjoined-walls), then the feet follow the floor (up a step, down as
+// far as a step) or the body falls.
 
 struct Body {
 	float x = 0.f, z = 0.f;
@@ -63,7 +64,8 @@ class Ground {
 	// above the feet, with the body's height of room above it and not too steep to walk up; none where it fits on no
 	// floor.
 	[[nodiscard]] virtual std::optional<Footing> footing(float x, float z, float feet, float reach) const = 0;
-	// The centre moved out of the walls it overlaps (a wall: an edge whose far side has no footing).
+	// The centre moved out of the walls it overlaps (a wall: an edge whose far side has no footing; indoors: an edge of
+	// the sector the body is in whose far side has no footing in a sector that joins it there).
 	virtual void pushOut(float& x, float& z, float feet, float reach) const = 0;
 	// Where a move to (x, z) has no footing: the direction (unit, in plan) the move loses its part along, so it slides
 	// on (outdoors: up the slope, the contour is left); none: it stops.
@@ -93,6 +95,9 @@ class IndoorGround final : public Ground {
 	}
 
   private:
+	// Whether sector s's edge e opens at (x, z), just past it: a sector joining it there has a footing.
+	[[nodiscard]] bool openThrough(const Sector& s, size_t e, float x, float z, float feet, float reach) const;
+
 	const IndoorMap& map;
 };
 

@@ -508,6 +508,14 @@ bool Sector::contains(float x, float z) const {
 	return onBoundary(points, p) || rayInside(points, p);
 }
 
+bool Sector::joinsAt(size_t e, const Sector& other) const {
+	const PlanPoint a = points[e], b = edgeEnd(e);
+	for (size_t f = 0; f < other.points.size(); f++)
+		if (other.points[f] == b && other.edgeEnd(f) == a)
+			return true;
+	return false;
+}
+
 const Sector* IndoorMap::sector(std::string_view id) const {
 	const auto it = std::ranges::find(sectors, id, &Sector::id);
 	return it == sectors.end() ? nullptr : &*it;

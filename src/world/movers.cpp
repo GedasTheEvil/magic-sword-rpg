@@ -28,15 +28,6 @@ bool overPlan(const Sector& s, const Body& body) {
 	return false;
 }
 
-// Whether two sectors join through edge e of `own` and some edge of `other`.
-bool joins(const Sector& own, size_t e, const Sector& other) {
-	const PlanPoint a = own.points[e], b = own.edgeEnd(e);
-	for (size_t f = 0; f < other.points.size(); f++)
-		if (other.points[f] == b && other.edgeEnd(f) == a)
-			return true;
-	return false;
-}
-
 } // namespace
 
 MapMovers::MapMovers(IndoorMap& map) : map(map) {
@@ -74,7 +65,7 @@ std::vector<DoorSpot> moverFaces(const IndoorMap& map, size_t mover) {
 		if (&other == &own)
 			continue;
 		for (size_t f = 0; f < other.points.size(); f++)
-			if (joins(other, f, own))
+			if (other.joinsAt(f, own))
 				faces.push_back(wallSpot(other, f));
 	}
 	return faces;

@@ -84,15 +84,6 @@ void addWall(SurfaceMesh& m, PlanPoint a, PlanPoint b, const WallPiece& piece, c
 	m.indices.insert(m.indices.end(), {i0, i1, i2, i0, i2, i3}); // anticlockwise seen from inside
 }
 
-// Whether edge e of `own` is also an edge of `other` (the other way round).
-bool joinsAt(const Sector& own, size_t e, const Sector& other) {
-	const PlanPoint a = own.points[e], b = own.edgeEnd(e);
-	for (size_t f = 0; f < other.points.size(); f++)
-		if (other.points[f] == b && other.edgeEnd(f) == a)
-			return true;
-	return false;
-}
-
 const WallLook* lookOf(const IndoorMap& map, const Sector& s, size_t e) {
 	for (const WallLook& w : map.walls)
 		if (w.sector == s.id && static_cast<size_t>(w.edge) == e)
@@ -110,20 +101,16 @@ std::vector<WallPiece> wallPieces(const IndoorMap& map, size_t s, size_t e) {
 	};
 	for (size_t t = 0; t < map.sectors.size(); t++) {
 		const Sector& other = map.sectors[t];
-		if (t == s)
+		if (t == s || !own.joinsAt(e, other))
 			continue;
-		for (size_t f = 0; f < other.points.size(); f++) {
-			if (!(other.points[f] == b && other.edgeEnd(f) == a))
-				continue;
-			const WallPiece opening{
-				std::max(own.floorAt(a.x, a.z), other.floorAt(a.x, a.z)),
-				std::min(own.ceilingAt(a.x, a.z), other.ceilingAt(a.x, a.z)),
-				std::max(own.floorAt(b.x, b.z), other.floorAt(b.x, b.z)),
-				std::min(own.ceilingAt(b.x, b.z), other.ceilingAt(b.x, b.z)),
-			};
-			if (opening.hi0 > opening.lo0 + EPS || opening.hi1 > opening.lo1 + EPS)
-				pieces = cut(pieces, opening);
-		}
+		const WallPiece opening{
+			std::max(own.floorAt(a.x, a.z), other.floorAt(a.x, a.z)),
+			std::min(own.ceilingAt(a.x, a.z), other.ceilingAt(a.x, a.z)),
+			std::max(own.floorAt(b.x, b.z), other.floorAt(b.x, b.z)),
+			std::min(own.ceilingAt(b.x, b.z), other.ceilingAt(b.x, b.z)),
+		};
+		if (opening.hi0 > opening.lo0 + EPS || opening.hi1 > opening.lo1 + EPS)
+			pieces = cut(pieces, opening);
 	}
 	return pieces;
 }
@@ -156,7 +143,7 @@ std::vector<SurfaceMesh> buildIndoorMesh(const IndoorMap& map, MeshPart part) {
 			// The sectors this edge joins: does one of them move (its ceiling)?
 			int joined = 0;
 			for (size_t t = 0; t < map.sectors.size(); t++)
-				if (t != s && moves[t] != 0 && joinsAt(sector, e, map.sectors[t]))
+				if (t != s && moves[t] != 0 && sector.joinsAt(e, map.sectors[t]))
 					joined |= moves[t];
 			if (!wanted(moves[s] != 0 || joined != 0))
 				continue;

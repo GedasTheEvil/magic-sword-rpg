@@ -31,6 +31,24 @@ std::optional<Footing> higher(const std::optional<Footing>& best, const Footing&
 	return !best || here.floor > best->floor ? std::optional<Footing>(here) : best;
 }
 
+// Sector i's floor under (x, z) as a footing (IndoorGround::footing's rules); none where the body fits not on it.
+std::optional<Footing> footingIn(const Sector& s, size_t i, float x, float z, float feet, float reach) {
+	if (s.points.size() < 3 || !s.contains(x, z))
+		return std::nullopt;
+	const float floor = s.floorAt(x, z), ceiling = s.ceilingAt(x, z);
+	if (floor > feet + reach || ceiling - std::max(floor, feet) < HEIGHT - EPS)
+		return std::nullopt;
+	if (floor > feet + EPS && length(s.floor.dx, s.floor.dz) > maxGradient())
+		return std::nullopt;
+	return Footing{floor, ceiling, static_cast<int>(i)};
+}
+
+// Whether the body with its feet at `feet` is in sector s at (x, z): inside it in plan, its floor within reach and its
+// ceiling above the feet (not a gallery over it, nor a hall under it).
+bool inSector(const Sector& s, float x, float z, float feet, float reach) {
+	return s.contains(x, z) && s.floorAt(x, z) <= feet + reach && s.ceilingAt(x, z) > feet + EPS;
+}
+
 // Moves the centre by (dx, dz): out of the walls, sliding where the ground asks; true when it moved. A move with no
 // footing at its end, slid or not, does not happen.
 bool moveAcross(const Ground& ground, Body& body, float dx, float dz, float reach) {
@@ -123,18 +141,17 @@ std::optional<PlanPoint> OutdoorGround::slideAgainst(float x, float z) const {
 
 std::optional<Footing> IndoorGround::footing(float x, float z, float feet, float reach) const {
 	std::optional<Footing> best;
-	for (size_t i = 0; i < map.sectors.size(); i++) {
-		const Sector& s = map.sectors[i];
-		if (s.points.size() < 3 || !s.contains(x, z))
-			continue;
-		const float floor = s.floorAt(x, z), ceiling = s.ceilingAt(x, z);
-		if (floor > feet + reach || ceiling - std::max(floor, feet) < HEIGHT - EPS)
-			continue;
-		if (floor > feet + EPS && length(s.floor.dx, s.floor.dz) > maxGradient())
-			continue;
-		best = higher(best, {floor, ceiling, static_cast<int>(i)});
-	}
+	for (size_t i = 0; i < map.sectors.size(); i++)
+		if (const std::optional<Footing> here = footingIn(map.sectors[i], i, x, z, feet, reach))
+			best = higher(best, *here);
 	return best;
+}
+
+bool IndoorGround::openThrough(const Sector& s, size_t e, float x, float z, float feet, float reach) const {
+	for (size_t t = 0; t < map.sectors.size(); t++)
+		if (&map.sectors[t] != &s && s.joinsAt(e, map.sectors[t]) && footingIn(map.sectors[t], t, x, z, feet, reach))
+			return true;
+	return false;
 }
 
 void IndoorGround::pushOut(float& x, float& z, float feet, float reach) const {
@@ -151,7 +168,9 @@ void IndoorGround::pushOut(float& x, float& z, float feet, float reach) const {
 				if (d >= RADIUS - EPS || d < 1e-6f)
 					continue;
 				const float ux = (x - p.x) / d, uz = (z - p.z) / d; // from the edge to the centre
-				if (footing(p.x - ux * ACROSS, p.z - uz * ACROSS, feet, reach))
+				if (!inSector(s, p.x + ux * ACROSS, p.z + uz * ACROSS, feet, reach))
+					continue; // the body is not in s on this side: the sector it is in has the wall
+				if (openThrough(s, e, p.x - ux * ACROSS, p.z - uz * ACROSS, feet, reach))
 					continue; // its far side has room: no wall here
 				x = p.x + ux * RADIUS;
 				z = p.z + uz * RADIUS;

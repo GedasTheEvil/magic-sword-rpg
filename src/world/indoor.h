@@ -48,6 +48,8 @@ struct Sector {
 	[[nodiscard]] PlanPoint edgeEnd(size_t e) const { return points[(e + 1) % points.size()]; }
 	// Inside the polygon in plan, its edges included.
 	[[nodiscard]] bool contains(float x, float z) const;
+	// Whether edge e is also an edge of `other`, the other way round (the two may join through it).
+	[[nodiscard]] bool joinsAt(size_t e, const Sector& other) const;
 };
 
 // `wall SECTOR EDGE tex ID [scale S] [offset U,V]`: one edge's own texture, its size (2 m times S) and shift (metres).

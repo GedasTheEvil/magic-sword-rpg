@@ -180,6 +180,31 @@ TEST_CASE("movement: a wall stops the body at its radius; walking at it slantwis
 	CHECK(body.z == doctest::Approx(RADIUS).epsilon(0.01));
 }
 
+TEST_CASE(
+	"movement: an edge that joins no sector is a wall, whatever floor lies behind it (plan "
+	"movement-unjoined-walls)"
+) {
+	// a's east edge and b's two west edges lie on one line but share no end points: they do not join.
+	const IndoorMap map = indoorOf(
+		"sector a floor 0 ceil 3 poly 0,0 4,0 4,4 0,4\nsector b floor 0.4 ceil 3 poly 4,0 8,0 8,4 4,4 4,2\n"
+	);
+	const IndoorGround ground(map);
+	Body body = at(ground, 2.f, 1.f);
+	hold(ground, body, forward(270.f), 2.f); // east into the wall
+	CHECK(body.x == doctest::Approx(4.f - RADIUS).epsilon(0.01));
+	CHECK(body.feet == doctest::Approx(0.f));
+	MoveInput jump = forward(270.f);
+	jump.jump = true;
+	hold(ground, body, jump, 2.f);
+	CHECK(body.x == doctest::Approx(4.f - RADIUS).epsilon(0.01));
+
+	// From b's side as well: its west edges join nothing.
+	body = at(ground, 6.f, 3.f, 0.4f);
+	hold(ground, body, forward(90.f), 2.f);
+	CHECK(body.x == doctest::Approx(4.f + RADIUS).epsilon(0.01));
+	CHECK(body.feet == doctest::Approx(0.4f));
+}
+
 TEST_CASE("movement: steps up to 0.5 m, a higher one blocks; a jump clears 1 m") {
 	// Three platforms north of a room, 0.4, 0.9 and 1.3 m up; the room's north edge split where they meet it.
 	const IndoorMap map = indoorOf(
@@ -320,6 +345,19 @@ TEST_CASE("movement: through the test dungeon: the corridor, the stairs up to th
 	CHECK(body.x < 12.f - 4.f);
 	CHECK(body.feet == doctest::Approx(4.f));
 	CHECK(map->sectors[static_cast<size_t>(body.sector)].id == "gallery");
+
+	// The hall's east wall, the steps behind it (plan movement-unjoined-walls): walking and jumping stop at it.
+	body = at(ground, 10.f, 9.7f);
+	hold(ground, body, forward(270.f), 2.f);
+	CHECK(body.x == doctest::Approx(12.f - RADIUS).epsilon(0.01));
+	CHECK(body.feet == doctest::Approx(0.f));
+	body = at(ground, 9.5f, 3.9f, 4.f); // the gallery's east end, a running jump towards step6 behind the wall
+	MoveInput leap = forward(225.f, true);
+	leap.jump = true;
+	for (int i = 0; i < 300 && !moveBody(ground, body, leap, TICK).landed; i++)
+		leap.jump = false;
+	CHECK(body.x == doctest::Approx(12.f - RADIUS).epsilon(0.01)); // landed in the hall, against its wall
+	CHECK(body.feet == doctest::Approx(0.f));
 
 	body = at(ground, 4.f, 24.f);
 	hold(ground, body, forward(90.f), 4.f); // west down the ramp into the crypt
