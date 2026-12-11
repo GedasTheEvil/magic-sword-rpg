@@ -2,7 +2,10 @@
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold. slot: head, body, cloak, belt, hands, feet or off_hand (a shield); covers: every slot it
-# takes, its own too (`body feet`), default its slot; skill: leather, chain, plate or shield; armour: the armour
+# takes, its own too (`body feet`), default its slot; skill: leather, chain, plate or shield; rank: the skill's rank
+# it needs (normal, expert, master, grandmaster; default normal: any rank, plan item-skill-ranks); armour: the armour
 # value; doll_offset: X Y pixels off the slot's anchor.
-id	name	picture	model	texture	value	slot	covers	skill	armour	doll_offset
-leather_armour	Leather armour				40	body		leather	6	
+id	name	picture	model	texture	value	slot	covers	skill	rank	armour	doll_offset
+leather_armour	Leather armour				40	body		leather		6	
+plate_armour	Plate armour				300	body		plate		16	
+knights_plate	Knight's plate				900	body		plate	expert	24	

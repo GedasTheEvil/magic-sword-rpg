@@ -133,7 +133,7 @@ constexpr std::array<const char*, 11> SLOT_NAMES =
 constexpr int RING_SLOTS = 6;
 
 // Every skill of design.md (Party): weapons, armour, magic schools, misc. An item names a weapon or armour skill
-// (any rank uses it: plan item-skill-ranks may add one); content/tables/skills.tsv has a row for each (plan
+// (at the item's rank or above: plan item-skill-ranks); content/tables/skills.tsv has a row for each (plan
 // party-stats). Ids stay fixed: the tables name them.
 enum class Skill : std::uint8_t {
 	None,
@@ -184,6 +184,11 @@ constexpr int MAGIC_SCHOOLS = 9;
 	return static_cast<int>(school) - static_cast<int>(Skill::Fire);
 }
 
+// A skill's rank: a trainer teaches the next once its level is high enough (skill_ranks.tsv, plan party-stats).
+enum class Rank : std::uint8_t { Normal, Expert, Master, Grandmaster };
+constexpr std::array<const char*, 4> RANK_NAMES = {"normal", "expert", "master", "grandmaster"};
+constexpr int RANKS = static_cast<int>(RANK_NAMES.size());
+
 // An inventory picture's grid cells come from its pixel size: ITEM_CELL_PIXELS a cell, rounded up.
 constexpr int ITEM_CELL_PIXELS = 64;
 constexpr int MAX_ITEM_CELLS = 6; // a side
@@ -201,6 +206,7 @@ struct ItemRow {
 	std::vector<Slot> covers; // every slot it takes, its own first; nothing else goes in them
 	int dollX = 0, dollY = 0; // pixels off its slot's anchor on the paper doll, for one that sits wrong
 	Skill skill = Skill::None;
+	Rank rank = Rank::Normal; // the skill's rank it needs (plan item-skill-ranks); normal: any rank
 	Dice damage; // weapons
 	int attack = 0; // the to-hit bonus, weapons
 	bool twoHanded = false; // melee

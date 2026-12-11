@@ -102,9 +102,9 @@ void checkFamilies(const std::vector<MonsterRow>& rows, MapErrors& errors) {
 // --- Items ---
 
 constexpr TsvColumn COMMON[] = {{"id", true}, {"name", true}, {"picture"}, {"model"}, {"texture"}, {"value"}};
-constexpr TsvColumn WEAPON[] = {{"skill", true}, {"damage", true}, {"attack"}, {"doll_offset"}};
+constexpr TsvColumn WEAPON[] = {{"skill", true}, {"rank"}, {"damage", true}, {"attack"}, {"doll_offset"}};
 constexpr TsvColumn MELEE[] = {{"two_handed"}};
-constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill", true}, {"armour"}, {"doll_offset"}};
+constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill", true}, {"rank"}, {"armour"}, {"doll_offset"}};
 constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
 constexpr TsvColumn BOOK[] = {{"text", true}, {"spell"}};
 
@@ -215,6 +215,7 @@ void readWorn(TsvReader& r, ItemRow& item) {
 	case ItemKind::Melee:
 	case ItemKind::Ranged:
 		item.skill = readChoice(r, "skill", SKILL_NAMES, skillsOf(item.kind)).value_or(Skill::None);
+		item.rank = static_cast<Rank>(r.choice("rank", RANK_NAMES, 0));
 		item.damage = r.dice("damage");
 		item.attack = r.integer("attack", -50, 50, 0);
 		if (item.damage.min() < 0)
@@ -233,6 +234,7 @@ void readWorn(TsvReader& r, ItemRow& item) {
 	case ItemKind::Armour:
 		item.slot = readChoice(r, "slot", SLOT_NAMES, slotsOf(item.kind));
 		item.skill = readChoice(r, "skill", SKILL_NAMES, skillsOf(item.kind)).value_or(Skill::None);
+		item.rank = static_cast<Rank>(r.choice("rank", RANK_NAMES, 0));
 		item.armour = r.integer("armour", 0, 200, 0);
 		if (item.slot) {
 			item.covers = readCovers(r, *item.slot);

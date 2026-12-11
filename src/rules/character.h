@@ -101,9 +101,9 @@ enum class RankCheck : std::uint8_t { Ok, NotKnown, Top, ClassMax, LevelTooLow }
 
 // --- Equipping ---
 
-enum class EquipCheck : std::uint8_t { Ok, NotWorn, WrongSlot, SkillMissing, SlotTaken };
-// Whether `item` goes on the doll at `position`: a worn item, its slot that position's, its skill known (any rank:
-// plan item-skill-ranks may add one), every slot it covers free (a two-handed weapon takes the off hand too).
+enum class EquipCheck : std::uint8_t { Ok, NotWorn, WrongSlot, SkillMissing, RankTooLow, SlotTaken };
+// Whether `item` goes on the doll at `position`: a worn item, its slot that position's, its skill known at the item's
+// rank or above (plan item-skill-ranks), every slot it covers free (a two-handed weapon takes the off hand too).
 [[nodiscard]] EquipCheck canEquip(const Tables& tables, const Character& c, const ItemRow& item, int position);
 // Puts it on if canEquip allows it.
 EquipCheck equip(const Tables& tables, Character& c, const ItemRow& item, int position);

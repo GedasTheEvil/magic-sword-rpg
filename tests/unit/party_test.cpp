@@ -315,6 +315,25 @@ TEST_CASE("equipping: the skill known, the slot and the slots it covers free") {
 	CHECK(canEquip(items, c, item("ring"), DOLL_POSITIONS) == EquipCheck::WrongSlot);
 }
 
+TEST_CASE("equipping: an item's rank needs the skill at that rank or above (plan item-skill-ranks)") {
+	const PartyTables t = smallTables();
+	Tables items;
+	ItemRow expertPlate = worn("knights_plate", Slot::Body, Skill::Plate);
+	expertPlate.rank = Rank::Expert;
+	items.items = {worn("plate", Slot::Body, Skill::Plate), expertPlate};
+	Character c = createCharacter(t, warriorChoice());
+	const int body = static_cast<int>(Slot::Body);
+	c.skills[static_cast<size_t>(Skill::Plate)] = {.level = 4, .rank = Rank::Normal};
+	CHECK(canEquip(items, c, *items.item("plate"), body) == EquipCheck::Ok);
+	CHECK(canEquip(items, c, *items.item("knights_plate"), body) == EquipCheck::RankTooLow);
+	c.skills[static_cast<size_t>(Skill::Plate)].rank = Rank::Expert;
+	CHECK(canEquip(items, c, *items.item("knights_plate"), body) == EquipCheck::Ok);
+	c.skills[static_cast<size_t>(Skill::Plate)].rank = Rank::Master;
+	CHECK(canEquip(items, c, *items.item("knights_plate"), body) == EquipCheck::Ok);
+	c.skills[static_cast<size_t>(Skill::Plate)] = {};
+	CHECK(canEquip(items, c, *items.item("knights_plate"), body) == EquipCheck::SkillMissing);
+}
+
 TEST_CASE("the inventory grid: an item fits inside, over no other; moves between characters") {
 	InventoryGrid a, b;
 	CHECK(a.place("spear", 0, 0, {1, 5}));

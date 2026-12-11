@@ -142,6 +142,28 @@ TEST_CASE("items: armour covers its slots, a shield goes in the off hand") {
 	);
 }
 
+TEST_CASE("items: an optional skill rank, normal by default (plan item-skill-ranks)") {
+	MapErrors errors("armour.tsv");
+	const std::string head = "id\tname\tslot\tskill\trank\n";
+	const std::vector<ItemRow> rows = parseItems(
+		head + "a\tA\tbody\tplate\t\nb\tB\tbody\tplate\texpert\n",
+		ItemKind::Armour,
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].rank == Rank::Normal);
+	CHECK(rows[1].rank == Rank::Expert);
+	CHECK(anyHas(itemErrors(head + "a\tA\tbody\tplate\tguru\n", ItemKind::Armour), "rank: 'guru' is not one of"));
+	const std::vector<ItemRow> sword = parseItems(
+		"id\tname\tskill\trank\tdamage\ns\tS\tsword\tmaster\t1d6\n",
+		ItemKind::Melee,
+		errors
+	);
+	REQUIRE(sword.size() == 1);
+	CHECK(sword[0].rank == Rank::Master);
+}
+
 TEST_CASE("items: one id space over the kinds") {
 	Tables tables;
 	MapErrors first("melee.tsv"), second("misc.tsv");

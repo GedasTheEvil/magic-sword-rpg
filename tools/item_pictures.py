@@ -29,6 +29,7 @@ SHOT = 512  # the viewer's square shot
 CELLS = {
     "dagger": (1, 2), "hunting_knife": (1, 2), "club": (1, 3), "mace": (1, 3), "spear": (1, 5), "staff": (1, 5), "sword": (1, 4),
     "axe": (2, 3), "bow": (2, 5), "composite_bow": (2, 5), "sling": (1, 3), "leather_armour": (2, 3),
+    "plate_armour": (2, 3), "knights_plate": (2, 3),
     "amulet": (1, 2),
 }
 KIND_CELLS = {"melee": (1, 3), "ranged": (2, 5), "armour": (2, 2), "potions": (1, 2)}

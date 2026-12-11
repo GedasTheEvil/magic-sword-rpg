@@ -214,6 +214,8 @@ EquipCheck canEquip(const Tables& tables, const Character& c, const ItemRow& ite
 		return EquipCheck::WrongSlot;
 	if (item.skill != Skill::None && c.skill(item.skill).level < 1)
 		return EquipCheck::SkillMissing;
+	if (item.skill != Skill::None && c.skill(item.skill).rank < item.rank)
+		return EquipCheck::RankTooLow;
 	if (coveredBy(tables, c, position) >= 0)
 		return EquipCheck::SlotTaken;
 	for (Slot s : item.covers)

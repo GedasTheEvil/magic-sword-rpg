@@ -29,11 +29,6 @@ constexpr int MAX_ATTRIBUTE = 500;
 enum class Sex : std::uint8_t { Male, Female };
 constexpr std::array<const char*, 2> SEX_NAMES = {"male", "female"};
 
-// A skill's rank: a trainer teaches the next once its level is high enough (skill_ranks.tsv).
-enum class Rank : std::uint8_t { Normal, Expert, Master, Grandmaster };
-constexpr std::array<const char*, 4> RANK_NAMES = {"normal", "expert", "master", "grandmaster"};
-constexpr int RANKS = static_cast<int>(RANK_NAMES.size());
-
 enum class SkillGroup : std::uint8_t { Weapon, Armour, Magic, Misc };
 constexpr std::array<const char*, 4> SKILL_GROUP_NAMES = {"weapon", "armour", "magic", "misc"};
 
