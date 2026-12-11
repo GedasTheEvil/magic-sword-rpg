@@ -12,7 +12,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Animation clips, their files and playback (`ModelState`, `ClipFiles`, `AdvancePlayback`, `BlendOf`) | `model/model_info.*` |
 | Drawing a model (`AnimatedModel`: load, compile to a vertex array, show a frame blend) | `render/animated_model.*` |
 | Textures (PNG through stb_image), fonts (sheet and TrueType) | `render/textures.*`, `render/font.*`, `render/truetype.*` |
-| Lighting (point lights, metal mask), shadows, toon ink, motion effects, brightness | `render/lighting.*`, `render/shadow_maps.*`, `render/ink.*`, `render/motion_fx.*`, `render/brightness.*` |
+| Lighting (point lights, metal mask), shadows, motion effects, brightness | `render/lighting.*`, `render/shadow_maps.*`, `render/motion_fx.*`, `render/brightness.*` |
 | GL core path (matrices, immediate-mode `Batch`, default shaders, GL state, wide lines) | `render/gl/` |
 | UI parts (panels, tiles, text, tooltip) and their layout | `render/ui_draw.*`, `core/ui_layout.*` |
 | Audio mixer (SDL3 streams, music fades) | `audio/mixer.*`, `audio/sound.*` |

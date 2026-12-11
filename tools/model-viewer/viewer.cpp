@@ -5,7 +5,7 @@
 //   <model.md3>  required, path to a .md3 file (see tools/blender/md3.py)
 //   [seconds]    optional, animation loop duration in seconds (default 5.0).
 // Options:
-//   --light flat|game|toon  start with this lighting (default flat; L cycles it)
+//   --light flat|game       start with this lighting (default flat; L cycles it)
 //   --yaw <deg> --pitch <deg>  start turned this way (default 20, 0)
 //   --texture <name>        start with this texture, e.g. rat_giant (default the first, see TextureCandidates)
 //   --shot <dir>            screenshot mode: writes <dir>/<stem>_<frame>.png for the frames and exits, no HUD
@@ -15,7 +15,7 @@
 // opens the window on X11, so under xvfb-run it stays off a Wayland desktop; an SDL_VIDEO_DRIVER set by the caller
 // wins).
 //
-// Keys: space cycles through the model's clips, T through its textures, L the lighting (flat, game, toon),
+// Keys: space cycles through the model's clips, T through its textures, L the lighting (flat, game),
 // + / - speed the loop up / slow it down, Escape quits. Drag with the left mouse button to turn the model.
 //
 // The window is SDL3's (src/game/gl_window.h, plan gl-core-tools); the viewer's own drawing (the projection, the
@@ -47,7 +47,6 @@
 #include "../../src/render/animated_model.h"
 #include "../../src/render/textures.h"
 #include "../../src/render/lighting.h"
-#include "../../src/render/ink.h"
 #include "hud.h"
 #include "../../src/render/font.h"
 #include "../../src/render/ui_draw.h"
@@ -115,10 +114,9 @@ std::size_t gTextureIndex = 0;
 std::vector<std::string> gSiblingModelPaths;
 std::size_t gCurrentSiblingIndex = 0;
 
-// Flat: texture only, as the old viewer. Game: the game's lighting (Lighting), the player's light in front of the
-// model. Toon: game lighting in toon mode with the ink outlines (Ink), as F1 in the game.
-enum class LightMode : std::uint8_t { Flat, Game, Toon };
-constexpr const char* LIGHT_MODE_NAMES[] = {"flat", "game", "toon"};
+// Flat: texture only, as the old viewer. Game: the game's lighting (Lighting), a light in front of the model.
+enum class LightMode : std::uint8_t { Flat, Game };
+constexpr const char* LIGHT_MODE_NAMES[] = {"flat", "game"};
 LightMode gLightMode = LightMode::Flat;
 // The player's light as a monster a tile away gets it: the game's radius over the figure's size (~19 world units),
 // the model here being about 1 unit. Placed in front of the model's chest, on the camera's side.
@@ -345,14 +343,10 @@ void InitGL() {
 	glClearDepth(1.0);
 }
 
-void SetLightMode(LightMode mode) {
-	gLightMode = mode;
-	Ink::setToon(mode == LightMode::Toon);
-}
+void SetLightMode(LightMode mode) { gLightMode = mode; }
 
 // The model at its current frame, lit as gLightMode says.
 void DrawScene() {
-	Ink::begin(static_cast<float>(Z_NEAR), static_cast<float>(Z_FAR), gWinWidth, gWinHeight);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	// Re-issue the 3D perspective projection every frame (mirrors
@@ -386,7 +380,6 @@ void DrawScene() {
 		gModel->Show();
 	if (lit)
 		Lighting::end();
-	Ink::end();
 }
 
 // Screenshot mode: writes every asked frame of the model to gShotDir and exits.
@@ -597,7 +590,7 @@ int main(int argc, char* argv[]) {
 				return std::strcmp(n, value) == 0;
 			});
 			if (name == std::end(LIGHT_MODE_NAMES)) {
-				std::println(stderr, "Unknown light: {} (flat, game or toon)", value);
+				std::println(stderr, "Unknown light: {} (flat or game)", value);
 				return 1;
 			}
 			gLightMode = static_cast<LightMode>(name - std::begin(LIGHT_MODE_NAMES));

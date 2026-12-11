@@ -55,10 +55,9 @@ started (port 9876).
   the rig-less `lotus.py`, `ushabti.py`, `mimic_jar.py` and `rings.py` save none).
   In live Blender (MCP): `exec(open(p).read(), g); g["build"](bake=False)` for quick iteration.
 * `bin/model-viewer <file.md3> [seconds] [options]` (`make model-viewer`, or `make run-model-viewer ARGS="..."`) - check exported files in the real engine.
-  Space cycles the model's clips, T its textures, L the lighting (flat, the game's with the player's light, toon with
-  ink lines), + / - change the loop speed, left-drag turns the model, Escape quits. Screenshots in the game's renderer (texture
+  Space cycles the model's clips, T its textures, L the lighting (flat, or the game's with a light in front), + / - change the loop speed, left-drag turns the model, Escape quits. Screenshots in the game's renderer (texture
   filtering, int16 steps, `Centrify`, lighting), headless: `xvfb-run -a -s "-screen 0 1280x1024x24" bin/model-viewer
-  media/models/monsters/rat.md3 --shot /tmp/shots --frames 0,6,12 --yaw 90 --light toon --texture rat_giant --size 480x480`
+  media/models/monsters/rat.md3 --shot /tmp/shots --frames 0,6,12 --yaw 90 --light game --texture rat_giant --size 480x480`
   writes `<stem>_<frame>.png` and exits (`--frames` default all; `--pitch`; `--shot` opens the window on X11, so it
   stays on Xvfb under a Wayland desktop). The model in the dungeon, among walls and
   torches: a scenario ([testing.md](testing.md)), e.g. `tests/scenarios/solved/props.txt`.
@@ -105,8 +104,8 @@ started (port 9876).
 * Metal (plan metallic-shading): a palette colour wrapped in `common.metal((r, g, b)[, strength])` is metal. `make_material`
   keeps the strengths on the material, `bake_texture` bakes them in a second pass and writes them to the alpha
   (255 matte, 255 - 255 x strength metal; the texture is RGBA then, RGB without metal). The game's shader shines it
-  (`uMetalMask`, set by `AnimatedModel::Show`): less diffuse, a Blinn-Phong highlight per light tinted by the colour,
-  one hard band in toon mode. So a model's alpha is never see-through: a model draw's alpha is its colour's.
+  (`uMetalMask`, set by `AnimatedModel::Show`): less diffuse, a Blinn-Phong highlight per light tinted by the colour.
+  So a model's alpha is never see-through: a model draw's alpha is its colour's.
   A script's own node material (not `make_material`): build it again on `common.metal_palette(palette)` (each colour
   its strength in grey) and name that material in the first one's `"metal_mask_material"` (`crocodile.py`'s collar).
   A lit bake (`mechanism.py`'s `bake_lit`) saves through `save_texture` with `bake_metal_mask` too.
@@ -116,8 +115,7 @@ started (port 9876).
   Re-bake with `tools/blender/rebake.py` (Tools), not a plain `--export`: Cycles adds a little noise, and `uv_unwrap`
   may lay the UVs out anew since the last export (then the `.md3` must go with its new texture).
 * Engine side: `src/model/md3_mesh.cpp` (MD3 loader), `src/model/model_info.cpp` (clip files, normalization), `src/render/animated_model.cpp` (drawing), `src/render/textures.cpp` (PNG textures).
-* Lighting: `src/render/lighting.cpp` (GLSL per-pixel point lights over an ambient; toon mode snaps the light to cel
-  bands), `src/render/ink.cpp` (toon ink outlines: depth-based post pass). Built for dungeon-crawl's dark tombs; outdoor
+* Lighting: `src/render/lighting.cpp` (GLSL per-pixel point lights over an ambient, normal maps, metal, shadows). Built for dungeon-crawl's dark tombs; outdoor
   daylight needs a sun (plan outdoor-lighting).
 
 ## Model scripts

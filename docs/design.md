@@ -23,6 +23,11 @@ mixing, building screens, travel), never its named lore (its peoples, gods, vill
 * **3D monsters.** Monsters are animated 3D models (MD3), not sprites: the dungeon-crawl models first, new ones from
   Blender later.
 
+## Art
+
+dungeon-crawl's lighting: per-pixel point lights, normal maps on every surface, metal highlights, shadows. Never
+toon shading or ink outlines (removed from the engine). Outdoors adds a sun and sky (plan outdoor-lighting).
+
 ## Setting
 
 An almost medieval Baltic Europe, its pagan Baltic tribes in the centre: a land of forests, lakes, bogs, small villages,
@@ -154,6 +159,5 @@ Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulet
 3. Magic: schools of magic and spell books as MM, or our own system?
 4. Time: a calendar with days, rest and food?
 5. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
-6. Art direction: the toon ink look of dungeon-crawl, or plain lit?
-7. Attributes: MM's seven, or merged (intellect and personality into one casting attribute)?
-8. Alchemy: the mixing rules.
+6. Attributes: MM's seven, or merged (intellect and personality into one casting attribute)?
+7. Alchemy: the mixing rules.

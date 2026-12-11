@@ -84,7 +84,6 @@ int gLastMs = -1;
 float gCinema = 0.f; // a cut-scene's look, 0..1
 float gBlind = 0.f; // the player's blindness, 0..1
 float gTint = 0.f; // a playback's sepia, 0..1
-bool gToonBlurFirst = false; // toon mode: blur the scene before the ink lines (true) or the finished picture (false)
 float gCentreX = 0.5f, gCentreY = 0.5f;
 
 Program build(const char* name, const char* fragmentSrc, const char* amountName) {
@@ -177,33 +176,16 @@ void MotionFx::blind(float amount) { gBlind = std::clamp(amount, 0.f, 1.f); }
 
 float MotionFx::fov(float baseDegrees) { return baseDegrees + FOV_KICK * strength(); }
 
-void MotionFx::setToonBlurFirst(bool first) { gToonBlurFirst = first; }
-
-bool MotionFx::blurInInk() {
-	if (!gToonBlurFirst || !anyLook())
-		return false;
-	ensurePrograms();
-	return gBlur.id != 0;
-}
-
-void MotionFx::blurPass(unsigned sceneTexture) {
-	glDisable(GL_BLEND);
-	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, sceneTexture);
-	fullScreenQuad(gBlur, gCentreX, gCentreY, blurReach());
-	glBindTexture(GL_TEXTURE_2D, 0);
-}
-
 void MotionFx::setCentre(float centreX, float centreY) {
 	gCentreX = centreX;
 	gCentreY = centreY;
 }
 
-void MotionFx::begin(int width, int height, bool toon) {
+void MotionFx::begin(int width, int height) {
 	gWidth = width;
 	gHeight = height;
 	gActive = false;
-	if (!anyLook() || (toon && gToonBlurFirst))
+	if (!anyLook())
 		return;
 	ensurePrograms();
 	gActive = gBlur.id != 0 && gTarget.Begin(width, height);

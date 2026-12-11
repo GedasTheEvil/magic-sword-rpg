@@ -6,8 +6,7 @@
 #include "gl/default_shaders.h"
 
 // Per-pixel point lights over a dark ambient for the gameplay scene (the world shader, GLSL 330 core: texture x vertex
-// colour x (ambient + lights); plan gl-core-world). Toon mode (F1) snaps the light to cel
-// bands; Ink draws the outlines.
+// colour x (ambient + lights); plan gl-core-world). Plain lighting only: no toon shading, ever (design.md, Art).
 //
 // Per frame: begin() -> add() lights -> commit() -> draw the scene -> end(). add() takes positions in the
 // current modelview's local space, so callers can add lights from inside their own transforms.

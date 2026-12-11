@@ -10,7 +10,6 @@
 #include <string>
 #include "../core/logger.h"
 #include "../core/timer.h"
-#include "ink.h"
 #include "gl/matrix_stack.h"
 #include "shadow_maps.h"
 
@@ -64,7 +63,6 @@ uniform vec3 uAmbient;
 uniform vec4 uFog; // colour, density per unit past uFogStart
 uniform float uFogStart;
 uniform float uEmissive;
-uniform float uToon; // 1 = cel bands (see toonLight)
 // 1 = the texture's alpha is the metal mask (plan metallic-shading): 1 matte, 0 all metal; the draw's alpha is
 // vColour's alone.
 uniform float uMetalMask;
@@ -100,17 +98,6 @@ out vec4 fragColour;
 const float METAL_DIFFUSE = 0.7; // what is left of the diffuse light on full metal: it mostly reflects
 const float METAL_SHININESS = 10.0; // Blinn-Phong exponent: broad, so small items catch it
 const float METAL_SHINE = 2.2; // the highlight's strength, tinted by the metal's colour
-const float METAL_TOON_DIFFUSE = 0.75; // toon mode: the bands stay readable, the band does the shine
-const float METAL_TOON_BAND = 0.35; // the hard band's light, before METAL_SHINE
-// Snaps the light to three flat bands with thin soft steps; the dark band leans cool so shadows read as painted.
-vec3 toonLight(vec3 light) {
-	float i = max(max(light.r, light.g), light.b);
-	vec3 hue = light / max(i, 0.001);
-	float w = 0.03;
-	float band = 0.12 + 0.33 * smoothstep(0.15 - w, 0.15 + w, i) + 0.55 * smoothstep(0.5 - w, 0.5 + w, i);
-	float shade = 1.0 - smoothstep(0.12, 0.45, band);
-	return mix(hue, vec3(0.55, 0.6, 1.0), shade * 0.6) * band;
-}
 const float SHADOW_BIAS = 0.8; // world units the receiver may sit behind the stored depth, against acne
 const float SHADOW_NORMAL_OFFSET = 0.6; // the lookup starts this far off the surface along its normal
 const float SHADOW_SOFT = 0.35; // the penumbra's sample spread, world units, grown with the distance
@@ -192,8 +179,7 @@ void main() {
 			m = normalize(vec3(m.xy + o.xy, m.z * o.z));
 		}
 		light *= ambientRelief(m);
-		if (uToon < 0.5) // cel bands over the lamps' relief turn blotchy: in toon mode the lamps light it flat
-			n = mappedNormal(n, m, dp1, dp2, duv1 * uNormalUv.xy, duv2 * uNormalUv.xy);
+		n = mappedNormal(n, m, dp1, dp2, duv1 * uNormalUv.xy, duv2 * uNormalUv.xy);
 	}
 	vec3 eye = normalize(-view);
 	vec3 shine = vec3(0.0);
@@ -212,14 +198,7 @@ void main() {
 		if (metal > 0.0)
 			shine += uLightColor[i] * (lit * pow(max(dot(n, normalize(l + eye)), 0.0), METAL_SHININESS));
 	}
-	if (uToon > 0.5) {
-		float grey = dot(base.rgb, vec3(0.299, 0.587, 0.114));
-		base.rgb = clamp(mix(vec3(grey), base.rgb, 1.25), 0.0, 1.0); // livelier paint
-		light = toonLight(light) * (1.0 - (1.0 - METAL_TOON_DIFFUSE) * metal); // the metal's bands as the paint's
-		float s = max(max(shine.r, shine.g), shine.b); // one hard highlight band
-		shine = shine / max(s, 0.001) * smoothstep(0.1, 0.14, s) * METAL_TOON_BAND;
-	} else
-		light *= 1.0 - (1.0 - METAL_DIFFUSE) * metal;
+	light *= 1.0 - (1.0 - METAL_DIFFUSE) * metal;
 	vec3 lit = base.rgb * (light + shine * (METAL_SHINE * metal)) * edgeLight();
 	fragColour = vec4(mix(lit, uFog.rgb, haze), base.a * lineCoverage());
 }
@@ -264,7 +243,7 @@ struct Uploaded {
 // A build of the lighting program (one per WideLines::Stage) and its uniforms' locations.
 struct Program {
 	GLuint id = 0;
-	GLint ambient = -1, fog = -1, fogStart = -1, emissive = -1, toon = -1, count = -1, pos = -1, colour = -1;
+	GLint ambient = -1, fog = -1, fogStart = -1, emissive = -1, count = -1, pos = -1, colour = -1;
 	GLint blend = -1, metalMask = -1, normalMap = -1, normalUv = -1, ownNormal = -1, ortho = -1, alphaRef = -1;
 	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;
 	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
@@ -321,7 +300,6 @@ Program build(WideLines::Stage stage) {
 	p.fog = at("uFog");
 	p.fogStart = at("uFogStart");
 	p.emissive = at("uEmissive");
-	p.toon = at("uToon");
 	p.count = at("uLightCount");
 	p.pos = at("uLightPos");
 	p.colour = at("uLightColor");
@@ -375,7 +353,6 @@ void uploadFrame(const Program& p) {
 	glUniform3fv(p.ambient, 1, gAir.ambient);
 	glUniform4f(p.fog, gAir.fog[0], gAir.fog[1], gAir.fog[2], gAir.fogDensity);
 	glUniform1f(p.fogStart, gAir.fogStart);
-	glUniform1f(p.toon, Ink::toon() ? 1.f : 0.f);
 	glUniform1f(p.ortho, gState.ortho);
 	glUniform4f(p.edgeFrame, gEdge.left, gEdge.bottom, gEdge.right, gEdge.top);
 	glUniform1f(p.edgeFade, std::max(gEdge.fade, 1.f));

@@ -83,8 +83,8 @@ of the ones above it in the table.
 | Library | Sources | Rules | Linked by |
 |---|---|---|---|
 | `build/libbase.a` | `src/core/`: `timer` (the game clock), `logger`, `paths`, `worker_pool.h`, `rng.h`, `rgb.h`, `ui_layout` (the UI's rects without GL) | no GL; every library may include it | everything below |
-| `build/libmodel.a` | `src/model/`: `md3_mesh` (the model files), `model_info` (the clips, their playback, frame 0 extents), `figures` (the toon scale), `render_config.h` | no GL | game, model viewer, unit tests |
-| `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `lighting`, `shadow_maps`, `ink`, `render_target`, `motion_fx`, `brightness`, `ui_draw`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`); stb, glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
+| `build/libmodel.a` | `src/model/`: `md3_mesh` (the model files), `model_info` (the clips, their playback, frame 0 extents), `render_config.h` | no GL | game, model viewer, unit tests |
+| `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `lighting`, `shadow_maps`, `render_target`, `motion_fx`, `brightness`, `ui_draw`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`); stb, glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
 
 The directory is the library: the makefile picks up `src/<library>/*.cpp` and `*.h` (and one level of topic
 sub-directories), so a new file there is part of it, and `make layers` reads the layer from the path. No library uses
@@ -121,7 +121,7 @@ context has none by default): `Batch`, `drawScreenQuad`, a model's vertex array.
   `vertex`, `end()`. The current values stay across vertices and draws as GL's did; quads (and quad strips,
   polygons) become triangles in the order llvmpipe splits them. `end()` draws with `gProj` and `gMv`'s tops and the
   default program of `batch.style`. A batch is long-lived (a file's static). `drawScreenQuad()` is the full-screen
-  quad of a pass with its own program (brightness, ink, motion effects).
+  quad of a pass with its own program (brightness, motion effects).
 * `default_shaders.h`: the GLSL 330 core programs (`DefaultShader::Kind`: `Colour`, `Texture`, `AlphaTest` for
   `glAlphaFunc(GL_GREATER)`, `Lit` for the journal page's one directional light) and their attribute locations
   (position 0, normal 1, colour 6, texture coordinate 7: off NVIDIA's aliases of the legacy attributes). `Style`
@@ -171,7 +171,7 @@ Render snapshots (dungeon-crawl's `make snapshots`: scenario shots diffed agains
 scenario runner.
 
 Proof ports: `src/render/brightness.cpp`; the
-full-screen passes of `ink.cpp` and `motion_fx.cpp` use `drawScreenQuad`.
+full-screen pass of `motion_fx.cpp` uses `drawScreenQuad`.
 
 The UI is ported (`gl-core-ui`): `src/ui/`, `ui_draw.cpp` and `font.cpp` draw
 only through `Batch` under `gMv` / `gProj` (a screen sets them with `ui::beginCanvas`, `ui::beginSquareCanvas` or
