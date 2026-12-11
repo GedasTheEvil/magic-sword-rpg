@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "blender": {
+      "type": "stdio",
+      "command": "/home/gediminas.skucas/.local/bin/blender-mcp",
+      "args": [],
+      "env": {
+        "BLENDER_PATH": "/home/gediminas.skucas/Apps/blender-5.2.2-linux-x64/blender"
+      }
+    }
+  }
+}

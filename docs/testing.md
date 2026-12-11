@@ -1,0 +1,35 @@
+# Tests
+
+Unit tests of the library code, and headless shots of the running game. Scenario scripts (a script drives the game,
+takes screenshots and checks values, as dungeon-crawl's `tests/scenarios/`) come with plan
+[scenario-runner](plan/scenario-runner.tooling.draft.opus.md).
+
+## Unit tests
+
+[doctest](https://github.com/doctest/doctest) (one header, `external/doctest/doctest.h`). `tests/unit/*_test.cpp`
+link `build/librender.a`, `build/libmodel.a` and `build/libbase.a` only: no window, no GL context (`gl_core_test.cpp`
+checks `Mat4`, `MatrixStack`, `Batch` and the wide lines on the CPU). Besides them the audio mixer
+(`src/audio/mixer.cpp`, SDL3) for `mixer_test.cpp`, on SDL's dummy driver (silent). `make unit` builds `bin/unit` and
+runs it in parallel shards (`tools/unit_shards.sh`: one seeded random order cut into windows, each shard through the
+load gate; a failed shard's output in full, then one summary line). Every test case runs once, in one shard, in its own
+process with other cases: a test must not depend on another one's state or order, and a file it writes needs its own
+path. `make unit-serial` runs `bin/unit` in one process; `bin/unit -tc="*clip*"` runs the matching test cases. A new
+file in `tests/unit/` is picked up by the makefile.
+
+Test the rules there first: a rule (combat, skills, the party, the maps) lives in a GL-free library so a unit test
+reaches it. A scenario is for what needs the game running (drawing, timing, input).
+
+## Headless shots
+
+`make shot` runs `bin/game --shot tests/out/shot.png` under `xvfb-run` (a few frames, then the last one to the PNG,
+then exit); `make shot OUT=path.png` writes elsewhere. Read the PNG to see the change. `bin/model-viewer ... --shot DIR`
+does the same for one model's frames ([modeling.md](modeling.md#tools)).
+
+## Play by hand
+
+`./Play` or `bin/game` from the repo root. Keys: W A S D or the arrows move and turn, Q E strafe, the right mouse
+button held looks around, Escape quits.
+
+## Output
+
+`tests/out/` (not tracked): shots and, later, scenario results. `game.log` in the repo root: the last run's log.

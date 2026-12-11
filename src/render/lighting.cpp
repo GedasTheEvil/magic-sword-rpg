@@ -1,0 +1,631 @@
+#include "lighting.h"
+#include "gl/shader.h"
+
+#include "gl/gl_includes.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <bit>
+#include <cstdint>
+#include <string>
+#include "../core/logger.h"
+#include "../core/timer.h"
+#include "ink.h"
+#include "gl/matrix_stack.h"
+#include "shadow_maps.h"
+
+namespace {
+constexpr int MAX_LIGHTS = 16;
+// The normal map's texture unit (plan wall-normal-maps), past the shadow maps', and a decal's own (plan
+// decal-normal-maps).
+constexpr int NORMAL_UNIT = ShadowMaps::FIRST_UNIT + ShadowMaps::MAX_SHADOWS;
+constexpr int OWN_NORMAL_UNIT = NORMAL_UNIT + 1;
+constexpr std::array<float, 4> SAME_UV = {1.f, 1.f, 0.f, 0.f}; // uNormalUv: the normal map on the texture's coordinates
+
+// The world shader (plan gl-core-world), GLSL 330 core: Batch's vertices (DefaultShader's attribute locations) or a
+// model's vertex array, the matrices as uniforms.
+// After the version line.
+const char* const VERTEX_SRC = R"(
+layout(location = 0) in vec4 aPos;
+layout(location = 1) in vec3 aNormal;
+layout(location = 2) in vec3 aNextPos; // Lighting::NEXT_POSITION_ATTRIB
+layout(location = 3) in vec3 aNextNormal; // Lighting::NEXT_NORMAL_ATTRIB
+layout(location = 6) in vec4 aColour;
+layout(location = 7) in vec2 aUv;
+uniform mat4 uMvp;
+uniform mat4 uModelView;
+uniform mat3 uNormalMatrix;
+uniform vec4 uTint;
+uniform float uBlend; // toward the next key frame of a model (plan model-frame-interpolation); 0: aPos as is
+out vec3 vPos;
+out vec3 vNormal;
+out vec4 vColour;
+out vec2 vUv;
+void main() {
+	vec4 pos = aPos;
+	vec3 normal = aNormal;
+	if (uBlend > 0.0) {
+		pos = vec4(mix(aPos.xyz, aNextPos, uBlend), 1.0);
+		normal = normalize(mix(aNormal, aNextNormal, uBlend));
+	}
+	vPos = vec3(uModelView * pos);
+	vNormal = uNormalMatrix * normal;
+	vColour = clamp(aColour * uTint, 0.0, 1.0); // as the fixed pipeline clamped glColor
+	vUv = aUv;
+	gl_Position = uMvp * pos;
+}
+)";
+
+// After the version line.
+const char* const FRAGMENT_SRC = R"(
+const int MAX_LIGHTS = 16;
+uniform sampler2D uTex;
+uniform vec3 uAmbient;
+uniform vec4 uFog; // colour, density per unit past uFogStart
+uniform float uFogStart;
+uniform float uEmissive;
+uniform float uToon; // 1 = cel bands (see toonLight)
+// 1 = the texture's alpha is the metal mask (plan metallic-shading): 1 matte, 0 all metal; the draw's alpha is
+// vColour's alone.
+uniform float uMetalMask;
+// 1 = uNormalTex is a tangent-space normal map (plan wall-normal-maps): u right, v up, read at vUv * uNormalUv.xy +
+// uNormalUv.zw ((1, 1, 0, 0): uTex's coordinates; a decal: the wall's under it, plan decal-normal-maps).
+uniform float uNormalMap;
+uniform sampler2D uNormalTex;
+uniform vec4 uNormalUv;
+// 1 = uOwnNormalTex is a tangent-space normal map on uTex's coordinates (plan decal-normal-maps): a decal's own
+// relief, over uNormalTex's.
+uniform float uOwnNormal;
+uniform sampler2D uOwnNormalTex;
+uniform float uAlphaRef; // a fragment at or below it is dropped (glAlphaFunc(GL_GREATER)); -1: none
+uniform float uOrtho; // 1 = an orthographic view (the inventory): the eye looks down -z at every fragment
+// The edge zone (plan camera-zoom): past uEdgeFrame (window pixels: left, bottom, right, top) the draw dims by uEdgeDim,
+// eased in over uEdgeFade pixels. uEdgeDim 0: none (no zone, or a monster's draw).
+uniform vec4 uEdgeFrame;
+uniform float uEdgeFade;
+uniform float uEdgeDim;
+uniform int uLightCount;
+uniform vec4 uLightPos[MAX_LIGHTS]; // eye space xyz, radius in w
+uniform vec3 uLightColor[MAX_LIGHTS];
+// The lights with a shadow map (plan model-shadows): their index in uLightPos, how strongly the shadows show.
+uniform int uShadowCount;
+uniform int uShadowLight[MAX_SHADOWS];
+uniform float uShadowStrength[MAX_SHADOWS];
+SHADOW_SAMPLERS
+in vec3 vPos;
+in vec3 vNormal;
+in vec4 vColour;
+in vec2 vUv;
+out vec4 fragColour;
+const float METAL_DIFFUSE = 0.7; // what is left of the diffuse light on full metal: it mostly reflects
+const float METAL_SHININESS = 10.0; // Blinn-Phong exponent: broad, so small items catch it
+const float METAL_SHINE = 2.2; // the highlight's strength, tinted by the metal's colour
+const float METAL_TOON_DIFFUSE = 0.75; // toon mode: the bands stay readable, the band does the shine
+const float METAL_TOON_BAND = 0.35; // the hard band's light, before METAL_SHINE
+// Snaps the light to three flat bands with thin soft steps; the dark band leans cool so shadows read as painted.
+vec3 toonLight(vec3 light) {
+	float i = max(max(light.r, light.g), light.b);
+	vec3 hue = light / max(i, 0.001);
+	float w = 0.03;
+	float band = 0.12 + 0.33 * smoothstep(0.15 - w, 0.15 + w, i) + 0.55 * smoothstep(0.5 - w, 0.5 + w, i);
+	float shade = 1.0 - smoothstep(0.12, 0.45, band);
+	return mix(hue, vec3(0.55, 0.6, 1.0), shade * 0.6) * band;
+}
+const float SHADOW_BIAS = 0.8; // world units the receiver may sit behind the stored depth, against acne
+const float SHADOW_NORMAL_OFFSET = 0.6; // the lookup starts this far off the surface along its normal
+const float SHADOW_SOFT = 0.35; // the penumbra's sample spread, world units, grown with the distance
+// The share of the light from a mapped light that reaches p: 8 taps round the direction, the hardware's 2 x 2 compare.
+float softShadow(samplerCubeShadow map, vec3 d, float far) {
+	float dist = length(d);
+	float ref = (dist - SHADOW_BIAS) / far;
+	float r = SHADOW_SOFT * (1.0 + dist * 0.02);
+	float lit = 0.0;
+	for (int k = 0; k < 8; k++) {
+		vec3 o = vec3((k & 1) == 0 ? -1.0 : 1.0, (k & 2) == 0 ? -1.0 : 1.0, (k & 4) == 0 ? -1.0 : 1.0);
+		lit += texture(map, vec4(d + o * r, ref));
+	}
+	return lit / 8.0;
+}
+// 1: light i reaches p unhindered (no map, or nothing in the way).
+float shadowOf(int i, vec3 p) {
+	if (uShadowCount == 0)
+		return 1.0;
+	vec3 d = p - uLightPos[i].xyz;
+	float far = uLightPos[i].w;
+SHADOW_LOOKUPS	return 1.0;
+}
+// The normal map's normal (plan wall-normal-maps) around n, the frame from the screen derivatives of position and
+// texture coordinates (no tangent attribute; a mirrored texture flips with it). The derivatives are taken at the top
+// of main, before a discard can stop a neighbour.
+vec3 mappedNormal(vec3 n, vec3 m, vec3 dp1, vec3 dp2, vec2 duv1, vec2 duv2) {
+	vec3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
+	vec3 t = dp2perp * duv1.x + dp1perp * duv2.x;
+	vec3 b = dp2perp * duv1.y + dp1perp * duv2.y;
+	float scale = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
+	return normalize(mat3(t * scale, b * scale, n) * m);
+}
+// The ambient light's share on a normal-mapped surface: the relief lit from the upper left, as the textures had it
+// baked in before (so the dark stays carved where no lamp reaches). m: the map's normal, its slopes NORMAL_SCALE times
+// the baked ones (tools/textures/surfaces.py).
+const float NORMAL_SCALE = 3.2;
+const vec3 AMBIENT_FROM = vec3(-0.42, 0.58, 0.70); // tangent space: up and to the left, out of the surface
+float ambientRelief(vec3 m) {
+	vec2 slope = m.xy / max(m.z, 0.05) / NORMAL_SCALE;
+	vec3 l = normalize(AMBIENT_FROM);
+	return clamp((dot(slope, l.xy) + l.z) / sqrt(dot(slope, slope) + 1.0) / l.z, 0.35, 1.35);
+}
+float edgeLight() {
+	if (uEdgeDim <= 0.0)
+		return 1.0;
+	vec2 p = gl_FragCoord.xy;
+	vec2 past = max(uEdgeFrame.xy - p, p - uEdgeFrame.zw);
+	return 1.0 - uEdgeDim * smoothstep(0.0, uEdgeFade, max(past.x, past.y));
+}
+void main() {
+	vec3 dp1 = dFdx(vPos), dp2 = dFdy(vPos);
+	vec2 duv1 = dFdx(vUv), duv2 = dFdy(vUv);
+	vec4 tex = texture(uTex, vUv);
+	vec4 base = tex * vColour;
+	float metal = 0.0;
+	if (uMetalMask > 0.5) {
+		metal = 1.0 - tex.a;
+		base.a = vColour.a;
+	}
+	float haze = 1.0 - exp(-uFog.w * max(length(vPos) - uFogStart, 0.0));
+	if (base.a <= uAlphaRef)
+		discard;
+	if (uEmissive > 0.5) { // the fog by alpha: a premultiplied sprite's clear corners stay clear (sandstorm-halls)
+		fragColour = vec4(mix(base.rgb * edgeLight(), uFog.rgb * base.a, haze), base.a * lineCoverage());
+		return;
+	}
+	vec3 n = normalize(vNormal);
+	vec3 view = uOrtho > 0.5 ? vec3(0.0, 0.0, -1.0) : vPos; // from the eye to the fragment
+	if (dot(n, view) > 0.0) // two-sided: the winding in the old models and tiles is not consistent
+		n = -n;
+	vec3 light = uAmbient;
+	if (uNormalMap > 0.5 || uOwnNormal > 0.5) {
+		vec3 m = uNormalMap > 0.5 ? texture(uNormalTex, vUv * uNormalUv.xy + uNormalUv.zw).xyz * 2.0 - 1.0
+								  : vec3(0.0, 0.0, 1.0);
+		if (uOwnNormal > 0.5) { // whiteout blend, in the frame of uNormalTex's coordinates (a mirrored decal flips)
+			vec3 o = texture(uOwnNormalTex, vUv).xyz * 2.0 - 1.0;
+			o.xy *= sign(uNormalUv.xy);
+			m = normalize(vec3(m.xy + o.xy, m.z * o.z));
+		}
+		light *= ambientRelief(m);
+		if (uToon < 0.5) // cel bands over the lamps' relief turn blotchy: in toon mode the lamps light it flat
+			n = mappedNormal(n, m, dp1, dp2, duv1 * uNormalUv.xy, duv2 * uNormalUv.xy);
+	}
+	vec3 eye = normalize(-view);
+	vec3 shine = vec3(0.0);
+	for (int i = 0; i < MAX_LIGHTS; i++) {
+		if (i >= uLightCount)
+			break;
+		vec3 d = uLightPos[i].xyz - vPos;
+		float dist = length(d);
+		vec3 l = d / max(dist, 0.001);
+		float k = clamp(1.0 - dist / uLightPos[i].w, 0.0, 1.0);
+		if (k <= 0.0)
+			continue;
+		float lambert = max(dot(n, l), 0.0) * 0.7 + 0.3; // wrapped, so grazing walls still glow
+		float lit = k * k * shadowOf(i, vPos + n * SHADOW_NORMAL_OFFSET);
+		light += uLightColor[i] * (lit * lambert);
+		if (metal > 0.0)
+			shine += uLightColor[i] * (lit * pow(max(dot(n, normalize(l + eye)), 0.0), METAL_SHININESS));
+	}
+	if (uToon > 0.5) {
+		float grey = dot(base.rgb, vec3(0.299, 0.587, 0.114));
+		base.rgb = clamp(mix(vec3(grey), base.rgb, 1.25), 0.0, 1.0); // livelier paint
+		light = toonLight(light) * (1.0 - (1.0 - METAL_TOON_DIFFUSE) * metal); // the metal's bands as the paint's
+		float s = max(max(shine.r, shine.g), shine.b); // one hard highlight band
+		shine = shine / max(s, 0.001) * smoothstep(0.1, 0.14, s) * METAL_TOON_BAND;
+	} else
+		light *= 1.0 - (1.0 - METAL_DIFFUSE) * metal;
+	vec3 lit = base.rgb * (light + shine * (METAL_SHINE * metal)) * edgeLight();
+	fragColour = vec4(mix(lit, uFog.rgb, haze), base.a * lineCoverage());
+}
+)";
+
+struct Light {
+	float x, y, z, radius;
+	float r, g, b;
+	float shadow; // LightDef::shadow
+};
+
+// The fragment shader with its shadow maps' samplers and lookups written out: GLSL 330 indexes no sampler array by a
+// variable.
+std::string fragmentSource() {
+	std::string samplers, lookups;
+	for (int s = 0; s < ShadowMaps::MAX_SHADOWS; s++) {
+		const std::string n = std::to_string(s);
+		samplers += "uniform samplerCubeShadow uShadow" + n + ";\n";
+		lookups += "\tif (uShadowCount > " + n + " && uShadowLight[" + n +
+				   "] == i)\n\t\treturn mix(1.0, softShadow(uShadow" + n + ", d, far), uShadowStrength[" + n + "]);\n";
+	}
+	std::string src = std::string("const int MAX_SHADOWS = ") + std::to_string(ShadowMaps::MAX_SHADOWS) + ";\n" +
+					  FRAGMENT_SRC;
+	src.replace(src.find("SHADOW_SAMPLERS"), std::string("SHADOW_SAMPLERS").size(), samplers);
+	src.replace(src.find("SHADOW_LOOKUPS"), std::string("SHADOW_LOOKUPS").size(), lookups);
+	return src;
+}
+
+// What the vertex shader hands the fragment shader (a wide line's geometry shader passes them on).
+constexpr WideLines::Varying VARYINGS[] = {{"vec3", "vPos"}, {"vec3", "vNormal"}, {"vec4", "vColour"}, {"vec2", "vUv"}};
+
+// What a program's per-draw uniforms hold, so a draw sets only what changed: most draws in a row share the matrices
+// and the toggles (each upload costs the software renderer a copy of its constants).
+struct Uploaded {
+	bool valid = false;
+	Mat4 projection, modelView;
+	std::array<float, 4> tint{};
+	float emissive = 0.f, metalMask = 0.f, normalMap = 0.f, ownNormal = 0.f, blend = 0.f, alphaRef = 0.f, edgeDim = 0.f;
+	std::array<float, 4> normalUv{};
+};
+
+// A build of the lighting program (one per WideLines::Stage) and its uniforms' locations.
+struct Program {
+	GLuint id = 0;
+	GLint ambient = -1, fog = -1, fogStart = -1, emissive = -1, toon = -1, count = -1, pos = -1, colour = -1;
+	GLint blend = -1, metalMask = -1, normalMap = -1, normalUv = -1, ownNormal = -1, ortho = -1, alphaRef = -1;
+	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;
+	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
+	GLint mvp = -1, modelView = -1, normalMatrix = -1, tint = -1;
+	WideLines::Uniforms lines;
+	bool fresh = false; // has the frame's atmosphere and lights (begin and commit clear it)
+	Uploaded held;
+};
+
+// What the next draws are lit with: set by begin, commit and the toggles, uploaded to the program that draws.
+struct State {
+	float ortho = 0.f;
+	float emissive = 0.f;
+	float metalMask = 0.f;
+	float normalMap = 0.f; // setNormalMap
+	float ownNormal = 0.f; // setOwnNormalMap
+	std::array<float, 4> normalUv = SAME_UV; // mapNormalQuad
+	bool plane = false; // setNormalPlane
+	Lighting::NormalPlane normalPlane;
+	float blend = 0.f;
+	bool edgeExempt = false; // setEdgeExempt
+	int lightCount = 0;
+	float pos[MAX_LIGHTS * 4] = {};
+	float colour[MAX_LIGHTS * 3] = {};
+	int shadowCount = 0; // the lights with a shadow map (plan model-shadows)
+	std::array<int, ShadowMaps::MAX_SHADOWS> shadowLight{};
+	std::array<float, ShadowMaps::MAX_SHADOWS> shadowStrength{};
+	WideLines::LineStyle outline; // setOutline
+};
+
+std::array<Program, WideLines::STAGES> gPrograms; // Lighting::use, by WideLines::Stage
+bool gFailed = false;
+bool gActive = false;
+Lighting::Atmosphere gAir;
+Lighting::EdgeZone gEdge; // setEdgeZone, cleared by end
+State gState;
+Light gLights[64];
+int gLightCount = 0;
+bool gFlicker = true;
+
+Program build(WideLines::Stage stage) {
+	Program p;
+	const char* const version = "#version 330 core\n";
+	const std::string vertex = version + WideLines::vertexDefines(stage, VARYINGS) + VERTEX_SRC;
+	const std::string fragment = version + std::string(WideLines::fragmentDefines(stage)) +
+								 WideLines::FRAGMENT_COVERAGE + fragmentSource();
+	const std::string geometry = WideLines::geometrySource(stage, VARYINGS, version);
+	p.id = linkProgram("Lighting", vertex.c_str(), fragment.c_str(), geometry.empty() ? nullptr : geometry.c_str());
+	if (p.id == 0)
+		return p;
+	p.lines.find(p.id);
+	auto at = [&p](const char* uniform) { return glGetUniformLocation(p.id, uniform); };
+	p.ambient = at("uAmbient");
+	p.fog = at("uFog");
+	p.fogStart = at("uFogStart");
+	p.emissive = at("uEmissive");
+	p.toon = at("uToon");
+	p.count = at("uLightCount");
+	p.pos = at("uLightPos");
+	p.colour = at("uLightColor");
+	p.blend = at("uBlend");
+	p.metalMask = at("uMetalMask");
+	p.normalMap = at("uNormalMap");
+	p.normalUv = at("uNormalUv");
+	p.ownNormal = at("uOwnNormal");
+	p.ortho = at("uOrtho");
+	p.alphaRef = at("uAlphaRef");
+	p.edgeFrame = at("uEdgeFrame");
+	p.edgeFade = at("uEdgeFade");
+	p.edgeDim = at("uEdgeDim");
+	p.mvp = at("uMvp");
+	p.modelView = at("uModelView");
+	p.normalMatrix = at("uNormalMatrix");
+	p.tint = at("uTint");
+	p.shadowCount = at("uShadowCount");
+	p.shadowLight = at("uShadowLight");
+	p.shadowStrength = at("uShadowStrength");
+	glUseProgram(p.id);
+	glUniform1i(at("uTex"), 0);
+	glUniform1i(at("uNormalTex"), NORMAL_UNIT);
+	glUniform1i(at("uOwnNormalTex"), OWN_NORMAL_UNIT);
+	for (int s = 0; s < ShadowMaps::MAX_SHADOWS; s++)
+		glUniform1i(at(("uShadow" + std::to_string(s)).c_str()), ShadowMaps::FIRST_UNIT + s);
+	glUniform1f(p.alphaRef, -1.f);
+	glUseProgram(0);
+	return p;
+}
+
+// Lazy, so it runs with a current GL context. On failure the scene stays unlit (the default programs).
+bool ensureProgram() {
+	if (gPrograms[0].id != 0)
+		return true;
+	if (gFailed)
+		return false;
+	gFailed = true;
+	for (size_t i = 0; i < WideLines::STAGES; i++) {
+		gPrograms[i] = build(static_cast<WideLines::Stage>(i));
+		if (gPrograms[i].id == 0)
+			return false;
+	}
+	gFailed = false;
+	LOG_INFO("graphics", "Lighting shader ready");
+	return true;
+}
+
+// The frame's atmosphere and lights into p (bound).
+void uploadFrame(const Program& p) {
+	glUniform3fv(p.ambient, 1, gAir.ambient);
+	glUniform4f(p.fog, gAir.fog[0], gAir.fog[1], gAir.fog[2], gAir.fogDensity);
+	glUniform1f(p.fogStart, gAir.fogStart);
+	glUniform1f(p.toon, Ink::toon() ? 1.f : 0.f);
+	glUniform1f(p.ortho, gState.ortho);
+	glUniform4f(p.edgeFrame, gEdge.left, gEdge.bottom, gEdge.right, gEdge.top);
+	glUniform1f(p.edgeFade, std::max(gEdge.fade, 1.f));
+	glUniform1i(p.count, gState.lightCount);
+	if (gState.lightCount > 0) {
+		glUniform4fv(p.pos, gState.lightCount, gState.pos);
+		glUniform3fv(p.colour, gState.lightCount, gState.colour);
+	}
+	glUniform1i(p.shadowCount, gState.shadowCount);
+	if (gState.shadowCount > 0) {
+		glUniform1iv(p.shadowLight, gState.shadowCount, gState.shadowLight.data());
+		glUniform1fv(p.shadowStrength, gState.shadowCount, gState.shadowStrength.data());
+	}
+}
+
+// One uniform float into the bound program, unless it holds it already.
+void setFloat(bool valid, GLint location, float& held, float value) {
+	if (valid && held == value)
+		return;
+	held = value;
+	glUniform1f(location, value);
+}
+
+// The inverse transpose of m's upper 3 x 3 (gl_NormalMatrix), column-major.
+std::array<float, 9> normalMatrix(const Mat4& m) {
+	const float a = m.at(0, 0), b = m.at(0, 1), c = m.at(0, 2);
+	const float d = m.at(1, 0), e = m.at(1, 1), f = m.at(1, 2);
+	const float g = m.at(2, 0), h = m.at(2, 1), k = m.at(2, 2);
+	const float c00 = e * k - f * h, c01 = f * g - d * k, c02 = d * h - e * g;
+	const float det = a * c00 + b * c01 + c * c02;
+	const float s = det != 0.f ? 1.f / det : 0.f;
+	// (M^-1)^T = the cofactors over det; column-major, element (row r, column c) at [c * 3 + r].
+	return {
+		c00 * s,
+		(c * h - b * k) * s,
+		(b * f - c * e) * s,
+		c01 * s,
+		(a * k - c * g) * s,
+		(c * d - a * f) * s,
+		c02 * s,
+		(b * g - a * h) * s,
+		(a * e - b * d) * s
+	};
+}
+} // namespace
+
+void Lighting::begin() {
+	gLightCount = 0;
+	gActive = ensureProgram();
+	if (!gActive)
+		return;
+	gState = {};
+	gState.ortho = gProj.top().m[11] == 0.f ? 1.f : 0.f; // a perspective divides by -z: -1 there
+	for (Program& p : gPrograms)
+		p.fresh = false;
+}
+
+void Lighting::add(float x, float y, float z, const LightDef& def, uint32_t seed) {
+	if (!gActive || gLightCount >= static_cast<int>(sizeof(gLights) / sizeof(gLights[0])))
+		return;
+	const Vec4 eye = gMv.top() * Vec4{x, y, z, 1.f};
+	float k = flicker(seed, def.flicker);
+	gLights[gLightCount++] =
+		{eye.x, eye.y, eye.z, def.radius * (0.95f + 0.05f * k), def.r * k, def.g * k, def.b * k, def.shadow};
+}
+
+// Over MAX_LIGHTS, the ones nearest to the first light added (the player's) win.
+void Lighting::commit() {
+	if (!gActive)
+		return;
+	if (gLightCount > MAX_LIGHTS) {
+		Light focus = gLights[0];
+		auto dist2 = [&](const Light& l) {
+			return (l.x - focus.x) * (l.x - focus.x) + (l.y - focus.y) * (l.y - focus.y) +
+				   (l.z - focus.z) * (l.z - focus.z);
+		};
+		std::partial_sort(gLights, gLights + MAX_LIGHTS, gLights + gLightCount, [&](const Light& a, const Light& b) {
+			return dist2(a) < dist2(b);
+		});
+		gLightCount = MAX_LIGHTS;
+	}
+	float* p = gState.pos;
+	float* c = gState.colour;
+	for (int i = 0; i < gLightCount; i++) {
+		const Light& l = gLights[i];
+		*p++ = l.x;
+		*p++ = l.y;
+		*p++ = l.z;
+		*p++ = l.radius;
+		*c++ = l.r;
+		*c++ = l.g;
+		*c++ = l.b;
+	}
+	gState.lightCount = gLightCount;
+	// The models' shadows (plan model-shadows): the maps of the nearest casting lights, from the models captured.
+	std::array<float, MAX_LIGHTS> casts{};
+	for (int i = 0; i < gLightCount; i++)
+		casts[static_cast<size_t>(i)] = gLights[i].shadow;
+	std::array<ShadowMaps::Slot, ShadowMaps::MAX_SHADOWS> slots{};
+	gState.shadowCount = gState.ortho > 0.5f ? 0
+											 : ShadowMaps::render(gState.pos, casts.data(), gLightCount, slots.data());
+	for (int s = 0; s < gState.shadowCount; s++) {
+		gState.shadowLight[static_cast<size_t>(s)] = slots[static_cast<size_t>(s)].light;
+		gState.shadowStrength[static_cast<size_t>(s)] = slots[static_cast<size_t>(s)].strength;
+	}
+	for (Program& p : gPrograms)
+		p.fresh = false;
+}
+
+void Lighting::setAtmosphere(const Atmosphere& air) { gAir = air; }
+
+void Lighting::setEdgeZone(const EdgeZone& zone) { gEdge = zone; }
+
+void Lighting::setEdgeExempt(bool on) { gState.edgeExempt = on; }
+
+void Lighting::end() {
+	gActive = false;
+	gEdge = {}; // the next scene (the inventory's models) has none unless it sets one
+}
+
+bool Lighting::active() { return gActive; }
+
+Batch& Lighting::batch() {
+	static Batch world;
+	world.program = use;
+	return world;
+}
+
+bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, const Mat4& modelView) {
+	if (!gActive)
+		return DefaultShader::use(style, projection, modelView); // unlit: texture times colour
+	const WideLines::LineStyle& line = gState.outline.backEdges ? gState.outline : style.line;
+	const WideLines::Stage stage = WideLines::stageOf(line);
+	Program& core = gPrograms[static_cast<size_t>(stage)];
+	glUseProgram(core.id);
+	if (!core.fresh) {
+		uploadFrame(core);
+		core.fresh = true;
+	}
+	if (stage != WideLines::Stage::None)
+		core.lines.set(line);
+	Uploaded& held = core.held;
+	setFloat(held.valid, core.emissive, held.emissive, gState.emissive);
+	setFloat(held.valid, core.metalMask, held.metalMask, gState.metalMask);
+	setFloat(held.valid, core.normalMap, held.normalMap, gState.normalMap);
+	setFloat(held.valid, core.ownNormal, held.ownNormal, gState.ownNormal);
+	if (!held.valid || held.normalUv != gState.normalUv) {
+		held.normalUv = gState.normalUv;
+		glUniform4fv(core.normalUv, 1, held.normalUv.data());
+	}
+	setFloat(held.valid, core.blend, held.blend, gState.blend);
+	setFloat(held.valid, core.edgeDim, held.edgeDim, gState.edgeExempt ? 0.f : gEdge.dim);
+	setFloat(
+		held.valid,
+		core.alphaRef,
+		held.alphaRef,
+		style.kind == DefaultShader::Kind::AlphaTest ? style.alphaRef : -1.f
+	);
+	const std::array<float, 4> tint{style.tint[0], style.tint[1], style.tint[2], style.tint[3]};
+	if (!held.valid || tint != held.tint) {
+		held.tint = tint;
+		glUniform4fv(core.tint, 1, tint.data());
+	}
+	// Bit for bit: a -0 is another matrix to the rasteriser's rounding.
+	auto same = [](const Mat4& a, const Mat4& b) {
+		for (size_t i = 0; i < 16; i++)
+			if (std::bit_cast<std::uint32_t>(a.m[i]) != std::bit_cast<std::uint32_t>(b.m[i]))
+				return false;
+		return true;
+	};
+	if (!held.valid || !same(projection, held.projection) || !same(modelView, held.modelView)) {
+		held.projection = projection;
+		held.modelView = modelView;
+		const Mat4 mvp = projection * modelView;
+		glUniformMatrix4fv(core.mvp, 1, GL_FALSE, mvp.data());
+		glUniformMatrix4fv(core.modelView, 1, GL_FALSE, modelView.data());
+		glUniformMatrix3fv(core.normalMatrix, 1, GL_FALSE, normalMatrix(modelView).data());
+	}
+	held.valid = true;
+	return true;
+}
+
+void Lighting::setEmissive(bool on) { gState.emissive = on ? 1.f : 0.f; }
+
+void Lighting::setOutline(const WideLines::LineStyle& line) { gState.outline = line; }
+
+DefaultShader::Fog Lighting::emissiveFog() {
+	if (!gActive)
+		return {};
+	return {gAir.fog[0], gAir.fog[1], gAir.fog[2], gAir.fogDensity, gAir.fogStart};
+}
+
+void Lighting::setMetalMask(bool on) { gState.metalMask = on ? 1.f : 0.f; }
+
+void Lighting::setNormalMap(unsigned texture) {
+	const float on = texture != 0 && gActive ? 1.f : 0.f;
+	if (on == 0.f && gState.normalMap == 0.f)
+		return;
+	gState.normalMap = on;
+	if (on == 0.f)
+		return;
+	glActiveTexture(GL_TEXTURE0 + NORMAL_UNIT);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glActiveTexture(GL_TEXTURE0);
+}
+
+void Lighting::setOwnNormalMap(unsigned texture) {
+	const float on = texture != 0 && gActive ? 1.f : 0.f;
+	if (on == 0.f && gState.ownNormal == 0.f)
+		return;
+	gState.ownNormal = on;
+	if (on == 0.f)
+		return;
+	glActiveTexture(GL_TEXTURE0 + OWN_NORMAL_UNIT);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glActiveTexture(GL_TEXTURE0);
+}
+
+void Lighting::setNormalPlane(const NormalPlane* plane) {
+	gState.plane = plane != nullptr;
+	if (plane != nullptr)
+		gState.normalPlane = *plane;
+	gState.normalUv = SAME_UV;
+}
+
+void Lighting::mapNormalQuad(float x0, float y0, float x1, float y1, float s0, float t0, float s1, float t1) {
+	if (!gState.plane || s0 == s1 || t0 == t1)
+		return;
+	const NormalPlane& p = gState.normalPlane;
+	// u = p.u0 + p.du * x at both ends: u = a * s + b over the quad's texture coordinates; v the same over y.
+	const float a = p.du * (x1 - x0) / (s1 - s0);
+	const float c = p.dv * (y1 - y0) / (t1 - t0);
+	gState.normalUv = {a, c, p.u0 + p.du * x0 - a * s0, p.v0 + p.dv * y0 - c * t0};
+}
+
+bool Lighting::setBlend(float t) {
+	if (!gActive)
+		return false;
+	gState.blend = t;
+	return true;
+}
+
+void Lighting::setFlicker(bool on) { gFlicker = on; }
+
+float Lighting::flicker(uint32_t seed, float amount) {
+	if (amount <= 0.f || !gFlicker)
+		return 1.f;
+	float t = static_cast<float>(GameClock::now()) / 1000.f;
+	float s = static_cast<float>(seed % 997U);
+	float wave = 0.55f * std::sin(t * 7.3f + s) + 0.3f * std::sin(t * 13.9f + s * 1.7f) +
+				 0.15f * std::sin(t * 29.1f + s * 2.3f);
+	return 1.f + 0.18f * amount * wave;
+}

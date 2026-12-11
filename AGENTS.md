@@ -1,0 +1,96 @@
+## Process
+After writing the code, run `make check`: it builds, fixes links to moved plans, lints the plans and tests the tools,
+formats, checks the format, runs tidy on the changed files and the unit tests. Never format by hand: `make format` does
+it. Every warning `make tidy` prints is yours (the tree has none): fix it. Code style, false positives:
+[docs/development.md](docs/development.md#code-quality-tools).
+Where is X: `tools/where.py <term>...` (rows of [docs/where-is-x.md](docs/where-is-x.md); never read it whole).
+Waiting for a long command: `tools/job.sh start NAME -- CMD`, then `tools/job.sh wait NAME SECONDS`
+([docs/stuck-processes.md](docs/stuck-processes.md), also for a shell that seems to hang); never write an
+`until`/`while ... sleep` loop (a hook blocks it). Before you report "nothing running": `tools/job.sh reap`.
+Before vs after (a number, a test, a scenario without your change): `tools/baseline.sh 'CMD'` runs CMD on HEAD (`-r REF`
+for another commit) in `tmp/baseline`, with no `git stash` and no worktree (the permission check blocks those).
+
+## The game
+A first-person party RPG in the spirit of Might and Magic 6 to 8. What it is and the decisions taken so far:
+[docs/design.md](docs/design.md). A design question the doc does not answer is the user's: ask, then write the answer
+into the doc. Do not copy names, characters, maps, art, text or music from those games: the world and its content are
+our own.
+
+## Origin
+The engine, the tools, the models and these docs were forked from `~/Apps/game-dungeon-crawl` (plan engine-bootstrap).
+That repo is read-only from here: copy from it when a part is needed (say which plan), never edit it. Its docs and plans
+show how a part was built and why; a solved plan there is a good first read before porting its code.
+
+## Glossary
+Unsure of a term, or naming a new thing: grep [docs/glossary.md](docs/glossary.md) (one row per term, no need to read it all). Add new terms there.
+
+## Testing
+Unit tests (`tests/unit/`, doctest) for every rule; reference: [docs/testing.md](docs/testing.md). To see the game,
+`make shot` writes its first frames to `tests/out/shot.png` headless; read the PNG.
+Any run of `bin/game` or `bin/model-viewer` by an agent must be headless and bounded:
+`xvfb-run -a timeout -k 5 N bin/game ...`. Put `timeout` inside `xvfb-run` (outside, it kills only the wrapper and the
+game lives on), with `-k` (the game ends on SIGTERM only between frames, not while it loads). Once the game has sound,
+add its mute flag too, or the user hears it.
+
+## UI screens
+Every screen shares one look (`src/render/ui_draw.h`). Canvas, parts, colours, fonts: [docs/ui.md](docs/ui.md).
+
+## Modelling
+Models are built procedurally in Blender Python scripts, with Blender 5 only (never the system `blender`). Making one
+(Blender path and MCP, steps, tools, format conventions): [docs/modeling.md](docs/modeling.md). The monsters and
+characters reused from dungeon-crawl are listed in [docs/design.md](docs/design.md#monsters).
+
+## Command whitelist
+These commands do not need confirmation to run
+* make check
+* make tidy
+* make tidy-all
+* make tidy-push
+* make complexity
+* make tidy-fix
+* make format-check
+* make unit
+* make unit-serial
+* make format
+* make clean
+* make shot
+* make
+
+## Plans
+Writing, refining, reporting on, implementing or solving a plan: read [docs/plans.md](docs/plans.md) first
+(lifecycle, model tags and who implements, draft format, plan names in code, play-test commands, moving to "solved/").
+When the user leaves an idea for later, save it with `tools/plan.py new <idea-slug> --kind bug|feature|tooling --model
+opus|sonet --size S|M|L Title` (`docs/plan/<idea-slug>.<kind>.draft.<model>.md`). Never rename or move a plan by hand:
+`tools/plan.py move <slug> ...`. "Draft status": `tools/plan.py status`; "what next": `tools/plan.py next`; a plan by
+topic (also solved): `tools/plan.py find <term>...`; "what do I play-test": `tools/plan.py playtest`; the user's
+play-test reply: `tools/plan.py verdict`. Then read only the drafts you weigh.
+New draft plans can arrive (and get committed) at any time, also in parallel with other work. They are not blocking:
+ignore them, don't stop or change the current task because of them, and don't include them in your own commits.
+
+## Git
+In this project, commit your changes yourself when a task is done, without asking. Parallel tasks may run in a git
+worktree on a short-lived task branch, without asking. Branches, finishing a worktree task (rebase, merge, cleanup):
+read [docs/version-control.md](docs/version-control.md) first.
+Opus and Fable models push `main` to `origin` without asking, from the main folder only: after a commit there, or after
+merging a worktree task into it, after `make tidy-push` passes. Never push from inside a worktree, never push task
+branches, never force-push. Other models still ask before pushing.
+This overrides the global "no git actions" and "no worktrees" rules for these steps only.
+Still ask before other git actions (rewriting `main` history, config, other branches).
+
+## Version
+`.version` is `PROUD.DEFAULT.SHAME` ([development.md](docs/development.md#build-and-run)), with a `-dev` suffix
+while any plan is implemented and not yet solved (waiting for the user's play-test). The number goes up when a plan
+is implemented (`move ... implemented`, which adds `-dev`), counted from the last version without `-dev`: a bug
+SHAME +1, a feature DEFAULT +1 and SHAME 0, once per cycle (0.1.0 + bug: 0.1.1-dev; + feature: 0.2.0-dev; + more
+features or bugs: still 0.2.0-dev); tooling: none. Solving (`solve` / `verdict`) changes no number; the solve of the
+last waiting plan drops `-dev` (0.2.0). A rejected play-test keeps the version.
+Never edit `.version` by hand; `plan.py lint` (make check) fails when `-dev` does not match the plans. PROUD is the
+user's alone: never change it (0 until the first release they are proud of).
+A version without `-dev` that changed gets a git tag named as it (`git tag -a 0.2.0 -m 0.2.0`, no `v`; `solve`
+prints the command) on the `main` commit that carries it (for a worktree task: after the merge), pushed with
+`main` (`git push origin main 0.2.0`). No tags for `-dev` versions.
+Its section in [docs/release-notes.md](docs/release-notes.md) comes with it, written by `plan.py`: never edit that file by hand.
+
+## Save games
+No save format yet. Once the first release ships one, old saves must keep loading in later releases: new saved data
+gets a new tag and a default for old saves (the dungeon-crawl rule, plan old-saves-load there).

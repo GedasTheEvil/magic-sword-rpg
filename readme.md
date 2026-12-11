@@ -1,0 +1,19 @@
+# Magic Sword RPG
+
+A first-person party RPG in the spirit of Might and Magic 6, 7 and 8: four adventurers, a wide world of towns and
+wilds above, dungeons below, combat in real time or turn by turn. Our own world and story.
+
+Early days: the engine runs a first-person test scene ([design.md](docs/design.md) for where it is going).
+
+## Play
+
+Build it on Linux ([development.md](docs/development.md)), then run `./Play`. W A S D or the arrows move and turn,
+Q E strafe, the right mouse button held looks around, Escape quits.
+
+## Development
+
+Build, tools, assets: [docs/development.md](docs/development.md). Design: [docs/design.md](docs/design.md). Tests:
+[docs/testing.md](docs/testing.md). Models: [docs/modeling.md](docs/modeling.md). Terms:
+[docs/glossary.md](docs/glossary.md). Planned and done work: [docs/plans.md](docs/plans.md).
+
+The engine, tools and models started as a fork of the author's dungeon-crawl game.

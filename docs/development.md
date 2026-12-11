@@ -1,0 +1,240 @@
+# Development
+
+Terms used in the game, the code and the docs: [glossary.md](glossary.md). Git workflow: [version-control.md](version-control.md). Hanging shells and waits: [stuck-processes.md](stuck-processes.md).
+
+## Requirements
+
+* Make, GCC 14 or newer (C++23)
+* OpenGL 3.3 core profile (the game and the model viewer ask for a forward-compatible 3.3 core context; no GLU)
+* SDL3 (`libsdl3-dev`, found by `pkg-config sdl3`): the window, input and audio
+* FreeType (`libfreetype-dev`, found by `pkg-config freetype2`): the TrueType text
+* Python 3 (`tools/plan.py` and the other tools, the Blender scripts)
+* clang-format, clang-tidy (`make format`, `make tidy`); `xvfb-run` (`xvfb`) for headless runs; `ccache` (optional)
+* Blender 5 for the models ([modeling.md](modeling.md#blender))
+
+Bundled in `external/`: [stb](https://github.com/nothings/stb) (`stb_image`, `stb_image_write`, `stb_vorbis`; their
+implementations compiled once in `external/stb/stb.cpp`), the [glad 2](https://github.com/Dav1dde/glad) GL loader
+(GL 3.3 core with `KHR_debug`, so a legacy call does not compile) and [doctest](https://github.com/doctest/doctest).
+
+## Build and run
+
+Data paths are relative to the repo root (`MEDIA_DIR`, `CONTENT_DIR` in `src/core/paths.h`). The game and the model
+viewer move there themselves (the parent of `bin/`), so `bin/game` also starts from elsewhere.
+
+* `make` builds the game, the model viewer and the unit tests, in parallel (as many jobs as the load gate's cap;
+  `make -j1` builds serially). Game: `./Play` (or `bin/game` from the repo root).
+* ccache is used in front of the compiler when installed; `make NO_CCACHE=1` opts out.
+* `make shot`: the game's first frames, headless, to `tests/out/shot.png` ([testing.md](testing.md#headless-shots)).
+* Model viewer: `make model-viewer`, `make run-model-viewer ARGS="media/models/monsters/anubis.md3"`
+  ([modeling.md](modeling.md#tools)).
+* Version: `.version` in the repo root, [pride versioning](https://pridever.org/) `PROUD.DEFAULT.SHAME`: PROUD for a
+  release we are proud of, DEFAULT for a normal one, SHAME for fixing something embarrassing; a lower part resets to
+  0. `-dev` after it while a plan waits for its play-test. Who bumps what: [AGENTS.md](../AGENTS.md#version).
+* A release zip (dungeon-crawl's `tools/release.sh`: a portable Linux build in the Steam Runtime container, a Windows
+  cross-build) is ported when there is something to release.
+
+### C++23
+
+The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`). In new code:
+
+* An enum as an index: `std::to_underlying(e)`, never `static_cast<size_t>(e)`.
+* `string::contains` (and `std::ranges::contains`, `std::ranges::any_of`) for a membership test, never `find(...) !=
+  end()`.
+* `std::ranges::fold_left(v, 0, std::plus{})` for a sum, not `std::accumulate` (in `.cpp` files: `<ranges>` views cost
+  build time in a header).
+* `std::unreachable()` after a switch in which every enumerator returns, only when the value cannot come unchecked
+  from a file, a save or a scenario script (those keep a real fallback: reaching `std::unreachable()` is undefined
+  behaviour).
+* `std::views::enumerate` only when the loop reads the element and its index and the signed index needs no new cast
+  (not when `i` is written, steps by more than 1, is compared with a `size()` or stored as a `size_t`); not in the
+  per-frame paths (`src/graphics/`, `src/render/`, the simulation step). Plan cpp23-idioms found too few loops that fit
+  to convert the old ones.
+* Tools (`tools/`) print with `std::println` / `std::print` (`stderr` first for errors), not `printf`: `{}` needs no
+  length modifier and no `.c_str()`; `%5d` is `{:5}`, `%-12s` is `{:<12}`, `%5s` is `{:>5}` (a string aligns left by
+  default, a number right). `snprintf` into a buffer stays. The game (`src/`) stays on `printf`: `<print>` made the
+  one measured file (`tools/balance/balance.cpp`) 1.7x slower to compile (plan cpp23-print).
+
+## Project layout
+
+* `src/` - one directory per library, then the game ([Libraries](#libraries)): `core` (base), `model`, `render`; the
+  game's own `game` (`main`, the window), `audio` (the `Mixer` on SDL3 audio streams, not wired in yet).
+* `bin/` - the game, the tools and the unit test runner (not tracked by git).
+* `build/` - object files and libraries (not tracked by git).
+* `content/` - the game's data (maps, tables, texts), as plans add it.
+* `media/` - models, textures, sounds, fonts ([Assets](#assets)).
+* `tools/` - model viewer (`model-viewer/`), Blender model scripts (`blender/`), plan bookkeeping (`plan.py`, its tests
+  `plan_test.py`, [plans.md](plans.md)), waits (`job.sh`, the wait-loop hook in `hooks/`), the doc-hint hook
+  (`hooks/doc_hints.py`: the doc to read before the first change of UI, save code, maps, models), the before-vs-after
+  runs on HEAD in `tmp/baseline` (`baseline.sh`), the unit test shards (`unit_shards.sh`), the docs drift check
+  (`docs_check.py`), the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`), `friction_report.py` (what the
+  checks and rules cost agents, from the Claude Code transcripts), `where.py` (the rows of
+  [where-is-x.md](where-is-x.md) for a term), `gl_legacy.py` (the legacy-GL ban), `code_map.py` (includes between
+  directories, headers apart from their users, functions nothing calls; a report), `move_src.py` (moves source files
+  with `git mv` and rewrites the includes and the path mentions).
+* `tests/` - unit tests (`unit/`), results (`out/`, not tracked).
+* `external/` - third-party code: glad, stb, doctest.
+* `Play` - root launcher: starts `bin/game` from the repo root.
+
+## Libraries
+
+The game and the tools share static libraries, so every program builds the shared code the same way. Each sits on top
+of the ones above it in the table.
+
+| Library | Sources | Rules | Linked by |
+|---|---|---|---|
+| `build/libbase.a` | `src/core/`: `timer` (the game clock), `logger`, `paths`, `worker_pool.h`, `rng.h`, `rgb.h`, `ui_layout` (the UI's rects without GL) | no GL; every library may include it | everything below |
+| `build/libmodel.a` | `src/model/`: `md3_mesh` (the model files), `model_info` (the clips, their playback, frame 0 extents), `figures` (the toon scale), `render_config.h` | no GL | game, model viewer, unit tests |
+| `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `lighting`, `shadow_maps`, `ink`, `render_target`, `motion_fx`, `brightness`, `ui_draw`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`); stb, glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
+
+The directory is the library: the makefile picks up `src/<library>/*.cpp` and `*.h` (and one level of topic
+sub-directories), so a new file there is part of it, and `make layers` reads the layer from the path. No library uses
+SDL, and a library file only includes headers of its own library and of the ones under it. `make layers`
+(`tools/check_layers.sh`) checks this; `make tidy` runs it first. Includes are relative to the including file
+(`"../core/logger.h"`).
+
+The rules of the game (party, combat, skills, items, maps) go in new GL-free libraries between `model` and `render`
+(`world`, `rules`, `sim`; a row in the makefile and in `make layers` each), so the unit tests and the tools reach them
+without a window. The drawing of the world stays in the game, reading the sim's state (dungeon-crawl's `sim` and
+`graphics` split, plan sim-library there).
+
+## GL core path
+
+The drawing moved from OpenGL 1.x fixed function to OpenGL 3.3 core, file by file
+(`gl-core-foundation`, then
+`gl-core-world`, `gl-core-ui`,
+`gl-core-tools`, `gl-core-profile`).
+The context is a forward-compatible 3.3 core one (`GlWindow::open`, `src/game/gl_window.cpp`; a dev build adds the
+debug flag), so no fixed-function call works any more. Every draw binds its own program and vertex array (a core
+context has none by default): `Batch`, `drawScreenQuad`, a model's vertex array. The parts, all in `src/render/`:
+
+* `gl_includes.h`: the GL API, through glad. Include it, never `<GL/gl.h>` or `<GL/glext.h>`. `initGlContext`
+  (`gl_context.h`) loads it once a context is current (`SDL_GL_GetProcAddress`; `GlWindow` in
+  `src/game/gl_window.h` opens the window and the context of the game and of the tools) and, in a dev build (not
+  `make release`), sends GL errors (`KHR_debug`) to the log under `graphics`.
+* `mat4.h`: `Mat4` (column-major, as GL), `translation`, `rotation`, `scaling`, `perspective` (GLU's),
+  `ortho`, `frustum`, and `project` (`gluProject`). They compute what Mesa and GLU computed, step by step, so a
+  ported view gives the same pixels. Our own, not glm: glm's headers cost 0.3 s per translation unit.
+* `matrix_stack.h`: `MatrixStack`, the CPU twin of the GL matrix stack with the same verbs (`push`, `pop`,
+  `translate`, `rotate`, `scale`, `mult`, `load`, `loadIdentity`, `top`); `gMv` and `gProj` are the model view and the
+  projection.
+* `batch.h`: `Batch`, immediate mode for the core path: `begin(Primitive::Quads)`, `colour`, `texCoord`, `normal`,
+  `vertex`, `end()`. The current values stay across vertices and draws as GL's did; quads (and quad strips,
+  polygons) become triangles in the order llvmpipe splits them. `end()` draws with `gProj` and `gMv`'s tops and the
+  default program of `batch.style`. A batch is long-lived (a file's static). `drawScreenQuad()` is the full-screen
+  quad of a pass with its own program (brightness, ink, motion effects).
+* `default_shaders.h`: the GLSL 330 core programs (`DefaultShader::Kind`: `Colour`, `Texture`, `AlphaTest` for
+  `glAlphaFunc(GL_GREATER)`, `Lit` for the journal page's one directional light) and their attribute locations
+  (position 0, normal 1, colour 6, texture coordinate 7: off NVIDIA's aliases of the legacy attributes). `Style`
+  carries the tint (a `glColor4f` before a VBO draw), the alpha reference, the haze (`Lighting::emissiveFog`) and the
+  light.
+* `gl_state.h`: `GlState` (blend, depth test and write, culling): `read()` before a draw, `apply()` the saved copy
+  after; it replaces `glPushAttrib` / `glPopAttrib`.
+* `wide_lines.h`: what a core context does not draw as the legacy one did (plan
+  `gl-core-profile`): lines wider than a pixel (`glLineWidth` above 1 is
+  an error), smooth lines (`GL_LINE_SMOOTH`), a model's back face edges (`glPolygonMode` of the back faces as lines, with front
+  culling: the trap contour, the journal's sketch) and points bigger than a pixel (core draws sprites). A draw's
+  `Style::line` (`WideLines::LineStyle`: width, smooth, backEdges with its depth offset, pointSize) picks a variant of
+  its program with a geometry shader that turns each line or point into a quad. The quads follow Mesa's llvmpipe step
+  by step (`lp_setup_line.c` for a plain line: whole pixels, the diamond exit rule at the ends; the draw module's
+  aaline, unfilled, offset and cull stages for smooth lines and back edges; `lp_setup_point.c` for a legacy point), so
+  the render snapshots keep their pixels. A `Batch` passes a primitive only its part (a width left set does not reach
+  a quad); the world's model outline is `Lighting::setOutline`.
+
+Shaders are GLSL 330 core with explicit attribute locations (`layout(location = N) in`), `in`/`out`, `texture()`
+and their matrices as uniforms.
+
+The world (plan `gl-core-world` in dungeon-crawl) draws on the core path: the frame sets `gProj` and `gMv`
+(`DrawScene` in `src/game/main.cpp`), the HUD after it sets its canvas. Nothing calls legacy GL.
+
+* The world shader (`Lighting::use`, `render/lighting.cpp`) is the lighting shader in GLSL 330 core: the frame's
+  lights and fog, the toggles (`setEmissive`, `setMetalMask`, `setBlend`), the alpha test of a `Style` of kind
+  `AlphaTest`, the matrices and the normal matrix as uniforms. A `Batch` draws with it when its `program` is
+  `Lighting::use` (added to `Batch`; outside `Lighting::begin`..`end` it falls back to the default program).
+* The world batch, `Lighting::batch()`: the world's immediate mode. Its current
+  colour, normal and texture coordinate are the world's as GL's current values were: a `glColor` before a model draw
+  is `world().colour(...)`, and `AnimatedModel::Show` draws in it.
+* A model (`AnimatedModel`) draws from one vertex array over its buffers; the key frame blend stays in the vertex
+  shader (next key frame at attributes 2 and 3). `Show(playback, texture, style)` draws it with a default program
+  instead (the journal's photo and sketch). The inventory and the model viewer tint a model with
+  `Lighting::batch().colour(...)`.
+* `mat4.o` is built with `-ffp-contract=off` and `Mat4::rotation` takes `sinf`/`cosf` of the float angle: with both,
+  every matrix the world builds has the bits GL's stack had (checked op by op), so no edge pixel moves.
+
+The legacy-GL ban, `tools/gl_legacy.py`: `make layers` (so every `make tidy`, `make check`, `make tidy-push`) fails
+on any fixed-function GL (immediate mode, the matrix stack and its readbacks, GLU, display lists, client arrays,
+`glPushAttrib`, fixed-function light and alpha test, quads, the GLSL 1.x built-ins) and on what a core context rejects
+or draws otherwise (`glLineWidth`, `GL_LINE_SMOOTH`, `glPolygonMode` of one side, `glPointSize`: draw them with
+`WideLines`). Most of it does not compile anyway (glad has the core profile only); the ban catches shader sources and
+the calls core still has. `tools/gl_legacy.py report` lists the counts, `show FILE` the counted lines.
+
+Render snapshots (dungeon-crawl's `make snapshots`: scenario shots diffed against references) come after the
+scenario runner.
+
+Proof ports: `src/render/brightness.cpp`; the
+full-screen passes of `ink.cpp` and `motion_fx.cpp` use `drawScreenQuad`.
+
+The UI is ported (`gl-core-ui`): `src/ui/`, `ui_draw.cpp` and `font.cpp` draw
+only through `Batch` under `gMv` / `gProj` (a screen sets them with `ui::beginCanvas`, `ui::beginSquareCanvas` or
+`ui::beginOrtho`). A font is glyph quads in one batch, transformed on the CPU as the old display lists were, split as Mesa split a display
+list's quads (a, b, d / b, c, d). The draft map clips with a scissor box (no user clip planes in a GLSL 330 program).
+The journal's creature photo draws the model's vertex array with the `Lit` default program
+(`AnimatedModel::Show` with a `Style`, plan gl-core-world), its sketch with `Colour`.
+
+## Assets
+
+* `media/models/<category>/` - Quake 3 MD3 models (`monsters`, `characters`, `items`), from dungeon-crawl
+  ([design.md](design.md#monsters)). Monsters use `<name>.md3` (move), `<name>_att.md3` (attack), `<name>_die.md3`
+  (death), optional `<name>_idle.md3` and, by kind, `_jump`, `_climb`, `_rise`, `_att_ranged` (`src/model/model_info.h`).
+* `media/textures/<category>/`, `media/textures/fonts/` - PNG textures, the same categories as `media/models/`.
+* `media/sounds/<category>/` - WAV effects in the same `<name>_<clip>.wav` layout (`_att`, `_die`, `_wake`, ...);
+  `music/menu.ogg` (CC0, `music/CREDITS.md`), also the mixer test's fixture.
+* `media/fonts/` - DejaVu Sans Condensed Bold (its licence beside it).
+
+Models are built procedurally with Blender Python scripts in `tools/blender/`; see [modeling.md](modeling.md).
+
+## Where is X
+
+Feature → files: [where-is-x.md](where-is-x.md), one row per feature. Ask `tools/where.py <term>...` for the rows that
+match instead of reading it all.
+
+## Code quality tools
+
+* `make check`: builds, rewrites markdown links to plans that moved (`tools/plan.py links`), checks the plans' names
+  and Status lines (`plan.py lint`) and runs the plan tool's tests, checks the docs' `#anchor` links and backticked
+  code names (`tools/docs_check.py`: a name that is only an example goes in its `ALLOWED` list), tests `tools/job.sh`,
+  `tools/baseline.sh` and the wait-loop hook (`tools/job_test.sh`, `tools/baseline_test.sh`, `tools/hooks/test_no_wait_loops.sh`, `tools/hooks/doc_hints_test.py`), then `format`, the stability check of
+  `format-check` on the changed files only (`tools/check_format.sh --changed`), then `tidy` and `unit` at the same time
+  (output printed after both end, tidy first; a failure of either fails the run). Run it before each commit.
+* `make format` formats the code. Formatting is the tool's job only: never align or wrap by hand, never think about
+  it. `.clang-format` aligns nothing across lines (trailing comments, line continuations), so a diff shows only the
+  lines that changed. A call too long for one line gets one argument per line and the `)` on its own line (the same
+  for parameters).
+  The layout is settled: don't tune `.clang-format` further. Whitespace layout does not change how well a model
+  works with code (arXiv 2508.13666); names and structure do (arXiv 2605.20049, 2605.26177). One argument per line
+  costs about 3% more lines and no bytes (tabs). Effort on code quality goes to names (`identifier-naming` stays),
+  small functions and clear file names, not layout.
+* `make format-check` fails on a file `make format` would change, and on code clang-format does not leave stable (a
+  file that flips between two layouts on every `make format`, often a long trailing comment that wraps onto a second
+  line: move the comment above the line). Every file, in parallel (the load gate's job cap).
+* `make complexity [THRESHOLD=N]`: the functions above a cognitive complexity (default 25), most complex first, as
+  refactor candidates (`tools/code_map.py complexity`; a report, not a check; plan complexity-hotspots).
+* `make tidy` (clang-tidy, `.clang-tidy`, and the layer checks): the sources changed since the merge base with
+  main, and per changed header one source that includes it, its own `.cpp` if any (a header's warnings show in any
+  of them; plan tidy-header-fanout). `make tidy-push`, before a push from main: the changes since `origin/main`
+  with every source that includes a changed header (`TIDY_FANOUT=all`), so a warning a header change causes in a
+  caller is caught too. `make tidy-all` checks every source (about 2.5 minutes). All
+  run one clang-tidy per file through the load gate (`tools/load_gate.sh`, as the build:
+  `JOBS`, `RESERVE_CORES`, `MIN_FREE_MB`, `MIN_SWAP_FREE_MB`), check the project's
+  headers too, not `external/`, and fail on any warning (`tools/tidy.sh`). `make tidy-fix` applies clang-tidy's fixes
+  to every source. A clean source is cached by a hash of its text and headers (`TIDY_CACHE=0` turns it off), so a re-run
+  tidies only what changed. `make check` logs the time of each stage (`tools/check_stages.sh`, read by
+  `tools/friction_report.py`).
+
+The tree is kept free of warnings: every warning `make tidy` prints is the change's own. Fix it; a false positive
+gets a `NOLINTNEXTLINE(check): reason`. Naming rules (only these are checked; method and function
+names are mixed in the code base and are not):
+
+* classes, structs and enums: `CamelCase` (`AnimatedModel`, `ModelInfo`, `TexFilter`)
+* variables and parameters: `camelBack`; local constants too (`const float dx`)
+* global, `constexpr` and `static` local constants: `UPPER_CASE` (`MODEL_STATE_COUNT`, `static const char KEY_CHARS[]`)
+* enum values: `CamelCase` (`ModelState::Die`, `ModelState::AttackRanged`)

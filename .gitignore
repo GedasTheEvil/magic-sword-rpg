@@ -1,0 +1,27 @@
+# Build output
+*.o
+*.d
+/bin/
+game.log
+tests/out/
+__pycache__/
+
+# Local
+.idea
+.directory
+.claude/settings.local.json
+
+# Blender saves of the model scripts (the scripts are the source)
+*.blend
+*.blend1
+
+# Written by tools/plan.py board
+docs/plan/BOARD.md
+
+# Reference images and play-test screenshots (docs/modeling.md)
+docs/plan/references/
+docs/plan/screenshots/
+
+# Scratch files and jobs (tools/job.sh)
+/tmp/
+/build/

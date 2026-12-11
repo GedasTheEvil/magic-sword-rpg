@@ -1,0 +1,74 @@
+Checks: >
+  -*,
+  clang-analyzer-*,
+  -clang-analyzer-optin.performance.Padding,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  performance-*,
+  -performance-enum-size,
+  -performance-inefficient-string-concatenation,
+  portability-*,
+  readability-avoid-const-params-in-decls,
+  readability-container-size-empty,
+  readability-delete-null-pointer,
+  readability-duplicate-include,
+  readability-implicit-bool-conversion,
+  readability-misleading-indentation,
+  readability-non-const-parameter,
+  readability-redundant-control-flow,
+  readability-redundant-member-init,
+  readability-redundant-smartptr-get,
+  readability-redundant-string-cstr,
+  readability-identifier-naming,
+  readability-simplify-boolean-expr,
+  readability-static-accessed-through-instance,
+  readability-uniqueptr-delete-release,
+  modernize-use-nullptr,
+  modernize-use-bool-literals,
+  modernize-use-override
+WarningsAsErrors: ''
+# Paths are absolute. Only the project's own headers: the last directory must be one of ours (or a topic sub-directory
+# of one, src/level/ui/), which leaves out external/stb (reached as src/graphics/../../external/stb/...). clang-tidy 18
+# has no ExcludeHeaderFilterRegex.
+HeaderFilterRegex: '.*/(src/(.*/)?(core|level|sim|render|audio|game|graphics|input|state|test|ui)(/[a-z_]+)?|tools/editor|tools/model-viewer)/[a-z_]+\.h$'
+FormatStyle: file
+# Naming: only what the code base follows throughout. Method and function names are mixed (older PascalCase next
+# to newer camelBack) and are not checked.
+# Off: Padding (the structs are tables and state, ordered to read; the bytes do not matter here) and
+# inefficient-string-concatenation (a + b + c is clearer than append, and no string is built in a hot loop) and
+# enum-size (a byte saved per enum value is nothing here; it fired in 12 sessions and was never worth a fix).
+# Warnings do not fail clang-tidy itself: tools/tidy.sh fails `make tidy` on any warning (plan dev-friction-review).
+# int -> float narrowing is not checked: map cells, pixel sizes and counts are far below float's 2^24.
+# std::println can throw std::format_error in theory (a runtime-broken format; clang-tidy 21 wants the unqualified
+# name); a tool's main lets it terminate, which is fine (plan cpp23-print).
+CheckOptions:
+  - key: bugprone-exception-escape.IgnoredExceptions
+    value: 'format_error'
+  - key: bugprone-narrowing-conversions.WarnOnIntegerToFloatingPointNarrowingConversion
+    value: 'false'
+  - key: modernize-use-nullptr.NullMacros
+    value: 'NULL'
+  - key: readability-identifier-naming.ClassCase
+    value: CamelCase
+  - key: readability-identifier-naming.StructCase
+    value: CamelCase
+  - key: readability-identifier-naming.EnumCase
+    value: CamelCase
+  - key: readability-identifier-naming.VariableCase
+    value: camelBack
+  - key: readability-identifier-naming.ParameterCase
+    value: camelBack
+  - key: readability-identifier-naming.GlobalConstantCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.ConstexprVariableCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.StaticConstantCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.LocalConstantCase
+    value: camelBack
+  - key: readability-identifier-naming.EnumConstantCase
+    value: CamelCase
+  - key: readability-implicit-bool-conversion.AllowIntegerConditions
+    value: '1'
+  - key: readability-implicit-bool-conversion.AllowPointerConditions
+    value: '1'
