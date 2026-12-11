@@ -227,10 +227,6 @@ TEST_CASE("joins: an edge open to two sectors, one over the other") {
 	);
 	CHECK(wallPieces(map, 2, 3).empty()); // the open hall sees through to both
 	CHECK(wallPieces(map, 1, 1).empty()); // the gallery's edge: a drop into the hall
-	CHECK(map.floorUnder(2.f, 2.f, 4.f, 0.5f) == doctest::Approx(4.f)); // on the gallery
-	CHECK(map.floorUnder(2.f, 2.f, 0.f, 0.5f) == doctest::Approx(0.f)); // under it
-	CHECK(map.floorUnder(6.f, 2.f, 4.f, 0.5f) == doctest::Approx(0.f)); // stepped off: falls
-	CHECK_FALSE(map.floorUnder(9.f, 2.f, 0.f, 0.5f)); // outside every sector
 	CHECK(map.sectorHolding(2.f, 6.f, 2.f) == 1);
 }
 

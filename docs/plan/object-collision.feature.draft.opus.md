@@ -1,6 +1,6 @@
 # Collision boxes for placed models and monsters
 
-Status: draft 2026-12-11, size M, needs [first-person-movement](first-person-movement.feature.draft.opus.md) first.
+Status: draft 2026-12-11, size M, needs [first-person-movement](first-person-movement.feature.md) first.
 
 ## Idea
 

@@ -375,18 +375,6 @@ const Entrance* IndoorMap::entrance(std::string_view id) const {
 	return it == entrances.end() ? nullptr : &*it;
 }
 
-std::optional<float> IndoorMap::floorUnder(float x, float z, float feet, float step) const {
-	std::optional<float> best;
-	for (const Sector& s : sectors) {
-		if (s.points.size() < 3 || !s.contains(x, z))
-			continue;
-		const float floor = s.floorAt(x, z);
-		if (floor <= feet + step && (!best || floor > *best))
-			best = floor;
-	}
-	return best;
-}
-
 int IndoorMap::sectorHolding(float x, float y, float z) const {
 	for (size_t i = 0; i < sectors.size(); i++) {
 		const Sector& s = sectors[i];

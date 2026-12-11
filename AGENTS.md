@@ -28,9 +28,9 @@ Unsure of a term, or naming a new thing: grep [docs/glossary.md](docs/glossary.m
 Unit tests (`tests/unit/`, doctest) for every rule; reference: [docs/testing.md](docs/testing.md). To see the game,
 `make shot` writes its first frames to `tests/out/shot.png` headless; read the PNG.
 Any run of `bin/game` or `bin/model-viewer` by an agent must be headless and bounded:
-`xvfb-run -a timeout -k 5 N bin/game ...`. Put `timeout` inside `xvfb-run` (outside, it kills only the wrapper and the
-game lives on), with `-k` (the game ends on SIGTERM only between frames, not while it loads). Once the game has sound,
-add its mute flag too, or the user hears it.
+`xvfb-run -a timeout -k 5 N bin/game --no-sound ...`. Put `timeout` inside `xvfb-run` (outside, it kills only the
+wrapper and the game lives on), with `-k` (the game ends on SIGTERM only between frames, not while it loads). Keep
+`--no-sound` (`--shot` implies it), or the user hears it.
 
 ## UI screens
 Every screen shares one look (`src/render/ui_draw.h`). Canvas, parts, colours, fonts: [docs/ui.md](docs/ui.md).

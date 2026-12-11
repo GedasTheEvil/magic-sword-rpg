@@ -93,10 +93,6 @@ struct IndoorMap {
 
 	[[nodiscard]] const Sector* sector(std::string_view id) const;
 	[[nodiscard]] const Entrance* entrance(std::string_view id) const;
-	// The floor the party stands on at (x, z) with its feet at `feet`: the highest floor there at most `step` above
-	// the feet, with the sector's ceiling above it; none outside every sector. (The camera's until plan
-	// first-person-movement brings the body.)
-	[[nodiscard]] std::optional<float> floorUnder(float x, float z, float feet, float step) const;
 	// The index of the sector whose volume holds the point (floor and ceiling included); -1 for none.
 	[[nodiscard]] int sectorHolding(float x, float y, float z) const;
 };

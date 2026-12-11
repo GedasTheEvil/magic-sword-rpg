@@ -16,12 +16,12 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 |---|---|---|---|
 | outdoor map | | an open region of the world: heightmap terrain, water, roads and placed models ([design.md](design.md#world)) | |
 | indoor map | | a dungeon, cave, castle or house, entered through a door from an outdoor map ([design.md](design.md#world)) | |
-| metre | | the world's unit: 1 GL unit is 1 metre, Y up; x east, z south | `EYE_HEIGHT`, `CELL_METRES` |
+| metre | | the world's unit: 1 GL unit is 1 metre, Y up; x east, z south | `BodyTuning::EYE_HEIGHT`, `CELL_METRES` |
 | region | | an outdoor map: `content/maps/<name>/` with `region.map`, a heightmap and a surface map, 256 x 256 cells of 2 m (plan map-outdoor, [design.md](design.md#maps)) | `Region`, `world/region.h` |
 | region.map | | a region's text: one keyword a line (`region`, `heights`, `surfaces`, `surface`, `water`, `edge`, `start`, `decor`, `monster`, `door`), `#` comments, metres; `decor` and `monster` name table rows | `parseRegionText`, `world/map_lines.h` |
 | heightmap | | a region's 16-bit grey PNG: a height sample per cell corner, metres = base + grey x scale | `Region::heights`, `heightAt` |
 | surface map | | a region's indexed PNG: a surface kind per cell through the `surface N kind` legend | `Region::surfaces`, `readIndexedPng` |
-| surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed; a region cell's or an indoor texture's (textures.tsv); drives the ground texture (later footsteps, walking) | `SurfaceKind`, `SURFACE_NAMES`, `world/surface.h` |
+| surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed; a region cell's or an indoor texture's (textures.tsv); drives the ground texture and the footsteps | `SurfaceKind`, `SURFACE_NAMES`, `world/surface.h` |
 | lakebed | | the surface kind under water | `SurfaceKind::Lakebed` |
 | placed thing | | what a map places by position: a decor model, a monster group, a door, the start | `PlacedDecor`, `PlacedMonster`, `RegionDoor`, `RegionStart` |
 | decor model | | a static model placed on a map (trees), in metres: a row of `content/tables/decor.tsv` (`tree_oak`), its model in `media/models/decor/` | `DecorRow`, `PlacedDecor` |
@@ -40,6 +40,14 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | Term | In game | Meaning | Code |
 |---|---|---|---|
 | party | | the four characters the player leads, in first person ([design.md](design.md#party)) | |
+| body | | the party in the world: one cylinder (radius 0.4 m, height 1.8 m, eyes at 1.6 m) that walks, steps, jumps and falls; its numbers in one header (plan first-person-movement) | `Body`, `BodyTuning`, `world/body.h` |
+| ground | | what the body moves on: a region's terrain or an indoor map's sectors, both behind one interface | `Ground`, `OutdoorGround`, `IndoorGround` |
+| footing | | the floor the body can stand on at a point: the highest within reach (a step, in the air a hair) with the body's height of room above and not too steep | `Ground::footing`, `Footing` |
+| wall (movement) | | an edge whose far side has no footing for the body; the body is pushed out of it and slides along | `IndoorGround::pushOut` |
+| wade | | walk in water up to 1 m deep (`WADE_DEPTH`); deeper water stops the party as a shore does | `OutdoorGround::footing` |
+| tread | | what the feet are on, for the footstep sound: a surface kind, or water when wading | `Tread`, `treadOutdoors`, `treadIndoors` |
+| free look | | the camera mode where the mouse turns the view (a shooter's); Tab switches it with fixed | `Camera::freeLook` (game/main.cpp) |
+| fixed camera | | the camera mode where the view keeps its pitch and the mouse is a pointer (the right button held looks) | `Camera::freeLook` |
 | turn mode | | combat paused between actions: each character and monster acts in turn; a key switches it on and off ([design.md](design.md#combat)) | |
 
 ## Items

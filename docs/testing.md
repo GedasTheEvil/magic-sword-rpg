@@ -29,8 +29,10 @@ does the same for one model's frames ([modeling.md](modeling.md#tools)).
 ## Play by hand
 
 `./Play` or `bin/game` from the repo root: the test region (`content/maps/test-region`); `--map DIR` another region,
-`--at X Z` and `--yaw DEG` a place in it (also with `--shot`). Keys: W A S D or the arrows move and turn, Q E strafe, the right mouse
-button held looks around, Escape quits.
+`--at X Z` and `--yaw DEG` a place in it (also with `--shot`), `--no-sound` silent (`--shot` is too). Keys: W S or up and
+down walk, left and right turn, A D turn (free look: strafe), Q E strafe, Shift runs, Space jumps, Page Up and Page
+Down look, End looks ahead, Tab switches free look and the fixed camera (the right mouse button held looks), Escape
+quits.
 
 ## Output
 

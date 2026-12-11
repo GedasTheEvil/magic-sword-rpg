@@ -7,14 +7,17 @@ gets its row. Terms in [glossary.md](glossary.md).
 
 | Feature | Files |
 |---|---|
-| Game start, window, main loop, first-person camera, `--map`, `--at`, `--entrance`, `--pitch`, `--shot`, the tables loaded, placed decor and monsters drawn from their rows, the camera on an indoor floor | `game/main.cpp`, `game/gl_window.*` |
+| Game start, window, main loop, first-person camera, `--map`, `--at`, `--entrance`, `--pitch`, `--shot`, the tables loaded, placed decor and monsters drawn from their rows, the camera modes, the keys, the move sounds (`Move`, `ReadKeys`) | `game/main.cpp`, `game/gl_window.*` |
 | Outdoor region: region.map parser, heightmap and surface map, height and surface lookups (`loadRegion`, `heightAt`) | `world/region.*`, `world/map_lines.*`, `world/png_grid.*` |
 | Data tables: TSV reader, typed cells, dice (`splitTsv`, `TsvReader`, `parseDice`) | `world/tsv.*` |
 | Monster, decor, item and enchantment tables, their checks, loading, the files they name (`loadTables`, `checkTableFiles`) | `world/tables.*`, `content/tables/` |
 | Table check of every table, map and named file (`bin/tablecheck`, in `make check`) | `tools/tablecheck/tablecheck.cpp` |
 | A table aligned in the terminal (`tools/table.py show FILE`) | `tools/table.py` |
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |
-| Indoor map: indoor.map parser, sectors, polygon and volume checks, floor under a point (`loadIndoor`, `floorUnder`) | `world/indoor.*` |
+| Indoor map: indoor.map parser, sectors, polygon and volume checks, sector under a point (`loadIndoor`, `sectorHolding`) | `world/indoor.*` |
+| Party movement: walking, running, steps, slopes, walls, headroom, jumps, falls, wading, footsteps (`moveBody`, `Ground`) | `world/movement.*`, `world/body.h` |
+| The body's numbers (radius, height, step, slope, jump, fall damage, speeds) | `world/body.h` (`BodyTuning`) |
+| Footstep sounds (per surface kind, wading) | `tools/audio/footsteps.py`, `media/sounds/steps/` |
 | Indoor mesh: floors, ceilings, walls, joins between sectors, wall pieces (`buildIndoorMesh`, `wallPieces`) | `world/indoor_mesh.*` |
 | Fire particles of torches, braziers, lamps; a decor model's flame and its light | `render/fire.*`, `game/main.cpp` (`flameOf`), `content/tables/decor.tsv` |
 | Indoor drawing (a vertex array per texture, normal maps, back faces culled) | `game/indoor_view.*` |

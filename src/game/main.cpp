@@ -1,11 +1,10 @@
 // Magic Sword RPG: a map seen at eye level: an outdoor region (plan map-outdoor), its trees and monsters standing on
-// it, or an indoor map (plan map-indoor), its rooms lit by their lights. The camera follows the ground (indoors: the
-// floor under it, stepping up 0.5 m, falling down, stopped where no sector is); the party's real movement comes with
-// plan first-person-movement. Runs from the repo root (Paths::enterRootDir).
+// it, or an indoor map (plan map-indoor), its rooms lit by their lights. The party walks it (plan
+// first-person-movement, src/world/movement.h): on the ground, up steps and gentle slopes, into shallow water, stopped
+// by walls; it jumps and falls, its footsteps sound by the surface. Runs from the repo root (Paths::enterRootDir).
 //
 // Usage: bin/game [--map content/maps/NAME] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
-// [--frames N]
-//                 [--size WxH]
+//                 [--frames N] [--size WxH] [--no-sound]
 //   --map DIR        the map to show (default content/maps/test-region): a region (DIR/region.map) or an indoor map
 //                    (DIR/indoor.map); its errors are printed and the game ends
 // The tables (content/tables, plan data-tables) load first: on any error in them the game prints them all and ends.
@@ -16,7 +15,10 @@
 //   --pitch DEG      up (above 0) or down (default 0)
 //   --shot FILE.png  draws N frames (default 3), writes the last one to FILE.png and exits (headless check, see
 //                    docs/testing.md)
-// Keys: W A S D or arrows move and turn, Q E strafe, hold the right mouse button to look, Escape quits.
+//   --no-sound       silent (also with --shot): for agents and tests
+// Keys: W S or the up and down arrows walk, the left and right arrows turn, Q E strafe, A D turn (free look: strafe),
+// Shift runs, Space jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
+// (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), Escape quits.
 
 #include "gl_window.h"
 #include "indoor_view.h"
@@ -31,21 +33,26 @@
 #include "../render/gl/matrix_stack.h"
 #include "../render/lighting.h"
 #include "../render/textures.h"
+#include "../audio/sound.h"
 #include "../world/indoor.h"
+#include "../world/movement.h"
 #include "../world/region.h"
 #include "../world/tables.h"
 #include "../../external/stb/stb_image_write.h"
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_hints.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_mouse.h>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <format>
 #include <limits>
 #include <map>
 #include <memory>
@@ -60,18 +67,20 @@ namespace {
 
 constexpr double Z_NEAR = 0.1;
 constexpr double Z_FAR = 1000.0;
-constexpr float EYE_HEIGHT = 1.6f; // metres (design.md, The body)
-constexpr float STEP_HEIGHT = 0.5f; // the highest step up (design.md, The body)
-constexpr float WALK_SPEED = 6.f; // metres a second
-constexpr float TURN_SPEED = 120.f; // degrees a second
 constexpr float MOUSE_DEG_PER_PIXEL = 0.15f;
+constexpr float EYE_CATCH_UP = 3.f; // metres a second: the eye after a step up
+constexpr float SOFT_LANDING = 0.4f; // a fall this high sounds as a landing
 constexpr float SKY[3] = {0.62f, 0.75f, 0.9f};
 
+// The party (its body, src/world/movement.h) and where it looks.
 struct Camera {
-	float x = 0.f, z = 0.f;
-	float feet = 0.f; // indoors: the floor it stands on
+	Body body;
 	float yawDeg = 0.f; // 0: looking north (-z), anticlockwise from above
 	float pitchDeg = 0.f;
+	float eyeLag = 0.f; // below 0 after a step up: the eye follows the feet smoothly
+	bool freeLook = false; // the mouse turns the view; otherwise it is a pointer
+
+	[[nodiscard]] float eye() const { return body.eye() + eyeLag; }
 };
 
 // A model file with one texture, loaded once and drawn wherever it stands.
@@ -155,10 +164,12 @@ Shared* loadShared(
 struct Outdoors {
 	Region region;
 	std::unique_ptr<TerrainView> view;
+	std::unique_ptr<OutdoorGround> ground; // over region: made once the world stands where it stays
 };
 struct Indoors {
 	IndoorMap map;
 	std::unique_ptr<IndoorView> view;
+	std::unique_ptr<IndoorGround> ground;
 };
 using World = std::variant<Outdoors, Indoors>;
 
@@ -218,17 +229,6 @@ std::vector<Standing> placeIndoors(
 	return all;
 }
 
-// The eye's height: outdoors the ground's, or the water's where it is deeper (the party swims, plan
-// first-person-movement); indoors the floor's it stands on.
-float eyeY(const World& world, const Camera& cam) {
-	const auto* outdoors = std::get_if<Outdoors>(&world);
-	if (outdoors == nullptr)
-		return cam.feet + EYE_HEIGHT;
-	const Region& region = outdoors->region;
-	return std::max(region.heightAt(cam.x, cam.z), region.text.water.value_or(std::numeric_limits<float>::lowest())) +
-		   EYE_HEIGHT;
-}
-
 // Daylight until plan outdoor-lighting: a bright ambient, a far point light as the sun, haze into the sky.
 // The flames' lights, a little above and in front of each.
 void addFlameLights(const std::vector<Flame>& flames) {
@@ -257,7 +257,7 @@ void lightOutdoors(const Region& region, const std::vector<Flame>& flames) {
 }
 
 // The map's ambient, its lights and its flames', the nearest to the eye first (Lighting keeps MAX_LIGHTS of them).
-void lightIndoors(const IndoorMap& map, const std::vector<Flame>& flames, const Camera& cam, float eye) {
+void lightIndoors(const IndoorMap& map, const std::vector<Flame>& flames, const Body& body, float eye) {
 	Lighting::Atmosphere air;
 	air.ambient[0] = air.ambient[1] = air.ambient[2] = map.ambient;
 	Lighting::setAtmosphere(air);
@@ -274,7 +274,7 @@ void lightIndoors(const IndoorMap& map, const std::vector<Flame>& flames, const 
 	for (const Flame& f : flames)
 		near.push_back({f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed});
 	auto distance2 = [&](const Source& l) {
-		const float dx = l.x - cam.x, dy = l.y - eye, dz = l.z - cam.z;
+		const float dx = l.x - body.x, dy = l.y - eye, dz = l.z - body.z;
 		return dx * dx + dy * dy + dz * dz;
 	};
 	std::ranges::sort(near, {}, distance2);
@@ -297,12 +297,12 @@ void DrawScene(
 	gMv.loadIdentity();
 	gMv.rotate(-cam.pitchDeg, 1.f, 0.f, 0.f);
 	gMv.rotate(-cam.yawDeg, 0.f, 1.f, 0.f);
-	const float eye = eyeY(world, cam);
-	gMv.translate(-cam.x, -eye, -cam.z);
+	const float eye = cam.eye();
+	gMv.translate(-cam.body.x, -eye, -cam.body.z);
 
 	auto* outdoors = std::get_if<Outdoors>(&world);
 	if (auto* indoors = std::get_if<Indoors>(&world)) {
-		lightIndoors(indoors->map, flames, cam, eye);
+		lightIndoors(indoors->map, flames, cam.body, eye);
 		indoors->view->draw();
 	} else if (outdoors != nullptr) {
 		lightOutdoors(outdoors->region, flames);
@@ -325,43 +325,95 @@ void DrawScene(
 	Lighting::end();
 }
 
-// Indoors: onto the floor at (x, z) if one is in reach (a step up at most), else stay. True when it moved.
-bool stepTo(const IndoorMap& map, Camera& cam, float x, float z) {
-	const std::optional<float> floor = map.floorUnder(x, z, cam.feet, STEP_HEIGHT);
-	if (!floor)
-		return false;
-	cam.x = x;
-	cam.z = z;
-	cam.feet = *floor;
-	return true;
+// The sounds of the party's movement; none load with --no-sound (or a shot).
+struct MoveSounds {
+	// steps[kind][foot]: media/sounds/steps/<kind>_<1|2>.wav (tools/audio/footsteps.py), by SurfaceKind, the last
+	// the wading step.
+	std::array<std::array<Sound, 2>, SURFACE_KINDS + 1> steps;
+	Sound jump, landSoft, landHard;
+	int foot = 0; // the left and the right in turn
+};
+
+// The step file of a surface kind: lakebed is under water (dry, it sounds as dirt).
+const char* stepFile(size_t kind) {
+	if (kind == SURFACE_KINDS)
+		return "water";
+	return static_cast<SurfaceKind>(kind) == SurfaceKind::Lakebed ? "dirt" : SURFACE_NAMES[kind];
 }
 
-void Move(const World& world, Camera& cam, const bool* keys, float seconds) {
-	const float turn = TURN_SPEED * seconds;
-	if (keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT])
+void LoadMoveSounds(MoveSounds& sounds) {
+	for (size_t k = 0; k < sounds.steps.size(); k++)
+		for (size_t foot = 0; foot < 2; foot++)
+			sounds.steps[k][foot].Load(
+				(MEDIA_DIR "sounds/steps/" + std::string(stepFile(k)) + "_" + std::to_string(foot + 1) + ".wav").c_str()
+			);
+	sounds.jump.Load(MEDIA_DIR "sounds/characters/archeologist_jump.wav");
+	sounds.landSoft.Load(MEDIA_DIR "sounds/characters/archeologist_land_soft.wav");
+	sounds.landHard.Load(MEDIA_DIR "sounds/characters/archeologist_land_hard.wav");
+}
+
+// The keys held as the body's move; the turn and look keys turn the camera.
+MoveInput ReadKeys(Camera& cam, const bool* keys, float seconds) {
+	const float turn = BodyTuning::TURN_SPEED * seconds;
+	MoveInput in;
+	auto held = [&](SDL_Scancode a, SDL_Scancode b = SDL_SCANCODE_UNKNOWN) {
+		return keys[a] || (b != SDL_SCANCODE_UNKNOWN && keys[b]);
+	};
+	if (held(SDL_SCANCODE_LEFT))
 		cam.yawDeg += turn;
-	if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT])
+	if (held(SDL_SCANCODE_RIGHT))
 		cam.yawDeg -= turn;
-	float forward = 0.f, strafe = 0.f;
-	if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP])
-		forward += 1.f;
-	if (keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN])
-		forward -= 1.f;
-	if (keys[SDL_SCANCODE_E])
-		strafe += 1.f;
-	if (keys[SDL_SCANCODE_Q])
-		strafe -= 1.f;
-	const float yaw = cam.yawDeg * std::numbers::pi_v<float> / 180.f;
-	const float step = WALK_SPEED * seconds;
-	const float x = cam.x + (-std::sin(yaw) * forward + std::cos(yaw) * strafe) * step;
-	const float z = cam.z + (-std::cos(yaw) * forward - std::sin(yaw) * strafe) * step;
-	if (const auto* indoors = std::get_if<Indoors>(&world)) {
-		// Along a wall when straight on is blocked.
-		if (!stepTo(indoors->map, cam, x, z) && !stepTo(indoors->map, cam, x, cam.z))
-			stepTo(indoors->map, cam, cam.x, z);
-	} else if (const auto* outdoors = std::get_if<Outdoors>(&world)) {
-		cam.x = std::clamp(x, 0.f, outdoors->region.sizeX());
-		cam.z = std::clamp(z, 0.f, outdoors->region.sizeZ());
+	if (cam.freeLook) {
+		in.strafe += (held(SDL_SCANCODE_D) ? 1.f : 0.f) - (held(SDL_SCANCODE_A) ? 1.f : 0.f);
+	} else {
+		if (held(SDL_SCANCODE_A))
+			cam.yawDeg += turn;
+		if (held(SDL_SCANCODE_D))
+			cam.yawDeg -= turn;
+	}
+	const float look = BodyTuning::LOOK_SPEED * seconds;
+	if (held(SDL_SCANCODE_PAGEUP))
+		cam.pitchDeg += look;
+	if (held(SDL_SCANCODE_PAGEDOWN))
+		cam.pitchDeg -= look;
+	if (held(SDL_SCANCODE_END))
+		cam.pitchDeg = 0.f;
+	cam.pitchDeg = std::clamp(cam.pitchDeg, -BodyTuning::MAX_PITCH_DEG, BodyTuning::MAX_PITCH_DEG);
+	in.forward = (held(SDL_SCANCODE_W, SDL_SCANCODE_UP) ? 1.f : 0.f) -
+				 (held(SDL_SCANCODE_S, SDL_SCANCODE_DOWN) ? 1.f : 0.f);
+	in.strafe += (held(SDL_SCANCODE_E) ? 1.f : 0.f) - (held(SDL_SCANCODE_Q) ? 1.f : 0.f);
+	in.yawDeg = cam.yawDeg;
+	in.run = held(SDL_SCANCODE_LSHIFT, SDL_SCANCODE_RSHIFT);
+	in.jump = held(SDL_SCANCODE_SPACE);
+	return in;
+}
+
+// One update of the party: the keys, the body's move, the eye after a step, the sounds.
+void Move(const World& world, const Tables& tables, Camera& cam, MoveSounds& sounds, const bool* keys, float seconds) {
+	const MoveInput in = ReadKeys(cam, keys, seconds);
+	const float feet = cam.body.feet;
+	const bool wasGrounded = cam.body.grounded;
+	const auto* indoors = std::get_if<Indoors>(&world);
+	const auto* outdoors = std::get_if<Outdoors>(&world);
+	const Ground& ground = indoors != nullptr ? static_cast<const Ground&>(*indoors->ground) : *outdoors->ground;
+	const MoveEvents events = moveBody(ground, cam.body, in, seconds);
+	if (wasGrounded && cam.body.grounded && cam.body.feet > feet)
+		cam.eyeLag = std::max(cam.eyeLag - (cam.body.feet - feet), -BodyTuning::STEP);
+	cam.eyeLag = std::min(0.f, cam.eyeLag + EYE_CATCH_UP * seconds);
+
+	if (events.jumped)
+		sounds.jump.Play(0.6f);
+	if (events.landed && *events.landed >= BodyTuning::FALL_DAMAGE_FROM) {
+		sounds.landHard.Play();
+		LOG_INFO("move", std::format("The party fell {:.1f} m (fall damage: plan party-stats)", *events.landed));
+	} else if (events.landed && *events.landed >= SOFT_LANDING)
+		sounds.landSoft.Play(0.6f);
+	if (events.footsteps > 0) {
+		const Tread tread = indoors != nullptr ? treadIndoors(indoors->map, tables, cam.body)
+											   : treadOutdoors(outdoors->region, cam.body);
+		const size_t kind = tread.water ? SURFACE_KINDS : static_cast<size_t>(tread.surface);
+		sounds.steps[kind][static_cast<size_t>(sounds.foot)].Play(0.7f);
+		sounds.foot = 1 - sounds.foot;
 	}
 }
 
@@ -380,6 +432,7 @@ struct Options {
 	float pitchDeg = 0.f;
 	std::string entrance;
 	std::string shotPath;
+	bool sound = true;
 	int shotFrames = 3;
 	int width = 1280, height = 720;
 };
@@ -393,6 +446,10 @@ bool parseNumber(const char* text, float& out) {
 bool ParseOptions(int argc, char* argv[], Options& o) {
 	for (int i = 1; i < argc; i++) {
 		const std::string option = argv[i];
+		if (option == "--no-sound") {
+			o.sound = false;
+			continue;
+		}
 		const int values = option == "--at" ? 2 : 1;
 		if (i + values >= argc) {
 			std::println(stderr, "Unknown or incomplete option: {} (see src/game/main.cpp)", option);
@@ -446,35 +503,41 @@ int printErrors(const std::vector<std::string>& errors) {
 	return 1;
 }
 
-// Where the camera starts outdoors: --at and --yaw, else the region's start line, else its middle.
-Camera StartOutdoors(const Region& region, const Options& o) {
+// Where the party starts outdoors: --at and --yaw, else the region's start line, else its middle; on the ground (in
+// deep water too: it walks out).
+Camera StartOutdoors(const Outdoors& outdoors, const Options& o) {
+	const Region& region = outdoors.region;
 	Camera cam;
 	const std::optional<RegionStart>& start = region.text.start;
-	cam.x = o.atX.value_or(start ? start->x : region.sizeX() / 2.f);
-	cam.z = o.atZ.value_or(start ? start->z : region.sizeZ() / 2.f);
+	float x = o.atX.value_or(start ? start->x : region.sizeX() / 2.f);
+	float z = o.atZ.value_or(start ? start->z : region.sizeZ() / 2.f);
+	outdoors.ground->pushOut(x, z, 0.f, 0.f);
+	cam.body.x = x;
+	cam.body.z = z;
+	cam.body.feet = region.heightAt(x, z);
 	cam.yawDeg = o.yawDeg.value_or(start ? start->yawDeg : 0.f);
 	return cam;
 }
 
 // Indoors: --at on the highest floor there, else the entrance (--entrance or the first) on the floor under it. None
 // (with the error printed) for an unknown entrance or a point in no sector.
-std::optional<Camera> StartIndoors(const IndoorMap& map, const Options& o) {
+std::optional<Camera> StartIndoors(const Indoors& indoors, const Options& o) {
+	const IndoorMap& map = indoors.map;
 	const Entrance* entrance = o.entrance.empty() ? &map.entrances.front() : map.entrance(o.entrance);
 	if (entrance == nullptr) {
 		std::println(stderr, "No entrance '{}' in {}", o.entrance, o.map);
 		return std::nullopt;
 	}
-	Camera cam;
-	cam.x = o.atX.value_or(entrance->x);
-	cam.z = o.atZ.value_or(entrance->z);
-	cam.yawDeg = o.yawDeg.value_or(entrance->yawDeg);
-	const float feet = o.atX ? std::numeric_limits<float>::max() : entrance->y;
-	const std::optional<float> floor = map.floorUnder(cam.x, cam.z, feet, STEP_HEIGHT);
-	if (!floor) {
-		std::println(stderr, "--at {} {} is in no sector", cam.x, cam.z);
+	const float x = o.atX.value_or(entrance->x), z = o.atZ.value_or(entrance->z);
+	const float feet = o.atX ? std::numeric_limits<float>::max() / 2.f : entrance->y;
+	const std::optional<Body> body = placeBody(*indoors.ground, x, z, feet);
+	if (!body) {
+		std::println(stderr, "--at {} {}: no floor with room for the party there", x, z);
 		return std::nullopt;
 	}
-	cam.feet = *floor;
+	Camera cam;
+	cam.body = *body;
+	cam.yawDeg = o.yawDeg.value_or(entrance->yawDeg);
 	return cam;
 }
 
@@ -486,7 +549,7 @@ std::optional<World> LoadWorld(const Tables& tables, const Options& o) {
 		printErrors(errors);
 		if (!map)
 			return std::nullopt;
-		return World{Indoors{std::move(*map), nullptr}};
+		return World{Indoors{std::move(*map), nullptr, nullptr}};
 	}
 	std::optional<Region> region = loadRegion(o.map, tables, errors);
 	if (!region) {
@@ -497,7 +560,7 @@ std::optional<World> LoadWorld(const Tables& tables, const Options& o) {
 		std::println(stderr, "--at is outside the region (x 0 to {}, z 0 to {})", region->sizeX(), region->sizeZ());
 		return std::nullopt;
 	}
-	return World{Outdoors{std::move(*region), nullptr}};
+	return World{Outdoors{std::move(*region), nullptr, nullptr}};
 }
 
 } // namespace
@@ -523,13 +586,21 @@ int main(int argc, char* argv[]) {
 	World& world = *loadedWorld;
 	auto* indoors = std::get_if<Indoors>(&world);
 	auto* outdoors = std::get_if<Outdoors>(&world);
-	const std::optional<Camera> start = indoors != nullptr ? StartIndoors(indoors->map, o)
-														   : StartOutdoors(std::get<Outdoors>(world).region, o);
+	// The grounds hold the map by reference: made here, where the world stays.
+	if (indoors != nullptr)
+		indoors->ground = std::make_unique<IndoorGround>(indoors->map);
+	else
+		outdoors->ground = std::make_unique<OutdoorGround>(outdoors->region);
+	const std::optional<Camera> start = indoors != nullptr ? StartIndoors(*indoors, o) : StartOutdoors(*outdoors, o);
 	if (!start)
 		return 1;
 
-	if (!o.shotPath.empty())
+	if (!o.shotPath.empty()) {
 		setenv("SDL_VIDEO_DRIVER", "x11", 0); // a headless run: on xvfb-run's display, not on a Wayland desktop
+		o.sound = false;
+	}
+	if (!o.sound)
+		SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy"); // read when the mixer opens: it plays nothing
 	if (!SDL_Init(SDL_INIT_VIDEO)) {
 		std::println(stderr, "SDL_Init: {}", SDL_GetError());
 		return 1;
@@ -564,10 +635,13 @@ int main(int argc, char* argv[]) {
 		SDL_Quit();
 		return printErrors(errors);
 	}
+	auto sounds = std::make_unique<MoveSounds>(); // the mixer goes before SDL does
+	if (o.sound)
+		LoadMoveSounds(*sounds);
 	Camera cam = *start;
 	cam.pitchDeg = o.pitchDeg;
 	bool running = true;
-	bool looking = false;
+	bool looking = false; // the right mouse button held, in the fixed camera mode
 	int frame = 0;
 	int last = GameClock::now();
 	int status = 0;
@@ -577,18 +651,28 @@ int main(int argc, char* argv[]) {
 			if (event.type == SDL_EVENT_QUIT ||
 				(event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_ESCAPE))
 				running = false;
-			else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_RIGHT)
+			else if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_TAB && !event.key.repeat) {
+				cam.freeLook = !cam.freeLook;
+				looking = false;
+				SDL_SetWindowRelativeMouseMode(window.window, cam.freeLook);
+			} else if (!cam.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+					   event.button.button == SDL_BUTTON_RIGHT)
 				looking = SDL_SetWindowRelativeMouseMode(window.window, true);
-			else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_RIGHT) {
+			else if (!cam.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
+					 event.button.button == SDL_BUTTON_RIGHT) {
 				SDL_SetWindowRelativeMouseMode(window.window, false);
 				looking = false;
-			} else if (event.type == SDL_EVENT_MOUSE_MOTION && looking) {
+			} else if (event.type == SDL_EVENT_MOUSE_MOTION && (looking || cam.freeLook)) {
 				cam.yawDeg -= event.motion.xrel * MOUSE_DEG_PER_PIXEL;
-				cam.pitchDeg = std::clamp(cam.pitchDeg - event.motion.yrel * MOUSE_DEG_PER_PIXEL, -85.f, 85.f);
+				cam.pitchDeg = std::clamp(
+					cam.pitchDeg - event.motion.yrel * MOUSE_DEG_PER_PIXEL,
+					-BodyTuning::MAX_PITCH_DEG,
+					BodyTuning::MAX_PITCH_DEG
+				);
 			}
 		}
 		const int now = GameClock::now();
-		Move(world, cam, SDL_GetKeyboardState(nullptr), static_cast<float>(now - last) / 1000.f);
+		Move(world, tables, cam, *sounds, SDL_GetKeyboardState(nullptr), static_cast<float>(now - last) / 1000.f);
 		last = now;
 
 		int w = 0, h = 0;
@@ -604,6 +688,7 @@ int main(int argc, char* argv[]) {
 	}
 	standing.clear();
 	models.clear();
+	sounds.reset();
 	loadedWorld.reset(); // its GL buffers before the context goes
 	window.close();
 	SDL_Quit();

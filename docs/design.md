@@ -72,13 +72,21 @@ surface walked on (grass, stone, wood, water, ...), so every walkable surface in
 Two camera modes, switched by a key: free look (the mouse turns the view, as a shooter) and fixed (the view keeps its
 pitch, the mouse is a pointer: click a portrait for the inventory, click the world to interact).
 
+Keys (plan first-person-movement): W S or up and down walk, left and right turn, A D turn (strafe in free look), Q E
+strafe, Shift runs, Space jumps, Page Up and Page Down look, End looks ahead, Tab switches the camera mode. Walking 4 m
+a second, running 7; a jump takes off at most at walking speed, so the longest is 3 m (The body).
+
+Water (plan first-person-movement, the implementer's choice, open to change): the party wades in water up to 1 m deep
+(its footsteps splash); deeper water stops it as a shore does. No swimming yet; drowning and water walking, if ever,
+are their own plans.
+
 Blocking (the user, 2026-12-11): trees, decor and living monsters block the party, which goes around them. Each has
 a collision box (footprint and height, turned with the object); the party steps onto a box within its step, jumps over
 one its jump clears, and is stopped by a taller one (plan object-collision).
 
 ## World
 
-Units: metres, Y up (`EYE_HEIGHT` in `src/game/main.cpp`). The world is outdoor regions and indoor maps, in our own
+Units: metres, Y up (`BodyTuning::EYE_HEIGHT` in `src/world/body.h`). The world is outdoor regions and indoor maps, in our own
 line-based text format ([Maps](#maps)).
 
 ## Maps
@@ -133,9 +141,9 @@ base, where rooms overlap the floor under a point is not one), `entrance ID X Y 
 `bin/game --map` starts at the first, `--entrance ID` at another). Load errors: a polygon under 3 points, crossing
 itself or wound anticlockwise, a floor not under its ceiling, sector volumes that intersect, a light, decor or entrance
 in no sector, unknown ids. A decor row may carry a flame (decor.tsv `fire`: torch, brazier, lamp; `fire_at`: where on
-the model): drawn with dungeon-crawl's fire particles and lit with its light wherever the model stands. The texture table is `content/tables/textures.tsv` (id, picture, surface). Until plan
-first-person-movement the camera stands on the highest floor within a step (0.5 m) of its feet and goes nowhere
-outside the sectors.
+the model): drawn with dungeon-crawl's fire particles and lit with its light wherever the model stands. The texture table is `content/tables/textures.tsv` (id, picture, surface). The party stands
+on the highest floor within a step (0.5 m) of its feet with its height of room above (The body); an edge whose far
+side has none is a wall to it.
 
 **Looks.** A sector names its floor, ceiling and wall textures; a `wall` line overrides one edge. Textures map in
 world metres (2 x 2 m by default, a scale and offset per face). Every surface texture has a normal map (`<name>_n.png`,
@@ -155,7 +163,7 @@ building data, not the map).
 
 **The body.** The party is one cylinder, radius 0.4 m, height 1.8 m, eyes at 1.6 m; it steps up 0.5 m, walks slopes
 up to 40 degrees, jumps about 1 m up and 3 m across, takes fall damage from 6 m. One tuning header in the GL-free
-library holds these; the movement and the checker both read it.
+library holds these (`src/world/body.h`); the movement and the checker both read it.
 
 **Checks.** `bin/mapcheck`: no warnings on any shipped map. Errors: an unreachable door, entrance, spawn or treasure; a
 link without its way back; an arrival on unwalkable ground; intersecting sector volumes; a key behind its own door.
