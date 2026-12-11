@@ -1,12 +1,13 @@
 #ifndef UI_DRAW_H
 #define UI_DRAW_H
 
-// Flat 2D UI look shared by the game screens and the level editor: Egyptian palette, framed panels, tiles,
-// two-pass text. Works in whatever ortho canvas is set up (y up); sizes are in canvas units, line widths in pixels.
-// Conventions: docs/ui.md.
+// Flat 2D UI look shared by the game screens and the tools: birch bark and linen, framed panels, ornament bands,
+// tiles, two-pass text. Works in whatever ortho canvas is set up (y up); sizes are in canvas units, line widths in
+// pixels. Conventions: docs/ui.md.
 
 #include "../core/paths.h"
 #include "../core/ui_layout.h"
+#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -15,7 +16,7 @@ class Font;
 
 namespace ui {
 
-// The body and small text's sheet (plan ui-font-setting).
+// The body and small text's font (plan ui-font-setting): DejaVu Sans Condensed Bold by default (plan party-ui).
 enum class UiFont : std::uint8_t { Parchment, DejavuCondensedBold };
 
 // A canvas `height` units tall and as wide as the window's aspect needs (square units, origin bottom left, y up), for
@@ -29,8 +30,8 @@ void beginOrtho(const Rect& area, float depth);
 // A screen's last step: blend off, depth test on.
 void endScreen();
 
-// The four fonts of a UI screen; only the title's size differs between screens. The title and heading are parchment;
-// the body and small text the UI font setting's sheet (plan ui-font-setting).
+// The four fonts of a UI screen; only the title's size differs between screens. The title and heading are DejaVu (plan
+// party-ui); the body and small text the UI font setting's (plan ui-font-setting).
 void loadScreenFonts(Font& title, Font& heading, Font& body, Font& small, float titleSize);
 // loadScreenFonts on a screen's first frame (`generation` -1), and again, the body and small fonts only, once the UI
 // font changed since (`generation` holds bodyFontGeneration() of the last load). Call it as a screen draws.
@@ -47,41 +48,39 @@ struct Color {
 	float r, g, b;
 };
 
-// Egyptian palette: gold leaf, bronze, lapis lazuli, basalt, papyrus inks.
-constexpr Color GOLD = {0.95f, 0.76f, 0.38f};
-constexpr Color GOLD_DIM = {0.58f, 0.44f, 0.22f};
-constexpr Color GOLD_BRIGHT = {1.f, 0.88f, 0.55f};
-constexpr Color BRONZE = {0.42f, 0.30f, 0.15f};
-constexpr Color LAPIS = {0.12f, 0.27f, 0.58f};
-constexpr Color LAPIS_DARK = {0.05f, 0.12f, 0.30f};
-constexpr Color STONE_TOP = {0.20f, 0.155f, 0.11f};
-constexpr Color STONE_BOTTOM = {0.12f, 0.09f, 0.065f};
-constexpr Color PANEL_TOP = {0.14f, 0.11f, 0.08f};
-constexpr Color PANEL_BOTTOM = {0.08f, 0.06f, 0.045f};
+// Birch bark and linen (plan party-ui, design.md UI): light bark panels with dark lenticel marks, linen-white fields,
+// woven ornament bands in red and white as trim, dark brown text.
+constexpr Color BARK = {0.87f, 0.85f, 0.80f}; // a panel's top...
+constexpr Color BARK_SHADE = {0.72f, 0.69f, 0.63f}; // ...and bottom
+constexpr Color BARK_MARK = {0.20f, 0.17f, 0.15f}; // the bark's dark lenticels
+constexpr Color WOOD = {0.36f, 0.23f, 0.13f}; // frames
+constexpr Color WOOD_LIGHT = {0.58f, 0.42f, 0.27f}; // a frame's inner line, a disabled tile's
+constexpr Color LINEN = {0.96f, 0.94f, 0.88f}; // fields, tiles
+constexpr Color LINEN_SHADE = {0.86f, 0.83f, 0.75f};
+constexpr Color LINEN_HOVER = {1.f, 0.99f, 0.95f};
+constexpr Color ORNAMENT_RED = {0.68f, 0.11f, 0.09f};
+constexpr Color ORNAMENT_RED_DARK = {0.45f, 0.06f, 0.05f};
+constexpr Color ORNAMENT_WHITE = {0.97f, 0.95f, 0.90f};
 constexpr Color BLACK = {0.f, 0.f, 0.f};
-constexpr Color INK = {0.24f, 0.14f, 0.07f};
-constexpr Color INK_RED = {0.62f, 0.17f, 0.08f};
-constexpr Color NEW_RED = {0.9f, 0.16f, 0.08f}; // newMark
-constexpr Color INK_GREEN = {0.16f, 0.45f, 0.12f};
-constexpr Color INK_FADED = {0.52f, 0.40f, 0.26f};
-// The archaeologist's own pencil: the draft map's sketch, the journal's handwriting.
-constexpr Color PENCIL = {0.22f, 0.21f, 0.20f};
-// The journal's field notebook: blue ink for what is written, white paper, the cream elastic strap, the grey cloth.
-constexpr Color INK_BLUE = {0.13f, 0.21f, 0.50f};
-constexpr Color PAPER = {0.96f, 0.95f, 0.91f};
-constexpr Color STRAP = {0.88f, 0.84f, 0.72f};
-constexpr Color CLOTH = {0.85f, 0.85f, 0.82f};
-// Tile states.
-constexpr Color LAPIS_HOVER_TOP = {0.20f, 0.40f, 0.78f};
-constexpr Color LAPIS_HOVER_BOTTOM = {0.09f, 0.20f, 0.46f};
-constexpr Color LAPIS_HELD_BOTTOM = {0.03f, 0.07f, 0.18f};
-constexpr Color STONE_HOVER_TOP = {0.33f, 0.25f, 0.15f};
-constexpr Color STONE_HOVER_BOTTOM = {0.17f, 0.13f, 0.08f};
-constexpr Color STONE_HELD_BOTTOM = {0.07f, 0.05f, 0.035f};
-constexpr Color TEXT_HOVER = {1.f, 0.92f, 0.65f};
-constexpr Color LABEL = {0.86f, 0.72f, 0.47f}; // body text on a dark panel
-constexpr Color LABEL_DIM = {0.55f, 0.45f, 0.30f}; // secondary text, footers
-constexpr Color WELL = {0.07f, 0.055f, 0.04f}; // icon well fill
+constexpr Color INK = {0.24f, 0.14f, 0.07f}; // text: dark brown
+constexpr Color INK_DIM = {0.47f, 0.37f, 0.27f}; // secondary text, footers
+constexpr Color INK_RED = {0.62f, 0.12f, 0.08f};
+// The party bar's bars: health from green through yellow to red as it drops (healthColour), mana blue.
+constexpr Color HEALTH_FULL = {0.22f, 0.62f, 0.18f};
+constexpr Color HEALTH_HALF = {0.86f, 0.70f, 0.12f};
+constexpr Color HEALTH_LOW = {0.78f, 0.13f, 0.08f};
+constexpr Color MANA = {0.18f, 0.36f, 0.80f};
+constexpr Color BAR_EMPTY = {0.16f, 0.12f, 0.09f};
+
+// a to b by t (0..1).
+[[nodiscard]] constexpr Color mix(Color a, Color b, float t) {
+	return {a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t};
+}
+// The health bar's colour at a health ratio (0..1): full green, half yellow, low red.
+[[nodiscard]] constexpr Color healthColour(float ratio) {
+	return ratio >= 0.5f ? mix(HEALTH_HALF, HEALTH_FULL, (ratio - 0.5f) * 2.f)
+						 : mix(HEALTH_LOW, HEALTH_HALF, std::max(0.f, ratio) * 2.f);
+}
 
 // Every part draws through a Batch (plan gl-core-ui) under gProj and gMv: set them up with a canvas above.
 
@@ -95,23 +94,42 @@ void triangle(float x0, float y0, float x1, float y1, float x2, float y2, Color 
 void ring(const Rect& inner, float grow, Color c, float alphaIn, float alphaOut);
 void ellipse(float x, float y, float rx, float ry, Color c, float alpha); // a glow: alpha fades to 0 at the edge
 void disc(float x, float y, float rx, float ry, Color c, float alpha); // filled evenly
-// Something new to read in the journal (plan journal-new-mark): a red dot with a dark rim, centred on (x, y).
-void newMark(float x, float y, float radius);
-// Framed panel: gradient fill, bronze outer frame, thin gold inner line and gold corner studs. frameAlpha fades
-// the frame and studs too (the gameplay status box fades out).
+// Squares turned 45 degrees, `size` from the centre to a corner, in one draw: the minimap's dots, the ornament.
+struct Point {
+	float x, y;
+};
+void diamonds(const std::vector<Point>& centres, float size, Color c, float alpha);
+// A grid of cols x rows cells over r, the colours row by row from the top row, left to right; one draw.
+void cellGrid(const Rect& r, int cols, int rows, const std::vector<Color>& colours, float alpha);
+// Framed panel: birch bark (a gradient with dark lenticel marks, the same for the same rect), a wood frame, a thin red
+// inner line and red-and-white corner studs. frameAlpha fades the frame and studs too.
 void panel(const Rect& r, float alpha, float frameAlpha = 1.f);
-// Gold studs on the four corners.
+// The bark alone (media/textures/ui/bark.png, BARK_TILE units a side).
+void bark(const Rect& r, float alpha);
+// A linen field (media/textures/ui/linen.png, LINEN_TILE units a side) times `tint`.
+void linen(const Rect& r, float alpha, Color tint = {1.f, 1.f, 1.f});
+// Red-and-white studs on the four corners.
 void cornerStuds(const Rect& r, float alpha = 1.f);
+// A woven ornament band (Baltic sash patterns) filling r: media/textures/ui/ornament.png, its height the band's,
+// repeated along it.
+void ornamentBand(const Rect& r, float alpha = 1.f);
+// The UI's pictures (plan party-ui) are PNGs in media/textures/ui/, painted first by tools/textures/ui.py, then by
+// hand: a change shows at the next start, no rebuild. Loaded at their first use; released here before the GL context
+// goes.
+constexpr float BARK_TILE = 40.f;
+constexpr float LINEN_TILE = 12.f;
+void releaseTextures();
+// The picture tiled over r, `tile` canvas units a side, anchored to the canvas origin so neighbours continue it.
+void tiled(const Rect& r, int textureId, float tile, Color tint, float alpha);
 // Carved wall texture over the whole visible area, darkened towards the edges.
 void backdrop(const Rect& area, int textureId);
-// Screen title centred on `cx` at the top of the 100 high canvas, gold rules either side reaching `reach` from `cx`.
+// Screen title centred on `cx` at the top of the 100 high canvas, wood rules either side reaching `reach` from `cx`.
 void titleBar(Font& font, float cx, const char* caption, float reach);
 
 enum class TileStyle : std::uint8_t {
-	Stone, // any action, save slots
-	Lapis, // the primary action of a group
-	Disabled, // on a dark panel
-	PapyrusDisabled, // on a papyrus scroll
+	Linen, // any action, save slots
+	Red, // the primary action of a group
+	Disabled,
 };
 constexpr float TILE_SINK = 0.4f; // a held tile moves down this much
 // Raised tile of the buttons and slots; returns the rect as drawn (it sinks while held). Disabled tiles ignore
@@ -123,7 +141,16 @@ void tileFrame(const Rect& r, TileStyle style, bool hovered);
 Rect iconWell(const Rect& tile, float inset);
 
 // Textured quad; `u0..v1` pick the part of the texture.
-void texturedRect(const Rect& r, int textureId, Color tint, float u0 = 0, float v0 = 0, float u1 = 1, float v1 = 1);
+void texturedRect(
+	const Rect& r,
+	int textureId,
+	Color tint,
+	float u0 = 0,
+	float v0 = 0,
+	float u1 = 1,
+	float v1 = 1,
+	float alpha = 1.f
+);
 // One cell of an icon atlas of columns x rows cells, counted from the PNG's top left.
 void atlasIcon(const Rect& r, int textureId, int cell, int columns, int rows, Color tint);
 
@@ -146,17 +173,10 @@ std::vector<std::string> wrap(const Font& font, const std::string& text, float w
 // focus; drawTooltip then draws it on top of everything once the same one was asked for TOOLTIP_DELAY_MS.
 void tooltip(const Rect& anchor, const std::string& text);
 // The frame's tooltip, if its delay is up, in the 160 x 100 canvas set up by the caller; then forgets the request.
-// Called once a frame after the screen is drawn (Draw, game/draw.cpp).
-void drawTooltip(Font& small, int now);
+// Called once a frame after the screen is drawn; `canvas`: the canvas's area (the HUD's square canvas is wider).
+void drawTooltip(Font& small, int now, const Rect& canvas = {0, 0, CANVAS_W, CANVAS_H});
 // A click or a key: the tooltip hides until another one is wanted.
 void hideTooltip();
-
-// ---- screen tabs (their layout: ui_layout.h) ----
-// hovered / held: a tab index or -1. The hovered tab's name shows in a tooltip under it. The journal's tab has a
-// newMark while `journalNew`. `mapLocked` (plan map-needs-seshat): the map's tab greyed, its tooltip says why.
-void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journalNew, bool mapLocked = false);
-// A tab's flat icon centred on (cx, cy), `size` its half width; the HUD's journal mark uses the book.
-void tabIcon(ScreenTab tab, float cx, float cy, float size, Color c);
 
 // Blend on, alpha blending: shapes and pictures.
 void beginShapes();

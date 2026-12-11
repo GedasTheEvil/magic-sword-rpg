@@ -5,6 +5,9 @@
 #include "gl/matrix_stack.h"
 #include "textures.h"
 #include <algorithm>
+#include <string>
+#include <memory>
+#include <array>
 #include <cmath>
 #include <utility>
 #include "../core/paths.h"
@@ -93,12 +96,6 @@ void ring(const Rect& inner, float grow, Color c, float alphaIn, float alphaOut)
 	b.end();
 }
 
-void newMark(float x, float y, float radius) {
-	ellipse(x, y, radius, radius, BLACK, 0.8f);
-	ellipse(x, y, radius * 0.72f, radius * 0.72f, NEW_RED, 1.f);
-	ellipse(x - radius * 0.2f, y + radius * 0.2f, radius * 0.25f, radius * 0.25f, {1.f, 0.7f, 0.6f}, 0.8f);
-}
-
 void ellipse(float x, float y, float rx, float ry, Color c, float alpha) {
 	constexpr int SEGMENTS = 32;
 	Batch& b = shapes();
@@ -126,18 +123,88 @@ void disc(float x, float y, float rx, float ry, Color c, float alpha) {
 	b.end();
 }
 
-void cornerStuds(const Rect& r, float alpha) {
-	diamond(r.x, r.y, 1.2f, GOLD, alpha);
-	diamond(r.x + r.w, r.y, 1.2f, GOLD, alpha);
-	diamond(r.x + r.w, r.y + r.h, 1.2f, GOLD, alpha);
-	diamond(r.x, r.y + r.h, 1.2f, GOLD, alpha);
+void diamonds(const std::vector<Point>& centres, float size, Color c, float alpha) {
+	if (centres.empty())
+		return;
+	Batch& b = shapes();
+	b.colour(c.r, c.g, c.b, alpha);
+	b.begin(Primitive::Quads);
+	for (const Point& p : centres) {
+		b.vertex(p.x - size, p.y);
+		b.vertex(p.x, p.y - size);
+		b.vertex(p.x + size, p.y);
+		b.vertex(p.x, p.y + size);
+	}
+	b.end();
 }
 
+void cellGrid(const Rect& r, int cols, int rows, const std::vector<Color>& colours, float alpha) {
+	if (cols <= 0 || rows <= 0 || colours.size() < static_cast<size_t>(cols) * static_cast<size_t>(rows))
+		return;
+	const float w = r.w / static_cast<float>(cols), h = r.h / static_cast<float>(rows);
+	Batch& b = shapes();
+	b.begin(Primitive::Quads);
+	for (int row = 0; row < rows; row++)
+		for (int col = 0; col < cols; col++) {
+			const Color& c = colours[static_cast<size_t>(row) * static_cast<size_t>(cols) + static_cast<size_t>(col)];
+			b.colour(c.r, c.g, c.b, alpha);
+			const float x = r.x + static_cast<float>(col) * w;
+			const float y = r.y + r.h - static_cast<float>(row + 1) * h;
+			b.vertex(x, y);
+			b.vertex(x + w, y);
+			b.vertex(x + w, y + h);
+			b.vertex(x, y + h);
+		}
+	b.end();
+}
+
+void cornerStuds(const Rect& r, float alpha) {
+	const std::vector<Point> corners = {{r.x, r.y}, {r.x + r.w, r.y}, {r.x + r.w, r.y + r.h}, {r.x, r.y + r.h}};
+	diamonds(corners, 1.3f, ORNAMENT_WHITE, alpha);
+	diamonds(corners, 0.8f, ORNAMENT_RED, alpha);
+}
+
+namespace {
+enum class Picture : std::uint8_t { Bark, Linen, Ornament };
+constexpr const char* PICTURE_FILES[] = {"bark", "linen", "ornament"};
+std::array<std::unique_ptr<Texture>, 3> gPictures;
+
+int picture(Picture p) {
+	std::unique_ptr<Texture>& t = gPictures[static_cast<size_t>(p)];
+	if (!t) {
+		t = std::make_unique<Texture>();
+		t->LoadPNG(
+			(std::string(MEDIA_DIR "textures/ui/") + PICTURE_FILES[static_cast<size_t>(p)] + ".png").c_str(),
+			TexFilter::Flat
+		);
+	}
+	return t->ID();
+}
+} // namespace
+
+void releaseTextures() {
+	for (std::unique_ptr<Texture>& t : gPictures)
+		t.reset();
+}
+
+void tiled(const Rect& r, int textureId, float tile, Color tint, float alpha) {
+	texturedRect(r, textureId, tint, r.x / tile, r.y / tile, (r.x + r.w) / tile, (r.y + r.h) / tile, alpha);
+}
+
+void bark(const Rect& r, float alpha) { tiled(r, picture(Picture::Bark), BARK_TILE, {1.f, 1.f, 1.f}, alpha); }
+
+void linen(const Rect& r, float alpha, Color tint) { tiled(r, picture(Picture::Linen), LINEN_TILE, tint, alpha); }
+
 void panel(const Rect& r, float alpha, float frameAlpha) {
-	fillRect(r, PANEL_TOP, PANEL_BOTTOM, alpha);
-	strokeRect(r, BRONZE, frameAlpha, 3.f);
-	strokeRect(r.inset(1.1f), GOLD_DIM, 0.8f * frameAlpha, 1.f);
+	bark(r, alpha);
+	strokeRect(r, WOOD, frameAlpha, 3.f);
+	strokeRect(r.inset(1.1f), ORNAMENT_RED, 0.8f * frameAlpha, 1.f);
 	cornerStuds(r, frameAlpha);
+}
+
+void ornamentBand(const Rect& r, float alpha) {
+	constexpr float ASPECT = 4.f; // ornament.png's width over its height
+	texturedRect(r, picture(Picture::Ornament), {1.f, 1.f, 1.f}, 0.f, 0.f, r.w / (r.h * ASPECT), 1.f, alpha);
 }
 
 float beginSquareCanvas(float height, int resX, int resY, float depth) {
@@ -159,7 +226,7 @@ void endScreen() {
 }
 
 namespace {
-UiFont gBodyFont = UiFont::Parchment;
+UiFont gBodyFont = UiFont::DejavuCondensedBold;
 int gBodyFontGeneration = 0;
 
 void loadBodyFonts(Font& body, Font& small) {
@@ -188,8 +255,8 @@ void loadBodyFont(Font& font, float size, float spacing) {
 }
 
 void loadScreenFonts(Font& title, Font& heading, Font& body, Font& small, float titleSize) {
-	title.Load(MEDIA_DIR "textures/fonts/parchment.png", titleSize, 0.3f, true);
-	heading.Load(MEDIA_DIR "textures/fonts/parchment.png", 5.f, 0.16f, true);
+	title.LoadTrueType(DEJAVU_FONT, titleSize, 0.1f);
+	heading.LoadTrueType(DEJAVU_FONT, 5.f, 0.05f);
 	loadBodyFonts(body, small);
 }
 
@@ -215,14 +282,14 @@ void titleBar(Font& font, float cx, const char* caption, float reach) {
 	constexpr float RULE_Y = 91.5f;
 	constexpr float BASELINE = 88.f;
 	float titleHalf = font.TextWidth(caption) / 2 + 4;
-	line(cx - reach, RULE_Y, cx - titleHalf, RULE_Y, GOLD_DIM, 1.f, 2.f);
-	line(cx + titleHalf, RULE_Y, cx + reach, RULE_Y, GOLD_DIM, 1.f, 2.f);
-	diamond(cx - reach, RULE_Y, 1.1f, GOLD, 1.f);
-	diamond(cx + reach, RULE_Y, 1.1f, GOLD, 1.f);
-	diamond(cx - titleHalf + 1.5f, RULE_Y, 0.7f, GOLD, 1.f);
-	diamond(cx + titleHalf - 1.5f, RULE_Y, 0.7f, GOLD, 1.f);
+	line(cx - reach, RULE_Y, cx - titleHalf, RULE_Y, WOOD, 1.f, 2.f);
+	line(cx + titleHalf, RULE_Y, cx + reach, RULE_Y, WOOD, 1.f, 2.f);
+	diamond(cx - reach, RULE_Y, 1.1f, ORNAMENT_RED, 1.f);
+	diamond(cx + reach, RULE_Y, 1.1f, ORNAMENT_RED, 1.f);
+	diamond(cx - titleHalf + 1.5f, RULE_Y, 0.7f, ORNAMENT_RED, 1.f);
+	diamond(cx + titleHalf - 1.5f, RULE_Y, 0.7f, ORNAMENT_RED, 1.f);
 	beginText();
-	textCentered(font, cx, BASELINE, caption, GOLD);
+	textCentered(font, cx, BASELINE, caption, INK);
 	beginShapes();
 }
 
@@ -241,7 +308,7 @@ void tooltip(const Rect& anchor, const std::string& text) { tooltipWanted = {anc
 
 void hideTooltip() { tooltipTimer.Hide(); }
 
-void drawTooltip(Font& small, int now) {
+void drawTooltip(Font& small, int now, const Rect& canvas) {
 	const TooltipRequest wanted = std::exchange(tooltipWanted, {});
 	if (!tooltipTimer.Want(wanted.anchor, wanted.text, now))
 		return;
@@ -249,11 +316,11 @@ void drawTooltip(Font& small, int now) {
 	float textW = 0.f;
 	for (const std::string& line : lines)
 		textW = std::max(textW, small.TextWidth(line.c_str()));
-	const Rect r = tooltipRect(wanted.anchor, tooltipW(textW), tooltipH(static_cast<int>(lines.size())));
+	const Rect r = tooltipRect(wanted.anchor, tooltipW(textW), tooltipH(static_cast<int>(lines.size())), canvas);
 	beginShapes();
 	fillRect({r.x + 0.5f, r.y - 0.7f, r.w, r.h}, BLACK, BLACK, 0.4f);
-	fillRect(r, PANEL_TOP, PANEL_BOTTOM, 0.95f);
-	strokeRect(r, BRONZE, 1.f, 1.5f);
+	linen(r, 0.97f);
+	strokeRect(r, WOOD, 1.f, 1.5f);
 	beginText();
 	const float top = r.y + r.h - 0.6f;
 	for (size_t i = 0; i < lines.size(); i++)
@@ -262,117 +329,40 @@ void drawTooltip(Font& small, int now) {
 			r.x + TOOLTIP_PAD,
 			top - (static_cast<float>(i) + 0.5f) * TOOLTIP_LINE,
 			lines[i].c_str(),
-			GOLD
+			i == 0 ? INK : INK_DIM
 		);
 	beginShapes();
-}
-
-// ---- screen tabs ----
-
-namespace {
-constexpr const char* TAB_NAMES[SCREEN_TAB_COUNT] = {"Inventory", "Draft map", "Journal", "Heka (skills)"};
-constexpr const char* MAP_LOCKED_TEXT = "Draft map: learn Wisdom of Seshat";
-constexpr const char* TAB_KEYS[SCREEN_TAB_COUNT] = {"I", "M", "J", "K"};
-
-void bar(float x0, float y0, float x1, float y1, Color c) { fillRect({x0, y0, x1 - x0, y1 - y0}, c, c, 1.f); }
-
-} // namespace
-
-void tabIcon(ScreenTab tab, float cx, float cy, float s, Color c) {
-	switch (tab) {
-	case ScreenTab::Inventory: // a chest: lid, body and the lock between them
-		bar(cx - 0.9f * s, cy + 0.2f * s, cx + 0.9f * s, cy + 0.75f * s, c);
-		bar(cx - 0.9f * s, cy - 0.8f * s, cx + 0.9f * s, cy + 0.02f * s, c);
-		bar(cx - 0.18f * s, cy - 0.3f * s, cx + 0.18f * s, cy + 0.4f * s, c);
-		break;
-	case ScreenTab::Map: // a sheet with rolled ends
-		bar(cx - 0.6f * s, cy - 0.7f * s, cx + 0.6f * s, cy + 0.7f * s, c);
-		bar(cx - 0.85f * s, cy + 0.55f * s, cx + 0.85f * s, cy + 0.9f * s, c);
-		bar(cx - 0.85f * s, cy - 0.9f * s, cx + 0.85f * s, cy - 0.55f * s, c);
-		break;
-	case ScreenTab::Journal: // an open book
-		bar(cx - 0.95f * s, cy - 0.6f * s, cx - 0.1f * s, cy + 0.75f * s, c);
-		bar(cx + 0.1f * s, cy - 0.6f * s, cx + 0.95f * s, cy + 0.75f * s, c);
-		bar(cx + 0.45f * s, cy - 0.95f * s, cx + 0.62f * s, cy - 0.6f * s, c);
-		break;
-	case ScreenTab::Skills: // the ka: two arms raised from a bar
-		bar(cx - 0.9f * s, cy - 0.9f * s, cx + 0.9f * s, cy - 0.6f * s, c);
-		bar(cx - 0.9f * s, cy - 0.6f * s, cx - 0.6f * s, cy + 0.9f * s, c);
-		bar(cx + 0.6f * s, cy - 0.6f * s, cx + 0.9f * s, cy + 0.9f * s, c);
-		break;
-	}
-}
-
-void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journalNew, bool mapLocked) {
-	beginShapes();
-	for (int tab = 0; tab < SCREEN_TAB_COUNT; tab++) {
-		bool active = static_cast<int>(open) == tab;
-		const bool locked = mapLocked && static_cast<ScreenTab>(tab) == ScreenTab::Map;
-		bool isHovered = hovered == tab && !active && !locked;
-		const TileStyle style = locked ? TileStyle::Disabled : (active ? TileStyle::Lapis : TileStyle::Stone);
-		Rect r = tile(screenTabRect(tab), style, isHovered, isHovered && held == tab);
-		Color c = locked ? BRONZE : (isHovered ? GOLD_BRIGHT : GOLD);
-		tabIcon(static_cast<ScreenTab>(tab), r.x + 3.3f, r.cy(), 1.8f, c);
-		beginText();
-		textMiddle(small, r.x + 6.4f, r.cy(), TAB_KEYS[tab], locked ? BRONZE : (isHovered ? TEXT_HOVER : GOLD));
-		beginShapes();
-		if (journalNew && static_cast<ScreenTab>(tab) == ScreenTab::Journal)
-			newMark(r.x + r.w - 1.f, r.y + r.h - 1.f, 1.3f);
-	}
-	if (hovered >= 0)
-		tooltip(
-			screenTabRect(hovered),
-			mapLocked && static_cast<ScreenTab>(hovered) == ScreenTab::Map ? MAP_LOCKED_TEXT : TAB_NAMES[hovered]
-		);
 }
 
 Rect tile(Rect r, TileStyle style, bool hovered, bool held) {
 	if (style == TileStyle::Disabled) {
-		fillRect(r, {0.10f, 0.08f, 0.06f}, {0.07f, 0.055f, 0.04f}, 0.9f);
-		strokeRect(r, BRONZE, 0.6f, 1.f);
+		linen(r, 0.7f, {0.85f, 0.83f, 0.8f});
+		strokeRect(r, WOOD_LIGHT, 0.8f, 1.f);
 		return r;
 	}
-	if (style == TileStyle::PapyrusDisabled) {
-		fillRect(r, {0.62f, 0.52f, 0.38f}, {0.55f, 0.45f, 0.32f}, 0.6f);
-		strokeRect(r, INK_FADED, 0.9f, 1.5f);
-		return r;
-	}
-
-	fillRect({r.x + 0.5f, r.y - 0.7f, r.w, r.h}, BLACK, BLACK, held ? 0.f : 0.4f);
+	fillRect({r.x + 0.5f, r.y - 0.7f, r.w, r.h}, BLACK, BLACK, held ? 0.f : 0.35f);
 	if (held)
 		r.y -= TILE_SINK;
-	if (hovered) {
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-		ring(r, 2.2f, GOLD, 0.4f, 0.f);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	if (hovered)
+		ring(r, 1.8f, ORNAMENT_RED, 0.35f, 0.f);
+	const bool red = style == TileStyle::Red;
+	if (red) {
+		const Color top = held ? ORNAMENT_RED_DARK : hovered ? mix(ORNAMENT_RED, ORNAMENT_WHITE, 0.2f) : ORNAMENT_RED;
+		fillRect(r, top, ORNAMENT_RED_DARK, 1.f);
+	} else {
+		linen(r, 1.f, held ? Color{0.85f, 0.83f, 0.8f} : Color{1.f, 1.f, 1.f});
+		fillRect(r, {1.f, 1.f, 1.f}, BLACK, hovered ? 0.f : 0.08f); // a little shade towards the bottom
 	}
-
-	bool lapis = style == TileStyle::Lapis;
-	Color top = lapis ? LAPIS : STONE_TOP;
-	Color bottom = lapis ? LAPIS_DARK : STONE_BOTTOM;
-	if (held) {
-		top = bottom;
-		bottom = lapis ? LAPIS_HELD_BOTTOM : STONE_HELD_BOTTOM;
-	} else if (hovered) {
-		top = lapis ? LAPIS_HOVER_TOP : STONE_HOVER_TOP;
-		bottom = lapis ? LAPIS_HOVER_BOTTOM : STONE_HOVER_BOTTOM;
-	}
-	fillRect(r, top, bottom, 1.f);
 	if (!held) // top highlight
-		fillRect({r.x, r.y + r.h - 1.f, r.w, 1.f}, {1, 1, 1}, {1, 1, 1}, hovered ? 0.16f : 0.08f);
-
+		fillRect({r.x, r.y + r.h - 1.f, r.w, 1.f}, {1, 1, 1}, {1, 1, 1}, hovered ? 0.3f : 0.15f);
 	tileFrame(r, style, hovered);
 	return r;
 }
 
 void tileFrame(const Rect& r, TileStyle style, bool hovered) {
-	bool lapis = style == TileStyle::Lapis;
-	if (hovered)
-		strokeRect(r, GOLD_BRIGHT, 1.f, 2.5f);
-	else
-		strokeRect(r, lapis ? GOLD : BRONZE, 1.f, lapis ? 2.5f : 1.5f);
-	if (lapis || hovered)
-		strokeRect(r.inset(0.8f), GOLD_DIM, 0.6f, 1.f);
+	strokeRect(r, hovered ? ORNAMENT_RED : WOOD, 1.f, hovered || style == TileStyle::Red ? 2.5f : 1.5f);
+	if (style == TileStyle::Red)
+		strokeRect(r.inset(0.8f), ORNAMENT_WHITE, 0.7f, 1.f);
 }
 
 Rect iconWell(const Rect& tile, float inset) {
@@ -389,10 +379,10 @@ void atlasIcon(const Rect& r, int textureId, int cell, int columns, int rows, Co
 	texturedRect(r, textureId, tint, u, v, u + w, v + h);
 }
 
-void texturedRect(const Rect& r, int textureId, Color tint, float u0, float v0, float u1, float v1) {
+void texturedRect(const Rect& r, int textureId, Color tint, float u0, float v0, float u1, float v1, float alpha) {
 	glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(textureId));
 	Batch& b = batch(DefaultShader::Kind::Texture);
-	b.colour(tint.r, tint.g, tint.b, 1.f);
+	b.colour(tint.r, tint.g, tint.b, alpha);
 	b.begin(Primitive::Quads);
 	b.texCoord(u0, v0);
 	b.vertex(r.x, r.y);

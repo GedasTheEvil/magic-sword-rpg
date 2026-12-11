@@ -1,6 +1,6 @@
 # Character portraits with expressions
 
-Status: draft 2026-12-11, size L, needs [party-ui](party-ui.feature.draft.opus.md) first.
+Status: draft 2026-12-11, size L, needs [party-ui](party-ui.feature.md) first.
 
 ## Idea
 

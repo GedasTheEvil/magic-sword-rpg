@@ -1,6 +1,6 @@
 # The party bar, portraits and the RPG look of the UI
 
-Status: draft 2026-12-11, size L, needs [party-stats](solved/party-stats.feature.md) first.
+Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs [party-stats](solved/party-stats.feature.md) first.
 
 ## Idea
 
@@ -51,8 +51,23 @@ From a refine with the user (2026-12-11), also in [design.md](../design.md#ui):
 
 ## Play-test
 
-* `bin/game`: the bar at the bottom shows four placeholder portraits with health and mana, the compass and the minimap
-  on the right; resize the window (4:3, wide): nothing overlaps.
-* Press 1 to 4: the highlight moves. Hover a portrait in the fixed camera mode (Tab): the tooltip with the numbers.
-* Turn around: the compass scrolls, the minimap arrow turns, the map stays north-up.
-* Press C (or click the button): the empty spellbook opens, Escape closes it.
+* `bin/game --no-sound`: the birch-bark bar at the bottom: four placeholder portraits with health and mana bars, the
+  spellbook button, the compass over the minimap on the right; the region's name on the message line fades. Resize
+  the window (4:3, wide, narrow): nothing overlaps, a narrow window shrinks the bar.
+* Press 1 to 4: the red highlight moves. Tab (the fixed camera mode), hover a portrait: the tooltip with name, class,
+  health, mana, condition; click a portrait: it is selected.
+* Turn around: the compass scrolls, the minimap arrow turns, the map stays north-up (trees as green dots, monsters red).
+* Press C (or click the button): "<name>'s spellbook", "No spells yet"; Escape closes it (a second Escape quits).
+* `bin/game --no-sound --map content/maps/test-dungeon`: the minimap shows the dungeon's floors.
+
+## Implementation notes
+
+* GL-free: the layout, hit tests, compass marks, the message line (`core/ui_layout`), selection (`canAct`,
+  `selectMember`, `keepSelection` in `rules/character`), the minimap's tones (`world/minimap`); unit-tested
+  (`ui_layout_test`, `party_test`, `minimap_test`). Drawing: `game/party_hud`.
+* "Unconscious or worse" is by severity (unconscious, stoned, dead); paralysed still acts.
+* The screen tabs' drawing (Egyptian icons and names) went with the palette; their layout stays in ui_layout.
+* Messages today: the map's name at the start, a hard fall, selecting someone who cannot act.
+* The user's word mid-implementation (2026-12-11): the UI text in DejaVu (TrueType) instead of parchment, and the UI
+  elements as textures, repaintable without a rebuild: `media/textures/ui/` (bark, linen, ornament, spellbook,
+  conditions) and `media/textures/portraits/` (placeholders per class and sex), first painted by `tools/textures/ui.py`.

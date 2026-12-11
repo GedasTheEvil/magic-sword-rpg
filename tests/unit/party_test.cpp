@@ -183,6 +183,34 @@ TEST_CASE("conditions: the worst shows; unconscious at 0, dead at minus enduranc
 	CHECK(worstCondition(t, c.conditions) == Condition::Dead);
 }
 
+TEST_CASE("selection (plan party-ui): only one who can act; the next able one once it cannot") {
+	const PartyTables t = smallTables();
+	Party party;
+	for (Character& c : party.members)
+		c = createCharacter(t, warriorChoice());
+	auto knockOut = [&](int i, Condition c) {
+		party.members[static_cast<size_t>(i)].conditions.set(static_cast<size_t>(c));
+	};
+	CHECK(selectMember(t, party, 0, 2) == 2);
+	CHECK(selectMember(t, party, 0, 7) == 0); // no such key
+	knockOut(2, Condition::Poisoned);
+	CHECK(canAct(t, party.members[2]));
+	CHECK(selectMember(t, party, 0, 2) == 2);
+	knockOut(2, Condition::Unconscious);
+	CHECK_FALSE(canAct(t, party.members[2]));
+	CHECK(selectMember(t, party, 0, 2) == 0);
+	CHECK(keepSelection(t, party, 1) == 1);
+	CHECK(keepSelection(t, party, 2) == 3); // the next one
+	knockOut(3, Condition::Dead);
+	knockOut(0, Condition::Stoned);
+	CHECK(keepSelection(t, party, 2) == 1); // past the end, round to the start
+	knockOut(1, Condition::Paralysed); // paralysed is below unconscious: still able
+	CHECK(keepSelection(t, party, 2) == 1);
+	knockOut(1, Condition::Unconscious);
+	CHECK(keepSelection(t, party, 2) == -1);
+	CHECK(keepSelection(t, party, -1) == -1);
+}
+
 TEST_CASE("a skill's rank rises within the class's maximum, at the next rank's level") {
 	const PartyTables t = smallTables();
 	const ClassRow& warrior = *t.classRow("warrior");

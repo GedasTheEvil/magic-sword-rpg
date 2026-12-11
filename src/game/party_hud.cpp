@@ -1,0 +1,286 @@
+#include "party_hud.h"
+#include "../render/gl/gl_includes.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <format>
+#include <numbers>
+#include <string>
+#include <string_view>
+
+namespace {
+
+using ui::Color;
+using ui::Rect;
+
+constexpr float MINIMAP_METRES = 48.f; // across: a few dozen metres around the party
+constexpr int MINIMAP_CELLS = 32;
+
+// The minimap's colour of a tone (MapTone's order).
+constexpr std::array<Color, 8> TONE_COLOURS = {{
+	{0.20f, 0.17f, 0.14f}, // none: off the map
+	{0.42f, 0.58f, 0.28f}, // grass
+	{0.53f, 0.41f, 0.26f}, // dirt
+	{0.84f, 0.77f, 0.55f}, // sand
+	{0.68f, 0.62f, 0.51f}, // road
+	{0.52f, 0.51f, 0.49f}, // rock
+	{0.46f, 0.41f, 0.32f}, // lakebed
+	{0.24f, 0.44f, 0.68f}, // water
+}};
+constexpr Color DECOR_DOT = {0.16f, 0.30f, 0.12f};
+constexpr Color MONSTER_DOT = {0.85f, 0.08f, 0.05f};
+
+Color rgb(const Rgb& c) { return {c.r, c.g, c.b}; }
+
+// A vertical bar filled from the bottom to `ratio`.
+void meter(const Rect& r, float ratio, Color c) {
+	ui::fillRect(r, ui::BAR_EMPTY, ui::BAR_EMPTY, 0.9f);
+	const float h = r.h * std::clamp(ratio, 0.f, 1.f);
+	if (h > 0.f)
+		ui::fillRect({r.x, r.y, r.w, h}, ui::mix(c, ui::ORNAMENT_WHITE, 0.25f), c, 1.f);
+	ui::strokeRect(r, ui::WOOD, 1.f, 1.f);
+}
+
+float ratio(int value, int max) { return max > 0 ? static_cast<float>(value) / static_cast<float>(max) : 0.f; }
+
+// The tooltip of a portrait: name, class and level, health, mana, every condition set.
+std::string portraitText(const PartyTables& tables, const Character& c) {
+	const ClassRow* row = tables.classRow(c.classId);
+	std::string text =
+		std::format("{}, {} level {}", c.name, row != nullptr ? className(*row, c.sex) : c.classId, c.level);
+	text += std::format("\nHealth {} / {}", c.health, c.healthMax);
+	if (c.manaMax > 0)
+		text += std::format("\nMana {} / {}", c.mana, c.manaMax);
+	std::string conditions;
+	for (int i = 1; i < CONDITIONS; i++)
+		if (c.conditions.test(static_cast<size_t>(i)))
+			conditions += (conditions.empty() ? "" : ", ") + tables.condition(static_cast<Condition>(i)).name;
+	text += "\n" + (conditions.empty() ? tables.condition(Condition::Good).name : conditions);
+	return text;
+}
+
+} // namespace
+
+// ---- the minimap's picture ----
+
+bool MinimapView::fresh(float x, float z) const {
+	const float cell = area.metres / static_cast<float>(area.cells);
+	return !tones.empty() && std::abs(x - area.x) < cell && std::abs(z - area.z) < cell;
+}
+
+namespace {
+// The square around (x, z), its centre on the cell grid so the picture does not shift between samples.
+MinimapArea areaAround(float x, float z) {
+	constexpr float CELL = MINIMAP_METRES / MINIMAP_CELLS;
+	return {std::round(x / CELL) * CELL, std::round(z / CELL) * CELL, MINIMAP_METRES, MINIMAP_CELLS};
+}
+} // namespace
+
+void MinimapView::follow(const Region& region, float x, float z) {
+	if (fresh(x, z))
+		return;
+	area = areaAround(x, z);
+	tones = minimapTones(region, area);
+}
+
+void MinimapView::follow(const IndoorMap& map, const Tables& tables, float x, float z, float feet) {
+	if (fresh(x, z))
+		return;
+	area = areaAround(x, z);
+	tones = minimapTones(map, tables, area, feet);
+}
+
+// ---- the bar ----
+
+void PartyHud::load(const Party& party) {
+	loaded_ = true;
+	spellbookIcon_.LoadPNG(MEDIA_DIR "textures/ui/spellbook.png", TexFilter::Flat);
+	spellbookIcon_.ClampToEdge();
+	conditionIcons_.LoadPNG(MEDIA_DIR "textures/ui/conditions.png", TexFilter::Flat);
+	conditionIcons_.ClampToEdge();
+	for (const Character& c : party.members) {
+		Texture& t = portraits_[c.portrait];
+		if (t.LoadPNG((MEDIA_DIR "textures/portraits/" + c.portrait + ".png").c_str(), TexFilter::Flat) != 0)
+			t.ClampToEdge();
+	}
+}
+
+void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
+	if (!loaded_)
+		load(*frame.party);
+	ui::ensureScreenFonts(title_, heading_, body_, small_, 8.f, fontGeneration_);
+	glDisable(GL_DEPTH_TEST);
+	const float canvasW = ui::beginSquareCanvas(100.f, resX, resY);
+	const ui::PartyBarLayout layout = ui::partyBar(canvasW);
+
+	ui::beginShapes();
+	ui::bark(layout.bar, 1.f);
+	ui::ornamentBand(layout.band);
+	ui::line(0.f, layout.bar.h, canvasW, layout.bar.h, ui::WOOD, 1.f, 2.f);
+	for (int i = 0; i < ui::PARTY_SLOTS; i++)
+		portrait(frame, layout.slots[i], i);
+	spellbookButton(layout, frame);
+	compass(layout.compass, frame.yawDeg);
+	minimap(layout.minimap, frame);
+	messageLine(layout.message, now);
+	if (frame.pointer && !frame.spellbook) {
+		const int hovered = ui::portraitAt(layout, frame.pointerX, frame.pointerY);
+		if (hovered >= 0)
+			ui::tooltip(
+				layout.slots[hovered].face,
+				portraitText(*frame.tables, frame.party->members[static_cast<size_t>(hovered)])
+			);
+		else if (layout.spellbook.contains(frame.pointerX, frame.pointerY))
+			ui::tooltip(layout.spellbook, "Spellbook (C)");
+	}
+	ui::drawTooltip(small_, now, {0.f, 0.f, canvasW, 100.f});
+	if (frame.spellbook)
+		spellbookScreen(frame, resX, resY);
+	ui::endScreen();
+}
+
+void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member) {
+	const PartyTables& tables = *frame.tables;
+	const Character& c = frame.party->members[static_cast<size_t>(member)];
+	const Rect& f = slot.face;
+	if (member == frame.selected) {
+		ui::ring(slot.slot, 1.6f, ui::ORNAMENT_RED, 0.5f, 0.f);
+		ui::fillRect(slot.slot, ui::LINEN, ui::LINEN_SHADE, 0.6f);
+	}
+	ui::beginShapes();
+	if (const auto it = portraits_.find(c.portrait); it != portraits_.end() && it->second.ID() != 0)
+		ui::texturedRect(f, it->second.ID(), {1.f, 1.f, 1.f});
+	else
+		ui::linen(f, 1.f);
+	const Condition worst = worstCondition(tables, c.conditions);
+	const Color tint = rgb(tables.condition(worst).colour);
+	if (worst != Condition::Good)
+		ui::fillRect(f, tint, tint, worst == Condition::Dead || worst == Condition::Stoned ? 0.6f : 0.35f);
+	const std::string initial = c.name.substr(0, 1);
+	ui::beginText();
+	ui::textCentered(heading_, f.cx(), f.y + 0.02f * f.h, initial.c_str(), ui::LINEN);
+	ui::beginShapes();
+	ui::strokeRect(f, ui::WOOD, 1.f, 1.5f);
+	if (worst != Condition::Good) {
+		ui::atlasIcon(slot.icon, conditionIcons_.ID(), static_cast<int>(worst), CONDITIONS, 1, {1.f, 1.f, 1.f});
+	}
+	meter(slot.health, ratio(c.health, c.healthMax), ui::healthColour(ratio(c.health, c.healthMax)));
+	if (c.manaMax > 0)
+		meter(slot.mana, ratio(c.mana, c.manaMax), ui::MANA);
+	if (member == frame.selected)
+		ui::strokeRect(slot.slot, ui::ORNAMENT_RED, 1.f, 2.5f);
+}
+
+void PartyHud::spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {
+	const bool hovered = frame.pointer && layout.spellbook.contains(frame.pointerX, frame.pointerY);
+	const Rect r =
+		ui::tile(layout.spellbook, frame.spellbook ? ui::TileStyle::Red : ui::TileStyle::Linen, hovered, false);
+	const float side = std::min(r.w * 0.85f, r.h * 0.6f);
+	ui::texturedRect({r.cx() - side / 2, r.y + r.h * 0.32f, side, side}, spellbookIcon_.ID(), {1.f, 1.f, 1.f});
+	ui::beginText();
+	ui::textCentered(body_, r.cx(), r.y + r.h * 0.08f, "C", frame.spellbook ? ui::ORNAMENT_WHITE : ui::INK);
+	ui::beginShapes();
+}
+
+void PartyHud::compass(const Rect& r, float yawDeg) {
+	ui::linen(r, 1.f);
+	const float heading = ui::headingOf(yawDeg);
+	const float half = r.w / 2 - 1.2f;
+	std::vector<std::pair<float, std::string>> labels;
+	for (const ui::CompassMark& m : ui::compassMarks(heading)) {
+		const float x = r.cx() + m.offset * half;
+		const std::string label = ui::compassLabel(m.degrees);
+		if (label.empty() || std::abs(m.offset) > 0.8f) // a label at the ends would stick out
+			ui::line(x, r.y + 0.3f, x, r.y + r.h * 0.35f, ui::INK_DIM, 1.f, 1.f);
+		else
+			labels.emplace_back(x, label);
+	}
+	ui::triangle(r.cx() - 0.8f, r.y + r.h, r.cx() + 0.8f, r.y + r.h, r.cx(), r.y + r.h - 0.9f, ui::ORNAMENT_RED, 1.f);
+	ui::beginText();
+	for (const auto& [x, label] : labels)
+		ui::textMiddle(
+			small_,
+			x - small_.TextWidth(label.c_str()) / 2,
+			r.cy() - 0.2f,
+			label.c_str(),
+			label == "N" ? ui::INK_RED : ui::INK
+		);
+	ui::beginShapes();
+	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
+}
+
+void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
+	const MinimapView& view = *frame.minimap;
+	const MinimapArea& area = view.area;
+	std::vector<Color> colours;
+	colours.reserve(view.tones.size());
+	for (MapTone t : view.tones)
+		colours.push_back(TONE_COLOURS[static_cast<size_t>(t)]);
+	ui::cellGrid(r, area.cells, area.cells, colours, 1.f);
+	// The dots inside the square, a dot's size in from its edges.
+	const float dot = r.w * 0.03f;
+	auto inside = [&](const std::vector<ui::Point>& world) {
+		std::vector<ui::Point> out;
+		for (const ui::Point& p : world) {
+			const float u = area.u(p.x), v = area.v(p.y);
+			const float x = r.x + u * r.w, y = r.y + v * r.h;
+			if (x > r.x + dot && x < r.x + r.w - dot && y > r.y + dot && y < r.y + r.h - dot)
+				out.push_back({x, y});
+		}
+		return out;
+	};
+	ui::diamonds(inside(view.decor), dot, DECOR_DOT, 1.f);
+	ui::diamonds(inside(view.monsters), dot * 1.2f, MONSTER_DOT, 1.f);
+	// The party: an arrow turned to its heading, north up.
+	const float px = r.x + area.u(frame.x) * r.w, py = r.y + area.v(frame.z) * r.h;
+	const float a = ui::headingOf(frame.yawDeg) * std::numbers::pi_v<float> / 180.f;
+	const float fx = std::sin(a), fy = std::cos(a); // forward on the map: north up, east right
+	const float len = r.w * 0.07f;
+	auto pt = [&](float along, float across) {
+		return ui::Point{px + fx * along + fy * across, py + fy * along - fx * across};
+	};
+	const ui::Point tip = pt(len, 0.f), left = pt(-len * 0.7f, -len * 0.65f), right = pt(-len * 0.7f, len * 0.65f);
+	const ui::Point notch = pt(-len * 0.3f, 0.f);
+	ui::triangle(tip.x, tip.y, left.x, left.y, notch.x, notch.y, ui::ORNAMENT_WHITE, 1.f);
+	ui::triangle(tip.x, tip.y, notch.x, notch.y, right.x, right.y, ui::ORNAMENT_WHITE, 1.f);
+	ui::line(tip.x, tip.y, left.x, left.y, ui::BARK_MARK, 1.f, 1.f);
+	ui::line(tip.x, tip.y, right.x, right.y, ui::BARK_MARK, 1.f, 1.f);
+	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
+}
+
+void PartyHud::messageLine(const Rect& r, int now) {
+	const ui::Toast& m = ui::messageLine();
+	const float alpha = m.Alpha(now);
+	if (alpha <= 0.f)
+		return;
+	const float w = std::min(r.w, body_.TextWidth(m.text.c_str()) + 6.f);
+	const Rect label = {r.cx() - w / 2, r.y, w, r.h};
+	ui::beginShapes();
+	ui::linen(label, 0.9f * alpha);
+	ui::line(label.x, label.y, label.x + label.w, label.y, ui::ORNAMENT_RED, alpha, 1.5f);
+	ui::beginText();
+	ui::textCenteredIn(body_, label, m.text.c_str(), ui::INK, alpha);
+	ui::beginShapes();
+}
+
+void PartyHud::spellbookScreen(const PartyHudFrame& frame, int resX, int resY) {
+	const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, resX, resY);
+	ui::beginCanvas(area);
+	ui::beginShapes();
+	ui::fillRect(area, ui::BLACK, ui::BLACK, 0.45f);
+	const Rect& page = ui::SPELLBOOK_PAGE;
+	ui::fillRect({page.x + 1.f, page.y - 1.2f, page.w, page.h}, ui::BLACK, ui::BLACK, 0.4f);
+	ui::panel(page, 1.f);
+	const Rect band = {page.x + 3.f, page.y + page.h - 13.f, page.w - 6.f, 2.4f};
+	ui::ornamentBand(band);
+	const Rect field = {page.x + 3.f, page.y + 3.f, page.w - 6.f, band.y - page.y - 4.5f};
+	ui::linen(field, 1.f);
+	ui::strokeRect(field, ui::WOOD_LIGHT, 1.f, 1.f);
+	const Character* c = frame.selected >= 0 ? &frame.party->members[static_cast<size_t>(frame.selected)] : nullptr;
+	const std::string title = c != nullptr ? c->name + "'s spellbook" : "Spellbook";
+	ui::beginText();
+	ui::textCentered(title_, page.cx(), band.y + band.h + 2.2f, title.c_str(), ui::INK);
+	ui::textCenteredIn(heading_, field, "No spells yet", ui::INK_DIM);
+	ui::textCentered(body_, page.cx(), field.y + 1.5f, "Escape closes", ui::INK_DIM);
+	ui::beginShapes();
+}

@@ -33,10 +33,11 @@ struct Rect {
 	[[nodiscard]] bool operator==(const Rect&) const = default;
 };
 
-// The feedback line under a screen ("Saved to slot 2"): shown for MS, fading out over the last FADE_MS.
+// A line of text shown for `ms`, fading out over the last `fadeMs`: the feedback line under a screen ("Saved to slot
+// 2"), the party bar's message line (MESSAGE_LINE).
 struct Toast {
-	static constexpr int MS = 2200;
-	static constexpr int FADE_MS = 600;
+	int ms = 2200;
+	int fadeMs = 600;
 	std::string text;
 	int startMs = 0;
 	void Show(const std::string& line, int now) {
@@ -46,9 +47,9 @@ struct Toast {
 	// 0 when not showing.
 	[[nodiscard]] float Alpha(int now) const {
 		const int age = now - startMs;
-		if (text.empty() || age < 0 || age >= MS)
+		if (text.empty() || age < 0 || age >= ms)
 			return 0.f;
-		return age > MS - FADE_MS ? static_cast<float>(MS - age) / static_cast<float>(FADE_MS) : 1.f;
+		return age > ms - fadeMs ? static_cast<float>(ms - age) / static_cast<float>(fadeMs) : 1.f;
 	}
 };
 
@@ -67,7 +68,7 @@ void toWindow(const Rect& area, int resX, int resY, float x, float y, int& mouse
 
 // ---- screen tabs ----
 // The strip at the top right of the 160 x 100 canvas that switches between the in-game screens: one tile per screen
-// with its icon and key, the open one lapis. Screens with it keep their title rule short (SCREEN_TABS_TITLE_REACH).
+// with its icon and key, the open one red. Screens with it keep their title rule short (SCREEN_TABS_TITLE_REACH).
 enum class ScreenTab : std::uint8_t { Inventory, Map, Journal, Skills };
 constexpr int SCREEN_TAB_COUNT = 4;
 constexpr float SCREEN_TABS_TITLE_REACH = 33.f;
@@ -103,6 +104,63 @@ class TooltipTimer {
 	int since_ = 0;
 	bool hidden_ = false;
 };
+
+// ---- the party bar (plan party-ui) ----
+// The HUD over the 3D view, on the square canvas 100 high (beginSquareCanvas) whose width follows the window: one
+// framed bar across the bottom; in it, kept together and centred, the four portraits (each with its health and mana
+// bars and its condition icon), the spellbook button, then the compass over the minimap. A window too narrow for them
+// shrinks the bar as a whole. The message line sits above the bar.
+constexpr float PARTY_BAR_H = 21.f; // at scale 1
+constexpr float PARTY_BAR_BAND = 2.f; // the ornament band along its top edge
+constexpr int PARTY_SLOTS = 4;
+
+struct PortraitSlot {
+	Rect slot; // the whole slot: the hit area
+	Rect face; // the portrait
+	Rect health, mana; // the vertical bars right of it
+	Rect icon; // the condition icon, in the face's top right corner
+};
+
+struct PartyBarLayout {
+	float scale = 1.f; // 1, less in a window too narrow for the parts
+	Rect bar; // the whole width of the canvas, from its bottom
+	Rect band; // the ornament band along the bar's top
+	PortraitSlot slots[PARTY_SLOTS];
+	Rect spellbook; // the button
+	Rect compass, minimap;
+	Rect message; // the line above the bar, its text centred
+};
+
+// The bar on a canvas `canvasW` wide and 100 high.
+[[nodiscard]] PartyBarLayout partyBar(float canvasW);
+// The slot under a canvas point; -1 for none.
+[[nodiscard]] int portraitAt(const PartyBarLayout& layout, float x, float y);
+
+// The message line: one line of text above the bar for an event ("Too far to jump", a pickup); a new message replaces
+// the old one, it fades after a few seconds. Any system calls message(); the bar draws messageLine(). GameClock time.
+constexpr int MESSAGE_MS = 4000;
+constexpr int MESSAGE_FADE_MS = 1000;
+void message(const std::string& text);
+[[nodiscard]] const Toast& messageLine();
+
+// ---- the compass (plan party-ui) ----
+// The heading clockwise from north, 0 to 360, of a camera yaw (anticlockwise from north, as Camera's).
+[[nodiscard]] float headingOf(float yawDeg);
+// A tick on the compass strip: `offset` -1 (the left end) to 1 (the right), the heading in the middle at 0.
+struct CompassMark {
+	float offset = 0.f;
+	int degrees = 0; // 0 to 359, a multiple of COMPASS_TICK_DEG
+};
+constexpr float COMPASS_HALF_SPAN_DEG = 45.f; // the strip shows this far either side of the heading
+constexpr int COMPASS_TICK_DEG = 15;
+// The ticks within the strip, left to right.
+[[nodiscard]] std::vector<CompassMark> compassMarks(float headingDeg);
+// "N", "E", "S", "W" on the quarters, "NE" ... on the eighths; empty for the other ticks.
+[[nodiscard]] std::string compassLabel(int degrees);
+
+// ---- the spellbook (plan party-ui) ----
+// The screen the spellbook button opens, on the 160 x 100 canvas: a framed page, empty until the magic plan.
+constexpr Rect SPELLBOOK_PAGE = {28.f, 28.f, 104.f, 68.f}; // above the party bar and its message line
 
 } // namespace ui
 

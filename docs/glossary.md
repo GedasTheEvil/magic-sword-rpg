@@ -63,6 +63,10 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | skill level | | a skill's number, raised with skill points from character levels; 0: not known | `SkillLevel::level` |
 | skill rank | normal, expert, master, grandmaster | a skill's mastery, taught by a town trainer once its level is high enough, up to the class maximum (skills.tsv's column per class row); the level each needs in skill_ranks.tsv | `Rank`, `canRaiseRank`, `ClassRow::maxRank` |
 | condition | good, weak, afraid, poisoned, diseased, cursed, insane, paralysed, unconscious, dead, stoned | a character's state, several at once; the portrait shows the worst (the highest severity) | `Condition`, `worstCondition`, `conditions.tsv` |
+| party bar | | the framed band across the bottom of the screen: four portraits with health and mana bars and the worst condition, the spellbook button, the compass and the minimap (plan party-ui) | `ui::partyBar`, `PartyHud`, `game/party_hud.*` |
+| selected character | | the one who acts (casts, opens the inventory); keys 1 to 4 or a click; one who is unconscious or worse passes it on | `selectMember`, `keepSelection`, `canAct` |
+| message line | | one line of text above the party bar for an event; a new one replaces the old, it fades after a few seconds | `ui::message`, `ui::messageLine` |
+| minimap | | the bar's north-up square of the map around the party (48 m), surfaces or floors as colours, decor and monsters as dots, the party an arrow | `MinimapArea`, `minimapTones`, `MinimapView` |
 | training hall | | a town building that trains a character to the next level for gold | |
 | default party | | the four characters the game starts with until the creation screen (plan party-create): Warrior, Herbalist, Seer, Witch | `defaultParty`, `party_default.tsv` |
 | creation rule | | a new character: a tier 1 class, its bonus points spread over the attributes within their ranges, its two fixed skills and two picked from its list | `creationErrors`, `pointsLeft`, `createCharacter`, `CreationChoice` |

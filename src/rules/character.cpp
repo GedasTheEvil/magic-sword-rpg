@@ -64,6 +64,29 @@ void updateHealthConditions(Character& c) {
 	c.conditions.set(unconscious, c.health <= 0 && !c.conditions.test(dead));
 }
 
+// --- Selection ---
+
+bool canAct(const PartyTables& tables, const Character& c) {
+	return tables.condition(worstCondition(tables, c.conditions)).severity <
+		   tables.condition(Condition::Unconscious).severity;
+}
+
+int selectMember(const PartyTables& tables, const Party& party, int selected, int wanted) {
+	if (wanted < 0 || wanted >= PARTY_SIZE)
+		return selected;
+	return canAct(tables, party.members[static_cast<size_t>(wanted)]) ? wanted : selected;
+}
+
+int keepSelection(const PartyTables& tables, const Party& party, int selected) {
+	const int from = std::clamp(selected, 0, PARTY_SIZE - 1);
+	for (int step = 0; step < PARTY_SIZE; step++) {
+		const int i = (from + step) % PARTY_SIZE;
+		if (canAct(tables, party.members[static_cast<size_t>(i)]))
+			return i;
+	}
+	return -1;
+}
+
 // --- Skills ---
 
 RankCheck canRaiseRank(const PartyTables& tables, const ClassRow& row, Skill skill, SkillLevel known) {

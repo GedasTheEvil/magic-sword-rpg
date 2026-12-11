@@ -1,6 +1,7 @@
 // The UI layouts as data (plan scenarios-to-unit-tests technique 5): at 4:3, 16:9 and 21:9 every part fits the canvas
 // without overlap, a click on a part's centre hits it, and the fades run as they should.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/timer.h"
 #include "../../src/core/ui_layout.h"
 #include <algorithm>
 #include <cmath>
@@ -139,11 +140,100 @@ TEST_CASE("the health bar's lost part holds after a hit, then drains; a heal jum
 	CHECK(trail.update(0.9f, 5016) == doctest::Approx(0.9f));
 }
 
-TEST_CASE("the feedback toast shows, then fades over its last FADE_MS") {
+TEST_CASE("the feedback toast shows, then fades over its last fadeMs") {
 	ui::Toast toast;
 	CHECK(toast.Alpha(0) == 0.f);
 	toast.Show("Saved to slot 2", 1000);
 	CHECK(toast.Alpha(1000) == 1.f);
-	CHECK(toast.Alpha(1000 + ui::Toast::MS - ui::Toast::FADE_MS / 2) == doctest::Approx(0.5f));
-	CHECK(toast.Alpha(1000 + ui::Toast::MS) == 0.f);
+	CHECK(toast.Alpha(1000 + toast.ms - toast.fadeMs / 2) == doctest::Approx(0.5f));
+	CHECK(toast.Alpha(1000 + toast.ms) == 0.f);
+}
+
+// Plan party-ui: the party bar at 4:3, 16:9, 21:9, a tall window and a small one.
+TEST_CASE("the party bar: every part on the canvas, none over another, the portraits not stretched") {
+	constexpr Window BARS[] = {{1024, 768}, {1280, 720}, {2560, 1080}, {800, 1000}, {320, 240}, {300, 600}};
+	for (const Window& win : BARS) {
+		CAPTURE(win.w);
+		CAPTURE(win.h);
+		const float canvasW = 100.f * static_cast<float>(win.w) / static_cast<float>(win.h);
+		const Rect canvas = {0, 0, canvasW, 100.f};
+		const ui::PartyBarLayout l = ui::partyBar(canvasW);
+		CHECK(l.bar.within(canvas));
+		CHECK(l.bar.w == doctest::Approx(canvasW));
+		CHECK(l.band.within(l.bar));
+		CHECK(l.message.within(canvas));
+		CHECK(l.message.y >= l.bar.y + l.bar.h);
+		std::vector<Rect> parts = {l.spellbook, l.compass, l.minimap};
+		for (const ui::PortraitSlot& p : l.slots) {
+			parts.push_back(p.slot);
+			CHECK(p.face.within(p.slot));
+			CHECK(p.health.within(p.slot));
+			CHECK(p.mana.within(p.slot));
+			CHECK(p.icon.within(p.face));
+			checkApart({p.face, p.health, p.mana});
+			CHECK(p.face.w == doctest::Approx(p.face.h)); // square
+			CHECK(p.face.w == doctest::Approx(l.slots[0].face.w));
+		}
+		for (const Rect& r : parts) {
+			CHECK(r.within(l.bar));
+			CHECK(r.y + r.h <= l.band.y);
+		}
+		checkApart(parts);
+		CHECK(l.minimap.w == doctest::Approx(l.minimap.h));
+		CHECK(l.compass.y >= l.minimap.y + l.minimap.h);
+		// The group stays together, centred: the portraits keep their size on a wide window.
+		CHECK(l.slots[0].slot.x - l.bar.x == doctest::Approx(l.bar.x + l.bar.w - (l.minimap.x + l.minimap.w)));
+		if (win.w * 3 >= win.h * 4)
+			CHECK(l.scale == 1.f);
+		for (int i = 0; i < ui::PARTY_SLOTS; i++) {
+			const Rect& r = l.slots[i].slot;
+			CHECK(ui::portraitAt(l, r.cx(), r.cy()) == i);
+		}
+		CHECK(ui::portraitAt(l, l.spellbook.cx(), l.spellbook.cy()) == -1);
+		CHECK(ui::portraitAt(l, canvasW / 2, 60.f) == -1);
+	}
+}
+
+TEST_CASE("the spellbook page: on the 160 x 100 canvas, above the party bar") {
+	CHECK(ui::SPELLBOOK_PAGE.within(CANVAS));
+	CHECK(ui::SPELLBOOK_PAGE.y >= ui::PARTY_BAR_H); // both canvases 100 high on a wide window; taller ones add margins
+}
+
+TEST_CASE("the compass: the heading clockwise from north, its ticks within the strip") {
+	CHECK(ui::headingOf(0.f) == 0.f);
+	CHECK(ui::headingOf(90.f) == 270.f); // yaw 90 looks west
+	CHECK(ui::headingOf(-90.f) == 90.f);
+	CHECK(ui::headingOf(720.f + 45.f) == doctest::Approx(315.f));
+	const std::vector<ui::CompassMark> north = ui::compassMarks(0.f);
+	REQUIRE(north.size() == 7); // -45 to 45 every 15
+	CHECK(north.front().offset == doctest::Approx(-1.f));
+	CHECK(north.front().degrees == 315);
+	CHECK(north[3].offset == 0.f);
+	CHECK(north[3].degrees == 0);
+	CHECK(north.back().degrees == 45);
+	const std::vector<ui::CompassMark> turned = ui::compassMarks(100.f);
+	for (const ui::CompassMark& m : turned) {
+		CHECK(m.offset >= -1.f);
+		CHECK(m.offset <= 1.f);
+	}
+	CHECK(std::ranges::any_of(turned, [](const ui::CompassMark& m) { return m.degrees == 90 && m.offset < 0.f; }));
+	CHECK(ui::compassLabel(0) == "N");
+	CHECK(ui::compassLabel(90) == "E");
+	CHECK(ui::compassLabel(225) == "SW");
+	CHECK(ui::compassLabel(15).empty());
+}
+
+TEST_CASE("the message line: a new message replaces the old, it fades after MESSAGE_MS") {
+	GameClock::resetVirtual(0);
+	ui::message("Can't go there");
+	CHECK(ui::messageLine().text == "Can't go there");
+	CHECK(ui::messageLine().Alpha(GameClock::now()) == 1.f);
+	GameClock::advance(1000);
+	ui::message("Found: a herb");
+	CHECK(ui::messageLine().text == "Found: a herb");
+	GameClock::advance(ui::MESSAGE_MS - 1);
+	CHECK(ui::messageLine().Alpha(GameClock::now()) > 0.f);
+	CHECK(ui::messageLine().Alpha(GameClock::now()) < 0.01f);
+	GameClock::advance(1);
+	CHECK(ui::messageLine().Alpha(GameClock::now()) == 0.f);
 }

@@ -1,4 +1,5 @@
 #include "ui_layout.h"
+#include "timer.h"
 #include <algorithm>
 #include <cmath>
 
@@ -96,6 +97,94 @@ int nearestRect(const std::vector<Rect>& rects, int from, int dx, int dy) {
 		}
 	}
 	return best;
+}
+
+// ---- the party bar ----
+
+namespace {
+// The parts at scale 1, x from the group's left edge, y from the bar's bottom.
+constexpr float BAR_PAD = 1.5f; // the group's edges, and the gaps between its parts
+constexpr float SLOT_W = 20.f;
+constexpr float SLOT_H = 16.5f;
+constexpr float SLOT_GAP = 1.f;
+constexpr float FACE = 15.5f; // the portrait's side
+constexpr float BAR_W = 1.4f; // a health or mana bar's width
+constexpr float ICON = 4.f;
+constexpr float BUTTON_W = 8.f;
+constexpr float MAP_SIDE = 13.f;
+constexpr float COMPASS_H = 3.f;
+constexpr float GROUP_W = BAR_PAD + PARTY_SLOTS * SLOT_W + (PARTY_SLOTS - 1) * SLOT_GAP + BAR_PAD + BUTTON_W + BAR_PAD +
+						  MAP_SIDE + BAR_PAD;
+constexpr float MESSAGE_GAP = 1.5f; // the bar's top to the message line
+constexpr float MESSAGE_H = 4.f;
+constexpr float MESSAGE_MAX_W = 110.f;
+} // namespace
+
+PartyBarLayout partyBar(float canvasW) {
+	PartyBarLayout l;
+	l.scale = std::min(1.f, canvasW / GROUP_W);
+	const float s = l.scale;
+	const float x0 = (canvasW - GROUP_W * s) / 2;
+	auto at = [&](float x, float y, float w, float h) { return Rect{x0 + x * s, y * s, w * s, h * s}; };
+	l.bar = {0.f, 0.f, canvasW, PARTY_BAR_H * s};
+	l.band = {0.f, (PARTY_BAR_H - PARTY_BAR_BAND) * s, canvasW, PARTY_BAR_BAND * s};
+	float x = BAR_PAD;
+	for (PortraitSlot& p : l.slots) {
+		p.slot = at(x, BAR_PAD, SLOT_W, SLOT_H);
+		p.face = at(x + 0.5f, BAR_PAD + 0.5f, FACE, FACE);
+		p.health = at(x + 0.5f + FACE + 0.6f, BAR_PAD + 0.5f, BAR_W, FACE);
+		p.mana = at(x + 0.5f + FACE + 0.6f + BAR_W + 0.3f, BAR_PAD + 0.5f, BAR_W, FACE);
+		p.icon = at(x + 0.5f + FACE - ICON - 0.4f, BAR_PAD + 0.5f + FACE - ICON - 0.4f, ICON, ICON);
+		x += SLOT_W + SLOT_GAP;
+	}
+	x += BAR_PAD - SLOT_GAP;
+	l.spellbook = at(x, BAR_PAD, BUTTON_W, SLOT_H);
+	x += BUTTON_W + BAR_PAD;
+	l.minimap = at(x, BAR_PAD, MAP_SIDE, MAP_SIDE);
+	l.compass = at(x, BAR_PAD + SLOT_H - COMPASS_H, MAP_SIDE, COMPASS_H);
+	const float messageW = std::min(MESSAGE_MAX_W, canvasW);
+	l.message = {(canvasW - messageW) / 2, l.bar.h + MESSAGE_GAP, messageW, MESSAGE_H};
+	return l;
+}
+
+int portraitAt(const PartyBarLayout& layout, float x, float y) {
+	for (int i = 0; i < PARTY_SLOTS; i++)
+		if (layout.slots[i].slot.contains(x, y))
+			return i;
+	return -1;
+}
+
+namespace {
+Toast gMessage{MESSAGE_MS, MESSAGE_FADE_MS};
+} // namespace
+
+void message(const std::string& text) { gMessage.Show(text, GameClock::now()); }
+
+const Toast& messageLine() { return gMessage; }
+
+// ---- the compass ----
+
+float headingOf(float yawDeg) {
+	const float h = std::fmod(-yawDeg, 360.f);
+	return h < 0.f ? h + 360.f : h;
+}
+
+std::vector<CompassMark> compassMarks(float headingDeg) {
+	std::vector<CompassMark> marks;
+	const int first = static_cast<int>(std::ceil((headingDeg - COMPASS_HALF_SPAN_DEG) / COMPASS_TICK_DEG));
+	const int last = static_cast<int>(std::floor((headingDeg + COMPASS_HALF_SPAN_DEG) / COMPASS_TICK_DEG));
+	for (int k = first; k <= last; k++) {
+		const int deg = k * COMPASS_TICK_DEG;
+		marks.push_back({(static_cast<float>(deg) - headingDeg) / COMPASS_HALF_SPAN_DEG, ((deg % 360) + 360) % 360});
+	}
+	return marks;
+}
+
+std::string compassLabel(int degrees) {
+	static constexpr const char* NAMES[8] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+	if (degrees % 45 != 0)
+		return {};
+	return NAMES[(degrees / 45) % 8];
 }
 
 } // namespace ui

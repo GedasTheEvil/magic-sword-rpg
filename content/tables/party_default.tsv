@@ -1,7 +1,7 @@
 # The default party (plan party-stats, design.md Party): the four characters the game starts with until the creation
 # screen (plan party-create). Each follows the creation rule: its class's tier 1 row (classes.tsv), the attributes
 # within their ranges and the bonus points, skills: two picked from the class's list (the two fixed come with it).
-# sex: male or female; portrait: a placeholder id until plan party-ui renders them.
+# sex: male or female; portrait: media/textures/portraits/<portrait>.png (plan party-ui: placeholders until plan portraits).
 name	sex	class	portrait	might	intellect	personality	endurance	accuracy	speed	skills
 Darius	male	warrior	warrior_male	25	7	7	22	17	12	shield bodybuilding
 Ruta	female	herbalist	herbalist_female	9	17	17	15	13	15	body foraging

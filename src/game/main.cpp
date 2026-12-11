@@ -19,14 +19,18 @@
 //   --party-dump     prints the party (plan party-stats: the default party until the creation screen) and exits
 // Keys: W S or the up and down arrows walk, the left and right arrows turn, Q E strafe, A D turn (free look: strafe),
 // Shift runs, Space jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
-// (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), Escape quits.
+// (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), 1 to 4 select a
+// character (or a click on its portrait), C opens the spellbook (or its button; plan party-ui), Escape closes it, else
+// quits.
 
 #include "gl_window.h"
 #include "indoor_view.h"
+#include "party_hud.h"
 #include "terrain_view.h"
 #include "../core/logger.h"
 #include "../core/paths.h"
 #include "../core/timer.h"
+#include "../core/ui_layout.h"
 #include "../render/animated_model.h"
 #include "../rules/character.h"
 #include "../render/fire.h"
@@ -36,6 +40,7 @@
 #include "../render/lighting.h"
 #include "../render/sky.h"
 #include "../render/textures.h"
+#include "../render/ui_draw.h"
 #include "../audio/sound.h"
 #include "../world/collision.h"
 #include "../world/daylight.h"
@@ -99,6 +104,7 @@ struct Standing {
 	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
 	float scale = 1.f; // a monster's size (its model is unit size); a decor model is in metres
 	AnimPlayback playback{};
+	bool monster = false; // the minimap shows it as a red dot
 };
 
 // A flame a decor model carries (decor.tsv's fire), where it burns in the world.
@@ -227,7 +233,7 @@ std::vector<Standing> placeOutdoors(
 			const float a = GOLDEN_ANGLE * static_cast<float>(i);
 			const float x = m.x + r * std::cos(a), z = m.z + r * std::sin(a);
 			const float yaw = static_cast<float>((m.line * 97 + i * 61) % 360) + row.facingDeg;
-			Standing st{s, x, region.heightAt(x, z), z, yaw, row.size};
+			Standing st{s, x, region.heightAt(x, z), z, yaw, row.size, {}, true};
 			st.playback.frame = static_cast<float>(i * 3);
 			all.push_back(st);
 			addObstacle(outdoors.obstacles, row.box, st, true);
@@ -433,6 +439,7 @@ void Move(const World& world, const Tables& tables, Camera& cam, MoveSounds& sou
 		sounds.jump.Play(0.6f);
 	if (events.landed && *events.landed >= BodyTuning::FALL_DAMAGE_FROM) {
 		sounds.landHard.Play();
+		ui::message(std::format("The party fell {:.0f} m", *events.landed));
 		LOG_INFO("move", std::format("The party fell {:.1f} m (fall damage: plan party-stats)", *events.landed));
 	} else if (events.landed && *events.landed >= SOFT_LANDING)
 		sounds.landSoft.Play(0.6f);
@@ -616,6 +623,7 @@ int main(int argc, char* argv[]) {
 		return printErrors(errors);
 	// The party (plan party-stats): the default one until the creation screen (plan party-create).
 	const Party party = defaultParty(*partyTables);
+	int selected = keepSelection(*partyTables, party, 0); // the one who acts (plan party-ui)
 	if (o.partyDump) {
 		std::print("{}", partyDump(*partyTables, party));
 		return 0;
@@ -678,6 +686,33 @@ int main(int argc, char* argv[]) {
 		LoadMoveSounds(*sounds);
 	Camera cam = *start;
 	cam.pitchDeg = o.pitchDeg;
+	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
+	MinimapView minimap;
+	if (indoors != nullptr)
+		for (const IndoorDecor& d : indoors->map.decor)
+			minimap.decor.push_back({d.x, d.z});
+	else
+		for (const PlacedDecor& d : outdoors->region.text.decor)
+			minimap.decor.push_back({d.x, d.z});
+	bool spellbook = false;
+	ui::message(indoors != nullptr ? indoors->map.name : outdoors->region.text.name);
+	// The pointer on the party bar's canvas (the square canvas 100 high), from window coordinates.
+	auto barPoint = [&](float mx, float my, float& x, float& y) {
+		int ww = 1, wh = 1;
+		SDL_GetWindowSize(window.window, &ww, &wh);
+		const float unit = 100.f / static_cast<float>(std::max(wh, 1)); // a window point in canvas units
+		x = mx * unit;
+		y = 100.f - my * unit;
+	};
+	auto select = [&](int wanted) {
+		const int was = selected;
+		selected = selectMember(*partyTables, party, selected, wanted);
+		if (selected == was && wanted != was && wanted >= 0 && wanted < PARTY_SIZE) {
+			const Character& c = party.members[static_cast<size_t>(wanted)];
+			const Condition worst = worstCondition(*partyTables, c.conditions);
+			ui::message(std::format("{} is {}", c.name, partyTables->condition(worst).name));
+		}
+	};
 	bool running = true;
 	bool looking = false; // the right mouse button held, in the fixed camera mode
 	int frame = 0;
@@ -686,10 +721,32 @@ int main(int argc, char* argv[]) {
 	while (running) {
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) {
-			if (event.type == SDL_EVENT_QUIT ||
-				(event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_ESCAPE))
+			const bool keyDown = event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat;
+			if (event.type == SDL_EVENT_QUIT)
 				running = false;
-			else if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_TAB && !event.key.repeat) {
+			else if (keyDown && event.key.scancode == SDL_SCANCODE_ESCAPE) {
+				if (spellbook)
+					spellbook = false;
+				else
+					running = false;
+			} else if (keyDown && event.key.scancode >= SDL_SCANCODE_1 && event.key.scancode <= SDL_SCANCODE_4)
+				select(static_cast<int>(event.key.scancode - SDL_SCANCODE_1));
+			else if (keyDown && event.key.scancode == SDL_SCANCODE_C)
+				spellbook = !spellbook;
+			else if (!cam.freeLook && !spellbook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+					 event.button.button == SDL_BUTTON_LEFT) {
+				float x = 0.f, y = 0.f;
+				barPoint(event.button.x, event.button.y, x, y);
+				int w = 0, h = 0;
+				window.pixelSize(w, h);
+				const ui::PartyBarLayout layout = ui::partyBar(100.f * static_cast<float>(w) / static_cast<float>(h));
+				ui::hideTooltip();
+				if (const int slot = ui::portraitAt(layout, x, y); slot >= 0)
+					select(slot);
+				else if (layout.spellbook.contains(x, y))
+					spellbook = true;
+			} else if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_TAB &&
+					   !event.key.repeat) {
 				cam.freeLook = !cam.freeLook;
 				looking = false;
 				SDL_SetWindowRelativeMouseMode(window.window, cam.freeLook);
@@ -710,12 +767,32 @@ int main(int argc, char* argv[]) {
 			}
 		}
 		const int now = GameClock::now();
-		Move(world, tables, cam, *sounds, SDL_GetKeyboardState(nullptr), static_cast<float>(now - last) / 1000.f);
+		if (!spellbook) // the spellbook screen holds the party still
+			Move(world, tables, cam, *sounds, SDL_GetKeyboardState(nullptr), static_cast<float>(now - last) / 1000.f);
 		last = now;
+		selected = keepSelection(*partyTables, party, selected);
 
 		int w = 0, h = 0;
 		window.pixelSize(w, h);
 		DrawScene(world, cam, standing, flames, w, h);
+		if (indoors != nullptr)
+			minimap.follow(indoors->map, tables, cam.body.x, cam.body.z, cam.body.feet);
+		else
+			minimap.follow(outdoors->region, cam.body.x, cam.body.z);
+		minimap.monsters.clear();
+		for (const Standing& s : standing)
+			if (s.monster)
+				minimap.monsters.push_back({s.x, s.z});
+		PartyHudFrame
+			hudFrame{partyTables.operator->(), &party, selected, cam.yawDeg, cam.body.x, cam.body.z, &minimap};
+		hudFrame.spellbook = spellbook;
+		if (!cam.freeLook && !looking) {
+			float mx = 0.f, my = 0.f;
+			SDL_GetMouseState(&mx, &my);
+			hudFrame.pointer = true;
+			barPoint(mx, my, hudFrame.pointerX, hudFrame.pointerY);
+		}
+		hud->draw(hudFrame, w, h, now);
 		if (!o.shotPath.empty() && ++frame >= o.shotFrames) {
 			const bool ok = WriteShot(o.shotPath, w, h);
 			std::println("{} {}", ok ? "Wrote" : "Failed to write", o.shotPath);
@@ -727,6 +804,8 @@ int main(int argc, char* argv[]) {
 	standing.clear();
 	models.clear();
 	sounds.reset();
+	hud.reset();
+	ui::releaseTextures();
 	loadedWorld.reset(); // its GL buffers before the context goes
 	window.close();
 	SDL_Quit();

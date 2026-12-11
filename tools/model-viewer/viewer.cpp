@@ -325,10 +325,10 @@ void DrawStatsPanel() {
 	ui::beginText();
 	float y = box.y + box.h - PAD - GLYPH_HIGH;
 	for (std::size_t i = 0; i < std::size(lines); i++) {
-		ui::text(gStatsFont, box.x + PAD, y, lines[i], i == 0 ? ui::GOLD_BRIGHT : ui::GOLD);
+		ui::text(gStatsFont, box.x + PAD, y, lines[i], i == 0 ? ui::INK : ui::INK_DIM);
 		y -= LINE_H;
 	}
-	ui::text(gHintFont, box.x + PAD, y + LINE_H - HINT_H, hint, ui::GOLD_DIM);
+	ui::text(gHintFont, box.x + PAD, y + LINE_H - HINT_H, hint, ui::INK_DIM);
 }
 
 // The clear colour (--background): the item pictures key it out, or matte glass from a black and a white shot.

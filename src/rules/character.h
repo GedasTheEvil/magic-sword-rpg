@@ -28,7 +28,7 @@ struct SkillLevel {
 };
 
 struct Character {
-	std::string name, portrait; // portrait: a placeholder id until party-ui renders them
+	std::string name, portrait; // portrait: media/textures/portraits/<portrait>.png (plan party-ui)
 	Sex sex = Sex::Male;
 	std::string classId; // its class row: the class and its promotion tier
 	std::array<int, ATTRIBUTES> attributes{};
@@ -67,6 +67,17 @@ void updateMaxima(const PartyTables& tables, Character& c);
 // Unconscious at health 0 or below, dead at minus endurance or below; unconscious goes once health is above 0 again
 // (dead stays: its cure is a plan's).
 void updateHealthConditions(Character& c);
+
+// --- Selection (plan party-ui) ---
+
+// Whether the character can act: its worst condition below unconscious in severity (unconscious, dead, stoned cannot).
+[[nodiscard]] bool canAct(const PartyTables& tables, const Character& c);
+// The selected character after `wanted` was asked for (a key 1 to 4, a click): wanted if it can act, else `selected`
+// kept.
+[[nodiscard]] int selectMember(const PartyTables& tables, const Party& party, int selected, int wanted);
+// The selection kept valid: `selected` while it can act, else the next one after it who can (wrapping round); -1 when
+// no one can.
+[[nodiscard]] int keepSelection(const PartyTables& tables, const Party& party, int selected);
 
 // --- Skills ---
 
