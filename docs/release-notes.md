@@ -14,3 +14,9 @@ Features:
 Features:
 
 * `data-tables`: Monster, decor, item and enchantment tables with a validator
+
+## 0.4.0 (2026-12-11)
+
+Features:
+
+* `map-indoor`: Indoor maps: sectors, rooms over rooms, textures, lights, decor
