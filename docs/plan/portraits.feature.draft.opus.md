@@ -10,8 +10,8 @@ unconscious, dead), as the user asked in the party-ui refine (2026-12-11). Our o
 
 ## Plan
 
-* One portrait per class and sex (5 classes x 2), painted or rendered from new Blender busts
-  ([modeling.md](../modeling.md)); the implementer's choice, asked of the user before modelling.
+* One portrait per class and sex (5 classes x 2), painted 2D, drawn procedurally in code
+  (user, 2026-12-11; not Blender busts).
 * Expressions per portrait: neutral, hurt (a hit), afraid, sick (poisoned, diseased), unconscious, dead, stoned; picked
   by the worst condition, a short hurt face on damage. The choice GL-free and unit-tested.
 * `Character::portrait` names one (party-create later lets the player pick).

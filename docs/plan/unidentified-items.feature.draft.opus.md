@@ -13,7 +13,7 @@ unidentified item does. The user's two options:
 
 ## Plan
 
-* Decide 1 or 2 with the user (a grill), write it into design.md.
+* Decided (user, 2026-12-11): option 2, its magic is off until identified (not reduced); in design.md.
 * Which items start unidentified: a table column (data-tables: plain gear known, magic items and potions not).
 * How to identify: a skill (MM's Identify Item, by rank), a shop service, a scroll or spell.
 * The item's price at a shop while unidentified (MM: sold cheap).

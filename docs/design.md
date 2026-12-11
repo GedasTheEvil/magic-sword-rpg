@@ -233,9 +233,10 @@ edited with `tools/map/terrain.py` (raise, flatten, smooth, paint), never genera
 Decided in a grill (2026-12-11; plan data-tables). Tables in `content/tables/` as TSV, opened in a spreadsheet for
 balancing. Items a file per kind in `content/tables/items/` (melee, ranged, armour, jewellery, reagents, potions,
 quest, books, misc), one id space. No weight: the inventory grid is the limit. Unidentified items show as "Unknown"
-and their type ("Unknown sword"); what they do before identifying: plan unidentified-items. Combat numbers as MM's:
+and their type ("Unknown sword"); their magic (bonuses, effects) does not work until identified (user, 2026-12-11; plan
+unidentified-items). Combat numbers as MM's:
 a weapon's skill, damage dice, attack bonus, two-handed; armour's skill (type) and armour value; any rank of the skill
-uses an item (a rank requirement maybe later: plan item-skill-ranks).
+uses an item, unless its table gives an optional rank requirement (user, 2026-12-11; plan item-skill-ranks).
 
 **Pictures and the paper doll**, MM6-8's way: one flat picture per item, the same size in the inventory grid (its grid
 cells from its pixel size) and on the paper doll, drawn at its slot's anchor. Slots: main hand (a two-handed weapon
