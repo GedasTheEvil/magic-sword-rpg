@@ -1,7 +1,7 @@
 """Top-down picture of a map (plans map-outdoor, map-indoor; design.md Maps, Tools): what an agent shows the user
 after writing or changing a map. An outdoor region (region.map) or an indoor map (indoor.map), by the file in DIR.
 
-    python3 tools/map/render.py content/maps/NAME [-o OUT.png] [--px N] [--no-labels] [--from H] [--to H]
+    python3 tools/map/render.py content/maps/NAME [-o OUT.png] [--px N] [--no-labels] [--from H] [--to H] [--boxes]
 
 Draws the surfaces in their kind's colour, shaded by the heights (light from the north-west), contour lines every
 CONTOUR_METRES (darker every fifth), the water over the ground below its height, and the marks: decor (green dots),
@@ -15,6 +15,11 @@ a faint ring at their radius), the decor (green dots) and the entrances (white a
 the sectors whose floor reaches into that height range (the floor of a gallery without the hall under it), and the
 things standing in them. Default N: 16 pixels a metre.
 
+--boxes (plan object-collision) draws what blocks the party: each decor model's and monster's collision box, turned
+as it stands, by what the body does at it (src/world/body.h): cyan stepped onto (up to STEP high), yellow jumped
+over (up to JUMP_UP; a monster is never stood on, only jumped over), red blocks. The box is the table row's `box` (content/tables), else the one round its
+model's frame 0 (media/models), as the game makes it (src/world/collision.h).
+
 It reads the map leniently, only the lines it draws: the game's parsers (src/world/region.cpp, indoor.cpp) are the
 authority, and `bin/game --map DIR` (or bin/tablecheck) prints their errors.
 """
@@ -25,6 +30,12 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+sys.path.insert(0, os.path.join(REPO, "tools"))
+sys.path.insert(0, os.path.join(REPO, "tools", "blender"))
+from md3 import read_md3  # noqa: E402
+from table import read_tsv  # noqa: E402
 
 CELL_METRES = 2.0
 CONTOUR_METRES = 5.0
@@ -38,14 +49,18 @@ KIND_COLOURS = {
     "lakebed": (86, 92, 66),
 }
 WATER = np.array([52, 92, 128], np.float32)
-FONT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "media", "fonts",
-                         "DejaVuSansCondensed-Bold.ttf")
+FONT_PATH = os.path.join(REPO, "media", "fonts", "DejaVuSansCondensed-Bold.ttf")
+# The body (src/world/body.h): what it steps onto, what its jump clears.
+STEP = 0.5
+JUMP_UP = 1.0  # the jump's top: a box up to it is cleared (the feet pass AIR_STEP under its top)
+GOLDEN_ANGLE = 2.39996  # a monster group's sunflower spiral (src/game/main.cpp, placeOutdoors)
+BOX_COLOURS = {"step": (60, 220, 240), "jump": (250, 220, 40), "block": (240, 50, 40)}
 
 
 def parse(text):
     """The lines render needs, as a dict; unknown or broken lines are skipped."""
     out = {"legend": {}, "decor": [], "monsters": [], "doors": [], "edges": {}, "water": None, "start": None}
-    for raw in text.splitlines():
+    for number, raw in enumerate(text.splitlines(), 1):
         w = raw.split("#", 1)[0].split()
         if not w:
             continue
@@ -65,10 +80,10 @@ def parse(text):
             elif k == "edge":
                 out["edges"][w[1]] = (w[2], w[3])
             elif k == "decor":
-                out["decor"].append((w[1], float(w[2]), float(w[3])))
+                out["decor"].append((w[1], float(w[2]), float(w[3]), float(opts.get("yaw", 0))))
             elif k == "monster":
                 out["monsters"].append((w[1], float(w[2]), float(w[3]), int(opts.get("count", 1)),
-                                        float(opts.get("radius", 0))))
+                                        float(opts.get("radius", 0)), number))
             elif k == "door":
                 out["doors"].append((float(w[1]), float(w[2]), " ".join(w[3:])))
         except (IndexError, ValueError):
@@ -86,6 +101,83 @@ def load(region_dir):
     return info, heights, indices
 
 
+# ---------------------------------------------------------------- collision boxes (plan object-collision)
+
+
+def read_table(name):
+    """{id: row dict} of content/tables/<name>.tsv."""
+    with open(os.path.join(REPO, "content", "tables", name + ".tsv")) as f:
+        header, rows = read_tsv(f.read())
+    return {r[0]: dict(zip(header, r)) for r in rows}
+
+
+def model_extents(path):
+    """((minX, maxX), (minY, maxY), (minZ, maxZ)) of frame 0 of an .md3, in game axes (y up)."""
+    frames, _, _ = read_md3(path)
+    return tuple((min(v[a] for v in frames[0]), max(v[a] for v in frames[0])) for a in range(3))
+
+
+def box_of(row, folder, size=None):
+    """(halfX, halfZ, offX, offZ, height) of a table row, None for `box none`: its `box` cell, else round its model's
+    frame 0 (a monster's centred, its largest dimension `size` metres, as the game's Centrify)."""
+    cell = row.get("box", "")
+    if cell == "none":
+        return None
+    if cell:
+        n = [float(v) for v in cell.split()]
+        return (n[0] / 2, n[1] / 2, n[3] if len(n) > 3 else 0.0, n[4] if len(n) > 4 else 0.0, n[2])
+    (x0, x1), (y0, y1), (z0, z1) = model_extents(os.path.join(REPO, "media", "models", folder, row["model"] + ".md3"))
+    if size is None:
+        return ((x1 - x0) / 2, (z1 - z0) / 2, (x1 + x0) / 2, (z1 + z0) / 2, max(0.0, y1))
+    k = size / max(x1 - x0, y1 - y0, z1 - z0)
+    return ((x1 - x0) / 2 * k, (z1 - z0) / 2 * k, 0.0, 0.0, (y1 - y0) * k)
+
+
+def box_corners(x, z, yaw, box):
+    """The footprint's corners in the world: the model's (mx, mz) turned by yaw as the game draws it."""
+    hx, hz, ox, oz, _ = box
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return [(x + mx * c + mz * s, z - mx * s + mz * c)
+            for mx, mz in ((ox - hx, oz - hz), (ox + hx, oz - hz), (ox + hx, oz + hz), (ox - hx, oz + hz))]
+
+
+def box_kind(height, monster=False):
+    """What the body does at a box this high; a monster is never stood on, only jumped over."""
+    if height <= STEP and not monster:
+        return "step"
+    return "jump" if height <= JUMP_UP else "block"
+
+
+def placed_boxes(info):
+    """(corners, kind) of every decor model and monster of a parsed region with a box."""
+    decor, monsters, out = read_table("decor"), read_table("monsters"), []
+    cache = {}
+
+    def cached(key, make):
+        if key not in cache:
+            cache[key] = make()
+        return cache[key]
+
+    for name, x, z, yaw in info["decor"]:
+        if name in decor:
+            box = cached(("decor", name), lambda: box_of(decor[name], "decor"))
+            if box:
+                out.append((box_corners(x, z, yaw, box), box_kind(box[4])))
+    for name, x, z, count, radius, line in info["monsters"]:
+        row = monsters.get(name)
+        if not row:
+            continue
+        box = cached(("monster", name), lambda: box_of(row, "monsters", float(row.get("size") or 1)))
+        if not box:
+            continue
+        for i in range(count):
+            r = 0.0 if count == 1 else radius * math.sqrt((i + 0.5) / count)
+            a = GOLDEN_ANGLE * i
+            yaw = (line * 97 + i * 61) % 360 + float(row.get("facing") or 0)
+            out.append((box_corners(x + r * math.cos(a), z + r * math.sin(a), yaw, box), box_kind(box[4], True)))
+    return out
+
+
 def hillshade(h):
     """0.55..1.25 per sample: the slope lit from the north-west, 45 degrees up."""
     gz, gx = np.gradient(h, CELL_METRES)
@@ -96,7 +188,7 @@ def hillshade(h):
     return np.clip(0.35 + 0.9 * (n @ light), 0.55, 1.25)
 
 
-def render(region_dir, px=4, labels=True):
+def render(region_dir, px=4, labels=True, boxes=False):
     info, h, idx = load(region_dir)
     depth, width = h.shape
     colours = np.zeros((256, 3), np.float32)
@@ -140,10 +232,13 @@ def render(region_dir, px=4, labels=True):
             d.text((x + 1, y + 1), text, font=font, fill=(0, 0, 0))
             d.text((x, y), text, font=font, fill=fill)
 
-    for _, x, z in info["decor"]:
+    for _, x, z, _ in info["decor"]:
         r = max(2.0, px * 0.9)
         d.ellipse([x * m - r, z * m - r, x * m + r, z * m + r], fill=(30, 80, 30), outline=(200, 240, 160))
-    for name, x, z, count, radius in info["monsters"]:
+    if boxes:
+        for corners, kind in placed_boxes(info):
+            d.polygon([(cx * m, cz * m) for cx, cz in corners], outline=BOX_COLOURS[kind], width=max(1, px // 4))
+    for name, x, z, count, radius, _ in info["monsters"]:
         if radius > 0:
             d.ellipse([(x - radius) * m, (z - radius) * m, (x + radius) * m, (z + radius) * m], outline=(230, 60, 50))
         r = max(3, px)
@@ -332,6 +427,9 @@ def main(argv):
         i = args.index("-o")
         out = args[i + 1]
         del args[i:i + 2]
+    boxes = "--boxes" in args
+    if boxes:
+        args.remove("--boxes")
     if "--no-labels" in args:
         args.remove("--no-labels")
         labels = False
@@ -351,7 +449,7 @@ def main(argv):
         given = "--px" in argv
         img = render_indoor(region_dir, px if given else 16, labels, heights.get("--from"), heights.get("--to"))
     else:
-        img = render(region_dir, px, labels)
+        img = render(region_dir, px, labels, boxes)
     img.save(out)
     print("wrote", out)
     return 0

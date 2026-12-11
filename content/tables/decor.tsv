@@ -4,9 +4,17 @@
 # the model's frame (y up, z out of the wall for a wall torch). The torch is dungeon-crawl's decor_torch at 2.5 m a
 # tile: its origin on the floor against the wall, the flame on its head at 1.7 m. The brazier is its decor_brazier
 # at the same scale: a bowl 0.6 m wide and high, its middle 0.4 m off the origin, the fire on the charcoal.
-# Plan object-collision adds the collision box columns.
-id	name	model	texture	fire	fire_at
-tree_oak	Oak	tree_oak			
-tree_pine	Pine	tree_pine			
-torch	Torch	torch		torch	0 1.7 0.245
-brazier	Brazier	brazier		brazier	0 0.55 0.4
+# box (plan object-collision): what blocks the party, `W D H` metres (width along the model's x, depth along its z,
+# height up from its origin), `W D H X Z` with its middle off the origin, `none` for nothing; empty: the box round the
+# model (the field decor, tools/blender/models/field.py: stump, rocks, fence). A tree blocks with its trunk only: its
+# crown starts above the party's 1.8 m. A wall torch: the wall blocks.
+id	name	model	texture	fire	fire_at	box
+tree_oak	Oak	tree_oak				1.2 1.2 4
+tree_pine	Pine	tree_pine				0.7 0.7 5
+torch	Torch	torch		torch	0 1.7 0.245	none
+brazier	Brazier	brazier		brazier	0 0.55 0.4	
+stump	Stump	stump				
+rock_flat	Flat rock	rock_flat				
+rock_low	Boulder	rock_low				
+rock_tall	Standing stone	rock_tall				
+fence	Fence	fence				

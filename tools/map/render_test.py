@@ -51,7 +51,8 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(info["legend"], {0: "grass", 1: "lakebed"})
         self.assertEqual(info["water"], 0.0)
         self.assertEqual(info["start"], (4.0, 4.0, 90.0))
-        self.assertEqual(info["monsters"], [("rat", 4.0, 12.0, 3, 2.0)])
+        self.assertEqual(info["monsters"], [("rat", 4.0, 12.0, 3, 2.0, 9)])
+        self.assertEqual(info["decor"], [("tree_oak", 12.0, 4.0, 0.0)])
         self.assertEqual(info["doors"], [(12.0, 12.0, "screen inn")])
         self.assertEqual(info["edges"], {"east": ("far", "2")})
 
@@ -73,6 +74,31 @@ class RenderTest(unittest.TestCase):
             door = a[24, 24]  # the door's blue square at (12, 12) m
             self.assertGreater(door[2], 150)
             self.assertLess(door[0], 100)
+
+    def test_boxes(self):
+        """Plan object-collision: the boxes from the real tables and models, by what the body does at them."""
+        self.assertEqual(render.box_of(render.read_table("decor")["tree_oak"], "decor"), (0.6, 0.6, 0.0, 0.0, 4.0))
+        self.assertIsNone(render.box_of(render.read_table("decor")["torch"], "decor"))
+        stump = render.box_of(render.read_table("decor")["stump"], "decor")  # round its model
+        self.assertEqual(render.box_kind(stump[4]), "jump")
+        self.assertEqual(render.box_kind(0.4), "step")
+        self.assertEqual(render.box_kind(0.4, monster=True), "jump")
+        self.assertEqual(render.box_kind(2.0), "block")
+        rat = render.read_table("monsters")["rat"]
+        box = render.box_of(rat, "monsters", float(rat["size"]))
+        self.assertAlmostEqual(max(2 * box[0], 2 * box[1], box[4]), 1.2, places=3)  # its largest dimension: its size
+        corners = render.box_corners(10.0, 10.0, 90.0, (1.0, 0.5, 0.0, 0.0, 1.0))  # turned a quarter: x along z
+        xs, zs = [c[0] for c in corners], [c[1] for c in corners]
+        self.assertAlmostEqual(max(xs) - min(xs), 1.0)
+        self.assertAlmostEqual(max(zs) - min(zs), 2.0)
+        with tempfile.TemporaryDirectory() as root:
+            write_region(root)
+            a = np.asarray(render.render(root, px=16, labels=False, boxes=True), np.int32)
+            edge = a[32, 92]  # the oak's trunk box, 1.2 m at (12, 4): its west side at x 11.4 m (8 px a metre)
+            self.assertGreater(edge[0], 200)
+            self.assertLess(edge[1], 100)
+            plain = np.asarray(render.render(root, px=16, labels=False), np.int32)
+            self.assertLess(plain[32, 92][0], 200)
 
     def test_main_writes_the_png(self):
         with tempfile.TemporaryDirectory() as root:

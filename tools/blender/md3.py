@@ -124,7 +124,8 @@ def read_md3(path):
 
     Positions are in original units when the header carries ";unit=", else in MD3 units.
     """
-    data = open(path, "rb").read()
+    with open(path, "rb") as f:
+        data = f.read()
     ident, version, name, _, nframes, _, nsurf, _, _, _, ofs_surf, _ = HEADER.unpack_from(data, 0)
     if ident != IDENT or version != VERSION:
         raise ValueError("{}: not an MD3 v15 file".format(path))

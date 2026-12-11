@@ -1,0 +1,230 @@
+// Collision boxes of placed models and monsters (plan object-collision): the party walks round them, steps onto a low
+// one, jumps over one the jump clears and lands on a wide one, and a tall one blocks.
+#include "../../external/doctest/doctest.h"
+#include "../../src/world/collision.h"
+#include <cmath>
+#include <string>
+#include <vector>
+
+namespace {
+
+using namespace BodyTuning;
+
+constexpr float TICK = 1.f / 60.f;
+
+// Holds `input` for `seconds` (the jump only on the first update); the highest the feet were.
+float hold(const Ground& ground, Body& body, MoveInput input, float seconds) {
+	float highest = body.feet;
+	for (float t = 0.f; t < seconds - TICK / 2.f; t += TICK) {
+		moveBody(ground, body, input, TICK);
+		input.jump = false;
+		highest = std::max(highest, body.feet);
+	}
+	return highest;
+}
+
+MoveInput north(bool jump = false) {
+	MoveInput in;
+	in.forward = 1.f;
+	in.jump = jump;
+	return in;
+}
+
+// A flat 64 x 64 m region at height 0.
+Region flat() {
+	Region r;
+	r.width = r.depth = 32;
+	r.heights.assign(32 * 32, 0.f);
+	r.surfaces.assign(32 * 32, SurfaceKind::Grass);
+	return r;
+}
+
+// A box `width` (x) by `depth` (z) and `height` high, its middle at (x, z) on the ground, not turned.
+Obstacle boxAt(float x, float z, float width, float depth, float height) {
+	return {CollisionBox{width / 2.f, depth / 2.f, 0.f, 0.f, height}, x, 0.f, z, 0.f};
+}
+
+// The body at (x, z) on the flat ground.
+Body standing(const Ground& ground, float x, float z) {
+	const std::optional<Body> body = placeBody(ground, x, z, 0.f);
+	REQUIRE(body);
+	return *body;
+}
+
+} // namespace
+
+TEST_CASE("collision: a circle against a turned box") {
+	Obstacle square = boxAt(0.f, 0.f, 2.f, 2.f, 3.f);
+	// Not turned: a circle near the corner overlaps it and goes out along the diagonal.
+	const std::optional<PlanPoint> out = square.pushCircle(1.2f, 1.2f, 0.4f);
+	REQUIRE(out);
+	CHECK(std::hypot(out->x - 1.f, out->z - 1.f) == doctest::Approx(0.4f));
+	CHECK(!square.pushCircle(1.5f, 0.f, 0.4f)); // a face 0.5 away: clear
+	// Turned 45 degrees: its corner points east, 1.41 m out; the circle near the old corner is clear, one east is not.
+	square.yawDeg = 45.f;
+	CHECK(!square.pushCircle(1.2f, 1.2f, 0.4f));
+	const std::optional<PlanPoint> east = square.pushCircle(1.7f, 0.f, 0.4f);
+	REQUIRE(east);
+	CHECK(east->x == doctest::Approx(std::sqrt(2.f) + 0.4f).epsilon(0.01));
+	CHECK(east->z == doctest::Approx(0.f).epsilon(0.01));
+	CHECK(square.contains(1.3f, 0.f));
+	CHECK(!square.contains(1.f, 1.f));
+	// A centre inside goes out through the nearest face.
+	const Obstacle wide = boxAt(0.f, 0.f, 4.f, 2.f, 3.f);
+	const std::optional<PlanPoint> inside = wide.pushCircle(0.5f, 0.7f, 0.4f);
+	REQUIRE(inside);
+	CHECK(inside->x == doctest::Approx(0.5f));
+	CHECK(inside->z == doctest::Approx(1.4f));
+}
+
+TEST_CASE("collision: the box of a model from its extents, at its scale") {
+	const CollisionBox box = boxOfExtents(-0.2f, 0.6f, -0.5f, 0.5f, 0.9f, 2.f);
+	CHECK(box.halfX == doctest::Approx(0.8f));
+	CHECK(box.halfZ == doctest::Approx(1.f));
+	CHECK(box.offX == doctest::Approx(0.4f));
+	CHECK(box.offZ == doctest::Approx(0.f));
+	CHECK(box.height == doctest::Approx(1.8f));
+}
+
+TEST_CASE("collision: a tall box blocks, and a glancing walk slides along it") {
+	const Region region = flat();
+	const OutdoorGround outdoor(region);
+	const std::vector<Obstacle> boxes = {boxAt(32.f, 30.f, 4.f, 1.f, 2.f)}; // its south face at z 30.5
+	const ObstacleGround ground(outdoor, boxes);
+	Body body = standing(ground, 32.f, 34.f);
+	hold(ground, body, north(), 2.f);
+	CHECK(body.z == doctest::Approx(30.5f + RADIUS).epsilon(0.001));
+	CHECK(body.x == doctest::Approx(32.f));
+	// A jump does not clear 2 m.
+	hold(ground, body, north(true), 1.f);
+	CHECK(body.z >= 30.5f + RADIUS - 0.01f);
+	// Walking north-west into it: on west along its face, then round its corner.
+	MoveInput glancing = north();
+	glancing.yawDeg = 30.f;
+	hold(ground, body, glancing, 1.f);
+	CHECK(body.x < 32.f - 1.5f);
+	CHECK(body.z == doctest::Approx(30.5f + RADIUS).epsilon(0.001));
+	hold(ground, body, glancing, 1.f);
+	CHECK(body.z < 30.f); // past the corner at x 30
+}
+
+TEST_CASE("collision: a box lower than the step is stepped onto, and off") {
+	const Region region = flat();
+	const OutdoorGround outdoor(region);
+	const std::vector<Obstacle> boxes = {boxAt(32.f, 30.f, 2.f, 2.f, 0.4f)};
+	const ObstacleGround ground(outdoor, boxes);
+	Body body = standing(ground, 32.f, 33.f);
+	hold(ground, body, north(), 0.75f); // 3 m: on top
+	CHECK(body.z == doctest::Approx(30.f).epsilon(0.01));
+	CHECK(body.feet == doctest::Approx(0.4f));
+	hold(ground, body, north(), 1.f); // off its far side, a step down
+	CHECK(body.feet == doctest::Approx(0.f));
+	CHECK(body.grounded);
+}
+
+TEST_CASE("collision: the jump clears a 0.8 m box, and lands on a wide one") {
+	const Region region = flat();
+	const OutdoorGround outdoor(region);
+	// 0.4 m deep, its near face 1.3 m ahead of the take-off: the body clears it at the top of the jump.
+	const std::vector<Obstacle> low = {boxAt(32.f, 40.f - 1.5f, 3.f, 0.4f, 0.8f)};
+	const ObstacleGround over(outdoor, low);
+	Body body = standing(over, 32.f, 40.f);
+	CHECK(hold(over, body, north(), 1.f) == doctest::Approx(0.f)); // walking: it blocks
+	CHECK(body.z == doctest::Approx(38.7f + RADIUS).epsilon(0.001));
+	body = standing(over, 32.f, 40.f);
+	hold(over, body, north(true), 1.f);
+	CHECK(body.z < 38.3f - RADIUS); // over and beyond
+	CHECK(body.feet == doctest::Approx(0.f));
+	CHECK(body.grounded);
+
+	// 2 m deep: it lands on top and stands there.
+	const std::vector<Obstacle> wide = {boxAt(32.f, 40.f - 2.3f, 3.f, 2.f, 0.8f)};
+	const ObstacleGround onto(outdoor, wide);
+	body = standing(onto, 32.f, 40.f);
+	hold(onto, body, north(true), 0.75f);
+	CHECK(body.grounded);
+	CHECK(body.feet == doctest::Approx(0.8f));
+	CHECK(wide[0].contains(body.x, body.z));
+}
+
+TEST_CASE("collision: a tree blocks with its trunk, not its crown") {
+	MapErrors errors("decor.tsv");
+	const std::vector<DecorRow> rows = parseDecor("id\tname\tmodel\tbox\ntree_oak\tOak\ttree_oak\t1.2 1.2 4\n", errors);
+	REQUIRE(errors.empty());
+	REQUIRE(rows.size() == 1);
+	REQUIRE(rows[0].box.box);
+	const Region region = flat();
+	const OutdoorGround outdoor(region);
+	const std::vector<Obstacle> tree = {{*rows[0].box.box, 32.f, 0.f, 30.f, 0.f}};
+	const ObstacleGround ground(outdoor, tree);
+	Body body = standing(ground, 32.f, 36.f);
+	hold(ground, body, north(), 2.f);
+	CHECK(body.z == doctest::Approx(30.f + 0.6f + RADIUS).epsilon(0.001)); // stopped at the trunk
+	// 1.5 m to its side, under the crown: on past it.
+	body = standing(ground, 33.5f, 36.f);
+	hold(ground, body, north(), 2.f);
+	CHECK(body.z == doctest::Approx(28.f).epsilon(0.01));
+}
+
+TEST_CASE("collision: a dead monster's body lets the party through") {
+	const Region region = flat();
+	const OutdoorGround outdoor(region);
+	std::vector<Obstacle> rat = {boxAt(32.f, 30.f, 0.6f, 1.2f, 0.6f)};
+	const ObstacleGround ground(outdoor, rat);
+	Body body = standing(ground, 32.f, 33.f);
+	hold(ground, body, north(), 1.f);
+	CHECK(body.z == doctest::Approx(30.6f + RADIUS).epsilon(0.001)); // alive: 0.6 m is over the step
+	rat[0].blocks = false;
+	hold(ground, body, north(), 1.f);
+	CHECK(body.z < 28.f);
+	CHECK(body.feet == doctest::Approx(0.f));
+}
+
+TEST_CASE("collision: a low monster blocks a walk, is jumped over, never stood on") {
+	const Region region = flat();
+	const OutdoorGround outdoor(region);
+	std::vector<Obstacle> rat = {boxAt(32.f, 38.5f, 1.2f, 0.4f, 0.3f)}; // lower than the step
+	rat[0].floor = false;
+	const ObstacleGround ground(outdoor, rat);
+	Body body = standing(ground, 32.f, 40.f);
+	hold(ground, body, north(), 1.f);
+	CHECK(body.z == doctest::Approx(38.7f + RADIUS).epsilon(0.001));
+	CHECK(body.feet == doctest::Approx(0.f));
+	body = standing(ground, 32.f, 40.f);
+	hold(ground, body, north(true), 1.f);
+	CHECK(body.z < 38.3f - RADIUS); // over it
+	CHECK(body.feet == doctest::Approx(0.f));
+	// Dropped onto it: it slides off, to the ground.
+	std::optional<Body> above = placeBody(outdoor, 32.f, 38.5f, 0.f);
+	REQUIRE(above);
+	above->feet = 1.f;
+	above->grounded = false;
+	hold(ground, *above, MoveInput{}, 1.f);
+	CHECK(above->feet == doctest::Approx(0.f));
+	CHECK(!rat[0].contains(above->x, above->z));
+}
+
+TEST_CASE("collision: the box column") {
+	MapErrors errors("decor.tsv");
+	const std::vector<DecorRow> rows = parseDecor(
+		"id\tname\tmodel\tbox\n"
+		"a\tA\tm\t\n"
+		"b\tB\tm\tnone\n"
+		"c\tC\tm\t1 2 3 0.5 -1\n",
+		errors
+	);
+	REQUIRE(errors.empty());
+	REQUIRE(rows.size() == 3);
+	CHECK(rows[0].box.solid);
+	CHECK(!rows[0].box.box);
+	CHECK(!rows[1].box.solid);
+	REQUIRE(rows[2].box.box);
+	CHECK(rows[2].box.box->halfZ == doctest::Approx(1.f));
+	CHECK(rows[2].box.box->offZ == doctest::Approx(-1.f));
+	CHECK(rows[2].box.box->height == doctest::Approx(3.f));
+	for (const char* bad : {"1 2", "1 2 3 4", "0 1 1", "1 1 1 0 0 9", "box"}) {
+		MapErrors e("decor.tsv");
+		parseDecor(std::string("id\tname\tmodel\tbox\nd\tD\tm\t") + bad + "\n", e);
+		CHECK_MESSAGE(e.all().size() == 1, bad);
+	}
+}

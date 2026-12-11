@@ -26,6 +26,14 @@ monster bat 330 200 count 2 radius 3
 monster bat_giant 336 206
 
 door 240 240 screen smithy_test
+
+# East of the start (plan object-collision): things to jump (the stump, the boulder, the fence), to step onto (the flat
+# rock) and one too tall to jump (the standing stone).
+decor stump 67 251
+decor rock_low 67 257 yaw 30
+decor rock_flat 72 254 yaw 80
+decor rock_tall 77 250 yaw 15
+decor fence 78 257 yaw 90
 decor tree_oak 131.8 275.8 yaw 11
 decor tree_oak 50.8 26.2 yaw 301
 decor tree_pine 141.9 130.1 yaw 31

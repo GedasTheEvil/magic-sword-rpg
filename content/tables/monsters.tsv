@@ -2,7 +2,8 @@
 # the family's name; the others the family, _ and a descriptor. Ids stay fixed (maps name them), names may change.
 # model: media/models/monsters/<model>.md3 and its clips (clips: the clip list, model_info.h); texture: default the
 # model's; size: the largest dimension in metres; facing: degrees that turn the model to look forward; speed: metres a
-# second; resist_*: 0 to 200 (200 immune). Combat numbers: first MM-like guesses, tuned with the combat plan.
+# second; resist_*: 0 to 200 (200 immune); box: what blocks the party while it lives, as decor.tsv's (metres at its
+# size; empty: the box round the model). Combat numbers: first MM-like guesses, tuned with the combat plan.
 # Working names (Scorpion, Mummy...) until game-lore.md gives the reused models names of this world.
 id	name	family	tier	model	texture	size	facing	clips	hp	armour	attack	damage	speed	xp	resist_fire	resist_air	resist_water	resist_earth
 rat	Rat	rat	1	rat		1.2			6	2	3	1d3	3	10				

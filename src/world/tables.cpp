@@ -75,7 +75,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"id", true},	 {"name", true}, {"family", true}, {"tier", true},	 {"model", true},
 	{"texture"},	 {"size", true}, {"facing"},	   {"clips"},		 {"hp", true},
 	{"armour"},		 {"attack"},	 {"damage", true}, {"speed"},		 {"xp"},
-	{"resist_fire"}, {"resist_air"}, {"resist_water"}, {"resist_earth"},
+	{"resist_fire"}, {"resist_air"}, {"resist_water"}, {"resist_earth"}, {"box"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -263,7 +263,7 @@ constexpr TsvColumn ENCHANTMENT_COLUMNS[] = {
 };
 
 constexpr TsvColumn DECOR_COLUMNS[] =
-	{{"id", true}, {"name", true}, {"model", true}, {"texture"}, {"fire"}, {"fire_at"}};
+	{{"id", true}, {"name", true}, {"model", true}, {"texture"}, {"fire"}, {"fire_at"}, {"box"}};
 
 // `X Y Z` metres into the row's fire position; an error without three numbers, or with fire_at but no fire.
 void readFireAt(TsvReader& r, DecorRow& d) {
@@ -279,6 +279,25 @@ void readFireAt(TsvReader& r, DecorRow& d) {
 		r.error("fire_at", "'" + text + "' is not X Y Z (metres)");
 	else if (!r.has("fire"))
 		r.error("fire_at", "without a fire");
+}
+
+// The `box` column (BoxColumn): `none`, `W D H` or `W D H X Z` metres, sizes above 0.
+BoxColumn readBox(TsvReader& r) {
+	const std::string text = r.text("box");
+	if (text.empty())
+		return {};
+	if (text == "none")
+		return {false, std::nullopt};
+	std::istringstream in(text);
+	float w = 0.f, d = 0.f, h = 0.f, x = 0.f, z = 0.f;
+	std::string extra;
+	const bool sizes = static_cast<bool>(in >> w >> d >> h);
+	const bool offset = sizes && static_cast<bool>(in >> x);
+	if (!sizes || (offset && !(in >> z)) || (in >> extra) || w <= 0.f || d <= 0.f || h <= 0.f) {
+		r.error("box", "'" + text + "' is not W D H or W D H X Z (metres, sizes above 0), or none");
+		return {};
+	}
+	return {true, CollisionBox{w / 2.f, d / 2.f, x, z, h}};
 }
 
 constexpr TsvColumn TEXTURE_COLUMNS[] = {{"id", true}, {"picture"}, {"surface", true}};
@@ -311,6 +330,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.size = r.number("size", 0.1f, 30.f, 1.f);
 		m.facingDeg = r.number("facing", -360.f, 360.f, 0.f);
 		m.clips = static_cast<ClipSet>(r.choice("clips", CLIP_SET_NAMES, 0));
+		m.box = readBox(r);
 		m.hp = r.integer("hp", 1, 100000, 1);
 		m.armour = r.integer("armour", 0, 500, 0);
 		m.attack = r.integer("attack", 0, 500, 0);
@@ -345,6 +365,7 @@ std::vector<DecorRow> parseDecor(std::string_view text, MapErrors& errors) {
 		d.texture = r.id("texture", d.model);
 		d.fire = static_cast<FlameKind>(r.choice("fire", FLAME_NAMES, 0));
 		readFireAt(r, d);
+		d.box = readBox(r);
 		if (r.rowOk() && ids.add(r, d.id))
 			rows.push_back(std::move(d));
 	}

@@ -44,6 +44,9 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | ground | | what the body moves on: a region's terrain or an indoor map's sectors, both behind one interface | `Ground`, `OutdoorGround`, `IndoorGround` |
 | footing | | the floor the body can stand on at a point: the highest within reach (a step, in the air a hair) with the body's height of room above and not too steep | `Ground::footing`, `Footing` |
 | wall (movement) | | an edge whose far side has no footing for the body; the body is pushed out of it and slides along | `IndoorGround::pushOut` |
+| collision box | | what a placed decor model or monster blocks: a footprint turned with it and a height; the `box` column of decor.tsv and monsters.tsv (`W D H [X Z]` metres, `none`), else the box round its model's frame 0 (plan object-collision) | `CollisionBox`, `BoxColumn`, `boxOfExtents` |
+| obstacle | | a collision box placed in the world: within the step a floor (stepped onto, landed on), taller a wall; a monster's is never stood on, a dead one's blocks nothing | `Obstacle`, `ObstacleGround` (`world/collision.h`) |
+| field decor | | the low and tall things of the outdoor region to walk round, step onto or jump over: stump, flat rock, boulder, standing stone, fence | `tools/blender/models/field.py` |
 | wade | | walk in water up to 1 m deep (`WADE_DEPTH`); deeper water stops the party as a shore does | `OutdoorGround::footing` |
 | tread | | what the feet are on, for the footstep sound: a surface kind, or water when wading | `Tread`, `treadOutdoors`, `treadIndoors` |
 | free look | | the camera mode where the mouse turns the view (a shooter's); Tab switches it with fixed | `Camera::freeLook` (game/main.cpp) |

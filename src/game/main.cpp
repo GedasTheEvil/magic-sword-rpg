@@ -34,6 +34,7 @@
 #include "../render/lighting.h"
 #include "../render/textures.h"
 #include "../audio/sound.h"
+#include "../world/collision.h"
 #include "../world/indoor.h"
 #include "../world/movement.h"
 #include "../world/region.h"
@@ -165,29 +166,50 @@ struct Outdoors {
 	Region region;
 	std::unique_ptr<TerrainView> view;
 	std::unique_ptr<OutdoorGround> ground; // over region: made once the world stands where it stays
+	std::vector<Obstacle> obstacles; // the boxes of its decor and monsters (plan object-collision)
 };
 struct Indoors {
 	IndoorMap map;
 	std::unique_ptr<IndoorView> view;
 	std::unique_ptr<IndoorGround> ground;
+	std::vector<Obstacle> obstacles;
 };
 using World = std::variant<Outdoors, Indoors>;
+
+// What a placed thing blocks (plan object-collision): its row's box, else the box round its model's frame 0 at its
+// scale; none for a row with `box none`. A monster's is never stood on.
+void addObstacle(std::vector<Obstacle>& obstacles, const BoxColumn& column, const Standing& s, bool monster = false) {
+	if (!column.solid)
+		return;
+	CollisionBox box;
+	if (column.box)
+		box = *column.box;
+	else {
+		const AnimatedModel& model = *s.shared->model;
+		const XZBox foot = model.Footprint(0);
+		box = boxOfExtents(foot.minX, foot.maxX, foot.minZ, foot.maxZ, model.YRange(0).second, s.scale);
+	}
+	obstacles.push_back({box, s.x, s.y, s.z, s.yawDeg, true, !monster});
+}
 
 // The region's decor and monsters on its ground, as their table rows draw them (plan data-tables). A group of
 // monsters spreads over its radius (a sunflower spiral).
 std::vector<Standing> placeOutdoors(
-	const Region& region,
+	Outdoors& outdoors,
 	const Tables& tables,
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
 	std::vector<Flame>& flames,
 	std::vector<std::string>& errors
 ) {
+	const Region& region = outdoors.region;
 	std::vector<Standing> all;
 	for (const PlacedDecor& d : region.text.decor) {
 		const DecorRow& row = *tables.decorRow(d.id); // loadRegion checked the id
 		const float y = region.heightAt(d.x, d.z);
-		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors))
+		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors)) {
 			all.push_back({s, d.x, y, d.z, d.yawDeg});
+			addObstacle(outdoors.obstacles, row.box, all.back());
+		}
 		if (const std::optional<Flame> f = flameOf(row, d.x, y, d.z, d.yawDeg, d.line))
 			flames.push_back(*f);
 	}
@@ -205,6 +227,7 @@ std::vector<Standing> placeOutdoors(
 			Standing st{s, x, region.heightAt(x, z), z, yaw, row.size};
 			st.playback.frame = static_cast<float>(i * 3);
 			all.push_back(st);
+			addObstacle(outdoors.obstacles, row.box, st, true);
 		}
 	}
 	return all;
@@ -212,17 +235,20 @@ std::vector<Standing> placeOutdoors(
 
 // The indoor map's decor where its lines put them, and their flames (plan map-indoor).
 std::vector<Standing> placeIndoors(
-	const IndoorMap& map,
+	Indoors& indoors,
 	const Tables& tables,
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
 	std::vector<Flame>& flames,
 	std::vector<std::string>& errors
 ) {
+	const IndoorMap& map = indoors.map;
 	std::vector<Standing> all;
 	for (const IndoorDecor& d : map.decor) {
 		const DecorRow& row = *tables.decorRow(d.id); // loadIndoor checked the id
-		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors))
+		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors)) {
 			all.push_back({s, d.x, d.y, d.z, d.yawDeg});
+			addObstacle(indoors.obstacles, row.box, all.back());
+		}
 		if (const std::optional<Flame> f = flameOf(row, d.x, d.y, d.z, d.yawDeg, d.line))
 			flames.push_back(*f);
 	}
@@ -395,7 +421,8 @@ void Move(const World& world, const Tables& tables, Camera& cam, MoveSounds& sou
 	const bool wasGrounded = cam.body.grounded;
 	const auto* indoors = std::get_if<Indoors>(&world);
 	const auto* outdoors = std::get_if<Outdoors>(&world);
-	const Ground& ground = indoors != nullptr ? static_cast<const Ground&>(*indoors->ground) : *outdoors->ground;
+	const Ground& base = indoors != nullptr ? static_cast<const Ground&>(*indoors->ground) : *outdoors->ground;
+	const ObstacleGround ground(base, indoors != nullptr ? indoors->obstacles : outdoors->obstacles);
 	const MoveEvents events = moveBody(ground, cam.body, in, seconds);
 	if (wasGrounded && cam.body.grounded && cam.body.feet > feet)
 		cam.eyeLag = std::max(cam.eyeLag - (cam.body.feet - feet), -BodyTuning::STEP);
@@ -624,11 +651,11 @@ int main(int argc, char* argv[]) {
 	if (indoors != nullptr) {
 		indoors->view = std::make_unique<IndoorView>();
 		indoors->view->build(indoors->map, tables);
-		standing = placeIndoors(indoors->map, tables, models, flames, errors);
+		standing = placeIndoors(*indoors, tables, models, flames, errors);
 	} else if (outdoors != nullptr) {
 		outdoors->view = std::make_unique<TerrainView>();
 		outdoors->view->build(outdoors->region);
-		standing = placeOutdoors(outdoors->region, tables, models, flames, errors);
+		standing = placeOutdoors(*outdoors, tables, models, flames, errors);
 	}
 	if (!errors.empty()) {
 		window.close();

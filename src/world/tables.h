@@ -2,6 +2,7 @@
 #define TABLES_H
 
 #include "map_lines.h"
+#include "collision_box.h"
 #include "surface.h"
 #include "tsv.h"
 #include "../core/paths.h"
@@ -64,6 +65,14 @@ constexpr int MAX_RESIST = 200; // MM's: 200 is immune
 
 constexpr int TIERS = 3; // MM's families of three: base, stronger, strongest
 
+// The `box` column of the monster and decor tables (plan object-collision): `W D H` metres (width along the model's
+// x, depth along its z, height up from its origin), `W D H X Z` with its middle off the origin, `none` for a thing
+// that blocks nothing; empty: the box round the model's frame 0.
+struct BoxColumn {
+	bool solid = true;
+	std::optional<CollisionBox> box; // none: from the model
+};
+
 struct MonsterRow {
 	std::string id, name;
 	std::string family; // the base tier's id; the others start with it and `_`
@@ -73,6 +82,7 @@ struct MonsterRow {
 	float size = 1.f; // the largest dimension, metres (the model is drawn unit size, then scaled)
 	float facingDeg = 0.f; // turns the model to look forward (anticlockwise from above)
 	ClipSet clips = ClipSet::Monster;
+	BoxColumn box; // what blocks the party while it lives (plan object-collision)
 	// Combat numbers as MM's, data until the combat plan gives them meaning.
 	int hp = 1, armour = 0, attack = 0;
 	Dice damage;
@@ -94,6 +104,7 @@ struct DecorRow {
 	std::string texture; // media/textures/decor/<texture>.png; default: the model's
 	FlameKind fire = FlameKind::None; // the flame it carries, drawn and lit wherever it stands
 	float fireX = 0.f, fireY = 0.f, fireZ = 0.f; // where, metres in the model's frame (y up, before its yaw)
+	BoxColumn box; // what blocks the party (plan object-collision)
 	int line = 0;
 };
 

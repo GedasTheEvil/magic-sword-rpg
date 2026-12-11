@@ -16,6 +16,8 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |
 | Indoor map: indoor.map parser, sectors, polygon and volume checks, sector under a point (`loadIndoor`, `sectorHolding`) | `world/indoor.*` |
 | Party movement: walking, running, steps, slopes, walls, headroom, jumps, falls, wading, footsteps (`moveBody`, `Ground`) | `world/movement.*`, `world/body.h` |
+| Collision boxes of decor and monsters: walking round, stepping onto, jumping over (`Obstacle`, `ObstacleGround`, `box` column) | `world/collision.*`, `world/collision_box.h`, `game/main.cpp` (`addObstacle`) |
+| Field decor models: stump, rocks, fence | `tools/blender/models/field.py`, `media/models/decor/` |
 | The body's numbers (radius, height, step, slope, jump, fall damage, speeds) | `world/body.h` (`BodyTuning`) |
 | Footstep sounds (per surface kind, wading) | `tools/audio/footsteps.py`, `media/sounds/steps/` |
 | Indoor mesh: floors, ceilings, walls, joins between sectors, wall pieces (`buildIndoorMesh`, `wallPieces`) | `world/indoor_mesh.*` |
@@ -25,7 +27,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Test dungeon (rooms, corridor, stairs, ramp, gallery over a hall, torches) | `content/maps/test-dungeon/` |
 | Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |
 | Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed) | `tools/textures/terrain.py`, `media/textures/terrain/` |
-| Top-down map picture (regions; indoor maps by floor height, `--from --to`) | `tools/map/render.py` |
+| Top-down map picture (regions; indoor maps by floor height, `--from --to`; collision boxes, `--boxes`) | `tools/map/render.py` |
 | Test region | `content/maps/test-region/` |
 | Trees (decor models) | `tools/blender/models/trees.py`, `media/models/decor/` |
 | MD3 loading, normalization (`Centrify`), frames | `model/md3_mesh.*` |
