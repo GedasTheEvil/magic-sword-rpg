@@ -9,7 +9,7 @@ From the party-stats grill (2026-12-11): the four characters are made at the sta
 
 ## Plan
 
-* A screen before the game (the shared look of `ui_draw`): per character a portrait (by sex), a name, a class; the
+* A screen before the game (the shared look of `ui_draw`): per character a portrait (any of the 8, plan portraits), a name, a class; the
   class's base attributes and the bonus point pool to spread (party-stats' creation rule); the two fixed starting
   skills and two picked from the class's list.
 * Preset with the default party: "accept" starts at once.

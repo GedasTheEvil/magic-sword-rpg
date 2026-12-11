@@ -60,7 +60,7 @@ Decided in a grill (2026-12-11; plan party-stats). The numbers (bases, gains, th
 
 **Four characters, fixed** (MM6's way): made at the start, the party for the whole game, no hiring or dismissing (NPC
 followers maybe later, as helpers). All human: no races. A character: name, portrait, class and its promotion tier,
-sex (picks the portraits, the voice and how a class or title reads; no effect on the numbers).
+sex (picks the voice and how a class or title reads; no effect on the numbers).
 
 **Classes with promotions** (MM6/7's way), five: Warrior (karys: the best melee, heavy armour, no magic), Hunter
 (medžiotojas: bow, light armour, a little Air and Earth), Seer (žynys: the priest; Spirit, Mind, Body), Witch or
@@ -134,7 +134,8 @@ four portraits (health and mana bars, the worst condition as a tint and an icon,
 selected character (keys 1 to 4 or a click), a message line above it, a compass and a north-up minimap with a party
 arrow in its right end, a spellbook button (key C). The look: dark oak and iron with linen fields and dark brown text
 (the user's pick at the play-test, 2026-12-11, "for now"); the birch skin (birch bark, linen, Baltic woven ornament
-bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits are placeholders until plan portraits (per class and sex, with expressions).
+bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits are placeholders until plan portraits: 8 of them, tied to no class or sex, any member any one (all four
+the same too), with expressions.
 
 ## World
 

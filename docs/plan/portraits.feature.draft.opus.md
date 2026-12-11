@@ -10,12 +10,12 @@ unconscious, dead), as the user asked in the party-ui refine (2026-12-11). Our o
 
 ## Plan
 
-* One portrait per class and sex (5 classes x 2), painted 2D, drawn procedurally in code
-  (user, 2026-12-11; not Blender busts).
+* 8 portraits, tied to no class (user, 2026-12-11): any member may have any of them, all four the same one too.
+  Painted 2D, drawn procedurally in code (user, 2026-12-11; not Blender busts).
 * Expressions per portrait: neutral, hurt (a hit), afraid, sick (poisoned, diseased), unconscious, dead, stoned; picked
   by the worst condition, a short hurt face on damage. The choice GL-free and unit-tested.
 * `Character::portrait` names one (party-create later lets the player pick).
 
 ## Play-test
 
-* `bin/game`: four portraits fit their classes; a hit shows the hurt face for a moment.
+* `bin/game`: the four members show portraits; a hit shows the hurt face for a moment.
