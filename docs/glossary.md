@@ -20,6 +20,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | region | | an outdoor map: `content/maps/<name>/` with `region.map`, a heightmap and a surface map, 256 x 256 cells of 2 m (plan map-outdoor, [design.md](design.md#maps)) | `Region`, `world/region.h` |
 | region.map | | a region's text: one keyword a line (`region`, `heights`, `surfaces`, `surface`, `water`, `edge`, `start`, `decor`, `monster`, `door`), `#` comments, metres; `decor` and `monster` name table rows | `parseRegionText`, `world/map_lines.h` |
 | heightmap | | a region's 16-bit grey PNG: a height sample per cell corner, metres = base + grey x scale | `Region::heights`, `heightAt` |
+| region draft | | a region's first heightmap, surface map and skeleton region.map, generated once from a seed (flat spots, lakes, rivers, roads); its PNGs are then edited, never generated again (plan map-tools) | `tools/map/region_gen.py`, `tools/map/terrain.py` |
 | surface map | | a region's indexed PNG: a surface kind per cell through the `surface N kind` legend | `Region::surfaces`, `readIndexedPng` |
 | surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed; a region cell's or an indoor texture's (textures.tsv); drives the ground texture and the footsteps | `SurfaceKind`, `SURFACE_NAMES`, `world/surface.h` |
 | lakebed | | the surface kind under water | `SurfaceKind::Lakebed` |

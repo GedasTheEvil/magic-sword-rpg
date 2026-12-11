@@ -40,6 +40,11 @@ Models are built procedurally in Blender Python scripts, with Blender 5 only (ne
 (Blender path and MCP, steps, tools, format conventions): [docs/modeling.md](docs/modeling.md). The monsters and
 characters reused from dungeon-crawl are listed in [docs/design.md](docs/design.md#monsters).
 
+## Maps
+Outdoor regions: `tools/map/region_gen.py` writes a region's first draft once. From then on its PNGs (`heights.png`,
+`surfaces.png`) are the source, edited in place with `tools/map/terrain.py` (raise, lower, flatten, smooth, paint):
+never generate a region again unless asked, that drops every edit since. See it with `tools/map/render.py`.
+
 ## Command whitelist
 These commands do not need confirmation to run
 * make check

@@ -1,6 +1,6 @@
 # The test region (plan map-outdoor): hills in the north-west and north-east, a lake south of the middle, a road from
 # west to east, oaks and pines, a few monsters standing (no AI yet). Hand-made for the tests and the play-test; its
-# PNGs are the source (edit them with tools/map/terrain.py once plan map-tools brings it). The monster and decor ids
+# PNGs are the source (edit them with tools/map/terrain.py). The monster and decor ids
 # are rows of content/tables/monsters.tsv and decor.tsv (plan data-tables).
 region test-region
 heights heights.png scale 0.01 base -10

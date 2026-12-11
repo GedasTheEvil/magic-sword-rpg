@@ -33,6 +33,8 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |
 | Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed) | `tools/textures/terrain.py`, `media/textures/terrain/` |
 | Top-down map picture (regions; indoor maps by floor height, `--from --to`; collision boxes, `--boxes`) | `tools/map/render.py` |
+| Region first draft (seeded hills, flat spots, lakes, rivers, roads, surfaces by height and slope) | `tools/map/region_gen.py` |
+| Terrain edits of a region's PNGs (raise, lower, flatten, smooth, paint) | `tools/map/terrain.py` |
 | Test region | `content/maps/test-region/` |
 | Trees (decor models) | `tools/blender/models/trees.py`, `media/models/decor/` |
 | MD3 loading, normalization (`Centrify`), frames | `model/md3_mesh.*` |
