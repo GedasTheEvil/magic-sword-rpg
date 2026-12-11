@@ -339,6 +339,9 @@ void foldSetup() {
 		case Cmd::Skill:
 			s.skills.push_back({c.words[0], c.words[1], c.words[2]});
 			break;
+		case Cmd::Condition:
+			s.conditions.push_back({c.words[0], c.words[1]});
+			break;
 		case Cmd::Character:
 			s.character = c.member;
 			break;

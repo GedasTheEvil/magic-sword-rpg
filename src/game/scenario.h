@@ -31,6 +31,7 @@ struct Setup {
 	std::optional<bool> create; // party create (true) or default (false)
 	int character = -1; // its screen open at the start, 0 to 3
 	std::vector<std::array<std::string, 3>> skills; // skill N SKILL RANK, as written
+	std::vector<std::array<std::string, 2>> conditions; // condition N CONDITION, as written
 	std::optional<std::pair<int, int>> size;
 };
 

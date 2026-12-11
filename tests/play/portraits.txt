@@ -1,0 +1,4 @@
+# Plan portraits: Ruta poisoned, Gintaras afraid; H hurts the selected one.
+party default
+condition 2 poisoned
+condition 3 afraid

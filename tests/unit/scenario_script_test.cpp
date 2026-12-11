@@ -44,6 +44,7 @@ TEST_CASE("Scenario script: an example of every command, the setup before the ru
 		"party create\n"
 		"give 2 ring_gem+of_might=3\n"
 		"skill 1 plate expert\n"
+		"condition 2 poisoned\n"
 		"character 4\n"
 		"size 800x600\n"
 		"face 90\n"
@@ -63,9 +64,12 @@ TEST_CASE("Scenario script: an example of every command, the setup before the ru
 		"expect hp 1 >= 10\n"
 		"expect screen == game\n"
 	);
-	REQUIRE(s.commands.size() == 23);
-	CHECK(s.setupEnd == 10);
-	const auto& c = s.commands;
+	REQUIRE(s.commands.size() == 24);
+	CHECK(s.setupEnd == 11);
+	CHECK(s.commands[6].cmd == Cmd::Condition);
+	CHECK(s.commands[6].member == 1);
+	std::vector<script::Command> c = s.commands;
+	c.erase(c.begin() + 6); // the rest as before
 	CHECK(c[0].cmd == Cmd::Map);
 	CHECK(c[0].word == "test-region");
 	CHECK(c[0].line == 2);

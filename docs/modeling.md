@@ -61,8 +61,8 @@ started (port 9876).
   writes `<stem>_<frame>.png` and exits (`--frames` default all; `--pitch`; `--background r,g,b` the clear colour;
   `--texture` also takes any texture of the model's category, e.g. a potion's on the shared flask; `--shot` opens the
   window on X11, so it stays on Xvfb under a Wayland desktop). `tools/item_pictures.py` renders the items' inventory
-  pictures this way (plan data-tables). The model in the dungeon, among walls and
-  torches: a scenario ([testing.md](testing.md)), e.g. `tests/scenarios/solved/props.txt`.
+  pictures this way (plan data-tables). The model in a map, among the
+  others: a scenario that stands next to it and takes a `shot` ([testing.md](testing.md#scenario-tests)).
 
 ## Format and engine conventions
 * Models are Quake 3 MD3 (binary, int16 positions, 16-bit normals in every frame, <= 4096 verts per surface,

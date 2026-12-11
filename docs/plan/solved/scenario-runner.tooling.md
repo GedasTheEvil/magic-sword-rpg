@@ -28,7 +28,7 @@ set up a play-test; recordings replay a session the user played. None of it exis
   (`src/game/scenario.*`). main.cpp keeps a handful of hooks: the setup folded into its options (`ApplyScript`), one
   call before the events, one filter in the event loop, the held keys for `Move`, one call after the draw, `finish`
   at the end; the creation screen's loop has the same calls.
-* Setup commands (`map`, `at`, `entrance`, `party`, `give`, `skill`, `character`, `size`; `face`, `look` also in the
+* Setup commands (`map`, `at`, `entrance`, `party`, `give`, `skill`, `condition`, `character`, `size`; `face`, `look` also in the
   run) work as the command line's flags; a setup-only one after the first run command is a parse error. `party` is
   `default` (no creation screen, the default in a script) or `create`.
 * Run commands: `wait`, `walk forward|back|left|right M` (holds W S Q E, fails blocked after 30 still ticks), `turn`

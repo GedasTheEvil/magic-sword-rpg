@@ -26,6 +26,7 @@ enum class Cmd : std::uint8_t {
 	Party,
 	Give,
 	Skill,
+	Condition,
 	Character,
 	Size,
 	// Setup or run.

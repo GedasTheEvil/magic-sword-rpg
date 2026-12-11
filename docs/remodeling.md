@@ -235,8 +235,8 @@ conventions, steps). New model notes go in the script's docstring, not here.
   surface), `water_pads` (lotus leaves), `water_lotus` (leaves, a blue lotus in bloom and a bud), modelled at their real
   height in the basin (`BASIN_Z`, `SURFACE_Z` from `render_config.h`), not enlarged; their bake floor is the basin's.
   Scattered in 50% of free half water cells (reeds at the bank, leaves out on the water); swayed or bobbed at draw time
-  (`waterMotion` in `src/graphics/dungeon/dungeon_render_decor.cpp`). In-game check: `make test SCENARIO=tests/scenarios/solved/water_decorations.txt`.
-  In-game check of the statues and the sarcophagus: `make test SCENARIO=tests/scenarios/solved/statues.txt` (puts them with the
+  (`waterMotion` in `src/graphics/dungeon/dungeon_render_decor.cpp`). In-game check: dungeon-crawl's `tests/scenarios/solved/water_decorations.txt` (not ported).
+  In-game check of the statues and the sarcophagus: dungeon-crawl's `tests/scenarios/solved/statues.txt` (not ported) (puts them with the
   scenario's `prop` command); of the tiers: `tests/unit/sim_test.cpp` and the golden dumps (`tests/unit/golden/`).
   `coffin` (the mummy's, not scattered: the engine puts it on mummy spawn tiles; no `PROP_SCALE`, exact tile units): empty open box,
   interior x +-0.30, y -0.22..-0.06, inner floor z 0.012, walls 0.016 thick, rim z 0.08, headrest and wedjat eyes at the head end (-X),
@@ -306,7 +306,7 @@ conventions, steps). New model notes go in the script's docstring, not here.
   `Dungeon::drawTeleporterTile` fills the gap in the columns' centre plane, the model symmetric in depth so Centrify keeps that plane).
   Gateway, ankh and teleporter are exactly 1 tile in their largest dimension, so Centrify keeps tile units. Albedo x AO textures.
   `-- --export` writes `media/models/props/{sphinx,ankh,questionmark,columns}.md3`, `media/models/traps/spikes.md3` + `media/textures/props/<name>.png`, `media/textures/traps/spikes.png`;
-  `--review out.png` as in `items.py`. In-game check: `make test SCENARIO=tests/scenarios/solved/props.txt` (every item, prop and trap).
+  `--review out.png` as in `items.py`. In-game check: dungeon-crawl's `tests/scenarios/solved/props.txt` (not ported) (every item, prop and trap).
 * `tools/textures/decals.py` - wall decal atlas `media/textures/decorations/decals.png` (RGBA, 4x4 cells of 256 px, loaded with mipmaps): cracks,
   vines, roots, seepage, hieroglyph panels, cartouche, eye of Horus, winged sun, papyrus, dry grass, creeper, moss. Cell order =
   `DECAL_DEFS` in `src/level/decor.h` (anchor: free / ceiling / floor, quad size). `python3 tools/textures/decals.py`.
@@ -318,7 +318,7 @@ conventions, steps). New model notes go in the script's docstring, not here.
   order. `python3 tools/textures/surfaces.py [out_dir] [--preview sheet.png]`. Placement: `scatterSurfaces` in `src/level/decor_scatter.cpp` (per row
   of open cells: rough rock, or dressed stone cut into painted / bare stretches; all rough in the cave tier, less and
   less deeper down, `ROUGH_PERCENT` / `PAINTED_PERCENT` in `decor.h`). In-game check:
-  `make test SCENARIO=tests/scenarios/solved/surfaces.txt`.
+  dungeon-crawl's `tests/scenarios/solved/surfaces.txt` (not ported).
 * `tools/audio/weapon_sounds.py` - synthesizes `media/sounds/items/`: a swing and a hit per melee weapon (`<weapon>_swing`,
   `<weapon>_hit`, shared by the weapons alike: `axe_hit`, `mace_hit`), the bow's draw and release, the sling's whirl and
   release, a throw, the arrow in a body and in stone (`arrow_hit`, `arrow_wall`), a stone or stick on a body or off a wall

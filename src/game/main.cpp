@@ -575,7 +575,7 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			o.script = Paths::fromLaunchDir(option);
 			continue;
 		}
-				const int values = option == "--skill"												   ? 3
+		const int values = option == "--skill"												   ? 3
 						   : option == "--at" || option == "--hurt" || option == "--condition" ? 2
 																							   : 1;
 		if (i + values >= argc) {
@@ -673,6 +673,9 @@ bool ApplyScript(Options& o) {
 	o.sound = o.sound && o.play;
 	for (const auto& [member, skill, rank] : s.skills)
 		if (!parseSkillGift(member.c_str(), skill.c_str(), rank.c_str(), o))
+			return false;
+	for (const auto& [member, condition] : s.conditions)
+		if (!parseMemberValue("--condition", member.c_str(), condition.c_str(), o))
 			return false;
 	return true;
 }

@@ -20,6 +20,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Party, "party", "default|create", true, false},
 	CommandDef{Cmd::Give, "give", "N ITEM", true, false},
 	CommandDef{Cmd::Skill, "skill", "N SKILL RANK", true, false},
+	CommandDef{Cmd::Condition, "condition", "N CONDITION", true, false},
 	CommandDef{Cmd::Character, "character", "N", true, false},
 	CommandDef{Cmd::Size, "size", "WxH", true, false},
 	CommandDef{Cmd::Face, "face", "DEG", true, true},
@@ -170,8 +171,9 @@ std::string parseSetupArgs(Command& c) {
 		return {};
 	case Cmd::Give:
 	case Cmd::Skill:
+	case Cmd::Condition:
 	case Cmd::Character: {
-		const size_t want = c.cmd == Cmd::Give ? 2 : c.cmd == Cmd::Skill ? 3 : 1;
+		const size_t want = c.cmd == Cmd::Skill ? 3 : c.cmd == Cmd::Character ? 1 : 2;
 		const std::optional<int> m = w.empty() ? std::nullopt : member(w[0]);
 		if (w.size() != want || !m)
 			return "a character's number (1 to 4) first";

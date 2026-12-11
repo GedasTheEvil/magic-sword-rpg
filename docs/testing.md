@@ -111,6 +111,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `party default\|create` | Setup. The default party (the default in a script) or the creation screen first (`screen` is `create` there; `key Return` accepts). |
 | `give N ITEM` | Setup. An item into character N's grid at its first free cell, written as `party_default.tsv`'s items (`ring_gem+of_might=3`). An unknown item or no room: exit 1. |
 | `skill N SKILL RANK` | Setup. As `--skill`: character N gets SKILL at RANK (`skill 1 plate expert`). |
+| `condition N CONDITION` | Setup. As `--condition`: character N gets a condition (`condition 2 poisoned`). |
 | `character N` | Setup. Character N's screen open at the start (as `--character`). |
 | `size WxH` | Setup. The window's size (default 1280x720). |
 | `face DEG` | Setup or run. The way to look, 0 north, 90 west. |
