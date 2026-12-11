@@ -10,6 +10,10 @@ A first-person party RPG in the spirit of Might and Magic 6, 7 and 8: a wide wor
 shops, dungeons under it, a party that grows from four nobodies into heroes. Our own world, names, story, art and
 music: the series is the inspiration for the feel and the systems, never a source of content.
 
+A tribute, not a continuation and not a copy: the readme and the credits say "inspired by Might and Magic", nothing
+more; the name is never used in the game. From MM we take systems (attributes, skill ranks, magic schools, alchemy by
+mixing, building screens, travel), never its named lore (its peoples, gods, villains, places, story).
+
 * **A party of four, in first person.** The player leads four characters; the view is their shared eyes. Each has a
   class, stats, skills, gear and a portrait.
 * **Real time, or turn by turn.** The world runs in real time; a key switches combat to turns, the monsters waiting
@@ -19,9 +23,36 @@ music: the series is the inspiration for the feel and the systems, never a sourc
 * **3D monsters.** Monsters are animated 3D models (MD3), not sprites: the dungeon-crawl models first, new ones from
   Blender later.
 
+## Setting
+
+An almost medieval Baltic Europe, its pagan Baltic tribes in the centre: a land of forests, lakes, bogs, small villages,
+hill forts and sacred groves, with the Christian orders pressing in from outside. Mythology from three sources: Baltic
+folklore, Christian belief and MM-style fantasy of our own making. Small at first: no big cities at the start, a few
+villages; towns and castles come later in the game. The world, its peoples, gods and creatures:
+[game-lore.md](game-lore.md) (proposals there until the user confirms them).
+
+## First map
+
+The first playable is one outdoor region and one small indoor map, played as an introduction (a tutorial in all but
+name):
+
+* A small village at a forest's edge, where people forage, pick mushrooms and berries, and hunt.
+* Easy quests: gather mushrooms, berries and herbs; clear the rats from a barn or granary.
+* Enemies: rats and bats, the dungeon-crawl models (`rat`, `bat` and their stronger textures). Wolves and more come
+  later.
+* A small indoor map (a cellar or a cave) for the bats.
+
+## Alchemy
+
+Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, not only quest items: alchemy turns them
+into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
+reagents. The mixing rules: to decide (MM's way: base potions from reagents, stronger ones by mixing potions).
+
 ## Party
 
-Four characters, made at the start. To decide: classes, stats, skill ranks. See [open questions](#open-questions).
+Four characters, made at the start. Attributes as MM's (might, intellect, personality, endurance, accuracy, speed,
+luck), some maybe merged to fewer. To decide: classes, the attribute list, skill ranks. See
+[open questions](#open-questions).
 
 ## Combat
 
@@ -122,6 +153,7 @@ Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulet
 2. Skills: MM's four ranks (normal, expert, master, grandmaster) from trainers?
 3. Magic: schools of magic and spell books as MM, or our own system?
 4. Time: a calendar with days, rest and food?
-5. Setting and story: the world, its tone, the main quest.
+5. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
 6. Art direction: the toon ink look of dungeon-crawl, or plain lit?
-7. Scope of a first playable: one town, one outdoor region, one dungeon?
+7. Attributes: MM's seven, or merged (intellect and personality into one casting attribute)?
+8. Alchemy: the mixing rules.

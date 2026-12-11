@@ -1,7 +1,10 @@
 # Magic Sword RPG
 
-A first-person party RPG in the spirit of Might and Magic 6, 7 and 8: four adventurers, a wide world of towns and
-wilds above, dungeons below, combat in real time or turn by turn. Our own world and story.
+A first-person party RPG in an almost medieval Baltic land of forests, villages and old gods: four adventurers, the
+wilds above, dungeons below, combat in real time or turn by turn.
+
+Inspired by Might and Magic 6, 7 and 8: a tribute to a favourite series, not a continuation and not a copy. Our own
+world and story.
 
 Early days: the engine runs a first-person test scene ([design.md](docs/design.md) for where it is going).
 

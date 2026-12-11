@@ -1,0 +1,77 @@
+# Game lore
+
+The world of the game: its land, peoples, beliefs, creatures and the things found in it. The decisions are in
+[design.md](design.md#setting); everything here is a **proposal** until the user confirms it, then the line loses its
+"(proposal)" mark. Names of real mythology are fine (it is folklore); names and lore of Might and Magic are not.
+
+## The land (proposal)
+
+An almost medieval Baltic Europe, around the 13th century in feel, not in strict history. Forests of pine, oak and
+birch, lakes and rivers, wide bogs, the sea to the west. People live in small villages of log houses, under hill forts
+(piliakalniai) where a chief holds the land. Sacred groves and old oaks are the places of worship; fire is kept on
+altars and in every hearth. Roads are forest tracks; travel is by foot, horse and river.
+
+The pagan tribes are the heart of the game. From outside, the Christian orders press in: knights, monks and their
+stone castles, bringing their faith, their law and war. Neither side is simply good or evil: the tribes defend their
+land and gods, the orders believe they bring salvation, and both have honest people and cruel ones.
+
+## Beliefs and magic (proposal)
+
+The magic schools follow MM's shape (four elements, three of the self, light and dark), named after our own sources:
+
+| School (MM's shape) | Patron | Flavour |
+|---|---|---|
+| Air | Perkūnas, the thunder god | lightning, storm, wind; the oak is his |
+| Fire | Gabija, the spirit of the hearth fire | flame, warmth, protection of the home |
+| Earth | Žemyna, the earth mother | growth, stone, healing herbs |
+| Water | Bangpūtys, the god of sea and waves | rivers, rain, ice |
+| Spirit | Laima, the goddess of fate | luck, fate, blessing, the dead's peace |
+| Mind | the žyniai (pagan priests and seers) | dreams, visions, charm, fear |
+| Body | the healers and herb women | healing, strength, cures, poison |
+| Light | the Christian saints and angels | holy light, relics, banishing |
+| Dark | Velnias and the underworld, Giltinė (death) | curses, deals, death |
+
+Velnias, the folk devil, belongs to both traditions: a trickster of the pagan tales and the devil of the Christian
+ones. He makes deals, and his deals have a price.
+
+Above the gods there may be an older power of our own making (the role MM's ancient lore plays): a lost people or
+force whose traces lie under the myths. To decide with the story.
+
+## Creatures (proposal)
+
+| Creature | Source | In the game |
+|---|---|---|
+| rats, bats | everyday | the first enemies (dungeon-crawl models) |
+| wolves | everyday | the forest's hunters; later |
+| vilkolakis | Baltic | werewolf; after the wolves |
+| kaukai | Baltic | small house and field spirits; help or mischief |
+| laumės | Baltic | forest and water women; gifts and tricks |
+| aitvaras | Baltic | a fiery flying spirit that brings wealth stolen from others |
+| ragana | Baltic | witch; alchemy, curses |
+| žaltys | Baltic | the sacred grass snake: never to be harmed, a sign of luck |
+| velniai | Baltic, Christian | devils and Velnias's servants |
+| the dead, ghosts | Baltic, Christian | from the graves and the bogs |
+| knights, monks | Christian orders | people, not monsters: foes, allies, traders |
+
+The dungeon-crawl monsters beyond rats and bats (scorpions, cobras, mummies, ...) get new names and roles of this
+world if they are used at all.
+
+## Reagents (proposal)
+
+Foraged things the alchemy uses ([design.md](design.md#alchemy)); every one is real Baltic forest and meadow life:
+
+| Reagent | Where | Hint of its use |
+|---|---|---|
+| chanterelle | forest floor | the first quest's mushroom; a simple base |
+| bilberry, lingonberry | forest, bog edge | the first quest's berries; healing and strength |
+| St John's wort | meadows | healing; strong on Midsummer |
+| wormwood | field edges | cures, against poison |
+| linden blossom | village trees | calm, mind |
+| fly agaric | forest | poison, or visions in skilled hands |
+| fern flower | deep forest, Midsummer night only | legendary: blooms one night a year (Joninės); a late quest |
+
+## The first village (proposal)
+
+A village at a forest's edge ([design.md](design.md#first-map)): log houses, a granary and barns (the rats), an elder,
+a herb woman, a smith, a tavern (karčema), and an old oak with a fire altar. A cellar or a cave nearby holds the bats.
+Its people forage, pick mushrooms and berries, and hunt. Its name and the people's names: to decide.
