@@ -1,6 +1,6 @@
 # Inventory screen and paper doll
 
-Status: draft 2026-12-11, size L, needs [party-ui](party-ui.feature.md) first.
+Status: draft 2026-12-11, size L, needs [party-ui](solved/party-ui.feature.md) first.
 
 ## Idea
 

@@ -16,7 +16,8 @@
 //   --shot FILE.png  draws N frames (default 3), writes the last one to FILE.png and exits (headless check, see
 //                    docs/testing.md)
 //   --no-sound       silent (also with --shot): for agents and tests
-//   --ui-skin NAME   the UI's pictures from media/textures/ui/NAME/ (default birch; plan party-ui), birch's where it
+//   --ui-skin NAME   the UI's pictures from media/textures/ui/NAME/ (default wood-iron; plan party-ui), birch's where
+//   it
 //                    has none: birch, wood-iron
 //   --party-dump     prints the party (plan party-stats: the default party until the creation screen) and exits
 // Keys: W S or the up and down arrows walk, the left and right arrows turn, Q E strafe, A D turn (free look: strafe),

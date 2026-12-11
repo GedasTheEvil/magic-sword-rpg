@@ -115,10 +115,12 @@ void cornerStuds(const Rect& r, float alpha = 1.f);
 void ornamentBand(const Rect& r, float alpha = 1.f);
 // The UI's pictures (plan party-ui) are PNGs, painted first by tools/textures/ui.py, then by hand: a change shows at
 // the next start, no rebuild. A skin is a directory media/textures/ui/<skin>/ (panel, field, band, spellbook); a
-// picture it lacks is birch's, the default skin's. Loaded at their first use; released here before the GL context goes.
+// picture it lacks is birch's (BASE_SKIN, the complete set). Loaded at their first use; released here before the GL
+// context goes.
 constexpr float PANEL_TILE = 40.f;
 constexpr float FIELD_TILE = 12.f;
-inline constexpr const char* DEFAULT_SKIN = "birch";
+inline constexpr const char* DEFAULT_SKIN = "wood-iron"; // the user's pick at the party-ui play-test
+inline constexpr const char* BASE_SKIN = "birch";
 // Before the first draw (bin/game --ui-skin NAME).
 void setSkin(const std::string& name);
 // The skin's <name>.png, else birch's.

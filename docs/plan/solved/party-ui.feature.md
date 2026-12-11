@@ -1,17 +1,17 @@
 # The party bar, portraits and the RPG look of the UI
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs [party-stats](solved/party-stats.feature.md) first.
+Status: solved 2026-12-11 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs [party-stats](party-stats.feature.md) first.
 
 ## Idea
 
 The game has no HUD yet. This plan gives it the MM-like screen on a full 3D view: one framed party bar across the
 bottom with four portraits (health and mana bars, the worst condition), the selected character, a message line, a
 compass and a minimap, and a spellbook button. `src/render/ui_draw` has the parts from dungeon-crawl with its Egyptian
-palette; the RPG gets its own palette and frames ([ui.md](../ui.md)).
+palette; the RPG gets its own palette and frames ([ui.md](../../ui.md)).
 
 ## Decisions
 
-From a refine with the user (2026-12-11), also in [design.md](../design.md#ui):
+From a refine with the user (2026-12-11), also in [design.md](../../design.md#ui):
 
 * **Layout: full 3D, a bottom bar.** The 3D view fills the window; the party bar is a framed band across the bottom
   over it, never a frame around the view. The compass and the minimap sit in the bar's right end. On wide windows the
@@ -20,7 +20,7 @@ From a refine with the user (2026-12-11), also in [design.md](../design.md#ui):
   patterns) in red and white as trim, dark brown text. The Egyptian palette and frames go; the parts (panel, tile,
   text, tooltip) stay.
 * **Portraits: placeholders.** A class-coloured silhouette with the character's initial, per class (sex may change the
-  silhouette). Real ones are plan [portraits](portraits.feature.draft.opus.md).
+  silhouette). Real ones are plan [portraits](../portraits.feature.draft.opus.md).
 * **Condition: tint, icon, tooltip.** The worst condition tints the portrait with its `conditions.tsv` colour and shows
   a small icon (none for good). Hover a portrait: the name, class, health x/y, mana x/y and every condition set.
   Health and mana are two vertical or horizontal bars by the portrait (the implementer's choice), mana hidden for a
@@ -46,7 +46,7 @@ From a refine with the user (2026-12-11), also in [design.md](../design.md#ui):
   Tested at 4:3, 16:9 and 21:9, and at a small window (nothing overlaps, nothing off screen).
 * The selection, the message timer and the minimap's sampling (region cell to colour) GL-free and unit-tested.
 * Our own palette and frame style in `ui_draw` (birch bark, linen, ornament band); the Egyptian one goes, and the
-  dungeon-crawl names (`ui::GOLD`, `ui::LAPIS`) with it. [ui.md](../ui.md) describes the new palette.
+  dungeon-crawl names (`ui::GOLD`, `ui::LAPIS`) with it. [ui.md](../../ui.md) describes the new palette.
 * Draw it in the game loop over the 3D view; the fixed camera mode's pointer clicks portraits and the button.
 
 ## Play-test
@@ -59,7 +59,7 @@ From a refine with the user (2026-12-11), also in [design.md](../design.md#ui):
 * Turn around: the compass scrolls, the minimap arrow turns, the map stays north-up (trees as green dots, monsters red).
 * Press C (or click the button): "<name>'s spellbook", "No spells yet"; Escape closes it (a second Escape quits).
 * `bin/game --no-sound --map content/maps/test-dungeon`: the minimap shows the dungeon's floors.
-* `bin/game --no-sound --ui-skin wood-iron`: the alternative look (dark oak, an iron band); compare with birch.
+* `bin/game --no-sound --ui-skin birch`: the alternative look (birch bark, the ornament band); compare with wood-iron.
 
 ## Implementation notes
 
@@ -73,5 +73,5 @@ From a refine with the user (2026-12-11), also in [design.md](../design.md#ui):
   elements as textures, repaintable without a rebuild: `media/textures/ui/` (bark, linen, ornament, spellbook,
   conditions) and `media/textures/portraits/` (placeholders per class and sex), first painted by `tools/textures/ui.py`.
 * Then (the user): a dark wood and iron alternative to compare: skins as `media/textures/ui/<skin>/` (`panel`, `field`,
-  `band`, `spellbook`), `--ui-skin wood-iron`; a missing picture falls back to birch. Which one stays is the user's call
-  at the play-test.
+  `band`, `spellbook`), `--ui-skin wood-iron`; a missing picture falls back to birch. The user's pick at the play-test:
+  wood-iron the default for now (`ui::DEFAULT_SKIN`); birch stays as the base set (`ui::BASE_SKIN`).

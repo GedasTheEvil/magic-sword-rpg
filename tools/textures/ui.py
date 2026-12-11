@@ -5,8 +5,8 @@ button's icon; the condition icons and the placeholder portraits, shared by ever
     python3 tools/textures/ui.py [--skin birch|wood-iron|all] [--only name,name]
 
 Skins (bin/game --ui-skin NAME; a file a skin lacks comes from birch):
-    birch      birch bark, linen, a red-and-white woven ornament band (the default)
-    wood-iron  dark oak planks, an iron band with rivets, an iron-bound book (no field: birch's linen)
+    birch      birch bark, linen, a red-and-white woven ornament band (the complete set)
+    wood-iron  dark oak planks, an iron band with rivets, an iron-bound book (no field: birch's linen); the default
 
 Once written, the PNGs are the source: repaint them by hand (any editor) and the game shows them without a rebuild.
 Run this again only to start one over (--only bark,portraits ...); it overwrites what it writes.

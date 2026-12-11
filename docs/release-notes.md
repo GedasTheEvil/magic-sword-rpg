@@ -39,3 +39,9 @@ Features:
 
 * `outdoor-lighting`: Sun, sky and distance fog for outdoor maps
 * `party-stats`: Party stats: characters, classes, attributes, skills
+
+## 0.8.0 (2026-12-11)
+
+Features:
+
+* `party-ui`: The party bar, portraits and the RPG look of the UI

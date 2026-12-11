@@ -1,19 +1,21 @@
 # UI screens
 
 Every screen shares one look, drawn by `src/render/ui_draw.h` (namespace `ui`): framed panels, tiles, ornament bands,
-two-pass text, tooltips, in the RPG's own palette (plan [party-ui](plan/party-ui.feature.md), [design.md](design.md#ui)):
+two-pass text, tooltips, in the RPG's own palette (plan [party-ui](plan/solved/party-ui.feature.md), [design.md](design.md#ui)):
 
-* **Birch bark** (`ui::BARK`, `BARK_SHADE`, the dark lenticel marks `BARK_MARK`): panels and the party bar (`ui::bark`,
-  `ui::panel`); a **wood** frame (`WOOD`, `WOOD_LIGHT`) and red-and-white corner studs.
-* **Linen** (`LINEN`, `LINEN_SHADE`, `LINEN_HOVER`): fields, tiles, tooltips, the message line.
-* **Ornament bands** (`ornamentBand`): Baltic woven patterns, `ORNAMENT_RED` ground, `ORNAMENT_WHITE` diamonds; the
-  trim along the bar's top and under a screen's title. A primary tile is red (`TileStyle::Red`).
+* **Panels** (`ui::panelFill`, `ui::panel`): the skin's ground (below: dark oak by default, birch bark in `birch`);
+  a **wood** frame (`WOOD`, `WOOD_LIGHT`) and red-and-white corner studs. `BARK`, `BARK_SHADE`, `BARK_MARK`: birch's
+  colours, for drawn parts.
+* **Linen** (`ui::field`; `LINEN`, `LINEN_SHADE`, `LINEN_HOVER`): fields, tiles, tooltips, the message line.
+* **Bands** (`ornamentBand`): the trim along the bar's top and under a screen's title: the skin's band (iron with
+  rivets by default; birch's Baltic woven pattern, `ORNAMENT_RED` and `ORNAMENT_WHITE`). A primary tile is red (`TileStyle::Red`).
 * **Text**: dark brown `INK` (`INK_DIM` secondary, `INK_RED`) in DejaVu Sans Condensed Bold, TrueType
   (`media/fonts/`, `ui::DEJAVU_FONT`), for titles too.
 * **Pictures, not code**: a skin is a directory `media/textures/ui/<skin>/` with `panel.png` (the bar's and the
   screens' ground, `ui::PANEL_TILE` canvas units a side), `field.png` (tiles, tooltips, labels: dark text goes on it;
-  `FIELD_TILE`), `band.png` (the trim, its height the band's) and `spellbook.png` (the button's icon). Skins: `birch`
-  (the default: bark, linen, the ornament band) and `wood-iron` (dark oak, an iron band with rivets; birch's linen);
+  `FIELD_TILE`), `band.png` (the trim, its height the band's) and `spellbook.png` (the button's icon). Skins: `wood-iron`
+  (the default: dark oak, an iron band with rivets; birch's linen) and `birch` (bark, linen, the ornament band; the
+  complete set, `ui::BASE_SKIN`);
   `bin/game --ui-skin NAME`, a picture a skin lacks is birch's. Shared by all: `ui/conditions.png` (one icon a cell,
   `CONDITION_NAMES`' order) and the placeholder portraits (`media/textures/portraits/<portrait id>.png`,
   party_default.tsv's ids). `tools/textures/ui.py` painted the first ones; repaint them in any editor, the game shows

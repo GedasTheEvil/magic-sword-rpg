@@ -190,7 +190,7 @@ std::string skinPicture(const std::string& name) {
 	std::string own = std::string(MEDIA_DIR "textures/ui/") + gSkin + "/" + name + ".png";
 	if (std::filesystem::exists(own))
 		return own;
-	return std::string(MEDIA_DIR "textures/ui/") + DEFAULT_SKIN + "/" + name + ".png";
+	return std::string(MEDIA_DIR "textures/ui/") + BASE_SKIN + "/" + name + ".png";
 }
 
 void releaseTextures() {
