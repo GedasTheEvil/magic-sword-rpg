@@ -1,0 +1,7 @@
+# Broken on purpose (plan map-check): a room with a pit east of it, 3 m deep and no way up. The drop into it is
+# one-way; bin/mapcheck says so (tests/unit/map_check_test.cpp).
+indoor pit
+textures floor_slabs ceiling_rough wall_stone
+entrance in 2 0 2
+sector room floor 0 ceil 4 poly 0,0 4,0 4,4 0,4
+sector pit floor -3 ceil 4 poly 4,0 8,0 8,4 4,4

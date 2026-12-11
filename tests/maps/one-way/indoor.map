@@ -1,0 +1,8 @@
+# Broken on purpose (plan map-check): a door to dead-end, which has no door back, and an exit to a region that is not
+# there (tests/unit/map_check_test.cpp).
+indoor one-way
+textures floor_slabs ceiling_rough wall_stone
+entrance in 2 0 2
+sector room floor 0 ceil 3 poly 0,0 4,0 4,4 0,4
+door room 0 map dead-end entrance in
+exit room 2 map no-such-region

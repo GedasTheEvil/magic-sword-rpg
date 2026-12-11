@@ -1,0 +1,12 @@
+# Broken on purpose (plan map-check): the door between the two rooms opens by the switch behind it only, so the switch,
+# the door's trigger and the screen door in the far room are out of reach (tests/unit/map_check_test.cpp). The screen
+# door is on the east part of the far room's south wall: a door is used within 2.5 m, through a wall too.
+indoor locked
+textures floor_slabs ceiling_rough wall_stone
+entrance in 2 0 2
+sector near floor 0 ceil 3 poly 0,0 4,0 4,4 0,4
+sector gate floor 0 ceil 3 poly 4,0 4.5,0 4.5,4 4,4
+mover gate ceil 0 3 speed 1 trigger switch
+sector far floor 0 ceil 3 poly 4.5,0 12.5,0 12.5,4 8.5,4 4.5,4
+switch far wall 1 moves gate
+door far 2 screen smithy_test

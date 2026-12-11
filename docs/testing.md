@@ -19,6 +19,13 @@ file in `tests/unit/` is picked up by the makefile.
 Test the rules there first: a rule (combat, skills, the party, the maps) lives in a GL-free library so a unit test
 reaches it. A scenario is for what needs the game running (drawing, timing, input).
 
+## Map check
+
+`bin/mapcheck [-v] MAPDIR...` (plan map-check, design.md Maps, Check details): every map playable, the body moved by
+the movement itself. `make check` runs it on `content/maps/`: no error and no warning on a shipped map. The broken maps
+in `tests/maps/` are `tests/unit/map_check_test.cpp`'s (a one-way drop, a door behind its own switch, links without a
+way back, an arrival in a crawlspace); `bin/mapcheck tests/maps/*` shows their errors.
+
 ## Headless shots
 
 `make shot` runs `bin/game --shot tests/out/shot.png` under `xvfb-run` (a few frames, then the last one to the PNG,

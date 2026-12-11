@@ -259,6 +259,21 @@ link without its way back; an arrival on unwalkable ground; intersecting sector 
 A path that needs a jump is reported, not failed; a one-way drop needs another way back or an `intended` mark. A bare
 unreachable area is fine.
 
+**Check details** (plan map-check; the agent's choices, open to change). `bin/mapcheck [-v] MAPDIR...` moves the body
+with the movement itself (`moveBody`, body.h, the decor's boxes; monsters move, they block no way): from every arrival
+(a region's start, the fronts of its map doors, every 8 m along an edge with a neighbour; an indoor map's entrances) it
+walks a grid's step (indoors 0.5 m, outdoors a 2 m cell) eight ways from every place reached, and jumps where a walk is
+stopped or drops. Movers start at FROM; one is free once its trigger is in reach (a `use` face or standing in it, a
+`step` on its floor, a switch naming it): a door then stands open, a lift at either end (the party rides it). A key
+counts as carried: no map places items yet, so "a key behind its own door" and "an unreachable treasure" wait for the
+plan that places them. Errors: a door, exit, switch, mover's trigger or monster (within 3 m) out of reach; an arrival
+with no walkable ground within 2 m; a link to a map that is not there, an entrance it lacks, or with no way back (a
+region door and the map's exit to it, two indoor maps' doors, two regions' opposite edges); a place reached with no
+way back to a way out (an exit, a map door, an edge with a neighbour, the region's start), once per such area, at the
+one-way drop, slope, jump or arrival into it. Warning: more lights than the game draws (16) reaching one place. Notes
+(`-v`): the places reached, those only a jump reaches, the sectors never stood in. Errors and warnings fail `make
+check`. No map needs an `intended` mark yet; it comes with the first one-way drop meant so.
+
 **Tools.** No graphical editor yet: agents write the text, the user reviews pictures. A top-down render of any map
 (outdoor: shaded heights, contours, surfaces, labelled marks; indoor: sectors by floor height, walls, doors, a height
 filter). `tools/map/region_gen.py` makes a region's first draft from a seed; from then on its PNGs are the source,

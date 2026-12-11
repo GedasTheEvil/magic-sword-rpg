@@ -36,6 +36,10 @@ struct Triggered {
 	bool opening = false; // Moved: on its way to TO
 };
 
+// A mover's faces (the walls of the sectors its sector joins, used from their side), where a `use` mover is triggered
+// (plan map-movers; the map checker's reach too, plan map-check).
+std::vector<DoorSpot> moverFaces(const IndoorMap& map, size_t mover);
+
 class MapMovers {
   public:
 	// The movers of `map` (a checked one) at FROM: the map's sectors set so. The map stays where it is.

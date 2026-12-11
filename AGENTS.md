@@ -31,6 +31,8 @@ Any run of `bin/game` or `bin/model-viewer` by an agent must be headless and bou
 `xvfb-run -a timeout -k 5 N bin/game --no-sound ...`. Put `timeout` inside `xvfb-run` (outside, it kills only the
 wrapper and the game lives on), with `-k` (the game ends on SIGTERM only between frames, not while it loads). Keep
 `--no-sound` (`--shot` implies it), or the user hears it.
+Maps: no error and no warning from `bin/mapcheck` on any shipped map (`make check` runs it on `content/maps/`; `-v`
+for its notes; rules: [design.md](docs/design.md#maps), Checks).
 
 ## UI screens
 Every screen shares one look (`src/render/ui_draw.h`). Canvas, parts, colours, fonts: [docs/ui.md](docs/ui.md).

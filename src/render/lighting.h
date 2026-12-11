@@ -15,6 +15,8 @@
 // A draw lit by it: Batch with `program = Lighting::use`, or a model's Show.
 namespace Lighting {
 
+constexpr int MAX_LIGHTS = 16; // the nearest drawn; the shader's array (the map checker warns where more meet)
+
 struct LightDef {
 	float r, g, b;
 	float radius; // world units, the light is zero beyond it

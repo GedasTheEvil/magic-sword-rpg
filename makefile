@@ -71,12 +71,18 @@ TABLECHECK_SOURCES=$(wildcard tools/tablecheck/*.cpp)
 TABLECHECK_OBJECTS=$(TABLECHECK_SOURCES:%.cpp=$(BUILD)/%.o)
 TABLECHECK=$(BIN)/tablecheck
 
+# bin/mapcheck (plan map-check): every map playable, on the GL-free libraries (the movement's own body). The render
+# headers it reads are constants only (the flames' light, MAX_LIGHTS): no GL is linked.
+MAPCHECK_SOURCES=$(wildcard tools/mapcheck/*.cpp)
+MAPCHECK_OBJECTS=$(MAPCHECK_SOURCES:%.cpp=$(BUILD)/%.o)
+MAPCHECK=$(BIN)/mapcheck
+
 # Unit tests (doctest) of the library code, no GL context needed. The audio mixer runs on SDL's dummy driver.
 UNIT_SOURCES=$(wildcard tests/unit/*.cpp)
 UNIT_OBJECTS=$(UNIT_SOURCES:%.cpp=$(BUILD)/%.o) $(BUILD)/src/audio/mixer.o
 UNIT=$(BIN)/unit
 
-TIDY_SOURCES=$(SOURCES) $(VIEWER_SOURCES) $(TABLECHECK_SOURCES)
+TIDY_SOURCES=$(SOURCES) $(VIEWER_SOURCES) $(TABLECHECK_SOURCES) $(MAPCHECK_SOURCES)
 DEPS=$(patsubst %.cpp,$(BUILD)/%.d,$(TIDY_SOURCES) $(UNIT_SOURCES)) $(EXTERNAL_OBJECTS:.o=.d)
 
 CLANG_TIDY?=clang-tidy
@@ -94,7 +100,7 @@ GATE_REPORT=@./tools/load_gate.sh report build
 .PHONY: all check clean format format-check format-check-changed layers tidy tidy-push tidy-all complexity tidy-fix model-viewer run-model-viewer unit unit-serial shot
 
 # The game and every tool, so a change to shared code cannot break a tool unseen.
-all: $(EXECUTABLE) $(VIEWER) $(UNIT) $(TABLECHECK)
+all: $(EXECUTABLE) $(VIEWER) $(UNIT) $(TABLECHECK) $(MAPCHECK)
 	$(GATE_REPORT)
 
 $(EXECUTABLE): $(APP_OBJECTS) $(LIBS)
@@ -141,7 +147,7 @@ $(BUILD)/src/render/gl/mat4.o: CXXFLAGS += -ffp-contract=off
 clean:
 	rm -rf $(BUILD) $(BIN)
 
-FORMAT_FILES=$(wildcard src/*/*.h src/*/*.cpp src/*/*/*.h src/*/*/*.cpp tools/model-viewer/*.h tools/model-viewer/*.cpp tools/tablecheck/*.cpp tests/unit/*.cpp)
+FORMAT_FILES=$(wildcard src/*/*.h src/*/*.cpp src/*/*/*.h src/*/*/*.cpp tools/model-viewer/*.h tools/model-viewer/*.cpp tools/tablecheck/*.cpp tools/mapcheck/*.cpp tests/unit/*.cpp)
 
 format:
 	@clang-format -i $(FORMAT_FILES)
@@ -203,6 +209,10 @@ run-model-viewer: $(VIEWER)
 	$(VIEWER) $(ARGS)
 
 $(TABLECHECK): $(TABLECHECK_OBJECTS) $(RULES_LIB) $(WORLD_LIB) $(MODEL_LIB) $(BASE_LIB)
+	@mkdir -p $(@D)
+	$(GATE) $(CXX) $^ -o $@ -lm
+
+$(MAPCHECK): $(MAPCHECK_OBJECTS) $(WORLD_LIB) $(MODEL_LIB) $(BASE_LIB)
 	@mkdir -p $(@D)
 	$(GATE) $(CXX) $^ -o $@ -lm
 

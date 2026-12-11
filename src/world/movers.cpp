@@ -54,21 +54,30 @@ MapMovers::MapMovers(IndoorMap& map) : map(map) {
 		spots.push_back(wallSpot(*s, static_cast<size_t>(sw.edge)));
 		actions.push_back({static_cast<int>(i), 0});
 	}
-	// A `use` mover's faces: the walls of the sectors it joins, used from their side.
 	for (size_t i = 0; i < map.movers.size(); i++) {
 		if (map.movers[i].trigger != MoverTrigger::Use)
 			continue;
-		const Sector& own = map.sectors[sectorOf[i]];
-		for (const Sector& other : map.sectors) {
-			if (&other == &own)
-				continue;
-			for (size_t f = 0; f < other.points.size(); f++)
-				if (joins(other, f, own)) {
-					spots.push_back(wallSpot(other, f));
-					actions.push_back({-1, i});
-				}
+		for (const DoorSpot& face : moverFaces(map, i)) {
+			spots.push_back(face);
+			actions.push_back({-1, i});
 		}
 	}
+}
+
+std::vector<DoorSpot> moverFaces(const IndoorMap& map, size_t mover) {
+	std::vector<DoorSpot> faces;
+	const int index = map.sectorIndex(map.movers[mover].sector);
+	if (index < 0)
+		return faces;
+	const Sector& own = map.sectors[static_cast<size_t>(index)];
+	for (const Sector& other : map.sectors) {
+		if (&other == &own)
+			continue;
+		for (size_t f = 0; f < other.points.size(); f++)
+			if (joins(other, f, own))
+				faces.push_back(wallSpot(other, f));
+	}
+	return faces;
 }
 
 void MapMovers::setHeight(size_t i, float height) {

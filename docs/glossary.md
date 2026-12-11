@@ -127,3 +127,5 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | draft plan | | an idea for later, `docs/plan/<slug>.<kind>.draft.<model>.md` (`sonet` simple, `opus` complex) ([plans.md](plans.md)) | `docs/plan`, `tools/plan.py` |
 | version | | the game's version in `.version`, pride versioning `PROUD.DEFAULT.SHAME`, `-dev` after it while a plan waits for its play-test ([development.md](development.md#build-and-run)) | `tools/plan.py` |
 | load gate | | the job cap and resource floors every compile, link and tidy goes through | `tools/load_gate.sh` |
+| map check | | `bin/mapcheck`: every map playable, the body moved by the movement itself from every arrival; errors and warnings fail `make check` (plan map-check, design.md Maps, Checks) | `checkMap`, `world/map_check.h`, `tools/mapcheck/` |
+| way out | | for the map check: a place the party leaves a map from (an exit, a map door, an edge with a neighbour) or a region's start; a place reached with no way back to one is an error, reported at the one-way drop, slope or jump into it | `reportTraps` |

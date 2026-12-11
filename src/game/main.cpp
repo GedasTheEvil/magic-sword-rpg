@@ -56,6 +56,7 @@
 #include "../rules/character_screen.h"
 #include "../rules/party_create.h"
 #include "../render/fire.h"
+#include "../render/flame_light.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/mat4.h"
 #include "../render/gl/matrix_stack.h"
@@ -132,38 +133,9 @@ struct Standing {
 	bool monster = false; // the minimap shows it as a red dot
 };
 
-// A flame a decor model carries (decor.tsv's fire), where it burns in the world.
-struct Flame {
-	FlameKind kind = FlameKind::None;
-	float x = 0.f, y = 0.f, z = 0.f;
-	std::uint32_t seed = 0;
-};
-
-// The fire and the light of each flame kind (dungeon-crawl's, in metres: Fire::METRES_PER_UNIT).
+// The fire of each flame kind (its light: render/flame_light.h).
 const FireStyle& fireOf(FlameKind kind) {
 	return kind == FlameKind::Brazier ? Fire::BRAZIER : kind == FlameKind::Lamp ? Fire::OIL_LAMP : Fire::TORCH;
-}
-Lighting::LightDef lightOf(FlameKind kind) {
-	const Lighting::LightDef& def = kind == FlameKind::Brazier ? Lighting::BRAZIER
-									: kind == FlameKind::Lamp  ? Lighting::OIL_LAMP
-															   : Lighting::TORCH;
-	return {def.r, def.g, def.b, def.radius * Fire::METRES_PER_UNIT, def.flicker, 0.f};
-}
-constexpr float FLAME_LIGHT_LIFT = 0.25f; // the light above and in front of the flame, metres (dungeon-crawl's)
-
-// The flame of a decor row placed at (x, y, z) turned by yawDeg; none for a row without fire.
-std::optional<Flame> flameOf(const DecorRow& row, float x, float y, float z, float yawDeg, int line) {
-	if (row.fire == FlameKind::None)
-		return std::nullopt;
-	const float yaw = yawDeg * std::numbers::pi_v<float> / 180.f;
-	const float c = std::cos(yaw), s = std::sin(yaw);
-	return Flame{
-		row.fire,
-		x + row.fireX * c + row.fireZ * s,
-		y + row.fireY,
-		z - row.fireX * s + row.fireZ * c,
-		static_cast<std::uint32_t>(line) * 2654435761U
-	};
 }
 
 // Loads media/models/<dir>/<model>.md3 with media/textures/<dir>/<texture>.png once per pair. Null, with the error

@@ -17,6 +17,8 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Character screen (inventory screen): paper doll wells, grid, drag and drop, equip refusal messages, item tooltip, starting items, `--character`, `--skill` (`characterScreen`, `pickUp`, `drop`, `equipRefusal`, `itemText`, `CharacterView`, `giveStartingItems`) | `rules/character_screen.*`, `game/character_view.*`, `game/main.cpp`, `rules/character.*` |
 | Unidentified items: the item instance (`Item`: id, enchantment, amount, identified), "Unknown" names, magic off until identified, the identify difficulty and power, a right-click identifies, the `?` mark, `id+enchantment=amount` in party_default.tsv (`foundItem`, `itemName`, `activeEnchantment`, `parseItem`, `identify`, `identifyAt`) | `rules/item.*`, `rules/character.*`, `rules/character_screen.*`, `game/character_view.*` |
 | Table check of every table, map and named file (`bin/tablecheck`, in `make check`) | `tools/tablecheck/tablecheck.cpp` |
+| Map check: reachability with the movement, link round trips, arrivals, movers' triggers, lights (`bin/mapcheck`, in `make check`; `checkMap`, `CheckedMap`); broken test maps | `world/map_check.*`, `tools/mapcheck/mapcheck.cpp`, `tests/maps/` |
+| Decor flames and their light (`Flame`, `flameOf`, `lightOf`, `FLAME_LIGHT_LIFT`) | `world/flames.*`, `render/flame_light.h` |
 | A table aligned in the terminal (`tools/table.py show FILE`) | `tools/table.py` |
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |
 | Indoor map: indoor.map parser, sectors, polygon and volume checks, sector under a point (`loadIndoor`, `sectorHolding`) | `world/indoor.*` |

@@ -1,0 +1,8 @@
+# Broken on purpose (plan map-check): one-way's door leads here, and no door leads back; its entrance stands in a
+# crawlspace too low for the party, 4 m from the room (tests/unit/map_check_test.cpp).
+indoor dead-end
+textures floor_slabs ceiling_rough wall_stone
+entrance in 2 0 2
+entrance low 2 0 9
+sector room floor 0 ceil 3 poly 0,0 4,0 4,4 0,4
+sector crawl floor 0 ceil 1 poly 0,8 4,8 4,10 0,10

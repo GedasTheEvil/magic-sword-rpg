@@ -14,7 +14,7 @@
 #include "shadow_maps.h"
 
 namespace {
-constexpr int MAX_LIGHTS = 16;
+using Lighting::MAX_LIGHTS;
 // The normal map's texture unit (plan wall-normal-maps), past the shadow maps', and a decal's own (plan
 // decal-normal-maps).
 constexpr int NORMAL_UNIT = ShadowMaps::FIRST_UNIT + ShadowMaps::MAX_SHADOWS;

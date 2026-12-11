@@ -1,0 +1,160 @@
+// bin/mapcheck (plan map-check, design.md Maps, Checks): is every map playable? Loads each map directory named (a
+// region or an indoor map, with the maps its links name, from beside it) and runs the checker (src/world/map_check.h):
+// the links and their ways back, the arrivals, what the party reaches from them with the movement's own body, the
+// movers' triggers, the lights. Prints the errors and warnings (`file:line: message`), with -v the notes too (the
+// places only a jump reaches, the places reached). `make check` runs it on content/maps/: no warnings on any shipped
+// map. Runs from the repo root (Paths::enterRootDir); the directories are relative to where it was started.
+//
+// Usage: bin/mapcheck [-v] MAPDIR...
+// Exit: 0 all well, 1 an error or a warning, 2 usage or the tables do not load.
+
+#include "../../src/core/paths.h"
+#include "../../src/model/md3_mesh.h"
+#include "../../src/render/flame_light.h"
+#include "../../src/world/links.h"
+#include "../../src/world/map_check.h"
+#include "../../src/world/tables.h"
+#include <filesystem>
+#include <map>
+#include <memory>
+#include <optional>
+#include <print>
+#include <string>
+#include <vector>
+
+namespace {
+
+// What blocks the party: the decor row's box, else the box round its model's frame 0 (as the game's addObstacle).
+std::optional<Obstacle> obstacleOf(const DecorRow& row, float x, float y, float z, float yawDeg) {
+	if (!row.box.solid)
+		return std::nullopt;
+	CollisionBox box;
+	if (row.box.box)
+		box = *row.box.box;
+	else {
+		static std::map<std::string, std::optional<CollisionBox>> models;
+		auto [it, added] = models.try_emplace(row.model);
+		if (added) {
+			Md3Mesh mesh;
+			if (mesh.Load((MEDIA_DIR "models/decor/" + row.model + ".md3").c_str())) {
+				const XZBox foot = mesh.Footprint(0);
+				it->second = boxOfExtents(foot.minX, foot.maxX, foot.minZ, foot.maxZ, mesh.YRange(0).second, 1.f);
+			}
+		}
+		if (!it->second)
+			return std::nullopt; // tablecheck reports the missing model
+		box = *it->second;
+	}
+	return Obstacle{box, x, y, z, yawDeg, true, true};
+}
+
+void addDecor(
+	CheckedMap& map,
+	const Tables& tables,
+	const std::string& id,
+	float x,
+	float y,
+	float z,
+	float yaw,
+	int line
+) {
+	const DecorRow* row = tables.decorRow(id);
+	if (row == nullptr)
+		return; // the loader reported it
+	if (const std::optional<Obstacle> o = obstacleOf(*row, x, y, z, yaw))
+		map.obstacles.push_back(*o);
+	if (const std::optional<Flame> f = flameOf(*row, x, y, z, yaw, line))
+		map.lights.push_back({f->x, f->y + FLAME_LIGHT_LIFT, f->z, lightOf(f->kind).radius});
+}
+
+// The map in `dir` loaded for the check; none (its errors added) when it does not load.
+std::unique_ptr<CheckedMap> loadMap(const std::string& dir, const Tables& tables, std::vector<std::string>& errors) {
+	auto map = std::make_unique<CheckedMap>();
+	map->dir = dir;
+	map->maxLights = Lighting::MAX_LIGHTS;
+	if (std::filesystem::exists(dir + "/indoor.map")) {
+		map->indoor = loadIndoor(dir, tables, errors);
+		if (!map->indoor)
+			return nullptr;
+		for (const IndoorLight& l : map->indoor->lights)
+			map->lights.push_back({l.x, l.y, l.z, l.radius});
+		for (const IndoorDecor& d : map->indoor->decor)
+			addDecor(*map, tables, d.id, d.x, d.y, d.z, d.yawDeg, d.line);
+		return map;
+	}
+	map->region = loadRegion(dir, tables, errors);
+	if (!map->region)
+		return nullptr;
+	for (const PlacedDecor& d : map->region->text.decor)
+		addDecor(*map, tables, d.id, d.x, map->region->heightAt(d.x, d.z), d.z, d.yawDeg, d.line);
+	return map;
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+	Paths::enterRootDir();
+	std::vector<std::string> dirs;
+	bool verbose = false, usage = false;
+	for (int i = 1; i < argc; i++) {
+		const std::string arg = argv[i];
+		if (arg == "-v")
+			verbose = true;
+		else if (arg.starts_with("-"))
+			usage = true;
+		else
+			dirs.push_back(Paths::fromLaunchDir(arg));
+	}
+	if (usage || dirs.empty()) {
+		std::println(stderr, "usage: bin/mapcheck [-v] MAPDIR...");
+		return 2;
+	}
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	if (!tables) {
+		for (const std::string& e : errors)
+			std::println(stderr, "{}", e);
+		return 2;
+	}
+	// Every map loaded once, by directory; the links' maps beside the one that names them. A linked map's load errors
+	// are its own check's (a link to a map that does not load is an error of the link).
+	std::map<std::string, std::unique_ptr<CheckedMap>> loaded;
+	std::vector<std::string> linkedErrors;
+	auto load = [&](const std::string& dir, std::vector<std::string>& loadErrors) -> const CheckedMap* {
+		const std::string key = std::filesystem::path(dir).lexically_normal().string();
+		auto [it, added] = loaded.try_emplace(key);
+		if (added)
+			it->second = loadMap(key, *tables, loadErrors);
+		return it->second.get();
+	};
+	for (const std::string& dir : dirs)
+		load(dir, errors); // first, so their load errors are reported
+	int warnings = 0;
+	for (const std::string& dir : dirs) {
+		const CheckedMap* map = load(dir, errors);
+		if (map == nullptr)
+			continue;
+		const MapReport report = checkMap(*map, [&](const std::string& name) {
+			return load(siblingMap(dir, name), linkedErrors);
+		});
+		errors.insert(errors.end(), report.errors.begin(), report.errors.end());
+		for (const std::string& w : report.warnings)
+			std::println(stderr, "{}", w);
+		warnings += static_cast<int>(report.warnings.size());
+		if (verbose)
+			for (const std::string& n : report.notes)
+				std::println("{}", n);
+	}
+	for (const std::string& e : errors)
+		std::println(stderr, "{}", e);
+	if (!errors.empty() || warnings > 0)
+		std::println(
+			stderr,
+			"mapcheck: {} error{}, {} warning{}",
+			errors.size(),
+			errors.size() == 1 ? "" : "s",
+			warnings,
+			warnings == 1 ? "" : "s"
+		);
+	return errors.empty() && warnings == 0 ? 0 : 1;
+}
