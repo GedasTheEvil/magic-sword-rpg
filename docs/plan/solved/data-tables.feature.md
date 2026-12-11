@@ -1,6 +1,6 @@
 # Monster, decor, item and enchantment tables with a validator
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs nothing first. Grilled with the user 2026-12-11: every decision below.
+Status: solved 2026-12-11 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs nothing first. Grilled with the user 2026-12-11: every decision below.
 
 ## Idea
 
@@ -34,7 +34,7 @@ fails `make check` on a bad row (unknown model, missing texture, a stat out of r
 * No weight: the inventory grid is the only limit on carrying (MM's way).
 * Unidentified items exist: shown as "Unknown" and the type ("Unknown sword", "Unknown ring"), the type from the
   item's skill, slot or kind (no name column for it). What an unidentified item does: plan
-  [unidentified-items](unidentified-items.feature.draft.opus.md).
+  [unidentified-items](../unidentified-items.feature.draft.opus.md).
 * Enchantments, MM's random bonuses on a base item ("Long sword of Fire"): one file `content/tables/enchantments.tsv`,
   data only (rolling them: the loot plan; their effects in play: the combat plan). Columns: id, name (suffix "of
   Fire"), applies, effect (a closed list in the code), amount (a number or dice), levels (the range it rolls at),
@@ -44,7 +44,7 @@ fails `make check` on a bad row (unknown model, missing texture, a stat out of r
 * Combat numbers in the item tables now, MM's system, as data (the combat plan gives them meaning and may add columns):
   melee and ranged: `skill` (sword, axe, bow...), `damage` (dice), `attack` (the to-hit bonus), `two_handed`; armour:
   `skill` (its type: leather, chain, plate, shield), `armour` (the armour value). Any rank of the skill uses an item;
-  a rank requirement may come later: plan [item-skill-ranks](item-skill-ranks.feature.draft.opus.md).
+  a rank requirement may come later: plan [item-skill-ranks](../item-skill-ranks.feature.draft.opus.md).
 * Monsters: `content/tables/monsters.tsv`, one row per tier (MM's families of three: rat, giant rat, plague rat), a
   `family` and a `tier` column linking them. Model columns: `model`, `texture`, `size` (largest dimension, metres;
   replaces `MONSTER_SIZE` in main.cpp), `facing`, `clips` (the clip list of `model_info`). Combat columns as data, MM's:

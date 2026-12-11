@@ -1,6 +1,6 @@
 # Items that need a skill rank to use
 
-Status: draft 2026-12-11, size S, needs [data-tables](data-tables.feature.md) first.
+Status: draft 2026-12-11, size S, needs [data-tables](solved/data-tables.feature.md) first.
 
 ## Idea
 

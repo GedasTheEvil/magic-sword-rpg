@@ -8,3 +8,9 @@ One section per tagged version, oldest first: the feature and bug plans solved s
 Features:
 
 * `map-outdoor`: Outdoor regions: heightmap, surface map, placed things, terrain drawing
+
+## 0.3.0 (2026-12-11)
+
+Features:
+
+* `data-tables`: Monster, decor, item and enchantment tables with a validator
