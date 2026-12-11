@@ -2,7 +2,7 @@
 
 Every screen shares one look, drawn by `src/render/ui_draw.h` (namespace `ui`): framed panels, tiles, two-pass text,
 tooltips. It came from dungeon-crawl with its Egyptian palette (`ui::GOLD`, `ui::LAPIS`, ...) and parchment fonts
-(`media/textures/fonts/`); the RPG's own look (MM's stone and wood frames, the party bar, the portraits) replaces the
+(`media/textures/fonts/`); the RPG's own look (birch bark and linen, Baltic ornament bands, the party bar, the portraits; [design.md](design.md#ui)) replaces the
 palette and the frames, not the parts (plan [party-ui](plan/party-ui.feature.draft.opus.md)).
 
 The layout without GL is `src/core/ui_layout.h`: the canvas (`ui::CANVAS_W` x `ui::CANVAS_H`, 160 x 100, y up),

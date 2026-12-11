@@ -127,6 +127,14 @@ a collision box (footprint and height, turned with the object); the party steps 
 one its jump clears, and is stopped by a taller one (plan object-collision). A tree blocks with its trunk only. A
 monster is never stood on: it blocks a walk however low it is, a low one is jumped over; a dead one blocks nothing.
 
+## UI
+
+Decided in a refine (2026-12-11; plan party-ui). The 3D view fills the window; one framed party bar across the bottom:
+four portraits (health and mana bars, the worst condition as a tint and an icon, a tooltip with the numbers), the
+selected character (keys 1 to 4 or a click), a message line above it, a compass and a north-up minimap with a party
+arrow in its right end, a spellbook button (key C). The look: birch bark and linen, Baltic woven ornament bands in red
+and white, dark brown text. Portraits are placeholders until plan portraits (per class and sex, with expressions).
+
 ## World
 
 Units: metres, Y up (`BodyTuning::EYE_HEIGHT` in `src/world/body.h`). The world is outdoor regions and indoor maps, in our own
