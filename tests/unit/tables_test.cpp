@@ -220,3 +220,29 @@ TEST_CASE("region.map names decor and monster rows") {
 	};
 	CHECK(errors.all() == expected);
 }
+
+TEST_CASE("decor.tsv: a model's flame and where it burns (plan map-indoor)") {
+	MapErrors errors("d");
+	const std::vector<DecorRow> rows = parseDecor(
+		"id\tname\tmodel\ttexture\tfire\tfire_at\n"
+		"torch\tTorch\ttorch\t\ttorch\t0 1.7 0.245\n"
+		"oak\tOak\toak\t\t\t\n"
+		"bad1\tB\tb\t\ttorch\t\n"
+		"bad2\tB\tb\t\t\t0 1 0\n"
+		"bad3\tB\tb\t\tlamp\t0 1\n"
+		"bad4\tB\tb\t\tcandle\t0 1 0\n",
+		errors
+	);
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].fire == FlameKind::Torch);
+	CHECK(rows[0].fireY == doctest::Approx(1.7f));
+	CHECK(rows[0].fireZ == doctest::Approx(0.245f));
+	CHECK(rows[1].fire == FlameKind::None);
+	const std::vector<std::string>& all = errors.all();
+	REQUIRE(all.size() == 4);
+	CHECK(all[0].find("d:4:") == 0);
+	CHECK(all[0].find("a fire needs its place") != std::string::npos);
+	CHECK(all[1].find("without a fire") != std::string::npos);
+	CHECK(all[2].find("'0 1' is not X Y Z") != std::string::npos);
+	CHECK(all[3].find("'candle' is not one of torch, brazier, lamp") != std::string::npos);
+}

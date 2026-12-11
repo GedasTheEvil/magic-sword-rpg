@@ -132,7 +132,8 @@ gallery). `light X Y Z radius R colour R G B [flicker F]`, `ambient L` (0 to 1),
 base, where rooms overlap the floor under a point is not one), `entrance ID X Y Z [yaw DEG]` (at least one;
 `bin/game --map` starts at the first, `--entrance ID` at another). Load errors: a polygon under 3 points, crossing
 itself or wound anticlockwise, a floor not under its ceiling, sector volumes that intersect, a light, decor or entrance
-in no sector, unknown ids. The texture table is `content/tables/textures.tsv` (id, picture, surface). Until plan
+in no sector, unknown ids. A decor row may carry a flame (decor.tsv `fire`: torch, brazier, lamp; `fire_at`: where on
+the model): drawn with dungeon-crawl's fire particles and lit with its light wherever the model stands. The texture table is `content/tables/textures.tsv` (id, picture, surface). Until plan
 first-person-movement the camera stands on the highest floor within a step (0.5 m) of its feet and goes nowhere
 outside the sectors.
 

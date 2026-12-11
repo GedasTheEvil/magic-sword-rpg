@@ -29,7 +29,7 @@ Tables smallTables() {
 	Tables t;
 	t.textures.push_back({"stone", "indoor/stone", SurfaceKind::Rock, 1});
 	t.textures.push_back({"slabs", "indoor/slabs", SurfaceKind::Road, 2});
-	t.decor.push_back({"torch", "Torch", "torch", "torch", 1});
+	t.decor.push_back({"torch", "Torch", "torch", "torch", FlameKind::Torch, 0.f, 1.7f, 0.25f, 1});
 	return t;
 }
 

@@ -16,6 +16,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |
 | Indoor map: indoor.map parser, sectors, polygon and volume checks, floor under a point (`loadIndoor`, `floorUnder`) | `world/indoor.*` |
 | Indoor mesh: floors, ceilings, walls, joins between sectors, wall pieces (`buildIndoorMesh`, `wallPieces`) | `world/indoor_mesh.*` |
+| Fire particles of torches, braziers, lamps; a decor model's flame and its light | `render/fire.*`, `game/main.cpp` (`flameOf`), `content/tables/decor.tsv` |
 | Indoor drawing (a vertex array per texture, normal maps, back faces culled) | `game/indoor_view.*` |
 | Indoor textures and normal maps (walls, floors, ceilings; textures.tsv) | `tools/textures/surfaces.py`, `media/textures/indoor/`, `content/tables/textures.tsv` |
 | Test dungeon (rooms, corridor, stairs, ramp, gallery over a hall, torches) | `content/maps/test-dungeon/` |

@@ -1,7 +1,12 @@
 # Decor (plan data-tables): the models placed in maps (`decor ID X Z` in region.map). model:
 # media/models/decor/<model>.md3, in real metres (no size); texture: default the model's. name: what a look shows.
+# fire: the flame it carries (torch, brazier, lamp), drawn and lit wherever it stands; fire_at: where, X Y Z metres in
+# the model's frame (y up, z out of the wall for a wall torch). The torch is dungeon-crawl's decor_torch at 2.5 m a
+# tile: its origin on the floor against the wall, the flame on its head at 1.7 m. The brazier is its decor_brazier
+# at the same scale: a bowl 0.6 m wide and high, its middle 0.4 m off the origin, the fire on the charcoal.
 # Plan object-collision adds the collision box columns.
-id	name	model	texture
-tree_oak	Oak	tree_oak	
-tree_pine	Pine	tree_pine	
-torch	Torch	torch	
+id	name	model	texture	fire	fire_at
+tree_oak	Oak	tree_oak			
+tree_pine	Pine	tree_pine			
+torch	Torch	torch		torch	0 1.7 0.245
+brazier	Brazier	brazier		brazier	0 0.55 0.4

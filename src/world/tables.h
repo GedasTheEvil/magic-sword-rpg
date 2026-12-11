@@ -84,10 +84,16 @@ struct MonsterRow {
 
 // --- Decor ---
 
+// A flame a decor model carries (plan map-indoor): its fire and its light (render/fire.h, Lighting).
+enum class FlameKind : std::uint8_t { None, Torch, Brazier, Lamp };
+constexpr std::array<const char*, 4> FLAME_NAMES = {"", "torch", "brazier", "lamp"};
+
 struct DecorRow {
 	std::string id, name; // name: what a look shows ("Oak")
 	std::string model; // media/models/decor/<model>.md3, in metres
 	std::string texture; // media/textures/decor/<texture>.png; default: the model's
+	FlameKind fire = FlameKind::None; // the flame it carries, drawn and lit wherever it stands
+	float fireX = 0.f, fireY = 0.f, fireZ = 0.f; // where, metres in the model's frame (y up, before its yaw)
 	int line = 0;
 };
 

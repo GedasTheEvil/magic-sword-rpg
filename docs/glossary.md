@@ -31,6 +31,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | wall piece | | what is left of a sector's edge as wall once the openings into its joined sectors are cut out | `WallPiece` |
 | entrance | | a named spot in an indoor map where the party comes in (`entrance ID X Y Z [yaw DEG]`); `bin/game --map` starts at the first | `Entrance`, `--entrance` |
 | texture table | | `content/tables/textures.tsv`: the indoor textures by id, their picture (and `_n` normal map) and surface kind | `TextureRow`, `Tables::texture` |
+| flame | | the fire a decor model carries (decor.tsv `fire`: torch, brazier, lamp, at `fire_at`): fire particles and a light where it stands | `FlameKind`, `DecorRow::fire`, `Flame` (game/main.cpp) |
+| fire particles | | camera-facing sprites rising from a flame, yellow to red to smoke, stateless (dungeon-crawl's) | `Fire::draw`, `render/fire.h` |
 | chunk | | 32 x 32 cells of terrain drawn as one mesh, a pass per surface kind | `TerrainView`, `game/terrain_view.*` |
 
 ## Party

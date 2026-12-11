@@ -262,7 +262,24 @@ constexpr TsvColumn ENCHANTMENT_COLUMNS[] = {
 	{"price_factor"},
 };
 
-constexpr TsvColumn DECOR_COLUMNS[] = {{"id", true}, {"name", true}, {"model", true}, {"texture"}};
+constexpr TsvColumn DECOR_COLUMNS[] =
+	{{"id", true}, {"name", true}, {"model", true}, {"texture"}, {"fire"}, {"fire_at"}};
+
+// `X Y Z` metres into the row's fire position; an error without three numbers, or with fire_at but no fire.
+void readFireAt(TsvReader& r, DecorRow& d) {
+	const std::string text = r.text("fire_at");
+	if (text.empty()) {
+		if (d.fire != FlameKind::None)
+			r.error("fire_at", "a fire needs its place (X Y Z metres)");
+		return;
+	}
+	std::istringstream in(text);
+	std::string extra;
+	if (!(in >> d.fireX >> d.fireY >> d.fireZ) || (in >> extra))
+		r.error("fire_at", "'" + text + "' is not X Y Z (metres)");
+	else if (!r.has("fire"))
+		r.error("fire_at", "without a fire");
+}
 
 constexpr TsvColumn TEXTURE_COLUMNS[] = {{"id", true}, {"picture"}, {"surface", true}};
 
@@ -326,6 +343,8 @@ std::vector<DecorRow> parseDecor(std::string_view text, MapErrors& errors) {
 		d.name = r.text("name");
 		d.model = r.id("model");
 		d.texture = r.id("texture", d.model);
+		d.fire = static_cast<FlameKind>(r.choice("fire", FLAME_NAMES, 0));
+		readFireAt(r, d);
 		if (r.rowOk() && ids.add(r, d.id))
 			rows.push_back(std::move(d));
 	}

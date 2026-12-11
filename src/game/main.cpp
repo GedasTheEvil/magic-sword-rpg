@@ -25,6 +25,7 @@
 #include "../core/paths.h"
 #include "../core/timer.h"
 #include "../render/animated_model.h"
+#include "../render/fire.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/mat4.h"
 #include "../render/gl/matrix_stack.h"
@@ -87,6 +88,40 @@ struct Standing {
 	AnimPlayback playback{};
 };
 
+// A flame a decor model carries (decor.tsv's fire), where it burns in the world.
+struct Flame {
+	FlameKind kind = FlameKind::None;
+	float x = 0.f, y = 0.f, z = 0.f;
+	std::uint32_t seed = 0;
+};
+
+// The fire and the light of each flame kind (dungeon-crawl's, in metres: Fire::METRES_PER_UNIT).
+const FireStyle& fireOf(FlameKind kind) {
+	return kind == FlameKind::Brazier ? Fire::BRAZIER : kind == FlameKind::Lamp ? Fire::OIL_LAMP : Fire::TORCH;
+}
+Lighting::LightDef lightOf(FlameKind kind) {
+	const Lighting::LightDef& def = kind == FlameKind::Brazier ? Lighting::BRAZIER
+									: kind == FlameKind::Lamp  ? Lighting::OIL_LAMP
+															   : Lighting::TORCH;
+	return {def.r, def.g, def.b, def.radius * Fire::METRES_PER_UNIT, def.flicker, 0.f};
+}
+constexpr float FLAME_LIGHT_LIFT = 0.25f; // the light above and in front of the flame, metres (dungeon-crawl's)
+
+// The flame of a decor row placed at (x, y, z) turned by yawDeg; none for a row without fire.
+std::optional<Flame> flameOf(const DecorRow& row, float x, float y, float z, float yawDeg, int line) {
+	if (row.fire == FlameKind::None)
+		return std::nullopt;
+	const float yaw = yawDeg * std::numbers::pi_v<float> / 180.f;
+	const float c = std::cos(yaw), s = std::sin(yaw);
+	return Flame{
+		row.fire,
+		x + row.fireX * c + row.fireZ * s,
+		y + row.fireY,
+		z - row.fireX * s + row.fireZ * c,
+		static_cast<std::uint32_t>(line) * 2654435761U
+	};
+}
+
 // Loads media/models/<dir>/<model>.md3 with media/textures/<dir>/<texture>.png once per pair. Null, with the error
 // added, without the model file.
 Shared* loadShared(
@@ -133,13 +168,17 @@ std::vector<Standing> placeOutdoors(
 	const Region& region,
 	const Tables& tables,
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
+	std::vector<Flame>& flames,
 	std::vector<std::string>& errors
 ) {
 	std::vector<Standing> all;
 	for (const PlacedDecor& d : region.text.decor) {
 		const DecorRow& row = *tables.decorRow(d.id); // loadRegion checked the id
+		const float y = region.heightAt(d.x, d.z);
 		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors))
-			all.push_back({s, d.x, region.heightAt(d.x, d.z), d.z, d.yawDeg});
+			all.push_back({s, d.x, y, d.z, d.yawDeg});
+		if (const std::optional<Flame> f = flameOf(row, d.x, y, d.z, d.yawDeg, d.line))
+			flames.push_back(*f);
 	}
 	constexpr float GOLDEN_ANGLE = 2.39996f;
 	for (const PlacedMonster& m : region.text.monsters) {
@@ -160,11 +199,12 @@ std::vector<Standing> placeOutdoors(
 	return all;
 }
 
-// The indoor map's decor where its lines put them (plan map-indoor).
+// The indoor map's decor where its lines put them, and their flames (plan map-indoor).
 std::vector<Standing> placeIndoors(
 	const IndoorMap& map,
 	const Tables& tables,
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
+	std::vector<Flame>& flames,
 	std::vector<std::string>& errors
 ) {
 	std::vector<Standing> all;
@@ -172,6 +212,8 @@ std::vector<Standing> placeIndoors(
 		const DecorRow& row = *tables.decorRow(d.id); // loadIndoor checked the id
 		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors))
 			all.push_back({s, d.x, d.y, d.z, d.yawDeg});
+		if (const std::optional<Flame> f = flameOf(row, d.x, d.y, d.z, d.yawDeg, d.line))
+			flames.push_back(*f);
 	}
 	return all;
 }
@@ -188,7 +230,13 @@ float eyeY(const World& world, const Camera& cam) {
 }
 
 // Daylight until plan outdoor-lighting: a bright ambient, a far point light as the sun, haze into the sky.
-void lightOutdoors(const Region& region) {
+// The flames' lights, a little above and in front of each.
+void addFlameLights(const std::vector<Flame>& flames) {
+	for (const Flame& f : flames)
+		Lighting::add(f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed);
+}
+
+void lightOutdoors(const Region& region, const std::vector<Flame>& flames) {
 	Lighting::Atmosphere air;
 	air.ambient[0] = 0.36f, air.ambient[1] = 0.39f, air.ambient[2] = 0.45f;
 	air.fog[0] = SKY[0], air.fog[1] = SKY[1], air.fog[2] = SKY[2];
@@ -204,36 +252,45 @@ void lightOutdoors(const Region& region) {
 		SUN,
 		0
 	); // north-west, 35 degrees up
+	addFlameLights(flames);
 	Lighting::commit();
 }
 
-// The map's ambient and its lights, the nearest to the eye first (Lighting keeps MAX_LIGHTS of them).
-void lightIndoors(const IndoorMap& map, const Camera& cam, float eye) {
+// The map's ambient, its lights and its flames', the nearest to the eye first (Lighting keeps MAX_LIGHTS of them).
+void lightIndoors(const IndoorMap& map, const std::vector<Flame>& flames, const Camera& cam, float eye) {
 	Lighting::Atmosphere air;
 	air.ambient[0] = air.ambient[1] = air.ambient[2] = map.ambient;
 	Lighting::setAtmosphere(air);
 	Lighting::begin();
-	std::vector<const IndoorLight*> near;
-	near.reserve(map.lights.size());
+	struct Source {
+		float x, y, z;
+		Lighting::LightDef def;
+		std::uint32_t seed;
+	};
+	std::vector<Source> near;
+	near.reserve(map.lights.size() + flames.size());
 	for (const IndoorLight& l : map.lights)
-		near.push_back(&l);
-	auto distance2 = [&](const IndoorLight* l) {
-		const float dx = l->x - cam.x, dy = l->y - eye, dz = l->z - cam.z;
+		near.push_back({l.x, l.y, l.z, {l.r, l.g, l.b, l.radius, l.flicker, 0.f}, static_cast<std::uint32_t>(l.line)});
+	for (const Flame& f : flames)
+		near.push_back({f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed});
+	auto distance2 = [&](const Source& l) {
+		const float dx = l.x - cam.x, dy = l.y - eye, dz = l.z - cam.z;
 		return dx * dx + dy * dy + dz * dz;
 	};
 	std::ranges::sort(near, {}, distance2);
-	for (const IndoorLight* l : near)
-		Lighting::add(
-			l->x,
-			l->y,
-			l->z,
-			{l->r, l->g, l->b, l->radius, l->flicker, 0.f},
-			static_cast<std::uint32_t>(l->line)
-		);
+	for (const Source& l : near)
+		Lighting::add(l.x, l.y, l.z, l.def, l.seed);
 	Lighting::commit();
 }
 
-void DrawScene(World& world, const Camera& cam, std::vector<Standing>& standing, int width, int height) {
+void DrawScene(
+	World& world,
+	const Camera& cam,
+	std::vector<Standing>& standing,
+	const std::vector<Flame>& flames,
+	int width,
+	int height
+) {
 	glViewport(0, 0, width, height);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	gProj.load(Mat4::perspective(70.0, static_cast<double>(width) / static_cast<double>(height), Z_NEAR, Z_FAR));
@@ -245,10 +302,10 @@ void DrawScene(World& world, const Camera& cam, std::vector<Standing>& standing,
 
 	auto* outdoors = std::get_if<Outdoors>(&world);
 	if (auto* indoors = std::get_if<Indoors>(&world)) {
-		lightIndoors(indoors->map, cam, eye);
+		lightIndoors(indoors->map, flames, cam, eye);
 		indoors->view->draw();
 	} else if (outdoors != nullptr) {
-		lightOutdoors(outdoors->region);
+		lightOutdoors(outdoors->region, flames);
 		outdoors->view->draw();
 	}
 	Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
@@ -263,6 +320,8 @@ void DrawScene(World& world, const Camera& cam, std::vector<Standing>& standing,
 	}
 	if (outdoors != nullptr)
 		outdoors->view->drawWater();
+	for (const Flame& f : flames) // after everything opaque: the sprites do not write depth
+		Fire::draw(fireOf(f.kind), f.x, f.y, f.z, f.seed);
 	Lighting::end();
 }
 
@@ -490,14 +549,15 @@ int main(int argc, char* argv[]) {
 
 	std::map<std::string, std::unique_ptr<Shared>> models;
 	std::vector<Standing> standing;
+	std::vector<Flame> flames;
 	if (indoors != nullptr) {
 		indoors->view = std::make_unique<IndoorView>();
 		indoors->view->build(indoors->map, tables);
-		standing = placeIndoors(indoors->map, tables, models, errors);
+		standing = placeIndoors(indoors->map, tables, models, flames, errors);
 	} else if (outdoors != nullptr) {
 		outdoors->view = std::make_unique<TerrainView>();
 		outdoors->view->build(outdoors->region);
-		standing = placeOutdoors(outdoors->region, tables, models, errors);
+		standing = placeOutdoors(outdoors->region, tables, models, flames, errors);
 	}
 	if (!errors.empty()) {
 		window.close();
@@ -533,7 +593,7 @@ int main(int argc, char* argv[]) {
 
 		int w = 0, h = 0;
 		window.pixelSize(w, h);
-		DrawScene(world, cam, standing, w, h);
+		DrawScene(world, cam, standing, flames, w, h);
 		if (!o.shotPath.empty() && ++frame >= o.shotFrames) {
 			const bool ok = WriteShot(o.shotPath, w, h);
 			std::println("{} {}", ok ? "Wrote" : "Failed to write", o.shotPath);
