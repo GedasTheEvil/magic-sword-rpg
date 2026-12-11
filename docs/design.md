@@ -103,6 +103,15 @@ legend in the map file) on a grid of 2 m cells, 256 x 256 per region (512 m squa
 placed things (models, monsters, NPCs, doors, triggers) as text. The surface kind drives the ground texture, the
 footstep sound and walkability (deep water). Regions load whole, no streaming.
 
+**Region details** (plan map-outdoor). The text is `region.map` in the region's directory. x runs east, z south, y up;
+the PNGs' top row is the north edge (z = 0). Height sample (i, j) stands at a cell's north-west corner, (2i, 2j) m;
+past the last row and column the edge's height holds. Surface kinds: grass, dirt, sand, road, rock, lakebed (the
+ground under water); each has a texture and a normal map covering 4 m (`tools/textures/terrain.py`), blended from
+one cell's centre to the next. `start X Z [yaw DEG]` is where `bin/game --map` puts the party without `--at` (yaw 0
+looks north, 90 west). `model NAME` is `media/models/decor/NAME.md3`, in metres; `monster NAME` the model of that
+name in `media/models/monsters/` until the monster table (plan data-tables) names them. A size over 256 cells, a
+surface index without its legend line and a placed thing outside the region are load errors.
+
 **Indoor maps.** Sectors, as Doom and Build: 2D polygons with a floor and a ceiling height (slopes allowed), walls
 between them. Sectors may overlap in plan view when their height ranges do not (a gallery over a hall, a bridge over a
 chasm); two sectors join through a shared edge where their heights meet; intersecting volumes are an error. The game

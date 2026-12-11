@@ -16,8 +16,8 @@ started (port 9876).
 3. Iterate in live Blender (MCP) or headless with `render_sheet.py`; check the motion (`--onion`, `--paths`, `MINZ`,
    `SEAM`, `SLIDE`).
 4. `-- --export`, then `md3_stats.py` and `bin/model-viewer` on the files.
-5. Wire it in: a row in the monster or item table (plan data-tables; until then the bootstrap ring in
-   `src/game/main.cpp`), sounds in `media/sounds/<category>/<name>_{wake,att,die}.wav`, a look in the game.
+5. Wire it in: a row in the monster or item table (plan data-tables; until then `MONSTER_SIZE` in
+   `src/game/main.cpp`; a decor model is placed by a `model` line in a region.map), sounds in `media/sounds/<category>/<name>_{wake,att,die}.wav`, a look in the game.
 6. A monster with a boss: the boss texture on the same UVs (`--boss-texture`, `<NAME>_TEX=<boss>` in review renders).
 7. Notes on the model (clips, frame counts, numbers the engine reads from it) go in the script's docstring, not here;
    add a row to the table below.
@@ -52,7 +52,7 @@ started (port 9876).
   finish_mesh, uv_unwrap, bake_texture, metal, export_files. Model scripts import it (with `importlib.reload` for live iteration).
 * Rebuild all game files of a model: `blender -b --python tools/blender/models/<name>.py -- --export`
   (writes `media/models/<category>/<name>{,_att,_die,...}.md3`, `media/textures/<category>/<name>.png`, saves `tools/blender/models/<name>.blend`;
-  the rig-less `lotus.py`, `ushabti.py`, `mimic_jar.py` and `rings.py` save none).
+  the rig-less `lotus.py`, `ushabti.py`, `mimic_jar.py`, `rings.py` and `trees.py` save none).
   In live Blender (MCP): `exec(open(p).read(), g); g["build"](bake=False)` for quick iteration.
 * `bin/model-viewer <file.md3> [seconds] [options]` (`make model-viewer`, or `make run-model-viewer ARGS="..."`) - check exported files in the real engine.
   Space cycles the model's clips, T its textures (always lit as in the game, a light in front), + / - change the loop speed, left-drag turns the model, Escape quits. Screenshots in the game's renderer (texture
@@ -150,6 +150,7 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `containers.py` | treasure containers: coffer, basket, canopic jars, sealed jar, offering table, coffin (and its cursed texture) | items in metres, the opening clip as shape keys: rigid parts moved per frame (lids, heads, shards), a cloth surface |
 | `props.py` | gateway, ankh, question mark, spikes, teleporter | static props in tile units |
 | `decor.py` | corridor and water decorations, broken statues, torch, coffins, the shrines of the gods (`naos` and a statue per god: Isis, Montu, Ptah, Amun, Serket), the Stargate (ring, track, lit chevron) and its dial device | static, tile units, lighting baked in (the lit chevron unlit) |
+| `trees.py` | outdoor trees: oak (`tree_oak`), pine (`tree_pine`) in `decor/` | static decor in metres at file scale (not normalized), origin at the trunk base; noise-displaced crown blobs, a revolved jagged tier per bough layer; noise node materials in object space |
 | `ladder.py` | ladder pieces | stackable pieces in tile units |
 | `mechanism.py` | key, gate, lever, rock, crack, dart trap (pressure plate, dart holes), wall spikes and their slots, fire vent, sun disc, mirror (stand, mirror, pointer), ring platform, its housing and ring | static, one texture per lock colour |
 

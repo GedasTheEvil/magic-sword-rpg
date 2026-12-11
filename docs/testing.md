@@ -22,12 +22,14 @@ reaches it. A scenario is for what needs the game running (drawing, timing, inpu
 ## Headless shots
 
 `make shot` runs `bin/game --shot tests/out/shot.png` under `xvfb-run` (a few frames, then the last one to the PNG,
-then exit); `make shot OUT=path.png` writes elsewhere. Read the PNG to see the change. `bin/model-viewer ... --shot DIR`
+then exit); `make shot OUT=path.png` writes elsewhere. Read the PNG to see the change. A map from above: `python3 tools/map/render.py content/maps/NAME` writes
+`tmp/map-NAME.png`. `bin/model-viewer ... --shot DIR`
 does the same for one model's frames ([modeling.md](modeling.md#tools)).
 
 ## Play by hand
 
-`./Play` or `bin/game` from the repo root. Keys: W A S D or the arrows move and turn, Q E strafe, the right mouse
+`./Play` or `bin/game` from the repo root: the test region (`content/maps/test-region`); `--map DIR` another region,
+`--at X Z` and `--yaw DEG` a place in it (also with `--shot`). Keys: W A S D or the arrows move and turn, Q E strafe, the right mouse
 button held looks around, Escape quits.
 
 ## Output

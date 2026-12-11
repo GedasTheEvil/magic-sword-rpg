@@ -1,6 +1,6 @@
 # Region generator and terrain editing tool
 
-Status: draft 2026-12-11, size M, needs [map-outdoor](map-outdoor.feature.draft.opus.md) first.
+Status: draft 2026-12-11, size M, needs [map-outdoor](map-outdoor.feature.md) first.
 
 ## Problem
 

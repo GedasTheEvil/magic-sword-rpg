@@ -30,7 +30,7 @@ WarningsAsErrors: ''
 # Paths are absolute. Only the project's own headers: the last directory must be one of ours (or a topic sub-directory
 # of one, src/level/ui/), which leaves out external/stb (reached as src/graphics/../../external/stb/...). clang-tidy 18
 # has no ExcludeHeaderFilterRegex.
-HeaderFilterRegex: '.*/(src/(.*/)?(core|level|sim|render|audio|game|graphics|input|state|test|ui)(/[a-z_]+)?|tools/editor|tools/model-viewer)/[a-z_]+\.h$'
+HeaderFilterRegex: '.*/(src/(.*/)?(core|model|world|level|sim|render|audio|game|graphics|input|state|test|ui)(/[a-z_]+)?|tools/editor|tools/model-viewer)/[a-z_]+\.h$'
 FormatStyle: file
 # Naming: only what the code base follows throughout. Method and function names are mixed (older PascalCase next
 # to newer camelBack) and are not checked.

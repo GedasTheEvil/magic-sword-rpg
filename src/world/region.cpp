@@ -1,0 +1,292 @@
+#include "region.h"
+
+#include "png_grid.h"
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+#include <sstream>
+
+std::optional<SurfaceKind> surfaceKindNamed(std::string_view name) {
+	for (size_t k = 0; k < SURFACE_NAMES.size(); k++)
+		if (name == SURFACE_NAMES[k])
+			return static_cast<SurfaceKind>(k);
+	return std::nullopt;
+}
+
+namespace {
+
+std::string kindList() {
+	std::string list;
+	for (const char* name : SURFACE_NAMES)
+		list += (list.empty() ? "" : ", ") + std::string(name);
+	return list;
+}
+
+// The once-only lines and where they were, for "twice" errors and the missing ones.
+struct Seen {
+	int region = 0, heights = 0, surfaces = 0, water = 0, start = 0;
+};
+
+bool once(int& seenAt, const MapLine& line, MapErrors& errors) {
+	if (seenAt != 0) {
+		errors.add(line.number, "'" + line.words[0] + "' again (first on line " + std::to_string(seenAt) + ")");
+		return false;
+	}
+	seenAt = line.number;
+	return true;
+}
+
+void readSurface(const MapLine& line, RegionText& text, MapErrors& errors) {
+	LineReader r(line, errors, "surface INDEX KIND");
+	const int index = r.integer(1, "index");
+	if (!r.ok())
+		return;
+	const std::optional<SurfaceKind> kind = surfaceKindNamed(r.word(2));
+	if (index < 0 || index > 255)
+		errors.add(line.number, "surface index " + std::to_string(index) + " is not 0 to 255");
+	else if (!kind)
+		errors.add(line.number, "unknown surface kind '" + r.word(2) + "' (" + kindList() + ")");
+	else if (text.legend[static_cast<size_t>(index)])
+		errors.add(line.number, "surface " + std::to_string(index) + " again");
+	else
+		text.legend[static_cast<size_t>(index)] = kind;
+}
+
+void readEdge(const MapLine& line, RegionText& text, MapErrors& errors) {
+	LineReader r(line, errors, "edge SIDE REGION DAYS");
+	const int days = r.integer(3, "days");
+	if (!r.ok())
+		return;
+	const auto side = std::find(SIDE_NAMES.begin(), SIDE_NAMES.end(), r.word(1));
+	if (side == SIDE_NAMES.end()) {
+		errors.add(line.number, "unknown side '" + r.word(1) + "' (north, east, south, west)");
+		return;
+	}
+	RegionEdge& edge = text.edges[static_cast<size_t>(side - SIDE_NAMES.begin())];
+	if (edge.line != 0)
+		errors.add(line.number, "edge " + r.word(1) + " again (first on line " + std::to_string(edge.line) + ")");
+	else if (days < 1)
+		errors.add(line.number, "travel days must be 1 or more");
+	else
+		edge = {r.word(2), days, line.number};
+}
+
+void readMonster(const MapLine& line, RegionText& text, MapErrors& errors) {
+	LineReader r(line, errors, "monster NAME X Z [count N] [radius METRES]");
+	PlacedMonster m{r.word(1), r.number(2, "x"), r.number(3, "z"), 1, 0.f, line.number};
+	m.count = r.optionInteger("count", 1);
+	m.radius = r.optionNumber("radius", 0.f);
+	if (!r.ok())
+		return;
+	if (m.count < 1 || m.radius < 0.f)
+		errors.add(line.number, "count must be 1 or more, radius 0 or more");
+	else
+		text.monsters.push_back(m);
+}
+
+void readDoor(const MapLine& line, RegionText& text, MapErrors& errors) {
+	const bool toMap = line.words.size() > 3 && line.words[3] == "map";
+	LineReader r(line, errors, toMap ? "door X Z map NAME entrance ID" : "door X Z screen ID");
+	RegionDoor door{r.number(1, "x"), r.number(2, "z"), {}, {}, {}, line.number};
+	if (!r.ok())
+		return;
+	if (toMap) {
+		door.map = r.word(4);
+		door.entrance = r.word(6);
+	} else
+		door.screen = r.word(4);
+	text.doors.push_back(door);
+}
+
+} // namespace
+
+RegionText parseRegionText(std::string_view source, MapErrors& errors) {
+	RegionText text;
+	Seen seen;
+	for (const MapLine& line : splitMapLines(source)) {
+		const std::string& keyword = line.words[0];
+		if (keyword == "region") {
+			LineReader r(line, errors, "region NAME");
+			if (r.ok() && once(seen.region, line, errors))
+				text.name = r.word(1);
+		} else if (keyword == "heights") {
+			LineReader r(line, errors, "heights FILE scale METRES base METRES");
+			const float scale = r.number(3, "scale"), base = r.number(5, "base");
+			if (!r.ok() || !once(seen.heights, line, errors))
+				continue;
+			if (scale <= 0.f)
+				errors.add(line.number, "scale must be above 0");
+			text.heightsFile = r.word(1);
+			text.heightScale = scale;
+			text.heightBase = base;
+		} else if (keyword == "surfaces") {
+			LineReader r(line, errors, "surfaces FILE");
+			if (r.ok() && once(seen.surfaces, line, errors))
+				text.surfacesFile = r.word(1);
+		} else if (keyword == "surface")
+			readSurface(line, text, errors);
+		else if (keyword == "water") {
+			LineReader r(line, errors, "water HEIGHT");
+			const float height = r.number(1, "height");
+			if (r.ok() && once(seen.water, line, errors))
+				text.water = height;
+		} else if (keyword == "edge")
+			readEdge(line, text, errors);
+		else if (keyword == "start") {
+			LineReader r(line, errors, "start X Z [yaw DEG]");
+			const RegionStart start{r.number(1, "x"), r.number(2, "z"), r.optionNumber("yaw", 0.f), line.number};
+			if (r.ok() && once(seen.start, line, errors))
+				text.start = start;
+		} else if (keyword == "model") {
+			LineReader r(line, errors, "model NAME X Z [yaw DEG]");
+			const PlacedModel m{r.word(1), r.number(2, "x"), r.number(3, "z"), r.optionNumber("yaw", 0.f), line.number};
+			if (r.ok())
+				text.models.push_back(m);
+		} else if (keyword == "monster")
+			readMonster(line, text, errors);
+		else if (keyword == "door")
+			readDoor(line, text, errors);
+		else
+			errors.add(line.number, "unknown keyword '" + keyword + "'");
+	}
+	if (seen.region == 0)
+		errors.addFile("no 'region NAME' line");
+	if (seen.heights == 0)
+		errors.addFile("no 'heights FILE scale METRES base METRES' line");
+	if (seen.surfaces == 0)
+		errors.addFile("no 'surfaces FILE' line");
+	return text;
+}
+
+float Region::height(int i, int j) const {
+	i = std::clamp(i, 0, width - 1);
+	j = std::clamp(j, 0, depth - 1);
+	return heights[static_cast<size_t>(j) * static_cast<size_t>(width) + static_cast<size_t>(i)];
+}
+
+SurfaceKind Region::surface(int i, int j) const {
+	i = std::clamp(i, 0, width - 1);
+	j = std::clamp(j, 0, depth - 1);
+	return surfaces[static_cast<size_t>(j) * static_cast<size_t>(width) + static_cast<size_t>(i)];
+}
+
+float Region::heightAt(float x, float z) const {
+	const float gx = std::clamp(x / CELL_METRES, 0.f, static_cast<float>(width - 1));
+	const float gz = std::clamp(z / CELL_METRES, 0.f, static_cast<float>(depth - 1));
+	const int i = static_cast<int>(gx), j = static_cast<int>(gz);
+	const float fx = gx - static_cast<float>(i), fz = gz - static_cast<float>(j);
+	const float north = height(i, j) + (height(i + 1, j) - height(i, j)) * fx;
+	const float south = height(i, j + 1) + (height(i + 1, j + 1) - height(i, j + 1)) * fx;
+	return north + (south - north) * fz;
+}
+
+SurfaceKind Region::surfaceAt(float x, float z) const {
+	return surface(static_cast<int>(std::floor(x / CELL_METRES)), static_cast<int>(std::floor(z / CELL_METRES)));
+}
+
+namespace {
+
+void checkInside(const Region& region, float x, float z, int line, const char* what, MapErrors& errors) {
+	if (!region.contains(x, z))
+		errors.add(
+			line,
+			std::string(what) + " outside the region (x 0 to " + std::to_string(static_cast<int>(region.sizeX())) +
+				", z 0 to " + std::to_string(static_cast<int>(region.sizeZ())) + ")"
+		);
+}
+
+} // namespace
+
+void buildRegion(
+	Region& region,
+	const std::vector<std::uint16_t>& greys,
+	int greyWidth,
+	int greyDepth,
+	const std::vector<std::uint8_t>& indices,
+	int indexWidth,
+	int indexDepth,
+	MapErrors& errors
+) {
+	const RegionText& text = region.text;
+	if (greyWidth > MAX_REGION_CELLS || greyDepth > MAX_REGION_CELLS || greyWidth < 2 || greyDepth < 2) {
+		errors.addFile(
+			text.heightsFile + " is " + std::to_string(greyWidth) + " x " + std::to_string(greyDepth) + ", not 2 to " +
+			std::to_string(MAX_REGION_CELLS) + " a side"
+		);
+		return;
+	}
+	if (indexWidth != greyWidth || indexDepth != greyDepth) {
+		errors.addFile(
+			text.surfacesFile + " is " + std::to_string(indexWidth) + " x " + std::to_string(indexDepth) + ", " +
+			text.heightsFile + " " + std::to_string(greyWidth) + " x " + std::to_string(greyDepth) + ": not the same"
+		);
+		return;
+	}
+	region.width = greyWidth;
+	region.depth = greyDepth;
+	region.heights.resize(greys.size());
+	for (size_t c = 0; c < greys.size(); c++)
+		region.heights[c] = text.heightBase + static_cast<float>(greys[c]) * text.heightScale;
+	region.surfaces.assign(indices.size(), SurfaceKind::Grass);
+	std::array<bool, 256> reported{};
+	for (size_t c = 0; c < indices.size(); c++) {
+		const std::optional<SurfaceKind> kind = text.legend[indices[c]];
+		if (kind)
+			region.surfaces[c] = *kind;
+		else if (!reported[indices[c]]) {
+			reported[indices[c]] = true;
+			const auto x = static_cast<int>(c % static_cast<size_t>(greyWidth));
+			const auto y = static_cast<int>(c / static_cast<size_t>(greyWidth));
+			errors.addFile(
+				text.surfacesFile + " uses index " + std::to_string(indices[c]) + " (first at pixel " +
+				std::to_string(x) + ", " + std::to_string(y) + ") without a 'surface " + std::to_string(indices[c]) +
+				" KIND' line"
+			);
+		}
+	}
+	if (text.start)
+		checkInside(region, text.start->x, text.start->z, text.start->line, "the start is", errors);
+	for (const PlacedModel& m : text.models)
+		checkInside(region, m.x, m.z, m.line, ("model " + m.name + " is").c_str(), errors);
+	for (const PlacedMonster& m : text.monsters)
+		checkInside(region, m.x, m.z, m.line, ("monster " + m.name + " is").c_str(), errors);
+	for (const RegionDoor& d : text.doors)
+		checkInside(region, d.x, d.z, d.line, "the door is", errors);
+}
+
+std::optional<Region> loadRegion(const std::string& dir, std::vector<std::string>& errors) {
+	const std::string path = dir + "/region.map";
+	MapErrors fileErrors(path);
+	std::ifstream in(path);
+	if (!in) {
+		errors.push_back("cannot read " + path);
+		return std::nullopt;
+	}
+	std::stringstream source;
+	source << in.rdbuf();
+	Region region;
+	region.text = parseRegionText(source.str(), fileErrors);
+	if (fileErrors.empty()) {
+		const PngGrid<std::uint16_t> greys = readGrey16Png(dir + "/" + region.text.heightsFile);
+		const PngGrid<std::uint8_t> indices = readIndexedPng(dir + "/" + region.text.surfacesFile);
+		if (!greys.error.empty())
+			fileErrors.addFile(greys.error);
+		if (!indices.error.empty())
+			fileErrors.addFile(indices.error);
+		if (fileErrors.empty())
+			buildRegion(
+				region,
+				greys.cells,
+				greys.width,
+				greys.height,
+				indices.cells,
+				indices.width,
+				indices.height,
+				fileErrors
+			);
+	}
+	errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
+	if (!fileErrors.empty())
+		return std::nullopt;
+	return region;
+}

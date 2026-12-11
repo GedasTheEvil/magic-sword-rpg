@@ -7,7 +7,13 @@ gets its row. Terms in [glossary.md](glossary.md).
 
 | Feature | Files |
 |---|---|
-| Game start, window, main loop, first-person camera, the bootstrap scene, `--shot` | `game/main.cpp`, `game/gl_window.*` |
+| Game start, window, main loop, first-person camera, `--map`, `--at`, `--shot`, placed models and monsters drawn | `game/main.cpp`, `game/gl_window.*` |
+| Outdoor region: region.map parser, heightmap and surface map, height and surface lookups (`loadRegion`, `heightAt`) | `world/region.*`, `world/map_lines.*`, `world/png_grid.*` |
+| Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |
+| Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed) | `tools/textures/terrain.py`, `media/textures/terrain/` |
+| Top-down map picture | `tools/map/render.py` |
+| Test region | `content/maps/test-region/` |
+| Trees (decor models) | `tools/blender/models/trees.py`, `media/models/decor/` |
 | MD3 loading, normalization (`Centrify`), frames | `model/md3_mesh.*` |
 | Animation clips, their files and playback (`ModelState`, `ClipFiles`, `AdvancePlayback`, `BlendOf`) | `model/model_info.*` |
 | Drawing a model (`AnimatedModel`: load, compile to a vertex array, show a frame blend) | `render/animated_model.*` |

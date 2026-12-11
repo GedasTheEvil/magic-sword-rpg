@@ -6,7 +6,7 @@
 # For each library NAME and its FILES (.cpp with their matching .h, and header-only .h files):
 #   * quoted includes must be headers of the same library, of a library named before it, or under external/
 #   * no SDL, no Game()
-#   * the libraries named "base", "level" and "sim" have no GL either
+#   * the libraries named "base", "model", "world", "level" and "sim" have no GL either
 # Each library sits on top of the ones named before it (base first): it may include their headers, they not its.
 # Prints one line per violation and exits 1 if there is any.
 set -u
@@ -48,7 +48,7 @@ check_library() {
 			fi
 		done < <(grep -n '^#include "' "$file" | sed 's/^\([0-9]*\):#include "\([^"]*\)".*/\1:\2/')
 		local forbidden='#include <SDL|\bGame\(\)'
-		case "$name" in base | level | sim) forbidden="$forbidden|#include <GL" ;; esac
+		case "$name" in base | model | world | level | sim) forbidden="$forbidden|#include <GL" ;; esac
 		while IFS= read -r hit; do
 			echo "$file:${hit%%:*}: $name library uses ${hit#*:}"
 			errors=$((errors + 1))

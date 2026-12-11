@@ -56,17 +56,18 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
 
 ## Project layout
 
-* `src/` - one directory per library, then the game ([Libraries](#libraries)): `core` (base), `model`, `render`; the
-  game's own `game` (`main`, the window), `audio` (the `Mixer` on SDL3 audio streams, not wired in yet).
+* `src/` - one directory per library, then the game ([Libraries](#libraries)): `core` (base), `model`, `world`,
+  `render`; the game's own `game` (`main`, the window, `terrain_view`: the ground drawn), `audio` (the `Mixer` on SDL3 audio streams, not wired in yet).
 * `bin/` - the game, the tools and the unit test runner (not tracked by git).
 * `build/` - object files and libraries (not tracked by git).
-* `content/` - the game's data (maps, tables, texts), as plans add it.
+* `content/` - the game's data (maps, tables, texts), as plans add it: `maps/<name>/` a region (plan map-outdoor).
 * `media/` - models, textures, sounds, fonts ([Assets](#assets)).
 * `tools/` - model viewer (`model-viewer/`), Blender model scripts (`blender/`), plan bookkeeping (`plan.py`, its tests
   `plan_test.py`, [plans.md](plans.md)), waits (`job.sh`, the wait-loop hook in `hooks/`), the doc-hint hook
   (`hooks/doc_hints.py`: the doc to read before the first change of UI, save code, maps, models), the before-vs-after
   runs on HEAD in `tmp/baseline` (`baseline.sh`), the unit test shards (`unit_shards.sh`), the docs drift check
-  (`docs_check.py`), the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`), `friction_report.py` (what the
+  (`docs_check.py`), the map picture (`map/render.py`, its test `map/render_test.py`), the terrain textures
+  (`textures/terrain.py`), the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`), `friction_report.py` (what the
   checks and rules cost agents, from the Claude Code transcripts), `where.py` (the rows of
   [where-is-x.md](where-is-x.md) for a term), `gl_legacy.py` (the legacy-GL ban), `code_map.py` (includes between
   directories, headers apart from their users, functions nothing calls; a report), `move_src.py` (moves source files
@@ -82,9 +83,10 @@ of the ones above it in the table.
 
 | Library | Sources | Rules | Linked by |
 |---|---|---|---|
-| `build/libbase.a` | `src/core/`: `timer` (the game clock), `logger`, `paths`, `worker_pool.h`, `rng.h`, `rgb.h`, `ui_layout` (the UI's rects without GL) | no GL; every library may include it | everything below |
+| `build/libbase.a` | `src/core/`: `timer` (the game clock), `logger`, `paths`, `worker_pool.h`, `rng.h`, `rgb.h`, `ui_layout` (the UI's rects without GL); stb (PNG and Ogg decoding) | no GL; every library may include it | everything below |
 | `build/libmodel.a` | `src/model/`: `md3_mesh` (the model files), `model_info` (the clips, their playback, frame 0 extents), `render_config.h` | no GL | game, model viewer, unit tests |
-| `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `lighting`, `shadow_maps`, `render_target`, `motion_fx`, `brightness`, `ui_draw`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`); stb, glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
+| `build/libworld.a` | `src/world/`: `region` (outdoor regions: region.map, the heightmap and surface map, height and surface lookups), `map_lines` (the map files' line format, errors by line), `png_grid` (16-bit grey and indexed PNGs as numbers) | no GL | game, unit tests |
+| `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `lighting`, `shadow_maps`, `render_target`, `motion_fx`, `brightness`, `ui_draw`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`); glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
 
 The directory is the library: the makefile picks up `src/<library>/*.cpp` and `*.h` (and one level of topic
 sub-directories), so a new file there is part of it, and `make layers` reads the layer from the path. No library uses
@@ -93,7 +95,7 @@ SDL, and a library file only includes headers of its own library and of the ones
 (`"../core/logger.h"`).
 
 The rules of the game (party, combat, skills, items, maps) go in new GL-free libraries between `model` and `render`
-(`world`, `rules`, `sim`; a row in the makefile and in `make layers` each), so the unit tests and the tools reach them
+(`world` is the first; `rules`, `sim`; a row in the makefile and in `make layers` each), so the unit tests and the tools reach them
 without a window. The drawing of the world stays in the game, reading the sim's state (dungeon-crawl's `sim` and
 `graphics` split, plan sim-library there).
 

@@ -16,7 +16,16 @@ Sections: [World](#world), [Party](#party), [Models](#models), [Tooling](#toolin
 |---|---|---|---|
 | outdoor map | | an open region of the world: heightmap terrain, water, roads and placed models ([design.md](design.md#world)) | |
 | indoor map | | a dungeon, cave, castle or house, entered through a door from an outdoor map ([design.md](design.md#world)) | |
-| metre | | the world's unit: 1 GL unit is 1 metre, Y up | `EYE_HEIGHT` |
+| metre | | the world's unit: 1 GL unit is 1 metre, Y up; x east, z south | `EYE_HEIGHT`, `CELL_METRES` |
+| region | | an outdoor map: `content/maps/<name>/` with `region.map`, a heightmap and a surface map, 256 x 256 cells of 2 m (plan map-outdoor, [design.md](design.md#maps)) | `Region`, `world/region.h` |
+| region.map | | a region's text: one keyword a line (`region`, `heights`, `surfaces`, `surface`, `water`, `edge`, `start`, `model`, `monster`, `door`), `#` comments, metres | `parseRegionText`, `world/map_lines.h` |
+| heightmap | | a region's 16-bit grey PNG: a height sample per cell corner, metres = base + grey x scale | `Region::heights`, `heightAt` |
+| surface map | | a region's indexed PNG: a surface kind per cell through the `surface N kind` legend | `Region::surfaces`, `readIndexedPng` |
+| surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed; drives the ground texture (later footsteps, walking) | `SurfaceKind`, `SURFACE_NAMES` |
+| lakebed | | the surface kind under water | `SurfaceKind::Lakebed` |
+| placed thing | | what a map places by position: a model (decor), a monster group, a door, the start | `PlacedModel`, `PlacedMonster`, `RegionDoor`, `RegionStart` |
+| decor model | | a static model placed on a map (trees), in metres, `media/models/decor/` | `PlacedModel` |
+| chunk | | 32 x 32 cells of terrain drawn as one mesh, a pass per surface kind | `TerrainView`, `game/terrain_view.*` |
 
 ## Party
 
@@ -40,4 +49,3 @@ Sections: [World](#world), [Party](#party), [Models](#models), [Tooling](#toolin
 | draft plan | | an idea for later, `docs/plan/<slug>.<kind>.draft.<model>.md` (`sonet` simple, `opus` complex) ([plans.md](plans.md)) | `docs/plan`, `tools/plan.py` |
 | version | | the game's version in `.version`, pride versioning `PROUD.DEFAULT.SHAME`, `-dev` after it while a plan waits for its play-test ([development.md](development.md#build-and-run)) | `tools/plan.py` |
 | load gate | | the job cap and resource floors every compile, link and tidy goes through | `tools/load_gate.sh` |
-| bootstrap scene | | the first-person test scene of plan engine-bootstrap: a ground grid and a ring of monsters, until maps load | `src/game/main.cpp` |
