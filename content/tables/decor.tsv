@@ -1,0 +1,6 @@
+# Decor (plan data-tables): the models placed in maps (`decor ID X Z` in region.map). model:
+# media/models/decor/<model>.md3, in real metres (no size); texture: default the model's. name: what a look shows.
+# Plan object-collision adds the collision box columns.
+id	name	model	texture
+tree_oak	Oak	tree_oak	
+tree_pine	Pine	tree_pine	

@@ -4,7 +4,7 @@ after writing or changing a map.
     python3 tools/map/render.py content/maps/NAME [-o OUT.png] [--px N] [--no-labels]
 
 Draws the surfaces in their kind's colour, shaded by the heights (light from the north-west), contour lines every
-CONTOUR_METRES (darker every fifth), the water over the ground below its height, and the marks: models (green dots),
+CONTOUR_METRES (darker every fifth), the water over the ground below its height, and the marks: decor (green dots),
 monsters (red, the group's radius as a ring, labelled with name and count), doors (blue squares, labelled with the
 target), the start (a white arrow), the edges' neighbours (written at the side). North is up. Default output:
 tmp/map-<name>.png, N = 4 pixels a cell (2 m).
@@ -38,14 +38,14 @@ FONT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
 
 def parse(text):
     """The lines render needs, as a dict; unknown or broken lines are skipped."""
-    out = {"legend": {}, "models": [], "monsters": [], "doors": [], "edges": {}, "water": None, "start": None}
+    out = {"legend": {}, "decor": [], "monsters": [], "doors": [], "edges": {}, "water": None, "start": None}
     for raw in text.splitlines():
         w = raw.split("#", 1)[0].split()
         if not w:
             continue
         try:
             k = w[0]
-            opts = dict(zip(w[4::2], w[5::2])) if k in ("model", "monster") else {}
+            opts = dict(zip(w[4::2], w[5::2])) if k in ("decor", "monster") else {}
             if k == "heights":
                 out["heights"] = (w[1], float(w[3]), float(w[5]))
             elif k == "surfaces":
@@ -58,8 +58,8 @@ def parse(text):
                 out["start"] = (float(w[1]), float(w[2]), float(w[4]) if len(w) > 4 else 0.0)
             elif k == "edge":
                 out["edges"][w[1]] = (w[2], w[3])
-            elif k == "model":
-                out["models"].append((w[1], float(w[2]), float(w[3])))
+            elif k == "decor":
+                out["decor"].append((w[1], float(w[2]), float(w[3])))
             elif k == "monster":
                 out["monsters"].append((w[1], float(w[2]), float(w[3]), int(opts.get("count", 1)),
                                         float(opts.get("radius", 0))))
@@ -134,7 +134,7 @@ def render(region_dir, px=4, labels=True):
             d.text((x + 1, y + 1), text, font=font, fill=(0, 0, 0))
             d.text((x, y), text, font=font, fill=fill)
 
-    for _, x, z in info["models"]:
+    for _, x, z in info["decor"]:
         r = max(2.0, px * 0.9)
         d.ellipse([x * m - r, z * m - r, x * m + r, z * m + r], fill=(30, 80, 30), outline=(200, 240, 160))
     for name, x, z, count, radius in info["monsters"]:

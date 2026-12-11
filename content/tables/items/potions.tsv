@@ -1,0 +1,8 @@
+# Potions (plan data-tables, design.md Items). One id space over every file in items/.
+# id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
+# size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
+# model's; value: gold. The alchemy columns wait for the mixing rules (design.md, open question 7).
+id	name	picture	model	texture	value
+potion_healing	Healing potion		potion_flask	potion_small_health	25
+potion_might	Potion of might		potion_flask	potion_might	60
+potion_antidote	Antidote		potion_flask	potion_antidote	30

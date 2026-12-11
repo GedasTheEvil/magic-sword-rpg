@@ -72,7 +72,7 @@ void readEdge(const MapLine& line, RegionText& text, MapErrors& errors) {
 }
 
 void readMonster(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "monster NAME X Z [count N] [radius METRES]");
+	LineReader r(line, errors, "monster ID X Z [count N] [radius METRES]");
 	PlacedMonster m{r.word(1), r.number(2, "x"), r.number(3, "z"), 1, 0.f, line.number};
 	m.count = r.optionInteger("count", 1);
 	m.radius = r.optionNumber("radius", 0.f);
@@ -137,11 +137,11 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 			const RegionStart start{r.number(1, "x"), r.number(2, "z"), r.optionNumber("yaw", 0.f), line.number};
 			if (r.ok() && once(seen.start, line, errors))
 				text.start = start;
-		} else if (keyword == "model") {
-			LineReader r(line, errors, "model NAME X Z [yaw DEG]");
-			const PlacedModel m{r.word(1), r.number(2, "x"), r.number(3, "z"), r.optionNumber("yaw", 0.f), line.number};
+		} else if (keyword == "decor") {
+			LineReader r(line, errors, "decor ID X Z [yaw DEG]");
+			const PlacedDecor d{r.word(1), r.number(2, "x"), r.number(3, "z"), r.optionNumber("yaw", 0.f), line.number};
 			if (r.ok())
-				text.models.push_back(m);
+				text.decor.push_back(d);
 		} else if (keyword == "monster")
 			readMonster(line, text, errors);
 		else if (keyword == "door")
@@ -156,6 +156,15 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 	if (seen.surfaces == 0)
 		errors.addFile("no 'surfaces FILE' line");
 	return text;
+}
+
+void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& errors) {
+	for (const PlacedDecor& d : text.decor)
+		if (tables.decorRow(d.id) == nullptr)
+			errors.add(d.line, "unknown decor '" + d.id + "' (not in decor.tsv)");
+	for (const PlacedMonster& m : text.monsters)
+		if (tables.monster(m.id) == nullptr)
+			errors.add(m.line, "unknown monster '" + m.id + "' (not in monsters.tsv)");
 }
 
 float Region::height(int i, int j) const {
@@ -246,15 +255,15 @@ void buildRegion(
 	}
 	if (text.start)
 		checkInside(region, text.start->x, text.start->z, text.start->line, "the start is", errors);
-	for (const PlacedModel& m : text.models)
-		checkInside(region, m.x, m.z, m.line, ("model " + m.name + " is").c_str(), errors);
+	for (const PlacedDecor& d : text.decor)
+		checkInside(region, d.x, d.z, d.line, ("decor " + d.id + " is").c_str(), errors);
 	for (const PlacedMonster& m : text.monsters)
-		checkInside(region, m.x, m.z, m.line, ("monster " + m.name + " is").c_str(), errors);
+		checkInside(region, m.x, m.z, m.line, ("monster " + m.id + " is").c_str(), errors);
 	for (const RegionDoor& d : text.doors)
 		checkInside(region, d.x, d.z, d.line, "the door is", errors);
 }
 
-std::optional<Region> loadRegion(const std::string& dir, std::vector<std::string>& errors) {
+std::optional<Region> loadRegion(const std::string& dir, const Tables& tables, std::vector<std::string>& errors) {
 	const std::string path = dir + "/region.map";
 	MapErrors fileErrors(path);
 	std::ifstream in(path);
@@ -266,6 +275,7 @@ std::optional<Region> loadRegion(const std::string& dir, std::vector<std::string
 	source << in.rdbuf();
 	Region region;
 	region.text = parseRegionText(source.str(), fileErrors);
+	checkRegionIds(region.text, tables, fileErrors);
 	if (fileErrors.empty()) {
 		const PngGrid<std::uint16_t> greys = readGrey16Png(dir + "/" + region.text.heightsFile);
 		const PngGrid<std::uint8_t> indices = readIndexedPng(dir + "/" + region.text.surfacesFile);

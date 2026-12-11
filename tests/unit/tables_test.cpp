@@ -1,0 +1,222 @@
+// The data tables (plan data-tables): monsters and their families, decor, the item kinds in one id space, the
+// enchantments, the shipped tables and the files they name, and region.map's ids against them.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
+#include "../../src/world/region.h"
+#include "../../src/world/tables.h"
+#include <algorithm>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace {
+
+bool anyHas(const std::vector<std::string>& list, const std::string& part) {
+	for (const std::string& s : list)
+		if (s.find(part) != std::string::npos)
+			return true;
+	return false;
+}
+
+const std::string MONSTER_HEAD = "id\tname\tfamily\ttier\tmodel\ttexture\tsize\tclips\thp\tdamage\tresist_fire\n";
+
+std::vector<std::string> monsterErrors(const std::string& rows) {
+	MapErrors errors("m.tsv");
+	parseMonsters(MONSTER_HEAD + rows, errors);
+	return errors.all();
+}
+
+std::vector<std::string> itemErrors(const std::string& text, ItemKind kind) {
+	MapErrors errors("i.tsv");
+	parseItems(text, kind, errors);
+	return errors.all();
+}
+
+} // namespace
+
+TEST_CASE("monsters: a row's cells, the texture defaulting to the model's") {
+	MapErrors errors("m.tsv");
+	const std::vector<MonsterRow> rows = parseMonsters(
+		MONSTER_HEAD + "rat\tRat\trat\t1\trat\t\t1.2\t\t6\t1d3\t\n"
+					   "rat_giant\tGiant rat\trat\t2\trat\trat_giant\t1.8\tcoiled\t16\t1d6\t200\n",
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].texture == "rat");
+	CHECK(rows[0].clips == ClipSet::Monster);
+	CHECK(rows[0].line == 2);
+	CHECK(rows[1].texture == "rat_giant");
+	CHECK(rows[1].size == 1.8f);
+	CHECK(rows[1].clips == ClipSet::Coiled);
+	CHECK(rows[1].damage == Dice{1, 6, 0});
+	CHECK(rows[1].resist[std::to_underlying(Element::Fire)] == MAX_RESIST);
+}
+
+TEST_CASE("monsters: families of three, the base tier named as the family") {
+	CHECK(anyHas(
+		monsterErrors("rat_big\tRat\trat\t1\trat\t\t1\t\t1\t1\t\n"),
+		"m.tsv:2: id: 'rat_big' is tier 1 of family 'rat'"
+	));
+	CHECK(anyHas(
+		monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1\t\nbig_rat\tR\trat\t2\trat\t\t1\t\t1\t1\t\n"),
+		"m.tsv:3: id: 'big_rat' does not start with its family 'rat_'"
+	));
+	CHECK(anyHas(
+		monsterErrors(
+			"rat\tRat\trat\t1\trat\t\t1\t\t1\t1\t\nrat_a\tR\trat\t2\trat\t\t1\t\t1\t1\t\nrat_"
+			"b\tR\trat\t2\trat\t\t1\t\t1\t1\t\n"
+		),
+		"m.tsv:4: tier: family 'rat' has tier 2 on line 3"
+	));
+	CHECK(
+		anyHas(monsterErrors("bat_giant\tB\tbat\t2\tbat\t\t1\t\t1\t1\t\n"), "m.tsv:2: family: 'bat' has no tier 1 row")
+	);
+	CHECK(anyHas(monsterErrors("rat\tRat\trat\t4\trat\t\t1\t\t1\t1\t\n"), "tier: '4' is not 1 to 3"));
+	CHECK(anyHas(
+		monsterErrors("rat\tRat\trat\t1\trat\t\t1\tdancing\t1\t1\t\n"),
+		"clips: 'dancing' is not one of monster,"
+	));
+	CHECK(anyHas(monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1d4-3\t\n"), "damage: can be below 0"));
+	CHECK(anyHas(monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1\t201\n"), "resist_fire: '201' is not 0 to 200"));
+	CHECK(anyHas(
+		monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1\t\nrat\tRat\trat\t1\trat\t\t1\t\t1\t1\t\n"),
+		"m.tsv:3: id: 'rat' again (first on line 2)"
+	));
+}
+
+TEST_CASE("items: weapons, their slots and skills") {
+	MapErrors errors("melee.tsv");
+	const std::vector<ItemRow> rows = parseItems(
+		"id\tname\tmodel\tvalue\tskill\tdamage\ttwo_handed\tdoll_offset\n"
+		"sword\tSword\tsword\t100\tsword\t3d3\t\t\n"
+		"spear\tSpear\t\t30\tspear\t1d10\tyes\t2 -3\n",
+		ItemKind::Melee,
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].picture == "sword"); // the id
+	CHECK(rows[0].texture == "sword"); // the model's
+	CHECK(rows[0].covers == std::vector<Slot>{Slot::MainHand});
+	CHECK(rows[1].model.empty());
+	CHECK(rows[1].twoHanded);
+	CHECK(rows[1].covers == std::vector<Slot>{Slot::MainHand, Slot::OffHand});
+	CHECK(rows[1].dollX == 2);
+	CHECK(rows[1].dollY == -3);
+
+	const std::string head = "id\tname\tskill\tdamage\n";
+	CHECK(anyHas(itemErrors(head + "b\tB\tbow\t1d6\n", ItemKind::Melee), "skill: 'bow' is not one of sword, dagger,"));
+	CHECK(anyHas(itemErrors(head + "b\tB\tsword\t1d6\n", ItemKind::Ranged), "skill: 'sword' is not one of bow, sling"));
+	CHECK(itemErrors(head + "b\tB\tbow\t1d6\n", ItemKind::Ranged).empty());
+	CHECK(anyHas(itemErrors("id\tname\ttexture\nb\tB\tx\n", ItemKind::Misc), "texture: without a model"));
+	CHECK(anyHas(itemErrors("id\tname\tskill\nb\tB\tsword\n", ItemKind::Melee), "no column 'damage'"));
+	CHECK(anyHas(itemErrors("id\tname\tdamage\nb\tB\t1d4\n", ItemKind::Misc), "unknown column 'damage'"));
+}
+
+TEST_CASE("items: armour covers its slots, a shield goes in the off hand") {
+	MapErrors errors("armour.tsv");
+	const std::string head = "id\tname\tslot\tcovers\tskill\tarmour\n";
+	const std::vector<ItemRow> rows = parseItems(
+		head + "mail\tMail\tbody\tbody feet\tchain\t20\nbuckler\tBuckler\toff_hand\t\tshield\t4\n",
+		ItemKind::Armour,
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].covers == std::vector<Slot>{Slot::Body, Slot::Feet});
+	CHECK(rows[0].armour == 20);
+	CHECK(rows[1].slot == Slot::OffHand);
+	CHECK(rows[1].covers == std::vector<Slot>{Slot::OffHand});
+
+	const auto errorsOf = [&head](const std::string& row) { return itemErrors(head + row + "\n", ItemKind::Armour); };
+	CHECK(anyHas(errorsOf("a\tA\tbody\tfeet\tleather\t1"), "covers: does not list the slot 'body'"));
+	CHECK(anyHas(errorsOf("a\tA\tbody\tbody ring\tleather\t1"), "covers: armour does not cover 'ring'"));
+	CHECK(anyHas(errorsOf("a\tA\tbody\tbody feet feet\tleather\t1"), "covers: 'feet' twice"));
+	CHECK(anyHas(errorsOf("a\tA\tbody\tbody tail\tleather\t1"), "covers: 'tail' is not a slot"));
+	CHECK(anyHas(errorsOf("a\tA\tring\t\tleather\t1"), "slot: 'ring' is not one of head, body,"));
+	CHECK(anyHas(errorsOf("a\tA\toff_hand\t\tleather\t1"), "a shield goes in the off hand, and only a shield"));
+	CHECK(anyHas(errorsOf("a\tA\tbody\t\tshield\t1"), "a shield goes in the off hand, and only a shield"));
+	CHECK(
+		anyHas(itemErrors("id\tname\tslot\nr\tR\thead\n", ItemKind::Jewellery), "slot: 'head' is not one of neck, ring")
+	);
+}
+
+TEST_CASE("items: one id space over the kinds") {
+	Tables tables;
+	MapErrors first("melee.tsv"), second("misc.tsv");
+	addItems(tables, parseItems("id\tname\tskill\tdamage\nknife\tKnife\tdagger\t1d3\n", ItemKind::Melee, first), first);
+	addItems(tables, parseItems("id\tname\n\nknife\tKnife\n", ItemKind::Misc, second), second);
+	CHECK(first.empty());
+	CHECK(second.all() == std::vector<std::string>{"misc.tsv:3: id: 'knife' again (first in items/melee.tsv line 2)"});
+	CHECK(tables.items.size() == 1);
+	CHECK(tables.item("knife")->kind == ItemKind::Melee);
+	CHECK(tables.item("spoon") == nullptr);
+}
+
+TEST_CASE("enchantments: groups, effects, amounts and levels") {
+	MapErrors errors("e.tsv");
+	const std::string head = "id\tname\tapplies\teffect\tamount\tlevels\tprice_factor\n";
+	const std::vector<EnchantmentRow> rows = parseEnchantments(
+		head + "of_fire\tof Fire\tweapon\tdamage_fire\t1d6\t2-6\t2\nof_might\tof Might\tany\tmight\t3\t\t\n",
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].effect == Effect::DamageFire);
+	CHECK(rows[0].levelMin == 2);
+	CHECK(rows[0].priceFactor == 2.f);
+	CHECK(rows[1].amount == Dice{0, 0, 3});
+	CHECK(rows[1].levelMax == MAX_TREASURE_LEVEL);
+
+	MapErrors bad("e.tsv");
+	parseEnchantments(head + "of_x\tof X\tworn\tdamage_air\t1d6\t\t\nof_y\tof Y\tall\tluck\t1\t0-3\t\n", bad);
+	CHECK(anyHas(bad.all(), "e.tsv:2: applies: damage_air is a weapon's alone"));
+	CHECK(anyHas(bad.all(), "e.tsv:3: applies: 'all' is not one of weapon, worn, any"));
+	CHECK(anyHas(bad.all(), "e.tsv:3: levels: '0-3' is not a range LO-HI in 1 to 6"));
+}
+
+TEST_CASE("the shipped tables load, and every file they name exists") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	checkTableFiles(*tables, TABLES_DIR, MEDIA_DIR, errors);
+	CHECK(errors.empty());
+	for (const char* id : {"rat", "rat_giant", "rat_plague", "bat", "bat_giant", "bat_vampire"})
+		CHECK_MESSAGE(tables->monster(id) != nullptr, id);
+	CHECK(tables->monster("rat_giant")->size > tables->monster("rat")->size);
+	CHECK(tables->decorRow("tree_oak") != nullptr);
+	for (int k = 0; k < ITEM_KINDS; k++)
+		CHECK_MESSAGE(
+			std::ranges::any_of(tables->items, [k](const ItemRow& i) { return std::to_underlying(i.kind) == k; }),
+			ITEM_KIND_FILES[static_cast<size_t>(k)]
+		);
+	CHECK(tables->enchantments.size() >= 3);
+
+	Tables none;
+	none.monsters.push_back({.id = "ghost", .model = "no_such_model", .texture = "no_such_texture", .line = 4});
+	std::vector<std::string> missing;
+	checkTableFiles(none, "t", MEDIA_DIR, missing);
+	CHECK(anyHas(missing, "t/monsters.tsv:4: model: no file media/models/monsters/no_such_model.md3"));
+	CHECK(anyHas(missing, "t/monsters.tsv:4: model: no file media/models/monsters/no_such_model_att.md3"));
+	CHECK(anyHas(missing, "t/monsters.tsv:4: texture: no file media/textures/monsters/no_such_texture.png"));
+}
+
+TEST_CASE("region.map names decor and monster rows") {
+	Tables tables;
+	tables.decor.push_back({.id = "tree_oak"});
+	tables.monsters.push_back({.id = "rat"});
+	MapErrors errors("r");
+	const RegionText text = parseRegionText(
+		"region r\nheights h.png scale 1 base 0\nsurfaces s.png\n"
+		"decor tree_oak 1 1\ndecor tree_palm 1 1\nmonster rat 1 1\nmonster dragon 1 1\nmodel tree_oak 1 1\n",
+		errors
+	);
+	checkRegionIds(text, tables, errors);
+	const std::vector<std::string> expected = {
+		"r:8: unknown keyword 'model'",
+		"r:5: unknown decor 'tree_palm' (not in decor.tsv)",
+		"r:7: unknown monster 'dragon' (not in monsters.tsv)",
+	};
+	CHECK(errors.all() == expected);
+}

@@ -1,0 +1,13 @@
+# Melee weapons (plan data-tables, design.md Items). One id space over every file in items/.
+# id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
+# size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
+# model's; value: gold. skill: sword, dagger, axe, spear, mace or staff; damage: dice; attack: the to-hit bonus;
+# two_handed: yes takes the off hand too; doll_offset: X Y pixels off the main hand's anchor on the paper doll.
+id	name	picture	model	texture	value	skill	damage	attack	two_handed	doll_offset
+dagger	Dagger		dagger		25	dagger	1d4	1		
+hunting_knife	Hunting knife				15	dagger	1d3	2		
+club	Club		club		5	mace	1d4			
+mace	Mace		mace		50	mace	1d6+1			
+spear	Spear		spear		30	spear	1d10		yes	
+sword	Sword		sword		100	sword	3d3			
+axe	Axe				60	axe	1d9			

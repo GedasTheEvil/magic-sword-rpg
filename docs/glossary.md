@@ -8,7 +8,7 @@ entry: `grep -i '| party ' docs/glossary.md`.
 * A term with more than one meaning says so in its row.
 * New term, or unsure of one: grep here first, add a row when you name a new thing.
 
-Sections: [World](#world), [Party](#party), [Models](#models), [Tooling](#tooling).
+Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), [Tooling](#tooling).
 
 ## World
 
@@ -18,13 +18,13 @@ Sections: [World](#world), [Party](#party), [Models](#models), [Tooling](#toolin
 | indoor map | | a dungeon, cave, castle or house, entered through a door from an outdoor map ([design.md](design.md#world)) | |
 | metre | | the world's unit: 1 GL unit is 1 metre, Y up; x east, z south | `EYE_HEIGHT`, `CELL_METRES` |
 | region | | an outdoor map: `content/maps/<name>/` with `region.map`, a heightmap and a surface map, 256 x 256 cells of 2 m (plan map-outdoor, [design.md](design.md#maps)) | `Region`, `world/region.h` |
-| region.map | | a region's text: one keyword a line (`region`, `heights`, `surfaces`, `surface`, `water`, `edge`, `start`, `model`, `monster`, `door`), `#` comments, metres | `parseRegionText`, `world/map_lines.h` |
+| region.map | | a region's text: one keyword a line (`region`, `heights`, `surfaces`, `surface`, `water`, `edge`, `start`, `decor`, `monster`, `door`), `#` comments, metres; `decor` and `monster` name table rows | `parseRegionText`, `world/map_lines.h` |
 | heightmap | | a region's 16-bit grey PNG: a height sample per cell corner, metres = base + grey x scale | `Region::heights`, `heightAt` |
 | surface map | | a region's indexed PNG: a surface kind per cell through the `surface N kind` legend | `Region::surfaces`, `readIndexedPng` |
 | surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed; drives the ground texture (later footsteps, walking) | `SurfaceKind`, `SURFACE_NAMES` |
 | lakebed | | the surface kind under water | `SurfaceKind::Lakebed` |
-| placed thing | | what a map places by position: a model (decor), a monster group, a door, the start | `PlacedModel`, `PlacedMonster`, `RegionDoor`, `RegionStart` |
-| decor model | | a static model placed on a map (trees), in metres, `media/models/decor/` | `PlacedModel` |
+| placed thing | | what a map places by position: a decor model, a monster group, a door, the start | `PlacedDecor`, `PlacedMonster`, `RegionDoor`, `RegionStart` |
+| decor model | | a static model placed on a map (trees), in metres: a row of `content/tables/decor.tsv` (`tree_oak`), its model in `media/models/decor/` | `DecorRow`, `PlacedDecor` |
 | chunk | | 32 x 32 cells of terrain drawn as one mesh, a pass per surface kind | `TerrainView`, `game/terrain_view.*` |
 
 ## Party
@@ -34,13 +34,29 @@ Sections: [World](#world), [Party](#party), [Models](#models), [Tooling](#toolin
 | party | | the four characters the player leads, in first person ([design.md](design.md#party)) | |
 | turn mode | | combat paused between actions: each character and monster acts in turn; a key switches it on and off ([design.md](design.md#combat)) | |
 
+## Items
+
+| Term | In game | Meaning | Code |
+|---|---|---|---|
+| data table | | a TSV file in `content/tables/`: a header row names the columns, `#` comments, empty cells the defaults; checked at load and by `bin/tablecheck` (plan data-tables) | `world/tsv.h`, `world/tables.h` |
+| item kind | | which items file an item is in: melee, ranged, armour, jewellery, reagents, potions, quest, books, misc; one id space over them | `ItemKind`, `ITEM_KIND_FILES` |
+| slot | | a place on the paper doll: main hand, off hand, ranged, head, body, cloak, belt, hands, feet, neck, six rings | `Slot`, `SLOT_NAMES` |
+| covers | | every slot an item takes, its own first (a two-handed weapon the off hand too, armour with boots `body feet`) | `ItemRow::covers` |
+| paper doll | | the character screen where worn items are drawn at their slot's anchor, MM's way ([design.md](design.md#items)) | `ItemRow::dollX` |
+| inventory picture | | an item's one flat picture, in the grid and on the doll; its grid cells from its pixel size (64 a cell) | `media/textures/inventory/`, `itemCells`, `tools/item_pictures.py` |
+| enchantment | | MM's random bonus on a base item ("Sword of Fire"): applies to weapons, worn items or any | `EnchantmentRow`, `content/tables/enchantments.tsv` |
+| treasure level | | MM's 1 to 6: the range an enchantment rolls at | `MAX_TREASURE_LEVEL` |
+| dice | | `3d4`, `2d6+1` or a plain number, in the tables' damage and amount cells | `Dice`, `parseDice` |
+| unidentified item | Unknown sword | an item not yet identified: "Unknown" and its type (plan unidentified-items) | |
+
 ## Models
 
 | Term | In game | Meaning | Code |
 |---|---|---|---|
 | clip | | one animation of a model, one MD3 file (`<name>_att.md3`: the attack clip) | `ModelState`, `ClipFile` |
 | reference clip | | the first clip of a model's list: required, sets the normalization of every clip (frame 0) | `ModelInfo::reference` |
-| tier | | one of the three strengths of a monster family (base, giant, boss in dungeon-crawl's textures) | |
+| tier | | one of the three strengths of a monster family, 1 to 3, a monsters.tsv row each (base, giant, boss in dungeon-crawl's textures) | `MonsterRow::tier`, `TIERS` |
+| monster family | | MM's three tiers of one creature (`rat`, `rat_giant`, `rat_plague`): tier 1's id is the family's, the others start with it and `_` | `MonsterRow::family` |
 
 ## Tooling
 

@@ -1,0 +1,517 @@
+#include "tables.h"
+
+#include "png_grid.h"
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <set>
+#include <sstream>
+#include <type_traits>
+#include <utility>
+
+const ClipFiles& clipFiles(ClipSet set) {
+	switch (set) {
+	case ClipSet::Monster:
+		return MONSTER_CLIPS;
+	case ClipSet::SandBurrower:
+		return SAND_BURROWER_CLIPS;
+	case ClipSet::Ranged:
+		return RANGED_CLIPS;
+	case ClipSet::Thrower:
+		return THROWER_CLIPS;
+	case ClipSet::Roller:
+		return ROLLER_CLIPS;
+	case ClipSet::Ambush:
+		return AMBUSH_CLIPS;
+	case ClipSet::AmbushHop:
+		return AMBUSH_HOP_CLIPS;
+	case ClipSet::Entombed:
+		return ENTOMBED_CLIPS;
+	case ClipSet::EntombedRanged:
+		return ENTOMBED_RANGED_CLIPS;
+	case ClipSet::Coiled:
+		return COILED_CLIPS;
+	case ClipSet::Floating:
+		return FLOATING_CLIPS;
+	}
+	return MONSTER_CLIPS;
+}
+
+bool weaponOnly(Effect effect) {
+	return effect == Effect::DamageFire || effect == Effect::DamageAir || effect == Effect::DamageWater ||
+		   effect == Effect::DamageEarth;
+}
+
+std::string itemFile(ItemKind kind) {
+	return std::string("items/") + ITEM_KIND_FILES[std::to_underlying(kind)] + ".tsv";
+}
+
+namespace {
+
+template <typename Row> const Row* findRow(const std::vector<Row>& rows, std::string_view id) {
+	const auto it = std::ranges::find(rows, id, &Row::id);
+	return it == rows.end() ? nullptr : &*it;
+}
+
+// Ids unique in one file: the first line of each.
+class IdSet {
+  public:
+	// False (with the error) when the id was seen.
+	bool add(TsvReader& r, const std::string& id) {
+		const auto [it, fresh] = lines.emplace(id, r.line());
+		if (!fresh)
+			r.error("id", "'" + id + "' again (first on line " + std::to_string(it->second) + ")");
+		return fresh;
+	}
+
+  private:
+	std::map<std::string, int> lines;
+};
+
+// --- Monsters ---
+
+constexpr TsvColumn MONSTER_COLUMNS[] = {
+	{"id", true},	 {"name", true}, {"family", true}, {"tier", true},	 {"model", true},
+	{"texture"},	 {"size", true}, {"facing"},	   {"clips"},		 {"hp", true},
+	{"armour"},		 {"attack"},	 {"damage", true}, {"speed"},		 {"xp"},
+	{"resist_fire"}, {"resist_air"}, {"resist_water"}, {"resist_earth"},
+};
+
+// A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
+void checkFamilies(const std::vector<MonsterRow>& rows, MapErrors& errors) {
+	std::map<std::pair<std::string, int>, int> tiers; // (family, tier) -> line
+	for (const MonsterRow& m : rows) {
+		if (m.tier == 1 && m.id != m.family)
+			errors.add(m.line, "id: '" + m.id + "' is tier 1 of family '" + m.family + "': its id is the family's");
+		else if (m.tier > 1 && !m.id.starts_with(m.family + "_"))
+			errors.add(m.line, "id: '" + m.id + "' does not start with its family '" + m.family + "_'");
+		const auto [it, fresh] = tiers.emplace(std::pair{m.family, m.tier}, m.line);
+		if (!fresh)
+			errors.add(
+				m.line,
+				"tier: family '" + m.family + "' has tier " + std::to_string(m.tier) + " on line " +
+					std::to_string(it->second)
+			);
+	}
+	for (const MonsterRow& m : rows)
+		if (m.tier > 1 && !tiers.contains({m.family, 1}))
+			errors.add(m.line, "family: '" + m.family + "' has no tier 1 row");
+}
+
+// --- Items ---
+
+constexpr TsvColumn COMMON[] = {{"id", true}, {"name", true}, {"picture"}, {"model"}, {"texture"}, {"value"}};
+constexpr TsvColumn WEAPON[] = {{"skill", true}, {"damage", true}, {"attack"}, {"doll_offset"}};
+constexpr TsvColumn MELEE[] = {{"two_handed"}};
+constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill", true}, {"armour"}, {"doll_offset"}};
+constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
+constexpr TsvColumn BOOK[] = {{"text", true}, {"spell"}};
+
+std::vector<TsvColumn> itemColumns(ItemKind kind) {
+	std::vector<TsvColumn> columns(std::begin(COMMON), std::end(COMMON));
+	const auto add = [&columns](std::span<const TsvColumn> more) {
+		columns.insert(columns.end(), more.begin(), more.end());
+	};
+	switch (kind) {
+	case ItemKind::Melee:
+		add(WEAPON);
+		add(MELEE);
+		break;
+	case ItemKind::Ranged:
+		add(WEAPON);
+		break;
+	case ItemKind::Armour:
+		add(ARMOUR);
+		break;
+	case ItemKind::Jewellery:
+		add(JEWELLERY);
+		break;
+	case ItemKind::Book:
+		add(BOOK);
+		break;
+	case ItemKind::Reagent:
+	case ItemKind::Potion:
+	case ItemKind::Quest:
+	case ItemKind::Misc:
+		break;
+	}
+	return columns;
+}
+
+// The skills of each kind, and the slots armour and jewellery go in.
+std::vector<Skill> skillsOf(ItemKind kind) {
+	switch (kind) {
+	case ItemKind::Melee:
+		return {Skill::Sword, Skill::Dagger, Skill::Axe, Skill::Spear, Skill::Mace, Skill::Staff};
+	case ItemKind::Ranged:
+		return {Skill::Bow, Skill::Sling};
+	case ItemKind::Armour:
+		return {Skill::Leather, Skill::Chain, Skill::Plate, Skill::Shield};
+	default:
+		return {};
+	}
+}
+
+std::vector<Slot> slotsOf(ItemKind kind) {
+	if (kind == ItemKind::Armour)
+		return {Slot::Head, Slot::Body, Slot::Cloak, Slot::Belt, Slot::Hands, Slot::Feet, Slot::OffHand};
+	if (kind == ItemKind::Jewellery)
+		return {Slot::Neck, Slot::Ring};
+	return {};
+}
+
+template <typename E, size_t N>
+std::optional<E>
+readChoice(TsvReader& r, const char* column, const std::array<const char*, N>& names, const std::vector<E>& allowed) {
+	const int index = r.choice(column, names, -1);
+	if (index < 0)
+		return std::nullopt;
+	const auto value = static_cast<E>(index);
+	if (std::ranges::contains(allowed, value))
+		return value;
+	std::string list;
+	for (E e : allowed)
+		list += (list.empty() ? "" : ", ") + std::string(names[std::to_underlying(e)]);
+	r.error(column, "'" + std::string(r.cell(column)) + "' is not one of " + list);
+	return std::nullopt;
+}
+
+// An armour piece's covers: its own slot and the others it takes (`body feet`), each once, none a hand's or a ring's.
+std::vector<Slot> readCovers(TsvReader& r, Slot slot) {
+	std::vector<Slot> covers{slot};
+	bool own = !r.has("covers");
+	for (const std::string& name : r.ids("covers")) {
+		const auto it = std::ranges::find(SLOT_NAMES, name);
+		if (it == SLOT_NAMES.end()) {
+			r.error("covers", "'" + name + "' is not a slot");
+			continue;
+		}
+		const auto s = static_cast<Slot>(it - SLOT_NAMES.begin());
+		if (s == slot) {
+			own = true;
+			continue;
+		}
+		if (s == Slot::Ring || s == Slot::MainHand || s == Slot::Ranged)
+			r.error("covers", "armour does not cover '" + name + "'");
+		else if (std::ranges::contains(covers, s))
+			r.error("covers", "'" + name + "' twice");
+		else
+			covers.push_back(s);
+	}
+	if (!own)
+		r.error("covers", "does not list the slot '" + std::string(SLOT_NAMES[std::to_underlying(slot)]) + "'");
+	return covers;
+}
+
+void readWorn(TsvReader& r, ItemRow& item) {
+	if (item.kind != ItemKind::Melee && item.kind != ItemKind::Ranged && item.kind != ItemKind::Armour &&
+		item.kind != ItemKind::Jewellery)
+		return;
+	const auto [dx, dy] = r.pair("doll_offset", -256, 256);
+	item.dollX = dx;
+	item.dollY = dy;
+	switch (item.kind) {
+	case ItemKind::Melee:
+	case ItemKind::Ranged:
+		item.skill = readChoice(r, "skill", SKILL_NAMES, skillsOf(item.kind)).value_or(Skill::None);
+		item.damage = r.dice("damage");
+		item.attack = r.integer("attack", -50, 50, 0);
+		if (item.damage.min() < 0)
+			r.error("damage", "can be below 0");
+		if (item.kind == ItemKind::Melee) {
+			item.twoHanded = r.flag("two_handed");
+			item.slot = Slot::MainHand;
+			item.covers = {Slot::MainHand};
+			if (item.twoHanded)
+				item.covers.push_back(Slot::OffHand);
+		} else {
+			item.slot = Slot::Ranged;
+			item.covers = {Slot::Ranged};
+		}
+		break;
+	case ItemKind::Armour:
+		item.slot = readChoice(r, "slot", SLOT_NAMES, slotsOf(item.kind));
+		item.skill = readChoice(r, "skill", SKILL_NAMES, skillsOf(item.kind)).value_or(Skill::None);
+		item.armour = r.integer("armour", 0, 200, 0);
+		if (item.slot) {
+			item.covers = readCovers(r, *item.slot);
+			if ((*item.slot == Slot::OffHand) != (item.skill == Skill::Shield) && item.skill != Skill::None)
+				r.error("skill", "a shield goes in the off hand, and only a shield");
+		}
+		break;
+	case ItemKind::Jewellery:
+		item.slot = readChoice(r, "slot", SLOT_NAMES, slotsOf(item.kind));
+		if (item.slot)
+			item.covers = {*item.slot};
+		break;
+	default:
+		break;
+	}
+}
+
+// --- Enchantments ---
+
+constexpr TsvColumn ENCHANTMENT_COLUMNS[] = {
+	{"id", true},
+	{"name", true},
+	{"applies", true},
+	{"effect", true},
+	{"amount", true},
+	{"levels"},
+	{"price_factor"},
+};
+
+constexpr TsvColumn DECOR_COLUMNS[] = {{"id", true}, {"name", true}, {"model", true}, {"texture"}};
+
+} // namespace
+
+const MonsterRow* Tables::monster(std::string_view id) const { return findRow(monsters, id); }
+const DecorRow* Tables::decorRow(std::string_view id) const { return findRow(decor, id); }
+const ItemRow* Tables::item(std::string_view id) const { return findRow(items, id); }
+const EnchantmentRow* Tables::enchantment(std::string_view id) const { return findRow(enchantments, id); }
+
+std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, MONSTER_COLUMNS, errors);
+	std::vector<MonsterRow> rows;
+	IdSet ids;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		MonsterRow m;
+		m.line = row.line;
+		m.id = r.id("id");
+		m.name = r.text("name");
+		m.family = r.id("family");
+		m.tier = r.integer("tier", 1, TIERS, 1);
+		m.model = r.id("model");
+		m.texture = r.id("texture", m.model);
+		m.size = r.number("size", 0.1f, 30.f, 1.f);
+		m.facingDeg = r.number("facing", -360.f, 360.f, 0.f);
+		m.clips = static_cast<ClipSet>(r.choice("clips", CLIP_SET_NAMES, 0));
+		m.hp = r.integer("hp", 1, 100000, 1);
+		m.armour = r.integer("armour", 0, 500, 0);
+		m.attack = r.integer("attack", 0, 500, 0);
+		m.damage = r.dice("damage");
+		if (m.damage.min() < 0)
+			r.error("damage", "can be below 0");
+		m.speed = r.number("speed", 0.f, 30.f, 0.f);
+		m.xp = r.integer("xp", 0, 1000000, 0);
+		for (size_t e = 0; e < ELEMENT_NAMES.size(); e++)
+			m.resist[e] = r.integer(("resist_" + std::string(ELEMENT_NAMES[e])).c_str(), 0, MAX_RESIST, 0);
+		if (r.rowOk() && ids.add(r, m.id))
+			rows.push_back(std::move(m));
+	}
+	checkFamilies(rows, errors);
+	return rows;
+}
+
+std::vector<DecorRow> parseDecor(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, DECOR_COLUMNS, errors);
+	std::vector<DecorRow> rows;
+	IdSet ids;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		DecorRow d;
+		d.line = row.line;
+		d.id = r.id("id");
+		d.name = r.text("name");
+		d.model = r.id("model");
+		d.texture = r.id("texture", d.model);
+		if (r.rowOk() && ids.add(r, d.id))
+			rows.push_back(std::move(d));
+	}
+	return rows;
+}
+
+std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	const std::vector<TsvColumn> columns = itemColumns(kind);
+	TsvReader r(tsv, columns, errors);
+	std::vector<ItemRow> rows;
+	IdSet ids;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		ItemRow item;
+		item.kind = kind;
+		item.line = row.line;
+		item.id = r.id("id");
+		item.name = r.text("name");
+		item.picture = r.id("picture", item.id);
+		item.model = r.id("model");
+		item.texture = r.id("texture", item.model);
+		if (item.model.empty() && !item.texture.empty())
+			r.error("texture", "without a model");
+		item.value = r.integer("value", 0, 1000000, 0);
+		readWorn(r, item);
+		if (kind == ItemKind::Book) {
+			item.text = r.id("text");
+			item.spell = r.id("spell");
+		}
+		if (r.rowOk() && ids.add(r, item.id))
+			rows.push_back(std::move(item));
+	}
+	return rows;
+}
+
+std::vector<EnchantmentRow> parseEnchantments(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, ENCHANTMENT_COLUMNS, errors);
+	std::vector<EnchantmentRow> rows;
+	IdSet ids;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		EnchantmentRow e;
+		e.line = row.line;
+		e.id = r.id("id");
+		e.name = r.text("name");
+		e.applies = static_cast<Applies>(r.choice("applies", APPLIES_NAMES, 0));
+		e.effect = static_cast<Effect>(r.choice("effect", EFFECT_NAMES, 0));
+		e.amount = r.dice("amount");
+		std::tie(e.levelMin, e.levelMax) = r.range("levels", 1, MAX_TREASURE_LEVEL, {1, MAX_TREASURE_LEVEL});
+		e.priceFactor = r.number("price_factor", 0.f, 100.f, 1.f);
+		if (r.rowOk() && weaponOnly(e.effect) && e.applies != Applies::Weapon)
+			r.error("applies", std::string(EFFECT_NAMES[std::to_underlying(e.effect)]) + " is a weapon's alone");
+		if (r.rowOk() && ids.add(r, e.id))
+			rows.push_back(std::move(e));
+	}
+	return rows;
+}
+
+void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors) {
+	for (ItemRow& item : rows) {
+		if (const ItemRow* first = tables.item(item.id); first != nullptr) {
+			errors.add(
+				item.line,
+				"id: '" + item.id + "' again (first in " + itemFile(first->kind) + " line " +
+					std::to_string(first->line) + ")"
+			);
+			continue;
+		}
+		tables.items.push_back(std::move(item));
+	}
+}
+
+namespace {
+
+// The file's text; none (with the error) when it cannot be read.
+std::optional<std::string> readText(const std::string& path, std::vector<std::string>& errors) {
+	std::ifstream in(path);
+	if (!in) {
+		errors.push_back("cannot read " + path);
+		return std::nullopt;
+	}
+	std::stringstream text;
+	text << in.rdbuf();
+	return text.str();
+}
+
+// Reads one file with `parse(text, errors)`, its errors added to `all`.
+template <typename Parse>
+std::invoke_result_t<Parse, std::string_view, MapErrors&>
+loadFile(const std::string& path, Parse parse, std::vector<std::string>& all) {
+	const std::optional<std::string> text = readText(path, all);
+	if (!text)
+		return {};
+	MapErrors errors(path);
+	auto rows = parse(*text, errors);
+	all.insert(all.end(), errors.all().begin(), errors.all().end());
+	return rows;
+}
+
+} // namespace
+
+std::optional<Tables> loadTables(const std::string& dir, std::vector<std::string>& errors) {
+	const size_t before = errors.size();
+	Tables tables;
+	tables.monsters = loadFile(dir + "/monsters.tsv", parseMonsters, errors);
+	tables.decor = loadFile(dir + "/decor.tsv", parseDecor, errors);
+	tables.enchantments = loadFile(dir + "/enchantments.tsv", parseEnchantments, errors);
+	for (int k = 0; k < ITEM_KINDS; k++) {
+		const auto kind = static_cast<ItemKind>(k);
+		const std::string path = dir + "/" + itemFile(kind);
+		std::vector<ItemRow> rows = loadFile(
+			path,
+			[kind](std::string_view text, MapErrors& e) { return parseItems(text, kind, e); },
+			errors
+		);
+		MapErrors fileErrors(path);
+		addItems(tables, std::move(rows), fileErrors);
+		errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
+	}
+	if (errors.size() != before)
+		return std::nullopt;
+	return tables;
+}
+
+namespace {
+
+void needFile(MapErrors& errors, int line, const char* column, const std::string& path) {
+	if (!std::filesystem::is_regular_file(path))
+		errors.add(line, std::string(column) + ": no file " + path);
+}
+
+void checkPicture(MapErrors& errors, const ItemRow& item, const std::string& mediaDir) {
+	const std::string path = mediaDir + "textures/inventory/" + item.picture + ".png";
+	int width = 0, height = 0;
+	if (!readPngSize(path, width, height)) {
+		errors.add(item.line, "picture: no file " + path);
+		return;
+	}
+	if (itemCells(width) > MAX_ITEM_CELLS || itemCells(height) > MAX_ITEM_CELLS)
+		errors.add(
+			item.line,
+			"picture: " + path + " is " + std::to_string(width) + " x " + std::to_string(height) + " pixels, over " +
+				std::to_string(MAX_ITEM_CELLS) + " cells of " + std::to_string(ITEM_CELL_PIXELS) + " a side"
+		);
+}
+
+void keep(std::vector<std::string>& all, const MapErrors& errors) {
+	all.insert(all.end(), errors.all().begin(), errors.all().end());
+}
+
+} // namespace
+
+void checkTableFiles(
+	const Tables& tables,
+	const std::string& tablesDir,
+	const std::string& mediaDir,
+	std::vector<std::string>& errors
+) {
+	MapErrors monsters(tablesDir + "/monsters.tsv");
+	for (const MonsterRow& m : tables.monsters) {
+		for (const ClipFile& clip : clipFiles(m.clips))
+			if (clip.required)
+				needFile(monsters, m.line, "model", mediaDir + "models/monsters/" + m.model + clip.suffix + ".md3");
+		needFile(monsters, m.line, "texture", mediaDir + "textures/monsters/" + m.texture + ".png");
+	}
+	keep(errors, monsters);
+	MapErrors decor(tablesDir + "/decor.tsv");
+	for (const DecorRow& d : tables.decor) {
+		needFile(decor, d.line, "model", mediaDir + "models/decor/" + d.model + ".md3");
+		needFile(decor, d.line, "texture", mediaDir + "textures/decor/" + d.texture + ".png");
+	}
+	keep(errors, decor);
+	for (int k = 0; k < ITEM_KINDS; k++) {
+		MapErrors items(tablesDir + "/" + itemFile(static_cast<ItemKind>(k)));
+		for (const ItemRow& item : tables.items) {
+			if (std::to_underlying(item.kind) != k)
+				continue;
+			checkPicture(items, item, mediaDir);
+			if (!item.model.empty()) {
+				needFile(items, item.line, "model", mediaDir + "models/items/" + item.model + ".md3");
+				needFile(items, item.line, "texture", mediaDir + "textures/items/" + item.texture + ".png");
+			}
+		}
+		keep(errors, items);
+	}
+}

@@ -99,8 +99,8 @@ TEST_CASE("region.map: every keyword") {
 		"edge north highmoor 2\n"
 		"edge west lowfen 1\n"
 		"start 10 20 yaw 90\n"
-		"model tree_oak 120.5 88.0 yaw 30\n"
-		"model tree_pine 1 2\n"
+		"decor tree_oak 120.5 88.0 yaw 30\n"
+		"decor tree_pine 1 2\n"
 		"monster rat_giant 140 90 count 4 radius 6\n"
 		"monster bat 1 1\n"
 		"door 200 64 screen smithy_riverdale\n"
@@ -124,12 +124,12 @@ TEST_CASE("region.map: every keyword") {
 	REQUIRE(t.start.has_value());
 	CHECK(t.start->x == 10.f);
 	CHECK(t.start->yawDeg == 90.f);
-	REQUIRE(t.models.size() == 2);
-	CHECK(t.models[0].name == "tree_oak");
-	CHECK(t.models[0].x == 120.5f);
-	CHECK(t.models[0].yawDeg == 30.f);
-	CHECK(t.models[0].line == 10);
-	CHECK(t.models[1].yawDeg == 0.f);
+	REQUIRE(t.decor.size() == 2);
+	CHECK(t.decor[0].id == "tree_oak");
+	CHECK(t.decor[0].x == 120.5f);
+	CHECK(t.decor[0].yawDeg == 30.f);
+	CHECK(t.decor[0].line == 10);
+	CHECK(t.decor[1].yawDeg == 0.f);
 	REQUIRE(t.monsters.size() == 2);
 	CHECK(t.monsters[0].count == 4);
 	CHECK(t.monsters[0].radius == 6.f);
@@ -192,14 +192,14 @@ TEST_CASE("a region's grids: greys to metres, indices to surfaces, the lookups")
 TEST_CASE("a region's grids: sizes, legend and placed things checked") {
 	MapErrors errors("r");
 	Region region;
-	region.text = parseRegionText(HEAD + "model oak 7 1\nstart 1 1\nmonster rat 1 -1\ndoor 2 2 screen x\n", errors);
+	region.text = parseRegionText(HEAD + "decor oak 7 1\nstart 1 1\nmonster rat 1 -1\ndoor 2 2 screen x\n", errors);
 	buildRegion(region, {0, 0, 0, 0, 0, 0}, 3, 2, {0, 0, 0, 0, 0, 0}, 2, 3, errors);
 	CHECK(anyHas(errors.all(), "s.png is 2 x 3, h.png 3 x 2: not the same"));
 
 	MapErrors errors2("r");
 	buildRegion(region, {0, 0, 0, 0, 0, 0}, 3, 2, {0, 0, 5, 0, 5, 0}, 3, 2, errors2);
 	CHECK(anyHas(errors2.all(), "uses index 5 (first at pixel 2, 0) without a 'surface 5 KIND' line"));
-	CHECK(anyHas(errors2.all(), "r:5: model oak is outside the region (x 0 to 6, z 0 to 4)"));
+	CHECK(anyHas(errors2.all(), "r:5: decor oak is outside the region (x 0 to 6, z 0 to 4)"));
 	CHECK(anyHas(errors2.all(), "r:7: monster rat is outside"));
 	CHECK(errors2.all().size() == 3); // the start and the door are inside
 
@@ -235,13 +235,15 @@ TEST_CASE("PNG grids: indexed at 8 and 2 bits through every row filter, 16-bit g
 
 TEST_CASE("the test region loads") {
 	std::vector<std::string> errors;
-	const std::optional<Region> region = loadRegion("content/maps/test-region", errors);
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	const std::optional<Region> region = loadRegion("content/maps/test-region", *tables, errors);
 	CHECK(errors.empty());
 	REQUIRE(region.has_value());
 	CHECK(region->width == MAX_REGION_CELLS);
 	CHECK(region->depth == MAX_REGION_CELLS);
 	CHECK(region->text.water.has_value());
-	CHECK_FALSE(region->text.models.empty());
+	CHECK_FALSE(region->text.decor.empty());
 	CHECK_FALSE(region->text.monsters.empty());
 	// The start is on the road, above the water.
 	const RegionStart start = region->text.start.value();
@@ -249,6 +251,6 @@ TEST_CASE("the test region loads") {
 	CHECK(region->heightAt(start.x, start.z) > *region->text.water);
 
 	std::vector<std::string> none;
-	CHECK_FALSE(loadRegion("content/maps/no-such-region", none).has_value());
+	CHECK_FALSE(loadRegion("content/maps/no-such-region", *tables, none).has_value());
 	CHECK(none == std::vector<std::string>{"cannot read content/maps/no-such-region/region.map"});
 }

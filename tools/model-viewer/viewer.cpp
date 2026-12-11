@@ -6,10 +6,12 @@
 //   [seconds]    optional, animation loop duration in seconds (default 5.0).
 // Options:
 //   --yaw <deg> --pitch <deg>  start turned this way (default 20, 0)
-//   --texture <name>        start with this texture, e.g. rat_giant (default the first, see TextureCandidates)
+//   --texture <name>        start with this texture, e.g. rat_giant (default the first, see TextureCandidates); any
+//                           texture of the model's category (media/textures/items/<name>.png for an item)
 //   --shot <dir>            screenshot mode: writes <dir>/<stem>_<frame>.png for the frames and exits, no HUD
 //   --frames 0,4,8|all      the frames for --shot (default all)
 //   --size <w>x<h>          the window size (default 800x600)
+//   --background r,g,b      the clear colour, 0 to 1 each (default 0.15,0.15,0.2; tools/item_pictures.py mattes)
 // Headless shots: xvfb-run -a -s "-screen 0 1280x1024x24" bin/model-viewer <model.md3> --shot <dir> ... (--shot
 // opens the window on X11, so under xvfb-run it stays off a Wayland desktop; an SDL_VIDEO_DRIVER set by the caller
 // wins).
@@ -329,11 +331,14 @@ void DrawStatsPanel() {
 	ui::text(gHintFont, box.x + PAD, y + LINE_H - HINT_H, hint, ui::GOLD_DIM);
 }
 
+// The clear colour (--background): the item pictures key it out, or matte glass from a black and a white shot.
+float gBackground[3] = {0.15f, 0.15f, 0.2f};
+
 // The GL state the frames start from; the projection is set every frame (DrawScene).
 void InitGL() {
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LEQUAL);
-	glClearColor(0.15f, 0.15f, 0.2f, 0.0f);
+	glClearColor(gBackground[0], gBackground[1], gBackground[2], 0.0f);
 	glClearDepth(1.0);
 }
 
@@ -589,6 +594,11 @@ int main(int argc, char* argv[]) {
 					}
 					p = *end == ',' ? end + 1 : end;
 				}
+		} else if (option == "--background") {
+			if (std::sscanf(value, "%f,%f,%f", &gBackground[0], &gBackground[1], &gBackground[2]) != 3) {
+				std::println(stderr, "Invalid --background: {} (e.g. 0,0,0)", value);
+				return 1;
+			}
 		} else if (option == "--size") {
 			if (std::sscanf(value, "%dx%d", &gWinWidth, &gWinHeight) != 2 || gWinWidth <= 0 || gWinHeight <= 0) {
 				std::println(stderr, "Invalid --size: {} (e.g. 800x600)", value);
@@ -648,6 +658,13 @@ int main(int argc, char* argv[]) {
 		auto picked = std::find_if(gTexturePaths.begin(), gTexturePaths.end(), [&](const std::string& path) {
 			return FileStem(path) == texture;
 		});
+		// Any texture of the model's category too: an item table row may put one on a shared model (plan data-tables).
+		const std::string category = std::filesystem::path(modelPath).parent_path().filename().string();
+		const std::string other = MEDIA_DIR "textures/" + category + "/" + texture + ".png";
+		if (picked == gTexturePaths.end() && std::filesystem::is_regular_file(other)) {
+			gTexturePaths.push_back(other);
+			picked = gTexturePaths.end() - 1;
+		}
 		if (picked == gTexturePaths.end()) {
 			std::println(stderr, "No texture {} for this model", texture);
 			return 1;

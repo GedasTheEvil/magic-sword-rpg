@@ -1,6 +1,6 @@
 # Monster, decor, item and enchantment tables with a validator
 
-Status: draft 2026-12-11, size L, needs nothing first. Grilled with the user 2026-12-11: every decision below.
+Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs nothing first. Grilled with the user 2026-12-11: every decision below.
 
 ## Idea
 
@@ -88,9 +88,37 @@ fails `make check` on a bad row (unknown model, missing texture, a stat out of r
 * Docs: design.md (Items, the slots; Maps, the keywords), glossary (item kinds, slots, enchantment, tier, family),
   where-is-x.
 
+## Implemented (2026-12-11)
+
+The implementer's calls, beyond the decisions above:
+
+* Code: `src/world/tsv.*` (reader, `TsvReader` typed cells, `Dice`), `src/world/tables.*` (rows, checks,
+  `loadTables`, `checkTableFiles`); `tools/tablecheck/` (`bin/tablecheck`, in `make check`'s plan stage); the game
+  checks the files too, so a missing model or picture also stops it.
+* Monster resistances: the four elements (`resist_fire`, `_air`, `_water`, `_earth`, 0 to 200, 200 immune); the
+  combat plan adds more if the schools need them. `speed` in metres a second. `facing` in degrees (all 0 for now: the
+  monsters stand at random yaws until AI).
+* Skills: melee sword, dagger, axe, spear, mace, staff; ranged bow (bows and crossbows) and sling (a skill of its own,
+  open for the skills plan); armour leather, chain, plate, shield (a shield is the off hand's, and only it).
+* Enchantment effects: MM's seven attributes, hit and spell points, armour, a resistance and a damage per element
+  (damage a weapon's alone). Levels: MM's treasure levels 1 to 6.
+* Pictures: `media/textures/inventory/<picture>.png` (`picture` column, default the id), 64 pixels a cell, at most 6
+  cells a side; `tools/item_pictures.py` renders them (matted from a black and a white viewer shot, so glass stays
+  see-through; the viewer got `--background` and any category texture for `--texture`). Placeholders (a tile with
+  initials): hunting knife, axe, leather armour, the reagents, the key, the note, the whetstone. The hunting knife and
+  the axe of our own look still need their models (a modelling task).
+* The plague rat's texture: `rat_giant.png` desaturated and tinted (no third rat texture existed).
+* Other reused models: one tier 1 row each with a working name; the mimic family has the cursed chest as tier 2, the
+  mummy family the priest as tier 2.
+* The test region places a giant rat pair, a plague rat and a giant bat next to their base tiers.
+
 ## Play-test
 
-* `bin/game`: the test region looks as before; its monsters come from the table (a giant rat is larger than a rat).
-* Break a cell in `content/tables/items/melee.tsv` (damage `3x4`): `bin/game` refuses to start and names file, line
-  and column; `make check` fails the same way.
-* `tools/table.py show content/tables/items/melee.tsv`: the swords and axes in aligned columns.
+Command: `bin/game --at 143 247 --yaw 280` (the rats).
+
+* The rats in front: rats, darker and larger giant rats, one sickly yellow-green plague rat. The trees and the other
+  monsters stand as before.
+* Break a cell in `content/tables/items/melee.tsv` (the sword's damage `3d3` to `3x4`): `bin/game` refuses to start
+  and prints `content/tables/items/melee.tsv:12: damage: '3x4' is not dice ...`; `bin/tablecheck` the same. Undo it.
+* `python3 tools/table.py show content/tables/items/melee.tsv`: the weapons in aligned columns.
+* Open `content/tables/monsters.tsv` in LibreOffice (tab separated): one row per tier.

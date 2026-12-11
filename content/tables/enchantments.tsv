@@ -1,0 +1,11 @@
+# Enchantments (plan data-tables, design.md Items): MM's random bonuses on a base item ("Sword of Fire"); data only
+# (rolling them: the loot plan; their effects in play: the combat plan). applies: weapon (melee and ranged), worn
+# (armour and jewellery) or any. effect: a closed list (EFFECT_NAMES in src/world/tables.h; damage_* a weapon's
+# alone). amount: a number or dice. levels: the treasure levels it rolls at (1 to 6). price_factor: times the value.
+id	name	applies	effect	amount	levels	price_factor
+of_might	of Might	any	might	1d5	1-4	1.5
+of_health	of Health	any	hit_points	2d5	1-5	1.5
+of_fire	of Fire	weapon	damage_fire	1d6	2-6	2
+of_frost	of Frost	weapon	damage_water	1d6	2-6	2
+of_protection	of Protection	worn	armour	1d4+1	1-4	1.5
+of_fire_ward	of the Fire Ward	worn	resist_fire	2d5+5	2-6	1.5

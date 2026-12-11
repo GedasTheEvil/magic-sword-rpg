@@ -1,6 +1,7 @@
 # The test region (plan map-outdoor): hills in the north-west and north-east, a lake south of the middle, a road from
 # west to east, oaks and pines, a few monsters standing (no AI yet). Hand-made for the tests and the play-test; its
-# PNGs are the source (edit them with tools/map/terrain.py once plan map-tools brings it).
+# PNGs are the source (edit them with tools/map/terrain.py once plan map-tools brings it). The monster and decor ids
+# are rows of content/tables/monsters.tsv and decor.tsv (plan data-tables).
 region test-region
 heights heights.png scale 0.01 base -10
 surfaces surfaces.png
@@ -16,49 +17,52 @@ start 60 254 yaw 280
 edge east test-region 1  # a stand-in neighbour until plan map-links
 
 monster rat 150 245 count 3 radius 5
+monster rat_giant 158 252 count 2 radius 3
+monster rat_plague 164 242
 monster scorpion 260 230 count 2 radius 4
 monster crocodile 311 263
 monster mummy 120 160
 monster bat 330 200 count 2 radius 3
+monster bat_giant 336 206
 
 door 240 240 screen smithy_test
-model tree_oak 131.8 275.8 yaw 11
-model tree_oak 50.8 26.2 yaw 301
-model tree_pine 141.9 130.1 yaw 31
-model tree_oak 488.0 241.0 yaw 346
-model tree_oak 90.8 318.4 yaw 10
-model tree_oak 335.6 50.1 yaw 189
-model tree_pine 297.8 161.6 yaw 128
-model tree_oak 426.8 242.2 yaw 321
-model tree_pine 433.0 355.6 yaw 233
-model tree_oak 452.9 205.6 yaw 152
-model tree_oak 229.0 459.7 yaw 303
-model tree_pine 65.8 83.9 yaw 307
-model tree_oak 122.0 473.8 yaw 163
-model tree_oak 314.5 161.5 yaw 90
-model tree_oak 201.4 184.9 yaw 186
-model tree_oak 294.6 445.0 yaw 94
-model tree_pine 456.6 422.5 yaw 160
-model tree_pine 485.8 335.5 yaw 189
-model tree_pine 424.5 473.4 yaw 304
-model tree_oak 445.2 287.5 yaw 135
-model tree_oak 119.2 410.9 yaw 153
-model tree_pine 421.4 485.2 yaw 193
-model tree_oak 61.6 396.3 yaw 53
-model tree_pine 90.9 158.1 yaw 13
-model tree_pine 381.3 430.2 yaw 291
-model tree_pine 40.8 308.8 yaw 350
-model tree_oak 357.7 175.5 yaw 67
-model tree_oak 480.9 257.5 yaw 158
-model tree_pine 301.9 34.7 yaw 256
-model tree_pine 93.4 39.9 yaw 113
-model tree_pine 427.9 167.5 yaw 334
-model tree_pine 470.6 441.4 yaw 137
-model tree_oak 197.6 236.4 yaw 122
-model tree_oak 462.1 258.3 yaw 167
-model tree_pine 358.5 131.7 yaw 95
-model tree_oak 161.5 479.6 yaw 347
-model tree_oak 277.8 25.4 yaw 222
-model tree_oak 292.6 29.4 yaw 332
-model tree_oak 317.1 48.2 yaw 357
-model tree_oak 185.7 352.3 yaw 49
+decor tree_oak 131.8 275.8 yaw 11
+decor tree_oak 50.8 26.2 yaw 301
+decor tree_pine 141.9 130.1 yaw 31
+decor tree_oak 488.0 241.0 yaw 346
+decor tree_oak 90.8 318.4 yaw 10
+decor tree_oak 335.6 50.1 yaw 189
+decor tree_pine 297.8 161.6 yaw 128
+decor tree_oak 426.8 242.2 yaw 321
+decor tree_pine 433.0 355.6 yaw 233
+decor tree_oak 452.9 205.6 yaw 152
+decor tree_oak 229.0 459.7 yaw 303
+decor tree_pine 65.8 83.9 yaw 307
+decor tree_oak 122.0 473.8 yaw 163
+decor tree_oak 314.5 161.5 yaw 90
+decor tree_oak 201.4 184.9 yaw 186
+decor tree_oak 294.6 445.0 yaw 94
+decor tree_pine 456.6 422.5 yaw 160
+decor tree_pine 485.8 335.5 yaw 189
+decor tree_pine 424.5 473.4 yaw 304
+decor tree_oak 445.2 287.5 yaw 135
+decor tree_oak 119.2 410.9 yaw 153
+decor tree_pine 421.4 485.2 yaw 193
+decor tree_oak 61.6 396.3 yaw 53
+decor tree_pine 90.9 158.1 yaw 13
+decor tree_pine 381.3 430.2 yaw 291
+decor tree_pine 40.8 308.8 yaw 350
+decor tree_oak 357.7 175.5 yaw 67
+decor tree_oak 480.9 257.5 yaw 158
+decor tree_pine 301.9 34.7 yaw 256
+decor tree_pine 93.4 39.9 yaw 113
+decor tree_pine 427.9 167.5 yaw 334
+decor tree_pine 470.6 441.4 yaw 137
+decor tree_oak 197.6 236.4 yaw 122
+decor tree_oak 462.1 258.3 yaw 167
+decor tree_pine 358.5 131.7 yaw 95
+decor tree_oak 161.5 479.6 yaw 347
+decor tree_oak 277.8 25.4 yaw 222
+decor tree_oak 292.6 29.4 yaw 332
+decor tree_oak 317.1 48.2 yaw 357
+decor tree_oak 185.7 352.3 yaw 49

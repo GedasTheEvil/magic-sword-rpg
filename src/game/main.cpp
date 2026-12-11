@@ -4,6 +4,7 @@
 //
 // Usage: bin/game [--map content/maps/NAME] [--at X Z] [--yaw DEG] [--shot FILE.png] [--frames N] [--size WxH]
 //   --map DIR        the region to show (default content/maps/test-region); its errors are printed and the game ends
+// The tables (content/tables, plan data-tables) load first: on any error in them the game prints them all and ends.
 //   --at X Z         where to stand, metres from the north-west corner (default: the region's `start` line)
 //   --yaw DEG        the way to look, 0 north, 90 west (default: the start's)
 //   --shot FILE.png  draws N frames (default 3), writes the last one to FILE.png and exits (headless check, see
@@ -22,6 +23,7 @@
 #include "../render/lighting.h"
 #include "../render/textures.h"
 #include "../world/region.h"
+#include "../world/tables.h"
 #include "../../external/stb/stb_image_write.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
@@ -57,45 +59,33 @@ struct Camera {
 	float pitchDeg = 0.f;
 };
 
-// A model file with its texture, loaded once and drawn wherever it stands.
+// A model file with one texture, loaded once and drawn wherever it stands.
 struct Shared {
 	std::unique_ptr<AnimatedModel> model;
 	Texture texture;
-	float scale = 1.f; // a monster's size (its model is unit size); a decor model is in metres
 };
 
 // One placed model or monster: which one, where, its own animation playback.
 struct Standing {
 	Shared* shared = nullptr;
 	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
+	float scale = 1.f; // a monster's size (its model is unit size); a decor model is in metres
 	AnimPlayback playback{};
 };
 
-// The monsters' sizes in metres (their largest dimension: Centrify makes it 1) until the monster table (plan
-// data-tables); 1 m for the others.
-const std::map<std::string, float> MONSTER_SIZE = {
-	{"rat", 1.2f},
-	{"bat", 1.2f},
-	{"scorpion", 1.5f},
-	{"cobra", 2.f},
-	{"crocodile", 3.5f},
-	{"mummy", 1.8f},
-	{"anubis", 2.4f},
-	{"hippo", 3.5f},
-};
-
-// Loads media/models/<dir>/<name>.md3 and its texture once. Null, with the error added, without the file.
+// Loads media/models/<dir>/<model>.md3 with media/textures/<dir>/<texture>.png once per pair. Null, with the error
+// added, without the model file.
 Shared* loadShared(
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
 	const std::string& dir,
-	const std::string& name,
-	bool monster,
+	const std::string& model,
+	const std::string& texture,
 	std::vector<std::string>& errors
 ) {
-	const std::string key = dir + "/" + name;
+	const std::string key = dir + "/" + model + "/" + texture;
 	if (auto it = cache.find(key); it != cache.end())
 		return it->second.get();
-	const std::string path = MEDIA_DIR "models/" + key + ".md3";
+	const std::string path = MEDIA_DIR "models/" + dir + "/" + model + ".md3";
 	auto shared = std::make_unique<Shared>();
 	shared->model = std::make_unique<AnimatedModel>();
 	if (!std::filesystem::exists(path) || shared->model->Load(path.c_str()) == 0) {
@@ -103,38 +93,41 @@ Shared* loadShared(
 		cache[key] = nullptr;
 		return nullptr;
 	}
-	shared->texture.LoadPNG((MEDIA_DIR "textures/" + key + ".png").c_str());
+	shared->texture.LoadPNG((MEDIA_DIR "textures/" + dir + "/" + texture + ".png").c_str());
 	shared->model->BindTexture(shared->texture.ID());
-	if (monster) {
+	if (dir == "monsters")
 		shared->model->Centrify();
-		const auto h = MONSTER_SIZE.find(name);
-		shared->scale = h != MONSTER_SIZE.end() ? h->second : 1.f;
-	}
 	shared->model->Compile();
 	cache[key] = std::move(shared);
 	return cache[key].get();
 }
 
-// The region's models and monsters on its ground. A group of monsters spreads over its radius (a sunflower spiral).
+// The region's decor and monsters on its ground, as their table rows draw them (plan data-tables). A group of
+// monsters spreads over its radius (a sunflower spiral).
 std::vector<Standing> placeAll(
 	const Region& region,
+	const Tables& tables,
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
 	std::vector<std::string>& errors
 ) {
 	std::vector<Standing> all;
-	for (const PlacedModel& m : region.text.models)
-		if (Shared* s = loadShared(cache, "decor", m.name, false, errors))
-			all.push_back({s, m.x, region.heightAt(m.x, m.z), m.z, m.yawDeg});
+	for (const PlacedDecor& d : region.text.decor) {
+		const DecorRow& row = *tables.decorRow(d.id); // loadRegion checked the id
+		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors))
+			all.push_back({s, d.x, region.heightAt(d.x, d.z), d.z, d.yawDeg});
+	}
 	constexpr float GOLDEN_ANGLE = 2.39996f;
 	for (const PlacedMonster& m : region.text.monsters) {
-		Shared* s = loadShared(cache, "monsters", m.name, true, errors);
+		const MonsterRow& row = *tables.monster(m.id);
+		Shared* s = loadShared(cache, "monsters", row.model, row.texture, errors);
 		for (int i = 0; s != nullptr && i < m.count; i++) {
 			const float r = m.count == 1
 								? 0.f
 								: m.radius * std::sqrt((static_cast<float>(i) + 0.5f) / static_cast<float>(m.count));
 			const float a = GOLDEN_ANGLE * static_cast<float>(i);
 			const float x = m.x + r * std::cos(a), z = m.z + r * std::sin(a);
-			Standing st{s, x, region.heightAt(x, z), z, static_cast<float>((m.line * 97 + i * 61) % 360)};
+			const float yaw = static_cast<float>((m.line * 97 + i * 61) % 360) + row.facingDeg;
+			Standing st{s, x, region.heightAt(x, z), z, yaw, row.size};
 			st.playback.frame = static_cast<float>(i * 3);
 			all.push_back(st);
 		}
@@ -190,7 +183,7 @@ void DrawScene(
 		gMv.push();
 		gMv.translate(s.x, s.y, s.z);
 		gMv.rotate(s.yawDeg, 0.f, 1.f, 0.f);
-		gMv.scale(s.shared->scale, s.shared->scale, s.shared->scale);
+		gMv.scale(s.scale, s.scale, s.scale);
 		s.shared->model->Advance(s.playback);
 		s.shared->model->Show(s.playback);
 		gMv.pop();
@@ -311,8 +304,16 @@ int main(int argc, char* argv[]) {
 	Options o;
 	if (!ParseOptions(argc, argv, o))
 		return 1;
+	// The tables first (plan data-tables): the game refuses to start on any error in them, printing them all.
 	std::vector<std::string> errors;
-	std::optional<Region> region = loadRegion(o.map, errors);
+	const std::optional<Tables> loaded = loadTables(TABLES_DIR, errors);
+	if (!loaded)
+		return printErrors(errors);
+	const Tables& tables = *loaded;
+	checkTableFiles(tables, TABLES_DIR, MEDIA_DIR, errors);
+	if (!errors.empty())
+		return printErrors(errors);
+	std::optional<Region> region = loadRegion(o.map, tables, errors);
 	if (!region)
 		return printErrors(errors);
 	if (!region->contains(o.atX.value_or(0.f), o.atZ.value_or(0.f))) {
@@ -339,7 +340,7 @@ int main(int argc, char* argv[]) {
 	auto terrain = std::make_unique<TerrainView>();
 	terrain->build(*region);
 	std::map<std::string, std::unique_ptr<Shared>> models;
-	std::vector<Standing> standing = placeAll(*region, models, errors);
+	std::vector<Standing> standing = placeAll(*region, tables, models, errors);
 	if (!errors.empty()) {
 		window.close();
 		SDL_Quit();

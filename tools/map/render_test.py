@@ -21,7 +21,7 @@ surface 0 grass
 surface 1 lakebed
 water 0
 start 4 4 yaw 90
-model tree_oak 12 4
+decor tree_oak 12 4
 monster rat 4 12 count 3 radius 2
 door 12 12 screen inn
 edge east far 2

@@ -1,0 +1,6 @@
+# Books, letters and notes (plan data-tables, design.md Items). One id space over every file in items/.
+# id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
+# size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
+# model's; value: gold. text: the text id; spell: the spell a spell book teaches.
+id	name	picture	model	texture	value	text	spell
+note_herb_woman	Herb woman's note					note_herb_woman	

@@ -158,3 +158,8 @@ PngGrid<std::uint8_t> readIndexedPng(const std::string& path) {
 	}
 	return grid;
 }
+
+bool readPngSize(const std::string& path, int& width, int& height) {
+	int components = 0;
+	return stbi_info(path.c_str(), &width, &height, &components) != 0;
+}

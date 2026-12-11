@@ -1,0 +1,252 @@
+#ifndef TABLES_H
+#define TABLES_H
+
+#include "map_lines.h"
+#include "tsv.h"
+#include "../core/paths.h"
+#include "../model/model_info.h"
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+// The game's data tables (plan data-tables, design.md Items and Monsters): TSV files in content/tables/ (tsv.h) read
+// into typed rows, every cell checked at load. Ids are fixed once a map or another table names them; names may change.
+//
+//   monsters.tsv       one row per tier of a family (rat, rat_giant, rat_plague)
+//   decor.tsv          the models placed in maps (trees, rocks)
+//   items/<kind>.tsv   a file per item kind, one id space over all of them
+//   enchantments.tsv   the random bonuses on a base item ("of Fire")
+//
+// The files the rows name (models, textures, pictures) are checked by checkTableFiles, which bin/tablecheck and the
+// game run.
+
+constexpr const char* TABLES_DIR = CONTENT_DIR "tables";
+
+// --- Monsters ---
+
+// The clip lists of model_info.h a monster model has, by name.
+enum class ClipSet : std::uint8_t {
+	Monster,
+	SandBurrower,
+	Ranged,
+	Thrower,
+	Roller,
+	Ambush,
+	AmbushHop,
+	Entombed,
+	EntombedRanged,
+	Coiled,
+	Floating
+};
+constexpr std::array<const char*, 11> CLIP_SET_NAMES = {
+	"monster",
+	"sand_burrower",
+	"ranged",
+	"thrower",
+	"roller",
+	"ambush",
+	"ambush_hop",
+	"entombed",
+	"entombed_ranged",
+	"coiled",
+	"floating"
+};
+const ClipFiles& clipFiles(ClipSet set);
+
+// The elements a monster resists (a column each, `resist_fire`...); the combat plan gives them meaning.
+enum class Element : std::uint8_t { Fire, Air, Water, Earth };
+constexpr std::array<const char*, 4> ELEMENT_NAMES = {"fire", "air", "water", "earth"};
+constexpr int MAX_RESIST = 200; // MM's: 200 is immune
+
+constexpr int TIERS = 3; // MM's families of three: base, stronger, strongest
+
+struct MonsterRow {
+	std::string id, name;
+	std::string family; // the base tier's id; the others start with it and `_`
+	int tier = 1; // 1 to TIERS; tier 1's id is the family
+	std::string model; // media/models/monsters/<model>.md3 and its clips
+	std::string texture; // media/textures/monsters/<texture>.png; default: the model's
+	float size = 1.f; // the largest dimension, metres (the model is drawn unit size, then scaled)
+	float facingDeg = 0.f; // turns the model to look forward (anticlockwise from above)
+	ClipSet clips = ClipSet::Monster;
+	// Combat numbers as MM's, data until the combat plan gives them meaning.
+	int hp = 1, armour = 0, attack = 0;
+	Dice damage;
+	float speed = 0.f; // metres a second
+	int xp = 0;
+	std::array<int, 4> resist{}; // by Element, 0 to MAX_RESIST
+	int line = 0;
+};
+
+// --- Decor ---
+
+struct DecorRow {
+	std::string id, name; // name: what a look shows ("Oak")
+	std::string model; // media/models/decor/<model>.md3, in metres
+	std::string texture; // media/textures/decor/<texture>.png; default: the model's
+	int line = 0;
+};
+
+// --- Items ---
+
+enum class ItemKind : std::uint8_t { Melee, Ranged, Armour, Jewellery, Reagent, Potion, Quest, Book, Misc };
+constexpr int ITEM_KINDS = 9;
+// The files in content/tables/items/, by ItemKind.
+constexpr std::array<const char*, ITEM_KINDS> ITEM_KIND_FILES =
+	{"melee", "ranged", "armour", "jewellery", "reagents", "potions", "quest", "books", "misc"};
+
+// The paper doll's slots (MM7's). A two-handed weapon covers the off hand too; a ring goes in any of RING_SLOTS.
+enum class Slot : std::uint8_t { MainHand, OffHand, Ranged, Head, Body, Cloak, Belt, Hands, Feet, Neck, Ring };
+constexpr std::array<const char*, 11> SLOT_NAMES =
+	{"main_hand", "off_hand", "ranged", "head", "body", "cloak", "belt", "hands", "feet", "neck", "ring"};
+constexpr int RING_SLOTS = 6;
+
+// The skill an item is used with (weapons) or its type (armour). Any rank uses it (plan item-skill-ranks may add one).
+enum class Skill : std::uint8_t {
+	None,
+	Sword,
+	Dagger,
+	Axe,
+	Spear,
+	Mace,
+	Staff,
+	Bow,
+	Sling,
+	Leather,
+	Chain,
+	Plate,
+	Shield
+};
+constexpr std::array<const char*, 13> SKILL_NAMES =
+	{"", "sword", "dagger", "axe", "spear", "mace", "staff", "bow", "sling", "leather", "chain", "plate", "shield"};
+
+// An inventory picture's grid cells come from its pixel size: ITEM_CELL_PIXELS a cell, rounded up.
+constexpr int ITEM_CELL_PIXELS = 64;
+constexpr int MAX_ITEM_CELLS = 6; // a side
+[[nodiscard]] constexpr int itemCells(int pixels) { return (pixels + ITEM_CELL_PIXELS - 1) / ITEM_CELL_PIXELS; }
+
+struct ItemRow {
+	std::string id, name;
+	ItemKind kind = ItemKind::Misc;
+	std::string picture; // media/textures/inventory/<picture>.png, in the grid and on the doll; default: the id
+	std::string model; // media/models/items/<model>.md3 (lying in the world); empty: none yet
+	std::string texture; // media/textures/items/<texture>.png; default: the model's
+	int value = 0; // gold
+	// Worn and wielded items (melee, ranged, armour, jewellery).
+	std::optional<Slot> slot;
+	std::vector<Slot> covers; // every slot it takes, its own first; nothing else goes in them
+	int dollX = 0, dollY = 0; // pixels off its slot's anchor on the paper doll, for one that sits wrong
+	Skill skill = Skill::None;
+	Dice damage; // weapons
+	int attack = 0; // the to-hit bonus, weapons
+	bool twoHanded = false; // melee
+	int armour = 0; // the armour value, armour
+	std::string text; // books: the text id (letters, notes, books)
+	std::string spell; // books: the spell a spell book teaches
+	int line = 0;
+};
+
+// The file of a kind, relative to the tables' directory: `items/melee.tsv`.
+std::string itemFile(ItemKind kind);
+
+// --- Enchantments ---
+
+// The items an enchantment goes on: weapons (melee and ranged), worn items (armour and jewellery) or both.
+enum class Applies : std::uint8_t { Weapon, Worn, Any };
+constexpr std::array<const char*, 3> APPLIES_NAMES = {"weapon", "worn", "any"};
+
+// What an enchantment does (its effects in play: the combat plan). The damage effects are a weapon's alone.
+enum class Effect : std::uint8_t {
+	Might,
+	Intellect,
+	Personality,
+	Endurance,
+	Accuracy,
+	Speed,
+	Luck,
+	HitPoints,
+	SpellPoints,
+	Armour,
+	ResistFire,
+	ResistAir,
+	ResistWater,
+	ResistEarth,
+	DamageFire,
+	DamageAir,
+	DamageWater,
+	DamageEarth
+};
+constexpr std::array<const char*, 18> EFFECT_NAMES = {
+	"might",
+	"intellect",
+	"personality",
+	"endurance",
+	"accuracy",
+	"speed",
+	"luck",
+	"hit_points",
+	"spell_points",
+	"armour",
+	"resist_fire",
+	"resist_air",
+	"resist_water",
+	"resist_earth",
+	"damage_fire",
+	"damage_air",
+	"damage_water",
+	"damage_earth"
+};
+[[nodiscard]] bool weaponOnly(Effect effect);
+
+constexpr int MAX_TREASURE_LEVEL = 6; // MM's treasure levels: the range an enchantment rolls at
+
+struct EnchantmentRow {
+	std::string id, name; // name: the suffix ("of Fire")
+	Applies applies = Applies::Any;
+	Effect effect = Effect::Might;
+	Dice amount; // a number or dice
+	int levelMin = 1, levelMax = MAX_TREASURE_LEVEL;
+	float priceFactor = 1.f; // the item's value times this
+	int line = 0;
+};
+
+// --- The tables ---
+
+struct Tables {
+	std::vector<MonsterRow> monsters;
+	std::vector<DecorRow> decor;
+	std::vector<ItemRow> items;
+	std::vector<EnchantmentRow> enchantments;
+
+	[[nodiscard]] const MonsterRow* monster(std::string_view id) const;
+	[[nodiscard]] const DecorRow* decorRow(std::string_view id) const;
+	[[nodiscard]] const ItemRow* item(std::string_view id) const;
+	[[nodiscard]] const EnchantmentRow* enchantment(std::string_view id) const;
+};
+
+// One file's rows from its text, its errors into `errors` (each table checks its own: ids unique in the file, a
+// family's tiers, a slot's covers, an effect's group).
+std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors);
+std::vector<DecorRow> parseDecor(std::string_view text, MapErrors& errors);
+std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors& errors);
+std::vector<EnchantmentRow> parseEnchantments(std::string_view text, MapErrors& errors);
+
+// Adds one kind's items to `tables`; an id another file already has is an error (one id space over the kinds).
+void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors);
+
+// Loads every table under `dir` (TABLES_DIR); its errors as `dir/items/melee.tsv:12: damage: '3x4' is not dice`.
+std::optional<Tables> loadTables(const std::string& dir, std::vector<std::string>& errors);
+
+// The files the rows name, under `mediaDir` (MEDIA_DIR): models (a monster's required clips too), textures, inventory
+// pictures (their grid size too). A missing one is an error with the row's file and line.
+void checkTableFiles(
+	const Tables& tables,
+	const std::string& tablesDir,
+	const std::string& mediaDir,
+	std::vector<std::string>& errors
+);
+
+#endif

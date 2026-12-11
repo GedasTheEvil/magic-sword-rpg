@@ -96,7 +96,7 @@ surfaces surfaces.png
 surface 0 grass
 water 0.0
 edge north highmoor 2                     # neighbour region, travel days
-model tree_oak 120.5 88.0 yaw 30
+decor tree_oak 120.5 88.0 yaw 30
 monster rat_giant 140 90 count 4 radius 6
 door 200 64 screen smithy_riverdale
 door 310 40 map old_mine entrance south
@@ -112,8 +112,8 @@ the PNGs' top row is the north edge (z = 0). Height sample (i, j) stands at a ce
 past the last row and column the edge's height holds. Surface kinds: grass, dirt, sand, road, rock, lakebed (the
 ground under water); each has a texture and a normal map covering 4 m (`tools/textures/terrain.py`), blended from
 one cell's centre to the next. `start X Z [yaw DEG]` is where `bin/game --map` puts the party without `--at` (yaw 0
-looks north, 90 west). `model NAME` is `media/models/decor/NAME.md3`, in metres; `monster NAME` the model of that
-name in `media/models/monsters/` until the monster table (plan data-tables) names them. A size over 256 cells, a
+looks north, 90 west). `decor ID` is a row of `content/tables/decor.tsv` (its model in metres), `monster ID` a row of
+`monsters.tsv` (its model, texture and size); an unknown id is a load error with its line. A size over 256 cells, a
 surface index without its legend line and a placed thing outside the region are load errors.
 
 **Indoor maps.** Sectors, as Doom and Build: 2D polygons with a floor and a ceiling height (slopes allowed), walls
@@ -166,6 +166,8 @@ uses an item (a rank requirement maybe later: plan item-skill-ranks).
 cells from its pixel size) and on the paper doll, drawn at its slot's anchor. Slots: main hand (a two-handed weapon
 takes the off hand too), off hand, ranged (its own slot: everyone shoots and swings without a swap), head, body,
 cloak, belt, hands, feet, neck, six rings. A piece may cover several slots (armour with boots: `covers body feet`).
+The pictures are `media/textures/inventory/<id>.png`, 64 pixels a grid cell, rendered flat from the item's model by
+`tools/item_pictures.py` (a placeholder tile where no model exists yet).
 
 **Enchantments**, MM's random bonuses on a base item ("Long sword of Fire"): one table; each applies to weapons, worn
 items (armour and jewellery: the protections) or any.
@@ -173,8 +175,10 @@ items (armour and jewellery: the protections) or any.
 ## Monsters
 
 Tables (plan data-tables): one row per tier, MM's families of three (`rat`, `rat_giant`, `rat_plague`); ids stay
-fixed, names may change; maps name monsters and decor by id.
-
+fixed, names may change; maps name monsters and decor by id. A row: model, texture, size (largest dimension, metres),
+facing, clip list, and MM's combat numbers (hp, armour, attack, damage dice, speed, xp, a resistance per element) as
+data until the combat plan. Rat and bat have their three tiers (the plague rat's texture a tint of the giant rat's);
+every other reused model a tier 1 row with a working name.
 
 Reused from dungeon-crawl (`media/models/monsters/`, textures and sounds alongside): rat (giant rat), bat (giant,
 vampire), scorpion (giant, queen), camel spider (mother, tiny), cobra (giant, Apep), crocodile (Sobek), hippo (Seth),

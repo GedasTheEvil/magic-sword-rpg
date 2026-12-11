@@ -1,0 +1,32 @@
+# Monsters (plan data-tables, design.md Monsters): one row per tier, MM's families of three. A family's tier 1 id is
+# the family's name; the others the family, _ and a descriptor. Ids stay fixed (maps name them), names may change.
+# model: media/models/monsters/<model>.md3 and its clips (clips: the clip list, model_info.h); texture: default the
+# model's; size: the largest dimension in metres; facing: degrees that turn the model to look forward; speed: metres a
+# second; resist_*: 0 to 200 (200 immune). Combat numbers: first MM-like guesses, tuned with the combat plan.
+# Working names (Scorpion, Mummy...) until game-lore.md gives the reused models names of this world.
+id	name	family	tier	model	texture	size	facing	clips	hp	armour	attack	damage	speed	xp	resist_fire	resist_air	resist_water	resist_earth
+rat	Rat	rat	1	rat		1.2			6	2	3	1d3	3	10				
+rat_giant	Giant rat	rat	2	rat	rat_giant	1.8			16	4	6	1d6	3.5	30				
+rat_plague	Plague rat	rat	3	rat	rat_plague	2.2			32	6	10	2d4	4	80				20
+bat	Bat	bat	1	bat		1.2			8	2	5	1d4	5	12		10		
+bat_giant	Giant bat	bat	2	bat	bat_giant	1.8			20	4	9	1d8	5.5	40		15		
+bat_vampire	Vampire bat	bat	3	bat	bat_vampire	2.4			40	8	14	2d6	6	120		20		10
+scorpion	Scorpion	scorpion	1	scorpion		1.5			25	8	10	2d4	3	60	10			
+camel_spider	Camel spider	camel_spider	1	camel_spider		1.5			20	5	9	1d8	4.5	45				
+cobra	Cobra	cobra	1	cobra		2		coiled	18	4	10	1d8	2.5	50				
+crocodile	Crocodile	crocodile	1	crocodile		3.5			60	15	14	3d4	3	150			20	
+hippo	Hippo	hippo	1	hippo		3.5			90	12	16	3d6	3	220			20	
+scarab	Scarab	scarab	1	scarab		1		roller	15	12	6	1d6	2	35				10
+worm	Sand worm	worm	1	worm		4		sand_burrower	70	5	14	2d8	2	180				30
+mummy	Mummy	mummy	1	mummy		1.8		entombed	40	10	12	2d6	1.5	120				20
+mummy_priest	Mummy priest	mummy	2	mummy_priest		1.9		entombed_ranged	70	12	18	2d8	1.5	300				25
+anubis	Jackal statue	anubis	1	anubis		2.4		ranged	120	30	22	3d8	2	500	20			40
+baboon	Baboon	baboon	1	baboon		1.4		thrower	30	6	12	1d10	4	90	10			
+babi	Baboon king	babi	1	babi		2.2		thrower	150	18	25	4d6	4.5	700	30			
+egg_cluster	Egg cluster	egg_cluster	1	egg_cluster		0.8			10	0	0	0	0	5				
+plant	Thorn bush	plant	1	plant		1.5			25	6	10	1d8	0	50			10	
+lotus	Water lily	lotus	1	lotus		1.2		floating	20	4	10	1d6	0	45	10		30	
+mimic	Mimic chest	mimic	1	mimic		1		ambush	35	10	14	2d6	2	120				
+mimic_cursed	Cursed mimic chest	mimic	2	mimic_cursed		1.2		ambush_hop	60	14	20	3d6	2.5	250				
+mimic_jar	Mimic jar	mimic_jar	1	mimic_jar		0.8		ambush	20	8	10	1d8	2	70				10
+ushabti	Clay figure	ushabti	1	ushabti		0.9		floating	25	12	10	1d8	2	60	30			20

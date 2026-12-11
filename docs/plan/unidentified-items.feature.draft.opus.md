@@ -1,6 +1,6 @@
 # Unidentified items: what they do before identifying
 
-Status: draft 2026-12-11, size M, needs [data-tables](data-tables.feature.draft.opus.md) first.
+Status: draft 2026-12-11, size M, needs [data-tables](data-tables.feature.md) first.
 
 ## Idea
 

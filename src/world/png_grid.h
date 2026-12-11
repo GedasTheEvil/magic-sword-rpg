@@ -23,4 +23,7 @@ PngGrid<std::uint16_t> readGrey16Png(const std::string& path);
 // Another kind of PNG is an error.
 PngGrid<std::uint8_t> readIndexedPng(const std::string& path);
 
+// A PNG's size in pixels, any kind; false when it cannot be read.
+bool readPngSize(const std::string& path, int& width, int& height);
+
 #endif

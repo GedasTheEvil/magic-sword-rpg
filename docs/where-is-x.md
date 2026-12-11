@@ -7,8 +7,13 @@ gets its row. Terms in [glossary.md](glossary.md).
 
 | Feature | Files |
 |---|---|
-| Game start, window, main loop, first-person camera, `--map`, `--at`, `--shot`, placed models and monsters drawn | `game/main.cpp`, `game/gl_window.*` |
+| Game start, window, main loop, first-person camera, `--map`, `--at`, `--shot`, the tables loaded, placed decor and monsters drawn from their rows | `game/main.cpp`, `game/gl_window.*` |
 | Outdoor region: region.map parser, heightmap and surface map, height and surface lookups (`loadRegion`, `heightAt`) | `world/region.*`, `world/map_lines.*`, `world/png_grid.*` |
+| Data tables: TSV reader, typed cells, dice (`splitTsv`, `TsvReader`, `parseDice`) | `world/tsv.*` |
+| Monster, decor, item and enchantment tables, their checks, loading, the files they name (`loadTables`, `checkTableFiles`) | `world/tables.*`, `content/tables/` |
+| Table check of every table, map and named file (`bin/tablecheck`, in `make check`) | `tools/tablecheck/tablecheck.cpp` |
+| A table aligned in the terminal (`tools/table.py show FILE`) | `tools/table.py` |
+| Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |
 | Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |
 | Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed) | `tools/textures/terrain.py`, `media/textures/terrain/` |
 | Top-down map picture | `tools/map/render.py` |

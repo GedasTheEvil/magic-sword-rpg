@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 #include "map_lines.h"
+#include "tables.h"
 
 // An outdoor region (plan map-outdoor, design.md Maps): a directory content/maps/<name>/ with region.map (the text),
 // a heightmap and a surface map. GL-free: the game draws it, the tools and the tests read it.
@@ -38,14 +39,14 @@ struct RegionEdge {
 	int line = 0;
 };
 
-struct PlacedModel {
-	std::string name; // media/models/decor/<name>.md3
+struct PlacedDecor {
+	std::string id; // a decor.tsv row
 	float x = 0.f, z = 0.f, yawDeg = 0.f; // yaw: anticlockwise seen from above, 0 as modelled
 	int line = 0;
 };
 
 struct PlacedMonster {
-	std::string name;
+	std::string id; // a monsters.tsv row
 	float x = 0.f, z = 0.f;
 	int count = 1; // a group of them
 	float radius = 0.f; // spread around (x, z)
@@ -75,13 +76,16 @@ struct RegionText {
 	std::optional<float> water; // the water height; none: no water
 	std::array<RegionEdge, 4> edges{}; // by Side
 	std::optional<RegionStart> start;
-	std::vector<PlacedModel> models;
+	std::vector<PlacedDecor> decor;
 	std::vector<PlacedMonster> monsters;
 	std::vector<RegionDoor> doors;
 };
 
 // Reads region.map's text; its errors go to `errors`.
 RegionText parseRegionText(std::string_view text, MapErrors& errors);
+
+// The decor and monster ids the text names, against the tables: an unknown one is an error on its line.
+void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& errors);
 
 struct Region {
 	RegionText text;
@@ -115,7 +119,8 @@ void buildRegion(
 	MapErrors& errors
 );
 
-// Loads `dir`/region.map and its pictures. Errors: the file's lines (`dir/region.map:12: ...`) and the pictures'.
-std::optional<Region> loadRegion(const std::string& dir, std::vector<std::string>& errors);
+// Loads `dir`/region.map and its pictures, its ids checked against `tables`. Errors: the file's lines
+// (`dir/region.map:12: ...`) and the pictures'.
+std::optional<Region> loadRegion(const std::string& dir, const Tables& tables, std::vector<std::string>& errors);
 
 #endif

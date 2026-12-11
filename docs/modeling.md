@@ -16,8 +16,8 @@ started (port 9876).
 3. Iterate in live Blender (MCP) or headless with `render_sheet.py`; check the motion (`--onion`, `--paths`, `MINZ`,
    `SEAM`, `SLIDE`).
 4. `-- --export`, then `md3_stats.py` and `bin/model-viewer` on the files.
-5. Wire it in: a row in the monster or item table (plan data-tables; until then `MONSTER_SIZE` in
-   `src/game/main.cpp`; a decor model is placed by a `model` line in a region.map), sounds in `media/sounds/<category>/<name>_{wake,att,die}.wav`, a look in the game.
+5. Wire it in: a row in `content/tables/monsters.tsv`, `decor.tsv` or `items/<kind>.tsv` (plan data-tables; maps
+   place it by its row's id; an item's inventory picture by `tools/item_pictures.py ID`; `bin/tablecheck`), sounds in `media/sounds/<category>/<name>_{wake,att,die}.wav`, a look in the game.
 6. A monster with a boss: the boss texture on the same UVs (`--boss-texture`, `<NAME>_TEX=<boss>` in review renders).
 7. Notes on the model (clips, frame counts, numbers the engine reads from it) go in the script's docstring, not here;
    add a row to the table below.
@@ -58,8 +58,10 @@ started (port 9876).
   Space cycles the model's clips, T its textures (always lit as in the game, a light in front), + / - change the loop speed, left-drag turns the model, Escape quits. Screenshots in the game's renderer (texture
   filtering, int16 steps, `Centrify`, lighting), headless: `xvfb-run -a -s "-screen 0 1280x1024x24" bin/model-viewer
   media/models/monsters/rat.md3 --shot /tmp/shots --frames 0,6,12 --yaw 90 --texture rat_giant --size 480x480`
-  writes `<stem>_<frame>.png` and exits (`--frames` default all; `--pitch`; `--shot` opens the window on X11, so it
-  stays on Xvfb under a Wayland desktop). The model in the dungeon, among walls and
+  writes `<stem>_<frame>.png` and exits (`--frames` default all; `--pitch`; `--background r,g,b` the clear colour;
+  `--texture` also takes any texture of the model's category, e.g. a potion's on the shared flask; `--shot` opens the
+  window on X11, so it stays on Xvfb under a Wayland desktop). `tools/item_pictures.py` renders the items' inventory
+  pictures this way (plan data-tables). The model in the dungeon, among walls and
   torches: a scenario ([testing.md](testing.md)), e.g. `tests/scenarios/solved/props.txt`.
 
 ## Format and engine conventions

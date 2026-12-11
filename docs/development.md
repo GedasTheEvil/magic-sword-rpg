@@ -21,7 +21,7 @@ implementations compiled once in `external/stb/stb.cpp`), the [glad 2](https://g
 Data paths are relative to the repo root (`MEDIA_DIR`, `CONTENT_DIR` in `src/core/paths.h`). The game and the model
 viewer move there themselves (the parent of `bin/`), so `bin/game` also starts from elsewhere.
 
-* `make` builds the game, the model viewer and the unit tests, in parallel (as many jobs as the load gate's cap;
+* `make` builds the game, the model viewer, `bin/tablecheck` and the unit tests, in parallel (as many jobs as the load gate's cap;
   `make -j1` builds serially). Game: `./Play` (or `bin/game` from the repo root).
 * ccache is used in front of the compiler when installed; `make NO_CCACHE=1` opts out.
 * `make shot`: the game's first frames, headless, to `tests/out/shot.png` ([testing.md](testing.md#headless-shots)).
@@ -60,9 +60,12 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   `render`; the game's own `game` (`main`, the window, `terrain_view`: the ground drawn), `audio` (the `Mixer` on SDL3 audio streams, not wired in yet).
 * `bin/` - the game, the tools and the unit test runner (not tracked by git).
 * `build/` - object files and libraries (not tracked by git).
-* `content/` - the game's data (maps, tables, texts), as plans add it: `maps/<name>/` a region (plan map-outdoor).
+* `content/` - the game's data (maps, tables, texts), as plans add it: `maps/<name>/` a region (plan map-outdoor),
+  `tables/` the data tables (plan data-tables: `monsters.tsv`, `decor.tsv`, `enchantments.tsv`, `items/<kind>.tsv`).
 * `media/` - models, textures, sounds, fonts ([Assets](#assets)).
-* `tools/` - model viewer (`model-viewer/`), Blender model scripts (`blender/`), plan bookkeeping (`plan.py`, its tests
+* `tools/` - model viewer (`model-viewer/`), the table check (`tablecheck/`: `bin/tablecheck`, every table, map and
+  file they name; `make check` runs it), `table.py` (`show FILE`: a table aligned; its tests `table_test.py`),
+  `item_pictures.py` (the items' inventory pictures from their models), Blender model scripts (`blender/`), plan bookkeeping (`plan.py`, its tests
   `plan_test.py`, [plans.md](plans.md)), waits (`job.sh`, the wait-loop hook in `hooks/`), the doc-hint hook
   (`hooks/doc_hints.py`: the doc to read before the first change of UI, save code, maps, models), the before-vs-after
   runs on HEAD in `tmp/baseline` (`baseline.sh`), the unit test shards (`unit_shards.sh`), the docs drift check
@@ -85,7 +88,7 @@ of the ones above it in the table.
 |---|---|---|---|
 | `build/libbase.a` | `src/core/`: `timer` (the game clock), `logger`, `paths`, `worker_pool.h`, `rng.h`, `rgb.h`, `ui_layout` (the UI's rects without GL); stb (PNG and Ogg decoding) | no GL; every library may include it | everything below |
 | `build/libmodel.a` | `src/model/`: `md3_mesh` (the model files), `model_info` (the clips, their playback, frame 0 extents), `render_config.h` | no GL | game, model viewer, unit tests |
-| `build/libworld.a` | `src/world/`: `region` (outdoor regions: region.map, the heightmap and surface map, height and surface lookups), `map_lines` (the map files' line format, errors by line), `png_grid` (16-bit grey and indexed PNGs as numbers) | no GL | game, unit tests |
+| `build/libworld.a` | `src/world/`: `region` (outdoor regions: region.map, the heightmap and surface map, height and surface lookups), `map_lines` (the map files' line format, errors by line), `png_grid` (16-bit grey and indexed PNGs as numbers), `tsv` (the data tables' format, typed cells), `tables` (monsters, decor, items, enchantments) | no GL | game, `bin/tablecheck`, unit tests |
 | `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `lighting`, `shadow_maps`, `render_target`, `motion_fx`, `brightness`, `ui_draw`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`); glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
 
 The directory is the library: the makefile picks up `src/<library>/*.cpp` and `*.h` (and one level of topic
