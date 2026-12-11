@@ -6,6 +6,7 @@
 #include "textures.h"
 #include <algorithm>
 #include <string>
+#include <filesystem>
 #include <memory>
 #include <array>
 #include <cmath>
@@ -165,22 +166,32 @@ void cornerStuds(const Rect& r, float alpha) {
 }
 
 namespace {
-enum class Picture : std::uint8_t { Bark, Linen, Ornament };
-constexpr const char* PICTURE_FILES[] = {"bark", "linen", "ornament"};
+enum class Picture : std::uint8_t { Panel, Field, Band };
+constexpr const char* PICTURE_FILES[] = {"panel", "field", "band"};
 std::array<std::unique_ptr<Texture>, 3> gPictures;
+std::string gSkin = DEFAULT_SKIN;
 
 int picture(Picture p) {
 	std::unique_ptr<Texture>& t = gPictures[static_cast<size_t>(p)];
 	if (!t) {
 		t = std::make_unique<Texture>();
-		t->LoadPNG(
-			(std::string(MEDIA_DIR "textures/ui/") + PICTURE_FILES[static_cast<size_t>(p)] + ".png").c_str(),
-			TexFilter::Flat
-		);
+		t->LoadPNG(skinPicture(PICTURE_FILES[static_cast<size_t>(p)]).c_str(), TexFilter::Flat);
 	}
 	return t->ID();
 }
 } // namespace
+
+void setSkin(const std::string& name) {
+	gSkin = name;
+	releaseTextures();
+}
+
+std::string skinPicture(const std::string& name) {
+	std::string own = std::string(MEDIA_DIR "textures/ui/") + gSkin + "/" + name + ".png";
+	if (std::filesystem::exists(own))
+		return own;
+	return std::string(MEDIA_DIR "textures/ui/") + DEFAULT_SKIN + "/" + name + ".png";
+}
 
 void releaseTextures() {
 	for (std::unique_ptr<Texture>& t : gPictures)
@@ -191,20 +202,20 @@ void tiled(const Rect& r, int textureId, float tile, Color tint, float alpha) {
 	texturedRect(r, textureId, tint, r.x / tile, r.y / tile, (r.x + r.w) / tile, (r.y + r.h) / tile, alpha);
 }
 
-void bark(const Rect& r, float alpha) { tiled(r, picture(Picture::Bark), BARK_TILE, {1.f, 1.f, 1.f}, alpha); }
+void panelFill(const Rect& r, float alpha) { tiled(r, picture(Picture::Panel), PANEL_TILE, {1.f, 1.f, 1.f}, alpha); }
 
-void linen(const Rect& r, float alpha, Color tint) { tiled(r, picture(Picture::Linen), LINEN_TILE, tint, alpha); }
+void field(const Rect& r, float alpha, Color tint) { tiled(r, picture(Picture::Field), FIELD_TILE, tint, alpha); }
 
 void panel(const Rect& r, float alpha, float frameAlpha) {
-	bark(r, alpha);
+	panelFill(r, alpha);
 	strokeRect(r, WOOD, frameAlpha, 3.f);
 	strokeRect(r.inset(1.1f), ORNAMENT_RED, 0.8f * frameAlpha, 1.f);
 	cornerStuds(r, frameAlpha);
 }
 
 void ornamentBand(const Rect& r, float alpha) {
-	constexpr float ASPECT = 4.f; // ornament.png's width over its height
-	texturedRect(r, picture(Picture::Ornament), {1.f, 1.f, 1.f}, 0.f, 0.f, r.w / (r.h * ASPECT), 1.f, alpha);
+	constexpr float ASPECT = 4.f; // band.png's width over its height
+	texturedRect(r, picture(Picture::Band), {1.f, 1.f, 1.f}, 0.f, 0.f, r.w / (r.h * ASPECT), 1.f, alpha);
 }
 
 float beginSquareCanvas(float height, int resX, int resY, float depth) {
@@ -319,7 +330,7 @@ void drawTooltip(Font& small, int now, const Rect& canvas) {
 	const Rect r = tooltipRect(wanted.anchor, tooltipW(textW), tooltipH(static_cast<int>(lines.size())), canvas);
 	beginShapes();
 	fillRect({r.x + 0.5f, r.y - 0.7f, r.w, r.h}, BLACK, BLACK, 0.4f);
-	linen(r, 0.97f);
+	field(r, 0.97f);
 	strokeRect(r, WOOD, 1.f, 1.5f);
 	beginText();
 	const float top = r.y + r.h - 0.6f;
@@ -336,7 +347,7 @@ void drawTooltip(Font& small, int now, const Rect& canvas) {
 
 Rect tile(Rect r, TileStyle style, bool hovered, bool held) {
 	if (style == TileStyle::Disabled) {
-		linen(r, 0.7f, {0.85f, 0.83f, 0.8f});
+		field(r, 0.7f, {0.85f, 0.83f, 0.8f});
 		strokeRect(r, WOOD_LIGHT, 0.8f, 1.f);
 		return r;
 	}
@@ -350,7 +361,7 @@ Rect tile(Rect r, TileStyle style, bool hovered, bool held) {
 		const Color top = held ? ORNAMENT_RED_DARK : hovered ? mix(ORNAMENT_RED, ORNAMENT_WHITE, 0.2f) : ORNAMENT_RED;
 		fillRect(r, top, ORNAMENT_RED_DARK, 1.f);
 	} else {
-		linen(r, 1.f, held ? Color{0.85f, 0.83f, 0.8f} : Color{1.f, 1.f, 1.f});
+		field(r, 1.f, held ? Color{0.85f, 0.83f, 0.8f} : Color{1.f, 1.f, 1.f});
 		fillRect(r, {1.f, 1.f, 1.f}, BLACK, hovered ? 0.f : 0.08f); // a little shade towards the bottom
 	}
 	if (!held) // top highlight

@@ -101,23 +101,28 @@ struct Point {
 void diamonds(const std::vector<Point>& centres, float size, Color c, float alpha);
 // A grid of cols x rows cells over r, the colours row by row from the top row, left to right; one draw.
 void cellGrid(const Rect& r, int cols, int rows, const std::vector<Color>& colours, float alpha);
-// Framed panel: birch bark (a gradient with dark lenticel marks, the same for the same rect), a wood frame, a thin red
-// inner line and red-and-white corner studs. frameAlpha fades the frame and studs too.
+// Framed panel: the skin's panel ground (panelFill), a wood frame, a thin red inner line and red-and-white corner
+// studs. frameAlpha fades the frame and studs too.
 void panel(const Rect& r, float alpha, float frameAlpha = 1.f);
-// The bark alone (media/textures/ui/bark.png, BARK_TILE units a side).
-void bark(const Rect& r, float alpha);
-// A linen field (media/textures/ui/linen.png, LINEN_TILE units a side) times `tint`.
-void linen(const Rect& r, float alpha, Color tint = {1.f, 1.f, 1.f});
+// The skin's panel ground alone (panel.png, PANEL_TILE units a side): birch's bark.
+void panelFill(const Rect& r, float alpha);
+// The skin's field (field.png, FIELD_TILE units a side) times `tint`: birch's linen, under dark text.
+void field(const Rect& r, float alpha, Color tint = {1.f, 1.f, 1.f});
 // Red-and-white studs on the four corners.
 void cornerStuds(const Rect& r, float alpha = 1.f);
-// A woven ornament band (Baltic sash patterns) filling r: media/textures/ui/ornament.png, its height the band's,
-// repeated along it.
+// The skin's band filling r (band.png, its height the band's, repeated along it): birch's woven ornament band (Baltic
+// sash patterns).
 void ornamentBand(const Rect& r, float alpha = 1.f);
-// The UI's pictures (plan party-ui) are PNGs in media/textures/ui/, painted first by tools/textures/ui.py, then by
-// hand: a change shows at the next start, no rebuild. Loaded at their first use; released here before the GL context
-// goes.
-constexpr float BARK_TILE = 40.f;
-constexpr float LINEN_TILE = 12.f;
+// The UI's pictures (plan party-ui) are PNGs, painted first by tools/textures/ui.py, then by hand: a change shows at
+// the next start, no rebuild. A skin is a directory media/textures/ui/<skin>/ (panel, field, band, spellbook); a
+// picture it lacks is birch's, the default skin's. Loaded at their first use; released here before the GL context goes.
+constexpr float PANEL_TILE = 40.f;
+constexpr float FIELD_TILE = 12.f;
+inline constexpr const char* DEFAULT_SKIN = "birch";
+// Before the first draw (bin/game --ui-skin NAME).
+void setSkin(const std::string& name);
+// The skin's <name>.png, else birch's.
+[[nodiscard]] std::string skinPicture(const std::string& name);
 void releaseTextures();
 // The picture tiled over r, `tile` canvas units a side, anchored to the canvas origin so neighbours continue it.
 void tiled(const Rect& r, int textureId, float tile, Color tint, float alpha);

@@ -94,7 +94,7 @@ void MinimapView::follow(const IndoorMap& map, const Tables& tables, float x, fl
 
 void PartyHud::load(const Party& party) {
 	loaded_ = true;
-	spellbookIcon_.LoadPNG(MEDIA_DIR "textures/ui/spellbook.png", TexFilter::Flat);
+	spellbookIcon_.LoadPNG(ui::skinPicture("spellbook").c_str(), TexFilter::Flat);
 	spellbookIcon_.ClampToEdge();
 	conditionIcons_.LoadPNG(MEDIA_DIR "textures/ui/conditions.png", TexFilter::Flat);
 	conditionIcons_.ClampToEdge();
@@ -114,7 +114,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	const ui::PartyBarLayout layout = ui::partyBar(canvasW);
 
 	ui::beginShapes();
-	ui::bark(layout.bar, 1.f);
+	ui::panelFill(layout.bar, 1.f);
 	ui::ornamentBand(layout.band);
 	ui::line(0.f, layout.bar.h, canvasW, layout.bar.h, ui::WOOD, 1.f, 2.f);
 	for (int i = 0; i < ui::PARTY_SLOTS; i++)
@@ -151,7 +151,7 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 	if (const auto it = portraits_.find(c.portrait); it != portraits_.end() && it->second.ID() != 0)
 		ui::texturedRect(f, it->second.ID(), {1.f, 1.f, 1.f});
 	else
-		ui::linen(f, 1.f);
+		ui::field(f, 1.f);
 	const Condition worst = worstCondition(tables, c.conditions);
 	const Color tint = rgb(tables.condition(worst).colour);
 	if (worst != Condition::Good)
@@ -183,7 +183,7 @@ void PartyHud::spellbookButton(const ui::PartyBarLayout& layout, const PartyHudF
 }
 
 void PartyHud::compass(const Rect& r, float yawDeg) {
-	ui::linen(r, 1.f);
+	ui::field(r, 1.f);
 	const float heading = ui::headingOf(yawDeg);
 	const float half = r.w / 2 - 1.2f;
 	std::vector<std::pair<float, std::string>> labels;
@@ -256,7 +256,7 @@ void PartyHud::messageLine(const Rect& r, int now) {
 	const float w = std::min(r.w, body_.TextWidth(m.text.c_str()) + 6.f);
 	const Rect label = {r.cx() - w / 2, r.y, w, r.h};
 	ui::beginShapes();
-	ui::linen(label, 0.9f * alpha);
+	ui::field(label, 0.9f * alpha);
 	ui::line(label.x, label.y, label.x + label.w, label.y, ui::ORNAMENT_RED, alpha, 1.5f);
 	ui::beginText();
 	ui::textCenteredIn(body_, label, m.text.c_str(), ui::INK, alpha);
@@ -274,12 +274,17 @@ void PartyHud::spellbookScreen(const PartyHudFrame& frame, int resX, int resY) {
 	const Rect band = {page.x + 3.f, page.y + page.h - 13.f, page.w - 6.f, 2.4f};
 	ui::ornamentBand(band);
 	const Rect field = {page.x + 3.f, page.y + 3.f, page.w - 6.f, band.y - page.y - 4.5f};
-	ui::linen(field, 1.f);
+	ui::field(field, 1.f);
 	ui::strokeRect(field, ui::WOOD_LIGHT, 1.f, 1.f);
 	const Character* c = frame.selected >= 0 ? &frame.party->members[static_cast<size_t>(frame.selected)] : nullptr;
 	const std::string title = c != nullptr ? c->name + "'s spellbook" : "Spellbook";
+	// The title on a field label of its own: dark text reads on any skin's panel.
+	const float titleW = title_.TextWidth(title.c_str()) + 8.f;
+	const Rect label = {page.cx() - titleW / 2, band.y + band.h + 1.f, titleW, page.y + page.h - band.y - band.h - 3.f};
+	ui::field(label, 1.f);
+	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
 	ui::beginText();
-	ui::textCentered(title_, page.cx(), band.y + band.h + 2.2f, title.c_str(), ui::INK);
+	ui::textCenteredIn(title_, label, title.c_str(), ui::INK);
 	ui::textCenteredIn(heading_, field, "No spells yet", ui::INK_DIM);
 	ui::textCentered(body_, page.cx(), field.y + 1.5f, "Escape closes", ui::INK_DIM);
 	ui::beginShapes();

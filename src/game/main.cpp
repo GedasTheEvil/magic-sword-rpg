@@ -4,7 +4,7 @@
 // by walls; it jumps and falls, its footsteps sound by the surface. Runs from the repo root (Paths::enterRootDir).
 //
 // Usage: bin/game [--map content/maps/NAME] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
-//                 [--frames N] [--size WxH] [--no-sound] [--party-dump]
+//                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME]
 //   --map DIR        the map to show (default content/maps/test-region): a region (DIR/region.map) or an indoor map
 //                    (DIR/indoor.map); its errors are printed and the game ends
 // The tables (content/tables, plan data-tables) load first: on any error in them the game prints them all and ends.
@@ -16,6 +16,8 @@
 //   --shot FILE.png  draws N frames (default 3), writes the last one to FILE.png and exits (headless check, see
 //                    docs/testing.md)
 //   --no-sound       silent (also with --shot): for agents and tests
+//   --ui-skin NAME   the UI's pictures from media/textures/ui/NAME/ (default birch; plan party-ui), birch's where it
+//                    has none: birch, wood-iron
 //   --party-dump     prints the party (plan party-stats: the default party until the creation screen) and exits
 // Keys: W S or the up and down arrows walk, the left and right arrows turn, Q E strafe, A D turn (free look: strafe),
 // Shift runs, Space jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
@@ -467,6 +469,7 @@ struct Options {
 	float pitchDeg = 0.f;
 	std::string entrance;
 	std::string shotPath;
+	std::string uiSkin = ui::DEFAULT_SKIN;
 	bool sound = true;
 	bool partyDump = false;
 	int shotFrames = 3;
@@ -520,7 +523,13 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			o.pitchDeg = std::clamp(a, -85.f, 85.f);
 		} else if (option == "--entrance")
 			o.entrance = value;
-		else if (option == "--shot")
+		else if (option == "--ui-skin") {
+			if (!std::filesystem::is_directory(MEDIA_DIR "textures/ui/" + std::string(value))) {
+				std::println(stderr, "No UI skin {}: no directory media/textures/ui/{}", value, value);
+				return false;
+			}
+			o.uiSkin = value;
+		} else if (option == "--shot")
 			o.shotPath = Paths::fromLaunchDir(value);
 		else if (option == "--frames")
 			o.shotFrames = std::max(1, std::atoi(value));
@@ -686,6 +695,7 @@ int main(int argc, char* argv[]) {
 		LoadMoveSounds(*sounds);
 	Camera cam = *start;
 	cam.pitchDeg = o.pitchDeg;
+	ui::setSkin(o.uiSkin);
 	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
 	MinimapView minimap;
 	if (indoors != nullptr)

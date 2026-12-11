@@ -10,11 +10,15 @@ two-pass text, tooltips, in the RPG's own palette (plan [party-ui](plan/party-ui
   trim along the bar's top and under a screen's title. A primary tile is red (`TileStyle::Red`).
 * **Text**: dark brown `INK` (`INK_DIM` secondary, `INK_RED`) in DejaVu Sans Condensed Bold, TrueType
   (`media/fonts/`, `ui::DEJAVU_FONT`), for titles too.
-* **Pictures, not code**: the bark, the linen and the ornament band (`media/textures/ui/`), the spellbook icon, the
-  condition icons (one row in `CONDITION_NAMES`' order) and the placeholder portraits
-  (`media/textures/portraits/<portrait id>.png`, party_default.tsv's ids) are PNGs. `tools/textures/ui.py` painted the
-  first ones; repaint them in any editor, the game shows them at its next start without a rebuild (the script again
-  only to start one over: `--only bark`). The bark tiles `ui::BARK_TILE` canvas units a side, the linen `LINEN_TILE`.
+* **Pictures, not code**: a skin is a directory `media/textures/ui/<skin>/` with `panel.png` (the bar's and the
+  screens' ground, `ui::PANEL_TILE` canvas units a side), `field.png` (tiles, tooltips, labels: dark text goes on it;
+  `FIELD_TILE`), `band.png` (the trim, its height the band's) and `spellbook.png` (the button's icon). Skins: `birch`
+  (the default: bark, linen, the ornament band) and `wood-iron` (dark oak, an iron band with rivets; birch's linen);
+  `bin/game --ui-skin NAME`, a picture a skin lacks is birch's. Shared by all: `ui/conditions.png` (one icon a cell,
+  `CONDITION_NAMES`' order) and the placeholder portraits (`media/textures/portraits/<portrait id>.png`,
+  party_default.tsv's ids). `tools/textures/ui.py` painted the first ones; repaint them in any editor, the game shows
+  them at its next start without a rebuild (the script again only to start one over: `--skin wood-iron --only band`).
+  Text never goes straight on a panel: on a field, so it reads on every skin.
 * The bars: `healthColour` (green, yellow, red as it drops), `MANA`.
 
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen

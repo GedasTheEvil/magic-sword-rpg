@@ -59,6 +59,7 @@ From a refine with the user (2026-12-11), also in [design.md](../design.md#ui):
 * Turn around: the compass scrolls, the minimap arrow turns, the map stays north-up (trees as green dots, monsters red).
 * Press C (or click the button): "<name>'s spellbook", "No spells yet"; Escape closes it (a second Escape quits).
 * `bin/game --no-sound --map content/maps/test-dungeon`: the minimap shows the dungeon's floors.
+* `bin/game --no-sound --ui-skin wood-iron`: the alternative look (dark oak, an iron band); compare with birch.
 
 ## Implementation notes
 
@@ -71,3 +72,6 @@ From a refine with the user (2026-12-11), also in [design.md](../design.md#ui):
 * The user's word mid-implementation (2026-12-11): the UI text in DejaVu (TrueType) instead of parchment, and the UI
   elements as textures, repaintable without a rebuild: `media/textures/ui/` (bark, linen, ornament, spellbook,
   conditions) and `media/textures/portraits/` (placeholders per class and sex), first painted by `tools/textures/ui.py`.
+* Then (the user): a dark wood and iron alternative to compare: skins as `media/textures/ui/<skin>/` (`panel`, `field`,
+  `band`, `spellbook`), `--ui-skin wood-iron`; a missing picture falls back to birch. Which one stays is the user's call
+  at the play-test.
