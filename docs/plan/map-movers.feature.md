@@ -42,12 +42,12 @@ Moving parts in indoor maps, as decided in [design.md](../design.md#maps): a mov
 
 ## Play-test
 
-`bin/game --map content/maps/test-dungeon`
+`bin/game --play tests/play/map-movers.txt`
 
 * Walk north to the plank door in the corridor, F: it lifts into the ceiling; walk through; it shuts by itself after
   5 s (stand in it: it stops above you and goes back up).
 * In the hall, step onto the lift in the north-west corner: it carries you up to the gallery; step off north, step on
   again: it takes you down. The switch in the alcove south of it (and the one in the gallery's west wall) calls it.
 * Down the ramp west of the entry, the iron door at its foot, F: "The Crypt key opens it" (Gintaras carries it, I on
-  him shows it). Run again with `--without crypt_key`: "Locked: it takes the Crypt key", and it stays shut.
+  him shows it). Run again with `bin/game --map content/maps/test-dungeon --without crypt_key`: "Locked: it takes the Crypt key", and it stays shut.
 * In the entry room, face the middle of the east wall, F: a piece of wall lifts away to a closet with a torch.

@@ -1,0 +1,2 @@
+# Plan map-movers: the test dungeon at its start, the plank door north up the corridor.
+map test-dungeon
