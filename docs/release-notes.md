@@ -20,3 +20,9 @@ Features:
 Features:
 
 * `map-indoor`: Indoor maps: sectors, rooms over rooms, textures, lights, decor
+
+## 0.5.0 (2026-12-11)
+
+Features:
+
+* `first-person-movement`: Party movement with collision on terrain and in indoor maps

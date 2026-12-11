@@ -1,6 +1,6 @@
 # The map checker: reachability, links, volumes, lights
 
-Status: draft 2026-12-11, size M, needs [first-person-movement](first-person-movement.feature.md), [map-movers](map-movers.feature.draft.opus.md) first.
+Status: draft 2026-12-11, size M, needs [first-person-movement](solved/first-person-movement.feature.md), [map-movers](map-movers.feature.draft.opus.md) first.
 
 ## Problem
 

@@ -1,6 +1,6 @@
 # Party movement with collision on terrain and in indoor maps
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs [map-indoor](solved/map-indoor.feature.md) first.
+Status: solved 2026-12-11 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs [map-indoor](map-indoor.feature.md) first.
 
 ## Idea
 
@@ -10,15 +10,15 @@ turn with keys or the mouse, and jump.
 
 ## Plan
 
-* Smooth movement, decided ([design.md](../design.md#movement)). The body and its limits are decided too
-  ([design.md](../design.md#maps), The body): one cylinder, radius 0.4 m, height 1.8 m, eyes at 1.6 m, step 0.5 m,
+* Smooth movement, decided ([design.md](../../design.md#movement)). The body and its limits are decided too
+  ([design.md](../../design.md#maps), The body): one cylinder, radius 0.4 m, height 1.8 m, eyes at 1.6 m, step 0.5 m,
   slope 40 degrees, jump 1 m up and 3 m across, fall damage from 6 m. They go in one tuning header in the GL-free
   library, which map-check reads too.
 * Collision against the terrain, sector walls, floors and ceilings (rooms over rooms). Placed models and monsters:
-  plan [object-collision](object-collision.feature.draft.opus.md), after this one.
+  plan [object-collision](../object-collision.feature.draft.opus.md), after this one.
 * Walk, run, strafe, turn, look up and down, jump; speeds in the tuning header.
 * Footstep sounds by the surface kind under the party.
-* The two camera modes ([design.md](../design.md#movement)): free look and fixed with a mouse pointer, a key switches.
+* The two camera modes ([design.md](../../design.md#movement)): free look and fixed with a mouse pointer, a key switches.
 * Unit tests of the movement rules on small maps.
 
 ## Done
