@@ -32,3 +32,10 @@ Features:
 Features:
 
 * `object-collision`: Collision boxes for placed models and monsters
+
+## 0.7.0 (2026-12-11)
+
+Features:
+
+* `outdoor-lighting`: Sun, sky and distance fog for outdoor maps
+* `party-stats`: Party stats: characters, classes, attributes, skills

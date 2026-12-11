@@ -1,12 +1,12 @@
 # Party stats: characters, classes, attributes, skills
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs nothing first.
+Status: solved 2026-12-11 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs nothing first.
 
 ## Idea
 
 The party's data and rules, GL-free, as the party UI (plan party-ui), the creation screen (plan party-create) and the
 inventory screen (plan inventory-screen) will show and change them. Grilled with the user 2026-12-11: every decision
-is in [design.md](../design.md#party) (Party); this plan builds it. No screen here: the party bar is party-ui's.
+is in [design.md](../../design.md#party) (Party); this plan builds it. No screen here: the party bar is party-ui's.
 
 ## Plan
 

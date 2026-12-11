@@ -1,6 +1,6 @@
 # Sun, sky and distance fog for outdoor maps
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs nothing first.
+Status: solved 2026-12-11 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs nothing first.
 
 ## Idea
 
