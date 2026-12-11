@@ -11,3 +11,4 @@ mace	Mace		mace		50	mace	1d6+1
 spear	Spear		spear		30	spear	1d10		yes	
 sword	Sword		sword		100	sword	3d3			
 axe	Axe				60	axe	1d9			
+staff	Staff				20	staff	2d4		yes	

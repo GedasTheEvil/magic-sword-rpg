@@ -29,7 +29,7 @@ STB_OBJECT=$(BUILD)/external/stb/stb.o
 GLAD_OBJECT=$(BUILD)/external/glad/glad.o
 EXTERNAL_OBJECTS=$(STB_OBJECT) $(GLAD_OBJECT)
 
-# Libraries, each on top of the ones before it: base <- model <- world <- render <- the game and the tools.
+# Libraries, each on top of the ones before it: base <- model <- world <- rules <- render <- the game and the tools.
 # tools/check_layers.sh (make layers) keeps them apart: base and model have no GL, no library has SDL, and each
 # includes only its own headers and those of the libraries under it. One directory per library: a new file there is
 # part of it. New libraries (world, rules, sim) get a row here and in `layers` (docs/development.md, Libraries).
@@ -39,20 +39,24 @@ MODEL_LIB_SOURCES=$(sort $(wildcard src/model/*.cpp src/model/*/*.cpp))
 MODEL_LIB_HEADERS=$(wildcard src/model/*.h src/model/*/*.h)
 WORLD_LIB_SOURCES=$(sort $(wildcard src/world/*.cpp src/world/*/*.cpp))
 WORLD_LIB_HEADERS=$(wildcard src/world/*.h src/world/*/*.h)
+RULES_LIB_SOURCES=$(sort $(wildcard src/rules/*.cpp src/rules/*/*.cpp))
+RULES_LIB_HEADERS=$(wildcard src/rules/*.h src/rules/*/*.h)
 RENDER_LIB_SOURCES=$(sort $(wildcard src/render/*.cpp src/render/*/*.cpp))
 RENDER_LIB_HEADERS=$(wildcard src/render/*.h src/render/*/*.h)
 BASE_LIB=$(BUILD)/libbase.a
 MODEL_LIB=$(BUILD)/libmodel.a
 WORLD_LIB=$(BUILD)/libworld.a
+RULES_LIB=$(BUILD)/librules.a
 RENDER_LIB=$(BUILD)/librender.a
 BASE_LIB_OBJECTS=$(BASE_LIB_SOURCES:%.cpp=$(BUILD)/%.o) $(STB_OBJECT)
 MODEL_LIB_OBJECTS=$(MODEL_LIB_SOURCES:%.cpp=$(BUILD)/%.o)
 WORLD_LIB_OBJECTS=$(WORLD_LIB_SOURCES:%.cpp=$(BUILD)/%.o)
+RULES_LIB_OBJECTS=$(RULES_LIB_SOURCES:%.cpp=$(BUILD)/%.o)
 RENDER_LIB_OBJECTS=$(RENDER_LIB_SOURCES:%.cpp=$(BUILD)/%.o) $(GLAD_OBJECT)
-LIBS=$(RENDER_LIB) $(WORLD_LIB) $(MODEL_LIB) $(BASE_LIB)
+LIBS=$(RENDER_LIB) $(RULES_LIB) $(WORLD_LIB) $(MODEL_LIB) $(BASE_LIB)
 
 EXECUTABLE=$(BIN)/game
-APP_SOURCES=$(filter-out $(BASE_LIB_SOURCES) $(MODEL_LIB_SOURCES) $(WORLD_LIB_SOURCES) $(RENDER_LIB_SOURCES),$(SOURCES))
+APP_SOURCES=$(filter-out $(BASE_LIB_SOURCES) $(MODEL_LIB_SOURCES) $(WORLD_LIB_SOURCES) $(RULES_LIB_SOURCES) $(RENDER_LIB_SOURCES),$(SOURCES))
 APP_OBJECTS=$(APP_SOURCES:%.cpp=$(BUILD)/%.o)
 
 # The SDL window with its GL context (src/game/gl_window.h): the game's; the tools link this file alone.
@@ -110,6 +114,10 @@ $(WORLD_LIB): $(WORLD_LIB_OBJECTS) makefile
 	$(RM) $@
 	$(AR) rcs $@ $(filter %.o,$^)
 
+$(RULES_LIB): $(RULES_LIB_OBJECTS) makefile
+	$(RM) $@
+	$(AR) rcs $@ $(filter %.o,$^)
+
 $(RENDER_LIB): $(RENDER_LIB_OBJECTS) makefile
 	$(RM) $@
 	$(AR) rcs $@ $(filter %.o,$^)
@@ -147,7 +155,7 @@ format-check-changed:
 
 # `make layers` (run by every tidy): the libraries kept apart, and the legacy-GL ban (tools/gl_legacy.py).
 layers:
-	@./tools/check_layers.sh base $(BASE_LIB_SOURCES) $(BASE_LIB_HEADERS) -- model $(MODEL_LIB_SOURCES) $(MODEL_LIB_HEADERS) -- world $(WORLD_LIB_SOURCES) $(WORLD_LIB_HEADERS) -- render $(RENDER_LIB_SOURCES) $(RENDER_LIB_HEADERS)
+	@./tools/check_layers.sh base $(BASE_LIB_SOURCES) $(BASE_LIB_HEADERS) -- model $(MODEL_LIB_SOURCES) $(MODEL_LIB_HEADERS) -- world $(WORLD_LIB_SOURCES) $(WORLD_LIB_HEADERS) -- rules $(RULES_LIB_SOURCES) $(RULES_LIB_HEADERS) -- render $(RENDER_LIB_SOURCES) $(RENDER_LIB_HEADERS)
 	@python3 -I tools/gl_legacy.py check
 
 tidy-fix: export GATE_STATS=$(BUILD)/.gate-tidy
@@ -194,7 +202,7 @@ $(VIEWER): $(VIEWER_OBJECTS) $(LIBS)
 run-model-viewer: $(VIEWER)
 	$(VIEWER) $(ARGS)
 
-$(TABLECHECK): $(TABLECHECK_OBJECTS) $(WORLD_LIB) $(MODEL_LIB) $(BASE_LIB)
+$(TABLECHECK): $(TABLECHECK_OBJECTS) $(RULES_LIB) $(WORLD_LIB) $(MODEL_LIB) $(BASE_LIB)
 	@mkdir -p $(@D)
 	$(GATE) $(CXX) $^ -o $@ -lm
 

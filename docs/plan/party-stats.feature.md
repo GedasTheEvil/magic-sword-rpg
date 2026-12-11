@@ -1,6 +1,6 @@
 # Party stats: characters, classes, attributes, skills
 
-Status: draft 2026-12-11, size L, needs nothing first.
+Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs nothing first.
 
 ## Idea
 
@@ -41,8 +41,26 @@ is in [design.md](../design.md#party) (Party); this plan builds it. No screen he
 * Glossary rows (character, class, promotion tier, attribute, skill level, skill rank, condition, resistance, purse,
   inventory grid, default party) and Where is X rows.
 
+## Implemented
+
+* A new GL-free library `src/rules/` (`build/librules.a`, between world and render; `make layers` knows it):
+  `party_tables` (the six tables, loaded and checked across files), `character` (`Character`, `Party`, the rules),
+  `inventory` (the grid, 14 x 9 as MM7's). `Skill` (`world/tables.h`) now lists every skill of design.md.
+* Health and mana: the base plus, per level, the gain and the attribute bonus (MM's; design.md's sentence says so
+  now), at least 1 a level. Mana of the Herbalist: the mean of the intellect and personality bonuses.
+* Class rows: attributes as `BASE MIN-MAX`, a promoted row's empty cells its class's. Working names for the tiers 2
+  and 3 (Veteran, Tracker, Oracle, Storm Witch, Wise Woman; Light and Dark rows). The default party's names are
+  ASCII (Ruta, Egle): the fonts draw ASCII only.
+* A staff row in melee.tsv (two-handed, 2d4) with a placeholder picture.
+* `bin/game --party-dump` prints the party and exits; the start logs it (`game.log`). bin/tablecheck checks the party
+  tables too. Unit tests: `tests/unit/party_test.cpp`.
+* Left for their plans: skill effects, experience to levels (the training hall), the purse's starting gold (0 now).
+
 ## Play-test
 
-* `bin/game --no-sound --party-dump` (or the start log): the four characters with class, attributes, health, mana,
-  skills and conditions; the numbers match the tables.
+* `bin/game --no-sound --party-dump`: the four characters (Darius the Warrior, Ruta the Herbalist, Gintaras the Seer,
+  Egle the Witch) with class, attributes and their bonus, health, mana, skills, resistances and condition (Good).
+* The numbers match the tables: `tools/table.py show content/tables/classes.tsv` (and `party_default.tsv`).
+* Break a table (a default character's might over its class's range): `bin/game` refuses to start, naming the file,
+  the line and what is wrong.
 * The party bar showing them is plan party-ui's play-test.

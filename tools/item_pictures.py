@@ -27,7 +27,7 @@ SHOT = 512  # the viewer's square shot
 
 # The cells (wide, tall) of each item, MM's sizes; an item not here gets its kind's.
 CELLS = {
-    "dagger": (1, 2), "hunting_knife": (1, 2), "club": (1, 3), "mace": (1, 3), "spear": (1, 5), "sword": (1, 4),
+    "dagger": (1, 2), "hunting_knife": (1, 2), "club": (1, 3), "mace": (1, 3), "spear": (1, 5), "staff": (1, 5), "sword": (1, 4),
     "axe": (2, 3), "bow": (2, 5), "composite_bow": (2, 5), "sling": (1, 3), "leather_armour": (2, 3),
     "amulet": (1, 2),
 }

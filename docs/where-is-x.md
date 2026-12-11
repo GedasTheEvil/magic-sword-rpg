@@ -7,10 +7,13 @@ gets its row. Terms in [glossary.md](glossary.md).
 
 | Feature | Files |
 |---|---|
-| Game start, window, main loop, first-person camera, `--map`, `--at`, `--entrance`, `--pitch`, `--shot`, the tables loaded, placed decor and monsters drawn from their rows, the camera modes, the keys, the move sounds (`Move`, `ReadKeys`) | `game/main.cpp`, `game/gl_window.*` |
+| Game start, window, main loop, first-person camera, `--map`, `--at`, `--entrance`, `--pitch`, `--shot`, the tables loaded, the party loaded and `--party-dump`, placed decor and monsters drawn from their rows, the camera modes, the keys, the move sounds (`Move`, `ReadKeys`) | `game/main.cpp`, `game/gl_window.*` |
 | Outdoor region: region.map parser, heightmap and surface map, height and surface lookups (`loadRegion`, `heightAt`) | `world/region.*`, `world/map_lines.*`, `world/png_grid.*` |
 | Data tables: TSV reader, typed cells, dice (`splitTsv`, `TsvReader`, `parseDice`) | `world/tsv.*` |
 | Monster, decor, item and enchantment tables, their checks, loading, the files they name (`loadTables`, `checkTableFiles`) | `world/tables.*`, `content/tables/` |
+| Party tables: classes and promotions, skills and their rank maxima, skill ranks, conditions, attribute bonus, default party (`loadPartyTables`) | `rules/party_tables.*`, `content/tables/{classes,skills,skill_ranks,conditions,attribute_bonus,party_default}.tsv` |
+| Characters and the party: health and mana, conditions, skill ranks, the creation rule, equipping, `--party-dump` (`Character`, `Party`, `createCharacter`, `canEquip`) | `rules/character.*`, `game/main.cpp` |
+| Inventory grid: fitting, placing, moving items between characters (`InventoryGrid`, `moveItem`) | `rules/inventory.*` |
 | Table check of every table, map and named file (`bin/tablecheck`, in `make check`) | `tools/tablecheck/tablecheck.cpp` |
 | A table aligned in the terminal (`tools/table.py show FILE`) | `tools/table.py` |
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |

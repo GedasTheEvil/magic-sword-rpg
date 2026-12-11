@@ -1,0 +1,31 @@
+# Classes (plan party-stats, design.md Party): five classes, a row per promotion tier (working names). Tier 2 by a
+# quest, tier 3 the choice of the orders' Light or Velnias's Dark (path). Ids stay fixed (skills.tsv has a column per
+# row, party_default.tsv names them); names may change. name: as a man's, name_female: as a woman's (empty: name).
+# from: the row it promotes from (tier 2 and 3), above it. A promoted row's empty health, mana, casting and resist
+# cells take its from row's.
+# Tier 1, the creation: might ... speed as BASE MIN-MAX (the bonus points move an attribute within MIN to MAX; below
+# its base gives points back), bonus_points the pool, skills_fixed the two starting skills, skills_pick the list two
+# more are picked from.
+# health, mana: the base; health_gain, mana_gain: per level (plus the endurance or casting attribute's bonus).
+# casting: the attribute behind mana: none, intellect, personality, both (their bonuses' mean). resist_*: 0 to 200.
+id	name	name_female	tier	from	path	might	intellect	personality	endurance	accuracy	speed	bonus_points	health	health_gain	mana	mana_gain	casting	resist_fire	resist_air	resist_water	resist_earth	resist_spirit	resist_mind	resist_body	resist_light	resist_dark	skills_fixed	skills_pick
+warrior	Warrior		1			16 9-30	7 5-15	7 5-15	15 9-30	13 7-25	12 7-25	20	30	4	0	0	none										sword leather	axe spear mace dagger chain shield bodybuilding armsmaster repair perception
+warrior_veteran	Veteran		2	warrior										5														
+warrior_light	Knight of the Order	Lady of the Order	3	warrior_veteran	light									6									10		10			
+warrior_dark	Velnias's Reaver		3	warrior_veteran	dark									6										10		10		
+hunter	Hunter		1			13 7-25	10 5-20	7 5-15	12 7-25	16 9-30	14 9-30	20	22	3	0	1	intellect		5		5						bow leather	dagger sword spear chain air earth perception disarm_traps foraging identify_item
+hunter_tracker	Tracker		2	hunter										4		2												
+hunter_light	Warden		3	hunter_tracker	light									5		2									10			
+hunter_dark	Nightstalker		3	hunter_tracker	dark									5		2										10		
+seer	Seer		1			9 5-20	9 5-20	16 9-30	11 7-25	9 5-20	10 5-20	20	18	2	10	3	personality					10	10				mace spirit	leather chain shield mind body meditation merchant learning
+seer_oracle	Oracle		2	seer										3		4												
+seer_light	Lightbearer		3	seer_oracle	light									3		5									20			
+seer_dark	Shadow Seer		3	seer_oracle	dark									3		5										20		
+witch	Sorcerer	Witch	1			7 5-15	16 9-30	9 5-20	9 5-20	10 5-20	13 7-25	20	14	2	14	4	intellect	10	5	5	5						dagger fire	staff leather air water earth meditation identify_item learning
+witch_storm	Storm Sorcerer	Storm Witch	2	witch												5												
+witch_light	White Sorcerer	White Witch	3	witch_storm	light									3		6									20			
+witch_dark	Black Sorcerer	Black Witch	3	witch_storm	dark									3		6										20		
+herbalist	Herbalist		1			9 5-20	13 7-25	13 7-25	11 7-25	9 5-20	11 7-25	20	16	2	10	3	both				10			10			staff alchemy	dagger leather body earth water foraging identify_item meditation merchant
+herbalist_wise	Wise Man	Wise Woman	2	herbalist										3		4												
+herbalist_light	Rootkeeper		3	herbalist_wise	light									3		5									10			
+herbalist_dark	Mandrake Keeper		3	herbalist_wise	dark									3		5										10		

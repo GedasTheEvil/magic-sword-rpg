@@ -1,0 +1,265 @@
+#include "character.h"
+
+#include <algorithm>
+#include <format>
+#include <utility>
+
+// --- Health, mana, conditions ---
+
+int attributeBonus(const PartyTables& tables, int value) {
+	int bonus = 0;
+	for (const BonusStep& step : tables.bonusSteps) {
+		if (value < step.from)
+			break;
+		bonus = step.bonus;
+	}
+	return bonus;
+}
+
+int maxHealth(const PartyTables& tables, const ClassRow& row, int level, int endurance) {
+	return row.health + level * std::max(1, row.healthGain + attributeBonus(tables, endurance));
+}
+
+int maxMana(const PartyTables& tables, const ClassRow& row, int level, int intellect, int personality) {
+	int bonus = 0;
+	switch (row.casting) {
+	case Casting::None:
+		return 0;
+	case Casting::Intellect:
+		bonus = attributeBonus(tables, intellect);
+		break;
+	case Casting::Personality:
+		bonus = attributeBonus(tables, personality);
+		break;
+	case Casting::Both:
+		bonus = (attributeBonus(tables, intellect) + attributeBonus(tables, personality)) / 2;
+		break;
+	}
+	return row.mana + level * std::max(1, row.manaGain + bonus);
+}
+
+void updateMaxima(const PartyTables& tables, Character& c) {
+	const ClassRow* row = tables.classRow(c.classId);
+	if (row == nullptr)
+		return;
+	c.healthMax = maxHealth(tables, *row, c.level, c.attribute(Attribute::Endurance));
+	c.manaMax = maxMana(tables, *row, c.level, c.attribute(Attribute::Intellect), c.attribute(Attribute::Personality));
+}
+
+Condition worstCondition(const PartyTables& tables, const std::bitset<CONDITIONS>& conditions) {
+	Condition worst = Condition::Good;
+	for (int i = 0; i < CONDITIONS; i++) {
+		const auto c = static_cast<Condition>(i);
+		if (conditions.test(static_cast<size_t>(i)) && tables.condition(c).severity > tables.condition(worst).severity)
+			worst = c;
+	}
+	return worst;
+}
+
+void updateHealthConditions(Character& c) {
+	const auto unconscious = static_cast<size_t>(Condition::Unconscious);
+	const auto dead = static_cast<size_t>(Condition::Dead);
+	if (c.health <= -c.attribute(Attribute::Endurance))
+		c.conditions.set(dead);
+	c.conditions.set(unconscious, c.health <= 0 && !c.conditions.test(dead));
+}
+
+// --- Skills ---
+
+RankCheck canRaiseRank(const PartyTables& tables, const ClassRow& row, Skill skill, SkillLevel known) {
+	if (known.level < 1)
+		return RankCheck::NotKnown;
+	if (known.rank == Rank::Grandmaster)
+		return RankCheck::Top;
+	const auto next = static_cast<Rank>(std::to_underlying(known.rank) + 1);
+	const std::optional<Rank> max = row.maxRank[static_cast<size_t>(skill)];
+	if (!max || *max < next)
+		return RankCheck::ClassMax;
+	if (known.level < tables.rankLevel[static_cast<size_t>(next)])
+		return RankCheck::LevelTooLow;
+	return RankCheck::Ok;
+}
+
+// --- Creation ---
+
+int pointsLeft(const ClassRow& row, const std::array<int, ATTRIBUTES>& attributes) {
+	int left = row.bonusPoints;
+	for (int a = 0; a < ATTRIBUTES; a++)
+		left -= attributes[static_cast<size_t>(a)] - row.attributes[static_cast<size_t>(a)].base;
+	return left;
+}
+
+std::vector<std::string> creationErrors(const PartyTables& tables, const CreationChoice& choice) {
+	std::vector<std::string> errors;
+	const ClassRow* row = tables.classRow(choice.classId);
+	if (row == nullptr)
+		return {"class: no class '" + choice.classId + "'"};
+	if (row->tier != 1)
+		return {"class: '" + choice.classId + "' is a promotion (tier " + std::to_string(row->tier) + ")"};
+	for (int a = 0; a < ATTRIBUTES; a++) {
+		const AttributeRange& range = row->attributes[static_cast<size_t>(a)];
+		const int value = choice.attributes[static_cast<size_t>(a)];
+		if (value < range.min || value > range.max)
+			errors.push_back(
+				std::format(
+					"{}: {} is not in {} to {}",
+					ATTRIBUTE_NAMES[static_cast<size_t>(a)],
+					value,
+					range.min,
+					range.max
+				)
+			);
+	}
+	if (const int left = pointsLeft(*row, choice.attributes); left < 0)
+		errors.push_back(std::format("{} bonus points over the class's {}", -left, row->bonusPoints));
+	if (choice.picks.size() != STARTING_SKILLS)
+		errors.push_back(std::format("skills: {} picked, not {}", choice.picks.size(), STARTING_SKILLS));
+	for (size_t i = 0; i < choice.picks.size(); i++) {
+		const Skill s = choice.picks[i];
+		const std::string name = SKILL_NAMES[static_cast<size_t>(s)];
+		if (std::ranges::contains(row->fixedSkills, s))
+			errors.push_back("skills: '" + name + "' is a fixed one of the class");
+		else if (!std::ranges::contains(row->pickSkills, s))
+			errors.push_back("skills: '" + name + "' is not on the class's list");
+		else if (std::ranges::contains(choice.picks.begin(), choice.picks.begin() + static_cast<std::ptrdiff_t>(i), s))
+			errors.push_back("skills: '" + name + "' twice");
+	}
+	return errors;
+}
+
+Character createCharacter(const PartyTables& tables, const CreationChoice& choice) {
+	Character c;
+	c.name = choice.name;
+	c.portrait = choice.portrait;
+	c.sex = choice.sex;
+	c.classId = choice.classId;
+	c.attributes = choice.attributes;
+	const ClassRow* row = tables.classRow(choice.classId);
+	if (row == nullptr)
+		return c;
+	for (Skill s : row->fixedSkills)
+		c.skills[static_cast<size_t>(s)].level = 1;
+	for (Skill s : choice.picks)
+		c.skills[static_cast<size_t>(s)].level = 1;
+	c.resist = row->resist;
+	updateMaxima(tables, c);
+	c.health = c.healthMax;
+	c.mana = c.manaMax;
+	return c;
+}
+
+Party defaultParty(const PartyTables& tables) {
+	Party party;
+	for (size_t i = 0; i < party.members.size() && i < tables.defaultParty.size(); i++)
+		party.members[i] = createCharacter(tables, tables.defaultParty[i]);
+	return party;
+}
+
+// --- Equipping ---
+
+namespace {
+
+const ItemRow* itemAt(const Tables& tables, const Character& c, int position) {
+	const std::string& id = c.doll[static_cast<size_t>(position)];
+	return id.empty() ? nullptr : tables.item(id);
+}
+
+// The doll position of a covered slot (not a ring's: an item covers no ring).
+int positionOf(Slot slot) { return static_cast<int>(slot); }
+
+} // namespace
+
+int coveredBy(const Tables& tables, const Character& c, int position) {
+	if (position < 0 || position >= DOLL_POSITIONS)
+		return -1;
+	if (!c.doll[static_cast<size_t>(position)].empty())
+		return position;
+	if (slotOf(position) == Slot::Ring)
+		return -1;
+	for (int p = 0; p < static_cast<int>(Slot::Ring); p++) {
+		const ItemRow* item = itemAt(tables, c, p);
+		if (item != nullptr && std::ranges::contains(item->covers, slotOf(position)))
+			return p;
+	}
+	return -1;
+}
+
+EquipCheck canEquip(const Tables& tables, const Character& c, const ItemRow& item, int position) {
+	if (!item.slot)
+		return EquipCheck::NotWorn;
+	if (position < 0 || position >= DOLL_POSITIONS || slotOf(position) != *item.slot)
+		return EquipCheck::WrongSlot;
+	if (item.skill != Skill::None && c.skill(item.skill).level < 1)
+		return EquipCheck::SkillMissing;
+	if (coveredBy(tables, c, position) >= 0)
+		return EquipCheck::SlotTaken;
+	for (Slot s : item.covers)
+		if (s != Slot::Ring && coveredBy(tables, c, positionOf(s)) >= 0)
+			return EquipCheck::SlotTaken;
+	return EquipCheck::Ok;
+}
+
+EquipCheck equip(const Tables& tables, Character& c, const ItemRow& item, int position) {
+	const EquipCheck check = canEquip(tables, c, item, position);
+	if (check == EquipCheck::Ok)
+		c.doll[static_cast<size_t>(position)] = item.id;
+	return check;
+}
+
+std::string unequip(const Tables& tables, Character& c, int position) {
+	const int at = coveredBy(tables, c, position);
+	if (at < 0)
+		return {};
+	return std::exchange(c.doll[static_cast<size_t>(at)], {});
+}
+
+// --- The dump ---
+
+std::string partyDump(const PartyTables& tables, const Party& party) {
+	std::string out = std::format("Party: {} gold\n", party.gold);
+	for (const Character& c : party.members) {
+		const ClassRow* row = tables.classRow(c.classId);
+		out += std::format(
+			"{} ({}, {} level {}): health {}/{}, mana {}/{}, {}\n",
+			c.name,
+			SEX_NAMES[static_cast<size_t>(c.sex)],
+			row != nullptr ? className(*row, c.sex) : c.classId,
+			c.level,
+			c.health,
+			c.healthMax,
+			c.mana,
+			c.manaMax,
+			tables.condition(worstCondition(tables, c.conditions)).name
+		);
+		out += " ";
+		for (int a = 0; a < ATTRIBUTES; a++)
+			out += std::format(
+				" {} {} ({:+})",
+				ATTRIBUTE_NAMES[static_cast<size_t>(a)],
+				c.attributes[static_cast<size_t>(a)],
+				attributeBonus(tables, c.attributes[static_cast<size_t>(a)])
+			);
+		out += "\n  skills:";
+		for (int s = 1; s < SKILLS; s++) {
+			const SkillLevel& known = c.skills[static_cast<size_t>(s)];
+			if (known.level > 0)
+				out += std::format(
+					" {} {} {},",
+					tables.skill(static_cast<Skill>(s)).name,
+					known.level,
+					tables.rankName[static_cast<size_t>(known.rank)]
+				);
+		}
+		if (out.back() == ',')
+			out.pop_back();
+		out += "\n  resist:";
+		for (int r = 0; r < MAGIC_SCHOOLS; r++)
+			out += std::format(
+				" {} {}",
+				SKILL_NAMES[static_cast<size_t>(Skill::Fire) + static_cast<size_t>(r)],
+				c.resist[static_cast<size_t>(r)]
+			);
+		out += "\n";
+	}
+	return out;
+}

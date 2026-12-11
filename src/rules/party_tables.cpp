@@ -1,0 +1,454 @@
+#include "party_tables.h"
+
+#include "character.h"
+#include "../world/tsv.h"
+#include <algorithm>
+#include <fstream>
+#include <map>
+#include <sstream>
+#include <utility>
+
+const ClassRow* PartyTables::classRow(std::string_view id) const {
+	const auto it = std::ranges::find(classes, id, &ClassRow::id);
+	return it == classes.end() ? nullptr : &*it;
+}
+
+const ClassRow& PartyTables::baseClass(const ClassRow& row) const {
+	const ClassRow* r = &row;
+	for (int i = 0; i < PROMOTION_TIERS && r->tier > 1; i++) {
+		const ClassRow* from = classRow(r->from);
+		if (from == nullptr)
+			break;
+		r = from;
+	}
+	return *r;
+}
+
+const std::string& className(const ClassRow& row, Sex sex) {
+	return sex == Sex::Female && !row.nameFemale.empty() ? row.nameFemale : row.name;
+}
+
+namespace {
+
+// The resistance columns, by magic school (Skill::Fire on).
+constexpr std::array<const char*, MAGIC_SCHOOLS> RESIST_COLUMNS = {
+	"resist_fire",
+	"resist_air",
+	"resist_water",
+	"resist_earth",
+	"resist_spirit",
+	"resist_mind",
+	"resist_body",
+	"resist_light",
+	"resist_dark"
+};
+
+// A skill by its id; none (with the error) for an unknown one.
+std::optional<Skill> readSkill(TsvReader& r, const char* column, const std::string& id) {
+	const auto it = std::ranges::find(SKILL_NAMES, id);
+	if (id.empty() || it == SKILL_NAMES.end()) {
+		r.error(column, "'" + id + "' is not a skill");
+		return std::nullopt;
+	}
+	return static_cast<Skill>(it - SKILL_NAMES.begin());
+}
+
+std::vector<Skill> readSkills(TsvReader& r, const char* column) {
+	std::vector<Skill> skills;
+	for (const std::string& id : r.ids(column))
+		if (const std::optional<Skill> s = readSkill(r, column, id))
+			skills.push_back(*s);
+	return skills;
+}
+
+// `BASE MIN-MAX`: the base within its range.
+AttributeRange readAttributeRange(TsvReader& r, const char* column) {
+	const std::string text = r.text(column);
+	std::istringstream in(text);
+	AttributeRange a;
+	char dash = 0;
+	std::string extra;
+	if (!(in >> a.base >> a.min >> dash >> a.max) || dash != '-' || (in >> extra) || a.min < 0 ||
+		a.max > MAX_ATTRIBUTE || a.base < a.min || a.base > a.max)
+		r.error(
+			column,
+			"'" + text + "' is not BASE MIN-MAX with MIN <= BASE <= MAX <= " + std::to_string(MAX_ATTRIBUTE)
+		);
+	return a;
+}
+
+std::vector<TsvColumn> classColumns() {
+	std::vector<TsvColumn> columns = {
+		{"id", true},
+		{"name", true},
+		{"name_female"},
+		{"tier", true},
+		{"from"},
+		{"path"},
+		{"bonus_points"},
+		{"health"},
+		{"health_gain"},
+		{"mana"},
+		{"mana_gain"},
+		{"casting"},
+		{"skills_fixed"},
+		{"skills_pick"},
+	};
+	for (const char* a : ATTRIBUTE_NAMES)
+		columns.push_back({a});
+	for (const char* name : RESIST_COLUMNS)
+		columns.push_back({name});
+	return columns;
+}
+
+// The tier 1 cells: the attributes, the pool, the starting skills.
+void readCreation(TsvReader& r, ClassRow& c) {
+	for (int a = 0; a < ATTRIBUTES; a++) {
+		const char* column = ATTRIBUTE_NAMES[static_cast<size_t>(a)];
+		if (c.tier == 1)
+			c.attributes[static_cast<size_t>(a)] = readAttributeRange(r, column);
+		else if (r.has(column))
+			r.error(column, "only tier 1 has attributes");
+	}
+	if (c.tier > 1) {
+		for (const char* column : {"bonus_points", "skills_fixed", "skills_pick"})
+			if (r.has(column))
+				r.error(column, "only tier 1 has it");
+		return;
+	}
+	c.bonusPoints = r.integer("bonus_points", 0, 1000, 0);
+	c.fixedSkills = readSkills(r, "skills_fixed");
+	c.pickSkills = readSkills(r, "skills_pick");
+	if (c.fixedSkills.size() != STARTING_SKILLS)
+		r.error("skills_fixed", "needs " + std::to_string(STARTING_SKILLS) + " skills");
+	if (c.pickSkills.size() < STARTING_SKILLS)
+		r.error("skills_pick", "needs at least " + std::to_string(STARTING_SKILLS) + " skills");
+	for (Skill s : c.fixedSkills)
+		if (std::ranges::contains(c.pickSkills, s))
+			r.error("skills_pick", "'" + std::string(SKILL_NAMES[static_cast<size_t>(s)]) + "' is a fixed skill too");
+}
+
+// Health, mana, casting and resistances: a promoted row's empty cells take its `from` row's.
+void readGains(TsvReader& r, ClassRow& c, const ClassRow* from) {
+	const auto value = [&](const char* column, int fallback) {
+		return from != nullptr && !r.has(column) ? fallback : r.integer(column, 0, 10000, 0);
+	};
+	if (from == nullptr)
+		for (const char* column : {"health", "health_gain", "casting"})
+			if (!r.has(column))
+				r.error(column, "tier 1 needs it");
+	c.health = value("health", from != nullptr ? from->health : 0);
+	c.healthGain = value("health_gain", from != nullptr ? from->healthGain : 0);
+	c.mana = value("mana", from != nullptr ? from->mana : 0);
+	c.manaGain = value("mana_gain", from != nullptr ? from->manaGain : 0);
+	c.casting = from != nullptr && !r.has("casting") ? from->casting
+													 : static_cast<Casting>(r.choice("casting", CASTING_NAMES, 0));
+	for (int s = 0; s < MAGIC_SCHOOLS; s++) {
+		const char* column = RESIST_COLUMNS[static_cast<size_t>(s)];
+		c.resist[static_cast<size_t>(s)] = from != nullptr && !r.has(column) ? from->resist[static_cast<size_t>(s)]
+																			 : r.integer(column, 0, MAX_RESIST, 0);
+	}
+}
+
+// --- skills.tsv ---
+
+constexpr TsvColumn SKILL_COLUMNS[] = {{"id", true}, {"name", true}, {"group", true}};
+
+// --- party_default.tsv ---
+
+std::vector<TsvColumn> defaultPartyColumns() {
+	std::vector<TsvColumn> columns =
+		{{"name", true}, {"sex", true}, {"class", true}, {"portrait", true}, {"skills", true}};
+	for (const char* a : ATTRIBUTE_NAMES)
+		columns.push_back({a, true});
+	return columns;
+}
+
+} // namespace
+
+std::vector<ClassRow> parseClasses(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	const std::vector<TsvColumn> columns = classColumns();
+	TsvReader r(tsv, columns, errors);
+	std::vector<ClassRow> rows;
+	std::map<std::string, int, std::less<>> lines;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		ClassRow c;
+		c.line = row.line;
+		c.id = r.id("id");
+		c.name = r.text("name");
+		c.nameFemale = r.text("name_female");
+		c.tier = r.integer("tier", 1, PROMOTION_TIERS, 1);
+		c.from = r.id("from");
+		c.path = static_cast<Path>(r.choice("path", PATH_NAMES, 0));
+		const ClassRow* from = nullptr;
+		if (c.tier == 1 && !c.from.empty())
+			r.error("from", "a tier 1 class promotes from none");
+		if (c.tier > 1) {
+			const auto it = std::ranges::find(rows, c.from, &ClassRow::id);
+			if (it == rows.end())
+				r.error("from", "'" + c.from + "' is no class row above");
+			else if (it->tier != c.tier - 1)
+				r.error(
+					"from",
+					"'" + c.from + "' is tier " + std::to_string(it->tier) + ", not " + std::to_string(c.tier - 1)
+				);
+			else
+				from = &*it;
+		}
+		if ((c.tier == PROMOTION_TIERS) != (c.path != Path::None))
+			r.error("path", "tier " + std::to_string(PROMOTION_TIERS) + " and only it is light or dark");
+		if (c.tier > 1 && from == nullptr)
+			continue;
+		readCreation(r, c);
+		readGains(r, c, from);
+		const auto [it, fresh] = lines.emplace(c.id, row.line);
+		if (!fresh)
+			r.error("id", "'" + c.id + "' again (first on line " + std::to_string(it->second) + ")");
+		if (r.rowOk() && fresh)
+			rows.push_back(std::move(c));
+	}
+	return rows;
+}
+
+std::vector<SkillRow> parseSkills(std::string_view text, std::vector<ClassRow>& classes, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	std::vector<TsvColumn> columns(std::begin(SKILL_COLUMNS), std::end(SKILL_COLUMNS));
+	for (const ClassRow& c : classes)
+		columns.push_back({c.id.c_str()});
+	TsvReader r(tsv, columns, errors);
+	std::vector<SkillRow> rows(SKILLS);
+	std::array<int, SKILLS> lines{};
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		const std::optional<Skill> skill = readSkill(r, "id", r.id("id"));
+		if (!skill)
+			continue;
+		const auto index = static_cast<size_t>(*skill);
+		if (lines[index] != 0) {
+			r.error(
+				"id",
+				"'" + std::string(SKILL_NAMES[index]) + "' again (first on line " + std::to_string(lines[index]) + ")"
+			);
+			continue;
+		}
+		SkillRow s{*skill, r.text("name"), static_cast<SkillGroup>(r.choice("group", SKILL_GROUP_NAMES, 0)), row.line};
+		for (ClassRow& c : classes) {
+			const int rank = r.choice(c.id.c_str(), RANK_NAMES, -1);
+			c.maxRank[index] = rank < 0 ? std::nullopt : std::optional(static_cast<Rank>(rank));
+		}
+		if (r.rowOk()) {
+			lines[index] = row.line;
+			rows[index] = std::move(s);
+		}
+	}
+	for (int s = 1; s < SKILLS; s++)
+		if (lines[static_cast<size_t>(s)] == 0 && r.headerOk())
+			errors.addFile("no row for the skill '" + std::string(SKILL_NAMES[static_cast<size_t>(s)]) + "'");
+	return rows;
+}
+
+void parseSkillRanks(std::string_view text, PartyTables& tables, MapErrors& errors) {
+	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"name", true}, {"level", true}};
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, COLUMNS, errors);
+	std::array<int, RANKS> lines{};
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		const int rank = r.choice("id", RANK_NAMES, -1);
+		if (rank < 0)
+			continue;
+		const auto i = static_cast<size_t>(rank);
+		if (lines[i] != 0)
+			r.error("id", "'" + std::string(RANK_NAMES[i]) + "' again");
+		lines[i] = row.line;
+		tables.rankName[i] = r.text("name");
+		tables.rankLevel[i] = r.integer("level", 1, 1000, 1);
+	}
+	for (size_t i = 0; i < RANKS && r.headerOk(); i++) {
+		if (lines[i] == 0)
+			errors.addFile("no row for the rank '" + std::string(RANK_NAMES[i]) + "'");
+		else if (i > 0 && lines[i - 1] != 0 && tables.rankLevel[i] <= tables.rankLevel[i - 1])
+			errors.add(lines[i], "level: not above " + std::string(RANK_NAMES[i - 1]) + "'s");
+	}
+}
+
+std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& errors) {
+	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"name", true}, {"severity", true}, {"colour", true}};
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, COLUMNS, errors);
+	std::vector<ConditionRow> rows(CONDITIONS);
+	std::array<int, CONDITIONS> lines{};
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		const int id = r.choice("id", CONDITION_NAMES, -1);
+		if (id < 0)
+			continue;
+		const auto i = static_cast<size_t>(id);
+		if (lines[i] != 0) {
+			r.error("id", "'" + std::string(CONDITION_NAMES[i]) + "' again");
+			continue;
+		}
+		lines[i] = row.line;
+		ConditionRow& c = rows[i];
+		c.condition = static_cast<Condition>(id);
+		c.line = row.line;
+		c.name = r.text("name");
+		c.severity = r.integer("severity", 0, 100, 0);
+		const std::string colour = r.text("colour");
+		unsigned rgb = 0;
+		std::istringstream in(colour.size() == 7 && colour[0] == '#' ? colour.substr(1) : "x");
+		if (!(in >> std::hex >> rgb) || !in.eof())
+			r.error("colour", "'" + colour + "' is not #rrggbb");
+		c.colour = {
+			static_cast<float>((rgb >> 16U) & 255U) / 255.f,
+			static_cast<float>((rgb >> 8U) & 255U) / 255.f,
+			static_cast<float>(rgb & 255U) / 255.f
+		};
+	}
+	for (size_t i = 0; i < CONDITIONS && r.headerOk(); i++)
+		if (lines[i] == 0)
+			errors.addFile("no row for the condition '" + std::string(CONDITION_NAMES[i]) + "'");
+	return rows;
+}
+
+std::vector<BonusStep> parseAttributeBonus(std::string_view text, MapErrors& errors) {
+	constexpr TsvColumn COLUMNS[] = {{"from", true}, {"bonus", true}};
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, COLUMNS, errors);
+	std::vector<BonusStep> steps;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		const BonusStep step{r.integer("from", 0, MAX_ATTRIBUTE, 0), r.integer("bonus", -100, 100, 0)};
+		if (steps.empty() && step.from != 0)
+			r.error("from", "the first step is from 0");
+		else if (!steps.empty() && step.from <= steps.back().from)
+			r.error("from", "not above the step before");
+		else if (!steps.empty() && step.bonus < steps.back().bonus)
+			r.error("bonus", "below the step before");
+		if (r.rowOk())
+			steps.push_back(step);
+	}
+	if (steps.empty() && r.headerOk())
+		errors.addFile("no steps");
+	return steps;
+}
+
+std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	const std::vector<TsvColumn> columns = defaultPartyColumns();
+	TsvReader r(tsv, columns, errors);
+	std::vector<CreationChoice> rows;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		CreationChoice c;
+		c.line = row.line;
+		c.name = r.text("name");
+		c.sex = static_cast<Sex>(r.choice("sex", SEX_NAMES, 0));
+		c.classId = r.id("class");
+		c.portrait = r.id("portrait");
+		for (int a = 0; a < ATTRIBUTES; a++)
+			c.attributes[static_cast<size_t>(a)] =
+				r.integer(ATTRIBUTE_NAMES[static_cast<size_t>(a)], 0, MAX_ATTRIBUTE, 0);
+		c.picks = readSkills(r, "skills");
+		if (r.rowOk())
+			rows.push_back(std::move(c));
+	}
+	if (rows.size() != PARTY_SIZE && r.headerOk())
+		errors.addFile(std::to_string(rows.size()) + " characters, not " + std::to_string(PARTY_SIZE));
+	return rows;
+}
+
+namespace {
+
+std::optional<std::string> readText(const std::string& path, std::vector<std::string>& errors) {
+	std::ifstream in(path);
+	if (!in) {
+		errors.push_back("cannot read " + path);
+		return std::nullopt;
+	}
+	std::stringstream text;
+	text << in.rdbuf();
+	return text.str();
+}
+
+void keep(std::vector<std::string>& all, const MapErrors& errors) {
+	all.insert(all.end(), errors.all().begin(), errors.all().end());
+}
+
+// Across classes.tsv and skills.tsv: a starting skill the class can learn, a promotion's ranks not below its class's.
+void checkClasses(const PartyTables& tables, MapErrors& errors) {
+	for (const ClassRow& c : tables.classes) {
+		for (const std::vector<Skill>* list : {&c.fixedSkills, &c.pickSkills})
+			for (Skill s : *list)
+				if (!c.maxRank[static_cast<size_t>(s)])
+					errors.add(
+						c.line,
+						"skills: '" + std::string(SKILL_NAMES[static_cast<size_t>(s)]) +
+							"' is not one the class can learn (skills.tsv)"
+					);
+		const ClassRow* from = c.tier > 1 ? tables.classRow(c.from) : nullptr;
+		if (from == nullptr)
+			continue;
+		for (int s = 1; s < SKILLS; s++) {
+			const auto i = static_cast<size_t>(s);
+			const std::optional<Rank> was = from->maxRank[i], now = c.maxRank[i];
+			if (was.has_value() && (!now.has_value() || now.value() < was.value()))
+				errors.add(
+					c.line,
+					"skills.tsv: '" + std::string(SKILL_NAMES[i]) + "' ranks lower than in '" + from->id +
+						"' it promotes from"
+				);
+		}
+	}
+}
+
+} // namespace
+
+std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<std::string>& errors) {
+	const size_t before = errors.size();
+	PartyTables tables;
+	const auto load = [&](const char* file, const auto& parse) {
+		const std::string path = dir + "/" + file;
+		const std::optional<std::string> text = readText(path, errors);
+		if (!text)
+			return;
+		MapErrors fileErrors(path);
+		parse(*text, fileErrors);
+		keep(errors, fileErrors);
+	};
+	load("classes.tsv", [&](std::string_view t, MapErrors& e) { tables.classes = parseClasses(t, e); });
+	load("skills.tsv", [&](std::string_view t, MapErrors& e) { tables.skills = parseSkills(t, tables.classes, e); });
+	load("skill_ranks.tsv", [&](std::string_view t, MapErrors& e) { parseSkillRanks(t, tables, e); });
+	load("conditions.tsv", [&](std::string_view t, MapErrors& e) { tables.conditions = parseConditions(t, e); });
+	load("attribute_bonus.tsv", [&](std::string_view t, MapErrors& e) {
+		tables.bonusSteps = parseAttributeBonus(t, e);
+	});
+	load("party_default.tsv", [&](std::string_view t, MapErrors& e) { tables.defaultParty = parseDefaultParty(t, e); });
+	if (errors.size() != before)
+		return std::nullopt;
+	MapErrors classErrors(dir + "/classes.tsv");
+	checkClasses(tables, classErrors);
+	keep(errors, classErrors);
+	MapErrors partyErrors(dir + "/party_default.tsv");
+	for (const CreationChoice& choice : tables.defaultParty)
+		for (const std::string& e : creationErrors(tables, choice))
+			partyErrors.add(choice.line, e);
+	keep(errors, partyErrors);
+	if (errors.size() != before)
+		return std::nullopt;
+	return tables;
+}

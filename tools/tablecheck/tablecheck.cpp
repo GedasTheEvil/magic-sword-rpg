@@ -1,11 +1,12 @@
-// bin/tablecheck (plan data-tables): loads every table in content/tables/ and every map in content/maps/ (regions and
-// indoor maps), and checks that every model, texture and picture they name exists. Prints the errors (`file:line:
-// column: message`) and exits 1 on any; silent and 0 when all is well. `make check` runs it. Runs from the repo root
-// (Paths::enterRootDir).
+// bin/tablecheck (plan data-tables): loads every table in content/tables/ (the party's too, plan party-stats) and every
+// map in content/maps/ (regions and indoor maps), and checks that every model, texture and picture they name exists.
+// Prints the errors (`file:line: column: message`) and exits 1 on any; silent and 0 when all is well. `make check` runs
+// it. Runs from the repo root (Paths::enterRootDir).
 //
 // Usage: bin/tablecheck
 
 #include "../../src/core/paths.h"
+#include "../../src/rules/party_tables.h"
 #include "../../src/world/indoor.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
@@ -20,6 +21,7 @@ int main() {
 	Paths::enterRootDir();
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	loadPartyTables(TABLES_DIR, errors);
 	if (tables) {
 		checkTableFiles(*tables, TABLES_DIR, MEDIA_DIR, errors);
 		std::vector<std::string> maps;

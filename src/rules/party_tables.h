@@ -1,0 +1,166 @@
+#ifndef PARTY_TABLES_H
+#define PARTY_TABLES_H
+
+#include "../core/rgb.h"
+#include "../world/map_lines.h"
+#include "../world/tables.h"
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+// The party's data tables (plan party-stats, design.md Party), in content/tables/ as the item tables (tsv.h):
+//
+//   classes.tsv          the five classes, a row per promotion tier (tier 3: a Light and a Dark row)
+//   skills.tsv           every skill, its group, and a column per class row: the highest rank it can reach
+//   skill_ranks.tsv      normal, expert, master, grandmaster: the skill level each needs
+//   conditions.tsv       the conditions, their severity (the worst shows) and colour
+//   attribute_bonus.tsv  MM's stepped table: an attribute's value to its bonus
+//   party_default.tsv    the four characters the game starts with until the creation screen (plan party-create)
+
+enum class Attribute : std::uint8_t { Might, Intellect, Personality, Endurance, Accuracy, Speed };
+constexpr std::array<const char*, 6> ATTRIBUTE_NAMES =
+	{"might", "intellect", "personality", "endurance", "accuracy", "speed"};
+constexpr int ATTRIBUTES = static_cast<int>(ATTRIBUTE_NAMES.size());
+constexpr int MAX_ATTRIBUTE = 500;
+
+enum class Sex : std::uint8_t { Male, Female };
+constexpr std::array<const char*, 2> SEX_NAMES = {"male", "female"};
+
+// A skill's rank: a trainer teaches the next once its level is high enough (skill_ranks.tsv).
+enum class Rank : std::uint8_t { Normal, Expert, Master, Grandmaster };
+constexpr std::array<const char*, 4> RANK_NAMES = {"normal", "expert", "master", "grandmaster"};
+constexpr int RANKS = static_cast<int>(RANK_NAMES.size());
+
+enum class SkillGroup : std::uint8_t { Weapon, Armour, Magic, Misc };
+constexpr std::array<const char*, 4> SKILL_GROUP_NAMES = {"weapon", "armour", "magic", "misc"};
+
+// The attribute(s) whose bonus feeds mana: none (the Warrior), intellect, personality, or both (the Herbalist: their
+// bonuses' mean).
+enum class Casting : std::uint8_t { None, Intellect, Personality, Both };
+constexpr std::array<const char*, 4> CASTING_NAMES = {"none", "intellect", "personality", "both"};
+
+// The third tier's choice: the orders' Light or Velnias's Dark.
+enum class Path : std::uint8_t { None, Light, Dark };
+constexpr std::array<const char*, 3> PATH_NAMES = {"", "light", "dark"};
+
+enum class Condition : std::uint8_t {
+	Good,
+	Weak,
+	Afraid,
+	Poisoned,
+	Diseased,
+	Cursed,
+	Insane,
+	Paralysed,
+	Unconscious,
+	Dead,
+	Stoned
+};
+constexpr std::array<const char*, 11> CONDITION_NAMES = {
+	"good",
+	"weak",
+	"afraid",
+	"poisoned",
+	"diseased",
+	"cursed",
+	"insane",
+	"paralysed",
+	"unconscious",
+	"dead",
+	"stoned"
+};
+constexpr int CONDITIONS = static_cast<int>(CONDITION_NAMES.size());
+
+constexpr int PROMOTION_TIERS = 3;
+constexpr int STARTING_SKILLS = 2; // fixed by the class, and as many picked from its list
+
+// An attribute at creation: the class's base, and the range the bonus points may move it in.
+struct AttributeRange {
+	int base = 0, min = 0, max = 0;
+};
+
+struct ClassRow {
+	std::string id;
+	std::string name, nameFemale; // nameFemale: as name when the cell is empty
+	int tier = 1;
+	std::string from; // the class row it promotes from (tier 2 and 3)
+	Path path = Path::None; // tier 3 only
+	// Tier 1 only: creation.
+	std::array<AttributeRange, ATTRIBUTES> attributes{};
+	int bonusPoints = 0;
+	std::vector<Skill> fixedSkills, pickSkills;
+	// A promoted row's empty cells take its `from` row's.
+	int health = 0, healthGain = 0, mana = 0, manaGain = 0;
+	Casting casting = Casting::None;
+	std::array<int, MAGIC_SCHOOLS> resist{};
+	// From skills.tsv: by Skill, none where the class cannot learn it.
+	std::array<std::optional<Rank>, SKILLS> maxRank{};
+	int line = 0;
+};
+
+struct SkillRow {
+	Skill skill = Skill::None;
+	std::string name;
+	SkillGroup group = SkillGroup::Misc;
+	int line = 0;
+};
+
+struct ConditionRow {
+	Condition condition = Condition::Good;
+	std::string name;
+	int severity = 0; // the highest of a character's shows
+	Rgb colour{1.f, 1.f, 1.f};
+	int line = 0;
+};
+
+// From this value up (to the next step), an attribute gives this bonus.
+struct BonusStep {
+	int from = 0, bonus = 0;
+};
+
+// A character to make with the creation rule (createCharacter): what the creation screen picks.
+struct CreationChoice {
+	std::string name, portrait;
+	Sex sex = Sex::Male;
+	std::string classId;
+	std::array<int, ATTRIBUTES> attributes{};
+	std::vector<Skill> picks;
+	int line = 0; // party_default.tsv's
+};
+
+struct PartyTables {
+	std::vector<ClassRow> classes;
+	std::vector<SkillRow> skills; // by Skill, from Skill::Sword (index 0 is Skill::None's empty row)
+	std::array<int, RANKS> rankLevel{}; // the skill level a rank needs
+	std::array<std::string, RANKS> rankName{};
+	std::vector<ConditionRow> conditions; // by Condition
+	std::vector<BonusStep> bonusSteps; // ascending, the first from 0
+	std::vector<CreationChoice> defaultParty;
+
+	[[nodiscard]] const ClassRow* classRow(std::string_view id) const;
+	// The tier 1 row a class row promotes from (itself at tier 1).
+	[[nodiscard]] const ClassRow& baseClass(const ClassRow& row) const;
+	[[nodiscard]] const SkillRow& skill(Skill skill) const { return skills[static_cast<size_t>(skill)]; }
+	[[nodiscard]] const ConditionRow& condition(Condition c) const { return conditions[static_cast<size_t>(c)]; }
+};
+
+[[nodiscard]] const std::string& className(const ClassRow& row, Sex sex);
+
+// One file's rows from its text (each table checks its own rows; the cross checks are loadPartyTables').
+std::vector<ClassRow> parseClasses(std::string_view text, MapErrors& errors);
+// Fills `classes`' maxRank: a column per class id.
+std::vector<SkillRow> parseSkills(std::string_view text, std::vector<ClassRow>& classes, MapErrors& errors);
+void parseSkillRanks(std::string_view text, PartyTables& tables, MapErrors& errors);
+std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& errors);
+std::vector<BonusStep> parseAttributeBonus(std::string_view text, MapErrors& errors);
+// The rows as choices; checked against the creation rule by loadPartyTables.
+std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& errors);
+
+// Loads the party tables under `dir` (TABLES_DIR) and checks them across files (a promotion's class, a starting skill
+// the class can learn, the default party against the creation rule). Errors as loadTables'.
+std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<std::string>& errors);
+
+#endif

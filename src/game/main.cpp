@@ -4,7 +4,7 @@
 // by walls; it jumps and falls, its footsteps sound by the surface. Runs from the repo root (Paths::enterRootDir).
 //
 // Usage: bin/game [--map content/maps/NAME] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
-//                 [--frames N] [--size WxH] [--no-sound]
+//                 [--frames N] [--size WxH] [--no-sound] [--party-dump]
 //   --map DIR        the map to show (default content/maps/test-region): a region (DIR/region.map) or an indoor map
 //                    (DIR/indoor.map); its errors are printed and the game ends
 // The tables (content/tables, plan data-tables) load first: on any error in them the game prints them all and ends.
@@ -16,6 +16,7 @@
 //   --shot FILE.png  draws N frames (default 3), writes the last one to FILE.png and exits (headless check, see
 //                    docs/testing.md)
 //   --no-sound       silent (also with --shot): for agents and tests
+//   --party-dump     prints the party (plan party-stats: the default party until the creation screen) and exits
 // Keys: W S or the up and down arrows walk, the left and right arrows turn, Q E strafe, A D turn (free look: strafe),
 // Shift runs, Space jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
 // (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), Escape quits.
@@ -27,6 +28,7 @@
 #include "../core/paths.h"
 #include "../core/timer.h"
 #include "../render/animated_model.h"
+#include "../rules/character.h"
 #include "../render/fire.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/mat4.h"
@@ -460,6 +462,7 @@ struct Options {
 	std::string entrance;
 	std::string shotPath;
 	bool sound = true;
+	bool partyDump = false;
 	int shotFrames = 3;
 	int width = 1280, height = 720;
 };
@@ -475,6 +478,10 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 		const std::string option = argv[i];
 		if (option == "--no-sound") {
 			o.sound = false;
+			continue;
+		}
+		if (option == "--party-dump") {
+			o.partyDump = true;
 			continue;
 		}
 		const int values = option == "--at" ? 2 : 1;
@@ -605,8 +612,16 @@ int main(int argc, char* argv[]) {
 		return printErrors(errors);
 	const Tables& tables = *loaded;
 	checkTableFiles(tables, TABLES_DIR, MEDIA_DIR, errors);
-	if (!errors.empty())
+	const std::optional<PartyTables> partyTables = loadPartyTables(TABLES_DIR, errors);
+	if (!errors.empty() || !partyTables)
 		return printErrors(errors);
+	// The party (plan party-stats): the default one until the creation screen (plan party-create).
+	const Party party = defaultParty(*partyTables);
+	if (o.partyDump) {
+		std::print("{}", partyDump(*partyTables, party));
+		return 0;
+	}
+	Logger::info("party", partyDump(*partyTables, party));
 	std::optional<World> loadedWorld = LoadWorld(tables, o);
 	if (!loadedWorld)
 		return 1;

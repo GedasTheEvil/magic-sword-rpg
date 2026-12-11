@@ -39,7 +39,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 
 | Term | In game | Meaning | Code |
 |---|---|---|---|
-| party | | the four characters the player leads, in first person ([design.md](design.md#party)) | |
+| party | | the four characters the player leads, in first person ([design.md](design.md#party)) | `Party` (`rules/character.h`) |
+| character | | one of the party: name, portrait, sex, class row, attributes, level, skills, health, mana, conditions, resistances, the doll and the inventory grid (plan party-stats) | `Character` |
 | body | | the party in the world: one cylinder (radius 0.4 m, height 1.8 m, eyes at 1.6 m) that walks, steps, jumps and falls; its numbers in one header (plan first-person-movement) | `Body`, `BodyTuning`, `world/body.h` |
 | ground | | what the body moves on: a region's terrain or an indoor map's sectors, both behind one interface | `Ground`, `OutdoorGround`, `IndoorGround` |
 | footing | | the floor the body can stand on at a point: the highest within reach (a step, in the air a hair) with the body's height of room above and not too steep | `Ground::footing`, `Footing` |
@@ -52,16 +53,20 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | free look | | the camera mode where the mouse turns the view (a shooter's); Tab switches it with fixed | `Camera::freeLook` (game/main.cpp) |
 | fixed camera | | the camera mode where the view keeps its pitch and the mouse is a pointer (the right button held looks) | `Camera::freeLook` |
 | turn mode | | combat paused between actions: each character and monster acts in turn; a key switches it on and off ([design.md](design.md#combat)) | |
-| class | Warrior, Hunter, Seer, Witch / Sorcerer, Herbalist | what a character is: base attributes, health and mana growth, the skills it may learn and their maximum rank; two promotions ([design.md](design.md#party), plan party-stats) | `classes.tsv` |
-| promotion tier | | a class's step: 1 at the start, 2 by a quest, 3 a choice of Light or Dark | `classes.tsv` |
-| attribute | might, intellect, personality, endurance, accuracy, speed | the six base numbers of a character (no luck); a bonus from MM's stepped table | `attribute_bonus.tsv` |
-| skill level | | a skill's number, raised with skill points from character levels | |
-| skill rank | normal, expert, master, grandmaster | a skill's mastery, taught by a town trainer once its level is high enough, up to the class maximum | `skills.tsv` |
-| condition | good, weak, afraid, poisoned, diseased, cursed, insane, paralysed, unconscious, dead, stoned | a character's state, several at once; the portrait shows the worst | `conditions.tsv` |
+| class | Warrior, Hunter, Seer, Witch / Sorcerer, Herbalist | what a character is: base attributes, health and mana growth, the skills it may learn and their maximum rank; two promotions ([design.md](design.md#party), plan party-stats) | `ClassRow`, `classes.tsv`, `className` |
+| promotion tier | | a class's step: 1 at the start, 2 by a quest, 3 a choice of Light or Dark (the path); a row each in classes.tsv, a promoted row's empty cells its class's | `ClassRow::tier`, `ClassRow::from`, `Path` |
+| attribute | might, intellect, personality, endurance, accuracy, speed | the six base numbers of a character (no luck); a bonus from MM's stepped table | `Attribute`, `attributeBonus`, `attribute_bonus.tsv` |
+| skill level | | a skill's number, raised with skill points from character levels; 0: not known | `SkillLevel::level` |
+| skill rank | normal, expert, master, grandmaster | a skill's mastery, taught by a town trainer once its level is high enough, up to the class maximum (skills.tsv's column per class row); the level each needs in skill_ranks.tsv | `Rank`, `canRaiseRank`, `ClassRow::maxRank` |
+| condition | good, weak, afraid, poisoned, diseased, cursed, insane, paralysed, unconscious, dead, stoned | a character's state, several at once; the portrait shows the worst (the highest severity) | `Condition`, `worstCondition`, `conditions.tsv` |
 | training hall | | a town building that trains a character to the next level for gold | |
-| default party | | the four characters the game starts with until the creation screen (plan party-create): Warrior, Herbalist, Seer, Witch | `party_default.tsv` |
-| purse | | the party's gold, one for all four | |
-| inventory grid | | each character's own grid of 64-pixel cells; an item takes the cells of its picture | |
+| default party | | the four characters the game starts with until the creation screen (plan party-create): Warrior, Herbalist, Seer, Witch | `defaultParty`, `party_default.tsv` |
+| creation rule | | a new character: a tier 1 class, its bonus points spread over the attributes within their ranges, its two fixed skills and two picked from its list | `creationErrors`, `pointsLeft`, `createCharacter`, `CreationChoice` |
+| resistance | | a character's defence against one magic school, 0 to 200: the class's base, gear and spells add | `Character::resist`, `resist_*` in classes.tsv |
+| casting attribute | | the attribute whose bonus feeds mana: intellect, personality, both (their mean, the Herbalist) or none (the Warrior) | `Casting`, `maxMana` |
+| purse | | the party's gold, one for all four | `Party::gold` |
+| inventory grid | | each character's own grid of 64-pixel cells (14 x 9, MM7's); an item takes the cells of its picture, none overlap | `InventoryGrid`, `moveItem`, `rules/inventory.h` |
+| doll position | | a place on the paper doll: a slot each, six for the rings; a two-handed weapon or a long piece covers others | `DOLL_POSITIONS`, `canEquip`, `coveredBy` |
 
 ## Items
 

@@ -1,0 +1,7 @@
+# Skill ranks (plan party-stats, design.md Party): a trainer in a town teaches the next rank for gold once the skill's
+# level reaches the rank's level, and only up to the class's highest rank in it (skills.tsv). Ids fixed, in order.
+id	name	level
+normal	Normal	1
+expert	Expert	4
+master	Master	7
+grandmaster	Grandmaster	10

@@ -132,7 +132,9 @@ constexpr std::array<const char*, 11> SLOT_NAMES =
 	{"main_hand", "off_hand", "ranged", "head", "body", "cloak", "belt", "hands", "feet", "neck", "ring"};
 constexpr int RING_SLOTS = 6;
 
-// The skill an item is used with (weapons) or its type (armour). Any rank uses it (plan item-skill-ranks may add one).
+// Every skill of design.md (Party): weapons, armour, magic schools, misc. An item names a weapon or armour skill
+// (any rank uses it: plan item-skill-ranks may add one); content/tables/skills.tsv has a row for each (plan
+// party-stats). Ids stay fixed: the tables name them.
 enum class Skill : std::uint8_t {
 	None,
 	Sword,
@@ -146,10 +148,41 @@ enum class Skill : std::uint8_t {
 	Leather,
 	Chain,
 	Plate,
-	Shield
+	Shield,
+	Fire,
+	Air,
+	Water,
+	Earth,
+	Spirit,
+	Mind,
+	Body,
+	Light,
+	Dark,
+	Alchemy,
+	IdentifyItem,
+	Repair,
+	Merchant,
+	Perception,
+	DisarmTraps,
+	Bodybuilding,
+	Meditation,
+	Learning,
+	Armsmaster,
+	Foraging
 };
-constexpr std::array<const char*, 13> SKILL_NAMES =
-	{"", "sword", "dagger", "axe", "spear", "mace", "staff", "bow", "sling", "leather", "chain", "plate", "shield"};
+constexpr std::array<const char*, 33> SKILL_NAMES = {
+	"",		   "sword",	   "dagger",	 "axe",			 "spear",		 "mace",	   "staff",	   "bow",
+	"sling",   "leather",  "chain",		 "plate",		 "shield",		 "fire",	   "air",	   "water",
+	"earth",   "spirit",   "mind",		 "body",		 "light",		 "dark",	   "alchemy",  "identify_item",
+	"repair",  "merchant", "perception", "disarm_traps", "bodybuilding", "meditation", "learning", "armsmaster",
+	"foraging"
+};
+constexpr int SKILLS = static_cast<int>(SKILL_NAMES.size()); // None too: an array by Skill has its unused slot 0
+// The magic schools are the skills Fire to Dark, in order: a resistance each.
+constexpr int MAGIC_SCHOOLS = 9;
+[[nodiscard]] constexpr int schoolIndex(Skill school) {
+	return static_cast<int>(school) - static_cast<int>(Skill::Fire);
+}
 
 // An inventory picture's grid cells come from its pixel size: ITEM_CELL_PIXELS a cell, rounded up.
 constexpr int ITEM_CELL_PIXELS = 64;

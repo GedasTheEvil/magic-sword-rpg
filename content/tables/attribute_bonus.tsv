@@ -1,0 +1,32 @@
+# Attribute bonus (plan party-stats, design.md Party): MM's stepped table. An attribute from a row's value up to the
+# next row's gives the row's bonus. Ascending, the first from 0.
+from	bonus
+0	-6
+3	-5
+5	-4
+7	-3
+9	-2
+11	-1
+13	0
+15	1
+17	2
+19	3
+21	4
+25	5
+30	6
+35	7
+40	8
+50	9
+75	10
+100	11
+125	12
+150	13
+175	14
+200	15
+225	16
+250	17
+275	18
+300	19
+350	20
+400	25
+500	30

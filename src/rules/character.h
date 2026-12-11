@@ -1,0 +1,108 @@
+#ifndef CHARACTER_H
+#define CHARACTER_H
+
+#include "inventory.h"
+#include "party_tables.h"
+#include <array>
+#include <bitset>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+// The party's characters and their rules (plan party-stats, design.md Party), GL-free: the party bar (plan party-ui),
+// the creation screen (plan party-create) and the inventory screen (plan inventory-screen) show and change them.
+// Each rule is a pure function of the tables and the character.
+
+constexpr int PARTY_SIZE = 4;
+
+// The paper doll's positions: a slot each, the rings six (Slot::Ring and the five after it).
+constexpr int DOLL_POSITIONS = static_cast<int>(Slot::Ring) + RING_SLOTS;
+[[nodiscard]] constexpr Slot slotOf(int position) {
+	return position >= static_cast<int>(Slot::Ring) ? Slot::Ring : static_cast<Slot>(position);
+}
+
+// A skill a character knows (level 0: not known) and its rank.
+struct SkillLevel {
+	int level = 0;
+	Rank rank = Rank::Normal;
+};
+
+struct Character {
+	std::string name, portrait; // portrait: a placeholder id until party-ui renders them
+	Sex sex = Sex::Male;
+	std::string classId; // its class row: the class and its promotion tier
+	std::array<int, ATTRIBUTES> attributes{};
+	int level = 1;
+	std::int64_t experience = 0;
+	int skillPoints = 0;
+	std::array<SkillLevel, SKILLS> skills{}; // by Skill
+	int health = 0, healthMax = 0, mana = 0, manaMax = 0;
+	std::bitset<CONDITIONS> conditions; // Good is none set
+	std::array<int, MAGIC_SCHOOLS> resist{}; // the class's; gear and spells add (their plans)
+	std::array<std::string, DOLL_POSITIONS> doll; // the item id at its own position; a covered one stays empty
+	InventoryGrid inventory;
+
+	[[nodiscard]] int attribute(Attribute a) const { return attributes[static_cast<size_t>(a)]; }
+	[[nodiscard]] const SkillLevel& skill(Skill s) const { return skills[static_cast<size_t>(s)]; }
+};
+
+struct Party {
+	std::array<Character, PARTY_SIZE> members;
+	int gold = 0; // the purse, one for the party
+};
+
+// --- Health, mana, conditions ---
+
+// The bonus of an attribute's value (MM's stepped table).
+[[nodiscard]] int attributeBonus(const PartyTables& tables, int value);
+// The class's base plus, per level, its gain and the endurance bonus (at least 1 a level).
+[[nodiscard]] int maxHealth(const PartyTables& tables, const ClassRow& row, int level, int endurance);
+// As health with the casting attribute's bonus (the mean of both for Both); 0 for a class that does not cast.
+[[nodiscard]] int maxMana(const PartyTables& tables, const ClassRow& row, int level, int intellect, int personality);
+// Sets healthMax and manaMax from the character's class, level and attributes.
+void updateMaxima(const PartyTables& tables, Character& c);
+
+// The worst condition set (highest severity); Good when none is.
+[[nodiscard]] Condition worstCondition(const PartyTables& tables, const std::bitset<CONDITIONS>& conditions);
+// Unconscious at health 0 or below, dead at minus endurance or below; unconscious goes once health is above 0 again
+// (dead stays: its cure is a plan's).
+void updateHealthConditions(Character& c);
+
+// --- Skills ---
+
+enum class RankCheck : std::uint8_t { Ok, NotKnown, Top, ClassMax, LevelTooLow };
+// Whether a trainer can teach `skill` its next rank: known, below grandmaster, within the class row's maximum, its
+// level at the next rank's threshold.
+[[nodiscard]] RankCheck canRaiseRank(const PartyTables& tables, const ClassRow& row, Skill skill, SkillLevel known);
+
+// --- Creation ---
+
+// The bonus points not yet spent: the pool minus every attribute's distance above its base (below it gives back).
+[[nodiscard]] int pointsLeft(const ClassRow& row, const std::array<int, ATTRIBUTES>& attributes);
+// What breaks the creation rule (empty: none): a tier 1 class, each attribute within its range, no points
+// overspent, STARTING_SKILLS picks from the class's list, each once, none of its fixed ones.
+[[nodiscard]] std::vector<std::string> creationErrors(const PartyTables& tables, const CreationChoice& choice);
+// The character of a choice that passes creationErrors: level 1, the fixed and picked skills at level 1, full health
+// and mana.
+[[nodiscard]] Character createCharacter(const PartyTables& tables, const CreationChoice& choice);
+// The default party (party_default.tsv).
+[[nodiscard]] Party defaultParty(const PartyTables& tables);
+
+// --- Equipping ---
+
+enum class EquipCheck : std::uint8_t { Ok, NotWorn, WrongSlot, SkillMissing, SlotTaken };
+// Whether `item` goes on the doll at `position`: a worn item, its slot that position's, its skill known (any rank:
+// plan item-skill-ranks may add one), every slot it covers free (a two-handed weapon takes the off hand too).
+[[nodiscard]] EquipCheck canEquip(const Tables& tables, const Character& c, const ItemRow& item, int position);
+// Puts it on if canEquip allows it.
+EquipCheck equip(const Tables& tables, Character& c, const ItemRow& item, int position);
+// The position of the item covering `position` (itself, or the main hand for a two-handed weapon's off hand); -1:
+// free.
+[[nodiscard]] int coveredBy(const Tables& tables, const Character& c, int position);
+// Takes off the item covering `position`: its id, empty when there is none.
+std::string unequip(const Tables& tables, Character& c, int position);
+
+// The party as text: per character the class, attributes, health, mana, skills, condition (bin/game --party-dump).
+[[nodiscard]] std::string partyDump(const PartyTables& tables, const Party& party);
+
+#endif

@@ -1,0 +1,37 @@
+# Skills (plan party-stats, design.md Party): every skill, its group (weapon, armour, magic, misc), and a column
+# per class row of classes.tsv: the highest rank that class reaches in it (normal, expert, master, grandmaster;
+# empty: it cannot learn the skill). A promotion never ranks lower than the class it promotes from. Light and dark
+# magic: the third tier's Light or Dark row alone. A skill's effect comes with the plan that uses it.
+id	name	group	warrior	warrior_veteran	warrior_light	warrior_dark	hunter	hunter_tracker	hunter_light	hunter_dark	seer	seer_oracle	seer_light	seer_dark	witch	witch_storm	witch_light	witch_dark	herbalist	herbalist_wise	herbalist_light	herbalist_dark
+sword	Sword	weapon	expert	master	grandmaster	grandmaster	expert	expert	master	master												
+dagger	Dagger	weapon	expert	expert	master	master	expert	master	master	master	normal	expert	expert	expert	expert	master	master	master	expert	expert	master	master
+axe	Axe	weapon	expert	master	grandmaster	grandmaster	expert	expert	master	master												
+spear	Spear	weapon	expert	master	grandmaster	grandmaster	expert	master	master	master												
+mace	Mace	weapon	expert	master	grandmaster	grandmaster					expert	master	master	master					normal	expert	expert	expert
+staff	Staff	weapon	expert	expert	expert	expert	normal	expert	expert	expert	expert	expert	master	master	expert	master	grandmaster	grandmaster	expert	master	grandmaster	grandmaster
+bow	Bow	weapon	normal	expert	expert	expert	expert	master	grandmaster	grandmaster					normal	normal	expert	expert				
+sling	Sling	weapon	normal	normal	expert	expert	expert	master	master	master	normal	expert	expert	expert	normal	expert	expert	expert	expert	master	master	master
+leather	Leather	armour	expert	master	master	master	expert	master	grandmaster	grandmaster	expert	master	master	master	expert	expert	master	master	expert	master	master	master
+chain	Chain	armour	expert	master	grandmaster	grandmaster	expert	master	master	master	expert	master	grandmaster	grandmaster								
+plate	Plate	armour	expert	master	grandmaster	grandmaster																
+shield	Shield	armour	expert	master	grandmaster	grandmaster	normal	expert	expert	expert	expert	master	master	master					normal	expert	expert	expert
+fire	Fire magic	magic													expert	master	grandmaster	grandmaster				
+air	Air magic	magic					normal	expert	master	master					expert	master	grandmaster	grandmaster				
+water	Water magic	magic													expert	master	grandmaster	grandmaster	normal	expert	master	master
+earth	Earth magic	magic					normal	expert	master	master					expert	master	grandmaster	grandmaster	expert	master	grandmaster	grandmaster
+spirit	Spirit magic	magic									expert	master	grandmaster	grandmaster								
+mind	Mind magic	magic									expert	master	grandmaster	grandmaster								
+body	Body magic	magic									expert	master	grandmaster	grandmaster					expert	master	grandmaster	grandmaster
+light	Light magic	magic							expert				grandmaster				grandmaster				master	
+dark	Dark magic	magic								expert				grandmaster				grandmaster				master
+alchemy	Alchemy	misc					normal	normal	expert	expert	normal	expert	master	master	normal	expert	master	master	expert	master	grandmaster	grandmaster
+identify_item	Identify item	misc	normal	expert	expert	expert	expert	master	master	master	normal	expert	master	master	expert	master	grandmaster	grandmaster	expert	master	master	master
+repair	Repair	misc	expert	master	master	master	normal	expert	master	master	normal	expert	expert	expert	normal	normal	expert	expert	normal	expert	expert	expert
+merchant	Merchant	misc	normal	normal	expert	expert	normal	expert	expert	expert	expert	master	grandmaster	grandmaster	normal	expert	expert	expert	normal	expert	master	master
+perception	Perception	misc	normal	expert	master	master	expert	master	grandmaster	grandmaster	normal	expert	master	master	normal	expert	expert	expert	normal	expert	master	master
+disarm_traps	Disarm traps	misc	normal	normal	expert	expert	expert	master	grandmaster	grandmaster												
+bodybuilding	Bodybuilding	misc	expert	master	grandmaster	grandmaster	normal	expert	master	master	normal	expert	expert	expert								
+meditation	Meditation	misc					normal	normal	expert	expert	expert	master	grandmaster	grandmaster	expert	master	grandmaster	grandmaster	expert	master	master	master
+learning	Learning	misc	normal	expert	expert	expert	expert	expert	master	master	expert	master	master	master	expert	master	grandmaster	grandmaster	normal	expert	expert	expert
+armsmaster	Armsmaster	misc	expert	master	grandmaster	grandmaster	normal	expert	master	master												
+foraging	Foraging	misc	normal	normal	expert	expert	expert	master	grandmaster	grandmaster									expert	master	grandmaster	grandmaster

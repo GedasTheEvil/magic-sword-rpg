@@ -1,6 +1,6 @@
 # The party bar, portraits and the RPG look of the UI
 
-Status: draft 2026-12-11, size L, needs [party-stats](party-stats.feature.draft.opus.md) first.
+Status: draft 2026-12-11, size L, needs [party-stats](party-stats.feature.md) first.
 
 ## Idea
 

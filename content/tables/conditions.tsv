@@ -1,0 +1,15 @@
+# Conditions (plan party-stats, design.md Party): a character can have several, the portrait shows the one of the
+# highest severity (good when none). colour: #rrggbb, the condition's on the party bar. Ids fixed; their effects and
+# cures come with the plans that cause them. Unconscious: health at 0 or below; dead: at minus endurance or below.
+id	name	severity	colour
+good	Good	0	#40c040
+weak	Weak	10	#c0c040
+afraid	Afraid	20	#c0a040
+poisoned	Poisoned	30	#60c000
+diseased	Diseased	40	#a08040
+cursed	Cursed	50	#a040c0
+insane	Insane	60	#c04080
+paralysed	Paralysed	70	#8080c0
+unconscious	Unconscious	80	#c08000
+stoned	Stoned	90	#808080
+dead	Dead	100	#c00000

@@ -89,6 +89,7 @@ of the ones above it in the table.
 | `build/libbase.a` | `src/core/`: `timer` (the game clock), `logger`, `paths`, `worker_pool.h`, `rng.h`, `rgb.h`, `ui_layout` (the UI's rects without GL); stb (PNG and Ogg decoding) | no GL; every library may include it | everything below |
 | `build/libmodel.a` | `src/model/`: `md3_mesh` (the model files), `model_info` (the clips, their playback, frame 0 extents), `render_config.h` | no GL | game, model viewer, unit tests |
 | `build/libworld.a` | `src/world/`: `region` (outdoor regions: region.map, the heightmap and surface map, height and surface lookups), `map_lines` (the map files' line format, errors by line), `png_grid` (16-bit grey and indexed PNGs as numbers), `tsv` (the data tables' format, typed cells), `tables` (monsters, decor, items, enchantments) | no GL | game, `bin/tablecheck`, unit tests |
+| `build/librules.a` | `src/rules/`: `party_tables` (classes, skills, ranks, conditions, attribute bonus, default party), `character` (characters, the party and their rules), `inventory` (the grid) | no GL | game, `bin/tablecheck`, unit tests |
 | `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `lighting`, `shadow_maps`, `render_target`, `motion_fx`, `brightness`, `ui_draw`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`); glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
 
 The directory is the library: the makefile picks up `src/<library>/*.cpp` and `*.h` (and one level of topic
@@ -98,7 +99,7 @@ SDL, and a library file only includes headers of its own library and of the ones
 (`"../core/logger.h"`).
 
 The rules of the game (party, combat, skills, items, maps) go in new GL-free libraries between `model` and `render`
-(`world` is the first; `rules`, `sim`; a row in the makefile and in `make layers` each), so the unit tests and the tools reach them
+(`world` is the first, `rules` the party's (plan party-stats); `sim` next; a row in the makefile and in `make layers` each), so the unit tests and the tools reach them
 without a window. The drawing of the world stays in the game, reading the sim's state (dungeon-crawl's `sim` and
 `graphics` split, plan sim-library there).
 

@@ -89,8 +89,8 @@ has a maximum rank per skill (none: cannot learn it). The skills:
 A skill's effect comes with the plan that uses it; the table lists them all.
 
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
-has a highest level it trains). A level brings skill points and more health and mana. Health: the class base plus
-its gain per level, plus the endurance bonus. Mana: the same with the casting attribute (intellect, personality,
+has a highest level it trains). A level brings skill points and more health and mana. Health: the class base plus,
+per level, its gain and the endurance bonus (MM's). Mana: the same with the casting attribute (intellect, personality,
 both for the Herbalist, none for the Warrior).
 
 **Conditions**, several at once, the portrait shows the worst: good, weak, afraid, poisoned, diseased, cursed,
