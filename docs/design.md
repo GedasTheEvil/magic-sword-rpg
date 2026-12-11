@@ -153,7 +153,28 @@ filter). `tools/map/region_gen.py` makes a region's first draft from a seed; fro
 edited with `tools/map/terrain.py` (raise, flatten, smooth, paint), never generated again. `bin/game --map PATH --at X Z`
 (with `--shot`) shows a place at ground level.
 
+## Items
+
+Decided in a grill (2026-12-11; plan data-tables). Tables in `content/tables/` as TSV, opened in a spreadsheet for
+balancing. Items a file per kind in `content/tables/items/` (melee, ranged, armour, jewellery, reagents, potions,
+quest, books, misc), one id space. No weight: the inventory grid is the limit. Unidentified items show as "Unknown"
+and their type ("Unknown sword"); what they do before identifying: plan unidentified-items. Combat numbers as MM's:
+a weapon's skill, damage dice, attack bonus, two-handed; armour's skill (type) and armour value; any rank of the skill
+uses an item (a rank requirement maybe later: plan item-skill-ranks).
+
+**Pictures and the paper doll**, MM6-8's way: one flat picture per item, the same size in the inventory grid (its grid
+cells from its pixel size) and on the paper doll, drawn at its slot's anchor. Slots: main hand (a two-handed weapon
+takes the off hand too), off hand, ranged (its own slot: everyone shoots and swings without a swap), head, body,
+cloak, belt, hands, feet, neck, six rings. A piece may cover several slots (armour with boots: `covers body feet`).
+
+**Enchantments**, MM's random bonuses on a base item ("Long sword of Fire"): one table; each applies to weapons, worn
+items (armour and jewellery: the protections) or any.
+
 ## Monsters
+
+Tables (plan data-tables): one row per tier, MM's families of three (`rat`, `rat_giant`, `rat_plague`); ids stay
+fixed, names may change; maps name monsters and decor by id.
+
 
 Reused from dungeon-crawl (`media/models/monsters/`, textures and sounds alongside): rat (giant rat), bat (giant,
 vampire), scorpion (giant, queen), camel spider (mother, tiny), cobra (giant, Apep), crocodile (Sobek), hippo (Seth),
