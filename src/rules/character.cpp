@@ -219,6 +219,26 @@ void giveStartingItems(
 	errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
 }
 
+bool carries(const Party& party, std::string_view item) {
+	auto isIt = [&](const Item& i) { return i.id == item; };
+	return std::ranges::any_of(party.members, [&](const Character& c) {
+		return std::ranges::any_of(c.doll, isIt) ||
+			   std::ranges::any_of(c.inventory.items(), [&](const PlacedItem& p) { return isIt(p.item); });
+	});
+}
+
+void takeAway(Party& party, std::string_view item) {
+	auto isIt = [&](const PlacedItem& p) { return p.item.id == item; };
+	for (Character& c : party.members) {
+		for (Item& worn : c.doll)
+			if (worn.id == item)
+				worn = {};
+		for (auto it = std::ranges::find_if(c.inventory.items(), isIt); it != c.inventory.items().end();
+			 it = std::ranges::find_if(c.inventory.items(), isIt))
+			c.inventory.take(it->x, it->y);
+	}
+}
+
 // --- Equipping ---
 
 namespace {

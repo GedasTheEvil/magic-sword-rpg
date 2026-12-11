@@ -7,6 +7,7 @@
 #include <bitset>
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 // The party's characters and their rules (plan party-stats, design.md Party), GL-free: the party bar (plan party-ui),
@@ -113,6 +114,10 @@ void giveStartingItems(
 	Party& party,
 	std::vector<std::string>& errors
 );
+// Whether some member carries the item (its id) in the grid or on the doll: a key (plan map-movers).
+[[nodiscard]] bool carries(const Party& party, std::string_view item);
+// Takes every one of the item out of the grids and off the dolls (bin/game --without: a play-test without a key).
+void takeAway(Party& party, std::string_view item);
 
 // --- Equipping ---
 

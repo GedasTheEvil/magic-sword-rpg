@@ -73,24 +73,27 @@ std::vector<DoorSpot> doorSpots(const Region& region) {
 	return spots;
 }
 
+DoorSpot wallSpot(const Sector& s, size_t edge) {
+	const PlanPoint a = s.points[edge], b = s.edgeEnd(edge);
+	const PlanPoint mid = {(a.x + b.x) / 2.f, (a.z + b.z) / 2.f};
+	const float len = std::hypot(b.x - a.x, b.z - a.z);
+	// Clockwise (north up): the inside is right of the edge's way, (-dz, dx).
+	const PlanPoint normal = {-(b.z - a.z) / len, (b.x - a.x) / len};
+	PlanPoint inside = {mid.x + normal.x * INSIDE_PROBE, mid.z + normal.z * INSIDE_PROBE};
+	if (!s.contains(inside.x, inside.z))
+		inside = {mid.x - normal.x * INSIDE_PROBE, mid.z - normal.z * INSIDE_PROBE};
+	const float floor = s.floorAt(mid.x, mid.z);
+	return {a, b, floor - BodyTuning::STEP, floor + BodyTuning::STEP, inside};
+}
+
 std::vector<DoorSpot> doorSpots(const IndoorMap& map) {
 	std::vector<DoorSpot> spots;
 	for (const IndoorDoor& d : map.doors) {
 		const Sector* s = map.sector(d.sector);
-		if (s == nullptr || d.edge < 0 || static_cast<size_t>(d.edge) >= s->points.size()) {
+		if (s == nullptr || d.edge < 0 || static_cast<size_t>(d.edge) >= s->points.size())
 			spots.push_back({{}, {}, 1.f, 0.f, std::nullopt}); // an empty height range: never in reach
-			continue;
-		}
-		const PlanPoint a = s->points[static_cast<size_t>(d.edge)], b = s->edgeEnd(static_cast<size_t>(d.edge));
-		const PlanPoint mid = {(a.x + b.x) / 2.f, (a.z + b.z) / 2.f};
-		const float len = std::hypot(b.x - a.x, b.z - a.z);
-		// Clockwise (north up): the inside is right of the edge's way, (-dz, dx).
-		const PlanPoint normal = {-(b.z - a.z) / len, (b.x - a.x) / len};
-		PlanPoint inside = {mid.x + normal.x * INSIDE_PROBE, mid.z + normal.z * INSIDE_PROBE};
-		if (!s->contains(inside.x, inside.z))
-			inside = {mid.x - normal.x * INSIDE_PROBE, mid.z - normal.z * INSIDE_PROBE};
-		const float floor = s->floorAt(mid.x, mid.z);
-		spots.push_back({a, b, floor - BodyTuning::STEP, floor + BodyTuning::STEP, inside});
+		else
+			spots.push_back(wallSpot(*s, static_cast<size_t>(d.edge)));
 	}
 	return spots;
 }

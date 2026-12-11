@@ -40,7 +40,7 @@ Down look, End looks ahead, Tab switches free look and the fixed camera (the rig
 select a character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (drag items
 in its grid, onto its doll, onto a portrait; a portrait shows that character), C opens the spellbook (or its button),
 Escape closes them, else quits. `--character N` starts on character N's screen (1 to 4), `--skill N SKILL RANK` gives
-character N a skill at a rank for a play-test (`--skill 1 plate expert`).
+character N a skill at a rank for a play-test (`--skill 1 plate expert`). `--without ITEM` takes an item from the party (a locked door without its key: `--without crypt_key`); with `--use`, a switch or a mover's face in reach is used too (`--frames 120` to see it move).
 
 ## Output
 

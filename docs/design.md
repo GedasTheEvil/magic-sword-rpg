@@ -220,6 +220,18 @@ nearest are drawn (`MAX_LIGHTS`), the checker warns where more meet. Baked light
 floor, a secret wall is a door with a wall texture), triggered by use, a switch, stepping on a sector or a key item.
 Doors and lifts first; traps and secret finding are their own plans.
 
+**Mover details** (plan map-movers). `mover SECTOR floor|ceil FROM TO speed S trigger use|step|switch [key ITEM]
+[stay|return SECONDS]`: the surface (its height at the sector's first point) starts at FROM; a trigger sends it to TO
+at S m/s, the next one back (a trigger on the way turns it); `return` brings it back by itself after SECONDS at TO,
+`stay` (the default) leaves it. The sector line gives the shape the checks read; both ends are checked too (floor
+not over ceiling, no volume intersecting). A shut door is a ceiling mover from its floor; a secret wall is one whose
+faces keep the wall texture; the wall pieces facing a door hang from it (their texture moves up with it). `use`: the
+use key at one of its faces (the walls of the sectors it joins, from their side; the door rules of Links) or standing
+in it; `step`: the party stepping onto its floor; `switch`: only switches. `switch SECTOR wall EDGE moves SECTOR...`
+is used as a door on that wall and triggers the named movers (any trigger kind). `key ITEM`: some member must carry
+the item (grid or doll), else "Locked: it takes the ITEM"; the key is not used up. The party rides the floor it stands
+on; a surface that would squeeze it (a door closing on it, a lift lifting it into the ceiling) turns back.
+
 **Links.** A door's target is a building screen (`screen <building-id>`: a still or animated picture with menu and text
 options; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) or an indoor map (`map <name>
 entrance <id>`). Indoor maps have named entrances, and their exits lead back. A region names its neighbour on each edge

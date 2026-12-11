@@ -1,26 +1,51 @@
 # The test dungeon (plan map-indoor): every part of an indoor map in a few rooms, for the tests and the play-test.
 # From the entrance in the entry room (south): a corridor north into the hall, whose north part lies under a gallery;
 # a stairwell east of the hall climbs to the gallery (ten steps of 0.4 m, a row of sectors); a ramp west of the entry
-# goes down 2 m into the crypt. Torches light it. Metres, x east, z south; polygons clockwise seen from above with
+# goes down 2 m into the crypt. Torches light it. Moving parts (plan map-movers): a plank door across the corridor, a
+# lift from the hall up to the gallery (a switch beside it below and above), a locked iron door at the crypt and a
+# secret wall in the entry room's east wall, a closet behind it. Metres, x east, z south; polygons clockwise seen from above with
 # north up. The top-down map: python3 tools/map/render.py content/maps/test-dungeon [--from H --to H].
 indoor test-dungeon
 textures floor_slabs ceiling_rough wall_stone
 ambient 0.1
 entrance south 4 0 26 yaw 0
 
-# The entry room, its north edge split for the corridor, its west edge for the ramp and its south edge for the doorway.
-sector entry floor 0 ceil 4 poly 0,20 3,20 5,20 8,20 8,28 5,28 3,28 0,28 0,26 0,22
+# The entry room, its north edge split for the corridor, its west edge for the ramp, its south edge for the doorway and
+# its east edge for the secret wall.
+sector entry floor 0 ceil 4 poly 0,20 3,20 5,20 8,20 8,23 8,25 8,28 5,28 3,28 0,28 0,26 0,22
 # The doorway (plan map-links): an alcove behind the entrance, its back wall the plank door out to test-region's mine
 # door.
 sector doorway floor 0 ceil 2.6 poly 3,28 5,28 5,29 3,29
 wall doorway 2 tex door_wood
 exit doorway 2 map test-region
-sector corridor floor 0 ceil 3 poly 3,12 5,12 5,20 3,20
+# The corridor, a plank door across it (plan map-movers): the door's ceiling comes up from its floor when used from
+# either side, and down again after 5 s.
+sector corridor floor 0 ceil 3 poly 3,16 5,16 5,20 3,20
+sector corridor_door floor 0 ceil 3 poly 3,15.5 5,15.5 5,16 3,16
+mover corridor_door ceil 0 3 speed 2 trigger use return 5
+wall corridor 0 tex door_wood
+sector corridor_north floor 0 ceil 3 poly 3,12 5,12 5,15.5 3,15.5
+wall corridor_north 2 tex door_wood
 
-# The hall: its north strip under the gallery (hall_low), the rest open to the vaults (hall_open). Granite.
-sector hall_low floor 0 ceil 4 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite poly 0,0 12,0 12,4 0,4
-sector hall_open floor 0 ceil 9 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite poly 0,4 12,4 12,10 12,12 5,12 3,12 0,12
-sector gallery floor 4 ceil 9 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite poly 0,0 12,0 12,4 0,4
+# The secret wall: a door with the entry room's wall texture; behind it a closet with a torch.
+sector secret floor 0 ceil 3 poly 8,23 8.5,23 8.5,25 8,25
+mover secret ceil 0 3 speed 1 trigger use
+sector closet floor 0 ceil 3 poly 8.5,22 11,22 11,26 8.5,26 8.5,25 8.5,23
+
+# The hall: its north strip under the gallery (hall_low), the rest open to the vaults (hall_open). Granite. The lift
+# (plan map-movers) in the hall's north-west corner rides up to the gallery when the party steps on it, and down
+# when it steps on at the top; the switch in the alcove south of it (and the one in the gallery's west wall) calls it.
+sector hall_low floor 0 ceil 4 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite poly 0,0 12,0 12,4 2,4 0,4
+sector hall_open floor 0 ceil 9 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite poly 2,4 12,4 12,10 12,12 5,12 3,12 0,12 0,7.5 0,6.5 0,6 2,6
+sector gallery floor 4 ceil 9 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite poly 0,0 12,0 12,4 2,4 0,4 0,3 0,2
+sector lift floor 0 ceil 9 floor-tex floor_slabs ceil-tex ceiling_granite wall-tex wall_granite poly 0,4 2,4 2,6 0,6
+mover lift floor 0 4 speed 1.5 trigger step
+sector lift_switch floor 0 ceil 2 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite poly -0.3,6.5 0,6.5 0,7.5 -0.3,7.5
+wall lift_switch 3 tex switch_granite offset 0.5,0
+switch lift_switch wall 3 moves lift
+sector gallery_switch floor 4 ceil 6 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite poly -0.3,2 0,2 0,3 -0.3,3
+wall gallery_switch 3 tex switch_granite offset 0.5,0
+switch gallery_switch wall 3 moves lift
 
 # The stairwell: a landing at the hall's floor, ten steps north, the top landing beside the gallery.
 sector stair_foot floor 0 ceil 3 poly 12,10 14,10 14,12 12,12
@@ -38,15 +63,20 @@ sector stair_top floor 4 ceil 7 poly 12,0 14,0 14,4 12,4
 
 # The ramp down to the crypt: 8 m, 2 m down (0.25 a metre, 14 degrees), its ceiling sloping with it.
 sector ramp floor -2 ceil 1 floor-slope 0.25,0 ceil-slope 0.25,0 poly -8,22 0,22 0,26 -8,26
-sector crypt floor -2 ceil 2 wall-tex wall_granite poly -16,18 -8,18 -8,22 -8,26 -8,30 -16,30
-wall crypt 4 tex wall_stone scale 2
+# The crypt behind a locked iron door (plan map-movers): it opens with the crypt key (Gintaras carries it).
+sector crypt_door floor -2 ceil 2 wall-tex wall_granite poly -8.5,22 -8,22 -8,26 -8.5,26
+mover crypt_door ceil -2 2 speed 1 trigger use key crypt_key
+wall ramp 3 tex door_iron scale 2
+sector crypt floor -2 ceil 2 wall-tex wall_granite poly -16,18 -8,18 -8,22 -8.5,22 -8.5,26 -8,26 -8,30 -16,30
+wall crypt 3 tex door_iron scale 2
+wall crypt 6 tex wall_stone scale 2
 
 # Torches on the walls: each stands on the floor against its wall (the model hangs at 1 to 1.8 m), facing out of it:
 # yaw 0 out of a north wall (south), 90 out of a west wall, 180 out of a south wall, 270 out of an east wall. Each
 # brings its flame and light (decor.tsv's fire).
 decor torch 1.5 0 20 yaw 0
 decor torch 6.5 0 20 yaw 0
-decor torch 3 0 16 yaw 90
+decor torch 3 0 18 yaw 90
 decor torch 0 0 8 yaw 90
 decor torch 12 0 6 yaw 270
 decor torch 6 0 12 yaw 180
@@ -56,3 +86,5 @@ decor torch -16 -2 24 yaw 90
 decor torch -4 -1 22 yaw 0
 # A brazier in the middle of the hall, its fire lighting the vault.
 decor brazier 6 0 7.6
+# The closet's torch, behind the secret wall.
+decor torch 11 0 24 yaw 270

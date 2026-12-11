@@ -38,6 +38,9 @@ struct DoorSpot {
 
 // The region's doors, in its order.
 std::vector<DoorSpot> doorSpots(const Region& region);
+// A sector's wall used from inside it (a door, a switch, a mover's face: plan map-movers), its feet within a step of
+// the floor at its middle.
+DoorSpot wallSpot(const Sector& s, size_t edge);
 // The indoor map's doors on their walls, in its order (a door on an unknown sector or edge is a zero spot no one
 // reaches: loadIndoor refuses those).
 std::vector<DoorSpot> doorSpots(const IndoorMap& map);

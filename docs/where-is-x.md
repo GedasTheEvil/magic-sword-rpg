@@ -26,11 +26,12 @@ gets its row. Terms in [glossary.md](glossary.md).
 | The body's numbers (radius, height, step, slope, jump, fall damage, speeds) | `world/body.h` (`BodyTuning`) |
 | Footstep sounds (per surface kind, wading) | `tools/audio/footsteps.py`, `media/sounds/steps/` |
 | Map links: doors, exits, region edges, trips and arrivals, the travel prompt's timing (`doorInReach`, `tripThrough`, `tripOver`, `arrivalIn`, `standNear`, `EdgeWatch`); taking a trip, `--use` (`TakeTrip`, `UseDoor`) | `world/links.*`, `game/main.cpp` |
+| Movers: doors, lifts, secret walls, switches, keys; motion, triggers, riding, not squeezing (`MapMovers`, `use`, `update`); the use key and the locked message (`UseMover`, `--without`) | `world/movers.*`, `world/indoor.*`, `game/main.cpp` |
 | Building screen and travel prompt (dialog page layout and drawing) | `core/dialog_layout.*`, `game/link_screens.*` |
-| Indoor mesh: floors, ceilings, walls, joins between sectors, wall pieces (`buildIndoorMesh`, `wallPieces`) | `world/indoor_mesh.*` |
+| Indoor mesh: floors, ceilings, walls, joins between sectors, wall pieces, the movers' moving part (`buildIndoorMesh`, `wallPieces`, `MeshPart`) | `world/indoor_mesh.*` |
 | Outdoor daylight: the sun's direction and colour, the sky's gradient, the haze (`fairDay`, `Sky::draw`, `lightOutdoors`) | `world/daylight.*`, `render/sky.*`, `game/main.cpp` |
 | Fire particles of torches, braziers, lamps; a decor model's flame and its light | `render/fire.*`, `game/main.cpp` (`flameOf`), `content/tables/decor.tsv` |
-| Indoor drawing (a vertex array per texture, normal maps, back faces culled) | `game/indoor_view.*` |
+| Indoor drawing (a vertex array per texture, normal maps, back faces culled; the moving part refilled, `rebuildMoving`) | `game/indoor_view.*` |
 | Indoor textures and normal maps (walls, floors, ceilings; textures.tsv) | `tools/textures/surfaces.py`, `media/textures/indoor/`, `content/tables/textures.tsv` |
 | Test dungeon (rooms, corridor, stairs, ramp, gallery over a hall, torches) | `content/maps/test-dungeon/` |
 | Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |

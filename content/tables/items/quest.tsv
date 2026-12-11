@@ -4,3 +4,4 @@
 # model's; value: gold. Not sold, not dropped.
 id	name	picture	model	texture	value
 granary_key	Granary key				
+crypt_key	Crypt key				

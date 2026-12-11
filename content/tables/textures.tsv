@@ -10,3 +10,5 @@ floor_granite		rock
 ceiling_rough		rock
 ceiling_granite		rock
 door_wood		rock
+door_iron		rock
+switch_granite		rock

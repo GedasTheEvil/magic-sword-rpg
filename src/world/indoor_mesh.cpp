@@ -67,19 +67,30 @@ void addFlat(SurfaceMesh& m, const Sector& s, const PlanHeight& plane, bool up) 
 	}
 }
 
-void addWall(SurfaceMesh& m, PlanPoint a, PlanPoint b, const WallPiece& piece, const WallLook* look) {
+// `hang`: the texture's v from the piece's own bottom (a door's face moving with it), else from the world's 0.
+void addWall(SurfaceMesh& m, PlanPoint a, PlanPoint b, const WallPiece& piece, const WallLook* look, bool hang) {
 	const float dx = b.x - a.x, dz = b.z - a.z;
 	const float length = std::hypot(dx, dz);
 	const float n[3] = {-dz / length, 0.f, dx / length}; // inwards: the polygon runs clockwise
 	const float tile = TEXTURE_METRES * (look != nullptr ? look->scale : 1.f);
 	const float shiftU = look != nullptr ? look->offsetU : 0.f, shiftV = look != nullptr ? look->offsetV : 0.f;
 	const float u0 = shiftU / tile, u1 = (length + shiftU) / tile;
-	auto v = [&](float y) { return (y + shiftV) / tile; };
+	const float base = hang ? std::min(piece.lo0, piece.lo1) : 0.f;
+	auto v = [&](float y) { return (y - base + shiftV) / tile; };
 	const std::uint32_t i0 = pushVertex(m, a.x, piece.lo0, a.z, n, u0, v(piece.lo0));
 	const std::uint32_t i1 = pushVertex(m, b.x, piece.lo1, b.z, n, u1, v(piece.lo1));
 	const std::uint32_t i2 = pushVertex(m, b.x, piece.hi1, b.z, n, u1, v(piece.hi1));
 	const std::uint32_t i3 = pushVertex(m, a.x, piece.hi0, a.z, n, u0, v(piece.hi0));
 	m.indices.insert(m.indices.end(), {i0, i1, i2, i0, i2, i3}); // anticlockwise seen from inside
+}
+
+// Whether edge e of `own` is also an edge of `other` (the other way round).
+bool joinsAt(const Sector& own, size_t e, const Sector& other) {
+	const PlanPoint a = own.points[e], b = own.edgeEnd(e);
+	for (size_t f = 0; f < other.points.size(); f++)
+		if (other.points[f] == b && other.edgeEnd(f) == a)
+			return true;
+	return false;
 }
 
 const WallLook* lookOf(const IndoorMap& map, const Sector& s, size_t e) {
@@ -117,29 +128,44 @@ std::vector<WallPiece> wallPieces(const IndoorMap& map, size_t s, size_t e) {
 	return pieces;
 }
 
-std::vector<SurfaceMesh> buildIndoorMesh(const IndoorMap& map) {
+std::vector<SurfaceMesh> buildIndoorMesh(const IndoorMap& map, MeshPart part) {
 	std::vector<SurfaceMesh> out;
+	// By sector: 1 a mover moves its floor, 2 its ceiling.
+	std::vector<int> moves(map.sectors.size(), 0);
+	for (const IndoorMover& m : map.movers)
+		if (const int i = map.sectorIndex(m.sector); i >= 0)
+			moves[static_cast<size_t>(i)] |= m.part == MoverPart::Floor ? 1 : 2;
+	auto wanted = [&](bool moving) { return part == MeshPart::All || (part == MeshPart::Moving) == moving; };
 	for (size_t s = 0; s < map.sectors.size(); s++) {
 		const Sector& sector = map.sectors[s];
-		addFlat(
-			meshOf(out, sector.floorTexture.empty() ? map.floorTexture : sector.floorTexture),
-			sector,
-			sector.floor,
-			true
-		);
-		addFlat(
-			meshOf(out, sector.ceilingTexture.empty() ? map.ceilingTexture : sector.ceilingTexture),
-			sector,
-			sector.ceiling,
-			false
-		);
+		if (wanted(moves[s] != 0)) {
+			addFlat(
+				meshOf(out, sector.floorTexture.empty() ? map.floorTexture : sector.floorTexture),
+				sector,
+				sector.floor,
+				true
+			);
+			addFlat(
+				meshOf(out, sector.ceilingTexture.empty() ? map.ceilingTexture : sector.ceilingTexture),
+				sector,
+				sector.ceiling,
+				false
+			);
+		}
 		for (size_t e = 0; e < sector.points.size(); e++) {
+			// The sectors this edge joins: does one of them move (its ceiling)?
+			int joined = 0;
+			for (size_t t = 0; t < map.sectors.size(); t++)
+				if (t != s && moves[t] != 0 && joinsAt(sector, e, map.sectors[t]))
+					joined |= moves[t];
+			if (!wanted(moves[s] != 0 || joined != 0))
+				continue;
 			const WallLook* look = lookOf(map, sector, e);
 			const std::string& texture = look != nullptr
 											 ? look->texture
 											 : (sector.wallTexture.empty() ? map.wallTexture : sector.wallTexture);
 			for (const WallPiece& piece : wallPieces(map, s, e))
-				addWall(meshOf(out, texture), sector.points[e], sector.edgeEnd(e), piece, look);
+				addWall(meshOf(out, texture), sector.points[e], sector.edgeEnd(e), piece, look, (joined & 2) != 0);
 		}
 	}
 	return out;

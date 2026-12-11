@@ -1,6 +1,7 @@
 #ifndef INDOOR_H
 #define INDOOR_H
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -94,6 +95,37 @@ struct IndoorDoor {
 	int line = 0;
 };
 
+// A moving part (plan map-movers, design.md Maps): `mover SECTOR floor|ceil FROM TO speed S trigger use|step|switch
+// [key ITEM] [stay|return SECONDS]`. The sector's floor or ceiling (its height at the first point; a slope keeps)
+// starts at FROM and moves to TO at S metres a second when triggered, back to FROM on the next trigger; `return`
+// brings it back by itself after SECONDS at TO (`stay`, the default: it stays). A door lifts its ceiling (FROM its
+// floor: shut), a lift its floor, a secret wall is a door whose faces keep the wall's texture. The sector line gives
+// the shape the checks read; the mover's two ends are checked as well.
+enum class MoverPart : std::uint8_t { Floor, Ceiling };
+// use: the party uses one of its faces (the walls of the sectors it joins, from their side) or stands in it; step: the
+// party steps onto its floor; switch: only a `switch` moves it (a switch moves any mover).
+enum class MoverTrigger : std::uint8_t { Use, Step, Switch };
+
+struct IndoorMover {
+	std::string sector;
+	MoverPart part = MoverPart::Ceiling;
+	float from = 0.f, to = 0.f;
+	float speed = 1.f; // metres a second
+	MoverTrigger trigger = MoverTrigger::Use;
+	std::string key; // an item id (items/*.tsv) some member must carry; empty: none
+	std::optional<float> returnSeconds; // none: it stays
+	int line = 0;
+};
+
+// `switch SECTOR wall EDGE moves SECTOR...`: a switch on a sector's wall, used from inside that sector, triggers the
+// movers of the sectors it names.
+struct IndoorSwitch {
+	std::string sector;
+	int edge = 0;
+	std::vector<std::string> moves;
+	int line = 0;
+};
+
 struct IndoorMap {
 	std::string name;
 	float ambient = 0.1f; // the light where no lamp reaches, 0 to 1
@@ -104,9 +136,13 @@ struct IndoorMap {
 	std::vector<IndoorDecor> decor;
 	std::vector<Entrance> entrances;
 	std::vector<IndoorDoor> doors;
+	std::vector<IndoorMover> movers;
+	std::vector<IndoorSwitch> switches;
 
 	[[nodiscard]] const Sector* sector(std::string_view id) const;
 	[[nodiscard]] const Entrance* entrance(std::string_view id) const;
+	// The sector's index; -1 for none.
+	[[nodiscard]] int sectorIndex(std::string_view id) const;
 	// The index of the sector whose volume holds the point (floor and ceiling included); -1 for none.
 	[[nodiscard]] int sectorHolding(float x, float y, float z) const;
 };
@@ -117,7 +153,9 @@ IndoorMap parseIndoorText(std::string_view text, MapErrors& errors);
 
 // The checks over the whole map: each polygon (3 points or more, not crossing itself, wound clockwise), each sector's
 // floor under its ceiling, unique ids, the `wall` lines' sectors and edges, sector volumes that intersect, the lights,
-// decor and entrances inside a sector, the doors' sectors and edges, and the texture and decor ids against the tables.
+// decor and entrances inside a sector, the doors' sectors and edges, the texture and decor ids against the tables, and
+// the movers (plan map-movers: one per sector and part, its ends on the right side of the other surface, no volume
+// intersecting at either end, its key an item) and the switches (their walls, the sectors they move).
 void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors);
 
 // Loads `dir`/indoor.map and checks it. Errors as `dir/indoor.map:12: ...`.

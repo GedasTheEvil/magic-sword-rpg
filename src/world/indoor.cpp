@@ -171,6 +171,57 @@ void readDoor(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 	map.doors.push_back(door);
 }
 
+// `mover SECTOR floor|ceil FROM TO speed S trigger use|step|switch [key ITEM] [stay|return SECONDS]` (plan
+// map-movers).
+void readMover(const MapLine& line, IndoorMap& map, MapErrors& errors) {
+	MapLine rest = line;
+	const bool stay = rest.words.back() == "stay";
+	if (stay)
+		rest.words.pop_back();
+	LineReader r(rest, errors, "mover SECTOR PART FROM TO speed SPEED trigger TRIGGER [key ITEM] [return SECONDS]");
+	IndoorMover m;
+	m.line = line.number;
+	m.sector = r.word(1);
+	m.from = r.number(3, "from");
+	m.to = r.number(4, "to");
+	m.speed = r.number(6, "speed");
+	m.key = r.optionWord("key", "");
+	if (r.has("return"))
+		m.returnSeconds = r.optionNumber("return", 0.f);
+	if (!r.ok())
+		return;
+	const std::string& part = r.word(2);
+	const std::string& trigger = r.word(8);
+	if (part != "floor" && part != "ceil")
+		errors.add(line.number, "the part is floor or ceil, not '" + part + "'");
+	else if (trigger != "use" && trigger != "step" && trigger != "switch")
+		errors.add(line.number, "the trigger is use, step or switch, not '" + trigger + "'");
+	else if (m.speed <= 0.f)
+		errors.add(line.number, "speed must be above 0");
+	else if (m.returnSeconds && (stay || *m.returnSeconds < 0.f))
+		errors.add(line.number, stay ? "stay or return, not both" : "return must be 0 seconds or more");
+	else {
+		m.part = part == "floor" ? MoverPart::Floor : MoverPart::Ceiling;
+		m.trigger = trigger == "use"	? MoverTrigger::Use
+					: trigger == "step" ? MoverTrigger::Step
+										: MoverTrigger::Switch;
+		map.movers.push_back(m);
+	}
+}
+
+// `switch SECTOR wall EDGE moves SECTOR...` (plan map-movers).
+void readSwitch(const MapLine& line, IndoorMap& map, MapErrors& errors) {
+	MapLine head = line;
+	if (head.words.size() > 6)
+		head.words.resize(6);
+	LineReader r(head, errors, "switch SECTOR wall EDGE moves SECTOR");
+	IndoorSwitch s{r.word(1), r.integer(3, "edge"), {}, line.number};
+	if (!r.ok())
+		return;
+	s.moves.assign(line.words.begin() + 5, line.words.end());
+	map.switches.push_back(s);
+}
+
 void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors) {
 	const std::string& keyword = line.words[0];
 	if (keyword == "indoor") {
@@ -208,6 +259,10 @@ void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors
 		readEntrance(line, map, errors);
 	else if (keyword == "door" || keyword == "exit")
 		readDoor(line, map, errors);
+	else if (keyword == "mover")
+		readMover(line, map, errors);
+	else if (keyword == "switch")
+		readSwitch(line, map, errors);
 	else
 		errors.add(line.number, "unknown keyword '" + keyword + "'");
 }
@@ -389,6 +444,63 @@ template <typename Thing> void checkUnique(const std::vector<Thing>& things, con
 			errors.add(t.line, std::string(what) + " '" + t.id + "' again");
 }
 
+// The sector with the mover's surface at `height`.
+Sector movedTo(const Sector& s, MoverPart part, float height) {
+	Sector moved = s;
+	(part == MoverPart::Floor ? moved.floor : moved.ceiling).height = height;
+	return moved;
+}
+
+// A mover's sector, its ends against the other surface and the other sectors, its key (plan map-movers).
+void checkMover(const IndoorMap& map, const Tables& tables, const IndoorMover& m, MapErrors& errors) {
+	const int index = map.sectorIndex(m.sector);
+	if (index < 0) {
+		errors.add(m.line, "no sector '" + m.sector + "'");
+		return;
+	}
+	for (const IndoorMover& other : map.movers)
+		if (&other != &m && other.sector == m.sector && other.part == m.part && other.line < m.line)
+			errors.add(
+				m.line,
+				"sector " + m.sector + "'s " + (m.part == MoverPart::Floor ? "floor" : "ceiling") +
+					" has a mover already (line " + std::to_string(other.line) + ")"
+			);
+	if (!m.key.empty() && tables.item(m.key) == nullptr)
+		errors.add(m.line, "unknown key item '" + m.key + "' (not in items/*.tsv)");
+	const Sector& s = map.sectors[static_cast<size_t>(index)];
+	if (s.points.size() < 3 || crossesItself(s.points))
+		return; // checkIndoor reports the polygon
+	for (const float height : {m.from, m.to}) {
+		const Sector moved = movedTo(s, m.part, height);
+		for (const PlanPoint& p : moved.points)
+			if (moved.floorAt(p.x, p.z) > moved.ceilingAt(p.x, p.z) + EPS) {
+				errors.add(
+					m.line,
+					"at " + numberText(height) + " sector " + m.sector + "'s floor is over its ceiling at " +
+						pointText(p.x, p.z)
+				);
+				return;
+			}
+		for (const Sector& other : map.sectors)
+			if (other.id != s.id && other.points.size() >= 3 && !crossesItself(other.points))
+				if (const auto p = volumeOverlap(moved, other)) {
+					errors.add(
+						m.line,
+						"at " + numberText(height) + " sector " + m.sector + "'s volume intersects sector " + other.id +
+							"'s (line " + std::to_string(other.line) + ") at " + pointText(p->x, p->z)
+					);
+					return;
+				}
+	}
+}
+
+void checkSwitch(const IndoorMap& map, const IndoorSwitch& s, MapErrors& errors) {
+	checkEdge(map, s.sector, s.edge, s.line, errors);
+	for (const std::string& id : s.moves)
+		if (std::ranges::find(map.movers, id, &IndoorMover::sector) == map.movers.end())
+			errors.add(s.line, "sector '" + id + "' has no mover");
+}
+
 } // namespace
 
 bool Sector::contains(float x, float z) const {
@@ -399,6 +511,11 @@ bool Sector::contains(float x, float z) const {
 const Sector* IndoorMap::sector(std::string_view id) const {
 	const auto it = std::ranges::find(sectors, id, &Sector::id);
 	return it == sectors.end() ? nullptr : &*it;
+}
+
+int IndoorMap::sectorIndex(std::string_view id) const {
+	const auto it = std::ranges::find(sectors, id, &Sector::id);
+	return it == sectors.end() ? -1 : static_cast<int>(it - sectors.begin());
 }
 
 const Entrance* IndoorMap::entrance(std::string_view id) const {
@@ -545,6 +662,10 @@ void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) 
 		errors.addFile("no 'entrance ID X Y Z' line");
 	for (const IndoorDoor& d : map.doors)
 		checkEdge(map, d.sector, d.edge, d.line, errors);
+	for (const IndoorMover& m : map.movers)
+		checkMover(map, tables, m, errors);
+	for (const IndoorSwitch& s : map.switches)
+		checkSwitch(map, s, errors);
 }
 
 std::optional<IndoorMap> loadIndoor(const std::string& dir, const Tables& tables, std::vector<std::string>& errors) {

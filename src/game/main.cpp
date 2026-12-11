@@ -5,7 +5,7 @@
 //
 // Usage: bin/game [--map content/maps/NAME] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
 //                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME] [--character N]
-//                 [--skill N SKILL RANK]... [--create] [--quick]
+//                 [--skill N SKILL RANK]... [--create] [--quick] [--without ITEM]...
 // Plain bin/game (with --size, --ui-skin, --no-sound, --frames at most) starts on the party creation screen (plan
 // party-create); any other flag starts in the game with the default party.
 //   --create         the creation screen first even so (with --shot: a shot of it)
@@ -24,7 +24,9 @@
 //   --ui-skin NAME   the UI's pictures from media/textures/ui/NAME/ (default wood-iron; plan party-ui), birch's where
 //   it
 //                    has none: birch, wood-iron
-//   --use            uses the door in reach (or takes a dialog's first option) after the first frame: with --shot
+//   --use            uses the door in reach (or takes a dialog's first option) after the first frame: with --shot; also
+//                    a switch or a mover's face (plan map-movers: --frames 120 to see it move)
+//   --without ITEM   takes the item from the party at the start (a locked door's play-test); repeatable
 //   --party-dump     prints the default party (plan party-stats) and exits
 //   --character N    starts on character N's screen (1 to 4; plan inventory-screen)
 //   --skill N SKILL RANK  gives character N (1 to 4) the skill at the rank (normal, expert, master, grandmaster), its
@@ -36,7 +38,7 @@
 // inventory-screen: drag items in the grid, onto the doll, onto a portrait; a right-click identifies one, plan
 // unidentified-items), C opens the spellbook (or its button; plan party-ui), Escape closes them, else quits. F or Enter
 // uses the door in reach (or a click on the view in the fixed camera mode; plan map-links): a building's screen,
-// another map; walking off a region's edge asks to travel on.
+// another map; else a switch or a door's face (plan map-movers); walking off a region's edge asks to travel on.
 
 #include "character_view.h"
 #include "gl_window.h"
@@ -65,6 +67,7 @@
 #include "../world/collision.h"
 #include "../world/daylight.h"
 #include "../world/indoor.h"
+#include "../world/movers.h"
 #include "../world/links.h"
 #include "../world/movement.h"
 #include "../world/region.h"
@@ -101,6 +104,7 @@ constexpr double Z_FAR = 1000.0;
 constexpr float MOUSE_DEG_PER_PIXEL = 0.15f;
 constexpr float EYE_CATCH_UP = 3.f; // metres a second: the eye after a step up
 constexpr float SOFT_LANDING = 0.4f; // a fall this high sounds as a landing
+constexpr float MAX_MOVER_SECONDS = 0.1f; // a long frame moves the doors and lifts no farther (as the party)
 
 // The party (its body, src/world/movement.h) and where it looks.
 struct Camera {
@@ -203,6 +207,7 @@ struct Indoors {
 	std::unique_ptr<IndoorView> view;
 	std::unique_ptr<IndoorGround> ground;
 	std::vector<Obstacle> obstacles;
+	std::unique_ptr<MapMovers> movers; // its doors and lifts (plan map-movers), moving map's sectors
 };
 using World = std::variant<Outdoors, Indoors>;
 
@@ -503,6 +508,7 @@ struct Options {
 	};
 	std::vector<SkillGift> skills; // --skill
 	bool use = false;
+	std::vector<std::string> without; // --without: items taken from the party at the start
 	int shotFrames = 3;
 	int width = 1280, height = 720;
 };
@@ -600,6 +606,8 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			o.character = *m;
 		} else if (option == "--entrance")
 			o.entrance = value;
+		else if (option == "--without")
+			o.without.emplace_back(value);
 		else if (option == "--ui-skin") {
 			if (!std::filesystem::is_directory(MEDIA_DIR "textures/ui/" + std::string(value))) {
 				std::println(stderr, "No UI skin {}: no directory media/textures/ui/{}", value, value);
@@ -766,6 +774,7 @@ std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, s
 		auto world = std::make_unique<World>(Indoors{std::move(*map), nullptr, nullptr});
 		auto* indoors = std::get_if<Indoors>(world.get());
 		indoors->ground = std::make_unique<IndoorGround>(indoors->map);
+		indoors->movers = std::make_unique<MapMovers>(indoors->map);
 		return world;
 	}
 	std::optional<Region> region = loadRegion(dir, tables, errors);
@@ -830,6 +839,21 @@ UseDoor(const World& world, const Scene& scene, const Camera& cam, const std::st
 	if (!door.screen.empty())
 		screens.openBuilding(door.screen);
 	return tripThrough(door);
+}
+
+// The use key where no door to a map or building is in reach (plan map-movers): a switch or a mover, the locked one's
+// message.
+void UseMover(Indoors& indoors, const Tables& tables, const Party& party, const Camera& cam) {
+	const Triggered t = indoors.movers->use(cam.body, cam.yawDeg, [&](std::string_view item) {
+		return carries(party, item);
+	});
+	const ItemRow* key = t.key.empty() ? nullptr : tables.item(t.key);
+	if (key == nullptr)
+		return;
+	if (t.result == Triggered::Result::Locked)
+		ui::message(std::format("Locked: it takes the {}", key->name));
+	else if (t.result == Triggered::Result::Moved && t.opening)
+		ui::message(std::format("The {} opens it", key->name));
 }
 
 // What a door in reach says on the message line.
@@ -917,11 +941,13 @@ int main(int argc, char* argv[]) {
 		return printErrors(errors);
 	// The party (plan party-stats): the default one, or the creation screen's (plan party-create) once it is made.
 	Party party = defaultParty(*partyTables);
-	// Its starting items (each row's stay with its place) and the --skill gifts.
+	// Its starting items (each row's stay with its place), the --skill gifts and the --without items taken.
 	auto fitOut = [&] {
 		giveStartingItems(tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
 		for (const Options::SkillGift& g : o.skills)
 			giveSkill(*partyTables, party.members[static_cast<size_t>(g.member)], g.skill, g.rank);
+		for (const std::string& item : o.without)
+			takeAway(party, item);
 	};
 	fitOut();
 	if (!errors.empty())
@@ -1042,6 +1068,14 @@ int main(int argc, char* argv[]) {
 			ui::message(std::format("{} is {}", c.name, partyTables->condition(worst).name));
 		}
 	};
+	// The use key (plan map-links, map-movers): the door in reach, else a switch or a mover.
+	auto use = [&] {
+		if (doorInReach(scene.doors, cam.body, cam.yawDeg) >= 0)
+			trip = UseDoor(*world, scene, cam, mapDir, *links);
+		else if (indoors != nullptr)
+			UseMover(*indoors, tables, party, cam);
+	};
+	int switchNear = -1; // the switch in reach last frame: its hint shows once it comes in reach
 	bool running = true;
 	bool looking = false; // the right mouse button held, in the fixed camera mode
 	int frame = 0;
@@ -1061,7 +1095,7 @@ int main(int argc, char* argv[]) {
 			} else if (keyDown && !spellbook && screen < 0 &&
 					   (event.key.scancode == SDL_SCANCODE_F || event.key.scancode == SDL_SCANCODE_RETURN ||
 						event.key.scancode == SDL_SCANCODE_KP_ENTER))
-				trip = UseDoor(*world, scene, cam, mapDir, *links);
+				use();
 			else if (keyDown && event.key.scancode == SDL_SCANCODE_ESCAPE) {
 				if (screen >= 0)
 					closeScreen();
@@ -1119,7 +1153,7 @@ int main(int argc, char* argv[]) {
 				else if (layout.spellbook.contains(x, y))
 					spellbook = true;
 				else if (y > layout.bar.y + layout.bar.h) // the view: use what is there (plan map-links)
-					trip = UseDoor(*world, scene, cam, mapDir, *links);
+					use();
 			} else if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_TAB &&
 					   !event.key.repeat) {
 				cam.freeLook = !cam.freeLook;
@@ -1152,7 +1186,10 @@ int main(int argc, char* argv[]) {
 			}
 		}
 		if (o.use && frame == 1) { // --use: after the first frame
-			trip = links->open() ? links->choose(0) : UseDoor(*world, scene, cam, mapDir, *links);
+			if (links->open())
+				trip = links->choose(0);
+			else
+				use();
 			o.use = false;
 		}
 		if (trip) {
@@ -1161,6 +1198,7 @@ int main(int argc, char* argv[]) {
 				outdoors = std::get_if<Outdoors>(world.get());
 				edgeWatch = EdgeWatch{};
 				doorNear = -1;
+				switchNear = -1;
 				ui::message(
 					trip->days > 0 ? std::format(
 										 "{}: {} day{} on the road",
@@ -1180,9 +1218,27 @@ int main(int argc, char* argv[]) {
 			trip.reset();
 		}
 		const int now = GameClock::now();
+		const float seconds = static_cast<float>(now - last) / 1000.f;
 		if (!spellbook && screen < 0 && !links->open()) // a screen holds the party still
-			Move(*world, tables, cam, *sounds, SDL_GetKeyboardState(nullptr), static_cast<float>(now - last) / 1000.f);
+			Move(*world, tables, cam, *sounds, SDL_GetKeyboardState(nullptr), seconds);
 		last = now;
+		if (indoors != nullptr) { // the doors and lifts (plan map-movers), the party on them
+			const MapMovers::Update moved = indoors->movers->update(
+				cam.body,
+				std::min(seconds, MAX_MOVER_SECONDS),
+				[&](std::string_view item) { return carries(party, item); }
+			);
+			if (moved.moved)
+				indoors->view->rebuildMoving(indoors->map, tables);
+			if (moved.stepped.result == Triggered::Result::Locked)
+				if (const ItemRow* key = tables.item(moved.stepped.key))
+					ui::message(std::format("Locked: it takes the {}", key->name));
+			if (const int near = indoors->movers->switchInReach(cam.body, cam.yawDeg); near != switchNear) {
+				switchNear = near;
+				if (near >= 0)
+					ui::message("A switch: F to pull");
+			}
+		}
 		if (outdoors != nullptr && !links->open())
 			if (const std::optional<Side> side = edgeWatch.update(outdoors->region, cam.body.x, cam.body.z))
 				if (const std::optional<Trip> over =

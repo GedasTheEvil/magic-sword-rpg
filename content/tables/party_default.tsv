@@ -9,5 +9,5 @@
 name	sex	class	might	intellect	personality	endurance	accuracy	speed	skills	items
 Darius	male	warrior	25	7	7	22	17	12	shield bodybuilding	sword plate_armour knights_plate leather_armour
 Ruta	female	herbalist	9	17	17	15	13	15	body foraging	dagger chanterelle bilberry potion_healing
-Gintaras	male	seer	9	9	25	15	11	15	mind meditation	mace amulet+of_health=7
+Gintaras	male	seer	9	9	25	15	11	15	mind meditation	mace amulet+of_health=7 crypt_key
 Egle	female	witch	7	25	12	13	10	17	air identify_item	staff ring_gem+of_might=3 potion_might

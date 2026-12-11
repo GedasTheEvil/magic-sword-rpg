@@ -1,0 +1,177 @@
+#include "movers.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace {
+
+using BodyTuning::HEIGHT;
+using BodyTuning::RADIUS;
+using BodyTuning::STEP;
+
+constexpr float EPS = 0.001f;
+
+float distanceToSegment(PlanPoint a, PlanPoint b, float x, float z) {
+	const float dx = b.x - a.x, dz = b.z - a.z;
+	const float len2 = dx * dx + dz * dz;
+	const float t = len2 > 0.f ? std::clamp(((x - a.x) * dx + (z - a.z) * dz) / len2, 0.f, 1.f) : 0.f;
+	return std::hypot(x - (a.x + t * dx), z - (a.z + t * dz));
+}
+
+// The body's circle over the sector in plan.
+bool overPlan(const Sector& s, const Body& body) {
+	if (s.contains(body.x, body.z))
+		return true;
+	for (size_t e = 0; e < s.points.size(); e++)
+		if (distanceToSegment(s.points[e], s.edgeEnd(e), body.x, body.z) < RADIUS - EPS)
+			return true;
+	return false;
+}
+
+// Whether two sectors join through edge e of `own` and some edge of `other`.
+bool joins(const Sector& own, size_t e, const Sector& other) {
+	const PlanPoint a = own.points[e], b = own.edgeEnd(e);
+	for (size_t f = 0; f < other.points.size(); f++)
+		if (other.points[f] == b && other.edgeEnd(f) == a)
+			return true;
+	return false;
+}
+
+} // namespace
+
+MapMovers::MapMovers(IndoorMap& map) : map(map) {
+	for (size_t i = 0; i < map.movers.size(); i++) {
+		const IndoorMover& m = map.movers[i];
+		sectorOf.push_back(static_cast<size_t>(std::max(map.sectorIndex(m.sector), 0)));
+		states_.push_back({m.from, MoverPhase::AtFrom, 0.f});
+		setHeight(i, m.from);
+	}
+	for (size_t i = 0; i < map.switches.size(); i++) {
+		const IndoorSwitch& sw = map.switches[i];
+		const Sector* s = map.sector(sw.sector);
+		if (s == nullptr || sw.edge < 0 || static_cast<size_t>(sw.edge) >= s->points.size())
+			continue;
+		spots.push_back(wallSpot(*s, static_cast<size_t>(sw.edge)));
+		actions.push_back({static_cast<int>(i), 0});
+	}
+	// A `use` mover's faces: the walls of the sectors it joins, used from their side.
+	for (size_t i = 0; i < map.movers.size(); i++) {
+		if (map.movers[i].trigger != MoverTrigger::Use)
+			continue;
+		const Sector& own = map.sectors[sectorOf[i]];
+		for (const Sector& other : map.sectors) {
+			if (&other == &own)
+				continue;
+			for (size_t f = 0; f < other.points.size(); f++)
+				if (joins(other, f, own)) {
+					spots.push_back(wallSpot(other, f));
+					actions.push_back({-1, i});
+				}
+		}
+	}
+}
+
+void MapMovers::setHeight(size_t i, float height) {
+	Sector& s = map.sectors[sectorOf[i]];
+	(map.movers[i].part == MoverPart::Floor ? s.floor : s.ceiling).height = height;
+	states_[i].height = height;
+}
+
+Triggered MapMovers::trigger(size_t i, const Carries& carries) {
+	const IndoorMover& m = map.movers[i];
+	if (!m.key.empty() && !carries(m.key))
+		return {Triggered::Result::Locked, m.key};
+	MoverState& st = states_[i];
+	st.phase = st.phase == MoverPhase::AtFrom || st.phase == MoverPhase::ToFrom ? MoverPhase::ToTo : MoverPhase::ToFrom;
+	return {Triggered::Result::Moved, m.key, st.phase == MoverPhase::ToTo};
+}
+
+int MapMovers::switchInReach(const Body& body, float yawDeg) const {
+	const int at = doorInReach(spots, body, yawDeg);
+	return at < 0 ? -1 : actions[static_cast<size_t>(at)].switchIndex;
+}
+
+Triggered MapMovers::use(const Body& body, float yawDeg, const Carries& carries) {
+	const int at = doorInReach(spots, body, yawDeg);
+	if (at >= 0) {
+		const SpotAction& action = actions[static_cast<size_t>(at)];
+		if (action.switchIndex < 0)
+			return trigger(action.mover, carries);
+		Triggered out;
+		for (const std::string& id : map.switches[static_cast<size_t>(action.switchIndex)].moves)
+			for (size_t i = 0; i < map.movers.size(); i++) {
+				if (map.movers[i].sector != id)
+					continue;
+				const Triggered t = trigger(i, carries);
+				if (out.result != Triggered::Result::Locked)
+					out = t;
+			}
+		return out;
+	}
+	for (size_t i = 0; i < map.movers.size(); i++)
+		if (map.movers[i].trigger == MoverTrigger::Use && body.sector == static_cast<int>(sectorOf[i]))
+			return trigger(i, carries);
+	return {};
+}
+
+bool MapMovers::squeezes(size_t i, float height, const Body& body) const {
+	const IndoorMover& m = map.movers[i];
+	const Sector& s = map.sectors[sectorOf[i]];
+	const float old = states_[i].height;
+	if (!overPlan(s, body))
+		return false;
+	const float shift = height - old;
+	if (m.part == MoverPart::Ceiling) {
+		if (shift >= 0.f)
+			return false; // opening
+		const float ceiling = s.ceilingAt(body.x, body.z);
+		const bool under = body.feet < ceiling + EPS && body.feet > s.floorAt(body.x, body.z) - STEP;
+		return under && body.feet + HEIGHT > ceiling + shift;
+	}
+	const float floor = s.floorAt(body.x, body.z);
+	const bool riding = body.grounded && body.sector == static_cast<int>(sectorOf[i]);
+	if (riding)
+		return shift > 0.f && floor + shift + HEIGHT > s.ceilingAt(body.x, body.z);
+	// Coming down on the party under it (a lift over a room).
+	return shift < 0.f && body.feet < floor - EPS && body.feet + HEIGHT > floor + shift;
+}
+
+MapMovers::Update MapMovers::update(Body& body, float seconds, const Carries& carries) {
+	Update out;
+	if (body.grounded && body.sector != lastSector) {
+		if (lastSector != -2)
+			for (size_t i = 0; i < map.movers.size(); i++)
+				if (map.movers[i].trigger == MoverTrigger::Step && body.sector == static_cast<int>(sectorOf[i]))
+					out.stepped = trigger(i, carries);
+		lastSector = body.sector;
+	}
+	for (size_t i = 0; i < map.movers.size(); i++) {
+		const IndoorMover& m = map.movers[i];
+		MoverState& st = states_[i];
+		if (st.phase == MoverPhase::AtTo && m.returnSeconds) {
+			st.waited += seconds;
+			if (st.waited >= *m.returnSeconds)
+				st.phase = MoverPhase::ToFrom;
+		}
+		if (st.phase != MoverPhase::ToTo && st.phase != MoverPhase::ToFrom)
+			continue;
+		const float target = st.phase == MoverPhase::ToTo ? m.to : m.from;
+		const float step = m.speed * seconds;
+		const float height = std::abs(target - st.height) <= step ? target
+																  : st.height + (target > st.height ? step : -step);
+		if (squeezes(i, height, body)) {
+			st.phase = st.phase == MoverPhase::ToTo ? MoverPhase::ToFrom : MoverPhase::ToTo;
+			continue;
+		}
+		const bool riding = m.part == MoverPart::Floor && body.grounded && body.sector == static_cast<int>(sectorOf[i]);
+		setHeight(i, height);
+		if (riding)
+			body.feet = map.sectors[sectorOf[i]].floorAt(body.x, body.z);
+		out.moved = true;
+		if (height == target) {
+			st.phase = st.phase == MoverPhase::ToTo ? MoverPhase::AtTo : MoverPhase::AtFrom;
+			st.waited = 0.f;
+		}
+	}
+	return out;
+}

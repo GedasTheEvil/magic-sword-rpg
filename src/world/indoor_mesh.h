@@ -34,7 +34,13 @@ struct SurfaceMesh {
 	[[nodiscard]] size_t triangles() const { return indices.size() / 3; }
 };
 
-// One mesh per texture the map uses, in its order of first use. The map is a checked one (checkIndoor).
-std::vector<SurfaceMesh> buildIndoorMesh(const IndoorMap& map);
+// The mesh's parts (plan map-movers): the moving one is what a mover changes, its sectors' floors and ceilings and the
+// walls on their edges and on the edges joining them, rebuilt as they move; the still one is the rest, built once.
+enum class MeshPart : std::uint8_t { All, Still, Moving };
+
+// One mesh per texture the map uses (in the part), in its order of first use. The map is a checked one
+// (checkIndoor). The wall pieces on an edge joining a sector whose ceiling moves (a door's faces) hang from the door:
+// their texture moves with it.
+std::vector<SurfaceMesh> buildIndoorMesh(const IndoorMap& map, MeshPart part = MeshPart::All);
 
 #endif

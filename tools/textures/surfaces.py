@@ -885,9 +885,75 @@ def door_wood():
     return finish(col, h, 5.0)
 
 
+# ---------------------------------------------------------------- movers (plan map-movers)
+
+
+def door_iron():
+    """A locked door: four riveted iron plates (two across, two up) on dark oak, a lock plate with a keyhole in the
+    middle of each tile's right half; it tiles side by side and above each other (a door wider or taller than 2 m)."""
+    half = N // 2
+    u, v = X % half, Y % half
+    seam = smoothstep(4, 1, np.minimum(np.minimum(u, half - u), np.minimum(v, half - v)))
+    seam = np.broadcast_to(seam, (N, N))
+    mott = noise(1101, 0.8)
+    rust = smoothstep(0.6, 1.6, noise(1102, 1.3))
+    col = IRON * (1.15 + 0.15 * mott)[..., None]
+    col = lerp(col, np.array([0.36, 0.22, 0.13]), rust * 0.6)
+    col = lerp(col, OAK * 0.3, seam * 0.9)
+    h = 1.0 - 0.8 * seam + 0.05 * mott - 0.1 * rust
+    for cy in range(24, N, half // 4):  # rivets along each plate's sides
+        for cx in (24, half - 24, half + 24, N - 24):
+            r = np.sqrt((X - cx) ** 2 + (Y - cy) ** 2)
+            rivet = smoothstep(10, 6, r)
+            col = lerp(col, IRON * 2.0, rivet)
+            h = h + 0.4 * rivet
+    # The lock: a brass plate at the right of the door's middle, a keyhole in it.
+    plate = smoothstep(2, 0, np.maximum(np.abs(X - 400) - 34, np.abs(Y - 256) - 52))
+    plate = np.broadcast_to(plate, (N, N))
+    brass = np.array([0.62, 0.48, 0.20]) * (1 + 0.15 * noise(1103, 0.6))[..., None]
+    col = lerp(col, brass, plate)
+    h = h + 0.3 * plate
+    hole = np.maximum(smoothstep(12, 9, np.sqrt((X - 400) ** 2 + (Y - 240) ** 2)),
+                      smoothstep(2, 0, np.maximum(np.abs(X - 400) - 5, np.abs(Y - 262) - 20)))
+    col = lerp(col, np.zeros(3), hole)
+    h = h - 0.5 * hole
+    return finish(col, h, 5.0)
+
+
+def switch_granite():
+    """A switch on a granite wall: an iron plate 0.5 m wide in the middle of the tile, a lever up from its pivot with a
+    round knob. Meant for a 1 m wall (`offset 0.5,0` centres it)."""
+    wall = granite_wall()
+    wall_n = normals["map"]
+    plate = smoothstep(2, 0, np.maximum(np.abs(X - 256) - 64, np.abs(Y - 300) - 96))
+    plate = np.broadcast_to(plate, (N, N))
+    # The lever: from the pivot (256, 330) up and to the right, a knob at its end.
+    ax, ay, bx, by = 256.0, 330.0, 300.0, 200.0
+    t = np.clip(((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1)
+    d = np.sqrt((X - (ax + t * (bx - ax))) ** 2 + (Y - (ay + t * (by - ay))) ** 2)
+    lever = np.maximum(smoothstep(9, 6, d), smoothstep(20, 16, np.sqrt((X - bx) ** 2 + (Y - by) ** 2)))
+    pivot = smoothstep(18, 14, np.sqrt((X - ax) ** 2 + (Y - ay) ** 2))
+    mott = noise(1111, 0.8)
+    col = IRON * (1.2 + 0.2 * mott)[..., None]
+    col = lerp(col, IRON * 2.4, np.maximum(lever, pivot))
+    h = 0.4 * plate + 0.8 * np.maximum(lever, pivot) + 0.05 * mott
+    for cx, cy in ((206, 220), (306, 220), (206, 380), (306, 380)):
+        r = np.sqrt((X - cx) ** 2 + (Y - cy) ** 2)
+        rivet = smoothstep(8, 5, r)
+        col = lerp(col, IRON * 2.0, rivet)
+        h = h + 0.3 * rivet
+    plate_col = finish(col, h, 5.0)
+    m = np.maximum(plate, np.maximum(lever, pivot))
+    n = lerp(wall_n, normals["map"], m) * 2 - 1
+    normals["map"] = n / np.linalg.norm(n, axis=-1, keepdims=True) * 0.5 + 0.5
+    return np.clip(lerp(wall, plate_col, m), 0, 1)
+
+
 # Every generator the fork brought; INDOOR: the ones this game writes (the rows of content/tables/textures.tsv).
 TEXTURES = [
     ("door_wood", door_wood),
+    ("door_iron", door_iron),
+    ("switch_granite", switch_granite),
     ("wall_plaster", wall_plaster),
     ("wall_plaster_worn", wall_plaster_worn),
     ("wall_plaster_broken", wall_plaster_broken),
@@ -923,7 +989,7 @@ TEXTURES = [
     ("rock", rock),
 ]
 INDOOR = ["wall_stone", "wall_granite", "floor_slabs", "floor_granite",
-          "ceiling_rough", "ceiling_granite", "door_wood"]
+          "ceiling_rough", "ceiling_granite", "door_wood", "door_iron", "switch_granite"]
 
 
 def to_image(a):
