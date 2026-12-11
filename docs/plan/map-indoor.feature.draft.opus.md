@@ -15,7 +15,7 @@ height ranges do not.
   meet; the wall pieces above and below the opening are built.
 * Load-time errors: a polygon that self-intersects or is wound wrong, intersecting sector volumes.
 * The mesh built at load: floors, ceilings, walls, texture coordinates in world metres (2 x 2 m default), normal maps.
-* Lights into `Lighting` (16 nearest); decor models with a collision shape (cylinder or box) in the model table.
+* Lights into `Lighting` (16 nearest); decor models with a collision box (plan [object-collision](object-collision.feature.draft.opus.md)).
 * The texture table: name, PNG, normal map, surface kind (footsteps).
 * The top-down render for indoor maps: sectors by floor height, walls, entrances, a height filter (`--from --to`).
 * A test dungeon `content/maps/test-dungeon/`: rooms, a corridor, stairs (a row of sectors), a ramp, a gallery over a

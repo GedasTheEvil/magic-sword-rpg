@@ -72,6 +72,10 @@ surface walked on (grass, stone, wood, water, ...), so every walkable surface in
 Two camera modes, switched by a key: free look (the mouse turns the view, as a shooter) and fixed (the view keeps its
 pitch, the mouse is a pointer: click a portrait for the inventory, click the world to interact).
 
+Blocking (the user, 2026-12-11): trees, decor and living monsters block the party, which goes around them. Each has
+a collision box (footprint and height, turned with the object); the party steps onto a box within its step, jumps over
+one its jump clears, and is stopped by a taller one (plan object-collision).
+
 ## World
 
 Units: metres, Y up (`EYE_HEIGHT` in `src/game/main.cpp`). The world is outdoor regions and indoor maps, in our own
@@ -115,8 +119,8 @@ surface index without its legend line and a placed thing outside the region are 
 **Indoor maps.** Sectors, as Doom and Build: 2D polygons with a floor and a ceiling height (slopes allowed), walls
 between them. Sectors may overlap in plan view when their height ranges do not (a gallery over a hall, a bridge over a
 chasm); two sectors join through a shared edge where their heights meet; intersecting volumes are an error. The game
-builds the mesh at load. Real 3D shapes (railings, statues) are placed MD3 models with a collision shape (a cylinder
-or a box, in the model table).
+builds the mesh at load. Real 3D shapes (railings, statues) are placed MD3 models with a collision box (in the model
+table; Movement, Blocking).
 
 **Looks.** A sector names its floor, ceiling and wall textures; a `wall` line overrides one edge. Textures map in
 world metres (2 x 2 m by default, a scale and offset per face). Every surface texture has a normal map (`<name>_n.png`,
