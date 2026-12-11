@@ -1,10 +1,10 @@
 # Outdoor regions: heightmap, surface map, placed things, terrain drawing
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs nothing first.
+Status: solved 2026-12-11 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs nothing first.
 
 ## Idea
 
-The first map kind: an outdoor region as decided in [design.md](../design.md#maps) (grill 2026-12-11). Replaces the bootstrap ring in
+The first map kind: an outdoor region as decided in [design.md](../../design.md#maps) (grill 2026-12-11). Replaces the bootstrap ring in
 `src/game/main.cpp`.
 
 ## Plan

@@ -1,6 +1,6 @@
 # Indoor maps: sectors, rooms over rooms, textures, lights, decor
 
-Status: draft 2026-12-11, size L, needs [map-outdoor](map-outdoor.feature.md) first.
+Status: draft 2026-12-11, size L, needs [map-outdoor](solved/map-outdoor.feature.md) first.
 
 ## Idea
 
