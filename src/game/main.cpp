@@ -5,7 +5,8 @@
 //
 // Usage: bin/game [--map content/maps/NAME] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
 //                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME] [--character N]
-//                 [--skill N SKILL RANK]... [--create] [--quick] [--without ITEM]...
+//                 [--skill N SKILL RANK]... [--hurt N HP]... [--condition N CONDITION]... [--create] [--quick]
+//                 [--without ITEM]...
 // Plain bin/game (with --size, --ui-skin, --no-sound, --frames at most) starts on the party creation screen (plan
 // party-create); any other flag starts in the game with the default party.
 //   --create         the creation screen first even so (with --shot: a shot of it)
@@ -31,14 +32,18 @@
 //   --character N    starts on character N's screen (1 to 4; plan inventory-screen)
 //   --skill N SKILL RANK  gives character N (1 to 4) the skill at the rank (normal, expert, master, grandmaster), its
 //                    level the rank's, past the class rules: for play-tests (plan item-skill-ranks); repeatable
+//   --hurt N HP      character N loses HP health after the first frame: its portrait's hurt face (plan portraits;
+//                    with --shot --frames 3); repeatable
+//   --condition N CONDITION  sets a condition (conditions.tsv's id) on character N: its portrait's face; repeatable
 // Keys: W S or the up and down arrows walk, the left and right arrows turn, Q E strafe, A D turn (free look: strafe),
 // Shift runs, Space jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
 // (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), 1 to 4 select a
 // character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (plan
 // inventory-screen: drag items in the grid, onto the doll, onto a portrait; a right-click identifies one, plan
-// unidentified-items), C opens the spellbook (or its button; plan party-ui), Escape closes them, else quits. F or Enter
-// uses the door in reach (or a click on the view in the fixed camera mode; plan map-links): a building's screen,
-// another map; else a switch or a door's face (plan map-movers); walking off a region's edge asks to travel on.
+// unidentified-items), H hurts the selected character (a debug key until combat, plan portraits), C opens the spellbook
+// (or its button; plan party-ui), Escape closes them, else quits. F or Enter uses the door in reach (or a click on the
+// view in the fixed camera mode; plan map-links): a building's screen, another map; else a switch or a door's face
+// (plan map-movers); walking off a region's edge asks to travel on.
 
 #include "character_view.h"
 #include "gl_window.h"
@@ -55,6 +60,7 @@
 #include "../rules/character.h"
 #include "../rules/character_screen.h"
 #include "../rules/party_create.h"
+#include "../rules/portrait.h"
 #include "../render/fire.h"
 #include "../render/flame_light.h"
 #include "../render/gl/gl_includes.h"
@@ -479,6 +485,10 @@ struct Options {
 		Rank rank = Rank::Normal;
 	};
 	std::vector<SkillGift> skills; // --skill
+	struct MemberValue {
+		int member = 0, value = 0;
+	};
+	std::vector<MemberValue> hurts, conditions; // --hurt (health), --condition (a Condition)
 	bool use = false;
 	std::vector<std::string> without; // --without: items taken from the party at the start
 	int shotFrames = 3;
@@ -516,6 +526,27 @@ bool parseSkillGift(const char* member, const char* skill, const char* rank, Opt
 	return true;
 }
 
+// --hurt N HP, --condition N CONDITION (plan portraits).
+bool parseMemberValue(const std::string& option, const char* member, const char* value, Options& o) {
+	const std::optional<int> m = parseMember(member);
+	if (option == "--hurt") {
+		const int hp = std::atoi(value);
+		if (!m || hp <= 0) {
+			std::println(stderr, "Invalid --hurt: give N (1 to {}) HP (above 0)", PARTY_SIZE);
+			return false;
+		}
+		o.hurts.push_back({*m, hp});
+		return true;
+	}
+	const auto* c = std::ranges::find(CONDITION_NAMES, std::string_view(value));
+	if (!m || c == CONDITION_NAMES.end()) {
+		std::println(stderr, "Invalid --condition: give N (1 to {}) CONDITION (conditions.tsv's id)", PARTY_SIZE);
+		return false;
+	}
+	o.conditions.push_back({*m, static_cast<int>(c - CONDITION_NAMES.begin())});
+	return true;
+}
+
 bool ParseOptions(int argc, char* argv[], Options& o) {
 	for (int i = 1; i < argc; i++) {
 		const std::string option = argv[i];
@@ -535,7 +566,9 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			(option == "--create" ? o.create : o.quick) = true;
 			continue;
 		}
-		const int values = option == "--at" ? 2 : option == "--skill" ? 3 : 1;
+		const int values = option == "--skill"												   ? 3
+						   : option == "--at" || option == "--hurt" || option == "--condition" ? 2
+																							   : 1;
 		if (i + values >= argc) {
 			std::println(stderr, "Unknown or incomplete option: {} (see src/game/main.cpp)", option);
 			return false;
@@ -569,6 +602,9 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			if (!parseSkillGift(value, argv[i + 1], argv[i + 2], o))
 				return false;
 			i += 2;
+		} else if (option == "--hurt" || option == "--condition") {
+			if (!parseMemberValue(option, value, argv[++i], o))
+				return false;
 		} else if (option == "--character") {
 			const std::optional<int> m = parseMember(value);
 			if (!m) {
@@ -913,17 +949,21 @@ int main(int argc, char* argv[]) {
 		return printErrors(errors);
 	// The party (plan party-stats): the default one, or the creation screen's (plan party-create) once it is made.
 	Party party = defaultParty(*partyTables);
-	// Its starting items (each row's stay with its place), the --skill gifts and the --without items taken.
+	// Its starting items (each row's stay with its place), the --skill gifts, the --without items taken and the
+	// --condition ones (plan portraits).
 	auto fitOut = [&] {
 		giveStartingItems(tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
 		for (const Options::SkillGift& g : o.skills)
 			giveSkill(*partyTables, party.members[static_cast<size_t>(g.member)], g.skill, g.rank);
 		for (const std::string& item : o.without)
 			takeAway(party, item);
+		for (const Options::MemberValue& c : o.conditions)
+			party.members[static_cast<size_t>(c.member)].conditions.set(static_cast<size_t>(c.value));
 	};
 	fitOut();
 	if (!errors.empty())
 		return printErrors(errors);
+	HurtFaces hurtFaces; // when each member last lost health: the portraits' hurt face (plan portraits)
 	if (o.partyDump) {
 		std::print("{}", partyDump(*partyTables, party));
 		return 0;
@@ -1079,6 +1119,9 @@ int main(int argc, char* argv[]) {
 				select(static_cast<int>(event.key.scancode - SDL_SCANCODE_1));
 				if (screen >= 0 && !held)
 					screen = static_cast<int>(event.key.scancode - SDL_SCANCODE_1);
+			} else if (keyDown && event.key.scancode == SDL_SCANCODE_H && selected >= 0) {
+				// A debug key until combat (plan portraits): a hit on the selected one.
+				loseHealth(party.members[static_cast<size_t>(selected)], 3);
 			} else if (keyDown && event.key.scancode == SDL_SCANCODE_C) {
 				closeScreen();
 				spellbook = !spellbook;
@@ -1221,6 +1264,10 @@ int main(int argc, char* argv[]) {
 			if (near >= 0)
 				ui::message(DoorHint(*world, near));
 		}
+		hurtFaces.update(party, now);
+		for (const Options::MemberValue& h : o.hurts) // --hurt: after the first frame's look, so the next sees the loss
+			loseHealth(party.members[static_cast<size_t>(h.member)], h.value);
+		o.hurts.clear();
 		selected = keepSelection(*partyTables, party, selected);
 
 		int w = 0, h = 0;
@@ -1239,6 +1286,7 @@ int main(int argc, char* argv[]) {
 			hudFrame{partyTables.operator->(), &party, selected, cam.yawDeg, cam.body.x, cam.body.z, &minimap};
 		hudFrame.spellbook = spellbook;
 		hudFrame.characterScreen = screen >= 0;
+		hudFrame.faces = &hurtFaces;
 		float mx = 0.f, my = 0.f;
 		SDL_GetMouseState(&mx, &my);
 		if (!cam.freeLook && !looking) {
@@ -1249,6 +1297,7 @@ int main(int argc, char* argv[]) {
 		if (screen >= 0) {
 			CharacterViewFrame view{&tables, &*partyTables, &party, screen, held ? &*held : nullptr};
 			view.pointer = hudFrame.pointer;
+			view.faces = &hurtFaces;
 			screenPoint(mx, my, view.x, view.y);
 			const ui::PartyBarLayout bar = barLayout();
 			view.dimTop = (bar.message.y + bar.message.h) / 100.f;

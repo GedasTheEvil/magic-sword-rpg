@@ -1,6 +1,6 @@
 """Paint the first version of the UI's pictures (plan party-ui, docs/ui.md): per skin the panel (the party bar's and
 the screens' ground), the field (tiles, tooltips, labels), the band (the trim along the bar's top) and the spellbook
-button's icon; the condition icons and the placeholder portraits, shared by every skin.
+button's icon; the condition icons, shared by every skin. The portraits: tools/portraits.py (plan portraits).
 
     python3 tools/textures/ui.py [--skin birch|wood-iron|all] [--only name,name]
 
@@ -9,15 +9,13 @@ Skins (bin/game --ui-skin NAME; a file a skin lacks comes from birch):
     wood-iron  dark oak planks, an iron band with rivets, an iron-bound book (no field: birch's linen); the default
 
 Once written, the PNGs are the source: repaint them by hand (any editor) and the game shows them without a rebuild.
-Run this again only to start one over (--only bark,portraits ...); it overwrites what it writes.
+Run this again only to start one over (--only bark,conditions ...); it overwrites what it writes.
 
     media/textures/ui/<skin>/panel.png      256 x 256, tiles both ways (PANEL_TILE canvas units a side, ui_draw.h)
     media/textures/ui/<skin>/field.png      128 x 128, tiles both ways (FIELD_TILE)
     media/textures/ui/<skin>/band.png       128 x 32, tiles along its length; its height fills the band
     media/textures/ui/<skin>/spellbook.png  64 x 64 RGBA: the button's icon
     media/textures/ui/conditions.png   64 x 64 a cell, RGBA, one row in CONDITION_NAMES' order (good: empty)
-    media/textures/portraits/<class>_<sex>.png  128 x 128: a placeholder per tier 1 class and sex (plan portraits
-                                       paints the real ones); eight of them are portraits 0 to 7 (PORTRAIT_PICTURES)
 """
 
 import math
@@ -30,7 +28,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 UI = os.path.join(ROOT, "media", "textures", "ui")
-PORTRAITS = os.path.join(ROOT, "media", "textures", "portraits")
 FONT = os.path.join(ROOT, "media", "fonts", "DejaVuSansCondensed-Bold.ttf")
 
 RED = (174, 28, 23)
@@ -52,16 +49,6 @@ CONDITIONS = [
     ("dead", "#c00000"),
     ("stoned", "#808080"),
 ]
-
-# The tier 1 classes (classes.tsv) and their placeholder colours.
-CLASSES = {
-    "warrior": (140, 51, 36),
-    "hunter": (61, 112, 48),
-    "seer": (54, 84, 153),
-    "witch": (107, 54, 133),
-    "herbalist": (128, 112, 41),
-}
-
 
 def periodic_noise(n, seed, power, sx=1.0, sy=1.0):
     """Tileable noise, mean 0, std 1; sx > 1 stretches the features along x."""
@@ -162,30 +149,6 @@ def conditions():
     save(pic, os.path.join(UI, "conditions.png"))
 
 
-def portrait(cls, colour, sex):
-    s = 128
-    top = np.array([244, 239, 224], np.float32)
-    bottom = top * 0.7 + np.array(colour, np.float32) * 0.3
-    t = np.linspace(0, 1, s, dtype=np.float32)[:, None, None]
-    img = Image.fromarray((top * (1 - t) + bottom * t).repeat(s, axis=1).astype(np.uint8), "RGB")
-    d = ImageDraw.Draw(img)
-    dark = tuple(int(c * 0.65) for c in colour)
-    cx = s / 2
-    if sex == "female":  # long hair behind the head and down to the shoulders
-        d.ellipse([cx - 32, s * 0.12, cx + 32, s * 0.62], fill=dark)
-        d.rectangle([cx - 32, s * 0.38, cx + 32, s * 0.74], fill=dark)
-    d.ellipse([cx - 54, s * 0.66, cx + 54, s * 1.3], fill=colour)  # shoulders
-    d.rectangle([cx - 10, s * 0.52, cx + 10, s * 0.72], fill=colour)  # neck
-    d.ellipse([cx - 22, s * 0.17, cx + 22, s * 0.6], fill=colour)  # head
-    save(img, os.path.join(PORTRAITS, f"{cls}_{sex}.png"))
-
-
-def portraits():
-    for cls, colour in CLASSES.items():
-        for sex in ("male", "female"):
-            portrait(cls, colour, sex)
-
-
 # ---------------------------------------------------------------- wood-iron: dark oak and iron
 
 OAK = np.array([66, 42, 24], np.float32)
@@ -248,7 +211,7 @@ SKINS = {
     "birch": {"panel": bark, "field": linen, "band": ornament, "spellbook": spellbook},
     "wood-iron": {"panel": oak_planks, "band": iron_band, "spellbook": iron_spellbook},
 }
-SHARED = {"conditions": conditions, "portraits": portraits}
+SHARED = {"conditions": conditions}
 
 
 def main(argv):

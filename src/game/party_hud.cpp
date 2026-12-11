@@ -30,8 +30,6 @@ constexpr std::array<Color, 8> TONE_COLOURS = {{
 constexpr Color DECOR_DOT = {0.16f, 0.30f, 0.12f};
 constexpr Color MONSTER_DOT = {0.85f, 0.08f, 0.05f};
 
-Color rgb(const Rgb& c) { return {c.r, c.g, c.b}; }
-
 // A vertical bar filled from the bottom to `ratio`.
 void meter(const Rect& r, float ratio, Color c) {
 	ui::fillRect(r, ui::BAR_EMPTY, ui::BAR_EMPTY, 0.9f);
@@ -92,21 +90,12 @@ void MinimapView::follow(const IndoorMap& map, const Tables& tables, float x, fl
 
 // ---- the bar ----
 
-void loadPortraits(std::array<Texture, PORTRAITS>& portraits) {
-	for (size_t i = 0; i < portraits.size(); i++) {
-		const std::string path = MEDIA_DIR "textures/portraits/" + std::string(PORTRAIT_PICTURES[i]) + ".png";
-		if (portraits[i].LoadPNG(path.c_str(), TexFilter::Flat) != 0)
-			portraits[i].ClampToEdge();
-	}
-}
-
 void PartyHud::load() {
 	loaded_ = true;
 	spellbookIcon_.LoadPNG(ui::skinPicture("spellbook").c_str(), TexFilter::Flat);
 	spellbookIcon_.ClampToEdge();
 	conditionIcons_.LoadPNG(MEDIA_DIR "textures/ui/conditions.png", TexFilter::Flat);
 	conditionIcons_.ClampToEdge();
-	loadPortraits(portraits_);
 }
 
 void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
@@ -122,7 +111,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	ui::ornamentBand(layout.band);
 	ui::line(0.f, layout.bar.h, canvasW, layout.bar.h, ui::WOOD, 1.f, 2.f);
 	for (int i = 0; i < ui::PARTY_SLOTS; i++)
-		portrait(frame, layout.slots[i], i);
+		portrait(frame, layout.slots[i], i, now);
 	spellbookButton(layout, frame);
 	compass(layout.compass, frame.yawDeg);
 	minimap(layout.minimap, frame);
@@ -144,7 +133,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	ui::endScreen();
 }
 
-void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member) {
+void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member, int now) {
 	const PartyTables& tables = *frame.tables;
 	const Character& c = frame.party->members[static_cast<size_t>(member)];
 	const Rect& f = slot.face;
@@ -153,18 +142,13 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 		ui::fillRect(slot.slot, ui::LINEN, ui::LINEN_SHADE, 0.6f);
 	}
 	ui::beginShapes();
-	if (const Texture& t = portraits_[static_cast<size_t>(c.portrait % PORTRAITS)]; t.ID() != 0)
-		ui::texturedRect(f, t.ID(), {1.f, 1.f, 1.f});
+	// The face shows the condition (plan portraits): no tint over it, the icon names it.
+	const Condition worst = worstCondition(tables, c.conditions);
+	const int hurtAt = frame.faces != nullptr ? frame.faces->hurtAt(member) : -1;
+	if (const int id = portraits_.texture(c.portrait, expressionOf(worst, hurtAt, now)); id != 0)
+		ui::texturedRect(f, id, {1.f, 1.f, 1.f});
 	else
 		ui::field(f, 1.f);
-	const Condition worst = worstCondition(tables, c.conditions);
-	const Color tint = rgb(tables.condition(worst).colour);
-	if (worst != Condition::Good)
-		ui::fillRect(f, tint, tint, worst == Condition::Dead || worst == Condition::Stoned ? 0.6f : 0.35f);
-	const std::string initial = c.name.substr(0, 1);
-	ui::beginText();
-	ui::textCentered(heading_, f.cx(), f.y + 0.02f * f.h, initial.c_str(), ui::LINEN);
-	ui::beginShapes();
 	ui::strokeRect(f, ui::WOOD, 1.f, 1.5f);
 	if (worst != Condition::Good) {
 		ui::atlasIcon(slot.icon, conditionIcons_.ID(), static_cast<int>(worst), CONDITIONS, 1, {1.f, 1.f, 1.f});

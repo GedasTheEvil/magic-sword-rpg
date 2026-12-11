@@ -6,6 +6,7 @@
 // the item the pointer drags. Its layout, hit tests and drops are GL-free (src/rules/character_screen.h); this draws
 // them with the ui parts (ui_draw.h).
 
+#include "portrait_pictures.h"
 #include "../render/font.h"
 #include "../render/textures.h"
 #include "../rules/character_screen.h"
@@ -23,6 +24,7 @@ struct CharacterViewFrame {
 	float x = 0.f, y = 0.f;
 	float dimTop =
 		0.f; // the window's height fraction from the bottom left undimmed: the party bar and its message line
+	const HurtFaces* faces = nullptr; // its portrait's face by the title (plan portraits)
 };
 
 class CharacterView {
@@ -40,6 +42,7 @@ class CharacterView {
 		ItemCells cells;
 	};
 	std::map<std::string, Picture> pictures_;
+	PortraitPictures portraits_;
 
 	[[nodiscard]] const Picture& picture(const ItemRow& item);
 	void doll(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);

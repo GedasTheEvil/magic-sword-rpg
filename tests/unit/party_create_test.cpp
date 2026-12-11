@@ -27,7 +27,7 @@ TEST_CASE("party creation: the preset is the default party, Accept makes it at o
 	PartyCreation c = startCreation(t);
 	CHECK(c.choices[0].name == "Darius");
 	CHECK(c.choices[3].classId == "witch");
-	CHECK(c.choices[2].portrait == 2); // no portrait column: the row's place
+	CHECK(c.choices[2].portrait == 2); // party_default.tsv's portrait column
 	CHECK(creationRefusals(t, c).empty());
 	const std::optional<Party> party = acceptCreation(t, c);
 	REQUIRE(party.has_value());
@@ -195,7 +195,7 @@ TEST_CASE("party creation clicks: a card shows its character, the name's field e
 	CHECK(c.choices[2].sex == Sex::Male);
 	creationClick(t, c, {CreationPart::PortraitNext, 0});
 	CHECK(c.member == 0);
-	CHECK(c.choices[0].portrait == 1);
+	CHECK(c.choices[0].portrait == 5); // party_default.tsv gives Darius 4
 	creationClick(t, c, {CreationPart::Raise, 0}); // no points left
 	CHECK_FALSE(c.refusal.empty());
 	creationClick(t, c, {CreationPart::Card, 1}); // the next click clears it
@@ -204,5 +204,5 @@ TEST_CASE("party creation clicks: a card shows its character, the name's field e
 	CHECK(c.refusal == "2 skills picked: take one back first");
 	const std::optional<Party> party = creationClick(t, c, {CreationPart::Accept, -1});
 	REQUIRE(party.has_value());
-	CHECK(party->members[0].portrait == 1);
+	CHECK(party->members[0].portrait == 5);
 }

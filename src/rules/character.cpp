@@ -65,6 +65,11 @@ void updateHealthConditions(Character& c) {
 	c.conditions.set(unconscious, c.health <= 0 && !c.conditions.test(dead));
 }
 
+void loseHealth(Character& c, int amount) {
+	c.health -= std::max(amount, 0);
+	updateHealthConditions(c);
+}
+
 // --- Selection ---
 
 bool canAct(const PartyTables& tables, const Character& c) {

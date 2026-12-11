@@ -1,35 +1,20 @@
 #ifndef PARTY_HUD_H
 #define PARTY_HUD_H
 
-// The party bar over the 3D view (plan party-ui, design.md UI): four placeholder portraits with their health and mana
-// bars and worst condition, the selected one framed, the spellbook button, the compass and the minimap; the message
-// line above it; the spellbook screen the button opens. Its layout is GL-free (ui::partyBar, ui_layout.h); this draws
-// it with the ui parts (ui_draw.h).
+// The party bar over the 3D view (plan party-ui, design.md UI): four portraits (plan portraits: the face by the worst
+// condition, hurt for a moment after a hit) with their health and mana bars and worst condition, the selected one
+// framed, the spellbook button, the compass and the minimap; the message line above it; the spellbook screen the button
+// opens. Its layout is GL-free (ui::partyBar, ui_layout.h); this draws it with the ui parts (ui_draw.h).
 
 #include "../core/ui_layout.h"
+#include "portrait_pictures.h"
 #include "../render/font.h"
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
+#include "../rules/portrait.h"
 #include "../world/minimap.h"
-#include <array>
-#include <string>
 #include <vector>
-
-// The portraits' pictures by Character::portrait (plan portraits paints the real ones): until then the placeholders of
-// tools/textures/ui.py, media/textures/portraits/<name>.png, eight of its class and sex ones.
-constexpr std::array<const char*, PORTRAITS> PORTRAIT_PICTURES = {
-	"warrior_male",
-	"herbalist_female",
-	"seer_male",
-	"witch_female",
-	"hunter_male",
-	"warrior_female",
-	"herbalist_male",
-	"hunter_female",
-};
-// Loads them (a missing one keeps its texture empty: drawn as a plain field).
-void loadPortraits(std::array<Texture, PORTRAITS>& portraits);
 
 // The minimap's picture: the tones around the party, sampled again once it moved a cell; the decor and monsters as
 // dots where they stand.
@@ -57,6 +42,7 @@ struct PartyHudFrame {
 	float pointerX = 0.f, pointerY = 0.f;
 	bool spellbook = false; // the spellbook screen open
 	bool characterScreen = false; // the character's screen open (plan inventory-screen): it has the tooltips
+	const HurtFaces* faces = nullptr; // when each member was last hurt (plan portraits)
 };
 
 class PartyHud {
@@ -69,13 +55,13 @@ class PartyHud {
 	Font title_, heading_, body_, small_;
 	int fontGeneration_ = -1;
 	// Its pictures (tools/textures/ui.py painted the first ones), loaded at the first draw: the button's book, the
-	// condition icons (a row in CONDITION_NAMES' order), the portraits by Character::portrait.
+	// condition icons (a row in CONDITION_NAMES' order); the portraits by portrait and expression at their first use.
 	Texture spellbookIcon_, conditionIcons_;
-	std::array<Texture, PORTRAITS> portraits_;
+	PortraitPictures portraits_;
 	bool loaded_ = false;
 	void load();
 
-	void portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member);
+	void portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member, int now);
 	void spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void compass(const ui::Rect& r, float yawDeg);
 	void minimap(const ui::Rect& r, const PartyHudFrame& frame);

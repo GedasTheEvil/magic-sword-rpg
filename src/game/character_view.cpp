@@ -72,6 +72,14 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY, in
 	);
 	ui::field(label, 1.f);
 	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
+	// Its portrait left of the name, the face the bar shows (plan portraits).
+	const Rect face = {label.x - label.h - 1.f, label.y, label.h, label.h};
+	const int hurtAt = frame.faces != nullptr ? frame.faces->hurtAt(frame.shown) : -1;
+	const Expression look = expressionOf(worstCondition(*frame.partyTables, c.conditions), hurtAt, now);
+	if (const int id = portraits_.texture(c.portrait, look); id != 0) {
+		ui::texturedRect(face, id, {1.f, 1.f, 1.f});
+		ui::strokeRect(face, ui::WOOD, 1.f, 1.5f);
+	}
 	ui::beginText();
 	ui::textCenteredIn(title_, label, title.c_str(), ui::INK);
 	ui::beginShapes();

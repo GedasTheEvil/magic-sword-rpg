@@ -17,10 +17,14 @@ two-pass text, tooltips, in the RPG's own palette (plan [party-ui](plan/solved/p
   (the default: dark oak, an iron band with rivets; birch's linen) and `birch` (bark, linen, the ornament band; the
   complete set, `ui::BASE_SKIN`);
   `bin/game --ui-skin NAME`, a picture a skin lacks is birch's. Shared by all: `ui/conditions.png` (one icon a cell,
-  `CONDITION_NAMES`' order) and the placeholder portraits (`media/textures/portraits/<portrait id>.png`,
-  party_default.tsv's ids). `tools/textures/ui.py` painted the first ones; repaint them in any editor, the game shows
+  `CONDITION_NAMES`' order). `tools/textures/ui.py` painted the first ones; repaint them in any editor, the game shows
   them at its next start without a rebuild (the script again only to start one over: `--skin wood-iron --only band`).
   Text never goes straight on a panel: on a field, so it reads on every skin.
+* **Portraits** (plan [portraits](plan/portraits.feature.md)): `media/textures/portraits/<n>/<expression>.png`,
+  192 x 192, n `Character::portrait` (0 to 7), the expressions `EXPRESSION_NAMES` (`src/rules/portrait.h`, the face
+  rule; `src/game/portrait_pictures.*` loads them). `python3 tools/portraits.py --sheet tmp/portraits.png` paints them
+  all anew and a contact sheet (`--only 3 --no-write`: one, not written); its `FACES` and `EXPRESSION_LOOK` tables
+  are the faces. The bar shows them without a tint; the character's screen has its face left of the title.
 * The bars: `healthColour` (green, yellow, red as it drops), `MANA`.
 
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen

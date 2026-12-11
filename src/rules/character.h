@@ -69,6 +69,9 @@ void updateMaxima(const PartyTables& tables, Character& c);
 // Unconscious at health 0 or below, dead at minus endurance or below; unconscious goes once health is above 0 again
 // (dead stays: its cure is a plan's).
 void updateHealthConditions(Character& c);
+// Takes `amount` health (at least 0), then updates the health conditions: the one way damage lands (plan portraits:
+// the debug key and --hurt until combat; the portrait's hurt face follows the loss).
+void loseHealth(Character& c, int amount);
 
 // --- Selection (plan party-ui) ---
 
