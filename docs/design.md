@@ -99,7 +99,8 @@ effects and cures come with the plans that cause them. **Resistances**, one per 
 gear and spells add.
 
 **Inventory per character**, MM's way: each carries a grid of its own (the 64-pixel cells of [Items](#items)); items
-move between characters. Gold is one party purse. Food: only if time and rest want it (open question 2).
+move between characters. Gold is one party purse. The default party starts with a few items in its grids
+(party_default.tsv's items; plan inventory-screen). Food: only if time and rest want it (open question 2).
 
 ## Combat
 
@@ -136,6 +137,13 @@ arrow in its right end, a spellbook button (key C). The look: dark oak and iron 
 (the user's pick at the play-test, 2026-12-11, "for now"); the birch skin (birch bark, linen, Baltic woven ornament
 bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits are placeholders until plan portraits: 8 of them, tied to no class or sex, any member any one (all four
 the same too), with expressions.
+
+The character's screen (plan inventory-screen; the agent's choices, 2026-12-11, open to change): a click on the
+selected character's portrait (or key I) opens it over the 3D view, the bar stays; the paper doll as framed wells (a
+drawn figure behind them comes with art), the grid beside it. Items drag with the pointer (taken by the cell clicked)
+within the grid, onto the doll anywhere (to the item's slot; a ring to the ring well under it, else the first free),
+onto a portrait (that character's first free cell). A refused drop puts the item back and the message line says why
+(no skill, the rank too low, the slot taken, no room); a taken slot is no swap. A portrait shows that character.
 
 ## World
 

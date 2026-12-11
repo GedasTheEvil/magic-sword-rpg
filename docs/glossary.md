@@ -85,6 +85,10 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | slot | | a place on the paper doll: main hand, off hand, ranged, head, body, cloak, belt, hands, feet, neck, six rings | `Slot`, `SLOT_NAMES` |
 | covers | | every slot an item takes, its own first (a two-handed weapon the off hand too, armour with boots `body feet`) | `ItemRow::covers` |
 | paper doll | | the character screen where worn items are drawn at their slot's anchor, MM's way ([design.md](design.md#items)) | `ItemRow::dollX` |
+| character screen | inventory screen | one character's paper doll and inventory grid over the 3D view, above the party bar; items drag within the grid, onto the doll, onto a portrait (plan inventory-screen) | `characterScreen`, `CharacterView`, `rules/character_screen.h` |
+| well | | a doll position's framed box on the character screen; its item drawn fitted inside, its slot's name while empty | `CharacterScreenLayout::wells`, `wellAt`, `dollRect` |
+| held item | | the item the pointer drags on the character screen, out of its place; a refused drop puts it back | `HeldItem`, `pickUp`, `drop`, `putBack` |
+| starting items | | what each default character starts with in the grid (party_default.tsv's `items`) | `CreationChoice::items`, `giveStartingItems` |
 | inventory picture | | an item's one flat picture, in the grid and on the doll; its grid cells from its pixel size (64 a cell) | `media/textures/inventory/`, `itemCells`, `tools/item_pictures.py` |
 | enchantment | | MM's random bonus on a base item ("Sword of Fire"): applies to weapons, worn items or any | `EnchantmentRow`, `content/tables/enchantments.tsv` |
 | treasure level | | MM's 1 to 6: the range an enchantment rolls at | `MAX_TREASURE_LEVEL` |

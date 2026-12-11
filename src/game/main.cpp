@@ -4,7 +4,8 @@
 // by walls; it jumps and falls, its footsteps sound by the surface. Runs from the repo root (Paths::enterRootDir).
 //
 // Usage: bin/game [--map content/maps/NAME] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
-//                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME]
+//                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME] [--character N]
+//                 [--skill N SKILL RANK]...
 //   --map DIR        the map to show (default content/maps/test-region): a region (DIR/region.map) or an indoor map
 //                    (DIR/indoor.map); its errors are printed and the game ends
 // The tables (content/tables, plan data-tables) load first: on any error in them the game prints them all and ends.
@@ -20,12 +21,17 @@
 //   it
 //                    has none: birch, wood-iron
 //   --party-dump     prints the party (plan party-stats: the default party until the creation screen) and exits
+//   --character N    starts on character N's screen (1 to 4; plan inventory-screen)
+//   --skill N SKILL RANK  gives character N (1 to 4) the skill at the rank (normal, expert, master, grandmaster), its
+//                    level the rank's, past the class rules: for play-tests (plan item-skill-ranks); repeatable
 // Keys: W S or the up and down arrows walk, the left and right arrows turn, Q E strafe, A D turn (free look: strafe),
 // Shift runs, Space jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
 // (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), 1 to 4 select a
-// character (or a click on its portrait), C opens the spellbook (or its button; plan party-ui), Escape closes it, else
-// quits.
+// character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (plan
+// inventory-screen: drag items in the grid, onto the doll, onto a portrait), C opens the spellbook (or its button; plan
+// party-ui), Escape closes them, else quits.
 
+#include "character_view.h"
 #include "gl_window.h"
 #include "indoor_view.h"
 #include "party_hud.h"
@@ -36,6 +42,7 @@
 #include "../core/ui_layout.h"
 #include "../render/animated_model.h"
 #include "../rules/character.h"
+#include "../rules/character_screen.h"
 #include "../render/fire.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/mat4.h"
@@ -473,6 +480,13 @@ struct Options {
 	std::string uiSkin = ui::DEFAULT_SKIN;
 	bool sound = true;
 	bool partyDump = false;
+	int character = -1; // --character: the screen open at the start, 0 to 3
+	struct SkillGift {
+		int member = 0;
+		Skill skill = Skill::None;
+		Rank rank = Rank::Normal;
+	};
+	std::vector<SkillGift> skills; // --skill
 	int shotFrames = 3;
 	int width = 1280, height = 720;
 };
@@ -481,6 +495,31 @@ bool parseNumber(const char* text, float& out) {
 	char* end = nullptr;
 	out = std::strtof(text, &end);
 	return end != text && *end == '\0' && std::isfinite(out);
+}
+
+// A character's number on the command line, 1 to PARTY_SIZE, as its index.
+std::optional<int> parseMember(const char* text) {
+	const int n = std::atoi(text);
+	if (n < 1 || n > PARTY_SIZE)
+		return std::nullopt;
+	return n - 1;
+}
+
+// --skill N SKILL RANK.
+bool parseSkillGift(const char* member, const char* skill, const char* rank, Options& o) {
+	const std::optional<int> m = parseMember(member);
+	const auto* s = std::ranges::find(SKILL_NAMES, std::string_view(skill));
+	const auto* r = std::ranges::find(RANK_NAMES, std::string_view(rank));
+	if (!m || s == SKILL_NAMES.begin() || s == SKILL_NAMES.end() || r == RANK_NAMES.end()) {
+		std::println(
+			stderr,
+			"Invalid --skill: give N (1 to {}) SKILL (skills.tsv's id) RANK (normal ... grandmaster)",
+			PARTY_SIZE
+		);
+		return false;
+	}
+	o.skills.push_back({*m, static_cast<Skill>(s - SKILL_NAMES.begin()), static_cast<Rank>(r - RANK_NAMES.begin())});
+	return true;
 }
 
 bool ParseOptions(int argc, char* argv[], Options& o) {
@@ -494,7 +533,7 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			o.partyDump = true;
 			continue;
 		}
-		const int values = option == "--at" ? 2 : 1;
+		const int values = option == "--at" ? 2 : option == "--skill" ? 3 : 1;
 		if (i + values >= argc) {
 			std::println(stderr, "Unknown or incomplete option: {} (see src/game/main.cpp)", option);
 			return false;
@@ -522,6 +561,17 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 				return false;
 			}
 			o.pitchDeg = std::clamp(a, -85.f, 85.f);
+		} else if (option == "--skill") {
+			if (!parseSkillGift(value, argv[i + 1], argv[i + 2], o))
+				return false;
+			i += 2;
+		} else if (option == "--character") {
+			const std::optional<int> m = parseMember(value);
+			if (!m) {
+				std::println(stderr, "Invalid --character: give 1 to {}", PARTY_SIZE);
+				return false;
+			}
+			o.character = *m;
 		} else if (option == "--entrance")
 			o.entrance = value;
 		else if (option == "--ui-skin") {
@@ -632,8 +682,15 @@ int main(int argc, char* argv[]) {
 	if (!errors.empty() || !partyTables)
 		return printErrors(errors);
 	// The party (plan party-stats): the default one until the creation screen (plan party-create).
-	const Party party = defaultParty(*partyTables);
+	Party party = defaultParty(*partyTables);
+	giveStartingItems(tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
+	if (!errors.empty())
+		return printErrors(errors);
+	for (const Options::SkillGift& g : o.skills)
+		giveSkill(*partyTables, party.members[static_cast<size_t>(g.member)], g.skill, g.rank);
 	int selected = keepSelection(*partyTables, party, 0); // the one who acts (plan party-ui)
+	if (o.character >= 0)
+		selected = selectMember(*partyTables, party, selected, o.character);
 	if (o.partyDump) {
 		std::print("{}", partyDump(*partyTables, party));
 		return 0;
@@ -698,6 +755,7 @@ int main(int argc, char* argv[]) {
 	cam.pitchDeg = o.pitchDeg;
 	ui::setSkin(o.uiSkin);
 	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
+	auto characterView = std::make_unique<CharacterView>();
 	MinimapView minimap;
 	if (indoors != nullptr)
 		for (const IndoorDecor& d : indoors->map.decor)
@@ -706,6 +764,16 @@ int main(int argc, char* argv[]) {
 		for (const PlacedDecor& d : outdoors->region.text.decor)
 			minimap.decor.push_back({d.x, d.z});
 	bool spellbook = false;
+	// The character's screen (plan inventory-screen): whose (-1: closed), and the item the pointer drags on it.
+	int screen = o.character;
+	std::optional<HeldItem> held;
+	const CharacterScreenLayout screenLayout = characterScreen();
+	auto closeScreen = [&] {
+		if (held)
+			putBack(party, *held);
+		held.reset();
+		screen = -1;
+	};
 	ui::message(indoors != nullptr ? indoors->map.name : outdoors->region.text.name);
 	// The pointer on the party bar's canvas (the square canvas 100 high), from window coordinates.
 	auto barPoint = [&](float mx, float my, float& x, float& y) {
@@ -714,6 +782,19 @@ int main(int argc, char* argv[]) {
 		const float unit = 100.f / static_cast<float>(std::max(wh, 1)); // a window point in canvas units
 		x = mx * unit;
 		y = 100.f - my * unit;
+	};
+	// The pointer on the 160 x 100 canvas of the screens, from window coordinates.
+	auto screenPoint = [&](float mx, float my, float& x, float& y) {
+		int ww = 1, wh = 1;
+		SDL_GetWindowSize(window.window, &ww, &wh);
+		const ui::Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, ww, wh);
+		ui::toCanvas(area, ww, wh, static_cast<int>(mx), static_cast<int>(my), x, y);
+	};
+	// The party bar's layout in the window now.
+	auto barLayout = [&] {
+		int w = 0, h = 0;
+		window.pixelSize(w, h);
+		return ui::partyBar(100.f * static_cast<float>(w) / static_cast<float>(std::max(h, 1)));
 	};
 	auto select = [&](int wanted) {
 		const int was = selected;
@@ -736,23 +817,58 @@ int main(int argc, char* argv[]) {
 			if (event.type == SDL_EVENT_QUIT)
 				running = false;
 			else if (keyDown && event.key.scancode == SDL_SCANCODE_ESCAPE) {
-				if (spellbook)
+				if (screen >= 0)
+					closeScreen();
+				else if (spellbook)
 					spellbook = false;
 				else
 					running = false;
-			} else if (keyDown && event.key.scancode >= SDL_SCANCODE_1 && event.key.scancode <= SDL_SCANCODE_4)
+			} else if (keyDown && event.key.scancode >= SDL_SCANCODE_1 && event.key.scancode <= SDL_SCANCODE_4) {
 				select(static_cast<int>(event.key.scancode - SDL_SCANCODE_1));
-			else if (keyDown && event.key.scancode == SDL_SCANCODE_C)
+				if (screen >= 0 && !held)
+					screen = static_cast<int>(event.key.scancode - SDL_SCANCODE_1);
+			} else if (keyDown && event.key.scancode == SDL_SCANCODE_C) {
+				closeScreen();
 				spellbook = !spellbook;
-			else if (!cam.freeLook && !spellbook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
-					 event.button.button == SDL_BUTTON_LEFT) {
+			} else if (keyDown && event.key.scancode == SDL_SCANCODE_I) {
+				if (screen >= 0)
+					closeScreen();
+				else {
+					spellbook = false;
+					screen = std::max(selected, 0);
+				}
+			} else if (!cam.freeLook && screen >= 0 && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+					   event.button.button == SDL_BUTTON_LEFT) {
+				// On the character's screen: a portrait shows that character, an item is taken up.
+				float bx = 0.f, by = 0.f, x = 0.f, y = 0.f;
+				barPoint(event.button.x, event.button.y, bx, by);
+				screenPoint(event.button.x, event.button.y, x, y);
+				ui::hideTooltip();
+				if (const int slot = ui::portraitAt(barLayout(), bx, by); slot >= 0) {
+					select(slot);
+					screen = slot;
+				} else if (!held)
+					held = pickUp(tables, party, screen, screenLayout, x, y, MEDIA_DIR);
+			} else if (screen >= 0 && held && event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
+					   event.button.button == SDL_BUTTON_LEFT) {
+				float bx = 0.f, by = 0.f, x = 0.f, y = 0.f;
+				barPoint(event.button.x, event.button.y, bx, by);
+				screenPoint(event.button.x, event.button.y, x, y);
+				const int portrait = ui::portraitAt(barLayout(), bx, by);
+				const DropTarget target =
+					dropTarget(screenLayout, tables, party.members[static_cast<size_t>(screen)], *held, x, y, portrait);
+				if (const std::string why = drop(tables, *partyTables, party, screen, *held, target); !why.empty())
+					ui::message(why);
+				held.reset();
+			} else if (!cam.freeLook && !spellbook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+					   event.button.button == SDL_BUTTON_LEFT) {
 				float x = 0.f, y = 0.f;
 				barPoint(event.button.x, event.button.y, x, y);
-				int w = 0, h = 0;
-				window.pixelSize(w, h);
-				const ui::PartyBarLayout layout = ui::partyBar(100.f * static_cast<float>(w) / static_cast<float>(h));
+				const ui::PartyBarLayout layout = barLayout();
 				ui::hideTooltip();
-				if (const int slot = ui::portraitAt(layout, x, y); slot >= 0)
+				if (const int slot = ui::portraitAt(layout, x, y); slot >= 0 && slot == selected)
+					screen = slot; // the selected one's portrait: its screen
+				else if (slot >= 0)
 					select(slot);
 				else if (layout.spellbook.contains(x, y))
 					spellbook = true;
@@ -760,6 +876,7 @@ int main(int argc, char* argv[]) {
 					   !event.key.repeat) {
 				cam.freeLook = !cam.freeLook;
 				looking = false;
+				closeScreen(); // the free look has no pointer
 				SDL_SetWindowRelativeMouseMode(window.window, cam.freeLook);
 			} else if (!cam.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
 					   event.button.button == SDL_BUTTON_RIGHT)
@@ -778,7 +895,7 @@ int main(int argc, char* argv[]) {
 			}
 		}
 		const int now = GameClock::now();
-		if (!spellbook) // the spellbook screen holds the party still
+		if (!spellbook && screen < 0) // a screen holds the party still
 			Move(world, tables, cam, *sounds, SDL_GetKeyboardState(nullptr), static_cast<float>(now - last) / 1000.f);
 		last = now;
 		selected = keepSelection(*partyTables, party, selected);
@@ -797,13 +914,22 @@ int main(int argc, char* argv[]) {
 		PartyHudFrame
 			hudFrame{partyTables.operator->(), &party, selected, cam.yawDeg, cam.body.x, cam.body.z, &minimap};
 		hudFrame.spellbook = spellbook;
+		hudFrame.characterScreen = screen >= 0;
+		float mx = 0.f, my = 0.f;
+		SDL_GetMouseState(&mx, &my);
 		if (!cam.freeLook && !looking) {
-			float mx = 0.f, my = 0.f;
-			SDL_GetMouseState(&mx, &my);
 			hudFrame.pointer = true;
 			barPoint(mx, my, hudFrame.pointerX, hudFrame.pointerY);
 		}
 		hud->draw(hudFrame, w, h, now);
+		if (screen >= 0) {
+			CharacterViewFrame view{&tables, &*partyTables, &party, screen, held ? &*held : nullptr};
+			view.pointer = hudFrame.pointer;
+			screenPoint(mx, my, view.x, view.y);
+			const ui::PartyBarLayout bar = barLayout();
+			view.dimTop = (bar.message.y + bar.message.h) / 100.f;
+			characterView->draw(view, w, h, now);
+		}
 		if (!o.shotPath.empty() && ++frame >= o.shotFrames) {
 			const bool ok = WriteShot(o.shotPath, w, h);
 			std::println("{} {}", ok ? "Wrote" : "Failed to write", o.shotPath);
@@ -816,6 +942,7 @@ int main(int argc, char* argv[]) {
 	models.clear();
 	sounds.reset();
 	hud.reset();
+	characterView.reset();
 	ui::releaseTextures();
 	loadedWorld.reset(); // its GL buffers before the context goes
 	window.close();

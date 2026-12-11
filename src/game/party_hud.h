@@ -41,6 +41,7 @@ struct PartyHudFrame {
 	bool pointer = false; // the mouse is a pointer (the fixed camera mode): pointerX, pointerY on the bar's canvas
 	float pointerX = 0.f, pointerY = 0.f;
 	bool spellbook = false; // the spellbook screen open
+	bool characterScreen = false; // the character's screen open (plan inventory-screen): it has the tooltips
 };
 
 class PartyHud {

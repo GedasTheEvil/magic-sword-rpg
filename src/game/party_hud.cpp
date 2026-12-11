@@ -123,7 +123,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	compass(layout.compass, frame.yawDeg);
 	minimap(layout.minimap, frame);
 	messageLine(layout.message, now);
-	if (frame.pointer && !frame.spellbook) {
+	if (frame.pointer && !frame.spellbook && !frame.characterScreen) {
 		const int hovered = ui::portraitAt(layout, frame.pointerX, frame.pointerY);
 		if (hovered >= 0)
 			ui::tooltip(
@@ -133,7 +133,8 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 		else if (layout.spellbook.contains(frame.pointerX, frame.pointerY))
 			ui::tooltip(layout.spellbook, "Spellbook (C)");
 	}
-	ui::drawTooltip(small_, now, {0.f, 0.f, canvasW, 100.f});
+	if (!frame.characterScreen) // one drawTooltip a frame: the screen's
+		ui::drawTooltip(small_, now, {0.f, 0.f, canvasW, 100.f});
 	if (frame.spellbook)
 		spellbookScreen(frame, resX, resY);
 	ui::endScreen();

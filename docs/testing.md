@@ -32,7 +32,10 @@ does the same for one model's frames ([modeling.md](modeling.md#tools)).
 `--at X Z` and `--yaw DEG` a place in it (also with `--shot`), `--no-sound` silent (`--shot` is too). Keys: W S or up and
 down walk, left and right turn, A D turn (free look: strafe), Q E strafe, Shift runs, Space jumps, Page Up and Page
 Down look, End looks ahead, Tab switches free look and the fixed camera (the right mouse button held looks), 1 to 4
-select a character (or a click on its portrait), C opens the spellbook (or its button), Escape closes it, else quits.
+select a character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (drag items
+in its grid, onto its doll, onto a portrait; a portrait shows that character), C opens the spellbook (or its button),
+Escape closes them, else quits. `--character N` starts on character N's screen (1 to 4), `--skill N SKILL RANK` gives
+character N a skill at a rank for a play-test (`--skill 1 plate expert`).
 
 ## Output
 

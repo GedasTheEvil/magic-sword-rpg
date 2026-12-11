@@ -158,7 +158,7 @@ constexpr TsvColumn SKILL_COLUMNS[] = {{"id", true}, {"name", true}, {"group", t
 
 std::vector<TsvColumn> defaultPartyColumns() {
 	std::vector<TsvColumn> columns =
-		{{"name", true}, {"sex", true}, {"class", true}, {"portrait", true}, {"skills", true}};
+		{{"name", true}, {"sex", true}, {"class", true}, {"portrait", true}, {"skills", true}, {"items", false}};
 	for (const char* a : ATTRIBUTE_NAMES)
 		columns.push_back({a, true});
 	return columns;
@@ -364,6 +364,7 @@ std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& 
 			c.attributes[static_cast<size_t>(a)] =
 				r.integer(ATTRIBUTE_NAMES[static_cast<size_t>(a)], 0, MAX_ATTRIBUTE, 0);
 		c.picks = readSkills(r, "skills");
+		c.items = r.ids("items");
 		if (r.rowOk())
 			rows.push_back(std::move(c));
 	}

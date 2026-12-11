@@ -85,6 +85,9 @@ enum class RankCheck : std::uint8_t { Ok, NotKnown, Top, ClassMax, LevelTooLow }
 // Whether a trainer can teach `skill` its next rank: known, below grandmaster, within the class row's maximum, its
 // level at the next rank's threshold.
 [[nodiscard]] RankCheck canRaiseRank(const PartyTables& tables, const ClassRow& row, Skill skill, SkillLevel known);
+// Gives the character `skill` at `rank`, its level at least the rank's (bin/game --skill, for play-tests: plan
+// item-skill-ranks); no class rule checked.
+void giveSkill(const PartyTables& tables, Character& c, Skill skill, Rank rank);
 
 // --- Creation ---
 
@@ -98,6 +101,17 @@ enum class RankCheck : std::uint8_t { Ok, NotKnown, Top, ClassMax, LevelTooLow }
 [[nodiscard]] Character createCharacter(const PartyTables& tables, const CreationChoice& choice);
 // The default party (party_default.tsv).
 [[nodiscard]] Party defaultParty(const PartyTables& tables);
+// Puts the default party's starting items (party_default.tsv's items, plan inventory-screen) in their grids, each at
+// its first free cell (its cells from its picture under `mediaDir`). An unknown item or one without room is an error
+// (`<tablesDir>/party_default.tsv:7: items: ...`).
+void giveStartingItems(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const std::string& tablesDir,
+	const std::string& mediaDir,
+	Party& party,
+	std::vector<std::string>& errors
+);
 
 // --- Equipping ---
 

@@ -14,6 +14,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Party tables: classes and promotions, skills and their rank maxima, skill ranks, conditions, attribute bonus, default party (`loadPartyTables`) | `rules/party_tables.*`, `content/tables/{classes,skills,skill_ranks,conditions,attribute_bonus,party_default}.tsv` |
 | Characters and the party: health and mana, conditions, skill ranks, the creation rule, equipping, `--party-dump` (`Character`, `Party`, `createCharacter`, `canEquip`) | `rules/character.*`, `game/main.cpp` |
 | Inventory grid: fitting, placing, moving items between characters (`InventoryGrid`, `moveItem`) | `rules/inventory.*` |
+| Character screen (inventory screen): paper doll wells, grid, drag and drop, equip refusal messages, item tooltip, starting items, `--character`, `--skill` (`characterScreen`, `pickUp`, `drop`, `equipRefusal`, `itemText`, `CharacterView`, `giveStartingItems`) | `rules/character_screen.*`, `game/character_view.*`, `game/main.cpp`, `rules/character.*` |
 | Table check of every table, map and named file (`bin/tablecheck`, in `make check`) | `tools/tablecheck/tablecheck.cpp` |
 | A table aligned in the terminal (`tools/table.py show FILE`) | `tools/table.py` |
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |

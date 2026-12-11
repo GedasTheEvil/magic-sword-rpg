@@ -25,6 +25,11 @@ two-pass text, tooltips, in the RPG's own palette (plan [party-ui](plan/solved/p
 
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen
 (`ui::SPELLBOOK_PAGE`) a 160 x 100 one, above the bar.
+The character's screen (plan [inventory-screen](plan/inventory-screen.feature.md); `src/game/character_view.*`) is
+a 160 x 100 one above the bar too, drawn after it: the paper doll's wells (linen fields, the empty ones named) left, the
+inventory grid right, the item pictures (`media/textures/inventory/`) fitted in their wells. The bar stays undimmed: its
+portraits take dropped items. Its layout, hit tests and drops depend on the doll's positions, so they live in the rules
+library (`src/rules/character_screen.h`, tested by `tests/unit/character_screen_test.cpp`), not in `ui_layout.h`.
 
 The layout without GL is `src/core/ui_layout.h`: the canvas (`ui::CANVAS_W` x `ui::CANVAS_H`, 160 x 100, y up),
 `Rect`, `visibleArea`, `toCanvas` / `toWindow`, the tooltip timer, the status box, the health trail, the party bar,

@@ -103,6 +103,12 @@ RankCheck canRaiseRank(const PartyTables& tables, const ClassRow& row, Skill ski
 	return RankCheck::Ok;
 }
 
+void giveSkill(const PartyTables& tables, Character& c, Skill skill, Rank rank) {
+	SkillLevel& known = c.skills[static_cast<size_t>(skill)];
+	known.level = std::max(known.level, tables.rankLevel[static_cast<size_t>(rank)]);
+	known.rank = rank;
+}
+
 // --- Creation ---
 
 int pointsLeft(const ClassRow& row, const std::array<int, ATTRIBUTES>& attributes) {
@@ -176,6 +182,33 @@ Party defaultParty(const PartyTables& tables) {
 	for (size_t i = 0; i < party.members.size() && i < tables.defaultParty.size(); i++)
 		party.members[i] = createCharacter(tables, tables.defaultParty[i]);
 	return party;
+}
+
+void giveStartingItems(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const std::string& tablesDir,
+	const std::string& mediaDir,
+	Party& party,
+	std::vector<std::string>& errors
+) {
+	MapErrors fileErrors(tablesDir + "/party_default.tsv");
+	for (size_t i = 0; i < party.members.size() && i < partyTables.defaultParty.size(); i++) {
+		const CreationChoice& choice = partyTables.defaultParty[i];
+		for (const std::string& id : choice.items) {
+			const ItemRow* item = tables.item(id);
+			if (item == nullptr) {
+				fileErrors.add(choice.line, "items: no item '" + id + "' (content/tables/items/)");
+				continue;
+			}
+			const ItemCells cells = itemCellsOf(*item, mediaDir);
+			InventoryGrid& grid = party.members[i].inventory;
+			const std::optional<std::pair<int, int>> at = grid.freeCell(cells);
+			if (!at || !grid.place(id, at->first, at->second, cells))
+				fileErrors.add(choice.line, "items: no room for '" + id + "' in " + choice.name + "'s grid");
+		}
+	}
+	errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
 }
 
 // --- Equipping ---
