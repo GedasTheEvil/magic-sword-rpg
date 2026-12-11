@@ -1,6 +1,6 @@
 # Outdoor and indoor map formats, loader and checker
 
-Status: draft 2026-12-11, size L, needs nothing first.
+Status: draft 2026-12-11, size L, needs nothing first. Won't do 2026-12-11: split after the grill into map-outdoor, map-tools, map-indoor, map-links, map-movers and map-check; the decisions are in design.md (Maps).
 
 ## Idea
 
@@ -11,7 +11,7 @@ loads, every door leads somewhere and back, every spawn stands on walkable groun
 
 ## Plan
 
-* Decide indoor geometry first (open question in [design.md](../design.md#open-questions)): free 3D rooms (sectors,
+* Decide indoor geometry first (open question in [design.md](../../design.md#open-questions)): free 3D rooms (sectors,
   as MM's indoor maps) or a grid of cells with heights (simpler to check and to edit, dungeon-crawl's sub-cell
   experience). Write the decision into design.md.
 * Outdoor: a heightmap (PNG, 16-bit or 8-bit grey, a metre scale in the map file) and a tile-type map (grass, sand,

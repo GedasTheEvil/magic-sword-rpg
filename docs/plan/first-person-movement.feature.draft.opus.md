@@ -1,6 +1,6 @@
 # Party movement with collision on terrain and in indoor maps
 
-Status: draft 2026-12-11, size M, needs [map-format](map-format.feature.draft.opus.md) first.
+Status: draft 2026-12-11, size M, needs [map-indoor](map-indoor.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -10,9 +10,14 @@ turn with keys or the mouse, and jump.
 
 ## Plan
 
-* Decide smooth vs grid step (open question in [design.md](../design.md#open-questions)).
-* The party as one body (a cylinder) in the GL-free sim; collision against the map's geometry.
-* Walk, run, strafe, turn, look up and down, jump; speeds in a tuning header.
+* Smooth movement, decided ([design.md](../design.md#movement)). The body and its limits are decided too
+  ([design.md](../design.md#maps), The body): one cylinder, radius 0.4 m, height 1.8 m, eyes at 1.6 m, step 0.5 m,
+  slope 40 degrees, jump 1 m up and 3 m across, fall damage from 6 m. They go in one tuning header in the GL-free
+  library, which map-check reads too.
+* Collision against the terrain, sector walls, floors and ceilings (rooms over rooms), and decor collision shapes.
+* Walk, run, strafe, turn, look up and down, jump; speeds in the tuning header.
+* Footstep sounds by the surface kind under the party.
+* The two camera modes ([design.md](../design.md#movement)): free look and fixed with a mouse pointer, a key switches.
 * Unit tests of the movement rules on small maps.
 
 ## Play-test
