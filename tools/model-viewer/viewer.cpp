@@ -5,7 +5,6 @@
 //   <model.md3>  required, path to a .md3 file (see tools/blender/md3.py)
 //   [seconds]    optional, animation loop duration in seconds (default 5.0).
 // Options:
-//   --light flat|game       start with this lighting (default flat; L cycles it)
 //   --yaw <deg> --pitch <deg>  start turned this way (default 20, 0)
 //   --texture <name>        start with this texture, e.g. rat_giant (default the first, see TextureCandidates)
 //   --shot <dir>            screenshot mode: writes <dir>/<stem>_<frame>.png for the frames and exits, no HUD
@@ -15,7 +14,7 @@
 // opens the window on X11, so under xvfb-run it stays off a Wayland desktop; an SDL_VIDEO_DRIVER set by the caller
 // wins).
 //
-// Keys: space cycles through the model's clips, T through its textures, L the lighting (flat, game),
+// Keys: space cycles through the model's clips, T through its textures,
 // + / - speed the loop up / slow it down, Escape quits. Drag with the left mouse button to turn the model.
 //
 // The window is SDL3's (src/game/gl_window.h, plan gl-core-tools); the viewer's own drawing (the projection, the
@@ -114,10 +113,6 @@ std::size_t gTextureIndex = 0;
 std::vector<std::string> gSiblingModelPaths;
 std::size_t gCurrentSiblingIndex = 0;
 
-// Flat: texture only, as the old viewer. Game: the game's lighting (Lighting), a light in front of the model.
-enum class LightMode : std::uint8_t { Flat, Game };
-constexpr const char* LIGHT_MODE_NAMES[] = {"flat", "game"};
-LightMode gLightMode = LightMode::Flat;
 // The player's light as a monster a tile away gets it: the game's radius over the figure's size (~19 world units),
 // the model here being about 1 unit. Placed in front of the model's chest, on the camera's side.
 constexpr Lighting::LightDef VIEWER_LIGHT = {Lighting::PLAYER.r, Lighting::PLAYER.g, Lighting::PLAYER.b, 5.f, 0.f};
@@ -295,7 +290,7 @@ void DrawStatsPanel() {
 	constexpr float HINT_H = 4.f;
 	constexpr float GLYPH_HIGH = 3.f; // the body font's letters reach this far above the pen y
 
-	char lines[6][160];
+	char lines[5][160];
 	std::snprintf(lines[0], sizeof lines[0], "%s", gStatModelName.c_str());
 	std::snprintf(lines[1], sizeof lines[1], "Clip %zu / %zu", gCurrentSiblingIndex + 1, gSiblingModelPaths.size());
 	std::snprintf(lines[2], sizeof lines[2], "Frames: %d   Polygons: %d", gStatFrameCount, gStatPolygonCount);
@@ -311,8 +306,7 @@ void DrawStatsPanel() {
 		);
 	else
 		std::snprintf(lines[4], sizeof lines[4], "Texture: none");
-	std::snprintf(lines[5], sizeof lines[5], "Light: %s", LIGHT_MODE_NAMES[static_cast<int>(gLightMode)]);
-	const char* hint = "space clip   T texture   L light   + / - speed   drag turn";
+	const char* hint = "space clip   T texture   + / - speed   drag turn";
 
 	float canvasW = ui::beginSquareCanvas(100.f, gWinWidth, gWinHeight); // the model view stays the identity
 	float textW = gHintFont.TextWidth(hint);
@@ -343,9 +337,7 @@ void InitGL() {
 	glClearDepth(1.0);
 }
 
-void SetLightMode(LightMode mode) { gLightMode = mode; }
-
-// The model at its current frame, lit as gLightMode says.
+// The model at its current frame, lit as in the game (Lighting), a light in front of it.
 void DrawScene() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -367,19 +359,15 @@ void DrawScene() {
 		gMv.translate(-0.35f, -0.5f, -2.2f);
 	else
 		gMv.translate(0.f, -0.5f, -2.f); // no HUD to make room for: centred, a bit closer
-	const bool lit = gLightMode != LightMode::Flat;
-	if (lit) {
-		Lighting::begin();
-		Lighting::add(VIEWER_LIGHT_POS[0], VIEWER_LIGHT_POS[1], VIEWER_LIGHT_POS[2], VIEWER_LIGHT, 0);
-		Lighting::commit();
-	}
+	Lighting::begin();
+	Lighting::add(VIEWER_LIGHT_POS[0], VIEWER_LIGHT_POS[1], VIEWER_LIGHT_POS[2], VIEWER_LIGHT, 0);
+	Lighting::commit();
 	gMv.rotate(gYawDeg, 0.0f, 1.0f, 0.0f);
 	gMv.rotate(gPitchDeg, 1.0f, 0.0f, 0.0f);
 
 	if (gModel)
 		gModel->Show();
-	if (lit)
-		Lighting::end();
+	Lighting::end();
 }
 
 // Screenshot mode: writes every asked frame of the model to gShotDir and exits.
@@ -497,9 +485,6 @@ bool KeyPressed(SDL_Keycode key) {
 	case SDLK_T:
 		NextTexture();
 		break;
-	case SDLK_L:
-		SetLightMode(static_cast<LightMode>((static_cast<int>(gLightMode) + 1) % std::size(LIGHT_MODE_NAMES)));
-		break;
 	case SDLK_PLUS:
 	case SDLK_EQUALS: // + without shift
 	case SDLK_KP_PLUS:
@@ -585,16 +570,7 @@ int main(int argc, char* argv[]) {
 			return 1;
 		}
 		const char* value = argv[++arg];
-		if (option == "--light") {
-			auto name = std::find_if(std::begin(LIGHT_MODE_NAMES), std::end(LIGHT_MODE_NAMES), [&](const char* n) {
-				return std::strcmp(n, value) == 0;
-			});
-			if (name == std::end(LIGHT_MODE_NAMES)) {
-				std::println(stderr, "Unknown light: {} (flat or game)", value);
-				return 1;
-			}
-			gLightMode = static_cast<LightMode>(name - std::begin(LIGHT_MODE_NAMES));
-		} else if (option == "--yaw") {
+		if (option == "--yaw") {
 			gYawDeg = std::strtof(value, nullptr);
 		} else if (option == "--pitch") {
 			gPitchDeg = std::clamp(std::strtof(value, nullptr), -MAX_PITCH_DEG, MAX_PITCH_DEG);
@@ -679,7 +655,6 @@ int main(int argc, char* argv[]) {
 		gTextureIndex = static_cast<std::size_t>(picked - gTexturePaths.begin());
 		gModel->BindTexture(LoadCurrentTexture());
 	}
-	SetLightMode(gLightMode);
 
 	Run(window);
 	// The window and its context go with the process, after the textures and models (file statics) free their GL
