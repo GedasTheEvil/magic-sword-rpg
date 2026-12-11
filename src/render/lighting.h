@@ -5,8 +5,9 @@
 #include "gl/batch.h"
 #include "gl/default_shaders.h"
 
-// Per-pixel point lights over a dark ambient for the gameplay scene (the world shader, GLSL 330 core: texture x vertex
-// colour x (ambient + lights); plan gl-core-world). Plain lighting only: no toon shading, ever (design.md, Art).
+// Per-pixel point lights, and outdoors a sun, over an ambient for the gameplay scene (the world shader, GLSL 330 core:
+// texture x vertex colour x (ambient + lights); plan gl-core-world). Plain lighting only: no toon shading, ever
+// (design.md, Art).
 //
 // Per frame: begin() -> add() lights -> commit() -> draw the scene -> end(). add() takes positions in the
 // current modelview's local space, so callers can add lights from inside their own transforms.
@@ -41,6 +42,10 @@ struct Atmosphere {
 	float fog[3] = {0.f, 0.f, 0.f};
 	float fogDensity = 0.f; // per world unit past fogStart; 0: none
 	float fogStart = 0.f; // eye distance
+	// The sun (plan outdoor-lighting): a directional light from sunDir (world space, towards the sun, turned into the
+	// eye's at begin), sun its colour; black: none (indoors).
+	float sunDir[3] = {0.f, 1.f, 0.f};
+	float sun[3] = {0.f, 0.f, 0.f};
 };
 
 // Per frame, before begin(): the atmosphere the next frames are drawn in.

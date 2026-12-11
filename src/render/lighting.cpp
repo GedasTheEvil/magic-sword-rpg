@@ -62,6 +62,9 @@ uniform sampler2D uTex;
 uniform vec3 uAmbient;
 uniform vec4 uFog; // colour, density per unit past uFogStart
 uniform float uFogStart;
+// The sun (plan outdoor-lighting): eye space, towards it; its colour, black indoors (no sun).
+uniform vec3 uSunDir;
+uniform vec3 uSunColour;
 uniform float uEmissive;
 // 1 = the texture's alpha is the metal mask (plan metallic-shading): 1 matte, 0 all metal; the draw's alpha is
 // vColour's alone.
@@ -136,9 +139,13 @@ vec3 mappedNormal(vec3 n, vec3 m, vec3 dp1, vec3 dp2, vec2 duv1, vec2 duv2) {
 // the baked ones (tools/textures/surfaces.py).
 const float NORMAL_SCALE = 3.2;
 const vec3 AMBIENT_FROM = vec3(-0.42, 0.58, 0.70); // tangent space: up and to the left, out of the surface
+// Under the sun the ambient is the sky's, from every side: the relief darkens the steep facets only, the same on every
+// surface orientation (the tangent frame's "up and left" would differ per orientation outdoors; the sun term draws
+// the relief's light side).
+const vec3 SKY_FROM = vec3(0.0, 0.0, 1.0);
 float ambientRelief(vec3 m) {
 	vec2 slope = m.xy / max(m.z, 0.05) / NORMAL_SCALE;
-	vec3 l = normalize(AMBIENT_FROM);
+	vec3 l = normalize(dot(uSunColour, uSunColour) > 0.0 ? SKY_FROM : AMBIENT_FROM);
 	return clamp((dot(slope, l.xy) + l.z) / sqrt(dot(slope, slope) + 1.0) / l.z, 0.35, 1.35);
 }
 float edgeLight() {
@@ -183,6 +190,11 @@ void main() {
 	}
 	vec3 eye = normalize(-view);
 	vec3 shine = vec3(0.0);
+	if (dot(uSunColour, uSunColour) > 0.0) { // no wrap: the side away from the sun gets the sky's light alone
+		light += uSunColour * max(dot(n, uSunDir), 0.0);
+		if (metal > 0.0)
+			shine += uSunColour * pow(max(dot(n, normalize(uSunDir + eye)), 0.0), METAL_SHININESS);
+	}
 	for (int i = 0; i < MAX_LIGHTS; i++) {
 		if (i >= uLightCount)
 			break;
@@ -243,7 +255,8 @@ struct Uploaded {
 // A build of the lighting program (one per WideLines::Stage) and its uniforms' locations.
 struct Program {
 	GLuint id = 0;
-	GLint ambient = -1, fog = -1, fogStart = -1, emissive = -1, count = -1, pos = -1, colour = -1;
+	GLint ambient = -1, fog = -1, fogStart = -1, sunDir = -1, sunColour = -1, emissive = -1, count = -1, pos = -1,
+		  colour = -1;
 	GLint blend = -1, metalMask = -1, normalMap = -1, normalUv = -1, ownNormal = -1, ortho = -1, alphaRef = -1;
 	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;
 	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
@@ -265,6 +278,7 @@ struct State {
 	Lighting::NormalPlane normalPlane;
 	float blend = 0.f;
 	bool edgeExempt = false; // setEdgeExempt
+	std::array<float, 3> sunDir{}; // the atmosphere's, in eye space at begin
 	int lightCount = 0;
 	float pos[MAX_LIGHTS * 4] = {};
 	float colour[MAX_LIGHTS * 3] = {};
@@ -299,6 +313,8 @@ Program build(WideLines::Stage stage) {
 	p.ambient = at("uAmbient");
 	p.fog = at("uFog");
 	p.fogStart = at("uFogStart");
+	p.sunDir = at("uSunDir");
+	p.sunColour = at("uSunColour");
 	p.emissive = at("uEmissive");
 	p.count = at("uLightCount");
 	p.pos = at("uLightPos");
@@ -353,6 +369,8 @@ void uploadFrame(const Program& p) {
 	glUniform3fv(p.ambient, 1, gAir.ambient);
 	glUniform4f(p.fog, gAir.fog[0], gAir.fog[1], gAir.fog[2], gAir.fogDensity);
 	glUniform1f(p.fogStart, gAir.fogStart);
+	glUniform3fv(p.sunDir, 1, gState.sunDir.data());
+	glUniform3fv(p.sunColour, 1, gAir.sun);
 	glUniform1f(p.ortho, gState.ortho);
 	glUniform4f(p.edgeFrame, gEdge.left, gEdge.bottom, gEdge.right, gEdge.top);
 	glUniform1f(p.edgeFade, std::max(gEdge.fade, 1.f));
@@ -406,6 +424,10 @@ void Lighting::begin() {
 		return;
 	gState = {};
 	gState.ortho = gProj.top().m[11] == 0.f ? 1.f : 0.f; // a perspective divides by -z: -1 there
+	const Vec4 sun = gMv.top() * Vec4{gAir.sunDir[0], gAir.sunDir[1], gAir.sunDir[2], 0.f};
+	const float length = std::sqrt(sun.x * sun.x + sun.y * sun.y + sun.z * sun.z);
+	if (length > 0.f)
+		gState.sunDir = {sun.x / length, sun.y / length, sun.z / length};
 	for (Program& p : gPrograms)
 		p.fresh = false;
 }

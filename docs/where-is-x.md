@@ -24,6 +24,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | The body's numbers (radius, height, step, slope, jump, fall damage, speeds) | `world/body.h` (`BodyTuning`) |
 | Footstep sounds (per surface kind, wading) | `tools/audio/footsteps.py`, `media/sounds/steps/` |
 | Indoor mesh: floors, ceilings, walls, joins between sectors, wall pieces (`buildIndoorMesh`, `wallPieces`) | `world/indoor_mesh.*` |
+| Outdoor daylight: the sun's direction and colour, the sky's gradient, the haze (`fairDay`, `Sky::draw`, `lightOutdoors`) | `world/daylight.*`, `render/sky.*`, `game/main.cpp` |
 | Fire particles of torches, braziers, lamps; a decor model's flame and its light | `render/fire.*`, `game/main.cpp` (`flameOf`), `content/tables/decor.tsv` |
 | Indoor drawing (a vertex array per texture, normal maps, back faces culled) | `game/indoor_view.*` |
 | Indoor textures and normal maps (walls, floors, ceilings; textures.tsv) | `tools/textures/surfaces.py`, `media/textures/indoor/`, `content/tables/textures.tsv` |
@@ -37,7 +38,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Animation clips, their files and playback (`ModelState`, `ClipFiles`, `AdvancePlayback`, `BlendOf`) | `model/model_info.*` |
 | Drawing a model (`AnimatedModel`: load, compile to a vertex array, show a frame blend) | `render/animated_model.*` |
 | Textures (PNG through stb_image), fonts (sheet and TrueType) | `render/textures.*`, `render/font.*`, `render/truetype.*` |
-| Lighting (point lights, metal mask), shadows, motion effects, brightness | `render/lighting.*`, `render/shadow_maps.*`, `render/motion_fx.*`, `render/brightness.*` |
+| Lighting (point lights, the sun, metal mask), shadows, motion effects, brightness | `render/lighting.*`, `render/shadow_maps.*`, `render/motion_fx.*`, `render/brightness.*` |
 | GL core path (matrices, immediate-mode `Batch`, default shaders, GL state, wide lines) | `render/gl/` |
 | UI parts (panels, tiles, text, tooltip) and their layout | `render/ui_draw.*`, `core/ui_layout.*` |
 | Audio mixer (SDL3 streams, music fades) | `audio/mixer.*`, `audio/sound.*` |

@@ -34,9 +34,11 @@
 #include "../render/gl/mat4.h"
 #include "../render/gl/matrix_stack.h"
 #include "../render/lighting.h"
+#include "../render/sky.h"
 #include "../render/textures.h"
 #include "../audio/sound.h"
 #include "../world/collision.h"
+#include "../world/daylight.h"
 #include "../world/indoor.h"
 #include "../world/movement.h"
 #include "../world/region.h"
@@ -73,7 +75,6 @@ constexpr double Z_FAR = 1000.0;
 constexpr float MOUSE_DEG_PER_PIXEL = 0.15f;
 constexpr float EYE_CATCH_UP = 3.f; // metres a second: the eye after a step up
 constexpr float SOFT_LANDING = 0.4f; // a fall this high sounds as a landing
-constexpr float SKY[3] = {0.62f, 0.75f, 0.9f};
 
 // The party (its body, src/world/movement.h) and where it looks.
 struct Camera {
@@ -257,29 +258,25 @@ std::vector<Standing> placeIndoors(
 	return all;
 }
 
-// Daylight until plan outdoor-lighting: a bright ambient, a far point light as the sun, haze into the sky.
 // The flames' lights, a little above and in front of each.
 void addFlameLights(const std::vector<Flame>& flames) {
 	for (const Flame& f : flames)
 		Lighting::add(f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed);
 }
 
-void lightOutdoors(const Region& region, const std::vector<Flame>& flames) {
+// The day's light (plan outdoor-lighting): the sun, the sky's ambient, the haze into the horizon; the flames' lights.
+void lightOutdoors(const Daylight& day, const std::vector<Flame>& flames) {
 	Lighting::Atmosphere air;
-	air.ambient[0] = 0.36f, air.ambient[1] = 0.39f, air.ambient[2] = 0.45f;
-	air.fog[0] = SKY[0], air.fog[1] = SKY[1], air.fog[2] = SKY[2];
-	air.fogDensity = 0.004f;
-	air.fogStart = 150.f;
+	for (size_t i = 0; i < 3; i++) {
+		air.ambient[i] = day.ambient[i];
+		air.fog[i] = day.horizon[i];
+		air.sunDir[i] = day.sunDir[i];
+		air.sun[i] = day.sun[i];
+	}
+	air.fogDensity = day.fogDensity;
+	air.fogStart = day.fogStart;
 	Lighting::setAtmosphere(air);
 	Lighting::begin();
-	constexpr Lighting::LightDef SUN = {1.2f, 1.12f, 0.98f, 30000.f, 0.f, 0.f};
-	Lighting::add(
-		region.sizeX() / 2.f - 3000.f,
-		3000.f,
-		region.sizeZ() / 2.f - 2000.f,
-		SUN,
-		0
-	); // north-west, 35 degrees up
 	addFlameLights(flames);
 	Lighting::commit();
 }
@@ -333,7 +330,9 @@ void DrawScene(
 		lightIndoors(indoors->map, flames, cam.body, eye);
 		indoors->view->draw();
 	} else if (outdoors != nullptr) {
-		lightOutdoors(outdoors->region, flames);
+		const Daylight day = fairDay(static_cast<float>(Z_FAR));
+		Sky::draw(day, cam.body.x, eye, cam.body.z);
+		lightOutdoors(day, flames);
 		outdoors->view->draw();
 	}
 	Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
@@ -655,10 +654,7 @@ int main(int argc, char* argv[]) {
 	SDL_GL_SetSwapInterval(1);
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LEQUAL);
-	if (indoors != nullptr)
-		glClearColor(0.f, 0.f, 0.f, 1.f);
-	else
-		glClearColor(SKY[0], SKY[1], SKY[2], 1.f);
+	glClearColor(0.f, 0.f, 0.f, 1.f); // outdoors the sky covers it
 
 	std::map<std::string, std::unique_ptr<Shared>> models;
 	std::vector<Standing> standing;

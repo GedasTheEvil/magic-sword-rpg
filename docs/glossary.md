@@ -33,6 +33,10 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | texture table | | `content/tables/textures.tsv`: the indoor textures by id, their picture (and `_n` normal map) and surface kind | `TextureRow`, `Tables::texture` |
 | flame | | the fire a decor model carries (decor.tsv `fire`: torch, brazier, lamp, at `fire_at`): fire particles and a light where it stands | `FlameKind`, `DecorRow::fire`, `Flame` (game/main.cpp) |
 | fire particles | | camera-facing sprites rising from a flame, yellow to red to smoke, stateless (dungeon-crawl's) | `Fire::draw`, `render/fire.h` |
+| daylight | | the light outdoors: the sun (a directional light, no falloff), the sky's ambient, the sky's gradient and the haze into the horizon; one fixed afternoon until a clock picks it (plan outdoor-lighting) | `Daylight`, `fairDay`, `world/daylight.h` |
+| sun | | the directional light of the daylight: from `sunDir` (compass bearing and height), no wrap, so the far side of a model gets the sky's ambient alone | `Daylight::sunDir`, `sunDirection`, `Lighting::Atmosphere::sun` |
+| sky dome | | the gradient drawn round the eye before an outdoor map: the horizon's colour at and below it, the zenith's above | `Sky::draw`, `render/sky.h`, `skyColour` |
+| haze | | distance fog: clear to `fogStart`, then towards the fog colour (outdoors the horizon's) by `1 - exp(-density x distance)`; outdoors the far clip lies in it | `hazeAt`, `hazeDensity`, `Lighting::Atmosphere::fog` |
 | chunk | | 32 x 32 cells of terrain drawn as one mesh, a pass per surface kind | `TerrainView`, `game/terrain_view.*` |
 
 ## Party
