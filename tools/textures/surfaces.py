@@ -850,8 +850,44 @@ def ceiling_granite():
     return finish(col, face + 0.03 * mott - 0.4 * band, 3.0)
 
 
+# ---------------------------------------------------------------- doors (plan map-links)
+
+OAK = np.array([0.42, 0.27, 0.15])
+OAK_LIGHT = np.array([0.56, 0.38, 0.22])
+IRON = np.array([0.20, 0.20, 0.21])
+
+
+def door_wood():
+    """A plank door: five oak planks upright, dark joints between them, the grain running down; two iron bands across
+    with rivets. The planks and bands tile side by side and above each other (a door wider or taller than 2 m)."""
+    plank = N // 5
+    u = X % plank
+    joint = smoothstep(5, 1, np.minimum(u, plank - u))
+    k = (X // plank).astype(np.int32)
+    tint = (0.92 + 0.08 * np.sin(k * 2.7 + 1.0))[..., None]
+    grain = noise(1001, 0.9, sx=0.05, sy=12)
+    knots = smoothstep(2.2, 2.8, noise(1002, 1.4))
+    col = lerp(OAK, OAK_LIGHT, np.clip(0.5 + 0.22 * grain - 0.4 * knots, 0, 1)) * tint
+    col *= (1 + 0.05 * noise(1003, 0.5))[..., None]
+    h = 1.0 - 0.9 * joint + 0.06 * grain - 0.2 * knots
+    col = lerp(col, OAK * 0.25, joint * 0.85)
+    for top in (88, 344):  # the bands, 48 px (19 cm) high
+        band = smoothstep(top - 2, top + 2, Y) * smoothstep(top + 50, top + 46, Y)
+        band = np.broadcast_to(band, (N, N))
+        iron = IRON * (1 + 0.12 * noise(1004, 0.8))[..., None]
+        col = lerp(col, iron, band)
+        h = h + 0.35 * band
+        for cx in range(plank // 2, N, plank):  # a rivet on each plank
+            r = np.sqrt((X - cx) ** 2 + (Y - (top + 24)) ** 2)
+            rivet = smoothstep(9, 6, r)
+            col = lerp(col, IRON * 1.6, rivet)
+            h = h + 0.3 * rivet
+    return finish(col, h, 5.0)
+
+
 # Every generator the fork brought; INDOOR: the ones this game writes (the rows of content/tables/textures.tsv).
 TEXTURES = [
+    ("door_wood", door_wood),
     ("wall_plaster", wall_plaster),
     ("wall_plaster_worn", wall_plaster_worn),
     ("wall_plaster_broken", wall_plaster_broken),
@@ -887,7 +923,7 @@ TEXTURES = [
     ("rock", rock),
 ]
 INDOOR = ["wall_stone", "wall_granite", "floor_slabs", "floor_granite",
-          "ceiling_rough", "ceiling_granite"]
+          "ceiling_rough", "ceiling_granite", "door_wood"]
 
 
 def to_image(a):

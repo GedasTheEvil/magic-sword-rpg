@@ -47,11 +47,14 @@ struct PlacedMonster {
 	int line = 0;
 };
 
-// A door's target is a building screen or an indoor map's entrance (plan map-links uses them).
+// A door's target is a building screen or an indoor map's entrance (plan map-links, links.h): `door X Z screen ID
+// [yaw DEG]`, `door X Z map NAME entrance ID [yaw DEG]`. NAME is the map's directory in content/maps/. The yaw is the
+// way out of it: the party coming out of the map (its exit) stands in front of the door that way, looking that way.
 struct RegionDoor {
 	float x = 0.f, z = 0.f;
 	std::string screen; // `screen ID`; empty for a map door
 	std::string map, entrance; // `map NAME entrance ID`
+	float yawDeg = 0.f; // 0 north, 90 west
 	int line = 0;
 };
 

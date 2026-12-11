@@ -1,0 +1,39 @@
+# test-north: first draft by tools/map/region_gen.py (plan map-tools):
+#   python3 tools/map/region_gen.py test-north --seed 11 --flat 200,300,30 --road '60,511;80,420;200,300;330,220;511,200' --lake 380,380,40
+# From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
+region test-north
+heights heights.png scale 0.01 base -20
+surfaces surfaces.png
+surface 0 grass
+surface 1 dirt
+surface 2 sand
+surface 3 road
+surface 4 rock
+surface 5 lakebed
+water 0
+start 200 304 yaw 0
+
+# flat spot (a town): 200 300 radius 30
+# lake: 380 380 radius 40
+# road: 60,511 80,420 200,300 330,220 511,200
+
+# The north neighbour of test-region (plan map-links): walk off its south edge to travel back. A town spot with an inn
+# (a building screen's door between two standing stones), oaks and pines, a few rats on the road.
+edge south test-region 1
+
+door 200 296 screen inn_north yaw 180
+decor rock_tall 197.8 296 yaw 10
+decor rock_tall 202.2 296 yaw 40
+
+monster rat 120 380 count 3 radius 4
+
+decor tree_oak 170 280 yaw 20
+decor tree_oak 232 318 yaw 140
+decor tree_pine 150 330 yaw 70
+decor tree_pine 250 260 yaw 200
+decor tree_oak 40 470 yaw 300
+decor tree_pine 110 470 yaw 15
+decor tree_oak 300 150 yaw 95
+decor tree_pine 420 120 yaw 250
+decor tree_oak 60 200 yaw 180
+decor tree_pine 330 430 yaw 60

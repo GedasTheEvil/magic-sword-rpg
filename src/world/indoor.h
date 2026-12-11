@@ -81,6 +81,19 @@ struct Entrance {
 	int line = 0;
 };
 
+// A door on a sector's wall (plan map-links, links.h), used from inside the sector: `door SECTOR EDGE screen ID`, `door
+// SECTOR EDGE map NAME entrance ID` (another indoor map's entrance), or an exit back out: `exit SECTOR EDGE map REGION
+// [entrance ID]`, to the region's door that leads here (to this entrance, if named). NAME and REGION are directories
+// in content/maps/.
+struct IndoorDoor {
+	std::string sector;
+	int edge = 0;
+	std::string screen; // `screen ID`; empty for a map door
+	std::string map, entrance; // `map NAME entrance ID`; an exit's region and the optional entrance
+	bool exit = false;
+	int line = 0;
+};
+
 struct IndoorMap {
 	std::string name;
 	float ambient = 0.1f; // the light where no lamp reaches, 0 to 1
@@ -90,6 +103,7 @@ struct IndoorMap {
 	std::vector<IndoorLight> lights;
 	std::vector<IndoorDecor> decor;
 	std::vector<Entrance> entrances;
+	std::vector<IndoorDoor> doors;
 
 	[[nodiscard]] const Sector* sector(std::string_view id) const;
 	[[nodiscard]] const Entrance* entrance(std::string_view id) const;
@@ -103,7 +117,7 @@ IndoorMap parseIndoorText(std::string_view text, MapErrors& errors);
 
 // The checks over the whole map: each polygon (3 points or more, not crossing itself, wound clockwise), each sector's
 // floor under its ceiling, unique ids, the `wall` lines' sectors and edges, sector volumes that intersect, the lights,
-// decor and entrances inside a sector, and the texture and decor ids against the tables.
+// decor and entrances inside a sector, the doors' sectors and edges, and the texture and decor ids against the tables.
 void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors);
 
 // Loads `dir`/indoor.map and checks it. Errors as `dir/indoor.map:12: ...`.

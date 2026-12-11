@@ -147,6 +147,30 @@ void readEntrance(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 		map.entrances.push_back(e);
 }
 
+void readDoor(const MapLine& line, IndoorMap& map, MapErrors& errors) {
+	const bool exit = line.words[0] == "exit";
+	const bool toMap = exit || (line.words.size() > 3 && line.words[3] == "map");
+	LineReader r(
+		line,
+		errors,
+		exit	? "exit SECTOR EDGE map REGION [entrance ID]"
+		: toMap ? "door SECTOR EDGE map NAME entrance ID"
+				: "door SECTOR EDGE screen ID"
+	);
+	IndoorDoor door{r.word(1), r.integer(2, "edge"), {}, {}, {}, exit, line.number};
+	if (!r.ok())
+		return;
+	if (exit) {
+		door.map = r.word(4);
+		door.entrance = r.optionWord("entrance", "");
+	} else if (toMap) {
+		door.map = r.word(4);
+		door.entrance = r.word(6);
+	} else
+		door.screen = r.word(4);
+	map.doors.push_back(door);
+}
+
 void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors) {
 	const std::string& keyword = line.words[0];
 	if (keyword == "indoor") {
@@ -182,6 +206,8 @@ void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors
 			map.decor.push_back(d);
 	} else if (keyword == "entrance")
 		readEntrance(line, map, errors);
+	else if (keyword == "door" || keyword == "exit")
+		readDoor(line, map, errors);
 	else
 		errors.add(line.number, "unknown keyword '" + keyword + "'");
 }
@@ -318,6 +344,19 @@ void needTexture(const Tables& tables, const std::string& id, int line, MapError
 		errors.add(line, "unknown texture '" + id + "' (not in textures.tsv)");
 }
 
+// A `wall` or `door` line's sector and edge.
+void checkEdge(const IndoorMap& map, const std::string& sector, int edge, int line, MapErrors& errors) {
+	const Sector* s = map.sector(sector);
+	if (s == nullptr)
+		errors.add(line, "no sector '" + sector + "'");
+	else if (edge < 0 || static_cast<size_t>(edge) >= s->points.size())
+		errors.add(
+			line,
+			"sector " + sector + " has edges 0 to " + std::to_string(s->points.size() - 1) + ", not " +
+				std::to_string(edge)
+		);
+}
+
 void checkTextures(const IndoorMap& map, const Tables& tables, MapErrors& errors) {
 	for (const Sector& s : map.sectors) {
 		needTexture(tables, s.floorTexture.empty() ? map.floorTexture : s.floorTexture, s.line, errors);
@@ -326,15 +365,7 @@ void checkTextures(const IndoorMap& map, const Tables& tables, MapErrors& errors
 	}
 	for (const WallLook& w : map.walls) {
 		needTexture(tables, w.texture, w.line, errors);
-		const Sector* s = map.sector(w.sector);
-		if (s == nullptr)
-			errors.add(w.line, "no sector '" + w.sector + "'");
-		else if (w.edge < 0 || static_cast<size_t>(w.edge) >= s->points.size())
-			errors.add(
-				w.line,
-				"sector " + w.sector + " has edges 0 to " + std::to_string(s->points.size() - 1) + ", not " +
-					std::to_string(w.edge)
-			);
+		checkEdge(map, w.sector, w.edge, w.line, errors);
 	}
 }
 
@@ -512,6 +543,8 @@ void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) 
 		checkInside(map, e.x, e.y, e.z, e.line, "entrance " + e.id, errors);
 	if (map.entrances.empty())
 		errors.addFile("no 'entrance ID X Y Z' line");
+	for (const IndoorDoor& d : map.doors)
+		checkEdge(map, d.sector, d.edge, d.line, errors);
 }
 
 std::optional<IndoorMap> loadIndoor(const std::string& dir, const Tables& tables, std::vector<std::string>& errors) {

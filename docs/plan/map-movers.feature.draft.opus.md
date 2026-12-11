@@ -1,6 +1,6 @@
 # Moving doors and lifts, switches and keys
 
-Status: draft 2026-12-11, size M, needs [map-links](map-links.feature.draft.opus.md) first.
+Status: draft 2026-12-11, size M, needs [map-links](map-links.feature.md) first.
 
 ## Idea
 

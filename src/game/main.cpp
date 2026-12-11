@@ -20,6 +20,7 @@
 //   --ui-skin NAME   the UI's pictures from media/textures/ui/NAME/ (default wood-iron; plan party-ui), birch's where
 //   it
 //                    has none: birch, wood-iron
+//   --use            uses the door in reach (or takes a dialog's first option) after the first frame: with --shot
 //   --party-dump     prints the party (plan party-stats: the default party until the creation screen) and exits
 //   --character N    starts on character N's screen (1 to 4; plan inventory-screen)
 //   --skill N SKILL RANK  gives character N (1 to 4) the skill at the rank (normal, expert, master, grandmaster), its
@@ -29,12 +30,14 @@
 // (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), 1 to 4 select a
 // character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (plan
 // inventory-screen: drag items in the grid, onto the doll, onto a portrait; a right-click identifies one, plan
-// unidentified-items), C opens the spellbook (or its button; plan
-// party-ui), Escape closes them, else quits.
+// unidentified-items), C opens the spellbook (or its button; plan party-ui), Escape closes them, else quits. F or Enter
+// uses the door in reach (or a click on the view in the fixed camera mode; plan map-links): a building's screen,
+// another map; walking off a region's edge asks to travel on.
 
 #include "character_view.h"
 #include "gl_window.h"
 #include "indoor_view.h"
+#include "link_screens.h"
 #include "party_hud.h"
 #include "terrain_view.h"
 #include "../core/logger.h"
@@ -56,6 +59,7 @@
 #include "../world/collision.h"
 #include "../world/daylight.h"
 #include "../world/indoor.h"
+#include "../world/links.h"
 #include "../world/movement.h"
 #include "../world/region.h"
 #include "../world/tables.h"
@@ -488,6 +492,7 @@ struct Options {
 		Rank rank = Rank::Normal;
 	};
 	std::vector<SkillGift> skills; // --skill
+	bool use = false;
 	int shotFrames = 3;
 	int width = 1280, height = 720;
 };
@@ -532,6 +537,10 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 		}
 		if (option == "--party-dump") {
 			o.partyDump = true;
+			continue;
+		}
+		if (option == "--use") {
+			o.use = true;
 			continue;
 		}
 		const int values = option == "--at" ? 2 : option == "--skill" ? 3 : 1;
@@ -630,7 +639,13 @@ std::optional<Camera> StartIndoors(const Indoors& indoors, const Options& o) {
 		return std::nullopt;
 	}
 	const float x = o.atX.value_or(entrance->x), z = o.atZ.value_or(entrance->z);
-	const float feet = o.atX ? std::numeric_limits<float>::max() / 2.f : entrance->y;
+	float feet = entrance->y;
+	if (o.atX) { // the highest floor there (a huge `feet` would leave no headroom over any)
+		feet = std::numeric_limits<float>::lowest();
+		for (const Sector& s : map.sectors)
+			if (s.contains(x, z))
+				feet = std::max(feet, s.floorAt(x, z));
+	}
 	const std::optional<Body> body = placeBody(*indoors.ground, x, z, feet);
 	if (!body) {
 		std::println(stderr, "--at {} {}: no floor with room for the party there", x, z);
@@ -642,26 +657,145 @@ std::optional<Camera> StartIndoors(const Indoors& indoors, const Options& o) {
 	return cam;
 }
 
-// Loads the map --map names: an indoor map or a region, its errors printed. None on any.
-std::optional<World> LoadWorld(const Tables& tables, const Options& o) {
-	std::vector<std::string> errors;
-	if (std::filesystem::exists(o.map + "/indoor.map")) {
-		std::optional<IndoorMap> map = loadIndoor(o.map, tables, errors);
-		printErrors(errors);
+// Loads the map in `dir`: an indoor map or a region, with its ground (made where the world stays: it holds the map by
+// reference). Null, with the errors, on any.
+std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, std::vector<std::string>& errors) {
+	if (std::filesystem::exists(dir + "/indoor.map")) {
+		std::optional<IndoorMap> map = loadIndoor(dir, tables, errors);
 		if (!map)
-			return std::nullopt;
-		return World{Indoors{std::move(*map), nullptr, nullptr}};
+			return nullptr;
+		auto world = std::make_unique<World>(Indoors{std::move(*map), nullptr, nullptr});
+		auto* indoors = std::get_if<Indoors>(world.get());
+		indoors->ground = std::make_unique<IndoorGround>(indoors->map);
+		return world;
 	}
-	std::optional<Region> region = loadRegion(o.map, tables, errors);
-	if (!region) {
-		printErrors(errors);
+	std::optional<Region> region = loadRegion(dir, tables, errors);
+	if (!region)
+		return nullptr;
+	auto world = std::make_unique<World>(Outdoors{std::move(*region), nullptr, nullptr});
+	auto* outdoors = std::get_if<Outdoors>(world.get());
+	outdoors->ground = std::make_unique<OutdoorGround>(outdoors->region);
+	return world;
+}
+
+// What shows of a world (with the GL context): its views, its placed models and flames, the minimap's dots.
+struct Scene {
+	std::vector<Standing> standing;
+	std::vector<Flame> flames;
+	MinimapView minimap;
+	std::vector<DoorSpot> doors; // where its doors are used (plan map-links)
+};
+
+Scene ShowWorld(
+	World& world,
+	const Tables& tables,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors
+) {
+	Scene scene;
+	if (auto* indoors = std::get_if<Indoors>(&world)) {
+		indoors->view = std::make_unique<IndoorView>();
+		indoors->view->build(indoors->map, tables);
+		scene.standing = placeIndoors(*indoors, tables, models, scene.flames, errors);
+		for (const IndoorDecor& d : indoors->map.decor)
+			scene.minimap.decor.push_back({d.x, d.z});
+		scene.doors = doorSpots(indoors->map);
+	} else if (auto* outdoors = std::get_if<Outdoors>(&world)) {
+		outdoors->view = std::make_unique<TerrainView>();
+		outdoors->view->build(outdoors->region);
+		scene.standing = placeOutdoors(*outdoors, tables, models, scene.flames, errors);
+		for (const PlacedDecor& d : outdoors->region.text.decor)
+			scene.minimap.decor.push_back({d.x, d.z});
+		scene.doors = doorSpots(outdoors->region);
+	}
+	return scene;
+}
+
+// The door in reach used (plan map-links): its building's screen opens, or the trip to its map comes back.
+std::optional<Trip>
+UseDoor(const World& world, const Scene& scene, const Camera& cam, const std::string& mapDir, LinkScreens& screens) {
+	const int i = doorInReach(scene.doors, cam.body, cam.yawDeg);
+	if (i < 0)
 		return std::nullopt;
+	const auto at = static_cast<size_t>(i);
+	if (const auto* indoors = std::get_if<Indoors>(&world)) {
+		const IndoorDoor& door = indoors->map.doors[at];
+		if (!door.screen.empty())
+			screens.openBuilding(door.screen);
+		return tripThrough(door, mapName(mapDir));
 	}
-	if (!region->contains(o.atX.value_or(0.f), o.atZ.value_or(0.f))) {
-		std::println(stderr, "--at is outside the region (x 0 to {}, z 0 to {})", region->sizeX(), region->sizeZ());
+	const auto* outdoors = std::get_if<Outdoors>(&world);
+	if (outdoors == nullptr)
 		return std::nullopt;
+	const RegionDoor& door = outdoors->region.text.doors[at];
+	if (!door.screen.empty())
+		screens.openBuilding(door.screen);
+	return tripThrough(door);
+}
+
+// What a door in reach says on the message line.
+std::string DoorHint(const World& world, int door) {
+	const auto at = static_cast<size_t>(door);
+	std::string screen, map;
+	bool exit = false;
+	if (const auto* indoors = std::get_if<Indoors>(&world)) {
+		const IndoorDoor& d = indoors->map.doors[at];
+		screen = d.screen;
+		map = d.map;
+		exit = d.exit;
+	} else if (const auto* outdoors = std::get_if<Outdoors>(&world)) {
+		const RegionDoor& d = outdoors->region.text.doors[at];
+		screen = d.screen;
+		map = d.map;
 	}
-	return World{Outdoors{std::move(*region), nullptr, nullptr}};
+	return std::format("{}: F to {}", displayName(screen.empty() ? map : screen), exit ? "go out" : "enter");
+}
+
+// The trip taken (plan map-links): its map loaded beside `mapDir` and shown, the party at its arrival on the walkable
+// ground nearest it. False, with the errors, when the map does not load or has no such arrival: the party stays.
+bool TakeTrip(
+	const Trip& trip,
+	const Tables& tables,
+	std::string& mapDir,
+	std::unique_ptr<World>& world,
+	Scene& scene,
+	Camera& cam,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors
+) {
+	const std::string dir = siblingMap(mapDir, trip.map);
+	std::unique_ptr<World> next = LoadWorld(tables, dir, errors);
+	if (!next)
+		return false;
+	Scene shown = ShowWorld(*next, tables, models, errors);
+	std::string error;
+	std::optional<ArrivalSpot> spot;
+	std::optional<Body> body;
+	if (auto* indoors = std::get_if<Indoors>(next.get())) {
+		spot = arrivalIn(indoors->map, trip, error);
+		const ObstacleGround ground(*indoors->ground, indoors->obstacles);
+		if (spot)
+			body = standNear(ground, nullptr, spot->x, spot->z, spot->feet);
+	} else if (auto* outdoors = std::get_if<Outdoors>(next.get())) {
+		spot = arrivalIn(outdoors->region, trip, error);
+		const ObstacleGround ground(*outdoors->ground, outdoors->obstacles);
+		if (spot)
+			body = standNear(ground, &outdoors->region, spot->x, spot->z, spot->feet);
+	}
+	if (spot && !body)
+		error = std::format("{}: no walkable ground near {:.1f} {:.1f}", dir, spot->x, spot->z);
+	if (!spot || !body || !errors.empty()) {
+		if (!error.empty())
+			errors.push_back(error);
+		return false;
+	}
+	scene = std::move(shown);
+	world = std::move(next);
+	mapDir = dir;
+	cam.body = *body;
+	cam.yawDeg = spot->yawDeg;
+	cam.eyeLag = 0.f;
+	return true;
 }
 
 } // namespace
@@ -697,17 +831,17 @@ int main(int argc, char* argv[]) {
 		return 0;
 	}
 	Logger::info("party", partyDump(*partyTables, party));
-	std::optional<World> loadedWorld = LoadWorld(tables, o);
-	if (!loadedWorld)
+	std::unique_ptr<World> world = LoadWorld(tables, o.map, errors);
+	if (!world)
+		return printErrors(errors);
+	std::string mapDir = o.map; // where the party is (plan map-links: a trip changes it)
+	auto* indoors = std::get_if<Indoors>(world.get());
+	auto* outdoors = std::get_if<Outdoors>(world.get());
+	if (outdoors != nullptr && !outdoors->region.contains(o.atX.value_or(0.f), o.atZ.value_or(0.f))) {
+		const Region& r = outdoors->region;
+		std::println(stderr, "--at is outside the region (x 0 to {}, z 0 to {})", r.sizeX(), r.sizeZ());
 		return 1;
-	World& world = *loadedWorld;
-	auto* indoors = std::get_if<Indoors>(&world);
-	auto* outdoors = std::get_if<Outdoors>(&world);
-	// The grounds hold the map by reference: made here, where the world stays.
-	if (indoors != nullptr)
-		indoors->ground = std::make_unique<IndoorGround>(indoors->map);
-	else
-		outdoors->ground = std::make_unique<OutdoorGround>(outdoors->region);
+	}
 	const std::optional<Camera> start = indoors != nullptr ? StartIndoors(*indoors, o) : StartOutdoors(*outdoors, o);
 	if (!start)
 		return 1;
@@ -733,17 +867,7 @@ int main(int argc, char* argv[]) {
 	glClearColor(0.f, 0.f, 0.f, 1.f); // outdoors the sky covers it
 
 	std::map<std::string, std::unique_ptr<Shared>> models;
-	std::vector<Standing> standing;
-	std::vector<Flame> flames;
-	if (indoors != nullptr) {
-		indoors->view = std::make_unique<IndoorView>();
-		indoors->view->build(indoors->map, tables);
-		standing = placeIndoors(*indoors, tables, models, flames, errors);
-	} else if (outdoors != nullptr) {
-		outdoors->view = std::make_unique<TerrainView>();
-		outdoors->view->build(outdoors->region);
-		standing = placeOutdoors(*outdoors, tables, models, flames, errors);
-	}
+	Scene scene = ShowWorld(*world, tables, models, errors);
 	if (!errors.empty()) {
 		window.close();
 		SDL_Quit();
@@ -757,13 +881,10 @@ int main(int argc, char* argv[]) {
 	ui::setSkin(o.uiSkin);
 	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
 	auto characterView = std::make_unique<CharacterView>();
-	MinimapView minimap;
-	if (indoors != nullptr)
-		for (const IndoorDecor& d : indoors->map.decor)
-			minimap.decor.push_back({d.x, d.z});
-	else
-		for (const PlacedDecor& d : outdoors->region.text.decor)
-			minimap.decor.push_back({d.x, d.z});
+	auto links = std::make_unique<LinkScreens>(); // its fonts too
+	std::optional<Trip> trip; // a door's or the travel prompt's, taken before the next move (plan map-links)
+	EdgeWatch edgeWatch;
+	int doorNear = -1; // the door in reach last frame: its hint shows once it comes in reach
 	bool spellbook = false;
 	// The character's screen (plan inventory-screen): whose (-1: closed), and the item the pointer drags on it.
 	int screen = o.character;
@@ -817,6 +938,15 @@ int main(int argc, char* argv[]) {
 			const bool keyDown = event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat;
 			if (event.type == SDL_EVENT_QUIT)
 				running = false;
+			else if (links->open()) { // a building's screen or the travel prompt takes the keys and clicks
+				int ww = 1, wh = 1;
+				SDL_GetWindowSize(window.window, &ww, &wh);
+				if (std::optional<Trip> chosen = links->handle(event, ww, wh))
+					trip = chosen;
+			} else if (keyDown && !spellbook && screen < 0 &&
+					   (event.key.scancode == SDL_SCANCODE_F || event.key.scancode == SDL_SCANCODE_RETURN ||
+						event.key.scancode == SDL_SCANCODE_KP_ENTER))
+				trip = UseDoor(*world, scene, cam, mapDir, *links);
 			else if (keyDown && event.key.scancode == SDL_SCANCODE_ESCAPE) {
 				if (screen >= 0)
 					closeScreen();
@@ -873,6 +1003,8 @@ int main(int argc, char* argv[]) {
 					select(slot);
 				else if (layout.spellbook.contains(x, y))
 					spellbook = true;
+				else if (y > layout.bar.y + layout.bar.h) // the view: use what is there (plan map-links)
+					trip = UseDoor(*world, scene, cam, mapDir, *links);
 			} else if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_TAB &&
 					   !event.key.repeat) {
 				cam.freeLook = !cam.freeLook;
@@ -904,21 +1036,60 @@ int main(int argc, char* argv[]) {
 				);
 			}
 		}
+		if (o.use && frame == 1) { // --use: after the first frame
+			trip = links->open() ? links->choose(0) : UseDoor(*world, scene, cam, mapDir, *links);
+			o.use = false;
+		}
+		if (trip) {
+			if (TakeTrip(*trip, tables, mapDir, world, scene, cam, models, errors)) {
+				indoors = std::get_if<Indoors>(world.get());
+				outdoors = std::get_if<Outdoors>(world.get());
+				edgeWatch = EdgeWatch{};
+				doorNear = -1;
+				ui::message(
+					trip->days > 0 ? std::format(
+										 "{}: {} day{} on the road",
+										 displayName(trip->map),
+										 trip->days,
+										 trip->days == 1 ? "" : "s"
+									 )
+								   : displayName(trip->map)
+				);
+			} else {
+				printErrors(errors);
+				ui::message("The way to " + displayName(trip->map) + " is blocked (see game.log)");
+				for (const std::string& e : errors)
+					LOG_ERROR("links", e);
+			}
+			errors.clear();
+			trip.reset();
+		}
 		const int now = GameClock::now();
-		if (!spellbook && screen < 0) // a screen holds the party still
-			Move(world, tables, cam, *sounds, SDL_GetKeyboardState(nullptr), static_cast<float>(now - last) / 1000.f);
+		if (!spellbook && screen < 0 && !links->open()) // a screen holds the party still
+			Move(*world, tables, cam, *sounds, SDL_GetKeyboardState(nullptr), static_cast<float>(now - last) / 1000.f);
 		last = now;
+		if (outdoors != nullptr && !links->open())
+			if (const std::optional<Side> side = edgeWatch.update(outdoors->region, cam.body.x, cam.body.z))
+				if (const std::optional<Trip> over =
+						tripOver(outdoors->region, *side, cam.body.x, cam.body.z, cam.yawDeg))
+					links->askTravel(*over);
+		if (const int near = doorInReach(scene.doors, cam.body, cam.yawDeg); near != doorNear) {
+			doorNear = near;
+			if (near >= 0)
+				ui::message(DoorHint(*world, near));
+		}
 		selected = keepSelection(*partyTables, party, selected);
 
 		int w = 0, h = 0;
 		window.pixelSize(w, h);
-		DrawScene(world, cam, standing, flames, w, h);
+		DrawScene(*world, cam, scene.standing, scene.flames, w, h);
+		MinimapView& minimap = scene.minimap;
 		if (indoors != nullptr)
 			minimap.follow(indoors->map, tables, cam.body.x, cam.body.z, cam.body.feet);
 		else
 			minimap.follow(outdoors->region, cam.body.x, cam.body.z);
 		minimap.monsters.clear();
-		for (const Standing& s : standing)
+		for (const Standing& s : scene.standing)
 			if (s.monster)
 				minimap.monsters.push_back({s.x, s.z});
 		PartyHudFrame
@@ -940,6 +1111,17 @@ int main(int argc, char* argv[]) {
 			view.dimTop = (bar.message.y + bar.message.h) / 100.f;
 			characterView->draw(view, w, h, now);
 		}
+		if (links->open()) {
+			int ww = 1, wh = 1;
+			SDL_GetWindowSize(window.window, &ww, &wh);
+			std::optional<ui::Point> mouse;
+			if (hudFrame.pointer) {
+				float mx = 0.f, my = 0.f;
+				SDL_GetMouseState(&mx, &my);
+				mouse = ui::Point{mx, my};
+			}
+			links->draw(w, h, mouse, ww, wh);
+		}
 		if (!o.shotPath.empty() && ++frame >= o.shotFrames) {
 			const bool ok = WriteShot(o.shotPath, w, h);
 			std::println("{} {}", ok ? "Wrote" : "Failed to write", o.shotPath);
@@ -948,13 +1130,14 @@ int main(int argc, char* argv[]) {
 		}
 		window.swap();
 	}
-	standing.clear();
+	scene = Scene{};
 	models.clear();
 	sounds.reset();
 	hud.reset();
 	characterView.reset();
+	links.reset();
 	ui::releaseTextures();
-	loadedWorld.reset(); // its GL buffers before the context goes
+	world.reset(); // its GL buffers before the context goes
 	window.close();
 	SDL_Quit();
 	return status;

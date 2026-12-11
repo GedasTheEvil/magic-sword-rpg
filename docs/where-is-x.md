@@ -25,6 +25,8 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Field decor models: stump, rocks, fence | `tools/blender/models/field.py`, `media/models/decor/` |
 | The body's numbers (radius, height, step, slope, jump, fall damage, speeds) | `world/body.h` (`BodyTuning`) |
 | Footstep sounds (per surface kind, wading) | `tools/audio/footsteps.py`, `media/sounds/steps/` |
+| Map links: doors, exits, region edges, trips and arrivals, the travel prompt's timing (`doorInReach`, `tripThrough`, `tripOver`, `arrivalIn`, `standNear`, `EdgeWatch`); taking a trip, `--use` (`TakeTrip`, `UseDoor`) | `world/links.*`, `game/main.cpp` |
+| Building screen and travel prompt (dialog page layout and drawing) | `core/dialog_layout.*`, `game/link_screens.*` |
 | Indoor mesh: floors, ceilings, walls, joins between sectors, wall pieces (`buildIndoorMesh`, `wallPieces`) | `world/indoor_mesh.*` |
 | Outdoor daylight: the sun's direction and colour, the sky's gradient, the haze (`fairDay`, `Sky::draw`, `lightOutdoors`) | `world/daylight.*`, `render/sky.*`, `game/main.cpp` |
 | Fire particles of torches, braziers, lamps; a decor model's flame and its light | `render/fire.*`, `game/main.cpp` (`flameOf`), `content/tables/decor.tsv` |

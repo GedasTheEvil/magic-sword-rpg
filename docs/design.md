@@ -116,7 +116,8 @@ Two camera modes, switched by a key: free look (the mouse turns the view, as a s
 pitch, the mouse is a pointer: click a portrait for the inventory, click the world to interact).
 
 Keys (plan first-person-movement): W S or up and down walk, left and right turn, A D turn (strafe in free look), Q E
-strafe, Shift runs, Space jumps, Page Up and Page Down look, End looks ahead, Tab switches the camera mode. Walking 4 m
+strafe, Shift runs, Space jumps, Page Up and Page Down look, End looks ahead, Tab switches the camera mode, F or Enter
+uses a door (plan map-links; in the fixed mode a click on the view too). Walking 4 m
 a second, running 7; a jump takes off at most at walking speed, so the longest is 3 m (The body).
 
 Water (plan first-person-movement, the implementer's choice, open to change): the party wades in water up to 1 m deep
@@ -221,6 +222,18 @@ options; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) 
 entrance <id>`). Indoor maps have named entrances, and their exits lead back. A region names its neighbour on each edge
 and the travel days; walking off the edge asks to travel. Stables and boats are building-screen services (in the
 building data, not the map).
+
+**Link details** (plan map-links). Maps name each other by their directory in `content/maps/`. Outdoors `door X Z
+screen ID [yaw DEG]` or `door X Z map NAME entrance ID [yaw DEG]`: the yaw is the way out, the party coming back out
+stands 2 m in front of the door that way, looking that way. Indoors on a sector's wall: `door SECTOR EDGE screen ID`,
+`door SECTOR EDGE map NAME entrance ID` (another indoor map), and `exit SECTOR EDGE map REGION [entrance ID]` back out,
+to the region's door that leads to this map (to that entrance, if named; else the first). A door is used within 2.5 m
+of it (a wall door from its sector's side and floor), within 60 degrees of the way the party looks; its name shows on
+the message line when it comes in reach. Walking to within 0.6 m of an edge with a neighbour asks once; after a no it
+asks again once the party went 3 m from it. Yes arrives 2 m inside the neighbour's opposite edge, as far along it,
+looking the same way. Every arrival moves to the nearest walkable ground (a footing, no wall or box, no water deeper
+than it wades). The travel days pass no time yet (no calendar). The building screen is a stub (the building's name
+from its id, a drawn house, Leave) until the building table's plan.
 
 **The body.** The party is one cylinder, radius 0.4 m, height 1.8 m, eyes at 1.6 m; it steps up 0.5 m, walks slopes
 up to 40 degrees, jumps about 1 m up and 3 m across, takes fall damage from 6 m. One tuning header in the GL-free

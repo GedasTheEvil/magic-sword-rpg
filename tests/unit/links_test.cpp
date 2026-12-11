@@ -1,0 +1,306 @@
+// Links between the maps (plan map-links): the door and exit lines, which door the party can use, the trips through
+// doors and over edges, the arrival spots and the walkable ground near them, the travel prompt's timing, the dialog
+// layout, and every link of the shipped maps resolving to an arrival.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/dialog_layout.h"
+#include "../../src/world/collision.h"
+#include "../../src/world/links.h"
+#include "../../src/world/tables.h"
+#include <cmath>
+#include <filesystem>
+#include <string>
+#include <vector>
+
+namespace {
+
+// A flat 64 x 64 m region (32 cells a side) at height h; water below it where `pool` says.
+Region flatRegion(const std::string& lines = "", float h = 1.f) {
+	Region r;
+	MapErrors errors("r");
+	r.text = parseRegionText(
+		"region flat\nheights h.png scale 1 base 0\nsurfaces s.png\nsurface 0 grass\n" + lines,
+		errors
+	);
+	for (const std::string& e : errors.all())
+		MESSAGE(e);
+	REQUIRE(errors.empty());
+	r.width = r.depth = 32;
+	r.heights.assign(32 * 32, h);
+	r.surfaces.assign(32 * 32, SurfaceKind::Grass);
+	return r;
+}
+
+IndoorMap indoorOf(const std::string& lines) {
+	MapErrors errors("m");
+	IndoorMap map = parseIndoorText("indoor cave\ntextures stone stone stone\nentrance in 2 0 2\n" + lines, errors);
+	for (const std::string& e : errors.all())
+		MESSAGE(e);
+	REQUIRE(errors.empty());
+	return map;
+}
+
+Body standing(float x, float z, float feet = 1.f) {
+	Body b;
+	b.x = x;
+	b.z = z;
+	b.feet = feet;
+	return b;
+}
+
+} // namespace
+
+TEST_CASE("links: door and exit lines indoors, the region door's yaw") {
+	const IndoorMap map = indoorOf(
+		"sector room floor 0 ceil 3 poly 0,0 4,0 4,4 0,4\n"
+		"door room 0 screen shop_a\n"
+		"door room 1 map deeper entrance top\n"
+		"exit room 2 map outside\n"
+		"exit room 3 map outside entrance in\n"
+	);
+	REQUIRE(map.doors.size() == 4);
+	CHECK(map.doors[0].screen == "shop_a");
+	CHECK(map.doors[1].map == "deeper");
+	CHECK(map.doors[1].entrance == "top");
+	CHECK(!map.doors[1].exit);
+	CHECK(map.doors[2].exit);
+	CHECK(map.doors[2].map == "outside");
+	CHECK(map.doors[2].entrance.empty());
+	CHECK(map.doors[3].entrance == "in");
+
+	MapErrors errors("m");
+	Tables tables;
+	tables.textures.push_back({"stone", "indoor/stone", SurfaceKind::Rock, 1});
+	const IndoorMap bad = parseIndoorText(
+		"indoor b\ntextures stone stone stone\nentrance in 2 0 2\nsector room floor 0 ceil 3 poly 0,0 4,0 4,4 0,4\n"
+		"door room 9 screen x\ndoor hall 0 screen x\nexit room 0 to outside\n",
+		errors
+	);
+	checkIndoor(bad, tables, errors);
+	REQUIRE(errors.all().size() == 3);
+	CHECK(errors.all()[0].find("exit SECTOR EDGE map REGION") != std::string::npos);
+	CHECK(errors.all()[1].find("edges 0 to 3, not 9") != std::string::npos);
+	CHECK(errors.all()[2].find("no sector 'hall'") != std::string::npos);
+
+	const Region region = flatRegion("door 10 10 map cave entrance in yaw 90\n");
+	CHECK(region.text.doors[0].yawDeg == doctest::Approx(90.f));
+}
+
+TEST_CASE("links: a door in reach, where the party looks, on its side and floor") {
+	const Region region = flatRegion("door 20 20 screen a\ndoor 30 20 screen b\n");
+	const std::vector<DoorSpot> doors = doorSpots(region);
+	CHECK(doorInReach(doors, standing(20, 22), 0.f) == 0); // 2 m south, looking north
+	CHECK(doorInReach(doors, standing(20, 22), 180.f) == -1); // looking away
+	CHECK(doorInReach(doors, standing(20, 23), 0.f) == -1); // 3 m: out of reach
+	CHECK(doorInReach(doors, standing(20, 22, 5.f), 0.f) == -1); // far above it
+	CHECK(doorInReach(doors, standing(28.5f, 20), 90.f) == -1); // west of b, looking west: a is too far
+	CHECK(doorInReach(doors, standing(28.5f, 20), 270.f) == 1); // looking east at b
+
+	// Indoors the wall's line: from inside the room, within reach of any point of it, on its floor.
+	const IndoorMap map = indoorOf(
+		"sector room floor 0 ceil 3 poly 0,0 4,0 4,4 0,4\n"
+		"sector above floor 4 ceil 7 poly 0,0 4,0 4,4 0,4\n"
+		"exit room 2 map outside\n"
+	);
+	const std::vector<DoorSpot> walls = doorSpots(map); // edge 2: the south wall, 4,4 to 0,4
+	CHECK(doorInReach(walls, standing(1, 2.5f, 0.f), 180.f) == 0);
+	CHECK(doorInReach(walls, standing(1, 2.5f, 4.f), 180.f) == -1); // on the floor above
+	CHECK(doorInReach(walls, standing(1, 5.f, 0.f), 0.f) == -1); // behind the wall
+}
+
+TEST_CASE("links: the trips through doors and exits, and over an edge") {
+	const RegionDoor shop{1, 1, "shop", {}, {}, 0.f, 1};
+	CHECK(!tripThrough(shop));
+	const RegionDoor mine{1, 1, {}, "mine", "south", 0.f, 2};
+	REQUIRE(tripThrough(mine));
+	CHECK(tripThrough(mine)->map == "mine");
+	CHECK(tripThrough(mine)->entrance == "south");
+
+	const IndoorDoor out{"room", 2, {}, "valley", "south", true, 3};
+	const std::optional<Trip> back = tripThrough(out, "mine");
+	REQUIRE(back);
+	CHECK(back->map == "valley");
+	CHECK(back->fromMap == "mine");
+	CHECK(back->fromEntrance == "south");
+	CHECK(back->entrance.empty());
+
+	const Region region = flatRegion("edge north highmoor 2\n");
+	CHECK(!tripOver(region, Side::East, 63.6f, 10.f, 0.f));
+	const std::optional<Trip> over = tripOver(region, Side::North, 12.f, 0.4f, 10.f);
+	REQUIRE(over);
+	CHECK(over->map == "highmoor");
+	CHECK(over->side == Side::South); // arriving at the neighbour's south edge
+	CHECK(over->along == doctest::Approx(12.f));
+	CHECK(over->days == 2);
+}
+
+TEST_CASE("links: arrivals at an edge, out of a door, at an entrance") {
+	const Region region = flatRegion("door 20 30 map mine entrance south yaw 90\ndoor 40 30 map mine entrance east\n");
+	std::string error;
+	Trip edge;
+	edge.side = Side::South;
+	edge.along = 70.f; // past the east end: kept inside
+	edge.yawDeg = 5.f;
+	const std::optional<ArrivalSpot> e = arrivalIn(region, edge, error);
+	REQUIRE(e);
+	CHECK(e->x == doctest::Approx(64.f - Links::EDGE_INSET));
+	CHECK(e->z == doctest::Approx(64.f - Links::EDGE_INSET));
+	CHECK(e->yawDeg == doctest::Approx(5.f));
+	CHECK(e->feet == doctest::Approx(1.f));
+
+	Trip back;
+	back.fromMap = "mine";
+	const std::optional<ArrivalSpot> d = arrivalIn(region, back, error);
+	REQUIRE(d); // the first door to the mine: yaw 90 looks west
+	CHECK(d->x == doctest::Approx(20.f - Links::OUT_OF_DOOR));
+	CHECK(d->z == doctest::Approx(30.f));
+	CHECK(d->yawDeg == doctest::Approx(90.f));
+	back.fromEntrance = "east";
+	REQUIRE(arrivalIn(region, back, error));
+	CHECK(arrivalIn(region, back, error)->x == doctest::Approx(40.f)); // yaw 0: north of it
+	CHECK(arrivalIn(region, back, error)->z == doctest::Approx(30.f - Links::OUT_OF_DOOR));
+	back.fromMap = "crypt";
+	CHECK(!arrivalIn(region, back, error));
+	CHECK(error.find("no door to crypt") != std::string::npos);
+
+	const IndoorMap map = indoorOf("sector room floor 0 ceil 3 poly 0,0 4,0 4,4 0,4\nentrance back 3 0 3 yaw 180\n");
+	Trip in;
+	REQUIRE(arrivalIn(map, in, error)); // the first entrance
+	CHECK(arrivalIn(map, in, error)->x == doctest::Approx(2.f));
+	in.entrance = "back";
+	CHECK(arrivalIn(map, in, error)->yawDeg == doctest::Approx(180.f));
+	in.entrance = "roof";
+	CHECK(!arrivalIn(map, in, error));
+}
+
+TEST_CASE("links: the arrival moves to the nearest walkable ground") {
+	// A pool deeper than the party wades west of x = 20 (ground -3, water 0).
+	Region region = flatRegion("water 0\n");
+	for (int j = 0; j < 32; j++)
+		for (int i = 0; i < 11; i++)
+			region.heights[static_cast<size_t>(j * 32 + i)] = -3.f;
+	const OutdoorGround ground(region);
+	const std::optional<Body> dry = standNear(ground, &region, 10.f, 30.f, region.heightAt(10.f, 30.f));
+	REQUIRE(dry);
+	CHECK(dry->x > 20.f); // the shore, where it wades at most WADE_DEPTH deep
+	CHECK(dry->x < 23.f);
+	CHECK(-dry->feet <= BodyTuning::WADE_DEPTH + 0.01f);
+
+	// A box where the party would stand: it stands beside it.
+	const std::vector<Obstacle> boxes = {{{2.f, 2.f, 0.f, 0.f, 3.f}, 40.f, 1.f, 40.f, 0.f}}; // 4 m square, 3 m high
+	const ObstacleGround blocked(ground, boxes);
+	const std::optional<Body> beside = standNear(blocked, &region, 40.f, 40.f, 1.f);
+	REQUIRE(beside);
+	CHECK(std::max(std::abs(beside->x - 40.f), std::abs(beside->z - 40.f)) >= 2.f + BodyTuning::RADIUS - 0.01f);
+
+	// Indoors: out of the wall it was put against.
+	const IndoorMap map = indoorOf("sector room floor 0 ceil 3 poly 0,0 4,0 4,4 0,4\n");
+	const IndoorGround inside(map);
+	const std::optional<Body> off = standNear(inside, nullptr, 0.1f, 2.f, 0.f);
+	REQUIRE(off);
+	CHECK(off->x >= BodyTuning::RADIUS - 0.01f);
+}
+
+TEST_CASE("links: the travel prompt asks once at an edge, again after leaving it") {
+	const Region region = flatRegion("edge north up 1\nedge east right 1\n");
+	EdgeWatch watch;
+	CHECK(!watch.update(region, 30.f, 30.f));
+	CHECK(watch.update(region, 30.f, 0.4f) == Side::North);
+	CHECK(!watch.update(region, 31.f, 0.4f)); // still there after a no
+	CHECK(!watch.update(region, 31.f, 2.f)); // not far enough away
+	CHECK(!watch.update(region, 31.f, 4.f)); // away: asks again next time
+	CHECK(watch.update(region, 31.f, 0.5f) == Side::North);
+	CHECK(watch.update(region, 63.6f, 0.5f) == Side::East); // the corner: the nearer edge
+	CHECK(!edgeAt(region, 0.4f, 30.f)); // west: no neighbour
+}
+
+TEST_CASE("links: names and map directories") {
+	CHECK(displayName("smithy_riverdale") == "Smithy riverdale");
+	CHECK(displayName("test-dungeon") == "Test dungeon");
+	CHECK(displayName("").empty());
+	CHECK(mapName("content/maps/test-region") == "test-region");
+	CHECK(mapName("content/maps/test-region/") == "test-region");
+	CHECK(siblingMap("content/maps/test-region/", "test-dungeon") == "content/maps/test-dungeon");
+}
+
+TEST_CASE("links: the dialog layout keeps its parts on the page, apart") {
+	for (const bool picture : {true, false})
+		for (int options = 1; options <= 2; options++) {
+			const ui::DialogLayout l = ui::dialogLayout(picture, options);
+			CHECK(l.title.within(l.page));
+			CHECK(l.band.within(l.page));
+			CHECK(l.text.within(l.page));
+			CHECK(!l.text.overlaps(l.band));
+			CHECK(!l.title.overlaps(l.band));
+			CHECK((l.picture.w > 0.f) == picture);
+			if (picture) {
+				CHECK(l.picture.within(l.page));
+				CHECK(!l.picture.overlaps(l.text));
+			}
+			REQUIRE(l.options.size() == static_cast<size_t>(options));
+			for (size_t i = 0; i < l.options.size(); i++) {
+				CHECK(l.options[i].within(l.page));
+				CHECK(!l.options[i].overlaps(l.text));
+				CHECK(ui::dialogOptionAt(l, l.options[i].cx(), l.options[i].cy()) == static_cast<int>(i));
+				if (i > 0)
+					CHECK(!l.options[i].overlaps(l.options[i - 1]));
+			}
+			CHECK(ui::dialogOptionAt(l, l.page.x + 0.5f, l.page.y + l.page.h - 0.5f) == -1);
+		}
+}
+
+TEST_CASE("links: every door, exit and edge of the shipped maps leads to walkable ground") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	const std::string maps = CONTENT_DIR "maps";
+	auto arrive = [&](const Trip& trip, const std::string& from) {
+		INFO(from << " -> " << trip.map);
+		const std::string dir = maps + "/" + trip.map;
+		std::string error;
+		if (std::filesystem::exists(dir + "/indoor.map")) {
+			const std::optional<IndoorMap> map = loadIndoor(dir, *tables, errors);
+			REQUIRE(map);
+			const std::optional<ArrivalSpot> spot = arrivalIn(*map, trip, error);
+			INFO(error);
+			REQUIRE(spot);
+			const IndoorGround ground(*map);
+			CHECK(standNear(ground, nullptr, spot->x, spot->z, spot->feet));
+		} else {
+			const std::optional<Region> region = loadRegion(dir, *tables, errors);
+			REQUIRE(region);
+			const std::optional<ArrivalSpot> spot = arrivalIn(*region, trip, error);
+			INFO(error);
+			REQUIRE(spot);
+			const OutdoorGround ground(*region);
+			CHECK(standNear(ground, &*region, spot->x, spot->z, spot->feet));
+		}
+	};
+	int links = 0;
+	for (const auto& entry : std::filesystem::directory_iterator(maps)) {
+		const std::string dir = entry.path().string(), name = entry.path().filename().string();
+		if (std::filesystem::exists(dir + "/indoor.map")) {
+			const std::optional<IndoorMap> map = loadIndoor(dir, *tables, errors);
+			REQUIRE(map);
+			for (const IndoorDoor& d : map->doors)
+				if (const std::optional<Trip> trip = tripThrough(d, name)) {
+					arrive(*trip, name);
+					links++;
+				}
+			continue;
+		}
+		const std::optional<Region> region = loadRegion(dir, *tables, errors);
+		REQUIRE(region);
+		for (const RegionDoor& d : region->text.doors)
+			if (const std::optional<Trip> trip = tripThrough(d)) {
+				arrive(*trip, name);
+				links++;
+			}
+		for (size_t s = 0; s < 4; s++)
+			if (const std::optional<Trip> trip = tripOver(*region, static_cast<Side>(s), 60.f, 60.f, 0.f)) {
+				arrive(*trip, name);
+				links++;
+			}
+	}
+	CHECK(errors.empty());
+	CHECK(links >= 4); // the mine door and its exit, north and back south
+}

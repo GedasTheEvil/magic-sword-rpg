@@ -1,0 +1,106 @@
+#ifndef LINKS_H
+#define LINKS_H
+
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+#include "indoor.h"
+#include "movement.h"
+#include "region.h"
+
+// Links between the maps (plan map-links, design.md Maps, Links): doors to a building screen or an indoor map's
+// entrance, indoor exits back to the region's door, region edges to the neighbour region. GL-free: the game uses a
+// door, asks to travel and places the party on arrival; the unit tests and the map checker resolve the same links.
+//
+// Maps name each other by their directory in content/maps/ (`door 310 40 map test-dungeon entrance south`).
+
+namespace Links {
+
+constexpr float USE_REACH = 2.5f; // metres from the party's centre to a door's line it uses
+constexpr float USE_CONE_DEG = 60.f; // a door within this of the way the party looks (either side)
+constexpr float DOOR_BELOW = 2.f, DOOR_ABOVE = 3.f; // outdoors: a door's height range round the ground under it
+constexpr float OUT_OF_DOOR = 2.f; // coming out of a region door: this far in front of it
+constexpr float EDGE_REACH = 0.6f; // the party at an edge: its centre this near it (the ground keeps it RADIUS off)
+constexpr float EDGE_REARM = 3.f; // after a no, the edge asks again once the party went this far from it
+constexpr float EDGE_INSET = 2.f; // over an edge: arriving this far inside the neighbour's opposite edge
+constexpr float SEARCH_STEP = 0.5f; // the arrival's search for walkable ground: rings this far apart...
+constexpr float SEARCH_RADIUS = 24.f; // ...out to this far
+
+} // namespace Links
+
+// A usable door where it stands: its line in plan (a point outdoors) and the heights the party's feet may be at.
+struct DoorSpot {
+	PlanPoint a, b;
+	float low = 0.f, high = 0.f;
+	std::optional<PlanPoint> inside; // indoors: a point on the sector's side of the wall; the party must be on it
+};
+
+// The region's doors, in its order.
+std::vector<DoorSpot> doorSpots(const Region& region);
+// The indoor map's doors on their walls, in its order (a door on an unknown sector or edge is a zero spot no one
+// reaches: loadIndoor refuses those).
+std::vector<DoorSpot> doorSpots(const IndoorMap& map);
+// The door the party may use now: within USE_REACH of its line, its feet in its height range, on its side, within
+// USE_CONE_DEG of the way it looks (0 north, 90 west); the nearest of those. -1 for none.
+int doorInReach(const std::vector<DoorSpot>& doors, const Body& body, float yawDeg);
+
+// A journey to another map, and where the party arrives in it.
+struct Trip {
+	std::string map; // the target's directory name in content/maps/
+	std::string entrance; // into an indoor map: its entrance (empty: the first)
+	// Into a region through an indoor exit: at its door to fromMap (and to fromEntrance, if named).
+	std::string fromMap, fromEntrance;
+	std::optional<Side> side; // into a region over an edge: at this edge of it...
+	float along = 0.f; // ...this far along it (x on north and south, z on east and west)
+	float yawDeg = 0.f; // over an edge: the way the party keeps looking
+	int days = 0; // over an edge: the travel days
+};
+
+// The trip through a region door to a map (none for a building screen's door).
+std::optional<Trip> tripThrough(const RegionDoor& door);
+// The trip through an indoor door or exit of the map in directory `here` (none for a building screen's door).
+std::optional<Trip> tripThrough(const IndoorDoor& door, const std::string& here);
+// The trip over the region's edge `side` from (x, z), looking yawDeg; none for an edge without a neighbour.
+std::optional<Trip> tripOver(const Region& region, Side side, float x, float z, float yawDeg);
+
+// The edge with a neighbour the party at (x, z) stands at (within EDGE_REACH; at a corner the nearer one); none
+// elsewhere.
+std::optional<Side> edgeAt(const Region& region, float x, float z);
+
+// When to ask to travel (plan map-links): once when the party reaches an edge with a neighbour; after a no, again only
+// once it went EDGE_REARM from that edge (or reached another one). A new one for each map entered.
+class EdgeWatch {
+  public:
+	// The edge to ask about now; none most frames.
+	std::optional<Side> update(const Region& region, float x, float z);
+
+  private:
+	std::optional<Side> asked_;
+};
+
+// Where the party arrives, before it is moved to walkable ground.
+struct ArrivalSpot {
+	float x = 0.f, z = 0.f;
+	float feet = 0.f; // indoors: the entrance's height (the floor under it within a step)
+	float yawDeg = 0.f;
+};
+// In a region: at the door the trip names (OUT_OF_DOOR in front of it, looking its yaw), or at the edge; none, with
+// the error, when the region has no such door.
+std::optional<ArrivalSpot> arrivalIn(const Region& region, const Trip& trip, std::string& error);
+// In an indoor map: at the entrance; none, with the error, for an unknown one.
+std::optional<ArrivalSpot> arrivalIn(const IndoorMap& map, const Trip& trip, std::string& error);
+
+// The body on walkable ground nearest the spot (rings SEARCH_STEP apart out to SEARCH_RADIUS): a footing within a
+// step of `feet`, no wall or obstacle pushing it, outdoors no water deeper than it wades (`region` given). None where
+// there is none in reach.
+std::optional<Body> standNear(const Ground& ground, const Region* region, float x, float z, float feet);
+
+// "smithy_riverdale" -> "Smithy riverdale", "test-dungeon" -> "Test dungeon": a stand-in name until the building and
+// map names have their table.
+std::string displayName(std::string_view id);
+// The map directory's name ("content/maps/test-region/" -> "test-region"), and a sibling map's directory beside it.
+std::string mapName(const std::string& dir);
+std::string siblingMap(const std::string& dir, const std::string& name);
+
+#endif

@@ -79,8 +79,8 @@ void readMonster(const MapLine& line, RegionText& text, MapErrors& errors) {
 
 void readDoor(const MapLine& line, RegionText& text, MapErrors& errors) {
 	const bool toMap = line.words.size() > 3 && line.words[3] == "map";
-	LineReader r(line, errors, toMap ? "door X Z map NAME entrance ID" : "door X Z screen ID");
-	RegionDoor door{r.number(1, "x"), r.number(2, "z"), {}, {}, {}, line.number};
+	LineReader r(line, errors, toMap ? "door X Z map NAME entrance ID [yaw DEG]" : "door X Z screen ID [yaw DEG]");
+	RegionDoor door{r.number(1, "x"), r.number(2, "z"), {}, {}, {}, r.optionNumber("yaw", 0.f), line.number};
 	if (!r.ok())
 		return;
 	if (toMap) {

@@ -14,7 +14,9 @@ surface 5 lakebed
 water 0
 start 60 254 yaw 280
 
-edge east test-region 1  # a stand-in neighbour until plan map-links
+# Links (plan map-links): the north edge to test-north; the mine door (between two standing stones at the hill's
+# foot) into test-dungeon, whose exit comes back out here; the smithy's door opens its building screen.
+edge north test-north 1
 
 monster rat 150 245 count 3 radius 5
 monster rat_giant 158 252 count 2 radius 3
@@ -26,6 +28,10 @@ monster bat 330 200 count 2 radius 3
 monster bat_giant 336 206
 
 door 240 240 screen smithy_test
+door 118 212 map test-dungeon entrance south yaw 180
+decor rock_tall 115.8 212 yaw 10
+decor rock_tall 120.2 212 yaw 50
+decor rock_low 118 209.5 yaw 30
 
 # East of the start (plan object-collision): things to jump (the stump, the boulder, the fence), to step onto (the flat
 # rock) and one too tall to jump (the standing stone).

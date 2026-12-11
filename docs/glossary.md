@@ -26,11 +26,17 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | lakebed | | the surface kind under water | `SurfaceKind::Lakebed` |
 | placed thing | | what a map places by position: a decor model, a monster group, a door, the start | `PlacedDecor`, `PlacedMonster`, `RegionDoor`, `RegionStart` |
 | decor model | | a static model placed on a map (trees), in metres: a row of `content/tables/decor.tsv` (`tree_oak`), its model in `media/models/decor/` | `DecorRow`, `PlacedDecor` |
-| indoor.map | | an indoor map's text: one keyword a line (`indoor`, `textures`, `ambient`, `sector`, `wall`, `light`, `decor`, `entrance`), `#` comments, metres; textures and decor name table rows (plan map-indoor) | `parseIndoorText`, `checkIndoor`, `world/indoor.h` |
+| indoor.map | | an indoor map's text: one keyword a line (`indoor`, `textures`, `ambient`, `sector`, `wall`, `light`, `decor`, `entrance`, `door`, `exit`), `#` comments, metres; textures and decor name table rows (plan map-indoor) | `parseIndoorText`, `checkIndoor`, `world/indoor.h` |
 | sector | | an indoor map's room piece: a clockwise polygon in plan with a floor and a ceiling height, each may slope; sectors overlap in plan only one above the other (Doom's, Build's) | `Sector`, `world/indoor.h` |
 | join | | two sectors meet through an edge both have (the same end points, the other way round): the opening runs from the higher floor to the lower ceiling, the rest of the edge is wall | `wallPieces`, `world/indoor_mesh.h` |
 | wall piece | | what is left of a sector's edge as wall once the openings into its joined sectors are cut out | `WallPiece` |
 | entrance | | a named spot in an indoor map where the party comes in (`entrance ID X Y Z [yaw DEG]`); `bin/game --map` starts at the first | `Entrance`, `--entrance` |
+| door | | a link a map places: outdoors at a point (`door X Z screen ID` or `map NAME entrance ID`, `[yaw DEG]` the way out), indoors on a sector's wall (`door SECTOR EDGE ...`); used within reach and in view with F, Enter or a click (plan map-links) | `RegionDoor`, `IndoorDoor`, `doorInReach`, `world/links.h` |
+| exit | | an indoor wall door back out to a region: `exit SECTOR EDGE map REGION [entrance ID]`; the party comes out in front of the region's door that leads in (plan map-links) | `IndoorDoor::exit`, `tripThrough` |
+| building screen | Leave | the screen a building's door opens instead of a 3D interior (MM's way): its name, a picture, options; a stub until the building table's plan | `LinkScreens::openBuilding`, `game/link_screens.h` |
+| trip | | a journey to another map through a door, an exit or a region's edge, and the arrival it names (an entrance, the door to where it came from, the opposite edge); taken between frames | `Trip`, `TakeTrip`, `arrivalIn`, `standNear` |
+| travel prompt | Travel to X? It takes N days. | the question at a region's edge with a neighbour; asked once, again after leaving the edge (`EDGE_REARM`) | `EdgeWatch`, `LinkScreens::askTravel` |
+| dialog page | | a framed page with a title, an optional picture, a text field and a row of option tiles on the 160 x 100 canvas: the building screen and the travel prompt | `ui::dialogLayout`, `core/dialog_layout.h` |
 | texture table | | `content/tables/textures.tsv`: the indoor textures by id, their picture (and `_n` normal map) and surface kind | `TextureRow`, `Tables::texture` |
 | flame | | the fire a decor model carries (decor.tsv `fire`: torch, brazier, lamp, at `fire_at`): fire particles and a light where it stands | `FlameKind`, `DecorRow::fire`, `Flame` (game/main.cpp) |
 | fire particles | | camera-facing sprites rising from a flame, yellow to red to smoke, stateless (dungeon-crawl's) | `Fire::draw`, `render/fire.h` |
