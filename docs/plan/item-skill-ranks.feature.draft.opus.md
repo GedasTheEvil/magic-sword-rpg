@@ -10,8 +10,8 @@ not decided.
 
 ## Plan
 
-* Decide with the user whether items get a rank requirement at all (needs the skill ranks decided: design.md, open
-  question 2).
+* Decide with the user whether items get a rank requirement at all (the skill ranks are decided: [design.md](../design.md#party), plan
+  party-stats).
 * If so: an optional `rank` column in the item tables (default: the skill at any rank), checked when equipping, shown
   in the item's tooltip; a unit test.
 

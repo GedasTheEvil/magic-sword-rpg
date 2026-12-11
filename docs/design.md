@@ -55,9 +55,51 @@ reagents. The mixing rules: to decide (MM's way: base potions from reagents, str
 
 ## Party
 
-Four characters, made at the start. Attributes as MM's (might, intellect, personality, endurance, accuracy, speed,
-luck), some maybe merged to fewer. To decide: classes, the attribute list, skill ranks. See
-[open questions](#open-questions).
+Decided in a grill (2026-12-11; plan party-stats). The numbers (bases, gains, thresholds, costs) are table data
+(`content/tables/`), balanced there, not here.
+
+**Four characters, fixed** (MM6's way): made at the start, the party for the whole game, no hiring or dismissing (NPC
+followers maybe later, as helpers). All human: no races. A character: name, portrait, class and its promotion tier,
+sex (picks the portraits, the voice and how a class or title reads; no effect on the numbers).
+
+**Classes with promotions** (MM6/7's way), five: Warrior (karys: the best melee, heavy armour, no magic), Hunter
+(medžiotojas: bow, light armour, a little Air and Earth), Seer (žynys: the priest; Spirit, Mind, Body), Witch or
+Sorcerer by sex (ragana / burtininkas, one class: Fire, Air, Water, Earth), Herbalist (žolininkė: druid-like,
+alchemy and foraging; Body, Earth, a little Water). Two promotions each: the second tier by a quest, the third a
+choice between the orders' Light and Velnias's Dark (the only way to those schools). The class names are working
+names.
+
+**Six attributes:** might, intellect, personality, endurance, accuracy, speed. No luck: every bonus is a visible number
+(what luck did in MM, criticals and resistances, comes from visible numbers or goes). Intellect drives the elemental
+schools, personality the Spirit, Mind and Body ones, the Herbalist both. An attribute's bonus follows MM's stepped
+table (data). Making a character: the class gives base attributes and their min and max, a pool of bonus points is
+spread over them; two starting skills fixed by the class, two picked from its list. Until the creation screen (plan
+party-create), the game starts with a default party: Warrior, Herbalist, Seer, Witch.
+
+**Skills: a level and a rank**, MM's way. Skill points from character levels raise a skill's level; a trainer in a
+town teaches the next rank (normal, expert, master, grandmaster) for gold once the level is high enough. Each class
+has a maximum rank per skill (none: cannot learn it). The skills:
+
+* Weapons: dagger, sword, axe, spear, mace, staff, bow, sling.
+* Armour: leather, chain, plate, shield.
+* Magic: fire, air, water, earth, spirit, mind, body, light, dark (light and dark after the last promotion).
+* Misc: alchemy, identify item, repair, merchant, perception, disarm traps, bodybuilding (health), meditation (mana),
+  learning (experience), armsmaster (all weapons), foraging (more and better reagents from foraging spots).
+
+A skill's effect comes with the plan that uses it; the table lists them all.
+
+**Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
+has a highest level it trains). A level brings skill points and more health and mana. Health: the class base plus
+its gain per level, plus the endurance bonus. Mana: the same with the casting attribute (intellect, personality,
+both for the Herbalist, none for the Warrior).
+
+**Conditions**, several at once, the portrait shows the worst: good, weak, afraid, poisoned, diseased, cursed,
+insane, paralysed, unconscious (health at 0 or below), dead (health at minus endurance or below), stoned. Their
+effects and cures come with the plans that cause them. **Resistances**, one per school as the monsters': a class base,
+gear and spells add.
+
+**Inventory per character**, MM's way: each carries a grid of its own (the 64-pixel cells of [Items](#items)); items
+move between characters. Gold is one party purse. Food: only if time and rest want it (open question 2).
 
 ## Combat
 
@@ -216,10 +258,7 @@ Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulet
 
 ## Open questions
 
-1. Party: fixed four, or hire and dismiss (MM7/8 style)? Classes and promotions (MM6/7), or races and classes (MM8)?
-2. Skills: MM's four ranks (normal, expert, master, grandmaster) from trainers?
-3. Magic: schools of magic and spell books as MM, or our own system?
-4. Time: a calendar with days, rest and food?
-5. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
-6. Attributes: MM's seven, or merged (intellect and personality into one casting attribute)?
-7. Alchemy: the mixing rules.
+1. Magic: schools of magic and spell books as MM, or our own system? (The schools a class learns: [Party](#party).)
+2. Time: a calendar with days, rest and food?
+3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
+4. Alchemy: the mixing rules.

@@ -52,6 +52,16 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | free look | | the camera mode where the mouse turns the view (a shooter's); Tab switches it with fixed | `Camera::freeLook` (game/main.cpp) |
 | fixed camera | | the camera mode where the view keeps its pitch and the mouse is a pointer (the right button held looks) | `Camera::freeLook` |
 | turn mode | | combat paused between actions: each character and monster acts in turn; a key switches it on and off ([design.md](design.md#combat)) | |
+| class | Warrior, Hunter, Seer, Witch / Sorcerer, Herbalist | what a character is: base attributes, health and mana growth, the skills it may learn and their maximum rank; two promotions ([design.md](design.md#party), plan party-stats) | `classes.tsv` |
+| promotion tier | | a class's step: 1 at the start, 2 by a quest, 3 a choice of Light or Dark | `classes.tsv` |
+| attribute | might, intellect, personality, endurance, accuracy, speed | the six base numbers of a character (no luck); a bonus from MM's stepped table | `attribute_bonus.tsv` |
+| skill level | | a skill's number, raised with skill points from character levels | |
+| skill rank | normal, expert, master, grandmaster | a skill's mastery, taught by a town trainer once its level is high enough, up to the class maximum | `skills.tsv` |
+| condition | good, weak, afraid, poisoned, diseased, cursed, insane, paralysed, unconscious, dead, stoned | a character's state, several at once; the portrait shows the worst | `conditions.tsv` |
+| training hall | | a town building that trains a character to the next level for gold | |
+| default party | | the four characters the game starts with until the creation screen (plan party-create): Warrior, Herbalist, Seer, Witch | `party_default.tsv` |
+| purse | | the party's gold, one for all four | |
+| inventory grid | | each character's own grid of 64-pixel cells; an item takes the cells of its picture | |
 
 ## Items
 
