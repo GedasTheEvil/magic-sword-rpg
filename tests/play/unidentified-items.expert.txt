@@ -1,0 +1,3 @@
+# Plan unidentified-items: Egle's screen with Identify item at Expert: the potion identifies.
+character 4
+skill 4 identify_item expert

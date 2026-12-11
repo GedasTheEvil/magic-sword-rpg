@@ -97,9 +97,11 @@ FAIL line (`--force` moves anyway; say why in the commit):
 The move drops the `draft.<model>` part, rewrites the links and starts the Status line with "implemented <today>,
 waiting for the user's play-test. Was: ...".
 
-The play command starts right at the feature, so the user doesn't play through the game to reach it. Until the
-play scripts exist (plan scenario-runner: `bin/game --play tests/play/<slug>.txt` with setup commands such as `map`,
-`party`, `give`), the command is a plain `bin/game ...` line with the flags that reach the feature.
+The play command starts right at the feature, so the user doesn't play through the game to reach it: a play script
+`tests/play/<slug>.txt` (setup commands such as `map`, `at`, `party`, `give`, `skill`, `character`;
+[testing.md](testing.md#play-scripts)), played with `bin/game --play tests/play/<slug>.txt`; another start for the same
+plan is `tests/play/<slug>.<variant>.txt`. `done-check` runs them silently as scenarios and fails on one that does not
+start. A plain `bin/game ...` line in the plan still works when no script is there.
 
 ## Play-test
 
@@ -112,7 +114,7 @@ section with one `- [ ]` item per note. `reject <slug> <note>...` does the same 
 show it as rework, first in line. Fix the items, tick them `- [x]` and give the user the play command again; the
 plan stays implemented until an ok.
 
-A bug the user saw in play: once recordings exist (plan scenario-runner), replay the session first and cut it down
+A bug the user saw in play: once recordings exist (a later plan after scenario-runner), replay the session first and cut it down
 to the inputs up to the bug for the regression test, instead of guessing the steps.
 
 ## Solved

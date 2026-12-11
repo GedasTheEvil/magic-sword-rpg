@@ -21,6 +21,7 @@ class LinkScreens {
 	void openBuilding(const std::string& id);
 	void askTravel(const Trip& trip);
 	[[nodiscard]] bool open() const { return kind_ != Kind::None; }
+	[[nodiscard]] bool travelPrompt() const { return kind_ == Kind::Travel; }
 	// An event while open: Escape (and N) close it, Enter, F and Y take the first option, a click an option. The trip
 	// when the prompt's Yes is taken.
 	std::optional<Trip> handle(const SDL_Event& event, int windowW, int windowH);

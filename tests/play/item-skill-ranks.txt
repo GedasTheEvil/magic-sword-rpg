@@ -1,0 +1,3 @@
+# Plan item-skill-ranks: Darius's screen, Plate at Normal (the knight's plate needs Expert).
+character 1
+skill 1 plate normal

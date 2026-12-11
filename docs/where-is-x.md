@@ -58,4 +58,5 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Model viewer | `tools/model-viewer/viewer.cpp` |
 | Blender model scripts and MD3 export | `tools/blender/models/*.py`, `tools/blender/md3*.py`, `tools/blender/models/common.py` |
 | Plans: lifecycle, version, release notes | `tools/plan.py`, [plans.md](plans.md) |
+| Scenario runner: scripts, `--play`, `make test`, play scripts, the play-check of `done-check` (`script::parse`, `Scenario::beforeEvents`, `play_check_failures`) | `core/scenario_script.*`, `game/scenario.*`, `tools/run_scenarios.sh`, `tests/scenarios/`, `tests/play/`, [testing.md](testing.md#scenario-tests) |
 | Checks: stages, tidy, format, layers, legacy GL | `tools/check_stages.sh`, `tools/tidy.sh`, `tools/check_format.sh`, `tools/check_layers.sh`, `tools/gl_legacy.py` |

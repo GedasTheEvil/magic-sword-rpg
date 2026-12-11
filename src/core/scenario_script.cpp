@@ -1,0 +1,354 @@
+#include "scenario_script.h"
+#include <algorithm>
+#include <array>
+#include <charconv>
+#include <cctype>
+#include <cmath>
+#include <format>
+#include <ranges>
+
+namespace script {
+
+namespace {
+
+constexpr int PARTY = 4; // characters in the party (PARTY_SIZE: the rules, above this library)
+
+constexpr std::array COMMANDS = {
+	CommandDef{Cmd::Map, "map", "NAME|DIR", true, false},
+	CommandDef{Cmd::At, "at", "X Z", true, false},
+	CommandDef{Cmd::Entrance, "entrance", "ID", true, false},
+	CommandDef{Cmd::Party, "party", "default|create", true, false},
+	CommandDef{Cmd::Give, "give", "N ITEM", true, false},
+	CommandDef{Cmd::Skill, "skill", "N SKILL RANK", true, false},
+	CommandDef{Cmd::Character, "character", "N", true, false},
+	CommandDef{Cmd::Size, "size", "WxH", true, false},
+	CommandDef{Cmd::Face, "face", "DEG", true, true},
+	CommandDef{Cmd::Look, "look", "DEG", true, true},
+	CommandDef{Cmd::Wait, "wait", "T", false, true},
+	CommandDef{Cmd::Walk, "walk", "forward|back|left|right M", false, true},
+	CommandDef{Cmd::Turn, "turn", "left|right DEG", false, true},
+	CommandDef{Cmd::Hold, "hold", "KEY T", false, true},
+	CommandDef{Cmd::Key, "key", "KEY", false, true},
+	CommandDef{Cmd::Type, "type", "TEXT", false, true},
+	CommandDef{Cmd::Click, "click", "X Y [right]", false, true},
+	CommandDef{Cmd::Drag, "drag", "X1 Y1 X2 Y2", false, true},
+	CommandDef{Cmd::Use, "use", "", false, true},
+	CommandDef{Cmd::Shot, "shot", "NAME", false, true},
+	CommandDef{Cmd::Expect, "expect", "FIELD [N] OP VALUE", false, true},
+};
+
+constexpr std::array FIELDS = {
+	FieldDef{Field::X, "x", false, false, "the party's x, metres from the west edge"},
+	FieldDef{Field::Y, "y", false, false, "the height of its feet"},
+	FieldDef{Field::Z, "z", false, false, "its z, metres from the north edge"},
+	FieldDef{Field::Yaw, "yaw", false, false, "the way it looks, 0 to 360 (0 north, 90 west)"},
+	FieldDef{Field::Pitch, "pitch", false, false, "up (above 0) or down"},
+	FieldDef{Field::Grounded, "grounded", false, false, "1 on the ground, 0 in the air"},
+	FieldDef{Field::Selected, "selected", false, false, "the selected character, 1 to 4 (0: none)"},
+	FieldDef{Field::Character, "character", false, false, "whose screen is open, 1 to 4 (0: none)"},
+	FieldDef{Field::Spellbook, "spellbook", false, false, "1 while the spellbook is open"},
+	FieldDef{Field::Screen, "screen", false, true, "what shows: create, game, character, spellbook, building, travel"},
+	FieldDef{Field::Map, "map", false, true, "the map the party is on (its folder's name)"},
+	FieldDef{Field::Hp, "hp", true, false, "character N's health"},
+	FieldDef{Field::Mana, "mana", true, false, "character N's mana"},
+	FieldDef{Field::Items, "items", true, false, "the items in character N's grid"},
+	FieldDef{Field::Worn, "worn", true, false, "the items on character N's doll"},
+	FieldDef{Field::Gold, "gold", false, false, "the party's gold"},
+};
+
+constexpr std::array OPS = {
+	std::pair{Op::Lt, "<"},
+	std::pair{Op::Le, "<="},
+	std::pair{Op::Eq, "=="},
+	std::pair{Op::Ne, "!="},
+	std::pair{Op::Ge, ">="},
+	std::pair{Op::Gt, ">"},
+};
+
+std::vector<std::string> split(std::string_view text) {
+	std::vector<std::string> words;
+	for (auto word : text | std::views::split(' ')) {
+		std::string_view w(word.begin(), word.end());
+		if (!w.empty())
+			words.emplace_back(w);
+	}
+	return words;
+}
+
+// The whole of `text` as a T; none when any of it is not.
+template <typename T> std::optional<T> whole(std::string_view text) {
+	const std::string own(text);
+	T out{};
+	const char* end = own.c_str() + own.size();
+	const auto [ptr, ec] = std::from_chars(own.c_str(), end, out);
+	if (ec != std::errc{} || ptr != end)
+		return std::nullopt;
+	return out;
+}
+
+std::optional<float> number(std::string_view text) {
+	const std::optional<float> n = whole<float>(text);
+	return n && std::isfinite(*n) ? n : std::nullopt;
+}
+
+std::optional<int> member(std::string_view text) {
+	const std::optional<int> n = whole<int>(text);
+	if (!n || *n < 1 || *n > PARTY)
+		return std::nullopt;
+	return *n - 1;
+}
+
+bool oneOf(std::string_view word, std::initializer_list<std::string_view> words) {
+	return std::ranges::find(words, word) != words.end();
+}
+
+// Reads `count` numbers from words[from] on into out; false on a missing or bad one.
+bool numbers(const std::vector<std::string>& words, size_t from, std::initializer_list<float*> out) {
+	size_t i = from;
+	for (float* o : out) {
+		if (i >= words.size())
+			return false;
+		const std::optional<float> n = number(words[i++]);
+		if (!n)
+			return false;
+		*o = *n;
+	}
+	return true;
+}
+
+// expect FIELD [N] OP VALUE; the reason it is wrong, empty when right.
+std::string parseExpect(Command& c) {
+	const std::vector<std::string>& w = c.words;
+	if (w.empty())
+		return "a field";
+	const auto* def = std::ranges::find(FIELDS, std::string_view(w[0]), &FieldDef::name);
+	if (def == FIELDS.end())
+		return "unknown field '" + w[0] + "'";
+	c.field = def->field;
+	size_t i = 1;
+	if (def->member) {
+		const std::optional<int> m = i < w.size() ? member(w[i]) : std::nullopt;
+		if (!m)
+			return std::string(def->name) + " takes a character's number, 1 to 4";
+		c.member = *m;
+		i++;
+	}
+	if (i + 2 != w.size())
+		return "FIELD [N] OP VALUE";
+	const auto* op = std::ranges::find(OPS, std::string_view(w[i]), &std::pair<Op, const char*>::second);
+	if (op == OPS.end())
+		return "unknown operator '" + w[i] + "' (< <= == != >= >)";
+	c.op = op->first;
+	if (def->text) {
+		if (c.op != Op::Eq && c.op != Op::Ne)
+			return std::string(def->name) + " is text: == or != only";
+		c.value = w[i + 1];
+		return {};
+	}
+	const std::optional<float> n = number(w[i + 1]);
+	if (!n)
+		return "not a number: " + w[i + 1];
+	c.a = *n;
+	return {};
+}
+
+std::string parseSetupArgs(Command& c) {
+	const std::vector<std::string>& w = c.words;
+	switch (c.cmd) {
+	case Cmd::Map:
+	case Cmd::Entrance:
+		if (w.size() != 1)
+			return "one word";
+		c.word = w[0];
+		return {};
+	case Cmd::At:
+		return w.size() == 2 && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Z in metres";
+	case Cmd::Party:
+		if (w.size() != 1 || !oneOf(w[0], {"default", "create"}))
+			return "default or create";
+		c.word = w[0];
+		return {};
+	case Cmd::Give:
+	case Cmd::Skill:
+	case Cmd::Character: {
+		const size_t want = c.cmd == Cmd::Give ? 2 : c.cmd == Cmd::Skill ? 3 : 1;
+		const std::optional<int> m = w.empty() ? std::nullopt : member(w[0]);
+		if (w.size() != want || !m)
+			return "a character's number (1 to 4) first";
+		c.member = *m;
+		return {};
+	}
+	case Cmd::Size: {
+		const size_t x = w.size() == 1 ? w[0].find('x') : std::string::npos;
+		if (x == std::string::npos)
+			return "WxH, as 1280x720";
+		const std::optional<float> width = number(std::string_view(w[0]).substr(0, x));
+		const std::optional<float> height = number(std::string_view(w[0]).substr(x + 1));
+		if (!width || !height || *width < 1.f || *height < 1.f)
+			return "WxH, as 1280x720";
+		c.a = *width;
+		c.b = *height;
+		return {};
+	}
+	default:
+		return "not a setup command";
+	}
+}
+
+std::string parseRunArgs(Command& c) {
+	const std::vector<std::string>& w = c.words;
+	switch (c.cmd) {
+	case Cmd::Face:
+	case Cmd::Look:
+		return w.size() == 1 && numbers(w, 0, {&c.a}) ? "" : "DEG";
+	case Cmd::Wait: {
+		const std::optional<int> t = w.size() == 1 ? parseDuration(w[0]) : std::nullopt;
+		if (!t)
+			return "T: ticks, 500ms or 2s";
+		c.ticks = *t;
+		return {};
+	}
+	case Cmd::Walk:
+		if (w.size() != 2 || !oneOf(w[0], {"forward", "back", "left", "right"}) || !numbers(w, 1, {&c.a}) || c.a <= 0.f)
+			return "forward|back|left|right and the metres (above 0)";
+		c.word = w[0];
+		return {};
+	case Cmd::Turn:
+		if (w.size() != 2 || !oneOf(w[0], {"left", "right"}) || !numbers(w, 1, {&c.a}))
+			return "left|right DEG";
+		c.word = w[0];
+		return {};
+	case Cmd::Hold: {
+		const std::optional<int> t = w.size() == 2 ? parseDuration(w[1]) : std::nullopt;
+		if (!t)
+			return "KEY T: a key's name and ticks, 500ms or 2s";
+		c.word = w[0];
+		c.ticks = *t;
+		return {};
+	}
+	case Cmd::Key:
+	case Cmd::Shot:
+		if (w.size() != 1)
+			return "one word";
+		c.word = w[0];
+		if (c.cmd == Cmd::Shot && !std::ranges::all_of(c.word, [](char ch) {
+				return std::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '-' || ch == '_';
+			}))
+			return "a file name: letters, digits, - and _";
+		return {};
+	case Cmd::Type: {
+		const size_t at = c.text.find(' ');
+		if (at == std::string::npos)
+			return "the text to type";
+		c.word = c.text.substr(at + 1);
+		return {};
+	}
+	case Cmd::Click:
+		c.right = w.size() == 3 && w[2] == "right";
+		return (w.size() == 2 || c.right) && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Y [right]: percent of the window";
+	case Cmd::Drag:
+		return w.size() == 4 && numbers(w, 0, {&c.a, &c.b, &c.c, &c.d}) ? "" : "X1 Y1 X2 Y2: percent of the window";
+	case Cmd::Use:
+		return w.empty() ? "" : "no arguments";
+	case Cmd::Expect:
+		return parseExpect(c);
+	default:
+		return parseSetupArgs(c);
+	}
+}
+
+std::string_view trim(std::string_view s) {
+	while (!s.empty() && (s.front() == ' ' || s.front() == '\t'))
+		s.remove_prefix(1);
+	while (!s.empty() && (s.back() == ' ' || s.back() == '\t' || s.back() == '\r'))
+		s.remove_suffix(1);
+	return s;
+}
+
+} // namespace
+
+std::span<const CommandDef> commandDefs() { return COMMANDS; }
+std::span<const FieldDef> fieldDefs() { return FIELDS; }
+
+std::optional<int> parseDuration(std::string_view text) {
+	int scale = 0; // ms per unit; 0: ticks
+	if (text.ends_with("ms")) {
+		scale = 1;
+		text.remove_suffix(2);
+	} else if (text.ends_with("s")) {
+		scale = 1000;
+		text.remove_suffix(1);
+	}
+	const std::optional<float> n = number(text);
+	if (!n || *n < 0.f)
+		return std::nullopt;
+	if (scale == 0)
+		return std::floor(*n) == *n ? std::optional<int>(static_cast<int>(*n)) : std::nullopt;
+	return static_cast<int>(std::ceil(*n * static_cast<float>(scale) / static_cast<float>(TICK_MS)));
+}
+
+bool compare(float actual, Op op, float expected) {
+	switch (op) {
+	case Op::Lt:
+		return actual < expected;
+	case Op::Le:
+		return actual <= expected;
+	case Op::Eq:
+		return actual == expected;
+	case Op::Ne:
+		return actual != expected;
+	case Op::Ge:
+		return actual >= expected;
+	case Op::Gt:
+		return actual > expected;
+	}
+	return false;
+}
+
+const char* opName(Op op) { return std::ranges::find(OPS, op, &std::pair<Op, const char*>::first)->second; }
+
+std::optional<Script> parse(std::string_view text, std::vector<std::string>& errors) {
+	Script s;
+	const size_t before = errors.size();
+	bool running = false; // a run command came: no more setup
+	int line = 0;
+	for (auto part : text | std::views::split('\n')) {
+		line++;
+		std::string_view l(part.begin(), part.end());
+		if (const size_t hash = l.find('#'); hash != std::string_view::npos)
+			l = l.substr(0, hash);
+		std::string clean(trim(l));
+		std::ranges::replace(clean, '\t', ' ');
+		if (clean.empty())
+			continue;
+		std::vector<std::string> words = split(clean);
+		const auto* def = std::ranges::find(COMMANDS, std::string_view(words[0]), &CommandDef::name);
+		if (def == COMMANDS.end()) {
+			errors.push_back(std::format("line {}: unknown command '{}'", line, words[0]));
+			continue;
+		}
+		if (!def->run && running) {
+			errors.push_back(
+				std::format("line {}: {} is a setup command: before the first run command", line, def->name)
+			);
+			continue;
+		}
+		Command c{def->cmd, line, clean, {words.begin() + 1, words.end()}};
+		if (const std::string why = def->run ? parseRunArgs(c) : parseSetupArgs(c); !why.empty()) {
+			errors.push_back(std::format("line {}: {} {}: {}", line, def->name, def->usage, why));
+			continue;
+		}
+		if (!def->setup && !running) {
+			running = true;
+			s.setupEnd = s.commands.size();
+		}
+		s.commands.push_back(std::move(c));
+	}
+	if (!running)
+		s.setupEnd = s.commands.size();
+	if (errors.size() > before)
+		return std::nullopt;
+	return s;
+}
+
+} // namespace script

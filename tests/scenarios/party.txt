@@ -1,0 +1,21 @@
+# The party (plan scenario-runner): the creation screen by a key, a given item, the character screen by a click, a drag.
+party create
+give 2 dagger
+size 1280x720
+wait 2
+expect screen == create
+shot create
+key Return
+wait 2
+expect screen == game
+expect selected == 1
+expect items 2 == 5
+expect hp 1 > 0
+click 26 90
+wait 1
+expect screen == character
+shot darius
+drag 44.5 25 17 35
+wait 1
+expect worn 1 == 1
+expect items 1 == 3

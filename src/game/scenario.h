@@ -1,0 +1,74 @@
+#ifndef SCENARIO_H
+#define SCENARIO_H
+
+// The scenario runner (plan scenario-runner): `bin/game SCRIPT.txt` plays a script (src/core/scenario_script.h) on
+// the virtual clock, a frame a tick, and exits with its result (0 passed, 1 failed, 2 a bad script); `bin/game --play
+// SCRIPT` runs only its setup, then the user plays. Commands, fields and output: docs/testing.md.
+//
+// main.cpp folds the setup into its command line (setup()), gives the items (giveItems), then calls per frame:
+// beforeEvents (the due commands), ignored (the user's own input in a run), keyboard (the keys a run holds) and
+// afterDraw (a shot; true once the script is over); finish at the end.
+
+#include "../rules/character.h"
+#include "../world/movement.h"
+#include "../world/tables.h"
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_video.h>
+#include <array>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace Scenario {
+
+enum class Mode : std::uint8_t { Off, Run, Play };
+
+// What the setup asks for (the setup commands), as main's command line has it.
+struct Setup {
+	std::optional<std::string> map; // a folder
+	std::optional<float> atX, atZ, yawDeg, pitchDeg;
+	std::string entrance;
+	std::optional<bool> create; // party create (true) or default (false)
+	int character = -1; // its screen open at the start, 0 to 3
+	std::vector<std::array<std::string, 3>> skills; // skill N SKILL RANK, as written
+	std::optional<std::pair<int, int>> size;
+};
+
+// Reads and parses the script; false (the errors printed) on a bad one. Run mode starts the virtual clock.
+bool load(const std::string& path, Mode mode);
+[[nodiscard]] Mode mode();
+[[nodiscard]] bool running(); // a run, not the plain game or a play
+[[nodiscard]] const Setup& setup();
+// The setup's `give` lines: each item into its character's grid at its first free cell; an unknown item or one
+// without room is an error ("SCRIPT line N: ...").
+void giveItems(const Tables& tables, Party& party, std::vector<std::string>& errors);
+
+// The game as the runner reads and drives it this frame. On the creation screen only window and screen are set.
+struct View {
+	SDL_Window* window = nullptr;
+	Body* body = nullptr;
+	float* yawDeg = nullptr;
+	float* pitchDeg = nullptr;
+	const Party* party = nullptr;
+	int selected = -1; // 0 to 3
+	int character = -1; // whose screen is open, -1 none
+	bool spellbook = false;
+	std::string screen; // create, game, character, spellbook, building, travel
+	std::string map;
+};
+
+// Before the frame's events: the clock a tick on, then the due commands (a key or a click is pushed as an event).
+void beforeEvents(const View& view);
+// In a run: the user's own keys and mouse (not the script's) are ignored.
+[[nodiscard]] bool ignored(const SDL_Event& event);
+// The keys held: the script's in a run, else `real`.
+[[nodiscard]] const bool* keyboard(const bool* real);
+// After the frame is drawn, before the swap: a pending shot written. True once the run is over: end the game.
+bool afterDraw(int width, int height);
+// At the end of the game: in a run its result printed (and in tests/out/<name>/result.txt) and its exit code;
+// `status` else.
+int finish(int status);
+
+} // namespace Scenario
+
+#endif

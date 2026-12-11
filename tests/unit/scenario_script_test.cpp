@@ -1,0 +1,165 @@
+// The scenario script's parser (plan scenario-runner): the setup and the run, every command's arguments, the errors
+// with their line, and docs/testing.md listing every command and field.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/scenario_script.h"
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+using script::Cmd;
+using script::Field;
+using script::Op;
+
+namespace {
+
+// The script of `text`, which must parse.
+script::Script good(const std::string& text) {
+	std::vector<std::string> errors;
+	std::optional<script::Script> s = script::parse(text, errors);
+	CHECK(errors.empty());
+	if (!errors.empty())
+		MESSAGE(errors.front());
+	REQUIRE(s.has_value());
+	return *s;
+}
+
+// The first error of `text`, which must not parse.
+std::string bad(const std::string& text) {
+	std::vector<std::string> errors;
+	const std::optional<script::Script> s = script::parse(text, errors);
+	CHECK_FALSE(s.has_value());
+	REQUIRE_FALSE(errors.empty());
+	return errors.front();
+}
+
+} // namespace
+
+TEST_CASE("Scenario script: an example of every command, the setup before the run") {
+	const script::Script s = good(
+		"# a comment line\n"
+		"map test-region\n"
+		"at 118 222   # a trailing comment\n"
+		"entrance south\n"
+		"party create\n"
+		"give 2 ring_gem+of_might=3\n"
+		"skill 1 plate expert\n"
+		"character 4\n"
+		"size 800x600\n"
+		"face 90\n"
+		"look -10\n"
+		"\n"
+		"wait 30\n"
+		"walk forward 2.5\n"
+		"turn right 45\n"
+		"face 180\n"
+		"hold Left 500ms\n"
+		"key Escape\n"
+		"type Ruta Two\n"
+		"click 26 90 right\n"
+		"drag 44.5 25 17 35\n"
+		"use\n"
+		"shot after-door_1\n"
+		"expect hp 1 >= 10\n"
+		"expect screen == game\n"
+	);
+	REQUIRE(s.commands.size() == 23);
+	CHECK(s.setupEnd == 10);
+	const auto& c = s.commands;
+	CHECK(c[0].cmd == Cmd::Map);
+	CHECK(c[0].word == "test-region");
+	CHECK(c[0].line == 2);
+	CHECK(c[1].a == 118.f);
+	CHECK(c[1].b == 222.f);
+	CHECK(c[1].text == "at 118 222");
+	CHECK(c[3].word == "create");
+	CHECK(c[4].member == 1);
+	CHECK(c[4].words[1] == "ring_gem+of_might=3");
+	CHECK(c[5].words == std::vector<std::string>{"1", "plate", "expert"});
+	CHECK(c[6].member == 3);
+	CHECK(c[7].a == 800.f);
+	CHECK(c[7].b == 600.f);
+	CHECK(c[9].a == -10.f);
+	CHECK(c[10].ticks == 30);
+	CHECK(c[11].word == "forward");
+	CHECK(c[11].a == 2.5f);
+	CHECK(c[12].word == "right");
+	CHECK(c[13].cmd == Cmd::Face); // in the run too
+	CHECK(c[14].word == "Left");
+	CHECK(c[14].ticks == 32); // 500 ms at 16 ms a tick, rounded up
+	CHECK(c[15].word == "Escape");
+	CHECK(c[16].word == "Ruta Two");
+	CHECK(c[17].right);
+	CHECK(c[18].d == 35.f);
+	CHECK(c[19].cmd == Cmd::Use);
+	CHECK(c[20].word == "after-door_1");
+	CHECK(c[21].field == Field::Hp);
+	CHECK(c[21].member == 0);
+	CHECK(c[21].op == Op::Ge);
+	CHECK(c[21].a == 10.f);
+	CHECK(c[22].field == Field::Screen);
+	CHECK(c[22].value == "game");
+}
+
+TEST_CASE("Scenario script: a script of setup only is all setup") {
+	const script::Script s = good("map test-north\nface 0\n");
+	CHECK(s.setupEnd == 2);
+	CHECK(good("").commands.empty());
+}
+
+TEST_CASE("Scenario script: the errors name the line and the usage") {
+	CHECK(bad("wait 1\nmap test-region\n") == "line 2: map is a setup command: before the first run command");
+	CHECK(bad("\n\njump\n") == "line 3: unknown command 'jump'");
+	CHECK(bad("walk up 3\n").starts_with("line 1: walk forward|back|left|right M: "));
+	CHECK(bad("walk forward 0\n").starts_with("line 1: walk"));
+	CHECK(bad("give 5 sword\n").starts_with("line 1: give N ITEM: a character's number"));
+	CHECK(bad("party none\n").starts_with("line 1: party default|create"));
+	CHECK(bad("size 800\n").starts_with("line 1: size WxH"));
+	CHECK(bad("at 1\n").starts_with("line 1: at X Z"));
+	CHECK(bad("wait 1.5\n").starts_with("line 1: wait T"));
+	CHECK(bad("click 1\n").starts_with("line 1: click"));
+	CHECK(bad("shot a/b\n").find("a file name") != std::string::npos);
+	CHECK(bad("use now\n").find("no arguments") != std::string::npos);
+	CHECK(bad("expect speed == 1\n").find("unknown field 'speed'") != std::string::npos);
+	CHECK(bad("expect hp == 1\n").find("hp takes a character's number") != std::string::npos);
+	CHECK(bad("expect x ~ 1\n").find("unknown operator '~'") != std::string::npos);
+	CHECK(bad("expect map < a\n").find("map is text") != std::string::npos);
+	CHECK(bad("expect x == a\n").find("not a number: a") != std::string::npos);
+	std::vector<std::string> errors;
+	CHECK_FALSE(script::parse("jump\nwait x\nwait 1\n", errors).has_value());
+	CHECK(errors.size() == 2); // every bad line, not only the first
+}
+
+TEST_CASE("Scenario script: durations and comparisons") {
+	CHECK(script::parseDuration("0") == 0);
+	CHECK(script::parseDuration("7") == 7);
+	CHECK(script::parseDuration("2s") == 125);
+	CHECK(script::parseDuration("16ms") == 1);
+	CHECK(script::parseDuration("17ms") == 2);
+	CHECK_FALSE(script::parseDuration("-1").has_value());
+	CHECK_FALSE(script::parseDuration("1.5").has_value());
+	CHECK_FALSE(script::parseDuration("s").has_value());
+	CHECK(script::compare(1.f, Op::Lt, 2.f));
+	CHECK(script::compare(2.f, Op::Le, 2.f));
+	CHECK(script::compare(2.f, Op::Eq, 2.f));
+	CHECK(script::compare(1.f, Op::Ne, 2.f));
+	CHECK(script::compare(2.f, Op::Ge, 2.f));
+	CHECK_FALSE(script::compare(2.f, Op::Gt, 2.f));
+	CHECK(std::string(script::opName(Op::Ge)) == ">=");
+}
+
+TEST_CASE("Scenario script: docs/testing.md lists every command and every field") {
+	std::ifstream in("docs/testing.md");
+	REQUIRE(in.good());
+	std::stringstream text;
+	text << in.rdbuf();
+	const std::string doc = text.str();
+	for (const script::CommandDef& c : script::commandDefs()) {
+		INFO(c.name);
+		CHECK(doc.find(std::string("| `") + c.name) != std::string::npos);
+	}
+	for (const script::FieldDef& f : script::fieldDefs()) {
+		INFO(f.name);
+		CHECK(doc.find(std::string("| `") + f.name + "`") != std::string::npos);
+	}
+}

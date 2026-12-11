@@ -6,10 +6,12 @@
 // Usage: bin/game [--map content/maps/NAME] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
 //                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME] [--character N]
 //                 [--skill N SKILL RANK]... [--hurt N HP]... [--condition N CONDITION]... [--create] [--quick]
-//                 [--without ITEM]...
+//                 [--without ITEM]... [--play SCRIPT] [SCRIPT.txt]
 // Plain bin/game (with --size, --ui-skin, --no-sound, --frames at most) starts on the party creation screen (plan
 // party-create); any other flag starts in the game with the default party.
 //   --create         the creation screen first even so (with --shot: a shot of it)
+//   SCRIPT.txt       runs a scenario script headless on the virtual clock, exits with its result; --play SCRIPT runs
+//                    its setup only, then you play (plan scenario-runner, src/game/scenario.h, docs/testing.md)
 //   --quick          no creation screen: the default party
 //   --map DIR        the map to show (default content/maps/test-region): a region (DIR/region.map) or an indoor map
 //                    (DIR/indoor.map); its errors are printed and the game ends
@@ -51,6 +53,7 @@
 #include "link_screens.h"
 #include "party_create_view.h"
 #include "party_hud.h"
+#include "scenario.h"
 #include "terrain_view.h"
 #include "../core/logger.h"
 #include "../core/paths.h"
@@ -493,6 +496,8 @@ struct Options {
 	std::vector<std::string> without; // --without: items taken from the party at the start
 	int shotFrames = 3;
 	int width = 1280, height = 720;
+	std::string script; // a scenario script (plan scenario-runner): run, or with --play its setup only
+	bool play = false;
 };
 
 bool parseNumber(const char* text, float& out) {
@@ -566,7 +571,11 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			(option == "--create" ? o.create : o.quick) = true;
 			continue;
 		}
-		const int values = option == "--skill"												   ? 3
+		if (option.ends_with(".txt")) { // a scenario run (plan scenario-runner)
+			o.script = Paths::fromLaunchDir(option);
+			continue;
+		}
+				const int values = option == "--skill"												   ? 3
 						   : option == "--at" || option == "--hurt" || option == "--condition" ? 2
 																							   : 1;
 		if (i + values >= argc) {
@@ -616,7 +625,10 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			o.entrance = value;
 		else if (option == "--without")
 			o.without.emplace_back(value);
-		else if (option == "--ui-skin") {
+		else if (option == "--play") {
+			o.script = Paths::fromLaunchDir(value);
+			o.play = true;
+		} else if (option == "--ui-skin") {
 			if (!std::filesystem::is_directory(MEDIA_DIR "textures/ui/" + std::string(value))) {
 				std::println(stderr, "No UI skin {}: no directory media/textures/ui/{}", value, value);
 				return false;
@@ -636,6 +648,32 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			return false;
 		}
 	}
+	return true;
+}
+
+// A scenario script's setup on the command line (plan scenario-runner): its map, start, party, skills; a run is
+// silent and starts in the game unless it asks for the creation screen. False (the errors printed) on a bad script.
+bool ApplyScript(Options& o) {
+	if (!Scenario::load(o.script, o.play ? Scenario::Mode::Play : Scenario::Mode::Run))
+		return false;
+	const Scenario::Setup& s = Scenario::setup();
+	o.map = s.map.value_or(o.map);
+	o.atX = s.atX ? s.atX : o.atX;
+	o.atZ = s.atZ ? s.atZ : o.atZ;
+	o.yawDeg = s.yawDeg ? s.yawDeg : o.yawDeg;
+	o.pitchDeg = s.pitchDeg.value_or(o.pitchDeg);
+	o.entrance = s.entrance.empty() ? o.entrance : s.entrance;
+	o.character = s.character >= 0 ? s.character : o.character;
+	if (s.size) {
+		o.width = s.size->first;
+		o.height = s.size->second;
+	}
+	o.create = s.create.value_or(o.create);
+	o.quick = !o.create;
+	o.sound = o.sound && o.play;
+	for (const auto& [member, skill, rank] : s.skills)
+		if (!parseSkillGift(member.c_str(), skill.c_str(), rank.c_str(), o))
+			return false;
 	return true;
 }
 
@@ -665,10 +703,13 @@ std::optional<Party> CreateParty(GlWindow& window, const PartyTables& tables, co
 		return partyCreation(row != nullptr ? static_cast<int>(row->pickSkills.size()) : 0);
 	};
 	while (!party) {
+		Scenario::beforeEvents({.window = window.window, .screen = "create"});
 		SDL_Event event;
 		while (SDL_PollEvent(&event) && !party) {
 			const bool keyDown = event.type == SDL_EVENT_KEY_DOWN;
 			const SDL_Scancode key = event.key.scancode;
+			if (Scenario::ignored(event))
+				continue;
 			if (event.type == SDL_EVENT_QUIT)
 				return std::nullopt;
 			if (event.type == SDL_EVENT_TEXT_INPUT && creation.editingName)
@@ -715,6 +756,8 @@ std::optional<Party> CreateParty(GlWindow& window, const PartyTables& tables, co
 			status = ok ? 0 : 1;
 			return std::nullopt;
 		}
+		if (Scenario::afterDraw(w, h))
+			return std::nullopt;
 		window.swap();
 	}
 	if (typing)
@@ -937,6 +980,8 @@ int main(int argc, char* argv[]) {
 	Options o;
 	if (!ParseOptions(argc, argv, o))
 		return 1;
+	if (!o.script.empty() && !ApplyScript(o))
+		return 2;
 	// The tables first (plan data-tables): the game refuses to start on any error in them, printing them all.
 	std::vector<std::string> errors;
 	const std::optional<Tables> loaded = loadTables(TABLES_DIR, errors);
@@ -955,6 +1000,7 @@ int main(int argc, char* argv[]) {
 		giveStartingItems(tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
 		for (const Options::SkillGift& g : o.skills)
 			giveSkill(*partyTables, party.members[static_cast<size_t>(g.member)], g.skill, g.rank);
+		Scenario::giveItems(tables, party, errors);
 		for (const std::string& item : o.without)
 			takeAway(party, item);
 		for (const Options::MemberValue& c : o.conditions)
@@ -983,7 +1029,7 @@ int main(int argc, char* argv[]) {
 	if (!start)
 		return 1;
 
-	if (!o.shotPath.empty()) {
+	if (!o.shotPath.empty() || Scenario::running()) {
 		setenv("SDL_VIDEO_DRIVER", "x11", 0); // a headless run: on xvfb-run's display, not on a Wayland desktop
 		o.sound = false;
 	}
@@ -1010,7 +1056,7 @@ int main(int argc, char* argv[]) {
 			ui::releaseTextures();
 			window.close();
 			SDL_Quit();
-			return status;
+			return Scenario::finish(status);
 		}
 		party = std::move(*made);
 		fitOut();
@@ -1093,10 +1139,32 @@ int main(int argc, char* argv[]) {
 	int frame = 0;
 	int last = GameClock::now();
 	int status = 0;
+	// What the scenario runner reads and drives (plan scenario-runner).
+	auto scenarioView = [&] {
+		const char* shown = links->open() ? (links->travelPrompt() ? "travel" : "building")
+							: screen >= 0 ? "character"
+							: spellbook	  ? "spellbook"
+										  : "game";
+		return Scenario::View{
+			window.window,
+			&cam.body,
+			&cam.yawDeg,
+			&cam.pitchDeg,
+			&party,
+			selected,
+			screen,
+			spellbook,
+			shown,
+			mapName(mapDir)
+		};
+	};
 	while (running) {
+		Scenario::beforeEvents(scenarioView());
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) {
 			const bool keyDown = event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat;
+			if (Scenario::ignored(event))
+				continue;
 			if (event.type == SDL_EVENT_QUIT)
 				running = false;
 			else if (links->open()) { // a building's screen or the travel prompt takes the keys and clicks
@@ -1235,7 +1303,7 @@ int main(int argc, char* argv[]) {
 		const int now = GameClock::now();
 		const float seconds = static_cast<float>(now - last) / 1000.f;
 		if (!spellbook && screen < 0 && !links->open()) // a screen holds the party still
-			Move(*world, tables, cam, *sounds, SDL_GetKeyboardState(nullptr), seconds);
+			Move(*world, tables, cam, *sounds, Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
 		last = now;
 		if (indoors != nullptr) { // the doors and lifts (plan map-movers), the party on them
 			const MapMovers::Update moved = indoors->movers->update(
@@ -1320,6 +1388,8 @@ int main(int argc, char* argv[]) {
 			status = ok ? 0 : 1;
 			break;
 		}
+		if (Scenario::afterDraw(w, h))
+			break;
 		window.swap();
 	}
 	scene = Scene{};
@@ -1332,5 +1402,5 @@ int main(int argc, char* argv[]) {
 	world.reset(); // its GL buffers before the context goes
 	window.close();
 	SDL_Quit();
-	return status;
+	return Scenario::finish(status);
 }

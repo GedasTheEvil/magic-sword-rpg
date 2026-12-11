@@ -130,3 +130,6 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | load gate | | the job cap and resource floors every compile, link and tidy goes through | `tools/load_gate.sh` |
 | map check | | `bin/mapcheck`: every map playable, the body moved by the movement itself from every arrival; errors and warnings fail `make check` (plan map-check, design.md Maps, Checks) | `checkMap`, `world/map_check.h`, `tools/mapcheck/` |
 | way out | | for the map check: a place the party leaves a map from (an exit, a map door, an edge with a neighbour) or a region's start; a place reached with no way back to one is an error, reported at the one-way drop, slope or jump into it | `reportTraps` |
+| scenario | | a script that drives the game on the virtual clock: setup commands, then run commands, shots and `expect` checks; `tests/scenarios/<name>.txt`, run by `make test` ([testing.md](testing.md#scenario-tests)) | `script::parse`, `src/game/scenario.h`, `tools/run_scenarios.sh` |
+| play script | | a plan's play-test start, setup commands only, `tests/play/<slug>.txt`, played with `bin/game --play` ([testing.md](testing.md#play-scripts)) | `Scenario::Mode::Play`, `tools/plan.py` |
+| setup command | | a scenario line that starts the game where the script wants it (`map`, `at`, `party`, `give`, ...), before the first run command | `script::CommandDef` |

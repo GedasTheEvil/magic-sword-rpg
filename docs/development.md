@@ -25,6 +25,7 @@ viewer move there themselves (the parent of `bin/`), so `bin/game` also starts f
   `make -j1` builds serially). Game: `./Play` (or `bin/game` from the repo root).
 * ccache is used in front of the compiler when installed; `make NO_CCACHE=1` opts out.
 * `make shot`: the game's first frames, headless, to `tests/out/shot.png` ([testing.md](testing.md#headless-shots)).
+* `make test [SCENARIO=...]`: the unit tests, then the scenario scripts ([testing.md](testing.md#scenario-tests)).
 * Model viewer: `make model-viewer`, `make run-model-viewer ARGS="media/models/monsters/anubis.md3"`
   ([modeling.md](modeling.md#tools)).
 * Version: `.version` in the repo root, [pride versioning](https://pridever.org/) `PROUD.DEFAULT.SHAME`: PROUD for a

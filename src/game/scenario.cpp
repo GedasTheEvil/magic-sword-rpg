@@ -1,0 +1,497 @@
+// The scenario runner (plan scenario-runner), ported from dungeon-crawl's src/test/scenario.cpp: the same result
+// lines and exit codes, this game's commands.
+#include "scenario.h"
+#include "../core/logger.h"
+#include "../core/paths.h"
+#include "../core/scenario_script.h"
+#include "../core/timer.h"
+#include "../render/gl/gl_includes.h"
+#include "../rules/inventory.h"
+#include "../rules/item.h"
+#include "../../external/stb/stb_image_write.h"
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_timer.h>
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <deque>
+#include <filesystem>
+#include <format>
+#include <fstream>
+#include <print>
+#include <sstream>
+
+namespace {
+
+using script::Cmd;
+using script::Command;
+using script::Field;
+
+constexpr int MAX_TICKS = 10 * 60 * 1000 / script::TICK_MS; // 10 minutes of game time
+constexpr int WALK_STALL_TICKS = 30; // no movement this long: blocked
+constexpr float WALK_EPSILON = 0.001f;
+// The `which` of the events a script pushes: a run ignores the others (the user's).
+constexpr SDL_KeyboardID SCRIPT_KEYBOARD = 0x5C21;
+constexpr SDL_MouseID SCRIPT_MOUSE = 0x5C21;
+
+struct Walk {
+	bool started = false;
+	float startX = 0.f, startZ = 0.f, lastX = 0.f, lastZ = 0.f;
+	int stalled = 0, ticks = 0;
+};
+
+struct Runner {
+	Scenario::Mode mode = Scenario::Mode::Off;
+	std::string path, name, outDir;
+	script::Script script;
+	Scenario::Setup setup;
+	size_t next = 0;
+	int tick = 0;
+	int waitLeft = -1; // wait, hold: ticks still to go; -1 when none runs
+	Walk walk;
+	std::array<bool, SDL_SCANCODE_COUNT> keys{};
+	std::deque<std::string> typed; // a pushed text event points into these
+	std::string pendingShot;
+	int executed = 0;
+	std::vector<std::string> failures;
+	std::ofstream result;
+};
+
+Runner gRun;
+
+void report(const Command& c, bool ok, const std::string& detail) {
+	std::string line = std::format("tick {:05} L{} {} -> {}", gRun.tick, c.line, c.text, ok ? "OK" : "FAIL");
+	if (!detail.empty())
+		line += " (" + detail + ")";
+	gRun.result << line << '\n';
+	gRun.result.flush();
+	if (ok)
+		gRun.executed++;
+	else
+		gRun.failures.push_back(std::format("line {}: {}: {}", c.line, c.text, detail));
+}
+
+float normalDeg(float deg) {
+	const float d = std::fmod(deg, 360.f);
+	return d < 0.f ? d + 360.f : d;
+}
+
+std::string stateLine(const Scenario::View& v) {
+	if (v.body == nullptr)
+		return "screen=" + v.screen;
+	return std::format(
+		"x={:.3f} y={:.3f} z={:.3f} yaw={:.1f} screen={} map={}",
+		v.body->x,
+		v.body->feet,
+		v.body->z,
+		normalDeg(*v.yawDeg),
+		v.screen,
+		v.map
+	);
+}
+
+// The value of a number field now; none (the reason in `why`) when the game does not have it.
+std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::string& why) {
+	if (v.body == nullptr) {
+		why = "not in the game (screen=" + v.screen + ")";
+		return std::nullopt;
+	}
+	const Character& who = v.party->members[static_cast<size_t>(std::max(c.member, 0))]; // a member field's
+	switch (c.field) {
+	case Field::X:
+		return v.body->x;
+	case Field::Y:
+		return v.body->feet;
+	case Field::Z:
+		return v.body->z;
+	case Field::Yaw:
+		return normalDeg(*v.yawDeg);
+	case Field::Pitch:
+		return *v.pitchDeg;
+	case Field::Grounded:
+		return v.body->grounded ? 1.f : 0.f;
+	case Field::Selected:
+		return static_cast<float>(v.selected + 1);
+	case Field::Character:
+		return static_cast<float>(v.character + 1);
+	case Field::Spellbook:
+		return v.spellbook ? 1.f : 0.f;
+	case Field::Hp:
+		return static_cast<float>(who.health);
+	case Field::Mana:
+		return static_cast<float>(who.mana);
+	case Field::Items:
+		return static_cast<float>(who.inventory.items().size());
+	case Field::Worn:
+		return static_cast<float>(std::ranges::count_if(who.doll, [](const Item& i) { return !i.empty(); }));
+	case Field::Gold:
+		return static_cast<float>(v.party->gold);
+	case Field::Screen:
+	case Field::Map:
+		break;
+	}
+	why = "a text field";
+	return std::nullopt;
+}
+
+void expect(const Command& c, const Scenario::View& v) {
+	if (c.field == Field::Screen || c.field == Field::Map) {
+		const std::string& actual = c.field == Field::Screen ? v.screen : v.map;
+		report(c, (actual == c.value) == (c.op == script::Op::Eq), "actual " + actual);
+		return;
+	}
+	std::string why;
+	const std::optional<float> actual = fieldValue(c, v, why);
+	if (!actual)
+		report(c, false, why);
+	else
+		report(c, script::compare(*actual, c.op, c.a), std::format("actual {:.3f}", *actual));
+}
+
+void pushKey(SDL_Scancode key, bool down, const Scenario::View& v) {
+	SDL_Event e{};
+	e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+	e.key.timestamp = SDL_GetTicksNS();
+	e.key.windowID = SDL_GetWindowID(v.window);
+	e.key.which = SCRIPT_KEYBOARD;
+	e.key.scancode = key;
+	e.key.key = SDL_GetKeyFromScancode(key, SDL_KMOD_NONE, false);
+	e.key.down = down;
+	SDL_PushEvent(&e);
+}
+
+// A point given in percent of the window (0 0 its top left) in window points; the pointer moves there.
+SDL_FPoint pointAt(float px, float py, const Scenario::View& v) {
+	int w = 1, h = 1;
+	SDL_GetWindowSize(v.window, &w, &h);
+	const SDL_FPoint p{px / 100.f * static_cast<float>(w), py / 100.f * static_cast<float>(h)};
+	SDL_WarpMouseInWindow(v.window, p.x, p.y);
+	return p;
+}
+
+void pushButton(SDL_FPoint p, Uint8 button, bool down, const Scenario::View& v) {
+	SDL_Event e{};
+	e.type = down ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
+	e.button.timestamp = SDL_GetTicksNS();
+	e.button.windowID = SDL_GetWindowID(v.window);
+	e.button.which = SCRIPT_MOUSE;
+	e.button.button = button;
+	e.button.down = down;
+	e.button.clicks = 1;
+	e.button.x = p.x;
+	e.button.y = p.y;
+	SDL_PushEvent(&e);
+}
+
+void pushText(const std::string& text, const Scenario::View& v) {
+	gRun.typed.push_back(text);
+	SDL_Event e{};
+	e.type = SDL_EVENT_TEXT_INPUT;
+	e.text.timestamp = SDL_GetTicksNS();
+	e.text.windowID = SDL_GetWindowID(v.window);
+	e.text.text = gRun.typed.back().c_str();
+	SDL_PushEvent(&e);
+}
+
+SDL_Scancode walkKey(const std::string& way) {
+	return way == "forward" ? SDL_SCANCODE_W
+		   : way == "back"	? SDL_SCANCODE_S
+		   : way == "left"	? SDL_SCANCODE_Q
+							: SDL_SCANCODE_E;
+}
+
+// A walk's tick: the key held until the party is the metres away, or blocked. True when it is over.
+bool stepWalk(const Command& c, const Scenario::View& v) {
+	Walk& w = gRun.walk;
+	if (v.body == nullptr) {
+		report(c, false, "not in the game (screen=" + v.screen + ")");
+		return true;
+	}
+	const float x = v.body->x, z = v.body->z;
+	if (!w.started)
+		w = {true, x, z, x, z, 0, 0};
+	const float moved = std::hypot(x - w.startX, z - w.startZ);
+	w.stalled = std::hypot(x - w.lastX, z - w.lastZ) < WALK_EPSILON ? w.stalled + 1 : 0;
+	w.lastX = x;
+	w.lastZ = z;
+	const SDL_Scancode key = walkKey(c.word);
+	if (moved >= c.a || w.stalled >= WALK_STALL_TICKS) {
+		gRun.keys[key] = false;
+		w.started = false;
+		const bool ok = moved >= c.a;
+		report(c, ok, std::format("{}{} ticks, {:.2f} m, {}", ok ? "" : "blocked: ", w.ticks, moved, stateLine(v)));
+		return true;
+	}
+	gRun.keys[key] = true;
+	w.ticks++;
+	return false;
+}
+
+// Counts down a wait or a hold. True when it is over.
+bool stepTimed(const Command& c, const Scenario::View& v) {
+	const SDL_Scancode key = c.cmd == Cmd::Hold ? SDL_GetScancodeFromName(c.word.c_str()) : SDL_SCANCODE_UNKNOWN;
+	if (gRun.waitLeft < 0)
+		gRun.waitLeft = c.ticks;
+	if (gRun.waitLeft == 0) {
+		gRun.waitLeft = -1;
+		if (key != SDL_SCANCODE_UNKNOWN)
+			gRun.keys[key] = false;
+		report(c, true, c.cmd == Cmd::Hold ? stateLine(v) : "");
+		return true;
+	}
+	if (key != SDL_SCANCODE_UNKNOWN)
+		gRun.keys[key] = true;
+	gRun.waitLeft--;
+	return false;
+}
+
+// Runs one command this frame. True when it is over; `yield` set when the frame must handle it before the next one
+// (a pushed event, a shot).
+bool step(const Command& c, const Scenario::View& v, bool& yield) {
+	switch (c.cmd) {
+	case Cmd::Wait:
+	case Cmd::Hold:
+		return stepTimed(c, v);
+	case Cmd::Walk:
+		return stepWalk(c, v);
+	case Cmd::Face:
+	case Cmd::Look:
+	case Cmd::Turn: {
+		float* deg = c.cmd == Cmd::Look ? v.pitchDeg : v.yawDeg;
+		if (deg == nullptr) {
+			report(c, false, "not in the game (screen=" + v.screen + ")");
+			return true;
+		}
+		*deg = c.cmd != Cmd::Turn ? c.a : *deg + (c.word == "left" ? c.a : -c.a);
+		report(c, true, stateLine(v));
+		return true;
+	}
+	case Cmd::Key:
+	case Cmd::Use: {
+		const SDL_Scancode key = c.cmd == Cmd::Use ? SDL_SCANCODE_F : SDL_GetScancodeFromName(c.word.c_str());
+		pushKey(key, true, v);
+		pushKey(key, false, v);
+		report(c, true, "");
+		yield = true;
+		return true;
+	}
+	case Cmd::Type:
+		pushText(c.word, v);
+		report(c, true, "");
+		yield = true;
+		return true;
+	case Cmd::Click:
+	case Cmd::Drag: {
+		const Uint8 button = c.right ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT;
+		const SDL_FPoint from = pointAt(c.a, c.b, v);
+		pushButton(from, button, true, v);
+		pushButton(c.cmd == Cmd::Drag ? pointAt(c.c, c.d, v) : from, button, false, v);
+		report(c, true, "");
+		yield = true;
+		return true;
+	}
+	case Cmd::Shot:
+		gRun.pendingShot = gRun.outDir + "/" + c.word + ".png";
+		yield = true;
+		return true; // reported once written
+	case Cmd::Expect:
+		expect(c, v);
+		return true;
+	default: // a setup command: only before the run (parse)
+		return true;
+	}
+}
+
+bool writeShot(const std::string& path, int width, int height) {
+	std::vector<unsigned char> pixels(static_cast<size_t>(width) * static_cast<size_t>(height) * 3);
+	glPixelStorei(GL_PACK_ALIGNMENT, 1);
+	glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
+	stbi_flip_vertically_on_write(1);
+	return stbi_write_png(path.c_str(), width, height, 3, pixels.data(), width * 3) != 0;
+}
+
+// The setup commands as the command line has them.
+void foldSetup() {
+	Scenario::Setup& s = gRun.setup;
+	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
+		const Command& c = gRun.script.commands[i];
+		switch (c.cmd) {
+		case Cmd::Map:
+			s.map = c.word.find('/') == std::string::npos ? CONTENT_DIR "maps/" + c.word : Paths::fromLaunchDir(c.word);
+			break;
+		case Cmd::At:
+			s.atX = c.a;
+			s.atZ = c.b;
+			break;
+		case Cmd::Entrance:
+			s.entrance = c.word;
+			break;
+		case Cmd::Face:
+			s.yawDeg = c.a;
+			break;
+		case Cmd::Look:
+			s.pitchDeg = c.a;
+			break;
+		case Cmd::Party:
+			s.create = c.word == "create";
+			break;
+		case Cmd::Skill:
+			s.skills.push_back({c.words[0], c.words[1], c.words[2]});
+			break;
+		case Cmd::Character:
+			s.character = c.member;
+			break;
+		case Cmd::Size:
+			s.size = {static_cast<int>(c.a), static_cast<int>(c.b)};
+			break;
+		default: // give: giveItems
+			break;
+		}
+	}
+}
+
+// The keys the script names are SDL's: an unknown one is an error now, not a silent no-op in the run.
+bool checkKeys(std::vector<std::string>& errors) {
+	for (const Command& c : gRun.script.commands)
+		if ((c.cmd == Cmd::Key || c.cmd == Cmd::Hold) &&
+			SDL_GetScancodeFromName(c.word.c_str()) == SDL_SCANCODE_UNKNOWN)
+			errors.push_back(
+				std::format("line {}: no key '{}' (SDL's names: W, Escape, Return, Tab, 1, ...)", c.line, c.word)
+			);
+	return errors.empty();
+}
+
+} // namespace
+
+namespace Scenario {
+
+bool load(const std::string& path, Mode mode) {
+	std::ifstream in(path);
+	if (!in) {
+		std::println(stderr, "Cannot read the script {}", path);
+		return false;
+	}
+	std::stringstream text;
+	text << in.rdbuf();
+	std::vector<std::string> errors;
+	std::optional<script::Script> parsed = script::parse(text.str(), errors);
+	gRun.path = path;
+	if (parsed) {
+		gRun.script = std::move(*parsed);
+		checkKeys(errors);
+	}
+	if (!errors.empty()) {
+		for (const std::string& e : errors)
+			std::println(stderr, "{} {}", path, e);
+		return false;
+	}
+	gRun.mode = mode;
+	foldSetup();
+	if (mode != Mode::Run)
+		return true;
+	gRun.name = std::filesystem::path(path).stem().string();
+	gRun.outDir = "tests/out/" + gRun.name;
+	std::filesystem::create_directories(gRun.outDir);
+	gRun.result.open(gRun.outDir + "/result.txt", std::ios::trunc);
+	gRun.next = 0;
+	GameClock::resetVirtual(0);
+	LOG_INFO("scenario", "running " + path);
+	return true;
+}
+
+Mode mode() { return gRun.mode; }
+bool running() { return gRun.mode == Mode::Run; }
+const Setup& setup() { return gRun.setup; }
+
+void giveItems(const Tables& tables, Party& party, std::vector<std::string>& errors) {
+	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
+		const Command& c = gRun.script.commands[i];
+		if (c.cmd != Cmd::Give)
+			continue;
+		std::string why;
+		const std::optional<Item> item = parseItem(tables, c.words[1], why);
+		InventoryGrid& grid = party.members[static_cast<size_t>(c.member)].inventory;
+		const ItemCells cells = item ? itemCellsOf(*tables.item(item->id), MEDIA_DIR) : ItemCells{};
+		const std::optional<std::pair<int, int>> at = item ? grid.freeCell(cells) : std::nullopt;
+		if (item && at && grid.place(*item, at->first, at->second, cells))
+			continue;
+		errors.push_back(
+			std::format("{} line {}: {}: {}", gRun.path, c.line, c.text, item ? "no room in the grid" : why)
+		);
+	}
+}
+
+void beforeEvents(const View& view) {
+	if (gRun.mode != Mode::Run || gRun.next >= gRun.script.commands.size())
+		return;
+	GameClock::advance(script::TICK_MS);
+	gRun.tick++;
+	if (gRun.tick > MAX_TICKS) {
+		report(gRun.script.commands[gRun.next], false, "the run took over 10 minutes of game time");
+		gRun.next = gRun.script.commands.size();
+		return;
+	}
+	bool yield = false;
+	for (; gRun.next < gRun.script.setupEnd; gRun.next++) // applied before the game started
+		report(gRun.script.commands[gRun.next], true, "setup");
+	while (!yield && gRun.next < gRun.script.commands.size()) {
+		if (!step(gRun.script.commands[gRun.next], view, yield))
+			return;
+		if (gRun.pendingShot.empty() || gRun.script.commands[gRun.next].cmd != Cmd::Shot)
+			gRun.next++;
+	}
+}
+
+bool ignored(const SDL_Event& event) {
+	if (gRun.mode != Mode::Run)
+		return false;
+	switch (event.type) {
+	case SDL_EVENT_KEY_DOWN:
+	case SDL_EVENT_KEY_UP:
+		return event.key.which != SCRIPT_KEYBOARD;
+	case SDL_EVENT_MOUSE_BUTTON_DOWN:
+	case SDL_EVENT_MOUSE_BUTTON_UP:
+		return event.button.which != SCRIPT_MOUSE;
+	case SDL_EVENT_MOUSE_MOTION:
+	case SDL_EVENT_MOUSE_WHEEL:
+		return true;
+	default:
+		return false;
+	}
+}
+
+const bool* keyboard(const bool* real) { return gRun.mode == Mode::Run ? gRun.keys.data() : real; }
+
+bool afterDraw(int width, int height) {
+	if (gRun.mode != Mode::Run)
+		return false;
+	if (!gRun.pendingShot.empty()) {
+		const Command& c = gRun.script.commands[gRun.next];
+		const bool ok = writeShot(gRun.pendingShot, width, height);
+		report(c, ok, ok ? gRun.pendingShot : "cannot write " + gRun.pendingShot);
+		gRun.pendingShot.clear();
+		gRun.next++;
+	}
+	return gRun.next >= gRun.script.commands.size();
+}
+
+int finish(int status) {
+	if (gRun.mode != Mode::Run)
+		return status;
+	const size_t total = gRun.script.commands.size();
+	if (gRun.next < total)
+		gRun.failures.push_back(
+			std::format("line {}: the game ended before it ran", gRun.script.commands[gRun.next].line)
+		);
+	const bool passed = gRun.failures.empty() && status == 0;
+	std::println("{} {}/{}", passed ? "PASS" : "FAIL", gRun.executed, total);
+	for (const std::string& f : gRun.failures)
+		std::println("FAIL {}", f);
+	gRun.result << (passed ? "PASS" : "FAIL") << ' ' << gRun.executed << '/' << total << '\n';
+	gRun.result.close();
+	gRun.mode = Mode::Off;
+	return passed ? 0 : status != 0 ? status : 1;
+}
+
+} // namespace Scenario

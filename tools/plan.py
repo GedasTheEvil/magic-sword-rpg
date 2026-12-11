@@ -29,7 +29,7 @@
                                append a section by themselves when the version drops its -dev
   Checks
     done-check SLUG            what an implemented plan must have (code and test that name it, play command,
-                               checklist), and the reminders
+                               checklist; its play scripts run silently as scenarios), and the reminders
     lint                       file names against Status lines, sizes, needs on won't-do plans, .version's -dev,
                                a release-notes section per tag (make check)
     links                      fixes markdown links to plans that moved, fails on the ones it cannot fix
@@ -413,6 +413,45 @@ def files_naming(slug, dirs=CODE_DIRS):
     return [f for f in git("grep", "-l", "-w", "-e", slug, "--", *dirs).split() if not f.startswith("tests/play/")]
 
 
+PLAY_CHECK_WAIT = 5  # ticks the play-check runs after a play script's setup
+
+
+def play_check_failures(scripts, run=None):
+    """Runs a plan's play scripts as silent scenarios (plan scenario-runner; dungeon-crawl's, cut out in plan
+    engine-bootstrap): a setup that fails in --play (an unknown map, item or skill, an `at` outside the region, a bad
+    line) fails here. `run` (tests) takes the copies' paths and returns tools/run_scenarios.sh's output.
+    Returns (failures, warning or None)."""
+    game, runner = ROOT / "bin/game", ROOT / "tools/run_scenarios.sh"
+    if run is None and not (game.exists() and runner.exists()):
+        return [], "bin/game is not built: the play scripts were not run (make, then done-check again)"
+    out_dir = ROOT / "tmp/playcheck"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    copies = {}
+    for script in scripts:
+        copy = out_dir / f"{script.stem}.playcheck.txt"
+        copy.write_text(f"{script.read_text().rstrip()}\nwait {PLAY_CHECK_WAIT}\n")
+        copies[str(copy.relative_to(ROOT))] = script
+    if run is None:
+        def run(paths):
+            return subprocess.run(["timeout", "-k", "5", "300", str(runner), *paths], cwd=ROOT,
+                                  capture_output=True, text=True).stdout
+    said, current = {}, None
+    for line in run(list(copies)).splitlines():
+        if line.startswith("== "):
+            current = copies.get(line[3:].strip())
+        elif current is not None and line.strip() and not line.startswith("PASS"):
+            said.setdefault(current, []).append(line.strip())
+    fails = []
+    for script, lines in said.items():
+        if not any(line.startswith("exit ") for line in lines):
+            continue
+        why = [line.replace(str(out_dir.relative_to(ROOT)) + "/", "") for line in lines
+               if not line.startswith("exit ") and not re.fullmatch(r"FAIL \d+/\d+", line)]
+        name = rel(script) if script.is_relative_to(ROOT) else script
+        fails.append(f"{name}: {'; '.join(why) or lines[-1]} (bin/game --play would not start as it says)")
+    return fails, None
+
+
 def done_check(plan, quiet=False):
     """(failures, warnings) of an implemented (or about to be) plan."""
     fails, warns = [], []
@@ -431,6 +470,11 @@ def done_check(plan, quiet=False):
         cmd = play_command(plan)
         if not cmd:
             fails.append("no play command: write tests/play/<slug>.txt or put a `bin/game ...` command in the plan")
+        scripts = [s for s in (play_script(plan.slug), *extra_play_scripts(plan.slug)) if s]
+        if scripts:
+            run_fails, run_warn = play_check_failures(scripts)
+            fails += run_fails
+            warns += [run_warn] if run_warn else []
         if not checklist(plan):
             fails.append(f"no \"{CHECKLIST}\" section: 2-5 lines, what the user does and what they should see")
     if not quiet:

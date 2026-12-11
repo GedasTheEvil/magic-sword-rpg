@@ -1,0 +1,10 @@
+# Links (plan scenario-runner, map-links): the mine door into test-dungeon, its building screen at the smithy.
+map test-region
+at 118 222
+face 0
+walk forward 8
+use
+wait 2
+expect map == test-dungeon
+expect screen == game
+shot dungeon

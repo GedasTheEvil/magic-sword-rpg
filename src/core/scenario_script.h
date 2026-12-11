@@ -1,0 +1,119 @@
+#ifndef SCENARIO_SCRIPT_H
+#define SCENARIO_SCRIPT_H
+
+// A scenario script (plan scenario-runner): one command per line, `#` starts a comment. The setup commands (map, at,
+// party, give, ...) come first and start the game where the script wants it; the run commands (walk, wait, key, shot,
+// expect, ...) then drive it a frame at a time on the virtual clock. The commands, the fields of `expect` and the
+// output: docs/testing.md. GL- and SDL-free: the game (src/game/scenario.h) runs what this parses; a key's name is
+// SDL's and checked there.
+
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace script {
+
+constexpr int TICK_MS = 16; // a frame of game time on the virtual clock
+
+enum class Cmd : std::uint8_t {
+	// Setup only, before the first run command.
+	Map,
+	At,
+	Entrance,
+	Party,
+	Give,
+	Skill,
+	Character,
+	Size,
+	// Setup or run.
+	Face,
+	Look,
+	// Run only.
+	Wait,
+	Walk,
+	Turn,
+	Hold,
+	Key,
+	Type,
+	Click,
+	Drag,
+	Use,
+	Shot,
+	Expect,
+};
+
+enum class Op : std::uint8_t { Lt, Le, Eq, Ne, Ge, Gt };
+
+// What `expect` reads (the game's getter: src/game/scenario.cpp). A member field takes the character's number first
+// (`expect hp 1 > 0`); a text field compares with == and != only.
+enum class Field : std::uint8_t {
+	X,
+	Y,
+	Z,
+	Yaw,
+	Pitch,
+	Grounded,
+	Selected,
+	Character,
+	Spellbook,
+	Screen,
+	Map,
+	Hp,
+	Mana,
+	Items,
+	Worn,
+	Gold,
+};
+
+struct CommandDef {
+	Cmd cmd;
+	const char* name;
+	const char* usage; // the arguments, as docs/testing.md lists them
+	bool setup; // may come before the run
+	bool run; // may come in the run
+};
+
+struct FieldDef {
+	Field field;
+	const char* name;
+	bool member; // takes a character's number (1 to 4)
+	bool text; // compares text: == and != only
+	const char* meaning; // docs/testing.md's row
+};
+
+[[nodiscard]] std::span<const CommandDef> commandDefs();
+[[nodiscard]] std::span<const FieldDef> fieldDefs();
+
+struct Command {
+	Cmd cmd = Cmd::Wait;
+	int line = 0; // 1-based, in the file
+	std::string text; // the line as written, without its comment
+	std::vector<std::string> words; // the arguments as written
+	float a = 0.f, b = 0.f, c = 0.f, d = 0.f; // the numbers: at X Z, face DEG, walk's metres, click's and drag's points
+	int member = -1; // give, skill, character, expect's member field: 0 to 3
+	int ticks = 0; // wait, hold
+	std::string word; // map's, entrance's, party's, walk's and turn's way, a key's name, type's text, shot's name
+	Field field = Field::X;
+	Op op = Op::Eq;
+	std::string value; // a text field's value
+	bool right = false; // click right
+};
+
+struct Script {
+	std::vector<Command> commands;
+	size_t setupEnd = 0; // commands[0, setupEnd) are the setup
+};
+
+// The script in `text`; none with the errors ("line N: ...") on any.
+[[nodiscard]] std::optional<Script> parse(std::string_view text, std::vector<std::string>& errors);
+// "500ms", "2s" or ticks ("30") as ticks (a part of a tick rounds up); none for anything else.
+[[nodiscard]] std::optional<int> parseDuration(std::string_view text);
+[[nodiscard]] bool compare(float actual, Op op, float expected);
+[[nodiscard]] const char* opName(Op op);
+
+} // namespace script
+
+#endif

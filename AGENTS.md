@@ -34,6 +34,13 @@ wrapper and the game lives on), with `-k` (the game ends on SIGTERM only between
 Maps: no error and no warning from `bin/mapcheck` on any shipped map (`make check` runs it on `content/maps/`; `-v`
 for its notes; rules: [design.md](docs/design.md#maps), Checks).
 
+## Scenario tests
+To check behaviour or a picture in the running game, write a script (`tests/scenarios/<name>.txt`: `map`, `at`,
+`party`, `give`, then `walk`, `turn`, `wait`, `key`, `click`, `shot`, `expect`) and run `make test SCENARIO=...`
+(headless, silent, virtual clock; result and shots in `tests/out/<name>/`). A plan's play-test start:
+`tests/play/<slug>.txt`, played with `bin/game --play ...`. Commands, fields, output:
+[docs/testing.md](docs/testing.md#scenario-tests). Rules go to unit tests first.
+
 ## UI screens
 Every screen shares one look (`src/render/ui_draw.h`). Canvas, parts, colours, fonts: [docs/ui.md](docs/ui.md).
 

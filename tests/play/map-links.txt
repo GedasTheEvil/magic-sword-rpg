@@ -1,0 +1,4 @@
+# Plan map-links: south of the mine door between the standing stones, looking north.
+map test-region
+at 118 222
+face 0

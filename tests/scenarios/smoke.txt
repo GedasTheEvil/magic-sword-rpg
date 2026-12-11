@@ -1,0 +1,21 @@
+# Smoke (plan scenario-runner): the test region loads, the party walks and turns, a frame is drawn, a key opens a screen.
+map test-region
+at 118 222
+face 0
+wait 3
+shot start
+expect map == test-region
+expect screen == game
+walk forward 3
+expect z < 219.5
+turn left 90
+expect yaw == 90
+walk forward 2
+expect x < 116.5
+key I
+wait 1
+expect screen == character
+expect character == 1
+key Escape
+wait 1
+expect screen == game

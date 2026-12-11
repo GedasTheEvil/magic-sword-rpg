@@ -38,6 +38,30 @@ class Names(unittest.TestCase):
             plan.parse_verdict("maybe a")
 
 
+class PlayCheck(unittest.TestCase):
+    def test_play_scripts_run_as_scenarios(self):
+        d = Path(tempfile.mkdtemp())
+        try:
+            good, bad = d / "a.txt", d / "b.extra.txt"
+            good.write_text("map test-region\n")
+            bad.write_text("give 1 nosuch\n")
+            seen = []
+
+            def run(paths):
+                seen.extend(paths)
+                return ("== tmp/playcheck/a.playcheck.txt\nPASS 2/2\n"
+                        "== tmp/playcheck/b.extra.playcheck.txt\n"
+                        "tmp/playcheck/b.extra.playcheck.txt line 1: give 1 nosuch: no item 'nosuch'\n   exit 1\n")
+            fails, warn = plan.play_check_failures([good, bad], run=run)
+            self.assertIsNone(warn)
+            self.assertEqual(seen, ["tmp/playcheck/a.playcheck.txt", "tmp/playcheck/b.extra.playcheck.txt"])
+            self.assertEqual((plan.ROOT / seen[0]).read_text(), f"map test-region\nwait {plan.PLAY_CHECK_WAIT}\n")
+            self.assertEqual(len(fails), 1)
+            self.assertIn("b.extra.playcheck.txt line 1: give 1 nosuch: no item 'nosuch'", fails[0])
+        finally:
+            shutil.rmtree(d)
+
+
 class Repo(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())

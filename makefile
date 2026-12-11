@@ -97,7 +97,7 @@ export GATE_STATS:=$(BUILD)/.gate-build
 $(shell rm -f $(GATE_STATS))
 GATE_REPORT=@./tools/load_gate.sh report build
 
-.PHONY: all check clean format format-check format-check-changed layers tidy tidy-push tidy-all complexity tidy-fix model-viewer run-model-viewer unit unit-serial shot
+.PHONY: all check clean format format-check format-check-changed layers tidy tidy-push tidy-all complexity tidy-fix model-viewer run-model-viewer unit unit-serial shot test
 
 # The game and every tool, so a change to shared code cannot break a tool unseen.
 all: $(EXECUTABLE) $(VIEWER) $(UNIT) $(TABLECHECK) $(MAPCHECK)
@@ -228,6 +228,11 @@ unit: $(UNIT)
 unit-serial: $(UNIT)
 	$(GATE_REPORT)
 	$(UNIT)
+
+# `make test [SCENARIO=tests/scenarios/x.txt ...]`: the unit tests, then the scenario scripts (default: every
+# tests/scenarios/*.txt), headless and in parallel (tools/run_scenarios.sh; plan scenario-runner, docs/testing.md).
+test: $(EXECUTABLE) unit
+	@./tools/run_scenarios.sh $(SCENARIO)
 
 # `make shot [OUT=tests/out/shot.png]`: the game's first frames, headless, to a PNG (docs/testing.md).
 shot: $(EXECUTABLE)

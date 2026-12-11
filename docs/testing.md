@@ -1,8 +1,7 @@
 # Tests
 
-Unit tests of the library code, and headless shots of the running game. Scenario scripts (a script drives the game,
-takes screenshots and checks values, as dungeon-crawl's `tests/scenarios/`) come with plan
-[scenario-runner](plan/scenario-runner.tooling.draft.opus.md).
+Unit tests of the library code, scenario scripts that drive the running game (plan scenario-runner), and headless
+shots. `make test` runs the unit tests, then the scenarios.
 
 ## Unit tests
 
@@ -50,7 +49,116 @@ Escape closes them, else quits. `--character N` starts on character N's screen (
 character N a skill at a rank for a play-test (`--skill 1 plate expert`). `--without ITEM` takes an item from the party (a locked door without its key: `--without crypt_key`); with `--use`, a switch or a mover's face in reach is used too (`--frames 120` to see it move). Portraits (plan portraits): H hurts the
 selected character by 3 (a debug key until combat), `--hurt N HP` hurts character N after the first frame (`--shot
 --frames 3`: its hurt face), `--condition N CONDITION` sets a condition (`--condition 2 poisoned`).
+`--play SCRIPT` starts as a script's setup says ([Play scripts](#play-scripts)); its setup wins over the same
+flags (`--skill` adds to it, `--shot` works).
+
+## Scenario tests
+
+A script drives the game a frame at a time on the virtual clock (`GameClock`: 16 ms of game time a frame, frames back
+to back, so a run is the same every time), takes shots and checks values (`expect`), then the game exits with its
+result. Dungeon-crawl's runner, with this game's commands (plan scenario-runner; `src/core/scenario_script.h` parses,
+`src/game/scenario.h` runs).
+
+```
+make test                                     # the unit tests, then every tests/scenarios/*.txt
+make test SCENARIO=tests/scenarios/smoke.txt  # one script (or several, space-separated)
+tools/run_scenarios.sh tests/scenarios/x.txt  # the scenarios only
+xvfb-run -a timeout -k 5 60 bin/game tests/scenarios/smoke.txt   # one, by hand
+bin/game --play tests/play/<slug>.txt         # its setup, then you play (sound on, real clock)
+```
+
+`tools/run_scenarios.sh` runs them in parallel through the load gate (`tools/load_gate.sh`, as the build), each under
+its own `xvfb-run`, niced, with one llvmpipe thread; `HEADLESS=0` runs real windows one at a time, `SCENARIO_TIMEOUT`
+(seconds, default 120) kills a stuck one. It prints `== PATH` per script, the game's lines (`PASS n/m`, or `FAIL n/m`
+and a `FAIL line N: ...` per failure, `   exit N` when not 0), then `== k/n scenarios passed`; it fails when one did.
+Exit codes: 0 passed, 1 failed (an `expect`, a blocked `walk`, the game ended early, a setup error such as an unknown
+item), 2 a bad script (every bad line printed with its number, nothing run).
+
+Output: `tests/out/<name>/` (not tracked), `<name>` the script's file name without `.txt`: `result.txt` (a line per
+command: `tick 00052 L9 walk forward 3 -> OK (47 ticks, 3.01 m, x=... y=... z=... yaw=... screen=... map=...)`, the
+last line `PASS n/m`) and the shots (`NAME.png`).
+
+In a run the user's own keys and mouse are ignored, the game is silent and starts in the game with the default party
+(unless `party create`). `tests/scenarios/` holds the kept scenarios; `tests/scenarios/solved/` the parked ones of
+solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips them, `make test SCENARIO=...` runs one.
+
+| Scenario | Guards |
+|---|---|
+| `smoke` | the test region loads and draws, the party walks and turns, a key opens a screen |
+| `links` | the mine door takes the party into test-dungeon |
+| `party` | the creation screen by a key, `give`, a click on a portrait, a drag onto the doll |
+
+### Play scripts
+
+`tests/play/<slug>.txt`: a plan's play-test start, for `bin/game --play` (its setup commands only: the map, the place,
+the party, items and skills; the first run command and all after it are left out, and you play). `tools/plan.py
+playtest` gives the user that command; `plan.py done-check` (and `move ... implemented`) runs each of the plan's play
+scripts as a scenario first, silently, with `wait 5` after it: a setup that fails (an unknown map, item or skill, an
+`at` outside the region) fails the check. `plan.py solve` removes them.
+
+### Commands
+
+One command per line, `#` starts a comment. The setup commands come first: they start the game where the script wants
+it (as the command line's flags: `map` as `--map`, `at` as `--at`, ...). A setup-only command after the first run
+command is an error. Points on the window (`click`, `drag`) are percent of its width and height, `0 0` its top left. A
+key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an unknown one is a bad script.
+
+| Command | Meaning |
+|---|---|
+| `map NAME\|DIR` | Setup. The map: a folder under `content/maps/` by name, or a path. Default `test-region`. |
+| `at X Z` | Setup. Where to stand, metres from the north-west corner (as `--at`). |
+| `entrance ID` | Setup. Indoors: stand at this entrance. |
+| `party default\|create` | Setup. The default party (the default in a script) or the creation screen first (`screen` is `create` there; `key Return` accepts). |
+| `give N ITEM` | Setup. An item into character N's grid at its first free cell, written as `party_default.tsv`'s items (`ring_gem+of_might=3`). An unknown item or no room: exit 1. |
+| `skill N SKILL RANK` | Setup. As `--skill`: character N gets SKILL at RANK (`skill 1 plate expert`). |
+| `character N` | Setup. Character N's screen open at the start (as `--character`). |
+| `size WxH` | Setup. The window's size (default 1280x720). |
+| `face DEG` | Setup or run. The way to look, 0 north, 90 west. |
+| `look DEG` | Setup or run. Up (above 0) or down. |
+| `wait T` | T ticks (frames), or `500ms`, `2s`. |
+| `walk forward\|back\|left\|right M` | Hold W, S, Q or E until the party is M metres away (a frame's step past it). Fails, blocked, when it does not move for 30 ticks (a wall, a screen open). |
+| `turn left\|right DEG` | Turn at once by DEG. |
+| `hold KEY T` | Hold a key for T (ticks, `ms`, `s`): the keys read each frame (walk, turn, look, Shift). |
+| `key KEY` | Press and let go of a key (an event: `I`, `C`, `Escape`, `1`, `Return`, `F`). |
+| `type TEXT` | Type the rest of the line (a name on the creation screen). |
+| `click X Y [right]` | Click the left (or right) mouse button there. The pointer moves there. |
+| `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
+| `use` | Use the door in reach: `key F`. |
+| `shot NAME` | Write this frame to `tests/out/<script>/NAME.png`. |
+| `expect FIELD [N] OP VALUE` | Check a field now (below); OP is `<`, `<=`, `==`, `!=`, `>=` or `>`. A failure is reported and the run goes on. |
+
+A key, a click, a drag, `type`, `use` and `shot` end the frame's commands: the game handles the event in that frame,
+and the next command runs in the next one. `wait 1` after a key that opens a screen or takes a door is safe.
+
+### Fields
+
+What `expect` reads. A member field takes the character's number first (`expect hp 1 > 0`). The text fields compare with
+`==` and `!=` only. Positions are floats: compare with `<` and `>`, not `==`.
+
+| Field | Meaning |
+|---|---|
+| `x` | the party's x, metres from the west edge |
+| `y` | the height of its feet |
+| `z` | its z, metres from the north edge |
+| `yaw` | the way it looks, 0 to 360 (0 north, 90 west) |
+| `pitch` | up (above 0) or down |
+| `grounded` | 1 on the ground, 0 in the air |
+| `selected` | the selected character, 1 to 4 (0: none) |
+| `character` | whose screen is open, 1 to 4 (0: none) |
+| `spellbook` | 1 while the spellbook is open |
+| `screen` | text: what shows: `create`, `game`, `character`, `spellbook`, `building`, `travel` |
+| `map` | text: the map the party is on (its folder's name) |
+| `hp` | character N's health |
+| `mana` | character N's mana |
+| `items` | the items in character N's grid |
+| `worn` | the items on character N's doll |
+| `gold` | the party's gold |
+
+A new command: a row in `commandDefs()` and its parse (`src/core/scenario_script.cpp`), its run in `step()`
+(`src/game/scenario.cpp`), an example line in `tests/unit/scenario_script_test.cpp` and a row above. A new field: a row
+in `fieldDefs()`, its getter in `fieldValue()` and a row above. The unit tests fail until this page lists both.
 
 ## Output
 
-`tests/out/` (not tracked): shots and, later, scenario results. `game.log` in the repo root: the last run's log.
+`tests/out/` (not tracked): shots and the scenarios' results (`tests/out/<name>/`). `game.log` in the repo root: the
+last runs' log (a run appends to it).

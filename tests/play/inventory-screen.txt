@@ -1,0 +1,2 @@
+# Plan inventory-screen: the default start in the test region, the default party.
+map test-region
