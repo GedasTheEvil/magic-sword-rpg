@@ -92,22 +92,26 @@ void MinimapView::follow(const IndoorMap& map, const Tables& tables, float x, fl
 
 // ---- the bar ----
 
-void PartyHud::load(const Party& party) {
+void loadPortraits(std::array<Texture, PORTRAITS>& portraits) {
+	for (size_t i = 0; i < portraits.size(); i++) {
+		const std::string path = MEDIA_DIR "textures/portraits/" + std::string(PORTRAIT_PICTURES[i]) + ".png";
+		if (portraits[i].LoadPNG(path.c_str(), TexFilter::Flat) != 0)
+			portraits[i].ClampToEdge();
+	}
+}
+
+void PartyHud::load() {
 	loaded_ = true;
 	spellbookIcon_.LoadPNG(ui::skinPicture("spellbook").c_str(), TexFilter::Flat);
 	spellbookIcon_.ClampToEdge();
 	conditionIcons_.LoadPNG(MEDIA_DIR "textures/ui/conditions.png", TexFilter::Flat);
 	conditionIcons_.ClampToEdge();
-	for (const Character& c : party.members) {
-		Texture& t = portraits_[c.portrait];
-		if (t.LoadPNG((MEDIA_DIR "textures/portraits/" + c.portrait + ".png").c_str(), TexFilter::Flat) != 0)
-			t.ClampToEdge();
-	}
+	loadPortraits(portraits_);
 }
 
 void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	if (!loaded_)
-		load(*frame.party);
+		load();
 	ui::ensureScreenFonts(title_, heading_, body_, small_, 8.f, fontGeneration_);
 	glDisable(GL_DEPTH_TEST);
 	const float canvasW = ui::beginSquareCanvas(100.f, resX, resY);
@@ -149,8 +153,8 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 		ui::fillRect(slot.slot, ui::LINEN, ui::LINEN_SHADE, 0.6f);
 	}
 	ui::beginShapes();
-	if (const auto it = portraits_.find(c.portrait); it != portraits_.end() && it->second.ID() != 0)
-		ui::texturedRect(f, it->second.ID(), {1.f, 1.f, 1.f});
+	if (const Texture& t = portraits_[static_cast<size_t>(c.portrait % PORTRAITS)]; t.ID() != 0)
+		ui::texturedRect(f, t.ID(), {1.f, 1.f, 1.f});
 	else
 		ui::field(f, 1.f);
 	const Condition worst = worstCondition(tables, c.conditions);

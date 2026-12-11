@@ -75,7 +75,9 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | message line | | one line of text above the party bar for an event; a new one replaces the old, it fades after a few seconds | `ui::message`, `ui::messageLine` |
 | minimap | | the bar's north-up square of the map around the party (48 m), surfaces or floors as colours, decor and monsters as dots, the party an arrow | `MinimapArea`, `minimapTones`, `MinimapView` |
 | training hall | | a town building that trains a character to the next level for gold | |
-| default party | | the four characters the game starts with until the creation screen (plan party-create): Warrior, Herbalist, Seer, Witch | `defaultParty`, `party_default.tsv` |
+| default party | | the four characters the creation screen starts with (its preset), and the game when a play flag skips the screen: Warrior, Herbalist, Seer, Witch | `defaultParty`, `party_default.tsv` |
+| creation screen | party creation | the screen before the game where the four characters are made: portrait, name, sex, class, bonus points, two picks; Accept starts the game (plan party-create) | `PartyCreation`, `PartyCreateView`, `rules/party_create.h` |
+| portrait | | one of the 8 faces (`PORTRAITS`), tied to no class or sex; a character's is its number, 0 to 7 (plan portraits) | `Character::portrait`, `PORTRAIT_PICTURES` |
 | creation rule | | a new character: a tier 1 class, its bonus points spread over the attributes within their ranges, its two fixed skills and two picked from its list | `creationErrors`, `pointsLeft`, `createCharacter`, `CreationChoice` |
 | resistance | | a character's defence against one magic school, 0 to 200: the class's base, gear and spells add | `Character::resist`, `resist_*` in classes.tsv |
 | casting attribute | | the attribute whose bonus feeds mana: intellect, personality, both (their mean, the Herbalist) or none (the Warrior) | `Casting`, `maxMana` |

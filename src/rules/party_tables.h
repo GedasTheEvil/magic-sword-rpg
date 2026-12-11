@@ -70,6 +70,7 @@ constexpr std::array<const char*, 11> CONDITION_NAMES = {
 constexpr int CONDITIONS = static_cast<int>(CONDITION_NAMES.size());
 
 constexpr int PROMOTION_TIERS = 3;
+constexpr int PORTRAITS = 8; // tied to no class or sex, any member any one (plan portraits)
 constexpr int STARTING_SKILLS = 2; // fixed by the class, and as many picked from its list
 
 // An attribute at creation: the class's base, and the range the bonus points may move it in.
@@ -118,7 +119,8 @@ struct BonusStep {
 
 // A character to make with the creation rule (createCharacter): what the creation screen picks.
 struct CreationChoice {
-	std::string name, portrait;
+	std::string name;
+	int portrait = 0; // 0 to PORTRAITS-1 (plan portraits)
 	Sex sex = Sex::Male;
 	std::string classId;
 	std::array<int, ATTRIBUTES> attributes{};

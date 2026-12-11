@@ -17,7 +17,7 @@ Run this again only to start one over (--only bark,portraits ...); it overwrites
     media/textures/ui/<skin>/spellbook.png  64 x 64 RGBA: the button's icon
     media/textures/ui/conditions.png   64 x 64 a cell, RGBA, one row in CONDITION_NAMES' order (good: empty)
     media/textures/portraits/<class>_<sex>.png  128 x 128: a placeholder per tier 1 class and sex (plan portraits
-                                       paints the real ones); a character's `portrait` id in party_default.tsv names it
+                                       paints the real ones); eight of them are portraits 0 to 7 (PORTRAIT_PICTURES)
 """
 
 import math

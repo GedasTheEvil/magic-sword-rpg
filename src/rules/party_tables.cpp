@@ -158,7 +158,7 @@ constexpr TsvColumn SKILL_COLUMNS[] = {{"id", true}, {"name", true}, {"group", t
 
 std::vector<TsvColumn> defaultPartyColumns() {
 	std::vector<TsvColumn> columns =
-		{{"name", true}, {"sex", true}, {"class", true}, {"portrait", true}, {"skills", true}, {"items", false}};
+		{{"name", true}, {"sex", true}, {"class", true}, {"portrait", false}, {"skills", true}, {"items", false}};
 	for (const char* a : ATTRIBUTE_NAMES)
 		columns.push_back({a, true});
 	return columns;
@@ -350,6 +350,7 @@ std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& 
 	const std::vector<TsvColumn> columns = defaultPartyColumns();
 	TsvReader r(tsv, columns, errors);
 	std::vector<CreationChoice> rows;
+	int index = 0;
 	for (const TsvRow& row : tsv.rows) {
 		if (!r.headerOk())
 			break;
@@ -359,13 +360,14 @@ std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& 
 		c.name = r.text("name");
 		c.sex = static_cast<Sex>(r.choice("sex", SEX_NAMES, 0));
 		c.classId = r.id("class");
-		c.portrait = r.id("portrait");
+		c.portrait = r.integer("portrait", 0, PORTRAITS - 1, index % PORTRAITS); // none: the row's place
 		for (int a = 0; a < ATTRIBUTES; a++)
 			c.attributes[static_cast<size_t>(a)] =
 				r.integer(ATTRIBUTE_NAMES[static_cast<size_t>(a)], 0, MAX_ATTRIBUTE, 0);
 		c.picks = readSkills(r, "skills");
 		for (const MapLine& words : splitMapLines(r.cell("items")))
 			c.items.insert(c.items.end(), words.words.begin(), words.words.end());
+		index++;
 		if (r.rowOk())
 			rows.push_back(std::move(c));
 	}

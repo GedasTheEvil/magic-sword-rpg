@@ -73,8 +73,11 @@ names.
 (what luck did in MM, criticals and resistances, comes from visible numbers or goes). Intellect drives the elemental
 schools, personality the Spirit, Mind and Body ones, the Herbalist both. An attribute's bonus follows MM's stepped
 table (data). Making a character: the class gives base attributes and their min and max, a pool of bonus points is
-spread over them; two starting skills fixed by the class, two picked from its list. Until the creation screen (plan
-party-create), the game starts with a default party: Warrior, Herbalist, Seer, Witch.
+spread over them; two starting skills fixed by the class, two picked from its list. The creation screen (plan
+party-create) comes before the game, preset with a default party: Warrior, Herbalist, Seer, Witch.
+There a character gets a portrait (any of the 8), a name, a sex, a class; Accept needs a name and two picks, unspent
+bonus points are allowed (plan party-create's choice). A place's starting items stay with it, whatever class is made
+there.
 
 **Skills: a level and a rank**, MM's way. Skill points from character levels raise a skill's level; a trainer in a
 town teaches the next rank (normal, expert, master, grandmaster) for gold once the level is high enough. Each class

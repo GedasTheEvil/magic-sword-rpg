@@ -12,9 +12,24 @@
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
 #include "../world/minimap.h"
-#include <map>
+#include <array>
 #include <string>
 #include <vector>
+
+// The portraits' pictures by Character::portrait (plan portraits paints the real ones): until then the placeholders of
+// tools/textures/ui.py, media/textures/portraits/<name>.png, eight of its class and sex ones.
+constexpr std::array<const char*, PORTRAITS> PORTRAIT_PICTURES = {
+	"warrior_male",
+	"herbalist_female",
+	"seer_male",
+	"witch_female",
+	"hunter_male",
+	"warrior_female",
+	"herbalist_male",
+	"hunter_female",
+};
+// Loads them (a missing one keeps its texture empty: drawn as a plain field).
+void loadPortraits(std::array<Texture, PORTRAITS>& portraits);
 
 // The minimap's picture: the tones around the party, sampled again once it moved a cell; the decor and monsters as
 // dots where they stand.
@@ -54,11 +69,11 @@ class PartyHud {
 	Font title_, heading_, body_, small_;
 	int fontGeneration_ = -1;
 	// Its pictures (tools/textures/ui.py painted the first ones), loaded at the first draw: the button's book, the
-	// condition icons (a row in CONDITION_NAMES' order), the portraits by the characters' portrait ids.
+	// condition icons (a row in CONDITION_NAMES' order), the portraits by Character::portrait.
 	Texture spellbookIcon_, conditionIcons_;
-	std::map<std::string, Texture> portraits_;
+	std::array<Texture, PORTRAITS> portraits_;
 	bool loaded_ = false;
-	void load(const Party& party);
+	void load();
 
 	void portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member);
 	void spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);

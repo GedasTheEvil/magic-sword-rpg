@@ -28,7 +28,10 @@ does the same for one model's frames ([modeling.md](modeling.md#tools)).
 
 ## Play by hand
 
-`./Play` or `bin/game` from the repo root: the test region (`content/maps/test-region`); `--map DIR` another region,
+`./Play` or `bin/game` from the repo root: the party creation screen (plan party-create; Accept or Enter starts with
+the party made), then the test region (`content/maps/test-region`). Any flag below but `--size`, `--ui-skin`,
+`--no-sound` and `--frames` skips the screen (the default party), as `--quick` does; `--create` shows it even so (with
+`--shot`: a shot of it). `--map DIR` another region,
 `--at X Z` and `--yaw DEG` a place in it (also with `--shot`), `--use` uses the door in reach or takes a dialog's
 first option after the first frame (with `--shot --frames 6`: the building screen, the map behind a door, the
 neighbour after the travel prompt), `--no-sound` silent (`--shot` is too). Keys: W S or up and

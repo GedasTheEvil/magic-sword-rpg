@@ -121,11 +121,17 @@ int pointsLeft(const ClassRow& row, const std::array<int, ATTRIBUTES>& attribute
 
 std::vector<std::string> creationErrors(const PartyTables& tables, const CreationChoice& choice) {
 	std::vector<std::string> errors;
+	if (choice.name.find_first_not_of(' ') == std::string::npos)
+		errors.emplace_back("name: none");
 	const ClassRow* row = tables.classRow(choice.classId);
-	if (row == nullptr)
-		return {"class: no class '" + choice.classId + "'"};
-	if (row->tier != 1)
-		return {"class: '" + choice.classId + "' is a promotion (tier " + std::to_string(row->tier) + ")"};
+	if (row == nullptr) {
+		errors.push_back("class: no class '" + choice.classId + "'");
+		return errors;
+	}
+	if (row->tier != 1) {
+		errors.push_back("class: '" + choice.classId + "' is a promotion (tier " + std::to_string(row->tier) + ")");
+		return errors;
+	}
 	for (int a = 0; a < ATTRIBUTES; a++) {
 		const AttributeRange& range = row->attributes[static_cast<size_t>(a)];
 		const int value = choice.attributes[static_cast<size_t>(a)];

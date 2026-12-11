@@ -32,6 +32,12 @@ small linen box with a red `?` at its picture's top right (plan unidentified-ite
 portraits take dropped items. Its layout, hit tests and drops depend on the doll's positions, so they live in the rules
 library (`src/rules/character_screen.h`, tested by `tests/unit/character_screen_test.cpp`), not in `ui_layout.h`.
 
+The party creation screen (plan [party-create](plan/party-create.feature.md); `src/game/party_create_view.*`)
+is a 160 x 100 one over a black window, before the game: four cards (portrait with its arrows, the name's field, class
+and sex) above the shown character's field (class and sex, health and mana, the refusal in red, Accept red once the
+party follows the rule, Reset; the attributes with - and +; the class's skills and the pick tiles, red when picked). Its
+state, layout and clicks are GL-free (`src/rules/party_create.h`, `tests/unit/party_create_test.cpp`).
+
 The layout without GL is `src/core/ui_layout.h`: the canvas (`ui::CANVAS_W` x `ui::CANVAS_H`, 160 x 100, y up),
 `Rect`, `visibleArea`, `toCanvas` / `toWindow`, the tooltip timer, the status box, the health trail, the party bar,
 the compass marks and the message line. `tests/unit/ui_layout_test.cpp` checks them at 4:3, 16:9 and 21:9.

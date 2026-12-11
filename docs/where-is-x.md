@@ -47,6 +47,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Lighting (point lights, the sun, metal mask), shadows, motion effects, brightness | `render/lighting.*`, `render/shadow_maps.*`, `render/motion_fx.*`, `render/brightness.*` |
 | GL core path (matrices, immediate-mode `Batch`, default shaders, GL state, wide lines) | `render/gl/` |
 | UI parts (panels, tiles, text, tooltip, ornament band, the palette, the skins `--ui-skin`) and their layout | `render/ui_draw.*`, `core/ui_layout.*` |
+| Party creation screen (preset, portrait, name, sex, class, points, picks, Accept, Reset; `--create`, `--quick`; `PartyCreation`, `creationClick`, `PartyCreateView`, `CreateParty`) | `rules/party_create.*`, `game/party_create_view.*`, `game/main.cpp` |
 | Party bar (portraits, health and mana bars, condition, selection, message line, compass, minimap, spellbook button and screen; `partyBar`, `PartyHud`, `selectMember`, `minimapTones`, `ui::message`) | `game/party_hud.*`, `core/ui_layout.*`, `rules/character.*`, `world/minimap.*` |
 | Audio mixer (SDL3 streams, music fades) | `audio/mixer.*`, `audio/sound.*` |
 | Game clock (real or virtual), logger, data paths, RNG, worker pool | `core/timer.*`, `core/logger.*`, `core/paths.*`, `core/rng.h`, `core/worker_pool.h` |

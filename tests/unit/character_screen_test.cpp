@@ -323,11 +323,12 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 	MapErrors parsed("p.tsv");
 	const std::vector<CreationChoice> rows = parseDefaultParty(
 		"name\tsex\tclass\tportrait\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\titems\n"
-		"A\tmale\twarrior\tp\t1\t1\t1\t1\t1\t1\tsword axe\tsword plate_armour\n",
+		"A\tmale\twarrior\t5\t1\t1\t1\t1\t1\t1\tsword axe\tsword plate_armour\n",
 		parsed
 	);
 	REQUIRE(rows.size() == 1);
 	CHECK(rows[0].items == std::vector<std::string>{"sword", "plate_armour"});
+	CHECK(rows[0].portrait == 5);
 }
 
 TEST_CASE(

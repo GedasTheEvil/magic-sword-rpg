@@ -60,7 +60,7 @@ PartyTables smallTables() {
 }
 
 CreationChoice warriorChoice() {
-	return {"Darius", "p", Sex::Male, "warrior", {25, 7, 7, 22, 17, 12}, {Skill::Shield, Skill::Bodybuilding}};
+	return {"Darius", 0, Sex::Male, "warrior", {25, 7, 7, 22, 17, 12}, {Skill::Shield, Skill::Bodybuilding}};
 }
 
 } // namespace
@@ -247,6 +247,8 @@ TEST_CASE("creation: the points within the pool and the ranges, two picks from t
 	CHECK(anyHas(creationErrors(t, c), "'shield' twice"));
 	c.picks = {Skill::Shield};
 	CHECK(anyHas(creationErrors(t, c), "1 picked, not 2"));
+	c.name = " ";
+	CHECK(anyHas(creationErrors(t, c), "name: none")); // plan party-create
 	c.classId = "warrior_veteran";
 	CHECK(anyHas(creationErrors(t, c), "is a promotion"));
 }
@@ -389,11 +391,12 @@ TEST_CASE("the shipped party tables load, the default party follows the creation
 TEST_CASE("the default party: four rows, the picks as skills") {
 	MapErrors errors("p.tsv");
 	const std::vector<CreationChoice> rows = parseDefaultParty(
-		"name\tsex\tclass\tportrait\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\n"
-		"A\tmale\twarrior\tp\t1\t1\t1\t1\t1\t1\tsword axe\n",
+		"name\tsex\tclass\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\n"
+		"A\tmale\twarrior\t1\t1\t1\t1\t1\t1\tsword axe\n",
 		errors
 	);
 	CHECK(anyHas(errors.all(), "p.tsv: 1 characters, not 4"));
 	REQUIRE(rows.size() == 1);
 	CHECK(rows[0].picks == std::vector<Skill>{Skill::Sword, Skill::Axe});
+	CHECK(rows[0].portrait == 0); // no portrait column: the row's place (plan portraits)
 }

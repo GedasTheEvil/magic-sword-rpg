@@ -28,7 +28,8 @@ struct SkillLevel {
 };
 
 struct Character {
-	std::string name, portrait; // portrait: media/textures/portraits/<portrait>.png (plan party-ui)
+	std::string name;
+	int portrait = 0; // 0 to PORTRAITS-1 (plan portraits)
 	Sex sex = Sex::Male;
 	std::string classId; // its class row: the class and its promotion tier
 	std::array<int, ATTRIBUTES> attributes{};
@@ -93,8 +94,8 @@ void giveSkill(const PartyTables& tables, Character& c, Skill skill, Rank rank);
 
 // The bonus points not yet spent: the pool minus every attribute's distance above its base (below it gives back).
 [[nodiscard]] int pointsLeft(const ClassRow& row, const std::array<int, ATTRIBUTES>& attributes);
-// What breaks the creation rule (empty: none): a tier 1 class, each attribute within its range, no points
-// overspent, STARTING_SKILLS picks from the class's list, each once, none of its fixed ones.
+// What breaks the creation rule (empty: none): a name (plan party-create), a tier 1 class, each attribute within its
+// range, no points overspent, STARTING_SKILLS picks from the class's list, each once, none of its fixed ones.
 [[nodiscard]] std::vector<std::string> creationErrors(const PartyTables& tables, const CreationChoice& choice);
 // The character of a choice that passes creationErrors: level 1, the fixed and picked skills at level 1, full health
 // and mana.

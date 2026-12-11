@@ -5,7 +5,11 @@
 //
 // Usage: bin/game [--map content/maps/NAME] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
 //                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME] [--character N]
-//                 [--skill N SKILL RANK]...
+//                 [--skill N SKILL RANK]... [--create] [--quick]
+// Plain bin/game (with --size, --ui-skin, --no-sound, --frames at most) starts on the party creation screen (plan
+// party-create); any other flag starts in the game with the default party.
+//   --create         the creation screen first even so (with --shot: a shot of it)
+//   --quick          no creation screen: the default party
 //   --map DIR        the map to show (default content/maps/test-region): a region (DIR/region.map) or an indoor map
 //                    (DIR/indoor.map); its errors are printed and the game ends
 // The tables (content/tables, plan data-tables) load first: on any error in them the game prints them all and ends.
@@ -21,7 +25,7 @@
 //   it
 //                    has none: birch, wood-iron
 //   --use            uses the door in reach (or takes a dialog's first option) after the first frame: with --shot
-//   --party-dump     prints the party (plan party-stats: the default party until the creation screen) and exits
+//   --party-dump     prints the default party (plan party-stats) and exits
 //   --character N    starts on character N's screen (1 to 4; plan inventory-screen)
 //   --skill N SKILL RANK  gives character N (1 to 4) the skill at the rank (normal, expert, master, grandmaster), its
 //                    level the rank's, past the class rules: for play-tests (plan item-skill-ranks); repeatable
@@ -38,6 +42,7 @@
 #include "gl_window.h"
 #include "indoor_view.h"
 #include "link_screens.h"
+#include "party_create_view.h"
 #include "party_hud.h"
 #include "terrain_view.h"
 #include "../core/logger.h"
@@ -47,6 +52,7 @@
 #include "../render/animated_model.h"
 #include "../rules/character.h"
 #include "../rules/character_screen.h"
+#include "../rules/party_create.h"
 #include "../render/fire.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/mat4.h"
@@ -485,6 +491,10 @@ struct Options {
 	std::string uiSkin = ui::DEFAULT_SKIN;
 	bool sound = true;
 	bool partyDump = false;
+	// The creation screen first (plan party-create): unless a flag that starts somewhere in the game was given (--map,
+	// --at, --entrance, --yaw, --pitch, --character, --skill, --use, --shot, --party-dump) or --quick; --create forces
+	// it.
+	bool create = false, quick = false, playFlag = false;
 	int character = -1; // --character: the screen open at the start, 0 to 3
 	struct SkillGift {
 		int member = 0;
@@ -536,11 +546,15 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			continue;
 		}
 		if (option == "--party-dump") {
-			o.partyDump = true;
+			o.partyDump = o.playFlag = true;
 			continue;
 		}
 		if (option == "--use") {
-			o.use = true;
+			o.use = o.playFlag = true;
+			continue;
+		}
+		if (option == "--create" || option == "--quick") {
+			(option == "--create" ? o.create : o.quick) = true;
 			continue;
 		}
 		const int values = option == "--at" ? 2 : option == "--skill" ? 3 : 1;
@@ -550,6 +564,8 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 		}
 		const char* value = argv[++i];
 		float a = 0.f, b = 0.f;
+		if (option != "--ui-skin" && option != "--size" && option != "--frames")
+			o.playFlag = true;
 		if (option == "--map")
 			o.map = Paths::fromLaunchDir(value);
 		else if (option == "--at") {
@@ -605,6 +621,89 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 		}
 	}
 	return true;
+}
+
+// The creation screen's loop (plan party-create): the party accepted; none when the window closed, Escape was pressed
+// or a shot was taken (--create --shot): the game ends with `status`.
+std::optional<Party> CreateParty(GlWindow& window, const PartyTables& tables, const Options& o, int& status) {
+	PartyCreation creation = startCreation(tables);
+	PartyCreateView view; // its textures go before the GL context: at the return
+	bool typing = false; // SDL's text input on
+	int frame = 0;
+	std::optional<Party> party;
+	auto canvasPoint = [&](float mx, float my, float& x, float& y) {
+		int ww = 1, wh = 1;
+		SDL_GetWindowSize(window.window, &ww, &wh);
+		ui::toCanvas(
+			ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, ww, wh),
+			ww,
+			wh,
+			static_cast<int>(mx),
+			static_cast<int>(my),
+			x,
+			y
+		);
+	};
+	auto layout = [&] {
+		const ClassRow* row = tables.classRow(creation.choices[static_cast<size_t>(creation.member)].classId);
+		return partyCreation(row != nullptr ? static_cast<int>(row->pickSkills.size()) : 0);
+	};
+	while (!party) {
+		SDL_Event event;
+		while (SDL_PollEvent(&event) && !party) {
+			const bool keyDown = event.type == SDL_EVENT_KEY_DOWN;
+			const SDL_Scancode key = event.key.scancode;
+			if (event.type == SDL_EVENT_QUIT)
+				return std::nullopt;
+			if (event.type == SDL_EVENT_TEXT_INPUT && creation.editingName)
+				typeName(creation, event.text.text);
+			else if (keyDown && creation.editingName) {
+				if (key == SDL_SCANCODE_BACKSPACE)
+					eraseName(creation);
+				else if (key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_KP_ENTER || key == SDL_SCANCODE_ESCAPE ||
+						 key == SDL_SCANCODE_TAB)
+					creation.editingName = false;
+			} else if (keyDown && !event.key.repeat && key == SDL_SCANCODE_ESCAPE)
+				return std::nullopt;
+			else if (keyDown && !event.key.repeat && (key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_KP_ENTER))
+				party = creationClick(tables, creation, {CreationPart::Accept, -1});
+			else if (keyDown && !event.key.repeat && key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4)
+				creationClick(tables, creation, {CreationPart::Card, static_cast<int>(key - SDL_SCANCODE_1)});
+			else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
+				float x = 0.f, y = 0.f;
+				canvasPoint(event.button.x, event.button.y, x, y);
+				ui::hideTooltip();
+				party = creationClick(tables, creation, creationAt(layout(), x, y));
+			}
+		}
+		if (party)
+			break;
+		if (creation.editingName != typing) {
+			typing = creation.editingName;
+			if (typing)
+				SDL_StartTextInput(window.window);
+			else
+				SDL_StopTextInput(window.window);
+		}
+		int w = 0, h = 0;
+		window.pixelSize(w, h);
+		PartyCreateFrame shown{&tables, &creation};
+		float mx = 0.f, my = 0.f;
+		SDL_GetMouseState(&mx, &my);
+		shown.pointer = SDL_GetMouseFocus() == window.window;
+		canvasPoint(mx, my, shown.x, shown.y);
+		view.draw(shown, w, h, GameClock::now());
+		if (!o.shotPath.empty() && ++frame >= o.shotFrames) {
+			const bool ok = WriteShot(o.shotPath, w, h);
+			std::println("{} {}", ok ? "Wrote" : "Failed to write", o.shotPath);
+			status = ok ? 0 : 1;
+			return std::nullopt;
+		}
+		window.swap();
+	}
+	if (typing)
+		SDL_StopTextInput(window.window);
+	return party;
 }
 
 int printErrors(const std::vector<std::string>& errors) {
@@ -816,21 +915,21 @@ int main(int argc, char* argv[]) {
 	const std::optional<PartyTables> partyTables = loadPartyTables(TABLES_DIR, errors);
 	if (!errors.empty() || !partyTables)
 		return printErrors(errors);
-	// The party (plan party-stats): the default one until the creation screen (plan party-create).
+	// The party (plan party-stats): the default one, or the creation screen's (plan party-create) once it is made.
 	Party party = defaultParty(*partyTables);
-	giveStartingItems(tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
+	// Its starting items (each row's stay with its place) and the --skill gifts.
+	auto fitOut = [&] {
+		giveStartingItems(tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
+		for (const Options::SkillGift& g : o.skills)
+			giveSkill(*partyTables, party.members[static_cast<size_t>(g.member)], g.skill, g.rank);
+	};
+	fitOut();
 	if (!errors.empty())
 		return printErrors(errors);
-	for (const Options::SkillGift& g : o.skills)
-		giveSkill(*partyTables, party.members[static_cast<size_t>(g.member)], g.skill, g.rank);
-	int selected = keepSelection(*partyTables, party, 0); // the one who acts (plan party-ui)
-	if (o.character >= 0)
-		selected = selectMember(*partyTables, party, selected, o.character);
 	if (o.partyDump) {
 		std::print("{}", partyDump(*partyTables, party));
 		return 0;
 	}
-	Logger::info("party", partyDump(*partyTables, party));
 	std::unique_ptr<World> world = LoadWorld(tables, o.map, errors);
 	if (!world)
 		return printErrors(errors);
@@ -865,6 +964,23 @@ int main(int argc, char* argv[]) {
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LEQUAL);
 	glClearColor(0.f, 0.f, 0.f, 1.f); // outdoors the sky covers it
+	ui::setSkin(o.uiSkin);
+	if (o.create || (!o.quick && !o.playFlag)) {
+		int status = 0;
+		std::optional<Party> made = CreateParty(window, *partyTables, o, status);
+		if (!made) {
+			ui::releaseTextures();
+			window.close();
+			SDL_Quit();
+			return status;
+		}
+		party = std::move(*made);
+		fitOut();
+	}
+	int selected = keepSelection(*partyTables, party, 0); // the one who acts (plan party-ui)
+	if (o.character >= 0)
+		selected = selectMember(*partyTables, party, selected, o.character);
+	Logger::info("party", partyDump(*partyTables, party));
 
 	std::map<std::string, std::unique_ptr<Shared>> models;
 	Scene scene = ShowWorld(*world, tables, models, errors);
@@ -878,7 +994,6 @@ int main(int argc, char* argv[]) {
 		LoadMoveSounds(*sounds);
 	Camera cam = *start;
 	cam.pitchDeg = o.pitchDeg;
-	ui::setSkin(o.uiSkin);
 	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
 	auto characterView = std::make_unique<CharacterView>();
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
