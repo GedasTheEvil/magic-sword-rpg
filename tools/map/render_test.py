@@ -1,4 +1,5 @@
-"""Tests of tools/map/render.py (plan map-outdoor): a small region drawn, its water, contours and marks.
+"""Tests of tools/map/render.py (plans map-outdoor, map-indoor): a small region drawn, its water, contours and marks;
+a small indoor map drawn, its sectors by floor height and the height filter.
 
     python3 -I tools/map/render_test.py   (make check runs it)
 """
@@ -78,7 +79,50 @@ class RenderTest(unittest.TestCase):
             write_region(root)
             out = os.path.join(root, "out.png")
             self.assertEqual(render.main([root, "-o", out, "--px", "2"]), 0)
-            self.assertEqual(Image.open(out).size, (16, 16))
+            with Image.open(out) as img:
+                self.assertEqual(img.size, (16, 16))
+
+
+INDOOR = """indoor tiny
+textures a b c
+sector low floor 0 ceil 4 poly 0,0 4,0 4,4 0,4
+sector up floor 4 ceil 8 poly 0,0 4,0 4,4 0,4  # over it
+sector ramp floor 0 ceil 3 floor-slope 0.5,0 wall-tex c poly 4,0 8,0 8,4 4,4
+light 2 2 2 radius 3 colour 1 1 1
+entrance in 2 0 2 yaw 90
+broken sector poly
+"""
+
+
+class IndoorTest(unittest.TestCase):
+    def test_parse_indoor(self):
+        info = render.parse_indoor(INDOOR)
+        self.assertEqual([s["id"] for s in info["sectors"]], ["low", "up", "ramp"])
+        self.assertEqual(info["sectors"][2]["slope"], (0.5, 0.0))
+        self.assertEqual(render.floor_range(info["sectors"][2]), (0.0, 2.0))
+        self.assertEqual(info["lights"], [(2.0, 2.0, 2.0, 3.0)])
+        self.assertEqual(info["entrances"], [("in", 2.0, 0.0, 2.0, 90.0)])
+
+    def draw(self, *args):
+        with tempfile.TemporaryDirectory() as root:
+            with open(os.path.join(root, "indoor.map"), "w") as f:
+                f.write(INDOOR)
+            return np.asarray(render.render_indoor(root, 4, False, *args), np.int32)
+
+    def test_higher_sectors_drawn_over_lower(self):
+        a = self.draw()
+        self.assertEqual(a.shape[:2], ((4 + 4) * 4, (8 + 4) * 4))  # 2 m margins
+        up = a[(2 + 3) * 4, (2 + 1) * 4]  # in `up` (over `low`), away from the marks
+        ramp = a[(2 + 3) * 4, (2 + 5) * 4]
+        self.assertGreater(up[0] + up[1], ramp[0] + ramp[1])  # 4 m: yellow; the ramp lower: darker
+        self.assertEqual(tuple(a[30, 46]), (16, 16, 18))  # the background, past the sectors
+
+    def test_height_filter(self):
+        a = self.draw(None, 1.0)  # up to 1 m: `low` and the ramp, not `up`
+        low = a[(2 + 3) * 4, (2 + 1) * 4]
+        b = self.draw(3.0, None)  # from 3 m: `up` alone
+        self.assertNotEqual(tuple(low), tuple(b[(2 + 3) * 4, (2 + 1) * 4]))
+        self.assertEqual(tuple(b[(2 + 2) * 4, (2 + 6) * 4]), (16, 16, 18))  # no ramp
 
 
 if __name__ == "__main__":

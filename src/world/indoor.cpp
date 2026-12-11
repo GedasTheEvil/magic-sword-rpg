@@ -1,0 +1,545 @@
+#include "indoor.h"
+
+#include <algorithm>
+#include <charconv>
+#include <cmath>
+#include <fstream>
+#include <limits>
+#include <set>
+#include <sstream>
+
+namespace {
+
+constexpr float EPS = 0.001f; // metres: what is closer counts as touching
+
+// `X,Z` into two numbers; false on anything else.
+bool parsePair(const std::string& text, float& a, float& b) {
+	const size_t comma = text.find(',');
+	if (comma == std::string::npos)
+		return false;
+	const char* begin = text.data();
+	const char* mid = begin + comma;
+	const char* end = begin + text.size();
+	const auto first = std::from_chars(begin, mid, a);
+	const auto second = std::from_chars(mid + 1, end, b);
+	return first.ec == std::errc{} && first.ptr == mid && second.ec == std::errc{} && second.ptr == end &&
+		   std::isfinite(a) && std::isfinite(b);
+}
+
+std::string numberText(float v) {
+	std::ostringstream out;
+	out << v;
+	return out.str();
+}
+
+std::string pointText(float x, float z) { return numberText(x) + "," + numberText(z); }
+
+// The once-only lines and where they were.
+struct Seen {
+	int indoor = 0, ambient = 0, textures = 0;
+};
+
+bool once(int& seenAt, const MapLine& line, MapErrors& errors) {
+	if (seenAt != 0) {
+		errors.add(line.number, "'" + line.words[0] + "' again (first on line " + std::to_string(seenAt) + ")");
+		return false;
+	}
+	seenAt = line.number;
+	return true;
+}
+
+// A slope option `DX,DZ` into `height`; false (with the error) on a bad one.
+bool readSlope(const LineReader& r, const char* key, PlanHeight& height, const MapLine& line, MapErrors& errors) {
+	const std::string text = r.optionWord(key, "");
+	if (text.empty())
+		return true;
+	if (!parsePair(text, height.dx, height.dz)) {
+		errors.add(line.number, std::string(key) + " '" + text + "' is not DX,DZ (rise a metre east and south)");
+		return false;
+	}
+	return true;
+}
+
+void readSector(const MapLine& line, IndoorMap& map, MapErrors& errors) {
+	const auto poly = std::ranges::find(line.words, "poly");
+	if (poly == line.words.end()) {
+		errors.add(line.number, "no 'poly X,Z X,Z X,Z ...' at the end of the sector");
+		return;
+	}
+	const MapLine head{line.number, std::vector<std::string>(line.words.begin(), poly)};
+	LineReader r(
+		head,
+		errors,
+		"sector ID floor HEIGHT ceil HEIGHT [floor-tex ID] [ceil-tex ID] [wall-tex ID] [floor-slope DX,DZ] "
+		"[ceil-slope DX,DZ]"
+	);
+	Sector s;
+	s.line = line.number;
+	s.id = r.word(1);
+	s.floor.height = r.number(3, "floor");
+	s.ceiling.height = r.number(5, "ceil");
+	if (!r.ok())
+		return;
+	s.floorTexture = r.optionWord("floor-tex", "");
+	s.ceilingTexture = r.optionWord("ceil-tex", "");
+	s.wallTexture = r.optionWord("wall-tex", "");
+	if (!readSlope(r, "floor-slope", s.floor, line, errors) || !readSlope(r, "ceil-slope", s.ceiling, line, errors))
+		return;
+	for (auto w = poly + 1; w != line.words.end(); ++w) {
+		PlanPoint p;
+		if (!parsePair(*w, p.x, p.z)) {
+			errors.add(line.number, "poly point '" + *w + "' is not X,Z");
+			return;
+		}
+		s.points.push_back(p);
+	}
+	map.sectors.push_back(std::move(s));
+}
+
+void readWall(const MapLine& line, IndoorMap& map, MapErrors& errors) {
+	LineReader r(line, errors, "wall SECTOR EDGE tex ID [scale S] [offset U,V]");
+	WallLook w;
+	w.line = line.number;
+	w.sector = r.word(1);
+	w.edge = r.integer(2, "edge");
+	w.texture = r.word(4);
+	w.scale = r.optionNumber("scale", 1.f);
+	if (!r.ok())
+		return;
+	const std::string offset = r.optionWord("offset", "0,0");
+	if (!parsePair(offset, w.offsetU, w.offsetV))
+		errors.add(line.number, "offset '" + offset + "' is not U,V (metres)");
+	else if (w.scale <= 0.f)
+		errors.add(line.number, "scale must be above 0");
+	else
+		map.walls.push_back(w);
+}
+
+void readLight(const MapLine& line, IndoorMap& map, MapErrors& errors) {
+	LineReader r(line, errors, "light X Y Z radius METRES colour R G B [flicker AMOUNT]");
+	IndoorLight l;
+	l.line = line.number;
+	l.x = r.number(1, "x");
+	l.y = r.number(2, "y");
+	l.z = r.number(3, "z");
+	l.radius = r.number(5, "radius");
+	l.r = r.number(7, "red");
+	l.g = r.number(8, "green");
+	l.b = r.number(9, "blue");
+	l.flicker = r.optionNumber("flicker", 0.f);
+	if (!r.ok())
+		return;
+	if (l.radius <= 0.f)
+		errors.add(line.number, "radius must be above 0");
+	else if (l.r < 0.f || l.g < 0.f || l.b < 0.f)
+		errors.add(line.number, "colour must be 0 or more");
+	else if (l.flicker < 0.f || l.flicker > 1.f)
+		errors.add(line.number, "flicker must be 0 to 1");
+	else
+		map.lights.push_back(l);
+}
+
+void readEntrance(const MapLine& line, IndoorMap& map, MapErrors& errors) {
+	LineReader r(line, errors, "entrance ID X Y Z [yaw DEG]");
+	const Entrance
+		e{r.word(1), r.number(2, "x"), r.number(3, "y"), r.number(4, "z"), r.optionNumber("yaw", 0.f), line.number};
+	if (r.ok())
+		map.entrances.push_back(e);
+}
+
+void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors) {
+	const std::string& keyword = line.words[0];
+	if (keyword == "indoor") {
+		LineReader r(line, errors, "indoor NAME");
+		if (r.ok() && once(seen.indoor, line, errors))
+			map.name = r.word(1);
+	} else if (keyword == "ambient") {
+		LineReader r(line, errors, "ambient LEVEL");
+		const float level = r.number(1, "level");
+		if (!r.ok() || !once(seen.ambient, line, errors))
+			return;
+		if (level < 0.f || level > 1.f)
+			errors.add(line.number, "ambient must be 0 to 1");
+		map.ambient = level;
+	} else if (keyword == "textures") {
+		LineReader r(line, errors, "textures FLOOR CEIL WALL");
+		if (!r.ok() || !once(seen.textures, line, errors))
+			return;
+		map.floorTexture = r.word(1);
+		map.ceilingTexture = r.word(2);
+		map.wallTexture = r.word(3);
+	} else if (keyword == "sector")
+		readSector(line, map, errors);
+	else if (keyword == "wall")
+		readWall(line, map, errors);
+	else if (keyword == "light")
+		readLight(line, map, errors);
+	else if (keyword == "decor") {
+		LineReader r(line, errors, "decor ID X Y Z [yaw DEG]");
+		const IndoorDecor
+			d{r.word(1), r.number(2, "x"), r.number(3, "y"), r.number(4, "z"), r.optionNumber("yaw", 0.f), line.number};
+		if (r.ok())
+			map.decor.push_back(d);
+	} else if (keyword == "entrance")
+		readEntrance(line, map, errors);
+	else
+		errors.add(line.number, "unknown keyword '" + keyword + "'");
+}
+
+// --- Plan geometry ---
+
+float cross(PlanPoint o, PlanPoint a, PlanPoint b) { return (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x); }
+
+float distanceToSegment(PlanPoint p, PlanPoint a, PlanPoint b) {
+	const float dx = b.x - a.x, dz = b.z - a.z;
+	const float len2 = dx * dx + dz * dz;
+	const float t = len2 > 0.f ? std::clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / len2, 0.f, 1.f) : 0.f;
+	return std::hypot(p.x - (a.x + t * dx), p.z - (a.z + t * dz));
+}
+
+bool onBoundary(const std::vector<PlanPoint>& points, PlanPoint p) {
+	for (size_t i = 0; i < points.size(); i++)
+		if (distanceToSegment(p, points[i], points[(i + 1) % points.size()]) <= EPS)
+			return true;
+	return false;
+}
+
+// Ray casting: the boundary may count either way.
+bool rayInside(const std::vector<PlanPoint>& points, PlanPoint p) {
+	bool in = false;
+	for (size_t i = 0, j = points.size() - 1; i < points.size(); j = i++) {
+		const PlanPoint a = points[i], b = points[j];
+		if ((a.z > p.z) != (b.z > p.z) && p.x < (b.x - a.x) * (p.z - a.z) / (b.z - a.z) + a.x)
+			in = !in;
+	}
+	return in;
+}
+
+bool strictlyInside(const std::vector<PlanPoint>& points, PlanPoint p) {
+	return !onBoundary(points, p) && rayInside(points, p);
+}
+
+// Where two segments cross at one point inside both (not at an end, not along each other).
+std::optional<PlanPoint> properCrossing(PlanPoint a, PlanPoint b, PlanPoint c, PlanPoint d) {
+	const float d1 = cross(a, b, c), d2 = cross(a, b, d), d3 = cross(c, d, a), d4 = cross(c, d, b);
+	const float scale = std::max(EPS, std::hypot(b.x - a.x, b.z - a.z) * EPS);
+	auto apart = [scale](float p, float q) { return (p > scale && q < -scale) || (p < -scale && q > scale); };
+	if (!apart(d1, d2) || !apart(d3, d4))
+		return std::nullopt;
+	const float t = d3 / (d3 - d4);
+	return PlanPoint{a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t};
+}
+
+// Whether segments ab and cd share any point.
+bool touches(PlanPoint a, PlanPoint b, PlanPoint c, PlanPoint d) {
+	return properCrossing(a, b, c, d) || distanceToSegment(a, c, d) <= EPS || distanceToSegment(b, c, d) <= EPS ||
+		   distanceToSegment(c, a, b) <= EPS || distanceToSegment(d, a, b) <= EPS;
+}
+
+struct Box {
+	float x0 = 0.f, z0 = 0.f, x1 = 0.f, z1 = 0.f;
+};
+
+Box boxOf(const std::vector<PlanPoint>& points) {
+	Box b{points[0].x, points[0].z, points[0].x, points[0].z};
+	for (const PlanPoint& p : points) {
+		b.x0 = std::min(b.x0, p.x);
+		b.z0 = std::min(b.z0, p.z);
+		b.x1 = std::max(b.x1, p.x);
+		b.z1 = std::max(b.z1, p.z);
+	}
+	return b;
+}
+
+// The volumes' overlap at a plan point: how far the two height ranges share, below 0 when apart.
+float thickness(const Sector& a, const Sector& b, PlanPoint p) {
+	return std::min(a.ceilingAt(p.x, p.z), b.ceilingAt(p.x, p.z)) - std::max(a.floorAt(p.x, p.z), b.floorAt(p.x, p.z));
+}
+
+// The points of a that may witness its plan overlap with b: true when the interiors overlap.
+bool collectWitnesses(const Sector& a, const Sector& b, std::vector<PlanPoint>& out) {
+	bool overlap = false;
+	for (const PlanPoint& v : a.points) {
+		if (strictlyInside(b.points, v))
+			overlap = true;
+		if (b.contains(v.x, v.z))
+			out.push_back(v);
+	}
+	const std::vector<int> tris = triangulate(a.points);
+	for (size_t t = 0; t + 2 < tris.size(); t += 3) {
+		const PlanPoint p0 = a.points[static_cast<size_t>(tris[t])];
+		const PlanPoint p1 = a.points[static_cast<size_t>(tris[t + 1])];
+		const PlanPoint p2 = a.points[static_cast<size_t>(tris[t + 2])];
+		const PlanPoint c{(p0.x + p1.x + p2.x) / 3.f, (p0.z + p1.z + p2.z) / 3.f};
+		if (strictlyInside(b.points, c)) {
+			overlap = true;
+			out.push_back(c);
+		}
+	}
+	return overlap;
+}
+
+bool polygonOk(const Sector& s, MapErrors& errors) {
+	if (s.points.size() < 3) {
+		errors.add(s.line, "sector " + s.id + " has " + std::to_string(s.points.size()) + " points, not 3 or more");
+		return false;
+	}
+	for (size_t i = 0; i < s.points.size(); i++)
+		if (s.points[i] == s.edgeEnd(i)) {
+			errors.add(s.line, "sector " + s.id + " has point " + pointText(s.points[i].x, s.points[i].z) + " twice");
+			return false;
+		}
+	if (crossesItself(s.points)) {
+		errors.add(s.line, "sector " + s.id + "'s polygon crosses itself");
+		return false;
+	}
+	const float area = signedArea2(s.points);
+	if (std::abs(area) <= EPS) {
+		errors.add(s.line, "sector " + s.id + " has no area");
+		return false;
+	}
+	if (area < 0.f) {
+		errors.add(
+			s.line,
+			"sector " + s.id + " is wound anticlockwise: list its points clockwise, seen from above with north up"
+		);
+		return false;
+	}
+	for (const PlanPoint& p : s.points)
+		if (s.floorAt(p.x, p.z) >= s.ceilingAt(p.x, p.z) - EPS) {
+			errors.add(s.line, "sector " + s.id + "'s floor is not under its ceiling at " + pointText(p.x, p.z));
+			return false;
+		}
+	return true;
+}
+
+void needTexture(const Tables& tables, const std::string& id, int line, MapErrors& errors) {
+	if (tables.texture(id) == nullptr)
+		errors.add(line, "unknown texture '" + id + "' (not in textures.tsv)");
+}
+
+void checkTextures(const IndoorMap& map, const Tables& tables, MapErrors& errors) {
+	for (const Sector& s : map.sectors) {
+		needTexture(tables, s.floorTexture.empty() ? map.floorTexture : s.floorTexture, s.line, errors);
+		needTexture(tables, s.ceilingTexture.empty() ? map.ceilingTexture : s.ceilingTexture, s.line, errors);
+		needTexture(tables, s.wallTexture.empty() ? map.wallTexture : s.wallTexture, s.line, errors);
+	}
+	for (const WallLook& w : map.walls) {
+		needTexture(tables, w.texture, w.line, errors);
+		const Sector* s = map.sector(w.sector);
+		if (s == nullptr)
+			errors.add(w.line, "no sector '" + w.sector + "'");
+		else if (w.edge < 0 || static_cast<size_t>(w.edge) >= s->points.size())
+			errors.add(
+				w.line,
+				"sector " + w.sector + " has edges 0 to " + std::to_string(s->points.size() - 1) + ", not " +
+					std::to_string(w.edge)
+			);
+	}
+}
+
+void checkInside(
+	const IndoorMap& map,
+	float x,
+	float y,
+	float z,
+	int line,
+	const std::string& what,
+	MapErrors& errors
+) {
+	if (map.sectorHolding(x, y, z) < 0)
+		errors.add(line, what + " at " + pointText(x, z) + " height " + numberText(y) + " is in no sector");
+}
+
+template <typename Thing> void checkUnique(const std::vector<Thing>& things, const char* what, MapErrors& errors) {
+	std::set<std::string> ids;
+	for (const Thing& t : things)
+		if (!ids.insert(t.id).second)
+			errors.add(t.line, std::string(what) + " '" + t.id + "' again");
+}
+
+} // namespace
+
+bool Sector::contains(float x, float z) const {
+	const PlanPoint p{x, z};
+	return onBoundary(points, p) || rayInside(points, p);
+}
+
+const Sector* IndoorMap::sector(std::string_view id) const {
+	const auto it = std::ranges::find(sectors, id, &Sector::id);
+	return it == sectors.end() ? nullptr : &*it;
+}
+
+const Entrance* IndoorMap::entrance(std::string_view id) const {
+	const auto it = std::ranges::find(entrances, id, &Entrance::id);
+	return it == entrances.end() ? nullptr : &*it;
+}
+
+std::optional<float> IndoorMap::floorUnder(float x, float z, float feet, float step) const {
+	std::optional<float> best;
+	for (const Sector& s : sectors) {
+		if (s.points.size() < 3 || !s.contains(x, z))
+			continue;
+		const float floor = s.floorAt(x, z);
+		if (floor <= feet + step && (!best || floor > *best))
+			best = floor;
+	}
+	return best;
+}
+
+int IndoorMap::sectorHolding(float x, float y, float z) const {
+	for (size_t i = 0; i < sectors.size(); i++) {
+		const Sector& s = sectors[i];
+		if (s.points.size() >= 3 && s.contains(x, z) && y >= s.floorAt(x, z) - EPS && y <= s.ceilingAt(x, z) + EPS)
+			return static_cast<int>(i);
+	}
+	return -1;
+}
+
+float signedArea2(const std::vector<PlanPoint>& points) {
+	float sum = 0.f;
+	for (size_t i = 0; i < points.size(); i++) {
+		const PlanPoint a = points[i], b = points[(i + 1) % points.size()];
+		sum += a.x * b.z - b.x * a.z;
+	}
+	return sum;
+}
+
+bool crossesItself(const std::vector<PlanPoint>& points) {
+	const size_t n = points.size();
+	for (size_t i = 0; i < n; i++)
+		for (size_t j = i + 2; j < n; j++) {
+			if (i == 0 && j == n - 1)
+				continue; // neighbours round the end
+			if (touches(points[i], points[(i + 1) % n], points[j], points[(j + 1) % n]))
+				return true;
+		}
+	return false;
+}
+
+std::vector<int> triangulate(const std::vector<PlanPoint>& points) {
+	std::vector<int> left(points.size());
+	for (size_t i = 0; i < left.size(); i++)
+		left[i] = static_cast<int>(i);
+	std::vector<int> out;
+	auto at = [&](int i) { return points[static_cast<size_t>(i)]; };
+	while (left.size() > 3) {
+		bool cut = false;
+		for (size_t k = 0; k < left.size() && !cut; k++) {
+			const int a = left[(k + left.size() - 1) % left.size()], b = left[k], c = left[(k + 1) % left.size()];
+			if (cross(at(a), at(b), at(c)) <= 0.f)
+				continue; // reflex (or flat): no ear
+			bool empty = true;
+			for (const int o : left)
+				if (o != a && o != b && o != c && cross(at(a), at(b), at(o)) >= 0.f &&
+					cross(at(b), at(c), at(o)) >= 0.f && cross(at(c), at(a), at(o)) >= 0.f)
+					empty = false;
+			if (!empty)
+				continue;
+			out.insert(out.end(), {a, b, c});
+			left.erase(left.begin() + static_cast<std::ptrdiff_t>(k));
+			cut = true;
+		}
+		if (!cut)
+			return out; // not a simple clockwise polygon: checkIndoor reports it
+	}
+	if (left.size() == 3)
+		out.insert(out.end(), left.begin(), left.end());
+	return out;
+}
+
+std::optional<PlanPoint> volumeOverlap(const Sector& a, const Sector& b) {
+	const Box ba = boxOf(a.points), bb = boxOf(b.points);
+	if (ba.x1 <= bb.x0 + EPS || bb.x1 <= ba.x0 + EPS || ba.z1 <= bb.z0 + EPS || bb.z1 <= ba.z0 + EPS)
+		return std::nullopt;
+	std::vector<PlanPoint> witnesses;
+	bool overlap = false;
+	for (size_t i = 0; i < a.points.size(); i++)
+		for (size_t j = 0; j < b.points.size(); j++)
+			if (const auto p = properCrossing(a.points[i], a.edgeEnd(i), b.points[j], b.edgeEnd(j))) {
+				overlap = true;
+				witnesses.push_back(*p);
+			}
+	overlap = collectWitnesses(a, b, witnesses) || overlap;
+	overlap = collectWitnesses(b, a, witnesses) || overlap;
+	if (!overlap)
+		return std::nullopt;
+	// The thickness is concave over the overlap: between two witnesses it can peak, so their midpoints count too.
+	const size_t corners = witnesses.size();
+	for (size_t i = 0; i < corners; i++)
+		for (size_t j = i + 1; j < corners; j++) {
+			const PlanPoint m{(witnesses[i].x + witnesses[j].x) / 2.f, (witnesses[i].z + witnesses[j].z) / 2.f};
+			if (a.contains(m.x, m.z) && b.contains(m.x, m.z))
+				witnesses.push_back(m);
+		}
+	float best = EPS;
+	std::optional<PlanPoint> at;
+	for (const PlanPoint& p : witnesses)
+		if (const float t = thickness(a, b, p); t > best) {
+			best = t;
+			at = p;
+		}
+	return at;
+}
+
+IndoorMap parseIndoorText(std::string_view text, MapErrors& errors) {
+	IndoorMap map;
+	Seen seen;
+	for (const MapLine& line : splitMapLines(text))
+		readLine(line, map, seen, errors);
+	if (seen.indoor == 0)
+		errors.addFile("no 'indoor NAME' line");
+	if (seen.textures == 0)
+		errors.addFile("no 'textures FLOOR CEIL WALL' line");
+	return map;
+}
+
+void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) {
+	checkUnique(map.sectors, "sector", errors);
+	checkUnique(map.entrances, "entrance", errors);
+	std::vector<bool> good(map.sectors.size());
+	for (size_t i = 0; i < map.sectors.size(); i++)
+		good[i] = polygonOk(map.sectors[i], errors);
+	for (size_t i = 0; i < map.sectors.size(); i++)
+		for (size_t j = i + 1; j < map.sectors.size() && good[i]; j++) {
+			if (!good[j])
+				continue;
+			const Sector &a = map.sectors[i], &b = map.sectors[j];
+			if (const auto p = volumeOverlap(a, b))
+				errors.add(
+					b.line,
+					"sector " + b.id + "'s volume intersects sector " + a.id + "'s (line " + std::to_string(a.line) +
+						") at " + pointText(p->x, p->z)
+				);
+		}
+	checkTextures(map, tables, errors);
+	for (const IndoorLight& l : map.lights)
+		checkInside(map, l.x, l.y, l.z, l.line, "the light", errors);
+	for (const IndoorDecor& d : map.decor) {
+		if (tables.decorRow(d.id) == nullptr)
+			errors.add(d.line, "unknown decor '" + d.id + "' (not in decor.tsv)");
+		checkInside(map, d.x, d.y, d.z, d.line, "decor " + d.id, errors);
+	}
+	for (const Entrance& e : map.entrances)
+		checkInside(map, e.x, e.y, e.z, e.line, "entrance " + e.id, errors);
+	if (map.entrances.empty())
+		errors.addFile("no 'entrance ID X Y Z' line");
+}
+
+std::optional<IndoorMap> loadIndoor(const std::string& dir, const Tables& tables, std::vector<std::string>& errors) {
+	const std::string path = dir + "/indoor.map";
+	MapErrors fileErrors(path);
+	std::ifstream in(path);
+	if (!in) {
+		errors.push_back("cannot read " + path);
+		return std::nullopt;
+	}
+	std::stringstream source;
+	source << in.rdbuf();
+	IndoorMap map = parseIndoorText(source.str(), fileErrors);
+	checkIndoor(map, tables, fileErrors);
+	errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
+	if (!fileErrors.empty())
+		return std::nullopt;
+	return map;
+}

@@ -1,0 +1,128 @@
+#ifndef INDOOR_H
+#define INDOOR_H
+
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+#include "map_lines.h"
+#include "tables.h"
+
+// An indoor map (plan map-indoor, design.md Maps): a directory content/maps/<name>/ with indoor.map, sectors as Doom's
+// and Build's. A sector is a polygon in plan with a floor and a ceiling height (each may slope); sectors may overlap
+// in plan where their height ranges do not (a gallery over a hall). Two sectors join through an edge both have (the
+// same two end points, the other way round) where their heights meet; elsewhere an edge is a wall. GL-free: the game
+// builds the mesh (indoor_mesh.h) and draws it, the tools and the tests read it.
+//
+// Space as the regions': metres, x east, z south, y up.
+
+// A point in plan.
+struct PlanPoint {
+	float x = 0.f, z = 0.f;
+	[[nodiscard]] bool operator==(const PlanPoint&) const = default;
+};
+
+// A height over the plan: `height` at the polygon's first point, rising dx a metre east and dz a metre south.
+struct PlanHeight {
+	float height = 0.f;
+	float dx = 0.f, dz = 0.f;
+	[[nodiscard]] float at(PlanPoint origin, float x, float z) const {
+		return height + dx * (x - origin.x) + dz * (z - origin.z);
+	}
+	[[nodiscard]] bool sloped() const { return dx != 0.f || dz != 0.f; }
+};
+
+constexpr float TEXTURE_METRES = 2.f; // a texture's side on a wall, floor or ceiling (design.md, Looks)
+
+struct Sector {
+	std::string id;
+	std::vector<PlanPoint> points; // clockwise seen from above with north up (the top-down map's way)
+	PlanHeight floor, ceiling;
+	std::string floorTexture, ceilingTexture, wallTexture; // textures.tsv rows
+	int line = 0;
+
+	[[nodiscard]] float floorAt(float x, float z) const { return floor.at(points.front(), x, z); }
+	[[nodiscard]] float ceilingAt(float x, float z) const { return ceiling.at(points.front(), x, z); }
+	// Edge e runs from points[e] to the next point.
+	[[nodiscard]] PlanPoint edgeEnd(size_t e) const { return points[(e + 1) % points.size()]; }
+	// Inside the polygon in plan, its edges included.
+	[[nodiscard]] bool contains(float x, float z) const;
+};
+
+// `wall SECTOR EDGE tex ID [scale S] [offset U,V]`: one edge's own texture, its size (2 m times S) and shift (metres).
+struct WallLook {
+	std::string sector;
+	int edge = 0;
+	std::string texture;
+	float scale = 1.f;
+	float offsetU = 0.f, offsetV = 0.f;
+	int line = 0;
+};
+
+struct IndoorLight {
+	float x = 0.f, y = 0.f, z = 0.f;
+	float radius = 0.f; // metres; nothing lit past it
+	float r = 1.f, g = 1.f, b = 1.f;
+	float flicker = 0.f; // 0 steady, 1 a strong fire flicker
+	int line = 0;
+};
+
+struct IndoorDecor {
+	std::string id; // a decor.tsv row
+	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f; // y: the model's base
+	int line = 0;
+};
+
+// Where the party comes in (from a door, plan map-links; `bin/game --map` uses the first): it stands on the floor
+// under (x, y, z), looking yawDeg (0 north, 90 west).
+struct Entrance {
+	std::string id;
+	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
+	int line = 0;
+};
+
+struct IndoorMap {
+	std::string name;
+	float ambient = 0.1f; // the light where no lamp reaches, 0 to 1
+	std::string floorTexture, ceilingTexture, wallTexture; // the `textures` line: a sector's without its own
+	std::vector<Sector> sectors;
+	std::vector<WallLook> walls;
+	std::vector<IndoorLight> lights;
+	std::vector<IndoorDecor> decor;
+	std::vector<Entrance> entrances;
+
+	[[nodiscard]] const Sector* sector(std::string_view id) const;
+	[[nodiscard]] const Entrance* entrance(std::string_view id) const;
+	// The floor the party stands on at (x, z) with its feet at `feet`: the highest floor there at most `step` above
+	// the feet, with the sector's ceiling above it; none outside every sector. (The camera's until plan
+	// first-person-movement brings the body.)
+	[[nodiscard]] std::optional<float> floorUnder(float x, float z, float feet, float step) const;
+	// The index of the sector whose volume holds the point (floor and ceiling included); -1 for none.
+	[[nodiscard]] int sectorHolding(float x, float y, float z) const;
+};
+
+// Reads indoor.map's text; its errors go to `errors`. Each line is read alone: the checks that need the whole map are
+// checkIndoor's.
+IndoorMap parseIndoorText(std::string_view text, MapErrors& errors);
+
+// The checks over the whole map: each polygon (3 points or more, not crossing itself, wound clockwise), each sector's
+// floor under its ceiling, unique ids, the `wall` lines' sectors and edges, sector volumes that intersect, the lights,
+// decor and entrances inside a sector, and the texture and decor ids against the tables.
+void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors);
+
+// Loads `dir`/indoor.map and checks it. Errors as `dir/indoor.map:12: ...`.
+std::optional<IndoorMap> loadIndoor(const std::string& dir, const Tables& tables, std::vector<std::string>& errors);
+
+// --- Plan geometry, for the checks, the mesh and the tests ---
+
+// Twice the polygon's signed area: above 0 clockwise seen from above with north up (x right, z down).
+float signedArea2(const std::vector<PlanPoint>& points);
+// Whether two edges that are not neighbours touch or cross.
+bool crossesItself(const std::vector<PlanPoint>& points);
+// The polygon in triangles (indices into points), ear by ear; for a simple clockwise polygon.
+std::vector<int> triangulate(const std::vector<PlanPoint>& points);
+// Where the two sectors' volumes overlap by more than a hair: a point in plan inside both, at which the overlap is
+// thickest; none when they do not (sectors that only touch, or one above the other).
+std::optional<PlanPoint> volumeOverlap(const Sector& a, const Sector& b);
+
+#endif

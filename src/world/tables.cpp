@@ -264,10 +264,13 @@ constexpr TsvColumn ENCHANTMENT_COLUMNS[] = {
 
 constexpr TsvColumn DECOR_COLUMNS[] = {{"id", true}, {"name", true}, {"model", true}, {"texture"}};
 
+constexpr TsvColumn TEXTURE_COLUMNS[] = {{"id", true}, {"picture"}, {"surface", true}};
+
 } // namespace
 
 const MonsterRow* Tables::monster(std::string_view id) const { return findRow(monsters, id); }
 const DecorRow* Tables::decorRow(std::string_view id) const { return findRow(decor, id); }
+const TextureRow* Tables::texture(std::string_view id) const { return findRow(textures, id); }
 const ItemRow* Tables::item(std::string_view id) const { return findRow(items, id); }
 const EnchantmentRow* Tables::enchantment(std::string_view id) const { return findRow(enchantments, id); }
 
@@ -325,6 +328,26 @@ std::vector<DecorRow> parseDecor(std::string_view text, MapErrors& errors) {
 		d.texture = r.id("texture", d.model);
 		if (r.rowOk() && ids.add(r, d.id))
 			rows.push_back(std::move(d));
+	}
+	return rows;
+}
+
+std::vector<TextureRow> parseTextures(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, TEXTURE_COLUMNS, errors);
+	std::vector<TextureRow> rows;
+	IdSet ids;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		TextureRow t;
+		t.line = row.line;
+		t.id = r.id("id");
+		t.picture = r.text("picture", "indoor/" + t.id);
+		t.surface = static_cast<SurfaceKind>(r.choice("surface", SURFACE_NAMES, 0));
+		if (r.rowOk() && ids.add(r, t.id))
+			rows.push_back(std::move(t));
 	}
 	return rows;
 }
@@ -435,6 +458,7 @@ std::optional<Tables> loadTables(const std::string& dir, std::vector<std::string
 	Tables tables;
 	tables.monsters = loadFile(dir + "/monsters.tsv", parseMonsters, errors);
 	tables.decor = loadFile(dir + "/decor.tsv", parseDecor, errors);
+	tables.textures = loadFile(dir + "/textures.tsv", parseTextures, errors);
 	tables.enchantments = loadFile(dir + "/enchantments.tsv", parseEnchantments, errors);
 	for (int k = 0; k < ITEM_KINDS; k++) {
 		const auto kind = static_cast<ItemKind>(k);
@@ -501,6 +525,12 @@ void checkTableFiles(
 		needFile(decor, d.line, "texture", mediaDir + "textures/decor/" + d.texture + ".png");
 	}
 	keep(errors, decor);
+	MapErrors textures(tablesDir + "/textures.tsv");
+	for (const TextureRow& t : tables.textures) {
+		needFile(textures, t.line, "picture", mediaDir + "textures/" + t.picture + ".png");
+		needFile(textures, t.line, "picture", mediaDir + "textures/" + t.picture + "_n.png");
+	}
+	keep(errors, textures);
 	for (int k = 0; k < ITEM_KINDS; k++) {
 		MapErrors items(tablesDir + "/" + itemFile(static_cast<ItemKind>(k)));
 		for (const ItemRow& item : tables.items) {

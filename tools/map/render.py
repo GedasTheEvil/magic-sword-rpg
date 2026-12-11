@@ -1,7 +1,7 @@
-"""Top-down picture of an outdoor region (plan map-outdoor, design.md Maps, Tools): what an agent shows the user
-after writing or changing a map.
+"""Top-down picture of a map (plans map-outdoor, map-indoor; design.md Maps, Tools): what an agent shows the user
+after writing or changing a map. An outdoor region (region.map) or an indoor map (indoor.map), by the file in DIR.
 
-    python3 tools/map/render.py content/maps/NAME [-o OUT.png] [--px N] [--no-labels]
+    python3 tools/map/render.py content/maps/NAME [-o OUT.png] [--px N] [--no-labels] [--from H] [--to H]
 
 Draws the surfaces in their kind's colour, shaded by the heights (light from the north-west), contour lines every
 CONTOUR_METRES (darker every fifth), the water over the ground below its height, and the marks: decor (green dots),
@@ -9,8 +9,14 @@ monsters (red, the group's radius as a ring, labelled with name and count), door
 target), the start (a white arrow), the edges' neighbours (written at the side). North is up. Default output:
 tmp/map-<name>.png, N = 4 pixels a cell (2 m).
 
-It reads region.map leniently, only the lines it draws: the game's parser (src/world/region.cpp) is the authority, and
-`bin/game --map DIR` prints its errors.
+Indoors: the sectors filled by their floor height (dark blue low, yellow high; the scale in a corner), the higher
+drawn over the lower, each labelled with its id and floor height; the walls as dark lines; the lights (orange dots,
+a faint ring at their radius), the decor (green dots) and the entrances (white arrows, labelled). --from and --to keep
+the sectors whose floor reaches into that height range (the floor of a gallery without the hall under it), and the
+things standing in them. Default N: 16 pixels a metre.
+
+It reads the map leniently, only the lines it draws: the game's parsers (src/world/region.cpp, indoor.cpp) are the
+authority, and `bin/game --map DIR` (or bin/tablecheck) prints their errors.
 """
 
 import math
@@ -167,6 +173,154 @@ def render(region_dir, px=4, labels=True):
     return img
 
 
+# ---------------------------------------------------------------- indoor maps
+
+INDOOR_MARGIN = 2.0  # metres round the sectors
+
+
+def pair(word):
+    a, b = word.split(",")
+    return float(a), float(b)
+
+
+def parse_indoor(text):
+    """The lines the indoor picture needs, as a dict; unknown or broken lines are skipped."""
+    out = {"sectors": [], "lights": [], "decor": [], "entrances": []}
+    for raw in text.splitlines():
+        w = raw.split("#", 1)[0].split()
+        if not w:
+            continue
+        try:
+            k = w[0]
+            if k == "sector":
+                cut = w.index("poly")
+                opts = dict(zip(w[6:cut:2], w[7:cut:2]))
+                points = [pair(p) for p in w[cut + 1:]]
+                slope = pair(opts.get("floor-slope", "0,0"))
+                out["sectors"].append({"id": w[1], "floor": float(w[3]), "ceil": float(w[5]), "slope": slope,
+                                       "points": points})
+            elif k == "light":
+                out["lights"].append((float(w[1]), float(w[2]), float(w[3]), float(w[5])))
+            elif k == "decor":
+                out["decor"].append((w[1], float(w[2]), float(w[3]), float(w[4])))
+            elif k == "entrance":
+                opts = dict(zip(w[5::2], w[6::2]))
+                out["entrances"].append((w[1], float(w[2]), float(w[3]), float(w[4]), float(opts.get("yaw", 0))))
+        except (IndexError, ValueError):
+            continue
+    return out
+
+
+def floor_at(sector, x, z):
+    x0, z0 = sector["points"][0]
+    return sector["floor"] + sector["slope"][0] * (x - x0) + sector["slope"][1] * (z - z0)
+
+
+def floor_range(sector):
+    heights = [floor_at(sector, x, z) for x, z in sector["points"]]
+    return min(heights), max(heights)
+
+
+def inside(points, x, z):
+    hit = False
+    for (ax, az), (bx, bz) in zip(points, points[1:] + points[:1]):
+        if (az > z) != (bz > z) and x < (bx - ax) * (z - az) / (bz - az) + ax:
+            hit = not hit
+    return hit
+
+
+def height_colour(t):
+    """0..1 to dark blue, teal, green, yellow."""
+    stops = [(0.0, (40, 52, 110)), (0.35, (40, 120, 130)), (0.7, (110, 170, 70)), (1.0, (235, 215, 90))]
+    for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+        if t <= t1:
+            f = (t - t0) / (t1 - t0) if t1 > t0 else 0
+            return tuple(int(a + (b - a) * f) for a, b in zip(c0, c1))
+    return stops[-1][1]
+
+
+def render_indoor(map_dir, px=16, labels=True, lo=None, hi=None):
+    with open(os.path.join(map_dir, "indoor.map")) as f:
+        info = parse_indoor(f.read())
+    lo = -math.inf if lo is None else lo
+    hi = math.inf if hi is None else hi
+    sectors = [s for s in info["sectors"] if floor_range(s)[1] >= lo and floor_range(s)[0] <= hi and s["points"]]
+    every = [p for s in info["sectors"] for p in s["points"]] or [(0.0, 0.0)]
+    x0 = min(x for x, _ in every) - INDOOR_MARGIN
+    z0 = min(z for _, z in every) - INDOOR_MARGIN
+    x1 = max(x for x, _ in every) + INDOOR_MARGIN
+    z1 = max(z for _, z in every) + INDOOR_MARGIN
+    img = Image.new("RGB", (int((x1 - x0) * px), int((z1 - z0) * px)), (16, 16, 18))
+    d = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype(FONT_PATH, max(10, px * 3 // 4))
+    except OSError:
+        font = ImageFont.load_default()
+
+    def at(x, z):
+        return (x - x0) * px, (z - z0) * px
+
+    def label(x, y, text, fill):
+        if labels:
+            d.text((x + 1, y + 1), text, font=font, fill=(0, 0, 0))
+            d.text((x, y), text, font=font, fill=fill)
+
+    floors = [h for s in sectors for h in floor_range(s)] or [0.0]
+    f_lo, f_hi = min(floors), max(floors)
+    sectors.sort(key=lambda s: sum(floor_range(s)) / 2)
+    for s in sectors:
+        a, b = floor_range(s)
+        t = ((a + b) / 2 - f_lo) / (f_hi - f_lo) if f_hi > f_lo else 0.5
+        poly = [at(x, z) for x, z in s["points"]]
+        d.polygon(poly, fill=height_colour(t))
+        d.line(poly + poly[:1], fill=(10, 10, 12), width=max(1, px // 8))
+    placed = []  # the label boxes so far: the higher sectors' first, a label that would overlap one is left out
+    for s in reversed(sectors):
+        cx = sum(x for x, _ in s["points"]) / len(s["points"])
+        cz = sum(z for _, z in s["points"]) / len(s["points"])
+        a, b = floor_range(s)
+        height = f"{a:g}" if a == b else f"{a:g}..{b:g}"
+        text = f"{s['id']} {height}"
+        x, y = at(cx, cz)
+        x -= d.textlength(text, font=font) / 2
+        box = d.textbbox((x, y), text, font=font)
+        if any(box[0] < o[2] and o[0] < box[2] and box[1] < o[3] and o[1] < box[3] for o in placed):
+            continue
+        placed.append(box)
+        label(x, y, text, (255, 255, 255))
+
+    def shown(x, y, z):
+        return lo - 0.5 <= y <= hi + 3 and any(inside(s["points"], x, z) for s in sectors)
+
+    for x, y, z, radius in info["lights"]:
+        if not shown(x, y, z):
+            continue
+        cx, cy = at(x, z)
+        r = radius * px
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(120, 90, 40))
+        d.ellipse([cx - px * 0.3, cy - px * 0.3, cx + px * 0.3, cy + px * 0.3], fill=(255, 170, 60))
+    for _, x, y, z in info["decor"]:
+        if shown(x, y, z):
+            cx, cy = at(x, z)
+            d.ellipse([cx - px * 0.2, cy - px * 0.2, cx + px * 0.2, cy + px * 0.2], fill=(90, 200, 90))
+    for name, x, y, z, yaw in info["entrances"]:
+        if not shown(x, y, z):
+            continue
+        a = math.radians(yaw)
+        fx, fz = -math.sin(a), -math.cos(a)  # yaw 0 looks north, anticlockwise from above
+        cx, cy = at(x, z)
+        tip = (cx + fx * px, cy + fz * px)
+        left = (cx - fz * px * 0.4, cy + fx * px * 0.4)
+        right = (cx + fz * px * 0.4, cy - fx * px * 0.4)
+        d.polygon([tip, left, right], fill=(255, 255, 255), outline=(0, 0, 0))
+        label(cx + px * 0.6, cy + px * 0.3, "entrance " + name, (255, 255, 255))
+    for k in range(5):  # the height scale
+        t = k / 4
+        d.rectangle([4, 4 + k * px, 4 + px, 4 + (k + 1) * px], fill=height_colour(t))
+        label(8 + px, 4 + k * px, f"{f_lo + (f_hi - f_lo) * t:.1f} m", (230, 230, 230))
+    return img
+
+
 def main(argv):
     args = list(argv)
     px, labels, out = 4, True, None
@@ -181,13 +335,24 @@ def main(argv):
     if "--no-labels" in args:
         args.remove("--no-labels")
         labels = False
+    heights = {}
+    for flag in ("--from", "--to"):
+        if flag in args:
+            i = args.index(flag)
+            heights[flag] = float(args[i + 1])
+            del args[i:i + 2]
     if len(args) != 1:
         print(__doc__.strip().split("\n\n")[1], file=sys.stderr)
         return 2
     region_dir = args[0].rstrip("/")
     out = out or os.path.join("tmp", "map-" + os.path.basename(region_dir) + ".png")
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    render(region_dir, px, labels).save(out)
+    if os.path.exists(os.path.join(region_dir, "indoor.map")):
+        given = "--px" in argv
+        img = render_indoor(region_dir, px if given else 16, labels, heights.get("--from"), heights.get("--to"))
+    else:
+        img = render(region_dir, px, labels)
+    img.save(out)
     print("wrote", out)
     return 0
 

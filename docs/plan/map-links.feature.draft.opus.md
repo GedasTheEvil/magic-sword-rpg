@@ -1,6 +1,6 @@
 # Doors, entrances, building screens and region travel
 
-Status: draft 2026-12-11, size M, needs [map-indoor](map-indoor.feature.draft.opus.md) first.
+Status: draft 2026-12-11, size M, needs [map-indoor](map-indoor.feature.md) first.
 
 ## Idea
 

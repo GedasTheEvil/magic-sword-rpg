@@ -49,6 +49,8 @@ class LineReader {
 	[[nodiscard]] bool has(const std::string& key) const { return options.contains(key); }
 	float optionNumber(const std::string& key, float fallback);
 	int optionInteger(const std::string& key, int fallback);
+	// The option's word as written; the fallback without it.
+	[[nodiscard]] std::string optionWord(const std::string& key, const std::string& fallback) const;
 	[[nodiscard]] bool ok() const { return good; }
 
   private:

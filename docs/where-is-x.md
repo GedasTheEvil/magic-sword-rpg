@@ -7,16 +7,21 @@ gets its row. Terms in [glossary.md](glossary.md).
 
 | Feature | Files |
 |---|---|
-| Game start, window, main loop, first-person camera, `--map`, `--at`, `--shot`, the tables loaded, placed decor and monsters drawn from their rows | `game/main.cpp`, `game/gl_window.*` |
+| Game start, window, main loop, first-person camera, `--map`, `--at`, `--entrance`, `--pitch`, `--shot`, the tables loaded, placed decor and monsters drawn from their rows, the camera on an indoor floor | `game/main.cpp`, `game/gl_window.*` |
 | Outdoor region: region.map parser, heightmap and surface map, height and surface lookups (`loadRegion`, `heightAt`) | `world/region.*`, `world/map_lines.*`, `world/png_grid.*` |
 | Data tables: TSV reader, typed cells, dice (`splitTsv`, `TsvReader`, `parseDice`) | `world/tsv.*` |
 | Monster, decor, item and enchantment tables, their checks, loading, the files they name (`loadTables`, `checkTableFiles`) | `world/tables.*`, `content/tables/` |
 | Table check of every table, map and named file (`bin/tablecheck`, in `make check`) | `tools/tablecheck/tablecheck.cpp` |
 | A table aligned in the terminal (`tools/table.py show FILE`) | `tools/table.py` |
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |
+| Indoor map: indoor.map parser, sectors, polygon and volume checks, floor under a point (`loadIndoor`, `floorUnder`) | `world/indoor.*` |
+| Indoor mesh: floors, ceilings, walls, joins between sectors, wall pieces (`buildIndoorMesh`, `wallPieces`) | `world/indoor_mesh.*` |
+| Indoor drawing (a vertex array per texture, normal maps, back faces culled) | `game/indoor_view.*` |
+| Indoor textures and normal maps (walls, floors, ceilings; textures.tsv) | `tools/textures/surfaces.py`, `media/textures/indoor/`, `content/tables/textures.tsv` |
+| Test dungeon (rooms, corridor, stairs, ramp, gallery over a hall, torches) | `content/maps/test-dungeon/` |
 | Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |
 | Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed) | `tools/textures/terrain.py`, `media/textures/terrain/` |
-| Top-down map picture | `tools/map/render.py` |
+| Top-down map picture (regions; indoor maps by floor height, `--from --to`) | `tools/map/render.py` |
 | Test region | `content/maps/test-region/` |
 | Trees (decor models) | `tools/blender/models/trees.py`, `media/models/decor/` |
 | MD3 loading, normalization (`Centrify`), frames | `model/md3_mesh.*` |

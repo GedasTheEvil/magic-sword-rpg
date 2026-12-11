@@ -1,10 +1,12 @@
-// bin/tablecheck (plan data-tables): loads every table in content/tables/ and every map in content/maps/, and checks
-// that every model, texture and picture they name exists. Prints the errors (`file:line: column: message`) and exits
-// 1 on any; silent and 0 when all is well. `make check` runs it. Runs from the repo root (Paths::enterRootDir).
+// bin/tablecheck (plan data-tables): loads every table in content/tables/ and every map in content/maps/ (regions and
+// indoor maps), and checks that every model, texture and picture they name exists. Prints the errors (`file:line:
+// column: message`) and exits 1 on any; silent and 0 when all is well. `make check` runs it. Runs from the repo root
+// (Paths::enterRootDir).
 //
 // Usage: bin/tablecheck
 
 #include "../../src/core/paths.h"
+#include "../../src/world/indoor.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
@@ -22,11 +24,14 @@ int main() {
 		checkTableFiles(*tables, TABLES_DIR, MEDIA_DIR, errors);
 		std::vector<std::string> maps;
 		for (const auto& entry : std::filesystem::directory_iterator(CONTENT_DIR "maps"))
-			if (entry.is_directory() && std::filesystem::exists(entry.path() / "region.map"))
+			if (entry.is_directory())
 				maps.push_back(entry.path().string());
 		std::ranges::sort(maps);
 		for (const std::string& map : maps)
-			loadRegion(map, *tables, errors);
+			if (std::filesystem::exists(map + "/indoor.map"))
+				loadIndoor(map, *tables, errors);
+			else
+				loadRegion(map, *tables, errors);
 	}
 	for (const std::string& e : errors)
 		std::println(stderr, "{}", e);

@@ -1,0 +1,11 @@
+# Indoor textures (plan map-indoor): the walls, floors and ceilings an indoor map names (`tex` options, `textures`,
+# `wall ... tex`). picture: media/textures/<picture>.png, default indoor/<id>, with its normal map <picture>_n.png
+# (both from tools/textures/surfaces.py); a texture covers 2 x 2 m unless a line scales it. surface: the footsteps
+# on it (grass, dirt, sand, road, rock, lakebed).
+id	picture	surface
+wall_stone		rock
+wall_granite		rock
+floor_slabs		road
+floor_granite		rock
+ceiling_rough		rock
+ceiling_granite		rock

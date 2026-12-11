@@ -21,10 +21,16 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | region.map | | a region's text: one keyword a line (`region`, `heights`, `surfaces`, `surface`, `water`, `edge`, `start`, `decor`, `monster`, `door`), `#` comments, metres; `decor` and `monster` name table rows | `parseRegionText`, `world/map_lines.h` |
 | heightmap | | a region's 16-bit grey PNG: a height sample per cell corner, metres = base + grey x scale | `Region::heights`, `heightAt` |
 | surface map | | a region's indexed PNG: a surface kind per cell through the `surface N kind` legend | `Region::surfaces`, `readIndexedPng` |
-| surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed; drives the ground texture (later footsteps, walking) | `SurfaceKind`, `SURFACE_NAMES` |
+| surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed; a region cell's or an indoor texture's (textures.tsv); drives the ground texture (later footsteps, walking) | `SurfaceKind`, `SURFACE_NAMES`, `world/surface.h` |
 | lakebed | | the surface kind under water | `SurfaceKind::Lakebed` |
 | placed thing | | what a map places by position: a decor model, a monster group, a door, the start | `PlacedDecor`, `PlacedMonster`, `RegionDoor`, `RegionStart` |
 | decor model | | a static model placed on a map (trees), in metres: a row of `content/tables/decor.tsv` (`tree_oak`), its model in `media/models/decor/` | `DecorRow`, `PlacedDecor` |
+| indoor.map | | an indoor map's text: one keyword a line (`indoor`, `textures`, `ambient`, `sector`, `wall`, `light`, `decor`, `entrance`), `#` comments, metres; textures and decor name table rows (plan map-indoor) | `parseIndoorText`, `checkIndoor`, `world/indoor.h` |
+| sector | | an indoor map's room piece: a clockwise polygon in plan with a floor and a ceiling height, each may slope; sectors overlap in plan only one above the other (Doom's, Build's) | `Sector`, `world/indoor.h` |
+| join | | two sectors meet through an edge both have (the same end points, the other way round): the opening runs from the higher floor to the lower ceiling, the rest of the edge is wall | `wallPieces`, `world/indoor_mesh.h` |
+| wall piece | | what is left of a sector's edge as wall once the openings into its joined sectors are cut out | `WallPiece` |
+| entrance | | a named spot in an indoor map where the party comes in (`entrance ID X Y Z [yaw DEG]`); `bin/game --map` starts at the first | `Entrance`, `--entrance` |
+| texture table | | `content/tables/textures.tsv`: the indoor textures by id, their picture (and `_n` normal map) and surface kind | `TextureRow`, `Tables::texture` |
 | chunk | | 32 x 32 cells of terrain drawn as one mesh, a pass per surface kind | `TerrainView`, `game/terrain_view.*` |
 
 ## Party

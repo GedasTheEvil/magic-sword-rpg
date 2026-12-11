@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 #include "map_lines.h"
+#include "surface.h"
 #include "tables.h"
 
 // An outdoor region (plan map-outdoor, design.md Maps): a directory content/maps/<name>/ with region.map (the text),
@@ -20,13 +21,6 @@
 
 constexpr float CELL_METRES = 2.f;
 constexpr int MAX_REGION_CELLS = 256; // a side, design.md
-
-// What the ground is (the `surface N kind` legend): its texture, later its footsteps and whether it can be walked.
-enum class SurfaceKind : std::uint8_t { Grass, Dirt, Sand, Road, Rock, Lakebed };
-constexpr int SURFACE_KINDS = 6;
-// Their names in the map file and the textures' (media/textures/terrain/<name>.png), in SurfaceKind's order.
-constexpr std::array<const char*, SURFACE_KINDS> SURFACE_NAMES = {"grass", "dirt", "sand", "road", "rock", "lakebed"};
-std::optional<SurfaceKind> surfaceKindNamed(std::string_view name);
 
 // The four edges, as `edge SIDE ...` names them; north is z = 0.
 enum class Side : std::uint8_t { North, East, South, West };

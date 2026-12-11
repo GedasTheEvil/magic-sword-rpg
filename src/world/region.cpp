@@ -6,13 +6,6 @@
 #include <fstream>
 #include <sstream>
 
-std::optional<SurfaceKind> surfaceKindNamed(std::string_view name) {
-	for (size_t k = 0; k < SURFACE_NAMES.size(); k++)
-		if (name == SURFACE_NAMES[k])
-			return static_cast<SurfaceKind>(k);
-	return std::nullopt;
-}
-
 namespace {
 
 std::string kindList() {

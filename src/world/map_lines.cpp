@@ -130,3 +130,8 @@ int LineReader::optionInteger(const std::string& key, int fallback) {
 	}
 	return static_cast<int>(value);
 }
+
+std::string LineReader::optionWord(const std::string& key, const std::string& fallback) const {
+	const auto it = options.find(key);
+	return it == options.end() ? fallback : it->second;
+}

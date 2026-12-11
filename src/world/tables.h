@@ -2,6 +2,7 @@
 #define TABLES_H
 
 #include "map_lines.h"
+#include "surface.h"
 #include "tsv.h"
 #include "../core/paths.h"
 #include "../model/model_info.h"
@@ -87,6 +88,16 @@ struct DecorRow {
 	std::string id, name; // name: what a look shows ("Oak")
 	std::string model; // media/models/decor/<model>.md3, in metres
 	std::string texture; // media/textures/decor/<texture>.png; default: the model's
+	int line = 0;
+};
+
+// The textures of indoor maps' walls, floors and ceilings (plan map-indoor, textures.tsv; `tex` in a map names a
+// row). picture: media/textures/<picture>.png, default indoor/<id>, with its normal map <picture>_n.png beside it.
+// surface: the ground it is for the footsteps.
+struct TextureRow {
+	std::string id;
+	std::string picture;
+	SurfaceKind surface = SurfaceKind::Rock;
 	int line = 0;
 };
 
@@ -218,11 +229,13 @@ struct EnchantmentRow {
 struct Tables {
 	std::vector<MonsterRow> monsters;
 	std::vector<DecorRow> decor;
+	std::vector<TextureRow> textures;
 	std::vector<ItemRow> items;
 	std::vector<EnchantmentRow> enchantments;
 
 	[[nodiscard]] const MonsterRow* monster(std::string_view id) const;
 	[[nodiscard]] const DecorRow* decorRow(std::string_view id) const;
+	[[nodiscard]] const TextureRow* texture(std::string_view id) const;
 	[[nodiscard]] const ItemRow* item(std::string_view id) const;
 	[[nodiscard]] const EnchantmentRow* enchantment(std::string_view id) const;
 };
@@ -231,6 +244,7 @@ struct Tables {
 // family's tiers, a slot's covers, an effect's group).
 std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors);
 std::vector<DecorRow> parseDecor(std::string_view text, MapErrors& errors);
+std::vector<TextureRow> parseTextures(std::string_view text, MapErrors& errors);
 std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors& errors);
 std::vector<EnchantmentRow> parseEnchantments(std::string_view text, MapErrors& errors);
 
