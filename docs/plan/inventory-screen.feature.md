@@ -105,3 +105,9 @@ Decided with the user for the rework (2026-12-12):
 
 - [x] weapons are drawn tilted and take too many cells (a sword 2x5, it should be about 1x4): weapons upright and tight, MM's sizes
 - [x] the pose is stiff, like a T-pose: a relaxed MM8 pose (references: docs/plan/references/mm8-paper-dolls.webp, mm8-stats+paper-doll.webp): arms down, the body turned a little, weight on one leg
+
+### Round 3 (2026-12-12)
+
+- [ ] the women's figures do not look like women (one blocky body for all): a female body like MM8's references, armour still the same on both
+- [ ] Darius looks like he wears a helmet when he does not (portrait 4 paints one into the face and the figure's head): no headgear that reads as armour in a portrait or a figure
+- [ ] the staff takes 1x8 cells
