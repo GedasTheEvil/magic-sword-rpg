@@ -1,17 +1,18 @@
 #ifndef CHARACTER_VIEW_H
 #define CHARACTER_VIEW_H
 
-// The character's screen (plan inventory-screen): the paper doll and the inventory grid of one character over the 3D
-// view, above the party bar (its portraits stay drop targets), with the item pictures (media/textures/inventory/) and
-// the item the pointer drags. Its layout, hit tests and drops are GL-free (src/rules/character_screen.h); this draws
-// them with the ui parts (ui_draw.h).
+// The character's screen (plan inventory-screen): MM7's layout over the 3D view, above the party bar (its portraits
+// stay drop targets): the inventory grid with the buttons under it, and MM6's paper doll: the room
+// (media/textures/doll/room.png), the portrait's figure and fist (media/textures/doll/<n>/), the worn items' pictures
+// (media/textures/inventory/) on it, and the item the pointer drags. Its layout, layers, hit tests and drops are
+// GL-free (src/rules/character_screen.h); this draws them with the ui parts (ui_draw.h).
 
-#include "portrait_pictures.h"
 #include "../render/font.h"
 #include "../render/textures.h"
 #include "../rules/character_screen.h"
 #include <map>
 #include <string>
+#include <utility>
 
 // What the screen shows this frame.
 struct CharacterViewFrame {
@@ -24,7 +25,7 @@ struct CharacterViewFrame {
 	float x = 0.f, y = 0.f;
 	float dimTop =
 		0.f; // the window's height fraction from the bottom left undimmed: the party bar and its message line
-	const HurtFaces* faces = nullptr; // its portrait's face by the title (plan portraits)
+	ItemPictures* pictures = nullptr; // the item pictures' cells and shapes
 };
 
 class CharacterView {
@@ -36,16 +37,17 @@ class CharacterView {
   private:
 	Font title_, heading_, body_, small_;
 	int fontGeneration_ = -1;
-	// An item's picture and its cells, by item id, loaded at its first use.
-	struct Picture {
-		Texture texture;
-		ItemCells cells;
-	};
-	std::map<std::string, Picture> pictures_;
-	PortraitPictures portraits_;
+	// The item pictures, by item id, loaded at their first use.
+	std::map<std::string, Texture> pictures_;
+	// The doll's room, and the figure and fist of each portrait, loaded at their first use.
+	Texture room_;
+	bool roomLoaded_ = false;
+	std::map<std::pair<int, DollPart>, Texture> figures_;
 
-	[[nodiscard]] const Picture& picture(const ItemRow& item);
+	[[nodiscard]] int picture(const ItemRow& item);
+	[[nodiscard]] int dollTexture(int portrait, DollPart part);
 	void doll(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
+	void buttons(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	void grid(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	void itemPicture(const ItemRow& item, const ui::Rect& r, float alpha = 1.f);
 	// The "?" in the top right corner of an unidentified item (plan unidentified-items).

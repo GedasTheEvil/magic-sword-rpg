@@ -97,12 +97,12 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | item kind | | which items file an item is in: melee, ranged, armour, jewellery, reagents, potions, quest, books, misc; one id space over them | `ItemKind`, `ITEM_KIND_FILES` |
 | slot | | a place on the paper doll: main hand, off hand, ranged, head, body, cloak, belt, hands, feet, neck, six rings | `Slot`, `SLOT_NAMES` |
 | covers | | every slot an item takes, its own first (a two-handed weapon the off hand too, armour with boots `body feet`) | `ItemRow::covers` |
-| paper doll | | the character screen where worn items are drawn at their slot's anchor, MM's way ([design.md](design.md#items)) | `ItemRow::dollX` |
-| character screen | inventory screen | one character's paper doll and inventory grid over the 3D view, above the party bar; items drag within the grid, onto the doll, onto a portrait (plan inventory-screen) | `characterScreen`, `CharacterView`, `rules/character_screen.h` |
-| well | | a doll position's framed box on the character screen; its item drawn fitted inside, its slot's name while empty | `CharacterScreenLayout::wells`, `wellAt`, `dollRect` |
+| paper doll | | the figure on the character screen (one per portrait, one body and pose), the worn items drawn on it as layers rendered on that body, in a room, MM6's way ([design.md](design.md#items)) | `dollLayers`, `DOLL_PICTURE_W`, `tools/paper_doll.py` |
+| doll layer | | one picture on the paper doll in draw order: the figure, an item at its doll_offset (else its slot's anchor), the fist over the main-hand weapon; the pointer takes the topmost item whose picture covers the pixel under it | `DollLayer`, `dollItemAt`, `ItemPictures` |
+| character screen | inventory screen | one character's inventory grid, buttons (Stats, Skills, Inventory, Exit) and paper doll over the 3D view, above the party bar, MM7's layout; items drag within the grid, onto the doll, onto a portrait (plan inventory-screen) | `characterScreen`, `CharacterView`, `rules/character_screen.h` |
 | held item | | the item the pointer drags on the character screen, out of its place; a refused drop puts it back | `HeldItem`, `pickUp`, `drop`, `putBack` |
 | starting items | | what each default character starts with in the grid (party_default.tsv's `items`) | `CreationChoice::items`, `giveStartingItems` |
-| inventory picture | | an item's one flat picture, in the grid and on the doll; its grid cells from its pixel size (64 a cell) | `media/textures/inventory/`, `itemCells`, `tools/item_pictures.py` |
+| inventory picture | | an item's one flat picture, in the grid and on the doll; its grid cells from its pixel size (64 a cell); a worn item's is its doll layer | `media/textures/inventory/`, `itemCells`, `tools/item_pictures.py`, `tools/paper_doll.py` |
 | enchantment | | MM's random bonus on a base item ("Sword of Fire"): applies to weapons, worn items or any | `EnchantmentRow`, `content/tables/enchantments.tsv` |
 | treasure level | | MM's 1 to 6: the range an enchantment rolls at | `MAX_TREASURE_LEVEL` |
 | item (instance) | | one item the party has: its row's id, the enchantment on it and its amount, whether identified; saved as it is | `Item`, `rules/item.h` |

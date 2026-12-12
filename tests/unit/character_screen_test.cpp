@@ -52,26 +52,31 @@ std::pair<float, float> cellPoint(const CharacterScreenLayout& l, int x, int y) 
 
 } // namespace
 
-TEST_CASE("the character's screen: the page above the party bar, the doll's wells apart, the grid 14 x 9") {
+TEST_CASE("the character's screen: MM7's layout, the grid 14 x 9 left, the buttons under it, the doll's panel right") {
 	const CharacterScreenLayout l = characterScreen();
 	const Rect canvas = {0, 0, ui::CANVAS_W, ui::CANVAS_H};
 	CHECK(l.page.within(canvas));
-	CHECK(l.title.within(l.page));
 	CHECK(l.doll.within(l.page));
 	CHECK(l.grid.within(l.page));
+	CHECK(l.title.within(l.doll));
 	CHECK_FALSE(l.doll.overlaps(l.grid));
-	CHECK_FALSE(l.title.overlaps(l.grid));
-	CHECK_FALSE(l.title.overlaps(l.doll));
+	CHECK(l.grid.x + l.grid.w < l.doll.x); // the grid left
 	CHECK(l.grid.w == doctest::Approx(l.cell * GRID_WIDTH));
 	CHECK(l.grid.h == doctest::Approx(l.cell * GRID_HEIGHT));
-	for (int a = 0; a < DOLL_POSITIONS; a++) {
-		CAPTURE(a);
-		const Rect& w = l.wells[static_cast<size_t>(a)];
-		CHECK(w.within(l.doll));
-		CHECK(wellAt(l, w.cx(), w.cy()) == a);
-		for (int b = a + 1; b < DOLL_POSITIONS; b++)
-			CHECK_FALSE(w.overlaps(l.wells[static_cast<size_t>(b)]));
+	// The doll's picture at the grid's scale: an item is as large on the doll as in the grid.
+	CHECK(l.doll.w == doctest::Approx(DOLL_PICTURE_W * l.cell / ITEM_CELL_PIXELS));
+	CHECK(l.doll.h == doctest::Approx(DOLL_PICTURE_H * l.cell / ITEM_CELL_PIXELS));
+	CHECK(l.doll.h > l.grid.h); // the tall panel
+	for (size_t b = 0; b < l.buttons.size(); b++) {
+		CAPTURE(b);
+		const Rect& r = l.buttons[b];
+		CHECK(r.within(l.page));
+		CHECK(r.y + r.h < l.grid.y); // under the grid
+		CHECK(buttonAt(l, r.cx(), r.cy()) == static_cast<ScreenButton>(b));
+		if (b > 0)
+			CHECK_FALSE(r.overlaps(l.buttons[b - 1]));
 	}
+	CHECK(buttonAt(l, l.grid.cx(), l.grid.cy()) == std::nullopt);
 	// The party bar and its message line stay clear of the page in any window: 4:3, 16:9, 21:9, taller.
 	for (const auto& [w, h] : {std::pair{1024, 768}, {1280, 720}, {2560, 1080}, {800, 1000}}) {
 		CAPTURE(w);
@@ -89,168 +94,286 @@ TEST_CASE("the character's screen: grid cells under the pointer, the items' rect
 	CHECK(gridCellAt(l, g.x + 0.1f, g.y + g.h - 0.1f) == std::pair{0, 0}); // the top left
 	CHECK(gridCellAt(l, g.x + g.w - 0.1f, g.y + 0.1f) == std::pair{GRID_WIDTH - 1, GRID_HEIGHT - 1});
 	CHECK(gridCellAt(l, g.x - 0.5f, g.cy()) == std::nullopt);
-	CHECK(wellAt(l, g.cx(), g.cy()) == -1);
+	CHECK(gridCellAt(l, l.doll.cx(), l.doll.cy()) == std::nullopt);
 	const Rect sword = gridRect(l, 2, 1, {1, 4});
 	CHECK(sword.w == doctest::Approx(l.cell));
 	CHECK(sword.h == doctest::Approx(4 * l.cell));
 	CHECK(gridCellAt(l, sword.cx(), sword.y + sword.h - 0.1f) == std::pair{2, 1}); // its top cell
 	CHECK(gridCellAt(l, sword.cx(), sword.y + 0.1f) == std::pair{2, 4}); // its bottom cell
-	// On the doll an item keeps its shape inside its well, no bigger than in the grid; its offset moves it.
+}
+
+namespace {
+
+// A picture of w x h cells, opaque where `opaque` says (pixel x, y from its top left).
+template <typename F> AlphaMask maskOf(int w, int h, F opaque) {
+	AlphaMask m{w * ITEM_CELL_PIXELS, h * ITEM_CELL_PIXELS, {}};
+	m.alpha.resize(static_cast<size_t>(m.width) * static_cast<size_t>(m.height));
+	for (int y = 0; y < m.height; y++)
+		for (int x = 0; x < m.width; x++)
+			m.alpha[static_cast<size_t>(y) * static_cast<size_t>(m.width) + static_cast<size_t>(x)] = opaque(x, y) ? 255
+																												   : 0;
+	return m;
+}
+
+// The canvas point of a doll picture's pixel (x, y from its top left).
+std::pair<float, float> pixelPoint(const CharacterScreenLayout& l, const DollLayer& layer, int x, int y) {
+	const float px = l.pixel();
+	return {
+		layer.rect.x + (static_cast<float>(x) + 0.5f) * px,
+		layer.rect.y + layer.rect.h - (static_cast<float>(y) + 0.5f) * px
+	};
+}
+
+const DollLayer& layerOf(const std::vector<DollLayer>& layers, int position) {
+	const auto it = std::ranges::find_if(layers, [&](const DollLayer& d) {
+		return d.part == DollPart::Item && d.position == position;
+	});
+	REQUIRE(it != layers.end());
+	return *it;
+}
+
+// A point on the doll where the item at `position` is drawn and on top (its shipped picture).
+std::pair<float, float>
+onItem(const CharacterScreenLayout& l, const Tables& tables, const Character& c, ItemPictures& pictures, int position) {
+	const std::vector<DollLayer> layers = dollLayers(l, tables, c, pictures);
+	const DollLayer& layer = layerOf(layers, position);
+	for (int y = layer.h / 2; y < layer.h; y++)
+		for (int x = 0; x < layer.w; x++) {
+			const auto [px, py] = pixelPoint(l, layer, x, y);
+			if (dollItemAt(l, tables, c, pictures, px, py) == position)
+				return {px, py};
+		}
+	FAIL("no pixel of it on top");
+	return {};
+}
+
+} // namespace
+
+TEST_CASE("the paper doll: its layers back to front, placed by doll_offset, else on the slot's place") {
+	const Tables& tables = shipped().tables;
+	const CharacterScreenLayout l = characterScreen();
+	ItemPictures pictures{MEDIA_DIR};
+	Party party = emptyParty();
+	Character& c = party.members[0];
+	// Bare: the figure alone, the whole frame.
+	std::vector<DollLayer> layers = dollLayers(l, tables, c, pictures);
+	REQUIRE(layers.size() == 1);
+	CHECK(layers[0].part == DollPart::Figure);
+	CHECK(layers[0].rect.x == doctest::Approx(l.doll.x));
+	CHECK(layers[0].rect.y == doctest::Approx(l.doll.y));
+	CHECK(layers[0].rect.w == doctest::Approx(l.doll.w));
+	CHECK(layers[0].rect.h == doctest::Approx(l.doll.h));
+	c.doll[static_cast<size_t>(Slot::Cloak)] = Item{"wool_cloak"};
+	c.doll[BODY] = Item{"plate_armour"};
+	c.doll[MAIN_HAND] = Item{"sword"};
+	c.doll[OFF_HAND] = Item{"round_shield"};
+	c.doll[FIRST_RING + 2] = Item{"ring_band"};
+	layers = dollLayers(l, tables, c, pictures);
+	std::vector<std::pair<DollPart, int>> order;
+	for (const DollLayer& d : layers)
+		order.emplace_back(d.part, d.position);
+	CHECK(
+		order == std::vector<std::pair<DollPart, int>>{
+					 {DollPart::Item, static_cast<int>(Slot::Cloak)},
+					 {DollPart::Figure, -1},
+					 {DollPart::Item, BODY},
+					 {DollPart::Item, OFF_HAND},
+					 {DollPart::Item, MAIN_HAND},
+					 {DollPart::Fist, -1},
+					 {DollPart::Item, FIRST_RING + 2},
+				 }
+	);
+	// A rendered item at its row's doll_offset, its picture's size; a ring (none) centred on its place.
+	const ItemRow& plate = *tables.item("plate_armour");
+	REQUIRE(plate.dollPlaced);
+	const DollLayer& body = layerOf(layers, BODY);
+	CHECK(std::pair{body.x, body.y} == std::pair{plate.dollX, plate.dollY});
+	CHECK(body.w == pictures.cells(plate).w * ITEM_CELL_PIXELS);
+	CHECK(body.rect.w == doctest::Approx(static_cast<float>(pictures.cells(plate).w) * l.cell));
+	REQUIRE_FALSE(tables.item("ring_band")->dollPlaced);
+	const DollLayer& ring = layerOf(layers, FIRST_RING + 2);
+	const auto [ax, ay] = dollAnchor(FIRST_RING + 2);
+	CHECK(std::pair{ring.x + ring.w / 2, ring.y + ring.h / 2} == std::pair{ax, ay});
+	CHECK(ring.rect.within(l.doll));
 	for (int p = 0; p < DOLL_POSITIONS; p++) {
-		CAPTURE(p);
-		const Rect r = dollRect(l, p, {2, 3}, 0, 0);
-		CHECK(r.within(l.wells[static_cast<size_t>(p)]));
-		CHECK(r.h == doctest::Approx(r.w * 1.5f));
-		CHECK(r.w <= 2 * l.cell + 0.001f);
+		const auto [x, y] = dollAnchor(p);
+		CHECK((x > 0 && x < DOLL_PICTURE_W && y > 0 && y < DOLL_PICTURE_H));
 	}
-	const Rect at = dollRect(l, BODY, {2, 3}, 0, 0), moved = dollRect(l, BODY, {2, 3}, 64, 64);
-	CHECK(moved.x > at.x);
-	CHECK(moved.y < at.y); // pixels down
+}
+
+TEST_CASE("the paper doll: the pointer takes the topmost item whose picture covers the pixel under it") {
+	const Tables& tables = shipped().tables;
+	const CharacterScreenLayout l = characterScreen();
+	ItemPictures pictures{MEDIA_DIR};
+	// The plate's picture opaque in its left half only; the sword's in its top row of cells only.
+	pictures.set("plate_armour", maskOf(4, 4, [](int x, int) { return x < 2 * ITEM_CELL_PIXELS; }));
+	pictures.set("sword", maskOf(2, 5, [](int, int y) { return y < ITEM_CELL_PIXELS; }));
+	Party party = emptyParty();
+	Character& c = party.members[0];
+	c.doll[BODY] = Item{"plate_armour"};
+	c.doll[MAIN_HAND] = Item{"sword"};
+	const std::vector<DollLayer> layers = dollLayers(l, tables, c, pictures);
+	const DollLayer& plate = layerOf(layers, BODY);
+	const DollLayer& sword = layerOf(layers, MAIN_HAND);
+	const auto [lx, ly] = pixelPoint(l, plate, 10, 200);
+	CHECK(dollItemAt(l, tables, c, pictures, lx, ly) == BODY); // its opaque half
+	const auto [rx, ry] = pixelPoint(l, plate, 3 * ITEM_CELL_PIXELS, 200);
+	CHECK(dollItemAt(l, tables, c, pictures, rx, ry) == -1); // see-through, nothing under it
+	// Where both pictures cover a pixel, the sword's (drawn later) wins; under its see-through part, the plate.
+	const int ox = plate.x - sword.x, oy = plate.y - sword.y; // the plate's top left in the sword's picture
+	REQUIRE(sword.x + sword.w > plate.x);
+	const auto [bx, by] = pixelPoint(l, sword, sword.w - 1, oy + 10);
+	const int plateX = sword.w - 1 - ox; // that pixel in the plate's picture
+	REQUIRE(plateX >= 0);
+	REQUIRE(plateX < 2 * ITEM_CELL_PIXELS);
+	CHECK(dollItemAt(l, tables, c, pictures, bx, by) == (oy + 10 < ITEM_CELL_PIXELS ? MAIN_HAND : BODY));
+	// Off the doll's panel: nothing.
+	CHECK(dollItemAt(l, tables, c, pictures, l.grid.cx(), l.grid.cy()) == -1);
+	// The pointer keeps the cell of the picture it took the item by.
+	const auto [sx, sy] = pixelPoint(l, sword, ITEM_CELL_PIXELS + 3, 3);
+	REQUIRE(dollItemAt(l, tables, c, pictures, sx, sy) == MAIN_HAND);
+	const std::optional<HeldItem> held = pickUp(tables, party, 0, l, pictures, sx, sy);
+	REQUIRE(held);
+	CHECK(held->item.id == "sword");
+	CHECK(std::pair{held->grabX, held->grabY} == std::pair{1, 0});
+	CHECK(c.doll[MAIN_HAND].empty());
 }
 
 TEST_CASE("drag and drop: within the grid, by the cell it was taken by; refused, it goes back") {
 	const Tables& tables = shipped().tables;
 	const CharacterScreenLayout l = characterScreen();
+	ItemPictures pictures{MEDIA_DIR};
 	Party party = emptyParty();
 	Character& darius = party.members[0];
-	REQUIRE(darius.inventory.place(Item{"sword"}, 0, 0, cellsOf("sword"))); // 1 x 4
-	REQUIRE(darius.inventory.place(Item{"plate_armour"}, 3, 0, cellsOf("plate_armour"))); // 2 x 3
-	const auto [px, py] = cellPoint(l, 0, 2); // the sword's third cell
-	CHECK_FALSE(pickUp(tables, party, 0, l, l.grid.x + l.grid.w - 0.1f, l.grid.y + 0.1f, MEDIA_DIR)); // no item
-	std::optional<HeldItem> held = pickUp(tables, party, 0, l, px, py, MEDIA_DIR);
+	const ItemCells swordCells = cellsOf("sword");
+	REQUIRE(darius.inventory.place(Item{"sword"}, 0, 0, swordCells));
+	REQUIRE(darius.inventory.place(Item{"plate_armour"}, 9, 0, cellsOf("plate_armour")));
+	const auto [px, py] = cellPoint(l, 0, 2); // the sword's third row
+	CHECK_FALSE(pickUp(tables, party, 0, l, pictures, l.grid.x + 4.5f * l.cell, l.grid.y + 0.1f)); // no item
+	std::optional<HeldItem> held = pickUp(tables, party, 0, l, pictures, px, py);
 	REQUIRE(held);
 	CHECK(held->item.id == "sword");
 	CHECK(held->grabY == 2);
 	CHECK(darius.inventory.items().size() == 1); // out of the grid while held
-	// Dropped with the pointer on cell (6, 4): its top left at (6, 2).
-	const auto [dx, dy] = cellPoint(l, 6, 4);
+	// Dropped with the pointer on cell (5, 3): its top left at (5, 1).
+	const auto [dx, dy] = cellPoint(l, 5, 3);
 	DropTarget t = dropTarget(l, tables, darius, *held, dx, dy, -1);
 	CHECK(t.on == DropOn::Grid);
-	CHECK(std::pair{t.x, t.y} == std::pair{6, 2});
+	CHECK(std::pair{t.x, t.y} == std::pair{5, 1});
 	CHECK(drop(tables, shipped().party, party, 0, *held, t).empty());
-	REQUIRE(darius.inventory.at(6, 5) != nullptr);
-	CHECK(darius.inventory.at(6, 5)->item.id == "sword");
-	// Over the armour: refused, back at (6, 2).
-	held = pickUp(tables, party, 0, l, dx, dy, MEDIA_DIR);
+	REQUIRE(darius.inventory.at(5, 1 + swordCells.h - 1) != nullptr);
+	CHECK(darius.inventory.at(5, 1)->item.id == "sword");
+	// Over the armour: refused, back at (5, 1).
+	held = pickUp(tables, party, 0, l, pictures, dx, dy);
 	REQUIRE(held);
-	const auto [ax, ay] = cellPoint(l, 4, 1);
+	const auto [ax, ay] = cellPoint(l, 9, 2);
 	t = dropTarget(l, tables, darius, *held, ax, ay, -1);
 	CHECK(drop(tables, shipped().party, party, 0, *held, t) == "No room there for the Sword");
-	CHECK(darius.inventory.at(6, 2)->item.id == "sword");
+	CHECK(darius.inventory.at(5, 1)->item.id == "sword");
 	// Nowhere (off the page): back without a word.
-	held = pickUp(tables, party, 0, l, dx, dy, MEDIA_DIR);
+	held = pickUp(tables, party, 0, l, pictures, dx, dy);
 	t = dropTarget(l, tables, darius, *held, 1.f, 99.f, -1);
 	CHECK(t.on == DropOn::Nowhere);
 	CHECK(drop(tables, shipped().party, party, 0, *held, t).empty());
-	CHECK(darius.inventory.at(6, 2)->item.id == "sword");
+	CHECK(darius.inventory.at(5, 1)->item.id == "sword");
 }
 
-TEST_CASE("drag and drop: onto the doll by the equip rule, off it again; the refusals say why") {
+TEST_CASE("drag and drop: onto the doll anywhere by the equip rule, off it again; the refusals say why") {
 	const Tables& tables = shipped().tables;
 	const PartyTables& pt = shipped().party;
 	const CharacterScreenLayout l = characterScreen();
+	ItemPictures pictures{MEDIA_DIR};
 	Party party = emptyParty();
 	Character& darius = party.members[0]; // a warrior: sword, leather, shield; no plate
 	REQUIRE(darius.inventory.place(Item{"sword"}, 0, 0, cellsOf("sword")));
 	REQUIRE(darius.inventory.place(Item{"plate_armour"}, 2, 0, cellsOf("plate_armour")));
-	REQUIRE(darius.inventory.place(Item{"spear"}, 5, 0, cellsOf("spear")));
-	const Rect& body = l.wells[static_cast<size_t>(BODY)];
-	// Anywhere on the doll: the item's own slot.
+	REQUIRE(darius.inventory.place(Item{"spear"}, 6, 0, cellsOf("spear")));
+	// Anywhere on the doll's panel (a corner of the room): the item's own slot.
+	const float cx = l.doll.x + 1.f, cy = l.doll.y + 1.f;
 	const auto [sx, sy] = cellPoint(l, 0, 0);
-	std::optional<HeldItem> held = pickUp(tables, party, 0, l, sx, sy, MEDIA_DIR);
+	std::optional<HeldItem> held = pickUp(tables, party, 0, l, pictures, sx, sy);
 	REQUIRE(held);
-	DropTarget t = dropTarget(l, tables, darius, *held, body.cx(), body.cy(), -1);
+	DropTarget t = dropTarget(l, tables, darius, *held, cx, cy, -1);
 	CHECK(t.on == DropOn::Doll);
 	CHECK(t.position == MAIN_HAND);
 	CHECK(drop(tables, pt, party, 0, *held, t).empty());
 	CHECK(darius.doll[MAIN_HAND].id == "sword");
 	// No plate skill: refused, back in the grid.
 	const auto [ax, ay] = cellPoint(l, 2, 0);
-	held = pickUp(tables, party, 0, l, ax, ay, MEDIA_DIR);
-	t = dropTarget(l, tables, darius, *held, body.cx(), body.cy(), -1);
+	held = pickUp(tables, party, 0, l, pictures, ax, ay);
+	t = dropTarget(l, tables, darius, *held, l.doll.cx(), l.doll.cy(), -1);
 	CHECK(drop(tables, pt, party, 0, *held, t) == "Darius has no Plate skill");
 	CHECK(darius.doll[BODY].empty());
 	CHECK(darius.inventory.at(2, 0)->item.id == "plate_armour");
 	// The spear takes both hands: the main hand is taken by the sword.
 	giveSkill(pt, darius, Skill::Spear, Rank::Normal);
-	const auto [qx, qy] = cellPoint(l, 5, 0);
-	held = pickUp(tables, party, 0, l, qx, qy, MEDIA_DIR);
-	t = dropTarget(l, tables, darius, *held, body.cx(), body.cy(), -1);
+	const auto [qx, qy] = cellPoint(l, 6, 0);
+	held = pickUp(tables, party, 0, l, pictures, qx, qy);
+	t = dropTarget(l, tables, darius, *held, cx, cy, -1);
 	CHECK(drop(tables, pt, party, 0, *held, t) == "Darius's main hand is taken");
-	// Off the doll: the sword, by its middle; then the spear goes on, and its off hand well gives it back.
-	const Rect& main = l.wells[static_cast<size_t>(MAIN_HAND)];
-	held = pickUp(tables, party, 0, l, main.cx(), main.cy(), MEDIA_DIR);
+	// Off the doll: the sword, where it is drawn; then the spear goes on.
+	const auto [mx, my] = onItem(l, tables, darius, pictures, MAIN_HAND);
+	held = pickUp(tables, party, 0, l, pictures, mx, my);
 	REQUIRE(held);
 	CHECK(held->item.id == "sword");
 	CHECK(held->position == MAIN_HAND);
-	CHECK(std::pair{held->grabX, held->grabY} == std::pair{0, 2});
 	CHECK(darius.doll[MAIN_HAND].empty());
-	const auto [ex, ey] = cellPoint(l, 10, 2);
+	const auto [ex, ey] = cellPoint(l, 11, 4); // its top left within the grid, whichever cell it was taken by
 	t = dropTarget(l, tables, darius, *held, ex, ey, -1);
 	CHECK(drop(tables, pt, party, 0, *held, t).empty());
-	held = pickUp(tables, party, 0, l, qx, qy, MEDIA_DIR);
-	t = dropTarget(l, tables, darius, *held, body.cx(), body.cy(), -1);
+	held = pickUp(tables, party, 0, l, pictures, qx, qy);
+	t = dropTarget(l, tables, darius, *held, cx, cy, -1);
 	CHECK(drop(tables, pt, party, 0, *held, t).empty());
 	CHECK(darius.doll[MAIN_HAND].id == "spear");
-	const Rect& off = l.wells[static_cast<size_t>(OFF_HAND)];
-	held = pickUp(tables, party, 0, l, off.cx(), off.cy(), MEDIA_DIR);
-	REQUIRE(held);
-	CHECK(held->item.id == "spear");
-	putBack(party, *held);
-	CHECK(darius.doll[MAIN_HAND].id == "spear");
-	// Over an empty well: nothing to take.
-	CHECK_FALSE(pickUp(tables, party, 0, l, body.cx(), body.cy(), MEDIA_DIR));
+	// Over the room where no item is drawn: nothing to take.
+	CHECK_FALSE(pickUp(tables, party, 0, l, pictures, cx, cy));
 }
 
-TEST_CASE("drag and drop: a ring goes to the ring well under the pointer, else the first free one") {
+TEST_CASE("drag and drop: a ring goes to the first free ring") {
 	const Tables& tables = shipped().tables;
-	const CharacterScreenLayout l = characterScreen();
 	Party party = emptyParty();
 	Character& c = party.members[0];
 	const ItemRow& ring = *tables.item("ring_gem");
-	CHECK(dollPositionFor(tables, c, ring, FIRST_RING + 3) == FIRST_RING + 3);
-	CHECK(dollPositionFor(tables, c, ring, BODY) == FIRST_RING);
+	CHECK(dollPositionFor(tables, c, ring) == FIRST_RING);
 	c.doll[FIRST_RING] = Item{"ring_gem"};
-	CHECK(dollPositionFor(tables, c, ring, -1) == FIRST_RING + 1);
+	CHECK(dollPositionFor(tables, c, ring) == FIRST_RING + 1);
 	for (int r = 0; r < RING_SLOTS; r++)
 		c.doll[static_cast<size_t>(FIRST_RING + r)] = Item{"ring_band"};
-	CHECK(dollPositionFor(tables, c, ring, -1) == FIRST_RING); // all taken: the first (refused as taken)
-	CHECK(dollPositionFor(tables, c, *tables.item("bilberry"), BODY) == -1); // not worn
-	CHECK(dollPositionFor(tables, c, *tables.item("plate_armour"), MAIN_HAND) == BODY);
-	const Rect& r3 = l.wells[static_cast<size_t>(FIRST_RING + 3)];
-	const HeldItem held{.item = Item{"ring_band"}, .cells = {1, 1}};
-	CHECK(dropTarget(l, tables, c, held, r3.cx(), r3.cy(), -1).position == FIRST_RING + 3);
+	CHECK(dollPositionFor(tables, c, ring) == FIRST_RING); // all taken: the first (refused as taken)
+	CHECK(dollPositionFor(tables, c, *tables.item("bilberry")) == -1); // not worn
+	CHECK(dollPositionFor(tables, c, *tables.item("plate_armour")) == BODY);
 }
 
 TEST_CASE("drag and drop: onto a portrait, into that character's grid; no room, it stays") {
 	const Tables& tables = shipped().tables;
 	const PartyTables& pt = shipped().party;
 	const CharacterScreenLayout l = characterScreen();
+	ItemPictures pictures{MEDIA_DIR};
 	Party party = emptyParty();
 	REQUIRE(party.members[0].inventory.place(Item{"sword"}, 0, 0, cellsOf("sword")));
-	party.members[2].inventory.place(Item{"mace"}, 0, 0, cellsOf("mace"));
+	party.members[2].inventory.place(Item{"dagger"}, 0, 0, cellsOf("dagger"));
 	const auto [sx, sy] = cellPoint(l, 0, 0);
-	std::optional<HeldItem> held = pickUp(tables, party, 0, l, sx, sy, MEDIA_DIR);
+	std::optional<HeldItem> held = pickUp(tables, party, 0, l, pictures, sx, sy);
 	REQUIRE(held);
 	DropTarget t = dropTarget(l, tables, party.members[0], *held, sx, sy, 2); // the portrait wins over the grid
 	CHECK(t.on == DropOn::Portrait);
 	CHECK(t.member == 2);
 	CHECK(drop(tables, pt, party, 0, *held, t) == "Sword to Gintaras");
 	CHECK(party.members[0].inventory.items().empty());
-	REQUIRE(party.members[2].inventory.at(1, 0) != nullptr); // the first free cell, beside the mace
+	REQUIRE(party.members[2].inventory.at(1, 0) != nullptr); // the first free cell, beside the dagger
 	CHECK(party.members[2].inventory.at(1, 0)->item.id == "sword");
 	// From the doll too; a full grid keeps it on the doll.
 	party.members[0].doll[BODY] = Item{"plate_armour"};
 	for (int x = 0; x < GRID_WIDTH; x++)
 		party.members[1].inventory.place(Item{"staff"}, x, 0, {1, GRID_HEIGHT});
-	const Rect& body = l.wells[static_cast<size_t>(BODY)];
-	held = pickUp(tables, party, 0, l, body.cx(), body.cy(), MEDIA_DIR);
+	const auto [bx, by] = onItem(l, tables, party.members[0], pictures, BODY);
+	held = pickUp(tables, party, 0, l, pictures, bx, by);
 	REQUIRE(held);
 	t = dropTarget(l, tables, party.members[0], *held, 0.f, 0.f, 1);
 	CHECK(drop(tables, pt, party, 0, *held, t) == "No room in Ruta's pack for the Plate armour");
 	CHECK(party.members[0].doll[BODY].id == "plate_armour");
 	// Onto its own portrait: its own first free cell, without a word.
-	held = pickUp(tables, party, 0, l, body.cx(), body.cy(), MEDIA_DIR);
+	held = pickUp(tables, party, 0, l, pictures, bx, by);
 	t = dropTarget(l, tables, party.members[0], *held, 0.f, 0.f, 0);
 	CHECK(drop(tables, pt, party, 0, *held, t).empty());
 	CHECK(party.members[0].inventory.at(0, 0)->item.id == "plate_armour");
@@ -311,7 +434,7 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 
 	PartyTables bad = pt;
 	bad.defaultParty[1].items = {"no_such_thing"};
-	bad.defaultParty[2].items.assign(GRID_WIDTH + 1, "spear"); // 1 x 5: a row of them fills the 9 rows
+	bad.defaultParty[2].items.assign(GRID_WIDTH / 2 + 1, "spear"); // 2 x 8: a row of 7 fills the 9 rows
 	Party other = defaultParty(bad);
 	errors.clear();
 	giveStartingItems(tables, bad, "t", MEDIA_DIR, other, errors);
@@ -354,21 +477,25 @@ TEST_CASE(
 	CHECK(itemText(tables, pt, ring.item).find("Value") == std::string::npos);
 
 	const CharacterScreenLayout l = characterScreen();
+	ItemPictures pictures{MEDIA_DIR};
 	const auto [rx, ry] = cellPoint(l, ring.x, ring.y);
 	// Egle's grid shown, but Darius tries it after it went to his pack: he has no skill.
 	Party moved = party;
 	moved.members[DARIUS].inventory = moved.members[EGLE].inventory;
-	CHECK(identifyAt(tables, pt, moved, DARIUS, l, rx, ry) == "Darius has no Identify item skill");
+	CHECK(identifyAt(tables, pt, moved, DARIUS, l, pictures, rx, ry) == "Darius has no Identify item skill");
 	const PlacedItem potion = placed("potion_might");
 	const auto [px, py] = cellPoint(l, potion.x, potion.y);
-	CHECK(identifyAt(tables, pt, party, EGLE, l, px, py) == "The Unknown potion needs Identify item 2: Egle has 1");
-	CHECK(identifyAt(tables, pt, party, EGLE, l, rx, ry) == "Egle identifies the Gem ring of Might");
-	CHECK(identifyAt(tables, pt, party, EGLE, l, rx, ry).empty()); // known now
+	CHECK(
+		identifyAt(tables, pt, party, EGLE, l, pictures, px, py) ==
+		"The Unknown potion needs Identify item 2: Egle has 1"
+	);
+	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, rx, ry) == "Egle identifies the Gem ring of Might");
+	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, rx, ry).empty()); // known now
 	const Item& known = placed("ring_gem").item;
 	CHECK(known.identified);
 	CHECK(itemText(tables, pt, known) == "Gem ring of Might\nMight +3\nWorn on the ring\nValue 180 gold");
 	const Rect off = l.page;
-	CHECK(identifyAt(tables, pt, party, EGLE, l, off.x + 0.5f, off.y + 0.5f).empty()); // no item there
+	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, off.x + 0.5f, off.y + 0.5f).empty()); // no item there
 
 	// The refusal names it as the screen does: unknown until identified.
 	Character& darius = party.members[DARIUS];

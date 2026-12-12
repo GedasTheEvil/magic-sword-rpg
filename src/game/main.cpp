@@ -97,6 +97,7 @@
 #include <cstring>
 #include <filesystem>
 #include <format>
+#include <utility>
 #include <limits>
 #include <map>
 #include <memory>
@@ -1092,6 +1093,7 @@ int main(int argc, char* argv[]) {
 	int screen = o.character;
 	std::optional<HeldItem> held;
 	const CharacterScreenLayout screenLayout = characterScreen();
+	ItemPictures itemPictures{MEDIA_DIR};
 	auto closeScreen = [&] {
 		if (held)
 			putBack(party, *held);
@@ -1213,8 +1215,20 @@ int main(int argc, char* argv[]) {
 				if (const int slot = ui::portraitAt(barLayout(), bx, by); slot >= 0) {
 					select(slot);
 					screen = slot;
+				} else if (const std::optional<ScreenButton> button = buttonAt(screenLayout, x, y); button && !held) {
+					// MM7's buttons: Exit closes, Inventory is this page; Stats and Skills are their plans'
+					// (character-stats-page, character-skills-page).
+					if (*button == ScreenButton::Exit)
+						closeScreen();
+					else if (*button != ScreenButton::Inventory)
+						ui::message(
+							std::format(
+								"The {} page is still to come",
+								SCREEN_BUTTON_NAMES[std::to_underlying(*button)]
+							)
+						);
 				} else if (!held)
-					held = pickUp(tables, party, screen, screenLayout, x, y, MEDIA_DIR);
+					held = pickUp(tables, party, screen, screenLayout, itemPictures, x, y);
 			} else if (screen >= 0 && held && event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
 					   event.button.button == SDL_BUTTON_LEFT) {
 				float bx = 0.f, by = 0.f, x = 0.f, y = 0.f;
@@ -1252,7 +1266,8 @@ int main(int argc, char* argv[]) {
 				float x = 0.f, y = 0.f;
 				screenPoint(event.button.x, event.button.y, x, y);
 				ui::hideTooltip();
-				if (const std::string text = identifyAt(tables, *partyTables, party, screen, screenLayout, x, y);
+				if (const std::string text =
+						identifyAt(tables, *partyTables, party, screen, screenLayout, itemPictures, x, y);
 					!text.empty())
 					ui::message(text);
 			} else if (!cam.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
@@ -1368,7 +1383,7 @@ int main(int argc, char* argv[]) {
 		if (screen >= 0) {
 			CharacterViewFrame view{&tables, &*partyTables, &party, screen, held ? &*held : nullptr};
 			view.pointer = hudFrame.pointer;
-			view.faces = &hurtFaces;
+			view.pictures = &itemPictures;
 			screenPoint(mx, my, view.x, view.y);
 			const ui::PartyBarLayout bar = barLayout();
 			view.dimTop = (bar.message.y + bar.message.h) / 100.f;

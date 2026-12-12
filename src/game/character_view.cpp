@@ -9,27 +9,42 @@ namespace {
 
 using ui::Rect;
 
-// The empty wells' labels; the rings have none (too small).
-constexpr std::array<const char*, static_cast<size_t>(Slot::Ring)> WELL_LABELS =
-	{"Main", "Off", "Ranged", "Head", "Body", "Cloak", "Belt", "Hands", "Feet", "Neck"};
+const ui::Color WHITE = {1.f, 1.f, 1.f};
 
 } // namespace
 
-const CharacterView::Picture& CharacterView::picture(const ItemRow& item) {
+int CharacterView::picture(const ItemRow& item) {
 	auto [it, added] = pictures_.try_emplace(item.id);
 	if (added) {
 		const std::string path = MEDIA_DIR "textures/inventory/" + item.picture + ".png";
-		if (it->second.texture.LoadPNG(path.c_str(), TexFilter::Flat) != 0)
-			it->second.texture.ClampToEdge();
-		it->second.cells = itemCellsOf(item, MEDIA_DIR);
+		if (it->second.LoadPNG(path.c_str(), TexFilter::Flat) != 0)
+			it->second.ClampToEdge();
 	}
-	return it->second;
+	return static_cast<int>(it->second.ID());
+}
+
+int CharacterView::dollTexture(int portrait, DollPart part) {
+	if (part == DollPart::Item) { // the room
+		if (!roomLoaded_) {
+			roomLoaded_ = true;
+			if (room_.LoadPNG(MEDIA_DIR "textures/doll/room.png", TexFilter::Flat) != 0)
+				room_.ClampToEdge();
+		}
+		return static_cast<int>(room_.ID());
+	}
+	auto [it, added] = figures_.try_emplace(std::pair{portrait, part});
+	if (added) {
+		const std::string path =
+			std::format("{}textures/doll/{}/{}.png", MEDIA_DIR, portrait, part == DollPart::Figure ? "figure" : "hand");
+		if (it->second.LoadPNG(path.c_str(), TexFilter::Flat) != 0)
+			it->second.ClampToEdge();
+	}
+	return static_cast<int>(it->second.ID());
 }
 
 void CharacterView::itemPicture(const ItemRow& item, const Rect& r, float alpha) {
-	const Picture& p = picture(item);
-	if (p.texture.ID() != 0)
-		ui::texturedRect(r, p.texture.ID(), {1.f, 1.f, 1.f}, 0, 0, 1, 1, alpha);
+	if (const int id = picture(item); id != 0)
+		ui::texturedRect(r, id, WHITE, 0, 0, 1, 1, alpha);
 	else
 		ui::field(r, alpha);
 }
@@ -58,34 +73,9 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY, in
 	ui::fillRect({page.x + 1.f, page.y - 1.2f, page.w, page.h}, ui::BLACK, ui::BLACK, 0.4f);
 	ui::panel(page, 1.f);
 
-	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
-	const ClassRow* row = frame.partyTables->classRow(c.classId);
-	const std::string title =
-		std::format("{}, {} level {}", c.name, row != nullptr ? className(*row, c.sex) : c.classId, c.level);
-	// The title on a field label of its own, the ornament band either side: dark text reads on any skin's panel.
-	const float titleW = title_.TextWidth(title.c_str()) + 8.f;
-	const Rect label = {layout.title.cx() - titleW / 2, layout.title.y, titleW, layout.title.h};
-	const float bandH = 2.4f, bandY = layout.title.cy() - bandH / 2;
-	ui::ornamentBand({layout.title.x, bandY, label.x - 1.f - layout.title.x, bandH});
-	ui::ornamentBand(
-		{label.x + label.w + 1.f, bandY, layout.title.x + layout.title.w - label.x - label.w - 1.f, bandH}
-	);
-	ui::field(label, 1.f);
-	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
-	// Its portrait left of the name, the face the bar shows (plan portraits).
-	const Rect face = {label.x - label.h - 1.f, label.y, label.h, label.h};
-	const int hurtAt = frame.faces != nullptr ? frame.faces->hurtAt(frame.shown) : -1;
-	const Expression look = expressionOf(worstCondition(*frame.partyTables, c.conditions), hurtAt, now);
-	if (const int id = portraits_.texture(c.portrait, look); id != 0) {
-		ui::texturedRect(face, id, {1.f, 1.f, 1.f});
-		ui::strokeRect(face, ui::WOOD, 1.f, 1.5f);
-	}
-	ui::beginText();
-	ui::textCenteredIn(title_, label, title.c_str(), ui::INK);
-	ui::beginShapes();
-
-	doll(frame, layout);
 	grid(frame, layout);
+	buttons(frame, layout);
+	doll(frame, layout);
 	if (frame.held == nullptr && frame.pointer)
 		hoverTooltip(frame, layout);
 	ui::drawTooltip(small_, now);
@@ -99,7 +89,6 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY, in
 			const float left = frame.x - (static_cast<float>(frame.held->grabX) + 0.5f) * cell;
 			const float top = frame.y + (static_cast<float>(frame.held->grabY) + 0.5f) * cell;
 			ui::beginShapes();
-			ui::fillRect({left + 0.8f, top - h - 1.f, w, h}, ui::BLACK, ui::BLACK, 0.3f);
 			itemPicture(*item, {left, top - h, w, h});
 		}
 	ui::endScreen();
@@ -108,41 +97,65 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY, in
 void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
 	const Tables& tables = *frame.tables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
-	ui::field(layout.doll, 1.f, ui::LINEN_SHADE);
-	ui::strokeRect(layout.doll, ui::WOOD, 1.f, 1.5f);
-	const ItemRow* held = frame.held != nullptr ? tables.item(frame.held->item.id) : nullptr;
-	// While an item is dragged over the doll, the well it would go to shows; red when it would be refused.
-	int target = -1;
-	bool fits = false;
-	if (held != nullptr && frame.pointer && layout.doll.contains(frame.x, frame.y)) {
-		target = dollPositionFor(tables, c, *held, wellAt(layout, frame.x, frame.y));
-		fits = target >= 0 && canEquip(tables, c, *held, target) == EquipCheck::Ok;
-	}
-	for (int p = 0; p < DOLL_POSITIONS; p++) {
-		const Rect& well = layout.wells[static_cast<size_t>(p)];
-		const int by = coveredBy(tables, c, p);
-		const bool hovered = frame.pointer && frame.held == nullptr && by >= 0 && well.contains(frame.x, frame.y);
-		ui::field(well, 1.f, hovered ? ui::LINEN_HOVER : by >= 0 && by != p ? ui::LINEN_SHADE : ui::LINEN);
-		ui::strokeRect(well, ui::WOOD_LIGHT, 1.f, 1.f);
-		if (by < 0 && slotOf(p) != Slot::Ring) {
-			ui::beginText();
-			ui::textCenteredIn(small_, well, WELL_LABELS[static_cast<size_t>(p)], ui::INK_DIM, 0.8f);
-			ui::beginShapes();
+	const Rect& d = layout.doll;
+	if (const int room = dollTexture(c.portrait, DollPart::Item); room != 0)
+		ui::texturedRect(d, room, WHITE);
+	else
+		ui::field(d, 1.f, ui::LINEN_SHADE);
+	// The layers back to front; the item under the pointer brightens a little.
+	const int hovered = frame.pointer && frame.held == nullptr
+							? dollItemAt(layout, tables, c, *frame.pictures, frame.x, frame.y)
+							: -1;
+	for (const DollLayer& l : dollLayers(layout, tables, c, *frame.pictures)) {
+		if (l.part != DollPart::Item) {
+			if (const int id = dollTexture(c.portrait, l.part); id != 0)
+				ui::texturedRect(l.rect, id, WHITE);
+			continue;
 		}
-	}
-	for (int p = 0; p < DOLL_POSITIONS; p++) {
-		const Item& on = c.doll[static_cast<size_t>(p)];
-		const ItemRow* item = on.empty() ? nullptr : tables.item(on.id);
+		const Item& on = c.doll[static_cast<size_t>(l.position)];
+		const ItemRow* item = tables.item(on.id);
 		if (item == nullptr)
 			continue;
-		const Rect r = dollRect(layout, p, picture(*item).cells, item->dollX, item->dollY);
-		itemPicture(*item, r);
+		const int id = picture(*item);
+		if (id == 0) {
+			ui::field(l.rect, 1.f);
+			continue;
+		}
+		ui::texturedRect(l.rect, id, l.position == hovered ? ui::Color{1.25f, 1.2f, 1.05f} : WHITE);
 		if (!on.identified)
-			unknownMark(r);
+			unknownMark(l.rect);
 	}
-	if (target >= 0) {
-		const Rect& well = layout.wells[static_cast<size_t>(target)];
-		ui::strokeRect(well, fits ? ui::HEALTH_FULL : ui::ORNAMENT_RED, 1.f, 2.f);
+	// While an item is dragged over the doll, its frame says whether it would be put on: green, else red.
+	const ItemRow* held = frame.held != nullptr ? tables.item(frame.held->item.id) : nullptr;
+	if (held != nullptr && frame.pointer && d.contains(frame.x, frame.y)) {
+		const int target = dollPositionFor(tables, c, *held);
+		const bool fits = target >= 0 && canEquip(tables, c, *held, target) == EquipCheck::Ok;
+		ui::strokeRect(d, fits ? ui::HEALTH_FULL : ui::ORNAMENT_RED, 1.f, 2.5f);
+	} else
+		ui::strokeRect(d, ui::WOOD, 1.f, 1.5f);
+
+	// The name on a field label at the panel's top: dark text reads on any skin.
+	const ClassRow* row = frame.partyTables->classRow(c.classId);
+	const std::string title =
+		std::format("{}, {} level {}", c.name, row != nullptr ? className(*row, c.sex) : c.classId, c.level);
+	const float titleW = std::min(body_.TextWidth(title.c_str()) + 5.f, layout.title.w);
+	const Rect label = {layout.title.cx() - titleW / 2, layout.title.y, titleW, layout.title.h};
+	ui::field(label, 0.92f);
+	ui::strokeRect(label, ui::WOOD, 1.f, 1.f);
+	ui::beginText();
+	ui::textCenteredIn(body_, label, title.c_str(), ui::INK);
+	ui::beginShapes();
+}
+
+void CharacterView::buttons(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
+	for (size_t b = 0; b < layout.buttons.size(); b++) {
+		const Rect& r = layout.buttons[b];
+		const bool on = static_cast<ScreenButton>(b) == ScreenButton::Inventory; // this page
+		const bool hovered = frame.pointer && frame.held == nullptr && r.contains(frame.x, frame.y);
+		const Rect t = ui::tile(r, on ? ui::TileStyle::Red : ui::TileStyle::Linen, hovered, false);
+		ui::beginText();
+		ui::textCenteredIn(heading_, t, SCREEN_BUTTON_NAMES[b], on ? ui::LINEN : ui::INK);
+		ui::beginShapes();
 	}
 }
 
@@ -190,12 +203,10 @@ void CharacterView::hoverTooltip(const CharacterViewFrame& frame, const Characte
 			ui::tooltip(gridRect(layout, p->x, p->y, p->cells), itemText(tables, *frame.partyTables, p->item));
 		return;
 	}
-	const int well = wellAt(layout, frame.x, frame.y);
-	const int by = coveredBy(tables, c, well);
-	if (by < 0)
+	const int position = dollItemAt(layout, tables, c, *frame.pictures, frame.x, frame.y);
+	if (position < 0)
 		return;
-	ui::tooltip(
-		layout.wells[static_cast<size_t>(well)],
-		itemText(tables, *frame.partyTables, c.doll[static_cast<size_t>(by)])
-	);
+	for (const DollLayer& l : dollLayers(layout, tables, c, *frame.pictures))
+		if (l.part == DollPart::Item && l.position == position)
+			ui::tooltip(l.rect, itemText(tables, *frame.partyTables, c.doll[static_cast<size_t>(position)]));
 }

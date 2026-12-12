@@ -6,6 +6,7 @@
 #include "../core/scenario_script.h"
 #include "../core/timer.h"
 #include "../render/gl/gl_includes.h"
+#include "../rules/character_screen.h"
 #include "../rules/inventory.h"
 #include "../rules/item.h"
 #include "../../external/stb/stb_image_write.h"
@@ -348,7 +349,7 @@ void foldSetup() {
 		case Cmd::Size:
 			s.size = {static_cast<int>(c.a), static_cast<int>(c.b)};
 			break;
-		default: // give: giveItems
+		default: // give, wear: giveItems
 			break;
 		}
 	}
@@ -410,10 +411,26 @@ const Setup& setup() { return gRun.setup; }
 void giveItems(const Tables& tables, Party& party, std::vector<std::string>& errors) {
 	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
 		const Command& c = gRun.script.commands[i];
-		if (c.cmd != Cmd::Give)
+		if (c.cmd != Cmd::Give && c.cmd != Cmd::Wear)
 			continue;
 		std::string why;
 		const std::optional<Item> item = parseItem(tables, c.words[1], why);
+		if (c.cmd == Cmd::Wear) { // onto the doll by the equip rule (plan inventory-screen)
+			Character& who = party.members[static_cast<size_t>(c.member)];
+			const int position = item ? dollPositionFor(tables, who, *tables.item(item->id)) : -1;
+			const EquipCheck check = item && position >= 0 ? equip(tables, who, *item, position) : EquipCheck::NotWorn;
+			if (check != EquipCheck::Ok)
+				errors.push_back(
+					std::format(
+						"{} line {}: {}: {}",
+						gRun.path,
+						c.line,
+						c.text,
+						item ? "cannot be worn (no slot, the skill missing or the slot taken)" : why
+					)
+				);
+			continue;
+		}
 		InventoryGrid& grid = party.members[static_cast<size_t>(c.member)].inventory;
 		const ItemCells cells = item ? itemCellsOf(*tables.item(item->id), MEDIA_DIR) : ItemCells{};
 		const std::optional<std::pair<int, int>> at = item ? grid.freeCell(cells) : std::nullopt;

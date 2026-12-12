@@ -2,10 +2,16 @@
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold. slot: head, body, cloak, belt, hands, feet or off_hand (a shield); covers: every slot it
-# takes, its own too (`body feet`), default its slot; skill: leather, chain, plate or shield; rank: the skill's rank
-# it needs (normal, expert, master, grandmaster; default normal: any rank, plan item-skill-ranks); armour: the armour
-# value; doll_offset: X Y pixels off the slot's anchor.
+# takes, its own too (`body feet`), default its slot; skill: leather, chain, plate or shield (body armour and shields;
+# empty for the other slots: anyone wears them); rank: the skill's rank it needs (normal, expert, master, grandmaster;
+# default normal: any rank, plan item-skill-ranks); armour: the armour value; doll_offset: X Y, its picture's top left
+# on the paper doll's picture (written by tools/paper_doll.py; empty: centred on its slot's place).
 id	name	picture	model	texture	value	slot	covers	skill	rank	armour	doll_offset
-leather_armour	Leather armour				40	body		leather		6	
-plate_armour	Plate armour				300	body		plate		16	
-knights_plate	Knight's plate				900	body		plate	expert	24	
+leather_armour	Leather armour				40	body		leather		6	208 141
+plate_armour	Plate armour				300	body		plate		16	175 141
+knights_plate	Knight's plate				900	body		plate	expert	24	175 140
+iron_helm	Iron helm				60	head				3	240 28
+round_shield	Round shield				40	off_hand		shield		4	322 197
+leather_boots	Leather boots				20	feet				2	206 464
+leather_belt	Leather belt				10	belt				1	208 293
+wool_cloak	Wool cloak				30	cloak				1	146 152

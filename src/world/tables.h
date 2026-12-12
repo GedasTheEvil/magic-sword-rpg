@@ -193,7 +193,8 @@ constexpr int RANKS = static_cast<int>(RANK_NAMES.size());
 
 // An inventory picture's grid cells come from its pixel size: ITEM_CELL_PIXELS a cell, rounded up.
 constexpr int ITEM_CELL_PIXELS = 64;
-constexpr int MAX_ITEM_CELLS = 6; // a side
+// A side: under the grid's 9 rows; a spear or staff on the paper doll is 8 tall (plan inventory-screen).
+constexpr int MAX_ITEM_CELLS = 8;
 [[nodiscard]] constexpr int itemCells(int pixels) { return (pixels + ITEM_CELL_PIXELS - 1) / ITEM_CELL_PIXELS; }
 
 struct ItemRow {
@@ -209,7 +210,10 @@ struct ItemRow {
 	// Worn and wielded items (melee, ranged, armour, jewellery).
 	std::optional<Slot> slot;
 	std::vector<Slot> covers; // every slot it takes, its own first; nothing else goes in them
-	int dollX = 0, dollY = 0; // pixels off its slot's anchor on the paper doll, for one that sits wrong
+	// Its picture's top left on the paper doll's picture, in its pixels (y down), as tools/paper_doll.py rendered it
+	// on the doll's body (plan inventory-screen); not dollPlaced (no doll_offset): centred on its slot's anchor.
+	int dollX = 0, dollY = 0;
+	bool dollPlaced = false;
 	Skill skill = Skill::None;
 	Rank rank = Rank::Normal; // the skill's rank it needs (plan item-skill-ranks); normal: any rank
 	Dice damage; // weapons

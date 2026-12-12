@@ -23,6 +23,10 @@ PngGrid<std::uint16_t> readGrey16Png(const std::string& path);
 // Another kind of PNG is an error.
 PngGrid<std::uint8_t> readIndexedPng(const std::string& path);
 
+// Any PNG's alpha, 0..255 (255 everywhere without an alpha channel): the item pictures' shapes, for picking an item
+// on the paper doll by the pixel under the pointer (plan inventory-screen).
+PngGrid<std::uint8_t> readPngAlpha(const std::string& path);
+
 // A PNG's size in pixels, any kind; false when it cannot be read.
 bool readPngSize(const std::string& path, int& width, int& height);
 

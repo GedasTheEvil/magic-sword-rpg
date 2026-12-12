@@ -30,11 +30,15 @@ two-pass text, tooltips, in the RPG's own palette (plan [party-ui](plan/solved/p
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen
 (`ui::SPELLBOOK_PAGE`) a 160 x 100 one, above the bar.
 The character's screen (plan [inventory-screen](plan/inventory-screen.feature.md); `src/game/character_view.*`) is
-a 160 x 100 one above the bar too, drawn after it: the paper doll's wells (linen fields, the empty ones named) left, the
-inventory grid right, the item pictures (`media/textures/inventory/`) fitted in their wells; an unidentified item has a
-small linen box with a red `?` at its picture's top right (plan unidentified-items). The bar stays undimmed: its
-portraits take dropped items. Its layout, hit tests and drops depend on the doll's positions, so they live in the rules
-library (`src/rules/character_screen.h`, tested by `tests/unit/character_screen_test.cpp`), not in `ui_layout.h`.
+a 160 x 100 one above the bar too, drawn after it, MM7's layout: the inventory grid left (a linen field, the item
+pictures `media/textures/inventory/` at their cells; an unidentified item has a small linen box with a red `?` at its
+picture's top right, plan unidentified-items), the buttons under it (tiles: Stats, Skills, Inventory red as the page
+shown, Exit), the paper doll's panel right (MM6's: the rendered room, the portrait's figure, the worn items drawn on
+it, the name on a linen label at its top; the frame green or red while a dragged item would go on or be refused).
+The doll's picture is `DOLL_PICTURE_W` x `DOLL_PICTURE_H` pixels at the grid's scale (64 a cell), so an item is as
+large on the doll as in the grid. The bar stays undimmed: its portraits take dropped items. Its layout, layers, hit
+tests and drops live in the rules library (`src/rules/character_screen.h`, tested by
+`tests/unit/character_screen_test.cpp`), not in `ui_layout.h`.
 
 The party creation screen (plan [party-create](plan/party-create.feature.md); `src/game/party_create_view.*`)
 is a 160 x 100 one over a black window, before the game: four cards (portrait with its arrows, the name's field, class

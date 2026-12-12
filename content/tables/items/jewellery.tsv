@@ -1,8 +1,9 @@
 # Jewellery (plan data-tables, design.md Items). One id space over every file in items/.
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
-# model's; value: gold. slot: ring (any of the six) or neck; doll_offset: X Y pixels off the slot's anchor.
+# model's; value: gold. slot: ring (any of the six) or neck; doll_offset: X Y, its picture's top left on the paper
+# doll's picture (written by tools/paper_doll.py; empty: centred on its slot's place).
 id	name	picture	model	texture	value	slot	doll_offset
 ring_band	Copper ring		ring_band	ring_band_copper	30	ring	
 ring_gem	Gem ring		ring_gem		120	ring	
-amulet	Amulet		amulet_health		80	neck	
+amulet	Amulet		amulet_health		80	neck	272 168

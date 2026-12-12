@@ -1,8 +1,10 @@
 #include "character_screen.h"
+#include "../world/png_grid.h"
 
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <ranges>
 #include <string_view>
 
 namespace {
@@ -11,49 +13,63 @@ using ui::Rect;
 
 constexpr Rect PAGE = {3.f, 28.f, 154.f, 70.f}; // above the party bar and its message line, as the spellbook's page
 constexpr float PAD = 3.f; // the page's frame to its parts
-constexpr float TITLE_H = 6.5f;
 constexpr float CELL = 6.2f;
-constexpr float RING = 6.f; // a ring's well, a side
-constexpr float RING_STEP = 7.f;
-
-// The wells on the doll, from its bottom left: a figure's shape (head over body, the hands either side, the feet
-// under the belt), the ranged weapon at the left, the cloak at the right, the rings in a row along the bottom.
-struct Well {
-	Slot slot;
-	Rect at;
-};
-constexpr std::array<Well, static_cast<size_t>(Slot::Ring)> WELLS = {{
-	{Slot::MainHand, {11.f, 22.f, 9.f, 23.f}},
-	{Slot::OffHand, {39.f, 22.f, 9.f, 23.f}},
-	{Slot::Ranged, {1.f, 22.f, 9.f, 32.5f}},
-	{Slot::Head, {24.5f, 46.5f, 10.f, 8.5f}},
-	{Slot::Body, {21.5f, 22.f, 16.f, 23.f}},
-	{Slot::Cloak, {49.5f, 22.f, 7.5f, 23.f}},
-	{Slot::Belt, {21.5f, 15.5f, 16.f, 5.f}},
-	{Slot::Hands, {39.f, 12.f, 9.f, 8.5f}},
-	{Slot::Feet, {24.5f, 7.f, 10.f, 7.5f}},
-	{Slot::Neck, {49.5f, 47.f, 7.5f, 7.5f}},
-}};
+constexpr float BUTTON_H = 6.2f, BUTTON_GAP = 1.6f;
+constexpr float TITLE_H = 4.2f;
 
 // The positions a ring can go to.
 constexpr int FIRST_RING = static_cast<int>(Slot::Ring);
+
+// The doll positions back to front (dollLayers); the figure goes after the ones on its back, its fist after the main
+// hand's.
+constexpr std::array<Slot, 11> DOLL_ORDER = {
+	Slot::Cloak,
+	Slot::Ranged,
+	Slot::Body,
+	Slot::Feet,
+	Slot::Hands,
+	Slot::Belt,
+	Slot::Neck,
+	Slot::Head,
+	Slot::OffHand,
+	Slot::MainHand,
+	Slot::Ring,
+};
+
+// The slots' places on the doll's picture (pixels, y down), where an item with no doll_offset is centred: the
+// figure's joints as tools/blender/models/paper_doll.py poses them (the right fist at 194 316, the left 412 300).
+constexpr std::array<std::pair<int, int>, static_cast<size_t>(Slot::Ring)> ANCHORS = {{
+	{194, 316}, // main hand: the right fist
+	{412, 300}, // off hand: the left fist
+	{470, 380}, // ranged: by the left leg
+	{304, 92}, // head
+	{304, 238}, // body
+	{304, 300}, // cloak
+	{304, 316}, // belt
+	{194, 330}, // hands: the right fist
+	{304, 595}, // feet
+	{304, 207}, // neck
+}};
+// The rings: a column up the panel's right edge, a picture's side apart.
+constexpr int RING_X = DOLL_PICTURE_W - 40, RING_Y = 600, RING_STEP = ITEM_CELL_PIXELS + 4;
 
 } // namespace
 
 CharacterScreenLayout characterScreen() {
 	CharacterScreenLayout l;
 	l.page = PAGE;
-	l.title = {PAGE.x + PAD, PAGE.y + PAGE.h - PAD - TITLE_H, PAGE.w - 2 * PAD, TITLE_H};
 	l.cell = CELL;
+	const float left = PAGE.x + PAD, bottom = PAGE.y + PAD, top = PAGE.y + PAGE.h - PAD;
 	const float gridW = CELL * GRID_WIDTH, gridH = CELL * GRID_HEIGHT;
-	l.grid = {PAGE.x + PAGE.w - PAD - gridW, PAGE.y + PAD, gridW, gridH};
-	l.doll = {PAGE.x + PAD, PAGE.y + PAD, l.grid.x - PAD - (PAGE.x + PAD), gridH};
-	for (const Well& w : WELLS)
-		l.wells[static_cast<size_t>(w.slot)] = {l.doll.x + w.at.x, l.doll.y + w.at.y, w.at.w, w.at.h};
-	for (int r = 0; r < RING_SLOTS; r++) {
-		const auto position = static_cast<size_t>(FIRST_RING) + static_cast<size_t>(r);
-		l.wells[position] = {l.doll.x + 1.f + static_cast<float>(r) * RING_STEP, l.doll.y + 0.5f, RING, RING};
-	}
+	l.grid = {left, top - gridH, gridW, gridH};
+	const auto count = static_cast<float>(l.buttons.size());
+	const float buttonW = (gridW - (count - 1) * BUTTON_GAP) / count;
+	for (size_t b = 0; b < l.buttons.size(); b++)
+		l.buttons[b] = {left + static_cast<float>(b) * (buttonW + BUTTON_GAP), bottom, buttonW, BUTTON_H};
+	const float px = l.pixel();
+	const float dollW = DOLL_PICTURE_W * px, dollH = DOLL_PICTURE_H * px;
+	l.doll = {PAGE.x + PAGE.w - PAD - dollW, (bottom + top - dollH) / 2, dollW, dollH};
+	l.title = {l.doll.x + 2.f, l.doll.y + l.doll.h - TITLE_H - 0.6f, l.doll.w - 4.f, TITLE_H};
 	return l;
 }
 
@@ -66,31 +82,130 @@ std::optional<std::pair<int, int>> gridCellAt(const CharacterScreenLayout& layou
 	return std::pair{cx, cy};
 }
 
-int wellAt(const CharacterScreenLayout& layout, float x, float y) {
-	for (int p = 0; p < DOLL_POSITIONS; p++)
-		if (layout.wells[static_cast<size_t>(p)].contains(x, y))
-			return p;
-	return -1;
-}
-
 Rect gridRect(const CharacterScreenLayout& layout, int x, int y, ItemCells cells) {
 	const Rect& g = layout.grid;
 	const float w = static_cast<float>(cells.w) * layout.cell, h = static_cast<float>(cells.h) * layout.cell;
 	return {g.x + static_cast<float>(x) * layout.cell, g.y + g.h - static_cast<float>(y) * layout.cell - h, w, h};
 }
 
-Rect dollRect(const CharacterScreenLayout& layout, int position, ItemCells cells, int dollX, int dollY) {
-	const Rect well = layout.wells[static_cast<size_t>(position)].inset(0.4f);
-	const auto cw = static_cast<float>(std::max(1, cells.w)), ch = static_cast<float>(std::max(1, cells.h));
-	const float side = std::min({well.w / cw, well.h / ch, layout.cell}); // a cell's side
-	const float w = cw * side, h = ch * side;
-	const float unit = side / static_cast<float>(ITEM_CELL_PIXELS); // a picture pixel
+std::optional<ScreenButton> buttonAt(const CharacterScreenLayout& layout, float x, float y) {
+	for (size_t b = 0; b < layout.buttons.size(); b++)
+		if (layout.buttons[b].contains(x, y))
+			return static_cast<ScreenButton>(b);
+	return std::nullopt;
+}
+
+// --- The item pictures ---
+
+const AlphaMask& ItemPictures::mask(const ItemRow& item) {
+	auto [it, added] = masks_.try_emplace(item.picture);
+	if (added) {
+		PngGrid<std::uint8_t> png = readPngAlpha(mediaDir_ + "textures/inventory/" + item.picture + ".png");
+		it->second = {png.width, png.height, std::move(png.cells)};
+	}
+	return it->second;
+}
+
+ItemCells ItemPictures::cells(const ItemRow& item) {
+	const AlphaMask& m = mask(item);
+	if (m.width <= 0 || m.height <= 0)
+		return {};
+	return {std::max(1, itemCells(m.width)), std::max(1, itemCells(m.height))};
+}
+
+bool ItemPictures::covers(const ItemRow& item, int x, int y) {
+	const AlphaMask& m = mask(item);
+	if (x < 0 || y < 0 || x >= m.width || y >= m.height)
+		return false;
+	return m.alpha[static_cast<size_t>(y) * static_cast<size_t>(m.width) + static_cast<size_t>(x)] >= 128;
+}
+
+// --- The paper doll ---
+
+std::pair<int, int> dollAnchor(int position) {
+	if (position >= FIRST_RING)
+		return {RING_X, RING_Y - (position - FIRST_RING) * RING_STEP};
+	return ANCHORS[static_cast<size_t>(position)];
+}
+
+namespace {
+
+Rect onCanvas(const CharacterScreenLayout& layout, int x, int y, int w, int h) {
+	const float px = layout.pixel();
+	const Rect& d = layout.doll;
 	return {
-		well.cx() - w / 2 + static_cast<float>(dollX) * unit,
-		well.cy() - h / 2 - static_cast<float>(dollY) * unit,
-		w,
-		h
+		d.x + static_cast<float>(x) * px,
+		d.y + d.h - static_cast<float>(y + h) * px,
+		static_cast<float>(w) * px,
+		static_cast<float>(h) * px
 	};
+}
+
+DollLayer whole(const CharacterScreenLayout& layout, DollPart part) {
+	DollLayer l{.part = part};
+	l.rect = onCanvas(layout, 0, 0, l.w, l.h);
+	return l;
+}
+
+} // namespace
+
+std::vector<DollLayer>
+dollLayers(const CharacterScreenLayout& layout, const Tables& tables, const Character& c, ItemPictures& pictures) {
+	std::vector<DollLayer> layers;
+	const auto add = [&](int position) {
+		const Item& on = c.doll[static_cast<size_t>(position)];
+		const ItemRow* row = on.empty() ? nullptr : tables.item(on.id);
+		if (row == nullptr)
+			return;
+		const ItemCells cells = pictures.cells(*row);
+		DollLayer l{.position = position, .w = cells.w * ITEM_CELL_PIXELS, .h = cells.h * ITEM_CELL_PIXELS};
+		if (row->dollPlaced) {
+			l.x = row->dollX;
+			l.y = row->dollY;
+		} else {
+			const auto [ax, ay] = dollAnchor(position);
+			l.x = ax - l.w / 2;
+			l.y = ay - l.h / 2;
+		}
+		l.rect = onCanvas(layout, l.x, l.y, l.w, l.h);
+		layers.push_back(l);
+		if (position == static_cast<int>(Slot::MainHand))
+			layers.push_back(whole(layout, DollPart::Fist));
+	};
+	for (const Slot s : DOLL_ORDER) {
+		if (s == Slot::Body)
+			layers.push_back(whole(layout, DollPart::Figure));
+		if (s == Slot::Ring)
+			for (int r = 0; r < RING_SLOTS; r++)
+				add(FIRST_RING + r);
+		else
+			add(static_cast<int>(s));
+	}
+	return layers;
+}
+
+int dollItemAt(
+	const CharacterScreenLayout& layout,
+	const Tables& tables,
+	const Character& c,
+	ItemPictures& pictures,
+	float x,
+	float y
+) {
+	if (!layout.doll.contains(x, y))
+		return -1;
+	const std::vector<DollLayer> layers = dollLayers(layout, tables, c, pictures);
+	const float px = layout.pixel();
+	for (const DollLayer& l : std::ranges::reverse_view(layers)) {
+		if (l.part != DollPart::Item || !l.rect.contains(x, y))
+			continue;
+		const auto lx = static_cast<int>(std::floor((x - l.rect.x) / px));
+		const auto ly = static_cast<int>(std::floor((l.rect.y + l.rect.h - y) / px));
+		const ItemRow* row = tables.item(c.doll[static_cast<size_t>(l.position)].id);
+		if (row != nullptr && pictures.covers(*row, lx, ly))
+			return l.position;
+	}
+	return -1;
 }
 
 // --- Drag and drop ---
@@ -100,9 +215,9 @@ std::optional<HeldItem> pickUp(
 	Party& party,
 	int member,
 	const CharacterScreenLayout& layout,
+	ItemPictures& pictures,
 	float x,
-	float y,
-	const std::string& mediaDir
+	float y
 ) {
 	Character& c = party.members[static_cast<size_t>(member)];
 	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, x, y)) {
@@ -119,23 +234,35 @@ std::optional<HeldItem> pickUp(
 			-1
 		};
 	}
-	const int well = wellAt(layout, x, y);
-	const int position = coveredBy(tables, c, well);
+	const int position = dollItemAt(layout, tables, c, pictures, x, y);
 	if (position < 0)
 		return std::nullopt;
+	// The cell of its picture under the pointer: the pointer keeps it while it is dragged.
+	int grabX = 0, grabY = 0;
+	for (const DollLayer& l : dollLayers(layout, tables, c, pictures))
+		if (l.part == DollPart::Item && l.position == position) {
+			grabX = static_cast<int>((x - l.rect.x) / layout.cell);
+			grabY = static_cast<int>((l.rect.y + l.rect.h - y) / layout.cell);
+		}
 	Item item = unequip(tables, c, position);
 	const ItemRow* row = tables.item(item.id);
-	const ItemCells cells = row != nullptr ? itemCellsOf(*row, mediaDir) : ItemCells{};
-	return HeldItem{std::move(item), cells, cells.w / 2, cells.h / 2, member, std::nullopt, position};
+	const ItemCells cells = row != nullptr ? pictures.cells(*row) : ItemCells{};
+	return HeldItem{
+		std::move(item),
+		cells,
+		std::clamp(grabX, 0, cells.w - 1),
+		std::clamp(grabY, 0, cells.h - 1),
+		member,
+		std::nullopt,
+		position
+	};
 }
 
-int dollPositionFor(const Tables& tables, const Character& c, const ItemRow& item, int well) {
+int dollPositionFor(const Tables& tables, const Character& c, const ItemRow& item) {
 	if (!item.slot)
 		return -1;
 	if (*item.slot != Slot::Ring)
 		return static_cast<int>(*item.slot);
-	if (well >= FIRST_RING && well < DOLL_POSITIONS)
-		return well;
 	for (int p = FIRST_RING; p < DOLL_POSITIONS; p++)
 		if (coveredBy(tables, c, p) < 0)
 			return p;
@@ -157,7 +284,7 @@ DropTarget dropTarget(
 		return {.on = DropOn::Grid, .x = cell->first - held.grabX, .y = cell->second - held.grabY};
 	if (layout.doll.contains(x, y)) {
 		const ItemRow* item = tables.item(held.item.id);
-		const int position = item != nullptr ? dollPositionFor(tables, shown, *item, wellAt(layout, x, y)) : -1;
+		const int position = item != nullptr ? dollPositionFor(tables, shown, *item) : -1;
 		return {.on = DropOn::Doll, .position = position};
 	}
 	return {};
@@ -305,13 +432,21 @@ std::string itemText(const Tables& tables, const PartyTables& partyTables, const
 
 // --- Identifying ---
 
-Item* itemAt(Party& party, int member, const Tables& tables, const CharacterScreenLayout& layout, float x, float y) {
+Item* itemAt(
+	Party& party,
+	int member,
+	const Tables& tables,
+	const CharacterScreenLayout& layout,
+	ItemPictures& pictures,
+	float x,
+	float y
+) {
 	Character& c = party.members[static_cast<size_t>(member)];
 	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, x, y)) {
 		PlacedItem* placed = c.inventory.at(cell->first, cell->second);
 		return placed != nullptr ? &placed->item : nullptr;
 	}
-	const int position = coveredBy(tables, c, wellAt(layout, x, y));
+	const int position = dollItemAt(layout, tables, c, pictures, x, y);
 	return position >= 0 ? &c.doll[static_cast<size_t>(position)] : nullptr;
 }
 
@@ -321,10 +456,11 @@ std::string identifyAt(
 	Party& party,
 	int member,
 	const CharacterScreenLayout& layout,
+	ItemPictures& pictures,
 	float x,
 	float y
 ) {
-	Item* item = itemAt(party, member, tables, layout, x, y);
+	Item* item = itemAt(party, member, tables, layout, pictures, x, y);
 	if (item == nullptr)
 		return {};
 	Character& c = party.members[static_cast<size_t>(member)];

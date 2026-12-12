@@ -32,15 +32,45 @@ to the item's slot (a ring to the ring well under the pointer, else the first fr
 (MM swaps into the hand); a click on another portrait while closed still selects, only the selected one's opens it.
 In design.md (UI).
 
+## Rework (round 1)
+
+* MM7's layout (`characterScreen`): the 14 x 9 grid left, the buttons Stats, Skills, Inventory (red: this page), Exit
+  under it, the paper doll's panel right with the name on a label at its top. Exit closes; Stats and Skills say "The
+  Stats page is still to come" (drafts character-stats-page, character-skills-page).
+* MM6's paper doll, no wells: `tools/blender/models/paper_doll.py` builds one base body in one pose (primitives
+  voxel-remeshed), a figure per portrait (head, hair, beard, headgear and tunic colours read from tools/portraits.py's
+  FACES), the worn items fitted on that body, and a room (stone wall in a timber frame, plank floor, a torch, a barrel
+  and a chest), all from one camera; `tools/paper_doll.py` renders it (Blender 5, Cycles CPU, about 5 minutes) and
+  files `media/textures/doll/room.png`, `<n>/figure.png`, `<n>/hand.png` (the right fist, drawn over the held weapon)
+  and the item pictures. The doll's picture is 608 x 656 pixels at the grid's scale (64 a cell).
+* One picture per item, its doll layer and its grid picture: cropped to whole cells, its top left on the doll's
+  picture written to its row's `doll_offset` (the column's new meaning; empty: centred on its slot's place,
+  `dollAnchor`). `tools/item_pictures.py` skips such rows.
+* Draw order (`dollLayers`): cloak, ranged (on the back), the figure, body, feet, hands, belt, neck, head, off hand,
+  main hand, the fist; rings in a column at the panel's right edge. Dropping anywhere on the panel equips (a ring to
+  the first free ring); the pointer takes the topmost item whose picture covers the pixel under it (`dollItemAt`,
+  `ItemPictures`, GL-free, unit tested with set shapes).
+* New items in armour.tsv for the doll's slots: iron helm, round shield, leather boots, leather belt, wool cloak.
+* Scenario setup command `wear N ITEM` (docs/testing.md); tests/play/inventory-screen.txt dresses Darius in the full set.
+
+Choices (the agent's, the user away): new worn items need no skill except body armour and shields (MM's way, now
+checked by the table reader); long weapons are shorter on the doll than in the world (spear and staff 1.5 m, 8 cells;
+`MAX_ITEM_CELLS` 6 -> 8); the main-hand weapon is held upright in the right fist, the ranged weapon slung on the back;
+rings and gloves are not modelled (rings in a column, gloves would be placeholders on the right fist); the weapons
+with a game model reuse its mesh and texture (the bronze sword, the bows); the grid stays the shared linen field;
+the portrait face by the title is gone (the bar shows it). Doubts: the faces are small (about 70 pixels a head) and
+simple; the leg pose is stiff.
+
 ## Play-test
 
-`bin/game --map content/maps/test-region` (the default start), then:
-* Click Darius's (the Warrior's, selected) portrait: his screen with the sword and three armours in the grid. Drag the
-  sword onto the doll: in the main hand well. Drag it within the grid: it lands where dropped.
-* Drag the sword from the doll onto Gintaras's (the Seer's) portrait: the message "Sword to Gintaras"; click his
-  portrait: it is in his grid.
-* Drag the plate armour onto Gintaras's portrait, then onto his doll: refused, "Gintaras has no Plate skill", it stays
-  in the grid. Escape closes the screen.
+`bin/game --play tests/play/inventory-screen.txt`: Darius's screen, dressed in the full set:
+* MM7's layout: the grid left, Stats, Skills, Inventory, Exit under it, the tall doll panel right; Darius stands in a
+  dim room in cloak, knight's plate, helm, boots, belt, amulet, with the sword and the round shield (his face as on
+  his portrait). Stats: "The Stats page is still to come"; Exit closes.
+* Drag the helm off his head into the grid, then the shield; drop them anywhere on the figure: they go back on.
+* Click Ruta's portrait: her figure (red braids, blue tunic); drag the boots, helm and cloak from her grid onto her.
+* Drag the plate armour from Darius's grid onto Gintaras's portrait, then onto his figure: "Gintaras has no Plate
+  skill", it stays in the grid.
 
 ## Play-test feedback
 
@@ -59,4 +89,4 @@ Decided with the user for the rework (2026-12-12):
   character-skills-page).
 * No slot wells: items are drawn on the body at their slot's place; a drop anywhere on the figure equips.
 
-- [ ] the look is rejected, no slot wells: a real paper doll like MM6 (references in docs/plan/references/: mm6-inventory-naked.png, mm6-inventory-full.png, mm7-inventory.jpg), layout and buttons like MM7 (grid left, a tall doll panel right, Stats, Skills, Inventory, Exit buttons under the grid)
+- [x] the look is rejected, no slot wells: a real paper doll like MM6 (references in docs/plan/references/: mm6-inventory-naked.png, mm6-inventory-full.png, mm7-inventory.jpg), layout and buttons like MM7 (grid left, a tall doll panel right, Stats, Skills, Inventory, Exit buttons under the grid)

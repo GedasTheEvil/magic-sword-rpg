@@ -2,8 +2,9 @@
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold. skill: bow (bows and crossbows) or sling; damage: dice; attack: the to-hit bonus; doll_offset:
-# X Y pixels off the ranged slot's anchor.
+# X Y, its picture's top left on the paper doll's picture (written by tools/paper_doll.py; empty: centred on its
+# slot's place).
 id	name	picture	model	texture	value	skill	damage	attack	doll_offset
-bow	Bow		bow		50	bow	1d6		
-composite_bow	Composite bow		composite_bow		150	bow	2d4	2	
-sling	Sling		sling		10	sling	1d4		
+bow	Bow		bow		50	bow	1d6		196 66
+composite_bow	Composite bow		composite_bow		150	bow	2d4	2	203 92
+sling	Sling		sling		10	sling	1d4		191 263

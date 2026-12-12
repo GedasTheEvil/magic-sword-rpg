@@ -8,6 +8,9 @@ is missing (all of them with --force): an item with a model is rendered flat by 
 --shot, headless under xvfb-run) with its texture, matted from a black and a white shot, fitted into its cells (CELLS) on a
 transparent canvas; one without a model gets a placeholder (a tile with its initials) of its cells. bin/tablecheck
 checks every picture exists.
+
+A worn item fitted on the paper doll (its row has a doll_offset) is not this tool's: tools/paper_doll.py renders its
+picture on the doll's body, the same in the grid and on the doll (plan inventory-screen); it is skipped here.
 """
 
 import os
@@ -25,13 +28,9 @@ FONT = os.path.join(ROOT, "media", "fonts", "DejaVuSansCondensed-Bold.ttf")
 CELL = 64  # ITEM_CELL_PIXELS
 SHOT = 512  # the viewer's square shot
 
-# The cells (wide, tall) of each item, MM's sizes; an item not here gets its kind's.
-CELLS = {
-    "dagger": (1, 2), "hunting_knife": (1, 2), "club": (1, 3), "mace": (1, 3), "spear": (1, 5), "staff": (1, 5), "sword": (1, 4),
-    "axe": (2, 3), "bow": (2, 5), "composite_bow": (2, 5), "sling": (1, 3), "leather_armour": (2, 3),
-    "plate_armour": (2, 3), "knights_plate": (2, 3),
-    "amulet": (1, 2),
-}
+# The cells (wide, tall) of an item drawn flat here, MM's sizes; an item not here gets its kind's. (The worn items'
+# pictures are tools/paper_doll.py's.)
+CELLS = {}
 KIND_CELLS = {"melee": (1, 3), "ranged": (2, 5), "armour": (2, 2), "potions": (1, 2)}
 # The viewer's turn (yaw, pitch) of an item whose default view is not its side; default (0, 0).
 VIEWS = {}
@@ -121,6 +120,9 @@ def main(argv):
     with tempfile.TemporaryDirectory() as tmp:
         for kind, row in items():
             if wanted and row["id"] not in wanted:
+                continue
+            if row.get("doll_offset"):
+                print(f"{row['id']}: a paper doll picture, made by tools/paper_doll.py")
                 continue
             picture = row.get("picture") or row["id"]
             path = os.path.join(OUT, picture + ".png")

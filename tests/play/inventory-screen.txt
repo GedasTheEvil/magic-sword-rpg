@@ -1,2 +1,21 @@
-# Plan inventory-screen: the default start in the test region, the default party.
+# Plan inventory-screen: the default start in the test region, the default party; Darius (the Warrior) wears the
+# full set on his paper doll, Ruta carries the rest of it in her grid. His screen open.
 map test-region
+skill 1 plate expert
+skill 1 bow normal
+wear 1 sword
+wear 1 wool_cloak
+wear 1 bow
+wear 1 knights_plate
+wear 1 leather_boots
+wear 1 leather_belt
+wear 1 iron_helm
+wear 1 round_shield
+wear 1 amulet
+wear 1 ring_band
+give 2 leather_boots
+give 2 iron_helm
+give 2 round_shield
+give 2 wool_cloak
+give 2 axe
+character 1

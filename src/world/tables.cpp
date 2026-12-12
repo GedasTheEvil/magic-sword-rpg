@@ -105,7 +105,7 @@ constexpr TsvColumn COMMON[] =
 	{{"id", true}, {"name", true}, {"picture"}, {"model"}, {"texture"}, {"value"}, {"identify"}};
 constexpr TsvColumn WEAPON[] = {{"skill", true}, {"rank"}, {"damage", true}, {"attack"}, {"doll_offset"}};
 constexpr TsvColumn MELEE[] = {{"two_handed"}};
-constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill", true}, {"rank"}, {"armour"}, {"doll_offset"}};
+constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill"}, {"rank"}, {"armour"}, {"doll_offset"}};
 constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
 constexpr TsvColumn BOOK[] = {{"text", true}, {"spell"}};
 
@@ -209,9 +209,10 @@ void readWorn(TsvReader& r, ItemRow& item) {
 	if (item.kind != ItemKind::Melee && item.kind != ItemKind::Ranged && item.kind != ItemKind::Armour &&
 		item.kind != ItemKind::Jewellery)
 		return;
-	const auto [dx, dy] = r.pair("doll_offset", -256, 256);
+	const auto [dx, dy] = r.pair("doll_offset", -1024, 1024);
 	item.dollX = dx;
 	item.dollY = dy;
+	item.dollPlaced = !r.cell("doll_offset").empty();
 	switch (item.kind) {
 	case ItemKind::Melee:
 	case ItemKind::Ranged:
@@ -241,6 +242,9 @@ void readWorn(TsvReader& r, ItemRow& item) {
 			item.covers = readCovers(r, *item.slot);
 			if ((*item.slot == Slot::OffHand) != (item.skill == Skill::Shield) && item.skill != Skill::None)
 				r.error("skill", "a shield goes in the off hand, and only a shield");
+			// Body armour and shields need their skill; a helm, boots, gloves, a belt or a cloak none (MM's way).
+			if ((*item.slot == Slot::Body || *item.slot == Slot::OffHand) && item.skill == Skill::None)
+				r.error("skill", "body armour and shields need a skill");
 		}
 		break;
 	case ItemKind::Jewellery:

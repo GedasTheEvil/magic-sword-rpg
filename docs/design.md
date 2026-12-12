@@ -150,10 +150,15 @@ character's portrait (or key I) opens it over the 3D view, the bar stays. MM7's 
 paper doll panel on the right (a rendered room behind the figure), buttons under the grid: Stats, Skills, Inventory,
 Exit. The paper doll is MM6's: no slot wells, a figure per portrait (8, the head matching the face), items drawn on
 the body; armour looks the same on every figure (one base body, pose and proportions; not MM7's per-sex armour). The
-bodies, items and room are rendered in Blender from one camera so the layers line up. Items drag with the pointer (taken by the cell clicked)
-within the grid, onto the doll anywhere (to the item's slot; a ring to the ring well under it, else the first free),
-onto a portrait (that character's first free cell). A refused drop puts the item back and the message line says why
-(no skill, the rank too low, the slot taken, no room); a taken slot is no swap. A portrait shows that character.
+bodies, items and room are rendered in Blender from one camera so the layers line up (`tools/paper_doll.py`). Drawn
+back to front: the cloak and the ranged weapon (slung on the back), the figure, body armour, boots, gloves, belt,
+amulet, helm, shield, the main-hand weapon held upright in the right fist (the fist drawn again over it); rings are
+too small for the body and stand in a column at the panel's right edge (MM shows none). Items drag with the pointer
+(taken by the cell clicked) within the grid, onto the doll anywhere (to the item's slot; a ring to the first free
+ring), off the doll by the topmost picture under the pointer (its pixel, not its box), onto a portrait (that
+character's first free cell). A refused drop puts the item back and the message line says why (no skill, the rank too
+low, the slot taken, no room); a taken slot is no swap. Stats and Skills say their page is still to come (plans
+character-stats-page, character-skills-page). A portrait shows that character.
 
 ## World
 
@@ -297,11 +302,16 @@ a weapon's skill, damage dice, attack bonus, two-handed; armour's skill (type) a
 uses an item, unless its table gives an optional rank requirement (user, 2026-12-11; plan item-skill-ranks).
 
 **Pictures and the paper doll**, MM6-8's way: one flat picture per item, the same size in the inventory grid (its grid
-cells from its pixel size) and on the paper doll, drawn at its slot's anchor. Slots: main hand (a two-handed weapon
+cells from its pixel size) and on the paper doll. A worn item is modelled on the doll's one base body and rendered
+there (`tools/paper_doll.py`): its picture is its doll layer cropped to whole cells, its row's `doll_offset` that
+picture's top left on the doll's picture; an item without one is centred on its slot's place. Long weapons are shorter
+on the doll than in the world (8 cells at most, under the grid's 9 rows). A helm, boots, gloves, a belt and a cloak
+need no skill (MM's way); body armour and shields do. Slots: main hand (a two-handed weapon
 takes the off hand too), off hand, ranged (its own slot: everyone shoots and swings without a swap), head, body,
 cloak, belt, hands, feet, neck, six rings. A piece may cover several slots (armour with boots: `covers body feet`).
-The pictures are `media/textures/inventory/<id>.png`, 64 pixels a grid cell, rendered flat from the item's model by
-`tools/item_pictures.py` (a placeholder tile where no model exists yet).
+The pictures are `media/textures/inventory/<id>.png`, 64 pixels a grid cell; the worn items' by `tools/paper_doll.py`,
+the others rendered flat from the item's model by `tools/item_pictures.py` (a placeholder tile where no model exists
+yet).
 
 **Enchantments**, MM's random bonuses on a base item ("Long sword of Fire"): one table; each applies to weapons, worn
 items (armour and jewellery: the protections) or any.

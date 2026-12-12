@@ -25,6 +25,7 @@ enum class Cmd : std::uint8_t {
 	Entrance,
 	Party,
 	Give,
+	Wear,
 	Skill,
 	Condition,
 	Character,

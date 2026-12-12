@@ -159,6 +159,27 @@ PngGrid<std::uint8_t> readIndexedPng(const std::string& path) {
 	return grid;
 }
 
+PngGrid<std::uint8_t> readPngAlpha(const std::string& path) {
+	PngGrid<std::uint8_t> grid;
+	int width = 0, height = 0, components = 0;
+	stbi_set_flip_vertically_on_load_thread(0);
+	std::unique_ptr<stbi_uc, void (*)(void*)> pixels{
+		stbi_load(path.c_str(), &width, &height, &components, 4),
+		stbi_image_free
+	};
+	if (!pixels) {
+		grid.error = "cannot read " + path + " (" + stbi_failure_reason() + ")";
+		return grid;
+	}
+	grid.width = width;
+	grid.height = height;
+	const size_t count = static_cast<size_t>(width) * static_cast<size_t>(height);
+	grid.cells.resize(count);
+	for (size_t i = 0; i < count; i++)
+		grid.cells[i] = pixels.get()[i * 4 + 3];
+	return grid;
+}
+
 bool readPngSize(const std::string& path, int& width, int& height) {
 	int components = 0;
 	return stbi_info(path.c_str(), &width, &height, &components) != 0;

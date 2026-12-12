@@ -48,6 +48,9 @@ started (port 9876).
   `python3 tools/blender/md3_stats.py --diff media/models/monsters/rat*.md3` after an `--export`.
 * `docs/plan/references/<model>/` - reference images (photos, concept art) to compare renders against for shape and
   proportions; kept out of git (its `.gitignore`), like `docs/plan/screenshots/`.
+* `tools/paper_doll.py` - the paper doll's pictures: runs `paper_doll.py` headless (Cycles, CPU), files the room, the
+  figures and fists (`media/textures/doll/`) and the worn items' pictures (cropped to cells, their `doll_offset`
+  written to the item tables); `--only sword,figure_3`, `--sheet tmp/doll.png` a contact sheet.
 * `tools/blender/models/common.py` - shared helpers: loft/tube/ellipsoid, chain_weights, Builder, make_material,
   finish_mesh, uv_unwrap, bake_texture, metal, export_files. Model scripts import it (with `importlib.reload` for live iteration).
 * Rebuild all game files of a model: `blender -b --python tools/blender/models/<name>.py -- --export`
@@ -147,6 +150,7 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `lotus.py` | blue lotus | no rig: every frame rebuilt from pose numbers, written with `md3.py` |
 | `ushabti.py` | living ushabti | `lotus.py` style: rigid parts posed from numbers, a waddle on the base edges, the die clip breaks the parts apart |
 | `plant.py` | plant | static monster, FK chains, poses eased off the floor by bisection |
+| `paper_doll.py` | the character screen's paper doll (plan inventory-screen): one base body, a figure per portrait, the worn items fitted on it, the room; rendered, not exported (`tools/paper_doll.py` runs it and files the layers) | primitives joined by voxel remesh (`solid`), clothes and armour as the body grown, `cut` shells for hair and helms, one camera, layers with holdouts |
 | `items.py` | weapons, missiles, potions, chest, amulets | static items in metres; bow draw and chest opening frames from shape keys |
 | `rings.py` | ring band and gem (all 18 rings) | two models from one origin, the second drawn see-through over the first (`Item::loadPart`); a texture per metal, the gem baked pale and tinted by the engine |
 | `containers.py` | treasure containers: coffer, basket, canopic jars, sealed jar, offering table, coffin (and its cursed texture) | items in metres, the opening clip as shape keys: rigid parts moved per frame (lids, heads, shards), a cloth surface |

@@ -40,8 +40,9 @@ bool load(const std::string& path, Mode mode);
 [[nodiscard]] Mode mode();
 [[nodiscard]] bool running(); // a run, not the plain game or a play
 [[nodiscard]] const Setup& setup();
-// The setup's `give` lines: each item into its character's grid at its first free cell; an unknown item or one
-// without room is an error ("SCRIPT line N: ...").
+// The setup's `give` lines: each item into its character's grid at its first free cell; its `wear` lines: each onto
+// its character's doll by the equip rule. An unknown item, one without room or refused is an error ("SCRIPT line N:
+// ...").
 void giveItems(const Tables& tables, Party& party, std::vector<std::string>& errors);
 
 // The game as the runner reads and drives it this frame. On the creation screen only window and screen are set.
