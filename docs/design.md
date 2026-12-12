@@ -145,9 +145,12 @@ expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
 health while the character is awake.
 
-The character's screen (plan inventory-screen; the agent's choices, 2026-12-11, open to change): a click on the
-selected character's portrait (or key I) opens it over the 3D view, the bar stays; the paper doll as framed wells (a
-drawn figure behind them comes with art), the grid beside it. Items drag with the pointer (taken by the cell clicked)
+The character's screen (plan inventory-screen; rework decided with the user 2026-12-12): a click on the selected
+character's portrait (or key I) opens it over the 3D view, the bar stays. MM7's layout: the grid on the left, a tall
+paper doll panel on the right (a rendered room behind the figure), buttons under the grid: Stats, Skills, Inventory,
+Exit. The paper doll is MM6's: no slot wells, a figure per portrait (8, the head matching the face), items drawn on
+the body; armour looks the same on every figure (one base body, pose and proportions; not MM7's per-sex armour). The
+bodies, items and room are rendered in Blender from one camera so the layers line up. Items drag with the pointer (taken by the cell clicked)
 within the grid, onto the doll anywhere (to the item's slot; a ring to the ring well under it, else the first free),
 onto a portrait (that character's first free cell). A refused drop puts the item back and the message line says why
 (no skill, the rank too low, the slot taken, no room); a taken slot is no swap. A portrait shows that character.
