@@ -37,6 +37,19 @@ unconscious, dead), as the user asked in the party-ui refine (2026-12-11). Our o
   Egle 5 (silver bun). The creation screen shows the neutral faces (`loadPortraits`).
 * The character's screen shows its face left of the title.
 
+## Change (2026-12-12, plan inventory-screen round 3)
+
+* The user's word: the portraits are now rendered from the paper doll's MPFB figures, replacing the painted faces
+  (the plan's "not Blender busts" is superseded). `tools/blender/models/portrait_bust.py` renders each figure's head
+  and shoulders, one framing for all (straight at the face, `VIEW_H` 0.33 m tall); `tools/portraits.py` runs it and
+  finishes each: the painted backdrop, a brushy filter (mode filter), the colour looks, 192 x 192 as before.
+* The expressions from MPFB's expression targets (`LOOKS`): hurt squints, the brows down, the mouth pulled; afraid the
+  eyes wide, the brows raised, the mouth open; sick half-shut eyes, the mouth down, green-grey; unconscious and dead
+  the eyes shut, the mouth slack, the head tilted (the rig's neck), dead grey on a dark ground; stoned the neutral
+  face in stone with cracks. The face rule and the file layout are unchanged.
+* Gone with the painted faces: the hurt face's cut, the sweat drops, the freckles and the scars.
+* Portrait 4 has no helmet (short black hair), the user's word in the inventory-screen play-test.
+
 ## Play-test
 
 `bin/game --quick --condition 2 poisoned --condition 3 afraid`

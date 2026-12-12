@@ -139,8 +139,9 @@ four portraits (health and mana bars, the worst condition as the face and an ico
 selected character (keys 1 to 4 or a click), a message line above it, a compass and a north-up minimap with a party
 arrow in its right end, a spellbook button (key C). The look: dark oak and iron with linen fields and dark brown text
 (the user's pick at the play-test, 2026-12-11, "for now"); the birch skin (birch bark, linen, Baltic woven ornament
-bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/portraits.feature.md)): 8 painted faces of our own, tied to no class
-or sex, any member any one (all four the same too), drawn procedurally (`tools/portraits.py`, not Blender). Each has 7
+bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/portraits.feature.md)): 8 faces of our own, tied to no class
+or sex, any member any one (all four the same too), rendered from the paper doll's figures (the user's word,
+2026-12-12: `tools/portraits.py`, a brushed finish). Each has 7
 expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is the worst condition's (weak, poisoned,
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
 health while the character is awake.

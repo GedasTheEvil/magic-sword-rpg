@@ -1,0 +1,375 @@
+"""The paper doll's human bodies (plan inventory-screen, round 3): MPFB2 (MakeHuman for Blender, extension
+`bl_ext.blender_org.mpfb`, its base mesh and targets CC0) builds them, paper_doll.py dresses and renders them.
+
+One reference human (neutral sex) gets MPFB's default rig and the doll's one pose (MM8's relaxed stance: arms down,
+the right forearm forward with the fist closed round an upright grip, the left forearm forward for the shield, the
+weight on the right leg, the head turned a little). Every portrait's body is its own MPFB human (sex, age, muscle,
+weight, race from MACROS), scaled to the reference's height, its arms, hands, lower legs and feet replaced by the
+reference's (so a weapon, a sleeve and a boot fit every body: MM6's rule, one picture for all), and posed by the
+reference's rig (the same mesh topology, the same weights). The envelope (`envelope`) is, per vertex, the outermost of
+all the posed bodies: the armour is built on it, so it fits the widest at each part.
+
+Blender space as paper_doll.py: Z up, metres, the figure faces -Y, its right (the main hand) at -X. Not yet turned by
+paper_doll.YAW (its `pose` does that to every layer).
+"""
+
+import math
+import os
+
+import bmesh
+import bpy
+from mathutils import Matrix
+from mathutils import Vector as V
+
+import bl_ext.blender_org.mpfb as mpfb
+from bl_ext.blender_org.mpfb.services.humanservice import HumanService
+from bl_ext.blender_org.mpfb.services.targetservice import TargetService
+
+# The reference: neutral, so the shared arms and legs suit both sexes.
+REFERENCE = dict(gender=0.5, age=0.5, muscle=0.55, weight=0.5, height=0.6)
+# Per portrait (tools/portraits.py's FACES order): MPFB's macro sliders (age 0.5 is 25 years, 1.0 is 90) and the head's
+# targets (MPFB's data/targets/<name>.target.gz: weight).
+AFRICAN = dict(african=0.85, caucasian=0.1, asian=0.05)
+MACROS = [
+    dict(gender=1.0, age=0.48, muscle=0.62, weight=0.5,
+         targets={"head/head-oval": 0.3, "chin/chin-prominent-incr": 0.3}),  # 0: a young man
+    dict(gender=0.0, age=0.45, muscle=0.45, weight=0.45, cupsize=0.6, firmness=0.6,
+         targets={"head/head-oval": 0.6, "chin/chin-width-decr": 0.3}),  # 1: a young woman
+    dict(gender=1.0, age=0.92, muscle=0.4, weight=0.48,
+         targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.3}),  # 2: an old man
+    dict(gender=0.0, age=0.56, muscle=0.5, weight=0.5, cupsize=0.55, race=AFRICAN,
+         targets={"head/head-oval": 0.5}),  # 3: a woman, dark skin
+    dict(gender=1.0, age=0.6, muscle=0.75, weight=0.58,
+         targets={"head/head-square": 0.6, "chin/chin-width-incr": 0.5}),  # 4: a man, black beard
+    dict(gender=0.0, age=0.93, muscle=0.35, weight=0.55, cupsize=0.5, firmness=0.2,
+         targets={"head/head-round": 0.4}),  # 5: an old woman
+    dict(gender=1.0, age=0.47, muscle=0.66, weight=0.48, race=AFRICAN,
+         targets={"head/head-oval": 0.3, "chin/chin-width-incr": 0.3}),  # 6: a young man, dark skin
+    dict(gender=0.0, age=0.52, muscle=0.5, weight=0.47, cupsize=0.55,
+         targets={"head/head-invertedtriangular": 0.4}),  # 7: a woman, blonde
+]
+TARGETS = os.path.join(os.path.dirname(os.path.abspath(mpfb.__file__)), "data", "targets")
+HEIGHT = 1.8  # every body's height before the pose (metres)
+
+# The bones whose vertices come from the reference in every body.
+SHARED = ("upperarm01", "upperarm02", "lowerarm01", "lowerarm02", "wrist", "finger", "metacarpal",
+          "lowerleg01", "lowerleg02", "foot", "toe")
+
+
+def macro_dict(**kw):
+    m = TargetService.get_default_macro_info_dict()
+    kw = dict(kw)
+    race = kw.pop("race", None)
+    kw.pop("targets", None)
+    m.update(kw)
+    if race:
+        m["race"] = race
+    return m
+
+
+def coords_of(ob):
+    """The mesh's vertex positions with its shape keys (MPFB's targets) mixed, no modifiers."""
+    me = ob.data
+    if me.shape_keys:
+        n = len(me.vertices)
+        out = [V() for _ in range(n)]
+        basis = me.shape_keys.reference_key
+        for i in range(n):
+            out[i] = basis.data[i].co.copy()
+        for key in me.shape_keys.key_blocks:
+            if key == basis or key.value == 0.0:
+                continue
+            for i in range(n):
+                out[i] += (key.data[i].co - basis.data[i].co) * key.value
+        return out
+    return [v.co.copy() for v in me.vertices]
+
+
+def body_height(ob, coords):
+    g = ob.vertex_groups["body"].index
+    zs = [coords[v.index].z for v in ob.data.vertices if any(e.group == g for e in v.groups)]
+    return max(zs) - min(zs), min(zs)
+
+
+def weights_of(ob, prefixes, exact=False):
+    """Per vertex: the sum of its weights in the groups whose names start with one of `prefixes` (are, `exact`)."""
+    idx = {g.index for g in ob.vertex_groups if (g.name in prefixes if exact else g.name.startswith(prefixes))}
+    return [min(1.0, sum(e.weight for e in v.groups if e.group in idx)) for v in ob.data.vertices]
+
+
+# ---------------------------------------------------------------- the pose
+
+
+def _update():
+    bpy.context.view_layer.update()
+
+
+def aim(rig, bone, direction):
+    """Turns the pose bone (about its head, in world space) so it points along `direction`."""
+    pb = rig.pose.bones[bone]
+    cur = (pb.tail - pb.head).normalized()
+    q = cur.rotation_difference(V(direction).normalized())
+    turn(rig, bone, q.to_matrix().to_4x4())
+
+
+def turn(rig, bone, rot):
+    pb = rig.pose.bones[bone]
+    h = pb.head.copy()
+    pb.matrix = Matrix.Translation(h) @ rot @ Matrix.Translation(-h) @ pb.matrix
+    _update()
+
+
+def twist_for(rig, bone, score):
+    """Twists the bone about its own axis to the angle (of 36) where score() is highest."""
+    pb = rig.pose.bones[bone]
+    axis = (pb.tail - pb.head).normalized()
+    best, best_a = None, 0.0
+    for k in range(36):
+        a = k * math.pi / 18
+        turn(rig, bone, Matrix.Rotation(a, 4, axis))
+        s = score()
+        if best is None or s > best:
+            best, best_a = s, a
+        turn(rig, bone, Matrix.Rotation(-a, 4, axis))
+    turn(rig, bone, Matrix.Rotation(best_a, 4, axis))
+
+
+def curl(rig, side, amount=1.35):
+    """Closes the hand: each finger joint bent towards the palm (the sign that brings its tip nearer the wrist)."""
+    wrist = rig.pose.bones["wrist." + side].head
+    for f in range(2, 6):
+        for j in (1, 2, 3):
+            name = "finger%d-%d.%s" % (f, j, side)
+            pb = rig.pose.bones[name]
+            axis = pb.x_axis.normalized()
+            tip = "finger%d-3.%s" % (f, side)
+            best = None
+            for sgn in (1, -1):
+                turn(rig, name, Matrix.Rotation(sgn * amount, 4, axis))
+                d = (rig.pose.bones[tip].tail - wrist).length
+                turn(rig, name, Matrix.Rotation(-sgn * amount, 4, axis))
+                if best is None or d < best[0]:
+                    best = (d, sgn)
+            turn(rig, name, Matrix.Rotation(best[1] * amount, 4, axis))
+    # the thumb over the fingers
+    for j, a in ((2, 0.5), (3, 0.6)):
+        name = "finger1-%d.%s" % (j, side)
+        pb = rig.pose.bones[name]
+        axis = pb.x_axis.normalized()
+        best = None
+        for sgn in (1, -1):
+            turn(rig, name, Matrix.Rotation(sgn * a, 4, axis))
+            d = (rig.pose.bones["finger1-3.%s" % side].tail - rig.pose.bones["finger3-2.%s" % side].head).length
+            turn(rig, name, Matrix.Rotation(-sgn * a, 4, axis))
+            if best is None or d < best[0]:
+                best = (d, sgn)
+        turn(rig, name, Matrix.Rotation(best[1] * a, 4, axis))
+
+
+HEAD_TURN = 0.2  # radians about Z: the head back towards the camera once the body is turned
+
+
+def pose(rig):
+    """MM8's relaxed stance on the reference rig."""
+    for side, sx, fore in (("R", -1, (-0.04, -0.9, -0.42)), ("L", 1, (0.06, -0.92, -0.2))):
+        aim(rig, "upperarm01." + side, (sx * 0.16, 0.1, -1.0))
+        aim(rig, "upperarm02." + side, (sx * 0.16, 0.1, -1.0))
+        aim(rig, "lowerarm01." + side, fore)
+        aim(rig, "lowerarm02." + side, fore)
+        aim(rig, "wrist." + side, fore)
+        # the thumb up: the grip upright
+        twist_for(rig, "lowerarm02." + side, lambda s=side: rig.pose.bones["finger1-2." + s].head.z
+                  - rig.pose.bones["finger5-1." + s].head.z)
+        curl(rig, side)
+    aim(rig, "upperleg01.R", (-0.03, 0.02, -1.0))
+    aim(rig, "lowerleg01.R", (-0.02, 0.03, -1.0))
+    aim(rig, "upperleg01.L", (0.12, -0.2, -1.0))
+    aim(rig, "lowerleg01.L", (0.06, 0.16, -1.0))
+    head = rig.pose.bones["head"]
+    turn(rig, "head", Matrix.Rotation(HEAD_TURN, 4, "Z"))
+    return head.head.copy()
+
+
+# ---------------------------------------------------------------- the bodies
+
+
+class Bodies:
+    """The reference human and its posed rig; `body(n)` portrait n's posed body, `envelope()` the outermost.
+
+    A posed body keeps the whole MPFB mesh (the helpers too: the eyes, the tights, the skirt), vertex for vertex the
+    reference's, so `weights(...)` (the reference's groups) select its parts (`region`)."""
+
+    def __init__(self):
+        self.ref = HumanService.create_human(macro_detail_dict=macro_dict(**REFERENCE))
+        self.ref.name = "reference"
+        h, lo = body_height(self.ref, coords_of(self.ref))
+        k = HEIGHT / h
+        self.ref.data.transform(Matrix.Diagonal(V((k, k, k))).to_4x4() @ Matrix.Translation(V((0, 0, -lo))))
+        if self.ref.data.shape_keys:
+            for key in self.ref.data.shape_keys.key_blocks:
+                for d in key.data:
+                    d.co = (d.co - V((0, 0, lo))) * k
+        self.ref_coords = coords_of(self.ref)
+        self.rig = HumanService.add_builtin_rig(self.ref, "default")
+        self.shared = weights_of(self.ref, SHARED)
+        self.neck_pivot = pose(self.rig)
+        for m in list(self.ref.modifiers):
+            if m.type == "MASK":
+                self.ref.modifiers.remove(m)
+        self.ref.hide_render = True
+        self.rig.hide_render = True
+        self.eye_verts = [[i for i, w in enumerate(self.weights("helper-%s-eye" % s)) if w > 0.5] for s in "rl"]
+
+    def weights(self, *names):
+        """Per vertex: its weight in the reference's groups `names` (summed, at most 1)."""
+        return weights_of(self.ref, names, exact=True)
+
+    def rest_coords(self, n, extra=None):
+        """Portrait n's body at rest: its own shape (and its head's targets, and `extra` ones: name -> weight) at
+        HEIGHT, the shared parts the reference's."""
+        if n is None:
+            return self.ref_coords
+        h = HumanService.create_human(macro_detail_dict=macro_dict(**MACROS[n]))
+        targets = dict(MACROS[n].get("targets", {}))
+        targets.update(extra or {})
+        for name, w in targets.items():
+            TargetService.load_target(h, os.path.join(TARGETS, name + ".target.gz"), weight=w)
+        coords = coords_of(h)
+        height, lo = body_height(h, coords)
+        coords = [(c - V((0, 0, lo))) * (HEIGHT / height) for c in coords]
+        mesh = h.data
+        bpy.data.objects.remove(h)
+        bpy.data.meshes.remove(mesh)
+        return [c.lerp(r, w) for c, r, w in zip(coords, self.ref_coords, self.shared)]
+
+    def posed(self, coords, name):
+        """A static mesh object: the whole mesh (helpers too) at `coords`, posed by the reference's rig."""
+        ob = self.ref.copy()
+        ob.data = self.ref.data.copy()
+        bpy.context.scene.collection.objects.link(ob)
+        ob.shape_key_clear()
+        for v, c in zip(ob.data.vertices, coords):
+            v.co = c
+        ob.data.update()
+        _update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), depsgraph=dg)
+        me.transform(ob.matrix_world)
+        out = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(out)
+        old = ob.data
+        bpy.data.objects.remove(ob)
+        bpy.data.meshes.remove(old)
+        for p in me.polygons:
+            p.use_smooth = True
+        return out
+
+    def body(self, n, name="body", extra=None):
+        return self.posed(self.rest_coords(n, extra), name)
+
+    def envelope(self, name="envelope"):
+        """Per vertex the outermost of the 8 posed bodies (along the reference's normal): the armour's base."""
+        ref = self.posed(self.ref_coords, name)
+        normals = [v.normal.copy() for v in ref.data.vertices]
+        best = [v.co.copy() for v in ref.data.vertices]
+        depth = [0.0] * len(best)
+        for n in range(len(MACROS)):
+            ob = self.posed(self.rest_coords(n), "tmp")
+            for i, v in enumerate(ob.data.vertices):
+                d = (v.co - ref.data.vertices[i].co).dot(normals[i])
+                if d > depth[i]:
+                    depth[i] = d
+                    best[i] = v.co.copy()
+            me = ob.data
+            bpy.data.objects.remove(ob)
+            bpy.data.meshes.remove(me)
+        for v, c in zip(ref.data.vertices, best):
+            v.co = c
+        ref.data.update()
+        return ref
+
+    def eyes(self, ob):
+        """The posed body's eyeballs: per side (right, left) the centre and the radius."""
+        out = []
+        for idx in self.eye_verts:
+            pts = [ob.data.vertices[i].co for i in idx]
+            c = sum(pts, V()) / len(pts)
+            out.append((c, sum((p - c).length for p in pts) / len(pts)))
+        return out
+
+    def head_frame(self, ob):
+        """The matrix from the head's own frame (the eyes' midpoint at the origin, unturned: X right, -Y the face's
+        front, Z up) to the posed body's."""
+        (r, _), (l, _) = self.eyes(ob)
+        turn = self.head_turn()
+        mid = turn.inverted() @ ((r + l) / 2)
+        return turn @ Matrix.Translation(mid)
+
+    def head_turn(self):
+        """The head bone's pose (world space, rest to posed): how the head is turned (and tilted)."""
+        pb = self.rig.pose.bones["head"]
+        return self.rig.matrix_world @ pb.matrix @ pb.bone.matrix_local.inverted() @ self.rig.matrix_world.inverted()
+
+    def tilt_head(self, degrees):
+        """Tilts the head sideways (about the face's forward axis, at the neck) by `degrees` (0: back to the doll's
+        pose); the bodies posed after it follow."""
+        pb = self.rig.pose.bones["neck02"]
+        if not hasattr(self, "_neck_rest"):
+            self._neck_rest = pb.matrix.copy()
+        pb.matrix = self._neck_rest
+        _update()
+        if degrees:
+            fwd = (self.head_turn().to_3x3() @ V((0, -1, 0))).normalized()
+            turn(self.rig, "neck02", Matrix.Rotation(math.radians(degrees), 4, fwd))
+
+    def joint(self, bone, tail=False):
+        pb = self.rig.pose.bones[bone]
+        return (self.rig.matrix_world @ (pb.tail if tail else pb.head)).copy()
+
+
+def smooth_edges(bm, iterations):
+    """Straightens the open edges' zigzags (a region's faces follow the mesh): each boundary vertex moved towards
+    its two boundary neighbours' middle, `iterations` times."""
+    for _ in range(iterations):
+        moves = []
+        for v in bm.verts:
+            if not v.is_boundary:
+                continue
+            ns = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
+            if len(ns) == 2:
+                moves.append((v, v.co * 0.5 + (ns[0].co + ns[1].co) * 0.25))
+        for v, co in moves:
+            v.co = co
+
+
+def region(ob, weights, threshold, name, grow=0.0, fill=True, smooth=0):
+    """A new object: the faces of `ob` whose vertices all weigh at least `threshold` (`weights` per vertex; a
+    function of the vertex index and position: kept if true), moved out along their normals by `grow`, its open
+    edges filled (`fill`), their zigzags smoothed (`smooth` iterations). Its vertices keep their index in `ob` as the attribute "orig"."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.verts.ensure_lookup_table()
+    orig = bm.verts.layers.int.get("orig")
+    if orig is None:  # a region of a region keeps the first one's indices
+        orig = bm.verts.layers.int.new("orig")
+        for v in bm.verts:
+            v[orig] = v.index
+    if callable(weights):
+        drop = [v for v in bm.verts if not weights(v[orig], v.co)]
+    else:
+        drop = [v for v in bm.verts if weights[v[orig]] < threshold]
+    bmesh.ops.delete(bm, geom=drop, context="VERTS")
+    smooth_edges(bm, smooth)
+    bm.normal_update()
+    for v in bm.verts:
+        v.co += v.normal * grow
+    if fill:
+        bmesh.ops.holes_fill(bm, edges=bm.edges[:], sides=0)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    out = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(out)
+    for p in me.polygons:
+        p.use_smooth = True
+    return out

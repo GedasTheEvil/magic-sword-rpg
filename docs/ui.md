@@ -22,9 +22,10 @@ two-pass text, tooltips, in the RPG's own palette (plan [party-ui](plan/solved/p
   Text never goes straight on a panel: on a field, so it reads on every skin.
 * **Portraits** (plan [portraits](plan/portraits.feature.md)): `media/textures/portraits/<n>/<expression>.png`,
   192 x 192, n `Character::portrait` (0 to 7), the expressions `EXPRESSION_NAMES` (`src/rules/portrait.h`, the face
-  rule; `src/game/portrait_pictures.*` loads them). `python3 tools/portraits.py --sheet tmp/portraits.png` paints them
-  all anew and a contact sheet (`--only 3 --no-write`: one, not written); its `FACES` and `EXPRESSION_LOOK` tables
-  are the faces. The bar shows them without a tint; the character's screen has its face left of the title.
+  rule; `src/game/portrait_pictures.*` loads them). `python3 tools/portraits.py --sheet tmp/portraits.png` renders them
+  all anew in Blender (the paper doll's figures, `tools/blender/models/portrait_bust.py`, about 15 minutes) and
+  finishes them, with a contact sheet (`--only 3 --no-write`: one, not written; `--no-render`: the last renders
+  again); its `FACES` (the looks) and the bust script's `LOOKS` (the expressions) are the faces. The bar shows them without a tint; the character's screen has its face left of the title.
 * The bars: `healthColour` (green, yellow, red as it drops), `MANA`.
 
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen

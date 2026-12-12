@@ -51,6 +51,14 @@ started (port 9876).
 * `tools/paper_doll.py` - the paper doll's pictures: runs `paper_doll.py` headless (Cycles, CPU), files the room, the
   figures and fists (`media/textures/doll/`) and the worn items' pictures (cropped to cells, their `doll_offset`
   written to the item tables); `--only sword,figure_3`, `--sheet tmp/doll.png` a contact sheet.
+* MPFB2 (MakeHuman for Blender, extension `bl_ext.blender_org.mpfb`, CC0 base mesh and targets; installed in
+  Blender 5's user extensions, logs in `~/.config/blender/5.2/mpfb`) builds human bodies headless:
+  `HumanService.create_human(macro_detail_dict=...)` (the keyword: a positional dict is taken for another argument
+  and every human comes out the default) with `TargetService.get_default_macro_info_dict()` changed (gender, age,
+  muscle, weight, height, cupsize, firmness, race), `TargetService.load_target(human, path, weight=w)` for more
+  targets (`data/targets/`: head shapes, `expression/units/<race>/` faces), `HumanService.add_builtin_rig(human,
+  "default")`. The mesh keeps its helpers (eyes, tights, skirt) as vertex groups: select parts by group, never by
+  vertex numbers. No asset packs (skins, hair, eyes, clothes) are installed; never download one without the user.
 * `tools/blender/models/common.py` - shared helpers: loft/tube/ellipsoid, chain_weights, Builder, make_material,
   finish_mesh, uv_unwrap, bake_texture, metal, export_files. Model scripts import it (with `importlib.reload` for live iteration).
 * Rebuild all game files of a model: `blender -b --python tools/blender/models/<name>.py -- --export`
@@ -150,7 +158,9 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `lotus.py` | blue lotus | no rig: every frame rebuilt from pose numbers, written with `md3.py` |
 | `ushabti.py` | living ushabti | `lotus.py` style: rigid parts posed from numbers, a waddle on the base edges, the die clip breaks the parts apart |
 | `plant.py` | plant | static monster, FK chains, poses eased off the floor by bisection |
-| `paper_doll.py` | the character screen's paper doll (plan inventory-screen): one base body, a figure per portrait, the worn items fitted on it, the room; rendered, not exported (`tools/paper_doll.py` runs it and files the layers) | primitives joined by voxel remesh (`solid`), clothes and armour as the body grown, `cut` shells for hair and helms, one camera, layers with holdouts |
+| `paper_doll.py` | the character screen's paper doll (plan inventory-screen): a figure per portrait on its MPFB body (`doll_body.py`), the worn items fitted on the envelope, the room; rendered, not exported (`tools/paper_doll.py` runs it and files the layers) | clothes from MPFB's tights and skirt helpers (`cloth_region`), hair and beards grown from the head above a hairline (`scalp`, `beard_objects`), armour lofted on the envelope's measured trunk (`TRUNK`, `ring`), one camera, layers with holdouts |
+| `doll_body.py` | the paper doll's human bodies (MPFB2): a reference rig in the doll's pose, each portrait's MPFB human (`MACROS`) posed by it, the envelope | MPFB from script (below), shared limbs lerped to the reference, `region` (a body part by its vertex groups, grown, its edges smoothed) |
+| `portrait_bust.py` | the party's portraits (plan portraits): each doll figure's head and shoulders with an expression; `tools/portraits.py` runs it and finishes the pictures | MPFB expression targets (`LOOKS`), the head tilted by the rig's neck, one framing |
 | `items.py` | weapons, missiles, potions, chest, amulets | static items in metres; bow draw and chest opening frames from shape keys |
 | `rings.py` | ring band and gem (all 18 rings) | two models from one origin, the second drawn see-through over the first (`Item::loadPart`); a texture per metal, the gem baked pale and tinted by the engine |
 | `containers.py` | treasure containers: coffer, basket, canopic jars, sealed jar, offering table, coffin (and its cursed texture) | items in metres, the opening clip as shape keys: rigid parts moved per frame (lids, heads, shards), a cloth surface |

@@ -40,14 +40,14 @@ constexpr std::array<Slot, 11> DOLL_ORDER = {
 // figure's joints as tools/blender/models/paper_doll.py poses them (it prints them: the right fist at 210 338, the
 // left 360 299).
 constexpr std::array<std::pair<int, int>, static_cast<size_t>(Slot::Ring)> ANCHORS = {{
-	{210, 338}, // main hand: the right fist
-	{360, 299}, // off hand: the left fist
+	{204, 309}, // main hand: the right fist
+	{339, 285}, // off hand: the left fist
 	{420, 200}, // ranged: over the left shoulder
-	{303, 95}, // head
+	{295, 95}, // head
 	{304, 240}, // body
 	{304, 300}, // cloak
 	{304, 316}, // belt
-	{210, 345}, // hands: the right fist
+	{204, 316}, // hands: the right fist
 	{304, 595}, // feet
 	{304, 205}, // neck
 }};

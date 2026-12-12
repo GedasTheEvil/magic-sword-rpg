@@ -1,7 +1,8 @@
 """The paper doll of the character's screen (plan inventory-screen, design.md Items "Pictures and the paper doll"):
-one base body in one pose, a figure per portrait (its head, hair, beard and headgear after tools/portraits.py's
-FACES, a tunic in its colours), the worn items modelled on that body, and the room behind it, all rendered from one
-camera so every layer lines up on the doll's picture (DOLL_W x DOLL_H pixels, ITEM_CELL_PIXELS a grid cell).
+a figure per portrait (its MPFB body from doll_body.py, all in one pose; its hair, beard, headgear and clothes after
+tools/portraits.py's FACES), the worn items fitted on the envelope (the widest of the 8 bodies at each part), and the
+room behind, all rendered from one camera so every layer lines up on the doll's picture (DOLL_W x DOLL_H pixels,
+ITEM_CELL_PIXELS a grid cell).
 
     CLI:  blender -b --python tools/blender/models/paper_doll.py -- --out DIR [--only room,figure_3,hand_3,sword]
               [--samples N]
@@ -11,10 +12,11 @@ right fist alone, drawn over the main-hand weapon) per portrait n, and one per f
 through tools/paper_doll.py, which crops the item layers into media/textures/inventory/ and writes their offsets.
 
 Blender space: Z up, metres, the figure stands at the origin facing -Y (the camera); its right hand (the main hand)
-is at -X, on the viewer's left, its left arm (the shield) at +X. Built from primitives joined and voxel-remeshed
-(`solid`), so the joints blend; the face parts are separate small meshes. Lights and camera are the same for every
-layer; in a layer the other objects are hidden from the camera but still cast shadows, and a worn piece that wraps
-the body (armour, boots, belt, helm) has the base body as a holdout, so the body in front of it cuts it.
+is at -X, on the viewer's left, its left arm (the shield) at +X. The figures' parts are regions of the posed MPFB
+mesh (`doll_body.region`: by its vertex groups, grown out); the armour is lofted on the envelope's measured trunk,
+hair and helmets are shells grown from the head. Lights and camera are the same for every layer; in a layer the other
+objects are hidden from the camera but still cast shadows, and a worn piece that wraps the body (armour, boots, belt,
+helm) has the stand-in (the envelope's skin) as a holdout, so the body in front of it cuts it.
 """
 
 import argparse
@@ -31,6 +33,9 @@ from mathutils import Vector as V
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "tools", "blender"))
+sys.path.insert(0, HERE)
+
+import doll_body  # noqa: E402
 
 # The doll's picture: DOLL_W x DOLL_H pixels (DOLL_PICTURE_W, _H in src/rules/character_screen.h), PX_PER_M at the
 # figure's plane, the floor FLOOR_PX above the bottom edge.
@@ -317,26 +322,105 @@ def thicken(ob, t):
     return ob
 
 
-# ---------------------------------------------------------------- the base body
+# ---------------------------------------------------------------- the bodies (doll_body.py: MPFB2)
 
-# The pose's joints (metres), MM8's relaxed stance: the arms down, the right (-X) holding the main-hand weapon upright
-# a little forward, the left (+X) forearm forward with the shield on it, the weight on the right leg, the left knee
-# bent. The whole figure is then turned by YAW (its shield side towards the camera) and its head back by HEAD_TURN
-# (`pose`, `turn_head`): every layer the same.
-J = {
-    "neck": V((0, 0.012, 1.50)),
-    "head": V((0, -0.005, 1.68)),
-    "r_sh": V((-0.196, 0.005, 1.425)), "l_sh": V((0.196, 0.005, 1.425)),
-    "r_el": V((-0.248, 0.03, 1.15)), "l_el": V((0.248, 0.04, 1.155)),
-    "r_wr": V((-0.262, -0.11, 0.95)), "l_wr": V((0.258, -0.17, 1.06)),
-    "r_fist": V((-0.266, -0.15, 0.93)), "l_fist": V((0.26, -0.21, 1.05)),
-    "r_hip": V((-0.092, 0.0, 0.94)), "l_hip": V((0.092, 0.0, 0.925)),
-    "r_kn": V((-0.104, -0.01, 0.515)), "l_kn": V((0.158, -0.07, 0.5)),
-    "r_an": V((-0.11, 0.02, 0.09)), "l_an": V((0.19, 0.03, 0.09)),
-}
+# The pose's joints and the trunk's sections, measured on the posed bodies by `init_bodies` (metres, the unturned
+# stance): MM8's relaxed stance, the arms down, the right (-X) fist round the main-hand weapon's upright grip, the left
+# (+X) forearm forward under the shield, the weight on the right leg. Every layer is then turned by YAW (`pose`); the
+# head is already turned back towards the camera by doll_body's pose (HEAD_TURN about its neck).
+J = {}
+# The trunk of the widest body (the envelope) from the crotch to the neck: (z, half width, half depth, centre y).
+TRUNK = []
+TRUNK_Z = (0.84, 0.9, 0.96, 1.02, 1.08, 1.14, 1.2, 1.26, 1.32, 1.38, 1.43, 1.47, 1.5, 1.53)
 YAW = -0.35  # radians about Z: the left (shield) side comes towards the camera
-HEAD_TURN = 0.2  # the head turns back towards the camera, about the neck
-NECK = V((0, 0.01, 1.5))
+HEAD_TURN = doll_body.HEAD_TURN
+BODY = None  # doll_body.Bodies
+ENV = None  # the envelope: per vertex the outermost of the 8 posed bodies (all the MPFB mesh, helpers too)
+W = {}  # per vertex weights of the reference's groups (see init_bodies)
+ARMS = ("upperarm", "lowerarm", "wrist", "finger", "metacarpal")
+HANDS = ("wrist", "finger", "metacarpal")
+LEGS = ("upperleg", "lowerleg", "foot", "toe")
+
+
+def init_bodies():
+    """Builds the reference, the envelope and the joints (J, TRUNK) every layer is placed by."""
+    global BODY, ENV
+    BODY = doll_body.Bodies()
+    ENV = BODY.envelope()
+    for o in (ENV, BODY.ref):
+        o["skip"] = True  # never rendered (`layer`)
+    ref = BODY.ref
+    W["body"] = BODY.weights("body")
+    W["tights"] = BODY.weights("helper-tights")
+    W["skirt"] = BODY.weights("helper-skirt")
+    W["lips"] = BODY.weights("lips")
+    W["ears"] = BODY.weights("ears")
+    W["arms"] = doll_body.weights_of(ref, ARMS)
+    W["legs"] = doll_body.weights_of(ref, LEGS)
+    W["feet"] = doll_body.weights_of(ref, ("foot", "toe"))
+    for side in "RL":
+        W["hand" + side] = [min(1.0, a + b) for a, b in zip(
+            doll_body.weights_of(ref, tuple(h for h in HANDS if h != "wrist")),
+            doll_body.weights_of(ref, ("wrist." + side,), exact=True))]
+        W["hand" + side] = [w if (ref.data.vertices[i].co.x < 0) == (side == "R") else 0.0
+                            for i, w in enumerate(W["hand" + side])]
+        W["fore" + side] = doll_body.weights_of(ref, ("lowerarm01." + side, "lowerarm02." + side), exact=True)
+    for s, side in (("r", "R"), ("l", "L")):
+        J[s + "_sh"] = BODY.joint("upperarm01." + side)
+        J[s + "_el"] = BODY.joint("lowerarm01." + side)
+        J[s + "_wr"] = BODY.joint("wrist." + side)
+        J[s + "_hip"] = BODY.joint("upperleg01." + side)
+        J[s + "_kn"] = BODY.joint("lowerleg01." + side)
+        J[s + "_an"] = BODY.joint("foot." + side)
+        # the fist's hole: between the curled fingers' middle joints and the palm
+        fingers = doll_body.weights_of(ref, tuple("finger%d-2.%s" % (f, side) for f in (2, 3, 4, 5)), exact=True)
+        palm = doll_body.weights_of(ref, tuple("metacarpal%d.%s" % (f, side) for f in (1, 2, 3, 4)), exact=True)
+        a = centroid(ENV, fingers)
+        b = centroid(ENV, palm)
+        J[s + "_fist"] = a.lerp(b, 0.5)
+    J["neck"] = BODY.joint("neck01")
+    J["neck_top"] = BODY.joint("head")
+    J["head"] = BODY.head_frame(ENV).translation.copy()
+    TRUNK[:] = []
+    for z in TRUNK_Z:
+        pts = [v.co for i, v in enumerate(ENV.data.vertices)
+               if W["tights"][i] > 0.5 and W["arms"][i] < 0.3 and abs(v.co.z - z) < 0.012]
+        hx = max(abs(p.x) for p in pts)
+        front, back = min(p.y for p in pts), max(p.y for p in pts)
+        TRUNK.append((z, hx, (back - front) / 2, (back + front) / 2))
+    print("TRUNK", [tuple(round(x, 3) for x in t) for t in TRUNK])
+
+
+def centroid(ob, weights, threshold=0.5):
+    pts = [v.co for i, v in enumerate(ob.data.vertices) if weights[i] > threshold]
+    return sum(pts, V()) / len(pts)
+
+
+def ring(z, grow=0.0):
+    """The trunk's section at height z (interpolated): (z, half width, half depth, centre y), `grow` larger."""
+    rows = TRUNK
+    if z <= rows[0][0]:
+        r = rows[0]
+    elif z >= rows[-1][0]:
+        r = rows[-1]
+    else:
+        i = max(k for k in range(len(rows) - 1) if rows[k][0] <= z)
+        a, b = rows[i], rows[i + 1]
+        t = (z - a[0]) / (b[0] - a[0])
+        r = tuple(a[j] + (b[j] - a[j]) * t for j in range(4))
+    return (z, r[1] + grow, r[2] + grow, r[3])
+
+
+def front_of(z, grow=0.0):
+    """The point at the trunk's front at height z, `grow` out."""
+    _, _, ry, cy = ring(z, grow)
+    return V((0, cy - ry, z))
+
+
+def band(p, z, grow, minor, flat_scale=1.0):
+    """A ring round the trunk at height z (a belt's edge, a trim)."""
+    _, rx, ry, cy = ring(z, grow)
+    p.torus((0, cy, z), rx, minor, flat=ry / rx * flat_scale)
 
 
 def posed_point(v):
@@ -352,182 +436,257 @@ def pose(objs):
     return objs
 
 
-def turn_head(objs):
-    m = Matrix.Translation(NECK) @ Matrix.Rotation(HEAD_TURN, 4, "Z") @ Matrix.Translation(-NECK)
-    for o in objs:
-        o.data.transform(m)
-    return objs
-
-
-# The trunk's sections from the crotch up: (z, half width, half depth, centre y).
-TRUNK = [
-    (0.84, 0.140, 0.095, 0.012), (0.92, 0.166, 0.108, 0.012), (1.02, 0.158, 0.104, 0.014), (1.12, 0.142, 0.098, 0.012),
-    (1.21, 0.156, 0.106, 0.004), (1.29, 0.178, 0.116, -0.004), (1.36, 0.196, 0.112, 0.000), (1.42, 0.192, 0.095, 0.010),
-    (1.465, 0.150, 0.080, 0.012), (1.49, 0.080, 0.060, 0.012),
-]
-
-
-def trunk_rings(grow, lo, hi):
-    rings = []
-    for i in range(len(TRUNK) - 1):
-        a, b = TRUNK[i], TRUNK[i + 1]
-        for k in range(4):
-            t = k / 4
-            rings.append(tuple(a[j] + (b[j] - a[j]) * t for j in range(4)))
-    rings.append(TRUNK[-1])
-    out = [(z, rx + grow, ry + grow, cy) for z, rx, ry, cy in rings if lo - 1e-6 <= z <= hi + 1e-6]
+def trunk_rings(grow, lo, hi, step=0.03):
+    zs = [z for z in TRUNK_Z if lo < z < hi]
+    zs = sorted(set([lo] + zs + [hi]))
+    out = []
+    for a, b in zip(zs, zs[1:]):
+        n = max(1, round((b - a) / step))
+        out += [ring(a + (b - a) * k / n, grow) for k in range(n)]
+    out.append(ring(hi, grow))
     return out
 
 
-def torso(p, grow=0.0, lo=0.0, hi=9.0, arms_to=None, legs_to=None, neck=True, flare=0.0):
+def torso(p, grow=0.0, lo=0.84, hi=1.53, arms_to=None, flare=0.0):
     """The trunk, `grow` metres larger, between heights lo and hi (a `flare` widens it towards lo: a skirt); the arms
-    down to `arms_to` (0 the shoulder, 1 the elbow, 2 the wrist, between: part of the forearm), the legs down to
-    `legs_to` (1 the knee, 2 the ankle)."""
+    down to `arms_to` (0 the shoulder, 1 the elbow, 2 the wrist, between: part of the forearm)."""
     g = grow
     rings = trunk_rings(g, lo, hi)
     if flare and rings:
-        z0, z1 = rings[0][0], rings[-1][0]
-        rings = [(z, rx + flare * max(0.0, (1.06 - z) / (1.06 - z0)) ** 1.5, ry + flare * 0.8 * max(0.0, (1.06 - z) / (1.06 - z0)) ** 1.5, cy)
-                 for z, rx, ry, cy in rings]
+        z0 = rings[0][0]
+        top = min(hi, 1.06)
+        rings = [(z, rx + flare * max(0.0, (top - z) / (top - z0)) ** 1.5,
+                  ry + flare * 0.8 * max(0.0, (top - z) / (top - z0)) ** 1.5, cy) for z, rx, ry, cy in rings]
     if rings:
         p.loft(rings)
-    if neck and hi > 1.45:
-        p.limb((0, 0.012, 1.40), (0, 0.006, 1.6), 0.064 + g, 0.056 + g)
-        p.ellipsoid((0, 0.025, 1.45), (0.13 + g, 0.06 + g, 0.045 + g))  # the trapezius
+    if arms_to is None:
+        return
     for s in ("r", "l"):
-        if arms_to is not None:
-            p.ellipsoid(J[s + "_sh"] + V((0, 0, 0.005)), (0.062 + g, 0.064 + g, 0.066 + g))  # deltoid
-            if arms_to >= 1:
-                p.limb(J[s + "_sh"], J[s + "_el"], 0.06 + g, 0.048 + g)
-                mid = J[s + "_sh"].lerp(J[s + "_el"], 0.45)
-                p.ellipsoid(mid, (0.062 + g, 0.064 + g, 0.1 + g), rot=mat_to(J[s + "_sh"], J[s + "_el"]).to_3x3().to_4x4())
-            if arms_to >= 2:
-                p.limb(J[s + "_el"], J[s + "_wr"], 0.05 + g, 0.036 + g)
-                p.ellipsoid(J[s + "_el"].lerp(J[s + "_wr"], 0.3), (0.054 + g, 0.052 + g, 0.075 + g),
-                            rot=mat_to(J[s + "_el"], J[s + "_wr"]).to_3x3().to_4x4())
-            elif arms_to > 1:
-                end = J[s + "_el"].lerp(J[s + "_wr"], arms_to - 1)
-                p.limb(J[s + "_el"], end, 0.05 + g, 0.045 + g)
-        if legs_to is not None:
-            p.limb(J[s + "_hip"], J[s + "_kn"], 0.1 + g, 0.064 + g)
-            p.ellipsoid(J[s + "_hip"].lerp(J[s + "_kn"], 0.35), (0.098 + g, 0.1 + g, 0.19 + g),
-                        rot=mat_to(J[s + "_hip"], J[s + "_kn"]).to_3x3().to_4x4())
-            if legs_to >= 2:
-                p.limb(J[s + "_kn"], J[s + "_an"], 0.062 + g, 0.04 + g)
-                calf = J[s + "_kn"].lerp(J[s + "_an"], 0.3) + V((0, 0.02, 0))
-                p.ellipsoid(calf, (0.062 + g, 0.066 + g, 0.13 + g),
-                            rot=mat_to(J[s + "_kn"], J[s + "_an"]).to_3x3().to_4x4())
-            elif legs_to > 1:
-                end = J[s + "_kn"].lerp(J[s + "_an"], legs_to - 1)
-                p.limb(J[s + "_kn"], end, 0.062 + g, 0.055 + g)
+        p.ellipsoid(J[s + "_sh"] + V((0, 0, 0.01)), (0.062 + g, 0.064 + g, 0.066 + g))  # deltoid
+        if arms_to >= 1:
+            p.limb(J[s + "_sh"], J[s + "_el"], 0.055 + g, 0.045 + g)
+        if arms_to > 1:
+            end = J[s + "_el"].lerp(J[s + "_wr"], min(1.0, arms_to - 1))
+            p.limb(J[s + "_el"], end, 0.045 + g, 0.036 + g)
 
 
-def fist(p, side, grow=0.0):
-    """A closed fist around a vertical grip at J[side_fist], the thumb on top towards the camera."""
-    c = J[side + "_fist"]
-    s = -1 if side == "r" else 1
-    g = grow
-    p.ellipsoid(c, (0.042 + g, 0.05 + g, 0.048 + g))
-    p.ellipsoid(c + V((s * 0.012, -0.03, 0.012)), (0.03 + g, 0.03 + g, 0.04 + g))  # the fingers' front
-    p.limb(c + V((-s * 0.02, -0.02, 0.03)), c + V((-s * 0.0, -0.045, 0.045)), 0.014 + g, 0.012 + g)  # thumb
-    p.limb(J[side + "_wr"], c, 0.034 + g, 0.04 + g)
+# ---------------------------------------------------------------- the heads
+
+# The old primitive head's frame, kept for the hair's and the headgear's shapes: built about OLD_EYES (the eyes'
+# midpoint) and moved onto a body's head by its `head_frame` (Head.old).
+OLD_EYES = V((0, -0.073, 1.688))
+OLD_EYE_SPAN = 0.062
 
 
-def foot(p, side, grow=0.0, height=0.0):
-    """A foot (or a shoe on it, `grow` larger), turned out a little."""
-    a = J[side + "_an"]
-    s = -1 if side == "r" else 1
-    toe = a + V((s * 0.03, -0.15, -0.055))
-    p.limb(a + V((0, 0.03, -0.035)), toe, 0.045 + grow, 0.04 + grow, flat=0.9)
-    p.ellipsoid(a + V((0, 0.0, -0.02 + height / 2)), (0.048 + grow, 0.06 + grow, 0.05 + grow + height / 2))
+class Head:
+    """A posed body's head: `src` the posed MPFB mesh (whole), `old` the matrix from the old head frame to it."""
+
+    def __init__(self, src):
+        self.src = src
+        (r, _), (l, _) = BODY.eyes(src)
+        span = (l - r).length
+        k = span / OLD_EYE_SPAN
+        self.frame = BODY.head_frame(src)
+        self.old = self.frame @ Matrix.Diagonal(V((k, k, k))).to_4x4() @ Matrix.Translation(-OLD_EYES)
+        self.zcut = J["neck"].z - 0.03
+
+    def point(self, v):
+        return self.old @ V(v)
+
+    def plane(self, co, no):
+        return self.old @ V(co), (self.old.to_3x3().inverted().transposed() @ V(no)).normalized()
+
+    def region(self, name, grow):
+        """The head and neck's skin (the body's vertices above the neck's base), `grow` out, closed."""
+        zc = self.zcut
+        return doll_body.region(self.src, lambda i, co: W["body"][i] > 0.5 and co.z > zc, 0, name, grow=grow)
 
 
-def base_body(mat):
-    p = Parts()
-    torso(p, arms_to=2, legs_to=2)
-    for s in ("r", "l"):
-        fist(p, s)
-        foot(p, s)
-    return solid(p, "body", mat, smooth=12)
-
-
-def right_fist(mat, name):
-    p = Parts()
-    fist(p, "r")
-    return solid(p, name, mat, voxel=0.004, smooth=4)
-
-
-# ---------------------------------------------------------------- the heads and clothes
-
-HEAD = V((0, 0.0, 1.68))  # between the eyes, a little back
-
-
-def head_parts(p, face, grow=0.0):
-    """The head's skull, face, jaw, nose, ears and neck top (portraits.py's width, jaw and brow)."""
-    w = face.get("width", 1.0)
-    jaw = face.get("jaw", 0.4)
-    g = grow
-    p.ellipsoid((0, 0.014, 1.708), (0.082 * w + g, 0.097 + g, 0.098 + g))  # the skull
-    p.ellipsoid((0, -0.018, 1.66), (0.071 * w + g, 0.08 + g, 0.082 + g))  # the face
-    p.ellipsoid((0, -0.032, 1.607), ((0.05 + 0.035 * jaw) * w + g, 0.062 + g, 0.045 + g))  # the jaw
-    p.sphere((0, -0.068, 1.585), 0.024 + g)  # the chin
-    for s in (-1, 1):
-        p.ellipsoid((s * 0.045 * w, -0.06, 1.652), (0.03 + g, 0.03 + g, 0.024 + g))  # cheek
-        if not g:
-            p.ellipsoid((s * 0.081 * w, 0.012, 1.668), (0.013, 0.024, 0.033))  # ear
-    if not g:
-        p.limb((0, -0.091, 1.692), (0, -0.104, 1.648), 0.009, 0.013)  # the nose
-        p.ellipsoid((0, -0.096, 1.643), (0.019, 0.012, 0.01))
-        p.ellipsoid((0, -0.074, 1.705), (0.058 * w, 0.03, 0.014 * face.get("brow", 1.0)))  # the brow ridge
-    p.limb((0, 0.01, 1.52), (0, 0.005, 1.63), 0.052 + g, 0.05 + g)
-
-
-def eye_parts(face, skin_mat, objs, beard_front=False):
-    """Eyeballs, irises, pupils, brows and lips: small separate meshes on the face."""
-    w = face.get("width", 1.0)
-    white = material("eye_white", (0.78, 0.76, 0.72, 1), rough=0.3)
-    iris = material("iris_" + face["eye"], hexc(face["eye"]), rough=0.3)
-    black = material("pupil", (0.01, 0.01, 0.01, 1), rough=0.2)
-    hair = material("brow_" + face["hair"], hexc(face["hair"], 0.8), rough=0.8)
-    lip = material("lip_" + face["skin"], tuple(c * f for c, f in zip(hexc(face["skin"]), (0.78, 0.5, 0.5))) + (1,),
-                   rough=0.45)
-    for mat, build in (
-        (white, lambda p: [p.sphere((s * 0.031 * w, -0.073, 1.688), 0.0145, seg=16) for s in (-1, 1)]),
-        (iris, lambda p: [p.ellipsoid((s * 0.031 * w, -0.0845, 1.688), (0.0078, 0.004, 0.0078), seg=16)
-                          for s in (-1, 1)]),
-        (black, lambda p: [p.ellipsoid((s * 0.031 * w, -0.0878, 1.688), (0.0036, 0.002, 0.0036), seg=12)
-                           for s in (-1, 1)]),
-        (hair, lambda p: [p.ellipsoid((s * 0.033 * w, -0.084, 1.709), (0.021, 0.006, 0.0048),
-                                      rot=Matrix.Rotation(-s * 0.12, 4, "Y"), seg=12) for s in (-1, 1)]),
-        (skin_mat, lambda p: [p.ellipsoid((s * 0.031 * w, -0.078, 1.6985), (0.0165, 0.011, 0.007), seg=16)
-                              for s in (-1, 1)]),  # the upper lids
-        (lip, lambda p: p.ellipsoid((0, -0.112 if beard_front else -0.093, 1.612), (0.021, 0.008, 0.0065), seg=16)),
-    ):
-        p = Parts()
-        build(p)
-        objs.append(p.obj("face_part", mat))
-
-
-def shell(face, name, mat, grow, keep, voxel=0.003, extra=None):
-    """The head grown by `grow`, cut by the planes in `keep` ((point, normal): the side the normal points to stays),
-    `extra` parts added before the cut."""
-    p = Parts()
-    head_parts(p, face, grow)
-    if extra:
-        extra(p)
-    ob = solid(p, name, mat, voxel=voxel, smooth=4)
-    for co, no in keep:
-        cut(ob, co, no)
+def remesh(ob, voxel, smooth, factor=0.6):
+    r = ob.modifiers.new("remesh", "REMESH")
+    r.mode = "VOXEL"
+    r.voxel_size = voxel
+    r.use_smooth_shade = True
+    if smooth:
+        s = ob.modifiers.new("smooth", "SMOOTH")
+        s.factor = factor
+        s.iterations = smooth
+    apply_mods(ob)
     return ob
 
 
-HAIRLINE = [((0, -0.1, 1.728), (0, 0.105, 0.2))]  # the forehead down to the nape and the ears
+def join(ob, others):
+    """Adds the other objects' meshes to ob (and deletes them)."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for o in others:
+        o.data.transform(o.matrix_basis)
+        bm.from_mesh(o.data)
+        me = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.meshes.remove(me)
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
 
 
-def hair_parts(face, objs):
-    """The portrait's hair, beard and headgear."""
+def shell(head, name, mat, grow, keep, voxel=0.003, extra=None, smooth=4):
+    """The head grown by `grow`, `extra` parts (the old head frame) added, cut by the planes in `keep` ((point,
+    normal) in the old head frame: the side the normal points to stays)."""
+    ob = head.region(name, grow)
+    if extra:
+        p = Parts()
+        extra(p)
+        e = p.obj(name + "_extra", mat)
+        e.data.transform(head.old)
+        join(ob, [e])
+    remesh(ob, voxel, smooth)
+    for co, no in keep:
+        cut(ob, *head.plane(co, no))
+    ob.data.materials.clear()
+    ob.data.materials.append(mat)
+    return ob
+
+
+def old_parts(head, build, name, mat, solid_voxel=None, smooth=3):
+    """Parts built in the old head frame, moved onto the head (joined into one closed surface by `solid_voxel`)."""
+    p = Parts()
+    build(p)
+    ob = solid(p, name, mat, voxel=solid_voxel, smooth=smooth) if solid_voxel else p.obj(name, mat)
+    ob.data.transform(head.old)
+    return ob
+
+
+def skin_material(name, face):
+    """The skin: its colour from the vertex colour "paint" (the lips and brows painted on it), a little subsurface."""
+    m = bpy.data.materials.new(name)
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf.inputs["Roughness"].default_value = 0.5
+    bsdf.inputs["Subsurface Weight"].default_value = 0.05
+    bsdf.inputs["Subsurface Scale"].default_value = 0.008
+    attr = nt.nodes.new("ShaderNodeAttribute")
+    attr.attribute_name = "paint"
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    n.inputs["Scale"].default_value = 80.0
+    n.inputs["Detail"].default_value = 6.0
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    nt.links.new(n.outputs["Fac"], ramp.inputs["Value"])
+    ramp.inputs["From Min"].default_value = 0.3
+    ramp.inputs["From Max"].default_value = 0.7
+    ramp.inputs["To Min"].default_value = 0.93
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    nt.links.new(attr.outputs["Color"], mix.inputs["A"])
+    nt.links.new(ramp.outputs["Result"], mix.inputs["B"])
+    nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+    return m
+
+
+def smoothstep(e0, e1, x):
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
+# The portraits' skin colours, darker and more saturated (c ** gamma * gain, linear): lit, they read pale.
+SKIN_GAMMA, SKIN_GAIN = 1.3, 0.85
+
+
+def paint_skin(ob, head, face):
+    """The vertex colour "paint" on the skin object (a region of head.src): the skin, the lips, the brows."""
+    skin = V(tuple(c ** SKIN_GAMMA * SKIN_GAIN for c in hexc(face["skin"])[:3]))
+    lip = V(tuple(c * f for c, f in zip(skin, (0.8, 0.52, 0.5))))
+    brow = V(hexc(face["hair"], 0.75)[:3])
+    inv = head.frame.inverted()
+    (er, rr), (el, rl) = BODY.eyes(head.src)
+    eyes = [inv @ er, inv @ el]
+    attr = ob.data.color_attributes.new("paint", "FLOAT_COLOR", "POINT")
+    orig = ob.data.attributes["orig"].data
+    lips = W["lips"]
+    thick = face.get("brow", 1.0)
+    hair = V(hexc(face["hair"], 0.8)[:3])
+    stubble = beard_area(head) if face.get("beard") == "stubble" else None
     style = face["hair_style"]
-    hair = material("hair_" + face["hair"], hexc(face["hair"]), rough=0.55, stripes=("Z", 60.0, 0.45), bump=0.3,
+    edge = hairline(head, "short" if style == "short" else "long") if style in ("short", "braids", "bun", "long") \
+        else None
+    for v in ob.data.vertices:
+        i = orig[v.index].value
+        c = skin.lerp(lip, min(1.0, lips[i] * 0.9))
+        if stubble and stubble(i, v.co):
+            c = c.lerp(hair, 0.32)
+        if edge:  # the hair's roots under its edge
+            c = c.lerp(hair, 0.7 * smoothstep(-0.008, 0.0, edge(v.co)))
+        q = inv @ v.co
+        if q.y < 0 and v.normal.y < 0.2:
+            for e in eyes:
+                dx = q.x - e.x
+                arch = 0.017 + 0.004 * (1 - (dx / 0.024) ** 2) - 0.002 * (dx * (1 if e.x > 0 else -1) / 0.024)
+                w = smoothstep(0.026, 0.02, abs(dx)) * smoothstep(0.0045 * thick, 0.0025 * thick, abs(q.z - e.z - arch))
+                c = c.lerp(brow, 0.85 * w)
+        attr.data[v.index].color = tuple(c) + (1.0,)
+
+
+def eye_objects(head, face, objs):
+    """The eyeballs (on MPFB's eye helpers), their irises and pupils, looking ahead."""
+    white = material("eye_white", (0.72, 0.7, 0.66, 1), rough=0.25)
+    iris = material("iris_" + face["eye"], hexc(face["eye"]), rough=0.25)
+    black = material("pupil", (0.01, 0.01, 0.01, 1), rough=0.2)
+    rot = head.frame.to_3x3()
+    fwd = rot @ V((0, -1, 0))
+    orient = V((0, 0, 1)).rotation_difference(fwd).to_matrix().to_4x4()
+    for mat, build in (
+        (white, lambda p, c, r: p.sphere(c, r, seg=20)),
+        (iris, lambda p, c, r: p.ellipsoid(c + fwd * r * 0.8, (r * 0.52, r * 0.52, r * 0.26), rot=orient, seg=20)),
+        (black, lambda p, c, r: p.ellipsoid(c + fwd * r * 0.88, (r * 0.24, r * 0.24, r * 0.16), rot=orient, seg=12)),
+    ):
+        p = Parts()
+        for c, r in BODY.eyes(head.src):
+            build(p, c, r * 0.97)
+        objs.append(p.obj("eye_part", mat))
+
+
+HAIRLINE = [((0, -0.1, 1.728), (0, 0.105, 0.2))]  # the forehead down to the nape and the ears (old head frame)
+# The hair's edge round the head: (degrees from the face's front, height above the eyes in metres), short or long.
+HAIRLINES = {
+    "short": [(0, 0.052), (35, 0.046), (60, 0.03), (82, 0.026), (100, -0.005), (125, -0.06), (180, -0.075)],
+    "long": [(0, 0.05), (35, 0.044), (60, 0.026), (84, 0.0), (100, -0.045), (130, -0.085), (180, -0.095)],
+    "hood": [(0, 0.045), (30, 0.04), (55, 0.0), (68, -0.1), (180, -0.2)],  # framing the face
+}
+
+
+def hairline(head, kind):
+    """A function of a point (the body's frame): how far (metres) it is above the hair's edge (`kind` HAIRLINES)."""
+    inv = head.frame.inverted()
+    cy = 0.075  # the skull's axis behind the eyes
+    line = HAIRLINES[kind]
+
+    def above(co):
+        q = inv @ co
+        a = math.degrees(math.atan2(abs(q.x), -(q.y - cy)))
+        for (a0, z0), (a1, z1) in zip(line, line[1:]):
+            if a <= a1:
+                return q.z - (z0 + (z1 - z0) * (a - a0) / (a1 - a0))
+        return q.z - line[-1][1]
+    return above
+
+
+def scalp(head, name, mat, kind, grow=0.003, thick=0.005):
+    """The hair on the head above its hairline (`kind`), a shell `thick`."""
+    above = hairline(head, kind)
+    zc = head.zcut
+    ob = doll_body.region(head.src, lambda i, co: W["body"][i] > 0.5 and co.z > zc and above(co) > 0, 0, name,
+                          grow=grow, fill=False, smooth=EDGE_SMOOTH)
+    thicken(ob, thick)
+    ob.data.materials.append(mat)
+    return ob
+
+
+def hair_parts(face, head, objs):
+    """The portrait's hair, beard and headgear (built in the old head frame about the MPFB head)."""
+    style = face["hair_style"]
+    hair = material("hair_" + face["hair"], hexc(face["hair"]), rough=0.55, stripes=("X", 160.0, 0.22), bump=0.2,
                     sheen=0.3)
     gear = face.get("headgear")
     if style in ("short", "braids", "bun", "long", "curls"):
@@ -539,111 +698,208 @@ def hair_parts(face, objs):
                 t = (i + 0.5) / 140
                 z = 1.81 - 0.2 * t
                 r = math.sqrt(max(0.0, 1 - ((z - 1.708) / 0.112) ** 2))
-                p.sphere((0.096 * r * math.cos(a), 0.014 + 0.11 * r * math.sin(a), z), 0.014, seg=8)
-        objs.append(shell(face, "hair", hair, 0.012 if style != "braids" else 0.015, HAIRLINE, extra=curls))
+                p.sphere((0.1 * r * math.cos(a), 0.014 + 0.114 * r * math.sin(a), z), 0.014, seg=8)
+        if style == "curls":
+            objs.append(shell(head, "hair", hair, 0.01, HAIRLINE, extra=curls))
+        else:
+            objs.append(scalp(head, "hair", hair, "short" if style == "short" else "long"))
     if style == "braids":
-        p = Parts()
-        for s in (-1, 1):
-            for k in range(11):
-                t = k / 10
-                c = V((s * (0.078 + 0.035 * t), -0.005 - 0.05 * t, 1.64 - 0.25 * t))
-                p.ellipsoid(c + V((s * 0.006 * (1 if k % 2 else -1), 0, 0)), (0.019 - 0.004 * t, 0.017, 0.02), seg=10)
-        objs.append(solid(p, "braids", hair, voxel=0.003, smooth=2))
+        def braids(p):
+            for s in (-1, 1):
+                for k in range(11):
+                    t = k / 10
+                    c = V((s * (0.08 + 0.035 * t), -0.005 - 0.05 * t, 1.64 - 0.25 * t))
+                    p.ellipsoid(c + V((s * 0.006 * (1 if k % 2 else -1), 0, 0)), (0.019 - 0.004 * t, 0.017, 0.02),
+                                seg=10)
+        objs.append(old_parts(head, braids, "braids", hair, 0.003, smooth=2))
     if style == "bun":
-        p = Parts()
-        p.ellipsoid((0, 0.05, 1.815), (0.042, 0.04, 0.034))
-        objs.append(solid(p, "bun", hair, voxel=0.003, smooth=3))
-    if style == "long":
-        p = Parts()
-        p.ellipsoid((0, 0.055, 1.6), (0.095, 0.05, 0.16))
-        for s in (-1, 1):
-            p.ellipsoid((s * 0.074, -0.03, 1.6), (0.024, 0.035, 0.1))
-        objs.append(solid(p, "long_hair", hair, voxel=0.004, smooth=4))
+        objs.append(old_parts(head, lambda p: p.ellipsoid((0, 0.06, 1.815), (0.044, 0.042, 0.036)), "bun", hair,
+                              0.003))
+    if style == "long" and gear != "hood":
+        def long_hair(p):
+            p.ellipsoid((0, 0.06, 1.6), (0.1, 0.05, 0.17))
+            for s in (-1, 1):
+                p.ellipsoid((s * 0.08, -0.025, 1.6), (0.026, 0.035, 0.1))
+        objs.append(old_parts(head, long_hair, "long_hair", hair, 0.004, smooth=4))
     if style == "bald":
-        objs.append(shell(face, "fringe", hair, 0.006, [((0, 0, 1.635), (0, 0, 1)), ((0, 0, 1.70), (0, 0, -1)),
-                                                        ((0, -0.03, 0), (0, 1, 0))]))
+        objs.append(shell(head, "fringe", hair, 0.005, [((0, 0, 1.635), (0, 0, 1)), ((0, 0, 1.70), (0, 0, -1)),
+                                                         ((0, -0.03, 0), (0, 1, 0))]))
     beard = face.get("beard")
     if beard in ("long", "full"):
-        def beard_parts(p):
-            for s in (-1, 1):
-                p.ellipsoid((s * 0.021, -0.1, 1.627), (0.024, 0.009, 0.008), rot=Matrix.Rotation(s * 0.35, 4, "Y"))
-            if beard == "long":
-                for c, r in (((0, -0.074, 1.575), (0.06, 0.04, 0.04)), ((0, -0.078, 1.52), (0.052, 0.035, 0.05)),
-                             ((0, -0.072, 1.45), (0.038, 0.03, 0.05)), ((0, -0.062, 1.39), (0.02, 0.02, 0.04))):
-                    p.ellipsoid(c, r)
-        objs.append(shell(face, "beard", hair, 0.011, [((0, 0, 1.655), (0, 0, -1)), ((0, 0.005, 0), (0, -1, 0))],
-                          extra=beard_parts))
-    if beard == "stubble":
-        stub = material("stubble_" + face["hair"], hexc(face["hair"]), rough=0.9, alpha=0.35)
-        objs.append(shell(face, "stubble", stub, 0.0015, [((0, 0, 1.64), (0, 0, -1)), ((0, 0.0, 0), (0, -1, 0))]))
-    if gear == "scarf":
-        scarf = material("scarf_" + face["scarf"], hexc(face["scarf"]), rough=0.8, stripes=("X", 22.0, 0.35), bump=0.6)
+        objs += beard_objects(head, hair, beard)
+    if gear == "scarf":  # a cloth wrapped over the hair, knotted at the nape
+        scarf = material("scarf_" + face["scarf"], hexc(face["scarf"]), rough=0.8, noise=0.3, scale=40, bump=0.5)
         trim = material("trim_" + face["trim"], hexc(face["trim"]), rough=0.6)
-        objs.append(shell(face, "scarf", scarf, 0.026, [((0, -0.1, 1.72), (0, 0.06, 0.2))],
-                          extra=lambda p: p.ellipsoid((0.04, 0.05, 1.82), (0.045, 0.05, 0.04))))
-        p = Parts()
-        p.torus((0, 0.008, 1.722), 0.104, 0.008, rot=Matrix.Rotation(-0.28, 4, "X"), flat=1.1)
-        objs.append(p.obj("scarf_band", trim))
+        objs.append(scalp(head, "scarf", scarf, "long", grow=0.016, thick=0.01))
+        objs.append(old_parts(head, lambda p: (p.ellipsoid((0.0, 0.1, 1.64), (0.045, 0.04, 0.04)),
+                                               p.ellipsoid((0.02, 0.1, 1.58), (0.03, 0.02, 0.06))),
+                              "scarf_knot", scarf, 0.003, smooth=3))
+        objs.append(old_parts(head, lambda p: p.torus((0, 0.012, 1.722), 0.112, 0.006,
+                                                      rot=Matrix.Rotation(-0.42, 4, "X"), flat=1.12),
+                              "scarf_band", trim))
     if face.get("earrings"):
         p = Parts()
-        for s in (-1, 1):
-            p.sphere((s * 0.084, -0.004, 1.628), 0.008, seg=12)
+        for side in (-1, 1):
+            pts = [v.co for i, v in enumerate(head.src.data.vertices)
+                   if W["ears"][i] > 0.5 and (v.co.x - head.frame.translation.x) * side > 0]
+            low = min(pts, key=lambda q: q.z)
+            p.sphere(low + V((0, 0, -0.008)), 0.007, seg=12)
         objs.append(p.obj("earrings", gold()))
-    if gear == "helmet":
-        iron = steel("helmet_steel", (0.5, 0.51, 0.53, 1))
-        objs.append(shell(face, "helmet", iron, 0.02, [((0, 0, 1.712), (0, 0, 1))]))
-        p = Parts()
-        p.torus((0, 0.014, 1.712), 0.104, 0.009, flat=1.16)
-        p.box((0, -0.104, 1.68), (0.012, 0.01, 0.07))
-        objs.append(p.obj("helmet_band", iron))
-        p = Parts()
-        for i in range(14):
-            a = -math.pi / 2 + (i - 6.5) * 0.24
-            p.sphere((0.112 * math.cos(a), 0.014 + 0.128 * math.sin(a), 1.712), 0.005, seg=8)
-        objs.append(p.obj("rivets", material("rivet", (0.75, 0.62, 0.35, 1), rough=0.3, metal=1.0)))
-    if gear == "hood":
+    if gear == "hood":  # a cloth hood framing the face, its cape on the shoulders
         cloth = material("hood_" + face["hood"], hexc(face["hood"]), rough=0.85, noise=0.25, scale=90, bump=0.2)
+        hood = scalp(head, "hood", cloth, "hood", grow=0.03, thick=0.008)
+        cape = cloth_region(head.src, "cape", cloth, lambda i, co: W["tights"][i] > 0.5 and co.z > 1.33
+                            and (W["arms"][i] < 0.5 or co.z > 1.4), 0.03)
+        objs += [hood, thicken(cape, 0.006)]
 
         def cape(p):
             p.loft([(1.33, 0.25, 0.15, 0.02), (1.40, 0.22, 0.13, 0.02), (1.48, 0.13, 0.1, 0.02),
                     (1.56, 0.08, 0.075, 0.02)])
-        objs.append(shell(face, "hood", cloth, 0.03, [((0, -0.065, 1.66), (0, 1, -0.3))], extra=cape, voxel=0.004))
+        objs.append(shell(head, "hood", cloth, 0.032, [((0, -0.07, 1.66), (0, 1, -0.3))], extra=cape, voxel=0.004))
 
 
-def figure(face, n):
-    """Portrait n's figure: the base body in its skin, its head, its tunic, trousers and shoes."""
-    skin = material("skin_%d" % n, hexc(face["skin"]), rough=0.5, noise=0.08, scale=80)
+def mouth(head):
+    """The mouth in the head's frame: its centre and half width (MPFB's "lips" group)."""
+    inv = head.frame.inverted()
+    pts = [inv @ v.co for i, v in enumerate(head.src.data.vertices) if W["lips"][i] > 0.5]
+    c = sum(pts, V()) / len(pts)
+    return c, max(abs(p.x - c.x) for p in pts), max(p.z for p in pts) - c.z
+
+
+def beard_area(head):
+    """A function (vertex index, point): whether a beard grows there (the jaw, chin and cheeks, the mouth bare)."""
+    inv = head.frame.inverted()
+    mc, mw, mh = mouth(head)
+    zc = head.zcut
+
+    def keep(i, co):
+        if W["body"][i] < 0.5 or co.z < zc - 0.03:
+            return False
+        q = inv @ co
+        if q.z > mc.z + 0.022 + 0.6 * max(0.0, abs(q.x) - 0.03) or q.y > 0.075 or q.z < mc.z - 0.065:
+            return False  # above the cheeks, behind the ears, under the chin
+        return not (abs(q.x - mc.x) < mw + 0.004 and q.z > mc.z - mh - 0.006)  # the mouth bare
+    return keep
+
+
+def beard_objects(head, hair, beard):
+    """A beard round the mouth (the lips left bare): the jaw, chin and cheeks below the cheekbones, grown and
+    thickened, a moustache over the upper lip; a long one hangs down to the chest."""
+    mc, mw, mh = mouth(head)
+    keep = beard_area(head)
+    ob = doll_body.region(head.src, keep, 0, "beard", grow=0.003, fill=False, smooth=EDGE_SMOOTH)
+    thicken(ob, 0.007)
+    ob.data.materials.append(hair)
+    out = [ob]
+
+    rot = head.frame.to_3x3().to_4x4()
+    c = head.frame @ (mc + V((0, -0.004, mh + 0.005)))
+    p = Parts()
+    for s in (-1, 1):
+        p.ellipsoid(c + rot @ V((s * 0.019, 0, 0)), (0.022, 0.008, 0.0065), rot=rot @ Matrix.Rotation(s * 0.3, 4, "Y"))
+    out.append(p.obj("moustache", hair))
+    if beard == "long":
+        def long_parts(p):
+            for k in range(10):  # tapering from the chin down to the chest
+                t = k / 9
+                p.ellipsoid((0, -0.08 + 0.014 * t * t, 1.58 - 0.19 * t), (0.06 - 0.04 * t, 0.04 - 0.018 * t, 0.04))
+        out.append(old_parts(head, long_parts, "long_beard", hair, 0.004, smooth=12))
+    return out
+
+
+# ---------------------------------------------------------------- the figures
+
+
+EDGE_SMOOTH = 8  # iterations straightening a garment's, the hair's and the beard's edges (doll_body.smooth_edges)
+
+
+def cloth_region(src, name, mat, keep, grow):
+    """A garment: the faces of the body's helpers (tights, skirt) where keep(i, co), `grow` out."""
+    ob = doll_body.region(src, keep, 0, name, grow=grow, fill=False, smooth=EDGE_SMOOTH)
+    ob.data.materials.append(mat)
+    return ob
+
+
+def forearm_t(i, co, s):
+    """How far along the forearm (0 the elbow, 1 the wrist) the point is."""
+    el, wr = J[s + "_el"], J[s + "_wr"]
+    d = wr - el
+    return (co - el).dot(d) / d.length_squared
+
+
+SLEEVE = 0.5  # the tunic's sleeves end half way down the forearm
+NECK_Z, NECK_DROP = 1.515, 0.035  # the tunic's neckline: its height at the back, how much lower in front
+
+
+def clothes(face, n, src, objs):
+    """Tunic (a dress-like one, longer, for women), its trims, trousers and shoes, on the body's MPFB helpers."""
     cloth = material("cloth_%d" % n, hexc(face["cloth"]), rough=0.85, noise=0.3, scale=120, bump=0.15, sheen=0.4)
     trim = material("trim_%d" % n, hexc(face["trim"]), rough=0.6, noise=0.15, scale=200)
     trousers = material("trousers", srgb(58, 48, 40), rough=0.85, noise=0.3, scale=120, bump=0.1, sheen=0.3)
     shoes = material("shoes", srgb(52, 34, 22), rough=0.55, noise=0.2, scale=60, bump=0.2)
-    objs = [base_body(skin)]
-    p = Parts()
-    head_parts(p, face)
-    objs.append(solid(p, "head", skin, voxel=0.0025, smooth=5))
-    eye_parts(face, skin, objs, beard_front=face.get("beard") in ("long", "full"))
-    hair_parts(face, objs)
-    turn_head(objs[1:])
-    p = Parts()
-    torso(p, grow=0.014, lo=0.84, hi=1.49, arms_to=1.5, neck=False)
-    p.loft([(0.70, 0.29, 0.18, 0.015), (0.80, 0.272, 0.17, 0.015), (0.92, 0.245, 0.15, 0.014),
-            (1.02, 0.19, 0.125, 0.014)])
-    objs.append(solid(p, "tunic", cloth, smooth=6))
-    p = Parts()
-    p.torus((0, 0.012, 1.47), 0.075, 0.012, flat=0.85)
-    p.torus((0, 0.015, 0.706), 0.288, 0.012, flat=0.63)
-    for s in ("r", "l"):
-        c = J[s + "_el"].lerp(J[s + "_wr"], 0.5)
-        p.torus(c, 0.05, 0.01, rot=mat_to(J[s + "_el"], J[s + "_wr"]).to_3x3().to_4x4())
-    objs.append(p.obj("trim", trim))
-    p = Parts()
-    torso(p, grow=0.012, lo=0.84, hi=0.96, legs_to=1.85, neck=False)
-    objs.append(solid(p, "trousers", trousers, smooth=6))
-    p = Parts()
-    for s in ("r", "l"):
-        foot(p, s, grow=0.014, height=0.06)
-    objs.append(solid(p, "shoes", shoes, smooth=4))
-    return pose(objs)
+    tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
+    hands = [a + b for a, b in zip(W["handR"], W["handL"])]
+    hem = 0.3 if face.get("female") else 0.7
+    def neck_ok(co):
+        """Below the neckline: lower at the front (a round neck), close round the neck at the sides and back."""
+        a = J["neck"]
+        dx, dy = co.x - a.x, co.y - a.y
+        r = math.hypot(dx, dy)
+        if r > 0.14 or co.z < 1.4:
+            return True
+        return co.z < NECK_Z + NECK_DROP * min(0.0, dy / max(r, 1e-6))
+
+    def sleeve_ok(i, co):
+        if hands[i] > 0.3:
+            return False
+        s = "r" if co.x < 0 else "l"
+        if W["fore" + ("R" if s == "r" else "L")][i] > 0.2:
+            return forearm_t(i, co, s) < SLEEVE
+        return True
+
+    def top(i, co):
+        return tights[i] > 0.5 and legs[i] < 0.5 and neck_ok(co) and sleeve_ok(i, co)
+    objs.append(cloth_region(src, "tunic", cloth, top, 0.01))
+    objs.append(cloth_region(src, "tunic_skirt", cloth, lambda i, co: skirt[i] > 0.5 and co.z > hem, 0.016))
+    objs.append(cloth_region(src, "hem", trim, lambda i, co: skirt[i] > 0.5 and hem < co.z < hem + 0.03, 0.019))
+    objs.append(cloth_region(src, "cuffs", trim, lambda i, co: tights[i] > 0.5 and arms[i] > 0.5 and hands[i] < 0.3
+                             and (SLEEVE - 0.12 < forearm_t(i, co, "r" if co.x < 0 else "l") < SLEEVE), 0.013))
+    ankle = max(J["r_an"].z, J["l_an"].z) + 0.05
+    objs.append(cloth_region(src, "trousers", trousers, lambda i, co: tights[i] > 0.5 and arms[i] < 0.3
+                             and ankle - 0.01 < co.z < 1.1, 0.006))
+    sh = doll_body.region(src, lambda i, co: tights[i] > 0.5 and co.z < ankle + 0.01, 0, "shoes", grow=0.01)
+    sh.data.materials.append(shoes)
+    objs.append(remesh(sh, 0.004, 3))
+
+
+def skin_objects(face, n, src):
+    """The body's skin (MPFB's "body" group, its lips and brows painted) and its head."""
+    head = Head(src)
+    skin = doll_body.region(src, W["body"], 0.5, "skin", fill=False)
+    paint_skin(skin, head, face)
+    skin.data.materials.append(skin_material("skin_%d" % n, face))
+    return head, skin
+
+
+def figure(face, n, extra=None):
+    """Portrait n's figure: its MPFB body in its skin, its eyes, hair, beard and headgear, its clothes (posed, turned
+    by YAW), its right fist alone, and its head's frame (turned too). `extra`: more MPFB targets (an expression)."""
+    src = BODY.body(n, "body_%d" % n, extra)
+    head, skin = skin_objects(face, n, src)
+    objs = [skin]
+    eye_objects(head, face, objs)
+    hair_parts(face, head, objs)
+    clothes(face, n, src, objs)
+    hand = right_hand(skin)
+    remove([src])
+    return pose(objs), pose([hand])[0], Matrix.Rotation(YAW, 4, "Z") @ head.frame
+
+
+def right_hand(skin):
+    """The right fist alone (drawn over the main-hand weapon): a region of the figure's (unturned) skin."""
+    ob = doll_body.region(skin, W["handR"], 0.5, "hand", fill=False)
+    ob.data.materials.append(skin.data.materials[0])
+    return ob
 
 
 # ---------------------------------------------------------------- scene
@@ -794,79 +1050,91 @@ def pauldrons(p, grow, layers=3):
         sh = J[s + "_sh"]
         sx = -1 if s == "r" else 1
         for k in range(layers):
-            p.ellipsoid(sh + V((sx * (0.012 + 0.012 * k), 0, 0.03 - 0.045 * k)),
+            p.ellipsoid(sh + V((sx * (0.006 + 0.012 * k), 0, 0.04 - 0.045 * k)),
                         (0.092 + grow - 0.008 * k, 0.09 + grow - 0.006 * k, 0.06),
                         rot=Matrix.Rotation(sx * 0.5, 4, "Y"))
+
+
+def flared(z, src_z, grow, extra):
+    """The trunk's ring at src_z, `grow` larger, widened by `extra`, moved to height z (an armour's skirt)."""
+    _, rx, ry, cy = ring(src_z, grow)
+    return (z, rx + extra, ry + extra * 0.7, cy)
 
 
 def body_armour(kind):
     objs = []
     if kind == "leather_armour":
         mat, dark = leather(), leather_dark()
+        g = 0.026
         p = Parts()
-        torso(p, grow=0.03, lo=0.9, hi=1.466, neck=False)
+        torso(p, grow=g, lo=0.9, hi=1.5)
         for sx in (-1, 1):
-            p.ellipsoid(J["r_sh" if sx < 0 else "l_sh"] + V((sx * 0.01, 0, 0.035)), (0.085, 0.08, 0.035),
+            p.ellipsoid(J["r_sh" if sx < 0 else "l_sh"] + V((sx * 0.01, 0, 0.045)), (0.085, 0.08, 0.035),
                         rot=Matrix.Rotation(sx * 0.45, 4, "Y"))
-        p.loft([(0.80, 0.25, 0.17, 0.015), (0.9, 0.205, 0.14, 0.014), (0.98, 0.19, 0.13, 0.014)])
+        p.loft([flared(0.78, 0.84, g, 0.05), flared(0.88, 0.9, g, 0.012), flared(0.98, 0.98, g, 0.0)])
         objs.append(solid(p, kind, mat, smooth=6))
         p = Parts()
-        for z, r in ((0.985, 0.198),):
-            p.torus((0, 0.012, z), r, 0.009, flat=0.71)
+        band(p, 0.985, g + 0.004, 0.009)
         objs.append(p.obj(kind + "_bands", dark))
         p = Parts()
         for k in range(7):
             z = 1.4 - k * 0.06
-            p.sphere((-0.04, -0.145 + 0.0 * k, z), 0.007, seg=8)
-            p.sphere((0.04, -0.145, z), 0.007, seg=8)
+            f = front_of(z, g + 0.002)
+            for sx in (-1, 1):
+                p.sphere(f + V((sx * 0.04, 0.004, 0)), 0.007, seg=8)
         objs.append(p.obj(kind + "_studs", brass()))
         return objs
     dark = kind == "knights_plate"
     metal = steel("plate_steel", (0.58, 0.6, 0.63, 1)) if not dark else steel("knight_steel", (0.2, 0.21, 0.24, 1), 0.28)
     trim = gold() if dark else steel("plate_edge", (0.75, 0.75, 0.76, 1), 0.25)
-    g = 0.04 if dark else 0.036
+    g = 0.036 if dark else 0.032
     p = Parts()
-    torso(p, grow=g, lo=0.92, hi=1.466, neck=False)
-    p.loft([(0.78, 0.25, 0.17, 0.015), (0.86, 0.225, 0.155, 0.015), (0.95, 0.2, 0.14, 0.014)])
+    torso(p, grow=g, lo=0.92, hi=1.5)
+    p.loft([flared(0.78, 0.84, g, 0.05), flared(0.86, 0.86, g, 0.03), flared(0.95, 0.95, g, 0.0)])
     objs.append(solid(p, kind, metal, smooth=6))
     p = Parts()
     pauldrons(p, 0.014 if dark else 0.006, 3 if dark else 2)
     for s in ("r", "l"):
-        p.limb(J[s + "_el"].lerp(J[s + "_wr"], 0.12), J[s + "_el"].lerp(J[s + "_wr"], 0.92), 0.058, 0.046)
-        p.sphere(J[s + "_el"], 0.06)
-        p.limb(J[s + "_sh"].lerp(J[s + "_el"], 0.4), J[s + "_sh"].lerp(J[s + "_el"], 0.9), 0.07, 0.06)
+        p.limb(J[s + "_el"].lerp(J[s + "_wr"], 0.12), J[s + "_el"].lerp(J[s + "_wr"], 0.9), 0.056, 0.046)
+        p.sphere(J[s + "_el"], 0.058)
+        p.limb(J[s + "_sh"].lerp(J[s + "_el"], 0.4), J[s + "_sh"].lerp(J[s + "_el"], 0.9), 0.066, 0.058)
     objs.append(solid(p, kind + "_arms", metal, smooth=3))
     p = Parts()
-    p.torus((0, 0.012, 1.47), 0.09, 0.016, flat=0.85)  # gorget
-    for z, r in ((1.05, 0.2), (0.95, 0.205), (0.86, 0.225)):
-        p.torus((0, 0.012, z), r + (0.008 if dark else 0), 0.009, flat=0.71)
+    band(p, 1.5, g + 0.006, 0.016)  # gorget
+    for z in (1.05, 0.95):
+        band(p, z, g + (0.008 if dark else 0.002), 0.009)
+    _, rx, ry, cy = flared(0.86, 0.86, g, 0.03)
+    p.torus((0, cy, 0.86), rx + 0.004, 0.009, flat=ry / rx)
     for s in ("r", "l"):
-        p.torus(J[s + "_el"].lerp(J[s + "_wr"], 0.92), 0.05, 0.008,
+        p.torus(J[s + "_el"].lerp(J[s + "_wr"], 0.9), 0.05, 0.008,
                 rot=mat_to(J[s + "_el"], J[s + "_wr"]).to_3x3().to_4x4())
     objs.append(p.obj(kind + "_trim", trim))
     if dark:
+        c = front_of(1.29, g + 0.004)
         p = Parts()
-        p.ellipsoid((0, -0.165, 1.29), (0.045, 0.012, 0.045), seg=24)
+        p.ellipsoid(c, (0.045, 0.012, 0.045), seg=24)
         for k in range(8):
             a = k * math.pi / 4
             d = V((math.cos(a), 0, math.sin(a)))
-            p.limb(V((0, -0.168, 1.29)) + d * 0.05, V((0, -0.165, 1.29)) + d * 0.085, 0.01, 0.002, seg=8)
+            p.limb(c + d * 0.05 + V((0, -0.002, 0)), c + d * 0.085, 0.01, 0.002, seg=8)
         objs.append(p.obj(kind + "_sun", gold()))
     return objs
 
 
 def helm():
+    """An iron cap on the widest head (the envelope's), its band, nasal and cheek guards."""
     iron = steel("helm_iron", (0.45, 0.46, 0.48, 1), 0.38)
-    face = faces()[0]
-    objs = [shell(face, "iron_helm", iron, 0.024, [((0, 0, 1.70), (0, 0, 1))])]
-    p = Parts()
-    p.torus((0, 0.014, 1.70), 0.108, 0.011, flat=1.16)
-    p.box((0, -0.112, 1.665), (0.016, 0.012, 0.085))
-    for sx in (-1, 1):
-        p.box((sx * 0.092, -0.03, 1.635), (0.014, 0.075, 0.1), rot=Matrix.Rotation(sx * 0.12, 4, "Y"))
-    p.limb((0, 0.014, 1.80), (0, 0.014, 1.86), 0.025, 0.004)
-    objs.append(p.obj("iron_helm_band", steel("helm_band", (0.5, 0.4, 0.22, 1), 0.35)))
-    return turn_head(objs)
+    head = Head(ENV)
+    objs = [shell(head, "iron_helm", iron, 0.026, [((0, 0, 1.70), (0, 0, 1))])]
+
+    def band_parts(p):
+        p.torus((0, 0.016, 1.70), 0.114, 0.011, flat=1.14)
+        p.box((0, -0.12, 1.665), (0.016, 0.012, 0.085))
+        for sx in (-1, 1):
+            p.box((sx * 0.097, -0.03, 1.635), (0.014, 0.075, 0.1), rot=Matrix.Rotation(sx * 0.12, 4, "Y"))
+        p.limb((0, 0.016, 1.81), (0, 0.016, 1.87), 0.025, 0.004)
+    objs.append(old_parts(head, band_parts, "iron_helm_band", steel("helm_band", (0.5, 0.4, 0.22, 1), 0.35)))
+    return objs
 
 
 def shield():
@@ -898,19 +1166,30 @@ def shield():
     return objs
 
 
+def leg_section(side, z, src=None):
+    """The leg's section at height z on the envelope's tights: its centre and radius."""
+    src = src or ENV
+    sx = -1 if side == "r" else 1
+    pts = [v.co for i, v in enumerate(src.data.vertices)
+           if W["tights"][i] > 0.5 and abs(v.co.z - z) < 0.01 and v.co.x * sx > 0.02 and W["arms"][i] < 0.3]
+    c = sum(pts, V()) / len(pts)
+    return c, max((V((p.x, p.y, 0)) - V((c.x, c.y, 0))).length for p in pts)
+
+
 def boots():
+    """Leather boots to below the knee, on the envelope's legs and feet."""
     objs = []
+    tops = {s: J[s + "_kn"].lerp(J[s + "_an"], 0.25).z for s in ("r", "l")}
+    ob = doll_body.region(ENV, lambda i, co: W["tights"][i] > 0.5 and W["arms"][i] < 0.3
+                          and co.z < tops["r" if co.x < 0 else "l"], 0, "leather_boots", grow=0.018)
+    ob.data.materials.append(leather())
+    objs.append(remesh(ob, 0.004, 3))
     p = Parts()
     for s in ("r", "l"):
-        foot(p, s, grow=0.024, height=0.07)
-        top = J[s + "_kn"].lerp(J[s + "_an"], 0.22)
-        p.limb(J[s + "_an"], top, 0.058, 0.08)
-    objs.append(solid(p, "leather_boots", leather(), smooth=4))
-    p = Parts()
-    for s in ("r", "l"):
-        top = J[s + "_kn"].lerp(J[s + "_an"], 0.22)
-        p.torus(top, 0.082, 0.016, rot=mat_to(J[s + "_an"], J[s + "_kn"]).to_3x3().to_4x4())
-        p.torus(J[s + "_an"] + V((0, 0, 0.0)), 0.062, 0.008)
+        c, r = leg_section(s, tops[s] - 0.012)
+        p.torus(c, r + 0.026, 0.016, rot=mat_to(J[s + "_an"], J[s + "_kn"]).to_3x3().to_4x4())
+        c, r = leg_section(s, J[s + "_an"].z + 0.05)
+        p.torus(c, r + 0.02, 0.007, rot=mat_to(J[s + "_an"], J[s + "_kn"]).to_3x3().to_4x4())
     objs.append(p.obj("boot_cuffs", leather_dark()))
     return objs
 
@@ -918,13 +1197,14 @@ def boots():
 def belt():
     objs = []
     p = Parts()
-    p.loft([(0.985, 0.205, 0.142, 0.014), (1.045, 0.196, 0.137, 0.014)], power=2.2)
+    p.loft([ring(0.985, 0.03), ring(1.045, 0.03)], power=2.2)
     objs.append(thicken(p.obj("leather_belt", leather_dark()), 0.006))
     p = Parts()
-    p.box((0, -0.148, 1.015), (0.07, 0.014, 0.07))
+    p.box(front_of(1.015, 0.04), (0.07, 0.014, 0.07))
     objs.append(p.obj("buckle", brass(), smooth=False))
+    _, rx, ry, cy = ring(0.95, 0.03)
     p = Parts()
-    p.box((0.15, -0.1, 0.94), (0.08, 0.05, 0.1), rot=Matrix.Rotation(-0.6, 4, "Z"))
+    p.box((rx * 0.78, cy - ry * 0.55, 0.94), (0.08, 0.05, 0.1), rot=Matrix.Rotation(-0.6, 4, "Z"))
     objs.append(solid(p, "pouch", leather(), voxel=0.006, smooth=3))
     return objs
 
@@ -932,21 +1212,23 @@ def belt():
 def cloak():
     """A wool cloak hanging from the shoulders behind the body, wider and folded towards its hem."""
     wool = material("cloak_wool", srgb(110, 26, 24), rough=0.9, noise=0.3, scale=60, bump=0.2, sheen=0.5)
+    _, rx0, ry0, cy = ring(1.43, 0.05)
+    top = max(J["r_sh"].z, J["l_sh"].z) + 0.04
     bm = bmesh.new()
     rows = []
     nz, na = 30, 48
     for i in range(nz + 1):
         t = i / nz
-        z = 1.46 - t * 1.12
-        rx = 0.2 + 0.15 * t ** 0.8
-        ry = 0.12 + 0.12 * t
+        z = top - t * (top - 0.34)
+        rx = rx0 + 0.15 * t ** 0.8
+        ry = ry0 + 0.1 * t
         span = math.radians(95 + 30 * t)
         row = []
         for j in range(na + 1):
             a = -span + 2 * span * j / na
             fold = 0.03 * t * math.sin(9 * a + 1.3) + 0.012 * t * math.sin(23 * a)
             x = (rx + fold) * math.sin(a)
-            y = 0.03 + (ry + fold) * math.cos(a)
+            y = cy + 0.02 + (ry + fold) * math.cos(a)
             row.append(bm.verts.new((x, y, z)))
         rows.append(row)
     for r0, r1 in zip(rows, rows[1:]):
@@ -965,7 +1247,8 @@ def cloak():
     sub.render_levels = 1
     thicken(ob, 0.012)
     p = Parts()
-    p.torus((0, 0.02, 1.47), 0.12, 0.018, flat=0.8)
+    _, rx, ry, cy = ring(1.5, 0.03)
+    p.torus((0, cy + 0.01, top), rx * 0.8, 0.018, flat=ry / rx)
     trim = material("cloak_trim", srgb(170, 120, 50), rough=0.6, noise=0.2, scale=90)
     return [ob, p.obj("cloak_collar", trim)]
 
@@ -994,11 +1277,14 @@ def import_item(model):
 
 def amulet():
     ob = import_item("amulet_health")
-    fit_object(ob, 0.09, V((0, -0.175, 1.31)))
+    c = front_of(1.31, 0.052)
+    fit_object(ob, 0.09, c)
     p = Parts()
+    neck = ring(1.5)
+    mid = front_of(1.42, 0.045)
     for s in (-1, 1):
-        p.limb((s * 0.075, -0.03, 1.47), (s * 0.06, -0.13, 1.40), 0.004, 0.004, seg=6)
-        p.limb((s * 0.06, -0.13, 1.40), (0, -0.17, 1.35), 0.004, 0.004, seg=6)
+        p.limb((s * 0.07, neck[3], 1.5), (s * 0.06, mid.y, 1.42), 0.004, 0.004, seg=6)
+        p.limb((s * 0.06, mid.y, 1.42), c + V((0, 0, 0.04)), 0.004, 0.004, seg=6)
     return [ob, p.obj("amulet_cord", material("cord", srgb(60, 40, 24), rough=0.8))]
 
 
@@ -1015,12 +1301,12 @@ def fit_object(ob, size, centre):
 
 # A held weapon, upright in the right fist, blade up, its flat side to the camera (MM's way; its picture tight, MM's
 # cells): its model (media/models/items/<model>.md3; none: built here), its length on the doll (metres; shorter than
-# real so it keeps MM's cells: a sword 1 x 4, a staff 1 x 5; the spear the grid's full 9 rows) and its grip's height above its lowest point (a fraction
+# real so it keeps MM's cells: a sword 1 x 4, the staff 1 x 8; the spear the grid's full 9 rows) and its grip's height above its lowest point (a fraction
 # of that length), where the fist holds it.
 WEAPONS = {
     "dagger": ("dagger", 0.38, 0.14), "hunting_knife": (None, 0.36, 0.14), "club": ("club", 0.58, 0.14),
-    "mace": ("mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "sword": ("sword", 0.8, 0.09),
-    "axe": (None, 0.5, 0.18), "staff": (None, 1.0, 0.36),
+    "mace": ("mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "sword": ("sword", 0.78, 0.09),
+    "axe": (None, 0.48, 0.18), "staff": (None, 1.5, 0.6),
 }
 # A ranged weapon slung upright on the back: its model, its length and its centre (in the unturned stance).
 RANGED = {
@@ -1141,7 +1427,7 @@ def layer(path, shown, holdout=(), hidden=(), opaque=False):
     for o in bpy.context.scene.objects:
         if o.type != "MESH":
             continue
-        o.hide_render = o in hidden
+        o.hide_render = o in hidden or o.get("skip", False)
         o.visible_camera = o in shown or o in holdout
         o.is_holdout = o in holdout
     bpy.context.scene.render.film_transparent = not opaque
@@ -1170,17 +1456,20 @@ def main():
 
     out = lambda name: os.path.join(args.out, name + ".png")  # noqa: E731
     room_objs = room()
-    # the stand-in body: shadows and holdouts in the room and item layers
+    init_bodies()
+    # the stand-in body (the envelope's skin): shadows and holdouts in the room and item layers; no hands nor the
+    # forearms' ends, they would cut holes in the armour's sleeves (the grid picture)
     grey = material("stand_in", (0.5, 0.5, 0.5, 1))
-    p = Parts()
-    torso(p, arms_to=1.8, legs_to=2)
-    for s in ("r", "l"):  # no fists nor wrists: they would cut holes in the armour's sleeves (the grid picture)
-        foot(p, s)
-    stand_in = [solid(p, "stand_in", grey, smooth=12)]
-    p = Parts()
-    head_parts(p, faces()[0])
-    stand_in.append(solid(p, "stand_in_head", grey, voxel=0.004, smooth=4))
-    turn_head(stand_in[1:])
+
+    def stand_in_part(i, co):
+        if W["body"][i] < 0.5 or W["handR"][i] > 0.2 or W["handL"][i] > 0.2:
+            return False
+        for side in "RL":
+            if W["fore" + side][i] > 0.2 and forearm_t(i, co, side.lower()) > 0.8:
+                return False
+        return True
+    stand_in = [doll_body.region(ENV, stand_in_part, 0, "stand_in")]
+    stand_in[0].data.materials.append(grey)
     pose(stand_in)
     # the slots' places on the doll's picture (ANCHORS in src/rules/character_screen.cpp)
     cam = bpy.context.scene.camera
@@ -1199,14 +1488,12 @@ def main():
     for n, face in enumerate(faces()):
         if not wanted("figure_%d" % n) and not wanted("hand_%d" % n):
             continue
-        objs = figure(face, n)
+        objs, hand, _ = figure(face, n)
         if wanted("figure_%d" % n):
-            layer(out("figure_%d" % n), objs, hidden=stand_in)
+            layer(out("figure_%d" % n), objs, hidden=stand_in + [hand])
         if wanted("hand_%d" % n):
-            hand = pose([right_fist(objs[0].data.materials[0], "hand")])[0]
             layer(out("hand_%d" % n), [hand], hidden=stand_in)
-            objs.append(hand)
-        remove(objs)
+        remove(objs + [hand])
 
 
 if __name__ == "__main__":

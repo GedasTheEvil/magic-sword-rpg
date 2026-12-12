@@ -71,6 +71,30 @@ simple.
   `YAW`), the head turned back 11 degrees (`HEAD_TURN`). All figures and worn items re-rendered; the slots' places
   (`ANCHORS`) follow the new fists.
 
+## Rework (round 3)
+
+* The bodies from MPFB2 (MakeHuman for Blender, CC0; `tools/blender/models/doll_body.py`): one reference human (neutral
+  sex) gets MPFB's default rig and the one pose; each portrait is its own MPFB human (sex, age, muscle, weight, race,
+  head shape: `MACROS`), scaled to 1.8 m, its arms, hands, lower legs and feet the reference's (so sleeves, weapons
+  and boots fit all), posed by the reference's rig. The four women have a woman's body (chest, waist, hips); the old
+  man and the old woman their age.
+* One armour for all 8: the trunk's sections (`TRUNK`) and the joints (`J`) are measured on the envelope, per vertex
+  the outermost of the 8 posed bodies, so each piece fits the widest body at each part; boots and the helm are grown
+  from the envelope's legs and head; the stand-in (shadows, holdouts) is the envelope's skin.
+* The figures: MPFB's skin (the lips and brows painted on it, the stubble too), our eyes on MPFB's eye helpers, hair,
+  beards and headgear grown from the MPFB head (a hairline round the head, the mouth bare in a beard), clothes from
+  MPFB's tights and skirt helpers: a tunic, a dress-like one to mid-calf for women, trousers and shoes; their edges
+  smoothed (`smooth_edges`).
+* Portrait 4 (Darius) no longer wears a helmet: short black hair and his beard, on the figure and in the portraits.
+* The staff is 1 x 8 (sword 1 x 4, axe 2 x 3: the fists are nearer the camera now, the lengths shortened to keep the
+  cells); `ANCHORS` follow the new fists.
+* The portraits are rendered from these figures (plan portraits, change note there).
+
+Choices (the agent's): no MPFB asset packs are installed and none were downloaded (the user's word): skins, hair,
+eyebrows, eyes and clothes are our own materials and meshes. The packs that would help: MakeHuman's "system assets"
+(skins with textures, eyebrows, eyelashes, eyes, hair) and its clothes pack. Freckles and the two scars of the painted
+portraits are gone (a vertex colour is too coarse for them).
+
 ## Play-test
 
 `bin/game --play tests/play/inventory-screen.txt`: Darius's screen, dressed in the full set:
@@ -78,7 +102,9 @@ simple.
   dim room in cloak, knight's plate, helm, boots, belt, amulet, with the sword and the round shield (his face as on
   his portrait). Stats: "The Stats page is still to come"; Exit closes.
 * Drag the helm off his head into the grid, then the shield; drop them anywhere on the figure: they go back on.
-* Click Ruta's portrait: her figure (red braids, blue tunic); drag the boots, helm and cloak from her grid onto her.
+* Click Ruta's portrait: her figure (red braids, a woman's body in a blue dress); drag the boots, helm and cloak from
+  her grid onto her: the same pictures fit her as Darius.
+* Darius: no helmet in his face (portrait) nor on his bare figure; a staff (Egle's) takes 1 x 8 cells.
 * Drag the plate armour from Darius's grid onto Gintaras's portrait, then onto his figure: "Gintaras has no Plate
   skill", it stays in the grid.
 
@@ -108,6 +134,6 @@ Decided with the user for the rework (2026-12-12):
 
 ### Round 3 (2026-12-12)
 
-- [ ] the women's figures do not look like women (one blocky body for all): a female body like MM8's references, armour still the same on both
-- [ ] Darius looks like he wears a helmet when he does not (portrait 4 paints one into the face and the figure's head): no headgear that reads as armour in a portrait or a figure
-- [ ] the staff takes 1x8 cells
+- [x] the women's figures do not look like women (one blocky body for all): a female body like MM8's references, armour still the same on both
+- [x] Darius looks like he wears a helmet when he does not (portrait 4 paints one into the face and the figure's head): no headgear that reads as armour in a portrait or a figure
+- [x] the staff takes 1x8 cells
