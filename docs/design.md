@@ -152,7 +152,7 @@ Exit. The paper doll is MM6's: no slot wells, a figure per portrait (8, the head
 the body; armour looks the same on every figure (one base body, pose and proportions; not MM7's per-sex armour). The
 bodies, items and room are rendered in Blender from one camera so the layers line up (`tools/paper_doll.py`). Drawn
 back to front: the cloak and the ranged weapon (slung on the back), the figure, body armour, boots, gloves, belt,
-amulet, helm, shield, the main-hand weapon held upright in the right fist (the fist drawn again over it); rings are
+amulet, helm, shield, the main-hand weapon held upright in the right fist (the fist drawn again over it); the figure stands relaxed, MM8's way (arms down, turned a little, the weight on one leg); rings are
 too small for the body and stand in a column at the panel's right edge (MM shows none). Items drag with the pointer
 (taken by the cell clicked) within the grid, onto the doll anywhere (to the item's slot; a ring to the first free
 ring), off the doll by the topmost picture under the pointer (its pixel, not its box), onto a portrait (that
@@ -304,8 +304,9 @@ uses an item, unless its table gives an optional rank requirement (user, 2026-12
 **Pictures and the paper doll**, MM6-8's way: one flat picture per item, the same size in the inventory grid (its grid
 cells from its pixel size) and on the paper doll. A worn item is modelled on the doll's one base body and rendered
 there (`tools/paper_doll.py`): its picture is its doll layer cropped to whole cells, its row's `doll_offset` that
-picture's top left on the doll's picture; an item without one is centred on its slot's place. Long weapons are shorter
-on the doll than in the world (8 cells at most, under the grid's 9 rows). A helm, boots, gloves, a belt and a cloak
+picture's top left on the doll's picture; an item without one is centred on its slot's place. Weapons stand upright
+in the hand, blade up, their pictures tight in MM's cells (a dagger 1 x 2, a sword 1 x 4, a staff 1 x 5, a spear the
+grid's 9 rows): long ones are shorter on the doll than in the world. A helm, boots, gloves, a belt and a cloak
 need no skill (MM's way); body armour and shields do. Slots: main hand (a two-handed weapon
 takes the off hand too), off hand, ranged (its own slot: everyone shoots and swings without a swap), head, body,
 cloak, belt, hands, feet, neck, six rings. A piece may cover several slots (armour with boots: `covers body feet`).

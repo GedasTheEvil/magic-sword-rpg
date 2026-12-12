@@ -5,6 +5,6 @@
 # X Y, its picture's top left on the paper doll's picture (written by tools/paper_doll.py; empty: centred on its
 # slot's place).
 id	name	picture	model	texture	value	skill	damage	attack	doll_offset
-bow	Bow		bow		50	bow	1d6		196 66
-composite_bow	Composite bow		composite_bow		150	bow	2d4	2	203 92
-sling	Sling		sling		10	sling	1d4		191 263
+bow	Bow		bow		50	bow	1d6		324 95
+composite_bow	Composite bow		composite_bow		150	bow	2d4	2	324 95
+sling	Sling		sling		10	sling	1d4		224 301

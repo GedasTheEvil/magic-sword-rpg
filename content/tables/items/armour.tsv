@@ -7,11 +7,11 @@
 # default normal: any rank, plan item-skill-ranks); armour: the armour value; doll_offset: X Y, its picture's top left
 # on the paper doll's picture (written by tools/paper_doll.py; empty: centred on its slot's place).
 id	name	picture	model	texture	value	slot	covers	skill	rank	armour	doll_offset
-leather_armour	Leather armour				40	body		leather		6	208 141
-plate_armour	Plate armour				300	body		plate		16	175 141
-knights_plate	Knight's plate				900	body		plate	expert	24	175 140
-iron_helm	Iron helm				60	head				3	240 28
-round_shield	Round shield				40	off_hand		shield		4	322 197
-leather_boots	Leather boots				20	feet				2	206 464
-leather_belt	Leather belt				10	belt				1	208 293
-wool_cloak	Wool cloak				30	cloak				1	146 152
+leather_armour	Leather armour				40	body		leather		6	210 140
+plate_armour	Plate armour				300	body		plate		16	172 141
+knights_plate	Knight's plate				900	body		plate	expert	24	172 141
+iron_helm	Iron helm				60	head				3	242 28
+round_shield	Round shield				40	off_hand		shield		4	264 196
+leather_boots	Leather boots				20	feet				2	212 465
+leather_belt	Leather belt				10	belt				1	210 294
+wool_cloak	Wool cloak				30	cloak				1	182 153

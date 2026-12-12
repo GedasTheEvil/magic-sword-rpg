@@ -6,11 +6,11 @@
 # too; doll_offset: X Y, its picture's top left on the paper doll's picture (written by tools/paper_doll.py; empty:
 # centred on its slot's place).
 id	name	picture	model	texture	value	skill	rank	damage	attack	two_handed	doll_offset
-dagger	Dagger		dagger		25	dagger		1d4	1		155 170
-hunting_knife	Hunting knife				15	dagger		1d3	2		155 214
-club	Club		club		5	mace		1d4			105 101
-mace	Mace		mace		50	mace		1d6+1			101 94
-spear	Spear		spear		30	spear		1d10		yes	106 21
-sword	Sword		sword		100	sword		3d3			111 30
-axe	Axe				60	axe		1d9			45 51
-staff	Staff				20	staff		2d4		yes	124 35
+dagger	Dagger		dagger		25	dagger		1d4	1		178 231
+hunting_knife	Hunting knife				15	dagger		1d3	2		178 236
+club	Club		club		5	mace		1d4			178 177
+mace	Mace		mace		50	mace		1d6+1			178 177
+spear	Spear		spear		30	spear		1d10		yes	178 22
+sword	Sword		sword		100	sword		3d3			178 107
+axe	Axe				60	axe		1d9			116 181
+staff	Staff				20	staff		2d4		yes	178 137

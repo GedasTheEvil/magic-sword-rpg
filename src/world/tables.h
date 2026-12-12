@@ -193,8 +193,7 @@ constexpr int RANKS = static_cast<int>(RANK_NAMES.size());
 
 // An inventory picture's grid cells come from its pixel size: ITEM_CELL_PIXELS a cell, rounded up.
 constexpr int ITEM_CELL_PIXELS = 64;
-// A side: under the grid's 9 rows; a spear or staff on the paper doll is 8 tall (plan inventory-screen).
-constexpr int MAX_ITEM_CELLS = 8;
+constexpr int MAX_ITEM_CELLS = 9; // a side: the grid's height (the spear, plan inventory-screen)
 [[nodiscard]] constexpr int itemCells(int pixels) { return (pixels + ITEM_CELL_PIXELS - 1) / ITEM_CELL_PIXELS; }
 
 struct ItemRow {

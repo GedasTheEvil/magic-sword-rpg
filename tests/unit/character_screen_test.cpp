@@ -220,13 +220,22 @@ TEST_CASE("the paper doll: the pointer takes the topmost item whose picture cove
 	const auto [rx, ry] = pixelPoint(l, plate, 3 * ITEM_CELL_PIXELS, 200);
 	CHECK(dollItemAt(l, tables, c, pictures, rx, ry) == -1); // see-through, nothing under it
 	// Where both pictures cover a pixel, the sword's (drawn later) wins; under its see-through part, the plate.
-	const int ox = plate.x - sword.x, oy = plate.y - sword.y; // the plate's top left in the sword's picture
-	REQUIRE(sword.x + sword.w > plate.x);
-	const auto [bx, by] = pixelPoint(l, sword, sword.w - 1, oy + 10);
-	const int plateX = sword.w - 1 - ox; // that pixel in the plate's picture
-	REQUIRE(plateX >= 0);
-	REQUIRE(plateX < 2 * ITEM_CELL_PIXELS);
-	CHECK(dollItemAt(l, tables, c, pictures, bx, by) == (oy + 10 < ITEM_CELL_PIXELS ? MAIN_HAND : BODY));
+	// A column of the sword's picture over the plate's opaque half, and every row of it over the plate.
+	int column = -1;
+	for (int x = 0; x < sword.w && column < 0; x++)
+		if (const int px = sword.x + x - plate.x; px >= 0 && px < 2 * ITEM_CELL_PIXELS)
+			column = x;
+	REQUIRE(column >= 0);
+	int checked = 0;
+	for (int y = 0; y < sword.h; y++) {
+		const int py = sword.y + y - plate.y; // that row in the plate's picture
+		if (py < 0 || py >= plate.h)
+			continue;
+		const auto [bx, by] = pixelPoint(l, sword, column, y);
+		CHECK(dollItemAt(l, tables, c, pictures, bx, by) == (y < ITEM_CELL_PIXELS ? MAIN_HAND : BODY));
+		checked++;
+	}
+	CHECK(checked > ITEM_CELL_PIXELS); // both cases met
 	// Off the doll's panel: nothing.
 	CHECK(dollItemAt(l, tables, c, pictures, l.grid.cx(), l.grid.cy()) == -1);
 	// The pointer keeps the cell of the picture it took the item by.
@@ -434,7 +443,7 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 
 	PartyTables bad = pt;
 	bad.defaultParty[1].items = {"no_such_thing"};
-	bad.defaultParty[2].items.assign(GRID_WIDTH / 2 + 1, "spear"); // 2 x 8: a row of 7 fills the 9 rows
+	bad.defaultParty[2].items.assign(GRID_WIDTH + 1, "spear"); // 1 x 9: a row of them fills the grid
 	Party other = defaultParty(bad);
 	errors.clear();
 	giveStartingItems(tables, bad, "t", MEDIA_DIR, other, errors);

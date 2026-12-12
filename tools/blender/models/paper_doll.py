@@ -319,18 +319,44 @@ def thicken(ob, t):
 
 # ---------------------------------------------------------------- the base body
 
-# The pose's joints (metres): the right side (-X) holds the main hand, the left (+X) the shield.
+# The pose's joints (metres), MM8's relaxed stance: the arms down, the right (-X) holding the main-hand weapon upright
+# a little forward, the left (+X) forearm forward with the shield on it, the weight on the right leg, the left knee
+# bent. The whole figure is then turned by YAW (its shield side towards the camera) and its head back by HEAD_TURN
+# (`pose`, `turn_head`): every layer the same.
 J = {
     "neck": V((0, 0.012, 1.50)),
     "head": V((0, -0.005, 1.68)),
-    "r_sh": V((-0.198, 0.005, 1.425)), "l_sh": V((0.198, 0.005, 1.425)),
-    "r_el": V((-0.285, 0.02, 1.175)), "l_el": V((0.282, 0.02, 1.18)),
-    "r_wr": V((-0.335, -0.15, 1.015)), "l_wr": V((0.33, -0.16, 1.06)),
-    "r_fist": V((-0.342, -0.195, 1.0)), "l_fist": V((0.336, -0.205, 1.05)),
-    "r_hip": V((-0.092, 0.0, 0.94)), "l_hip": V((0.092, 0.0, 0.94)),
-    "r_kn": V((-0.15, -0.025, 0.515)), "l_kn": V((0.14, -0.03, 0.515)),
-    "r_an": V((-0.19, 0.005, 0.09)), "l_an": V((0.18, 0.0, 0.09)),
+    "r_sh": V((-0.196, 0.005, 1.425)), "l_sh": V((0.196, 0.005, 1.425)),
+    "r_el": V((-0.248, 0.03, 1.15)), "l_el": V((0.248, 0.04, 1.155)),
+    "r_wr": V((-0.262, -0.11, 0.95)), "l_wr": V((0.258, -0.17, 1.06)),
+    "r_fist": V((-0.266, -0.15, 0.93)), "l_fist": V((0.26, -0.21, 1.05)),
+    "r_hip": V((-0.092, 0.0, 0.94)), "l_hip": V((0.092, 0.0, 0.925)),
+    "r_kn": V((-0.104, -0.01, 0.515)), "l_kn": V((0.158, -0.07, 0.5)),
+    "r_an": V((-0.11, 0.02, 0.09)), "l_an": V((0.19, 0.03, 0.09)),
 }
+YAW = -0.35  # radians about Z: the left (shield) side comes towards the camera
+HEAD_TURN = 0.2  # the head turns back towards the camera, about the neck
+NECK = V((0, 0.01, 1.5))
+
+
+def posed_point(v):
+    return Matrix.Rotation(YAW, 4, "Z") @ V(v)
+
+
+def pose(objs):
+    """The objects (built in the unturned stance) turned by YAW, their object transforms applied first."""
+    for o in objs:
+        o.data.transform(o.matrix_basis)
+        o.matrix_basis = Matrix.Identity(4)
+        o.data.transform(Matrix.Rotation(YAW, 4, "Z"))
+    return objs
+
+
+def turn_head(objs):
+    m = Matrix.Translation(NECK) @ Matrix.Rotation(HEAD_TURN, 4, "Z") @ Matrix.Translation(-NECK)
+    for o in objs:
+        o.data.transform(m)
+    return objs
 
 
 # The trunk's sections from the crotch up: (z, half width, half depth, centre y).
@@ -370,7 +396,7 @@ def torso(p, grow=0.0, lo=0.0, hi=9.0, arms_to=None, legs_to=None, neck=True, fl
         p.ellipsoid((0, 0.025, 1.45), (0.13 + g, 0.06 + g, 0.045 + g))  # the trapezius
     for s in ("r", "l"):
         if arms_to is not None:
-            p.ellipsoid(J[s + "_sh"] + V((0, 0, 0.005)), (0.068 + g, 0.068 + g, 0.068 + g))  # deltoid
+            p.ellipsoid(J[s + "_sh"] + V((0, 0, 0.005)), (0.062 + g, 0.064 + g, 0.066 + g))  # deltoid
             if arms_to >= 1:
                 p.limb(J[s + "_sh"], J[s + "_el"], 0.06 + g, 0.048 + g)
                 mid = J[s + "_sh"].lerp(J[s + "_el"], 0.45)
@@ -597,6 +623,7 @@ def figure(face, n):
     objs.append(solid(p, "head", skin, voxel=0.0025, smooth=5))
     eye_parts(face, skin, objs, beard_front=face.get("beard") in ("long", "full"))
     hair_parts(face, objs)
+    turn_head(objs[1:])
     p = Parts()
     torso(p, grow=0.014, lo=0.84, hi=1.49, arms_to=1.5, neck=False)
     p.loft([(0.70, 0.29, 0.18, 0.015), (0.80, 0.272, 0.17, 0.015), (0.92, 0.245, 0.15, 0.014),
@@ -616,7 +643,7 @@ def figure(face, n):
     for s in ("r", "l"):
         foot(p, s, grow=0.014, height=0.06)
     objs.append(solid(p, "shoes", shoes, smooth=4))
-    return objs
+    return pose(objs)
 
 
 # ---------------------------------------------------------------- scene
@@ -803,7 +830,7 @@ def body_armour(kind):
     p.loft([(0.78, 0.25, 0.17, 0.015), (0.86, 0.225, 0.155, 0.015), (0.95, 0.2, 0.14, 0.014)])
     objs.append(solid(p, kind, metal, smooth=6))
     p = Parts()
-    pauldrons(p, 0.025 if dark else 0.012, 3 if dark else 2)
+    pauldrons(p, 0.014 if dark else 0.006, 3 if dark else 2)
     for s in ("r", "l"):
         p.limb(J[s + "_el"].lerp(J[s + "_wr"], 0.12), J[s + "_el"].lerp(J[s + "_wr"], 0.92), 0.058, 0.046)
         p.sphere(J[s + "_el"], 0.06)
@@ -839,12 +866,12 @@ def helm():
         p.box((sx * 0.092, -0.03, 1.635), (0.014, 0.075, 0.1), rot=Matrix.Rotation(sx * 0.12, 4, "Y"))
     p.limb((0, 0.014, 1.80), (0, 0.014, 1.86), 0.025, 0.004)
     objs.append(p.obj("iron_helm_band", steel("helm_band", (0.5, 0.4, 0.22, 1), 0.35)))
-    return objs
+    return turn_head(objs)
 
 
 def shield():
-    c = J["l_fist"] + V((0.01, -0.075, 0.02))
-    rot = Matrix.Rotation(-0.28, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
+    c = J["l_fist"] + V((0.02, -0.075, 0.02))
+    rot = Matrix.Rotation(-0.3 - YAW, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
     paint = material("shield_paint", srgb(34, 52, 96), rough=0.7, noise=0.3, scale=25, bump=0.2)
     ochre = material("shield_ochre", srgb(196, 140, 52), rough=0.7, noise=0.3, scale=25)
     iron = steel("shield_iron", (0.38, 0.38, 0.4, 1), 0.4)
@@ -911,7 +938,7 @@ def cloak():
     for i in range(nz + 1):
         t = i / nz
         z = 1.46 - t * 1.12
-        rx = 0.2 + 0.24 * t ** 0.8
+        rx = 0.2 + 0.15 * t ** 0.8
         ry = 0.12 + 0.12 * t
         span = math.radians(95 + 30 * t)
         row = []
@@ -986,20 +1013,20 @@ def fit_object(ob, size, centre):
     ob.location = centre - (lo + hi) / 2 * k
 
 
-# A held weapon: its model (media/models/items/<model>.md3; none: built here), its length on the doll (metres; long
-# ones shorter than real, so they fit the grid's 9 rows) and its grip's height above its lowest point (a fraction of
-# that length), where the right fist holds it.
+# A held weapon, upright in the right fist, blade up, its flat side to the camera (MM's way; its picture tight, MM's
+# cells): its model (media/models/items/<model>.md3; none: built here), its length on the doll (metres; shorter than
+# real so it keeps MM's cells: a sword 1 x 4, a staff 1 x 5; the spear the grid's full 9 rows) and its grip's height above its lowest point (a fraction
+# of that length), where the fist holds it.
 WEAPONS = {
-    "dagger": ("dagger", 0.42, 0.12), "hunting_knife": (None, 0.36, 0.14), "club": ("club", 0.72, 0.12),
-    "mace": ("mace", 0.78, 0.12), "spear": ("spear", 1.5, 0.42), "sword": ("sword", 0.95, 0.08),
-    "axe": (None, 0.82, 0.12), "staff": (None, 1.5, 0.45),
+    "dagger": ("dagger", 0.38, 0.14), "hunting_knife": (None, 0.36, 0.14), "club": ("club", 0.58, 0.14),
+    "mace": ("mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "sword": ("sword", 0.8, 0.09),
+    "axe": (None, 0.5, 0.18), "staff": (None, 1.0, 0.36),
 }
-# A ranged weapon on the back: its model, its length, the turn (about Y) and its centre.
+# A ranged weapon slung upright on the back: its model, its length and its centre (in the unturned stance).
 RANGED = {
-    "bow": ("bow", 1.25, 0.5, V((0.04, 0.17, 1.15))), "composite_bow": ("composite_bow", 1.1, 0.5, V((0.04, 0.17, 1.17))),
-    "sling": ("sling", 0.45, -0.25, V((-0.255, 0.02, 0.86))),
+    "bow": ("bow", 1.0, V((0.13, 0.14, 1.2))), "composite_bow": ("composite_bow", 0.95, V((0.13, 0.14, 1.2))),
+    "sling": ("sling", 0.4, V((-0.2, 0.08, 0.84))),
 }
-WEAPON_TILT = (0.16, -0.2)  # towards the camera, away from the body (radians)
 
 
 def built_weapon(item, length):
@@ -1010,7 +1037,7 @@ def built_weapon(item, length):
     if item == "staff":
         p = Parts()
         p.limb((0, 0, 0.03), (0, 0, length - 0.06), 0.017, 0.02, seg=12)
-        for z in (0.5, 0.95, 1.2):
+        for z in (0.33 * length, 0.62 * length, 0.8 * length):
             p.ellipsoid((0.006, 0, z), (0.024, 0.022, 0.03))
         p.ellipsoid((0, 0, length - 0.06), (0.034, 0.034, 0.06))
         objs.append(solid(p, item, wood, voxel=0.003, smooth=2))
@@ -1070,33 +1097,33 @@ def weapon_objects(model, length, item):
 def held(item):
     model, length, grip = WEAPONS[item]
     objs = weapon_objects(model, length, item)
-    m = (Matrix.Translation(J["r_fist"] + V((0.0, -0.01, 0.0))) @ Matrix.Rotation(WEAPON_TILT[0], 4, "X")
-         @ Matrix.Rotation(WEAPON_TILT[1], 4, "Y") @ Matrix.Translation(V((0, 0, -grip * length))))
+    m = Matrix.Translation(posed_point(J["r_fist"]) + V((0.0, -0.005, 0.0))) @ Matrix.Translation(V((0, 0, -grip * length)))
     for o in objs:
         o.data.transform(m)
     return objs
 
 
 def on_back(item):
-    model, length, turn, centre = RANGED[item]
+    model, length, centre = RANGED[item]
     objs = weapon_objects(model, length, item)
-    m = Matrix.Translation(centre) @ Matrix.Rotation(turn, 4, "Y") @ Matrix.Translation(V((0, 0, -length / 2)))
+    m = Matrix.Translation(posed_point(centre)) @ Matrix.Translation(V((0, 0, -length / 2)))
     for o in objs:
         o.data.transform(m)
     return objs
 
 
 # The fitted items: id -> (builder, whether the base body cuts it: it wraps the body).
+# Worn pieces are built in the unturned stance and turned with the figure (`pose`); weapons place themselves upright.
 ITEM_LAYERS = {
-    "leather_armour": (lambda: body_armour("leather_armour"), True),
-    "plate_armour": (lambda: body_armour("plate_armour"), True),
-    "knights_plate": (lambda: body_armour("knights_plate"), True),
-    "iron_helm": (helm, True),
-    "round_shield": (shield, False),
-    "leather_boots": (boots, True),
-    "leather_belt": (belt, True),
-    "wool_cloak": (cloak, False),
-    "amulet": (amulet, False),
+    "leather_armour": (lambda: pose(body_armour("leather_armour")), True),
+    "plate_armour": (lambda: pose(body_armour("plate_armour")), True),
+    "knights_plate": (lambda: pose(body_armour("knights_plate")), True),
+    "iron_helm": (lambda: pose(helm()), True),
+    "round_shield": (lambda: pose(shield()), False),
+    "leather_boots": (lambda: pose(boots()), True),
+    "leather_belt": (lambda: pose(belt()), True),
+    "wool_cloak": (lambda: pose(cloak()), False),
+    "amulet": (lambda: pose(amulet()), False),
 }
 for _w in WEAPONS:
     ITEM_LAYERS[_w] = ((lambda w=_w: held(w)), False)
@@ -1146,12 +1173,21 @@ def main():
     # the stand-in body: shadows and holdouts in the room and item layers
     grey = material("stand_in", (0.5, 0.5, 0.5, 1))
     p = Parts()
-    torso(p, arms_to=2, legs_to=2)
-    for s in ("r", "l"):
-        fist(p, s)
+    torso(p, arms_to=1.8, legs_to=2)
+    for s in ("r", "l"):  # no fists nor wrists: they would cut holes in the armour's sleeves (the grid picture)
         foot(p, s)
-    head_parts(p, faces()[0])
     stand_in = [solid(p, "stand_in", grey, smooth=12)]
+    p = Parts()
+    head_parts(p, faces()[0])
+    stand_in.append(solid(p, "stand_in_head", grey, voxel=0.004, smooth=4))
+    turn_head(stand_in[1:])
+    pose(stand_in)
+    # the slots' places on the doll's picture (ANCHORS in src/rules/character_screen.cpp)
+    cam = bpy.context.scene.camera
+    from bpy_extras.object_utils import world_to_camera_view
+    for name in ("r_fist", "l_fist", "neck", "head"):
+        q = world_to_camera_view(bpy.context.scene, cam, posed_point(J[name]))
+        print("ANCHOR", name, round(q.x * DOLL_W), round((1 - q.y) * DOLL_H))
     if wanted("room"):
         layer(out("room"), room_objs, opaque=True)
     for item, (build, wraps) in ITEM_LAYERS.items():
@@ -1167,7 +1203,7 @@ def main():
         if wanted("figure_%d" % n):
             layer(out("figure_%d" % n), objs, hidden=stand_in)
         if wanted("hand_%d" % n):
-            hand = right_fist(objs[0].data.materials[0], "hand")
+            hand = pose([right_fist(objs[0].data.materials[0], "hand")])[0]
             layer(out("hand_%d" % n), [hand], hidden=stand_in)
             objs.append(hand)
         remove(objs)

@@ -54,12 +54,22 @@ In design.md (UI).
 * Scenario setup command `wear N ITEM` (docs/testing.md); tests/play/inventory-screen.txt dresses Darius in the full set.
 
 Choices (the agent's, the user away): new worn items need no skill except body armour and shields (MM's way, now
-checked by the table reader); long weapons are shorter on the doll than in the world (spear and staff 1.5 m, 8 cells;
-`MAX_ITEM_CELLS` 6 -> 8); the main-hand weapon is held upright in the right fist, the ranged weapon slung on the back;
+checked by the table reader); the ranged weapon is slung upright on the back;
 rings and gloves are not modelled (rings in a column, gloves would be placeholders on the right fist); the weapons
 with a game model reuse its mesh and texture (the bronze sword, the bows); the grid stays the shared linen field;
 the portrait face by the title is gone (the bar shows it). Doubts: the faces are small (about 70 pixels a head) and
-simple; the leg pose is stiff.
+simple.
+
+## Rework (round 2)
+
+* Weapons upright in the hand, blade up, flat side to the camera, shorter on the doll so their pictures keep MM's
+  cells (`WEAPONS` in the Blender script: dagger 1 x 2, sword 1 x 4, club, mace and axe 1 x 3, staff 1 x 5, the spear
+  1 x 9, the grid's full height (the user's word; `MAX_ITEM_CELLS` 9); the bows upright on the back, 1 x 5); the
+  cloak narrower, the pauldrons closer.
+* MM8's relaxed pose: arms down, the main hand forward a little with the weapon upright, the shield forearm forward,
+  the weight on the right leg, the left knee bent; the whole figure turned 20 degrees (its shield side to the camera,
+  `YAW`), the head turned back 11 degrees (`HEAD_TURN`). All figures and worn items re-rendered; the slots' places
+  (`ANCHORS`) follow the new fists.
 
 ## Play-test
 
@@ -90,3 +100,8 @@ Decided with the user for the rework (2026-12-12):
 * No slot wells: items are drawn on the body at their slot's place; a drop anywhere on the figure equips.
 
 - [x] the look is rejected, no slot wells: a real paper doll like MM6 (references in docs/plan/references/: mm6-inventory-naked.png, mm6-inventory-full.png, mm7-inventory.jpg), layout and buttons like MM7 (grid left, a tall doll panel right, Stats, Skills, Inventory, Exit buttons under the grid)
+
+### Round 2 (2026-12-12)
+
+- [x] weapons are drawn tilted and take too many cells (a sword 2x5, it should be about 1x4): weapons upright and tight, MM's sizes
+- [x] the pose is stiff, like a T-pose: a relaxed MM8 pose (references: docs/plan/references/mm8-paper-dolls.webp, mm8-stats+paper-doll.webp): arms down, the body turned a little, weight on one leg

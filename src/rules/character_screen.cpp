@@ -37,18 +37,19 @@ constexpr std::array<Slot, 11> DOLL_ORDER = {
 };
 
 // The slots' places on the doll's picture (pixels, y down), where an item with no doll_offset is centred: the
-// figure's joints as tools/blender/models/paper_doll.py poses them (the right fist at 194 316, the left 412 300).
+// figure's joints as tools/blender/models/paper_doll.py poses them (it prints them: the right fist at 210 338, the
+// left 360 299).
 constexpr std::array<std::pair<int, int>, static_cast<size_t>(Slot::Ring)> ANCHORS = {{
-	{194, 316}, // main hand: the right fist
-	{412, 300}, // off hand: the left fist
-	{470, 380}, // ranged: by the left leg
-	{304, 92}, // head
-	{304, 238}, // body
+	{210, 338}, // main hand: the right fist
+	{360, 299}, // off hand: the left fist
+	{420, 200}, // ranged: over the left shoulder
+	{303, 95}, // head
+	{304, 240}, // body
 	{304, 300}, // cloak
 	{304, 316}, // belt
-	{194, 330}, // hands: the right fist
+	{210, 345}, // hands: the right fist
 	{304, 595}, // feet
-	{304, 207}, // neck
+	{304, 205}, // neck
 }};
 // The rings: a column up the panel's right edge, a picture's side apart.
 constexpr int RING_X = DOLL_PICTURE_W - 40, RING_Y = 600, RING_STEP = ITEM_CELL_PIXELS + 4;
