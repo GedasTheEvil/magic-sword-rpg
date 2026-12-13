@@ -1,12 +1,12 @@
 # Inventory screen and paper doll
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs [party-ui](solved/party-ui.feature.md) first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs [party-ui](party-ui.feature.md) first.
 
 ## Idea
 
 From the party-stats grill (2026-12-11): each character carries an inventory grid of their own, MM's way
-([design.md](../design.md#party)); party-stats stores it with the placement and equipping rules. This is the screen:
-the grid and the paper doll of [design.md](../design.md#items) (Items), with drag and drop.
+([design.md](../../design.md#party)); party-stats stores it with the placement and equipping rules. This is the screen:
+the grid and the paper doll of [design.md](../../design.md#items) (Items), with drag and drop.
 
 ## Plan
 

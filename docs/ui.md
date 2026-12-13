@@ -30,7 +30,7 @@ two-pass text, tooltips, in the RPG's own palette (plan [party-ui](plan/solved/p
 
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen
 (`ui::SPELLBOOK_PAGE`) a 160 x 100 one, above the bar.
-The character's screen (plan [inventory-screen](plan/inventory-screen.feature.md); `src/game/character_view.*`) is
+The character's screen (plan [inventory-screen](plan/solved/inventory-screen.feature.md); `src/game/character_view.*`) is
 a 160 x 100 one above the bar too, drawn after it, MM7's layout: the inventory grid left (a linen field, the item
 pictures `media/textures/inventory/` at their cells; an unidentified item has a small linen box with a red `?` at its
 picture's top right, plan unidentified-items), the buttons under it (tiles: Stats, Skills, Inventory red as the page

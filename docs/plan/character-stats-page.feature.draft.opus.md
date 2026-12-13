@@ -1,6 +1,6 @@
 # Character screen: the Stats page
 
-Status: draft 2026-12-12, size M, needs [inventory-screen](inventory-screen.feature.md) first.
+Status: draft 2026-12-12, size M, needs [inventory-screen](solved/inventory-screen.feature.md) first.
 
 ## Idea
 
