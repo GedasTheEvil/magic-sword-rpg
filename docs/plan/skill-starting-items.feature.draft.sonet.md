@@ -15,7 +15,7 @@ so a Warrior remade as a Seer still carries a sword and plate.
   `skills.tsv` or a small `starting_items.tsv`. Weapon skills: dagger → dagger, sword → sword, axe → axe, spear →
   spear, mace → mace, staff → staff, bow → bow, sling → sling. Armour: leather → leather_armour, shield →
   round_shield, chain → the mail item once plan [mail-armour-item](mail-armour-item.feature.draft.opus.md) adds it
-  (until then none). Skills with no row give nothing (magic, misc).
+  (until then none). Skills with no row give nothing (misc; magic until it exists, see Decisions).
 * Rule (GL-free, `rules/character.*` next to `giveStartingItems`): a made character gets the item of each of its four
   starting skills (the two fixed by the class and the two picked), one each, placed in its grid like today's items.
   The table's loader checks every item id exists (an error, like party_default.tsv's).
@@ -29,9 +29,14 @@ so a Warrior remade as a Seer still carries a sword and plate.
   skill's item too, an unknown item id in the table is an error.
 * design.md Party: replace "A place's starting items stay with it, whatever class is made there" with the new rule.
 
-Open points (implementer's choice, warn when reporting): whether fixed skills give items too (this draft: yes);
-whether a spell skill gives a starter item (none exists; this draft: nothing); after plan character-skills-page's
-rename (leather/chain/plate → light/medium/heavy) the table's skill ids follow it.
+## Decisions (user, 2026-12-13)
+
+* The two fixed class skills give their items too, like the two picked.
+* Spell skills give a starter item too, once magic exists (the item for a school, e.g. its first spell, comes with the
+  magic plan; that plan adds the school's row to this table). Until then they give nothing.
+
+Open point (implementer's choice, warn when reporting): after plan character-skills-page's rename
+(leather/chain/plate → light/medium/heavy) the table's skill ids follow it.
 
 ## Play-test
 
