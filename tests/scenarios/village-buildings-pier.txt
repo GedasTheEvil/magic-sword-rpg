@@ -1,0 +1,11 @@
+# Plan village-buildings: the pier carries the party: from the east shore west along it, its feet on the deck (a step
+# above the shore), out over the lake.
+map test-region
+at 366 290
+face 90
+wait 3
+shot pier
+walk forward 11
+expect x < 356
+expect y > 0.3
+expect grounded == 1

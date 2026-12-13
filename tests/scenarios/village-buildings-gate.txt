@@ -1,0 +1,9 @@
+# Plan village-buildings: the way through the hill fort's gate is free: its towers and open leaves block, not the gap
+# between them.
+map test-region
+at 430 246
+face 180
+wait 3
+shot gate
+walk forward 10
+expect z > 255

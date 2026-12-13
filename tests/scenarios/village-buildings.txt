@@ -1,0 +1,10 @@
+# Plan village-buildings: the new buildings along the test region's street east of the lake (shots): the houses on
+# its north side, the well, the altar and the haystack on its south side.
+map test-region
+at 395 245
+face 15
+wait 3
+shot houses_west
+face 150
+wait 1
+shot well_altar

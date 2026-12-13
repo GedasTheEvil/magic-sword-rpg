@@ -118,19 +118,23 @@ def model_extents(path):
 
 
 def box_of(row, folder, size=None):
-    """(halfX, halfZ, offX, offZ, height) of a table row, None for `box none`: its `box` cell, else round its model's
-    frame 0 (a monster's centred, its largest dimension `size` metres, as the game's Centrify)."""
+    """[(halfX, halfZ, offX, offZ, height), ...] of a table row, [] for `box none`: its `box` cell (boxes split by `;`,
+    plan village-buildings), else the one round its model's frame 0 (a monster's centred, its largest dimension `size`
+    metres, as the game's Centrify)."""
     cell = row.get("box", "")
     if cell == "none":
-        return None
+        return []
     if cell:
-        n = [float(v) for v in cell.split()]
-        return (n[0] / 2, n[1] / 2, n[3] if len(n) > 3 else 0.0, n[4] if len(n) > 4 else 0.0, n[2])
+        boxes = []
+        for part in cell.split(";"):
+            n = [float(v) for v in part.split()]
+            boxes.append((n[0] / 2, n[1] / 2, n[3] if len(n) > 3 else 0.0, n[4] if len(n) > 4 else 0.0, n[2]))
+        return boxes
     (x0, x1), (y0, y1), (z0, z1) = model_extents(os.path.join(REPO, "media", "models", folder, row["model"] + ".md3"))
     if size is None:
-        return ((x1 - x0) / 2, (z1 - z0) / 2, (x1 + x0) / 2, (z1 + z0) / 2, max(0.0, y1))
+        return [((x1 - x0) / 2, (z1 - z0) / 2, (x1 + x0) / 2, (z1 + z0) / 2, max(0.0, y1))]
     k = size / max(x1 - x0, y1 - y0, z1 - z0)
-    return ((x1 - x0) / 2 * k, (z1 - z0) / 2 * k, 0.0, 0.0, (y1 - y0) * k)
+    return [((x1 - x0) / 2 * k, (z1 - z0) / 2 * k, 0.0, 0.0, (y1 - y0) * k)]
 
 
 def box_corners(x, z, yaw, box):
@@ -160,21 +164,19 @@ def placed_boxes(info):
 
     for name, x, z, yaw in info["decor"]:
         if name in decor:
-            box = cached(("decor", name), lambda: box_of(decor[name], "decor"))
-            if box:
+            for box in cached(("decor", name), lambda: box_of(decor[name], "decor")):
                 out.append((box_corners(x, z, yaw, box), box_kind(box[4])))
     for name, x, z, count, radius, line in info["monsters"]:
         row = monsters.get(name)
         if not row:
             continue
-        box = cached(("monster", name), lambda: box_of(row, "monsters", float(row.get("size") or 1)))
-        if not box:
-            continue
+        boxes = cached(("monster", name), lambda: box_of(row, "monsters", float(row.get("size") or 1)))
         for i in range(count):
             r = 0.0 if count == 1 else radius * math.sqrt((i + 0.5) / count)
             a = GOLDEN_ANGLE * i
             yaw = (line * 97 + i * 61) % 360 + float(row.get("facing") or 0)
-            out.append((box_corners(x + r * math.cos(a), z + r * math.sin(a), yaw, box), box_kind(box[4], True)))
+            for box in boxes:
+                out.append((box_corners(x + r * math.cos(a), z + r * math.sin(a), yaw, box), box_kind(box[4], True)))
     return out
 
 

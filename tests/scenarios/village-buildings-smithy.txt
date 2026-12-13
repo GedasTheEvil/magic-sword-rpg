@@ -1,0 +1,15 @@
+# Plan village-buildings: the smithy's front is open: the party walks in under its roof (its walls and forge block,
+# not its front), and its door (the test region's smithy_test, on the front's middle) opens the building screen.
+map test-region
+at 240 242
+face 0
+wait 3
+shot smithy
+use
+wait 2
+expect screen == building
+key Escape
+wait 2
+walk forward 4
+expect z < 238.5
+expect screen == game

@@ -1,13 +1,13 @@
 # The first region: a village at a forest edge
 
-Status: draft 2026-12-13, size M, needs first: [village-buildings](village-buildings.feature.draft.opus.md), [forest-flora](solved/forest-flora.feature.md).
+Status: draft 2026-12-13, size M, needs first: [village-buildings](village-buildings.feature.md), [forest-flora](solved/forest-flora.feature.md).
 
 ## Idea
 
 The first playable region ([design.md](../design.md#first-map), [game-lore.md](../game-lore.md#the-first-village-proposal)):
 a small village at a forest's edge, where the new game starts. This plan builds the map only: terrain, placing the
 buildings and decor, doors, the rats standing; the models are their own drafts:
-[village-buildings](village-buildings.feature.draft.opus.md), [forest-flora](solved/forest-flora.feature.md).
+[village-buildings](village-buildings.feature.md), [forest-flora](solved/forest-flora.feature.md).
 What happens in it comes in drafts that need this one: [bat-cave](bat-cave.feature.draft.opus.md),
 [foraging](foraging.feature.draft.opus.md), [village-npcs](village-npcs.feature.draft.opus.md),
 [village-shops](village-shops.feature.draft.opus.md), [village-quests](village-quests.feature.draft.opus.md) (also
@@ -48,8 +48,8 @@ the river **Juodupis** ("black river"), the bog **Raganų raistas** ("the witche
 * **Terrain**: `tools/map/region_gen.py` once with the flats, lake, river, roads above; then `tools/map/terrain.py`
   for the hill fort, the bog's hollow, the fields. New surfaces with textures, normal maps and footstep sounds:
   `field` (ploughed earth), `forest` (needles and leaves), `moss` (bog). Reuse grass, dirt, sand, road, rock, lakebed.
-* **Models**: from plans village-buildings and forest-flora (placed here, not made). Houses face the yard, the
-  door's spot from village-buildings. The layout and terrain can be made and shown before they land.
+* **Models**: from plans village-buildings and forest-flora (placed here, not made). Houses face the yard; the
+  door's spot: X 0 on the front (+z) face of the decor's first box (decor.tsv's header, plan village-buildings). The layout and terrain can be made and shown before they land.
 * **Doors**: `door X Z screen ID` at each building's door: `elder`, `herb_woman`, `smith`, `tavern`, `granary`, and
   a few dwellings (`house_<n>`). They open today's "Nobody answers the door yet" screen until village-npcs.
 * **Monsters**: rats outside the granary and barns (no interiors; the user, 2026-12-13), `rat` and a

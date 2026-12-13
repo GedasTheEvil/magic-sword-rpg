@@ -99,3 +99,23 @@ decor tree_dead 178 291 yaw 60
 decor reeds 189 292 yaw 0
 decor reeds 187 299 yaw 120
 decor reeds 192 285 yaw 230
+
+# The village buildings (plan village-buildings): a street east of the lake, its ground flattened, the houses, the
+# granary and the barn on its north side facing south, the well, the altar, a haystack and the hill fort's gate
+# between two palisades on its south side; the pier on the lake's east shore, out to the west; the smithy at the
+# smithy_test door, its open front on the door.
+decor smithy 240 237.25
+decor log_house 388 235.5
+decor log_house_small 398 235.85
+decor log_house_shingle 408.5 235.25
+decor log_house_elder 422 234.75
+decor tavern 438 234.5
+decor granary 452 234.6
+decor barn 465 234.3
+decor well_sweep 392 250
+decor altar 402 250
+decor haystack 410 251 yaw 30
+decor palisade_gate 430 252
+decor palisade 422.6 252
+decor palisade 437.4 252
+decor pier 361 290 yaw 270

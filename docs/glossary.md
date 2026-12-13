@@ -59,8 +59,15 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | ground | | what the body moves on: a region's terrain or an indoor map's sectors, both behind one interface | `Ground`, `OutdoorGround`, `IndoorGround` |
 | footing | | the floor the body can stand on at a point: the highest within reach (a step, in the air a hair) with the body's height of room above and not too steep | `Ground::footing`, `Footing` |
 | wall (movement) | | an edge whose far side has no footing for the body (indoors: an edge of the sector the body is in, with no footing past it in a sector that joins it); the body is pushed out of it and slides along | `IndoorGround::pushOut` |
-| collision box | | what a placed decor model or monster blocks: a footprint turned with it and a height; the `box` column of decor.tsv and monsters.tsv (`W D H [X Z]` metres, `none`), else the box round its model's frame 0 (plan object-collision) | `CollisionBox`, `BoxColumn`, `boxOfExtents` |
+| collision box | | what a placed decor model or monster blocks: a footprint turned with it and a height; the `box` column of decor.tsv and monsters.tsv (`W D H [X Z]` metres, several split by `;`, `none`), else the box round its model's frame 0 (plan object-collision; several: plan village-buildings) | `CollisionBox`, `BoxColumn`, `boxOfExtents` |
 | obstacle | | a collision box placed in the world: within the step a floor (stepped onto, landed on), taller a wall; a monster's is never stood on, a dead one's blocks nothing | `Obstacle`, `ObstacleGround` (`world/collision.h`) |
+| village building | Log house, Smithy, Tavern, Granary, Barn | a decor model of the village (plan village-buildings): log walls, thatch or shingles, MM's way (a solid outside, its door on the front opens a building screen, no interior); faces +z, its door at X 0 on the front of its first box | `tools/blender/models/village.py` |
+| klėtis | Granary | the granary: a log storehouse raised on stones, a gallery along its front (decor `granary`) | `village.py` `build_granary` |
+| karčema | Tavern | the village tavern, a long log house with a wide door (decor `tavern`) | `village.py` `build_tavern` |
+| svirtis | Sweep well | a sweep well: a forked post, a long pole on it, a stone on its short end, the bucket on a rod over the well (decor `well_sweep`) | `village.py` `build_well_sweep` |
+| aukuras | Fire altar | the stone fire altar of a sacred grove, a mound of stacked stones with a fire on top (decor `altar`) | `village.py` `build_altar` |
+| prieangis | | a porch with its own small gable roof in front of a door (the elder's house) | `village.py` `build_log_house_elder` |
+| žirgeliai | | the carved horse heads where a roof's wind boards cross above the gable | `village.py` `HORSE`, `gable_roof` |
 | field decor | | the low and tall things of the outdoor region to walk round, step onto or jump over: stump, flat rock, boulder, standing stone, fence | `tools/blender/models/field.py` |
 | wade | | walk in water up to 1 m deep (`WADE_DEPTH`); deeper water stops the party as a shore does | `OutdoorGround::footing` |
 | tread | | what the feet are on, for the footstep sound: a surface kind, or water when wading | `Tread`, `treadOutdoors`, `treadIndoors` |

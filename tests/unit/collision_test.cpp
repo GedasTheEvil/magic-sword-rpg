@@ -152,10 +152,10 @@ TEST_CASE("collision: a tree blocks with its trunk, not its crown") {
 	const std::vector<DecorRow> rows = parseDecor("id\tname\tmodel\tbox\ntree_oak\tOak\ttree_oak\t1.2 1.2 4\n", errors);
 	REQUIRE(errors.empty());
 	REQUIRE(rows.size() == 1);
-	REQUIRE(rows[0].box.box);
+	REQUIRE(rows[0].box.boxes.size() == 1);
 	const Region region = flat();
 	const OutdoorGround outdoor(region);
-	const std::vector<Obstacle> tree = {{*rows[0].box.box, 32.f, 0.f, 30.f, 0.f}};
+	const std::vector<Obstacle> tree = {{rows[0].box.boxes[0], 32.f, 0.f, 30.f, 0.f}};
 	const ObstacleGround ground(outdoor, tree);
 	Body body = standing(ground, 32.f, 36.f);
 	hold(ground, body, north(), 2.f);
@@ -210,19 +210,24 @@ TEST_CASE("collision: the box column") {
 		"id\tname\tmodel\tbox\n"
 		"a\tA\tm\t\n"
 		"b\tB\tm\tnone\n"
-		"c\tC\tm\t1 2 3 0.5 -1\n",
+		"c\tC\tm\t1 2 3 0.5 -1\n"
+		"d\tD\tm\t1 1 4 -2 0; 1 1 4 2 0\n",
 		errors
 	);
 	REQUIRE(errors.empty());
-	REQUIRE(rows.size() == 3);
+	REQUIRE(rows.size() == 4);
 	CHECK(rows[0].box.solid);
-	CHECK(!rows[0].box.box);
+	CHECK(rows[0].box.boxes.empty());
 	CHECK(!rows[1].box.solid);
-	REQUIRE(rows[2].box.box);
-	CHECK(rows[2].box.box->halfZ == doctest::Approx(1.f));
-	CHECK(rows[2].box.box->offZ == doctest::Approx(-1.f));
-	CHECK(rows[2].box.box->height == doctest::Approx(3.f));
-	for (const char* bad : {"1 2", "1 2 3 4", "0 1 1", "1 1 1 0 0 9", "box"}) {
+	REQUIRE(rows[2].box.boxes.size() == 1);
+	CHECK(rows[2].box.boxes[0].halfZ == doctest::Approx(1.f));
+	CHECK(rows[2].box.boxes[0].offZ == doctest::Approx(-1.f));
+	CHECK(rows[2].box.boxes[0].height == doctest::Approx(3.f));
+	// Plan village-buildings: several boxes split by `;` (a gate's two towers).
+	REQUIRE(rows[3].box.boxes.size() == 2);
+	CHECK(rows[3].box.boxes[0].offX == doctest::Approx(-2.f));
+	CHECK(rows[3].box.boxes[1].offX == doctest::Approx(2.f));
+	for (const char* bad : {"1 2", "1 2 3 4", "0 1 1", "1 1 1 0 0 9", "box", "1 1 1;", "1 1 1; 1 2", ";1 1 1"}) {
 		MapErrors e("decor.tsv");
 		parseDecor(std::string("id\tname\tmodel\tbox\nd\tD\tm\t") + bad + "\n", e);
 		CHECK_MESSAGE(e.all().size() == 1, bad);

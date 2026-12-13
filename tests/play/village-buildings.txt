@@ -1,0 +1,5 @@
+# Plan village-buildings: the test region's new street east of the lake, the houses north (ahead), the well, altar,
+# haystack and the gate south (behind); the pier on the lake shore to the south-west, the smithy far west on the road.
+map test-region
+at 405 243
+face 0

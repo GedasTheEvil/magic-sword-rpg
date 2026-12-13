@@ -1,0 +1,11 @@
+# Plan village-buildings: the elder's house and the tavern; the elder's porch floor is a step up (the street at 2.2 m,
+# the porch 0.3 m above it): the party walks up onto it.
+map test-region
+at 422 244.5
+face 345
+wait 3
+shot elder_tavern
+face 0
+wait 1
+walk forward 5
+expect y > 2.4

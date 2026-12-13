@@ -288,23 +288,43 @@ void readFireAt(TsvReader& r, DecorRow& d) {
 		r.error("fire_at", "without a fire");
 }
 
-// The `box` column (BoxColumn): `none`, `W D H` or `W D H X Z` metres, sizes above 0.
-BoxColumn readBox(TsvReader& r) {
-	const std::string text = r.text("box");
-	if (text.empty())
-		return {};
-	if (text == "none")
-		return {false, std::nullopt};
+// One box of the `box` column: `W D H` or `W D H X Z` metres, sizes above 0; none when it is not.
+std::optional<CollisionBox> readOneBox(const std::string& text) {
 	std::istringstream in(text);
 	float w = 0.f, d = 0.f, h = 0.f, x = 0.f, z = 0.f;
 	std::string extra;
 	const bool sizes = static_cast<bool>(in >> w >> d >> h);
 	const bool offset = sizes && static_cast<bool>(in >> x);
-	if (!sizes || (offset && !(in >> z)) || (in >> extra) || w <= 0.f || d <= 0.f || h <= 0.f) {
-		r.error("box", "'" + text + "' is not W D H or W D H X Z (metres, sizes above 0), or none");
+	if (!sizes || (offset && !(in >> z)) || (in >> extra) || w <= 0.f || d <= 0.f || h <= 0.f)
+		return std::nullopt;
+	return CollisionBox{w / 2.f, d / 2.f, x, z, h};
+}
+
+// The `box` column (BoxColumn): `none`, or boxes split by `;`, each `W D H` or `W D H X Z` metres.
+BoxColumn readBox(TsvReader& r) {
+	const std::string text = r.text("box");
+	if (text.empty())
+		return {};
+	if (text == "none")
+		return {false, {}};
+	BoxColumn column;
+	std::istringstream parts(text);
+	for (std::string part; std::getline(parts, part, ';');) {
+		const std::optional<CollisionBox> box = readOneBox(part);
+		if (!box) {
+			r.error(
+				"box",
+				"'" + text + "' is not W D H or W D H X Z (metres, sizes above 0; several split by ;), or none"
+			);
+			return {};
+		}
+		column.boxes.push_back(*box);
+	}
+	if (text.back() == ';') {
+		r.error("box", "'" + text + "' ends with ;");
 		return {};
 	}
-	return {true, CollisionBox{w / 2.f, d / 2.f, x, z, h}};
+	return column;
 }
 
 constexpr TsvColumn TEXTURE_COLUMNS[] = {{"id", true}, {"picture"}, {"surface", true}};

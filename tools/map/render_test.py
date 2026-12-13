@@ -77,15 +77,16 @@ class RenderTest(unittest.TestCase):
 
     def test_boxes(self):
         """Plan object-collision: the boxes from the real tables and models, by what the body does at them."""
-        self.assertEqual(render.box_of(render.read_table("decor")["tree_oak"], "decor"), (0.6, 0.6, 0.0, 0.0, 4.0))
-        self.assertIsNone(render.box_of(render.read_table("decor")["torch"], "decor"))
-        stump = render.box_of(render.read_table("decor")["stump"], "decor")  # round its model
+        self.assertEqual(render.box_of(render.read_table("decor")["tree_oak"], "decor"), [(0.6, 0.6, 0.0, 0.0, 4.0)])
+        self.assertEqual(render.box_of(render.read_table("decor")["torch"], "decor"), [])
+        self.assertEqual(len(render.box_of({"box": "1 1 4 -2 0; 1 1 4 2 0"}, "decor")), 2)  # plan village-buildings
+        [stump] = render.box_of(render.read_table("decor")["stump"], "decor")  # round its model
         self.assertEqual(render.box_kind(stump[4]), "jump")
         self.assertEqual(render.box_kind(0.4), "step")
         self.assertEqual(render.box_kind(0.4, monster=True), "jump")
         self.assertEqual(render.box_kind(2.0), "block")
         rat = render.read_table("monsters")["rat"]
-        box = render.box_of(rat, "monsters", float(rat["size"]))
+        [box] = render.box_of(rat, "monsters", float(rat["size"]))
         self.assertAlmostEqual(max(2 * box[0], 2 * box[1], box[4]), 1.2, places=3)  # its largest dimension: its size
         corners = render.box_corners(10.0, 10.0, 90.0, (1.0, 0.5, 0.0, 0.0, 1.0))  # turned a quarter: x along z
         xs, zs = [c[0] for c in corners], [c[1] for c in corners]

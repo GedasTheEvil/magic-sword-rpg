@@ -24,28 +24,27 @@
 
 namespace {
 
-// What blocks the party: the decor row's box, else the box round its model's frame 0 (as the game's addObstacle).
-std::optional<Obstacle> obstacleOf(const DecorRow& row, float x, float y, float z, float yawDeg) {
+// What blocks the party: the decor row's boxes, else the box round its model's frame 0 (as the game's addObstacle).
+std::vector<Obstacle> obstaclesOf(const DecorRow& row, float x, float y, float z, float yawDeg) {
+	std::vector<Obstacle> out;
 	if (!row.box.solid)
-		return std::nullopt;
-	CollisionBox box;
-	if (row.box.box)
-		box = *row.box.box;
-	else {
-		static std::map<std::string, std::optional<CollisionBox>> models;
-		auto [it, added] = models.try_emplace(row.model);
-		if (added) {
-			Md3Mesh mesh;
-			if (mesh.Load((MEDIA_DIR "models/decor/" + row.model + ".md3").c_str())) {
-				const XZBox foot = mesh.Footprint(0);
-				it->second = boxOfExtents(foot.minX, foot.maxX, foot.minZ, foot.maxZ, mesh.YRange(0).second, 1.f);
-			}
+		return out;
+	for (const CollisionBox& box : row.box.boxes)
+		out.push_back(Obstacle{box, x, y, z, yawDeg, true, true});
+	if (!row.box.boxes.empty())
+		return out;
+	static std::map<std::string, std::optional<CollisionBox>> models;
+	auto [it, added] = models.try_emplace(row.model);
+	if (added) {
+		Md3Mesh mesh;
+		if (mesh.Load((MEDIA_DIR "models/decor/" + row.model + ".md3").c_str())) {
+			const XZBox foot = mesh.Footprint(0);
+			it->second = boxOfExtents(foot.minX, foot.maxX, foot.minZ, foot.maxZ, mesh.YRange(0).second, 1.f);
 		}
-		if (!it->second)
-			return std::nullopt; // tablecheck reports the missing model
-		box = *it->second;
 	}
-	return Obstacle{box, x, y, z, yawDeg, true, true};
+	if (it->second) // else tablecheck reports the missing model
+		out.push_back(Obstacle{*it->second, x, y, z, yawDeg, true, true});
+	return out;
 }
 
 void addDecor(
@@ -61,8 +60,8 @@ void addDecor(
 	const DecorRow* row = tables.decorRow(id);
 	if (row == nullptr)
 		return; // the loader reported it
-	if (const std::optional<Obstacle> o = obstacleOf(*row, x, y, z, yaw))
-		map.obstacles.push_back(*o);
+	for (const Obstacle& o : obstaclesOf(*row, x, y, z, yaw))
+		map.obstacles.push_back(o);
 	if (const std::optional<Flame> f = flameOf(*row, x, y, z, yaw, line))
 		map.lights.push_back({f->x, f->y + FLAME_LIGHT_LIFT, f->z, lightOf(f->kind).radius});
 }

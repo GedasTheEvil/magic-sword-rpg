@@ -1,0 +1,9 @@
+# Plan village-buildings: a log house's walls block (its box 6.5 x 5 m: the front at z 238): walking north straight
+# at its door, the party stops at the wall (design.md, Blocking).
+map test-region
+at 388 243
+face 0
+wait 3
+hold W 3s
+expect z > 238.2
+expect z < 239

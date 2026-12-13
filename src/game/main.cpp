@@ -201,15 +201,15 @@ using World = std::variant<Outdoors, Indoors>;
 void addObstacle(std::vector<Obstacle>& obstacles, const BoxColumn& column, const Standing& s, bool monster = false) {
 	if (!column.solid)
 		return;
-	CollisionBox box;
-	if (column.box)
-		box = *column.box;
-	else {
+	for (const CollisionBox& box : column.boxes)
+		obstacles.push_back({box, s.x, s.y, s.z, s.yawDeg, true, !monster});
+	if (column.boxes.empty()) {
 		const AnimatedModel& model = *s.shared->model;
 		const XZBox foot = model.Footprint(0);
-		box = boxOfExtents(foot.minX, foot.maxX, foot.minZ, foot.maxZ, model.YRange(0).second, s.scale);
+		const CollisionBox box =
+			boxOfExtents(foot.minX, foot.maxX, foot.minZ, foot.maxZ, model.YRange(0).second, s.scale);
+		obstacles.push_back({box, s.x, s.y, s.z, s.yawDeg, true, !monster});
 	}
-	obstacles.push_back({box, s.x, s.y, s.z, s.yawDeg, true, !monster});
 }
 
 // The region's decor and monsters on its ground, as their table rows draw them (plan data-tables). A group of

@@ -67,10 +67,11 @@ constexpr int TIERS = 3; // MM's families of three: base, stronger, strongest
 
 // The `box` column of the monster and decor tables (plan object-collision): `W D H` metres (width along the model's
 // x, depth along its z, height up from its origin), `W D H X Z` with its middle off the origin, `none` for a thing
-// that blocks nothing; empty: the box round the model's frame 0.
+// that blocks nothing; empty: the box round the model's frame 0. Several boxes split by `;` (plan village-buildings:
+// a gate's two towers with the way open between them).
 struct BoxColumn {
 	bool solid = true;
-	std::optional<CollisionBox> box; // none: from the model
+	std::vector<CollisionBox> boxes; // empty: the one from the model
 };
 
 struct MonsterRow {

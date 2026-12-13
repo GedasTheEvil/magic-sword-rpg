@@ -1,0 +1,12 @@
+# Plan village-buildings: the granary and the barn (shot); the granary's gallery blocks (its box takes the gallery in:
+# the front at z 238).
+map test-region
+at 452 246
+face 350
+wait 3
+shot granary_barn
+face 0
+wait 1
+hold W 3s
+expect z > 238.2
+expect z < 239

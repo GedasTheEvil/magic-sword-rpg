@@ -2,6 +2,7 @@
 // enchantments, the shipped tables and the files they name, and region.map's ids against them.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/world/body.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
@@ -218,13 +219,45 @@ TEST_CASE("the shipped tables load, and every file they name exists") {
 		REQUIRE(row != nullptr);
 		CHECK(row->box.solid);
 	}
-	CHECK(tables->decorRow("tree_oak_old")->box.box->halfX == doctest::Approx(1.2f));
-	CHECK(tables->decorRow("bush_hazel")->box.box->height < 1.f);
+	CHECK(tables->decorRow("tree_oak_old")->box.boxes.at(0).halfX == doctest::Approx(1.2f));
+	CHECK(tables->decorRow("bush_hazel")->box.boxes.at(0).height < 1.f);
 	for (const char* id : {"reeds", "fern"}) {
 		CAPTURE(id);
 		REQUIRE(tables->decorRow(id) != nullptr);
 		CHECK_FALSE(tables->decorRow(id)->box.solid);
 	}
+	// Plan village-buildings: the buildings block, their first box too tall to jump; the forge's and the altar's fires;
+	// the pier's deck and the elder's porch floor a step up; the gate's way between its towers free.
+	for (const char* id :
+		 {"log_house",
+		  "log_house_small",
+		  "log_house_shingle",
+		  "log_house_elder",
+		  "smithy",
+		  "tavern",
+		  "granary",
+		  "barn",
+		  "palisade",
+		  "palisade_gate",
+		  "altar"}) {
+		CAPTURE(id);
+		const DecorRow* row = tables->decorRow(id);
+		REQUIRE(row != nullptr);
+		REQUIRE_FALSE(row->box.boxes.empty());
+		CHECK(row->box.boxes[0].height > BodyTuning::JUMP_UP);
+	}
+	CHECK(tables->decorRow("smithy")->fire == FlameKind::Brazier);
+	CHECK(tables->decorRow("altar")->fire == FlameKind::Brazier);
+	CHECK(tables->decorRow("pier")->box.boxes.at(0).height <= BodyTuning::STEP);
+	CHECK(tables->decorRow("log_house_elder")->box.boxes.at(1).height <= BodyTuning::STEP);
+	const std::vector<CollisionBox>& gate = tables->decorRow("palisade_gate")->box.boxes;
+	float gapLeft = -100.f, gapRight = 100.f; // the free way round X 0
+	for (const CollisionBox& b : gate)
+		if (b.offX < 0.f)
+			gapLeft = std::max(gapLeft, b.offX + b.halfX);
+		else
+			gapRight = std::min(gapRight, b.offX - b.halfX);
+	CHECK(gapRight - gapLeft > 3.f);
 	for (int k = 0; k < ITEM_KINDS; k++)
 		CHECK_MESSAGE(
 			std::ranges::any_of(tables->items, [k](const ItemRow& i) { return std::to_underlying(i.kind) == k; }),
