@@ -47,6 +47,12 @@ name):
   later.
 * A small indoor map (a cellar or a cave) for the bats.
 
+The user, 2026-12-13 (plan village-map): buildings MM's way, solid exteriors whose door opens a building screen, no
+walk-in interiors. Around the village: a lake or river, fields and barns, a hill fort, a sacred grove, and a larger
+forest with a small bog inside. The new game starts in the village. The map comes first; its people, trade, foraging,
+the bat cave and the quests are drafts that need it (bat-cave, foraging, village-npcs, village-shops, village-quests;
+the quests also monster-combat).
+
 ## Alchemy
 
 Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, not only quest items: alchemy turns them
