@@ -45,7 +45,8 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Region first draft (seeded hills, flat spots, lakes, rivers, roads, surfaces by height and slope) | `tools/map/region_gen.py` |
 | Terrain edits of a region's PNGs (raise, lower, flatten, smooth, paint) | `tools/map/terrain.py` |
 | Test region | `content/maps/test-region/` |
-| Trees (decor models) | `tools/blender/models/trees.py`, `media/models/decor/` |
+| Trees (decor models): oak, pine | `tools/blender/models/trees.py`, `media/models/decor/` |
+| Forest and bog flora: old oak, birch, spruce, linden, dead tree, reeds, hazel, fern | `tools/blender/models/flora.py`, `media/models/decor/`, `content/tables/decor.tsv` |
 | MD3 loading, normalization (`Centrify`), frames | `model/md3_mesh.*` |
 | Animation clips, their files and playback (`ModelState`, `ClipFiles`, `AdvancePlayback`, `BlendOf`) | `model/model_info.*` |
 | Drawing a model (`AnimatedModel`: load, compile to a vertex array, show a frame blend) | `render/animated_model.*` |

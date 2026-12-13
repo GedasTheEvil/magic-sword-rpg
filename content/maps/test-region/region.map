@@ -80,3 +80,22 @@ decor tree_oak 277.8 25.4 yaw 222
 decor tree_oak 292.6 29.4 yaw 332
 decor tree_oak 317.1 48.2 yaw 357
 decor tree_oak 185.7 352.3 yaw 49
+
+# The forest flora (plan forest-flora): a grove south of the road east of the start, reeds and a dead tree on the
+# lake's west shore.
+decor tree_oak_old 115 287 yaw 40
+decor tree_linden 86 288 yaw 200
+decor tree_birch 95 272 yaw 10
+decor tree_birch 100 279 yaw 130
+decor tree_birch 105 270 yaw 250
+decor tree_spruce 142 268 yaw 70
+decor tree_spruce 147 279 yaw 300
+decor bush_hazel 108 276 yaw 20
+decor bush_hazel 124 298 yaw 160
+decor fern 101 285 yaw 0
+decor fern 111 294 yaw 100
+decor fern 127 281 yaw 220
+decor tree_dead 178 291 yaw 60
+decor reeds 189 292 yaw 0
+decor reeds 187 299 yaw 120
+decor reeds 192 285 yaw 230

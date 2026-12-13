@@ -1,0 +1,16 @@
+# Plan forest-flora: the new trees and plants of the grove in the test region (shots).
+map test-region
+at 98 258
+face 180
+wait 3
+shot grove
+look 25
+wait 1
+shot grove_up
+look 0
+face 225
+wait 1
+shot spruces
+face 155
+wait 1
+shot linden

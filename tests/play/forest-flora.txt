@@ -1,0 +1,5 @@
+# Plan forest-flora: in the test region's new grove, south of the road east of the start; the lake's west shore
+# (reeds, the dead tree) to the south-east.
+map test-region
+at 98 258
+face 180

@@ -1,0 +1,10 @@
+# Plan forest-flora: the old oak's trunk blocks: walking south straight at it, the party slides round its 2.4 m box
+# (design.md, Blocking), never through it.
+map test-region
+at 115 278
+face 180
+wait 3
+shot oak_old
+hold W 3s
+expect z > 284
+expect x < 113.8

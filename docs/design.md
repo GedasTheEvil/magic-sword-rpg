@@ -140,7 +140,7 @@ are their own plans.
 
 Blocking (the user, 2026-12-11): trees, decor and living monsters block the party, which goes around them. Each has
 a collision box (footprint and height, turned with the object); the party steps onto a box within its step, jumps over
-one its jump clears, and is stopped by a taller one (plan object-collision). A tree blocks with its trunk only. A
+one its jump clears, and is stopped by a taller one (plan object-collision). A tree blocks with its trunk only (the spruce with its low boughs' middle; reeds and ferns block nothing, the hazel bush only low, plan forest-flora). A
 monster is never stood on: it blocks a walk however low it is, a low one is jumped over; a dead one blocks nothing.
 
 ## UI

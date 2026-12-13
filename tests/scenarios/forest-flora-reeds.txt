@@ -1,0 +1,8 @@
+# Plan forest-flora: reeds and the dead tree on the lake's west shore; the reeds are walked through.
+map test-region
+at 168 292
+face 270
+wait 3
+shot reeds
+walk forward 22
+expect x > 189.5

@@ -7,10 +7,20 @@
 # box (plan object-collision): what blocks the party, `W D H` metres (width along the model's x, depth along its z,
 # height up from its origin), `W D H X Z` with its middle off the origin, `none` for nothing; empty: the box round the
 # model (the field decor, tools/blender/models/field.py: stump, rocks, fence). A tree blocks with its trunk only: its
-# crown starts above the party's 1.8 m. A wall torch: the wall blocks.
+# crown starts above the party's 1.8 m; the spruce with its low boughs' middle. Reeds and the fern: none, walked
+# through; the hazel: its stems, low enough to jump over (plan forest-flora, tools/blender/models/flora.py). A wall
+# torch: the wall blocks.
 id	name	model	texture	fire	fire_at	box
 tree_oak	Oak	tree_oak				1.2 1.2 4
 tree_pine	Pine	tree_pine				0.7 0.7 5
+tree_oak_old	Old oak	tree_oak_old				2.4 2.4 4
+tree_birch	Birch	tree_birch				0.5 0.5 5
+tree_spruce	Spruce	tree_spruce				1.6 1.6 5
+tree_linden	Linden	tree_linden				1.0 1.0 4
+tree_dead	Dead tree	tree_dead				0.8 0.8 4
+reeds	Reeds	reeds				none
+bush_hazel	Hazel	bush_hazel				1.0 1.0 0.9
+fern	Fern	fern				none
 torch	Torch	torch		torch	0 1.7 0.245	none
 brazier	Brazier	brazier		brazier	0 0.55 0.4	
 stump	Stump	stump				

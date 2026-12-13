@@ -167,6 +167,7 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `props.py` | gateway, ankh, question mark, spikes, teleporter | static props in tile units |
 | `decor.py` | corridor and water decorations, broken statues, torch, coffins, the shrines of the gods (`naos` and a statue per god: Isis, Montu, Ptah, Amun, Serket), the Stargate (ring, track, lit chevron) and its dial device | static, tile units, lighting baked in (the lit chevron unlit) |
 | `trees.py` | outdoor trees: oak (`tree_oak`), pine (`tree_pine`) in `decor/` | static decor in metres at file scale (not normalized), origin at the trunk base; noise-displaced crown blobs, a revolved jagged tier per bough layer; noise node materials in object space |
+| `flora.py` | forest and bog flora (plan forest-flora): old oak, birch, spruce, linden, dead tree (`tree_*`), `reeds`, `bush_hazel`, `fern` in `decor/` | `trees.py`'s technique and helpers; noise pushed through the trunk (`gnarl`), flat ribbon tubes for blades and fronds, a height factor in the materials (birch foot, moss, dry reed tips) |
 | `ladder.py` | ladder pieces | stackable pieces in tile units |
 | `mechanism.py` | key, gate, lever, rock, crack, dart trap (pressure plate, dart holes), wall spikes and their slots, fire vent, sun disc, mirror (stand, mirror, pointer), ring platform, its housing and ring | static, one texture per lock colour |
 
