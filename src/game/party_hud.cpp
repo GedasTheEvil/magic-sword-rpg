@@ -17,7 +17,7 @@ constexpr float MINIMAP_METRES = 48.f; // across: a few dozen metres around the 
 constexpr int MINIMAP_CELLS = 32;
 
 // The minimap's colour of a tone (MapTone's order).
-constexpr std::array<Color, 8> TONE_COLOURS = {{
+constexpr std::array<Color, 11> TONE_COLOURS = {{
 	{0.20f, 0.17f, 0.14f}, // none: off the map
 	{0.42f, 0.58f, 0.28f}, // grass
 	{0.53f, 0.41f, 0.26f}, // dirt
@@ -25,6 +25,9 @@ constexpr std::array<Color, 8> TONE_COLOURS = {{
 	{0.68f, 0.62f, 0.51f}, // road
 	{0.52f, 0.51f, 0.49f}, // rock
 	{0.46f, 0.41f, 0.32f}, // lakebed
+	{0.47f, 0.35f, 0.22f}, // field
+	{0.33f, 0.30f, 0.18f}, // forest
+	{0.38f, 0.46f, 0.20f}, // moss
 	{0.24f, 0.44f, 0.68f}, // water
 }};
 constexpr Color DECOR_DOT = {0.16f, 0.30f, 0.12f};

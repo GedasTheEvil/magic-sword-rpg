@@ -1,0 +1,9 @@
+# Plan village-map: the new game starts at Laumkiemis's south entrance, looking north into the yard (no `map` line:
+# the game's default map is Pagirys).
+wait 3
+expect map == pagirys
+expect z > 315
+expect yaw < 1
+shot start
+walk forward 6
+expect z < 310.5

@@ -14,7 +14,8 @@
 //   SCRIPT.txt       runs a scenario script headless on the virtual clock, exits with its result; --play SCRIPT runs
 //                    its setup only, then you play (plan scenario-runner, src/game/scenario.h, docs/testing.md)
 //   --quick          no creation screen: the default party
-//   --map DIR        the map to show (default content/maps/test-region): a region (DIR/region.map) or an indoor map
+//   --map DIR        the map to show (default content/maps/pagirys, the first region; plan village-map): a region
+//   (DIR/region.map) or an indoor map
 //                    (DIR/indoor.map); its errors are printed and the game ends
 // The tables (content/tables, plan data-tables) load first: on any error in them the game prints them all and ends.
 //   --at X Z         where to stand, metres from the north-west corner (default: the region's `start` line, the indoor
@@ -115,6 +116,7 @@ namespace {
 
 constexpr double Z_NEAR = 0.1;
 constexpr double Z_FAR = 1000.0;
+constexpr float BEHIND_MARGIN = 12.f; // metres: a model this far behind the eye's plane still reaches into the view
 constexpr float MOUSE_DEG_PER_PIXEL = 0.15f;
 constexpr float EYE_CATCH_UP = 3.f; // metres a second: the eye after a step up
 constexpr float SOFT_LANDING = 0.4f; // a fall this high sounds as a landing
@@ -353,7 +355,15 @@ void DrawScene(
 		outdoors->view->draw();
 	}
 	Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
+	// Behind the eye's plane by more than the largest model's reach: not drawn (plan village-map: the forest's many
+	// trees). Animations still advance.
+	const float yaw = cam.yawDeg * std::numbers::pi_v<float> / 180.f;
+	const float aheadX = -std::sin(yaw), aheadZ = -std::cos(yaw);
 	for (Standing& s : standing) {
+		if ((s.x - cam.body.x) * aheadX + (s.z - cam.body.z) * aheadZ < -BEHIND_MARGIN) {
+			s.shared->model->Advance(s.playback);
+			continue;
+		}
 		gMv.push();
 		gMv.translate(s.x, s.y, s.z);
 		gMv.rotate(s.yawDeg, 0.f, 1.f, 0.f);
@@ -473,7 +483,7 @@ bool WriteShot(const std::string& path, int width, int height) {
 
 // The command line; false (with the error printed) on a bad one.
 struct Options {
-	std::string map = CONTENT_DIR "maps/test-region";
+	std::string map = CONTENT_DIR "maps/pagirys";
 	std::optional<float> atX, atZ, yawDeg;
 	float pitchDeg = 0.f;
 	std::string entrance;

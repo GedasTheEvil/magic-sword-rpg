@@ -2,6 +2,7 @@
 // surface lookups.
 #include "../../external/doctest/doctest.h"
 #include "../../src/world/map_lines.h"
+#include "../../src/world/minimap.h"
 #include "../../src/world/png_grid.h"
 #include "../../src/world/region.h"
 #include <string>
@@ -253,4 +254,30 @@ TEST_CASE("the test region loads") {
 	std::vector<std::string> none;
 	CHECK_FALSE(loadRegion("content/maps/no-such-region", *tables, none).has_value());
 	CHECK(none == std::vector<std::string>{"cannot read content/maps/no-such-region/region.map"});
+}
+
+TEST_CASE("the surface kinds of plan village-map: field, forest, moss by name, each with its own minimap tone") {
+	CHECK(surfaceKindNamed("field") == SurfaceKind::Field);
+	CHECK(surfaceKindNamed("forest") == SurfaceKind::Forest);
+	CHECK(surfaceKindNamed("moss") == SurfaceKind::Moss);
+	CHECK_FALSE(surfaceKindNamed("bog").has_value());
+	CHECK(toneOf(SurfaceKind::Field) == MapTone::Field);
+	CHECK(toneOf(SurfaceKind::Moss) == MapTone::Moss);
+	CHECK(static_cast<int>(MapTone::Water) == SURFACE_KINDS + 1); // after every kind's tone
+}
+
+TEST_CASE("Pagirys (plan village-map) loads: the start in the village, its doors, the rats") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	const std::optional<Region> region = loadRegion("content/maps/pagirys", *tables, errors);
+	REQUIRE(region.has_value());
+	CHECK(errors.empty());
+	REQUIRE(region->text.start.has_value());
+	CHECK(region->text.start->x == 230.f);
+	CHECK(region->text.start->z == 316.f);
+	CHECK(region->text.doors.size() == 8);
+	CHECK(region->surfaceAt(130.f, 230.f) == SurfaceKind::Field);
+	CHECK(region->surfaceAt(450.f, 300.f) == SurfaceKind::Forest);
+	CHECK(region->surfaceAt(400.f, 168.f) != SurfaceKind::Grass); // the bog: moss or a pool's bed
 }

@@ -1,0 +1,7 @@
+# Plan village-map: a shot of Pagirys for the user: granary.
+map pagirys
+at 205 284
+face 60
+look 0
+wait 3
+shot granary

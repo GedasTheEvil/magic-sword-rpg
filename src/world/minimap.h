@@ -11,7 +11,7 @@
 // into cells; each cell a tone the bar colours. Outdoors the region's surface (water where the ground is under the
 // water height); indoors the floor of the sector the party could stand in there, its texture's surface.
 
-enum class MapTone : std::uint8_t { None, Grass, Dirt, Sand, Road, Rock, Lakebed, Water };
+enum class MapTone : std::uint8_t { None, Grass, Dirt, Sand, Road, Rock, Lakebed, Field, Forest, Moss, Water };
 
 // The tone of a surface kind (SurfaceKind's order, after None).
 [[nodiscard]] constexpr MapTone toneOf(SurfaceKind kind) { return static_cast<MapTone>(static_cast<int>(kind) + 1); }

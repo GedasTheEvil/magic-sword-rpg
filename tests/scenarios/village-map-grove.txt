@@ -1,0 +1,7 @@
+# Plan village-map: a shot of Pagirys for the user: grove.
+map pagirys
+at 274 312
+face 285
+look 0
+wait 3
+shot grove

@@ -1,0 +1,7 @@
+# Plan village-map: a shot of Pagirys for the user: fort-gate.
+map pagirys
+at 140 168
+face 22
+look 8
+wait 3
+shot fort-gate

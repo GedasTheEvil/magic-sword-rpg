@@ -1,0 +1,7 @@
+# Plan village-map: a shot of Pagirys for the user: pier.
+map pagirys
+at 222 336
+face 140
+look -5
+wait 3
+shot pier

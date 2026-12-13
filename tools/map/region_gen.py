@@ -34,8 +34,8 @@ from render import CELL_METRES, REPO  # noqa: E402
 from terrain import box_blur, falloff, save_heights, save_surfaces, surface_palette  # noqa: E402
 
 MAX_CELLS = 256  # MAX_REGION_CELLS, src/world/region.h
-KINDS = ("grass", "dirt", "sand", "road", "rock", "lakebed")  # SURFACE_NAMES, src/world/surface.h: index = kind
-GRASS, DIRT, SAND, ROAD, ROCK, LAKEBED = range(len(KINDS))
+KINDS = ("grass", "dirt", "sand", "road", "rock", "lakebed", "field", "forest", "moss")  # SURFACE_NAMES, src/world/surface.h: index = kind
+GRASS, DIRT, SAND, ROAD, ROCK, LAKEBED, FIELD, FOREST, MOSS = range(len(KINDS))
 HEIGHT_SCALE = 0.01  # metres per grey step: 1 cm
 HEIGHT_BASE = -20.0  # the height of grey 0: the grey range spans -20 m to 635 m
 WATER = 0.0

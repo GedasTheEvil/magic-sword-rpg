@@ -1,6 +1,6 @@
 # Foraging: mushrooms, berries and herbs picked in the region
 
-Status: draft 2026-12-13, size M, needs first: [village-map](village-map.feature.draft.opus.md).
+Status: draft 2026-12-13, size M, needs first: [village-map](village-map.feature.md).
 
 ## Idea
 

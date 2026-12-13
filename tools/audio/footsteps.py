@@ -2,7 +2,7 @@
 and the right foot, played in turn), and a wading step for shallow water.
 
     python3 tools/audio/footsteps.py [out_dir]      (default: media/sounds/, writes steps/<kind>_<1|2>.wav for
-                                                     grass, dirt, sand, road, rock and water)
+                                                     grass, dirt, sand, road, rock, water, field, forest, moss)
 
 Everything is generated (no samples), so this script is the source of the sounds; the helpers are dungeon-crawl's
 (tools/audio/mechanism_sounds.py there). A surface kind without a step of its own (lakebed: under water, the wading
@@ -128,7 +128,36 @@ def water():
     return normalize(slosh + gurgle + drops, -10)
 
 
-SOUNDS = {"grass": grass, "dirt": dirt, "sand": sand, "road": road, "rock": rock, "water": water}
+def field():
+    """Ploughed earth (plan village-map): a soft sinking thud, clods crumbling off the boot."""
+    dur = 0.3
+    t = t_axis(dur)
+    crumble = band(noise(dur), 800, 3500) * env_ad(t, 0.015, 0.07) * 0.35
+    return normalize(heel_toe(dur, 160, 300, 1400, 0.035, 0.05) + crumble + 0.35 * ticks(dur, 10, 1500, 4500, 0.12),
+                     -12)
+
+
+def forest():
+    """The forest floor (plan village-map): needles and dry leaves rustling, now and then a twig snapping."""
+    dur = 0.32
+    t = t_axis(dur)
+    rustle = band(noise(dur), 2000, 8000) * env_ad(t, 0.012, 0.07) * 0.5
+    twig = 0.6 * ticks(dur, 4, 1200, 3500, 0.05)
+    return normalize(heel_toe(dur, 170, 300, 1500, 0.03, 0.05) * 0.5 + rustle + twig + 0.4 * ticks(dur, 18, 3000, 9000,
+                                                                                                     0.14), -12)
+
+
+def moss():
+    """Bog moss (plan village-map): a soft squelch, water pressed out of it."""
+    dur = 0.4
+    t = t_axis(dur)
+    squish = band(noise(dur), 300, 1800) * env_ad(t, 0.02, 0.08)
+    suck = lowpass(noise(dur), 300, 4) * env_ad(t, 0.04, 0.1) * 1.5
+    return normalize(heel_toe(dur, 140, 250, 1000, 0.04, 0.06) * 0.4 + squish + suck, -12)
+
+
+SOUNDS = {"grass": grass, "dirt": dirt, "sand": sand, "road": road, "rock": rock, "water": water, "field": field,
+          "forest": forest, "moss": moss}
 
 
 def main():

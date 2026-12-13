@@ -35,7 +35,7 @@ does the same for one model's frames ([modeling.md](modeling.md#tools)).
 ## Play by hand
 
 `./Play` or `bin/game` from the repo root: the party creation screen (plan party-create; Accept or Enter starts with
-the party made), then the test region (`content/maps/test-region`). Any flag below but `--size`, `--ui-skin`,
+the party made), then the first region, Pagirys (`content/maps/pagirys`, plan village-map). Any flag below but `--size`, `--ui-skin`,
 `--no-sound` and `--frames` skips the screen (the default party), as `--quick` does; `--create` shows it even so (with
 `--shot`: a shot of it). `--map DIR` another region,
 `--at X Z` and `--yaw DEG` a place in it (also with `--shot`), `--use` uses the door in reach or takes a dialog's
@@ -105,7 +105,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 
 | Command | Meaning |
 |---|---|
-| `map NAME\|DIR` | Setup. The map: a folder under `content/maps/` by name, or a path. Default `test-region`. |
+| `map NAME\|DIR` | Setup. The map: a folder under `content/maps/` by name, or a path. Default the game's, `pagirys`. |
 | `at X Z` | Setup. Where to stand, metres from the north-west corner (as `--at`). |
 | `entrance ID` | Setup. Indoors: stand at this entrance. |
 | `party default\|create` | Setup. The default party (the default in a script) or the creation screen first (`screen` is `create` there; `key Return` accepts). |

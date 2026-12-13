@@ -1,6 +1,6 @@
 # The bat cave near the first village
 
-Status: draft 2026-12-13, size M, needs first: [village-map](village-map.feature.draft.opus.md).
+Status: draft 2026-12-13, size M, needs first: [village-map](village-map.feature.md).
 
 ## Idea
 

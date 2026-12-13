@@ -1,0 +1,18 @@
+# Plan village-map: from the yard past the well to the elder's porch; his door opens the building screen.
+map pagirys
+at 236 270
+face 0
+wait 3
+walk forward 10
+expect z < 261
+turn left 90
+walk forward 6
+expect x < 230.6
+turn right 90
+walk forward 2
+expect z < 258.5
+shot elder
+use
+wait 2
+expect screen == building
+shot elder-screen

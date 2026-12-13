@@ -47,6 +47,9 @@ KIND_COLOURS = {
     "road": (176, 146, 104),
     "rock": (138, 138, 134),
     "lakebed": (86, 92, 66),
+    "field": (120, 90, 56),
+    "forest": (84, 76, 46),
+    "moss": (98, 118, 52),
 }
 WATER = np.array([52, 92, 128], np.float32)
 FONT_PATH = os.path.join(REPO, "media", "fonts", "DejaVuSansCondensed-Bold.ttf")

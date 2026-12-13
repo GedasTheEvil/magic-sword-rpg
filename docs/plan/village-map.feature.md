@@ -1,6 +1,6 @@
 # The first region: a village at a forest edge
 
-Status: draft 2026-12-13, size M, needs first: [village-buildings](solved/village-buildings.feature.md), [forest-flora](solved/forest-flora.feature.md).
+Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs first: [village-buildings](solved/village-buildings.feature.md), [forest-flora](solved/forest-flora.feature.md).
 
 ## Idea
 
@@ -23,6 +23,9 @@ The user, 2026-12-13 (check none is a real place's name; if one is, ask): the re
 `content/maps/pagirys/`, `region pagirys`), the village **Laumkiemis**, the lake **Laumežeris** (the laumės' lake),
 the river **Juodupis** ("black river"), the bog **Raganų raistas** ("the witches' bog"), the hill fort
 **Ąžuolkalnis** ("oak hill").
+
+Checked 2026-12-13: Pagirys (two tiny villages), Juodupis (39 streams) and Laumežeris (a 0.6 ha lake) are real
+folk toponyms; the user keeps all the names.
 
 ## Plan
 
@@ -60,6 +63,25 @@ the river **Juodupis** ("black river"), the bog **Raganų raistas** ("the witche
   region; glossary rows for the new terms (klėtis, aukuras, svirtis) if used in code or docs.
 * **Tests**: a scenario walking from `start` into the yard to the elder's door (`expect` the door hint), and `shot`s
   of the yard, the grove, the bog and the hill fort's gate for the user.
+
+## Done (2026-12-13)
+
+* Terrain: `region_gen.py` once (seed 21, hills 20 m), then one-off edits with terrain.py's functions (region.map's
+  header lists them). The user approved the top-down render before the decor.
+* As built, against the proposal: the river runs east of the village (from x 300 on the north edge, south past the
+  grove, west into the lake), so the forest track to the bog crosses it at a ford (bed at -0.35 m). The grove stands
+  on the river meadow south-east of the yard (296, 298), the bog at (400, 168) in a hollow (pools to -0.6 m), the fort
+  at (110, 110), 27 m, its ramp from the south-east. The village yard at 8 m, its houses round it facing it.
+* Surfaces `field`, `forest`, `moss`: `SurfaceKind`, minimap tones, `tools/textures/terrain.py`,
+  `tools/audio/footsteps.py`, render.py's colours.
+* Doors: elder, tavern, smith, house_1..3, herb_woman, granary. Rats: three groups at the granary and barns, two
+  giant ones.
+* `bin/game` starts in Pagirys (`main.cpp`'s default map; the scenario default too).
+* About 1000 trees: models behind the eye's plane are not drawn (`BEHIND_MARGIN`, `DrawScene`). Under software GL
+  (the scenarios) a frame is about 5 times test-region's; on a GPU it should not matter: check the frame rate in play.
+* Tests: unit (the kinds, Pagirys loads), scenarios `village-map*.txt` (the start; the elder's door opens the building
+  screen: the scenarios have no message field, so the screen, not the hint, is checked; shots of the grove, bog, fort
+  gate, granary, pier).
 
 ## Play-test
 

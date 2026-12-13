@@ -40,10 +40,11 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Indoor textures and normal maps (walls, floors, ceilings; textures.tsv) | `tools/textures/surfaces.py`, `media/textures/indoor/`, `content/tables/textures.tsv` |
 | Test dungeon (rooms, corridor, stairs, ramp, gallery over a hall, torches) | `content/maps/test-dungeon/` |
 | Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |
-| Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed) | `tools/textures/terrain.py`, `media/textures/terrain/` |
+| Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed, field, forest, moss) | `tools/textures/terrain.py`, `media/textures/terrain/` |
 | Top-down map picture (regions; indoor maps by floor height, `--from --to`; collision boxes, `--boxes`) | `tools/map/render.py` |
 | Region first draft (seeded hills, flat spots, lakes, rivers, roads, surfaces by height and slope) | `tools/map/region_gen.py` |
 | Terrain edits of a region's PNGs (raise, lower, flatten, smooth, paint) | `tools/map/terrain.py` |
+| First region Pagirys (village Laumkiemis, lake, river, fields, hill fort, grove, forest, bog; the game's default map) | `content/maps/pagirys/`, `game/main.cpp` |
 | Test region | `content/maps/test-region/` |
 | Trees (decor models): oak, pine | `tools/blender/models/trees.py`, `media/models/decor/` |
 | Forest and bog flora: old oak, birch, spruce, linden, dead tree, reeds, hazel, fern | `tools/blender/models/flora.py`, `media/models/decor/`, `content/tables/decor.tsv` |

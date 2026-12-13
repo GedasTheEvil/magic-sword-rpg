@@ -243,7 +243,79 @@ def lakebed():
     return finish(col, h, 1.6)
 
 
-TEXTURES = [("grass", grass), ("dirt", dirt), ("sand", sand), ("road", road), ("rock", rock), ("lakebed", lakebed)]
+def field():
+    """Ploughed earth (plan village-map): furrows running east and west, clods along their ridges."""
+    big = noise(701, 1.4)
+    wobble = noise(702, 1.6, sx=0.3)
+    furrows = np.sin(2 * np.pi * 16 * Y / N + 0.8 * wobble)  # 16 furrows a 4 m tile: one every 25 cm
+    clods, _ = stones(703, 160, 2, 6)
+    ridge = smoothstep(-0.2, 0.9, furrows)
+    col = lerp(EARTH * 0.8, EARTH_LIGHT, np.clip(0.35 + 0.35 * ridge + 0.12 * big, 0, 1))
+    col = lerp(col, EARTH_LIGHT * 1.1, 0.4 * clods * ridge)
+    col *= (1 + 0.06 * noise(704, 0.5) + 0.05 * speckle(705, 0.02))[..., None]
+    h = 1.2 * furrows + 0.25 * big + 0.6 * clods
+    return finish(col, h, 2.2)
+
+
+def needles(seed, count, length):
+    """Fallen pine needles: thin straight strokes every way, wrapped; 0..1 coverage and a tone per stroke."""
+    rng = random.Random(seed)
+    img = Image.new("L", (N * 2, N * 2), 0)
+    d = ImageDraw.Draw(img)
+    for _ in range(count):
+        x, y = rng.uniform(0, N), rng.uniform(0, N)
+        a = rng.uniform(0, math.pi)
+        ln = length * rng.uniform(0.6, 1.2)
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N):
+                x0, y0 = (x + ox) * 2, (y + oy) * 2
+                x1, y1 = x0 + math.cos(a) * ln * 2, y0 + math.sin(a) * ln * 2
+                if max(x0, x1) < 0 or min(x0, x1) > N * 2 or max(y0, y1) < 0 or min(y0, y1) > N * 2:
+                    continue
+                d.line([(x0, y0), (x1, y1)], fill=int(rng.uniform(140, 255)), width=2)
+    return np.asarray(img.resize((N, N), Image.LANCZOS), np.float32) / 255
+
+
+LITTER = np.array([0.36, 0.25, 0.14])
+LITTER_LIGHT = np.array([0.55, 0.40, 0.22])
+LEAF = np.array([0.56, 0.38, 0.16])
+MOSS = np.array([0.27, 0.36, 0.14])
+MOSS_LIGHT = np.array([0.42, 0.48, 0.20])
+MOSS_RED = np.array([0.50, 0.30, 0.18])
+
+
+def forest():
+    """The forest floor (plan village-map): dark earth under fallen needles, old leaves and a few moss patches."""
+    big = noise(801, 1.5)
+    mid = noise(802, 0.9)
+    lines = needles(803, 4200, 9)
+    leaves, ids = stones(805, 110, 7, 15)
+    rng = np.random.default_rng(806)
+    tone = rng.uniform(-0.35, 0.1, int(ids.max()) + 1)
+    col = lerp(MUD * 0.8, LITTER, np.clip(0.5 + 0.2 * big + 0.12 * mid, 0, 1))
+    col = lerp(col, LITTER_LIGHT * 1.1, 0.9 * lines)
+    col = lerp(col, LEAF * (1 + tone[ids.astype(int)])[..., None], 0.55 * smoothstep(0.2, 0.7, leaves))
+    col = lerp(col, MOSS, 0.6 * smoothstep(0.8, 1.6, noise(807, 1.3)))
+    col *= (1 + 0.06 * noise(808, 0.5))[..., None]
+    h = 0.5 * big + 0.3 * mid + 0.5 * lines + 0.6 * leaves
+    return finish(col, h, 1.8)
+
+
+def moss():
+    """Bog moss (plan village-map): soft green and rusty cushions, wet dark hollows between them."""
+    big = noise(901, 1.5)
+    cushions = noise(902, 1.4, lo=4)
+    fine = noise(903, 0.6)
+    col = lerp(MOSS, MOSS_LIGHT, np.clip(0.5 + 0.25 * cushions + 0.1 * fine, 0, 1))
+    col = lerp(col, MOSS_RED, 0.55 * smoothstep(0.5, 1.5, noise(904, 1.4)))
+    col = lerp(col, MUD * 0.6, 0.6 * smoothstep(-0.6, -1.4, cushions))
+    col *= (1 + 0.05 * fine + 0.03 * speckle(905, 0.03))[..., None]
+    h = 1.0 * cushions + 0.3 * big + 0.25 * fine
+    return finish(col, h, 1.6, hollows=1.3)
+
+
+TEXTURES = [("grass", grass), ("dirt", dirt), ("sand", sand), ("road", road), ("rock", rock), ("lakebed", lakebed),
+            ("field", field), ("forest", forest), ("moss", moss)]
 
 
 def to_image(a):

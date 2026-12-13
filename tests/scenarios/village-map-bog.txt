@@ -1,0 +1,7 @@
+# Plan village-map: a shot of Pagirys for the user: bog.
+map pagirys
+at 372 166
+face 270
+look -5
+wait 3
+shot bog

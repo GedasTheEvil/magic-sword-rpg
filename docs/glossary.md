@@ -22,8 +22,14 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | heightmap | | a region's 16-bit grey PNG: a height sample per cell corner, metres = base + grey x scale | `Region::heights`, `heightAt` |
 | region draft | | a region's first heightmap, surface map and skeleton region.map, generated once from a seed (flat spots, lakes, rivers, roads); its PNGs are then edited, never generated again (plan map-tools) | `tools/map/region_gen.py`, `tools/map/terrain.py` |
 | surface map | | a region's indexed PNG: a surface kind per cell through the `surface N kind` legend | `Region::surfaces`, `readIndexedPng` |
-| surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed; a region cell's or an indoor texture's (textures.tsv); drives the ground texture and the footsteps | `SurfaceKind`, `SURFACE_NAMES`, `world/surface.h` |
+| surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed, field (ploughed earth), forest (its floor), moss (a bog's); a region cell's or an indoor texture's (textures.tsv); drives the ground texture and the footsteps | `SurfaceKind`, `SURFACE_NAMES`, `world/surface.h` |
 | lakebed | | the surface kind under water | `SurfaceKind::Lakebed` |
+| Pagirys | Pagirys | the first region, where the new game starts (plan village-map): `content/maps/pagirys/`, the game's default map | `main.cpp` (default `--map`) |
+| Laumkiemis | Laumkiemis | the village of Pagirys: log houses round a yard with a sweep well, the elder's, the tavern, the smithy, the herb woman's (plan village-map) | `content/maps/pagirys/region.map` |
+| Laumežeris | Laumežeris | the lake south-west of Laumkiemis, "the laumės' lake"; the pier on its north-east shore | `content/maps/pagirys/region.map` |
+| Juodupis | Juodupis | the river of Pagirys, "black river", from the north edge into Laumežeris; a ford where the forest track crosses it | `content/maps/pagirys/region.map` |
+| Ąžuolkalnis | Ąžuolkalnis | the hill fort north-west of Laumkiemis, "oak hill": a palisade round its flat top, a ramp road; the bat cave's outcrop at its foot | `content/maps/pagirys/region.map` |
+| Raganų raistas | Raganų raistas | the bog in Pagirys's forest, "the witches' bog": moss, pools shallow enough to wade | `content/maps/pagirys/region.map` |
 | placed thing | | what a map places by position: a decor model, a monster group, a door, the start | `PlacedDecor`, `PlacedMonster`, `RegionDoor`, `RegionStart` |
 | decor model | | a static model placed on a map (trees), in metres: a row of `content/tables/decor.tsv` (`tree_oak`), its model in `media/models/decor/` | `DecorRow`, `PlacedDecor` |
 | indoor.map | | an indoor map's text: one keyword a line (`indoor`, `textures`, `ambient`, `sector`, `wall`, `light`, `decor`, `entrance`, `door`, `exit`, `mover`, `switch`), `#` comments, metres; textures and decor name table rows (plan map-indoor) | `parseIndoorText`, `checkIndoor`, `world/indoor.h` |

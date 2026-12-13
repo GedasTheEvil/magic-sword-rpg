@@ -58,7 +58,7 @@ class RegionGenTest(unittest.TestCase):
 
     def test_the_legend_is_the_games_surface_kinds_in_order(self):
         with open(os.path.join(render.REPO, "src", "world", "surface.h")) as f:
-            source = f.read()
+            source = " ".join(f.read().split())  # the list may wrap
         self.assertIn("{" + ", ".join(f'"{k}"' for k in gen.KINDS) + "}", source)
 
     def test_the_same_seed_gives_the_same_region(self):
