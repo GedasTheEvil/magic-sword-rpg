@@ -98,8 +98,11 @@ both for the Herbalist, none for the Warrior).
 
 **Conditions**, several at once, the portrait shows the worst: good, weak, afraid, poisoned, diseased, cursed,
 insane, paralysed, unconscious (health at 0 or below), dead (health at minus endurance or below), stoned. Their
-effects and cures come with the plans that cause them. **Resistances**, one per school as the monsters': a class base,
-gear and spells add.
+effects and cures come with the plans that cause them. **Resistances**, six for a character: fire, air, water, earth,
+poison, body (a class base, gear and spells add); mind, spirit, light and dark have none (the Light path's flat
+percentages: plan light-path-resistances). Monsters keep one per school. **Age**: a starting age per character, shown
+only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour
+and resistances (plan character-stats-page); attack and damage follow MM7's formulas until the combat plan.
 
 **Inventory per character**, MM's way: each carries a grid of its own (the 64-pixel cells of [Items](#items)); items
 move between characters. Gold is one party purse. The default party starts with a few items in its grids

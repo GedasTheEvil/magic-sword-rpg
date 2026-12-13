@@ -83,7 +83,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | portrait | | one of the 8 faces (`PORTRAITS`), tied to no class or sex; a character's is its number, 0 to 7 (plan portraits) | `Character::portrait`, `PORTRAITS`, `tools/portraits.py` |
 | expression | face | a portrait's face: neutral, hurt, afraid, sick, unconscious, dead, stoned; the worst condition's, the hurt face for a moment after a loss of health (plan portraits) | `Expression`, `expressionOf`, `HurtFaces`, `rules/portrait.h` |
 | creation rule | | a new character: a tier 1 class, its bonus points spread over the attributes within their ranges, its two fixed skills and two picked from its list | `creationErrors`, `pointsLeft`, `createCharacter`, `CreationChoice` |
-| resistance | | a character's defence against one magic school, 0 to 200: the class's base, gear and spells add | `Character::resist`, `resist_*` in classes.tsv |
+| resistance | fire, air, water, earth, poison, body | a character's defence against one of six damage kinds, 0 to 200: the class's base, gear and spells add (plan character-stats-page; monsters keep one per magic school) | `Character::resist`, `resist_*` in classes.tsv |
 | casting attribute | | the attribute whose bonus feeds mana: intellect, personality, both (their mean, the Herbalist) or none (the Warrior) | `Casting`, `maxMana` |
 | purse | | the party's gold, one for all four | `Party::gold` |
 | inventory grid | | each character's own grid of 64-pixel cells (14 x 9, MM7's); an item takes the cells of its picture, none overlap | `InventoryGrid`, `moveItem`, `rules/inventory.h` |

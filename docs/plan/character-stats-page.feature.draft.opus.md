@@ -1,18 +1,67 @@
 # Character screen: the Stats page
 
-Status: draft 2026-12-12, size M, needs [inventory-screen](solved/inventory-screen.feature.md) first.
+Status: draft 2026-12-12, size L, needs nothing first.
 
 ## Idea
 
-The Stats button under the character screen's grid (plan inventory-screen's rework, user 2026-12-12), MM7's look:
-the page in place of the grid, the paper doll panel stays.
+The Stats button under the character screen's grid (plan inventory-screen's rework, user 2026-12-12), MM8's look
+([reference](references/mm8-stats-screen.png)): the page in place of the grid, the paper doll panel stays. No luck
+(design.md Party), no Quick Spell (no spells yet), no Awards button.
+
+## Decisions (refine with the user, 2026-12-13)
+
+* **Current / base**, MM's way: worn, identified items' enchantments count from now on (the first effect of
+  enchantments in play). The current number green when above the base, red when below, plain when equal.
+* **Attack and damage**: MM7's formulas, provisional until the combat plan decides hit and damage (the page shows
+  whatever the rule says then).
+* **Age**: shown only, no ageing and no effect yet.
+* **Resistances, six**: fire, air, water, earth, poison, body. Spirit, mind, light and dark have no resistance
+  number (the Light path's flat percentages: plan [light-path-resistances](light-path-resistances.feature.draft.opus.md),
+  later). Monsters keep their nine school resistances (monsters.tsv); which attack hits which character resistance
+  comes with the combat plan.
 
 ## Plan
 
-* Name, class and level, experience; the attributes (base and with bonuses), health, mana, armour class, age;
-  the resistances by school; the condition.
-* The numbers from party-stats' rules (src/rules/character.*), the shared look (ui_draw), a tooltip per row.
+**Rules** (GL-free, `src/rules/character.*`, unit tests each):
+
+* `Resistance` enum and `RESISTANCE_NAMES` (fire, air, water, earth, poison, body); `Character::resist` becomes
+  `std::array<int, RESISTANCES>`. classes.tsv: `resist_spirit`, `resist_mind`, `resist_light`, `resist_dark` go,
+  `resist_poison` comes (empty in every row today); the loader, the validator, `--party-dump` follow.
+* Enchantment effects (`EFFECT_NAMES`, tables.h): drop `luck` (no row uses it), add `resist_poison` and `resist_body`.
+* The gear bonus: per effect, the sum of the worn (doll) items' enchantment amounts, identified items only (an
+  unidentified item's magic does not work, plan unidentified-items). `currentAttribute(tables, c, a)`, the current
+  resistances, max health (`hit_points`) and max mana (`spell_points`) add it. Max health and mana from the current
+  endurance and casting attribute (MM's). Health and mana are clamped to the new max when an item comes off.
+* Armour class: the worn items' armour values + the `armour` enchantments + the current speed's bonus + each worn
+  armour piece's skill level (leather, chain, plate, shield; MM7's Normal rank: +1 a level).
+* Melee attack: the main-hand weapon's attack bonus + the current accuracy's bonus + its skill level; damage: its
+  dice's min to max + the current might's bonus (both hands' weapons when two are held; the fist 1 to 3 without a
+  weapon). Shoot: the bow's (sling's) attack bonus + the accuracy bonus + its skill level; its damage: its dice alone
+  (MM7: no might for bows). No bow: "N/A" for both rows.
+* Age: `Character::age`; party_default.tsv gets an `age` column, a character made on the creation screen starts at
+  the class's `age` in classes.tsv (one number per tier 1 row; the promotions keep it).
+
+**The page** (`src/rules/character_screen.*` layout, the shared look `ui_draw`, [ui.md](../ui.md)):
+
+* The Stats button works and is lit while the page is on; I opens the screen on the page last shown.
+* The header: "Name the Class" left, "Skill points: N" right (N green when above 0).
+* Left column, three panels: the six attributes (current / base); Health, Mana (current / max), Armour class
+  (current / base: base without enchantments); Condition (the worst, coloured by severity).
+* Right column, three panels: Age, Level, Experience (green when enough for the next level; the training hall's
+  rule, party-stats); Attack, Damage, Shoot, Damage; the six resistances (current / base).
+* A tooltip per row (the hover timer, as the grid's items): what the number does and where it comes from ("Might 25
+  / 22: +3 from the Gem ring of Might"); the attribute's bonus; for armour class and attack the sum's parts.
+* A portrait on the party bar shows that character's page; the paper doll stays and still takes items on and off,
+  and the numbers follow at once.
+
+**Tests**: unit tests for the gear bonus (identified only, worn only), armour class, attack and damage, the clamp, the
+tables' new columns; a scenario `tests/scenarios/character-stats-page.txt` (`wear` a ring of Might, `key I`, a click
+on Stats, `shot`); docs: design.md Party already says it, glossary rows (gear bonus, armour class, attack, current
+/ base), Where is X rows.
 
 ## Play-test
 
-* `bin/game`: I, Stats: the selected character's numbers; another portrait shows theirs. 
+* `bin/game --play tests/play/character-stats-page.txt`: I, Stats: the selected character's numbers, as MM8's page
+  without luck.
+* Put on the identified ring of Might: Might shows green current over base; take it off, back to plain.
+* Another portrait shows theirs; hover a row for its tooltip.
