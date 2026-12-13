@@ -81,3 +81,9 @@ Features:
 
 * `character-skills-page`: Character screen: the Skills page
 * `forest-flora`: Forest and bog decor models: old oak, birch, spruce, reeds, dead tree
+
+## 0.13.0 (2026-12-13)
+
+Features:
+
+* `village-buildings`: Village building models: log houses, smithy, tavern, granary, barn, well, altar, pier, palisade

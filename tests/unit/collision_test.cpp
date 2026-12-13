@@ -1,8 +1,11 @@
 // Collision boxes of placed models and monsters (plan object-collision): the party walks round them, steps onto a low
 // one, jumps over one the jump clears and lands on a wide one, and a tall one blocks.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
 #include "../../src/world/collision.h"
+#include "../../src/world/tables.h"
 #include <cmath>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -231,5 +234,75 @@ TEST_CASE("collision: the box column") {
 		MapErrors e("decor.tsv");
 		parseDecor(std::string("id\tname\tmodel\tbox\nd\tD\tm\t") + bad + "\n", e);
 		CHECK_MESSAGE(e.all().size() == 1, bad);
+	}
+}
+
+// Plan village-buildings (its scenarios' checks, parked in tests/scenarios/solved/): the real decor rows placed at
+// (32, 30) on flat ground, not turned (their fronts face south, +z); the party walks north at them from the south.
+namespace {
+
+std::vector<Obstacle> placedRow(const Tables& tables, const char* id, float x, float z) {
+	const DecorRow* row = tables.decorRow(id);
+	REQUIRE(row != nullptr);
+	std::vector<Obstacle> out;
+	for (const CollisionBox& box : row->box.boxes)
+		out.push_back({box, x, 0.f, z, 0.f});
+	return out;
+}
+
+} // namespace
+
+TEST_CASE("collision: the village buildings") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	const Region region = flat();
+	const OutdoorGround outdoor(region);
+	SUBCASE("a log house's wall blocks at its front (z 32.5)") {
+		const std::vector<Obstacle> house = placedRow(*tables, "log_house", 32.f, 30.f);
+		const ObstacleGround ground(outdoor, house);
+		Body body = standing(ground, 32.f, 36.f);
+		hold(ground, body, north(), 3.f);
+		CHECK(body.z == doctest::Approx(32.5f + RADIUS).epsilon(0.001));
+	}
+	SUBCASE("the granary's gallery blocks (its front at z 33.4)") {
+		const std::vector<Obstacle> granary = placedRow(*tables, "granary", 32.f, 30.f);
+		const ObstacleGround ground(outdoor, granary);
+		Body body = standing(ground, 32.f, 37.f);
+		hold(ground, body, north(), 3.f);
+		CHECK(body.z == doctest::Approx(30.67f + 2.725f + RADIUS).epsilon(0.001));
+	}
+	SUBCASE("the smithy's open front lets the party in, up to its back wall") {
+		const std::vector<Obstacle> smithy = placedRow(*tables, "smithy", 32.f, 30.f);
+		const ObstacleGround ground(outdoor, smithy);
+		Body body = standing(ground, 32.f, 36.f);
+		hold(ground, body, north(), 3.f);
+		CHECK(body.z == doctest::Approx(30.f - 2.5f + 0.2f + RADIUS).epsilon(0.001));
+		CHECK(body.feet == doctest::Approx(0.f));
+	}
+	SUBCASE("the elder's porch floor is a step up, the house's front stops the party on it") {
+		const std::vector<Obstacle> elder = placedRow(*tables, "log_house_elder", 32.f, 30.f);
+		const ObstacleGround ground(outdoor, elder);
+		Body body = standing(ground, 32.f, 38.f);
+		hold(ground, body, north(), 3.f);
+		CHECK(body.z == doctest::Approx(30.f + 3.25f + RADIUS).epsilon(0.001));
+		CHECK(body.feet == doctest::Approx(0.3f));
+	}
+	SUBCASE("the pier's deck carries the party") {
+		const std::vector<Obstacle> pier = placedRow(*tables, "pier", 32.f, 20.f);
+		const ObstacleGround ground(outdoor, pier);
+		Body body = standing(ground, 32.f, 30.f);
+		hold(ground, body, north(), 1.2f);
+		CHECK(body.z < 26.f);
+		CHECK(body.grounded);
+		CHECK(body.feet == doctest::Approx(0.35f));
+	}
+	SUBCASE("the way through the gate is free") {
+		const std::vector<Obstacle> gate = placedRow(*tables, "palisade_gate", 32.f, 30.f);
+		const ObstacleGround ground(outdoor, gate);
+		Body body = standing(ground, 32.f, 36.f);
+		hold(ground, body, north(), 3.f);
+		CHECK(body.z < 26.f);
+		CHECK(body.x == doctest::Approx(32.f));
 	}
 }

@@ -1,17 +1,17 @@
 # Village building models: log houses, smithy, tavern, granary, barn, well, altar, pier, palisade
 
-Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs nothing first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs nothing first.
 
 ## Idea
 
-The buildings and man-made decor of Laumkiemis and the hill fort (plan [village-map](village-map.feature.draft.opus.md)
+The buildings and man-made decor of Laumkiemis and the hill fort (plan [village-map](../village-map.feature.draft.opus.md)
 places them). Buildings MM's way (the user, 2026-12-13): solid exteriors, the door opens a building screen, no
 interiors. Old Baltic wooden building: horizontal logs with saddle-notched corners, shingle or thatch roofs, carved
 gable ends (horse heads, žirgeliai).
 
 ## Plan
 
-* Models in Blender 5 Python scripts ([modeling.md](../modeling.md), `tools/blender/models/`), in real metres, with
+* Models in Blender 5 Python scripts ([modeling.md](../../modeling.md), `tools/blender/models/`), in real metres, with
   textures and normal maps (design.md Art: no toon look), each a decor.tsv row with its collision box:
   * `log_house` in two or three sizes or textures (dwellings), `log_house_elder` larger, with a porch.
   * `smithy`: open front, a forge with its fire (`fire`, `fire_at`), an anvil.
