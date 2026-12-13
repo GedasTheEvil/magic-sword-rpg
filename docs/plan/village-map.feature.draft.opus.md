@@ -19,15 +19,10 @@ forest with a small bog inside.
 
 ## Names
 
-The user, 2026-12-13: the region is **Pagirys** (directory `content/maps/pagirys/`, `region pagirys`), the village
-**Laumkiemis**. The rest are proposals (invented, Lithuanian in sound; check none is a real place's name):
-
-| What | Proposals |
-|---|---|
-| Lake | Laumežeris (the laumės' lake) |
-| River | Juodupis ("black river") |
-| Bog | Raganų raistas ("the witches' bog") |
-| Hill fort | Ąžuolkalnis ("oak hill") |
+The user, 2026-12-13 (check none is a real place's name; if one is, ask): the region **Pagirys** (directory
+`content/maps/pagirys/`, `region pagirys`), the village **Laumkiemis**, the lake **Laumežeris** (the laumės' lake),
+the river **Juodupis** ("black river"), the bog **Raganų raistas** ("the witches' bog"), the hill fort
+**Ąžuolkalnis** ("oak hill").
 
 ## Plan
 
