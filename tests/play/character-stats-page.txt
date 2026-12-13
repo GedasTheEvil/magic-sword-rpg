@@ -1,0 +1,4 @@
+# Plan character-stats-page: Egle (4) wears the unidentified ring of Might; her screen opens. Click Stats, then
+# right-click the ring on the doll: she identifies it, Might turns green over its base.
+wear 4 ring_gem+of_might=3
+character 4

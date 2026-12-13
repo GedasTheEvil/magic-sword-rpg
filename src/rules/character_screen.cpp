@@ -56,8 +56,9 @@ constexpr int RING_X = DOLL_PICTURE_W - 40, RING_Y = 600, RING_STEP = ITEM_CELL_
 
 } // namespace
 
-CharacterScreenLayout characterScreen() {
+CharacterScreenLayout characterScreen(CharacterPage shown) {
 	CharacterScreenLayout l;
+	l.shown = shown;
 	l.page = PAGE;
 	l.cell = CELL;
 	const float left = PAGE.x + PAD, bottom = PAGE.y + PAD, top = PAGE.y + PAGE.h - PAD;
@@ -76,7 +77,7 @@ CharacterScreenLayout characterScreen() {
 
 std::optional<std::pair<int, int>> gridCellAt(const CharacterScreenLayout& layout, float x, float y) {
 	const Rect& g = layout.grid;
-	if (!g.contains(x, y))
+	if (layout.shown != CharacterPage::Inventory || !g.contains(x, y))
 		return std::nullopt;
 	const int cx = std::clamp(static_cast<int>(std::floor((x - g.x) / layout.cell)), 0, GRID_WIDTH - 1);
 	const int cy = std::clamp(static_cast<int>(std::floor((g.y + g.h - y) / layout.cell)), 0, GRID_HEIGHT - 1);
@@ -93,6 +94,57 @@ std::optional<ScreenButton> buttonAt(const CharacterScreenLayout& layout, float 
 	for (size_t b = 0; b < layout.buttons.size(); b++)
 		if (layout.buttons[b].contains(x, y))
 			return static_cast<ScreenButton>(b);
+	return std::nullopt;
+}
+
+// --- The Stats page ---
+
+namespace {
+
+// The rows of each panel, first and last (StatRow order): the left column, then the right one.
+constexpr std::array<std::pair<StatRow, StatRow>, STAT_PANELS> PANEL_ROWS = {{
+	{StatRow::Might, StatRow::Speed},
+	{StatRow::Health, StatRow::ArmourClass},
+	{StatRow::Condition, StatRow::Condition},
+	{StatRow::Age, StatRow::Experience},
+	{StatRow::Attack, StatRow::ShootDamage},
+	{StatRow::Fire, StatRow::Body},
+}};
+constexpr float STAT_HEADER_H = 5.f, STAT_GAP = 1.4f, STAT_LINE = 3.15f, STAT_PAD = 0.9f;
+
+} // namespace
+
+StatsPageLayout statsPage(const CharacterScreenLayout& layout) {
+	StatsPageLayout p;
+	const Rect& area = layout.grid;
+	const float top = area.y + area.h;
+	p.header = {area.x, top - STAT_HEADER_H, area.w, STAT_HEADER_H};
+	const float columnW = (area.w - STAT_GAP) / 2;
+	for (size_t column = 0; column < 2; column++) {
+		const float x = area.x + static_cast<float>(column) * (columnW + STAT_GAP);
+		float y = p.header.y - STAT_GAP; // the next panel's top
+		for (size_t i = column * 3; i < column * 3 + 3; i++) {
+			const auto [first, last] = PANEL_ROWS[i];
+			const int count = static_cast<int>(last) - static_cast<int>(first) + 1;
+			const float h = static_cast<float>(count) * STAT_LINE + 2 * STAT_PAD;
+			p.panels[i] = {x, y - h, columnW, h};
+			for (int r = 0; r < count; r++)
+				p.rows[static_cast<size_t>(first) + static_cast<size_t>(r)] = {
+					x + STAT_PAD,
+					y - STAT_PAD - static_cast<float>(r + 1) * STAT_LINE,
+					columnW - 2 * STAT_PAD,
+					STAT_LINE
+				};
+			y -= h + STAT_GAP;
+		}
+	}
+	return p;
+}
+
+std::optional<StatRow> statRowAt(const StatsPageLayout& page, float x, float y) {
+	for (size_t r = 0; r < page.rows.size(); r++)
+		if (page.rows[r].contains(x, y))
+			return static_cast<StatRow>(r);
 	return std::nullopt;
 }
 

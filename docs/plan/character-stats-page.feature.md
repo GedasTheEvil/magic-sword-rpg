@@ -1,6 +1,6 @@
 # Character screen: the Stats page
 
-Status: draft 2026-12-12, size L, needs [right-click-info](right-click-info.feature.md) first.
+Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-12, size L, needs [right-click-info](right-click-info.feature.md) first.
 
 ## Idea
 
@@ -59,9 +59,27 @@ tables' new columns; a scenario `tests/scenarios/character-stats-page.txt` (`wea
 on Stats, `shot`); docs: design.md Party already says it, glossary rows (gear bonus, armour class, attack, current
 / base), Where is X rows.
 
+## Done
+
+* Rules in `src/rules/character_stats.*` (gear bonus, current / base, `updateMaxima` with the gear, armour class,
+  attack, damage, `experienceFor`, the page's rows and their info); the layout in `character_screen.*`
+  (`CharacterPage`, `statsPage`, `statRowAt`); drawn by `CharacterView::stats`.
+* classes.tsv: `resist_spirit`, `resist_mind`, `resist_light`, `resist_dark` dropped (their tier 3 numbers went with
+  them: plan light-path-resistances), `resist_poison` and `age` added; party_default.tsv `age`. A tier 1 row without
+  an age: 20.
+* The experience a level needs had no rule yet: MM's (1000 for level 2, then 2000 more, 3000 more...).
+* Armour class never shows below 0 (a slow character without armour); the armour skills are still leather, chain,
+  plate and shield (their rename is plan character-skills-page's).
+* The maxima follow the gear every frame (main.cpp), so taking an item off clamps health and mana at once.
+* On the Stats page the grid is gone: nothing is picked up from or dropped onto it (`gridCellAt` says none); the
+  doll still takes items on and off.
+* Tests: `tests/unit/character_stats_test.cpp`; scenario `tests/scenarios/character-stats-page.txt`.
+
 ## Play-test
 
-* `bin/game --play tests/play/character-stats-page.txt`: I, Stats: the selected character's numbers, as MM8's page
-  without luck.
-* Put on the identified ring of Might: Might shows green current over base; take it off, back to plain.
-* Another portrait shows theirs; right-click a row for its info.
+* `bin/game --play tests/play/character-stats-page.txt`: Egle's screen. Click Stats: her numbers, MM8's page
+  without luck; the Stats button red.
+* Right-click the ring on the doll (bottom right): she identifies it, Might shows green 10 / 7. Drag it off the doll:
+  back to plain 7 / 7.
+* Click another portrait: theirs; hold the right button on a row: its info box. Inventory: the grid again; Escape
+  and I: the Stats page again.

@@ -65,6 +65,7 @@ constexpr Color BLACK = {0.f, 0.f, 0.f};
 constexpr Color INK = {0.24f, 0.14f, 0.07f}; // text: dark brown
 constexpr Color INK_DIM = {0.47f, 0.37f, 0.27f}; // secondary text, footers
 constexpr Color INK_RED = {0.62f, 0.12f, 0.08f};
+constexpr Color INK_GREEN = {0.13f, 0.46f, 0.10f}; // a number above its base (plan character-stats-page)
 // The party bar's bars: health from green through yellow to red as it drops (healthColour), mana blue.
 constexpr Color HEALTH_FULL = {0.22f, 0.62f, 0.18f};
 constexpr Color HEALTH_HALF = {0.86f, 0.70f, 0.12f};

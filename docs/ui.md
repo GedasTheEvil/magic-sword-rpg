@@ -9,7 +9,7 @@ two-pass text, info boxes (on a right-click), in the RPG's own palette (plan [pa
 * **Linen** (`ui::field`; `LINEN`, `LINEN_SHADE`, `LINEN_HOVER`): fields, tiles, info boxes, the message line.
 * **Bands** (`ornamentBand`): the trim along the bar's top and under a screen's title: the skin's band (iron with
   rivets by default; birch's Baltic woven pattern, `ORNAMENT_RED` and `ORNAMENT_WHITE`). A primary tile is red (`TileStyle::Red`).
-* **Text**: dark brown `INK` (`INK_DIM` secondary, `INK_RED`) in DejaVu Sans Condensed Bold, TrueType
+* **Text**: dark brown `INK` (`INK_DIM` secondary, `INK_RED`, `INK_GREEN` a number above its base) in DejaVu Sans Condensed Bold, TrueType
   (`media/fonts/`, `ui::DEJAVU_FONT`), for titles too.
 * **Pictures, not code**: a skin is a directory `media/textures/ui/<skin>/` with `panel.png` (the bar's and the
   screens' ground, `ui::PANEL_TILE` canvas units a side), `field.png` (tiles, info boxes, labels: dark text goes on it;
@@ -37,7 +37,7 @@ picture's top right, plan unidentified-items), the buttons under it (tiles: Stat
 shown, Exit), the paper doll's panel right (MM6's: the rendered room, the portrait's figure, the worn items drawn on
 it, the name on a linen label at its top; the frame green or red while a dragged item would go on or be refused).
 The doll's picture is `DOLL_PICTURE_W` x `DOLL_PICTURE_H` pixels at the grid's scale (64 a cell), so an item is as
-large on the doll as in the grid. The bar stays undimmed: its portraits take dropped items. Its layout, layers, hit
+large on the doll as in the grid. The Stats button swaps the grid for the Stats page (plan character-stats-page, `CharacterView::stats`): a linen header (name and class, skill points) and two columns of three linen panels, a row a number, current / base with `INK_GREEN` above the base and `INK_RED` below; I opens the screen on the page last shown. The bar stays undimmed: its portraits take dropped items. Its layout, layers, hit
 tests and drops live in the rules library (`src/rules/character_screen.h`, tested by
 `tests/unit/character_screen_test.cpp`), not in `ui_layout.h`.
 

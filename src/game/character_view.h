@@ -20,6 +20,7 @@ struct CharacterViewFrame {
 	const PartyTables* partyTables = nullptr;
 	const Party* party = nullptr;
 	int shown = 0; // the character
+	CharacterPage page = CharacterPage::Inventory; // left of the doll: the grid or the Stats page
 	const HeldItem* held = nullptr; // the item dragged, none: null
 	bool pointer = false; // the mouse is a pointer: x, y on the 160 x 100 canvas
 	float x = 0.f, y = 0.f;
@@ -49,6 +50,8 @@ class CharacterView {
 	void doll(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	void buttons(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	void grid(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
+	// The Stats page in the grid's place (plan character-stats-page).
+	void stats(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	void itemPicture(const ItemRow& item, const ui::Rect& r, float alpha = 1.f);
 	// The "?" in the top right corner of an unidentified item (plan unidentified-items).
 	void unknownMark(const ui::Rect& r);

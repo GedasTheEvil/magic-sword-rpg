@@ -6,8 +6,9 @@
 # items: what each starts with in the grid (plan inventory-screen), each at its first free cell: an item id, or
 # id+enchantment(=amount) for a magic one, found unidentified (plan unidentified-items: Egle identifies the ring). The
 # creation screen keeps a row's items with its place, whatever class is made there.
-name	sex	class	portrait	might	intellect	personality	endurance	accuracy	speed	skills	items
-Darius	male	warrior	4	25	7	7	22	17	12	shield bodybuilding	sword plate_armour knights_plate leather_armour
-Ruta	female	herbalist	1	9	17	17	15	13	15	body foraging	dagger chanterelle bilberry potion_healing
-Gintaras	male	seer	2	9	9	25	15	11	15	mind meditation	mace amulet+of_health=7 crypt_key
-Egle	female	witch	5	7	25	12	13	10	17	air identify_item	staff ring_gem+of_might=3 potion_might
+# age (optional): the character's age, shown only (plan character-stats-page); none: the class's.
+name	sex	class	portrait	might	intellect	personality	endurance	accuracy	speed	skills	items	age
+Darius	male	warrior	4	25	7	7	22	17	12	shield bodybuilding	sword plate_armour knights_plate leather_armour	26
+Ruta	female	herbalist	1	9	17	17	15	13	15	body foraging	dagger chanterelle bilberry potion_healing	31
+Gintaras	male	seer	2	9	9	25	15	11	15	mind meditation	mace amulet+of_health=7 crypt_key	44
+Egle	female	witch	5	7	25	12	13	10	17	air identify_item	staff ring_gem+of_might=3 potion_might	20

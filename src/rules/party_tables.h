@@ -26,6 +26,12 @@ constexpr std::array<const char*, 6> ATTRIBUTE_NAMES =
 constexpr int ATTRIBUTES = static_cast<int>(ATTRIBUTE_NAMES.size());
 constexpr int MAX_ATTRIBUTE = 500;
 
+// A character's resistances (plan character-stats-page, design.md Party): six. Spirit, mind, light and dark have none
+// (the Light path's: plan light-path-resistances); monsters keep one per school (monsters.tsv).
+enum class Resistance : std::uint8_t { Fire, Air, Water, Earth, Poison, Body };
+constexpr std::array<const char*, 6> RESISTANCE_NAMES = {"fire", "air", "water", "earth", "poison", "body"};
+constexpr int RESISTANCES = static_cast<int>(RESISTANCE_NAMES.size());
+
 enum class Sex : std::uint8_t { Male, Female };
 constexpr std::array<const char*, 2> SEX_NAMES = {"male", "female"};
 
@@ -91,7 +97,8 @@ struct ClassRow {
 	// A promoted row's empty cells take its `from` row's.
 	int health = 0, healthGain = 0, mana = 0, manaGain = 0;
 	Casting casting = Casting::None;
-	std::array<int, MAGIC_SCHOOLS> resist{};
+	std::array<int, RESISTANCES> resist{}; // by Resistance
+	int age = 0; // a new character's (plan character-stats-page); a promoted row keeps its from row's
 	// From skills.tsv: by Skill, none where the class cannot learn it.
 	std::array<std::optional<Rank>, SKILLS> maxRank{};
 	int line = 0;
@@ -128,6 +135,7 @@ struct CreationChoice {
 	// The starting items, in the grid (party_default.tsv's items; plan inventory-screen): each `id`,
 	// `id+enchantment` or `id+enchantment=amount` (parseItem, item.h; plan unidentified-items).
 	std::vector<std::string> items;
+	int age = 0; // party_default.tsv's age; 0: the class's (plan character-stats-page)
 	int line = 0; // party_default.tsv's
 };
 

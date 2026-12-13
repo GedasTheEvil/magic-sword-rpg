@@ -3,6 +3,7 @@
 
 #include "../core/ui_layout.h"
 #include "character.h"
+#include "character_stats.h"
 #include "inventory.h"
 #include "party_tables.h"
 #include <array>
@@ -24,14 +25,19 @@
 // ITEM_CELL_PIXELS of them, so an item is as large on the doll as in the grid.
 constexpr int DOLL_PICTURE_W = 608, DOLL_PICTURE_H = 656;
 
-// The buttons under the grid, MM7's: only Inventory (this page) and Exit work yet (plans character-stats-page,
-// character-skills-page).
+// The buttons under the grid, MM7's: Stats (plan character-stats-page), Inventory and Exit work; Skills is plan
+// character-skills-page's.
 enum class ScreenButton : std::uint8_t { Stats, Skills, Inventory, Exit };
 constexpr std::array<const char*, 4> SCREEN_BUTTON_NAMES = {"Stats", "Skills", "Inventory", "Exit"};
 
+// The page left of the paper doll: the inventory grid or the Stats page (plan character-stats-page). The doll stays on
+// both and still takes items on and off.
+enum class CharacterPage : std::uint8_t { Inventory, Stats };
+
 struct CharacterScreenLayout {
+	CharacterPage shown = CharacterPage::Inventory;
 	ui::Rect page; // the framed panel, above the party bar and its message line
-	ui::Rect grid; // GRID_WIDTH x GRID_HEIGHT cells, left, row 0 at the top
+	ui::Rect grid; // GRID_WIDTH x GRID_HEIGHT cells, left, row 0 at the top; the Stats page in its place
 	float cell = 0.f; // a grid cell's side
 	std::array<ui::Rect, SCREEN_BUTTON_NAMES.size()> buttons{}; // under the grid
 	ui::Rect doll; // the paper doll's panel, right: its picture's frame
@@ -41,13 +47,25 @@ struct CharacterScreenLayout {
 };
 
 // The layout; the canvas is fixed (ui::visibleArea fits it to the window), so it is one for every window.
-[[nodiscard]] CharacterScreenLayout characterScreen();
-// The grid cell (x from the left, y from the top) under a canvas point; none off the grid.
+[[nodiscard]] CharacterScreenLayout characterScreen(CharacterPage shown = CharacterPage::Inventory);
+// The grid cell (x from the left, y from the top) under a canvas point; none off the grid or on the Stats page.
 [[nodiscard]] std::optional<std::pair<int, int>> gridCellAt(const CharacterScreenLayout& layout, float x, float y);
 // The rect of an item of `cells` with its top left at grid cell (x, y).
 [[nodiscard]] ui::Rect gridRect(const CharacterScreenLayout& layout, int x, int y, ItemCells cells);
 // The button under a canvas point; none off them.
 [[nodiscard]] std::optional<ScreenButton> buttonAt(const CharacterScreenLayout& layout, float x, float y);
+
+// The Stats page in the grid's place (plan character-stats-page, MM8's look without luck): the header (name and class
+// left, skill points right) and two columns of three panels, a row each for StatRow (character_stats.h).
+constexpr int STAT_PANELS = 6;
+struct StatsPageLayout {
+	ui::Rect header;
+	std::array<ui::Rect, STAT_PANELS> panels{}; // left column top down, then the right one
+	std::array<ui::Rect, STAT_ROWS> rows{}; // by StatRow, inside their panels
+};
+[[nodiscard]] StatsPageLayout statsPage(const CharacterScreenLayout& layout);
+// The row under a canvas point; none off them.
+[[nodiscard]] std::optional<StatRow> statRowAt(const StatsPageLayout& page, float x, float y);
 
 // --- The item pictures ---
 

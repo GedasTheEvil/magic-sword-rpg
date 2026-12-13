@@ -30,17 +30,16 @@ const std::string& className(const ClassRow& row, Sex sex) {
 
 namespace {
 
-// The resistance columns, by magic school (Skill::Fire on).
-constexpr std::array<const char*, MAGIC_SCHOOLS> RESIST_COLUMNS = {
+constexpr int DEFAULT_AGE = 20; // a tier 1 row without an age
+
+// The resistance columns, by Resistance.
+constexpr std::array<const char*, RESISTANCES> RESIST_COLUMNS = {
 	"resist_fire",
 	"resist_air",
 	"resist_water",
 	"resist_earth",
-	"resist_spirit",
-	"resist_mind",
+	"resist_poison",
 	"resist_body",
-	"resist_light",
-	"resist_dark"
 };
 
 // A skill by its id; none (with the error) for an unknown one.
@@ -91,6 +90,7 @@ std::vector<TsvColumn> classColumns() {
 		{"mana"},
 		{"mana_gain"},
 		{"casting"},
+		{"age"},
 		{"skills_fixed"},
 		{"skills_pick"},
 	};
@@ -143,11 +143,14 @@ void readGains(TsvReader& r, ClassRow& c, const ClassRow* from) {
 	c.manaGain = value("mana_gain", from != nullptr ? from->manaGain : 0);
 	c.casting = from != nullptr && !r.has("casting") ? from->casting
 													 : static_cast<Casting>(r.choice("casting", CASTING_NAMES, 0));
-	for (int s = 0; s < MAGIC_SCHOOLS; s++) {
+	for (int s = 0; s < RESISTANCES; s++) {
 		const char* column = RESIST_COLUMNS[static_cast<size_t>(s)];
 		c.resist[static_cast<size_t>(s)] = from != nullptr && !r.has(column) ? from->resist[static_cast<size_t>(s)]
 																			 : r.integer(column, 0, MAX_RESIST, 0);
 	}
+	if (from != nullptr && r.has("age"))
+		r.error("age", "only tier 1 has it");
+	c.age = from != nullptr ? from->age : r.integer("age", 1, 200, DEFAULT_AGE);
 }
 
 // --- skills.tsv ---
@@ -157,8 +160,15 @@ constexpr TsvColumn SKILL_COLUMNS[] = {{"id", true}, {"name", true}, {"group", t
 // --- party_default.tsv ---
 
 std::vector<TsvColumn> defaultPartyColumns() {
-	std::vector<TsvColumn> columns =
-		{{"name", true}, {"sex", true}, {"class", true}, {"portrait", false}, {"skills", true}, {"items", false}};
+	std::vector<TsvColumn> columns = {
+		{"name", true},
+		{"sex", true},
+		{"class", true},
+		{"portrait", false},
+		{"skills", true},
+		{"items", false},
+		{"age", false}
+	};
 	for (const char* a : ATTRIBUTE_NAMES)
 		columns.push_back({a, true});
 	return columns;
@@ -361,6 +371,7 @@ std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& 
 		c.sex = static_cast<Sex>(r.choice("sex", SEX_NAMES, 0));
 		c.classId = r.id("class");
 		c.portrait = r.integer("portrait", 0, PORTRAITS - 1, index % PORTRAITS); // none: the row's place
+		c.age = r.integer("age", 0, 200, 0); // none: the class's
 		for (int a = 0; a < ATTRIBUTES; a++)
 			c.attributes[static_cast<size_t>(a)] =
 				r.integer(ATTRIBUTE_NAMES[static_cast<size_t>(a)], 0, MAX_ATTRIBUTE, 0);

@@ -1097,7 +1097,9 @@ int main(int argc, char* argv[]) {
 	// The character's screen (plan inventory-screen): whose (-1: closed), and the item the pointer drags on it.
 	int screen = o.character;
 	std::optional<HeldItem> held;
-	const CharacterScreenLayout screenLayout = characterScreen();
+	// Its page left of the doll (plan character-stats-page): I opens the one last shown.
+	CharacterPage page = CharacterPage::Inventory;
+	CharacterScreenLayout screenLayout = characterScreen(page);
 	ItemPictures itemPictures{MEDIA_DIR};
 	auto closeScreen = [&] {
 		if (held)
@@ -1223,11 +1225,14 @@ int main(int argc, char* argv[]) {
 					select(slot);
 					screen = slot;
 				} else if (const std::optional<ScreenButton> button = buttonAt(screenLayout, x, y); button && !held) {
-					// MM7's buttons: Exit closes, Inventory is this page; Stats and Skills are their plans'
-					// (character-stats-page, character-skills-page).
+					// MM7's buttons: Exit closes, Stats and Inventory show their page (plan character-stats-page);
+					// Skills is plan character-skills-page's.
 					if (*button == ScreenButton::Exit)
 						closeScreen();
-					else if (*button != ScreenButton::Inventory)
+					else if (*button == ScreenButton::Stats || *button == ScreenButton::Inventory) {
+						page = *button == ScreenButton::Stats ? CharacterPage::Stats : CharacterPage::Inventory;
+						screenLayout = characterScreen(page);
+					} else
 						ui::message(
 							std::format(
 								"The {} page is still to come",
@@ -1373,6 +1378,10 @@ int main(int argc, char* argv[]) {
 			loseHealth(party.members[static_cast<size_t>(h.member)], h.value);
 		o.hurts.clear();
 		selected = keepSelection(*partyTables, party, selected);
+		// The worn gear's hit_points and spell_points and attributes: the maxima follow at once (plan
+		// character-stats-page).
+		for (Character& c : party.members)
+			updateMaxima(tables, *partyTables, c);
 
 		int w = 0, h = 0;
 		window.pixelSize(w, h);
@@ -1399,7 +1408,7 @@ int main(int argc, char* argv[]) {
 		}
 		hud->draw(hudFrame, w, h, now);
 		if (screen >= 0) {
-			CharacterViewFrame view{&tables, &*partyTables, &party, screen, held ? &*held : nullptr};
+			CharacterViewFrame view{&tables, &*partyTables, &party, screen, page, held ? &*held : nullptr};
 			view.pointer = hudFrame.pointer;
 			view.pictures = &itemPictures;
 			screenPoint(mx, my, view.x, view.y);

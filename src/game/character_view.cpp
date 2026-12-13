@@ -2,6 +2,7 @@
 #include "../core/paths.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
+#include <algorithm>
 #include <format>
 #include <string>
 
@@ -68,12 +69,15 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY) {
 	// The 3D view dims; the party bar and its message line below dimTop stay as they are.
 	const float dimY = area.y + area.h * frame.dimTop;
 	ui::fillRect({area.x, dimY, area.w, area.y + area.h - dimY}, ui::BLACK, ui::BLACK, 0.45f);
-	const CharacterScreenLayout layout = characterScreen();
+	const CharacterScreenLayout layout = characterScreen(frame.page);
 	const Rect& page = layout.page;
 	ui::fillRect({page.x + 1.f, page.y - 1.2f, page.w, page.h}, ui::BLACK, ui::BLACK, 0.4f);
 	ui::panel(page, 1.f);
 
-	grid(frame, layout);
+	if (frame.page == CharacterPage::Stats)
+		stats(frame, layout);
+	else
+		grid(frame, layout);
 	buttons(frame, layout);
 	doll(frame, layout);
 	if (frame.held == nullptr && frame.pointer)
@@ -150,7 +154,9 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 void CharacterView::buttons(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
 	for (size_t b = 0; b < layout.buttons.size(); b++) {
 		const Rect& r = layout.buttons[b];
-		const bool on = static_cast<ScreenButton>(b) == ScreenButton::Inventory; // this page
+		const auto button = static_cast<ScreenButton>(b);
+		const bool on = (button == ScreenButton::Inventory && frame.page == CharacterPage::Inventory) ||
+						(button == ScreenButton::Stats && frame.page == CharacterPage::Stats); // this page
 		const bool hovered = frame.pointer && frame.held == nullptr && r.contains(frame.x, frame.y);
 		const Rect t = ui::tile(r, on ? ui::TileStyle::Red : ui::TileStyle::Linen, hovered, false);
 		ui::beginText();
@@ -195,9 +201,81 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 	ui::strokeRect(g, ui::WOOD, 1.f, 1.5f);
 }
 
+void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
+	const Tables& tables = *frame.tables;
+	const PartyTables& partyTables = *frame.partyTables;
+	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
+	const StatsPageLayout page = statsPage(layout);
+	// The header: the name and the class left, the skill points right (green above 0).
+	ui::field(page.header, 1.f);
+	ui::strokeRect(page.header, ui::WOOD, 1.f, 1.5f);
+	for (const Rect& p : page.panels) {
+		ui::field(p, 1.f);
+		ui::strokeRect(p, ui::WOOD, 1.f, 1.5f);
+	}
+	const auto& rows = page.rows;
+	const std::optional<StatRow> pointed = frame.pointer && frame.held == nullptr ? statRowAt(page, frame.x, frame.y)
+																				  : std::nullopt;
+	if (pointed)
+		ui::fillRect(rows[static_cast<size_t>(*pointed)], ui::LINEN_HOVER, ui::LINEN_HOVER, 1.f);
+	ui::beginText();
+	const ClassRow* row = partyTables.classRow(c.classId);
+	const std::string name = std::format("{} the {}", c.name, row != nullptr ? className(*row, c.sex) : c.classId);
+	const Rect& h = page.header;
+	ui::textMiddle(heading_, h.x + 2.f, h.cy(), name.c_str(), ui::INK);
+	const std::string points = std::to_string(c.skillPoints);
+	const float pointsW = heading_.TextWidth(points.c_str());
+	ui::textMiddle(
+		heading_,
+		h.x + h.w - 2.f - pointsW,
+		h.cy(),
+		points.c_str(),
+		c.skillPoints > 0 ? ui::INK_GREEN : ui::INK
+	);
+	const char* label = "Skill points: ";
+	ui::textMiddle(heading_, h.x + h.w - 2.f - pointsW - heading_.TextWidth(label), h.cy(), label, ui::INK);
+	// The rows: the label left; the current number right-aligned at a column, its base after a "/".
+	for (int r = 0; r < STAT_ROWS; r++) {
+		const Rect& at = rows[static_cast<size_t>(r)];
+		const StatLine line = statLine(tables, partyTables, c, static_cast<StatRow>(r));
+		const ui::Color colour = line.colour ? ui::mix({line.colour->r, line.colour->g, line.colour->b}, ui::INK, 0.35f)
+								 : line.tone == StatTone::Up   ? ui::INK_GREEN
+								 : line.tone == StatTone::Down ? ui::INK_RED
+															   : ui::INK;
+		ui::textMiddle(body_, at.x, at.cy(), line.label.c_str(), ui::INK);
+		if (static_cast<StatRow>(r) == StatRow::Condition) { // right after its label, MM's
+			ui::textMiddle(
+				body_,
+				at.x + body_.TextWidth(line.label.c_str()) + 1.5f,
+				at.cy(),
+				line.value.c_str(),
+				colour
+			);
+			continue;
+		}
+		const float slash = at.x + at.w * 0.72f; // the "/" column
+		const float valueW = body_.TextWidth(line.value.c_str());
+		if (line.base.empty()) {
+			ui::textMiddle(body_, at.x + at.w - valueW, at.cy(), line.value.c_str(), colour);
+			continue;
+		}
+		ui::textMiddle(body_, slash - 1.f - valueW, at.cy(), line.value.c_str(), colour);
+		const std::string base = "/ " + line.base;
+		ui::textMiddle(body_, slash, at.cy(), base.c_str(), ui::INK);
+	}
+	ui::beginShapes();
+}
+
 void CharacterView::pointedInfo(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
 	const Tables& tables = *frame.tables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
+	if (frame.page == CharacterPage::Stats) {
+		const StatsPageLayout page = statsPage(layout);
+		if (const std::optional<StatRow> row = statRowAt(page, frame.x, frame.y)) {
+			ui::info(page.rows[static_cast<size_t>(*row)], statInfo(tables, *frame.partyTables, c, *row));
+			return;
+		}
+	}
 	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, frame.x, frame.y)) {
 		if (const PlacedItem* p = c.inventory.at(cell->first, cell->second))
 			ui::info(gridRect(layout, p->x, p->y, p->cells), itemText(tables, *frame.partyTables, p->item));

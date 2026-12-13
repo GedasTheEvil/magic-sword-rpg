@@ -1,0 +1,27 @@
+# The Stats page (plan character-stats-page): Egle wears the unidentified ring of Might (plain), identifies it by a
+# right-click on the doll: Might green over its base.
+size 1280x720
+wear 4 ring_gem+of_might=3
+character 4
+wait 2
+click 14 69
+wait 2
+expect character == 4
+shot stats-unidentified
+press 89 62.8 right
+wait 2
+shot stats-identified-info
+release right
+wait 2
+shot stats-identified
+press 13 14.5 right
+wait 2
+shot stats-might-info
+release right
+click 26 90
+wait 2
+expect character == 1
+shot stats-darius
+click 39 66
+wait 2
+shot inventory-back

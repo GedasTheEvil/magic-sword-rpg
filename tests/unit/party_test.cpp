@@ -81,7 +81,7 @@ TEST_CASE("classes: a promotion takes its class's empty cells, a tier 1 row its 
 	CHECK(rows[1].health == 14);
 	CHECK(rows[1].manaGain == 5);
 	CHECK(rows[1].casting == Casting::Intellect);
-	CHECK(rows[1].resist[schoolIndex(Skill::Fire)] == 10);
+	CHECK(rows[1].resist[static_cast<size_t>(Resistance::Fire)] == 10);
 	CHECK(rows[2].manaGain == 6);
 	CHECK(rows[2].path == Path::Light);
 }

@@ -1,6 +1,6 @@
 # Flat resistances of the Light path
 
-Status: draft 2026-12-13, size S, needs [character-stats-page](character-stats-page.feature.draft.opus.md) first.
+Status: draft 2026-12-13, size S, needs [character-stats-page](character-stats-page.feature.md) first.
 
 ## Idea
 

@@ -34,17 +34,19 @@ struct Character {
 	Sex sex = Sex::Male;
 	std::string classId; // its class row: the class and its promotion tier
 	std::array<int, ATTRIBUTES> attributes{};
+	int age = 0; // shown only, no ageing yet (plan character-stats-page)
 	int level = 1;
 	std::int64_t experience = 0;
 	int skillPoints = 0;
 	std::array<SkillLevel, SKILLS> skills{}; // by Skill
 	int health = 0, healthMax = 0, mana = 0, manaMax = 0;
 	std::bitset<CONDITIONS> conditions; // Good is none set
-	std::array<int, MAGIC_SCHOOLS> resist{}; // the class's; gear and spells add (their plans)
+	std::array<int, RESISTANCES>
+		resist{}; // the base, by Resistance: the class's; gear adds (resistance, character_stats.h)
 	std::array<Item, DOLL_POSITIONS> doll; // the item at its own position; a covered one stays empty
 	InventoryGrid inventory;
 
-	[[nodiscard]] int attribute(Attribute a) const { return attributes[static_cast<size_t>(a)]; }
+	[[nodiscard]] int attribute(Attribute a) const { return attributes[static_cast<size_t>(a)]; } // the base
 	[[nodiscard]] const SkillLevel& skill(Skill s) const { return skills[static_cast<size_t>(s)]; }
 };
 
@@ -61,7 +63,8 @@ struct Party {
 [[nodiscard]] int maxHealth(const PartyTables& tables, const ClassRow& row, int level, int endurance);
 // As health with the casting attribute's bonus (the mean of both for Both); 0 for a class that does not cast.
 [[nodiscard]] int maxMana(const PartyTables& tables, const ClassRow& row, int level, int intellect, int personality);
-// Sets healthMax and manaMax from the character's class, level and attributes.
+// Sets healthMax and manaMax from the character's class, level and base attributes (no gear: a new character;
+// with the gear: updateMaxima in character_stats.h).
 void updateMaxima(const PartyTables& tables, Character& c);
 
 // The worst condition set (highest severity); Good when none is.

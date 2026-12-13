@@ -183,6 +183,7 @@ Character createCharacter(const PartyTables& tables, const CreationChoice& choic
 	for (Skill s : choice.picks)
 		c.skills[static_cast<size_t>(s)].level = 1;
 	c.resist = row->resist;
+	c.age = choice.age > 0 ? choice.age : tables.baseClass(*row).age;
 	updateMaxima(tables, c);
 	c.health = c.healthMax;
 	c.mana = c.manaMax;
@@ -401,12 +402,9 @@ std::string partyDump(const PartyTables& tables, const Party& party) {
 		if (out.back() == ',')
 			out.pop_back();
 		out += "\n  resist:";
-		for (int r = 0; r < MAGIC_SCHOOLS; r++)
-			out += std::format(
-				" {} {}",
-				SKILL_NAMES[static_cast<size_t>(Skill::Fire) + static_cast<size_t>(r)],
-				c.resist[static_cast<size_t>(r)]
-			);
+		for (int r = 0; r < RESISTANCES; r++)
+			out += std::format(" {} {}", RESISTANCE_NAMES[static_cast<size_t>(r)], c.resist[static_cast<size_t>(r)]);
+		out += std::format("\n  age {}", c.age);
 		out += "\n";
 	}
 	return out;
