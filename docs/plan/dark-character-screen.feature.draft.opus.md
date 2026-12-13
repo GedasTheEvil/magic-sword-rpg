@@ -13,15 +13,21 @@ between them the grid's lines. The other pages (Stats, Skills) go dark too, in t
 
 ## Decisions (user 2026-12-13, with the agent's proposals)
 
-* **One sett a cell**: each cell is one stone, the mortar joint the grid line, so the grid stays readable as cells. Not
-  free cobbles across the lines.
-* **Muted, dark stones**: low contrast inside a stone, a few tones close together (dark grey, grey, dull red-brown,
-  near-black), a soft sheen (half polished), no bright specks. The items must stand out on it, also the dark ones (the
-  black bowl, the iron pieces): check them in a shot; lift the stones' tone or add a faint rim light to the items if
-  they sink.
-* **A picture, not code** (ui.md's rule): `grid.png`, the whole grid painted once (the cells' stones fixed, not
-  random each frame), by `tools/textures/ui.py` (`--only grid`), repaintable in any editor. A skin without it (birch)
-  keeps the linen grid.
+* **One texture, one sett a cell** (user 2026-12-13): the whole grid is a single painted picture, `grid.png` (14 x 9
+  cells, the stones fixed in it, not random each frame), not a stone tiled per cell. Cut square setts as in
+  [granite-road](references/granite-road.webp) (the main reference) and
+  [granite-road-4](references/granite-road-4.webp): one stone a cell, slightly uneven edges and sizes inside its cell,
+  the mortar joints between them on the cell lines, so the grid reads without drawn lines. The rounded fieldstones of
+  [granite-road-2](references/granite-road-2.webp) and [granite-road-3](references/granite-road-3.webp) give the
+  colours only, not the shapes.
+* **Muted, dark stones**: the references' mix (grey, rust, pink-brown, dull red, a few near-black), darkened well below
+  the photos, low contrast inside a stone (fine granite grain), a soft sheen (half polished), the joints darker than the
+  stones (the references' light mortar would make a bright net). The items must stand out on it, also the dark ones
+  (the black bowl, the iron pieces): check them in a shot; lift the stones' tone or add a faint rim light to the items
+  if they sink.
+* **A picture, not code** (ui.md's rule): `tools/textures/ui.py --only grid` paints `grid.png` once; then it is
+  repainted in any editor. Its size follows the grid's cells (64 px a cell, `DOLL_PICTURE_*`'s scale). A skin without
+  it (birch) keeps the linen grid with its lines.
 * **The dark is the `wood-iron` skin's**: a dark `field.png` (dark stained wood, a shade lighter than the panel's oak,
   so a field still reads as a field) and the skin's own inks: a light text colour (bone / old linen) in place of the
   dark brown `INK`, and `INK_GREEN`, `INK_RED`, the hover and the dim ink made to read on dark. `birch` stays light as
@@ -43,8 +49,8 @@ between them the grid's lines. The other pages (Stats, Skills) go dark too, in t
 
 * `ui::Skin` (or the skin's loader) carries the inks and the hover / shade colours; birch's are today's constants.
   Every `ui::INK` / `LINEN*` use on a field takes the skin's instead (grep them all).
-* `tools/textures/ui.py`: a `grid` part (setts with joints, sized to the grid's cells, `CELL` per stone) and a dark
-  `field` for `wood-iron`; paint, look, repaint.
+* `tools/textures/ui.py`: a `grid` part (one picture, setts on the cells, dark joints on the cell lines) and a dark
+  `field` for `wood-iron`; paint, look next to the references, repaint.
 * `character_view.cpp`: the grid draws `grid.png` when the skin has it (no linen lines then), the hover / drop rim.
 * docs/ui.md: the skin's inks, `grid.png`; design.md's UI section: the dark default, granite setts (why not marble).
 * Glossary: "sett" (one paving stone a cell of the inventory grid).
