@@ -53,7 +53,7 @@ void CharacterView::itemPicture(const ItemRow& item, const Rect& r, float alpha)
 void CharacterView::unknownMark(const Rect& r) {
 	const float side = 2.2f;
 	const Rect mark = {r.x + r.w - side - 0.2f, r.y + r.h - side - 0.2f, side, side};
-	ui::field(mark, 1.f);
+	ui::fillRect(mark, ui::LINEN, ui::LINEN_SHADE, 1.f); // light on every skin: a mark must catch the eye
 	ui::strokeRect(mark, ui::WOOD_LIGHT, 1.f, 1.f);
 	ui::beginText();
 	ui::textCenteredIn(small_, mark, "?", ui::ORNAMENT_RED, 1.f);
@@ -147,7 +147,7 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 	ui::field(label, 0.92f);
 	ui::strokeRect(label, ui::WOOD, 1.f, 1.f);
 	ui::beginText();
-	ui::textCenteredIn(body_, label, title.c_str(), ui::INK);
+	ui::textCenteredIn(body_, label, title.c_str(), ui::palette().ink);
 	ui::beginShapes();
 }
 
@@ -160,7 +160,7 @@ void CharacterView::buttons(const CharacterViewFrame& frame, const CharacterScre
 		const bool hovered = frame.pointer && frame.held == nullptr && r.contains(frame.x, frame.y);
 		const Rect t = ui::tile(r, on ? ui::TileStyle::Red : ui::TileStyle::Linen, hovered, false);
 		ui::beginText();
-		ui::textCenteredIn(heading_, t, SCREEN_BUTTON_NAMES[b], on ? ui::LINEN : ui::INK);
+		ui::textCenteredIn(heading_, t, SCREEN_BUTTON_NAMES[b], on ? ui::LINEN : ui::palette().ink);
 		ui::beginShapes();
 	}
 }
@@ -169,14 +169,18 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 	const Tables& tables = *frame.tables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
 	const Rect& g = layout.grid;
-	ui::field(g, 1.f);
-	for (int x = 1; x < GRID_WIDTH; x++) {
-		const float lx = g.x + static_cast<float>(x) * layout.cell;
-		ui::line(lx, g.y, lx, g.y + g.h, ui::LINEN_SHADE, 1.f, 1.f);
-	}
-	for (int y = 1; y < GRID_HEIGHT; y++) {
-		const float ly = g.y + static_cast<float>(y) * layout.cell;
-		ui::line(g.x, ly, g.x + g.w, ly, ui::LINEN_SHADE, 1.f, 1.f);
+	// The skin's grid picture (wood-iron's granite setts, plan dark-character-screen), else its field with lines.
+	const bool setts = ui::gridPicture(g);
+	if (!setts) {
+		ui::field(g, 1.f);
+		for (int x = 1; x < GRID_WIDTH; x++) {
+			const float lx = g.x + static_cast<float>(x) * layout.cell;
+			ui::line(lx, g.y, lx, g.y + g.h, ui::palette().rule, 1.f, 1.f);
+		}
+		for (int y = 1; y < GRID_HEIGHT; y++) {
+			const float ly = g.y + static_cast<float>(y) * layout.cell;
+			ui::line(g.x, ly, g.x + g.w, ly, ui::palette().rule, 1.f, 1.f);
+		}
 	}
 	// While an item is dragged over the grid, the cells it would take show: green where it fits, red where not.
 	if (frame.held != nullptr && frame.pointer) {
@@ -186,15 +190,18 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 			const Rect r = gridRect(layout, t.x, t.y, frame.held->cells);
 			const ui::Color colour = fits ? ui::HEALTH_FULL : ui::ORNAMENT_RED;
 			ui::fillRect(r, colour, colour, 0.25f);
+			ui::strokeRect(r, colour, 0.8f, 1.5f);
 		}
 	}
 	for (const PlacedItem& p : c.inventory.items()) {
 		const Rect r = gridRect(layout, p.x, p.y, p.cells);
 		const bool hovered = frame.pointer && frame.held == nullptr && r.contains(frame.x, frame.y);
 		if (hovered)
-			ui::fillRect(r, ui::LINEN_HOVER, ui::LINEN_HOVER, 1.f);
+			ui::hoverFill(r);
 		if (const ItemRow* item = tables.item(p.item.id))
 			itemPicture(*item, r);
+		if (hovered && setts) // a light rim on the stones
+			ui::strokeRect(r, ui::palette().ink, 0.6f, 1.5f);
 		if (!p.item.identified)
 			unknownMark(r);
 	}
@@ -202,6 +209,7 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 }
 
 void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
+	const ui::Palette& ink = ui::palette();
 	const Tables& tables = *frame.tables;
 	const PartyTables& partyTables = *frame.partyTables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
@@ -217,12 +225,12 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 	const std::optional<StatRow> pointed = frame.pointer && frame.held == nullptr ? statRowAt(page, frame.x, frame.y)
 																				  : std::nullopt;
 	if (pointed)
-		ui::fillRect(rows[static_cast<size_t>(*pointed)], ui::LINEN_HOVER, ui::LINEN_HOVER, 1.f);
+		ui::hoverFill(rows[static_cast<size_t>(*pointed)]);
 	ui::beginText();
 	const ClassRow* row = partyTables.classRow(c.classId);
 	const std::string name = std::format("{} the {}", c.name, row != nullptr ? className(*row, c.sex) : c.classId);
 	const Rect& h = page.header;
-	ui::textMiddle(heading_, h.x + 2.f, h.cy(), name.c_str(), ui::INK);
+	ui::textMiddle(heading_, h.x + 2.f, h.cy(), name.c_str(), ink.ink);
 	const std::string points = std::to_string(c.skillPoints);
 	const float pointsW = heading_.TextWidth(points.c_str());
 	ui::textMiddle(
@@ -230,19 +238,19 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 		h.x + h.w - 2.f - pointsW,
 		h.cy(),
 		points.c_str(),
-		c.skillPoints > 0 ? ui::INK_GREEN : ui::INK
+		c.skillPoints > 0 ? ink.inkGreen : ink.ink
 	);
 	const char* label = "Skill points: ";
-	ui::textMiddle(heading_, h.x + h.w - 2.f - pointsW - heading_.TextWidth(label), h.cy(), label, ui::INK);
+	ui::textMiddle(heading_, h.x + h.w - 2.f - pointsW - heading_.TextWidth(label), h.cy(), label, ink.ink);
 	// The rows: the label left; the current number right-aligned at a column, its base after a "/".
 	for (int r = 0; r < STAT_ROWS; r++) {
 		const Rect& at = rows[static_cast<size_t>(r)];
 		const StatLine line = statLine(tables, partyTables, c, static_cast<StatRow>(r));
-		const ui::Color colour = line.colour ? ui::mix({line.colour->r, line.colour->g, line.colour->b}, ui::INK, 0.35f)
-								 : line.tone == StatTone::Up   ? ui::INK_GREEN
-								 : line.tone == StatTone::Down ? ui::INK_RED
-															   : ui::INK;
-		ui::textMiddle(body_, at.x, at.cy(), line.label.c_str(), ui::INK);
+		const ui::Color colour = line.colour ? ui::mix({line.colour->r, line.colour->g, line.colour->b}, ink.ink, 0.35f)
+								 : line.tone == StatTone::Up   ? ink.inkGreen
+								 : line.tone == StatTone::Down ? ink.inkRed
+															   : ink.ink;
+		ui::textMiddle(body_, at.x, at.cy(), line.label.c_str(), ink.ink);
 		if (static_cast<StatRow>(r) == StatRow::Condition) { // right after its label, MM's
 			ui::textMiddle(
 				body_,
@@ -261,7 +269,7 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 		}
 		ui::textMiddle(body_, slash - 1.f - valueW, at.cy(), line.value.c_str(), colour);
 		const std::string base = "/ " + line.base;
-		ui::textMiddle(body_, slash, at.cy(), base.c_str(), ui::INK);
+		ui::textMiddle(body_, slash, at.cy(), base.c_str(), ink.ink);
 	}
 	ui::beginShapes();
 }

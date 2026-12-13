@@ -1,6 +1,6 @@
 # Dark character screen: a granite sett grid, dark wood panels
 
-Status: draft 2026-12-13, size M, needs nothing first.
+Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs nothing first.
 
 ## Idea
 
@@ -37,7 +37,7 @@ between them the grid's lines. The other pages (Stats, Skills) go dark too, in t
   stays.
 * **Unidentified mark**: the small box with the red `?` stays light (it is a mark, it must catch the eye).
 
-## Open questions (the agent's defaults until the user answers)
+## Open questions (no answer yet: implemented with the agent's defaults; the play-test settles them)
 
 * **Scope**: the character screen only (grid, Stats, Skills, buttons, the name label), or every linen part under the
   `wood-iron` skin (the spellbook, the party creation screen, the info boxes, the message line, the region label, the
@@ -58,6 +58,10 @@ between them the grid's lines. The other pages (Stats, Skills) go dark too, in t
   once with `--ui-skin birch` (unchanged).
 * If [character-skills-page](character-skills-page.feature.draft.opus.md) lands first, its page takes the skin's
   inks too; if this lands first, that plan draws with them from the start.
+
+## Play command
+
+`bin/game --play tests/play/dark-character-screen.txt`; the shots: `make test SCENARIO=tests/scenarios/dark-character-screen.txt`.
 
 ## Play-test
 

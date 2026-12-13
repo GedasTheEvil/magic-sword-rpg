@@ -1,0 +1,8 @@
+# Plan dark-character-screen: Egle (4) carries dark and light items; her screen opens on the granite sett grid.
+# Hover and right-click items, drag one over the grid, open Stats. Escape, then C: the spellbook's dark fields.
+give 4 iron_helm
+give 4 mace
+give 4 ring_band
+give 4 potion_healing
+give 4 crypt_key
+character 4

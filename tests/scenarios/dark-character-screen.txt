@@ -1,0 +1,24 @@
+# The dark character screen (plan dark-character-screen): the granite sett grid with dark and light items, an item's
+# info box, the Stats page, the party creation screen's fields.
+size 1280x720
+give 4 iron_helm
+give 4 plate_armour
+give 4 mace
+give 4 ring_band
+give 4 potion_healing
+give 4 bilberry
+give 4 crypt_key
+character 4
+wait 2
+shot inventory
+press 14 9 right
+wait 2
+shot item-info
+release right
+click 14 69
+wait 2
+shot stats
+press 13 14.5 right
+wait 2
+shot stat-info
+release right

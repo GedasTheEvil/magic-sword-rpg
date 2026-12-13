@@ -73,6 +73,35 @@ constexpr Color HEALTH_LOW = {0.78f, 0.13f, 0.08f};
 constexpr Color MANA = {0.18f, 0.36f, 0.80f};
 constexpr Color BAR_EMPTY = {0.16f, 0.12f, 0.09f};
 
+// What goes on a skin's field (plan dark-character-screen): its text, a pointed row's mark, the lines drawn on it, an
+// info box's rim. Birch's light linen takes dark brown ink (the constants above); wood-iron's dark stained wood light
+// bone ink. Constants below the fields (LINEN as a tint, INK as a drawn window) stay as they are.
+struct Palette {
+	Color ink; // text
+	Color inkDim; // secondary text, footers
+	Color inkRed; // a refusal, a number below its base, the compass's N
+	Color inkGreen; // a number above its base
+	Color hover; // a pointed row or item: drawn over the field at hoverAlpha
+	float hoverAlpha;
+	Color rule; // lines on a field (the inventory grid's, when the skin has no grid.png)
+	Color rim; // an info box's frame
+};
+inline constexpr Palette BIRCH_PALETTE = {INK, INK_DIM, INK_RED, INK_GREEN, LINEN_HOVER, 1.f, LINEN_SHADE, WOOD};
+inline constexpr Palette DARK_WOOD_PALETTE = {
+	{0.93f, 0.88f, 0.77f},
+	{0.70f, 0.62f, 0.50f},
+	{0.98f, 0.45f, 0.36f},
+	{0.56f, 0.86f, 0.42f},
+	{1.f, 0.92f, 0.75f},
+	0.12f,
+	{0.16f, 0.10f, 0.06f},
+	WOOD_LIGHT,
+};
+// The skin's palette: wood-iron's dark, any other (birch) the light one.
+[[nodiscard]] const Palette& paletteOf(const std::string& skin);
+// The palette of the skin set by setSkin.
+[[nodiscard]] const Palette& palette();
+
 // a to b by t (0..1).
 [[nodiscard]] constexpr Color mix(Color a, Color b, float t) {
 	return {a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t};
@@ -109,6 +138,11 @@ void panel(const Rect& r, float alpha, float frameAlpha = 1.f);
 void panelFill(const Rect& r, float alpha);
 // The skin's field (field.png, FIELD_TILE units a side) times `tint`: birch's linen, under dark text.
 void field(const Rect& r, float alpha, Color tint = {1.f, 1.f, 1.f});
+// The palette's hover mark over r: a pointed row or item.
+void hoverFill(const Rect& r);
+// The skin's grid.png stretched over r (the inventory grid, plan dark-character-screen: granite setts, a stone a
+// cell); false, nothing drawn, when the skin has none (birch: its field with lines).
+bool gridPicture(const Rect& r);
 // Red-and-white studs on the four corners.
 void cornerStuds(const Rect& r, float alpha = 1.f);
 // The skin's band filling r (band.png, its height the band's, repeated along it): birch's woven ornament band (Baltic
@@ -124,7 +158,8 @@ inline constexpr const char* DEFAULT_SKIN = "wood-iron"; // the user's pick at t
 inline constexpr const char* BASE_SKIN = "birch";
 // Before the first draw (bin/game --ui-skin NAME).
 void setSkin(const std::string& name);
-// The skin's <name>.png, else birch's.
+// The skin's <name>.png, else birch's. ownSkinPicture: the skin's own, else "" (no fallback).
+[[nodiscard]] std::string ownSkinPicture(const std::string& name);
 [[nodiscard]] std::string skinPicture(const std::string& name);
 void releaseTextures();
 // The picture tiled over r, `tile` canvas units a side, anchored to the canvas origin so neighbours continue it.

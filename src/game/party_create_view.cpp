@@ -30,7 +30,7 @@ std::string signedNumber(int n) { return n > 0 ? std::format("+{}", n) : std::to
 void PartyCreateView::button(const PartyCreateFrame& frame, const Rect& r, const char* sign, bool enabled) {
 	const Rect t = ui::tile(r, enabled ? ui::TileStyle::Linen : ui::TileStyle::Disabled, hovered(frame, r), false);
 	ui::beginText();
-	ui::textCenteredIn(body_, t, sign, enabled ? ui::INK : ui::INK_DIM);
+	ui::textCenteredIn(body_, t, sign, enabled ? ui::palette().ink : ui::palette().inkDim);
 	ui::beginShapes();
 }
 
@@ -64,7 +64,7 @@ void PartyCreateView::draw(const PartyCreateFrame& frame, int resX, int resY, in
 	ui::field(label, 1.f);
 	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
 	ui::beginText();
-	ui::textCenteredIn(title_, label, title, ui::INK);
+	ui::textCenteredIn(title_, label, title, ui::palette().ink);
 	ui::beginShapes();
 
 	for (int i = 0; i < PARTY_SIZE; i++)
@@ -92,7 +92,9 @@ void PartyCreateView::card(const PartyCreateFrame& frame, const CreationCard& ca
 
 	// The name's field; while it is edited, a red frame and a caret blinking.
 	const bool editing = shown && creation.editingName;
-	ui::field(card.name, 1.f, editing || hovered(frame, card.name) ? ui::LINEN_HOVER : ui::LINEN);
+	ui::field(card.name, 1.f);
+	if (editing || hovered(frame, card.name))
+		ui::hoverFill(card.name);
 	ui::strokeRect(card.name, editing ? ui::ORNAMENT_RED : ui::WOOD_LIGHT, 1.f, editing ? 2.f : 1.f);
 	if (hovered(frame, card.name) && !editing)
 		ui::info(card.name, "Click to type a name");
@@ -104,8 +106,8 @@ void PartyCreateView::card(const PartyCreateFrame& frame, const CreationCard& ca
 		SEX_NAMES[static_cast<size_t>(c.sex)]
 	);
 	ui::beginText();
-	ui::textCenteredIn(body_, card.name, name.c_str(), ui::INK);
-	ui::textCenteredIn(small_, card.line, line.c_str(), ui::INK_DIM);
+	ui::textCenteredIn(body_, card.name, name.c_str(), ui::palette().ink);
+	ui::textCenteredIn(small_, card.line, line.c_str(), ui::palette().inkDim);
 	ui::beginShapes();
 }
 
@@ -133,23 +135,23 @@ void PartyCreateView::details(const PartyCreateFrame& frame, const PartyCreation
 	const PartyTables& tables = *frame.tables;
 	const Character made = createCharacter(tables, c);
 	ui::beginText();
-	ui::textCenteredIn(heading_, layout.className, cls.c_str(), ui::INK);
-	ui::textCenteredIn(body_, sex, capitalised(SEX_NAMES[static_cast<size_t>(c.sex)]).c_str(), ui::INK);
+	ui::textCenteredIn(heading_, layout.className, cls.c_str(), ui::palette().ink);
+	ui::textCenteredIn(body_, sex, capitalised(SEX_NAMES[static_cast<size_t>(c.sex)]).c_str(), ui::palette().ink);
 	const Rect& s = layout.stats;
-	ui::textMiddle(body_, s.x, s.y + s.h * 0.75f, std::format("Health {}", made.healthMax).c_str(), ui::INK);
+	ui::textMiddle(body_, s.x, s.y + s.h * 0.75f, std::format("Health {}", made.healthMax).c_str(), ui::palette().ink);
 	ui::textMiddle(
 		body_,
 		s.x,
 		s.y + s.h * 0.25f,
 		made.manaMax > 0 ? std::format("Mana {}", made.manaMax).c_str() : "No mana",
-		made.manaMax > 0 ? ui::INK : ui::INK_DIM
+		made.manaMax > 0 ? ui::palette().ink : ui::palette().inkDim
 	);
 	// Why the last click or Accept was refused.
 	if (!creation.refusal.empty()) {
 		const std::vector<std::string> lines = ui::wrap(small_, creation.refusal, layout.refusal.w);
 		float y = layout.refusal.y + layout.refusal.h - ui::INFO_LINE;
 		for (const std::string& l : lines) {
-			ui::text(small_, layout.refusal.x, y, l.c_str(), ui::INK_RED);
+			ui::text(small_, layout.refusal.x, y, l.c_str(), ui::palette().inkRed);
 			y -= ui::INFO_LINE;
 		}
 	}
@@ -173,8 +175,8 @@ void PartyCreateView::details(const PartyCreateFrame& frame, const PartyCreation
 	if (hovered(frame, layout.reset))
 		ui::info(layout.reset, c.name.empty() ? "This character as preset" : "Back to the preset character");
 	ui::beginText();
-	ui::textCenteredIn(heading_, accept, "Accept", refusals.empty() ? ui::ORNAMENT_WHITE : ui::INK);
-	ui::textCenteredIn(heading_, reset, "Reset", ui::INK);
+	ui::textCenteredIn(heading_, accept, "Accept", refusals.empty() ? ui::ORNAMENT_WHITE : ui::palette().ink);
+	ui::textCenteredIn(heading_, reset, "Reset", ui::palette().ink);
 	ui::beginShapes();
 
 	if (row != nullptr) {
@@ -191,14 +193,20 @@ void PartyCreateView::attributes(const PartyCreateFrame& frame, const PartyCreat
 	const int left = pointsLeft(row, c.attributes);
 	const std::string points = std::format("Bonus points left: {}", left);
 	ui::beginText();
-	ui::textMiddle(body_, layout.points.x, layout.points.cy(), points.c_str(), left > 0 ? ui::INK_RED : ui::INK);
+	ui::textMiddle(
+		body_,
+		layout.points.x,
+		layout.points.cy(),
+		points.c_str(),
+		left > 0 ? ui::palette().inkRed : ui::palette().ink
+	);
 	ui::beginShapes();
 	for (int a = 0; a < ATTRIBUTES; a++) {
 		const CreationAttributeRow& r = layout.attributes[static_cast<size_t>(a)];
 		const AttributeRange& range = row.attributes[static_cast<size_t>(a)];
 		const int value = c.attributes[static_cast<size_t>(a)];
 		if (hovered(frame, r.row))
-			ui::fillRect(r.row, ui::LINEN_HOVER, ui::LINEN_HOVER, 1.f);
+			ui::hoverFill(r.row);
 		button(frame, r.lower, "-", value > range.min);
 		button(frame, r.raise, "+", value < range.max && left > 0);
 		if (hovered(frame, r.row))
@@ -220,11 +228,16 @@ void PartyCreateView::attributes(const PartyCreateFrame& frame, const PartyCreat
 			r.row.x,
 			r.row.cy(),
 			capitalised(ATTRIBUTE_NAMES[static_cast<size_t>(a)]).c_str(),
-			ui::INK
+			ui::palette().ink
 		);
-		ui::textCenteredIn(body_, r.value, std::to_string(value).c_str(), value != range.base ? ui::INK_RED : ui::INK);
+		ui::textCenteredIn(
+			body_,
+			r.value,
+			std::to_string(value).c_str(),
+			value != range.base ? ui::palette().inkRed : ui::palette().ink
+		);
 		const std::string bonus = signedNumber(attributeBonus(tables, value));
-		ui::textMiddle(small_, r.raise.x + r.raise.w + 1.f, r.row.cy(), bonus.c_str(), ui::INK_DIM);
+		ui::textMiddle(small_, r.raise.x + r.raise.w + 1.f, r.row.cy(), bonus.c_str(), ui::palette().inkDim);
 		ui::beginShapes();
 	}
 }
@@ -236,11 +249,11 @@ void PartyCreateView::skills(const PartyCreateFrame& frame, const PartyCreationL
 	const ClassRow& row = *classOf(frame, c);
 	const int picked = static_cast<int>(c.picks.size());
 	ui::beginText();
-	ui::textMiddle(body_, layout.skillsTitle.x, layout.skillsTitle.cy(), "Skills", ui::INK);
+	ui::textMiddle(body_, layout.skillsTitle.x, layout.skillsTitle.cy(), "Skills", ui::palette().ink);
 	const Rect& f = layout.fixed;
 	for (size_t i = 0; i < row.fixedSkills.size() && i < 2; i++) {
 		const std::string line = tables.skill(row.fixedSkills[i]).name + " (the class's)";
-		ui::textMiddle(body_, f.x + 1.f, f.y + f.h * (i == 0 ? 0.75f : 0.25f), line.c_str(), ui::INK_DIM);
+		ui::textMiddle(body_, f.x + 1.f, f.y + f.h * (i == 0 ? 0.75f : 0.25f), line.c_str(), ui::palette().inkDim);
 	}
 	const std::string pick = std::format("Pick {}: {} picked", STARTING_SKILLS, picked);
 	ui::textMiddle(
@@ -248,7 +261,7 @@ void PartyCreateView::skills(const PartyCreateFrame& frame, const PartyCreationL
 		layout.picksTitle.x,
 		layout.picksTitle.cy(),
 		pick.c_str(),
-		picked == STARTING_SKILLS ? ui::INK : ui::INK_RED
+		picked == STARTING_SKILLS ? ui::palette().ink : ui::palette().inkRed
 	);
 	ui::beginShapes();
 	for (size_t i = 0; i < layout.picks.size() && i < row.pickSkills.size(); i++) {
@@ -282,8 +295,8 @@ void PartyCreateView::skills(const PartyCreateFrame& frame, const PartyCreationL
 			t,
 			tables.skill(s).name.c_str(),
 			on	   ? ui::ORNAMENT_WHITE
-			: open ? ui::INK
-				   : ui::INK_DIM
+			: open ? ui::palette().ink
+				   : ui::palette().inkDim
 		);
 		ui::beginShapes();
 	}

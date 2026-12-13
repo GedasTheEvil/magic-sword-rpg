@@ -166,10 +166,11 @@ void cornerStuds(const Rect& r, float alpha) {
 }
 
 namespace {
-enum class Picture : std::uint8_t { Panel, Field, Band };
-constexpr const char* PICTURE_FILES[] = {"panel", "field", "band"};
-std::array<std::unique_ptr<Texture>, 3> gPictures;
+enum class Picture : std::uint8_t { Panel, Field, Band, Grid };
+constexpr const char* PICTURE_FILES[] = {"panel", "field", "band", "grid"};
+std::array<std::unique_ptr<Texture>, 4> gPictures;
 std::string gSkin = DEFAULT_SKIN;
+const Palette* gPalette = &paletteOf(DEFAULT_SKIN);
 
 int picture(Picture p) {
 	std::unique_ptr<Texture>& t = gPictures[static_cast<size_t>(p)];
@@ -181,17 +182,41 @@ int picture(Picture p) {
 }
 } // namespace
 
+const Palette& paletteOf(const std::string& skin) { return skin == "wood-iron" ? DARK_WOOD_PALETTE : BIRCH_PALETTE; }
+
+const Palette& palette() { return *gPalette; }
+
 void setSkin(const std::string& name) {
 	gSkin = name;
+	gPalette = &paletteOf(name);
 	releaseTextures();
 }
 
-std::string skinPicture(const std::string& name) {
+std::string ownSkinPicture(const std::string& name) {
 	std::string own = std::string(MEDIA_DIR "textures/ui/") + gSkin + "/" + name + ".png";
-	if (std::filesystem::exists(own))
+	return std::filesystem::exists(own) ? own : std::string();
+}
+
+std::string skinPicture(const std::string& name) {
+	if (std::string own = ownSkinPicture(name); !own.empty())
 		return own;
 	return std::string(MEDIA_DIR "textures/ui/") + BASE_SKIN + "/" + name + ".png";
 }
+
+bool gridPicture(const Rect& r) {
+	static std::string checkedSkin;
+	static bool has = false;
+	if (checkedSkin != gSkin) {
+		checkedSkin = gSkin;
+		has = !ownSkinPicture(PICTURE_FILES[static_cast<size_t>(Picture::Grid)]).empty();
+	}
+	if (!has)
+		return false;
+	texturedRect(r, picture(Picture::Grid), {1.f, 1.f, 1.f});
+	return true;
+}
+
+void hoverFill(const Rect& r) { fillRect(r, palette().hover, palette().hover, palette().hoverAlpha); }
 
 void releaseTextures() {
 	for (std::unique_ptr<Texture>& t : gPictures)
@@ -335,7 +360,7 @@ void drawInfo(Font& small, const Rect& canvas) {
 	beginShapes();
 	fillRect({r.x + 0.5f, r.y - 0.7f, r.w, r.h}, BLACK, BLACK, 0.4f);
 	field(r, 0.97f);
-	strokeRect(r, WOOD, 1.f, 1.5f);
+	strokeRect(r, palette().rim, 1.f, 1.5f);
 	beginText();
 	const float top = r.y + r.h - 0.6f;
 	for (size_t i = 0; i < lines.size(); i++)
@@ -344,7 +369,7 @@ void drawInfo(Font& small, const Rect& canvas) {
 			r.x + INFO_PAD,
 			top - (static_cast<float>(i) + 0.5f) * INFO_LINE,
 			lines[i].c_str(),
-			i == 0 ? INK : INK_DIM
+			i == 0 ? palette().ink : palette().inkDim
 		);
 	beginShapes();
 }

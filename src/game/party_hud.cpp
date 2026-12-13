@@ -167,7 +167,7 @@ void PartyHud::spellbookButton(const ui::PartyBarLayout& layout, const PartyHudF
 	const float side = std::min(r.w * 0.85f, r.h * 0.6f);
 	ui::texturedRect({r.cx() - side / 2, r.y + r.h * 0.32f, side, side}, spellbookIcon_.ID(), {1.f, 1.f, 1.f});
 	ui::beginText();
-	ui::textCentered(body_, r.cx(), r.y + r.h * 0.08f, "C", frame.spellbook ? ui::ORNAMENT_WHITE : ui::INK);
+	ui::textCentered(body_, r.cx(), r.y + r.h * 0.08f, "C", frame.spellbook ? ui::ORNAMENT_WHITE : ui::palette().ink);
 	ui::beginShapes();
 }
 
@@ -180,7 +180,7 @@ void PartyHud::compass(const Rect& r, float yawDeg) {
 		const float x = r.cx() + m.offset * half;
 		const std::string label = ui::compassLabel(m.degrees);
 		if (label.empty() || std::abs(m.offset) > 0.8f) // a label at the ends would stick out
-			ui::line(x, r.y + 0.3f, x, r.y + r.h * 0.35f, ui::INK_DIM, 1.f, 1.f);
+			ui::line(x, r.y + 0.3f, x, r.y + r.h * 0.35f, ui::palette().inkDim, 1.f, 1.f);
 		else
 			labels.emplace_back(x, label);
 	}
@@ -192,7 +192,7 @@ void PartyHud::compass(const Rect& r, float yawDeg) {
 			x - small_.TextWidth(label.c_str()) / 2,
 			r.cy() - 0.2f,
 			label.c_str(),
-			label == "N" ? ui::INK_RED : ui::INK
+			label == "N" ? ui::palette().inkRed : ui::palette().ink
 		);
 	ui::beginShapes();
 	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
@@ -248,7 +248,7 @@ void PartyHud::messageLine(const Rect& r, int now) {
 	ui::field(label, 0.9f * alpha);
 	ui::line(label.x, label.y, label.x + label.w, label.y, ui::ORNAMENT_RED, alpha, 1.5f);
 	ui::beginText();
-	ui::textCenteredIn(body_, label, m.text.c_str(), ui::INK, alpha);
+	ui::textCenteredIn(body_, label, m.text.c_str(), ui::palette().ink, alpha);
 	ui::beginShapes();
 }
 
@@ -273,8 +273,8 @@ void PartyHud::spellbookScreen(const PartyHudFrame& frame, int resX, int resY) {
 	ui::field(label, 1.f);
 	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
 	ui::beginText();
-	ui::textCenteredIn(title_, label, title.c_str(), ui::INK);
-	ui::textCenteredIn(heading_, field, "No spells yet", ui::INK_DIM);
-	ui::textCentered(body_, page.cx(), field.y + 1.5f, "Escape closes", ui::INK_DIM);
+	ui::textCenteredIn(title_, label, title.c_str(), ui::palette().ink);
+	ui::textCenteredIn(heading_, field, "No spells yet", ui::palette().inkDim);
+	ui::textCentered(body_, page.cx(), field.y + 1.5f, "Escape closes", ui::palette().inkDim);
 	ui::beginShapes();
 }

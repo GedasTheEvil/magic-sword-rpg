@@ -6,15 +6,22 @@ two-pass text, info boxes (on a right-click), in the RPG's own palette (plan [pa
 * **Panels** (`ui::panelFill`, `ui::panel`): the skin's ground (below: dark oak by default, birch bark in `birch`);
   a **wood** frame (`WOOD`, `WOOD_LIGHT`) and red-and-white corner studs. `BARK`, `BARK_SHADE`, `BARK_MARK`: birch's
   colours, for drawn parts.
-* **Linen** (`ui::field`; `LINEN`, `LINEN_SHADE`, `LINEN_HOVER`): fields, tiles, info boxes, the message line.
+* **Fields** (`ui::field`): tiles, info boxes, labels, the message line, the Stats page's panels: the skin's
+  `field.png` (birch's linen; wood-iron's dark stained wood, plan dark-character-screen). What goes on a field comes
+  from the skin's **palette** (`ui::palette()`, `ui::Palette`; `paletteOf(skin)`): its inks, the hover mark
+  (`ui::hoverFill`), the lines, an info box's rim. Birch's: dark brown on linen (`INK`, `LINEN_HOVER`, ...); wood-iron's
+  (`DARK_WOOD_PALETTE`): light bone text. `tests/unit/ui_palette_test.cpp` checks every ink's contrast on its skin's
+  field as painted: repaint a field, run `make unit`. `LINEN` stays for marks that must be light on every skin (the
+  unidentified item's `?` box) and text on a red tile.
 * **Bands** (`ornamentBand`): the trim along the bar's top and under a screen's title: the skin's band (iron with
   rivets by default; birch's Baltic woven pattern, `ORNAMENT_RED` and `ORNAMENT_WHITE`). A primary tile is red (`TileStyle::Red`).
-* **Text**: dark brown `INK` (`INK_DIM` secondary, `INK_RED`, `INK_GREEN` a number above its base) in DejaVu Sans Condensed Bold, TrueType
+* **Text**: the palette's `ink` (`inkDim` secondary, `inkRed`, `inkGreen` a number above its base) in DejaVu Sans Condensed Bold, TrueType
   (`media/fonts/`, `ui::DEJAVU_FONT`), for titles too.
 * **Pictures, not code**: a skin is a directory `media/textures/ui/<skin>/` with `panel.png` (the bar's and the
   screens' ground, `ui::PANEL_TILE` canvas units a side), `field.png` (tiles, info boxes, labels: dark text goes on it;
-  `FIELD_TILE`), `band.png` (the trim, its height the band's) and `spellbook.png` (the button's icon). Skins: `wood-iron`
-  (the default: dark oak, an iron band with rivets; birch's linen) and `birch` (bark, linen, the ornament band; the
+  `FIELD_TILE`), `band.png` (the trim, its height the band's), `spellbook.png` (the button's icon) and, optional,
+  `grid.png` (the inventory grid, one picture, 64 px a cell; without it the field with lines). Skins: `wood-iron`
+  (the default: dark oak, dark stained wood fields, granite setts for the grid, an iron band with rivets) and `birch` (bark, linen, the ornament band; the
   complete set, `ui::BASE_SKIN`);
   `bin/game --ui-skin NAME`, a picture a skin lacks is birch's. Shared by all: `ui/conditions.png` (one icon a cell,
   `CONDITION_NAMES`' order). `tools/textures/ui.py` painted the first ones; repaint them in any editor, the game shows
@@ -31,13 +38,13 @@ two-pass text, info boxes (on a right-click), in the RPG's own palette (plan [pa
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen
 (`ui::SPELLBOOK_PAGE`) a 160 x 100 one, above the bar.
 The character's screen (plan [inventory-screen](plan/solved/inventory-screen.feature.md); `src/game/character_view.*`) is
-a 160 x 100 one above the bar too, drawn after it, MM7's layout: the inventory grid left (a linen field, the item
+a 160 x 100 one above the bar too, drawn after it, MM7's layout: the inventory grid left (the skin's `grid.png`, wood-iron's granite setts, a stone a cell; else its field with lines; the item
 pictures `media/textures/inventory/` at their cells; an unidentified item has a small linen box with a red `?` at its
 picture's top right, plan unidentified-items), the buttons under it (tiles: Stats, Skills, Inventory red as the page
 shown, Exit), the paper doll's panel right (MM6's: the rendered room, the portrait's figure, the worn items drawn on
-it, the name on a linen label at its top; the frame green or red while a dragged item would go on or be refused).
+it, the name on a field label at its top; the frame green or red while a dragged item would go on or be refused).
 The doll's picture is `DOLL_PICTURE_W` x `DOLL_PICTURE_H` pixels at the grid's scale (64 a cell), so an item is as
-large on the doll as in the grid. The Stats button swaps the grid for the Stats page (plan character-stats-page, `CharacterView::stats`): a linen header (name and class, skill points) and two columns of three linen panels, a row a number, current / base with `INK_GREEN` above the base and `INK_RED` below; I opens the screen on the page last shown. The bar stays undimmed: its portraits take dropped items. Its layout, layers, hit
+large on the doll as in the grid. The Stats button swaps the grid for the Stats page (plan character-stats-page, `CharacterView::stats`): a field header (name and class, skill points) and two columns of three field panels, a row a number, current / base with `INK_GREEN` above the base and `INK_RED` below; I opens the screen on the page last shown. The bar stays undimmed: its portraits take dropped items. Its layout, layers, hit
 tests and drops live in the rules library (`src/rules/character_screen.h`, tested by
 `tests/unit/character_screen_test.cpp`), not in `ui_layout.h`.
 

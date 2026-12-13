@@ -6,13 +6,16 @@ button's icon; the condition icons, shared by every skin. The portraits: tools/p
 
 Skins (bin/game --ui-skin NAME; a file a skin lacks comes from birch):
     birch      birch bark, linen, a red-and-white woven ornament band (the complete set)
-    wood-iron  dark oak planks, an iron band with rivets, an iron-bound book (no field: birch's linen); the default
+    wood-iron  dark oak planks, dark stained wood fields, the inventory grid of granite setts, an iron band with
+               rivets, an iron-bound book; the default (plan dark-character-screen)
 
 Once written, the PNGs are the source: repaint them by hand (any editor) and the game shows them without a rebuild.
 Run this again only to start one over (--only bark,conditions ...); it overwrites what it writes.
 
     media/textures/ui/<skin>/panel.png      256 x 256, tiles both ways (PANEL_TILE canvas units a side, ui_draw.h)
     media/textures/ui/<skin>/field.png      128 x 128, tiles both ways (FIELD_TILE)
+    media/textures/ui/<skin>/grid.png       896 x 576 (64 px a cell), drawn once over the inventory grid; a skin
+                                            without it (birch) draws its field with lines
     media/textures/ui/<skin>/band.png       128 x 32, tiles along its length; its height fills the band
     media/textures/ui/<skin>/spellbook.png  64 x 64 RGBA: the button's icon
     media/textures/ui/conditions.png   64 x 64 a cell, RGBA, one row in CONDITION_NAMES' order (good: empty)
@@ -153,6 +156,7 @@ def conditions():
 
 OAK = np.array([66, 42, 24], np.float32)
 IRON = np.array([78, 80, 84], np.float32)
+FIELD_WOOD = np.array([80, 54, 34], np.float32)
 
 
 def oak_planks():
@@ -192,6 +196,78 @@ def iron_band():
     save(pic, skin_path("wood-iron", "band"))
 
 
+def stained_wood():
+    """wood-iron's field: smooth dark stained wood, a shade lighter than the panel's oak, fine grain along its length."""
+    n = 128
+    grain = periodic_noise(n, 31, 1.2, sy=16.0) * 6 + periodic_noise(n, 32, 0.8, sy=6.0) * 2.5
+    fibres = periodic_noise(n, 33, 0.3, sy=10.0) * 1.5
+    v = grain + fibres
+    img = FIELD_WOOD + v[..., None] * np.array([1.0, 0.72, 0.48], np.float32)
+    save(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB"), skin_path("wood-iron", "field"))
+
+
+# The granite setts (plan dark-character-screen; docs/plan/references/granite-road*.webp): the references' mix,
+# darkened well below the photos. Weights: how often each shows.
+SETT_COLOURS = [
+    ((82, 81, 79), 6),  # grey
+    ((64, 63, 62), 5),  # dark grey
+    ((76, 76, 70), 2),  # greenish grey
+    ((92, 68, 52), 2),  # rust
+    ((86, 72, 66), 3),  # pink-brown
+    ((80, 58, 50), 2),  # dull red
+    ((48, 46, 45), 2),  # near-black
+]
+JOINT = np.array([30, 27, 24], np.float32)
+
+
+def sett_grid(cols=14, rows=9, cell=64):
+    """The inventory grid, one picture: a cut granite sett a cell, half polished, dark joints on the cell lines."""
+    w, h = cols * cell, rows * cell
+    rng = np.random.default_rng(41)
+    rnd = random.Random(41)
+    img = np.zeros((h, w, 3), np.float32)
+    # The joints: dark grit.
+    grit = rng.standard_normal((h, w)).astype(np.float32)
+    img[:] = JOINT + grit[..., None] * 6
+    v, u = np.mgrid[0:cell, 0:cell].astype(np.float32)
+    u = (u + 0.5) / cell * 2 - 1  # -1..1 across the cell
+    v = (v + 0.5) / cell * 2 - 1
+    colours = [c for c, _ in SETT_COLOURS]
+    weights = [k for _, k in SETT_COLOURS]
+    for row in range(rows):
+        for col in range(cols):
+            base = np.array(rnd.choices(colours, weights)[0], np.float32) * rnd.uniform(0.92, 1.08)
+            # The stone's outline: a rounded square, a little uneven (size, offset, corners, a wobbly edge).
+            sx, sy = rnd.uniform(0.9, 0.95), rnd.uniform(0.9, 0.95)
+            ox, oy = rnd.uniform(-0.025, 0.025), rnd.uniform(-0.025, 0.025)
+            p = rnd.uniform(6.0, 10.0)
+            uu, vv = (u - ox) / sx, (v - oy) / sy
+            wob = np.zeros_like(u)
+            for _ in range(4):  # chipped edges
+                f, a, ph = rnd.choice((3, 5, 7, 11)), rnd.uniform(0.006, 0.018), rnd.uniform(0, 6.3)
+                wob += a * np.sin(f * np.arctan2(vv, uu) + ph)
+            d = (np.abs(uu) ** p + np.abs(vv) ** p) ** (1 / p) + wob
+            inside = np.clip((1.0 - d) * cell * 0.45, 0, 1)  # anti-aliased edge
+            # Rounded top: darker towards the edge, lit from the top left, a soft polished sheen.
+            edge = np.clip((1.0 - d) / 0.22, 0, 1)
+            shade = 0.72 + 0.28 * np.sqrt(edge)
+            gx, gy = np.gradient(d)
+            rim = np.clip((-gx * 0.7 + gy * 0.7) * cell * 0.6, -1, 1) * (1 - edge)  # +: faces the light
+            sheen = np.exp(-((uu + 0.25) ** 2 + (vv + 0.3) ** 2) * 2.2) * rnd.uniform(0.06, 0.12)
+            # Granite: fine grain, dark mica flecks, pale feldspar specks, all low contrast.
+            grain = rng.standard_normal((cell, cell)).astype(np.float32)
+            grain = (grain + np.roll(grain, 1, 0) + np.roll(grain, 1, 1) + np.roll(grain, (1, 1), (0, 1))) / 4
+            mottle = periodic_noise(cell, rnd.randrange(1 << 30), 1.0)  # crystals a few pixels across
+            mica = (rng.random((cell, cell)) < 0.06) * rng.uniform(-24, -10, (cell, cell))
+            spar = (rng.random((cell, cell)) < 0.03) * rng.uniform(8, 18, (cell, cell))
+            stone = base * shade[..., None] + (grain * 6 + mottle * 5 + mica + spar)[..., None]
+            stone = stone * (1 + sheen[..., None]) + rim[..., None] * 14
+            y0, x0 = row * cell, col * cell
+            under = img[y0 : y0 + cell, x0 : x0 + cell]
+            img[y0 : y0 + cell, x0 : x0 + cell] = under * (1 - inside[..., None]) + stone * inside[..., None]
+    save(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB"), skin_path("wood-iron", "grid"))
+
+
 def iron_spellbook():
     s = 64
     pic = Image.new("RGBA", (s, s), (0, 0, 0, 0))
@@ -209,7 +285,13 @@ def iron_spellbook():
 
 SKINS = {
     "birch": {"panel": bark, "field": linen, "band": ornament, "spellbook": spellbook},
-    "wood-iron": {"panel": oak_planks, "band": iron_band, "spellbook": iron_spellbook},
+    "wood-iron": {
+        "panel": oak_planks,
+        "field": stained_wood,
+        "grid": sett_grid,
+        "band": iron_band,
+        "spellbook": iron_spellbook,
+    },
 }
 SHARED = {"conditions": conditions}
 

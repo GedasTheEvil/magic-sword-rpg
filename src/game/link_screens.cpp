@@ -142,15 +142,15 @@ void LinkScreens::draw(int resX, int resY, std::optional<ui::Point> mouse, int w
 			)
 		);
 	ui::beginText();
-	ui::textCenteredIn(titleFont_, label, title_.c_str(), ui::INK);
+	ui::textCenteredIn(titleFont_, label, title_.c_str(), ui::palette().ink);
 	const std::vector<std::string> lines = ui::wrap(body_, text_, l.text.w - 6.f);
 	float y = l.text.y + l.text.h - 7.f;
 	for (const std::string& line : lines) {
-		ui::textCentered(body_, l.text.cx(), y, line.c_str(), ui::INK);
+		ui::textCentered(body_, l.text.cx(), y, line.c_str(), ui::palette().ink);
 		y -= 5.f;
 	}
 	for (size_t i = 0; i < tiles.size(); i++)
-		ui::textCenteredIn(body_, tiles[i], options_[i].c_str(), i == 0 ? ui::ORNAMENT_WHITE : ui::INK);
+		ui::textCenteredIn(body_, tiles[i], options_[i].c_str(), i == 0 ? ui::ORNAMENT_WHITE : ui::palette().ink);
 	ui::beginShapes();
 	ui::endScreen();
 }
