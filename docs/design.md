@@ -48,10 +48,11 @@ name):
 * A small indoor map (a cellar or a cave) for the bats.
 
 The user, 2026-12-13 (plan village-map): buildings MM's way, solid exteriors whose door opens a building screen, no
-walk-in interiors. Around the village: a lake or river, fields and barns, a hill fort, a sacred grove, and a larger
-forest with a small bog inside. The new game starts in the village. The map comes first; its people, trade, foraging,
-the bat cave and the quests are drafts that need it (bat-cave, foraging, village-npcs, village-shops, village-quests;
-the quests also monster-combat).
+walk-in interiors. Around the village: a small lake and a river, fields and barns, a hill fort, a sacred grove, and a
+larger forest with a small bog inside. The region is Pagirys, the village Laumkiemis. The new game starts in the
+village. The models come first (village-buildings, forest-flora), then the map; its people, trade, foraging, the bat
+cave and the quests are drafts that need it (bat-cave, foraging, village-npcs, village-shops, village-quests; the
+quests also monster-combat).
 
 ## Alchemy
 
