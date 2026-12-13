@@ -84,7 +84,8 @@ town teaches the next rank (normal, expert, master, grandmaster) for gold once t
 has a maximum rank per skill (none: cannot learn it). The skills:
 
 * Weapons: dagger, sword, axe, spear, mace, staff, bow, sling.
-* Armour: leather, chain, plate, shield.
+* Armour: light, medium, heavy, shield (by weight, not material: light is gambeson, padded linen, fur, leather;
+  medium mail, lamellar, scale; heavy mail with plates, coat of plates; user 2026-12-13, plan character-skills-page).
 * Magic: fire, air, water, earth, spirit, mind, body, light, dark (light and dark after the last promotion).
 * Misc: alchemy, identify item, repair, merchant, perception, disarm traps, bodybuilding (health), meditation (mana),
   learning (experience), armsmaster (all weapons), foraging (more and better reagents from foraging spots).
@@ -152,7 +153,8 @@ health while the character is awake.
 The character's screen (plan inventory-screen; rework decided with the user 2026-12-12): a click on the selected
 character's portrait (or key I) opens it over the 3D view, the bar stays. MM7's layout: the grid on the left, a tall
 paper doll panel on the right (a rendered room behind the figure), buttons under the grid: Stats, Skills, Inventory,
-Exit. The paper doll is MM6's: no slot wells, a figure per portrait (8, the head matching the face), items drawn on
+Exit. Info shows on a right-click only, MM6-8's way: no hover tooltips (user 2026-12-13, plan
+right-click-info). The paper doll is MM6's: no slot wells, a figure per portrait (8, the head matching the face), items drawn on
 the body; armour looks the same on every figure (one base body, pose and proportions; not MM7's per-sex armour). The
 bodies, items and room are rendered in Blender from one camera so the layers line up (`tools/paper_doll.py`). Drawn
 back to front: the cloak and the ranged weapon (slung on the back), the figure, body armour, boots, gloves, belt,

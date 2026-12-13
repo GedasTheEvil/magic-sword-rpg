@@ -1,6 +1,6 @@
 # Character screen: the Stats page
 
-Status: draft 2026-12-12, size L, needs nothing first.
+Status: draft 2026-12-12, size L, needs [right-click-info](right-click-info.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -33,7 +33,7 @@ The Stats button under the character screen's grid (plan inventory-screen's rewo
   resistances, max health (`hit_points`) and max mana (`spell_points`) add it. Max health and mana from the current
   endurance and casting attribute (MM's). Health and mana are clamped to the new max when an item comes off.
 * Armour class: the worn items' armour values + the `armour` enchantments + the current speed's bonus + each worn
-  armour piece's skill level (leather, chain, plate, shield; MM7's Normal rank: +1 a level).
+  armour piece's skill level (light, medium, heavy, shield; MM7's Normal rank: +1 a level).
 * Melee attack: the main-hand weapon's attack bonus + the current accuracy's bonus + its skill level; damage: its
   dice's min to max + the current might's bonus (both hands' weapons when two are held; the fist 1 to 3 without a
   weapon). Shoot: the bow's (sling's) attack bonus + the accuracy bonus + its skill level; its damage: its dice alone
@@ -49,7 +49,7 @@ The Stats button under the character screen's grid (plan inventory-screen's rewo
   (current / base: base without enchantments); Condition (the worst, coloured by severity).
 * Right column, three panels: Age, Level, Experience (green when enough for the next level; the training hall's
   rule, party-stats); Attack, Damage, Shoot, Damage; the six resistances (current / base).
-* A tooltip per row (the hover timer, as the grid's items): what the number does and where it comes from ("Might 25
+* A right-click on a row shows its info box (plan right-click-info; no hover tooltip): what the number does and where it comes from ("Might 25
   / 22: +3 from the Gem ring of Might"); the attribute's bonus; for armour class and attack the sum's parts.
 * A portrait on the party bar shows that character's page; the paper doll stays and still takes items on and off,
   and the numbers follow at once.
@@ -64,4 +64,4 @@ on Stats, `shot`); docs: design.md Party already says it, glossary rows (gear bo
 * `bin/game --play tests/play/character-stats-page.txt`: I, Stats: the selected character's numbers, as MM8's page
   without luck.
 * Put on the identified ring of Might: Might shows green current over base; take it off, back to plain.
-* Another portrait shows theirs; hover a row for its tooltip.
+* Another portrait shows theirs; right-click a row for its info.
