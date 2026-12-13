@@ -1,6 +1,6 @@
 # Items that need a skill rank to use
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size S, needs [data-tables](solved/data-tables.feature.md) first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size S, needs [data-tables](data-tables.feature.md) first.
 
 ## Idea
 
@@ -17,7 +17,7 @@ not decided.
 ## Done
 
 * The rule (committed before): `ItemRow::rank`, `EquipCheck::RankTooLow`; knight's plate needs expert plate.
-* The inventory screen (plan [inventory-screen](solved/inventory-screen.feature.md)): the item's tooltip says "Needs
+* The inventory screen (plan [inventory-screen](inventory-screen.feature.md)): the item's tooltip says "Needs
   the Plate skill at Expert" (`itemText`); a refused equip says why on the message line (`equipRefusal`: no skill,
   "The Knight's plate needs Plate at Expert: Darius is at Normal", the slot taken). Tests in
   `tests/unit/character_screen_test.cpp`.

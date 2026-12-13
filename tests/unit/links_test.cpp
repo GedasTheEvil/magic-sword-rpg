@@ -304,3 +304,19 @@ TEST_CASE("links: every door, exit and edge of the shipped maps leads to walkabl
 	CHECK(errors.empty());
 	CHECK(links >= 4); // the mine door and its exit, north and back south
 }
+
+TEST_CASE("links: the test region's mine door, in reach from the standing stones, leads into test-dungeon") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	const std::optional<Region> region = loadRegion(CONTENT_DIR "maps/test-region", *tables, errors);
+	REQUIRE(region);
+	const float x = 118.f, z = 214.f; // 8 m north of 118 222, 2 m south of the door
+	const int door = doorInReach(doorSpots(*region), standing(x, z, region->heightAt(x, z)), 0.f);
+	REQUIRE(door >= 0);
+	const std::optional<Trip> trip = tripThrough(region->text.doors[static_cast<size_t>(door)]);
+	REQUIRE(trip);
+	CHECK(trip->map == "test-dungeon");
+	CHECK(trip->entrance == "south");
+	CHECK(errors.empty());
+}

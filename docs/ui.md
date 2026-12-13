@@ -20,7 +20,7 @@ two-pass text, tooltips, in the RPG's own palette (plan [party-ui](plan/solved/p
   `CONDITION_NAMES`' order). `tools/textures/ui.py` painted the first ones; repaint them in any editor, the game shows
   them at its next start without a rebuild (the script again only to start one over: `--skin wood-iron --only band`).
   Text never goes straight on a panel: on a field, so it reads on every skin.
-* **Portraits** (plan [portraits](plan/portraits.feature.md)): `media/textures/portraits/<n>/<expression>.png`,
+* **Portraits** (plan [portraits](plan/solved/portraits.feature.md)): `media/textures/portraits/<n>/<expression>.png`,
   192 x 192, n `Character::portrait` (0 to 7), the expressions `EXPRESSION_NAMES` (`src/rules/portrait.h`, the face
   rule; `src/game/portrait_pictures.*` loads them). `python3 tools/portraits.py --sheet tmp/portraits.png` renders them
   all anew in Blender (the paper doll's figures, `tools/blender/models/portrait_bust.py`, about 15 minutes) and
@@ -41,7 +41,7 @@ large on the doll as in the grid. The bar stays undimmed: its portraits take dro
 tests and drops live in the rules library (`src/rules/character_screen.h`, tested by
 `tests/unit/character_screen_test.cpp`), not in `ui_layout.h`.
 
-The party creation screen (plan [party-create](plan/party-create.feature.md); `src/game/party_create_view.*`)
+The party creation screen (plan [party-create](plan/solved/party-create.feature.md); `src/game/party_create_view.*`)
 is a 160 x 100 one over a black window, before the game: four cards (portrait with its arrows, the name's field, class
 and sex) above the shown character's field (class and sex, health and mana, the refusal in red, Accept red once the
 party follows the rule, Reset; the attributes with - and +; the class's skills and the pick tiles, red when picked). Its

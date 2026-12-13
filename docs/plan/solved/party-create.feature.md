@@ -1,11 +1,11 @@
 # Party creation screen
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs [party-ui](solved/party-ui.feature.md) first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs [party-ui](party-ui.feature.md) first.
 
 ## Idea
 
 From the party-stats grill (2026-12-11): the four characters are made at the start, MM7's way
-([design.md](../design.md#party)). party-stats ships the rules and a default party; this is the screen.
+([design.md](../../design.md#party)). party-stats ships the rules and a default party; this is the screen.
 
 ## Plan
 

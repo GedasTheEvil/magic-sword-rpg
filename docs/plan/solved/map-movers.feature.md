@@ -1,10 +1,10 @@
 # Moving doors and lifts, switches and keys
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs [map-links](map-links.feature.md) first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs [map-links](map-links.feature.md) first.
 
 ## Idea
 
-Moving parts in indoor maps, as decided in [design.md](../design.md#maps): a mover moves a sector's floor or ceiling between two heights.
+Moving parts in indoor maps, as decided in [design.md](../../design.md#maps): a mover moves a sector's floor or ceiling between two heights.
 
 ## Plan
 

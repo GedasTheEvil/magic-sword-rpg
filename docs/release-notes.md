@@ -45,3 +45,19 @@ Features:
 Features:
 
 * `party-ui`: The party bar, portraits and the RPG look of the UI
+
+## 0.9.0 (2026-12-13)
+
+Features:
+
+* `inventory-screen`: Inventory screen and paper doll
+* `item-skill-ranks`: Items that need a skill rank to use
+* `map-links`: Doors, entrances, building screens and region travel
+* `map-movers`: Moving doors and lifts, switches and keys
+* `party-create`: Party creation screen
+* `portraits`: Character portraits with expressions
+* `unidentified-items`: Unidentified items: what they do before identifying
+
+Bugs:
+
+* `movement-unjoined-walls`: The party passes through a wall between sectors that do not join

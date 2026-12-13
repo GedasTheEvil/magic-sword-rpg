@@ -1,6 +1,6 @@
 # Character portraits with expressions
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs [party-ui](solved/party-ui.feature.md) first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size L, needs [party-ui](party-ui.feature.md) first.
 
 ## Idea
 

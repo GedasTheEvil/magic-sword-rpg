@@ -1,6 +1,6 @@
 # The party passes through a wall between sectors that do not join
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size S, needs nothing first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size S, needs nothing first.
 
 Found by the map check (plan map-check): `bin/mapcheck -v content/maps/test-dungeon` notes a jump from the gallery
 (9.5,3.9, height 4) to step6 (12.1,6.6, height 2.4), through hall_open's east wall.

@@ -1,10 +1,10 @@
 # Doors, entrances, building screens and region travel
 
-Status: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs [map-indoor](solved/map-indoor.feature.md) first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-11, waiting for the user's play-test. Was: draft 2026-12-11, size M, needs [map-indoor](map-indoor.feature.md) first.
 
 ## Idea
 
-Connect the maps, as decided in [design.md](../design.md#maps): doors lead to a building screen or an indoor map's entrance, indoor exits lead
+Connect the maps, as decided in [design.md](../../design.md#maps): doors lead to a building screen or an indoor map's entrance, indoor exits lead
 back, region edges lead to the neighbour region after a travel prompt.
 
 ## Plan
