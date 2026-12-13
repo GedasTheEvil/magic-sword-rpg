@@ -5,7 +5,7 @@ Status: draft 2026-12-13, size M, needs first: [village-map](village-map.feature
 ## Idea
 
 The first map's small indoor map ([design.md](../design.md#first-map)): a cave whose mouth is the rock outcrop at the
-hill fort's foot in the village region (plan village-map). The bats of the village quests live here.
+hill fort's foot in the village region (Pagirys) (plan village-map). The bats of the village quests live here.
 
 ## Plan
 
@@ -21,5 +21,5 @@ hill fort's foot in the village region (plan village-map). The bats of the villa
 
 ## Play-test
 
-* `bin/game --map content/maps/<region> --at X Z` (the outcrop): F enters the cave.
+* `bin/game --map content/maps/pagirys --at X Z` (the outcrop): F enters the cave.
 * Walk the chambers (bats standing), find the way back out to the hill fort's foot.

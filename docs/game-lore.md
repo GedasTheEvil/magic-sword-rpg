@@ -74,4 +74,5 @@ Foraged things the alchemy uses ([design.md](design.md#alchemy)); every one is r
 
 A village at a forest's edge ([design.md](design.md#first-map)): log houses, a granary and barns (the rats), an elder,
 a herb woman, a smith, a tavern (karčema), and an old oak with a fire altar. A cellar or a cave nearby holds the bats.
-Its people forage, pick mushrooms and berries, and hunt. Its name and the people's names: to decide.
+Its people forage, pick mushrooms and berries, and hunt. The village is Laumkiemis, in the region Pagirys (the user,
+2026-12-13); the people's names: to decide.

@@ -15,15 +15,13 @@ The user, 2026-12-13: buildings MM's way (solid exteriors, the door opens a buil
 around the village a lake or river, fields and barns, a hill fort, a sacred grove, and a larger forest with a small bog
 inside.
 
-## Names (proposal)
+## Names
 
-Invented, Lithuanian in sound; the user picks before the region's directory is made (else the first of each). Check
-that none is a real village's name.
+The user, 2026-12-13: the region is **Pagirys** (directory `content/maps/pagirys/`, `region pagirys`), the village
+**Laumkiemis**. The rest are proposals (invented, Lithuanian in sound; check none is a real place's name):
 
 | What | Proposals |
 |---|---|
-| Region (directory `content/maps/<slug>/`) | Vilkagiris ("wolf forest"; the wolves come later), Pagirė ("by the forest"), Šilagalis ("pine wood's end") |
-| Village | Uogynė ("berry patch"), Kelmynė ("stump clearing"), Grybiškė ("mushroom place") |
 | Lake | Laumežeris (the laumės' lake), Juodupis (if it is a river: "black river") |
 | Bog | Raganų raistas ("the witches' bog") |
 | Hill fort | Ąžuolkalnis ("oak hill") |

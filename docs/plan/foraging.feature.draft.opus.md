@@ -16,11 +16,12 @@ them (plan village-quests); alchemy uses them later.
   models (a mushroom cluster, a berry bush, a herb clump), picked with the use key or a click within reach: the item
   goes to the active character's grid (or the next with room), the message line says it, the plant is gone.
 * Regrowth: picked spots stay picked for now (time and regrowth wait for open question 2, time).
-* Placed in the village region: chanterelles and fly agaric in the forest, bilberries and lingonberries at the bog's
+* Placed in the village region (Pagirys): chanterelles and fly agaric in the forest, bilberries and lingonberries at
+  the bog's
   edge, St John's wort and wormwood by the fields, linden blossom on the village's lindens.
 * Unit tests: the map line's parse and errors, picking (to whom, a full party).
 
 ## Play-test
 
-* `bin/game --map content/maps/<region> --at X Z` (the forest near the village): pick a few mushrooms and berries;
+* `bin/game --map content/maps/pagirys --at X Z` (the forest near the village): pick a few mushrooms and berries;
   they show in the grid with their names on right-click.
