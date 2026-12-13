@@ -1,2 +1,0 @@
-# Plan right-click-info: hover a portrait, the spellbook button, an item: nothing; hold the right button: its info.
-give 1 ring_gem+of_might=3

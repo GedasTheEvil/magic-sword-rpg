@@ -1,2 +1,0 @@
-# Plan right-click-info: the creation screen; hold the right button on a card, a field, Accept.
-party create

@@ -1,11 +1,11 @@
 # Character screen: the Stats page
 
-Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-12, size L, needs [right-click-info](right-click-info.feature.md) first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-12, size L, needs [right-click-info](right-click-info.feature.md) first.
 
 ## Idea
 
 The Stats button under the character screen's grid (plan inventory-screen's rework, user 2026-12-12), MM8's look
-([reference](references/mm8-stats-screen.png)): the page in place of the grid, the paper doll panel stays. No luck
+([reference](../references/mm8-stats-screen.png)): the page in place of the grid, the paper doll panel stays. No luck
 (design.md Party), no Quick Spell (no spells yet), no Awards button.
 
 ## Decisions (refine with the user, 2026-12-13)
@@ -16,7 +16,7 @@ The Stats button under the character screen's grid (plan inventory-screen's rewo
   whatever the rule says then).
 * **Age**: shown only, no ageing and no effect yet.
 * **Resistances, six**: fire, air, water, earth, poison, body. Spirit, mind, light and dark have no resistance
-  number (the Light path's flat percentages: plan [light-path-resistances](light-path-resistances.feature.draft.opus.md),
+  number (the Light path's flat percentages: plan [light-path-resistances](../light-path-resistances.feature.draft.opus.md),
   later). Monsters keep their nine school resistances (monsters.tsv); which attack hits which character resistance
   comes with the combat plan.
 
@@ -41,7 +41,7 @@ The Stats button under the character screen's grid (plan inventory-screen's rewo
 * Age: `Character::age`; party_default.tsv gets an `age` column, a character made on the creation screen starts at
   the class's `age` in classes.tsv (one number per tier 1 row; the promotions keep it).
 
-**The page** (`src/rules/character_screen.*` layout, the shared look `ui_draw`, [ui.md](../ui.md)):
+**The page** (`src/rules/character_screen.*` layout, the shared look `ui_draw`, [ui.md](../../ui.md)):
 
 * The Stats button works and is lit while the page is on; I opens the screen on the page last shown.
 * The header: "Name the Class" left, "Skill points: N" right (N green when above 0).
@@ -55,7 +55,7 @@ The Stats button under the character screen's grid (plan inventory-screen's rewo
   and the numbers follow at once.
 
 **Tests**: unit tests for the gear bonus (identified only, worn only), armour class, attack and damage, the clamp, the
-tables' new columns; a scenario `tests/scenarios/character-stats-page.txt` (`wear` a ring of Might, `key I`, a click
+tables' new columns; a scenario `tests/scenarios/solved/character-stats-page.txt` (`wear` a ring of Might, `key I`, a click
 on Stats, `shot`); docs: design.md Party already says it, glossary rows (gear bonus, armour class, attack, current
 / base), Where is X rows.
 
@@ -73,7 +73,7 @@ on Stats, `shot`); docs: design.md Party already says it, glossary rows (gear bo
 * The maxima follow the gear every frame (main.cpp), so taking an item off clamps health and mana at once.
 * On the Stats page the grid is gone: nothing is picked up from or dropped onto it (`gridCellAt` says none); the
   doll still takes items on and off.
-* Tests: `tests/unit/character_stats_test.cpp`; scenario `tests/scenarios/character-stats-page.txt`.
+* Tests: `tests/unit/character_stats_test.cpp`; scenario `tests/scenarios/solved/character-stats-page.txt`.
 
 ## Play-test
 

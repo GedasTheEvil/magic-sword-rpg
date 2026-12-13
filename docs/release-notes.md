@@ -61,3 +61,10 @@ Features:
 Bugs:
 
 * `movement-unjoined-walls`: The party passes through a wall between sectors that do not join
+
+## 0.10.0 (2026-12-13)
+
+Features:
+
+* `character-stats-page`: Character screen: the Stats page
+* `right-click-info`: Info on right-click only, no hover tooltips (MM6-8)

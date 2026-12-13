@@ -1,6 +1,6 @@
 # Info on right-click only, no hover tooltips (MM6-8)
 
-Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs nothing first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs nothing first.
 
 ## Idea
 
@@ -10,7 +10,7 @@ way. Hovering shows nothing (a hover colour on a button stays).
 ## Plan
 
 * `ui_draw`'s tooltip becomes an info box shown while the right button is held (MM's: it goes on release), at the
-  pointer, the same linen look; the hover timer goes. [ui.md](../ui.md) and design.md UI say so.
+  pointer, the same linen look; the hover timer goes. [ui.md](../../ui.md) and design.md UI say so.
 * Every hover tooltip today moves to the right-click: the party bar's portraits (name, class, level, health, mana,
   conditions) and the spellbook button (`src/game/party_hud.cpp`); the character screen's items in the grid and on
   the doll (`CharacterView::hoverTooltip`); the creation screen's portrait, name, class, sex, Accept (why refused),
