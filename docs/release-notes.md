@@ -68,3 +68,9 @@ Features:
 
 * `character-stats-page`: Character screen: the Stats page
 * `right-click-info`: Info on right-click only, no hover tooltips (MM6-8)
+
+## 0.11.0 (2026-12-13)
+
+Features:
+
+* `dark-character-screen`: Dark character screen: a granite sett grid, dark wood panels

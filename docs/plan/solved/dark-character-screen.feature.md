@@ -1,6 +1,6 @@
 # Dark character screen: a granite sett grid, dark wood panels
 
-Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs nothing first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs nothing first.
 
 ## Idea
 
@@ -15,10 +15,10 @@ between them the grid's lines. The other pages (Stats, Skills) go dark too, in t
 
 * **One texture, one sett a cell** (user 2026-12-13): the whole grid is a single painted picture, `grid.png` (14 x 9
   cells, the stones fixed in it, not random each frame), not a stone tiled per cell. Cut square setts as in
-  [granite-road](references/granite-road.webp) (the main reference) and
-  [granite-road-4](references/granite-road-4.webp): one stone a cell, slightly uneven edges and sizes inside its cell,
+  [granite-road](../references/granite-road.webp) (the main reference) and
+  [granite-road-4](../references/granite-road-4.webp): one stone a cell, slightly uneven edges and sizes inside its cell,
   the mortar joints between them on the cell lines, so the grid reads without drawn lines. The rounded fieldstones of
-  [granite-road-2](references/granite-road-2.webp) and [granite-road-3](references/granite-road-3.webp) give the
+  [granite-road-2](../references/granite-road-2.webp) and [granite-road-3](../references/granite-road-3.webp) give the
   colours only, not the shapes.
 * **Muted, dark stones**: the references' mix (grey, rust, pink-brown, dull red, a few near-black), darkened well below
   the photos, low contrast inside a stone (fine granite grain), a soft sheen (half polished), the joints darker than the
@@ -56,12 +56,12 @@ between them the grid's lines. The other pages (Stats, Skills) go dark too, in t
 * Glossary: "sett" (one paving stone a cell of the inventory grid).
 * A scenario with shots: the inventory with dark and light items, a drag over the grid, the Stats page, an info box;
   once with `--ui-skin birch` (unchanged).
-* If [character-skills-page](character-skills-page.feature.draft.opus.md) lands first, its page takes the skin's
+* If [character-skills-page](../character-skills-page.feature.draft.opus.md) lands first, its page takes the skin's
   inks too; if this lands first, that plan draws with them from the start.
 
 ## Play command
 
-`bin/game --play tests/play/dark-character-screen.txt`; the shots: `make test SCENARIO=tests/scenarios/dark-character-screen.txt`.
+`bin/game --play tests/play/dark-character-screen.txt`; the shots: `make test SCENARIO=tests/scenarios/solved/dark-character-screen.txt`.
 
 ## Play-test
 
