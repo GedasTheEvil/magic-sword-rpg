@@ -4,7 +4,9 @@
 #include "../render/ui_draw.h"
 #include <algorithm>
 #include <format>
+#include <optional>
 #include <string>
+#include <utility>
 
 namespace {
 
@@ -76,6 +78,8 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY) {
 
 	if (frame.page == CharacterPage::Stats)
 		stats(frame, layout);
+	else if (frame.page == CharacterPage::Skills)
+		skills(frame, layout);
 	else
 		grid(frame, layout);
 	buttons(frame, layout);
@@ -155,8 +159,7 @@ void CharacterView::buttons(const CharacterViewFrame& frame, const CharacterScre
 	for (size_t b = 0; b < layout.buttons.size(); b++) {
 		const Rect& r = layout.buttons[b];
 		const auto button = static_cast<ScreenButton>(b);
-		const bool on = (button == ScreenButton::Inventory && frame.page == CharacterPage::Inventory) ||
-						(button == ScreenButton::Stats && frame.page == CharacterPage::Stats); // this page
+		const bool on = button == pageButton(frame.page); // this page
 		const bool hovered = frame.pointer && frame.held == nullptr && r.contains(frame.x, frame.y);
 		const Rect t = ui::tile(r, on ? ui::TileStyle::Red : ui::TileStyle::Linen, hovered, false);
 		ui::beginText();
@@ -228,20 +231,11 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 		ui::hoverFill(rows[static_cast<size_t>(*pointed)]);
 	ui::beginText();
 	const ClassRow* row = partyTables.classRow(c.classId);
-	const std::string name = std::format("{} the {}", c.name, row != nullptr ? className(*row, c.sex) : c.classId);
-	const Rect& h = page.header;
-	ui::textMiddle(heading_, h.x + 2.f, h.cy(), name.c_str(), ink.ink);
-	const std::string points = std::to_string(c.skillPoints);
-	const float pointsW = heading_.TextWidth(points.c_str());
-	ui::textMiddle(
-		heading_,
-		h.x + h.w - 2.f - pointsW,
-		h.cy(),
-		points.c_str(),
-		c.skillPoints > 0 ? ink.inkGreen : ink.ink
+	pageHeader(
+		page.header,
+		std::format("{} the {}", c.name, row != nullptr ? className(*row, c.sex) : c.classId),
+		c.skillPoints
 	);
-	const char* label = "Skill points: ";
-	ui::textMiddle(heading_, h.x + h.w - 2.f - pointsW - heading_.TextWidth(label), h.cy(), label, ink.ink);
 	// The rows: the label left; the current number right-aligned at a column, its base after a "/".
 	for (int r = 0; r < STAT_ROWS; r++) {
 		const Rect& at = rows[static_cast<size_t>(r)];
@@ -274,9 +268,79 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 	ui::beginShapes();
 }
 
+void CharacterView::pageHeader(const Rect& h, const std::string& title, int skillPoints) {
+	const ui::Palette& ink = ui::palette();
+	ui::textMiddle(heading_, h.x + 2.f, h.cy(), title.c_str(), ink.ink);
+	const std::string points = std::to_string(skillPoints);
+	const float pointsW = heading_.TextWidth(points.c_str());
+	ui::textMiddle(
+		heading_,
+		h.x + h.w - 2.f - pointsW,
+		h.cy(),
+		points.c_str(),
+		skillPoints > 0 ? ink.inkGreen : ink.ink
+	);
+	const char* label = "Skill points: ";
+	ui::textMiddle(heading_, h.x + h.w - 2.f - pointsW - heading_.TextWidth(label), h.cy(), label, ink.ink);
+}
+
+void CharacterView::skills(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
+	const ui::Palette& ink = ui::palette();
+	const PartyTables& partyTables = *frame.partyTables;
+	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
+	const SkillsPageLayout page = skillsPage(layout, partyTables, c);
+	ui::field(page.header, 1.f);
+	ui::strokeRect(page.header, ui::WOOD, 1.f, 1.5f);
+	for (const Rect& p : page.panels) {
+		ui::field(p, 1.f);
+		ui::strokeRect(p, ui::WOOD, 1.f, 1.5f);
+	}
+	const std::optional<Skill> pointed = frame.pointer && frame.held == nullptr ? skillRowAt(page, frame.x, frame.y)
+																				: std::nullopt;
+	for (const SkillPageRow& row : page.rows)
+		if (pointed == row.skill)
+			ui::hoverFill(row.rect);
+	// A rule under each heading.
+	for (const SkillHeading& h : page.headings)
+		ui::line(h.rect.x, h.rect.y, h.rect.x + h.rect.w, h.rect.y, ink.rule, 1.f, 1.f);
+	ui::beginText();
+	pageHeader(page.header, "Skills for " + c.name, c.skillPoints);
+	// The headings: the group left, "Level" right; the rows: the name and its rank (none for normal) left, the level
+	// right, green when the points can raise it now.
+	const float headingH = page.headings[0].rect.h;
+	Font& rowFont = headingH < 2.8f ? small_ : body_;
+	for (const SkillHeading& h : page.headings) {
+		const Rect& r = h.rect;
+		ui::textMiddle(rowFont, r.x, r.cy(), SKILL_GROUP_TITLES[std::to_underlying(h.group)], ink.inkDim);
+		ui::textMiddle(rowFont, r.x + r.w - rowFont.TextWidth("Level"), r.cy(), "Level", ink.inkDim);
+	}
+	for (const SkillPageRow& row : page.rows) {
+		const Rect& r = row.rect;
+		const SkillLevel& known = c.skill(row.skill);
+		const ui::Color colour = canRaiseSkill(c, row.skill) == RaiseCheck::Ok ? ink.inkGreen : ink.ink;
+		const std::string& name = partyTables.skill(row.skill).name;
+		ui::textMiddle(rowFont, r.x, r.cy(), name.c_str(), colour);
+		if (known.rank != Rank::Normal) {
+			const std::string rank = partyTables.rankName[std::to_underlying(known.rank)];
+			ui::textMiddle(rowFont, r.x + rowFont.TextWidth(name.c_str()) + 1.2f, r.cy(), rank.c_str(), ink.inkDim);
+		}
+		const std::string level = std::to_string(known.level);
+		ui::textMiddle(rowFont, r.x + r.w - rowFont.TextWidth(level.c_str()), r.cy(), level.c_str(), colour);
+	}
+	ui::beginShapes();
+}
+
 void CharacterView::pointedInfo(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
 	const Tables& tables = *frame.tables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
+	if (frame.page == CharacterPage::Skills) {
+		const SkillsPageLayout page = skillsPage(layout, *frame.partyTables, c);
+		for (const SkillPageRow& row : page.rows)
+			if (row.rect.contains(frame.x, frame.y)) {
+				ui::info(row.rect, skillInfo(*frame.partyTables, c, row.skill));
+				return;
+			}
+	}
 	if (frame.page == CharacterPage::Stats) {
 		const StatsPageLayout page = statsPage(layout);
 		if (const std::optional<StatRow> row = statRowAt(page, frame.x, frame.y)) {

@@ -1,6 +1,6 @@
 # Character screen: the Skills page
 
-Status: draft 2026-12-12, size M, needs [right-click-info](solved/right-click-info.feature.md) first.
+Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-12, size M, needs [right-click-info](solved/right-click-info.feature.md) first.
 
 ## Idea
 

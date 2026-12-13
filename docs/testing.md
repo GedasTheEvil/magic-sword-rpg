@@ -45,8 +45,8 @@ down walk, left and right turn, A D turn (free look: strafe), Q E strafe, Shift 
 Down look, End looks ahead, Tab switches free look and the fixed camera (the right mouse button held looks), 1 to 4
 select a character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (drag items
 in its grid, onto its doll, onto a portrait; a portrait shows that character), C opens the spellbook (or its button),
-Escape closes them, else quits. `--character N` starts on character N's screen (1 to 4), `--skill N SKILL RANK` gives
-character N a skill at a rank for a play-test (`--skill 1 plate expert`). `--without ITEM` takes an item from the party (a locked door without its key: `--without crypt_key`); with `--use`, a switch or a mover's face in reach is used too (`--frames 120` to see it move). Portraits (plan portraits): H hurts the
+Escape closes them, else quits. `--character N` starts on character N's screen (1 to 4), `--points N AMOUNT` gives character N skill points (plan character-skills-page), `--skill N SKILL RANK` gives
+character N a skill at a rank for a play-test (`--skill 1 heavy_armour expert`). `--without ITEM` takes an item from the party (a locked door without its key: `--without crypt_key`); with `--use`, a switch or a mover's face in reach is used too (`--frames 120` to see it move). Portraits (plan portraits): H hurts the
 selected character by 3 (a debug key until combat), `--hurt N HP` hurts character N after the first frame (`--shot
 --frames 3`: its hurt face), `--condition N CONDITION` sets a condition (`--condition 2 poisoned`).
 `--play SCRIPT` starts as a script's setup says ([Play scripts](#play-scripts)); its setup wins over the same
@@ -111,8 +111,9 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `party default\|create` | Setup. The default party (the default in a script) or the creation screen first (`screen` is `create` there; `key Return` accepts). |
 | `give N ITEM` | Setup. An item into character N's grid at its first free cell, written as `party_default.tsv`'s items (`ring_gem+of_might=3`). An unknown item or no room: exit 1. |
 | `wear N ITEM` | Setup. An item onto character N's paper doll by the equip rule (after the `skill` lines; a ring to the first free ring). Refused (no skill, the slot taken): exit 1. |
-| `skill N SKILL RANK` | Setup. As `--skill`: character N gets SKILL at RANK (`skill 1 plate expert`). |
+| `skill N SKILL RANK` | Setup. As `--skill`: character N gets SKILL at RANK (`skill 1 heavy_armour expert`). |
 | `condition N CONDITION` | Setup. As `--condition`: character N gets a condition (`condition 2 poisoned`). |
+| `points N AMOUNT` | Setup. As `--points`: character N has AMOUNT skill points to spend on the Skills page (`points 1 10`). |
 | `character N` | Setup. Character N's screen open at the start (as `--character`). |
 | `size WxH` | Setup. The window's size (default 1280x720). |
 | `face DEG` | Setup or run. The way to look, 0 north, 90 west. |
@@ -157,6 +158,8 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `items` | the items in character N's grid |
 | `worn` | the items on character N's doll |
 | `gold` | the party's gold |
+| `points` | character N's skill points |
+| `skills` | the sum of character N's skill levels (a raise on the Skills page adds 1) |
 
 A new command: a row in `commandDefs()` and its parse (`src/core/scenario_script.cpp`), its run in `step()`
 (`src/game/scenario.cpp`), an example line in `tests/unit/scenario_script_test.cpp` and a row above. A new field: a row

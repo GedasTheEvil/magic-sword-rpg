@@ -173,8 +173,16 @@ too small for the body and stand in a column at the panel's right edge (MM shows
 (taken by the cell clicked) within the grid, onto the doll anywhere (to the item's slot; a ring to the first free
 ring), off the doll by the topmost picture under the pointer (its pixel, not its box), onto a portrait (that
 character's first free cell). A refused drop puts the item back and the message line says why (no skill, the rank too
-low, the slot taken, no room); a taken slot is no swap. Stats and Skills say their page is still to come (plans
+low, the slot taken, no room); a taken slot is no swap. Stats and Skills show their page in the grid's place (plans
 character-stats-page, character-skills-page). A portrait shows that character.
+
+The Skills page (plan character-skills-page, MM6's look; user 2026-12-13): "Skills for Name" and the skill points in
+a header, two panels: Weapons then Magic left, Armour then Misc right; each group a heading with "Level", then only the
+skills the character knows (MM's way: unlearned ones hidden; a group with none its heading alone), the rank after the
+name (none for normal), the level right. MM7's rule spends the points: a skill from level N to N+1 costs N+1 points, no
+level cap (a rank caps only what a trainer teaches); a skill the points can raise now shows green, a click raises it,
+else the message line says why ("Needs 5 skill points"). A right-click: what it does (skills.tsv's text), its level
+and rank, the next rank and its level, the class's highest rank, the next level's cost.
 
 ## World
 
@@ -314,8 +322,9 @@ balancing. Items a file per kind in `content/tables/items/` (melee, ranged, armo
 quest, books, misc), one id space. No weight: the inventory grid is the limit. Unidentified items show as "Unknown"
 and their type ("Unknown sword"); their magic (bonuses, effects) does not work until identified (user, 2026-12-11; plan
 unidentified-items). Combat numbers as MM's:
-a weapon's skill, damage dice, attack bonus, two-handed; armour's skill (type) and armour value; any rank of the skill
-uses an item, unless its table gives an optional rank requirement (user, 2026-12-11; plan item-skill-ranks).
+a weapon's skill, damage dice, attack bonus, two-handed; armour's skill (light_armour, medium_armour, heavy_armour,
+shield; plan character-skills-page) and armour value; any rank of the skill uses an item, unless its table gives an
+optional rank requirement (user, 2026-12-11; plan item-skill-ranks).
 
 **Pictures and the paper doll**, MM6-8's way: one flat picture per item, the same size in the inventory grid (its grid
 cells from its pixel size) and on the paper doll. A worn item is modelled on the doll's one base body and rendered

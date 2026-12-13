@@ -21,7 +21,7 @@ const std::string CLASS_HEAD =
 	"skills_pick\n";
 const std::string WARRIOR =
 	"warrior\tWarrior\t1\t\t\t16 9-30\t7 5-15\t7 5-15\t15 9-30\t13 7-25\t12 7-25\t20\t30\t4\t\t\t"
-	"none\t\tsword leather\taxe shield bodybuilding\n";
+	"none\t\tsword light_armour\taxe shield bodybuilding\n";
 const std::string WITCH =
 	"witch\tSorcerer\t1\t\t\t7 5-15\t16 9-30\t9 5-20\t9 5-20\t10 5-20\t13 7-25\t20\t14\t2\t14\t4\t"
 	"intellect\t10\tdagger fire\tstaff air water\n";
@@ -45,7 +45,7 @@ PartyTables smallTables() {
 	);
 	REQUIRE(errors.empty());
 	for (ClassRow& c : t.classes) {
-		for (Skill s : {Skill::Sword, Skill::Leather, Skill::Axe, Skill::Shield, Skill::Bodybuilding})
+		for (Skill s : {Skill::Sword, Skill::LightArmour, Skill::Axe, Skill::Shield, Skill::Bodybuilding})
 			if (c.id.starts_with("warrior"))
 				c.maxRank[static_cast<size_t>(s)] = c.tier == 1 ? Rank::Expert : Rank::Master;
 		for (Skill s : {Skill::Dagger, Skill::Fire, Skill::Staff, Skill::Air, Skill::Water})
@@ -119,17 +119,46 @@ TEST_CASE("skills: a row per skill, a class's highest rank by column") {
 	std::vector<ClassRow> classes = parseClasses(CLASS_HEAD + WARRIOR, classErrors);
 	MapErrors errors("s.tsv");
 	const std::vector<SkillRow> rows = parseSkills(
-		"id\tname\tgroup\twarrior\nsword\tSword\tweapon\texpert\nfire\tFire magic\tmagic\t\n",
+		"id\tname\tgroup\ttext\twarrior\nsword\tSword\tweapon\tSwords.\texpert\nfire\tFire magic\tmagic\tFire.\t\n",
 		classes,
 		errors
 	);
 	CHECK(rows[static_cast<size_t>(Skill::Sword)].name == "Sword");
+	CHECK(rows[static_cast<size_t>(Skill::Sword)].text == "Swords.");
 	CHECK(classes[0].maxRank[static_cast<size_t>(Skill::Sword)] == Rank::Expert);
 	CHECK_FALSE(classes[0].maxRank[static_cast<size_t>(Skill::Fire)].has_value());
 	CHECK(anyHas(errors.all(), "s.tsv: no row for the skill 'dagger'"));
 	MapErrors bad("s.tsv");
-	parseSkills("id\tname\tgroup\twarrior\nswrd\tSword\tweapon\texpert\n", classes, bad);
+	parseSkills("id\tname\tgroup\ttext\twarrior\nswrd\tSword\tweapon\tSwords.\texpert\n", classes, bad);
 	CHECK(anyHas(bad.all(), "s.tsv:2: id: 'swrd' is not a skill"));
+	// What a skill does is required (plan character-skills-page): the Skills page's info box shows it.
+	MapErrors noText("s.tsv");
+	parseSkills("id\tname\tgroup\ttext\twarrior\nsword\tSword\tweapon\t\texpert\n", classes, noText);
+	CHECK(anyHas(noText.all(), "s.tsv:2: text"));
+}
+
+TEST_CASE("skill points (plan character-skills-page): level N to N+1 costs N+1; a known skill only") {
+	CHECK(skillRaiseCost(1) == 2);
+	CHECK(skillRaiseCost(4) == 5);
+	Character c;
+	c.skills[static_cast<size_t>(Skill::Sword)] = {.level = 2, .rank = Rank::Normal};
+	c.skillPoints = 5;
+	CHECK(canRaiseSkill(c, Skill::Axe) == RaiseCheck::NotKnown);
+	CHECK(raiseSkill(c, Skill::Axe) == RaiseCheck::NotKnown);
+	CHECK(c.skillPoints == 5);
+	CHECK(raiseSkill(c, Skill::Sword) == RaiseCheck::Ok); // 2 -> 3 costs 3
+	CHECK(c.skill(Skill::Sword).level == 3);
+	CHECK(c.skillPoints == 2);
+	CHECK(canRaiseSkill(c, Skill::Sword) == RaiseCheck::Points); // 3 -> 4 costs 4
+	CHECK(raiseSkill(c, Skill::Sword) == RaiseCheck::Points);
+	CHECK(c.skill(Skill::Sword).level == 3);
+	CHECK(c.skillPoints == 2);
+	// No level cap: the rank caps only what a trainer teaches.
+	c.skills[static_cast<size_t>(Skill::Sword)] = {.level = 30, .rank = Rank::Normal};
+	c.skillPoints = 31;
+	CHECK(raiseSkill(c, Skill::Sword) == RaiseCheck::Ok);
+	CHECK(c.skill(Skill::Sword).level == 31);
+	CHECK(c.skillPoints == 0);
 }
 
 TEST_CASE("the attribute bonus follows the steps") {
@@ -258,7 +287,7 @@ TEST_CASE("creation makes a level 1 character with the four skills and full heal
 	const Character c = createCharacter(t, warriorChoice());
 	CHECK(c.level == 1);
 	CHECK(c.skill(Skill::Sword).level == 1);
-	CHECK(c.skill(Skill::Leather).level == 1);
+	CHECK(c.skill(Skill::LightArmour).level == 1);
 	CHECK(c.skill(Skill::Shield).level == 1);
 	CHECK(c.skill(Skill::Bodybuilding).rank == Rank::Normal);
 	CHECK(c.skill(Skill::Axe).level == 0);
@@ -288,9 +317,9 @@ TEST_CASE("equipping: the skill known, the slot and the slots it covers free") {
 		worn("spear", Slot::MainHand, Skill::Spear, {Slot::MainHand, Slot::OffHand}),
 		worn("greatsword", Slot::MainHand, Skill::Sword, {Slot::MainHand, Slot::OffHand}),
 		worn("shield", Slot::OffHand, Skill::Shield),
-		worn("plate", Slot::Body, Skill::Plate),
-		worn("leather_boots", Slot::Body, Skill::Leather, {Slot::Body, Slot::Feet}),
-		worn("boots", Slot::Feet, Skill::Leather),
+		worn("plate", Slot::Body, Skill::HeavyArmour),
+		worn("leather_boots", Slot::Body, Skill::LightArmour, {Slot::Body, Slot::Feet}),
+		worn("boots", Slot::Feet, Skill::LightArmour),
 		worn("ring", Slot::Ring, Skill::None),
 		ItemRow{.id = "apple"},
 	};
@@ -320,19 +349,19 @@ TEST_CASE("equipping: the skill known, the slot and the slots it covers free") {
 TEST_CASE("equipping: an item's rank needs the skill at that rank or above (plan item-skill-ranks)") {
 	const PartyTables t = smallTables();
 	Tables items;
-	ItemRow expertPlate = worn("knights_plate", Slot::Body, Skill::Plate);
+	ItemRow expertPlate = worn("knights_plate", Slot::Body, Skill::HeavyArmour);
 	expertPlate.rank = Rank::Expert;
-	items.items = {worn("plate", Slot::Body, Skill::Plate), expertPlate};
+	items.items = {worn("plate", Slot::Body, Skill::HeavyArmour), expertPlate};
 	Character c = createCharacter(t, warriorChoice());
 	const int body = static_cast<int>(Slot::Body);
-	c.skills[static_cast<size_t>(Skill::Plate)] = {.level = 4, .rank = Rank::Normal};
+	c.skills[static_cast<size_t>(Skill::HeavyArmour)] = {.level = 4, .rank = Rank::Normal};
 	CHECK(canEquip(items, c, *items.item("plate"), body) == EquipCheck::Ok);
 	CHECK(canEquip(items, c, *items.item("knights_plate"), body) == EquipCheck::RankTooLow);
-	c.skills[static_cast<size_t>(Skill::Plate)].rank = Rank::Expert;
+	c.skills[static_cast<size_t>(Skill::HeavyArmour)].rank = Rank::Expert;
 	CHECK(canEquip(items, c, *items.item("knights_plate"), body) == EquipCheck::Ok);
-	c.skills[static_cast<size_t>(Skill::Plate)].rank = Rank::Master;
+	c.skills[static_cast<size_t>(Skill::HeavyArmour)].rank = Rank::Master;
 	CHECK(canEquip(items, c, *items.item("knights_plate"), body) == EquipCheck::Ok);
-	c.skills[static_cast<size_t>(Skill::Plate)] = {};
+	c.skills[static_cast<size_t>(Skill::HeavyArmour)] = {};
 	CHECK(canEquip(items, c, *items.item("knights_plate"), body) == EquipCheck::SkillMissing);
 }
 
@@ -372,6 +401,12 @@ TEST_CASE("the shipped party tables load, the default party follows the creation
 	CHECK(t->classes.size() == 5 * 4); // five classes, tiers 1 and 2, a Light and a Dark tier 3
 	for (const ClassRow& c : t->classes)
 		CHECK(t->baseClass(c).tier == 1);
+	for (int s = 1; s < SKILLS; s++) // what each does, for the Skills page (plan character-skills-page)
+		CHECK_FALSE(t->skill(static_cast<Skill>(s)).text.empty());
+	// The armour skills by weight (plan character-skills-page).
+	CHECK(t->skill(Skill::LightArmour).name == "Light armour");
+	CHECK(t->skill(Skill::MediumArmour).name == "Medium armour");
+	CHECK(t->skill(Skill::HeavyArmour).name == "Heavy armour");
 	const Party party = defaultParty(*t);
 	CHECK(party.members[0].classId == "warrior");
 	CHECK(party.members[3].classId == "witch");

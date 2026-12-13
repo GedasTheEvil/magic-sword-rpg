@@ -1,0 +1,6 @@
+# The Skills page (plan character-skills-page): I, Skills. Darius has 10 skill points and Heavy armour at Expert,
+# Egle 3 points; a portrait shows that character's page.
+points 1 10
+points 4 3
+skill 1 heavy_armour expert
+character 1

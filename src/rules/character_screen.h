@@ -25,14 +25,16 @@
 // ITEM_CELL_PIXELS of them, so an item is as large on the doll as in the grid.
 constexpr int DOLL_PICTURE_W = 608, DOLL_PICTURE_H = 656;
 
-// The buttons under the grid, MM7's: Stats (plan character-stats-page), Inventory and Exit work; Skills is plan
-// character-skills-page's.
+// The buttons under the grid, MM7's: Stats (plan character-stats-page), Skills (plan character-skills-page), Inventory
+// and Exit.
 enum class ScreenButton : std::uint8_t { Stats, Skills, Inventory, Exit };
 constexpr std::array<const char*, 4> SCREEN_BUTTON_NAMES = {"Stats", "Skills", "Inventory", "Exit"};
 
-// The page left of the paper doll: the inventory grid or the Stats page (plan character-stats-page). The doll stays on
-// both and still takes items on and off.
-enum class CharacterPage : std::uint8_t { Inventory, Stats };
+// The page left of the paper doll: the inventory grid, the Stats page (plan character-stats-page) or the Skills page
+// (plan character-skills-page). The doll stays on each and still takes items on and off.
+enum class CharacterPage : std::uint8_t { Inventory, Stats, Skills };
+// The button lit while a page is on.
+[[nodiscard]] ScreenButton pageButton(CharacterPage page);
 
 struct CharacterScreenLayout {
 	CharacterPage shown = CharacterPage::Inventory;
@@ -66,6 +68,35 @@ struct StatsPageLayout {
 [[nodiscard]] StatsPageLayout statsPage(const CharacterScreenLayout& layout);
 // The row under a canvas point; none off them.
 [[nodiscard]] std::optional<StatRow> statRowAt(const StatsPageLayout& page, float x, float y);
+
+// The Skills page in the grid's place (plan character-skills-page, MM6's look): the header (name left, skill points
+// right) and two panels side by side, Weapons then Magic left, Armour then Misc right; each group a heading, then the
+// skills the character knows (level above 0) in skills.tsv's order, a row each. Lines shrink to fit when many are
+// known.
+constexpr std::array<const char*, 4> SKILL_GROUP_TITLES = {"Weapons", "Armour", "Magic", "Misc"}; // by SkillGroup
+struct SkillHeading {
+	SkillGroup group = SkillGroup::Weapon;
+	ui::Rect rect;
+};
+struct SkillPageRow {
+	Skill skill = Skill::None;
+	ui::Rect rect;
+};
+struct SkillsPageLayout {
+	ui::Rect header;
+	std::array<ui::Rect, 2> panels{}; // left, right
+	std::array<SkillHeading, SKILL_GROUP_NAMES.size()> headings{}; // in their panels' order: left top down, then right
+	std::vector<SkillPageRow> rows; // the known skills, top down, left panel first
+};
+[[nodiscard]] SkillsPageLayout
+skillsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const Character& c);
+// The skill of the row under a canvas point; none off them.
+[[nodiscard]] std::optional<Skill> skillRowAt(const SkillsPageLayout& page, float x, float y);
+// A left click on a skill's row: raises it (raiseSkill) and says nothing, or says why not ("Needs 5 skill points").
+[[nodiscard]] std::string clickSkill(Character& c, Skill skill);
+// The right-click info of a skill's row: its name, what it does, its level and rank, the next rank and the level it
+// needs, the class's highest rank in it and the next level's cost.
+[[nodiscard]] std::string skillInfo(const PartyTables& tables, const Character& c, Skill skill);
 
 // --- The item pictures ---
 
@@ -182,8 +213,8 @@ std::string drop(
 // Puts it back where it came from (its place is still free).
 void putBack(Party& party, const HeldItem& held);
 
-// Why an equip was refused (plan item-skill-ranks): "Gintaras has no Plate skill", "Knight's plate needs Plate at
-// Expert: Darius is at Normal", "Darius's body is taken"; empty for Ok.
+// Why an equip was refused (plan item-skill-ranks): "Gintaras has no Heavy armour skill", "Knight's plate needs Heavy
+// armour at Expert: Darius is at Normal", "Darius's body is taken"; empty for Ok.
 [[nodiscard]] std::string equipRefusal(
 	const Tables& tables,
 	const PartyTables& partyTables,

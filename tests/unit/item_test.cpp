@@ -22,7 +22,11 @@ Tables smallTables() {
 	);
 	addItems(
 		t,
-		parseItems(head + "\tslot\tskill\tarmour\nhelm\tHelm\t\t\t\t20\thead\tchain\t2\n", ItemKind::Armour, errors),
+		parseItems(
+			head + "\tslot\tskill\tarmour\nhelm\tHelm\t\t\t\t20\thead\tmedium_armour\t2\n",
+			ItemKind::Armour,
+			errors
+		),
 		errors
 	);
 	addItems(

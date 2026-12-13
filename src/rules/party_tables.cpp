@@ -155,7 +155,7 @@ void readGains(TsvReader& r, ClassRow& c, const ClassRow* from) {
 
 // --- skills.tsv ---
 
-constexpr TsvColumn SKILL_COLUMNS[] = {{"id", true}, {"name", true}, {"group", true}};
+constexpr TsvColumn SKILL_COLUMNS[] = {{"id", true}, {"name", true}, {"group", true}, {"text", true}};
 
 // --- party_default.tsv ---
 
@@ -247,7 +247,13 @@ std::vector<SkillRow> parseSkills(std::string_view text, std::vector<ClassRow>& 
 			);
 			continue;
 		}
-		SkillRow s{*skill, r.text("name"), static_cast<SkillGroup>(r.choice("group", SKILL_GROUP_NAMES, 0)), row.line};
+		SkillRow s{
+			*skill,
+			r.text("name"),
+			static_cast<SkillGroup>(r.choice("group", SKILL_GROUP_NAMES, 0)),
+			r.text("text"),
+			row.line
+		};
 		for (ClassRow& c : classes) {
 			const int rank = r.choice(c.id.c_str(), RANK_NAMES, -1);
 			c.maxRank[index] = rank < 0 ? std::nullopt : std::optional(static_cast<Rank>(rank));

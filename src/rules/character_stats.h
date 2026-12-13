@@ -42,7 +42,7 @@ void updateMaxima(const Tables& tables, const PartyTables& partyTables, Characte
 // --- Armour class, attack, damage ---
 
 // Armour class, its parts: the worn items' armour values, their `armour` enchantments, the speed's bonus, and each
-// worn piece's armour skill level (leather, chain, plate, shield; MM7's normal rank: +1 a level).
+// worn piece's armour skill level (light, medium, heavy, shield; MM7's normal rank: +1 a level).
 struct ArmourClass {
 	int items = 0, enchantments = 0, speed = 0, skills = 0;
 	[[nodiscard]] int total() const { return std::max(0, items + enchantments + speed + skills); } // never below 0

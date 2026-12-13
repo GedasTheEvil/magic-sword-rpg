@@ -32,7 +32,8 @@ const Shipped& shipped() {
 const Tables& T() { return shipped().tables; }
 const PartyTables& P() { return shipped().party; }
 
-// Darius, the default warrior: might 25 (+5), accuracy 17 (+2), speed 12 (-1); sword, leather, shield, bodybuilding.
+// Darius, the default warrior: might 25 (+5), accuracy 17 (+2), speed 12 (-1); sword, light armour, shield,
+// bodybuilding.
 Character darius() { return defaultParty(P()).members[0]; }
 
 Item identified(const char* id, const char* enchantment = "", int amount = 0) {

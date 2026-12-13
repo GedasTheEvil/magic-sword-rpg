@@ -108,6 +108,7 @@ struct SkillRow {
 	Skill skill = Skill::None;
 	std::string name;
 	SkillGroup group = SkillGroup::Misc;
+	std::string text; // what it does, a sentence (the Skills page's info box, plan character-skills-page)
 	int line = 0;
 };
 

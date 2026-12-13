@@ -97,6 +97,15 @@ enum class RankCheck : std::uint8_t { Ok, NotKnown, Top, ClassMax, LevelTooLow }
 // item-skill-ranks); no class rule checked.
 void giveSkill(const PartyTables& tables, Character& c, Skill skill, Rank rank);
 
+// Skill points (plan character-skills-page, MM7's rule): raising a skill from level N to N+1 costs N+1 points. No level
+// cap: a rank caps only what a trainer teaches.
+[[nodiscard]] constexpr int skillRaiseCost(int level) { return level + 1; }
+enum class RaiseCheck : std::uint8_t { Ok, NotKnown, Points };
+// Whether the character can raise `skill` now: known (level above 0) and skillRaiseCost's points to spend.
+[[nodiscard]] RaiseCheck canRaiseSkill(const Character& c, Skill skill);
+// Raises it a level and spends the points if canRaiseSkill allows it; what canRaiseSkill said.
+RaiseCheck raiseSkill(Character& c, Skill skill);
+
 // --- Creation ---
 
 // The bonus points not yet spent: the pool minus every attribute's distance above its base (below it gives back).

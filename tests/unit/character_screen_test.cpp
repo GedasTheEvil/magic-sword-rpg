@@ -293,7 +293,7 @@ TEST_CASE("drag and drop: onto the doll anywhere by the equip rule, off it again
 	const CharacterScreenLayout l = characterScreen();
 	ItemPictures pictures{MEDIA_DIR};
 	Party party = emptyParty();
-	Character& darius = party.members[0]; // a warrior: sword, leather, shield; no plate
+	Character& darius = party.members[0]; // a warrior: sword, light armour, shield; no heavy armour
 	REQUIRE(darius.inventory.place(Item{"sword"}, 0, 0, cellsOf("sword")));
 	REQUIRE(darius.inventory.place(Item{"plate_armour"}, 2, 0, cellsOf("plate_armour")));
 	REQUIRE(darius.inventory.place(Item{"spear"}, 6, 0, cellsOf("spear")));
@@ -307,11 +307,11 @@ TEST_CASE("drag and drop: onto the doll anywhere by the equip rule, off it again
 	CHECK(t.position == MAIN_HAND);
 	CHECK(drop(tables, pt, party, 0, *held, t).empty());
 	CHECK(darius.doll[MAIN_HAND].id == "sword");
-	// No plate skill: refused, back in the grid.
+	// No heavy armour skill: refused, back in the grid.
 	const auto [ax, ay] = cellPoint(l, 2, 0);
 	held = pickUp(tables, party, 0, l, pictures, ax, ay);
 	t = dropTarget(l, tables, darius, *held, l.doll.cx(), l.doll.cy(), -1);
-	CHECK(drop(tables, pt, party, 0, *held, t) == "Darius has no Plate skill");
+	CHECK(drop(tables, pt, party, 0, *held, t) == "Darius has no Heavy armour skill");
 	CHECK(darius.doll[BODY].empty());
 	CHECK(darius.inventory.at(2, 0)->item.id == "plate_armour");
 	// The spear takes both hands: the main hand is taken by the sword.
@@ -397,16 +397,16 @@ TEST_CASE("an equip's refusal says why; the item's info box its skill and rank (
 	CHECK(knights.rank == Rank::Expert);
 	CHECK(
 		equipRefusal(tables, pt, darius, Item{knights.id}, BODY, canEquip(tables, darius, knights, BODY)) ==
-		"Darius has no Plate skill"
+		"Darius has no Heavy armour skill"
 	);
-	giveSkill(pt, darius, Skill::Plate, Rank::Normal);
-	CHECK(darius.skill(Skill::Plate).level == 1);
+	giveSkill(pt, darius, Skill::HeavyArmour, Rank::Normal);
+	CHECK(darius.skill(Skill::HeavyArmour).level == 1);
 	CHECK(
 		equipRefusal(tables, pt, darius, Item{knights.id}, BODY, canEquip(tables, darius, knights, BODY)) ==
-		"The Knight's plate needs Plate at Expert: Darius is at Normal"
+		"The Knight's plate needs Heavy armour at Expert: Darius is at Normal"
 	);
-	giveSkill(pt, darius, Skill::Plate, Rank::Expert);
-	CHECK(darius.skill(Skill::Plate).level == pt.rankLevel[static_cast<size_t>(Rank::Expert)]);
+	giveSkill(pt, darius, Skill::HeavyArmour, Rank::Expert);
+	CHECK(darius.skill(Skill::HeavyArmour).level == pt.rankLevel[static_cast<size_t>(Rank::Expert)]);
 	CHECK(equip(tables, darius, Item{"knights_plate"}, BODY) == EquipCheck::Ok);
 	const ItemRow& plate = *tables.item("plate_armour");
 	CHECK(
@@ -418,10 +418,12 @@ TEST_CASE("an equip's refusal says why; the item's info box its skill and rank (
 
 	CHECK(
 		itemText(tables, pt, Item{"knights_plate"}) ==
-		"Knight's plate\nArmour 24\nWorn on the body\nNeeds the Plate skill at Expert\n"
+		"Knight's plate\nArmour 24\nWorn on the body\nNeeds the Heavy armour skill at Expert\n"
 		"Value 900 gold"
 	);
-	CHECK(itemText(tables, pt, Item{"plate_armour"}).find("Needs the Plate skill\n") != std::string::npos); // any rank
+	CHECK(
+		itemText(tables, pt, Item{"plate_armour"}).find("Needs the Heavy armour skill\n") != std::string::npos
+	); // any rank
 	CHECK(itemText(tables, pt, Item{"sword"}).starts_with("Sword\nDamage 3d3\nWorn on the main hand\n"));
 	CHECK(itemText(tables, pt, Item{"spear"}).find("two-handed") != std::string::npos);
 	CHECK(itemText(tables, pt, Item{"bilberry"}).find("Needs") == std::string::npos);
@@ -524,4 +526,81 @@ TEST_CASE(
 		equipRefusal(tables, pt, darius, Item{"ring_gem", "of_might", 3, false}, BODY, EquipCheck::WrongSlot) ==
 		"The Unknown ring goes on the ring"
 	);
+}
+
+TEST_CASE("the Skills page (plan character-skills-page): MM6's two panels, the known skills under their groups") {
+	const PartyTables& pt = shipped().party;
+	const CharacterScreenLayout l = characterScreen(CharacterPage::Skills);
+	CHECK(pageButton(CharacterPage::Skills) == ScreenButton::Skills);
+	CHECK(pageButton(CharacterPage::Stats) == ScreenButton::Stats);
+	CHECK(pageButton(CharacterPage::Inventory) == ScreenButton::Inventory);
+	Character darius = emptyParty().members[0]; // a warrior: sword, light armour, shield, bodybuilding and picks
+	const SkillsPageLayout page = skillsPage(l, pt, darius);
+	CHECK(page.header.within(l.grid));
+	CHECK(page.panels[0].within(l.grid));
+	CHECK(page.panels[1].within(l.grid));
+	CHECK_FALSE(page.panels[0].overlaps(page.panels[1]));
+	CHECK(page.panels[0].x < page.panels[1].x);
+	// Weapons then Magic left, Armour then Misc right; a group with no known skill shows its heading alone.
+	CHECK(page.headings[0].group == SkillGroup::Weapon);
+	CHECK(page.headings[1].group == SkillGroup::Magic);
+	CHECK(page.headings[2].group == SkillGroup::Armour);
+	CHECK(page.headings[3].group == SkillGroup::Misc);
+	CHECK(page.headings[0].rect.y > page.headings[1].rect.y);
+	CHECK(page.headings[1].rect.within(page.panels[0]));
+	CHECK(page.headings[2].rect.within(page.panels[1]));
+	// A row per known skill (level above 0), in its group's panel, under its heading, in skills.tsv's order.
+	const auto known = std::ranges::count_if(darius.skills, [](const SkillLevel& s) { return s.level > 0; });
+	CHECK(std::ssize(page.rows) == known);
+	float lastY = 1e9f;
+	size_t lastPanel = 0;
+	for (const SkillPageRow& row : page.rows) {
+		CAPTURE(SKILL_NAMES[static_cast<size_t>(row.skill)]);
+		CHECK(darius.skill(row.skill).level > 0);
+		const SkillGroup group = pt.skill(row.skill).group;
+		const size_t panel = group == SkillGroup::Weapon || group == SkillGroup::Magic ? 0 : 1;
+		CHECK(row.rect.within(page.panels[panel]));
+		if (panel != lastPanel)
+			lastY = 1e9f;
+		CHECK(row.rect.y < lastY);
+		lastY = row.rect.y;
+		lastPanel = panel;
+		CHECK(skillRowAt(page, row.rect.cx(), row.rect.cy()) == row.skill);
+	}
+	CHECK(skillRowAt(page, page.header.cx(), page.header.cy()) == std::nullopt);
+	CHECK(std::ranges::find(page.rows, Skill::Fire, &SkillPageRow::skill) == page.rows.end()); // not known: hidden
+	CHECK(gridCellAt(l, l.grid.cx(), l.grid.cy()) == std::nullopt); // no grid under it
+	// Every skill known: the lines shrink, all still in their panels.
+	for (SkillLevel& s : darius.skills)
+		s.level = 1;
+	const SkillsPageLayout full = skillsPage(l, pt, darius);
+	CHECK(std::ssize(full.rows) == SKILLS - 1);
+	for (const SkillPageRow& row : full.rows)
+		CHECK(row.rect.within(
+			full.panels
+				[pt.skill(row.skill).group == SkillGroup::Weapon || pt.skill(row.skill).group == SkillGroup::Magic ? 0
+																												   : 1]
+		));
+}
+
+TEST_CASE("the Skills page: a click raises a skill the points allow, else says why; the info box") {
+	const PartyTables& pt = shipped().party;
+	Character darius = emptyParty().members[0];
+	REQUIRE(darius.skill(Skill::Sword).level == 1);
+	darius.skillPoints = 4;
+	CHECK(clickSkill(darius, Skill::Sword).empty()); // 1 -> 2: 2 points
+	CHECK(darius.skill(Skill::Sword).level == 2);
+	CHECK(darius.skillPoints == 2);
+	CHECK(clickSkill(darius, Skill::Sword) == "Needs 3 skill points");
+	CHECK(darius.skill(Skill::Sword).level == 2);
+	CHECK(darius.skillPoints == 2);
+	const std::string info = skillInfo(pt, darius, Skill::Sword);
+	CHECK(info.starts_with("Sword\n" + pt.skill(Skill::Sword).text + "\nLevel 2, Normal\n"));
+	CHECK(info.find("Next rank: Expert at level 4") != std::string::npos);
+	CHECK(info.find("Warrior's highest rank: Expert") != std::string::npos);
+	CHECK(info.find("Next level: 3 skill points") != std::string::npos);
+	darius.skills[static_cast<size_t>(Skill::HeavyArmour)] = {.level = 10, .rank = Rank::Grandmaster};
+	const std::string top = skillInfo(pt, darius, Skill::HeavyArmour);
+	CHECK(top.starts_with("Heavy armour\n"));
+	CHECK(top.find("Next rank") == std::string::npos);
 }

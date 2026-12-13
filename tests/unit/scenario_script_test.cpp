@@ -43,7 +43,7 @@ TEST_CASE("Scenario script: an example of every command, the setup before the ru
 		"entrance south\n"
 		"party create\n"
 		"give 2 ring_gem+of_might=3\n"
-		"skill 1 plate expert\n"
+		"skill 1 heavy_armour expert\n"
 		"condition 2 poisoned\n"
 		"character 4\n"
 		"size 800x600\n"
@@ -79,7 +79,7 @@ TEST_CASE("Scenario script: an example of every command, the setup before the ru
 	CHECK(c[3].word == "create");
 	CHECK(c[4].member == 1);
 	CHECK(c[4].words[1] == "ring_gem+of_might=3");
-	CHECK(c[5].words == std::vector<std::string>{"1", "plate", "expert"});
+	CHECK(c[5].words == std::vector<std::string>{"1", "heavy_armour", "expert"});
 	CHECK(c[6].member == 3);
 	CHECK(c[7].a == 800.f);
 	CHECK(c[7].b == 600.f);

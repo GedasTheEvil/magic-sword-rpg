@@ -128,6 +128,14 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(std::ranges::count_if(who.doll, [](const Item& i) { return !i.empty(); }));
 	case Field::Gold:
 		return static_cast<float>(v.party->gold);
+	case Field::Points:
+		return static_cast<float>(who.skillPoints);
+	case Field::Skills: {
+		int levels = 0;
+		for (const SkillLevel& s : who.skills)
+			levels += s.level;
+		return static_cast<float>(levels);
+	}
 	case Field::Screen:
 	case Field::Map:
 		break;
@@ -355,6 +363,9 @@ void foldSetup() {
 			break;
 		case Cmd::Condition:
 			s.conditions.push_back({c.words[0], c.words[1]});
+			break;
+		case Cmd::Points:
+			s.points.emplace_back(c.member, static_cast<int>(c.a));
 			break;
 		case Cmd::Character:
 			s.character = c.member;

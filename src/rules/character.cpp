@@ -115,6 +115,23 @@ void giveSkill(const PartyTables& tables, Character& c, Skill skill, Rank rank) 
 	known.rank = rank;
 }
 
+RaiseCheck canRaiseSkill(const Character& c, Skill skill) {
+	const SkillLevel& known = c.skill(skill);
+	if (known.level < 1)
+		return RaiseCheck::NotKnown;
+	return c.skillPoints >= skillRaiseCost(known.level) ? RaiseCheck::Ok : RaiseCheck::Points;
+}
+
+RaiseCheck raiseSkill(Character& c, Skill skill) {
+	const RaiseCheck check = canRaiseSkill(c, skill);
+	if (check == RaiseCheck::Ok) {
+		SkillLevel& known = c.skills[static_cast<size_t>(skill)];
+		c.skillPoints -= skillRaiseCost(known.level);
+		known.level++;
+	}
+	return check;
+}
+
 // --- Creation ---
 
 int pointsLeft(const ClassRow& row, const std::array<int, ATTRIBUTES>& attributes) {

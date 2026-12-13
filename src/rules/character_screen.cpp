@@ -6,6 +6,7 @@
 #include <format>
 #include <ranges>
 #include <string_view>
+#include <utility>
 
 namespace {
 
@@ -146,6 +147,113 @@ std::optional<StatRow> statRowAt(const StatsPageLayout& page, float x, float y) 
 		if (page.rows[r].contains(x, y))
 			return static_cast<StatRow>(r);
 	return std::nullopt;
+}
+
+// --- The Skills page ---
+
+ScreenButton pageButton(CharacterPage page) {
+	switch (page) {
+	case CharacterPage::Stats:
+		return ScreenButton::Stats;
+	case CharacterPage::Skills:
+		return ScreenButton::Skills;
+	case CharacterPage::Inventory:
+		break;
+	}
+	return ScreenButton::Inventory;
+}
+
+namespace {
+
+// The groups of each panel, top down (MM6's columns).
+constexpr std::array<std::array<SkillGroup, 2>, 2> PANEL_GROUPS = {{
+	{SkillGroup::Weapon, SkillGroup::Magic},
+	{SkillGroup::Armour, SkillGroup::Misc},
+}};
+constexpr float SKILL_HEADING_GAP = 0.8f; // above a heading that follows rows
+
+} // namespace
+
+SkillsPageLayout skillsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const Character& c) {
+	SkillsPageLayout p;
+	const Rect& area = layout.grid;
+	const float top = area.y + area.h;
+	p.header = {area.x, top - STAT_HEADER_H, area.w, STAT_HEADER_H};
+	const float columnW = (area.w - STAT_GAP) / 2;
+	const float panelTop = p.header.y - STAT_GAP;
+	const float panelH = panelTop - area.y;
+	size_t heading = 0;
+	for (size_t column = 0; column < 2; column++) {
+		const float x = area.x + static_cast<float>(column) * (columnW + STAT_GAP);
+		p.panels[column] = {x, area.y, columnW, panelH};
+		// The known skills of each group, in the table's order.
+		std::array<std::vector<Skill>, 2> known;
+		for (size_t g = 0; g < 2; g++)
+			for (int s = 1; s < SKILLS; s++)
+				if (const auto skill = static_cast<Skill>(s);
+					tables.skill(skill).group == PANEL_GROUPS[column][g] && c.skill(skill).level > 0)
+					known[g].push_back(skill);
+		// A line each heading and row; shrunk when they would not fit.
+		const auto lines = static_cast<float>(2 + known[0].size() + known[1].size());
+		const float space = panelH - 2 * STAT_PAD - SKILL_HEADING_GAP;
+		const float line = std::min(STAT_LINE, space / lines);
+		float y = panelTop - STAT_PAD; // the next line's top
+		for (size_t g = 0; g < 2; g++) {
+			if (g > 0)
+				y -= SKILL_HEADING_GAP;
+			const Rect lineRect = {x + STAT_PAD, y - line, columnW - 2 * STAT_PAD, line};
+			p.headings[heading++] = {PANEL_GROUPS[column][g], lineRect};
+			y -= line;
+			for (const Skill skill : known[g]) {
+				p.rows.push_back({skill, {x + STAT_PAD, y - line, columnW - 2 * STAT_PAD, line}});
+				y -= line;
+			}
+		}
+	}
+	return p;
+}
+
+std::optional<Skill> skillRowAt(const SkillsPageLayout& page, float x, float y) {
+	for (const SkillPageRow& row : page.rows)
+		if (row.rect.contains(x, y))
+			return row.skill;
+	return std::nullopt;
+}
+
+std::string clickSkill(Character& c, Skill skill) {
+	const int cost = skillRaiseCost(c.skill(skill).level);
+	switch (raiseSkill(c, skill)) {
+	case RaiseCheck::Ok:
+		return {};
+	case RaiseCheck::NotKnown:
+		return std::format("{} does not know it", c.name);
+	case RaiseCheck::Points:
+		break;
+	}
+	return std::format("Needs {} skill point{}", cost, cost == 1 ? "" : "s");
+}
+
+std::string skillInfo(const PartyTables& tables, const Character& c, Skill skill) {
+	const SkillRow& row = tables.skill(skill);
+	const SkillLevel& known = c.skill(skill);
+	const auto rankName = [&](Rank r) { return tables.rankName[static_cast<size_t>(r)]; };
+	std::string text = std::format("{}\n{}\nLevel {}, {}", row.name, row.text, known.level, rankName(known.rank));
+	const ClassRow* classRow = tables.classRow(c.classId);
+	const std::optional<Rank> max = classRow != nullptr ? classRow->maxRank[static_cast<size_t>(skill)]
+														: std::optional<Rank>{};
+	if (known.rank != Rank::Grandmaster) {
+		const auto next = static_cast<Rank>(std::to_underlying(known.rank) + 1);
+		text += std::format("\nNext rank: {} at level {}", rankName(next), tables.rankLevel[static_cast<size_t>(next)]);
+	}
+	if (classRow != nullptr)
+		text += std::format(
+			"\n{}'s highest rank: {}",
+			className(*classRow, c.sex),
+			max ? rankName(*max) : std::string("no rank")
+		);
+	const int cost = skillRaiseCost(known.level);
+	text += std::format("\nNext level: {} skill point{}", cost, cost == 1 ? "" : "s");
+	return text;
 }
 
 // --- The item pictures ---

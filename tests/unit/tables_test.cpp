@@ -118,7 +118,7 @@ TEST_CASE("items: armour covers its slots, a shield goes in the off hand") {
 	MapErrors errors("armour.tsv");
 	const std::string head = "id\tname\tslot\tcovers\tskill\tarmour\n";
 	const std::vector<ItemRow> rows = parseItems(
-		head + "mail\tMail\tbody\tbody feet\tchain\t20\nbuckler\tBuckler\toff_hand\t\tshield\t4\n",
+		head + "mail\tMail\tbody\tbody feet\tmedium_armour\t20\nbuckler\tBuckler\toff_hand\t\tshield\t4\n",
 		ItemKind::Armour,
 		errors
 	);
@@ -130,12 +130,12 @@ TEST_CASE("items: armour covers its slots, a shield goes in the off hand") {
 	CHECK(rows[1].covers == std::vector<Slot>{Slot::OffHand});
 
 	const auto errorsOf = [&head](const std::string& row) { return itemErrors(head + row + "\n", ItemKind::Armour); };
-	CHECK(anyHas(errorsOf("a\tA\tbody\tfeet\tleather\t1"), "covers: does not list the slot 'body'"));
-	CHECK(anyHas(errorsOf("a\tA\tbody\tbody ring\tleather\t1"), "covers: armour does not cover 'ring'"));
-	CHECK(anyHas(errorsOf("a\tA\tbody\tbody feet feet\tleather\t1"), "covers: 'feet' twice"));
-	CHECK(anyHas(errorsOf("a\tA\tbody\tbody tail\tleather\t1"), "covers: 'tail' is not a slot"));
-	CHECK(anyHas(errorsOf("a\tA\tring\t\tleather\t1"), "slot: 'ring' is not one of head, body,"));
-	CHECK(anyHas(errorsOf("a\tA\toff_hand\t\tleather\t1"), "a shield goes in the off hand, and only a shield"));
+	CHECK(anyHas(errorsOf("a\tA\tbody\tfeet\tlight_armour\t1"), "covers: does not list the slot 'body'"));
+	CHECK(anyHas(errorsOf("a\tA\tbody\tbody ring\tlight_armour\t1"), "covers: armour does not cover 'ring'"));
+	CHECK(anyHas(errorsOf("a\tA\tbody\tbody feet feet\tlight_armour\t1"), "covers: 'feet' twice"));
+	CHECK(anyHas(errorsOf("a\tA\tbody\tbody tail\tlight_armour\t1"), "covers: 'tail' is not a slot"));
+	CHECK(anyHas(errorsOf("a\tA\tring\t\tlight_armour\t1"), "slot: 'ring' is not one of head, body,"));
+	CHECK(anyHas(errorsOf("a\tA\toff_hand\t\tlight_armour\t1"), "a shield goes in the off hand, and only a shield"));
 	CHECK(anyHas(errorsOf("a\tA\tbody\t\tshield\t1"), "a shield goes in the off hand, and only a shield"));
 	CHECK(
 		anyHas(itemErrors("id\tname\tslot\nr\tR\thead\n", ItemKind::Jewellery), "slot: 'head' is not one of neck, ring")
@@ -146,7 +146,7 @@ TEST_CASE("items: an optional skill rank, normal by default (plan item-skill-ran
 	MapErrors errors("armour.tsv");
 	const std::string head = "id\tname\tslot\tskill\trank\n";
 	const std::vector<ItemRow> rows = parseItems(
-		head + "a\tA\tbody\tplate\t\nb\tB\tbody\tplate\texpert\n",
+		head + "a\tA\tbody\theavy_armour\t\nb\tB\tbody\theavy_armour\texpert\n",
 		ItemKind::Armour,
 		errors
 	);
@@ -154,7 +154,9 @@ TEST_CASE("items: an optional skill rank, normal by default (plan item-skill-ran
 	REQUIRE(rows.size() == 2);
 	CHECK(rows[0].rank == Rank::Normal);
 	CHECK(rows[1].rank == Rank::Expert);
-	CHECK(anyHas(itemErrors(head + "a\tA\tbody\tplate\tguru\n", ItemKind::Armour), "rank: 'guru' is not one of"));
+	CHECK(
+		anyHas(itemErrors(head + "a\tA\tbody\theavy_armour\tguru\n", ItemKind::Armour), "rank: 'guru' is not one of")
+	);
 	const std::vector<ItemRow> sword = parseItems(
 		"id\tname\tskill\trank\tdamage\ns\tS\tsword\tmaster\t1d6\n",
 		ItemKind::Melee,

@@ -28,6 +28,7 @@ enum class Cmd : std::uint8_t {
 	Wear,
 	Skill,
 	Condition,
+	Points,
 	Character,
 	Size,
 	// Setup or run.
@@ -70,6 +71,8 @@ enum class Field : std::uint8_t {
 	Items,
 	Worn,
 	Gold,
+	Points,
+	Skills,
 };
 
 struct CommandDef {

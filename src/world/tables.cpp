@@ -148,7 +148,7 @@ std::vector<Skill> skillsOf(ItemKind kind) {
 	case ItemKind::Ranged:
 		return {Skill::Bow, Skill::Sling};
 	case ItemKind::Armour:
-		return {Skill::Leather, Skill::Chain, Skill::Plate, Skill::Shield};
+		return {Skill::LightArmour, Skill::MediumArmour, Skill::HeavyArmour, Skill::Shield};
 	default:
 		return {};
 	}

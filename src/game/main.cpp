@@ -5,7 +5,8 @@
 //
 // Usage: bin/game [--map content/maps/NAME] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
 //                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME] [--character N]
-//                 [--skill N SKILL RANK]... [--hurt N HP]... [--condition N CONDITION]... [--create] [--quick]
+//                 [--skill N SKILL RANK]... [--points N AMOUNT]... [--hurt N HP]... [--condition N CONDITION]...
+//                 [--create] [--quick]
 //                 [--without ITEM]... [--play SCRIPT] [SCRIPT.txt]
 // Plain bin/game (with --size, --ui-skin, --no-sound, --frames at most) starts on the party creation screen (plan
 // party-create); any other flag starts in the game with the default party.
@@ -34,6 +35,8 @@
 //   --character N    starts on character N's screen (1 to 4; plan inventory-screen)
 //   --skill N SKILL RANK  gives character N (1 to 4) the skill at the rank (normal, expert, master, grandmaster), its
 //                    level the rank's, past the class rules: for play-tests (plan item-skill-ranks); repeatable
+//   --points N AMOUNT  gives character N (1 to 4) AMOUNT skill points to spend on the Skills page (plan
+//                    character-skills-page); repeatable
 //   --hurt N HP      character N loses HP health after the first frame: its portrait's hurt face (plan portraits;
 //                    with --shot --frames 3); repeatable
 //   --condition N CONDITION  sets a condition (conditions.tsv's id) on character N: its portrait's face; repeatable
@@ -492,7 +495,7 @@ struct Options {
 	struct MemberValue {
 		int member = 0, value = 0;
 	};
-	std::vector<MemberValue> hurts, conditions; // --hurt (health), --condition (a Condition)
+	std::vector<MemberValue> hurts, conditions, points; // --hurt (health), --condition (a Condition), --points
 	bool use = false;
 	std::vector<std::string> without; // --without: items taken from the party at the start
 	int shotFrames = 3;
@@ -532,9 +535,18 @@ bool parseSkillGift(const char* member, const char* skill, const char* rank, Opt
 	return true;
 }
 
-// --hurt N HP, --condition N CONDITION (plan portraits).
+// --hurt N HP, --condition N CONDITION (plan portraits), --points N AMOUNT (plan character-skills-page).
 bool parseMemberValue(const std::string& option, const char* member, const char* value, Options& o) {
 	const std::optional<int> m = parseMember(member);
+	if (option == "--points") {
+		const int points = std::atoi(value);
+		if (!m || points < 0 || (points == 0 && std::string_view(value) != "0")) {
+			std::println(stderr, "Invalid --points: give N (1 to {}) AMOUNT (0 or more)", PARTY_SIZE);
+			return false;
+		}
+		o.points.push_back({*m, points});
+		return true;
+	}
 	if (option == "--hurt") {
 		const int hp = std::atoi(value);
 		if (!m || hp <= 0) {
@@ -576,9 +588,10 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			o.script = Paths::fromLaunchDir(option);
 			continue;
 		}
-		const int values = option == "--skill"												   ? 3
-						   : option == "--at" || option == "--hurt" || option == "--condition" ? 2
-																							   : 1;
+		const int values = option == "--skill" ? 3
+						   : option == "--at" || option == "--hurt" || option == "--condition" || option == "--points"
+							   ? 2
+							   : 1;
 		if (i + values >= argc) {
 			std::println(stderr, "Unknown or incomplete option: {} (see src/game/main.cpp)", option);
 			return false;
@@ -612,7 +625,7 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			if (!parseSkillGift(value, argv[i + 1], argv[i + 2], o))
 				return false;
 			i += 2;
-		} else if (option == "--hurt" || option == "--condition") {
+		} else if (option == "--hurt" || option == "--condition" || option == "--points") {
 			if (!parseMemberValue(option, value, argv[++i], o))
 				return false;
 		} else if (option == "--character") {
@@ -678,6 +691,8 @@ bool ApplyScript(Options& o) {
 	for (const auto& [member, condition] : s.conditions)
 		if (!parseMemberValue("--condition", member.c_str(), condition.c_str(), o))
 			return false;
+	for (const auto& [member, points] : s.points)
+		o.points.push_back({member, points});
 	return true;
 }
 
@@ -1014,6 +1029,8 @@ int main(int argc, char* argv[]) {
 			takeAway(party, item);
 		for (const Options::MemberValue& c : o.conditions)
 			party.members[static_cast<size_t>(c.member)].conditions.set(static_cast<size_t>(c.value));
+		for (const Options::MemberValue& p : o.points)
+			party.members[static_cast<size_t>(p.member)].skillPoints = p.value;
 	};
 	fitOut();
 	if (!errors.empty())
@@ -1225,20 +1242,25 @@ int main(int argc, char* argv[]) {
 					select(slot);
 					screen = slot;
 				} else if (const std::optional<ScreenButton> button = buttonAt(screenLayout, x, y); button && !held) {
-					// MM7's buttons: Exit closes, Stats and Inventory show their page (plan character-stats-page);
-					// Skills is plan character-skills-page's.
+					// MM7's buttons: Exit closes, the others show their page (plans character-stats-page,
+					// character-skills-page).
 					if (*button == ScreenButton::Exit)
 						closeScreen();
-					else if (*button == ScreenButton::Stats || *button == ScreenButton::Inventory) {
-						page = *button == ScreenButton::Stats ? CharacterPage::Stats : CharacterPage::Inventory;
+					else {
+						page = *button == ScreenButton::Stats	 ? CharacterPage::Stats
+							   : *button == ScreenButton::Skills ? CharacterPage::Skills
+																 : CharacterPage::Inventory;
 						screenLayout = characterScreen(page);
+					}
+				} else if (page == CharacterPage::Skills && !held) {
+					// A skill's row: raised by a level if the points allow it, else the message line says why.
+					Character& c = party.members[static_cast<size_t>(screen)];
+					if (const std::optional<Skill> skill =
+							skillRowAt(skillsPage(screenLayout, *partyTables, c), x, y)) {
+						if (const std::string why = clickSkill(c, *skill); !why.empty())
+							ui::message(why);
 					} else
-						ui::message(
-							std::format(
-								"The {} page is still to come",
-								SCREEN_BUTTON_NAMES[std::to_underlying(*button)]
-							)
-						);
+						held = pickUp(tables, party, screen, screenLayout, itemPictures, x, y); // the doll's
 				} else if (!held)
 					held = pickUp(tables, party, screen, screenLayout, itemPictures, x, y);
 			} else if (screen >= 0 && held && event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
