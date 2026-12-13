@@ -1,15 +1,15 @@
 # Forest and bog decor models: old oak, birch, spruce, reeds, dead tree
 
-Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs nothing first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs nothing first.
 
 ## Idea
 
-The trees and plants of Pagirys's forest, grove and bog (plan [village-map](village-map.feature.draft.opus.md) places
+The trees and plants of Pagirys's forest, grove and bog (plan [village-map](../village-map.feature.draft.opus.md) places
 them), next to today's `tree_oak` and `tree_pine`: a Baltic mixed forest of pine, spruce, birch and oak.
 
 ## Plan
 
-* Models in Blender 5 Python scripts ([modeling.md](../modeling.md), `tools/blender/models/`, as `tree_oak` and
+* Models in Blender 5 Python scripts ([modeling.md](../../modeling.md), `tools/blender/models/`, as `tree_oak` and
   `tree_pine` were made), textures and normal maps, decor.tsv rows with boxes (a tree: its trunk only):
   * `tree_oak_old`: the sacred grove's oak, much bigger and older than `tree_oak`, a wide gnarled trunk.
   * `tree_birch`: white bark, light crown; `tree_spruce`: dark, conical, low branches.

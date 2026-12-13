@@ -210,6 +210,21 @@ TEST_CASE("the shipped tables load, and every file they name exists") {
 		CHECK_MESSAGE(tables->monster(id) != nullptr, id);
 	CHECK(tables->monster("rat_giant")->size > tables->monster("rat")->size);
 	CHECK(tables->decorRow("tree_oak") != nullptr);
+	// Plan forest-flora: the trees' trunks block (the old oak's 2.4 m), the hazel low enough to jump; reeds and ferns
+	// are walked through.
+	for (const char* id : {"tree_oak_old", "tree_birch", "tree_spruce", "tree_linden", "tree_dead", "bush_hazel"}) {
+		CAPTURE(id);
+		const DecorRow* row = tables->decorRow(id);
+		REQUIRE(row != nullptr);
+		CHECK(row->box.solid);
+	}
+	CHECK(tables->decorRow("tree_oak_old")->box.box->halfX == doctest::Approx(1.2f));
+	CHECK(tables->decorRow("bush_hazel")->box.box->height < 1.f);
+	for (const char* id : {"reeds", "fern"}) {
+		CAPTURE(id);
+		REQUIRE(tables->decorRow(id) != nullptr);
+		CHECK_FALSE(tables->decorRow(id)->box.solid);
+	}
 	for (int k = 0; k < ITEM_KINDS; k++)
 		CHECK_MESSAGE(
 			std::ranges::any_of(tables->items, [k](const ItemRow& i) { return std::to_underlying(i.kind) == k; }),

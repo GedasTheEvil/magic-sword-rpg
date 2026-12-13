@@ -74,3 +74,10 @@ Features:
 Features:
 
 * `dark-character-screen`: Dark character screen: a granite sett grid, dark wood panels
+
+## 0.12.0 (2026-12-13)
+
+Features:
+
+* `character-skills-page`: Character screen: the Skills page
+* `forest-flora`: Forest and bog decor models: old oak, birch, spruce, reeds, dead tree
