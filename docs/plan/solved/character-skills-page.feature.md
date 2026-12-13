@@ -1,11 +1,11 @@
 # Character screen: the Skills page
 
-Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-12, size M, needs [right-click-info](solved/right-click-info.feature.md) first.
+Status: solved 2026-12-13 (play-tested by the user). Was: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-12, size M, needs [right-click-info](right-click-info.feature.md) first.
 
 ## Idea
 
 The Skills button under the character screen's grid (plan inventory-screen's rework, user 2026-12-12), MM6's look
-([reference](references/mm6-skill-screen.png)): the page in place of the grid, the paper doll panel stays.
+([reference](../references/mm6-skill-screen.png)): the page in place of the grid, the paper doll panel stays.
 
 ## Decisions (refine with the user, 2026-12-13)
 
@@ -36,7 +36,7 @@ The Skills button under the character screen's grid (plan inventory-screen's rew
 * skills.tsv gets a `text` column: what the skill does, a sentence (written for all 33 skills now; the effects come
   with their plans). The validator requires it.
 
-**The page** (`src/rules/character_screen.*` layout, the shared look `ui_draw`, [ui.md](../ui.md)):
+**The page** (`src/rules/character_screen.*` layout, the shared look `ui_draw`, [ui.md](../../ui.md)):
 
 * The Skills button works and is lit while the page is on; I opens the screen on the page last shown.
 * The header: "Skills for Name" left, "Skill points: N" right (N green when above 0), as the Stats page's.
@@ -50,7 +50,7 @@ The Skills button under the character screen's grid (plan inventory-screen's rew
 * A portrait on the party bar shows that character's page; the paper doll stays.
 
 **Tests**: unit tests for the cost, raise, refusal and the table's text column; a scenario
-`tests/scenarios/character-skills-page.txt` (`skill` points, `key I`, a click on Skills, a click on a skill, `expect`
+`tests/scenarios/solved/character-skills-page.txt` (`skill` points, `key I`, a click on Skills, a click on a skill, `expect`
 its level, `shot`); docs: design.md UI (the Skills page), glossary rows (skill points cost), Where is X rows.
 
 ## Play-test
