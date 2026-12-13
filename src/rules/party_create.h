@@ -17,7 +17,7 @@
 // 160 x 100 canvas (y up), what the pointer is on and what a click does. src/game/party_create_view.h draws it;
 // tests/unit/party_create_test.cpp checks it.
 
-constexpr size_t NAME_LETTERS = 14; // a name's letters: it fits the party bar's tooltip and the screen's card
+constexpr size_t NAME_LETTERS = 14; // a name's letters: it fits the party bar's info box and the screen's card
 
 struct PartyCreation {
 	std::array<CreationChoice, PARTY_SIZE> choices;

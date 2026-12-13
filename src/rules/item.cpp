@@ -28,7 +28,7 @@ bool carries(const ItemRow& row, Applies applies) {
 	return false;
 }
 
-// The words of an effect in a tooltip.
+// The words of an effect in an info box.
 constexpr std::array<const char*, EFFECT_NAMES.size()> EFFECT_WORDS = {
 	"Might",
 	"Intellect",

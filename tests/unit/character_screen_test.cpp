@@ -1,5 +1,5 @@
 // The character's screen (plan inventory-screen): its layout on the canvas, where the pointer is on it, the drag and
-// drop of items (within the grid, onto the doll, onto a portrait), the refusal messages and the item tooltip (plan
+// drop of items (within the grid, onto the doll, onto a portrait), the refusal messages and the item info box (plan
 // item-skill-ranks), the starting items. On the shipped tables and pictures.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
@@ -388,7 +388,7 @@ TEST_CASE("drag and drop: onto a portrait, into that character's grid; no room, 
 	CHECK(party.members[0].inventory.at(0, 0)->item.id == "plate_armour");
 }
 
-TEST_CASE("an equip's refusal says why; the item's tooltip its skill and rank (plan item-skill-ranks)") {
+TEST_CASE("an equip's refusal says why; the item's info box its skill and rank (plan item-skill-ranks)") {
 	const Tables& tables = shipped().tables;
 	const PartyTables& pt = shipped().party;
 	Party party = emptyParty();
@@ -464,7 +464,7 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 }
 
 TEST_CASE(
-	"an unidentified item on the screen: its name, its tooltip, identified by a right-click (plan "
+	"an unidentified item on the screen: its name, its info box, identified by a right-click (plan "
 	"unidentified-items)"
 ) {
 	const Tables& tables = shipped().tables;

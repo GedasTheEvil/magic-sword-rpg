@@ -70,7 +70,7 @@ void PartyCreateView::draw(const PartyCreateFrame& frame, int resX, int resY, in
 	for (int i = 0; i < PARTY_SIZE; i++)
 		card(frame, layout.cards[static_cast<size_t>(i)], i, now);
 	details(frame, layout);
-	ui::drawTooltip(small_, now);
+	ui::drawInfo(small_);
 	ui::endScreen();
 }
 
@@ -88,14 +88,14 @@ void PartyCreateView::card(const PartyCreateFrame& frame, const CreationCard& ca
 	button(frame, card.prev, "<", true);
 	button(frame, card.next, ">", true);
 	if (hovered(frame, card.face))
-		ui::tooltip(card.face, std::format("Portrait {} of {}", c.portrait + 1, PORTRAITS));
+		ui::info(card.face, std::format("Portrait {} of {}", c.portrait + 1, PORTRAITS));
 
 	// The name's field; while it is edited, a red frame and a caret blinking.
 	const bool editing = shown && creation.editingName;
 	ui::field(card.name, 1.f, editing || hovered(frame, card.name) ? ui::LINEN_HOVER : ui::LINEN);
 	ui::strokeRect(card.name, editing ? ui::ORNAMENT_RED : ui::WOOD_LIGHT, 1.f, editing ? 2.f : 1.f);
 	if (hovered(frame, card.name) && !editing)
-		ui::tooltip(card.name, "Click to type a name");
+		ui::info(card.name, "Click to type a name");
 	const std::string name = c.name + (editing && now / 500 % 2 == 0 ? "_" : "");
 	const ClassRow* row = classOf(frame, c);
 	const std::string line = std::format(
@@ -122,12 +122,12 @@ void PartyCreateView::details(const PartyCreateFrame& frame, const PartyCreation
 	const std::string cls = row != nullptr ? className(*row, c.sex) : c.classId;
 	const Rect sex = ui::tile(layout.sex, ui::TileStyle::Linen, hovered(frame, layout.sex), false);
 	if (hovered(frame, layout.className) && row != nullptr)
-		ui::tooltip(
+		ui::info(
 			layout.className,
 			std::format("{} (or {})", cls, className(*row, c.sex == Sex::Male ? Sex::Female : Sex::Male))
 		);
 	if (hovered(frame, layout.sex))
-		ui::tooltip(layout.sex, "Click: male or female (the voice and the class's name; no numbers)");
+		ui::info(layout.sex, "Click: male or female (the voice and the class's name; no numbers)");
 
 	// Health and mana as made.
 	const PartyTables& tables = *frame.tables;
@@ -147,15 +147,15 @@ void PartyCreateView::details(const PartyCreateFrame& frame, const PartyCreation
 	// Why the last click or Accept was refused.
 	if (!creation.refusal.empty()) {
 		const std::vector<std::string> lines = ui::wrap(small_, creation.refusal, layout.refusal.w);
-		float y = layout.refusal.y + layout.refusal.h - ui::TOOLTIP_LINE;
+		float y = layout.refusal.y + layout.refusal.h - ui::INFO_LINE;
 		for (const std::string& l : lines) {
 			ui::text(small_, layout.refusal.x, y, l.c_str(), ui::INK_RED);
-			y -= ui::TOOLTIP_LINE;
+			y -= ui::INFO_LINE;
 		}
 	}
 	ui::beginShapes();
 
-	// Accept: red while the party follows the rule; its tooltip lists what keeps it refused.
+	// Accept: red while the party follows the rule; its info box lists what keeps it refused.
 	const std::vector<std::string> refusals = creationRefusals(tables, creation);
 	const Rect accept = ui::tile(
 		layout.accept,
@@ -168,10 +168,10 @@ void PartyCreateView::details(const PartyCreateFrame& frame, const PartyCreation
 		std::string why = refusals.empty() ? "Start the game with this party (Enter)" : "Not yet:";
 		for (size_t i = 0; i < refusals.size() && i < 4; i++)
 			why += "\n" + refusals[i];
-		ui::tooltip(layout.accept, why);
+		ui::info(layout.accept, why);
 	}
 	if (hovered(frame, layout.reset))
-		ui::tooltip(layout.reset, c.name.empty() ? "This character as preset" : "Back to the preset character");
+		ui::info(layout.reset, c.name.empty() ? "This character as preset" : "Back to the preset character");
 	ui::beginText();
 	ui::textCenteredIn(heading_, accept, "Accept", refusals.empty() ? ui::ORNAMENT_WHITE : ui::INK);
 	ui::textCenteredIn(heading_, reset, "Reset", ui::INK);
@@ -202,7 +202,7 @@ void PartyCreateView::attributes(const PartyCreateFrame& frame, const PartyCreat
 		button(frame, r.lower, "-", value > range.min);
 		button(frame, r.raise, "+", value < range.max && left > 0);
 		if (hovered(frame, r.row))
-			ui::tooltip(
+			ui::info(
 				r.row,
 				std::format(
 					"{} {}: bonus {}\nThe class's base {}, {} to {}",
@@ -265,7 +265,7 @@ void PartyCreateView::skills(const PartyCreateFrame& frame, const PartyCreationL
 			false
 		);
 		if (hovered(frame, r))
-			ui::tooltip(
+			ui::info(
 				r,
 				std::format(
 					"{} ({}): {}",

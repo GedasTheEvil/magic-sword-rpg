@@ -36,7 +36,7 @@ struct Item {
 [[nodiscard]] std::string unknownName(const ItemRow& row);
 // What the screens call it: its row's name and its enchantment's ("Gem ring of Might"); unknownName until identified.
 [[nodiscard]] std::string itemName(const Tables& tables, const Item& item);
-// The enchantment's line in a tooltip: "Might +3", "Fire damage 1d6", "Fire resistance +12".
+// The enchantment's line in an info box: "Might +3", "Fire damage 1d6", "Fire resistance +12".
 [[nodiscard]] std::string enchantmentText(const EnchantmentRow& enchantment, int amount);
 // Its value in gold: its row's times its enchantment's price factor (an unidentified one's shop price: design.md
 // Items, for the shops' plan).

@@ -1,0 +1,10 @@
+# Info on right-click on the creation screen (plan right-click-info): an attribute row's box.
+party create
+size 1280x720
+wait 2
+press 40 55.5 right
+wait 2
+shot create-held
+release right
+wait 20
+shot create-released

@@ -41,7 +41,7 @@ void meter(const Rect& r, float ratio, Color c) {
 
 float ratio(int value, int max) { return max > 0 ? static_cast<float>(value) / static_cast<float>(max) : 0.f; }
 
-// The tooltip of a portrait: name, class and level, health, mana, every condition set.
+// The info box of a portrait: name, class and level, health, mana, every condition set.
 std::string portraitText(const PartyTables& tables, const Character& c) {
 	const ClassRow* row = tables.classRow(c.classId);
 	std::string text =
@@ -119,15 +119,15 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	if (frame.pointer && !frame.spellbook && !frame.characterScreen) {
 		const int hovered = ui::portraitAt(layout, frame.pointerX, frame.pointerY);
 		if (hovered >= 0)
-			ui::tooltip(
+			ui::info(
 				layout.slots[hovered].face,
 				portraitText(*frame.tables, frame.party->members[static_cast<size_t>(hovered)])
 			);
 		else if (layout.spellbook.contains(frame.pointerX, frame.pointerY))
-			ui::tooltip(layout.spellbook, "Spellbook (C)");
+			ui::info(layout.spellbook, "Spellbook (C)");
 	}
-	if (!frame.characterScreen) // one drawTooltip a frame: the screen's
-		ui::drawTooltip(small_, now, {0.f, 0.f, canvasW, 100.f});
+	if (!frame.characterScreen) // one drawInfo a frame: the screen's
+		ui::drawInfo(small_, {0.f, 0.f, canvasW, 100.f});
 	if (frame.spellbook)
 		spellbookScreen(frame, resX, resY);
 	ui::endScreen();

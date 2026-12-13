@@ -72,27 +72,39 @@ TEST_CASE("the screen tabs sit in the canvas, apart, and a click on one opens it
 	CHECK(ui::screenTabAt(1.f, 1.f) == -1);
 }
 
+// Plan right-click-info: the info box shows only while the right button is held, never on hover alone.
+TEST_CASE("the info box shows while the right button is held and goes on release (plan right-click-info)") {
+	ui::InfoHold hold;
+	CHECK_FALSE(hold.Shows("Spellbook (C)")); // hovering: nothing
+	hold.Press();
+	CHECK(hold.Shows("Spellbook (C)"));
+	CHECK_FALSE(hold.Shows("")); // held over nothing with info
+	hold.Release();
+	CHECK_FALSE(hold.Shows("Spellbook (C)"));
+	CHECK_FALSE(hold.Held());
+}
+
 // Plan ui-tooltip: under the anchor, flipped above or beside it near an edge, always inside the canvas.
-TEST_CASE("a tooltip goes under its anchor, flips near the edges and stays inside the canvas") {
+TEST_CASE("an info box goes under its anchor, flips near the edges and stays inside the canvas") {
 	const Rect mid = {70, 50, 10, 6};
-	const Rect under = ui::tooltipRect(mid, 20, 5);
-	CHECK(under.y + under.h == doctest::Approx(mid.y - ui::TOOLTIP_GAP));
+	const Rect under = ui::infoRect(mid, 20, 5);
+	CHECK(under.y + under.h == doctest::Approx(mid.y - ui::INFO_GAP));
 	CHECK(under.cx() == doctest::Approx(mid.cx()));
 	const Rect low = {70, 2, 10, 4};
-	const Rect above = ui::tooltipRect(low, 20, 5);
-	CHECK(above.y == doctest::Approx(low.y + low.h + ui::TOOLTIP_GAP));
+	const Rect above = ui::infoRect(low, 20, 5);
+	CHECK(above.y == doctest::Approx(low.y + low.h + ui::INFO_GAP));
 	const Rect tall = {150, 2, 8, 96}; // no room under or above: beside it, on the left at the right edge
-	const Rect side = ui::tooltipRect(tall, 20, 5);
-	CHECK(side.x + side.w == doctest::Approx(tall.x - ui::TOOLTIP_GAP));
+	const Rect side = ui::infoRect(tall, 20, 5);
+	CHECK(side.x + side.w == doctest::Approx(tall.x - ui::INFO_GAP));
 	CHECK_FALSE(side.overlaps(tall));
 	for (int t = 0; t < ui::SCREEN_TAB_COUNT; t++) { // the tab names, at the top right
 		const Rect tab = ui::screenTabRect(t);
-		const Rect r = ui::tooltipRect(tab, ui::tooltipW(24), ui::tooltipH(1));
+		const Rect r = ui::infoRect(tab, ui::infoW(24), ui::infoH(1));
 		CHECK(r.within(CANVAS));
 		CHECK_FALSE(r.overlaps(tab));
 	}
 	for (const Rect& corner : {Rect{0, 0, 4, 4}, Rect{156, 96, 4, 4}, Rect{0, 96, 4, 4}, Rect{156, 0, 4, 4}})
-		CHECK(ui::tooltipRect(corner, 40, 12).within(CANVAS));
+		CHECK(ui::infoRect(corner, 40, 12).within(CANVAS));
 }
 
 // Plan armor-split: the stats card's guard cells, under the grid's rule, and their text.

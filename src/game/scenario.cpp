@@ -292,6 +292,19 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 		yield = true;
 		return true;
 	}
+	case Cmd::Press: // the button stays down until `release` (plan right-click-info: the info box)
+		pushButton(pointAt(c.a, c.b, v), c.right ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT, true, v);
+		report(c, true, "");
+		yield = true;
+		return true;
+	case Cmd::Release: {
+		SDL_FPoint at{};
+		SDL_GetMouseState(&at.x, &at.y);
+		pushButton(at, c.right ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT, false, v);
+		report(c, true, "");
+		yield = true;
+		return true;
+	}
 	case Cmd::Shot:
 		gRun.pendingShot = gRun.outDir + "/" + c.word + ".png";
 		yield = true;

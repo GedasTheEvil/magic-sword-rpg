@@ -304,30 +304,34 @@ void titleBar(Font& font, float cx, const char* caption, float reach) {
 	beginShapes();
 }
 
-// ---- tooltip ----
+// ---- info box ----
 
 namespace {
-struct TooltipRequest {
+struct InfoRequest {
 	Rect anchor{};
 	std::string text;
 };
-TooltipRequest tooltipWanted;
-TooltipTimer tooltipTimer;
+InfoRequest infoWanted;
+InfoHold infoHold;
 } // namespace
 
-void tooltip(const Rect& anchor, const std::string& text) { tooltipWanted = {anchor, text}; }
+void info(const Rect& anchor, const std::string& text) { infoWanted = {anchor, text}; }
 
-void hideTooltip() { tooltipTimer.Hide(); }
+void holdInfo() { infoHold.Press(); }
 
-void drawTooltip(Font& small, int now, const Rect& canvas) {
-	const TooltipRequest wanted = std::exchange(tooltipWanted, {});
-	if (!tooltipTimer.Want(wanted.anchor, wanted.text, now))
+void releaseInfo() { infoHold.Release(); }
+
+bool infoHeld() { return infoHold.Held(); }
+
+void drawInfo(Font& small, const Rect& canvas) {
+	const InfoRequest wanted = std::exchange(infoWanted, {});
+	if (!infoHold.Shows(wanted.text))
 		return;
 	const std::vector<std::string> lines = StatusBox::SplitLines(wanted.text);
 	float textW = 0.f;
 	for (const std::string& line : lines)
 		textW = std::max(textW, small.TextWidth(line.c_str()));
-	const Rect r = tooltipRect(wanted.anchor, tooltipW(textW), tooltipH(static_cast<int>(lines.size())), canvas);
+	const Rect r = infoRect(wanted.anchor, infoW(textW), infoH(static_cast<int>(lines.size())), canvas);
 	beginShapes();
 	fillRect({r.x + 0.5f, r.y - 0.7f, r.w, r.h}, BLACK, BLACK, 0.4f);
 	field(r, 0.97f);
@@ -337,8 +341,8 @@ void drawTooltip(Font& small, int now, const Rect& canvas) {
 	for (size_t i = 0; i < lines.size(); i++)
 		textMiddle(
 			small,
-			r.x + TOOLTIP_PAD,
-			top - (static_cast<float>(i) + 0.5f) * TOOLTIP_LINE,
+			r.x + INFO_PAD,
+			top - (static_cast<float>(i) + 0.5f) * INFO_LINE,
 			lines[i].c_str(),
 			i == 0 ? INK : INK_DIM
 		);

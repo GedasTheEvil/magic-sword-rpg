@@ -733,9 +733,14 @@ std::optional<Party> CreateParty(GlWindow& window, const PartyTables& tables, co
 			else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
 				float x = 0.f, y = 0.f;
 				canvasPoint(event.button.x, event.button.y, x, y);
-				ui::hideTooltip();
+				ui::releaseInfo();
 				party = creationClick(tables, creation, creationAt(layout(), x, y));
-			}
+			} else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_RIGHT)
+				ui::holdInfo(); // the pointed card, field or button's info box (plan right-click-info)
+			else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_RIGHT)
+				ui::releaseInfo();
+			if (event.type == SDL_EVENT_KEY_DOWN)
+				ui::releaseInfo();
 		}
 		if (party)
 			break;
@@ -1170,6 +1175,8 @@ int main(int argc, char* argv[]) {
 			const bool keyDown = event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat;
 			if (Scenario::ignored(event))
 				continue;
+			if (keyDown) // a key may change the screen: the info box goes (plan right-click-info)
+				ui::releaseInfo();
 			if (event.type == SDL_EVENT_QUIT)
 				running = false;
 			else if (links->open()) { // a building's screen or the travel prompt takes the keys and clicks
@@ -1211,7 +1218,7 @@ int main(int argc, char* argv[]) {
 				float bx = 0.f, by = 0.f, x = 0.f, y = 0.f;
 				barPoint(event.button.x, event.button.y, bx, by);
 				screenPoint(event.button.x, event.button.y, x, y);
-				ui::hideTooltip();
+				ui::releaseInfo();
 				if (const int slot = ui::portraitAt(barLayout(), bx, by); slot >= 0) {
 					select(slot);
 					screen = slot;
@@ -1245,7 +1252,7 @@ int main(int argc, char* argv[]) {
 				float x = 0.f, y = 0.f;
 				barPoint(event.button.x, event.button.y, x, y);
 				const ui::PartyBarLayout layout = barLayout();
-				ui::hideTooltip();
+				ui::releaseInfo();
 				if (const int slot = ui::portraitAt(layout, x, y); slot >= 0 && slot == selected)
 					screen = slot; // the selected one's portrait: its screen
 				else if (slot >= 0)
@@ -1262,20 +1269,31 @@ int main(int argc, char* argv[]) {
 				SDL_SetWindowRelativeMouseMode(window.window, cam.freeLook);
 			} else if (!cam.freeLook && screen >= 0 && !held && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
 					   event.button.button == SDL_BUTTON_RIGHT) {
-				// On the character's screen: a right-click on an item identifies it (plan unidentified-items).
+				// On the character's screen: a right-click on an item identifies it (plan unidentified-items), then
+				// shows its info box while held (plan right-click-info).
 				float x = 0.f, y = 0.f;
 				screenPoint(event.button.x, event.button.y, x, y);
-				ui::hideTooltip();
 				if (const std::string text =
 						identifyAt(tables, *partyTables, party, screen, screenLayout, itemPictures, x, y);
 					!text.empty())
 					ui::message(text);
+				ui::holdInfo();
 			} else if (!cam.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
-					   event.button.button == SDL_BUTTON_RIGHT)
-				looking = SDL_SetWindowRelativeMouseMode(window.window, true);
-			else if (!cam.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
-					 event.button.button == SDL_BUTTON_RIGHT) {
-				SDL_SetWindowRelativeMouseMode(window.window, false);
+					   event.button.button == SDL_BUTTON_RIGHT) {
+				// The right button on a portrait or the spellbook button: its info box (plan right-click-info);
+				// elsewhere it looks around.
+				float x = 0.f, y = 0.f;
+				barPoint(event.button.x, event.button.y, x, y);
+				const ui::PartyBarLayout layout = barLayout();
+				if (screen >= 0 || spellbook || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y))
+					ui::holdInfo();
+				else
+					looking = SDL_SetWindowRelativeMouseMode(window.window, true);
+			} else if (!cam.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
+					   event.button.button == SDL_BUTTON_RIGHT) {
+				ui::releaseInfo();
+				if (looking)
+					SDL_SetWindowRelativeMouseMode(window.window, false);
 				looking = false;
 			} else if (event.type == SDL_EVENT_MOUSE_MOTION && (looking || cam.freeLook)) {
 				cam.yawDeg -= event.motion.xrel * MOUSE_DEG_PER_PIXEL;
@@ -1387,7 +1405,7 @@ int main(int argc, char* argv[]) {
 			screenPoint(mx, my, view.x, view.y);
 			const ui::PartyBarLayout bar = barLayout();
 			view.dimTop = (bar.message.y + bar.message.h) / 100.f;
-			characterView->draw(view, w, h, now);
+			characterView->draw(view, w, h);
 		}
 		if (links->open()) {
 			int ww = 1, wh = 1;

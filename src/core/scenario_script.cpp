@@ -33,6 +33,8 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Key, "key", "KEY", false, true},
 	CommandDef{Cmd::Type, "type", "TEXT", false, true},
 	CommandDef{Cmd::Click, "click", "X Y [right]", false, true},
+	CommandDef{Cmd::Press, "press", "X Y [right]", false, true},
+	CommandDef{Cmd::Release, "release", "[right]", false, true},
 	CommandDef{Cmd::Drag, "drag", "X1 Y1 X2 Y2", false, true},
 	CommandDef{Cmd::Use, "use", "", false, true},
 	CommandDef{Cmd::Shot, "shot", "NAME", false, true},
@@ -248,8 +250,12 @@ std::string parseRunArgs(Command& c) {
 		return {};
 	}
 	case Cmd::Click:
+	case Cmd::Press:
 		c.right = w.size() == 3 && w[2] == "right";
 		return (w.size() == 2 || c.right) && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Y [right]: percent of the window";
+	case Cmd::Release:
+		c.right = w.size() == 1 && w[0] == "right";
+		return w.empty() || c.right ? "" : "[right]";
 	case Cmd::Drag:
 		return w.size() == 4 && numbers(w, 0, {&c.a, &c.b, &c.c, &c.d}) ? "" : "X1 Y1 X2 Y2: percent of the window";
 	case Cmd::Use:

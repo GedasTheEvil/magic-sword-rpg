@@ -76,6 +76,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | party bar | | the framed band across the bottom of the screen: four portraits with health and mana bars and the worst condition, the spellbook button, the compass and the minimap (plan party-ui) | `ui::partyBar`, `PartyHud`, `game/party_hud.*` |
 | selected character | | the one who acts (casts, opens the inventory); keys 1 to 4 or a click; one who is unconscious or worse passes it on | `selectMember`, `keepSelection`, `canAct` |
 | message line | | one line of text above the party bar for an event; a new one replaces the old, it fades after a few seconds | `ui::message`, `ui::messageLine` |
+| info box | | a linen label with the pointed element's info (a portrait, an item, a button), shown only while the right button is held on it, gone on release; nothing shows on hover, MM6-8's way (plan right-click-info) | `ui::info`, `ui::drawInfo`, `ui::holdInfo`, `InfoHold` |
 | minimap | | the bar's north-up square of the map around the party (48 m), surfaces or floors as colours, decor and monsters as dots, the party an arrow | `MinimapArea`, `minimapTones`, `MinimapView` |
 | training hall | | a town building that trains a character to the next level for gold | |
 | default party | | the four characters the creation screen starts with (its preset), and the game when a play flag skips the screen: Warrior, Herbalist, Seer, Witch | `defaultParty`, `party_default.tsv` |

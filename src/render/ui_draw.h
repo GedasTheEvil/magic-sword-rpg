@@ -174,16 +174,19 @@ void textCenteredIn(Font& font, const Rect& r, const char* str, Color c, float a
 // Words of `text` in lines no wider than `width`; a single longer word gets a line of its own.
 std::vector<std::string> wrap(const Font& font, const std::string& text, float width);
 
-// ---- tooltip (plan ui-tooltip; layout and delay: ui_layout.h) ----
-// Asks for a tooltip for `anchor` (160 x 100 canvas units) this frame: one or more lines ('\n'). The last call of a
-// frame wins. A screen calls it while drawing, for its hovered element, or its focused one while the keyboard has the
-// focus; drawTooltip then draws it on top of everything once the same one was asked for TOOLTIP_DELAY_MS.
-void tooltip(const Rect& anchor, const std::string& text);
-// The frame's tooltip, if its delay is up, in the 160 x 100 canvas set up by the caller; then forgets the request.
-// Called once a frame after the screen is drawn; `canvas`: the canvas's area (the HUD's square canvas is wider).
-void drawTooltip(Font& small, int now, const Rect& canvas = {0, 0, CANVAS_W, CANVAS_H});
-// A click or a key: the tooltip hides until another one is wanted.
-void hideTooltip();
+// ---- info box (plans ui-tooltip, right-click-info; layout and hold: ui_layout.h) ----
+// Names the info of the element under the pointer, `anchor` (160 x 100 canvas units), this frame: one or more lines
+// ('\n'). The last call of a frame wins. A screen calls it while drawing, for its pointed element; drawInfo then
+// draws it on top of everything while the right button is held (holdInfo), MM6-8's way: hovering shows nothing.
+void info(const Rect& anchor, const std::string& text);
+// The frame's info box, if the right button is held, in the 160 x 100 canvas set up by the caller; then forgets the
+// request. Called once a frame after the screen is drawn; `canvas`: the canvas's area (the HUD's is wider).
+void drawInfo(Font& small, const Rect& canvas = {0, 0, CANVAS_W, CANVAS_H});
+// The right button pressed for info: the box shows until releaseInfo (the button up, a key, a left click).
+void holdInfo();
+void releaseInfo();
+// True while the right button is held for info (not for looking around).
+[[nodiscard]] bool infoHeld();
 
 // Blend on, alpha blending: shapes and pictures.
 void beginShapes();

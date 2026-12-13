@@ -174,7 +174,7 @@ void putBack(Party& party, const HeldItem& held);
 	int position,
 	EquipCheck check
 );
-// An item's tooltip: its name, its numbers, its enchantment, the skill it needs and the rank (plan item-skill-ranks),
+// An item's info box: its name, its numbers, its enchantment, the skill it needs and the rank (plan item-skill-ranks),
 // its value. An unidentified one (plan unidentified-items): "Unknown ring", its plain numbers, that its magic is off
 // and how to identify it, no value.
 [[nodiscard]] std::string itemText(const Tables& tables, const PartyTables& partyTables, const Item& item);

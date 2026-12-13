@@ -124,12 +124,14 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `key KEY` | Press and let go of a key (an event: `I`, `C`, `Escape`, `1`, `Return`, `F`). |
 | `type TEXT` | Type the rest of the line (a name on the creation screen). |
 | `click X Y [right]` | Click the left (or right) mouse button there. The pointer moves there. |
+| `press X Y [right]` | Press the left (or right) button there and keep it down until `release`: a right press shows the info box (`shot` it). |
+| `release [right]` | Let go of the left (or right) button at the pointer. |
 | `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
 | `use` | Use the door in reach: `key F`. |
 | `shot NAME` | Write this frame to `tests/out/<script>/NAME.png`. |
 | `expect FIELD [N] OP VALUE` | Check a field now (below); OP is `<`, `<=`, `==`, `!=`, `>=` or `>`. A failure is reported and the run goes on. |
 
-A key, a click, a drag, `type`, `use` and `shot` end the frame's commands: the game handles the event in that frame,
+A key, a click, a press, a release, a drag, `type`, `use` and `shot` end the frame's commands: the game handles the event in that frame,
 and the next command runs in the next one. `wait 1` after a key that opens a screen or takes a door is safe.
 
 ### Fields

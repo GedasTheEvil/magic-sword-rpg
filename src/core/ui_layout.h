@@ -76,33 +76,31 @@ Rect screenTabRect(int tab);
 // -1 off the strip.
 int screenTabAt(float x, float y);
 
-// ---- tooltip (plan ui-tooltip) ----
-// A short text on a dark label over everything, for the hovered (or focused) element of a 160 x 100 screen
-// (ui::tooltip, ui_draw.h). It shows once the same one was wanted for TOOLTIP_DELAY_MS.
-constexpr int TOOLTIP_DELAY_MS = 300;
-constexpr float TOOLTIP_GAP = 1.f; // between the anchor and the label
-constexpr float TOOLTIP_PAD = 1.5f; // text to the label's edge, across
-constexpr float TOOLTIP_LINE = 3.4f; // one line's height
+// ---- info box (plans ui-tooltip, right-click-info) ----
+// A short text on a linen label over everything, for the element under the pointer of a 160 x 100 screen
+// (ui::info, ui_draw.h), shown only while the right button is held (MM6-8's way: no hover tooltips).
+constexpr float INFO_GAP = 1.f; // between the anchor and the label
+constexpr float INFO_PAD = 1.5f; // text to the label's edge, across
+constexpr float INFO_LINE = 3.4f; // one line's height
 // The label's size for lines of text, the widest textW wide.
-[[nodiscard]] inline float tooltipW(float textW) { return textW + 2 * TOOLTIP_PAD; }
-[[nodiscard]] inline float tooltipH(int lines) { return static_cast<float>(lines) * TOOLTIP_LINE + 1.2f; }
+[[nodiscard]] inline float infoW(float textW) { return textW + 2 * INFO_PAD; }
+[[nodiscard]] inline float infoH(int lines) { return static_cast<float>(lines) * INFO_LINE + 1.2f; }
 // Where a w x h label for `anchor` goes: under it, centred; above it where that leaves the canvas; else right of it,
 // else left of it; then moved inside the canvas.
-[[nodiscard]] Rect tooltipRect(const Rect& anchor, float w, float h, const Rect& canvas = {0, 0, CANVAS_W, CANVAS_H});
+[[nodiscard]] Rect infoRect(const Rect& anchor, float w, float h, const Rect& canvas = {0, 0, CANVAS_W, CANVAS_H});
 
-// When the wanted tooltip shows: the same one (anchor and text) wanted every frame for TOOLTIP_DELAY_MS. Hide (a
-// click, a key) keeps it hidden until another one, or none, is wanted.
-class TooltipTimer {
+// When the info box shows (plan right-click-info): from a right press meant for it until the release, or until the
+// screen changes (a key, a left click); never on hover alone.
+class InfoHold {
   public:
-	// Once a frame: what is wanted now (empty text: none). True when it shows.
-	bool Want(const Rect& anchor, const std::string& text, int now);
-	void Hide() { hidden_ = !text_.empty(); }
+	void Press() { held_ = true; }
+	void Release() { held_ = false; }
+	// True when the element under the pointer (its text; empty: none) shows its box this frame.
+	[[nodiscard]] bool Shows(const std::string& text) const { return held_ && !text.empty(); }
+	[[nodiscard]] bool Held() const { return held_; }
 
   private:
-	Rect anchor_{};
-	std::string text_;
-	int since_ = 0;
-	bool hidden_ = false;
+	bool held_ = false;
 };
 
 // ---- the party bar (plan party-ui) ----

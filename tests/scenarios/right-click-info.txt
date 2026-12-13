@@ -1,0 +1,22 @@
+# Info on right-click (plan right-click-info): nothing on hover, the info box while the right button is held, gone on release.
+size 1280x720
+give 1 ring_gem+of_might=3
+wait 2
+press 26 90 right
+wait 2
+shot portrait-held
+release right
+wait 20
+shot portrait-released # hovered, released: nothing
+key I
+wait 2
+press 44.5 25 right
+wait 2
+shot item-held
+release right
+wait 20
+shot item-released # hovered, released: nothing
+press 52 7 right
+wait 2
+shot ring-identified-held # identified first (the message line), then its info
+release right

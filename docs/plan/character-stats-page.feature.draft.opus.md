@@ -1,6 +1,6 @@
 # Character screen: the Stats page
 
-Status: draft 2026-12-12, size L, needs [right-click-info](right-click-info.feature.draft.opus.md) first.
+Status: draft 2026-12-12, size L, needs [right-click-info](right-click-info.feature.md) first.
 
 ## Idea
 

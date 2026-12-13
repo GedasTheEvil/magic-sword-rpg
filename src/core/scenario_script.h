@@ -41,6 +41,8 @@ enum class Cmd : std::uint8_t {
 	Key,
 	Type,
 	Click,
+	Press,
+	Release,
 	Drag,
 	Use,
 	Shot,
@@ -101,7 +103,7 @@ struct Command {
 	Field field = Field::X;
 	Op op = Op::Eq;
 	std::string value; // a text field's value
-	bool right = false; // click right
+	bool right = false; // click, press or release right
 };
 
 struct Script {

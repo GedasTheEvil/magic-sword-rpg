@@ -32,7 +32,7 @@ class CharacterView {
   public:
 	// The 160 x 100 canvas over a resX x resY window; draw it after the party bar. Its textures go with it: destroy it
 	// before the GL context.
-	void draw(const CharacterViewFrame& frame, int resX, int resY, int now);
+	void draw(const CharacterViewFrame& frame, int resX, int resY);
 
   private:
 	Font title_, heading_, body_, small_;
@@ -52,7 +52,7 @@ class CharacterView {
 	void itemPicture(const ItemRow& item, const ui::Rect& r, float alpha = 1.f);
 	// The "?" in the top right corner of an unidentified item (plan unidentified-items).
 	void unknownMark(const ui::Rect& r);
-	void hoverTooltip(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
+	void pointedInfo(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 };
 
 #endif

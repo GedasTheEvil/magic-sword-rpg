@@ -139,7 +139,7 @@ monster is never stood on: it blocks a walk however low it is, a low one is jump
 ## UI
 
 Decided in a refine (2026-12-11; plan party-ui). The 3D view fills the window; one framed party bar across the bottom:
-four portraits (health and mana bars, the worst condition as the face and an icon, a tooltip with the numbers), the
+four portraits (health and mana bars, the worst condition as the face and an icon, an info box with the numbers on a right-click), the
 selected character (keys 1 to 4 or a click), a message line above it, a compass and a north-up minimap with a party
 arrow in its right end, a spellbook button (key C). The look: dark oak and iron with linen fields and dark brown text
 (the user's pick at the play-test, 2026-12-11, "for now"); the birch skin (birch bark, linen, Baltic woven ornament
@@ -153,7 +153,7 @@ health while the character is awake.
 The character's screen (plan inventory-screen; rework decided with the user 2026-12-12): a click on the selected
 character's portrait (or key I) opens it over the 3D view, the bar stays. MM7's layout: the grid on the left, a tall
 paper doll panel on the right (a rendered room behind the figure), buttons under the grid: Stats, Skills, Inventory,
-Exit. Info shows on a right-click only, MM6-8's way: no hover tooltips (user 2026-12-13, plan
+Exit. Info shows on a right-click only, MM6-8's way: no hover tooltips; the info box shows while the right button is held and goes on release (user 2026-12-13, plan
 right-click-info). The paper doll is MM6's: no slot wells, a figure per portrait (8, the head matching the face), items drawn on
 the body; armour looks the same on every figure (one base body, pose and proportions; not MM7's per-sex armour). The
 bodies, items and room are rendered in Blender from one camera so the layers line up (`tools/paper_doll.py`). Drawn

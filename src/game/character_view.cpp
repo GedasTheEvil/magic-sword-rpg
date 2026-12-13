@@ -59,7 +59,7 @@ void CharacterView::unknownMark(const Rect& r) {
 	ui::beginShapes();
 }
 
-void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY, int now) {
+void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY) {
 	ui::ensureScreenFonts(title_, heading_, body_, small_, 6.f, fontGeneration_);
 	glDisable(GL_DEPTH_TEST);
 	const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, resX, resY);
@@ -77,8 +77,8 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY, in
 	buttons(frame, layout);
 	doll(frame, layout);
 	if (frame.held == nullptr && frame.pointer)
-		hoverTooltip(frame, layout);
-	ui::drawTooltip(small_, now);
+		pointedInfo(frame, layout);
+	ui::drawInfo(small_);
 
 	// The dragged item last, over everything: the cell it was taken by under the pointer.
 	if (frame.held != nullptr && frame.pointer)
@@ -195,12 +195,12 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 	ui::strokeRect(g, ui::WOOD, 1.f, 1.5f);
 }
 
-void CharacterView::hoverTooltip(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
+void CharacterView::pointedInfo(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
 	const Tables& tables = *frame.tables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
 	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, frame.x, frame.y)) {
 		if (const PlacedItem* p = c.inventory.at(cell->first, cell->second))
-			ui::tooltip(gridRect(layout, p->x, p->y, p->cells), itemText(tables, *frame.partyTables, p->item));
+			ui::info(gridRect(layout, p->x, p->y, p->cells), itemText(tables, *frame.partyTables, p->item));
 		return;
 	}
 	const int position = dollItemAt(layout, tables, c, *frame.pictures, frame.x, frame.y);
@@ -208,5 +208,5 @@ void CharacterView::hoverTooltip(const CharacterViewFrame& frame, const Characte
 		return;
 	for (const DollLayer& l : dollLayers(layout, tables, c, *frame.pictures))
 		if (l.part == DollPart::Item && l.position == position)
-			ui::tooltip(l.rect, itemText(tables, *frame.partyTables, c.doll[static_cast<size_t>(position)]));
+			ui::info(l.rect, itemText(tables, *frame.partyTables, c.doll[static_cast<size_t>(position)]));
 }
