@@ -151,7 +151,8 @@ selected character (keys 1 to 4 or a click), a message line above it, a compass 
 arrow in its right end, a spellbook button (key C). The look: dark oak and iron (the user's pick at the play-test, 2026-12-11), with dark stained wood fields and light
 bone text since plan [dark-character-screen](plan/dark-character-screen.feature.md) (the user, 2026-12-13: darker, like
 MM6-8); the inventory grid granite setts, a cut stone a cell (marble was rare in the Baltic lands; granite paved the old
-town streets); the birch skin (birch bark, linen, Baltic woven ornament
+town streets). Granite, dark wood and iron is the UI's main design (the user, 2026-12-13): buttons are granite blocks,
+the primary one red granite; panels framed in iron with rivets; the birch skin (birch bark, linen, Baltic woven ornament
 bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/solved/portraits.feature.md)): 8 faces of our own, tied to no class
 or sex, any member any one (all four the same too), rendered from the paper doll's figures (the user's word,
 2026-12-12: `tools/portraits.py`, a brushed finish). Each has 7

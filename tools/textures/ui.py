@@ -16,6 +16,9 @@ Run this again only to start one over (--only bark,conditions ...); it overwrite
     media/textures/ui/<skin>/field.png      128 x 128, tiles both ways (FIELD_TILE)
     media/textures/ui/<skin>/grid.png       896 x 576 (64 px a cell), drawn once over the inventory grid; a skin
                                             without it (birch) draws its field with lines
+    media/textures/ui/<skin>/stone.png      128 x 128, tiles both ways (STONE_TILE): a button's granite block; a skin
+                                            without it (birch) draws its tiles on the field
+    media/textures/ui/<skin>/stone-red.png  the same, red granite: the primary button (TileStyle::Red)
     media/textures/ui/<skin>/band.png       128 x 32, tiles along its length; its height fills the band
     media/textures/ui/<skin>/spellbook.png  64 x 64 RGBA: the button's icon
     media/textures/ui/conditions.png   64 x 64 a cell, RGBA, one row in CONDITION_NAMES' order (good: empty)
@@ -268,6 +271,27 @@ def sett_grid(cols=14, rows=9, cell=64):
     save(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB"), skin_path("wood-iron", "grid"))
 
 
+def granite(base, seed, name):
+    """A tileable granite surface for the buttons (plan dark-character-screen): the setts' grain, half polished."""
+    n = 128
+    rng = np.random.default_rng(seed)
+    grain = rng.standard_normal((n, n)).astype(np.float32)
+    grain = (grain + np.roll(grain, 1, 0) + np.roll(grain, 1, 1) + np.roll(grain, (1, 1), (0, 1))) / 4
+    mottle = periodic_noise(n, seed + 1, 1.0) * 5 + periodic_noise(n, seed + 2, 1.6) * 3
+    mica = (rng.random((n, n)) < 0.06) * rng.uniform(-26, -12, (n, n))
+    spar = (rng.random((n, n)) < 0.03) * rng.uniform(8, 18, (n, n))
+    img = np.array(base, np.float32) + (grain * 6 + mottle + mica + spar)[..., None]
+    save(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB"), skin_path("wood-iron", name))
+
+
+def grey_granite():
+    granite((84, 83, 81), 51, "stone")
+
+
+def red_granite():  # Baltic red granite: the primary button
+    granite((112, 52, 42), 61, "stone-red")
+
+
 def iron_spellbook():
     s = 64
     pic = Image.new("RGBA", (s, s), (0, 0, 0, 0))
@@ -289,6 +313,8 @@ SKINS = {
         "panel": oak_planks,
         "field": stained_wood,
         "grid": sett_grid,
+        "stone": grey_granite,
+        "stone-red": red_granite,
         "band": iron_band,
         "spellbook": iron_spellbook,
     },

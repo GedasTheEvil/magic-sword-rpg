@@ -1,5 +1,6 @@
 // The skins' palettes (plan dark-character-screen): text reads on each skin's field, measured against the field.png's
-// average colour as painted (WCAG contrast); wood-iron's grid.png is a stone a cell of the inventory grid.
+// average colour as painted (WCAG contrast), and on wood-iron's granite buttons; its grid.png is a stone a cell of the
+// inventory grid.
 #include "../../external/doctest/doctest.h"
 #include "../../external/stb/stb_image.h"
 #include "../../src/core/paths.h"
@@ -62,4 +63,13 @@ TEST_CASE("wood-iron's grid picture: 64 px a cell of the inventory grid") {
 	REQUIRE(readPngSize(MEDIA_DIR "textures/ui/wood-iron/grid.png", w, h));
 	CHECK(w == GRID_WIDTH * 64);
 	CHECK(h == GRID_HEIGHT * 64);
+}
+
+TEST_CASE("wood-iron's granite buttons: the ink reads on the grey stone, white on the red") {
+	const ui::Color grey = average(MEDIA_DIR "textures/ui/wood-iron/stone.png");
+	const ui::Color red = average(MEDIA_DIR "textures/ui/wood-iron/stone-red.png");
+	CHECK(contrast(ui::DARK_WOOD_PALETTE.ink, grey) >= 4.5);
+	CHECK(contrast(ui::DARK_WOOD_PALETTE.inkDim, grey) >= 3.0);
+	CHECK(contrast(ui::ORNAMENT_WHITE, red) >= 4.5);
+	CHECK(contrast(ui::LINEN, red) >= 4.5);
 }

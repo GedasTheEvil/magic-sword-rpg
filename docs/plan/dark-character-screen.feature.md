@@ -68,4 +68,13 @@ between them the grid's lines. The other pages (Stats, Skills) go dark too, in t
 * Press I: the grid is dark granite setts, one a cell, a few stone colours; every item, the dark ones too, is clear.
 * Drag an item over the grid: the cell under it is marked; drop it. Hover an item.
 * Stats page: dark panels, light text, green / red numbers read well. Right-click a stat: the info box.
-* `bin/game --ui-skin birch`: the old light look, unchanged.
+* Granite buttons (Stats red granite while shown), iron frames with rivets; `bin/game --create`: the party screen's
+  buttons and picks stand out from the wood. `bin/game --ui-skin birch`: the old light look, unchanged.
+
+## Play-test feedback
+
+### Round 1 (2026-12-13)
+
+- [x] Buttons: granite blocks, one cut rectangular stone per button (chamfered edges, light text); the primary button (Accept, the shown page, picked skills) red granite.
+- [x] Frames: iron strip with rivet heads at the corners in place of the red inner line and the red-and-white studs; wood stays the ground.
+- [x] The party creation screen lacks contrast with wood only: the granite buttons and iron frames give it. Granite + dark wood + iron is the UI's main design (the user, 2026-12-13).

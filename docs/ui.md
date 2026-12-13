@@ -3,8 +3,13 @@
 Every screen shares one look, drawn by `src/render/ui_draw.h` (namespace `ui`): framed panels, tiles, ornament bands,
 two-pass text, info boxes (on a right-click), in the RPG's own palette (plan [party-ui](plan/solved/party-ui.feature.md), [design.md](design.md#ui)):
 
+The default look (`wood-iron`; the user, 2026-12-13, plan dark-character-screen): **granite, dark wood and iron**:
+dark oak panels framed in iron with rivets, dark stained wood fields with light text, granite blocks for the buttons
+(red granite the primary one), granite setts for the inventory grid, the iron band.
+
 * **Panels** (`ui::panelFill`, `ui::panel`): the skin's ground (below: dark oak by default, birch bark in `birch`);
-  a **wood** frame (`WOOD`, `WOOD_LIGHT`) and red-and-white corner studs. `BARK`, `BARK_SHADE`, `BARK_MARK`: birch's
+  wood-iron's frame an iron strip (`IRON_DARK`, `IRON`) with rivets at the corners and along the edges
+  (`palette().ironFrames`); birch's a **wood** frame (`WOOD`, `WOOD_LIGHT`) and red-and-white corner studs. `BARK`, `BARK_SHADE`, `BARK_MARK`: birch's
   colours, for drawn parts.
 * **Fields** (`ui::field`): tiles, info boxes, labels, the message line, the Stats page's panels: the skin's
   `field.png` (birch's linen; wood-iron's dark stained wood, plan dark-character-screen). What goes on a field comes
@@ -20,7 +25,9 @@ two-pass text, info boxes (on a right-click), in the RPG's own palette (plan [pa
 * **Pictures, not code**: a skin is a directory `media/textures/ui/<skin>/` with `panel.png` (the bar's and the
   screens' ground, `ui::PANEL_TILE` canvas units a side), `field.png` (tiles, info boxes, labels: dark text goes on it;
   `FIELD_TILE`), `band.png` (the trim, its height the band's), `spellbook.png` (the button's icon) and, optional,
-  `grid.png` (the inventory grid, one picture, 64 px a cell; without it the field with lines). Skins: `wood-iron`
+  `grid.png` (the inventory grid, one picture, 64 px a cell; without it the field with lines), `stone.png` and
+  `stone-red.png` (optional: the tiles cut as granite blocks with chamfered edges, `STONE_TILE`; without them the
+  tiles are the field, the red one painted). Skins: `wood-iron`
   (the default: dark oak, dark stained wood fields, granite setts for the grid, an iron band with rivets) and `birch` (bark, linen, the ornament band; the
   complete set, `ui::BASE_SKIN`);
   `bin/game --ui-skin NAME`, a picture a skin lacks is birch's. Shared by all: `ui/conditions.png` (one icon a cell,

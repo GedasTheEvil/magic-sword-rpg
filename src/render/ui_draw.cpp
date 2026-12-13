@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <memory>
 #include <array>
+#include <optional>
 #include <cmath>
 #include <utility>
 #include "../core/paths.h"
@@ -166,9 +167,12 @@ void cornerStuds(const Rect& r, float alpha) {
 }
 
 namespace {
-enum class Picture : std::uint8_t { Panel, Field, Band, Grid };
-constexpr const char* PICTURE_FILES[] = {"panel", "field", "band", "grid"};
-std::array<std::unique_ptr<Texture>, 4> gPictures;
+enum class Picture : std::uint8_t { Panel, Field, Band, Grid, Stone, StoneRed };
+constexpr const char* PICTURE_FILES[] = {"panel", "field", "band", "grid", "stone", "stone-red"};
+constexpr size_t PICTURES = std::size(PICTURE_FILES);
+std::array<std::unique_ptr<Texture>, PICTURES> gPictures;
+// Whether the skin has its own picture (the optional ones: grid, stone), looked up once a skin.
+std::array<std::optional<bool>, PICTURES> gOwn;
 std::string gSkin = DEFAULT_SKIN;
 const Palette* gPalette = &paletteOf(DEFAULT_SKIN);
 
@@ -179,6 +183,13 @@ int picture(Picture p) {
 		t->LoadPNG(skinPicture(PICTURE_FILES[static_cast<size_t>(p)]).c_str(), TexFilter::Flat);
 	}
 	return t->ID();
+}
+
+bool hasOwn(Picture p) {
+	std::optional<bool>& own = gOwn[static_cast<size_t>(p)];
+	if (!own)
+		own = !ownSkinPicture(PICTURE_FILES[static_cast<size_t>(p)]).empty();
+	return *own;
 }
 } // namespace
 
@@ -204,13 +215,7 @@ std::string skinPicture(const std::string& name) {
 }
 
 bool gridPicture(const Rect& r) {
-	static std::string checkedSkin;
-	static bool has = false;
-	if (checkedSkin != gSkin) {
-		checkedSkin = gSkin;
-		has = !ownSkinPicture(PICTURE_FILES[static_cast<size_t>(Picture::Grid)]).empty();
-	}
-	if (!has)
+	if (!hasOwn(Picture::Grid))
 		return false;
 	texturedRect(r, picture(Picture::Grid), {1.f, 1.f, 1.f});
 	return true;
@@ -221,6 +226,7 @@ void hoverFill(const Rect& r) { fillRect(r, palette().hover, palette().hover, pa
 void releaseTextures() {
 	for (std::unique_ptr<Texture>& t : gPictures)
 		t.reset();
+	gOwn = {};
 }
 
 void tiled(const Rect& r, int textureId, float tile, Color tint, float alpha) {
@@ -231,8 +237,37 @@ void panelFill(const Rect& r, float alpha) { tiled(r, picture(Picture::Panel), P
 
 void field(const Rect& r, float alpha, Color tint) { tiled(r, picture(Picture::Field), FIELD_TILE, tint, alpha); }
 
+namespace {
+// A rivet's head: a dark rim, the iron, a highlight up left.
+void rivet(float x, float y, float alpha) {
+	disc(x, y, 1.15f, 1.15f, IRON_DARK, alpha);
+	disc(x, y, 0.85f, 0.85f, IRON, alpha);
+	disc(x - 0.25f, y + 0.25f, 0.35f, 0.35f, IRON_LIGHT, 0.8f * alpha);
+}
+} // namespace
+
 void panel(const Rect& r, float alpha, float frameAlpha) {
 	panelFill(r, alpha);
+	if (palette().ironFrames) {
+		strokeRect(r, IRON_DARK, frameAlpha, 4.f);
+		strokeRect(r.inset(0.9f), IRON, 0.9f * frameAlpha, 1.f);
+		// Rivets at the corners and along the edges, about RIVET_STEP apart.
+		constexpr float RIVET_STEP = 24.f;
+		const float in = 0.4f, x0 = r.x + in, x1 = r.x + r.w - in, y0 = r.y + in, y1 = r.y + r.h - in;
+		const int across = std::max(1, static_cast<int>(std::lround((x1 - x0) / RIVET_STEP)));
+		const int up = std::max(1, static_cast<int>(std::lround((y1 - y0) / RIVET_STEP)));
+		for (int i = 0; i <= across; i++) {
+			const float x = x0 + (x1 - x0) * static_cast<float>(i) / static_cast<float>(across);
+			rivet(x, y0, frameAlpha);
+			rivet(x, y1, frameAlpha);
+		}
+		for (int i = 1; i < up; i++) {
+			const float y = y0 + (y1 - y0) * static_cast<float>(i) / static_cast<float>(up);
+			rivet(x0, y, frameAlpha);
+			rivet(x1, y, frameAlpha);
+		}
+		return;
+	}
 	strokeRect(r, WOOD, frameAlpha, 3.f);
 	strokeRect(r.inset(1.1f), ORNAMENT_RED, 0.8f * frameAlpha, 1.f);
 	cornerStuds(r, frameAlpha);
@@ -374,7 +409,48 @@ void drawInfo(Font& small, const Rect& canvas) {
 	beginShapes();
 }
 
+namespace {
+// A quad of four corners, counter-clockwise.
+void quad(Point a, Point b, Point c, Point d, Color colour, float alpha) {
+	triangle(a.x, a.y, b.x, b.y, c.x, c.y, colour, alpha);
+	triangle(a.x, a.y, c.x, c.y, d.x, d.y, colour, alpha);
+}
+
+// A cut block's chamfered edges: lit at the top and left, shaded at the bottom and right; `depth` 0 flattens them.
+void chamfer(const Rect& r, float depth) {
+	const float c = std::min({0.7f, r.h * 0.14f, r.w * 0.14f});
+	const Point bl{r.x, r.y}, br{r.x + r.w, r.y}, tr{r.x + r.w, r.y + r.h}, tl{r.x, r.y + r.h};
+	const Point ibl{r.x + c, r.y + c}, ibr{r.x + r.w - c, r.y + c}, itr{r.x + r.w - c, r.y + r.h - c},
+		itl{r.x + c, r.y + r.h - c};
+	quad(itl, itr, tr, tl, {1.f, 1.f, 1.f}, 0.24f * depth); // top
+	quad(bl, ibl, itl, tl, {1.f, 1.f, 1.f}, 0.12f * depth); // left
+	quad(bl, br, ibr, ibl, BLACK, 0.45f * depth); // bottom
+	quad(ibr, br, tr, itr, BLACK, 0.3f * depth); // right
+}
+
+// A granite block (plan dark-character-screen): the skin's stone, the red style red granite.
+Rect stoneTile(Rect r, TileStyle style, bool hovered, bool held) {
+	const Picture stone = style == TileStyle::Red ? Picture::StoneRed : Picture::Stone;
+	if (style == TileStyle::Disabled) {
+		tiled(r, picture(stone), STONE_TILE, {0.55f, 0.55f, 0.55f}, 1.f);
+		chamfer(r, 0.4f);
+		strokeRect(r, BLACK, 0.5f, 1.f);
+		return r;
+	}
+	fillRect({r.x + 0.5f, r.y - 0.7f, r.w, r.h}, BLACK, BLACK, held ? 0.f : 0.45f);
+	if (held)
+		r.y -= TILE_SINK;
+	const float light = held ? 0.8f : hovered ? 1.15f : 1.f;
+	tiled(r, picture(stone), STONE_TILE, {light, light, light}, 1.f);
+	chamfer(r, held ? 0.5f : 1.f);
+	tileFrame(r, style, hovered);
+	return r;
+}
+} // namespace
+
 Rect tile(Rect r, TileStyle style, bool hovered, bool held) {
+	if (hasOwn(Picture::Stone))
+		return stoneTile(r, style, hovered, held);
 	if (style == TileStyle::Disabled) {
 		field(r, 0.7f, {0.85f, 0.83f, 0.8f});
 		strokeRect(r, WOOD_LIGHT, 0.8f, 1.f);
@@ -400,6 +476,12 @@ Rect tile(Rect r, TileStyle style, bool hovered, bool held) {
 }
 
 void tileFrame(const Rect& r, TileStyle style, bool hovered) {
+	if (hasOwn(Picture::Stone)) { // the joint round a block; a light rim while pointed
+		strokeRect(r, BLACK, 0.6f, 1.f);
+		if (hovered)
+			strokeRect(r.inset(0.15f), palette().ink, 0.75f, 1.5f);
+		return;
+	}
 	strokeRect(r, hovered ? ORNAMENT_RED : WOOD, 1.f, hovered || style == TileStyle::Red ? 2.5f : 1.5f);
 	if (style == TileStyle::Red)
 		strokeRect(r.inset(0.8f), ORNAMENT_WHITE, 0.7f, 1.f);

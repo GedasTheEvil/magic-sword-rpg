@@ -85,8 +85,10 @@ struct Palette {
 	float hoverAlpha;
 	Color rule; // lines on a field (the inventory grid's, when the skin has no grid.png)
 	Color rim; // an info box's frame
+	bool ironFrames; // panels framed by an iron strip with rivets (wood-iron), else wood, a red line and red-and-white
+					 // studs
 };
-inline constexpr Palette BIRCH_PALETTE = {INK, INK_DIM, INK_RED, INK_GREEN, LINEN_HOVER, 1.f, LINEN_SHADE, WOOD};
+inline constexpr Palette BIRCH_PALETTE = {INK, INK_DIM, INK_RED, INK_GREEN, LINEN_HOVER, 1.f, LINEN_SHADE, WOOD, false};
 inline constexpr Palette DARK_WOOD_PALETTE = {
 	{0.93f, 0.88f, 0.77f},
 	{0.70f, 0.62f, 0.50f},
@@ -96,7 +98,12 @@ inline constexpr Palette DARK_WOOD_PALETTE = {
 	0.12f,
 	{0.16f, 0.10f, 0.06f},
 	WOOD_LIGHT,
+	true,
 };
+// wood-iron's iron: a frame's strip, its lit inner edge, a rivet's head.
+constexpr Color IRON_DARK = {0.15f, 0.15f, 0.16f};
+constexpr Color IRON = {0.40f, 0.41f, 0.44f};
+constexpr Color IRON_LIGHT = {0.70f, 0.71f, 0.74f};
 // The skin's palette: wood-iron's dark, any other (birch) the light one.
 [[nodiscard]] const Palette& paletteOf(const std::string& skin);
 // The palette of the skin set by setSkin.
@@ -131,8 +138,9 @@ struct Point {
 void diamonds(const std::vector<Point>& centres, float size, Color c, float alpha);
 // A grid of cols x rows cells over r, the colours row by row from the top row, left to right; one draw.
 void cellGrid(const Rect& r, int cols, int rows, const std::vector<Color>& colours, float alpha);
-// Framed panel: the skin's panel ground (panelFill), a wood frame, a thin red inner line and red-and-white corner
-// studs. frameAlpha fades the frame and studs too.
+// Framed panel: the skin's panel ground (panelFill) and its frame: a wood frame, a thin red inner line and
+// red-and-white corner studs (birch), or an iron strip with rivets at the corners (palette().ironFrames). frameAlpha
+// fades the frame and studs too.
 void panel(const Rect& r, float alpha, float frameAlpha = 1.f);
 // The skin's panel ground alone (panel.png, PANEL_TILE units a side): birch's bark.
 void panelFill(const Rect& r, float alpha);
@@ -154,6 +162,7 @@ void ornamentBand(const Rect& r, float alpha = 1.f);
 // context goes.
 constexpr float PANEL_TILE = 40.f;
 constexpr float FIELD_TILE = 12.f;
+constexpr float STONE_TILE = 16.f; // stone.png, stone-red.png: a skin's granite buttons (plan dark-character-screen)
 inline constexpr const char* DEFAULT_SKIN = "wood-iron"; // the user's pick at the party-ui play-test
 inline constexpr const char* BASE_SKIN = "birch";
 // Before the first draw (bin/game --ui-skin NAME).
@@ -176,7 +185,8 @@ enum class TileStyle : std::uint8_t {
 };
 constexpr float TILE_SINK = 0.4f; // a held tile moves down this much
 // Raised tile of the buttons and slots; returns the rect as drawn (it sinks while held). Disabled tiles ignore
-// hovered / held.
+// hovered / held. A skin with stone.png (wood-iron) cuts each tile as a granite block with chamfered edges, the red
+// style from stone-red.png (plan dark-character-screen); else the field with a shade, the red one painted.
 Rect tile(Rect r, TileStyle style, bool hovered, bool held);
 // Frame of an enabled tile, drawn by tile(); draw it again over content that covers the tile edges.
 void tileFrame(const Rect& r, TileStyle style, bool hovered);
