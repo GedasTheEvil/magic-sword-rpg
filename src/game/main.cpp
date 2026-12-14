@@ -59,10 +59,12 @@
 #include "gl_window.h"
 #include "indoor_view.h"
 #include "link_screens.h"
+#include "loading_view.h"
 #include "party_create_view.h"
 #include "party_hud.h"
 #include "scenario.h"
 #include "terrain_view.h"
+#include "../core/loading_layout.h"
 #include "../core/logger.h"
 #include "../core/paths.h"
 #include "../core/timer.h"
@@ -235,7 +237,8 @@ std::vector<Standing> placeOutdoors(
 	const Tables& tables,
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
 	std::vector<Flame>& flames,
-	std::vector<std::string>& errors
+	std::vector<std::string>& errors,
+	LoadingScreen* loading
 ) {
 	const Region& region = outdoors.region;
 	std::vector<Standing> all;
@@ -248,6 +251,8 @@ std::vector<Standing> placeOutdoors(
 		}
 		if (const std::optional<Flame> f = flameOf(row, d.x, y, d.z, d.yawDeg, d.line))
 			flames.push_back(*f);
+		if (loading != nullptr)
+			loading->step();
 	}
 	return all;
 }
@@ -258,7 +263,8 @@ std::vector<Standing> placeIndoors(
 	const Tables& tables,
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
 	std::vector<Flame>& flames,
-	std::vector<std::string>& errors
+	std::vector<std::string>& errors,
+	LoadingScreen* loading
 ) {
 	const IndoorMap& map = indoors.map;
 	std::vector<Standing> all;
@@ -270,6 +276,8 @@ std::vector<Standing> placeIndoors(
 		}
 		if (const std::optional<Flame> f = flameOf(row, d.x, d.y, d.z, d.yawDeg, d.line))
 			flames.push_back(*f);
+		if (loading != nullptr)
+			loading->step();
 	}
 	return all;
 }
@@ -921,24 +929,38 @@ struct Scene {
 	std::vector<DoorSpot> doors; // where its doors are used (plan map-links)
 };
 
+// The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
+int ShowWorldSteps(const World& world) {
+	if (const auto* indoors = std::get_if<Indoors>(&world))
+		return 1 + static_cast<int>(indoors->map.decor.size());
+	const auto* outdoors = std::get_if<Outdoors>(&world);
+	return outdoors != nullptr ? 1 + static_cast<int>(outdoors->region.text.decor.size()) : 0;
+}
+
+// `loading` (plan loading-screen, may be null) steps once per ShowWorldSteps.
 Scene ShowWorld(
 	World& world,
 	const Tables& tables,
 	std::map<std::string, std::unique_ptr<Shared>>& models,
-	std::vector<std::string>& errors
+	std::vector<std::string>& errors,
+	LoadingScreen* loading
 ) {
 	Scene scene;
 	if (auto* indoors = std::get_if<Indoors>(&world)) {
 		indoors->view = std::make_unique<IndoorView>();
 		indoors->view->build(indoors->map, tables);
-		scene.standing = placeIndoors(*indoors, tables, models, scene.flames, errors);
+		if (loading != nullptr)
+			loading->step();
+		scene.standing = placeIndoors(*indoors, tables, models, scene.flames, errors, loading);
 		for (const IndoorDecor& d : indoors->map.decor)
 			scene.minimap.decor.push_back({d.x, d.z});
 		scene.doors = doorSpots(indoors->map);
 	} else if (auto* outdoors = std::get_if<Outdoors>(&world)) {
 		outdoors->view = std::make_unique<TerrainView>();
 		outdoors->view->build(outdoors->region);
-		scene.standing = placeOutdoors(*outdoors, tables, models, scene.flames, errors);
+		if (loading != nullptr)
+			loading->step();
+		scene.standing = placeOutdoors(*outdoors, tables, models, scene.flames, errors, loading);
 		for (const PlacedDecor& d : outdoors->region.text.decor)
 			scene.minimap.decor.push_back({d.x, d.z});
 		scene.doors = doorSpots(outdoors->region);
@@ -1004,6 +1026,8 @@ std::string DoorHint(const World& world, int door) {
 // The trip taken (plan map-links): its map loaded beside `mapDir` and shown, the party at its arrival on the walkable
 // ground nearest it. False, with the errors, when the map does not load or has no such arrival: the party stays.
 bool TakeTrip(
+	const GlWindow& window,
+	bool& quit,
 	const Trip& trip,
 	const Tables& tables,
 	std::string& mapDir,
@@ -1014,10 +1038,15 @@ bool TakeTrip(
 	std::vector<std::string>& errors
 ) {
 	const std::string dir = siblingMap(mapDir, trip.map);
+	// The loading screen (plan loading-screen) from the trip's start; a quit request ends the game after it.
+	LoadingScreen loading(window, displayName(trip.map), 0);
+	loading.draw();
 	std::unique_ptr<World> next = LoadWorld(tables, dir, errors);
 	if (!next)
 		return false;
-	Scene shown = ShowWorld(*next, tables, models, errors);
+	loading.setTotal(ShowWorldSteps(*next));
+	Scene shown = ShowWorld(*next, tables, models, errors, &loading);
+	quit = loading.quit();
 	std::string error;
 	std::optional<ArrivalSpot> spot;
 	std::optional<Body> body;
@@ -1145,16 +1174,27 @@ int main(int argc, char* argv[]) {
 		selected = selectMember(*partyTables, party, selected, o.character);
 	Logger::info("party", partyDump(*partyTables, party));
 
+	// The loading screen (plan loading-screen): up from the creation screen's end to the last step below. Steps: the
+	// map's (ShowWorldSteps), then the sounds, the fight, the HUD and the character screens, the item pictures.
+	constexpr int LATER_LOAD_STEPS = 4;
+	auto loading = std::make_unique<LoadingScreen>(
+		window,
+		indoors != nullptr ? indoors->map.name : outdoors->region.text.name,
+		ShowWorldSteps(*world) + LATER_LOAD_STEPS
+	);
+	loading->draw();
 	std::map<std::string, std::unique_ptr<Shared>> models;
-	Scene scene = ShowWorld(*world, tables, models, errors);
-	if (!errors.empty()) {
+	Scene scene = ShowWorld(*world, tables, models, errors, loading.get());
+	if (loading->quit() || !errors.empty()) {
+		loading.reset();
 		window.close();
 		SDL_Quit();
-		return printErrors(errors);
+		return errors.empty() ? Scenario::finish(0) : printErrors(errors);
 	}
 	auto sounds = std::make_unique<MoveSounds>(); // the mixer goes before SDL does
 	if (o.sound)
 		LoadMoveSounds(*sounds);
+	loading->step();
 	// The fight (plan monster-combat): a run's random stream is the same every time.
 	auto fight = std::make_unique<Fight>(o.sound, Scenario::running() ? 1U : SDL_GetTicksNS());
 	auto enterFight = [&] {
@@ -1168,10 +1208,12 @@ int main(int argc, char* argv[]) {
 		);
 	};
 	enterFight();
-	if (!errors.empty()) {
+	loading->step();
+	if (loading->quit() || !errors.empty()) {
+		loading.reset();
 		window.close();
 		SDL_Quit();
-		return printErrors(errors);
+		return errors.empty() ? Scenario::finish(0) : printErrors(errors);
 	}
 	float downFor = -1.f; // seconds since the whole party went down (plan monster-combat): the fade; -1 up
 	bool waking = false; // the trip to the village after it
@@ -1180,6 +1222,7 @@ int main(int argc, char* argv[]) {
 	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
 	auto characterView = std::make_unique<CharacterView>();
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
+	loading->step();
 	std::optional<Trip> trip; // a door's or the travel prompt's, taken before the next move (plan map-links)
 	EdgeWatch edgeWatch;
 	int doorNear = -1; // the door in reach last frame: its hint shows once it comes in reach
@@ -1192,6 +1235,9 @@ int main(int argc, char* argv[]) {
 	int awardsScroll = 0; // the Awards page's lines scrolled (plan awards-page)
 	CharacterScreenLayout screenLayout = characterScreen(page);
 	ItemPictures itemPictures{MEDIA_DIR};
+	loading->step();
+	const bool quitWhileLoading = loading->quit();
+	loading.reset();
 	auto closeScreen = [&] {
 		if (held)
 			putBack(party, *held);
@@ -1260,7 +1306,7 @@ int main(int argc, char* argv[]) {
 			use();
 	};
 	int switchNear = -1; // the switch in reach last frame: its hint shows once it comes in reach
-	bool running = true;
+	bool running = !quitWhileLoading; // the window closed during the load: the game ends at once
 	bool looking = false; // the right mouse button held, in the fixed camera mode
 	int frame = 0;
 	int last = GameClock::now();
@@ -1464,7 +1510,12 @@ int main(int argc, char* argv[]) {
 			o.use = false;
 		}
 		if (trip) {
-			if (TakeTrip(*trip, tables, mapDir, world, scene, cam, models, errors)) {
+			bool quitDuringTrip = false; // the window closed while the loading screen was up (plan loading-screen)
+			const bool took =
+				TakeTrip(window, quitDuringTrip, *trip, tables, mapDir, world, scene, cam, models, errors);
+			if (quitDuringTrip)
+				running = false;
+			if (took) {
 				indoors = std::get_if<Indoors>(world.get());
 				outdoors = std::get_if<Outdoors>(world.get());
 				enterFight();

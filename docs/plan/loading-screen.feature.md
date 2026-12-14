@@ -1,6 +1,6 @@
 # Loading screen between party creation and the world
 
-Status: draft 2026-12-14, size S, needs nothing first.
+Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size S, needs nothing first.
 
 ## Idea
 
@@ -30,7 +30,7 @@ The same gap comes on a trip to another map (`ShowWorld` in the trip code, plan 
 
 ## Play-test
 
-* `bin/game`, make a party, press start: the loading screen with the village's name and a moving bar shows at once,
+* `bin/game --ui-skin wood-iron` (the default skin), make a party, press start: the loading screen with the village's name and a moving bar shows at once,
   then the village. No frozen create screen in between.
 * Walk through a door or travel to another map: the same screen with that map's name.
 * Resize the window while it loads (if the load is long enough to try): the screen fills the window.
