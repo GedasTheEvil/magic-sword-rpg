@@ -41,14 +41,14 @@
 //   --hurt N HP      character N loses HP health after the first frame: its portrait's hurt face (plan portraits;
 //                    with --shot --frames 3); repeatable
 //   --condition N CONDITION  sets a condition (conditions.tsv's id) on character N: its portrait's face; repeatable
-// Keys: W S or the up and down arrows walk, the left and right arrows turn, Q E strafe, A D turn (free look: strafe),
-// Shift runs, Space jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
+// Keys: W S or the up and down arrows walk, the left and right arrows turn, A D strafe,
+// Shift runs, X jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
 // (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), 1 to 4 select a
 // character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (plan
 // inventory-screen: drag items in the grid, onto the doll, onto a portrait; a right-click identifies one, plan
 // unidentified-items; A shows its Awards page, plan awards-page), H hurts the selected character (a debug key until
-// combat, plan portraits), C opens the spellbook (or its button; plan party-ui), Escape closes them, else quits. F or
-// Enter uses the door in reach (or a click on the view in the fixed camera mode; plan map-links): a building's screen,
+// combat, plan portraits), C opens the spellbook (or its button; plan party-ui), Escape closes them, else quits. Space
+// uses the door in reach (or a click on the view in the fixed camera mode; plan map-links): a building's screen,
 // another map; else a switch or a door's face (plan map-movers); walking off a region's edge asks to travel on.
 
 #include "character_view.h"
@@ -407,6 +407,7 @@ void LoadMoveSounds(MoveSounds& sounds) {
 }
 
 // The keys held as the body's move; the turn and look keys turn the camera.
+// A D strafe in both camera modes, X jumps (plan key-rebind); Q (attack) and E do nothing yet.
 MoveInput ReadKeys(Camera& cam, const bool* keys, float seconds) {
 	const float turn = BodyTuning::TURN_SPEED * seconds;
 	MoveInput in;
@@ -417,14 +418,7 @@ MoveInput ReadKeys(Camera& cam, const bool* keys, float seconds) {
 		cam.yawDeg += turn;
 	if (held(SDL_SCANCODE_RIGHT))
 		cam.yawDeg -= turn;
-	if (cam.freeLook) {
-		in.strafe += (held(SDL_SCANCODE_D) ? 1.f : 0.f) - (held(SDL_SCANCODE_A) ? 1.f : 0.f);
-	} else {
-		if (held(SDL_SCANCODE_A))
-			cam.yawDeg += turn;
-		if (held(SDL_SCANCODE_D))
-			cam.yawDeg -= turn;
-	}
+	in.strafe = (held(SDL_SCANCODE_D) ? 1.f : 0.f) - (held(SDL_SCANCODE_A) ? 1.f : 0.f);
 	const float look = BodyTuning::LOOK_SPEED * seconds;
 	if (held(SDL_SCANCODE_PAGEUP))
 		cam.pitchDeg += look;
@@ -435,10 +429,9 @@ MoveInput ReadKeys(Camera& cam, const bool* keys, float seconds) {
 	cam.pitchDeg = std::clamp(cam.pitchDeg, -BodyTuning::MAX_PITCH_DEG, BodyTuning::MAX_PITCH_DEG);
 	in.forward = (held(SDL_SCANCODE_W, SDL_SCANCODE_UP) ? 1.f : 0.f) -
 				 (held(SDL_SCANCODE_S, SDL_SCANCODE_DOWN) ? 1.f : 0.f);
-	in.strafe += (held(SDL_SCANCODE_E) ? 1.f : 0.f) - (held(SDL_SCANCODE_Q) ? 1.f : 0.f);
 	in.yawDeg = cam.yawDeg;
 	in.run = held(SDL_SCANCODE_LSHIFT, SDL_SCANCODE_RSHIFT);
-	in.jump = held(SDL_SCANCODE_SPACE);
+	in.jump = held(SDL_SCANCODE_X);
 	return in;
 }
 
@@ -1215,9 +1208,7 @@ int main(int argc, char* argv[]) {
 				SDL_GetWindowSize(window.window, &ww, &wh);
 				if (std::optional<Trip> chosen = links->handle(event, ww, wh))
 					trip = chosen;
-			} else if (keyDown && !spellbook && screen < 0 &&
-					   (event.key.scancode == SDL_SCANCODE_F || event.key.scancode == SDL_SCANCODE_RETURN ||
-						event.key.scancode == SDL_SCANCODE_KP_ENTER))
+			} else if (keyDown && !spellbook && screen < 0 && event.key.scancode == SDL_SCANCODE_SPACE)
 				use();
 			else if (keyDown && event.key.scancode == SDL_SCANCODE_ESCAPE) {
 				if (screen >= 0)

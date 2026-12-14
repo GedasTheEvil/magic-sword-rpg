@@ -1,0 +1,4 @@
+# Key rebind (plan key-rebind): the mine door in the test region: A D strafe, arrows turn, X jumps, Space opens the door.
+map test-region
+at 118 222
+face 0

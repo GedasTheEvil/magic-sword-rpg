@@ -1,0 +1,22 @@
+# Key rebind (plan key-rebind): A D strafe, X jumps, Space uses a door; Enter and F do not use it.
+map test-region
+at 118 222
+face 0
+wait 3
+hold A 1s
+expect x < 117.5
+expect yaw == 0
+hold D 1s
+expect x > 117.5
+hold X 100ms
+expect grounded == 0
+wait 3s
+expect grounded == 1
+walk forward 8
+key Return
+key F
+wait 1
+expect map == test-region
+use
+wait 2
+expect map == test-dungeon

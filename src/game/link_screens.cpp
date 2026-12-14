@@ -84,7 +84,7 @@ std::optional<Trip> LinkScreens::handle(const SDL_Event& event, int windowW, int
 			return choose(static_cast<int>(options_.size()) - 1); // Leave, No
 		case SDL_SCANCODE_RETURN:
 		case SDL_SCANCODE_KP_ENTER:
-		case SDL_SCANCODE_F:
+		case SDL_SCANCODE_SPACE:
 		case SDL_SCANCODE_Y:
 			return choose(0);
 		default:

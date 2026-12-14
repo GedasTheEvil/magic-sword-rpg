@@ -207,8 +207,8 @@ void pushText(const std::string& text, const Scenario::View& v) {
 SDL_Scancode walkKey(const std::string& way) {
 	return way == "forward" ? SDL_SCANCODE_W
 		   : way == "back"	? SDL_SCANCODE_S
-		   : way == "left"	? SDL_SCANCODE_Q
-							: SDL_SCANCODE_E;
+		   : way == "left"	? SDL_SCANCODE_A
+							: SDL_SCANCODE_D;
 }
 
 // A walk's tick: the key held until the party is the metres away, or blocked. True when it is over.
@@ -279,7 +279,7 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 	}
 	case Cmd::Key:
 	case Cmd::Use: {
-		const SDL_Scancode key = c.cmd == Cmd::Use ? SDL_SCANCODE_F : SDL_GetScancodeFromName(c.word.c_str());
+		const SDL_Scancode key = c.cmd == Cmd::Use ? SDL_SCANCODE_SPACE : SDL_GetScancodeFromName(c.word.c_str());
 		pushKey(key, true, v);
 		pushKey(key, false, v);
 		report(c, true, "");

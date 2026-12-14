@@ -41,7 +41,7 @@ the party made), then the first region, Pagirys (`content/maps/pagirys`, plan vi
 `--at X Z` and `--yaw DEG` a place in it (also with `--shot`), `--use` uses the door in reach or takes a dialog's
 first option after the first frame (with `--shot --frames 6`: the building screen, the map behind a door, the
 neighbour after the travel prompt), `--no-sound` silent (`--shot` is too). Keys: W S or up and
-down walk, left and right turn, A D turn (free look: strafe), Q E strafe, Shift runs, Space jumps, Page Up and Page
+down walk, left and right turn, A D strafe, Shift runs, X jumps, Space uses a door, Page Up and Page
 Down look, End looks ahead, Tab switches free look and the fixed camera (the right mouse button held looks), 1 to 4
 select a character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (drag items
 in its grid, onto its doll, onto a portrait; a portrait shows that character), C opens the spellbook (or its button),
@@ -123,13 +123,13 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `walk forward\|back\|left\|right M` | Hold W, S, Q or E until the party is M metres away (a frame's step past it). Fails, blocked, when it does not move for 30 ticks (a wall, a screen open). |
 | `turn left\|right DEG` | Turn at once by DEG. |
 | `hold KEY T` | Hold a key for T (ticks, `ms`, `s`): the keys read each frame (walk, turn, look, Shift). |
-| `key KEY` | Press and let go of a key (an event: `I`, `C`, `Escape`, `1`, `Return`, `F`). |
+| `key KEY` | Press and let go of a key (an event: `I`, `C`, `Escape`, `1`, `Return`, `Space`). |
 | `type TEXT` | Type the rest of the line (a name on the creation screen). |
 | `click X Y [right]` | Click the left (or right) mouse button there. The pointer moves there. |
 | `press X Y [right]` | Press the left (or right) button there and keep it down until `release`: a right press shows the info box (`shot` it). |
 | `release [right]` | Let go of the left (or right) button at the pointer. |
 | `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
-| `use` | Use the door in reach: `key F`. |
+| `use` | Use the door in reach: `key Space`. |
 | `shot NAME` | Write this frame to `tests/out/<script>/NAME.png`. |
 | `expect FIELD [N] OP VALUE` | Check a field now (below); OP is `<`, `<=`, `==`, `!=`, `>=` or `>`. A failure is reported and the run goes on. |
 

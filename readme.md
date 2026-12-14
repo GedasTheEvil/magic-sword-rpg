@@ -10,8 +10,8 @@ Early days: the engine runs a first-person test scene ([design.md](docs/design.m
 
 ## Play
 
-Build it on Linux ([development.md](docs/development.md)), then run `./Play`. W A S D or the arrows move and turn,
-Q E strafe, the right mouse button held looks around, Escape quits.
+Build it on Linux ([development.md](docs/development.md)), then run `./Play`. W S or the up and down arrows walk, A D strafe, the left and right arrows turn, X jumps, Space uses a door,
+the right mouse button held looks around, Escape quits.
 
 ## Development
 

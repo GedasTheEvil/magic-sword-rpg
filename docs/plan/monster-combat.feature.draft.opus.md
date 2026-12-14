@@ -1,6 +1,6 @@
 # Monsters that move and fight, and the party fighting them
 
-Status: draft 2026-12-13, size L, needs first: [key-rebind](key-rebind.feature.draft.sonet.md).
+Status: draft 2026-12-13, size L, needs first: [key-rebind](key-rebind.feature.md).
 
 ## Idea
 
