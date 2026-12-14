@@ -21,6 +21,8 @@
 //   decor.tsv          the models placed in maps (trees, rocks)
 //   items/<kind>.tsv   a file per item kind, one id space over all of them
 //   enchantments.tsv   the random bonuses on a base item ("of Fire")
+//   buildings.tsv      the building screens behind the doors (plan village-npcs)
+//   npcs.tsv           the people: inside a building, or walking a region (plans village-npcs, village-walkers)
 //
 // The files the rows name (models, textures, pictures) are checked by checkTableFiles, which bin/tablecheck and the
 // game run.
@@ -314,6 +316,33 @@ struct EnchantmentRow {
 	int line = 0;
 };
 
+// --- Buildings and people (plan village-npcs) ---
+
+// A building screen behind a door (`door X Z screen ID`, design.md Links): its name and what shows before anyone is
+// picked (MM's building screens).
+struct BuildingRow {
+	std::string id, name;
+	std::string text; // the screen's text before a person is picked; with nobody inside, all it shows
+	int line = 0;
+};
+
+// A person of the world (plans village-npcs, village-walkers): inside a building (its screen shows them) or walking
+// a region (`walker ID X Z ...` in region.map: a model).
+struct NpcRow {
+	std::string id, name; // name: "Vaidotas"
+	std::string role; // what they are, under the name: "the elder"
+	std::string info; // the right-click's text: who they are
+	std::string portrait; // media/textures/npcs/<portrait>.png; default: the id
+	std::string building; // a buildings.tsv row; empty: a walker
+	std::string talk; // content/talk/<talk>.txt (talk.h); default: the id
+	std::string model; // a walker's: media/models/villagers/<model>.glb (walk and idle); empty: inside only
+	std::string texture; // media/textures/villagers/<texture>.png; default: the model's
+	float size = 1.75f; // a walker's height, metres (the model is drawn unit size, then scaled)
+	float facingDeg = 0.f; // turns the model to look forward (as monsters.tsv's)
+	float speed = 1.2f; // a walker's pace, metres a second
+	int line = 0;
+};
+
 // --- The tables ---
 
 struct Tables {
@@ -322,12 +351,18 @@ struct Tables {
 	std::vector<TextureRow> textures;
 	std::vector<ItemRow> items;
 	std::vector<EnchantmentRow> enchantments;
+	std::vector<BuildingRow> buildings;
+	std::vector<NpcRow> npcs;
 
 	[[nodiscard]] const MonsterRow* monster(std::string_view id) const;
 	[[nodiscard]] const DecorRow* decorRow(std::string_view id) const;
 	[[nodiscard]] const TextureRow* texture(std::string_view id) const;
 	[[nodiscard]] const ItemRow* item(std::string_view id) const;
 	[[nodiscard]] const EnchantmentRow* enchantment(std::string_view id) const;
+	[[nodiscard]] const BuildingRow* building(std::string_view id) const;
+	[[nodiscard]] const NpcRow* npc(std::string_view id) const;
+	// The people inside building `id`, in the table's order.
+	[[nodiscard]] std::vector<const NpcRow*> peopleIn(std::string_view id) const;
 };
 
 // One file's rows from its text, its errors into `errors` (each table checks its own: ids unique in the file, a
@@ -337,6 +372,9 @@ std::vector<DecorRow> parseDecor(std::string_view text, MapErrors& errors);
 std::vector<TextureRow> parseTextures(std::string_view text, MapErrors& errors);
 std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors& errors);
 std::vector<EnchantmentRow> parseEnchantments(std::string_view text, MapErrors& errors);
+std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors);
+// The people; a building that is not in `buildings` is an error on its row.
+std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingRow>& buildings, MapErrors& errors);
 
 // Adds one kind's items to `tables`; an id another file already has is an error (one id space over the kinds).
 void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors);

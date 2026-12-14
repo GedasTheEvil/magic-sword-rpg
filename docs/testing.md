@@ -131,7 +131,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `press X Y [right]` | Press the left (or right) button there and keep it down until `release`: a right press shows the info box (`shot` it). |
 | `release [right]` | Let go of the left (or right) button at the pointer. |
 | `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
-| `use` | Use the door in reach (or loot a corpse in reach): `key Space`. |
+| `use` | Use what is in reach: loot a corpse, talk to a walker, use a door: `key Space` (F does the same). |
 | `attack` | The next ready character attacks the closest monster in view: `key Q` (plan monster-combat). |
 | `kill` | Kill the living monster nearest the party (its experience shared): the debug `key K`. |
 | `respawn` | The map's monsters back, its kills forgotten: the debug `key F5`. |
@@ -157,7 +157,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `selected` | the selected character, 1 to 4 (0: none) |
 | `character` | whose screen is open, 1 to 4 (0: none) |
 | `spellbook` | 1 while the spellbook is open |
-| `screen` | text: what shows: `create`, `game`, `character`, `spellbook`, `building`, `travel` |
+| `screen` | text: what shows: `create`, `game`, `character`, `spellbook`, `building`, `talk` (a walker's talk box), `travel` |
 | `map` | text: the map the party is on (its folder's name) |
 | `hp` | character N's health |
 | `mana` | character N's mana |
@@ -170,6 +170,8 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `alive` | the living monsters on the map (plan monster-combat) |
 | `corpses` | the corpses on the map not yet looted |
 | `hostile` | the monsters chasing or biting the party |
+| `npc` | text: the person talked to (npcs.tsv's id; plans village-npcs, village-walkers), `none` |
+| `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting |
 
 A new command: a row in `commandDefs()` and its parse (`src/core/scenario_script.cpp`), its run in `step()`
 (`src/game/scenario.cpp`), an example line in `tests/unit/scenario_script_test.cpp` and a row above. A new field: a row

@@ -1,0 +1,15 @@
+# Žieda, the herb woman (plan village-npcs).
+greeting
+Strangers. Are you hurt? No? Then sit, but touch nothing: half of what hangs from these beams will cure you, the
+other half will kill you.
+
+topic herbs Herbs
+Wormwood against poison, St John's wort for wounds, linden blossom for a calm mind. Bilberries and lingonberries
+from the bog's edge give strength. Bring me what you find in the forest.
+
+topic mushrooms Mushrooms
+Chanterelles grow under the pines, yellow as egg yolk. The fly agaric, red with white spots, is poison, unless you
+know what you are doing. You do not.
+
+topic sickness The sickness
+The rats in the granary bring sickness with them. Two children had fever last week. Clear them out before winter.

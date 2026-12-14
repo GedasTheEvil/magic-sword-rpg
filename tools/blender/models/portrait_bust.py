@@ -6,7 +6,8 @@ tools/portraits.py paints the backdrop and the looks that are colour (sick, dead
     CLI:  blender -b --python tools/blender/models/portrait_bust.py -- --out DIR [--only 0,3] [--looks neutral,hurt]
               [--samples N] [--size PIXELS]
 
-Writes DIR/<n>/<look>.png: the bust on a transparent ground, PIXELS square.
+Writes DIR/<n>/<look>.png: the bust on a transparent ground, PIXELS square. With --npcs the village's people
+(villagers.py, plan village-npcs) instead, neutral only: DIR/<id>/neutral.png (--only ids).
 """
 
 import argparse
@@ -19,6 +20,7 @@ from mathutils import Vector as V
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import doll_body  # noqa: E402
 import paper_doll as pd  # noqa: E402
+import villagers  # noqa: E402
 
 EXPRESSIONS = ["neutral", "hurt", "afraid", "sick", "unconscious", "dead", "stoned"]
 # An expression: MPFB's expression units (data/targets/expression/units/<race>/<name>: weight; both sides where a
@@ -73,9 +75,13 @@ def main():
     ap.add_argument("--looks", default="")
     ap.add_argument("--samples", type=int, default=48)
     ap.add_argument("--size", type=int, default=576)
+    ap.add_argument("--npcs", action="store_true")
     args = ap.parse_args(argv)
     pd.setup_scene(args.samples)
     pd.init_bodies()
+    if args.npcs:
+        npcs(args)
+        return
     faces = pd.faces()
     which = [int(x) for x in args.only.split(",")] if args.only else range(len(faces))
     looks = args.looks.split(",") if args.looks else EXPRESSIONS
@@ -90,6 +96,20 @@ def main():
             pd.layer(path, objs, hidden=[hand])
             pd.remove(objs + [hand])
     pd.BODY.tilt_head(0)
+
+
+def npcs(args):
+    """The village's people (villagers.ROSTER): each one's neutral bust, framed as the party's."""
+    which = args.only.split(",") if args.only else list(villagers.ROSTER)
+    for vid in which:
+        v = villagers.ROSTER[vid]
+        pd.BODY.tilt_head(0)
+        objs, hand, frame = pd.figure(v["face"], vid, macros=v["macros"])
+        frame_camera(frame, args.size)
+        path = os.path.join(args.out, vid, "neutral.png")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        pd.layer(path, objs, hidden=[hand])
+        pd.remove(objs + [hand])
 
 
 if __name__ == "__main__":

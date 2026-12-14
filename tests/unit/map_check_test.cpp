@@ -244,6 +244,15 @@ TEST_CASE("map check: a plateau past a cliff keeps its door and monster out of r
 	CHECK(has(r.errors, "the door at 32,50 is out of reach"));
 }
 
+TEST_CASE("map check: a walker's place and path points on the plateau are out of reach (plan village-walkers)") {
+	const auto plateau = [](int i, int j) { return i >= 21 && i <= 27 && j >= 21 && j <= 27 ? 6.f : 1.f; };
+	const CheckedMap map = regionOf("isle", "start 10 10\nwalker linas 12 12 path 20,12;48,48\n", plateau);
+	const MapReport r = checkMap(map, [](const std::string&) { return nullptr; });
+	show(r);
+	CHECK(has(r.errors, "maps/isle/region.map:7: walker linas's point 48,48 is out of reach"));
+	CHECK(r.errors.size() == 1);
+}
+
 TEST_CASE("map check: region edges and doors lead back, or are errors") {
 	std::map<std::string, CheckedMap> maps;
 	maps.emplace("a", regionOf("a", "start 10 10\nedge north b 1\nedge south c 1\n", FLAT));

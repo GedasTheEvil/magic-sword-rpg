@@ -1,0 +1,70 @@
+#ifndef VILLAGERS_H
+#define VILLAGERS_H
+
+// The villagers walking a region in the game (plan village-walkers, design.md Maps): the walkers' rules
+// (src/world/walkers.h) drawn with their walk and idle clips (media/models/villagers/), picked by a click, talked to
+// by the use key. main.cpp calls it per frame; indoors it holds none.
+
+#include "fight.h"
+#include "../model/model_info.h"
+#include "../render/animated_model.h"
+#include "../render/textures.h"
+#include "../world/collision.h"
+#include "../world/walkers.h"
+#include <array>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+class Villagers {
+  public:
+	Villagers() = default;
+	Villagers(const Villagers&) = delete;
+	Villagers& operator=(const Villagers&) = delete;
+	Villagers(Villagers&&) = delete;
+	Villagers& operator=(Villagers&&) = delete;
+	~Villagers();
+
+	// The region's walkers (their clips loaded once); none indoors (null). The model errors go to `errors`.
+	void enter(
+		const Region* region,
+		const Tables& tables,
+		const std::vector<Obstacle>& decor,
+		std::vector<std::string>& errors
+	);
+	void update(const Ground& ground, const PartySpot& party, float seconds);
+	// The walker the ray hits first; -1: none.
+	[[nodiscard]] int pick(const ViewRay& ray) const;
+	// The walker in talking reach of the party, looking yawDeg; -1: none.
+	[[nodiscard]] int inReach(const PartySpot& party, float yawDeg) const;
+	// Walker i turns to the party for a talk; its row.
+	const NpcRow& talkTo(int i, const PartySpot& party);
+	[[nodiscard]] int count() const { return static_cast<int>(walkers_.all.size()); }
+	[[nodiscard]] const Walker& walker(int i) const { return walkers_.all[static_cast<size_t>(i)]; }
+	void addObstacles(std::vector<Obstacle>& out) const;
+
+	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ);
+	// The walkers within range metres of the eye as shadow casters, as draw last posed them.
+	void castShadows(float eyeX, float eyeZ, float range) const;
+
+  private:
+	struct Look {
+		ModelInfo info;
+		ClipModels clips;
+		Texture texture;
+	};
+	struct Shown {
+		ModelState state = ModelState::Idle;
+		ClipPlayback playback{};
+		Look* look = nullptr;
+	};
+	const Region* region_ = nullptr;
+	Walkers walkers_;
+	std::vector<Shown> shown_;
+	std::map<std::string, std::unique_ptr<Look>> looks_; // by model and texture
+
+	void show(size_t i) const;
+};
+
+#endif

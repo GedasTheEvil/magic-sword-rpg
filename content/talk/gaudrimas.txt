@@ -1,0 +1,11 @@
+# Gaudrimas, a fisherman (plan village-npcs).
+greeting
+Ah, guests. Sorry for the smell. The pike were biting this morning.
+
+topic lake Laumežeris
+The lake is named for the laumės, the women of the water. On misty mornings you can hear them washing their linen.
+I keep away from the reeds when that happens.
+
+topic river The Juodupis
+The black river comes down from the north and runs into the lake. There is a ford where the forest track crosses it,
+knee deep in summer.

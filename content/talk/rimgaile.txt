@@ -1,0 +1,11 @@
+# Rimgailė, the tavern keeper (plan village-npcs).
+greeting
+Welcome to the karčema! Beer, bread, a place by the fire. Strangers are rare in Laumkiemis; everyone will want to
+know who you are.
+
+topic news The news
+Butrimas says the bats have come back to the cave. Mingailė found the biggest chanterelles in years by the river.
+And Rimvydas lost half a sack of grain to the rats. That is all the news there is.
+
+topic beer The beer
+Brewed from our own barley, with honey from the forest. My mother's recipe, and her mother's before her.

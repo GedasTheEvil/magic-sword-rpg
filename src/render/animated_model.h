@@ -87,4 +87,9 @@ class AnimatedModel {
 	[[nodiscard]] int FrameCount() const;
 };
 
+// One AnimatedModel per clip LoadClips loaded (null where info has none), compiled, playing at CLIP_SPEED: the MD3
+// meshes taken over, or a skinned model's clips sharing one SkinnedModel (plan skeletal-models).
+using ClipModels = std::array<std::unique_ptr<AnimatedModel>, MODEL_STATE_COUNT>;
+void MakeClipModels(const ModelInfo& info, ClipMeshes&& meshes, ClipModels& clips);
+
 #endif

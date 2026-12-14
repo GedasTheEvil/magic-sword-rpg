@@ -67,8 +67,13 @@ TEST_CASE("Scenario script: an example of every command, the setup before the ru
 		"kill\n"
 		"respawn\n"
 		"expect xp 2 > 0\n"
+		"expect npc == vaidotas\n"
+		"expect topic != none\n"
 	);
-	REQUIRE(s.commands.size() == 28);
+	REQUIRE(s.commands.size() == 30);
+	CHECK(s.commands[28].field == Field::Npc); // plan village-npcs
+	CHECK(s.commands[28].value == "vaidotas");
+	CHECK(s.commands[29].field == Field::Topic);
 	CHECK(s.commands[24].cmd == Cmd::Attack); // plan monster-combat
 	CHECK(s.commands[25].cmd == Cmd::Kill);
 	CHECK(s.commands[26].cmd == Cmd::Respawn);

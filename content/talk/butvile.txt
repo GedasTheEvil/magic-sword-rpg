@@ -1,0 +1,10 @@
+# Butvilė, a weaver (plan village-npcs).
+greeting
+Come in, come in. Mind the loom. A band for a belt takes me three days, and every pattern on it means something.
+
+topic patterns The patterns
+This one is the sun, this the grass snake, the žaltys. Kill a žaltys and bad luck follows you to your grave. These
+little crosses are the stars. My grandmother taught me, and she learned it from hers.
+
+topic flax Flax
+Vaiva spins the flax, I weave it. White linen for the men's shirts: baltas, white, like the name of our people.

@@ -1,0 +1,10 @@
+# Rimvydas, a farmer (plan village-walkers).
+greeting
+Good day. If you are looking for work, the rats in the granary are eating my grain faster than I can harvest it.
+
+topic fields The fields
+Rye and barley to the west of the village, flax by the barns. Ten metres ploughed, a balk between, as our fathers
+did it.
+
+topic rats The rats
+They live under the granary and the barns. Little ones, and some as big as a dog. My cat will not go near them.

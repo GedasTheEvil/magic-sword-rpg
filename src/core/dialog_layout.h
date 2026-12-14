@@ -27,6 +27,29 @@ struct DialogLayout {
 // The option under a canvas point; -1 for none.
 [[nodiscard]] int dialogOptionAt(const DialogLayout& layout, float x, float y);
 
+// A building's screen with its people (plan village-npcs, MM's): on the full screen's 160 x 100 canvas, the title
+// over its band; left the people, a card each (a portrait over a name label), two to a row from the top; right the
+// text field, under it the option tiles (topics, Leave), four to a row. The walker's talk box (plan village-walkers):
+// the same parts in a box over the view, its one person's portrait left of the text. GL-free.
+struct PersonCard {
+	Rect face; // the portrait
+	Rect label; // the name under it
+};
+struct TalkLayout {
+	Rect page; // the box (the talk box), or the screen's canvas
+	Rect band, title;
+	std::vector<PersonCard> people;
+	Rect text;
+	std::vector<Rect> options;
+};
+
+constexpr int TALK_ROW_TILES = 4; // option tiles a row
+[[nodiscard]] TalkLayout buildingLayout(int people, int options);
+[[nodiscard]] TalkLayout talkBoxLayout(int options);
+// The person (their card) or the option under a canvas point; -1 for none.
+[[nodiscard]] int talkPersonAt(const TalkLayout& layout, float x, float y);
+[[nodiscard]] int talkOptionAt(const TalkLayout& layout, float x, float y);
+
 } // namespace ui
 
 #endif

@@ -2,6 +2,7 @@
 
 #include "png_grid.h"
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <fstream>
 #include <sstream>
@@ -77,6 +78,51 @@ void readMonster(const MapLine& line, RegionText& text, MapErrors& errors) {
 		text.monsters.push_back(m);
 }
 
+// A number that is all of `text`; none otherwise.
+std::optional<float> wholeNumber(const std::string& text) {
+	float value = 0.f;
+	const char* end = text.c_str() + text.size();
+	const auto [stop, ec] = std::from_chars(text.c_str(), end, value);
+	if (text.empty() || ec != std::errc{} || stop != end || !std::isfinite(value))
+		return std::nullopt;
+	return value;
+}
+
+// `X,Z;X,Z...` into points; false on a bad one.
+bool readPath(std::string_view word, std::vector<std::pair<float, float>>& out) {
+	size_t at = 0;
+	while (at < word.size()) {
+		const size_t end = std::min(word.find(';', at), word.size());
+		const std::string_view point = word.substr(at, end - at);
+		const size_t comma = point.find(',');
+		if (comma == std::string_view::npos)
+			return false;
+		const std::optional<float> x = wholeNumber(std::string(point.substr(0, comma)));
+		const std::optional<float> z = wholeNumber(std::string(point.substr(comma + 1)));
+		if (!x || !z)
+			return false;
+		out.emplace_back(*x, *z);
+		at = end + 1;
+	}
+	return !out.empty();
+}
+
+void readWalker(const MapLine& line, RegionText& text, MapErrors& errors) {
+	LineReader r(line, errors, "walker ID X Z [radius METRES] [path X,Z;X,Z...]");
+	PlacedWalker w{r.word(1), r.number(2, "x"), r.number(3, "z"), r.optionNumber("radius", 0.f), {}, line.number};
+	const std::string path = r.optionWord("path", "");
+	if (!r.ok())
+		return;
+	if (w.radius < 0.f)
+		errors.add(line.number, "radius must be 0 or more");
+	else if (!path.empty() && !readPath(path, w.path))
+		errors.add(line.number, "path must be points X,Z apart by ';' (path 10,20;14,26)");
+	else if (!w.path.empty() && w.radius > 0.f)
+		errors.add(line.number, "a walker has a radius or a path, not both");
+	else
+		text.walkers.push_back(w);
+}
+
 void readDoor(const MapLine& line, RegionText& text, MapErrors& errors) {
 	const bool toMap = line.words.size() > 3 && line.words[3] == "map";
 	LineReader r(line, errors, toMap ? "door X Z map NAME entrance ID [yaw DEG]" : "door X Z screen ID [yaw DEG]");
@@ -137,6 +183,8 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 				text.decor.push_back(d);
 		} else if (keyword == "monster")
 			readMonster(line, text, errors);
+		else if (keyword == "walker")
+			readWalker(line, text, errors);
 		else if (keyword == "door")
 			readDoor(line, text, errors);
 		else
@@ -158,6 +206,13 @@ void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& err
 	for (const PlacedMonster& m : text.monsters)
 		if (tables.monster(m.id) == nullptr)
 			errors.add(m.line, "unknown monster '" + m.id + "' (not in monsters.tsv)");
+	for (const PlacedWalker& w : text.walkers) {
+		const NpcRow* row = tables.npc(w.id);
+		if (row == nullptr)
+			errors.add(w.line, "unknown walker '" + w.id + "' (not in npcs.tsv)");
+		else if (row->model.empty())
+			errors.add(w.line, "'" + w.id + "' has no model in npcs.tsv: not a walker");
+	}
 }
 
 float Region::height(int i, int j) const {
@@ -252,6 +307,11 @@ void buildRegion(
 		checkInside(region, d.x, d.z, d.line, ("decor " + d.id + " is").c_str(), errors);
 	for (const PlacedMonster& m : text.monsters)
 		checkInside(region, m.x, m.z, m.line, ("monster " + m.id + " is").c_str(), errors);
+	for (const PlacedWalker& w : text.walkers) {
+		checkInside(region, w.x, w.z, w.line, ("walker " + w.id + " is").c_str(), errors);
+		for (const auto& [x, z] : w.path)
+			checkInside(region, x, z, w.line, ("walker " + w.id + "'s path is").c_str(), errors);
+	}
 	for (const RegionDoor& d : text.doors)
 		checkInside(region, d.x, d.z, d.line, "the door is", errors);
 }

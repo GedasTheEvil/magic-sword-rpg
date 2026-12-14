@@ -1,6 +1,6 @@
 # Village trade: smith, herb woman, tavern
 
-Status: draft 2026-12-13, size L, needs first: [village-npcs](village-npcs.feature.draft.opus.md).
+Status: draft 2026-12-13, size L, needs first: [village-npcs](village-npcs.feature.md).
 
 ## Idea
 

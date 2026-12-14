@@ -76,7 +76,10 @@ A village at a forest's edge ([design.md](design.md#first-map)): log houses, a g
 a herb woman, a smith, a tavern (karčema), and an old oak with a fire altar. A cellar or a cave nearby holds the bats.
 Its people forage, pick mushrooms and berries, and hunt. The village is Laumkiemis, in the region Pagirys, by the lake
 Laumežeris and the river Juodupis; in its forest the bog Raganų raistas, north-west the hill fort Ąžuolkalnis (the
-user, 2026-12-13); the people's names: to decide.
+user, 2026-12-13). Its people (proposal, plans village-npcs, village-walkers): the elder Vaidotas, the herb woman
+Žieda, the smith Tautvydas, the tavern keeper Rimgailė and the hunter Eitvilas at her tavern, the weaver Butvilė, the
+fisherman Gaudrimas, the young Vaiva; in the street the boy Linas, the farmer Rimvydas, old Butrimas and Mingailė
+with her basket.
 
 ## Tongues and letters (proposal)
 

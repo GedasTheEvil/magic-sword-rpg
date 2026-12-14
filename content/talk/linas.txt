@@ -1,0 +1,9 @@
+# Linas, a boy (plan village-walkers).
+greeting
+Are you warriors? Real ones? Do you have a sword? Can I see it?
+
+topic cave The cave
+I went to the bat cave once! Well, to the mouth of it. It is in the rocks under the hill fort. It smells awful.
+
+topic secret A secret
+Old Butrimas says there is treasure on Ąžuolkalnis, buried by the last chief. Do not tell anyone I told you.

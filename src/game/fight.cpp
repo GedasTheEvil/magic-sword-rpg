@@ -43,7 +43,7 @@ ModelState clipOf(MonsterState s) {
 // A model's clips (plan fast-loading): shared by the rows that use the same model and clip set, whatever their texture.
 struct Fight::Shape {
 	ModelInfo info;
-	std::array<std::unique_ptr<AnimatedModel>, MODEL_STATE_COUNT> clips;
+	ClipModels clips;
 };
 
 struct Fight::Look {
@@ -96,26 +96,7 @@ void Fight::enter(
 				errors.push_back("no model media/models/" + name + ".md3");
 				continue;
 			}
-			// A skinned model (plan skeletal-models): one on the GPU, every clip's AnimatedModel shows it.
-			std::shared_ptr<const SkinnedModel> skinned;
-			if (meshes.skinned)
-				skinned = std::make_shared<SkinnedModel>(
-					meshes.skinned,
-					meshes.skinClip[static_cast<size_t>(shape->info.reference)]
-				);
-			for (int s = 0; s < MODEL_STATE_COUNT; s++) {
-				if (!shape->info.clips[static_cast<size_t>(s)].present)
-					continue;
-				auto& clip = shape->clips[static_cast<size_t>(s)];
-				clip = std::make_unique<AnimatedModel>();
-				if (skinned)
-					clip->AdoptSkinned(skinned, meshes.skinClip[static_cast<size_t>(s)]);
-				else
-					clip->Adopt(std::move(meshes.md3[static_cast<size_t>(s)]));
-				clip->setSpeed(ModelInfo::CLIP_SPEED);
-				clip->loop = shape->info.clips[static_cast<size_t>(s)].loop;
-				clip->Compile();
-			}
+			MakeClipModels(shape->info, std::move(meshes), shape->clips);
 		}
 		look->shape = shape;
 		look->texture.LoadPNG((MEDIA_DIR "textures/monsters/" + row->texture + ".png").c_str());

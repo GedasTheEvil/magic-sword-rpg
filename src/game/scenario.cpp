@@ -147,6 +147,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.hostile);
 	case Field::Screen:
 	case Field::Map:
+	case Field::Npc:
+	case Field::Topic:
 		break;
 	}
 	why = "a text field";
@@ -154,8 +156,11 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 }
 
 void expect(const Command& c, const Scenario::View& v) {
-	if (c.field == Field::Screen || c.field == Field::Map) {
-		const std::string& actual = c.field == Field::Screen ? v.screen : v.map;
+	if (c.field == Field::Screen || c.field == Field::Map || c.field == Field::Npc || c.field == Field::Topic) {
+		const std::string& actual = c.field == Field::Screen ? v.screen
+									: c.field == Field::Map	 ? v.map
+									: c.field == Field::Npc	 ? v.npc
+															 : v.topic;
 		report(c, (actual == c.value) == (c.op == script::Op::Eq), "actual " + actual);
 		return;
 	}

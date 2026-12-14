@@ -262,3 +262,22 @@ std::array<float, 3> AnimatedModel::Vertex(int f, int i) const {
 	const auto at = 3 * static_cast<size_t>(i);
 	return {v[at], v[at + 1], v[at + 2]};
 }
+void MakeClipModels(const ModelInfo& info, ClipMeshes&& meshes, ClipModels& clips) {
+	std::shared_ptr<const SkinnedModel> skinned;
+	if (meshes.skinned)
+		skinned = std::make_shared<SkinnedModel>(meshes.skinned, meshes.skinClip[static_cast<size_t>(info.reference)]);
+	for (size_t s = 0; s < clips.size(); s++) {
+		clips[s].reset();
+		if (!info.clips[s].present)
+			continue;
+		auto clip = std::make_unique<AnimatedModel>();
+		if (skinned)
+			clip->AdoptSkinned(skinned, meshes.skinClip[s]);
+		else
+			clip->Adopt(std::move(meshes.md3[s]));
+		clip->setSpeed(ModelInfo::CLIP_SPEED);
+		clip->loop = info.clips[s].loop;
+		clip->Compile();
+		clips[s] = std::move(clip);
+	}
+}

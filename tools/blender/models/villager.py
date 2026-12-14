@@ -1,0 +1,667 @@
+"""The village's walkers (plan village-walkers): a villager of villagers.py as an MPFB human, dressed in the paper
+doll's scripted linen and wool (paper_doll.py's skin, eyes, hair, beard, headgear and clothes, built on this body at
+rest), skinned to MPFB's default rig, decimated to a low-poly mesh with one baked texture, and two looping clips
+keyed in Python.
+
+    CLI:  blender -b --python tools/blender/models/villager.py -- --id linas --export [--samples N] [--size PX]
+          blender -b --python tools/blender/models/villager.py -- --all --export
+          blender -b --python tools/blender/models/villager.py -- --all --export-glb   (the .glb alone, no bake)
+          blender -b --python tools/blender/models/villager.py -- --id linas --check   (numbers only, no files)
+
+Writes media/models/villagers/<id>.glb (plan skeletal-models: the skinned mesh with its clips, "base" the walk, the
+reference clip, Move; "idle" Idle) and media/textures/villagers/<id>.png (1024 square, RGB). Of MPFB's 163 bones
+the KEEP_BONES the clips move are its joints; the fingers (curled), toes, face, eyes and breasts are folded into them
+(gltf_export.fold_bones).
+
+Blender space: Z up, metres. Built like the doll (facing -Y, its right at -X, at doll_body.HEIGHT so the doll's
+clothes fit), then the rig is turned 180 degrees and scaled to the person's real height: the exported model faces
++Y, the game's north (monsters.tsv `facing` 0, as the rat), its feet on the floor at the origin.
+
+Clips (the engine plays about 14 frames a second; a loop's key N is key 0, frames 0..N-1 exported):
+  walk  WALK_FRAMES, in place: the feet move back on the floor at an even speed in their stance (STANCE of the
+        cycle; the heel strikes with the toes up, the heel rises off the ball at its end), swing forward lifted;
+        the pelvis bobs (lowest in the double support) and sways over the standing foot, its yaw follows the legs;
+        the arms swing against the legs (a basket's arm held still). A cycle carries the body STRIDE metres at
+        HEIGHT (times height / HEIGHT at the person's): speed = stride * 14 / WALK_FRAMES. Frame 0 is the left
+        foot's mid-stance, so the model's box is centred on the body.
+  idle  IDLE_FRAMES: the feet planted, the weight shifting slowly from foot to foot, breathing, the head looking
+        about.
+The legs are posed by a two-bone solve (hip, knee forward, ankle) on MPFB's upperleg / lowerleg chains; the foot by
+its pitch, pivoting on the heel or the ball; the toes stay flat on the floor.
+
+Low-poly: the hidden skin under the clothes is left out, the whole is decimated to about TARGET_VERTS (the face
+decimated less), and the high-poly figure's materials are baked onto it (selected to active: albedo times AO).
+"""
+
+import argparse
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+from mathutils import Matrix
+from mathutils import Vector as V
+from mathutils.kdtree import KDTree
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "tools", "blender"))
+sys.path.insert(0, HERE)
+
+import doll_body  # noqa: E402
+import paper_doll as pd  # noqa: E402
+import villagers  # noqa: E402
+from bl_ext.blender_org.mpfb.services.humanservice import HumanService  # noqa: E402
+from bl_ext.blender_org.mpfb.services.targetservice import TargetService  # noqa: E402
+
+HEIGHT = doll_body.HEIGHT
+MODELS = os.path.join(REPO, "media", "models", "villagers")
+TEXTURES = os.path.join(REPO, "media", "textures", "villagers")
+TARGET_VERTS = 2400
+WALK_FRAMES = 14
+IDLE_FRAMES = 32
+STANCE = 0.6  # the share of the cycle a foot stands
+REACH = 0.27  # metres the ankle goes in front of and behind the hip in the stance (at HEIGHT)
+STRIDE = 2 * REACH / STANCE  # metres a cycle carries the body (at HEIGHT)
+STRIKE_PITCH = math.radians(-14)  # the foot's toes up at the heel strike
+OFF_PITCH = math.radians(32)  # the heel up at the toe-off
+LIFT = 0.06  # the ankle's lift in the swing, over the straight line
+FEET_IN = 0.62  # the feet's x of their rest x (A pose apart; nearer in a walk)
+ARM_SWING = math.radians(17)
+HEAD_UV = 2.2
+FACE_KEEP = 0.6  # the face decimated less: its weight in the inverted decimate group
+SHOE = {}  # the shoes' measures from the left shoe (`measure_shoes`): sole height, heel back and toe front of the ankle
+
+
+# ---------------------------------------------------------------- the body
+
+
+class WalkerBody(doll_body.Bodies):
+    """The villager's own MPFB human at HEIGHT (its head targets too) and its own default rig, at rest: what
+    paper_doll's parts need of a doll_body.Bodies (eyes, head frame, joints, weights), without the doll's pose."""
+
+    def __init__(self, macros):  # noqa: PLW0231 (the doll's reference is not built)
+        h = HumanService.create_human(macro_detail_dict=doll_body.macro_dict(**macros))
+        for name, w in macros.get("targets", {}).items():
+            TargetService.load_target(h, os.path.join(doll_body.TARGETS, name + ".target.gz"), weight=w)
+        height, lo = doll_body.body_height(h, doll_body.coords_of(h))
+        k = HEIGHT / height
+        h.data.transform(Matrix.Diagonal(V((k, k, k))).to_4x4() @ Matrix.Translation(V((0, 0, -lo))))
+        if h.data.shape_keys:
+            for key in h.data.shape_keys.key_blocks:
+                for d in key.data:
+                    d.co = (d.co - V((0, 0, lo))) * k
+        self.ref = h
+        self.ref.name = "villager_body"
+        self.ref_coords = doll_body.coords_of(h)
+        self.rig = HumanService.add_builtin_rig(h, "default")
+        for m in list(h.modifiers):
+            if m.type == "MASK":
+                h.modifiers.remove(m)
+        h.hide_render = True
+        self.eye_verts = [[i for i, w in enumerate(self.weights("helper-%s-eye" % s)) if w > 0.5] for s in "rl"]
+        self.neck_pivot = self.rig.pose.bones["head"].head.copy()
+
+
+def init_parts(body):
+    """paper_doll's globals (BODY, W, J) for this body at rest: the weights and joints its parts are built by."""
+    pd.BODY = body
+    ref = body.ref
+    W = pd.W
+    W.clear()
+    W["body"] = body.weights("body")
+    W["tights"] = body.weights("helper-tights")
+    W["skirt"] = body.weights("helper-skirt")
+    W["lips"] = body.weights("lips")
+    W["ears"] = body.weights("ears")
+    W["arms"] = doll_body.weights_of(ref, pd.ARMS)
+    W["legs"] = doll_body.weights_of(ref, pd.LEGS)
+    W["feet"] = doll_body.weights_of(ref, ("foot", "toe"))
+    for side in "RL":
+        W["hand" + side] = [min(1.0, a + b) for a, b in zip(
+            doll_body.weights_of(ref, tuple(h for h in pd.HANDS if h != "wrist")),
+            doll_body.weights_of(ref, ("wrist." + side,), exact=True))]
+        W["hand" + side] = [w if (ref.data.vertices[i].co.x < 0) == (side == "R") else 0.0
+                            for i, w in enumerate(W["hand" + side])]
+        W["fore" + side] = doll_body.weights_of(ref, ("lowerarm01." + side, "lowerarm02." + side), exact=True)
+    J = pd.J
+    for s, side in (("r", "R"), ("l", "L")):
+        J[s + "_sh"] = body.joint("upperarm01." + side)
+        J[s + "_el"] = body.joint("lowerarm01." + side)
+        J[s + "_wr"] = body.joint("wrist." + side)
+        J[s + "_hip"] = body.joint("upperleg01." + side)
+        J[s + "_kn"] = body.joint("lowerleg01." + side)
+        J[s + "_an"] = body.joint("foot." + side)
+    J["neck"] = body.joint("neck01")
+    J["neck_top"] = body.joint("head")
+
+
+def skin_part(face, vid, src):
+    """The skin the clothes leave bare: the head and neck, the hands and the forearms below the sleeves."""
+    W, J = pd.W, pd.J
+    hands = [a + b for a, b in zip(W["handR"], W["handL"])]
+
+    def keep(i, co):
+        if W["body"][i] < 0.5:
+            return False
+        if co.z > J["neck"].z - 0.09 or hands[i] > 0.2:
+            return True
+        for side in "RL":
+            if W["fore" + side][i] > 0.2 and pd.forearm_t(i, co, side.lower()) > pd.SLEEVE - 0.12:
+                return True
+        return False
+    head = pd.Head(src)
+    skin = doll_body.region(src, keep, 0, "skin", fill=False)
+    pd.paint_skin(skin, head, face)
+    skin.data.materials.append(pd.skin_material("skin_%s" % vid, face))
+    return head, skin
+
+
+# ---------------------------------------------------------------- the weights
+
+
+def bone_weights(body):
+    """Per vertex of the MPFB mesh: its (bone, weight) pairs from the rig's vertex groups."""
+    bones = {b.name for b in body.rig.data.bones}
+    names = {g.index: g.name for g in body.ref.vertex_groups if g.name in bones}
+    return [[(names[e.group], e.weight) for e in v.groups if e.group in names and e.weight > 0.001]
+            for v in body.ref.data.vertices]
+
+
+SKIRT_OTHER = 0.35  # a skirt's share of a leg's weight that goes to the other leg: the dress does not tear apart
+
+
+def shared_legs(pairs):
+    """A skirt vertex's weights with SKIRT_OTHER of each leg bone's moved to the other side's bone."""
+    out = {}
+    for name, w in pairs:
+        if name.startswith(("upperleg", "lowerleg")):
+            other = name[:-1] + ("R" if name.endswith("L") else "L")
+            out[name] = out.get(name, 0.0) + w * (1 - SKIRT_OTHER)
+            out[other] = out.get(other, 0.0) + w * SKIRT_OTHER
+        else:
+            out[name] = out.get(name, 0.0) + w
+    return list(out.items())
+
+
+def skin_to_rig(objs, body, rigid=None):
+    """Vertex groups on each object: a region's vertices take their MPFB vertex's weights (its "orig"), the others
+    (hair, eyes, remeshed parts) the nearest body vertex's. `rigid`: {object: bone} weighed wholly to one bone."""
+    weights = bone_weights(body)
+    body_w = pd.W["body"]
+    tree = KDTree(len(body.ref_coords))
+    for i, co in enumerate(body.ref_coords):
+        if weights[i] and body_w[i] > 0.5:
+            tree.insert(co, i)
+    tree.balance()
+    for ob in objs:
+        me = ob.data
+        bm = bmesh.new()  # a region keeps the body's deform data, its group numbers stale: dropped
+        bm.from_mesh(me)
+        for layer in list(bm.verts.layers.deform.values()):
+            bm.verts.layers.deform.remove(layer)
+        bm.to_mesh(me)
+        bm.free()
+        ob.vertex_groups.clear()
+        groups = {}
+
+        def group(name):
+            if name not in groups:
+                groups[name] = ob.vertex_groups.get(name) or ob.vertex_groups.new(name=name)
+            return groups[name]
+        if rigid and ob in rigid:
+            group(rigid[ob]).add(list(range(len(me.vertices))), 1.0, "REPLACE")
+            continue
+        orig = me.attributes.get("orig")
+        skirt = ob.name.startswith(("tunic_skirt", "hem"))
+        for v in me.vertices:
+            pairs = weights[orig.data[v.index].value] if orig is not None else []
+            if not pairs:
+                _, i, _ = tree.find(v.co)
+                pairs = weights[i]
+            if skirt:
+                pairs = shared_legs(pairs)
+            for name, w in pairs:
+                group(name).add([v.index], w, "ADD")
+
+
+# ---------------------------------------------------------------- the clips
+
+
+def reset(rig):
+    for pb in rig.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
+        pb.scale = (1, 1, 1)
+    doll_body._update()
+
+
+def rot_x(a):
+    return Matrix.Rotation(a, 3, "X")
+
+
+class Gait:
+    """The rig's measures at rest: the hips, ankles, the feet's vectors, the legs' lengths."""
+
+    def __init__(self, rig):
+        self.rig = rig
+        bones = rig.data.bones
+        self.hip = {s: bones["upperleg01." + s].head_local.copy() for s in "LR"}
+        self.ankle = {s: bones["foot." + s].head_local.copy() for s in "LR"}
+        self.foot = {s: bones["foot." + s].tail_local - bones["foot." + s].head_local for s in "LR"}
+        self.thigh = {s: bones["upperleg01." + s].length + bones["upperleg02." + s].length for s in "LR"}
+        self.shin = {s: bones["lowerleg01." + s].length + bones["lowerleg02." + s].length for s in "LR"}
+        self.root = bones["root"].head_local.copy()
+        self.toes = {s: [b.name for b in bones if b.name.startswith("toe") and b.name.endswith("." + s)
+                         and b.parent and b.parent.name == "foot." + s] for s in "LR"}
+        s = "L"
+        self.leg = self.thigh[s] + self.shin[s]
+        self.drop_high = max(0.0, (self.hip[s].z - self.ankle[s].z) - 0.985 * self.leg)
+        reach = math.hypot(REACH, 0.0)
+        self.drop_low = (self.hip[s].z - self.ankle[s].z) - math.sqrt((0.975 * self.leg) ** 2 - reach ** 2)
+
+    def ankle_flat(self, s, y):
+        a = self.ankle[s]
+        return V((a.x * FEET_IN, a.y + y, a.z))
+
+    def placed(self, s, y, pitch):
+        """The ankle for the foot flat at `y` (forward -Y) turned by `pitch`: on the ball (heel up, > 0) or the heel
+        (toes up, < 0)."""
+        a = self.ankle_flat(s, y)
+        fv = self.foot[s]
+        if pitch > 0:  # the heel up, about the shoe's toe
+            toe = V((a.x, a.y - SHOE["front"], SHOE["sole"]))
+            return toe + rot_x(pitch) @ (a - toe)
+        if pitch < 0:  # the toes up, about the shoe's heel
+            heel = V((a.x, a.y + SHOE["back"], SHOE["sole"]))
+            return heel + rot_x(pitch) @ (a - heel)
+        return a
+
+    def stance(self, s, u):
+        """The ankle and the foot's pitch at u (0 to 1) of the stance."""
+        y = -REACH + 2 * REACH * u
+        if u < 0.14:
+            pitch = STRIKE_PITCH * (1 - pd.smoothstep(0.0, 0.14, u))
+        elif u > 0.62:
+            pitch = OFF_PITCH * pd.smoothstep(0.62, 1.0, u)
+        else:
+            pitch = 0.0
+        return self.placed(s, y, pitch), pitch
+
+    def foot_at(self, s, p):
+        """Foot s at phase p of its cycle (0 the heel strike)."""
+        p %= 1.0
+        if p < STANCE:
+            return self.stance(s, p / STANCE)
+        w = (p - STANCE) / (1 - STANCE)
+        a0, p0 = self.stance(s, 1.0)
+        a1, p1 = self.stance(s, 0.0)
+        e = 0.5 - 0.5 * math.cos(math.pi * w)
+        a = a0.lerp(a1, e) + V((0, 0, LIFT * math.sin(math.pi * w)))
+        pitch = p0 + (p1 - p0) * pd.smoothstep(0.0, 1.0, w)
+        return a, pitch
+
+
+def leg(rig, gait, s, ankle, pitch):
+    """Two-bone solve: the thigh to the knee (bent forward), the shin to the ankle, the foot pitched, the toes flat."""
+    hip = rig.pose.bones["upperleg01." + s].head.copy()
+    l1, l2 = gait.thigh[s], gait.shin[s]
+    d = ankle - hip
+    dist = min(d.length, (l1 + l2) * 0.9999)
+    u = d.normalized()
+    a = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
+    h = math.sqrt(max(0.0, l1 * l1 - a * a))
+    fwd = V((0, -1, 0))
+    pole = (fwd - u * fwd.dot(u)).normalized()
+    knee = hip + u * a + pole * h
+    end = hip + u * dist
+    for b in ("upperleg01.", "upperleg02."):
+        doll_body.aim(rig, b + s, knee - hip)
+    for b in ("lowerleg01.", "lowerleg02."):
+        doll_body.aim(rig, b + s, end - knee)
+    doll_body.aim(rig, "foot." + s, rot_x(pitch) @ gait.foot[s])  # the toes with it: a shoe is stiff
+
+
+def place_root(rig, gait, offset, yaw):
+    pb = rig.pose.bones["root"]
+    c = gait.root
+    pb.matrix = Matrix.Translation(offset + c) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Translation(-c) @ pb.matrix
+    doll_body._update()
+
+
+def turn_bone(rig, name, axis, angle):
+    doll_body.turn(rig, name, Matrix.Rotation(angle, 4, V(axis)))
+
+
+def arm(rig, s, swing, bend, held=False):
+    """The arm down by the side swung forward by `swing` (radians), the elbow bent `bend` more; `held`: the
+    forearm forward under a basket."""
+    sx = 1 if s == "L" else -1
+    if held:
+        upper = V((sx * 0.12, -0.12, -1.0))
+        fore = V((-sx * 0.25, -1.0, 0.22))
+    else:
+        upper = V((sx * 0.13, -math.sin(swing), -math.cos(swing)))
+        b = swing + math.radians(12) + bend
+        fore = V((sx * 0.06, -math.sin(b), -math.cos(b)))
+    for b in ("upperarm01.", "upperarm02."):
+        doll_body.aim(rig, b + s, upper)
+    for b in ("lowerarm01.", "lowerarm02.", "wrist."):
+        doll_body.aim(rig, b + s, fore)
+    # the palm towards the thigh: the thumb forward (a held arm's palm up, under the basket)
+    thumb = rig.pose.bones["finger1-2." + s]
+    doll_body.twist_for(rig, "lowerarm02." + s, (lambda: thumb.head.z) if held else (lambda: -thumb.head.y))
+    doll_body.curl(rig, s, 0.45)
+
+
+def key_all(rig, frame):
+    for pb in rig.pose.bones:
+        pb.keyframe_insert("rotation_quaternion", frame=frame)
+        pb.keyframe_insert("location", frame=frame)
+
+
+def walk_pose(rig, gait, t, basket):
+    reset(rig)
+    bob = 0.5 + 0.5 * math.cos(4 * math.pi * t)  # 1 at the mid-stances (t 0, 0.5), 0 in the double supports
+    drop = gait.drop_low + (gait.drop_high - gait.drop_low) * bob
+    sway = 0.018 * math.cos(2 * math.pi * t)  # over the left foot at t 0
+    yaw = -math.radians(4) * math.cos(2 * math.pi * (t - 0.7))  # the left hip forward at its heel strike
+    place_root(rig, gait, V((sway, 0, -drop)), yaw)
+    turn_bone(rig, "spine03", (0, 0, 1), -yaw * 1.6)  # the shoulders against the hips
+    turn_bone(rig, "spine05", (1, 0, 0), math.radians(3))  # a little forward
+    turn_bone(rig, "neck01", (0, 0, 1), yaw * 0.6)
+    for s, shift in (("L", 0.3), ("R", 0.8)):
+        ankle, pitch = gait.foot_at(s, t + shift)
+        leg(rig, gait, s, ankle, pitch)
+    for s, peak in (("L", 0.2), ("R", 0.7)):  # each arm forward with the other side's leg
+        c = math.cos(2 * math.pi * (t - peak))
+        arm(rig, s, ARM_SWING * c, math.radians(10) * max(0.0, c), held=basket and s == "L")
+
+
+def idle_pose(rig, gait, t, basket):
+    reset(rig)
+    w = math.sin(2 * math.pi * t)
+    breath = math.sin(4 * math.pi * t)
+    place_root(rig, gait, V((0.022 * w, 0.004 * breath, -0.018 - 0.004 * abs(w))), math.radians(2) * w)
+    turn_bone(rig, "spine04", (1, 0, 0), math.radians(1.2) * breath)
+    turn_bone(rig, "spine02", (1, 0, 0), -math.radians(1.0) * breath)
+    turn_bone(rig, "neck02", (0, 0, 1), math.radians(14) * math.sin(2 * math.pi * t + 0.8) ** 3)
+    turn_bone(rig, "head", (1, 0, 0), math.radians(3) * math.cos(2 * math.pi * t))
+    for s in "LR":
+        leg(rig, gait, s, gait.ankle_flat(s, 0.0) + V((0.03 if s == "L" else -0.03, 0, 0)), 0.0)
+    for s in "LR":
+        arm(rig, s, math.radians(3) * math.sin(2 * math.pi * t + (0 if s == "L" else 2.0)), 0.0,
+            held=basket and s == "L")
+
+
+def make_clip(rig, gait, name, frames, pose_fn, basket):
+    action = bpy.data.actions.new(name)
+    rig.animation_data_create()
+    rig.animation_data.action = action
+    for f in range(frames + 1):
+        pose_fn(rig, gait, (f % frames) / frames, basket)
+        key_all(rig, f)
+    return action
+
+
+# ---------------------------------------------------------------- the basket
+
+
+def basket_part(rig):
+    """A woven basket hanging on the held left forearm (posed for the first frame), built in the forearm's rest
+    frame so the bone carries it rigidly."""
+    pb = rig.pose.bones["lowerarm02.L"]
+    el, wr = pb.head.copy(), pb.tail.copy()
+    grip = el.lerp(wr, 0.25)
+    wicker = pd.material("wicker", pd.srgb(150, 112, 66), rough=0.8, noise=0.35, scale=40, bump=0.4,
+                         stripes=("Z", 60.0, 0.25))
+    bm = bmesh.new()
+    top = grip - V((0, 0, 0.17))
+    centre = top - V((0, 0, 0.08))
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=0.11, radius2=0.15, depth=0.16,
+                          matrix=Matrix.Translation(centre))
+    me = bpy.data.meshes.new("basket")
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("basket", me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(wicker)
+    p = pd.Parts()
+    p.torus(V((top.x, top.y, (top.z + grip.z) / 2 + 0.01)), 0.085, 0.009, rot=Matrix.Rotation(math.pi / 2, 4, "Y")
+            @ Matrix.Rotation(0.0, 4, "Z"), seg=20)
+    handle = p.obj("basket_handle", wicker)
+    for o in (ob, handle):
+        for poly in o.data.polygons:
+            poly.use_smooth = True
+    # posed world -> the bone's rest
+    posed = rig.matrix_world @ pb.matrix
+    rest = rig.matrix_world @ pb.bone.matrix_local
+    back = rest @ posed.inverted()
+    for o in (ob, handle):
+        o.data.transform(back)
+    return [ob, handle]
+
+
+# ---------------------------------------------------------------- build
+
+
+def join_all(objs, name):
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    ob.name = name
+    return ob
+
+
+def trim(objs, name, drop):
+    """Deletes the vertices of the object `name` where drop(co)."""
+    ob = next(o for o in objs if o.name == name)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if drop(v.co)], context="VERTS")
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def measure_shoes(objs, ankle):
+    """SHOE from the left shoe (x > 0): its lowest point, and how far its heel and toe reach from the ankle."""
+    shoes = next(o for o in objs if o.name.startswith("shoes"))
+    pts = [v.co for v in shoes.data.vertices if v.co.x > 0]
+    SHOE["sole"] = min(p.z for p in pts)
+    SHOE["back"] = max(p.y for p in pts) - ankle.y
+    SHOE["front"] = ankle.y - min(p.y for p in pts)
+    print("SHOE", {k: round(x, 3) for k, x in SHOE.items()})
+
+
+def decimate(ob, verts, face_group):
+    for _ in range(6):  # the protected face keeps a share: again until the whole is small enough
+        if len(ob.data.vertices) <= verts * 1.04:
+            break
+        m = ob.modifiers.new("decimate", "DECIMATE")
+        m.decimate_type = "COLLAPSE"
+        m.ratio = min(1.0, verts / max(1, len(ob.data.vertices)))
+        if face_group:
+            m.vertex_group = face_group
+            m.vertex_group_factor = 4.0
+            m.invert_vertex_group = True
+        m.use_collapse_triangulate = True
+        pd.apply_mods(ob)
+        print("DECIMATE", len(ob.data.vertices))
+
+
+def bake(high, low, path, size, samples):
+    """The high figure's albedo times AO onto the low one's UVs (selected to active), saved RGB."""
+    import numpy as np
+
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples = samples
+    sc.world.light_settings.distance = 0.12
+    mat = bpy.data.materials.new("villager_baked")
+    nt = mat.node_tree
+    node = nt.nodes.new("ShaderNodeTexImage")
+    nt.nodes.active = node
+    low.data.materials.clear()
+    low.data.materials.append(mat)
+    images = {}
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    high.select_set(True)
+    low.select_set(True)
+    bpy.context.view_layer.objects.active = low
+    for kind in ("DIFFUSE", "AO"):
+        img = bpy.data.images.new("bake_" + kind, size, size, alpha=False)
+        node.image = img
+        kw = {"pass_filter": {"COLOR"}} if kind == "DIFFUSE" else {}
+        bpy.ops.object.bake(type=kind, margin=8, use_clear=True, use_selected_to_active=True, cage_extrusion=0.04,
+                            max_ray_distance=0.09, **kw)
+        images[kind] = np.array(img.pixels[:]).reshape(-1, 4)
+    out = images["DIFFUSE"].copy()
+    out[:, :3] = out[:, :3] * (0.5 + 0.5 * images["AO"][:, :1])
+    tex = bpy.data.images.new("villager_tex", size, size, alpha=False)
+    tex.pixels = out.ravel().tolist()
+    tex.filepath_raw = path
+    tex.file_format = "PNG"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tex.save()
+    node.image = tex
+    nt.links.new(node.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    print("baked", path)
+
+
+# The joints of the .glb: the bones the clips move (ancestor-closed); every other bone holds still against one of
+# these in every frame.
+KEEP_BONES = ["root", "spine01", "spine02", "spine03", "spine04", "spine05", "neck01", "neck02", "neck03", "head"] + [
+    b + s for s in (".L", ".R") for b in ("clavicle", "shoulder01", "upperarm01", "upperarm02", "lowerarm01",
+                                          "lowerarm02", "wrist", "pelvis", "upperleg01", "upperleg02", "lowerleg01",
+                                          "lowerleg02", "foot")]
+
+
+def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=True):
+    v = villagers.ROSTER[vid]
+    face = v["face"]
+    pd.setup_scene(samples)
+    pd._MATS.clear()  # the last villager's materials went with the scene
+    body = WalkerBody(v["macros"])
+    init_parts(body)
+    rig = body.rig
+    src = body.posed(body.ref_coords, "src")
+    head, skin = skin_part(face, vid, src)
+    objs = [skin]
+    pd.eye_objects(head, face, objs)
+    pd.hair_parts(face, head, objs)
+    pd.clothes(face, vid, src, objs)
+    if face.get("female"):  # what the dress hides: no faces to bake through, no vertices to spend
+        trim(objs, "trousers", lambda co: co.z > 0.36)
+        trim(objs, "tunic", lambda co: co.z < 0.9)
+    measure_shoes(objs, rig.data.bones["foot.L"].head_local)
+    rigid = {}
+    if v.get("basket"):
+        reset(rig)
+        arm(rig, "L", 0.0, 0.0, held=True)
+        for o in basket_part(rig):
+            objs.append(o)
+            rigid[o] = "lowerarm02.L"
+        reset(rig)
+    bpy.data.objects.remove(src)
+    skin_to_rig(objs, body, rigid)
+    # the face decimated less: a group on the head's front
+    eyes = head.frame.translation
+    for o in objs:
+        g = o.vertex_groups.new(name="face_detail")
+        ids = [vv.index for vv in o.data.vertices if (vv.co - eyes).length < 0.12 and vv.co.y < eyes.y + 0.04]
+        g.add(ids, FACE_KEEP, "REPLACE")
+    high = join_all(objs, "high")
+    low = high.copy()
+    low.data = high.data.copy()
+    low.name = "villager"
+    bpy.context.scene.collection.objects.link(low)
+    decimate(low, TARGET_VERTS, os.environ.get("FACE_GROUP", "face_detail"))
+    print("VERTS high", len(high.data.vertices), "low", len(low.data.vertices), "tris",
+          sum(len(p.vertices) - 2 for p in low.data.polygons))
+    body.ref.hide_viewport = True
+    gait = Gait(rig)
+    if not check:
+        import common  # noqa: PLC0415
+
+        # the head gets more of the texture: grown HEAD_UV times while the UVs are laid out
+        neck = pd.J["neck"].z - 0.04
+        tags = [1 if v.co.z > neck else 0 for v in low.data.vertices]
+        common.uv_unwrap(low, tags, boost={1: (head.frame.translation, HEAD_UV)})
+        if bake_texture:
+            bake(high, low, os.path.join(TEXTURES, vid + ".png"), size, samples)
+    for g in list(low.vertex_groups):
+        if g.name == "face_detail":
+            low.vertex_groups.remove(g)
+    high.hide_render = True
+    high.hide_viewport = True
+    low.parent = rig
+    mod = low.modifiers.new("Armature", "ARMATURE")
+    mod.object = rig
+    basket = bool(v.get("basket"))
+    walk = make_clip(rig, gait, "walk", WALK_FRAMES, walk_pose, basket)
+    idle = make_clip(rig, gait, "idle", IDLE_FRAMES, idle_pose, basket)
+    # facing +Y (the game's north), at the person's height
+    k = v["height"] / HEIGHT
+    rig.rotation_euler = (0, 0, math.pi)
+    rig.scale = (k, k, k)
+    doll_body._update()
+    report(low, rig, walk, vid, k)
+    if export:
+        import common  # noqa: PLC0415
+
+        clips = [(walk.name, "", WALK_FRAMES), (idle.name, "_idle", IDLE_FRAMES)]
+        common.export_glb(low, rig, vid, clips, "villagers", keep=KEEP_BONES)
+    return low, rig
+
+
+def report(low, rig, walk, vid, k):
+    """The walk's numbers: per frame the lowest point, and the floor contact's step (an even step: no sliding)."""
+    rig.animation_data.action = walk
+    sc = bpy.context.scene
+    lows, contact = [], []
+    for f in range(WALK_FRAMES):
+        sc.frame_set(f)
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = low.evaluated_get(dg)
+        me = ev.to_mesh()
+        pts = [low.matrix_world @ vv.co for vv in me.vertices]
+        ev.to_mesh_clear()
+        zmin = min(p.z for p in pts)
+        lows.append(zmin)
+        on = [p for p in pts if p.z < zmin + 0.01]
+        contact.append(sum((p.y for p in on), 0.0) / max(1, len(on)))
+        if f == 0:
+            top = max(p.z for p in pts)
+            span = max(max(p.x for p in pts) - min(p.x for p in pts), max(p.y for p in pts) - min(p.y for p in pts))
+            print("FRAME0 %s height %.3f largest %.3f" % (vid, top - zmin, max(top - zmin, span)))
+    print("MINZ", " ".join("%.3f" % z for z in lows))
+    print("STRIDE %s %.3f m a cycle (%.3f m/s at %d frames, 14 fps)" % (
+        vid, STRIDE * k, STRIDE * k * 14 / WALK_FRAMES, WALK_FRAMES))
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--id")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--export", action="store_true")
+    ap.add_argument("--export-glb", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--samples", type=int, default=32)
+    ap.add_argument("--size", type=int, default=1024)
+    args = ap.parse_args(argv)
+    ids = villagers.WALKERS if args.all else [args.id]
+    for vid in ids:
+        build(vid, export=args.export or args.export_glb, samples=args.samples, size=args.size, check=args.check,
+              bake_texture=not args.export_glb)
+
+
+if __name__ == "__main__":
+    main()

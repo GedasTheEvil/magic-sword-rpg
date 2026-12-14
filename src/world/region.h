@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 #include "map_lines.h"
 #include "surface.h"
@@ -47,6 +48,17 @@ struct PlacedMonster {
 	int line = 0;
 };
 
+// A villager walking the region (plan village-walkers): `walker ID X Z [radius METRES] [path X,Z;X,Z...]`, an
+// npcs.tsv row with a model. It wanders round (x, z) within the radius, or walks the path's points in turn (from
+// (x, z), back and forth).
+struct PlacedWalker {
+	std::string id;
+	float x = 0.f, z = 0.f;
+	float radius = 0.f;
+	std::vector<std::pair<float, float>> path; // (x, z) each
+	int line = 0;
+};
+
 // A door's target is a building screen or an indoor map's entrance (plan map-links, links.h): `door X Z screen ID
 // [yaw DEG]`, `door X Z map NAME entrance ID [yaw DEG]`. NAME is the map's directory in content/maps/. The yaw is the
 // way out of it: the party coming out of the map (its exit) stands in front of the door that way, looking that way.
@@ -75,13 +87,15 @@ struct RegionText {
 	std::optional<RegionStart> start;
 	std::vector<PlacedDecor> decor;
 	std::vector<PlacedMonster> monsters;
+	std::vector<PlacedWalker> walkers;
 	std::vector<RegionDoor> doors;
 };
 
 // Reads region.map's text; its errors go to `errors`.
 RegionText parseRegionText(std::string_view text, MapErrors& errors);
 
-// The decor and monster ids the text names, against the tables: an unknown one is an error on its line.
+// The decor, monster and walker ids the text names, against the tables: an unknown one (a walker: a person without
+// a model) is an error on its line.
 void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& errors);
 
 struct Region {

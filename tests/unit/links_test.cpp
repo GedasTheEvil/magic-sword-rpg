@@ -248,6 +248,41 @@ TEST_CASE("links: the dialog layout keeps its parts on the page, apart") {
 		}
 }
 
+TEST_CASE("village-npcs: the building screen and the talk box keep their parts apart, on the page") {
+	auto check = [](const ui::TalkLayout& l) {
+		std::vector<ui::Rect> parts = {l.title, l.band, l.text};
+		for (const ui::PersonCard& c : l.people) {
+			parts.push_back(c.face);
+			parts.push_back(c.label);
+		}
+		parts.insert(parts.end(), l.options.begin(), l.options.end());
+		for (size_t a = 0; a < parts.size(); a++) {
+			CHECK(parts[a].within(l.page));
+			for (size_t b = a + 1; b < parts.size(); b++)
+				CHECK_FALSE(parts[a].overlaps(parts[b]));
+		}
+		CHECK(l.text.h > 25.f); // room for a topic's text
+		for (size_t i = 0; i < l.options.size(); i++)
+			CHECK(ui::talkOptionAt(l, l.options[i].cx(), l.options[i].cy()) == static_cast<int>(i));
+		for (size_t i = 0; i < l.people.size(); i++)
+			CHECK(ui::talkPersonAt(l, l.people[i].face.cx(), l.people[i].face.cy()) == static_cast<int>(i));
+		CHECK(ui::talkPersonAt(l, l.text.cx(), l.text.cy()) == -1);
+	};
+	for (int options = 1; options <= 8; options++) {
+		CAPTURE(options);
+		for (int people = 0; people <= 4; people++) {
+			CAPTURE(people);
+			check(ui::buildingLayout(people, options));
+		}
+		if (options <= 6) {
+			const ui::TalkLayout box = ui::talkBoxLayout(options);
+			check(box);
+			CHECK(box.people.size() == 1);
+			CHECK(box.page.w < ui::CANVAS_W); // a box over the view
+		}
+	}
+}
+
 TEST_CASE("links: every door, exit and edge of the shipped maps leads to walkable ground") {
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);

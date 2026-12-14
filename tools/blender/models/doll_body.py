@@ -226,11 +226,12 @@ class Bodies:
 
     def rest_coords(self, n, extra=None):
         """Portrait n's body at rest: its own shape (and its head's targets, and `extra` ones: name -> weight) at
-        HEIGHT, the shared parts the reference's."""
+        HEIGHT, the shared parts the reference's. `n` may be a macros dict of its own (a villager, villagers.py)."""
         if n is None:
             return self.ref_coords
-        h = HumanService.create_human(macro_detail_dict=macro_dict(**MACROS[n]))
-        targets = dict(MACROS[n].get("targets", {}))
+        macros = n if isinstance(n, dict) else MACROS[n]
+        h = HumanService.create_human(macro_detail_dict=macro_dict(**macros))
+        targets = dict(macros.get("targets", {}))
         targets.update(extra or {})
         for name, w in targets.items():
             TargetService.load_target(h, os.path.join(TARGETS, name + ".target.gz"), weight=w)

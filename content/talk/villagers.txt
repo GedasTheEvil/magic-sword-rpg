@@ -1,0 +1,21 @@
+# The villagers without a name (plan village-walkers): one of these lines, at random, when talked to.
+line
+Good day to you.
+
+line
+The rats ate half our grain this year. Somebody ought to do something.
+
+line
+Have you seen the bats at dusk? They come out of the cave under the hill fort.
+
+line
+Looks like rain. The swallows are flying low.
+
+line
+Žieda, the herb woman, lives in the house on the west side of the yard. She can heal you.
+
+line
+Do not go into the bog after dark.
+
+line
+The beer at the karčema is good this year.

@@ -1,0 +1,12 @@
+# Buildings (plan village-npcs, design.md Links): the screens behind the doors (`door X Z screen ID` in region.map).
+# name: the screen's title; text: what shows before a person is picked (with nobody inside, all it shows). The people
+# inside: npcs.tsv's `building`.
+id	name	text
+elder	The elder's house	A long log house; smoke rises from the hearth in the middle of the floor. The elder of Laumkiemis sits on a bench by the fire.
+tavern	The tavern	The karčema: low beams, a long table, a barrel of beer by the wall. A hunter warms his hands at the fire.
+smith	The smithy	Coals glow in the forge; hammers and tongs hang on the wall. The smith looks up from the anvil.
+house_1	Butvilė's house	A loom stands by the window, a half-woven band of red and white on it.
+house_2	Gaudrimas's house	Nets hang drying under the eaves; the house smells of smoke and fish.
+house_3	Vaiva's house	Bunches of flax hang from the rafters. Someone sings in the next room.
+herb_woman	The herb woman's house	Herbs hang drying from every beam: wormwood, St John's wort, linden blossom. Pots bubble on the hearth.
+granary	The granary	The door is barred from outside. Behind it something scratches and squeaks in the dark: rats.

@@ -1,0 +1,6 @@
+# Mingailė, a villager with a basket (plan village-walkers).
+greeting
+Look at these chanterelles! The best in years. Down by the river, under the pines, if you want some yourselves.
+
+topic berries Berries
+Bilberries in the forest, lingonberries at the bog's edge. Žieda pays well for them; she makes medicine of them.

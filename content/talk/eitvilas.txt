@@ -1,0 +1,15 @@
+# Eitvilas, a hunter at the tavern (plan village-npcs).
+greeting
+Hunters drink when the game is gone. And the game is gone, friend. Something has the forest on edge.
+
+topic forest The forest
+Pine and spruce to the north, oak and linden nearer the village. Cross the Juodupis at the ford and keep the track:
+off it, the forest folds round you and every tree looks the same.
+
+topic bats The bats
+There is a cave in the rocks at the foot of the hill fort, on its west side. At dusk the bats pour out of it like
+smoke. Big ones. One took a lamb last month.
+
+topic bog Raganų raistas
+The witches' bog, in the forest beyond the river. The pools are shallow, you can wade them, but I would not go there
+after dark. Lights dance over the water at night, and they are not fireflies.

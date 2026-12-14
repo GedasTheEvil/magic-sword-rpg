@@ -1,0 +1,119 @@
+#include "villagers.h"
+
+#include "../render/gl/matrix_stack.h"
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+Villagers::~Villagers() = default;
+
+void Villagers::enter(
+	const Region* region,
+	const Tables& tables,
+	const std::vector<Obstacle>& decor,
+	std::vector<std::string>& errors
+) {
+	region_ = region;
+	walkers_ = Walkers{};
+	shown_.clear();
+	if (region_ == nullptr)
+		return;
+	walkers_ = Walkers(*region_, tables, decor, 0x5eedULL);
+	for (const Walker& w : walkers_.all) {
+		const std::string key = w.row->model + "/" + w.row->texture;
+		Shown s;
+		if (const auto it = looks_.find(key); it != looks_.end()) {
+			s.look = it->second.get();
+			shown_.push_back(s);
+			continue;
+		}
+		auto look = std::make_unique<Look>();
+		const std::string name = "villagers/" + w.row->model;
+		ClipMeshes meshes;
+		if (!LoadClips(name.c_str(), VILLAGER_CLIPS, look->info, &meshes)) {
+			errors.push_back("no model media/models/" + name + ".glb");
+			shown_.push_back(s);
+			continue;
+		}
+		MakeClipModels(look->info, std::move(meshes), look->clips);
+		look->texture.LoadPNG((MEDIA_DIR "textures/villagers/" + w.row->texture + ".png").c_str());
+		s.look = look.get();
+		looks_[key] = std::move(look);
+		shown_.push_back(s);
+	}
+}
+
+void Villagers::update(const Ground& ground, const PartySpot& party, float seconds) {
+	if (region_ != nullptr)
+		walkers_.update(*region_, ground, party, seconds);
+}
+
+int Villagers::pick(const ViewRay& ray) const {
+	int best = -1;
+	float bestT = std::numeric_limits<float>::max();
+	for (size_t i = 0; i < walkers_.all.size(); i++) {
+		const Walker& w = walkers_.all[i];
+		// A capsule round the body: three spheres up it.
+		for (const float up : {0.25f, 0.55f, 0.85f}) {
+			const float r = std::max(WalkerTuning::RADIUS, w.row->size * 0.2f);
+			const float cx = w.x - ray.x, cy = w.y + w.row->size * up - ray.y, cz = w.z - ray.z;
+			const float t = cx * ray.dx + cy * ray.dy + cz * ray.dz;
+			if (t <= 0.f || t >= bestT)
+				continue;
+			const float px = cx - ray.dx * t, py = cy - ray.dy * t, pz = cz - ray.dz * t;
+			if (px * px + py * py + pz * pz <= r * r) {
+				best = static_cast<int>(i);
+				bestT = t;
+			}
+		}
+	}
+	return best;
+}
+
+int Villagers::inReach(const PartySpot& party, float yawDeg) const { return walkers_.inReach(party, yawDeg); }
+
+const NpcRow& Villagers::talkTo(int i, const PartySpot& party) {
+	walkers_.talkTo(i, party);
+	return *walkers_.all[static_cast<size_t>(i)].row;
+}
+
+void Villagers::addObstacles(std::vector<Obstacle>& out) const { walkers_.addObstacles(out); }
+
+void Villagers::show(size_t i) const {
+	const Walker& w = walkers_.all[i];
+	const Shown& s = shown_[i];
+	const ModelState state = s.look->info.Shown(s.state);
+	const AnimatedModel* clip = s.look->clips[static_cast<size_t>(state)].get();
+	if (clip == nullptr)
+		return;
+	gMv.push();
+	gMv.translate(w.x, w.y, w.z);
+	gMv.rotate(w.yawDeg + w.row->facingDeg, 0.f, 1.f, 0.f);
+	gMv.scale(w.row->size, w.row->size, w.row->size);
+	clip->Show(s.playback[static_cast<size_t>(state)], s.look->texture.ID());
+	gMv.pop();
+}
+
+void Villagers::castShadows(float eyeX, float eyeZ, float range) const {
+	for (size_t i = 0; i < walkers_.all.size(); i++) {
+		const Walker& w = walkers_.all[i];
+		if (shown_[i].look != nullptr && std::hypot(w.x - eyeX, w.z - eyeZ) < range)
+			show(i);
+	}
+}
+
+void Villagers::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
+	constexpr float BEHIND = 12.f;
+	for (size_t i = 0; i < walkers_.all.size(); i++) {
+		const Walker& w = walkers_.all[i];
+		Shown& s = shown_[i];
+		if (s.look == nullptr)
+			continue;
+		const ModelState want = w.state == WalkerState::Walk ? ModelState::Move : ModelState::Idle;
+		s.look->info.Enter(s.state, want, s.playback);
+		s.look->info.Advance(s.state, s.playback);
+		if ((w.x - eyeX) * aheadX + (w.z - eyeZ) * aheadZ < -BEHIND)
+			continue;
+		show(i);
+	}
+}

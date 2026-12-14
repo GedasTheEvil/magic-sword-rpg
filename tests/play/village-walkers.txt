@@ -1,0 +1,5 @@
+# Plan village-walkers: the village's south lane, looking north into the yard (Butrimas by the well, Linas about the
+# yard, a villager on the lane).
+map pagirys
+at 230 312
+face 0

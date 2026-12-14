@@ -56,7 +56,13 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Selected, "selected", false, false, "the selected character, 1 to 4 (0: none)"},
 	FieldDef{Field::Character, "character", false, false, "whose screen is open, 1 to 4 (0: none)"},
 	FieldDef{Field::Spellbook, "spellbook", false, false, "1 while the spellbook is open"},
-	FieldDef{Field::Screen, "screen", false, true, "what shows: create, game, character, spellbook, building, travel"},
+	FieldDef{
+		Field::Screen,
+		"screen",
+		false,
+		true,
+		"what shows: create, game, character, spellbook, building, talk, travel"
+	},
 	FieldDef{Field::Map, "map", false, true, "the map the party is on (its folder's name)"},
 	FieldDef{Field::Hp, "hp", true, false, "character N's health"},
 	FieldDef{Field::Mana, "mana", true, false, "character N's mana"},
@@ -69,6 +75,8 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Alive, "alive", false, false, "the living monsters on the map (plan monster-combat)"},
 	FieldDef{Field::Corpses, "corpses", false, false, "the corpses on the map not yet looted"},
 	FieldDef{Field::Hostile, "hostile", false, false, "the monsters chasing or biting the party"},
+	FieldDef{Field::Npc, "npc", false, true, "the person talked to (npcs.tsv's id), `none` (plan village-npcs)"},
+	FieldDef{Field::Topic, "topic", false, true, "the topic shown (its id in the talk file), `none`"},
 };
 
 constexpr std::array OPS = {

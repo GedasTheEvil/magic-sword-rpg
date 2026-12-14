@@ -1,0 +1,11 @@
+# Vaiva, a young woman (plan village-npcs).
+greeting
+Oh! I did not hear you knock. I was singing; I always sing when I spin.
+
+topic songs The songs
+The dainos tell everything: how the sun married the moon, why the oak is Perkūnas's tree, where the dead go. My
+grandmother knew a hundred of them. I know forty.
+
+topic midsummer Midsummer
+On Joninės night the fern blooms, once a year, deep in the forest. Whoever finds the flower will understand the
+speech of animals. Nobody I know has found it.

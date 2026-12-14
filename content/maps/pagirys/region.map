@@ -1450,6 +1450,16 @@ door 209.04 294.1 screen house_3 yaw 300
 door 208.44 271.01 screen herb_woman yaw 243
 door 192 271.7 screen granary yaw 180
 
+# The villagers in the street (plan village-walkers; npcs.tsv): the boy Linas about the yard, the farmer Rimvydas
+# along the west road to his fields and back, old Butrimas slowly past the well, Mingailė on the track east towards
+# the grove, two villagers by the tavern and on the south lane.
+walker linas 228 272 radius 9
+walker rimvydas 212 283 path 192,284;166,284
+walker butrimas 222 291 path 238,291
+walker mingaile 241 278 path 256,275;270,268
+walker villager 236 266 radius 5
+walker villager 230 304 radius 5
+
 # Rats outside the granary and the barns (plan village-map); the bats: plan bat-cave.
 monster rat 190 275 count 3 radius 3
 monster rat 172 272 count 2 radius 2

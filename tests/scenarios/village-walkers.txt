@@ -1,0 +1,14 @@
+# Plan village-walkers: old Butrimas by the well; F with him in reach opens his talk box, he turns to the party.
+map pagirys
+at 222 289
+face 180
+wait 3
+shot street
+key F
+wait 2
+expect screen == talk
+expect npc == butrimas
+shot talk
+key Escape
+wait 2
+expect screen == game

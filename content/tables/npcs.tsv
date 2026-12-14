@@ -1,0 +1,21 @@
+# People (plans village-npcs, village-walkers): a person inside a building (`building`: a buildings.tsv row, shown on
+# its screen) or a walker of a region (no building; `walker ID X Z ...` in region.map places one). name and role: the
+# portrait's caption ("Vaidotas", "the elder"); info: the right-click's text. portrait: media/textures/npcs/<portrait>.png
+# (default the id; tools/portraits.py --npcs renders them from tools/blender/models/villagers.py). talk:
+# content/talk/<talk>.txt (default the id; src/world/talk.h). A walker's model: media/models/villagers/<model>.glb (its
+# walk and idle clips; tools/blender/models/villager.py); texture default the model's; size its height
+# (metres), facing as monsters.tsv's, speed its walking pace (metres a second).
+id	name	role	info	portrait	building	talk	model	texture	size	facing	speed
+vaidotas	Vaidotas	the elder	Vaidotas, the elder of Laumkiemis. He has seen seventy winters and settles the village's quarrels.		elder
+eitvilas	Eitvilas	a hunter	Eitvilas, a hunter. He knows the forest east of the river better than anyone.		tavern
+rimgaile	Rimgailė	the tavern keeper	Rimgailė keeps the karčema. Whatever is said in the village, she hears it first.		tavern
+tautvydas	Tautvydas	the smith	Tautvydas, the smith. Bog iron from the raistas becomes his axes and ploughshares.		smith
+butvile	Butvilė	a weaver	Butvilė weaves belts and bands for the whole village.		house_1
+gaudrimas	Gaudrimas	a fisherman	Gaudrimas fishes the lake Laumežeris from his boat by the pier.		house_2
+vaiva	Vaiva	a young woman	Vaiva, a young woman of the village. She spins flax and sings while she works.		house_3
+zieda	Žieda	the herb woman	Žieda, the herb woman. She heals the sick with what grows in the meadows and the forest.		herb_woman
+linas	Linas	a boy	Linas, a boy of the village. He is everywhere and sees everything.				linas		1.35		1.0
+rimvydas	Rimvydas	a farmer	Rimvydas, a farmer. His fields lie west of the village.				rimvydas		1.78		1.1
+butrimas	Butrimas	an old man	Butrimas, the oldest man in Laumkiemis. He remembers when the hill fort was full of warriors.				butrimas		1.7		0.7
+mingaile	Mingailė	a villager	Mingailė, back from the forest with a basket of mushrooms.				mingaile		1.65		1.0
+villager	Villager	a villager	A woman of Laumkiemis.			villagers	villager		1.66		1.0

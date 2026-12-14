@@ -833,8 +833,8 @@ NECK_Z, NECK_DROP = 1.515, 0.035  # the tunic's neckline: its height at the back
 
 def clothes(face, n, src, objs):
     """Tunic (a dress-like one, longer, for women), its trims, trousers and shoes, on the body's MPFB helpers."""
-    cloth = material("cloth_%d" % n, hexc(face["cloth"]), rough=0.85, noise=0.3, scale=120, bump=0.15, sheen=0.4)
-    trim = material("trim_%d" % n, hexc(face["trim"]), rough=0.6, noise=0.15, scale=200)
+    cloth = material("cloth_%s" % n, hexc(face["cloth"]), rough=0.85, noise=0.3, scale=120, bump=0.15, sheen=0.4)
+    trim = material("trim_%s" % n, hexc(face["trim"]), rough=0.6, noise=0.15, scale=200)
     trousers = material("trousers", srgb(58, 48, 40), rough=0.85, noise=0.3, scale=120, bump=0.1, sheen=0.3)
     shoes = material("shoes", srgb(52, 34, 22), rough=0.55, noise=0.2, scale=60, bump=0.2)
     tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
@@ -877,14 +877,15 @@ def skin_objects(face, n, src):
     head = Head(src)
     skin = doll_body.region(src, W["body"], 0.5, "skin", fill=False)
     paint_skin(skin, head, face)
-    skin.data.materials.append(skin_material("skin_%d" % n, face))
+    skin.data.materials.append(skin_material("skin_%s" % n, face))
     return head, skin
 
 
-def figure(face, n, extra=None):
+def figure(face, n, extra=None, macros=None):
     """Portrait n's figure: its MPFB body in its skin, its eyes, hair, beard and headgear, its clothes (posed, turned
-    by YAW), its right fist alone, and its head's frame (turned too). `extra`: more MPFB targets (an expression)."""
-    src = BODY.body(n, "body_%d" % n, extra)
+    by YAW), its right fist alone, and its head's frame (turned too). `extra`: more MPFB targets (an expression);
+    `macros`: a body of its own instead of portrait n's (a villager, villagers.py; n its id)."""
+    src = BODY.body(n if macros is None else macros, "body_%s" % n, extra)
     head, skin = skin_objects(face, n, src)
     objs = [skin]
     eye_objects(head, face, objs)

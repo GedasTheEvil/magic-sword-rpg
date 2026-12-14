@@ -1,6 +1,6 @@
 # Village residents: people behind the doors and their talk
 
-Status: draft 2026-12-13, size L, needs first: [village-map](solved/village-map.feature.md).
+Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [village-map](solved/village-map.feature.md).
 
 ## Idea
 
@@ -25,5 +25,9 @@ talk. Shops' trade: plan village-shops; quests: plan village-quests (both build 
 
 ## Play-test
 
-* `bin/game` in the village: F at the elder's door shows the elder; click topics, read the texts.
-* Each named building has its people.
+`bin/game --play tests/play/village-npcs.txt` (in front of the elder's door).
+
+* F (or Space) at the door: the elder's house, Vaidotas's portrait, his greeting; click his topics and read them.
+* Right-click (hold) his portrait: who he is. Escape leaves.
+* The tavern (north-east of the yard) has two people: click each portrait. The granary: nobody inside, rats.
+* Every house round the yard has its own person with a face that fits (men in white linen shirts).

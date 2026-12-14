@@ -5,17 +5,23 @@ targets and a tilt of the head), then finished here: a painted backdrop, the loo
 sick's green, dead's grey, stoned's stone and cracks), a brushy filter, and down to the bar's size.
 
     python3 tools/portraits.py [--only N,...] [--looks a,b] [--sheet tmp/portraits.png] [--samples N] [--no-render]
+    python3 tools/portraits.py --npcs [--only id,...] [--sheet tmp/npcs.png] [--samples N] [--no-render]
 
 Writes media/textures/portraits/<n>/<expression>.png (SIZE x SIZE, n 0 to 7; the expressions in EXPRESSIONS'
 order, src/rules/portrait.h's) and, with --sheet, a contact sheet: a row a portrait, a column an expression, and the
 neutral faces at the party bar's size. The renders stay in tmp/portraits/ (--no-render reuses them). A character's
 `portrait` (party_default.tsv) is n. Our own faces: never copy a face from another game.
+
+--npcs (plan village-npcs): the village's people instead (tools/blender/models/villagers.py, their bodies and looks),
+their neutral face only, framed and finished as the party's: media/textures/npcs/<id>.png (renders in tmp/portraits/
+npcs/).
 """
 
 import argparse
 import math
 import os
 import subprocess
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -28,6 +34,8 @@ BLENDER = os.path.expanduser("~/Apps/blender-5.2.2-linux-x64/blender")
 SIZE = 192  # the PNG's side: the bar's face box is 15.5 of the canvas' 100 (about 170 pixels at 1080 lines)
 SS = 3  # supersampling
 S = SIZE * SS  # the render's and the canvas' side
+NPC_OUT = os.path.join(ROOT, "media", "textures", "npcs")
+NPC_RENDERS = os.path.join(RENDERS, "npcs")
 EXPRESSIONS = ["neutral", "hurt", "afraid", "sick", "unconscious", "dead", "stoned"]
 
 
@@ -174,13 +182,21 @@ def render(which, looks, samples):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
 
 
-def compose(n, look):
-    """Portrait n's look: its bust on the backdrop, finished, brushed, SIZE square."""
-    face = FACES[n]
-    seed = 1000 + n * 37
+def villagers():
+    """The village's people (tools/blender/models/villagers.py: plain data)."""
+    sys.path.insert(0, os.path.join(ROOT, "tools", "blender", "models"))
+    import villagers as v  # noqa: PLC0415
+    return v.ROSTER
+
+
+def compose(n, look, face=None, renders=RENDERS, seed=None):
+    """Portrait n's look: its bust on the backdrop, finished, brushed, SIZE square. A villager: its face, its id as
+    n."""
+    face = face or FACES[n]
+    seed = 1000 + n * 37 if seed is None else seed
     p = Canvas()
     backdrop(p, face, look, seed)
-    bust = Image.open(os.path.join(RENDERS, str(n), look + ".png")).convert("RGBA")
+    bust = Image.open(os.path.join(renders, str(n), look + ".png")).convert("RGBA")
     bust = bust.filter(ImageFilter.ModeFilter(5))  # flat dabs of colour: a brushed look
     a = np.asarray(bust, np.float32) / 255
     p.img = p.img * (1 - a[..., 3:]) + a[..., :3] * a[..., 3:]
@@ -213,7 +229,11 @@ def main():
     ap.add_argument("--samples", type=int, default=48, help="Cycles samples a render")
     ap.add_argument("--no-render", action="store_true", help="reuse the renders in tmp/portraits")
     ap.add_argument("--no-write", action="store_true", help="only the sheet")
+    ap.add_argument("--npcs", action="store_true", help="the village's people (villagers.py), neutral only")
     args = ap.parse_args()
+    if args.npcs:
+        npcs(args)
+        return
     which = [int(x) for x in args.only.split(",")] if args.only else list(range(len(FACES)))
     looks = args.looks.split(",") if args.looks else EXPRESSIONS
     if not args.no_render:
@@ -230,6 +250,27 @@ def main():
                 pic.save(os.path.join(d, f"{look}.png"), optimize=True)
         pictures.append(row)
         print(f"portrait {n}: {', '.join(looks)}")
+    if args.sheet:
+        sheet(pictures, args.sheet)
+
+
+def npcs(args):
+    roster = villagers()
+    which = args.only.split(",") if args.only else list(roster)
+    if not args.no_render:
+        cmd = [BLENDER, "-b", "--python", os.path.join(ROOT, "tools", "blender", "models", "portrait_bust.py"), "--",
+               "--npcs", "--out", NPC_RENDERS, "--only", ",".join(which), "--samples", str(args.samples),
+               "--size", str(S)]
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+    pictures = []
+    for k, vid in enumerate(which):
+        seed = 5000 + sum(ord(ch) * (i + 1) for i, ch in enumerate(vid))
+        pic = compose(vid, "neutral", roster[vid]["face"], NPC_RENDERS, seed)
+        if not args.no_write:
+            os.makedirs(NPC_OUT, exist_ok=True)
+            pic.save(os.path.join(NPC_OUT, vid + ".png"), optimize=True)
+        pictures.append([pic])
+        print("npc", vid)
     if args.sheet:
         sheet(pictures, args.sheet)
 

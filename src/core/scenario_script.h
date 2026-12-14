@@ -81,6 +81,8 @@ enum class Field : std::uint8_t {
 	Alive,
 	Corpses,
 	Hostile,
+	Npc,
+	Topic,
 };
 
 struct CommandDef {

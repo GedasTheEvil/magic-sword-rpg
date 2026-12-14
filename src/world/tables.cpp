@@ -334,6 +334,24 @@ BoxColumn readBox(TsvReader& r) {
 
 constexpr TsvColumn TEXTURE_COLUMNS[] = {{"id", true}, {"picture"}, {"surface", true}};
 
+// --- Buildings and people (plan village-npcs) ---
+
+constexpr TsvColumn BUILDING_COLUMNS[] = {{"id", true}, {"name", true}, {"text", true}};
+constexpr TsvColumn NPC_COLUMNS[] = {
+	{"id", true},
+	{"name", true},
+	{"role", true},
+	{"info", true},
+	{"portrait"},
+	{"building"},
+	{"talk"},
+	{"model"},
+	{"texture"},
+	{"size"},
+	{"facing"},
+	{"speed"},
+};
+
 } // namespace
 
 const MonsterRow* Tables::monster(std::string_view id) const { return findRow(monsters, id); }
@@ -341,6 +359,16 @@ const DecorRow* Tables::decorRow(std::string_view id) const { return findRow(dec
 const TextureRow* Tables::texture(std::string_view id) const { return findRow(textures, id); }
 const ItemRow* Tables::item(std::string_view id) const { return findRow(items, id); }
 const EnchantmentRow* Tables::enchantment(std::string_view id) const { return findRow(enchantments, id); }
+const BuildingRow* Tables::building(std::string_view id) const { return findRow(buildings, id); }
+const NpcRow* Tables::npc(std::string_view id) const { return findRow(npcs, id); }
+
+std::vector<const NpcRow*> Tables::peopleIn(std::string_view id) const {
+	std::vector<const NpcRow*> out;
+	for (const NpcRow& n : npcs)
+		if (n.building == id)
+			out.push_back(&n);
+	return out;
+}
 
 std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
@@ -498,6 +526,59 @@ std::vector<EnchantmentRow> parseEnchantments(std::string_view text, MapErrors& 
 	return rows;
 }
 
+std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, BUILDING_COLUMNS, errors);
+	std::vector<BuildingRow> rows;
+	IdSet ids;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		BuildingRow b;
+		b.line = row.line;
+		b.id = r.id("id");
+		b.name = r.text("name");
+		b.text = r.text("text");
+		if (r.rowOk() && ids.add(r, b.id))
+			rows.push_back(std::move(b));
+	}
+	return rows;
+}
+
+std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingRow>& buildings, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, NPC_COLUMNS, errors);
+	std::vector<NpcRow> rows;
+	IdSet ids;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		NpcRow n;
+		n.line = row.line;
+		n.id = r.id("id");
+		n.name = r.text("name");
+		n.role = r.text("role");
+		n.info = r.text("info");
+		n.portrait = r.id("portrait", n.id);
+		n.building = r.id("building");
+		n.talk = r.id("talk", n.id);
+		n.model = r.id("model");
+		n.texture = r.id("texture", n.model);
+		n.size = r.number("size", 0.3f, 4.f, 1.75f);
+		n.facingDeg = r.number("facing", -360.f, 360.f, 0.f);
+		n.speed = r.number("speed", 0.1f, 5.f, 1.2f);
+		if (!n.building.empty() && findRow(buildings, n.building) == nullptr)
+			r.error("building", "unknown building '" + n.building + "' (not in buildings.tsv)");
+		if (n.building.empty() && n.model.empty())
+			r.error("model", "a walker (no building) needs a model");
+		if (r.rowOk() && ids.add(r, n.id))
+			rows.push_back(std::move(n));
+	}
+	return rows;
+}
+
 void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors) {
 	for (ItemRow& item : rows) {
 		if (const ItemRow* first = tables.item(item.id); first != nullptr) {
@@ -548,6 +629,12 @@ std::optional<Tables> loadTables(const std::string& dir, std::vector<std::string
 	tables.decor = loadFile(dir + "/decor.tsv", parseDecor, errors);
 	tables.textures = loadFile(dir + "/textures.tsv", parseTextures, errors);
 	tables.enchantments = loadFile(dir + "/enchantments.tsv", parseEnchantments, errors);
+	tables.buildings = loadFile(dir + "/buildings.tsv", parseBuildings, errors);
+	tables.npcs = loadFile(
+		dir + "/npcs.tsv",
+		[&tables](std::string_view text, MapErrors& e) { return parseNpcs(text, tables.buildings, e); },
+		errors
+	);
 	for (int k = 0; k < ITEM_KINDS; k++) {
 		const auto kind = static_cast<ItemKind>(k);
 		const std::string path = dir + "/" + itemFile(kind);
@@ -570,6 +657,28 @@ namespace {
 void needFile(MapErrors& errors, int line, const char* column, const std::string& path) {
 	if (!std::filesystem::is_regular_file(path))
 		errors.add(line, std::string(column) + ": no file " + path);
+}
+
+// A model's clips at path (without the extension): its skinned .glb holding every required clip (plan
+// skeletal-models), else a .md3 file per required clip; glbOnly: the .glb, no MD3 (the villagers).
+void needClips(MapErrors& errors, int line, const std::string& path, const ClipFiles& files, bool glbOnly = false) {
+	if (const std::string glb = path + ".glb"; glbOnly || std::filesystem::exists(glb)) {
+		if (!std::filesystem::is_regular_file(glb)) {
+			errors.add(line, "model: no file " + glb);
+			return;
+		}
+		SkinnedMesh mesh;
+		if (!mesh.Load(glb.c_str()))
+			errors.add(line, "model: " + glb + " does not load");
+		else
+			for (const ClipFile& clip : files)
+				if (clip.required && mesh.ClipIndex(SkinClipName(clip.suffix)) < 0)
+					errors.add(line, "model: " + glb + " has no clip " + SkinClipName(clip.suffix));
+		return;
+	}
+	for (const ClipFile& clip : files)
+		if (clip.required)
+			needFile(errors, line, "model", path + clip.suffix + ".md3");
 }
 
 void checkPicture(MapErrors& errors, const ItemRow& item, const std::string& mediaDir) {
@@ -601,19 +710,7 @@ void checkTableFiles(
 ) {
 	MapErrors monsters(tablesDir + "/monsters.tsv");
 	for (const MonsterRow& m : tables.monsters) {
-		// A skinned .glb (plan skeletal-models) stands for all the clip files: it holds each required clip.
-		if (const std::string glb = mediaDir + "models/monsters/" + m.model + ".glb"; std::filesystem::exists(glb)) {
-			SkinnedMesh mesh;
-			if (!mesh.Load(glb.c_str()))
-				monsters.add(m.line, "model: " + glb + " does not load");
-			else
-				for (const ClipFile& clip : clipFiles(m.clips))
-					if (clip.required && mesh.ClipIndex(SkinClipName(clip.suffix)) < 0)
-						monsters.add(m.line, "model: " + glb + " has no clip " + SkinClipName(clip.suffix));
-		} else
-			for (const ClipFile& clip : clipFiles(m.clips))
-				if (clip.required)
-					needFile(monsters, m.line, "model", mediaDir + "models/monsters/" + m.model + clip.suffix + ".md3");
+		needClips(monsters, m.line, mediaDir + "models/monsters/" + m.model, clipFiles(m.clips));
 		needFile(monsters, m.line, "texture", mediaDir + "textures/monsters/" + m.texture + ".png");
 	}
 	keep(errors, monsters);
@@ -629,6 +726,15 @@ void checkTableFiles(
 		needFile(textures, t.line, "picture", mediaDir + "textures/" + t.picture + "_n.png");
 	}
 	keep(errors, textures);
+	MapErrors npcs(tablesDir + "/npcs.tsv");
+	for (const NpcRow& n : tables.npcs) {
+		needFile(npcs, n.line, "portrait", mediaDir + "textures/npcs/" + n.portrait + ".png");
+		if (!n.model.empty()) {
+			needClips(npcs, n.line, mediaDir + "models/villagers/" + n.model, VILLAGER_CLIPS, true);
+			needFile(npcs, n.line, "texture", mediaDir + "textures/villagers/" + n.texture + ".png");
+		}
+	}
+	keep(errors, npcs);
 	for (int k = 0; k < ITEM_KINDS; k++) {
 		MapErrors items(tablesDir + "/" + itemFile(static_cast<ItemKind>(k)));
 		for (const ItemRow& item : tables.items) {

@@ -45,4 +45,93 @@ int dialogOptionAt(const DialogLayout& layout, float x, float y) {
 	return -1;
 }
 
+namespace {
+
+constexpr float SCREEN_MARGIN = 6.f; // the full screen's canvas edge to its parts
+constexpr float CARD_FACE = 26.f; // a person's portrait, a side
+constexpr float CARD_LABEL_H = 5.f;
+constexpr float CARD_GAP = 2.f;
+constexpr float TALK_TILE_W = 21.f;
+
+// The tiles in rows of TALK_ROW_TILES across `area`'s width, the first row at its top, left to right.
+std::vector<Rect> tileRows(const Rect& area, int options) {
+	std::vector<Rect> out;
+	const float w = std::min(TALK_TILE_W, (area.w - (TALK_ROW_TILES - 1) * DIALOG_TILE_GAP) / TALK_ROW_TILES);
+	for (int i = 0; i < options; i++) {
+		const int row = i / TALK_ROW_TILES, col = i % TALK_ROW_TILES;
+		const auto r = static_cast<float>(row), c = static_cast<float>(col);
+		out.push_back(
+			{area.x + c * (w + DIALOG_TILE_GAP),
+			 area.y + area.h - DIALOG_TILE_H - r * (DIALOG_TILE_H + DIALOG_TILE_GAP),
+			 w,
+			 DIALOG_TILE_H}
+		);
+	}
+	return out;
+}
+
+int rowsOf(int options) { return (options + TALK_ROW_TILES - 1) / TALK_ROW_TILES; }
+
+float tilesHeight(int options) {
+	const auto rows = static_cast<float>(rowsOf(options));
+	return rows > 0.f ? rows * DIALOG_TILE_H + (rows - 1.f) * DIALOG_TILE_GAP : 0.f;
+}
+
+} // namespace
+
+TalkLayout buildingLayout(int people, int options) {
+	TalkLayout l;
+	l.page = {0.f, 0.f, CANVAS_W, CANVAS_H};
+	const float m = SCREEN_MARGIN;
+	l.title = {m, CANVAS_H - m - TITLE_H, CANVAS_W - 2 * m, TITLE_H};
+	l.band = {m, l.title.y - 1.f - BAND_H, CANVAS_W - 2 * m, BAND_H};
+	const float top = l.band.y - GAP;
+	const float peopleW = 2 * CARD_FACE + CARD_GAP;
+	for (int i = 0; i < people; i++) {
+		const int r = i / 2, c = i % 2;
+		const auto row = static_cast<float>(r), col = static_cast<float>(c);
+		const float x = m + col * (CARD_FACE + CARD_GAP);
+		const float y = top - (row + 1.f) * (CARD_FACE + CARD_LABEL_H + CARD_GAP) + CARD_GAP;
+		l.people.push_back({{x, y + CARD_LABEL_H, CARD_FACE, CARD_FACE}, {x, y, CARD_FACE, CARD_LABEL_H}});
+	}
+	const float x = m + peopleW + 2 * GAP, w = CANVAS_W - m - x;
+	const float tilesH = tilesHeight(options);
+	const Rect tiles = {x, m, w, tilesH};
+	l.options = tileRows(tiles, options);
+	const float textY = m + (tilesH > 0.f ? tilesH + GAP : 0.f);
+	l.text = {x, textY, w, top - textY};
+	return l;
+}
+
+TalkLayout talkBoxLayout(int options) {
+	TalkLayout l;
+	l.page = DIALOG_PAGE;
+	const Rect& p = l.page;
+	l.title = {p.x + MARGIN, p.y + p.h - MARGIN - TITLE_H, p.w - 2 * MARGIN, TITLE_H};
+	l.band = {p.x + MARGIN, l.title.y - 1.f - BAND_H, p.w - 2 * MARGIN, BAND_H};
+	const float top = l.band.y - GAP;
+	const Rect face = {p.x + MARGIN, top - CARD_FACE, CARD_FACE, CARD_FACE};
+	l.people.push_back({face, {face.x, face.y - CARD_LABEL_H, CARD_FACE, CARD_LABEL_H}});
+	const float x = face.x + face.w + GAP, w = p.x + p.w - MARGIN - x;
+	const float tilesH = tilesHeight(options);
+	l.options = tileRows({x, p.y + MARGIN, w, tilesH}, options);
+	const float textY = p.y + MARGIN + (tilesH > 0.f ? tilesH + GAP : 0.f);
+	l.text = {x, textY, w, top - textY};
+	return l;
+}
+
+int talkPersonAt(const TalkLayout& layout, float x, float y) {
+	for (size_t i = 0; i < layout.people.size(); i++)
+		if (layout.people[i].face.contains(x, y) || layout.people[i].label.contains(x, y))
+			return static_cast<int>(i);
+	return -1;
+}
+
+int talkOptionAt(const TalkLayout& layout, float x, float y) {
+	for (size_t i = 0; i < layout.options.size(); i++)
+		if (layout.options[i].contains(x, y))
+			return static_cast<int>(i);
+	return -1;
+}
+
 } // namespace ui

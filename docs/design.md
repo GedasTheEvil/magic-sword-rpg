@@ -197,8 +197,9 @@ pitch, the mouse is a pointer: click a portrait for the inventory, click the wor
 
 Keys (plan first-person-movement; changed by plan [key-rebind](plan/solved/key-rebind.feature.md), the user
 2026-12-14): W S or up and down walk, left and right turn, A D strafe, Shift runs, X jumps, Page Up and Page Down look,
-End looks ahead, Tab switches the camera mode, Space uses a door or takes an item (plan map-links; in the fixed mode a
-click on the view too), Q attacks, Enter switches the turn mode ([Combat](#combat)); F and E are free. Walking 4 m
+End looks ahead, Tab switches the camera mode, Space (or F) uses a door, talks to a walker or takes an item (plan map-links; in the fixed mode a
+click on the view too), Q attacks, Enter switches the turn mode ([Combat](#combat)); F does what Space does (plans village-npcs,
+village-walkers: "F at the door"), E is free. Walking 4 m
 a second, running 7; a jump takes off at most at walking speed, so the longest is 3 m (The body).
 
 Water (plan first-person-movement, the implementer's choice, open to change): the party wades in water up to 1 m deep
@@ -357,8 +358,9 @@ of it (a wall door from its sector's side and floor), within 60 degrees of the w
 the message line when it comes in reach. Walking to within 0.6 m of an edge with a neighbour asks once; after a no it
 asks again once the party went 3 m from it. Yes arrives 2 m inside the neighbour's opposite edge, as far along it,
 looking the same way. Every arrival moves to the nearest walkable ground (a footing, no wall or box, no water deeper
-than it wades). The travel days pass no time yet (no calendar). The building screen is a stub (the building's name
-from its id, a drawn house, Leave) until the building table's plan.
+than it wades). The travel days pass no time yet (no calendar). The building screen shows the building's people ([People](#people)).
+A `walker ID X Z [radius R] [path X,Z;X,Z...]` line places a villager in a region's street (plan village-walkers):
+an npcs.tsv row with a model; the checker wants its place and path points within reach of the party.
 
 **The body.** The party is one cylinder, radius 0.4 m, height 1.8 m, eyes at 1.6 m; it steps up 0.5 m, walks slopes
 up to 40 degrees, jumps about 1 m up and 3 m across, takes fall damage from 6 m. One tuning header in the GL-free
@@ -450,6 +452,35 @@ the base, giant and boss textures).
 Characters (`media/models/characters/`): archeologist, guard, hunter, guide, lector: they do not fit the world, not
 used for NPCs (the user, 2026-12-14). NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).
 Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulets.
+
+## People
+
+Plans village-npcs and village-walkers (2026-12-14; the agent's choices, open to change). MM's people: the ones inside
+a building show on its screen, walkers go about a region's street. Names Lithuanian in sound and our own (the elder
+Vaidotas, the herb woman Žieda, the smith Tautvydas, the tavern keeper Rimgailė, ...; [game-lore.md](game-lore.md#the-first-village-proposal)).
+
+**Tables.** `buildings.tsv` (id: a door's `screen`, its name, the text before anyone is picked, all that shows with
+nobody inside: the granary) and `npcs.tsv` (id, name, role, the right-click's info, portrait, building or none, talk,
+and a walker's model, texture, height, facing and pace). What a person says: `content/talk/<talk>.txt`, plain lines:
+`greeting`, `line` (a pool, one at random: the nameless villagers share one file) and `topic ID TITLE`, each followed
+by its text; quests and shops will add topics there.
+
+**The building screen** (full screen, MM's): the building's name; its people's portraits two to a row on the left,
+their names under them; the text field right, the option tiles under it. One person inside greets the party at once;
+with more, a click on a portrait picks who talks. A person's text: their name and role, then the greeting; their
+topics are tiles (the shown one red), then Leave. Escape, Space, Enter or F leave. A right-click on a portrait: who
+they are.
+
+**Portraits** of the people: `media/textures/npcs/<id>.png`, the party portraits' look (MPFB busts from
+`tools/blender/models/villagers.py`, `tools/portraits.py --npcs`), villagers' clothes: the men in white linen shirts.
+
+**Walkers** (plan village-walkers): MPFB villagers (`tools/blender/models/villager.py`) with a walk and an idle
+clip. Each walks to a random point within its radius of its place (or along its path's points, there and back) over
+the walkable grid (the monsters': no deep water, no steep slope, round the houses), stands 4 to 8 s, walks again. The
+party or another walker within 0.6 m in front of it stops it; after 3 s waiting it gives up that goal. It blocks the
+party (a box, never stood on). Space or F within 2.5 m (and 60 degrees of the look), or a click on one in reach, opens
+its talk box over the view (its portrait, name, greeting, topics); it turns to the party. Not yet: day and night
+(plan time-of-day), walkers in a fight or fleeing monsters, hiring; attacking them does nothing.
 
 ## Open questions
 

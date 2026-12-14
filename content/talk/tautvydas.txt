@@ -1,0 +1,11 @@
+# Tautvydas, the smith (plan village-npcs).
+greeting
+Mind the sparks. You want something forged, or mended? I have little time for talk while the iron is hot.
+
+topic iron Bog iron
+The red ore comes out of the raistas, the bog in the forest. We dig it in summer when the water is low, roast it,
+and smelt it in a clay furnace. Hard work, but it makes good iron.
+
+topic weapons Weapons
+Axes, spears, knives: every man of the village carries one. A sword is a chief's weapon; I have made only two in
+my life.

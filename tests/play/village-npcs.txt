@@ -1,0 +1,4 @@
+# Plan village-npcs: in front of the elder's door in Laumkiemis, looking at it.
+map pagirys
+at 230 258.6
+face 0

@@ -1,0 +1,21 @@
+# Vaidotas, the elder (plan village-npcs).
+greeting
+Labas, travellers. Sit by the fire. Laumkiemis is small, but no guest leaves it hungry. What would you hear of?
+
+topic village Laumkiemis
+Our village stands where the forest meets the lake Laumežeris. We plough the fields to the west, fish the lake, and
+the forest gives us mushrooms, berries and game.
+
+The gods have been kind to us, mostly.
+
+topic rats The rats
+The granary is full of rats. They eat the grain we put by for the winter, and they grow bigger every year. The
+largest is the size of a dog. Someone with a sword should see to them.
+
+topic fort Ąžuolkalnis
+The hill fort to the north-west. In my grandfather's day a chief held it with fifty warriors. Now the palisade
+stands empty, and the young men go to serve the chiefs in the east.
+
+topic grove The sacred grove
+East of the village, on the river meadow, stands the old oak. Perkūnas struck it once and it lived. The fire on the
+altar before it must never go out.

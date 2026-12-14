@@ -7,6 +7,9 @@ is left out). The animation of the clip with file suffix "_att" is named "att"; 
 engine scales the model (Centrify) as it does an MD3. No material and no texture inside: the game binds
 media/textures/<category>/<name>.png as for the MD3 files (UVs stored with v flipped, as there).
 
+A rig with more bones than the game's 64 joints (MPFB's 163): `keep` names the bones that move, fold_bones folds the
+others (fixed relative to a kept one in every frame) into the mesh and their kept ancestors.
+
 Only what the bones move: shape keys, cloth and rebuilt meshes stay MD3 (docs/modeling.md, Skeletal models).
 
 Usage:
@@ -18,15 +21,82 @@ Usage:
 import os
 
 import bpy
+from mathutils import Matrix
 
 
 def clip_name(suffix):
     return suffix[1:] if suffix else "base"
 
 
-def export_glb(obj, rig, clips, path):
+def _depth(bone):
+    d = 0
+    while bone.parent:
+        bone, d = bone.parent, d + 1
+    return d
+
+
+def fold_bones(mesh_obj, rig, keep, action):
+    """Folds every bone not in keep (an ancestor-closed set) into its nearest kept ancestor, for mesh_obj (a copy): the
+    game's joints stay under SkinnedMesh::MAX_JOINTS. A folded bone must hold one pose relative to that ancestor in
+    every frame of every clip (fingers curled, toes, face, eyes): its pose at action's frame 0 is baked into the mesh,
+    which is then taken as the bind pose, and its weights go to the ancestor. Returns the folded bones' names."""
+    keep = set(keep)
+    bones = rig.data.bones
+
+    def kept_ancestor(b):
+        p = b.parent
+        while p is not None and p.name not in keep:
+            p = p.parent
+        return p
+
+    dropped = sorted((b for b in bones if b.name not in keep), key=_depth)
+    rig.animation_data.action = bpy.data.actions[action]
+    bpy.context.scene.frame_set(0)
+    pose = rig.pose.bones
+    rel = {}
+    for b in dropped:
+        a = kept_ancestor(b)
+        rel[b.name] = (pose[a.name].matrix.inverted() if a else Matrix()) @ pose[b.name].matrix
+    # Every kept bone at rest, the folded ones at their pose round their kept ancestor at rest.
+    rig.animation_data.action = None
+    for pb in pose:
+        pb.matrix_basis = Matrix()
+    bpy.context.view_layer.update()
+    for b in dropped:
+        a = kept_ancestor(b)
+        pose[b.name].matrix = (a.matrix_local if a else Matrix()) @ rel[b.name]
+        bpy.context.view_layer.update()
+    ev = mesh_obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    coords = [c for v in me.vertices for c in v.co]
+    ev.to_mesh_clear()
+    if len(coords) != 3 * len(mesh_obj.data.vertices):
+        raise ValueError("the armature changed the vertex count")
+    mesh_obj.data.vertices.foreach_set("co", coords)
+    mesh_obj.data.update()
+    for pb in pose:
+        pb.matrix_basis = Matrix()
+    # The folded bones' weights to their kept ancestors.
+    groups = mesh_obj.vertex_groups
+    target = {}
+    for b in dropped:
+        a = kept_ancestor(b)
+        if a is not None and b.name in groups:
+            target[groups[b.name].index] = groups.get(a.name) or groups.new(name=a.name)
+    for v in mesh_obj.data.vertices:
+        for ge in list(v.groups):
+            if ge.group in target and ge.weight > 0:
+                target[ge.group].add([v.index], ge.weight, "ADD")
+    for b in dropped:
+        if b.name in groups:
+            groups.remove(groups[b.name])
+    return [b.name for b in dropped]
+
+
+def export_glb(obj, rig, clips, path, keep=None):
     """clips = [(action_name, file_suffix, frame_count)]: each becomes the animation clip_name(suffix), frame_count
-    samples from its frame 0. Writes path; returns its size in bytes."""
+    samples from its frame 0. keep: the bones to export as joints (fold_bones folds the others; None: all). Writes
+    path; returns its size in bytes."""
     scene = bpy.context.scene
     saved = (rig.animation_data.action, scene.frame_current, scene.frame_start, scene.frame_end, scene.render.fps)
     tracks = rig.animation_data.nla_tracks
@@ -43,7 +113,11 @@ def export_glb(obj, rig, clips, path):
     active = obj.data.uv_layers.active.name if obj.data.uv_layers.active else None
     for layer in [l for l in copy.data.uv_layers if l.name != active]:
         copy.data.uv_layers.remove(layer)
+    deform = {b.name: b.use_deform for b in rig.data.bones}
     try:
+        if keep is not None:
+            for name in fold_bones(copy, rig, keep, clips[0][0]):
+                rig.data.bones[name].use_deform = False
         rig.animation_data.action = None
         for action, suffix, frames in clips:
             t = tracks.new()
@@ -70,7 +144,7 @@ def export_glb(obj, rig, clips, path):
             export_skins=True,
             export_influence_nb=4,
             export_all_influences=False,
-            export_def_bones=False,
+            export_def_bones=keep is not None,
             export_animations=True,
             export_animation_mode="NLA_TRACKS",
             export_force_sampling=True,
@@ -85,6 +159,8 @@ def export_glb(obj, rig, clips, path):
             export_lights=False,
         )
     finally:
+        for name, on in deform.items():
+            rig.data.bones[name].use_deform = on
         mesh = copy.data
         bpy.data.objects.remove(copy)
         bpy.data.meshes.remove(mesh)

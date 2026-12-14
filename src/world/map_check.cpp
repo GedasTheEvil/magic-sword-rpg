@@ -9,6 +9,7 @@
 #include <map>
 #include <numbers>
 #include <unordered_map>
+#include <utility>
 #include "links.h"
 #include "movement.h"
 #include "movers.h"
@@ -508,6 +509,16 @@ MapReport checkRegionMap(const CheckedMap& map, const Region& region, const Find
 				return std::hypot(b.x - m.x, b.z - m.z) <= SPAWN_REACH;
 			}))
 			errors.add(m.line, "monster " + m.id + " at " + at(m.x, m.z) + " is out of reach");
+	// A walker's place and its path's points (plan village-walkers): where the party walks, so it can talk to them.
+	for (const PlacedWalker& w : region.text.walkers) {
+		std::vector<std::pair<float, float>> points = {{w.x, w.z}};
+		points.insert(points.end(), w.path.begin(), w.path.end());
+		for (const auto& [x, z] : points)
+			if (std::ranges::none_of(reach.nodes, [&](const Body& b) {
+					return std::hypot(b.x - x, b.z - z) <= SPAWN_REACH;
+				}))
+				errors.add(w.line, "walker " + w.id + "'s point " + at(x, z) + " is out of reach");
+	}
 	if (ways.empty())
 		ways = seeds; // a region with no way out at all: its arrivals are where it is left
 	reportTraps(reach, seeds, seedNames, ways, errors);

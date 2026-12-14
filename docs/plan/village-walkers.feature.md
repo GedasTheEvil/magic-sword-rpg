@@ -1,6 +1,6 @@
 # Village walkers: villagers out in the streets
 
-Status: draft 2026-12-14, size L, needs [village-npcs](village-npcs.feature.draft.opus.md) first.
+Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size L, needs [village-npcs](village-npcs.feature.md) first.
 
 ## Idea
 
@@ -21,7 +21,9 @@ files for the people outside.
 * Assets: MPFB's installed CC0 packs ([modeling.md](../modeling.md), MPFB2) give skins, eyes, eyebrows, hair, beards,
   shoes, skirts and dresses; their shirts and pants are modern (t-shirts, jeans), so the linen shirt, trousers and
   wraps are scripted (as the doll's clothes, `cloth_region`) or reshaped from a pack mesh. Low-poly proxies and few
-  vertices: many walkers on screen, MD3's <= 4096 vertices a surface.
+  vertices: many walkers on screen. Exported as skinned `.glb` (plan skeletal-models; the user, 2026-12-14: no MD3
+  for the villagers): one file a villager with its walk and idle, at most 64 joints (MPFB's 163 bones folded to the
+  36 the clips move, `gltf_export.fold_bones`).
 * Walk and idle clips: keyframed on the MPFB rig in Python (as `humanoid_player.py`'s clips), the implementer's
   choice; if that walk looks stiff, CMU motion capture (BVH, free, Blender's built-in importer) retargeted to the
   MPFB rig is the fallback (ask the user before downloading the data or a retarget add-on).
@@ -41,6 +43,9 @@ files for the people outside.
 
 ## Play-test
 
-* `bin/game` in the village: walkers move around the street and stop now and then; none walks through a house, into
-  water or through the party.
-* F at a walker: the talk box with their face and words; they face the party while talking.
+`bin/game --play tests/play/village-walkers.txt` (the south lane, looking into the yard).
+
+* Walkers move about the yard and the lanes and stop now and then; the walk looks natural (no sliding feet). None
+  walks through a house, into water or through the party (stand in one's way: they wait).
+* F (or Space, or a click) at a walker in reach: the talk box with their face, name and words; they turn to the party.
+* The farmer goes west along the road to his fields and back; Mingailė (with a basket) east towards the grove.
