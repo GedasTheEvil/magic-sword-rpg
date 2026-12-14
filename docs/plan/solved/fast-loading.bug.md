@@ -1,6 +1,6 @@
 # Loading Pagirys takes 24 s: a vsync swap per decor and a slow walk grid
 
-Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs nothing first.
+Status: solved 2026-12-14 (play-tested by the user). Was: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs nothing first.
 
 The game is small (Pagirys: one region, 1387 decor, 5 monsters), yet entering it takes about 24 s on the user's machine
 (radeonsi, vsync on). Measured 2026-12-14 with perf and game.log, see Findings.
