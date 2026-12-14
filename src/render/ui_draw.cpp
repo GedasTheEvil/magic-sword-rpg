@@ -273,6 +273,14 @@ void panel(const Rect& r, float alpha, float frameAlpha) {
 	cornerStuds(r, frameAlpha);
 }
 
+void screenGround(int resX, int resY) {
+	glDisable(GL_DEPTH_TEST);
+	beginCanvas(visibleArea(CANVAS_W, CANVAS_H, resX, resY));
+	beginShapes();
+	panel(screenArea(resX, resY), 1.f);
+	endScreen();
+}
+
 void ornamentBand(const Rect& r, float alpha) {
 	constexpr float ASPECT = 4.f; // band.png's width over its height
 	texturedRect(r, picture(Picture::Band), {1.f, 1.f, 1.f}, 0.f, 0.f, r.w / (r.h * ASPECT), 1.f, alpha);

@@ -22,6 +22,8 @@ class LinkScreens {
 	void askTravel(const Trip& trip);
 	[[nodiscard]] bool open() const { return kind_ != Kind::None; }
 	[[nodiscard]] bool travelPrompt() const { return kind_ == Kind::Travel; }
+	// A building's screen: it takes the window above the party bar (plan full-screen-screens).
+	[[nodiscard]] bool fullScreen() const { return kind_ == Kind::Building; }
 	// An event while open: Escape (and N) close it, Enter, F and Y take the first option, a click an option. The trip
 	// when the prompt's Yes is taken.
 	std::optional<Trip> handle(const SDL_Event& event, int windowW, int windowH);

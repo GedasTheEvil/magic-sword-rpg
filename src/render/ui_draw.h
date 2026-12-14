@@ -142,6 +142,10 @@ void cellGrid(const Rect& r, int cols, int rows, const std::vector<Color>& colou
 // red-and-white corner studs (birch), or an iron strip with rivets at the corners (palette().ironFrames). frameAlpha
 // fades the frame and studs too.
 void panel(const Rect& r, float alpha, float frameAlpha = 1.f);
+// A full screen's ground (plan full-screen-screens): a panel over ui::screenArea, the window above the party bar, on
+// the 160 x 100 canvas. Drawn in place of the 3D view, before the bar (its message line goes on it) and the screen's
+// content.
+void screenGround(int resX, int resY);
 // The skin's panel ground alone (panel.png, PANEL_TILE units a side): birch's bark.
 void panelFill(const Rect& r, float alpha);
 // The skin's field (field.png, FIELD_TILE units a side) times `tint`: birch's linen, under dark text.

@@ -1417,7 +1417,13 @@ int main(int argc, char* argv[]) {
 
 		int w = 0, h = 0;
 		window.pixelSize(w, h);
-		DrawScene(*world, cam, scene.standing, scene.flames, w, h);
+		// A screen takes the window above the party bar: no 3D view behind it (plan full-screen-screens).
+		if (screen >= 0 || spellbook || links->fullScreen()) {
+			glViewport(0, 0, w, h);
+			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+			ui::screenGround(w, h);
+		} else
+			DrawScene(*world, cam, scene.standing, scene.flames, w, h);
 		MinimapView& minimap = scene.minimap;
 		if (indoors != nullptr)
 			minimap.follow(indoors->map, tables, cam.body.x, cam.body.z, cam.body.feet);
@@ -1444,8 +1450,6 @@ int main(int argc, char* argv[]) {
 			view.pointer = hudFrame.pointer;
 			view.pictures = &itemPictures;
 			screenPoint(mx, my, view.x, view.y);
-			const ui::PartyBarLayout bar = barLayout();
-			view.dimTop = (bar.message.y + bar.message.h) / 100.f;
 			characterView->draw(view, w, h);
 		}
 		if (links->open()) {

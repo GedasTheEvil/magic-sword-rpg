@@ -259,10 +259,7 @@ void PartyHud::spellbookScreen(const PartyHudFrame& frame, int resX, int resY) {
 	const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, resX, resY);
 	ui::beginCanvas(area);
 	ui::beginShapes();
-	ui::fillRect(area, ui::BLACK, ui::BLACK, 0.45f);
-	const Rect& page = ui::SPELLBOOK_PAGE;
-	ui::fillRect({page.x + 1.f, page.y - 1.2f, page.w, page.h}, ui::BLACK, ui::BLACK, 0.4f);
-	ui::panel(page, 1.f);
+	const Rect& page = ui::SPELLBOOK_PAGE; // on the full screen's ground (ui::screenGround, plan full-screen-screens)
 	const Rect band = {page.x + 3.f, page.y + page.h - 13.f, page.w - 6.f, 2.4f};
 	ui::ornamentBand(band);
 	const Rect field = {page.x + 3.f, page.y + 3.f, page.w - 6.f, band.y - page.y - 4.5f};

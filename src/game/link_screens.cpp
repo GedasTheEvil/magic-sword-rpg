@@ -117,9 +117,11 @@ void LinkScreens::draw(int resX, int resY, std::optional<ui::Point> mouse, int w
 	}
 	ui::beginCanvas(area);
 	ui::beginShapes();
-	ui::fillRect(area, ui::BLACK, ui::BLACK, 0.45f);
-	ui::fillRect({l.page.x + 1.f, l.page.y - 1.2f, l.page.w, l.page.h}, ui::BLACK, ui::BLACK, 0.4f);
-	ui::panel(l.page, 1.f);
+	if (kind_ == Kind::Travel) { // a box over the view; a building's page is on the full screen's ground (screenGround)
+		ui::fillRect(area, ui::BLACK, ui::BLACK, 0.45f);
+		ui::fillRect({l.page.x + 1.f, l.page.y - 1.2f, l.page.w, l.page.h}, ui::BLACK, ui::BLACK, 0.4f);
+		ui::panel(l.page, 1.f);
+	}
 	ui::ornamentBand(l.band);
 	if (l.picture.w > 0.f)
 		housePicture(l.picture);

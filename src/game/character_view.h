@@ -1,11 +1,12 @@
 #ifndef CHARACTER_VIEW_H
 #define CHARACTER_VIEW_H
 
-// The character's screen (plan inventory-screen): MM7's layout over the 3D view, above the party bar (its portraits
-// stay drop targets): the inventory grid with the buttons under it, and MM6's paper doll: the room
-// (media/textures/doll/room.png), the portrait's figure and fist (media/textures/doll/<n>/), the worn items' pictures
-// (media/textures/inventory/) on it, and the item the pointer drags. Its layout, layers, hit tests and drops are
-// GL-free (src/rules/character_screen.h); this draws them with the ui parts (ui_draw.h).
+// The character's screen (plan inventory-screen): MM7's layout on the full screen's ground above the party bar (plan
+// full-screen-screens: no 3D view; the bar's portraits stay drop targets): the inventory grid with the buttons under
+// it, and MM6's paper doll: the room (media/textures/doll/room.png), the portrait's figure and fist
+// (media/textures/doll/<n>/), the worn items' pictures (media/textures/inventory/) on it, and the item the pointer
+// drags. Its layout, layers, hit tests and drops are GL-free (src/rules/character_screen.h); this draws them with the
+// ui parts (ui_draw.h).
 
 #include "../render/font.h"
 #include "../render/textures.h"
@@ -24,15 +25,13 @@ struct CharacterViewFrame {
 	const HeldItem* held = nullptr; // the item dragged, none: null
 	bool pointer = false; // the mouse is a pointer: x, y on the 160 x 100 canvas
 	float x = 0.f, y = 0.f;
-	float dimTop =
-		0.f; // the window's height fraction from the bottom left undimmed: the party bar and its message line
 	ItemPictures* pictures = nullptr; // the item pictures' cells and shapes
 };
 
 class CharacterView {
   public:
-	// The 160 x 100 canvas over a resX x resY window; draw it after the party bar. Its textures go with it: destroy it
-	// before the GL context.
+	// The 160 x 100 canvas over a resX x resY window; draw it after ui::screenGround and the party bar. Its textures go
+	// with it: destroy it before the GL context.
 	void draw(const CharacterViewFrame& frame, int resX, int resY);
 
   private:

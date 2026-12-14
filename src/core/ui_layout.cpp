@@ -132,6 +132,14 @@ PartyBarLayout partyBar(float canvasW) {
 	return l;
 }
 
+Rect screenArea(int resX, int resY) {
+	const Rect area = visibleArea(CANVAS_W, CANVAS_H, resX, resY);
+	const float canvasW = 100.f * static_cast<float>(resX) / static_cast<float>(std::max(resY, 1));
+	const PartyBarLayout bar = partyBar(canvasW);
+	const float barTop = area.y + area.h * (bar.bar.y + bar.bar.h) / 100.f; // both canvases span the window's height
+	return {area.x, barTop, area.w, area.y + area.h - barTop};
+}
+
 int portraitAt(const PartyBarLayout& layout, float x, float y) {
 	for (int i = 0; i < PARTY_SLOTS; i++)
 		if (layout.slots[i].slot.contains(x, y))

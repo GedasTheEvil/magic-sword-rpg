@@ -85,6 +85,7 @@ TEST_CASE("the character's screen: MM7's layout, the grid 14 x 9 left, the butto
 		const float messageTop = (bar.message.y + bar.message.h) / 100.f; // of the window's height
 		const float pageBottom = (l.page.y - area.y) / area.h;
 		CHECK(pageBottom > messageTop);
+		CHECK(l.page.within(ui::screenArea(w, h))); // on the full screen's ground (plan full-screen-screens)
 	}
 }
 

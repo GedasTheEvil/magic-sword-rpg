@@ -206,6 +206,29 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 	}
 }
 
+// Plan full-screen-screens: a screen fills the window above the bar, its content and the message line inside it.
+TEST_CASE("a screen covers the whole window above the party bar, at every aspect") {
+	for (const Window& win : WINDOWS) {
+		CAPTURE(win.w);
+		CAPTURE(win.h);
+		const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, win.w, win.h);
+		const Rect s = ui::screenArea(win.w, win.h);
+		CHECK(s.x == doctest::Approx(area.x)); // edge to edge: no 3D view left or right...
+		CHECK(s.w == doctest::Approx(area.w));
+		CHECK(s.y + s.h == doctest::Approx(area.y + area.h)); // ...or above
+		// Its bottom is the bar's top: the window's height fraction of both canvases.
+		const float canvasW = 100.f * static_cast<float>(win.w) / static_cast<float>(win.h);
+		const ui::PartyBarLayout bar = ui::partyBar(canvasW);
+		CHECK((s.y - area.y) / area.h == doctest::Approx((bar.bar.y + bar.bar.h) / 100.f));
+		CHECK(ui::SPELLBOOK_PAGE.within(s));
+		// The message line (on the bar's canvas) lies on the screen too, under the content.
+		const float messageBottom = area.y + area.h * bar.message.y / 100.f;
+		const float messageTop = area.y + area.h * (bar.message.y + bar.message.h) / 100.f;
+		CHECK(messageBottom >= s.y);
+		CHECK(messageTop <= ui::SPELLBOOK_PAGE.y);
+	}
+}
+
 TEST_CASE("the spellbook page: on the 160 x 100 canvas, above the party bar") {
 	CHECK(ui::SPELLBOOK_PAGE.within(CANVAS));
 	CHECK(ui::SPELLBOOK_PAGE.y >= ui::PARTY_BAR_H); // both canvases 100 high on a wide window; taller ones add margins

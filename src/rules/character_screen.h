@@ -38,7 +38,7 @@ enum class CharacterPage : std::uint8_t { Inventory, Stats, Skills };
 
 struct CharacterScreenLayout {
 	CharacterPage shown = CharacterPage::Inventory;
-	ui::Rect page; // the framed panel, above the party bar and its message line
+	ui::Rect page; // the content's bounds, above the message line, on the full screen's ground (ui::screenArea)
 	ui::Rect grid; // GRID_WIDTH x GRID_HEIGHT cells, left, row 0 at the top; the Stats page in its place
 	float cell = 0.f; // a grid cell's side
 	std::array<ui::Rect, SCREEN_BUTTON_NAMES.size()> buttons{}; // under the grid

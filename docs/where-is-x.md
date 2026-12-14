@@ -32,6 +32,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Footstep sounds (per surface kind, wading) | `tools/audio/footsteps.py`, `media/sounds/steps/` |
 | Map links: doors, exits, region edges, trips and arrivals, the travel prompt's timing (`doorInReach`, `tripThrough`, `tripOver`, `arrivalIn`, `standNear`, `EdgeWatch`); taking a trip, `--use` (`TakeTrip`, `UseDoor`) | `world/links.*`, `game/main.cpp` |
 | Movers: doors, lifts, secret walls, switches, keys; motion, triggers, riding, not squeezing (`MapMovers`, `use`, `update`); the use key and the locked message (`UseMover`, `--without`) | `world/movers.*`, `world/indoor.*`, `game/main.cpp` |
+| Full screens: the window above the party bar, no 3D view behind a screen (`screenArea`, `screenGround`, `LinkScreens::fullScreen`) | `core/ui_layout.*`, `render/ui_draw.*`, `game/main.cpp`, `game/party_hud.cpp`, `game/link_screens.*` |
 | Building screen and travel prompt (dialog page layout and drawing) | `core/dialog_layout.*`, `game/link_screens.*` |
 | Indoor mesh: floors, ceilings, walls, joins between sectors, wall pieces, the movers' moving part (`buildIndoorMesh`, `wallPieces`, `MeshPart`) | `world/indoor_mesh.*` |
 | Outdoor daylight: the sun's direction and colour, the sky's gradient, the haze (`fairDay`, `Sky::draw`, `lightOutdoors`) | `world/daylight.*`, `render/sky.*`, `game/main.cpp` |

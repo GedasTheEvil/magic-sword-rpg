@@ -1,6 +1,6 @@
 # The character and spellbook screens fill the window above the bar, no 3D view around them
 
-Status: draft 2026-12-14, size M, needs nothing first.
+Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs nothing first.
 
 ## Idea
 
@@ -29,4 +29,14 @@ the view, only the portraits (the party bar) stay. No window.
 ## Play-test
 
 * `bin/game --play tests/play/full-screen-screens.txt`, press I: the screen fills everything above the portraits, no
-  sky or grass anywhere. Stats, Skills, the spellbook (C) the same. Resize the window wide and narrow: still no world.
+  sky or grass anywhere; the message line sits on the screen's wood. Stats, Skills, the spellbook (C) the same.
+* Resize the window wide and narrow: still no world; the content stays its size, centred, wood around it.
+* Walk to a building's door (the elder's) and press F: its screen fills the view too.
+
+## Done
+
+* `ui::screenArea` (`src/core/ui_layout.h`, tested at 4:3, 16:9, 21:9, tall), `ui::screenGround` (`ui_draw.h`);
+  main skips the 3D view while the character's screen, the spellbook or a building's screen is open.
+* The screens dropped their dim and their own page frame; the travel prompt stays a box over the view.
+* The message line: the bar still draws it, now on the screen's ground (between the content and the bar).
+* Scenarios: `full-screen-screens` (16:9), `-wide` (21:9), `-tall` (4:3), `-building` (shots).

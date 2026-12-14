@@ -65,16 +65,10 @@ void CharacterView::unknownMark(const Rect& r) {
 void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY) {
 	ui::ensureScreenFonts(title_, heading_, body_, small_, 6.f, fontGeneration_);
 	glDisable(GL_DEPTH_TEST);
-	const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, resX, resY);
-	ui::beginCanvas(area);
+	ui::beginCanvas(ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, resX, resY));
 	ui::beginShapes();
-	// The 3D view dims; the party bar and its message line below dimTop stay as they are.
-	const float dimY = area.y + area.h * frame.dimTop;
-	ui::fillRect({area.x, dimY, area.w, area.y + area.h - dimY}, ui::BLACK, ui::BLACK, 0.45f);
+	// On the full screen's ground (ui::screenGround, drawn before the party bar; plan full-screen-screens).
 	const CharacterScreenLayout layout = characterScreen(frame.page);
-	const Rect& page = layout.page;
-	ui::fillRect({page.x + 1.f, page.y - 1.2f, page.w, page.h}, ui::BLACK, ui::BLACK, 0.4f);
-	ui::panel(page, 1.f);
 
 	if (frame.page == CharacterPage::Stats)
 		stats(frame, layout);

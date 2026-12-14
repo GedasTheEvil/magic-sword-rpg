@@ -44,8 +44,14 @@ dark oak panels framed in iron with rivets, dark stained wood fields with light 
 
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen
 (`ui::SPELLBOOK_PAGE`) a 160 x 100 one, above the bar.
+**Full screens** (plan [full-screen-screens](plan/full-screen-screens.feature.md)): the character's screen, the spellbook and a building's screen
+take the whole window above the bar, MM's way: the 3D view is not drawn while one is open, `ui::screenGround` paints a
+panel (frame and rivets at the window's edges and the bar's top) over `ui::screenArea` before the bar, the bar's
+message line goes on it, and the screen's 160 x 100 content draws centred on it at its scale, without a frame of its
+own (wide or tall windows: more ground, never stretched content). Small prompts (the travel prompt, info boxes) stay
+boxes over the view.
 The character's screen (plan [inventory-screen](plan/solved/inventory-screen.feature.md); `src/game/character_view.*`) is
-a 160 x 100 one above the bar too, drawn after it, MM7's layout: the inventory grid left (the skin's `grid.png`, wood-iron's granite setts, a stone a cell; else its field with lines; the item
+a 160 x 100 one on the full screen's ground, drawn after the bar, MM7's layout: the inventory grid left (the skin's `grid.png`, wood-iron's granite setts, a stone a cell; else its field with lines; the item
 pictures `media/textures/inventory/` at their cells; an unidentified item has a small linen box with a red `?` at its
 picture's top right, plan unidentified-items), the buttons under it (tiles: Stats, Skills, Inventory red as the page
 shown, Exit), the paper doll's panel right (MM6's: the rendered room, the portrait's figure, the worn items drawn on

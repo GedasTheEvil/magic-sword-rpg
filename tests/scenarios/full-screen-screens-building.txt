@@ -1,0 +1,15 @@
+# Full screens (plan full-screen-screens): a building's screen (the elder's door, as village-map-elder) fills the
+# window above the party bar too.
+map pagirys
+at 236 270
+face 0
+wait 3
+walk forward 10
+turn left 90
+walk forward 6
+turn right 90
+walk forward 2
+use
+wait 2
+expect screen == building
+shot building

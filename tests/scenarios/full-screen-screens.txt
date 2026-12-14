@@ -1,0 +1,15 @@
+# Full screens (plan full-screen-screens): the character's screen and the spellbook fill the window above the party
+# bar at 16:9, no sky or ground around them; the message line on the screen's ground.
+size 1280x720
+give 4 plate_armour
+character 4
+wait 2
+shot inventory
+click 14 69
+wait 2
+shot stats
+key Escape
+key C
+wait 2
+shot spellbook
+expect screen == spellbook

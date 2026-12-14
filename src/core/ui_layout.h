@@ -141,6 +141,13 @@ constexpr int MESSAGE_FADE_MS = 1000;
 void message(const std::string& text);
 [[nodiscard]] const Toast& messageLine();
 
+// ---- full screens (plan full-screen-screens) ----
+// A screen (the character's, the spellbook, a building's) takes the whole window above the party bar, MM's way: no 3D
+// view around it. Its frame runs to the window's edges and the bar's top; its 160 x 100 content stays centred at its
+// scale, the margins of a wide or tall window its ground. The rect on the 160 x 100 canvas (visibleArea's units) of a
+// resX x resY window.
+[[nodiscard]] Rect screenArea(int resX, int resY);
+
 // ---- the compass (plan party-ui) ----
 // The heading clockwise from north, 0 to 360, of a camera yaw (anticlockwise from north, as Camera's).
 [[nodiscard]] float headingOf(float yawDeg);
@@ -157,7 +164,8 @@ constexpr int COMPASS_TICK_DEG = 15;
 [[nodiscard]] std::string compassLabel(int degrees);
 
 // ---- the spellbook (plan party-ui) ----
-// The screen the spellbook button opens, on the 160 x 100 canvas: a framed page, empty until the magic plan.
+// The screen the spellbook button opens, on the 160 x 100 canvas: its page, empty until the magic plan, on the full
+// screen's ground (screenArea).
 constexpr Rect SPELLBOOK_PAGE = {28.f, 28.f, 104.f, 68.f}; // above the party bar and its message line
 
 } // namespace ui

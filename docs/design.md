@@ -157,7 +157,7 @@ monster is never stood on: it blocks a walk however low it is, a low one is jump
 Decided in a refine (2026-12-11; plan party-ui). The 3D view fills the window; one framed party bar across the bottom:
 four portraits (health and mana bars, the worst condition as the face and an icon, an info box with the numbers on a right-click), the
 selected character (keys 1 to 4 or a click), a message line above it, a compass and a north-up minimap with a party
-arrow in its right end, a spellbook button (key C). The look: dark oak and iron (the user's pick at the play-test, 2026-12-11), with dark stained wood fields and light
+arrow in its right end, a spellbook button (key C). Every screen (the character's, the spellbook, a building's) takes the whole window above the bar, no world around it; only small prompts stay boxes over the view (plan [full-screen-screens](plan/full-screen-screens.feature.md)). The look: dark oak and iron (the user's pick at the play-test, 2026-12-11), with dark stained wood fields and light
 bone text since plan [dark-character-screen](plan/solved/dark-character-screen.feature.md) (the user, 2026-12-13: darker, like
 MM6-8); the inventory grid granite setts, a cut stone a cell (marble was rare in the Baltic lands; granite paved the old
 town streets). Granite, dark wood and iron is the UI's main design (the user, 2026-12-13): buttons are granite blocks,
@@ -170,7 +170,7 @@ diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt f
 health while the character is awake.
 
 The character's screen (plan inventory-screen; rework decided with the user 2026-12-12): a click on the selected character's portrait (or key I) opens it over the whole view, no world around it (MM's way; the user,
-2026-12-14, plan [full-screen-screens](plan/full-screen-screens.feature.draft.opus.md)), the bar stays. MM7's layout: the grid on the left, a tall
+2026-12-14, plan [full-screen-screens](plan/full-screen-screens.feature.md)), the bar stays. MM7's layout: the grid on the left, a tall
 paper doll panel on the right (a rendered room behind the figure), buttons under the grid: Stats, Skills, Inventory,
 Exit. Info shows on a right-click only, MM6-8's way: no hover tooltips; the info box shows while the right button is held and goes on release (user 2026-12-13, plan
 right-click-info). The paper doll is MM6's: no slot wells, a figure per portrait (8, the head matching the face), items drawn on

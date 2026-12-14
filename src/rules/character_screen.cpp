@@ -12,7 +12,8 @@ namespace {
 
 using ui::Rect;
 
-constexpr Rect PAGE = {3.f, 28.f, 154.f, 70.f}; // above the party bar and its message line, as the spellbook's page
+constexpr Rect PAGE =
+	{3.f, 28.f, 154.f, 70.f}; // the content, above the message line, on the screen's ground (screenArea)
 constexpr float PAD = 3.f; // the page's frame to its parts
 constexpr float CELL = 6.2f;
 constexpr float BUTTON_H = 6.2f, BUTTON_GAP = 1.6f;

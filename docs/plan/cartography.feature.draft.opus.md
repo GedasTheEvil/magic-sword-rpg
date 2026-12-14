@@ -11,7 +11,7 @@ like the others (plan knowledge), no skill points.
 
 * A world map screen (key M; a button on the bar if there is room): the regions known so far (one now: Pagirys),
   their links, the party's place; a full screen as plan
-  [full-screen-screens](full-screen-screens.feature.draft.opus.md) makes them.
+  [full-screen-screens](full-screen-screens.feature.md) makes them.
 * Without cartography in the party (`knows(party, cartography)`): the key gives "No one can read a map." on the message line, no
   screen. The minimap and compass stay for everyone (the party's own sense of the place, not a map).
 * The picture: a painted-parchment look rendered from the regions' heights and surfaces (`tools/map/render.py` as

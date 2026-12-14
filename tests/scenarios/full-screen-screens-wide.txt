@@ -1,0 +1,5 @@
+# Full screens (plan full-screen-screens) at 21:9: the screen's ground fills the margins left and right.
+size 2560x1080
+character 1
+wait 2
+shot inventory
