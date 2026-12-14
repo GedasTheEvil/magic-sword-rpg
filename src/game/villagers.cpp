@@ -1,6 +1,7 @@
 #include "villagers.h"
 
 #include "../render/gl/matrix_stack.h"
+#include "../rules/combat.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -71,6 +72,21 @@ int Villagers::pick(const ViewRay& ray) const {
 }
 
 int Villagers::inReach(const PartySpot& party, float yawDeg) const { return walkers_.inReach(party, yawDeg); }
+
+int Villagers::inView(const PartySpot& party, float yawDeg, float& distance) const {
+	return walkers_.inView(party, yawDeg, CombatTuning::SHOT_RANGE, Fight::VIEW_HALF_DEG, &distance);
+}
+
+std::vector<Fight::Joiner> Villagers::leave() {
+	std::vector<Fight::Joiner> out;
+	for (size_t i = 0; i < walkers_.all.size(); i++) {
+		const Walker& w = walkers_.all[i];
+		out.push_back({w.row, static_cast<int>(i), w.x, w.y, w.z, w.yawDeg});
+	}
+	walkers_.all.clear();
+	shown_.clear();
+	return out;
+}
 
 const NpcRow& Villagers::talkTo(int i, const PartySpot& party) {
 	walkers_.talkTo(i, party);

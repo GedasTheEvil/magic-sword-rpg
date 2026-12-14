@@ -75,6 +75,7 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Alive, "alive", false, false, "the living monsters on the map (plan monster-combat)"},
 	FieldDef{Field::Corpses, "corpses", false, false, "the corpses on the map not yet looted"},
 	FieldDef{Field::Hostile, "hostile", false, false, "the monsters chasing or biting the party"},
+	FieldDef{Field::Walkers, "walkers", false, false, "the villagers walking the streets (plan village-walkers)"},
 	FieldDef{Field::Npc, "npc", false, true, "the person talked to (npcs.tsv's id), `none` (plan village-npcs)"},
 	FieldDef{Field::Topic, "topic", false, true, "the topic shown (its id in the talk file), `none`"},
 };

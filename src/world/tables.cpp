@@ -34,9 +34,13 @@ const ClipFiles& clipFiles(ClipSet set) {
 		return COILED_CLIPS;
 	case ClipSet::Floating:
 		return FLOATING_CLIPS;
+	case ClipSet::Villager:
+		return VILLAGER_CLIPS;
 	}
 	return MONSTER_CLIPS;
 }
+
+const char* modelFolder(ClipSet set) { return set == ClipSet::Villager ? "villagers" : "monsters"; }
 
 bool weaponOnly(Effect effect) {
 	return effect == Effect::DamageFire || effect == Effect::DamageAir || effect == Effect::DamageWater ||
@@ -710,8 +714,15 @@ void checkTableFiles(
 ) {
 	MapErrors monsters(tablesDir + "/monsters.tsv");
 	for (const MonsterRow& m : tables.monsters) {
-		needClips(monsters, m.line, mediaDir + "models/monsters/" + m.model, clipFiles(m.clips));
-		needFile(monsters, m.line, "texture", mediaDir + "textures/monsters/" + m.texture + ".png");
+		const std::string folder = modelFolder(m.clips);
+		needClips(
+			monsters,
+			m.line,
+			mediaDir + "models/" + folder + "/" + m.model,
+			clipFiles(m.clips),
+			m.clips == ClipSet::Villager
+		);
+		needFile(monsters, m.line, "texture", mediaDir + "textures/" + folder + "/" + m.texture + ".png");
 	}
 	keep(errors, monsters);
 	MapErrors decor(tablesDir + "/decor.tsv");

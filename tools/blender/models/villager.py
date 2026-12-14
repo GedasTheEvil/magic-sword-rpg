@@ -26,6 +26,9 @@ Clips (the engine plays about 14 frames a second; a loop's key N is key 0, frame
         foot's mid-stance, so the model's box is centred on the body.
   idle  IDLE_FRAMES: the feet planted, the weight shifting slowly from foot to foot, breathing, the head looking
         about.
+  att   ATT_FRAMES (a loop; plan village-walkers: a villager attacked fights back): the left foot forward, the right
+        arm raised up and back, then struck down in front, the body turned and leaning into it.
+  die   DIE_FRAMES (once, the last held: the corpse): staggered back, it falls stiff on its back, the arms thrown out.
 The legs are posed by a two-bone solve (hip, knee forward, ankle) on MPFB's upperleg / lowerleg chains; the foot by
 its pitch, pivoting on the heel or the ball; the toes stay flat on the floor.
 
@@ -61,6 +64,8 @@ TEXTURES = os.path.join(REPO, "media", "textures", "villagers")
 TARGET_VERTS = 2400
 WALK_FRAMES = 14
 IDLE_FRAMES = 32
+ATT_FRAMES = 14
+DIE_FRAMES = 20  # Monsters' DIE_SECONDS at 14 frames a second, less the corpse's held last frame
 STANCE = 0.6  # the share of the cycle a foot stands
 REACH = 0.27  # metres the ankle goes in front of and behind the hip in the stance (at HEIGHT)
 STRIDE = 2 * REACH / STANCE  # metres a cycle carries the body (at HEIGHT)
@@ -396,12 +401,52 @@ def idle_pose(rig, gait, t, basket):
             held=basket and s == "L")
 
 
-def make_clip(rig, gait, name, frames, pose_fn, basket):
+def ease(a, b, t):
+    return pd.smoothstep(a, b, t)
+
+
+def att_pose(rig, gait, t, basket):
+    reset(rig)
+    up = ease(0.0, 0.45, t) * (1 - ease(0.45, 0.62, t))  # 1 with the arm raised
+    down = ease(0.45, 0.62, t) * (1 - ease(0.7, 1.0, t))  # 1 with the blow struck
+    place_root(rig, gait, V((0, 0.01, -0.035)), math.radians(10) * up - math.radians(14) * down)
+    turn_bone(rig, "spine03", (1, 0, 0), -math.radians(6) * up + math.radians(14) * down)
+    turn_bone(rig, "neck01", (1, 0, 0), math.radians(4) * up - math.radians(8) * down)
+    leg(rig, gait, "L", gait.ankle_flat("L", -0.16), 0.0)
+    leg(rig, gait, "R", gait.ankle_flat("R", 0.14), 0.0)
+    swing = math.radians(8) + math.radians(150) * up + math.radians(45) * down
+    arm(rig, "R", swing, math.radians(70) * up)
+    arm(rig, "L", math.radians(20) * (up + down), math.radians(40), held=basket)
+
+
+def die_pose(rig, gait, t, basket):
+    reset(rig)
+    knees = ease(0.0, 0.25, t) * (1 - ease(0.25, 0.5, t))  # the blow: a stagger, the knees give
+    fall = ease(0.15, 0.85, t) ** 1.6  # then on its back, faster as it goes
+    place_root(rig, gait, V((0, 0.04 * knees, -0.05 * knees)), 0.0)
+    if fall <= 0.0:
+        for s in "LR":
+            leg(rig, gait, s, gait.ankle_flat(s, 0.0), 0.0)
+    # the whole body turned back about the heels, lifted by its back's depth as it lands
+    pb = rig.pose.bones["root"]
+    heel = V((0, 0.12, 0))
+    a = -math.radians(90) * fall
+    pb.matrix = (Matrix.Translation(heel + V((0, 0, 0.12 * fall))) @ Matrix.Rotation(a, 4, "X")
+                 @ Matrix.Translation(-heel) @ pb.matrix)
+    doll_body._update()
+    turn_bone(rig, "spine04", (1, 0, 0), -math.radians(12) * (knees + fall * 0.5))
+    turn_bone(rig, "head", (1, 0, 0), -math.radians(20) * fall)
+    for s in "LR":
+        arm(rig, s, math.radians(25) * knees + math.radians(70) * fall, math.radians(25), held=basket and s == "L")
+
+
+def make_clip(rig, gait, name, frames, pose_fn, basket, loop=True):
+    """A loop's key `frames` is its key 0 (frames 0..N-1 exported); a one-shot's last key is its last frame."""
     action = bpy.data.actions.new(name)
     rig.animation_data_create()
     rig.animation_data.action = action
-    for f in range(frames + 1):
-        pose_fn(rig, gait, (f % frames) / frames, basket)
+    for f in range(frames + 1 if loop else frames):
+        pose_fn(rig, gait, (f % frames) / frames if loop else f / (frames - 1), basket)
         key_all(rig, f)
     return action
 
@@ -607,6 +652,8 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     basket = bool(v.get("basket"))
     walk = make_clip(rig, gait, "walk", WALK_FRAMES, walk_pose, basket)
     idle = make_clip(rig, gait, "idle", IDLE_FRAMES, idle_pose, basket)
+    att = make_clip(rig, gait, "att", ATT_FRAMES, att_pose, basket)
+    die = make_clip(rig, gait, "die", DIE_FRAMES, die_pose, basket, loop=False)
     # facing +Y (the game's north), at the person's height
     k = v["height"] / HEIGHT
     rig.rotation_euler = (0, 0, math.pi)
@@ -616,7 +663,8 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     if export:
         import common  # noqa: PLC0415
 
-        clips = [(walk.name, "", WALK_FRAMES), (idle.name, "_idle", IDLE_FRAMES)]
+        clips = [(walk.name, "", WALK_FRAMES), (idle.name, "_idle", IDLE_FRAMES), (att.name, "_att", ATT_FRAMES),
+                 (die.name, "_die", DIE_FRAMES)]
         common.export_glb(low, rig, vid, clips, "villagers", keep=KEEP_BONES)
     return low, rig
 

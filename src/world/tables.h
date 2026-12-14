@@ -43,9 +43,10 @@ enum class ClipSet : std::uint8_t {
 	Entombed,
 	EntombedRanged,
 	Coiled,
-	Floating
+	Floating,
+	Villager
 };
-constexpr std::array<const char*, 11> CLIP_SET_NAMES = {
+constexpr std::array<const char*, 12> CLIP_SET_NAMES = {
 	"monster",
 	"sand_burrower",
 	"ranged",
@@ -56,9 +57,13 @@ constexpr std::array<const char*, 11> CLIP_SET_NAMES = {
 	"entombed",
 	"entombed_ranged",
 	"coiled",
-	"floating"
+	"floating",
+	"villager"
 };
 const ClipFiles& clipFiles(ClipSet set);
+// The folder under media/models/ and media/textures/ a monster's model and texture are in: "villagers" for the
+// villager clip set (plan village-walkers: a villager attacked is a monster), else "monsters".
+const char* modelFolder(ClipSet set);
 
 // The elements a monster resists (a column each, `resist_fire`...); the combat plan gives them meaning.
 enum class Element : std::uint8_t { Fire, Air, Water, Earth };
@@ -89,8 +94,8 @@ struct MonsterRow {
 	std::string id, name;
 	std::string family; // the base tier's id; the others start with it and `_`
 	int tier = 1; // 1 to TIERS; tier 1's id is the family
-	std::string model; // media/models/monsters/<model>.md3 and its clips
-	std::string texture; // media/textures/monsters/<texture>.png; default: the model's
+	std::string model; // media/models/<modelFolder>/<model>.md3 (or .glb) and its clips
+	std::string texture; // media/textures/<modelFolder>/<texture>.png; default: the model's
 	float size = 1.f; // the largest dimension, metres (the model is drawn unit size, then scaled)
 	float facingDeg = 0.f; // turns the model to look forward (anticlockwise from above)
 	ClipSet clips = ClipSet::Monster;
@@ -331,7 +336,7 @@ struct BuildingRow {
 struct NpcRow {
 	std::string id, name; // name: "Vaidotas"
 	std::string role; // what they are, under the name: "the elder"
-	std::string info; // the right-click's text: who they are
+	std::string info; // who they are: a right-click on their talk portrait
 	std::string portrait; // media/textures/npcs/<portrait>.png; default: the id
 	std::string building; // a buildings.tsv row; empty: a walker
 	std::string talk; // content/talk/<talk>.txt (talk.h); default: the id

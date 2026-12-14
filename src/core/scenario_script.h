@@ -81,6 +81,7 @@ enum class Field : std::uint8_t {
 	Alive,
 	Corpses,
 	Hostile,
+	Walkers,
 	Npc,
 	Topic,
 };

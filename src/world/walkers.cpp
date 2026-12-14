@@ -158,10 +158,14 @@ void Walkers::talkTo(int i, const PartySpot& party) {
 }
 
 int Walkers::inReach(const PartySpot& party, float yawDeg) const {
+	return inView(party, yawDeg, TALK_REACH, TALK_HALF_DEG, nullptr);
+}
+
+int Walkers::inView(const PartySpot& party, float yawDeg, float reach, float halfDeg, float* distanceOut) const {
 	const float lookX = -std::sin(yawDeg * DEG), lookZ = -std::cos(yawDeg * DEG);
-	const float coneCos = std::cos(TALK_HALF_DEG * DEG);
+	const float coneCos = std::cos(halfDeg * DEG);
 	int best = -1;
-	float bestDistance = TALK_REACH;
+	float bestDistance = reach;
 	for (size_t i = 0; i < all.size(); i++) {
 		const Walker& w = all[i];
 		const float dx = w.x - party.x, dz = w.z - party.z, centre = std::hypot(dx, dz);
@@ -173,6 +177,8 @@ int Walkers::inReach(const PartySpot& party, float yawDeg) const {
 		best = static_cast<int>(i);
 		bestDistance = distance;
 	}
+	if (distanceOut != nullptr)
+		*distanceOut = bestDistance;
 	return best;
 }
 

@@ -283,3 +283,24 @@ TEST_CASE("fast-loading: the walk grid by obstacle equals the cell-by-cell loop 
 TEST_CASE("fast-loading: the walk grid by obstacle equals the cell-by-cell loop on pagirys") {
 	checkGridMatchesBruteForce(CONTENT_DIR "maps/pagirys");
 }
+
+TEST_CASE("village-walkers: a villager joins the fight hostile, on the party at once, its key kept") {
+	World w({ratRow("rat", Temper::Peaceful)}, {{"rat", 60.f, 60.f}});
+	MonsterRow villager = ratRow("villager:linas", Temper::Peaceful);
+	villager.family = "villager";
+	Monster m;
+	m.row = &villager;
+	m.key = 1000000 + 3;
+	m.x = m.homeX = 70.f;
+	m.z = m.homeZ = 70.f;
+	m.health = villager.hp;
+	const int i = w.monsters.join(m);
+	REQUIRE(i == 1);
+	const Monster& joined = w.monsters.all[1];
+	CHECK(joined.hostile); // whatever its row's temper
+	CHECK(joined.state == MonsterState::Chase);
+	CHECK(joined.key == 1000003);
+	const PartySpot party = partyAt(70.f, 76.f);
+	CHECK(bites(w.run(party, 6.f)) >= 1); // it comes and bites
+	CHECK_FALSE(w.monsters.all[0].hostile); // the rat is not its kind
+}

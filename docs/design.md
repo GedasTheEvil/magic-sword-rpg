@@ -153,8 +153,11 @@ does nothing without a ranged weapon. Monster ranged attacks and magic: their ow
 that sees it (within its sight) hostile (common rats). `territorial` attacks once the party comes within its reach (it
 leaves a party that keeps away alone). `hostile` rushes the party once it notices it. **Nerve** (`nerve` column):
 `reckless` fights to the death, `wary` flees below 25 % health, `coward` below 50 %; a fleeing monster runs until it
-loses the party, then wanders. Villagers are peaceful; attacking one turns the whole village (its `group`) hostile
-(the villager plans implement it).
+loses the party, then wanders. **Whatever walks outside can be killed, no exceptions** (user 2026-12-14): the
+villagers too. Attacking one (Q with a villager the nearest in view) turns all the region's walkers into monsters
+(monsters.tsv's `villager` row with each one's name, model and size), all hostile; the map remembers it for the
+session (they come back hostile), their corpses as any monster's. A villager is a monster: its right-click shows
+the monster info (plan monster-info), no tooltip of its own.
 
 **Monster behaviour:** it wanders near its place (a radius, 0 stays), notices the party within its `sight` (metres, line
 of sight) or when hit (monsters near it join), chases over the walkable grid (water and steep slopes block), attacks in
@@ -479,8 +482,9 @@ clip. Each walks to a random point within its radius of its place (or along its 
 the walkable grid (the monsters': no deep water, no steep slope, round the houses), stands 4 to 8 s, walks again. The
 party or another walker within 0.6 m in front of it stops it; after 3 s waiting it gives up that goal. It blocks the
 party (a box, never stood on). Space or F within 2.5 m (and 60 degrees of the look), or a click on one in reach, opens
-its talk box over the view (its portrait, name, greeting, topics); it turns to the party. Not yet: day and night
-(plan time-of-day), walkers in a fight or fleeing monsters, hiring; attacking them does nothing.
+its talk box over the view (its portrait, name, greeting, topics); it turns to the party. Attacked, they all turn
+monster (Combat, Monsters' temper); clips `att` and `die` for it. Not yet: day and night (plan time-of-day), walkers
+fleeing monsters, hiring.
 
 ## Open questions
 

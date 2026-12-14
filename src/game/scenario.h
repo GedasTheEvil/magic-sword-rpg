@@ -62,6 +62,7 @@ struct View {
 	std::string screen; // create, game, character, spellbook, building, talk, travel
 	std::string map;
 	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
+	int walkers = 0; // the villagers walking its streets (plan village-walkers)
 	std::string npc = "none", topic = "none"; // who is talked to and the topic shown (plan village-npcs)
 };
 

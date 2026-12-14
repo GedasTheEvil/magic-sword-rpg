@@ -178,8 +178,14 @@ inline const ClipFiles FLOATING_CLIPS = {
 	{ModelState::Rise, "_rise", true, false}
 };
 // Villagers walking a region (plan village-walkers; tools/blender/models/villager.py): the skinned <name>.glb (plan
-// skeletal-models), its clip "base" the walk, the reference, and "idle", standing (both loop).
-inline const ClipFiles VILLAGER_CLIPS = {{ModelState::Move, "", true, true}, {ModelState::Idle, "_idle", true, true}};
+// skeletal-models), its clip "base" the walk, the reference, "idle", standing, and the fight's "att" and "die" (a
+// villager attacked turns monster; die once).
+inline const ClipFiles VILLAGER_CLIPS = {
+	{ModelState::Move, "", true, true},
+	{ModelState::Idle, "_idle", true, true},
+	{ModelState::Attack, "_att", true, true},
+	{ModelState::Die, "_die", true, false}
+};
 // The player: <name>.md3 idle (standing), _walk, _die, optional _jump, _climb and the crouch's _crouch (still),
 // _crouch_walk and _crouch_down (standing to crouched), the drag's _drag (still), _drag_pull, _drag_push and _drag_down
 // (standing to bent over). No attack clip (the weapon swings).

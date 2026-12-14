@@ -116,6 +116,9 @@ class Monsters {
 	// A blow of `damage` on monster i: its health down, the hurt flash; it and those near that see it turn on the party
 	// (a peaceful one's kind turns hostile). True when it died.
 	bool hit(const Region& region, int i, int damage);
+	// Monster m joins the fight hostile, on the party at once (a villager attacked, plan village-walkers); its key as
+	// given. Returns its index.
+	int join(Monster m);
 	// Kills monster i at once (the death clip, then its corpse).
 	void kill(int i);
 	// Whether monster i sees the point (fromY: its eye) over the ground, within its sight.

@@ -59,6 +59,9 @@ class Walkers {
 	void talkTo(int i, const PartySpot& party);
 	// The walker nearest the party within TALK_REACH of its body, within TALK_HALF_DEG of yawDeg; -1: none.
 	[[nodiscard]] int inReach(const PartySpot& party, float yawDeg) const;
+	// The walker nearest the party within `reach` metres of its body, its middle within halfDeg of yawDeg (Q's target,
+	// plan village-walkers); -1: none. Its distance to `distance`.
+	[[nodiscard]] int inView(const PartySpot& party, float yawDeg, float reach, float halfDeg, float* distance) const;
 	// Their boxes, for the party's movement (they block it, as monsters).
 	void addObstacles(std::vector<Obstacle>& out) const;
 

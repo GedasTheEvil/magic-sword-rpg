@@ -196,3 +196,13 @@ TEST_CASE("village-walkers: they block the party: a box each, never stood on") {
 	CHECK(boxes[0].box.height == doctest::Approx(1.7f));
 	CHECK_FALSE(boxes[0].floor);
 }
+
+TEST_CASE("village-walkers: Q's target: the nearest walker in view, within the reach given, its distance") {
+	World w({{"linas", 40.f, 40.f, 0.f, {}, 1}, {"butrimas", 40.f, 30.f, 0.f, {}, 1}});
+	const PartySpot party = partyAt(40.f, 50.f); // south of both
+	float distance = 0.f;
+	CHECK(w.walkers.inView(party, 0.f, 30.f, 35.f, &distance) == 0); // the nearer one
+	CHECK(distance == doctest::Approx(10.f - WalkerTuning::RADIUS - BodyTuning::RADIUS));
+	CHECK(w.walkers.inView(party, 180.f, 30.f, 35.f, &distance) == -1); // looking away
+	CHECK(w.walkers.inView(party, 0.f, 5.f, 35.f, &distance) == -1); // out of reach
+}

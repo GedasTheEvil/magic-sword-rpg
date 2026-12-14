@@ -35,7 +35,11 @@ files for the people outside.
   portrait, name, greeting, their topics. Generic villagers can share a pool of random lines (local news, weather,
   the rats, the bats); a named one has their own topics.
 * A few walkers (proposal 4 to 6): a child, a farmer, an old man, a woman with a basket; names Lithuanian in sound.
-* Right-click info on a walker: who they are.
+* Right-click info on a walker: none (round 1): a villager is a monster, plan monster-info shows it.
+* Attacked (round 1, design.md Combat: whatever walks outside can be killed): Q with a walker the nearest in view
+  turns all the region's walkers into monsters (monsters.tsv `villager` with each one's name, model, size), hostile,
+  remembered per map for the session; clips `att` and `die`. Tests: monsters_test (join), walkers_test (Q's target),
+  scenario `village-walkers-attack`.
 * Unit tests: the placement parse, the wander rule (stays in its area, on walkable ground), the reach check for
   talking.
 * Not here: day and night schedules (plan time-of-day can add: home at night), walkers in combat or fleeing monsters
@@ -49,3 +53,13 @@ files for the people outside.
   walks through a house, into water or through the party (stand in one's way: they wait).
 * F (or Space, or a click) at a walker in reach: the talk box with their face, name and words; they turn to the party.
 * The farmer goes west along the road to his fields and back; Mingailė (with a basket) east towards the grove.
+* Round 1: right-click on a walker: no tooltip (it looks around). Q at a walker: every walker turns on the party and
+  fights (arm raised, struck down); killed, one falls on its back and lies as a corpse (Space loots it). Leave the
+  village and come back: they are still hostile, the dead still lie.
+
+## Play-test feedback
+
+### Round 1 (2026-12-14)
+
+- [x] villagers can not be attacked, and they must be: attacking one turns all of them hostile (design rule: whatever walks outside can be killed, no exceptions)
+- [x] the right-click tooltip on a villager must go (a later plan shows the monster info screen for every monster, villagers too)

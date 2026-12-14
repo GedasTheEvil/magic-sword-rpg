@@ -13,7 +13,6 @@
 
 namespace {
 
-constexpr float VIEW_HALF_DEG = 35.f; // Q's target: the closest monster within this of the way the party looks
 constexpr float ARROW_SPEED = 40.f; // metres a second
 constexpr float ARROW_LENGTH = 0.8f; // metres
 constexpr float MISS_SPREAD = 0.15f; // a missing shot flies this far off (a share of the way), sideways and up
@@ -80,35 +79,9 @@ void Fight::enter(
 	gone_.clear();
 	if (region_ == nullptr)
 		return;
-	for (const PlacedMonster& p : region_->text.monsters) {
-		const MonsterRow* row = tables.monster(p.id);
-		if (row == nullptr || looks_.contains(row->id))
-			continue;
-		auto look = std::make_unique<Look>();
-		const std::string name = "monsters/" + row->model;
-		const std::string shapeKey = name + "#" + std::to_string(static_cast<int>(row->clips));
-		std::shared_ptr<Shape>& shape = shapes_[shapeKey];
-		if (!shape) {
-			shape = std::make_shared<Shape>();
-			ClipMeshes meshes;
-			if (!LoadClips(name.c_str(), clipFiles(row->clips), shape->info, &meshes)) {
-				shapes_.erase(shapeKey);
-				errors.push_back("no model media/models/" + name + ".md3");
-				continue;
-			}
-			MakeClipModels(shape->info, std::move(meshes), shape->clips);
-		}
-		look->shape = shape;
-		look->texture.LoadPNG((MEDIA_DIR "textures/monsters/" + row->texture + ".png").c_str());
-		if (sound_) {
-			const std::string sounds = MEDIA_DIR "sounds/monsters/" + row->model;
-			if (std::filesystem::exists(sounds + "_att.wav"))
-				look->bite.Load((sounds + "_att.wav").c_str());
-			if (std::filesystem::exists(sounds + "_die.wav"))
-				look->die.Load((sounds + "_die.wav").c_str());
-		}
-		looks_[row->id] = std::move(look);
-	}
+	for (const PlacedMonster& p : region_->text.monsters)
+		if (const MonsterRow* row = tables.monster(p.id); row != nullptr)
+			lookFor(*row, errors);
 	if (!arrow_) {
 		arrow_ = std::make_unique<AnimatedModel>();
 		if (arrow_->Load(MEDIA_DIR "models/items/arrow.md3") != 0) {
@@ -120,24 +93,60 @@ void Fight::enter(
 			arrow_.reset();
 	}
 	place(tables, decor);
-	// The kills remembered: their corpses where they fell, the looted ones gone (MM6's way).
-	if (const auto it = memory_.find(map_); it != memory_.end())
-		for (const auto& [key, dead] : it->second.dead) {
-			if (key < 0 || static_cast<size_t>(key) >= monsters_.all.size())
-				continue;
-			Monster& m = monsters_.all[static_cast<size_t>(key)];
-			monsters_.kill(key);
-			m.timer = 0.f;
-			m.x = dead.x;
-			m.y = dead.y;
-			m.z = dead.z;
-			m.yawDeg = dead.yawDeg;
-			gone_[static_cast<size_t>(key)] = dead.looted;
-			Shown& s = shown_[static_cast<size_t>(key)];
-			s.state = ModelState::Die;
-			const ModelState die = s.look->shape->info.Shown(ModelState::Die);
-			s.playback[static_cast<size_t>(die)].frame = static_cast<float>(s.look->shape->info.Clip(die).frames - 1);
+	for (size_t i = 0; i < monsters_.all.size(); i++)
+		restore(i);
+}
+
+Fight::Look* Fight::lookFor(const MonsterRow& row, std::vector<std::string>& errors) {
+	if (const auto it = looks_.find(row.id); it != looks_.end())
+		return it->second.get();
+	auto look = std::make_unique<Look>();
+	const std::string folder = modelFolder(row.clips);
+	const std::string name = folder + "/" + row.model;
+	const std::string shapeKey = name + "#" + std::to_string(static_cast<int>(row.clips));
+	std::shared_ptr<Shape>& shape = shapes_[shapeKey];
+	if (!shape) {
+		shape = std::make_shared<Shape>();
+		ClipMeshes meshes;
+		if (!LoadClips(name.c_str(), clipFiles(row.clips), shape->info, &meshes)) {
+			shapes_.erase(shapeKey);
+			errors.push_back("no model media/models/" + name);
+			return nullptr;
 		}
+		MakeClipModels(shape->info, std::move(meshes), shape->clips);
+	}
+	look->shape = shape;
+	look->texture.LoadPNG((MEDIA_DIR "textures/" + folder + "/" + row.texture + ".png").c_str());
+	if (sound_) {
+		const std::string sounds = MEDIA_DIR "sounds/monsters/" + row.model;
+		if (std::filesystem::exists(sounds + "_att.wav"))
+			look->bite.Load((sounds + "_att.wav").c_str());
+		if (std::filesystem::exists(sounds + "_die.wav"))
+			look->die.Load((sounds + "_die.wav").c_str());
+	}
+	return (looks_[row.id] = std::move(look)).get();
+}
+
+void Fight::restore(size_t i) {
+	const auto it = memory_.find(map_);
+	if (it == memory_.end())
+		return;
+	Monster& m = monsters_.all[i];
+	const auto dead = it->second.dead.find(m.key);
+	if (dead == it->second.dead.end() || shown_[i].look == nullptr)
+		return;
+	// The kills remembered: their corpses where they fell, the looted ones gone (MM6's way).
+	monsters_.kill(static_cast<int>(i));
+	m.timer = 0.f;
+	m.x = dead->second.x;
+	m.y = dead->second.y;
+	m.z = dead->second.z;
+	m.yawDeg = dead->second.yawDeg;
+	gone_[i] = dead->second.looted;
+	Shown& s = shown_[i];
+	s.state = ModelState::Die;
+	const ModelState die = s.look->shape->info.Shown(ModelState::Die);
+	s.playback[static_cast<size_t>(die)].frame = static_cast<float>(s.look->shape->info.Clip(die).frames - 1);
 }
 
 void Fight::place(const Tables& tables, const std::vector<Obstacle>& decor) {
@@ -145,21 +154,79 @@ void Fight::place(const Tables& tables, const std::vector<Obstacle>& decor) {
 	monsters_ = Monsters(*region_, tables, decor, seed);
 	shown_.assign(monsters_.all.size(), {});
 	gone_.assign(monsters_.all.size(), false);
-	for (size_t i = 0; i < monsters_.all.size(); i++) {
-		Monster& m = monsters_.all[i];
-		const auto it = looks_.find(m.row->id);
-		if (it == looks_.end()) {
-			gone_[i] = true; // no model: an error at enter
-			m.state = MonsterState::Dead;
-			continue;
-		}
-		Shown& s = shown_[i];
-		s.look = it->second.get();
-		s.playback = s.look->shape->info.SpawnPlayback(rng_);
-		const ModelInfo& info = s.look->shape->info;
-		m.radius = (info.halfX + info.halfZ) / 2.f * m.row->size;
-		m.recovery = monsterRecovery(*m.row);
+	for (size_t i = 0; i < monsters_.all.size(); i++)
+		setUp(i);
+}
+
+void Fight::setUp(size_t i) {
+	Monster& m = monsters_.all[i];
+	const auto it = looks_.find(m.row->id);
+	if (it == looks_.end()) {
+		gone_[i] = true; // no model: an error at enter
+		m.state = MonsterState::Dead;
+		return;
 	}
+	Shown& s = shown_[i];
+	s.look = it->second.get();
+	s.playback = s.look->shape->info.SpawnPlayback(rng_);
+	const ModelInfo& info = s.look->shape->info;
+	m.radius = (info.halfX + info.halfZ) / 2.f * m.row->size;
+	m.recovery = monsterRecovery(*m.row);
+}
+
+int Fight::join(const Tables& tables, const std::vector<Joiner>& walkers, int first) {
+	if (region_ == nullptr || walkers.empty())
+		return -1;
+	memory_[map_].provoked = true;
+	const MonsterRow* base = tables.monster("villager");
+	if (base == nullptr) {
+		LOG_ERROR("fight", "monsters.tsv has no villager row: the villagers cannot fight");
+		return -1;
+	}
+	int firstMonster = -1;
+	for (const Joiner& j : walkers) {
+		MonsterRow& row = people_[j.npc->id];
+		row = *base;
+		row.id = "villager:" + j.npc->id;
+		row.name = j.npc->name;
+		row.model = j.npc->model;
+		row.texture = j.npc->texture;
+		row.size = j.npc->size;
+		row.facingDeg = j.npc->facingDeg;
+		std::vector<std::string> errors;
+		lookFor(row, errors);
+		for (const std::string& e : errors)
+			LOG_ERROR("fight", e);
+		Monster m;
+		m.row = &row;
+		m.key = VILLAGER_KEY + j.walker;
+		m.x = m.homeX = j.x;
+		m.y = j.y;
+		m.z = m.homeZ = j.z;
+		m.yawDeg = j.yawDeg;
+		m.health = row.hp;
+		const int i = monsters_.join(m);
+		shown_.emplace_back();
+		gone_.push_back(false);
+		setUp(static_cast<size_t>(i));
+		restore(static_cast<size_t>(i));
+		if (j.walker == first)
+			firstMonster = i;
+	}
+	return firstMonster;
+}
+
+bool Fight::provoked() const {
+	const auto it = memory_.find(map_);
+	return it != memory_.end() && it->second.provoked;
+}
+
+float Fight::targetDistance(const FightParty& p) const {
+	if (region_ == nullptr)
+		return std::numeric_limits<float>::infinity();
+	const PartySpot party = spot(p);
+	const int i = monsters_.nearestInView(*region_, party, p.yawDeg, VIEW_HALF_DEG, CombatTuning::SHOT_RANGE);
+	return i < 0 ? std::numeric_limits<float>::infinity() : monsters_.distanceTo(party, i);
 }
 
 void Fight::remember() {
@@ -225,8 +292,9 @@ void Fight::bite(const FightParty& p, int i) {
 	}
 	const int damage = std::max(0, rollDice(m.row->damage, rng_));
 	loseHealth(c, damage);
-	ui::message(std::format("{} bites {} for {}", m.row->name, c.name, damage));
-	LOG_INFO("fight", std::format("{} bites {} for {}: health {}", m.row->name, c.name, damage, c.health));
+	const char* verb = m.row->clips == ClipSet::Villager ? "hits" : "bites"; // a person strikes
+	ui::message(std::format("{} {} {} for {}", m.row->name, verb, c.name, damage));
+	LOG_INFO("fight", std::format("{} {} {} for {}: health {}", m.row->name, verb, c.name, damage, c.health));
 	if (::partyDown(*p.partyTables, party))
 		down_ = true;
 }

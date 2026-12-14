@@ -170,6 +170,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `alive` | the living monsters on the map (plan monster-combat) |
 | `corpses` | the corpses on the map not yet looted |
 | `hostile` | the monsters chasing or biting the party |
+| `walkers` | the villagers walking the streets; 0 once attacked (they turn monster, plan village-walkers) |
 | `npc` | text: the person talked to (npcs.tsv's id; plans village-npcs, village-walkers), `none` |
 | `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting |
 

@@ -292,6 +292,12 @@ bool Monsters::hit(const Region& region, int i, int damage) {
 	return !m.alive();
 }
 
+int Monsters::join(Monster m) {
+	turnOn(m);
+	all.push_back(std::move(m));
+	return static_cast<int>(all.size()) - 1;
+}
+
 void Monsters::kill(int i) {
 	Monster& m = all[static_cast<size_t>(i)];
 	m.health = std::min(m.health, 0);

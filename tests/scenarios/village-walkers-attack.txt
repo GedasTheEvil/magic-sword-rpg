@@ -1,0 +1,16 @@
+# Plan village-walkers: whatever walks outside can be killed. Q on old Butrimas by the well: every walker turns
+# monster and hostile; he fights back, a kill leaves his corpse. Short: the village draws slowly headless.
+map pagirys
+at 222 289
+face 180
+wait 10
+expect walkers > 0
+key Q
+wait 30
+expect walkers == 0
+expect hostile >= 1
+shot fight
+key K
+wait 100
+expect corpses >= 1
+shot corpse

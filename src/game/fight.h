@@ -41,6 +41,15 @@ struct ViewRay {
 class Fight {
   public:
 	static constexpr float LOOT_REACH = 3.f; // metres from the party to a corpse's edge
+	static constexpr float VIEW_HALF_DEG = 35.f; // Q's target: the closest monster within this of the way it looks
+	// A villager turned monster (plan village-walkers): its key this plus its index among the region's walkers.
+	static constexpr int VILLAGER_KEY = 1000000;
+	// A walker of the region that joins the fight (Villagers::leave).
+	struct Joiner {
+		const NpcRow* npc = nullptr;
+		int walker = 0; // its index among the region's walkers
+		float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
+	};
 	explicit Fight(bool sound, std::uint64_t seed);
 	Fight(const Fight&) = delete;
 	Fight& operator=(const Fight&) = delete;
@@ -57,6 +66,15 @@ class Fight {
 		const std::string& map,
 		std::vector<std::string>& errors
 	);
+	// The walkers join the fight where they stand, all hostile (plan village-walkers, design.md Combat: whatever walks
+	// outside can be killed): each a monster of the monsters.tsv `villager` row with its own name, model, texture and
+	// size, its kill remembered as the monsters'. The map remembers it for the session (provoked: they join at once
+	// when the party comes back). Returns walker `first`'s monster (-1: none).
+	int join(const Tables& tables, const std::vector<Joiner>& walkers, int first);
+	// The map's villagers were attacked (this session): they are monsters.
+	[[nodiscard]] bool provoked() const;
+	// Metres to the edge of the monster Q attacks (attack's target -1); infinity: none.
+	[[nodiscard]] float targetDistance(const FightParty& p) const;
 	// The map's monsters placed anew, its kills forgotten (the debug key, the scenario's `respawn`).
 	void respawn(const Tables& tables, const std::vector<Obstacle>& decor);
 
@@ -119,10 +137,15 @@ class Fight {
 			bool looted = false;
 		};
 		std::map<int, Dead> dead;
+		bool provoked = false; // its villagers attacked: they are monsters
 	};
 
 	void show(size_t i) const; // monster i posed and shown where it stands
 	void place(const Tables& tables, const std::vector<Obstacle>& decor);
+	// Row's clips, texture and sounds, loaded once (an error to `errors`: null).
+	Look* lookFor(const MonsterRow& row, std::vector<std::string>& errors);
+	void setUp(size_t i); // monster i shown with its look, its radius and recovery set; no look: gone
+	void restore(size_t i); // monster i as the map remembers it: its corpse where it fell, or gone (looted)
 	void remember();
 	void died(const FightParty& p, int i);
 	void bite(const FightParty& p, int i);
@@ -139,6 +162,7 @@ class Fight {
 	std::map<std::string, std::shared_ptr<Shape>> shapes_; // by model and clip set
 	std::map<std::string, std::unique_ptr<Look>> looks_; // by row id
 	std::map<std::string, Memory> memory_; // by map name
+	std::map<std::string, MonsterRow> people_; // the villagers' rows, by npc id (plan village-walkers)
 	std::vector<Missile> missiles_;
 	std::array<float, PARTY_SIZE> ready_{}; // seconds each still recovers
 	std::array<float, PARTY_SIZE> recovery_{}; // its last recovery's length

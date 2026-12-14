@@ -1245,6 +1245,8 @@ int main(int argc, char* argv[]) {
 			outdoors != nullptr ? outdoors->obstacles : NO_DECOR,
 			errors
 		);
+		if (fight->provoked()) // plan village-walkers: attacked once, the villagers stay monsters
+			fight->join(tables, villagers->leave(), -1);
 	};
 	{
 		const LoadPhase phase("Fight::enter");
@@ -1336,19 +1338,6 @@ int main(int argc, char* argv[]) {
 		else if (indoors != nullptr)
 			UseMover(*indoors, tables, party, cam);
 	};
-	// The walker under a window point (plan village-walkers); -1: none.
-	auto pointedWalker = [&](float mx, float my) {
-		int ww = 1, wh = 1;
-		SDL_GetWindowSize(window.window, &ww, &wh);
-		const float aspect = static_cast<float>(ww) / static_cast<float>(std::max(wh, 1));
-		return villagers->pick(RayThrough(
-			cam,
-			2.f * mx / static_cast<float>(std::max(ww, 1)) - 1.f,
-			1.f - 2.f * my / static_cast<float>(std::max(wh, 1)),
-			aspect
-		));
-	};
-	int infoWalker = -1; // the walker whose info box the right button holds
 	// A click on the view (plan monster-combat): a monster under it attacked, a corpse looted, else the use key's.
 	auto clickView = [&](float mx, float my) {
 		int ww = 1, wh = 1;
@@ -1403,6 +1392,7 @@ int main(int argc, char* argv[]) {
 			fight->corpses(),
 			fight->hostile()
 		};
+		view.walkers = villagers->count();
 		if (const NpcRow* person = links->person()) {
 			view.npc = person->id;
 			if (const std::string topic = links->topic(); !topic.empty())
@@ -1429,9 +1419,16 @@ int main(int argc, char* argv[]) {
 			} else if (keyDown && !spellbook && screen < 0 &&
 					   (event.key.scancode == SDL_SCANCODE_SPACE || event.key.scancode == SDL_SCANCODE_F))
 				use(); // F talks too (plans village-npcs, village-walkers)
-			else if (keyDown && !spellbook && screen < 0 && downFor < 0.f && event.key.scancode == SDL_SCANCODE_Q)
-				fight->attack(fightParty(), selected, -1, GameClock::now()); // plan monster-combat
-			else if (keyDown && !spellbook && screen < 0 && event.key.scancode == SDL_SCANCODE_K)
+			else if (keyDown && !spellbook && screen < 0 && downFor < 0.f && event.key.scancode == SDL_SCANCODE_Q) {
+				// plan monster-combat; a villager nearer than any monster in view (plan village-walkers): the
+				// villagers all turn monster (whatever walks outside can be killed) and it is attacked
+				int target = -1;
+				float distance = 0.f;
+				if (const int walker = villagers->inView(partySpot(), cam.yawDeg, distance);
+					walker >= 0 && distance < fight->targetDistance(fightParty()))
+					target = fight->join(tables, villagers->leave(), walker);
+				fight->attack(fightParty(), selected, target, GameClock::now());
+			} else if (keyDown && !spellbook && screen < 0 && event.key.scancode == SDL_SCANCODE_K)
 				fight->killNearest(fightParty()); // debug keys (plan monster-combat): kill the nearest...
 			else if (keyDown && !spellbook && screen < 0 && event.key.scancode == SDL_SCANCODE_F5) {
 				fight->respawn(
@@ -1563,15 +1560,11 @@ int main(int argc, char* argv[]) {
 				const ui::PartyBarLayout layout = barLayout();
 				if (screen >= 0 || spellbook || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y))
 					ui::holdInfo();
-				else if (const int walker = pointedWalker(event.button.x, event.button.y); walker >= 0) {
-					infoWalker = walker; // plan village-walkers: who they are
-					ui::holdInfo();
-				} else
+				else
 					looking = SDL_SetWindowRelativeMouseMode(window.window, true);
 			} else if (!cam.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
 					   event.button.button == SDL_BUTTON_RIGHT) {
 				ui::releaseInfo();
-				infoWalker = -1;
 				if (looking)
 					SDL_SetWindowRelativeMouseMode(window.window, false);
 				looking = false;
@@ -1734,12 +1727,6 @@ int main(int argc, char* argv[]) {
 		if (!cam.freeLook && !looking) {
 			hudFrame.pointer = true;
 			barPoint(mx, my, hudFrame.pointerX, hudFrame.pointerY);
-		}
-		if (infoWalker >= 0 && infoWalker < villagers->count() &&
-			ui::infoHeld()) { // its box at the pointer, drawn by the bar's drawInfo
-			float x = 0.f, y = 0.f;
-			barPoint(mx, my, x, y);
-			ui::info({x, y, 0.5f, 0.5f}, villagers->walker(infoWalker).row->info);
 		}
 		hud->draw(hudFrame, w, h, now);
 		if (screen >= 0) {

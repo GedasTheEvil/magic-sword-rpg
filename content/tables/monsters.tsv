@@ -1,6 +1,7 @@
 # Monsters (plan data-tables, design.md Monsters): one row per tier, MM's families of three. A family's tier 1 id is
 # the family's name; the others the family, _ and a descriptor. Ids stay fixed (maps name them), names may change.
-# model: media/models/monsters/<model>.md3 and its clips (clips: the clip list, model_info.h); texture: default the
+# model: media/models/monsters/<model>.md3 and its clips (clips: the clip list, model_info.h; `villager`: the .glb in
+# media/models/villagers/, the texture in media/textures/villagers/); texture: default the
 # model's; size: the largest dimension in metres; facing: degrees that turn the model to look forward; speed: metres a
 # second; resist_*: 0 to 200 (200 immune); box: what blocks the party while it lives, as decor.tsv's (metres at its
 # size; empty: the box round the model). Combat numbers: first MM-like guesses, tuned with the combat plan.
@@ -35,3 +36,4 @@ mimic	Mimic chest	mimic	1	mimic		1		ambush	35	10	14	2d6	2	120					territorial	re
 mimic_cursed	Cursed mimic chest	mimic	2	mimic_cursed		1.2		ambush_hop	60	14	20	3d6	2.5	250					territorial	reckless	3	1.6	8d10
 mimic_jar	Mimic jar	mimic_jar	1	mimic_jar		0.8		ambush	20	8	10	1d8	2	70				10	territorial	reckless	2	1.2	3d10
 ushabti	Clay figure	ushabti	1	ushabti		0.9		floating	25	12	10	1d8	2	60	30			20	hostile	reckless	12	1.2	2d10		3
+villager	Villager	villager	1	villager		1.75		villager	12	1	3	1d4	2.5	15					hostile	wary	15	1.5	1d10		0
