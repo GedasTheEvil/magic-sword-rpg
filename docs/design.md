@@ -161,8 +161,9 @@ of sight) or when hit (monsters near it join), chases over the walkable grid (wa
 reach on its own recovery, goes home after losing the party for about 10 s. It hits a random conscious character (no
 rows). Bats fly: swoop to bite, rise again.
 
-**Death:** a dead monster plays its death clip, lies as a corpse (blocking nothing) and fades after about 2 minutes or
-when the map is left; a click on it takes its gold (a `gold` dice column; items come with the loot plan). Its `xp` is
+**Death:** a dead monster plays its death clip, lies as a corpse (blocking nothing) until it is
+looted, MM6's way: it stays when the party leaves the map and comes back (the user, 2026-12-14); a click on it takes
+its gold and removes it (a `gold` dice column; items come with the loot plan). Its `xp` is
 split evenly among the characters able to act: unconscious, dead, stoned or paralysed ones get none. Killed monsters
 stay dead for the session; regions refill with time (time-of-day, open question 2). A character at 0 health or below
 is unconscious, at minus endurance or below dead; monsters still hit the unconscious, not the dead. The whole party

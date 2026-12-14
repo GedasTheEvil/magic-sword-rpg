@@ -37,8 +37,9 @@ Later, their own plans: monster ranged attacks, magic, loot items, healing and r
   melee, else a shot (a visible missile from `media/models/items/`, about 30 m, can miss), else nothing. Recovering
   portraits grey; the acting one flashes.
 * Monsters attack a random conscious character in reach; damage, the hurt face; unconscious and dead per the rules.
-* Death: death clip, corpse blocks nothing, fades after about 2 minutes or on leaving the map; a click takes its gold
-  into the purse; kills remembered for the session. The whole party down: fade out, wake at the first village (the
+* Death: death clip, corpse blocks nothing and stays until looted (MM6's: also after leaving the
+  map and coming back); a click takes its gold into the purse and removes it; kills and corpses remembered per map
+  for the session. The whole party down: fade out, wake at the first village (the
   map's start or a named spot) with 1 health each, the dead too, half the gold lost.
 * Message line: hits, misses, damage, deaths, gold, experience. Sounds: dungeon-crawl's monster sounds; a swing and a
   hit sound for the party (from what exists).
