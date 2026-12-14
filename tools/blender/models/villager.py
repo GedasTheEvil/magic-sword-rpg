@@ -8,8 +8,9 @@ keyed in Python.
           blender -b --python tools/blender/models/villager.py -- --all --export-glb   (the .glb alone, no bake)
           blender -b --python tools/blender/models/villager.py -- --id linas --check   (numbers only, no files)
 
-Writes media/models/villagers/<id>.glb (plan skeletal-models: the skinned mesh with its clips, "base" the walk, the
-reference clip, Move; "idle" Idle) and media/textures/villagers/<id>.png (1024 square, RGB). Of MPFB's 163 bones
+Writes media/models/villagers/<model>.glb (<model>: villagers.py's, named for the look; plan skeletal-models: the
+skinned mesh with its clips, "base" the walk, the reference clip, Move; "idle" Idle; "att", "die") and
+media/textures/villagers/<model>.png (1024 square, RGB). Of MPFB's 163 bones
 the KEEP_BONES the clips move are its joints; the fingers (curled), toes, face, eyes and breasts are folded into them
 (gltf_export.fold_bones).
 
@@ -640,7 +641,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
         tags = [1 if v.co.z > neck else 0 for v in low.data.vertices]
         common.uv_unwrap(low, tags, boost={1: (head.frame.translation, HEAD_UV)})
         if bake_texture:
-            bake(high, low, os.path.join(TEXTURES, vid + ".png"), size, samples)
+            bake(high, low, os.path.join(TEXTURES, v["model"] + ".png"), size, samples)
     for g in list(low.vertex_groups):
         if g.name == "face_detail":
             low.vertex_groups.remove(g)
@@ -665,7 +666,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
 
         clips = [(walk.name, "", WALK_FRAMES), (idle.name, "_idle", IDLE_FRAMES), (att.name, "_att", ATT_FRAMES),
                  (die.name, "_die", DIE_FRAMES)]
-        common.export_glb(low, rig, vid, clips, "villagers", keep=KEEP_BONES)
+        common.export_glb(low, rig, v["model"], clips, "villagers", keep=KEEP_BONES)
     return low, rig
 
 

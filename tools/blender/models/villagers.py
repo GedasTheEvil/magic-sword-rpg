@@ -10,6 +10,8 @@ Per id:
   height  the person's real height in metres (a walker's model).
   walker  whether a model walks the village (village-walkers); the others are only portraits (village-npcs).
   basket  a woven basket on the left forearm (the model only).
+  model   a walker's model and texture name: generic, what it looks like, not who (`old_man_1`), so other people can
+          share it (media/models/villagers/<model>.glb, media/textures/villagers/<model>.png; npcs.tsv's model).
 
 Clothing (design.md Setting): the men in white linen shirts with a woven red trim, dark wool trousers; the women in
 linen or wool dresses in natural, madder, woad and moss colours. Names are Lithuanian in sound; our own people.
@@ -79,31 +81,31 @@ ROSTER = {
                     targets={"head/head-round": 0.3}),
         face=dict(skin="#e6b892", eye="#4a7a9a", hair="#d0b070", hair_style="short", beard=None, brow=0.7,
                   cloth=LINEN, trim=RED_TRIM, bg="#8a9a6a", female=False),
-        height=1.35, walker=True),
+        height=1.35, walker=True, model="boy_1"),
     "rimvydas": dict(  # a farmer, about 35: brown hair, a brown beard
         macros=dict(gender=1.0, age=0.58, muscle=0.68, weight=0.55,
                     targets={"head/head-square": 0.4, "chin/chin-prominent-incr": 0.2}),
         face=dict(skin="#cc946c", eye="#4a3a2a", hair="#5a3c24", hair_style="short", beard="full", brow=1.2,
                   cloth=LINEN, trim=RED_TRIM, bg="#8a7a4c", female=False),
-        height=1.78, walker=True),
+        height=1.78, walker=True, model="farmer_1"),
     "butrimas": dict(  # an old man, about 75: bald, a white beard
         macros=dict(gender=1.0, age=0.89, muscle=0.38, weight=0.48,
                     targets={"head/head-rectangular": 0.3, "chin/chin-prominent-incr": 0.2}),
         face=dict(skin="#d09c78", eye="#5a6a6a", hair="#e4e2dc", hair_style="bald", beard="long", brow=1.3,
                   cloth=LINEN, trim="#6a4a2a", bg="#6a6458", female=False),
-        height=1.7, walker=True),
+        height=1.7, walker=True, model="old_man_1"),
     "mingaile": dict(  # a woman, about 30, a basket on her arm, a headscarf
         macros=dict(gender=0.0, age=0.54, muscle=0.48, weight=0.5, cupsize=0.55, firmness=0.5,
                     targets={"head/head-oval": 0.4}),
         face=dict(skin="#e2b28e", eye="#4a5a3a", hair="#7a5232", hair_style="hidden", beard=None, brow=0.8,
                   cloth=BROWN_WOOL, trim=RED_TRIM, bg="#8c7a5a", female=True, headgear="scarf", scarf="#b09a6a"),
-        height=1.65, walker=True, basket=True),
+        height=1.65, walker=True, model="woman_basket_1", basket=True),
     "villager": dict(  # a young village woman, about 25: braids, a plain dress (the generic walker)
         macros=dict(gender=0.0, age=0.5, muscle=0.45, weight=0.47, cupsize=0.55, firmness=0.55,
                     targets={"head/head-invertedtriangular": 0.3}),
         face=dict(skin="#e8b896", eye="#5a6a7a", hair="#a07040", hair_style="braids", beard=None, brow=0.75,
                   cloth=MOSS, trim=UNDYED, bg="#6a7a8a", female=True),
-        height=1.66, walker=True),
+        height=1.66, walker=True, model="young_woman_1"),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]
