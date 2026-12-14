@@ -1,6 +1,7 @@
 // Outdoor regions (plan map-outdoor): the line format, region.map's keywords and errors, the PNG grids, the height and
 // surface lookups.
 #include "../../external/doctest/doctest.h"
+#include "../../src/world/links.h"
 #include "../../src/world/map_lines.h"
 #include "../../src/world/minimap.h"
 #include "../../src/world/png_grid.h"
@@ -280,4 +281,14 @@ TEST_CASE("Pagirys (plan village-map) loads: the start in the village, its doors
 	CHECK(region->surfaceAt(130.f, 230.f) == SurfaceKind::Field);
 	CHECK(region->surfaceAt(450.f, 300.f) == SurfaceKind::Forest);
 	CHECK(region->surfaceAt(400.f, 168.f) != SurfaceKind::Grass); // the bog: moss or a pool's bed
+	// The start looks north into the yard (scenario village-map, solved).
+	CHECK(region->text.start->yawDeg == 0.f);
+	// The elder's door (the first) is in reach from his porch, a step up, looking north (scenario village-map-elder).
+	Body body;
+	body.x = 230.f;
+	body.z = 258.f;
+	body.feet = region->heightAt(body.x, body.z) + 0.3f;
+	const std::vector<DoorSpot> doors = doorSpots(*region);
+	CHECK(doorInReach(doors, body, 0.f) == 0);
+	CHECK(doorInReach(doors, body, 180.f) == -1); // looking away
 }

@@ -87,3 +87,9 @@ Features:
 Features:
 
 * `village-buildings`: Village building models: log houses, smithy, tavern, granary, barn, well, altar, pier, palisade
+
+## 0.14.0 (2026-12-14)
+
+Features:
+
+* `village-map`: The first region: a village at a forest edge

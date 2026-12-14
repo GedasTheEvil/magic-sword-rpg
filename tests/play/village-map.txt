@@ -1,2 +1,0 @@
-# Plan village-map: a new game: the creation screen, then Pagirys at the village's south entrance.
-party create

@@ -1,17 +1,17 @@
 # The first region: a village at a forest edge
 
-Status: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs first: [village-buildings](solved/village-buildings.feature.md), [forest-flora](solved/forest-flora.feature.md).
+Status: solved 2026-12-14 (play-tested by the user). Was: implemented 2026-12-13, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs first: [village-buildings](village-buildings.feature.md), [forest-flora](forest-flora.feature.md).
 
 ## Idea
 
-The first playable region ([design.md](../design.md#first-map), [game-lore.md](../game-lore.md#the-first-village-proposal)):
+The first playable region ([design.md](../../design.md#first-map), [game-lore.md](../../game-lore.md#the-first-village-proposal)):
 a small village at a forest's edge, where the new game starts. This plan builds the map only: terrain, placing the
 buildings and decor, doors, the rats standing; the models are their own drafts:
-[village-buildings](solved/village-buildings.feature.md), [forest-flora](solved/forest-flora.feature.md).
-What happens in it comes in drafts that need this one: [bat-cave](bat-cave.feature.draft.opus.md),
-[foraging](foraging.feature.draft.opus.md), [village-npcs](village-npcs.feature.draft.opus.md),
-[village-shops](village-shops.feature.draft.opus.md), [village-quests](village-quests.feature.draft.opus.md) (also
-needs [monster-combat](monster-combat.feature.draft.opus.md)).
+[village-buildings](village-buildings.feature.md), [forest-flora](forest-flora.feature.md).
+What happens in it comes in drafts that need this one: [bat-cave](../bat-cave.feature.draft.opus.md),
+[foraging](../foraging.feature.draft.opus.md), [village-npcs](../village-npcs.feature.draft.opus.md),
+[village-shops](../village-shops.feature.draft.opus.md), [village-quests](../village-quests.feature.draft.opus.md) (also
+needs [monster-combat](../monster-combat.feature.draft.opus.md)).
 
 The user, 2026-12-13: buildings MM's way (solid exteriors, the door opens a building screen, no walk-in interiors);
 around the village a small lake and a river (both), fields and barns, a hill fort, a sacred grove, and a larger
