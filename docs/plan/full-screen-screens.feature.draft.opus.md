@@ -18,8 +18,7 @@ the view, only the portraits (the party bar) stay. No window.
   info) stay boxes over the view.
 * Layout: the screen's frame (iron, rivets) runs to the window's edges and the bar's top; the 160 x 100 content stays
   centred at its scale, the space left and right (wide windows) filled with the screen's ground (the dark wood /
-  `PANEL_TILE`), not stretched content. Or MM7's way: the grid and the doll grow to fill; implementer's choice, say
-  which. The message line: inside the screen's area at the bottom, or on the bar's top edge; never over a world.
+  `PANEL_TILE`), never stretched content (the user, 2026-12-14). The message line: inside the screen's area at the bottom, or on the bar's top edge; never over a world.
 * GL-free: the screen's rect (`ui::screenArea` or similar: the window minus the bar) in `src/core/ui_layout.h`,
   tested at 4:3, 16:9 and 21:9 in `ui_layout_test.cpp`; `character_screen.h`'s hit tests follow it.
 * docs: design.md UI ("opens it over the 3D view" → fills the view; done with this draft), ui.md's character screen

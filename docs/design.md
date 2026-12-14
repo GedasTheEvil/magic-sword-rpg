@@ -99,11 +99,12 @@ has a maximum rank per skill (none: cannot learn it). The skills:
 
 A skill's effect comes with the plan that uses it; the table lists them all.
 
-**Knowledge** (the user, 2026-12-14; plan [knowledge](plan/knowledge.feature.draft.opus.md); new to MM): what a
-character knows without a level or rank: tongues, letters (reading), rune lore, cartography. Learned from a teacher for
-gold only, no skill points; listed on the Awards page, not the Skills page. Every character starts with the Baltic
-tongue. A tongue gates talk (plan [languages](plan/languages.feature.draft.opus.md): the Order's people speak only
-theirs, taught outside their towns), letters gate books and spell books (sold only in Christian towns), rune lore the
+**Knowledge** (the user, 2026-12-14; plan [knowledge](plan/knowledge.feature.draft.opus.md); new to MM): what the
+party knows without a level or rank: tongues, letters (reading), rune lore, cartography. Party-wide: learned once from a
+teacher for gold only, no skill points; listed on every character's Awards page, not the Skills page. Tongues: Baltic
+(the party starts with it), Slavic, Germanic, Latin. A tongue gates talk (plan
+[languages](plan/languages.feature.draft.opus.md): the Order's people speak only Germanic, taught outside their towns;
+trade without a shared tongue still works at 30 % worse prices, whatever the merchant skill), letters gate books and spell books (sold only in Christian towns), rune lore the
 Baltic signs (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the world map (plan
 [cartography](plan/cartography.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters-proposal).
 

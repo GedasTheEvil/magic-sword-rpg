@@ -19,8 +19,9 @@ their own knowledge.
   the picture.
 * Spell books (once magic exists, design.md open question 1): learning a spell from a book needs letters (or rune lore
   for a Baltic rune book, if the magic plan makes them); the magic plan applies the check, this plan provides it.
-* The Order's books may be in Latin: letters covers reading; understanding Latin is a tongue (plan languages), only if
-  the user wants it (open point, propose: no, letters is enough).
+* A book in letters has a tongue too (`tongue` column: Latin for the church's books and spell books, Germanic for
+  the Order's charters and letters): reading it needs letters and that tongue (plan languages; Latin is a tongue,
+  the user, 2026-12-14). Rune signs are Baltic: rune lore alone.
 * Unit tests: read allowed / refused per script and knowledge.
 * docs: design.md (Knowledge paragraph names it), game-lore.md (Tongues and letters).
 

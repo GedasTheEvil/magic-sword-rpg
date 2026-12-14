@@ -14,35 +14,35 @@ The first knowledges (each its own draft for what it unlocks):
 
 | Knowledge | Unlocks | Draft |
 |---|---|---|
-| the Baltic tongue (working name; Lithuanian-like) | talk with the villagers; every character starts with it | [languages](languages.feature.draft.opus.md) |
-| the Order's tongue (German-like) | talk with the Order's people | languages |
+| Baltic | talk with the tribes' people; the party starts with it | [languages](languages.feature.draft.opus.md) |
+| Slavic | talk with the Slavic lands' people (east, south) | languages |
+| Germanic | talk with the Order's people | languages |
+| Latin | talk with the clergy; read Latin books (with letters) | languages, [letters-runes](letters-runes.feature.draft.opus.md) |
 | letters (reading) | Christian books, scrolls, spell books | [letters-runes](letters-runes.feature.draft.opus.md) |
 | rune lore | Baltic "books": rune staves, carved signs, painted cloths | letters-runes |
 | cartography | the world map | [cartography](cartography.feature.draft.opus.md) |
 
 ## Plan
 
-* Table `content/tables/knowledge.tsv`: id, name, price in gold, the right-click text, `start` (yes: every new
-  character has it: the Baltic tongue). Each knowledge is also an award row (kind knowledge, plan awards-page).
-* Rules (GL-free): `knows(character, id)`; `partyKnows(party, id)` (any member: the one who speaks translates, the
-  one who reads reads aloud); `learn(character, id, purse)`: costs the price from the party purse, refused with a
-  reason (already known, not enough gold). No skill points, no class limit, no trainer rank.
-* Teachers: a resident (plan village-npcs) has a `teaches ID` line; their dialog shows "Learn X: N gold" per
-  character as MM's trainers do (the selected character learns). A teacher speaks the party's tongue, or the lesson
-  is impossible (languages: the Order's tongue is taught outside the Order's town).
+* Table `content/tables/knowledge.tsv`: id, name, price in gold, the right-click text, `start` (yes: a new party has it: Baltic). Each knowledge is also an award row (kind knowledge, plan awards-page).
+* **Party-wide** (the user, 2026-12-14): a knowledge belongs to the party, not to a character; learned once, paid
+  once. `Party::knowledge` (a set of ids). Rules (GL-free): `knows(party, id)`; `learn(party, id)`: costs the price
+  from the party purse, refused with a reason (already known, not enough gold). No skill points, no class limit, no
+  trainer rank.
+* Teachers: a resident (plan village-npcs) has a `teaches ID` line; their dialog shows "Learn X: N gold" (the party learns). A teacher speaks the party's tongue, or the lesson
+  is impossible (languages: Germanic is taught outside the Order's towns).
 * Creation: `start` knowledges given at Accept (plan party-create's rule site, `giveStartingItems`'s neighbour).
-* Play-script / scenario command `know CHAR ID` (tests and play scripts).
-* Unit tests: start knowledge given, learn costs and grants, refusals, `partyKnows` any member.
+* Play-script / scenario command `know ID` (tests and play scripts).
+* Unit tests: start knowledge given, learn costs and grants, refusals, a second learn refused.
 * docs: design.md Party (a Knowledge paragraph: decided 2026-12-14), glossary (row exists), testing.md (the command).
 
 ## Open points (implementer's choice unless the user says; warn when reporting)
 
-* Per character or party-wide: proposed per character, paid per character (MM's skills, the Awards page is per
-  character), checks by `partyKnows`. Party-wide would be simpler and cheaper; ask the user if unsure.
+
 * Prices: table data; a first guess 100 to 500 gold, cartography and letters dearer than a tongue.
 
 ## Play-test
 
 * `bin/game --play tests/play/knowledge.txt` (the village, a teacher of cartography, gold in the purse): every
-  character's Awards page lists the Baltic tongue; talk to the teacher, learn cartography for one character: the gold
-  drops, it shows on that character's Awards page only; learn again: refused, the message line says why.
+  character's Awards page lists Baltic; talk to the teacher, learn cartography: the gold drops once, it shows on every
+  character's Awards page; learn again: refused, the message line says why.

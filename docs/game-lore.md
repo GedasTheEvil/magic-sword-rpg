@@ -82,7 +82,8 @@ user, 2026-12-13); the people's names: to decide.
 
 From the user (2026-12-14; plans knowledge, languages, letters-runes, cartography). The tribes speak Baltic tongues, close
 enough to understand each other; the party speaks one from birth. The Order's knights, monks and townsfolk speak their
-own tongue (German-like) and few of them learn the tribes'; to deal with them the party must first find someone who
+own tongue (Germanic) and few of them learn the tribes'; the clergy speak and write Latin, the lands east and south a
+Slavic tongue; to deal with them the party must first find someone who
 speaks both, rarely inside the Order's walls: a travelling trader, a servant who ran away, a captive, a villager who
 took the new faith. Each tongue is learned from such a person for gold, not by training.
 

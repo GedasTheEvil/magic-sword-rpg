@@ -16,7 +16,8 @@ earned. Three kinds of rows:
 
 * Data: `Character::awards`, a list of award ids in the order earned (an award table `content/tables/awards.tsv`: id,
   kind quest|promotion|knowledge, the text shown, the right-click text). A character's award is its own (MM's way):
-  a quest done gives it to all four, a promotion to the one promoted.
+  a quest done gives it to all four, a promotion to the one promoted. Knowledge is the party's (plan knowledge,
+  party-wide): its rows show on every character's page, read from the party, not stored per character.
 * Rules (GL-free, `rules/`): `grant(character, award)` (once; a second grant is nothing), `has(character, award)`.
   The quest and promotion code calls it once they exist; until then a play-script / scenario command
   `award CHAR ID` grants one, for tests.
