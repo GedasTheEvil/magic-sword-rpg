@@ -36,10 +36,10 @@ The first knowledges (each its own draft for what it unlocks):
 * Unit tests: start knowledge given, learn costs and grants, refusals, a second learn refused.
 * docs: design.md Party (a Knowledge paragraph: decided 2026-12-14), glossary (row exists), testing.md (the command).
 
-## Open points (implementer's choice unless the user says; warn when reporting)
+## Decisions (user, 2026-12-14)
 
-
-* Prices: table data; a first guess 100 to 500 gold, cartography and letters dearer than a tongue.
+* Prices: 100 to 500 gold to start (table data, balanced later if needed); cartography and letters dearer than a
+  tongue.
 
 ## Play-test
 
