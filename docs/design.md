@@ -36,6 +36,8 @@ folklore, Christian belief and MM-style fantasy of our own making. Small at firs
 villages; towns and castles come later in the game. The world, its peoples, gods and creatures:
 [game-lore.md](game-lore.md) (proposals there until the user confirms them).
 
+Clothing (the user, 2026-12-14): Baltic men wear white linen shirts (the Balts' name comes from "white", baltas).
+
 ## First map
 
 The first playable is one outdoor region and one small indoor map, played as an introduction (a tutorial in all but
@@ -389,7 +391,8 @@ mimic (cursed), mimic jar, ushabti. Their Egyptian names belong to that game: ea
 enters the monster table, and the boss textures become the stronger tiers (MM's three tiers per monster family fit
 the base, giant and boss textures).
 
-Characters (`media/models/characters/`): archeologist, guard, hunter, guide, lector: NPCs and portrait material.
+Characters (`media/models/characters/`): archeologist, guard, hunter, guide, lector: they do not fit the world, not
+used for NPCs (the user, 2026-12-14). NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).
 Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulets.
 
 ## Open questions

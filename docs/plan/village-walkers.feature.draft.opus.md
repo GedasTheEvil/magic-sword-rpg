@@ -11,8 +11,13 @@ files for the people outside.
 
 ## Plan
 
-* Walkers in the NPC table (`npcs.tsv`, from village-npcs), with a model (dungeon-crawl characters: guard, hunter,
-  guide, lector, archeologist, in villagers' clothes or tinted) and a home area on the map instead of a building.
+* Walkers in the NPC table (`npcs.tsv`, from village-npcs), with a model and a home area on the map instead of a
+  building.
+* Models: MPFB humans built like the party's in character creation (`tools/blender/models/doll_body.py`, its
+  `MACROS` presets: age, sex, build per person), rigged with a walk and an idle clip, exported in the engine's
+  format ([modeling.md](../modeling.md)); their portraits from the same body (`portrait_bust.py`). Not the
+  dungeon-crawl characters (they do not fit the world). Clothes: plain villagers' linen and wool; the men in white
+  linen shirts ([design.md](../design.md#setting), Clothing).
 * Placed in the map's text (like monsters): id, start point, wander radius or a short path of points.
 * Movement: walk the walk animation along their path or to random points in their area, stop and idle a while;
   stay on walkable ground (no water, no steep slopes, no walls), go around houses and each other, never through the
