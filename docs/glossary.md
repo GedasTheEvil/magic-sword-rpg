@@ -79,7 +79,10 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | tread | | what the feet are on, for the footstep sound: a surface kind, or water when wading | `Tread`, `treadOutdoors`, `treadIndoors` |
 | free look | | the camera mode where the mouse turns the view (a shooter's); Tab switches it with fixed | `Camera::freeLook` (game/main.cpp) |
 | fixed camera | | the camera mode where the view keeps its pitch and the mouse is a pointer (the right button held looks) | `Camera::freeLook` |
-| turn mode | | combat paused between actions: each character and monster acts in turn; a key switches it on and off ([design.md](design.md#combat)) | |
+| turn mode | | combat paused between actions: each character and monster acts in turn; Enter switches it on and off (plan turn-mode) ([design.md](design.md#combat)) | |
+| recovery | | the wait after an action before a character or monster acts again: a weapon's `recovery` less the speed bonus, a monster's from its speed (plan monster-combat) | |
+| temper | | when a monster starts a fight: peaceful (only when its kind is attacked), territorial (the party within its reach), hostile (once it notices the party) (plan monster-combat) | `temper` column, `monsters.tsv` |
+| nerve | | when a monster flees: reckless (never), wary (below 25 % health), coward (below 50 %) (plan monster-combat) | `nerve` column, `monsters.tsv` |
 | class | Warrior, Hunter, Seer, Witch / Sorcerer, Herbalist | what a character is: base attributes, health and mana growth, the skills it may learn and their maximum rank; two promotions ([design.md](design.md#party), plan party-stats) | `ClassRow`, `classes.tsv`, `className` |
 | promotion tier | | a class's step: 1 at the start, 2 by a quest, 3 a choice of Light or Dark (the path); a row each in classes.tsv, a promoted row's empty cells its class's | `ClassRow::tier`, `ClassRow::from`, `Path` |
 | award | Awards | a row on a character's Awards page: a quest done, a promotion (the character's own) or a knowledge (the party's, on every page) (plan awards-page) | `AwardRow`, `Character::awards`, `Party::knowledge`, `grant`, `awardsOf`, `rules/awards.h`, `content/tables/awards.tsv` |

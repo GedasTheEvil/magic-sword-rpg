@@ -129,8 +129,54 @@ move between characters. Gold is one party purse. The default party starts with 
 
 ## Combat
 
-Real time by default, a turn mode on a key. To decide: hit and damage rules, recovery times, ranged and magic, what
-the turn mode freezes. See [open questions](#open-questions).
+Decided in a grill (the user, 2026-12-14; plans [monster-combat](plan/monster-combat.feature.draft.opus.md),
+[turn-mode](plan/turn-mode.feature.draft.opus.md), [key-rebind](plan/key-rebind.feature.draft.sonet.md)). Real time by
+default, a turn mode on Enter. The numbers are table data.
+
+**Hit and damage: MM7's formulas** (the Stats page's): attack = the weapon's bonus + the accuracy bonus + the skill
+level; a hit lands with the chance (5 + 2 x attack) / (5 + 2 x attack + the target's armour class), clamped to about
+5 to 95 %; damage = the weapon's dice + the might bonus (melee). Monsters roll the same: their `attack` against a
+character's armour class, their `damage` dice. No criticals (no luck: no hidden chance). Monster resistances are
+percentages per damage type, physical included (50 % halves, 100 % none: oozes): plan
+[monster-resistances](plan/monster-resistances.feature.draft.opus.md); until then every hit is physical, unresisted.
+
+**Recovery** (MM's): after an action a character waits its weapon's `recovery` (a weapon column; unarmed a default)
+less the speed bonus, at least 30 % of it; no armour penalty. Its portrait greys while it recovers. A monster's comes
+from its `speed`. Magic later plugs in as an action with its recovery (open question 1).
+
+**Attacking:** Q attacks the closest monster in view; a click on a monster attacks that one (in free look the one under
+the crosshair). The next ready character acts, in party order; a click on a portrait picks who acts next. In reach it
+melees; out of reach it shoots with its ranged slot (a visible missile that can miss, about 30 m, no ammo, MM's), or
+does nothing without a ranged weapon. Monster ranged attacks and magic: their own later plans.
+
+**Monsters' temper** (`temper` column): `peaceful` never starts a fight; attacking one turns every monster of its kind
+that sees it (within its sight) hostile (common rats). `territorial` attacks once the party comes within its reach (it
+leaves a party that keeps away alone). `hostile` rushes the party once it notices it. **Nerve** (`nerve` column):
+`reckless` fights to the death, `wary` flees below 25 % health, `coward` below 50 %; a fleeing monster runs until it
+loses the party, then wanders. Villagers are peaceful; attacking one turns the whole village (its `group`) hostile
+(the villager plans implement it).
+
+**Monster behaviour:** it wanders near its place (a radius, 0 stays), notices the party within its `sight` (metres, line
+of sight) or when hit (monsters near it join), chases over the walkable grid (water and steep slopes block), attacks in
+reach on its own recovery, goes home after losing the party for about 10 s. It hits a random conscious character (no
+rows). Bats fly: swoop to bite, rise again.
+
+**Death:** a dead monster plays its death clip, lies as a corpse (blocking nothing) and fades after about 2 minutes or
+when the map is left; a click on it takes its gold (a `gold` dice column; items come with the loot plan). Its `xp` is
+split evenly among the characters able to act: unconscious, dead, stoned or paralysed ones get none. Killed monsters
+stay dead for the session; regions refill with time (time-of-day, open question 2). A character at 0 health or below
+is unconscious, at minus endurance or below dead; monsters still hit the unconscious, not the dead. The whole party
+down: fade out, all wake at the first village with 1 health each (the dead too), half the gold lost; healing and
+raising otherwise with their own plans.
+
+**Feedback:** the message line tells hits, misses, damage, deaths and experience ("Egle hits Giant rat for 5"); no
+floating numbers, no health bars (a right-click info on a monster: plan
+[classic-mouse-mode](plan/classic-mouse-mode.feature.draft.opus.md)). The hurt face on damage; monster sounds from
+dungeon-crawl's.
+
+**Turn mode** (Enter, only with a monster near): the world stops between actions; characters and monsters act in the
+order they recover, a character's turn waits for the player, a step is an action; a banner shows it. It ends on Enter
+or when no living monster is within about 20 m.
 
 ## Movement
 
@@ -140,9 +186,10 @@ surface walked on (grass, stone, wood, water, ...), so every walkable surface in
 Two camera modes, switched by a key: free look (the mouse turns the view, as a shooter) and fixed (the view keeps its
 pitch, the mouse is a pointer: click a portrait for the inventory, click the world to interact).
 
-Keys (plan first-person-movement): W S or up and down walk, left and right turn, A D turn (strafe in free look), Q E
-strafe, Shift runs, Space jumps, Page Up and Page Down look, End looks ahead, Tab switches the camera mode, F or Enter
-uses a door (plan map-links; in the fixed mode a click on the view too). Walking 4 m
+Keys (plan first-person-movement; changed by plan [key-rebind](plan/key-rebind.feature.draft.sonet.md), the user
+2026-12-14): W S or up and down walk, left and right turn, A D strafe, Shift runs, X jumps, Page Up and Page Down look,
+End looks ahead, Tab switches the camera mode, Space uses a door or takes an item (plan map-links; in the fixed mode a
+click on the view too), Q attacks, Enter switches the turn mode ([Combat](#combat)); F and E are free. Walking 4 m
 a second, running 7; a jump takes off at most at walking speed, so the longest is 3 m (The body).
 
 Water (plan first-person-movement, the implementer's choice, open to change): the party wades in water up to 1 m deep
