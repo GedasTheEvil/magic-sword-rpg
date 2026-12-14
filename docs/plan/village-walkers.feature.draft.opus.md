@@ -18,6 +18,13 @@ files for the people outside.
   format ([modeling.md](../modeling.md)); their portraits from the same body (`portrait_bust.py`). Not the
   dungeon-crawl characters (they do not fit the world). Clothes: plain villagers' linen and wool; the men in white
   linen shirts ([design.md](../design.md#setting), Clothing).
+* Assets: MPFB's installed CC0 packs ([modeling.md](../modeling.md), MPFB2) give skins, eyes, eyebrows, hair, beards,
+  shoes, skirts and dresses; their shirts and pants are modern (t-shirts, jeans), so the linen shirt, trousers and
+  wraps are scripted (as the doll's clothes, `cloth_region`) or reshaped from a pack mesh. Low-poly proxies and few
+  vertices: many walkers on screen, MD3's <= 4096 vertices a surface.
+* Walk and idle clips: keyframed on the MPFB rig in Python (as `humanoid_player.py`'s clips), the implementer's
+  choice; if that walk looks stiff, CMU motion capture (BVH, free, Blender's built-in importer) retargeted to the
+  MPFB rig is the fallback (ask the user before downloading the data or a retarget add-on).
 * Placed in the map's text (like monsters): id, start point, wander radius or a short path of points.
 * Movement: walk the walk animation along their path or to random points in their area, stop and idle a while;
   stay on walkable ground (no water, no steep slopes, no walls), go around houses and each other, never through the

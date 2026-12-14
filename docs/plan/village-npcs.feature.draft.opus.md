@@ -16,6 +16,8 @@ talk. Shops' trade: plan village-shops; quests: plan village-quests (both build 
   one shows their greeting and topics; a topic click shows its text. Right-click info on a portrait (who they are).
 * Portraits: from the MPFB pipeline (plan portraits; not the dungeon-crawl characters, they do not fit), villagers'
   clothes, not the party's: the men in white linen shirts ([design.md](../design.md#setting), Clothing).
+  Skins, hair, beards, eyebrows from MPFB's installed CC0 packs ([modeling.md](../modeling.md), MPFB2); the linen
+  shirts scripted (the packs' shirts are modern).
 * Names and greetings (proposal, Lithuanian in sound): the elder, the herb woman, the smith, the tavern keeper, two
   or three villagers; each with two or three topics of local news (the rats, the bats, the forest, the hill fort).
 * Outdoor walking villagers (MM's street NPCs): not in this plan.
