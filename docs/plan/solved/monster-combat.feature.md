@@ -1,20 +1,20 @@
 # Monsters that move and fight, and the party fighting them
 
-Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [key-rebind](key-rebind.feature.md).
+Status: solved 2026-12-14 (play-tested by the user). Was: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [key-rebind](key-rebind.feature.md).
 
 ## Idea
 
 The first map's quests clear rats and bats; today monsters only stand. Grilled with the user 2026-12-14: every rule is
-in [design.md Combat](../design.md#combat) (hit and damage, recovery, attacking, temper and nerve, behaviour, death,
+in [design.md Combat](../../design.md#combat) (hit and damage, recovery, attacking, temper and nerve, behaviour, death,
 feedback). The monster table holds MM's numbers (hp, armour, attack, damage dice, speed, xp); the Stats page computes
 MM7's attack and damage (`meleeAttack`, `rangedAttack`, `armourClass` in `src/rules/character_stats.h`).
 dungeon-crawl solved much of the monster side: read its solved plans before porting (monster-attack-reach,
 hit-wakes-monster, monster-hitboxes, monster-kiting, paths-failures, refactor-update-monsters, kill-monster-command,
 attack-timers).
 
-Split out: [turn-mode](turn-mode.feature.draft.opus.md) (after this),
-[monster-resistances](monster-resistances.feature.draft.opus.md) (after this; here every hit is physical and
-unresisted), [classic-mouse-mode](classic-mouse-mode.feature.draft.opus.md) (the right-click info on a monster).
+Split out: [turn-mode](../turn-mode.feature.draft.opus.md) (after this),
+[monster-resistances](../monster-resistances.feature.draft.opus.md) (after this; here every hit is physical and
+unresisted), [classic-mouse-mode](../classic-mouse-mode.feature.draft.opus.md) (the right-click info on a monster).
 Later, their own plans: monster ranged attacks, magic, loot items, healing and raising, respawn with time.
 
 ## Plan

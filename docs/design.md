@@ -129,8 +129,8 @@ move between characters. Gold is one party purse. The default party starts with 
 
 ## Combat
 
-Decided in a grill (the user, 2026-12-14; plans [monster-combat](plan/monster-combat.feature.md),
-[turn-mode](plan/turn-mode.feature.draft.opus.md), [key-rebind](plan/key-rebind.feature.md)). Real time by
+Decided in a grill (the user, 2026-12-14; plans [monster-combat](plan/solved/monster-combat.feature.md),
+[turn-mode](plan/turn-mode.feature.draft.opus.md), [key-rebind](plan/solved/key-rebind.feature.md)). Real time by
 default, a turn mode on Enter. The numbers are table data.
 
 **Hit and damage: MM7's formulas** (the Stats page's): attack = the weapon's bonus + the accuracy bonus + the skill
@@ -195,7 +195,7 @@ surface walked on (grass, stone, wood, water, ...), so every walkable surface in
 Two camera modes, switched by a key: free look (the mouse turns the view, as a shooter) and fixed (the view keeps its
 pitch, the mouse is a pointer: click a portrait for the inventory, click the world to interact).
 
-Keys (plan first-person-movement; changed by plan [key-rebind](plan/key-rebind.feature.md), the user
+Keys (plan first-person-movement; changed by plan [key-rebind](plan/solved/key-rebind.feature.md), the user
 2026-12-14): W S or up and down walk, left and right turn, A D strafe, Shift runs, X jumps, Page Up and Page Down look,
 End looks ahead, Tab switches the camera mode, Space uses a door or takes an item (plan map-links; in the fixed mode a
 click on the view too), Q attacks, Enter switches the turn mode ([Combat](#combat)); F and E are free. Walking 4 m

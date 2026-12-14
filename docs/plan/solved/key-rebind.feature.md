@@ -1,6 +1,6 @@
 # Key rebind: A D strafe, X jumps, Space uses, Enter for the turn mode, Q attacks
 
-Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size S, needs nothing first.
+Status: solved 2026-12-14 (play-tested by the user). Was: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size S, needs nothing first.
 
 ## Idea
 

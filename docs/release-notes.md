@@ -101,3 +101,10 @@ Features:
 * `awards-page`: Awards page on the character screen: quests done, promotions, knowledge
 * `full-screen-screens`: The character and spellbook screens fill the window above the bar, no 3D view around them
 * `inventory-ux`: Inventory: drink a potion on the doll, swap worn gear
+
+## 0.16.0 (2026-12-14)
+
+Features:
+
+* `key-rebind`: Key rebind: A D strafe, X jumps, Space uses, Enter for the turn mode, Q attacks
+* `monster-combat`: Monsters that move and fight, and the party fighting them

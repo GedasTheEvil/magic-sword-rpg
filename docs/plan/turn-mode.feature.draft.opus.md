@@ -1,6 +1,6 @@
 # Turn mode: Enter stops the world, characters and monsters act in recovery order
 
-Status: draft 2026-12-14, size M, needs first: [monster-combat](monster-combat.feature.md).
+Status: draft 2026-12-14, size M, needs first: [monster-combat](solved/monster-combat.feature.md).
 
 ## Idea
 

@@ -1,8 +1,0 @@
-# Monster combat (plan monster-combat): the test region's rats ahead (common ones peaceful, giant ones hostile), bats
-# to the east; Darius has a bow for shots from afar.
-map test-region
-at 150 268
-face 350
-skill 1 bow normal
-give 1 bow
-wear 1 bow
