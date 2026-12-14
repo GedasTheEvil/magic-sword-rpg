@@ -1,6 +1,6 @@
 # Village walkers: villagers out in the streets
 
-Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size L, needs [village-npcs](village-npcs.feature.md) first.
+Status: solved 2026-12-14 (play-tested by the user). Was: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size L, needs [village-npcs](../village-npcs.feature.md) first.
 
 ## Idea
 
@@ -15,10 +15,10 @@ files for the people outside.
   building.
 * Models: MPFB humans built like the party's in character creation (`tools/blender/models/doll_body.py`, its
   `MACROS` presets: age, sex, build per person), rigged with a walk and an idle clip, exported in the engine's
-  format ([modeling.md](../modeling.md)); their portraits from the same body (`portrait_bust.py`). Not the
+  format ([modeling.md](../../modeling.md)); their portraits from the same body (`portrait_bust.py`). Not the
   dungeon-crawl characters (they do not fit the world). Clothes: plain villagers' linen and wool; the men in white
-  linen shirts ([design.md](../design.md#setting), Clothing).
-* Assets: MPFB's installed CC0 packs ([modeling.md](../modeling.md), MPFB2) give skins, eyes, eyebrows, hair, beards,
+  linen shirts ([design.md](../../design.md#setting), Clothing).
+* Assets: MPFB's installed CC0 packs ([modeling.md](../../modeling.md), MPFB2) give skins, eyes, eyebrows, hair, beards,
   shoes, skirts and dresses; their shirts and pants are modern (t-shirts, jeans), so the linen shirt, trousers and
   wraps are scripted (as the doll's clothes, `cloth_region`) or reshaped from a pack mesh. Low-poly proxies and few
   vertices: many walkers on screen. Exported as skinned `.glb` (plan skeletal-models; the user, 2026-12-14: no MD3
