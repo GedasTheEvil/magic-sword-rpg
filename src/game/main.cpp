@@ -947,20 +947,32 @@ Scene ShowWorld(
 ) {
 	Scene scene;
 	if (auto* indoors = std::get_if<Indoors>(&world)) {
-		indoors->view = std::make_unique<IndoorView>();
-		indoors->view->build(indoors->map, tables);
+		{
+			const LoadPhase phase("build the view");
+			indoors->view = std::make_unique<IndoorView>();
+			indoors->view->build(indoors->map, tables);
+		}
 		if (loading != nullptr)
 			loading->step();
-		scene.standing = placeIndoors(*indoors, tables, models, scene.flames, errors, loading);
+		{
+			const LoadPhase phase("place decor");
+			scene.standing = placeIndoors(*indoors, tables, models, scene.flames, errors, loading);
+		}
 		for (const IndoorDecor& d : indoors->map.decor)
 			scene.minimap.decor.push_back({d.x, d.z});
 		scene.doors = doorSpots(indoors->map);
 	} else if (auto* outdoors = std::get_if<Outdoors>(&world)) {
-		outdoors->view = std::make_unique<TerrainView>();
-		outdoors->view->build(outdoors->region);
+		{
+			const LoadPhase phase("build the view");
+			outdoors->view = std::make_unique<TerrainView>();
+			outdoors->view->build(outdoors->region);
+		}
 		if (loading != nullptr)
 			loading->step();
-		scene.standing = placeOutdoors(*outdoors, tables, models, scene.flames, errors, loading);
+		{
+			const LoadPhase phase("place decor");
+			scene.standing = placeOutdoors(*outdoors, tables, models, scene.flames, errors, loading);
+		}
 		for (const PlacedDecor& d : outdoors->region.text.decor)
 			scene.minimap.decor.push_back({d.x, d.z});
 		scene.doors = doorSpots(outdoors->region);
@@ -1041,7 +1053,12 @@ bool TakeTrip(
 	// The loading screen (plan loading-screen) from the trip's start; a quit request ends the game after it.
 	LoadingScreen loading(window, displayName(trip.map), 0);
 	loading.draw();
-	std::unique_ptr<World> next = LoadWorld(tables, dir, errors);
+	const LoadPhase tripTotal("trip total");
+	std::unique_ptr<World> next;
+	{
+		const LoadPhase phase("LoadWorld");
+		next = LoadWorld(tables, dir, errors);
+	}
 	if (!next)
 		return false;
 	loading.setTotal(ShowWorldSteps(*next));
@@ -1122,7 +1139,11 @@ int main(int argc, char* argv[]) {
 		std::print("{}", partyDump(*partyTables, party));
 		return 0;
 	}
-	std::unique_ptr<World> world = LoadWorld(tables, o.map, errors);
+	std::unique_ptr<World> world;
+	{
+		const LoadPhase phase("LoadWorld");
+		world = LoadWorld(tables, o.map, errors);
+	}
 	if (!world)
 		return printErrors(errors);
 	std::string mapDir = o.map; // where the party is (plan map-links: a trip changes it)
@@ -1183,6 +1204,7 @@ int main(int argc, char* argv[]) {
 		ShowWorldSteps(*world) + LATER_LOAD_STEPS
 	);
 	loading->draw();
+	auto loadTotal = std::make_unique<LoadPhase>("total, party to world");
 	std::map<std::string, std::unique_ptr<Shared>> models;
 	Scene scene = ShowWorld(*world, tables, models, errors, loading.get());
 	if (loading->quit() || !errors.empty()) {
@@ -1192,8 +1214,11 @@ int main(int argc, char* argv[]) {
 		return errors.empty() ? Scenario::finish(0) : printErrors(errors);
 	}
 	auto sounds = std::make_unique<MoveSounds>(); // the mixer goes before SDL does
-	if (o.sound)
-		LoadMoveSounds(*sounds);
+	{
+		const LoadPhase phase("move sounds");
+		if (o.sound)
+			LoadMoveSounds(*sounds);
+	}
 	loading->step();
 	// The fight (plan monster-combat): a run's random stream is the same every time.
 	auto fight = std::make_unique<Fight>(o.sound, Scenario::running() ? 1U : SDL_GetTicksNS());
@@ -1207,7 +1232,10 @@ int main(int argc, char* argv[]) {
 			errors
 		);
 	};
-	enterFight();
+	{
+		const LoadPhase phase("Fight::enter");
+		enterFight();
+	}
 	loading->step();
 	if (loading->quit() || !errors.empty()) {
 		loading.reset();
@@ -1219,6 +1247,7 @@ int main(int argc, char* argv[]) {
 	bool waking = false; // the trip to the village after it
 	Camera cam = *start;
 	cam.pitchDeg = o.pitchDeg;
+	auto screensPhase = std::make_unique<LoadPhase>("HUD and screens");
 	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
 	auto characterView = std::make_unique<CharacterView>();
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
@@ -1238,6 +1267,8 @@ int main(int argc, char* argv[]) {
 	loading->step();
 	const bool quitWhileLoading = loading->quit();
 	loading.reset();
+	screensPhase.reset();
+	loadTotal.reset();
 	auto closeScreen = [&] {
 		if (held)
 			putBack(party, *held);

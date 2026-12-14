@@ -87,6 +87,11 @@ void Logger::warning(const std::string& category, const std::string& message) {
 
 void Logger::error(const std::string& category, const std::string& message) { log(LogLevel::ERROR, category, message); }
 
+LoadPhase::~LoadPhase() {
+	const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start_);
+	Logger::info("load", phase_ + ": " + std::to_string(ms.count()) + " ms");
+}
+
 namespace {
 std::string formatString(const char* format, va_list args) {
 	va_list copy;

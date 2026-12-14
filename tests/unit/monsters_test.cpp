@@ -4,6 +4,11 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/world/collision.h"
 #include "../../src/world/monsters.h"
+#include "../../src/world/tables.h"
+#include <algorithm>
+#include <cstdint>
+#include <optional>
+#include <string>
 #include <vector>
 
 namespace {
@@ -207,4 +212,74 @@ TEST_CASE("monsters: the closest living one in view") {
 	CHECK(w.monsters.nearestInView(w.region, party, 90.f, 35.f, 30.f) == -1); // west: none
 	w.monsters.kill(0);
 	CHECK(w.monsters.nearestInView(w.region, party, 0.f, 35.f, 30.f) == 1);
+}
+
+namespace {
+
+struct GridCells {
+	std::vector<std::uint8_t> open;
+	std::vector<float> heights;
+};
+
+// The walk grid as it was before plan fast-loading: every cell against every blocking obstacle.
+GridCells bruteForceGrid(const Region& region, const std::vector<Obstacle>& decor) {
+	GridCells g;
+	for (int j = 0; j < region.depth; j++)
+		for (int i = 0; i < region.width; i++) {
+			const float x = (static_cast<float>(i) + 0.5f) * CELL_METRES;
+			const float z = (static_cast<float>(j) + 0.5f) * CELL_METRES;
+			const float h = region.heightAt(x, z);
+			g.heights.push_back(h);
+			const bool dry = !region.text.water || *region.text.water - h <= BodyTuning::WADE_DEPTH;
+			const bool inside = i > 0 && j > 0 && i < region.width - 1 && j < region.depth - 1;
+			const bool free = std::ranges::none_of(decor, [&](const Obstacle& o) {
+				return o.blocks && o.contains(x, z);
+			});
+			g.open.push_back(dry && inside && free ? 1 : 0);
+		}
+	return g;
+}
+
+// The map's decor as obstacles: the row's boxes, or (a box from the model's frame, not loaded here) a stand-in,
+// turned as the decor is, and one in every third kept off the grid's axes.
+std::vector<Obstacle> decorObstacles(const Region& region, const Tables& tables) {
+	std::vector<Obstacle> all;
+	int n = 0;
+	for (const PlacedDecor& d : region.text.decor) {
+		const DecorRow* row = tables.decorRow(d.id);
+		REQUIRE(row != nullptr);
+		const float yaw = d.yawDeg + (n++ % 3 == 0 ? 37.f : 0.f);
+		const float y = region.heightAt(d.x, d.z);
+		std::vector<CollisionBox> boxes = row->box.boxes;
+		if (boxes.empty())
+			boxes.push_back({2.f, 1.2f, 0.3f, -0.2f, 3.f});
+		for (const CollisionBox& box : boxes)
+			all.push_back({box, d.x, y, d.z, yaw, true, true});
+	}
+	return all;
+}
+
+void checkGridMatchesBruteForce(const char* dir) {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	const std::optional<Region> region = loadRegion(dir, *tables, errors);
+	REQUIRE(region);
+	const std::vector<Obstacle> decor = decorObstacles(*region, *tables);
+	REQUIRE_FALSE(decor.empty());
+	const WalkGrid fast(*region, decor);
+	const GridCells slow = bruteForceGrid(*region, decor);
+	CHECK(fast.cellsOpen() == slow.open);
+	CHECK(fast.cellHeights() == slow.heights);
+	CHECK(std::ranges::count(slow.open, 0) > 0);
+}
+
+} // namespace
+
+TEST_CASE("fast-loading: the walk grid by obstacle equals the cell-by-cell loop on test-region") {
+	checkGridMatchesBruteForce(CONTENT_DIR "maps/test-region");
+}
+
+TEST_CASE("fast-loading: the walk grid by obstacle equals the cell-by-cell loop on pagirys") {
+	checkGridMatchesBruteForce(CONTENT_DIR "maps/pagirys");
 }

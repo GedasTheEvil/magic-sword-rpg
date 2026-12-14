@@ -26,6 +26,13 @@ struct Obstacle {
 	[[nodiscard]] float top() const { return y + box.height; }
 	// (px, pz) in the box's frame: along its x and z from its middle.
 	[[nodiscard]] PlanPoint local(float px, float pz) const;
+	// The same with the yaw's cos and sin (plan fast-loading): for many points against one box, computed once.
+	struct Turn {
+		float c, s;
+	};
+	[[nodiscard]] Turn turn() const;
+	[[nodiscard]] PlanPoint local(float px, float pz, Turn t) const;
+	[[nodiscard]] bool contains(float px, float pz, Turn t) const;
 	[[nodiscard]] PlanPoint world(PlanPoint local) const; // back
 	[[nodiscard]] bool contains(float px, float pz) const;
 	// The circle at (px, pz) moved out of the footprint, as a wall pushes it: none when it does not overlap.

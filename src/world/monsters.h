@@ -75,6 +75,9 @@ class WalkGrid {
 	[[nodiscard]] std::vector<PlanPoint> path(float fromX, float fromZ, float toX, float toZ) const;
 	// Whether the straight line between the two points stays on walkable cells.
 	[[nodiscard]] bool straight(float ax, float az, float bx, float bz) const;
+	// By cell, row by row (the unit tests compare grids): 1 open, and the ground at its middle.
+	[[nodiscard]] const std::vector<std::uint8_t>& cellsOpen() const { return open; }
+	[[nodiscard]] const std::vector<float>& cellHeights() const { return heights; }
 
   private:
 	[[nodiscard]] bool passes(int a, int b) const; // neighbouring cells a and b

@@ -9,6 +9,10 @@ float loadingFraction(int done, int total) {
 	return std::clamp(static_cast<float>(done) / static_cast<float>(total), 0.f, 1.f);
 }
 
+bool loadingRedraw(uint64_t lastMs, uint64_t nowMs, int done, int total) {
+	return done >= total || nowMs < lastMs || nowMs - lastMs >= LOADING_REDRAW_MS;
+}
+
 LoadingLayout loadingLayout() {
 	constexpr float W = 80.f;
 	constexpr float X = (CANVAS_W - W) / 2;

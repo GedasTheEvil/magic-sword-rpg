@@ -28,12 +28,17 @@ CollisionBox boxOfExtents(float minX, float maxX, float minZ, float maxZ, float 
 	};
 }
 
-PlanPoint Obstacle::local(float px, float pz) const {
+Obstacle::Turn Obstacle::turn() const {
 	const float yaw = yawDeg * std::numbers::pi_v<float> / 180.f;
-	const float c = std::cos(yaw), s = std::sin(yaw);
-	const float dx = px - x, dz = pz - z;
-	return {dx * c - dz * s - box.offX, dx * s + dz * c - box.offZ};
+	return {std::cos(yaw), std::sin(yaw)};
 }
+
+PlanPoint Obstacle::local(float px, float pz, Turn t) const {
+	const float dx = px - x, dz = pz - z;
+	return {dx * t.c - dz * t.s - box.offX, dx * t.s + dz * t.c - box.offZ};
+}
+
+PlanPoint Obstacle::local(float px, float pz) const { return local(px, pz, turn()); }
 
 PlanPoint Obstacle::world(PlanPoint p) const {
 	const float yaw = yawDeg * std::numbers::pi_v<float> / 180.f;
@@ -42,10 +47,12 @@ PlanPoint Obstacle::world(PlanPoint p) const {
 	return {x + mx * c + mz * s, z - mx * s + mz * c};
 }
 
-bool Obstacle::contains(float px, float pz) const {
-	const PlanPoint p = local(px, pz);
+bool Obstacle::contains(float px, float pz, Turn t) const {
+	const PlanPoint p = local(px, pz, t);
 	return std::abs(p.x) < box.halfX && std::abs(p.z) < box.halfZ;
 }
+
+bool Obstacle::contains(float px, float pz) const { return contains(px, pz, turn()); }
 
 std::optional<PlanPoint> Obstacle::pushCircle(float px, float pz, float radius) const {
 	const PlanPoint p = local(px, pz);

@@ -1,6 +1,7 @@
 #ifndef LOGGER_H
 #define LOGGER_H
 
+#include <chrono>
 #include <string>
 #include <fstream>
 #include <memory>
@@ -29,6 +30,19 @@ class Logger {
 	[[gnu::format(printf, 2, 3)]] static void infof(const std::string& category, const char* format, ...);
 	[[gnu::format(printf, 2, 3)]] static void warningf(const std::string& category, const char* format, ...);
 	[[gnu::format(printf, 2, 3)]] static void errorf(const std::string& category, const char* format, ...);
+};
+
+// Logs "INFO [load] <phase>: N ms" when it goes out of scope (plan fast-loading): one per phase of a load.
+class LoadPhase {
+  public:
+	explicit LoadPhase(std::string phase) : phase_(std::move(phase)), start_(std::chrono::steady_clock::now()) {}
+	LoadPhase(const LoadPhase&) = delete;
+	LoadPhase& operator=(const LoadPhase&) = delete;
+	~LoadPhase();
+
+  private:
+	std::string phase_;
+	std::chrono::steady_clock::time_point start_;
 };
 
 // Convenience macros for different categories

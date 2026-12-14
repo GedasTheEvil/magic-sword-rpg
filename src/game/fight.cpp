@@ -40,9 +40,14 @@ ModelState clipOf(MonsterState s) {
 
 } // namespace
 
-struct Fight::Look {
+// A model's clips (plan fast-loading): shared by the rows that use the same model and clip set, whatever their texture.
+struct Fight::Shape {
 	ModelInfo info;
 	std::array<std::unique_ptr<AnimatedModel>, MODEL_STATE_COUNT> clips;
+};
+
+struct Fight::Look {
+	std::shared_ptr<Shape> shape;
 	Texture texture;
 	Sound bite, die;
 };
@@ -81,22 +86,29 @@ void Fight::enter(
 			continue;
 		auto look = std::make_unique<Look>();
 		const std::string name = "monsters/" + row->model;
-		ClipMeshes meshes;
-		if (!LoadClips(name.c_str(), clipFiles(row->clips), look->info, &meshes)) {
-			errors.push_back("no model media/models/" + name + ".md3");
-			continue;
-		}
-		look->texture.LoadPNG((MEDIA_DIR "textures/monsters/" + row->texture + ".png").c_str());
-		for (int s = 0; s < MODEL_STATE_COUNT; s++) {
-			if (!look->info.clips[static_cast<size_t>(s)].present)
+		const std::string shapeKey = name + "#" + std::to_string(static_cast<int>(row->clips));
+		std::shared_ptr<Shape>& shape = shapes_[shapeKey];
+		if (!shape) {
+			shape = std::make_shared<Shape>();
+			ClipMeshes meshes;
+			if (!LoadClips(name.c_str(), clipFiles(row->clips), shape->info, &meshes)) {
+				shapes_.erase(shapeKey);
+				errors.push_back("no model media/models/" + name + ".md3");
 				continue;
-			auto& clip = look->clips[static_cast<size_t>(s)];
-			clip = std::make_unique<AnimatedModel>();
-			clip->Adopt(std::move(meshes[static_cast<size_t>(s)]));
-			clip->setSpeed(ModelInfo::CLIP_SPEED);
-			clip->loop = look->info.clips[static_cast<size_t>(s)].loop;
-			clip->Compile();
+			}
+			for (int s = 0; s < MODEL_STATE_COUNT; s++) {
+				if (!shape->info.clips[static_cast<size_t>(s)].present)
+					continue;
+				auto& clip = shape->clips[static_cast<size_t>(s)];
+				clip = std::make_unique<AnimatedModel>();
+				clip->Adopt(std::move(meshes[static_cast<size_t>(s)]));
+				clip->setSpeed(ModelInfo::CLIP_SPEED);
+				clip->loop = shape->info.clips[static_cast<size_t>(s)].loop;
+				clip->Compile();
+			}
 		}
+		look->shape = shape;
+		look->texture.LoadPNG((MEDIA_DIR "textures/monsters/" + row->texture + ".png").c_str());
 		if (sound_) {
 			const std::string sounds = MEDIA_DIR "sounds/monsters/" + row->model;
 			if (std::filesystem::exists(sounds + "_att.wav"))
@@ -132,8 +144,8 @@ void Fight::enter(
 			gone_[static_cast<size_t>(key)] = dead.looted;
 			Shown& s = shown_[static_cast<size_t>(key)];
 			s.state = ModelState::Die;
-			const ModelState die = s.look->info.Shown(ModelState::Die);
-			s.playback[static_cast<size_t>(die)].frame = static_cast<float>(s.look->info.Clip(die).frames - 1);
+			const ModelState die = s.look->shape->info.Shown(ModelState::Die);
+			s.playback[static_cast<size_t>(die)].frame = static_cast<float>(s.look->shape->info.Clip(die).frames - 1);
 		}
 }
 
@@ -152,8 +164,8 @@ void Fight::place(const Tables& tables, const std::vector<Obstacle>& decor) {
 		}
 		Shown& s = shown_[i];
 		s.look = it->second.get();
-		s.playback = s.look->info.SpawnPlayback(rng_);
-		const ModelInfo& info = s.look->info;
+		s.playback = s.look->shape->info.SpawnPlayback(rng_);
+		const ModelInfo& info = s.look->shape->info;
 		m.radius = (info.halfX + info.halfZ) / 2.f * m.row->size;
 		m.recovery = monsterRecovery(*m.row);
 	}
@@ -394,8 +406,8 @@ void Fight::killNearest(const FightParty& p) {
 void Fight::show(size_t i) const {
 	const Monster& m = monsters_.all[i];
 	const Shown& s = shown_[i];
-	const ModelState shown = s.look->info.Shown(s.state);
-	const AnimatedModel* clip = s.look->clips[static_cast<size_t>(shown)].get();
+	const ModelState shown = s.look->shape->info.Shown(s.state);
+	const AnimatedModel* clip = s.look->shape->clips[static_cast<size_t>(shown)].get();
 	if (clip == nullptr)
 		return;
 	gMv.push();
@@ -425,7 +437,7 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
 		Shown& s = shown_[i];
 		if (gone_[i] || s.look == nullptr)
 			continue;
-		const ModelInfo& info = s.look->info;
+		const ModelInfo& info = s.look->shape->info;
 		info.Enter(s.state, clipOf(m.state), s.playback);
 		info.Advance(s.state, s.playback);
 		if ((m.x - eyeX) * aheadX + (m.z - eyeZ) * aheadZ < -BEHIND)
@@ -451,7 +463,7 @@ void Fight::addObstacles(std::vector<Obstacle>& out) const {
 		const Monster& m = monsters_.all[i];
 		if (!m.alive() || shown_[i].look == nullptr)
 			continue;
-		const ModelInfo& info = shown_[i].look->info;
+		const ModelInfo& info = shown_[i].look->shape->info;
 		const float yaw = m.yawDeg + m.row->facingDeg;
 		if (!m.row->box.solid)
 			continue;

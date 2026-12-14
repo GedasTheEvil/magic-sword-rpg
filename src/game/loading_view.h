@@ -6,6 +6,7 @@
 
 #include "gl_window.h"
 #include "../render/font.h"
+#include <cstdint>
 #include <string>
 
 class LoadingView {
@@ -18,9 +19,9 @@ class LoadingView {
 	int fontGeneration_ = -1;
 };
 
-// The screen up while a load runs: each step() counts one done, redraws, swaps and pumps the window's events, so the
-// window neither shows the screen before nor goes "not responding". A quit request sets quit(): the caller ends the
-// game once the load returns.
+// The screen up while a load runs: each step() counts one done and pumps the window's events, so the window never
+// goes "not responding"; it redraws and swaps only when ui::loadingRedraw says so (plan fast-loading: about every
+// 33 ms, and on the last step). A quit request sets quit(): the caller ends the game once the load returns.
 class LoadingScreen {
   public:
 	LoadingScreen(const GlWindow& window, std::string name, int total)
@@ -35,6 +36,7 @@ class LoadingScreen {
 	std::string name_;
 	int total_;
 	int done_ = 0;
+	uint64_t lastDrawMs_ = 0;
 	bool quit_ = false;
 	LoadingView view_;
 };

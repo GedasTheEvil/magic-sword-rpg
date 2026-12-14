@@ -46,11 +46,40 @@ WalkGrid::WalkGrid(const Region& region, const std::vector<Obstacle>& decor)
 			heights[at] = h;
 			const bool dry = !region.text.water || *region.text.water - h <= BodyTuning::WADE_DEPTH;
 			const bool inside = i > 0 && j > 0 && i < width - 1 && j < depth - 1;
-			const bool free = std::ranges::none_of(decor, [&](const Obstacle& o) {
-				return o.blocks && o.contains(x, z);
-			});
-			open[at] = dry && inside && free ? 1 : 0;
+			open[at] = dry && inside ? 1 : 0;
 		}
+	// Plan fast-loading: each blocking box clears the cells inside it, visiting only those in its rotated footprint's
+	// bounding box (not every cell against every box).
+	constexpr float SLACK = 1e-3f; // metres: the bounding box is never tighter than `contains`
+	for (const Obstacle& o : decor) {
+		if (!o.blocks)
+			continue;
+		const Obstacle::Turn t = o.turn();
+		float minX = o.x, maxX = o.x, minZ = o.z, maxZ = o.z;
+		for (const float sx : {-1.f, 1.f})
+			for (const float sz : {-1.f, 1.f}) {
+				const PlanPoint w = o.world({sx * o.box.halfX, sz * o.box.halfZ});
+				minX = std::min(minX, w.x);
+				maxX = std::max(maxX, w.x);
+				minZ = std::min(minZ, w.z);
+				maxZ = std::max(maxZ, w.z);
+			}
+		// Cell i has its centre at (i + 0.5) * CELL_METRES.
+		const int i0 = std::max(0, static_cast<int>(std::floor((minX - SLACK) / CELL_METRES - 0.5f)));
+		const int i1 = std::min(width - 1, static_cast<int>(std::ceil((maxX + SLACK) / CELL_METRES - 0.5f)));
+		const int j0 = std::max(0, static_cast<int>(std::floor((minZ - SLACK) / CELL_METRES - 0.5f)));
+		const int j1 = std::min(depth - 1, static_cast<int>(std::ceil((maxZ + SLACK) / CELL_METRES - 0.5f)));
+		for (int j = j0; j <= j1; j++)
+			for (int i = i0; i <= i1; i++) {
+				const size_t at = (static_cast<size_t>(j) * static_cast<size_t>(width)) + static_cast<size_t>(i);
+				if (open[at] != 0 && o.contains(
+										 (static_cast<float>(i) + 0.5f) * CELL_METRES,
+										 (static_cast<float>(j) + 0.5f) * CELL_METRES,
+										 t
+									 ))
+					open[at] = 0;
+			}
+	}
 }
 
 int WalkGrid::cellAt(float x, float z) const {

@@ -98,6 +98,7 @@ class Fight {
 	[[nodiscard]] int hostile() const; // living monsters chasing or biting the party
 
   private:
+	struct Shape; // a model's clips, shared by the rows that use it (plan fast-loading)
 	struct Look; // a monster row's clips, texture and sounds
 	struct Shown {
 		ModelState state = ModelState::Idle;
@@ -135,6 +136,7 @@ class Fight {
 	Monsters monsters_;
 	std::vector<Shown> shown_;
 	std::vector<bool> gone_; // looted: removed
+	std::map<std::string, std::shared_ptr<Shape>> shapes_; // by model and clip set
 	std::map<std::string, std::unique_ptr<Look>> looks_; // by row id
 	std::map<std::string, Memory> memory_; // by map name
 	std::vector<Missile> missiles_;

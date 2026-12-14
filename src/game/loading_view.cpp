@@ -3,6 +3,7 @@
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_timer.h>
 
 using ui::Rect;
 
@@ -33,6 +34,7 @@ void LoadingScreen::draw() {
 	window_.pixelSize(w, h);
 	view_.draw(name_, ui::loadingFraction(done_, total_), w, h);
 	window_.swap();
+	lastDrawMs_ = SDL_GetTicks();
 }
 
 void LoadingScreen::step() {
@@ -41,6 +43,6 @@ void LoadingScreen::step() {
 	while (SDL_PollEvent(&event))
 		if (event.type == SDL_EVENT_QUIT)
 			quit_ = true;
-	if (!quit_)
+	if (!quit_ && ui::loadingRedraw(lastDrawMs_, SDL_GetTicks(), done_, total_)) // plan fast-loading
 		draw();
 }
