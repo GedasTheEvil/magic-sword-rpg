@@ -1,16 +1,16 @@
 # Awards page on the character screen: quests done, promotions, knowledge
 
-Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs nothing first.
+Status: solved 2026-12-14 (play-tested by the user). Was: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs nothing first.
 
 ## Idea
 
 From the user (2026-12-14): an Awards page as in all MM6-8 games: per character, a list of what it has done and
 earned. Three kinds of rows:
 
-* quests completed (plan [village-quests](village-quests.feature.draft.opus.md) gives the first ones);
-* promotions (class tiers, [design.md](../design.md#party));
+* quests completed (plan [village-quests](../village-quests.feature.draft.opus.md) gives the first ones);
+* promotions (class tiers, [design.md](../../design.md#party));
 * knowledge: things a character knows that are not skills, bought for gold, no skill points (plan
-  [knowledge](knowledge.feature.draft.opus.md): languages, reading, rune lore, cartography).
+  [knowledge](../knowledge.feature.draft.opus.md): languages, reading, rune lore, cartography).
 
 ## Plan
 

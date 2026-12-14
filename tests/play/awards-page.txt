@@ -1,8 +1,0 @@
-# Plan awards-page: Darius (1) has a knowledge (the party's: every page shows it), a promotion and two quests; Ruta (2)
-# one quest. Press I, then Awards (or A); right-click a row for its text; show another character.
-award 1 baltic
-award 1 cartography
-award 1 promotion_warrior_veteran
-award 1 quest_granary_rats
-award 1 quest_bat_cave
-award 2 quest_herb_woman

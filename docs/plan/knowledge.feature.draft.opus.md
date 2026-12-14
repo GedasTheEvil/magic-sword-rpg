@@ -1,6 +1,6 @@
 # Knowledge: things a character knows, bought for gold, no skill points, listed as awards
 
-Status: draft 2026-12-14, size M, needs first: [awards-page](awards-page.feature.md),
+Status: draft 2026-12-14, size M, needs first: [awards-page](solved/awards-page.feature.md),
 [village-npcs](village-npcs.feature.draft.opus.md).
 
 ## Idea

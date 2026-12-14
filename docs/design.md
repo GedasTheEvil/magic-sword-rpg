@@ -157,7 +157,7 @@ monster is never stood on: it blocks a walk however low it is, a low one is jump
 Decided in a refine (2026-12-11; plan party-ui). The 3D view fills the window; one framed party bar across the bottom:
 four portraits (health and mana bars, the worst condition as the face and an icon, an info box with the numbers on a right-click), the
 selected character (keys 1 to 4 or a click), a message line above it, a compass and a north-up minimap with a party
-arrow in its right end, a spellbook button (key C). Every screen (the character's, the spellbook, a building's) takes the whole window above the bar, no world around it; only small prompts stay boxes over the view (plan [full-screen-screens](plan/full-screen-screens.feature.md)). The look: dark oak and iron (the user's pick at the play-test, 2026-12-11), with dark stained wood fields and light
+arrow in its right end, a spellbook button (key C). Every screen (the character's, the spellbook, a building's) takes the whole window above the bar, no world around it; only small prompts stay boxes over the view (plan [full-screen-screens](plan/solved/full-screen-screens.feature.md)). The look: dark oak and iron (the user's pick at the play-test, 2026-12-11), with dark stained wood fields and light
 bone text since plan [dark-character-screen](plan/solved/dark-character-screen.feature.md) (the user, 2026-12-13: darker, like
 MM6-8); the inventory grid granite setts, a cut stone a cell (marble was rare in the Baltic lands; granite paved the old
 town streets). Granite, dark wood and iron is the UI's main design (the user, 2026-12-13): buttons are granite blocks,
@@ -170,7 +170,7 @@ diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt f
 health while the character is awake.
 
 The character's screen (plan inventory-screen; rework decided with the user 2026-12-12): a click on the selected character's portrait (or key I) opens it over the whole view, no world around it (MM's way; the user,
-2026-12-14, plan [full-screen-screens](plan/full-screen-screens.feature.md)), the bar stays. MM7's layout: the grid on the left, a tall
+2026-12-14, plan [full-screen-screens](plan/solved/full-screen-screens.feature.md)), the bar stays. MM7's layout: the grid on the left, a tall
 paper doll panel on the right (a rendered room behind the figure), buttons under the grid: Stats, Skills, Inventory,
 Exit. Info shows on a right-click only, MM6-8's way: no hover tooltips; the info box shows while the right button is held and goes on release (user 2026-12-13, plan
 right-click-info). The paper doll is MM6's: no slot wells, a figure per portrait (8, the head matching the face), items drawn on
@@ -183,12 +183,12 @@ too small for the body and stand in a column at the panel's right edge (MM shows
 ring), off the doll by the topmost picture under the pointer (its pixel, not its box), onto a portrait (that
 character's first free cell). A refused drop puts the item back and the message line says why (no skill, the rank too
 low, the wrong slot, no room). A worn item dropped on a taken slot swaps (the user, 2026-12-14, plan
-[inventory-ux](plan/inventory-ux.feature.md)): what is in the way (a two-handed weapon takes off the sword and the shield; a shield the
+[inventory-ux](plan/solved/inventory-ux.feature.md)): what is in the way (a two-handed weapon takes off the sword and the shield; a shield the
 two-handed weapon) goes into that character's grid, first free cell each, not onto the pointer; no room for all of them:
 refused, nothing changes. A potion dropped on the doll is drunk by that character (its effect, the potions table's
 `effect` and `amount`: heal, cure_poison; might waits for timed effects), even when it does nothing now (MM's way); on
 a portrait it goes into that character's pack. The dead cannot drink. Stats and Skills show their page in the grid's place (plans
-character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](plan/awards-page.feature.md), MM's; the fourth button, key A): the character's
+character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](plan/solved/awards-page.feature.md), MM's; the fourth button, key A): the character's
 knowledge (the party's, on every page), promotions and quests done, a heading per kind, each in the order earned; a
 right-click on a row its longer text; a long list scrolls with the wheel. A quest done is awarded to all four, a
 promotion to the one promoted (`content/tables/awards.tsv`; granted by the quest and promotion code once it exists).

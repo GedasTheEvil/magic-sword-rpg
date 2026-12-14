@@ -1,6 +1,6 @@
 # The character and spellbook screens fill the window above the bar, no 3D view around them
 
-Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs nothing first.
+Status: solved 2026-12-14 (play-tested by the user). Was: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs nothing first.
 
 ## Idea
 

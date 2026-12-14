@@ -93,3 +93,11 @@ Features:
 Features:
 
 * `village-map`: The first region: a village at a forest edge
+
+## 0.15.0 (2026-12-14)
+
+Features:
+
+* `awards-page`: Awards page on the character screen: quests done, promotions, knowledge
+* `full-screen-screens`: The character and spellbook screens fill the window above the bar, no 3D view around them
+* `inventory-ux`: Inventory: drink a potion on the doll, swap worn gear

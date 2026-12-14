@@ -1,3 +1,0 @@
-# Plan full-screen-screens: press I (the character's screen), its Stats and Skills, C (the spellbook): each fills the
-# window above the portraits, no world around it. Resize the window.
-give 1 plate_armour
