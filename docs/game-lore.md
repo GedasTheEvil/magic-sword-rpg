@@ -77,3 +77,17 @@ a herb woman, a smith, a tavern (karčema), and an old oak with a fire altar. A 
 Its people forage, pick mushrooms and berries, and hunt. The village is Laumkiemis, in the region Pagirys, by the lake
 Laumežeris and the river Juodupis; in its forest the bog Raganų raistas, north-west the hill fort Ąžuolkalnis (the
 user, 2026-12-13); the people's names: to decide.
+
+## Tongues and letters (proposal)
+
+From the user (2026-12-14; plans knowledge, languages, letters-runes, cartography). The tribes speak Baltic tongues, close
+enough to understand each other; the party speaks one from birth. The Order's knights, monks and townsfolk speak their
+own tongue (German-like) and few of them learn the tribes'; to deal with them the party must first find someone who
+speaks both, rarely inside the Order's walls: a travelling trader, a servant who ran away, a captive, a villager who
+took the new faith. Each tongue is learned from such a person for gold, not by training.
+
+Letters came with the Order: books, charters and spell books are written, and only clerks and monks read them, so
+spell books are sold in Christian towns alone, to those who can read. The tribes keep their knowledge in other ways:
+runes cut into staves and stones, signs carved on calendar sticks, painted cloths and the songs (dainos) that carry
+them; the seers (žyniai) teach how to read these. Maps too are the Order's craft: a cartographer, rare and paid well,
+teaches the party to read them.

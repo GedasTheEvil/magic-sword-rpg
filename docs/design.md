@@ -99,6 +99,14 @@ has a maximum rank per skill (none: cannot learn it). The skills:
 
 A skill's effect comes with the plan that uses it; the table lists them all.
 
+**Knowledge** (the user, 2026-12-14; plan [knowledge](plan/knowledge.feature.draft.opus.md); new to MM): what a
+character knows without a level or rank: tongues, letters (reading), rune lore, cartography. Learned from a teacher for
+gold only, no skill points; listed on the Awards page, not the Skills page. Every character starts with the Baltic
+tongue. A tongue gates talk (plan [languages](plan/languages.feature.draft.opus.md): the Order's people speak only
+theirs, taught outside their towns), letters gate books and spell books (sold only in Christian towns), rune lore the
+Baltic signs (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the world map (plan
+[cartography](plan/cartography.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters-proposal).
+
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
 has a highest level it trains). A level brings skill points and more health and mana. Health: the class base plus,
 per level, its gain and the endurance bonus (MM's). Mana: the same with the casting attribute (intellect, personality,
@@ -160,8 +168,8 @@ expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
 health while the character is awake.
 
-The character's screen (plan inventory-screen; rework decided with the user 2026-12-12): a click on the selected
-character's portrait (or key I) opens it over the 3D view, the bar stays. MM7's layout: the grid on the left, a tall
+The character's screen (plan inventory-screen; rework decided with the user 2026-12-12): a click on the selected character's portrait (or key I) opens it over the whole view, no world around it (MM's way; the user,
+2026-12-14, plan [full-screen-screens](plan/full-screen-screens.feature.draft.opus.md)), the bar stays. MM7's layout: the grid on the left, a tall
 paper doll panel on the right (a rendered room behind the figure), buttons under the grid: Stats, Skills, Inventory,
 Exit. Info shows on a right-click only, MM6-8's way: no hover tooltips; the info box shows while the right button is held and goes on release (user 2026-12-13, plan
 right-click-info). The paper doll is MM6's: no slot wells, a figure per portrait (8, the head matching the face), items drawn on
@@ -174,7 +182,8 @@ too small for the body and stand in a column at the panel's right edge (MM shows
 ring), off the doll by the topmost picture under the pointer (its pixel, not its box), onto a portrait (that
 character's first free cell). A refused drop puts the item back and the message line says why (no skill, the rank too
 low, the slot taken, no room); a taken slot is no swap. Stats and Skills show their page in the grid's place (plans
-character-stats-page, character-skills-page). A portrait shows that character.
+character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](plan/awards-page.feature.draft.opus.md), MM's): the character's
+quests done, promotions and knowledge.
 
 The Skills page (plan character-skills-page, MM6's look; user 2026-12-13): "Skills for Name" and the skill points in
 a header, two panels: Weapons then Magic left, Armour then Misc right; each group a heading with "Level", then only the
