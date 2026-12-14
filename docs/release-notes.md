@@ -108,3 +108,9 @@ Features:
 
 * `key-rebind`: Key rebind: A D strafe, X jumps, Space uses, Enter for the turn mode, Q attacks
 * `monster-combat`: Monsters that move and fight, and the party fighting them
+
+## 0.17.0 (2026-12-14)
+
+Features:
+
+* `realistic-shadows`: Realistic shadows from the lights and the sun

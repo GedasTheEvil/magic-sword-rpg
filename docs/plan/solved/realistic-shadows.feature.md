@@ -1,6 +1,6 @@
 # Realistic shadows from the lights and the sun
 
-Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs nothing first.
+Status: solved 2026-12-14 (play-tested by the user). Was: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs nothing first.
 
 ## Idea
 
@@ -19,7 +19,7 @@ outdoor-lighting, `world/daylight.*`) casts none; that plan left a directional m
   coarse over the view distance: two or three, the far one coarse). Casters: the models (trees, rocks, the village
   buildings, monsters, decor); the terrain itself where cheap (hills shading valleys at a low sun), else leave it out
   and say so. Receivers: terrain, water, models. Soft edges (PCF), no acne or peter-panning on the slopes.
-* The sun's shadows follow `Daylight::sunDir`, so plan [time-of-day](time-of-day.feature.draft.opus.md) moves them
+* The sun's shadows follow `Daylight::sunDir`, so plan [time-of-day](../time-of-day.feature.draft.opus.md) moves them
   with no extra work; they fade out as the sun sets (no shadow at night, or a faint moon one: implementer's choice).
 * Always on, no switch (user, 2026-12-14: "enabled by default, no need for a flag"); scenarios and `make shot` draw
   them too (no test compares pictures).

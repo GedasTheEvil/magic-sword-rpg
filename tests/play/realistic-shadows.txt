@@ -1,3 +1,0 @@
-# Realistic shadows (plan realistic-shadows): the village street at the afternoon sun (south-west); the houses and the
-# trees cast their shadows on the ground, away from the sun.
-map pagirys
