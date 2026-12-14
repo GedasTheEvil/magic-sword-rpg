@@ -32,7 +32,7 @@ later". Partly answers design.md's open question 2 (time); days, rest and food s
 * Unit tests: the clock (minutes to day and hh:mm, pause, turn steps), the sun's direction at 6:00, 12:00, 18:00 and
   midnight, the light's colours at dawn, noon, dusk and night.
 
-With plan [realistic-shadows](realistic-shadows.feature.draft.opus.md) the sun's shadows turn with the hour; the
+With plan [realistic-shadows](realistic-shadows.feature.md) the sun's shadows turn with the hour; the
 two play-test well together but neither needs the other first.
 
 Open: the start hour; the turn mode's time per action; a moon and stars; the HUD clock's look; how fast travel days

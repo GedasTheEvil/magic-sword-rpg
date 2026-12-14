@@ -29,6 +29,9 @@ class TerrainView {
 	// Lit (between Lighting::begin and end), under gProj and gMv: the ground, then the water over it.
 	void draw();
 	void drawWater();
+	// The chunks within range metres of (x, z) as the sun's shadow casters (plan realistic-shadows: between
+	// ShadowMaps::beginCapture and endCapture, under gMv): the hills shade the valleys at a low sun.
+	void castShadows(float x, float z, float range) const;
 
   private:
 	struct Pass { // one surface kind in one chunk
@@ -38,6 +41,8 @@ class TerrainView {
 	struct Chunk {
 		unsigned vertices = 0;
 		std::array<Pass, SURFACE_KINDS> passes{};
+		std::array<float, 3> centre{}; // its bounding sphere, world space
+		float radius = 0.f;
 	};
 	std::vector<Chunk> chunks;
 	std::array<Texture, SURFACE_KINDS> textures;

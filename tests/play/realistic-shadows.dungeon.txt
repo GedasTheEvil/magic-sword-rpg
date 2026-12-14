@@ -1,0 +1,5 @@
+# Realistic shadows (plan realistic-shadows): the test dungeon's entry room, its torches; the hall's brazier is north,
+# through the corridor.
+map test-dungeon
+at 4 26
+face 0

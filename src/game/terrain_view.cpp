@@ -5,6 +5,7 @@
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/matrix_stack.h"
 #include "../render/lighting.h"
+#include "../render/shadow_maps.h"
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -122,6 +123,15 @@ void TerrainView::buildChunk(const Region& region, int ci, int cj) {
 		}
 
 	Chunk chunk;
+	std::array<float, 3> low = {vertices[0], vertices[1], vertices[2]}, high = low;
+	for (size_t v = 0; v < vertices.size(); v += FLOATS)
+		for (size_t a = 0; a < 3; a++) {
+			low[a] = std::min(low[a], vertices[v + a]);
+			high[a] = std::max(high[a], vertices[v + a]);
+		}
+	for (size_t a = 0; a < 3; a++)
+		chunk.centre[a] = (low[a] + high[a]) / 2.f;
+	chunk.radius = std::hypot(high[0] - low[0], high[1] - low[1], high[2] - low[2]) / 2.f;
 	glGenBuffers(1, &chunk.vertices);
 	glBindBuffer(GL_ARRAY_BUFFER, chunk.vertices);
 	glBufferData(
@@ -233,6 +243,27 @@ void TerrainView::draw() {
 	glBindVertexArray(0);
 	glDisable(GL_BLEND);
 	Lighting::setNormalMap(0);
+}
+
+void TerrainView::castShadows(float x, float z, float range) const {
+	for (const Chunk& c : chunks) {
+		if (std::hypot(c.centre[0] - x, c.centre[2] - z) > range + c.radius)
+			continue;
+		for (const Pass& p : c.passes) // each triangle once: the opaque ones of the first kind it has
+			if (p.vao != 0 && p.opaque > 0) {
+				ShadowMaps::Caster caster;
+				caster.vao = p.vao;
+				caster.indices = p.opaque;
+				caster.meshLayout = true;
+				caster.sunOnly = true;
+				caster.modelView = gMv.top();
+				caster.centre[0] = c.centre[0];
+				caster.centre[1] = c.centre[1];
+				caster.centre[2] = c.centre[2];
+				caster.radius = c.radius;
+				ShadowMaps::capture(caster);
+			}
+	}
 }
 
 void TerrainView::drawWater() {

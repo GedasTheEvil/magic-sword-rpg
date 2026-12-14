@@ -12,12 +12,13 @@
 #include "../core/timer.h"
 #include "gl/matrix_stack.h"
 #include "shadow_maps.h"
+#include "sun_shadow.h"
 
 namespace {
 using Lighting::MAX_LIGHTS;
-// The normal map's texture unit (plan wall-normal-maps), past the shadow maps', and a decal's own (plan
+// The normal map's texture unit (plan wall-normal-maps), past the shadow maps' and the sun's, and a decal's own (plan
 // decal-normal-maps).
-constexpr int NORMAL_UNIT = ShadowMaps::FIRST_UNIT + ShadowMaps::MAX_SHADOWS;
+constexpr int NORMAL_UNIT = ShadowMaps::SUN_UNIT + 1;
 constexpr int OWN_NORMAL_UNIT = NORMAL_UNIT + 1;
 constexpr std::array<float, 4> SAME_UV = {1.f, 1.f, 0.f, 0.f}; // uNormalUv: the normal map on the texture's coordinates
 
@@ -93,6 +94,14 @@ uniform int uShadowCount;
 uniform int uShadowLight[MAX_SHADOWS];
 uniform float uShadowStrength[MAX_SHADOWS];
 SHADOW_SAMPLERS
+// The sun's cascades (plan realistic-shadows): eye space to each one's map, the metres a texel covers, the view depth
+// it ends at; how strongly they show. uSunCascades 0: none.
+uniform sampler2DArrayShadow uSunShadow;
+uniform int uSunCascades;
+uniform mat4 uSunMap[SUN_CASCADES];
+uniform float uSunTexel[SUN_CASCADES];
+uniform float uSunEnd[SUN_CASCADES];
+uniform float uSunStrength;
 in vec3 vPos;
 in vec3 vNormal;
 in vec4 vColour;
@@ -101,20 +110,20 @@ out vec4 fragColour;
 const float METAL_DIFFUSE = 0.7; // what is left of the diffuse light on full metal: it mostly reflects
 const float METAL_SHININESS = 10.0; // Blinn-Phong exponent: broad, so small items catch it
 const float METAL_SHINE = 2.2; // the highlight's strength, tinted by the metal's colour
-const float SHADOW_BIAS = 0.8; // world units the receiver may sit behind the stored depth, against acne
-const float SHADOW_NORMAL_OFFSET = 0.6; // the lookup starts this far off the surface along its normal
-const float SHADOW_SOFT = 0.35; // the penumbra's sample spread, world units, grown with the distance
-// The share of the light from a mapped light that reaches p: 8 taps round the direction, the hardware's 2 x 2 compare.
+const float SHADOW_BIAS = 0.05; // metres the receiver may sit behind the stored depth, against acne
+const float SHADOW_NORMAL_OFFSET = 0.04; // metres the lookup starts off the surface along its normal
+const float SHADOW_SOFT = 0.022; // the penumbra's sample spread, metres, grown with the distance
+// The share of the light from a mapped light that reaches p: 4 taps round the direction (a tetrahedron's corners),
+// the hardware's 2 x 2 compare each.
 float softShadow(samplerCubeShadow map, vec3 d, float far) {
 	float dist = length(d);
 	float ref = (dist - SHADOW_BIAS) / far;
-	float r = SHADOW_SOFT * (1.0 + dist * 0.02);
-	float lit = 0.0;
-	for (int k = 0; k < 8; k++) {
-		vec3 o = vec3((k & 1) == 0 ? -1.0 : 1.0, (k & 2) == 0 ? -1.0 : 1.0, (k & 4) == 0 ? -1.0 : 1.0);
-		lit += texture(map, vec4(d + o * r, ref));
-	}
-	return lit / 8.0;
+	float r = SHADOW_SOFT * (1.0 + dist * 0.32);
+	float lit = texture(map, vec4(d + vec3(1.0, 1.0, 1.0) * r, ref));
+	lit += texture(map, vec4(d + vec3(1.0, -1.0, -1.0) * r, ref));
+	lit += texture(map, vec4(d + vec3(-1.0, 1.0, -1.0) * r, ref));
+	lit += texture(map, vec4(d + vec3(-1.0, -1.0, 1.0) * r, ref));
+	return lit * 0.25;
 }
 // 1: light i reaches p unhindered (no map, or nothing in the way).
 float shadowOf(int i, vec3 p) {
@@ -123,6 +132,30 @@ float shadowOf(int i, vec3 p) {
 	vec3 d = p - uLightPos[i].xyz;
 	float far = uLightPos[i].w;
 SHADOW_LOOKUPS	return 1.0;
+}
+const float SUN_NORMAL_OFFSET = 1.5; // texels the sun's lookup starts off the surface along its normal, against acne
+const float SUN_SOFT = 0.75; // texels the 4 taps lie off the middle: with the hardware's 2 x 2, a soft edge
+// The share of the sun reaching vPos (n: its surface's normal, eye space), by the first cascade it lies in; the last
+// one's fades out over its last SUN_FADE metres.
+float sunShadow(vec3 n) {
+	float depth = -vPos.z;
+	for (int c = 0; c < SUN_CASCADES; c++) {
+		if (c >= uSunCascades)
+			break;
+		if (depth >= uSunEnd[c])
+			continue;
+		vec4 m = uSunMap[c] * vec4(vPos + n * (uSunTexel[c] * SUN_NORMAL_OFFSET), 1.0);
+		float t = SUN_SOFT / float(SUN_MAP_SIZE);
+		float lit = texture(uSunShadow, vec4(m.xy + vec2(-t, -t), float(c), m.z));
+		lit += texture(uSunShadow, vec4(m.xy + vec2(t, -t), float(c), m.z));
+		lit += texture(uSunShadow, vec4(m.xy + vec2(-t, t), float(c), m.z));
+		lit += texture(uSunShadow, vec4(m.xy + vec2(t, t), float(c), m.z));
+		lit *= 0.25;
+		if (c == uSunCascades - 1)
+			lit = mix(lit, 1.0, smoothstep(uSunEnd[c] - SUN_FADE, uSunEnd[c], depth));
+		return mix(1.0, lit, uSunStrength);
+	}
+	return 1.0;
 }
 // The normal map's normal (plan wall-normal-maps) around n, the frame from the screen derivatives of position and
 // texture coordinates (no tangent attribute; a mirrored texture flips with it). The derivatives are taken at the top
@@ -176,6 +209,7 @@ void main() {
 	vec3 view = uOrtho > 0.5 ? vec3(0.0, 0.0, -1.0) : vPos; // from the eye to the fragment
 	if (dot(n, view) > 0.0) // two-sided: the winding in the old models and tiles is not consistent
 		n = -n;
+	vec3 surface = n; // before the normal map: the shadows' lookups start off the surface along it
 	vec3 light = uAmbient;
 	if (uNormalMap > 0.5 || uOwnNormal > 0.5) {
 		vec3 m = uNormalMap > 0.5 ? texture(uNormalTex, vUv * uNormalUv.xy + uNormalUv.zw).xyz * 2.0 - 1.0
@@ -191,8 +225,11 @@ void main() {
 	vec3 eye = normalize(-view);
 	vec3 shine = vec3(0.0);
 	if (dot(uSunColour, uSunColour) > 0.0) { // no wrap: the side away from the sun gets the sky's light alone
-		light += uSunColour * max(dot(n, uSunDir), 0.0);
-		if (metal > 0.0)
+		float sun = max(dot(n, uSunDir), 0.0);
+		if (sun > 0.0 && uSunCascades > 0)
+			sun *= sunShadow(surface);
+		light += uSunColour * sun;
+		if (metal > 0.0 && sun > 0.0)
 			shine += uSunColour * pow(max(dot(n, normalize(uSunDir + eye)), 0.0), METAL_SHININESS);
 	}
 	for (int i = 0; i < MAX_LIGHTS; i++) {
@@ -205,7 +242,7 @@ void main() {
 		if (k <= 0.0)
 			continue;
 		float lambert = max(dot(n, l), 0.0) * 0.7 + 0.3; // wrapped, so grazing walls still glow
-		float lit = k * k * shadowOf(i, vPos + n * SHADOW_NORMAL_OFFSET);
+		float lit = k * k * shadowOf(i, vPos + surface * SHADOW_NORMAL_OFFSET);
 		light += uLightColor[i] * (lit * lambert);
 		if (metal > 0.0)
 			shine += uLightColor[i] * (lit * pow(max(dot(n, normalize(l + eye)), 0.0), METAL_SHININESS));
@@ -233,7 +270,9 @@ std::string fragmentSource() {
 				   "] == i)\n\t\treturn mix(1.0, softShadow(uShadow" + n + ", d, far), uShadowStrength[" + n + "]);\n";
 	}
 	std::string src = std::string("const int MAX_SHADOWS = ") + std::to_string(ShadowMaps::MAX_SHADOWS) + ";\n" +
-					  FRAGMENT_SRC;
+					  "const int SUN_CASCADES = " + std::to_string(SunShadow::CASCADES) + ";\n" +
+					  "const int SUN_MAP_SIZE = " + std::to_string(SunShadow::MAP_SIZE) + ";\n" +
+					  "const float SUN_FADE = " + std::to_string(SunShadow::FADE) + ";\n" + FRAGMENT_SRC;
 	src.replace(src.find("SHADOW_SAMPLERS"), std::string("SHADOW_SAMPLERS").size(), samplers);
 	src.replace(src.find("SHADOW_LOOKUPS"), std::string("SHADOW_LOOKUPS").size(), lookups);
 	return src;
@@ -260,6 +299,7 @@ struct Program {
 	GLint blend = -1, metalMask = -1, normalMap = -1, normalUv = -1, ownNormal = -1, ortho = -1, alphaRef = -1;
 	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;
 	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
+	GLint sunCascades = -1, sunMap = -1, sunTexel = -1, sunEnd = -1, sunStrength = -1;
 	GLint mvp = -1, modelView = -1, normalMatrix = -1, tint = -1;
 	WideLines::Uniforms lines;
 	bool fresh = false; // has the frame's atmosphere and lights (begin and commit clear it)
@@ -285,6 +325,8 @@ struct State {
 	int shadowCount = 0; // the lights with a shadow map (plan model-shadows)
 	std::array<int, ShadowMaps::MAX_SHADOWS> shadowLight{};
 	std::array<float, ShadowMaps::MAX_SHADOWS> shadowStrength{};
+	Mat4 eyeToWorld; // the camera's view inverted, at begin (plan realistic-shadows)
+	ShadowMaps::SunMaps sun; // the sun's cascades
 	WideLines::LineStyle outline; // setOutline
 };
 
@@ -336,12 +378,18 @@ Program build(WideLines::Stage stage) {
 	p.shadowCount = at("uShadowCount");
 	p.shadowLight = at("uShadowLight");
 	p.shadowStrength = at("uShadowStrength");
+	p.sunCascades = at("uSunCascades");
+	p.sunMap = at("uSunMap");
+	p.sunTexel = at("uSunTexel");
+	p.sunEnd = at("uSunEnd");
+	p.sunStrength = at("uSunStrength");
 	glUseProgram(p.id);
 	glUniform1i(at("uTex"), 0);
 	glUniform1i(at("uNormalTex"), NORMAL_UNIT);
 	glUniform1i(at("uOwnNormalTex"), OWN_NORMAL_UNIT);
 	for (int s = 0; s < ShadowMaps::MAX_SHADOWS; s++)
 		glUniform1i(at(("uShadow" + std::to_string(s)).c_str()), ShadowMaps::FIRST_UNIT + s);
+	glUniform1i(at("uSunShadow"), ShadowMaps::SUN_UNIT);
 	glUniform1f(p.alphaRef, -1.f);
 	glUseProgram(0);
 	return p;
@@ -384,6 +432,17 @@ void uploadFrame(const Program& p) {
 		glUniform1iv(p.shadowLight, gState.shadowCount, gState.shadowLight.data());
 		glUniform1fv(p.shadowStrength, gState.shadowCount, gState.shadowStrength.data());
 	}
+	const ShadowMaps::SunMaps& sun = gState.sun;
+	glUniform1i(p.sunCascades, sun.cascades);
+	if (sun.cascades > 0) {
+		std::array<float, size_t{16} * SunShadow::CASCADES> maps{};
+		for (size_t c = 0; c < SunShadow::CASCADES; c++)
+			std::ranges::copy(sun.eyeToMap[c].m, maps.begin() + static_cast<std::ptrdiff_t>(c * 16));
+		glUniformMatrix4fv(p.sunMap, sun.cascades, GL_FALSE, maps.data());
+		glUniform1fv(p.sunTexel, sun.cascades, sun.texel.data());
+		glUniform1fv(p.sunEnd, sun.cascades, sun.ends.data());
+		glUniform1f(p.sunStrength, sun.strength);
+	}
 }
 
 // One uniform float into the bound program, unless it holds it already.
@@ -424,6 +483,7 @@ void Lighting::begin() {
 		return;
 	gState = {};
 	gState.ortho = gProj.top().m[11] == 0.f ? 1.f : 0.f; // a perspective divides by -z: -1 there
+	gState.eyeToWorld = SunShadow::rigidInverse(gMv.top());
 	const Vec4 sun = gMv.top() * Vec4{gAir.sunDir[0], gAir.sunDir[1], gAir.sunDir[2], 0.f};
 	const float length = std::sqrt(sun.x * sun.x + sun.y * sun.y + sun.z * sun.z);
 	if (length > 0.f)
@@ -469,6 +529,20 @@ void Lighting::commit() {
 		*c++ = l.b;
 	}
 	gState.lightCount = gLightCount;
+	// The sun's shadows (plan realistic-shadows), from the casters captured; outdoors, in a perspective view.
+	const bool sunny = gAir.sun[0] + gAir.sun[1] + gAir.sun[2] > 0.f && gState.ortho < 0.5f;
+	if (sunny) {
+		const Mat4& p = gProj.top();
+		const float near = p.m[14] / (p.m[10] - 1.f);
+		gState.sun = ShadowMaps::renderSun(
+			{gAir.sunDir[0], gAir.sunDir[1], gAir.sunDir[2]},
+			gState.eyeToWorld,
+			1.f / p.m[0],
+			1.f / p.m[5],
+			near
+		);
+	} else
+		gState.sun = {};
 	// The models' shadows (plan model-shadows): the maps of the nearest casting lights, from the models captured.
 	std::array<float, MAX_LIGHTS> casts{};
 	for (int i = 0; i < gLightCount; i++)

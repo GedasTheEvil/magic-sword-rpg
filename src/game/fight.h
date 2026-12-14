@@ -77,6 +77,9 @@ class Fight {
 
 	// Draws the monsters and the missiles (between the opaque world and its water).
 	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ);
+	// The monsters within range metres of the eye shown as shadow casters (plan realistic-shadows: between
+	// ShadowMaps::beginCapture and endCapture), as draw last posed them; nothing advances.
+	void castShadows(float eyeX, float eyeZ, float range) const;
 	// The living monsters' boxes, for the party's movement.
 	void addObstacles(std::vector<Obstacle>& out) const;
 	void minimapDots(std::vector<ui::Point>& out) const;
@@ -117,6 +120,7 @@ class Fight {
 		std::map<int, Dead> dead;
 	};
 
+	void show(size_t i) const; // monster i posed and shown where it stands
 	void place(const Tables& tables, const std::vector<Obstacle>& decor);
 	void remember();
 	void died(const FightParty& p, int i);

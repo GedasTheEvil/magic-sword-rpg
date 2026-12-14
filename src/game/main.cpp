@@ -79,6 +79,7 @@
 #include "../render/gl/mat4.h"
 #include "../render/gl/matrix_stack.h"
 #include "../render/lighting.h"
+#include "../render/shadow_maps.h"
 #include "../render/sky.h"
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
@@ -123,6 +124,10 @@ namespace {
 constexpr double Z_NEAR = 0.1;
 constexpr double Z_FAR = 1000.0;
 constexpr float BEHIND_MARGIN = 12.f; // metres: a model this far behind the eye's plane still reaches into the view
+// Metres from the party a model or the ground casts the shadows from (plan realistic-shadows): past the sun's last
+// cascade (SunShadow::SPLITS) and its reach.
+constexpr float CAST_RANGE = 160.f;
+constexpr float MAP_LIGHT_SHADOW = 1.f; // how dark the shadows from an indoor map's own lights are (LightDef::shadow)
 constexpr float MOUSE_DEG_PER_PIXEL = 0.15f;
 constexpr float EYE_CATCH_UP = 3.f; // metres a second: the eye after a step up
 constexpr float SOFT_LANDING = 0.4f; // a fall this high sounds as a landing
@@ -276,6 +281,7 @@ void addFlameLights(const std::vector<Flame>& flames) {
 }
 
 // The day's light (plan outdoor-lighting): the sun, the sky's ambient, the haze into the horizon; the flames' lights.
+// Lighting::commit is the caller's, after the shadows' casters.
 void lightOutdoors(const Daylight& day, const std::vector<Flame>& flames) {
 	Lighting::Atmosphere air;
 	for (size_t i = 0; i < 3; i++) {
@@ -289,10 +295,10 @@ void lightOutdoors(const Daylight& day, const std::vector<Flame>& flames) {
 	Lighting::setAtmosphere(air);
 	Lighting::begin();
 	addFlameLights(flames);
-	Lighting::commit();
 }
 
 // The map's ambient, its lights and its flames', the nearest to the eye first (Lighting keeps MAX_LIGHTS of them).
+// Lighting::commit is the caller's, after the shadows' casters.
 void lightIndoors(const IndoorMap& map, const std::vector<Flame>& flames, const Body& body, float eye) {
 	Lighting::Atmosphere air;
 	air.ambient[0] = air.ambient[1] = air.ambient[2] = map.ambient;
@@ -306,7 +312,9 @@ void lightIndoors(const IndoorMap& map, const std::vector<Flame>& flames, const 
 	std::vector<Source> near;
 	near.reserve(map.lights.size() + flames.size());
 	for (const IndoorLight& l : map.lights)
-		near.push_back({l.x, l.y, l.z, {l.r, l.g, l.b, l.radius, l.flicker, 0.f}, static_cast<std::uint32_t>(l.line)});
+		near.push_back(
+			{l.x, l.y, l.z, {l.r, l.g, l.b, l.radius, l.flicker, MAP_LIGHT_SHADOW}, static_cast<std::uint32_t>(l.line)}
+		);
 	for (const Flame& f : flames)
 		near.push_back({f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed});
 	auto distance2 = [&](const Source& l) {
@@ -316,7 +324,31 @@ void lightIndoors(const IndoorMap& map, const std::vector<Flame>& flames, const 
 	std::ranges::sort(near, {}, distance2);
 	for (const Source& l : near)
 		Lighting::add(l.x, l.y, l.z, l.def, l.seed);
-	Lighting::commit();
+}
+
+// The shadows' casters (plan realistic-shadows): the models and the monsters within CAST_RANGE of the party, behind
+// it too (a low sun throws their shadows ahead), and outdoors the ground; recorded, not drawn.
+void CaptureCasters(
+	const std::vector<Standing>& standing,
+	const Fight& fight,
+	const TerrainView* ground,
+	const Body& body
+) {
+	ShadowMaps::beginCapture();
+	for (const Standing& s : standing) {
+		if (std::hypot(s.x - body.x, s.z - body.z) > CAST_RANGE)
+			continue;
+		gMv.push();
+		gMv.translate(s.x, s.y, s.z);
+		gMv.rotate(s.yawDeg, 0.f, 1.f, 0.f);
+		gMv.scale(s.scale, s.scale, s.scale);
+		s.shared->model->Show(s.playback);
+		gMv.pop();
+	}
+	fight.castShadows(body.x, body.z, CAST_RANGE);
+	if (ground != nullptr)
+		ground->castShadows(body.x, body.z, CAST_RANGE);
+	ShadowMaps::endCapture();
 }
 
 void DrawScene(
@@ -347,11 +379,15 @@ void DrawScene(
 	auto* outdoors = std::get_if<Outdoors>(&world);
 	if (auto* indoors = std::get_if<Indoors>(&world)) {
 		lightIndoors(indoors->map, flames, cam.body, eye);
+		CaptureCasters(standing, fight, nullptr, cam.body);
+		Lighting::commit();
 		indoors->view->draw();
 	} else if (outdoors != nullptr) {
 		const Daylight day = fairDay(static_cast<float>(Z_FAR));
 		Sky::draw(day, cam.body.x, eye, cam.body.z);
 		lightOutdoors(day, flames);
+		CaptureCasters(standing, fight, outdoors->view.get(), cam.body);
+		Lighting::commit();
 		outdoors->view->draw();
 	}
 	Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);

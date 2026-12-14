@@ -1,0 +1,4 @@
+# Realistic shadows (plan realistic-shadows): the test region's rats ahead cast their shadows as they run.
+map test-region
+at 150 268
+face 350

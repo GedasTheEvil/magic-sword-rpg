@@ -58,7 +58,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Animation clips, their files and playback (`ModelState`, `ClipFiles`, `AdvancePlayback`, `BlendOf`) | `model/model_info.*` |
 | Drawing a model (`AnimatedModel`: load, compile to a vertex array, show a frame blend) | `render/animated_model.*` |
 | Textures (PNG through stb_image), fonts (sheet and TrueType) | `render/textures.*`, `render/font.*`, `render/truetype.*` |
-| Lighting (point lights, the sun, metal mask), shadows, motion effects, brightness | `render/lighting.*`, `render/shadow_maps.*`, `render/motion_fx.*`, `render/brightness.*` |
+| Lighting (point lights, the sun, metal mask), shadows (lamps' cube maps, the sun's cascades), motion effects, brightness | `render/lighting.*`, `render/shadow_maps.*`, `render/sun_shadow.*`, `render/motion_fx.*`, `render/brightness.*` |
 | GL core path (matrices, immediate-mode `Batch`, default shaders, GL state, wide lines) | `render/gl/` |
 | UI parts (panels, tiles, text, info box on a right-click `ui::info`, `InfoHold`, ornament band, the palette, the skins `--ui-skin`) and their layout | `render/ui_draw.*`, `core/ui_layout.*` |
 | Skin palette (inks on a field, `ui::palette`, `hoverFill`), the inventory grid's granite setts (`ui::gridPicture`, `grid.png`), granite buttons (`stone.png`), iron frames, painting the skins' pictures, the ink contrast test | `render/ui_draw.*`, `tools/textures/ui.py`, `media/textures/ui/<skin>/`, `tests/unit/ui_palette_test.cpp` |

@@ -391,6 +391,33 @@ void Fight::killNearest(const FightParty& p) {
 	died(p, best);
 }
 
+void Fight::show(size_t i) const {
+	const Monster& m = monsters_.all[i];
+	const Shown& s = shown_[i];
+	const ModelState shown = s.look->info.Shown(s.state);
+	const AnimatedModel* clip = s.look->clips[static_cast<size_t>(shown)].get();
+	if (clip == nullptr)
+		return;
+	gMv.push();
+	gMv.translate(m.x, m.y, m.z);
+	gMv.rotate(m.yawDeg + m.row->facingDeg, 0.f, 1.f, 0.f);
+	gMv.scale(m.row->size, m.row->size, m.row->size);
+	if (m.hurt > 0.f)
+		Lighting::batch().colour(HURT_TINT[0], HURT_TINT[1], HURT_TINT[2], 1.f);
+	clip->Show(s.playback[static_cast<size_t>(shown)], s.look->texture.ID());
+	if (m.hurt > 0.f)
+		Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
+	gMv.pop();
+}
+
+void Fight::castShadows(float eyeX, float eyeZ, float range) const {
+	for (size_t i = 0; i < monsters_.all.size(); i++) {
+		const Monster& m = monsters_.all[i];
+		if (!gone_[i] && shown_[i].look != nullptr && std::hypot(m.x - eyeX, m.z - eyeZ) < range)
+			show(i);
+	}
+}
+
 void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
 	constexpr float BEHIND = 12.f;
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
@@ -403,20 +430,7 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
 		info.Advance(s.state, s.playback);
 		if ((m.x - eyeX) * aheadX + (m.z - eyeZ) * aheadZ < -BEHIND)
 			continue;
-		const ModelState shown = info.Shown(s.state);
-		const AnimatedModel* clip = s.look->clips[static_cast<size_t>(shown)].get();
-		if (clip == nullptr)
-			continue;
-		gMv.push();
-		gMv.translate(m.x, m.y, m.z);
-		gMv.rotate(m.yawDeg + m.row->facingDeg, 0.f, 1.f, 0.f);
-		gMv.scale(m.row->size, m.row->size, m.row->size);
-		if (m.hurt > 0.f)
-			Lighting::batch().colour(HURT_TINT[0], HURT_TINT[1], HURT_TINT[2], 1.f);
-		clip->Show(s.playback[static_cast<size_t>(shown)], s.look->texture.ID());
-		if (m.hurt > 0.f)
-			Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
-		gMv.pop();
+		show(i);
 	}
 	if (!arrow_)
 		return;
