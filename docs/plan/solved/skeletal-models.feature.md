@@ -1,6 +1,6 @@
 # Skeletal models: rigged meshes in glTF next to MD3
 
-Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size L, needs nothing first.
+Status: solved 2026-12-14 (play-tested by the user). Was: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size L, needs nothing first.
 
 ## Idea
 
@@ -112,7 +112,7 @@ Measured, the rat (2026-12-14):
 | frame 0 extents, `referenceTop`, `halfX`, `halfZ` | 0.444 x 0.510 x 2.125; 0.2400, 0.1044, 0.5000 | the same |
 
 `bin/model-viewer --shot` of `base`, `att`, `die` at frames 0, 10, 20 against the MD3 files: 0 to 2 pixels differ.
-In the test region the rats look, move and cast shadows as before (`tests/scenarios/skeletal-rat.txt` against the
+In the test region the rats look, move and cast shadows as before (`tests/scenarios/solved/skeletal-rat.txt` against the
 MD3 baseline).
 
 Left for later: the MPFB human rig with walk and idle (one rig, two bodies sharing clips) belongs with plan

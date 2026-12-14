@@ -1,4 +1,0 @@
-# Skeletal models (plan skeletal-models): the test region's rats, from the skinned rat.glb; walk up to them, fight them.
-map test-region
-at 152 238
-face 180
