@@ -188,8 +188,10 @@ two-handed weapon) goes into that character's grid, first free cell each, not on
 refused, nothing changes. A potion dropped on the doll is drunk by that character (its effect, the potions table's
 `effect` and `amount`: heal, cure_poison; might waits for timed effects), even when it does nothing now (MM's way); on
 a portrait it goes into that character's pack. The dead cannot drink. Stats and Skills show their page in the grid's place (plans
-character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](plan/awards-page.feature.draft.opus.md), MM's): the character's
-quests done, promotions and knowledge.
+character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](plan/awards-page.feature.md), MM's; the fourth button, key A): the character's
+knowledge (the party's, on every page), promotions and quests done, a heading per kind, each in the order earned; a
+right-click on a row its longer text; a long list scrolls with the wheel. A quest done is awarded to all four, a
+promotion to the one promoted (`content/tables/awards.tsv`; granted by the quest and promotion code once it exists).
 
 The Skills page (plan character-skills-page, MM6's look; user 2026-12-13): "Skills for Name" and the skill points in
 a header, two panels: Weapons then Magic left, Armour then Misc right; each group a heading with "Level", then only the

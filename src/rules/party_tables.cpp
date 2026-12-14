@@ -13,6 +13,11 @@ const ClassRow* PartyTables::classRow(std::string_view id) const {
 	return it == classes.end() ? nullptr : &*it;
 }
 
+const AwardRow* PartyTables::award(std::string_view id) const {
+	const auto it = std::ranges::find(awards, id, &AwardRow::id);
+	return it == awards.end() ? nullptr : &*it;
+}
+
 const ClassRow& PartyTables::baseClass(const ClassRow& row) const {
 	const ClassRow* r = &row;
 	for (int i = 0; i < PROMOTION_TIERS && r->tier > 1; i++) {
@@ -296,6 +301,33 @@ void parseSkillRanks(std::string_view text, PartyTables& tables, MapErrors& erro
 	}
 }
 
+std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors) {
+	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"kind", true}, {"text", true}, {"info"}, {"class"}};
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, COLUMNS, errors);
+	std::vector<AwardRow> rows;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		AwardRow a;
+		a.line = row.line;
+		a.id = r.id("id");
+		const int kind = r.choice("kind", AWARD_KIND_NAMES, -1);
+		a.kind = static_cast<AwardKind>(std::max(kind, 0));
+		a.text = r.text("text");
+		a.info = r.text("info", a.text);
+		a.classId = r.id("class");
+		if (a.kind == AwardKind::Promotion && a.classId.empty())
+			r.error("class", "a promotion names the class it promotes to");
+		if (r.rowOk() && std::ranges::contains(rows, a.id, &AwardRow::id))
+			r.error("id", "'" + a.id + "' again");
+		if (r.rowOk())
+			rows.push_back(std::move(a));
+	}
+	return rows;
+}
+
 std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& errors) {
 	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"name", true}, {"severity", true}, {"colour", true}};
 	const TsvText tsv = splitTsv(text, errors);
@@ -459,11 +491,17 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 		tables.bonusSteps = parseAttributeBonus(t, e);
 	});
 	load("party_default.tsv", [&](std::string_view t, MapErrors& e) { tables.defaultParty = parseDefaultParty(t, e); });
+	load("awards.tsv", [&](std::string_view t, MapErrors& e) { tables.awards = parseAwards(t, e); });
 	if (errors.size() != before)
 		return std::nullopt;
 	MapErrors classErrors(dir + "/classes.tsv");
 	checkClasses(tables, classErrors);
 	keep(errors, classErrors);
+	MapErrors awardErrors(dir + "/awards.tsv");
+	for (const AwardRow& a : tables.awards)
+		if (!a.classId.empty() && tables.classRow(a.classId) == nullptr)
+			awardErrors.add(a.line, "class: no class '" + a.classId + "' in classes.tsv");
+	keep(errors, awardErrors);
 	MapErrors partyErrors(dir + "/party_default.tsv");
 	for (const CreationChoice& choice : tables.defaultParty)
 		for (const std::string& e : creationErrors(tables, choice))

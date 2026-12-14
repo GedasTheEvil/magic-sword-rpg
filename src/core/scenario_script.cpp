@@ -23,6 +23,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Skill, "skill", "N SKILL RANK", true, false},
 	CommandDef{Cmd::Condition, "condition", "N CONDITION", true, false},
 	CommandDef{Cmd::Points, "points", "N AMOUNT", true, false},
+	CommandDef{Cmd::Award, "award", "N ID", true, false},
 	CommandDef{Cmd::Character, "character", "N", true, false},
 	CommandDef{Cmd::Size, "size", "WxH", true, false},
 	CommandDef{Cmd::Face, "face", "DEG", true, true},
@@ -180,6 +181,7 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::Skill:
 	case Cmd::Condition:
 	case Cmd::Points:
+	case Cmd::Award:
 	case Cmd::Character: {
 		const size_t want = c.cmd == Cmd::Skill ? 3 : c.cmd == Cmd::Character ? 1 : 2;
 		const std::optional<int> m = w.empty() ? std::nullopt : member(w[0]);

@@ -6,6 +6,7 @@
 #include "../core/scenario_script.h"
 #include "../core/timer.h"
 #include "../render/gl/gl_includes.h"
+#include "../rules/awards.h"
 #include "../rules/character_screen.h"
 #include "../rules/inventory.h"
 #include "../rules/item.h"
@@ -373,7 +374,7 @@ void foldSetup() {
 		case Cmd::Size:
 			s.size = {static_cast<int>(c.a), static_cast<int>(c.b)};
 			break;
-		default: // give, wear: giveItems
+		default: // give, wear: giveItems; award: grantAwards
 			break;
 		}
 	}
@@ -463,6 +464,20 @@ void giveItems(const Tables& tables, Party& party, std::vector<std::string>& err
 		errors.push_back(
 			std::format("{} line {}: {}: {}", gRun.path, c.line, c.text, item ? "no room in the grid" : why)
 		);
+	}
+}
+
+void grantAwards(const PartyTables& tables, Party& party, std::vector<std::string>& errors) {
+	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
+		const Command& c = gRun.script.commands[i];
+		if (c.cmd != Cmd::Award)
+			continue;
+		if (tables.award(c.words[1]) == nullptr)
+			errors.push_back(
+				std::format("{} line {}: {}: no award '{}' in awards.tsv", gRun.path, c.line, c.text, c.words[1])
+			);
+		else
+			grant(tables, party, c.member, c.words[1]);
 	}
 }
 

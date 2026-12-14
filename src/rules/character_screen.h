@@ -25,14 +25,17 @@
 // ITEM_CELL_PIXELS of them, so an item is as large on the doll as in the grid.
 constexpr int DOLL_PICTURE_W = 608, DOLL_PICTURE_H = 656;
 
-// The buttons under the grid, MM7's: Stats (plan character-stats-page), Skills (plan character-skills-page), Inventory
-// and Exit.
-enum class ScreenButton : std::uint8_t { Stats, Skills, Inventory, Exit };
-constexpr std::array<const char*, 4> SCREEN_BUTTON_NAMES = {"Stats", "Skills", "Inventory", "Exit"};
+// The buttons under the grid, MM7's: Stats (plan character-stats-page), Skills (plan character-skills-page),
+// Inventory, Awards (plan awards-page) and Exit.
+enum class ScreenButton : std::uint8_t { Stats, Skills, Inventory, Awards, Exit };
+constexpr std::array<const char*, 5> SCREEN_BUTTON_NAMES = {"Stats", "Skills", "Inventory", "Awards", "Exit"};
 
-// The page left of the paper doll: the inventory grid, the Stats page (plan character-stats-page) or the Skills page
-// (plan character-skills-page). The doll stays on each and still takes items on and off.
-enum class CharacterPage : std::uint8_t { Inventory, Stats, Skills };
+// The page left of the paper doll: the inventory grid, the Stats page (plan character-stats-page), the Skills page
+// (plan character-skills-page) or the Awards page (plan awards-page). The doll stays on each and still takes items on
+// and off.
+enum class CharacterPage : std::uint8_t { Inventory, Stats, Skills, Awards };
+// The page a button shows; none for Exit.
+[[nodiscard]] std::optional<CharacterPage> buttonPage(ScreenButton button);
 // The button lit while a page is on.
 [[nodiscard]] ScreenButton pageButton(CharacterPage page);
 
@@ -97,6 +100,33 @@ skillsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 // The right-click info of a skill's row: its name, what it does, its level and rank, the next rank and the level it
 // needs, the class's highest rank in it and the next level's cost.
 [[nodiscard]] std::string skillInfo(const PartyTables& tables, const Character& c, Skill skill);
+
+// The Awards page in the grid's place (plan awards-page, MM's): the header (name and class) and one field panel of
+// lines: a heading per kind that has awards (Knowledge, Promotions, Quests; awardsOf's order), then its rows. More
+// lines than fit scroll: `scroll` lines down from the top, clamped to what there is.
+constexpr std::array<const char*, 3> AWARD_KIND_TITLES = {"Knowledge", "Promotions", "Quests"}; // by AwardKind
+struct AwardLine {
+	const AwardRow* award = nullptr; // none: the heading of `kind`
+	AwardKind kind = AwardKind::Quest;
+	ui::Rect rect;
+};
+struct AwardsPageLayout {
+	ui::Rect header;
+	ui::Rect panel;
+	std::vector<AwardLine> lines; // the ones shown, top down
+	int scroll = 0; // clamped: 0 to maxScroll
+	int maxScroll = 0; // 0: everything fits
+	bool empty = true; // no awards: the panel says "No awards yet"
+};
+[[nodiscard]] AwardsPageLayout awardsPage(
+	const CharacterScreenLayout& layout,
+	const PartyTables& tables,
+	const Party& party,
+	int member,
+	int scroll = 0
+);
+// The award of the row under a canvas point; none off them (and on a heading).
+[[nodiscard]] const AwardRow* awardAt(const AwardsPageLayout& page, float x, float y);
 
 // --- The item pictures ---
 

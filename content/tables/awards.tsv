@@ -1,0 +1,18 @@
+# Awards (plan awards-page, design.md UI): the rows of a character's Awards page, MM's. kind: knowledge (the party's,
+# shown on every character's page: plan knowledge), promotion (the one promoted; class: the class row it promotes
+# to), quest (all four who did it: plan village-quests). text: the row; info: the right-click's text (default the
+# row's). `{class}` in either: the class's name for the character's sex. The quest and promotion code grants them
+# once it exists; until then the scenario command `award N ID`.
+id	kind	text	info	class
+baltic	knowledge	Baltic tongue	Speaks the Baltic tongue of the villages and hill forts, born to it.	
+letters	knowledge	Letters	Reads and writes the letters of the Latin books and the orders' scrolls.	
+rune_lore	knowledge	Rune lore	Reads the carved signs of rune staves and painted cloths.	
+cartography	knowledge	Cartography	Reads maps and keeps the party's map of the lands it has seen.	
+promotion_warrior_veteran	promotion	Promoted to {class}	Made {class} for a deed of arms.	warrior_veteran
+promotion_hunter_tracker	promotion	Promoted to {class}	Made {class} for reading the forest's trails.	hunter_tracker
+promotion_seer_oracle	promotion	Promoted to {class}	Made {class} for a true foretelling.	seer_oracle
+promotion_witch_storm	promotion	Promoted to {class}	Made {class} for calling down the storm.	witch_storm
+promotion_herbalist_wise	promotion	Promoted to {class}	Made {class} for a cure that worked.	herbalist_wise
+quest_granary_rats	quest	Cleared the granary of rats	Killed every rat round the granary of Pagirys for the elder.	
+quest_herb_woman	quest	Brought the herb woman her forage	Brought the herb woman of Pagirys chanterelles and bilberries.	
+quest_bat_cave	quest	Cleared the bat cave	Drove the bats out of the cave near Pagirys.	

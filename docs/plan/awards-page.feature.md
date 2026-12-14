@@ -1,6 +1,6 @@
 # Awards page on the character screen: quests done, promotions, knowledge
 
-Status: draft 2026-12-14, size M, needs nothing first.
+Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs nothing first.
 
 ## Idea
 
@@ -31,6 +31,21 @@ earned. Three kinds of rows:
 
 ## Play-test
 
-* `bin/game --play tests/play/awards-page.txt` (a script that grants a knowledge, a promotion and a quest award to
-  one character), press I, then Awards: three groups, the rows; right-click one for its text. Another character:
-  only its own awards.
+* `bin/game --play tests/play/awards-page.txt`, press I, then Awards (or A): Darius's page shows Knowledge (Baltic
+  tongue, Cartography), Promotions (Promoted to Veteran), Quests (two), a heading each.
+* Right-click a row: its longer text.
+* Show Ruta (2): the same knowledge (the party's), only her own quest; Gintaras (3): only the knowledge.
+
+## Done
+
+* `content/tables/awards.tsv` (id, kind, text, info, class: a promotion's class, `{class}` its name for the sex),
+  `PartyTables::awards`; `Character::awards`, `Party::knowledge` (party-wide); `rules/awards.h`: `grant` (once),
+  `has`, `awardsOf` (grouped, in the order earned), `awardText`. Sample rows: four knowledges, the tier 2 promotions,
+  the three village quests; the knowledge, quest and promotion plans grant them (their code calls `grant`).
+* The page: the Awards button (MM7's order: Stats, Skills, Inventory, Awards, Exit; five tiles under the grid), key A;
+  header, one panel of lines, headings by kind, a right-click info box, scrolled by the wheel; "No awards yet".
+* `award N ID` (scenario and play-script setup line).
+* Saved with the character once saves exist (no save format yet).
+* Tests: `awards_test.cpp` (grant once, party-wide knowledge, order, `{class}`, the table's errors, the page's rows,
+  hit tests, scrolling, inside `screenArea` at 4:3, 16:9, 21:9); `scenario_script_test.cpp` (the command); scenario
+  `awards-page`.

@@ -45,6 +45,9 @@ bool load(const std::string& path, Mode mode);
 // its character's doll by the equip rule. An unknown item, one without room or refused is an error ("SCRIPT line N:
 // ...").
 void giveItems(const Tables& tables, Party& party, std::vector<std::string>& errors);
+// The setup's `award` lines (plan awards-page): each award to its character (a knowledge to the party), grant's rule.
+// An unknown award is an error.
+void grantAwards(const PartyTables& tables, Party& party, std::vector<std::string>& errors);
 
 // The game as the runner reads and drives it this frame. On the creation screen only window and screen are set.
 struct View {

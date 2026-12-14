@@ -45,6 +45,9 @@ struct Character {
 		resist{}; // the base, by Resistance: the class's; gear adds (resistance, character_stats.h)
 	std::array<Item, DOLL_POSITIONS> doll; // the item at its own position; a covered one stays empty
 	InventoryGrid inventory;
+	// Its awards (plan awards-page): quest and promotion ids of awards.tsv, in the order earned; the knowledge is the
+	// party's. Saved with the character once saves exist (a new tag, AGENTS.md's save rule).
+	std::vector<std::string> awards;
 
 	[[nodiscard]] int attribute(Attribute a) const { return attributes[static_cast<size_t>(a)]; } // the base
 	[[nodiscard]] const SkillLevel& skill(Skill s) const { return skills[static_cast<size_t>(s)]; }
@@ -53,6 +56,7 @@ struct Character {
 struct Party {
 	std::array<Character, PARTY_SIZE> members;
 	int gold = 0; // the purse, one for the party
+	std::vector<std::string> knowledge; // the knowledge awards (plan awards-page, plan knowledge), in the order learned
 };
 
 // --- Health, mana, conditions ---

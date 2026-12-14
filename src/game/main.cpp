@@ -46,10 +46,10 @@
 // (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), 1 to 4 select a
 // character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (plan
 // inventory-screen: drag items in the grid, onto the doll, onto a portrait; a right-click identifies one, plan
-// unidentified-items), H hurts the selected character (a debug key until combat, plan portraits), C opens the spellbook
-// (or its button; plan party-ui), Escape closes them, else quits. F or Enter uses the door in reach (or a click on the
-// view in the fixed camera mode; plan map-links): a building's screen, another map; else a switch or a door's face
-// (plan map-movers); walking off a region's edge asks to travel on.
+// unidentified-items; A shows its Awards page, plan awards-page), H hurts the selected character (a debug key until
+// combat, plan portraits), C opens the spellbook (or its button; plan party-ui), Escape closes them, else quits. F or
+// Enter uses the door in reach (or a click on the view in the fixed camera mode; plan map-links): a building's screen,
+// another map; else a switch or a door's face (plan map-movers); walking off a region's edge asks to travel on.
 
 #include "character_view.h"
 #include "gl_window.h"
@@ -1035,6 +1035,7 @@ int main(int argc, char* argv[]) {
 		for (const Options::SkillGift& g : o.skills)
 			giveSkill(*partyTables, party.members[static_cast<size_t>(g.member)], g.skill, g.rank);
 		Scenario::giveItems(tables, party, errors);
+		Scenario::grantAwards(*partyTables, party, errors);
 		for (const std::string& item : o.without)
 			takeAway(party, item);
 		for (const Options::MemberValue& c : o.conditions)
@@ -1126,6 +1127,7 @@ int main(int argc, char* argv[]) {
 	std::optional<HeldItem> held;
 	// Its page left of the doll (plan character-stats-page): I opens the one last shown.
 	CharacterPage page = CharacterPage::Inventory;
+	int awardsScroll = 0; // the Awards page's lines scrolled (plan awards-page)
 	CharacterScreenLayout screenLayout = characterScreen(page);
 	ItemPictures itemPictures{MEDIA_DIR};
 	auto closeScreen = [&] {
@@ -1234,6 +1236,19 @@ int main(int argc, char* argv[]) {
 			} else if (keyDown && event.key.scancode == SDL_SCANCODE_C) {
 				closeScreen();
 				spellbook = !spellbook;
+			} else if (keyDown && screen >= 0 && event.key.scancode == SDL_SCANCODE_A) {
+				page = CharacterPage::Awards; // plan awards-page: A while the screen is open
+				awardsScroll = 0;
+				screenLayout = characterScreen(page);
+			} else if (screen >= 0 && page == CharacterPage::Awards && event.type == SDL_EVENT_MOUSE_WHEEL) {
+				awardsScroll = awardsPage(
+								   screenLayout,
+								   *partyTables,
+								   party,
+								   screen,
+								   awardsScroll - static_cast<int>(event.wheel.y)
+				)
+								   .scroll;
 			} else if (keyDown && event.key.scancode == SDL_SCANCODE_I) {
 				if (screen >= 0)
 					closeScreen();
@@ -1253,13 +1268,12 @@ int main(int argc, char* argv[]) {
 					screen = slot;
 				} else if (const std::optional<ScreenButton> button = buttonAt(screenLayout, x, y); button && !held) {
 					// MM7's buttons: Exit closes, the others show their page (plans character-stats-page,
-					// character-skills-page).
+					// character-skills-page, awards-page).
 					if (*button == ScreenButton::Exit)
 						closeScreen();
 					else {
-						page = *button == ScreenButton::Stats	 ? CharacterPage::Stats
-							   : *button == ScreenButton::Skills ? CharacterPage::Skills
-																 : CharacterPage::Inventory;
+						page = buttonPage(*button).value_or(CharacterPage::Inventory);
+						awardsScroll = 0;
 						screenLayout = characterScreen(page);
 					}
 				} else if (page == CharacterPage::Skills && !held) {
@@ -1448,6 +1462,7 @@ int main(int argc, char* argv[]) {
 		hud->draw(hudFrame, w, h, now);
 		if (screen >= 0) {
 			CharacterViewFrame view{&tables, &*partyTables, &party, screen, page, held ? &*held : nullptr};
+			view.awardsScroll = awardsScroll;
 			view.pointer = hudFrame.pointer;
 			view.pictures = &itemPictures;
 			screenPoint(mx, my, view.x, view.y);

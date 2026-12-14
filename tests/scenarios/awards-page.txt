@@ -1,0 +1,22 @@
+# Plan awards-page: the Awards page (key A on the character's screen): Darius's groups, a row's info box, Ruta's own.
+award 1 baltic
+award 1 cartography
+award 1 promotion_warrior_veteran
+award 1 quest_granary_rats
+award 1 quest_bat_cave
+award 2 quest_herb_woman
+character 1
+wait 2
+key A
+wait 2
+shot darius
+press 25 32 right
+wait 2
+shot info
+release right
+key 2
+wait 2
+shot ruta
+key 3
+wait 2
+shot empty-of-own

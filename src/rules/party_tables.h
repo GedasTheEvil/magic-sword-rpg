@@ -140,6 +140,19 @@ struct CreationChoice {
 	int line = 0; // party_default.tsv's
 };
 
+// An award (plan awards-page, MM's Awards page): a quest done, a promotion, a knowledge (plan knowledge). Its kind's
+// order is the page's: knowledge first.
+enum class AwardKind : std::uint8_t { Knowledge, Promotion, Quest };
+constexpr std::array<const char*, 3> AWARD_KIND_NAMES = {"knowledge", "promotion", "quest"};
+struct AwardRow {
+	std::string id;
+	AwardKind kind = AwardKind::Quest;
+	std::string text; // its row on the page; `{class}`: the class's name for the character's sex (awardText)
+	std::string info; // the right-click's longer text, `{class}` as text's
+	std::string classId; // a promotion: the class row it promotes to
+	int line = 0;
+};
+
 struct PartyTables {
 	std::vector<ClassRow> classes;
 	std::vector<SkillRow> skills; // by Skill, from Skill::Sword (index 0 is Skill::None's empty row)
@@ -148,12 +161,14 @@ struct PartyTables {
 	std::vector<ConditionRow> conditions; // by Condition
 	std::vector<BonusStep> bonusSteps; // ascending, the first from 0
 	std::vector<CreationChoice> defaultParty;
+	std::vector<AwardRow> awards; // awards.tsv's order
 
 	[[nodiscard]] const ClassRow* classRow(std::string_view id) const;
 	// The tier 1 row a class row promotes from (itself at tier 1).
 	[[nodiscard]] const ClassRow& baseClass(const ClassRow& row) const;
 	[[nodiscard]] const SkillRow& skill(Skill skill) const { return skills[static_cast<size_t>(skill)]; }
 	[[nodiscard]] const ConditionRow& condition(Condition c) const { return conditions[static_cast<size_t>(c)]; }
+	[[nodiscard]] const AwardRow* award(std::string_view id) const;
 };
 
 [[nodiscard]] const std::string& className(const ClassRow& row, Sex sex);
@@ -165,6 +180,7 @@ std::vector<SkillRow> parseSkills(std::string_view text, std::vector<ClassRow>& 
 void parseSkillRanks(std::string_view text, PartyTables& tables, MapErrors& errors);
 std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& errors);
 std::vector<BonusStep> parseAttributeBonus(std::string_view text, MapErrors& errors);
+std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors);
 // The rows as choices; checked against the creation rule by loadPartyTables.
 std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& errors);
 

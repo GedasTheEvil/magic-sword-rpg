@@ -1,4 +1,5 @@
 #include "character_screen.h"
+#include "awards.h"
 #include "../world/png_grid.h"
 
 #include <algorithm>
@@ -158,10 +159,28 @@ ScreenButton pageButton(CharacterPage page) {
 		return ScreenButton::Stats;
 	case CharacterPage::Skills:
 		return ScreenButton::Skills;
+	case CharacterPage::Awards:
+		return ScreenButton::Awards;
 	case CharacterPage::Inventory:
 		break;
 	}
 	return ScreenButton::Inventory;
+}
+
+std::optional<CharacterPage> buttonPage(ScreenButton button) {
+	switch (button) {
+	case ScreenButton::Stats:
+		return CharacterPage::Stats;
+	case ScreenButton::Skills:
+		return CharacterPage::Skills;
+	case ScreenButton::Inventory:
+		return CharacterPage::Inventory;
+	case ScreenButton::Awards:
+		return CharacterPage::Awards;
+	case ScreenButton::Exit:
+		break;
+	}
+	return std::nullopt;
 }
 
 namespace {
@@ -219,6 +238,43 @@ std::optional<Skill> skillRowAt(const SkillsPageLayout& page, float x, float y) 
 		if (row.rect.contains(x, y))
 			return row.skill;
 	return std::nullopt;
+}
+
+// --- The Awards page ---
+
+AwardsPageLayout
+awardsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const Party& party, int member, int scroll) {
+	AwardsPageLayout p;
+	const Rect& area = layout.grid;
+	const float top = area.y + area.h;
+	p.header = {area.x, top - STAT_HEADER_H, area.w, STAT_HEADER_H};
+	p.panel = {area.x, area.y, area.w, p.header.y - STAT_GAP - area.y};
+	// Every line: a heading where the kind changes, then the rows.
+	std::vector<AwardLine> all;
+	for (const AwardRow* row : awardsOf(tables, party, member)) {
+		if (all.empty() || all.back().kind != row->kind)
+			all.push_back({nullptr, row->kind, {}});
+		all.push_back({row, row->kind, {}});
+	}
+	p.empty = all.empty();
+	const int fits = std::max(1, static_cast<int>((p.panel.h - 2 * STAT_PAD) / STAT_LINE));
+	p.maxScroll = std::max(0, static_cast<int>(all.size()) - fits);
+	p.scroll = std::clamp(scroll, 0, p.maxScroll);
+	float y = p.panel.y + p.panel.h - STAT_PAD; // the next line's top
+	for (size_t i = static_cast<size_t>(p.scroll); i < all.size() && static_cast<int>(i) < p.scroll + fits; i++) {
+		AwardLine line = all[i];
+		line.rect = {p.panel.x + STAT_PAD, y - STAT_LINE, p.panel.w - 2 * STAT_PAD, STAT_LINE};
+		p.lines.push_back(line);
+		y -= STAT_LINE;
+	}
+	return p;
+}
+
+const AwardRow* awardAt(const AwardsPageLayout& page, float x, float y) {
+	for (const AwardLine& line : page.lines)
+		if (line.award != nullptr && line.rect.contains(x, y))
+			return line.award;
+	return nullptr;
 }
 
 std::string clickSkill(Character& c, Skill skill) {

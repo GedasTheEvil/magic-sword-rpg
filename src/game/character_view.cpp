@@ -2,6 +2,7 @@
 #include "../core/paths.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
+#include "../rules/awards.h"
 #include <algorithm>
 #include <format>
 #include <optional>
@@ -74,6 +75,8 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY) {
 		stats(frame, layout);
 	else if (frame.page == CharacterPage::Skills)
 		skills(frame, layout);
+	else if (frame.page == CharacterPage::Awards)
+		awards(frame, layout);
 	else
 		grid(frame, layout);
 	buttons(frame, layout);
@@ -267,6 +270,8 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 void CharacterView::pageHeader(const Rect& h, const std::string& title, int skillPoints) {
 	const ui::Palette& ink = ui::palette();
 	ui::textMiddle(heading_, h.x + 2.f, h.cy(), title.c_str(), ink.ink);
+	if (skillPoints < 0)
+		return;
 	const std::string points = std::to_string(skillPoints);
 	const float pointsW = heading_.TextWidth(points.c_str());
 	ui::textMiddle(
@@ -326,9 +331,63 @@ void CharacterView::skills(const CharacterViewFrame& frame, const CharacterScree
 	ui::beginShapes();
 }
 
+void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
+	const ui::Palette& ink = ui::palette();
+	const PartyTables& partyTables = *frame.partyTables;
+	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
+	const AwardsPageLayout page = awardsPage(layout, partyTables, *frame.party, frame.shown, frame.awardsScroll);
+	ui::field(page.header, 1.f);
+	ui::strokeRect(page.header, ui::WOOD, 1.f, 1.5f);
+	ui::field(page.panel, 1.f);
+	ui::strokeRect(page.panel, ui::WOOD, 1.f, 1.5f);
+	const AwardRow* pointed = frame.pointer && frame.held == nullptr ? awardAt(page, frame.x, frame.y) : nullptr;
+	for (const AwardLine& line : page.lines) {
+		if (line.award == nullptr) // a rule under each heading
+			ui::line(line.rect.x, line.rect.y, line.rect.x + line.rect.w, line.rect.y, ink.rule, 1.f, 1.f);
+		else if (line.award == pointed)
+			ui::hoverFill(line.rect);
+	}
+	ui::beginText();
+	const ClassRow* row = partyTables.classRow(c.classId);
+	pageHeader(
+		page.header,
+		std::format("Awards for {} the {}", c.name, row != nullptr ? className(*row, c.sex) : c.classId),
+		-1
+	);
+	if (page.empty)
+		ui::textCenteredIn(heading_, page.panel, "No awards yet", ink.inkDim);
+	for (const AwardLine& line : page.lines) {
+		const Rect& r = line.rect;
+		if (line.award == nullptr)
+			ui::textMiddle(body_, r.x, r.cy(), AWARD_KIND_TITLES[std::to_underlying(line.kind)], ink.inkDim);
+		else
+			ui::textMiddle(body_, r.x + 2.f, r.cy(), awardText(partyTables, c, *line.award).c_str(), ink.ink);
+	}
+	// More lines above or below: a mark at the panel's right edge (the wheel scrolls).
+	if (page.scroll > 0)
+		ui::textMiddle(body_, page.panel.x + page.panel.w - 4.f, page.lines.front().rect.cy(), "^", ink.inkDim);
+	if (page.scroll < page.maxScroll)
+		ui::textMiddle(body_, page.panel.x + page.panel.w - 4.f, page.lines.back().rect.cy(), "v", ink.inkDim);
+	ui::beginShapes();
+}
+
 void CharacterView::pointedInfo(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
 	const Tables& tables = *frame.tables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
+	if (frame.page == CharacterPage::Awards) {
+		const AwardsPageLayout page =
+			awardsPage(layout, *frame.partyTables, *frame.party, frame.shown, frame.awardsScroll);
+		for (const AwardLine& line : page.lines)
+			if (line.award != nullptr && line.rect.contains(frame.x, frame.y)) {
+				// Its row, then the longer text wrapped to a readable width.
+				std::string text = awardText(*frame.partyTables, c, *line.award);
+				for (const std::string& part :
+					 ui::wrap(small_, awardText(*frame.partyTables, c, *line.award, true), 60.f))
+					text += "\n" + part;
+				ui::info(line.rect, text);
+				return;
+			}
+	}
 	if (frame.page == CharacterPage::Skills) {
 		const SkillsPageLayout page = skillsPage(layout, *frame.partyTables, c);
 		for (const SkillPageRow& row : page.rows)

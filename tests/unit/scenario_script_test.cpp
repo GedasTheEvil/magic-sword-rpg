@@ -152,6 +152,16 @@ TEST_CASE("Scenario script: durations and comparisons") {
 	CHECK(std::string(script::opName(Op::Ge)) == ">=");
 }
 
+TEST_CASE("Scenario script: award N ID, a setup line (plan awards-page)") {
+	const script::Script s = good("award 2 quest_bat_cave\nwait 1\n");
+	REQUIRE(s.commands.size() == 2);
+	CHECK(s.setupEnd == 1);
+	CHECK(s.commands[0].cmd == Cmd::Award);
+	CHECK(s.commands[0].member == 1);
+	CHECK(s.commands[0].words[1] == "quest_bat_cave");
+	CHECK(bad("award 5 quest_bat_cave\n").find("a character's number") != std::string::npos);
+}
+
 TEST_CASE("Scenario script: docs/testing.md lists every command and every field") {
 	std::ifstream in("docs/testing.md");
 	REQUIRE(in.good());
