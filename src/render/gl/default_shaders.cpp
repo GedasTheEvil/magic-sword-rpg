@@ -1,5 +1,6 @@
 #include "default_shaders.h"
 #include "shader.h"
+#include "skin.h"
 
 #include <array>
 #include <string>
@@ -21,18 +22,25 @@ out vec4 vColour;
 out vec2 vUv;
 out vec3 vEye;
 void main() {
-	vEye = vec3(uModelView * aPos);
+	vec4 pos = aPos;
+	vec3 normal = aNormal;
+	if (uSkinned > 0.5) { // plan skeletal-models
+		mat4 skin = skinMatrix();
+		pos = skin * aPos;
+		normal = mat3(skin) * aNormal;
+	}
+	vEye = vec3(uModelView * pos);
 	vUv = aUv;
 	vec4 colour = clamp(aColour * uTint, 0.0, 1.0); // as the fixed pipeline clamped glColor
 #ifdef LIT
 	// GL_NORMALIZE, GL_COLOR_MATERIAL (ambient and diffuse), no specular, no global ambient; clamped as the fixed
 	// pipeline did, per vertex.
-	vec3 n = normalize(transpose(inverse(mat3(uModelView))) * aNormal);
+	vec3 n = normalize(transpose(inverse(mat3(uModelView))) * normal);
 	float lambert = max(dot(n, normalize(uLightDir)), 0.0);
 	colour.rgb = clamp(colour.rgb * (uLightAmbient + lambert * uLightDiffuse), 0.0, 1.0);
 #endif
 	vColour = colour;
-	gl_Position = uMvp * aPos;
+	gl_Position = uMvp * pos;
 }
 )";
 
@@ -67,6 +75,7 @@ struct Program {
 	bool tried = false;
 	GLint mvp = -1, modelView = -1, tint = -1, alphaRef = -1, fog = -1, fogStart = -1;
 	GLint lightDir = -1, lightAmbient = -1, lightDiffuse = -1;
+	GLint skinned = -1;
 	WideLines::Uniforms lines;
 };
 
@@ -109,7 +118,7 @@ Program& program(DefaultShader::Kind kind, WideLines::Stage stage) {
 	p.tried = true;
 	const char* const version = "#version 330 core\n";
 	const std::string head = std::string(version) + defines(kind);
-	const std::string vertex = head + WideLines::vertexDefines(stage, VARYINGS) + VERTEX_SRC;
+	const std::string vertex = head + WideLines::vertexDefines(stage, VARYINGS) + Skin::GLSL + VERTEX_SRC;
 	const std::string fragment = head + WideLines::fragmentDefines(stage) + WideLines::FRAGMENT_COVERAGE + FRAGMENT_SRC;
 	const std::string geometry = WideLines::geometrySource(stage, VARYINGS, version);
 	p.id = linkProgram(name(kind), vertex.c_str(), fragment.c_str(), geometry.empty() ? nullptr : geometry.c_str());
@@ -125,6 +134,7 @@ Program& program(DefaultShader::Kind kind, WideLines::Stage stage) {
 	p.lightDir = glGetUniformLocation(p.id, "uLightDir");
 	p.lightAmbient = glGetUniformLocation(p.id, "uLightAmbient");
 	p.lightDiffuse = glGetUniformLocation(p.id, "uLightDiffuse");
+	p.skinned = glGetUniformLocation(p.id, "uSkinned");
 	glUseProgram(p.id);
 	glUniform1i(glGetUniformLocation(p.id, "uTex"), 0);
 	glUseProgram(0);
@@ -151,5 +161,6 @@ bool DefaultShader::use(const Style& style, const Mat4& projection, const Mat4& 
 	glUniform3f(p.lightDir, l.direction.x, l.direction.y, l.direction.z);
 	glUniform3f(p.lightAmbient, l.ambient.x, l.ambient.y, l.ambient.z);
 	glUniform3f(p.lightDiffuse, l.diffuse.x, l.diffuse.y, l.diffuse.z);
+	glUniform1f(p.skinned, Skin::on());
 	return true;
 }

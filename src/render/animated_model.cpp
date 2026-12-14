@@ -3,6 +3,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <string_view>
+#include <utility>
 #include <vector>
 #include "animated_model.h"
 #include "lighting.h"
@@ -37,7 +39,32 @@ AnimatedModel::~AnimatedModel() {
 		glDeleteVertexArrays(1, &vao);
 	}
 }
-int AnimatedModel::Load(const char fileName[]) { return mesh.Load(fileName) ? 1 : 0; }
+int AnimatedModel::Load(const char fileName[]) {
+	if (!std::string_view(fileName).ends_with(".glb"))
+		return mesh.Load(fileName) ? 1 : 0;
+	auto loaded = std::make_shared<SkinnedMesh>();
+	if (!loaded->Load(fileName) || loaded->clips.empty())
+		return 0;
+	skinClip = std::max(loaded->ClipIndex("base"), 0);
+	skinLoaded = std::move(loaded);
+	return 1;
+}
+ModelNormalization AnimatedModel::Centrify() {
+	if (skinLoaded)
+		return skinLoaded->Centrify(skinClip);
+	return mesh.Centrify();
+}
+void AnimatedModel::Normalize(const ModelNormalization& n) {
+	if (skinLoaded)
+		skinLoaded->Normalize(n);
+	else
+		mesh.Normalize(n);
+}
+const SkinnedMesh* AnimatedModel::Skin() const {
+	if (skinned)
+		return &skinned->Mesh();
+	return skinLoaded.get();
+}
 void AnimatedModel::Show() const { Show(playback); }
 void AnimatedModel::Show(const AnimPlayback& p) const { Show(p, texture); }
 void AnimatedModel::Show(const AnimPlayback& p, int textureId) const {
@@ -61,6 +88,10 @@ void AnimatedModel::draw(
 	Program program
 ) const {
 	glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(textureId));
+	if (skinned) {
+		skinned->Draw(skinClip, BlendOf(p, FrameCount(), loop, GameClock::now(), gAnimationRate), style, program);
+		return;
+	}
 	if (!compiled)
 		return; // every model is compiled after its load
 	const FrameBlend f = BlendOf(p, mesh.frameCount, loop, GameClock::now(), gAnimationRate);
@@ -120,7 +151,7 @@ void AnimatedModel::draw(
 }
 void AnimatedModel::SetAnimationRate(int perSecond) { gAnimationRate = perSecond; }
 void AnimatedModel::Advance() { Advance(playback); }
-void AnimatedModel::Advance(AnimPlayback& p) const { AdvancePlayback(p, mesh.frameCount, loop, speed); }
+void AnimatedModel::Advance(AnimPlayback& p) const { AdvancePlayback(p, FrameCount(), loop, speed); }
 void AnimatedModel::setSpeed(int nSpeed) {
 	if (nSpeed < 1)
 		speed = 1;
@@ -128,8 +159,10 @@ void AnimatedModel::setSpeed(int nSpeed) {
 		speed = nSpeed;
 }
 void AnimatedModel::Compile(bool keepFrames) {
-	if (compiled)
-		return; // avoid too many compilations
+	if (skinLoaded && !skinned)
+		skinned = std::make_shared<SkinnedModel>(skinLoaded, skinClip);
+	if (compiled || skinned)
+		return; // avoid too many compilations; a skinned model's buffers are its SkinnedModel's
 
 	// One buffer: the texture coordinates (shared by the frames), then per frame its positions and its normals.
 	std::vector<float> data;
@@ -189,3 +222,43 @@ void AnimatedModel::Compile(bool keepFrames) {
 }
 void AnimatedModel::BindTexture(int t) { texture = t; }
 void AnimatedModel::Reset() { playback.frame = 0.0; }
+void AnimatedModel::AdoptSkinned(std::shared_ptr<const SkinnedModel> model, int clip) {
+	skinned = std::move(model);
+	skinClip = clip;
+}
+int AnimatedModel::FrameCount() const {
+	const SkinnedMesh* m = Skin();
+	if (m == nullptr)
+		return mesh.frameCount;
+	return skinClip >= 0 && skinClip < static_cast<int>(m->clips.size())
+			   ? m->clips[static_cast<size_t>(skinClip)].frames
+			   : 1;
+}
+std::pair<float, float> AnimatedModel::YRange(int f) const {
+	const SkinnedMesh* m = Skin();
+	return m != nullptr ? m->YRange(skinClip, f) : mesh.YRange(f);
+}
+std::pair<float, float> AnimatedModel::HalfXZ(int f) const {
+	const SkinnedMesh* m = Skin();
+	return m != nullptr ? m->HalfXZ(skinClip, f) : mesh.HalfXZ(f);
+}
+XZBox AnimatedModel::Footprint(int f) const {
+	const SkinnedMesh* m = Skin();
+	return m != nullptr ? m->Footprint(skinClip, f) : mesh.Footprint(f);
+}
+int AnimatedModel::VertexCount() const {
+	const SkinnedMesh* m = Skin();
+	return m != nullptr ? m->vertexCount : mesh.vertexCount;
+}
+int AnimatedModel::TriangleCount() const {
+	const SkinnedMesh* m = Skin();
+	return m != nullptr ? m->TriangleCount() : mesh.TriangleCount();
+}
+std::array<float, 3> AnimatedModel::Vertex(int f, int i) const {
+	const SkinnedMesh* m = Skin();
+	if (m == nullptr)
+		return mesh.Vertex(f, i);
+	const std::vector<float> v = m->Posed(skinClip, f);
+	const auto at = 3 * static_cast<size_t>(i);
+	return {v[at], v[at + 1], v[at + 2]};
+}

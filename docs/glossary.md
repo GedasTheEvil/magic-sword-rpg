@@ -160,8 +160,12 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 
 | Term | In game | Meaning | Code |
 |---|---|---|---|
-| clip | | one animation of a model, one MD3 file (`<name>_att.md3`: the attack clip) | `ModelState`, `ClipFile` |
+| clip | | one animation of a model, one MD3 file (`<name>_att.md3`: the attack clip), or one named animation of a skinned model's `.glb` (`att`) | `ModelState`, `ClipFile`, `SkinClipName` |
 | reference clip | | the first clip of a model's list: required, sets the normalization of every clip (frame 0) | `ModelInfo::reference` |
+| skinned model | | a model whose mesh is stored once and moved by the bones of a rig: a `.glb` with every clip in it, drawn by GPU skinning (plan skeletal-models); the others are MD3, every frame's vertices stored | `SkinnedMesh`, `SkinnedModel`, `AnimatedModel::AdoptSkinned` |
+| bind pose | | the pose a skinned model's mesh is stored in (the rig's rest pose); each joint's inverse bind matrix takes a vertex from it into that joint's space | `SkinnedMesh::inverseBind` |
+| bone palette | | a skinned model's joint matrices of one pose (each times its inverse bind matrix), uploaded per draw; the vertex shaders move each vertex by its 4 weighted joints | `SkinnedMesh::Palette`, `Skin::set`, `render/gl/skin.h` |
+| attachment point | | a named joint of a skinned model whose matrix a held thing follows (`hand.R`) | `SkinnedMesh::JointMatrices`, `JointIndex` |
 | tier | | one of the three strengths of a monster family, 1 to 3, a monsters.tsv row each (base, giant, boss in dungeon-crawl's textures) | `MonsterRow::tier`, `TIERS` |
 | monster family | | MM's three tiers of one creature (`rat`, `rat_giant`, `rat_plague`): tier 1's id is the family's, the others start with it and `_` | `MonsterRow::family` |
 

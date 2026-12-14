@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <tuple>
 #include "../core/logger.h"
@@ -110,9 +111,56 @@ float ModelInfo::Progress(ModelState state, const ClipPlayback& playback) const 
 	return last <= 0 ? 1.f : std::min(playback[static_cast<int>(shown)].frame / static_cast<float>(last), 1.f);
 }
 
+namespace {
+// LoadClips of a .glb (plan skeletal-models).
+bool loadSkinned(
+	const char* name,
+	const std::string& path,
+	const ClipFiles& files,
+	ModelInfo& info,
+	ClipMeshes* meshes
+) {
+	LOG_INFOF("entities", "Loading model: %s", path.c_str());
+	auto mesh = std::make_shared<SkinnedMesh>();
+	if (!mesh->Load(path.c_str()))
+		return false;
+	std::array<int, MODEL_STATE_COUNT> clipOf{};
+	clipOf.fill(-1);
+	for (const ClipFile& file : files) {
+		const int clip = mesh->ClipIndex(SkinClipName(file.suffix));
+		if (clip < 0) {
+			if (file.required)
+				LOG_ERRORF("entities", "%s has no clip %s", path.c_str(), SkinClipName(file.suffix).c_str());
+			continue;
+		}
+		clipOf[static_cast<size_t>(file.state)] = clip;
+		info.clips[static_cast<size_t>(file.state)] = {true, mesh->clips[static_cast<size_t>(clip)].frames, file.loop};
+	}
+	const ModelState reference = info.reference;
+	if (!info.Clip(reference).present) {
+		LOG_ERRORF("entities", "No reference clip for %s", name);
+		return false;
+	}
+	const int ref = clipOf[static_cast<size_t>(reference)];
+	mesh->Centrify(ref);
+	info.referenceTop = mesh->YRange(ref, 0).second;
+	std::tie(info.halfX, info.halfZ) = mesh->HalfXZ(ref, 0);
+	if (info.Clip(ModelState::Idle).present) {
+		std::tie(info.idleBottom, info.idleTop) = mesh->YRange(clipOf[static_cast<size_t>(ModelState::Idle)], 0);
+	}
+	if (meshes != nullptr) {
+		meshes->skinned = std::move(mesh);
+		meshes->skinClip = clipOf;
+	}
+	return true;
+}
+} // namespace
+
 bool LoadClips(const char* name, const ClipFiles& files, ModelInfo& info, ClipMeshes* meshes) {
 	info = ModelInfo{};
 	const ModelState reference = info.reference = files.front().state;
+	if (const std::string glb = std::string(MEDIA_DIR "models/") + name + ".glb"; std::filesystem::exists(glb))
+		return loadSkinned(name, glb, files, info, meshes);
 	ClipMeshes loaded;
 	ModelNormalization norm;
 	for (const ClipFile& file : files) {
@@ -120,7 +168,7 @@ bool LoadClips(const char* name, const ClipFiles& files, ModelInfo& info, ClipMe
 		if (!file.required && !std::filesystem::exists(path))
 			continue;
 		LOG_INFOF("entities", "Loading model: %s", path.c_str());
-		Md3Mesh& mesh = loaded[static_cast<int>(file.state)];
+		Md3Mesh& mesh = loaded.md3[static_cast<int>(file.state)];
 		if (!mesh.Load(path.c_str()))
 			continue;
 		// Every clip uses the reference clip's normalization.
@@ -134,11 +182,11 @@ bool LoadClips(const char* name, const ClipFiles& files, ModelInfo& info, ClipMe
 		LOG_ERRORF("entities", "No reference clip for %s", name);
 		return false;
 	}
-	const Md3Mesh& ref = loaded[static_cast<int>(reference)];
+	const Md3Mesh& ref = loaded.md3[static_cast<int>(reference)];
 	info.referenceTop = ref.YRange(0).second;
 	std::tie(info.halfX, info.halfZ) = ref.HalfXZ(0);
 	if (info.Clip(ModelState::Idle).present) {
-		const Md3Mesh& idle = loaded[static_cast<int>(ModelState::Idle)];
+		const Md3Mesh& idle = loaded.md3[static_cast<int>(ModelState::Idle)];
 		info.idleBottom = idle.YRange(0).first;
 		info.idleTop = idle.YRange(0).second;
 	}

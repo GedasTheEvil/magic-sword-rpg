@@ -1,7 +1,9 @@
 """Size and extents of .md3 files, and how they changed against a git revision (plain Python, no Blender).
 
-    python3 tools/blender/md3_stats.py [--diff [REV]] <file.md3> ...
+    python3 tools/blender/md3_stats.py [--diff [REV]] <file.md3|file.glb> ...
 Per file: frames, triangles, bytes, the extents of frame 0 and of all frames (original units, game space: Y up).
+A skinned .glb (plan skeletal-models, glb.py): bytes, triangles, joints, its clips' frames, the extents of the base
+clip's frame 0 (no --diff).
 --diff compares each file with its version at REV (default HEAD): the same numbers then and now, and, when the
 triangles are the same, the largest corner move at frame 0 and over all frames. Run it after an --export.
 """
@@ -13,6 +15,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from md3 import read_md3  # noqa: E402
+from glb import Glb, extents as glb_extents  # noqa: E402
 
 
 def extents(points):
@@ -60,6 +63,13 @@ def main(argv):
     if not argv:
         sys.exit(__doc__)
     for path in argv:
+        if path.endswith(".glb"):
+            g = Glb(path)
+            ext = glb_extents(g.posed("base", 0) if "base" in g.clips else g.positions)
+            print("{}\n  {:8d} B {:6d} tris {:3d} joints  frame 0 {}\n  clips {}".format(
+                path, g.bytes, len(g.indices) // 3, len(g.joint_nodes), " x ".join("%.3f" % (b - a) for a, b in ext),
+                " ".join("{} {}".format(n, f) for n, f in g.clips.items())))
+            continue
         now = stats(path)
         print("{}\n  {:8s} {}".format(path, "now", fmt(now)))
         if rev is None:

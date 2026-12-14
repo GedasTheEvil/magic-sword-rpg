@@ -1,10 +1,11 @@
-"""Procedural tomb rat (plus the giant rat texture): mesh, rig, baked textures and the .md3 animations
-(walk, attack, die, jump: the giant rat's leap over pits and traps, plays once, the game moves the body; climb:
+"""Procedural tomb rat (plus the giant rat texture): mesh, rig, baked textures and the skinned rat.glb with its clips
+(plan skeletal-models: the rig and its clips in one file, no .md3 files; walk, attack, die, jump: the giant rat's leap over pits and traps, plays once, the game moves the body; climb:
 up a ladder, loops, the frame set from the climb height; and idle 32: stands and sniffs, loops).
 
     MCP:  p = ".../tools/blender/models/rat.py"; g = {"__file__": p, "__name__": "rat"}
           exec(open(p).read(), g); g["build"]()          # then g["export"]()
-    CLI:  blender -b --python tools/blender/models/rat.py -- [--export | --export-climb | --export-clip SUFFIX]
+    CLI:  blender -b --python tools/blender/models/rat.py -- [--export | --export-glb]
+          --export bakes the textures and writes the .glb; --export-glb writes the .glb alone (the textures stay).
 
 Blender space: Z up, the rat faces +Y (game uses rotA = 180), its right side is +X.
 Rigid parts follow one bone each; the body blends between a hips and a chest bone. Every frame
@@ -850,7 +851,7 @@ def build(bake=True, tex_path=None, giant_path=None):
 
 
 def export(models_dir=None):
-    common.export_files(bpy.data.objects["rat_new"], bpy.data.objects["rat_rig"], "rat", CLIPS, "monsters", models_dir)
+    common.export_glb(bpy.data.objects["rat_new"], bpy.data.objects["rat_rig"], "rat", CLIPS, "monsters", models_dir)
 
 
 if __name__ == "__main__" and "--" in sys.argv:
@@ -860,9 +861,8 @@ if __name__ == "__main__" and "--" in sys.argv:
         build(tex_path=os.path.join(tex_dir, "rat.png"), giant_path=os.path.join(tex_dir, "rat_giant.png"))
         export()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "rat.blend"))
-    elif "--export-climb" in args or "--export-clip" in args:  # that clip's file only (the textures and the other clips stay as they are)
-        suffix = "_climb" if "--export-climb" in args else args[args.index("--export-clip") + 1]
+    elif "--export-glb" in args:  # the .glb alone: every clip, the textures stay as they are
         build(bake=False)
-        common.export_files(bpy.data.objects["rat_new"], bpy.data.objects["rat_rig"], "rat", [c for c in CLIPS if c[1] == suffix], "monsters")
+        export()
     else:
         build()

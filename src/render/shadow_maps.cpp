@@ -3,12 +3,14 @@
 #include "gl/gl_includes.h"
 #include "gl/gl_state.h"
 #include "gl/shader.h"
+#include "gl/skin.h"
 #include "../core/logger.h"
 #include <algorithm>
 #include <array>
 #include <bit>
 #include <cmath>
 #include <cstdint>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -23,8 +25,8 @@ constexpr float SHADOW_FADE = 5.f; // its shadows fade out over the last this ma
 constexpr float SUN_OFFSET_FACTOR = 1.5f;
 constexpr float SUN_OFFSET_UNITS = 4.f;
 
-// The map pass: the distance to the light over its radius as the depth.
-const char* const DEPTH_VERTEX = R"(#version 330 core
+// The map pass: the distance to the light over its radius as the depth. After the version line and Skin::GLSL.
+const char* const DEPTH_VERTEX = R"(
 layout(location = 0) in vec4 aPos;
 layout(location = 2) in vec3 aNextPos;
 uniform mat4 uMvp;
@@ -33,6 +35,8 @@ uniform float uBlend;
 out vec3 vPos;
 void main() {
 	vec4 pos = uBlend > 0.0 ? vec4(mix(aPos.xyz, aNextPos, uBlend), 1.0) : aPos;
+	if (uSkinned > 0.5) // plan skeletal-models
+		pos = skinMatrix() * pos;
 	vPos = vec3(uModelView * pos);
 	gl_Position = uMvp * pos;
 }
@@ -62,13 +66,14 @@ constexpr std::array<Face, 6> FACES = {{
 
 bool gCapturing = false;
 std::vector<ShadowMaps::Caster> gCasters;
+std::vector<float> gPalettes; // the skinned casters' bone palettes (Caster::palette), Skin::MAX_JOINTS matrices each
 GLuint gProgram = 0;
-GLint gMvp = -1, gModelView = -1, gBlend = -1, gLight = -1;
+GLint gMvp = -1, gModelView = -1, gBlend = -1, gSkinned = -1, gLight = -1;
 bool gFailed = false;
 GLuint gFbo = 0;
 std::array<GLuint, ShadowMaps::MAX_SHADOWS> gMaps{};
 GLuint gSunProgram = 0;
-GLint gSunMvp = -1, gSunBlend = -1;
+GLint gSunMvp = -1, gSunBlend = -1, gSunSkinned = -1;
 GLuint gSunMap = 0; // a 2D array texture, a layer per cascade
 
 bool ensureResources() {
@@ -77,18 +82,21 @@ bool ensureResources() {
 	if (gFailed)
 		return false;
 	gFailed = true;
-	gProgram = linkProgram("Shadow maps", DEPTH_VERTEX, DEPTH_FRAGMENT);
+	const std::string vertex = std::string("#version 330 core\n") + Skin::GLSL + DEPTH_VERTEX;
+	gProgram = linkProgram("Shadow maps", vertex.c_str(), DEPTH_FRAGMENT);
 	if (gProgram == 0)
 		return false;
 	gMvp = glGetUniformLocation(gProgram, "uMvp");
 	gModelView = glGetUniformLocation(gProgram, "uModelView");
 	gBlend = glGetUniformLocation(gProgram, "uBlend");
+	gSkinned = glGetUniformLocation(gProgram, "uSkinned");
 	gLight = glGetUniformLocation(gProgram, "uLight");
-	gSunProgram = linkProgram("Sun shadow maps", DEPTH_VERTEX, SUN_FRAGMENT);
+	gSunProgram = linkProgram("Sun shadow maps", vertex.c_str(), SUN_FRAGMENT);
 	if (gSunProgram == 0)
 		return false;
 	gSunMvp = glGetUniformLocation(gSunProgram, "uMvp");
 	gSunBlend = glGetUniformLocation(gSunProgram, "uBlend");
+	gSunSkinned = glGetUniformLocation(gSunProgram, "uSkinned");
 	glGenFramebuffers(1, &gFbo);
 	glGenTextures(static_cast<GLsizei>(gMaps.size()), gMaps.data());
 	for (const GLuint map : gMaps) {
@@ -165,9 +173,9 @@ bool inFace(const Vec4& c, float r, float far) {
 		   (std::fabs(c.y) - depth) / SQRT2 < r;
 }
 
-// mvp, modelView, blend: the bound program's uniforms (-1: none).
+// mvp, modelView, blend, skinned: the bound program's uniforms (-1: none).
 struct Uniforms {
-	GLint mvp, modelView, blend;
+	GLint mvp, modelView, blend, skinned;
 };
 void drawCaster(const ShadowMaps::Caster& c, const Mat4& viewProjection, const Uniforms& u) {
 	const Mat4 mvp = viewProjection * c.modelView;
@@ -175,6 +183,8 @@ void drawCaster(const ShadowMaps::Caster& c, const Mat4& viewProjection, const U
 	if (u.modelView >= 0)
 		glUniformMatrix4fv(u.modelView, 1, GL_FALSE, c.modelView.data());
 	glUniform1f(u.blend, c.meshLayout ? 0.f : c.blend);
+	Skin::set(c.palette >= 0 ? &gPalettes[static_cast<size_t>(c.palette)] : nullptr, c.joints);
+	glUniform1f(u.skinned, Skin::on());
 	glBindVertexArray(c.vao);
 	if (c.meshLayout) {
 		glDrawElements(
@@ -243,7 +253,7 @@ void renderMap(GLuint map, const float* light, const std::vector<Sphere>& sphere
 		const Mat4 viewProjection = projection * view;
 		for (size_t i = 0; i < gCasters.size(); i++)
 			if (cast[i] && inFace(view * spheres[i].centre, spheres[i].radius, far))
-				drawCaster(gCasters[i], viewProjection, {gMvp, gModelView, gBlend});
+				drawCaster(gCasters[i], viewProjection, {gMvp, gModelView, gBlend, gSkinned});
 	}
 }
 
@@ -302,14 +312,21 @@ bool inCascade(const Mat4& eyeToClip, const Sphere& s, float texel) {
 
 void ShadowMaps::beginCapture() {
 	gCasters.clear();
+	gPalettes.clear();
 	gCapturing = true;
 }
 void ShadowMaps::endCapture() { gCapturing = false; }
 bool ShadowMaps::capturing() { return gCapturing; }
 
-void ShadowMaps::capture(const Caster& caster) {
-	if (gCapturing && caster.indices > 0)
-		gCasters.push_back(caster);
+void ShadowMaps::capture(const Caster& caster, const float* palette, int joints) {
+	if (!gCapturing || caster.indices <= 0)
+		return;
+	gCasters.push_back(caster);
+	if (palette == nullptr || joints <= 0)
+		return;
+	gCasters.back().palette = static_cast<int>(gPalettes.size());
+	gCasters.back().joints = std::min(joints, Skin::MAX_JOINTS);
+	gPalettes.insert(gPalettes.end(), palette, palette + static_cast<ptrdiff_t>(gCasters.back().joints) * 16);
 }
 
 ShadowMaps::SunMaps
@@ -341,13 +358,14 @@ ShadowMaps::renderSun(const Vec3& sunDir, const Mat4& eyeToWorld, float tanX, fl
 		glClear(GL_DEPTH_BUFFER_BIT);
 		for (size_t i = 0; i < gCasters.size(); i++)
 			if (inCascade(eyeToClip, spheres[i], cascade.texel))
-				drawCaster(gCasters[i], eyeToClip, {gSunMvp, -1, gSunBlend});
+				drawCaster(gCasters[i], eyeToClip, {gSunMvp, -1, gSunBlend, gSunSkinned});
 		out.eyeToMap[ki] = toMap * eyeToClip;
 		out.texel[ki] = cascade.texel;
 		out.ends[ki] = to;
 		from = to;
 	}
 	out.cascades = SunShadow::CASCADES;
+	Skin::set(nullptr, 0);
 	glFramebufferTextureLayer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, 0, 0, 0);
 	glPolygonOffset(0.f, 0.f);
 	glDisable(GL_POLYGON_OFFSET_FILL);
@@ -396,6 +414,7 @@ int ShadowMaps::render(const float* lights, const float* shadow, int count, Slot
 		const float fade = std::clamp((SHADOW_RANGE - p.dist) / SHADOW_FADE, 0.f, 1.f);
 		slots[s] = {p.light, fade * shadow[p.light]};
 	}
+	Skin::set(nullptr, 0);
 	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_CUBE_MAP_POSITIVE_X, 0, 0);
 	saved.apply();
 	for (int s = 0; s < MAX_SHADOWS; s++) {

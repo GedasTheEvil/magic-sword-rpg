@@ -2,8 +2,10 @@
 #define MODEL_INFO_H
 
 #include "md3_mesh.h"
+#include "skinned_mesh.h"
 #include "../core/rng.h"
 #include <array>
+#include <memory>
 #include <vector>
 
 // Animation clips. Each is one file, see ClipFile; a missing optional clip shows the reference clip.
@@ -233,9 +235,14 @@ struct ModelInfo {
 };
 
 // The clips of media/models/<name><suffix>.md3 (name: "<category>/<name>"), every one normalized like the reference
-// clip (Centrify), so the model doesn't jump between animations. Fills info; meshes (by ModelState, if given) gets the
-// loaded clips for drawing. False: no reference clip.
-using ClipMeshes = std::array<Md3Mesh, MODEL_STATE_COUNT>;
+// clip (Centrify), so the model doesn't jump between animations; or, when media/models/<name>.glb is there (plan
+// skeletal-models), its animations named by SkinClipName(suffix), normalized by the reference clip's posed frame 0.
+// Fills info; meshes (if given) gets the loaded clips for drawing. False: no reference clip.
+struct ClipMeshes {
+	std::array<Md3Mesh, MODEL_STATE_COUNT> md3; // by ModelState, of the MD3 files
+	std::shared_ptr<SkinnedMesh> skinned; // of a .glb: every clip in one; null for MD3 files
+	std::array<int, MODEL_STATE_COUNT> skinClip{}; // the skinned clip a ModelState plays (-1: none)
+};
 bool LoadClips(const char* name, const ClipFiles& files, ModelInfo& info, ClipMeshes* meshes = nullptr);
 
 #endif

@@ -1,5 +1,6 @@
 #include "lighting.h"
 #include "gl/shader.h"
+#include "gl/skin.h"
 
 #include "gl/gl_includes.h"
 #include <algorithm>
@@ -47,6 +48,11 @@ void main() {
 	if (uBlend > 0.0) {
 		pos = vec4(mix(aPos.xyz, aNextPos, uBlend), 1.0);
 		normal = normalize(mix(aNormal, aNextNormal, uBlend));
+	}
+	if (uSkinned > 0.5) { // plan skeletal-models: the bind pose moved by its joints
+		mat4 skin = skinMatrix();
+		pos = skin * pos;
+		normal = mat3(skin) * normal;
 	}
 	vPos = vec3(uModelView * pos);
 	vNormal = uNormalMatrix * normal;
@@ -288,6 +294,7 @@ struct Uploaded {
 	Mat4 projection, modelView;
 	std::array<float, 4> tint{};
 	float emissive = 0.f, metalMask = 0.f, normalMap = 0.f, ownNormal = 0.f, blend = 0.f, alphaRef = 0.f, edgeDim = 0.f;
+	float skinned = 0.f;
 	std::array<float, 4> normalUv{};
 };
 
@@ -296,7 +303,8 @@ struct Program {
 	GLuint id = 0;
 	GLint ambient = -1, fog = -1, fogStart = -1, sunDir = -1, sunColour = -1, emissive = -1, count = -1, pos = -1,
 		  colour = -1;
-	GLint blend = -1, metalMask = -1, normalMap = -1, normalUv = -1, ownNormal = -1, ortho = -1, alphaRef = -1;
+	GLint blend = -1, skinned = -1, metalMask = -1, normalMap = -1, normalUv = -1, ownNormal = -1, ortho = -1,
+		  alphaRef = -1;
 	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;
 	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
 	GLint sunCascades = -1, sunMap = -1, sunTexel = -1, sunEnd = -1, sunStrength = -1;
@@ -343,7 +351,7 @@ bool gFlicker = true;
 Program build(WideLines::Stage stage) {
 	Program p;
 	const char* const version = "#version 330 core\n";
-	const std::string vertex = version + WideLines::vertexDefines(stage, VARYINGS) + VERTEX_SRC;
+	const std::string vertex = version + WideLines::vertexDefines(stage, VARYINGS) + Skin::GLSL + VERTEX_SRC;
 	const std::string fragment = version + std::string(WideLines::fragmentDefines(stage)) +
 								 WideLines::FRAGMENT_COVERAGE + fragmentSource();
 	const std::string geometry = WideLines::geometrySource(stage, VARYINGS, version);
@@ -362,6 +370,7 @@ Program build(WideLines::Stage stage) {
 	p.pos = at("uLightPos");
 	p.colour = at("uLightColor");
 	p.blend = at("uBlend");
+	p.skinned = at("uSkinned");
 	p.metalMask = at("uMetalMask");
 	p.normalMap = at("uNormalMap");
 	p.normalUv = at("uNormalUv");
@@ -600,6 +609,7 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 		glUniform4fv(core.normalUv, 1, held.normalUv.data());
 	}
 	setFloat(held.valid, core.blend, held.blend, gState.blend);
+	setFloat(held.valid, core.skinned, held.skinned, Skin::on());
 	setFloat(held.valid, core.edgeDim, held.edgeDim, gState.edgeExempt ? 0.f : gEdge.dim);
 	setFloat(
 		held.valid,

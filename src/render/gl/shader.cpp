@@ -1,6 +1,7 @@
 #include "shader.h"
 
 #include "gl_includes.h"
+#include "skin.h"
 #include "../../core/logger.h"
 
 namespace {
@@ -49,5 +50,6 @@ GLuint linkProgram(const char* name, const char* vertexSrc, const char* fragment
 		glDeleteProgram(program);
 		return 0;
 	}
+	Skin::bindBlock(program);
 	return program;
 }

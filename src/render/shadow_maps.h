@@ -27,7 +27,7 @@ void endCapture();
 // frames' positions, the blend toward the next one, its index count, the modelview (eye space) and its bounding sphere
 // in model space. A mesh (meshLayout: the ground's chunk) keeps its vertex array's own position attribute and draws
 // `indices` from index `first`; sunOnly: it casts in the sun's maps alone (the ground, as the walls indoors, hides no
-// lamp).
+// lamp). A skinned model (plan skeletal-models) draws its bind pose's positions moved by its bone palette (capture's).
 struct Caster {
 	unsigned vao = 0, vbo = 0;
 	size_t positionsA = 0, positionsB = 0;
@@ -39,8 +39,11 @@ struct Caster {
 	Mat4 modelView;
 	float centre[3] = {0.f, 0.f, 0.f};
 	float radius = 0.f;
+	int palette = -1; // capture's copy of a skinned model's palette (-1: none), joints matrices
+	int joints = 0;
 };
-void capture(const Caster& caster); // while capturing
+// While capturing; a skinned model gives its bone palette (joints column-major matrices), kept for the passes.
+void capture(const Caster& caster, const float* palette = nullptr, int joints = 0);
 
 // A light with a map: its index in the committed lights, how strongly its shadows show (fading out with distance).
 struct Slot {

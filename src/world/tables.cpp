@@ -601,9 +601,19 @@ void checkTableFiles(
 ) {
 	MapErrors monsters(tablesDir + "/monsters.tsv");
 	for (const MonsterRow& m : tables.monsters) {
-		for (const ClipFile& clip : clipFiles(m.clips))
-			if (clip.required)
-				needFile(monsters, m.line, "model", mediaDir + "models/monsters/" + m.model + clip.suffix + ".md3");
+		// A skinned .glb (plan skeletal-models) stands for all the clip files: it holds each required clip.
+		if (const std::string glb = mediaDir + "models/monsters/" + m.model + ".glb"; std::filesystem::exists(glb)) {
+			SkinnedMesh mesh;
+			if (!mesh.Load(glb.c_str()))
+				monsters.add(m.line, "model: " + glb + " does not load");
+			else
+				for (const ClipFile& clip : clipFiles(m.clips))
+					if (clip.required && mesh.ClipIndex(SkinClipName(clip.suffix)) < 0)
+						monsters.add(m.line, "model: " + glb + " has no clip " + SkinClipName(clip.suffix));
+		} else
+			for (const ClipFile& clip : clipFiles(m.clips))
+				if (clip.required)
+					needFile(monsters, m.line, "model", mediaDir + "models/monsters/" + m.model + clip.suffix + ".md3");
 		needFile(monsters, m.line, "texture", mediaDir + "textures/monsters/" + m.texture + ".png");
 	}
 	keep(errors, monsters);

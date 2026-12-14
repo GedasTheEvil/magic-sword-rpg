@@ -88,6 +88,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `smoke` | the test region loads and draws, the party walks and turns, a key opens a screen |
 | `links` | the mine door takes the party into test-dungeon |
 | `party` | the creation screen by a key, `give`, a click on a portrait, a drag onto the doll |
+| `skeletal-rat` | the skinned rat (`rat.glb`) loads, draws and casts shadows in the test region (shots; plan skeletal-models) |
 
 ### Play scripts
 

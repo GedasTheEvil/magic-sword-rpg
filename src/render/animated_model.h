@@ -7,6 +7,7 @@
 #include "../core/timer.h"
 #include "../model/md3_mesh.h"
 #include "../model/model_info.h"
+#include "skinned_model.h"
 
 struct Mat4;
 namespace DefaultShader {
@@ -25,6 +26,11 @@ class AnimatedModel {
 	unsigned vao = 0; // the vertex array over them (plan gl-core-world)
 	// Frame 0's bounding sphere (Compile), grown for the poses that reach past it: a shadow map's culling.
 	std::array<float, 4> bound{0.f, 0.f, 0.f, 0.f};
+	// A clip of a skinned model instead of the MD3 mesh (plan skeletal-models): loaded (Load of a .glb) and on the
+	// GPU after Compile, or adopted (AdoptSkinned).
+	std::shared_ptr<SkinnedMesh> skinLoaded;
+	std::shared_ptr<const SkinnedModel> skinned;
+	int skinClip = -1;
 	// Binds the program (a Batch::Program) and draws the key frames of p from the vertex array.
 	using Program = bool (*)(const DefaultShader::Style& style, const Mat4& projection, const Mat4& modelView);
 	void draw(const AnimPlayback& p, int textureId, const DefaultShader::Style& style, Program program) const;
@@ -35,7 +41,9 @@ class AnimatedModel {
 	~AnimatedModel();
 	AnimatedModel(const AnimatedModel&) = delete; // owns its buffers
 	AnimatedModel& operator=(const AnimatedModel&) = delete;
-	int Load(const char filename[]); // MD3 (see tools/blender/md3.py)
+	// MD3 (see tools/blender/md3.py), or a skinned .glb (plan skeletal-models) showing its clip "base" (else its
+	// first).
+	int Load(const char filename[]);
 	void Show() const;
 	void Show(const AnimPlayback& p) const; // a shared model: the caller keeps the playback
 	// With another texture on the same UVs. In the world batch's current colour (Lighting::batch, as glColor was),
@@ -57,19 +65,26 @@ class AnimatedModel {
 	void Compile(bool keepFrames = false);
 	// A mesh already loaded (loadClips): its frames are taken over.
 	void Adopt(Md3Mesh&& loaded) { mesh = std::move(loaded); }
-	ModelNormalization Centrify() { return mesh.Centrify(); } // frame 0 to unit size, centred in x/z, base at y = 0
-	void Normalize(const ModelNormalization& n) { mesh.Normalize(n); }
+	// Shows clip of a skinned model (plan skeletal-models) from now on, the measures below of its posed frames.
+	void AdoptSkinned(std::shared_ptr<const SkinnedModel> model, int clip);
+	// The skinned mesh (null: an MD3 model) and the clip shown of it.
+	[[nodiscard]] const SkinnedMesh* Skin() const;
+	[[nodiscard]] int SkinClip() const { return skinClip; }
+	void ShowSkinClip(int clip) { skinClip = clip; }
+	// Frame 0 to unit size, centred in x/z, base at y = 0 (a .glb: its shown clip's frame 0, before Compile).
+	ModelNormalization Centrify();
+	void Normalize(const ModelNormalization& n);
 	// Lowest and highest y of frame f.
-	[[nodiscard]] std::pair<float, float> YRange(int f) const { return mesh.YRange(f); }
+	[[nodiscard]] std::pair<float, float> YRange(int f) const;
 	// Farthest |x| and |z| of frame f from the origin.
-	[[nodiscard]] std::pair<float, float> HalfXZ(int f) const { return mesh.HalfXZ(f); }
-	[[nodiscard]] XZBox Footprint(int f) const { return mesh.Footprint(f); } // lowest and highest x and z of frame f
-	[[nodiscard]] int VertexCount() const { return mesh.vertexCount; }
-	[[nodiscard]] int TriangleCount() const { return mesh.TriangleCount(); }
+	[[nodiscard]] std::pair<float, float> HalfXZ(int f) const;
+	[[nodiscard]] XZBox Footprint(int f) const; // lowest and highest x and z of frame f
+	[[nodiscard]] int VertexCount() const;
+	[[nodiscard]] int TriangleCount() const;
 	// Vertex i of frame f (see Compile).
-	[[nodiscard]] std::array<float, 3> Vertex(int f, int i) const { return mesh.Vertex(f, i); }
+	[[nodiscard]] std::array<float, 3> Vertex(int f, int i) const;
 	void Reset();
-	[[nodiscard]] int FrameCount() const { return mesh.frameCount; }
+	[[nodiscard]] int FrameCount() const;
 };
 
 #endif

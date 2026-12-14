@@ -1,6 +1,6 @@
 # Skeletal models: rigged meshes in glTF next to MD3
 
-Status: draft 2026-12-14, size L, needs nothing first.
+Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size L, needs nothing first.
 
 ## Idea
 
@@ -83,9 +83,47 @@ on it.
 * Docs: modeling.md (format, exporter, which models stay MD3), development.md (media), glossary (bind pose, bone
   palette, skinned model), where-is-x.
 
+## Done (2026-12-14)
+
+* cgltf v1.15 in `external/cgltf/` (the user said yes to the download); `SkinnedMesh` (`src/model/skinned_mesh.*`)
+  loads a `.glb`: mesh, joints ordered parent first, inverse bind matrices, every clip sampled at its longest
+  channel's keys (one pose a frame). Poses blend by lerp and slerp (`JointMatrices`, `Palette`).
+* `LoadClips` takes `<name>.glb` before the MD3 files; clips named by `SkinClipName` (`""` is `base`, `_att` is
+  `att`). Normalized by the reference clip's posed frame 0. `bin/tablecheck` checks a `.glb`'s required clips.
+* GPU skinning: `render/gl/skin.*` (attributes 4 and 5, a `Bones` uniform block of 64 `mat4`, `uSkinned`) in the lit,
+  default and both shadow programs; `SkinnedModel` (`render/skinned_model.*`) holds the buffers, one per model, every
+  clip's `AnimatedModel` shares it (`AdoptSkinned`). Shadow casters keep a copy of their palette
+  (`ShadowMaps::capture`).
+* Exporter `tools/blender/gltf_export.py` (`common.export_glb`): an NLA track per clip, frames 0 .. N-1, the active UV
+  layer only (the rat has a second layer, `pattern`: the exporter wrote it as `TEXCOORD_0` and the texture came out
+  speckled). Python reader `tools/blender/glb.py`; `md3_stats.py` and `tools/map/render.py` read `.glb`.
+* `bin/model-viewer` opens `.glb` (Space cycles its clips, `--clip NAME`). `AnimatedModel::Load` of a `.glb` too.
+* The rat ported: `rat.py -- --export` writes `rat.glb`; its six `.md3` files are gone.
+* Attachment API: `SkinnedMesh::JointIndex` + `JointMatrices`, unit-tested; nothing uses it yet.
+* Unit tests `tests/unit/skinned_mesh_test.cpp` on `tests/unit/data/skin.glb` (`make_glb_fixture.py`).
+
+Measured, the rat (2026-12-14):
+
+| | MD3 (6 files) | `.glb` |
+|---|---|---|
+| disk | 6.45 MB | 0.59 MB (11x) |
+| GPU vertex + index buffers | 18.0 MB | 0.35 MB (52x) |
+| `LoadClips` (CPU, warm cache) | 28-41 ms | 5-6 ms |
+| frame 0 extents, `referenceTop`, `halfX`, `halfZ` | 0.444 x 0.510 x 2.125; 0.2400, 0.1044, 0.5000 | the same |
+
+`bin/model-viewer --shot` of `base`, `att`, `die` at frames 0, 10, 20 against the MD3 files: 0 to 2 pixels differ.
+In the test region the rats look, move and cast shadows as before (`tests/scenarios/skeletal-rat.txt` against the
+MD3 baseline).
+
+Left for later: the MPFB human rig with walk and idle (one rig, two bodies sharing clips) belongs with plan
+village-walkers, whose villager models were being made at the same time in another task; sharing clips between two
+`.glb` bodies needs the clips found by joint name in another file (not done: each `.glb` carries its own clips, the
+rat's six about 0.25 MB).
+
 ## Play-test
 
-* `bin/model-viewer media/models/monsters/rat.glb`: Space through the clips; they look as the MD3 rat's, the tail and
-  legs move smoothly, no stretched or collapsing vertices.
-* In the bat cave or the barn: the rats run, attack and die as before; lit and shadowed as other monsters.
-* Startup log: the rat's load time and the `media/models` size went down (numbers in the plan).
+* `bin/model-viewer media/models/monsters/rat.glb`: Space through the clips (base, att, die, jump, climb, idle); they
+  look as the MD3 rat's did, the tail and legs move smoothly, no stretched or collapsing vertices.
+* `bin/game --play tests/play/skeletal-models.txt`: the test region's rats ahead; they wander, attack and die as
+  before, lit and shadowed as other monsters (`K` kills the nearest).
+* The numbers above (disk, GPU, load time) are in this plan.

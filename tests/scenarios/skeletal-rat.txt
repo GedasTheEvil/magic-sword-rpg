@@ -1,0 +1,13 @@
+# Skeletal rat (plan skeletal-models): the test region's rats from media/models/monsters/rat.glb, skinned on the GPU,
+# lit and shadowed as the MD3 monsters; they walk and attack.
+map test-region
+at 152 238
+face 180
+look -15
+wait 3
+shot rats
+wait 20
+shot rats-later
+walk forward 3
+wait 10
+shot rats-near

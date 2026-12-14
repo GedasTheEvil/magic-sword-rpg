@@ -27,7 +27,9 @@ BIN=bin
 # stb (PNG, Ogg) has no GL: in the base library, so the GL-free ones decode PNGs (the region maps). glad in render.
 STB_OBJECT=$(BUILD)/external/stb/stb.o
 GLAD_OBJECT=$(BUILD)/external/glad/glad.o
-EXTERNAL_OBJECTS=$(STB_OBJECT) $(GLAD_OBJECT)
+# cgltf (the skinned .glb models, plan skeletal-models) has no GL: in the model library.
+CGLTF_OBJECT=$(BUILD)/external/cgltf/cgltf.o
+EXTERNAL_OBJECTS=$(STB_OBJECT) $(GLAD_OBJECT) $(CGLTF_OBJECT)
 
 # Libraries, each on top of the ones before it: base <- model <- world <- rules <- render <- the game and the tools.
 # tools/check_layers.sh (make layers) keeps them apart: base and model have no GL, no library has SDL, and each
@@ -49,7 +51,7 @@ WORLD_LIB=$(BUILD)/libworld.a
 RULES_LIB=$(BUILD)/librules.a
 RENDER_LIB=$(BUILD)/librender.a
 BASE_LIB_OBJECTS=$(BASE_LIB_SOURCES:%.cpp=$(BUILD)/%.o) $(STB_OBJECT)
-MODEL_LIB_OBJECTS=$(MODEL_LIB_SOURCES:%.cpp=$(BUILD)/%.o)
+MODEL_LIB_OBJECTS=$(MODEL_LIB_SOURCES:%.cpp=$(BUILD)/%.o) $(CGLTF_OBJECT)
 WORLD_LIB_OBJECTS=$(WORLD_LIB_SOURCES:%.cpp=$(BUILD)/%.o)
 RULES_LIB_OBJECTS=$(RULES_LIB_SOURCES:%.cpp=$(BUILD)/%.o)
 RENDER_LIB_OBJECTS=$(RENDER_LIB_SOURCES:%.cpp=$(BUILD)/%.o) $(GLAD_OBJECT)

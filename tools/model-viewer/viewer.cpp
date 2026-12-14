@@ -1,8 +1,9 @@
-// Model viewer: loads a .md3 file with the game's AnimatedModel, plays its animation on a loop that restarts every
-// [seconds], with a progress bar of the loop and a stats panel. Runs from the repo root.
+// Model viewer: loads a .md3 file (or a skinned .glb, plan skeletal-models) with the game's AnimatedModel, plays its
+// animation on a loop that restarts every [seconds], with a progress bar of the loop and a stats panel. Runs from the
+// repo root.
 //
-// Usage: bin/model-viewer <model.md3> [seconds] [options]
-//   <model.md3>  required, path to a .md3 file (see tools/blender/md3.py)
+// Usage: bin/model-viewer <model.md3|model.glb> [seconds] [options]
+//   <model.md3>  required, path to a .md3 file (see tools/blender/md3.py) or a skinned .glb (gltf_export.py)
 //   [seconds]    optional, animation loop duration in seconds (default 5.0).
 // Options:
 //   --yaw <deg> --pitch <deg>  start turned this way (default 20, 0)
@@ -10,13 +11,15 @@
 //                           texture of the model's category (media/textures/items/<name>.png for an item)
 //   --shot <dir>            screenshot mode: writes <dir>/<stem>_<frame>.png for the frames and exits, no HUD
 //   --frames 0,4,8|all      the frames for --shot (default all)
+//   --clip <name>           a .glb's clip to start with (base, att, die, ...; default base)
 //   --size <w>x<h>          the window size (default 800x600)
 //   --background r,g,b      the clear colour, 0 to 1 each (default 0.15,0.15,0.2; tools/item_pictures.py mattes)
 // Headless shots: xvfb-run -a -s "-screen 0 1280x1024x24" bin/model-viewer <model.md3> --shot <dir> ... (--shot
 // opens the window on X11, so under xvfb-run it stays off a Wayland desktop; an SDL_VIDEO_DRIVER set by the caller
 // wins).
 //
-// Keys: space cycles through the model's clips, T through its textures,
+// Keys: space cycles through the model's clips (its sibling .md3 files, or a .glb's animations), T through its
+// textures,
 // + / - speed the loop up / slow it down, Escape quits. Drag with the left mouse button to turn the model.
 //
 // The window is SDL3's (src/game/gl_window.h, plan gl-core-tools); the viewer's own drawing (the projection, the
@@ -270,6 +273,12 @@ void ApplyLoadedModel(const std::string& path) {
 	gStatPolygonCount = gModel->TriangleCount();
 }
 
+// The shown clip's name in a skinned model, "" for an MD3 one.
+std::string SkinClipShown() {
+	const SkinnedMesh* skin = gModel->Skin();
+	return skin != nullptr ? skin->clips[static_cast<size_t>(gModel->SkinClip())].name : "";
+}
+
 // Where the loop is, in [0, 1).
 double LoopRatio() {
 	double elapsedSeconds = (GameClock::now() - gStartTicks) / 1000.0;
@@ -294,7 +303,18 @@ void DrawStatsPanel() {
 
 	char lines[5][160];
 	std::snprintf(lines[0], sizeof lines[0], "%s", gStatModelName.c_str());
-	std::snprintf(lines[1], sizeof lines[1], "Clip %zu / %zu", gCurrentSiblingIndex + 1, gSiblingModelPaths.size());
+	if (const SkinnedMesh* skin = gModel->Skin(); skin != nullptr)
+		std::snprintf(
+			lines[1],
+			sizeof lines[1],
+			"Clip %d / %zu: %s   Joints: %d",
+			gModel->SkinClip() + 1,
+			skin->clips.size(),
+			SkinClipShown().c_str(),
+			skin->JointCount()
+		);
+	else
+		std::snprintf(lines[1], sizeof lines[1], "Clip %zu / %zu", gCurrentSiblingIndex + 1, gSiblingModelPaths.size());
 	std::snprintf(lines[2], sizeof lines[2], "Frames: %d   Polygons: %d", gStatFrameCount, gStatPolygonCount);
 	std::snprintf(lines[3], sizeof lines[3], "Loop: %.2f s", gDurationSeconds);
 	if (gTextureIndex < gTexturePaths.size())
@@ -393,7 +413,9 @@ void WriteShots() {
 		glReadBuffer(GL_BACK);
 		glReadPixels(0, 0, gWinWidth, gWinHeight, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
 		char file[512];
-		std::snprintf(file, sizeof file, "%s/%s_%02d.png", gShotDir.c_str(), FileStem(gStatModelName).c_str(), f);
+		const std::string clip = SkinClipShown();
+		const std::string stem = FileStem(gStatModelName) + (clip.empty() ? "" : "_" + clip);
+		std::snprintf(file, sizeof file, "%s/%s_%02d.png", gShotDir.c_str(), stem.c_str(), f);
 		if (stbi_write_png(file, gWinWidth, gWinHeight, 3, pixels.data(), gWinWidth * 3)) {
 			std::println("saved {}", file);
 		} else {
@@ -452,6 +474,12 @@ void MouseMotion(const SDL_MouseMotionEvent& event) {
 
 // Loads the next clip of the model.
 void NextClip() {
+	if (const SkinnedMesh* skin = gModel->Skin(); skin != nullptr) { // a .glb: its next animation, the same mesh
+		gModel->ShowSkinClip((gModel->SkinClip() + 1) % static_cast<int>(skin->clips.size()));
+		gStartTicks = GameClock::now();
+		gStatFrameCount = gModel->FrameCount();
+		return;
+	}
 	// size() <= 1, not empty(): ScanSiblingModels never returns an empty
 	// vector (it degrades to {modelPath} on failure/no-match), so a lone-model
 	// group (e.g. ankh.md3, sphinx.md3) would otherwise reload the same file on
@@ -568,6 +596,7 @@ int main(int argc, char* argv[]) {
 		arg++;
 	}
 	std::string texture;
+	std::string clip;
 	for (; arg < argc; arg++) {
 		const std::string option = argv[arg];
 		if (arg + 1 >= argc) {
@@ -581,6 +610,8 @@ int main(int argc, char* argv[]) {
 			gPitchDeg = std::clamp(std::strtof(value, nullptr), -MAX_PITCH_DEG, MAX_PITCH_DEG);
 		} else if (option == "--texture") {
 			texture = value;
+		} else if (option == "--clip") {
+			clip = value;
 		} else if (option == "--shot") {
 			gShotDir = value;
 		} else if (option == "--frames") {
@@ -616,6 +647,15 @@ int main(int argc, char* argv[]) {
 		std::println(stderr, "Failed to load model: {}", modelPath);
 		return 1;
 	}
+	if (!clip.empty()) {
+		const SkinnedMesh* skin = gModel->Skin();
+		const int index = skin != nullptr ? skin->ClipIndex(clip) : -1;
+		if (index < 0) {
+			std::println(stderr, "No clip {} in {}", clip, modelPath);
+			return 1;
+		}
+		gModel->ShowSkinClip(index);
+	}
 
 	// The window opens only after a successful model load, so a bad path never gets as far as opening one.
 	if (!gShotDir.empty())
@@ -624,7 +664,7 @@ int main(int argc, char* argv[]) {
 		std::println(stderr, "SDL_Init: {}", SDL_GetError());
 		return 1;
 	}
-	std::string title = "Model Viewer :: " + FileStem(modelPath) + ".md3";
+	std::string title = "Model Viewer :: " + Basename(modelPath);
 	GlWindow window;
 	if (!window.open(title.c_str(), gWinWidth, gWinHeight, SDL_WINDOW_RESIZABLE)) {
 		std::println(stderr, "No OpenGL 3.3 window: {}", SDL_GetError());

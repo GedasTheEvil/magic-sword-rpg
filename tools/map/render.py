@@ -35,6 +35,7 @@ REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 sys.path.insert(0, os.path.join(REPO, "tools"))
 sys.path.insert(0, os.path.join(REPO, "tools", "blender"))
 from md3 import read_md3  # noqa: E402
+from glb import Glb, extents as glb_extents  # noqa: E402
 from table import read_tsv  # noqa: E402
 
 CELL_METRES = 2.0
@@ -115,7 +116,12 @@ def read_table(name):
 
 
 def model_extents(path):
-    """((minX, maxX), (minY, maxY), (minZ, maxZ)) of frame 0 of an .md3, in game axes (y up)."""
+    """((minX, maxX), (minY, maxY), (minZ, maxZ)) of frame 0 of an .md3, in game axes (y up); of the base clip's frame 0
+    of the skinned .glb beside it when there is one (plan skeletal-models), as the game loads that."""
+    glb_path = os.path.splitext(path)[0] + ".glb"
+    if os.path.exists(glb_path):
+        g = Glb(glb_path)
+        return glb_extents(g.posed("base", 0))
     frames, _, _ = read_md3(path)
     return tuple((min(v[a] for v in frames[0]), max(v[a] for v in frames[0])) for a in range(3))
 

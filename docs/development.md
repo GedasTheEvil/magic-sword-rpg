@@ -14,7 +14,9 @@ Terms used in the game, the code and the docs: [glossary.md](glossary.md). Git w
 
 Bundled in `external/`: [stb](https://github.com/nothings/stb) (`stb_image`, `stb_image_write`, `stb_vorbis`; their
 implementations compiled once in `external/stb/stb.cpp`), the [glad 2](https://github.com/Dav1dde/glad) GL loader
-(GL 3.3 core with `KHR_debug`, so a legacy call does not compile) and [doctest](https://github.com/doctest/doctest).
+(GL 3.3 core with `KHR_debug`, so a legacy call does not compile), [doctest](https://github.com/doctest/doctest) and
+[cgltf](https://github.com/jkuhlmann/cgltf) v1.15 (the skinned `.glb` models, plan skeletal-models; MIT, its
+implementation compiled once in `external/cgltf/cgltf.cpp`, into the model library).
 
 ## Build and run
 
@@ -80,7 +82,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   directories, headers apart from their users, functions nothing calls; a report), `move_src.py` (moves source files
   with `git mv` and rewrites the includes and the path mentions).
 * `tests/` - unit tests (`unit/`), results (`out/`, not tracked).
-* `external/` - third-party code: glad, stb, doctest.
+* `external/` - third-party code: glad, stb, doctest, cgltf.
 * `Play` - root launcher: starts `bin/game` from the repo root.
 
 ## Libraries
@@ -91,10 +93,10 @@ of the ones above it in the table.
 | Library | Sources | Rules | Linked by |
 |---|---|---|---|
 | `build/libbase.a` | `src/core/`: `timer` (the game clock), `logger`, `paths`, `worker_pool.h`, `rng.h`, `rgb.h`, `ui_layout` (the UI's rects without GL); stb (PNG and Ogg decoding) | no GL; every library may include it | everything below |
-| `build/libmodel.a` | `src/model/`: `md3_mesh` (the model files), `model_info` (the clips, their playback, frame 0 extents), `render_config.h` | no GL | game, model viewer, unit tests |
+| `build/libmodel.a` | `src/model/`: `md3_mesh` (the model files), `skinned_mesh` (the skinned `.glb` models: mesh, joints, poses), `model_info` (the clips, their playback, frame 0 extents), `render_config.h`; cgltf | no GL | game, model viewer, unit tests |
 | `build/libworld.a` | `src/world/`: `region` (outdoor regions: region.map, the heightmap and surface map, height and surface lookups), `map_lines` (the map files' line format, errors by line), `png_grid` (16-bit grey and indexed PNGs as numbers), `tsv` (the data tables' format, typed cells), `tables` (monsters, decor, items, enchantments), `map_check` (the map checker) | no GL | game, `bin/tablecheck`, `bin/mapcheck`, unit tests |
 | `build/librules.a` | `src/rules/`: `party_tables` (classes, skills, ranks, conditions, attribute bonus, default party), `character` (characters, the party and their rules), `inventory` (the grid) | no GL | game, `bin/tablecheck`, unit tests |
-| `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `lighting`, `shadow_maps`, `sun_shadow`, `render_target`, `motion_fx`, `brightness`, `ui_draw`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`); glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
+| `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `skinned_model`, `lighting`, `shadow_maps`, `sun_shadow`, `render_target`, `motion_fx`, `brightness`, `ui_draw`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`, `skin`); glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
 
 The directory is the library: the makefile picks up `src/<library>/*.cpp` and `*.h` (and one level of topic
 sub-directories), so a new file there is part of it, and `make layers` reads the layer from the path. No library uses
@@ -195,6 +197,8 @@ The journal's creature photo draws the model's vertex array with the `Lit` defau
 * `media/models/<category>/` - Quake 3 MD3 models (`monsters`, `characters`, `items`), from dungeon-crawl
   ([design.md](design.md#monsters)). Monsters use `<name>.md3` (move), `<name>_att.md3` (attack), `<name>_die.md3`
   (death), optional `<name>_idle.md3` and, by kind, `_jump`, `_climb`, `_rise`, `_att_ranged` (`src/model/model_info.h`).
+  A skinned model is one `<name>.glb` with every clip in it instead (plan skeletal-models; the rat so far): the game
+  takes it before the MD3 files ([modeling.md](modeling.md#skeletal-models)).
 * `media/textures/<category>/`, `media/textures/fonts/` - PNG textures, the same categories as `media/models/`.
 * `media/sounds/<category>/` - WAV effects in the same `<name>_<clip>.wav` layout (`_att`, `_die`, `_wake`, ...);
   `music/menu.ogg` (CC0, `music/CREDITS.md`), also the mixer test's fixture.

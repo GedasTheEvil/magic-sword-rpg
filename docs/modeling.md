@@ -15,7 +15,8 @@ started (port 9876).
    textures), `build()`, `export()` and CLI flags. Shared helpers come from `common.py`.
 3. Iterate in live Blender (MCP) or headless with `render_sheet.py`; check the motion (`--onion`, `--paths`, `MINZ`,
    `SEAM`, `SLIDE`).
-4. `-- --export`, then `md3_stats.py` and `bin/model-viewer` on the files.
+4. `-- --export`, then `md3_stats.py` and `bin/model-viewer` on the files (the `.md3` files, or the skinned `.glb`:
+   [Skeletal models](#skeletal-models)).
 5. Wire it in: a row in `content/tables/monsters.tsv`, `decor.tsv` or `items/<kind>.tsv` (plan data-tables; maps
    place it by its row's id; an item's inventory picture by `tools/item_pictures.py ID`; `bin/tablecheck`), sounds in `media/sounds/<category>/<name>_{wake,att,die}.wav`, a look in the game.
 6. A monster with a boss: the boss texture on the same UVs (`--boss-texture`, `<NAME>_TEX=<boss>` in review renders).
@@ -26,6 +27,10 @@ started (port 9876).
 * `tools/blender/md3.py` - MD3 reader/writer (plain Python, no Blender needed); documents the game's MD3 conventions.
 * `tools/blender/md3_import.py` - load a `.md3` into Blender (welded mesh, one shape key per frame, texture from `media/textures/<category>/<name>.png`).
 * `tools/blender/md3_export.py` - `export_md3(obj, path, frame_start=None, frame_end=None)`; bakes armature/shape keys per frame.
+* `tools/blender/gltf_export.py` - `export_glb(obj, rig, clips, path)`: the skinned `.glb` ([Skeletal models](#skeletal-models));
+  a model script calls `common.export_glb(obj, rig, base, CLIPS, category)`.
+* `tools/blender/glb.py` - `.glb` reader (plain Python): its clips and frame counts, `posed(clip, frame)` the skinned
+  vertices (`tools/map/render.py` takes a monster's box from it).
 * `tools/blender/render_sheet.py` - headless review renders and motion checks.
   `blender -b --python tools/blender/render_sheet.py -- <model.py> /tmp/frames "worm_walk@90:0,8" "worm_attack@40#3~0,-0.6,1:9"`
   (spec `action[@yaw][^elevation][#ortho][~x,y,z target]:frames`, frames `all` for the whole clip; camera defaults from the
@@ -45,7 +50,8 @@ started (port 9876).
   `--palette COL_SOBEK --stem crocodile_sobek`, a monster's own `--tex-path mummy_priest`.
 * `tools/blender/md3_stats.py` - frames, triangles, bytes and extents (frame 0, all frames) of exported files; `--diff [REV]`
   compares with the files at a git revision (default `HEAD`): extents change and the largest corner move.
-  `python3 tools/blender/md3_stats.py --diff media/models/monsters/rat*.md3` after an `--export`.
+  `python3 tools/blender/md3_stats.py --diff media/models/monsters/bat*.md3` after an `--export`. A `.glb`: bytes,
+  triangles, joints, its clips' frames and the base clip's frame 0 extents (no `--diff`).
 * `docs/plan/references/<model>/` - reference images (photos, concept art) to compare renders against for shape and
   proportions; kept out of git (its `.gitignore`), like `docs/plan/screenshots/`.
 * `tools/paper_doll.py` - the paper doll's pictures: runs `paper_doll.py` headless (Cycles, CPU), files the room, the
@@ -69,11 +75,11 @@ started (port 9876).
   (writes `media/models/<category>/<name>{,_att,_die,...}.md3`, `media/textures/<category>/<name>.png`, saves `tools/blender/models/<name>.blend`;
   the rig-less `lotus.py`, `ushabti.py`, `mimic_jar.py`, `rings.py` and `trees.py` save none).
   In live Blender (MCP): `exec(open(p).read(), g); g["build"](bake=False)` for quick iteration.
-* `bin/model-viewer <file.md3> [seconds] [options]` (`make model-viewer`, or `make run-model-viewer ARGS="..."`) - check exported files in the real engine.
-  Space cycles the model's clips, T its textures (always lit as in the game, a light in front), + / - change the loop speed, left-drag turns the model, Escape quits. Screenshots in the game's renderer (texture
+* `bin/model-viewer <file.md3|file.glb> [seconds] [options]` (`make model-viewer`, or `make run-model-viewer ARGS="..."`) - check exported files in the real engine.
+  Space cycles the model's clips (a `.glb`'s animations; `--clip att` starts on one), T its textures (always lit as in the game, a light in front), + / - change the loop speed, left-drag turns the model, Escape quits. Screenshots in the game's renderer (texture
   filtering, int16 steps, `Centrify`, lighting), headless: `xvfb-run -a -s "-screen 0 1280x1024x24" bin/model-viewer
-  media/models/monsters/rat.md3 --shot /tmp/shots --frames 0,6,12 --yaw 90 --texture rat_giant --size 480x480`
-  writes `<stem>_<frame>.png` and exits (`--frames` default all; `--pitch`; `--background r,g,b` the clear colour;
+  media/models/monsters/rat.glb --clip att --shot /tmp/shots --frames 0,6,12 --yaw 90 --texture rat_giant --size 480x480`
+  writes `<stem>_<frame>.png` (a `.glb`: `<stem>_<clip>_<frame>.png`) and exits (`--frames` default all; `--pitch`; `--background r,g,b` the clear colour;
   `--texture` also takes any texture of the model's category, e.g. a potion's on the shared flask; `--shot` opens the
   window on X11, so it stays on Xvfb under a Wayland desktop). `tools/item_pictures.py` renders the items' inventory
   pictures this way (plan data-tables). The model in a map, among the
@@ -180,3 +186,30 @@ Generated textures (no model): `tools/textures/decals.py`, `surfaces.py` (also t
 `<name>_n.png`, plan surface-normal-maps); the UI sheets `hud_icons.py`,
 `skill_icons.py`, `status_cards.py`, `journal_book.py`, `expedition_page.py`, `ribbon.py`, `inscriptions.py` (the
 hieroglyph sheet) and `font_sheet.py`.
+
+## Skeletal models
+
+Plan skeletal-models: a rigged model can ship as one skinned `.glb` (glTF 2.0 binary) instead of an `.md3` file per
+clip. The mesh is stored once in its bind pose with up to 4 bone weights a vertex, and every clip as the bones' poses,
+one a frame (frames 0 .. N-1, as the MD3 files have them); the GPU skins the mesh (`render/gl/skin.h`) and slerps the
+bones between frames. The rat measured (2026-12-14): 6.45 MB of MD3 on disk -> 0.59 MB, 18.0 MB of vertex buffers ->
+0.35 MB, `LoadClips` 28-41 ms -> 5-6 ms; the pictures and the hitbox extents the same.
+
+* Export: `common.export_glb(obj, rig, base, CLIPS, category)` (`tools/blender/gltf_export.py`, Blender's own glTF
+  exporter) writes `media/models/<category>/<base>.glb`, every `(action, suffix, frames)` of `CLIPS` an animation
+  named by its suffix without the `_` (`att`, `die`, `att_ranged`), the reference clip's (suffix "") `base`. The
+  active UV layer only, no material: the texture stays `media/textures/<category>/<name>.png`. `rat.py -- --export`
+  writes it (`--export-glb` without baking the textures).
+* The game: `LoadClips` takes `<name>.glb` before the MD3 files, its clips by those names (`SkinClipName`); a
+  required clip missing is an error, as a missing file is (`bin/tablecheck` checks them). The model is normalized by
+  the reference clip's posed frame 0 (`SkinnedMesh::Centrify`), the same numbers as the MD3 rat's.
+* Limits: at most 64 joints (`SkinnedMesh::MAX_JOINTS`; MPFB's `game_engine` rig has about 53), 4 weights a vertex,
+  joints with translation, rotation and scale (no matrices). One mesh node with a skin; its triangle primitives.
+* Attachments: `SkinnedMesh::JointMatrices` gives every joint's matrix of a pose, `JointIndex("hand.R")` picks one: a
+  held item follows it. Nothing uses it yet.
+* Stay MD3: models whose shape the bones do not drive (meshes rebuilt per frame such as the worm's, `md3.py`-written
+  ones, verlet cloth such as the mummy's strips, shape keys) and props and items without animation. The other
+  monsters move over to `.glb` only when someone remodels them; no mass conversion.
+* Sharing clips between bodies on one rig (the villagers) is the next step: today each `.glb` carries its own clips
+  (small: the rat's six are about 0.25 MB).
+
