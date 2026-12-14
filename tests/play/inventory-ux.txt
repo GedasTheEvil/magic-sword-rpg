@@ -1,0 +1,10 @@
+# Plan inventory-ux (H hurts the selected one by 3 first): Darius (1) has a healing potion, a spare plate armour (heavy armour skill) and a spare
+# ring in the grid, leather armour worn; Ruta (2) has a plate armour and no skill for it.
+skill 1 heavy_armour normal
+wear 1 leather_armour
+wear 1 ring_band
+give 1 potion_healing
+give 1 plate_armour
+give 1 ring_gem
+give 2 plate_armour
+character 1

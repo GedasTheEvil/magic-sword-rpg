@@ -460,13 +460,33 @@ void putBack(Party& party, const HeldItem& held) {
 		c.doll[static_cast<size_t>(held.position)] = held.item;
 }
 
+std::string swapOn(const Tables& tables, Character& c, const Item& item, int position, ItemPictures& pictures) {
+	const ItemRow* row = tables.item(item.id);
+	if (row == nullptr)
+		return {};
+	Character after = c; // changed only when everything fits
+	for (const int p : inTheWay(tables, c, *row, position)) {
+		const Item off = std::exchange(after.doll[static_cast<size_t>(p)], {});
+		const ItemRow* offRow = tables.item(off.id);
+		const ItemCells cells = offRow != nullptr ? pictures.cells(*offRow) : ItemCells{};
+		const std::optional<std::pair<int, int>> at = after.inventory.freeCell(cells);
+		if (!at || !after.inventory.place(off, at->first, at->second, cells))
+			return std::format("No room in {}'s pack for the {}", c.name, itemName(tables, off));
+	}
+	if (equip(tables, after, item, position) != EquipCheck::Ok)
+		return std::format("The {} does not go on", itemName(tables, item));
+	c = std::move(after);
+	return {};
+}
+
 std::string drop(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	Party& party,
 	int shown,
 	const HeldItem& held,
-	const DropTarget& target
+	const DropTarget& target,
+	ItemPictures& pictures
 ) {
 	const ItemRow* item = tables.item(held.item.id);
 	const std::string name = itemName(tables, held.item);
@@ -483,8 +503,21 @@ std::string drop(
 		Character& c = party.members[static_cast<size_t>(shown)];
 		if (item == nullptr)
 			break;
-		const EquipCheck check = equip(tables, c, held.item, target.position);
-		if (check == EquipCheck::Ok)
+		if (item->kind == ItemKind::Potion) { // drunk by the shown character, used up (plan inventory-ux)
+			Drink d = drink(tables, c, held.item);
+			if (d.drank)
+				return d.text;
+			refused = std::move(d.text);
+			break;
+		}
+		const EquipCheck check = canEquip(tables, c, *item, target.position);
+		if (check == EquipCheck::SlotTaken) { // the worn item in the way goes into the grid (plan inventory-ux)
+			refused = swapOn(tables, c, held.item, target.position, pictures);
+			if (refused.empty())
+				return {};
+			break;
+		}
+		if (equip(tables, c, held.item, target.position) == EquipCheck::Ok)
 			return {};
 		refused = equipRefusal(tables, partyTables, c, held.item, target.position, check);
 		break;

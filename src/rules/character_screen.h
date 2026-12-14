@@ -199,22 +199,31 @@ struct DropTarget {
 	float y,
 	int portrait
 );
-// Drops it for the character `shown`: into its grid, onto its doll (equip), into a portrait's character's grid at the
-// first free cell. Refused (no room, the equip rule), or nowhere, it goes back where it came from. Returns the message
-// line's text: why it was refused, or where it went to another character; empty for none.
+// Drops it for the character `shown`: into its grid; onto its doll (plan inventory-ux): a potion is drunk (drink,
+// character.h), a worn item goes on (equip), swapping out what is in the way (swapOn); into a portrait's character's
+// grid at the first free cell. Refused (no room, the equip rule), or nowhere, it goes back where it came from. Returns
+// the message line's text: why it was refused, who drank it, or where it went to another character; empty for none.
+// `pictures` gives the cells of the items a swap takes off.
 std::string drop(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	Party& party,
 	int shown,
 	const HeldItem& held,
-	const DropTarget& target
+	const DropTarget& target,
+	ItemPictures& pictures
 );
+// Puts `item` on at `position` in place of the worn items in the way (inTheWay, character.h; plan inventory-ux): they
+// go into the character's grid, each at its first free cell. Only for an item canEquip refuses as SlotTaken (the skill,
+// rank and slot rules pass). Returns empty when done; refused (no room for all of them): nothing changes, and the
+// message ("No room in Darius's pack for the Leather armour").
+std::string swapOn(const Tables& tables, Character& c, const Item& item, int position, ItemPictures& pictures);
 // Puts it back where it came from (its place is still free).
 void putBack(Party& party, const HeldItem& held);
 
 // Why an equip was refused (plan item-skill-ranks): "Gintaras has no Heavy armour skill", "Knight's plate needs Heavy
-// armour at Expert: Darius is at Normal", "Darius's body is taken"; empty for Ok.
+// armour at Expert: Darius is at Normal", "Darius's body is taken" (canEquip's callers; a drop swaps instead, plan
+// inventory-ux); empty for Ok.
 [[nodiscard]] std::string equipRefusal(
 	const Tables& tables,
 	const PartyTables& partyTables,

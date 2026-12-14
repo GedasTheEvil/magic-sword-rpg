@@ -325,6 +325,43 @@ Item unequip(const Tables& tables, Character& c, int position) {
 	return std::exchange(c.doll[static_cast<size_t>(at)], {});
 }
 
+std::vector<int> inTheWay(const Tables& tables, const Character& c, const ItemRow& item, int position) {
+	std::vector<int> out;
+	const auto add = [&](int p) {
+		if (const int at = coveredBy(tables, c, p); at >= 0 && !std::ranges::contains(out, at))
+			out.push_back(at);
+	};
+	add(position);
+	for (Slot s : item.covers)
+		if (s != Slot::Ring)
+			add(positionOf(s));
+	return out;
+}
+
+// --- Drinking ---
+
+Drink drink(const Tables& tables, Character& c, const Item& item) {
+	const ItemRow* row = tables.item(item.id);
+	const std::string name = itemName(tables, item);
+	if (row == nullptr || row->kind != ItemKind::Potion)
+		return {false, std::format("{} cannot be drunk", name)};
+	if (c.conditions.test(static_cast<size_t>(Condition::Dead)))
+		return {false, std::format("{} is dead", c.name)};
+	switch (row->potion) {
+	case PotionEffect::Heal:
+		c.health = std::min(c.health + row->potionAmount, std::max(c.health, c.healthMax));
+		updateHealthConditions(c);
+		break;
+	case PotionEffect::CurePoison:
+		c.conditions.reset(static_cast<size_t>(Condition::Poisoned));
+		break;
+	case PotionEffect::Might: // no timed effects yet: drunk without one (a later alchemy plan)
+	case PotionEffect::None:
+		break;
+	}
+	return {true, std::format("{} drinks the {}", c.name, name)};
+}
+
 // --- Identifying ---
 
 int identifyPower(SkillLevel known) {

@@ -198,6 +198,10 @@ constexpr int ITEM_CELL_PIXELS = 64;
 constexpr int MAX_ITEM_CELLS = 9; // a side: the grid's height (the spear, plan inventory-screen)
 [[nodiscard]] constexpr int itemCells(int pixels) { return (pixels + ITEM_CELL_PIXELS - 1) / ITEM_CELL_PIXELS; }
 
+// What drinking a potion does (plan inventory-ux): the potions table's `effect`, by its `amount`.
+enum class PotionEffect : std::uint8_t { None, Heal, CurePoison, Might };
+constexpr std::array<const char*, 4> POTION_EFFECT_NAMES = {"none", "heal", "cure_poison", "might"};
+
 struct ItemRow {
 	std::string id, name;
 	ItemKind kind = ItemKind::Misc;
@@ -223,6 +227,8 @@ struct ItemRow {
 	int armour = 0; // the armour value, armour
 	std::string text; // books: the text id (letters, notes, books)
 	std::string spell; // books: the spell a spell book teaches
+	PotionEffect potion = PotionEffect::None; // potions: what drinking it does...
+	int potionAmount = 0; // ...by how much (heal: health)
 	int line = 0;
 };
 

@@ -1281,7 +1281,8 @@ int main(int argc, char* argv[]) {
 				const int portrait = ui::portraitAt(barLayout(), bx, by);
 				const DropTarget target =
 					dropTarget(screenLayout, tables, party.members[static_cast<size_t>(screen)], *held, x, y, portrait);
-				if (const std::string why = drop(tables, *partyTables, party, screen, *held, target); !why.empty())
+				if (const std::string why = drop(tables, *partyTables, party, screen, *held, target, itemPictures);
+					!why.empty())
 					ui::message(why);
 				held.reset();
 			} else if (!cam.freeLook && !spellbook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&

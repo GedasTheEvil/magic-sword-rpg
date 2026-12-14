@@ -1,6 +1,6 @@
 # Inventory: drink a potion on the doll, swap worn gear
 
-Status: draft 2026-12-14, size M, needs nothing first.
+Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs nothing first.
 
 ## Idea
 
@@ -49,8 +49,23 @@ Open questions (implementer's choice unless the user answers):
 
 ## Play-test
 
-* `bin/game --play tests/play/inventory-ux.txt` (a party with a hurt character, a healing potion, a spare armour and
-  a spare ring in the grid).
-* Drag the healing potion onto the doll: it is gone, health goes up, the message says who drank it.
-* Drag the spare armour onto the doll wearing armour: the new one is worn, the old one is in the grid.
-* Drag a heavy armour onto a character without the skill: still refused with the skill message.
+* `bin/game --play tests/play/inventory-ux.txt` (Darius: leather armour worn, a ring worn, a healing potion, plate
+  armour and a spare ring in the grid; Ruta: plate armour without the skill). Press H twice (Darius loses 6 health).
+* Drag the healing potion onto Darius's doll: it is gone, his health bar goes up, the message line says he drank it.
+* Drag a plate armour onto the doll: it is worn, the leather armour is in the grid. A ring onto the doll with the
+  rings full (or onto a taken one) swaps the same way.
+* Show Ruta (2), drag her plate armour onto her doll: still refused, "Ruta has no Heavy armour skill".
+
+## Done
+
+* Swap: `swapOn` (character_screen.h) with `inTheWay` (character.h); the taken-off items go into the grid (the
+  user's ask, not onto the pointer); no room: refused, nothing changes. `SlotTaken` stays for `canEquip`'s callers.
+* Drink: `drink` (character.h); the potions table got `effect` (none, heal, cure_poison, might) and `amount`
+  (`PotionEffect`, `ItemRow::potion`, `potionAmount`; healing 10). Might: drunk with no effect yet (no timed effects).
+* Open questions, answered (implementer's choice): the taken-off item goes to the grid; a potion that does nothing now
+  is drunk anyway (MM's way); an unidentified potion can be drunk and works ("Unknown potion" in the message); the
+  dead cannot drink. Written into design.md (Items, the character's screen).
+* The doll's frame shows green for a swap or a potion too.
+* Tests: `character_screen_test.cpp` (swap body armour, ring with all rings full, two-handed over sword and shield
+  and back, no room, no skill; drink heal, cap, antidote unknown, unconscious, dead), `tables_test.cpp` (the
+  columns); scenario `inventory-ux`.

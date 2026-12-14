@@ -1,0 +1,24 @@
+# Plan inventory-ux: a spare armour dropped on the doll swaps with the worn one (it goes into the grid); a potion
+# dropped on the doll is drunk.
+skill 1 heavy_armour normal
+wear 1 leather_armour
+give 1 plate_armour
+give 1 potion_healing
+character 1
+wait 2
+expect worn 1 == 1
+expect items 1 == 6
+drag 15 42 75 40
+wait 2
+shot swapped
+expect worn 1 == 1
+expect items 1 == 6
+key H
+key H
+wait 1
+expect hp 1 < 33
+drag 52 13.5 75 40
+wait 2
+shot drunk
+expect items 1 == 5
+expect hp 1 > 33

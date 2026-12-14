@@ -127,11 +127,13 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 		if (!on.identified)
 			unknownMark(l.rect);
 	}
-	// While an item is dragged over the doll, its frame says whether it would be put on: green, else red.
+	// While an item is dragged over the doll, its frame says whether it would be put on (or swapped in for what is in
+	// the way, or a potion drunk; plan inventory-ux): green, else red.
 	const ItemRow* held = frame.held != nullptr ? tables.item(frame.held->item.id) : nullptr;
 	if (held != nullptr && frame.pointer && d.contains(frame.x, frame.y)) {
 		const int target = dollPositionFor(tables, c, *held);
-		const bool fits = target >= 0 && canEquip(tables, c, *held, target) == EquipCheck::Ok;
+		const EquipCheck check = target >= 0 ? canEquip(tables, c, *held, target) : EquipCheck::NotWorn;
+		const bool fits = held->kind == ItemKind::Potion || check == EquipCheck::Ok || check == EquipCheck::SlotTaken;
 		ui::strokeRect(d, fits ? ui::HEALTH_FULL : ui::ORNAMENT_RED, 1.f, 2.5f);
 	} else
 		ui::strokeRect(d, ui::WOOD, 1.f, 1.5f);

@@ -270,7 +270,7 @@ TEST_CASE("drag and drop: within the grid, by the cell it was taken by; refused,
 	DropTarget t = dropTarget(l, tables, darius, *held, dx, dy, -1);
 	CHECK(t.on == DropOn::Grid);
 	CHECK(std::pair{t.x, t.y} == std::pair{5, 1});
-	CHECK(drop(tables, shipped().party, party, 0, *held, t).empty());
+	CHECK(drop(tables, shipped().party, party, 0, *held, t, pictures).empty());
 	REQUIRE(darius.inventory.at(5, 1 + swordCells.h - 1) != nullptr);
 	CHECK(darius.inventory.at(5, 1)->item.id == "sword");
 	// Over the armour: refused, back at (5, 1).
@@ -278,13 +278,13 @@ TEST_CASE("drag and drop: within the grid, by the cell it was taken by; refused,
 	REQUIRE(held);
 	const auto [ax, ay] = cellPoint(l, 9, 2);
 	t = dropTarget(l, tables, darius, *held, ax, ay, -1);
-	CHECK(drop(tables, shipped().party, party, 0, *held, t) == "No room there for the Sword");
+	CHECK(drop(tables, shipped().party, party, 0, *held, t, pictures) == "No room there for the Sword");
 	CHECK(darius.inventory.at(5, 1)->item.id == "sword");
 	// Nowhere (off the page): back without a word.
 	held = pickUp(tables, party, 0, l, pictures, dx, dy);
 	t = dropTarget(l, tables, darius, *held, 1.f, 99.f, -1);
 	CHECK(t.on == DropOn::Nowhere);
-	CHECK(drop(tables, shipped().party, party, 0, *held, t).empty());
+	CHECK(drop(tables, shipped().party, party, 0, *held, t, pictures).empty());
 	CHECK(darius.inventory.at(5, 1)->item.id == "sword");
 }
 
@@ -306,22 +306,18 @@ TEST_CASE("drag and drop: onto the doll anywhere by the equip rule, off it again
 	DropTarget t = dropTarget(l, tables, darius, *held, cx, cy, -1);
 	CHECK(t.on == DropOn::Doll);
 	CHECK(t.position == MAIN_HAND);
-	CHECK(drop(tables, pt, party, 0, *held, t).empty());
+	CHECK(drop(tables, pt, party, 0, *held, t, pictures).empty());
 	CHECK(darius.doll[MAIN_HAND].id == "sword");
 	// No heavy armour skill: refused, back in the grid.
 	const auto [ax, ay] = cellPoint(l, 2, 0);
 	held = pickUp(tables, party, 0, l, pictures, ax, ay);
 	t = dropTarget(l, tables, darius, *held, l.doll.cx(), l.doll.cy(), -1);
-	CHECK(drop(tables, pt, party, 0, *held, t) == "Darius has no Heavy armour skill");
+	CHECK(drop(tables, pt, party, 0, *held, t, pictures) == "Darius has no Heavy armour skill");
 	CHECK(darius.doll[BODY].empty());
 	CHECK(darius.inventory.at(2, 0)->item.id == "plate_armour");
-	// The spear takes both hands: the main hand is taken by the sword.
+	// Off the doll: the sword, where it is drawn; then the spear (both hands) goes on.
 	giveSkill(pt, darius, Skill::Spear, Rank::Normal);
 	const auto [qx, qy] = cellPoint(l, 6, 0);
-	held = pickUp(tables, party, 0, l, pictures, qx, qy);
-	t = dropTarget(l, tables, darius, *held, cx, cy, -1);
-	CHECK(drop(tables, pt, party, 0, *held, t) == "Darius's main hand is taken");
-	// Off the doll: the sword, where it is drawn; then the spear goes on.
 	const auto [mx, my] = onItem(l, tables, darius, pictures, MAIN_HAND);
 	held = pickUp(tables, party, 0, l, pictures, mx, my);
 	REQUIRE(held);
@@ -330,13 +326,146 @@ TEST_CASE("drag and drop: onto the doll anywhere by the equip rule, off it again
 	CHECK(darius.doll[MAIN_HAND].empty());
 	const auto [ex, ey] = cellPoint(l, 11, 4); // its top left within the grid, whichever cell it was taken by
 	t = dropTarget(l, tables, darius, *held, ex, ey, -1);
-	CHECK(drop(tables, pt, party, 0, *held, t).empty());
+	CHECK(drop(tables, pt, party, 0, *held, t, pictures).empty());
 	held = pickUp(tables, party, 0, l, pictures, qx, qy);
 	t = dropTarget(l, tables, darius, *held, cx, cy, -1);
-	CHECK(drop(tables, pt, party, 0, *held, t).empty());
+	CHECK(drop(tables, pt, party, 0, *held, t, pictures).empty());
 	CHECK(darius.doll[MAIN_HAND].id == "spear");
 	// Over the room where no item is drawn: nothing to take.
 	CHECK_FALSE(pickUp(tables, party, 0, l, pictures, cx, cy));
+}
+
+// Plan inventory-ux: a worn item dropped on a taken slot swaps in, the old one into the grid; the real rules refuse.
+TEST_CASE("drag and drop: onto a taken slot, the worn item swaps out into the grid") {
+	const Tables& tables = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	const CharacterScreenLayout l = characterScreen();
+	ItemPictures pictures{MEDIA_DIR};
+	// Pick the item at grid cell (x, y) and drop it on the doll.
+	const auto onDoll = [&](Party& party, int x, int y) {
+		const auto [px, py] = cellPoint(l, x, y);
+		const std::optional<HeldItem> held = pickUp(tables, party, 0, l, pictures, px, py);
+		REQUIRE(held);
+		const DropTarget t = dropTarget(l, tables, party.members[0], *held, l.doll.cx(), l.doll.cy(), -1);
+		CHECK(t.on == DropOn::Doll);
+		return drop(tables, pt, party, 0, *held, t, pictures);
+	};
+	const auto inGrid = [](const Character& c, const char* id) {
+		return std::ranges::any_of(c.inventory.items(), [&](const PlacedItem& p) { return p.item.id == id; });
+	};
+
+	SUBCASE("body armour") {
+		Party party = emptyParty();
+		Character& darius = party.members[0];
+		darius.doll[BODY] = Item{"leather_armour"};
+		REQUIRE(darius.inventory.place(Item{"plate_armour"}, 0, 0, cellsOf("plate_armour")));
+		giveSkill(pt, darius, Skill::HeavyArmour, Rank::Normal);
+		CHECK(onDoll(party, 0, 0).empty());
+		CHECK(darius.doll[BODY].id == "plate_armour");
+		CHECK(inGrid(darius, "leather_armour"));
+		CHECK_FALSE(inGrid(darius, "plate_armour"));
+	}
+	SUBCASE("a ring with every ring taken: the first one swaps out") {
+		Party party = emptyParty();
+		Character& c = party.members[0];
+		for (int r = 0; r < RING_SLOTS; r++)
+			c.doll[static_cast<size_t>(FIRST_RING + r)] = Item{"ring_band"};
+		REQUIRE(c.inventory.place(Item{"ring_gem"}, 0, 0, cellsOf("ring_gem")));
+		CHECK(onDoll(party, 0, 0).empty());
+		CHECK(c.doll[FIRST_RING].id == "ring_gem");
+		CHECK(c.doll[FIRST_RING + 1].id == "ring_band");
+		CHECK(inGrid(c, "ring_band"));
+	}
+	SUBCASE("a two-handed weapon over a sword and a shield takes off both; a shield over it takes it off") {
+		Party party = emptyParty();
+		Character& darius = party.members[0];
+		giveSkill(pt, darius, Skill::Spear, Rank::Normal);
+		darius.doll[MAIN_HAND] = Item{"sword"};
+		darius.doll[OFF_HAND] = Item{"round_shield"};
+		REQUIRE(darius.inventory.place(Item{"spear"}, 0, 0, cellsOf("spear")));
+		CHECK(onDoll(party, 0, 0).empty());
+		CHECK(darius.doll[MAIN_HAND].id == "spear");
+		CHECK(darius.doll[OFF_HAND].empty());
+		CHECK(inGrid(darius, "sword"));
+		CHECK(inGrid(darius, "round_shield"));
+		const PlacedItem* shield = nullptr;
+		for (const PlacedItem& p : darius.inventory.items())
+			if (p.item.id == "round_shield")
+				shield = &p;
+		REQUIRE(shield != nullptr);
+		CHECK(onDoll(party, shield->x, shield->y).empty());
+		CHECK(darius.doll[OFF_HAND].id == "round_shield");
+		CHECK(darius.doll[MAIN_HAND].empty());
+		CHECK(inGrid(darius, "spear"));
+	}
+	SUBCASE("no room in the grid for what comes off: refused, nothing changes") {
+		Party party = emptyParty();
+		Character& darius = party.members[0];
+		darius.doll[BODY] = Item{"plate_armour"};
+		giveSkill(pt, darius, Skill::HeavyArmour, Rank::Normal);
+		const ItemCells leather = cellsOf("leather_armour");
+		const ItemCells plate = cellsOf("plate_armour");
+		// The leather armour's cells come free while it is held, too few for the plate.
+		REQUIRE(plate.w * plate.h > leather.w * leather.h);
+		REQUIRE(darius.inventory.place(Item{"leather_armour"}, 0, 0, leather));
+		for (int y = 0; y < GRID_HEIGHT; y++)
+			for (int x = 0; x < GRID_WIDTH; x++)
+				if (x >= leather.w || y >= leather.h)
+					REQUIRE(darius.inventory.place(Item{"bilberry"}, x, y, {1, 1}));
+		CHECK(onDoll(party, 0, 0) == "No room in Darius's pack for the Plate armour");
+		CHECK(darius.doll[BODY].id == "plate_armour");
+		CHECK(darius.inventory.at(0, 0)->item.id == "leather_armour");
+	}
+	SUBCASE("no skill: still refused with the skill's message") {
+		Party party = emptyParty();
+		Character& darius = party.members[0];
+		darius.doll[BODY] = Item{"leather_armour"};
+		REQUIRE(darius.inventory.place(Item{"plate_armour"}, 0, 0, cellsOf("plate_armour")));
+		CHECK(onDoll(party, 0, 0) == "Darius has no Heavy armour skill");
+		CHECK(darius.doll[BODY].id == "leather_armour");
+		CHECK(darius.inventory.at(0, 0)->item.id == "plate_armour");
+	}
+}
+
+// Plan inventory-ux: a potion dropped on the doll is drunk by that character.
+TEST_CASE("drag and drop: a potion on the doll is drunk, its effect applies, it is used up") {
+	const Tables& tables = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	const CharacterScreenLayout l = characterScreen();
+	ItemPictures pictures{MEDIA_DIR};
+	Party party = emptyParty();
+	Character& egle = party.members[3];
+	const auto drinkAt = [&](const char* id, bool identified = true) {
+		REQUIRE(egle.inventory.place(Item{.id = id, .identified = identified}, 0, 0, cellsOf(id)));
+		const auto [px, py] = cellPoint(l, 0, 0);
+		const std::optional<HeldItem> held = pickUp(tables, party, 3, l, pictures, px, py);
+		REQUIRE(held);
+		const DropTarget t = dropTarget(l, tables, egle, *held, l.doll.cx(), l.doll.cy(), -1);
+		CHECK(t.on == DropOn::Doll);
+		return drop(tables, pt, party, 3, *held, t, pictures);
+	};
+	const int amount = tables.item("potion_healing")->potionAmount;
+	REQUIRE(amount > 0);
+	REQUIRE(egle.healthMax > amount + 2);
+	egle.health = egle.healthMax - amount - 2;
+	CHECK(drinkAt("potion_healing") == "Egle drinks the Healing potion");
+	CHECK(egle.health == egle.healthMax - 2);
+	CHECK(egle.inventory.items().empty()); // used up
+	CHECK(drinkAt("potion_healing") == "Egle drinks the Healing potion"); // capped at the maximum
+	CHECK(egle.health == egle.healthMax);
+	// The antidote clears poison; unidentified, it still works.
+	egle.conditions.set(static_cast<size_t>(Condition::Poisoned));
+	CHECK(drinkAt("potion_antidote", false) == "Egle drinks the Unknown potion");
+	CHECK_FALSE(egle.conditions.test(static_cast<size_t>(Condition::Poisoned)));
+	// Unconscious: a heal wakes her up; dead: refused, the potion goes back.
+	loseHealth(egle, egle.health);
+	REQUIRE(egle.conditions.test(static_cast<size_t>(Condition::Unconscious)));
+	CHECK(drinkAt("potion_healing") == "Egle drinks the Healing potion");
+	CHECK(egle.health > 0);
+	CHECK_FALSE(egle.conditions.test(static_cast<size_t>(Condition::Unconscious)));
+	egle.conditions.set(static_cast<size_t>(Condition::Dead));
+	CHECK(drinkAt("potion_healing") == "Egle is dead");
+	CHECK(egle.inventory.items().size() == 1);
 }
 
 TEST_CASE("drag and drop: a ring goes to the first free ring") {
@@ -368,7 +497,7 @@ TEST_CASE("drag and drop: onto a portrait, into that character's grid; no room, 
 	DropTarget t = dropTarget(l, tables, party.members[0], *held, sx, sy, 2); // the portrait wins over the grid
 	CHECK(t.on == DropOn::Portrait);
 	CHECK(t.member == 2);
-	CHECK(drop(tables, pt, party, 0, *held, t) == "Sword to Gintaras");
+	CHECK(drop(tables, pt, party, 0, *held, t, pictures) == "Sword to Gintaras");
 	CHECK(party.members[0].inventory.items().empty());
 	REQUIRE(party.members[2].inventory.at(1, 0) != nullptr); // the first free cell, beside the dagger
 	CHECK(party.members[2].inventory.at(1, 0)->item.id == "sword");
@@ -380,12 +509,12 @@ TEST_CASE("drag and drop: onto a portrait, into that character's grid; no room, 
 	held = pickUp(tables, party, 0, l, pictures, bx, by);
 	REQUIRE(held);
 	t = dropTarget(l, tables, party.members[0], *held, 0.f, 0.f, 1);
-	CHECK(drop(tables, pt, party, 0, *held, t) == "No room in Ruta's pack for the Plate armour");
+	CHECK(drop(tables, pt, party, 0, *held, t, pictures) == "No room in Ruta's pack for the Plate armour");
 	CHECK(party.members[0].doll[BODY].id == "plate_armour");
 	// Onto its own portrait: its own first free cell, without a word.
 	held = pickUp(tables, party, 0, l, pictures, bx, by);
 	t = dropTarget(l, tables, party.members[0], *held, 0.f, 0.f, 0);
-	CHECK(drop(tables, pt, party, 0, *held, t).empty());
+	CHECK(drop(tables, pt, party, 0, *held, t, pictures).empty());
 	CHECK(party.members[0].inventory.at(0, 0)->item.id == "plate_armour");
 }
 

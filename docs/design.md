@@ -182,7 +182,12 @@ too small for the body and stand in a column at the panel's right edge (MM shows
 (taken by the cell clicked) within the grid, onto the doll anywhere (to the item's slot; a ring to the first free
 ring), off the doll by the topmost picture under the pointer (its pixel, not its box), onto a portrait (that
 character's first free cell). A refused drop puts the item back and the message line says why (no skill, the rank too
-low, the slot taken, no room); a taken slot is no swap. Stats and Skills show their page in the grid's place (plans
+low, the wrong slot, no room). A worn item dropped on a taken slot swaps (the user, 2026-12-14, plan
+[inventory-ux](plan/inventory-ux.feature.md)): what is in the way (a two-handed weapon takes off the sword and the shield; a shield the
+two-handed weapon) goes into that character's grid, first free cell each, not onto the pointer; no room for all of them:
+refused, nothing changes. A potion dropped on the doll is drunk by that character (its effect, the potions table's
+`effect` and `amount`: heal, cure_poison; might waits for timed effects), even when it does nothing now (MM's way); on
+a portrait it goes into that character's pack. The dead cannot drink. Stats and Skills show their page in the grid's place (plans
 character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](plan/awards-page.feature.draft.opus.md), MM's): the character's
 quests done, promotions and knowledge.
 
@@ -361,7 +366,8 @@ hidden. Identifying: the Identify item skill, MM's way. An item needs a power (i
 `identify` and its enchantment's lowest treasure level (1 to 6); a character's power is the skill's level times its
 rank's factor (normal 1, expert 2, master 3), grandmaster identifies anything. A right-click on an item on the
 character's screen: that character tries; a refusal says what it needs ("The Unknown potion needs Identify item 2:
-Egle has 1"). Once identified, it stays so. Later (their plans): picking an item up in the world tries the best
+Egle has 1"). Once identified, it stays so. An unidentified potion can be drunk (MM's way): its effect applies,
+the message names it "Unknown potion" (plan inventory-ux). Later (their plans): picking an item up in the world tries the best
 identifier in the party; shops identify for a fee; a scroll or spell may identify one. Shop price (the shops' plan,
 MM's "sold cheap"): a shop buys an unidentified item for its base row's sale price alone, no enchantment factor, and
 halved; an identified one at its value (`itemValue`: the row's value times the enchantment's price factor).

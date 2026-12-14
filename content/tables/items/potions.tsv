@@ -2,9 +2,11 @@
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold. identify: the Identify item power it needs (plan unidentified-items): empty or 0 known when
-# found, 1 to 6 found unidentified ("Unknown potion"; any file may have the column). The alchemy columns wait for the
+# found, 1 to 6 found unidentified ("Unknown potion"; any file may have the column). effect: what drinking it does
+# (plan inventory-ux; dropped on the paper doll): none, heal (amount: health, up to the maximum), cure_poison (clears
+# poisoned), might (no effect yet: it waits for timed effects); amount: its size. The alchemy columns wait for the
 # mixing rules (design.md, open question 7).
-id	name	picture	model	texture	value	identify
-potion_healing	Healing potion		potion_flask	potion_small_health	25
-potion_might	Potion of might		potion_flask	potion_might	60	2
-potion_antidote	Antidote		potion_flask	potion_antidote	30	1
+id	name	picture	model	texture	value	identify	effect	amount
+potion_healing	Healing potion		potion_flask	potion_small_health	25		heal	10
+potion_might	Potion of might		potion_flask	potion_might	60	2	might	5
+potion_antidote	Antidote		potion_flask	potion_antidote	30	1	cure_poison

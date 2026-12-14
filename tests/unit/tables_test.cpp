@@ -167,6 +167,25 @@ TEST_CASE("items: an optional skill rank, normal by default (plan item-skill-ran
 	CHECK(sword[0].rank == Rank::Master);
 }
 
+// Plan inventory-ux: what drinking a potion does.
+TEST_CASE("items: a potion's effect and amount; a heal needs an amount") {
+	MapErrors errors("potions.tsv");
+	const std::string head = "id\tname\teffect\tamount\n";
+	const std::vector<ItemRow> rows = parseItems(
+		head + "h\tH\theal\t10\nc\tC\tcure_poison\t\nn\tN\t\t\n",
+		ItemKind::Potion,
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 3);
+	CHECK(rows[0].potion == PotionEffect::Heal);
+	CHECK(rows[0].potionAmount == 10);
+	CHECK(rows[1].potion == PotionEffect::CurePoison);
+	CHECK(rows[2].potion == PotionEffect::None);
+	CHECK(anyHas(itemErrors(head + "h\tH\theal\t\n", ItemKind::Potion), "a heal needs an amount"));
+	CHECK(anyHas(itemErrors(head + "h\tH\tfly\t1\n", ItemKind::Potion), "effect: 'fly' is not one of"));
+}
+
 TEST_CASE("items: one id space over the kinds") {
 	Tables tables;
 	MapErrors first("melee.tsv"), second("misc.tsv");

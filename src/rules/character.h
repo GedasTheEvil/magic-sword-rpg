@@ -147,6 +147,23 @@ EquipCheck equip(const Tables& tables, Character& c, const Item& item, int posit
 [[nodiscard]] int coveredBy(const Tables& tables, const Character& c, int position);
 // Takes off the item covering `position`: empty when there is none.
 Item unequip(const Tables& tables, Character& c, int position);
+// The doll positions of the worn items in the way of `item` at `position` (plan inventory-ux, the swap): what covers
+// the position and every slot the item covers (a two-handed weapon over a sword and a shield: both; a shield over a
+// two-handed weapon: the weapon). Empty when nothing is.
+[[nodiscard]] std::vector<int> inTheWay(const Tables& tables, const Character& c, const ItemRow& item, int position);
+
+// --- Drinking (plan inventory-ux) ---
+
+// The character drinks a potion: its effect (the potions table's effect and amount): heal restores health up to
+// healthMax, cure_poison clears poisoned; might does nothing yet (it waits for timed effects, design.md open question
+// 7). An unidentified potion works the same (MM's way). Drunk even when it does nothing now (full health). The message
+// line's text ("Egle drinks the Healing potion"); the caller uses the item up. Refused (the text says why, `drank`
+// false): not a potion, or the character is dead.
+struct Drink {
+	bool drank = false;
+	std::string text;
+};
+[[nodiscard]] Drink drink(const Tables& tables, Character& c, const Item& item);
 
 // --- Identifying (plan unidentified-items) ---
 

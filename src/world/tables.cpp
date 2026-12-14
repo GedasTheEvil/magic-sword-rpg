@@ -108,6 +108,7 @@ constexpr TsvColumn MELEE[] = {{"two_handed"}};
 constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill"}, {"rank"}, {"armour"}, {"doll_offset"}};
 constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
 constexpr TsvColumn BOOK[] = {{"text", true}, {"spell"}};
+constexpr TsvColumn POTION[] = {{"effect"}, {"amount"}};
 
 std::vector<TsvColumn> itemColumns(ItemKind kind) {
 	std::vector<TsvColumn> columns(std::begin(COMMON), std::end(COMMON));
@@ -131,8 +132,10 @@ std::vector<TsvColumn> itemColumns(ItemKind kind) {
 	case ItemKind::Book:
 		add(BOOK);
 		break;
-	case ItemKind::Reagent:
 	case ItemKind::Potion:
+		add(POTION);
+		break;
+	case ItemKind::Reagent:
 	case ItemKind::Quest:
 	case ItemKind::Misc:
 		break;
@@ -445,6 +448,12 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 		if (kind == ItemKind::Book) {
 			item.text = r.id("text");
 			item.spell = r.id("spell");
+		}
+		if (kind == ItemKind::Potion) {
+			item.potion = static_cast<PotionEffect>(r.choice("effect", POTION_EFFECT_NAMES, 0));
+			item.potionAmount = r.integer("amount", 0, 10000, 0);
+			if (item.potion == PotionEffect::Heal && item.potionAmount == 0)
+				r.error("amount", "a heal needs an amount above 0");
 		}
 		if (r.rowOk() && ids.add(r, item.id))
 			rows.push_back(std::move(item));
