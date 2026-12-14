@@ -58,7 +58,11 @@ started (port 9876).
   muscle, weight, height, cupsize, firmness, race), `TargetService.load_target(human, path, weight=w)` for more
   targets (`data/targets/`: head shapes, `expression/units/<race>/` faces), `HumanService.add_builtin_rig(human,
   "default")`. The mesh keeps its helpers (eyes, tights, skirt) as vertex groups: select parts by group, never by
-  vertex numbers. No asset packs (skins, hair, eyes, clothes) are installed; never download one without the user.
+  vertex numbers. Asset packs installed (the user, 2026-12-14; CC0 only, from static.makehumancommunity.org/assets/
+  assetpacks.html, extracted into `~/.config/blender/5.2/extensions/.user/blender_org/mpfb/data/`): MakeHuman system
+  assets (eyes, teeth, eyebrows, eyelashes, proxies), skins01-02, hair01, shirts01, pants01, shoes01, skirts01,
+  dress01, bodyparts05 (beards), system clothes and hair materials. `create_human` adds none of them by itself. Never
+  download another pack without the user; CC-BY packs need credits, so ask first.
 * `tools/blender/models/common.py` - shared helpers: loft/tube/ellipsoid, chain_weights, Builder, make_material,
   finish_mesh, uv_unwrap, bake_texture, metal, export_files. Model scripts import it (with `importlib.reload` for live iteration).
 * Rebuild all game files of a model: `blender -b --python tools/blender/models/<name>.py -- --export`
