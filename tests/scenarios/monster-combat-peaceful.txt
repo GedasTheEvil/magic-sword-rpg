@@ -1,0 +1,16 @@
+# Monster combat (plan monster-combat): common rats are peaceful, they leave the party alone; a shot at one turns
+# its kind that sees it hostile, and they come.
+size 320x180
+map pagirys
+skill 1 bow normal
+give 1 bow
+wear 1 bow
+at 197 278
+face 67
+wait 8s
+expect hostile == 0
+shot calm
+attack
+wait 3s
+expect hostile >= 2
+shot angry

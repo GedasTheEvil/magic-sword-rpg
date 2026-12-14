@@ -1,0 +1,164 @@
+// The fight's rules (plan monster-combat, design.md Combat): MM7's hit chance and its clamp, the dice, a blow or a shot
+// by the distance, the damage with the might bonus, recovery and the speed bonus, the experience split among those
+// able to fight, who a monster bites, the whole party down and its waking. On the shipped tables.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
+#include "../../src/rules/character.h"
+#include "../../src/rules/character_stats.h"
+#include "../../src/rules/combat.h"
+#include "../../src/rules/item.h"
+#include "../../src/rules/party_tables.h"
+#include <string>
+#include <vector>
+
+namespace {
+
+struct Shipped {
+	Tables tables;
+	PartyTables party;
+};
+
+const Shipped& shipped() {
+	static const Shipped s = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		Shipped out{*loadTables(TABLES_DIR, errors), *loadPartyTables(TABLES_DIR, errors)};
+		REQUIRE(errors.empty());
+		return out;
+	}();
+	return s;
+}
+
+const Tables& T() { return shipped().tables; }
+const PartyTables& P() { return shipped().party; }
+
+// The default party with its starting items in the grids.
+Party fitted() {
+	Party party = defaultParty(P());
+	std::vector<std::string> errors;
+	giveStartingItems(T(), P(), TABLES_DIR, MEDIA_DIR, party, errors);
+	REQUIRE(errors.empty());
+	return party;
+}
+
+void wear(Character& c, const char* id, Slot slot) { c.doll[static_cast<size_t>(slot)] = foundItem(T(), id); }
+
+} // namespace
+
+TEST_CASE("combat: MM7's hit chance, clamped to 5 and 95 %") {
+	CHECK(hitChance(0, 0) == doctest::Approx(0.95f)); // 5 / 5: clamped
+	CHECK(hitChance(10, 25) == doctest::Approx(25.f / 50.f));
+	CHECK(hitChance(5, 15) == doctest::Approx(15.f / 30.f));
+	CHECK(hitChance(0, 500) == doctest::Approx(0.05f)); // clamped
+	CHECK(hitChance(-3, 5) == hitChance(0, 5)); // a negative attack counts as 0
+}
+
+TEST_CASE("combat: dice roll within their range") {
+	Rng rng(7);
+	const Dice d{2, 6, 1};
+	bool low = false, high = false;
+	for (int i = 0; i < 2000; i++) {
+		const int r = rollDice(d, rng);
+		REQUIRE(r >= d.min());
+		REQUIRE(r <= d.max());
+		low = low || r == d.min();
+		high = high || r == d.max();
+	}
+	CHECK(low);
+	CHECK(high);
+	CHECK(rollDice(Dice{0, 0, 5}, rng) == 5);
+}
+
+TEST_CASE("combat: a blow in reach, a shot with a bow, else nothing") {
+	Character c = fitted().members[0];
+	CHECK(chooseBlow(T(), c, 1.f, 1.5f) == Blow::Melee);
+	CHECK(chooseBlow(T(), c, 2.6f, 2.8f) == Blow::Melee); // as far as the monster bites
+	CHECK(chooseBlow(T(), c, 10.f, 1.5f) == Blow::None); // no bow
+	wear(c, "bow", Slot::Ranged);
+	CHECK(chooseBlow(T(), c, 10.f, 1.5f) == Blow::Shot);
+	CHECK(chooseBlow(T(), c, CombatTuning::SHOT_RANGE + 1.f, 1.5f) == Blow::None);
+}
+
+TEST_CASE("combat: damage is the weapon's dice plus the might bonus, a shot's its dice alone") {
+	Character darius = fitted().members[0]; // might 25 (+5)
+	wear(darius, "sword", Slot::MainHand); // 3d3
+	const int might = meleeAttack(T(), P(), darius).might;
+	REQUIRE(might > 0);
+	Rng rng(3);
+	for (int i = 0; i < 300; i++) {
+		const int d = rollBlowDamage(T(), P(), darius, Blow::Melee, rng);
+		REQUIRE(d >= 3 + might);
+		REQUIRE(d <= 9 + might);
+	}
+	wear(darius, "bow", Slot::Ranged); // 1d6, no might
+	for (int i = 0; i < 300; i++) {
+		const int d = rollBlowDamage(T(), P(), darius, Blow::Shot, rng);
+		REQUIRE(d >= 1);
+		REQUIRE(d <= 6);
+	}
+	CHECK(blowAttack(T(), P(), darius, Blow::Melee) == meleeAttack(T(), P(), darius).bonus());
+	CHECK(blowAttack(T(), P(), darius, Blow::Shot) == rangedAttack(T(), P(), darius).bonus());
+}
+
+TEST_CASE("combat: recovery is the weapon's less the speed bonus, at least 30 % of it") {
+	Character c = fitted().members[0];
+	wear(c, "sword", Slot::MainHand);
+	const ItemRow& sword = *T().item("sword");
+	const int speed = attributeBonus(P(), currentAttribute(T(), c, Attribute::Speed));
+	CHECK(
+		recoverySeconds(T(), P(), c, Blow::Melee) ==
+		doctest::Approx(sword.recovery * (1.f - CombatTuning::SPEED_POINT * static_cast<float>(speed)))
+	);
+	c.doll[static_cast<size_t>(Slot::MainHand)] = {};
+	CHECK(recoverySeconds(T(), P(), c, Blow::Melee) > 0.f); // the fist's
+	c.attributes[static_cast<size_t>(Attribute::Speed)] = 500; // the table's top bonus: shorter, never below the floor
+	const float fast = recoverySeconds(T(), P(), c, Blow::Melee);
+	CHECK(fast < CombatTuning::UNARMED_RECOVERY);
+	CHECK(fast >= CombatTuning::UNARMED_RECOVERY * CombatTuning::MIN_RECOVERY);
+}
+
+TEST_CASE("combat: a monster's recovery comes from its speed") {
+	const MonsterRow& rat = *T().monster("rat");
+	const MonsterRow& bat = *T().monster("bat");
+	CHECK(monsterRecovery(bat) < monsterRecovery(rat)); // faster
+	MonsterRow still = rat;
+	still.speed = 0.f;
+	CHECK(monsterRecovery(still) == CombatTuning::MONSTER_RECOVERY_MAX);
+}
+
+TEST_CASE("combat: experience goes to those able to fight, evenly") {
+	Party party = fitted();
+	party.members[1].conditions.set(static_cast<size_t>(Condition::Unconscious));
+	party.members[2].conditions.set(static_cast<size_t>(Condition::Paralysed));
+	const std::int64_t before0 = party.members[0].experience, before1 = party.members[1].experience;
+	const std::array<int, PARTY_SIZE> shares = shareExperience(P(), party, 31);
+	CHECK(shares == std::array<int, PARTY_SIZE>{15, 0, 0, 15});
+	CHECK(party.members[0].experience == before0 + 15);
+	CHECK(party.members[1].experience == before1);
+}
+
+TEST_CASE("combat: a monster bites only those able to fight; none: the party is down") {
+	Party party = fitted();
+	for (int i : {0, 1, 3})
+		party.members[static_cast<size_t>(i)].conditions.set(static_cast<size_t>(Condition::Unconscious));
+	Rng rng(5);
+	for (int i = 0; i < 50; i++)
+		REQUIRE(pickVictim(P(), party, rng) == 2);
+	CHECK_FALSE(partyDown(P(), party));
+	loseHealth(party.members[2], party.members[2].health); // 0: unconscious
+	CHECK(pickVictim(P(), party, rng) == -1);
+	CHECK(partyDown(P(), party));
+}
+
+TEST_CASE("combat: the party wakes with 1 health each, the dead too, half its gold lost") {
+	Party party = fitted();
+	party.gold = 101;
+	loseHealth(party.members[0], 1000); // dead
+	loseHealth(party.members[1], party.members[1].health); // unconscious
+	wakeParty(party);
+	for (const Character& c : party.members) {
+		CHECK(c.health == 1);
+		CHECK(ableToFight(P(), c));
+	}
+	CHECK(party.gold == 50);
+}

@@ -1,6 +1,6 @@
 # Monsters that move and fight, and the party fighting them
 
-Status: draft 2026-12-13, size L, needs first: [key-rebind](key-rebind.feature.md).
+Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [key-rebind](key-rebind.feature.md).
 
 ## Idea
 
@@ -49,8 +49,22 @@ Later, their own plans: monster ranged attacks, magic, loot items, healing and r
   peaceful rats left alone do not attack, hitting one turns the others; the party down wakes at the village.
 * Resize after the split if needed; design.md Combat stays the source of the rules.
 
+## As built
+
+* Every point above, outdoors. Left out: indoors over sectors (no indoor map places a monster yet: the first one
+  that does adds it, `Fight::enter` holds none indoors); the hurt clip (no model has one: a hit monster flashes red).
+* Rules: `src/rules/combat.*`; monsters: `src/world/monsters.*` (`WalkGrid`, A* over the region's cells); the game:
+  `src/game/fight.*`. Tables: `monsters.tsv` temper, nerve, sight, reach, gold, flies, wander; weapons `recovery`.
+* Decisions taken (design.md Combat, As built): monsters bite only characters able to fight; a monster stops at 90 %
+  of its reach; Q's cone 35 degrees, 30 m; a corpse looted by a click or Space within 3 m; wake at Pagirys's start.
+* Open for the user: monsters at bite range stand low in the view, behind the party bar (the 3D view fills the window
+  behind the bar, design.md UI): rats need a look down (Page Down) to be seen biting.
+* Tests: `tests/unit/combat_test.cpp`, `tests/unit/monsters_test.cpp`; scenarios `tests/scenarios/monster-combat-*.txt`
+  (bite and kill and loot, peaceful rats, the party down, corpses across maps and respawn).
+
 ## Play-test
 
-* `bin/game --map content/maps/test-region`: common rats ignore the party until one is hit, then the ones that saw it
-  come and bite; giant rats rush in; Q kills them (melee near, a shot from afar with a bow), the message line shows
-  hits, damage, experience; a wary rat flees when low; bats swoop; the whole party down wakes at the village.
+* `bin/game --play tests/play/monster-combat.txt`: common rats ignore the party until one is hit, then the ones that
+  saw it come and bite; giant rats rush in; Q kills them (melee near, a shot with Darius's bow from afar), the message
+  line shows hits, damage, experience; a click or Space at a corpse takes its gold; a wary rat flees when low; bats
+  (east, near 330 200) swoop; the whole party down fades out and wakes at Pagirys. K kills the nearest, F5 respawns.

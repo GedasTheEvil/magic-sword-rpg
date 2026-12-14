@@ -13,6 +13,9 @@ namespace {
 using ui::Color;
 using ui::Rect;
 
+constexpr float RECOVERING_TINT = 0.45f; // a recovering character's portrait (plan monster-combat)
+constexpr float ACTED_FLASH_MS = 400.f; // the acting one's frame flashes this long
+
 constexpr float MINIMAP_METRES = 48.f; // across: a few dozen metres around the party
 constexpr int MINIMAP_CELLS = 32;
 
@@ -110,6 +113,13 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	const ui::PartyBarLayout layout = ui::partyBar(canvasW);
 
 	ui::beginShapes();
+	if (frame.fade > 0.f) // the whole party down (plan monster-combat): the view goes black
+		ui::fillRect({0.f, layout.bar.h, canvasW, 100.f - layout.bar.h}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f}, frame.fade);
+	if (frame.crosshair) { // free look: what a click attacks (plan monster-combat)
+		constexpr float ARM = 1.2f;
+		ui::line(canvasW / 2.f - ARM, 50.f, canvasW / 2.f + ARM, 50.f, ui::ORNAMENT_WHITE, 0.8f, 1.5f);
+		ui::line(canvasW / 2.f, 50.f - ARM, canvasW / 2.f, 50.f + ARM, ui::ORNAMENT_WHITE, 0.8f, 1.5f);
+	}
 	ui::panelFill(layout.bar, 1.f);
 	ui::ornamentBand(layout.band);
 	ui::line(0.f, layout.bar.h, canvasW, layout.bar.h, ui::WOOD, 1.f, 2.f);
@@ -148,8 +158,10 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 	// The face shows the condition (plan portraits): no tint over it, the icon names it.
 	const Condition worst = worstCondition(tables, c.conditions);
 	const int hurtAt = frame.faces != nullptr ? frame.faces->hurtAt(member) : -1;
+	// Recovering after a blow (plan monster-combat): greyed.
+	const float grey = frame.recovering[static_cast<size_t>(member)] > 0.f ? RECOVERING_TINT : 1.f;
 	if (const int id = portraits_.texture(c.portrait, expressionOf(worst, hurtAt, now)); id != 0)
-		ui::texturedRect(f, id, {1.f, 1.f, 1.f});
+		ui::texturedRect(f, id, {grey, grey, grey});
 	else
 		ui::field(f, 1.f);
 	ui::strokeRect(f, ui::WOOD, 1.f, 1.5f);
@@ -161,6 +173,8 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 		meter(slot.mana, ratio(c.mana, c.manaMax), ui::MANA);
 	if (member == frame.selected)
 		ui::strokeRect(slot.slot, ui::ORNAMENT_RED, 1.f, 2.5f);
+	if (member == frame.acted && frame.actedAt >= 0 && now - frame.actedAt < ACTED_FLASH_MS) // it just acted
+		ui::strokeRect(f, ui::ORNAMENT_WHITE, 1.f - static_cast<float>(now - frame.actedAt) / ACTED_FLASH_MS, 3.f);
 }
 
 void PartyHud::spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {

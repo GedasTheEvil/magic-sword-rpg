@@ -41,7 +41,8 @@ the party made), then the first region, Pagirys (`content/maps/pagirys`, plan vi
 `--at X Z` and `--yaw DEG` a place in it (also with `--shot`), `--use` uses the door in reach or takes a dialog's
 first option after the first frame (with `--shot --frames 6`: the building screen, the map behind a door, the
 neighbour after the travel prompt), `--no-sound` silent (`--shot` is too). Keys: W S or up and
-down walk, left and right turn, A D strafe, Shift runs, X jumps, Space uses a door, Page Up and Page
+down walk, left and right turn, A D strafe, Shift runs, X jumps, Space uses a door (or loots a corpse), Q attacks, a click on a monster attacks it, K and F5
+kill the nearest monster and respawn the map's (debug), Page Up and Page
 Down look, End looks ahead, Tab switches free look and the fixed camera (the right mouse button held looks), 1 to 4
 select a character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (drag items
 in its grid, onto its doll, onto a portrait; a portrait shows that character), C opens the spellbook (or its button),
@@ -129,11 +130,14 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `press X Y [right]` | Press the left (or right) button there and keep it down until `release`: a right press shows the info box (`shot` it). |
 | `release [right]` | Let go of the left (or right) button at the pointer. |
 | `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
-| `use` | Use the door in reach: `key Space`. |
+| `use` | Use the door in reach (or loot a corpse in reach): `key Space`. |
+| `attack` | The next ready character attacks the closest monster in view: `key Q` (plan monster-combat). |
+| `kill` | Kill the living monster nearest the party (its experience shared): the debug `key K`. |
+| `respawn` | The map's monsters back, its kills forgotten: the debug `key F5`. |
 | `shot NAME` | Write this frame to `tests/out/<script>/NAME.png`. |
 | `expect FIELD [N] OP VALUE` | Check a field now (below); OP is `<`, `<=`, `==`, `!=`, `>=` or `>`. A failure is reported and the run goes on. |
 
-A key, a click, a press, a release, a drag, `type`, `use` and `shot` end the frame's commands: the game handles the event in that frame,
+A key, a click, a press, a release, a drag, `type`, `use`, `attack`, `kill`, `respawn` and `shot` end the frame's commands: the game handles the event in that frame,
 and the next command runs in the next one. `wait 1` after a key that opens a screen or takes a door is safe.
 
 ### Fields
@@ -161,6 +165,10 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `gold` | the party's gold |
 | `points` | character N's skill points |
 | `skills` | the sum of character N's skill levels (a raise on the Skills page adds 1) |
+| `xp` | character N's experience |
+| `alive` | the living monsters on the map (plan monster-combat) |
+| `corpses` | the corpses on the map not yet looted |
+| `hostile` | the monsters chasing or biting the party |
 
 A new command: a row in `commandDefs()` and its parse (`src/core/scenario_script.cpp`), its run in `step()`
 (`src/game/scenario.cpp`), an example line in `tests/unit/scenario_script_test.cpp` and a row above. A new field: a row

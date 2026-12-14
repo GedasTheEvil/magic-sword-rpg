@@ -34,6 +34,7 @@ struct MoveInput {
 	float forward = 0.f, strafe = 0.f;
 	float yawDeg = 0.f;
 	bool run = false;
+	float speed = 0.f; // metres a second, a monster's (plan monster-combat); 0: the walk's or the run's
 	bool jump = false; // a jump starts when it stands on the ground
 };
 

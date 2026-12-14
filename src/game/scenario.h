@@ -61,6 +61,7 @@ struct View {
 	bool spellbook = false;
 	std::string screen; // create, game, character, spellbook, building, travel
 	std::string map;
+	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
 };
 
 // Before the frame's events: the clock a tick on, then the due commands (a key or a click is pushed as an event).

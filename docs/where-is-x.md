@@ -27,7 +27,10 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |
 | Indoor map: indoor.map parser, sectors, polygon and volume checks, sector under a point (`loadIndoor`, `sectorHolding`) | `world/indoor.*` |
 | Party movement: walking, running, steps, slopes, walls, headroom, jumps, falls, wading, footsteps (`moveBody`, `Ground`) | `world/movement.*`, `world/body.h` |
-| Collision boxes of decor and monsters: walking round, stepping onto, jumping over (`Obstacle`, `ObstacleGround`, `box` column) | `world/collision.*`, `world/collision_box.h`, `game/main.cpp` (`addObstacle`) |
+| Collision boxes of decor and monsters: walking round, stepping onto, jumping over (`Obstacle`, `ObstacleGround`, `box` column) | `world/collision.*`, `world/collision_box.h`, `game/main.cpp` (`addObstacle`), `game/fight.cpp` (`addObstacles`: the living monsters') |
+| Combat rules: hit chance, dice, blow or shot, damage, recovery, experience split, who a monster bites, the party down and waking (`hitChance`, `chooseBlow`, `rollBlowDamage`, `recoverySeconds`, `shareExperience`, `pickVictim`, `wakeParty`) | `rules/combat.*` |
+| Monster behaviour: wander, notice by sight, chase over the walk grid, bite in reach, flee by nerve, give up and go home, bats swoop (`Monsters`, `WalkGrid`, `flees`, `temper`, `nerve`) | `world/monsters.*`, `content/tables/monsters.tsv` |
+| The fight in the game: monster clips and sounds, Q and the click on a monster, arrows, corpses and loot, kills remembered per map, debug keys K and F5, the party down and its wake, portraits grey while recovering (`Fight`, `RayThrough`) | `game/fight.*`, `game/main.cpp`, `game/party_hud.cpp` |
 | Field decor models: stump, rocks, fence | `tools/blender/models/field.py`, `media/models/decor/` |
 | The body's numbers (radius, height, step, slope, jump, fall damage, speeds) | `world/body.h` (`BodyTuning`) |
 | Footstep sounds (per surface kind, wading) | `tools/audio/footsteps.py`, `media/sounds/steps/` |

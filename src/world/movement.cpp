@@ -191,7 +191,7 @@ MoveEvents moveBody(const Ground& ground, Body& body, const MoveInput& input, fl
 			forward /= len;
 			strafe /= len;
 		}
-		const float speed = input.run ? RUN_SPEED : WALK_SPEED;
+		const float speed = input.speed > 0.f ? input.speed : input.run ? RUN_SPEED : WALK_SPEED;
 		body.vx = (-std::sin(yaw) * forward + std::cos(yaw) * strafe) * speed;
 		body.vz = (-std::cos(yaw) * forward - std::sin(yaw) * strafe) * speed;
 		if (input.jump) {

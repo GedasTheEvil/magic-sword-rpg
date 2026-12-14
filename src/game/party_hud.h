@@ -14,6 +14,7 @@
 #include "../rules/character.h"
 #include "../rules/portrait.h"
 #include "../world/minimap.h"
+#include <array>
 #include <vector>
 
 // The minimap's picture: the tones around the party, sampled again once it moved a cell; the decor and monsters as
@@ -43,6 +44,13 @@ struct PartyHudFrame {
 	bool spellbook = false; // the spellbook screen open
 	bool characterScreen = false; // the character's screen open (plan inventory-screen): it has the info boxes
 	const HurtFaces* faces = nullptr; // when each member was last hurt (plan portraits)
+	// The fight (plan monster-combat): per character the share of its recovery left (its portrait greys), the one
+	// who acted last and when (its frame flashes), the fade of the whole party down (0 to 1, black), the free look's
+	// crosshair.
+	std::array<float, PARTY_SIZE> recovering{};
+	int acted = -1, actedAt = -1;
+	float fade = 0.f;
+	bool crosshair = false;
 };
 
 class PartyHud {

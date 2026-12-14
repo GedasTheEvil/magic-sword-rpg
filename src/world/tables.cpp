@@ -72,10 +72,11 @@ class IdSet {
 // --- Monsters ---
 
 constexpr TsvColumn MONSTER_COLUMNS[] = {
-	{"id", true},	 {"name", true}, {"family", true}, {"tier", true},	 {"model", true},
-	{"texture"},	 {"size", true}, {"facing"},	   {"clips"},		 {"hp", true},
-	{"armour"},		 {"attack"},	 {"damage", true}, {"speed"},		 {"xp"},
-	{"resist_fire"}, {"resist_air"}, {"resist_water"}, {"resist_earth"}, {"box"},
+	{"id", true},	  {"name", true}, {"family", true}, {"tier", true},	 {"model", true}, {"texture"},
+	{"size", true},	  {"facing"},	  {"clips"},		{"hp", true},	 {"armour"},	  {"attack"},
+	{"damage", true}, {"speed"},	  {"xp"},			{"resist_fire"}, {"resist_air"},  {"resist_water"},
+	{"resist_earth"}, {"box"},		  {"temper"},		{"nerve"},		 {"sight"},		  {"reach"},
+	{"gold"},		  {"flies"},	  {"wander"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -103,7 +104,7 @@ void checkFamilies(const std::vector<MonsterRow>& rows, MapErrors& errors) {
 
 constexpr TsvColumn COMMON[] =
 	{{"id", true}, {"name", true}, {"picture"}, {"model"}, {"texture"}, {"value"}, {"identify"}};
-constexpr TsvColumn WEAPON[] = {{"skill", true}, {"rank"}, {"damage", true}, {"attack"}, {"doll_offset"}};
+constexpr TsvColumn WEAPON[] = {{"skill", true}, {"rank"}, {"damage", true}, {"attack"}, {"recovery"}, {"doll_offset"}};
 constexpr TsvColumn MELEE[] = {{"two_handed"}};
 constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill"}, {"rank"}, {"armour"}, {"doll_offset"}};
 constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
@@ -223,6 +224,7 @@ void readWorn(TsvReader& r, ItemRow& item) {
 		item.rank = static_cast<Rank>(r.choice("rank", RANK_NAMES, 0));
 		item.damage = r.dice("damage");
 		item.attack = r.integer("attack", -50, 50, 0);
+		item.recovery = r.number("recovery", 0.1f, 10.f, 2.f);
 		if (item.damage.min() < 0)
 			r.error("damage", "can be below 0");
 		if (item.kind == ItemKind::Melee) {
@@ -371,6 +373,15 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.xp = r.integer("xp", 0, 1000000, 0);
 		for (size_t e = 0; e < ELEMENT_NAMES.size(); e++)
 			m.resist[e] = r.integer(("resist_" + std::string(ELEMENT_NAMES[e])).c_str(), 0, MAX_RESIST, 0);
+		m.temper = static_cast<Temper>(r.choice("temper", TEMPER_NAMES, static_cast<int>(Temper::Hostile)));
+		m.nerve = static_cast<Nerve>(r.choice("nerve", NERVE_NAMES, 0));
+		m.sight = r.number("sight", 0.f, 200.f, 15.f);
+		m.reach = r.number("reach", 0.2f, 20.f, 1.5f);
+		m.gold = r.dice("gold");
+		if (m.gold.min() < 0)
+			r.error("gold", "can be below 0");
+		m.flies = r.flag("flies");
+		m.wander = r.number("wander", 0.f, 200.f, 0.f);
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));
 	}

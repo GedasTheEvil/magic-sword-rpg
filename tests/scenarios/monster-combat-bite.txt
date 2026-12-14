@@ -1,0 +1,37 @@
+# Monster combat (plan monster-combat): hostile giant rats notice the party, rush in and bite (health down); the
+# party hits back with Q until one dies (experience), and a Space at its corpse takes its gold.
+size 320x180
+map test-region
+at 150 262
+face 321
+wait 1
+wait 4s
+expect hostile > 0
+expect hp 1 < 38
+shot bitten
+attack
+attack
+wait 2s
+attack
+attack
+wait 2s
+attack
+attack
+wait 2s
+attack
+attack
+wait 2s
+attack
+attack
+wait 2s
+attack
+attack
+expect xp 1 > 0
+expect xp 4 > 0
+expect corpses == 1
+expect gold == 0
+shot killed
+use
+wait 1
+expect corpses == 0
+expect gold > 0

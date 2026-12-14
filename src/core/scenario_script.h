@@ -47,6 +47,9 @@ enum class Cmd : std::uint8_t {
 	Release,
 	Drag,
 	Use,
+	Attack,
+	Kill,
+	Respawn,
 	Shot,
 	Expect,
 };
@@ -74,6 +77,10 @@ enum class Field : std::uint8_t {
 	Gold,
 	Points,
 	Skills,
+	Xp,
+	Alive,
+	Corpses,
+	Hostile,
 };
 
 struct CommandDef {

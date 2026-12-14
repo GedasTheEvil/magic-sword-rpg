@@ -63,8 +63,17 @@ TEST_CASE("Scenario script: an example of every command, the setup before the ru
 		"shot after-door_1\n"
 		"expect hp 1 >= 10\n"
 		"expect screen == game\n"
+		"attack\n"
+		"kill\n"
+		"respawn\n"
+		"expect xp 2 > 0\n"
 	);
-	REQUIRE(s.commands.size() == 24);
+	REQUIRE(s.commands.size() == 28);
+	CHECK(s.commands[24].cmd == Cmd::Attack); // plan monster-combat
+	CHECK(s.commands[25].cmd == Cmd::Kill);
+	CHECK(s.commands[26].cmd == Cmd::Respawn);
+	CHECK(s.commands[27].field == Field::Xp);
+	CHECK(s.commands[27].member == 1);
 	CHECK(s.setupEnd == 11);
 	CHECK(s.commands[6].cmd == Cmd::Condition);
 	CHECK(s.commands[6].member == 1);

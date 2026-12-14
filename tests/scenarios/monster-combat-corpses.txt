@@ -1,0 +1,28 @@
+# Monster combat (plan monster-combat): a corpse stays until looted, also after the party leaves the map and comes
+# back (MM6's way); the debug respawn brings the map's monsters back.
+map test-region
+size 320x180
+at 118 222
+face 0
+wait 3
+expect alive == 13
+kill
+wait 2s
+expect alive == 12
+expect corpses == 1
+walk forward 8
+use
+wait 2
+expect map == test-dungeon
+expect alive == 0
+turn left 180
+walk forward 1
+use
+wait 2
+expect map == test-region
+expect alive == 12
+expect corpses == 1
+respawn
+wait 3
+expect alive == 13
+expect corpses == 0

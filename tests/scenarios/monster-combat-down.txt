@@ -1,0 +1,17 @@
+# Monster combat (plan monster-combat): the whole party down (three already unconscious, the giant rats bite the
+# last one down): the view fades out, all wake at the first village with 1 health each.
+map test-region
+size 320x180
+at 150 262
+face 321
+condition 1 unconscious
+condition 2 unconscious
+condition 3 unconscious
+wait 7s
+shot fading
+wait 2s
+expect map == pagirys
+expect hp 1 == 1
+expect hp 4 == 1
+expect selected == 1
+shot awake

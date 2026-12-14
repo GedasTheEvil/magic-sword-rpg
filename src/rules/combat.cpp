@@ -1,0 +1,124 @@
+#include "combat.h"
+#include "character_stats.h"
+#include <algorithm>
+#include <vector>
+
+namespace {
+
+const ItemRow* worn(const Tables& tables, const Character& c, Slot slot, ItemKind kind) {
+	const Item& item = c.doll[static_cast<size_t>(slot)];
+	const ItemRow* row = item.empty() ? nullptr : tables.item(item.id);
+	return row != nullptr && row->kind == kind ? row : nullptr;
+}
+
+constexpr Dice FIST{1, 3, 0};
+
+} // namespace
+
+float hitChance(int attack, int armourClass) {
+	const float a = 5.f + 2.f * static_cast<float>(std::max(attack, 0));
+	const float chance = a / (a + static_cast<float>(std::max(armourClass, 0)));
+	return std::clamp(chance, CombatTuning::MIN_HIT, CombatTuning::MAX_HIT);
+}
+
+bool rollHit(int attack, int armourClass, Rng& rng) { return rng.chance(hitChance(attack, armourClass)); }
+
+int rollDice(const Dice& dice, Rng& rng) {
+	int total = dice.bonus;
+	for (int i = 0; i < dice.count; i++)
+		total += rng.range(1, std::max(dice.sides, 1));
+	return total;
+}
+
+Blow chooseBlow(const Tables& tables, const Character& c, float distance, float reach) {
+	if (distance <= std::max(CombatTuning::MELEE_REACH, reach))
+		return Blow::Melee;
+	if (distance <= CombatTuning::SHOT_RANGE && worn(tables, c, Slot::Ranged, ItemKind::Ranged) != nullptr)
+		return Blow::Shot;
+	return Blow::None;
+}
+
+int blowAttack(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow) {
+	if (blow == Blow::None)
+		return 0;
+	return (blow == Blow::Melee ? meleeAttack(tables, partyTables, c) : rangedAttack(tables, partyTables, c)).bonus();
+}
+
+int rollBlowDamage(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow, Rng& rng) {
+	if (blow == Blow::Shot) {
+		const ItemRow* bow = worn(tables, c, Slot::Ranged, ItemKind::Ranged);
+		return bow == nullptr ? 0 : std::max(1, rollDice(bow->damage, rng));
+	}
+	if (blow != Blow::Melee)
+		return 0;
+	const ItemRow* main = worn(tables, c, Slot::MainHand, ItemKind::Melee);
+	const ItemRow* off = worn(tables, c, Slot::OffHand, ItemKind::Melee);
+	int damage = rollDice(main != nullptr ? main->damage : FIST, rng);
+	if (off != nullptr)
+		damage += rollDice(off->damage, rng);
+	return std::max(1, damage + meleeAttack(tables, partyTables, c).might);
+}
+
+float recoverySeconds(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow) {
+	float base = CombatTuning::UNARMED_RECOVERY;
+	if (blow == Blow::Shot) {
+		if (const ItemRow* bow = worn(tables, c, Slot::Ranged, ItemKind::Ranged))
+			base = bow->recovery;
+	} else if (const ItemRow* main = worn(tables, c, Slot::MainHand, ItemKind::Melee))
+		base = main->recovery;
+	const int speed = attributeBonus(partyTables, currentAttribute(tables, c, Attribute::Speed));
+	const float share = std::max(
+		CombatTuning::MIN_RECOVERY,
+		1.f - CombatTuning::SPEED_POINT * static_cast<float>(speed)
+	);
+	return base * share;
+}
+
+float monsterRecovery(const MonsterRow& row) {
+	if (row.speed <= 0.f)
+		return CombatTuning::MONSTER_RECOVERY_MAX;
+	return std::clamp(
+		CombatTuning::MONSTER_PACE / row.speed,
+		CombatTuning::MONSTER_RECOVERY_MIN,
+		CombatTuning::MONSTER_RECOVERY_MAX
+	);
+}
+
+bool ableToFight(const PartyTables& tables, const Character& c) {
+	return canAct(tables, c) && !c.conditions.test(static_cast<size_t>(Condition::Paralysed));
+}
+
+std::array<int, PARTY_SIZE> shareExperience(const PartyTables& tables, Party& party, int xp) {
+	std::array<int, PARTY_SIZE> shares{};
+	const auto able = std::ranges::count_if(party.members, [&](const Character& c) { return ableToFight(tables, c); });
+	if (able == 0 || xp <= 0)
+		return shares;
+	const int share = xp / static_cast<int>(able);
+	for (size_t i = 0; i < party.members.size(); i++)
+		if (ableToFight(tables, party.members[i])) {
+			party.members[i].experience += share;
+			shares[i] = share;
+		}
+	return shares;
+}
+
+int pickVictim(const PartyTables& tables, const Party& party, Rng& rng) {
+	std::vector<int> able;
+	for (int i = 0; i < PARTY_SIZE; i++)
+		if (ableToFight(tables, party.members[static_cast<size_t>(i)]))
+			able.push_back(i);
+	return able.empty() ? -1 : able[static_cast<size_t>(rng.below(static_cast<int>(able.size())))];
+}
+
+bool partyDown(const PartyTables& tables, const Party& party) {
+	return std::ranges::none_of(party.members, [&](const Character& c) { return ableToFight(tables, c); });
+}
+
+void wakeParty(Party& party) {
+	for (Character& c : party.members) {
+		c.health = 1;
+		c.conditions.reset(static_cast<size_t>(Condition::Dead));
+		updateHealthConditions(c);
+	}
+	party.gold /= 2;
+}

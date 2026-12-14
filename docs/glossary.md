@@ -54,6 +54,11 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | sky dome | | the gradient drawn round the eye before an outdoor map: the horizon's colour at and below it, the zenith's above | `Sky::draw`, `render/sky.h`, `skyColour` |
 | haze | | distance fog: clear to `fogStart`, then towards the fog colour (outdoors the horizon's) by `1 - exp(-density x distance)`; outdoors the far clip lies in it | `hazeAt`, `hazeDensity`, `Lighting::Atmosphere::fog` |
 | chunk | | 32 x 32 cells of terrain drawn as one mesh, a pass per surface kind | `TerrainView`, `game/terrain_view.*` |
+| temper | | how a monster takes the party: peaceful (never starts a fight; attacking one turns its kind that sees it), territorial (bites a party within its reach), hostile (rushes the party once it sees it) (plan monster-combat) | `Temper`, `temper` column |
+| nerve | | when a monster flees: reckless never, wary below 25 % health, coward below 50 % | `Nerve`, `flees` |
+| walk grid | | the region's 2 m cells a monster walks: dry or wading water, no decor box, the slope to a neighbour walkable; its chase path is searched on it | `WalkGrid` |
+| corpse | | a dead monster after its death clip: blocks nothing, lies until looted (a click or Space takes its gold), remembered per map for the session | `Monster::corpse`, `Fight::loot` |
+| reach | | metres a monster's bite reaches, from its edge to the party's; a territorial one's trigger; the party's blow reaches as far | `MonsterRow::reach` |
 
 ## Party
 
@@ -113,6 +118,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | purse | | the party's gold, one for all four | `Party::gold` |
 | inventory grid | | each character's own grid of 64-pixel cells (14 x 9, MM7's); an item takes the cells of its picture, none overlap | `InventoryGrid`, `moveItem`, `rules/inventory.h` |
 | doll position | | a place on the paper doll: a slot each, six for the rings; a two-handed weapon or a long piece covers others | `DOLL_POSITIONS`, `canEquip`, `coveredBy` |
+| recovery | | seconds a character waits after a blow or a shot: its weapon's `recovery` less 2 % a speed bonus point, at least 30 %; its portrait greys meanwhile. A monster's comes from its speed (plan monster-combat) | `recoverySeconds`, `monsterRecovery` |
+| party down | | no character able to fight: the view fades out, all wake at Pagirys's start with 1 health, half the gold lost | `partyDown`, `wakeParty` |
 
 ## Items
 

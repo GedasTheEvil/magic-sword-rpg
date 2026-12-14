@@ -10,7 +10,7 @@ Early days: the engine runs a first-person test scene ([design.md](docs/design.m
 
 ## Play
 
-Build it on Linux ([development.md](docs/development.md)), then run `./Play`. W S or the up and down arrows walk, A D strafe, the left and right arrows turn, X jumps, Space uses a door,
+Build it on Linux ([development.md](docs/development.md)), then run `./Play`. W S or the up and down arrows walk, A D strafe, the left and right arrows turn, X jumps, Space uses a door, Q attacks (or a click on a monster; a click on a corpse takes its gold),
 the right mouse button held looks around, Escape quits.
 
 ## Development

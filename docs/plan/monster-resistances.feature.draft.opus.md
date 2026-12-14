@@ -1,6 +1,6 @@
 # Monster resistances as percentages per damage type, physical included
 
-Status: draft 2026-12-14, size M, needs first: [monster-combat](monster-combat.feature.draft.opus.md).
+Status: draft 2026-12-14, size M, needs first: [monster-combat](monster-combat.feature.md).
 
 ## Idea
 

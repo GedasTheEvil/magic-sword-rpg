@@ -1,0 +1,145 @@
+#ifndef MONSTERS_H
+#define MONSTERS_H
+
+#include "collision.h"
+#include "movement.h"
+#include "region.h"
+#include "tables.h"
+#include "../core/rng.h"
+#include <cstdint>
+#include <vector>
+
+// The monsters of a region that move (plan monster-combat, design.md Combat, Monster behaviour), GL-free: they wander
+// near their place, notice the party by sight (line of sight over the ground) or a hit, chase it over the walkable
+// grid (water and steep slopes block, the decor's boxes too), bite in reach on their recovery, flee by their nerve,
+// go home after losing the party; bats fly at a height and swoop. The rules of a bite or a blow (rolls, health,
+// experience) are src/rules/combat.h's: the game joins them (main.cpp). tests/unit/monsters_test.cpp checks them.
+
+namespace MonsterTuning {
+constexpr float GIVE_UP = 10.f; // seconds a chaser keeps on after losing sight of the party, then goes home
+constexpr float HOME_SLACK = 1.5f; // metres from its place it counts as home
+constexpr float WANDER_PAUSE = 3.f; // seconds it stands between two wanders (a random part of it more)
+constexpr float WANDER_PACE = 0.4f; // a wander walks at this share of its speed
+constexpr float PATH_AGE = 0.5f; // seconds between two path searches while it chases
+constexpr int PATH_NODES = 4000; // a path search gives up after this many cells
+constexpr float FLY_HEIGHT = 2.5f; // metres a flyer cruises over the ground...
+constexpr float SWOOP_HEIGHT = 1.2f; // ...and swoops down to, its feet over the party's, to bite
+constexpr float CLIMB_SPEED = 2.5f; // metres a second a flyer rises or swoops
+constexpr float DIE_SECONDS = 1.5f; // the death clip's time; then it lies as a corpse
+constexpr float TERRITORY = 3.f; // metres past its wander a territorial one follows the party, from its place
+constexpr float HURT_SECONDS = 0.3f; // the hurt flash after a blow
+constexpr float FLEE_WARY = 0.25f; // a wary one flees below this share of its health...
+constexpr float FLEE_COWARD = 0.5f; // ...a coward below this
+constexpr float FLEE_STEP = 10.f; // metres a fleeing one aims away from the party
+} // namespace MonsterTuning
+
+// Whether a monster of this nerve flees at this health (design.md Combat, Nerve).
+[[nodiscard]] bool flees(Nerve nerve, int health, int healthMax);
+
+enum class MonsterState : std::uint8_t { Idle, Wander, Chase, Attack, Flee, Home, Dead };
+
+struct Monster {
+	const MonsterRow* row = nullptr;
+	int key = 0; // its place in the map's monsters: kills are remembered by it (plan monster-combat)
+	float x = 0.f, y = 0.f, z = 0.f; // its feet's middle
+	float yawDeg = 0.f; // the way it looks: 0 north, anticlockwise from above (as the model is drawn, less facing)
+	float homeX = 0.f, homeZ = 0.f;
+	float radius = 0.5f; // metres: its footprint round its middle (the game sets it from the model)
+	float recovery = 2.f; // seconds between its bites (combat.h's monsterRecovery)
+	int health = 1;
+	MonsterState state = MonsterState::Idle;
+	bool hostile = false; // its temper hostile, or a peaceful one attacked
+	float ready = 0.f; // seconds until it can bite again
+	float lost = 0.f; // seconds since it last saw the party, chasing
+	float timer = 0.f; // seconds left of a pause (idle), the death clip (dead)
+	float goalX = 0.f, goalZ = 0.f; // where it walks: a wander's goal, home
+	float flyHeight = 0.f; // a flyer: its feet over the ground
+	float hurt = 0.f; // seconds left of the hurt flash
+	std::vector<PlanPoint> path; // the cells' middles to the goal, the next last
+	float pathAge = 0.f;
+
+	[[nodiscard]] bool alive() const { return state != MonsterState::Dead; }
+	// Its death clip is over: it lies as a corpse, clicked to loot.
+	[[nodiscard]] bool corpse() const { return state == MonsterState::Dead && timer <= 0.f; }
+};
+
+// Which cells of a region a monster walks (the region's 2 m cells): dry or wading water, not under a decor box, not
+// at the region's edge; and whether it goes from one to its neighbour (the slope between them walkable).
+class WalkGrid {
+  public:
+	WalkGrid() = default;
+	WalkGrid(const Region& region, const std::vector<Obstacle>& decor);
+	[[nodiscard]] bool walkable(float x, float z) const;
+	// The cells' middles from (fromX, fromZ) to (toX, toZ), the last first, the start's cell left out: none when there
+	// is no way within PATH_NODES cells. A goal on a blocked cell: the way to the nearest reached.
+	[[nodiscard]] std::vector<PlanPoint> path(float fromX, float fromZ, float toX, float toZ) const;
+	// Whether the straight line between the two points stays on walkable cells.
+	[[nodiscard]] bool straight(float ax, float az, float bx, float bz) const;
+
+  private:
+	[[nodiscard]] bool passes(int a, int b) const; // neighbouring cells a and b
+	[[nodiscard]] int cellAt(float x, float z) const; // -1 outside
+	int width = 0, depth = 0;
+	std::vector<std::uint8_t> open; // by cell, row by row
+	std::vector<float> heights; // the ground at each cell's middle
+};
+
+// Where the party is, as the monsters see it.
+struct PartySpot {
+	float x = 0.f, feet = 0.f, z = 0.f;
+	float eye = 0.f;
+};
+
+// What a monster did in one update, for the game: a bite to roll, a sound to play.
+struct MonsterEvent {
+	enum class Kind : std::uint8_t { Bite, Noticed };
+	Kind kind = Kind::Bite;
+	int monster = 0; // its index
+};
+
+class Monsters {
+  public:
+	Monsters() = default;
+	// The region's placed monsters (its `monster` lines, a group spread over its radius, a sunflower spiral), with
+	// their walk grid over the decor's boxes. The game sets each one's radius and recovery.
+	Monsters(const Region& region, const Tables& tables, const std::vector<Obstacle>& decor, std::uint64_t seed);
+
+	std::vector<Monster> all;
+
+	// One update of `seconds` (at most 0.1 counts) on the ground (the region's, with the decor's boxes): returns the
+	// bites and the monsters that noticed the party.
+	std::vector<MonsterEvent>
+	update(const Region& region, const Ground& ground, const PartySpot& party, float seconds, Rng& rng);
+	// A blow of `damage` on monster i: its health down, the hurt flash; it and those near that see it turn on the party
+	// (a peaceful one's kind turns hostile). True when it died.
+	bool hit(const Region& region, int i, int damage);
+	// Kills monster i at once (the death clip, then its corpse).
+	void kill(int i);
+	// Whether monster i sees the point (fromY: its eye) over the ground, within its sight.
+	[[nodiscard]] bool sees(const Region& region, int i, float x, float eye, float z) const;
+	// The living monster nearest the party in front of it (within `range` metres of the party, its middle in a cone of
+	// halfDeg round yawDeg, in sight over the ground); -1: none.
+	[[nodiscard]] int
+	nearestInView(const Region& region, const PartySpot& party, float yawDeg, float halfDeg, float range) const;
+	// Metres from the party's body to monster i's edge, in plan.
+	[[nodiscard]] float distanceTo(const PartySpot& party, int i) const;
+
+  private:
+	WalkGrid grid;
+	void think(
+		const Region& region,
+		Monster& m,
+		const PartySpot& party,
+		float seconds,
+		Rng& rng,
+		int i,
+		std::vector<MonsterEvent>& events
+	);
+	void walk(const Ground& ground, Monster& m, float toX, float toZ, float speed, float seconds) const;
+	static void turnOn(Monster& m);
+};
+
+// Turns the world point (x, z) seen from (fromX, fromZ) into a yaw: 0 north, anticlockwise from above.
+[[nodiscard]] float yawToward(float fromX, float fromZ, float x, float z);
+
+#endif

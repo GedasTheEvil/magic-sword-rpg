@@ -137,6 +137,14 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 			levels += s.level;
 		return static_cast<float>(levels);
 	}
+	case Field::Xp:
+		return static_cast<float>(who.experience);
+	case Field::Alive:
+		return static_cast<float>(v.alive);
+	case Field::Corpses:
+		return static_cast<float>(v.corpses);
+	case Field::Hostile:
+		return static_cast<float>(v.hostile);
 	case Field::Screen:
 	case Field::Map:
 		break;
@@ -278,8 +286,16 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 		return true;
 	}
 	case Cmd::Key:
-	case Cmd::Use: {
-		const SDL_Scancode key = c.cmd == Cmd::Use ? SDL_SCANCODE_SPACE : SDL_GetScancodeFromName(c.word.c_str());
+	case Cmd::Use:
+	case Cmd::Attack:
+	case Cmd::Kill:
+	case Cmd::Respawn: {
+		// use: Space; attack: Q; kill and respawn: the debug keys K and F5 (plan monster-combat).
+		const SDL_Scancode key = c.cmd == Cmd::Use		 ? SDL_SCANCODE_SPACE
+								 : c.cmd == Cmd::Attack	 ? SDL_SCANCODE_Q
+								 : c.cmd == Cmd::Kill	 ? SDL_SCANCODE_K
+								 : c.cmd == Cmd::Respawn ? SDL_SCANCODE_F5
+														 : SDL_GetScancodeFromName(c.word.c_str());
 		pushKey(key, true, v);
 		pushKey(key, false, v);
 		report(c, true, "");

@@ -39,6 +39,9 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Release, "release", "[right]", false, true},
 	CommandDef{Cmd::Drag, "drag", "X1 Y1 X2 Y2", false, true},
 	CommandDef{Cmd::Use, "use", "", false, true},
+	CommandDef{Cmd::Attack, "attack", "", false, true},
+	CommandDef{Cmd::Kill, "kill", "", false, true},
+	CommandDef{Cmd::Respawn, "respawn", "", false, true},
 	CommandDef{Cmd::Shot, "shot", "NAME", false, true},
 	CommandDef{Cmd::Expect, "expect", "FIELD [N] OP VALUE", false, true},
 };
@@ -62,6 +65,10 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Gold, "gold", false, false, "the party's gold"},
 	FieldDef{Field::Points, "points", true, false, "character N's skill points"},
 	FieldDef{Field::Skills, "skills", true, false, "the sum of character N's skill levels"},
+	FieldDef{Field::Xp, "xp", true, false, "character N's experience"},
+	FieldDef{Field::Alive, "alive", false, false, "the living monsters on the map (plan monster-combat)"},
+	FieldDef{Field::Corpses, "corpses", false, false, "the corpses on the map not yet looted"},
+	FieldDef{Field::Hostile, "hostile", false, false, "the monsters chasing or biting the party"},
 };
 
 constexpr std::array OPS = {
@@ -271,6 +278,9 @@ std::string parseRunArgs(Command& c) {
 	case Cmd::Drag:
 		return w.size() == 4 && numbers(w, 0, {&c.a, &c.b, &c.c, &c.d}) ? "" : "X1 Y1 X2 Y2: percent of the window";
 	case Cmd::Use:
+	case Cmd::Attack:
+	case Cmd::Kill:
+	case Cmd::Respawn:
 		return w.empty() ? "" : "no arguments";
 	case Cmd::Expect:
 		return parseExpect(c);

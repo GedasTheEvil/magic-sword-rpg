@@ -129,7 +129,7 @@ move between characters. Gold is one party purse. The default party starts with 
 
 ## Combat
 
-Decided in a grill (the user, 2026-12-14; plans [monster-combat](plan/monster-combat.feature.draft.opus.md),
+Decided in a grill (the user, 2026-12-14; plans [monster-combat](plan/monster-combat.feature.md),
 [turn-mode](plan/turn-mode.feature.draft.opus.md), [key-rebind](plan/key-rebind.feature.md)). Real time by
 default, a turn mode on Enter. The numbers are table data.
 
@@ -174,6 +174,14 @@ raising otherwise with their own plans.
 floating numbers, no health bars (a right-click info on a monster: plan
 [classic-mouse-mode](plan/classic-mouse-mode.feature.draft.opus.md)). The hurt face on damage; monster sounds from
 dungeon-crawl's.
+
+**As built** (plan monster-combat, 2026-12-14): a speed bonus point takes 2 % off a recovery; Q's target is the closest
+living monster within 35 degrees of the look and 30 m; a blow reaches 2 m from the party to the monster's edge, or as
+far as the monster bites; a monster stops at 90 % of its `reach` (so it stays in front of the view) and bites only
+characters able to fight: the unconscious are spared, and with none left the party is down (the open point between
+"a random conscious character" and "still hit the unconscious"). A corpse is looted by a click or Space within 3 m.
+A hit monster flashes red (no hurt clip yet). The party wakes at Pagirys's `start`. Regions only: indoor maps place no
+monsters yet. Debug keys: K kills the nearest monster, F5 brings the map's back.
 
 **Turn mode** (Enter, only with a monster near): the world stops between actions; characters and monsters act in the
 order they recover, a character's turn waits for the player, a step is an action; a banner shows it. It ends on Enter

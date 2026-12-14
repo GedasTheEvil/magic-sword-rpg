@@ -1,0 +1,210 @@
+// The monsters that move (plan monster-combat, design.md Combat, Monster behaviour): the nerve, the walk grid (decor
+// boxes, water, steep slopes; a path round a wall), noticing by sight, the chase to the bite, peaceful ones left
+// alone and turned by a hit on their kind, a wary one fleeing, giving up and going home, the death and the corpse.
+#include "../../external/doctest/doctest.h"
+#include "../../src/world/collision.h"
+#include "../../src/world/monsters.h"
+#include <vector>
+
+namespace {
+
+constexpr float TICK = 1.f / 60.f;
+
+// A flat 128 x 128 m region at height 0, no water.
+Region flat() {
+	Region r;
+	r.width = r.depth = 64;
+	r.heights.assign(64 * 64, 0.f);
+	r.surfaces.assign(64 * 64, SurfaceKind::Grass);
+	return r;
+}
+
+MonsterRow ratRow(const char* id, Temper temper, Nerve nerve = Nerve::Reckless) {
+	MonsterRow row;
+	row.id = id;
+	row.name = id;
+	row.family = "rat";
+	row.hp = 20;
+	row.attack = 5;
+	row.damage = {1, 4, 0};
+	row.speed = 3.f;
+	row.temper = temper;
+	row.nerve = nerve;
+	row.sight = 15.f;
+	row.reach = 2.f;
+	row.size = 1.f;
+	return row;
+}
+
+// The region with one monster of each row at its spot, the tables holding the rows.
+struct World {
+	Region region = flat();
+	Tables tables;
+	std::vector<Obstacle> decor;
+	Monsters monsters;
+	OutdoorGround ground{region};
+
+	World(std::vector<MonsterRow> rows, std::vector<PlacedMonster> placed) {
+		tables.monsters = std::move(rows);
+		region.text.monsters = std::move(placed);
+		monsters = Monsters(region, tables, decor, 1);
+		for (Monster& m : monsters.all)
+			m.recovery = 1.f;
+	}
+	// Runs `seconds`: the events seen.
+	std::vector<MonsterEvent> run(const PartySpot& party, float seconds) {
+		Rng rng(9);
+		std::vector<MonsterEvent> all;
+		const ObstacleGround on(ground, decor);
+		for (float t = 0.f; t < seconds; t += TICK)
+			for (const MonsterEvent& e : monsters.update(region, on, party, TICK, rng))
+				all.push_back(e);
+		return all;
+	}
+};
+
+PartySpot partyAt(float x, float z) { return {x, 0.f, z, BodyTuning::EYE_HEIGHT}; }
+
+int bites(const std::vector<MonsterEvent>& events) {
+	int n = 0;
+	for (const MonsterEvent& e : events)
+		n += e.kind == MonsterEvent::Kind::Bite ? 1 : 0;
+	return n;
+}
+
+} // namespace
+
+TEST_CASE("monsters: nerve: reckless never flees, wary below a quarter, coward below a half") {
+	CHECK_FALSE(flees(Nerve::Reckless, 1, 100));
+	CHECK(flees(Nerve::Wary, 24, 100));
+	CHECK_FALSE(flees(Nerve::Wary, 25, 100));
+	CHECK(flees(Nerve::Coward, 49, 100));
+	CHECK_FALSE(flees(Nerve::Coward, 50, 100));
+}
+
+TEST_CASE("monsters: the yaw toward a point: 0 north, 90 west") {
+	CHECK(yawToward(10.f, 10.f, 10.f, 0.f) == doctest::Approx(0.f));
+	CHECK(yawToward(10.f, 10.f, 0.f, 10.f) == doctest::Approx(90.f));
+	CHECK(std::abs(yawToward(10.f, 10.f, 10.f, 20.f)) == doctest::Approx(180.f));
+}
+
+TEST_CASE("monsters: the walk grid: decor boxes, water and the edge block; a path goes round a wall") {
+	Region region = flat();
+	std::vector<Obstacle> decor;
+	// A wall from z 20 to 100 at x 60.
+	decor.push_back({CollisionBox{1.f, 40.f, 0.f, 0.f, 3.f}, 61.f, 0.f, 60.f, 0.f});
+	WalkGrid grid(region, decor);
+	CHECK(grid.walkable(30.f, 30.f));
+	CHECK_FALSE(grid.walkable(61.f, 60.f));
+	CHECK_FALSE(grid.walkable(1.f, 30.f)); // the edge's cells
+	CHECK_FALSE(grid.straight(40.f, 60.f, 80.f, 60.f));
+	const std::vector<PlanPoint> path = grid.path(40.f, 60.f, 80.f, 60.f);
+	REQUIRE_FALSE(path.empty());
+	CHECK(path.front().x == doctest::Approx(80.f)); // the goal, last first
+	bool round = false;
+	for (const PlanPoint& p : path) {
+		CHECK(grid.walkable(p.x, p.z));
+		round = round || p.z < 20.f || p.z > 100.f;
+	}
+	CHECK(round);
+
+	region.text.water = 5.f; // the whole region 5 m under: too deep to wade
+	CHECK_FALSE(WalkGrid(region, {}).walkable(30.f, 30.f));
+}
+
+TEST_CASE("monsters: a steep slope blocks the grid") {
+	Region region = flat();
+	for (int j = 0; j < region.depth; j++)
+		for (int i = 32; i < region.width; i++)
+			region.heights[static_cast<size_t>(j * region.width + i)] = 10.f; // a 10 m cliff at x 64
+	const WalkGrid grid(region, {});
+	CHECK_FALSE(grid.straight(50.f, 60.f, 80.f, 60.f));
+	CHECK(grid.straight(50.f, 60.f, 50.f, 90.f));
+}
+
+TEST_CASE("monsters: a hostile one notices the party in sight, comes and bites on its recovery") {
+	World w({ratRow("rat_giant", Temper::Hostile)}, {{"rat_giant", 60.f, 60.f}});
+	const PartySpot party = partyAt(60.f, 72.f); // 12 m south
+	const std::vector<MonsterEvent> events = w.run(party, 8.f);
+	CHECK(events.front().kind == MonsterEvent::Kind::Noticed);
+	const Monster& m = w.monsters.all[0];
+	CHECK(m.state == MonsterState::Attack);
+	CHECK(w.monsters.distanceTo(party, 0) <= m.row->reach);
+	CHECK(bites(events) >= 3);
+	CHECK(bites(events) <= 8); // a bite a second at most
+}
+
+TEST_CASE("monsters: a hostile one out of sight stays") {
+	World w({ratRow("rat_giant", Temper::Hostile)}, {{"rat_giant", 60.f, 60.f}});
+	CHECK(w.run(partyAt(60.f, 90.f), 3.f).empty()); // 30 m: past its sight
+	CHECK(w.monsters.all[0].state != MonsterState::Chase);
+}
+
+TEST_CASE("monsters: peaceful ones leave the party alone; a hit turns its kind that sees it") {
+	MonsterRow other = ratRow("bat", Temper::Hostile);
+	other.family = "bat";
+	other.sight = 1.f; // sees nothing
+	World w(
+		{ratRow("rat", Temper::Peaceful), other},
+		{{"rat", 60.f, 60.f, 2, 3.f}, {"rat", 100.f, 100.f}, {"bat", 64.f, 60.f}}
+	);
+	const PartySpot party = partyAt(60.f, 66.f);
+	CHECK(bites(w.run(party, 5.f)) == 0);
+	w.monsters.hit(w.region, 0, 1);
+	CHECK(w.monsters.all[0].hostile);
+	CHECK(w.monsters.all[1].hostile); // its kind, near
+	CHECK_FALSE(w.monsters.all[2].hostile); // its kind, 50 m off: does not see it
+	CHECK(bites(w.run(party, 5.f)) > 0);
+}
+
+TEST_CASE("monsters: a wary one flees below a quarter of its health, then wanders where it lost the party") {
+	World w({ratRow("rat_giant", Temper::Hostile, Nerve::Wary)}, {{"rat_giant", 60.f, 60.f}});
+	const PartySpot party = partyAt(60.f, 64.f);
+	w.run(party, 1.f);
+	CHECK_FALSE(w.monsters.hit(w.region, 0, 16)); // 4 of 20 left
+	CHECK(w.monsters.all[0].state == MonsterState::Flee);
+	w.run(party, 2.f);
+	CHECK(w.monsters.distanceTo(party, 0) > 4.f);
+	w.run(party, 10.f);
+	CHECK(w.monsters.all[0].state != MonsterState::Flee);
+	CHECK(w.monsters.distanceTo(party, 0) > 14.f);
+}
+
+TEST_CASE("monsters: a chaser that loses the party gives up and goes home") {
+	World w({ratRow("rat_giant", Temper::Hostile)}, {{"rat_giant", 60.f, 60.f}});
+	w.run(partyAt(60.f, 72.f), 1.f);
+	REQUIRE(w.monsters.all[0].state == MonsterState::Chase);
+	const PartySpot gone = partyAt(120.f, 120.f); // far off, out of its sight
+	w.run(gone, MonsterTuning::GIVE_UP + 1.f);
+	CHECK(w.monsters.all[0].state == MonsterState::Home);
+	w.run(gone, 20.f);
+	const Monster& m = w.monsters.all[0];
+	CHECK(std::hypot(m.x - m.homeX, m.z - m.homeZ) < MonsterTuning::HOME_SLACK + 0.5f);
+}
+
+TEST_CASE("monsters: a territorial one bites only a party within its reach") {
+	World w({ratRow("scorpion", Temper::Territorial)}, {{"scorpion", 60.f, 60.f}});
+	CHECK(bites(w.run(partyAt(60.f, 70.f), 4.f)) == 0); // 10 m: left alone
+	CHECK(bites(w.run(partyAt(60.f, 63.f), 4.f)) > 0);
+}
+
+TEST_CASE("monsters: a hit to 0 kills it: no bite, its corpse after the death clip") {
+	World w({ratRow("rat_giant", Temper::Hostile)}, {{"rat_giant", 60.f, 60.f}});
+	CHECK(w.monsters.hit(w.region, 0, 100));
+	const Monster& m = w.monsters.all[0];
+	CHECK_FALSE(m.alive());
+	CHECK_FALSE(m.corpse());
+	CHECK(bites(w.run(partyAt(60.f, 62.f), MonsterTuning::DIE_SECONDS + 0.1f)) == 0);
+	CHECK(m.corpse());
+	CHECK_FALSE(w.monsters.hit(w.region, 0, 5)); // a corpse takes no more
+}
+
+TEST_CASE("monsters: the closest living one in view") {
+	World w({ratRow("rat", Temper::Peaceful)}, {{"rat", 60.f, 50.f}, {"rat", 60.f, 40.f}, {"rat", 60.f, 70.f}});
+	const PartySpot party = partyAt(60.f, 60.f);
+	CHECK(w.monsters.nearestInView(w.region, party, 0.f, 35.f, 30.f) == 0); // north: the nearer of two
+	CHECK(w.monsters.nearestInView(w.region, party, 180.f, 35.f, 30.f) == 2); // south
+	CHECK(w.monsters.nearestInView(w.region, party, 90.f, 35.f, 30.f) == -1); // west: none
+	w.monsters.kill(0);
+	CHECK(w.monsters.nearestInView(w.region, party, 0.f, 35.f, 30.f) == 1);
+}

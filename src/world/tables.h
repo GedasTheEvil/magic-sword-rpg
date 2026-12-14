@@ -65,6 +65,15 @@ constexpr int MAX_RESIST = 200; // MM's: 200 is immune
 
 constexpr int TIERS = 3; // MM's families of three: base, stronger, strongest
 
+// How a monster takes the party (plan monster-combat, design.md Combat): `peaceful` never starts a fight (attacking one
+// turns its kind that sees it), `territorial` attacks once the party comes within its reach, `hostile` rushes the party
+// once it notices it.
+enum class Temper : std::uint8_t { Peaceful, Territorial, Hostile };
+constexpr std::array<const char*, 3> TEMPER_NAMES = {"peaceful", "territorial", "hostile"};
+// When it flees: `reckless` never, `wary` below 25 % health, `coward` below 50 %.
+enum class Nerve : std::uint8_t { Reckless, Wary, Coward };
+constexpr std::array<const char*, 3> NERVE_NAMES = {"reckless", "wary", "coward"};
+
 // The `box` column of the monster and decor tables (plan object-collision): `W D H` metres (width along the model's
 // x, depth along its z, height up from its origin), `W D H X Z` with its middle off the origin, `none` for a thing
 // that blocks nothing; empty: the box round the model's frame 0. Several boxes split by `;` (plan village-buildings:
@@ -90,6 +99,14 @@ struct MonsterRow {
 	float speed = 0.f; // metres a second
 	int xp = 0;
 	std::array<int, 4> resist{}; // by Element, 0 to MAX_RESIST
+	// Behaviour (plan monster-combat, design.md Combat).
+	Temper temper = Temper::Hostile;
+	Nerve nerve = Nerve::Reckless;
+	float sight = 15.f; // metres: it notices the party this near, in sight
+	float reach = 1.5f; // metres from its middle to the party's: its bite reaches; a territorial one's trigger too
+	Dice gold; // what its corpse gives
+	bool flies = false; // bats: fly at a height, swoop to bite
+	float wander = 0.f; // metres round its place it wanders; 0 stays
 	int line = 0;
 };
 
@@ -223,6 +240,7 @@ struct ItemRow {
 	Rank rank = Rank::Normal; // the skill's rank it needs (plan item-skill-ranks); normal: any rank
 	Dice damage; // weapons
 	int attack = 0; // the to-hit bonus, weapons
+	float recovery = 2.f; // seconds a character waits after a blow or a shot with it (plan monster-combat), weapons
 	bool twoHanded = false; // melee
 	int armour = 0; // the armour value, armour
 	std::string text; // books: the text id (letters, notes, books)
