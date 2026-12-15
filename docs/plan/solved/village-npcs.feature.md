@@ -1,6 +1,6 @@
 # Village residents: people behind the doors and their talk
 
-Status: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [village-map](solved/village-map.feature.md).
+Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-14, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [village-map](village-map.feature.md).
 
 ## Idea
 
@@ -15,8 +15,8 @@ talk. Shops' trade: plan village-shops; quests: plan village-quests (both build 
 * The building screen (`LinkScreens`, the dialog page) shows the building's name, its people's portraits; a click on
   one shows their greeting and topics; a topic click shows its text. Right-click info on a portrait (who they are).
 * Portraits: from the MPFB pipeline (plan portraits; not the dungeon-crawl characters, they do not fit), villagers'
-  clothes, not the party's: the men in white linen shirts ([design.md](../design.md#setting), Clothing).
-  Skins, hair, beards, eyebrows from MPFB's installed CC0 packs ([modeling.md](../modeling.md), MPFB2); the linen
+  clothes, not the party's: the men in white linen shirts ([design.md](../../design.md#setting), Clothing).
+  Skins, hair, beards, eyebrows from MPFB's installed CC0 packs ([modeling.md](../../modeling.md), MPFB2); the linen
   shirts scripted (the packs' shirts are modern).
 * Names and greetings (proposal, Lithuanian in sound): the elder, the herb woman, the smith, the tavern keeper, two
   or three villagers; each with two or three topics of local news (the rats, the bats, the forest, the hill fort).
