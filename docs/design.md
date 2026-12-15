@@ -101,7 +101,7 @@ has a maximum rank per skill (none: cannot learn it). The skills:
 
 A skill's effect comes with the plan that uses it; the table lists them all.
 
-**Knowledge** (the user, 2026-12-14; plan [knowledge](plan/knowledge.feature.md); new to MM): what the
+**Knowledge** (the user, 2026-12-14; plan [knowledge](plan/solved/knowledge.feature.md); new to MM): what the
 party knows without a level or rank: tongues, letters (reading), rune lore, cartography. Party-wide: learned once from a
 teacher for gold only, no skill points; listed on every character's Awards page, not the Skills page. Tongues: Baltic
 (the party starts with it), Slavic, Germanic, Latin. A tongue gates talk (plan
@@ -493,7 +493,7 @@ fleeing monsters, hiring.
 ## Time
 
 Decided 2026-12-15 (plan [calendar](plan/calendar.feature.draft.opus.md); the clock and the sun: plan
-[time-of-day](plan/time-of-day.feature.md)). Every party tells the time roughly: the month and its part
+[time-of-day](plan/solved/time-of-day.feature.md)). Every party tells the time roughly: the month and its part
 (early, middle, late), no day and no year; the part of the day (dawn, morning, noon, evening, dusk, night), no hours.
 The knowledge calendar (the Christian reckoning, taught by monks) shows the day, the month, the year and hh:mm.
 Months bear Lithuanian names in English ("Of Dryness", "Of Linden"). Four seasons; sunrise and sunset follow the date

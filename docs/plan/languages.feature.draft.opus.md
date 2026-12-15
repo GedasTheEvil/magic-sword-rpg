@@ -1,6 +1,6 @@
 # Languages: the party talks only with people whose tongue a member speaks
 
-Status: draft 2026-12-14, size L, needs first: [knowledge](knowledge.feature.md).
+Status: draft 2026-12-14, size L, needs first: [knowledge](solved/knowledge.feature.md).
 
 ## Idea
 

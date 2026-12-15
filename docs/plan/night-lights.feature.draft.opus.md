@@ -4,7 +4,7 @@ Status: draft 2026-12-15, size M, needs nothing first.
 
 ## Idea
 
-Left out of plan [time-of-day](time-of-day.feature.md) ("welcome if cheap; else a follow-up draft"). Since that plan
+Left out of plan [time-of-day](solved/time-of-day.feature.md) ("welcome if cheap; else a follow-up draft"). Since that plan
 the outdoor night is dark blue under the moon (`dayAt` in `world/daylight.*`), the flames' point lights already shine
 (`addFlameLights` in `game/main.cpp`), but nothing else lights the village after dusk.
 

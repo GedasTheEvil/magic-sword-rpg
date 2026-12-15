@@ -1,6 +1,6 @@
 # Passage of time: a clock, day and night, sunrise and sunset
 
-Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs nothing first.
+Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs nothing first.
 
 ## Idea
 
@@ -21,18 +21,18 @@ later". Partly answers design.md's open question 2 (time); days, rest and food s
   blue sky and ambient, dark enough to need light but never black (the player still sees the terrain near by); stars
   and a moon are welcome, implementer's choice. `fairDay` stays as the fixed day for tests and shots.
 * Indoors: no change (no sky); the clock keeps running.
-* **Showing the time**: the hour on the HUD (a small clock or sun/moon dial, [ui.md](../ui.md) look).
+* **Showing the time**: the hour on the HUD (a small clock or sun/moon dial, [ui.md](../../ui.md) look).
 * **Scenarios**: a `time HH:MM` setup command (and in play scripts) so a test or a play-test starts at night or dawn;
   `make shot` and existing scenarios start at a fixed hour so their pictures do not change.
 * Travel between regions passes its travel days on the clock (design.md Maps: "pass no time yet").
 * The lights of the night (the party's light, the village's windows and fire altar) are welcome if cheap; else a
   follow-up draft.
-* Write the decisions into [design.md](../design.md) (a Time section; open question 2 narrowed to calendar, rest and
+* Write the decisions into [design.md](../../design.md) (a Time section; open question 2 narrowed to calendar, rest and
   food).
 * Unit tests: the clock (minutes to day and hh:mm, pause, turn steps), the sun's direction at 6:00, 12:00, 18:00 and
   midnight, the light's colours at dawn, noon, dusk and night.
 
-With plan [realistic-shadows](solved/realistic-shadows.feature.md) the sun's shadows turn with the hour; the
+With plan [realistic-shadows](realistic-shadows.feature.md) the sun's shadows turn with the hour; the
 two play-test well together but neither needs the other first.
 
 Open: the start hour; the turn mode's time per action; a moon and stars; the HUD clock's look; how fast travel days
@@ -52,8 +52,8 @@ pass on screen.
 * Scenario runs and `--shot` start at 14:20 (pictures as before), the game and play scripts at 9:00; `time HH:MM` and
   `--time HH:MM` set it; `expect clock`.
 * Travel: the trip's days pass on the clock, at once (no fast clock on screen: the loading screen shows).
-* Left out: the turn mode's time per action (no turn mode yet: plan [turn-mode](turn-mode.feature.draft.opus.md)
-  sets it); the lights of the night: plan [night-lights](night-lights.feature.draft.opus.md).
+* Left out: the turn mode's time per action (no turn mode yet: plan [turn-mode](../turn-mode.feature.draft.opus.md)
+  sets it); the lights of the night: plan [night-lights](../night-lights.feature.draft.opus.md).
 
 ## Play-test
 

@@ -1,7 +1,7 @@
 # Knowledge: things a character knows, bought for gold, no skill points, listed as awards
 
-Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs first: [awards-page](solved/awards-page.feature.md),
-[village-npcs](solved/village-npcs.feature.md).
+Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs first: [awards-page](awards-page.feature.md),
+[village-npcs](village-npcs.feature.md).
 
 ## Idea
 
@@ -14,13 +14,13 @@ The first knowledges (each its own draft for what it unlocks):
 
 | Knowledge | Unlocks | Draft |
 |---|---|---|
-| Baltic | talk with the tribes' people; the party starts with it | [languages](languages.feature.draft.opus.md) |
+| Baltic | talk with the tribes' people; the party starts with it | [languages](../languages.feature.draft.opus.md) |
 | Slavic | talk with the Slavic lands' people (east, south) | languages |
 | Germanic | talk with the Order's people | languages |
-| Latin | talk with the clergy; read Latin books (with letters) | languages, [letters-runes](letters-runes.feature.draft.opus.md) |
-| letters (reading) | Christian books, scrolls, spell books | [letters-runes](letters-runes.feature.draft.opus.md) |
+| Latin | talk with the clergy; read Latin books (with letters) | languages, [letters-runes](../letters-runes.feature.draft.opus.md) |
+| letters (reading) | Christian books, scrolls, spell books | [letters-runes](../letters-runes.feature.draft.opus.md) |
 | rune lore | Baltic "books": rune staves, carved signs, painted cloths | letters-runes |
-| cartography | the world map | [cartography](cartography.feature.draft.opus.md) |
+| cartography | the world map | [cartography](../cartography.feature.draft.opus.md) |
 
 ## Plan
 
@@ -48,7 +48,7 @@ The first knowledges (each its own draft for what it unlocks):
   Germanic and Latin got their award rows.
 * The teacher's `teaches ID` line is in their talk file (`content/talk/`); Eitvilas the hunter (the tavern) teaches
   cartography. His offer shows under the greeting, a "Learn Cartography" tile before Leave.
-* Scenario commands `know ID` and `gold N` (the play-test needs gold); scenario `tests/scenarios/knowledge.txt`.
+* Scenario commands `know ID` and `gold N` (the play-test needs gold); scenario `tests/scenarios/solved/knowledge.txt`.
 * The teacher's tongue (no lesson without a shared tongue) waits for plan languages.
 
 ## Play-test

@@ -1,5 +1,0 @@
-# Plan time-of-day: 5:45 in Laumkiemis, looking east: the sun rises, the sky brightens.
-map pagirys
-at 230 262
-face 270
-time 05:45
