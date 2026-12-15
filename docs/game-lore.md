@@ -34,6 +34,11 @@ The magic schools follow MM's shape (four elements, three of the self, light and
 Velnias, the folk devil, belongs to both traditions: a trickster of the pagan tales and the devil of the Christian
 ones. He makes deals, and his deals have a price.
 
+The two paths (the user, 2026-12-15, confirmed; the rules in [design.md](design.md#party)): midgame the party sides with
+the Christian orders or with the old gods. The Christian path teaches the self schools to their height and gives
+Light. The Pagan path does the same for the elements and gives Velnias's Dark. Before the choice, both worlds teach the
+lower ranks.
+
 Above the gods there may be an older power of our own making (the role MM's ancient lore plays): a lost people or
 force whose traces lie under the myths. To decide with the story.
 

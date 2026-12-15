@@ -75,9 +75,17 @@ sex (picks the voice and how a class or title reads; no effect on the numbers).
 **Classes with promotions** (MM6/7's way), five: Warrior (karys: the best melee, heavy armour, no magic), Hunter
 (medžiotojas: bow, light armour, a little Air and Earth), Seer (žynys: the priest; Spirit, Mind, Body), Witch or
 Sorcerer by sex (ragana / burtininkas, one class: Fire, Air, Water, Earth), Herbalist (žolininkė: druid-like,
-alchemy and foraging; Body, Earth, a little Water). Two promotions each: the second tier by a quest, the third a
-choice between the orders' Light and Velnias's Dark (the only way to those schools). The class names are working
-names.
+alchemy and foraging; Body, Earth, a little Water). Two promotions each: the second tier by a quest, the third
+follows the party's path. The class names are working names.
+
+**The path** (the user, 2026-12-15; MM7's way): midgame the whole party makes one story choice, the Christian path or
+the Pagan path. It cannot be changed. The Christian path leans on the self schools (spirit, mind, body) and Light. The
+Pagan path leans on the elemental schools (fire, air, water, earth) and Velnias's Dark. Every character's third
+promotion follows the party's path. The path gates:
+* Grandmaster of an elemental school is taught only to a party on the Pagan path, grandmaster of a self school only to
+  one on the Christian path. Normal to master ranks are open to both paths (class maximums still apply).
+* Light and Dark are learned only after the third promotion: Light on the Christian path, Dark on the Pagan path,
+  never both.
 
 **Six attributes:** might, intellect, personality, endurance, accuracy, speed. No luck: every bonus is a visible number
 (what luck did in MM, criticals and resistances, comes from visible numbers or goes). Intellect drives the elemental
@@ -96,7 +104,8 @@ has a maximum rank per skill (none: cannot learn it). The skills:
 * Weapons: dagger, sword, axe, spear, mace, staff, bow, sling.
 * Armour: light, medium, heavy, shield (by weight, not material: light is gambeson, padded linen, fur, leather;
   medium mail, lamellar, scale; heavy mail with plates, coat of plates; user 2026-12-13, plan character-skills-page).
-* Magic: fire, air, water, earth, spirit, mind, body, light, dark (light and dark after the last promotion).
+* Magic: fire, air, water, earth (the elemental schools), spirit, mind, body (the self schools), light, dark (light
+  and dark after the third promotion, by the path: [The path](#party)).
 * Misc: alchemy, identify item, repair, merchant, perception, disarm traps, bodybuilding (health), meditation (mana),
   learning (experience), armsmaster (all weapons), foraging (more and better reagents from foraging spots).
 
@@ -523,8 +532,8 @@ night (the party's, windows, fires): a later plan.
    Decided so far (the user, 2026-12-15): spells are learned from two sources. The Christian towns sell spell books
    (letters and a tongue to read them). The Baltic magic shops sell **rune stones** (rune lore to read them) for
    fire, air, water and earth at normal and expert rank, and for body at normal rank only (poison and low healing).
-   Mind, spirit and body from expert rank up come only from the Christian books. Light and dark are unchanged (after
-   the last promotion).
+   Mind, spirit and body from expert rank up come only from the Christian books. Grandmaster ranks and Light / Dark follow the
+   party's path ([The path](#party)).
 2. Time: how food is found or bought beyond the tavern; the seasons' look (snow, bare trees).
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
 4. Alchemy: the mixing rules.
