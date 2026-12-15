@@ -1,0 +1,23 @@
+# Plan hud-food-gold: the counts above the sundial; a rest eats the food.
+map pagirys
+at 230 262
+face 90
+time 20:30
+food 9
+gold 123456
+shot counts
+expect food == 9
+expect gold == 123456
+key R
+wait 1
+click 43.2 65.5
+wait 4s
+expect food == 5
+shot after
+key escape
+wait 1
+press 80.5 87.6 right
+shot info-gold
+release
+press 80.5 84 right
+shot info-food

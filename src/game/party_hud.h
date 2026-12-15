@@ -78,7 +78,7 @@ class PartyHud {
 	int fontGeneration_ = -1;
 	// Its pictures (tools/textures/ui.py painted the first ones), loaded at the first draw: the button's book, the
 	// condition icons (a row in CONDITION_NAMES' order); the portraits by portrait and expression at their first use.
-	Texture spellbookIcon_, conditionIcons_;
+	Texture spellbookIcon_, conditionIcons_, hudIcons_; // hudIcons_: food, gold (plan hud-food-gold)
 	PortraitPictures portraits_;
 	bool loaded_ = false;
 	void load();
@@ -87,6 +87,7 @@ class PartyHud {
 	void spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void compass(const ui::Rect& r, float yawDeg);
 	void minimap(const ui::Rect& r, const PartyHudFrame& frame);
+	void counts(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void sundial(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void messageLine(const ui::Rect& r, int now);
 	void spellbookScreen(const PartyHudFrame& frame, int resX, int resY);

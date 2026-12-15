@@ -1605,7 +1605,8 @@ int main(int argc, char* argv[]) {
 				barPoint(event.button.x, event.button.y, x, y);
 				const ui::PartyBarLayout layout = barLayout();
 				if (screen >= 0 || spellbook || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y) ||
-					layout.dial.contains(x, y) || layout.time.contains(x, y))
+					layout.dial.contains(x, y) || layout.time.contains(x, y) || layout.food.contains(x, y) ||
+					layout.gold.contains(x, y))
 					ui::holdInfo();
 				else
 					looking = SDL_SetWindowRelativeMouseMode(window.window, true);

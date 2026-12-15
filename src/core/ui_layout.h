@@ -107,7 +107,7 @@ class InfoHold {
 // The HUD over the 3D view, on the square canvas 100 high (beginSquareCanvas) whose width follows the window: one
 // framed bar across the bottom; in it, kept together and centred, the four portraits (each with its health and mana
 // bars and its condition icon), the spellbook button, the compass over the minimap, then the clock (plan time-of-day:
-// its dial over the time). A window too narrow for them
+// its dial over the time, the food and gold counts above, plan hud-food-gold). A window too narrow for them
 // shrinks the bar as a whole. The message line sits above the bar.
 constexpr float PARTY_BAR_H = 21.f; // at scale 1
 constexpr float PARTY_BAR_BAND = 2.f; // the ornament band along its top edge
@@ -127,12 +127,15 @@ struct PartyBarLayout {
 	PortraitSlot slots[PARTY_SLOTS];
 	Rect spellbook; // the button
 	Rect compass, minimap;
+	Rect food, gold; // the counts above the clock (plan hud-food-gold): an icon left, the number right of it
 	Rect dial, time; // the clock: the sun's or the moon's place over the horizon, the hh:mm under it
 	Rect message; // the line above the bar, its text centred
 };
 
 // The bar on a canvas `canvasW` wide and 100 high.
 [[nodiscard]] PartyBarLayout partyBar(float canvasW);
+// A count as the bar shows it: the number, "1M+" from a million (plan hud-food-gold).
+[[nodiscard]] std::string countText(int n);
 // The slot under a canvas point; -1 for none.
 [[nodiscard]] int portraitAt(const PartyBarLayout& layout, float x, float y);
 

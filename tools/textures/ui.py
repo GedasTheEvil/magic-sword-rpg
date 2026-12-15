@@ -22,6 +22,8 @@ Run this again only to start one over (--only bark,conditions ...); it overwrite
     media/textures/ui/<skin>/band.png       128 x 32, tiles along its length; its height fills the band
     media/textures/ui/<skin>/spellbook.png  64 x 64 RGBA: the button's icon
     media/textures/ui/conditions.png   64 x 64 a cell, RGBA, one row in CONDITION_NAMES' order (good: empty)
+    media/textures/ui/hud_icons.png    64 x 64 a cell, RGBA, two cells: food (an apple, a drumstick), gold (coins);
+                                       the party bar's counts (plan hud-food-gold)
 """
 
 import math
@@ -153,6 +155,31 @@ def conditions():
         d.ellipse([x + 8, 8, x + s - 9, s - 9], fill=colour)
         d.text((x + s / 2, s / 2), name[0].upper(), font=font, fill=WHITE, anchor="mm")
     save(pic, os.path.join(UI, "conditions.png"))
+
+
+def hud():
+    s = 64
+    pic = Image.new("RGBA", (s * 2, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pic)
+    dark = (60, 36, 20)
+    # Food: an apple (left, low) and a drumstick (right, high).
+    d.ellipse([4, 22, 36, 54], fill=(190, 34, 28), outline=dark, width=2)
+    d.ellipse([10, 27, 18, 35], fill=(235, 120, 110))
+    d.line([(20, 24), (22, 12)], fill=dark, width=3)
+    d.polygon([(22, 14), (32, 8), (30, 18)], fill=(70, 140, 50), outline=dark)
+    d.line([(40, 42), (56, 14)], fill=(238, 230, 205), width=5)  # the bone
+    d.ellipse([52, 8, 62, 18], fill=(238, 230, 205), outline=dark)
+    d.ellipse([34, 30, 54, 56], fill=(170, 92, 44), outline=dark, width=2)  # the meat
+    d.ellipse([39, 35, 46, 43], fill=(205, 130, 74))
+    # Gold: a stack of three coins and one leaning.
+    x = s
+    gold, rim, shine = (238, 190, 40), (140, 96, 14), (255, 235, 140)
+    for cy in (50, 40, 30):
+        d.ellipse([x + 8, cy - 8, x + 44, cy + 8], fill=gold, outline=rim, width=2)
+        d.arc([x + 13, cy - 5, x + 39, cy + 5], 190, 340, fill=shine, width=2)
+    d.ellipse([x + 32, 26, x + 60, 54], fill=gold, outline=rim, width=2)
+    d.ellipse([x + 38, 32, x + 54, 48], outline=rim, width=2)
+    save(pic, os.path.join(UI, "hud_icons.png"))
 
 
 # ---------------------------------------------------------------- wood-iron: dark oak and iron
@@ -319,7 +346,7 @@ SKINS = {
         "spellbook": iron_spellbook,
     },
 }
-SHARED = {"conditions": conditions}
+SHARED = {"conditions": conditions, "hud": hud}
 
 
 def main(argv):

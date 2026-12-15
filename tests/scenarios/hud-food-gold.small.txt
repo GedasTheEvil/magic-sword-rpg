@@ -1,0 +1,9 @@
+# Plan hud-food-gold: the smallest window (320x240): the counts fit in the bar.
+size 320x240
+map pagirys
+at 230 262
+face 90
+time 20:30
+food 9
+gold 999999
+shot small

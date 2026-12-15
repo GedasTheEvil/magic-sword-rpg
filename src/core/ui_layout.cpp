@@ -98,7 +98,8 @@ constexpr float ICON = 4.f;
 constexpr float BUTTON_W = 8.f;
 constexpr float MAP_SIDE = 13.f;
 constexpr float COMPASS_H = 3.f;
-constexpr float CLOCK_W = 11.f, TIME_H = 4.f, DIAL_GAP = 1.f;
+constexpr float CLOCK_W = 14.f, TIME_H = 3.4f, DIAL_GAP = 0.5f; // the right column: counts, time, dial
+constexpr float COUNT_H = 3.4f; // a count's row (plan hud-food-gold)
 constexpr float GROUP_W = BAR_PAD + PARTY_SLOTS * SLOT_W + (PARTY_SLOTS - 1) * SLOT_GAP + BAR_PAD + BUTTON_W + BAR_PAD +
 						  MAP_SIDE + BAR_PAD + CLOCK_W + BAR_PAD;
 constexpr float MESSAGE_GAP = 1.5f; // the bar's top to the message line
@@ -129,8 +130,12 @@ PartyBarLayout partyBar(float canvasW) {
 	l.minimap = at(x, BAR_PAD, MAP_SIDE, MAP_SIDE);
 	l.compass = at(x, BAR_PAD + SLOT_H - COMPASS_H, MAP_SIDE, COMPASS_H);
 	x += MAP_SIDE + BAR_PAD;
+	// From the bottom up (y grows up here): the time, the dial, the gold, the food on top.
 	l.time = at(x, BAR_PAD, CLOCK_W, TIME_H);
-	l.dial = at(x, BAR_PAD + TIME_H + DIAL_GAP, CLOCK_W, SLOT_H - TIME_H - DIAL_GAP);
+	const float colH = SLOT_H - 2 * (COUNT_H + DIAL_GAP);
+	l.dial = at(x, BAR_PAD + TIME_H + DIAL_GAP, CLOCK_W, colH - TIME_H - DIAL_GAP);
+	l.gold = at(x, BAR_PAD + colH + DIAL_GAP, CLOCK_W, COUNT_H);
+	l.food = at(x, BAR_PAD + colH + COUNT_H + 2 * DIAL_GAP, CLOCK_W, COUNT_H);
 	const float messageW = std::min(MESSAGE_MAX_W, canvasW);
 	l.message = {(canvasW - messageW) / 2, l.bar.h + MESSAGE_GAP, messageW, MESSAGE_H};
 	return l;
@@ -142,6 +147,12 @@ Rect screenArea(int resX, int resY) {
 	const PartyBarLayout bar = partyBar(canvasW);
 	const float barTop = area.y + area.h * (bar.bar.y + bar.bar.h) / 100.f; // both canvases span the window's height
 	return {area.x, barTop, area.w, area.y + area.h - barTop};
+}
+
+std::string countText(int n) {
+	if (n >= 1000000)
+		return std::to_string(n / 1000000) + "M+";
+	return std::to_string(std::max(n, 0));
 }
 
 int portraitAt(const PartyBarLayout& layout, float x, float y) {

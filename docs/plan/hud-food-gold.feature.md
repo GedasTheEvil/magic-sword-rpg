@@ -1,6 +1,6 @@
 # HUD: food and gold counts above the sundial
 
-Status: draft 2026-12-15, size S, needs [calendar](calendar.feature.md) first.
+Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-15, size S, needs [calendar](calendar.feature.md) first.
 
 ## Idea
 
@@ -25,3 +25,4 @@ above the sundial (plan calendar puts the sundial next to the minimap).
 
 * `bin/game --play tests/play/hud-food-gold.txt` (party with food and gold, a monster near): the counts show above
   the sundial. Kill the monster, take its gold: the gold count goes up. Rest (R): the food count goes down.
+  Right-click a count: its info box.

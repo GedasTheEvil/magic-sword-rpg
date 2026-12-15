@@ -175,7 +175,7 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 		CHECK(l.band.within(l.bar));
 		CHECK(l.message.within(canvas));
 		CHECK(l.message.y >= l.bar.y + l.bar.h);
-		std::vector<Rect> parts = {l.spellbook, l.compass, l.minimap, l.dial, l.time};
+		std::vector<Rect> parts = {l.spellbook, l.compass, l.minimap, l.food, l.gold, l.dial, l.time};
 		for (const ui::PortraitSlot& p : l.slots) {
 			parts.push_back(p.slot);
 			CHECK(p.face.within(p.slot));
@@ -197,6 +197,14 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 		CHECK(l.dial.x > l.minimap.x + l.minimap.w);
 		CHECK(l.dial.y >= l.time.y + l.time.h);
 		CHECK(l.dial.x == doctest::Approx(l.time.x));
+		// The counts (plan hud-food-gold): food, gold, then the dial and the time, in its column, inside the bar.
+		CHECK(l.food.y >= l.gold.y + l.gold.h); // y grows up: the food on top
+		CHECK(l.gold.y >= l.dial.y + l.dial.h);
+		CHECK(l.food.x == doctest::Approx(l.dial.x));
+		CHECK(l.food.w == doctest::Approx(l.dial.w));
+		CHECK(l.food.within(l.bar));
+		CHECK(l.gold.within(l.bar));
+		CHECK(l.dial.h > 0.f);
 		// The group stays together, centred: the portraits keep their size on a wide window.
 		CHECK(l.slots[0].slot.x - l.bar.x == doctest::Approx(l.bar.x + l.bar.w - (l.dial.x + l.dial.w)));
 		if (win.w * 3 >= win.h * 4)
@@ -276,4 +284,13 @@ TEST_CASE("the message line: a new message replaces the old, it fades after MESS
 	CHECK(ui::messageLine().Alpha(GameClock::now()) < 0.01f);
 	GameClock::advance(1);
 	CHECK(ui::messageLine().Alpha(GameClock::now()) == 0.f);
+}
+
+// Plan hud-food-gold.
+TEST_CASE("a count's text: the number, from a million M+") {
+	CHECK(ui::countText(0) == "0");
+	CHECK(ui::countText(12) == "12");
+	CHECK(ui::countText(999999) == "999999");
+	CHECK(ui::countText(2500000) == "2M+");
+	CHECK(ui::countText(-3) == "0");
 }

@@ -106,6 +106,8 @@ void PartyHud::load() {
 	spellbookIcon_.ClampToEdge();
 	conditionIcons_.LoadPNG(MEDIA_DIR "textures/ui/conditions.png", TexFilter::Flat);
 	conditionIcons_.ClampToEdge();
+	hudIcons_.LoadPNG(MEDIA_DIR "textures/ui/hud_icons.png", TexFilter::Flat);
+	hudIcons_.ClampToEdge();
 }
 
 void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
@@ -132,6 +134,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	spellbookButton(layout, frame);
 	compass(layout.compass, frame.yawDeg);
 	minimap(layout.minimap, frame);
+	counts(layout, frame);
 	if (frame.time != nullptr)
 		sundial(layout, frame);
 	messageLine(layout.message, now);
@@ -144,6 +147,10 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 			);
 		else if (layout.spellbook.contains(frame.pointerX, frame.pointerY))
 			ui::info(layout.spellbook, "Spellbook (C)");
+		else if (layout.food.contains(frame.pointerX, frame.pointerY))
+			ui::info(layout.food, std::format("Food: {} meals", frame.party->food));
+		else if (layout.gold.contains(frame.pointerX, frame.pointerY))
+			ui::info(layout.gold, std::format("Gold: {}", frame.party->gold));
 		else if (frame.time != nullptr && (layout.dial.contains(frame.pointerX, frame.pointerY) ||
 										   layout.time.contains(frame.pointerX, frame.pointerY)))
 			ui::info(
@@ -284,6 +291,24 @@ void drawSky(const Rect& r, int dayOfYear, double minuteOfDay) {
 		ui::disc(r.cx() - dx, horizon - dy, body * 0.85f, body * 0.85f, MOON_DOT, 1.f);
 	ui::fillRect({r.x, r.y, r.w, horizon - r.y}, GROUND_TOP, GROUND_LOW, 1.f);
 	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
+}
+
+// The food and gold counts (plan hud-food-gold): an icon, the number right of it.
+void PartyHud::counts(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {
+	const Rect rows[2] = {layout.food, layout.gold};
+	const std::string texts[2] = {ui::countText(frame.party->food), ui::countText(frame.party->gold)};
+	for (int i = 0; i < 2; i++) {
+		const Rect& r = rows[i];
+		ui::field(r, 1.f);
+		ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
+		ui::atlasIcon({r.x + 0.2f, r.y, r.h, r.h}, hudIcons_.ID(), i, 2, 1, {1.f, 1.f, 1.f});
+	}
+	ui::beginText();
+	for (int i = 0; i < 2; i++) {
+		const Rect& r = rows[i];
+		ui::textCenteredIn(small_, {r.x + r.h, r.y, r.w - r.h, r.h}, texts[i].c_str(), ui::palette().ink);
+	}
+	ui::beginShapes();
 }
 
 // The sundial (plans time-of-day, calendar): the sky and the sun's place; under it the part of the day, or hh:mm with

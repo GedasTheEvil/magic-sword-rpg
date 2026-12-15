@@ -88,7 +88,7 @@ A rest screen, as in Might and Magic 6 to 8, shows the time in the party's mode,
 * `Party::food` (12 to start). `calendar` knowledge (300 gold), taught by Vaidotas (the elder) for now.
 * Scenario setup `food N`, `date DAY MONTH YEAR`; fields `day`, `food`; screen `rest`. Scenarios
   `tests/scenarios/calendar*.txt`.
-* Left out: food on the party bar (plan [hud-food-gold](hud-food-gold.feature.draft.sonet.md)); a seasonal look.
+* Left out: food on the party bar (plan [hud-food-gold](hud-food-gold.feature.md)); a seasonal look.
 
 ## Play-test
 
