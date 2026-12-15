@@ -1,0 +1,190 @@
+#ifndef FIGHT_STATE_H
+#define FIGHT_STATE_H
+
+// The fight's rules and state (plan monster-combat, design.md Combat; out of game/fight, plan architecture-game-state):
+// a region's monsters (src/world/monsters.h), the party's blows and shots (src/rules/combat.h), the missiles in
+// flight, the monsters' bites, the corpses and their gold, the kills remembered per map for the session, each
+// character's recovery. GL-free: it plays no sound and writes no message, it returns events (FightEvent) that the
+// game's Fight (src/game/fight.h) plays. Indoors (no monsters yet) it holds none. tests/unit/fight_state_test.cpp.
+
+#include "character.h"
+#include "../core/rng.h"
+#include "../model/model_info.h"
+#include "../world/collision.h"
+#include "../world/monsters.h"
+#include <array>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+
+// The party as a fight sees it this frame.
+struct FightParty {
+	const Tables* tables = nullptr;
+	const PartyTables* partyTables = nullptr;
+	Party* party = nullptr;
+	const Body* body = nullptr;
+	float yawDeg = 0.f;
+};
+
+// A ray from the eye (a click or the crosshair): its start and unit direction.
+struct ViewRay {
+	float x = 0.f, y = 0.f, z = 0.f;
+	float dx = 0.f, dy = 0.f, dz = -1.f;
+};
+
+// What the fight did that the game shows: a sound to play, a line for the message line.
+struct FightEvent {
+	enum class Kind {
+		Message, // text
+		Swing, // a blow
+		Hit, // a blow that hit
+		Release, // a shot
+		ArrowHit, // a shot that hit
+		Coins, // a corpse looted
+		Bite, // monster bites (or strikes)
+		Die, // monster dies
+	};
+	Kind kind = Kind::Message;
+	int monster = -1; // Bite, Die
+	std::string text; // Message
+};
+
+class FightState {
+  public:
+	static constexpr float LOOT_REACH = 3.f; // metres from the party to a corpse's edge
+	static constexpr float VIEW_HALF_DEG = 35.f; // Q's target: the closest monster within this of the way it looks
+	// A villager turned monster (plan village-walkers): its key this plus its index among the region's walkers.
+	static constexpr int VILLAGER_KEY = 1000000;
+	// A walker of the region that joins the fight (Villagers::leave).
+	struct Joiner {
+		const NpcRow* npc = nullptr;
+		int walker = 0; // its index among the region's walkers
+		float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
+	};
+	// The model of a monster row (its clips' sizes), loaded once by the game; null (the error added): none, the monster
+	// is gone.
+	using ShapeOf = std::function<const ModelInfo*(const MonsterRow& row, std::vector<std::string>& errors)>;
+	// A monster as shown: its clip and playback (spawned from the fight's random stream), its model.
+	struct Shown {
+		ModelState state = ModelState::Idle;
+		ClipPlayback playback{};
+		const ModelInfo* info = nullptr;
+	};
+	struct Missile {
+		float x = 0.f, y = 0.f, z = 0.f;
+		float dx = 0.f, dy = 0.f, dz = 0.f; // unit
+		float left = 0.f; // metres to fly
+		int target = -1, member = 0, damage = 0;
+		bool hits = false;
+	};
+
+	explicit FightState(std::uint64_t seed = 1) : rng_(seed) {}
+
+	// The region's monsters, the kills remembered for `map` applied; none indoors (null). The model errors go to
+	// `errors`.
+	void enter(
+		const Region* region,
+		const Tables& tables,
+		const std::vector<Obstacle>& decor,
+		const std::string& map,
+		const ShapeOf& shapeOf,
+		std::vector<std::string>& errors
+	);
+	// The walkers join the fight where they stand, all hostile (plan village-walkers, design.md Combat: whatever walks
+	// outside can be killed): each a monster of the monsters.tsv `villager` row with its own name, model, texture and
+	// size, its kill remembered as the monsters'. The map remembers it for the session (provoked: they join at once
+	// when the party comes back). Returns walker `first`'s monster (-1: none).
+	int join(const Tables& tables, const std::vector<Joiner>& walkers, int first, const ShapeOf& shapeOf);
+	// The map's villagers were attacked (this session): they are monsters.
+	[[nodiscard]] bool provoked() const;
+	// Metres to the edge of the monster Q attacks (attack's target -1); infinity: none.
+	[[nodiscard]] float targetDistance(const FightParty& p) const;
+	// The map's monsters placed anew, its kills forgotten (the debug key, the scenario's `respawn`).
+	void respawn(const Tables& tables, const std::vector<Obstacle>& decor);
+
+	// One update: the monsters move and bite, the missiles fly, the recoveries run down.
+	void update(const Ground& ground, const FightParty& p, float seconds);
+	// The selected character (or the next ready one in party order) acts on monster `target` (-1: the closest in
+	// view): a blow in reach, else a shot, else nothing. True when someone acted.
+	bool attack(const FightParty& p, int& selected, int target, int now);
+	// The living monster or the corpse the ray hits first; -1: none.
+	[[nodiscard]] int pick(const ViewRay& ray) const;
+	[[nodiscard]] bool isCorpse(int i) const;
+	// The unlooted corpse nearest the party within LOOT_REACH (the use key loots it); -1: none.
+	[[nodiscard]] int corpseInReach(const FightParty& p) const;
+	// Takes the corpse's gold into the purse and removes it, within LOOT_REACH; farther the message line says so.
+	void loot(const FightParty& p, int i);
+	// Kills the living monster nearest the party (the debug key, the scenario's `kill`): its experience shared.
+	void killNearest(const FightParty& p);
+
+	// The living monsters' boxes, for the party's movement.
+	void addObstacles(std::vector<Obstacle>& out) const;
+
+	// Per character: the share of its recovery still to wait (0 ready, 1 just acted).
+	[[nodiscard]] float recovering(int member) const;
+	// The one who acted last and when (GameClock ms): its portrait flashes.
+	[[nodiscard]] int acted() const { return acted_; }
+	[[nodiscard]] int actedAt() const { return actedAt_; }
+	// The whole party is down: main fades out and wakes it at the village.
+	[[nodiscard]] bool partyDown() const { return down_; }
+	void clearDown() { down_ = false; }
+
+	[[nodiscard]] int alive() const;
+	[[nodiscard]] int corpses() const;
+	[[nodiscard]] int hostile() const; // living monsters chasing or biting the party
+	// A hostile living monster within `distance` metres of (x, z), or one chasing or biting the party: no rest (plan
+	// calendar).
+	[[nodiscard]] bool enemyNear(float x, float z, float distance) const;
+
+	// What the game draws: the monsters, how each is shown (its playback advances as it is drawn), which are gone
+	// (looted, or no model), the missiles in flight.
+	[[nodiscard]] const std::vector<Monster>& monsters() const { return monsters_.all; }
+	[[nodiscard]] std::vector<Shown>& shown() { return shown_; }
+	[[nodiscard]] const std::vector<Shown>& shown() const { return shown_; }
+	[[nodiscard]] bool gone(size_t i) const { return gone_[i]; }
+	[[nodiscard]] const std::vector<Missile>& missiles() const { return missiles_; }
+	// The events since the last call, in order.
+	[[nodiscard]] std::vector<FightEvent> takeEvents();
+
+  private:
+	// What a map's monsters were when the party left: by key, dead (and where) or looted.
+	struct Memory {
+		struct Dead {
+			float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
+			bool looted = false;
+		};
+		std::map<int, Dead> dead;
+		bool provoked = false; // its villagers attacked: they are monsters
+	};
+
+	void place(const Tables& tables, const std::vector<Obstacle>& decor);
+	void setUp(size_t i); // monster i shown with its model, its radius and recovery set; no model: gone
+	void restore(size_t i); // monster i as the map remembers it: its corpse where it fell, or gone (looted)
+	void remember();
+	void died(const FightParty& p, int i);
+	void bite(const FightParty& p, int i);
+	void land(const FightParty& p, const Missile& m);
+	void say(std::string text);
+	void sound(FightEvent::Kind kind, int monster = -1);
+	[[nodiscard]] PartySpot spot(const FightParty& p) const;
+
+	Rng rng_;
+	const Region* region_ = nullptr;
+	std::string map_;
+	Monsters monsters_;
+	std::vector<Shown> shown_;
+	std::vector<bool> gone_; // looted: removed
+	std::map<std::string, const ModelInfo*> shapes_; // by row id, from ShapeOf; null: no model
+	std::map<std::string, Memory> memory_; // by map name
+	std::map<std::string, MonsterRow> people_; // the villagers' rows, by npc id (plan village-walkers)
+	std::vector<Missile> missiles_;
+	std::array<float, PARTY_SIZE> ready_{}; // seconds each still recovers
+	std::array<float, PARTY_SIZE> recovery_{}; // its last recovery's length
+	int acted_ = -1, actedAt_ = -1;
+	bool down_ = false;
+	std::vector<FightEvent> events_;
+};
+
+#endif

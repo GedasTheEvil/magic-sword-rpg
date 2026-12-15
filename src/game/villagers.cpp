@@ -74,11 +74,11 @@ int Villagers::pick(const ViewRay& ray) const {
 int Villagers::inReach(const PartySpot& party, float yawDeg) const { return walkers_.inReach(party, yawDeg); }
 
 int Villagers::inView(const PartySpot& party, float yawDeg, float& distance) const {
-	return walkers_.inView(party, yawDeg, CombatTuning::SHOT_RANGE, Fight::VIEW_HALF_DEG, &distance);
+	return walkers_.inView(party, yawDeg, CombatTuning::SHOT_RANGE, FightState::VIEW_HALF_DEG, &distance);
 }
 
-std::vector<Fight::Joiner> Villagers::leave() {
-	std::vector<Fight::Joiner> out;
+std::vector<FightState::Joiner> Villagers::leave() {
+	std::vector<FightState::Joiner> out;
 	for (size_t i = 0; i < walkers_.all.size(); i++) {
 		const Walker& w = walkers_.all[i];
 		out.push_back({w.row, static_cast<int>(i), w.x, w.y, w.z, w.yawDeg});

@@ -38,12 +38,12 @@ class Villagers {
 	[[nodiscard]] int pick(const ViewRay& ray) const;
 	// The walker in talking reach of the party, looking yawDeg; -1: none.
 	[[nodiscard]] int inReach(const PartySpot& party, float yawDeg) const;
-	// The walker Q attacks, looking yawDeg (Fight::VIEW_HALF_DEG, CombatTuning::SHOT_RANGE); -1: none. Its distance to
-	// `distance`.
+	// The walker Q attacks, looking yawDeg (FightState::VIEW_HALF_DEG, CombatTuning::SHOT_RANGE); -1: none. Its
+	// distance to `distance`.
 	[[nodiscard]] int inView(const PartySpot& party, float yawDeg, float& distance) const;
 	// All the walkers leave the streets to join the fight (plan village-walkers: one attacked turns them all): who
 	// they are and where they stand. None walk on.
-	std::vector<Fight::Joiner> leave();
+	std::vector<FightState::Joiner> leave();
 	// Walker i turns to the party for a talk; its row.
 	const NpcRow& talkTo(int i, const PartySpot& party);
 	[[nodiscard]] int count() const { return static_cast<int>(walkers_.all.size()); }

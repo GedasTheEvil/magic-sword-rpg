@@ -24,7 +24,7 @@ struct RestContext {
 	Party* party = nullptr;
 	GameTime* time = nullptr;
 	const std::vector<MonthRow>* months = nullptr;
-	bool enemiesNear = false; // Fight::enemyNear within SAFE_DISTANCE
+	bool enemiesNear = false; // FightState::enemyNear within SAFE_DISTANCE
 };
 
 class RestScreen {

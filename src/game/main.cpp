@@ -376,7 +376,8 @@ int main(int argc, char* argv[]) {
 	}
 	loading->step();
 	// The fight (plan monster-combat): a run's random stream is the same every time.
-	auto fight = std::make_unique<Fight>(o.sound, Scenario::running() ? 1U : SDL_GetTicksNS());
+	game.fight = FightState(Scenario::running() ? 1U : SDL_GetTicksNS());
+	auto fight = std::make_unique<Fight>(game.fight, o.sound);
 	auto villagers = std::make_unique<Villagers>(); // plan village-walkers
 	auto enterFight = [&] {
 		static const std::vector<Obstacle> NO_DECOR;
@@ -393,7 +394,7 @@ int main(int argc, char* argv[]) {
 			outdoors != nullptr ? outdoors->obstacles : NO_DECOR,
 			errors
 		);
-		if (fight->provoked()) // plan village-walkers: attacked once, the villagers stay monsters
+		if (fight->state().provoked()) // plan village-walkers: attacked once, the villagers stay monsters
 			fight->join(tables, villagers->leave(), -1);
 	};
 	{
@@ -477,7 +478,7 @@ int main(int argc, char* argv[]) {
 	auto partySpot = [&] { return PartySpot{game.cam.body.x, game.cam.body.feet, game.cam.body.z, game.cam.eye()}; };
 	auto talkTo = [&](int walker) { links->openTalk(villagers->talkTo(walker, partySpot())); }; // plan village-walkers
 	auto use = [&] {
-		if (const int corpse = fight->corpseInReach(fightParty()); corpse >= 0)
+		if (const int corpse = fight->state().corpseInReach(fightParty()); corpse >= 0)
 			fight->loot(fightParty(), corpse); // plan monster-combat: a corpse's gold
 		else if (const int walker = villagers->inReach(partySpot(), game.cam.yawDeg); walker >= 0)
 			talkTo(walker);
@@ -497,7 +498,7 @@ int main(int argc, char* argv[]) {
 			1.f - 2.f * my / static_cast<float>(std::max(wh, 1)),
 			aspect
 		);
-		const int i = fight->pick(ray);
+		const int i = fight->state().pick(ray);
 		if (const int walker = villagers->pick(ray); walker >= 0 && i < 0) {
 			const Walker& w = villagers->walker(walker);
 			if (std::hypot(w.x - game.cam.body.x, w.z - game.cam.body.z) <=
@@ -505,7 +506,7 @@ int main(int argc, char* argv[]) {
 				talkTo(walker);
 			else
 				ui::message(w.row->name + " is too far to talk to");
-		} else if (i >= 0 && fight->isCorpse(i))
+		} else if (i >= 0 && fight->state().isCorpse(i))
 			fight->loot(fightParty(), i);
 		else if (i >= 0 && game.downFor < 0.f)
 			fight->attack(fightParty(), game.selected, i, GameClock::now());
@@ -539,9 +540,9 @@ int main(int argc, char* argv[]) {
 			spellbook,
 			shown,
 			mapName(game.mapDir),
-			fight->alive(),
-			fight->corpses(),
-			fight->hostile()
+			fight->state().alive(),
+			fight->state().corpses(),
+			fight->state().hostile()
 		};
 		view.walkers = villagers->count();
 		if (const NpcRow* person = links->person()) {
@@ -585,7 +586,7 @@ int main(int argc, char* argv[]) {
 				int target = -1;
 				float distance = 0.f;
 				if (const int walker = villagers->inView(partySpot(), game.cam.yawDeg, distance);
-					walker >= 0 && distance < fight->targetDistance(fightParty()))
+					walker >= 0 && distance < fight->state().targetDistance(fightParty()))
 					target = fight->join(tables, villagers->leave(), walker);
 				fight->attack(fightParty(), game.selected, target, GameClock::now());
 			} else if (keyDown && !spellbook && screen < 0 && event.key.scancode == SDL_SCANCODE_K)
@@ -804,10 +805,10 @@ int main(int argc, char* argv[]) {
 		const bool still = spellbook || screen >= 0 || links->open() || restScreen->isOpen();
 		if (outdoors != nullptr) { // the living monsters block the party (plan monster-combat)
 			outdoors->withMonsters = outdoors->obstacles;
-			fight->addObstacles(outdoors->withMonsters);
+			fight->state().addObstacles(outdoors->withMonsters);
 			villagers->addObstacles(outdoors->withMonsters); // plan village-walkers: they block the party too
 		}
-		enemiesNear = fight->enemyNear(game.cam.body.x, game.cam.body.z, SAFE_DISTANCE);
+		enemiesNear = fight->state().enemyNear(game.cam.body.x, game.cam.body.z, SAFE_DISTANCE);
 		if (restScreen->isOpen()) {
 			RestContext context = restContext();
 			restScreen->update(seconds, context);
@@ -822,7 +823,7 @@ int main(int argc, char* argv[]) {
 			villagers->update(ground, partySpot(), seconds);
 		}
 		// The whole party down (plan monster-combat): the view fades out, then it wakes at the first village.
-		if (fight->partyDown() && game.downFor < 0.f) {
+		if (fight->state().partyDown() && game.downFor < 0.f) {
 			game.downFor = 0.f;
 			ui::message("The whole party is down");
 		}
@@ -830,7 +831,7 @@ int main(int argc, char* argv[]) {
 			game.downFor += seconds;
 			if (game.downFor >= DOWN_FADE_SECONDS) {
 				wakeParty(game.party);
-				fight->clearDown();
+				fight->state().clearDown();
 				game.downFor = -1.f;
 				game.waking = true;
 				trip = Trip{.map = FIRST_VILLAGE};
@@ -904,9 +905,9 @@ int main(int argc, char* argv[]) {
 		hudFrame.spellbook = spellbook;
 		hudFrame.characterScreen = screen >= 0 || restScreen->isOpen(); // a screen with its own info boxes
 		for (int i = 0; i < PARTY_SIZE; i++) // plan monster-combat: recovering portraits grey, the acting one flashes
-			hudFrame.recovering[static_cast<size_t>(i)] = fight->recovering(i);
-		hudFrame.acted = fight->acted();
-		hudFrame.actedAt = fight->actedAt();
+			hudFrame.recovering[static_cast<size_t>(i)] = fight->state().recovering(i);
+		hudFrame.acted = fight->state().acted();
+		hudFrame.actedAt = fight->state().actedAt();
 		hudFrame.fade = game.downFor >= 0.f ? std::min(1.f, game.downFor / DOWN_FADE_SECONDS) : 0.f;
 		hudFrame.crosshair = game.cam.freeLook && screen < 0 && !spellbook;
 		hudFrame.months = &tables.months; // plan calendar
