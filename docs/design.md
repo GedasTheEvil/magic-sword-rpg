@@ -541,7 +541,9 @@ night (the party's, windows, fires): a later plan.
    (letters and a tongue to read them). The Baltic magic shops sell **rune stones** (rune lore to read them) for
    fire, air, water and earth at normal and expert rank, and for body at normal rank only (poison and low healing).
    Mind, spirit and body from expert rank up come only from the Christian books. Grandmaster ranks and Light / Dark follow the
-   party's path ([The path](#party)).
+   party's path ([The path](#party)). Magic starts with the normal-rank spells of the elemental and self schools
+   (the user, 2026-12-15; plan [magic-normal-spells](plan/magic-normal-spells.feature.draft.opus.md)); Light and Dark come
+   late in the game and are not refined yet.
 2. Time: how food is found or bought beyond the tavern; the seasons' look (snow, bare trees).
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
 4. Alchemy: the mixing rules.
