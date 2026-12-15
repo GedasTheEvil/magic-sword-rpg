@@ -156,3 +156,10 @@ Features:
 Features:
 
 * `bat-cave`: The bat cave near the first village
+
+## 0.22.0 (2026-12-15)
+
+Features:
+
+* `foraging`: Foraging: mushrooms, berries and herbs picked in the region
+* `village-quests`: The first quests: gather, the rats in the granary, the bats

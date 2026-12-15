@@ -1,11 +1,11 @@
 # Foraging: mushrooms, berries and herbs picked in the region
 
-Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs first: [village-map](solved/village-map.feature.md).
+Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs first: [village-map](village-map.feature.md).
 
 ## Idea
 
-The village's people forage, and so does the party: reagents ([game-lore.md](../game-lore.md#reagents-proposal),
-[design.md](../design.md#alchemy)) grow in the region and are picked into the inventory. The first quests ask for
+The village's people forage, and so does the party: reagents ([game-lore.md](../../game-lore.md#reagents-proposal),
+[design.md](../../design.md#alchemy)) grow in the region and are picked into the inventory. The first quests ask for
 them (plan village-quests); alchemy uses them later.
 
 ## Plan
@@ -29,7 +29,7 @@ them (plan village-quests); alchemy uses them later.
 * Picking (src/rules/forage.h, the use key, a click on it, the hint "Chanterelles: Space to pick"); picked spots per
   map for the session; the scenario field `plants`.
 * Pagirys: 17 lines, 47 spots (10 chanterelles, 10 bilberries).
-* Unit tests: tests/unit/forage_test.cpp, map_check_test.cpp; scenario tests/scenarios/foraging.txt.
+* Unit tests: tests/unit/forage_test.cpp, map_check_test.cpp; scenario tests/scenarios/solved/foraging.txt.
 * Not done: the Foraging skill does nothing yet (asked of the user: a skill with an effect, or a knowledge).
 
 ## Play-test

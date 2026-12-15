@@ -1,5 +1,0 @@
-# The first quests (plan village-quests): the bat quest already taken from Eitvilas, at the bat cave's door.
-map pagirys
-at 57.2 119
-face 270
-quest bat_cave

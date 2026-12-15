@@ -1,10 +1,10 @@
 # The first quests: gather, the rats in the granary, the bats
 
-Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [village-npcs](solved/village-npcs.feature.md), [foraging](foraging.feature.md), [bat-cave](solved/bat-cave.feature.md), [monster-combat](solved/monster-combat.feature.md).
+Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [village-npcs](village-npcs.feature.md), [foraging](foraging.feature.md), [bat-cave](bat-cave.feature.md), [monster-combat](monster-combat.feature.md).
 
 ## Idea
 
-The first map's easy quests ([design.md](../design.md#first-map)), the introduction that teaches the game without a
+The first map's easy quests ([design.md](../../design.md#first-map)), the introduction that teaches the game without a
 tutorial: gather mushrooms, berries and herbs; clear the rats from the granary; drive the bats from the cave.
 
 ## Plan
@@ -31,7 +31,7 @@ tutorial: gather mushrooms, berries and herbs; clear the rats from the granary; 
 * The three: Žieda (5 chanterelles, 5 bilberries: gold, a healing potion), Vaidotas (the rats: gold), Eitvilas (the
   bat cave: gold, his bow). Design: design.md Quests.
 * Scenario setup `quest ID`, fields `quests`, `quests_done`. Unit tests: tests/unit/quests_test.cpp; scenarios
-  tests/scenarios/village-quests.txt, village-quests-rats.txt.
+  tests/scenarios/solved/village-quests.txt, village-quests-rats.txt.
 
 ## Play-test
 
