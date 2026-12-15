@@ -159,7 +159,7 @@ default, a turn mode on Enter. The numbers are table data.
 level; a hit lands with the chance (5 + 2 x attack) / (5 + 2 x attack + the target's armour class), clamped to about
 5 to 95 %; damage = the weapon's dice + the might bonus (melee). Monsters roll the same: their `attack` against a
 character's armour class, their `damage` dice. No criticals (no luck: no hidden chance). **Monster resistances**
-(plan [monster-resistances](plan/monster-resistances.feature.md)): a percentage per damage type (physical,
+(plan [monster-resistances](plan/solved/monster-resistances.feature.md)): a percentage per damage type (physical,
 fire, air, water, earth, poison, body, mind, spirit, light, dark), the share of that damage it ignores, always (no
 roll): damage x (100 - resistance) / 100, rounded down. 50 % halves, 100 % takes none (the ooze; the message line
 says "Ooze is immune to physical damage"). The party's blows and shots are physical; spells bring the other types.
@@ -199,7 +199,7 @@ raising otherwise with their own plans.
 
 **Feedback:** the message line tells hits, misses, damage, deaths and experience ("Egle hits Giant rat for 5"); no
 floating numbers, no health bars over the monsters. **Monster info** (plan
-[monster-info](plan/monster-info.feature.md), MM8's): the right button held on a monster, a corpse or a
+[monster-info](plan/solved/monster-info.feature.md), MM8's): the right button held on a monster, a corpse or a
 villager shows its info box over the view until let go (the game runs on; elsewhere on the view the right button
 still looks around): its name, its health bar, its model live in a dark square turning slowly, its effects (Dead,
 Afraid), its numbers (hit points now / max, armour class, attack, damage, spell) and its resistances. Every value

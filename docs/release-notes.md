@@ -143,3 +143,10 @@ Bugs:
 
 * `create-screen-resize`: Party creation screen ignores a window resize: drawing stuck bottom-left, hover wrong
 * `lithuanian-letters`: Lithuanian letters are skipped in game texts
+
+## 0.20.0 (2026-12-15)
+
+Features:
+
+* `monster-info`: Monster info screen: right-click any monster
+* `monster-resistances`: Monster resistances as percentages per damage type, physical included

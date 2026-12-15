@@ -1,6 +1,6 @@
 # Monster info screen: right-click any monster
 
-Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs [monster-resistances](monster-resistances.feature.md) first.
+Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs [monster-resistances](../monster-resistances.feature.md) first.
 
 ## Idea
 
@@ -19,7 +19,7 @@ Earth, Mind, Spirit, Body, Light, Dark, Physical). Unknown values show "?". The 
 * Right button held on a monster (the pick the click already uses, `Fight`'s and `Villagers::pick`): the screen shows
   until the button is let go, the game does not pause (MM's way: it does in MM8's turn mode only). Any monster: the
   placed ones, villagers, a corpse (its name, "dead").
-* The panel in the game's one look (`src/render/ui_draw.h`, [ui.md](../ui.md)): title, a health bar (current over
+* The panel in the game's one look (`src/render/ui_draw.h`, [ui.md](../../ui.md)): title, a health bar (current over
   max, its colour by share as the party's), the picture, Effects, the numbers in two columns as the reference.
 * The picture: the monster's model drawn live in the panel, its idle (or move) clip, lit as the model viewer does it
   (the journal's photo draws a model the same way: `AnimatedModel::Show` with a style), turning slowly or facing the
@@ -35,7 +35,7 @@ Earth, Mind, Spirit, Body, Light, Dark, Physical). Unknown values show "?". The 
 ## Done
 
 * The user's answer to the open question (2026-12-15): show every value now; the skill is its own draft,
-  [identify-monster](identify-monster.feature.draft.opus.md).
+  [identify-monster](../identify-monster.feature.draft.opus.md).
 * `src/rules/monster_info.*`: the values (hit points now / max, armour class, attack, damage, spell "None" until
   plan monster-spells; the resistances in MM8's order, this game's eleven types, "Immune" at 100 %); effects "Dead"
   and "Afraid" (fleeing) until plan monster-conditions brings more.

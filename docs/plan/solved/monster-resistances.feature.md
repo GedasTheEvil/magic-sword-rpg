@@ -1,6 +1,6 @@
 # Monster resistances as percentages per damage type, physical included
 
-Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs first: [monster-combat](solved/monster-combat.feature.md).
+Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs first: [monster-combat](monster-combat.feature.md).
 
 ## Idea
 
@@ -30,7 +30,7 @@ slimes, MM6-7's). Today `monsters.tsv` holds MM's 0 to 200 scale (200 immune) fo
   territorial, still. The clay figure (`ushabti`) and the jackal statue (`anubis`) 50 % physical. The test region
   places an ooze and a clay figure north of the mine door.
 * Tests: combat_test (0, 50, 100 %), fight_state_test (immune, half), tables_test (the range), the scenario
-  `tests/scenarios/monster-resistances.txt`.
+  `tests/scenarios/solved/monster-resistances.txt`.
 
 ## Play-test
 

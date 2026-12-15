@@ -1,6 +1,6 @@
 # Identify Monster skill: the monster info screen shows what the party knows
 
-Status: draft 2026-12-15, size M, needs [monster-info](monster-info.feature.md) first.
+Status: draft 2026-12-15, size M, needs [monster-info](solved/monster-info.feature.md) first.
 
 ## Idea
 
