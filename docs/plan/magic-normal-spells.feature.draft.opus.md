@@ -47,10 +47,15 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
     level. Normal: one character, +1 per level; expert: the whole party, +1 per level; master: the whole party, +4 per
     level; grandmaster: the whole party, +8 per level. When it ends, health above the maximum drops to it.
   * Water has these three at normal rank.
-* Spells decided for a later rank (the expert plan, not here; the user, 2026-12-15): Water Walk (answers design.md's
-  water walking "if ever": yes), Air Resistance and Earth Resistance (as Fire Resistance, from expert up).
+* **Earth** (the user, 2026-12-15; decided):
+  * **Stone Skin**: 3 mana. Armour class up; lasts 1 game hour per earth skill level. Normal: one character, +1 per
+    level; expert: the whole party, +1 per level; master: the whole party, +2 per level; grandmaster: the whole
+    party, +3 per level.
+  * **Tremor**: 5 mana. Every monster on the ground within a radius of the party takes 2 + 1 per level (earth damage);
+    flying monsters (bats) are immune. Radius: 4 m at normal, 6 m at expert, 8 m at master, 10 m at grandmaster.
+  * Earth has these two at normal rank.
+* Spells decided for expert rank: plan [magic-expert](magic-expert.feature.draft.opus.md).
 * The other schools' normal-rank spells: still a proposal, settled school by school with the user like fire:
-  * Earth: a thrown stone (bolt), stone skin (armour class up for a while).
   * Spirit: a blessing (attack up for a while), a ghost arrow (spirit damage).
   * Mind: steady mind (cures afraid), a mind blast (mind damage).
   * Body: mend (heal one character), draw poison (cures poisoned). (design.md: Baltic rune stones teach body at
@@ -81,7 +86,7 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 
 ## Open questions (the user's)
 
-* The spell list of earth, spirit, mind and body (fire, air and water are decided).
+* The spell list of spirit, mind and body (fire, air, water and earth are decided).
 * Does knowing a school's skill teach its first spell for free (MM's), or does every spell come from a book or
   stone?
 * Quick spell key: S (MM's) or another.

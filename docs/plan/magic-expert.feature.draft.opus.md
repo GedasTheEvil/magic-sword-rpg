@@ -1,0 +1,27 @@
+# Magic: the expert-rank spells
+
+Status: draft 2026-12-15, size L, needs first: [magic-normal-spells](magic-normal-spells.feature.draft.opus.md). On hold: unrefined: the expert spell list is incomplete.
+
+Unrefined, incomplete: only a few spells are decided; the rest of the expert list, per school, is still to be refined
+with the user, school by school as in magic-normal-spells. Do not implement before that.
+
+## Idea
+
+The expert-rank spells of the elemental and self schools (learned with the school's skill at expert rank, from
+books and rune stones: design.md open question 1). Casting, mana, recovery, `spells.tsv` and the per-rank numbers come
+from magic-normal-spells. Light and Dark: later, not here.
+
+## Plan
+
+* Decided so far (the user, 2026-12-15):
+  * **Water Walk** (water): the party walks over deep water. It answers design.md's water walking "if ever": yes.
+    Cost, length and rank effects: to refine.
+  * **Air Resistance** (air): as Fire Resistance (magic-normal-spells), for air: 2 mana, the whole party, per air
+    skill level 2 at expert, 3 at master, 5 at grandmaster (no normal rank); lasts 1 game hour per level. Cost and
+    numbers: to confirm.
+  * **Earth Resistance** (earth): as Air Resistance, for earth.
+* To refine: the rest of the expert spells of fire, air, water, earth, spirit, mind and body.
+
+## Play-test
+
+* To write once the spell list is refined.
