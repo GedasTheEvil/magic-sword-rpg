@@ -383,3 +383,9 @@ void LinkScreens::draw(int resX, int resY, std::optional<ui::Point> mouse, int w
 	ui::drawInfo(small_);
 	ui::endScreen();
 }
+
+bool LinkScreens::handle(const SDL_Event& event, ScreenContext& c) {
+	if (std::optional<Trip> chosen = handle(event, c.windowW, c.windowH))
+		c.trip = chosen;
+	return true;
+}

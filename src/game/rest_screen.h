@@ -8,6 +8,7 @@
 // waits the clock runs fast (the sundial turns); then the screen stays open. Its layout: ui::restLayout
 // (dialog_layout.h).
 
+#include "screen.h"
 #include "../core/dialog_layout.h"
 #include "../render/font.h"
 #include "../render/ui_draw.h"
@@ -16,7 +17,9 @@
 #include "../world/game_time.h"
 #include "../world/tables.h"
 #include <SDL3/SDL_events.h>
+#include <functional>
 #include <optional>
+#include <utility>
 #include <vector>
 
 // What the screen reads and changes.
@@ -27,13 +30,13 @@ struct RestContext {
 	bool enemiesNear = false; // FightState::enemyNear within SAFE_DISTANCE
 };
 
-class RestScreen {
+class RestScreen : public Screen {
   public:
 	// Game minutes a real second while it rests or waits: 8 hours in 3 seconds.
 	static constexpr double RUN_MINUTES_PER_SECOND = 160.0;
 
 	void open() { open_ = true; }
-	[[nodiscard]] bool isOpen() const { return open_; }
+	[[nodiscard]] bool isOpen() const override { return open_; }
 	// Resting or waiting: the clock runs fast.
 	[[nodiscard]] bool running() const { return run_.running(); }
 	// Its buttons now (restButtons by the party's calendar).
@@ -49,7 +52,17 @@ class RestScreen {
 	// windowH window.
 	void draw(int resX, int resY, std::optional<ui::Point> mouse, int windowW, int windowH, const RestContext& c);
 
+	// As a Screen (src/game/screen.h), on the context `context` gives each time: it takes every event.
+	void setContext(std::function<RestContext()> context) { context_ = std::move(context); }
+	void close() override { open_ = false; }
+	[[nodiscard]] const char* name() const override { return "rest"; }
+	bool handle(const SDL_Event& event, ScreenContext& c) override;
+	void update(float seconds) override;
+	void draw(const ScreenContext& c) override;
+	[[nodiscard]] bool needsPointer() const override { return true; }
+
   private:
+	std::function<RestContext()> context_;
 	bool open_ = false;
 	RestRun run_;
 	Font title_, heading_, body_, small_;

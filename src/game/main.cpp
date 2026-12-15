@@ -68,6 +68,8 @@
 #include "loading_view.h"
 #include "party_create_view.h"
 #include "party_hud.h"
+#include "party_screens.h"
+#include "screen.h"
 #include "rest_screen.h"
 #include "scenario.h"
 #include "terrain_view.h"
@@ -413,7 +415,6 @@ int main(int argc, char* argv[]) {
 	auto screensPhase = std::make_unique<LoadPhase>("HUD and screens");
 	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
 	auto restScreen = std::make_unique<RestScreen>(); // plan calendar: its fonts too
-	auto characterView = std::make_unique<CharacterView>();
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
 	links->setPeople(&tables, &talk);
 	links->setParty(&game.party, &*partyTables); // a teacher's lessons (plan knowledge)
@@ -421,48 +422,12 @@ int main(int argc, char* argv[]) {
 	std::optional<Trip> trip; // a door's or the travel prompt's, taken before the next move (plan map-links)
 	EdgeWatch edgeWatch;
 	int doorNear = -1; // the door in reach last frame: its hint shows once it comes in reach
-	bool spellbook = false;
-	// The character's screen (plan inventory-screen): whose (-1: closed), and the item the pointer drags on it.
-	int screen = o.character;
-	std::optional<HeldItem> held;
-	// Its page left of the doll (plan character-stats-page): I opens the one last shown.
-	CharacterPage page = CharacterPage::Inventory;
-	int awardsScroll = 0; // the Awards page's lines scrolled (plan awards-page)
-	CharacterScreenLayout screenLayout = characterScreen(page);
-	ItemPictures itemPictures{MEDIA_DIR};
 	loading->step();
 	const bool quitWhileLoading = loading->quit();
 	loading.reset();
 	screensPhase.reset();
 	loadTotal.reset();
-	auto closeScreen = [&] {
-		if (held)
-			putBack(game.party, *held);
-		held.reset();
-		screen = -1;
-	};
 	ui::message(indoors != nullptr ? indoors->map.name : outdoors->region.text.name);
-	// The pointer on the party bar's canvas (the square canvas 100 high), from window coordinates.
-	auto barPoint = [&](float mx, float my, float& x, float& y) {
-		int ww = 1, wh = 1;
-		SDL_GetWindowSize(window.window, &ww, &wh);
-		const float unit = 100.f / static_cast<float>(std::max(wh, 1)); // a window point in canvas units
-		x = mx * unit;
-		y = 100.f - my * unit;
-	};
-	// The pointer on the 160 x 100 canvas of the screens, from window coordinates.
-	auto screenPoint = [&](float mx, float my, float& x, float& y) {
-		int ww = 1, wh = 1;
-		SDL_GetWindowSize(window.window, &ww, &wh);
-		const ui::Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, ww, wh);
-		ui::toCanvas(area, ww, wh, static_cast<int>(mx), static_cast<int>(my), x, y);
-	};
-	// The party bar's layout in the window now.
-	auto barLayout = [&] {
-		int w = 0, h = 0;
-		window.pixelSize(w, h);
-		return ui::partyBar(100.f * static_cast<float>(w) / static_cast<float>(std::max(h, 1)));
-	};
 	auto select = [&](int wanted) {
 		const int was = game.selected;
 		game.selected = selectMember(*partyTables, game.party, game.selected, wanted);
@@ -472,6 +437,28 @@ int main(int argc, char* argv[]) {
 			ui::message(std::format("{} is {}", c.name, partyTables->condition(worst).name));
 		}
 	};
+	bool looking = false; // the right mouse button held, in the fixed camera mode
+	// The screens over the game (plan architecture-game-state), the topmost first: a building's screen, a talk or the
+	// travel prompt; the rest screen; the character's screen (plan inventory-screen); the spellbook.
+	auto characterScreen = std::make_unique<CharacterScreen>(tables, *partyTables, game, select);
+	characterScreen->open(o.character);
+	SpellbookScreen spellbook;
+	ScreenStack screens;
+	screens.add(*links);
+	screens.add(*restScreen);
+	screens.add(*characterScreen);
+	screens.add(spellbook);
+	// The window, the pointer and the camera mode as the screens see them now.
+	auto screenContext = [&] {
+		ScreenContext c;
+		SDL_GetWindowSize(window.window, &c.windowW, &c.windowH);
+		window.pixelSize(c.resX, c.resY);
+		SDL_GetMouseState(&c.mouse.x, &c.mouse.y);
+		c.freeLook = game.cam.freeLook;
+		c.pointer = !game.cam.freeLook && !looking;
+		return c;
+	};
+
 	auto fightParty = [&] { return FightParty{&tables, &*partyTables, &game.party, &game.cam.body, game.cam.yawDeg}; };
 	// The use key (plan map-links, map-movers, monster-combat): a corpse in reach, the door in reach, else a switch or
 	// a mover.
@@ -515,7 +502,6 @@ int main(int argc, char* argv[]) {
 	};
 	int switchNear = -1; // the switch in reach last frame: its hint shows once it comes in reach
 	bool running = !quitWhileLoading; // the window closed during the load: the game ends at once
-	bool looking = false; // the right mouse button held, in the fixed camera mode
 	bool pointerHeld = game.cam.freeLook; // the window holds the pointer (relative mouse mode) for free look
 	int frame = 0;
 	int last = GameClock::now();
@@ -526,19 +512,16 @@ int main(int argc, char* argv[]) {
 		game.time.passDays(gameDayOf(*o.startDate) - 1);
 	bool enemiesNear = false; // a rest refused (plan calendar): set each frame
 	auto restContext = [&] { return RestContext{&game.party, &game.time, &tables.months, enemiesNear}; };
+	restScreen->setContext(restContext);
 	// What the scenario runner reads and drives (plan scenario-runner).
 	auto scenarioView = [&] {
-		const char* shown = links->open()		   ? links->shown()
-							: restScreen->isOpen() ? "rest"
-							: screen >= 0		   ? "character"
-							: spellbook			   ? "spellbook"
-												   : "game";
+		const Screen* top = screens.top();
 		Scenario::View view{
 			window.window,
 			&game,
-			screen,
-			spellbook,
-			shown,
+			characterScreen->member(),
+			spellbook.isOpen(),
+			top != nullptr ? top->name() : "game",
 			mapName(game.mapDir),
 			fight->state().alive(),
 			fight->state().corpses(),
@@ -555,31 +538,32 @@ int main(int argc, char* argv[]) {
 	while (running) {
 		Scenario::beforeEvents(scenarioView());
 		SDL_Event event;
+		ScreenContext context = screenContext();
 		while (SDL_PollEvent(&event)) {
 			const bool keyDown = event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat;
 			if (Scenario::ignored(event))
 				continue;
+			context.freeLook = game.cam.freeLook; // an earlier event of the frame may have changed them
+			context.pointer = !game.cam.freeLook && !looking;
 			if (keyDown) // a key may change the screen: the info box goes (plan right-click-info)
 				ui::releaseInfo();
-			if (event.type == SDL_EVENT_QUIT)
-				running = false;
-			else if (links->open()) { // a building's screen or the travel prompt takes the keys and clicks
-				int ww = 1, wh = 1;
-				SDL_GetWindowSize(window.window, &ww, &wh);
-				if (std::optional<Trip> chosen = links->handle(event, ww, wh))
-					trip = chosen;
-			} else if (restScreen->isOpen()) { // plan calendar: the rest screen takes the keys and clicks
-				int ww = 1, wh = 1;
-				SDL_GetWindowSize(window.window, &ww, &wh);
-				RestContext context = restContext();
-				restScreen->handle(event, ww, wh, context);
-			} else if (keyDown && !spellbook && screen < 0 && game.downFor < 0.f &&
-					   event.key.scancode == SDL_SCANCODE_R) {
+			// The top screen takes what it wants: a building's or the rest screen all, the character's its keys and
+			// clicks.
+			if (Screen* top = screens.top();
+				event.type != SDL_EVENT_QUIT && top != nullptr && top->handle(event, context)) {
+				if (context.trip) // a building's screen or the travel prompt (plan map-links)
+					trip = std::exchange(context.trip, std::nullopt);
+				continue;
+			}
+			if (event.type == SDL_EVENT_QUIT || (keyDown && event.key.scancode == SDL_SCANCODE_ESCAPE))
+				running = false; // Escape: no screen open
+			else if (keyDown && !spellbook.isOpen() && !characterScreen->isOpen() && game.downFor < 0.f &&
+					 event.key.scancode == SDL_SCANCODE_R) {
 				restScreen->open(); // plan calendar
-			} else if (keyDown && !spellbook && screen < 0 &&
+			} else if (keyDown && !spellbook.isOpen() && !characterScreen->isOpen() &&
 					   (event.key.scancode == SDL_SCANCODE_SPACE || event.key.scancode == SDL_SCANCODE_F))
 				use(); // F talks too (plans village-npcs, village-walkers)
-			else if (keyDown && !spellbook && screen < 0 && game.downFor < 0.f &&
+			else if (keyDown && !spellbook.isOpen() && !characterScreen->isOpen() && game.downFor < 0.f &&
 					 event.key.scancode == SDL_SCANCODE_Q) {
 				// plan monster-combat; a villager nearer than any monster in view (plan village-walkers): the
 				// villagers all turn monster (whatever walks outside can be killed) and it is attacked
@@ -589,118 +573,46 @@ int main(int argc, char* argv[]) {
 					walker >= 0 && distance < fight->state().targetDistance(fightParty()))
 					target = fight->join(tables, villagers->leave(), walker);
 				fight->attack(fightParty(), game.selected, target, GameClock::now());
-			} else if (keyDown && !spellbook && screen < 0 && event.key.scancode == SDL_SCANCODE_K)
+			} else if (keyDown && !spellbook.isOpen() && !characterScreen->isOpen() &&
+					   event.key.scancode == SDL_SCANCODE_K)
 				fight->killNearest(fightParty()); // debug keys (plan monster-combat): kill the nearest...
-			else if (keyDown && !spellbook && screen < 0 && event.key.scancode == SDL_SCANCODE_F5) {
+			else if (keyDown && !spellbook.isOpen() && !characterScreen->isOpen() &&
+					 event.key.scancode == SDL_SCANCODE_F5) {
 				fight->respawn(
 					tables,
 					outdoors != nullptr ? outdoors->obstacles : std::vector<Obstacle>{}
 				); // ...respawn
-			} else if (keyDown && event.key.scancode == SDL_SCANCODE_ESCAPE) {
-				if (screen >= 0)
-					closeScreen();
-				else if (spellbook)
-					spellbook = false;
-				else
-					running = false;
 			} else if (keyDown && event.key.scancode >= SDL_SCANCODE_1 && event.key.scancode <= SDL_SCANCODE_4) {
 				select(static_cast<int>(event.key.scancode - SDL_SCANCODE_1));
-				if (screen >= 0 && !held)
-					screen = static_cast<int>(event.key.scancode - SDL_SCANCODE_1);
 			} else if (keyDown && event.key.scancode == SDL_SCANCODE_H && game.selected >= 0) {
 				// A debug key until combat (plan portraits): a hit on the selected one.
 				loseHealth(game.party.members[static_cast<size_t>(game.selected)], 3);
 			} else if (keyDown && event.key.scancode == SDL_SCANCODE_C) {
-				closeScreen();
-				spellbook = !spellbook;
-			} else if (keyDown && screen >= 0 && event.key.scancode == SDL_SCANCODE_A) {
-				page = CharacterPage::Awards; // plan awards-page: A while the screen is open
-				awardsScroll = 0;
-				screenLayout = characterScreen(page);
-			} else if (screen >= 0 && page == CharacterPage::Awards && event.type == SDL_EVENT_MOUSE_WHEEL) {
-				awardsScroll = awardsPage(
-								   screenLayout,
-								   *partyTables,
-								   game.party,
-								   screen,
-								   awardsScroll - static_cast<int>(event.wheel.y)
-				)
-								   .scroll;
+				characterScreen->close();
+				if (spellbook.isOpen())
+					spellbook.close();
+				else
+					spellbook.open();
 			} else if (keyDown && event.key.scancode == SDL_SCANCODE_I) {
-				if (screen >= 0)
-					closeScreen();
-				else {
-					spellbook = false;
-					screen = std::max(game.selected, 0);
-				}
-			} else if (!game.cam.freeLook && screen >= 0 && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+				spellbook.close();
+				characterScreen->open(std::max(game.selected, 0));
+			} else if (!game.cam.freeLook && !spellbook.isOpen() && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
 					   event.button.button == SDL_BUTTON_LEFT) {
-				// On the character's screen: a portrait shows that character, an item is taken up.
-				float bx = 0.f, by = 0.f, x = 0.f, y = 0.f;
-				barPoint(event.button.x, event.button.y, bx, by);
-				screenPoint(event.button.x, event.button.y, x, y);
-				ui::releaseInfo();
-				if (const int slot = ui::portraitAt(barLayout(), bx, by); slot >= 0) {
-					select(slot);
-					screen = slot;
-				} else if (const std::optional<ScreenButton> button = buttonAt(screenLayout, x, y); button && !held) {
-					// MM7's buttons: Exit closes, the others show their page (plans character-stats-page,
-					// character-skills-page, awards-page).
-					if (*button == ScreenButton::Exit)
-						closeScreen();
-					else {
-						page = buttonPage(*button).value_or(CharacterPage::Inventory);
-						awardsScroll = 0;
-						screenLayout = characterScreen(page);
-					}
-				} else if (page == CharacterPage::Skills && !held) {
-					// A skill's row: raised by a level if the points allow it, else the message line says why.
-					Character& c = game.party.members[static_cast<size_t>(screen)];
-					if (const std::optional<Skill> skill =
-							skillRowAt(skillsPage(screenLayout, *partyTables, c), x, y)) {
-						if (const std::string why = clickSkill(c, *skill); !why.empty())
-							ui::message(why);
-					} else
-						held = pickUp(tables, game.party, screen, screenLayout, itemPictures, x, y); // the doll's
-				} else if (!held)
-					held = pickUp(tables, game.party, screen, screenLayout, itemPictures, x, y);
-			} else if (screen >= 0 && held && event.type == SDL_EVENT_MOUSE_BUTTON_UP &&
-					   event.button.button == SDL_BUTTON_LEFT) {
-				float bx = 0.f, by = 0.f, x = 0.f, y = 0.f;
-				barPoint(event.button.x, event.button.y, bx, by);
-				screenPoint(event.button.x, event.button.y, x, y);
-				const int portrait = ui::portraitAt(barLayout(), bx, by);
-				const DropTarget target = dropTarget(
-					screenLayout,
-					tables,
-					game.party.members[static_cast<size_t>(screen)],
-					*held,
-					x,
-					y,
-					portrait
-				);
-				if (const std::string why = drop(tables, *partyTables, game.party, screen, *held, target, itemPictures);
-					!why.empty())
-					ui::message(why);
-				held.reset();
-			} else if (!game.cam.freeLook && !spellbook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
-					   event.button.button == SDL_BUTTON_LEFT) {
-				float x = 0.f, y = 0.f;
-				barPoint(event.button.x, event.button.y, x, y);
-				const ui::PartyBarLayout layout = barLayout();
+				const auto [x, y] = context.barPoint(event.button.x, event.button.y);
+				const ui::PartyBarLayout layout = context.barLayout();
 				ui::releaseInfo();
 				if (const int slot = ui::portraitAt(layout, x, y); slot >= 0 && slot == game.selected)
-					screen = slot; // the selected one's portrait: its screen
+					characterScreen->open(slot); // the selected one's portrait: its screen
 				else if (slot >= 0)
 					select(slot);
 				else if (layout.spellbook.contains(x, y))
-					spellbook = true;
+					spellbook.open();
 				else if (layout.dial.contains(x, y) && game.downFor < 0.f)
 					restScreen->open(); // the sundial (plan calendar)
 				else if (y > layout.bar.y + layout.bar.h) // the view: a monster, a corpse, else use what is there
 					clickView(event.button.x, event.button.y);
-			} else if (game.cam.freeLook && !spellbook && screen < 0 && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
-					   event.button.button == SDL_BUTTON_LEFT) {
+			} else if (game.cam.freeLook && !spellbook.isOpen() && !characterScreen->isOpen() &&
+					   event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
 				int ww = 1, wh = 1; // free look: under the crosshair, the view's middle
 				SDL_GetWindowSize(window.window, &ww, &wh);
 				clickView(static_cast<float>(ww) / 2.f, static_cast<float>(wh) / 2.f);
@@ -708,28 +620,17 @@ int main(int argc, char* argv[]) {
 					   !event.key.repeat) {
 				game.cam.freeLook = !game.cam.freeLook;
 				looking = false;
-				closeScreen(); // the free look has no pointer
+				characterScreen->close(); // the free look has no pointer
 				SDL_SetWindowRelativeMouseMode(window.window, game.cam.freeLook);
-			} else if (!game.cam.freeLook && screen >= 0 && !held && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
-					   event.button.button == SDL_BUTTON_RIGHT) {
-				// On the character's screen: a right-click on an item identifies it (plan unidentified-items), then
-				// shows its info box while held (plan right-click-info).
-				float x = 0.f, y = 0.f;
-				screenPoint(event.button.x, event.button.y, x, y);
-				if (const std::string text =
-						identifyAt(tables, *partyTables, game.party, screen, screenLayout, itemPictures, x, y);
-					!text.empty())
-					ui::message(text);
-				ui::holdInfo();
 			} else if (!game.cam.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
 					   event.button.button == SDL_BUTTON_RIGHT) {
 				// The right button on a portrait or the spellbook button: its info box (plan right-click-info);
 				// elsewhere it looks around.
-				float x = 0.f, y = 0.f;
-				barPoint(event.button.x, event.button.y, x, y);
-				const ui::PartyBarLayout layout = barLayout();
-				if (screen >= 0 || spellbook || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y) ||
-					layout.dial.contains(x, y) || layout.food.contains(x, y) || layout.gold.contains(x, y))
+				const auto [x, y] = context.barPoint(event.button.x, event.button.y);
+				const ui::PartyBarLayout layout = context.barLayout();
+				if (characterScreen->isOpen() || spellbook.isOpen() || ui::portraitAt(layout, x, y) >= 0 ||
+					layout.spellbook.contains(x, y) || layout.dial.contains(x, y) || layout.food.contains(x, y) ||
+					layout.gold.contains(x, y))
 					ui::holdInfo();
 				else
 					looking = SDL_SetWindowRelativeMouseMode(window.window, true);
@@ -750,8 +651,7 @@ int main(int argc, char* argv[]) {
 		}
 		// A building's screen or a talk box needs the pointer (plans village-npcs, village-walkers): free look lets it
 		// go while one is open.
-		if (const bool relative = looking || (game.cam.freeLook && !links->open() && !restScreen->isOpen());
-			relative != pointerHeld) {
+		if (const bool relative = looking || (game.cam.freeLook && !screens.needsPointer()); relative != pointerHeld) {
 			SDL_SetWindowRelativeMouseMode(window.window, relative);
 			pointerHeld = relative;
 		}
@@ -802,17 +702,14 @@ int main(int argc, char* argv[]) {
 		const int now = GameClock::now();
 		const float seconds = static_cast<float>(now - last) / 1000.f;
 		// A screen holds the party and the world still; the rest screen runs the clock itself (plan calendar).
-		const bool still = spellbook || screen >= 0 || links->open() || restScreen->isOpen();
+		const bool still = screens.holdsWorld();
 		if (outdoors != nullptr) { // the living monsters block the party (plan monster-combat)
 			outdoors->withMonsters = outdoors->obstacles;
 			fight->state().addObstacles(outdoors->withMonsters);
 			villagers->addObstacles(outdoors->withMonsters); // plan village-walkers: they block the party too
 		}
 		enemiesNear = fight->state().enemyNear(game.cam.body.x, game.cam.body.z, SAFE_DISTANCE);
-		if (restScreen->isOpen()) {
-			RestContext context = restContext();
-			restScreen->update(seconds, context);
-		}
+		screens.update(seconds); // the rest screen's fast clock (plan calendar)
 		if (!still && game.downFor < 0.f)
 			Move(*world, tables, game.cam, *sounds, Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
 		if (!still) {
@@ -878,7 +775,7 @@ int main(int argc, char* argv[]) {
 		int w = 0, h = 0;
 		window.pixelSize(w, h);
 		// A screen takes the window above the party bar: no 3D view behind it (plan full-screen-screens).
-		if (screen >= 0 || spellbook || links->fullScreen() || restScreen->isOpen()) {
+		if (screens.fullScreen()) {
 			glViewport(0, 0, w, h);
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			ui::screenGround(w, h);
@@ -902,50 +799,26 @@ int main(int argc, char* argv[]) {
 		minimap.monsters.clear();
 		fight->minimapDots(minimap.monsters);
 		PartyHudFrame hudFrame{partyTables.operator->(), &game, &minimap};
-		hudFrame.spellbook = spellbook;
-		hudFrame.characterScreen = screen >= 0 || restScreen->isOpen(); // a screen with its own info boxes
+		hudFrame.spellbook = spellbook.isOpen();
+		hudFrame.characterScreen = characterScreen->isOpen() ||
+								   restScreen->isOpen(); // a screen with its own info boxes
 		for (int i = 0; i < PARTY_SIZE; i++) // plan monster-combat: recovering portraits grey, the acting one flashes
 			hudFrame.recovering[static_cast<size_t>(i)] = fight->state().recovering(i);
 		hudFrame.acted = fight->state().acted();
 		hudFrame.actedAt = fight->state().actedAt();
 		hudFrame.fade = game.downFor >= 0.f ? std::min(1.f, game.downFor / DOWN_FADE_SECONDS) : 0.f;
-		hudFrame.crosshair = game.cam.freeLook && screen < 0 && !spellbook;
+		hudFrame.crosshair = game.cam.freeLook && !characterScreen->isOpen() && !spellbook.isOpen();
 		hudFrame.months = &tables.months; // plan calendar
 		hudFrame.calendar = knows(game.party, "calendar");
-		float mx = 0.f, my = 0.f;
-		SDL_GetMouseState(&mx, &my);
-		if (!game.cam.freeLook && !looking) {
+		const ScreenContext shown = screenContext();
+		if (shown.pointer) {
 			hudFrame.pointer = true;
-			barPoint(mx, my, hudFrame.pointerX, hudFrame.pointerY);
+			const ui::Point bar = shown.barPoint(shown.mouse.x, shown.mouse.y);
+			hudFrame.pointerX = bar.x;
+			hudFrame.pointerY = bar.y;
 		}
 		hud->draw(hudFrame, w, h, now);
-		if (screen >= 0) {
-			CharacterViewFrame view{&tables, &*partyTables, &game.party, screen, page, held ? &*held : nullptr};
-			view.awardsScroll = awardsScroll;
-			view.pointer = hudFrame.pointer;
-			view.pictures = &itemPictures;
-			screenPoint(mx, my, view.x, view.y);
-			characterView->draw(view, w, h);
-		}
-		if (restScreen->isOpen()) {
-			int ww = 1, wh = 1;
-			SDL_GetWindowSize(window.window, &ww, &wh);
-			std::optional<ui::Point> mouse;
-			if (hudFrame.pointer || game.cam.freeLook)
-				mouse = ui::Point{mx, my};
-			restScreen->draw(w, h, mouse, ww, wh, restContext());
-		}
-		if (links->open()) {
-			int ww = 1, wh = 1;
-			SDL_GetWindowSize(window.window, &ww, &wh);
-			std::optional<ui::Point> mouse;
-			if (hudFrame.pointer || game.cam.freeLook) { // free look lets the pointer go while one is open
-				float mx = 0.f, my = 0.f;
-				SDL_GetMouseState(&mx, &my);
-				mouse = ui::Point{mx, my};
-			}
-			links->draw(w, h, mouse, ww, wh);
-		}
+		screens.draw(shown); // over the party bar: the character's screen, the rest screen, a building's or a talk
 		if (!o.shotPath.empty() && ++frame >= o.shotFrames) {
 			const bool ok = WriteShot(o.shotPath, w, h);
 			std::println("{} {}", ok ? "Wrote" : "Failed to write", o.shotPath);
@@ -961,7 +834,7 @@ int main(int argc, char* argv[]) {
 	sounds.reset();
 	hud.reset();
 	restScreen.reset();
-	characterView.reset();
+	characterScreen.reset();
 	links.reset();
 	fight.reset();
 	villagers.reset();

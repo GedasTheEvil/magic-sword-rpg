@@ -9,6 +9,7 @@
 // All hold the party still. The layouts are GL-free (src/core/dialog_layout.h); this draws them with the ui parts
 // (ui_draw.h) and reads their keys and clicks. A right-click on a portrait: who they are.
 
+#include "screen.h"
 #include "../core/dialog_layout.h"
 #include "../core/rng.h"
 #include "../render/font.h"
@@ -25,7 +26,7 @@
 #include <string>
 #include <vector>
 
-class LinkScreens {
+class LinkScreens : public Screen {
   public:
 	// The people and what they say (the game's tables), read when a screen opens.
 	void setPeople(const Tables* tables, const std::map<std::string, Talk>* talk);
@@ -38,7 +39,7 @@ class LinkScreens {
 	[[nodiscard]] bool open() const { return kind_ != Kind::None; }
 	[[nodiscard]] bool travelPrompt() const { return kind_ == Kind::Travel; }
 	// A building's screen: it takes the window above the party bar (plan full-screen-screens).
-	[[nodiscard]] bool fullScreen() const { return kind_ == Kind::Building; }
+	[[nodiscard]] bool fullScreen() const override { return kind_ == Kind::Building; }
 	// What shows, for the scenarios: "building", "talk", "travel", "" closed.
 	[[nodiscard]] const char* shown() const;
 	// The person picked (talked to), or null.
@@ -53,6 +54,14 @@ class LinkScreens {
 	std::optional<Trip> choose(int option);
 	// Over the frame in a resX x resY window; `mouse` (for the hover) in window points of a windowW x windowH window.
 	void draw(int resX, int resY, std::optional<ui::Point> mouse, int windowW, int windowH);
+
+	// As a Screen (src/game/screen.h): it takes every event, a trip chosen goes to the context.
+	[[nodiscard]] bool isOpen() const override { return open(); }
+	void close() override { kind_ = Kind::None; }
+	[[nodiscard]] const char* name() const override { return shown(); }
+	bool handle(const SDL_Event& event, ScreenContext& c) override;
+	void draw(const ScreenContext& c) override { draw(c.resX, c.resY, c.pointerAt(), c.windowW, c.windowH); }
+	[[nodiscard]] bool needsPointer() const override { return true; }
 
   private:
 	enum class Kind : std::uint8_t { None, Building, Talk, Travel };

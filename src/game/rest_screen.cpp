@@ -157,3 +157,16 @@ void RestScreen::draw(
 	ui::drawInfo(small_);
 	ui::endScreen();
 }
+
+bool RestScreen::handle(const SDL_Event& event, ScreenContext& c) {
+	RestContext context = context_();
+	handle(event, c.windowW, c.windowH, context);
+	return true;
+}
+
+void RestScreen::update(float seconds) {
+	RestContext context = context_();
+	update(seconds, context);
+}
+
+void RestScreen::draw(const ScreenContext& c) { draw(c.resX, c.resY, c.pointerAt(), c.windowW, c.windowH, context_()); }
