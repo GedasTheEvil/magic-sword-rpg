@@ -108,7 +108,7 @@ teacher for gold only, no skill points; listed on every character's Awards page,
 (the party starts with it), Slavic, Germanic, Latin. A tongue gates talk (plan
 [languages](plan/languages.feature.draft.opus.md): the Order's people speak only Germanic, taught outside their towns;
 trade without a shared tongue still works at 30 % worse prices, whatever the merchant skill), letters gate books and spell books (sold only in Christian towns), rune lore the
-Baltic signs (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the world map (plan
+Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the world map (plan
 [cartography](plan/cartography.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters-proposal).
 A teacher is a person whose talk file has a `teaches ID` line: their dialog offers it under the greeting ("I can teach
 you Cartography for 500 gold.") and as a "Learn X" tile; taking it pays the price from the purse, once (a second time:
@@ -520,6 +520,11 @@ night (the party's, windows, fires): a later plan.
 ## Open questions
 
 1. Magic: schools of magic and spell books as MM, or our own system? (The schools a class learns: [Party](#party).)
+   Decided so far (the user, 2026-12-15): spells are learned from two sources. The Christian towns sell spell books
+   (letters and a tongue to read them). The Baltic magic shops sell **rune stones** (rune lore to read them) for
+   fire, air, water and earth at normal and expert rank, and for body at normal rank only (poison and low healing).
+   Mind, spirit and body from expert rank up come only from the Christian books. Light and dark are unchanged (after
+   the last promotion).
 2. Time: how food is found or bought beyond the tavern; the seasons' look (snow, bare trees).
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
 4. Alchemy: the mixing rules.

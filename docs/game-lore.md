@@ -109,5 +109,9 @@ the runes are a mix with one clear core:
   Glagolitic) letter or a Norse rune appears among the signs, taken over from traders, captives or the Order. At most
   one sign in five is borrowed, and the nature signs must stay dominant. The user's side note: even Egyptian
   hieroglyphs have been found written in Lithuanian, so a rare odd sign is fine.
+* Where they are found: rune staves, painted cloths and **rune stones**. The Baltic magic shops sell rune stones
+  instead of spell books ([design.md](design.md#open-questions), question 1). A rune stone's signs centre on one
+  dominant sign for its school: fire, wind for air, water, earth, the grass snake for body (the implementer picks the
+  signs; these are suggestions). Later plans carve signs into the world too: stones, posts, shrines.
 * Rune lore reads the whole mix, borrowed signs included. Letters (the Order's reading) does not read runes, even when a
   Latin letter is among them.

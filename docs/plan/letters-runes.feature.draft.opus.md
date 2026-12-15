@@ -18,7 +18,10 @@ letters (Latin, Slavic, Norse, a rare odd sign) as a light addition that never d
 * Two knowledges: **letters** (taught by a monk or a clerk, in or near a Christian town) and **rune lore** (taught by
   a žynys, a seer, in the Baltic lands).
 * Items: a `script letters|runes` column for the readable items (books kind; the first ones: a letter, a prayer
-  book, a rune staff, a painted cloth; implementer's picks, our own texts). Reading one (a right-click, or a use
+  book, a rune staff, a painted cloth, and a **rune stone** of normal fire magic (the user, 2026-12-15): its dominant
+  sign is the fire sign, centred and larger than the others. It is sold in Baltic magic shops and can be read, but
+  it teaches no spell until the magic plan exists: it says so in its text, and a use does nothing else. The other
+  schools' stones come with the magic plan; the rule is in [game-lore.md](../game-lore.md#runes)). Reading one (a right-click, or a use
   from the grid) needs the reader (the selected character) to know its script; else "Egle cannot read this" and only
   the picture.
 * **The rune signs**: a set of about 16 to 24 signs drawn after the [Runes](../game-lore.md#runes) rule. At least
@@ -27,8 +30,11 @@ letters (Latin, Slavic, Norse, a rare odd sign) as a light addition that never d
   in an atlas or one PNG each (the implementer picks), each with an id and its meaning (`content/tables/runes.tsv`:
   `id`, `meaning`, `origin nature|borrowed`). A rune item's text is a line of sign ids. A reader without rune lore
   sees the signs. A reader with rune lore sees the signs and the meaning under them (our own text per item).
-* Spell books (once magic exists, design.md open question 1): learning a spell from a book needs letters (or rune lore
-  for a Baltic rune book, if the magic plan makes them); the magic plan applies the check, this plan provides it.
+* Spell books and rune stones (once magic exists, design.md open question 1): learning a spell from a book needs
+  letters and the book's tongue; learning one from a rune stone needs rune lore. The magic plan applies the check,
+  this plan provides it.
+* Not in this plan (the user, 2026-12-15): rune signs carved into the world (stones, posts, shrines). That is a later
+  plan.
 * A book in letters has a tongue too (`tongue` column: Latin for the church's books and spell books, Germanic for
   the Order's charters and letters): reading it needs letters and that tongue (plan languages; Latin is a tongue,
   the user, 2026-12-14). Rune signs are Baltic: rune lore alone.
@@ -41,4 +47,5 @@ letters (Latin, Slavic, Norse, a rare odd sign) as a light addition that never d
 
 * `bin/game --play tests/play/letters-runes.txt`: a character without letters right-clicks a prayer book: cannot read it;
   learn letters, again: the text shows. The same with a rune staff and rune lore. Without rune lore the staff shows
-  only its signs (mostly nature pictures, a borrowed letter or two); with it, the meaning shows under them.
+  only its signs (mostly nature pictures, a borrowed letter or two); with it, the meaning shows under them. The fire rune
+  stone shows the fire sign at its centre and says it teaches nothing yet.
