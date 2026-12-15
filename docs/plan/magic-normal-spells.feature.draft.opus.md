@@ -79,9 +79,11 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 * **Body** (the user, 2026-12-15; decided):
   * **First Aid**: 1 mana, one character. Heals a roll that the skill level does not change: 4 to 12 at normal,
     6 to 25 at expert, 10 to 40 at master, 15 to 50 at grandmaster.
-  * **Cure Weakness**: 2 mana. Cures weak (one character; its reach by rank: open question).
+  * **Cure Weakness**: 2 mana, always one character. Cures weak only when it set in less than a limit ago: 15 game
+    minutes per level at normal, 1 hour per level at expert, 1 day per level at master; no limit at grandmaster.
+    Too old: the cast fails, the mana is spent, the message line says so. A condition keeps the game time it set in.
   * **Heal**: one character. Normal 5 + 2 per level; expert 10 + 3 per level; master 15 + 4 per level; grandmaster
-    20 % of the maximum health + 15 + 4 per level. Cost: open question.
+    20 % of the maximum health + 15 + 4 per level. 4 mana.
   * Healing never raises health past the maximum. Body has these three at normal rank.
 * Spells decided for expert rank: plan [magic-expert](magic-expert.feature.draft.opus.md).
 * Spells that change a monster's state (slow, stun, sleep) wait for monster conditions: not here (Turn Undead's
@@ -111,7 +113,6 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 
 ## Open questions (the user's)
 
-* Heal: its mana cost. Cure Weakness: one character or more by rank.
 * No normal-rank body spell cures poison, while design.md says rune stones teach body's poison and low healing at
   normal rank: a poison cure at expert, or design.md's line changes?
 * Does knowing a school's skill teach its first spell for free (MM's), or does every spell come from a book or
