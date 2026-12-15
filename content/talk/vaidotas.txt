@@ -19,3 +19,6 @@ stands empty, and the young men go to serve the chiefs in the east.
 topic grove The sacred grove
 East of the village, on the river meadow, stands the old oak. Perkūnas struck it once and it lived. The fire on the
 altar before it must never go out.
+
+# Plan calendar: until the monks come (plan languages), the elder keeps the reckoning of days for the test.
+teaches calendar

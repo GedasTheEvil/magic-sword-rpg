@@ -1,0 +1,16 @@
+# The months (plan calendar, design.md Time): the year's twelve in order, January first (no leap years; their lengths:
+# src/world/calendar.h). lithuanian: the month's Lithuanian name; name: what the game calls it, the Lithuanian name
+# in English, the same whether the party knows the calendar or not.
+id	lithuanian	name
+january	Sausis	Of Dryness
+february	Vasaris	Of Summer's Herald
+march	Kovas	Of Rooks
+april	Balandis	Of Doves
+may	Gegužė	Of Cuckoos
+june	Birželis	Of Birches
+july	Liepa	Of Linden
+august	Rugpjūtis	Of Rye Reaping
+september	Rugsėjis	Of Rye Sowing
+october	Spalis	Of Flax Shives
+november	Lapkritis	Of Falling Leaves
+december	Gruodis	Of Frozen Ruts

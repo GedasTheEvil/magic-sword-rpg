@@ -39,6 +39,28 @@ DialogLayout dialogLayout(bool picture, int options) {
 	return l;
 }
 
+RestLayout restLayout(int options) {
+	RestLayout l;
+	l.page = DIALOG_PAGE;
+	const Rect& p = l.page;
+	l.title = {p.x + MARGIN, p.y + p.h - MARGIN - TITLE_H, p.w - 2 * MARGIN, TITLE_H};
+	l.band = {p.x + MARGIN, l.title.y - 1.f - BAND_H, p.w - 2 * MARGIN, BAND_H};
+	const Rect body = {p.x + MARGIN, p.y + MARGIN, p.w - 2 * MARGIN, l.band.y - GAP - p.y - MARGIN};
+	const auto n = static_cast<float>(std::max(options, 1));
+	const float tileW = std::min(DIALOG_TILE_W, (body.w - (n - 1.f) * DIALOG_TILE_GAP) / n);
+	const float total = n * tileW + (n - 1.f) * DIALOG_TILE_GAP;
+	float x = body.cx() - total / 2.f;
+	for (int i = 0; i < options; i++) {
+		l.options.push_back({x, body.y, tileW, DIALOG_TILE_H});
+		x += tileW + DIALOG_TILE_GAP;
+	}
+	const float top = body.y + DIALOG_TILE_H + GAP;
+	const float side = body.y + body.h - top;
+	l.sky = {body.x, top, side, side};
+	l.text = {body.x + side + GAP, top, body.w - side - GAP, side};
+	return l;
+}
+
 int dialogOptionAt(const DialogLayout& layout, float x, float y) {
 	for (size_t i = 0; i < layout.options.size(); i++)
 		if (layout.options[i].contains(x, y))

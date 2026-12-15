@@ -1,0 +1,25 @@
+# Plan calendar: with the knowledge calendar the rest screen tells the exact date and time and waits an hour or until
+# dawn, for no food.
+map pagirys
+at 230 262
+face 90
+date 14 9 1251
+time 20:00
+know calendar
+key R
+wait 1
+expect screen == rest
+shot exact
+click 43.2 65.5
+wait 2s
+expect clock >= 1259.9
+expect clock <= 1260.1
+expect food == 12
+click 56.8 65.5
+wait 4s
+expect clock > 300
+expect clock < 420
+key Escape
+wait 1
+expect screen == game
+shot dawn

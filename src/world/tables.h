@@ -348,6 +348,17 @@ struct NpcRow {
 	int line = 0;
 };
 
+// --- The months (plan calendar) ---
+
+// A month of the calendar (world/calendar.h: their lengths), in the year's order: its Lithuanian name and the game's
+// ("Of Cuckoos": the Lithuanian name in English). Exactly MONTHS rows.
+struct MonthRow {
+	std::string id; // the English month: "may"
+	std::string lithuanian; // "Gegužė"
+	std::string name; // "Of Cuckoos"
+	int line = 0;
+};
+
 // --- The tables ---
 
 struct Tables {
@@ -358,6 +369,7 @@ struct Tables {
 	std::vector<EnchantmentRow> enchantments;
 	std::vector<BuildingRow> buildings;
 	std::vector<NpcRow> npcs;
+	std::vector<MonthRow> months; // the year's twelve, in order (plan calendar)
 
 	[[nodiscard]] const MonsterRow* monster(std::string_view id) const;
 	[[nodiscard]] const DecorRow* decorRow(std::string_view id) const;
@@ -380,6 +392,9 @@ std::vector<EnchantmentRow> parseEnchantments(std::string_view text, MapErrors& 
 std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors);
 // The people; a building that is not in `buildings` is an error on its row.
 std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingRow>& buildings, MapErrors& errors);
+
+// The months: twelve rows, January first (their ids `january` to `december`, in order).
+std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors);
 
 // Adds one kind's items to `tables`; an id another file already has is an error (one id space over the kinds).
 void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors);

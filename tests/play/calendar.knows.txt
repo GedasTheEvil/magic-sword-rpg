@@ -1,0 +1,7 @@
+# Plan calendar: with the knowledge calendar, an autumn evening of 1251.
+map pagirys
+at 230 262
+face 90
+date 14 9 1251
+time 19:00
+know calendar

@@ -1,6 +1,6 @@
 # Calendar and rest: rough time for all, exact dates with the calendar knowledge
 
-Status: draft 2026-12-15, size L, needs [time-of-day](solved/time-of-day.feature.md), [knowledge](solved/knowledge.feature.md) first.
+Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-15, size L, needs [time-of-day](solved/time-of-day.feature.md), [knowledge](solved/knowledge.feature.md) first.
 
 ## Idea
 
@@ -71,11 +71,31 @@ A rest screen, as in Might and Magic 6 to 8, shows the time in the party's mode,
   midsummer and midwinter, rest heals and costs food, refused without food and with an enemy near, the wait buttons
   hidden without calendar, wait until dawn lands at the day's dawn.
 
+## Implemented
+
+* `world/calendar.*`: dates from the clock's days (day 1: 25 May 1250, real months, no leap years), month parts,
+  day parts (dawn and dusk 45 min round sunrise and sunset, noon an hour round the sun's highest), seasons, the sun at
+  55° N by the day of the year (noon 12:20 midwinter to 13:20 midsummer: up 4:38 to 22:01 and 8:45 to 15:54),
+  `timeText`, `nextDawn`. `content/tables/months.tsv` (id, Lithuanian, name; the lengths in code).
+* `dayAt(dayOfYear, minute, far)`: the sky follows the date; `fairDay` is day 1 at 14:20 (shots' sun a little higher
+  than before).
+* The sundial (`PartyHud::sundial`, `drawSky`): the sun placed by its bearing and height; under it the part of the
+  day, or hh:mm with calendar; its right-click: the time told and "Rest (R)". A click on it or R: the rest screen.
+* `rules/rest.*`, `game/rest_screen.*`, `ui::restLayout`: Rest 8 hours (a meal a character not dead or stoned; full
+  health and mana; weak, afraid, unconscious go), Wait 1 hour and Wait until dawn with calendar; refused "Not enough
+  food." / "There are enemies nearby." (`Fight::enemyNear`: a hostile monster within 30 m or any chasing). The clock
+  runs 160 min a real second on it; Escape or R ends a run at once.
+* `Party::food` (12 to start). `calendar` knowledge (300 gold), taught by Vaidotas (the elder) for now.
+* Scenario setup `food N`, `date DAY MONTH YEAR`; fields `day`, `food`; screen `rest`. Scenarios
+  `tests/scenarios/calendar*.txt`.
+* Left out: food on the party bar (plan [hud-food-gold](hud-food-gold.feature.draft.sonet.md)); a seasonal look.
+
 ## Play-test
 
-* `bin/game --play tests/play/calendar.txt` (village, evening, some food, no calendar): the sundial shows the sun low.
-  Press R: rough date ("Late, Of Cuckoos"), "evening", only Rest. Rest: the clock runs 8 hours, health and mana full,
-  food down.
-* `tests/play/calendar.knows.txt` (with calendar): R shows the exact date and hh:mm, Wait 1 hour and Wait until dawn
-  work.
-* Near a monster: R, Rest: refused with the reason.
+* `bin/game --play tests/play/calendar.txt` (village, 20:30 late May, 8 food, no calendar, Ruta weak): the sundial
+  shows the sun low in the west, "evening" under it. R: "Late, Of Cuckoos", "Evening", only Rest and Leave. Rest: the
+  sundial turns 8 hours fast, health and mana full, weak gone, food 8 to 4. A second rest works, a third: "Not enough
+  food.".
+* `bin/game --play tests/play/calendar.knows.txt` (calendar, 14 Of Rye Sowing 1251, 19:00, looking west at the sunset):
+  R shows the exact date and hh:mm; Wait 1 hour moves the clock an hour; Wait until dawn lands at dawn.
+* `bin/game --play tests/play/calendar.enemies.txt` (by the giant rats): R, Rest: "There are enemies nearby.".

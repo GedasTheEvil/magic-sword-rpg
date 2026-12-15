@@ -1,0 +1,42 @@
+#ifndef REST_H
+#define REST_H
+
+#include "character.h"
+#include <cstdint>
+#include <string>
+#include <vector>
+
+// Rest and wait (plan calendar, design.md Time): the rest screen (key R or a click on the sundial) rests the party 8
+// hours, health and mana back, for a meal a character; with the knowledge calendar it also waits an hour or until
+// dawn, for nothing. Neither with an enemy near. GL-free; tests/unit/rest_test.cpp.
+
+constexpr int REST_MINUTES = 8 * 60;
+constexpr int WAIT_MINUTES = 60;
+// No rest and no wait with a living monster this near (metres to its middle), or one chasing the party anywhere.
+constexpr float SAFE_DISTANCE = 30.f;
+
+// The rest screen's buttons, in the order they show.
+enum class RestButton : std::uint8_t { Rest, WaitHour, WaitDawn, Leave };
+// Rest and Leave for every party; the two waits only with calendar.
+[[nodiscard]] std::vector<RestButton> restButtons(bool calendar);
+[[nodiscard]] const char* restButtonName(RestButton button); // "Wait 1 hour"
+
+// The meals a rest eats: one for each character who is not dead or stoned.
+[[nodiscard]] int restFood(const Party& party);
+
+enum class RestCheck : std::uint8_t { Ok, Food, Enemies };
+// Whether the party can rest now: no enemy near, restFood in store.
+[[nodiscard]] RestCheck canRest(const Party& party, bool enemiesNear);
+// Whether it can wait: no enemy near.
+[[nodiscard]] RestCheck canWait(bool enemiesNear);
+// Why not: "Not enough food.", "There are enemies nearby."; empty for Ok.
+[[nodiscard]] std::string restRefusal(RestCheck check);
+
+// The meals of a rest leave the store (canRest said Ok); at its end, rested() heals.
+void eatForRest(Party& party);
+// After 8 hours' sleep (MM's): every character not dead or stoned back to full health and mana; weak and afraid go,
+// unconscious with the health back. Poisoned, diseased, cursed, insane and paralysed stay (their cures: the temple's,
+// the herb woman's, later plans).
+void rested(Party& party);
+
+#endif

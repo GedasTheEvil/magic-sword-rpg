@@ -119,6 +119,8 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `award N ID` | Setup. Grants award ID (`awards.tsv`) to character N; a knowledge to the party (plan awards-page; `award 1 quest_bat_cave`). |
 | `know ID` | Setup. The party knows ID (`knowledge.tsv`; plan knowledge; `know cartography`). |
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
+| `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |
+| `date DAY MONTH YEAR` | Setup. The clock's date (plan calendar; `date 14 9 1251`), its hour kept. Without it day 1, 25 May 1250. |
 | `time HH:MM` | Setup. The clock's start (plan time-of-day; `time 17:30`). Without it a run starts at 14:20, the fixed day's sun (outdoor-lighting's), a play script at 09:00 as the game does. |
 | `character N` | Setup. Character N's screen open at the start (as `--character`). |
 | `size WxH` | Setup. The window's size (default 1280x720). |
@@ -160,7 +162,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `selected` | the selected character, 1 to 4 (0: none) |
 | `character` | whose screen is open, 1 to 4 (0: none) |
 | `spellbook` | 1 while the spellbook is open |
-| `screen` | text: what shows: `create`, `game`, `character`, `spellbook`, `building`, `talk` (a walker's talk box), `travel` |
+| `screen` | text: what shows: `create`, `game`, `character`, `spellbook`, `building`, `talk` (a walker's talk box), `travel`, `rest` (plan calendar) |
 | `map` | text: the map the party is on (its folder's name) |
 | `hp` | character N's health |
 | `mana` | character N's mana |
@@ -177,6 +179,8 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `npc` | text: the person talked to (npcs.tsv's id; plans village-npcs, village-walkers), `none` |
 | `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting |
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
+| `day` | the clock's day, 1 a new game's first (plan calendar: a rest over midnight moves it on) |
+| `food` | the party's food (plan calendar) |
 
 A new command: a row in `commandDefs()` and its parse (`src/core/scenario_script.cpp`), its run in `step()`
 (`src/game/scenario.cpp`), an example line in `tests/unit/scenario_script_test.cpp` and a row above. A new field: a row

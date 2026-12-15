@@ -554,6 +554,12 @@ int Fight::corpses() const {
 	return n;
 }
 
+bool Fight::enemyNear(float x, float z, float distance) const {
+	return hostile() > 0 || std::ranges::any_of(monsters_.all, [&](const Monster& m) {
+			   return m.alive() && m.hostile && std::hypot(m.x - x, m.z - z) <= distance;
+		   });
+}
+
 int Fight::hostile() const {
 	return static_cast<int>(std::ranges::count_if(monsters_.all, [](const Monster& m) {
 		return m.state == MonsterState::Chase || m.state == MonsterState::Attack;

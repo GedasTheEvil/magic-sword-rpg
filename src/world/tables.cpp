@@ -3,6 +3,7 @@
 #include "png_grid.h"
 #include <algorithm>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <map>
 #include <set>
@@ -340,6 +341,21 @@ constexpr TsvColumn TEXTURE_COLUMNS[] = {{"id", true}, {"picture"}, {"surface", 
 
 // --- Buildings and people (plan village-npcs) ---
 
+constexpr TsvColumn MONTH_COLUMNS[] = {{"id", true}, {"lithuanian", true}, {"name", true}};
+constexpr const char* MONTH_IDS[] = {
+	"january",
+	"february",
+	"march",
+	"april",
+	"may",
+	"june",
+	"july",
+	"august",
+	"september",
+	"october",
+	"november",
+	"december",
+};
 constexpr TsvColumn BUILDING_COLUMNS[] = {{"id", true}, {"name", true}, {"text", true}};
 constexpr TsvColumn NPC_COLUMNS[] = {
 	{"id", true},
@@ -550,6 +566,37 @@ std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors
 	return rows;
 }
 
+std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, MONTH_COLUMNS, errors);
+	std::vector<MonthRow> rows;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		MonthRow m;
+		m.line = row.line;
+		m.id = r.id("id");
+		m.lithuanian = r.text("lithuanian");
+		m.name = r.text("name");
+		if (!r.rowOk())
+			continue;
+		if (rows.size() >= std::size(MONTH_IDS) || m.id != MONTH_IDS[rows.size()]) {
+			r.error(
+				"id",
+				rows.size() < std::size(MONTH_IDS)
+					? std::format("'{}': the month here is '{}'", m.id, MONTH_IDS[rows.size()])
+					: "a thirteenth month"
+			);
+			continue;
+		}
+		rows.push_back(std::move(m));
+	}
+	if (r.headerOk() && rows.size() != std::size(MONTH_IDS) && errors.empty())
+		errors.addFile(std::format("{} months, the year has {}", rows.size(), std::size(MONTH_IDS)));
+	return rows;
+}
+
 std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingRow>& buildings, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, NPC_COLUMNS, errors);
@@ -639,6 +686,7 @@ std::optional<Tables> loadTables(const std::string& dir, std::vector<std::string
 		[&tables](std::string_view text, MapErrors& e) { return parseNpcs(text, tables.buildings, e); },
 		errors
 	);
+	tables.months = loadFile(dir + "/months.tsv", parseMonths, errors); // plan calendar
 	for (int k = 0; k < ITEM_KINDS; k++) {
 		const auto kind = static_cast<ItemKind>(k);
 		const std::string path = dir + "/" + itemFile(kind);

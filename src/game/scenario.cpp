@@ -149,6 +149,10 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.walkers);
 	case Field::Clock:
 		return v.clock;
+	case Field::Day:
+		return static_cast<float>(v.day);
+	case Field::Food:
+		return static_cast<float>(v.party->food);
 	case Field::Screen:
 	case Field::Map:
 	case Field::Npc:
@@ -402,7 +406,10 @@ void foldSetup() {
 		case Cmd::Time:
 			s.startMinute = c.member;
 			break;
-		default: // give, wear: giveItems; award, know, gold: grantAwards
+		case Cmd::Date:
+			s.startDate = std::array<int, 3>{c.date[0], c.date[1], c.date[2]};
+			break;
+		default: // give, wear: giveItems; award, know, gold, food: grantAwards
 			break;
 		}
 	}
@@ -500,6 +507,8 @@ void grantAwards(const PartyTables& tables, Party& party, std::vector<std::strin
 		const Command& c = gRun.script.commands[i];
 		if (c.cmd == Cmd::Gold)
 			party.gold = static_cast<int>(c.a);
+		if (c.cmd == Cmd::Food)
+			party.food = static_cast<int>(c.a);
 		if (c.cmd == Cmd::Know) {
 			if (tables.knowledgeRow(c.word) == nullptr)
 				errors.push_back(

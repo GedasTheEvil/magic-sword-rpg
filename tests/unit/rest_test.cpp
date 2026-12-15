@@ -1,0 +1,98 @@
+// Rest and wait (plan calendar, design.md Time): a rest heals every character not dead and eats a meal each, refused
+// without the food or with an enemy near; a wait costs nothing; the wait buttons only with calendar; the rest screen's
+// layout.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/dialog_layout.h"
+#include "../../src/rules/rest.h"
+#include <algorithm>
+
+namespace {
+
+void set(Character& c, Condition condition) { c.conditions.set(static_cast<size_t>(condition)); }
+bool has(const Character& c, Condition condition) { return c.conditions.test(static_cast<size_t>(condition)); }
+
+// Four hurt characters: full at 30 health and 10 mana.
+Party hurtParty() {
+	Party p;
+	for (Character& c : p.members) {
+		c.healthMax = 30;
+		c.health = 5;
+		c.manaMax = 10;
+		c.mana = 1;
+	}
+	return p;
+}
+
+} // namespace
+
+TEST_CASE("calendar: a new party has food for a few rests") {
+	const Party p;
+	CHECK(p.food == START_FOOD);
+	CHECK(p.food / restFood(p) >= 3);
+}
+
+TEST_CASE("calendar: a rest eats a meal for each character awake to eat, then heals them all") {
+	Party p = hurtParty();
+	set(p.members[1], Condition::Weak);
+	set(p.members[1], Condition::Poisoned);
+	p.members[2].health = 0;
+	set(p.members[2], Condition::Unconscious);
+	set(p.members[3], Condition::Dead);
+	p.members[3].health = -50;
+	CHECK(restFood(p) == 3); // the dead does not eat
+	REQUIRE(canRest(p, false) == RestCheck::Ok);
+	eatForRest(p);
+	CHECK(p.food == START_FOOD - 3);
+	rested(p);
+	for (int i = 0; i < 3; i++) {
+		CHECK(p.members[static_cast<size_t>(i)].health == 30);
+		CHECK(p.members[static_cast<size_t>(i)].mana == 10);
+	}
+	CHECK_FALSE(has(p.members[1], Condition::Weak));
+	CHECK(has(p.members[1], Condition::Poisoned)); // its cure is not sleep
+	CHECK_FALSE(has(p.members[2], Condition::Unconscious));
+	CHECK(p.members[3].health == -50);
+	CHECK(has(p.members[3], Condition::Dead));
+}
+
+TEST_CASE("calendar: no rest without the food or with an enemy near; a wait needs only the peace") {
+	Party p = hurtParty();
+	p.food = 3;
+	CHECK(canRest(p, false) == RestCheck::Food);
+	CHECK(restRefusal(RestCheck::Food) == "Not enough food.");
+	p.food = 4;
+	CHECK(canRest(p, false) == RestCheck::Ok);
+	CHECK(canRest(p, true) == RestCheck::Enemies);
+	CHECK(restRefusal(RestCheck::Enemies) == "There are enemies nearby.");
+	p.food = 0;
+	CHECK(canWait(false) == RestCheck::Ok);
+	CHECK(canWait(true) == RestCheck::Enemies);
+	CHECK(restRefusal(RestCheck::Ok).empty());
+}
+
+TEST_CASE("calendar: the wait buttons only with the calendar") {
+	CHECK(restButtons(false) == std::vector{RestButton::Rest, RestButton::Leave});
+	const std::vector<RestButton> all = restButtons(true);
+	CHECK(std::ranges::find(all, RestButton::WaitHour) != all.end());
+	CHECK(std::ranges::find(all, RestButton::WaitDawn) != all.end());
+	CHECK(std::string(restButtonName(RestButton::WaitDawn)) == "Wait until dawn");
+}
+
+TEST_CASE("calendar: the rest screen's layout: the sky square, the text right of it, the tiles across under both") {
+	for (const int n : {2, 4}) {
+		const ui::RestLayout l = ui::restLayout(n);
+		CAPTURE(n);
+		CHECK(l.sky.w == doctest::Approx(l.sky.h));
+		CHECK(l.sky.within(l.page));
+		CHECK(l.text.within(l.page));
+		CHECK_FALSE(l.sky.overlaps(l.text));
+		CHECK(l.band.y > l.text.y + l.text.h);
+		REQUIRE(l.options.size() == static_cast<size_t>(n));
+		for (size_t i = 0; i < l.options.size(); i++) {
+			CHECK(l.options[i].within(l.page));
+			CHECK(l.options[i].y + l.options[i].h < l.sky.y);
+			if (i > 0)
+				CHECK_FALSE(l.options[i].overlaps(l.options[i - 1]));
+		}
+	}
+}

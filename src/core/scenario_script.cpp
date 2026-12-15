@@ -27,7 +27,9 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
 	CommandDef{Cmd::Know, "know", "ID", true, false},
 	CommandDef{Cmd::Gold, "gold", "N", true, false},
+	CommandDef{Cmd::Food, "food", "N", true, false},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
+	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false},
 	CommandDef{Cmd::Character, "character", "N", true, false},
 	CommandDef{Cmd::Size, "size", "WxH", true, false},
 	CommandDef{Cmd::Face, "face", "DEG", true, true},
@@ -65,7 +67,7 @@ constexpr std::array FIELDS = {
 		"screen",
 		false,
 		true,
-		"what shows: create, game, character, spellbook, building, talk, travel"
+		"what shows: create, game, character, spellbook, building, talk, travel, rest"
 	},
 	FieldDef{Field::Map, "map", false, true, "the map the party is on (its folder's name)"},
 	FieldDef{Field::Hp, "hp", true, false, "character N's health"},
@@ -83,6 +85,8 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Npc, "npc", false, true, "the person talked to (npcs.tsv's id), `none` (plan village-npcs)"},
 	FieldDef{Field::Topic, "topic", false, true, "the topic shown (its id in the talk file), `none`"},
 	FieldDef{Field::Clock, "clock", false, false, "the clock's minutes since midnight, 0 to 1440 (plan time-of-day)"},
+	FieldDef{Field::Day, "day", false, false, "the clock's day, 1 a new game's first (plan calendar)"},
+	FieldDef{Field::Food, "food", false, false, "the party's food (plan calendar)"},
 };
 
 constexpr std::array OPS = {
@@ -198,11 +202,21 @@ std::string parseSetupArgs(Command& c) {
 		c.member = *minute;
 		return {};
 	}
-	case Cmd::Gold: {
-		const std::optional<int> gold = w.size() == 1 ? whole<int>(w[0]) : std::nullopt;
-		if (!gold || *gold < 0)
-			return "N: the party's gold, 0 or more";
-		c.a = static_cast<float>(*gold);
+	case Cmd::Gold:
+	case Cmd::Food: {
+		const std::optional<int> n = w.size() == 1 ? whole<int>(w[0]) : std::nullopt;
+		if (!n || *n < 0)
+			return c.cmd == Cmd::Gold ? "N: the party's gold, 0 or more" : "N: the party's food, 0 or more";
+		c.a = static_cast<float>(*n);
+		return {};
+	}
+	case Cmd::Date: {
+		for (size_t i = 0; i < 3 && w.size() == 3; i++)
+			if (const std::optional<int> n = whole<int>(w[i]))
+				c.date[i] = *n;
+		// The month's length: the calendar's (src/world/calendar.h), checked as the game starts.
+		if (w.size() != 3 || c.date[0] < 1 || c.date[0] > 31 || c.date[1] < 1 || c.date[1] > 12 || c.date[2] < 1)
+			return "DAY MONTH YEAR: 25 5 1250 (the month 1 to 12)";
 		return {};
 	}
 	case Cmd::At:

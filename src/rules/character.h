@@ -53,9 +53,13 @@ struct Character {
 	[[nodiscard]] const SkillLevel& skill(Skill s) const { return skills[static_cast<size_t>(s)]; }
 };
 
+// A new party's food (plan calendar): a few rests (rest.h: a meal a character each).
+constexpr int START_FOOD = 12;
+
 struct Party {
 	std::array<Character, PARTY_SIZE> members;
 	int gold = 0; // the purse, one for the party
+	int food = START_FOOD; // meals, one store for the party (plan calendar): a rest eats them
 	std::vector<std::string> knowledge; // the knowledge awards (plan awards-page, plan knowledge), in the order learned
 };
 

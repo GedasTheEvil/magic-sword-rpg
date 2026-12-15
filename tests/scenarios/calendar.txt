@@ -1,0 +1,26 @@
+# Plan calendar: R opens the rest screen; Rest eats a meal for each character and sleeps 8 fast hours; with too little
+# food it is refused. No calendar: no wait buttons (Rest, Leave).
+map pagirys
+at 230 262
+face 270
+time 20:00
+food 5
+key R
+wait 1
+expect screen == rest
+shot rough
+click 43.2 65.5
+wait 1s
+shot resting
+wait 3s
+expect food == 1
+expect day == 2
+expect clock >= 239.9
+expect clock <= 240.1
+click 43.2 65.5
+wait 4s
+expect food == 1
+expect day == 2
+key Escape
+wait 1
+expect screen == game

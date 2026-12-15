@@ -1,0 +1,13 @@
+# Plan calendar: no rest and no wait with a monster near (the giant rats west of the village).
+map pagirys
+at 182 280
+face 270
+time 20:00
+key R
+wait 1
+expect screen == rest
+click 43.2 65.5
+wait 4s
+expect food == 12
+expect clock < 1201
+shot refused

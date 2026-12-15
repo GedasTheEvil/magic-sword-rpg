@@ -1,5 +1,6 @@
 #include "daylight.h"
 
+#include "calendar.h"
 #include "game_time.h"
 #include <algorithm>
 #include <cmath>
@@ -7,10 +8,6 @@
 
 namespace {
 constexpr float DEG = std::numbers::pi_v<float> / 180.f;
-// The sun's path (plan time-of-day): up at 6:00 in the east, down at 18:00 in the west, this high at noon in the
-// south (fairDay's afternoon sun, 38 degrees at 14:20, lies on it).
-constexpr double SUNRISE = 6 * 60, SUNSET = 18 * 60;
-constexpr float NOON_ELEVATION = 46.4f;
 constexpr float HAZE_AT_FAR = 0.985f; // the share at the far clip: its edge lost in the sky
 
 // The sky by the sun's height: night, twilight, the sun on the horizon, low and warm, the full day (outdoor-lighting's
@@ -36,9 +33,6 @@ Float3 blend(const Float3& a, const Float3& b, float t) {
 }
 
 Float3 scaled(const Float3& a, float k) { return {a[0] * k, a[1] * k, a[2] * k}; }
-
-// The day's share of the way from sunrise to sunset as an angle: 0 at sunrise, pi at sunset, on round the night.
-double arc(double minuteOfDay) { return std::numbers::pi * (minuteOfDay - SUNRISE) / (SUNSET - SUNRISE); }
 
 } // namespace
 
@@ -66,16 +60,8 @@ Float3 skyColour(const Daylight& day, float up) {
 	return c;
 }
 
-float sunElevation(double minuteOfDay) { return NOON_ELEVATION * static_cast<float>(std::sin(arc(minuteOfDay))); }
-
-float sunAzimuth(double minuteOfDay) {
-	// East (90) at sunrise, south (180) at noon, west (270) at sunset, north at midnight.
-	const double deg = 90.0 + arc(minuteOfDay) * 180.0 / std::numbers::pi;
-	return static_cast<float>(std::fmod(deg + 720.0, 360.0));
-}
-
-Daylight dayAt(double minuteOfDay, float farClip) {
-	const float e = sunElevation(minuteOfDay), az = sunAzimuth(minuteOfDay);
+Daylight dayAt(int dayOfYear, double minuteOfDay, float farClip) {
+	const float e = sunElevation(dayOfYear, minuteOfDay), az = sunAzimuth(dayOfYear, minuteOfDay);
 	Daylight d;
 	d.sunAt = sunDirection(az, e);
 	d.moonAt = sunDirection(az + 180.f, -e); // across the sky from the sun: up all night, highest at midnight
@@ -108,4 +94,4 @@ Daylight dayAt(double minuteOfDay, float farClip) {
 	return d;
 }
 
-Daylight fairDay(float farClip) { return dayAt(FAIR_MINUTE, farClip); }
+Daylight fairDay(float farClip) { return dayAt(dayOfYear(1), FAIR_MINUTE, farClip); }

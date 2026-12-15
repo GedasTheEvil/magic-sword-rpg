@@ -65,6 +65,7 @@
 #include "loading_view.h"
 #include "party_create_view.h"
 #include "party_hud.h"
+#include "rest_screen.h"
 #include "scenario.h"
 #include "terrain_view.h"
 #include "../core/loading_layout.h"
@@ -77,6 +78,7 @@
 #include "../rules/character_screen.h"
 #include "../rules/combat.h"
 #include "../rules/knowledge.h"
+#include "../world/calendar.h"
 #include "../rules/party_create.h"
 #include "../rules/portrait.h"
 #include "../render/fire.h"
@@ -573,6 +575,7 @@ struct Options {
 	std::string script; // a scenario script (plan scenario-runner): run, or with --play its setup only
 	bool play = false;
 	std::optional<int> startMinute; // --time, a script's `time` (plan time-of-day)
+	std::optional<Date> startDate; // a script's `date` (plan calendar)
 };
 
 bool parseNumber(const char* text, float& out) {
@@ -756,6 +759,14 @@ bool ApplyScript(Options& o) {
 	o.entrance = s.entrance.empty() ? o.entrance : s.entrance;
 	o.character = s.character >= 0 ? s.character : o.character;
 	o.startMinute = s.startMinute ? s.startMinute : o.startMinute;
+	if (s.startDate) {
+		const Date date{(*s.startDate)[0], (*s.startDate)[1], (*s.startDate)[2]};
+		if (!validDate(date)) {
+			std::println(stderr, "{}: date: no day {} in month {}", o.script, date.day, date.month);
+			return false;
+		}
+		o.startDate = date;
+	}
 	if (s.size) {
 		o.width = s.size->first;
 		o.height = s.size->second;
@@ -1279,6 +1290,7 @@ int main(int argc, char* argv[]) {
 	cam.pitchDeg = o.pitchDeg;
 	auto screensPhase = std::make_unique<LoadPhase>("HUD and screens");
 	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
+	auto restScreen = std::make_unique<RestScreen>(); // plan calendar: its fonts too
 	auto characterView = std::make_unique<CharacterView>();
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
 	links->setPeople(&tables, &talk);
@@ -1389,12 +1401,17 @@ int main(int argc, char* argv[]) {
 	// The game's clock (plan time-of-day): a scenario run and a shot start at the fixed day's hour unless told.
 	GameTime gameTime;
 	gameTime.setClock(o.startMinute.value_or(!o.shotPath.empty() || Scenario::running() ? FAIR_MINUTE : START_MINUTE));
+	if (o.startDate) // plan calendar: the script's date, the clock's hour kept
+		gameTime.passDays(gameDayOf(*o.startDate) - 1);
+	bool enemiesNear = false; // a rest refused (plan calendar): set each frame
+	auto restContext = [&] { return RestContext{&party, &gameTime, &tables.months, enemiesNear}; };
 	// What the scenario runner reads and drives (plan scenario-runner).
 	auto scenarioView = [&] {
-		const char* shown = links->open() ? links->shown()
-							: screen >= 0 ? "character"
-							: spellbook	  ? "spellbook"
-										  : "game";
+		const char* shown = links->open()		   ? links->shown()
+							: restScreen->isOpen() ? "rest"
+							: screen >= 0		   ? "character"
+							: spellbook			   ? "spellbook"
+												   : "game";
 		Scenario::View view{
 			window.window,
 			&cam.body,
@@ -1412,6 +1429,7 @@ int main(int argc, char* argv[]) {
 		};
 		view.walkers = villagers->count();
 		view.clock = static_cast<float>(gameTime.minuteOfDay());
+		view.day = gameTime.day();
 		if (const NpcRow* person = links->person()) {
 			view.npc = person->id;
 			if (const std::string topic = links->topic(); !topic.empty())
@@ -1435,6 +1453,13 @@ int main(int argc, char* argv[]) {
 				SDL_GetWindowSize(window.window, &ww, &wh);
 				if (std::optional<Trip> chosen = links->handle(event, ww, wh))
 					trip = chosen;
+			} else if (restScreen->isOpen()) { // plan calendar: the rest screen takes the keys and clicks
+				int ww = 1, wh = 1;
+				SDL_GetWindowSize(window.window, &ww, &wh);
+				RestContext context = restContext();
+				restScreen->handle(event, ww, wh, context);
+			} else if (keyDown && !spellbook && screen < 0 && downFor < 0.f && event.key.scancode == SDL_SCANCODE_R) {
+				restScreen->open(); // plan calendar
 			} else if (keyDown && !spellbook && screen < 0 &&
 					   (event.key.scancode == SDL_SCANCODE_SPACE || event.key.scancode == SDL_SCANCODE_F))
 				use(); // F talks too (plans village-npcs, village-walkers)
@@ -1546,6 +1571,8 @@ int main(int argc, char* argv[]) {
 					select(slot);
 				else if (layout.spellbook.contains(x, y))
 					spellbook = true;
+				else if ((layout.dial.contains(x, y) || layout.time.contains(x, y)) && downFor < 0.f)
+					restScreen->open(); // the sundial (plan calendar)
 				else if (y > layout.bar.y + layout.bar.h) // the view: a monster, a corpse, else use what is there
 					clickView(event.button.x, event.button.y);
 			} else if (cam.freeLook && !spellbook && screen < 0 && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
@@ -1577,7 +1604,8 @@ int main(int argc, char* argv[]) {
 				float x = 0.f, y = 0.f;
 				barPoint(event.button.x, event.button.y, x, y);
 				const ui::PartyBarLayout layout = barLayout();
-				if (screen >= 0 || spellbook || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y))
+				if (screen >= 0 || spellbook || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y) ||
+					layout.dial.contains(x, y) || layout.time.contains(x, y))
 					ui::holdInfo();
 				else
 					looking = SDL_SetWindowRelativeMouseMode(window.window, true);
@@ -1598,7 +1626,8 @@ int main(int argc, char* argv[]) {
 		}
 		// A building's screen or a talk box needs the pointer (plans village-npcs, village-walkers): free look lets it
 		// go while one is open.
-		if (const bool relative = looking || (cam.freeLook && !links->open()); relative != pointerHeld) {
+		if (const bool relative = looking || (cam.freeLook && !links->open() && !restScreen->isOpen());
+			relative != pointerHeld) {
 			SDL_SetWindowRelativeMouseMode(window.window, relative);
 			pointerHeld = relative;
 		}
@@ -1648,11 +1677,17 @@ int main(int argc, char* argv[]) {
 		}
 		const int now = GameClock::now();
 		const float seconds = static_cast<float>(now - last) / 1000.f;
-		const bool still = spellbook || screen >= 0 || links->open(); // a screen holds the party and the world still
+		// A screen holds the party and the world still; the rest screen runs the clock itself (plan calendar).
+		const bool still = spellbook || screen >= 0 || links->open() || restScreen->isOpen();
 		if (outdoors != nullptr) { // the living monsters block the party (plan monster-combat)
 			outdoors->withMonsters = outdoors->obstacles;
 			fight->addObstacles(outdoors->withMonsters);
 			villagers->addObstacles(outdoors->withMonsters); // plan village-walkers: they block the party too
+		}
+		enemiesNear = fight->enemyNear(cam.body.x, cam.body.z, SAFE_DISTANCE);
+		if (restScreen->isOpen()) {
+			RestContext context = restContext();
+			restScreen->update(seconds, context);
 		}
 		if (!still && downFor < 0.f)
 			Move(*world, tables, cam, *sounds, Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
@@ -1719,7 +1754,7 @@ int main(int argc, char* argv[]) {
 		int w = 0, h = 0;
 		window.pixelSize(w, h);
 		// A screen takes the window above the party bar: no 3D view behind it (plan full-screen-screens).
-		if (screen >= 0 || spellbook || links->fullScreen()) {
+		if (screen >= 0 || spellbook || links->fullScreen() || restScreen->isOpen()) {
 			glViewport(0, 0, w, h);
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			ui::screenGround(w, h);
@@ -1731,7 +1766,7 @@ int main(int argc, char* argv[]) {
 				scene.flames,
 				*fight,
 				*villagers,
-				dayAt(gameTime.minuteOfDay(), static_cast<float>(Z_FAR)),
+				dayAt(dayOfYear(gameTime.day()), gameTime.minuteOfDay(), static_cast<float>(Z_FAR)),
 				w,
 				h
 			);
@@ -1745,7 +1780,7 @@ int main(int argc, char* argv[]) {
 		PartyHudFrame
 			hudFrame{partyTables.operator->(), &party, selected, cam.yawDeg, cam.body.x, cam.body.z, &minimap};
 		hudFrame.spellbook = spellbook;
-		hudFrame.characterScreen = screen >= 0;
+		hudFrame.characterScreen = screen >= 0 || restScreen->isOpen(); // a screen with its own info boxes
 		hudFrame.faces = &hurtFaces;
 		for (int i = 0; i < PARTY_SIZE; i++) // plan monster-combat: recovering portraits grey, the acting one flashes
 			hudFrame.recovering[static_cast<size_t>(i)] = fight->recovering(i);
@@ -1754,6 +1789,8 @@ int main(int argc, char* argv[]) {
 		hudFrame.fade = downFor >= 0.f ? std::min(1.f, downFor / DOWN_FADE_SECONDS) : 0.f;
 		hudFrame.crosshair = cam.freeLook && screen < 0 && !spellbook;
 		hudFrame.time = &gameTime; // plan time-of-day
+		hudFrame.months = &tables.months; // plan calendar
+		hudFrame.calendar = knows(party, "calendar");
 		float mx = 0.f, my = 0.f;
 		SDL_GetMouseState(&mx, &my);
 		if (!cam.freeLook && !looking) {
@@ -1768,6 +1805,14 @@ int main(int argc, char* argv[]) {
 			view.pictures = &itemPictures;
 			screenPoint(mx, my, view.x, view.y);
 			characterView->draw(view, w, h);
+		}
+		if (restScreen->isOpen()) {
+			int ww = 1, wh = 1;
+			SDL_GetWindowSize(window.window, &ww, &wh);
+			std::optional<ui::Point> mouse;
+			if (hudFrame.pointer || cam.freeLook)
+				mouse = ui::Point{mx, my};
+			restScreen->draw(w, h, mouse, ww, wh, restContext());
 		}
 		if (links->open()) {
 			int ww = 1, wh = 1;
@@ -1794,6 +1839,7 @@ int main(int argc, char* argv[]) {
 	models.clear();
 	sounds.reset();
 	hud.reset();
+	restScreen.reset();
 	characterView.reset();
 	links.reset();
 	fight.reset();

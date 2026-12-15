@@ -3,7 +3,8 @@
 
 // The party bar over the 3D view (plan party-ui, design.md UI): four portraits (plan portraits: the face by the worst
 // condition, hurt for a moment after a hit) with their health and mana bars and worst condition, the selected one
-// framed, the spellbook button, the compass and the minimap, the clock (plan time-of-day); the message line above it;
+// framed, the spellbook button, the compass and the minimap, the sundial (plans time-of-day, calendar); the message
+// line above it;
 // the spellbook screen the button opens. Its layout is GL-free (ui::partyBar, ui_layout.h); this draws it with the ui
 // parts (ui_draw.h).
 
@@ -14,6 +15,7 @@
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
 #include "../rules/portrait.h"
+#include "../world/calendar.h"
 #include "../world/game_time.h"
 #include "../world/minimap.h"
 #include <array>
@@ -53,8 +55,17 @@ struct PartyHudFrame {
 	int acted = -1, actedAt = -1;
 	float fade = 0.f;
 	bool crosshair = false;
-	const GameTime* time = nullptr; // the clock (plan time-of-day); none: no clock drawn
+	const GameTime* time = nullptr; // the clock (plan time-of-day); none: no sundial drawn
+	// The months' names and whether the party knows the calendar (plan calendar): the time told exactly (hh:mm, the
+	// date) or roughly (the part of the day, the month's part).
+	const std::vector<MonthRow>* months = nullptr;
+	bool calendar = false;
 };
+
+// The sundial's sky in r (plans time-of-day, calendar): looking south, the sky in the hour's colours over a strip of
+// ground, the sun where it stands on `dayOfYear` at `minuteOfDay` (east left, high in summer, low in winter), the moon
+// across the sky from it. The party bar's and the rest screen's; between beginShapes and the next text.
+void drawSky(const ui::Rect& r, int dayOfYear, double minuteOfDay);
 
 class PartyHud {
   public:
@@ -76,7 +87,7 @@ class PartyHud {
 	void spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void compass(const ui::Rect& r, float yawDeg);
 	void minimap(const ui::Rect& r, const PartyHudFrame& frame);
-	void clock(const ui::PartyBarLayout& layout, const GameTime& time);
+	void sundial(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void messageLine(const ui::Rect& r, int now);
 	void spellbookScreen(const PartyHudFrame& frame, int resX, int resY);
 };

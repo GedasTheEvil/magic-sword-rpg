@@ -35,6 +35,7 @@ struct Setup {
 	std::vector<std::pair<int, int>> points; // points N AMOUNT: the member (0 to 3) and its skill points
 	std::optional<std::pair<int, int>> size;
 	std::optional<int> startMinute; // time HH:MM (plan time-of-day)
+	std::optional<std::array<int, 3>> startDate; // date DAY MONTH YEAR (plan calendar)
 };
 
 // Reads and parses the script; false (the errors printed) on a bad one. Run mode starts the virtual clock.
@@ -48,7 +49,7 @@ bool load(const std::string& path, Mode mode);
 void giveItems(const Tables& tables, Party& party, std::vector<std::string>& errors);
 // The setup's `award` lines (plan awards-page): each award to its character (a knowledge to the party), grant's rule;
 // its `know ID` lines (plan knowledge) each knowledge to the party, its `gold N` the purse. An unknown award or
-// knowledge is an error.
+// knowledge is an error. Its `food N`: the party's food (plan calendar).
 void grantAwards(const PartyTables& tables, Party& party, std::vector<std::string>& errors);
 
 // The game as the runner reads and drives it this frame. On the creation screen only window and screen are set.
@@ -61,12 +62,13 @@ struct View {
 	int selected = -1; // 0 to 3
 	int character = -1; // whose screen is open, -1 none
 	bool spellbook = false;
-	std::string screen; // create, game, character, spellbook, building, talk, travel
+	std::string screen; // create, game, character, spellbook, building, talk, travel, rest
 	std::string map;
 	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
 	int walkers = 0; // the villagers walking its streets (plan village-walkers)
 	std::string npc = "none", topic = "none"; // who is talked to and the topic shown (plan village-npcs)
 	float clock = 0.f; // the clock's minutes since midnight (plan time-of-day)
+	int day = 1; // the clock's day (plan calendar)
 };
 
 // Before the frame's events: the clock a tick on, then the due commands (a key or a click is pushed as an event).

@@ -50,6 +50,17 @@ constexpr int TALK_ROW_TILES = 4; // option tiles a row
 [[nodiscard]] int talkPersonAt(const TalkLayout& layout, float x, float y);
 [[nodiscard]] int talkOptionAt(const TalkLayout& layout, float x, float y);
 
+// The rest screen (plan calendar): on the full screen's canvas, the dialog page (DIALOG_PAGE) with its title and band;
+// left a square of sky (the sundial: the sun's or the moon's place), right the text field (the date, the time, the
+// season, the food), the option tiles in a row across the bottom. GL-free.
+struct RestLayout {
+	Rect page, band, title;
+	Rect sky; // a square
+	Rect text;
+	std::vector<Rect> options; // left to right
+};
+[[nodiscard]] RestLayout restLayout(int options);
+
 } // namespace ui
 
 #endif

@@ -11,6 +11,7 @@ latin	knowledge	Latin	Speaks the clergy's Latin.
 letters	knowledge	Letters	Reads and writes the letters of the Latin books and the orders' scrolls.	
 rune_lore	knowledge	Rune lore	Reads the carved signs of rune staves and painted cloths.	
 cartography	knowledge	Cartography	Reads maps and keeps the party's map of the lands it has seen.	
+calendar	knowledge	Calendar	Keeps the Christian reckoning of days, months and years, as the monks do.	
 promotion_warrior_veteran	promotion	Promoted to {class}	Made {class} for a deed of arms.	warrior_veteran
 promotion_hunter_tracker	promotion	Promoted to {class}	Made {class} for reading the forest's trails.	hunter_tracker
 promotion_seer_oracle	promotion	Promoted to {class}	Made {class} for a true foretelling.	seer_oracle

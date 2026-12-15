@@ -493,7 +493,7 @@ fleeing monsters, hiring.
 
 ## Time
 
-Decided 2026-12-15 (plan [calendar](plan/calendar.feature.draft.opus.md); the clock and the sun: plan
+Decided 2026-12-15 (plan [calendar](plan/calendar.feature.md); the clock and the sun: plan
 [time-of-day](plan/solved/time-of-day.feature.md)). Every party tells the time roughly: the month and its part
 (early, middle, late), no day and no year; the part of the day (dawn, morning, noon, evening, dusk, night), no hours.
 The knowledge calendar (the Christian reckoning, taught by monks) shows the day, the month, the year and hh:mm.
@@ -501,13 +501,20 @@ Months bear Lithuanian names in English ("Of Dryness", "Of Linden"). Four season
 (about 55° N). The sundial by the minimap shows the time; it or R opens the rest screen: Rest (8 hours, health and
 mana back, costs food; only where no enemy is near) for all, Wait 1 hour and Wait until dawn only with calendar.
 
+Implemented 2026-12-15 (plan calendar): day 1 is 25 May 1250; the real months, no leap years. The sun at 55° N: its
+highest at 12:20 at midwinter, 13:20 at midsummer (a smooth turn between, the user's clock: up 4:38 to 22:01 at
+midsummer, 8:45 to 15:54 at midwinter). Dawn and dusk: 45 minutes either side of sunrise and sunset; noon an hour
+either side of the sun's highest. A rest eats a meal for each character not dead or stoned (a new party has 12: three
+rests), heals every one of them to full health and mana and clears weak, afraid and unconscious; no rest or wait with a
+hostile monster within 30 m or any chasing the party. The rest screen runs the clock at 160 game minutes a real second
+(8 hours in 3 s). Calendar is taught by Vaidotas until monks come (plan languages).
+
 The clock (plan time-of-day, implemented 2026-12-15): one game minute per real second (a day is 24 real minutes, MM's),
 held while a screen is open (the character's, the spellbook, a building or a talk); travel adds its days. A new game
-starts on day 1 at 9:00. Until calendar, the sun keeps a fixed path: up in the east at 6:00, highest (46°) in the south
-at noon, down in the west at 18:00. Dawn and dusk: a warm, low sun and a red-orange horizon. Night: a dark blue sky
+starts on day 1 at 9:00. The sun's path follows the date (plan calendar, above). Dawn and dusk: a warm, low sun and a red-orange horizon. Night: a dark blue sky
 with stars and a moon across the sky from the sun, whose cold light casts; never black, the terrain near by still
-shows. Indoors nothing changes but the clock. The party bar shows a dial right of the minimap (the sun or the moon
-over the horizon, hh:mm under it; its info box "Day 1, 14:20"); calendar turns it into the sundial. Lights of the
+shows. Indoors nothing changes but the clock. The party bar shows the sundial right of the minimap (the sun or the moon
+over the horizon; under it the part of the day, or hh:mm with calendar; its info box the time told). Lights of the
 night (the party's, windows, fires): a later plan.
 
 ## Open questions

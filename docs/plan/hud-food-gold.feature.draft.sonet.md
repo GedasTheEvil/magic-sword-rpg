@@ -1,6 +1,6 @@
 # HUD: food and gold counts above the sundial
 
-Status: draft 2026-12-15, size S, needs [calendar](calendar.feature.draft.opus.md) first.
+Status: draft 2026-12-15, size S, needs [calendar](calendar.feature.md) first.
 
 ## Idea
 

@@ -114,6 +114,9 @@ class Fight {
 	[[nodiscard]] int alive() const;
 	[[nodiscard]] int corpses() const;
 	[[nodiscard]] int hostile() const; // living monsters chasing or biting the party
+	// A hostile living monster within `distance` metres of (x, z), or one chasing or biting the party: no rest (plan
+	// calendar).
+	[[nodiscard]] bool enemyNear(float x, float z, float distance) const;
 
   private:
 	struct Shape; // a model's clips, shared by the rows that use it (plan fast-loading)
