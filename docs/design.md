@@ -513,8 +513,8 @@ The clock (plan time-of-day, implemented 2026-12-15): one game minute per real s
 held while a screen is open (the character's, the spellbook, a building or a talk); travel adds its days. A new game
 starts on day 1 at 9:00. The sun's path follows the date (plan calendar, above). Dawn and dusk: a warm, low sun and a red-orange horizon. Night: a dark blue sky
 with stars and a moon across the sky from the sun, whose cold light casts; never black, the terrain near by still
-shows. Indoors nothing changes but the clock. The party bar shows the sundial right of the minimap (the sun or the moon
-over the horizon; under it the part of the day, or hh:mm with calendar; its info box the time told). Lights of the
+shows. Indoors nothing changes but the clock. The party bar shows the sundial right of the minimap (a stone dial seen
+aslant, the style's shadow on the hour, none at night; hh:mm on its edge with calendar; its info box the time told). Lights of the
 night (the party's, windows, fires): a later plan.
 
 ## Open questions

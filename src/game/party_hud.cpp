@@ -39,6 +39,13 @@ constexpr Color MONSTER_DOT = {0.85f, 0.08f, 0.05f};
 // The clock's dial (plan time-of-day).
 constexpr Color SUN_DOT = {1.f, 0.86f, 0.42f}, MOON_DOT = {0.86f, 0.88f, 0.95f};
 constexpr Color GROUND_TOP = {0.24f, 0.32f, 0.15f}, GROUND_LOW = {0.17f, 0.24f, 0.1f};
+// The sundial (plan calendar): a pale stone slab, its cut lines, the metal style, its shadow; the night's tint.
+constexpr Color STONE_TOP = {0.86f, 0.86f, 0.83f}, STONE_SIDE = {0.62f, 0.62f, 0.6f}, STONE_CUT = {0.6f, 0.6f, 0.58f};
+constexpr Color STONE_TEXT = {0.2f, 0.2f, 0.2f};
+constexpr float VIEW_DEG = 35.f; // the dial's north on screen, clockwise from straight up
+constexpr Color STYLE = {0.62f, 0.63f, 0.66f}, STYLE_EDGE = {0.85f, 0.86f, 0.88f};
+constexpr Color SHADOW = {0.25f, 0.25f, 0.28f};
+constexpr Color NIGHT_TINT = {0.16f, 0.2f, 0.32f};
 
 // A vertical bar filled from the bottom to `ratio`.
 void meter(const Rect& r, float ratio, Color c) {
@@ -151,8 +158,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 			ui::info(layout.food, std::format("Food: {} meals", frame.party->food));
 		else if (layout.gold.contains(frame.pointerX, frame.pointerY))
 			ui::info(layout.gold, std::format("Gold: {}", frame.party->gold));
-		else if (frame.time != nullptr && (layout.dial.contains(frame.pointerX, frame.pointerY) ||
-										   layout.time.contains(frame.pointerX, frame.pointerY)))
+		else if (frame.time != nullptr && layout.dial.contains(frame.pointerX, frame.pointerY))
 			ui::info(
 				layout.dial,
 				frame.months != nullptr ? timeText(*frame.months, *frame.time, frame.calendar) + "\nRest (R)"
@@ -311,18 +317,70 @@ void PartyHud::counts(const ui::PartyBarLayout& layout, const PartyHudFrame& fra
 	ui::beginShapes();
 }
 
-// The sundial (plans time-of-day, calendar): the sky and the sun's place; under it the part of the day, or hh:mm with
-// the calendar.
+// The sundial (plan calendar; the user's reference: docs/plan/references/Roman-Sundial-Top-01.webp): a round stone
+// slab on the grass seen aslant from the south-west (north away, to the right: the style shows its blade), its hour
+// lines engraved; the metal style rises towards the north and its shadow lies on the hour (solar time: sundialShadow).
+// Lit by the hour: grey-blue and shadowless at night. With the calendar, hh:mm is cut small into its near edge.
 void PartyHud::sundial(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {
 	const GameTime& time = *frame.time;
 	const int doy = dayOfYear(time.day());
-	drawSky(layout.dial, doy, time.minuteOfDay());
-	ui::field(layout.time, 1.f);
-	ui::strokeRect(layout.time, ui::WOOD, 1.f, 1.5f);
-	const std::string text = frame.calendar ? time.clockText() : dayPartName(dayPart(doy, time.minuteOfDay()));
-	ui::beginText();
-	ui::textCenteredIn(small_, layout.time, text.c_str(), ui::palette().ink);
-	ui::beginShapes();
+	const double minute = time.minuteOfDay();
+	const Rect& r = layout.dial;
+	ui::fillRect(r, GROUND_TOP, GROUND_LOW, 1.f);
+	// The light on the stone: full by day, dim and blue by night.
+	const float e = sunElevation(doy, minute);
+	const float light = std::clamp((e + 8.f) / 16.f, 0.f, 1.f);
+	const auto lit = [&](Color c) { return ui::mix(ui::mix(c, NIGHT_TINT, 0.5f), c, light); };
+	// The slab's edge, seen under its top: hh:mm is cut into it with the calendar.
+	const float thick = r.h * (frame.calendar ? 0.27f : 0.12f);
+	const float rx = r.w / 2.f - 0.7f, ry = (r.h - thick) / 2.f - 0.5f;
+	const float cx = r.cx(), cy = r.y + thick + 0.5f + ry;
+	// A point on the top at a bearing (degrees clockwise from north) and a share of the radius.
+	const auto at = [&](float deg, float share) {
+		const float a = (deg + VIEW_DEG) * std::numbers::pi_v<float> / 180.f;
+		return ui::Point{cx + std::sin(a) * share * rx, cy + std::cos(a) * share * ry};
+	};
+	ui::disc(cx, cy - thick, rx, ry, lit(STONE_SIDE), 1.f);
+	ui::fillRect({cx - rx, cy - thick, 2.f * rx, thick}, lit(STONE_SIDE), lit(STONE_SIDE), 1.f);
+	ui::disc(cx, cy, rx, ry, lit(STONE_TOP), 1.f);
+	// The engraved rings and hour lines, 4:00 to 20:00 solar; 6, 12 and 18 longer.
+	constexpr int SEGMENTS = 40;
+	for (const float ring : {0.93f, 0.8f})
+		for (int i = 0; i < SEGMENTS; i++) {
+			const ui::Point p = at(360.f * static_cast<float>(i) / SEGMENTS, ring);
+			const ui::Point q = at(360.f * static_cast<float>(i + 1) / SEGMENTS, ring);
+			ui::line(p.x, p.y, q.x, q.y, lit(STONE_CUT), 1.f, 1.f);
+		}
+	for (int hour = 4; hour <= 20; hour++) {
+		const float deg = hourLineDeg(hour - 12);
+		const ui::Point p = at(deg, hour % 6 == 0 ? 0.35f : 0.8f), q = at(deg, 0.93f);
+		ui::line(p.x, p.y, q.x, q.y, lit(STONE_CUT), 1.f, hour % 6 == 0 ? 1.5f : 1.f);
+	}
+	// The style's shadow from its foot on the hour line, narrowing to its tip.
+	const ui::Point foot = at(0.f, 0.f);
+	if (const SundialShadow shadow = sundialShadow(doy, minute); shadow.cast) {
+		const ui::Point tip = at(shadow.angleDeg, shadow.length);
+		const ui::Point side1 = at(shadow.angleDeg - 90.f, 0.1f), side2 = at(shadow.angleDeg + 90.f, 0.1f);
+		ui::triangle(side1.x, side1.y, side2.x, side2.y, tip.x, tip.y, SHADOW, 0.8f * light);
+	}
+	// The style: a metal blade from the foot up towards the north.
+	const ui::Point back = at(0.f, 0.6f);
+	const float rise = ry * 0.5f;
+	ui::triangle(foot.x, foot.y, back.x, back.y, back.x, back.y + rise, lit(STYLE), 1.f);
+	ui::line(foot.x, foot.y, back.x, back.y + rise, lit(STYLE_EDGE), 1.f, 1.5f);
+	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
+	if (frame.calendar) {
+		const std::string text = time.clockText();
+		ui::beginText();
+		ui::textMiddle(
+			small_,
+			cx - small_.TextWidth(text.c_str()) / 2.f,
+			cy - ry - thick / 2.f,
+			text.c_str(),
+			lit(STONE_TEXT)
+		);
+		ui::beginShapes();
+	}
 }
 
 void PartyHud::messageLine(const Rect& r, int now) {

@@ -79,8 +79,12 @@ A rest screen, as in Might and Magic 6 to 8, shows the time in the party's mode,
   `timeText`, `nextDawn`. `content/tables/months.tsv` (id, Lithuanian, name; the lengths in code).
 * `dayAt(dayOfYear, minute, far)`: the sky follows the date; `fairDay` is day 1 at 14:20 (shots' sun a little higher
   than before).
-* The sundial (`PartyHud::sundial`, `drawSky`): the sun placed by its bearing and height; under it the part of the
-  day, or hh:mm with calendar; its right-click: the time told and "Rest (R)". A click on it or R: the rest screen.
+* The sundial (`PartyHud::sundial`; the user's reference `references/Roman-Sundial-Top-01.webp`, 2026-12-15): a
+  stone dial seen aslant on the grass, hour lines 4 to 20, a metal style pointing north, its shadow on the hour line
+  (`sundialShadow`, `hourLineDeg`: solar time at 55° N), longer with the sun low; dim and blue, no shadow at night.
+  With calendar hh:mm is cut into the slab's front edge (rough mode: the dial alone). Its right-click: the time told
+  and "Rest (R)". A click on it or R: the rest screen. The rest screen keeps a sky picture (`drawSky`): the sundial is
+  the HUD's only.
 * `rules/rest.*`, `game/rest_screen.*`, `ui::restLayout`: Rest 8 hours (a meal a character not dead or stoned; full
   health and mana; weak, afraid, unconscious go), Wait 1 hour and Wait until dawn with calendar; refused "Not enough
   food." / "There are enemies nearby." (`Fight::enemyNear`: a hostile monster within 30 m or any chasing). The clock
@@ -93,7 +97,7 @@ A rest screen, as in Might and Magic 6 to 8, shows the time in the party's mode,
 ## Play-test
 
 * `bin/game --play tests/play/calendar.txt` (village, 20:30 late May, 8 food, no calendar, Ruta weak): the sundial
-  shows the sun low in the west, "evening" under it. R: "Late, Of Cuckoos", "Evening", only Rest and Leave. Rest: the
+  shows a long evening shadow pointing east. R: "Late, Of Cuckoos", "Evening", only Rest and Leave. Rest: the
   sundial turns 8 hours fast, health and mana full, weak gone, food 8 to 4. A second rest works, a third: "Not enough
   food.".
 * `bin/game --play tests/play/calendar.knows.txt` (calendar, 14 Of Rye Sowing 1251, 19:00, looking west at the sunset):

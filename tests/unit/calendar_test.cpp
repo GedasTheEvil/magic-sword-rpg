@@ -136,3 +136,20 @@ TEST_CASE("calendar: the months table: twelve, January first, in order") {
 	REQUIRE(few.all().size() == 1);
 	CHECK(few.all()[0].find("1 months, the year has 12") != std::string::npos);
 }
+
+TEST_CASE("calendar: the sundial: hour lines closer to noon than the hour's 15 degrees, the shadow on them") {
+	CHECK(hourLineDeg(0) == doctest::Approx(0.f));
+	CHECK(hourLineDeg(3) == doctest::Approx(39.3f).epsilon(0.01)); // 15:00: atan(sin 55 tan 45)
+	CHECK(hourLineDeg(-3) == doctest::Approx(-39.3f).epsilon(0.01)); // 9:00, the west
+	CHECK(hourLineDeg(6) == doctest::Approx(90.f)); // 18:00: due east
+	CHECK(hourLineDeg(8) > 90.f); // 20:00: past east, towards the south
+	const SundialShadow noon = sundialShadow(MIDSUMMER, solarNoon(MIDSUMMER));
+	CHECK(noon.cast);
+	CHECK(noon.angleDeg == doctest::Approx(0.f).epsilon(0.001)); // north, on the noon line
+	const SundialShadow evening = sundialShadow(MIDSUMMER, solarNoon(MIDSUMMER) + 6 * 60);
+	CHECK(evening.angleDeg == doctest::Approx(90.f).epsilon(0.001));
+	CHECK(evening.length > noon.length); // the low sun's long shadow
+	CHECK(noon.length > 0.f);
+	CHECK(evening.length <= 1.f);
+	CHECK_FALSE(sundialShadow(MIDWINTER, 0).cast); // night: none
+}

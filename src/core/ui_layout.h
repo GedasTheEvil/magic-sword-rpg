@@ -128,7 +128,7 @@ struct PartyBarLayout {
 	Rect spellbook; // the button
 	Rect compass, minimap;
 	Rect food, gold; // the counts above the clock (plan hud-food-gold): an icon left, the number right of it
-	Rect dial, time; // the clock: the sun's or the moon's place over the horizon, the hh:mm under it
+	Rect dial; // the sundial (plan calendar): a stone dial seen aslant, the style's shadow on its hour lines
 	Rect message; // the line above the bar, its text centred
 };
 

@@ -69,6 +69,21 @@ enum class Season : std::uint8_t { Spring, Summer, Autumn, Winter };
 [[nodiscard]] float sunElevation(int dayOfYear, double minuteOfDay);
 [[nodiscard]] float sunAzimuth(int dayOfYear, double minuteOfDay);
 
+// --- The sundial (the party bar's, plan calendar) ---
+
+// A horizontal dial at LATITUDE_DEG, its style pointing north: the hour line of a time `hoursFromNoon` (solar, the
+// sun's highest 0) in degrees from the noon line, clockwise seen from above (the afternoon's east, above 0):
+// tan = sin(latitude) tan(hour angle), on round past six hours.
+[[nodiscard]] float hourLineDeg(double hoursFromNoon);
+// The style's shadow: none with the sun down; its bearing on the dial (hourLineDeg of the time) and its length, a
+// share of the dial's radius: short with the sun high, reaching the rim with it low.
+struct SundialShadow {
+	bool cast = false;
+	float angleDeg = 0.f;
+	float length = 0.f;
+};
+[[nodiscard]] SundialShadow sundialShadow(int dayOfYear, double minuteOfDay);
+
 // --- The time as told ---
 
 // "Late, Of Cuckoos": the rough date every party knows.

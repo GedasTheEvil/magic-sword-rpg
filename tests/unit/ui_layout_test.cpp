@@ -175,7 +175,7 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 		CHECK(l.band.within(l.bar));
 		CHECK(l.message.within(canvas));
 		CHECK(l.message.y >= l.bar.y + l.bar.h);
-		std::vector<Rect> parts = {l.spellbook, l.compass, l.minimap, l.food, l.gold, l.dial, l.time};
+		std::vector<Rect> parts = {l.spellbook, l.compass, l.minimap, l.food, l.gold, l.dial};
 		for (const ui::PortraitSlot& p : l.slots) {
 			parts.push_back(p.slot);
 			CHECK(p.face.within(p.slot));
@@ -193,11 +193,11 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 		checkApart(parts);
 		CHECK(l.minimap.w == doctest::Approx(l.minimap.h));
 		CHECK(l.compass.y >= l.minimap.y + l.minimap.h);
-		// The clock (plan time-of-day): right of the minimap, its dial over the time.
+		// The sundial (plans time-of-day, calendar): right of the minimap, wider than high (the stone seen aslant).
 		CHECK(l.dial.x > l.minimap.x + l.minimap.w);
-		CHECK(l.dial.y >= l.time.y + l.time.h);
-		CHECK(l.dial.x == doctest::Approx(l.time.x));
-		// The counts (plan hud-food-gold): food, gold, then the dial and the time, in its column, inside the bar.
+		CHECK(l.dial.h > l.dial.w * 0.5f);
+		CHECK(l.dial.h < l.dial.w);
+		// The counts (plan hud-food-gold): food, gold, then the sundial, in its column, inside the bar.
 		CHECK(l.food.y >= l.gold.y + l.gold.h); // y grows up: the food on top
 		CHECK(l.gold.y >= l.dial.y + l.dial.h);
 		CHECK(l.food.x == doctest::Approx(l.dial.x));

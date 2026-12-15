@@ -165,6 +165,20 @@ float sunAzimuth(int dayOfYear, double minuteOfDay) {
 	return static_cast<float>(std::fmod(fromSouth / RAD + 180.0 + 360.0, 360.0));
 }
 
+float hourLineDeg(double hoursFromNoon) {
+	const double h = hoursFromNoon * 15.0 * RAD;
+	return static_cast<float>(std::atan2(std::sin(LATITUDE_DEG * RAD) * std::sin(h), std::cos(h)) / RAD);
+}
+
+SundialShadow sundialShadow(int dayOfYear, double minuteOfDay) {
+	const float e = sunElevation(dayOfYear, minuteOfDay);
+	if (e <= 0.f)
+		return {};
+	constexpr float SHORTEST = 0.5f, LONGEST = 0.95f, HIGHEST = 60.f; // the midsummer sun's about
+	const float low = std::clamp(1.f - e / HIGHEST, 0.f, 1.f);
+	return {true, hourLineDeg((minuteOfDay - solarNoon(dayOfYear)) / 60.0), SHORTEST + (LONGEST - SHORTEST) * low};
+}
+
 namespace {
 std::string monthName(const std::vector<MonthRow>& months, int month) {
 	if (month >= 1 && month <= static_cast<int>(months.size()))

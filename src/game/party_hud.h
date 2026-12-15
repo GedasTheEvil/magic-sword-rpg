@@ -62,9 +62,9 @@ struct PartyHudFrame {
 	bool calendar = false;
 };
 
-// The sundial's sky in r (plans time-of-day, calendar): looking south, the sky in the hour's colours over a strip of
-// ground, the sun where it stands on `dayOfYear` at `minuteOfDay` (east left, high in summer, low in winter), the moon
-// across the sky from it. The party bar's and the rest screen's; between beginShapes and the next text.
+// The sky in r (plans time-of-day, calendar): looking south, the sky in the hour's colours over a strip of ground, the
+// sun where it stands on `dayOfYear` at `minuteOfDay` (east left, high in summer, low in winter), the moon across the
+// sky from it. The rest screen's; between beginShapes and the next text.
 void drawSky(const ui::Rect& r, int dayOfYear, double minuteOfDay);
 
 class PartyHud {

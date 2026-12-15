@@ -1571,7 +1571,7 @@ int main(int argc, char* argv[]) {
 					select(slot);
 				else if (layout.spellbook.contains(x, y))
 					spellbook = true;
-				else if ((layout.dial.contains(x, y) || layout.time.contains(x, y)) && downFor < 0.f)
+				else if (layout.dial.contains(x, y) && downFor < 0.f)
 					restScreen->open(); // the sundial (plan calendar)
 				else if (y > layout.bar.y + layout.bar.h) // the view: a monster, a corpse, else use what is there
 					clickView(event.button.x, event.button.y);
@@ -1605,8 +1605,7 @@ int main(int argc, char* argv[]) {
 				barPoint(event.button.x, event.button.y, x, y);
 				const ui::PartyBarLayout layout = barLayout();
 				if (screen >= 0 || spellbook || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y) ||
-					layout.dial.contains(x, y) || layout.time.contains(x, y) || layout.food.contains(x, y) ||
-					layout.gold.contains(x, y))
+					layout.dial.contains(x, y) || layout.food.contains(x, y) || layout.gold.contains(x, y))
 					ui::holdInfo();
 				else
 					looking = SDL_SetWindowRelativeMouseMode(window.window, true);
