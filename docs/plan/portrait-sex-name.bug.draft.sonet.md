@@ -31,8 +31,17 @@ The sex toggles freely; a portrait step changes only the face.
   `tools/portraits.py` reads its `female` from the table (or a check in its test / `make check` fails on a mismatch).
   Loaded with the party tables (`PartyTables`, `world/tables.*` pattern: typed rows, line-numbered errors).
 * **Names as data.** `content/tables/names.tsv`: `name`, `sex`; Lithuanian / Baltic names of our own choosing
-  (design.md Setting), at least ~20 per sex, each within `NAME_LETTERS` (14), printable ASCII (the name field takes
-  ASCII only: Eglė → Egle, Rūta → Ruta, as the default party). The loader refuses a too long or non-ASCII name.
+  (design.md Setting), at least ~20 per sex, UTF-8 with the Lithuanian letters (Eglė, Rūta, Vytautas; the text
+  draws them since plan lithuanian-letters), each within `NAME_LETTERS` (14) letters. The loader refuses a too long
+  name or invalid UTF-8.
+* **The name field in UTF-8.** Today `typeName` takes printable ASCII only and `NAME_LETTERS` counts bytes
+  (plan lithuanian-letters left typing ASCII). With drawn UTF-8 names that breaks: Backspace (`eraseName`'s
+  `pop_back`) cuts half a letter. Fix: `typeName` takes the SDL text event's UTF-8 (the letters the fonts have:
+  ASCII and ą č ę ė į š ų ū ž, upper and lower case; others dropped), the limit counts code points
+  (`glyphs.h`'s UTF-8 reader), `eraseName` takes off a whole code point. The party bar's info box and the card
+  still fit 14 letters.
+* **The default party's names** in their own spelling: Rūta, Eglė (`party_default.tsv`; the tests and scenarios
+  that name them follow).
 * **Rules** (`rules/party_create.*`):
   * `stepPortrait`: the sex from the table, then a random name of that sex, not one another member has. The draw
     takes an RNG from the caller (seeded), so unit tests are deterministic.
@@ -58,7 +67,9 @@ The sex toggles freely; a portrait step changes only the face.
 * A test that names the plan fails before the fix and passes after it: a unit test in
   `tests/unit/party_create_test.cpp`: a portrait step sets the portrait's sex and a name from that sex's list, not
   another member's; the sex has no click action.
-* Table loader tests: a bad sex, a too long or non-ASCII name refused.
+* Table loader tests: a bad sex, a too long name, invalid UTF-8 refused.
+* Name field tests: "ė" typed is kept, a 14-letter name with Lithuanian letters fits, Backspace on "Eglė" leaves
+  "Egl".
 * `make check` clean.
 
 ## Play-test
@@ -66,3 +77,4 @@ The sex toggles freely; a portrait step changes only the face.
 * `bin/game --create`: click the sex tile on any card: nothing changes.
 * Step a card's portrait through all 8: the sex follows the face, the name changes each step to one of that sex.
 * Witch's card: a man's portrait shows Sorcerer.
+* Click a name, type "ąčęėįšųūž", Backspace a few times: the letters show and go one at a time.
