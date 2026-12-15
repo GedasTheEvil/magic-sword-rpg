@@ -82,7 +82,8 @@ Decided in a grill (2026-12-11; plan party-stats). The numbers (bases, gains, th
 
 **Four characters, fixed** (MM6's way): made at the start, the party for the whole game, no hiring or dismissing (NPC
 followers maybe later, as helpers). All human: no races. A character: name, portrait, class and its promotion tier,
-sex (picks the voice and how a class or title reads; no effect on the numbers).
+sex (picks the voice and how a class or title reads; no effect on the numbers). Names are not unique (the user, 2026-12-15): a
+character, a villager and anyone else may share one; Lithuanian names, UTF-8.
 
 **Classes with promotions** (MM6/7's way), five: Warrior (karys: the best melee, heavy armour, no magic), Hunter
 (medžiotojas: bow, light armour, a little Air and Earth), Seer (žynys: the priest; Spirit, Mind, Body), Witch or

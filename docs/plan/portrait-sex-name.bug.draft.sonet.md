@@ -37,11 +37,13 @@ The sex toggles freely; a portrait step changes only the face.
   The user's names (2026-12-15), leaning to nature: men Ąžuolas, Giedrius, Saulius, Žilvinas, Vytautas, Gediminas,
   Skirgaila, Jogaila, Aivaras; women Rasa, Rūta, Eglė, Saulė, Snieguolė. Fill each sex to ~20 in the same spirit
   (nature words first), and historical names too, the dukes' and their families' (the user): men e.g. Audrius,
-  Vėjūnas, Šarūnas, Gintaras, Darius, Girėnas, Kęstutis, Algirdas, Mindaugas, Vytenis; women e.g. Gintarė, Austėja,
-  Ramunė, Liepa, Žibutė, Aušra, Neringa, Daina, Lina, Miglė, Smiltė, Gabija, Jūratė, Dalia, and the historical
-  Birutė, Aldona, Danutė, Morta, Ona, Julijona, Sofija.
-  Not the names of gods or patrons the story uses (Laima, Velnias: design.md), nor a village person's
-  (`npcs.tsv`: Vaiva, Linas, Rimvydas, Rimgailė, ... are taken); a check in the loader or its test refuses a clash.
+  Vėjūnas, Šarūnas, Gintaras, Darius, Girėnas, Linas, Rimvydas, Kęstutis, Algirdas, Mindaugas, Vytenis; women e.g.
+  Gintarė, Austėja, Ramunė, Liepa, Vaiva, Žibutė, Aušra, Neringa, Daina, Lina, Miglė, Smiltė, Gabija, Jūratė, Dalia,
+  and the historical Birutė, Aldona, Danutė, Morta, Ona, Julijona, Sofija.
+  Names are not unique (the user, 2026-12-15): a party member may share a name with a villager (`npcs.tsv`) or anyone
+  else; a Vaiva or a Linas can live in every village. No clash check. Only the gods' and patrons' names the story uses
+  stay out (Laima, Velnias: design.md). Within the party a draw still skips the other members' current names, so the
+  four differ unless the player types a twin.
 * **The name field in UTF-8.** Today `typeName` takes printable ASCII only and `NAME_LETTERS` counts bytes
   (plan lithuanian-letters left typing ASCII). With drawn UTF-8 names that breaks: Backspace (`eraseName`'s
   `pop_back`) cuts half a letter. Fix: `typeName` takes the SDL text event's UTF-8 (the letters the fonts have:
