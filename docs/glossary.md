@@ -194,3 +194,4 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | setup command | | a scenario line that starts the game where the script wants it (`map`, `at`, `party`, `give`, ...), before the first run command | `script::CommandDef` |
 | loading screen | | the screen between the party creation and the world, and on a map trip: "Loading", the map name, a progress bar; steps per decor placed and per later load step (plan loading-screen) | `LoadingScreen`, `LoadingView`, `loadingFraction`, `loadingRedraw` |
 | load phase | | one timed part of a load, logged as `INFO [load] <phase>: N ms` when it ends (plan fast-loading) | `LoadPhase` |
+| glyph | | one character a font draws: printable ASCII, the gamepad symbols (control bytes 1-8), the 18 Lithuanian letters; other text is approximated or `?` (plan lithuanian-letters) | `glyphOf`, `decodeUtf8` (`render/glyphs.h`) |

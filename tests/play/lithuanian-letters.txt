@@ -1,0 +1,4 @@
+# Plan lithuanian-letters: at the tavern's door; F enters, click Rimgailė.
+map pagirys
+at 242.96 263.49
+face 325

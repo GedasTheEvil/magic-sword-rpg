@@ -114,9 +114,11 @@ void Font::draw(float x, float y, const char* text, const std::array<float, 4>& 
 	float pen = x;
 	batch.colour(colour[0], colour[1], colour[2], colour[3]);
 	batch.begin(Primitive::Triangles);
-	for (const char* c = text; *c != '\0'; c++) {
-		const int glyph = glyphOf(static_cast<unsigned char>(*c));
-		if (glyph < 0 || glyph >= GLYPHS) // no display list: glCallLists drew and moved nothing
+	for (const char* c = text; *c != '\0';) {
+		const Decoded next = decodeUtf8(c);
+		c += next.length;
+		const int glyph = glyphOf(next.codePoint);
+		if (glyph < 0 || glyph >= SHEET_GLYPHS_DRAWN) // no display list: glCallLists drew and moved nothing
 			continue;
 		glyphColour(batch, glyph, colour, tint);
 		const Mat4 mvp = projection * Mat4::translation(pen, y, 1.f);
@@ -242,8 +244,10 @@ void Font::drawTrueType(float x, float y, const char* text, const std::array<flo
 	int previous = -1;
 	batch.colour(colour[0], colour[1], colour[2], colour[3]);
 	batch.begin(Primitive::Triangles);
-	for (const char* c = text; *c != '\0'; c++) {
-		const int glyph = glyphOf(static_cast<unsigned char>(*c));
+	for (const char* c = text; *c != '\0';) {
+		const Decoded next = decodeUtf8(c);
+		c += next.length;
+		const int glyph = glyphOf(next.codePoint);
 		if (glyph < 0 || glyph >= GLYPHS)
 			continue;
 		if (previous >= 0)
@@ -282,9 +286,11 @@ void Font::drawTrueType(float x, float y, const char* text, const std::array<flo
 float Font::TextWidth(const char* text) const {
 	float width = 0.f;
 	int previous = -1;
-	for (const char* c = text; *c != '\0'; c++) {
-		int glyph = glyphOf(static_cast<unsigned char>(*c));
-		if (glyph < 0 || glyph >= GLYPHS)
+	for (const char* c = text; *c != '\0';) {
+		const Decoded next = decodeUtf8(c);
+		c += next.length;
+		const int glyph = glyphOf(next.codePoint);
+		if (glyph < 0 || glyph >= (face ? GLYPHS : SHEET_GLYPHS_DRAWN))
 			continue;
 		if (face && previous >= 0)
 			width += face->Kerning(previous, glyph) * em;
@@ -327,7 +333,7 @@ void Font::Load(const char filename[], float size, float spacing, bool proportio
 	}
 	// Monospaced fonts keep their historic whole-unit quads.
 	quad = proportional ? size : static_cast<float>(static_cast<int>(size));
-	for (int glyph = 0; glyph < GLYPHS; glyph++) {
+	for (int glyph = 0; glyph < SHEET_GLYPHS_DRAWN; glyph++) { // the letters past them stay empty (never drawn)
 		const auto [at, turns] = sheetCell(glyph);
 		const float cx = static_cast<float>(at % GRID) / 10.0f; // the cell's left edge in the sheet
 		const int row = at / GRID;

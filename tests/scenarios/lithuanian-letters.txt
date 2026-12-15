@@ -1,0 +1,13 @@
+# Plan lithuanian-letters: the tavern's keeper reads "Rimgailė" and "karčema" with every letter (the dot, the caron).
+map pagirys
+at 242.96 263.49
+face 325
+wait 5
+key F
+wait 2
+expect screen == building
+shot tavern
+click 31.4 31
+wait 2
+expect npc == rimgaile
+shot rimgaile
