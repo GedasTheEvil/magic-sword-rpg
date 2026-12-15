@@ -949,6 +949,67 @@ def switch_granite():
     return np.clip(lerp(wall, plate_col, m), 0, 1)
 
 
+# ---------------------------------------------------------------- the bat cave (plan bat-cave)
+
+CAVE_DARK = np.array([0.27, 0.25, 0.22])
+CAVE_LIGHT = np.array([0.50, 0.47, 0.41])
+EARTH = np.array([0.30, 0.24, 0.17])
+EARTH_LIGHT = np.array([0.43, 0.36, 0.27])
+
+
+def cave_rock(seed, damp):
+    """Natural rock, grey-brown, no joints: big lumps, faint strata, thin fissures; damp streaks running down."""
+    big = noise(seed, 1.8)
+    mid = noise(seed + 1, 1.1)
+    fine = noise(seed + 2, 0.5)
+    strata = noise(seed + 3, 1.3, sx=7)
+    cr = smoothstep(0.94, 1.0, 1 - np.abs(noise(seed + 4, 1.4)))
+    h = 1.6 * big + 0.45 * mid + 0.2 * strata - 0.3 * cr
+    # The colour keeps little of the big lumps: a 2 m tile's blotches repeat into a grid on a long wall.
+    col = lerp(CAVE_DARK, CAVE_LIGHT, np.clip(0.5 + 0.1 * strata + 0.12 * mid + 0.04 * big, 0, 1))
+    col *= (1 + 0.06 * fine + 0.06 * speckle(seed + 5, 0.02) - 0.45 * cr)[..., None]
+    if damp:  # water seeping down the face: darker, a little green-brown
+        wet = smoothstep(0.6, 1.6, noise(seed + 6, 1.2, sy=8)) * damp
+        col = lerp(col, col * np.array([0.62, 0.64, 0.58]), wet)
+    return col, h
+
+
+def cave_wall():
+    col, h = cave_rock(901, 0.5)
+    return finish(col, h, 4.5, ROUGH_HOLLOWS)
+
+
+def cave_ceiling():
+    col, h = cave_rock(911, 0.0)
+    return finish(col * 0.82, h, 4.5, ROUGH_HOLLOWS)
+
+
+def cave_floor():
+    """Packed earth and grit, pebbles, the rock showing through in places; bat droppings dark in the hollows."""
+    big = noise(921, 1.6)
+    mid = noise(922, 1.0)
+    fine = noise(923, 0.5)
+    earth = lerp(EARTH, EARTH_LIGHT, np.clip(0.5 + 0.18 * mid + 0.1 * fine, 0, 1))
+    rock_col, rock_h = cave_rock(931, 0.0)
+    bare = smoothstep(0.6, 1.2, big)
+    col = lerp(earth, rock_col, bare)
+    base = 0.25 * mid + 0.1 * fine
+    h = base + (0.6 + 0.6 * rock_h - base) * bare
+    # Pebbles: small round bumps, lighter.
+    rng = random.Random(924)
+    peb = np.zeros((N, N), dtype=np.float32)
+    for _ in range(260):
+        cx, cy, r = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(2.5, 7.0)
+        dx = (X - cx + N / 2) % N - N / 2
+        dy = (Y - cy + N / 2) % N - N / 2
+        peb = np.maximum(peb, smoothstep(r, r * 0.4, np.sqrt(dx * dx + dy * dy)))
+    col = lerp(col, CAVE_LIGHT * (0.85 + 0.1 * fine[..., None]), peb * 0.8 * (1 - bare))
+    h += 0.5 * peb * (1 - bare)
+    dung = smoothstep(0.9, 1.5, noise(925, 1.1)) * (1 - bare)
+    col = lerp(col, np.array([0.14, 0.12, 0.09]), dung * 0.7)
+    return finish(col, h, 4.0, ROUGH_HOLLOWS)
+
+
 # Every generator the fork brought; INDOOR: the ones this game writes (the rows of content/tables/textures.tsv).
 TEXTURES = [
     ("door_wood", door_wood),
@@ -987,9 +1048,13 @@ TEXTURES = [
     ("ceiling_basalt", ceiling_basalt),
     ("ceiling_granite", ceiling_granite),
     ("rock", rock),
+    ("cave_wall", cave_wall),
+    ("cave_floor", cave_floor),
+    ("cave_ceiling", cave_ceiling),
 ]
 INDOOR = ["wall_stone", "wall_granite", "floor_slabs", "floor_granite",
-          "ceiling_rough", "ceiling_granite", "door_wood", "door_iron", "switch_granite"]
+          "ceiling_rough", "ceiling_granite", "door_wood", "door_iron", "switch_granite",
+          "cave_wall", "cave_floor", "cave_ceiling"]
 
 
 def to_image(a):

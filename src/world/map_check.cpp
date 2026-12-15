@@ -711,6 +711,12 @@ MapReport checkIndoorMap(const CheckedMap& map, const IndoorMap& indoor, const F
 	for (size_t i = 0; i < indoor.movers.size(); i++)
 		if (states.free[i] == 0)
 			errors.add(indoor.movers[i].line, "the mover's trigger is out of reach: it never moves");
+	// Its monsters (plan bat-cave): where the party walks, on their floor (not a gallery's over them).
+	for (const PlacedMonster& m : indoor.monsters)
+		if (std::ranges::none_of(reach.nodes, [&](const Body& b) {
+				return std::hypot(b.x - m.x, b.z - m.z) <= SPAWN_REACH && std::abs(b.feet - m.y) <= SPAWN_REACH;
+			}))
+			errors.add(m.line, "monster " + m.id + " at " + at(m.x, m.z) + " is out of reach");
 	if (ways.empty())
 		ways = seeds; // a map with no way out at all (a test's): its entrances are where it is left
 	reportTraps(reach, seeds, seedNames, ways, errors);

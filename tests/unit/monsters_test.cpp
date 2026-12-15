@@ -52,7 +52,7 @@ struct World {
 	World(std::vector<MonsterRow> rows, std::vector<PlacedMonster> placed) {
 		tables.monsters = std::move(rows);
 		region.text.monsters = std::move(placed);
-		monsters = Monsters(region, tables, decor, 1);
+		monsters = Monsters(MonsterGround(region), tables, decor, 1);
 		for (Monster& m : monsters.all)
 			m.recovery = 1.f;
 	}
@@ -62,7 +62,7 @@ struct World {
 		std::vector<MonsterEvent> all;
 		const ObstacleGround on(ground, decor);
 		for (float t = 0.f; t < seconds; t += TICK)
-			for (const MonsterEvent& e : monsters.update(region, on, party, TICK, rng))
+			for (const MonsterEvent& e : monsters.update(MonsterGround(region), on, party, TICK, rng))
 				all.push_back(e);
 		return all;
 	}
@@ -155,7 +155,7 @@ TEST_CASE("monsters: peaceful ones leave the party alone; a hit turns its kind t
 	);
 	const PartySpot party = partyAt(60.f, 66.f);
 	CHECK(bites(w.run(party, 5.f)) == 0);
-	w.monsters.hit(w.region, 0, 1);
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
 	CHECK(w.monsters.all[0].hostile);
 	CHECK(w.monsters.all[1].hostile); // its kind, near
 	CHECK_FALSE(w.monsters.all[2].hostile); // its kind, 50 m off: does not see it
@@ -166,7 +166,7 @@ TEST_CASE("monsters: a wary one flees below a quarter of its health, then wander
 	World w({ratRow("rat_giant", Temper::Hostile, Nerve::Wary)}, {{"rat_giant", 60.f, 60.f}});
 	const PartySpot party = partyAt(60.f, 64.f);
 	w.run(party, 1.f);
-	CHECK_FALSE(w.monsters.hit(w.region, 0, 16)); // 4 of 20 left
+	CHECK_FALSE(w.monsters.hit(MonsterGround(w.region), 0, 16)); // 4 of 20 left
 	CHECK(w.monsters.all[0].state == MonsterState::Flee);
 	w.run(party, 2.f);
 	CHECK(w.monsters.distanceTo(party, 0) > 4.f);
@@ -195,23 +195,23 @@ TEST_CASE("monsters: a territorial one bites only a party within its reach") {
 
 TEST_CASE("monsters: a hit to 0 kills it: no bite, its corpse after the death clip") {
 	World w({ratRow("rat_giant", Temper::Hostile)}, {{"rat_giant", 60.f, 60.f}});
-	CHECK(w.monsters.hit(w.region, 0, 100));
+	CHECK(w.monsters.hit(MonsterGround(w.region), 0, 100));
 	const Monster& m = w.monsters.all[0];
 	CHECK_FALSE(m.alive());
 	CHECK_FALSE(m.corpse());
 	CHECK(bites(w.run(partyAt(60.f, 62.f), MonsterTuning::DIE_SECONDS + 0.1f)) == 0);
 	CHECK(m.corpse());
-	CHECK_FALSE(w.monsters.hit(w.region, 0, 5)); // a corpse takes no more
+	CHECK_FALSE(w.monsters.hit(MonsterGround(w.region), 0, 5)); // a corpse takes no more
 }
 
 TEST_CASE("monsters: the closest living one in view") {
 	World w({ratRow("rat", Temper::Peaceful)}, {{"rat", 60.f, 50.f}, {"rat", 60.f, 40.f}, {"rat", 60.f, 70.f}});
 	const PartySpot party = partyAt(60.f, 60.f);
-	CHECK(w.monsters.nearestInView(w.region, party, 0.f, 35.f, 30.f) == 0); // north: the nearer of two
-	CHECK(w.monsters.nearestInView(w.region, party, 180.f, 35.f, 30.f) == 2); // south
-	CHECK(w.monsters.nearestInView(w.region, party, 90.f, 35.f, 30.f) == -1); // west: none
+	CHECK(w.monsters.nearestInView(MonsterGround(w.region), party, 0.f, 35.f, 30.f) == 0); // north: the nearer of two
+	CHECK(w.monsters.nearestInView(MonsterGround(w.region), party, 180.f, 35.f, 30.f) == 2); // south
+	CHECK(w.monsters.nearestInView(MonsterGround(w.region), party, 90.f, 35.f, 30.f) == -1); // west: none
 	w.monsters.kill(0);
-	CHECK(w.monsters.nearestInView(w.region, party, 0.f, 35.f, 30.f) == 1);
+	CHECK(w.monsters.nearestInView(MonsterGround(w.region), party, 0.f, 35.f, 30.f) == 1);
 }
 
 namespace {

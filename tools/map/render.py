@@ -11,7 +11,7 @@ tmp/map-<name>.png, N = 4 pixels a cell (2 m).
 
 Indoors: the sectors filled by their floor height (dark blue low, yellow high; the scale in a corner), the higher
 drawn over the lower, each labelled with its id and floor height; the walls as dark lines; the lights (orange dots,
-a faint ring at their radius), the decor (green dots) and the entrances (white arrows, labelled). --from and --to keep
+a faint ring at their radius), the decor (green dots), the monsters (red, as outdoors) and the entrances (white arrows, labelled). --from and --to keep
 the sectors whose floor reaches into that height range (the floor of a gallery without the hall under it), and the
 things standing in them. Default N: 16 pixels a metre.
 
@@ -291,7 +291,7 @@ def pair(word):
 
 def parse_indoor(text):
     """The lines the indoor picture needs, as a dict; unknown or broken lines are skipped."""
-    out = {"sectors": [], "lights": [], "decor": [], "entrances": []}
+    out = {"sectors": [], "lights": [], "decor": [], "entrances": [], "monsters": []}
     for raw in text.splitlines():
         w = raw.split("#", 1)[0].split()
         if not w:
@@ -309,6 +309,10 @@ def parse_indoor(text):
                 out["lights"].append((float(w[1]), float(w[2]), float(w[3]), float(w[5])))
             elif k == "decor":
                 out["decor"].append((w[1], float(w[2]), float(w[3]), float(w[4])))
+            elif k == "monster":  # plan bat-cave
+                opts = dict(zip(w[5::2], w[6::2]))
+                out["monsters"].append((w[1], float(w[2]), float(w[3]), float(w[4]), int(opts.get("count", 1)),
+                                        float(opts.get("radius", 0))))
             elif k == "entrance":
                 opts = dict(zip(w[5::2], w[6::2]))
                 out["entrances"].append((w[1], float(w[2]), float(w[3]), float(w[4]), float(opts.get("yaw", 0))))
@@ -409,6 +413,15 @@ def render_indoor(map_dir, px=16, labels=True, lo=None, hi=None):
         if shown(x, y, z):
             cx, cy = at(x, z)
             d.ellipse([cx - px * 0.2, cy - px * 0.2, cx + px * 0.2, cy + px * 0.2], fill=(90, 200, 90))
+    for name, x, y, z, count, radius in info["monsters"]:
+        if not shown(x, y, z):
+            continue
+        cx, cy = at(x, z)
+        if radius > 0:
+            d.ellipse([cx - radius * px, cy - radius * px, cx + radius * px, cy + radius * px], outline=(230, 60, 50))
+        r = px * 0.35
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(210, 40, 30), outline=(255, 255, 255))
+        label(cx + r + 2, cy - r, name + (f" x{count}" if count > 1 else ""), (255, 200, 190))
     for name, x, y, z, yaw in info["entrances"]:
         if not shown(x, y, z):
             continue

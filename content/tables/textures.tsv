@@ -12,3 +12,6 @@ ceiling_granite		rock
 door_wood		rock
 door_iron		rock
 switch_granite		rock
+cave_wall		rock
+cave_floor		dirt
+cave_ceiling		rock

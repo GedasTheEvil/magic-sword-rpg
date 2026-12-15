@@ -1,0 +1,38 @@
+# The bat cave (plan bat-cave, design.md First map): the small indoor map of the first region, its mouth in the rock
+# outcrop at the hill fort's west foot in Pagirys. The bats of the village quests live here.
+# From the mouth (west, daylight) a passage runs east and down a slope into the first chamber (bats, a glowing fungus);
+# a low crawl leaves its south side, falling into the second chamber, a metre lower (giant bats, the torch an earlier
+# visitor left); a step up from it east, a nook: the dead end where the quest's reward will lie (the chest: later).
+# Metres, x east, z south; polygons clockwise seen from above with north up. The top-down map:
+# python3 tools/map/render.py content/maps/bat-cave
+indoor bat-cave
+textures cave_floor cave_ceiling cave_wall
+ambient 0.25
+entrance mouth 2 0 5 yaw 270
+
+# The mouth: the daylight comes in from the west, where the way out is (its edge 5).
+sector mouth floor 0 ceil 3.2 ceil-slope 0.02,0 poly 0,3 4,2.5 10,3 10,7 4,7.5 0,7
+exit mouth 5 map pagirys
+light 1 2 5 radius 12 colour 0.9 0.95 1
+
+# The slope down into the first chamber, 1.5 m over 6 m.
+sector slope floor 0 ceil 3.4 floor-slope -0.25,0 ceil-slope -0.15,0 poly 10,3 16,3 16,7 10,7
+
+# The first chamber: rough, high; the crawl leaves it from its south side (edge 6).
+sector chamber floor -1.5 ceil 4.5 ceil-slope 0.04,0.03 poly 16,3 17,-1 21,-3 26,-2 28,2 29,7 27,11 25,12 23,12 17,11 16,7
+light 27.5 -0.5 8.5 radius 10 colour 0.35 0.75 0.4 flicker 0.1
+monster bat 22 -1.5 4 count 3 radius 3
+
+# The crawl: 2.1 m high, 5 m south and a metre down.
+sector crawl floor -1.5 ceil 0.6 floor-slope 0,-0.2 ceil-slope 0,-0.2 poly 23,12 25,12 25,17 23,17
+
+# The second chamber: lower, wide; the torch on its west wall.
+sector hall floor -2.5 ceil 1.5 ceil-slope 0.03,-0.04 poly 23,17 25,17 30,19 32,24 32,27 30,29 24,31 18,29 17,23 19,19
+decor torch 17.3 -2.5 24 yaw 90
+monster bat_giant 25 -2.5 25 count 2 radius 2
+
+# The step up east and the nook behind it: the dead end, the chest's spot at its far wall (38.5, 25.5).
+sector step floor -2.1 ceil 0.6 poly 32,24 34,23.5 34,27.5 32,27
+sector nook floor -1.7 ceil 0.8 ceil-slope -0.05,0 poly 34,23.5 37,22.5 40,24 40,27 37,28.5 34,27.5
+light 39 -1 25.5 radius 6 colour 0.35 0.75 0.4 flicker 0.1
+monster bat 37 -1.7 25.5

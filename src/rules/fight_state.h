@@ -2,10 +2,10 @@
 #define FIGHT_STATE_H
 
 // The fight's rules and state (plan monster-combat, design.md Combat; out of game/fight, plan architecture-game-state):
-// a region's monsters (src/world/monsters.h), the party's blows and shots (src/rules/combat.h), the missiles in
+// a map's monsters (src/world/monsters.h), the party's blows and shots (src/rules/combat.h), the missiles in
 // flight, the monsters' bites, the corpses and their gold, the kills remembered per map for the session, each
 // character's recovery. GL-free: it plays no sound and writes no message, it returns events (FightEvent) that the
-// game's Fight (src/game/fight.h) plays. Indoors (no monsters yet) it holds none. tests/unit/fight_state_test.cpp.
+// game's Fight (src/game/fight.h) plays. Indoors too (plan bat-cave). tests/unit/fight_state_test.cpp.
 
 #include "character.h"
 #include "../core/rng.h"
@@ -82,10 +82,10 @@ class FightState {
 
 	explicit FightState(std::uint64_t seed = 1) : rng_(seed) {}
 
-	// The region's monsters, the kills remembered for `map` applied; none indoors (null). The model errors go to
-	// `errors`.
+	// The map's monsters, the kills remembered for `map` applied; none on an empty ground. The model errors go to
+	// `errors`. The ground's map outlives the fight's stay on it.
 	void enter(
-		const Region* region,
+		const MonsterGround& world,
 		const Tables& tables,
 		const std::vector<Obstacle>& decor,
 		const std::string& map,
@@ -174,7 +174,7 @@ class FightState {
 	[[nodiscard]] PartySpot spot(const FightParty& p) const;
 
 	Rng rng_;
-	const Region* region_ = nullptr;
+	MonsterGround world_;
 	std::string map_;
 	Monsters monsters_;
 	std::vector<Shown> shown_;

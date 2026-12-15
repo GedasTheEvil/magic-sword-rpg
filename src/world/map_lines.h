@@ -17,6 +17,16 @@ struct MapLine {
 	std::vector<std::string> words;
 };
 
+// A monster placed on a map (`monster` lines, region.h and indoor.h): a group of `count` spread around (x, z).
+struct PlacedMonster {
+	std::string id; // a monsters.tsv row
+	float x = 0.f, z = 0.f;
+	int count = 1; // a group of them
+	float radius = 0.f; // spread around (x, z)
+	int line = 0;
+	float y = 0.f; // indoors (plan bat-cave): a height in the room it stands in, where rooms overlap; outdoors unused
+};
+
 // The lines of `text` with words in them: blank and comment-only lines left out.
 std::vector<MapLine> splitMapLines(std::string_view text);
 

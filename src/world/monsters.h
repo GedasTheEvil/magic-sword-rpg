@@ -2,18 +2,22 @@
 #define MONSTERS_H
 
 #include "collision.h"
+#include "indoor.h"
 #include "movement.h"
 #include "region.h"
 #include "tables.h"
 #include "../core/rng.h"
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 // The monsters of a region that move (plan monster-combat, design.md Combat, Monster behaviour), GL-free: they wander
 // near their place, notice the party by sight (line of sight over the ground) or a hit, chase it over the walkable
 // grid (water and steep slopes block, the decor's boxes too), bite in reach on their recovery, flee by their nerve,
-// go home after losing the party; bats fly at a height and swoop. The rules of a bite or a blow (rolls, health,
-// experience) are src/rules/combat.h's: the game joins them (main.cpp). tests/unit/monsters_test.cpp checks them.
+// go home after losing the party; bats fly at a height and swoop. Indoors (plan bat-cave) the same over the sectors'
+// floors: walls block sight, and the flyers too, which find their way as the walkers do. The rules of a bite or a blow
+// (rolls, health, experience) are src/rules/combat.h's: the game joins them (main.cpp). tests/unit/monsters_test.cpp
+// checks them.
 
 namespace MonsterTuning {
 constexpr float GIVE_UP = 10.f; // seconds a chaser keeps on after losing sight of the party, then goes home
@@ -32,6 +36,36 @@ constexpr float FLEE_WARY = 0.25f; // a wary one flees below this share of its h
 constexpr float FLEE_COWARD = 0.5f; // ...a coward below this
 constexpr float FLEE_STEP = 10.f; // metres a fleeing one aims away from the party
 } // namespace MonsterTuning
+
+// The map the monsters live on (plan bat-cave): a region's ground or an indoor map's sectors; none: no monsters.
+class MonsterGround {
+  public:
+	MonsterGround() = default;
+	explicit MonsterGround(const Region& region) : region_(&region) {}
+	explicit MonsterGround(const IndoorMap& map) : indoor_(&map) {}
+	[[nodiscard]] bool empty() const { return region_ == nullptr && indoor_ == nullptr; }
+	[[nodiscard]] const Region* region() const { return region_; }
+	[[nodiscard]] const IndoorMap* indoor() const { return indoor_; }
+	// Outdoors flyers fly straight over everything; indoors the walls stop them, they find their way as walkers.
+	[[nodiscard]] bool openSky() const { return region_ != nullptr; }
+	// Its `monster` lines.
+	[[nodiscard]] const std::vector<PlacedMonster>& placed() const;
+	// The floor under (x, z) for something at height y: outdoors the ground; indoors the highest floor at most a step
+	// over y; none: no floor there.
+	[[nodiscard]] std::optional<float> floorUnder(float x, float y, float z) const;
+	// floorUnder, or y where there is no floor.
+	[[nodiscard]] float floorAt(float x, float y, float z) const { return floorUnder(x, y, z).value_or(y); }
+	// The top of the room over the floor at (x, floor, z): outdoors far up.
+	[[nodiscard]] float ceilingAt(float x, float floor, float z) const;
+	// Whether the line from a to b is clear: outdoors over the ground (sampled every metre), indoors inside the rooms.
+	[[nodiscard]] bool clear(float ax, float ay, float az, float bx, float by, float bz) const;
+	// (x, z) kept off a region's edge; indoors as is (the walls keep a monster in).
+	void keepIn(float& x, float& z) const;
+
+  private:
+	const Region* region_ = nullptr;
+	const IndoorMap* indoor_ = nullptr;
+};
 
 // Whether a monster of this nerve flees at this health (design.md Combat, Nerve).
 [[nodiscard]] bool flees(Nerve nerve, int health, int healthMax);
@@ -64,11 +98,14 @@ struct Monster {
 };
 
 // Which cells of a region a monster walks (the region's 2 m cells): dry or wading water, not under a decor box, not
-// at the region's edge; and whether it goes from one to its neighbour (the slope between them walkable).
+// at the region's edge; and whether it goes from one to its neighbour (the slope between them walkable). Indoors
+// (plan bat-cave) half-metre cells over the map, open over a floor with room above it (the lowest floor where rooms
+// overlap: one level), a step up or a walkable slope between two.
 class WalkGrid {
   public:
 	WalkGrid() = default;
 	WalkGrid(const Region& region, const std::vector<Obstacle>& decor);
+	WalkGrid(const IndoorMap& map, const std::vector<Obstacle>& decor);
 	[[nodiscard]] bool walkable(float x, float z) const;
 	// The cells' middles from (fromX, fromZ) to (toX, toZ), the last first, the start's cell left out: none when there
 	// is no way within PATH_NODES cells. A goal on a blocked cell: the way to the nearest reached.
@@ -82,7 +119,12 @@ class WalkGrid {
   private:
 	[[nodiscard]] bool passes(int a, int b) const; // neighbouring cells a and b
 	[[nodiscard]] int cellAt(float x, float z) const; // -1 outside
+	[[nodiscard]] PlanPoint middle(int i, int j) const;
+	void block(const std::vector<Obstacle>& decor); // the cells under the blocking boxes closed
 	int width = 0, depth = 0;
+	float originX = 0.f, originZ = 0.f; // the first cell's north-west corner
+	float cell = CELL_METRES; // its side
+	float stepUp = 0.f; // a rise always passable between two cells (indoors a step), past the slope's
 	std::vector<std::uint8_t> open; // by cell, row by row
 	std::vector<float> heights; // the ground at each cell's middle
 };
@@ -103,37 +145,37 @@ struct MonsterEvent {
 class Monsters {
   public:
 	Monsters() = default;
-	// The region's placed monsters (its `monster` lines, a group spread over its radius, a sunflower spiral), with
+	// The map's placed monsters (its `monster` lines, a group spread over its radius, a sunflower spiral), with
 	// their walk grid over the decor's boxes. The game sets each one's radius and recovery.
-	Monsters(const Region& region, const Tables& tables, const std::vector<Obstacle>& decor, std::uint64_t seed);
+	Monsters(const MonsterGround& world, const Tables& tables, const std::vector<Obstacle>& decor, std::uint64_t seed);
 
 	std::vector<Monster> all;
 
-	// One update of `seconds` (at most 0.1 counts) on the ground (the region's, with the decor's boxes): returns the
+	// One update of `seconds` (at most 0.1 counts) on the ground (the map's, with the decor's boxes): returns the
 	// bites and the monsters that noticed the party.
 	std::vector<MonsterEvent>
-	update(const Region& region, const Ground& ground, const PartySpot& party, float seconds, Rng& rng);
+	update(const MonsterGround& world, const Ground& ground, const PartySpot& party, float seconds, Rng& rng);
 	// A blow of `damage` on monster i: its health down, the hurt flash; it and those near that see it turn on the party
 	// (a peaceful one's kind turns hostile). True when it died.
-	bool hit(const Region& region, int i, int damage);
+	bool hit(const MonsterGround& world, int i, int damage);
 	// Monster m joins the fight hostile, on the party at once (a villager attacked, plan village-walkers); its key as
 	// given. Returns its index.
 	int join(Monster m);
 	// Kills monster i at once (the death clip, then its corpse).
 	void kill(int i);
 	// Whether monster i sees the point (fromY: its eye) over the ground, within its sight.
-	[[nodiscard]] bool sees(const Region& region, int i, float x, float eye, float z) const;
+	[[nodiscard]] bool sees(const MonsterGround& world, int i, float x, float eye, float z) const;
 	// The living monster nearest the party in front of it (within `range` metres of the party, its middle in a cone of
 	// halfDeg round yawDeg, in sight over the ground); -1: none.
 	[[nodiscard]] int
-	nearestInView(const Region& region, const PartySpot& party, float yawDeg, float halfDeg, float range) const;
+	nearestInView(const MonsterGround& world, const PartySpot& party, float yawDeg, float halfDeg, float range) const;
 	// Metres from the party's body to monster i's edge, in plan.
 	[[nodiscard]] float distanceTo(const PartySpot& party, int i) const;
 
   private:
 	WalkGrid grid;
 	void think(
-		const Region& region,
+		const MonsterGround& world,
 		Monster& m,
 		const PartySpot& party,
 		float seconds,
@@ -141,7 +183,15 @@ class Monsters {
 		int i,
 		std::vector<MonsterEvent>& events
 	);
-	void walk(const Ground& ground, Monster& m, float toX, float toZ, float speed, float seconds) const;
+	void walk(
+		const MonsterGround& world,
+		const Ground& ground,
+		Monster& m,
+		float toX,
+		float toZ,
+		float speed,
+		float seconds
+	) const;
 	static void turnOn(Monster& m);
 };
 

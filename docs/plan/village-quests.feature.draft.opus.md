@@ -1,6 +1,6 @@
 # The first quests: gather, the rats in the granary, the bats
 
-Status: draft 2026-12-13, size L, needs first: [village-npcs](solved/village-npcs.feature.md), [foraging](foraging.feature.draft.opus.md), [bat-cave](bat-cave.feature.draft.opus.md), [monster-combat](solved/monster-combat.feature.md).
+Status: draft 2026-12-13, size L, needs first: [village-npcs](solved/village-npcs.feature.md), [foraging](foraging.feature.draft.opus.md), [bat-cave](bat-cave.feature.md), [monster-combat](solved/monster-combat.feature.md).
 
 ## Idea
 

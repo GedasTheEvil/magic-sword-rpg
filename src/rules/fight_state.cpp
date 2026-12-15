@@ -22,7 +22,7 @@ void FightState::say(std::string text) { events_.push_back({FightEvent::Kind::Me
 void FightState::sound(FightEvent::Kind kind, int monster) { events_.push_back({kind, monster, {}}); }
 
 void FightState::enter(
-	const Region* region,
+	const MonsterGround& world,
 	const Tables& tables,
 	const std::vector<Obstacle>& decor,
 	const std::string& map,
@@ -30,15 +30,15 @@ void FightState::enter(
 	std::vector<std::string>& errors
 ) {
 	remember();
-	region_ = region;
+	world_ = world;
 	map_ = map;
 	missiles_.clear();
 	monsters_ = Monsters{};
 	shown_.clear();
 	gone_.clear();
-	if (region_ == nullptr)
+	if (world_.empty())
 		return;
-	for (const PlacedMonster& p : region_->text.monsters)
+	for (const PlacedMonster& p : world_.placed())
 		if (const MonsterRow* row = tables.monster(p.id); row != nullptr)
 			if (const ModelInfo* info = shapeOf(*row, errors))
 				shapes_[row->id] = info;
@@ -71,7 +71,7 @@ void FightState::restore(size_t i) {
 
 void FightState::place(const Tables& tables, const std::vector<Obstacle>& decor) {
 	const std::uint64_t seed = rng_.next();
-	monsters_ = Monsters(*region_, tables, decor, seed);
+	monsters_ = Monsters(world_, tables, decor, seed);
 	shown_.assign(monsters_.all.size(), {});
 	gone_.assign(monsters_.all.size(), false);
 	for (size_t i = 0; i < monsters_.all.size(); i++)
@@ -94,7 +94,7 @@ void FightState::setUp(size_t i) {
 }
 
 int FightState::join(const Tables& tables, const std::vector<Joiner>& walkers, int first, const ShapeOf& shapeOf) {
-	if (region_ == nullptr || walkers.empty())
+	if (world_.region() == nullptr || walkers.empty())
 		return -1;
 	memory_[map_].provoked = true;
 	const MonsterRow* base = tables.monster("villager");
@@ -142,15 +142,15 @@ bool FightState::provoked() const {
 }
 
 float FightState::targetDistance(const FightParty& p) const {
-	if (region_ == nullptr)
+	if (world_.empty())
 		return std::numeric_limits<float>::infinity();
 	const PartySpot party = spot(p);
-	const int i = monsters_.nearestInView(*region_, party, p.yawDeg, VIEW_HALF_DEG, CombatTuning::SHOT_RANGE);
+	const int i = monsters_.nearestInView(world_, party, p.yawDeg, VIEW_HALF_DEG, CombatTuning::SHOT_RANGE);
 	return i < 0 ? std::numeric_limits<float>::infinity() : monsters_.distanceTo(party, i);
 }
 
 void FightState::remember() {
-	if (map_.empty() || region_ == nullptr)
+	if (map_.empty() || world_.empty())
 		return;
 	Memory& memory = memory_[map_];
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
@@ -163,7 +163,7 @@ void FightState::remember() {
 void FightState::respawn(const Tables& tables, const std::vector<Obstacle>& decor) {
 	memory_.erase(map_);
 	missiles_.clear();
-	if (region_ != nullptr)
+	if (!world_.empty())
 		place(tables, decor);
 	say("The monsters are back");
 }
@@ -178,10 +178,10 @@ float FightState::recovering(int member) const {
 void FightState::update(const Ground& ground, const FightParty& p, float seconds) {
 	for (float& r : ready_)
 		r = std::max(0.f, r - seconds);
-	if (region_ == nullptr)
+	if (world_.empty())
 		return;
 	const PartySpot party = spot(p);
-	for (const MonsterEvent& e : monsters_.update(*region_, ground, party, seconds, rng_))
+	for (const MonsterEvent& e : monsters_.update(world_, ground, party, seconds, rng_))
 		if (e.kind == MonsterEvent::Kind::Bite)
 			bite(p, e.monster);
 	for (Missile& m : missiles_) {
@@ -235,7 +235,7 @@ void FightState::land(const FightParty& p, const Missile& shot) {
 		return;
 	if (!shot.hits) {
 		say(std::format("{} misses {}", who, m.row->name));
-		monsters_.hit(*region_, shot.target, 0);
+		monsters_.hit(world_, shot.target, 0);
 		return;
 	}
 	sound(FightEvent::Kind::ArrowHit);
@@ -253,7 +253,7 @@ void FightState::strike(const FightParty& p, int target, const std::string& who,
 		say(std::format("{} {} {} for {} ({} % resisted)", who, verb, row.name, taken, percent));
 	else
 		say(std::format("{} {} {} for {}", who, verb, row.name, taken));
-	if (monsters_.hit(*region_, target, taken))
+	if (monsters_.hit(world_, target, taken))
 		died(p, target);
 }
 
@@ -268,11 +268,11 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 	for (int i = 0; i < PARTY_SIZE && actor < 0; i++)
 		if (ready(i))
 			actor = i;
-	if (actor < 0 || region_ == nullptr)
+	if (actor < 0 || world_.empty())
 		return false;
 	const PartySpot party0 = spot(p);
 	if (target < 0)
-		target = monsters_.nearestInView(*region_, party0, p.yawDeg, VIEW_HALF_DEG, CombatTuning::SHOT_RANGE);
+		target = monsters_.nearestInView(world_, party0, p.yawDeg, VIEW_HALF_DEG, CombatTuning::SHOT_RANGE);
 	if (target < 0 || !monsters_.all[static_cast<size_t>(target)].alive())
 		return false;
 	Character& c = party.members[static_cast<size_t>(actor)];
@@ -315,7 +315,7 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 	sound(FightEvent::Kind::Swing);
 	if (!hits) {
 		say(std::format("{} misses {}", c.name, m.row->name));
-		monsters_.hit(*region_, target, 0);
+		monsters_.hit(world_, target, 0);
 		return true;
 	}
 	sound(FightEvent::Kind::Hit);

@@ -277,7 +277,8 @@ TEST_CASE("Pagirys (plan village-map) loads: the start in the village, its doors
 	REQUIRE(region->text.start.has_value());
 	CHECK(region->text.start->x == 230.f);
 	CHECK(region->text.start->z == 316.f);
-	CHECK(region->text.doors.size() == 8);
+	CHECK(region->text.doors.size() == 9);
+	CHECK(region->text.doors.back().map == "bat-cave"); // plan bat-cave: the outcrop's door
 	CHECK(region->surfaceAt(130.f, 230.f) == SurfaceKind::Field);
 	CHECK(region->surfaceAt(450.f, 300.f) == SurfaceKind::Forest);
 	CHECK(region->surfaceAt(400.f, 168.f) != SurfaceKind::Grass); // the bog: moss or a pool's bed

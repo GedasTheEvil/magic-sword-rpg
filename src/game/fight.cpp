@@ -71,14 +71,14 @@ Fight::Look* Fight::lookOf(size_t i) const {
 }
 
 void Fight::enter(
-	const Region* region,
+	const MonsterGround& world,
 	const Tables& tables,
 	const std::vector<Obstacle>& decor,
 	const std::string& map,
 	std::vector<std::string>& errors
 ) {
-	state_.enter(region, tables, decor, map, shapeOf(), errors);
-	if (region != nullptr && !arrow_) {
+	state_.enter(world, tables, decor, map, shapeOf(), errors);
+	if (!world.empty() && !arrow_) {
 		arrow_ = std::make_unique<AnimatedModel>();
 		if (arrow_->Load(MEDIA_DIR "models/items/arrow.md3") != 0) {
 			arrowTexture_.LoadPNG(MEDIA_DIR "textures/items/arrow.png");

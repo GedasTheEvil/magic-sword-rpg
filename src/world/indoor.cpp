@@ -139,6 +139,20 @@ void readLight(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 		map.lights.push_back(l);
 }
 
+// `monster ID X Y Z [count N] [radius METRES]` (plan bat-cave): as a region's, with the height of the room it is in.
+void readMonster(const MapLine& line, IndoorMap& map, MapErrors& errors) {
+	LineReader r(line, errors, "monster ID X Y Z [count N] [radius METRES]");
+	PlacedMonster m{r.word(1), r.number(2, "x"), r.number(4, "z"), 1, 0.f, line.number, r.number(3, "y")};
+	m.count = r.optionInteger("count", 1);
+	m.radius = r.optionNumber("radius", 0.f);
+	if (!r.ok())
+		return;
+	if (m.count < 1 || m.radius < 0.f)
+		errors.add(line.number, "count must be 1 or more, radius 0 or more");
+	else
+		map.monsters.push_back(m);
+}
+
 void readEntrance(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 	LineReader r(line, errors, "entrance ID X Y Z [yaw DEG]");
 	const Entrance
@@ -255,7 +269,9 @@ void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors
 			d{r.word(1), r.number(2, "x"), r.number(3, "y"), r.number(4, "z"), r.optionNumber("yaw", 0.f), line.number};
 		if (r.ok())
 			map.decor.push_back(d);
-	} else if (keyword == "entrance")
+	} else if (keyword == "monster")
+		readMonster(line, map, errors);
+	else if (keyword == "entrance")
 		readEntrance(line, map, errors);
 	else if (keyword == "door" || keyword == "exit")
 		readDoor(line, map, errors);
@@ -540,6 +556,22 @@ int IndoorMap::sectorHolding(float x, float y, float z) const {
 	return -1;
 }
 
+int IndoorMap::sectorUnder(float x, float y, float z, float reach) const {
+	int best = -1;
+	float bestFloor = 0.f;
+	for (size_t i = 0; i < sectors.size(); i++) {
+		const Sector& s = sectors[i];
+		if (s.points.size() < 3 || !s.contains(x, z))
+			continue;
+		const float floor = s.floorAt(x, z);
+		if (floor <= y + reach && (best < 0 || floor > bestFloor)) {
+			best = static_cast<int>(i);
+			bestFloor = floor;
+		}
+	}
+	return best;
+}
+
 float signedArea2(const std::vector<PlanPoint>& points) {
 	float sum = 0.f;
 	for (size_t i = 0; i < points.size(); i++) {
@@ -663,6 +695,11 @@ void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) 
 		if (tables.decorRow(d.id) == nullptr)
 			errors.add(d.line, "unknown decor '" + d.id + "' (not in decor.tsv)");
 		checkInside(map, d.x, d.y, d.z, d.line, "decor " + d.id, errors);
+	}
+	for (const PlacedMonster& m : map.monsters) {
+		if (tables.monster(m.id) == nullptr)
+			errors.add(m.line, "unknown monster '" + m.id + "' (not in monsters.tsv)");
+		checkInside(map, m.x, m.y, m.z, m.line, "monster " + m.id, errors);
 	}
 	for (const Entrance& e : map.entrances)
 		checkInside(map, e.x, e.y, e.z, e.line, "entrance " + e.id, errors);

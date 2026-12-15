@@ -48,7 +48,9 @@ name):
 * Easy quests: gather mushrooms, berries and herbs; clear the rats from a barn or granary.
 * Enemies: rats and bats, the dungeon-crawl models (`rat`, `bat` and their stronger textures). Wolves and more come
   later.
-* A small indoor map (a cellar or a cave) for the bats.
+* A small indoor map (a cellar or a cave) for the bats: the bat cave (plan bat-cave, `content/maps/bat-cave/`), its
+  mouth in the rock outcrop at the hill fort's west foot; a passage down into a chamber of bats, a low crawl to a
+  lower chamber of giant bats, a nook at the dead end for the quest's reward.
 
 The user, 2026-12-13 (plan village-map): buildings MM's way, solid exteriors whose door opens a building screen, no
 walk-in interiors. Around the village: a small lake and a river, fields and barns, a hill fort, a sacred grove, and a
@@ -186,7 +188,8 @@ the monster info (plan monster-info), no tooltip of its own.
 **Monster behaviour:** it wanders near its place (a radius, 0 stays), notices the party within its `sight` (metres, line
 of sight) or when hit (monsters near it join), chases over the walkable grid (water and steep slopes block), attacks in
 reach on its own recovery, goes home after losing the party for about 10 s. It hits a random conscious character (no
-rows). Bats fly: swoop to bite, rise again.
+rows). Bats fly: swoop to bite, rise again. Indoors (plan bat-cave) the same over the sectors' floors: the rock between
+rooms blocks sight, walls stop the flyers too (they find their way as walkers do), and a flyer keeps under the ceiling.
 
 **Death:** a dead monster plays its death clip, lies as a corpse (blocking nothing) until it is
 looted, MM6's way: it stays when the party leaves the map and comes back (the user, 2026-12-14); a click on it takes
@@ -345,10 +348,11 @@ the one at the first point, a slope its rise a metre east and south. `textures F
 sector does not name; `wall SECTOR EDGE tex ID [scale S] [offset U,V]` one edge's. An edge both sectors have (the same
 end points, the other way round) joins them, also two sectors one above the other on the same edge (a hall and its
 gallery). `light X Y Z radius R colour R G B [flicker F]`, `ambient L` (0 to 1), `decor ID X Y Z [yaw DEG]` (y: its
-base, where rooms overlap the floor under a point is not one), `entrance ID X Y Z [yaw DEG]` (at least one;
+base, where rooms overlap the floor under a point is not one), `monster ID X Y Z [count N] [radius R]` (plan bat-cave: as a region's, y a height in the room it stands in),
+`entrance ID X Y Z [yaw DEG]` (at least one;
 `bin/game --map` starts at the first, `--entrance ID` at another). Load errors: a polygon under 3 points, crossing
-itself or wound anticlockwise, a floor not under its ceiling, sector volumes that intersect, a light, decor or entrance
-in no sector, unknown ids. A decor row may carry a flame (decor.tsv `fire`: torch, brazier, lamp; `fire_at`: where on
+itself or wound anticlockwise, a floor not under its ceiling, sector volumes that intersect, a light, decor, monster or
+entrance in no sector, unknown ids. A decor row may carry a flame (decor.tsv `fire`: torch, brazier, lamp; `fire_at`: where on
 the model): drawn with dungeon-crawl's fire particles and lit with its light wherever the model stands. The texture table is `content/tables/textures.tsv` (id, picture, surface). The party stands
 on the highest floor within a step (0.5 m) of its feet with its height of room above (The body); an edge whose far
 side has none is a wall to it.

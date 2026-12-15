@@ -1,0 +1,29 @@
+# Bat cave (plan bat-cave): the door at the outcrop in Pagirys into the cave, its bats placed indoors, the mouth's exit
+# back out to the door; then in again, down to the first chamber where the bats come.
+map pagirys
+at 57.2 119
+face 270
+wait 2
+shot outcrop
+use
+wait 2
+expect map == bat-cave
+expect screen == game
+expect alive == 6
+shot mouth
+face 90
+use
+wait 2
+expect map == pagirys
+expect x < 57.5
+expect x > 56.5
+face 270
+use
+wait 2
+expect map == bat-cave
+walk forward 13
+wait 1s
+shot chamber
+wait 3s
+expect hostile > 0
+shot bats

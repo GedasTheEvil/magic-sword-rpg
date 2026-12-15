@@ -30,7 +30,7 @@ class Fight {
 
 	// FightState's, with the models (and their sounds) loaded once and the events played.
 	void enter(
-		const Region* region,
+		const MonsterGround& world,
 		const Tables& tables,
 		const std::vector<Obstacle>& decor,
 		const std::string& map,

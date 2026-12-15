@@ -39,9 +39,15 @@ void EnterFight(
 ) {
 	static const std::vector<Obstacle> NO_DECOR;
 	const auto* outdoors = std::get_if<Outdoors>(&world);
+	const auto* indoors = std::get_if<Indoors>(&world);
 	const Region* region = outdoors != nullptr ? &outdoors->region : nullptr;
-	const std::vector<Obstacle>& decor = outdoors != nullptr ? outdoors->obstacles : NO_DECOR;
-	fight.enter(region, tables, decor, mapName(mapDir), errors);
+	const std::vector<Obstacle>& decor = outdoors != nullptr  ? outdoors->obstacles
+										 : indoors != nullptr ? indoors->obstacles
+															  : NO_DECOR;
+	const MonsterGround ground = outdoors != nullptr  ? MonsterGround(outdoors->region)
+								 : indoors != nullptr ? MonsterGround(indoors->map)
+													  : MonsterGround();
+	fight.enter(ground, tables, decor, mapName(mapDir), errors);
 	villagers.enter(region, tables, decor, errors);
 	if (fight.state().provoked()) // plan village-walkers: attacked once, the villagers stay monsters
 		fight.join(tables, villagers.leave(), -1);
@@ -296,7 +302,13 @@ bool Exploration::handle(const SDL_Event& event) {
 		p_.fight.killNearest(fightParty()); // debug keys (plan monster-combat): kill the nearest...
 	else if (exploring && key == SDL_SCANCODE_F5) {
 		const Outdoors* out = outdoors();
-		p_.fight.respawn(p_.tables, out != nullptr ? out->obstacles : std::vector<Obstacle>{}); // ...respawn
+		const Indoors* in = indoors();
+		p_.fight.respawn(
+			p_.tables,
+			out != nullptr	? out->obstacles
+			: in != nullptr ? in->obstacles
+							: std::vector<Obstacle>{}
+		); // ...respawn
 	} else if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4)
 		select(static_cast<int>(key - SDL_SCANCODE_1));
 	else if (key == SDL_SCANCODE_H && g.selected >= 0)

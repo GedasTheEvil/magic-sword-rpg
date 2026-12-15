@@ -64,7 +64,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | chunk | | 32 x 32 cells of terrain drawn as one mesh, a pass per surface kind | `TerrainView`, `game/terrain_view.*` |
 | temper | | how a monster takes the party: peaceful (never starts a fight; attacking one turns its kind that sees it), territorial (bites a party within its reach), hostile (rushes the party once it sees it) (plan monster-combat) | `Temper`, `temper` column |
 | nerve | | when a monster flees: reckless never, wary below 25 % health, coward below 50 % | `Nerve`, `flees` |
-| walk grid | | the region's 2 m cells a monster walks: dry or wading water, no decor box, the slope to a neighbour walkable; its chase path is searched on it | `WalkGrid` |
+| walk grid | | the region's 2 m cells a monster walks: dry or wading water, no decor box, the slope to a neighbour walkable; its chase path is searched on it. Indoors (plan bat-cave) half-metre cells over the sectors' floors (the lowest where rooms overlap), a step or a walkable slope between two | `WalkGrid` |
+| monster ground | | the map the monsters live on, a region's ground or an indoor map's sectors: the floor under a point, the room's top, the line of sight, the placed monsters (plan bat-cave) | `MonsterGround` |
 | corpse | | a dead monster after its death clip: blocks nothing, lies until looted (a click or Space takes its gold), remembered per map for the session | `Monster::corpse`, `Fight::loot` |
 | reach | | metres a monster's bite reaches, from its edge to the party's; a territorial one's trigger; the party's blow reaches as far | `MonsterRow::reach` |
 

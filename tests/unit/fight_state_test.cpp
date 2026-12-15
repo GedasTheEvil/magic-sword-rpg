@@ -74,7 +74,7 @@ struct Field {
 		return [this](const MonsterRow&, std::vector<std::string>&) { return &info; };
 	}
 	FightParty who() { return {&tables, &shipped().party, &party, &body, 0.f}; }
-	void enter(const std::string& map) { fight.enter(&region, tables, decor, map, shapes(), errors); }
+	void enter(const std::string& map) { fight.enter(MonsterGround(region), tables, decor, map, shapes(), errors); }
 };
 
 bool has(const std::vector<FightEvent>& events, FightEvent::Kind kind) {
@@ -102,7 +102,7 @@ TEST_CASE("architecture-game-state: FightState places the region's monsters, one
 TEST_CASE("architecture-game-state: a monster whose row has no model is gone, the error kept") {
 	Field f;
 	f.fight.enter(
-		&f.region,
+		MonsterGround(f.region),
 		f.tables,
 		f.decor,
 		"field",
@@ -156,7 +156,7 @@ TEST_CASE("architecture-game-state: the kills are remembered per map: back on it
 	Field f;
 	f.enter("field");
 	f.fight.killNearest(f.who());
-	f.fight.enter(nullptr, f.tables, f.decor, "cellar", f.shapes(), f.errors); // indoors: no monsters
+	f.fight.enter(MonsterGround(), f.tables, f.decor, "cellar", f.shapes(), f.errors); // a map without monsters
 	CHECK(f.fight.monsters().empty());
 	f.enter("field");
 	CHECK(f.fight.alive() == 0);

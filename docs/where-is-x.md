@@ -31,7 +31,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Collision boxes of decor and monsters: walking round, stepping onto, jumping over (`Obstacle`, `ObstacleGround`, `box` column) | `world/collision.*`, `world/collision_box.h`, `game/world_scene.cpp` (`addObstacle`), `game/fight.cpp` (`addObstacles`: the living monsters') |
 | Combat rules: hit chance, dice, blow or shot, damage, recovery, experience split, who a monster bites, the party down and waking, monster resistances (`hitChance`, `chooseBlow`, `rollBlowDamage`, `resistedDamage`, `recoverySeconds`, `shareExperience`, `pickVictim`, `wakeParty`) | `rules/combat.*` |
 | Monster info box: the right button held on a monster, a corpse or a villager, its values, layout and live picture (`MonsterInfo`, `monsterInfo`, `resistanceText`, `monsterInfoLayout`, `MonsterInfoView`, `holdMonsterInfo`, `showPortrait`) | `rules/monster_info.*`, `core/dialog_layout.*`, `game/monster_info_view.*`, `game/exploration.cpp`, `game/fight.*`, `game/villagers.*` |
-| Monster behaviour: wander, notice by sight, chase over the walk grid, bite in reach, flee by nerve, give up and go home, bats swoop (`Monsters`, `WalkGrid`, `flees`, `temper`, `nerve`) | `world/monsters.*`, `content/tables/monsters.tsv` |
+| Monster behaviour: wander, notice by sight, chase over the walk grid, bite in reach, flee by nerve, give up and go home, bats swoop; outdoors and indoors (`Monsters`, `WalkGrid`, `MonsterGround`, `flees`, `temper`, `nerve`) | `world/monsters.*`, `content/tables/monsters.tsv` |
 | The fight in the game: monster clips and sounds, Q and the click on a monster, arrows, corpses and loot, kills remembered per map, debug keys K and F5, the party down and its wake, portraits grey while recovering (`Fight`, `FightState`, `FightEvent`, `RayThrough`) | `rules/fight_state.*` (the rules, the state, the events), `game/fight.*` (the models, the sounds), `game/exploration.cpp`, `game/world_scene.*` (`RayThrough`), `game/party_hud.cpp` |
 | Field decor models: stump, rocks, fence | `tools/blender/models/field.py`, `media/models/decor/` |
 | The body's numbers (radius, height, step, slope, jump, fall damage, speeds) | `world/body.h` (`BodyTuning`) |
@@ -58,6 +58,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Region first draft (seeded hills, flat spots, lakes, rivers, roads, surfaces by height and slope) | `tools/map/region_gen.py` |
 | Terrain edits of a region's PNGs (raise, lower, flatten, smooth, paint) | `tools/map/terrain.py` |
 | First region Pagirys (village Laumkiemis, lake, river, fields, hill fort, grove, forest, bog; the game's default map) | `content/maps/pagirys/`, `game/options.h` |
+| Bat cave (the first indoor map: its bats, the door at the outcrop in Pagirys; cave textures) | `content/maps/bat-cave/`, `content/maps/pagirys/region.map` (`door ... map bat-cave`), `tools/textures/surfaces.py` (`cave_*`) |
 | Test region | `content/maps/test-region/` |
 | Trees (decor models): oak, pine | `tools/blender/models/trees.py`, `media/models/decor/` |
 | Forest and bog flora: old oak, birch, spruce, linden, dead tree, reeds, hazel, fern | `tools/blender/models/flora.py`, `media/models/decor/`, `content/tables/decor.tsv` |

@@ -40,14 +40,6 @@ struct PlacedDecor {
 	int line = 0;
 };
 
-struct PlacedMonster {
-	std::string id; // a monsters.tsv row
-	float x = 0.f, z = 0.f;
-	int count = 1; // a group of them
-	float radius = 0.f; // spread around (x, z)
-	int line = 0;
-};
-
 // A villager walking the region (plan village-walkers): `walker ID X Z [radius METRES] [path X,Z;X,Z...]`, an
 // npcs.tsv row with a model. It wanders round (x, z) within the radius, or walks the path's points in turn (from
 // (x, z), back and forth).

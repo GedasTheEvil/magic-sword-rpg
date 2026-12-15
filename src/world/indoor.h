@@ -136,6 +136,7 @@ struct IndoorMap {
 	std::vector<WallLook> walls;
 	std::vector<IndoorLight> lights;
 	std::vector<IndoorDecor> decor;
+	std::vector<PlacedMonster> monsters; // `monster ID X Y Z [count N] [radius METRES]` (plan bat-cave)
 	std::vector<Entrance> entrances;
 	std::vector<IndoorDoor> doors;
 	std::vector<IndoorMover> movers;
@@ -147,6 +148,9 @@ struct IndoorMap {
 	[[nodiscard]] int sectorIndex(std::string_view id) const;
 	// The index of the sector whose volume holds the point (floor and ceiling included); -1 for none.
 	[[nodiscard]] int sectorHolding(float x, float y, float z) const;
+	// The index of the sector with the highest floor under (x, z) at most `reach` over y (plan bat-cave: where a
+	// monster stands or flies over); -1 for none.
+	[[nodiscard]] int sectorUnder(float x, float y, float z, float reach) const;
 };
 
 // Reads indoor.map's text; its errors go to `errors`. Each line is read alone: the checks that need the whole map are
