@@ -36,9 +36,12 @@ The sex toggles freely; a portrait step changes only the face.
   name or invalid UTF-8.
   The user's names (2026-12-15), leaning to nature: men Ąžuolas, Giedrius, Saulius, Žilvinas, Vytautas, Gediminas,
   Skirgaila, Jogaila, Aivaras; women Rasa, Rūta, Eglė, Saulė, Snieguolė. Fill each sex to ~20 in the same spirit
-  (nature words first): men e.g. Linas, Audrius, Vėjūnas, Šarūnas, Gintaras, Darius, Rimvydas, Girėnas; women e.g.
-  Gintarė, Austėja, Ramunė, Liepa, Vaiva, Žibutė, Aušra, Neringa, Daina, Lina, Miglė, Smiltė, Gabija, Jūratė, Dalia.
-  Not the names of gods or patrons the story uses (Laima, Velnias: design.md).
+  (nature words first), and historical names too, the dukes' and their families' (the user): men e.g. Audrius,
+  Vėjūnas, Šarūnas, Gintaras, Darius, Girėnas, Kęstutis, Algirdas, Mindaugas, Vytenis; women e.g. Gintarė, Austėja,
+  Ramunė, Liepa, Žibutė, Aušra, Neringa, Daina, Lina, Miglė, Smiltė, Gabija, Jūratė, Dalia, and the historical
+  Birutė, Aldona, Danutė, Morta, Ona, Julijona, Sofija.
+  Not the names of gods or patrons the story uses (Laima, Velnias: design.md), nor a village person's
+  (`npcs.tsv`: Vaiva, Linas, Rimvydas, Rimgailė, ... are taken); a check in the loader or its test refuses a clash.
 * **The name field in UTF-8.** Today `typeName` takes printable ASCII only and `NAME_LETTERS` counts bytes
   (plan lithuanian-letters left typing ASCII). With drawn UTF-8 names that breaks: Backspace (`eraseName`'s
   `pop_back`) cuts half a letter. Fix: `typeName` takes the SDL text event's UTF-8 (the letters the fonts have:
