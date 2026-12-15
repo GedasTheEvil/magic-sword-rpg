@@ -84,7 +84,8 @@ Pagan path leans on the elemental schools (fire, air, water, earth) and Velnias'
 promotion follows the party's path. The path gates:
 * Normal and expert ranks of every magic school are open before the choice.
 * Master: every magic school (Light and Dark aside) has two master teachers, one on each path, and each teaches only a
-  party on its own path. No master rank before the choice. The pagan masters of the self schools come from their
+  party on its own path: before the choice, or to the other path's party, the master refuses and says why. No
+  master rank before the choice. The pagan masters of the self schools come from their
   patrons (Laima, the žyniai, the herb women); the monks have studied the elements up to master on their own
   (the user, 2026-12-15).
 * Grandmaster of an elemental school is taught only to a party on the Pagan path, grandmaster of a self school only to
