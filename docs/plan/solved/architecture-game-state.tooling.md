@@ -1,6 +1,6 @@
 # Split main and gather the game state before NPCs, menu, turn mode and saves
 
-Status: draft 2026-12-14, size L, needs nothing first.
+Status: solved 2026-12-15. Was: draft 2026-12-14, size L, needs nothing first.
 
 Architecture review of 2026-12-14 (src/: about 20k code lines). Do it before village-npcs, main-menu, turn-mode,
 time-of-day and save games: each of them would otherwise grow `main()` and spread state further. No gameplay change:
@@ -68,7 +68,7 @@ Each step lands on its own (one commit, `make check` green). Order: 1 → 2 → 
 7. **Later, with save games** (not in this plan): serialize `GameState` as tagged TSV like the tables, with defaults
    for missing tags (the old-saves rule in AGENTS.md). Steps 2-4 make that one module.
 
-Each step: update [docs/where-is-x.md](../where-is-x.md) rows for what moved, and `docs/development.md` (Libraries) if a
+Each step: update [docs/where-is-x.md](../../where-is-x.md) rows for what moved, and `docs/development.md` (Libraries) if a
 library is added. Glossary rows for `GameState`, `WorldTime`, `Screen` (stack).
 
 ## Checks
@@ -76,3 +76,26 @@ library is added. Glossary rows for `GameState`, `WorldTime`, `Screen` (stack).
 * `make check` green after each step, `make test` scenarios unchanged, `make shot` the same picture.
 * `lizard src/game/main.cpp`: `main` under CCN 60 after step 6.
 * New unit tests for `FightState` (from step 3) and `WorldTime` (step 4).
+
+## Done (2026-12-15)
+
+One commit per step, no behaviour change: `make check` green and every scenario, the solved ones too, with the same
+result as before each step (compared with `tools/baseline.sh`; the shot differs only by its own run-to-run flicker).
+
+1. `game/world_scene.*` (the map shown, its start, the 3D frame, the trips), `game/party_move.*` (the move and its
+   sounds), `game/options.*` (the flags, a script's setup).
+2. `GameState` (`rules/game_state.h`): the party, the selected one, the map, `Camera`, the clock (`GameTime`), the hurt
+   faces, the fall, the fight. The scenario runner's `View` and the HUD frame read it.
+3. `FightState` (`rules/fight_state.*`, GL-free, `tests/unit/fight_state_test.cpp`) returns `FightEvent`s; `Fight`
+   (game/) loads the looks, draws, plays the events. The monsters' clip playback stays in the state: it is spawned from
+   the fight's random stream, and moving it would change every seeded scenario.
+4. Already done by plans time-of-day and calendar: `GameTime` (world/game_time.h) is the world time, held by screens,
+   advanced by travel and rest; the daylight reads it. It sits in `GameState`.
+5. `Screen` and `ScreenStack` (`game/screen.*`): `LinkScreens`, `RestScreen`, `CharacterScreen` and `SpellbookScreen`
+   (`game/party_screens.*`). The stack is a fixed order (the first open one is the top), not a push/pop stack: each
+   screen keeps its own open state, opened from anywhere (a door, a click, a key).
+6. `game/exploration.*` (`Exploration`, not `explore_input`: it holds the update and the drawing too). `main` CCN 255
+   -> 52.
+
+Left out: the `MapMovers` states stay in `Indoors`: an indoor map is loaded anew on each trip, so its doors are not
+remembered across trips yet; remembering them (with the save games) is new behaviour, not this refactor.
