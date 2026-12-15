@@ -1,0 +1,522 @@
+#include "world_scene.h"
+#include "gl_window.h"
+#include "../core/logger.h"
+#include "../render/flame_light.h"
+#include "../render/gl/gl_includes.h"
+#include "../render/gl/mat4.h"
+#include "../render/gl/matrix_stack.h"
+#include "../render/lighting.h"
+#include "../render/shadow_maps.h"
+#include "../render/sky.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <filesystem>
+#include <format>
+#include <limits>
+#include <numbers>
+#include <print>
+#include <utility>
+
+namespace {
+
+constexpr double Z_NEAR = 0.1;
+constexpr float BEHIND_MARGIN = 12.f; // metres: a model this far behind the eye's plane still reaches into the view
+// Metres from the party a model or the ground casts the shadows from (plan realistic-shadows): past the sun's last
+// cascade (SunShadow::SPLITS) and its reach.
+constexpr float CAST_RANGE = 160.f;
+constexpr float MAP_LIGHT_SHADOW = 1.f; // how dark the shadows from an indoor map's own lights are (LightDef::shadow)
+constexpr float VIEW_FOV_DEG = 70.f; // the view's height
+
+// The fire of each flame kind (its light: render/flame_light.h).
+const FireStyle& fireOf(FlameKind kind) {
+	return kind == FlameKind::Brazier ? Fire::BRAZIER : kind == FlameKind::Lamp ? Fire::OIL_LAMP : Fire::TORCH;
+}
+
+// Loads media/models/<dir>/<model>.md3 with media/textures/<dir>/<texture>.png once per pair. Null, with the error
+// added, without the model file.
+Shared* loadShared(
+	std::map<std::string, std::unique_ptr<Shared>>& cache,
+	const std::string& dir,
+	const std::string& model,
+	const std::string& texture,
+	std::vector<std::string>& errors
+) {
+	const std::string key = dir + "/" + model + "/" + texture;
+	if (auto it = cache.find(key); it != cache.end())
+		return it->second.get();
+	const std::string path = MEDIA_DIR "models/" + dir + "/" + model + ".md3";
+	auto shared = std::make_unique<Shared>();
+	shared->model = std::make_unique<AnimatedModel>();
+	if (!std::filesystem::exists(path) || shared->model->Load(path.c_str()) == 0) {
+		errors.push_back("no model " + path);
+		cache[key] = nullptr;
+		return nullptr;
+	}
+	shared->texture.LoadPNG((MEDIA_DIR "textures/" + dir + "/" + texture + ".png").c_str());
+	shared->model->BindTexture(shared->texture.ID());
+	if (dir == "monsters")
+		shared->model->Centrify();
+	shared->model->Compile();
+	cache[key] = std::move(shared);
+	return cache[key].get();
+}
+
+// What a placed thing blocks (plan object-collision): its row's box, else the box round its model's frame 0 at its
+// scale; none for a row with `box none`. The monsters' are the fight's (fight.h).
+void addObstacle(std::vector<Obstacle>& obstacles, const BoxColumn& column, const Standing& s) {
+	if (!column.solid)
+		return;
+	for (const CollisionBox& box : column.boxes)
+		obstacles.push_back({box, s.x, s.y, s.z, s.yawDeg, true, true});
+	if (column.boxes.empty()) {
+		const AnimatedModel& model = *s.shared->model;
+		const XZBox foot = model.Footprint(0);
+		const CollisionBox box =
+			boxOfExtents(foot.minX, foot.maxX, foot.minZ, foot.maxZ, model.YRange(0).second, s.scale);
+		obstacles.push_back({box, s.x, s.y, s.z, s.yawDeg, true, true});
+	}
+}
+
+// The region's decor on its ground, as their table rows draw them (plan data-tables); its monsters are the fight's
+// (plan monster-combat, fight.h).
+std::vector<Standing> placeOutdoors(
+	Outdoors& outdoors,
+	const Tables& tables,
+	std::map<std::string, std::unique_ptr<Shared>>& cache,
+	std::vector<Flame>& flames,
+	std::vector<std::string>& errors,
+	LoadingScreen* loading
+) {
+	const Region& region = outdoors.region;
+	std::vector<Standing> all;
+	for (const PlacedDecor& d : region.text.decor) {
+		const DecorRow& row = *tables.decorRow(d.id); // loadRegion checked the id
+		const float y = region.heightAt(d.x, d.z);
+		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors)) {
+			all.push_back({s, d.x, y, d.z, d.yawDeg});
+			addObstacle(outdoors.obstacles, row.box, all.back());
+		}
+		if (const std::optional<Flame> f = flameOf(row, d.x, y, d.z, d.yawDeg, d.line))
+			flames.push_back(*f);
+		if (loading != nullptr)
+			loading->step();
+	}
+	return all;
+}
+
+// The indoor map's decor where its lines put them, and their flames (plan map-indoor).
+std::vector<Standing> placeIndoors(
+	Indoors& indoors,
+	const Tables& tables,
+	std::map<std::string, std::unique_ptr<Shared>>& cache,
+	std::vector<Flame>& flames,
+	std::vector<std::string>& errors,
+	LoadingScreen* loading
+) {
+	const IndoorMap& map = indoors.map;
+	std::vector<Standing> all;
+	for (const IndoorDecor& d : map.decor) {
+		const DecorRow& row = *tables.decorRow(d.id); // loadIndoor checked the id
+		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors)) {
+			all.push_back({s, d.x, d.y, d.z, d.yawDeg});
+			addObstacle(indoors.obstacles, row.box, all.back());
+		}
+		if (const std::optional<Flame> f = flameOf(row, d.x, d.y, d.z, d.yawDeg, d.line))
+			flames.push_back(*f);
+		if (loading != nullptr)
+			loading->step();
+	}
+	return all;
+}
+
+// The flames' lights, a little above and in front of each.
+void addFlameLights(const std::vector<Flame>& flames) {
+	for (const Flame& f : flames)
+		Lighting::add(f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed);
+}
+
+// The day's light (plan outdoor-lighting): the sun, the sky's ambient, the haze into the horizon; the flames' lights.
+// Lighting::commit is the caller's, after the shadows' casters.
+void lightOutdoors(const Daylight& day, const std::vector<Flame>& flames) {
+	Lighting::Atmosphere air;
+	for (size_t i = 0; i < 3; i++) {
+		air.ambient[i] = day.ambient[i];
+		air.fog[i] = day.horizon[i];
+		air.sunDir[i] = day.sunDir[i];
+		air.sun[i] = day.sun[i];
+	}
+	air.fogDensity = day.fogDensity;
+	air.fogStart = day.fogStart;
+	Lighting::setAtmosphere(air);
+	Lighting::begin();
+	addFlameLights(flames);
+}
+
+// The map's ambient, its lights and its flames', the nearest to the eye first (Lighting keeps MAX_LIGHTS of them).
+// Lighting::commit is the caller's, after the shadows' casters.
+void lightIndoors(const IndoorMap& map, const std::vector<Flame>& flames, const Body& body, float eye) {
+	Lighting::Atmosphere air;
+	air.ambient[0] = air.ambient[1] = air.ambient[2] = map.ambient;
+	Lighting::setAtmosphere(air);
+	Lighting::begin();
+	struct Source {
+		float x, y, z;
+		Lighting::LightDef def;
+		std::uint32_t seed;
+	};
+	std::vector<Source> near;
+	near.reserve(map.lights.size() + flames.size());
+	for (const IndoorLight& l : map.lights)
+		near.push_back(
+			{l.x, l.y, l.z, {l.r, l.g, l.b, l.radius, l.flicker, MAP_LIGHT_SHADOW}, static_cast<std::uint32_t>(l.line)}
+		);
+	for (const Flame& f : flames)
+		near.push_back({f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed});
+	auto distance2 = [&](const Source& l) {
+		const float dx = l.x - body.x, dy = l.y - eye, dz = l.z - body.z;
+		return dx * dx + dy * dy + dz * dz;
+	};
+	std::ranges::sort(near, {}, distance2);
+	for (const Source& l : near)
+		Lighting::add(l.x, l.y, l.z, l.def, l.seed);
+}
+
+// The shadows' casters (plan realistic-shadows): the models and the monsters within CAST_RANGE of the party, behind
+// it too (a low sun throws their shadows ahead), and outdoors the ground; recorded, not drawn.
+void CaptureCasters(
+	const std::vector<Standing>& standing,
+	const Fight& fight,
+	const Villagers& villagers,
+	const TerrainView* ground,
+	const Body& body
+) {
+	ShadowMaps::beginCapture();
+	for (const Standing& s : standing) {
+		if (std::hypot(s.x - body.x, s.z - body.z) > CAST_RANGE)
+			continue;
+		gMv.push();
+		gMv.translate(s.x, s.y, s.z);
+		gMv.rotate(s.yawDeg, 0.f, 1.f, 0.f);
+		gMv.scale(s.scale, s.scale, s.scale);
+		s.shared->model->Show(s.playback);
+		gMv.pop();
+	}
+	fight.castShadows(body.x, body.z, CAST_RANGE);
+	villagers.castShadows(body.x, body.z, CAST_RANGE);
+	if (ground != nullptr)
+		ground->castShadows(body.x, body.z, CAST_RANGE);
+	ShadowMaps::endCapture();
+}
+
+} // namespace
+
+void DrawScene(
+	World& world,
+	const Camera& cam,
+	std::vector<Standing>& standing,
+	const std::vector<Flame>& flames,
+	Fight& fight,
+	Villagers& villagers,
+	const Daylight& day,
+	int width,
+	int height
+) {
+	glViewport(0, 0, width, height);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	gProj.load(
+		Mat4::perspective(
+			static_cast<double>(VIEW_FOV_DEG),
+			static_cast<double>(width) / static_cast<double>(height),
+			Z_NEAR,
+			Z_FAR
+		)
+	);
+	gMv.loadIdentity();
+	gMv.rotate(-cam.pitchDeg, 1.f, 0.f, 0.f);
+	gMv.rotate(-cam.yawDeg, 0.f, 1.f, 0.f);
+	const float eye = cam.eye();
+	gMv.translate(-cam.body.x, -eye, -cam.body.z);
+
+	auto* outdoors = std::get_if<Outdoors>(&world);
+	if (auto* indoors = std::get_if<Indoors>(&world)) {
+		lightIndoors(indoors->map, flames, cam.body, eye);
+		CaptureCasters(standing, fight, villagers, nullptr, cam.body);
+		Lighting::commit();
+		indoors->view->draw();
+	} else if (outdoors != nullptr) {
+		Sky::draw(day, cam.body.x, eye, cam.body.z);
+		lightOutdoors(day, flames);
+		CaptureCasters(standing, fight, villagers, outdoors->view.get(), cam.body);
+		Lighting::commit();
+		outdoors->view->draw();
+	}
+	Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
+	// Behind the eye's plane by more than the largest model's reach: not drawn (plan village-map: the forest's many
+	// trees). Animations still advance.
+	const float yaw = cam.yawDeg * std::numbers::pi_v<float> / 180.f;
+	const float aheadX = -std::sin(yaw), aheadZ = -std::cos(yaw);
+	for (Standing& s : standing) {
+		if ((s.x - cam.body.x) * aheadX + (s.z - cam.body.z) * aheadZ < -BEHIND_MARGIN) {
+			s.shared->model->Advance(s.playback);
+			continue;
+		}
+		gMv.push();
+		gMv.translate(s.x, s.y, s.z);
+		gMv.rotate(s.yawDeg, 0.f, 1.f, 0.f);
+		gMv.scale(s.scale, s.scale, s.scale);
+		s.shared->model->Advance(s.playback);
+		s.shared->model->Show(s.playback);
+		gMv.pop();
+	}
+	fight.draw(cam.body.x, cam.body.z, aheadX, aheadZ);
+	villagers.draw(cam.body.x, cam.body.z, aheadX, aheadZ);
+	if (outdoors != nullptr)
+		outdoors->view->drawWater();
+	for (const Flame& f : flames) // after everything opaque: the sprites do not write depth
+		Fire::draw(fireOf(f.kind), f.x, f.y, f.z, f.seed);
+	Lighting::end();
+}
+
+// The ray from the eye through the view's point (ndcX, ndcY), each -1 to 1 (plan monster-combat: a click on a monster).
+ViewRay RayThrough(const Camera& cam, float ndcX, float ndcY, float aspect) {
+	const float half = std::tan(VIEW_FOV_DEG / 2.f * std::numbers::pi_v<float> / 180.f);
+	const float cx = ndcX * half * aspect, cy = ndcY * half, cz = -1.f;
+	const float p = cam.pitchDeg * std::numbers::pi_v<float> / 180.f;
+	const float y = cam.yawDeg * std::numbers::pi_v<float> / 180.f;
+	const float py = cy * std::cos(p) - cz * std::sin(p), pz = cy * std::sin(p) + cz * std::cos(p); // the pitch
+	const float dx = cx * std::cos(y) + pz * std::sin(y), dz = -cx * std::sin(y) + pz * std::cos(y); // the yaw
+	const float len = std::sqrt(dx * dx + py * py + dz * dz);
+	return {cam.body.x, cam.eye(), cam.body.z, dx / len, py / len, dz / len};
+}
+
+// Where the party starts outdoors: --at and --yaw, else the region's start line, else its middle; on the ground (in
+// deep water too: it walks out).
+Camera StartOutdoors(const Outdoors& outdoors, const Options& o) {
+	const Region& region = outdoors.region;
+	Camera cam;
+	const std::optional<RegionStart>& start = region.text.start;
+	float x = o.atX.value_or(start ? start->x : region.sizeX() / 2.f);
+	float z = o.atZ.value_or(start ? start->z : region.sizeZ() / 2.f);
+	outdoors.ground->pushOut(x, z, 0.f, 0.f);
+	cam.body.x = x;
+	cam.body.z = z;
+	cam.body.feet = region.heightAt(x, z);
+	cam.yawDeg = o.yawDeg.value_or(start ? start->yawDeg : 0.f);
+	return cam;
+}
+
+// Indoors: --at on the highest floor there, else the entrance (--entrance or the first) on the floor under it. None
+// (with the error printed) for an unknown entrance or a point in no sector.
+std::optional<Camera> StartIndoors(const Indoors& indoors, const Options& o) {
+	const IndoorMap& map = indoors.map;
+	const Entrance* entrance = o.entrance.empty() ? &map.entrances.front() : map.entrance(o.entrance);
+	if (entrance == nullptr) {
+		std::println(stderr, "No entrance '{}' in {}", o.entrance, o.map);
+		return std::nullopt;
+	}
+	const float x = o.atX.value_or(entrance->x), z = o.atZ.value_or(entrance->z);
+	float feet = entrance->y;
+	if (o.atX) { // the highest floor there (a huge `feet` would leave no headroom over any)
+		feet = std::numeric_limits<float>::lowest();
+		for (const Sector& s : map.sectors)
+			if (s.contains(x, z))
+				feet = std::max(feet, s.floorAt(x, z));
+	}
+	const std::optional<Body> body = placeBody(*indoors.ground, x, z, feet);
+	if (!body) {
+		std::println(stderr, "--at {} {}: no floor with room for the party there", x, z);
+		return std::nullopt;
+	}
+	Camera cam;
+	cam.body = *body;
+	cam.yawDeg = o.yawDeg.value_or(entrance->yawDeg);
+	return cam;
+}
+
+// Loads the map in `dir`: an indoor map or a region, with its ground (made where the world stays: it holds the map by
+// reference). Null, with the errors, on any.
+std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, std::vector<std::string>& errors) {
+	if (std::filesystem::exists(dir + "/indoor.map")) {
+		std::optional<IndoorMap> map = loadIndoor(dir, tables, errors);
+		if (!map)
+			return nullptr;
+		auto world = std::make_unique<World>(Indoors{std::move(*map), nullptr, nullptr});
+		auto* indoors = std::get_if<Indoors>(world.get());
+		indoors->ground = std::make_unique<IndoorGround>(indoors->map);
+		indoors->movers = std::make_unique<MapMovers>(indoors->map);
+		return world;
+	}
+	std::optional<Region> region = loadRegion(dir, tables, errors);
+	if (!region)
+		return nullptr;
+	auto world = std::make_unique<World>(Outdoors{std::move(*region), nullptr, nullptr});
+	auto* outdoors = std::get_if<Outdoors>(world.get());
+	outdoors->ground = std::make_unique<OutdoorGround>(outdoors->region);
+	return world;
+}
+
+// The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
+int ShowWorldSteps(const World& world) {
+	if (const auto* indoors = std::get_if<Indoors>(&world))
+		return 1 + static_cast<int>(indoors->map.decor.size());
+	const auto* outdoors = std::get_if<Outdoors>(&world);
+	return outdoors != nullptr ? 1 + static_cast<int>(outdoors->region.text.decor.size()) : 0;
+}
+
+// `loading` (plan loading-screen, may be null) steps once per ShowWorldSteps.
+Scene ShowWorld(
+	World& world,
+	const Tables& tables,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors,
+	LoadingScreen* loading
+) {
+	Scene scene;
+	if (auto* indoors = std::get_if<Indoors>(&world)) {
+		{
+			const LoadPhase phase("build the view");
+			indoors->view = std::make_unique<IndoorView>();
+			indoors->view->build(indoors->map, tables);
+		}
+		if (loading != nullptr)
+			loading->step();
+		{
+			const LoadPhase phase("place decor");
+			scene.standing = placeIndoors(*indoors, tables, models, scene.flames, errors, loading);
+		}
+		for (const IndoorDecor& d : indoors->map.decor)
+			scene.minimap.decor.push_back({d.x, d.z});
+		scene.doors = doorSpots(indoors->map);
+	} else if (auto* outdoors = std::get_if<Outdoors>(&world)) {
+		{
+			const LoadPhase phase("build the view");
+			outdoors->view = std::make_unique<TerrainView>();
+			outdoors->view->build(outdoors->region);
+		}
+		if (loading != nullptr)
+			loading->step();
+		{
+			const LoadPhase phase("place decor");
+			scene.standing = placeOutdoors(*outdoors, tables, models, scene.flames, errors, loading);
+		}
+		for (const PlacedDecor& d : outdoors->region.text.decor)
+			scene.minimap.decor.push_back({d.x, d.z});
+		scene.doors = doorSpots(outdoors->region);
+	}
+	return scene;
+}
+
+// The door in reach used (plan map-links): its building's screen opens, or the trip to its map comes back.
+std::optional<Trip>
+UseDoor(const World& world, const Scene& scene, const Camera& cam, const std::string& mapDir, LinkScreens& screens) {
+	const int i = doorInReach(scene.doors, cam.body, cam.yawDeg);
+	if (i < 0)
+		return std::nullopt;
+	const auto at = static_cast<size_t>(i);
+	if (const auto* indoors = std::get_if<Indoors>(&world)) {
+		const IndoorDoor& door = indoors->map.doors[at];
+		if (!door.screen.empty())
+			screens.openBuilding(door.screen);
+		return tripThrough(door, mapName(mapDir));
+	}
+	const auto* outdoors = std::get_if<Outdoors>(&world);
+	if (outdoors == nullptr)
+		return std::nullopt;
+	const RegionDoor& door = outdoors->region.text.doors[at];
+	if (!door.screen.empty())
+		screens.openBuilding(door.screen);
+	return tripThrough(door);
+}
+
+// The use key where no door to a map or building is in reach (plan map-movers): a switch or a mover, the locked one's
+// message.
+void UseMover(Indoors& indoors, const Tables& tables, const Party& party, const Camera& cam) {
+	const Triggered t = indoors.movers->use(cam.body, cam.yawDeg, [&](std::string_view item) {
+		return carries(party, item);
+	});
+	const ItemRow* key = t.key.empty() ? nullptr : tables.item(t.key);
+	if (key == nullptr)
+		return;
+	if (t.result == Triggered::Result::Locked)
+		ui::message(std::format("Locked: it takes the {}", key->name));
+	else if (t.result == Triggered::Result::Moved && t.opening)
+		ui::message(std::format("The {} opens it", key->name));
+}
+
+// What a door in reach says on the message line.
+std::string DoorHint(const World& world, int door) {
+	const auto at = static_cast<size_t>(door);
+	std::string screen, map;
+	bool exit = false;
+	if (const auto* indoors = std::get_if<Indoors>(&world)) {
+		const IndoorDoor& d = indoors->map.doors[at];
+		screen = d.screen;
+		map = d.map;
+		exit = d.exit;
+	} else if (const auto* outdoors = std::get_if<Outdoors>(&world)) {
+		const RegionDoor& d = outdoors->region.text.doors[at];
+		screen = d.screen;
+		map = d.map;
+	}
+	return std::format("{}: Space to {}", displayName(screen.empty() ? map : screen), exit ? "go out" : "enter");
+}
+
+// The trip taken (plan map-links): its map loaded beside `mapDir` and shown, the party at its arrival on the walkable
+// ground nearest it. False, with the errors, when the map does not load or has no such arrival: the party stays.
+bool TakeTrip(
+	const GlWindow& window,
+	bool& quit,
+	const Trip& trip,
+	const Tables& tables,
+	std::string& mapDir,
+	std::unique_ptr<World>& world,
+	Scene& scene,
+	Camera& cam,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors
+) {
+	const std::string dir = siblingMap(mapDir, trip.map);
+	// The loading screen (plan loading-screen) from the trip's start; a quit request ends the game after it.
+	LoadingScreen loading(window, displayName(trip.map), 0);
+	loading.draw();
+	const LoadPhase tripTotal("trip total");
+	std::unique_ptr<World> next;
+	{
+		const LoadPhase phase("LoadWorld");
+		next = LoadWorld(tables, dir, errors);
+	}
+	if (!next)
+		return false;
+	loading.setTotal(ShowWorldSteps(*next));
+	Scene shown = ShowWorld(*next, tables, models, errors, &loading);
+	quit = loading.quit();
+	std::string error;
+	std::optional<ArrivalSpot> spot;
+	std::optional<Body> body;
+	if (auto* indoors = std::get_if<Indoors>(next.get())) {
+		spot = arrivalIn(indoors->map, trip, error);
+		const ObstacleGround ground(*indoors->ground, indoors->obstacles);
+		if (spot)
+			body = standNear(ground, nullptr, spot->x, spot->z, spot->feet);
+	} else if (auto* outdoors = std::get_if<Outdoors>(next.get())) {
+		spot = arrivalIn(outdoors->region, trip, error);
+		const ObstacleGround ground(*outdoors->ground, outdoors->obstacles);
+		if (spot)
+			body = standNear(ground, &outdoors->region, spot->x, spot->z, spot->feet);
+	}
+	if (spot && !body)
+		error = std::format("{}: no walkable ground near {:.1f} {:.1f}", dir, spot->x, spot->z);
+	if (!spot || !body || !errors.empty()) {
+		if (!error.empty())
+			errors.push_back(error);
+		return false;
+	}
+	scene = std::move(shown);
+	world = std::move(next);
+	mapDir = dir;
+	cam.body = *body;
+	cam.yawDeg = spot->yawDeg;
+	cam.eyeLag = 0.f;
+	return true;
+}

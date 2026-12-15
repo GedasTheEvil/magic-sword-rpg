@@ -1,0 +1,147 @@
+#ifndef WORLD_SCENE_H
+#define WORLD_SCENE_H
+
+// The map the party is on, as the game shows it (plan architecture-game-state, step 1: out of main.cpp): an outdoor
+// region or an indoor map with its ground and views, its placed models and flames, the lights and the 3D frame, the
+// party's start on it, its doors and the trip to another map (plan map-links).
+
+#include "indoor_view.h"
+#include "link_screens.h"
+#include "loading_view.h"
+#include "options.h"
+#include "party_hud.h"
+#include "terrain_view.h"
+#include "../render/animated_model.h"
+#include "../render/fire.h"
+#include "../render/textures.h"
+#include "../rules/character.h"
+#include "../world/collision.h"
+#include "../world/daylight.h"
+#include "../world/flames.h"
+#include "../world/indoor.h"
+#include "../world/links.h"
+#include "../world/movement.h"
+#include "../world/movers.h"
+#include "../world/region.h"
+#include "../world/tables.h"
+#include "fight.h"
+#include "villagers.h"
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <variant>
+#include <vector>
+
+class GlWindow;
+
+constexpr double Z_FAR = 1000.0;
+
+// The party (its body, src/world/movement.h) and where it looks.
+struct Camera {
+	Body body;
+	float yawDeg = 0.f; // 0: looking north (-z), anticlockwise from above
+	float pitchDeg = 0.f;
+	float eyeLag = 0.f; // below 0 after a step up: the eye follows the feet smoothly
+	bool freeLook = false; // the mouse turns the view; otherwise it is a pointer
+
+	[[nodiscard]] float eye() const { return body.eye() + eyeLag; }
+};
+
+// A model file with one texture, loaded once and drawn wherever it stands.
+struct Shared {
+	std::unique_ptr<AnimatedModel> model;
+	Texture texture;
+};
+
+// One placed model or monster: which one, where, its own animation playback.
+struct Standing {
+	Shared* shared = nullptr;
+	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
+	float scale = 1.f; // a monster's size (its model is unit size); a decor model is in metres
+	AnimPlayback playback{};
+};
+
+// The map --map loaded, with its drawn ground (null until the GL context is up).
+struct Outdoors {
+	Region region;
+	std::unique_ptr<TerrainView> view;
+	std::unique_ptr<OutdoorGround> ground; // over region: made once the world stands where it stays
+	std::vector<Obstacle> obstacles; // the boxes of its decor (plan object-collision)
+	std::vector<Obstacle> withMonsters; // and its living monsters' this frame (plan monster-combat): the party's
+};
+struct Indoors {
+	IndoorMap map;
+	std::unique_ptr<IndoorView> view;
+	std::unique_ptr<IndoorGround> ground;
+	std::vector<Obstacle> obstacles;
+	std::unique_ptr<MapMovers> movers; // its doors and lifts (plan map-movers), moving map's sectors
+};
+using World = std::variant<Outdoors, Indoors>;
+
+// What shows of a world (with the GL context): its views, its placed models and flames, the minimap's dots.
+struct Scene {
+	std::vector<Standing> standing;
+	std::vector<Flame> flames;
+	MinimapView minimap;
+	std::vector<DoorSpot> doors; // where its doors are used (plan map-links)
+};
+
+// The 3D frame: the sky or the map's lights, the shadows, the map, its models, monsters, villagers, water and flames.
+void DrawScene(
+	World& world,
+	const Camera& cam,
+	std::vector<Standing>& standing,
+	const std::vector<Flame>& flames,
+	Fight& fight,
+	Villagers& villagers,
+	const Daylight& day,
+	int width,
+	int height
+);
+// The ray from the eye through the view's point (ndcX, ndcY), each -1 to 1 (plan monster-combat: a click on a monster).
+ViewRay RayThrough(const Camera& cam, float ndcX, float ndcY, float aspect);
+
+// Where the party starts outdoors: --at and --yaw, else the region's start line, else its middle; on the ground (in
+// deep water too: it walks out).
+Camera StartOutdoors(const Outdoors& outdoors, const Options& o);
+// Indoors: --at on the highest floor there, else the entrance (--entrance or the first) on the floor under it. None
+// (with the error printed) for an unknown entrance or a point in no sector.
+std::optional<Camera> StartIndoors(const Indoors& indoors, const Options& o);
+// Loads the map in `dir`: an indoor map or a region, with its ground (made where the world stays: it holds the map by
+// reference). Null, with the errors, on any.
+std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, std::vector<std::string>& errors);
+// The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
+int ShowWorldSteps(const World& world);
+// `loading` (plan loading-screen, may be null) steps once per ShowWorldSteps.
+Scene ShowWorld(
+	World& world,
+	const Tables& tables,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors,
+	LoadingScreen* loading
+);
+// The door in reach used (plan map-links): its building's screen opens, or the trip to its map comes back.
+std::optional<Trip>
+UseDoor(const World& world, const Scene& scene, const Camera& cam, const std::string& mapDir, LinkScreens& screens);
+// The use key where no door to a map or building is in reach (plan map-movers): a switch or a mover, the locked one's
+// message.
+void UseMover(Indoors& indoors, const Tables& tables, const Party& party, const Camera& cam);
+// What a door in reach says on the message line.
+std::string DoorHint(const World& world, int door);
+// The trip taken (plan map-links): its map loaded beside `mapDir` and shown, the party at its arrival on the walkable
+// ground nearest it. False, with the errors, when the map does not load or has no such arrival: the party stays.
+bool TakeTrip(
+	const GlWindow& window,
+	bool& quit,
+	const Trip& trip,
+	const Tables& tables,
+	std::string& mapDir,
+	std::unique_ptr<World>& world,
+	Scene& scene,
+	Camera& cam,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors
+);
+
+#endif

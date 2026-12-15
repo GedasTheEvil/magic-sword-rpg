@@ -156,7 +156,7 @@ Shaders are GLSL 330 core with explicit attribute locations (`layout(location = 
 and their matrices as uniforms.
 
 The world (plan `gl-core-world` in dungeon-crawl) draws on the core path: the frame sets `gProj` and `gMv`
-(`DrawScene` in `src/game/main.cpp`), the HUD after it sets its canvas. Nothing calls legacy GL.
+(`DrawScene` in `src/game/world_scene.cpp`), the HUD after it sets its canvas. Nothing calls legacy GL.
 
 * The world shader (`Lighting::use`, `render/lighting.cpp`) is the lighting shader in GLSL 330 core: the frame's
   lights and fog, the toggles (`setEmissive`, `setMetalMask`, `setBlend`), the alpha test of a `Style` of kind
