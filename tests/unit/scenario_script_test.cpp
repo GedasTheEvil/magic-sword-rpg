@@ -35,6 +35,14 @@ std::string bad(const std::string& text) {
 
 } // namespace
 
+TEST_CASE("Scenario script: quest ID, a setup line (plan village-quests)") {
+	const script::Script s = good("quest bat_cave\nwait 1\n");
+	REQUIRE(s.commands.size() == 2);
+	CHECK(s.commands[0].cmd == Cmd::Quest);
+	CHECK(s.commands[0].word == "bat_cave");
+	CHECK(s.setupEnd == 1);
+}
+
 TEST_CASE("Scenario script: an example of every command, the setup before the run") {
 	const script::Script s = good(
 		"# a comment line\n"

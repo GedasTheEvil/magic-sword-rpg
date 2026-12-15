@@ -357,6 +357,18 @@ int FightState::corpseInReach(const FightParty& p) const {
 	return best;
 }
 
+bool FightState::cleared(const std::vector<std::string>& ids) const {
+	bool any = false;
+	for (const Monster& m : monsters_.all) {
+		if (m.key >= VILLAGER_KEY || (!ids.empty() && !std::ranges::contains(ids, m.row->id)))
+			continue;
+		if (m.alive())
+			return false;
+		any = true;
+	}
+	return any;
+}
+
 bool FightState::isCorpse(int i) const { return monsters_.all[static_cast<size_t>(i)].corpse(); }
 
 void FightState::loot(const FightParty& p, int i) {

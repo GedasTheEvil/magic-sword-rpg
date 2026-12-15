@@ -5,8 +5,8 @@ after writing or changing a map. An outdoor region (region.map) or an indoor map
 
 Draws the surfaces in their kind's colour, shaded by the heights (light from the north-west), contour lines every
 CONTOUR_METRES (darker every fifth), the water over the ground below its height, and the marks: decor (green dots),
-monsters (red, the group's radius as a ring, labelled with name and count), doors (blue squares, labelled with the
-target), the start (a white arrow), the edges' neighbours (written at the side). North is up. Default output:
+monsters (red, the group's radius as a ring, labelled with name and count), forage spots (plan foraging: a yellow dot
+each, the line labelled with its item), doors (blue squares, labelled with the target), the start (a white arrow), the edges' neighbours (written at the side). North is up. Default output:
 tmp/map-<name>.png, N = 4 pixels a cell (2 m).
 
 Indoors: the sectors filled by their floor height (dark blue low, yellow high; the scale in a corner), the higher
@@ -63,14 +63,15 @@ BOX_COLOURS = {"step": (60, 220, 240), "jump": (250, 220, 40), "block": (240, 50
 
 def parse(text):
     """The lines render needs, as a dict; unknown or broken lines are skipped."""
-    out = {"legend": {}, "decor": [], "monsters": [], "doors": [], "edges": {}, "water": None, "start": None}
+    out = {"legend": {}, "decor": [], "monsters": [], "forage": [], "doors": [], "edges": {}, "water": None,
+           "start": None}
     for number, raw in enumerate(text.splitlines(), 1):
         w = raw.split("#", 1)[0].split()
         if not w:
             continue
         try:
             k = w[0]
-            opts = dict(zip(w[4::2], w[5::2])) if k in ("decor", "monster") else {}
+            opts = dict(zip(w[4::2], w[5::2])) if k in ("decor", "monster", "forage") else {}
             if k == "heights":
                 out["heights"] = (w[1], float(w[3]), float(w[5]))
             elif k == "surfaces":
@@ -88,11 +89,22 @@ def parse(text):
             elif k == "monster":
                 out["monsters"].append((w[1], float(w[2]), float(w[3]), int(opts.get("count", 1)),
                                         float(opts.get("radius", 0)), number))
+            elif k == "forage":
+                out["forage"].append((w[1], float(w[2]), float(w[3]), int(opts.get("count", 1)),
+                                      float(opts.get("radius", 0))))
             elif k == "door":
                 out["doors"].append((float(w[1]), float(w[2]), " ".join(w[3:])))
         except (IndexError, ValueError):
             continue
     return out
+
+
+def forage_spread(x, z, count, radius):
+    """A forage line's spots (forageSpread in src/world/region.cpp): a monster group's spiral."""
+    if count == 1:
+        return [(x, z)]
+    return [(x + radius * math.sqrt((i + 0.5) / count) * math.cos(GOLDEN_ANGLE * i),
+             z + radius * math.sqrt((i + 0.5) / count) * math.sin(GOLDEN_ANGLE * i)) for i in range(count)]
 
 
 def load(region_dir):
@@ -255,6 +267,11 @@ def render(region_dir, px=4, labels=True, boxes=False):
         r = max(3, px)
         d.ellipse([x * m - r, z * m - r, x * m + r, z * m + r], fill=(210, 40, 30), outline=(255, 255, 255))
         label(x * m + r + 2, z * m - r, name + (f" x{count}" if count > 1 else ""), (255, 200, 190))
+    for name, x, z, count, radius in info["forage"]:
+        r = max(2.0, px * 0.7)
+        for sx, sz in forage_spread(x, z, count, radius):
+            d.ellipse([sx * m - r, sz * m - r, sx * m + r, sz * m + r], fill=(250, 220, 40), outline=(60, 40, 0))
+        label(x * m + radius * m + r + 2, z * m - r, name + (f" x{count}" if count > 1 else ""), (255, 240, 150))
     for x, z, target in info["doors"]:
         r = max(3, px)
         d.rectangle([x * m - r, z * m - r, x * m + r, z * m + r], fill=(40, 80, 220), outline=(255, 255, 255))

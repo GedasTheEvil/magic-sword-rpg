@@ -152,6 +152,16 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.hostile);
 	case Field::Walkers:
 		return static_cast<float>(v.walkers);
+	case Field::Plants:
+		return static_cast<float>(v.game->forage.left());
+	case Field::Quests:
+		return static_cast<float>(std::ranges::count_if(v.game->party.quests, [](const auto& q) {
+			return q.second.given && !q.second.done;
+		}));
+	case Field::QuestsDone:
+		return static_cast<float>(std::ranges::count_if(v.game->party.quests, [](const auto& q) {
+			return q.second.done;
+		}));
 	case Field::Clock:
 		return static_cast<float>(v.game->time.minuteOfDay());
 	case Field::Day:
@@ -422,7 +432,7 @@ void foldSetup() {
 		case Cmd::Date:
 			s.startDate = std::array<int, 3>{c.date[0], c.date[1], c.date[2]};
 			break;
-		default: // give, wear: giveItems; award, know, gold, food: grantAwards
+		default: // give, wear: giveItems; award, know, quest, gold, food: grantAwards
 			break;
 		}
 	}
@@ -529,6 +539,14 @@ void grantAwards(const PartyTables& tables, Party& party, std::vector<std::strin
 				);
 			else
 				grant(tables, party, 0, c.word);
+		}
+		if (c.cmd == Cmd::Quest) { // plan village-quests: given
+			if (tables.quest(c.word) == nullptr)
+				errors.push_back(
+					std::format("{} line {}: {}: no quest '{}' in quests.tsv", gRun.path, c.line, c.text, c.word)
+				);
+			else
+				party.quests[c.word].given = true;
 		}
 		if (c.cmd != Cmd::Award)
 			continue;

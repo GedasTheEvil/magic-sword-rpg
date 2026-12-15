@@ -253,6 +253,21 @@ TEST_CASE("map check: a walker's place and path points on the plateau are out of
 	CHECK(r.errors.size() == 1);
 }
 
+TEST_CASE(
+	"map check: a forage spot on the plateau is out of reach; one beside it is picked from below (plan foraging)"
+) {
+	const auto plateau = [](int i, int j) { return i >= 21 && i <= 27 && j >= 21 && j <= 27 ? 6.f : 1.f; };
+	const CheckedMap map = regionOf(
+		"isle",
+		"start 10 10\nforage chanterelle 12 12 count 3 radius 2\nforage bilberry 48 48\n",
+		plateau
+	);
+	const MapReport r = checkMap(map, [](const std::string&) { return nullptr; });
+	show(r);
+	CHECK(has(r.errors, "maps/isle/region.map:8: forage bilberry at 48,48 is out of reach"));
+	CHECK(r.errors.size() == 1);
+}
+
 TEST_CASE("map check: region edges and doors lead back, or are errors") {
 	std::map<std::string, CheckedMap> maps;
 	maps.emplace("a", regionOf("a", "start 10 10\nedge north b 1\nedge south c 1\n", FLAT));

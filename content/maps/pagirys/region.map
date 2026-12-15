@@ -1467,3 +1467,25 @@ monster rat 172 272 count 2 radius 2
 monster rat_giant 166 268
 monster rat 186 293 count 2 radius 2
 monster rat_giant 174 292
+
+# Forage (plan foraging; reagents.tsv's plants): chanterelles under the pines east of the river and in the north, fly
+# agarics among them; bilberries and lingonberries at the bog's edge; St John's wort and wormwood on the grass by the
+# fields west of the village; linden blossom under the lindens nearest the village. The herb woman's quest (plan
+# village-quests) asks for 5 chanterelles and 5 bilberries: there are 10 of each.
+forage chanterelle 385 236 count 4 radius 4
+forage chanterelle 362 222 count 3 radius 3
+forage chanterelle 352 126 count 3 radius 3
+forage fly_agaric 375 254 count 2 radius 2
+forage fly_agaric 402 98 count 2 radius 2
+forage bilberry 372 210 count 4 radius 4
+forage bilberry 435 205 count 3 radius 3
+forage bilberry 440 142 count 3 radius 3
+forage lingonberry 356 152 count 3 radius 3
+forage lingonberry 425 216 count 3 radius 3
+forage st_johns_wort 150 282 count 3 radius 3
+forage st_johns_wort 175 245 count 3 radius 3
+forage wormwood 110 282 count 3 radius 2.5
+forage wormwood 165 297 count 2 radius 2
+forage linden_blossom 289 333 count 2 radius 1.5
+forage linden_blossom 291.5 258.5 count 2 radius 1.5
+forage linden_blossom 243.5 217 count 2 radius 1.5

@@ -1,0 +1,5 @@
+# Foraging (plan foraging): in the forest east of the river, chanterelles under the pines, fly agarics and the bog's
+# bilberries and lingonberries a few steps north.
+map pagirys
+at 386.4 240
+face 0

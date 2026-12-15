@@ -26,6 +26,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Points, "points", "N AMOUNT", true, false},
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
 	CommandDef{Cmd::Know, "know", "ID", true, false},
+	CommandDef{Cmd::Quest, "quest", "ID", true, false},
 	CommandDef{Cmd::Gold, "gold", "N", true, false},
 	CommandDef{Cmd::Food, "food", "N", true, false},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
@@ -83,6 +84,9 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Corpses, "corpses", false, false, "the corpses on the map not yet looted"},
 	FieldDef{Field::Hostile, "hostile", false, false, "the monsters chasing or biting the party"},
 	FieldDef{Field::Walkers, "walkers", false, false, "the villagers walking the streets (plan village-walkers)"},
+	FieldDef{Field::Plants, "plants", false, false, "the forage plants on the map not yet picked (plan foraging)"},
+	FieldDef{Field::Quests, "quests", false, false, "the quests given and not done (plan village-quests)"},
+	FieldDef{Field::QuestsDone, "quests_done", false, false, "the quests done"},
 	FieldDef{Field::Npc, "npc", false, true, "the person talked to (npcs.tsv's id), `none` (plan village-npcs)"},
 	FieldDef{Field::Topic, "topic", false, true, "the topic shown (its id in the talk file), `none`"},
 	FieldDef{Field::Clock, "clock", false, false, "the clock's minutes since midnight, 0 to 1440 (plan time-of-day)"},
@@ -200,6 +204,7 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::Map:
 	case Cmd::Entrance:
 	case Cmd::Know:
+	case Cmd::Quest:
 		if (w.size() != 1)
 			return "one word";
 		c.word = w[0];

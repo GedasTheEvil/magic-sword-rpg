@@ -84,6 +84,7 @@
 #include "../rules/character_screen.h"
 #include "../rules/combat.h"
 #include "../rules/knowledge.h"
+#include "../rules/quests.h"
 #include "../world/calendar.h"
 #include "../rules/party_create.h"
 #include "../rules/portrait.h"
@@ -263,8 +264,10 @@ int main(int argc, char* argv[]) {
 	checkTableFiles(tables, TABLES_DIR, MEDIA_DIR, errors);
 	const std::optional<PartyTables> partyTables = loadPartyTables(TABLES_DIR, errors);
 	const std::map<std::string, Talk> talk = loadTalk(TALK_DIR, tables, TABLES_DIR, errors); // plan village-npcs
-	if (partyTables)
+	if (partyTables) {
 		checkTeachers(*partyTables, talk, TALK_DIR, errors); // plan knowledge
+		checkQuests(*partyTables, tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
+	}
 	if (!errors.empty() || !partyTables)
 		return printErrors(errors);
 	// The party (plan party-stats): the default one, or the creation screen's (plan party-create) once it is made.
@@ -379,7 +382,7 @@ int main(int argc, char* argv[]) {
 	auto villagers = std::make_unique<Villagers>(); // plan village-walkers
 	{
 		const LoadPhase phase("Fight::enter");
-		EnterFight(*fight, *villagers, *world, tables, game.mapDir, errors);
+		EnterFight(game, *fight, *villagers, *world, tables, errors);
 	}
 	loading->step();
 	if (loading->quit() || !errors.empty()) {
@@ -395,7 +398,7 @@ int main(int argc, char* argv[]) {
 	auto restScreen = std::make_unique<RestScreen>(); // plan calendar: its fonts too
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
 	links->setPeople(&tables, &talk);
-	links->setParty(&game.party, &*partyTables); // a teacher's lessons (plan knowledge)
+	links->setParty(&game.party, &*partyTables, &game.selected); // a teacher's lessons, the quests
 	loading->step();
 	// The game's clock (plan time-of-day): a scenario run and a shot start at the fixed day's hour unless told.
 	game.time.setClock(o.startMinute.value_or(!o.shotPath.empty() || Scenario::running() ? FAIR_MINUTE : START_MINUTE));

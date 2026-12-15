@@ -117,6 +117,7 @@ constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill"}, {"rank"},
 constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
 constexpr TsvColumn BOOK[] = {{"text", true}, {"spell"}};
 constexpr TsvColumn POTION[] = {{"effect"}, {"amount"}};
+constexpr TsvColumn REAGENT[] = {{"plant"}}; // plan foraging
 
 std::vector<TsvColumn> itemColumns(ItemKind kind) {
 	std::vector<TsvColumn> columns(std::begin(COMMON), std::end(COMMON));
@@ -144,6 +145,8 @@ std::vector<TsvColumn> itemColumns(ItemKind kind) {
 		add(POTION);
 		break;
 	case ItemKind::Reagent:
+		add(REAGENT);
+		break;
 	case ItemKind::Quest:
 	case ItemKind::Misc:
 		break;
@@ -510,6 +513,8 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 			item.text = r.id("text");
 			item.spell = r.id("spell");
 		}
+		if (kind == ItemKind::Reagent)
+			item.plant = r.id("plant");
 		if (kind == ItemKind::Potion) {
 			item.potion = static_cast<PotionEffect>(r.choice("effect", POTION_EFFECT_NAMES, 0));
 			item.potionAmount = r.integer("amount", 0, 10000, 0);
@@ -640,6 +645,10 @@ void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors) {
 				"id: '" + item.id + "' again (first in " + itemFile(first->kind) + " line " +
 					std::to_string(first->line) + ")"
 			);
+			continue;
+		}
+		if (!item.plant.empty() && tables.decorRow(item.plant) == nullptr) {
+			errors.add(item.line, "plant: '" + item.plant + "' is not in decor.tsv");
 			continue;
 		}
 		tables.items.push_back(std::move(item));

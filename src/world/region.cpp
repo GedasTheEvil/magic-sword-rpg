@@ -78,6 +78,27 @@ void readMonster(const MapLine& line, RegionText& text, MapErrors& errors) {
 		text.monsters.push_back(m);
 }
 
+// plan foraging
+void readForage(const MapLine& line, RegionText& text, MapErrors& errors) {
+	LineReader r(line, errors, "forage ITEM X Z [count N] [radius METRES]");
+	const PlacedForage f{
+		r.word(1),
+		r.number(2, "x"),
+		r.number(3, "z"),
+		r.optionInteger("count", 1),
+		r.optionNumber("radius", 0.f),
+		line.number
+	};
+	if (!r.ok())
+		return;
+	if (f.count < 1 || f.radius < 0.f)
+		errors.add(line.number, "count must be 1 or more, radius 0 or more");
+	else
+		text.forage.push_back(f);
+}
+
+constexpr float GOLDEN_ANGLE = 2.39996f; // as a monster group's spread (monsters.cpp)
+
 // A number that is all of `text`; none otherwise.
 std::optional<float> wholeNumber(const std::string& text) {
 	float value = 0.f;
@@ -185,6 +206,8 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 			readMonster(line, text, errors);
 		else if (keyword == "walker")
 			readWalker(line, text, errors);
+		else if (keyword == "forage")
+			readForage(line, text, errors);
 		else if (keyword == "door")
 			readDoor(line, text, errors);
 		else
@@ -213,6 +236,25 @@ void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& err
 		else if (row->model.empty())
 			errors.add(w.line, "'" + w.id + "' has no model in npcs.tsv: not a walker");
 	}
+	for (const PlacedForage& f : text.forage) {
+		const ItemRow* row = tables.item(f.item);
+		if (row == nullptr)
+			errors.add(f.line, "unknown item '" + f.item + "' (not in items/)");
+		else if (row->plant.empty())
+			errors.add(f.line, "'" + f.item + "' has no plant in reagents.tsv: not foraged");
+	}
+}
+
+std::vector<std::pair<float, float>> forageSpread(const PlacedForage& f) {
+	std::vector<std::pair<float, float>> out;
+	for (int i = 0; i < f.count; i++) {
+		const float r = f.count == 1
+							? 0.f
+							: f.radius * std::sqrt((static_cast<float>(i) + 0.5f) / static_cast<float>(f.count));
+		const float a = GOLDEN_ANGLE * static_cast<float>(i);
+		out.emplace_back(f.x + r * std::cos(a), f.z + r * std::sin(a));
+	}
+	return out;
 }
 
 float Region::height(int i, int j) const {
@@ -312,6 +354,8 @@ void buildRegion(
 		for (const auto& [x, z] : w.path)
 			checkInside(region, x, z, w.line, ("walker " + w.id + "'s path is").c_str(), errors);
 	}
+	for (const PlacedForage& f : text.forage)
+		checkInside(region, f.x, f.z, f.line, ("forage " + f.item + " is").c_str(), errors);
 	for (const RegionDoor& d : text.doors)
 		checkInside(region, d.x, d.z, d.line, "the door is", errors);
 }

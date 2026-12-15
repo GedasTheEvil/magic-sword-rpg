@@ -193,7 +193,7 @@ void CaptureCasters(
 ) {
 	ShadowMaps::beginCapture();
 	for (const Standing& s : standing) {
-		if (std::hypot(s.x - body.x, s.z - body.z) > CAST_RANGE)
+		if (s.hidden || std::hypot(s.x - body.x, s.z - body.z) > CAST_RANGE)
 			continue;
 		gMv.push();
 		gMv.translate(s.x, s.y, s.z);
@@ -257,6 +257,8 @@ void DrawScene(
 	const float yaw = cam.yawDeg * std::numbers::pi_v<float> / 180.f;
 	const float aheadX = -std::sin(yaw), aheadZ = -std::cos(yaw);
 	for (Standing& s : standing) {
+		if (s.hidden)
+			continue;
 		if ((s.x - cam.body.x) * aheadX + (s.z - cam.body.z) * aheadZ < -BEHIND_MARGIN) {
 			s.shared->model->Advance(s.playback);
 			continue;
@@ -356,6 +358,16 @@ std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, s
 	return world;
 }
 
+std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables) {
+	const auto* outdoors = std::get_if<Outdoors>(&world);
+	if (outdoors == nullptr)
+		return {};
+	std::vector<ForageSpot> spots = forageSpots(outdoors->region.text, tables);
+	for (ForageSpot& f : spots)
+		f.y = outdoors->region.heightAt(f.x, f.z);
+	return spots;
+}
+
 // The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
 int ShowWorldSteps(const World& world) {
 	if (const auto* indoors = std::get_if<Indoors>(&world))
@@ -403,6 +415,12 @@ Scene ShowWorld(
 		for (const PlacedDecor& d : outdoors->region.text.decor)
 			scene.minimap.decor.push_back({d.x, d.z});
 		scene.doors = doorSpots(outdoors->region);
+		for (const ForageSpot& f : ForageSpotsOf(world, tables)) { // plan foraging: drawn until picked
+			Shared* s = loadShared(models, "decor", f.plant->model, f.plant->texture, errors);
+			scene.plants.push_back(s != nullptr ? scene.standing.size() : NO_PLANT);
+			if (s != nullptr)
+				scene.standing.push_back({s, f.x, f.y, f.z, f.yawDeg});
+		}
 	}
 	return scene;
 }

@@ -264,6 +264,18 @@ void takeAway(Party& party, std::string_view item) {
 	}
 }
 
+int putInGrids(const Tables& tables, Party& party, int selected, const ItemRow& item, ItemCells cells) {
+	for (int n = 0; n < PARTY_SIZE; n++) {
+		const int member = (std::max(selected, 0) + n) % PARTY_SIZE;
+		InventoryGrid& grid = party.members[static_cast<size_t>(member)].inventory;
+		if (const auto at = grid.freeCell(cells)) {
+			grid.place(foundItem(tables, item.id), at->first, at->second, cells);
+			return member;
+		}
+	}
+	return -1;
+}
+
 // --- Equipping ---
 
 namespace {

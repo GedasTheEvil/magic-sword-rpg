@@ -1,0 +1,3 @@
+# The first quests (plan village-quests): the village's start. Žieda the herb woman (west of the yard), Vaidotas the
+# elder (north) and Eitvilas the hunter (in the tavern, north-east) each give one.
+map pagirys

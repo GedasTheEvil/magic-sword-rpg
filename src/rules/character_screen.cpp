@@ -1,4 +1,5 @@
 #include "character_screen.h"
+#include "quests.h"
 #include "awards.h"
 #include "../world/png_grid.h"
 
@@ -249,10 +250,15 @@ awardsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 	const float top = area.y + area.h;
 	p.header = {area.x, top - STAT_HEADER_H, area.w, STAT_HEADER_H};
 	p.panel = {area.x, area.y, area.w, p.header.y - STAT_GAP - area.y};
-	// Every line: a heading where the kind changes, then the rows.
+	// Every line: the quest log, then a heading where the kind changes, then the rows.
 	std::vector<AwardLine> all;
+	for (const QuestRow* q : currentQuests(tables, party)) {
+		if (all.empty())
+			all.push_back({.current = true});
+		all.push_back({.quest = q, .current = true});
+	}
 	for (const AwardRow* row : awardsOf(tables, party, member)) {
-		if (all.empty() || all.back().kind != row->kind)
+		if (all.empty() || all.back().current || all.back().kind != row->kind)
 			all.push_back({nullptr, row->kind, {}});
 		all.push_back({row, row->kind, {}});
 	}
@@ -268,6 +274,13 @@ awardsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 		y -= STAT_LINE;
 	}
 	return p;
+}
+
+const AwardLine* awardLineAt(const AwardsPageLayout& page, float x, float y) {
+	for (const AwardLine& line : page.lines)
+		if ((line.award != nullptr || line.quest != nullptr) && line.rect.contains(x, y))
+			return &line;
+	return nullptr;
 }
 
 const AwardRow* awardAt(const AwardsPageLayout& page, float x, float y) {

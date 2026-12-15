@@ -258,6 +258,7 @@ struct ItemRow {
 	std::string spell; // books: the spell a spell book teaches
 	PotionEffect potion = PotionEffect::None; // potions: what drinking it does...
 	int potionAmount = 0; // ...by how much (heal: health)
+	std::string plant; // reagents (plan foraging): the decor row a `forage` line draws where it grows; empty: none
 	int line = 0;
 };
 
@@ -400,7 +401,8 @@ std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingR
 // The months: twelve rows, January first (their ids `january` to `december`, in order).
 std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors);
 
-// Adds one kind's items to `tables`; an id another file already has is an error (one id space over the kinds).
+// Adds one kind's items to `tables`; an id another file already has is an error (one id space over the kinds). A
+// reagent's plant not in `tables.decor` is an error on its row (plan foraging).
 void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors);
 
 // Loads every table under `dir` (TABLES_DIR); its errors as `dir/items/melee.tsv:12: damage: '3x4' is not dice`.

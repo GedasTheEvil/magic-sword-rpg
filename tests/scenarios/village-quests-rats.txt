@@ -1,0 +1,51 @@
+# Plan village-quests: the elder's granary quest. Taken at his house, waiting while rats live; the nine rats killed
+# (the debug kill), its goal is met; back at the elder it is rewarded. The quest log on the Awards page meanwhile.
+map pagirys
+at 230 257.8
+face 0
+wait 5
+key F
+wait 2
+expect npc == vaidotas
+shot elder
+click 46.9 68.5
+wait 2
+expect topic == granary_rats
+expect quests == 1
+shot offer
+click 46.9 68.5
+wait 2
+expect quests_done == 0
+key Escape
+wait 2
+key I
+wait 2
+key A
+wait 2
+expect screen == character
+shot log
+key Escape
+wait 2
+expect screen == game
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+wait 2
+expect alive == 1
+kill
+wait 3
+expect alive == 0
+shot met
+key F
+wait 2
+click 46.9 68.5
+wait 2
+expect quests == 0
+expect quests_done == 1
+expect gold == 150
+shot done

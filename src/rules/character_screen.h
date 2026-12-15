@@ -102,13 +102,17 @@ skillsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 [[nodiscard]] std::string skillInfo(const PartyTables& tables, const Character& c, Skill skill);
 
 // The Awards page in the grid's place (plan awards-page, MM's): the header (name and class) and one field panel of
-// lines: a heading per kind that has awards (Knowledge, Promotions, Quests; awardsOf's order), then its rows. More
+// lines: first the quest log (plan village-quests: "Current quests", the quests given and not done, their log lines),
+// then a heading per kind that has awards (Knowledge, Promotions, Quests; awardsOf's order), then its rows. More
 // lines than fit scroll: `scroll` lines down from the top, clamped to what there is.
 constexpr std::array<const char*, 3> AWARD_KIND_TITLES = {"Knowledge", "Promotions", "Quests"}; // by AwardKind
+constexpr const char* CURRENT_QUESTS_TITLE = "Current quests";
 struct AwardLine {
-	const AwardRow* award = nullptr; // none: the heading of `kind`
+	const AwardRow* award = nullptr; // none: the heading of `kind`, or a current quest's line
 	AwardKind kind = AwardKind::Quest;
 	ui::Rect rect;
+	const QuestRow* quest = nullptr; // a current quest (plan village-quests)
+	bool current = false; // in the quest log: its heading (no quest) or a quest's line
 };
 struct AwardsPageLayout {
 	ui::Rect header;
@@ -116,7 +120,7 @@ struct AwardsPageLayout {
 	std::vector<AwardLine> lines; // the ones shown, top down
 	int scroll = 0; // clamped: 0 to maxScroll
 	int maxScroll = 0; // 0: everything fits
-	bool empty = true; // no awards: the panel says "No awards yet"
+	bool empty = true; // no awards and no current quests: the panel says "No awards yet"
 };
 [[nodiscard]] AwardsPageLayout awardsPage(
 	const CharacterScreenLayout& layout,
@@ -125,8 +129,10 @@ struct AwardsPageLayout {
 	int member,
 	int scroll = 0
 );
-// The award of the row under a canvas point; none off them (and on a heading).
+// The award of the row under a canvas point; none off them (and on a heading, and on a current quest).
 [[nodiscard]] const AwardRow* awardAt(const AwardsPageLayout& page, float x, float y);
+// The line with a right-click text (an award or a current quest) under a canvas point; none off them.
+[[nodiscard]] const AwardLine* awardLineAt(const AwardsPageLayout& page, float x, float y);
 
 // --- The item pictures ---
 

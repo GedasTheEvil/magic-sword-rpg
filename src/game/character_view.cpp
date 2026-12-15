@@ -340,11 +340,11 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 	ui::strokeRect(page.header, ui::WOOD, 1.f, 1.5f);
 	ui::field(page.panel, 1.f);
 	ui::strokeRect(page.panel, ui::WOOD, 1.f, 1.5f);
-	const AwardRow* pointed = frame.pointer && frame.held == nullptr ? awardAt(page, frame.x, frame.y) : nullptr;
+	const AwardLine* pointed = frame.pointer && frame.held == nullptr ? awardLineAt(page, frame.x, frame.y) : nullptr;
 	for (const AwardLine& line : page.lines) {
-		if (line.award == nullptr) // a rule under each heading
+		if (line.award == nullptr && line.quest == nullptr) // a rule under each heading
 			ui::line(line.rect.x, line.rect.y, line.rect.x + line.rect.w, line.rect.y, ink.rule, 1.f, 1.f);
-		else if (line.award == pointed)
+		else if (&line == pointed)
 			ui::hoverFill(line.rect);
 	}
 	ui::beginText();
@@ -358,8 +358,16 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 		ui::textCenteredIn(heading_, page.panel, "No awards yet", ink.inkDim);
 	for (const AwardLine& line : page.lines) {
 		const Rect& r = line.rect;
-		if (line.award == nullptr)
-			ui::textMiddle(body_, r.x, r.cy(), AWARD_KIND_TITLES[std::to_underlying(line.kind)], ink.inkDim);
+		if (line.quest != nullptr) // plan village-quests
+			ui::textMiddle(body_, r.x + 2.f, r.cy(), line.quest->log.c_str(), ink.ink);
+		else if (line.award == nullptr)
+			ui::textMiddle(
+				body_,
+				r.x,
+				r.cy(),
+				line.current ? CURRENT_QUESTS_TITLE : AWARD_KIND_TITLES[std::to_underlying(line.kind)],
+				ink.inkDim
+			);
 		else
 			ui::textMiddle(body_, r.x + 2.f, r.cy(), awardText(partyTables, c, *line.award).c_str(), ink.ink);
 	}
@@ -377,16 +385,19 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 	if (frame.page == CharacterPage::Awards) {
 		const AwardsPageLayout page =
 			awardsPage(layout, *frame.partyTables, *frame.party, frame.shown, frame.awardsScroll);
-		for (const AwardLine& line : page.lines)
-			if (line.award != nullptr && line.rect.contains(frame.x, frame.y)) {
-				// Its row, then the longer text wrapped to a readable width.
-				std::string text = awardText(*frame.partyTables, c, *line.award);
-				for (const std::string& part :
-					 ui::wrap(small_, awardText(*frame.partyTables, c, *line.award, true), 60.f))
-					text += "\n" + part;
-				ui::info(line.rect, text);
-				return;
-			}
+		if (const AwardLine* line = awardLineAt(page, frame.x, frame.y)) {
+			// Its row, then the longer text (a current quest: what its giver asked) wrapped to a readable width.
+			const bool quest = line->quest != nullptr;
+			std::string text = quest ? line->quest->log : awardText(*frame.partyTables, c, *line->award);
+			for (const std::string& part : ui::wrap(
+					 small_,
+					 quest ? line->quest->offer : awardText(*frame.partyTables, c, *line->award, true),
+					 60.f
+				 ))
+				text += "\n" + part;
+			ui::info(line->rect, text);
+			return;
+		}
 	}
 	if (frame.page == CharacterPage::Skills) {
 		const SkillsPageLayout page = skillsPage(layout, *frame.partyTables, c);

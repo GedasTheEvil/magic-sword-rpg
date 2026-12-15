@@ -6,9 +6,11 @@
 #include "../render/ui_draw.h"
 #include "../rules/character_stats.h"
 #include "../rules/combat.h"
+#include "../rules/inventory.h"
 #include "../rules/knowledge.h"
 #include "../rules/monster_info.h"
 #include "../rules/portrait.h"
+#include "../rules/quests.h"
 #include "../world/calendar.h"
 #include "../world/daylight.h"
 #include <SDL3/SDL_keyboard.h>
@@ -16,6 +18,7 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <limits>
 #include <print>
 #include <string_view>
 #include <utility>
@@ -30,13 +33,15 @@ constexpr const char* FIRST_VILLAGE = "pagirys"; // where the party wakes: the m
 } // namespace
 
 void EnterFight(
+	GameState& game,
 	Fight& fight,
 	Villagers& villagers,
 	const World& world,
 	const Tables& tables,
-	const std::string& mapDir,
 	std::vector<std::string>& errors
 ) {
+	const std::string& mapDir = game.mapDir;
+	game.forage.enter(mapName(mapDir), ForageSpotsOf(world, tables));
 	static const std::vector<Obstacle> NO_DECOR;
 	const auto* outdoors = std::get_if<Outdoors>(&world);
 	const auto* indoors = std::get_if<Indoors>(&world);
@@ -141,8 +146,42 @@ void Exploration::use() {
 		talkTo(walker);
 	else if (doorInReach(p_.scene.doors, cam.body, cam.yawDeg) >= 0)
 		trip_ = UseDoor(*p_.world, p_.scene, cam, p_.game.mapDir, p_.links);
+	else if (const int plant = p_.game.forage.inReach(cam.body.x, cam.body.z, cam.yawDeg); plant >= 0)
+		pickPlant(plant);
 	else if (Indoors* in = indoors(); in != nullptr)
 		UseMover(*in, p_.tables, p_.game.party, cam);
+}
+
+// plan foraging
+void Exploration::pickPlant(int spot) {
+	GameState& g = p_.game;
+	const ItemRow& item = *g.forage.spots()[static_cast<size_t>(spot)].item;
+	const int who = g.forage
+						.pick(static_cast<size_t>(spot), p_.tables, g.party, g.selected, itemCellsOf(item, MEDIA_DIR));
+	ui::message(pickText(g.party, item, who));
+}
+
+int Exploration::plantAt(const ViewRay& ray) const {
+	const ForageState& forage = p_.game.forage;
+	int best = -1;
+	float bestT = std::numeric_limits<float>::max();
+	for (size_t i = 0; i < forage.spots().size(); i++) {
+		if (forage.picked(i))
+			continue;
+		const ForageSpot& f = forage.spots()[i];
+		// A ball round the plant: low and wide.
+		constexpr float LIFT = 0.25f, R = 0.45f;
+		const float cx = f.x - ray.x, cy = f.y + LIFT - ray.y, cz = f.z - ray.z;
+		const float t = cx * ray.dx + cy * ray.dy + cz * ray.dz;
+		if (t <= 0.f || t >= bestT)
+			continue;
+		const float px = cx - ray.dx * t, py = cy - ray.dy * t, pz = cz - ray.dz * t;
+		if (px * px + py * py + pz * pz <= R * R) {
+			best = static_cast<int>(i);
+			bestT = t;
+		}
+	}
+	return best;
 }
 
 ViewRay Exploration::rayAt(float mx, float my) const {
@@ -214,7 +253,12 @@ void Exploration::clickView(float mx, float my) {
 		p_.fight.loot(fightParty(), i);
 	else if (i >= 0 && p_.game.downFor < 0.f)
 		p_.fight.attack(fightParty(), p_.game.selected, i, GameClock::now());
-	else
+	else if (const int plant = i < 0 ? plantAt(ray) : -1; plant >= 0) { // plan foraging
+		if (p_.game.forage.reaches(static_cast<size_t>(plant), cam.body.x, cam.body.z))
+			pickPlant(plant);
+		else
+			ui::message("The " + p_.game.forage.spots()[static_cast<size_t>(plant)].plant->name + " is too far");
+	} else
 		use();
 }
 
@@ -356,12 +400,13 @@ bool Exploration::takeTrip(const Trip& trip) {
 		TakeTrip(p_.window, quit, trip, p_.tables, g.mapDir, p_.world, p_.scene, g.cam, p_.models, p_.errors);
 	if (took) {
 		g.time.passDays(trip.days); // the days on the road (plan time-of-day)
-		EnterFight(p_.fight, p_.villagers, *p_.world, p_.tables, g.mapDir, p_.errors);
+		EnterFight(g, p_.fight, p_.villagers, *p_.world, p_.tables, p_.errors);
 		for (const std::string& e : p_.errors)
 			LOG_ERROR("fight", e);
 		edgeWatch_ = EdgeWatch{};
 		doorNear_ = -1;
 		switchNear_ = -1;
+		plantNear_ = -1;
 		ui::message(
 			trip.days > 0
 				? std::format("{}: {} day{} on the road", displayName(trip.map), trip.days, trip.days == 1 ? "" : "s")
@@ -444,6 +489,13 @@ void Exploration::updateWorld(float seconds, int now) {
 			trip_ = Trip{.map = FIRST_VILLAGE};
 		}
 	}
+	// plan village-quests: a kill goal met on this map; a given quest's says so
+	for (const QuestRow* q : markKills(p_.partyTables, g.party, mapName(g.mapDir), [&](const auto& ids) {
+			 return p_.fight.state().cleared(ids);
+		 }))
+		if (questStep(g.party, *q) == QuestStep::Ready)
+			if (const NpcRow* giver = p_.tables.npc(q->giver))
+				ui::message(std::format("Quest goal met: back to {}", giver->name));
 	last_ = now;
 	updateMovers(seconds);
 	updateHints();
@@ -493,6 +545,15 @@ void Exploration::updateHints() {
 		if (near >= 0)
 			ui::message(DoorHint(*p_.world, near));
 	}
+	// plan foraging: the picked plants hidden; one coming in reach says what it is
+	ForageState& forage = p_.game.forage;
+	for (size_t i = 0; i < forage.spots().size() && i < p_.scene.plants.size(); i++)
+		if (p_.scene.plants[i] != NO_PLANT)
+			p_.scene.standing[p_.scene.plants[i]].hidden = forage.picked(i);
+	const int plant = forage.inReach(cam.body.x, cam.body.z, cam.yawDeg);
+	if (plant >= 0 && plantNear_ < 0)
+		ui::message(forage.spots()[static_cast<size_t>(plant)].plant->name + ": Space to pick");
+	plantNear_ = plant;
 }
 
 void Exploration::draw(int w, int h) {

@@ -2,6 +2,7 @@
 
 #include "../render/gl/gl_includes.h"
 #include "../rules/knowledge.h"
+#include "../rules/quests.h"
 #include <algorithm>
 #include <format>
 
@@ -55,9 +56,10 @@ void LinkScreens::setPeople(const Tables* tables, const std::map<std::string, Ta
 	talk_ = talk;
 }
 
-void LinkScreens::setParty(Party* party, const PartyTables* tables) {
+void LinkScreens::setParty(Party* party, const PartyTables* tables, const int* selected) {
 	party_ = party;
 	partyTables_ = tables;
+	selected_ = selected;
 }
 
 const Talk* LinkScreens::talkOf(const NpcRow& person) const {
@@ -103,6 +105,8 @@ void LinkScreens::askTravel(const Trip& trip) {
 void LinkScreens::pick(int person) {
 	picked_ = person;
 	topic_ = -1;
+	quests_ = partyTables_ != nullptr ? questsOf(*partyTables_, people_[static_cast<size_t>(person)]->id)
+									  : std::vector<const QuestRow*>{};
 	const Talk* talk = talkOf(*people_[static_cast<size_t>(person)]);
 	greeting_ = talk != nullptr ? talk->greet(rng_.next()) : "...";
 	if (talk != nullptr && partyTables_ != nullptr)
@@ -117,6 +121,8 @@ void LinkScreens::setOptions() {
 		if (const Talk* talk = talkOf(*people_[static_cast<size_t>(picked_)])) {
 			for (const Topic& t : talk->topics)
 				options_.push_back(t.title);
+			for (const QuestRow* q : quests_)
+				options_.push_back(q->title);
 			if (partyTables_ != nullptr)
 				for (const Teaching& t : talk->teaches)
 					options_.push_back(learnTitle(*partyTables_, t.id));
@@ -145,7 +151,11 @@ const NpcRow* LinkScreens::person() const {
 std::string LinkScreens::topic() const {
 	const NpcRow* p = person();
 	const Talk* talk = p != nullptr ? talkOf(*p) : nullptr;
-	return talk != nullptr && topic_ >= 0 ? talk->topics[static_cast<size_t>(topic_)].id : std::string{};
+	if (talk == nullptr || topic_ < 0)
+		return {};
+	const auto topics = static_cast<int>(talk->topics.size());
+	return topic_ < topics ? talk->topics[static_cast<size_t>(topic_)].id
+						   : quests_[static_cast<size_t>(topic_ - topics)]->id;
 }
 
 ui::TalkLayout LinkScreens::talkLayout() const {
@@ -170,13 +180,30 @@ std::optional<Trip> LinkScreens::choose(int option) {
 		return std::nullopt;
 	}
 	const Talk* talk = person() != nullptr ? talkOf(*person()) : nullptr;
-	const int topics = talk != nullptr ? static_cast<int>(talk->topics.size()) : 0;
-	if (option >= topics && talk != nullptr && party_ != nullptr && partyTables_ != nullptr) { // a Learn tile
-		const std::string& id = talk->teaches[static_cast<size_t>(option - topics)].id;
-		ui::message(learnText(*partyTables_, *party_, id, learn(*partyTables_, *party_, id)));
+	if (talk == nullptr)
 		return std::nullopt;
+	const auto topics = static_cast<int>(talk->topics.size());
+	const int quests = topics + static_cast<int>(quests_.size());
+	if (option < topics) {
+		topic_ = option;
+		said_ = talk->topics[static_cast<size_t>(option)].text;
+	} else if (option < quests && party_ != nullptr && partyTables_ != nullptr && tables_ != nullptr) {
+		const QuestTalk q = talkQuest(
+			*tables_,
+			*partyTables_,
+			*party_,
+			selected_ != nullptr ? *selected_ : 0,
+			*quests_[static_cast<size_t>(option - topics)],
+			[](const ItemRow& item) { return itemCellsOf(item, MEDIA_DIR); }
+		);
+		topic_ = option; // plan village-quests
+		said_ = q.said;
+		if (!q.message.empty())
+			ui::message(q.message);
+	} else if (option >= quests && party_ != nullptr && partyTables_ != nullptr) { // a Learn tile
+		const std::string& id = talk->teaches[static_cast<size_t>(option - quests)].id;
+		ui::message(learnText(*partyTables_, *party_, id, learn(*partyTables_, *party_, id)));
 	}
-	topic_ = option;
 	return std::nullopt;
 }
 
@@ -342,13 +369,7 @@ void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hov
 		const std::string heading = p->name + ", " + p->role;
 		ui::text(heading_, l.text.x + 3.f, y, heading.c_str(), ui::palette().inkDim);
 		y -= 6.5f;
-		const Talk* talk = talkOf(*p);
-		textLines(
-			body_,
-			l.text,
-			topic_ >= 0 && talk != nullptr ? talk->topics[static_cast<size_t>(topic_)].text : greeting_,
-			y
-		);
+		textLines(body_, l.text, topic_ >= 0 ? said_ : greeting_, y);
 	} else
 		textLines(body_, l.text, text_, y);
 	for (int i = 0; i <= leave; i++)

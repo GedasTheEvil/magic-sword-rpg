@@ -1,0 +1,73 @@
+#ifndef QUESTS_H
+#define QUESTS_H
+
+#include "character.h"
+#include "inventory.h"
+#include "party_tables.h"
+#include "../world/map_lines.h"
+#include "../world/tables.h"
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+// Quests (plan village-quests, design.md Quests): quests.tsv's rows (QuestRow, party_tables.h), the party's progress
+// (Party::quests). A quest's giver shows its title as a tile; a click on it goes a step on: it is given (the offer),
+// asked about while its goal is not met (waiting), rewarded once it is (done: the bring goal's items taken from the
+// grids, the gold, each living member's experience, the item, the award to all four), thanked for after (done again).
+// A kill goal is met once no monster of its ids lives on its map while the party is there; it stays met, given or not.
+// GL-free; tests/unit/quests_test.cpp.
+
+// quests.tsv's columns: id, giver, title, award, goal, gold, experience, item, offer, waiting, done, log. The goal is
+// `bring ITEM N [ITEM N]...` or `kill MAP [MONSTER]...`. Its own errors (a bad goal, an id again) into `errors`.
+std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
+
+// The quests against the other tables: a giver in npcs.tsv, a goal's items and monsters, a kill goal's map in
+// `mapsDir`, the reward's item. Errors as `<tablesDir>/quests.tsv:4: giver: ...`.
+void checkQuests(
+	const PartyTables& partyTables,
+	const Tables& tables,
+	const std::string& tablesDir,
+	const std::string& mapsDir,
+	std::vector<std::string>& errors
+);
+
+enum class QuestStep : std::uint8_t { Offer, Waiting, Ready, Done };
+// Where the party is with a quest: not given yet, given and its goal not met, met (ready for the reward), rewarded.
+[[nodiscard]] QuestStep questStep(const Party& party, const QuestRow& quest);
+
+// How many of the item (its id) the party's grids hold (the dolls left out).
+[[nodiscard]] int countInGrids(const Party& party, std::string_view item);
+
+// The quests person `npc` gives, in the table's order.
+[[nodiscard]] std::vector<const QuestRow*> questsOf(const PartyTables& tables, std::string_view npc);
+// The quests given and not done (the log's Current quests), in the table's order.
+[[nodiscard]] std::vector<const QuestRow*> currentQuests(const PartyTables& tables, const Party& party);
+[[nodiscard]] int questsDone(const Party& party);
+
+// The quest's tile clicked: a step on (questStep). What the giver says, and the message line's text (empty: none).
+struct QuestTalk {
+	std::string said, message;
+};
+// `cells` gives the reward item's grid cells; `selected` who gets it first. A reward item with no room anywhere
+// keeps the quest ready: the message says so and nothing is taken or given.
+QuestTalk talkQuest(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	Party& party,
+	int selected,
+	const QuestRow& quest,
+	const std::function<ItemCells(const ItemRow&)>& cells
+);
+
+// On map `map` (its folder's name): each kill goal there that `cleared(monsters)` says is done is met from now on.
+// cleared: at least one monster of those ids (none: any) on the map, and every one dead. The quests met now.
+std::vector<const QuestRow*> markKills(
+	const PartyTables& tables,
+	Party& party,
+	std::string_view map,
+	const std::function<bool(const std::vector<std::string>&)>& cleared
+);
+
+#endif

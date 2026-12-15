@@ -119,6 +119,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `points N AMOUNT` | Setup. As `--points`: character N has AMOUNT skill points to spend on the Skills page (`points 1 10`). |
 | `award N ID` | Setup. Grants award ID (`awards.tsv`) to character N; a knowledge to the party (plan awards-page; `award 1 quest_bat_cave`). |
 | `know ID` | Setup. The party knows ID (`knowledge.tsv`; plan knowledge; `know cartography`). |
+| `quest ID` | Setup. The party has quest ID (`quests.tsv`) given, its goal not met (plan village-quests; `quest bat_cave`). |
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
 | `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |
 | `date DAY MONTH YEAR` | Setup. The clock's date (plan calendar; `date 14 9 1251`), its hour kept. Without it day 1, 25 May 1250. |
@@ -138,7 +139,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `press X Y [right]` | Press the left (or right) button there and keep it down until `release`: a right press shows the info box (`shot` it). |
 | `release [right]` | Let go of the left (or right) button at the pointer. |
 | `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
-| `use` | Use what is in reach: loot a corpse, talk to a walker, use a door: `key Space` (F does the same). |
+| `use` | Use what is in reach: loot a corpse, talk to a walker, use a door, pick a forage plant: `key Space` (F does the same). |
 | `attack` | The next ready character attacks the closest monster in view: `key Q` (plan monster-combat). |
 | `kill` | Kill the living monster nearest the party (its experience shared): the debug `key K`. |
 | `respawn` | The map's monsters back, its kills forgotten: the debug `key F5`. |
@@ -178,6 +179,9 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `corpses` | the corpses on the map not yet looted |
 | `hostile` | the monsters chasing or biting the party |
 | `walkers` | the villagers walking the streets; 0 once attacked (they turn monster, plan village-walkers) |
+| `plants` | the forage plants on the map not yet picked (plan foraging) |
+| `quests` | the quests given and not done (plan village-quests) |
+| `quests_done` | the quests done |
 | `npc` | text: the person talked to (npcs.tsv's id; plans village-npcs, village-walkers), `none` |
 | `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting |
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |

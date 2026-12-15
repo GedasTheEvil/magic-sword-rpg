@@ -1,13 +1,15 @@
 // bin/tablecheck (plan data-tables): loads every table in content/tables/ (the party's too, plan party-stats) and every
 // map in content/maps/ (regions and indoor maps), and checks that every model, texture and picture they name exists,
-// and the default party's starting items (plan inventory-screen). Prints the errors (`file:line: column: message`) and
-// exits 1 on any; silent and 0 when all is well. `make check` runs it. Runs from the repo root (Paths::enterRootDir).
+// the default party's starting items (plan inventory-screen) and the quests against the tables (plan village-quests).
+// Prints the errors (`file:line: column: message`) and exits 1 on any; silent and 0 when all is well. `make check` runs
+// it. Runs from the repo root (Paths::enterRootDir).
 //
 // Usage: bin/tablecheck
 
 #include "../../src/core/paths.h"
 #include "../../src/rules/character.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/rules/quests.h"
 #include "../../src/world/indoor.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
@@ -28,6 +30,7 @@ int main() {
 		if (partyTables) { // the starting items: known, with room in the grids (plan inventory-screen)
 			Party party = defaultParty(*partyTables);
 			giveStartingItems(*tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
+			checkQuests(*partyTables, *tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
 		}
 		std::vector<std::string> maps;
 		for (const auto& entry : std::filesystem::directory_iterator(CONTENT_DIR "maps"))

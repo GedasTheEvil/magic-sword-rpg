@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 // The party's data tables (plan party-stats, design.md Party), in content/tables/ as the item tables (tsv.h):
@@ -162,6 +163,28 @@ struct KnowledgeRow {
 	int line = 0;
 };
 
+// A quest (plan village-quests, design.md Quests): quests.tsv's row. The person who gives it (an npcs.tsv row) shows
+// its title as a tile beside their topics; its goal, its rewards and what is said at each step (src/rules/quests.h).
+struct QuestGoal {
+	enum class Kind : std::uint8_t { Bring, Kill };
+	Kind kind = Kind::Bring;
+	std::vector<std::pair<std::string, int>> items; // bring: each item id and how many, taken from the grids
+	std::string map; // kill: the map (its folder's name) whose monsters...
+	std::vector<std::string> monsters; // ...of these monsters.tsv ids (none: every one) are all dead
+};
+struct QuestRow {
+	std::string id;
+	std::string giver; // an npcs.tsv row
+	std::string title; // the giver's tile
+	std::string award; // an awards.tsv quest row: all four get it when it is done
+	QuestGoal goal;
+	int gold = 0, experience = 0; // the reward: gold to the purse, experience to each member not dead
+	std::string item; // the reward's item (an items/ row), to the selected one's grid or the next one's; empty: none
+	std::string offer, waiting, done; // said when it is given, asked about before the goal is met, rewarded
+	std::string log; // its line in the quest log (the Awards page's Current quests)
+	int line = 0;
+};
+
 struct PartyTables {
 	std::vector<ClassRow> classes;
 	std::vector<SkillRow> skills; // by Skill, from Skill::Sword (index 0 is Skill::None's empty row)
@@ -172,6 +195,7 @@ struct PartyTables {
 	std::vector<CreationChoice> defaultParty;
 	std::vector<AwardRow> awards; // awards.tsv's order
 	std::vector<KnowledgeRow> knowledge; // knowledge.tsv's order
+	std::vector<QuestRow> quests; // quests.tsv's order (plan village-quests)
 
 	[[nodiscard]] const ClassRow* classRow(std::string_view id) const;
 	// The tier 1 row a class row promotes from (itself at tier 1).
@@ -180,6 +204,7 @@ struct PartyTables {
 	[[nodiscard]] const ConditionRow& condition(Condition c) const { return conditions[static_cast<size_t>(c)]; }
 	[[nodiscard]] const AwardRow* award(std::string_view id) const;
 	[[nodiscard]] const KnowledgeRow* knowledgeRow(std::string_view id) const;
+	[[nodiscard]] const QuestRow* quest(std::string_view id) const;
 };
 
 [[nodiscard]] const std::string& className(const ClassRow& row, Sex sex);

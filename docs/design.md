@@ -65,6 +65,16 @@ Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, n
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
 reagents. The mixing rules: to decide (MM's way: base potions from reagents, stronger ones by mixing potions).
 
+**Foraging** (plan foraging, 2026-12-15; the agent's choices, open to change). A region's `forage ITEM X Z [count N]
+[radius METRES]` lines put reagents where they grow, spread round the point as a monster group; each spot is drawn
+as its reagent's plant (reagents.tsv's `plant`, a decor row `plant_<id>`, walked through). Within 2.5 m and 60
+degrees of the look (or 1 m, any way) the message line says "Chanterelles: Space to pick"; Space, F or a click on it
+picks it: the item goes to the selected character's grid, else the next one's with room ("Darius picks
+Chanterelle"; "No room for the Chanterelle", the plant stays). Picked, it is gone for the session, remembered per
+map; regrowth waits for time (open question 2). The Foraging skill does nothing yet (more and better reagents:
+[Party](#party)). Pagirys: chanterelles and fly agaric in the forest, bilberries and lingonberries at the bog's edge,
+St John's wort and wormwood by the fields, linden blossom under the village's lindens.
+
 ## Party
 
 Decided in a grill (2026-12-11; plan party-stats). The numbers (bases, gains, thresholds, costs) are table data
@@ -402,7 +412,7 @@ an npcs.tsv row with a model; the checker wants its place and path points within
 up to 40 degrees, jumps about 1 m up and 3 m across, takes fall damage from 6 m. One tuning header in the GL-free
 library holds these (`src/world/body.h`); the movement and the checker both read it.
 
-**Checks.** `bin/mapcheck`: no warnings on any shipped map. Errors: an unreachable door, entrance, spawn or treasure; a
+**Checks.** `bin/mapcheck`: no warnings on any shipped map. Errors: an unreachable door, entrance, spawn, forage spot or treasure; a
 link without its way back; an arrival on unwalkable ground; intersecting sector volumes; a key behind its own door.
 A path that needs a jump is reported, not failed; a one-way drop needs another way back or an `intended` mark. A bare
 unreachable area is fine.
@@ -518,6 +528,24 @@ party (a box, never stood on). Space or F within 2.5 m (and 60 degrees of the lo
 its talk box over the view (its portrait, name, greeting, topics); it turns to the party. Attacked, they all turn
 monster (Combat, Monsters' temper); clips `att` and `die` for it. Not yet: day and night (plan time-of-day), walkers
 fleeing monsters, hiring.
+
+## Quests
+
+Plan village-quests (2026-12-15; the agent's choices, open to change). `content/tables/quests.tsv`: a row per quest,
+its giver (an npcs.tsv person), its tile's title, its award, its goal, its rewards and what is said. The giver shows a
+tile per quest after their topics (MM's); a click goes it a step on: not given, it is given (the offer; the message
+line "New quest: ..."); given, its goal not met: the waiting text; met: the reward (the done text, "Quest done: 60
+gold, 150 experience each, Healing potion"); done: the done text again, nothing more. Goals: `bring ITEM N...` (the
+grids hold them; taken at the reward) or `kill MAP [MONSTER...]` (no monster of those ids, none named: any, lives on
+that map while the party is there; met once, it stays met, even before the quest is given: "Quest goal met: back to
+Vaidotas"). Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
+one's grid or the next one's with room (none anywhere: refused, nothing taken: "No room for the Bow: make room
+first"), the award to all four. The log: "Current quests" on top of the Awards page, the quests given and not done,
+their log line; a right-click its offer. Done ones move to the page's Quests group (their award).
+
+The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);
+the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every
+bat in the bat cave (200 gold, 500 experience, his bow).
 
 ## Time
 

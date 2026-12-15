@@ -519,6 +519,13 @@ MapReport checkRegionMap(const CheckedMap& map, const Region& region, const Find
 				}))
 				errors.add(w.line, "walker " + w.id + "'s point " + at(x, z) + " is out of reach");
 	}
+	// A forage spot (plan foraging): within the party's reach of where it walks, so it can be picked.
+	for (const PlacedForage& f : region.text.forage)
+		for (const auto& [x, z] : forageSpread(f))
+			if (std::ranges::none_of(reach.nodes, [&](const Body& b) {
+					return std::hypot(b.x - x, b.z - z) <= FORAGE_REACH;
+				}))
+				errors.add(f.line, "forage " + f.item + " at " + at(x, z) + " is out of reach");
 	if (ways.empty())
 		ways = seeds; // a region with no way out at all: its arrivals are where it is left
 	reportTraps(reach, seeds, seedNames, ways, errors);

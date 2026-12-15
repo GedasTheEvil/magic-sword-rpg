@@ -7,6 +7,7 @@
 
 #include "character.h"
 #include "fight_state.h"
+#include "forage.h"
 #include "portrait.h"
 #include "../world/game_time.h"
 #include "../world/movement.h"
@@ -33,6 +34,7 @@ struct GameState {
 	float downFor = -1.f; // seconds since the whole party went down (plan monster-combat): the fade; -1 up
 	bool waking = false; // the trip to the village after it
 	FightState fight; // the monsters of the map, the kills remembered per map, the missiles, the recoveries
+	ForageState forage; // the map's forage spots, the ones picked per map (plan foraging)
 };
 
 #endif

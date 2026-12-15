@@ -6,6 +6,7 @@
 #include <array>
 #include <bitset>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -56,11 +57,17 @@ struct Character {
 // A new party's food (plan calendar): a few rests (rest.h: a meal a character each).
 constexpr int START_FOOD = 12;
 
+// A quest's progress (plan village-quests): given by its giver, a kill goal met (it stays met), rewarded.
+struct QuestProgress {
+	bool given = false, met = false, done = false;
+};
+
 struct Party {
 	std::array<Character, PARTY_SIZE> members;
 	int gold = 0; // the purse, one for the party
 	int food = START_FOOD; // meals, one store for the party (plan calendar): a rest eats them
 	std::vector<std::string> knowledge; // the knowledge awards (plan awards-page, plan knowledge), in the order learned
+	std::map<std::string, QuestProgress> quests; // by quests.tsv id: the ones given or with a goal met
 };
 
 // --- Health, mana, conditions ---
@@ -141,6 +148,9 @@ void giveStartingItems(
 [[nodiscard]] bool carries(const Party& party, std::string_view item);
 // Takes every one of the item out of the grids and off the dolls (bin/game --without: a play-test without a key).
 void takeAway(Party& party, std::string_view item);
+// Puts one `item` as found (its grid `cells`) into the grid of member `selected`, else of the next one after it with
+// room, in turn (plans foraging, village-quests): who got it; -1 when no grid had room.
+int putInGrids(const Tables& tables, Party& party, int selected, const ItemRow& item, ItemCells cells);
 
 // --- Equipping ---
 

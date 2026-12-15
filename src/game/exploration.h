@@ -31,13 +31,14 @@
 class GlWindow;
 
 // The map's monsters and villagers (plans monster-combat, village-walkers): at the start and after each trip; the
-// villagers of a map attacked before join the fight at once.
+// villagers of a map attacked before join the fight at once. Its forage spots too (plan foraging): the ones picked
+// there before stay picked.
 void EnterFight(
+	GameState& game,
 	Fight& fight,
 	Villagers& villagers,
 	const World& world,
 	const Tables& tables,
-	const std::string& mapDir,
 	std::vector<std::string>& errors
 );
 
@@ -85,9 +86,11 @@ class Exploration {
 	[[nodiscard]] RestContext restContext();
 	void select(int wanted);
 	void talkTo(int walker);
-	// The use key (plan map-links, map-movers, monster-combat): a corpse in reach, a villager, the door in reach, else
-	// a switch or a mover.
+	// The use key (plan map-links, map-movers, monster-combat): a corpse in reach, a villager, the door in reach, a
+	// forage plant (plan foraging), else a switch or a mover.
 	void use();
+	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
+	[[nodiscard]] int plantAt(const ViewRay& ray) const; // the unpicked plant under a ray; -1 none
 	// A click on the view (plan monster-combat): a monster under it attacked, a corpse looted, else the use key's.
 	void clickView(float mx, float my);
 	[[nodiscard]] ViewRay rayAt(float mx, float my) const; // through a window pixel
@@ -114,6 +117,7 @@ class Exploration {
 	EdgeWatch edgeWatch_;
 	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
 	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
+	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach
 	bool looking_ = false; // the right mouse button held, in the fixed camera mode
 	// The monster (or the walker) whose info box shows while the right button is held (plan monster-info); -1: none.
 	int infoMonster_ = -1, infoWalker_ = -1;

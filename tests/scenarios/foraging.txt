@@ -1,0 +1,15 @@
+# Plan foraging: in the forest east of the river, a chanterelle 2 m ahead. Its hint shows, Space picks it into the
+# selected character's grid (Darius), the plant is gone; a click on one too far says so, one in reach picks it.
+map pagirys
+at 386.4 238.2
+face 0
+look -20
+wait 10
+expect plants == 47
+expect items 1 == 4
+shot before
+use
+wait 3
+expect plants == 46
+expect items 1 == 5
+shot picked

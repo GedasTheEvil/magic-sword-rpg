@@ -1,0 +1,43 @@
+# Plan village-quests: Žieda's house, the party carrying 5 chanterelles and 5 bilberries (Ruta's own and Gintaras's).
+# Her Forage tile gives the quest (one current), a second click rewards it: the forage taken, her gold, experience to
+# each, her potion, the award; a third click only thanks.
+map pagirys
+at 210.2 271.9
+face 63
+give 3 chanterelle
+give 3 chanterelle
+give 3 chanterelle
+give 3 chanterelle
+give 3 bilberry
+give 3 bilberry
+give 3 bilberry
+give 3 bilberry
+wait 5
+key F
+wait 2
+expect screen == building
+expect npc == zieda
+expect gold == 0
+expect quests == 0
+expect items 3 == 11
+shot zieda
+click 85.7 59.4
+wait 2
+expect topic == herb_woman
+expect quests == 1
+expect quests_done == 0
+shot offer
+click 85.7 59.4
+wait 2
+expect quests == 0
+expect quests_done == 1
+expect gold == 60
+expect xp 1 == 150
+expect xp 4 == 150
+expect items 2 == 2
+expect items 3 == 3
+shot done
+click 85.7 59.4
+wait 2
+expect gold == 60
+expect quests_done == 1

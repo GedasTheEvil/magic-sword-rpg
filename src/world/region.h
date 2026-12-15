@@ -51,6 +51,21 @@ struct PlacedWalker {
 	int line = 0;
 };
 
+// Reagents growing in the region (plan foraging): `forage ITEM X Z [count N] [radius METRES]`, a reagents.tsv row
+// with a plant; `count` spots spread round (x, z) as a monster group (src/rules/forage.h), each picked once.
+struct PlacedForage {
+	std::string item;
+	float x = 0.f, z = 0.f;
+	int count = 1;
+	float radius = 0.f;
+	int line = 0;
+};
+
+// The spots of a forage line, (x, z) each: its count spread round its point as a monster group (the golden angle, the
+// outer ones at its radius); one: the point.
+[[nodiscard]] std::vector<std::pair<float, float>> forageSpread(const PlacedForage& f);
+constexpr float FORAGE_REACH = 2.5f; // metres from the party's middle to a spot's: it picks it (src/rules/forage.h)
+
 // A door's target is a building screen or an indoor map's entrance (plan map-links, links.h): `door X Z screen ID
 // [yaw DEG]`, `door X Z map NAME entrance ID [yaw DEG]`. NAME is the map's directory in content/maps/. The yaw is the
 // way out of it: the party coming out of the map (its exit) stands in front of the door that way, looking that way.
@@ -80,14 +95,15 @@ struct RegionText {
 	std::vector<PlacedDecor> decor;
 	std::vector<PlacedMonster> monsters;
 	std::vector<PlacedWalker> walkers;
+	std::vector<PlacedForage> forage;
 	std::vector<RegionDoor> doors;
 };
 
 // Reads region.map's text; its errors go to `errors`.
 RegionText parseRegionText(std::string_view text, MapErrors& errors);
 
-// The decor, monster and walker ids the text names, against the tables: an unknown one (a walker: a person without
-// a model) is an error on its line.
+// The decor, monster, walker and forage ids the text names, against the tables: an unknown one (a walker: a person
+// without a model; a forage item: not a reagent with a plant) is an error on its line.
 void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& errors);
 
 struct Region {

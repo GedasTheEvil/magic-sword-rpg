@@ -50,7 +50,8 @@ bool load(const std::string& path, Mode mode);
 void giveItems(const Tables& tables, Party& party, std::vector<std::string>& errors);
 // The setup's `award` lines (plan awards-page): each award to its character (a knowledge to the party), grant's rule;
 // its `know ID` lines (plan knowledge) each knowledge to the party, its `gold N` the purse. An unknown award or
-// knowledge is an error. Its `food N`: the party's food (plan calendar).
+// knowledge is an error. Its `food N`: the party's food (plan calendar). Its `quest ID` lines (plan village-quests):
+// each quest given; an unknown one is an error.
 void grantAwards(const PartyTables& tables, Party& party, std::vector<std::string>& errors);
 
 // The game as the runner reads and drives it this frame. On the creation screen only window and screen are set.

@@ -1,6 +1,7 @@
 #include "party_tables.h"
 
 #include "character.h"
+#include "quests.h"
 #include "../world/tsv.h"
 #include <algorithm>
 #include <fstream>
@@ -21,6 +22,11 @@ const AwardRow* PartyTables::award(std::string_view id) const {
 const KnowledgeRow* PartyTables::knowledgeRow(std::string_view id) const {
 	const auto it = std::ranges::find(knowledge, id, &KnowledgeRow::id);
 	return it == knowledge.end() ? nullptr : &*it;
+}
+
+const QuestRow* PartyTables::quest(std::string_view id) const {
+	const auto it = std::ranges::find(quests, id, &QuestRow::id);
+	return it == quests.end() ? nullptr : &*it;
 }
 
 const ClassRow& PartyTables::baseClass(const ClassRow& row) const {
@@ -520,6 +526,7 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	load("party_default.tsv", [&](std::string_view t, MapErrors& e) { tables.defaultParty = parseDefaultParty(t, e); });
 	load("awards.tsv", [&](std::string_view t, MapErrors& e) { tables.awards = parseAwards(t, e); });
 	load("knowledge.tsv", [&](std::string_view t, MapErrors& e) { tables.knowledge = parseKnowledge(t, e); });
+	load("quests.tsv", [&](std::string_view t, MapErrors& e) { tables.quests = parseQuests(t, e); }); // village-quests
 	if (errors.size() != before)
 		return std::nullopt;
 	MapErrors classErrors(dir + "/classes.tsv");
@@ -537,6 +544,11 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 		if (const AwardRow* a = tables.award(k.id); a == nullptr || a->kind != AwardKind::Knowledge)
 			knowledgeErrors.add(k.line, "id: no knowledge award '" + k.id + "' in awards.tsv (its name and text)");
 	keep(errors, knowledgeErrors);
+	MapErrors questErrors(dir + "/quests.tsv");
+	for (const QuestRow& q : tables.quests)
+		if (const AwardRow* a = tables.award(q.award); a == nullptr || a->kind != AwardKind::Quest)
+			questErrors.add(q.line, "award: no quest award '" + q.award + "' in awards.tsv");
+	keep(errors, questErrors);
 	MapErrors partyErrors(dir + "/party_default.tsv");
 	for (const CreationChoice& choice : tables.defaultParty)
 		for (const std::string& e : creationErrors(tables, choice))

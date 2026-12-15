@@ -9,7 +9,8 @@
 # model (the field decor, tools/blender/models/field.py: stump, rocks, fence). A tree blocks with its trunk only: its
 # crown starts above the party's 1.8 m; the spruce with its low boughs' middle. Reeds and the fern: none, walked
 # through; the hazel: its stems, low enough to jump over (plan forest-flora, tools/blender/models/flora.py). A wall
-# torch: the wall blocks. Several boxes split by `;`.
+# torch: the wall blocks. Several boxes split by `;`. The forage plants (plan foraging, tools/blender/models/forage.py,
+# `plant_<reagent>`, a reagents.tsv row's plant): none, walked through.
 # The village buildings (plan village-buildings, tools/blender/models/village.py) face +z: the door at X 0 on the
 # front (+Z) face of the first box. The smithy's front is open (its walls, forge, anvil and tub block, the party walks
 # in); the elder's porch floor and the tavern's benches are a step high; the altar's box is too high to jump onto
@@ -47,3 +48,10 @@ rock_flat	Flat rock	rock_flat
 rock_low	Boulder	rock_low				
 rock_tall	Standing stone	rock_tall				
 fence	Fence	fence				
+plant_chanterelle	Chanterelles	plant_chanterelle				none
+plant_bilberry	Bilberry bush	plant_bilberry				none
+plant_lingonberry	Lingonberry bush	plant_lingonberry				none
+plant_st_johns_wort	St John's wort	plant_st_johns_wort				none
+plant_wormwood	Wormwood	plant_wormwood				none
+plant_linden_blossom	Fallen linden twig	plant_linden_blossom				none
+plant_fly_agaric	Fly agarics	plant_fly_agaric				none

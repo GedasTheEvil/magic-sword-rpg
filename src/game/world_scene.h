@@ -15,6 +15,7 @@
 #include "../render/fire.h"
 #include "../render/textures.h"
 #include "../rules/character.h"
+#include "../rules/forage.h"
 #include "../rules/game_state.h"
 #include "../world/collision.h"
 #include "../world/daylight.h"
@@ -27,6 +28,7 @@
 #include "../world/tables.h"
 #include "fight.h"
 #include "villagers.h"
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <optional>
@@ -44,12 +46,15 @@ struct Shared {
 	Texture texture;
 };
 
+constexpr size_t NO_PLANT = SIZE_MAX;
+
 // One placed model or monster: which one, where, its own animation playback.
 struct Standing {
 	Shared* shared = nullptr;
 	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
 	float scale = 1.f; // a monster's size (its model is unit size); a decor model is in metres
 	AnimPlayback playback{};
+	bool hidden = false; // not drawn: a forage plant picked (plan foraging)
 };
 
 // The map --map loaded, with its drawn ground (null until the GL context is up).
@@ -75,6 +80,8 @@ struct Scene {
 	std::vector<Flame> flames;
 	MinimapView minimap;
 	std::vector<DoorSpot> doors; // where its doors are used (plan map-links)
+	std::vector<size_t> plants; // a forage spot's plant in `standing` (NO_PLANT: its model did not load), by the spot's
+								// number (plan foraging)
 };
 
 // The 3D frame: the sky or the map's lights, the shadows, the map, its models, monsters, villagers, water and flames.
@@ -101,6 +108,8 @@ std::optional<Camera> StartIndoors(const Indoors& indoors, const Options& o);
 // Loads the map in `dir`: an indoor map or a region, with its ground (made where the world stays: it holds the map by
 // reference). Null, with the errors, on any.
 std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, std::vector<std::string>& errors);
+// The region's forage spots on its ground (plan foraging): forageSpots with their heights; none indoors.
+std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables);
 // The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
 int ShowWorldSteps(const World& world);
 // `loading` (plan loading-screen, may be null) steps once per ShowWorldSteps.

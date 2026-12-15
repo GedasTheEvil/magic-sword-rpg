@@ -1,0 +1,220 @@
+// Quests (plan village-quests): quests.tsv's goals and errors, the cross checks, giving, the steps, a bring goal's
+// items taken, a kill goal met and kept, the rewards (gold, experience, the item, the award to all four), a quest not
+// given or rewarded twice, the quest log. On the shipped tables.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
+#include "../../src/rules/awards.h"
+#include "../../src/rules/character_screen.h"
+#include "../../src/rules/quests.h"
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace {
+
+const Tables& tables() {
+	static const Tables t = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		std::optional<Tables> loaded = loadTables(TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		return *loaded;
+	}();
+	return t;
+}
+
+const PartyTables& partyTables() {
+	static const PartyTables t = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		std::optional<PartyTables> loaded = loadPartyTables(TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		return *loaded;
+	}();
+	return t;
+}
+
+Party emptyParty() {
+	Party party = defaultParty(partyTables());
+	for (Character& c : party.members)
+		c.inventory = {};
+	return party;
+}
+
+void give(Party& party, int m, const std::string& id, int n) {
+	for (int i = 0; i < n; i++)
+		REQUIRE(putInGrids(tables(), party, m, *tables().item(id), {}) >= 0);
+}
+
+ItemCells oneCell(const ItemRow& /*item*/) { return {}; }
+
+QuestTalk talk(Party& party, const std::string& id, int selected = 0) {
+	return talkQuest(tables(), partyTables(), party, selected, *partyTables().quest(id), oneCell);
+}
+
+const std::string HEAD = "id\tgiver\ttitle\taward\tgoal\tgold\texperience\titem\toffer\twaiting\tdone\tlog\n";
+
+std::vector<std::string> errorsOf(const std::string& goal) {
+	MapErrors errors("q");
+	parseQuests(HEAD + "q\tzieda\tT\tquest_herb_woman\t" + goal + "\t1\t1\t\to\tw\td\tl\n", errors);
+	return errors.all();
+}
+
+} // namespace
+
+TEST_CASE("quests table: bring and kill goals; a bad goal is an error") {
+	MapErrors errors("q");
+	const std::vector<QuestRow> rows = parseQuests(
+		HEAD + "a\tzieda\tT\tquest_herb_woman\tbring chanterelle 5 bilberry 2\t10\t20\tbow\to\tw\td\tl\n" +
+			"b\tvaidotas\tT\tquest_granary_rats\tkill pagirys rat rat_giant\t\t\t\to\tw\td\tl\n" +
+			"c\teitvilas\tT\tquest_bat_cave\tkill bat-cave\t\t\t\to\tw\td\tl\n",
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 3);
+	CHECK(rows[0].goal.kind == QuestGoal::Kind::Bring);
+	CHECK(rows[0].goal.items == std::vector<std::pair<std::string, int>>{{"chanterelle", 5}, {"bilberry", 2}});
+	CHECK(rows[0].gold == 10);
+	CHECK(rows[0].experience == 20);
+	CHECK(rows[0].item == "bow");
+	CHECK(rows[1].goal.kind == QuestGoal::Kind::Kill);
+	CHECK(rows[1].goal.map == "pagirys");
+	CHECK(rows[1].goal.monsters == std::vector<std::string>{"rat", "rat_giant"});
+	CHECK(rows[2].goal.monsters.empty());
+
+	CHECK(errorsOf("bring chanterelle").size() == 1);
+	CHECK(errorsOf("bring chanterelle 0").size() == 1);
+	CHECK(errorsOf("bring chanterelle five").size() == 1);
+	CHECK(errorsOf("kill").size() == 1);
+	CHECK(errorsOf("find the fern flower").size() == 1);
+}
+
+TEST_CASE("quests cross checks: the giver, the goal's items, monsters and map, the reward's item, the award") {
+	PartyTables t = partyTables();
+	MapErrors errors("q");
+	t.quests = parseQuests(
+		HEAD + "a\tnobody\tT\tquest_herb_woman\tbring nothing 1\t\t\tno_item\to\tw\td\tl\n" +
+			"b\tvaidotas\tT\tquest_granary_rats\tkill no-map dragon\t\t\t\to\tw\td\tl\n",
+		errors
+	);
+	REQUIRE(errors.empty());
+	std::vector<std::string> found;
+	checkQuests(t, tables(), "tables", CONTENT_DIR "maps", found);
+	CHECK(found.size() == 5);
+	const auto has = [&](const std::string& part) {
+		return std::ranges::any_of(found, [&](const std::string& e) { return e.find(part) != std::string::npos; });
+	};
+	CHECK(has("tables/quests.tsv:2: giver: no person 'nobody'"));
+	CHECK(has("goal: no item 'nothing'"));
+	CHECK(has("item: no item 'no_item'"));
+	CHECK(has("goal: no map 'no-map'"));
+	CHECK(has("goal: no monster 'dragon'"));
+
+	std::vector<std::string> shipped;
+	checkQuests(partyTables(), tables(), "tables", CONTENT_DIR "maps", shipped);
+	CHECK(shipped.empty());
+}
+
+TEST_CASE("quest: given once, waiting until the goal is met; the bring goal's items taken, the rewards to all four") {
+	Party party = emptyParty();
+	party.gold = 0;
+	const QuestRow& q = *partyTables().quest("herb_woman");
+	CHECK(questStep(party, q) == QuestStep::Offer);
+	QuestTalk said = talk(party, "herb_woman");
+	CHECK(said.said == q.offer);
+	CHECK(said.message == "New quest: " + q.log);
+	CHECK(questStep(party, q) == QuestStep::Waiting);
+	CHECK(currentQuests(partyTables(), party).size() == 1);
+
+	give(party, 0, "chanterelle", 3);
+	give(party, 1, "chanterelle", 2);
+	give(party, 1, "bilberry", 4);
+	said = talk(party, "herb_woman");
+	CHECK(said.said == q.waiting); // one bilberry short
+	CHECK(said.message.empty());
+	give(party, 2, "bilberry", 2);
+	CHECK(questStep(party, q) == QuestStep::Ready);
+
+	party.members[3].conditions.set(static_cast<size_t>(Condition::Dead));
+	said = talk(party, "herb_woman", 2);
+	CHECK(said.said == q.done);
+	CHECK(said.message.starts_with("Quest done: "));
+	CHECK(questStep(party, q) == QuestStep::Done);
+	CHECK(countInGrids(party, "chanterelle") == 0);
+	CHECK(countInGrids(party, "bilberry") == 1); // one more than asked: kept
+	CHECK(countInGrids(party, q.item) == 1);
+	CHECK(party.members[2].inventory.items().back().item.id == q.item); // the selected one's
+	CHECK(party.gold == q.gold);
+	CHECK(party.members[0].experience == q.experience);
+	CHECK(party.members[3].experience == 0); // the dead get none
+	for (int m = 0; m < PARTY_SIZE; m++)
+		CHECK(has(partyTables(), party, m, q.award)); // the dead too: they were there
+	CHECK(currentQuests(partyTables(), party).empty());
+	CHECK(questsDone(party) == 1);
+
+	// Not given or rewarded twice.
+	said = talk(party, "herb_woman");
+	CHECK(said.said == q.done);
+	CHECK(said.message.empty());
+	CHECK(party.gold == q.gold);
+}
+
+TEST_CASE("quest: a reward item with no room keeps the quest ready, nothing taken") {
+	Party party = emptyParty();
+	const QuestRow& q = *partyTables().quest("bat_cave");
+	talk(party, "bat_cave");
+	markKills(partyTables(), party, "bat-cave", [](const auto&) { return true; });
+	for (int m = 0; m < PARTY_SIZE; m++)
+		give(party, m, "whetstone", GRID_WIDTH * GRID_HEIGHT);
+	const int gold = party.gold;
+	const QuestTalk said = talk(party, "bat_cave");
+	CHECK(said.message == "No room for the Bow: make room first");
+	CHECK(questStep(party, q) == QuestStep::Ready);
+	CHECK(party.gold == gold);
+	CHECK_FALSE(has(partyTables(), party, 0, q.award));
+}
+
+TEST_CASE("quest: a kill goal is met on its map once its monsters are all dead, given or not, and stays met") {
+	Party party = emptyParty();
+	const QuestRow& q = *partyTables().quest("granary_rats");
+	std::vector<std::string> asked;
+	bool clear = false;
+	const auto cleared = [&](const std::vector<std::string>& ids) {
+		asked = ids;
+		return clear;
+	};
+	CHECK(markKills(partyTables(), party, "pagirys", cleared).empty());
+	CHECK(asked == std::vector<std::string>{"rat", "rat_giant"});
+	clear = true;
+	CHECK(markKills(partyTables(), party, "bat-cave", cleared).size() == 1); // the bats', not the rats'
+	CHECK(questStep(party, q) == QuestStep::Offer);
+	CHECK(markKills(partyTables(), party, "pagirys", cleared).size() == 1); // before it is given
+	CHECK(questStep(party, q) == QuestStep::Offer);
+	clear = false; // the monsters back (the debug respawn): it stays met
+	CHECK(markKills(partyTables(), party, "pagirys", cleared).empty());
+	talk(party, "granary_rats");
+	CHECK(questStep(party, q) == QuestStep::Ready); // given after the deed: ready at once
+	const QuestTalk said = talk(party, "granary_rats");
+	CHECK(said.said == q.done);
+}
+
+TEST_CASE("quests of a person, the quest log on the Awards page") {
+	CHECK(questsOf(partyTables(), "zieda").size() == 1);
+	CHECK(questsOf(partyTables(), "rimgaile").empty());
+	Party party = emptyParty();
+	const CharacterScreenLayout layout = characterScreen(CharacterPage::Awards);
+	AwardsPageLayout page = awardsPage(layout, partyTables(), party, 0);
+	const auto anyCurrent = [&] {
+		return std::ranges::any_of(page.lines, [](const AwardLine& l) { return l.current; });
+	};
+	CHECK_FALSE(anyCurrent());
+	talk(party, "granary_rats");
+	page = awardsPage(layout, partyTables(), party, 0);
+	REQUIRE(page.lines.size() >= 2);
+	CHECK(page.lines[0].current); // the heading first
+	CHECK(page.lines[0].quest == nullptr);
+	CHECK(page.lines[1].quest == partyTables().quest("granary_rats"));
+	CHECK(awardLineAt(page, page.lines[1].rect.cx(), page.lines[1].rect.cy()) == &page.lines[1]);
+	CHECK(awardAt(page, page.lines[1].rect.cx(), page.lines[1].rect.cy()) == nullptr);
+	CHECK_FALSE(page.empty);
+}
