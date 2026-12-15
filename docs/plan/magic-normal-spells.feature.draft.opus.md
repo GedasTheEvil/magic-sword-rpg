@@ -29,8 +29,16 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
     tree) stops it. Damage: normal 4 + 1 per level; expert 6 + 1d3 per level; master 8 + 1d3+1 (2 to 4) per level;
     grandmaster master's damage, its recovery a quarter of the normal one (4 times faster).
   * Fire has these three at normal rank, no fourth.
+* **Air** (the user, 2026-12-15; decided):
+  * **Far Sight**: 1 mana, the party. Monsters show on the minimap; lasts 1 game hour per air skill level. Normal:
+    monsters as dots; expert: also loot and dropped items; master: hostile and peaceful in different colours;
+    grandmaster: also hidden things (traps, secret doors, once they exist).
+  * **Feather Fall**: 2 mana, the party. No fall damage; lasts 1 game hour per level times 1 at normal, 2 at expert,
+    3 at master, 5 at grandmaster.
+  * **Sparks**: 4 mana. A fan of small lightning balls flies forward, bouncing off walls; each ball that hits a
+    monster deals 2 + 1 per level (air damage). Balls: 3 at normal, 5 at expert, 7 at master, 9 at grandmaster.
+  * Air has these three at normal rank, no fourth.
 * The other schools' normal-rank spells: still a proposal, settled school by school with the user like fire:
-  * Air: a lightning spark (bolt), a far sight (monsters on the minimap for a while).
   * Water: a frost shard (bolt), a cure of a minor condition, or a water-to-drink utility.
   * Earth: a thrown stone (bolt), stone skin (armour class up for a while).
   * Spirit: a blessing (attack up for a while), a ghost arrow (spirit damage).
@@ -63,7 +71,7 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 
 ## Open questions (the user's)
 
-* The spell list of air, water, earth, spirit, mind and body (fire is decided).
+* The spell list of water, earth, spirit, mind and body (fire and air are decided).
 * Does knowing a school's skill teach its first spell for free (MM's), or does every spell come from a book or
   stone?
 * Quick spell key: S (MM's) or another.
