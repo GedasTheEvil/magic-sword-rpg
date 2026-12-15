@@ -34,6 +34,11 @@ The sex toggles freely; a portrait step changes only the face.
   (design.md Setting), at least ~20 per sex, UTF-8 with the Lithuanian letters (Eglė, Rūta, Vytautas; the text
   draws them since plan lithuanian-letters), each within `NAME_LETTERS` (14) letters. The loader refuses a too long
   name or invalid UTF-8.
+  The user's names (2026-12-15), leaning to nature: men Ąžuolas, Giedrius, Saulius, Žilvinas, Vytautas, Gediminas,
+  Skirgaila, Jogaila, Aivaras; women Rasa, Rūta, Eglė, Saulė, Snieguolė. Fill each sex to ~20 in the same spirit
+  (nature words first): men e.g. Linas, Audrius, Vėjūnas, Šarūnas, Gintaras, Darius, Rimvydas, Girėnas; women e.g.
+  Gintarė, Austėja, Ramunė, Liepa, Vaiva, Žibutė, Aušra, Neringa, Daina, Lina, Miglė, Smiltė, Gabija, Jūratė, Dalia.
+  Not the names of gods or patrons the story uses (Laima, Velnias: design.md).
 * **The name field in UTF-8.** Today `typeName` takes printable ASCII only and `NAME_LETTERS` counts bytes
   (plan lithuanian-letters left typing ASCII). With drawn UTF-8 names that breaks: Backspace (`eraseName`'s
   `pop_back`) cuts half a letter. Fix: `typeName` takes the SDL text event's UTF-8 (the letters the fonts have:
