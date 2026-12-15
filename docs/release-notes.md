@@ -114,3 +114,18 @@ Features:
 Features:
 
 * `realistic-shadows`: Realistic shadows from the lights and the sun
+
+## 0.18.0 (2026-12-15)
+
+Features:
+
+* `knowledge`: Knowledge: things a character knows, bought for gold, no skill points, listed as awards
+* `loading-screen`: Loading screen between party creation and the world
+* `skeletal-models`: Skeletal models: rigged meshes in glTF next to MD3
+* `time-of-day`: Passage of time: a clock, day and night, sunrise and sunset
+* `village-npcs`: Village residents: people behind the doors and their talk
+* `village-walkers`: Village walkers: villagers out in the streets
+
+Bugs:
+
+* `fast-loading`: Loading Pagirys takes 24 s: a vsync swap per decor and a slow walk grid
