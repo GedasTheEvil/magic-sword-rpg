@@ -15,6 +15,7 @@
 #include "../render/fire.h"
 #include "../render/textures.h"
 #include "../rules/character.h"
+#include "../rules/game_state.h"
 #include "../world/collision.h"
 #include "../world/daylight.h"
 #include "../world/flames.h"
@@ -36,17 +37,6 @@
 class GlWindow;
 
 constexpr double Z_FAR = 1000.0;
-
-// The party (its body, src/world/movement.h) and where it looks.
-struct Camera {
-	Body body;
-	float yawDeg = 0.f; // 0: looking north (-z), anticlockwise from above
-	float pitchDeg = 0.f;
-	float eyeLag = 0.f; // below 0 after a step up: the eye follows the feet smoothly
-	bool freeLook = false; // the mouse turns the view; otherwise it is a pointer
-
-	[[nodiscard]] float eye() const { return body.eye() + eyeLag; }
-};
 
 // A model file with one texture, loaded once and drawn wherever it stands.
 struct Shared {

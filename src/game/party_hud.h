@@ -14,6 +14,7 @@
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
+#include "../rules/game_state.h"
 #include "../rules/portrait.h"
 #include "../world/calendar.h"
 #include "../world/game_time.h"
@@ -38,16 +39,13 @@ struct MinimapView {
 // What the bar shows this frame.
 struct PartyHudFrame {
 	const PartyTables* tables = nullptr;
-	const Party* party = nullptr;
-	int selected = -1;
-	float yawDeg = 0.f; // the party's facing (Camera's)
-	float x = 0.f, z = 0.f; // where it stands
+	const GameState* game =
+		nullptr; // the party, the selected one, where it stands and looks, the clock, the hurt faces
 	const MinimapView* minimap = nullptr;
 	bool pointer = false; // the mouse is a pointer (the fixed camera mode): pointerX, pointerY on the bar's canvas
 	float pointerX = 0.f, pointerY = 0.f;
 	bool spellbook = false; // the spellbook screen open
 	bool characterScreen = false; // the character's screen open (plan inventory-screen): it has the info boxes
-	const HurtFaces* faces = nullptr; // when each member was last hurt (plan portraits)
 	// The fight (plan monster-combat): per character the share of its recovery left (its portrait greys), the one
 	// who acted last and when (its frame flashes), the fade of the whole party down (0 to 1, black), the free look's
 	// crosshair.
@@ -55,7 +53,6 @@ struct PartyHudFrame {
 	int acted = -1, actedAt = -1;
 	float fade = 0.f;
 	bool crosshair = false;
-	const GameTime* time = nullptr; // the clock (plan time-of-day); none: no sundial drawn
 	// The months' names and whether the party knows the calendar (plan calendar): the time told exactly (hh:mm, the
 	// date) or roughly (the part of the day, the month's part).
 	const std::vector<MonthRow>* months = nullptr;

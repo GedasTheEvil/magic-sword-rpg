@@ -80,14 +80,14 @@ float normalDeg(float deg) {
 }
 
 std::string stateLine(const Scenario::View& v) {
-	if (v.body == nullptr)
+	if (v.game == nullptr)
 		return "screen=" + v.screen;
 	return std::format(
 		"x={:.3f} y={:.3f} z={:.3f} yaw={:.1f} screen={} map={}",
-		v.body->x,
-		v.body->feet,
-		v.body->z,
-		normalDeg(*v.yawDeg),
+		v.game->cam.body.x,
+		v.game->cam.body.feet,
+		v.game->cam.body.z,
+		normalDeg(v.game->cam.yawDeg),
 		v.screen,
 		v.map
 	);
@@ -100,26 +100,26 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		glGetIntegerv(GL_VIEWPORT, viewport);
 		return static_cast<float>(c.field == Field::ViewportW ? viewport[2] : viewport[3]);
 	}
-	if (v.body == nullptr) {
+	if (v.game == nullptr) {
 		why = "not in the game (screen=" + v.screen + ")";
 		return std::nullopt;
 	}
-	const Character& who = v.party->members[static_cast<size_t>(std::max(c.member, 0))]; // a member field's
+	const Character& who = v.game->party.members[static_cast<size_t>(std::max(c.member, 0))]; // a member field's
 	switch (c.field) {
 	case Field::X:
-		return v.body->x;
+		return v.game->cam.body.x;
 	case Field::Y:
-		return v.body->feet;
+		return v.game->cam.body.feet;
 	case Field::Z:
-		return v.body->z;
+		return v.game->cam.body.z;
 	case Field::Yaw:
-		return normalDeg(*v.yawDeg);
+		return normalDeg(v.game->cam.yawDeg);
 	case Field::Pitch:
-		return *v.pitchDeg;
+		return v.game->cam.pitchDeg;
 	case Field::Grounded:
-		return v.body->grounded ? 1.f : 0.f;
+		return v.game->cam.body.grounded ? 1.f : 0.f;
 	case Field::Selected:
-		return static_cast<float>(v.selected + 1);
+		return static_cast<float>(v.game->selected + 1);
 	case Field::Character:
 		return static_cast<float>(v.character + 1);
 	case Field::Spellbook:
@@ -133,7 +133,7 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 	case Field::Worn:
 		return static_cast<float>(std::ranges::count_if(who.doll, [](const Item& i) { return !i.empty(); }));
 	case Field::Gold:
-		return static_cast<float>(v.party->gold);
+		return static_cast<float>(v.game->party.gold);
 	case Field::Points:
 		return static_cast<float>(who.skillPoints);
 	case Field::Skills: {
@@ -153,11 +153,11 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 	case Field::Walkers:
 		return static_cast<float>(v.walkers);
 	case Field::Clock:
-		return v.clock;
+		return static_cast<float>(v.game->time.minuteOfDay());
 	case Field::Day:
-		return static_cast<float>(v.day);
+		return static_cast<float>(v.game->time.day());
 	case Field::Food:
-		return static_cast<float>(v.party->food);
+		return static_cast<float>(v.game->party.food);
 	case Field::ViewportW:
 	case Field::ViewportH:
 	case Field::Screen:
@@ -242,11 +242,11 @@ SDL_Scancode walkKey(const std::string& way) {
 // A walk's tick: the key held until the party is the metres away, or blocked. True when it is over.
 bool stepWalk(const Command& c, const Scenario::View& v) {
 	Walk& w = gRun.walk;
-	if (v.body == nullptr) {
+	if (v.game == nullptr) {
 		report(c, false, "not in the game (screen=" + v.screen + ")");
 		return true;
 	}
-	const float x = v.body->x, z = v.body->z;
+	const float x = v.game->cam.body.x, z = v.game->cam.body.z;
 	if (!w.started)
 		w = {true, x, z, x, z, 0, 0};
 	const float moved = std::hypot(x - w.startX, z - w.startZ);
@@ -296,7 +296,7 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 	case Cmd::Face:
 	case Cmd::Look:
 	case Cmd::Turn: {
-		float* deg = c.cmd == Cmd::Look ? v.pitchDeg : v.yawDeg;
+		float* deg = c.cmd == Cmd::Look ? &v.game->cam.pitchDeg : &v.game->cam.yawDeg;
 		if (deg == nullptr) {
 			report(c, false, "not in the game (screen=" + v.screen + ")");
 			return true;

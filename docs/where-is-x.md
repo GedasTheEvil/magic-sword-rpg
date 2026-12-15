@@ -7,7 +7,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 
 | Feature | Files |
 |---|---|
-| Game start, window, main loop, first-person camera, `--map`, `--at`, `--entrance`, `--pitch`, `--shot`, the tables loaded, the party loaded and `--party-dump`, placed decor and monsters drawn from their rows, the camera modes, the keys, the move sounds (`Move`, `ReadKeys`) | `game/main.cpp`, `game/options.*` (the flags), `game/world_scene.*` (the map shown, the start), `game/party_move.*` (the move, its sounds), `game/gl_window.*` |
+| Game start, window, main loop, first-person camera, `--map`, `--at`, `--entrance`, `--pitch`, `--shot`, the tables loaded, the party loaded and `--party-dump`, placed decor and monsters drawn from their rows, the camera modes, the keys, the move sounds (`Move`, `ReadKeys`) | `game/main.cpp`, `rules/game_state.h` (`GameState`: the party, its place, the clock), `game/options.*` (the flags), `game/world_scene.*` (the map shown, the start), `game/party_move.*` (the move, its sounds), `game/gl_window.*` |
 | Outdoor region: region.map parser, heightmap and surface map, height and surface lookups (`loadRegion`, `heightAt`) | `world/region.*`, `world/map_lines.*`, `world/png_grid.*` |
 | Data tables: TSV reader, typed cells, dice (`splitTsv`, `TsvReader`, `parseDice`) | `world/tsv.*` |
 | Monster, decor, item and enchantment tables, their checks, loading, the files they name (`loadTables`, `checkTableFiles`) | `world/tables.*`, `content/tables/` |

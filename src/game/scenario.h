@@ -10,6 +10,7 @@
 // afterDraw (a shot; true once the script is over); finish at the end.
 
 #include "../rules/character.h"
+#include "../rules/game_state.h"
 #include "../world/movement.h"
 #include "../world/tables.h"
 #include <SDL3/SDL_events.h>
@@ -55,11 +56,8 @@ void grantAwards(const PartyTables& tables, Party& party, std::vector<std::strin
 // The game as the runner reads and drives it this frame. On the creation screen only window and screen are set.
 struct View {
 	SDL_Window* window = nullptr;
-	Body* body = nullptr;
-	float* yawDeg = nullptr;
-	float* pitchDeg = nullptr;
-	const Party* party = nullptr;
-	int selected = -1; // 0 to 3
+	GameState* game =
+		nullptr; // the party, its place and look, the clock (plan architecture-game-state); none on the creation screen
 	int character = -1; // whose screen is open, -1 none
 	bool spellbook = false;
 	std::string screen; // create, game, character, spellbook, building, talk, travel, rest
@@ -67,8 +65,6 @@ struct View {
 	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
 	int walkers = 0; // the villagers walking its streets (plan village-walkers)
 	std::string npc = "none", topic = "none"; // who is talked to and the topic shown (plan village-npcs)
-	float clock = 0.f; // the clock's minutes since midnight (plan time-of-day)
-	int day = 1; // the clock's day (plan calendar)
 };
 
 // Before the frame's events: the clock a tick on, then the due commands (a key or a click is pushed as an event).

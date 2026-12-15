@@ -139,30 +139,29 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	for (int i = 0; i < ui::PARTY_SLOTS; i++)
 		portrait(frame, layout.slots[i], i, now);
 	spellbookButton(layout, frame);
-	compass(layout.compass, frame.yawDeg);
+	compass(layout.compass, frame.game->cam.yawDeg);
 	minimap(layout.minimap, frame);
 	counts(layout, frame);
-	if (frame.time != nullptr)
-		sundial(layout, frame);
+	sundial(layout, frame);
 	messageLine(layout.message, now);
 	if (frame.pointer && !frame.spellbook && !frame.characterScreen) {
 		const int hovered = ui::portraitAt(layout, frame.pointerX, frame.pointerY);
 		if (hovered >= 0)
 			ui::info(
 				layout.slots[hovered].face,
-				portraitText(*frame.tables, frame.party->members[static_cast<size_t>(hovered)])
+				portraitText(*frame.tables, frame.game->party.members[static_cast<size_t>(hovered)])
 			);
 		else if (layout.spellbook.contains(frame.pointerX, frame.pointerY))
 			ui::info(layout.spellbook, "Spellbook (C)");
 		else if (layout.food.contains(frame.pointerX, frame.pointerY))
-			ui::info(layout.food, std::format("Food: {} meals", frame.party->food));
+			ui::info(layout.food, std::format("Food: {} meals", frame.game->party.food));
 		else if (layout.gold.contains(frame.pointerX, frame.pointerY))
-			ui::info(layout.gold, std::format("Gold: {}", frame.party->gold));
-		else if (frame.time != nullptr && layout.dial.contains(frame.pointerX, frame.pointerY))
+			ui::info(layout.gold, std::format("Gold: {}", frame.game->party.gold));
+		else if (layout.dial.contains(frame.pointerX, frame.pointerY))
 			ui::info(
 				layout.dial,
-				frame.months != nullptr ? timeText(*frame.months, *frame.time, frame.calendar) + "\nRest (R)"
-										: frame.time->clockText()
+				frame.months != nullptr ? timeText(*frame.months, frame.game->time, frame.calendar) + "\nRest (R)"
+										: frame.game->time.clockText()
 			);
 	}
 	if (!frame.characterScreen) // one drawInfo a frame: the screen's
@@ -174,16 +173,16 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 
 void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member, int now) {
 	const PartyTables& tables = *frame.tables;
-	const Character& c = frame.party->members[static_cast<size_t>(member)];
+	const Character& c = frame.game->party.members[static_cast<size_t>(member)];
 	const Rect& f = slot.face;
-	if (member == frame.selected) {
+	if (member == frame.game->selected) {
 		ui::ring(slot.slot, 1.6f, ui::ORNAMENT_RED, 0.5f, 0.f);
 		ui::fillRect(slot.slot, ui::LINEN, ui::LINEN_SHADE, 0.6f);
 	}
 	ui::beginShapes();
 	// The face shows the condition (plan portraits): no tint over it, the icon names it.
 	const Condition worst = worstCondition(tables, c.conditions);
-	const int hurtAt = frame.faces != nullptr ? frame.faces->hurtAt(member) : -1;
+	const int hurtAt = frame.game->hurtFaces.hurtAt(member);
 	// Recovering after a blow (plan monster-combat): greyed.
 	const float grey = frame.recovering[static_cast<size_t>(member)] > 0.f ? RECOVERING_TINT : 1.f;
 	if (const int id = portraits_.texture(c.portrait, expressionOf(worst, hurtAt, now)); id != 0)
@@ -197,7 +196,7 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 	meter(slot.health, ratio(c.health, c.healthMax), ui::healthColour(ratio(c.health, c.healthMax)));
 	if (c.manaMax > 0)
 		meter(slot.mana, ratio(c.mana, c.manaMax), ui::MANA);
-	if (member == frame.selected)
+	if (member == frame.game->selected)
 		ui::strokeRect(slot.slot, ui::ORNAMENT_RED, 1.f, 2.5f);
 	if (member == frame.acted && frame.actedAt >= 0 && now - frame.actedAt < ACTED_FLASH_MS) // it just acted
 		ui::strokeRect(f, ui::ORNAMENT_WHITE, 1.f - static_cast<float>(now - frame.actedAt) / ACTED_FLASH_MS, 3.f);
@@ -264,8 +263,8 @@ void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
 	ui::diamonds(inside(view.decor), dot, DECOR_DOT, 1.f);
 	ui::diamonds(inside(view.monsters), dot * 1.2f, MONSTER_DOT, 1.f);
 	// The party: an arrow turned to its heading, north up.
-	const float px = r.x + area.u(frame.x) * r.w, py = r.y + area.v(frame.z) * r.h;
-	const float a = ui::headingOf(frame.yawDeg) * std::numbers::pi_v<float> / 180.f;
+	const float px = r.x + area.u(frame.game->cam.body.x) * r.w, py = r.y + area.v(frame.game->cam.body.z) * r.h;
+	const float a = ui::headingOf(frame.game->cam.yawDeg) * std::numbers::pi_v<float> / 180.f;
 	const float fx = std::sin(a), fy = std::cos(a); // forward on the map: north up, east right
 	const float len = r.w * 0.07f;
 	auto pt = [&](float along, float across) {
@@ -302,7 +301,7 @@ void drawSky(const Rect& r, int dayOfYear, double minuteOfDay) {
 // The food and gold counts (plan hud-food-gold): an icon, the number right of it.
 void PartyHud::counts(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {
 	const Rect rows[2] = {layout.food, layout.gold};
-	const std::string texts[2] = {ui::countText(frame.party->food), ui::countText(frame.party->gold)};
+	const std::string texts[2] = {ui::countText(frame.game->party.food), ui::countText(frame.game->party.gold)};
 	for (int i = 0; i < 2; i++) {
 		const Rect& r = rows[i];
 		ui::field(r, 1.f);
@@ -322,7 +321,7 @@ void PartyHud::counts(const ui::PartyBarLayout& layout, const PartyHudFrame& fra
 // lines engraved; the metal style rises towards the north and its shadow lies on the hour (solar time: sundialShadow).
 // Lit by the hour: grey-blue and shadowless at night. With the calendar, hh:mm is cut small into its near edge.
 void PartyHud::sundial(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {
-	const GameTime& time = *frame.time;
+	const GameTime& time = frame.game->time;
 	const int doy = dayOfYear(time.day());
 	const double minute = time.minuteOfDay();
 	const Rect& r = layout.dial;
@@ -408,7 +407,9 @@ void PartyHud::spellbookScreen(const PartyHudFrame& frame, int resX, int resY) {
 	const Rect field = {page.x + 3.f, page.y + 3.f, page.w - 6.f, band.y - page.y - 4.5f};
 	ui::field(field, 1.f);
 	ui::strokeRect(field, ui::WOOD_LIGHT, 1.f, 1.f);
-	const Character* c = frame.selected >= 0 ? &frame.party->members[static_cast<size_t>(frame.selected)] : nullptr;
+	const Character* c = frame.game->selected >= 0
+							 ? &frame.game->party.members[static_cast<size_t>(frame.game->selected)]
+							 : nullptr;
 	const std::string title = c != nullptr ? c->name + "'s spellbook" : "Spellbook";
 	// The title on a field label of its own: dark text reads on any skin's panel.
 	const float titleW = title_.TextWidth(title.c_str()) + 8.f;
