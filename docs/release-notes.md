@@ -129,3 +129,10 @@ Features:
 Bugs:
 
 * `fast-loading`: Loading Pagirys takes 24 s: a vsync swap per decor and a slow walk grid
+
+## 0.19.0 (2026-12-15)
+
+Features:
+
+* `calendar`: Calendar and rest: rough time for all, exact dates with the calendar knowledge
+* `hud-food-gold`: HUD: food and gold counts above the sundial

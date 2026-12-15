@@ -2,6 +2,7 @@
 #define REST_H
 
 #include "character.h"
+#include "../world/calendar.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -38,5 +39,19 @@ void eatForRest(Party& party);
 // unconscious with the health back. Poisoned, diseased, cursed, insane and paralysed stay (their cures: the temple's,
 // the herb woman's, later plans).
 void rested(Party& party);
+
+// A rest or a wait under way (the rest screen's): the game minutes still to pass on the clock (GameTime::minutes).
+struct RestRun {
+	RestButton what = RestButton::Rest;
+	double left = 0.0;
+
+	[[nodiscard]] bool running() const { return left > 0.0; }
+	// Starts `button`'s run at the clock's `minutes` if canRest (a rest: its meals eaten) or canWait allows it; what
+	// they said. Leave, or a run already under way: Ok, nothing starts.
+	RestCheck start(RestButton button, Party& party, double minutes, bool enemiesNear);
+	// Passes at most `minutes` of the run onto `clock`; at the end of a rest the party is rested(). True when the run
+	// ended in this call.
+	bool pass(double minutes, double& clock, Party& party);
+};
 
 #endif

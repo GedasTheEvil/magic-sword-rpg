@@ -1,6 +1,6 @@
 # Calendar and rest: rough time for all, exact dates with the calendar knowledge
 
-Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-15, size L, needs [time-of-day](solved/time-of-day.feature.md), [knowledge](solved/knowledge.feature.md) first.
+Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-15, size L, needs [time-of-day](time-of-day.feature.md), [knowledge](knowledge.feature.md) first.
 
 ## Idea
 
@@ -47,10 +47,10 @@ A rest screen, as in Might and Magic 6 to 8, shows the time in the party's mode,
   time-of-day's fixed 6:00 to 18:00 path; the dawn and dusk colours stay. A seasonal look (snow, bare trees) is not
   in this plan: a follow-up draft.
 * **The sundial**: time-of-day's HUD clock becomes a sundial next to the minimap: rough mode shows the sun's (or the
-  moon's) place only; exact mode adds hh:mm (as a tooltip or a line, implementer's choice, [ui.md](../ui.md) look).
+  moon's) place only; exact mode adds hh:mm (as a tooltip or a line, implementer's choice, [ui.md](../../ui.md) look).
   A click on it opens the rest screen.
 * **The rest screen** (key R, or a click on the sundial; a full screen as plan
-  [full-screen-screens](solved/full-screen-screens.feature.md) makes them; the world paused): the date and time in
+  [full-screen-screens](full-screen-screens.feature.md) makes them; the world paused): the date and time in
   the party's mode, the season, the food left. Buttons:
   * **Rest** (everyone): 8 hours; health and mana back to full for every character not dead (implementer: which
     conditions a rest clears, as MM). Costs food.
@@ -58,12 +58,12 @@ A rest screen, as in Might and Magic 6 to 8, shows the time in the party's mode,
   * While resting or waiting the clock runs fast on screen (the sundial turns), then the screen stays open.
 * **Food**: a party count (`Party::food`), shown on the rest screen (and the party bar if there is room). A rest costs
   1 food per character (implementer's choice, balance later); without enough: refused, "Not enough food.". A new
-  party starts with some (a few rests); more comes with plan [village-shops](village-shops.feature.draft.opus.md)
+  party starts with some (a few rests); more comes with plan [village-shops](../village-shops.feature.draft.opus.md)
   (the tavern sells it), not this plan. Waiting costs no food.
 * **Safe only**: no rest and no wait with a hostile monster near (in view or within a radius, implementer's choice):
   refused, "There are enemies nearby.". No random attack during rest.
 * **The knowledge**: `calendar` in `knowledge.tsv`, taught by monks; to talk to a monk the party needs Latin or
-  Germanic (plan [languages](languages.feature.draft.opus.md); not a dependency of this plan). For the test, a teacher
+  Germanic (plan [languages](../languages.feature.draft.opus.md); not a dependency of this plan). For the test, a teacher
   in Laumkiemis.
 * Scenario / play-script commands: `date DAY MONTH YEAR` (time-of-day has `time HH:MM`), `food N`.
 * docs: design.md Time (written 2026-12-15), glossary rows (sundial, rough time, rest, food), testing.md (commands).
@@ -92,7 +92,7 @@ A rest screen, as in Might and Magic 6 to 8, shows the time in the party's mode,
 * `Party::food` (12 to start). `calendar` knowledge (300 gold), taught by Vaidotas (the elder) for now.
 * Scenario setup `food N`, `date DAY MONTH YEAR`; fields `day`, `food`; screen `rest`. Scenarios
   `tests/scenarios/calendar*.txt`.
-* Left out: food on the party bar (plan [hud-food-gold](hud-food-gold.feature.md)); a seasonal look.
+* Left out: food on the party bar (plan [hud-food-gold](../hud-food-gold.feature.md)); a seasonal look.
 
 ## Play-test
 

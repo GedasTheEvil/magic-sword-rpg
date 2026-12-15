@@ -493,7 +493,7 @@ fleeing monsters, hiring.
 
 ## Time
 
-Decided 2026-12-15 (plan [calendar](plan/calendar.feature.md); the clock and the sun: plan
+Decided 2026-12-15 (plan [calendar](plan/solved/calendar.feature.md); the clock and the sun: plan
 [time-of-day](plan/solved/time-of-day.feature.md)). Every party tells the time roughly: the month and its part
 (early, middle, late), no day and no year; the part of the day (dawn, morning, noon, evening, dusk, night), no hours.
 The knowledge calendar (the Christian reckoning, taught by monks) shows the day, the month, the year and hh:mm.

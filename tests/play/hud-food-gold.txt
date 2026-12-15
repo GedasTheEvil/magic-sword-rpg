@@ -1,7 +1,0 @@
-# Plan hud-food-gold: the village, the giant rats west of it near, food and gold in the bar.
-map pagirys
-at 182 280
-face 270
-time 12:00
-food 9
-gold 340

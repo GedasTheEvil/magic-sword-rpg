@@ -42,46 +42,19 @@ std::vector<std::string> lines(const RestContext& c, bool running, RestButton ru
 std::vector<RestButton> RestScreen::buttons(const RestContext& c) { return restButtons(knowsCalendar(c)); }
 
 void RestScreen::choose(RestButton button, RestContext& c) {
-	if (running())
-		return;
-	if (button == RestButton::Leave) {
+	if (button == RestButton::Leave && !running()) {
 		open_ = false;
 		return;
 	}
-	const RestCheck check = button == RestButton::Rest ? canRest(*c.party, c.enemiesNear) : canWait(c.enemiesNear);
-	if (check != RestCheck::Ok) {
+	if (const RestCheck check = run_.start(button, *c.party, c.time->minutes, c.enemiesNear); check != RestCheck::Ok)
 		ui::message(restRefusal(check));
-		return;
-	}
-	run_ = button;
-	switch (button) {
-	case RestButton::Rest:
-		eatForRest(*c.party);
-		left_ = REST_MINUTES;
-		break;
-	case RestButton::WaitHour:
-		left_ = WAIT_MINUTES;
-		break;
-	case RestButton::WaitDawn:
-		left_ = nextDawn(c.time->minutes) - c.time->minutes;
-		break;
-	case RestButton::Leave:
-		break;
-	}
 }
 
 void RestScreen::pass(double minutes, RestContext& c) {
-	if (!running())
+	if (!run_.pass(minutes, c.time->minutes, *c.party))
 		return;
-	const double step = std::min(minutes, left_);
-	c.time->minutes += step;
-	left_ -= step;
-	if (left_ > 1e-6)
-		return;
-	left_ = 0.0;
-	switch (run_) {
+	switch (run_.what) {
 	case RestButton::Rest:
-		rested(*c.party);
 		ui::message("The party wakes rested");
 		break;
 	case RestButton::WaitHour:
@@ -102,7 +75,7 @@ void RestScreen::update(float seconds, RestContext& c) {
 void RestScreen::handle(const SDL_Event& event, int windowW, int windowH, RestContext& c) {
 	if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
 		if (event.key.scancode == SDL_SCANCODE_ESCAPE || event.key.scancode == SDL_SCANCODE_R) {
-			pass(left_, c); // a run ends at once
+			pass(run_.left, c); // a run ends at once
 			open_ = false;
 		}
 		return;
@@ -170,7 +143,7 @@ void RestScreen::draw(
 	ui::beginText();
 	ui::textCenteredIn(title_, label, title, ui::palette().ink);
 	float y = l.text.y + l.text.h - 6.5f;
-	for (const std::string& line : lines(c, running(), run_)) {
+	for (const std::string& line : lines(c, running(), run_.what)) {
 		ui::textCentered(body_, l.text.cx(), y, line.c_str(), ui::palette().ink);
 		y -= 5.f;
 	}

@@ -1,6 +1,6 @@
 # HUD: food and gold counts above the sundial
 
-Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-15, size S, needs [calendar](calendar.feature.md) first.
+Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-15, size S, needs [calendar](calendar.feature.md) first.
 
 ## Idea
 
@@ -11,7 +11,7 @@ above the sundial (plan calendar puts the sundial next to the minimap).
 
 * Two lines in the bar's right end, above the sundial: food (icon: an apple and a piece of meat) and its count
   (`Party::food`, plan calendar), gold (icon: a few coins) and its count (`Party::gold`, the purse). The number right
-  of the icon, the [ui.md](../ui.md) fonts and colours; large counts fit (gold up to 6 digits).
+  of the icon, the [ui.md](../../ui.md) fonts and colours; large counts fit (gold up to 6 digits).
 * Icons drawn by `tools/textures/ui.py` (a new `--only hud` part, as `conditions.png`: a small RGBA sheet, two
   cells, `media/textures/ui/hud_icons.png`), shared by all skins.
 * If the bar's right end has no room above the sundial at the smallest window, the sundial and the two counts share

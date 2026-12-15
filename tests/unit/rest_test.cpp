@@ -1,6 +1,6 @@
 // Rest and wait (plan calendar, design.md Time): a rest heals every character not dead and eats a meal each, refused
 // without the food or with an enemy near; a wait costs nothing; the wait buttons only with calendar; the rest screen's
-// layout.
+// layout; a run on the clock (the solved scenarios' checks).
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/dialog_layout.h"
 #include "../../src/rules/rest.h"
@@ -95,4 +95,54 @@ TEST_CASE("calendar: the rest screen's layout: the sky square, the text right of
 				CHECK_FALSE(l.options[i].overlaps(l.options[i - 1]));
 		}
 	}
+}
+
+// The parked scenarios' checks (tests/scenarios/solved/calendar*.txt): a run on the clock.
+TEST_CASE("calendar: a rest from 20:00 runs 8 hours to 4:00 the next day, eats its meals once, then heals") {
+	Party p = hurtParty();
+	p.food = 5;
+	GameTime t;
+	t.setClock(20 * 60);
+	RestRun run;
+	REQUIRE(run.start(RestButton::Rest, p, t.minutes, false) == RestCheck::Ok);
+	CHECK(p.food == 1);
+	CHECK(run.running());
+	CHECK_FALSE(run.pass(60.0, t.minutes, p)); // part of the way: not healed yet
+	CHECK(p.members[0].health == 5);
+	CHECK(run.pass(1000.0, t.minutes, p)); // no further than its 8 hours
+	CHECK_FALSE(run.running());
+	CHECK(t.day() == 2);
+	CHECK(t.minuteOfDay() == doctest::Approx(4 * 60));
+	CHECK(p.members[0].health == 30);
+	// Too little food for the next: refused, nothing passes.
+	CHECK(run.start(RestButton::Rest, p, t.minutes, false) == RestCheck::Food);
+	CHECK_FALSE(run.running());
+	CHECK(p.food == 1);
+}
+
+TEST_CASE("calendar: a wait costs no food: an hour, or until the next dawn") {
+	Party p;
+	GameTime t;
+	t.setClock(20 * 60);
+	RestRun run;
+	REQUIRE(run.start(RestButton::WaitHour, p, t.minutes, false) == RestCheck::Ok);
+	CHECK(run.pass(1000.0, t.minutes, p));
+	CHECK(t.minuteOfDay() == doctest::Approx(21 * 60));
+	REQUIRE(run.start(RestButton::WaitDawn, p, t.minutes, false) == RestCheck::Ok);
+	CHECK(run.pass(10000.0, t.minutes, p));
+	CHECK(t.day() == 2);
+	CHECK(dayPart(dayOfYear(t.day()), t.minuteOfDay() + 1) == DayPart::Dawn);
+	CHECK(p.food == START_FOOD);
+}
+
+TEST_CASE("calendar: with an enemy near neither a rest nor a wait starts; the clock and the food stay") {
+	Party p;
+	RestRun run;
+	double clock = 20 * 60;
+	for (const RestButton b : {RestButton::Rest, RestButton::WaitHour, RestButton::WaitDawn})
+		CHECK(run.start(b, p, clock, true) == RestCheck::Enemies);
+	CHECK_FALSE(run.running());
+	CHECK_FALSE(run.pass(100.0, clock, p));
+	CHECK(clock == 20 * 60);
+	CHECK(p.food == START_FOOD);
 }

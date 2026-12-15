@@ -35,7 +35,7 @@ class RestScreen {
 	void open() { open_ = true; }
 	[[nodiscard]] bool isOpen() const { return open_; }
 	// Resting or waiting: the clock runs fast.
-	[[nodiscard]] bool running() const { return left_ > 0.0; }
+	[[nodiscard]] bool running() const { return run_.running(); }
 	// Its buttons now (restButtons by the party's calendar).
 	[[nodiscard]] static std::vector<RestButton> buttons(const RestContext& c);
 	// A button taken: a rest or a wait starts (or the message line says why not); Leave closes.
@@ -51,12 +51,11 @@ class RestScreen {
 
   private:
 	bool open_ = false;
-	RestButton run_ = RestButton::Rest; // what runs while left_ is above 0
-	double left_ = 0.0; // game minutes still to pass
+	RestRun run_;
 	Font title_, heading_, body_, small_;
 	int fontGeneration_ = -1;
 
-	// The run's time passed at most `minutes` of it; at its end the rest heals and the message line says so.
+	// The run's time passed, at most `minutes` of it; at its end the message line says so.
 	void pass(double minutes, RestContext& c);
 };
 

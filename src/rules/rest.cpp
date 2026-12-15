@@ -64,3 +64,41 @@ void rested(Party& party) {
 		updateHealthConditions(c);
 	}
 }
+
+RestCheck RestRun::start(RestButton button, Party& party, double minutes, bool enemiesNear) {
+	if (running() || button == RestButton::Leave)
+		return RestCheck::Ok;
+	const RestCheck check = button == RestButton::Rest ? canRest(party, enemiesNear) : canWait(enemiesNear);
+	if (check != RestCheck::Ok)
+		return check;
+	what = button;
+	switch (button) {
+	case RestButton::Rest:
+		eatForRest(party);
+		left = REST_MINUTES;
+		break;
+	case RestButton::WaitHour:
+		left = WAIT_MINUTES;
+		break;
+	case RestButton::WaitDawn:
+		left = nextDawn(minutes) - minutes;
+		break;
+	case RestButton::Leave:
+		break;
+	}
+	return RestCheck::Ok;
+}
+
+bool RestRun::pass(double minutes, double& clock, Party& party) {
+	if (!running())
+		return false;
+	const double step = std::clamp(minutes, 0.0, left);
+	clock += step;
+	left -= step;
+	if (left > 1e-6)
+		return false;
+	left = 0.0;
+	if (what == RestButton::Rest)
+		rested(party);
+	return true;
+}

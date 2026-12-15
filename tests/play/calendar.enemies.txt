@@ -1,5 +1,0 @@
-# Plan calendar: next to the giant rats west of the village.
-map pagirys
-at 182 280
-face 270
-time 20:00
