@@ -36,8 +36,10 @@ ones. He makes deals, and his deals have a price.
 
 The two paths (the user, 2026-12-15, confirmed; the rules in [design.md](design.md#party)): midgame the party sides with
 the Christian orders or with the old gods. The Christian path teaches the self schools to their height and gives
-Light. The Pagan path does the same for the elements and gives Velnias's Dark. Before the choice, both worlds teach the
-lower ranks.
+Light. The Pagan path does the same for the elements and gives Velnias's Dark. Before the choice, both worlds teach normal and
+expert ranks. Master is taught on both paths, each by its own teachers: the pagans reach it in the self schools
+through their patrons (Laima, the žyniai, the herb women), and the monks have studied the elements up to master on
+their own. Each master teaches only a party that has chosen their side.
 
 Above the gods there may be an older power of our own making (the role MM's ancient lore plays): a lost people or
 force whose traces lie under the myths. To decide with the story.

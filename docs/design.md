@@ -82,8 +82,13 @@ follows the party's path. The class names are working names.
 the Pagan path. It cannot be changed. The Christian path leans on the self schools (spirit, mind, body) and Light. The
 Pagan path leans on the elemental schools (fire, air, water, earth) and Velnias's Dark. Every character's third
 promotion follows the party's path. The path gates:
+* Normal and expert ranks of every magic school are open before the choice.
+* Master: every magic school (Light and Dark aside) has two master teachers, one on each path, and each teaches only a
+  party on its own path. No master rank before the choice. The pagan masters of the self schools come from their
+  patrons (Laima, the žyniai, the herb women); the monks have studied the elements up to master on their own
+  (the user, 2026-12-15).
 * Grandmaster of an elemental school is taught only to a party on the Pagan path, grandmaster of a self school only to
-  one on the Christian path. Normal to master ranks are open to both paths (class maximums still apply).
+  one on the Christian path. Class maximums still apply to every rank.
 * Light and Dark are learned only after the third promotion: Light on the Christian path, Dark on the Pagan path,
   never both.
 
