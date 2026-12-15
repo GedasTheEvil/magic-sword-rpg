@@ -46,8 +46,9 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
   * **Life Water**: 5 mana. Raises maximum health for a while (health itself does not rise); lasts 1 game hour per
     level. Normal: one character, +1 per level; expert: the whole party, +1 per level; master: the whole party, +4 per
     level; grandmaster: the whole party, +8 per level. When it ends, health above the maximum drops to it.
-  * Water has these three at normal rank. Water Walk is an expert spell: the expert plan, not here (it answers
-    design.md's "if ever": yes).
+  * Water has these three at normal rank.
+* Spells decided for a later rank (the expert plan, not here; the user, 2026-12-15): Water Walk (answers design.md's
+  water walking "if ever": yes), Air Resistance and Earth Resistance (as Fire Resistance, from expert up).
 * The other schools' normal-rank spells: still a proposal, settled school by school with the user like fire:
   * Earth: a thrown stone (bolt), stone skin (armour class up for a while).
   * Spirit: a blessing (attack up for a while), a ghost arrow (spirit damage).
