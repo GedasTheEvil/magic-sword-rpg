@@ -17,8 +17,19 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
   monster, the party, one character, none), effect and its numbers (damage dice + dice per skill level, heal, buff
   size and length), a description, an icon. The validator checks schools against skills.tsv and ranks against
   skill_ranks.tsv. Names and effects are our own (MM's systems, not MM's spell names).
-* Normal-rank spells: three or four per school (MM has four), a proposal for the implementer to settle:
-  * Fire: a light around the party at night (night-lights), a fire bolt.
+* A spell's effect grows with the caster's skill level ("per level" below) and its rank in the school (normal,
+  expert, master, grandmaster): `spells.tsv` holds the numbers per rank.
+* **Fire** (the user, 2026-12-15; decided):
+  * **Torchlight**: 1 mana. A light around the party; lasts 1 game hour per fire skill level. The rank makes it
+    brighter and wider, so the party sees further at night and underground (normal smallest, grandmaster widest; the
+    radius and strength per rank: the implementer's, with night-lights' light).
+  * **Fire Resistance**: 2 mana, the whole party. Adds fire resistance to every character: per fire skill level
+    1 at normal, 2 at expert, 3 at master, 5 at grandmaster. Lasts a while (length: open question).
+  * **Fire Bolt**: 4 mana, one monster. Never misses; only something between the party and the target (a wall, a
+    tree) stops it. Damage: normal 4 + 1 per level; expert 6 + 1d3 per level; master 8 + 1d3+1 (2 to 4) per level;
+    grandmaster master's damage with a faster recovery.
+  * A fourth fire spell at normal rank: none for now.
+* The other schools' normal-rank spells: still a proposal, settled school by school with the user like fire:
   * Air: a lightning spark (bolt), a far sight (monsters on the minimap for a while).
   * Water: a frost shard (bolt), a cure of a minor condition, or a water-to-drink utility.
   * Earth: a thrown stone (bolt), stone skin (armour class up for a while).
@@ -52,7 +63,8 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 
 ## Open questions (the user's)
 
-* The spell list: three or four per school, which ones, their names.
+* The spell list of air, water, earth, spirit, mind and body (fire is decided).
+* Fire Resistance: how long it lasts. Fire Bolt at grandmaster: how much faster its recovery.
 * Does knowing a school's skill teach its first spell for free (MM's), or does every spell come from a book or
   stone?
 * Quick spell key: S (MM's) or another.
