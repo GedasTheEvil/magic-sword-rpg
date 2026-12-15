@@ -1,6 +1,6 @@
 # Magic: casting and the normal-rank spells of the elemental and self schools
 
-Status: draft 2026-12-15, size L, needs first: [monster-resistances](monster-resistances.feature.draft.opus.md).
+Status: draft 2026-12-15, size L, needs first: [monster-resistances](monster-resistances.feature.draft.opus.md). Needs first: [monster-info](monster-info.feature.draft.opus.md).
 
 ## Idea
 
@@ -54,9 +54,22 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
   * **Tremor**: 5 mana. Every monster on the ground within a radius of the party takes 2 + 1 per level (earth damage);
     flying monsters (bats) are immune. Radius: 4 m at normal, 6 m at expert, 8 m at master, 10 m at grandmaster.
   * Earth has these two at normal rank.
+* **Spirit** (the user, 2026-12-15; decided). The spirit length: 1 game hour + per spirit skill level 5 minutes at
+  normal, 15 at expert, 30 at master; grandmaster: 1 game day + 1 hour per level.
+  * **See Life**: 1 mana, the party; lasts the spirit length. A monster's info screen (right-click, plan monster-info)
+    shows its health left. From expert up it also shows the states on it (fleeing, turned, and later monster
+    conditions).
+  * **Bless**: one character at normal, the whole party from expert; lasts the spirit length. Attack +1 + 1 per level
+    (normal, expert), + 2 per level (master), + 3 per level (grandmaster). Cost: open question.
+  * **Turn Undead**: 4 mana; every undead monster the party sees at the cast (MM's). The turned flee from the party
+    without attacking for the spirit length. Normal: only undead the party has not hurt yet; a hit ends it on that one.
+    Expert: hurt undead too; hurting one again ends it on that one. Master: first 5 + 1 per level spirit damage to
+    each, then they flee; grandmaster: 10 + 2 per level. The spell's own damage does not end the fleeing.
+    `monsters.tsv` gets an `undead` column (mummies and other undead rows); fleeing uses the nerve rule's running
+    away (design.md Monsters).
+  * Spirit has these three at normal rank.
 * Spells decided for expert rank: plan [magic-expert](magic-expert.feature.draft.opus.md).
 * The other schools' normal-rank spells: still a proposal, settled school by school with the user like fire:
-  * Spirit: a blessing (attack up for a while), a ghost arrow (spirit damage).
   * Mind: steady mind (cures afraid), a mind blast (mind damage).
   * Body: mend (heal one character), draw poison (cures poisoned). (design.md: Baltic rune stones teach body at
     normal rank only: poison and low healing.)
@@ -86,7 +99,8 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 
 ## Open questions (the user's)
 
-* The spell list of spirit, mind and body (fire, air, water and earth are decided).
+* The spell list of mind and body (the elemental schools and spirit are decided).
+* Bless: its mana cost. See Life: do its states show from expert (the draft's reading)?
 * Does knowing a school's skill teach its first spell for free (MM's), or does every spell come from a book or
   stone?
 * Quick spell key: S (MM's) or another.
