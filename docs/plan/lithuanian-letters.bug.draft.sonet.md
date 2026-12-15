@@ -15,8 +15,7 @@ as "Rimgail".
 
 ## Expected
 
-Every Lithuanian letter, small and capital (ą č ę ė į š ų ū ž, Ą Č Ę Ė Į Š Ų Ū Ž), drawn: as itself where the font
-has it, else as its closest Latin letter (a c e e i s u u z), never skipped.
+Every Lithuanian letter, small and capital (ą č ę ė į š ų ū ž, Ą Č Ę Ė Į Š Ų Ū Ž), drawn as itself, never skipped.
 
 ## Actual
 
@@ -29,9 +28,9 @@ The letter is skipped, with no gap: the word loses it.
   `constexpr`, unit-tested), not one per loop. The pad symbols stay the control bytes 1-8.
 * Glyphs: add the 18 Lithuanian letters after the pad symbols (`FONT_GLYPHS` grows; `glyphCodePoint` gives their
   code points). The TrueType faces (DejaVu, `truetype.cpp`) bake them from the face: DejaVu has them.
-* The sheet font (`parchment.png`, 10 x 10 cells, all used) has no room: for it, a Lithuanian glyph draws as the
-  sheet cell of its Latin letter (`sheetCell`), same advance. Growing the sheet (`tools/textures/font_sheet.py`) is
-  the implementer's choice, not needed.
+* DejaVu only: the game draws all its text with it. The sheet fonts (`parchment.png` and the like) are leftovers
+  from dungeon-crawl, not decided on yet: leave them as they are. Only guard them: a glyph past their cells draws
+  nothing (`sheetCell` would index `TURNS` out of range for glyph 103+).
 * Any other non-ASCII code point (a stray "—", "é"): its Latin approximation where a table has it, else `?`, never
   skipped. A `—` (em dash) as `-`.
 * Text input (character names, if typed through SDL text events) keeps working; letters it accepts may stay ASCII.
@@ -40,10 +39,9 @@ The letter is skipped, with no gap: the word loses it.
 
 * A test that names the plan fails before the fix and passes after it: unit tests (`tests/unit/`) for the decoder
   and `glyphOf` on "Rimgailė" / "ĄČĘĖĮŠŲŪŽ" (no -1), and for a text's width: "ė" wider than nothing.
-* A scenario shot of Rimgailė's talk screen shows the letters, with DejaVu and with the parchment body font.
+* A scenario shot of Rimgailė's talk screen shows the letters.
 
 ## Play-test
 
 * `bin/game --play tests/play/lithuanian-letters.txt`: talk to Rimgailė; her name reads "Rimgailė", her text
   "karčema", with the dot and the caron.
-* Switch the body font to parchment (options): the same words read "Rimgaile", "karcema", no letter missing.
