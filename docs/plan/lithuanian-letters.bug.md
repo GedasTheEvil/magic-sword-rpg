@@ -1,6 +1,6 @@
 # Lithuanian letters are skipped in game texts
 
-Status: draft 2026-12-15, size M, needs nothing first.
+Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs nothing first.
 
 The content is UTF-8 (`content/tables/npcs.tsv`, `content/talk/*.txt`, `content/tables/buildings.tsv`,
 `content/maps/pagirys/region.map`: "Rimgailė", "karčema", "Laumežeris"), but the fonts read text byte by byte:
