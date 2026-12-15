@@ -58,9 +58,9 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
   normal, 15 at expert, 30 at master; grandmaster: 1 game day + 1 hour per level.
   * **See Life**: 1 mana, the party; lasts the spirit length. A monster's info screen (right-click, plan monster-info)
     shows its health left. From expert up it also shows the states on it (fleeing, turned, and later monster
-    conditions).
+    conditions; the user confirmed expert).
   * **Bless**: one character at normal, the whole party from expert; lasts the spirit length. Attack +1 + 1 per level
-    (normal, expert), + 2 per level (master), + 3 per level (grandmaster). Cost: open question.
+    (normal, expert), + 2 per level (master), + 3 per level (grandmaster). 2 mana.
   * **Turn Undead**: 4 mana; every undead monster the party sees at the cast (MM's). The turned flee from the party
     without attacking for the spirit length. Normal: only undead the party has not hurt yet; a hit ends it on that one.
     Expert: hurt undead too; hurting one again ends it on that one. Master: first 5 + 1 per level spirit damage to
@@ -68,9 +68,17 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
     `monsters.tsv` gets an `undead` column (mummies and other undead rows); fleeing uses the nerve rule's running
     away (design.md Monsters).
   * Spirit has these three at normal rank.
+* **Mind** (the user, 2026-12-15; decided):
+  * **Steady Mind**: 1 mana. Cures afraid: one character at normal, the whole party from expert. From master up it
+    also guards against fear for the spirit length (Spirit, above).
+  * **Mind Blast**: 4 mana, one monster. Never misses (as Fire Bolt), mind damage. Its numbers: Fire Bolt's (the
+    same cost; to confirm).
+  * **Meditation** (working name: the misc skill has the same name, glossary): as Life Water, for maximum mana:
+    5 mana; lasts 1 game hour per level; normal: one character, +1 per level; expert: the whole party, +1; master:
+    +4; grandmaster: +8. When it ends, mana above the maximum drops to it.
+  * Mind has these three at normal rank.
 * Spells decided for expert rank: plan [magic-expert](magic-expert.feature.draft.opus.md).
 * The other schools' normal-rank spells: still a proposal, settled school by school with the user like fire:
-  * Mind: steady mind (cures afraid), a mind blast (mind damage).
   * Body: mend (heal one character), draw poison (cures poisoned). (design.md: Baltic rune stones teach body at
     normal rank only: poison and low healing.)
   Spells that change a monster's state (slow, stun, sleep) wait for monster conditions: not here.
@@ -99,8 +107,8 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 
 ## Open questions (the user's)
 
-* The spell list of mind and body (the elemental schools and spirit are decided).
-* Bless: its mana cost. See Life: do its states show from expert (the draft's reading)?
+* The spell list of body (the others are decided).
+* Mind Blast's damage per rank (Fire Bolt's for now); the mind Meditation spell's name.
 * Does knowing a school's skill teach its first spell for free (MM's), or does every spell come from a book or
   stone?
 * Quick spell key: S (MM's) or another.
