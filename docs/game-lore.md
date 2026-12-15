@@ -95,3 +95,19 @@ spell books are sold in Christian towns alone, to those who can read. The tribes
 runes cut into staves and stones, signs carved on calendar sticks, painted cloths and the songs (dainos) that carry
 them; the seers (žyniai) teach how to read these. Maps too are the Order's craft: a cartographer, rare and paid well,
 teaches the party to read them.
+
+### Runes
+
+The user, 2026-12-15 (confirmed, not a proposal). The Balts had no writing of their own and used what was around, so
+the runes are a mix with one clear core:
+
+* **The core: pictures of nature and of daily life.** Each sign is a simple drawing that a knife can cut into wood or
+  stone: fire, sun, moon, water, a tree, grass, a grass snake (žaltys), a horse, an elk, a bird, an axe, a spear, a bow, a
+  house. They are close to the signs on Baltic folk ornaments (the sun, the fire cross, the tree of life, the grass
+  snake's zigzag). These are real folk motifs and free to use. They are not copied from any game.
+* **A light addition: letters borrowed from neighbours.** Now and then a Latin letter, a Slavic (Cyrillic or
+  Glagolitic) letter or a Norse rune appears among the signs, taken over from traders, captives or the Order. At most
+  one sign in five is borrowed, and the nature signs must stay dominant. The user's side note: even Egyptian
+  hieroglyphs have been found written in Lithuanian, so a rare odd sign is fine.
+* Rune lore reads the whole mix, borrowed signs included. Letters (the Order's reading) does not read runes, even when a
+  Latin letter is among them.
