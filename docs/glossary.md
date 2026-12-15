@@ -99,6 +99,10 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | promotion tier | | a class's step: 1 at the start, 2 by a quest, 3 a choice of Light or Dark (the path); a row each in classes.tsv, a promoted row's empty cells its class's | `ClassRow::tier`, `ClassRow::from`, `Path` |
 | award | Awards | a row on a character's Awards page: a quest done, a promotion (the character's own) or a knowledge (the party's, on every page) (plan awards-page) | `AwardRow`, `Character::awards`, `Party::knowledge`, `grant`, `awardsOf`, `rules/awards.h`, `content/tables/awards.tsv` |
 | knowledge | | what the party knows without level or rank (a tongue: Baltic, Slavic, Germanic, Latin; letters, rune lore, cartography), bought once from a teacher for gold, shown as an award on every character's page (plan knowledge) | `Party::knowledge`, `knows`, `knowledge.tsv` (to come) |
+| rough time | | the time every party sees: the month and its part (early, middle, late), the part of the day (dawn, morning, noon, evening, dusk, night); the knowledge calendar shows the exact date and hh:mm (plan calendar) | (to come) |
+| sundial | sundial | the bar's time dial by the minimap: the sun's or moon's place, hh:mm with calendar; a click opens the rest screen (plan calendar) | (to come) |
+| rest | Rest | 8 hours on the rest screen (R): health and mana back, food used, only with no enemy near; waiting (1 hour, until dawn) needs calendar (plan calendar) | (to come) |
+| food | Food | the party's count of meals; a rest uses some (plan calendar) | `Party::food` (to come) |
 | attribute | might, intellect, personality, endurance, accuracy, speed | the six base numbers of a character (no luck); a bonus from MM's stepped table | `Attribute`, `attributeBonus`, `attribute_bonus.tsv` |
 | skill level | | a skill's number, raised with skill points from character levels; 0: not known | `SkillLevel::level` |
 | skill points | | spent on the Skills page to raise a skill's level: from N to N+1 costs N+1 (MM7's rule), no level cap (plan character-skills-page) | `Character::skillPoints`, `skillRaiseCost`, `raiseSkill` |

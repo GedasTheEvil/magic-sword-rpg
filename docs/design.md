@@ -125,7 +125,7 @@ and resistances (plan character-stats-page); attack and damage follow MM7's form
 
 **Inventory per character**, MM's way: each carries a grid of its own (the 64-pixel cells of [Items](#items)); items
 move between characters. Gold is one party purse. The default party starts with a few items in its grids
-(party_default.tsv's items; plan inventory-screen). Food: only if time and rest want it (open question 2).
+(party_default.tsv's items; plan inventory-screen). Food: a party count a rest uses ([Time](#time)).
 
 ## Combat
 
@@ -486,9 +486,19 @@ its talk box over the view (its portrait, name, greeting, topics); it turns to t
 monster (Combat, Monsters' temper); clips `att` and `die` for it. Not yet: day and night (plan time-of-day), walkers
 fleeing monsters, hiring.
 
+## Time
+
+Decided 2026-12-15 (plan [calendar](plan/calendar.feature.draft.opus.md); the clock and the sun: plan
+[time-of-day](plan/time-of-day.feature.draft.opus.md)). Every party tells the time roughly: the month and its part
+(early, middle, late), no day and no year; the part of the day (dawn, morning, noon, evening, dusk, night), no hours.
+The knowledge calendar (the Christian reckoning, taught by monks) shows the day, the month, the year and hh:mm.
+Months bear Lithuanian names in English ("Of Dryness", "Of Linden"). Four seasons; sunrise and sunset follow the date
+(about 55° N). The sundial by the minimap shows the time; it or R opens the rest screen: Rest (8 hours, health and
+mana back, costs food; only where no enemy is near) for all, Wait 1 hour and Wait until dawn only with calendar.
+
 ## Open questions
 
 1. Magic: schools of magic and spell books as MM, or our own system? (The schools a class learns: [Party](#party).)
-2. Time: a calendar with days, rest and food?
+2. Time: how food is found or bought beyond the tavern; the seasons' look (snow, bare trees).
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
 4. Alchemy: the mixing rules.
