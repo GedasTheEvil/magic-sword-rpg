@@ -24,11 +24,11 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
     brighter and wider, so the party sees further at night and underground (normal smallest, grandmaster widest; the
     radius and strength per rank: the implementer's, with night-lights' light).
   * **Fire Resistance**: 2 mana, the whole party. Adds fire resistance to every character: per fire skill level
-    1 at normal, 2 at expert, 3 at master, 5 at grandmaster. Lasts a while (length: open question).
+    1 at normal, 2 at expert, 3 at master, 5 at grandmaster. Lasts 1 game hour per fire skill level.
   * **Fire Bolt**: 4 mana, one monster. Never misses; only something between the party and the target (a wall, a
     tree) stops it. Damage: normal 4 + 1 per level; expert 6 + 1d3 per level; master 8 + 1d3+1 (2 to 4) per level;
-    grandmaster master's damage with a faster recovery.
-  * A fourth fire spell at normal rank: none for now.
+    grandmaster master's damage, its recovery a quarter of the normal one (4 times faster).
+  * Fire has these three at normal rank, no fourth.
 * The other schools' normal-rank spells: still a proposal, settled school by school with the user like fire:
   * Air: a lightning spark (bolt), a far sight (monsters on the minimap for a while).
   * Water: a frost shard (bolt), a cure of a minor condition, or a water-to-drink utility.
@@ -64,7 +64,6 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 ## Open questions (the user's)
 
 * The spell list of air, water, earth, spirit, mind and body (fire is decided).
-* Fire Resistance: how long it lasts. Fire Bolt at grandmaster: how much faster its recovery.
 * Does knowing a school's skill teach its first spell for free (MM's), or does every spell come from a book or
   stone?
 * Quick spell key: S (MM's) or another.
