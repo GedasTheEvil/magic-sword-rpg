@@ -262,6 +262,7 @@ TEST_CASE("village-npcs: the building screen and the talk box keep their parts a
 				CHECK_FALSE(parts[a].overlaps(parts[b]));
 		}
 		CHECK(l.text.h > 25.f); // room for a topic's text
+		CHECK(l.page.y >= ui::SCREEN_BOTTOM); // the party bar never covered
 		for (size_t i = 0; i < l.options.size(); i++)
 			CHECK(ui::talkOptionAt(l, l.options[i].cx(), l.options[i].cy()) == static_cast<int>(i));
 		for (size_t i = 0; i < l.people.size(); i++)
@@ -354,4 +355,19 @@ TEST_CASE("links: the test region's mine door, in reach from the standing stones
 	CHECK(trip->map == "test-dungeon");
 	CHECK(trip->entrance == "south");
 	CHECK(errors.empty());
+}
+
+// The party bar is never covered (user 2026-12-15): every page over the game's view or screen stays above it.
+TEST_CASE("village-npcs: no screen page reaches down over the party bar and its message line") {
+	for (const ui::Rect& page : {ui::SPELLBOOK_PAGE, ui::DIALOG_PAGE, ui::QUESTION_PAGE})
+		CHECK(page.y >= ui::SCREEN_BOTTOM);
+	for (int people = 0; people <= 4; people++)
+		for (int options = 1; options <= 8; options++) {
+			const ui::TalkLayout l = ui::buildingLayout(people, options);
+			CHECK(l.text.y >= ui::SCREEN_BOTTOM);
+			for (const ui::Rect& tile : l.options)
+				CHECK(tile.y >= ui::SCREEN_BOTTOM);
+			for (const ui::PersonCard& c : l.people)
+				CHECK(c.label.y >= ui::SCREEN_BOTTOM);
+		}
 }

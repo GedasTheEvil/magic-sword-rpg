@@ -226,6 +226,7 @@ TEST_CASE("a screen covers the whole window above the party bar, at every aspect
 		const float messageTop = area.y + area.h * (bar.message.y + bar.message.h) / 100.f;
 		CHECK(messageBottom >= s.y);
 		CHECK(messageTop <= ui::SPELLBOOK_PAGE.y);
+		CHECK(messageTop <= area.y + area.h * ui::SCREEN_BOTTOM / 100.f); // the screens' parts stay above it
 	}
 }
 

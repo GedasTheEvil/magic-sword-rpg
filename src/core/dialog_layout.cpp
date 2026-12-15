@@ -1,6 +1,7 @@
 #include "dialog_layout.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace ui {
 
@@ -81,24 +82,29 @@ float tilesHeight(int options) {
 
 TalkLayout buildingLayout(int people, int options) {
 	TalkLayout l;
-	l.page = {0.f, 0.f, CANVAS_W, CANVAS_H};
-	const float m = SCREEN_MARGIN;
+	// Above the party bar and its message line, never over them (SCREEN_BOTTOM).
+	l.page = {0.f, SCREEN_BOTTOM, CANVAS_W, CANVAS_H - SCREEN_BOTTOM};
+	const float m = SCREEN_MARGIN, bottom = SCREEN_BOTTOM;
 	l.title = {m, CANVAS_H - m - TITLE_H, CANVAS_W - 2 * m, TITLE_H};
 	l.band = {m, l.title.y - 1.f - BAND_H, CANVAS_W - 2 * m, BAND_H};
 	const float top = l.band.y - GAP;
+	// The cards two a row, smaller when their rows would not fit down to the bottom.
+	const float rows = std::ceil(static_cast<float>(people) / 2.f);
+	const float face = rows > 0.f ? std::min(CARD_FACE, (top - bottom + CARD_GAP) / rows - CARD_LABEL_H - CARD_GAP)
+								  : CARD_FACE;
 	const float peopleW = 2 * CARD_FACE + CARD_GAP;
 	for (int i = 0; i < people; i++) {
 		const int r = i / 2, c = i % 2;
 		const auto row = static_cast<float>(r), col = static_cast<float>(c);
-		const float x = m + col * (CARD_FACE + CARD_GAP);
-		const float y = top - (row + 1.f) * (CARD_FACE + CARD_LABEL_H + CARD_GAP) + CARD_GAP;
-		l.people.push_back({{x, y + CARD_LABEL_H, CARD_FACE, CARD_FACE}, {x, y, CARD_FACE, CARD_LABEL_H}});
+		const float x = m + col * (face + CARD_GAP);
+		const float y = top - (row + 1.f) * (face + CARD_LABEL_H + CARD_GAP) + CARD_GAP;
+		l.people.push_back({{x, y + CARD_LABEL_H, face, face}, {x, y, face, CARD_LABEL_H}});
 	}
 	const float x = m + peopleW + 2 * GAP, w = CANVAS_W - m - x;
 	const float tilesH = tilesHeight(options);
-	const Rect tiles = {x, m, w, tilesH};
+	const Rect tiles = {x, bottom, w, tilesH};
 	l.options = tileRows(tiles, options);
-	const float textY = m + (tilesH > 0.f ? tilesH + GAP : 0.f);
+	const float textY = bottom + (tilesH > 0.f ? tilesH + GAP : 0.f);
 	l.text = {x, textY, w, top - textY};
 	return l;
 }

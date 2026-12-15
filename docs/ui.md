@@ -44,6 +44,9 @@ dark oak panels framed in iron with rivets, dark stained wood fields with light 
 
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen
 (`ui::SPELLBOOK_PAGE`) a 160 x 100 one, above the bar.
+**The party bar is never covered** (user 2026-12-15): no screen, box, tile or text reaches over it or its message
+line; only the main menu and the party's creation hide it. On the 160 x 100 canvas every part stays above
+`ui::SCREEN_BOTTOM` (unit tests: links_test, ui_layout_test).
 **Full screens** (plan [full-screen-screens](plan/solved/full-screen-screens.feature.md)): the character's screen, the spellbook and a building's screen
 take the whole window above the bar, MM's way: the 3D view is not drawn while one is open, `ui::screenGround` paints a
 panel (frame and rivets at the window's edges and the bar's top) over `ui::screenArea` before the bar, the bar's

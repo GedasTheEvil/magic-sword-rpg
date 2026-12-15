@@ -147,6 +147,9 @@ void message(const std::string& text);
 // scale, the margins of a wide or tall window its ground. The rect on the 160 x 100 canvas (visibleArea's units) of a
 // resX x resY window.
 [[nodiscard]] Rect screenArea(int resX, int resY);
+// The party bar is never covered (user 2026-12-15; only the main menu and the party's creation hide it): a screen's
+// parts (and a box over the view) stay above this height of the 160 x 100 canvas, the bar and its message line below.
+constexpr float SCREEN_BOTTOM = 28.f;
 
 // ---- the compass (plan party-ui) ----
 // The heading clockwise from north, 0 to 360, of a camera yaw (anticlockwise from north, as Camera's).

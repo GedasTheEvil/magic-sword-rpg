@@ -31,3 +31,9 @@ talk. Shops' trade: plan village-shops; quests: plan village-quests (both build 
 * Right-click (hold) his portrait: who he is. Escape leaves.
 * The tavern (north-east of the yard) has two people: click each portrait. The granary: nobody inside, rats.
 * Every house round the yard has its own person with a face that fits (men in white linen shirts).
+
+## Play-test feedback
+
+### Round 1 (2026-12-15)
+
+- [x] the building screen's text panel and topic tiles cover the party bar's portraits (rule: the bar is never covered, only the main menu and the party's creation hide it)
