@@ -136,3 +136,10 @@ Features:
 
 * `calendar`: Calendar and rest: rough time for all, exact dates with the calendar knowledge
 * `hud-food-gold`: HUD: food and gold counts above the sundial
+
+## 0.19.1 (2026-12-15)
+
+Bugs:
+
+* `create-screen-resize`: Party creation screen ignores a window resize: drawing stuck bottom-left, hover wrong
+* `lithuanian-letters`: Lithuanian letters are skipped in game texts

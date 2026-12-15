@@ -1,2 +1,0 @@
-# Play-test start (plan create-screen-resize): the creation screen first; resize the window.
-party create
