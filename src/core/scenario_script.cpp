@@ -40,6 +40,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Hold, "hold", "KEY T", false, true},
 	CommandDef{Cmd::Key, "key", "KEY", false, true},
 	CommandDef{Cmd::Type, "type", "TEXT", false, true},
+	CommandDef{Cmd::Resize, "resize", "WxH", false, true},
 	CommandDef{Cmd::Click, "click", "X Y [right]", false, true},
 	CommandDef{Cmd::Press, "press", "X Y [right]", false, true},
 	CommandDef{Cmd::Release, "release", "[right]", false, true},
@@ -87,6 +88,14 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Clock, "clock", false, false, "the clock's minutes since midnight, 0 to 1440 (plan time-of-day)"},
 	FieldDef{Field::Day, "day", false, false, "the clock's day, 1 a new game's first (plan calendar)"},
 	FieldDef{Field::Food, "food", false, false, "the party's food (plan calendar)"},
+	FieldDef{
+		Field::ViewportW,
+		"viewport_w",
+		false,
+		false,
+		"the width of the GL viewport last set (plan create-screen-resize)"
+	},
+	FieldDef{Field::ViewportH, "viewport_h", false, false, "the height of the GL viewport last set"},
 };
 
 constexpr std::array OPS = {
@@ -246,7 +255,8 @@ std::string parseSetupArgs(Command& c) {
 		}
 		return {};
 	}
-	case Cmd::Size: {
+	case Cmd::Size:
+	case Cmd::Resize: {
 		const size_t x = w.size() == 1 ? w[0].find('x') : std::string::npos;
 		if (x == std::string::npos)
 			return "WxH, as 1280x720";
@@ -311,6 +321,8 @@ std::string parseRunArgs(Command& c) {
 		c.word = c.text.substr(at + 1);
 		return {};
 	}
+	case Cmd::Resize:
+		return parseSetupArgs(c);
 	case Cmd::Click:
 	case Cmd::Press:
 		c.right = w.size() == 3 && w[2] == "right";

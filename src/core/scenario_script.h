@@ -47,6 +47,7 @@ enum class Cmd : std::uint8_t {
 	Hold,
 	Key,
 	Type,
+	Resize,
 	Click,
 	Press,
 	Release,
@@ -92,6 +93,8 @@ enum class Field : std::uint8_t {
 	Clock,
 	Day,
 	Food,
+	ViewportW,
+	ViewportH,
 };
 
 struct CommandDef {

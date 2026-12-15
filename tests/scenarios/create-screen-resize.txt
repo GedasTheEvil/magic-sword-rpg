@@ -1,0 +1,13 @@
+# The creation screen after a window resize (plan create-screen-resize): it fills the window, a click hits Accept.
+party create
+size 1280x720
+wait 2
+expect screen == create
+resize 1600x900
+wait 3
+expect viewport_w == 1600
+expect viewport_h == 900
+shot resized
+click 16 89
+wait 2
+expect screen == game

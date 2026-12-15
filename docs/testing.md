@@ -132,6 +132,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `hold KEY T` | Hold a key for T (ticks, `ms`, `s`): the keys read each frame (walk, turn, look, Shift). |
 | `key KEY` | Press and let go of a key (an event: `I`, `C`, `Escape`, `1`, `Return`, `Space`). |
 | `type TEXT` | Type the rest of the line (a name on the creation screen). |
+| `resize WxH` | The window's size now, as a drag of its edge (plan create-screen-resize; `resize 1600x900`). |
 | `click X Y [right]` | Click the left (or right) mouse button there. The pointer moves there. |
 | `press X Y [right]` | Press the left (or right) button there and keep it down until `release`: a right press shows the info box (`shot` it). |
 | `release [right]` | Let go of the left (or right) button at the pointer. |
@@ -181,6 +182,8 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
 | `day` | the clock's day, 1 a new game's first (plan calendar: a rest over midnight moves it on) |
 | `food` | the party's food (plan calendar) |
+| `viewport_w` | the width of the GL viewport last set, in pixels: a screen that skips `glViewport` keeps the old size after `resize` (plan create-screen-resize) |
+| `viewport_h` | its height |
 
 A new command: a row in `commandDefs()` and its parse (`src/core/scenario_script.cpp`), its run in `step()`
 (`src/game/scenario.cpp`), an example line in `tests/unit/scenario_script_test.cpp` and a row above. A new field: a row

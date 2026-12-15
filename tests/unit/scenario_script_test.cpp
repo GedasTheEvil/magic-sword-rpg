@@ -119,6 +119,16 @@ TEST_CASE("Scenario script: an example of every command, the setup before the ru
 	CHECK(c[22].value == "game");
 }
 
+TEST_CASE("Scenario script: resize and the viewport fields (plan create-screen-resize)") {
+	const script::Script s = good("wait 1\nresize 1600x900\nexpect viewport_w == 1600\nexpect viewport_h >= 900\n");
+	CHECK(s.commands[1].cmd == Cmd::Resize);
+	CHECK(s.commands[1].a == 1600.f);
+	CHECK(s.commands[1].b == 900.f);
+	CHECK(s.commands[2].field == Field::ViewportW);
+	CHECK(s.commands[3].field == Field::ViewportH);
+	CHECK(bad("wait 1\nresize 1600\n").starts_with("line 2: resize WxH"));
+}
+
 TEST_CASE("Scenario script: a script of setup only is all setup") {
 	const script::Script s = good("map test-north\nface 0\n");
 	CHECK(s.setupEnd == 2);

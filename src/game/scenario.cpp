@@ -95,6 +95,11 @@ std::string stateLine(const Scenario::View& v) {
 
 // The value of a number field now; none (the reason in `why`) when the game does not have it.
 std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::string& why) {
+	if (c.field == Field::ViewportW || c.field == Field::ViewportH) { // on every screen, in the game or not
+		GLint viewport[4]{};
+		glGetIntegerv(GL_VIEWPORT, viewport);
+		return static_cast<float>(c.field == Field::ViewportW ? viewport[2] : viewport[3]);
+	}
 	if (v.body == nullptr) {
 		why = "not in the game (screen=" + v.screen + ")";
 		return std::nullopt;
@@ -153,6 +158,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.day);
 	case Field::Food:
 		return static_cast<float>(v.party->food);
+	case Field::ViewportW:
+	case Field::ViewportH:
 	case Field::Screen:
 	case Field::Map:
 	case Field::Npc:
@@ -317,6 +324,12 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 	}
 	case Cmd::Type:
 		pushText(c.word, v);
+		report(c, true, "");
+		yield = true;
+		return true;
+	case Cmd::Resize: // the window's size now (plan create-screen-resize): a drag of its edge
+		SDL_SetWindowSize(v.window, static_cast<int>(c.a), static_cast<int>(c.b));
+		SDL_SyncWindow(v.window);
 		report(c, true, "");
 		yield = true;
 		return true;
