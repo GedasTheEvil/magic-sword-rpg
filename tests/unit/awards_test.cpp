@@ -37,6 +37,7 @@ std::vector<std::string> idsOf(const std::vector<const AwardRow*>& rows) {
 TEST_CASE("awards: granted once; a quest or promotion the character's, a knowledge the party's") {
 	const PartyTables& t = shipped();
 	Party party = defaultParty(t);
+	party.knowledge.clear(); // without its start knowledge (plan knowledge)
 	CHECK(grant(t, party, 0, "quest_bat_cave"));
 	CHECK_FALSE(grant(t, party, 0, "quest_bat_cave")); // a second grant is nothing
 	CHECK(party.members[0].awards == std::vector<std::string>{"quest_bat_cave"});
@@ -55,6 +56,7 @@ TEST_CASE("awards: granted once; a quest or promotion the character's, a knowled
 TEST_CASE("awards: the page's order: knowledge, promotions, quests, each as earned") {
 	const PartyTables& t = shipped();
 	Party party = defaultParty(t);
+	party.knowledge.clear(); // without its start knowledge (plan knowledge)
 	grant(t, party, 0, "quest_herb_woman");
 	grant(t, party, 0, "promotion_warrior_veteran");
 	grant(t, party, 0, "rune_lore");
@@ -99,6 +101,7 @@ TEST_CASE("awards: a promotion row names its class; an unknown kind is an error"
 TEST_CASE("the Awards page: a heading per kind, the rows under it, hit tests; empty says so; long lists scroll") {
 	const PartyTables& t = shipped();
 	Party party = defaultParty(t);
+	party.knowledge.clear(); // without its start knowledge (plan knowledge)
 	const CharacterScreenLayout l = characterScreen(CharacterPage::Awards);
 	CHECK(pageButton(CharacterPage::Awards) == ScreenButton::Awards);
 	CHECK(buttonPage(ScreenButton::Awards) == CharacterPage::Awards);

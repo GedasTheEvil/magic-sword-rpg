@@ -101,7 +101,7 @@ has a maximum rank per skill (none: cannot learn it). The skills:
 
 A skill's effect comes with the plan that uses it; the table lists them all.
 
-**Knowledge** (the user, 2026-12-14; plan [knowledge](plan/knowledge.feature.draft.opus.md); new to MM): what the
+**Knowledge** (the user, 2026-12-14; plan [knowledge](plan/knowledge.feature.md); new to MM): what the
 party knows without a level or rank: tongues, letters (reading), rune lore, cartography. Party-wide: learned once from a
 teacher for gold only, no skill points; listed on every character's Awards page, not the Skills page. Tongues: Baltic
 (the party starts with it), Slavic, Germanic, Latin. A tongue gates talk (plan
@@ -109,6 +109,10 @@ teacher for gold only, no skill points; listed on every character's Awards page,
 trade without a shared tongue still works at 30 % worse prices, whatever the merchant skill), letters gate books and spell books (sold only in Christian towns), rune lore the
 Baltic signs (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the world map (plan
 [cartography](plan/cartography.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters-proposal).
+A teacher is a person whose talk file has a `teaches ID` line: their dialog offers it under the greeting ("I can teach
+you Cartography for 500 gold.") and as a "Learn X" tile; taking it pays the price from the purse, once (a second time:
+refused, the message line says why, as it does for too little gold). Prices: 100 to 500 gold to start
+(`knowledge.tsv`), letters and cartography dearer than a tongue. The first teacher: Eitvilas the hunter (cartography).
 
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
 has a highest level it trains). A level brings skill points and more health and mana. Health: the class base plus,

@@ -1,0 +1,12 @@
+# Knowledge (plan knowledge, design.md Party): what the party knows without a level or rank, learned once from a
+# teacher (`teaches ID` in their talk file, content/talk/) for gold. price: in gold (100 to 500 to start, balanced later;
+# letters and cartography dearer than a tongue). start: yes, a new party knows it. Its name and right-click text: its
+# award row (awards.tsv, kind knowledge).
+id	price	start
+baltic	0	yes
+slavic	150	
+germanic	200	
+latin	250	
+letters	400	
+rune_lore	300	
+cartography	500	

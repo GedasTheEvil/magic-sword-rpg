@@ -1,6 +1,6 @@
 # Reading: letters for Christian books and spell books, rune lore for Baltic signs
 
-Status: draft 2026-12-14, size M, needs first: [knowledge](knowledge.feature.draft.opus.md).
+Status: draft 2026-12-14, size M, needs first: [knowledge](knowledge.feature.md).
 
 ## Idea
 

@@ -24,6 +24,8 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Condition, "condition", "N CONDITION", true, false},
 	CommandDef{Cmd::Points, "points", "N AMOUNT", true, false},
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
+	CommandDef{Cmd::Know, "know", "ID", true, false},
+	CommandDef{Cmd::Gold, "gold", "N", true, false},
 	CommandDef{Cmd::Character, "character", "N", true, false},
 	CommandDef{Cmd::Size, "size", "WxH", true, false},
 	CommandDef{Cmd::Face, "face", "DEG", true, true},
@@ -181,10 +183,18 @@ std::string parseSetupArgs(Command& c) {
 	switch (c.cmd) {
 	case Cmd::Map:
 	case Cmd::Entrance:
+	case Cmd::Know:
 		if (w.size() != 1)
 			return "one word";
 		c.word = w[0];
 		return {};
+	case Cmd::Gold: {
+		const std::optional<int> gold = w.size() == 1 ? whole<int>(w[0]) : std::nullopt;
+		if (!gold || *gold < 0)
+			return "N: the party's gold, 0 or more";
+		c.a = static_cast<float>(*gold);
+		return {};
+	}
 	case Cmd::At:
 		return w.size() == 2 && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Z in metres";
 	case Cmd::Party:

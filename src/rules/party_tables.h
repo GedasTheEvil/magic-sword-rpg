@@ -153,6 +153,15 @@ struct AwardRow {
 	int line = 0;
 };
 
+// A knowledge (plan knowledge, design.md Party): what a teacher asks for it, whether a new party has it. Its name and
+// right-click text are its award row's (kind knowledge): every knowledge has one, every knowledge award a row here.
+struct KnowledgeRow {
+	std::string id;
+	int price = 0; // gold
+	bool start = false; // a new party knows it (Baltic)
+	int line = 0;
+};
+
 struct PartyTables {
 	std::vector<ClassRow> classes;
 	std::vector<SkillRow> skills; // by Skill, from Skill::Sword (index 0 is Skill::None's empty row)
@@ -162,6 +171,7 @@ struct PartyTables {
 	std::vector<BonusStep> bonusSteps; // ascending, the first from 0
 	std::vector<CreationChoice> defaultParty;
 	std::vector<AwardRow> awards; // awards.tsv's order
+	std::vector<KnowledgeRow> knowledge; // knowledge.tsv's order
 
 	[[nodiscard]] const ClassRow* classRow(std::string_view id) const;
 	// The tier 1 row a class row promotes from (itself at tier 1).
@@ -169,6 +179,7 @@ struct PartyTables {
 	[[nodiscard]] const SkillRow& skill(Skill skill) const { return skills[static_cast<size_t>(skill)]; }
 	[[nodiscard]] const ConditionRow& condition(Condition c) const { return conditions[static_cast<size_t>(c)]; }
 	[[nodiscard]] const AwardRow* award(std::string_view id) const;
+	[[nodiscard]] const KnowledgeRow* knowledgeRow(std::string_view id) const;
 };
 
 [[nodiscard]] const std::string& className(const ClassRow& row, Sex sex);
@@ -181,11 +192,13 @@ void parseSkillRanks(std::string_view text, PartyTables& tables, MapErrors& erro
 std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& errors);
 std::vector<BonusStep> parseAttributeBonus(std::string_view text, MapErrors& errors);
 std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors);
+std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& errors);
 // The rows as choices; checked against the creation rule by loadPartyTables.
 std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& errors);
 
 // Loads the party tables under `dir` (TABLES_DIR) and checks them across files (a promotion's class, a starting skill
-// the class can learn, the default party against the creation rule). Errors as loadTables'.
+// the class can learn, the default party against the creation rule, a knowledge row and its award row both ways).
+// Errors as loadTables'.
 std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<std::string>& errors);
 
 #endif

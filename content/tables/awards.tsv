@@ -1,10 +1,13 @@
 # Awards (plan awards-page, design.md UI): the rows of a character's Awards page, MM's. kind: knowledge (the party's,
 # shown on every character's page: plan knowledge), promotion (the one promoted; class: the class row it promotes
-# to), quest (all four who did it: plan village-quests). text: the row; info: the right-click's text (default the
-# row's). `{class}` in either: the class's name for the character's sex. The quest and promotion code grants them
-# once it exists; until then the scenario command `award N ID`.
+# to), quest (all four who did it: plan village-quests). A knowledge's price and start: knowledge.tsv. text: the row;
+# info: the right-click's text (default the row's). `{class}` in either: the class's name for the character's sex. The
+# quest and promotion code grants them once it exists; until then the scenario command `award N ID`.
 id	kind	text	info	class
 baltic	knowledge	Baltic tongue	Speaks the Baltic tongue of the villages and hill forts, born to it.	
+slavic	knowledge	Slavic tongue	Speaks the tongue of the Slavic lands to the east and south.	
+germanic	knowledge	Germanic tongue	Speaks the tongue of the Order's knights and their towns.	
+latin	knowledge	Latin	Speaks the clergy's Latin.	
 letters	knowledge	Letters	Reads and writes the letters of the Latin books and the orders' scrolls.	
 rune_lore	knowledge	Rune lore	Reads the carved signs of rune staves and painted cloths.	
 cartography	knowledge	Cartography	Reads maps and keeps the party's map of the lands it has seen.	

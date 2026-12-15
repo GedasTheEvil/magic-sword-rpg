@@ -45,6 +45,10 @@ class Reader {
 			return;
 		}
 		const std::string_view word = s.substr(0, s.find_first_of(" \t"));
+		if (word == "teaches") {
+			teaches(number, trimmed(s.substr(word.size())));
+			return;
+		}
 		if (word == "greeting" || word == "line" || word == "topic") {
 			keyword(number, word, trimmed(s.substr(word.size())));
 			return;
@@ -69,6 +73,21 @@ class Reader {
 	Topic topic;
 	std::set<std::string, std::less<>> topicIds;
 	bool greeting = false;
+
+	// A line of its own: the block before it ends, no text comes under it.
+	void teaches(int number, std::string_view id) {
+		close();
+		block = {};
+		if (!isId(id)) {
+			errors.add(number, "'teaches ID': one knowledge id");
+			return;
+		}
+		if (std::ranges::contains(talk.teaches, id, &Teaching::id)) {
+			errors.add(number, "teaches '" + std::string(id) + "' again");
+			return;
+		}
+		talk.teaches.push_back({std::string(id), number});
+	}
 
 	void keyword(int number, std::string_view word, std::string_view rest) {
 		close();

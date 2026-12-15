@@ -1,4 +1,5 @@
 #include "character.h"
+#include "knowledge.h"
 
 #include <algorithm>
 #include <format>
@@ -211,6 +212,7 @@ Party defaultParty(const PartyTables& tables) {
 	Party party;
 	for (size_t i = 0; i < party.members.size() && i < tables.defaultParty.size(); i++)
 		party.members[i] = createCharacter(tables, tables.defaultParty[i]);
+	giveStartKnowledge(tables, party);
 	return party;
 }
 

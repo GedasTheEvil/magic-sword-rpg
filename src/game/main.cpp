@@ -74,6 +74,7 @@
 #include "../rules/character.h"
 #include "../rules/character_screen.h"
 #include "../rules/combat.h"
+#include "../rules/knowledge.h"
 #include "../rules/party_create.h"
 #include "../rules/portrait.h"
 #include "../render/fire.h"
@@ -1119,6 +1120,8 @@ int main(int argc, char* argv[]) {
 	checkTableFiles(tables, TABLES_DIR, MEDIA_DIR, errors);
 	const std::optional<PartyTables> partyTables = loadPartyTables(TABLES_DIR, errors);
 	const std::map<std::string, Talk> talk = loadTalk(TALK_DIR, tables, TABLES_DIR, errors); // plan village-npcs
+	if (partyTables)
+		checkTeachers(*partyTables, talk, TALK_DIR, errors); // plan knowledge
 	if (!errors.empty() || !partyTables)
 		return printErrors(errors);
 	// The party (plan party-stats): the default one, or the creation screen's (plan party-create) once it is made.
@@ -1268,6 +1271,7 @@ int main(int argc, char* argv[]) {
 	auto characterView = std::make_unique<CharacterView>();
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
 	links->setPeople(&tables, &talk);
+	links->setParty(&party, &*partyTables); // a teacher's lessons (plan knowledge)
 	loading->step();
 	std::optional<Trip> trip; // a door's or the travel prompt's, taken before the next move (plan map-links)
 	EdgeWatch edgeWatch;

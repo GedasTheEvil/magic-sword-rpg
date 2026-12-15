@@ -1,6 +1,7 @@
 #include "link_screens.h"
 
 #include "../render/gl/gl_includes.h"
+#include "../rules/knowledge.h"
 #include <algorithm>
 #include <format>
 
@@ -54,6 +55,11 @@ void LinkScreens::setPeople(const Tables* tables, const std::map<std::string, Ta
 	talk_ = talk;
 }
 
+void LinkScreens::setParty(Party* party, const PartyTables* tables) {
+	party_ = party;
+	partyTables_ = tables;
+}
+
 const Talk* LinkScreens::talkOf(const NpcRow& person) const {
 	if (talk_ == nullptr)
 		return nullptr;
@@ -99,15 +105,22 @@ void LinkScreens::pick(int person) {
 	topic_ = -1;
 	const Talk* talk = talkOf(*people_[static_cast<size_t>(person)]);
 	greeting_ = talk != nullptr ? talk->greet(rng_.next()) : "...";
+	if (talk != nullptr && partyTables_ != nullptr)
+		for (const Teaching& t : talk->teaches)
+			greeting_ += "\n" + learnOffer(*partyTables_, t.id);
 	setOptions();
 }
 
 void LinkScreens::setOptions() {
 	options_.clear();
 	if (picked_ >= 0)
-		if (const Talk* talk = talkOf(*people_[static_cast<size_t>(picked_)]))
+		if (const Talk* talk = talkOf(*people_[static_cast<size_t>(picked_)])) {
 			for (const Topic& t : talk->topics)
 				options_.push_back(t.title);
+			if (partyTables_ != nullptr)
+				for (const Teaching& t : talk->teaches)
+					options_.push_back(learnTitle(*partyTables_, t.id));
+		}
 	options_.emplace_back("Leave");
 }
 
@@ -154,6 +167,13 @@ std::optional<Trip> LinkScreens::choose(int option) {
 	}
 	if (option >= static_cast<int>(options_.size()) - 1) { // Leave
 		kind_ = Kind::None;
+		return std::nullopt;
+	}
+	const Talk* talk = person() != nullptr ? talkOf(*person()) : nullptr;
+	const int topics = talk != nullptr ? static_cast<int>(talk->topics.size()) : 0;
+	if (option >= topics && talk != nullptr && party_ != nullptr && partyTables_ != nullptr) { // a Learn tile
+		const std::string& id = talk->teaches[static_cast<size_t>(option - topics)].id;
+		ui::message(learnText(*partyTables_, *party_, id, learn(*partyTables_, *party_, id)));
 		return std::nullopt;
 	}
 	topic_ = option;

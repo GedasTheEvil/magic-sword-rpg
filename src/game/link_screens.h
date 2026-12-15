@@ -4,15 +4,17 @@
 // The screens a link or a person opens (plans map-links, village-npcs, village-walkers): a building's screen behind
 // its door (its name, its people's portraits; a click on one shows their greeting and topics, a topic's tile its
 // text), the talk box of a walker in the street (their portrait, name, greeting and topics, a box over the view) and
-// the travel prompt at a region's edge ("Travel to X? It takes N days.", Yes, No). All hold the party still. The
-// layouts are GL-free (src/core/dialog_layout.h); this draws them with the ui parts (ui_draw.h) and reads their keys
-// and clicks. A right-click on a portrait: who they are.
+// the travel prompt at a region's edge ("Travel to X? It takes N days.", Yes, No). A teacher (plan knowledge) offers
+// their knowledge under the greeting and a "Learn X" tile; taking it learns it (the message line says so, or why not).
+// All hold the party still. The layouts are GL-free (src/core/dialog_layout.h); this draws them with the ui parts
+// (ui_draw.h) and reads their keys and clicks. A right-click on a portrait: who they are.
 
 #include "../core/dialog_layout.h"
 #include "../core/rng.h"
 #include "../render/font.h"
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
+#include "../rules/character.h"
 #include "../world/links.h"
 #include "../world/tables.h"
 #include "../world/talk.h"
@@ -27,6 +29,8 @@ class LinkScreens {
   public:
 	// The people and what they say (the game's tables), read when a screen opens.
 	void setPeople(const Tables* tables, const std::map<std::string, Talk>* talk);
+	// The party who learns from a teacher (plan knowledge).
+	void setParty(Party* party, const PartyTables* tables);
 	void openBuilding(const std::string& id);
 	// A walker's talk box (plan village-walkers).
 	void openTalk(const NpcRow& person);
@@ -44,7 +48,8 @@ class LinkScreens {
 	// An event while open: Escape (and N) close it; on the prompt Enter, F, Space and Y take Yes; a click a person, a
 	// topic or an option; the right button holds a portrait's info. The trip when the prompt's Yes is taken.
 	std::optional<Trip> handle(const SDL_Event& event, int windowW, int windowH);
-	// Option `option` taken (0: the first): a topic shows its text, Leave closes; the prompt's Yes gives its trip.
+	// Option `option` taken (0: the first): a topic shows its text, a Learn tile learns, Leave closes; the prompt's Yes
+	// gives its trip.
 	std::optional<Trip> choose(int option);
 	// Over the frame in a resX x resY window; `mouse` (for the hover) in window points of a windowW x windowH window.
 	void draw(int resX, int resY, std::optional<ui::Point> mouse, int windowW, int windowH);
@@ -54,12 +59,14 @@ class LinkScreens {
 	Kind kind_ = Kind::None;
 	const Tables* tables_ = nullptr;
 	const std::map<std::string, Talk>* talk_ = nullptr;
+	Party* party_ = nullptr;
+	const PartyTables* partyTables_ = nullptr;
 	std::string title_, text_;
 	std::vector<const NpcRow*> people_;
 	int picked_ = -1; // in people_
 	int topic_ = -1; // in the picked one's topics
 	std::string greeting_;
-	std::vector<std::string> options_;
+	std::vector<std::string> options_; // the topics, the Learn tiles, Leave
 	Trip trip_;
 	Rng rng_{7}; // a pool line's pick
 	Font titleFont_, heading_, body_, small_;

@@ -30,6 +30,8 @@ enum class Cmd : std::uint8_t {
 	Condition,
 	Points,
 	Award,
+	Know,
+	Gold,
 	Character,
 	Size,
 	// Setup or run.

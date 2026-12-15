@@ -397,7 +397,7 @@ void foldSetup() {
 		case Cmd::Size:
 			s.size = {static_cast<int>(c.a), static_cast<int>(c.b)};
 			break;
-		default: // give, wear: giveItems; award: grantAwards
+		default: // give, wear: giveItems; award, know, gold: grantAwards
 			break;
 		}
 	}
@@ -493,6 +493,16 @@ void giveItems(const Tables& tables, Party& party, std::vector<std::string>& err
 void grantAwards(const PartyTables& tables, Party& party, std::vector<std::string>& errors) {
 	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
 		const Command& c = gRun.script.commands[i];
+		if (c.cmd == Cmd::Gold)
+			party.gold = static_cast<int>(c.a);
+		if (c.cmd == Cmd::Know) {
+			if (tables.knowledgeRow(c.word) == nullptr)
+				errors.push_back(
+					std::format("{} line {}: {}: no knowledge '{}' in knowledge.tsv", gRun.path, c.line, c.text, c.word)
+				);
+			else
+				grant(tables, party, 0, c.word);
+		}
 		if (c.cmd != Cmd::Award)
 			continue;
 		if (tables.award(c.words[1]) == nullptr)

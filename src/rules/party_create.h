@@ -53,7 +53,8 @@ void eraseName(PartyCreation& creation);
 // What keeps Accept refused: creationErrors of each character, after its name ("Ruta: skills: 1 picked, not 2";
 // "Character 2: name: none" without one). Empty: Accept starts the game.
 [[nodiscard]] std::vector<std::string> creationRefusals(const PartyTables& tables, const PartyCreation& creation);
-// The party made (createCharacter each) when creationRefusals is empty; else none, `refusal` its first line.
+// The party made (createCharacter each, the start knowledge: plan knowledge) when creationRefusals is empty; else
+// none, `refusal` its first line.
 [[nodiscard]] std::optional<Party> acceptCreation(const PartyTables& tables, PartyCreation& creation);
 
 // --- Layout and clicks ---

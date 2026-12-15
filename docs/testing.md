@@ -117,6 +117,8 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `condition N CONDITION` | Setup. As `--condition`: character N gets a condition (`condition 2 poisoned`). |
 | `points N AMOUNT` | Setup. As `--points`: character N has AMOUNT skill points to spend on the Skills page (`points 1 10`). |
 | `award N ID` | Setup. Grants award ID (`awards.tsv`) to character N; a knowledge to the party (plan awards-page; `award 1 quest_bat_cave`). |
+| `know ID` | Setup. The party knows ID (`knowledge.tsv`; plan knowledge; `know cartography`). |
+| `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
 | `character N` | Setup. Character N's screen open at the start (as `--character`). |
 | `size WxH` | Setup. The window's size (default 1280x720). |
 | `face DEG` | Setup or run. The way to look, 0 north, 90 west. |

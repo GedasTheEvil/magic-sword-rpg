@@ -1,4 +1,5 @@
 #include "party_create.h"
+#include "knowledge.h"
 #include <algorithm>
 #include <format>
 
@@ -144,6 +145,7 @@ std::optional<Party> acceptCreation(const PartyTables& tables, PartyCreation& cr
 			c.name.pop_back();
 		party.members[i] = createCharacter(tables, c);
 	}
+	giveStartKnowledge(tables, party); // plan knowledge
 	creation.refusal.clear();
 	return party;
 }

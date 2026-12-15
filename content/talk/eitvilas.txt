@@ -13,3 +13,6 @@ smoke. Big ones. One took a lamb last month.
 topic bog Raganų raistas
 The witches' bog, in the forest beyond the river. The pools are shallow, you can wade them, but I would not go there
 after dark. Lights dance over the water at night, and they are not fireflies.
+
+# Plan knowledge: he teaches the party to read and keep maps.
+teaches cartography

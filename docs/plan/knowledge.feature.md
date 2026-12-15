@@ -1,6 +1,6 @@
 # Knowledge: things a character knows, bought for gold, no skill points, listed as awards
 
-Status: draft 2026-12-14, size M, needs first: [awards-page](solved/awards-page.feature.md),
+Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs first: [awards-page](solved/awards-page.feature.md),
 [village-npcs](solved/village-npcs.feature.md).
 
 ## Idea
@@ -41,8 +41,20 @@ The first knowledges (each its own draft for what it unlocks):
 * Prices: 100 to 500 gold to start (table data, balanced later if needed); cartography and letters dearer than a
   tongue.
 
+## Implemented
+
+* `knowledge.tsv` has id, price and start only: the name and the right-click text stay in the award row (no second
+  copy); `loadPartyTables` checks both ways (each knowledge row its award row, each knowledge award its row). Slavic,
+  Germanic and Latin got their award rows.
+* The teacher's `teaches ID` line is in their talk file (`content/talk/`); Eitvilas the hunter (the tavern) teaches
+  cartography. His offer shows under the greeting, a "Learn Cartography" tile before Leave.
+* Scenario commands `know ID` and `gold N` (the play-test needs gold); scenario `tests/scenarios/knowledge.txt`.
+* The teacher's tongue (no lesson without a shared tongue) waits for plan languages.
+
 ## Play-test
 
-* `bin/game --play tests/play/knowledge.txt` (the village, a teacher of cartography, gold in the purse): every
-  character's Awards page lists Baltic; talk to the teacher, learn cartography: the gold drops once, it shows on every
-  character's Awards page; learn again: refused, the message line says why.
+* `bin/game --play tests/play/knowledge.txt` (at the tavern's door, 600 gold): every character's Awards page lists
+  Baltic tongue.
+* F, click Eitvilas: "I can teach you Cartography for 500 gold."; Learn Cartography: gold 600 to 100, on every
+  character's Awards page.
+* Learn Cartography again: refused, the message line says the party knows it already.

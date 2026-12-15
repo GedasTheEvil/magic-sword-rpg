@@ -120,7 +120,7 @@ RaiseCheck raiseSkill(Character& c, Skill skill);
 // The character of a choice that passes creationErrors: level 1, the fixed and picked skills at level 1, full health
 // and mana.
 [[nodiscard]] Character createCharacter(const PartyTables& tables, const CreationChoice& choice);
-// The default party (party_default.tsv).
+// The default party (party_default.tsv), with the start knowledge (plan knowledge).
 [[nodiscard]] Party defaultParty(const PartyTables& tables);
 // Puts the default party's starting items (party_default.tsv's items, plan inventory-screen) in their grids, each at
 // its first free cell (its cells from its picture under `mediaDir`). An unknown item or one without room is an error

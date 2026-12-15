@@ -18,6 +18,11 @@ const AwardRow* PartyTables::award(std::string_view id) const {
 	return it == awards.end() ? nullptr : &*it;
 }
 
+const KnowledgeRow* PartyTables::knowledgeRow(std::string_view id) const {
+	const auto it = std::ranges::find(knowledge, id, &KnowledgeRow::id);
+	return it == knowledge.end() ? nullptr : &*it;
+}
+
 const ClassRow& PartyTables::baseClass(const ClassRow& row) const {
 	const ClassRow* r = &row;
 	for (int i = 0; i < PROMOTION_TIERS && r->tier > 1; i++) {
@@ -328,6 +333,28 @@ std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors) {
 	return rows;
 }
 
+std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& errors) {
+	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"price", true}, {"start"}};
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, COLUMNS, errors);
+	std::vector<KnowledgeRow> rows;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		KnowledgeRow k;
+		k.line = row.line;
+		k.id = r.id("id");
+		k.price = r.integer("price", 0, 1'000'000, 0);
+		k.start = r.flag("start");
+		if (r.rowOk() && std::ranges::contains(rows, k.id, &KnowledgeRow::id))
+			r.error("id", "'" + k.id + "' again");
+		if (r.rowOk())
+			rows.push_back(std::move(k));
+	}
+	return rows;
+}
+
 std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& errors) {
 	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"name", true}, {"severity", true}, {"colour", true}};
 	const TsvText tsv = splitTsv(text, errors);
@@ -492,6 +519,7 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	});
 	load("party_default.tsv", [&](std::string_view t, MapErrors& e) { tables.defaultParty = parseDefaultParty(t, e); });
 	load("awards.tsv", [&](std::string_view t, MapErrors& e) { tables.awards = parseAwards(t, e); });
+	load("knowledge.tsv", [&](std::string_view t, MapErrors& e) { tables.knowledge = parseKnowledge(t, e); });
 	if (errors.size() != before)
 		return std::nullopt;
 	MapErrors classErrors(dir + "/classes.tsv");
@@ -501,7 +529,14 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	for (const AwardRow& a : tables.awards)
 		if (!a.classId.empty() && tables.classRow(a.classId) == nullptr)
 			awardErrors.add(a.line, "class: no class '" + a.classId + "' in classes.tsv");
+		else if (a.kind == AwardKind::Knowledge && tables.knowledgeRow(a.id) == nullptr)
+			awardErrors.add(a.line, "a knowledge without its row in knowledge.tsv");
 	keep(errors, awardErrors);
+	MapErrors knowledgeErrors(dir + "/knowledge.tsv");
+	for (const KnowledgeRow& k : tables.knowledge)
+		if (const AwardRow* a = tables.award(k.id); a == nullptr || a->kind != AwardKind::Knowledge)
+			knowledgeErrors.add(k.line, "id: no knowledge award '" + k.id + "' in awards.tsv (its name and text)");
+	keep(errors, knowledgeErrors);
 	MapErrors partyErrors(dir + "/party_default.tsv");
 	for (const CreationChoice& choice : tables.defaultParty)
 		for (const std::string& e : creationErrors(tables, choice))
