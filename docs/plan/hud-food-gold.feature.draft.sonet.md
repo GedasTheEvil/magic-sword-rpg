@@ -12,7 +12,7 @@ above the sundial (plan calendar puts the sundial next to the minimap).
 * Two lines in the bar's right end, above the sundial: food (icon: an apple and a piece of meat) and its count
   (`Party::food`, plan calendar), gold (icon: a few coins) and its count (`Party::gold`, the purse). The number right
   of the icon, the [ui.md](../ui.md) fonts and colours; large counts fit (gold up to 6 digits).
-* Icons drawn by `tools/textures/ui.py` (a new `--only items` part, as `conditions.png`: a small RGBA sheet, two
+* Icons drawn by `tools/textures/ui.py` (a new `--only hud` part, as `conditions.png`: a small RGBA sheet, two
   cells, `media/textures/ui/hud_icons.png`), shared by all skins.
 * If the bar's right end has no room above the sundial at the smallest window, the sundial and the two counts share
   the column (counts above, sundial below, both smaller); the minimap keeps its size.
