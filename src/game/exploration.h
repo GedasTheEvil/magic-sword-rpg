@@ -1,0 +1,118 @@
+#ifndef EXPLORATION_H
+#define EXPLORATION_H
+
+// The game once the world is loaded (plan architecture-game-state, step 6: out of main.cpp): the exploration's input
+// (the keys, the clicks on the view and the party bar, the use key; what no open screen takes), the screen stack over
+// it, the trips between maps, each frame's update of the party, the fight, the villagers, the movers and the clock,
+// and its drawing: the 3D view, the party bar, the screens. main sets it up and runs the loop.
+
+#include "fight.h"
+#include "link_screens.h"
+#include "options.h"
+#include "party_hud.h"
+#include "party_move.h"
+#include "party_screens.h"
+#include "rest_screen.h"
+#include "scenario.h"
+#include "screen.h"
+#include "villagers.h"
+#include "world_scene.h"
+#include "../rules/game_state.h"
+#include "../world/links.h"
+#include "../world/tables.h"
+#include <SDL3/SDL_events.h>
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+class GlWindow;
+
+// The map's monsters and villagers (plans monster-combat, village-walkers): at the start and after each trip; the
+// villagers of a map attacked before join the fight at once.
+void EnterFight(
+	Fight& fight,
+	Villagers& villagers,
+	const World& world,
+	const Tables& tables,
+	const std::string& mapDir,
+	std::vector<std::string>& errors
+);
+
+class Exploration {
+  public:
+	// What it plays on, all set up and loaded by main; they outlive it.
+	struct Parts {
+		GlWindow& window;
+		const Tables& tables;
+		const PartyTables& partyTables;
+		GameState& game;
+		Options& options;
+		std::unique_ptr<World>& world;
+		Scene& scene;
+		std::map<std::string, std::unique_ptr<Shared>>& models;
+		std::vector<std::string>& errors;
+		Fight& fight;
+		Villagers& villagers;
+		LinkScreens& links;
+		RestScreen& rest;
+		PartyHud& hud;
+		MoveSounds& sounds;
+	};
+	explicit Exploration(const Parts& parts);
+
+	// What the scenario runner reads and drives (plan scenario-runner).
+	[[nodiscard]] Scenario::View scenarioView() const;
+	// Before the frame's events.
+	void beginEvents();
+	// An event: the top screen's if it takes it, else the exploration's. False: the game ends (the window closed, or
+	// Escape with no screen open).
+	bool handle(const SDL_Event& event);
+	// After the frame's events (`frame`: the frames drawn, for --use): the pointer's mode, the trip taken, the update.
+	// False: the game ends (the window closed during a trip's loading).
+	bool update(int frame);
+	// The frame in a w x h window (pixels).
+	void draw(int w, int h);
+
+  private:
+	[[nodiscard]] Indoors* indoors() const;
+	[[nodiscard]] Outdoors* outdoors() const;
+	[[nodiscard]] ScreenContext screenContext() const;
+	[[nodiscard]] FightParty fightParty() const;
+	[[nodiscard]] PartySpot partySpot() const;
+	[[nodiscard]] RestContext restContext();
+	void select(int wanted);
+	void talkTo(int walker);
+	// The use key (plan map-links, map-movers, monster-combat): a corpse in reach, a villager, the door in reach, else
+	// a switch or a mover.
+	void use();
+	// A click on the view (plan monster-combat): a monster under it attacked, a corpse looted, else the use key's.
+	void clickView(float mx, float my);
+	void attackKey(); // Q
+	void leftClick(const SDL_Event& event);
+	void rightClick(const SDL_Event& event);
+	void toggleFreeLook();
+	// The trip taken (plan map-links): false when the window closed during its loading.
+	bool takeTrip(const Trip& trip);
+	void updateWorld(float seconds, int now);
+	void updateMovers(float seconds);
+	void updateHints();
+
+	Parts p_;
+	CharacterScreen character_;
+	SpellbookScreen spellbook_;
+	ScreenStack screens_;
+	ScreenContext context_; // this frame's, for the events
+	std::optional<Trip> trip_; // a door's or the travel prompt's, taken before the next move (plan map-links)
+	EdgeWatch edgeWatch_;
+	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
+	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
+	bool looking_ = false; // the right mouse button held, in the fixed camera mode
+	bool pointerHeld_ = false; // the window holds the pointer (relative mouse mode) for free look
+	bool enemiesNear_ = false; // a rest refused (plan calendar): set each frame
+	int last_ = 0; // the last update's GameClock time
+	int now_ = 0;
+};
+
+#endif
