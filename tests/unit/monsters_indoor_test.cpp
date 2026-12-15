@@ -7,6 +7,7 @@
 #include "../../src/world/monsters.h"
 #include "../../src/world/tables.h"
 #include <cmath>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -144,4 +145,21 @@ TEST_CASE("bat-cave: the map checker finds an indoor monster out of reach") {
 	const MapReport r = checkMap(map, [](const std::string&) { return nullptr; });
 	REQUIRE(r.errors.size() == 1);
 	CHECK(r.errors[0].find("rooms/indoor.map:9: monster bat at 22,2 is out of reach") != std::string::npos);
+}
+
+TEST_CASE("bat-cave: the shipped cave loads, its exit leads to Pagirys, its six bats placed in its rooms") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> shipped = loadTables(TABLES_DIR, errors);
+	REQUIRE(shipped.has_value());
+	const std::optional<IndoorMap> cave = loadIndoor("content/maps/bat-cave", *shipped, errors);
+	REQUIRE(cave.has_value());
+	CHECK(errors.empty());
+	REQUIRE(cave->doors.size() == 1);
+	CHECK(cave->doors[0].exit);
+	CHECK(cave->doors[0].map == "pagirys");
+	const MonsterGround world(*cave);
+	const Monsters monsters(world, *shipped, {}, 1);
+	CHECK(monsters.all.size() == 6);
+	for (const Monster& m : monsters.all)
+		CHECK(cave->sectorHolding(m.x, m.y, m.z) >= 0);
 }

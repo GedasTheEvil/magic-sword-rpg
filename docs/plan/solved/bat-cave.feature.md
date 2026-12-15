@@ -1,10 +1,10 @@
 # The bat cave near the first village
 
-Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [village-map](solved/village-map.feature.md).
+Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [village-map](village-map.feature.md).
 
 ## Idea
 
-The first map's small indoor map ([design.md](../design.md#first-map)): a cave whose mouth is the rock outcrop at the
+The first map's small indoor map ([design.md](../../design.md#first-map)): a cave whose mouth is the rock outcrop at the
 hill fort's foot in the village region (Pagirys) (plan village-map). The bats of the village quests live here.
 
 ## Plan
@@ -36,7 +36,7 @@ hill fort's foot in the village region (Pagirys) (plan village-map). The bats of
   streaks, earth and grit with bare rock and pebbles; dungeon-crawl's stone looked built.
 * Pagirys: `door 59 119 map bat-cave entrance mouth yaw 90`, at the foot of the outcrop's cliff. No cave-mouth model:
   the door is a spot at the rock face (its name shows when in reach).
-* tools/map/render.py draws an indoor map's monsters. Scenario: tests/scenarios/bat-cave.txt.
+* tools/map/render.py draws an indoor map's monsters. Scenario: tests/scenarios/solved/bat-cave.txt.
 
 ## Play-test
 

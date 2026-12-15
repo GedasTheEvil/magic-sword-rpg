@@ -1,4 +1,0 @@
-# Bat cave (plan bat-cave): in front of the cave's door at the outcrop, the hill fort's west foot in Pagirys.
-map pagirys
-at 57.2 119
-face 270

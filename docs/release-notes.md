@@ -150,3 +150,9 @@ Features:
 
 * `monster-info`: Monster info screen: right-click any monster
 * `monster-resistances`: Monster resistances as percentages per damage type, physical included
+
+## 0.21.0 (2026-12-15)
+
+Features:
+
+* `bat-cave`: The bat cave near the first village
