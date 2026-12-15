@@ -48,6 +48,7 @@ Every screen shares one look (`src/render/ui_draw.h`). Canvas, parts, colours, f
 Models are built procedurally in Blender Python scripts, with Blender 5 only (never the system `blender`). Making one
 (Blender path and MCP, steps, tools, format conventions): [docs/modeling.md](docs/modeling.md). The monsters and
 characters reused from dungeon-crawl are listed in [docs/design.md](docs/design.md#monsters).
+Every new animated model is a skinned `.glb` ([skeletal models](docs/modeling.md#skeletal-models)), never MD3.
 
 ## Maps
 Outdoor regions: `tools/map/region_gen.py` writes a region's first draft once. From then on its PNGs (`heights.png`,

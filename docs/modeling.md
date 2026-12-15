@@ -15,8 +15,8 @@ started (port 9876).
    textures), `build()`, `export()` and CLI flags. Shared helpers come from `common.py`.
 3. Iterate in live Blender (MCP) or headless with `render_sheet.py`; check the motion (`--onion`, `--paths`, `MINZ`,
    `SEAM`, `SLIDE`).
-4. `-- --export`, then `md3_stats.py` and `bin/model-viewer` on the files (the `.md3` files, or the skinned `.glb`:
-   [Skeletal models](#skeletal-models)).
+4. `-- --export`, then `md3_stats.py` and `bin/model-viewer` on the files (a new animated model: the skinned `.glb`
+   only, [Skeletal models](#skeletal-models); `.md3` for static props and items).
 5. Wire it in: a row in `content/tables/monsters.tsv`, `decor.tsv` or `items/<kind>.tsv` (plan data-tables; maps
    place it by its row's id; an item's inventory picture by `tools/item_pictures.py ID`; `bin/tablecheck`), sounds in `media/sounds/<category>/<name>_{wake,att,die}.wav`, a look in the game.
 6. A monster with a boss: the boss texture on the same UVs (`--boss-texture`, `<NAME>_TEX=<boss>` in review renders).
@@ -191,8 +191,8 @@ hieroglyph sheet) and `font_sheet.py`.
 
 ## Skeletal models
 
-Plan skeletal-models: a rigged model can ship as one skinned `.glb` (glTF 2.0 binary) instead of an `.md3` file per
-clip. The mesh is stored once in its bind pose with up to 4 bone weights a vertex, and every clip as the bones' poses,
+Rule (2026-12-15): every new animated model is a skinned `.glb`, never MD3. Plan skeletal-models: a rigged model
+ships as one skinned `.glb` (glTF 2.0 binary) instead of an `.md3` file per clip. The mesh is stored once in its bind pose with up to 4 bone weights a vertex, and every clip as the bones' poses,
 one a frame (frames 0 .. N-1, as the MD3 files have them); the GPU skins the mesh (`render/gl/skin.h`) and slerps the
 bones between frames. The rat measured (2026-12-14): 6.45 MB of MD3 on disk -> 0.59 MB, 18.0 MB of vertex buffers ->
 0.35 MB, `LoadClips` 28-41 ms -> 5-6 ms; the pictures and the hitbox extents the same.
@@ -209,9 +209,10 @@ bones between frames. The rat measured (2026-12-14): 6.45 MB of MD3 on disk -> 0
   joints with translation, rotation and scale (no matrices). One mesh node with a skin; its triangle primitives.
 * Attachments: `SkinnedMesh::JointMatrices` gives every joint's matrix of a pose, `JointIndex("hand.R")` picks one: a
   held item follows it. Nothing uses it yet.
-* Stay MD3: models whose shape the bones do not drive (meshes rebuilt per frame such as the worm's, `md3.py`-written
-  ones, verlet cloth such as the mummy's strips, shape keys) and props and items without animation. The other
-  monsters move over to `.glb` only when someone remodels them; no mass conversion.
+* Stay MD3: the existing models whose shape the bones do not drive (meshes rebuilt per frame such as the worm's,
+  `md3.py`-written ones, verlet cloth such as the mummy's strips, shape keys) and props and items without animation.
+  A new animated model whose motion bones cannot carry is rigged so they can (cloth and strips on bone chains), not
+  shipped as MD3. The other monsters move over to `.glb` only when someone remodels them; no mass conversion.
 * Sharing clips between bodies on one rig (the villagers) is the next step: today each `.glb` carries its own clips
   (small: the rat's six are about 0.25 MB).
 

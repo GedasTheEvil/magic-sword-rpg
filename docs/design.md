@@ -20,8 +20,9 @@ mixing, building screens, travel), never its named lore (its peoples, gods, vill
   while each character acts, and back.
 * **Outdoor and indoor maps.** Open outdoor regions (terrain, towns, roads, water) and indoor maps under them
   (dungeons, caves, castles, houses), entered through doors and stairs.
-* **3D monsters.** Monsters are animated 3D models (MD3), not sprites: the dungeon-crawl models first, new ones from
-  Blender later.
+* **3D monsters.** Monsters are animated 3D models, not sprites: the dungeon-crawl models first (MD3), new ones from
+  Blender. Every new animated model is a skinned `.glb` (rule of 2026-12-15;
+  [modeling.md](modeling.md#skeletal-models)).
 
 ## Art
 
