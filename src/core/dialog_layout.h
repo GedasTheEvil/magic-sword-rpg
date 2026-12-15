@@ -61,6 +61,21 @@ struct RestLayout {
 };
 [[nodiscard]] RestLayout restLayout(int options);
 
+// The monster info box (plan monster-info, MM8's): over the view, above the party bar, while the right button is held
+// on a monster. The name's strip on top, the health bar under it; left the picture (a dark square: the model drawn
+// live) with the effects' field under it; right two fields: the numbers, and the resistances under their heading.
+// GL-free.
+constexpr float MONSTER_INFO_LINE = 3.6f; // a line of the small font
+constexpr float MONSTER_INFO_CHAR = 1.3f; // the small font's letters at most, on average: the columns are counted in it
+struct MonsterInfoLayout {
+	Rect page, title, health;
+	Rect picture; // a square
+	Rect effects; // "Effects" and its lines
+	Rect numbers; // a line each
+	Rect resistances; // the heading, then a line each
+};
+[[nodiscard]] MonsterInfoLayout monsterInfoLayout(int numbers, int resistances);
+
 } // namespace ui
 
 #endif

@@ -1,0 +1,4 @@
+# monster-info: old Butrimas by the well in front; hold the right button on him.
+map pagirys
+at 222 289
+face 180

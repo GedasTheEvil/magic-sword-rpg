@@ -53,6 +53,9 @@ class Villagers {
 	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ);
 	// The walkers within range metres of the eye as shadow casters, as draw last posed them.
 	void castShadows(float eyeX, float eyeZ, float range) const;
+	// Walker i at unit size at the origin, turned yawDeg from facing the viewer (plan monster-info's picture); false
+	// when it has no model.
+	bool showPortrait(size_t i, float yawDeg) const;
 
   private:
 	struct Look {

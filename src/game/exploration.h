@@ -8,6 +8,7 @@
 
 #include "fight.h"
 #include "link_screens.h"
+#include "monster_info_view.h"
 #include "options.h"
 #include "party_hud.h"
 #include "party_move.h"
@@ -89,6 +90,11 @@ class Exploration {
 	void use();
 	// A click on the view (plan monster-combat): a monster under it attacked, a corpse looted, else the use key's.
 	void clickView(float mx, float my);
+	[[nodiscard]] ViewRay rayAt(float mx, float my) const; // through a window pixel
+	// The right button pressed on the view (plan monster-info): the monster or the villager under it shows its info
+	// box until the button is let go; true when one is there.
+	bool holdMonsterInfo(float mx, float my);
+	void drawMonsterInfo(int w, int h);
 	void attackKey(); // Q
 	void leftClick(const SDL_Event& event);
 	void rightClick(const SDL_Event& event);
@@ -109,6 +115,9 @@ class Exploration {
 	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
 	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
 	bool looking_ = false; // the right mouse button held, in the fixed camera mode
+	// The monster (or the walker) whose info box shows while the right button is held (plan monster-info); -1: none.
+	int infoMonster_ = -1, infoWalker_ = -1;
+	MonsterInfoView infoView_;
 	bool pointerHeld_ = false; // the window holds the pointer (relative mouse mode) for free look
 	bool enemiesNear_ = false; // a rest refused (plan calendar): set each frame
 	int last_ = 0; // the last update's GameClock time

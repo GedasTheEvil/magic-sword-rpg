@@ -70,6 +70,11 @@ and sex) above the shown character's field (class and sex, health and mana, the 
 party follows the rule, Reset; the attributes with - and +; the class's skills and the pick tiles, red when picked). Its
 state, layout and clicks are GL-free (`src/rules/party_create.h`, `tests/unit/party_create_test.cpp`).
 
+The monster info box (plan [monster-info](plan/monster-info.feature.md); `src/game/monster_info_view.*`,
+layout `ui::monsterInfoLayout`, text `src/rules/monster_info.h`) is a box over the view while the right button is held
+on a monster: the name on a field label, the health bar (`healthColour`), the model drawn live in a dark square (its
+own viewport, perspective and light, the model viewer's), the effects, numbers and resistances on fields.
+
 The layout without GL is `src/core/ui_layout.h`: the canvas (`ui::CANVAS_W` x `ui::CANVAS_H`, 160 x 100, y up),
 `Rect`, `visibleArea`, `toCanvas` / `toWindow`, the info box hold (`InfoHold`), the status box, the health trail, the party bar,
 the compass marks and the message line. `tests/unit/ui_layout_test.cpp` checks them at 4:3, 16:9 and 21:9.

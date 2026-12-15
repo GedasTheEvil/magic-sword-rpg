@@ -198,8 +198,13 @@ down: fade out, all wake at the first village with 1 health each (the dead too),
 raising otherwise with their own plans.
 
 **Feedback:** the message line tells hits, misses, damage, deaths and experience ("Egle hits Giant rat for 5"); no
-floating numbers, no health bars (a right-click info on a monster: plan
-[classic-mouse-mode](plan/classic-mouse-mode.feature.draft.opus.md)). The hurt face on damage; monster sounds from
+floating numbers, no health bars over the monsters. **Monster info** (plan
+[monster-info](plan/monster-info.feature.md), MM8's): the right button held on a monster, a corpse or a
+villager shows its info box over the view until let go (the game runs on; elsewhere on the view the right button
+still looks around): its name, its health bar, its model live in a dark square turning slowly, its effects (Dead,
+Afraid), its numbers (hit points now / max, armour class, attack, damage, spell) and its resistances. Every value
+shows for now; the Identify Monster skill will hide what the party does not know (plan
+[identify-monster](plan/identify-monster.feature.draft.opus.md)). The hurt face on damage; monster sounds from
 dungeon-crawl's.
 
 **As built** (plan monster-combat, 2026-12-14): a speed bonus point takes 2 % off a recovery; Q's target is the closest

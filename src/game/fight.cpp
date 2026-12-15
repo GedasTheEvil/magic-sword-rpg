@@ -207,6 +207,22 @@ void Fight::show(size_t i) const {
 	gMv.pop();
 }
 
+bool Fight::showPortrait(size_t i, float yawDeg) const {
+	const Look* look = i < state_.monsters().size() ? lookOf(i) : nullptr;
+	if (look == nullptr || state_.shown()[i].info == nullptr)
+		return false;
+	const FightState::Shown& s = state_.shown()[i];
+	const ModelState shown = s.info->Shown(s.state);
+	const AnimatedModel* clip = look->shape->clips[static_cast<size_t>(shown)].get();
+	if (clip == nullptr)
+		return false;
+	gMv.push();
+	gMv.rotate(yawDeg + state_.monsters()[i].row->facingDeg, 0.f, 1.f, 0.f);
+	clip->Show(s.playback[static_cast<size_t>(shown)], look->texture.ID());
+	gMv.pop();
+	return true;
+}
+
 void Fight::castShadows(float eyeX, float eyeZ, float range) const {
 	for (size_t i = 0; i < state_.monsters().size(); i++) {
 		const Monster& m = state_.monsters()[i];

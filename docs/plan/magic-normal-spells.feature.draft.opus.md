@@ -1,6 +1,6 @@
 # Magic: casting and the normal-rank spells of the elemental and self schools
 
-Status: draft 2026-12-15, size L, needs first: [monster-resistances](monster-resistances.feature.md). Needs first: [monster-info](monster-info.feature.draft.opus.md).
+Status: draft 2026-12-15, size L, needs first: [monster-resistances](monster-resistances.feature.md). Needs first: [monster-info](monster-info.feature.md).
 
 ## Idea
 

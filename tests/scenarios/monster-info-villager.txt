@@ -1,0 +1,12 @@
+# monster-info: the right button held on a villager (old Butrimas by the well) shows the info box with his name.
+map pagirys
+at 222 289
+face 180
+wait 10
+press 50 58 right
+wait 20
+expect screen == monster
+shot villager
+release right
+wait 2
+expect screen == game

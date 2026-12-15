@@ -1,0 +1,21 @@
+# monster-info: the right button held on a monster shows its info box; let go, it closes.
+map test-region
+at 95 228
+face 270
+look -12
+wait 20
+shot view
+press 50 55 right
+wait 30
+expect screen == monster
+shot info
+release right
+wait 2
+expect screen == game
+kill
+wait 120
+press 50 55 right
+wait 20
+expect screen == monster
+shot corpse
+release right

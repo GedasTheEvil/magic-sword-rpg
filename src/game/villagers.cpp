@@ -110,6 +110,21 @@ void Villagers::show(size_t i) const {
 	gMv.pop();
 }
 
+bool Villagers::showPortrait(size_t i, float yawDeg) const {
+	if (i >= shown_.size() || shown_[i].look == nullptr)
+		return false;
+	const Shown& s = shown_[i];
+	const ModelState state = s.look->info.Shown(s.state);
+	const AnimatedModel* clip = s.look->clips[static_cast<size_t>(state)].get();
+	if (clip == nullptr)
+		return false;
+	gMv.push();
+	gMv.rotate(yawDeg + walkers_.all[i].row->facingDeg, 0.f, 1.f, 0.f);
+	clip->Show(s.playback[static_cast<size_t>(state)], s.look->texture.ID());
+	gMv.pop();
+	return true;
+}
+
 void Villagers::castShadows(float eyeX, float eyeZ, float range) const {
 	for (size_t i = 0; i < walkers_.all.size(); i++) {
 		const Walker& w = walkers_.all[i];

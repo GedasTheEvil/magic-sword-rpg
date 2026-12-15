@@ -7,6 +7,7 @@
 #include "../rules/character_stats.h"
 #include "../rules/combat.h"
 #include "../rules/knowledge.h"
+#include "../rules/monster_info.h"
 #include "../rules/portrait.h"
 #include "../world/calendar.h"
 #include "../world/daylight.h"
@@ -102,6 +103,8 @@ Scenario::View Exploration::scenarioView() const {
 		fight.hostile()
 	};
 	view.walkers = p_.villagers.count();
+	if (top == nullptr && (infoMonster_ >= 0 || infoWalker_ >= 0))
+		view.screen = "monster"; // the monster info box (plan monster-info)
 	if (const NpcRow* person = p_.links.person()) {
 		view.npc = person->id;
 		if (const std::string topic = p_.links.topic(); !topic.empty())
@@ -136,17 +139,63 @@ void Exploration::use() {
 		UseMover(*in, p_.tables, p_.game.party, cam);
 }
 
-void Exploration::clickView(float mx, float my) {
-	const Camera& cam = p_.game.cam;
+ViewRay Exploration::rayAt(float mx, float my) const {
 	int ww = 1, wh = 1;
 	SDL_GetWindowSize(p_.window.window, &ww, &wh);
 	const float aspect = static_cast<float>(ww) / static_cast<float>(std::max(wh, 1));
-	const ViewRay ray = RayThrough(
-		cam,
+	return RayThrough(
+		p_.game.cam,
 		2.f * mx / static_cast<float>(std::max(ww, 1)) - 1.f,
 		1.f - 2.f * my / static_cast<float>(std::max(wh, 1)),
 		aspect
 	);
+}
+
+bool Exploration::holdMonsterInfo(float mx, float my) {
+	const ViewRay ray = rayAt(mx, my);
+	infoMonster_ = p_.fight.state().pick(ray);
+	infoWalker_ = infoMonster_ < 0 ? p_.villagers.pick(ray) : -1;
+	return infoMonster_ >= 0 || infoWalker_ >= 0;
+}
+
+void Exploration::drawMonsterInfo(int w, int h) {
+	const FightState& fight = p_.fight.state();
+	if (infoMonster_ >= static_cast<int>(fight.monsters().size()) ||
+		(infoMonster_ >= 0 && fight.gone(static_cast<size_t>(infoMonster_))))
+		infoMonster_ = -1; // looted, or a trip took the party away
+	if (infoWalker_ >= p_.villagers.count())
+		infoWalker_ = -1; // the walkers joined the fight
+	const MonsterRow* villager = p_.tables.monster("villager");
+	if (infoMonster_ >= 0) {
+		const auto i = static_cast<size_t>(infoMonster_);
+		const Monster& m = fight.monsters()[i];
+		std::vector<std::string> effects;
+		if (!m.alive())
+			effects.emplace_back("Dead");
+		else if (m.state == MonsterState::Flee)
+			effects.emplace_back("Afraid");
+		infoView_.draw(
+			monsterInfo(*m.row, m.row->name, m.alive() ? m.health : 0, std::move(effects)),
+			[&](float yaw) { return p_.fight.showPortrait(i, yaw); },
+			w,
+			h,
+			now_
+		);
+	} else if (infoWalker_ >= 0 && villager != nullptr) {
+		const auto i = static_cast<size_t>(infoWalker_);
+		infoView_.draw(
+			monsterInfo(*villager, p_.villagers.walker(infoWalker_).row->name, villager->hp, {}),
+			[&](float yaw) { return p_.villagers.showPortrait(i, yaw); },
+			w,
+			h,
+			now_
+		);
+	}
+}
+
+void Exploration::clickView(float mx, float my) {
+	const Camera& cam = p_.game.cam;
+	const ViewRay ray = rayAt(mx, my);
 	const int i = p_.fight.state().pick(ray);
 	if (const int walker = p_.villagers.pick(ray); walker >= 0 && i < 0) {
 		const Walker& w = p_.villagers.walker(walker);
@@ -201,6 +250,8 @@ void Exploration::rightClick(const SDL_Event& event) {
 		layout.spellbook.contains(x, y) || layout.dial.contains(x, y) || layout.food.contains(x, y) ||
 		layout.gold.contains(x, y))
 		ui::holdInfo();
+	else if (y > layout.bar.y + layout.bar.h && holdMonsterInfo(event.button.x, event.button.y))
+		return; // the monster's info box while the button is held (plan monster-info)
 	else
 		looking_ = SDL_SetWindowRelativeMouseMode(p_.window.window, true);
 }
@@ -271,6 +322,7 @@ bool Exploration::handle(const SDL_Event& event) {
 		rightClick(event);
 	else if (!g.cam.freeLook && up && right) {
 		ui::releaseInfo();
+		infoMonster_ = infoWalker_ = -1;
 		if (looking_)
 			SDL_SetWindowRelativeMouseMode(p_.window.window, false);
 		looking_ = false;
@@ -477,5 +529,7 @@ void Exploration::draw(int w, int h) {
 		hud.pointerY = bar.y;
 	}
 	p_.hud.draw(hud, w, h, now_);
+	if (!screens_.fullScreen())
+		drawMonsterInfo(w, h); // over the view, never over the bar (plan monster-info)
 	screens_.draw(shown); // over the party bar: the character's screen, the rest screen, a building's or a talk
 }

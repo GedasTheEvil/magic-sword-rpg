@@ -148,6 +148,25 @@ TalkLayout talkBoxLayout(int options) {
 	return l;
 }
 
+MonsterInfoLayout monsterInfoLayout(int numbers, int resistances) {
+	constexpr float PICTURE = 36.f, NUMBERS_W = 34.f, RESISTANCES_W = 30.f, HEALTH_H = 2.2f;
+	constexpr float PAD = 1.5f; // a field's edge to its text
+	MonsterInfoLayout l;
+	const float w = MARGIN + PICTURE + GAP + NUMBERS_W + GAP + RESISTANCES_W + MARGIN;
+	l.page = {(CANVAS_W - w) / 2, SCREEN_BOTTOM + GAP, w, CANVAS_H - SCREEN_BOTTOM - 2 * GAP};
+	const Rect& p = l.page;
+	l.title = {p.x + MARGIN, p.y + p.h - MARGIN - TITLE_H, p.w - 2 * MARGIN, TITLE_H};
+	l.health = {p.x + MARGIN, l.title.y - 1.f - HEALTH_H, p.w - 2 * MARGIN, HEALTH_H};
+	const float top = l.health.y - GAP, bottom = p.y + MARGIN;
+	l.picture = {p.x + MARGIN, top - PICTURE, PICTURE, PICTURE};
+	l.effects = {l.picture.x, bottom, PICTURE, l.picture.y - GAP - bottom};
+	const float numbersH = static_cast<float>(numbers) * MONSTER_INFO_LINE + 2 * PAD;
+	l.numbers = {l.picture.x + PICTURE + GAP, top - numbersH, NUMBERS_W, numbersH};
+	const float resistancesH = static_cast<float>(resistances + 1) * MONSTER_INFO_LINE + 2 * PAD;
+	l.resistances = {l.numbers.x + NUMBERS_W + GAP, top - resistancesH, RESISTANCES_W, resistancesH};
+	return l;
+}
+
 int talkPersonAt(const TalkLayout& layout, float x, float y) {
 	for (size_t i = 0; i < layout.people.size(); i++)
 		if (layout.people[i].face.contains(x, y) || layout.people[i].label.contains(x, y))

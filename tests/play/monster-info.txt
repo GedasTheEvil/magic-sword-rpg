@@ -1,0 +1,4 @@
+# monster-info: the ooze in front, rats and a clay figure about; hold the right button on one.
+map test-region
+at 95 228
+face 270

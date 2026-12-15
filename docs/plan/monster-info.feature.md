@@ -1,6 +1,6 @@
 # Monster info screen: right-click any monster
 
-Status: draft 2026-12-14, size M, needs [monster-resistances](monster-resistances.feature.md) first.
+Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs [monster-resistances](monster-resistances.feature.md) first.
 
 ## Idea
 
@@ -32,8 +32,26 @@ Earth, Mind, Spirit, Body, Light, Dark, Physical). Unknown values show "?". The 
 * Unit tests: the panel's layout (rects inside the canvas, the columns fit the longest label), the shown values by
   knowledge (with the skill, if added), a pick on a walker and on a corpse opens it.
 
+## Done
+
+* The user's answer to the open question (2026-12-15): show every value now; the skill is its own draft,
+  [identify-monster](identify-monster.feature.draft.opus.md).
+* `src/rules/monster_info.*`: the values (hit points now / max, armour class, attack, damage, spell "None" until
+  plan monster-spells; the resistances in MM8's order, this game's eleven types, "Immune" at 100 %); effects "Dead"
+  and "Afraid" (fleeing) until plan monster-conditions brings more.
+* `ui::monsterInfoLayout` (src/core/dialog_layout.*): MM8's parts, two columns right (numbers; resistances).
+* `src/game/monster_info_view.*`: the box, the model drawn live in its own viewport (the model viewer's light),
+  turning 30 degrees a second; `Fight::showPortrait`, `Villagers::showPortrait`.
+* `Exploration::holdMonsterInfo`: a right press on the view picks a monster or a corpse (`FightState::pick`), else a
+  walker (`Villagers::pick`); none: the right button looks around as before. Let go: it closes. The scenario field
+  `screen` reads `monster` while it shows.
+* Tests: `tests/unit/monster_info_test.cpp` (values, a villager's name, a corpse, the layout), the scenarios
+  `monster-info` (the ooze, then its corpse) and `monster-info-villager`.
+
 ## Play-test
 
-* `bin/game --play tests/play/monster-info.txt` (rats and a villager in view): hold the right button on a rat: the
-  panel with its name, health bar, a moving picture of it and its numbers; let go: it closes.
-* The same on a villager and on a dead rat.
+* `bin/game --play tests/play/monster-info.txt`: hold the right button on the ooze: the box with its name, health
+  bar, the turning model and its numbers ("Immune" to physical and poison); let go: it closes. Walk to the clay
+  figure or the rats (east) and do the same; kill one (Q, or K) and hold it on the corpse: "Dead".
+* `bin/game --play tests/play/monster-info.villager.txt`: the same on old Butrimas: his name, the villager's numbers.
+* The right button elsewhere on the view still looks around.

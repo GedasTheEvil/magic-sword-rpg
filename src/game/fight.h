@@ -54,6 +54,9 @@ class Fight {
 	// The monsters within range metres of the eye shown as shadow casters (plan realistic-shadows: between
 	// ShadowMaps::beginCapture and endCapture), as draw last posed them; nothing advances.
 	void castShadows(float eyeX, float eyeZ, float range) const;
+	// Monster i at unit size at the origin, turned yawDeg from facing the viewer, as draw last posed it (plan
+	// monster-info's picture); false when it has no model.
+	bool showPortrait(size_t i, float yawDeg) const;
 
   private:
 	struct Shape; // a model's clips, shared by the rows that use it (plan fast-loading)
