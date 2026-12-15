@@ -1,0 +1,11 @@
+# monster-resistances: the ooze shrugs off the party's blows, the clay figure takes half.
+map test-region
+at 98.6 228
+face 270
+wait 30
+shot ooze
+attack
+wait 60
+attack
+wait 60
+shot hit

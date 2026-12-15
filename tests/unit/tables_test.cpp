@@ -39,7 +39,7 @@ TEST_CASE("monsters: a row's cells, the texture defaulting to the model's") {
 	MapErrors errors("m.tsv");
 	const std::vector<MonsterRow> rows = parseMonsters(
 		MONSTER_HEAD + "rat\tRat\trat\t1\trat\t\t1.2\t\t6\t1d3\t\n"
-					   "rat_giant\tGiant rat\trat\t2\trat\trat_giant\t1.8\tcoiled\t16\t1d6\t200\n",
+					   "rat_giant\tGiant rat\trat\t2\trat\trat_giant\t1.8\tcoiled\t16\t1d6\t100\n",
 		errors
 	);
 	CHECK(errors.empty());
@@ -51,7 +51,8 @@ TEST_CASE("monsters: a row's cells, the texture defaulting to the model's") {
 	CHECK(rows[1].size == 1.8f);
 	CHECK(rows[1].clips == ClipSet::Coiled);
 	CHECK(rows[1].damage == Dice{1, 6, 0});
-	CHECK(rows[1].resist[std::to_underlying(Element::Fire)] == MAX_RESIST);
+	CHECK(rows[1].resist[std::to_underlying(DamageType::Fire)] == IMMUNE);
+	CHECK(rows[0].resist[std::to_underlying(DamageType::Fire)] == 0);
 }
 
 TEST_CASE("monsters: families of three, the base tier named as the family") {
@@ -79,7 +80,7 @@ TEST_CASE("monsters: families of three, the base tier named as the family") {
 		"clips: 'dancing' is not one of monster,"
 	));
 	CHECK(anyHas(monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1d4-3\t\n"), "damage: can be below 0"));
-	CHECK(anyHas(monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1\t201\n"), "resist_fire: '201' is not 0 to 200"));
+	CHECK(anyHas(monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1\t101\n"), "resist_fire: '101' is not 0 to 100"));
 	CHECK(anyHas(
 		monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1\t\nrat\tRat\trat\t1\trat\t\t1\t\t1\t1\t\n"),
 		"m.tsv:3: id: 'rat' again (first on line 2)"

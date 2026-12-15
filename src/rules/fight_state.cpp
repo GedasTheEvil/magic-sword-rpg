@@ -239,9 +239,22 @@ void FightState::land(const FightParty& p, const Missile& shot) {
 		return;
 	}
 	sound(FightEvent::Kind::ArrowHit);
-	say(std::format("{} shoots {} for {}", who, m.row->name, shot.damage));
-	if (monsters_.hit(*region_, shot.target, shot.damage))
-		died(p, shot.target);
+	strike(p, shot.target, who, "shoots", shot.damage);
+}
+
+void FightState::strike(const FightParty& p, int target, const std::string& who, const char* verb, int damage) {
+	const MonsterRow& row = *monsters_.all[static_cast<size_t>(target)].row;
+	const DamageType type = DamageType::Physical; // spells bring the other types (plan magic-normal-spells)
+	const int taken = resistedDamage(row, type, damage);
+	const int percent = row.resist[static_cast<size_t>(type)];
+	if (immune(row, type))
+		say(std::format("{} is immune to {} damage", row.name, DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]));
+	else if (percent > 0)
+		say(std::format("{} {} {} for {} ({} % resisted)", who, verb, row.name, taken, percent));
+	else
+		say(std::format("{} {} {} for {}", who, verb, row.name, taken));
+	if (monsters_.hit(*region_, target, taken))
+		died(p, target);
 }
 
 bool FightState::attack(const FightParty& p, int& selected, int target, int now) {
@@ -306,9 +319,7 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 		return true;
 	}
 	sound(FightEvent::Kind::Hit);
-	say(std::format("{} hits {} for {}", c.name, m.row->name, damage));
-	if (monsters_.hit(*region_, target, damage))
-		died(p, target);
+	strike(p, target, c.name, "hits", damage);
 	return true;
 }
 

@@ -74,6 +74,16 @@ float recoverySeconds(const Tables& tables, const PartyTables& partyTables, cons
 	return base * share;
 }
 
+int resistedDamage(int damage, int percent) {
+	return std::max(0, damage * (IMMUNE - std::clamp(percent, 0, IMMUNE)) / IMMUNE);
+}
+
+int resistedDamage(const MonsterRow& row, DamageType type, int damage) {
+	return resistedDamage(damage, row.resist[static_cast<size_t>(type)]);
+}
+
+bool immune(const MonsterRow& row, DamageType type) { return row.resist[static_cast<size_t>(type)] >= IMMUNE; }
+
 float monsterRecovery(const MonsterRow& row) {
 	if (row.speed <= 0.f)
 		return CombatTuning::MONSTER_RECOVERY_MAX;

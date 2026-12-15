@@ -141,7 +141,7 @@ both for the Herbalist, none for the Warrior).
 insane, paralysed, unconscious (health at 0 or below), dead (health at minus endurance or below), stoned. Their
 effects and cures come with the plans that cause them. **Resistances**, six for a character: fire, air, water, earth,
 poison, body (a class base, gear and spells add); mind, spirit, light and dark have none (the Light path's flat
-percentages: plan light-path-resistances). Monsters keep one per school. **Age**: a starting age per character, shown
+percentages: plan light-path-resistances). Monsters keep one per damage type, in percent ([Combat](#combat)). **Age**: a starting age per character, shown
 only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour
 and resistances (plan character-stats-page); attack and damage follow MM7's formulas until the combat plan.
 
@@ -158,9 +158,11 @@ default, a turn mode on Enter. The numbers are table data.
 **Hit and damage: MM7's formulas** (the Stats page's): attack = the weapon's bonus + the accuracy bonus + the skill
 level; a hit lands with the chance (5 + 2 x attack) / (5 + 2 x attack + the target's armour class), clamped to about
 5 to 95 %; damage = the weapon's dice + the might bonus (melee). Monsters roll the same: their `attack` against a
-character's armour class, their `damage` dice. No criticals (no luck: no hidden chance). Monster resistances are
-percentages per damage type, physical included (50 % halves, 100 % none: oozes): plan
-[monster-resistances](plan/monster-resistances.feature.draft.opus.md); until then every hit is physical, unresisted.
+character's armour class, their `damage` dice. No criticals (no luck: no hidden chance). **Monster resistances**
+(plan [monster-resistances](plan/monster-resistances.feature.md)): a percentage per damage type (physical,
+fire, air, water, earth, poison, body, mind, spirit, light, dark), the share of that damage it ignores, always (no
+roll): damage x (100 - resistance) / 100, rounded down. 50 % halves, 100 % takes none (the ooze; the message line
+says "Ooze is immune to physical damage"). The party's blows and shots are physical; spells bring the other types.
 
 **Recovery** (MM's): after an action a character waits its weapon's `recovery` (a weapon column; unarmed a default)
 less the speed bonus, at least 30 % of it; no armour penalty. Its portrait greys while it recovers. A monster's comes
@@ -463,8 +465,8 @@ halved; an identified one at its value (`itemValue`: the row's value times the e
 
 Tables (plan data-tables): one row per tier, MM's families of three (`rat`, `rat_giant`, `rat_plague`); ids stay
 fixed, names may change; maps name monsters and decor by id. A row: model, texture, size (largest dimension, metres),
-facing, clip list, and MM's combat numbers (hp, armour, attack, damage dice, speed, xp, a resistance per element) as
-data until the combat plan. Rat and bat have their three tiers (the plague rat's texture a tint of the giant rat's);
+facing, clip list, and MM's combat numbers (hp, armour, attack, damage dice, speed, xp, a resistance in percent per
+damage type, [Combat](#combat)). Rat and bat have their three tiers (the plague rat's texture a tint of the giant rat's);
 every other reused model a tier 1 row with a working name.
 
 Reused from dungeon-crawl (`media/models/monsters/`, textures and sounds alongside): rat (giant rat), bat (giant,

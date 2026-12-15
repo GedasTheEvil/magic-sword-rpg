@@ -178,3 +178,29 @@ TEST_CASE("architecture-game-state: a blow in reach acts, the actor recovers, th
 	CHECK(f.fight.recovering(0) == doctest::Approx(1.f));
 	CHECK(f.fight.recovering(1) == doctest::Approx(0.f));
 }
+
+TEST_CASE(
+	"monster-resistances: a monster immune to physical damage takes none of the party's blows, the line says so"
+) {
+	Field f;
+	f.tables.monsters[0].resist[static_cast<size_t>(DamageType::Physical)] = IMMUNE;
+	f.tables.monsters[0].name = "Ooze";
+	f.enter("field");
+	int selected = 0;
+	for (int i = 0; i < PARTY_SIZE; i++) // each one strikes: the hits land often enough
+		f.fight.attack(f.who(), selected, 0, 0);
+	CHECK(says(f.fight.takeEvents(), "Ooze is immune to physical damage"));
+	CHECK(f.fight.monsters()[0].health == f.tables.monsters[0].hp);
+}
+
+TEST_CASE("monster-resistances: a monster half resistant to physical damage, the line names the share") {
+	Field f;
+	f.tables.monsters[0].resist[static_cast<size_t>(DamageType::Physical)] = 50;
+	f.tables.monsters[0].hp = 1000;
+	f.enter("field");
+	int selected = 0;
+	for (int i = 0; i < PARTY_SIZE; i++)
+		f.fight.attack(f.who(), selected, 0, 0);
+	CHECK(says(f.fight.takeEvents(), "(50 % resisted)"));
+	CHECK(f.fight.monsters()[0].health < 1000);
+}

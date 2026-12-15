@@ -117,6 +117,21 @@ TEST_CASE("combat: recovery is the weapon's less the speed bonus, at least 30 % 
 	CHECK(fast >= CombatTuning::UNARMED_RECOVERY * CombatTuning::MIN_RECOVERY);
 }
 
+TEST_CASE("monster-resistances: a resistance is the share of the damage ignored, rounded down") {
+	CHECK(resistedDamage(9, 0) == 9);
+	CHECK(resistedDamage(9, 50) == 4);
+	CHECK(resistedDamage(10, 50) == 5);
+	CHECK(resistedDamage(9, IMMUNE) == 0);
+	CHECK(resistedDamage(0, 50) == 0);
+	CHECK(resistedDamage(1, 99) == 0);
+	MonsterRow ooze;
+	ooze.resist[static_cast<size_t>(DamageType::Physical)] = IMMUNE;
+	CHECK(immune(ooze, DamageType::Physical));
+	CHECK(!immune(ooze, DamageType::Fire));
+	CHECK(resistedDamage(ooze, DamageType::Physical, 12) == 0);
+	CHECK(resistedDamage(ooze, DamageType::Fire, 12) == 12);
+}
+
 TEST_CASE("combat: a monster's recovery comes from its speed") {
 	const MonsterRow& rat = *T().monster("rat");
 	const MonsterRow& bat = *T().monster("bat");

@@ -65,10 +65,14 @@ const ClipFiles& clipFiles(ClipSet set);
 // villager clip set (plan village-walkers: a villager attacked is a monster), else "monsters".
 const char* modelFolder(ClipSet set);
 
-// The elements a monster resists (a column each, `resist_fire`...); the combat plan gives them meaning.
-enum class Element : std::uint8_t { Fire, Air, Water, Earth };
-constexpr std::array<const char*, 4> ELEMENT_NAMES = {"fire", "air", "water", "earth"};
-constexpr int MAX_RESIST = 200; // MM's: 200 is immune
+// What a hit does damage with (plan monster-resistances, design.md Combat): physical (blows, shots, bites), the
+// magic schools' and poison. A monster resists each by a percentage (a `resist_<type>` column each).
+enum class DamageType : std::uint8_t { Physical, Fire, Air, Water, Earth, Poison, Body, Mind, Spirit, Light, Dark };
+constexpr std::array<const char*, 11> DAMAGE_TYPE_NAMES =
+	{"physical", "fire", "air", "water", "earth", "poison", "body", "mind", "spirit", "light", "dark"};
+constexpr int DAMAGE_TYPES = static_cast<int>(DAMAGE_TYPE_NAMES.size());
+constexpr int MAX_RESIST = 200; // a character's resistance (classes.tsv), MM's scale
+constexpr int IMMUNE = 100; // a monster's resistance in percent: 100 takes none of that type
 
 constexpr int TIERS = 3; // MM's families of three: base, stronger, strongest
 
@@ -105,7 +109,7 @@ struct MonsterRow {
 	Dice damage;
 	float speed = 0.f; // metres a second
 	int xp = 0;
-	std::array<int, 4> resist{}; // by Element, 0 to MAX_RESIST
+	std::array<int, DAMAGE_TYPES> resist{}; // by DamageType, percent of that damage ignored, 0 to IMMUNE
 	// Behaviour (plan monster-combat, design.md Combat).
 	Temper temper = Temper::Hostile;
 	Nerve nerve = Nerve::Reckless;

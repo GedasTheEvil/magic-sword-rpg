@@ -166,6 +166,9 @@ class FightState {
 	void died(const FightParty& p, int i);
 	void bite(const FightParty& p, int i);
 	void land(const FightParty& p, const Missile& m);
+	// A landed blow or shot of the party's (all physical): the damage less the monster's resistance, the message line
+	// ("Ana hits Rat for 4", "... for 2 (50 % resisted)", "Ooze is immune to physical damage"), its death.
+	void strike(const FightParty& p, int target, const std::string& who, const char* verb, int damage);
 	void say(std::string text);
 	void sound(FightEvent::Kind kind, int monster = -1);
 	[[nodiscard]] PartySpot spot(const FightParty& p) const;

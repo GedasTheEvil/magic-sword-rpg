@@ -47,6 +47,11 @@ rollBlowDamage(const Tables& tables, const PartyTables& partyTables, const Chara
 // SPEED_POINT of it a speed bonus point, at least MIN_RECOVERY of it.
 [[nodiscard]] float
 recoverySeconds(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow);
+// The damage a monster takes of a hit (plan monster-resistances): its resistance to the type is the share it ignores,
+// always (no roll): damage x (100 - percent) / 100, rounded down, at least 0. 100 % (IMMUNE) takes none.
+[[nodiscard]] int resistedDamage(int damage, int percent);
+[[nodiscard]] int resistedDamage(const MonsterRow& row, DamageType type, int damage);
+[[nodiscard]] bool immune(const MonsterRow& row, DamageType type);
 // A monster's recovery between its bites, from its speed.
 [[nodiscard]] float monsterRecovery(const MonsterRow& row);
 

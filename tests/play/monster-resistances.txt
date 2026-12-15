@@ -1,0 +1,4 @@
+# monster-resistances: an ooze (100 % physical) and a clay figure (50 % physical) east of the party.
+map test-region
+at 97 230
+face 270

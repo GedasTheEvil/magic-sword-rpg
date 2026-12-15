@@ -77,11 +77,13 @@ class IdSet {
 // --- Monsters ---
 
 constexpr TsvColumn MONSTER_COLUMNS[] = {
-	{"id", true},	  {"name", true}, {"family", true}, {"tier", true},	 {"model", true}, {"texture"},
-	{"size", true},	  {"facing"},	  {"clips"},		{"hp", true},	 {"armour"},	  {"attack"},
-	{"damage", true}, {"speed"},	  {"xp"},			{"resist_fire"}, {"resist_air"},  {"resist_water"},
-	{"resist_earth"}, {"box"},		  {"temper"},		{"nerve"},		 {"sight"},		  {"reach"},
-	{"gold"},		  {"flies"},	  {"wander"},
+	{"id", true},		 {"name", true},  {"family", true}, {"tier", true},	   {"model", true},
+	{"texture"},		 {"size", true},  {"facing"},		{"clips"},		   {"hp", true},
+	{"armour"},			 {"attack"},	  {"damage", true}, {"speed"},		   {"xp"},
+	{"resist_physical"}, {"resist_fire"}, {"resist_air"},	{"resist_water"},  {"resist_earth"},
+	{"resist_poison"},	 {"resist_body"}, {"resist_mind"},	{"resist_spirit"}, {"resist_light"},
+	{"resist_dark"},	 {"box"},		  {"temper"},		{"nerve"},		   {"sight"},
+	{"reach"},			 {"gold"},		  {"flies"},		{"wander"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -419,8 +421,8 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 			r.error("damage", "can be below 0");
 		m.speed = r.number("speed", 0.f, 30.f, 0.f);
 		m.xp = r.integer("xp", 0, 1000000, 0);
-		for (size_t e = 0; e < ELEMENT_NAMES.size(); e++)
-			m.resist[e] = r.integer(("resist_" + std::string(ELEMENT_NAMES[e])).c_str(), 0, MAX_RESIST, 0);
+		for (size_t t = 0; t < DAMAGE_TYPE_NAMES.size(); t++)
+			m.resist[t] = r.integer(("resist_" + std::string(DAMAGE_TYPE_NAMES[t])).c_str(), 0, IMMUNE, 0);
 		m.temper = static_cast<Temper>(r.choice("temper", TEMPER_NAMES, static_cast<int>(Temper::Hostile)));
 		m.nerve = static_cast<Nerve>(r.choice("nerve", NERVE_NAMES, 0));
 		m.sight = r.number("sight", 0.f, 200.f, 15.f);

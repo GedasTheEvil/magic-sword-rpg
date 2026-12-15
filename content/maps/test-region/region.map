@@ -24,6 +24,9 @@ monster rat_plague 164 242
 monster scorpion 260 230 count 2 radius 4
 monster crocodile 311 263
 monster mummy 120 160
+# Resistances (plan monster-resistances): an ooze immune to physical damage, a clay figure that halves it.
+monster ooze 100 228
+monster ushabti 102 240
 monster bat 330 200 count 2 radius 3
 monster bat_giant 336 206
 
