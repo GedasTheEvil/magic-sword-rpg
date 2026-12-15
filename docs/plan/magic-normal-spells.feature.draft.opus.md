@@ -71,17 +71,21 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 * **Mind** (the user, 2026-12-15; decided):
   * **Steady Mind**: 1 mana. Cures afraid: one character at normal, the whole party from expert. From master up it
     also guards against fear for the spirit length (Spirit, above).
-  * **Mind Blast**: 4 mana, one monster. Never misses (as Fire Bolt), mind damage. Its numbers: Fire Bolt's (the
-    same cost; to confirm).
-  * **Meditation** (working name: the misc skill has the same name, glossary): as Life Water, for maximum mana:
+  * **Mind Blast**: 4 mana, one monster. Never misses (as Fire Bolt), mind damage, Fire Bolt's numbers per rank.
+  * **Strong Mind**: as Life Water, for maximum mana:
     5 mana; lasts 1 game hour per level; normal: one character, +1 per level; expert: the whole party, +1; master:
     +4; grandmaster: +8. When it ends, mana above the maximum drops to it.
   * Mind has these three at normal rank.
+* **Body** (the user, 2026-12-15; decided):
+  * **First Aid**: 1 mana, one character. Heals a roll that the skill level does not change: 4 to 12 at normal,
+    6 to 25 at expert, 10 to 40 at master, 15 to 50 at grandmaster.
+  * **Cure Weakness**: 2 mana. Cures weak (one character; its reach by rank: open question).
+  * **Heal**: one character. Normal 5 + 2 per level; expert 10 + 3 per level; master 15 + 4 per level; grandmaster
+    20 % of the maximum health + 15 + 4 per level. Cost: open question.
+  * Healing never raises health past the maximum. Body has these three at normal rank.
 * Spells decided for expert rank: plan [magic-expert](magic-expert.feature.draft.opus.md).
-* The other schools' normal-rank spells: still a proposal, settled school by school with the user like fire:
-  * Body: mend (heal one character), draw poison (cures poisoned). (design.md: Baltic rune stones teach body at
-    normal rank only: poison and low healing.)
-  Spells that change a monster's state (slow, stun, sleep) wait for monster conditions: not here.
+* Spells that change a monster's state (slow, stun, sleep) wait for monster conditions: not here (Turn Undead's
+  fleeing aside).
 * Knowing a spell: per character, a set of spell ids. A character with a school's skill knows that school's first
   spell (MM's). The others are learned from an item that teaches one spell (a spell book or a rune stone; `teaches`
   column in the items tables), used from the inventory: it needs the school's skill at the spell's rank. The reading
@@ -107,15 +111,16 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 
 ## Open questions (the user's)
 
-* The spell list of body (the others are decided).
-* Mind Blast's damage per rank (Fire Bolt's for now); the mind Meditation spell's name.
+* Heal: its mana cost. Cure Weakness: one character or more by rank.
+* No normal-rank body spell cures poison, while design.md says rune stones teach body's poison and low healing at
+  normal rank: a poison cure at expert, or design.md's line changes?
 * Does knowing a school's skill teach its first spell for free (MM's), or does every spell come from a book or
   stone?
 * Quick spell key: S (MM's) or another.
 
 ## Play-test
 
-* `tests/play/magic-normal-spells.txt`: a party with fire, water, body and mind skills and enough mana, near rats.
+* `tests/play/magic-normal-spells.txt`: a party with fire, air, spirit, body and mind skills and enough mana, near rats.
 * Open the spellbook (C), cast a fire bolt at a rat: the missile flies, mana drops, the rat burns.
-* Hurt a character, cast mend on its portrait: health goes up, not past its maximum.
+* Hurt a character, cast Heal on its portrait: health goes up, not past its maximum.
 * Set a quick spell, press its key: it casts at the closest monster.
