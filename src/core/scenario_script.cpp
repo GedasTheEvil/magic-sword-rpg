@@ -1,4 +1,5 @@
 #include "scenario_script.h"
+#include "timer.h"
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -26,6 +27,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
 	CommandDef{Cmd::Know, "know", "ID", true, false},
 	CommandDef{Cmd::Gold, "gold", "N", true, false},
+	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
 	CommandDef{Cmd::Character, "character", "N", true, false},
 	CommandDef{Cmd::Size, "size", "WxH", true, false},
 	CommandDef{Cmd::Face, "face", "DEG", true, true},
@@ -80,6 +82,7 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Walkers, "walkers", false, false, "the villagers walking the streets (plan village-walkers)"},
 	FieldDef{Field::Npc, "npc", false, true, "the person talked to (npcs.tsv's id), `none` (plan village-npcs)"},
 	FieldDef{Field::Topic, "topic", false, true, "the topic shown (its id in the talk file), `none`"},
+	FieldDef{Field::Clock, "clock", false, false, "the clock's minutes since midnight, 0 to 1440 (plan time-of-day)"},
 };
 
 constexpr std::array OPS = {
@@ -188,6 +191,13 @@ std::string parseSetupArgs(Command& c) {
 			return "one word";
 		c.word = w[0];
 		return {};
+	case Cmd::Time: {
+		const std::optional<int> minute = w.size() == 1 ? parseClock(w[0]) : std::nullopt;
+		if (!minute)
+			return "HH:MM, 00:00 to 23:59";
+		c.member = *minute;
+		return {};
+	}
 	case Cmd::Gold: {
 		const std::optional<int> gold = w.size() == 1 ? whole<int>(w[0]) : std::nullopt;
 		if (!gold || *gold < 0)

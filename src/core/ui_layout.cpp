@@ -98,8 +98,9 @@ constexpr float ICON = 4.f;
 constexpr float BUTTON_W = 8.f;
 constexpr float MAP_SIDE = 13.f;
 constexpr float COMPASS_H = 3.f;
+constexpr float CLOCK_W = 11.f, TIME_H = 4.f, DIAL_GAP = 1.f;
 constexpr float GROUP_W = BAR_PAD + PARTY_SLOTS * SLOT_W + (PARTY_SLOTS - 1) * SLOT_GAP + BAR_PAD + BUTTON_W + BAR_PAD +
-						  MAP_SIDE + BAR_PAD;
+						  MAP_SIDE + BAR_PAD + CLOCK_W + BAR_PAD;
 constexpr float MESSAGE_GAP = 1.5f; // the bar's top to the message line
 constexpr float MESSAGE_H = 4.f;
 constexpr float MESSAGE_MAX_W = 110.f;
@@ -127,6 +128,9 @@ PartyBarLayout partyBar(float canvasW) {
 	x += BUTTON_W + BAR_PAD;
 	l.minimap = at(x, BAR_PAD, MAP_SIDE, MAP_SIDE);
 	l.compass = at(x, BAR_PAD + SLOT_H - COMPASS_H, MAP_SIDE, COMPASS_H);
+	x += MAP_SIDE + BAR_PAD;
+	l.time = at(x, BAR_PAD, CLOCK_W, TIME_H);
+	l.dial = at(x, BAR_PAD + TIME_H + DIAL_GAP, CLOCK_W, SLOT_H - TIME_H - DIAL_GAP);
 	const float messageW = std::min(MESSAGE_MAX_W, canvasW);
 	l.message = {(canvasW - messageW) / 2, l.bar.h + MESSAGE_GAP, messageW, MESSAGE_H};
 	return l;

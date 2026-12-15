@@ -147,6 +147,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.hostile);
 	case Field::Walkers:
 		return static_cast<float>(v.walkers);
+	case Field::Clock:
+		return v.clock;
 	case Field::Screen:
 	case Field::Map:
 	case Field::Npc:
@@ -396,6 +398,9 @@ void foldSetup() {
 			break;
 		case Cmd::Size:
 			s.size = {static_cast<int>(c.a), static_cast<int>(c.b)};
+			break;
+		case Cmd::Time:
+			s.startMinute = c.member;
 			break;
 		default: // give, wear: giveItems; award, know, gold: grantAwards
 			break;

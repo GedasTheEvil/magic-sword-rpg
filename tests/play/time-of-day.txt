@@ -1,0 +1,5 @@
+# Plan time-of-day: 17:30 in Laumkiemis, looking west at the sinking sun; within a few real minutes night falls.
+map pagirys
+at 230 262
+face 90
+time 17:30

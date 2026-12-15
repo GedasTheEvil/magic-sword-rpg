@@ -1,0 +1,8 @@
+# Plan time-of-day: midnight in the village, looking south: the moon high, stars, the houses near by still seen.
+map pagirys
+at 230 262
+face 180
+look 10
+time 00:00
+wait 3
+shot night

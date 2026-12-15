@@ -32,6 +32,7 @@ enum class Cmd : std::uint8_t {
 	Award,
 	Know,
 	Gold,
+	Time,
 	Character,
 	Size,
 	// Setup or run.
@@ -86,6 +87,7 @@ enum class Field : std::uint8_t {
 	Walkers,
 	Npc,
 	Topic,
+	Clock,
 };
 
 struct CommandDef {
@@ -113,7 +115,7 @@ struct Command {
 	std::string text; // the line as written, without its comment
 	std::vector<std::string> words; // the arguments as written
 	float a = 0.f, b = 0.f, c = 0.f, d = 0.f; // the numbers: at X Z, face DEG, walk's metres, click's and drag's points
-	int member = -1; // give, skill, character, expect's member field: 0 to 3
+	int member = -1; // give, skill, character, expect's member field: 0 to 3; time: its minutes of the day
 	int ticks = 0; // wait, hold
 	std::string word; // map's, entrance's, party's, walk's and turn's way, a key's name, type's text, shot's name
 	Field field = Field::X;

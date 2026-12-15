@@ -1,5 +1,7 @@
 #ifndef TIMER_H
 #define TIMER_H
+#include <optional>
+#include <string_view>
 constexpr int DEFAULT_TIMER_MS = 100;
 
 // Time source for all game timers. Real time (ms since startup) by default; the game and the scenario tests switch
@@ -14,6 +16,9 @@ void advance(int ms);
 void setLead(int ms);
 int now();
 } // namespace GameClock
+
+// "HH:MM" (00:00 to 23:59) as minutes of the day; none for anything else (plan time-of-day: the game clock's `time`).
+[[nodiscard]] std::optional<int> parseClock(std::string_view text);
 
 class Timer {
   private:

@@ -3,8 +3,9 @@
 
 // The party bar over the 3D view (plan party-ui, design.md UI): four portraits (plan portraits: the face by the worst
 // condition, hurt for a moment after a hit) with their health and mana bars and worst condition, the selected one
-// framed, the spellbook button, the compass and the minimap; the message line above it; the spellbook screen the button
-// opens. Its layout is GL-free (ui::partyBar, ui_layout.h); this draws it with the ui parts (ui_draw.h).
+// framed, the spellbook button, the compass and the minimap, the clock (plan time-of-day); the message line above it;
+// the spellbook screen the button opens. Its layout is GL-free (ui::partyBar, ui_layout.h); this draws it with the ui
+// parts (ui_draw.h).
 
 #include "../core/ui_layout.h"
 #include "portrait_pictures.h"
@@ -13,6 +14,7 @@
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
 #include "../rules/portrait.h"
+#include "../world/game_time.h"
 #include "../world/minimap.h"
 #include <array>
 #include <vector>
@@ -51,6 +53,7 @@ struct PartyHudFrame {
 	int acted = -1, actedAt = -1;
 	float fade = 0.f;
 	bool crosshair = false;
+	const GameTime* time = nullptr; // the clock (plan time-of-day); none: no clock drawn
 };
 
 class PartyHud {
@@ -73,6 +76,7 @@ class PartyHud {
 	void spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void compass(const ui::Rect& r, float yawDeg);
 	void minimap(const ui::Rect& r, const PartyHudFrame& frame);
+	void clock(const ui::PartyBarLayout& layout, const GameTime& time);
 	void messageLine(const ui::Rect& r, int now);
 	void spellbookScreen(const PartyHudFrame& frame, int resX, int resY);
 };

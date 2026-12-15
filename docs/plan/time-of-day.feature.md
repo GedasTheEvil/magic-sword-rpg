@@ -1,6 +1,6 @@
 # Passage of time: a clock, day and night, sunrise and sunset
 
-Status: draft 2026-12-13, size L, needs nothing first.
+Status: implemented 2026-12-15, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs nothing first.
 
 ## Idea
 
@@ -38,9 +38,27 @@ two play-test well together but neither needs the other first.
 Open: the start hour; the turn mode's time per action; a moon and stars; the HUD clock's look; how fast travel days
 pass on screen.
 
+## Implemented
+
+* `GameTime` (`world/game_time.*`): minutes since day 1's midnight, a game minute per real second, held while a
+  screen is open (the world's `still`); a frame passes at most 0.25 s (a map's loading passes no time). Start 9:00.
+* `dayAt` (`world/daylight.*`): the sun's path 6:00 east, noon south at 46.4°, 18:00 west (fairDay's 215°/38° is
+  14:20 on it: `fairDay` is now `dayAt(14:20)`, the same light as before). The colours blend by the sun's height:
+  night, twilight, sunset, low sun, day. The sun's light fades out down to 5° under the horizon, the moon's (across the
+  sky from the sun) comes in down to 12°; it casts the shadows at night. Haze closer at night.
+* The sky draws a sun disc, a moon disc and 450 stars (fading in with the dusk).
+* HUD: a dial right of the minimap (the sun or the moon on its arc over a ground strip, east left), hh:mm under it;
+  hover: "Day N, hh:mm". Calendar makes it the sundial.
+* Scenario runs and `--shot` start at 14:20 (pictures as before), the game and play scripts at 9:00; `time HH:MM` and
+  `--time HH:MM` set it; `expect clock`.
+* Travel: the trip's days pass on the clock, at once (no fast clock on screen: the loading screen shows).
+* Left out: the turn mode's time per action (no turn mode yet: plan [turn-mode](turn-mode.feature.draft.opus.md)
+  sets it); the lights of the night: plan [night-lights](night-lights.feature.draft.opus.md).
+
 ## Play-test
 
-* `bin/game --play tests/play/time-of-day.txt` (starts at 17:30 in the village): within a few real minutes the sun
-  sinks in the west, the sky turns orange, then night falls: dark blue, the terrain still visible near by.
-* The HUD clock counts one minute per second.
-* A start at 5:45: the sun rises in the east, the sky brightens.
+* `bin/game --play tests/play/time-of-day.txt` (17:30 in the village, looking west): within a few real minutes the
+  sun sinks in the west, the sky turns orange, then night falls: dark blue, stars, the moon, the terrain still visible
+  near by.
+* The clock right of the minimap counts one minute per second; it stops while the character's screen (I) is open.
+* `bin/game --play tests/play/time-of-day.dawn.txt` (5:45, looking east): the sun rises in the east, the sky brightens.

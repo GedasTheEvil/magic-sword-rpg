@@ -41,6 +41,8 @@
 //   --hurt N HP      character N loses HP health after the first frame: its portrait's hurt face (plan portraits;
 //                    with --shot --frames 3); repeatable
 //   --condition N CONDITION  sets a condition (conditions.tsv's id) on character N: its portrait's face; repeatable
+//   --time HH:MM     the clock's start (plan time-of-day; default 09:00, a scenario run or --shot 14:20: the fixed
+//                    day's sun)
 // Keys: W S or the up and down arrows walk, the left and right arrows turn, A D strafe,
 // Shift runs, X jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
 // (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), 1 to 4 select a
@@ -96,6 +98,7 @@
 #include "../world/movement.h"
 #include "../world/region.h"
 #include "../world/tables.h"
+#include "../world/game_time.h"
 #include "../world/talk.h"
 #include "../../external/stb/stb_image_write.h"
 #include <SDL3/SDL_events.h>
@@ -371,6 +374,7 @@ void DrawScene(
 	const std::vector<Flame>& flames,
 	Fight& fight,
 	Villagers& villagers,
+	const Daylight& day,
 	int width,
 	int height
 ) {
@@ -397,7 +401,6 @@ void DrawScene(
 		Lighting::commit();
 		indoors->view->draw();
 	} else if (outdoors != nullptr) {
-		const Daylight day = fairDay(static_cast<float>(Z_FAR));
 		Sky::draw(day, cam.body.x, eye, cam.body.z);
 		lightOutdoors(day, flames);
 		CaptureCasters(standing, fight, villagers, outdoors->view.get(), cam.body);
@@ -569,6 +572,7 @@ struct Options {
 	int width = 1280, height = 720;
 	std::string script; // a scenario script (plan scenario-runner): run, or with --play its setup only
 	bool play = false;
+	std::optional<int> startMinute; // --time, a script's `time` (plan time-of-day)
 };
 
 bool parseNumber(const char* text, float& out) {
@@ -717,7 +721,13 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			o.uiSkin = value;
 		} else if (option == "--shot")
 			o.shotPath = Paths::fromLaunchDir(value);
-		else if (option == "--frames")
+		else if (option == "--time") {
+			o.startMinute = parseClock(value);
+			if (!o.startMinute) {
+				std::println(stderr, "Invalid --time: {} (HH:MM, 00:00 to 23:59)", value);
+				return false;
+			}
+		} else if (option == "--frames")
 			o.shotFrames = std::max(1, std::atoi(value));
 		else if (option == "--size") {
 			if (std::sscanf(value, "%dx%d", &o.width, &o.height) != 2 || o.width <= 0 || o.height <= 0) {
@@ -745,6 +755,7 @@ bool ApplyScript(Options& o) {
 	o.pitchDeg = s.pitchDeg.value_or(o.pitchDeg);
 	o.entrance = s.entrance.empty() ? o.entrance : s.entrance;
 	o.character = s.character >= 0 ? s.character : o.character;
+	o.startMinute = s.startMinute ? s.startMinute : o.startMinute;
 	if (s.size) {
 		o.width = s.size->first;
 		o.height = s.size->second;
@@ -1375,6 +1386,9 @@ int main(int argc, char* argv[]) {
 	int frame = 0;
 	int last = GameClock::now();
 	int status = 0;
+	// The game's clock (plan time-of-day): a scenario run and a shot start at the fixed day's hour unless told.
+	GameTime gameTime;
+	gameTime.setClock(o.startMinute.value_or(!o.shotPath.empty() || Scenario::running() ? FAIR_MINUTE : START_MINUTE));
 	// What the scenario runner reads and drives (plan scenario-runner).
 	auto scenarioView = [&] {
 		const char* shown = links->open() ? links->shown()
@@ -1397,6 +1411,7 @@ int main(int argc, char* argv[]) {
 			fight->hostile()
 		};
 		view.walkers = villagers->count();
+		view.clock = static_cast<float>(gameTime.minuteOfDay());
 		if (const NpcRow* person = links->person()) {
 			view.npc = person->id;
 			if (const std::string topic = links->topic(); !topic.empty())
@@ -1601,6 +1616,7 @@ int main(int argc, char* argv[]) {
 			if (quitDuringTrip)
 				running = false;
 			if (took) {
+				gameTime.passDays(trip->days); // the days on the road (plan time-of-day)
 				indoors = std::get_if<Indoors>(world.get());
 				outdoors = std::get_if<Outdoors>(world.get());
 				enterFight();
@@ -1641,6 +1657,7 @@ int main(int argc, char* argv[]) {
 		if (!still && downFor < 0.f)
 			Move(*world, tables, cam, *sounds, Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
 		if (!still) {
+			gameTime.pass(seconds); // a screen holds the clock too (plan time-of-day)
 			const Ground& base = indoors != nullptr ? static_cast<const Ground&>(*indoors->ground) : *outdoors->ground;
 			const ObstacleGround ground(base, indoors != nullptr ? indoors->obstacles : outdoors->obstacles);
 			fight->update(ground, fightParty(), seconds);
@@ -1707,7 +1724,17 @@ int main(int argc, char* argv[]) {
 			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 			ui::screenGround(w, h);
 		} else
-			DrawScene(*world, cam, scene.standing, scene.flames, *fight, *villagers, w, h);
+			DrawScene(
+				*world,
+				cam,
+				scene.standing,
+				scene.flames,
+				*fight,
+				*villagers,
+				dayAt(gameTime.minuteOfDay(), static_cast<float>(Z_FAR)),
+				w,
+				h
+			);
 		MinimapView& minimap = scene.minimap;
 		if (indoors != nullptr)
 			minimap.follow(indoors->map, tables, cam.body.x, cam.body.z, cam.body.feet);
@@ -1726,6 +1753,7 @@ int main(int argc, char* argv[]) {
 		hudFrame.actedAt = fight->actedAt();
 		hudFrame.fade = downFor >= 0.f ? std::min(1.f, downFor / DOWN_FADE_SECONDS) : 0.f;
 		hudFrame.crosshair = cam.freeLook && screen < 0 && !spellbook;
+		hudFrame.time = &gameTime; // plan time-of-day
 		float mx = 0.f, my = 0.f;
 		SDL_GetMouseState(&mx, &my);
 		if (!cam.freeLook && !looking) {

@@ -1,5 +1,6 @@
 #include "party_hud.h"
 #include "../render/gl/gl_includes.h"
+#include "../world/daylight.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -35,6 +36,9 @@ constexpr std::array<Color, 11> TONE_COLOURS = {{
 }};
 constexpr Color DECOR_DOT = {0.16f, 0.30f, 0.12f};
 constexpr Color MONSTER_DOT = {0.85f, 0.08f, 0.05f};
+// The clock's dial (plan time-of-day).
+constexpr Color SUN_DOT = {1.f, 0.86f, 0.42f}, MOON_DOT = {0.86f, 0.88f, 0.95f};
+constexpr Color GROUND_TOP = {0.24f, 0.32f, 0.15f}, GROUND_LOW = {0.17f, 0.24f, 0.1f};
 
 // A vertical bar filled from the bottom to `ratio`.
 void meter(const Rect& r, float ratio, Color c) {
@@ -128,6 +132,8 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	spellbookButton(layout, frame);
 	compass(layout.compass, frame.yawDeg);
 	minimap(layout.minimap, frame);
+	if (frame.time != nullptr)
+		clock(layout, *frame.time);
 	messageLine(layout.message, now);
 	if (frame.pointer && !frame.spellbook && !frame.characterScreen) {
 		const int hovered = ui::portraitAt(layout, frame.pointerX, frame.pointerY);
@@ -138,6 +144,9 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 			);
 		else if (layout.spellbook.contains(frame.pointerX, frame.pointerY))
 			ui::info(layout.spellbook, "Spellbook (C)");
+		else if (frame.time != nullptr && (layout.dial.contains(frame.pointerX, frame.pointerY) ||
+										   layout.time.contains(frame.pointerX, frame.pointerY)))
+			ui::info(layout.dial, std::format("Day {}, {}", frame.time->day(), frame.time->clockText()));
 	}
 	if (!frame.characterScreen) // one drawInfo a frame: the screen's
 		ui::drawInfo(small_, {0.f, 0.f, canvasW, 100.f});
@@ -252,6 +261,32 @@ void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
 	ui::line(tip.x, tip.y, left.x, left.y, ui::BARK_MARK, 1.f, 1.f);
 	ui::line(tip.x, tip.y, right.x, right.y, ui::BARK_MARK, 1.f, 1.f);
 	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
+}
+
+// The clock (plan time-of-day): a dial looking south, the sky in the hour's colours over a strip of ground; the sun
+// climbs from the east (left) over the top to the west, the moon across from it at night; the hh:mm under it.
+void PartyHud::clock(const ui::PartyBarLayout& layout, const GameTime& time) {
+	const Rect& r = layout.dial;
+	const double minute = time.minuteOfDay();
+	const Daylight day = dayAt(minute, 1000.f);
+	const auto colour = [](const Float3& c) { return Color{c[0], c[1], c[2]}; };
+	const float horizon = r.y + r.h * 0.28f;
+	ui::fillRect({r.x, horizon, r.w, r.y + r.h - horizon}, colour(day.zenith), colour(day.horizon), 1.f);
+	const float radius = std::min(r.w / 2.f - 1.4f, r.y + r.h - horizon - 1.4f);
+	const auto angle = static_cast<float>(std::numbers::pi * (minute - 6.0 * 60.0) / (12.0 * 60.0));
+	const float dx = std::cos(angle) * radius, dy = std::sin(angle) * radius;
+	const float body = std::max(0.9f, r.w * 0.11f);
+	if (dy >= -body) // the sun, east to west over the top
+		ui::disc(r.cx() - dx, horizon + dy, body, body, SUN_DOT, 1.f);
+	if (-dy >= -body) // the moon, across from it
+		ui::disc(r.cx() + dx, horizon - dy, body * 0.85f, body * 0.85f, MOON_DOT, 1.f);
+	ui::fillRect({r.x, r.y, r.w, horizon - r.y}, GROUND_TOP, GROUND_LOW, 1.f);
+	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
+	ui::field(layout.time, 1.f);
+	ui::strokeRect(layout.time, ui::WOOD, 1.f, 1.5f);
+	ui::beginText();
+	ui::textCenteredIn(small_, layout.time, time.clockText().c_str(), ui::palette().ink);
+	ui::beginShapes();
 }
 
 void PartyHud::messageLine(const Rect& r, int now) {

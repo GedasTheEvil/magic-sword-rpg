@@ -365,7 +365,7 @@ of it (a wall door from its sector's side and floor), within 60 degrees of the w
 the message line when it comes in reach. Walking to within 0.6 m of an edge with a neighbour asks once; after a no it
 asks again once the party went 3 m from it. Yes arrives 2 m inside the neighbour's opposite edge, as far along it,
 looking the same way. Every arrival moves to the nearest walkable ground (a footing, no wall or box, no water deeper
-than it wades). The travel days pass no time yet (no calendar). The building screen shows the building's people ([People](#people)).
+than it wades). The travel days pass on the clock ([Time](#time)). The building screen shows the building's people ([People](#people)).
 A `walker ID X Z [radius R] [path X,Z;X,Z...]` line places a villager in a region's street (plan village-walkers):
 an npcs.tsv row with a model; the checker wants its place and path points within reach of the party.
 
@@ -493,12 +493,21 @@ fleeing monsters, hiring.
 ## Time
 
 Decided 2026-12-15 (plan [calendar](plan/calendar.feature.draft.opus.md); the clock and the sun: plan
-[time-of-day](plan/time-of-day.feature.draft.opus.md)). Every party tells the time roughly: the month and its part
+[time-of-day](plan/time-of-day.feature.md)). Every party tells the time roughly: the month and its part
 (early, middle, late), no day and no year; the part of the day (dawn, morning, noon, evening, dusk, night), no hours.
 The knowledge calendar (the Christian reckoning, taught by monks) shows the day, the month, the year and hh:mm.
 Months bear Lithuanian names in English ("Of Dryness", "Of Linden"). Four seasons; sunrise and sunset follow the date
 (about 55° N). The sundial by the minimap shows the time; it or R opens the rest screen: Rest (8 hours, health and
 mana back, costs food; only where no enemy is near) for all, Wait 1 hour and Wait until dawn only with calendar.
+
+The clock (plan time-of-day, implemented 2026-12-15): one game minute per real second (a day is 24 real minutes, MM's),
+held while a screen is open (the character's, the spellbook, a building or a talk); travel adds its days. A new game
+starts on day 1 at 9:00. Until calendar, the sun keeps a fixed path: up in the east at 6:00, highest (46°) in the south
+at noon, down in the west at 18:00. Dawn and dusk: a warm, low sun and a red-orange horizon. Night: a dark blue sky
+with stars and a moon across the sky from the sun, whose cold light casts; never black, the terrain near by still
+shows. Indoors nothing changes but the clock. The party bar shows a dial right of the minimap (the sun or the moon
+over the horizon, hh:mm under it; its info box "Day 1, 14:20"); calendar turns it into the sundial. Lights of the
+night (the party's, windows, fires): a later plan.
 
 ## Open questions
 

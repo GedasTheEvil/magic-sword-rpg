@@ -119,6 +119,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `award N ID` | Setup. Grants award ID (`awards.tsv`) to character N; a knowledge to the party (plan awards-page; `award 1 quest_bat_cave`). |
 | `know ID` | Setup. The party knows ID (`knowledge.tsv`; plan knowledge; `know cartography`). |
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
+| `time HH:MM` | Setup. The clock's start (plan time-of-day; `time 17:30`). Without it a run starts at 14:20, the fixed day's sun (outdoor-lighting's), a play script at 09:00 as the game does. |
 | `character N` | Setup. Character N's screen open at the start (as `--character`). |
 | `size WxH` | Setup. The window's size (default 1280x720). |
 | `face DEG` | Setup or run. The way to look, 0 north, 90 west. |
@@ -175,6 +176,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `walkers` | the villagers walking the streets; 0 once attacked (they turn monster, plan village-walkers) |
 | `npc` | text: the person talked to (npcs.tsv's id; plans village-npcs, village-walkers), `none` |
 | `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting |
+| `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
 
 A new command: a row in `commandDefs()` and its parse (`src/core/scenario_script.cpp`), its run in `step()`
 (`src/game/scenario.cpp`), an example line in `tests/unit/scenario_script_test.cpp` and a row above. A new field: a row

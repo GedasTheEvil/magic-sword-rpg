@@ -1,4 +1,5 @@
 #include "timer.h"
+#include <charconv>
 #include <chrono>
 
 namespace {
@@ -59,3 +60,17 @@ bool Timer::TimePassed(bool noRepeat) {
 }
 
 void Timer::Reset() { time_start = GameClock::now(); }
+
+std::optional<int> parseClock(std::string_view text) {
+	const size_t colon = text.find(':');
+	if (colon == std::string_view::npos || colon == 0 || colon > 2 || text.size() != colon + 3)
+		return std::nullopt;
+	int h = -1, m = -1;
+	const std::string_view hh = text.substr(0, colon), mm = text.substr(colon + 1);
+	if (std::from_chars(hh.data(), hh.data() + hh.size(), h).ptr != hh.data() + hh.size() ||
+		std::from_chars(mm.data(), mm.data() + mm.size(), m).ptr != mm.data() + mm.size())
+		return std::nullopt;
+	if (h < 0 || h > 23 || m < 0 || m > 59)
+		return std::nullopt;
+	return h * 60 + m;
+}

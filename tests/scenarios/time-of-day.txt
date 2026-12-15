@@ -1,0 +1,22 @@
+# Plan time-of-day: the clock runs a game minute a real second from the `time` given; the character's screen holds it.
+map pagirys
+at 230 262
+face 90
+time 17:30
+wait 1
+expect clock >= 1050
+expect clock < 1050.1
+shot dusk
+wait 2s
+expect clock > 1051.9
+expect clock < 1052.2
+key I
+wait 1
+expect screen == character
+wait 2s
+expect clock < 1052.2
+key Escape
+wait 1
+expect screen == game
+wait 1s
+expect clock > 1052.9

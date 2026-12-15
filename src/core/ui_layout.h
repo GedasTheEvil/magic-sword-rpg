@@ -106,7 +106,8 @@ class InfoHold {
 // ---- the party bar (plan party-ui) ----
 // The HUD over the 3D view, on the square canvas 100 high (beginSquareCanvas) whose width follows the window: one
 // framed bar across the bottom; in it, kept together and centred, the four portraits (each with its health and mana
-// bars and its condition icon), the spellbook button, then the compass over the minimap. A window too narrow for them
+// bars and its condition icon), the spellbook button, the compass over the minimap, then the clock (plan time-of-day:
+// its dial over the time). A window too narrow for them
 // shrinks the bar as a whole. The message line sits above the bar.
 constexpr float PARTY_BAR_H = 21.f; // at scale 1
 constexpr float PARTY_BAR_BAND = 2.f; // the ornament band along its top edge
@@ -126,6 +127,7 @@ struct PartyBarLayout {
 	PortraitSlot slots[PARTY_SLOTS];
 	Rect spellbook; // the button
 	Rect compass, minimap;
+	Rect dial, time; // the clock: the sun's or the moon's place over the horizon, the hh:mm under it
 	Rect message; // the line above the bar, its text centred
 };
 

@@ -1,6 +1,6 @@
 # Calendar and rest: rough time for all, exact dates with the calendar knowledge
 
-Status: draft 2026-12-15, size L, needs [time-of-day](time-of-day.feature.draft.opus.md), [knowledge](knowledge.feature.md) first.
+Status: draft 2026-12-15, size L, needs [time-of-day](time-of-day.feature.md), [knowledge](knowledge.feature.md) first.
 
 ## Idea
 

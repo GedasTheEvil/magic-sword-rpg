@@ -34,6 +34,7 @@ struct Setup {
 	std::vector<std::array<std::string, 2>> conditions; // condition N CONDITION, as written
 	std::vector<std::pair<int, int>> points; // points N AMOUNT: the member (0 to 3) and its skill points
 	std::optional<std::pair<int, int>> size;
+	std::optional<int> startMinute; // time HH:MM (plan time-of-day)
 };
 
 // Reads and parses the script; false (the errors printed) on a bad one. Run mode starts the virtual clock.
@@ -65,6 +66,7 @@ struct View {
 	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
 	int walkers = 0; // the villagers walking its streets (plan village-walkers)
 	std::string npc = "none", topic = "none"; // who is talked to and the topic shown (plan village-npcs)
+	float clock = 0.f; // the clock's minutes since midnight (plan time-of-day)
 };
 
 // Before the frame's events: the clock a tick on, then the due commands (a key or a click is pushed as an event).
