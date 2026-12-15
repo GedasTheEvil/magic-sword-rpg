@@ -228,8 +228,8 @@ village-walkers: "F at the door"), E is free. Walking 4 m
 a second, running 7; a jump takes off at most at walking speed, so the longest is 3 m (The body).
 
 Water (plan first-person-movement, the implementer's choice, open to change): the party wades in water up to 1 m deep
-(its footsteps splash); deeper water stops it as a shore does. No swimming yet; drowning and water walking, if ever,
-are their own plans.
+(its footsteps splash); deeper water stops it as a shore does. No swimming yet; drowning, if ever, is its own plan.
+Water walking comes as the expert water spell Water Walk (the user, 2026-12-15).
 
 Blocking (the user, 2026-12-11): trees, decor and living monsters block the party, which goes around them. Each has
 a collision box (footprint and height, turned with the object); the party steps onto a box within its step, jumps over

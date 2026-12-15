@@ -38,8 +38,17 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
   * **Sparks**: 4 mana. A fan of small lightning balls flies forward, bouncing off walls; each ball that hits a
     monster deals 2 + 1 per level (air damage). Balls: 3 at normal, 5 at expert, 7 at master, 9 at grandmaster.
   * Air has these three at normal rank, no fourth.
+* **Water** (the user, 2026-12-15; decided):
+  * **Water Resistance**: 2 mana, the whole party. As Fire Resistance, for water: per water skill level 1 at normal,
+    2 at expert, 3 at master, 5 at grandmaster; lasts 1 game hour per level.
+  * **Water Jet**: 4 mana, one monster. As Fire Bolt (never misses, the same damage per rank, the grandmaster's 4 times
+    faster recovery), water damage.
+  * **Life Water**: 5 mana. Raises maximum health for a while (health itself does not rise); lasts 1 game hour per
+    level. Normal: one character, +1 per level; expert: the whole party, +1 per level; master: the whole party, +4 per
+    level; grandmaster: the whole party, +8 per level. When it ends, health above the maximum drops to it.
+  * Water has these three at normal rank. Water Walk is an expert spell: the expert plan, not here (it answers
+    design.md's "if ever": yes).
 * The other schools' normal-rank spells: still a proposal, settled school by school with the user like fire:
-  * Water: a frost shard (bolt), a cure of a minor condition, or a water-to-drink utility.
   * Earth: a thrown stone (bolt), stone skin (armour class up for a while).
   * Spirit: a blessing (attack up for a while), a ghost arrow (spirit damage).
   * Mind: steady mind (cures afraid), a mind blast (mind damage).
@@ -71,7 +80,7 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 
 ## Open questions (the user's)
 
-* The spell list of water, earth, spirit, mind and body (fire and air are decided).
+* The spell list of earth, spirit, mind and body (fire, air and water are decided).
 * Does knowing a school's skill teach its first spell for free (MM's), or does every spell come from a book or
   stone?
 * Quick spell key: S (MM's) or another.
