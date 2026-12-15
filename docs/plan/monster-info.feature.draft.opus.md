@@ -1,6 +1,6 @@
 # Monster info screen: right-click any monster
 
-Status: draft 2026-12-14, size M, needs nothing first.
+Status: draft 2026-12-14, size M, needs [monster-resistances](monster-resistances.feature.draft.opus.md) first.
 
 ## Idea
 
