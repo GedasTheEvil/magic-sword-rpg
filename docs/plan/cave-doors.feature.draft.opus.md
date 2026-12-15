@@ -21,7 +21,7 @@ entrance and the exit, at least a wooden door.
   The daylight light stays beside it.
 * Reusable: other cave or cellar doors later use the same model (a variant without the stones for a cellar: the
   implementer's choice).
-* Open: a door that swings open as the party goes through (an animated clip) or a still one; still is enough.
+* A still model, no opening clip (the user, 2026-12-15).
 * `bin/mapcheck` clean on both maps; the bat-cave unit test and the solved scenario's door still work.
 
 ## Play-test
