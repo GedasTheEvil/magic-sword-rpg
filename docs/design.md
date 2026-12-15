@@ -90,6 +90,8 @@ promotion follows the party's path. The path gates:
   (the user, 2026-12-15).
 * Grandmaster of an elemental school is taught only to a party on the Pagan path, grandmaster of a self school only to
   one on the Christian path. Class maximums still apply to every rank.
+* Weapon and misc skill teachers ignore the path: every rank, grandmaster included, is taught to either path and
+  before the choice, as far as the character's class and promotions allow (the user, 2026-12-15).
 * Light and Dark are learned only after the third promotion: Light on the Christian path, Dark on the Pagan path,
   never both.
 
