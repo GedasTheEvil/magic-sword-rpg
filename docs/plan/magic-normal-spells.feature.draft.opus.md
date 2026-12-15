@@ -88,15 +88,19 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 * Spells decided for expert rank: plan [magic-expert](magic-expert.feature.draft.opus.md).
 * Spells that change a monster's state (slow, stun, sleep) wait for monster conditions: not here (Turn Undead's
   fleeing aside).
-* Knowing a spell: per character, a set of spell ids. A character with a school's skill knows that school's first
-  spell (MM's). The others are learned from an item that teaches one spell (a spell book or a rune stone; `teaches`
+* Knowing a spell: per character, a set of spell ids. No spell comes free with a skill: every spell is learned from an item that teaches one spell (a spell book or a rune stone; `teaches`
   column in the items tables), used from the inventory: it needs the school's skill at the spell's rank. The reading
   checks (letters, tongue, rune lore) come with letters-runes; the shops that sell them with village-shops.
+* Starting spells (the user, 2026-12-15): a new character with a magic skill starts with the book or rune stone of
+  that school's cheapest normal spell in its inventory (Torchlight, Far Sight, Water Resistance, Stone Skin, See
+  Life, Steady Mind, First Aid): a rune stone where rune stones teach it (design.md open question 1), else a book.
+  This plan adds the schools' rows to skill-starting-items' table (or its own rule if that plan is not in yet).
 * Casting: the spellbook (key C, the bar's button) shows the acting character's schools as tabs and the known spells
   with their mana cost; a click picks the spell, a known target spell casts at once, a monster spell aims like an
   attack (the closest in view, or a click on a monster), a character spell asks for a portrait click. Not enough
   mana, not ready (recovering), unconscious: says why in the message line and casts nothing.
-* Quick spell: each character sets one (a button in the spellbook); a key (MM's S) casts it like Q attacks. The
+* Set spell (the user, 2026-12-15): C opens the spellbook to cast; each character sets one spell (a button in the
+  spellbook), and Z casts it like Q attacks. The
   Stats page's Quick Spell field (character-stats-page left it out) shows it.
 * A cast spends the mana, starts the caster's recovery (the spell's, less the speed bonus as for weapons), shows a
   visible missile for bolts (a coloured sprite or light per school, as the ranged attack's missile) and a sound.
@@ -113,11 +117,8 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 
 ## Open questions (the user's)
 
-* No normal-rank body spell cures poison, while design.md says rune stones teach body's poison and low healing at
-  normal rank: a poison cure at expert, or design.md's line changes?
-* Does knowing a school's skill teach its first spell for free (MM's), or does every spell come from a book or
-  stone?
-* Quick spell key: S (MM's) or another.
+* None left from the user. The implementer's: Torchlight's radius per rank; the starting party's reading of its
+  starting books and stones if letters-runes is in first (they must be usable).
 
 ## Play-test
 

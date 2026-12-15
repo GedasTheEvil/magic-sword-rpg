@@ -20,6 +20,8 @@ from magic-normal-spells. Light and Dark: later, not here.
     skill level 2 at expert, 3 at master, 5 at grandmaster (no normal rank); lasts 1 game hour per level. Cost and
     numbers: to confirm.
   * **Earth Resistance** (earth): as Air Resistance, for earth.
+  * **Cure Poison** (body): cures poisoned. Rune stones teach it too (design.md open question 1). Cost and rank
+    effects: to refine.
 * To refine: the rest of the expert spells of fire, air, water, earth, spirit, mind and body.
 
 ## Play-test

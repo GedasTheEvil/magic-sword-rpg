@@ -539,8 +539,9 @@ night (the party's, windows, fires): a later plan.
 1. Magic: schools of magic and spell books as MM, or our own system? (The schools a class learns: [Party](#party).)
    Decided so far (the user, 2026-12-15): spells are learned from two sources. The Christian towns sell spell books
    (letters and a tongue to read them). The Baltic magic shops sell **rune stones** (rune lore to read them) for
-   fire, air, water and earth at normal and expert rank, and for body at normal rank only (poison and low healing).
-   Mind, spirit and body from expert rank up come only from the Christian books. Grandmaster ranks and Light / Dark follow the
+   fire, air, water and earth at normal and expert rank, and for body's low healing (normal rank) and Cure Poison (an
+   expert spell, the user 2026-12-15).
+   Mind, spirit and body from expert rank up (Cure Poison aside) come only from the Christian books. Grandmaster ranks and Light / Dark follow the
    party's path ([The path](#party)). Magic starts with the normal-rank spells of the elemental and self schools
    (the user, 2026-12-15; plan [magic-normal-spells](plan/magic-normal-spells.feature.draft.opus.md)); Light and Dark come
    late in the game and are not refined yet.

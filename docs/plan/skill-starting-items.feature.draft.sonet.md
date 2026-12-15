@@ -32,8 +32,7 @@ so a Warrior remade as a Seer still carries a sword and plate.
 ## Decisions (user, 2026-12-13)
 
 * The two fixed class skills give their items too, like the two picked.
-* Spell skills give a starter item too, once magic exists (the item for a school, e.g. its first spell, comes with the
-  magic plan; that plan adds the school's row to this table). Until then they give nothing.
+* Spell skills give a starter item too, once magic exists (the book or rune stone of the school's cheapest spell, plan magic-normal-spells, which adds the school's rows to this table). Until then they give nothing.
 
 Open point (implementer's choice, warn when reporting): after plan character-skills-page's rename
 (leather/chain/plate → light/medium/heavy) the table's skill ids follow it.
