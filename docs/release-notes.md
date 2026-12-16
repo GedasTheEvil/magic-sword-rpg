@@ -169,3 +169,11 @@ Features:
 Features:
 
 * `magic-normal-spells`: Magic: casting and the normal-rank spells of the elemental and self schools
+
+## 0.24.0 (2026-12-16)
+
+Features:
+
+* `classic-mouse-mode`: Classic mouse mode: right-click on the world shows info, no right-drag look
+* `skill-starting-items`: Starting items by the skills picked at creation
+* `turn-mode`: Turn mode: Enter stops the world, characters and monsters act in recovery order

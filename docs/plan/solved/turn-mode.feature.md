@@ -1,6 +1,6 @@
 # Turn mode: Enter stops the world, characters and monsters act in recovery order
 
-Status: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs first: [monster-combat](solved/monster-combat.feature.md).
+Status: solved 2026-12-16 (play-tested by the user). Was: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-14, size M, needs first: [monster-combat](monster-combat.feature.md).
 
 ## Idea
 
@@ -29,7 +29,7 @@ Round 1 replaced the recovery-order turns with MM7's phases (the user 2026-12-16
   clips); missiles fly on. Turning and looking are free (`TurnMode`, `TurnPhase`, `src/rules/turn_mode.*`,
   unit-tested).
 * The banner names the phase and who acts.
-* Scenario `tests/scenarios/turn-mode.txt` (field `turn`: the phase, 0 off).
+* Scenario `tests/scenarios/solved/turn-mode.txt` (field `turn`: the phase, 0 off).
 
 ## Play-test
 

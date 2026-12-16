@@ -1,4 +1,0 @@
-# turn-mode: by the rats east of the standing stones, looking at them; Enter switches the turn mode.
-map test-region
-at 144 245
-face 270

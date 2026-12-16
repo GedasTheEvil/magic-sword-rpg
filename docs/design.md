@@ -167,7 +167,7 @@ move between characters. Gold is one party purse. The default party starts with 
 ## Combat
 
 Decided in a grill (the user, 2026-12-14; plans [monster-combat](plan/solved/monster-combat.feature.md),
-[turn-mode](plan/turn-mode.feature.md), [key-rebind](plan/solved/key-rebind.feature.md)). Real time by
+[turn-mode](plan/solved/turn-mode.feature.md), [key-rebind](plan/solved/key-rebind.feature.md)). Real time by
 default, a turn mode on Enter. The numbers are table data.
 
 **Hit and damage: MM7's formulas** (the Stats page's): attack = the weapon's bonus + the accuracy bonus + the skill
@@ -233,7 +233,7 @@ A hit monster flashes red (no hurt clip yet). The party wakes at Pagirys's `star
 monsters yet. Debug keys: K kills the nearest monster, F5 brings the map's back.
 
 **Turn mode** (Enter, anywhere: no limits; MM7's phases, the user 2026-12-16; plan
-[turn-mode](plan/turn-mode.feature.md)): a round has four phases. The party's attack phase: each character able to act
+[turn-mode](plan/solved/turn-mode.feature.md)): a round has four phases. The party's attack phase: each character able to act
 acts once, in party order (an attack, a spell, or B to let its turn pass: MM6-8's key); no walking. The party's walk
 phase: up to 5 steps of 1 m (pips under the banner show the steps left); it ends when they are used, on B, or on an
 attack or a spell (which is not made). The monsters' attack phase: each monster in reach strikes once, one after

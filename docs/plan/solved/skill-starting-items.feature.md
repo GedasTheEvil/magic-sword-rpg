@@ -1,12 +1,12 @@
 # Starting items by the skills picked at creation
 
-Status: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs nothing first.
+Status: solved 2026-12-16 (play-tested by the user). Was: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-13, size M, needs nothing first.
 
 ## Idea
 
 From the user (2026-12-13): a character's starting items follow the skills chosen at creation, MM7's way. Pick the
 staff skill: start with a staff. Pick shield: start with a shield. Today a place's starting items (party_default.tsv's
-`items`) stay with it whatever class and skills are made there ([design.md](../design.md#party), plan party-create),
+`items`) stay with it whatever class and skills are made there ([design.md](../../design.md#party), plan party-create),
 so a Warrior remade as a Seer still carries a sword and plate.
 
 ## Plan
@@ -14,7 +14,7 @@ so a Warrior remade as a Seer still carries a sword and plate.
 * A table of a skill's starting item: `skill` → `item` (an id from `content/tables/items/`), e.g. a column in
   `skills.tsv` or a small `starting_items.tsv`. Weapon skills: dagger → dagger, sword → sword, axe → axe, spear →
   spear, mace → mace, staff → staff, bow → bow, sling → sling. Armour: leather → leather_armour, shield →
-  round_shield, chain → the mail item once plan [mail-armour-item](mail-armour-item.feature.draft.opus.md) adds it
+  round_shield, chain → the mail item once plan [mail-armour-item](../mail-armour-item.feature.draft.opus.md) adds it
   (until then none). Skills with no row give nothing (misc; magic until it exists, see Decisions).
 * Rule (GL-free, `rules/character.*` next to `giveStartingItems`): a made character gets the item of each of its four
   starting skills (the two fixed by the class and the two picked), one each, placed in its grid like today's items.

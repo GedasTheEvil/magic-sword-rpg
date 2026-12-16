@@ -1,3 +1,0 @@
-# Plan skill-starting-items: the creation screen first. Make Ruta a Warrior with shield and spear, Accept, then open
-# her character screen (C): sword and leather armour (fixed), round shield and spear (picked).
-party create
