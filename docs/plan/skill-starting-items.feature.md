@@ -40,7 +40,7 @@ Open point (implementer's choice, warn when reporting): after plan character-ski
 ## Play-test
 
 * `bin/game --play tests/play/skill-starting-items.txt`: make Ruta a Warrior, pick shield and spear, Accept; open her
-  character screen (C): a sword and leather armour (worn), a round shield (worn) and a spear (grid, two-handed).
+  character screen (I): a sword and leather armour (worn), a round shield (worn) and a spear (grid, two-handed).
 * Accept the default party instead: Darius wears sword, leather armour and shield, plus plate and the knight's plate
   in the grid; Egle (dagger, fire fixed) has a dagger worn, a staff and the ring in the grid.
 
