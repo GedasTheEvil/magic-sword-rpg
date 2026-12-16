@@ -31,5 +31,5 @@ view turned by keys (arrows), a right-click on anything shows its info box (MM6-
 
 * `bin/game --play tests/play/classic-mouse-mode.txt`: hold the right button on the door between the stones: "Door to
   Test dungeon"; on a stone: "Standing stone"; on the sky: no box; the view never turns with the mouse.
-* Walk to the rats (south-west), right-click one: its info box while held.
+* Walk to the rats (south-east), right-click one: its info box while held.
 * Tab to free look: the mouse turns the view.
