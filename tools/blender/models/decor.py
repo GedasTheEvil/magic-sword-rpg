@@ -2145,7 +2145,7 @@ def bake_lit(obj, out_path, size=TEX_SIZE, lit=True):
     px = np.clip(np.array(img.pixels[:]), 0.0, 1.0)
     tex = bpy.data.images.get(obj.name + "_tex") or bpy.data.images.new(obj.name + "_tex", size, size, alpha=False)
     tex.pixels = px.tolist()
-    tex.filepath_raw = out_path
+    tex.filepath_raw = common.placed(out_path)
     tex.file_format = "PNG"
     tex.save()
     bpy.data.images.remove(img)

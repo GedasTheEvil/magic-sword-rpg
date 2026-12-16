@@ -112,7 +112,8 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 		if (option != "--ui-skin" && option != "--size" && option != "--frames")
 			o.playFlag = true;
 		if (option == "--map")
-			o.map = Paths::fromLaunchDir(value);
+			o.map = std::string_view(value).contains('/') ? Paths::fromLaunchDir(value)
+														  : Paths::findDir(CONTENT_DIR "maps", value);
 		else if (option == "--at") {
 			if (!parseNumber(value, a) || !parseNumber(argv[++i], b)) {
 				std::println(stderr, "Invalid --at: give X Z in metres");

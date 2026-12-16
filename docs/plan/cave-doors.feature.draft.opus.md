@@ -13,7 +13,7 @@ entrance and the exit, at least a wooden door.
 * Outside: a decor model (Blender 5, procedural, docs/modeling.md), e.g. `cave_door`: a rough plank door in a timber
   frame set into the rock, sized for the party (about 1.2 x 2.2 m), maybe a few stones or a lintel log round it so it
   sits in the cliff. Its row in `content/tables/decor.tsv` with a collision box (the party stands in front of it, does
-  not walk into the cliff through it). Placed in `content/maps/pagirys/region.map` at the outcrop's cliff foot, its
+  not walk into the cliff through it). Placed in `content/maps/regions/pagirys/region.map` at the outcrop's cliff foot, its
   door line (`door 59 119 map bat-cave entrance mouth yaw 90`) in front of it; move both together if the cliff face
   wants another spot. Check the terrain round it (tools/map/terrain.py if the slope buries the frame).
 * Inside: the mouth's west wall (`exit mouth 5`) shows the same door from behind: either `wall mouth 5 tex door_wood`

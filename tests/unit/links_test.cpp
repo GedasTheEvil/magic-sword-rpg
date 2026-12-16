@@ -2,6 +2,7 @@
 // doors and over edges, the arrival spots and the walkable ground near them, the travel prompt's timing, the dialog
 // layout, and every link of the shipped maps resolving to an arrival.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
 #include "../../src/core/dialog_layout.h"
 #include "../../src/world/collision.h"
 #include "../../src/world/links.h"
@@ -241,9 +242,11 @@ TEST_CASE("links: names and map directories") {
 	CHECK(displayName("smithy_riverdale") == "Smithy riverdale");
 	CHECK(displayName("test-dungeon") == "Test dungeon");
 	CHECK(displayName("").empty());
-	CHECK(mapName("content/maps/test-region") == "test-region");
-	CHECK(mapName("content/maps/test-region/") == "test-region");
-	CHECK(siblingMap("content/maps/test-region/", "test-dungeon") == "content/maps/test-dungeon");
+	CHECK(mapName("content/maps/test/test-region") == "test-region");
+	CHECK(mapName("content/maps/test/test-region/") == "test-region");
+	CHECK(siblingMap("content/maps/test/test-region/", "test-dungeon") == "content/maps/test/test-dungeon");
+	CHECK(siblingMap("content/maps/test/test-region", "bat-cave") == "content/maps/dungeons/bat-cave"); // another group
+	CHECK(siblingMap("elsewhere/a", "b") == "elsewhere/b"); // no folder named maps: beside it
 }
 
 TEST_CASE("links: the dialog layout keeps its parts on the page, apart") {
@@ -315,7 +318,7 @@ TEST_CASE("links: every door, exit and edge of the shipped maps leads to walkabl
 	const std::string maps = CONTENT_DIR "maps";
 	auto arrive = [&](const Trip& trip, const std::string& from) {
 		INFO(from << " -> " << trip.map);
-		const std::string dir = maps + "/" + trip.map;
+		const std::string dir = Paths::findDir(maps, trip.map);
 		std::string error;
 		if (std::filesystem::exists(dir + "/indoor.map")) {
 			const std::optional<IndoorMap> map = loadIndoor(dir, *tables, errors);
@@ -336,8 +339,8 @@ TEST_CASE("links: every door, exit and edge of the shipped maps leads to walkabl
 		}
 	};
 	int links = 0;
-	for (const auto& entry : std::filesystem::directory_iterator(maps)) {
-		const std::string dir = entry.path().string(), name = entry.path().filename().string();
+	for (const std::string& dir : Paths::mapDirs(maps)) {
+		const std::string name = mapName(dir);
 		if (std::filesystem::exists(dir + "/indoor.map")) {
 			const std::optional<IndoorMap> map = loadIndoor(dir, *tables, errors);
 			REQUIRE(map);
@@ -369,7 +372,7 @@ TEST_CASE("links: the test region's mine door, in reach from the standing stones
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables);
-	const std::optional<Region> region = loadRegion(CONTENT_DIR "maps/test-region", *tables, errors);
+	const std::optional<Region> region = loadRegion(Paths::findDir(CONTENT_DIR "maps", "test-region"), *tables, errors);
 	REQUIRE(region);
 	const float x = 118.f, z = 214.f; // 8 m north of 118 222, 2 m south of the door
 	const int door = doorInReach(doorSpots(*region), standing(x, z, region->heightAt(x, z)), 0.f);

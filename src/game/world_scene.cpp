@@ -1,6 +1,7 @@
 #include "world_scene.h"
 #include "gl_window.h"
 #include "../core/logger.h"
+#include "../core/paths.h"
 #include "../render/flame_light.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/mat4.h"
@@ -45,7 +46,7 @@ Shared* loadShared(
 	const std::string key = dir + "/" + model + "/" + texture;
 	if (auto it = cache.find(key); it != cache.end())
 		return it->second.get();
-	const std::string path = MEDIA_DIR "models/" + dir + "/" + model + ".md3";
+	const std::string path = Paths::find(MEDIA_DIR "models/" + dir, model + ".md3");
 	auto shared = std::make_unique<Shared>();
 	shared->model = std::make_unique<AnimatedModel>();
 	if (!std::filesystem::exists(path) || shared->model->Load(path.c_str()) == 0) {
@@ -53,7 +54,7 @@ Shared* loadShared(
 		cache[key] = nullptr;
 		return nullptr;
 	}
-	shared->texture.LoadPNG((MEDIA_DIR "textures/" + dir + "/" + texture + ".png").c_str());
+	shared->texture.LoadPNG(Paths::find(MEDIA_DIR "textures/" + dir, texture + ".png").c_str());
 	shared->model->BindTexture(shared->texture.ID());
 	if (dir == "monsters")
 		shared->model->Centrify();

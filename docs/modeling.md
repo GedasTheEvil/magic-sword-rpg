@@ -78,7 +78,7 @@ started (port 9876).
 * `bin/model-viewer <file.md3|file.glb> [seconds] [options]` (`make model-viewer`, or `make run-model-viewer ARGS="..."`) - check exported files in the real engine.
   Space cycles the model's clips (a `.glb`'s animations; `--clip att` starts on one), T its textures (always lit as in the game, a light in front), + / - change the loop speed, left-drag turns the model, Escape quits. Screenshots in the game's renderer (texture
   filtering, int16 steps, `Centrify`, lighting), headless: `xvfb-run -a -s "-screen 0 1280x1024x24" bin/model-viewer
-  media/models/monsters/rat.glb --clip att --shot /tmp/shots --frames 0,6,12 --yaw 90 --texture rat_giant --size 480x480`
+  media/models/monsters/animals/rat.glb --clip att --shot /tmp/shots --frames 0,6,12 --yaw 90 --texture rat_giant --size 480x480`
   writes `<stem>_<frame>.png` (a `.glb`: `<stem>_<clip>_<frame>.png`) and exits (`--frames` default all; `--pitch`; `--background r,g,b` the clear colour;
   `--texture` also takes any texture of the model's category, e.g. a potion's on the shared flask; `--shot` opens the
   window on X11, so it stays on Xvfb under a Wayland desktop). `tools/item_pictures.py` renders the items' inventory

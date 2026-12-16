@@ -1,5 +1,6 @@
 #include "spellbook_view.h"
 #include "../render/gl/gl_includes.h"
+#include "../core/paths.h"
 #include "../render/ui_draw.h"
 #include "../rules/magic.h"
 #include "../rules/spellbook_page.h"
@@ -32,7 +33,7 @@ int SpellIcons::texture(const std::string& name, bool grey) {
 	auto [it, fresh] = textures.try_emplace(name);
 	if (fresh) {
 		it->second.LoadPNG(
-			(MEDIA_DIR "textures/spells/" + name + ".png").c_str(),
+			Paths::find(MEDIA_DIR "textures/spells", name + ".png").c_str(),
 			TexFilter::Mipmapped,
 			grey ? greyscale : nullptr
 		);

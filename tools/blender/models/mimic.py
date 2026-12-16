@@ -5,7 +5,7 @@
     CLI:  blender -b --python tools/blender/models/mimic.py -- [--export] [--bake] [--cursed]
 
 Blender space: Z up, the chest faces -Y (game rotA 0), like the item. The shell is the chest of items.py
-(build_chest: same geometry, and the UVs and pixels of media/textures/items/treasure_chest.png copied into the left half
+(build_chest: same geometry, and the UVs and pixels of media/textures/items/containers/treasure_chest.png copied into the left half
 of mimic.png), so the rest pose is vertex for vertex the item's last frame: the lid open towards the back over a heap of
 gold.
 Everything else hides inside it at rest: lower fangs and gums in the walls (slide up out of the rim), upper fangs
@@ -61,9 +61,9 @@ REVIEW_CURSED = os.environ.get("MIMIC_CURSED") == "1"
 REVIEW_CLIPS = CURSED_CLIPS if REVIEW_CURSED else CLIPS
 MOUTH_TEX = 512  # the mouth half of the 1024 x 512 texture
 REVIEW_VIEW = {"target": (0, -0.2, 0.42), "ortho": 2.0, "res": (440, 400)}
-CHEST_MD3 = os.path.join(REPO, "media", "models", "items", "treasure_chest.md3")
-CHEST_PNG = os.path.join(REPO, "media", "textures", "items", "treasure_chest.png")
-CURSED_CHEST_PNG = os.path.join(REPO, "media", "textures", "items", "treasure_chest_cursed.png")
+CHEST_MD3 = common.placed(os.path.join(REPO, "media", "models", "items", "treasure_chest.md3"))
+CHEST_PNG = common.placed(os.path.join(REPO, "media", "textures", "items", "treasure_chest.png"))
+CURSED_CHEST_PNG = common.placed(os.path.join(REPO, "media", "textures", "items", "treasure_chest_cursed.png"))
 
 W, D, H, T = items.CHEST_W, items.CHEST_D, items.CHEST_H, items.CHEST_WALL
 Z0 = items.CHEST_LEG
@@ -654,7 +654,7 @@ def save_png(name, px, path):
     h, w = px.shape[:2]
     img = bpy.data.images.new(name, w, h, alpha=False)
     img.pixels = px.ravel().tolist()
-    img.filepath_raw = path
+    img.filepath_raw = common.placed(path)
     img.file_format = "PNG"
     img.save()
     bpy.data.images.remove(img)
@@ -725,7 +725,7 @@ def build(bake=True, tex_path=None, cursed=REVIEW_CURSED):
         tex = bpy.data.images.get("mimic_tex") or bpy.data.images.new("mimic_tex", 2 * MOUTH_TEX, MOUTH_TEX, alpha=False)
         tex.scale(2 * MOUTH_TEX, MOUTH_TEX)
         tex.pixels = out.ravel().tolist()
-        tex.filepath_raw = tex_path or os.path.join(bpy.app.tempdir or "/tmp", "mimic_preview.png")
+        tex.filepath_raw = common.placed(tex_path) if tex_path else os.path.join(bpy.app.tempdir or "/tmp", "mimic_preview.png")
         tex.file_format = "PNG"
         tex.save()
         common.use_baked_material(obj, tex)

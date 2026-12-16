@@ -4,7 +4,7 @@ gltf_export.py writes them: one mesh in its bind pose with 4 joints and weights 
 a named animation sampled once a frame ("base" the reference clip, "att" the _att one, ...). Game space as the
 exporter's Y-up (md3.py's axes); the engine's SkinnedMesh reads them the same way.
 
-    g = Glb("media/models/monsters/rat.glb")
+    g = Glb("media/models/monsters/animals/rat.glb")
     g.clips                    # {"base": frames, "att": frames, ...}
     g.posed("base", 0)         # [(x, y, z), ...] a vertex, frame 0 skinned
 """

@@ -3,7 +3,7 @@
 namespace {
 
 constexpr int COLUMNS = 3, ROWS = 4;
-constexpr float BOOK_W = 116.f; // the parchment (media/textures/spells/book.png: 1024 x 618)
+constexpr float BOOK_W = 116.f; // the parchment (media/textures/spells/book/book.png: 1024 x 618)
 constexpr float BINDING = 6.5f, EDGE = 3.f; // the binding left, the browned edges and stacked pages
 constexpr float TAB_W = 9.f, TAB_H = 8.f, GAP = 1.f;
 constexpr float PICTURE = 11.f, NAME_H = 2.8f;

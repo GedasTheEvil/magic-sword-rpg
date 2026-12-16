@@ -159,12 +159,17 @@ bool loadSkinned(
 bool LoadClips(const char* name, const ClipFiles& files, ModelInfo& info, ClipMeshes* meshes) {
 	info = ModelInfo{};
 	const ModelState reference = info.reference = files.front().state;
-	if (const std::string glb = std::string(MEDIA_DIR "models/") + name + ".glb"; std::filesystem::exists(glb))
+	const std::filesystem::path named(name); // "monsters/bat": media/models/monsters/<group>/bat (plan media-groups)
+	const std::string stem = Paths::modelStem(
+		MEDIA_DIR "models/" + named.parent_path().generic_string(),
+		named.filename().string()
+	);
+	if (const std::string glb = stem + ".glb"; std::filesystem::exists(glb))
 		return loadSkinned(name, glb, files, info, meshes);
 	ClipMeshes loaded;
 	ModelNormalization norm;
 	for (const ClipFile& file : files) {
-		const std::string path = std::string(MEDIA_DIR "models/") + name + file.suffix + ".md3";
+		const std::string path = stem + file.suffix + ".md3";
 		if (!file.required && !std::filesystem::exists(path))
 			continue;
 		LOG_INFOF("entities", "Loading model: %s", path.c_str());

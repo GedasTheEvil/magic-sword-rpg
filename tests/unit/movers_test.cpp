@@ -2,6 +2,7 @@
 // (use, step, switch), the key, the party riding a lift and never squeezed by a door, the mesh's moving part, and the
 // test dungeon's door, lift, locked door and secret wall.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
 #include "../../src/world/indoor_mesh.h"
 #include "../../src/world/movers.h"
 #include "../../src/world/tables.h"
@@ -279,7 +280,7 @@ TEST_CASE("movers: the test dungeon's door, lift, locked door and secret wall") 
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables);
-	std::optional<IndoorMap> loaded = loadIndoor("content/maps/test-dungeon", *tables, errors);
+	std::optional<IndoorMap> loaded = loadIndoor(Paths::findDir(CONTENT_DIR "maps", "test-dungeon"), *tables, errors);
 	for (const std::string& e : errors)
 		MESSAGE(e);
 	REQUIRE(loaded);

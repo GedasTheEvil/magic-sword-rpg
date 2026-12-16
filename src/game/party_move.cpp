@@ -1,5 +1,6 @@
 #include "party_move.h"
 #include "../core/logger.h"
+#include "../core/paths.h"
 #include "../render/ui_draw.h"
 #include <SDL3/SDL_scancode.h>
 #include <algorithm>
@@ -55,9 +56,9 @@ void LoadMoveSounds(MoveSounds& sounds) {
 			sounds.steps[k][foot].Load(
 				(MEDIA_DIR "sounds/steps/" + std::string(stepFile(k)) + "_" + std::to_string(foot + 1) + ".wav").c_str()
 			);
-	sounds.jump.Load(MEDIA_DIR "sounds/characters/archeologist_jump.wav");
-	sounds.landSoft.Load(MEDIA_DIR "sounds/characters/archeologist_land_soft.wav");
-	sounds.landHard.Load(MEDIA_DIR "sounds/characters/archeologist_land_hard.wav");
+	sounds.jump.Load(Paths::find(MEDIA_DIR "sounds/characters", "archeologist_jump.wav").c_str());
+	sounds.landSoft.Load(Paths::find(MEDIA_DIR "sounds/characters", "archeologist_land_soft.wav").c_str());
+	sounds.landHard.Load(Paths::find(MEDIA_DIR "sounds/characters", "archeologist_land_hard.wav").c_str());
 }
 
 // One update of the party: the keys, the body's move, the eye after a step, the sounds.

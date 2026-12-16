@@ -45,7 +45,7 @@ dark oak panels framed in iron with rivets, dark stained wood fields with light 
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen
 (`ui::SPELLBOOK_PAGE`) a 160 x 100 one, above the bar.
 The spellbook (plan magic-normal-spells, design.md Magic; `rules/spellbook_page.*` its layout,
-`game/spellbook_view.*`): no ui parts but its two buttons; MM6's book: the parchment `media/textures/spells/book.png`
+`game/spellbook_view.*`): no ui parts but its two buttons; MM6's book: the parchment `media/textures/spells/book/book.png`
 (binding left), a 3 x 4 grid with the school's framed picture (`school_<school>.png`) first and the spells' square
 pictures (`<icon>.png`, grey at 0.75 unless hovered: a grey copy made at load) with their names in the small font in
 dark ink; bookmarks (the school picture's middle) off its right edge. All of it painted by

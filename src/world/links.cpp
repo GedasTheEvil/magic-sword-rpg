@@ -1,4 +1,5 @@
 #include "links.h"
+#include "../core/paths.h"
 
 #include <algorithm>
 #include <cctype>
@@ -325,5 +326,9 @@ std::filesystem::path mapPath(const std::string& dir) {
 std::string mapName(const std::string& dir) { return mapPath(dir).filename().string(); }
 
 std::string siblingMap(const std::string& dir, const std::string& name) {
+	// Maps lie in groups (plan media-groups: content/maps/regions/pagirys): the nearest folder named maps holds them.
+	for (std::filesystem::path p = mapPath(dir).parent_path(); p.has_filename(); p = p.parent_path())
+		if (p.filename() == "maps")
+			return Paths::findDir(p.string(), name);
 	return (mapPath(dir).parent_path() / name).string();
 }

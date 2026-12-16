@@ -41,6 +41,11 @@ To check behaviour or a picture in the running game, write a script (`tests/scen
 `tests/play/<slug>.txt`, played with `bin/game --play ...`. Commands, fields, output:
 [docs/testing.md](docs/testing.md#scenario-tests). Rules go to unit tests first.
 
+## Media groups
+Files in `media/` and `content/` lie in group folders (`media/textures/inventory/weapons/dagger.png`,
+`content/maps/regions/pagirys/`); code and tables name them without the group. A new file goes into its group (`git mv`);
+the groups and rules: [development.md](docs/development.md#media-groups) (`tools/media_check.py` checks them).
+
 ## UI screens
 Every screen shares one look (`src/render/ui_draw.h`). Canvas, parts, colours, fonts: [docs/ui.md](docs/ui.md).
 

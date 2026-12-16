@@ -130,14 +130,14 @@ std::string gShotDir;
 std::vector<int> gShotFrames; // empty: all
 
 // Returns the filename with its directory stripped but extension kept,
-// e.g. "media/models/monsters/anubis.md3" -> "anubis.md3". Distinct from FileStem()
+// e.g. "media/models/monsters/constructs/anubis.md3" -> "anubis.md3". Distinct from FileStem()
 // (which also strips the extension, for the window title's own use).
 std::string Basename(const std::string& path) {
 	std::size_t slash = path.find_last_of("/\\");
 	return (slash == std::string::npos) ? path : path.substr(slash + 1);
 }
 
-// "media/models/monsters/anubis.md3" -> "anubis".
+// "media/models/monsters/constructs/anubis.md3" -> "anubis".
 std::string FileStem(const std::string& path) {
 	std::size_t slash = path.find_last_of("/\\");
 	std::string base = (slash == std::string::npos) ? path : path.substr(slash + 1);
@@ -193,15 +193,27 @@ std::vector<std::string> ScanSiblingModels(const std::string& modelPath) {
 	return result;
 }
 
-// The textures that fit a model, in media/textures/<category>/ (<category>: the model's sub-directory under
-// media/models/):
+// The model's folder under media/models/, with its group (plan media-groups): "media/models/monsters/animals/bat.md3"
+// -> "monsters/animals"; outside media/models/: its directory's name.
+std::string ModelFolder(const std::string& modelPath) {
+	const std::filesystem::path dir = std::filesystem::path(modelPath).lexically_normal().parent_path();
+	std::filesystem::path folder;
+	bool below = false;
+	for (const std::filesystem::path& part : dir) {
+		if (below)
+			folder /= part;
+		below = below || part == "models";
+	}
+	return below && !folder.empty() ? folder.generic_string() : dir.filename().string();
+}
+
+// The textures that fit a model, in media/textures/<folder>/ (<folder>: ModelFolder, the same group):
 //   1. <stem>.png, the file's own (decorations, items, a clip with a texture of its own)
-//   2. <base>.png, the texture its clips share (media/models/monsters/anubis_att.md3 -> anubis.png)
+//   2. <base>.png, the texture its clips share (media/models/monsters/constructs/anubis_att.md3 -> anubis.png)
 //   3. <base>_*.png, the variants that reuse the model (anubis_boss, rat_giant, key_blue), sorted
 // Empty when none exists.
 std::vector<std::string> TextureCandidates(const std::string& modelPath) {
-	const std::string category = std::filesystem::path(modelPath).parent_path().filename().string();
-	const std::filesystem::path dir = std::filesystem::path(MEDIA_DIR "textures") / category;
+	const std::filesystem::path dir = std::filesystem::path(MEDIA_DIR "textures") / ModelFolder(modelPath);
 	const std::string stem = FileStem(modelPath);
 	const std::string baseStem = BaseStem(modelPath);
 	std::vector<std::string> result;
@@ -680,7 +692,8 @@ int main(int argc, char* argv[]) {
 	// Sibling-group discovery: scanned exactly once, from the path
 	// the user actually typed, and never rescanned. gCurrentSiblingIndex is found by Basename comparison so it
 	// doesn't matter whether modelPath and the scanned entries are spelled
-	// identically (e.g. "./media/models/monsters/anubis.md3" vs "media/models/monsters/anubis.md3").
+	// identically (e.g. "./media/models/monsters/constructs/anubis.md3" vs
+	// "media/models/monsters/constructs/anubis.md3").
 	gSiblingModelPaths = ScanSiblingModels(modelPath);
 	gCurrentSiblingIndex = 0;
 	for (std::size_t i = 0; i < gSiblingModelPaths.size(); ++i) {
@@ -699,8 +712,8 @@ int main(int argc, char* argv[]) {
 			return FileStem(path) == texture;
 		});
 		// Any texture of the model's category too: an item table row may put one on a shared model (plan data-tables).
-		const std::string category = std::filesystem::path(modelPath).parent_path().filename().string();
-		const std::string other = MEDIA_DIR "textures/" + category + "/" + texture + ".png";
+		const std::string category = std::filesystem::path(ModelFolder(modelPath)).begin()->string();
+		const std::string other = Paths::find(MEDIA_DIR "textures/" + category, texture + ".png");
 		if (picked == gTexturePaths.end() && std::filesystem::is_regular_file(other)) {
 			gTexturePaths.push_back(other);
 			picked = gTexturePaths.end() - 1;

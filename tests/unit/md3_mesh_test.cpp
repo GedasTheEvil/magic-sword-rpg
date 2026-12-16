@@ -12,7 +12,7 @@
 // Plan faster-loading: the mesh keeps the MD3 indexing. The numbers are those of the corner-per-triangle mesh before.
 TEST_CASE("an indexed MD3 mesh measures as the expanded one did") {
 	Md3Mesh mesh;
-	REQUIRE(mesh.Load(MEDIA_DIR "models/monsters/ushabti.md3"));
+	REQUIRE(mesh.Load(Paths::find(MEDIA_DIR "models/monsters", "ushabti.md3").c_str()));
 	CHECK(mesh.frameCount == 20);
 	CHECK(mesh.TriangleCount() * 3 == 3720);
 	CHECK(mesh.vertexCount > 0);
@@ -60,7 +60,7 @@ TEST_CASE("the worker pool runs every job and hands back its result") {
 
 TEST_CASE("the player's idle keeps both feet planted (plan player-idle-stance)") {
 	Md3Mesh mesh;
-	REQUIRE(mesh.Load(MEDIA_DIR "models/characters/archeologist.md3"));
+	REQUIRE(mesh.Load(Paths::find(MEDIA_DIR "models/characters", "archeologist.md3").c_str()));
 	mesh.Centrify(); // frame 0 height 1 (about 1.9 m)
 	REQUIRE(mesh.frameCount > 1);
 	int feet = 0;

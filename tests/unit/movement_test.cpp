@@ -1,6 +1,7 @@
 // The party's movement (plan first-person-movement): walking and running on a region's ground, slopes, water, walls,
 // steps, headroom, jumps, falls, footsteps.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
 #include "../../src/world/movement.h"
 #include <algorithm>
 #include <functional>
@@ -327,7 +328,11 @@ TEST_CASE("movement: through the test dungeon: the corridor, the stairs up to th
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables);
-	const std::optional<IndoorMap> map = loadIndoor("content/maps/test-dungeon", *tables, errors);
+	const std::optional<IndoorMap> map = loadIndoor(
+		Paths::findDir(CONTENT_DIR "maps", "test-dungeon"),
+		*tables,
+		errors
+	);
 	REQUIRE(map);
 	const IndoorGround ground(*map);
 	const Entrance& in = map->entrances.front();

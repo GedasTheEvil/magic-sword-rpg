@@ -5,9 +5,9 @@ The file layout and game conventions are in md3.py (game space is Y-up).
 Usage:
     MCP / Blender console:
         p = ".../tools/blender/md3_import.py"; g = {"__file__": p, "__name__": "md3_import"}
-        exec(open(p).read(), g); g["import_md3"]("media/models/monsters/anubis.md3")
+        exec(open(p).read(), g); g["import_md3"]("media/models/monsters/constructs/anubis.md3")
     CLI:
-        blender -b --python tools/blender/md3_import.py -- media/models/monsters/anubis.md3 [out.blend]
+        blender -b --python tools/blender/md3_import.py -- media/models/monsters/constructs/anubis.md3 [out.blend]
 """
 
 import os
@@ -38,9 +38,14 @@ def _guess_texture(path):
     for suffix in ("_att", "_die", "_jump", "_climb"):
         if base.endswith(suffix):
             base = base[: -len(suffix)]
-    # media/models/<category>/<name>.md3 -> media/textures/<category>/<name>.png
-    category = os.path.basename(os.path.dirname(os.path.abspath(path)))
-    tex = os.path.join(REPO_ROOT, "media", "textures", category, base + ".png")
+    # media/models/<category>/<group>/<name>.md3 -> media/textures/<category>/<group>/<name>.png (plan media-groups)
+    models = os.path.join(REPO_ROOT, "media", "models")
+    rel = os.path.relpath(os.path.dirname(os.path.abspath(path)), models)
+    category = rel.split(os.sep)[0] if not rel.startswith("..") else os.path.basename(os.path.dirname(path))
+    sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
+    import media_paths
+
+    tex = media_paths.find(os.path.join(REPO_ROOT, "media", "textures", category), base + ".png")
     return tex if os.path.exists(tex) else None
 
 

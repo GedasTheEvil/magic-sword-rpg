@@ -13,6 +13,15 @@ from mathutils import Vector as V
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 
 
+def placed(path):
+    """Where to write path: the file of that name already in a group folder below its folder (plan media-groups,
+    tools/media_paths.py), else path."""
+    import sys
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import media_paths
+    return media_paths.placed(path)
+
+
 # ---------------------------------------------------------------- geometry helpers
 
 
@@ -439,7 +448,7 @@ def save_texture(name, pixels, size, out_path, metal=None):
         tex = None
     tex = tex or bpy.data.images.new(name, size, size, alpha=metal is not None)
     tex.pixels = out.ravel().tolist()
-    tex.filepath_raw = out_path
+    tex.filepath_raw = placed(out_path)
     tex.file_format = "PNG"
     tex.save()
     return tex

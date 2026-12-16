@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.join(REPO, "tools", "blender"))
 from md3 import read_md3  # noqa: E402
 from glb import Glb, extents as glb_extents  # noqa: E402
 from table import read_tsv  # noqa: E402
+import media_paths  # noqa: E402
 
 CELL_METRES = 2.0
 CONTOUR_METRES = 5.0
@@ -151,7 +152,8 @@ def box_of(row, folder, size=None):
             n = [float(v) for v in part.split()]
             boxes.append((n[0] / 2, n[1] / 2, n[3] if len(n) > 3 else 0.0, n[4] if len(n) > 4 else 0.0, n[2]))
         return boxes
-    (x0, x1), (y0, y1), (z0, z1) = model_extents(os.path.join(REPO, "media", "models", folder, row["model"] + ".md3"))
+    (x0, x1), (y0, y1), (z0, z1) = model_extents(
+        media_paths.model_stem(os.path.join(REPO, "media", "models", folder), row["model"]) + ".md3")
     if size is None:
         return [((x1 - x0) / 2, (z1 - z0) / 2, (x1 + x0) / 2, (z1 + z0) / 2, max(0.0, y1))]
     k = size / max(x1 - x0, y1 - y0, z1 - z0)

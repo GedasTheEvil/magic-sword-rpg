@@ -3,7 +3,7 @@
 // first-person-movement, src/world/movement.h): on the ground, up steps and gentle slopes, into shallow water, stopped
 // by walls; it jumps and falls, its footsteps sound by the surface. Runs from the repo root (Paths::enterRootDir).
 //
-// Usage: bin/game [--map content/maps/NAME] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
+// Usage: bin/game [--map NAME|DIR] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
 //                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME] [--character N]
 //                 [--skill N SKILL RANK]... [--points N AMOUNT]... [--hurt N HP]... [--condition N CONDITION]...
 //                 [--create] [--quick]
@@ -14,9 +14,9 @@
 //   SCRIPT.txt       runs a scenario script headless on the virtual clock, exits with its result; --play SCRIPT runs
 //                    its setup only, then you play (plan scenario-runner, src/game/scenario.h, docs/testing.md)
 //   --quick          no creation screen: the default party
-//   --map DIR        the map to show (default content/maps/pagirys, the first region; plan village-map): a region
-//   (DIR/region.map) or an indoor map
-//                    (DIR/indoor.map); its errors are printed and the game ends
+//   --map NAME|DIR   the map to show (default pagirys, the first region; plan village-map): its name (found in its
+//                    group of content/maps/, plan media-groups) or its directory: a region (DIR/region.map) or an
+//                    indoor map (DIR/indoor.map); its errors are printed and the game ends
 // The tables (content/tables, plan data-tables) load first: on any error in them the game prints them all and ends.
 //   --at X Z         where to stand, metres from the north-west corner (default: the region's `start` line, the indoor
 //                    map's first entrance); indoors on the highest floor there

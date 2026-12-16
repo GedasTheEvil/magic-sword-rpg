@@ -1,6 +1,7 @@
 // Outdoor regions (plan map-outdoor): the line format, region.map's keywords and errors, the PNG grids, the height and
 // surface lookups.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
 #include "../../src/world/links.h"
 #include "../../src/world/map_lines.h"
 #include "../../src/world/minimap.h"
@@ -239,7 +240,7 @@ TEST_CASE("the test region loads") {
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables.has_value());
-	const std::optional<Region> region = loadRegion("content/maps/test-region", *tables, errors);
+	const std::optional<Region> region = loadRegion(Paths::findDir(CONTENT_DIR "maps", "test-region"), *tables, errors);
 	CHECK(errors.empty());
 	REQUIRE(region.has_value());
 	CHECK(region->width == MAX_REGION_CELLS);
@@ -253,7 +254,7 @@ TEST_CASE("the test region loads") {
 	CHECK(region->heightAt(start.x, start.z) > *region->text.water);
 
 	std::vector<std::string> none;
-	CHECK_FALSE(loadRegion("content/maps/no-such-region", *tables, none).has_value());
+	CHECK_FALSE(loadRegion(Paths::findDir(CONTENT_DIR "maps", "no-such-region"), *tables, none).has_value());
 	CHECK(none == std::vector<std::string>{"cannot read content/maps/no-such-region/region.map"});
 }
 
@@ -271,7 +272,7 @@ TEST_CASE("Pagirys (plan village-map) loads: the start in the village, its doors
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables.has_value());
-	const std::optional<Region> region = loadRegion("content/maps/pagirys", *tables, errors);
+	const std::optional<Region> region = loadRegion(Paths::findDir(CONTENT_DIR "maps", "pagirys"), *tables, errors);
 	REQUIRE(region.has_value());
 	CHECK(errors.empty());
 	REQUIRE(region->text.start.has_value());

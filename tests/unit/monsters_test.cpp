@@ -2,6 +2,7 @@
 // boxes, water, steep slopes; a path round a wall), noticing by sight, the chase to the bite, peaceful ones left
 // alone and turned by a hit on their kind, a wary one fleeing, giving up and going home, the death and the corpse.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
 #include "../../src/world/collision.h"
 #include "../../src/world/monsters.h"
 #include "../../src/world/tables.h"
@@ -259,7 +260,7 @@ std::vector<Obstacle> decorObstacles(const Region& region, const Tables& tables)
 	return all;
 }
 
-void checkGridMatchesBruteForce(const char* dir) {
+void checkGridMatchesBruteForce(const std::string& dir) {
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables);
@@ -277,11 +278,11 @@ void checkGridMatchesBruteForce(const char* dir) {
 } // namespace
 
 TEST_CASE("fast-loading: the walk grid by obstacle equals the cell-by-cell loop on test-region") {
-	checkGridMatchesBruteForce(CONTENT_DIR "maps/test-region");
+	checkGridMatchesBruteForce(Paths::findDir(CONTENT_DIR "maps", "test-region"));
 }
 
 TEST_CASE("fast-loading: the walk grid by obstacle equals the cell-by-cell loop on pagirys") {
-	checkGridMatchesBruteForce(CONTENT_DIR "maps/pagirys");
+	checkGridMatchesBruteForce(Paths::findDir(CONTENT_DIR "maps", "pagirys"));
 }
 
 TEST_CASE("village-walkers: a villager joins the fight hostile, on the party at once, its key kept") {

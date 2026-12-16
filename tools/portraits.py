@@ -35,6 +35,9 @@ SIZE = 192  # the PNG's side: the bar's face box is 15.5 of the canvas' 100 (abo
 SS = 3  # supersampling
 S = SIZE * SS  # the render's and the canvas' side
 NPC_OUT = os.path.join(ROOT, "media", "textures", "npcs")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import media_paths  # noqa: E402  (plan media-groups: files in group folders)
+
 NPC_RENDERS = os.path.join(RENDERS, "npcs")
 EXPRESSIONS = ["neutral", "hurt", "afraid", "sick", "unconscious", "dead", "stoned"]
 
@@ -268,7 +271,7 @@ def npcs(args):
         pic = compose(vid, "neutral", roster[vid]["face"], NPC_RENDERS, seed)
         if not args.no_write:
             os.makedirs(NPC_OUT, exist_ok=True)
-            pic.save(os.path.join(NPC_OUT, vid + ".png"), optimize=True)
+            pic.save(media_paths.placed(os.path.join(NPC_OUT, vid + ".png")), optimize=True)
         pictures.append([pic])
         print("npc", vid)
     if args.sheet:

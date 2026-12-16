@@ -1,6 +1,7 @@
 #include "villagers.h"
 
 #include "../render/gl/matrix_stack.h"
+#include "../core/paths.h"
 #include "../rules/combat.h"
 #include <algorithm>
 #include <cmath>
@@ -37,7 +38,7 @@ void Villagers::enter(
 			continue;
 		}
 		MakeClipModels(look->info, std::move(meshes), look->clips);
-		look->texture.LoadPNG((MEDIA_DIR "textures/villagers/" + w.row->texture + ".png").c_str());
+		look->texture.LoadPNG(Paths::find(MEDIA_DIR "textures/villagers", w.row->texture + ".png").c_str());
 		s.look = look.get();
 		looks_[key] = std::move(look);
 		shown_.push_back(s);

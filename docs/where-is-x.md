@@ -21,12 +21,13 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Character screen (inventory screen): MM7 layout, buttons, paper doll layers and pixel hit test, grid, drag and drop, the swap on a taken slot and drinking a potion on the doll (`swapOn`, `inTheWay`, `drink`; plan inventory-ux), equip refusal messages, item info box, starting items, `--character`, `--skill` (`characterScreen`, `dollLayers`, `dollItemAt`, `ItemPictures`, `pickUp`, `drop`, `equipRefusal`, `itemText`, `CharacterView`, `giveStartingItems`, `giveSkillItems`, skills.tsv `start_item`) | `rules/character_screen.*`, `game/character_view.*`, `game/party_screens.*` (`CharacterScreen`), `rules/character.*` |
 | Paper doll pictures: figures per portrait, fist, room, worn items rendered on the body (`DOLL_W`, `ITEM_LAYERS`, `WEAPONS`); the MPFB bodies (`MACROS`, `Bodies`, envelope) | `tools/paper_doll.py`, `tools/blender/models/paper_doll.py`, `tools/blender/models/doll_body.py`, `media/textures/doll/` |
 | Awards page: the award table, grant once, a knowledge the party's, the page's groups, rows, scrolling and info box, `award N ID` (`AwardRow`, `grant`, `has`, `awardsOf`, `awardText`, `awardsPage`, `awardAt`, `CharacterView::awards`, `grantAwards`) | `rules/awards.*`, `rules/party_tables.*`, `rules/character_screen.*`, `game/character_view.*`, `game/party_screens.*` (`CharacterScreen`), `game/scenario.cpp`, `content/tables/awards.tsv` |
-| Knowledge: the table, learn once for gold, refusals, the start knowledge, a teacher's `teaches` line and Learn tile, `know ID`, `gold N` (`KnowledgeRow`, `knows`, `learn`, `learnText`, `giveStartKnowledge`, `checkTeachers`, `Teaching`) | `rules/knowledge.*`, `rules/party_tables.*`, `world/talk.*`, `game/link_screens.*`, `game/scenario.cpp`, `content/tables/knowledge.tsv`, `content/talk/eitvilas.txt` |
+| Knowledge: the table, learn once for gold, refusals, the start knowledge, a teacher's `teaches` line and Learn tile, `know ID`, `gold N` (`KnowledgeRow`, `knows`, `learn`, `learnText`, `giveStartKnowledge`, `checkTeachers`, `Teaching`) | `rules/knowledge.*`, `rules/party_tables.*`, `world/talk.*`, `game/link_screens.*`, `game/scenario.cpp`, `content/tables/knowledge.tsv`, `content/talk/laumkiemis/eitvilas.txt` |
 | Unidentified items: the item instance (`Item`: id, enchantment, amount, identified), "Unknown" names, magic off until identified, the identify difficulty and power, a right-click identifies, the `?` mark, `id+enchantment=amount` in party_default.tsv (`foundItem`, `itemName`, `activeEnchantment`, `parseItem`, `identify`, `identifyAt`) | `rules/item.*`, `rules/character.*`, `rules/character_screen.*`, `game/character_view.*` |
 | Table check of every table, map and named file (`bin/tablecheck`, in `make check`) | `tools/tablecheck/tablecheck.cpp` |
 | Map check: reachability with the movement, link round trips, arrivals, movers' triggers, lights (`bin/mapcheck`, in `make check`; `checkMap`, `CheckedMap`); broken test maps | `world/map_check.*`, `tools/mapcheck/mapcheck.cpp`, `tests/maps/` |
 | Decor flames and their light (`Flame`, `flameOf`, `lightOf`, `FLAME_LIGHT_LIFT`) | `world/flames.*`, `render/flame_light.h` |
 | A table aligned in the terminal (`tools/table.py show FILE`) | `tools/table.py` |
+| Media groups: files found in their group folders, the rules checked (`Paths::find`, `findDir`, `modelStem`, `mapDirs`, `media_paths.placed`) | `core/paths.*`, `tools/media_paths.py`, `tools/media_check.py`, [development.md](development.md#media-groups) |
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |
 | Indoor map: indoor.map parser, sectors, polygon and volume checks, sector under a point (`loadIndoor`, `sectorHolding`) | `world/indoor.*` |
 | Party movement: walking, running, steps, slopes, walls, headroom, jumps, falls, wading, footsteps (`moveBody`, `Ground`) | `world/movement.*`, `world/body.h` |
@@ -55,15 +56,15 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Fire particles of torches, braziers, lamps; a decor model's flame and its light | `render/fire.*`, `world/flames.*` (`flameOf`), `game/world_scene.cpp`, `content/tables/decor.tsv` |
 | Indoor drawing (a vertex array per texture, normal maps, back faces culled; the moving part refilled, `rebuildMoving`) | `game/indoor_view.*` |
 | Indoor textures and normal maps (walls, floors, ceilings; textures.tsv) | `tools/textures/surfaces.py`, `media/textures/indoor/`, `content/tables/textures.tsv` |
-| Test dungeon (rooms, corridor, stairs, ramp, gallery over a hall, torches) | `content/maps/test-dungeon/` |
+| Test dungeon (rooms, corridor, stairs, ramp, gallery over a hall, torches) | `content/maps/test/test-dungeon/` |
 | Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |
 | Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed, field, forest, moss) | `tools/textures/terrain.py`, `media/textures/terrain/` |
 | Top-down map picture (regions; indoor maps by floor height, `--from --to`; collision boxes, `--boxes`) | `tools/map/render.py` |
 | Region first draft (seeded hills, flat spots, lakes, rivers, roads, surfaces by height and slope) | `tools/map/region_gen.py` |
 | Terrain edits of a region's PNGs (raise, lower, flatten, smooth, paint) | `tools/map/terrain.py` |
-| First region Pagirys (village Laumkiemis, lake, river, fields, hill fort, grove, forest, bog; the game's default map) | `content/maps/pagirys/`, `game/options.h` |
-| Bat cave (the first indoor map: its bats, the door at the outcrop in Pagirys; cave textures) | `content/maps/bat-cave/`, `content/maps/pagirys/region.map` (`door ... map bat-cave`), `tools/textures/surfaces.py` (`cave_*`) |
-| Test region | `content/maps/test-region/` |
+| First region Pagirys (village Laumkiemis, lake, river, fields, hill fort, grove, forest, bog; the game's default map) | `content/maps/regions/pagirys/`, `game/options.h` |
+| Bat cave (the first indoor map: its bats, the door at the outcrop in Pagirys; cave textures) | `content/maps/dungeons/bat-cave/`, `content/maps/regions/pagirys/region.map` (`door ... map bat-cave`), `tools/textures/surfaces.py` (`cave_*`) |
+| Test region | `content/maps/test/test-region/` |
 | Trees (decor models): oak, pine | `tools/blender/models/trees.py`, `media/models/decor/` |
 | Forest and bog flora: old oak, birch, spruce, linden, dead tree, reeds, hazel, fern | `tools/blender/models/flora.py`, `media/models/decor/`, `content/tables/decor.tsv` |
 | Village buildings and decor: log houses, elder's house, smithy, tavern, granary (klėtis), barn, sweep well (svirtis), fire altar (aukuras), pier, palisade, gate, haystack; their boxes and doors | `tools/blender/models/village.py`, `media/models/decor/`, `content/tables/decor.tsv` |

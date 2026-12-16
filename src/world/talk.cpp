@@ -1,4 +1,5 @@
 #include "talk.h"
+#include "../core/paths.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -182,7 +183,7 @@ loadTalk(const std::string& dir, const Tables& tables, const std::string& tables
 	for (const NpcRow& n : tables.npcs) {
 		if (all.contains(n.talk))
 			continue;
-		const std::string path = dir + "/" + n.talk + ".txt";
+		const std::string path = Paths::find(dir, n.talk + ".txt"); // in its group (plan media-groups)
 		std::ifstream in(path);
 		if (!in) {
 			rows.add(n.line, "talk: no file " + path);

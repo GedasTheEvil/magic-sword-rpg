@@ -20,7 +20,7 @@ const ui::Color WHITE = {1.f, 1.f, 1.f};
 int CharacterView::picture(const ItemRow& item) {
 	auto [it, added] = pictures_.try_emplace(item.id);
 	if (added) {
-		const std::string path = MEDIA_DIR "textures/inventory/" + item.picture + ".png";
+		const std::string path = Paths::find(MEDIA_DIR "textures/inventory", item.picture + ".png");
 		if (it->second.LoadPNG(path.c_str(), TexFilter::Flat) != 0)
 			it->second.ClampToEdge();
 	}

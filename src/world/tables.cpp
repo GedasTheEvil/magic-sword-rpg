@@ -1,4 +1,5 @@
 #include "tables.h"
+#include "../core/paths.h"
 
 #include "png_grid.h"
 #include <algorithm>
@@ -758,7 +759,7 @@ void needClips(MapErrors& errors, int line, const std::string& path, const ClipF
 }
 
 void checkPicture(MapErrors& errors, const ItemRow& item, const std::string& mediaDir) {
-	const std::string path = mediaDir + "textures/inventory/" + item.picture + ".png";
+	const std::string path = Paths::find(mediaDir + "textures/inventory", item.picture + ".png");
 	int width = 0, height = 0;
 	if (!readPngSize(path, width, height)) {
 		errors.add(item.line, "picture: no file " + path);
@@ -790,37 +791,37 @@ void checkTableFiles(
 		needClips(
 			monsters,
 			m.line,
-			mediaDir + "models/" + folder + "/" + m.model,
+			Paths::modelStem(mediaDir + "models/" + folder, m.model),
 			clipFiles(m.clips),
 			m.clips == ClipSet::Villager
 		);
-		needFile(monsters, m.line, "texture", mediaDir + "textures/" + folder + "/" + m.texture + ".png");
+		needFile(monsters, m.line, "texture", Paths::find(mediaDir + "textures/" + folder, m.texture + ".png"));
 	}
 	keep(errors, monsters);
 	MapErrors decor(tablesDir + "/decor.tsv");
 	for (const DecorRow& d : tables.decor) {
-		needFile(decor, d.line, "model", mediaDir + "models/decor/" + d.model + ".md3");
-		needFile(decor, d.line, "texture", mediaDir + "textures/decor/" + d.texture + ".png");
+		needFile(decor, d.line, "model", Paths::find(mediaDir + "models/decor", d.model + ".md3"));
+		needFile(decor, d.line, "texture", Paths::find(mediaDir + "textures/decor", d.texture + ".png"));
 	}
 	keep(errors, decor);
 	MapErrors textures(tablesDir + "/textures.tsv");
 	for (const TextureRow& t : tables.textures) {
-		needFile(textures, t.line, "picture", mediaDir + "textures/" + t.picture + ".png");
-		needFile(textures, t.line, "picture", mediaDir + "textures/" + t.picture + "_n.png");
+		needFile(textures, t.line, "picture", Paths::find(mediaDir + "textures", t.picture + ".png"));
+		needFile(textures, t.line, "picture", Paths::find(mediaDir + "textures", t.picture + "_n.png"));
 	}
 	keep(errors, textures);
 	MapErrors npcs(tablesDir + "/npcs.tsv");
 	for (const NpcRow& n : tables.npcs) {
-		needFile(npcs, n.line, "portrait", mediaDir + "textures/npcs/" + n.portrait + ".png");
+		needFile(npcs, n.line, "portrait", Paths::find(mediaDir + "textures/npcs", n.portrait + ".png"));
 		if (!n.model.empty()) {
-			needClips(npcs, n.line, mediaDir + "models/villagers/" + n.model, VILLAGER_CLIPS, true);
-			needFile(npcs, n.line, "texture", mediaDir + "textures/villagers/" + n.texture + ".png");
+			needClips(npcs, n.line, Paths::modelStem(mediaDir + "models/villagers", n.model), VILLAGER_CLIPS, true);
+			needFile(npcs, n.line, "texture", Paths::find(mediaDir + "textures/villagers", n.texture + ".png"));
 		}
 	}
 	keep(errors, npcs);
 	MapErrors spells(tablesDir + "/spells.tsv"); // plan magic-normal-spells
 	for (const SpellRow& s : tables.spells)
-		needFile(spells, s.line, "icon", mediaDir + "textures/spells/" + s.icon + ".png");
+		needFile(spells, s.line, "icon", Paths::find(mediaDir + "textures/spells", s.icon + ".png"));
 	keep(errors, spells);
 	for (int k = 0; k < ITEM_KINDS; k++) {
 		MapErrors items(tablesDir + "/" + itemFile(static_cast<ItemKind>(k)));
@@ -829,8 +830,8 @@ void checkTableFiles(
 				continue;
 			checkPicture(items, item, mediaDir);
 			if (!item.model.empty()) {
-				needFile(items, item.line, "model", mediaDir + "models/items/" + item.model + ".md3");
-				needFile(items, item.line, "texture", mediaDir + "textures/items/" + item.texture + ".png");
+				needFile(items, item.line, "model", Paths::find(mediaDir + "models/items", item.model + ".md3"));
+				needFile(items, item.line, "texture", Paths::find(mediaDir + "textures/items", item.texture + ".png"));
 			}
 		}
 		keep(errors, items);

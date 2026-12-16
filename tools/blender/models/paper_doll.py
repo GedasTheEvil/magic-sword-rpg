@@ -32,6 +32,8 @@ from mathutils import Vector as V
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "tools"))
+import media_paths  # noqa: E402  (plan media-groups: files in group folders)
 sys.path.insert(0, os.path.join(REPO, "tools", "blender"))
 sys.path.insert(0, HERE)
 
@@ -1257,7 +1259,7 @@ def cloak():
 def import_item(model):
     """An item's game model (media/models/items/<model>.md3) with its texture, frame 0."""
     import md3_import
-    ob = md3_import.import_md3(os.path.join(REPO, "media", "models", "items", model + ".md3"))
+    ob = md3_import.import_md3(media_paths.find(os.path.join(REPO, "media", "models", "items"), model + ".md3"))
     if ob.data.shape_keys:
         ob.shape_key_clear()  # frame 0, the bow at rest
     nt = ob.data.materials[0].node_tree

@@ -32,12 +32,7 @@ int main() {
 			giveStartingItems(*tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
 			checkQuests(*partyTables, *tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
 		}
-		std::vector<std::string> maps;
-		for (const auto& entry : std::filesystem::directory_iterator(CONTENT_DIR "maps"))
-			if (entry.is_directory())
-				maps.push_back(entry.path().string());
-		std::ranges::sort(maps);
-		for (const std::string& map : maps)
+		for (const std::string& map : Paths::mapDirs(CONTENT_DIR "maps"))
 			if (std::filesystem::exists(map + "/indoor.map"))
 				loadIndoor(map, *tables, errors);
 			else

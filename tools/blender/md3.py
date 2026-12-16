@@ -114,6 +114,10 @@ def write_md3(path, frames, normals, uvs, name="model", shader=""):
     unit = 1.0 / scale
     header = HEADER.pack(IDENT, VERSION, _name("%s;unit=%.9g" % (name, unit), 64), 0, nframes, 0, len(surf_blobs), 0,
                          ofs_frames, ofs_surfaces, ofs_surfaces, ofs_end)
+    import os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    import media_paths
+    path = media_paths.placed(path)  # into its group folder (plan media-groups)
     with open(path, "wb") as out:
         out.write(header + frame_blob + b"".join(surf_blobs))
     return {"verts": len(verts), "tris": len(tris), "surfaces": len(surf_blobs), "frames": nframes, "unit": unit, "bytes": ofs_end}

@@ -5,6 +5,7 @@
 // scenario-runner); out of main.cpp (plan architecture-game-state).
 
 #include "../render/ui_draw.h"
+#include "../core/paths.h"
 #include "../rules/character.h"
 #include "../world/calendar.h"
 #include <optional>
@@ -13,7 +14,7 @@
 
 // The command line; false (with the error printed) on a bad one.
 struct Options {
-	std::string map = CONTENT_DIR "maps/pagirys";
+	std::string map = Paths::findDir(CONTENT_DIR "maps", "pagirys");
 	std::optional<float> atX, atZ, yawDeg;
 	float pitchDeg = 0.f;
 	std::string entrance;

@@ -572,7 +572,9 @@ def bake(high, low, path, size, samples):
     out[:, :3] = out[:, :3] * (0.5 + 0.5 * images["AO"][:, :1])
     tex = bpy.data.images.new("villager_tex", size, size, alpha=False)
     tex.pixels = out.ravel().tolist()
-    tex.filepath_raw = path
+    import common  # noqa: PLC0415
+
+    tex.filepath_raw = common.placed(path)
     tex.file_format = "PNG"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tex.save()

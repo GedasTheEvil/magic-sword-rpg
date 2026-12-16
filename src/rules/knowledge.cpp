@@ -1,4 +1,5 @@
 #include "knowledge.h"
+#include "../core/paths.h"
 
 #include "awards.h"
 #include <algorithm>
@@ -76,9 +77,8 @@ void checkTeachers(
 			if (tables.knowledgeRow(teach.id) == nullptr)
 				errors.push_back(
 					std::format(
-						"{}/{}.txt:{}: teaches: no knowledge '{}' in knowledge.tsv",
-						talkDir,
-						id,
+						"{}:{}: teaches: no knowledge '{}' in knowledge.tsv",
+						Paths::find(talkDir, id + ".txt"),
 						teach.line,
 						teach.id
 					)

@@ -28,7 +28,7 @@ world units, a head, taller than the mummy at 18), riseMs as the mummy's (the sa
 climbRise 0.650, climbGrip 0.118 (printed by the build), the ranged release (--measure): frame 12 of 26, release
 12 / 25, releaseY 0.52, releaseAhead 3.0 (the staff slides forward through the fist as it swings, STAFF slide). The
 dormant body's centre and depth are the mummy's: MUMMY_COFFIN_DEPTH (TOMB_DEPTH 14.4) works for both.
-Texture media/textures/monsters/mummy_priest.png (1024); sounds tools/audio/mummy_priest_sounds.py.
+Texture media/textures/monsters/undead/mummy_priest.png (1024); sounds tools/audio/mummy_priest_sounds.py.
 """
 
 import importlib

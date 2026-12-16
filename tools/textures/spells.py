@@ -8,7 +8,7 @@ the spellbook's parchment page and the inventory pictures of the items that teac
                                             the spellbook's grid, the buffs over the view
     media/textures/spells/school_<s>.png    128 x 64 RGBA: a school's framed picture, the grid's first cell; its
                                             middle square on the school's bookmark
-    media/textures/spells/book.png          1024 x 618 RGB: the spellbook's parchment page, its binding left
+    media/textures/spells/book/book.png          1024 x 618 RGB: the spellbook's parchment page, its binding left
     media/textures/inventory/<picture>.png  64 x 64 RGBA (one grid cell): the picture of the books.tsv and runes.tsv
                                             rows that teach a spell: one per school and rank (book_fire_normal,
                                             rune_fire_normal; design.md Magic), a book in the school's colour, a
@@ -29,6 +29,9 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TABLES = os.path.join(ROOT, "content", "tables")
 SPELLS_OUT = os.path.join(ROOT, "media", "textures", "spells")
 ITEMS_OUT = os.path.join(ROOT, "media", "textures", "inventory")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import media_paths  # noqa: E402  (plan media-groups: files in group folders)
+
 
 S = 64
 SS = 4  # supersampling: drawn at S * SS, then scaled down
@@ -389,14 +392,14 @@ def main(args):
     if only in (None, "icons"):
         for s in spells.values():
             if not wanted or s["id"] in wanted:
-                finish(icon(s), os.path.join(SPELLS_OUT, (s.get("icon") or s["id"]) + ".png"))
+                finish(icon(s), media_paths.placed(os.path.join(SPELLS_OUT, (s.get("icon") or s["id"]) + ".png")))
     if only in (None, "schools"):
         for school in sorted({s["school"] for s in spells.values()}):
-            path = os.path.join(SPELLS_OUT, "school_" + school + ".png")
+            path = media_paths.placed(os.path.join(SPELLS_OUT, "school_" + school + ".png"))
             school_picture(school).save(path)
             print("wrote", os.path.relpath(path, ROOT))
     if only in (None, "book"):
-        path = os.path.join(SPELLS_OUT, "book.png")
+        path = media_paths.placed(os.path.join(SPELLS_OUT, "book.png"))
         book_page().save(path)
         print("wrote", os.path.relpath(path, ROOT))
     if only in (None, "items"):
@@ -408,7 +411,7 @@ def main(args):
                 if spell is None or picture in done or (wanted and item["id"] not in wanted):
                     continue
                 done.add(picture)
-                finish(draw(spell["school"], spell.get("rank") or "normal"), os.path.join(ITEMS_OUT, picture + ".png"))
+                finish(draw(spell["school"], spell.get("rank") or "normal"), media_paths.placed(os.path.join(ITEMS_OUT, picture + ".png")))
 
 
 if __name__ == "__main__":

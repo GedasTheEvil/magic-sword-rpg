@@ -178,7 +178,7 @@ TEST_CASE("forage memory: the spots picked on a map stay picked when the party c
 
 TEST_CASE("forage: the shipped Pagirys grows every reagent, enough for the herb woman's quest") {
 	std::vector<std::string> errors;
-	const std::optional<Region> region = loadRegion(CONTENT_DIR "maps/pagirys", tables(), errors);
+	const std::optional<Region> region = loadRegion(Paths::findDir(CONTENT_DIR "maps", "pagirys"), tables(), errors);
 	REQUIRE(region.has_value());
 	const std::vector<ForageSpot> spots = forageSpots(region->text, tables());
 	for (const char* id :

@@ -1,6 +1,7 @@
 #include "link_screens.h"
 
 #include "../render/gl/gl_includes.h"
+#include "../core/paths.h"
 #include "../rules/knowledge.h"
 #include "../rules/quests.h"
 #include <algorithm>
@@ -255,7 +256,7 @@ int LinkScreens::portrait(const std::string& id) {
 	if (const auto it = portraits_.find(id); it != portraits_.end())
 		return it->second.ID();
 	Texture& t = portraits_[id];
-	const std::string path = MEDIA_DIR "textures/npcs/" + id + ".png";
+	const std::string path = Paths::find(MEDIA_DIR "textures/npcs", id + ".png");
 	if (t.LoadPNG(path.c_str(), TexFilter::Mipmapped) != 0)
 		t.ClampToEdge();
 	return t.ID();

@@ -3,6 +3,7 @@
 #include "quests.h"
 #include "awards.h"
 #include "../world/png_grid.h"
+#include "../core/paths.h"
 
 #include <algorithm>
 #include <cmath>
@@ -332,7 +333,7 @@ std::string skillInfo(const PartyTables& tables, const Character& c, Skill skill
 const AlphaMask& ItemPictures::mask(const ItemRow& item) {
 	auto [it, added] = masks_.try_emplace(item.picture);
 	if (added) {
-		PngGrid<std::uint8_t> png = readPngAlpha(mediaDir_ + "textures/inventory/" + item.picture + ".png");
+		PngGrid<std::uint8_t> png = readPngAlpha(Paths::find(mediaDir_ + "textures/inventory", item.picture + ".png"));
 		it->second = {png.width, png.height, std::move(png.cells)};
 	}
 	return it->second;

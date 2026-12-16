@@ -1,5 +1,5 @@
 """The first draft of an outdoor region (plan map-tools; design.md Maps): heights.png, surfaces.png and a skeleton
-region.map in content/maps/NAME/. Run it once per region: from then on the PNGs are the source, edited with
+region.map in content/maps/regions/NAME/. Run it once per region: from then on the PNGs are the source, edited with
 tools/map/terrain.py; it refuses to write over a region.
 
     python3 tools/map/region_gen.py NAME --seed N [--out DIR] [--size CELLS] [--hills METRES]
@@ -239,7 +239,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("name", help="the region's name (its `region` line)")
     p.add_argument("--seed", type=int, required=True)
-    p.add_argument("--out", help="its directory (default content/maps/NAME)")
+    p.add_argument("--out", help="its directory (default content/maps/regions/NAME)")
     p.add_argument("--size", type=int, default=MAX_CELLS, help=f"cells a side, up to {MAX_CELLS} (default)")
     p.add_argument("--hills", type=float, default=30.0, help="metres from the lowest to the highest hill (30)")
     p.add_argument("--flat", type=circle, action="append", default=[], metavar="X,Z,R")
@@ -253,7 +253,7 @@ def main(argv=None):
         p.error(f"--size must be 2 to {MAX_CELLS}")
     if a.hills < 0:
         p.error("--hills must be 0 or more")
-    out = a.out or os.path.join(REPO, "content", "maps", a.name)
+    out = a.out or os.path.join(REPO, "content", "maps", "regions", a.name)
     taken = [f for f in FILES if os.path.exists(os.path.join(out, f))]
     if taken:
         p.error(f"{out} already has {', '.join(taken)}: a region is generated once; edit it with tools/map/terrain.py")

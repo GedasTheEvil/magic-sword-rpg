@@ -24,12 +24,12 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | surface map | | a region's indexed PNG: a surface kind per cell through the `surface N kind` legend | `Region::surfaces`, `readIndexedPng` |
 | surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed, field (ploughed earth), forest (its floor), moss (a bog's); a region cell's or an indoor texture's (textures.tsv); drives the ground texture and the footsteps | `SurfaceKind`, `SURFACE_NAMES`, `world/surface.h` |
 | lakebed | | the surface kind under water | `SurfaceKind::Lakebed` |
-| Pagirys | Pagirys | the first region, where the new game starts (plan village-map): `content/maps/pagirys/`, the game's default map | `main.cpp` (default `--map`) |
-| Laumkiemis | Laumkiemis | the village of Pagirys: log houses round a yard with a sweep well, the elder's, the tavern, the smithy, the herb woman's (plan village-map) | `content/maps/pagirys/region.map` |
-| Laumežeris | Laumežeris | the lake south-west of Laumkiemis, "the laumės' lake"; the pier on its north-east shore | `content/maps/pagirys/region.map` |
-| Juodupis | Juodupis | the river of Pagirys, "black river", from the north edge into Laumežeris; a ford where the forest track crosses it | `content/maps/pagirys/region.map` |
-| Ąžuolkalnis | Ąžuolkalnis | the hill fort north-west of Laumkiemis, "oak hill": a palisade round its flat top, a ramp road; the bat cave's outcrop at its foot | `content/maps/pagirys/region.map` |
-| Raganų raistas | Raganų raistas | the bog in Pagirys's forest, "the witches' bog": moss, pools shallow enough to wade | `content/maps/pagirys/region.map` |
+| Pagirys | Pagirys | the first region, where the new game starts (plan village-map): `content/maps/regions/pagirys/`, the game's default map | `main.cpp` (default `--map`) |
+| Laumkiemis | Laumkiemis | the village of Pagirys: log houses round a yard with a sweep well, the elder's, the tavern, the smithy, the herb woman's (plan village-map) | `content/maps/regions/pagirys/region.map` |
+| Laumežeris | Laumežeris | the lake south-west of Laumkiemis, "the laumės' lake"; the pier on its north-east shore | `content/maps/regions/pagirys/region.map` |
+| Juodupis | Juodupis | the river of Pagirys, "black river", from the north edge into Laumežeris; a ford where the forest track crosses it | `content/maps/regions/pagirys/region.map` |
+| Ąžuolkalnis | Ąžuolkalnis | the hill fort north-west of Laumkiemis, "oak hill": a palisade round its flat top, a ramp road; the bat cave's outcrop at its foot | `content/maps/regions/pagirys/region.map` |
+| Raganų raistas | Raganų raistas | the bog in Pagirys's forest, "the witches' bog": moss, pools shallow enough to wade | `content/maps/regions/pagirys/region.map` |
 | placed thing | | what a map places by position: a decor model, a monster group, a door, the start | `PlacedDecor`, `PlacedMonster`, `RegionDoor`, `RegionStart` |
 | decor model | | a static model placed on a map (trees), in metres: a row of `content/tables/decor.tsv` (`tree_oak`), its model in `media/models/decor/` | `DecorRow`, `PlacedDecor` |
 | indoor.map | | an indoor map's text: one keyword a line (`indoor`, `textures`, `ambient`, `sector`, `wall`, `light`, `decor`, `entrance`, `door`, `exit`, `mover`, `switch`), `#` comments, metres; textures and decor name table rows (plan map-indoor) | `parseIndoorText`, `checkIndoor`, `world/indoor.h` |
@@ -192,6 +192,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | Term | In game | Meaning | Code |
 |---|---|---|---|
 | draft plan | | an idea for later, `docs/plan/<slug>.<kind>.draft.<model>.md` (`sonet` simple, `opus` complex) ([plans.md](plans.md)) | `docs/plan`, `tools/plan.py` |
+| media group | | a group folder one level below a media or content folder (`textures/inventory/weapons/`, `maps/regions/`); code names a file without it ([development.md](development.md#media-groups)) | `Paths::find`, `Paths::findDir`, `tools/media_paths.py`, `tools/media_check.py` |
 | version | | the game's version in `.version`, pride versioning `PROUD.DEFAULT.SHAME`, `-dev` after it while a plan waits for its play-test ([development.md](development.md#build-and-run)) | `tools/plan.py` |
 | load gate | | the job cap and resource floors every compile, link and tidy goes through | `tools/load_gate.sh` |
 | map check | | `bin/mapcheck`: every map playable, the body moved by the movement itself from every arrival; errors and warnings fail `make check` (plan map-check, design.md Maps, Checks) | `checkMap`, `world/map_check.h`, `tools/mapcheck/` |

@@ -1,4 +1,5 @@
 #include "quests.h"
+#include "../core/paths.h"
 #include "awards.h"
 #include "../world/tsv.h"
 #include <algorithm>
@@ -152,7 +153,7 @@ void checkQuests(
 		for (const auto& [item, n] : q.goal.items)
 			if (tables.item(item) == nullptr)
 				e.add(q.line, "goal: no item '" + item + "' in items/");
-		if (q.goal.kind == QuestGoal::Kind::Kill && !std::filesystem::is_directory(mapsDir + "/" + q.goal.map))
+		if (q.goal.kind == QuestGoal::Kind::Kill && !std::filesystem::is_directory(Paths::findDir(mapsDir, q.goal.map)))
 			e.add(q.line, "goal: no map '" + q.goal.map + "' in " + mapsDir);
 		for (const std::string& m : q.goal.monsters)
 			if (tables.monster(m) == nullptr)

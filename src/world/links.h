@@ -108,7 +108,8 @@ std::optional<Body> standNear(const Ground& ground, const Region* region, float 
 // "smithy_riverdale" -> "Smithy riverdale", "test-dungeon" -> "Test dungeon": a stand-in name until the building and
 // map names have their table.
 std::string displayName(std::string_view id);
-// The map directory's name ("content/maps/test-region/" -> "test-region"), and a sibling map's directory beside it.
+// The map directory's name ("content/maps/test/test-region/" -> "test-region"), and a sibling map's directory beside
+// it.
 std::string mapName(const std::string& dir);
 std::string siblingMap(const std::string& dir, const std::string& name);
 

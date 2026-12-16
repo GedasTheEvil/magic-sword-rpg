@@ -27,11 +27,11 @@ IndoorView::~IndoorView() {
 const IndoorView::Pictures& IndoorView::picturesOf(const std::string& texture, const Tables& tables) {
 	Pictures& p = pictures[texture];
 	if (p.texture == nullptr) {
-		const std::string stem = std::string(MEDIA_DIR "textures/") + tables.texture(texture)->picture;
+		const std::string& picture = tables.texture(texture)->picture;
 		p.texture = std::make_unique<Texture>();
-		p.texture->LoadPNG((stem + ".png").c_str());
+		p.texture->LoadPNG(Paths::find(MEDIA_DIR "textures", picture + ".png").c_str());
 		p.normals = std::make_unique<Texture>();
-		p.normals->LoadPNG((stem + "_n.png").c_str());
+		p.normals->LoadPNG(Paths::find(MEDIA_DIR "textures", picture + "_n.png").c_str());
 	}
 	return p;
 }

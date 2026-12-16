@@ -24,6 +24,9 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ITEMS = os.path.join(ROOT, "content", "tables", "items")
 OUT = os.path.join(ROOT, "media", "textures", "inventory")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import media_paths  # noqa: E402  (plan media-groups: files in group folders)
+
 FONT = os.path.join(ROOT, "media", "fonts", "DejaVuSansCondensed-Bold.ttf")
 CELL = 64  # ITEM_CELL_PIXELS
 SHOT = 512  # the viewer's square shot
@@ -75,7 +78,7 @@ def shot(model, texture, view, background, tmp):
     out = os.path.join(tmp, "white" if background[0] else "black")
     os.makedirs(out, exist_ok=True)
     cmd = ["xvfb-run", "-a", "-s", "-screen 0 1280x1024x24", "timeout", "-k", "5", "30",
-           os.path.join(ROOT, "bin", "model-viewer"), os.path.join("media", "models", "items", model + ".md3"),
+           os.path.join(ROOT, "bin", "model-viewer"), os.path.relpath(media_paths.find(os.path.join(ROOT, "media", "models", "items"), model + ".md3"), ROOT),
            "--shot", out, "--frames", "0", "--size", f"{SHOT}x{SHOT}", "--yaw", str(yaw), "--pitch", str(pitch),
            "--texture", texture, "--background", ",".join(str(c) for c in background)]
     subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -129,7 +132,7 @@ def main(argv):
                 print(f"{row['id']}: a paper doll picture, made by tools/paper_doll.py")
                 continue
             picture = row.get("picture") or row["id"]
-            path = os.path.join(OUT, picture + ".png")
+            path = media_paths.placed(os.path.join(OUT, picture + ".png"))
             if os.path.exists(path) and not force and not wanted:
                 continue
             cells = CELLS.get(row["id"], KIND_CELLS.get(kind, (1, 1)))

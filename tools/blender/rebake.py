@@ -55,9 +55,13 @@ def inner(opts):
 
 
 def committed(kind, name):
-    """The committed file of that name under media/<kind>/<category>/, or None."""
+    """The committed file of that name under media/<kind>/<category>/ (in its group, plan media-groups), or None."""
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import media_paths
+
     root = os.path.join(REPO, "media", kind)
-    hits = [os.path.join(root, d, name) for d in sorted(os.listdir(root)) if os.path.isfile(os.path.join(root, d, name))]
+    found = [media_paths.find(os.path.join(root, d), name) for d in sorted(os.listdir(root))]
+    hits = [p for p in found if os.path.isfile(p)]
     return hits[0] if len(hits) == 1 else None
 
 

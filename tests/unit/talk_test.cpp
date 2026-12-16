@@ -143,7 +143,7 @@ TEST_CASE("village-npcs: the shipped people: every Pagirys door's building, its 
 	CHECK(errors.empty());
 	for (const std::string& e : errors)
 		MESSAGE(e);
-	const std::optional<Region> pagirys = loadRegion(CONTENT_DIR "maps/pagirys", *tables, errors);
+	const std::optional<Region> pagirys = loadRegion(Paths::findDir(CONTENT_DIR "maps", "pagirys"), *tables, errors);
 	REQUIRE(pagirys.has_value());
 	for (const RegionDoor& door : pagirys->text.doors) {
 		if (door.screen.empty())

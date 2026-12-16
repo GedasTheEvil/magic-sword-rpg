@@ -35,7 +35,7 @@ does the same for one model's frames ([modeling.md](modeling.md#tools)).
 ## Play by hand
 
 `./Play` or `bin/game` from the repo root: the party creation screen (plan party-create; Accept or Enter starts with
-the party made), then the first region, Pagirys (`content/maps/pagirys`, plan village-map). Any flag below but `--size`, `--ui-skin`,
+the party made), then the first region, Pagirys (`content/maps/regions/pagirys`, plan village-map). Any flag below but `--size`, `--ui-skin`,
 `--no-sound` and `--frames` skips the screen (the default party), as `--quick` does; `--create` shows it even so (with
 `--shot`: a shot of it). `--map DIR` another region,
 `--at X Z` and `--yaw DEG` a place in it (also with `--shot`), `--use` uses the door in reach or takes a dialog's

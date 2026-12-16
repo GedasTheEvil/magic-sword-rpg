@@ -6,7 +6,7 @@ region from its first draft on (tools/map/region_gen.py writes that once; never 
     python3 tools/map/terrain.py REGION smooth X Z RADIUS [STRENGTH]       (0 to 1, default 1)
     python3 tools/map/terrain.py REGION paint X Z RADIUS SURFACE           (a kind of the region.map legend)
 
-REGION: a region's directory, or a name under content/maps/. X, Z and RADIUS in metres, as region.map (x east, z
+REGION: a region's directory, or a map name found in content/maps/ (in its group). X, Z and RADIUS in metres, as region.map (x east, z
 south; height sample (i, j) stands at (2i, 2j) m). The height edits fade out from the centre to RADIUS (a cosine
 falloff): raise and lower by METRES at the centre; flatten fully flat inside half the radius, blended to the old
 ground at the radius; smooth blends towards the local average (a 5 x 5 box, three passes). paint sets the surface of
@@ -36,10 +36,13 @@ HEIGHT_OPS = ("raise", "lower", "flatten", "smooth")
 
 
 def region_dir(arg):
-    """A directory as given, else content/maps/<arg>."""
+    """A directory as given, else the map of that name in content/maps/ (in its group: regions/<arg>)."""
     if os.path.isdir(arg) or os.sep in arg:
         return arg
-    return os.path.join(REPO, "content", "maps", arg)
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import media_paths
+
+    return media_paths.find(os.path.join(REPO, "content", "maps"), arg)
 
 
 def save_heights(path, heights, scale, base):

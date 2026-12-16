@@ -2,6 +2,7 @@
 // floors, sight blocked by the rock between rooms, a bat that finds its way round a corner (walls stop it) under the
 // ceiling and bites, the map checker's monster out of reach.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
 #include "../../src/world/collision.h"
 #include "../../src/world/map_check.h"
 #include "../../src/world/monsters.h"
@@ -151,7 +152,7 @@ TEST_CASE("bat-cave: the shipped cave loads, its exit leads to Pagirys, its six 
 	std::vector<std::string> errors;
 	const std::optional<Tables> shipped = loadTables(TABLES_DIR, errors);
 	REQUIRE(shipped.has_value());
-	const std::optional<IndoorMap> cave = loadIndoor("content/maps/bat-cave", *shipped, errors);
+	const std::optional<IndoorMap> cave = loadIndoor(Paths::findDir(CONTENT_DIR "maps", "bat-cave"), *shipped, errors);
 	REQUIRE(cave.has_value());
 	CHECK(errors.empty());
 	REQUIRE(cave->doors.size() == 1);

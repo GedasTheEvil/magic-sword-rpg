@@ -29,6 +29,9 @@ BLENDER = "/home/gediminas.skucas/Apps/blender-5.2.2-linux-x64/blender"  # docs/
 SCRIPT = os.path.join(ROOT, "tools", "blender", "models", "paper_doll.py")
 ITEMS = os.path.join(ROOT, "content", "tables", "items")
 INVENTORY = os.path.join(ROOT, "media", "textures", "inventory")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import media_paths  # noqa: E402  (plan media-groups: files in group folders)
+
 DOLL = os.path.join(ROOT, "media", "textures", "doll")
 CELL = 64
 PORTRAITS = 8
@@ -112,7 +115,7 @@ def file_layer(name, path, rows):
         with open(tsv, encoding="utf-8") as f:
             cells = f.read().split("\n")[index].split("\t")
         stem = cells[header.index("picture")] if len(cells) > header.index("picture") else ""
-        out = os.path.join(INVENTORY, (stem or name) + ".png")
+        out = media_paths.placed(os.path.join(INVENTORY, (stem or name) + ".png"))
         picture.save(out, optimize=True)
         set_cell(tsv, index, header, "doll_offset", f"{x} {y}")
         print(f"{name}: {picture.width // CELL} x {picture.height // CELL} cells at {x} {y}")
@@ -140,7 +143,7 @@ def sheet(out):
         with open(tsv, encoding="utf-8") as f:
             cells = f.read().split("\n")[index].split("\t")
         x, y = (int(v) for v in cells[header.index("doll_offset")].split())
-        worn.alpha_composite(Image.open(os.path.join(INVENTORY, layer + ".png")).convert("RGBA"), (max(0, x), max(0, y)))
+        worn.alpha_composite(Image.open(media_paths.find(INVENTORY, layer + ".png")).convert("RGBA"), (max(0, x), max(0, y)))
     tiles.append(worn)
     small = [t.resize((w // 2, h // 2), Image.LANCZOS) for t in tiles]
     board = Image.new("RGB", (w // 2 * 5, h // 2 * 2))

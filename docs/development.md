@@ -28,7 +28,7 @@ viewer move there themselves (the parent of `bin/`), so `bin/game` also starts f
 * ccache is used in front of the compiler when installed; `make NO_CCACHE=1` opts out.
 * `make shot`: the game's first frames, headless, to `tests/out/shot.png` ([testing.md](testing.md#headless-shots)).
 * `make test [SCENARIO=...]`: the unit tests, then the scenario scripts ([testing.md](testing.md#scenario-tests)).
-* Model viewer: `make model-viewer`, `make run-model-viewer ARGS="media/models/monsters/anubis.md3"`
+* Model viewer: `make model-viewer`, `make run-model-viewer ARGS="media/models/monsters/constructs/anubis.md3"`
   ([modeling.md](modeling.md#tools)).
 * Version: `.version` in the repo root, [pride versioning](https://pridever.org/) `PROUD.DEFAULT.SHAME`: PROUD for a
   release we are proud of, DEFAULT for a normal one, SHAME for fixing something embarrassing; a lower part resets to
@@ -63,13 +63,15 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   `render`; the game's own `game` (`main`, the window, `terrain_view`: the ground drawn), `audio` (the `Mixer` on SDL3 audio streams, not wired in yet).
 * `bin/` - the game, the tools and the unit test runner (not tracked by git).
 * `build/` - object files and libraries (not tracked by git).
-* `content/` - the game's data (maps, tables, texts), as plans add it: `maps/<name>/` a region (plan map-outdoor),
+* `content/` - the game's data (maps, tables, texts), as plans add it: `maps/<group>/<name>/` a map (plan map-outdoor;
+  [Media groups](#media-groups)), `talk/<village>/` the people's talk,
   `tables/` the data tables (plan data-tables: `monsters.tsv`, `decor.tsv`, `enchantments.tsv`, `items/<kind>.tsv`).
 * `media/` - models, textures, sounds, fonts ([Assets](#assets)).
 * `tools/` - model viewer (`model-viewer/`), the table check (`tablecheck/`: `bin/tablecheck`, every table, map and
   file they name; `make check` runs it), the map check (`mapcheck/`: `bin/mapcheck [-v] MAPDIR...`, every map playable,
-  plan map-check; `make check` runs it on `content/maps/`, broken test maps in `tests/maps/`), `table.py` (`show FILE`: a table aligned; its tests `table_test.py`),
-  `item_pictures.py` (the items' inventory pictures from their models), Blender model scripts (`blender/`), plan bookkeeping (`plan.py`, its tests
+  plan map-check; `make check` runs it on `content/maps/*/*`, broken test maps in `tests/maps/`), `table.py` (`show FILE`: a table aligned; its tests `table_test.py`),
+  `item_pictures.py` (the items' inventory pictures from their models), `media_paths.py` and `media_check.py` (files
+  in their [group folders](#media-groups): found, and the rules checked; its tests `media_check_test.py`), Blender model scripts (`blender/`), plan bookkeeping (`plan.py`, its tests
   `plan_test.py`, [plans.md](plans.md)), waits (`job.sh`, the wait-loop hook in `hooks/`), the doc-hint hook
   (`hooks/doc_hints.py`: the doc to read before the first change of UI, save code, maps, models), the before-vs-after
   runs on HEAD in `tmp/baseline` (`baseline.sh`), the unit test shards (`unit_shards.sh`), the docs drift check
@@ -194,17 +196,50 @@ The journal's creature photo draws the model's vertex array with the `Lit` defau
 
 ## Assets
 
-* `media/models/<category>/` - Quake 3 MD3 models (`monsters`, `characters`, `items`), from dungeon-crawl
+* `media/models/<category>/<group>/` - Quake 3 MD3 models (`monsters`, `characters`, `items`, `decor`, `villagers`), from dungeon-crawl
   ([design.md](design.md#monsters)). Monsters use `<name>.md3` (move), `<name>_att.md3` (attack), `<name>_die.md3`
   (death), optional `<name>_idle.md3` and, by kind, `_jump`, `_climb`, `_rise`, `_att_ranged` (`src/model/model_info.h`).
   A skinned model is one `<name>.glb` with every clip in it instead (plan skeletal-models; the rat so far): the game
   takes it before the MD3 files ([modeling.md](modeling.md#skeletal-models)).
-* `media/textures/<category>/`, `media/textures/fonts/` - PNG textures, the same categories as `media/models/`.
-* `media/sounds/<category>/` - WAV effects in the same `<name>_<clip>.wav` layout (`_att`, `_die`, `_wake`, ...);
+* `media/textures/<category>/<group>/`, `media/textures/fonts/` - PNG textures, the same categories and groups as
+  `media/models/`.
+* `media/sounds/<category>/<group>/` - WAV effects in the same `<name>_<clip>.wav` layout (`_att`, `_die`, `_wake`, ...);
   `music/menu.ogg` (CC0, `music/CREDITS.md`), also the mixer test's fixture.
 * `media/fonts/` - DejaVu Sans Condensed Bold (its licence beside it).
 
 Models are built procedurally with Blender Python scripts in `tools/blender/`; see [modeling.md](modeling.md).
+
+### Media groups
+
+A folder of many things is split into group folders, one level deep (plan media-groups):
+`media/textures/inventory/weapons/dagger.png`, `media/textures/villagers/baltic/woman_basket_1.png`,
+`content/maps/regions/pagirys/`. Code, tables, maps and scenarios name a file without its group (`dagger`,
+`map pagirys`): `Paths::find` (`src/core/paths.h`) and `tools/media_paths.py` find it anywhere below its folder, so
+a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run by `make check`, enforces them):
+
+* A grouped folder holds no loose file, only its groups. A name lies once below a folder (two `dagger.png` in two
+  groups: an error).
+* One thing, one group: a model, its clips, its textures (variants too: `crocodile_sobek.png` with `crocodile`) and
+  its sounds lie in the same group name in `models/`, `textures/` and `sounds/`.
+* A new file lands loose (a tool writes `media/models/items/dagger.md3` when there is none): `git mv` it to its group;
+  the tools write the next export over the grouped file (`media_paths.placed`).
+* A new group: add it to `GROUPS` in `tools/media_check.py` and to the table below.
+
+| Folders | Groups by | Groups |
+|---|---|---|
+| `textures/inventory`, `textures/items`, `models/items`, `sounds/items` | the item's kind | `weapons` (melee, ranged, ammunition, their sounds), `armour`, `jewellery` (rings, amulets), `alchemy` (reagents, potions), `magic` (spell books, runes), `quest` (keys, notes), `containers` (chests, jars, their lids), `food`, `misc` |
+| `textures/monsters`, `models/monsters`, `sounds/monsters` | the monster's kind | `animals`, `vermin` (insects, spiders, worms, ooze), `undead`, `constructs` (statues, figures), `mimics`, `plants` |
+| `textures/decor`, `models/decor` | what it is | `buildings`, `village` (fences, pier, well, altar, lights), `trees` (trees, bushes, stumps), `plants` (forage plants, ferns, reeds), `rocks` |
+| `textures/villagers`, `models/villagers` | the people's culture | `baltic` |
+| `textures/characters`, `models/characters`, `sounds/characters` | the party they came with | `expedition` (dungeon-crawl's) |
+| `textures/npcs`, `content/talk` | the person's village | `laumkiemis` |
+| `textures/spells` | the spell's school | `fire`, `air`, `water`, `earth`, `spirit`, `mind`, `body`; `book` (the page, the school pictures) |
+| `content/maps` | the map's kind | `regions`, `dungeons`, `test` (the maps the tests play) |
+
+Not grouped (their sub-folders are not groups, or they hold few things of one kind): `textures/ui` (skins),
+`textures/doll` and `textures/portraits` (by portrait number), `textures/fonts`, `textures/terrain`,
+`textures/indoor` (one picture per surface), `sounds/steps`, `sounds/music`, `sounds/ui`, `content/tables` (one
+table per kind; `items/` holds the item tables by kind: a kind that grows to several tables gets such a folder).
 
 ## Where is X
 

@@ -37,7 +37,7 @@ std::vector<Obstacle> obstaclesOf(const DecorRow& row, float x, float y, float z
 	auto [it, added] = models.try_emplace(row.model);
 	if (added) {
 		Md3Mesh mesh;
-		if (mesh.Load((MEDIA_DIR "models/decor/" + row.model + ".md3").c_str())) {
+		if (mesh.Load(Paths::find(MEDIA_DIR "models/decor", row.model + ".md3").c_str())) {
 			const XZBox foot = mesh.Footprint(0);
 			it->second = boxOfExtents(foot.minX, foot.maxX, foot.minZ, foot.maxZ, mesh.YRange(0).second, 1.f);
 		}

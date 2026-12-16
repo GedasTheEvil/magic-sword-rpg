@@ -15,7 +15,7 @@ Only what the bones move: shape keys, cloth and rebuilt meshes stay MD3 (docs/mo
 Usage:
     From a model script (common.export_glb), or MCP / Blender console:
         p = ".../tools/blender/gltf_export.py"; g = {"__file__": p, "__name__": "gltf_export"}
-        exec(open(p).read(), g); g["export_glb"](obj, rig, [("rat_walk", "", 24), ...], "media/models/monsters/rat.glb")
+        exec(open(p).read(), g); g["export_glb"](obj, rig, [("rat_walk", "", 24), ...], "media/models/monsters/animals/rat.glb")
 """
 
 import os
@@ -96,7 +96,11 @@ def fold_bones(mesh_obj, rig, keep, action):
 def export_glb(obj, rig, clips, path, keep=None):
     """clips = [(action_name, file_suffix, frame_count)]: each becomes the animation clip_name(suffix), frame_count
     samples from its frame 0. keep: the bones to export as joints (fold_bones folds the others; None: all). Writes
-    path; returns its size in bytes."""
+    path (into its group folder, plan media-groups); returns its size in bytes."""
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    import media_paths
+    path = media_paths.placed(path)
     scene = bpy.context.scene
     saved = (rig.animation_data.action, scene.frame_current, scene.frame_start, scene.frame_end, scene.render.fps)
     tracks = rig.animation_data.nla_tracks

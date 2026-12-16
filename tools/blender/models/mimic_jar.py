@@ -19,7 +19,7 @@ container does, the mouth shrivels; the last frame is the container's smashed ja
 loops: the closed jar, still, the stopper lifts a hair once; frame 0 is the container's frame 0, the engine's
 normalization reference, AMBUSH_CLIPS in src/sim/model/model_info.h).
 
-Texture: media/textures/monsters/mimic_jar.png, 512, albedo x ambient occlusion, baked on the awake pose (the fangs
+Texture: media/textures/monsters/mimics/mimic_jar.png, 512, albedo x ambient occlusion, baked on the awake pose (the fangs
 out of the dark).
 """
 

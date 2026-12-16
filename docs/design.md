@@ -48,7 +48,7 @@ name):
 * Easy quests: gather mushrooms, berries and herbs; clear the rats from a barn or granary.
 * Enemies: rats and bats, the dungeon-crawl models (`rat`, `bat` and their stronger textures). Wolves and more come
   later.
-* A small indoor map (a cellar or a cave) for the bats: the bat cave (plan bat-cave, `content/maps/bat-cave/`), its
+* A small indoor map (a cellar or a cave) for the bats: the bat cave (plan bat-cave, `content/maps/dungeons/bat-cave/`), its
   mouth in the rock outcrop at the hill fort's west foot; a passage down into a chamber of bats, a low crawl to a
   lower chamber of giant bats, a nook at the dead end for the quest's reward.
 

@@ -1,5 +1,6 @@
 #include "fight.h"
 #include "../render/gl/matrix_stack.h"
+#include "../core/paths.h"
 #include "../render/fire.h"
 #include "../render/lighting.h"
 #include "../rules/magic.h"
@@ -51,13 +52,13 @@ struct Fight::Look {
 Fight::Fight(FightState& state, bool sound) : state_(state), sound_(sound) {
 	if (!sound_)
 		return;
-	swing_.Load(MEDIA_DIR "sounds/items/sword_swing.wav");
-	hit_.Load(MEDIA_DIR "sounds/items/sword_hit.wav");
-	release_.Load(MEDIA_DIR "sounds/items/bow_release.wav");
-	arrowHit_.Load(MEDIA_DIR "sounds/items/arrow_hit.wav");
-	coins_.Load(MEDIA_DIR "sounds/items/amulet.wav");
-	cast_.Load(MEDIA_DIR "sounds/items/sceptre_raise.wav"); // plan magic-normal-spells
-	spellHit_.Load(MEDIA_DIR "sounds/items/power_hit.wav");
+	swing_.Load(Paths::find(MEDIA_DIR "sounds/items", "sword_swing.wav").c_str());
+	hit_.Load(Paths::find(MEDIA_DIR "sounds/items", "sword_hit.wav").c_str());
+	release_.Load(Paths::find(MEDIA_DIR "sounds/items", "bow_release.wav").c_str());
+	arrowHit_.Load(Paths::find(MEDIA_DIR "sounds/items", "arrow_hit.wav").c_str());
+	coins_.Load(Paths::find(MEDIA_DIR "sounds/items", "amulet.wav").c_str());
+	cast_.Load(Paths::find(MEDIA_DIR "sounds/items", "sceptre_raise.wav").c_str()); // plan magic-normal-spells
+	spellHit_.Load(Paths::find(MEDIA_DIR "sounds/items", "power_hit.wav").c_str());
 }
 
 Fight::~Fight() = default;
@@ -84,8 +85,8 @@ void Fight::enter(
 	state_.enter(world, tables, decor, map, shapeOf(), errors);
 	if (!world.empty() && !arrow_) {
 		arrow_ = std::make_unique<AnimatedModel>();
-		if (arrow_->Load(MEDIA_DIR "models/items/arrow.md3") != 0) {
-			arrowTexture_.LoadPNG(MEDIA_DIR "textures/items/arrow.png");
+		if (arrow_->Load(Paths::find(MEDIA_DIR "models/items", "arrow.md3").c_str()) != 0) {
+			arrowTexture_.LoadPNG(Paths::find(MEDIA_DIR "textures/items", "arrow.png").c_str());
 			arrow_->BindTexture(arrowTexture_.ID());
 			arrow_->Centrify();
 			arrow_->Compile();
@@ -202,13 +203,14 @@ Fight::Look* Fight::lookFor(const MonsterRow& row, std::vector<std::string>& err
 		MakeClipModels(shape->info, std::move(meshes), shape->clips);
 	}
 	look->shape = shape;
-	look->texture.LoadPNG((MEDIA_DIR "textures/" + folder + "/" + row.texture + ".png").c_str());
+	look->texture.LoadPNG(Paths::find(MEDIA_DIR "textures/" + folder, row.texture + ".png").c_str());
 	if (sound_) {
-		const std::string sounds = MEDIA_DIR "sounds/monsters/" + row.model;
-		if (std::filesystem::exists(sounds + "_att.wav"))
-			look->bite.Load((sounds + "_att.wav").c_str());
-		if (std::filesystem::exists(sounds + "_die.wav"))
-			look->die.Load((sounds + "_die.wav").c_str());
+		const std::string bite = Paths::find(MEDIA_DIR "sounds/monsters", row.model + "_att.wav");
+		if (std::filesystem::exists(bite))
+			look->bite.Load(bite.c_str());
+		const std::string die = Paths::find(MEDIA_DIR "sounds/monsters", row.model + "_die.wav");
+		if (std::filesystem::exists(die))
+			look->die.Load(die.c_str());
 	}
 	return (looks_[row.id] = std::move(look)).get();
 }

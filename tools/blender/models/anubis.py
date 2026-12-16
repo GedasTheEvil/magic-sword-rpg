@@ -897,7 +897,7 @@ def measure():
 
 
 def export(models_dir=None, clips=CLIPS):
-    """Write media/models/monsters/anubis{,_att,_die,_climb,_idle}.md3 from the built objects."""
+    """Write media/models/monsters/constructs/anubis{,_att,_die,_climb,_idle}.md3 from the built objects."""
     common.export_files(bpy.data.objects["anubis_new"], bpy.data.objects["anubis_rig"], "anubis", clips, "monsters", models_dir)
 
 

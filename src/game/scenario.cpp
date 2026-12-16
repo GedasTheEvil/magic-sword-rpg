@@ -395,7 +395,8 @@ void foldSetup() {
 		const Command& c = gRun.script.commands[i];
 		switch (c.cmd) {
 		case Cmd::Map:
-			s.map = c.word.find('/') == std::string::npos ? CONTENT_DIR "maps/" + c.word : Paths::fromLaunchDir(c.word);
+			s.map = c.word.find('/') == std::string::npos ? Paths::findDir(CONTENT_DIR "maps", c.word)
+														  : Paths::fromLaunchDir(c.word);
 			break;
 		case Cmd::At:
 			s.atX = c.a;
