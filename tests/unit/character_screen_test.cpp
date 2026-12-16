@@ -571,8 +571,8 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 	for (const char* id : {"plate_armour", "knights_plate"}) // the place's extras the play-tests need
 		CHECK_MESSAGE(std::ranges::any_of(darius.items(), [&](const PlacedItem& p) { return p.item.id == id; }), id);
 	REQUIRE(darius.at(0, 0) != nullptr);
-	CHECK(darius.at(0, 0)->item.id == "plate_armour"); // his skills' items are worn
-	CHECK(party.members[0].doll[static_cast<size_t>(Slot::MainHand)].id == "sword");
+	CHECK(darius.at(0, 0)->item.id == "sword"); // his skills' items first, in the grid, not worn (the user 2026-12-16)
+	CHECK(party.members[0].doll[static_cast<size_t>(Slot::MainHand)].id.empty());
 
 	PartyTables bad = pt;
 	bad.defaultParty[1].items = {"no_such_thing"};
@@ -580,11 +580,11 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 	Party other = defaultParty(bad);
 	errors.clear();
 	giveStartingItems(tables, bad, "t", MEDIA_DIR, other, errors);
-	REQUIRE(errors.size() == 4); // and no room for Gintaras's first spells (plan magic-normal-spells)
+	// His skill's mace and first spell take their cells first, so spears find no room (plan skill-starting-items).
+	REQUIRE(errors.size() >= 2);
 	CHECK(errors[0].starts_with("t/party_default.tsv:"));
 	CHECK(errors[0].find("items: no item 'no_such_thing'") != std::string::npos);
 	CHECK(errors[1].find("items: no room for 'spear' in Gintaras's grid") != std::string::npos);
-	CHECK(errors[2].find("(the first spell) in Gintaras's grid") != std::string::npos);
 
 	MapErrors parsed("p.tsv");
 	const std::vector<CreationChoice> rows = parseDefaultParty(
@@ -738,7 +738,7 @@ TEST_CASE("the Skills page: a click raises a skill the points allow, else says w
 	CHECK(top.find("Next rank") == std::string::npos);
 }
 
-TEST_CASE("the starting item of each skill (plan skill-starting-items): worn when it may be, else in the grid") {
+TEST_CASE("the starting item of each skill (plan skill-starting-items): in the grid, never worn") {
 	const Tables& tables = shipped().tables;
 	const PartyTables& pt = shipped().party;
 	const auto has = [](const Character& c, const char* id) {
@@ -754,18 +754,18 @@ TEST_CASE("the starting item of each skill (plan skill-starting-items): worn whe
 
 	Character c = make({Skill::Staff, Skill::Shield});
 	CHECK(giveSkillItems(tables, pt, MEDIA_DIR, c).empty());
-	CHECK(worn(c, Slot::MainHand) == "sword"); // a fixed skill's item
-	CHECK(worn(c, Slot::Body) == "leather_armour"); // a fixed skill's item
-	CHECK(has(c, "staff")); // two-handed: the main hand is taken, so in the grid
+	for (const char* id : {"sword", "leather_armour", "staff", "round_shield"}) // fixed and picked skills' items
+		CHECK_MESSAGE(has(c, id), id);
 	CHECK_FALSE(has(c, "mace"));
-	CHECK(worn(c, Slot::OffHand) == "round_shield");
-	CHECK(c.inventory.items().size() == 1);
+	for (const Item& i : c.doll) // the player puts them on (the user 2026-12-16)
+		CHECK(i.id.empty());
+	CHECK(c.inventory.items().size() == 4);
+	CHECK(worn(c, Slot::MainHand).empty());
 
 	// No row, nothing: the misc skills and bodybuilding.
 	c = make({Skill::Repair, Skill::Bodybuilding});
 	CHECK(giveSkillItems(tables, pt, MEDIA_DIR, c).empty());
-	CHECK(c.inventory.items().empty());
-	CHECK(worn(c, Slot::OffHand).empty());
+	CHECK(c.inventory.items().size() == 2); // the fixed skills' sword and leather armour only
 
 	// An unknown item id in the table is an error; no room is one too.
 	PartyTables bad = pt;

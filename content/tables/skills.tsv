@@ -3,7 +3,7 @@
 # empty: it cannot learn the skill). A promotion never ranks lower than the class it promotes from. Light and dark
 # magic: the third tier's Light or Dark row alone. A skill's effect comes with the plan that uses it; text: what it
 # does, a sentence (the Skills page's info box, plan character-skills-page). start_item (optional, plan
-# skill-starting-items): an item id a character with the skill starts with, worn when it may be, else in the grid (empty:
+# skill-starting-items): an item id a character with the skill starts with, in the grid (never worn; empty:
 # none; medium armour waits for plan mail-armour-item, the schools for their rows).
 id	name	group	text	start_item	warrior	warrior_veteran	warrior_light	warrior_dark	hunter	hunter_tracker	hunter_light	hunter_dark	seer	seer_oracle	seer_light	seer_dark	witch	witch_storm	witch_light	witch_dark	herbalist	herbalist_wise	herbalist_light	herbalist_dark
 sword	Sword	weapon	Fighting with swords: each level adds to the attack with a sword.	sword	expert	master	grandmaster	grandmaster	expert	expert	master	master												

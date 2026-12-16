@@ -274,12 +274,6 @@ giveSkillItems(const Tables& tables, const PartyTables& partyTables, const std::
 			);
 			continue;
 		}
-		if (item->slot) {
-			const int position = static_cast<int>(*item->slot);
-			if (c.doll[static_cast<size_t>(position)].id.empty() &&
-				equip(tables, c, Item{item->id}, position) == EquipCheck::Ok)
-				continue;
-		}
 		const ItemCells cells = itemCellsOf(*item, mediaDir);
 		const std::optional<std::pair<int, int>> at = c.inventory.freeCell(cells);
 		if (!at || !c.inventory.place(Item{item->id}, at->first, at->second, cells))

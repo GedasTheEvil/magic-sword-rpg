@@ -167,7 +167,7 @@ RaiseCheck raiseSkill(Character& c, Skill skill);
 // The default party (party_default.tsv), with the start knowledge (plan knowledge).
 [[nodiscard]] Party defaultParty(const PartyTables& tables);
 // The starting item of each skill the character knows (skills.tsv's start_item, plan skill-starting-items), one each:
-// worn when its slot is free and the character may wear it, else in the grid at the first free cell. The problems:
+// in the grid at the first free cell, never worn (the user 2026-12-16: the player equips them). The problems:
 // an unknown item id, no room (`skills.tsv:LINE: start_item: ...`).
 std::vector<std::string>
 giveSkillItems(const Tables& tables, const PartyTables& partyTables, const std::string& mediaDir, Character& c);
