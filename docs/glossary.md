@@ -93,7 +93,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | tread | | what the feet are on, for the footstep sound: a surface kind, or water when wading | `Tread`, `treadOutdoors`, `treadIndoors` |
 | free look | | the camera mode where the mouse turns the view (a shooter's); Tab switches it with fixed | `Camera::freeLook` (game/main.cpp) |
 | fixed camera | classic mouse | the camera mode where the view keeps its pitch and turns by the keys only, the mouse a pointer; the right button held shows the info box of what is under it (plan classic-mouse-mode) | `Camera::freeLook` |
-| turn mode | | combat paused between actions: each character and monster acts in turn; Enter switches it on and off (plan turn-mode) ([design.md](design.md#combat)) | |
+| turn mode | | combat paused between actions: each character and monster acts in turn, the world runs only while every character recovers; Enter switches it on and off, E lets a turn pass (plan turn-mode) ([design.md](design.md#combat)) | `TurnMode`, `turnOrder` (rules/turn_mode.h) |
 | recovery | | the wait after an action before a character or monster acts again: a weapon's `recovery` less the speed bonus, a monster's from its speed (plan monster-combat) | |
 | temper | | when a monster starts a fight: peaceful (only when its kind is attacked), territorial (the party within its reach), hostile (once it notices the party) (plan monster-combat) | `temper` column, `monsters.tsv` |
 | nerve | | when a monster flees: reckless (never), wary (below 25 % health), coward (below 50 %) (plan monster-combat) | `nerve` column, `monsters.tsv` |

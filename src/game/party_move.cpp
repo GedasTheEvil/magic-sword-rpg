@@ -49,6 +49,11 @@ MoveInput ReadKeys(Camera& cam, const bool* keys, float seconds) {
 
 } // namespace
 
+bool Walking(const bool* keys) {
+	return keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_DOWN] ||
+		   keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_X];
+}
+
 void LoadMoveSounds(MoveSounds& sounds) {
 	for (size_t k = 0; k < sounds.steps.size(); k++)
 		for (size_t foot = 0; foot < 2; foot++)

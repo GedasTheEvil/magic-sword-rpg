@@ -168,6 +168,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.game->time.day());
 	case Field::Food:
 		return static_cast<float>(v.game->party.food);
+	case Field::Turn:
+		return static_cast<float>(v.turn);
 	case Field::ViewportW:
 	case Field::ViewportH:
 	case Field::Screen:

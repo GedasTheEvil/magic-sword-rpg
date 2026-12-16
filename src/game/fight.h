@@ -58,6 +58,8 @@ class Fight {
 	) const;
 	// Draws the monsters and the arrows (between the opaque world and its water).
 	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ);
+	// The world stopped (plan turn-mode: a character's turn): the monsters' clips hold their frame.
+	void freeze(bool frozen) { frozen_ = frozen; }
 	// The spells' missiles as glowing balls in their school's colour (plan magic-normal-spells): after the opaque
 	// scene and the water, as the flames.
 	void drawSpells() const;
@@ -81,6 +83,7 @@ class Fight {
 
 	FightState& state_;
 	bool sound_ = true;
+	bool frozen_ = false;
 	std::map<std::string, std::shared_ptr<Shape>> shapes_; // by model and clip set
 	std::map<std::string, std::unique_ptr<Look>> looks_; // by row id
 	std::unique_ptr<AnimatedModel> arrow_;

@@ -99,6 +99,7 @@ enum class Field : std::uint8_t {
 	Clock,
 	Day,
 	Food,
+	Turn,
 	ViewportW,
 	ViewportH,
 };

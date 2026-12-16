@@ -58,6 +58,10 @@ struct PartyHudFrame {
 	float fade = 0.f;
 	bool crosshair = false;
 	std::string look; // the right button held on the view: what is there, by the pointer (plan classic-mouse-mode)
+	// The turn mode (plan turn-mode): its banner over the view (empty: off) and the character whose turn waits (its
+	// portrait marked; -1 none).
+	std::string banner;
+	int turn = -1;
 	// The months' names and whether the party knows the calendar (plan calendar): the time told exactly (hh:mm, the
 	// date) or roughly (the part of the day, the month's part).
 	const std::vector<MonthRow>* months = nullptr;
@@ -93,6 +97,7 @@ class PartyHud {
 	void counts(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void sundial(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void messageLine(const ui::Rect& r, int now);
+	void banner(const ui::Rect& message, const std::string& text); // plan turn-mode
 	// The party's buffs as icons over the view's top left; a character's along its portrait's top (plan
 	// magic-normal-spells).
 	void buffs(const PartyHudFrame& frame, float canvasW);

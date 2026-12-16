@@ -275,17 +275,43 @@ void FightState::strike(
 		died(p, target);
 }
 
+int FightState::actor(const FightParty& p, int selected) const {
+	auto ready = [&](int i) {
+		return i >= 0 && i < PARTY_SIZE && ready_[static_cast<size_t>(i)] <= 0.f &&
+			   ableToFight(*p.partyTables, p.party->members[static_cast<size_t>(i)]);
+	};
+	if (ready(selected))
+		return selected;
+	for (int i = 0; i < PARTY_SIZE; i++)
+		if (ready(i))
+			return i;
+	return -1;
+}
+
+void FightState::spend(int member, float seconds, int now) {
+	const auto at = static_cast<size_t>(member);
+	recovery_[at] = ready_[at] = seconds;
+	acted_ = member;
+	actedAt_ = now;
+}
+
+bool FightState::flying() const {
+	return std::ranges::any_of(missiles_, [](const Missile& m) { return !m.resting; });
+}
+
+bool FightState::livingNear(float x, float z, float distance) const {
+	for (size_t i = 0; i < monsters_.all.size(); i++) {
+		const Monster& m = monsters_.all[i];
+		if (m.alive() && !gone_[i] && std::hypot(m.x - x, m.z - z) <= distance)
+			return true;
+	}
+	return false;
+}
+
 bool FightState::attack(const FightParty& p, int& selected, int target, int now) {
 	const PartyTables& pt = *p.partyTables;
 	Party& party = *p.party;
-	auto ready = [&](int i) {
-		return i >= 0 && ready_[static_cast<size_t>(i)] <= 0.f &&
-			   ableToFight(pt, party.members[static_cast<size_t>(i)]);
-	};
-	int actor = ready(selected) ? selected : -1;
-	for (int i = 0; i < PARTY_SIZE && actor < 0; i++)
-		if (ready(i))
-			actor = i;
+	const int actor = this->actor(p, selected);
 	if (actor < 0 || world_.empty())
 		return false;
 	const PartySpot party0 = spot(p);

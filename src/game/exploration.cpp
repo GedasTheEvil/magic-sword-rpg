@@ -12,6 +12,7 @@
 #include "../rules/monster_info.h"
 #include "../rules/portrait.h"
 #include "../rules/quests.h"
+#include "../rules/turn_mode.h"
 #include "../world/calendar.h"
 #include "../world/daylight.h"
 #include <SDL3/SDL_keyboard.h>
@@ -130,6 +131,7 @@ Scenario::View Exploration::scenarioView() const {
 		fight.hostile()
 	};
 	view.walkers = p_.villagers.count();
+	view.turn = !turn_.on() ? 0 : turnActor_ >= 0 ? 1 : 2;
 	if (top == nullptr && (infoMonster_ >= 0 || infoWalker_ >= 0))
 		view.screen = "monster"; // the monster info box (plan monster-info)
 	else if (top == nullptr && !look_.empty())
@@ -484,7 +486,12 @@ bool Exploration::handle(const SDL_Event& event) {
 		use(); // F talks too (plans village-npcs, village-walkers)
 	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_Q)
 		attackKey();
-	else if (exploring && key == SDL_SCANCODE_K)
+	else if (exploring && (key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_KP_ENTER)) // plan turn-mode
+		ui::message(turn_.toggle(p_.fight.state().livingNear(g.cam.body.x, g.cam.body.z, TurnTuning::RANGE)));
+	else if (exploring && key == SDL_SCANCODE_E && turnActor_ >= 0) { // plan turn-mode: the turn passes
+		ui::message(g.party.members[static_cast<size_t>(turnActor_)].name + " waits");
+		p_.fight.state().spend(turnActor_, TurnTuning::WAIT_RECOVERY, GameClock::now());
+	} else if (exploring && key == SDL_SCANCODE_K)
 		p_.fight.killNearest(fightParty()); // debug keys (plan monster-combat): kill the nearest...
 	else if (exploring && key == SDL_SCANCODE_F5) {
 		const Outdoors* out = outdoors();
@@ -592,6 +599,66 @@ bool Exploration::update(int frame) {
 	return running;
 }
 
+// plan turn-mode: the world's seconds of the frame. While the turn mode is on, the character whose recovery ended
+// first is the selected one and the world waits for it: a walk key starts its step, which runs the world; it runs on
+// its own while every character recovers or a missile flies. No living monster near ends the mode.
+float Exploration::turnSeconds(float seconds, const bool* keys, int now) {
+	GameState& g = p_.game;
+	FightState& fight = p_.fight.state();
+	if (turn_.keep(fight.livingNear(g.cam.body.x, g.cam.body.z, TurnTuning::RANGE)))
+		ui::message("No monster near: turn mode off");
+	turnActor_ = -1;
+	if (!turn_.on()) {
+		p_.fight.freeze(false);
+		return seconds;
+	}
+	// The world stops when the first recovery ends: one at a time is ready, several only on a tie (party order then).
+	const int actor = g.downFor < 0.f ? fight.actor(fightParty(), -1) : -1;
+	if (actor >= 0 && !turn_.stepping() && !fight.flying()) {
+		g.selected = actor; // its turn
+		turnActor_ = actor;
+		if (Walking(keys))
+			turn_.step(actor);
+	}
+	const float world = turn_.worldSeconds(seconds, actor >= 0, fight.flying());
+	if (const int stepped = turn_.pass(world); stepped >= 0)
+		fight.spend(stepped, TurnTuning::STEP_RECOVERY, now);
+	p_.fight.freeze(world <= 0.f);
+	return world;
+}
+
+// plan turn-mode: the banner's text: who acts now, then who next, in the order their recoveries end (the characters
+// able to fight, the hostile monsters near).
+std::string Exploration::turnBanner() const {
+	const GameState& g = p_.game;
+	const FightState& fight = p_.fight.state();
+	std::vector<TurnActor> actors;
+	for (int i = 0; i < PARTY_SIZE; i++)
+		if (ableToFight(p_.partyTables, g.party.members[static_cast<size_t>(i)]))
+			actors.push_back({.member = i, .ready = fight.readyIn(i)});
+	for (size_t i = 0; i < fight.monsters().size(); i++) {
+		const Monster& m = fight.monsters()[i];
+		if (m.alive() && !fight.gone(i) && m.hostile &&
+			std::hypot(m.x - g.cam.body.x, m.z - g.cam.body.z) <= TurnTuning::RANGE)
+			actors.push_back({.monster = static_cast<int>(i), .ready = m.ready});
+	}
+	std::string text = turnActor_ >= 0
+						   ? "Turn mode: " + g.party.members[static_cast<size_t>(turnActor_)].name + "'s turn"
+						   : std::string("Turn mode");
+	std::string next;
+	int shown = 0;
+	for (const TurnActor& a : turnOrder(std::move(actors))) {
+		if (a.member == turnActor_ && a.character())
+			continue;
+		if (shown++ == 4)
+			break;
+		next += (next.empty() ? "" : ", ") + (a.character()
+												  ? g.party.members[static_cast<size_t>(a.member)].name
+												  : fight.monsters()[static_cast<size_t>(a.monster)].row->name);
+	}
+	return next.empty() ? text : text + " (next: " + next + ")";
+}
+
 void Exploration::updateWorld(float seconds, int now) {
 	GameState& g = p_.game;
 	Indoors* in = indoors();
@@ -605,22 +672,24 @@ void Exploration::updateWorld(float seconds, int now) {
 	}
 	enemiesNear_ = p_.fight.state().enemyNear(g.cam.body.x, g.cam.body.z, SAFE_DISTANCE);
 	screens_.update(seconds); // the rest screen's fast clock (plan calendar)
+	const bool* keys = Scenario::keyboard(SDL_GetKeyboardState(nullptr));
+	const float world = still ? 0.f : turnSeconds(seconds, keys, now);
 	if (!still && g.downFor < 0.f)
 		Move(
 			*p_.world,
 			p_.tables,
 			g.cam,
 			p_.sounds,
-			Scenario::keyboard(SDL_GetKeyboardState(nullptr)),
-			seconds,
+			keys,
+			seconds, // a turn's wait stops the world, not the turning and looking round (a walk key is a step)
 			partyBuff(g.party, SpellEffect::FeatherFall) != nullptr
 		);
-	if (!still) {
-		g.time.pass(seconds); // a screen holds the clock too (plan time-of-day)
+	if (world > 0.f) { // a screen holds the world and the clock (plan time-of-day), a turn's wait too (plan turn-mode)
+		g.time.pass(world);
 		const Ground& base = in != nullptr ? static_cast<const Ground&>(*in->ground) : *out->ground;
 		const ObstacleGround ground(base, in != nullptr ? in->obstacles : out->obstacles);
-		p_.fight.update(ground, fightParty(), seconds);
-		p_.villagers.update(ground, partySpot(), seconds);
+		p_.fight.update(ground, fightParty(), world);
+		p_.villagers.update(ground, partySpot(), world);
 	}
 	// The whole party down (plan monster-combat): the view fades out, then it wakes at the first village.
 	if (p_.fight.state().partyDown() && g.downFor < 0.f) {
@@ -775,6 +844,10 @@ void Exploration::draw(int w, int h) {
 	hud.fade = g.downFor >= 0.f ? std::min(1.f, g.downFor / DOWN_FADE_SECONDS) : 0.f;
 	hud.crosshair = g.cam.freeLook && !character_.isOpen() && !spellbook_.isOpen();
 	hud.look = look_; // plan classic-mouse-mode
+	if (turn_.on()) { // plan turn-mode
+		hud.banner = turnBanner();
+		hud.turn = turnActor_;
+	}
 	hud.months = &p_.tables.months; // plan calendar
 	hud.calendar = knows(g.party, "calendar");
 	const ScreenContext shown = screenContext();

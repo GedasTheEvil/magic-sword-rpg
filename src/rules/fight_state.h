@@ -150,6 +150,17 @@ class FightState {
 
 	// Per character: the share of its recovery still to wait (0 ready, 1 just acted).
 	[[nodiscard]] float recovering(int member) const;
+	// Per character: the seconds of its recovery still to wait (plan turn-mode).
+	[[nodiscard]] float readyIn(int member) const { return ready_[static_cast<size_t>(member)]; }
+	// The character who acts now: `selected` if it is ready and able to fight, else the first such in party order; -1
+	// none (attack's actor).
+	[[nodiscard]] int actor(const FightParty& p, int selected) const;
+	// Member `member` spent its turn on something else (plan turn-mode: a step): it recovers `seconds`.
+	void spend(int member, float seconds, int now);
+	// A missile of the party's in the air (a spark lying on the ground is not).
+	[[nodiscard]] bool flying() const;
+	// A living monster (hostile or not) within `distance` metres of (x, z) (plan turn-mode).
+	[[nodiscard]] bool livingNear(float x, float z, float distance) const;
 	// The one who acted last and when (GameClock ms): its portrait flashes.
 	[[nodiscard]] int acted() const { return acted_; }
 	[[nodiscard]] int actedAt() const { return actedAt_; }

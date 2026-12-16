@@ -94,6 +94,7 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Clock, "clock", false, false, "the clock's minutes since midnight, 0 to 1440 (plan time-of-day)"},
 	FieldDef{Field::Day, "day", false, false, "the clock's day, 1 a new game's first (plan calendar)"},
 	FieldDef{Field::Food, "food", false, false, "the party's food (plan calendar)"},
+	FieldDef{Field::Turn, "turn", false, false, "the turn mode: 0 off, 1 a character's turn waits, 2 the world runs"},
 	FieldDef{
 		Field::ViewportW,
 		"viewport_w",

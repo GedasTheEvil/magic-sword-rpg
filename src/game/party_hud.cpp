@@ -154,6 +154,8 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	counts(layout, frame);
 	sundial(layout, frame);
 	messageLine(layout.message, now);
+	if (!frame.banner.empty())
+		banner(layout.message, frame.banner);
 	if (frame.pointer && !frame.spellbook && !frame.characterScreen) {
 		const int hovered = ui::portraitAt(layout, frame.pointerX, frame.pointerY);
 		if (hovered >= 0)
@@ -211,6 +213,8 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 	memberBuffs(frame, slot, c);
 	if (member == frame.game->selected)
 		ui::strokeRect(slot.slot, ui::ORNAMENT_RED, 1.f, 2.5f);
+	if (member == frame.turn) // plan turn-mode: its turn waits for the player
+		ui::strokeRect(f, ui::HEALTH_HALF, 1.f, 3.f);
 	if (member == frame.acted && frame.actedAt >= 0 && now - frame.actedAt < ACTED_FLASH_MS) // it just acted
 		ui::strokeRect(f, ui::ORNAMENT_WHITE, 1.f - static_cast<float>(now - frame.actedAt) / ACTED_FLASH_MS, 3.f);
 }
@@ -395,6 +399,20 @@ void PartyHud::sundial(const ui::PartyBarLayout& layout, const PartyHudFrame& fr
 		);
 		ui::beginShapes();
 	}
+}
+
+// plan turn-mode: the banner at the view's top, the message line's look, red above and below.
+void PartyHud::banner(const Rect& message, const std::string& text) {
+	constexpr float TOP_GAP = 1.f;
+	const float w = body_.TextWidth(text.c_str()) + 6.f;
+	const Rect r = {message.cx() - w / 2, 100.f - message.h - TOP_GAP, w, message.h};
+	ui::beginShapes();
+	ui::field(r, 0.92f);
+	ui::line(r.x, r.y, r.x + r.w, r.y, ui::ORNAMENT_RED, 1.f, 1.5f);
+	ui::line(r.x, r.y + r.h, r.x + r.w, r.y + r.h, ui::ORNAMENT_RED, 1.f, 1.5f);
+	ui::beginText();
+	ui::textCenteredIn(body_, r, text.c_str(), ui::palette().ink, 1.f);
+	ui::beginShapes();
 }
 
 void PartyHud::messageLine(const Rect& r, int now) {

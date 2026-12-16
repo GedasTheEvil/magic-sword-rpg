@@ -256,7 +256,8 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
 			continue;
 		const ModelInfo& info = *s.info;
 		info.Enter(s.state, clipOf(m.state), s.playback);
-		info.Advance(s.state, s.playback);
+		if (!frozen_)
+			info.Advance(s.state, s.playback);
 		if ((m.x - eyeX) * aheadX + (m.z - eyeZ) * aheadZ < -BEHIND)
 			continue;
 		show(i);
