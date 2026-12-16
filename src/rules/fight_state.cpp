@@ -1,11 +1,14 @@
 #include "fight_state.h"
 #include "character_stats.h"
 #include "combat.h"
+#include "magic.h"
+#include "../world/game_time.h"
 #include "../core/logger.h"
 #include <algorithm>
 #include <cmath>
 #include <format>
 #include <limits>
+#include <numbers>
 #include <utility>
 
 namespace {
@@ -33,6 +36,7 @@ void FightState::enter(
 	world_ = world;
 	map_ = map;
 	missiles_.clear();
+	decor_ = decor;
 	monsters_ = Monsters{};
 	shown_.clear();
 	gone_.clear();
@@ -163,6 +167,7 @@ void FightState::remember() {
 void FightState::respawn(const Tables& tables, const std::vector<Obstacle>& decor) {
 	memory_.erase(map_);
 	missiles_.clear();
+	decor_ = decor;
 	if (!world_.empty())
 		place(tables, decor);
 	say("The monsters are back");
@@ -178,13 +183,20 @@ float FightState::recovering(int member) const {
 void FightState::update(const Ground& ground, const FightParty& p, float seconds) {
 	for (float& r : ready_)
 		r = std::max(0.f, r - seconds);
-	if (world_.empty())
+	if (world_.empty()) {
+		missiles_.clear();
 		return;
+	}
 	const PartySpot party = spot(p);
 	for (const MonsterEvent& e : monsters_.update(world_, ground, party, seconds, rng_))
 		if (e.kind == MonsterEvent::Kind::Bite)
 			bite(p, e.monster);
 	for (Missile& m : missiles_) {
+		if (m.spell != nullptr) { // plan magic-normal-spells
+			if (!flySpell(p, m, seconds))
+				m.left = 0.f;
+			continue;
+		}
 		const float step = std::min(m.left, ARROW_SPEED * seconds);
 		m.x += m.dx * step;
 		m.y += m.dy * step;
@@ -242,9 +254,15 @@ void FightState::land(const FightParty& p, const Missile& shot) {
 	strike(p, shot.target, who, "shoots", shot.damage);
 }
 
-void FightState::strike(const FightParty& p, int target, const std::string& who, const char* verb, int damage) {
+void FightState::strike(
+	const FightParty& p,
+	int target,
+	const std::string& who,
+	const char* verb,
+	int damage,
+	DamageType type
+) {
 	const MonsterRow& row = *monsters_.all[static_cast<size_t>(target)].row;
-	const DamageType type = DamageType::Physical; // spells bring the other types (plan magic-normal-spells)
 	const int taken = resistedDamage(row, type, damage);
 	const int percent = row.resist[static_cast<size_t>(type)];
 	if (immune(row, type))
@@ -444,4 +462,223 @@ int FightState::hostile() const {
 	return static_cast<int>(std::ranges::count_if(monsters_.all, [](const Monster& m) {
 		return m.state == MonsterState::Chase || m.state == MonsterState::Attack;
 	}));
+}
+
+// --- Magic (plan magic-normal-spells, design.md Magic) ---
+
+namespace {
+
+constexpr float SPELL_STEP = 0.25f; // metres: a spell's missile tests its way in steps this long
+constexpr float SPARK_LIFT = 0.6f; // a spark flies at least this high over the floor under it
+constexpr float HIT_SLACK = 0.25f; // metres past a monster's radius a spell's missile hits it
+
+} // namespace
+
+bool FightState::blocked(float ax, float ay, float az, float bx, float by, float bz) const {
+	if (!world_.empty() && !world_.clear(ax, ay, az, bx, by, bz))
+		return true;
+	return std::ranges::any_of(decor_, [&](const Obstacle& o) {
+		return o.blocks && by >= o.y && by <= o.top() && o.contains(bx, bz);
+	});
+}
+
+bool FightState::cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now) {
+	if (member < 0 || member >= PARTY_SIZE)
+		return false;
+	const auto who = static_cast<size_t>(member);
+	Character& c = p.party->members[who];
+	const CastCheck check = canCast(*p.partyTables, c, spell, ready_[who] > 0.f);
+	if (check != CastCheck::Ok) {
+		say(castRefusal(c, spell, check));
+		return false;
+	}
+	const PartySpot party = spot(p);
+	if (spell.target == SpellTarget::Monster) {
+		if (monster < 0 && !world_.empty())
+			monster = monsters_.nearestInView(world_, party, p.yawDeg, VIEW_HALF_DEG, CombatTuning::SHOT_RANGE);
+		if (monster < 0 || !monsters_.all[static_cast<size_t>(monster)].alive()) {
+			say(std::format("{}: no monster in view", spell.name));
+			return false;
+		}
+	}
+	const SkillLevel known = schoolSkill(c, spell.school);
+	if (spell.target == SpellTarget::Character && !wholeParty(spell, known.rank) &&
+		(character < 0 || character >= PARTY_SIZE)) {
+		say(std::format("{}: on whom?", spell.name));
+		return false;
+	}
+	c.mana -= spell.mana;
+	recovery_[who] = ready_[who] = spellRecovery(*p.tables, *p.partyTables, c, spell);
+	acted_ = member;
+	actedAt_ = now;
+	sound(FightEvent::Kind::Cast);
+	LOG_INFO("fight", std::format("{} casts {} (mana {} left)", c.name, spell.name, c.mana));
+	switch (spell.effect) {
+	case SpellEffect::Bolt: {
+		const Monster& m = monsters_.all[static_cast<size_t>(monster)];
+		Missile bolt;
+		bolt.x = party.x;
+		bolt.y = party.eye - 0.2f;
+		bolt.z = party.z;
+		const float tx = m.x - bolt.x, ty = m.y + m.row->size * 0.4f - bolt.y, tz = m.z - bolt.z;
+		const float d = std::max(std::sqrt(tx * tx + ty * ty + tz * tz), 0.01f);
+		bolt.dx = tx / d;
+		bolt.dy = ty / d;
+		bolt.dz = tz / d;
+		bolt.left = CombatTuning::SHOT_RANGE * 1.5f;
+		bolt.target = monster;
+		bolt.member = member;
+		bolt.damage = rollAmount(spell, known, 0, rng_);
+		bolt.hits = true;
+		bolt.spell = &spell;
+		missiles_.push_back(bolt);
+		break;
+	}
+	case SpellEffect::Sparks:
+		castSparks(p, member, spell, known);
+		break;
+	case SpellEffect::Tremor:
+		castTremor(p, member, spell, known);
+		break;
+	case SpellEffect::TurnUndead:
+		castTurnUndead(p, member, spell, known);
+		break;
+	default:
+		say(castOnParty(*p.tables, *p.partyTables, *p.party, member, character, spell, p.minutes, rng_).text);
+		break;
+	}
+	return true;
+}
+
+void FightState::castSparks(const FightParty& p, int member, const SpellRow& spell, SkillLevel known) {
+	const PartySpot party = spot(p);
+	const int balls = static_cast<int>(spell.size[static_cast<size_t>(known.rank)].value_or(3.f));
+	const float yaw = p.yawDeg * std::numbers::pi_v<float> / 180.f;
+	for (int i = 0; i < balls; i++) {
+		const float share = balls > 1 ? static_cast<float>(i) / static_cast<float>(balls - 1) - 0.5f : 0.f;
+		const float a = yaw + share * SPARK_FAN_DEG * std::numbers::pi_v<float> / 180.f;
+		Missile spark;
+		spark.x = party.x;
+		spark.y = party.eye - 0.4f;
+		spark.z = party.z;
+		spark.dx = -std::sin(a);
+		spark.dz = -std::cos(a);
+		spark.left = SPARK_RANGE;
+		spark.member = member;
+		spark.damage = rollAmount(spell, known, 0, rng_);
+		spark.hits = true;
+		spark.spell = &spell;
+		spark.bounces = SPARK_BOUNCES;
+		missiles_.push_back(spark);
+	}
+}
+
+void FightState::castTremor(const FightParty& p, int member, const SpellRow& spell, SkillLevel known) {
+	const PartySpot party = spot(p);
+	const float radius = spell.size[static_cast<size_t>(known.rank)].value_or(4.f);
+	const std::string who = p.party->members[static_cast<size_t>(member)].name + "'s " + spell.name;
+	int shaken = 0;
+	for (size_t i = 0; i < monsters_.all.size(); i++) {
+		const Monster& m = monsters_.all[i];
+		if (!m.alive() || m.row->flies || monsters_.distanceTo(party, static_cast<int>(i)) > radius)
+			continue; // the flyers feel nothing
+		shaken++;
+		sound(FightEvent::Kind::SpellHit);
+		strike(p, static_cast<int>(i), who, "shakes", rollAmount(spell, known, 0, rng_), schoolDamage(spell.school));
+	}
+	if (shaken == 0)
+		say(std::format("{}: no monster on the ground within {:.0f} m", who, radius));
+}
+
+void FightState::castTurnUndead(const FightParty& p, int member, const SpellRow& spell, SkillLevel known) {
+	const PartySpot party = spot(p);
+	const std::string who = p.party->members[static_cast<size_t>(member)].name + "'s " + spell.name;
+	const float seconds = static_cast<float>(lengthMinutes(spell, known)) / GAME_MINUTES_PER_REAL_SECOND;
+	const float yaw = p.yawDeg * std::numbers::pi_v<float> / 180.f;
+	const float aheadX = -std::sin(yaw), aheadZ = -std::cos(yaw);
+	const float cosHalf = std::cos(TURN_HALF_DEG * std::numbers::pi_v<float> / 180.f);
+	int turned = 0;
+	for (size_t at = 0; at < monsters_.all.size(); at++) {
+		const auto i = static_cast<int>(at);
+		const Monster& m = monsters_.all[at];
+		if (!m.alive() || !m.row->undead || monsters_.distanceTo(party, i) > CombatTuning::SHOT_RANGE)
+			continue;
+		const float dx = m.x - party.x, dz = m.z - party.z, d = std::max(std::hypot(dx, dz), 0.01f);
+		if ((dx * aheadX + dz * aheadZ) < cosHalf * d ||
+			!world_.clear(party.x, party.eye, party.z, m.x, m.y + m.row->size * 0.5f, m.z))
+			continue; // not in sight
+		if (known.rank == Rank::Normal && m.health < m.row->hp)
+			continue; // normal: only those the party has not hurt yet
+		if (spell.amount[static_cast<size_t>(known.rank)].set) { // master up: it burns them first
+			sound(FightEvent::Kind::SpellHit);
+			strike(p, i, who, "burns", rollAmount(spell, known, 0, rng_), schoolDamage(spell.school));
+			if (!m.alive())
+				continue;
+		}
+		Monster& mm = monsters_.all[at];
+		mm.turned = seconds; // the spell's own damage does not end it: set after
+		mm.state = MonsterState::Flee;
+		turned++;
+	}
+	say(turned > 0 ? std::format("{}: {} undead flee{}", who, turned, turned == 1 ? "s" : "")
+				   : std::format("{}: no undead in sight", who));
+}
+
+bool FightState::flySpell(const FightParty& p, Missile& m, float seconds) {
+	const SpellRow& spell = *m.spell;
+	const std::string who = p.party->members[static_cast<size_t>(m.member)].name + "'s " + spell.name;
+	const bool spark = spell.effect == SpellEffect::Sparks;
+	const float step = std::min(m.left, SPELL_SPEED * seconds);
+	const int steps = std::max(1, static_cast<int>(std::ceil(step / SPELL_STEP)));
+	const float sub = step / static_cast<float>(steps);
+	const auto near = [&](const Monster& o) {
+		return o.alive() && std::hypot(o.x - m.x, o.z - m.z) <= o.radius + HIT_SLACK && m.y >= o.y - HIT_SLACK &&
+			   m.y <= o.y + o.row->size + HIT_SLACK;
+	};
+	for (int k = 0; k < steps; k++) {
+		if (!spark) { // a bolt never misses: it steers to its target as it moves
+			const Monster& t = monsters_.all[static_cast<size_t>(m.target)];
+			if (!t.alive())
+				return false; // it died before: the bolt fades
+			const float tx = t.x - m.x, ty = t.y + t.row->size * 0.4f - m.y, tz = t.z - m.z;
+			const float d = std::max(std::sqrt(tx * tx + ty * ty + tz * tz), 0.01f);
+			m.dx = tx / d;
+			m.dy = ty / d;
+			m.dz = tz / d;
+		}
+		float nx = m.x + m.dx * sub, ny = m.y + m.dy * sub, nz = m.z + m.dz * sub;
+		if (spark && !world_.empty()) // it skims over the floor: a rise does not stop it, a wall does
+			ny = std::max(ny, world_.floorAt(nx, ny + SPARK_LIFT, nz) + SPARK_LIFT);
+		if (blocked(m.x, m.y, m.z, nx, ny, nz)) {
+			if (!spark || m.bounces <= 0) {
+				if (!spark)
+					say(who + " is stopped by something in the way");
+				return false;
+			}
+			m.bounces--; // off the wall: back along the axis that was blocked
+			if (!blocked(m.x, m.y, m.z, m.x - m.dx * sub, ny, m.z + m.dz * sub))
+				m.dx = -m.dx;
+			else if (!blocked(m.x, m.y, m.z, m.x + m.dx * sub, ny, m.z - m.dz * sub))
+				m.dz = -m.dz;
+			else {
+				m.dx = -m.dx;
+				m.dz = -m.dz;
+			}
+			continue;
+		}
+		m.x = nx;
+		m.y = ny;
+		m.z = nz;
+		m.left -= sub;
+		for (size_t i = 0; i < monsters_.all.size(); i++) {
+			if ((!spark && static_cast<int>(i) != m.target) || !near(monsters_.all[i]))
+				continue;
+			sound(FightEvent::Kind::SpellHit);
+			strike(p, static_cast<int>(i), who, "hits", m.damage, schoolDamage(spell.school));
+			return false;
+		}
+		if (m.left <= 0.f)
+			return false;
+	}
+	return true;
 }

@@ -1,0 +1,8 @@
+# Turn Undead (plan magic-normal-spells): a mummy ahead; Gintaras knows Turn Undead, Egle Fire Bolt (Z).
+map test-region
+at 120 166
+face 0
+skill 3 spirit normal
+skill 4 fire normal
+spell 3 turn_undead
+quick 4 fire_bolt

@@ -8,6 +8,7 @@
 #include "../rules/combat.h"
 #include "../rules/inventory.h"
 #include "../rules/knowledge.h"
+#include "../rules/magic.h"
 #include "../rules/monster_info.h"
 #include "../rules/portrait.h"
 #include "../rules/quests.h"
@@ -19,6 +20,7 @@
 #include <cmath>
 #include <format>
 #include <limits>
+#include <numbers>
 #include <print>
 #include <string_view>
 #include <utility>
@@ -59,7 +61,14 @@ void EnterFight(
 }
 
 Exploration::Exploration(const Parts& parts)
-	: p_(parts), character_(parts.tables, parts.partyTables, parts.game, [this](int wanted) { select(wanted); }) {
+	: p_(parts), character_(parts.tables, parts.partyTables, parts.game, [this](int wanted) { select(wanted); }),
+	  spellbook_(
+		  parts.tables,
+		  parts.partyTables,
+		  parts.game,
+		  [this](int wanted) { select(wanted); },
+		  [this](const SpellRow& spell) { pickSpell(spell); }
+	  ) {
 	// The screens over the game, the topmost first: a building's screen, a talk or the travel prompt; the rest screen;
 	// the character's screen (plan inventory-screen); the spellbook.
 	screens_.add(p_.links);
@@ -87,7 +96,14 @@ ScreenContext Exploration::screenContext() const {
 }
 
 FightParty Exploration::fightParty() const {
-	return FightParty{&p_.tables, &p_.partyTables, &p_.game.party, &p_.game.cam.body, p_.game.cam.yawDeg};
+	return FightParty{
+		&p_.tables,
+		&p_.partyTables,
+		&p_.game.party,
+		&p_.game.cam.body,
+		p_.game.cam.yawDeg,
+		p_.game.time.minutes
+	};
 }
 
 PartySpot Exploration::partySpot() const {
@@ -214,18 +230,19 @@ void Exploration::drawMonsterInfo(int w, int h) {
 	if (infoMonster_ >= 0) {
 		const auto i = static_cast<size_t>(infoMonster_);
 		const Monster& m = fight.monsters()[i];
+		// See Life (plan magic-normal-spells): its health left; from expert its states (fleeing, turned).
+		const Buff* seeLife = partyBuff(p_.game.party, SpellEffect::SeeLife);
 		std::vector<std::string> effects;
 		if (!m.alive())
 			effects.emplace_back("Dead");
-		else if (m.state == MonsterState::Flee)
+		else if (seeLife != nullptr && seeLife->rank >= Rank::Expert && m.turned > 0.f)
+			effects.emplace_back("Turned");
+		else if (seeLife != nullptr && seeLife->rank >= Rank::Expert && m.state == MonsterState::Flee)
 			effects.emplace_back("Afraid");
-		infoView_.draw(
-			monsterInfo(*m.row, m.row->name, m.alive() ? m.health : 0, std::move(effects)),
-			[&](float yaw) { return p_.fight.showPortrait(i, yaw); },
-			w,
-			h,
-			now_
-		);
+		MonsterInfo info = monsterInfo(*m.row, m.row->name, m.alive() ? m.health : 0, std::move(effects));
+		if (seeLife == nullptr && m.alive())
+			hideHealth(info);
+		infoView_.draw(info, [&](float yaw) { return p_.fight.showPortrait(i, yaw); }, w, h, now_);
 	} else if (infoWalker_ >= 0 && villager != nullptr) {
 		const auto i = static_cast<size_t>(infoWalker_);
 		infoView_.draw(
@@ -242,6 +259,13 @@ void Exploration::clickView(float mx, float my) {
 	const Camera& cam = p_.game.cam;
 	const ViewRay ray = rayAt(mx, my);
 	const int i = p_.fight.state().pick(ray);
+	if (aim_ && aim_->spell->target == SpellTarget::Monster) { // plan magic-normal-spells: the aimed spell
+		if (i >= 0 && !p_.fight.state().isCorpse(i))
+			aimAt(i, -1);
+		else
+			ui::message(aim_->spell->name + ": click a monster (Escape: no spell)");
+		return;
+	}
 	if (const int walker = p_.villagers.pick(ray); walker >= 0 && i < 0) {
 		const Walker& w = p_.villagers.walker(walker);
 		if (std::hypot(w.x - cam.body.x, w.z - cam.body.z) <=
@@ -273,19 +297,84 @@ void Exploration::attackKey() {
 	p_.fight.attack(fightParty(), p_.game.selected, target, GameClock::now());
 }
 
+// --- Magic (plan magic-normal-spells) ---
+
+bool Exploration::castSpell(int member, const SpellRow& spell, int monster, int character) {
+	if (p_.game.downFor >= 0.f)
+		return false;
+	return p_.fight.cast(fightParty(), member, spell, monster, character, GameClock::now());
+}
+
+void Exploration::pickSpell(const SpellRow& spell) {
+	GameState& g = p_.game;
+	if (g.selected < 0)
+		return;
+	const Character& c = g.party.members[static_cast<size_t>(g.selected)];
+	const CastCheck check = canCast(p_.partyTables, c, spell, p_.fight.state().recovering(g.selected) > 0.f);
+	if (check != CastCheck::Ok) {
+		ui::message(castRefusal(c, spell, check));
+		return;
+	}
+	const Rank rank = schoolSkill(c, spell.school).rank;
+	if (spell.target == SpellTarget::Monster) {
+		aim_ = Aim{&spell, g.selected};
+		ui::message(spell.name + ": click a monster, Q the closest (Escape: no spell)");
+	} else if (spell.target == SpellTarget::Character && !wholeParty(spell, rank)) {
+		aim_ = Aim{&spell, g.selected};
+		ui::message(spell.name + ": on whom? A portrait or 1 to 4 (Escape: no spell)");
+	} else
+		castSpell(g.selected, spell, -1, -1);
+}
+
+void Exploration::aimAt(int monster, int character) {
+	if (!aim_)
+		return;
+	const Aim aim = *aim_;
+	aim_.reset();
+	castSpell(aim.caster, *aim.spell, monster, character);
+}
+
+void Exploration::quickSpell() {
+	GameState& g = p_.game;
+	const FightState& fight = p_.fight.state();
+	// The selected one if it is ready, else the next ready one in party order (as Q): its quick spell.
+	const auto ready = [&](int i) {
+		return i >= 0 && fight.recovering(i) <= 0.f &&
+			   ableToFight(p_.partyTables, g.party.members[static_cast<size_t>(i)]);
+	};
+	int actor = ready(g.selected) ? g.selected : -1;
+	for (int i = 0; i < PARTY_SIZE && actor < 0; i++)
+		if (ready(i))
+			actor = i;
+	if (actor < 0)
+		return;
+	const Character& c = g.party.members[static_cast<size_t>(actor)];
+	const SpellRow* spell = p_.tables.spell(c.quickSpell);
+	if (spell == nullptr) {
+		ui::message(c.name + " has no quick spell: set one in the spellbook (C)");
+		return;
+	}
+	// A character spell on the caster itself; a monster spell at the closest in view.
+	castSpell(actor, *spell, -1, actor);
+}
+
 // The fixed camera mode's click: a portrait selects (the selected one's opens its screen), the bar's buttons, else the
 // view.
 void Exploration::leftClick(const SDL_Event& event) {
 	const auto [x, y] = context_.barPoint(event.button.x, event.button.y);
 	const ui::PartyBarLayout layout = context_.barLayout();
 	ui::releaseInfo();
-	if (const int slot = ui::portraitAt(layout, x, y); slot >= 0 && slot == p_.game.selected)
+	const int portrait = ui::portraitAt(layout, x, y);
+	if (aim_ && aim_->spell->target == SpellTarget::Character && portrait >= 0)
+		aimAt(-1, portrait); // plan magic-normal-spells
+	else if (const int slot = portrait; slot >= 0 && slot == p_.game.selected)
 		character_.open(slot); // the selected one's portrait: its screen
 	else if (slot >= 0)
 		select(slot);
-	else if (layout.spellbook.contains(x, y))
+	else if (layout.spellbook.contains(x, y)) {
+		aim_.reset();
 		spellbook_.open();
-	else if (layout.dial.contains(x, y) && p_.game.downFor < 0.f)
+	} else if (layout.dial.contains(x, y) && p_.game.downFor < 0.f)
 		p_.rest.open(); // the sundial (plan calendar)
 	else if (y > layout.bar.y + layout.bar.h) // the view: a monster, a corpse, else use what is there
 		clickView(event.button.x, event.button.y);
@@ -334,9 +423,21 @@ bool Exploration::handle(const SDL_Event& event) {
 		return true;
 	}
 	const bool exploring = !spellbook_.isOpen() && !character_.isOpen(); // no screen open
+	if (key == SDL_SCANCODE_ESCAPE && aim_) { // plan magic-normal-spells: the aimed spell dropped
+		ui::message(aim_->spell->name + ": not cast");
+		aim_.reset();
+		return true;
+	}
 	if (event.type == SDL_EVENT_QUIT || key == SDL_SCANCODE_ESCAPE)
 		return false; // Escape: no screen open
-	if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_R)
+	const bool aimCharacter = aim_ && aim_->spell->target == SpellTarget::Character;
+	if (aimCharacter && key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4)
+		aimAt(-1, static_cast<int>(key - SDL_SCANCODE_1));
+	else if (exploring && aim_ && !aimCharacter && key == SDL_SCANCODE_Q)
+		aimAt(-1, -1); // the closest in view
+	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_Z)
+		quickSpell(); // plan magic-normal-spells
+	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_R)
 		p_.rest.open(); // plan calendar
 	else if (exploring && (key == SDL_SCANCODE_SPACE || key == SDL_SCANCODE_F))
 		use(); // F talks too (plans village-npcs, village-walkers)
@@ -361,6 +462,7 @@ bool Exploration::handle(const SDL_Event& event) {
 		const bool wasOpen = spellbook_.isOpen();
 		character_.close();
 		spellbook_.close();
+		aim_.reset();
 		if (!wasOpen)
 			spellbook_.open();
 	} else if (key == SDL_SCANCODE_I) {
@@ -466,7 +568,15 @@ void Exploration::updateWorld(float seconds, int now) {
 	enemiesNear_ = p_.fight.state().enemyNear(g.cam.body.x, g.cam.body.z, SAFE_DISTANCE);
 	screens_.update(seconds); // the rest screen's fast clock (plan calendar)
 	if (!still && g.downFor < 0.f)
-		Move(*p_.world, p_.tables, g.cam, p_.sounds, Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
+		Move(
+			*p_.world,
+			p_.tables,
+			g.cam,
+			p_.sounds,
+			Scenario::keyboard(SDL_GetKeyboardState(nullptr)),
+			seconds,
+			partyBuff(g.party, SpellEffect::FeatherFall) != nullptr
+		);
 	if (!still) {
 		g.time.pass(seconds); // a screen holds the clock too (plan time-of-day)
 		const Ground& base = in != nullptr ? static_cast<const Ground&>(*in->ground) : *out->ground;
@@ -504,6 +614,9 @@ void Exploration::updateWorld(float seconds, int now) {
 		loseHealth(g.party.members[static_cast<size_t>(h.member)], h.value);
 	p_.options.hurts.clear();
 	g.selected = keepSelection(p_.partyTables, g.party, g.selected);
+	for (const std::string& id : expireBuffs(g.party, g.time.minutes)) // plan magic-normal-spells
+		if (const SpellRow* spell = p_.tables.spell(id))
+			ui::message(spell->name + " ends");
 	// The worn gear's hit_points and spell_points and attributes: the maxima follow at once (plan
 	// character-stats-page).
 	for (Character& c : g.party.members)
@@ -556,6 +669,32 @@ void Exploration::updateHints() {
 	plantNear_ = plant;
 }
 
+// The party's own lights (plan magic-normal-spells): Torchlight's a little above and ahead of the eye, brighter by
+// its rank, its radius the spell's; a glow round each spell's missile in its school's colour.
+std::vector<SceneLight> Exploration::ownLights() const {
+	const GameState& g = p_.game;
+	std::vector<SceneLight> lights;
+	if (const Buff* torch = partyBuff(g.party, SpellEffect::Light)) {
+		constexpr float STRENGTH[RANKS] = {1.6f, 1.9f, 2.2f, 2.5f};
+		const float k = STRENGTH[static_cast<size_t>(torch->rank)];
+		const float yaw = g.cam.yawDeg * std::numbers::pi_v<float> / 180.f;
+		SceneLight l;
+		l.x = g.cam.body.x - std::sin(yaw) * 0.5f;
+		l.y = g.cam.eye() + 0.3f;
+		l.z = g.cam.body.z - std::cos(yaw) * 0.5f;
+		l.def = {1.f * k, 0.72f * k, 0.42f * k, static_cast<float>(torch->amount), 0.25f, 0.5f};
+		l.seed = 7;
+		lights.push_back(l);
+	}
+	std::uint32_t seed = 11;
+	for (const FightState::Missile& m : p_.fight.state().missiles())
+		if (m.spell != nullptr) {
+			const Rgb c = spellColour(m.spell->school);
+			lights.push_back({m.x, m.y, m.z, {c.r, c.g, c.b, 4.f, 0.4f, 0.f}, seed++});
+		}
+	return lights;
+}
+
 void Exploration::draw(int w, int h) {
 	const GameState& g = p_.game;
 	// A screen takes the window above the party bar: no 3D view behind it (plan full-screen-screens).
@@ -572,6 +711,7 @@ void Exploration::draw(int w, int h) {
 			p_.fight,
 			p_.villagers,
 			dayAt(dayOfYear(g.time.day()), g.time.minuteOfDay(), static_cast<float>(Z_FAR)),
+			ownLights(),
 			w,
 			h
 		);
@@ -581,10 +721,14 @@ void Exploration::draw(int w, int h) {
 	else
 		minimap.follow(outdoors()->region, g.cam.body.x, g.cam.body.z);
 	minimap.monsters.clear();
-	p_.fight.minimapDots(minimap.monsters);
+	minimap.corpses.clear();
+	minimap.peaceful.clear();
+	if (const Buff* sight = partyBuff(g.party, SpellEffect::FarSight)) // plan magic-normal-spells
+		p_.fight.minimapDots(sight->rank, minimap.monsters, minimap.peaceful, minimap.corpses);
 	const FightState& fight = p_.fight.state();
 	PartyHudFrame hud{&p_.partyTables, &g, &minimap};
 	hud.spellbook = spellbook_.isOpen();
+	hud.data = &p_.tables; // the buffs' icons (plan magic-normal-spells)
 	hud.characterScreen = character_.isOpen() || p_.rest.isOpen(); // a screen with its own info boxes
 	for (int i = 0; i < PARTY_SIZE; i++) // plan monster-combat: recovering portraits grey, the acting one flashes
 		hud.recovering[static_cast<size_t>(i)] = fight.recovering(i);

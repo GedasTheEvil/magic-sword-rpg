@@ -83,7 +83,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"resist_physical"}, {"resist_fire"}, {"resist_air"},	{"resist_water"},  {"resist_earth"},
 	{"resist_poison"},	 {"resist_body"}, {"resist_mind"},	{"resist_spirit"}, {"resist_light"},
 	{"resist_dark"},	 {"box"},		  {"temper"},		{"nerve"},		   {"sight"},
-	{"reach"},			 {"gold"},		  {"flies"},		{"wander"},
+	{"reach"},			 {"gold"},		  {"flies"},		{"wander"},		   {"undead"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -115,7 +115,8 @@ constexpr TsvColumn WEAPON[] = {{"skill", true}, {"rank"}, {"damage", true}, {"a
 constexpr TsvColumn MELEE[] = {{"two_handed"}};
 constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill"}, {"rank"}, {"armour"}, {"doll_offset"}};
 constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
-constexpr TsvColumn BOOK[] = {{"text", true}, {"spell"}};
+constexpr TsvColumn BOOK[] = {{"text"}, {"teaches"}}; // one of them (plan magic-normal-spells)
+constexpr TsvColumn RUNE[] = {{"teaches", true}}; // a rune stone (plan magic-normal-spells)
 constexpr TsvColumn POTION[] = {{"effect"}, {"amount"}};
 constexpr TsvColumn REAGENT[] = {{"plant"}}; // plan foraging
 
@@ -140,6 +141,9 @@ std::vector<TsvColumn> itemColumns(ItemKind kind) {
 		break;
 	case ItemKind::Book:
 		add(BOOK);
+		break;
+	case ItemKind::Rune:
+		add(RUNE);
 		break;
 	case ItemKind::Potion:
 		add(POTION);
@@ -386,6 +390,7 @@ const ItemRow* Tables::item(std::string_view id) const { return findRow(items, i
 const EnchantmentRow* Tables::enchantment(std::string_view id) const { return findRow(enchantments, id); }
 const BuildingRow* Tables::building(std::string_view id) const { return findRow(buildings, id); }
 const NpcRow* Tables::npc(std::string_view id) const { return findRow(npcs, id); }
+const SpellRow* Tables::spell(std::string_view id) const { return findRow(spells, id); }
 
 std::vector<const NpcRow*> Tables::peopleIn(std::string_view id) const {
 	std::vector<const NpcRow*> out;
@@ -435,6 +440,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 			r.error("gold", "can be below 0");
 		m.flies = r.flag("flies");
 		m.wander = r.number("wander", 0.f, 200.f, 0.f);
+		m.undead = r.flag("undead");
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));
 	}
@@ -509,9 +515,11 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 		item.value = r.integer("value", 0, 1000000, 0);
 		item.identify = r.integer("identify", 0, MAX_TREASURE_LEVEL, 0);
 		readWorn(r, item);
-		if (kind == ItemKind::Book) {
-			item.text = r.id("text");
-			item.spell = r.id("spell");
+		if (kind == ItemKind::Book || kind == ItemKind::Rune) {
+			item.text = kind == ItemKind::Book ? r.id("text") : std::string{};
+			item.teaches = r.id("teaches");
+			if (kind == ItemKind::Book && item.text.empty() && item.teaches.empty())
+				r.error("text", "a book needs a text or a spell it teaches");
 		}
 		if (kind == ItemKind::Reagent)
 			item.plant = r.id("plant");
@@ -651,6 +659,10 @@ void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors) {
 			errors.add(item.line, "plant: '" + item.plant + "' is not in decor.tsv");
 			continue;
 		}
+		if (!item.teaches.empty() && tables.spell(item.teaches) == nullptr) { // plan magic-normal-spells
+			errors.add(item.line, "teaches: '" + item.teaches + "' is not in spells.tsv");
+			continue;
+		}
 		tables.items.push_back(std::move(item));
 	}
 }
@@ -698,6 +710,7 @@ std::optional<Tables> loadTables(const std::string& dir, std::vector<std::string
 		errors
 	);
 	tables.months = loadFile(dir + "/months.tsv", parseMonths, errors); // plan calendar
+	tables.spells = loadFile(dir + "/spells.tsv", parseSpells, errors); // plan magic-normal-spells, before the items
 	for (int k = 0; k < ITEM_KINDS; k++) {
 		const auto kind = static_cast<ItemKind>(k);
 		const std::string path = dir + "/" + itemFile(kind);
@@ -805,6 +818,10 @@ void checkTableFiles(
 		}
 	}
 	keep(errors, npcs);
+	MapErrors spells(tablesDir + "/spells.tsv"); // plan magic-normal-spells
+	for (const SpellRow& s : tables.spells)
+		needFile(spells, s.line, "icon", mediaDir + "textures/spells/" + s.icon + ".png");
+	keep(errors, spells);
 	for (int k = 0; k < ITEM_KINDS; k++) {
 		MapErrors items(tablesDir + "/" + itemFile(static_cast<ItemKind>(k)));
 		for (const ItemRow& item : tables.items) {

@@ -43,9 +43,12 @@ void updateMaxima(const Tables& tables, const PartyTables& partyTables, Characte
 
 // Armour class, its parts: the worn items' armour values, their `armour` enchantments, the speed's bonus, and each
 // worn piece's armour skill level (light, medium, heavy, shield; MM7's normal rank: +1 a level).
+// With the gear, Stone Skin's too (plan magic-normal-spells).
 struct ArmourClass {
-	int items = 0, enchantments = 0, speed = 0, skills = 0;
-	[[nodiscard]] int total() const { return std::max(0, items + enchantments + speed + skills); } // never below 0
+	int items = 0, enchantments = 0, speed = 0, skills = 0, spells = 0;
+	[[nodiscard]] int total() const {
+		return std::max(0, items + enchantments + speed + skills + spells);
+	} // never below 0
 };
 // With `gear` the current one; without, the base: no enchantment and the base speed's bonus.
 [[nodiscard]] ArmourClass
@@ -55,9 +58,10 @@ armourClass(const Tables& tables, const PartyTables& partyTables, const Characte
 struct Attack {
 	bool possible = false; // false: no bow (the page shows N/A)
 	int weapon = 0, accuracy = 0, skill = 0; // the weapon's attack bonus, the current accuracy's bonus, its skill level
+	int spells = 0; // Bless's (plan magic-normal-spells)
 	int might = 0; // melee only: the current might's bonus on the damage
 	int damageMin = 0, damageMax = 0; // at least 1
-	[[nodiscard]] int bonus() const { return weapon + accuracy + skill; }
+	[[nodiscard]] int bonus() const { return weapon + accuracy + skill + spells; }
 };
 // Melee: the main-hand weapon's (and an off-hand weapon's dice too); the fist (1 to 3) without one.
 [[nodiscard]] Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const Character& c);
@@ -74,7 +78,8 @@ struct Attack {
 
 // --- The Stats page's rows ---
 
-// Every row the page shows, by panel: the attributes; health, mana, armour class; condition; age, level, experience;
+// Every row the page shows, by panel: the attributes; health, mana, armour class; condition, quick spell; age, level,
+// experience;
 // attack, damage, shoot, damage; the resistances.
 enum class StatRow : std::uint8_t {
 	Might,
@@ -87,6 +92,7 @@ enum class StatRow : std::uint8_t {
 	Mana,
 	ArmourClass,
 	Condition,
+	QuickSpell, // plan magic-normal-spells: the spell Z casts
 	Age,
 	Level,
 	Experience,

@@ -118,6 +118,7 @@ struct MonsterRow {
 	Dice gold; // what its corpse gives
 	bool flies = false; // bats: fly at a height, swoop to bite
 	float wander = 0.f; // metres round its place it wanders; 0 stays
+	bool undead = false; // the walking dead (plan magic-normal-spells: Turn Undead)
 	int line = 0;
 };
 
@@ -151,11 +152,11 @@ struct TextureRow {
 
 constexpr int MAX_TREASURE_LEVEL = 6; // MM's treasure levels: the range an enchantment rolls at
 
-enum class ItemKind : std::uint8_t { Melee, Ranged, Armour, Jewellery, Reagent, Potion, Quest, Book, Misc };
-constexpr int ITEM_KINDS = 9;
+enum class ItemKind : std::uint8_t { Melee, Ranged, Armour, Jewellery, Reagent, Potion, Quest, Book, Misc, Rune };
+constexpr int ITEM_KINDS = 10;
 // The files in content/tables/items/, by ItemKind.
 constexpr std::array<const char*, ITEM_KINDS> ITEM_KIND_FILES =
-	{"melee", "ranged", "armour", "jewellery", "reagents", "potions", "quest", "books", "misc"};
+	{"melee", "ranged", "armour", "jewellery", "reagents", "potions", "quest", "books", "misc", "runes"};
 
 // The paper doll's slots (MM7's). A two-handed weapon covers the off hand too; a ring goes in any of RING_SLOTS.
 enum class Slot : std::uint8_t { MainHand, OffHand, Ranged, Head, Body, Cloak, Belt, Hands, Feet, Neck, Ring };
@@ -255,7 +256,7 @@ struct ItemRow {
 	bool twoHanded = false; // melee
 	int armour = 0; // the armour value, armour
 	std::string text; // books: the text id (letters, notes, books)
-	std::string spell; // books: the spell a spell book teaches
+	std::string teaches; // books and rune stones: the spell (spells.tsv) it teaches (plan magic-normal-spells)
 	PotionEffect potion = PotionEffect::None; // potions: what drinking it does...
 	int potionAmount = 0; // ...by how much (heal: health)
 	std::string plant; // reagents (plan foraging): the decor row a `forage` line draws where it grows; empty: none
@@ -364,6 +365,78 @@ struct MonthRow {
 	int line = 0;
 };
 
+// --- Spells (plan magic-normal-spells, design.md Magic) ---
+
+// Whom a spell is cast on: one monster (aimed as an attack), the whole party, one character (a portrait's click), or
+// none (it works round the party: Sparks, Tremor, Turn Undead).
+enum class SpellTarget : std::uint8_t { Monster, Party, Character, None };
+constexpr std::array<const char*, 4> SPELL_TARGET_NAMES = {"monster", "party", "character", "none"};
+// What a spell does; its numbers by the caster's rank are the row's (src/rules/magic.h reads them).
+enum class SpellEffect : std::uint8_t {
+	Light, // a light round the party (Torchlight): size the radius, metres
+	Resist, // the school's resistance up: amount per level
+	Bolt, // a missile that never misses: amount the damage
+	FarSight, // monsters on the minimap; the rank shows more
+	FeatherFall, // no fall damage
+	Sparks, // a fan of balls bouncing off walls: amount each ball's damage, size the balls
+	MaxHealth, // maximum health up (Life Water): amount
+	StoneSkin, // armour class up: amount
+	Tremor, // every monster on the ground near: amount the damage, size the radius
+	SeeLife, // a monster's health (and from expert its states) on its info screen
+	Bless, // attack up: amount
+	TurnUndead, // the undead in sight flee; amount the damage (master up)
+	CureFear, // cures afraid; with a length it guards against fear
+	MaxMana, // maximum mana up (Strong Mind): amount
+	Heal, // health back: amount (its percent of the maximum too)
+	CureWeak // cures weak set in less than size minutes per level ago (no size: always)
+};
+constexpr std::array<const char*, 16> SPELL_EFFECT_NAMES = {
+	"light",
+	"resist",
+	"bolt",
+	"far_sight",
+	"feather_fall",
+	"sparks",
+	"max_health",
+	"stone_skin",
+	"tremor",
+	"see_life",
+	"bless",
+	"turn_undead",
+	"cure_fear",
+	"max_mana",
+	"heal",
+	"cure_weak"
+};
+// A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
+// target's maximum health. `set` false: the spell has none at that rank.
+struct SpellAmount {
+	bool set = false;
+	Dice base, perLevel;
+	int percent = 0;
+};
+// A spell's length at one rank, game minutes: minutes + perLevel per skill level. `set` false: it does not last.
+struct SpellLength {
+	bool set = false;
+	int minutes = 0, perLevel = 0;
+};
+struct SpellRow {
+	std::string id, name;
+	Skill school = Skill::Fire; // a magic skill (skills.tsv's group magic)
+	Rank rank = Rank::Normal; // the school's rank the spell needs
+	int mana = 0;
+	std::array<float, RANKS> recovery{}; // seconds the caster waits after it, by the caster's rank
+	SpellTarget target = SpellTarget::None;
+	std::optional<Rank> partyFrom; // a character spell that takes the whole party from this rank up
+	SpellEffect effect = SpellEffect::Light;
+	std::array<SpellAmount, RANKS> amount{}; // by the caster's rank
+	std::array<std::optional<float>, RANKS> size{}; // radius, balls, minutes: by effect
+	std::array<SpellLength, RANKS> length{};
+	std::string text; // what it does, a sentence (its info box)
+	std::string icon; // media/textures/spells/<icon>.png; default: the id
+	int line = 0;
+};
+
 // --- The tables ---
 
 struct Tables {
@@ -375,6 +448,7 @@ struct Tables {
 	std::vector<BuildingRow> buildings;
 	std::vector<NpcRow> npcs;
 	std::vector<MonthRow> months; // the year's twelve, in order (plan calendar)
+	std::vector<SpellRow> spells; // plan magic-normal-spells
 
 	[[nodiscard]] const MonsterRow* monster(std::string_view id) const;
 	[[nodiscard]] const DecorRow* decorRow(std::string_view id) const;
@@ -383,6 +457,7 @@ struct Tables {
 	[[nodiscard]] const EnchantmentRow* enchantment(std::string_view id) const;
 	[[nodiscard]] const BuildingRow* building(std::string_view id) const;
 	[[nodiscard]] const NpcRow* npc(std::string_view id) const;
+	[[nodiscard]] const SpellRow* spell(std::string_view id) const;
 	// The people inside building `id`, in the table's order.
 	[[nodiscard]] std::vector<const NpcRow*> peopleIn(std::string_view id) const;
 };
@@ -400,6 +475,13 @@ std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingR
 
 // The months: twelve rows, January first (their ids `january` to `december`, in order).
 std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors);
+// The spells (plan magic-normal-spells): a magic school, a rank, the per-rank cells (four values apart by spaces, one
+// value for every rank, `-` none at a rank): amount `BASE:PER_LEVEL[:PERCENT]` (dice), size a number, length
+// `MINUTES:PER_LEVEL`. src/world/spell_table.cpp.
+std::vector<SpellRow> parseSpells(std::string_view text, MapErrors& errors);
+// A spell's cell of one rank's amount, size or length (`4:1d3`, `6`, `60:5`); none: not one.
+std::optional<SpellAmount> parseSpellAmount(std::string_view text);
+std::optional<SpellLength> parseSpellLength(std::string_view text);
 
 // Adds one kind's items to `tables`; an id another file already has is an error (one id space over the kinds). A
 // reagent's plant not in `tables.decor` is an error on its row (plan foraging).

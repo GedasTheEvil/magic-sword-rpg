@@ -13,6 +13,7 @@
 #include "terrain_view.h"
 #include "../render/animated_model.h"
 #include "../render/fire.h"
+#include "../render/lighting.h"
 #include "../render/textures.h"
 #include "../rules/character.h"
 #include "../rules/forage.h"
@@ -85,6 +86,13 @@ struct Scene {
 };
 
 // The 3D frame: the sky or the map's lights, the shadows, the map, its models, monsters, villagers, water and flames.
+// A light of the party's own (plan magic-normal-spells): Torchlight's round the party, a spell's missile's.
+struct SceneLight {
+	float x = 0.f, y = 0.f, z = 0.f;
+	Lighting::LightDef def{};
+	std::uint32_t seed = 0;
+};
+// `lights`: the party's own, added first (the first is the one the nearest lights gather round).
 void DrawScene(
 	World& world,
 	const Camera& cam,
@@ -93,6 +101,7 @@ void DrawScene(
 	Fight& fight,
 	Villagers& villagers,
 	const Daylight& day,
+	const std::vector<SceneLight>& lights,
 	int width,
 	int height
 );

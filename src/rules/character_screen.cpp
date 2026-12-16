@@ -1,4 +1,5 @@
 #include "character_screen.h"
+#include "magic.h"
 #include "quests.h"
 #include "awards.h"
 #include "../world/png_grid.h"
@@ -109,7 +110,7 @@ namespace {
 constexpr std::array<std::pair<StatRow, StatRow>, STAT_PANELS> PANEL_ROWS = {{
 	{StatRow::Might, StatRow::Speed},
 	{StatRow::Health, StatRow::ArmourClass},
-	{StatRow::Condition, StatRow::Condition},
+	{StatRow::Condition, StatRow::QuickSpell},
 	{StatRow::Age, StatRow::Experience},
 	{StatRow::Attack, StatRow::ShootDamage},
 	{StatRow::Fire, StatRow::Body},
@@ -577,6 +578,13 @@ std::string drop(
 			if (d.drank)
 				return d.text;
 			refused = std::move(d.text);
+			break;
+		}
+		if (!item->teaches.empty()) { // read: its spell learned, the book or stone used up (plan magic-normal-spells)
+			Learn l = learnSpell(tables, partyTables, c, *item);
+			if (l.learned)
+				return l.text;
+			refused = std::move(l.text);
 			break;
 		}
 		const EquipCheck check = canEquip(tables, c, *item, target.position);

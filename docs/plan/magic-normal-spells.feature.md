@@ -1,6 +1,6 @@
 # Magic: casting and the normal-rank spells of the elemental and self schools
 
-Status: draft 2026-12-15, size L, needs first: [monster-resistances](solved/monster-resistances.feature.md). Needs first: [monster-info](solved/monster-info.feature.md).
+Status: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-15, size L, needs first: [monster-resistances](solved/monster-resistances.feature.md). Needs first: [monster-info](solved/monster-info.feature.md).
 
 ## Idea
 
@@ -126,7 +126,7 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 
 ## Play-test
 
-* `tests/play/magic-normal-spells.txt`: a party with fire, air, spirit, body and mind skills and enough mana, near rats.
-* Open the spellbook (C), cast a fire bolt at a rat: the missile flies, mana drops, the rat burns.
-* Hurt a character, cast Heal on its portrait: health goes up, not past its maximum.
-* Set a quick spell, press its key: it casts at the closest monster.
+* `bin/game --play tests/play/magic-normal-spells.txt`: rats ahead. Press 4, then Z: Egle's Fire Bolt flies, her mana drops, a rat burns.
+* C, pick a school tab, click a spell: monster spells aim (click a rat, or Q), character spells ask for a portrait; Stone Skin, Bless show icons and change the stats; Torchlight lights the ground round the party (clearest at night).
+* Drop Ruta's Water Jet book and Egle's Tremor rune stone on their dolls: learned, used up.
+* `bin/game --play tests/play/magic-normal-spells.undead.txt`: Gintaras's Turn Undead (C, the spell): the mummy flees.

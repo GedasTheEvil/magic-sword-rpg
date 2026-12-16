@@ -111,6 +111,7 @@ std::string unknownName(const ItemRow& row) {
 	case ItemKind::Quest:
 	case ItemKind::Book:
 	case ItemKind::Misc:
+	case ItemKind::Rune:
 		break;
 	}
 	return "Unknown " + type;

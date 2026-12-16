@@ -89,6 +89,8 @@ struct Monster {
 	float goalX = 0.f, goalZ = 0.f; // where it walks: a wander's goal, home
 	float flyHeight = 0.f; // a flyer: its feet over the ground
 	float hurt = 0.f; // seconds left of the hurt flash
+	float turned =
+		0.f; // seconds left of Turn Undead (plan magic-normal-spells): it flees and bites no one; a hit ends it
 	std::vector<PlanPoint> path; // the cells' middles to the goal, the next last
 	float pathAge = 0.f;
 

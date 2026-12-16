@@ -1,0 +1,15 @@
+# Turn Undead (plan magic-normal-spells): Gintaras casts it from the book, the mummy ahead turns and flees.
+map test-region
+at 120 166
+face 0
+skill 3 spirit normal
+spell 3 turn_undead
+wait 1
+key 3
+key C
+wait 1
+click 42 23
+wait 1
+expect mana 3 == 14
+wait 3s
+shot fled

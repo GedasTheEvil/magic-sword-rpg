@@ -36,6 +36,9 @@ constexpr FireStyle OIL_LAMP =
 // Draws one fire at (x, y, z) in the current modelview's space. Call after the opaque scene, inside Lighting's
 // begin..end (for its haze): the sprites test depth but do not write it. fade 0..1 dims it (1: full).
 void draw(const FireStyle& style, float x, float y, float z, std::uint32_t seed, float fade = 1.f);
+// A glowing ball at (x, y, z) (plan magic-normal-spells: a spell's missile), `size` metres across, in a colour,
+// flickering by `seed`; as draw, after the opaque scene.
+void glow(float x, float y, float z, float size, float r, float g, float b, std::uint32_t seed);
 } // namespace Fire
 
 #endif

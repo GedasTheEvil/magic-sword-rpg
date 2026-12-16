@@ -404,6 +404,8 @@ int main(int argc, char* argv[]) {
 	game.time.setClock(o.startMinute.value_or(!o.shotPath.empty() || Scenario::running() ? FAIR_MINUTE : START_MINUTE));
 	if (o.startDate) // plan calendar: the script's date, the clock's hour kept
 		game.time.passDays(gameDayOf(*o.startDate) - 1);
+	for (Character& c : game.party.members) // the start's conditions set in now (plan magic-normal-spells)
+		c.conditionSince.fill(game.time.minutes);
 	auto exploration = std::make_unique<Exploration>(Exploration::Parts{
 		window,
 		tables,

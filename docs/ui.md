@@ -44,6 +44,11 @@ dark oak panels framed in iron with rivets, dark stained wood fields with light 
 
 The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; the spellbook screen
 (`ui::SPELLBOOK_PAGE`) a 160 x 100 one, above the bar.
+The spellbook (plan magic-normal-spells; `rules/spellbook_page.*` its layout, `game/spellbook_view.*`): the caster's
+name as the title, a tab per school known down the left (red: the one shown), a row per spell (its icon from
+`media/textures/spells/`, name, mana, a Z tile red on the quick spell), a hint line at the bottom; a right button held
+on a row shows the spell's info box. The buffs' icons (the spells' icons) sit at the view's top left (the party's) and
+along a portrait's top (a character's).
 **The party bar is never covered** (user 2026-12-15): no screen, box, tile or text reaches over it or its message
 line; only the main menu and the party's creation hide it. On the 160 x 100 canvas every part stays above
 `ui::SCREEN_BOTTOM` (unit tests: links_test, ui_layout_test).

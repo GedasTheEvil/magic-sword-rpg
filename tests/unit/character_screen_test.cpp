@@ -579,10 +579,11 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 	Party other = defaultParty(bad);
 	errors.clear();
 	giveStartingItems(tables, bad, "t", MEDIA_DIR, other, errors);
-	REQUIRE(errors.size() == 2);
+	REQUIRE(errors.size() == 4); // and no room for Gintaras's first spells (plan magic-normal-spells)
 	CHECK(errors[0].starts_with("t/party_default.tsv:"));
 	CHECK(errors[0].find("items: no item 'no_such_thing'") != std::string::npos);
 	CHECK(errors[1].find("items: no room for 'spear' in Gintaras's grid") != std::string::npos);
+	CHECK(errors[2].find("(the first spell) in Gintaras's grid") != std::string::npos);
 
 	MapErrors parsed("p.tsv");
 	const std::vector<CreationChoice> rows = parseDefaultParty(

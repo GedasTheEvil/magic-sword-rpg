@@ -1,5 +1,6 @@
 #include "character.h"
 #include "knowledge.h"
+#include "magic.h"
 
 #include <algorithm>
 #include <format>
@@ -69,6 +70,50 @@ void updateHealthConditions(Character& c) {
 void loseHealth(Character& c, int amount) {
 	c.health -= std::max(amount, 0);
 	updateHealthConditions(c);
+}
+
+// --- Buffs (plan magic-normal-spells) ---
+
+int buffAmount(const Character& c, SpellEffect effect, Skill school) {
+	int total = 0;
+	for (const Buff& b : c.buffs)
+		if (b.effect == effect && (effect != SpellEffect::Resist || b.school == school))
+			total += b.amount;
+	return total;
+}
+
+const Buff* partyBuff(const Party& party, SpellEffect effect) {
+	const auto it = std::ranges::find(party.buffs, effect, &Buff::effect);
+	return it == party.buffs.end() ? nullptr : &*it;
+}
+
+void addBuff(std::vector<Buff>& to, Buff buff) {
+	if (const auto it = std::ranges::find(to, buff.spell, &Buff::spell); it != to.end())
+		*it = std::move(buff);
+	else
+		to.push_back(std::move(buff));
+}
+
+std::vector<std::string> expireBuffs(Party& party, double now) {
+	std::vector<std::string> ended;
+	const auto end = [&](std::vector<Buff>& buffs) {
+		for (const Buff& b : buffs)
+			if (b.until <= now && !std::ranges::contains(ended, b.spell))
+				ended.push_back(b.spell);
+		std::erase_if(buffs, [&](const Buff& b) { return b.until <= now; });
+	};
+	end(party.buffs);
+	for (Character& c : party.members)
+		end(c.buffs);
+	return ended;
+}
+
+bool setCondition(Character& c, Condition condition, double now) {
+	if (condition == Condition::Afraid && std::ranges::contains(c.buffs, SpellEffect::CureFear, &Buff::effect))
+		return false; // Steady Mind's guard (master up)
+	c.conditions.set(static_cast<size_t>(condition));
+	c.conditionSince[static_cast<size_t>(condition)] = now;
+	return true;
 }
 
 // --- Selection ---
@@ -239,6 +284,24 @@ void giveStartingItems(
 			const std::optional<std::pair<int, int>> at = grid.freeCell(cells);
 			if (!at || !grid.place(*item, at->first, at->second, cells))
 				fileErrors.add(choice.line, "items: no room for '" + text + "' in " + choice.name + "'s grid");
+		}
+	}
+	// A caster's first spell (plan magic-normal-spells): per magic school it knows, the rune stone (else the book)
+	// of the school's cheapest normal spell, to read from the grid.
+	for (size_t i = 0; i < party.members.size(); i++) {
+		Character& c = party.members[i];
+		for (const Skill school : knownSchools(partyTables, c)) {
+			const SpellRow* spell = firstSpell(tables, school);
+			const ItemRow* row = spell != nullptr ? teacherOf(tables, spell->id) : nullptr;
+			if (row == nullptr)
+				continue; // no spell of the school yet (light, dark)
+			const ItemCells cells = itemCellsOf(*row, mediaDir);
+			const std::optional<std::pair<int, int>> at = c.inventory.freeCell(cells);
+			if (!at || !c.inventory.place(Item{row->id}, at->first, at->second, cells))
+				fileErrors.add(
+					i < partyTables.defaultParty.size() ? partyTables.defaultParty[i].line : 0,
+					"no room for the " + row->name + " (the first spell) in " + c.name + "'s grid"
+				);
 		}
 	}
 	errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());

@@ -204,3 +204,177 @@ TEST_CASE("monster-resistances: a monster half resistant to physical damage, the
 	CHECK(says(f.fight.takeEvents(), "(50 % resisted)"));
 	CHECK(f.fight.monsters()[0].health < 1000);
 }
+
+// --- Magic (plan magic-normal-spells) ---
+
+namespace {
+
+const SpellRow& spellRow(const Tables& tables, std::string_view id) {
+	const SpellRow* s = tables.spell(id);
+	REQUIRE(s != nullptr);
+	return *s;
+}
+
+// The fight run on for `seconds`.
+void run(Field& f, float seconds) {
+	const OutdoorGround ground(f.region);
+	const ObstacleGround on(ground, f.decor);
+	for (float t = 0.f; t < seconds; t += 1.f / 60.f)
+		f.fight.update(on, f.who(), 1.f / 60.f);
+}
+
+} // namespace
+
+TEST_CASE("magic-normal-spells: a fire bolt spends the mana, recovers, flies and burns the rat for its rolled damage") {
+	Field f;
+	f.tables.monsters[0].hp = 100;
+	f.tables.monsters[0].resist[static_cast<size_t>(DamageType::Fire)] = 50;
+	f.enter("field");
+	Character& egle = f.party.members[3];
+	egle.spells = {"fire_bolt"};
+	egle.skills[static_cast<size_t>(Skill::Fire)] = {6, Rank::Normal}; // 4 + 6: 10, half resisted
+	const int mana = egle.mana;
+	REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, "fire_bolt"), -1, -1, 99));
+	CHECK(egle.mana == mana - 4);
+	CHECK(f.fight.recovering(3) == doctest::Approx(1.f));
+	CHECK(f.fight.acted() == 3);
+	REQUIRE(f.fight.missiles().size() == 1);
+	CHECK(f.fight.missiles()[0].spell != nullptr);
+	CHECK(has(f.fight.takeEvents(), FightEvent::Kind::Cast));
+	run(f, 0.5f);
+	CHECK(f.fight.missiles().empty());
+	CHECK(f.fight.monsters()[0].health == 95);
+	const std::vector<FightEvent> events = f.fight.takeEvents();
+	CHECK(has(events, FightEvent::Kind::SpellHit));
+	CHECK(says(events, "Egle's Fire Bolt hits Rat for 5 (50 % resisted)"));
+}
+
+TEST_CASE("magic-normal-spells: a cast refused spends nothing: unknown, too little mana, recovering, no monster") {
+	Field f;
+	f.enter("field");
+	Character& egle = f.party.members[3];
+	const SpellRow& bolt = spellRow(f.tables, "fire_bolt");
+	CHECK_FALSE(f.fight.cast(f.who(), 3, bolt, -1, -1, 0));
+	CHECK(says(f.fight.takeEvents(), "Egle does not know Fire Bolt"));
+	egle.spells = {"fire_bolt", "first_aid"};
+	egle.mana = 3;
+	CHECK_FALSE(f.fight.cast(f.who(), 3, bolt, -1, -1, 0));
+	CHECK(egle.mana == 3);
+	CHECK(says(f.fight.takeEvents(), "too little mana"));
+	egle.mana = 20;
+	REQUIRE(f.fight.cast(f.who(), 3, bolt, -1, -1, 0));
+	CHECK_FALSE(f.fight.cast(f.who(), 3, bolt, -1, -1, 0)); // recovering
+	CHECK(egle.mana == 16);
+	(void)f.fight.takeEvents();
+	Field away; // looking south: the rat behind
+	away.enter("field");
+	away.party.members[3].spells = {"fire_bolt"};
+	away.party.members[3].skills[static_cast<size_t>(Skill::Fire)] = {1, Rank::Normal};
+	FightParty back = away.who();
+	back.yawDeg = 180.f;
+	CHECK_FALSE(away.fight.cast(back, 3, bolt, -1, -1, 0));
+	CHECK(says(away.fight.takeEvents(), "Fire Bolt: no monster in view"));
+	CHECK(away.party.members[3].mana == away.party.members[3].manaMax);
+	// A character spell needs its target.
+	CHECK_FALSE(f.fight.cast(f.who(), 1, spellRow(f.tables, "first_aid"), -1, -1, 0));
+}
+
+TEST_CASE("magic-normal-spells: a bolt stops at a tree in the way") {
+	Field f;
+	f.tables.monsters[0].hp = 100;
+	Obstacle tree;
+	tree.box = {0.3f, 0.3f, 0.f, 0.f, 5.f};
+	tree.x = 64.f;
+	tree.z = 63.2f; // between the party and the rat
+	f.decor.push_back(tree);
+	f.enter("field");
+	f.party.members[3].spells = {"fire_bolt"};
+	REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, "fire_bolt"), 0, -1, 0));
+	run(f, 0.5f);
+	CHECK(f.fight.monsters()[0].health == 100);
+	CHECK(says(f.fight.takeEvents(), "is stopped by something in the way"));
+}
+
+TEST_CASE("magic-normal-spells: sparks fly in a fan, the middle one strikes the rat in front") {
+	Field f;
+	f.tables.monsters[0].hp = 100;
+	f.tables.monsters[0].size = 2.f;
+	f.enter("field");
+	Character& egle = f.party.members[3];
+	egle.spells = {"sparks"};
+	egle.skills[static_cast<size_t>(Skill::Air)] = {3, Rank::Normal}; // a ball: 2 + 3
+	REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, "sparks"), -1, -1, 0));
+	CHECK(f.fight.missiles().size() == 3); // normal: 3 balls
+	run(f, 1.5f);
+	CHECK(f.fight.monsters()[0].health <= 95);
+	CHECK(says(f.fight.takeEvents(), "Egle's Sparks hits Rat for 5"));
+}
+
+TEST_CASE("magic-normal-spells: tremor shakes the monsters on the ground near, a flyer feels nothing") {
+	Field f;
+	f.tables.monsters[0].hp = 100;
+	f.enter("field");
+	Character& egle = f.party.members[3];
+	egle.spells = {"tremor"};
+	egle.skills[static_cast<size_t>(Skill::Earth)] = {2, Rank::Normal}; // 2 + 2
+	REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, "tremor"), -1, -1, 0));
+	CHECK(f.fight.monsters()[0].health == 96);
+
+	Field bats;
+	bats.tables.monsters[0].flies = true;
+	bats.tables.monsters[0].hp = 100;
+	bats.enter("field");
+	bats.party.members[3].spells = {"tremor"};
+	bats.party.members[3].skills[static_cast<size_t>(Skill::Earth)] = {2, Rank::Normal};
+	REQUIRE(bats.fight.cast(bats.who(), 3, spellRow(bats.tables, "tremor"), -1, -1, 0));
+	CHECK(bats.fight.monsters()[0].health == 100);
+	CHECK(says(bats.fight.takeEvents(), "no monster on the ground"));
+}
+
+TEST_CASE("magic-normal-spells: turn undead: the unhurt undead in sight flee for the spirit length; a hit ends it") {
+	Field f;
+	f.tables.monsters[0].undead = true;
+	f.tables.monsters[0].hp = 100;
+	f.tables.monsters[0].temper = Temper::Hostile;
+	f.enter("field");
+	Character& g = f.party.members[2];
+	g.spells = {"turn_undead"};
+	REQUIRE(f.fight.cast(f.who(), 2, spellRow(f.tables, "turn_undead"), -1, -1, 0));
+	const Monster& m = f.fight.monsters()[0];
+	CHECK(m.turned == doctest::Approx(65.f)); // 1 hour + 5 minutes a level, game minutes as seconds
+	CHECK(m.state == MonsterState::Flee);
+	CHECK(says(f.fight.takeEvents(), "1 undead flees"));
+	run(f, 3.f);
+	CHECK(f.party.members[0].health == f.party.members[0].healthMax); // it bit no one
+	f.party.members[3].spells = {"fire_bolt"}; // a hit ends it
+	f.party.members[3].skills[static_cast<size_t>(Skill::Fire)] = {1, Rank::Normal};
+	REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, "fire_bolt"), 0, -1, 0));
+	run(f, 1.f);
+	REQUIRE(m.health < 100);
+	CHECK(m.turned == 0.f);
+
+	Field hurt; // at normal rank a hurt one does not turn
+	hurt.tables.monsters[0].undead = true;
+	hurt.tables.monsters[0].hp = 100;
+	hurt.enter("field");
+	int who = 0;
+	while (hurt.fight.monsters()[0].health == 100)
+		hurt.fight.attack(hurt.who(), who, 0, 0), hurt.fight.update(OutdoorGround(hurt.region), hurt.who(), 2.f);
+	hurt.party.members[2].spells = {"turn_undead"};
+	REQUIRE(hurt.fight.cast(hurt.who(), 2, spellRow(hurt.tables, "turn_undead"), -1, -1, 0));
+	CHECK(hurt.fight.monsters()[0].turned == 0.f);
+	CHECK(says(hurt.fight.takeEvents(), "no undead in sight"));
+}
+
+TEST_CASE("magic-normal-spells: a party spell through the fight: Torchlight's buff from the party's clock") {
+	Field f;
+	f.enter("field");
+	f.party.members[3].spells = {"torchlight"};
+	FightParty p = f.who();
+	p.minutes = 500.0;
+	REQUIRE(f.fight.cast(p, 3, spellRow(f.tables, "torchlight"), -1, -1, 0));
+	const Buff* light = partyBuff(f.party, SpellEffect::Light);
+	REQUIRE(light != nullptr);
+	CHECK(light->until == doctest::Approx(560.0));
+	CHECK(says(f.fight.takeEvents(), "Egle casts Torchlight"));
+}

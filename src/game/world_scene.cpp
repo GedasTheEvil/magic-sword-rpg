@@ -138,7 +138,12 @@ void addFlameLights(const std::vector<Flame>& flames) {
 
 // The day's light (plan outdoor-lighting): the sun, the sky's ambient, the haze into the horizon; the flames' lights.
 // Lighting::commit is the caller's, after the shadows' casters.
-void lightOutdoors(const Daylight& day, const std::vector<Flame>& flames) {
+void addOwnLights(const std::vector<SceneLight>& lights) {
+	for (const SceneLight& l : lights)
+		Lighting::add(l.x, l.y, l.z, l.def, l.seed);
+}
+
+void lightOutdoors(const Daylight& day, const std::vector<Flame>& flames, const std::vector<SceneLight>& own) {
 	Lighting::Atmosphere air;
 	for (size_t i = 0; i < 3; i++) {
 		air.ambient[i] = day.ambient[i];
@@ -150,16 +155,24 @@ void lightOutdoors(const Daylight& day, const std::vector<Flame>& flames) {
 	air.fogStart = day.fogStart;
 	Lighting::setAtmosphere(air);
 	Lighting::begin();
+	addOwnLights(own);
 	addFlameLights(flames);
 }
 
 // The map's ambient, its lights and its flames', the nearest to the eye first (Lighting keeps MAX_LIGHTS of them).
 // Lighting::commit is the caller's, after the shadows' casters.
-void lightIndoors(const IndoorMap& map, const std::vector<Flame>& flames, const Body& body, float eye) {
+void lightIndoors(
+	const IndoorMap& map,
+	const std::vector<Flame>& flames,
+	const std::vector<SceneLight>& own,
+	const Body& body,
+	float eye
+) {
 	Lighting::Atmosphere air;
 	air.ambient[0] = air.ambient[1] = air.ambient[2] = map.ambient;
 	Lighting::setAtmosphere(air);
 	Lighting::begin();
+	addOwnLights(own);
 	struct Source {
 		float x, y, z;
 		Lighting::LightDef def;
@@ -219,6 +232,7 @@ void DrawScene(
 	Fight& fight,
 	Villagers& villagers,
 	const Daylight& day,
+	const std::vector<SceneLight>& lights,
 	int width,
 	int height
 ) {
@@ -240,13 +254,13 @@ void DrawScene(
 
 	auto* outdoors = std::get_if<Outdoors>(&world);
 	if (auto* indoors = std::get_if<Indoors>(&world)) {
-		lightIndoors(indoors->map, flames, cam.body, eye);
+		lightIndoors(indoors->map, flames, lights, cam.body, eye);
 		CaptureCasters(standing, fight, villagers, nullptr, cam.body);
 		Lighting::commit();
 		indoors->view->draw();
 	} else if (outdoors != nullptr) {
 		Sky::draw(day, cam.body.x, eye, cam.body.z);
-		lightOutdoors(day, flames);
+		lightOutdoors(day, flames, lights);
 		CaptureCasters(standing, fight, villagers, outdoors->view.get(), cam.body);
 		Lighting::commit();
 		outdoors->view->draw();
@@ -277,6 +291,7 @@ void DrawScene(
 		outdoors->view->drawWater();
 	for (const Flame& f : flames) // after everything opaque: the sprites do not write depth
 		Fire::draw(fireOf(f.kind), f.x, f.y, f.z, f.seed);
+	fight.drawSpells(); // plan magic-normal-spells
 	Lighting::end();
 }
 

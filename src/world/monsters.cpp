@@ -368,8 +368,10 @@ bool Monsters::hit(const MonsterGround& world, int i, int damage) {
 	if (!m.alive())
 		return false;
 	m.health -= std::max(damage, 0);
-	if (damage > 0)
+	if (damage > 0) {
 		m.hurt = HURT_SECONDS;
+		m.turned = 0.f; // a hit ends Turn Undead on it (plan magic-normal-spells)
+	}
 	if (m.health <= 0) {
 		kill(i);
 	} else
@@ -447,6 +449,12 @@ void Monsters::think(
 	const float toParty = distanceTo(party, i);
 	const bool seen = sees(world, i, party.x, party.eye, party.z);
 	const bool calm = m.state == MonsterState::Idle || m.state == MonsterState::Wander || m.state == MonsterState::Home;
+	if (m.turned > 0.f) { // Turn Undead (plan magic-normal-spells): it flees while the party is in sight, never bites
+		if (m.state == MonsterState::Chase || m.state == MonsterState::Attack)
+			m.state = MonsterState::Flee;
+		if (calm)
+			return;
+	}
 	if (calm) {
 		const bool territorial = row.temper == Temper::Territorial && toParty <= row.reach * 2.f;
 		if ((m.hostile && seen) || territorial) {
@@ -519,6 +527,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 		Monster& m = all[at];
 		const int i = static_cast<int>(at);
 		m.hurt = std::max(0.f, m.hurt - seconds);
+		m.turned = std::max(0.f, m.turned - seconds);
 		const float ground0 = world.floorAt(m.x, m.y, m.z);
 		if (!m.alive()) {
 			m.timer = std::max(0.f, m.timer - seconds);

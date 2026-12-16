@@ -179,12 +179,13 @@ says "Ooze is immune to physical damage"). The party's blows and shots are physi
 
 **Recovery** (MM's): after an action a character waits its weapon's `recovery` (a weapon column; unarmed a default)
 less the speed bonus, at least 30 % of it; no armour penalty. Its portrait greys while it recovers. A monster's comes
-from its `speed`. Magic later plugs in as an action with its recovery (open question 1).
+from its `speed`. A spell is an action with its own recovery ([Magic](#magic)).
 
 **Attacking:** Q attacks the closest monster in view; a click on a monster attacks that one (in free look the one under
 the crosshair). The next ready character acts, in party order; a click on a portrait picks who acts next. In reach it
 melees; out of reach it shoots with its ranged slot (a visible missile that can miss, about 30 m, no ammo, MM's), or
-does nothing without a ranged weapon. Monster ranged attacks and magic: their own later plans.
+does nothing without a ranged weapon. Z casts the selected (or next ready) character's quick spell ([Magic](#magic)).
+Monster ranged attacks and magic: their own later plans.
 
 **Monsters' temper** (`temper` column): `peaceful` never starts a fight; attacking one turns every monster of its kind
 that sees it (within its sight) hostile (common rats). `territorial` attacks once the party comes within its reach (it
@@ -216,7 +217,7 @@ floating numbers, no health bars over the monsters. **Monster info** (plan
 [monster-info](plan/solved/monster-info.feature.md), MM8's): the right button held on a monster, a corpse or a
 villager shows its info box over the view until let go (the game runs on; elsewhere on the view the right button
 still looks around): its name, its health bar, its model live in a dark square turning slowly, its effects (Dead,
-Afraid), its numbers (hit points now / max, armour class, attack, damage, spell) and its resistances. Every value
+Afraid), its numbers (hit points now / max, armour class, attack, damage, spell) and its resistances. Health and states need See Life ([Magic](#magic)); the rest
 shows for now; the Identify Monster skill will hide what the party does not know (plan
 [identify-monster](plan/identify-monster.feature.draft.opus.md)). The hurt face on damage; monster sounds from
 dungeon-crawl's.
@@ -233,6 +234,50 @@ monsters yet. Debug keys: K kills the nearest monster, F5 brings the map's back.
 order they recover, a character's turn waits for the player, a step is an action; a banner shows it. It ends on Enter
 or when no living monster is within about 20 m.
 
+## Magic
+
+The normal-rank spells of the elemental (fire, air, water, earth) and self (spirit, mind, body) schools (plan
+[magic-normal-spells](plan/magic-normal-spells.feature.md); open question 1). One row per spell in
+`content/tables/spells.tsv`: school, rank, mana, recovery, target and the per-rank amount, size and length. Names and
+effects are our own.
+
+| School | Spells |
+|---|---|
+| Fire | Torchlight (a light round the party), Fire Resistance, Fire Bolt |
+| Air | Far Sight (monsters on the minimap), Feather Fall, Sparks (bouncing balls in a fan) |
+| Water | Water Resistance, Water Jet, Life Water (maximum health up) |
+| Earth | Stone Skin (armour class), Tremor (hurts the monsters on the ground near) |
+| Spirit | See Life (the monsters' health and states in their info), Bless (attack), Turn Undead |
+| Mind | Steady Mind (guards against fear), Mind Blast, Strong Mind (maximum mana up) |
+| Body | First Aid, Cure Weakness (a recent one), Heal |
+
+**Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`, fire, air, water, earth and First Aid)
+dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
+is used up. Each school a class starts with brings its first spell's book or stone in the grid. Reading (letters, rune
+lore) is not checked yet (plan letters-runes).
+
+**Casting:** C opens the spellbook (a tab per school, a row per spell with its mana; right button: its info; Z on a
+row: the quick spell). A click casts: a monster spell aims (a click on a monster, Q the closest, Escape cancels), a
+character spell asks whom (a portrait or 1 to 4), the others cast at once. Z casts the selected character's quick
+spell (the next ready one's when it recovers): at the closest monster, on the caster for a character spell. A spell
+costs its mana and its caster waits its recovery (less the speed bonus, as a blow). Bolts fly as glowing balls in the
+school's colour, light round them; a wall, a tree or a building stops them. Damage is the school's type, resisted by
+the monster's resistance.
+
+**Buffs:** a spell that lasts is a buff with an end time in game minutes, on the party (Torchlight, Far Sight,
+Feather Fall) or on characters (the resistances on each, Stone Skin, Bless, Life Water, ...). The party's show as
+icons at the view's top left, a character's along its portrait's top; a hover tells the minutes left. A cast again
+renews, never stacks. The message line says when one ends.
+
+**As built** (plan magic-normal-spells, the implementer's choices, open to change):
+* Without See Life a monster's info hides its health ("? / max", an empty bar) and, below expert, its states.
+* The minimap shows monsters only under Far Sight: every living one as a red dot; the corpses (their loot) from
+  expert; the peaceful ones in yellow from master.
+* Torchlight's radius by rank: 15, 20, 25, 30 m. Feather Fall softens the landing (no fall damage exists yet).
+* Turn Undead (the `undead` column of monsters.tsv): the undead in sight within 30 m flee for its length; at normal
+  only the unhurt; any hit ends it.
+* Steady Mind refuses a new fear while it lasts (nothing frightens yet).
+
 ## Movement
 
 Smooth, as MM6-8: a free position and facing, slopes, no grid, indoors and outdoors alike. Footsteps sound by the
@@ -243,7 +288,7 @@ pitch, the mouse is a pointer: click a portrait for the inventory, click the wor
 
 Keys (plan first-person-movement; changed by plan [key-rebind](plan/solved/key-rebind.feature.md), the user
 2026-12-14): W S or up and down walk, left and right turn, A D strafe, Shift runs, X jumps, Page Up and Page Down look,
-End looks ahead, Tab switches the camera mode, Space (or F) uses a door, talks to a walker or takes an item (plan map-links; in the fixed mode a
+End looks ahead, Tab switches the camera mode, Z casts the quick spell, C opens the spellbook, Space (or F) uses a door, talks to a walker or takes an item (plan map-links; in the fixed mode a
 click on the view too), Q attacks, Enter switches the turn mode ([Combat](#combat)); F does what Space does (plans village-npcs,
 village-walkers: "F at the door"), E is free. Walking 4 m
 a second, running 7; a jump takes off at most at walking speed, so the longest is 3 m (The body).
@@ -583,8 +628,9 @@ night (the party's, windows, fires): a later plan.
    expert spell, the user 2026-12-15).
    Mind, spirit and body from expert rank up (Cure Poison aside) come only from the Christian books. Grandmaster ranks and Light / Dark follow the
    party's path ([The path](#party)). Magic starts with the normal-rank spells of the elemental and self schools
-   (the user, 2026-12-15; plan [magic-normal-spells](plan/magic-normal-spells.feature.draft.opus.md)); Light and Dark come
-   late in the game and are not refined yet.
+   (the user, 2026-12-15; plan [magic-normal-spells](plan/magic-normal-spells.feature.md)); Light and Dark come
+   late in the game and are not refined yet. The first spells: [Magic](#magic) (each magic school a class starts with brings its cheapest
+   normal spell's rune stone, or book where no stone teaches it).
 2. Time: how food is found or bought beyond the tavern; the seasons' look (snow, bare trees).
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
 4. Alchemy: the mixing rules.

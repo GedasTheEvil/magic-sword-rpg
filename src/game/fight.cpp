@@ -1,6 +1,8 @@
 #include "fight.h"
 #include "../render/gl/matrix_stack.h"
+#include "../render/fire.h"
 #include "../render/lighting.h"
+#include "../rules/magic.h"
 #include "../render/ui_draw.h"
 #include <algorithm>
 #include <cmath>
@@ -54,6 +56,8 @@ Fight::Fight(FightState& state, bool sound) : state_(state), sound_(sound) {
 	release_.Load(MEDIA_DIR "sounds/items/bow_release.wav");
 	arrowHit_.Load(MEDIA_DIR "sounds/items/arrow_hit.wav");
 	coins_.Load(MEDIA_DIR "sounds/items/amulet.wav");
+	cast_.Load(MEDIA_DIR "sounds/items/sceptre_raise.wav"); // plan magic-normal-spells
+	spellHit_.Load(MEDIA_DIR "sounds/items/power_hit.wav");
 }
 
 Fight::~Fight() = default;
@@ -113,6 +117,12 @@ bool Fight::attack(const FightParty& p, int& selected, int target, int now) {
 	return acted;
 }
 
+bool Fight::cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now) {
+	const bool cast = state_.cast(p, member, spell, monster, character, now);
+	play();
+	return cast;
+}
+
 void Fight::loot(const FightParty& p, int i) {
 	state_.loot(p, i);
 	play();
@@ -144,6 +154,12 @@ void Fight::play() {
 			break;
 		case FightEvent::Kind::Coins:
 			coins_.Play(0.6f);
+			break;
+		case FightEvent::Kind::Cast:
+			cast_.Play(0.7f);
+			break;
+		case FightEvent::Kind::SpellHit:
+			spellHit_.Play(0.7f);
 			break;
 		case FightEvent::Kind::Bite:
 			if (look != nullptr)
@@ -248,6 +264,8 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
 	if (!arrow_)
 		return;
 	for (const FightState::Missile& m : state_.missiles()) {
+		if (m.spell != nullptr)
+			continue; // drawSpells
 		gMv.push();
 		gMv.translate(m.x, m.y, m.z);
 		gMv.rotate(degrees(std::atan2(m.dx, m.dz)), 0.f, 1.f, 0.f);
@@ -259,8 +277,28 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
 	}
 }
 
-void Fight::minimapDots(std::vector<ui::Point>& out) const {
-	for (const Monster& m : state_.monsters())
+void Fight::drawSpells() const {
+	std::uint32_t seed = 1;
+	for (const FightState::Missile& m : state_.missiles()) {
+		if (m.spell == nullptr)
+			continue;
+		const Rgb c = spellColour(m.spell->school);
+		const float size = m.spell->effect == SpellEffect::Sparks ? 0.35f : 0.6f;
+		Fire::glow(m.x, m.y, m.z, size, c.r, c.g, c.b, seed++);
+	}
+}
+
+void Fight::minimapDots(
+	Rank rank,
+	std::vector<ui::Point>& monsters,
+	std::vector<ui::Point>& peaceful,
+	std::vector<ui::Point>& corpses
+) const {
+	for (size_t i = 0; i < state_.monsters().size(); i++) {
+		const Monster& m = state_.monsters()[i];
 		if (m.alive())
-			out.push_back({m.x, m.z});
+			(rank >= Rank::Master && !m.hostile ? peaceful : monsters).push_back({m.x, m.z});
+		else if (rank >= Rank::Expert && !state_.gone(i) && m.corpse())
+			corpses.push_back({m.x, m.z});
+	}
 }

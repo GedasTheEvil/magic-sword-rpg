@@ -28,6 +28,8 @@ enum class Cmd : std::uint8_t {
 	Wear,
 	Skill,
 	Condition,
+	Spell,
+	Quick,
 	Points,
 	Award,
 	Know,

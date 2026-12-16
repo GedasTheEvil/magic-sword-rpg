@@ -1,0 +1,360 @@
+// Magic's rules without the game (plan magic-normal-spells, src/rules/magic.h, src/world/spell_table.cpp): the spells
+// table, learning from a book or a rune stone, whether a cast is allowed, the numbers by skill level and rank, the
+// spells on the party (buffs that last and end, heals capped at the maximum, the cures), the first spells of a new
+// caster. The spells on monsters: fight_state_test.cpp.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
+#include "../../src/rules/character.h"
+#include "../../src/rules/character_stats.h"
+#include "../../src/rules/magic.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/world/tables.h"
+#include <algorithm>
+#include <string>
+#include <vector>
+
+namespace {
+
+struct Shipped {
+	Tables tables;
+	PartyTables party;
+};
+
+const Shipped& shipped() {
+	static const Shipped s = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		Shipped out{*loadTables(TABLES_DIR, errors), *loadPartyTables(TABLES_DIR, errors)};
+		REQUIRE(errors.empty());
+		return out;
+	}();
+	return s;
+}
+
+const SpellRow& spell(std::string_view id) {
+	const SpellRow* s = shipped().tables.spell(id);
+	REQUIRE_MESSAGE(s != nullptr, std::string(id));
+	return *s;
+}
+
+// The default party; Egle (3) a witch with fire and air, Gintaras (2) spirit and mind, Ruta (1) body.
+Party party() {
+	Party p = defaultParty(shipped().party);
+	for (Character& c : p.members)
+		updateMaxima(shipped().tables, shipped().party, c);
+	return p;
+}
+
+constexpr double NOW = 600.0; // game minutes: day 1, 10:00
+
+} // namespace
+
+TEST_CASE("spells table: the per-rank cells, the school and the target checked") {
+	const std::optional<SpellAmount> a = parseSpellAmount("8:1d3+1:20");
+	REQUIRE(a);
+	CHECK(a->base == Dice{0, 0, 8});
+	CHECK(a->perLevel == Dice{1, 3, 1});
+	CHECK(a->percent == 20);
+	CHECK_FALSE(parseSpellAmount("-")->set);
+	CHECK_FALSE(parseSpellAmount("x:1"));
+	CHECK_FALSE(parseSpellAmount("1:2:3:4"));
+	const std::optional<SpellLength> l = parseSpellLength("60:5");
+	REQUIRE(l);
+	CHECK(l->minutes == 60);
+	CHECK(l->perLevel == 5);
+	CHECK_FALSE(parseSpellLength("60"));
+	CHECK_FALSE(parseSpellLength("0:0"));
+
+	MapErrors errors("s.tsv");
+	const std::vector<SpellRow> rows = parseSpells(
+		"id\tname\tschool\tmana\trecovery\ttarget\tparty_from\teffect\tamount\ttext\n"
+		"a\tA\tsword\t1\t2\tmonster\t\tbolt\t4:1\tx\n" // not a school
+		"b\tB\tfire\t1\t2 2\tmonster\t\tbolt\t4:1\tx\n" // two recoveries
+		"c\tC\tfire\t1\t2\tmonster\texpert\tbolt\t4:1\tx\n" // party_from on a monster spell
+		"d\tD\tair\t1\t2 2 2 0.5\tcharacter\texpert\tstone_skin\t0:1 0:1 0:2 0:3\tx\n",
+		errors
+	);
+	CHECK(errors.all().size() == 3);
+	REQUIRE(rows.size() == 1);
+	CHECK(rows[0].id == "d");
+	CHECK(rows[0].recovery[3] == doctest::Approx(0.5f));
+	CHECK(rows[0].partyFrom == Rank::Expert);
+	CHECK(rows[0].amount[2].perLevel == Dice{0, 0, 2});
+	CHECK(rows[0].icon == "d");
+}
+
+TEST_CASE("the shipped spells: the normal rank of seven schools, each with a book; rune stones for the elements") {
+	const Tables& t = shipped().tables;
+	CHECK(t.spells.size() == 20);
+	CHECK(std::ranges::all_of(t.spells, [](const SpellRow& s) { return s.rank == Rank::Normal; }));
+	// A new caster's first spell: the school's cheapest (plan magic-normal-spells, the user's list).
+	const std::vector<std::pair<Skill, const char*>> first = {
+		{Skill::Fire, "torchlight"},
+		{Skill::Air, "far_sight"},
+		{Skill::Water, "water_resistance"},
+		{Skill::Earth, "stone_skin"},
+		{Skill::Spirit, "see_life"},
+		{Skill::Mind, "steady_mind"},
+		{Skill::Body, "first_aid"},
+	};
+	for (const auto& [school, id] : first) {
+		const SpellRow* s = firstSpell(t, school);
+		REQUIRE(s != nullptr);
+		CHECK(s->id == id);
+	}
+	CHECK(firstSpell(t, Skill::Light) == nullptr);
+	// The Baltic rune stones teach the elements and First Aid; mind and spirit only the books (design.md).
+	CHECK(teacherOf(t, "torchlight")->kind == ItemKind::Rune);
+	CHECK(teacherOf(t, "first_aid")->kind == ItemKind::Rune);
+	CHECK(teacherOf(t, "see_life")->kind == ItemKind::Book);
+	CHECK(teacherOf(t, "steady_mind")->kind == ItemKind::Book);
+	for (const SpellRow& s : t.spells)
+		CHECK_MESSAGE(teacherOf(t, s.id) != nullptr, s.id);
+	CHECK(schoolDamage(Skill::Fire) == DamageType::Fire);
+	CHECK(schoolDamage(Skill::Mind) == DamageType::Mind);
+}
+
+TEST_CASE("a new caster starts with its schools' first spells to read") {
+	Party p = defaultParty(shipped().party);
+	std::vector<std::string> errors;
+	giveStartingItems(shipped().tables, shipped().party, TABLES_DIR, MEDIA_DIR, p, errors);
+	CHECK(errors.empty());
+	const auto carries = [&](int member, const char* id) {
+		return std::ranges::any_of(p.members[static_cast<size_t>(member)].inventory.items(), [&](const PlacedItem& i) {
+			return i.item.id == id;
+		});
+	};
+	CHECK(carries(3, "rune_torchlight")); // Egle: fire and air
+	CHECK(carries(3, "rune_far_sight"));
+	CHECK(carries(2, "book_see_life")); // Gintaras: spirit and mind, books only
+	CHECK(carries(2, "book_steady_mind"));
+	CHECK(carries(1, "rune_first_aid")); // Ruta: body
+	CHECK_FALSE(std::ranges::any_of(p.members[0].inventory.items(), [](const PlacedItem& i) {
+		return !shipped().tables.item(i.item.id)->teaches.empty();
+	})); // Darius casts nothing
+}
+
+TEST_CASE("learning: the school at the spell's rank, once; the book used up") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Character& egle = p.members[3];
+	const ItemRow& bolt = *t.item("rune_fire_bolt");
+	const ItemRow& bless = *t.item("book_bless");
+	CHECK(canLearn(t, egle, bless) == SpellLearnCheck::NoSkill);
+	const Learn no = learnSpell(t, pt, egle, bless);
+	CHECK_FALSE(no.learned);
+	CHECK(no.text == "Bless needs the Spirit magic skill");
+	const Learn yes = learnSpell(t, pt, egle, bolt);
+	CHECK(yes.learned);
+	CHECK(yes.text == "Egle learns Fire Bolt");
+	CHECK(knowsSpell(egle, "fire_bolt"));
+	CHECK(canLearn(t, egle, bolt) == SpellLearnCheck::Known);
+	SpellRow expertBolt = spell("fire_bolt");
+	expertBolt.rank = Rank::Expert;
+	Tables t2 = t;
+	*std::ranges::find(t2.spells, "fire_bolt", &SpellRow::id) = expertBolt;
+	Character fresh = p.members[3];
+	fresh.spells.clear();
+	CHECK(canLearn(t2, fresh, bolt) == SpellLearnCheck::RankTooLow);
+	CHECK(canLearn(t, p.members[3], *t.item("sword")) == SpellLearnCheck::NotASpell);
+}
+
+TEST_CASE("casting: known, able, ready, the mana") {
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Character& egle = p.members[3];
+	const SpellRow& bolt = spell("fire_bolt");
+	CHECK(canCast(pt, egle, bolt, false) == CastCheck::NotKnown);
+	egle.spells.push_back("fire_bolt");
+	CHECK(canCast(pt, egle, bolt, false) == CastCheck::Ok);
+	CHECK(canCast(pt, egle, bolt, true) == CastCheck::Recovering);
+	egle.mana = 3;
+	CHECK(canCast(pt, egle, bolt, false) == CastCheck::Mana);
+	CHECK(castRefusal(egle, bolt, CastCheck::Mana) == "Egle has too little mana for Fire Bolt (3 of 4)");
+	egle.mana = 20;
+	loseHealth(egle, 100);
+	CHECK(canCast(pt, egle, bolt, false) == CastCheck::CannotAct);
+}
+
+TEST_CASE("the numbers: rolled once per level, by the caster's rank") {
+	Rng rng(3);
+	const SpellRow& bolt = spell("fire_bolt");
+	CHECK(rollAmount(bolt, {3, Rank::Normal}, 0, rng) == 7); // 4 + 1 a level
+	for (int i = 0; i < 50; i++) {
+		const int expert = rollAmount(bolt, {5, Rank::Expert}, 0, rng); // 6 + 1d3 a level
+		CHECK(expert >= 11);
+		CHECK(expert <= 21);
+		const int master = rollAmount(bolt, {7, Rank::Master}, 0, rng); // 8 + 1d3+1 a level
+		CHECK(master >= 8 + 14);
+		CHECK(master <= 8 + 28);
+	}
+	CHECK(amountRange(bolt.amount[1], 5) == std::pair{11, 21});
+	const SpellRow& heal = spell("heal");
+	CHECK(rollAmount(heal, {10, Rank::Grandmaster}, 100, rng) == 20 + 15 + 40); // 20 % of 100 + 15 + 4 a level
+	CHECK(lengthMinutes(spell("bless"), {4, Rank::Expert}) == doctest::Approx(60.0 + 4 * 15));
+	CHECK(lengthMinutes(spell("see_life"), {2, Rank::Grandmaster}) == doctest::Approx(1440.0 + 120));
+	CHECK(lengthMinutes(spell("fire_bolt"), {4, Rank::Expert}) == 0.0);
+	CHECK(bolt.recovery[3] == doctest::Approx(bolt.recovery[0] / 4.f)); // grandmaster: 4 times faster
+	CHECK_FALSE(wholeParty(spell("stone_skin"), Rank::Normal));
+	CHECK(wholeParty(spell("stone_skin"), Rank::Expert));
+	CHECK(wholeParty(spell("fire_resistance"), Rank::Normal));
+}
+
+TEST_CASE("buffs on the party: they add, last their length and end; a cast again renews") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	Character& egle = p.members[3];
+	egle.skills[static_cast<size_t>(Skill::Earth)] = {3, Rank::Normal};
+	const int fire = currentResistance(t, p.members[0], Resistance::Fire);
+	// Stone Skin at normal: one character, +1 a level, an hour a level.
+	const PartyCast skin = castOnParty(t, pt, p, 3, 0, spell("stone_skin"), NOW, rng);
+	CHECK(skin.worked);
+	CHECK(skin.text == "Egle casts Stone Skin on Darius: +3 for 3 hours");
+	CHECK(armourClass(t, pt, p.members[0]).spells == 3);
+	CHECK(armourClass(t, pt, p.members[1]).spells == 0);
+	CHECK(p.members[1].buffs.empty());
+	// Fire Resistance: every character, +1 a level at normal.
+	egle.skills[static_cast<size_t>(Skill::Fire)] = {2, Rank::Normal};
+	CHECK(castOnParty(t, pt, p, 3, -1, spell("fire_resistance"), NOW, rng).worked);
+	for (const Character& c : p.members)
+		CHECK(buffAmount(c, SpellEffect::Resist, Skill::Fire) == 2);
+	CHECK(currentResistance(t, p.members[0], Resistance::Fire) == fire + 2);
+	CHECK(buffAmount(p.members[0], SpellEffect::Resist, Skill::Water) == 0);
+	// Renewed, not stacked.
+	CHECK(castOnParty(t, pt, p, 3, 0, spell("stone_skin"), NOW + 60, rng).worked);
+	CHECK(armourClass(t, pt, p.members[0]).spells == 3);
+	CHECK(p.members[0].buffs.size() == 2);
+	// Torchlight, Far Sight: the party's.
+	CHECK(castOnParty(t, pt, p, 3, -1, spell("torchlight"), NOW, rng).worked);
+	REQUIRE(partyBuff(p, SpellEffect::Light) != nullptr);
+	CHECK(partyBuff(p, SpellEffect::Light)->amount == 15); // the radius at normal
+	// They end at their time: the fire resistance and the light after 2 hours, the renewed skin after 4.
+	CHECK(expireBuffs(p, NOW + 119).empty());
+	const std::vector<std::string> ended = expireBuffs(p, NOW + 120);
+	CHECK(ended == std::vector<std::string>{"torchlight", "fire_resistance"});
+	CHECK(partyBuff(p, SpellEffect::Light) == nullptr);
+	CHECK(armourClass(t, pt, p.members[0]).spells == 3);
+	CHECK(expireBuffs(p, NOW + 240) == std::vector<std::string>{"stone_skin"});
+	CHECK(armourClass(t, pt, p.members[0]).spells == 0);
+}
+
+TEST_CASE("Life Water: maximum health up, health itself not; at its end health above the maximum drops") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	Character& ruta = p.members[1];
+	ruta.skills[static_cast<size_t>(Skill::Water)] = {5, Rank::Expert};
+	const int max = p.members[0].healthMax, health = p.members[0].health;
+	CHECK(castOnParty(t, pt, p, 1, 2, spell("life_water"), NOW, rng).worked); // expert: the whole party
+	for (Character& c : p.members)
+		updateMaxima(t, pt, c);
+	CHECK(p.members[0].healthMax == max + 5);
+	CHECK(p.members[0].health == health);
+	p.members[0].health = max + 5;
+	expireBuffs(p, NOW + 300);
+	updateMaxima(t, pt, p.members[0]);
+	CHECK(p.members[0].healthMax == max);
+	CHECK(p.members[0].health == max);
+}
+
+TEST_CASE("Bless adds to the attack; Strong Mind to the maximum mana") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	p.members[2].skills[static_cast<size_t>(Skill::Spirit)] = {2, Rank::Normal};
+	const int attack = meleeAttack(t, pt, p.members[0]).bonus();
+	CHECK(castOnParty(t, pt, p, 2, 0, spell("bless"), NOW, rng).worked);
+	CHECK(meleeAttack(t, pt, p.members[0]).bonus() == attack + 3); // 1 + 1 a level
+	const int mana = p.members[3].manaMax;
+	p.members[2].skills[static_cast<size_t>(Skill::Mind)] = {2, Rank::Normal};
+	CHECK(castOnParty(t, pt, p, 2, 3, spell("strong_mind"), NOW, rng).worked);
+	updateMaxima(t, pt, p.members[3]);
+	CHECK(p.members[3].manaMax == mana + 2);
+}
+
+TEST_CASE("heals: never past the maximum, not on the dead; the unconscious wake") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	Character& darius = p.members[0];
+	darius.health = darius.healthMax - 2;
+	const PartyCast healed = castOnParty(t, pt, p, 1, 0, spell("heal"), NOW, rng);
+	CHECK(healed.worked);
+	CHECK(healed.text == "Ruta heals Darius for 2");
+	CHECK(darius.health == darius.healthMax);
+	loseHealth(darius, darius.healthMax); // unconscious at 0
+	CHECK(darius.conditions.test(static_cast<size_t>(Condition::Unconscious)));
+	for (int i = 0; i < 20; i++) {
+		darius.health = 0;
+		CHECK(castOnParty(t, pt, p, 1, 0, spell("first_aid"), NOW, rng).worked);
+		CHECK(darius.health >= 4); // 4 to 12 at normal, whatever the level
+		CHECK(darius.health <= 12);
+	}
+	updateHealthConditions(darius);
+	CHECK_FALSE(darius.conditions.test(static_cast<size_t>(Condition::Unconscious)));
+	loseHealth(darius, 200);
+	CHECK(darius.conditions.test(static_cast<size_t>(Condition::Dead)));
+	const PartyCast dead = castOnParty(t, pt, p, 1, 0, spell("heal"), NOW, rng);
+	CHECK_FALSE(dead.worked);
+	CHECK(darius.health < 0);
+}
+
+TEST_CASE("Cure Weakness: only a weakness younger than its limit; Steady Mind cures and from master guards") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	Character& darius = p.members[0];
+	p.members[1].skills[static_cast<size_t>(Skill::Body)] = {2, Rank::Normal}; // 15 minutes a level: 30
+	CHECK_FALSE(castOnParty(t, pt, p, 1, 0, spell("cure_weakness"), NOW, rng).worked); // not weak
+	setCondition(darius, Condition::Weak, NOW);
+	const PartyCast old = castOnParty(t, pt, p, 1, 0, spell("cure_weakness"), NOW + 31, rng);
+	CHECK_FALSE(old.worked);
+	CHECK(old.text == "Cure Weakness: Darius's weakness is too old (at most 30 minutes)");
+	CHECK(darius.conditions.test(static_cast<size_t>(Condition::Weak)));
+	CHECK(castOnParty(t, pt, p, 1, 0, spell("cure_weakness"), NOW + 30, rng).worked);
+	CHECK_FALSE(darius.conditions.test(static_cast<size_t>(Condition::Weak)));
+	setCondition(darius, Condition::Weak, 0.0);
+	p.members[1].skills[static_cast<size_t>(Skill::Body)] = {10, Rank::Grandmaster}; // no limit
+	CHECK(castOnParty(t, pt, p, 1, 0, spell("cure_weakness"), NOW * 100, rng).worked);
+
+	Character& gintaras = p.members[2];
+	setCondition(darius, Condition::Afraid, NOW);
+	setCondition(p.members[3], Condition::Afraid, NOW);
+	CHECK(castOnParty(t, pt, p, 2, 0, spell("steady_mind"), NOW, rng).worked); // normal: one character
+	CHECK_FALSE(darius.conditions.test(static_cast<size_t>(Condition::Afraid)));
+	CHECK(p.members[3].conditions.test(static_cast<size_t>(Condition::Afraid)));
+	CHECK(setCondition(darius, Condition::Afraid, NOW)); // no guard at normal
+	gintaras.skills[static_cast<size_t>(Skill::Mind)] = {7, Rank::Master};
+	CHECK(castOnParty(t, pt, p, 2, -1, spell("steady_mind"), NOW, rng).worked); // the whole party, a guard
+	CHECK_FALSE(p.members[3].conditions.test(static_cast<size_t>(Condition::Afraid)));
+	CHECK_FALSE(setCondition(darius, Condition::Afraid, NOW + 1));
+	expireBuffs(p, NOW + 60 + 7 * 30);
+	CHECK(setCondition(darius, Condition::Afraid, NOW + 300));
+}
+
+TEST_CASE("the spellbook's schools and spells; the quick spell on the Stats page") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Character& gintaras = p.members[2];
+	CHECK(knownSchools(pt, gintaras) == std::vector<Skill>{Skill::Spirit, Skill::Mind});
+	CHECK(knownSchools(pt, p.members[0]).empty());
+	gintaras.spells = {"bless", "mind_blast", "see_life"};
+	const std::vector<const SpellRow*> spirit = knownSpells(t, gintaras, Skill::Spirit);
+	REQUIRE(spirit.size() == 2);
+	CHECK(spirit[0]->id == "see_life"); // the table's order
+	CHECK(spirit[1]->id == "bless");
+	CHECK(statLine(t, pt, gintaras, StatRow::QuickSpell).value == "None");
+	gintaras.quickSpell = "mind_blast";
+	CHECK(statLine(t, pt, gintaras, StatRow::QuickSpell).value == "Mind Blast");
+	const std::string info = spellInfo(pt, gintaras, spell("mind_blast"));
+	CHECK(info.find("Mana 4, 5 damage") != std::string::npos);
+	CHECK(info.find("At Mind magic 1 (Normal)") != std::string::npos);
+}

@@ -1,0 +1,28 @@
+# Normal spells (plan magic-normal-spells): rats ahead. Egle: fire, air, earth (Fire Bolt her quick spell, Z); Ruta: body,
+# water; Gintaras: spirit, mind. A Water Jet book and a Tremor rune stone to learn by dropping them on the doll.
+map test-region
+at 150 262
+face 321
+skill 4 fire normal
+skill 4 earth normal
+skill 2 water normal
+skill 3 spirit normal
+quick 4 fire_bolt
+spell 4 torchlight
+spell 4 fire_resistance
+spell 4 far_sight
+spell 4 feather_fall
+spell 4 sparks
+spell 4 stone_skin
+spell 2 first_aid
+spell 2 cure_weakness
+spell 2 heal
+spell 2 water_resistance
+spell 2 life_water
+spell 3 see_life
+spell 3 bless
+spell 3 steady_mind
+spell 3 mind_blast
+spell 3 strong_mind
+give 2 book_water_jet
+give 4 rune_tremor

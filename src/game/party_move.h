@@ -20,6 +20,15 @@ struct MoveSounds {
 
 void LoadMoveSounds(MoveSounds& sounds);
 // One update of the party: the keys, the body's move, the eye after a step, the sounds.
-void Move(const World& world, const Tables& tables, Camera& cam, MoveSounds& sounds, const bool* keys, float seconds);
+// `featherFall`: Feather Fall holds (plan magic-normal-spells): a fall that would hurt lands softly.
+void Move(
+	const World& world,
+	const Tables& tables,
+	Camera& cam,
+	MoveSounds& sounds,
+	const bool* keys,
+	float seconds,
+	bool featherFall = false
+);
 
 #endif

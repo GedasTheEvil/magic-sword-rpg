@@ -115,6 +115,41 @@ int simulate(const FireStyle& style, std::uint32_t seed, std::array<Particle, MA
 
 } // namespace
 
+void Fire::glow(float x, float y, float z, float size, float r, float g, float b, std::uint32_t seed) {
+	ensureSprite();
+	gBatch.style.fog = Lighting::emissiveFog();
+	const float* m = gMv.top().data();
+	const float rl = std::sqrt(m[0] * m[0] + m[4] * m[4] + m[8] * m[8]);
+	const float ul = std::sqrt(m[1] * m[1] + m[5] * m[5] + m[9] * m[9]);
+	const float rx = m[0] / rl, ry = m[4] / rl, rz = m[8] / rl;
+	const float ux = m[1] / ul, uy = m[5] / ul, uz = m[9] / ul;
+	const auto t = static_cast<float>(GameClock::now());
+	glBindTexture(GL_TEXTURE_2D, gSprite);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthMask(GL_FALSE);
+	gBatch.begin(Primitive::Quads);
+	// A wide soft halo in the colour, a small white-hot core over it.
+	const float flicker = 0.85f + 0.15f * std::sin(t * 0.03f + static_cast<float>(mix(seed) & 0xffU));
+	const float layers[2][4] = {{size * flicker, r, g, b}, {size * 0.4f, 1.f, 1.f, 1.f}};
+	for (const auto& l : layers) {
+		const float h = l[0] / 2.f;
+		gBatch.colour(l[1], l[2], l[3], 0.f); // additive
+		gBatch.texCoord(0, 0);
+		gBatch.vertex(x - (rx + ux) * h, y - (ry + uy) * h, z - (rz + uz) * h);
+		gBatch.texCoord(1, 0);
+		gBatch.vertex(x + (rx - ux) * h, y + (ry - uy) * h, z + (rz - uz) * h);
+		gBatch.texCoord(1, 1);
+		gBatch.vertex(x + (rx + ux) * h, y + (ry + uy) * h, z + (rz + uz) * h);
+		gBatch.texCoord(0, 1);
+		gBatch.vertex(x - (rx - ux) * h, y - (ry - uy) * h, z - (rz - uz) * h);
+	}
+	gBatch.end();
+	glDepthMask(GL_TRUE);
+	glDisable(GL_BLEND);
+	Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
+}
+
 void Fire::draw(const FireStyle& style, float x, float y, float z, std::uint32_t seed, float fade) {
 	std::array<Particle, MAX_PARTICLES> parts{};
 	const int n = simulate(style, seed, parts);

@@ -61,7 +61,15 @@ void LoadMoveSounds(MoveSounds& sounds) {
 }
 
 // One update of the party: the keys, the body's move, the eye after a step, the sounds.
-void Move(const World& world, const Tables& tables, Camera& cam, MoveSounds& sounds, const bool* keys, float seconds) {
+void Move(
+	const World& world,
+	const Tables& tables,
+	Camera& cam,
+	MoveSounds& sounds,
+	const bool* keys,
+	float seconds,
+	bool featherFall
+) {
 	const MoveInput in = ReadKeys(cam, keys, seconds);
 	const float feet = cam.body.feet;
 	const bool wasGrounded = cam.body.grounded;
@@ -76,7 +84,10 @@ void Move(const World& world, const Tables& tables, Camera& cam, MoveSounds& sou
 
 	if (events.jumped)
 		sounds.jump.Play(0.6f);
-	if (events.landed && *events.landed >= BodyTuning::FALL_DAMAGE_FROM) {
+	if (events.landed && *events.landed >= BodyTuning::FALL_DAMAGE_FROM && featherFall) {
+		sounds.landSoft.Play(0.6f); // plan magic-normal-spells
+		ui::message(std::format("The party floats down {:.0f} m (Feather Fall)", *events.landed));
+	} else if (events.landed && *events.landed >= BodyTuning::FALL_DAMAGE_FROM) {
 		sounds.landHard.Play();
 		ui::message(std::format("The party fell {:.0f} m", *events.landed));
 		LOG_INFO("move", std::format("The party fell {:.1f} m (fall damage: plan party-stats)", *events.landed));

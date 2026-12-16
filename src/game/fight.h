@@ -40,6 +40,7 @@ class Fight {
 	void respawn(const Tables& tables, const std::vector<Obstacle>& decor);
 	void update(const Ground& ground, const FightParty& p, float seconds);
 	bool attack(const FightParty& p, int& selected, int target, int now);
+	bool cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now);
 	void loot(const FightParty& p, int i);
 	void killNearest(const FightParty& p);
 
@@ -47,10 +48,19 @@ class Fight {
 	[[nodiscard]] const FightState& state() const { return state_; }
 	[[nodiscard]] FightState& state() { return state_; }
 
-	// The living monsters on the minimap.
-	void minimapDots(std::vector<ui::Point>& out) const;
-	// Draws the monsters and the missiles (between the opaque world and its water).
+	// The minimap's dots under Far Sight (plan magic-normal-spells) cast at `rank`: the living monsters; from expert
+	// the unlooted corpses too; from master the peaceful ones apart (their own colour).
+	void minimapDots(
+		Rank rank,
+		std::vector<ui::Point>& monsters,
+		std::vector<ui::Point>& peaceful,
+		std::vector<ui::Point>& corpses
+	) const;
+	// Draws the monsters and the arrows (between the opaque world and its water).
 	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ);
+	// The spells' missiles as glowing balls in their school's colour (plan magic-normal-spells): after the opaque
+	// scene and the water, as the flames.
+	void drawSpells() const;
 	// The monsters within range metres of the eye shown as shadow casters (plan realistic-shadows: between
 	// ShadowMaps::beginCapture and endCapture), as draw last posed them; nothing advances.
 	void castShadows(float eyeX, float eyeZ, float range) const;
@@ -76,6 +86,7 @@ class Fight {
 	std::unique_ptr<AnimatedModel> arrow_;
 	Texture arrowTexture_;
 	Sound swing_, hit_, release_, arrowHit_, coins_;
+	Sound cast_, spellHit_; // plan magic-normal-spells
 };
 
 #endif

@@ -1,4 +1,7 @@
 #include "party_screens.h"
+#include "../rules/magic.h"
+#include "../rules/spellbook_page.h"
+#include <format>
 #include <algorithm>
 #include <string>
 #include <utility>
@@ -111,9 +114,94 @@ void CharacterScreen::draw(const ScreenContext& c) {
 	view_.draw(frame, c.resX, c.resY);
 }
 
-bool SpellbookScreen::handle(const SDL_Event& event, ScreenContext& /*c*/) {
-	if (event.type != SDL_EVENT_KEY_DOWN || event.key.repeat || event.key.scancode != SDL_SCANCODE_ESCAPE)
+// --- The spellbook (plan magic-normal-spells) ---
+
+SpellbookScreen::SpellbookScreen(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	GameState& game,
+	std::function<void(int)> select,
+	std::function<void(const SpellRow&)> pick
+)
+	: tables_(tables), partyTables_(partyTables), game_(game), select_(std::move(select)), pick_(std::move(pick)) {}
+
+Character* SpellbookScreen::shown() const {
+	const int s = game_.selected;
+	return s >= 0 && s < PARTY_SIZE ? &game_.party.members[static_cast<size_t>(s)] : nullptr;
+}
+
+int& SpellbookScreen::tab() { return tabs_[static_cast<size_t>(std::clamp(game_.selected, 0, PARTY_SIZE - 1))]; }
+
+bool SpellbookScreen::handle(const SDL_Event& event, ScreenContext& c) {
+	const bool keyDown = event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat;
+	const SDL_Scancode key = keyDown ? event.key.scancode : SDL_SCANCODE_UNKNOWN;
+	const bool button = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+	if (key == SDL_SCANCODE_ESCAPE || key == SDL_SCANCODE_C)
+		close();
+	else if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4)
+		select_(static_cast<int>(key - SDL_SCANCODE_1));
+	else if (button && event.button.button == SDL_BUTTON_LEFT)
+		click(c, event.button.x, event.button.y);
+	else if (button && event.button.button == SDL_BUTTON_RIGHT)
+		ui::holdInfo(); // the info box of the row under the pointer, while held
+	else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_RIGHT)
+		ui::releaseInfo();
+	else
 		return false;
-	open_ = false;
 	return true;
+}
+
+void SpellbookScreen::click(const ScreenContext& c, float x, float y) {
+	const ui::Point bar = c.barPoint(x, y);
+	if (const int slot = ui::portraitAt(c.barLayout(), bar.x, bar.y); slot >= 0) {
+		select_(slot); // another's book
+		return;
+	}
+	Character* ch = shown();
+	if (ch == nullptr)
+		return;
+	const std::vector<Skill> schools = knownSchools(partyTables_, *ch);
+	int& shownTab = tab();
+	shownTab = std::clamp(shownTab, 0, std::max(0, static_cast<int>(schools.size()) - 1));
+	const std::vector<const SpellRow*> spells = schools.empty()
+													? std::vector<const SpellRow*>{}
+													: knownSpells(tables_, *ch, schools[static_cast<size_t>(shownTab)]);
+	const ui::Point p = c.screenPoint(x, y);
+	const SpellbookLayout layout = spellbookLayout(static_cast<int>(schools.size()), static_cast<int>(spells.size()));
+	const SpellbookHit hit = spellbookAt(layout, p.x, p.y);
+	switch (hit.kind) {
+	case SpellbookHit::Kind::None:
+		break;
+	case SpellbookHit::Kind::Tab:
+		shownTab = hit.index;
+		break;
+	case SpellbookHit::Kind::Set: {
+		const SpellRow& s = *spells[static_cast<size_t>(hit.index)];
+		ch->quickSpell = ch->quickSpell == s.id ? std::string{} : s.id;
+		ui::message(
+			ch->quickSpell.empty() ? std::format("{} has no quick spell", ch->name)
+								   : std::format("{}'s quick spell: {} (Z)", ch->name, s.name)
+		);
+		break;
+	}
+	case SpellbookHit::Kind::Spell:
+		close();
+		pick_(*spells[static_cast<size_t>(hit.index)]);
+		break;
+	}
+}
+
+void SpellbookScreen::draw(const ScreenContext& c) {
+	SpellbookViewFrame frame{&tables_, &partyTables_, shown(), 0};
+	if (frame.character != nullptr) {
+		const int schools = static_cast<int>(knownSchools(partyTables_, *frame.character).size());
+		frame.tab = std::clamp(tab(), 0, std::max(0, schools - 1));
+	}
+	if (const std::optional<ui::Point> at = c.pointerAt()) {
+		const ui::Point p = c.screenPoint(at->x, at->y);
+		frame.pointer = true;
+		frame.x = p.x;
+		frame.y = p.y;
+	}
+	view_.draw(frame, c.resX, c.resY);
 }

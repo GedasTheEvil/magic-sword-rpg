@@ -432,7 +432,7 @@ void foldSetup() {
 		case Cmd::Date:
 			s.startDate = std::array<int, 3>{c.date[0], c.date[1], c.date[2]};
 			break;
-		default: // give, wear: giveItems; award, know, quest, gold, food: grantAwards
+		default: // give, wear, spell, quick: giveItems; award, know, quest, gold, food: grantAwards
 			break;
 		}
 	}
@@ -494,6 +494,18 @@ const Setup& setup() { return gRun.setup; }
 void giveItems(const Tables& tables, Party& party, std::vector<std::string>& errors) {
 	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
 		const Command& c = gRun.script.commands[i];
+		if (c.cmd == Cmd::Spell || c.cmd == Cmd::Quick) { // plan magic-normal-spells: known (and set to Z)
+			Character& who = party.members[static_cast<size_t>(c.member)];
+			if (tables.spell(c.words[1]) == nullptr)
+				errors.push_back(
+					std::format("{} line {}: {}: no spell '{}' in spells.tsv", gRun.path, c.line, c.text, c.words[1])
+				);
+			else if (!std::ranges::contains(who.spells, c.words[1]))
+				who.spells.push_back(c.words[1]);
+			if (c.cmd == Cmd::Quick)
+				who.quickSpell = c.words[1];
+			continue;
+		}
 		if (c.cmd != Cmd::Give && c.cmd != Cmd::Wear)
 			continue;
 		std::string why;

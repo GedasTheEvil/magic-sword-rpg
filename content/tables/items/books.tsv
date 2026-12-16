@@ -1,6 +1,27 @@
 # Books, letters and notes (plan data-tables, design.md Items). One id space over every file in items/.
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
-# model's; value: gold. text: the text id; spell: the spell a spell book teaches.
-id	name	picture	model	texture	value	text	spell
+# model's; value: gold. text: the text id; teaches: the spell (spells.tsv) a spell book teaches, read from the
+# inventory: dropped on the paper doll (plan magic-normal-spells). A book has a text or teaches a spell.
+id	name	picture	model	texture	value	text	teaches
 note_herb_woman	Herb woman's note					note_herb_woman	
+book_torchlight	Torchlight spell book				50		torchlight
+book_fire_resistance	Fire Resistance spell book				80		fire_resistance
+book_fire_bolt	Fire Bolt spell book				140		fire_bolt
+book_far_sight	Far Sight spell book				50		far_sight
+book_feather_fall	Feather Fall spell book				80		feather_fall
+book_sparks	Sparks spell book				140		sparks
+book_water_resistance	Water Resistance spell book				80		water_resistance
+book_water_jet	Water Jet spell book				140		water_jet
+book_life_water	Life Water spell book				170		life_water
+book_stone_skin	Stone Skin spell book				110		stone_skin
+book_tremor	Tremor spell book				170		tremor
+book_see_life	See Life spell book				50		see_life
+book_bless	Bless spell book				80		bless
+book_turn_undead	Turn Undead spell book				140		turn_undead
+book_steady_mind	Steady Mind spell book				50		steady_mind
+book_mind_blast	Mind Blast spell book				140		mind_blast
+book_strong_mind	Strong Mind spell book				170		strong_mind
+book_first_aid	First Aid spell book				50		first_aid
+book_cure_weakness	Cure Weakness spell book				80		cure_weakness
+book_heal	Heal spell book				140		heal

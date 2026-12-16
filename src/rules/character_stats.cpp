@@ -73,7 +73,15 @@ int currentAttribute(const Tables& tables, const Character& c, Attribute a) {
 }
 
 int currentResistance(const Tables& tables, const Character& c, Resistance r) {
-	return c.resist[static_cast<size_t>(r)] + gearBonus(tables, c, resistanceEffect(r));
+	// Fire and Water Resistance (plan magic-normal-spells): the school's spell adds to its resistance.
+	const Skill school = r == Resistance::Fire	  ? Skill::Fire
+						 : r == Resistance::Air	  ? Skill::Air
+						 : r == Resistance::Water ? Skill::Water
+						 : r == Resistance::Earth ? Skill::Earth
+						 : r == Resistance::Body  ? Skill::Body
+												  : Skill::None;
+	return c.resist[static_cast<size_t>(r)] + gearBonus(tables, c, resistanceEffect(r)) +
+		   (school != Skill::None ? buffAmount(c, SpellEffect::Resist, school) : 0);
 }
 
 void updateMaxima(const Tables& tables, const PartyTables& partyTables, Character& c) {
@@ -82,15 +90,12 @@ void updateMaxima(const Tables& tables, const PartyTables& partyTables, Characte
 		return;
 	const auto current = [&](Attribute a) { return currentAttribute(tables, c, a); };
 	c.healthMax = maxHealth(partyTables, *row, c.level, current(Attribute::Endurance)) +
-				  gearBonus(tables, c, Effect::HitPoints);
-	c.manaMax = row->casting == Casting::None ? 0
-											  : maxMana(
-													partyTables,
-													*row,
-													c.level,
-													current(Attribute::Intellect),
-													current(Attribute::Personality)
-												) + gearBonus(tables, c, Effect::SpellPoints);
+				  gearBonus(tables, c, Effect::HitPoints) + buffAmount(c, SpellEffect::MaxHealth);
+	c.manaMax =
+		row->casting == Casting::None
+			? 0
+			: maxMana(partyTables, *row, c.level, current(Attribute::Intellect), current(Attribute::Personality)) +
+				  gearBonus(tables, c, Effect::SpellPoints) + buffAmount(c, SpellEffect::MaxMana);
 	c.health = std::min(c.health, c.healthMax);
 	c.mana = std::min(c.mana, c.manaMax);
 }
@@ -107,8 +112,10 @@ ArmourClass armourClass(const Tables& tables, const PartyTables& partyTables, co
 		if (row->skill != Skill::None)
 			ac.skills += c.skill(row->skill).level;
 	}
-	if (gear)
+	if (gear) {
 		ac.enchantments = gearBonus(tables, c, Effect::Armour);
+		ac.spells = buffAmount(c, SpellEffect::StoneSkin); // plan magic-normal-spells
+	}
 	const int speed = gear ? currentAttribute(tables, c, Attribute::Speed) : c.attribute(Attribute::Speed);
 	ac.speed = bonusOf(partyTables, speed);
 	return ac;
@@ -118,6 +125,7 @@ Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const C
 	Attack a;
 	a.possible = true;
 	a.accuracy = bonusOf(partyTables, currentAttribute(tables, c, Attribute::Accuracy));
+	a.spells = buffAmount(c, SpellEffect::Bless); // plan magic-normal-spells
 	a.might = bonusOf(partyTables, currentAttribute(tables, c, Attribute::Might));
 	const ItemRow* main = wornRow(tables, c, Slot::MainHand);
 	const ItemRow* off = wornRow(tables, c, Slot::OffHand);
@@ -151,6 +159,7 @@ Attack rangedAttack(const Tables& tables, const PartyTables& partyTables, const 
 	a.possible = true;
 	a.weapon = bow->attack;
 	a.accuracy = bonusOf(partyTables, currentAttribute(tables, c, Attribute::Accuracy));
+	a.spells = buffAmount(c, SpellEffect::Bless);
 	if (bow->skill != Skill::None)
 		a.skill = c.skill(bow->skill).level;
 	a.damageMin = std::max(1, bow->damage.min());
@@ -207,6 +216,10 @@ StatLine statLine(const Tables& tables, const PartyTables& partyTables, const Ch
 	case StatRow::Condition: {
 		const ConditionRow& worst = partyTables.condition(worstCondition(partyTables, c.conditions));
 		return {"Condition:", worst.name, {}, StatTone::Plain, worst.colour};
+	}
+	case StatRow::QuickSpell: { // plan magic-normal-spells
+		const SpellRow* spell = tables.spell(c.quickSpell);
+		return {"Quick spell:", spell != nullptr ? spell->name : "None", {}, StatTone::Plain, {}};
 	}
 	case StatRow::Age:
 		return {"Age", std::to_string(c.age), {}, StatTone::Plain, {}};
@@ -278,17 +291,20 @@ std::string statInfo(const Tables& tables, const PartyTables& partyTables, const
 	case StatRow::ArmourClass: {
 		const ArmourClass ac = armourClass(tables, partyTables, c);
 		return std::format(
-			"Armour class {} / {}: harder to hit\n{} from the armour worn\n{} from its skills\n{} from speed{}",
+			"Armour class {} / {}: harder to hit\n{} from the armour worn\n{} from its skills\n{} from speed{}{}",
 			line.value,
 			line.base,
 			signedText(ac.items),
 			signedText(ac.skills),
 			signedText(ac.speed),
-			gearText(tables, c, Effect::Armour)
+			gearText(tables, c, Effect::Armour),
+			ac.spells != 0 ? "\n" + signedText(ac.spells) + " from Stone Skin" : ""
 		);
 	}
 	case StatRow::Condition:
 		return std::format("Condition: {}, the worst one", line.value);
+	case StatRow::QuickSpell:
+		return std::format("Quick spell: {}\nZ casts it; the spellbook (C) sets it", line.value);
 	case StatRow::Age:
 		return std::format("Age {}: no ageing yet", c.age);
 	case StatRow::Level:
@@ -308,12 +324,13 @@ std::string statInfo(const Tables& tables, const PartyTables& partyTables, const
 		if (!a.possible)
 			return "Shoot: no bow or sling worn";
 		return std::format(
-			"{} {}: the chance to hit\n{} from the weapon\n{} from accuracy\n{} from the skill",
+			"{} {}: the chance to hit\n{} from the weapon\n{} from accuracy\n{} from the skill{}",
 			line.label,
 			line.value,
 			signedText(a.weapon),
 			signedText(a.accuracy),
-			signedText(a.skill)
+			signedText(a.skill),
+			a.spells != 0 ? "\n" + signedText(a.spells) + " from Bless" : ""
 		);
 	}
 	case StatRow::Damage: {

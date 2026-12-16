@@ -36,6 +36,9 @@ constexpr std::array<Color, 11> TONE_COLOURS = {{
 }};
 constexpr Color DECOR_DOT = {0.16f, 0.30f, 0.12f};
 constexpr Color MONSTER_DOT = {0.85f, 0.08f, 0.05f};
+constexpr Color PEACEFUL_DOT = {0.95f, 0.85f, 0.2f}; // Far Sight at master (plan magic-normal-spells)
+constexpr Color CORPSE_DOT = {0.55f, 0.5f, 0.45f}; // Far Sight from expert: the loot
+constexpr float BUFF_ICON = 5.f; // a party buff's icon over the view, canvas units
 // The clock's dial (plan time-of-day).
 constexpr Color SUN_DOT = {1.f, 0.86f, 0.42f}, MOON_DOT = {0.86f, 0.88f, 0.95f};
 constexpr Color GROUND_TOP = {0.24f, 0.32f, 0.15f}, GROUND_LOW = {0.17f, 0.24f, 0.1f};
@@ -58,8 +61,9 @@ void meter(const Rect& r, float ratio, Color c) {
 
 float ratio(int value, int max) { return max > 0 ? static_cast<float>(value) / static_cast<float>(max) : 0.f; }
 
-// The info box of a portrait: name, class and level, health, mana, every condition set.
-std::string portraitText(const PartyTables& tables, const Character& c) {
+// The info box of a portrait: name, class and level, health, mana, every condition set, its buffs (plan
+// magic-normal-spells).
+std::string portraitText(const PartyTables& tables, const Tables* data, const Character& c) {
 	const ClassRow* row = tables.classRow(c.classId);
 	std::string text =
 		std::format("{}, {} level {}", c.name, row != nullptr ? className(*row, c.sex) : c.classId, c.level);
@@ -71,6 +75,12 @@ std::string portraitText(const PartyTables& tables, const Character& c) {
 		if (c.conditions.test(static_cast<size_t>(i)))
 			conditions += (conditions.empty() ? "" : ", ") + tables.condition(static_cast<Condition>(i)).name;
 	text += "\n" + (conditions.empty() ? tables.condition(Condition::Good).name : conditions);
+	std::string buffs;
+	for (const Buff& b : c.buffs)
+		if (const SpellRow* spell = data != nullptr ? data->spell(b.spell) : nullptr)
+			buffs += (buffs.empty() ? "" : ", ") + spell->name;
+	if (!buffs.empty())
+		text += "\n" + buffs;
 	return text;
 }
 
@@ -149,7 +159,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 		if (hovered >= 0)
 			ui::info(
 				layout.slots[hovered].face,
-				portraitText(*frame.tables, frame.game->party.members[static_cast<size_t>(hovered)])
+				portraitText(*frame.tables, frame.data, frame.game->party.members[static_cast<size_t>(hovered)])
 			);
 		else if (layout.spellbook.contains(frame.pointerX, frame.pointerY))
 			ui::info(layout.spellbook, "Spellbook (C)");
@@ -164,10 +174,10 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 										: frame.game->time.clockText()
 			);
 	}
-	if (!frame.characterScreen) // one drawInfo a frame: the screen's
+	if (!frame.spellbook && !frame.characterScreen)
+		buffs(frame, canvasW);
+	if (!frame.characterScreen && !frame.spellbook) // one drawInfo a frame: the screen's
 		ui::drawInfo(small_, {0.f, 0.f, canvasW, 100.f});
-	if (frame.spellbook)
-		spellbookScreen(frame, resX, resY);
 	ui::endScreen();
 }
 
@@ -196,6 +206,7 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 	meter(slot.health, ratio(c.health, c.healthMax), ui::healthColour(ratio(c.health, c.healthMax)));
 	if (c.manaMax > 0)
 		meter(slot.mana, ratio(c.mana, c.manaMax), ui::MANA);
+	memberBuffs(frame, slot, c);
 	if (member == frame.game->selected)
 		ui::strokeRect(slot.slot, ui::ORNAMENT_RED, 1.f, 2.5f);
 	if (member == frame.acted && frame.actedAt >= 0 && now - frame.actedAt < ACTED_FLASH_MS) // it just acted
@@ -261,6 +272,8 @@ void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
 		return out;
 	};
 	ui::diamonds(inside(view.decor), dot, DECOR_DOT, 1.f);
+	ui::diamonds(inside(view.corpses), dot, CORPSE_DOT, 1.f);
+	ui::diamonds(inside(view.peaceful), dot * 1.2f, PEACEFUL_DOT, 1.f);
 	ui::diamonds(inside(view.monsters), dot * 1.2f, MONSTER_DOT, 1.f);
 	// The party: an arrow turned to its heading, north up.
 	const float px = r.x + area.u(frame.game->cam.body.x) * r.w, py = r.y + area.v(frame.game->cam.body.z) * r.h;
@@ -397,28 +410,51 @@ void PartyHud::messageLine(const Rect& r, int now) {
 	ui::beginShapes();
 }
 
-void PartyHud::spellbookScreen(const PartyHudFrame& frame, int resX, int resY) {
-	const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, resX, resY);
-	ui::beginCanvas(area);
-	ui::beginShapes();
-	const Rect& page = ui::SPELLBOOK_PAGE; // on the full screen's ground (ui::screenGround, plan full-screen-screens)
-	const Rect band = {page.x + 3.f, page.y + page.h - 13.f, page.w - 6.f, 2.4f};
-	ui::ornamentBand(band);
-	const Rect field = {page.x + 3.f, page.y + 3.f, page.w - 6.f, band.y - page.y - 4.5f};
-	ui::field(field, 1.f);
-	ui::strokeRect(field, ui::WOOD_LIGHT, 1.f, 1.f);
-	const Character* c = frame.game->selected >= 0
-							 ? &frame.game->party.members[static_cast<size_t>(frame.game->selected)]
-							 : nullptr;
-	const std::string title = c != nullptr ? c->name + "'s spellbook" : "Spellbook";
-	// The title on a field label of its own: dark text reads on any skin's panel.
-	const float titleW = title_.TextWidth(title.c_str()) + 8.f;
-	const Rect label = {page.cx() - titleW / 2, band.y + band.h + 1.f, titleW, page.y + page.h - band.y - band.h - 3.f};
-	ui::field(label, 1.f);
-	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
-	ui::beginText();
-	ui::textCenteredIn(title_, label, title.c_str(), ui::palette().ink);
-	ui::textCenteredIn(heading_, field, "No spells yet", ui::palette().inkDim);
-	ui::textCentered(body_, page.cx(), field.y + 1.5f, "Escape closes", ui::palette().inkDim);
-	ui::beginShapes();
+// --- Buffs (plan magic-normal-spells) ---
+
+namespace {
+
+// "42 minutes left", "3 hours 10 minutes left".
+std::string leftText(double until, double now) {
+	const auto m = static_cast<int>(std::max(0.0, std::ceil(until - now)));
+	if (m < 60)
+		return std::format("{} minute{} left", m, m == 1 ? "" : "s");
+	return std::format("{} h {} min left", m / 60, m % 60);
+}
+
+} // namespace
+
+void PartyHud::buffs(const PartyHudFrame& frame, float /*canvasW*/) {
+	if (frame.data == nullptr)
+		return;
+	const GameState& g = *frame.game;
+	float x = 1.f;
+	const float y = 100.f - BUFF_ICON - 1.f;
+	for (const Buff& b : g.party.buffs) {
+		const SpellRow* spell = frame.data->spell(b.spell);
+		if (spell == nullptr)
+			continue;
+		const Rect r = {x, y, BUFF_ICON, BUFF_ICON};
+		if (const int id = spellIcons_.texture(*spell); id != 0)
+			ui::texturedRect(r, id, {1.f, 1.f, 1.f});
+		if (frame.pointer && r.contains(frame.pointerX, frame.pointerY))
+			ui::info(r, spell->name + ": " + leftText(b.until, g.time.minutes));
+		x += BUFF_ICON + 0.6f;
+	}
+}
+
+void PartyHud::memberBuffs(const PartyHudFrame& frame, const ui::PortraitSlot& slot, const Character& c) {
+	if (frame.data == nullptr || c.buffs.empty())
+		return;
+	const Rect& f = slot.face;
+	const float side = f.w / 5.f;
+	float x = f.x + 0.3f;
+	for (const Buff& b : c.buffs) {
+		const SpellRow* spell = frame.data->spell(b.spell);
+		if (spell == nullptr || x + side > f.x + f.w)
+			continue;
+		if (const int id = spellIcons_.texture(*spell); id != 0)
+			ui::texturedRect({x, f.y + f.h - side - 0.3f, side, side}, id, {1.f, 1.f, 1.f});
+		x += side;
+	}
 }

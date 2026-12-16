@@ -6,7 +6,7 @@ Status: draft 2026-12-15, size M, needs nothing first. On hold: unrefined: only 
 
 Unrefined. From the magic talk (2026-12-15): spells that change a monster's state (slow, stun, sleep, MM's normal
 earth spells and others) wait for monster conditions, so
-[magic-normal-spells](magic-normal-spells.feature.draft.opus.md) leaves them out (Turn Undead's fleeing aside). See
+[magic-normal-spells](magic-normal-spells.feature.md) leaves them out (Turn Undead's fleeing aside). See
 Life from expert shows the states on a monster in its info screen; these conditions join that list.
 
 ## Plan

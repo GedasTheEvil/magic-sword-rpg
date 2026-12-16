@@ -85,7 +85,8 @@ void MonsterInfoView::draw(const MonsterInfo& info, const Picture& picture, int 
 	const Rect label = {l.title.cx() - titleW / 2, l.title.y, titleW, l.title.h};
 	ui::field(label, 1.f);
 	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
-	const float share = static_cast<float>(info.health) / static_cast<float>(info.healthMax);
+	// Unknown without See Life (plan magic-normal-spells): the bar stays empty.
+	const float share = info.healthKnown ? static_cast<float>(info.health) / static_cast<float>(info.healthMax) : 0.f;
 	ui::fillRect(l.health, ui::BAR_EMPTY, ui::BAR_EMPTY, 1.f);
 	if (share > 0.f) {
 		const ui::Color c = ui::healthColour(share);

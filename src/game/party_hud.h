@@ -10,6 +10,7 @@
 
 #include "../core/ui_layout.h"
 #include "portrait_pictures.h"
+#include "spellbook_view.h"
 #include "../render/font.h"
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
@@ -28,6 +29,7 @@ struct MinimapView {
 	MinimapArea area;
 	std::vector<MapTone> tones;
 	std::vector<ui::Point> decor, monsters; // world x, z
+	std::vector<ui::Point> peaceful, corpses; // Far Sight's (plan magic-normal-spells): from master, from expert
 	// Samples the region (or the indoor map) again when (x, z) left the sampled square's middle cell.
 	void follow(const Region& region, float x, float z);
 	void follow(const IndoorMap& map, const Tables& tables, float x, float z, float feet);
@@ -42,6 +44,7 @@ struct PartyHudFrame {
 	const GameState* game =
 		nullptr; // the party, the selected one, where it stands and looks, the clock, the hurt faces
 	const MinimapView* minimap = nullptr;
+	const Tables* data = nullptr; // the spells' rows: the buffs' icons (plan magic-normal-spells)
 	bool pointer = false; // the mouse is a pointer (the fixed camera mode): pointerX, pointerY on the bar's canvas
 	float pointerX = 0.f, pointerY = 0.f;
 	bool spellbook = false; // the spellbook screen open
@@ -76,6 +79,7 @@ class PartyHud {
 	// Its pictures (tools/textures/ui.py painted the first ones), loaded at the first draw: the button's book, the
 	// condition icons (a row in CONDITION_NAMES' order); the portraits by portrait and expression at their first use.
 	Texture spellbookIcon_, conditionIcons_, hudIcons_; // hudIcons_: food, gold (plan hud-food-gold)
+	SpellIcons spellIcons_; // the buffs' (plan magic-normal-spells)
 	PortraitPictures portraits_;
 	bool loaded_ = false;
 	void load();
@@ -87,7 +91,10 @@ class PartyHud {
 	void counts(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void sundial(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void messageLine(const ui::Rect& r, int now);
-	void spellbookScreen(const PartyHudFrame& frame, int resX, int resY);
+	// The party's buffs as icons over the view's top left; a character's along its portrait's top (plan
+	// magic-normal-spells).
+	void buffs(const PartyHudFrame& frame, float canvasW);
+	void memberBuffs(const PartyHudFrame& frame, const ui::PortraitSlot& slot, const Character& c);
 };
 
 #endif

@@ -1,0 +1,25 @@
+# magic-normal-spells: Egle's quick spell Fire Bolt (Z) at the giant rats rushing in: the mana spent, the bolt flies
+# and burns one; Gintaras's Bless (from the spellbook) on Darius.
+map test-region
+at 150 262
+face 321
+quick 4 fire_bolt
+spell 3 bless
+wait 1
+key 4
+key Z
+wait 8
+shot bolt
+expect mana 4 == 19
+wait 2s
+shot burnt
+key 3
+key C
+wait 2
+shot book
+click 42 23
+wait 2
+click 20 90
+wait 2
+expect mana 3 == 16
+shot blessed

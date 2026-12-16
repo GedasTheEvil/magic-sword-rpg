@@ -99,6 +99,12 @@ class Exploration {
 	bool holdMonsterInfo(float mx, float my);
 	void drawMonsterInfo(int w, int h);
 	void attackKey(); // Q
+	// Magic (plan magic-normal-spells): a spell picked in the spellbook is cast at once (party, none), or aimed: at a
+	// monster (a click on one, Q the closest) or at a portrait (a click, 1 to 4); Escape drops the aim.
+	void pickSpell(const SpellRow& spell);
+	bool castSpell(int member, const SpellRow& spell, int monster, int character);
+	void quickSpell(); // Z: the next ready one's quick spell, as Q attacks
+	void aimAt(int monster, int character); // the aimed spell cast
 	void leftClick(const SDL_Event& event);
 	void rightClick(const SDL_Event& event);
 	void toggleFreeLook();
@@ -107,9 +113,16 @@ class Exploration {
 	void updateWorld(float seconds, int now);
 	void updateMovers(float seconds);
 	void updateHints();
+	[[nodiscard]] std::vector<SceneLight> ownLights() const; // plan magic-normal-spells
 
 	Parts p_;
 	CharacterScreen character_;
+	// A spell waiting for its target (plan magic-normal-spells): a monster's click or a portrait's.
+	struct Aim {
+		const SpellRow* spell = nullptr;
+		int caster = -1;
+	};
+	std::optional<Aim> aim_;
 	SpellbookScreen spellbook_;
 	ScreenStack screens_;
 	ScreenContext context_; // this frame's, for the events

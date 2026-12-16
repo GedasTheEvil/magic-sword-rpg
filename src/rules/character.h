@@ -29,6 +29,18 @@ struct SkillLevel {
 	Rank rank = Rank::Normal;
 };
 
+// A spell's effect that lasts (plan magic-normal-spells, design.md Magic): on a character (Stone Skin, Bless, a
+// resistance, Life Water) or on the whole party (Torchlight, Far Sight, Feather Fall, See Life), until a game time.
+// Casting the same spell again renews it; resting ends none early. Saved once saves exist (a new tag).
+struct Buff {
+	std::string spell; // spells.tsv's id
+	SpellEffect effect = SpellEffect::Light;
+	Skill school = Skill::None; // its spell's school: a Resist's resistance
+	Rank rank = Rank::Normal; // the caster's rank: Far Sight and See Life show more by it, Light shines wider
+	int amount = 0; // what it adds (armour class, attack, maximum health or mana, resistance); Light: its radius
+	double until = 0.0; // game minutes (GameTime::minutes): it ends then
+};
+
 struct Character {
 	std::string name;
 	int portrait = 0; // 0 to PORTRAITS-1 (plan portraits)
@@ -49,6 +61,12 @@ struct Character {
 	// Its awards (plan awards-page): quest and promotion ids of awards.tsv, in the order earned; the knowledge is the
 	// party's. Saved with the character once saves exist (a new tag, AGENTS.md's save rule).
 	std::vector<std::string> awards;
+	// Magic (plan magic-normal-spells): the spells it knows (spells.tsv ids, in the order learned), the one Z casts
+	// (empty: none), its buffs, and the game minute each condition set in (Cure Weakness asks how long ago).
+	std::vector<std::string> spells;
+	std::string quickSpell;
+	std::vector<Buff> buffs;
+	std::array<double, CONDITIONS> conditionSince{};
 
 	[[nodiscard]] int attribute(Attribute a) const { return attributes[static_cast<size_t>(a)]; } // the base
 	[[nodiscard]] const SkillLevel& skill(Skill s) const { return skills[static_cast<size_t>(s)]; }
@@ -68,7 +86,22 @@ struct Party {
 	int food = START_FOOD; // meals, one store for the party (plan calendar): a rest eats them
 	std::vector<std::string> knowledge; // the knowledge awards (plan awards-page, plan knowledge), in the order learned
 	std::map<std::string, QuestProgress> quests; // by quests.tsv id: the ones given or with a goal met
+	std::vector<Buff> buffs; // the whole party's (plan magic-normal-spells): light, far sight, feather fall, see life
 };
+
+// --- Buffs (plan magic-normal-spells) ---
+
+// What the character's buffs of `effect` add (a Resist's of `school` only); 0 without one.
+[[nodiscard]] int buffAmount(const Character& c, SpellEffect effect, Skill school = Skill::None);
+// The party's buff of `effect`; null without one.
+[[nodiscard]] const Buff* partyBuff(const Party& party, SpellEffect effect);
+// Adds `buff` to `to`, in place of one of the same spell (a cast again renews it).
+void addBuff(std::vector<Buff>& to, Buff buff);
+// Ends every buff whose time is up at `now` (game minutes); the ids of the spells ended (once each), for the message
+// line. Maximum health or mana that fell: updateMaxima clamps it.
+std::vector<std::string> expireBuffs(Party& party, double now);
+// Sets a condition and the game minute it set in (`now`); afraid is refused while a Steady Mind guards (false).
+bool setCondition(Character& c, Condition condition, double now);
 
 // --- Health, mana, conditions ---
 

@@ -58,3 +58,10 @@ MonsterInfo monsterInfo(const MonsterRow& row, const std::string& name, int heal
 		);
 	return info;
 }
+
+void hideHealth(MonsterInfo& info) {
+	info.healthKnown = false;
+	for (MonsterInfoLine& l : info.numbers)
+		if (l.label == "Hit points")
+			l.value = std::format("? / {}", info.healthMax);
+}

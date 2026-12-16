@@ -6,6 +6,7 @@
 // (plan party-ui: the party bar draws it).
 
 #include "character_view.h"
+#include "spellbook_view.h"
 #include "screen.h"
 #include "../rules/character.h"
 #include "../rules/character_screen.h"
@@ -59,17 +60,40 @@ class CharacterScreen : public Screen {
 	CharacterView view_; // its textures go before the GL context
 };
 
-// The spellbook: the party bar draws it; Escape closes it.
+// The spellbook (plan magic-normal-spells, design.md Magic): the selected character's schools and the spells it
+// knows (src/rules/spellbook_page.h, drawn by spellbook_view.h). A click on a spell picks it (`pick`: the exploration
+// casts it, or aims it at a monster or a portrait) and closes the book; a tab shows its school; a set tile sets the
+// quick spell Z casts. 1 to 4 (or a portrait) show another's book; Escape or C closes it.
 class SpellbookScreen : public Screen {
   public:
+	SpellbookScreen(
+		const Tables& tables,
+		const PartyTables& partyTables,
+		GameState& game,
+		std::function<void(int)> select,
+		std::function<void(const SpellRow&)> pick
+	);
 	void open() { open_ = true; }
 	[[nodiscard]] bool isOpen() const override { return open_; }
 	void close() override { open_ = false; }
 	[[nodiscard]] const char* name() const override { return "spellbook"; }
 	bool handle(const SDL_Event& event, ScreenContext& c) override;
+	void draw(const ScreenContext& c) override;
+	[[nodiscard]] bool needsPointer() const override { return true; }
 
   private:
+	[[nodiscard]] Character* shown() const; // the selected one's book; null: no one
+	[[nodiscard]] int& tab(); // the school shown in the shown one's book
+	void click(const ScreenContext& c, float x, float y);
+
+	const Tables& tables_;
+	const PartyTables& partyTables_;
+	GameState& game_;
+	std::function<void(int)> select_;
+	std::function<void(const SpellRow&)> pick_;
 	bool open_ = false;
+	std::array<int, PARTY_SIZE> tabs_{}; // per character: the school its book shows
+	SpellbookView view_;
 };
 
 #endif

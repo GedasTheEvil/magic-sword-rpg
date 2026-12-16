@@ -26,6 +26,8 @@ struct FightParty {
 	Party* party = nullptr;
 	const Body* body = nullptr;
 	float yawDeg = 0.f;
+	double minutes =
+		0.0; // the game's clock (GameTime::minutes): a spell's buffs last from it (plan magic-normal-spells)
 };
 
 // A ray from the eye (a click or the crosshair): its start and unit direction.
@@ -45,6 +47,8 @@ struct FightEvent {
 		Coins, // a corpse looted
 		Bite, // monster bites (or strikes)
 		Die, // monster dies
+		Cast, // a spell cast (plan magic-normal-spells)
+		SpellHit, // a spell's missile or blast hit a monster
 	};
 	Kind kind = Kind::Message;
 	int monster = -1; // Bite, Die
@@ -78,7 +82,17 @@ class FightState {
 		float left = 0.f; // metres to fly
 		int target = -1, member = 0, damage = 0;
 		bool hits = false;
+		// A spell's (plan magic-normal-spells): it flies on its own, stopped by what is in the way (a wall, a tree,
+		// the ground); a bolt hits its target only, a spark the first monster it meets and bounces off walls.
+		const SpellRow* spell = nullptr;
+		int bounces = 0; // a spark's left
 	};
+	// A spell's missiles fly this fast, metres a second; a spark this far at most.
+	static constexpr float SPELL_SPEED = 25.f;
+	static constexpr float SPARK_RANGE = 20.f;
+	static constexpr int SPARK_BOUNCES = 3;
+	static constexpr float SPARK_FAN_DEG = 40.f; // the fan's width
+	static constexpr float TURN_HALF_DEG = 60.f; // Turn Undead: the undead within this of the look (and in sight)
 
 	explicit FightState(std::uint64_t seed = 1) : rng_(seed) {}
 
@@ -109,6 +123,11 @@ class FightState {
 	// The selected character (or the next ready one in party order) acts on monster `target` (-1: the closest in
 	// view): a blow in reach, else a shot, else nothing. True when someone acted.
 	bool attack(const FightParty& p, int& selected, int target, int now);
+	// Member `member` casts `spell` (plan magic-normal-spells, design.md Magic): a monster spell at monster `monster`
+	// (-1: the closest in view), a character spell on member `character` (unless it takes the whole party), the
+	// rest round the party. Refused (the message line says why): not known, cannot act, recovering, too little
+	// mana, no monster in view. A cast spends the mana and starts the recovery. True when it was cast.
+	bool cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now);
 	// The living monster or the corpse the ray hits first; -1: none.
 	[[nodiscard]] int pick(const ViewRay& ray) const;
 	[[nodiscard]] bool isCorpse(int i) const;
@@ -169,9 +188,24 @@ class FightState {
 	void died(const FightParty& p, int i);
 	void bite(const FightParty& p, int i);
 	void land(const FightParty& p, const Missile& m);
-	// A landed blow or shot of the party's (all physical): the damage less the monster's resistance, the message line
-	// ("Ana hits Rat for 4", "... for 2 (50 % resisted)", "Ooze is immune to physical damage"), its death.
-	void strike(const FightParty& p, int target, const std::string& who, const char* verb, int damage);
+	// A landed blow, shot or spell of the party's (blows and shots physical, a spell its school's): the damage less the
+	// monster's resistance, the message line ("Ana hits Rat for 4", "... for 2 (50 % resisted)", "Ooze is immune to
+	// physical damage"), its death.
+	void strike(
+		const FightParty& p,
+		int target,
+		const std::string& who,
+		const char* verb,
+		int damage,
+		DamageType type = DamageType::Physical
+	);
+	// A spell's missile one step on (plan magic-normal-spells): false once it is spent.
+	bool flySpell(const FightParty& p, Missile& m, float seconds);
+	// Whether the way from a to b is blocked: the ground, a wall, a decor's box (a tree).
+	[[nodiscard]] bool blocked(float ax, float ay, float az, float bx, float by, float bz) const;
+	void castSparks(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
+	void castTremor(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
+	void castTurnUndead(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void say(std::string text);
 	void sound(FightEvent::Kind kind, int monster = -1);
 	[[nodiscard]] PartySpot spot(const FightParty& p) const;
@@ -186,6 +220,7 @@ class FightState {
 	std::map<std::string, Memory> memory_; // by map name
 	std::map<std::string, MonsterRow> people_; // the villagers' rows, by npc id (plan village-walkers)
 	std::vector<Missile> missiles_;
+	std::vector<Obstacle> decor_; // the map's decor boxes: a spell's missile stops at one (plan magic-normal-spells)
 	std::array<float, PARTY_SIZE> ready_{}; // seconds each still recovers
 	std::array<float, PARTY_SIZE> recovery_{}; // its last recovery's length
 	int acted_ = -1, actedAt_ = -1;
