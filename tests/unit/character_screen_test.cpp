@@ -774,6 +774,11 @@ TEST_CASE("the starting item of each skill (plan skill-starting-items): in the g
 	CHECK(giveSkillItems(tables, pt, MEDIA_DIR, c).empty());
 	CHECK(c.inventory.items().size() == 2); // the fixed skills' sword and leather armour only
 
+	// Alchemy: a healing potion, MM's red one (round 2: no mixing rules yet, so no empty bottle and reagent).
+	c = make({Skill::Alchemy, Skill::Repair});
+	CHECK(giveSkillItems(tables, pt, MEDIA_DIR, c).empty());
+	CHECK(has(c, "potion_healing"));
+
 	// An unknown item id in the table is an error; no room is one too.
 	PartyTables bad = pt;
 	bad.skills[static_cast<size_t>(Skill::Axe)].startItem = "no_such_thing";

@@ -42,6 +42,7 @@ Open point (implementer's choice, warn when reporting): after plan character-ski
 * `bin/game --play tests/play/skill-starting-items.txt`: make Ruta a Warrior, pick shield and spear, Accept; open her
   character screen (I): a sword, leather armour, a round shield and a spear in the grid, nothing worn (the user
   2026-12-16: the starting items in the inventory, not worn).
+* Make a character who picks alchemy: a Healing potion in its grid.
 * Accept the default party instead: only the skills' items (round 1: the extras gone): Darius a sword, leather armour
   and a round shield; Egle (dagger, fire, air, identify item) a dagger and her first spells' books, no staff, ring or
   potion.
@@ -49,6 +50,8 @@ Open point (implementer's choice, warn when reporting): after plan character-ski
 ## Implementation notes
 
 * A `start_item` column in skills.tsv (optional); medium_armour and the schools have none yet.
+* Alchemy: a healing potion (round 2, MM's red potion). The other choice, an empty bottle and a red reagent, waits
+  for the mixing rules (design.md, open question 4): no bottle item and no mixing yet.
 * In the grid, never worn (the user 2026-12-16, after the first version equipped them). party_default.tsv's `items`
   are all empty (round 1): the plate, the keys, the potions, the ring and Egle's staff are gone.
 * The item id check is in `giveSkillItems` (an error `skills.tsv:LINE: start_item: ...`, run by bin/tablecheck and the
@@ -60,3 +63,7 @@ Open point (implementer's choice, warn when reporting): after plan character-ski
 ### Round 1 (2026-12-16)
 
 - [x] the party_default.tsv items unrelated to the skills are still added, remove them
+
+### Round 2 (2026-12-16)
+
+- [x] alchemy gives nothing: it should give a red potion, or an empty potion and a red reagent to mix

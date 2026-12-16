@@ -27,7 +27,7 @@ mind	Mind magic	magic	The spells of the mind, which calm, frighten and confuse: 
 body	Body magic	magic	The spells of the body, which heal and cure: each level makes them stronger.										expert	master	grandmaster	grandmaster					expert	master	grandmaster	grandmaster
 light	Light magic	magic	The magic of the orders' Light, for those who chose it at their last promotion.								expert				grandmaster				grandmaster				master	
 dark	Dark magic	magic	The magic of Velnias's Dark, for those who chose it at their last promotion.									expert				grandmaster				grandmaster				master
-alchemy	Alchemy	misc	Brewing potions from reagents: each level brews stronger mixtures.						normal	normal	expert	expert	normal	expert	master	master	normal	expert	master	master	expert	master	grandmaster	grandmaster
+alchemy	Alchemy	misc	Brewing potions from reagents: each level brews stronger mixtures.	potion_healing					normal	normal	expert	expert	normal	expert	master	master	normal	expert	master	master	expert	master	grandmaster	grandmaster
 identify_item	Identify item	misc	Telling what an unknown item is: each level identifies harder ones.		normal	expert	expert	expert	expert	master	master	master	normal	expert	master	master	expert	master	grandmaster	grandmaster	expert	master	master	master
 repair	Repair	misc	Mending broken weapons, armour and gear: each level mends better made ones.		expert	master	master	master	normal	expert	master	master	normal	expert	expert	expert	normal	normal	expert	expert	normal	expert	expert	expert
 merchant	Merchant	misc	Haggling: each level buys cheaper and sells dearer in the shops.		normal	normal	expert	expert	normal	expert	expert	expert	expert	master	grandmaster	grandmaster	normal	expert	expert	expert	normal	expert	master	master
