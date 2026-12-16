@@ -174,7 +174,9 @@ constexpr int COMPASS_TICK_DEG = 15;
 // ---- the spellbook (plan party-ui) ----
 // The screen the spellbook button opens, on the 160 x 100 canvas: its page, empty until the magic plan, on the full
 // screen's ground (screenArea).
-constexpr Rect SPELLBOOK_PAGE = {28.f, 28.f, 104.f, 68.f}; // above the party bar and its message line
+// The spellbook (plan magic-normal-spells): its parchment page and the school bookmarks at its right; above the party
+// bar and its message line.
+constexpr Rect SPELLBOOK_PAGE = {17.f, 29.f, 127.f, 70.f};
 
 } // namespace ui
 

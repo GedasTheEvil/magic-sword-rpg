@@ -130,3 +130,14 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 * C, pick a school tab, click a spell: monster spells aim (click a rat, or Q), character spells ask for a portrait; Stone Skin, Bless show icons and change the stats; Torchlight lights the ground round the party (clearest at night).
 * Drop Ruta's Water Jet book and Egle's Tremor rune stone on their dolls: learned, used up.
 * `bin/game --play tests/play/magic-normal-spells.undead.txt`: Gintaras's Turn Undead (C, the spell): the mummy flees.
+
+## Play-test feedback
+
+### Round 1 (2026-12-16)
+
+- [x] spellbook: MM6's look, a parchment page with its binding left (as MM6), one school at a time, a 3 x 4 grid (the school's picture first, each spell a fixed slot), square pictures with no circles or ovals, the name under each in a small font, an unknown spell's slot empty
+- [x] spellbook: a spell full colour when hovered, greyscale at 0.75 opacity otherwise
+- [x] spellbook: the school tabs as bookmarks down the right edge, a picture only, a tooltip on hover; the known schools only
+- [x] spellbook: the right-click info like MM6: the picture, the school and the mana left; the name, the text and a line per rank right
+- [x] spellbook: buttons at the bottom: set the quick spell, close; Z on a hovered spell sets it too
+- [x] books and rune stones: one picture per school and rank (every normal fire book alike, every normal fire stone alike), not one per spell

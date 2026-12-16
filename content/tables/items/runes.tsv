@@ -3,15 +3,15 @@
 # items/. id, name, picture, model, texture, value: as books.tsv's; teaches: the spell (spells.tsv) it teaches, read
 # from the inventory: dropped on the paper doll.
 id	name	picture	model	texture	value	teaches
-rune_torchlight	Torchlight rune stone				40	torchlight
-rune_fire_resistance	Fire Resistance rune stone				65	fire_resistance
-rune_fire_bolt	Fire Bolt rune stone				115	fire_bolt
-rune_far_sight	Far Sight rune stone				40	far_sight
-rune_feather_fall	Feather Fall rune stone				65	feather_fall
-rune_sparks	Sparks rune stone				115	sparks
-rune_water_resistance	Water Resistance rune stone				65	water_resistance
-rune_water_jet	Water Jet rune stone				115	water_jet
-rune_life_water	Life Water rune stone				140	life_water
-rune_stone_skin	Stone Skin rune stone				90	stone_skin
-rune_tremor	Tremor rune stone				140	tremor
-rune_first_aid	First Aid rune stone				40	first_aid
+rune_torchlight	Torchlight rune stone	rune_fire_normal			40	torchlight
+rune_fire_resistance	Fire Resistance rune stone	rune_fire_normal			65	fire_resistance
+rune_fire_bolt	Fire Bolt rune stone	rune_fire_normal			115	fire_bolt
+rune_far_sight	Far Sight rune stone	rune_air_normal			40	far_sight
+rune_feather_fall	Feather Fall rune stone	rune_air_normal			65	feather_fall
+rune_sparks	Sparks rune stone	rune_air_normal			115	sparks
+rune_water_resistance	Water Resistance rune stone	rune_water_normal			65	water_resistance
+rune_water_jet	Water Jet rune stone	rune_water_normal			115	water_jet
+rune_life_water	Life Water rune stone	rune_water_normal			140	life_water
+rune_stone_skin	Stone Skin rune stone	rune_earth_normal			90	stone_skin
+rune_tremor	Tremor rune stone	rune_earth_normal			140	tremor
+rune_first_aid	First Aid rune stone	rune_body_normal			40	first_aid

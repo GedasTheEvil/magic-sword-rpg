@@ -7,9 +7,11 @@
 #include "../../src/rules/character.h"
 #include "../../src/rules/character_stats.h"
 #include "../../src/rules/magic.h"
+#include "../../src/rules/spellbook_page.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
+#include <format>
 #include <string>
 #include <vector>
 
@@ -87,6 +89,11 @@ TEST_CASE("the shipped spells: the normal rank of seven schools, each with a boo
 	const Tables& t = shipped().tables;
 	CHECK(t.spells.size() == 20);
 	CHECK(std::ranges::all_of(t.spells, [](const SpellRow& s) { return s.rank == Rank::Normal; }));
+	// One picture per school and rank, not per spell (the user, 2026-12-16; design.md Magic).
+	CHECK(t.item("book_torchlight")->picture == "book_fire_normal");
+	CHECK(t.item("book_fire_bolt")->picture == "book_fire_normal");
+	CHECK(t.item("rune_fire_bolt")->picture == "rune_fire_normal");
+	CHECK(t.item("book_heal")->picture == "book_body_normal");
 	// A new caster's first spell: the school's cheapest (plan magic-normal-spells, the user's list).
 	const std::vector<std::pair<Skill, const char*>> first = {
 		{Skill::Fire, "torchlight"},
@@ -339,22 +346,78 @@ TEST_CASE("Cure Weakness: only a weakness younger than its limit; Steady Mind cu
 	CHECK(setCondition(darius, Condition::Afraid, NOW + 300));
 }
 
-TEST_CASE("the spellbook's schools and spells; the quick spell on the Stats page") {
+TEST_CASE("the spellbook's schools and slots; the quick spell on the Stats page") {
 	const Tables& t = shipped().tables;
 	const PartyTables& pt = shipped().party;
 	Party p = party();
 	Character& gintaras = p.members[2];
 	CHECK(knownSchools(pt, gintaras) == std::vector<Skill>{Skill::Spirit, Skill::Mind});
 	CHECK(knownSchools(pt, p.members[0]).empty());
-	gintaras.spells = {"bless", "mind_blast", "see_life"};
-	const std::vector<const SpellRow*> spirit = knownSpells(t, gintaras, Skill::Spirit);
-	REQUIRE(spirit.size() == 2);
-	CHECK(spirit[0]->id == "see_life"); // the table's order
+	// A school's slots: its rows in the table's order, known or not.
+	const std::vector<const SpellRow*> spirit = schoolSpells(t, Skill::Spirit);
+	REQUIRE(spirit.size() == 3);
+	CHECK(spirit[0]->id == "see_life");
 	CHECK(spirit[1]->id == "bless");
+	CHECK(spirit[2]->id == "turn_undead");
 	CHECK(statLine(t, pt, gintaras, StatRow::QuickSpell).value == "None");
 	gintaras.quickSpell = "mind_blast";
 	CHECK(statLine(t, pt, gintaras, StatRow::QuickSpell).value == "Mind Blast");
-	const std::string info = spellInfo(pt, gintaras, spell("mind_blast"));
-	CHECK(info.find("Mana 4, 5 damage") != std::string::npos);
-	CHECK(info.find("At Mind magic 1 (Normal)") != std::string::npos);
+}
+
+TEST_CASE("a spell's info box, MM6's: the school, the mana, the text and a line per rank") {
+	const PartyTables& pt = shipped().party;
+	const SpellInfoBox bolt = spellInfoBox(pt, spell("fire_bolt"));
+	CHECK(bolt.name == "Fire Bolt");
+	CHECK(bolt.school == "Fire magic");
+	CHECK(bolt.mana == "Mana 4");
+	CHECK(bolt.ranks[0] == "Normal: 4 + 1 a level damage");
+	CHECK(bolt.ranks[1] == "Expert: 6 + 1d3 a level damage");
+	CHECK(bolt.ranks[3] == "Grandmaster: 8 + 1d3+1 a level damage, 4 times faster");
+	const SpellInfoBox skin = spellInfoBox(pt, spell("stone_skin"));
+	CHECK(skin.ranks[0] == "Normal: armour class +1 a level, lasts 1 hour a level, one character");
+	CHECK(skin.ranks[1] == "Expert: armour class +1 a level, lasts 1 hour a level, the whole party");
+	CHECK(spellInfoBox(pt, spell("sparks")).ranks[2].find("7 sparks") != std::string::npos);
+	CHECK(
+		spellInfoBox(pt, spell("heal")).ranks[3] ==
+		"Grandmaster: 20 % of the maximum health + 15 + 4 a level health, one character"
+	);
+	CHECK(spellInfoBox(pt, spell("cure_weakness")).ranks[3].find("a weakness of any age") != std::string::npos);
+	CHECK(spellInfoBox(pt, spell("turn_undead")).ranks[0] == "Normal: lasts 1 hour + 5 minutes a level");
+}
+
+TEST_CASE("the spellbook's page: a 3 x 4 grid, the school's picture first, the bookmarks right, all above the bar") {
+	const SpellbookLayout l = spellbookLayout(3);
+	CHECK(l.page.within(ui::SPELLBOOK_PAGE));
+	for (const ui::Rect& tab : l.tabs)
+		CHECK(tab.within(ui::SPELLBOOK_PAGE));
+	CHECK(l.cells[0].y > l.cells[3].y); // top down
+	CHECK(l.cells[0].x < l.cells[1].x); // left to right
+	CHECK(l.pictures[0].w == doctest::Approx(2.f * l.pictures[0].h));
+	for (int i = 1; i < SPELLBOOK_CELLS; i++) {
+		const auto k = static_cast<size_t>(i);
+		CHECK(l.pictures[k].w == doctest::Approx(l.pictures[k].h)); // square
+		CHECK(l.pictures[k].within(l.cells[k]));
+		CHECK(l.names[k].y + l.names[k].h <= l.pictures[k].y + 0.01f); // the name under it
+		CHECK(l.names[k].y >= ui::SCREEN_BOTTOM);
+		const SpellbookHit hit = spellbookAt(l, l.pictures[k].cx(), l.pictures[k].cy());
+		CHECK(hit.kind == SpellbookHit::Kind::Spell);
+		CHECK(hit.index == i - 1);
+	}
+	CHECK(spellbookAt(l, l.tabs[2].cx(), l.tabs[2].cy()).kind == SpellbookHit::Kind::Tab);
+	CHECK(spellbookAt(l, l.tabs[2].cx(), l.tabs[2].cy()).index == 2);
+	CHECK(spellbookAt(l, l.quick.cx(), l.quick.cy()).kind == SpellbookHit::Kind::Quick);
+	CHECK(spellbookAt(l, l.close.cx(), l.close.cy()).kind == SpellbookHit::Kind::Close);
+	CHECK(spellbookAt(l, l.pictures[0].cx(), l.pictures[0].cy()).kind == SpellbookHit::Kind::School);
+	CHECK(l.quick.y >= ui::SCREEN_BOTTOM);
+}
+
+TEST_CASE("a school holds at most SPELLBOOK_SLOTS spells: the grid's") {
+	std::string text = "id\tname\tschool\tmana\trecovery\ttarget\teffect\ttext\n";
+	for (int i = 0; i <= SPELLBOOK_SLOTS; i++)
+		text += std::format("s{}\tS{}\tfire\t1\t2\tparty\tlight\tA light.\n", i, i);
+	MapErrors errors("s.tsv");
+	const std::vector<SpellRow> rows = parseSpells(text, errors);
+	CHECK(rows.size() == SPELLBOOK_SLOTS);
+	REQUIRE(errors.all().size() == 1);
+	CHECK(errors.all()[0].find("the spellbook's grid holds 11") != std::string::npos);
 }

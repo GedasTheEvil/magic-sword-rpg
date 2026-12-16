@@ -258,9 +258,15 @@ normal fire rune stone the same; expert fire books share another look, expert fi
 rank and every school. A book's or stone's picture never tells its spell (its name and info do). Each school a class starts with brings its first spell's book or stone in the grid. Reading (letters, rune
 lore) is not checked yet (plan letters-runes).
 
-**The spellbook** (the user, 2026-12-16; MM6-8's look): one school shown at a time, picked by its tab; its spells as
-a grid of square pictures (no circles, no list, no names on the page); a spell's name, mana and text only in its info
-box on the right button. **Casting:** C opens the spellbook; Z sets the quick spell. A click casts: a monster spell aims (a click on a monster, Q the closest, Escape cancels), a
+**The spellbook** (the user, 2026-12-16; MM6's look, plan magic-normal-spells): a parchment page, one school shown at
+a time. A 3 x 4 grid: the school's framed picture in the first cell, its spells in the other 11, each in a fixed slot
+(the school's rows in spells.tsv's order); a square picture (no circles, no ovals) with the spell's name under it in a
+small font; an unknown spell's slot is empty parchment. The hovered spell shows in full colour, the others in grey at
+0.75 opacity. The known schools' bookmarks down the page's right edge: a picture only, the school's name in a tooltip
+on hover. The right button held on a spell: MM6's info box (left the picture, the school, the mana; right the name,
+what it does, a line per rank). Buttons along the bottom: Quick spell (then a click on a spell sets it; Z on a hovered
+spell does too) and Close.
+**Casting:** C opens the spellbook; Z sets the quick spell. A click casts: a monster spell aims (a click on a monster, Q the closest, Escape cancels), a
 character spell asks whom (a portrait or 1 to 4), the others cast at once. Z casts the selected character's quick
 spell (the next ready one's when it recovers): at the closest monster, on the caster for a character spell. A spell
 costs its mana and its caster waits its recovery (less the speed bonus, as a blow). Bolts fly as glowing balls in the

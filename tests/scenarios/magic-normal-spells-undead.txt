@@ -8,7 +8,7 @@ wait 1
 key 3
 key C
 wait 1
-click 42 23
+click 28.7 24.5
 wait 1
 expect mana 3 == 14
 wait 3s

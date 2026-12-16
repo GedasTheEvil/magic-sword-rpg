@@ -3,6 +3,7 @@
 #include "tables.h"
 #include <algorithm>
 #include <charconv>
+#include <format>
 #include <map>
 #include <sstream>
 #include <string>
@@ -116,6 +117,7 @@ std::vector<SpellRow> parseSpells(std::string_view text, MapErrors& errors) {
 	TsvReader r(tsv, SPELL_COLUMNS, errors);
 	std::vector<SpellRow> rows;
 	std::map<std::string, int> seen;
+	std::map<Skill, int> perSchool; // the spellbook's grid holds SPELLBOOK_SLOTS of a school
 	for (const TsvRow& row : tsv.rows) {
 		if (!r.headerOk())
 			break;
@@ -186,6 +188,17 @@ std::vector<SpellRow> parseSpells(std::string_view text, MapErrors& errors) {
 			continue;
 		if (const auto [it, fresh] = seen.emplace(s.id, s.line); !fresh) {
 			r.error("id", "'" + s.id + "' again (first on line " + std::to_string(it->second) + ")");
+			continue;
+		}
+		if (++perSchool[s.school] > SPELLBOOK_SLOTS) {
+			r.error(
+				"school",
+				std::format(
+					"more than {} spells of this school: the spellbook's grid holds {}",
+					SPELLBOOK_SLOTS,
+					SPELLBOOK_SLOTS
+				)
+			);
 			continue;
 		}
 		rows.push_back(std::move(s));

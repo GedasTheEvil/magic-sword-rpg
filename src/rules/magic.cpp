@@ -333,38 +333,96 @@ PartyCast castOnParty(
 	return {false, {}};
 }
 
-std::string spellInfo(const PartyTables& partyTables, const Character& c, const SpellRow& spell) {
-	const SkillLevel known = schoolSkill(c, spell.school);
-	std::string text = std::format(
-		"{} ({} {}): {}\nMana {}",
-		spell.name,
-		partyTables.skill(spell.school).name,
-		partyTables.rankName[rankIndex(spell.rank)],
-		spell.text,
-		spell.mana
-	);
-	const SpellAmount& amount = spell.amount[rankIndex(known.rank)];
-	if (amount.set) {
-		const auto [lo, hi] = amountRange(amount, known.level);
-		text += lo == hi ? std::format(", {}", lo) : std::format(", {} - {}", lo, hi);
-		if (amount.percent > 0)
-			text += std::format(" + {} % of the maximum", amount.percent);
-		text += spell.effect == SpellEffect::Bolt || spell.effect == SpellEffect::Sparks ||
-						spell.effect == SpellEffect::Tremor || spell.effect == SpellEffect::TurnUndead
-					? " damage"
-				: spell.effect == SpellEffect::Heal ? " health"
-													: "";
+namespace {
+
+// "4 + 1 a level", "1d3 a level", "1d9+3"; empty for none.
+std::string amountPhrase(const SpellAmount& a) {
+	const bool base = a.base != Dice{}, per = a.perLevel != Dice{};
+	if (base && per)
+		return std::format("{} + {} a level", diceText(a.base), diceText(a.perLevel));
+	if (per)
+		return diceText(a.perLevel) + " a level";
+	return base ? diceText(a.base) : std::string{};
+}
+
+// "1 hour a level", "1 hour + 5 minutes a level", "2 hours".
+std::string lengthPhrase(const SpellLength& l) {
+	if (l.minutes > 0 && l.perLevel > 0)
+		return std::format("{} + {} a level", lengthText(l.minutes), lengthText(l.perLevel));
+	if (l.perLevel > 0)
+		return lengthText(l.perLevel) + " a level";
+	return lengthText(l.minutes);
+}
+
+// One rank's numbers.
+std::string rankPhrase(const SpellRow& s, size_t k) {
+	std::vector<std::string> parts;
+	if (const SpellAmount& a = s.amount[k]; a.set) {
+		std::string what = amountPhrase(a);
+		if (a.percent > 0)
+			what = std::format("{} % of the maximum health{}", a.percent, what.empty() ? "" : " + " + what);
+		switch (s.effect) {
+		case SpellEffect::Bolt:
+		case SpellEffect::Sparks:
+		case SpellEffect::Tremor:
+		case SpellEffect::TurnUndead:
+			parts.push_back(what + " damage");
+			break;
+		case SpellEffect::Heal:
+			parts.push_back(what + " health");
+			break;
+		case SpellEffect::Resist:
+			parts.push_back("resistance +" + what);
+			break;
+		case SpellEffect::MaxHealth:
+			parts.push_back("maximum health +" + what);
+			break;
+		case SpellEffect::MaxMana:
+			parts.push_back("maximum mana +" + what);
+			break;
+		case SpellEffect::StoneSkin:
+			parts.push_back("armour class +" + what);
+			break;
+		case SpellEffect::Bless:
+			parts.push_back("attack +" + what);
+			break;
+		default:
+			parts.push_back(what);
+		}
 	}
-	if (const double minutes = lengthMinutes(spell, known); minutes > 0.0)
-		text += ", for " + lengthText(minutes);
-	text += std::format(
-		"\nAt {} {} ({}){}",
-		partyTables.skill(spell.school).name,
-		known.level,
-		partyTables.rankName[rankIndex(known.rank)],
-		wholeParty(spell, known.rank) && spell.target == SpellTarget::Character ? ": the whole party" : ""
-	);
-	return text;
+	if (const std::optional<float> size = s.size[k]) {
+		const auto n = static_cast<int>(std::lround(*size));
+		switch (s.effect) {
+		case SpellEffect::Sparks:
+			parts.push_back(std::format("{} sparks", n));
+			break;
+		case SpellEffect::CureWeak:
+			parts.push_back(std::format("a weakness up to {} a level old", lengthText(*size)));
+			break;
+		default:
+			parts.push_back(std::format("radius {} m", n));
+		}
+	} else if (s.effect == SpellEffect::CureWeak)
+		parts.emplace_back("a weakness of any age");
+	if (const SpellLength& l = s.length[k]; l.set)
+		parts.push_back("lasts " + lengthPhrase(l));
+	if (s.target == SpellTarget::Character)
+		parts.emplace_back(wholeParty(s, static_cast<Rank>(k)) ? "the whole party" : "one character");
+	if (s.recovery[k] < s.recovery[0])
+		parts.push_back(std::format("{} times faster", static_cast<int>(std::lround(s.recovery[0] / s.recovery[k]))));
+	std::string text;
+	for (const std::string& p : parts)
+		text += (text.empty() ? "" : ", ") + p;
+	return text.empty() ? "-" : text;
+}
+
+} // namespace
+
+SpellInfoBox spellInfoBox(const PartyTables& partyTables, const SpellRow& spell) {
+	SpellInfoBox box{spell.name, partyTables.skill(spell.school).name, std::format("Mana {}", spell.mana), spell.text};
+	for (size_t k = 0; k < RANKS; k++)
+		box.ranks[k] = partyTables.rankName[k] + ": " + rankPhrase(spell, k);
+	return box;
 }
 
 std::vector<Skill> knownSchools(const PartyTables& partyTables, const Character& c) {
@@ -377,10 +435,10 @@ std::vector<Skill> knownSchools(const PartyTables& partyTables, const Character&
 	return out;
 }
 
-std::vector<const SpellRow*> knownSpells(const Tables& tables, const Character& c, Skill school) {
+std::vector<const SpellRow*> schoolSpells(const Tables& tables, Skill school) {
 	std::vector<const SpellRow*> out;
 	for (const SpellRow& s : tables.spells)
-		if (s.school == school && knowsSpell(c, s.id))
+		if (s.school == school && out.size() < SPELLBOOK_SLOTS)
 			out.push_back(&s);
 	return out;
 }

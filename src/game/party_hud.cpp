@@ -435,7 +435,7 @@ void PartyHud::buffs(const PartyHudFrame& frame, float /*canvasW*/) {
 		if (spell == nullptr)
 			continue;
 		const Rect r = {x, y, BUFF_ICON, BUFF_ICON};
-		if (const int id = spellIcons_.texture(*spell); id != 0)
+		if (const int id = spellIcons_.texture(spell->icon); id != 0)
 			ui::texturedRect(r, id, {1.f, 1.f, 1.f});
 		if (frame.pointer && r.contains(frame.pointerX, frame.pointerY))
 			ui::info(r, spell->name + ": " + leftText(b.until, g.time.minutes));
@@ -453,7 +453,7 @@ void PartyHud::memberBuffs(const PartyHudFrame& frame, const ui::PortraitSlot& s
 		const SpellRow* spell = frame.data->spell(b.spell);
 		if (spell == nullptr || x + side > f.x + f.w)
 			continue;
-		if (const int id = spellIcons_.texture(*spell); id != 0)
+		if (const int id = spellIcons_.texture(spell->icon); id != 0)
 			ui::texturedRect({x, f.y + f.h - side - 0.3f, side, side}, id, {1.f, 1.f, 1.f});
 		x += side;
 	}

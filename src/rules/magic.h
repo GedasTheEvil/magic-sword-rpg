@@ -6,6 +6,7 @@
 #include "../core/rgb.h"
 #include "../core/rng.h"
 #include "../world/tables.h"
+#include <array>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -81,11 +82,16 @@ struct PartyCast {
 	Rng& rng
 );
 
-// The spellbook's info box: what it does, its cost, its numbers at the caster's skill.
-[[nodiscard]] std::string spellInfo(const PartyTables& partyTables, const Character& c, const SpellRow& spell);
+// The spellbook's info box (MM6's): left the picture, the school, the mana; right the name, what it does and a line
+// per rank with its numbers ("Normal: 4 + 1 a level damage").
+struct SpellInfoBox {
+	std::string name, school, mana, text;
+	std::array<std::string, RANKS> ranks;
+};
+[[nodiscard]] SpellInfoBox spellInfoBox(const PartyTables& partyTables, const SpellRow& spell);
 // The schools the character knows (magic skills above level 0), in skill order: the spellbook's tabs.
 [[nodiscard]] std::vector<Skill> knownSchools(const PartyTables& partyTables, const Character& c);
-// The spells of `school` the character knows, in the table's order.
-[[nodiscard]] std::vector<const SpellRow*> knownSpells(const Tables& tables, const Character& c, Skill school);
+// The spellbook's slots of `school`: its spells in the table's order (at most SPELLBOOK_SLOTS), known or not.
+[[nodiscard]] std::vector<const SpellRow*> schoolSpells(const Tables& tables, Skill school);
 
 #endif

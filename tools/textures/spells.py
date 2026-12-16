@@ -1,14 +1,18 @@
-"""Paint the spells' pictures (plan magic-normal-spells, design.md Magic): an icon per spell and the inventory pictures
-of the items that teach them (spell books and rune stones).
+"""Paint the spells' pictures (plan magic-normal-spells, design.md Magic): an icon per spell, a picture per school,
+the spellbook's parchment page and the inventory pictures of the items that teach spells (one per school and rank).
 
-    python3 tools/textures/spells.py [--only icons|items] [ID...]
+    python3 tools/textures/spells.py [--only icons|schools|book|items] [ID...]
 
-    media/textures/spells/<icon>.png        64 x 64 RGBA: a spell's icon (spells.tsv's icon, default its id): a
-                                            disc in its school's colour with the effect's sign; the spellbook, the
-                                            buffs over the view
-    media/textures/inventory/<id>.png       64 x 64 RGBA (one grid cell): every items/books.tsv row that teaches a
-                                            spell (a book in its school's colour, the sign on its cover) and every
-                                            items/runes.tsv row (a grey stone, the sign cut in, coloured)
+    media/textures/spells/<icon>.png        64 x 64 RGBA: a spell's icon (spells.tsv's icon, default its id): the
+                                            effect's sign in its school's colours, outlined, on nothing (no disc);
+                                            the spellbook's grid, the buffs over the view
+    media/textures/spells/school_<s>.png    128 x 64 RGBA: a school's framed picture, the grid's first cell; its
+                                            middle square on the school's bookmark
+    media/textures/spells/book.png          1024 x 618 RGB: the spellbook's parchment page, its binding left
+    media/textures/inventory/<picture>.png  64 x 64 RGBA (one grid cell): the picture of the books.tsv and runes.tsv
+                                            rows that teach a spell: one per school and rank (book_fire_normal,
+                                            rune_fire_normal; design.md Magic), a book in the school's colour, a
+                                            grey stone with the school's sign cut in; the rank's marks on it
 
 Reads content/tables/spells.tsv and the item tables. Once written the PNGs are the source: repaint them by hand and
 the game shows them without a rebuild; run this again only to start one over (it overwrites what it writes).
@@ -16,9 +20,10 @@ the game shows them without a rebuild; run this again only to start one over (it
 
 import math
 import os
+import random
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TABLES = os.path.join(ROOT, "content", "tables")
@@ -68,7 +73,7 @@ def finish(pic, path):
 # ---------------------------------------------------------------- the effects' signs, in a box (x0, y0, size)
 
 
-def sign(d, effect, x0, y0, size, colour, width):
+def sign(d, effect, x0, y0, size, colour, width, hole=INK, shine=WHITE):
     """The effect's sign drawn in the square at (x0, y0) of side size."""
     def p(u, v):
         return (x0 + u * size, y0 + v * size)
@@ -102,7 +107,7 @@ def sign(d, effect, x0, y0, size, colour, width):
     elif effect == "far_sight":  # an eye
         d.chord([*p(0.08, 0.25), *p(0.92, 0.95)], 200, 340, fill=colour)
         d.chord([*p(0.08, 0.05), *p(0.92, 0.75)], 20, 160, fill=colour)
-        disc(0.5, 0.5, 0.12, fill=INK)
+        disc(0.5, 0.5, 0.12, fill=hole)
     elif effect == "feather_fall":  # a feather
         line([(0.25, 0.9), (0.75, 0.1)], width * 0.7)
         for k in range(5):
@@ -120,8 +125,8 @@ def sign(d, effect, x0, y0, size, colour, width):
         poly([(0.2, 0.45), (0.8, 0.45), (0.5, 0.85)])
         if effect == "heal":
             line([(0.5, 0.28), (0.5, 0.6)], width * 0.7)
-            d.line([p(0.36, 0.44), p(0.64, 0.44)], fill=INK, width=int(width * 0.7))
-            d.line([p(0.5, 0.3), p(0.5, 0.58)], fill=INK, width=int(width * 0.7))
+            d.line([p(0.36, 0.44), p(0.64, 0.44)], fill=hole, width=int(width * 0.7))
+            d.line([p(0.5, 0.3), p(0.5, 0.58)], fill=hole, width=int(width * 0.7))
     elif effect == "stone_skin":  # stones stacked
         for u, v, r in ((0.32, 0.68, 0.18), (0.68, 0.68, 0.18), (0.5, 0.36, 0.18)):
             cx, cy = p(u, v)
@@ -135,9 +140,9 @@ def sign(d, effect, x0, y0, size, colour, width):
     elif effect == "see_life":  # an eye with a heart for its pupil
         d.chord([*p(0.08, 0.25), *p(0.92, 0.95)], 200, 340, fill=colour)
         d.chord([*p(0.08, 0.05), *p(0.92, 0.75)], 20, 160, fill=colour)
-        disc(0.44, 0.47, 0.07, fill=INK)
-        disc(0.56, 0.47, 0.07, fill=INK)
-        d.polygon([p(0.37, 0.5), p(0.63, 0.5), p(0.5, 0.65)], fill=INK)
+        disc(0.44, 0.47, 0.07, fill=hole)
+        disc(0.56, 0.47, 0.07, fill=hole)
+        d.polygon([p(0.37, 0.5), p(0.63, 0.5), p(0.5, 0.65)], fill=hole)
     elif effect == "bless":  # a star of eight points
         pts = []
         for k in range(16):
@@ -148,9 +153,9 @@ def sign(d, effect, x0, y0, size, colour, width):
     elif effect == "turn_undead":  # a skull
         disc(0.5, 0.42, 0.28)
         poly([(0.34, 0.6), (0.66, 0.6), (0.62, 0.82), (0.38, 0.82)])
-        disc(0.4, 0.42, 0.08, fill=INK)
-        disc(0.6, 0.42, 0.08, fill=INK)
-        d.polygon([p(0.47, 0.6), p(0.53, 0.6), p(0.5, 0.52)], fill=INK)
+        disc(0.4, 0.42, 0.08, fill=hole)
+        disc(0.6, 0.42, 0.08, fill=hole)
+        d.polygon([p(0.47, 0.6), p(0.53, 0.6), p(0.5, 0.52)], fill=hole)
     elif effect == "cure_fear":  # calm waves
         for v in (0.32, 0.52, 0.72):
             d.arc([*p(0.1, v - 0.12), *p(0.5, v + 0.12)], 180, 360, fill=colour, width=int(width * 0.8))
@@ -158,7 +163,7 @@ def sign(d, effect, x0, y0, size, colour, width):
     elif effect == "max_mana":  # a drop and a star
         poly([(0.5, 0.12), (0.72, 0.55), (0.28, 0.55)])
         disc(0.5, 0.6, 0.22)
-        disc(0.44, 0.58, 0.06, fill=WHITE)
+        disc(0.44, 0.58, 0.06, fill=shine)
     elif effect == "cure_weak":  # an arrow up
         poly([(0.5, 0.1), (0.82, 0.45), (0.62, 0.45), (0.62, 0.88), (0.38, 0.88), (0.38, 0.45), (0.18, 0.45)])
     else:  # a burst (mind_blast and anything new)
@@ -168,6 +173,54 @@ def sign(d, effect, x0, y0, size, colour, width):
             r = 0.44 if k % 2 == 0 else 0.2
             pts.append((0.5 + r * math.cos(a), 0.5 + r * math.sin(a)))
         poly(pts)
+
+
+def school_sign(d, school, x0, y0, size, colour, width, hole=INK):
+    """A school's own sign in the square at (x0, y0) of side size."""
+    def p(u, v):
+        return (x0 + u * size, y0 + v * size)
+
+    def poly(points, fill=colour):
+        d.polygon([p(u, v) for u, v in points], fill=fill)
+
+    def line(points, w=width):
+        d.line([p(u, v) for u, v in points], fill=colour, width=int(w), joint="curve")
+
+    if school == "fire":  # three tongues of flame
+        poly([(0.5, 0.05), (0.7, 0.4), (0.78, 0.7), (0.62, 0.95), (0.38, 0.95), (0.22, 0.7), (0.32, 0.45), (0.42, 0.55)])
+        poly([(0.2, 0.3), (0.32, 0.6), (0.28, 0.9), (0.12, 0.75)])
+        poly([(0.82, 0.25), (0.9, 0.7), (0.74, 0.9), (0.72, 0.55)])
+    elif school == "air":  # wind: three curls
+        for v, r in ((0.3, 0.6), (0.52, 0.75), (0.74, 0.5)):
+            line([(0.08, v), (0.08 + r, v)], width)
+            d.arc([*p(0.08 + r - 0.1, v - 0.2), *p(0.08 + r + 0.1, v)], 270, 90 + 360, fill=colour, width=int(width))
+    elif school == "water":  # a drop over waves
+        poly([(0.5, 0.05), (0.7, 0.4), (0.68, 0.55), (0.5, 0.65), (0.32, 0.55), (0.3, 0.4)])
+        for v in (0.78, 0.92):
+            pts = [(0.06 + 0.88 * k / 12, v + 0.05 * math.sin(k * math.pi / 3)) for k in range(13)]
+            line(pts, width * 0.8)
+    elif school == "earth":  # two peaks and a stone
+        poly([(0.02, 0.9), (0.35, 0.2), (0.55, 0.6), (0.7, 0.35), (0.98, 0.9)])
+        poly([(0.3, 0.9), (0.4, 0.75), (0.6, 0.74), (0.7, 0.9)], fill=hole)
+    elif school == "spirit":  # a sun of long and short rays
+        for k in range(16):
+            a = k * math.pi / 8
+            r = 0.47 if k % 2 == 0 else 0.33
+            line([(0.5 + 0.18 * math.cos(a), 0.5 + 0.18 * math.sin(a)), (0.5 + r * math.cos(a), 0.5 + r * math.sin(a))], width * 0.7)
+        poly([(0.5 + 0.2 * math.cos(k * math.pi / 8), 0.5 + 0.2 * math.sin(k * math.pi / 8)) for k in range(16)])
+    elif school == "mind":  # a head in profile, an eye in it
+        poly([(0.35, 0.95), (0.35, 0.75), (0.22, 0.62), (0.2, 0.35), (0.35, 0.12), (0.6, 0.08), (0.8, 0.2), (0.85, 0.45),
+              (0.92, 0.58), (0.82, 0.62), (0.82, 0.75), (0.66, 0.78), (0.66, 0.95)])
+        d.chord([*p(0.42, 0.3), *p(0.72, 0.5)], 0, 360, fill=hole)
+    elif school == "body":  # a figure, arms and legs spread
+        cx, cy = p(0.5, 0.15)
+        d.ellipse([cx - 0.1 * size, cy - 0.1 * size, cx + 0.1 * size, cy + 0.1 * size], fill=colour)
+        line([(0.5, 0.25), (0.5, 0.6)], width * 1.4)
+        line([(0.12, 0.3), (0.5, 0.36), (0.88, 0.3)], width)
+        line([(0.2, 0.95), (0.5, 0.58), (0.8, 0.95)], width)
+    else:  # light, dark: a star
+        poly([(0.5 + (0.45 if k % 2 == 0 else 0.15) * math.cos(k * math.pi / 4 - math.pi / 2),
+               0.5 + (0.45 if k % 2 == 0 else 0.15) * math.sin(k * math.pi / 4 - math.pi / 2)) for k in range(8)])
 
 
 def effect_of(spell):
@@ -180,40 +233,150 @@ def effect_of(spell):
 # ---------------------------------------------------------------- the pictures
 
 
+def lighter(c, t):
+    return tuple(int(v + (255 - v) * t) for v in c)
+
+
+def painted(draw_mask, n, fill, rim, outline=3, shadow=True):
+    """A sign as a painted picture on nothing: draw_mask(d) draws it in white on an L image of n x n; filled with a
+    gradient from the school's light colour (top) to its colour, outlined in its rim colour, a soft shadow under it."""
+    mask = Image.new("L", (n, n), 0)
+    draw_mask(ImageDraw.Draw(mask))
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    if shadow:
+        sh = mask.filter(ImageFilter.MaxFilter(outline * 2 + 1)).filter(ImageFilter.GaussianBlur(n / 40))
+        sh = ImageChops.offset(sh, n // 60, n // 40).point(lambda v: v * 0.45)
+        out.paste((20, 12, 6, 255), (0, 0), sh)
+    edge = mask.filter(ImageFilter.MaxFilter(outline * 2 + 1))
+    out.paste(rim + (255,), (0, 0), edge)
+    grad = Image.new("RGBA", (n, n))
+    top, bottom = lighter(fill, 0.55), fill
+    gd = ImageDraw.Draw(grad)
+    for y in range(n):
+        t = y / (n - 1)
+        gd.line([(0, y), (n, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bottom)) + (255,))
+    out.paste(grad, (0, 0), mask)
+    # A highlight: the top left of the fill a little lighter.
+    hl = ImageChops.multiply(mask, ImageChops.offset(mask, n // 30, n // 30).point(lambda v: 255 - v))
+    out.paste(lighter(fill, 0.85) + (255,), (0, 0), hl.point(lambda v: v * 0.5))
+    return out
+
+
 def icon(spell):
     n = S * SS
-    pic = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(pic)
     fill, rim = SCHOOLS[spell["school"]]
-    d.ellipse([2 * SS, 2 * SS, n - 3 * SS, n - 3 * SS], fill=rim)
-    d.ellipse([5 * SS, 5 * SS, n - 6 * SS, n - 6 * SS], fill=fill)
-    sign(d, effect_of(spell), 14 * SS, 14 * SS, 36 * SS, WHITE, 4 * SS)
-    return pic
+    return painted(lambda d: sign(d, effect_of(spell), 5 * SS, 5 * SS, 54 * SS, 255, 5 * SS, 0, 0), n, fill, rim, 2 * SS)
 
 
-def book(spell):
+def school_picture(school):
+    """128 x 64: a gilt frame, inside a dark field of the school's colour with a fine weave, the school's sign big."""
+    w, h = 128 * SS, 64 * SS
+    fill, rim = SCHOOLS[school]
+    pic = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pic)
+    gold, gold_dark = (196, 160, 82), (110, 82, 34)
+    d.rectangle([0, 0, w - 1, h - 1], fill=gold_dark)
+    d.rectangle([SS, SS, w - 1 - SS, h - 1 - SS], fill=gold)
+    d.rectangle([3 * SS, 3 * SS, w - 1 - 3 * SS, h - 1 - 3 * SS], fill=gold_dark)
+    inner = [4 * SS, 4 * SS, w - 1 - 4 * SS, h - 1 - 4 * SS]
+    field = tuple(int(v * 0.3 + 30) for v in rim)
+    d.rectangle(inner, fill=field)
+    weave = tuple(min(255, int(v * 1.25)) for v in field)
+    for k in range(-h, w, 4 * SS):
+        d.line([(inner[0] + k, inner[1]), (inner[0] + k + h, inner[3])], fill=weave, width=SS)
+        d.line([(inner[0] + k + h, inner[1]), (inner[0] + k, inner[3])], fill=weave, width=SS)
+    for x, y in ((6, 6), (122, 6), (6, 58), (122, 58)):  # the frame's corner studs
+        d.rectangle([(x - 2) * SS, (y - 2) * SS, (x + 2) * SS, (y + 2) * SS], fill=gold)
+    side = 52 * SS
+    sym = painted(lambda dd: school_sign(dd, school, 0, 0, side, 255, 5 * SS, 0), side, fill, rim, 2 * SS)
+    pic.alpha_composite(sym, ((w - side) // 2, (h - side) // 2))
+    out = pic.resize((128, 64), Image.LANCZOS)
+    return out
+
+
+def book_page():
+    """1024 x 618: an old parchment page, its binding of dark leather and a knot band left, the pages' stacked edges
+    at the right and the bottom."""
+    w, h = 1024, 618
+    rnd = random.Random(7)
+    page = Image.new("RGB", (w, h), (226, 212, 178))
+    # Blotches: coarse noise blurred, then a fine grain.
+    coarse = Image.new("L", (w // 16, h // 16))
+    coarse.putdata([rnd.randint(0, 255) for _ in range((w // 16) * (h // 16))])
+    coarse = coarse.resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(18))
+    fine = Image.new("L", (w, h))
+    fine.putdata([rnd.randint(110, 145) for _ in range(w * h)])
+    dark = Image.new("RGB", (w, h), (176, 150, 104))
+    page = Image.composite(dark, page, coarse.point(lambda v: max(0, v - 120) * 1.4))
+    page = ImageChops.multiply(page, Image.merge("RGB", [fine.point(lambda v: v + 120)] * 3))
+    d = ImageDraw.Draw(page)
+    # The edges browned: a frame darkened in steps.
+    edge = Image.new("L", (w, h), 0)
+    ed = ImageDraw.Draw(edge)
+    ed.rectangle([0, 0, w, h], fill=150)
+    ed.rectangle([60, 22, w - 30, h - 34], fill=0)
+    edge = edge.filter(ImageFilter.GaussianBlur(30))
+    page = Image.composite(Image.new("RGB", (w, h), (150, 116, 70)), page, edge)
+    d = ImageDraw.Draw(page)
+    # The pages' stacked edges.
+    for k in range(6):
+        y = h - 6 - k * 4
+        d.line([(70, y), (w - 8 - k * 3, y)], fill=(160, 136, 98), width=1)
+        x = w - 6 - k * 4
+        d.line([(x, 10 + k * 2), (x, h - 8 - k * 4)], fill=(160, 136, 98), width=1)
+    # The binding: leather, a gilt line, a knot band.
+    d.rectangle([0, 0, 52, h], fill=(70, 40, 22))
+    for k in range(0, h, 3):
+        d.line([(0, k), (52, k)], fill=(62 + rnd.randint(-6, 6), 35, 19))
+    d.line([(52, 0), (52, h)], fill=(196, 160, 82), width=3)
+    d.line([(14, 0), (14, h)], fill=(140, 108, 50), width=2)
+    d.line([(40, 0), (40, h)], fill=(140, 108, 50), width=2)
+    for y in range(0, h, 26):  # the knot band: interlaced loops
+        d.arc([15, y, 39, y + 26], 300, 60, fill=(196, 160, 82), width=3)
+        d.arc([15, y, 39, y + 26], 120, 240, fill=(196, 160, 82), width=3)
+        d.line([(20, y + 4), (34, y + 22)], fill=(196, 160, 82), width=2)
+        d.line([(34, y + 4), (20, y + 22)], fill=(196, 160, 82), width=2)
+    # The page's shade beside the binding.
+    shade = Image.new("L", (w, h), 0)
+    sd = ImageDraw.Draw(shade)
+    for x in range(53, 120):
+        sd.line([(x, 0), (x, h)], fill=int(110 * (1 - (x - 53) / 67) ** 2))
+    page = Image.composite(Image.new("RGB", (w, h), (90, 66, 36)), page, shade)
+    return page
+
+
+RANK_MARKS = {"normal": 1, "expert": 2, "master": 3, "grandmaster": 4}
+
+
+def book(school, rank):
     n = S * SS
     pic = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     d = ImageDraw.Draw(pic)
-    fill, rim = SCHOOLS[spell["school"]]
+    fill, rim = SCHOOLS[school]
     d.rectangle([14 * SS, 6 * SS, 56 * SS, 60 * SS], fill=WHITE, outline=(150, 140, 120), width=SS)  # the pages
     d.rounded_rectangle([8 * SS, 3 * SS, 52 * SS, 59 * SS], radius=3 * SS, fill=rim)  # the cover
     d.rounded_rectangle([11 * SS, 5 * SS, 50 * SS, 57 * SS], radius=2 * SS, fill=fill)
     d.rectangle([8 * SS, 3 * SS, 14 * SS, 59 * SS], fill=rim)  # the spine
-    sign(d, effect_of(spell), 17 * SS, 15 * SS, 30 * SS, WHITE, 3 * SS)
+    for k in range(RANK_MARKS[rank]):  # the rank: gilt bands on the spine
+        y = (10 + k * 6) * SS
+        d.rectangle([8 * SS, y, 14 * SS, y + 2 * SS], fill=(214, 178, 90))
+    school_sign(d, school, 18 * SS, 16 * SS, 28 * SS, WHITE, 3 * SS)
     return pic
 
 
-def rune(spell):
+def rune(school, rank):
     n = S * SS
     pic = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     d = ImageDraw.Draw(pic)
-    fill, rim = SCHOOLS[spell["school"]]
+    fill, rim = SCHOOLS[school]
     stone = [(10, 20), (22, 6), (46, 5), (58, 22), (56, 50), (40, 60), (16, 57), (6, 40)]
     d.polygon([(x * SS, y * SS) for x, y in stone], fill=(118, 116, 110), outline=(60, 58, 54))
     d.polygon([(x * SS, y * SS) for x, y in [(14, 22), (24, 10), (44, 9), (52, 22), (34, 20)]], fill=(140, 138, 132))
-    sign(d, effect_of(spell), 16 * SS, 14 * SS, 32 * SS, rim, 4 * SS)
-    sign(d, effect_of(spell), 17 * SS, 15 * SS, 30 * SS, fill, 3 * SS)
+    school_sign(d, school, 16 * SS, 14 * SS, 32 * SS, rim, 4 * SS)
+    school_sign(d, school, 17 * SS, 15 * SS, 30 * SS, fill, 3 * SS)
+    for k in range(RANK_MARKS[rank]):  # the rank: notches along the bottom
+        x = (22 + k * 7) * SS
+        d.line([(x, 52 * SS), (x + 3 * SS, 56 * SS)], fill=(50, 48, 44), width=2 * SS)
     return pic
 
 
@@ -227,13 +390,25 @@ def main(args):
         for s in spells.values():
             if not wanted or s["id"] in wanted:
                 finish(icon(s), os.path.join(SPELLS_OUT, (s.get("icon") or s["id"]) + ".png"))
+    if only in (None, "schools"):
+        for school in sorted({s["school"] for s in spells.values()}):
+            path = os.path.join(SPELLS_OUT, "school_" + school + ".png")
+            school_picture(school).save(path)
+            print("wrote", os.path.relpath(path, ROOT))
+    if only in (None, "book"):
+        path = os.path.join(SPELLS_OUT, "book.png")
+        book_page().save(path)
+        print("wrote", os.path.relpath(path, ROOT))
     if only in (None, "items"):
+        done = set()
         for kind, draw in (("books", book), ("runes", rune)):
             for item in read_tsv(os.path.join(TABLES, "items", kind + ".tsv")):
                 spell = spells.get(item.get("teaches", ""))
-                if spell is None or (wanted and item["id"] not in wanted):
+                picture = item.get("picture") or item["id"]
+                if spell is None or picture in done or (wanted and item["id"] not in wanted):
                     continue
-                finish(draw(spell), os.path.join(ITEMS_OUT, (item.get("picture") or item["id"]) + ".png"))
+                done.add(picture)
+                finish(draw(spell["school"], spell.get("rank") or "normal"), os.path.join(ITEMS_OUT, picture + ".png"))
 
 
 if __name__ == "__main__":

@@ -420,6 +420,9 @@ struct SpellLength {
 	bool set = false;
 	int minutes = 0, perLevel = 0;
 };
+// A school's spells in the spellbook's 3 x 4 grid, after the school's picture: its rows in spells.tsv's order, each a
+// fixed slot (design.md Magic).
+constexpr int SPELLBOOK_SLOTS = 11;
 struct SpellRow {
 	std::string id, name;
 	Skill school = Skill::Fire; // a magic skill (skills.tsv's group magic)

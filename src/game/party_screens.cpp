@@ -132,6 +132,41 @@ Character* SpellbookScreen::shown() const {
 
 int& SpellbookScreen::tab() { return tabs_[static_cast<size_t>(std::clamp(game_.selected, 0, PARTY_SIZE - 1))]; }
 
+namespace {
+
+std::vector<Skill> schoolsOf(const PartyTables& partyTables, const Character* c) {
+	return c != nullptr ? knownSchools(partyTables, *c) : std::vector<Skill>{};
+}
+
+} // namespace
+
+const SpellRow* SpellbookScreen::spellAt(int slot) {
+	Character* ch = shown();
+	const std::vector<Skill> schools = schoolsOf(partyTables_, ch);
+	if (schools.empty() || slot < 0)
+		return nullptr;
+	const int shownTab = std::clamp(tab(), 0, static_cast<int>(schools.size()) - 1);
+	const std::vector<const SpellRow*> spells = schoolSpells(tables_, schools[static_cast<size_t>(shownTab)]);
+	if (slot >= static_cast<int>(spells.size()) || !knowsSpell(*ch, spells[static_cast<size_t>(slot)]->id))
+		return nullptr;
+	return spells[static_cast<size_t>(slot)];
+}
+
+void SpellbookScreen::setQuick(const SpellRow& spell) {
+	Character* ch = shown();
+	ch->quickSpell = ch->quickSpell == spell.id ? std::string{} : spell.id;
+	ui::message(
+		ch->quickSpell.empty() ? std::format("{} has no quick spell", ch->name)
+							   : std::format("{}'s quick spell: {} (Z)", ch->name, spell.name)
+	);
+}
+
+SpellbookHit SpellbookScreen::hitAt(const ScreenContext& c, float x, float y) {
+	const ui::Point p = c.screenPoint(x, y);
+	const auto tabs = static_cast<int>(schoolsOf(partyTables_, shown()).size());
+	return spellbookAt(spellbookLayout(tabs), p.x, p.y);
+}
+
 bool SpellbookScreen::handle(const SDL_Event& event, ScreenContext& c) {
 	const bool keyDown = event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat;
 	const SDL_Scancode key = keyDown ? event.key.scancode : SDL_SCANCODE_UNKNOWN;
@@ -140,10 +175,16 @@ bool SpellbookScreen::handle(const SDL_Event& event, ScreenContext& c) {
 		close();
 	else if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4)
 		select_(static_cast<int>(key - SDL_SCANCODE_1));
-	else if (button && event.button.button == SDL_BUTTON_LEFT)
+	else if (key == SDL_SCANCODE_Z) { // the hovered spell becomes the quick spell
+		if (const std::optional<ui::Point> at = c.pointerAt()) {
+			const SpellbookHit hit = hitAt(c, at->x, at->y);
+			if (const SpellRow* s = hit.kind == SpellbookHit::Kind::Spell ? spellAt(hit.index) : nullptr)
+				setQuick(*s);
+		}
+	} else if (button && event.button.button == SDL_BUTTON_LEFT)
 		click(c, event.button.x, event.button.y);
 	else if (button && event.button.button == SDL_BUTTON_RIGHT)
-		ui::holdInfo(); // the info box of the row under the pointer, while held
+		ui::holdInfo(); // the info box of what is under the pointer, while held
 	else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_RIGHT)
 		ui::releaseInfo();
 	else
@@ -157,44 +198,40 @@ void SpellbookScreen::click(const ScreenContext& c, float x, float y) {
 		select_(slot); // another's book
 		return;
 	}
-	Character* ch = shown();
-	if (ch == nullptr)
+	if (shown() == nullptr)
 		return;
-	const std::vector<Skill> schools = knownSchools(partyTables_, *ch);
-	int& shownTab = tab();
-	shownTab = std::clamp(shownTab, 0, std::max(0, static_cast<int>(schools.size()) - 1));
-	const std::vector<const SpellRow*> spells = schools.empty()
-													? std::vector<const SpellRow*>{}
-													: knownSpells(tables_, *ch, schools[static_cast<size_t>(shownTab)]);
-	const ui::Point p = c.screenPoint(x, y);
-	const SpellbookLayout layout = spellbookLayout(static_cast<int>(schools.size()), static_cast<int>(spells.size()));
-	const SpellbookHit hit = spellbookAt(layout, p.x, p.y);
+	const SpellbookHit hit = hitAt(c, x, y);
 	switch (hit.kind) {
 	case SpellbookHit::Kind::None:
+	case SpellbookHit::Kind::School:
 		break;
 	case SpellbookHit::Kind::Tab:
-		shownTab = hit.index;
+		tab() = hit.index;
 		break;
-	case SpellbookHit::Kind::Set: {
-		const SpellRow& s = *spells[static_cast<size_t>(hit.index)];
-		ch->quickSpell = ch->quickSpell == s.id ? std::string{} : s.id;
-		ui::message(
-			ch->quickSpell.empty() ? std::format("{} has no quick spell", ch->name)
-								   : std::format("{}'s quick spell: {} (Z)", ch->name, s.name)
-		);
+	case SpellbookHit::Kind::Quick:
+		setting_ = !setting_;
 		break;
-	}
-	case SpellbookHit::Kind::Spell:
+	case SpellbookHit::Kind::Close:
 		close();
-		pick_(*spells[static_cast<size_t>(hit.index)]);
+		break;
+	case SpellbookHit::Kind::Spell:
+		if (const SpellRow* s = spellAt(hit.index)) {
+			if (setting_) {
+				setting_ = false;
+				setQuick(*s);
+			} else {
+				close();
+				pick_(*s);
+			}
+		}
 		break;
 	}
 }
 
 void SpellbookScreen::draw(const ScreenContext& c) {
-	SpellbookViewFrame frame{&tables_, &partyTables_, shown(), 0};
+	SpellbookViewFrame frame{&tables_, &partyTables_, shown(), 0, setting_};
 	if (frame.character != nullptr) {
-		const int schools = static_cast<int>(knownSchools(partyTables_, *frame.character).size());
+		const auto schools = static_cast<int>(knownSchools(partyTables_, *frame.character).size());
 		frame.tab = std::clamp(tab(), 0, std::max(0, schools - 1));
 	}
 	if (const std::optional<ui::Point> at = c.pointerAt()) {
