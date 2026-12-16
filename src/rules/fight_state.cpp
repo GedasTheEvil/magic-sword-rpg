@@ -180,7 +180,7 @@ float FightState::recovering(int member) const {
 	return recovery_[m] <= 0.f ? 0.f : std::clamp(ready_[m] / recovery_[m], 0.f, 1.f);
 }
 
-void FightState::update(const Ground& ground, const FightParty& p, float seconds) {
+void FightState::update(const Ground& ground, const FightParty& p, float seconds, bool bites) {
 	for (float& r : ready_)
 		r = std::max(0.f, r - seconds);
 	if (world_.empty()) {
@@ -189,8 +189,29 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 	}
 	const PartySpot party = spot(p);
 	for (const MonsterEvent& e : monsters_.update(world_, ground, party, seconds, rng_))
-		if (e.kind == MonsterEvent::Kind::Bite)
+		if (e.kind == MonsterEvent::Kind::Bite && bites)
 			bite(p, e.monster);
+	flyMissiles(p, seconds);
+}
+
+void FightState::readyAll() { ready_ = {}; }
+
+std::vector<int> FightState::strikers() const {
+	std::vector<int> out;
+	for (size_t i = 0; i < monsters_.all.size(); i++) {
+		const Monster& m = monsters_.all[i];
+		if (m.alive() && !gone_[i] && m.state == MonsterState::Attack && m.turned <= 0.f)
+			out.push_back(static_cast<int>(i));
+	}
+	return out;
+}
+
+void FightState::strike(const FightParty& p, int i) {
+	if (i >= 0 && static_cast<size_t>(i) < monsters_.all.size() && monsters_.all[static_cast<size_t>(i)].alive())
+		bite(p, i);
+}
+
+void FightState::flyMissiles(const FightParty& p, float seconds) {
 	for (Missile& m : missiles_) {
 		if (m.spell != nullptr) { // plan magic-normal-spells
 			if (!flySpell(p, m, seconds))
@@ -286,26 +307,6 @@ int FightState::actor(const FightParty& p, int selected) const {
 		if (ready(i))
 			return i;
 	return -1;
-}
-
-void FightState::spend(int member, float seconds, int now) {
-	const auto at = static_cast<size_t>(member);
-	recovery_[at] = ready_[at] = seconds;
-	acted_ = member;
-	actedAt_ = now;
-}
-
-bool FightState::flying() const {
-	return std::ranges::any_of(missiles_, [](const Missile& m) { return !m.resting; });
-}
-
-bool FightState::livingNear(float x, float z, float distance) const {
-	for (size_t i = 0; i < monsters_.all.size(); i++) {
-		const Monster& m = monsters_.all[i];
-		if (m.alive() && !gone_[i] && std::hypot(m.x - x, m.z - z) <= distance)
-			return true;
-	}
-	return false;
 }
 
 bool FightState::attack(const FightParty& p, int& selected, int target, int now) {

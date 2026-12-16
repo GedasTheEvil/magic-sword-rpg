@@ -38,7 +38,10 @@ class Fight {
 	);
 	int join(const Tables& tables, const std::vector<Joiner>& walkers, int first);
 	void respawn(const Tables& tables, const std::vector<Obstacle>& decor);
-	void update(const Ground& ground, const FightParty& p, float seconds);
+	void update(const Ground& ground, const FightParty& p, float seconds, bool bites = true);
+	// plan turn-mode: only the missiles fly; monster i strikes once (FightState's, with their sounds and messages).
+	void flyMissiles(const FightParty& p, float seconds);
+	void strike(const FightParty& p, int i);
 	bool attack(const FightParty& p, int& selected, int target, int now);
 	bool cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now);
 	void loot(const FightParty& p, int i);

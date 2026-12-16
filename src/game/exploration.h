@@ -93,8 +93,10 @@ class Exploration {
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
 	[[nodiscard]] int plantAt(const ViewRay& ray) const; // the unpicked plant under a ray; -1 none
 	[[nodiscard]] std::string lookAt(const ViewRay& ray) const;
-	float turnSeconds(float seconds, const bool* keys, int now); // plan turn-mode
+	float turnSeconds(float seconds); // plan turn-mode
+	bool turnAllowsAction();
 	[[nodiscard]] std::string turnBanner() const;
+	void moveParty(const bool* keys, float seconds);
 	[[nodiscard]] const std::vector<Look>& looksHere() const;
 	// A click on the view (plan monster-combat): a monster under it attacked, a corpse looted, else the use key's.
 	void clickView(float mx, float my);
@@ -138,6 +140,7 @@ class Exploration {
 	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach
 	TurnMode turn_; // plan turn-mode
 	int turnActor_ = -1; // the character whose turn waits, this frame
+	bool roundSeen_ = false; // this round's attack phase began (every character made ready)
 	std::string look_; // the right button held on a door, plant or decor: its info box's text (plan classic-mouse-mode)
 	// The monster (or the walker) whose info box shows while the right button is held (plan monster-info); -1: none.
 	int infoMonster_ = -1, infoWalker_ = -1;

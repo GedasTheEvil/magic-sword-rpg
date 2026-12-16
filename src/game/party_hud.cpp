@@ -1,4 +1,5 @@
 #include "party_hud.h"
+#include "../rules/turn_mode.h"
 #include "../render/gl/gl_includes.h"
 #include "../world/daylight.h"
 #include <algorithm>
@@ -155,7 +156,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	sundial(layout, frame);
 	messageLine(layout.message, now);
 	if (!frame.banner.empty())
-		banner(layout.message, frame.banner);
+		banner(layout.message, frame.banner, frame.steps);
 	if (frame.pointer && !frame.spellbook && !frame.characterScreen) {
 		const int hovered = ui::portraitAt(layout, frame.pointerX, frame.pointerY);
 		if (hovered >= 0)
@@ -402,7 +403,7 @@ void PartyHud::sundial(const ui::PartyBarLayout& layout, const PartyHudFrame& fr
 }
 
 // plan turn-mode: the banner at the view's top, the message line's look, red above and below.
-void PartyHud::banner(const Rect& message, const std::string& text) {
+void PartyHud::banner(const Rect& message, const std::string& text, int steps) {
 	constexpr float TOP_GAP = 1.f;
 	const float w = body_.TextWidth(text.c_str()) + 6.f;
 	const Rect r = {message.cx() - w / 2, 100.f - message.h - TOP_GAP, w, message.h};
@@ -413,6 +414,19 @@ void PartyHud::banner(const Rect& message, const std::string& text) {
 	ui::beginText();
 	ui::textCenteredIn(body_, r, text.c_str(), ui::palette().ink, 1.f);
 	ui::beginShapes();
+	if (steps < 0)
+		return;
+	// The walk's indicator (plan turn-mode): one pip a step allowed, filled for those left.
+	constexpr float PIP = 2.f, GAP = 1.f;
+	const float rowW = TurnTuning::WALK_STEPS * PIP + (TurnTuning::WALK_STEPS - 1) * GAP;
+	for (int i = 0; i < TurnTuning::WALK_STEPS; i++) {
+		const Rect pip = {r.cx() - rowW / 2 + static_cast<float>(i) * (PIP + GAP), r.y - GAP - PIP, PIP, PIP};
+		if (i < steps)
+			ui::fillRect(pip, ui::HEALTH_HALF, ui::HEALTH_HALF, 1.f);
+		else
+			ui::fillRect(pip, ui::BAR_EMPTY, ui::BAR_EMPTY, 0.8f);
+		ui::strokeRect(pip, ui::WOOD, 1.f, 1.f);
+	}
 }
 
 void PartyHud::messageLine(const Rect& r, int now) {

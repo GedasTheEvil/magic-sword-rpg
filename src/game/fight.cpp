@@ -106,8 +106,18 @@ void Fight::respawn(const Tables& tables, const std::vector<Obstacle>& decor) {
 	play();
 }
 
-void Fight::update(const Ground& ground, const FightParty& p, float seconds) {
-	state_.update(ground, p, seconds);
+void Fight::update(const Ground& ground, const FightParty& p, float seconds, bool bites) {
+	state_.update(ground, p, seconds, bites);
+	play();
+}
+
+void Fight::flyMissiles(const FightParty& p, float seconds) {
+	state_.flyMissiles(p, seconds);
+	play();
+}
+
+void Fight::strike(const FightParty& p, int i) {
+	state_.strike(p, i);
 	play();
 }
 

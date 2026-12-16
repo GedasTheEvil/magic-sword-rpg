@@ -1,63 +1,90 @@
-// Turn mode (plan turn-mode): the order characters and monsters act in, on and off by Enter, when the world runs and
-// when it waits for a character, a step's length and who it charges.
+// Turn mode (plan turn-mode, MM7's phases): on and off by Enter, the party's attack phase (each able character once,
+// in party order), its walk phase (the steps allowed, ended early), the monsters' attack phase (one blow each, apart)
+// and walk phase (the world runs), then a new round.
 #include "../../external/doctest/doctest.h"
 #include "../../src/rules/turn_mode.h"
+#include <array>
 #include <vector>
 
-TEST_CASE("turn mode: the order is the recoveries' end, a character first on a tie") {
-	const std::vector<TurnActor> order = turnOrder({
-		{.member = 0, .ready = 1.2f},
-		{.monster = 3, .ready = 0.5f},
-		{.member = 2, .ready = 0.f},
-		{.monster = 1, .ready = 0.f},
-		{.member = 1, .ready = 0.5f},
-		{.monster = 0, .ready = 0.5f},
-	});
-	const std::vector<TurnActor> want = {
-		{.member = 2, .ready = 0.f},
-		{.monster = 1, .ready = 0.f},
-		{.member = 1, .ready = 0.5f},
-		{.monster = 0, .ready = 0.5f},
-		{.monster = 3, .ready = 0.5f},
-		{.member = 0, .ready = 1.2f},
-	};
-	CHECK(order == want);
-}
+namespace {
 
-TEST_CASE("turn mode: Enter switches it on and off, anywhere") {
+constexpr std::array<bool, TurnMode::MEMBERS> ALL = {true, true, true, true};
+
+} // namespace
+
+TEST_CASE("turn mode: Enter switches it on and off, anywhere; it starts with the party's attack phase") {
 	TurnMode t;
 	CHECK_FALSE(t.on());
+	CHECK(t.worldSeconds(0.02f) == doctest::Approx(0.02f)); // off: real time
 	t.toggle();
 	CHECK(t.on());
+	CHECK(t.phase() == TurnPhase::PartyAttack);
+	CHECK(t.worldSeconds(0.02f) == 0.f); // the world waits
 	CHECK(t.toggle() == "Turn mode off");
 	CHECK_FALSE(t.on());
 }
 
-TEST_CASE("turn mode: the world waits for a ready character, runs while all recover, a missile flies or a step") {
+TEST_CASE("turn mode: the party's attack phase, each able character once in party order, then its walk phase") {
 	TurnMode t;
-	CHECK(t.worldSeconds(0.02f, true, false) == doctest::Approx(0.02f)); // off: real time
 	t.toggle();
-	CHECK(t.worldSeconds(0.02f, true, false) == 0.f); // a character's turn
-	CHECK(t.worldSeconds(0.02f, false, false) == doctest::Approx(0.02f)); // all recovering: the monsters' turns
-	CHECK(t.worldSeconds(0.02f, true, true) == doctest::Approx(0.02f)); // the arrow lands first
+	const std::array<bool, TurnMode::MEMBERS> able = {true, false, true, true}; // Ruta unconscious
+	CHECK(t.actor(able) == 0);
+	CHECK(t.walk(1.f) == 0.f); // no walking in the attack phase
+	t.acted(0);
+	CHECK(t.actor(able) == 2);
+	t.acted(2);
+	CHECK(t.actor(able) == 3);
+	t.acted(3);
+	CHECK(t.actor(able) == -1);
+	CHECK(t.phase() == TurnPhase::PartyWalk);
+	CHECK(t.stepsLeft() == TurnTuning::WALK_STEPS);
+}
 
-	t.step(2);
-	CHECK(t.stepping());
-	CHECK(t.worldSeconds(0.1f, true, false) == doctest::Approx(0.1f));
-	int ended = -1;
-	float walked = 0.f;
-	for (int frame = 0; frame < 100 && ended < 0; frame++) {
-		ended = t.pass(0.125f); // exact in binary: 4 frames
-		walked += 0.125f;
-	}
-	CHECK(ended == 2); // its recovery starts
-	CHECK(walked == doctest::Approx(TurnTuning::STEP_SECONDS));
-	CHECK_FALSE(t.stepping());
-	CHECK(t.pass(0.1f) == -1);
-	CHECK(t.worldSeconds(0.02f, true, false) == 0.f); // the next one's turn
-
-	t.step(1); // a step cut short by the mode's end charges no one
+TEST_CASE("turn mode: the walk phase's steps, used up or ended early") {
+	TurnMode t;
 	t.toggle();
-	CHECK_FALSE(t.stepping());
-	CHECK(t.pass(1.f) == -1);
+	CHECK(t.actor({}) == -1); // nobody able: straight to the walk
+	REQUIRE(t.phase() == TurnPhase::PartyWalk);
+	CHECK(t.walk(0.4f) == doctest::Approx(0.4f));
+	CHECK(t.stepsLeft() == TurnTuning::WALK_STEPS); // 4.6 m: still 5 steps on the indicator
+	CHECK(t.walk(1.f) == doctest::Approx(1.f));
+	CHECK(t.stepsLeft() == TurnTuning::WALK_STEPS - 1);
+	const float rest = t.walkLeft();
+	CHECK(t.walk(10.f) == doctest::Approx(rest)); // no farther than allowed
+	CHECK(t.phase() == TurnPhase::MonsterAttack);
+
+	TurnMode early;
+	early.toggle();
+	early.actor({});
+	early.walk(1.f);
+	early.endWalk(); // B, an attack or a click
+	CHECK(early.phase() == TurnPhase::MonsterAttack);
+}
+
+TEST_CASE("turn mode: the monsters' attack phase, one blow each apart, then their walk, then a new round") {
+	TurnMode t;
+	t.toggle();
+	t.actor({});
+	t.endWalk();
+	CHECK(t.pass(0.1f) == -1); // waits for the game's list
+	t.monstersStrike({4, 7});
+	CHECK(t.pass(0.016f) == 4);
+	CHECK(t.pass(0.3f) == -1);
+	CHECK(t.pass(TurnTuning::BLOW_SECONDS) == 7);
+	CHECK(t.worldSeconds(0.02f) == 0.f); // the blows: the world still
+	CHECK(t.pass(TurnTuning::BLOW_SECONDS) == -1); // the last blow's pause
+	CHECK(t.phase() == TurnPhase::MonsterWalk);
+	CHECK(t.worldSeconds(0.02f) == doctest::Approx(0.02f)); // the monsters walk
+	CHECK(t.worldSeconds(5.f) == doctest::Approx(TurnTuning::MONSTER_WALK_SECONDS)); // no longer than the phase
+	t.pass(TurnTuning::MONSTER_WALK_SECONDS);
+	CHECK(t.phase() == TurnPhase::PartyAttack); // a new round: everyone acts again
+	CHECK(t.actor(ALL) == 0);
+
+	TurnMode none; // no monster in reach: straight to the walk
+	none.toggle();
+	none.actor({});
+	none.endWalk();
+	none.monstersStrike({});
+	CHECK(none.pass(0.016f) == -1);
+	CHECK(none.phase() == TurnPhase::MonsterWalk);
 }

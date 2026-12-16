@@ -131,7 +131,7 @@ Scenario::View Exploration::scenarioView() const {
 		fight.hostile()
 	};
 	view.walkers = p_.villagers.count();
-	view.turn = !turn_.on() ? 0 : turnActor_ >= 0 ? 1 : 2;
+	view.turn = turn_.on() ? 1 + static_cast<int>(turn_.phase()) : 0;
 	if (top == nullptr && (infoMonster_ >= 0 || infoWalker_ >= 0))
 		view.screen = "monster"; // the monster info box (plan monster-info)
 	else if (top == nullptr && !look_.empty())
@@ -279,9 +279,10 @@ void Exploration::clickView(float mx, float my) {
 			ui::message(w.row->name + " is too far to talk to");
 	} else if (i >= 0 && p_.fight.state().isCorpse(i))
 		p_.fight.loot(fightParty(), i);
-	else if (i >= 0 && p_.game.downFor < 0.f)
-		p_.fight.attack(fightParty(), p_.game.selected, i, GameClock::now());
-	else if (const int plant = i < 0 ? plantAt(ray) : -1; plant >= 0) { // plan foraging
+	else if (i >= 0 && p_.game.downFor < 0.f) {
+		if (turnAllowsAction())
+			p_.fight.attack(fightParty(), p_.game.selected, i, GameClock::now());
+	} else if (const int plant = i < 0 ? plantAt(ray) : -1; plant >= 0) { // plan foraging
 		if (p_.game.forage.reaches(static_cast<size_t>(plant), cam.body.x, cam.body.z))
 			pickPlant(plant);
 		else
@@ -293,6 +294,8 @@ void Exploration::clickView(float mx, float my) {
 // plan monster-combat; a villager nearer than any monster in view (plan village-walkers): the villagers all turn
 // monster (whatever walks outside can be killed) and it is attacked.
 void Exploration::attackKey() {
+	if (!turnAllowsAction())
+		return;
 	int target = -1;
 	float distance = 0.f;
 	if (const int walker = p_.villagers.inView(partySpot(), p_.game.cam.yawDeg, distance);
@@ -304,7 +307,7 @@ void Exploration::attackKey() {
 // --- Magic (plan magic-normal-spells) ---
 
 bool Exploration::castSpell(int member, const SpellRow& spell, int monster, int character) {
-	if (p_.game.downFor >= 0.f)
+	if (p_.game.downFor >= 0.f || !turnAllowsAction())
 		return false;
 	return p_.fight.cast(fightParty(), member, spell, monster, character, GameClock::now());
 }
@@ -490,7 +493,10 @@ bool Exploration::handle(const SDL_Event& event) {
 		ui::message(turn_.toggle());
 	else if (exploring && key == SDL_SCANCODE_B && turnActor_ >= 0) { // plan turn-mode: the turn passes
 		ui::message(g.party.members[static_cast<size_t>(turnActor_)].name + " waits");
-		p_.fight.state().spend(turnActor_, TurnTuning::WAIT_RECOVERY, GameClock::now());
+		turn_.acted(turnActor_);
+	} else if (exploring && key == SDL_SCANCODE_B && turn_.on() && turn_.phase() == TurnPhase::PartyWalk) {
+		turn_.endWalk();
+		ui::message("The walk ends: the monsters' turn");
 	} else if (exploring && key == SDL_SCANCODE_K)
 		p_.fight.killNearest(fightParty()); // debug keys (plan monster-combat): kill the nearest...
 	else if (exploring && key == SDL_SCANCODE_F5) {
@@ -599,62 +605,112 @@ bool Exploration::update(int frame) {
 	return running;
 }
 
-// plan turn-mode: the world's seconds of the frame. While the turn mode is on, the character whose recovery ended
-// first is the selected one and the world waits for it: a walk key starts its step, which runs the world; it runs on
-// its own while every character recovers or a missile flies. Only Enter ends the mode.
-float Exploration::turnSeconds(float seconds, const bool* keys, int now) {
+// plan turn-mode (MM7's phases): the world's seconds of the frame, and the phases run on. The party's attack phase:
+// the next character to act is the selected one (one that attacked or cast has acted); the monsters' attack phase:
+// the blows, one by one; the monsters' walk phase: the world runs, no blows. Between them only the missiles fly.
+float Exploration::turnSeconds(float seconds) {
 	GameState& g = p_.game;
 	FightState& fight = p_.fight.state();
 	turnActor_ = -1;
 	if (!turn_.on()) {
+		roundSeen_ = false;
 		p_.fight.freeze(false);
 		return seconds;
 	}
-	// The world stops when the first recovery ends: one at a time is ready, several only on a tie (party order then).
-	const int actor = g.downFor < 0.f ? fight.actor(fightParty(), -1) : -1;
-	if (actor >= 0 && !turn_.stepping() && !fight.flying()) {
-		g.selected = actor; // its turn
-		turnActor_ = actor;
-		if (Walking(keys))
-			turn_.step(actor);
+	if (turn_.phase() != TurnPhase::PartyAttack)
+		roundSeen_ = false;
+	else if (!roundSeen_) { // a new round: every character may act
+		roundSeen_ = true;
+		fight.readyAll();
 	}
-	const float world = turn_.worldSeconds(seconds, actor >= 0, fight.flying());
-	if (const int stepped = turn_.pass(world); stepped >= 0)
-		fight.spend(stepped, TurnTuning::STEP_RECOVERY, now);
-	p_.fight.freeze(world <= 0.f);
+	if (turn_.phase() == TurnPhase::PartyAttack) {
+		std::array<bool, TurnMode::MEMBERS> able{};
+		for (int i = 0; i < PARTY_SIZE; i++)
+			able[static_cast<size_t>(i)] = g.downFor < 0.f &&
+										   ableToFight(p_.partyTables, g.party.members[static_cast<size_t>(i)]);
+		int actor = turn_.actor(able);
+		while (actor >= 0 && fight.recovering(actor) > 0.f) { // it attacked or cast
+			turn_.acted(actor);
+			actor = turn_.actor(able);
+		}
+		if (actor >= 0) {
+			g.selected = actor;
+			turnActor_ = actor;
+		}
+	}
+	if (turn_.phase() == TurnPhase::MonsterAttack && !turn_.strikersSet())
+		turn_.monstersStrike(fight.strikers());
+	const float world = turn_.worldSeconds(seconds);
+	if (const int striker = turn_.pass(seconds); striker >= 0)
+		p_.fight.strike(fightParty(), striker);
+	if (world <= 0.f)
+		p_.fight.flyMissiles(fightParty(), seconds); // the arrows and spells land
+	p_.fight.freeze(turn_.phase() == TurnPhase::PartyAttack || turn_.phase() == TurnPhase::PartyWalk);
 	return world;
 }
 
-// plan turn-mode: the banner's text: who acts now, then who next, in the order their recoveries end (the characters
-// able to fight, the hostile monsters near).
+// plan turn-mode: an attack or a spell now? In the party's attack phase yes; in its walk phase it ends the walk; in the
+// monsters' phases no.
+bool Exploration::turnAllowsAction() {
+	if (!turn_.on() || turn_.phase() == TurnPhase::PartyAttack)
+		return true;
+	if (turn_.phase() == TurnPhase::PartyWalk) {
+		turn_.endWalk();
+		ui::message("The walk ends: the monsters' turn");
+	}
+	return false;
+}
+
+// plan turn-mode: the banner's text: the phase, who acts, the walk's steps left.
 std::string Exploration::turnBanner() const {
-	const GameState& g = p_.game;
-	const FightState& fight = p_.fight.state();
-	std::vector<TurnActor> actors;
-	for (int i = 0; i < PARTY_SIZE; i++)
-		if (ableToFight(p_.partyTables, g.party.members[static_cast<size_t>(i)]))
-			actors.push_back({.member = i, .ready = fight.readyIn(i)});
-	for (size_t i = 0; i < fight.monsters().size(); i++) {
-		const Monster& m = fight.monsters()[i];
-		if (m.alive() && !fight.gone(i) && m.hostile &&
-			std::hypot(m.x - g.cam.body.x, m.z - g.cam.body.z) <= TurnTuning::RANGE)
-			actors.push_back({.monster = static_cast<int>(i), .ready = m.ready});
+	switch (turn_.phase()) {
+	case TurnPhase::PartyAttack:
+		return turnActor_ >= 0
+				   ? "Turn mode: " + p_.game.party.members[static_cast<size_t>(turnActor_)].name + " acts (B: pass)"
+				   : std::string("Turn mode: the party acts");
+	case TurnPhase::PartyWalk:
+		return std::format(
+			"Turn mode: the party walks, {} step{} left (B: end)",
+			turn_.stepsLeft(),
+			turn_.stepsLeft() == 1 ? "" : "s"
+		);
+	case TurnPhase::MonsterAttack:
+		return "Turn mode: the monsters attack";
+	case TurnPhase::MonsterWalk:
+		return "Turn mode: the monsters move";
 	}
-	std::string text = turnActor_ >= 0
-						   ? "Turn mode: " + g.party.members[static_cast<size_t>(turnActor_)].name + "'s turn"
-						   : std::string("Turn mode");
-	std::string next;
-	int shown = 0;
-	for (const TurnActor& a : turnOrder(std::move(actors))) {
-		if (a.member == turnActor_ && a.character())
-			continue;
-		if (shown++ == 4)
-			break;
-		next += (next.empty() ? "" : ", ") + (a.character()
-												  ? g.party.members[static_cast<size_t>(a.member)].name
-												  : fight.monsters()[static_cast<size_t>(a.monster)].row->name);
+	return "Turn mode";
+}
+
+// plan turn-mode: the party walks only in its walk phase, no farther than its steps left (the rest taken back).
+void Exploration::moveParty(const bool* keys, float seconds) {
+	GameState& g = p_.game;
+	const bool walking = !turn_.on() || turn_.phase() == TurnPhase::PartyWalk;
+	std::array<bool, SDL_SCANCODE_COUNT> held{};
+	std::copy_n(keys, SDL_SCANCODE_COUNT, held.begin());
+	if (!walking)
+		for (const SDL_Scancode k : WALK_KEYS)
+			held[static_cast<size_t>(k)] = false;
+	const float x0 = g.cam.body.x, z0 = g.cam.body.z;
+	Move(
+		*p_.world,
+		p_.tables,
+		g.cam,
+		p_.sounds,
+		held.data(),
+		seconds, // turning and looking round are free in the turn mode
+		partyBuff(g.party, SpellEffect::FeatherFall) != nullptr
+	);
+	if (!turn_.on())
+		return;
+	const float dx = g.cam.body.x - x0, dz = g.cam.body.z - z0, d = std::hypot(dx, dz);
+	if (d <= 0.f)
+		return;
+	const float allowed = turn_.walk(d);
+	if (allowed < d) {
+		g.cam.body.x = x0 + dx * allowed / d;
+		g.cam.body.z = z0 + dz * allowed / d;
 	}
-	return next.empty() ? text : text + " (next: " + next + ")";
 }
 
 void Exploration::updateWorld(float seconds, int now) {
@@ -670,23 +726,14 @@ void Exploration::updateWorld(float seconds, int now) {
 	}
 	enemiesNear_ = p_.fight.state().enemyNear(g.cam.body.x, g.cam.body.z, SAFE_DISTANCE);
 	screens_.update(seconds); // the rest screen's fast clock (plan calendar)
-	const bool* keys = Scenario::keyboard(SDL_GetKeyboardState(nullptr));
-	const float world = still ? 0.f : turnSeconds(seconds, keys, now);
+	const float world = still ? 0.f : turnSeconds(seconds);
 	if (!still && g.downFor < 0.f)
-		Move(
-			*p_.world,
-			p_.tables,
-			g.cam,
-			p_.sounds,
-			keys,
-			seconds, // a turn's wait stops the world, not the turning and looking round (a walk key is a step)
-			partyBuff(g.party, SpellEffect::FeatherFall) != nullptr
-		);
+		moveParty(Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
 	if (world > 0.f) { // a screen holds the world and the clock (plan time-of-day), a turn's wait too (plan turn-mode)
 		g.time.pass(world);
 		const Ground& base = in != nullptr ? static_cast<const Ground&>(*in->ground) : *out->ground;
 		const ObstacleGround ground(base, in != nullptr ? in->obstacles : out->obstacles);
-		p_.fight.update(ground, fightParty(), world);
+		p_.fight.update(ground, fightParty(), world, !turn_.on()); // the monsters' walk phase: no blows
 		p_.villagers.update(ground, partySpot(), world);
 	}
 	// The whole party down (plan monster-combat): the view fades out, then it wakes at the first village.
@@ -845,6 +892,8 @@ void Exploration::draw(int w, int h) {
 	if (turn_.on()) { // plan turn-mode
 		hud.banner = turnBanner();
 		hud.turn = turnActor_;
+		if (turn_.phase() == TurnPhase::PartyWalk)
+			hud.steps = turn_.stepsLeft();
 	}
 	hud.months = &p_.tables.months; // plan calendar
 	hud.calendar = knows(g.party, "calendar");

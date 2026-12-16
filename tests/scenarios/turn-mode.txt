@@ -1,5 +1,6 @@
-# turn-mode: near the rats Enter stops the world: the characters act in turn (a step is Darius's, B lets a turn pass,
-# Q attacks if it reaches), then the world runs while all recover (the rats come and bite in theirs); Enter again: real time.
+# turn-mode (MM7's phases): near the rats Enter stops the world. The party's attack phase: each character acts once
+# (B passes), no walking; its walk phase: 5 steps at most (the pips), B or an attack ends it; then the monsters strike
+# and move, and a new round begins. Enter again: real time.
 map test-region
 at 140 245
 face 270
@@ -9,31 +10,39 @@ wait 2
 expect turn == 1
 expect selected == 1
 expect clock < 860.3
-shot banner
-wait 30
-expect turn == 1
+shot attack-phase
+hold W 30
+expect x < 140.1
 expect clock < 860.3
-walk forward 1
-wait 30
-expect turn == 1
+key B
+wait 2
 expect selected == 2
 key B
 wait 2
-expect selected == 3
 key B
 wait 2
-expect selected == 4
-attack
-wait 2
-expect selected == 4
 key B
 wait 2
 expect turn == 2
-shot fight
-wait 70
+walk forward 2
+expect turn == 2
+shot walk-phase
+hold W 2s
+expect turn >= 3
+expect x < 145.2
+wait 3s
 expect turn == 1
-expect selected == 2
-shot later
+expect selected == 1
+key B
+key B
+wait 2
+key B
+key B
+wait 2
+expect turn == 2
+attack
+wait 2
+expect turn >= 3
 key Return
 wait 2
 expect turn == 0

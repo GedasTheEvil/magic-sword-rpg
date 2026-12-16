@@ -189,7 +189,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
 | `day` | the clock's day, 1 a new game's first (plan calendar: a rest over midnight moves it on) |
 | `food` | the party's food (plan calendar) |
-| `turn` | the turn mode (plan turn-mode): 0 off, 1 a character's turn waits (the world stopped), 2 the world runs (all recover, a missile flies, a step) |
+| `turn` | the turn mode's phase (plan turn-mode): 0 off, 1 the party's attack phase, 2 its walk phase, 3 the monsters' attack phase, 4 their walk phase |
 | `viewport_w` | the width of the GL viewport last set, in pixels: a screen that skips `glViewport` keeps the old size after `resize` (plan create-screen-resize) |
 | `viewport_h` | its height |
 

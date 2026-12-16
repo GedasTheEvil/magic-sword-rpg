@@ -232,13 +232,15 @@ characters able to fight: the unconscious are spared, and with none left the par
 A hit monster flashes red (no hurt clip yet). The party wakes at Pagirys's `start`. Regions only: indoor maps place no
 monsters yet. Debug keys: K kills the nearest monster, F5 brings the map's back.
 
-**Turn mode** (Enter, anywhere: no limits, the user 2026-12-16; plan [turn-mode](plan/turn-mode.feature.md)): the world
-stops between actions; characters and monsters act in the order they recover. The world (monsters, missiles, clips,
-the clock) runs only while every character recovers or a missile flies; a character whose recovery ends stops it and
-is selected: its turn waits for the player, an attack, a spell, a walk step (0.5 s of walking, then 1.5 s of recovery)
-or B, which lets the turn pass (MM6-8's key, the user 2026-12-16; 1 s; for one that reaches no monster). Turning and looking round are free. A banner
-over the view names whose turn it is and who acts next; the acting character's portrait has a gold frame. Only Enter
-ends it.
+**Turn mode** (Enter, anywhere: no limits; MM7's phases, the user 2026-12-16; plan
+[turn-mode](plan/turn-mode.feature.md)): a round has four phases. The party's attack phase: each character able to act
+acts once, in party order (an attack, a spell, or B to let its turn pass: MM6-8's key); no walking. The party's walk
+phase: up to 5 steps of 1 m (pips under the banner show the steps left); it ends when they are used, on B, or on an
+attack or a spell (which is not made). The monsters' attack phase: each monster in reach strikes once, one after
+another. The monsters' walk phase: every monster that can walk does, for 1.25 s, no blows. Then a new round. Between
+the phases the world stops (monsters, clock, clips); missiles fly on. Turning and looking round are always free. A
+banner over the view names the phase and who acts; the acting character's portrait has a gold frame. Only Enter ends
+it.
 
 ## Magic
 
