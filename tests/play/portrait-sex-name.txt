@@ -1,2 +1,0 @@
-# Plan portrait-sex-name: the creation screen; click a card's portrait arrow, the sex follows the face, the name is drawn.
-party create

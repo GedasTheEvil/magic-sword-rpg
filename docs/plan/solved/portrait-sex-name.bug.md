@@ -1,6 +1,6 @@
 # Party creation: the portrait sets the sex (read-only) and draws a name
 
-Status: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs nothing first.
+Status: solved 2026-12-16 (play-tested by the user). Was: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs nothing first.
 
 From the user (2026-12-15): on the party creation screen the sex is a free toggle, so a woman's face can be a "Male"
 character. The sex is tied to the portrait and read-only. Changing the portrait also changes the name: a random one

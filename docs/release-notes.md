@@ -177,3 +177,9 @@ Features:
 * `classic-mouse-mode`: Classic mouse mode: right-click on the world shows info, no right-drag look
 * `skill-starting-items`: Starting items by the skills picked at creation
 * `turn-mode`: Turn mode: Enter stops the world, characters and monsters act in recovery order
+
+## 0.24.1 (2026-12-16)
+
+Bugs:
+
+* `portrait-sex-name`: Party creation: the portrait sets the sex (read-only) and draws a name
