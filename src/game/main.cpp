@@ -150,6 +150,7 @@ bool WriteShot(const std::string& path, int width, int height) {
 // or a shot was taken (--create --shot): the game ends with `status`.
 std::optional<Party> CreateParty(GlWindow& window, const PartyTables& tables, const Options& o, int& status) {
 	PartyCreation creation = startCreation(tables);
+	Rng rng(Scenario::running() || !o.shotPath.empty() ? 1U : SDL_GetTicksNS()); // the names a portrait step draws
 	PartyCreateView view; // its textures go before the GL context: at the return
 	bool typing = false; // SDL's text input on
 	int frame = 0;
@@ -192,14 +193,14 @@ std::optional<Party> CreateParty(GlWindow& window, const PartyTables& tables, co
 			} else if (keyDown && !event.key.repeat && key == SDL_SCANCODE_ESCAPE)
 				return std::nullopt;
 			else if (keyDown && !event.key.repeat && (key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_KP_ENTER))
-				party = creationClick(tables, creation, {CreationPart::Accept, -1});
+				party = creationClick(tables, creation, {CreationPart::Accept, -1}, rng);
 			else if (keyDown && !event.key.repeat && key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4)
-				creationClick(tables, creation, {CreationPart::Card, static_cast<int>(key - SDL_SCANCODE_1)});
+				creationClick(tables, creation, {CreationPart::Card, static_cast<int>(key - SDL_SCANCODE_1)}, rng);
 			else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
 				float x = 0.f, y = 0.f;
 				canvasPoint(event.button.x, event.button.y, x, y);
 				ui::releaseInfo();
-				party = creationClick(tables, creation, creationAt(layout(), x, y));
+				party = creationClick(tables, creation, creationAt(layout(), x, y), rng);
 			} else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_RIGHT)
 				ui::holdInfo(); // the pointed card, field or button's info box (plan right-click-info)
 			else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP && event.button.button == SDL_BUTTON_RIGHT)

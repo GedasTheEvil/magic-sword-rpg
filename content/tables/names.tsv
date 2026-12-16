@@ -1,0 +1,53 @@
+# The names a portrait step draws (plan portrait-sex-name, design.md Party): Lithuanian and Baltic, UTF-8, at most 14
+# letters (NAME_LETTERS), the letters the name field types (ASCII and ą č ę ė į š ų ū ž). Not unique: a villager or
+# anyone else may share one. The gods' and patrons' names the story uses stay out (Laima, Velnias).
+# sex: male or female. A draw skips the names the party's members have now.
+name	sex
+Ąžuolas	male
+Giedrius	male
+Saulius	male
+Žilvinas	male
+Vytautas	male
+Gediminas	male
+Skirgaila	male
+Jogaila	male
+Aivaras	male
+Audrius	male
+Vėjūnas	male
+Šarūnas	male
+Gintaras	male
+Darius	male
+Girėnas	male
+Linas	male
+Rimvydas	male
+Kęstutis	male
+Algirdas	male
+Mindaugas	male
+Vytenis	male
+Rasa	female
+Rūta	female
+Eglė	female
+Saulė	female
+Snieguolė	female
+Gintarė	female
+Austėja	female
+Ramunė	female
+Liepa	female
+Vaiva	female
+Žibutė	female
+Aušra	female
+Neringa	female
+Daina	female
+Lina	female
+Miglė	female
+Smiltė	female
+Gabija	female
+Jūratė	female
+Dalia	female
+Birutė	female
+Aldona	female
+Danutė	female
+Morta	female
+Ona	female
+Julijona	female
+Sofija	female

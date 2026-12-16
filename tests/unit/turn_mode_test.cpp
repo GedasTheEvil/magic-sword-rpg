@@ -27,7 +27,7 @@ TEST_CASE("turn mode: Enter switches it on and off, anywhere; it starts with the
 TEST_CASE("turn mode: the party's attack phase, each able character once in party order, then its walk phase") {
 	TurnMode t;
 	t.toggle();
-	const std::array<bool, TurnMode::MEMBERS> able = {true, false, true, true}; // Ruta unconscious
+	const std::array<bool, TurnMode::MEMBERS> able = {true, false, true, true}; // Rūta unconscious
 	CHECK(t.actor(able) == 0);
 	CHECK(t.walk(1.f) == 0.f); // no walking in the attack phase
 	t.acted(0);

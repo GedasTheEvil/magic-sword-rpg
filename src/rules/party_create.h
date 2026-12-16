@@ -1,6 +1,7 @@
 #ifndef PARTY_CREATE_H
 #define PARTY_CREATE_H
 
+#include "../core/rng.h"
 #include "../core/ui_layout.h"
 #include "character.h"
 #include "party_tables.h"
@@ -17,8 +18,6 @@
 // 160 x 100 canvas (y up), what the pointer is on and what a click does. src/game/party_create_view.h draws it;
 // tests/unit/party_create_test.cpp checks it.
 
-constexpr size_t NAME_LETTERS = 14; // a name's letters: it fits the party bar's info box and the screen's card
-
 struct PartyCreation {
 	std::array<CreationChoice, PARTY_SIZE> choices;
 	int member = 0; // the character the lower panel shows
@@ -33,12 +32,13 @@ struct PartyCreation {
 
 // --- Changes, each to the shown character (a card's portrait arrows: that card's) ---
 
-// The next (delta 1) or the one before (-1) of the PORTRAITS, wrapping round.
-void stepPortrait(PartyCreation& creation, int member, int delta);
+// The next (delta 1) or the one before (-1) of the PORTRAITS, wrapping round. The portrait sets the sex (portraits.tsv)
+// and the name: a random one of that sex from names.tsv, none that a member has now (plan portrait-sex-name). The
+// draw is `rng`'s: seeded, the same names every run.
+void stepPortrait(const PartyTables& tables, PartyCreation& creation, int member, int delta, Rng& rng);
 // The next or the one before of creationClasses, wrapping round: the attributes to its bases, the picks kept that are
 // on its list, the rest from its list in order.
 void stepClass(const PartyTables& tables, PartyCreation& creation, int delta);
-void toggleSex(PartyCreation& creation);
 // An attribute one up (a bonus point spent, within its max) or one down (a point back, within its min). False when
 // refused; `refusal` says why.
 bool raiseAttribute(const PartyTables& tables, PartyCreation& creation, Attribute a);
@@ -46,7 +46,8 @@ bool lowerAttribute(const PartyTables& tables, PartyCreation& creation, Attribut
 // A skill of the class's list picked, or unpicked when it was; refused (false, `refusal`) once STARTING_SKILLS are
 // picked.
 bool togglePick(const PartyTables& tables, PartyCreation& creation, Skill skill);
-// Typed text added to the name (printable ASCII only, up to NAME_LETTERS); the last letter taken off.
+// Typed text (UTF-8, as SDL's text event) added to the name: the ASCII and the Lithuanian letters (isNameLetter),
+// others dropped, up to NAME_LETTERS letters (code points); eraseName takes off the last letter, whole.
 void typeName(PartyCreation& creation, std::string_view text);
 void eraseName(PartyCreation& creation);
 
@@ -77,7 +78,7 @@ struct PartyCreationLayout {
 	std::array<CreationCard, PARTY_SIZE> cards;
 	ui::Rect details; // the shown character's field under the cards
 	ui::Rect classPrev, className, classNext;
-	ui::Rect sex; // a tile: male or female
+	ui::Rect sex; // a tile showing the sex: the portrait's, not clickable
 	ui::Rect stats; // health and mana, two lines
 	ui::Rect refusal; // the reason Accept was refused, two lines
 	ui::Rect accept, reset; // Accept starts the game; Reset brings the shown character's preset back
@@ -99,7 +100,6 @@ enum class CreationPart : std::uint8_t {
 	Name, // index: the character
 	ClassPrev,
 	ClassNext,
-	Sex,
 	Lower, // index: the attribute
 	Raise,
 	Pick, // index: in the class's list
@@ -113,8 +113,8 @@ struct CreationHit {
 
 // The part under a canvas point.
 [[nodiscard]] CreationHit creationAt(const PartyCreationLayout& layout, float x, float y);
-// A click on it: the change it makes (a name's field starts its editing, anywhere else ends it). The party when
-// Accept made it.
-std::optional<Party> creationClick(const PartyTables& tables, PartyCreation& creation, CreationHit hit);
+// A click on it: the change it makes (a name's field starts its editing, anywhere else ends it; `rng` draws the name a
+// portrait step gives). The party when Accept made it.
+std::optional<Party> creationClick(const PartyTables& tables, PartyCreation& creation, CreationHit hit, Rng& rng);
 
 #endif

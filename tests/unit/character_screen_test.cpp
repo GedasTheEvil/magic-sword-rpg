@@ -448,23 +448,23 @@ TEST_CASE("drag and drop: a potion on the doll is drunk, its effect applies, it 
 	REQUIRE(amount > 0);
 	REQUIRE(egle.healthMax > amount + 2);
 	egle.health = egle.healthMax - amount - 2;
-	CHECK(drinkAt("potion_healing") == "Egle drinks the Healing potion");
+	CHECK(drinkAt("potion_healing") == "Eglė drinks the Healing potion");
 	CHECK(egle.health == egle.healthMax - 2);
 	CHECK(egle.inventory.items().empty()); // used up
-	CHECK(drinkAt("potion_healing") == "Egle drinks the Healing potion"); // capped at the maximum
+	CHECK(drinkAt("potion_healing") == "Eglė drinks the Healing potion"); // capped at the maximum
 	CHECK(egle.health == egle.healthMax);
 	// The antidote clears poison; unidentified, it still works.
 	egle.conditions.set(static_cast<size_t>(Condition::Poisoned));
-	CHECK(drinkAt("potion_antidote", false) == "Egle drinks the Unknown potion");
+	CHECK(drinkAt("potion_antidote", false) == "Eglė drinks the Unknown potion");
 	CHECK_FALSE(egle.conditions.test(static_cast<size_t>(Condition::Poisoned)));
 	// Unconscious: a heal wakes her up; dead: refused, the potion goes back.
 	loseHealth(egle, egle.health);
 	REQUIRE(egle.conditions.test(static_cast<size_t>(Condition::Unconscious)));
-	CHECK(drinkAt("potion_healing") == "Egle drinks the Healing potion");
+	CHECK(drinkAt("potion_healing") == "Eglė drinks the Healing potion");
 	CHECK(egle.health > 0);
 	CHECK_FALSE(egle.conditions.test(static_cast<size_t>(Condition::Unconscious)));
 	egle.conditions.set(static_cast<size_t>(Condition::Dead));
-	CHECK(drinkAt("potion_healing") == "Egle is dead");
+	CHECK(drinkAt("potion_healing") == "Eglė is dead");
 	CHECK(egle.inventory.items().size() == 1);
 }
 
@@ -509,7 +509,7 @@ TEST_CASE("drag and drop: onto a portrait, into that character's grid; no room, 
 	held = pickUp(tables, party, 0, l, pictures, bx, by);
 	REQUIRE(held);
 	t = dropTarget(l, tables, party.members[0], *held, 0.f, 0.f, 1);
-	CHECK(drop(tables, pt, party, 0, *held, t, pictures) == "No room in Ruta's pack for the Plate armour");
+	CHECK(drop(tables, pt, party, 0, *held, t, pictures) == "No room in Rūta's pack for the Plate armour");
 	CHECK(party.members[0].doll[BODY].id == "plate_armour");
 	// Onto its own portrait: its own first free cell, without a word.
 	held = pickUp(tables, party, 0, l, pictures, bx, by);
@@ -589,8 +589,8 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 
 	MapErrors parsed("p.tsv");
 	const std::vector<CreationChoice> rows = parseDefaultParty(
-		"name\tsex\tclass\tportrait\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\titems\n"
-		"A\tmale\twarrior\t5\t1\t1\t1\t1\t1\t1\tsword axe\tsword plate_armour\n",
+		"name\tclass\tportrait\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\titems\n"
+		"A\twarrior\t5\t1\t1\t1\t1\t1\t1\tsword axe\tsword plate_armour\n",
 		parsed
 	);
 	REQUIRE(rows.size() == 1);
@@ -629,7 +629,7 @@ TEST_CASE(
 	const CharacterScreenLayout l = characterScreen();
 	ItemPictures pictures{MEDIA_DIR};
 	const auto [rx, ry] = cellPoint(l, ring.x, ring.y);
-	// Egle's grid shown, but Darius tries it after it went to his pack: he has no skill.
+	// Eglė's grid shown, but Darius tries it after it went to his pack: he has no skill.
 	Party moved = party;
 	moved.members[DARIUS].inventory = moved.members[EGLE].inventory;
 	CHECK(identifyAt(tables, pt, moved, DARIUS, l, pictures, rx, ry) == "Darius has no Identify item skill");
@@ -637,9 +637,9 @@ TEST_CASE(
 	const auto [px, py] = cellPoint(l, potion.x, potion.y);
 	CHECK(
 		identifyAt(tables, pt, party, EGLE, l, pictures, px, py) ==
-		"The Unknown potion needs Identify item 2: Egle has 1"
+		"The Unknown potion needs Identify item 2: Eglė has 1"
 	);
-	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, rx, ry) == "Egle identifies the Gem ring of Might");
+	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, rx, ry) == "Eglė identifies the Gem ring of Might");
 	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, rx, ry).empty()); // known now
 	const Item& known = placed("ring_gem").item;
 	CHECK(known.identified);

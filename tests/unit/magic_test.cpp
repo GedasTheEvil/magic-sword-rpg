@@ -39,7 +39,7 @@ const SpellRow& spell(std::string_view id) {
 	return *s;
 }
 
-// The default party; Egle (3) a witch with fire and air, Gintaras (2) spirit and mind, Ruta (1) body.
+// The default party; Eglė (3) a witch with fire and air, Gintaras (2) spirit and mind, Rūta (1) body.
 Party party() {
 	Party p = defaultParty(shipped().party);
 	for (Character& c : p.members)
@@ -131,11 +131,11 @@ TEST_CASE("a new caster starts with its schools' first spells to read") {
 			return i.item.id == id;
 		});
 	};
-	CHECK(carries(3, "rune_torchlight")); // Egle: fire and air
+	CHECK(carries(3, "rune_torchlight")); // Eglė: fire and air
 	CHECK(carries(3, "rune_far_sight"));
 	CHECK(carries(2, "book_see_life")); // Gintaras: spirit and mind, books only
 	CHECK(carries(2, "book_steady_mind"));
-	CHECK(carries(1, "rune_first_aid")); // Ruta: body
+	CHECK(carries(1, "rune_first_aid")); // Rūta: body
 	CHECK_FALSE(std::ranges::any_of(p.members[0].inventory.items(), [](const PlacedItem& i) {
 		return !shipped().tables.item(i.item.id)->teaches.empty();
 	})); // Darius casts nothing
@@ -154,7 +154,7 @@ TEST_CASE("learning: the school at the spell's rank, once; the book used up") {
 	CHECK(no.text == "Bless needs the Spirit magic skill");
 	const Learn yes = learnSpell(t, pt, egle, bolt);
 	CHECK(yes.learned);
-	CHECK(yes.text == "Egle learns Fire Bolt");
+	CHECK(yes.text == "Eglė learns Fire Bolt");
 	CHECK(knowsSpell(egle, "fire_bolt"));
 	CHECK(canLearn(t, egle, bolt) == SpellLearnCheck::Known);
 	SpellRow expertBolt = spell("fire_bolt");
@@ -178,7 +178,7 @@ TEST_CASE("casting: known, able, ready, the mana") {
 	CHECK(canCast(pt, egle, bolt, true) == CastCheck::Recovering);
 	egle.mana = 3;
 	CHECK(canCast(pt, egle, bolt, false) == CastCheck::Mana);
-	CHECK(castRefusal(egle, bolt, CastCheck::Mana) == "Egle has too little mana for Fire Bolt (3 of 4)");
+	CHECK(castRefusal(egle, bolt, CastCheck::Mana) == "Eglė has too little mana for Fire Bolt (3 of 4)");
 	egle.mana = 20;
 	loseHealth(egle, 100);
 	CHECK(canCast(pt, egle, bolt, false) == CastCheck::CannotAct);
@@ -219,7 +219,7 @@ TEST_CASE("buffs on the party: they add, last their length and end; a cast again
 	// Stone Skin at normal: one character, +1 a level, an hour a level.
 	const PartyCast skin = castOnParty(t, pt, p, 3, 0, spell("stone_skin"), NOW, rng);
 	CHECK(skin.worked);
-	CHECK(skin.text == "Egle casts Stone Skin on Darius: +3 for 3 hours");
+	CHECK(skin.text == "Eglė casts Stone Skin on Darius: +3 for 3 hours");
 	CHECK(armourClass(t, pt, p.members[0]).spells == 3);
 	CHECK(armourClass(t, pt, p.members[1]).spells == 0);
 	CHECK(p.members[1].buffs.empty());
@@ -293,7 +293,7 @@ TEST_CASE("heals: never past the maximum, not on the dead; the unconscious wake"
 	darius.health = darius.healthMax - 2;
 	const PartyCast healed = castOnParty(t, pt, p, 1, 0, spell("heal"), NOW, rng);
 	CHECK(healed.worked);
-	CHECK(healed.text == "Ruta heals Darius for 2");
+	CHECK(healed.text == "Rūta heals Darius for 2");
 	CHECK(darius.health == darius.healthMax);
 	loseHealth(darius, darius.healthMax); // unconscious at 0
 	CHECK(darius.conditions.test(static_cast<size_t>(Condition::Unconscious)));

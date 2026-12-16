@@ -63,7 +63,7 @@ Tables smallTables() {
 
 Character identifier(int level, Rank rank) {
 	Character c;
-	c.name = "Egle";
+	c.name = "Eglė";
 	c.skills[static_cast<size_t>(Skill::IdentifyItem)] = {level, rank};
 	return c;
 }

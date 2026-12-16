@@ -420,14 +420,14 @@ TEST_CASE("the shipped party tables load, the default party follows the creation
 	CHECK(party.members[3].manaMax > 0);
 	const std::string dump = partyDump(*t, party);
 	CHECK(dump.find("Darius (male, Warrior level 1)") != std::string::npos);
-	CHECK(dump.find("Egle (female, Witch level 1)") != std::string::npos);
+	CHECK(dump.find("Eglė (female, Witch level 1)") != std::string::npos);
 }
 
 TEST_CASE("the default party: four rows, the picks as skills") {
 	MapErrors errors("p.tsv");
 	const std::vector<CreationChoice> rows = parseDefaultParty(
-		"name\tsex\tclass\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\n"
-		"A\tmale\twarrior\t1\t1\t1\t1\t1\t1\tsword axe\n",
+		"name\tclass\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\n"
+		"A\twarrior\t1\t1\t1\t1\t1\t1\tsword axe\n",
 		errors
 	);
 	CHECK(anyHas(errors.all(), "p.tsv: 1 characters, not 4"));

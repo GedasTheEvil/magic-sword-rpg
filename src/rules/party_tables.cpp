@@ -2,6 +2,7 @@
 
 #include "character.h"
 #include "quests.h"
+#include "../core/utf8.h"
 #include "../world/tsv.h"
 #include <algorithm>
 #include <fstream>
@@ -176,15 +177,8 @@ constexpr TsvColumn SKILL_COLUMNS[] = {{"id", true}, {"name", true}, {"group", t
 // --- party_default.tsv ---
 
 std::vector<TsvColumn> defaultPartyColumns() {
-	std::vector<TsvColumn> columns = {
-		{"name", true},
-		{"sex", true},
-		{"class", true},
-		{"portrait", false},
-		{"skills", true},
-		{"items", false},
-		{"age", false}
-	};
+	std::vector<TsvColumn> columns =
+		{{"name", true}, {"class", true}, {"portrait", false}, {"skills", true}, {"items", false}, {"age", false}};
 	for (const char* a : ATTRIBUTE_NAMES)
 		columns.push_back({a, true});
 	return columns;
@@ -427,6 +421,96 @@ std::vector<BonusStep> parseAttributeBonus(std::string_view text, MapErrors& err
 	return steps;
 }
 
+std::optional<size_t> utf8Letters(std::string_view text) {
+	size_t letters = 0;
+	const std::string copy(text); // NUL-terminated for the reader
+	for (size_t at = 0; at < copy.size();) {
+		const Decoded d = decodeUtf8(copy.c_str() + at);
+		if (d.codePoint == 0xFFFD && d.length == 1)
+			return std::nullopt;
+		at += static_cast<size_t>(d.length);
+		letters++;
+	}
+	return letters;
+}
+
+bool isNameLetter(unsigned long codePoint) {
+	if (codePoint >= ' ' && codePoint < 127)
+		return true;
+	return std::ranges::contains(LETTER_CODE_POINTS, codePoint);
+}
+
+std::vector<Sex> parsePortraits(std::string_view text, MapErrors& errors) {
+	constexpr TsvColumn COLUMNS[] = {{"portrait", true}, {"sex", true}};
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, COLUMNS, errors);
+	std::vector<std::optional<Sex>> found(PORTRAITS);
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		const int portrait = r.integer("portrait", 0, PORTRAITS - 1, 0);
+		const int sex = r.choice("sex", SEX_NAMES, -1);
+		if (sex < 0 && r.rowOk())
+			r.error("sex", "none");
+		else if (r.rowOk() && found[static_cast<size_t>(portrait)].has_value())
+			r.error("portrait", std::to_string(portrait) + " again");
+		if (r.rowOk() && sex >= 0)
+			found[static_cast<size_t>(portrait)] = static_cast<Sex>(sex);
+	}
+	std::vector<Sex> sexes;
+	for (size_t i = 0; i < found.size() && r.headerOk(); i++) {
+		if (!found[i].has_value() && errors.all().empty())
+			errors.addFile("no row for portrait " + std::to_string(i));
+		sexes.push_back(found[i].value_or(Sex::Male));
+	}
+	return sexes;
+}
+
+std::vector<NameRow> parseNames(std::string_view text, MapErrors& errors) {
+	constexpr TsvColumn COLUMNS[] = {{"name", true}, {"sex", true}};
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, COLUMNS, errors);
+	std::vector<NameRow> names;
+	std::array<size_t, 2> count{};
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		NameRow n;
+		n.line = row.line;
+		n.name = r.text("name");
+		const int sex = r.choice("sex", SEX_NAMES, -1);
+		if (sex < 0 && r.rowOk())
+			r.error("sex", "none");
+		n.sex = static_cast<Sex>(std::max(sex, 0));
+		if (const std::optional<size_t> letters = utf8Letters(n.name); !letters.has_value())
+			r.error("name", "not valid UTF-8");
+		else if (*letters > NAME_LETTERS)
+			r.error("name", "'" + n.name + "' has more than " + std::to_string(NAME_LETTERS) + " letters");
+		else
+			for (size_t at = 0; at < n.name.size();) {
+				const Decoded d = decodeUtf8(n.name.c_str() + at);
+				if (!isNameLetter(d.codePoint)) {
+					r.error("name", "'" + n.name + "' has a letter the name field cannot type");
+					break;
+				}
+				at += static_cast<size_t>(d.length);
+			}
+		if (r.rowOk()) {
+			count[static_cast<size_t>(n.sex)]++;
+			names.push_back(std::move(n));
+		}
+	}
+	for (size_t s = 0; s < count.size() && r.headerOk(); s++)
+		if (count[s] <= static_cast<size_t>(PARTY_SIZE))
+			errors.addFile(
+				std::string("too few ") + SEX_NAMES[s] + " names: " + std::to_string(count[s]) + ", at least " +
+				std::to_string(PARTY_SIZE + 1)
+			);
+	return names;
+}
+
 std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	const std::vector<TsvColumn> columns = defaultPartyColumns();
@@ -440,7 +524,6 @@ std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& 
 		CreationChoice c;
 		c.line = row.line;
 		c.name = r.text("name");
-		c.sex = static_cast<Sex>(r.choice("sex", SEX_NAMES, 0));
 		c.classId = r.id("class");
 		c.portrait = r.integer("portrait", 0, PORTRAITS - 1, index % PORTRAITS); // none: the row's place
 		c.age = r.integer("age", 0, 200, 0); // none: the class's
@@ -525,11 +608,15 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 		tables.bonusSteps = parseAttributeBonus(t, e);
 	});
 	load("party_default.tsv", [&](std::string_view t, MapErrors& e) { tables.defaultParty = parseDefaultParty(t, e); });
+	load("portraits.tsv", [&](std::string_view t, MapErrors& e) { tables.portraitSex = parsePortraits(t, e); });
+	load("names.tsv", [&](std::string_view t, MapErrors& e) { tables.names = parseNames(t, e); });
 	load("awards.tsv", [&](std::string_view t, MapErrors& e) { tables.awards = parseAwards(t, e); });
 	load("knowledge.tsv", [&](std::string_view t, MapErrors& e) { tables.knowledge = parseKnowledge(t, e); });
 	load("quests.tsv", [&](std::string_view t, MapErrors& e) { tables.quests = parseQuests(t, e); }); // village-quests
 	if (errors.size() != before)
 		return std::nullopt;
+	for (CreationChoice& choice : tables.defaultParty) // the sex is the portrait's
+		choice.sex = tables.portraitSex[static_cast<size_t>(choice.portrait)];
 	MapErrors classErrors(dir + "/classes.tsv");
 	checkClasses(tables, classErrors);
 	keep(errors, classErrors);

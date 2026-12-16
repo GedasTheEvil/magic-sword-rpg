@@ -1,4 +1,4 @@
-# The Stats page (plan character-stats-page): Egle wears the unidentified ring of Might (plain), identifies it by a
+# The Stats page (plan character-stats-page): Eglė wears the unidentified ring of Might (plain), identifies it by a
 # right-click on the doll: Might green over its base.
 size 1280x720
 wear 4 ring_gem+of_might=3

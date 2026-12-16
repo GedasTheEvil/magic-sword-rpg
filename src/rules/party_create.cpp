@@ -1,5 +1,6 @@
 #include "party_create.h"
 #include "knowledge.h"
+#include "../core/utf8.h"
 #include <algorithm>
 #include <format>
 
@@ -28,9 +29,25 @@ std::vector<const ClassRow*> creationClasses(const PartyTables& tables) {
 	return rows;
 }
 
-void stepPortrait(PartyCreation& creation, int member, int delta) {
-	int& p = creation.choices[static_cast<size_t>(member)].portrait;
-	p = ((p + delta) % PORTRAITS + PORTRAITS) % PORTRAITS;
+void stepPortrait(const PartyTables& tables, PartyCreation& creation, int member, int delta, Rng& rng) {
+	CreationChoice& c = creation.choices[static_cast<size_t>(member)];
+	c.portrait = ((c.portrait + delta) % PORTRAITS + PORTRAITS) % PORTRAITS;
+	if (static_cast<size_t>(c.portrait) >= tables.portraitSex.size())
+		return;
+	c.sex = tables.portraitSex[static_cast<size_t>(c.portrait)];
+	// A name of the sex that no member has now (the member's own too: the name changes each step); all of the sex's
+	// when every one is taken.
+	std::vector<const NameRow*> free, all;
+	for (const NameRow& n : tables.names) {
+		if (n.sex != c.sex)
+			continue;
+		all.push_back(&n);
+		if (std::ranges::none_of(creation.choices, [&](const CreationChoice& m) { return m.name == n.name; }))
+			free.push_back(&n);
+	}
+	const std::vector<const NameRow*>& pool = free.empty() ? all : free;
+	if (!pool.empty())
+		c.name = pool[static_cast<size_t>(rng.below(static_cast<int>(pool.size())))]->name;
 }
 
 void stepClass(const PartyTables& tables, PartyCreation& creation, int delta) {
@@ -49,11 +66,6 @@ void stepClass(const PartyTables& tables, PartyCreation& creation, int delta) {
 	for (Skill s : row.pickSkills)
 		if (c.picks.size() < STARTING_SKILLS && !std::ranges::contains(c.picks, s))
 			c.picks.push_back(s);
-}
-
-void toggleSex(PartyCreation& creation) {
-	Sex& s = shown(creation).sex;
-	s = s == Sex::Male ? Sex::Female : Sex::Male;
 }
 
 bool raiseAttribute(const PartyTables& tables, PartyCreation& creation, Attribute a) {
@@ -110,13 +122,23 @@ bool togglePick(const PartyTables& tables, PartyCreation& creation, Skill skill)
 
 void typeName(PartyCreation& creation, std::string_view text) {
 	std::string& name = shown(creation).name;
-	for (const char ch : text)
-		if (ch >= ' ' && ch <= '~' && name.size() < NAME_LETTERS && (ch != ' ' || !name.empty()))
-			name += ch;
+	const std::string copy(text); // NUL-terminated for the reader
+	size_t letters = utf8Letters(name).value_or(name.size());
+	for (size_t at = 0; at < copy.size() && letters < NAME_LETTERS;) {
+		const Decoded d = decodeUtf8(copy.c_str() + at);
+		const bool bad = d.codePoint == 0xFFFD && d.length == 1;
+		if (!bad && isNameLetter(d.codePoint) && (d.codePoint != ' ' || !name.empty())) {
+			name.append(copy, at, static_cast<size_t>(d.length));
+			letters++;
+		}
+		at += static_cast<size_t>(d.length);
+	}
 }
 
 void eraseName(PartyCreation& creation) {
 	std::string& name = shown(creation).name;
+	while (!name.empty() && (static_cast<unsigned char>(name.back()) & 0xC0U) == 0x80U) // a letter's continuation bytes
+		name.pop_back();
 	if (!name.empty())
 		name.pop_back();
 }
@@ -225,7 +247,6 @@ CreationHit creationAt(const PartyCreationLayout& layout, float x, float y) {
 	const std::pair<const ui::Rect*, P> buttons[] = {
 		{&layout.classPrev, P::ClassPrev},
 		{&layout.classNext, P::ClassNext},
-		{&layout.sex, P::Sex},
 		{&layout.accept, P::Accept},
 		{&layout.reset, P::Reset},
 	};
@@ -235,7 +256,7 @@ CreationHit creationAt(const PartyCreationLayout& layout, float x, float y) {
 	return {};
 }
 
-std::optional<Party> creationClick(const PartyTables& tables, PartyCreation& creation, CreationHit hit) {
+std::optional<Party> creationClick(const PartyTables& tables, PartyCreation& creation, CreationHit hit, Rng& rng) {
 	using P = CreationPart;
 	creation.editingName = hit.part == P::Name;
 	creation.refusal.clear();
@@ -249,14 +270,11 @@ std::optional<Party> creationClick(const PartyTables& tables, PartyCreation& cre
 	case P::PortraitPrev:
 	case P::PortraitNext:
 		creation.member = hit.index;
-		stepPortrait(creation, hit.index, hit.part == P::PortraitNext ? 1 : -1);
+		stepPortrait(tables, creation, hit.index, hit.part == P::PortraitNext ? 1 : -1, rng);
 		break;
 	case P::ClassPrev:
 	case P::ClassNext:
 		stepClass(tables, creation, hit.part == P::ClassNext ? 1 : -1);
-		break;
-	case P::Sex:
-		toggleSex(creation);
 		break;
 	case P::Lower:
 		lowerAttribute(tables, creation, static_cast<Attribute>(hit.index));

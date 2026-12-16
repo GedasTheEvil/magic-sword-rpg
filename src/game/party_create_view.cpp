@@ -123,14 +123,12 @@ void PartyCreateView::details(const PartyCreateFrame& frame, const PartyCreation
 	button(frame, layout.classPrev, "<", true);
 	button(frame, layout.classNext, ">", true);
 	const std::string cls = row != nullptr ? className(*row, c.sex) : c.classId;
-	const Rect sex = ui::tile(layout.sex, ui::TileStyle::Linen, hovered(frame, layout.sex), false);
+	const Rect sex = ui::tile(layout.sex, ui::TileStyle::Linen, false, false); // the portrait's sex: no hover
 	if (hovered(frame, layout.className) && row != nullptr)
 		ui::info(
 			layout.className,
 			std::format("{} (or {})", cls, className(*row, c.sex == Sex::Male ? Sex::Female : Sex::Male))
 		);
-	if (hovered(frame, layout.sex))
-		ui::info(layout.sex, "Click: male or female (the voice and the class's name; no numbers)");
 
 	// Health and mana as made.
 	const PartyTables& tables = *frame.tables;

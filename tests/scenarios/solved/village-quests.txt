@@ -1,4 +1,4 @@
-# Plan village-quests: Žieda's house, the party carrying 5 chanterelles and 5 bilberries (Ruta's own and Gintaras's).
+# Plan village-quests: Žieda's house, the party carrying 5 chanterelles and 5 bilberries (Rūta's own and Gintaras's).
 # Her Forage tile gives the quest (one current), a second click rewards it: the forage taken, her gold, experience to
 # each, her potion, the award; a third click only thanks.
 map pagirys

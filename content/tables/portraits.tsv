@@ -1,0 +1,12 @@
+# The party's portraits (plan portrait-sex-name, design.md Party): each face's sex. A portrait sets its character's sex
+# (the creation screen's tile is read-only) and a step draws a name of that sex (names.tsv). tools/portraits.py's
+# LOOKS female flag must agree (its test checks). One row per portrait, 0 to 7.
+portrait	sex
+0	male
+1	female
+2	male
+3	female
+4	male
+5	female
+6	male
+7	female

@@ -1,4 +1,4 @@
-# magic-normal-spells: Egle's quick spell Fire Bolt (Z) at the giant rats rushing in: the mana spent, the bolt flies
+# magic-normal-spells: Eglė's quick spell Fire Bolt (Z) at the giant rats rushing in: the mana spent, the bolt flies
 # and burns one; Gintaras's book (Bless hovered, its info held) and Bless on Darius.
 map test-region
 at 150 262

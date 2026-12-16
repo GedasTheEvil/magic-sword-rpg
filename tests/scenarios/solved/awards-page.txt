@@ -1,4 +1,4 @@
-# Plan awards-page: the Awards page (key A on the character's screen): Darius's groups, a row's info box, Ruta's own.
+# Plan awards-page: the Awards page (key A on the character's screen): Darius's groups, a row's info box, Rūta's own.
 award 1 baltic
 award 1 cartography
 award 1 promotion_warrior_veteran

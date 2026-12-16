@@ -61,8 +61,8 @@ TEST_CASE("portraits: the pictures' paths, out of range is portrait 0") {
 
 TEST_CASE("portraits: party_default.tsv's column is optional, the member's place by default") {
 	MapErrors errors("p.tsv");
-	const std::string head = "name\tsex\tclass\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\n";
-	const std::string row = "A\tmale\twarrior\t1\t1\t1\t1\t1\t1\tsword axe\n";
+	const std::string head = "name\tclass\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\n";
+	const std::string row = "A\twarrior\t1\t1\t1\t1\t1\t1\tsword axe\n";
 	const std::vector<CreationChoice> rows = parseDefaultParty(head + row + row + row + row, errors);
 	CHECK(errors.all().empty());
 	REQUIRE(rows.size() == 4);
@@ -70,8 +70,8 @@ TEST_CASE("portraits: party_default.tsv's column is optional, the member's place
 		CHECK(rows[i].portrait == static_cast<int>(i));
 	MapErrors bad("p.tsv");
 	parseDefaultParty(
-		"name\tsex\tclass\tportrait\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\n"
-		"A\tmale\twarrior\t8\t1\t1\t1\t1\t1\t1\tsword axe\n",
+		"name\tclass\tportrait\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\n"
+		"A\twarrior\t8\t1\t1\t1\t1\t1\t1\tsword axe\n",
 		bad
 	);
 	CHECK(!bad.all().empty());

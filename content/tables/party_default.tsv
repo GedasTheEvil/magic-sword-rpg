@@ -1,15 +1,16 @@
 # The default party (plan party-stats, design.md Party): the four characters the creation screen (plan party-create)
 # starts with, and the game with no screen (bin/game --map ... and the other play flags). Each follows the creation
 # rule: its class's tier 1 row (classes.tsv), the attributes within their ranges and the bonus points, skills: two
-# picked from the class's list (the two fixed come with it). sex: male or female. portrait (optional column): 0 to 7,
-# one of the 8 portraits, any member any one (plan portraits); none: the row's place (0 to 3).
+# picked from the class's list (the two fixed come with it). portrait (optional column): 0 to 7, one of the 8
+# portraits, any member any one (plan portraits); none: the row's place (0 to 3). The sex is the portrait's (portraits.tsv,
+# plan portrait-sex-name).
 # items: what each starts with in the grid (plan inventory-screen), each at its first free cell: an item id, or
-# id+enchantment(=amount) for a magic one, found unidentified (plan unidentified-items: Egle identifies the ring). The
+# id+enchantment(=amount) for a magic one, found unidentified (plan unidentified-items: Eglė identifies the ring). The
 # creation screen keeps a row's items with its place, whatever class is made there. Empty for now (the user 2026-12-16):
 # a character starts with its skills' items only (skills.tsv's start_item, plan skill-starting-items).
 # age (optional): the character's age, shown only (plan character-stats-page); none: the class's.
-name	sex	class	portrait	might	intellect	personality	endurance	accuracy	speed	skills	items	age
-Darius	male	warrior	4	25	7	7	22	17	12	shield bodybuilding		26
-Ruta	female	herbalist	1	9	17	17	15	13	15	body foraging		31
-Gintaras	male	seer	2	9	9	25	15	11	15	mind meditation		44
-Egle	female	witch	5	7	25	12	13	10	17	air identify_item		20
+name	class	portrait	might	intellect	personality	endurance	accuracy	speed	skills	items	age
+Darius	warrior	4	25	7	7	22	17	12	shield bodybuilding		26
+Rūta	herbalist	1	9	17	17	15	13	15	body foraging		31
+Gintaras	seer	2	9	9	25	15	11	15	mind meditation		44
+Eglė	witch	5	7	25	12	13	10	17	air identify_item		20

@@ -246,7 +246,7 @@ TEST_CASE("magic-normal-spells: a fire bolt spends the mana, recovers, flies and
 	CHECK(f.fight.monsters()[0].health == 95);
 	const std::vector<FightEvent> events = f.fight.takeEvents();
 	CHECK(has(events, FightEvent::Kind::SpellHit));
-	CHECK(says(events, "Egle's Fire Bolt hits Rat for 5 (50 % resisted)"));
+	CHECK(says(events, "Eglė's Fire Bolt hits Rat for 5 (50 % resisted)"));
 }
 
 TEST_CASE("magic-normal-spells: a cast refused spends nothing: unknown, too little mana, recovering, no monster") {
@@ -255,7 +255,7 @@ TEST_CASE("magic-normal-spells: a cast refused spends nothing: unknown, too litt
 	Character& egle = f.party.members[3];
 	const SpellRow& bolt = spellRow(f.tables, "fire_bolt");
 	CHECK_FALSE(f.fight.cast(f.who(), 3, bolt, -1, -1, 0));
-	CHECK(says(f.fight.takeEvents(), "Egle does not know Fire Bolt"));
+	CHECK(says(f.fight.takeEvents(), "Eglė does not know Fire Bolt"));
 	egle.spells = {"fire_bolt", "first_aid"};
 	egle.mana = 3;
 	CHECK_FALSE(f.fight.cast(f.who(), 3, bolt, -1, -1, 0));
@@ -307,7 +307,7 @@ TEST_CASE("magic-normal-spells: sparks fly in a fan, the middle one strikes the 
 	CHECK(f.fight.missiles().size() == 3); // normal: 3 balls
 	run(f, 1.5f);
 	CHECK(f.fight.monsters()[0].health <= 95);
-	CHECK(says(f.fight.takeEvents(), "Egle's Sparks hits Rat for 5"));
+	CHECK(says(f.fight.takeEvents(), "Eglė's Sparks hits Rat for 5"));
 }
 
 TEST_CASE("magic-normal-spells: sparks fall, bounce and lie glowing; unused they fade after SPARK_LIFE") {
@@ -363,7 +363,7 @@ TEST_CASE("magic-normal-spells: a spark lying on the ground goes off when a mons
 		f.fight.update(on, back, 1.f / 60.f);
 	CHECK(f.fight.monsters()[0].health <= 95);
 	CHECK(f.fight.missiles().size() < 3); // the one it stepped on is gone
-	CHECK(says(f.fight.takeEvents(), "Egle's Sparks hits Rat for 5"));
+	CHECK(says(f.fight.takeEvents(), "Eglė's Sparks hits Rat for 5"));
 }
 
 TEST_CASE("magic-normal-spells: tremor shakes the monsters on the ground near, a flyer feels nothing") {
@@ -432,5 +432,5 @@ TEST_CASE("magic-normal-spells: a party spell through the fight: Torchlight's bu
 	const Buff* light = partyBuff(f.party, SpellEffect::Light);
 	REQUIRE(light != nullptr);
 	CHECK(light->until == doctest::Approx(560.0));
-	CHECK(says(f.fight.takeEvents(), "Egle casts Torchlight"));
+	CHECK(says(f.fight.takeEvents(), "Eglė casts Torchlight"));
 }

@@ -3,6 +3,7 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/rules/party_create.h"
+#include "../../src/world/map_lines.h"
 #include <algorithm>
 #include <optional>
 #include <string>
@@ -66,7 +67,7 @@ TEST_CASE("party creation: the points left, a raise or a lowering allowed or ref
 TEST_CASE("party creation: a class change sets its bases and keeps the picks it allows") {
 	const PartyTables t = shipped();
 	PartyCreation c = startCreation(t);
-	c.member = 3; // Egle, the witch: air, identify item
+	c.member = 3; // Eglė, the witch: air, identify item
 	stepClass(t, c, 1); // the herbalist, after the witch in classes.tsv
 	const CreationChoice& egle = shownChoice(c);
 	CHECK(egle.classId == "herbalist");
@@ -86,15 +87,15 @@ TEST_CASE("party creation: a class change sets its bases and keeps the picks it 
 TEST_CASE("party creation: two picks at most, unpicked and picked again; Accept refused with a reason") {
 	const PartyTables t = shipped();
 	PartyCreation c = startCreation(t);
-	c.member = 1; // Ruta, the herbalist: body, foraging
+	c.member = 1; // Rūta, the herbalist: body, foraging
 	CHECK_FALSE(togglePick(t, c, Skill::Earth)); // two picked
 	CHECK(c.refusal == "2 skills picked: take one back first");
 	CHECK_FALSE(togglePick(t, c, Skill::Alchemy)); // a fixed one: not on the list
 	CHECK(togglePick(t, c, Skill::Body)); // unpicked
 	CHECK(shownChoice(c).picks == std::vector<Skill>{Skill::Foraging});
-	CHECK(creationRefusals(t, c) == std::vector<std::string>{"Ruta: skills: 1 picked, not 2"});
+	CHECK(creationRefusals(t, c) == std::vector<std::string>{"Rūta: skills: 1 picked, not 2"});
 	CHECK_FALSE(acceptCreation(t, c).has_value());
-	CHECK(c.refusal == "Ruta: skills: 1 picked, not 2");
+	CHECK(c.refusal == "Rūta: skills: 1 picked, not 2");
 	CHECK(togglePick(t, c, Skill::Earth));
 	CHECK(acceptCreation(t, c).has_value());
 }
@@ -103,32 +104,109 @@ TEST_CASE("party creation: the name typed, erased, at most NAME_LETTERS letters;
 	const PartyTables t = shipped();
 	PartyCreation c = startCreation(t);
 	c.member = 2;
-	for (int i = 0; i < 8; i++)
+	for (int i = 0; i < 9; i++)
 		eraseName(c);
 	CHECK(shownChoice(c).name.empty());
 	eraseName(c); // nothing left: no harm
 	CHECK(creationRefusals(t, c) == std::vector<std::string>{"Character 3: name: none"});
-	typeName(c, " Vy\xC4\x97tautas the Great and Wise"); // a leading space and a non-ASCII letter dropped
-	CHECK(shownChoice(c).name == "Vytautas the G");
-	CHECK(shownChoice(c).name.size() == NAME_LETTERS);
+	typeName(c, " Vy\xC4\x97tautas the Great and Wise"); // a leading space dropped, the Lithuanian letter kept
+	CHECK(shownChoice(c).name == "Vyėtautas the "); // 14 letters, 15 bytes
+	CHECK(shownChoice(c).name.size() == NAME_LETTERS + 1);
 	CHECK(creationRefusals(t, c).empty());
 	const std::optional<Party> party = acceptCreation(t, c);
 	REQUIRE(party.has_value());
-	CHECK(party->members[2].name == "Vytautas the G");
+	CHECK(party->members[2].name == "Vyėtautas the"); // the trailing space trimmed
 	c.choices[2].name = "Rasa ";
-	CHECK(acceptCreation(t, c)->members[2].name == "Rasa"); // the trailing space trimmed
+	CHECK(acceptCreation(t, c)->members[2].name == "Rasa");
+}
+
+TEST_CASE("party creation: the name field keeps the Lithuanian letters, counts letters, erases a whole letter") {
+	const PartyTables t = shipped();
+	PartyCreation c = startCreation(t);
+	c.member = 1;
+	c.choices[1].name.clear();
+	typeName(c, "\xC4\x97"); // ė
+	CHECK(shownChoice(c).name == "ė");
+	c.choices[1].name.clear();
+	typeName(c, "ąčęėįšųūžĄČĘĖĮŠŲŪŽ"); // 18 letters, 2 bytes each: 14 fit
+	CHECK(shownChoice(c).name == "ąčęėįšųūžĄČĘĖĮ");
+	CHECK(shownChoice(c).name.size() == 2 * NAME_LETTERS);
+	typeName(c, "x"); // full
+	CHECK(shownChoice(c).name.size() == 2 * NAME_LETTERS);
+	c.choices[1].name = "Eglė";
+	eraseName(c);
+	CHECK(shownChoice(c).name == "Egl");
+	typeName(c, "é\xFF\xC4 ñ"); // letters the fonts do not type, a stray byte and a cut sequence: dropped, a space kept
+	CHECK(shownChoice(c).name == "Egl ");
+	c.choices[1].name = "ąž";
+	eraseName(c);
+	eraseName(c);
+	CHECK(shownChoice(c).name.empty());
 }
 
 TEST_CASE("party creation: the portrait steps round the 8, any member any one") {
-	PartyCreation c;
-	stepPortrait(c, 1, -1);
+	const PartyTables t = shipped();
+	PartyCreation c = startCreation(t);
+	Rng rng(1);
+	c.choices[1].portrait = 0;
+	stepPortrait(t, c, 1, -1, rng);
 	CHECK(c.choices[1].portrait == PORTRAITS - 1);
-	stepPortrait(c, 1, 1);
+	stepPortrait(t, c, 1, 1, rng);
 	CHECK(c.choices[1].portrait == 0);
 	c.choices[0].portrait = 5;
 	c.choices[3].portrait = 5; // two share one
-	stepPortrait(c, 3, 3);
+	stepPortrait(t, c, 3, 3, rng);
 	CHECK(c.choices[3].portrait == 0);
+}
+
+// Plan portrait-sex-name: a portrait step sets the portrait's sex and draws a name of that sex, not a member's; the
+// sex tile has no click.
+TEST_CASE("portrait-sex-name: a portrait step sets the sex and draws a name of it, not another member's") {
+	const PartyTables t = shipped();
+	const auto isName = [&](const std::string& name, Sex sex) {
+		return std::ranges::any_of(t.names, [&](const NameRow& n) { return n.name == name && n.sex == sex; });
+	};
+	Rng rng(7);
+	PartyCreation c = startCreation(t);
+	for (int step = 0; step < 200; step++) {
+		const int member = step % PARTY_SIZE;
+		stepPortrait(t, c, member, 1, rng);
+		const CreationChoice& m = c.choices[static_cast<size_t>(member)];
+		CHECK(m.sex == t.portraitSex[static_cast<size_t>(m.portrait)]);
+		CHECK(isName(m.name, m.sex));
+		for (int other = 0; other < PARTY_SIZE; other++)
+			if (other != member)
+				CHECK(c.choices[static_cast<size_t>(other)].name != m.name);
+	}
+	// Both sexes happened: a man's face is a Male, a woman's a Female (the witch's card shows Sorcerer for a man).
+	c.choices[3].portrait = 3; // a woman
+	stepPortrait(t, c, 3, 1, rng);
+	CHECK(c.choices[3].portrait == 4);
+	CHECK(c.choices[3].sex == Sex::Male);
+	CHECK(className(*t.classRow("witch"), c.choices[3].sex) == "Sorcerer");
+	// The same seed gives the same names.
+	PartyCreation a = startCreation(t), b = startCreation(t);
+	Rng r1(3), r2(3);
+	for (int i = 0; i < 10; i++) {
+		stepPortrait(t, a, i % PARTY_SIZE, 1, r1);
+		stepPortrait(t, b, i % PARTY_SIZE, 1, r2);
+	}
+	for (size_t i = 0; i < PARTY_SIZE; i++)
+		CHECK(a.choices[i].name == b.choices[i].name);
+	// The sex has no click: a point on its tile is no part.
+	const PartyCreationLayout l = partyCreation(9);
+	CHECK(creationAt(l, l.sex.cx(), l.sex.cy()).part == CreationPart::None);
+}
+
+TEST_CASE("party creation: the preset's sex is the portrait's, the names Rūta and Eglė") {
+	const PartyTables t = shipped();
+	const PartyCreation c = startCreation(t);
+	CHECK(c.choices[1].name == "Rūta");
+	CHECK(c.choices[3].name == "Eglė");
+	for (const CreationChoice& m : c.choices)
+		CHECK(m.sex == t.portraitSex[static_cast<size_t>(m.portrait)]);
+	CHECK(c.choices[1].sex == Sex::Female);
+	CHECK(c.choices[2].sex == Sex::Male);
 }
 
 TEST_CASE("party creation layout: every part on the page, none over another, each found by its click") {
@@ -158,7 +236,6 @@ TEST_CASE("party creation layout: every part on the page, none over another, eac
 		parts.push_back({l.picks[i], {P::Pick, static_cast<int>(i)}});
 	parts.push_back({l.classPrev, {P::ClassPrev, -1}});
 	parts.push_back({l.classNext, {P::ClassNext, -1}});
-	parts.push_back({l.sex, {P::Sex, -1}});
 	parts.push_back({l.accept, {P::Accept, -1}});
 	parts.push_back({l.reset, {P::Reset, -1}});
 	for (size_t i = 0; i < parts.size(); i++) {
@@ -182,27 +259,113 @@ TEST_CASE("party creation layout: every part on the page, none over another, eac
 TEST_CASE("party creation clicks: a card shows its character, the name's field edits, Reset brings the preset") {
 	const PartyTables t = shipped();
 	PartyCreation c = startCreation(t);
-	CHECK_FALSE(creationClick(t, c, {CreationPart::Name, 2}).has_value());
+	Rng rng(1);
+	CHECK_FALSE(creationClick(t, c, {CreationPart::Name, 2}, rng).has_value());
 	CHECK(c.member == 2);
 	CHECK(c.editingName);
-	CHECK_FALSE(creationClick(t, c, {CreationPart::Sex, -1}).has_value()); // elsewhere: the editing ends
+	CHECK_FALSE(creationClick(t, c, {CreationPart::None, -1}, rng).has_value()); // elsewhere: the editing ends
 	CHECK_FALSE(c.editingName);
-	CHECK(c.choices[2].sex == Sex::Female);
-	creationClick(t, c, {CreationPart::ClassNext, -1});
+	creationClick(t, c, {CreationPart::ClassNext, -1}, rng);
 	CHECK(c.choices[2].classId != "seer");
-	creationClick(t, c, {CreationPart::Reset, -1});
+	creationClick(t, c, {CreationPart::Reset, -1}, rng);
 	CHECK(c.choices[2].classId == "seer");
 	CHECK(c.choices[2].sex == Sex::Male);
-	creationClick(t, c, {CreationPart::PortraitNext, 0});
+	creationClick(t, c, {CreationPart::PortraitNext, 0}, rng);
 	CHECK(c.member == 0);
 	CHECK(c.choices[0].portrait == 5); // party_default.tsv gives Darius 4
-	creationClick(t, c, {CreationPart::Raise, 0}); // no points left
+	CHECK(c.choices[0].sex == Sex::Female); // a woman's face: her sex and a woman's name
+	CHECK(c.choices[0].name != "Darius");
+	creationClick(t, c, {CreationPart::Raise, 0}, rng); // no points left
 	CHECK_FALSE(c.refusal.empty());
-	creationClick(t, c, {CreationPart::Card, 1}); // the next click clears it
+	creationClick(t, c, {CreationPart::Card, 1}, rng); // the next click clears it
 	CHECK(c.refusal.empty());
-	creationClick(t, c, {CreationPart::Pick, 0}); // the herbalist's first pick, dagger: two picked already
+	creationClick(t, c, {CreationPart::Pick, 0}, rng); // the herbalist's first pick, dagger: two picked already
 	CHECK(c.refusal == "2 skills picked: take one back first");
-	const std::optional<Party> party = creationClick(t, c, {CreationPart::Accept, -1});
+	const std::optional<Party> party = creationClick(t, c, {CreationPart::Accept, -1}, rng);
 	REQUIRE(party.has_value());
 	CHECK(party->members[0].portrait == 5);
+}
+
+namespace {
+
+bool hasError(const MapErrors& e, const std::string& part) {
+	return std::ranges::any_of(e.all(), [&](const std::string& m) { return m.find(part) != std::string::npos; });
+}
+
+// A names.tsv with `count` names of each sex ("Aa", "Ab", ...) and the extra rows after them.
+std::string namesText(int count, const std::string& extra) {
+	std::string text = "name\tsex\n";
+	for (int i = 0; i < count; i++)
+		for (const char* sex : {"male", "female"})
+			text += std::string(sex == std::string("male") ? "M" : "F") + std::to_string(i) + "\t" + sex + "\n";
+	return text + extra;
+}
+
+} // namespace
+
+TEST_CASE("portraits.tsv and names.tsv: the shipped tables load, 8 portraits, names of both sexes") {
+	const PartyTables t = shipped();
+	REQUIRE(t.portraitSex.size() == static_cast<size_t>(PORTRAITS));
+	CHECK(std::ranges::count(t.portraitSex, Sex::Female) == 4);
+	for (const Sex sex : {Sex::Male, Sex::Female})
+		CHECK(std::ranges::count_if(t.names, [&](const NameRow& n) { return n.sex == sex; }) >= 20);
+	for (const NameRow& n : t.names)
+		CHECK(utf8Letters(n.name).value_or(99) <= NAME_LETTERS);
+}
+
+TEST_CASE("table loader (plan portrait-sex-name): a bad sex, a too long name, invalid UTF-8 are refused") {
+	MapErrors ok("n.tsv");
+	CHECK(parseNames(namesText(6, ""), ok).size() == 12);
+	CHECK(ok.all().empty());
+
+	MapErrors badSex("n.tsv");
+	parseNames(namesText(6, "Rasa\tboth\n"), badSex);
+	CHECK(hasError(badSex, "'both' is not one of"));
+
+	MapErrors tooLong("n.tsv");
+	parseNames(namesText(6, "Ąžuolasąžuolasž\tmale\n"), tooLong); // 15 letters, 28 bytes
+	CHECK(hasError(tooLong, "more than 14 letters"));
+	MapErrors fits("n.tsv");
+	parseNames(namesText(6, "Ąžuolasąžuolas\tmale\n"), fits); // 14 letters
+	CHECK(fits.all().empty());
+
+	MapErrors invalid("n.tsv");
+	parseNames(
+		namesText(
+			6,
+			"Ra\xFF"
+			"sa\tfemale\n"
+		),
+		invalid
+	);
+	CHECK(hasError(invalid, "not valid UTF-8"));
+	MapErrors cut("n.tsv");
+	parseNames(namesText(6, "Ras\xC4\tfemale\n"), cut);
+	CHECK(hasError(cut, "not valid UTF-8"));
+
+	MapErrors untypable("n.tsv");
+	parseNames(namesText(6, "René\tmale\n"), untypable);
+	CHECK(hasError(untypable, "cannot type"));
+
+	MapErrors few("n.tsv");
+	parseNames(namesText(4, ""), few);
+	CHECK(hasError(few, "too few male names"));
+
+	MapErrors sexes("p.tsv");
+	std::string text = "portrait\tsex\n";
+	for (int i = 0; i < PORTRAITS; i++)
+		text += std::to_string(i) + (i % 2 == 1 ? "\tfemale\n" : "\tmale\n");
+	const std::vector<Sex> parsed = parsePortraits(text, sexes);
+	CHECK(sexes.all().empty());
+	CHECK(parsed.size() == static_cast<size_t>(PORTRAITS));
+	CHECK(parsed[1] == Sex::Female);
+	MapErrors badPortrait("p.tsv");
+	parsePortraits(text + "3\tmale\n", badPortrait);
+	CHECK(hasError(badPortrait, "3 again"));
+	MapErrors missing("p.tsv");
+	parsePortraits("portrait\tsex\n0\tmale\n", missing);
+	CHECK(hasError(missing, "no row for portrait 1"));
+	MapErrors badSexRow("p.tsv");
+	parsePortraits("portrait\tsex\n0\tx\n", badSexRow);
+	CHECK(hasError(badSexRow, "'x' is not one of"));
 }

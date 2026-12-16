@@ -73,7 +73,7 @@ tests and drops live in the rules library (`src/rules/character_screen.h`, teste
 
 The party creation screen (plan [party-create](plan/solved/party-create.feature.md); `src/game/party_create_view.*`)
 is a 160 x 100 one over a black window, before the game: four cards (portrait with its arrows, the name's field, class
-and sex) above the shown character's field (class and sex, health and mana, the refusal in red, Accept red once the
+and sex) above the shown character's field (class and the sex tile, read-only: the portrait's; health and mana, the refusal in red, Accept red once the
 party follows the rule, Reset; the attributes with - and +; the class's skills and the pick tiles, red when picked). Its
 state, layout and clicks are GL-free (`src/rules/party_create.h`, `tests/unit/party_create_test.cpp`).
 

@@ -82,7 +82,9 @@ Decided in a grill (2026-12-11; plan party-stats). The numbers (bases, gains, th
 
 **Four characters, fixed** (MM6's way): made at the start, the party for the whole game, no hiring or dismissing (NPC
 followers maybe later, as helpers). All human: no races. A character: name, portrait, class and its promotion tier,
-sex (picks the voice and how a class or title reads; no effect on the numbers). Names are not unique (the user, 2026-12-15): a
+sex (the portrait's, read-only: picks the voice and how a class or title reads; no effect on the numbers). A portrait
+step on the creation screen draws a random name of that sex from `names.tsv`, none another member has (the player may
+type over it). Names are not unique (the user, 2026-12-15): a
 character, a villager and anyone else may share one; Lithuanian names, UTF-8.
 
 **Classes with promotions** (MM6/7's way), five: Warrior (karys: the best melee, heavy armour, no magic), Hunter
@@ -114,8 +116,8 @@ schools, personality the Spirit, Mind and Body ones, the Herbalist both. An attr
 table (data). Making a character: the class gives base attributes and their min and max, a pool of bonus points is
 spread over them; two starting skills fixed by the class, two picked from its list. The creation screen (plan
 party-create) comes before the game, preset with a default party: Warrior, Herbalist, Seer, Witch.
-There a character gets a portrait (any of the 8), a name, a sex, a class; Accept needs a name and two picks, unspent
-bonus points are allowed (plan party-create's choice). A character starts with the item of each of its four
+There a character gets a portrait (any of the 8, which sets the sex and draws a name), a name, a class; Accept needs a
+name and two picks, unspent bonus points are allowed (plan party-create's choice). A character starts with the item of each of its four
 skills (skills.tsv's `start_item`; plan skill-starting-items): a staff for the staff skill, a round shield for shield, ...,
 in the grid, never worn: the player puts them on (the user 2026-12-16). Nothing else: party_default.tsv's
 `items` (a place's extras, kept whatever class is made there) are empty (the user 2026-12-16).
@@ -335,8 +337,9 @@ bone text since plan [dark-character-screen](plan/solved/dark-character-screen.f
 MM6-8); the inventory grid granite setts, a cut stone a cell (marble was rare in the Baltic lands; granite paved the old
 town streets). Granite, dark wood and iron is the UI's main design (the user, 2026-12-13): buttons are granite blocks,
 the primary one red granite; panels framed in iron with rivets; the birch skin (birch bark, linen, Baltic woven ornament
-bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/solved/portraits.feature.md)): 8 faces of our own, tied to no class
-or sex, any member any one (all four the same too), rendered from the paper doll's figures (the user's word,
+bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/solved/portraits.feature.md)): 8 faces of our own, 4 men and 4 women (`portraits.tsv`),
+tied to no class, any member any one (all four the same too); the portrait sets the sex, read-only on the creation
+screen (plan [portrait-sex-name](plan/portrait-sex-name.bug.md)), rendered from the paper doll's figures (the user's word,
 2026-12-12: `tools/portraits.py`, a brushed finish). Each has 7
 expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is the worst condition's (weak, poisoned,
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of

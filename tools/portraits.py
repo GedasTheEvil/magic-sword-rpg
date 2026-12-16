@@ -1,4 +1,4 @@
-"""The party's portraits (plan portraits, design.md Party): 8 faces, tied to no class or sex, each with its
+"""The party's portraits (plan portraits, design.md Party): 8 faces, 4 men and 4 women (content/tables/portraits.tsv: the portrait sets the sex), each with its
 expressions. Rendered in Blender from the paper doll's figures (tools/blender/models/portrait_bust.py: the same MPFB
 body, hair and clothes as the doll, a close-up of the head and shoulders, the expression made by MPFB's expression
 targets and a tilt of the head), then finished here: a painted backdrop, the looks that are colour (hurt's red edge,
@@ -51,45 +51,68 @@ def c(hexcode):
 # ---------------------------------------------------------------- the faces
 
 # Each: skin, eye (iris) and hair colours, its hair style, beard, the brows' thickness (brow), clothes (cloth, trim),
-# the backdrop (bg), whether a woman's body (female), headgear and earrings. The bodies' build (sex, age, race, head
+# the backdrop (bg), headgear and earrings. The bodies' build (sex, age, race, head
 # shape): tools/blender/models/doll_body.py's MACROS, the same order. (age, width, jaw, scar, freckles: the painted
-# faces' before the rendered ones, plan portraits; unused.)
+# faces' before the rendered ones, plan portraits; unused.) `female` is added below from portraits.tsv.
 FACES = [
     dict(  # 0: a young man, short brown hair, stubble, a green tunic
         skin="#e2b48f", eye="#4a6a3a", hair="#5a3a22", hair_style="short", beard="stubble", age=0.15, width=1.0,
-        jaw=0.42, brow=1.1, cloth="#3f5a2e", trim="#a08850", bg="#6f8a9c", female=False,
+        jaw=0.42, brow=1.1, cloth="#3f5a2e", trim="#a08850", bg="#6f8a9c",
     ),
     dict(  # 1: a young woman, red braids, freckles, a blue dress
         skin="#f0c9a8", eye="#3a6a8a", hair="#a8441c", hair_style="braids", beard=None, age=0.1, width=0.94,
-        jaw=0.3, brow=0.7, cloth="#2f4f86", trim="#e0d6b8", bg="#a88a5c", female=True, freckles=True,
+        jaw=0.3, brow=0.7, cloth="#2f4f86", trim="#e0d6b8", bg="#a88a5c", freckles=True,
     ),
     dict(  # 2: an old man, bald, a long grey beard, a scar over the eye, a brown robe
         skin="#c98e66", eye="#5a4a30", hair="#c8c4bc", hair_style="bald", beard="long", age=0.9, width=1.02,
-        jaw=0.4, brow=1.2, cloth="#5c3e26", trim="#b09060", bg="#4e5a6a", female=False, scar="eye",
+        jaw=0.4, brow=1.2, cloth="#5c3e26", trim="#b09060", bg="#4e5a6a", scar="eye",
     ),
     dict(  # 3: a woman, dark skin, a wrapped headscarf, gold earrings
         skin="#7a4a30", eye="#2a1a10", hair="#1a1210", hair_style="hidden", beard=None, age=0.35, width=0.95,
-        jaw=0.32, brow=0.85, cloth="#8a2a24", trim="#d8a840", bg="#c0a070", female=True, headgear="scarf",
+        jaw=0.32, brow=0.85, cloth="#8a2a24", trim="#d8a840", bg="#c0a070", headgear="scarf",
         earrings=True, scarf="#c86a1c",
     ),
     dict(  # 4: a man, short black hair, a black beard
         skin="#c08a62", eye="#3a2a1a", hair="#231912", hair_style="short", beard="full", age=0.4, width=1.06,
-        jaw=0.5, brow=1.3, cloth="#5a5a60", trim="#8a6a3a", bg="#7a5a48", female=False,
+        jaw=0.5, brow=1.3, cloth="#5a5a60", trim="#8a6a3a", bg="#7a5a48",
     ),
     dict(  # 5: an old woman, silver hair in a bun, a purple shawl
         skin="#e6c2a6", eye="#5a6a7a", hair="#d4d2cc", hair_style="bun", beard=None, age=0.85, width=0.93,
-        jaw=0.3, brow=0.75, cloth="#5a2e6a", trim="#c8b890", bg="#5c6e58", female=True,
+        jaw=0.3, brow=0.75, cloth="#5a2e6a", trim="#c8b890", bg="#5c6e58",
     ),
     dict(  # 6: a young man, dark skin, short black curls, a scar on the cheek, leather
         skin="#5e3a26", eye="#2a1a10", hair="#141010", hair_style="curls", beard=None, age=0.2, width=1.02,
-        jaw=0.46, brow=1.0, cloth="#6a4a2a", trim="#3a2a1a", bg="#8c9aa8", female=False, scar="cheek",
+        jaw=0.46, brow=1.0, cloth="#6a4a2a", trim="#3a2a1a", bg="#8c9aa8", scar="cheek",
     ),
     dict(  # 7: a woman, blonde hair, a green hunter's hood
         skin="#d9a982", eye="#3a5a4a", hair="#d8b060", hair_style="long", beard=None, age=0.3, width=0.96,
-        jaw=0.33, brow=0.8, cloth="#4a3a24", trim="#8a7a50", bg="#9a6a4a", female=True, headgear="hood",
+        jaw=0.33, brow=0.8, cloth="#4a3a24", trim="#8a7a50", bg="#9a6a4a", headgear="hood",
         hood="#3a5a2a",
     ),
 ]
+
+
+def read_sex_table(path=None):
+    """content/tables/portraits.tsv (plan portrait-sex-name): each portrait's sex, the one source of a face's
+    `female` (also the creation screen's sex). Returns the sexes by portrait number."""
+    path = path or os.path.join(ROOT, "content", "tables", "portraits.tsv")
+    rows = {}
+    with open(path, encoding="utf-8") as f:
+        lines = [x.rstrip("\n") for x in f if x.strip() and not x.startswith("#")]
+    if lines[0].split("\t") != ["portrait", "sex"]:
+        raise ValueError(f"{path}: the header is portrait<TAB>sex")
+    for x in lines[1:]:
+        n, sex = x.split("\t")
+        if sex not in ("male", "female") or int(n) in rows:
+            raise ValueError(f"{path}: bad row '{x}'")
+        rows[int(n)] = sex
+    if sorted(rows) != list(range(len(FACES))):
+        raise ValueError(f"{path}: needs a row for each of the {len(FACES)} portraits")
+    return [rows[n] for n in range(len(FACES))]
+
+
+for _face, _sex in zip(FACES, read_sex_table()):
+    _face["female"] = _sex == "female"
 
 
 # ---------------------------------------------------------------- the canvas

@@ -77,7 +77,7 @@ constexpr std::array<const char*, 11> CONDITION_NAMES = {
 constexpr int CONDITIONS = static_cast<int>(CONDITION_NAMES.size());
 
 constexpr int PROMOTION_TIERS = 3;
-constexpr int PORTRAITS = 8; // tied to no class or sex, any member any one (plan portraits)
+constexpr int PORTRAITS = 8; // 4 men and 4 women, any member any one; the portrait sets the sex (portraits.tsv)
 constexpr int STARTING_SKILLS = 2; // fixed by the class, and as many picked from its list
 
 // An attribute at creation: the class's base, and the range the bonus points may move it in.
@@ -131,7 +131,7 @@ struct BonusStep {
 struct CreationChoice {
 	std::string name;
 	int portrait = 0; // 0 to PORTRAITS-1 (plan portraits)
-	Sex sex = Sex::Male;
+	Sex sex = Sex::Male; // the portrait's (portraits.tsv, plan portrait-sex-name)
 	std::string classId;
 	std::array<int, ATTRIBUTES> attributes{};
 	std::vector<Skill> picks;
@@ -186,6 +186,22 @@ struct QuestRow {
 	int line = 0;
 };
 
+constexpr size_t NAME_LETTERS =
+	14; // a name's letters (code points): it fits the party bar's info box and the screen's card
+
+// A name a portrait step may draw (names.tsv, plan portrait-sex-name).
+struct NameRow {
+	std::string name;
+	Sex sex = Sex::Male;
+	int line = 0;
+};
+
+// The letters of a name: the number of code points of valid UTF-8 text; none when it is malformed (plan
+// portrait-sex-name; src/render/glyphs.h's reader).
+[[nodiscard]] std::optional<size_t> utf8Letters(std::string_view text);
+// A letter the name field types and the fonts draw: printable ASCII (a space too), ą č ę ė į š ų ū ž, upper or lower.
+[[nodiscard]] bool isNameLetter(unsigned long codePoint);
+
 struct PartyTables {
 	std::vector<ClassRow> classes;
 	std::vector<SkillRow> skills; // by Skill, from Skill::Sword (index 0 is Skill::None's empty row)
@@ -194,6 +210,8 @@ struct PartyTables {
 	std::vector<ConditionRow> conditions; // by Condition
 	std::vector<BonusStep> bonusSteps; // ascending, the first from 0
 	std::vector<CreationChoice> defaultParty;
+	std::vector<Sex> portraitSex; // by portrait, PORTRAITS of them (portraits.tsv)
+	std::vector<NameRow> names; // names.tsv's order
 	std::vector<AwardRow> awards; // awards.tsv's order
 	std::vector<KnowledgeRow> knowledge; // knowledge.tsv's order
 	std::vector<QuestRow> quests; // quests.tsv's order (plan village-quests)
@@ -219,7 +237,13 @@ std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& erro
 std::vector<BonusStep> parseAttributeBonus(std::string_view text, MapErrors& errors);
 std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors);
 std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& errors);
-// The rows as choices; checked against the creation rule by loadPartyTables.
+// The sex of each portrait, in portrait order (a row each, 0 to PORTRAITS-1).
+std::vector<Sex> parsePortraits(std::string_view text, MapErrors& errors);
+// The names; refused: a bad sex, more than NAME_LETTERS letters, malformed UTF-8, a letter the name field cannot type,
+// fewer than PARTY_SIZE + 1 names of a sex.
+std::vector<NameRow> parseNames(std::string_view text, MapErrors& errors);
+// The rows as choices; the sex is not read (loadPartyTables sets it from the portrait); checked against the creation
+// rule by loadPartyTables.
 std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& errors);
 
 // Loads the party tables under `dir` (TABLES_DIR) and checks them across files (a promotion's class, a starting skill
