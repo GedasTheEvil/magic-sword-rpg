@@ -5,7 +5,7 @@ Status: draft 2026-12-15, size M, needs nothing first. On hold: unrefined: only 
 ## Idea
 
 Unrefined. From the magic talk (2026-12-15): Far Sight at grandmaster
-([magic-normal-spells](magic-normal-spells.feature.md)) also shows hidden things on the minimap: traps and
+([magic-normal-spells](solved/magic-normal-spells.feature.md)) also shows hidden things on the minimap: traps and
 secret doors, once they exist. The skills disarm traps and perception (design.md Party) belong here too.
 
 ## Plan

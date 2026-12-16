@@ -1,6 +1,6 @@
 # Magic: casting and the normal-rank spells of the elemental and self schools
 
-Status: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-15, size L, needs first: [monster-resistances](solved/monster-resistances.feature.md). Needs first: [monster-info](solved/monster-info.feature.md).
+Status: solved 2026-12-16 (play-tested by the user). Was: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-15, size L, needs first: [monster-resistances](monster-resistances.feature.md). Needs first: [monster-info](monster-info.feature.md).
 
 ## Idea
 
@@ -33,7 +33,7 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
   * **Far Sight**: 1 mana, the party. Monsters show on the minimap; lasts 1 game hour per air skill level. Normal:
     monsters as dots; expert: also loot and dropped items; master: hostile and peaceful in different colours;
     grandmaster: also hidden things (traps, secret doors, once
-    [traps-secret-doors](traps-secret-doors.feature.draft.opus.md) is in).
+    [traps-secret-doors](../traps-secret-doors.feature.draft.opus.md) is in).
   * **Feather Fall**: 2 mana, the party. No fall damage; lasts 1 game hour per level times 1 at normal, 2 at expert,
     3 at master, 5 at grandmaster.
   * **Sparks**: 4 mana. A fan of small lightning balls flies forward, bouncing off walls; each ball that hits a
@@ -86,11 +86,11 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
   * **Heal**: one character. Normal 5 + 2 per level; expert 10 + 3 per level; master 15 + 4 per level; grandmaster
     20 % of the maximum health + 15 + 4 per level. 4 mana.
   * Healing never raises health past the maximum. Body has these three at normal rank.
-* Later ranks and schools: [magic-expert](magic-expert.feature.draft.opus.md),
-  [magic-master](magic-master.feature.draft.opus.md), [magic-grandmaster](magic-grandmaster.feature.draft.opus.md),
-  [magic-light-dark](magic-light-dark.feature.draft.opus.md). Monsters dealing the resisted damage:
-  [monster-spells](monster-spells.feature.draft.opus.md).
-* Spells that change a monster's state (slow, stun, sleep) wait for [monster-conditions](monster-conditions.feature.draft.opus.md): not here (Turn Undead's
+* Later ranks and schools: [magic-expert](../magic-expert.feature.draft.opus.md),
+  [magic-master](../magic-master.feature.draft.opus.md), [magic-grandmaster](../magic-grandmaster.feature.draft.opus.md),
+  [magic-light-dark](../magic-light-dark.feature.draft.opus.md). Monsters dealing the resisted damage:
+  [monster-spells](../monster-spells.feature.draft.opus.md).
+* Spells that change a monster's state (slow, stun, sleep) wait for [monster-conditions](../monster-conditions.feature.draft.opus.md): not here (Turn Undead's
   fleeing aside).
 * Knowing a spell: per character, a set of spell ids. No spell comes free with a skill: every spell is learned from an item that teaches one spell (a spell book or a rune stone; `teaches`
   column in the items tables), used from the inventory: it needs the school's skill at the spell's rank. The reading

@@ -163,3 +163,9 @@ Features:
 
 * `foraging`: Foraging: mushrooms, berries and herbs picked in the region
 * `village-quests`: The first quests: gather, the rats in the granary, the bats
+
+## 0.23.0 (2026-12-16)
+
+Features:
+
+* `magic-normal-spells`: Magic: casting and the normal-rank spells of the elemental and self schools

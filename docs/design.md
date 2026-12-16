@@ -237,7 +237,7 @@ or when no living monster is within about 20 m.
 ## Magic
 
 The normal-rank spells of the elemental (fire, air, water, earth) and self (spirit, mind, body) schools (plan
-[magic-normal-spells](plan/magic-normal-spells.feature.md); open question 1). One row per spell in
+[magic-normal-spells](plan/solved/magic-normal-spells.feature.md); open question 1). One row per spell in
 `content/tables/spells.tsv`: school, rank, mana, recovery, target and the per-rank amount, size and length. Names and
 effects are our own.
 
@@ -640,7 +640,7 @@ night (the party's, windows, fires): a later plan.
    expert spell, the user 2026-12-15).
    Mind, spirit and body from expert rank up (Cure Poison aside) come only from the Christian books. Grandmaster ranks and Light / Dark follow the
    party's path ([The path](#party)). Magic starts with the normal-rank spells of the elemental and self schools
-   (the user, 2026-12-15; plan [magic-normal-spells](plan/magic-normal-spells.feature.md)); Light and Dark come
+   (the user, 2026-12-15; plan [magic-normal-spells](plan/solved/magic-normal-spells.feature.md)); Light and Dark come
    late in the game and are not refined yet. The first spells: [Magic](#magic) (each magic school a class starts with brings its cheapest
    normal spell's rune stone, or book where no stone teaches it).
 2. Time: how food is found or bought beyond the tavern; the seasons' look (snow, bare trees).
