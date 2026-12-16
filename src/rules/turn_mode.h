@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-// Turn mode (plan turn-mode, design.md Combat): Enter stops the world while a living monster is near. The world runs
+// Turn mode (plan turn-mode, design.md Combat): Enter stops the world, anywhere (no monster needed). The world runs
 // only while no character can act (all recovering, or none able): the monsters move and bite as their recoveries end,
 // the missiles fly. A character whose recovery ended stops it: its turn waits for the player (an attack, a spell, or a
 // walk step: the party walks STEP_SECONDS and the character recovers STEP_RECOVERY). So characters and monsters act in
@@ -12,7 +12,7 @@
 // tests/unit/turn_mode_test.cpp.
 
 namespace TurnTuning {
-constexpr float RANGE = 20.f; // metres: a living monster this near keeps the turn mode on
+constexpr float RANGE = 20.f; // metres: the hostile monsters this near are named in the banner
 constexpr float STEP_SECONDS = 0.5f; // a step: the party walks this long, the world runs with it
 constexpr float STEP_RECOVERY = 1.5f; // the stepper's recovery after it
 constexpr float WAIT_RECOVERY = 1.f; // a character that lets its turn pass (B) recovers this long
@@ -34,10 +34,8 @@ struct TurnActor {
 class TurnMode {
   public:
 	[[nodiscard]] bool on() const { return on_; }
-	// Enter: on when a living monster is near, off when on. The message line's text.
-	std::string toggle(bool monsterNear);
-	// Each frame while on: no living monster near switches it off. True when it did.
-	bool keep(bool monsterNear);
+	// Enter: on, or off when on, anywhere, monsters near or not (the user 2026-12-16). The message line's text.
+	std::string toggle();
 	// The acting character walks a step (its turn spent).
 	void step(int member);
 	[[nodiscard]] bool stepping() const { return stepLeft_ > 0.f; }

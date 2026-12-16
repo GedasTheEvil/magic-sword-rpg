@@ -11,24 +11,14 @@ std::vector<TurnActor> turnOrder(std::vector<TurnActor> actors) {
 	return actors;
 }
 
-std::string TurnMode::toggle(bool monsterNear) {
+std::string TurnMode::toggle() {
 	if (on_) {
 		on_ = false;
 		stepLeft_ = 0.f;
 		return "Turn mode off";
 	}
-	if (!monsterNear)
-		return "No monster near: no turn mode";
 	on_ = true;
 	return "Turn mode: the world waits for each turn (B lets one pass)";
-}
-
-bool TurnMode::keep(bool monsterNear) {
-	if (!on_ || monsterNear)
-		return false;
-	on_ = false;
-	stepLeft_ = 0.f;
-	return true;
 }
 
 void TurnMode::step(int member) {

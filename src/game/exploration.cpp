@@ -487,7 +487,7 @@ bool Exploration::handle(const SDL_Event& event) {
 	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_Q)
 		attackKey();
 	else if (exploring && (key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_KP_ENTER)) // plan turn-mode
-		ui::message(turn_.toggle(p_.fight.state().livingNear(g.cam.body.x, g.cam.body.z, TurnTuning::RANGE)));
+		ui::message(turn_.toggle());
 	else if (exploring && key == SDL_SCANCODE_B && turnActor_ >= 0) { // plan turn-mode: the turn passes
 		ui::message(g.party.members[static_cast<size_t>(turnActor_)].name + " waits");
 		p_.fight.state().spend(turnActor_, TurnTuning::WAIT_RECOVERY, GameClock::now());
@@ -601,12 +601,10 @@ bool Exploration::update(int frame) {
 
 // plan turn-mode: the world's seconds of the frame. While the turn mode is on, the character whose recovery ended
 // first is the selected one and the world waits for it: a walk key starts its step, which runs the world; it runs on
-// its own while every character recovers or a missile flies. No living monster near ends the mode.
+// its own while every character recovers or a missile flies. Only Enter ends the mode.
 float Exploration::turnSeconds(float seconds, const bool* keys, int now) {
 	GameState& g = p_.game;
 	FightState& fight = p_.fight.state();
-	if (turn_.keep(fight.livingNear(g.cam.body.x, g.cam.body.z, TurnTuning::RANGE)))
-		ui::message("No monster near: turn mode off");
 	turnActor_ = -1;
 	if (!turn_.on()) {
 		p_.fight.freeze(false);

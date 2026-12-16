@@ -20,7 +20,8 @@ built on monster-combat's recovery times.
 
 ## Done
 
-* Enter on with a living monster within 20 m (else "No monster near"), off by Enter or none near
+* Enter on and off, anywhere: no monster needed, it never ends by itself (the user 2026-12-16, replacing the 20 m
+  rule above)
   (`TurnMode`, `src/rules/turn_mode.*`, unit-tested).
 * The world (fight, villagers, clock, monster clips) runs only while no character can act, a missile flies or a step
   runs; a character whose recovery ended stops it and is selected (on a tie the first in party order). Its turn: Q or a
@@ -36,4 +37,4 @@ built on monster-combat's recovery times.
 * `bin/game --play tests/play/turn-mode.txt`: Enter: the world stops, the banner names Darius's turn, his portrait
   framed gold; the rats freeze.
 * Q attacks in turn (or W a step, B passes); after all four the rats move and bite in theirs, then the next turn.
-* Walk away (step by step) beyond 20 m, or Enter: real time again.
+* Enter again: real time. Enter far from any monster: the turn mode too (walking is step by step).

@@ -232,13 +232,13 @@ characters able to fight: the unconscious are spared, and with none left the par
 A hit monster flashes red (no hurt clip yet). The party wakes at Pagirys's `start`. Regions only: indoor maps place no
 monsters yet. Debug keys: K kills the nearest monster, F5 brings the map's back.
 
-**Turn mode** (Enter, only with a monster near; plan [turn-mode](plan/turn-mode.feature.md)): the world
+**Turn mode** (Enter, anywhere: no limits, the user 2026-12-16; plan [turn-mode](plan/turn-mode.feature.md)): the world
 stops between actions; characters and monsters act in the order they recover. The world (monsters, missiles, clips,
 the clock) runs only while every character recovers or a missile flies; a character whose recovery ends stops it and
 is selected: its turn waits for the player, an attack, a spell, a walk step (0.5 s of walking, then 1.5 s of recovery)
 or B, which lets the turn pass (MM6-8's key, the user 2026-12-16; 1 s; for one that reaches no monster). Turning and looking round are free. A banner
-over the view names whose turn it is and who acts next; the acting character's portrait has a gold frame. It ends on
-Enter or when no living monster is within 20 m.
+over the view names whose turn it is and who acts next; the acting character's portrait has a gold frame. Only Enter
+ends it.
 
 ## Magic
 
