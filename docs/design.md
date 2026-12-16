@@ -236,7 +236,7 @@ monsters yet. Debug keys: K kills the nearest monster, F5 brings the map's back.
 stops between actions; characters and monsters act in the order they recover. The world (monsters, missiles, clips,
 the clock) runs only while every character recovers or a missile flies; a character whose recovery ends stops it and
 is selected: its turn waits for the player, an attack, a spell, a walk step (0.5 s of walking, then 1.5 s of recovery)
-or E, which lets the turn pass (1 s; for one that reaches no monster). Turning and looking round are free. A banner
+or B, which lets the turn pass (MM6-8's key, the user 2026-12-16; 1 s; for one that reaches no monster). Turning and looking round are free. A banner
 over the view names whose turn it is and who acts next; the acting character's portrait has a gold frame. It ends on
 Enter or when no living monster is within 20 m.
 
@@ -311,7 +311,7 @@ Keys (plan first-person-movement; changed by plan [key-rebind](plan/solved/key-r
 2026-12-14): W S or up and down walk, left and right turn, A D strafe, Shift runs, X jumps, Page Up and Page Down look,
 End looks ahead, Tab switches the camera mode, Z casts the quick spell, C opens the spellbook, Space (or F) uses a door, talks to a walker or takes an item (plan map-links; in the fixed mode a
 click on the view too), Q attacks, Enter switches the turn mode ([Combat](#combat)); F does what Space does (plans village-npcs,
-village-walkers: "F at the door"), E lets a character's turn pass in the turn mode. Walking 4 m
+village-walkers: "F at the door"), B lets a character's turn pass in the turn mode, E is free. Walking 4 m
 a second, running 7; a jump takes off at most at walking speed, so the longest is 3 m (The body).
 
 Water (plan first-person-movement, the implementer's choice, open to change): the party wades in water up to 1 m deep

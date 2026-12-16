@@ -20,7 +20,7 @@ std::string TurnMode::toggle(bool monsterNear) {
 	if (!monsterNear)
 		return "No monster near: no turn mode";
 	on_ = true;
-	return "Turn mode: the world waits for each turn (E lets one pass)";
+	return "Turn mode: the world waits for each turn (B lets one pass)";
 }
 
 bool TurnMode::keep(bool monsterNear) {

@@ -488,7 +488,7 @@ bool Exploration::handle(const SDL_Event& event) {
 		attackKey();
 	else if (exploring && (key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_KP_ENTER)) // plan turn-mode
 		ui::message(turn_.toggle(p_.fight.state().livingNear(g.cam.body.x, g.cam.body.z, TurnTuning::RANGE)));
-	else if (exploring && key == SDL_SCANCODE_E && turnActor_ >= 0) { // plan turn-mode: the turn passes
+	else if (exploring && key == SDL_SCANCODE_B && turnActor_ >= 0) { // plan turn-mode: the turn passes
 		ui::message(g.party.members[static_cast<size_t>(turnActor_)].name + " waits");
 		p_.fight.state().spend(turnActor_, TurnTuning::WAIT_RECOVERY, GameClock::now());
 	} else if (exploring && key == SDL_SCANCODE_K)

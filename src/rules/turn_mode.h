@@ -8,14 +8,14 @@
 // only while no character can act (all recovering, or none able): the monsters move and bite as their recoveries end,
 // the missiles fly. A character whose recovery ended stops it: its turn waits for the player (an attack, a spell, or a
 // walk step: the party walks STEP_SECONDS and the character recovers STEP_RECOVERY). So characters and monsters act in
-// the order their recoveries end; E lets a character's turn pass (one that reaches no monster). GL-free;
+// the order their recoveries end; B lets a character's turn pass (MM6-8's key) (one that reaches no monster). GL-free;
 // tests/unit/turn_mode_test.cpp.
 
 namespace TurnTuning {
 constexpr float RANGE = 20.f; // metres: a living monster this near keeps the turn mode on
 constexpr float STEP_SECONDS = 0.5f; // a step: the party walks this long, the world runs with it
 constexpr float STEP_RECOVERY = 1.5f; // the stepper's recovery after it
-constexpr float WAIT_RECOVERY = 1.f; // a character that lets its turn pass (E) recovers this long
+constexpr float WAIT_RECOVERY = 1.f; // a character that lets its turn pass (B) recovers this long
 } // namespace TurnTuning
 
 // Someone who acts in the turn mode: a character (member 0 to 3) or a monster, its recovery's seconds left.

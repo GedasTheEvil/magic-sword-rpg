@@ -25,7 +25,7 @@ built on monster-combat's recovery times.
 * The world (fight, villagers, clock, monster clips) runs only while no character can act, a missile flies or a step
   runs; a character whose recovery ended stops it and is selected (on a tie the first in party order). Its turn: Q or a
   click attacks, a spell, a walk key a step (0.5 s of walking, 1.5 s recovery). Turning and looking are free.
-* Added (implementer's choice): E lets the turn pass (1 s recovery): a melee character that reaches no monster would
+* Added (implementer's choice; the key B, MM6-8's, the user 2026-12-16): B lets the turn pass (1 s recovery): a melee character that reaches no monster would
   otherwise have to step.
 * The banner over the view: whose turn and the next four in `turnOrder` (the able characters, the hostile monsters
   within 20 m); the acting portrait in a gold frame.
@@ -35,5 +35,5 @@ built on monster-combat's recovery times.
 
 * `bin/game --play tests/play/turn-mode.txt`: Enter: the world stops, the banner names Darius's turn, his portrait
   framed gold; the rats freeze.
-* Q attacks in turn (or W a step, E passes); after all four the rats move and bite in theirs, then the next turn.
+* Q attacks in turn (or W a step, B passes); after all four the rats move and bite in theirs, then the next turn.
 * Walk away (step by step) beyond 20 m, or Enter: real time again.

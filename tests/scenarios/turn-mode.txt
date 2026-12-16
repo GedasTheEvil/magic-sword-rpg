@@ -1,4 +1,4 @@
-# turn-mode: near the rats Enter stops the world: the characters act in turn (a step is Darius's, E lets a turn pass,
+# turn-mode: near the rats Enter stops the world: the characters act in turn (a step is Darius's, B lets a turn pass,
 # Q attacks if it reaches), then the world runs while all recover (the rats come and bite in theirs); Enter again: real time.
 map test-region
 at 140 245
@@ -17,16 +17,16 @@ walk forward 1
 wait 30
 expect turn == 1
 expect selected == 2
-key E
+key B
 wait 2
 expect selected == 3
-key E
+key B
 wait 2
 expect selected == 4
 attack
 wait 2
 expect selected == 4
-key E
+key B
 wait 2
 expect turn == 2
 shot fight
