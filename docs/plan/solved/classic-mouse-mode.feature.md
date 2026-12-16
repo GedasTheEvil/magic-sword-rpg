@@ -1,6 +1,6 @@
 # Classic mouse mode: right-click on the world shows info, no right-drag look
 
-Status: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-14, size S, needs nothing first.
+Status: solved 2026-12-16 (play-tested by the user). Was: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-14, size S, needs nothing first.
 
 ## Idea
 
@@ -25,7 +25,7 @@ view turned by keys (arrows), a right-click on anything shows its info box (MM6-
 * A right-click elsewhere on the view: the nearest along the ray of a door ("Door to X", "Exit to X"; a region's door,
   a point, as a 1 m post; it wins over a decor up to 1 m before it), a forage plant or a decor (its row's name; every
   decor's boxes, blocking or not, `Look`). Rays: `Obstacle::rayHit`, `rayHitsDoor`, unit-tested.
-* Scenario `tests/scenarios/classic-mouse-mode.txt` (screen `look`, the yaw unchanged).
+* Scenario `tests/scenarios/solved/classic-mouse-mode.txt` (screen `look`, the yaw unchanged).
 
 ## Play-test
 

@@ -38,3 +38,9 @@ built on monster-combat's recovery times.
   framed gold; the rats freeze.
 * Q attacks in turn (or W a step, B passes); after all four the rats move and bite in theirs, then the next turn.
 * Enter again: real time. Enter far from any monster: the turn mode too (walking is step by step).
+
+## Play-test feedback
+
+### Round 1 (2026-12-16)
+
+- [ ] two separate party phases as in MM7, an attack phase then a walk phase, with an indicator of the most steps allowed, no walking in the attack phase, an attack in the walk phase ends it. Monsters get the same phases: in their walk phase all monsters that can walk do

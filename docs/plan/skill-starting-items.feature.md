@@ -53,3 +53,9 @@ Open point (implementer's choice, warn when reporting): after plan character-ski
 * The item id check is in `giveSkillItems` (an error `skills.tsv:LINE: start_item: ...`, run by bin/tablecheck and the
   game start), not the table loader, which has no item table. The schools' starter books already exist (plan
   magic-normal-spells); not in this table.
+
+## Play-test feedback
+
+### Round 1 (2026-12-16)
+
+- [ ] the party_default.tsv items unrelated to the skills are still added, remove them

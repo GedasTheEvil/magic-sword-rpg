@@ -1,4 +1,0 @@
-# classic-mouse-mode: the fixed mode by the mine door between the standing stones; rats to the south-west.
-map test-region
-at 118 218
-face 0
