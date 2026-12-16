@@ -568,10 +568,11 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 	giveStartingItems(tables, pt, TABLES_DIR, MEDIA_DIR, party, errors);
 	CHECK(errors.empty());
 	const InventoryGrid& darius = party.members[0].inventory;
-	for (const char* id : {"sword", "plate_armour", "knights_plate"}) // what the play-tests need
+	for (const char* id : {"plate_armour", "knights_plate"}) // the place's extras the play-tests need
 		CHECK_MESSAGE(std::ranges::any_of(darius.items(), [&](const PlacedItem& p) { return p.item.id == id; }), id);
 	REQUIRE(darius.at(0, 0) != nullptr);
-	CHECK(darius.at(0, 0)->item.id == "sword");
+	CHECK(darius.at(0, 0)->item.id == "plate_armour"); // his skills' items are worn
+	CHECK(party.members[0].doll[static_cast<size_t>(Slot::MainHand)].id == "sword");
 
 	PartyTables bad = pt;
 	bad.defaultParty[1].items = {"no_such_thing"};
@@ -642,6 +643,7 @@ TEST_CASE(
 	// The refusal names it as the screen does: unknown until identified.
 	Character& darius = party.members[DARIUS];
 	const Item sword{"sword", "of_fire", 0, false};
+	unequip(tables, darius, MAIN_HAND); // he starts with his sword on (plan skill-starting-items)
 	CHECK(equip(tables, darius, sword, MAIN_HAND) == EquipCheck::Ok);
 	CHECK(
 		equipRefusal(
@@ -734,4 +736,51 @@ TEST_CASE("the Skills page: a click raises a skill the points allow, else says w
 	const std::string top = skillInfo(pt, darius, Skill::HeavyArmour);
 	CHECK(top.starts_with("Heavy armour\n"));
 	CHECK(top.find("Next rank") == std::string::npos);
+}
+
+TEST_CASE("the starting item of each skill (plan skill-starting-items): worn when it may be, else in the grid") {
+	const Tables& tables = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	const auto has = [](const Character& c, const char* id) {
+		return std::ranges::any_of(c.inventory.items(), [&](const PlacedItem& p) { return p.item.id == id; }) ||
+			   std::ranges::any_of(c.doll, [&](const Item& i) { return i.id == id; });
+	};
+	const auto worn = [](const Character& c, Slot slot) { return c.doll[static_cast<size_t>(slot)].id; };
+	const auto make = [&](const std::vector<Skill>& picks) {
+		CreationChoice choice = pt.defaultParty[0]; // Darius: a warrior (sword, light armour fixed)
+		choice.picks = picks;
+		return createCharacter(pt, choice);
+	};
+
+	Character c = make({Skill::Staff, Skill::Shield});
+	CHECK(giveSkillItems(tables, pt, MEDIA_DIR, c).empty());
+	CHECK(worn(c, Slot::MainHand) == "sword"); // a fixed skill's item
+	CHECK(worn(c, Slot::Body) == "leather_armour"); // a fixed skill's item
+	CHECK(has(c, "staff")); // two-handed: the main hand is taken, so in the grid
+	CHECK_FALSE(has(c, "mace"));
+	CHECK(worn(c, Slot::OffHand) == "round_shield");
+	CHECK(c.inventory.items().size() == 1);
+
+	// No row, nothing: the misc skills and bodybuilding.
+	c = make({Skill::Repair, Skill::Bodybuilding});
+	CHECK(giveSkillItems(tables, pt, MEDIA_DIR, c).empty());
+	CHECK(c.inventory.items().empty());
+	CHECK(worn(c, Slot::OffHand).empty());
+
+	// An unknown item id in the table is an error; no room is one too.
+	PartyTables bad = pt;
+	bad.skills[static_cast<size_t>(Skill::Axe)].startItem = "no_such_thing";
+	c = make({Skill::Axe, Skill::Spear});
+	const std::vector<std::string> problems = giveSkillItems(tables, bad, MEDIA_DIR, c);
+	REQUIRE(problems.size() == 1);
+	CHECK(problems[0].starts_with("skills.tsv:"));
+	CHECK(problems[0].find("start_item: no item 'no_such_thing'") != std::string::npos);
+	CHECK(has(c, "spear"));
+	for (int i = 0; i < GRID_WIDTH * GRID_HEIGHT; i++) {
+		const auto at = c.inventory.freeCell(cellsOf("spear"));
+		if (at)
+			c.inventory.place(Item{"spear"}, at->first, at->second, cellsOf("spear"));
+	}
+	c.skills[static_cast<size_t>(Skill::Mace)].level = 1;
+	CHECK(giveSkillItems(tables, pt, MEDIA_DIR, c).size() >= 1);
 }

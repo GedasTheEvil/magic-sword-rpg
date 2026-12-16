@@ -110,6 +110,7 @@ struct SkillRow {
 	std::string name;
 	SkillGroup group = SkillGroup::Misc;
 	std::string text; // what it does, a sentence (the Skills page's info box, plan character-skills-page)
+	std::string startItem; // an item id a character with the skill starts with (plan skill-starting-items); empty: none
 	int line = 0;
 };
 

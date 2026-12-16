@@ -115,8 +115,10 @@ table (data). Making a character: the class gives base attributes and their min 
 spread over them; two starting skills fixed by the class, two picked from its list. The creation screen (plan
 party-create) comes before the game, preset with a default party: Warrior, Herbalist, Seer, Witch.
 There a character gets a portrait (any of the 8), a name, a sex, a class; Accept needs a name and two picks, unspent
-bonus points are allowed (plan party-create's choice). A place's starting items stay with it, whatever class is made
-there.
+bonus points are allowed (plan party-create's choice). A character starts with the item of each of its four
+skills (skills.tsv's `start_item`; plan skill-starting-items): a staff for the staff skill, a round shield for shield, ...,
+worn when the slot is free and the skill allows it, else in the grid. A place's extras (party_default.tsv's `items`:
+potions, keys, rings) stay with it, whatever class is made there.
 
 **Skills: a level and a rank**, MM's way. Skill points from character levels raise a skill's level; a trainer in a
 town teaches the next rank (normal, expert, master, grandmaster) for gold once the level is high enough. Each class

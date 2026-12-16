@@ -163,7 +163,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | armour class | | how hard a character is to hit: the armour worn, its `armour` enchantments, the speed's bonus, each armour piece's skill level; never below 0 | `armourClass`, `ArmourClass` |
 | attack | Attack, Shoot | the to-hit bonus of a melee hit or a shot: the weapon's, the accuracy's bonus, its skill level; damage the dice plus might (melee only); MM7's until the combat plan | `meleeAttack`, `rangedAttack`, `Attack` |
 | held item | | the item the pointer drags on the character screen, out of its place; a refused drop puts it back | `HeldItem`, `pickUp`, `drop`, `putBack` |
-| starting items | | what each default character starts with in the grid (party_default.tsv's `items`) | `CreationChoice::items`, `giveStartingItems` |
+| starting items | | what a character starts with: the item of each skill it has (skills.tsv's `start_item`, worn when it may be), and a default character's place extras in the grid (party_default.tsv's `items`) | `SkillRow::startItem`, `giveSkillItems`, `CreationChoice::items`, `giveStartingItems` |
 | inventory picture | | an item's one flat picture, in the grid and on the doll; its grid cells from its pixel size (64 a cell); a worn item's is its doll layer | `media/textures/inventory/`, `itemCells`, `tools/item_pictures.py`, `tools/paper_doll.py` |
 | enchantment | | MM's random bonus on a base item ("Sword of Fire"): applies to weapons, worn items or any | `EnchantmentRow`, `content/tables/enchantments.tsv` |
 | treasure level | | MM's 1 to 6: the range an enchantment rolls at | `MAX_TREASURE_LEVEL` |

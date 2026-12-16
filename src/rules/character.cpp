@@ -261,6 +261,35 @@ Party defaultParty(const PartyTables& tables) {
 	return party;
 }
 
+std::vector<std::string>
+giveSkillItems(const Tables& tables, const PartyTables& partyTables, const std::string& mediaDir, Character& c) {
+	std::vector<std::string> problems;
+	for (const SkillRow& row : partyTables.skills) {
+		if (row.startItem.empty() || c.skill(row.skill).level <= 0)
+			continue;
+		const ItemRow* item = tables.item(row.startItem);
+		if (item == nullptr) {
+			problems.push_back(
+				"skills.tsv:" + std::to_string(row.line) + ": start_item: no item '" + row.startItem + "'"
+			);
+			continue;
+		}
+		if (item->slot) {
+			const int position = static_cast<int>(*item->slot);
+			if (c.doll[static_cast<size_t>(position)].id.empty() &&
+				equip(tables, c, Item{item->id}, position) == EquipCheck::Ok)
+				continue;
+		}
+		const ItemCells cells = itemCellsOf(*item, mediaDir);
+		const std::optional<std::pair<int, int>> at = c.inventory.freeCell(cells);
+		if (!at || !c.inventory.place(Item{item->id}, at->first, at->second, cells))
+			problems.push_back(
+				"skills.tsv: no room for the " + item->name + " (a skill's item) in " + c.name + "'s grid"
+			);
+	}
+	return problems;
+}
+
 void giveStartingItems(
 	const Tables& tables,
 	const PartyTables& partyTables,
@@ -270,6 +299,11 @@ void giveStartingItems(
 	std::vector<std::string>& errors
 ) {
 	MapErrors fileErrors(tablesDir + "/party_default.tsv");
+	// The item of each skill the character has (plan skill-starting-items), before the place's extras.
+	for (Character& c : party.members)
+		for (std::string& problem : giveSkillItems(tables, partyTables, mediaDir, c))
+			if (problem = tablesDir + "/" + problem; !std::ranges::contains(errors, problem))
+				errors.push_back(std::move(problem));
 	for (size_t i = 0; i < party.members.size() && i < partyTables.defaultParty.size(); i++) {
 		const CreationChoice& choice = partyTables.defaultParty[i];
 		for (const std::string& text : choice.items) {
