@@ -253,11 +253,14 @@ effects are our own.
 
 **Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`, fire, air, water, earth and First Aid)
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
-is used up. Each school a class starts with brings its first spell's book or stone in the grid. Reading (letters, rune
+is used up. **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
+normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every
+rank and every school. A book's or stone's picture never tells its spell (its name and info do). Each school a class starts with brings its first spell's book or stone in the grid. Reading (letters, rune
 lore) is not checked yet (plan letters-runes).
 
-**Casting:** C opens the spellbook (a tab per school, a row per spell with its mana; right button: its info; Z on a
-row: the quick spell). A click casts: a monster spell aims (a click on a monster, Q the closest, Escape cancels), a
+**The spellbook** (the user, 2026-12-16; MM6-8's look): one school shown at a time, picked by its tab; its spells as
+a grid of square pictures (no circles, no list, no names on the page); a spell's name, mana and text only in its info
+box on the right button. **Casting:** C opens the spellbook; Z sets the quick spell. A click casts: a monster spell aims (a click on a monster, Q the closest, Escape cancels), a
 character spell asks whom (a portrait or 1 to 4), the others cast at once. Z casts the selected character's quick
 spell (the next ready one's when it recovers): at the closest monster, on the caster for a character spell. A spell
 costs its mana and its caster waits its recovery (less the speed bonus, as a blow). Bolts fly as glowing balls in the
