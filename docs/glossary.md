@@ -92,7 +92,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | wade | | walk in water up to 1 m deep (`WADE_DEPTH`); deeper water stops the party as a shore does | `OutdoorGround::footing` |
 | tread | | what the feet are on, for the footstep sound: a surface kind, or water when wading | `Tread`, `treadOutdoors`, `treadIndoors` |
 | free look | | the camera mode where the mouse turns the view (a shooter's); Tab switches it with fixed | `Camera::freeLook` (game/main.cpp) |
-| fixed camera | | the camera mode where the view keeps its pitch and the mouse is a pointer (the right button held looks) | `Camera::freeLook` |
+| fixed camera | classic mouse | the camera mode where the view keeps its pitch and turns by the keys only, the mouse a pointer; the right button held shows the info box of what is under it (plan classic-mouse-mode) | `Camera::freeLook` |
 | turn mode | | combat paused between actions: each character and monster acts in turn; Enter switches it on and off (plan turn-mode) ([design.md](design.md#combat)) | |
 | recovery | | the wait after an action before a character or monster acts again: a weapon's `recovery` less the speed bonus, a monster's from its speed (plan monster-combat) | |
 | temper | | when a monster starts a fight: peaceful (only when its kind is attacked), territorial (the party within its reach), hostile (once it notices the party) (plan monster-combat) | `temper` column, `monsters.tsv` |

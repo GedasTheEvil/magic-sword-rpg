@@ -37,6 +37,9 @@ struct Obstacle {
 	[[nodiscard]] bool contains(float px, float pz) const;
 	// The circle at (px, pz) moved out of the footprint, as a wall pushes it: none when it does not overlap.
 	[[nodiscard]] std::optional<PlanPoint> pushCircle(float px, float pz, float radius) const;
+	// How far along a ray from (ox, oy, oz) with unit direction (dx, dy, dz) it enters the box (its footprint from y
+	// up to its top; 0 when it starts inside); none when it misses (plan classic-mouse-mode: a right-click on decor).
+	[[nodiscard]] std::optional<float> rayHit(float ox, float oy, float oz, float dx, float dy, float dz) const;
 };
 
 // A ground with the obstacles on it: a box whose top is within reach of the feet is a floor (stepped onto, landed

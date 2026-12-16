@@ -1,7 +1,10 @@
 #include "collision.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <limits>
 #include <numbers>
+#include <utility>
 
 namespace {
 
@@ -53,6 +56,30 @@ bool Obstacle::contains(float px, float pz, Turn t) const {
 }
 
 bool Obstacle::contains(float px, float pz) const { return contains(px, pz, turn()); }
+
+std::optional<float> Obstacle::rayHit(float ox, float oy, float oz, float dx, float dy, float dz) const {
+	const Turn t = turn();
+	const PlanPoint o = local(ox, oz, t);
+	const std::array<float, 3> start = {o.x, oy - y, o.z};
+	const std::array<float, 3> dir = {dx * t.c - dz * t.s, dy, dx * t.s + dz * t.c};
+	const std::array<float, 3> low = {-box.halfX, 0.f, -box.halfZ}, high = {box.halfX, box.height, box.halfZ};
+	float enter = 0.f, leave = std::numeric_limits<float>::max();
+	for (size_t a = 0; a < 3; a++) { // the slabs, one axis at a time
+		if (std::abs(dir[a]) < 1e-6f) {
+			if (start[a] < low[a] || start[a] > high[a])
+				return std::nullopt;
+			continue;
+		}
+		float t0 = (low[a] - start[a]) / dir[a], t1 = (high[a] - start[a]) / dir[a];
+		if (t0 > t1)
+			std::swap(t0, t1);
+		enter = std::max(enter, t0);
+		leave = std::min(leave, t1);
+		if (enter > leave)
+			return std::nullopt;
+	}
+	return enter;
+}
 
 std::optional<PlanPoint> Obstacle::pushCircle(float px, float pz, float radius) const {
 	const PlanPoint p = local(px, pz);

@@ -1,6 +1,6 @@
 # Classic mouse mode: right-click on the world shows info, no right-drag look
 
-Status: draft 2026-12-14, size S, needs nothing first.
+Status: implemented 2026-12-16, waiting for the user's play-test. Was: draft 2026-12-14, size S, needs nothing first.
 
 ## Idea
 
@@ -18,7 +18,18 @@ view turned by keys (arrows), a right-click on anything shows its info box (MM6-
 * design.md Movement and UI: the two modes as above.
 * A scenario: right-click a monster in the fixed mode, `shot`: its box; the view did not turn.
 
+## Done
+
+* The right-drag look is gone (`looking_`); the fixed mode turns by the keys only. The monster's and villager's box was
+  plan monster-info's already (its health by See Life, not as words).
+* A right-click elsewhere on the view: the nearest along the ray of a door ("Door to X", "Exit to X"; a region's door,
+  a point, as a 1 m post; it wins over a decor up to 1 m before it), a forage plant or a decor (its row's name; every
+  decor's boxes, blocking or not, `Look`). Rays: `Obstacle::rayHit`, `rayHitsDoor`, unit-tested.
+* Scenario `tests/scenarios/classic-mouse-mode.txt` (screen `look`, the yaw unchanged).
+
 ## Play-test
 
-* `bin/game --map content/maps/test-region`: Tab to the fixed mode, right-click a rat: its info box while held, the
-  view stays; Tab to free look: the mouse turns the view.
+* `bin/game --play tests/play/classic-mouse-mode.txt`: hold the right button on the door between the stones: "Door to
+  Test dungeon"; on a stone: "Standing stone"; on the sky: no box; the view never turns with the mouse.
+* Walk to the rats (south-west), right-click one: its info box while held.
+* Tab to free look: the mouse turns the view.

@@ -125,6 +125,37 @@ int doorInReach(const std::vector<DoorSpot>& doors, const Body& body, float yawD
 	return best;
 }
 
+std::optional<float> rayHitsDoor(const DoorSpot& door, float ox, float oy, float oz, float dx, float dy, float dz) {
+	const float ex = door.b.x - door.a.x, ez = door.b.z - door.a.z;
+	const float wx = door.a.x - ox, wz = door.a.z - oz;
+	std::optional<float> t;
+	if (std::hypot(ex, ez) < DOOR_LOOK_RADIUS) { // a region's door, a point: a post DOOR_LOOK_RADIUS round
+		const float flat = dx * dx + dz * dz;
+		if (flat < 1e-6f)
+			return std::nullopt; // straight up or down
+		const float along = (wx * dx + wz * dz) / flat;
+		const float px = wx - dx * along, pz = wz - dz * along; // the plan line's nearest to the point
+		const float miss = px * px + pz * pz;
+		if (miss > DOOR_LOOK_RADIUS * DOOR_LOOK_RADIUS)
+			return std::nullopt;
+		t = along - std::sqrt((DOOR_LOOK_RADIUS * DOOR_LOOK_RADIUS - miss) / flat);
+	} else { // a wall's line: o + d t = a + e u
+		const float det = dx * ez - dz * ex;
+		if (std::abs(det) < 1e-6f)
+			return std::nullopt; // along the door's line
+		const float u = (wx * dz - wz * dx) / det;
+		if (u < 0.f || u > 1.f)
+			return std::nullopt;
+		t = (wx * ez - wz * ex) / det;
+	}
+	if (*t <= 0.f)
+		return std::nullopt;
+	const float y = oy + dy * *t;
+	if (y < door.low || y > (door.low + door.high) / 2.f + DOOR_LOOK_HEIGHT)
+		return std::nullopt;
+	return t;
+}
+
 std::optional<Trip> tripThrough(const RegionDoor& door) {
 	if (!door.screen.empty())
 		return std::nullopt;

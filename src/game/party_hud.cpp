@@ -173,6 +173,8 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 				frame.months != nullptr ? timeText(*frame.months, frame.game->time, frame.calendar) + "\nRest (R)"
 										: frame.game->time.clockText()
 			);
+		else if (!frame.look.empty())
+			ui::info({frame.pointerX - 1.f, frame.pointerY - 1.f, 2.f, 2.f}, frame.look);
 	}
 	if (!frame.spellbook && !frame.characterScreen)
 		buffs(frame, canvasW);

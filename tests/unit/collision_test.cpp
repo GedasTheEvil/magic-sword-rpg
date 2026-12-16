@@ -306,3 +306,26 @@ TEST_CASE("collision: the village buildings") {
 		CHECK(body.x == doctest::Approx(32.f));
 	}
 }
+
+// plan classic-mouse-mode: a right-click on decor finds its box along the view's ray.
+TEST_CASE("collision: a ray enters a placed box where it meets it, else misses") {
+	const Obstacle crate{{1.f, 0.5f, 0.f, 0.f, 2.f}, 10.f, 0.f, 10.f, 0.f};
+	// From 5 m south at eye height, looking north (-z): it meets the south face, 0.5 m before the middle.
+	const std::optional<float> hit = crate.rayHit(10.f, 1.6f, 15.f, 0.f, 0.f, -1.f);
+	REQUIRE(hit);
+	CHECK(*hit == doctest::Approx(4.5f));
+	CHECK_FALSE(crate.rayHit(10.f, 1.6f, 15.f, 0.f, 0.f, 1.f)); // looking away
+	CHECK_FALSE(crate.rayHit(12.f, 1.6f, 15.f, 0.f, 0.f, -1.f)); // beside it
+	CHECK_FALSE(crate.rayHit(10.f, 2.5f, 15.f, 0.f, 0.f, -1.f)); // over its top
+	// Turned 90 degrees its narrow side faces south: a ray 0.8 m to the side meets it unturned only.
+	const Obstacle turned{{1.f, 0.5f, 0.f, 0.f, 2.f}, 10.f, 0.f, 10.f, 90.f};
+	CHECK(crate.rayHit(10.8f, 1.6f, 15.f, 0.f, 0.f, -1.f));
+	CHECK_FALSE(turned.rayHit(10.8f, 1.6f, 15.f, 0.f, 0.f, -1.f));
+	const std::optional<float> narrow = turned.rayHit(10.3f, 1.6f, 15.f, 0.f, 0.f, -1.f);
+	REQUIRE(narrow);
+	CHECK(*narrow == doctest::Approx(4.f));
+	// Looking down onto it from above.
+	const std::optional<float> down = crate.rayHit(10.f, 5.f, 10.f, 0.f, -1.f, 0.f);
+	REQUIRE(down);
+	CHECK(*down == doctest::Approx(3.f));
+}

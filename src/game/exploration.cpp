@@ -91,7 +91,7 @@ ScreenContext Exploration::screenContext() const {
 	p_.window.pixelSize(c.resX, c.resY);
 	SDL_GetMouseState(&c.mouse.x, &c.mouse.y);
 	c.freeLook = p_.game.cam.freeLook;
-	c.pointer = !p_.game.cam.freeLook && !looking_;
+	c.pointer = !p_.game.cam.freeLook;
 	return c;
 }
 
@@ -132,6 +132,8 @@ Scenario::View Exploration::scenarioView() const {
 	view.walkers = p_.villagers.count();
 	if (top == nullptr && (infoMonster_ >= 0 || infoWalker_ >= 0))
 		view.screen = "monster"; // the monster info box (plan monster-info)
+	else if (top == nullptr && !look_.empty())
+		view.screen = "look"; // a door's, a plant's or a decor's name (plan classic-mouse-mode)
 	if (const NpcRow* person = p_.links.person()) {
 		view.npc = person->id;
 		if (const std::string topic = p_.links.topic(); !topic.empty())
@@ -380,8 +382,9 @@ void Exploration::leftClick(const SDL_Event& event) {
 		clickView(event.button.x, event.button.y);
 }
 
-// The right button on a portrait or the spellbook button: its info box (plan right-click-info); elsewhere it looks
-// around.
+// The right button on a portrait or the spellbook button: its info box (plan right-click-info); on the view what is
+// under the pointer (plan classic-mouse-mode): a monster's or a villager's box, else the name of a door, a plant or a
+// decor; nothing there, no box. It never turns the view: the fixed mode's view turns by the keys only.
 void Exploration::rightClick(const SDL_Event& event) {
 	const auto [x, y] = context_.barPoint(event.button.x, event.button.y);
 	const ui::PartyBarLayout layout = context_.barLayout();
@@ -391,14 +394,52 @@ void Exploration::rightClick(const SDL_Event& event) {
 		ui::holdInfo();
 	else if (y > layout.bar.y + layout.bar.h && holdMonsterInfo(event.button.x, event.button.y))
 		return; // the monster's info box while the button is held (plan monster-info)
-	else
-		looking_ = SDL_SetWindowRelativeMouseMode(p_.window.window, true);
+	else if (y > layout.bar.y + layout.bar.h) {
+		look_ = lookAt(rayAt(event.button.x, event.button.y));
+		if (!look_.empty())
+			ui::holdInfo();
+	}
+}
+
+// plan classic-mouse-mode: the nearest door, plant or decor along the ray, as its info box's text; empty for none. A
+// region's door stands in its building's wall: it wins over a decor up to a metre behind it.
+std::string Exploration::lookAt(const ViewRay& ray) const {
+	constexpr float DOOR_SLACK = 1.f;
+	std::string text;
+	float best = std::numeric_limits<float>::max();
+	for (const Look& l : looksHere())
+		if (const std::optional<float> t = l.box.rayHit(ray.x, ray.y, ray.z, ray.dx, ray.dy, ray.dz); t && *t < best) {
+			best = *t;
+			text = l.name;
+		}
+	if (const int plant = plantAt(ray); plant >= 0) {
+		const ForageSpot& f = p_.game.forage.spots()[static_cast<size_t>(plant)];
+		if (const float t = (f.x - ray.x) * ray.dx + (f.y - ray.y) * ray.dy + (f.z - ray.z) * ray.dz; t < best) {
+			best = t;
+			text = f.plant->name;
+		}
+	}
+	const std::vector<DoorSpot>& doors = p_.scene.doors;
+	for (size_t i = 0; i < doors.size(); i++)
+		if (const std::optional<float> t = rayHitsDoor(doors[i], ray.x, ray.y, ray.z, ray.dx, ray.dy, ray.dz);
+			t && *t < best + DOOR_SLACK) {
+			best = *t;
+			const DoorWay way = DoorWayOf(*p_.world, static_cast<int>(i));
+			text = (way.exit ? "Exit to " : "Door to ") + way.to;
+		}
+	return text;
+}
+
+const std::vector<Look>& Exploration::looksHere() const {
+	if (const Outdoors* out = outdoors())
+		return out->looks;
+	return indoors()->looks;
 }
 
 void Exploration::toggleFreeLook() {
 	Camera& cam = p_.game.cam;
 	cam.freeLook = !cam.freeLook;
-	looking_ = false;
+	look_.clear();
 	character_.close(); // the free look has no pointer
 	SDL_SetWindowRelativeMouseMode(p_.window.window, cam.freeLook);
 }
@@ -413,7 +454,7 @@ bool Exploration::handle(const SDL_Event& event) {
 	const bool left = (down || up) && event.button.button == SDL_BUTTON_LEFT;
 	const bool right = (down || up) && event.button.button == SDL_BUTTON_RIGHT;
 	context_.freeLook = g.cam.freeLook; // an earlier event of the frame may have changed them
-	context_.pointer = !g.cam.freeLook && !looking_;
+	context_.pointer = !g.cam.freeLook;
 	if (keyDown) // a key may change the screen: the info box goes (plan right-click-info)
 		ui::releaseInfo();
 	// The top screen takes what it wants: a building's or the rest screen all, the character's its keys and clicks.
@@ -481,10 +522,8 @@ bool Exploration::handle(const SDL_Event& event) {
 	else if (!g.cam.freeLook && up && right) {
 		ui::releaseInfo();
 		infoMonster_ = infoWalker_ = -1;
-		if (looking_)
-			SDL_SetWindowRelativeMouseMode(p_.window.window, false);
-		looking_ = false;
-	} else if (event.type == SDL_EVENT_MOUSE_MOTION && (looking_ || g.cam.freeLook)) {
+		look_.clear();
+	} else if (event.type == SDL_EVENT_MOUSE_MOTION && g.cam.freeLook) {
 		g.cam.yawDeg -= event.motion.xrel * MOUSE_DEG_PER_PIXEL;
 		g.cam.pitchDeg = std::clamp(
 			g.cam.pitchDeg - event.motion.yrel * MOUSE_DEG_PER_PIXEL,
@@ -531,8 +570,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 bool Exploration::update(int frame) {
 	// A building's screen or a talk box needs the pointer (plans village-npcs, village-walkers): free look lets it go
 	// while one is open.
-	if (const bool relative = looking_ || (p_.game.cam.freeLook && !screens_.needsPointer());
-		relative != pointerHeld_) {
+	if (const bool relative = p_.game.cam.freeLook && !screens_.needsPointer(); relative != pointerHeld_) {
 		SDL_SetWindowRelativeMouseMode(p_.window.window, relative);
 		pointerHeld_ = relative;
 	}
@@ -736,6 +774,7 @@ void Exploration::draw(int w, int h) {
 	hud.actedAt = fight.actedAt();
 	hud.fade = g.downFor >= 0.f ? std::min(1.f, g.downFor / DOWN_FADE_SECONDS) : 0.f;
 	hud.crosshair = g.cam.freeLook && !character_.isOpen() && !spellbook_.isOpen();
+	hud.look = look_; // plan classic-mouse-mode
 	hud.months = &p_.tables.months; // plan calendar
 	hud.calendar = knows(g.party, "calendar");
 	const ScreenContext shown = screenContext();

@@ -62,20 +62,31 @@ Shared* loadShared(
 	return cache[key].get();
 }
 
-// What a placed thing blocks (plan object-collision): its row's box, else the box round its model's frame 0 at its
-// scale; none for a row with `box none`. The monsters' are the fight's (fight.h).
-void addObstacle(std::vector<Obstacle>& obstacles, const BoxColumn& column, const Standing& s) {
-	if (!column.solid)
-		return;
+// A placed thing's boxes (plan object-collision): its row's, else the box round its model's frame 0 at its scale.
+std::vector<Obstacle> boxesOf(const BoxColumn& column, const Standing& s) {
+	std::vector<Obstacle> boxes;
+	boxes.reserve(std::max<size_t>(column.boxes.size(), 1));
 	for (const CollisionBox& box : column.boxes)
-		obstacles.push_back({box, s.x, s.y, s.z, s.yawDeg, true, true});
+		boxes.push_back({box, s.x, s.y, s.z, s.yawDeg, true, true});
 	if (column.boxes.empty()) {
 		const AnimatedModel& model = *s.shared->model;
 		const XZBox foot = model.Footprint(0);
 		const CollisionBox box =
 			boxOfExtents(foot.minX, foot.maxX, foot.minZ, foot.maxZ, model.YRange(0).second, s.scale);
-		obstacles.push_back({box, s.x, s.y, s.z, s.yawDeg, true, true});
+		boxes.push_back({box, s.x, s.y, s.z, s.yawDeg, true, true});
 	}
+	return boxes;
+}
+
+// What a placed decor blocks (none for a row with `box none`; the monsters' are the fight's, fight.h), and its boxes
+// with its name for a right-click (plan classic-mouse-mode), blocking or not.
+void addObstacle(std::vector<Obstacle>& obstacles, std::vector<Look>& looks, const DecorRow& row, const Standing& s) {
+	const std::vector<Obstacle> boxes = boxesOf(row.box, s);
+	if (row.box.solid)
+		obstacles.insert(obstacles.end(), boxes.begin(), boxes.end());
+	if (!row.name.empty())
+		for (const Obstacle& b : boxes)
+			looks.push_back({b, row.name});
 }
 
 // The region's decor on its ground, as their table rows draw them (plan data-tables); its monsters are the fight's
@@ -95,7 +106,7 @@ std::vector<Standing> placeOutdoors(
 		const float y = region.heightAt(d.x, d.z);
 		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors)) {
 			all.push_back({s, d.x, y, d.z, d.yawDeg});
-			addObstacle(outdoors.obstacles, row.box, all.back());
+			addObstacle(outdoors.obstacles, outdoors.looks, row, all.back());
 		}
 		if (const std::optional<Flame> f = flameOf(row, d.x, y, d.z, d.yawDeg, d.line))
 			flames.push_back(*f);
@@ -120,7 +131,7 @@ std::vector<Standing> placeIndoors(
 		const DecorRow& row = *tables.decorRow(d.id); // loadIndoor checked the id
 		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors)) {
 			all.push_back({s, d.x, d.y, d.z, d.yawDeg});
-			addObstacle(indoors.obstacles, row.box, all.back());
+			addObstacle(indoors.obstacles, indoors.looks, row, all.back());
 		}
 		if (const std::optional<Flame> f = flameOf(row, d.x, d.y, d.z, d.yawDeg, d.line))
 			flames.push_back(*f);
@@ -477,8 +488,8 @@ void UseMover(Indoors& indoors, const Tables& tables, const Party& party, const 
 		ui::message(std::format("The {} opens it", key->name));
 }
 
-// What a door in reach says on the message line.
-std::string DoorHint(const World& world, int door) {
+// Where a door leads, and whether it is an exit (plan classic-mouse-mode's info box, DoorHint).
+DoorWay DoorWayOf(const World& world, int door) {
 	const auto at = static_cast<size_t>(door);
 	std::string screen, map;
 	bool exit = false;
@@ -492,7 +503,13 @@ std::string DoorHint(const World& world, int door) {
 		screen = d.screen;
 		map = d.map;
 	}
-	return std::format("{}: Space to {}", displayName(screen.empty() ? map : screen), exit ? "go out" : "enter");
+	return {displayName(screen.empty() ? map : screen), exit};
+}
+
+// What a door in reach says on the message line.
+std::string DoorHint(const World& world, int door) {
+	const DoorWay way = DoorWayOf(world, door);
+	return std::format("{}: Space to {}", way.to, way.exit ? "go out" : "enter");
 }
 
 // The trip taken (plan map-links): its map loaded beside `mapDir` and shown, the party at its arrival on the walkable

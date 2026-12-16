@@ -21,6 +21,7 @@
 #include "../world/game_time.h"
 #include "../world/minimap.h"
 #include <array>
+#include <string>
 #include <vector>
 
 // The minimap's picture: the tones around the party, sampled again once it moved a cell; the decor and monsters as
@@ -56,6 +57,7 @@ struct PartyHudFrame {
 	int acted = -1, actedAt = -1;
 	float fade = 0.f;
 	bool crosshair = false;
+	std::string look; // the right button held on the view: what is there, by the pointer (plan classic-mouse-mode)
 	// The months' names and whether the party knows the calendar (plan calendar): the time told exactly (hh:mm, the
 	// date) or roughly (the part of the day, the month's part).
 	const std::vector<MonthRow>* months = nullptr;

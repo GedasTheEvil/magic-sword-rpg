@@ -107,6 +107,30 @@ TEST_CASE("links: a door in reach, where the party looks, on its side and floor"
 	CHECK(doorInReach(walls, standing(1, 5.f, 0.f), 0.f) == -1); // behind the wall
 }
 
+// plan classic-mouse-mode: a right-click on a door finds it along the view's ray.
+TEST_CASE("links: a ray meets a door within its height") {
+	// A region's door is a point: a post 1 m round it.
+	const Region region = flatRegion("door 20 20 screen a\n");
+	const DoorSpot door = doorSpots(region)[0];
+	const float eye = door.low + 1.6f;
+	const std::optional<float> hit = rayHitsDoor(door, 20.f, eye, 30.f, 0.f, 0.f, -1.f); // 10 m south, looking north
+	REQUIRE(hit);
+	CHECK(*hit == doctest::Approx(10.f - DOOR_LOOK_RADIUS));
+	CHECK(rayHitsDoor(door, 20.5f, eye, 30.f, 0.f, 0.f, -1.f)); // within its radius
+	CHECK_FALSE(rayHitsDoor(door, 20.f, eye, 30.f, 0.f, 0.f, 1.f)); // looking away
+	CHECK_FALSE(rayHitsDoor(door, 22.f, eye, 30.f, 0.f, 0.f, -1.f)); // beside it
+	CHECK_FALSE(rayHitsDoor(door, 20.f, eye, 30.f, 0.f, 0.6f, -0.8f)); // over it
+
+	// Indoors the wall's line, edge 2 of the room: 4,4 to 0,4.
+	const IndoorMap map = indoorOf("sector room floor 0 ceil 3 poly 0,0 4,0 4,4 0,4\nexit room 2 map outside\n");
+	const DoorSpot wall = doorSpots(map)[0];
+	const std::optional<float> onWall = rayHitsDoor(wall, 1.f, 1.6f, 1.f, 0.f, 0.f, 1.f); // from inside, looking south
+	REQUIRE(onWall);
+	CHECK(*onWall == doctest::Approx(3.f));
+	CHECK_FALSE(rayHitsDoor(wall, 5.f, 1.6f, 1.f, 0.f, 0.f, 1.f)); // past its end
+	CHECK_FALSE(rayHitsDoor(wall, 1.f, 1.6f, 1.f, 1.f, 0.f, 0.f)); // along its line's way, never on it
+}
+
 TEST_CASE("links: the trips through doors and exits, and over an edge") {
 	const RegionDoor shop{1, 1, "shop", {}, {}, 0.f, 1};
 	CHECK(!tripThrough(shop));

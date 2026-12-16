@@ -45,9 +45,9 @@
 //                    day's sun)
 // Keys: W S or the up and down arrows walk, the left and right arrows turn, A D strafe,
 // Shift runs, X jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
-// (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held looks), 1 to 4 select a
-// character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (plan
-// inventory-screen: drag items in the grid, onto the doll, onto a portrait; a right-click identifies one, plan
+// (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held shows what is under it), 1
+// to 4 select a character (or a click on its portrait), a click on the selected one's portrait or I opens its screen
+// (plan inventory-screen: drag items in the grid, onto the doll, onto a portrait; a right-click identifies one, plan
 // unidentified-items; A shows its Awards page, plan awards-page), H hurts the selected character (a debug key, plan
 // portraits), C opens the spellbook (or its button; plan party-ui), Escape closes them, else quits. Space uses the
 // door in reach (or a click on the view in the fixed camera mode; plan map-links): a corpse's gold (plan

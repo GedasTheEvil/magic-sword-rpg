@@ -215,8 +215,8 @@ raising otherwise with their own plans.
 **Feedback:** the message line tells hits, misses, damage, deaths and experience ("Egle hits Giant rat for 5"); no
 floating numbers, no health bars over the monsters. **Monster info** (plan
 [monster-info](plan/solved/monster-info.feature.md), MM8's): the right button held on a monster, a corpse or a
-villager shows its info box over the view until let go (the game runs on; elsewhere on the view the right button
-still looks around): its name, its health bar, its model live in a dark square turning slowly, its effects (Dead,
+villager shows its info box over the view until let go (the game runs on; elsewhere on the view a door, a plant or
+a decor shows its name, plan [classic-mouse-mode](plan/classic-mouse-mode.feature.md)): its name, its health bar, its model live in a dark square turning slowly, its effects (Dead,
 Afraid), its numbers (hit points now / max, armour class, attack, damage, spell) and its resistances. Health and states need See Life ([Magic](#magic)); the rest
 shows for now; the Identify Monster skill will hide what the party does not know (plan
 [identify-monster](plan/identify-monster.feature.draft.opus.md)). The hurt face on damage; monster sounds from
@@ -295,8 +295,11 @@ renews, never stacks. The message line says when one ends.
 Smooth, as MM6-8: a free position and facing, slopes, no grid, indoors and outdoors alike. Footsteps sound by the
 surface walked on (grass, stone, wood, water, ...), so every walkable surface in a map has a surface kind.
 
-Two camera modes, switched by a key: free look (the mouse turns the view, as a shooter) and fixed (the view keeps its
-pitch, the mouse is a pointer: click a portrait for the inventory, click the world to interact).
+Two camera modes, switched by a key: free look (the mouse turns the view, as a shooter) and fixed, MM6's classic mouse
+(the view keeps its pitch and turns by the keys only, the mouse is a pointer: click a portrait for the inventory, click
+the world to interact; the right button held on the world shows the info box of what is under the pointer: a monster's
+or a villager's, a door's (where it leads), a plant's or a decor's name; nothing there, no box. Plan
+[classic-mouse-mode](plan/classic-mouse-mode.feature.md), the user 2026-12-14).
 
 Keys (plan first-person-movement; changed by plan [key-rebind](plan/solved/key-rebind.feature.md), the user
 2026-12-14): W S or up and down walk, left and right turn, A D strafe, Shift runs, X jumps, Page Up and Page Down look,

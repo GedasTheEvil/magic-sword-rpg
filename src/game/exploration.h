@@ -91,6 +91,8 @@ class Exploration {
 	void use();
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
 	[[nodiscard]] int plantAt(const ViewRay& ray) const; // the unpicked plant under a ray; -1 none
+	[[nodiscard]] std::string lookAt(const ViewRay& ray) const;
+	[[nodiscard]] const std::vector<Look>& looksHere() const;
 	// A click on the view (plan monster-combat): a monster under it attacked, a corpse looted, else the use key's.
 	void clickView(float mx, float my);
 	[[nodiscard]] ViewRay rayAt(float mx, float my) const; // through a window pixel
@@ -131,7 +133,7 @@ class Exploration {
 	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
 	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
 	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach
-	bool looking_ = false; // the right mouse button held, in the fixed camera mode
+	std::string look_; // the right button held on a door, plant or decor: its info box's text (plan classic-mouse-mode)
 	// The monster (or the walker) whose info box shows while the right button is held (plan monster-info); -1: none.
 	int infoMonster_ = -1, infoWalker_ = -1;
 	MonsterInfoView infoView_;

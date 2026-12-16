@@ -1,0 +1,29 @@
+# classic-mouse-mode: in the fixed mode the right button held on the view shows what is there (a door, a rock, a
+# monster), never turns the view; nothing there, no box.
+map test-region
+at 118 218
+face 0
+look -5
+wait 20
+press 50 50 right
+wait 10
+expect screen == look
+expect yaw == 0
+shot door
+release right
+wait 2
+expect screen == game
+press 50 5 right
+wait 10
+expect screen == game
+release right
+wait 2
+turn left 20
+wait 5
+press 50 40 right
+wait 10
+expect screen == look
+shot rock
+release right
+wait 2
+expect yaw == 20

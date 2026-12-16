@@ -47,6 +47,12 @@ std::vector<DoorSpot> doorSpots(const IndoorMap& map);
 // The door the party may use now: within USE_REACH of its line, its feet in its height range, on its side, within
 // USE_CONE_DEG of the way it looks (0 north, 90 west); the nearest of those. -1 for none.
 int doorInReach(const std::vector<DoorSpot>& doors, const Body& body, float yawDeg);
+// How far along a ray from (ox, oy, oz) with unit direction (dx, dy, dz) it meets the door: its line (a region's
+// door, a point: a post DOOR_LOOK_RADIUS round it), from its low feet height up to DOOR_LOOK_HEIGHT over the middle of
+// its feet range (the ground or the floor); none when it misses (plan classic-mouse-mode: a right-click).
+constexpr float DOOR_LOOK_HEIGHT = 2.5f;
+constexpr float DOOR_LOOK_RADIUS = 1.f;
+std::optional<float> rayHitsDoor(const DoorSpot& door, float ox, float oy, float oz, float dx, float dy, float dz);
 
 // A journey to another map, and where the party arrives in it.
 struct Trip {

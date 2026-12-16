@@ -58,6 +58,12 @@ struct Standing {
 	bool hidden = false; // not drawn: a forage plant picked (plan foraging)
 };
 
+// A placed decor's box and its name (plan classic-mouse-mode): a right-click on it shows the name.
+struct Look {
+	Obstacle box;
+	std::string name;
+};
+
 // The map --map loaded, with its drawn ground (null until the GL context is up).
 struct Outdoors {
 	Region region;
@@ -65,12 +71,14 @@ struct Outdoors {
 	std::unique_ptr<OutdoorGround> ground; // over region: made once the world stands where it stays
 	std::vector<Obstacle> obstacles; // the boxes of its decor (plan object-collision)
 	std::vector<Obstacle> withMonsters; // and its living monsters' this frame (plan monster-combat): the party's
+	std::vector<Look> looks; // its decor's, blocking or not (plan classic-mouse-mode)
 };
 struct Indoors {
 	IndoorMap map;
 	std::unique_ptr<IndoorView> view;
 	std::unique_ptr<IndoorGround> ground;
 	std::vector<Obstacle> obstacles;
+	std::vector<Look> looks;
 	std::unique_ptr<MapMovers> movers; // its doors and lifts (plan map-movers), moving map's sectors
 };
 using World = std::variant<Outdoors, Indoors>;
@@ -135,6 +143,12 @@ UseDoor(const World& world, const Scene& scene, const Camera& cam, const std::st
 // The use key where no door to a map or building is in reach (plan map-movers): a switch or a mover, the locked one's
 // message.
 void UseMover(Indoors& indoors, const Tables& tables, const Party& party, const Camera& cam);
+// Where a door leads (plan classic-mouse-mode: its info box).
+struct DoorWay {
+	std::string to; // the place's name
+	bool exit = false; // an indoor map's way out
+};
+DoorWay DoorWayOf(const World& world, int door);
 // What a door in reach says on the message line.
 std::string DoorHint(const World& world, int door);
 // The trip taken (plan map-links): its map loaded beside `mapDir` and shown, the party at its arrival on the walkable
