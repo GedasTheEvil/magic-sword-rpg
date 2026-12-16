@@ -14,7 +14,7 @@ fire_resistance	Fire Resistance	fire	normal	2	2	party		resist	0:1 0:2 0:3 0:5	-	
 fire_bolt	Fire Bolt	fire	normal	4	2.5 2.5 2.5 0.625	monster		bolt	4:1 6:1d3 8:1d3+1 8:1d3+1	-	-	A bolt of fire that never misses; only a wall or a tree in the way stops it.
 far_sight	Far Sight	air	normal	1	2	party		far_sight	-	-	0:60	Monsters show on the minimap; more by rank; lasts an hour a level.
 feather_fall	Feather Fall	air	normal	2	2	party		feather_fall	-	-	0:60 0:120 0:180 0:300	The party falls without harm; longer by rank.
-sparks	Sparks	air	normal	4	2.5	none		sparks	2:1	3 5 7 9	-	A fan of small lightning balls that bounce off walls; each one that hits stings.
+sparks	Sparks	air	normal	4	2.5	none		sparks	2:1	3 5 7 9	-	A fan of small lightning balls that bounce and then lie on the ground for 4 minutes; each goes off on the first monster that comes near.
 water_resistance	Water Resistance	water	normal	2	2	party		resist	0:1 0:2 0:3 0:5	-	0:60	Water resistance for every character, by level and rank; lasts an hour a level.
 water_jet	Water Jet	water	normal	4	2.5 2.5 2.5 0.625	monster		bolt	4:1 6:1d3 8:1d3+1 8:1d3+1	-	-	A jet of water that never misses; only a wall or a tree in the way stops it.
 life_water	Life Water	water	normal	5	2	character	expert	max_health	0:1 0:1 0:4 0:8	-	0:60	Maximum health up for a while; the whole party from expert.

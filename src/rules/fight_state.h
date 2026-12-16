@@ -83,14 +83,18 @@ class FightState {
 		int target = -1, member = 0, damage = 0;
 		bool hits = false;
 		// A spell's (plan magic-normal-spells): it flies on its own, stopped by what is in the way (a wall, a tree,
-		// the ground); a bolt hits its target only, a spark the first monster it meets and bounces off walls.
+		// the ground); a bolt hits its target only. A spark (MM6-8's, the user 2026-12-16) falls and bounces off the
+		// ground and the walls, then lies glowing like a mine: the first monster that comes near takes its damage;
+		// unused it fades after SPARK_LIFE. Its dx, dy, dz: its speed, metres a second.
 		const SpellRow* spell = nullptr;
-		int bounces = 0; // a spark's left
+		float life = 0.f; // a spark's seconds left
+		bool resting = false; // a spark lying on the ground
 	};
-	// A spell's missiles fly this fast, metres a second; a spark this far at most.
+	// A spell's missiles fly this fast, metres a second.
 	static constexpr float SPELL_SPEED = 25.f;
-	static constexpr float SPARK_RANGE = 20.f;
-	static constexpr int SPARK_BOUNCES = 3;
+	static constexpr float SPARK_SPEED = 11.f, SPARK_UP = 2.f; // a spark's throw: ahead, up
+	static constexpr float SPARK_LIFE = 4.f; // real seconds (4 game minutes)
+	static constexpr float SPARK_REACH = 0.8f; // metres past a monster's radius a spark goes off
 	static constexpr float SPARK_FAN_DEG = 40.f; // the fan's width
 	static constexpr float TURN_HALF_DEG = 60.f; // Turn Undead: the undead within this of the look (and in sight)
 
@@ -201,6 +205,7 @@ class FightState {
 	);
 	// A spell's missile one step on (plan magic-normal-spells): false once it is spent.
 	bool flySpell(const FightParty& p, Missile& m, float seconds);
+	bool flySpark(const FightParty& p, Missile& m, float seconds);
 	// Whether the way from a to b is blocked: the ground, a wall, a decor's box (a tree).
 	[[nodiscard]] bool blocked(float ax, float ay, float az, float bx, float by, float bz) const;
 	void castSparks(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);

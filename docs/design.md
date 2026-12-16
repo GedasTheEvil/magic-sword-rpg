@@ -244,7 +244,7 @@ effects are our own.
 | School | Spells |
 |---|---|
 | Fire | Torchlight (a light round the party), Fire Resistance, Fire Bolt |
-| Air | Far Sight (monsters on the minimap), Feather Fall, Sparks (bouncing balls in a fan) |
+| Air | Far Sight (monsters on the minimap), Feather Fall, Sparks (balls in a fan that bounce and lie as mines) |
 | Water | Water Resistance, Water Jet, Life Water (maximum health up) |
 | Earth | Stone Skin (armour class), Tremor (hurts the monsters on the ground near) |
 | Spirit | See Life (the monsters' health and states in their info), Bless (attack), Turn Undead |
@@ -286,6 +286,9 @@ renews, never stacks. The message line says when one ends.
 * Turn Undead (the `undead` column of monsters.tsv): the undead in sight within 30 m flee for its length; at normal
   only the unhurt; any hit ends it.
 * Steady Mind refuses a new fear while it lasts (nothing frightens yet).
+* Sparks (the user, 2026-12-16; MM6-8's): thrown in a fan, they fall and bounce off the ground and walls, then lie
+  glowing on the ground for 4 seconds of real time (4 game minutes), like mines: the first monster that comes near
+  (0.8 m past its edge) or that one meets in flight takes a spark's damage; unused ones fade.
 
 ## Movement
 

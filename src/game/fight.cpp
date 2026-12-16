@@ -283,8 +283,7 @@ void Fight::drawSpells() const {
 		if (m.spell == nullptr)
 			continue;
 		const Rgb c = spellColour(m.spell->school);
-		const float size = m.spell->effect == SpellEffect::Sparks ? 0.35f : 0.6f;
-		Fire::glow(m.x, m.y, m.z, size, c.r, c.g, c.b, seed++);
+		Fire::glow(m.x, m.y, m.z, 0.6f, c.r, c.g, c.b, seed++);
 	}
 }
 

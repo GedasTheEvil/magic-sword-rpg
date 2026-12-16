@@ -310,6 +310,62 @@ TEST_CASE("magic-normal-spells: sparks fly in a fan, the middle one strikes the 
 	CHECK(says(f.fight.takeEvents(), "Egle's Sparks hits Rat for 5"));
 }
 
+TEST_CASE("magic-normal-spells: sparks fall, bounce and lie glowing; unused they fade after SPARK_LIFE") {
+	Field f; // the rat behind the party: the sparks fly south, away from it
+	f.enter("field");
+	f.party.members[3].spells = {"sparks"};
+	FightParty back = f.who();
+	back.yawDeg = 180.f;
+	REQUIRE(f.fight.cast(back, 3, spellRow(f.tables, "sparks"), -1, -1, 0));
+	(void)f.fight.takeEvents();
+	const auto runBack = [&](float seconds) {
+		const OutdoorGround ground(f.region);
+		const ObstacleGround on(ground, f.decor);
+		for (float t = 0.f; t < seconds; t += 1.f / 60.f)
+			f.fight.update(on, back, 1.f / 60.f);
+	};
+	runBack(2.5f);
+	REQUIRE(f.fight.missiles().size() == 3);
+	for (const FightState::Missile& m : f.fight.missiles()) {
+		CHECK(m.resting);
+		CHECK(m.y == doctest::Approx(0.35f)); // hovering over the flat ground
+		CHECK(m.z > 64.f + 3.f); // thrown south, a few metres off
+		CHECK(m.z < 64.f + 20.f);
+	}
+	runBack(1.6f);
+	CHECK(f.fight.missiles().empty());
+	CHECK(f.fight.monsters()[0].health == f.fight.monsters()[0].row->hp);
+}
+
+TEST_CASE("magic-normal-spells: a spark lying on the ground goes off when a monster comes near, like a mine") {
+	Field f;
+	f.tables.monsters[0].hp = 100;
+	f.tables.monsters[0].temper = Temper::Hostile;
+	f.tables.monsters[0].speed = 2.f;
+	f.tables.monsters[0].sight = 25.f;
+	f.region.text.monsters[0].z = 64.f + 19.f; // 19 m south, coming at the party
+	f.enter("field");
+	Character& egle = f.party.members[3];
+	egle.spells = {"sparks"};
+	egle.skills[static_cast<size_t>(Skill::Air)] = {3, Rank::Normal}; // a ball: 2 + 3
+	FightParty back = f.who();
+	back.yawDeg = 180.f;
+	REQUIRE(f.fight.cast(back, 3, spellRow(f.tables, "sparks"), -1, -1, 0));
+	const OutdoorGround ground(f.region);
+	const ObstacleGround on(ground, f.decor);
+	float t = 0.f;
+	for (; t < 2.f; t += 1.f / 60.f)
+		f.fight.update(on, back, 1.f / 60.f);
+	REQUIRE(f.fight.missiles().size() == 3);
+	CHECK(std::ranges::all_of(f.fight.missiles(), [](const FightState::Missile& m) { return m.resting; }));
+	CHECK(f.fight.monsters()[0].health == 100); // not yet
+	for (; t < FightState::SPARK_LIFE - 0.1f && f.fight.monsters()[0].health == 100; t += 1.f / 60.f)
+		f.fight.update(on, back, 1.f / 60.f);
+	CHECK(f.fight.monsters()[0].health <= 95);
+	CHECK(f.fight.missiles().size() < 3); // the one it stepped on is gone
+	CHECK(says(f.fight.takeEvents(), "Egle's Sparks hits Rat for 5"));
+}
+
 TEST_CASE("magic-normal-spells: tremor shakes the monsters on the ground near, a flyer feels nothing") {
 	Field f;
 	f.tables.monsters[0].hp = 100;

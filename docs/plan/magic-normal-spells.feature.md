@@ -141,3 +141,7 @@ Spell damage has a type (the school), so it waits for monster-resistances (damag
 - [x] spellbook: the right-click info like MM6: the picture, the school and the mana left; the name, the text and a line per rank right
 - [x] spellbook: buttons at the bottom: set the quick spell, close; Z on a hovered spell sets it too
 - [x] books and rune stones: one picture per school and rank (every normal fire book alike, every normal fire stone alike), not one per spell
+
+### Round 2 (2026-12-16)
+
+- [x] sparks: as MM6-8, they bounce down and lie on the ground 4 s real time (4 game minutes), then fade; a monster coming near sets one off, like a mine
