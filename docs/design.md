@@ -117,8 +117,8 @@ party-create) comes before the game, preset with a default party: Warrior, Herba
 There a character gets a portrait (any of the 8), a name, a sex, a class; Accept needs a name and two picks, unspent
 bonus points are allowed (plan party-create's choice). A character starts with the item of each of its four
 skills (skills.tsv's `start_item`; plan skill-starting-items): a staff for the staff skill, a round shield for shield, ...,
-in the grid, never worn: the player puts them on (the user 2026-12-16). A place's extras (party_default.tsv's `items`:
-potions, keys, rings) stay with it, whatever class is made there.
+in the grid, never worn: the player puts them on (the user 2026-12-16). Nothing else: party_default.tsv's
+`items` (a place's extras, kept whatever class is made there) are empty (the user 2026-12-16).
 
 **Skills: a level and a rank**, MM's way. Skill points from character levels raise a skill's level; a trainer in a
 town teaches the next rank (normal, expert, master, grandmaster) for gold once the level is high enough. Each class

@@ -568,8 +568,9 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 	giveStartingItems(tables, pt, TABLES_DIR, MEDIA_DIR, party, errors);
 	CHECK(errors.empty());
 	const InventoryGrid& darius = party.members[0].inventory;
-	for (const char* id : {"plate_armour", "knights_plate"}) // the place's extras the play-tests need
-		CHECK_MESSAGE(std::ranges::any_of(darius.items(), [&](const PlacedItem& p) { return p.item.id == id; }), id);
+	CHECK_FALSE(std::ranges::any_of(darius.items(), [](const PlacedItem& p) {
+		return p.item.id == "plate_armour"; // no extras: the skills' items only (the user 2026-12-16)
+	}));
 	REQUIRE(darius.at(0, 0) != nullptr);
 	CHECK(darius.at(0, 0)->item.id == "sword"); // his skills' items first, in the grid, not worn (the user 2026-12-16)
 	CHECK(party.members[0].doll[static_cast<size_t>(Slot::MainHand)].id.empty());
@@ -608,14 +609,20 @@ TEST_CASE(
 	giveStartingItems(tables, pt, TABLES_DIR, MEDIA_DIR, party, errors);
 	REQUIRE(errors.empty());
 	constexpr int EGLE = 3, DARIUS = 0;
-	const InventoryGrid& grid = party.members[EGLE].inventory;
+	InventoryGrid& egle = party.members[EGLE].inventory; // a found ring and potion, unidentified
+	for (const Item& found : {foundItem(tables, "ring_gem", "of_might", 3), foundItem(tables, "potion_might")}) {
+		const auto at = egle.freeCell(cellsOf(found.id.c_str()));
+		REQUIRE(at);
+		REQUIRE(egle.place(found, at->first, at->second, cellsOf(found.id.c_str())));
+	}
+	const InventoryGrid& grid = egle;
 	const auto placed = [&](const char* id) {
 		const auto it = std::ranges::find(grid.items(), std::string(id), [](const PlacedItem& p) { return p.item.id; });
 		REQUIRE(it != grid.items().end());
 		return *it;
 	};
 	const PlacedItem ring = placed("ring_gem");
-	CHECK(ring.item == Item{"ring_gem", "of_might", 3, false}); // the play-test's ring
+	CHECK(ring.item == Item{"ring_gem", "of_might", 3, false});
 	CHECK(itemText(tables, pt, ring.item).starts_with("Unknown ring\nWorn on the ring\nNot identified:"));
 	CHECK(itemText(tables, pt, ring.item).find("Value") == std::string::npos);
 

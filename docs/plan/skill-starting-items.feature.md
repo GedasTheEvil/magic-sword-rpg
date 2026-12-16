@@ -42,14 +42,15 @@ Open point (implementer's choice, warn when reporting): after plan character-ski
 * `bin/game --play tests/play/skill-starting-items.txt`: make Ruta a Warrior, pick shield and spear, Accept; open her
   character screen (I): a sword, leather armour, a round shield and a spear in the grid, nothing worn (the user
   2026-12-16: the starting items in the inventory, not worn).
-* Accept the default party instead: Darius has sword, leather armour, shield, plate and the knight's plate in the
-  grid; Egle (dagger, fire fixed) has a dagger, a staff and the ring in the grid.
+* Accept the default party instead: only the skills' items (round 1: the extras gone): Darius a sword, leather armour
+  and a round shield; Egle (dagger, fire, air, identify item) a dagger and her first spells' books, no staff, ring or
+  potion.
 
 ## Implementation notes
 
 * A `start_item` column in skills.tsv (optional); medium_armour and the schools have none yet.
-* In the grid, never worn (the user 2026-12-16, after the first version equipped them). Egle keeps a staff as a place extra: the witch's
-  fixed skills are dagger and fire, her picks air and identify_item.
+* In the grid, never worn (the user 2026-12-16, after the first version equipped them). party_default.tsv's `items`
+  are all empty (round 1): the plate, the keys, the potions, the ring and Egle's staff are gone.
 * The item id check is in `giveSkillItems` (an error `skills.tsv:LINE: start_item: ...`, run by bin/tablecheck and the
   game start), not the table loader, which has no item table. The schools' starter books already exist (plan
   magic-normal-spells); not in this table.
@@ -58,4 +59,4 @@ Open point (implementer's choice, warn when reporting): after plan character-ski
 
 ### Round 1 (2026-12-16)
 
-- [ ] the party_default.tsv items unrelated to the skills are still added, remove them
+- [x] the party_default.tsv items unrelated to the skills are still added, remove them
