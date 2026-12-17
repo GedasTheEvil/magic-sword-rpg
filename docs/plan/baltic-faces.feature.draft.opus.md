@@ -40,13 +40,21 @@ villagers'. Slavic and Germanic faces follow: [slavic-faces](slavic-faces.featur
   then the variety faces). The default party (`party_default.tsv`) uses Baltic faces for its Baltic members; the
   Missionary (Germanic) keeps a variety face until germanic-faces lands. Open: whether a homeland's faces are the
   only ones offered by default with the others behind a toggle; the implementer's choice, cycling all is fine.
-* Villagers (`villagers.py` ROSTER): every resident gets the Baltic people (they are a Baltic village), re-rendered
-  (`portrait_bust.py --npcs`); walkers' faces too where they use these heads.
-* design.md: the Party section's "any of the 8" and the portraits paragraph say peoples, the Baltic default, the
-  variety faces. Glossary: "people (of a face)".
+* Every output built from these bodies follows (the user, 2026-12-17), all four checked:
+  1. the party's portraits (`portrait_bust.py`, `tools/portraits.py`, `media/textures/portraits/`);
+  2. the paper doll's figures (`paper_doll.py`, the character's screen: the head matches the face);
+  3. the villagers' avatars, their talk-box and building-screen portraits (`villagers.py` ROSTER, every resident
+     Baltic: a Baltic village; `portrait_bust.py --npcs`, `media/textures/portraits/npcs` or wherever they lie);
+  4. the villagers' 3D models, the walkers (`villager.py --all --export`: `.glb` and baked texture).
+* design.md: a new section **Looks of the peoples** (under Setting or Party): per people (Baltic, Slavic, Germanic)
+  the face (shape, nose, lips, brow, cheeks), colouring (skin, hair, eyes), dress, and where `PEOPLES` lives; the
+  variety faces; that portraits, paper doll, villager avatars and villager models all take a person's look from it.
+  This plan writes it with the Baltic row and the shared rules; slavic-faces and germanic-faces add their rows. The
+  Party section's "any of the 8" and the portraits paragraph link to it. Glossary: "people (of a face)".
 
 ## Play-test
 
 * `bin/game` (party creation): the default party's Baltic members have new faces: thin lips, straight noses, fair.
 * Cycle a Sorcerer's portrait: Baltic faces first, then the 8 old ones, unchanged.
 * In the village, talk to a few residents: their faces look Baltic too, not like today's.
+* Watch the walkers in the street, and open a character's screen (I): the 3D villagers and the paper doll match the new faces.

@@ -19,8 +19,8 @@ Our own faces: no copying of any real person or game.
   of our own design, a wimple or veil for a woman), distinct from Baltic and Slavic dress. Paper-doll figure each,
   7 expressions, `portraits.tsv` rows `people=germanic`.
 * Picker: a Germanic character sees them first. The default party's Missionary gets a Germanic face (party_default.tsv).
-* design.md portraits paragraph: the Germanic faces. Later Order NPCs (towns) can take their look from
-  `PEOPLES["germanic"]`.
+* Outputs: their portraits and paper-doll figures; villagers or walkers of this people when there are any (the Order's people, settlers): avatar and 3D model from the same `PEOPLES` entry.
+* design.md **Looks of the peoples** (baltic-faces' section): the Germanic row (face, colouring, dress).
 
 ## Play-test
 

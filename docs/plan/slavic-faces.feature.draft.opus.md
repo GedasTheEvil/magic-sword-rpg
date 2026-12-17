@@ -19,7 +19,8 @@ or game.
   belt), distinct from the Balts' plain white. Paper-doll figure each, 7 expressions, `portraits.tsv` rows
   `people=slavic`.
 * Picker: a Slavic character sees them first (baltic-faces' order). The default party has no Slav: no change there.
-* design.md portraits paragraph: the Slavic faces.
+* Outputs: their portraits and paper-doll figures; villagers or walkers of this people when there are any (a Slavic trader, say): avatar and 3D model from the same `PEOPLES` entry.
+* design.md **Looks of the peoples** (baltic-faces' section): the Slavic row (face, colouring, dress).
 
 ## Play-test
 
