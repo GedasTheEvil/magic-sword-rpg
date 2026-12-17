@@ -220,3 +220,10 @@ Features:
 Features:
 
 * `rain`: Rain and snow: falling rain, snow in winter
+
+## 0.30.0 (2026-12-17)
+
+Features:
+
+* `animal-pen`: A fenced field with farm animals
+* `village-animals`: Village animals and wildlife

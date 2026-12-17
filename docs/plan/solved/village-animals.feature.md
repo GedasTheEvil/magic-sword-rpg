@@ -1,6 +1,6 @@
 # Village animals and wildlife
 
-Status: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-14, size L, needs nothing first.
+Status: solved 2026-12-17 (play-tested by the user). Was: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-14, size L, needs nothing first.
 
 ## Idea
 
@@ -9,7 +9,7 @@ dogs. Wild birds roam wider: crows and sparrows.
 
 ## Plan
 
-* New procedural Blender models with idle and walk clips ([modeling.md](../modeling.md)): chicken, cow, goat, dog,
+* New procedural Blender models with idle and walk clips ([modeling.md](../../modeling.md)): chicken, cow, goat, dog,
   crow, sparrow. Birds also get a fly clip.
 * Farm animals wander a home area on the region map (a pen, a yard, a field), the way peaceful monsters wander
   (plan monster-combat). They never notice or chase the party.

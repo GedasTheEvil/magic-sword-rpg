@@ -89,7 +89,6 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `links` | the mine door takes the party into test-dungeon |
 | `bat-cave` | the outcrop's door in Pagirys into the bat cave and back out; its bats placed indoors chase and bite (plan bat-cave) |
 | `party` | the creation screen by a key, `give`, a click on a portrait, a drag onto the doll |
-| `village-animals`, `-cows`, `-crows` | the yard's hens scatter, nothing turns hostile; the cows on the meadow; the crows take wing (shots; plan village-animals) |
 | `skeletal-rat` | the skinned rat (`rat.glb`) loads, draws and casts shadows in the test region (shots; plan skeletal-models) |
 
 ### Play scripts
