@@ -72,6 +72,25 @@ force whose traces lie under the myths. To decide with the story.
 The dungeon-crawl monsters beyond rats and bats (scorpions, cobras, mummies, ...) get new names and roles of this
 world if they are used at all.
 
+## The path and betrayal
+
+The user, 2026-12-17 (confirmed). Choosing a path is choosing a side, and the side not chosen feels betrayed. A
+Christian missionary in the party who follows the Pagan path turns from his faith (apostasy, intended), and the old
+gods' people see a party gone to the Order the same way. After the choice, in the other side's lands, villagers are not
+hostile but guards are. This is not the bitter enmity both sides feel for the devil worshippers: it is betrayal (plan
+[path-hostility](plan/path-hostility.feature.draft.opus.md)).
+
+## Classes and homelands
+
+The user, 2026-12-17 (confirmed; plan [class-homelands](plan/class-homelands.feature.draft.opus.md)). Each class comes
+from a homeland, and its names follow it: the Fighter from any land, the Hunter Slavic, the Missionary Germanic (he
+came to convert the tribes; the pagan seer is no longer a class), the Sorcerer and the Herbalist Baltic. Christian
+third-tier names are the Order's words (Paladin, Inquisitor, Magus, Master Alchemist), pagan ones Baltic words: the
+Leitis (a warrior serving the duke), the Vaidila / Vaidilutė (a priest of the old gods, a fire keeper), the Raganius /
+Ragana (a witch), the Žiniuonis / Žiniuonė (a folk healer, "the one who knows"). A homeland gives what one knows from
+birth: rune lore for the Balts, Germanic and letters (reading Latin) for the Germans, the Slavic tongue for the Slavs;
+all speak Baltic (plan [knowledge-per-person](plan/knowledge-per-person.feature.draft.opus.md)).
+
 ## The devil worshippers
 
 The user, 2026-12-17 (confirmed, not a proposal).

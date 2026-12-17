@@ -88,7 +88,11 @@ step on the creation screen draws a random name of that sex from `names.tsv`, no
 type over it). Names are not unique (the user, 2026-12-15): a
 character, a villager and anyone else may share one; Lithuanian names, UTF-8.
 
-**Classes with promotions** (MM6/7's way), five: Warrior (karys: the best melee, heavy armour, no magic), Hunter
+**Classes with promotions** (MM6/7's way), five. Being renamed by homeland (the user, 2026-12-17; plans
+[class-homelands](plan/class-homelands.feature.draft.opus.md), [tier3-perks](plan/tier3-perks.feature.draft.opus.md)):
+Fighter (any land) → Champion → Paladin / Leitis, Hunter (Slavic), Missionary (Germanic) → Cleric → Inquisitor /
+Vaidila, Sorcerer (Baltic) → Elementalist → Magus / Raganius, Herbalist (Baltic) → Alchemist → Master Alchemist /
+Žiniuonis; the Paladin gains mana, self schools and holy to expert, the Leitis health and skill bonuses. Today: Warrior (karys: the best melee, heavy armour, no magic), Hunter
 (medžiotojas: bow, light armour, a little Air and Earth), Seer (žynys: the priest; Spirit, Mind, Body), Witch or
 Sorcerer by sex (ragana / burtininkas, one class: Fire, Air, Water, Earth), Herbalist (žolininkė: druid-like,
 alchemy and foraging; Body, Earth, a little Water). Two promotions each: the second tier by a quest, the third
@@ -140,7 +144,9 @@ has a maximum rank per skill (none: cannot learn it). The skills:
 A skill's effect comes with the plan that uses it; the table lists them all.
 
 **Knowledge** (the user, 2026-12-14; plan [knowledge](plan/solved/knowledge.feature.md); new to MM): what the
-party knows without a level or rank: tongues, letters (reading), rune lore, cartography. Party-wide: learned once from a
+party knows without a level or rank: tongues, letters (reading), rune lore, cartography. Party-wide today; to become per character, usable when a conscious member knows it,
+with starting knowledge by homeland (the user, 2026-12-17; plan
+[knowledge-per-person](plan/knowledge-per-person.feature.draft.opus.md)). Learned once from a
 teacher for gold only, no skill points; listed on every character's Awards page, not the Skills page. Tongues: Baltic
 (the party starts with it), Slavic, Germanic, Latin. A tongue gates talk (plan
 [languages](plan/languages.feature.draft.opus.md): the Order's people speak only Germanic, taught outside their towns;
@@ -151,6 +157,10 @@ A teacher is a person whose talk file has a `teaches ID` line: their dialog offe
 you Cartography for 500 gold.") and as a "Learn X" tile; taking it pays the price from the purse, once (a second time:
 refused, the message line says why, as it does for too little gold). Prices: 100 to 500 gold to start
 (`knowledge.tsv`), letters and cartography dearer than a tongue. The first teacher: Eitvilas the hunter (cartography).
+
+**Magic guilds** (the user, 2026-12-17; plan [magic-guilds](plan/magic-guilds.feature.draft.opus.md)): a guild per
+school (Guild of Fire, ...); membership per character, cheap (about 50 gold), flavour: only a member buys or learns
+its spells.
 
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
 has a highest level it trains). A level brings skill points and more health and mana. Health: the class base plus,
@@ -664,6 +674,7 @@ night (the party's, windows, fires): a later plan.
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
    Decided so far (the user, 2026-12-17): the devil worshippers of Saturn, enemies of both sides, hinted early, fought
    midgame, their devils the late game's focus ([game-lore.md](game-lore.md#the-devil-worshippers)). Classes will get
-   names by their homeland (a Germanic missionary replaces the pagan Seer; Witch and Herbalist Baltic; maybe Slavic
-   ones): a later plan.
+   names by their homeland ([game-lore.md](game-lore.md#classes-and-homelands)). After the path choice the other
+   side's guards turn hostile, its villagers do not: betrayal, not enmity
+   ([game-lore.md](game-lore.md#the-path-and-betrayal)).
 4. Alchemy: the mixing rules.
