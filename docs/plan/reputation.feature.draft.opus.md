@@ -44,9 +44,9 @@ matter.
   at most +10 per 3 months (game time) per faction; within the window the donations needed double: point N
   costs 2^N donations more: +1 after 2, +2 after 2 + 4 = 6, +3 after 14, +4 after 30, +10 after 2046 in all (the
   user: reputation is expensive). A new window starts the count again. A donation is one temple action at the
-  temple's fixed price, 20 to 100 gold by temple (its row). Proposal: a Hated party
-  cannot walk into the faction's temple, so it donates at a temple that still serves it (another faction's of the
-  same faith, a hidden shrine, a go-between) or takes a quest from outside the faction.
+  temple's fixed price, 20 to 100 gold by temple (its row). A Hated party donates
+  where it always could (the user, 2026-12-17): a shrine or church is a building screen (healing, donations) that
+  never bans the party, whatever its reputation; the party only has to get past the hostile guards to its door.
 * What else moves it (first set, the implementer may trim): attacking a villager or a guard
   of the region (design.md's "whatever walks outside can be killed") a large -, once per incident; it then holds
   in every region of that faction. The path choice: Christian `germanic` +, `baltic` -; pagan `baltic` +,
@@ -68,7 +68,6 @@ matter.
 Open questions (warn the user when reporting):
 
 * The sign: the user's table had negative as good (MM's); flipped here to match "worse prices for negative".
-* Where a Hated party donates (proposal above).
 
 ## Play-test
 
