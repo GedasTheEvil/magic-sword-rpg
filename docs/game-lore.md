@@ -66,6 +66,7 @@ force whose traces lie under the myths. To decide with the story.
 | ragana | Baltic | witch; alchemy, curses |
 | žaltys | Baltic | the sacred grass snake: never to be harmed, a sign of luck |
 | Velnias | Baltic | the folk trickster of the tales; deals, tricks; no foe of the story |
+| nykštukai | Baltic | little underground people, dwarf-like; squat in the abandoned fort and village (proposal) |
 | devil worshippers | foreign (our own) | people, foes of all; fought in the midgame |
 | devils | Saturn (our own) | the servants of the great one; the late game's main foes |
 | the dead, ghosts | Baltic, Christian | from the graves and the bogs |
@@ -94,8 +95,19 @@ who prove worthy. The main quest line's first part:
 4. Hire engineers to rebuild it.
 5. Ask merchants to come and settle.
 
-What was abandoned becomes a living fort with a village at its foot. On those quests the party meets the first hints of the devil worshippers
-(none before, in the first region). Only once the fort is whole does the party choose its path, Christian or Pagan.
+What was abandoned becomes a living fort with a village at its foot. Only once the fort is whole does the party
+choose its path, Christian or Pagan.
+
+The fort's village was destroyed by the devil worshippers, who then left: the burnt buildings are the party's first
+hint of them (none before, in the first region). Rats, bats and a stronger but still weak foe have moved into the
+village and the fort: the nykštukai (proposal; Baltic folklore's little underground people, dwarf-like, physical, half
+mythological), the goblins' role in MM7's way. Once the fort is restored, the village pays taxes to the party, more as
+it prospers, and the party picks which merchants to invite (only after the village is restored).
+
+Proposals (the agent, 2026-12-17): the hints stay unnamed at first (a scroll of theirs reads "in an unknown tongue"
+until the party has met them, then "in the language of the devil worshippers"); merchants fill a few plots, so
+picking one means not picking another; prosperity grows with the merchants settled and quests done; the taxes are
+collected from a steward at the fort.
 
 The duke: **Vytenis** (placeholder name, the user 2026-12-17).
 
