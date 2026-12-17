@@ -1,0 +1,9 @@
+# Plan rain: a forced rain falls from a full overcast (0.3 of the sun), streaks slanted by the wind (the shot); snow
+# the same in winter (rain-snow).
+map pagirys
+weather rain
+face 0
+wait 60
+expect sunlight > 0.29
+expect sunlight < 0.31
+shot rain

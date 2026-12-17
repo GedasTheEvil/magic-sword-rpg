@@ -1,0 +1,6 @@
+# Plan rain: Laumkiemis, an overcast afternoon in rain: streaks fall, slanted by the wind. Enter a building (the
+# tavern ahead-right): none inside.
+map pagirys
+face 0
+time 14:20
+weather rain

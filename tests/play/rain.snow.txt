@@ -1,0 +1,6 @@
+# Plan rain: Laumkiemis in January, snow: flakes drift down slowly, swinging.
+map pagirys
+face 0
+date 15 1 1251
+time 12:00
+weather snow

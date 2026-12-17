@@ -1,0 +1,7 @@
+# Plan rain: snow in winter: flakes drifting slowly (the shot).
+map pagirys
+date 15 1 1251
+weather snow
+face 0
+wait 60
+shot snow

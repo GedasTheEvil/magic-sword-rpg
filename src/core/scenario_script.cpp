@@ -34,7 +34,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Food, "food", "N", true, false},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
 	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false},
-	CommandDef{Cmd::Weather, "weather", "clear|few|cloudy|overcast", true, false},
+	CommandDef{Cmd::Weather, "weather", "clear|few|cloudy|overcast|rain|snow", true, false},
 	CommandDef{Cmd::Character, "character", "N", true, false},
 	CommandDef{Cmd::Size, "size", "WxH", true, false},
 	CommandDef{Cmd::Face, "face", "DEG", true, true},
@@ -253,8 +253,8 @@ std::string parseSetupArgs(Command& c) {
 		return {};
 	}
 	case Cmd::Weather:
-		if (w.size() != 1 || !oneOf(w[0], {"clear", "few", "cloudy", "overcast"}))
-			return "clear, few, cloudy or overcast";
+		if (w.size() != 1 || !oneOf(w[0], {"clear", "few", "cloudy", "overcast", "rain", "snow"}))
+			return "clear, few, cloudy, overcast, rain or snow";
 		c.word = w[0];
 		return {};
 	case Cmd::At:

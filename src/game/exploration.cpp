@@ -3,6 +3,7 @@
 #include "../core/logger.h"
 #include "../core/timer.h"
 #include "../render/gl/gl_includes.h"
+#include "../render/precipitation.h"
 #include "../render/ui_draw.h"
 #include "../rules/character_stats.h"
 #include "../rules/combat.h"
@@ -876,6 +877,8 @@ void Exploration::draw(int w, int h) {
 			w,
 			h
 		);
+		if (indoors() == nullptr) // plan rain
+			Precipitation::draw(clouds, g.cam.body.x, g.cam.eye(), g.cam.body.z, static_cast<float>(now_) / 1000.f);
 		// The glare: the view turned to a sun in the open, what the clouds leave of it; none indoors or at night.
 		const ViewRay ahead = RayThrough(g.cam, 0.f, 0.f, static_cast<float>(w) / static_cast<float>(h));
 		const float cosine = ahead.dx * day.sunAt[0] + ahead.dy * day.sunAt[1] + ahead.dz * day.sunAt[2];

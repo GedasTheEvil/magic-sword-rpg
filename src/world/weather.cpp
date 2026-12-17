@@ -1,5 +1,6 @@
 #include "weather.h"
 
+#include "calendar.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -18,9 +19,16 @@ constexpr int FEW_CLOUDS = 14;
 constexpr float SUNLIGHT_UNDER_CLOUD = 0.3f, SUNLIGHT_OVERCAST = 0.3f;
 
 struct Look {
-	float clouds, overcast;
+	float clouds, overcast, falling;
 };
-constexpr std::array<Look, 4> LOOKS = {{{0.f, 0.f}, {FEW_CLOUDS, 0.f}, {MAX_CLOUDS, 0.f}, {MAX_CLOUDS, 1.f}}};
+constexpr std::array<Look, 6> LOOKS = {
+	{{0.f, 0.f, 0.f},
+	 {FEW_CLOUDS, 0.f, 0.f},
+	 {MAX_CLOUDS, 0.f, 0.f},
+	 {MAX_CLOUDS, 1.f, 0.f},
+	 {MAX_CLOUDS, 1.f, 1.f},
+	 {MAX_CLOUDS, 1.f, 1.f}}
+};
 
 std::uint32_t mix(std::uint32_t x) {
 	x ^= x >> 16;
@@ -52,7 +60,7 @@ float wrapped(float v) { return v - FIELD * std::floor(v / FIELD) - FIELD / 2.f;
 } // namespace
 
 std::optional<SkyKind> skyKindNamed(std::string_view name) {
-	constexpr std::array<std::string_view, 4> NAMES = {"clear", "few", "cloudy", "overcast"};
+	constexpr std::array<std::string_view, 6> NAMES = {"clear", "few", "cloudy", "overcast", "rain", "snow"};
 	for (size_t i = 0; i < NAMES.size(); i++)
 		if (name == NAMES[i])
 			return static_cast<SkyKind>(i);
@@ -60,14 +68,19 @@ std::optional<SkyKind> skyKindNamed(std::string_view name) {
 }
 
 SkyKind skyKindAt(int day, int block) {
-	const float u = unit(
-		mix(mix(static_cast<std::uint32_t>(day) * 0x9e3779b9u) ^ static_cast<std::uint32_t>(block) * 0x85ebca6bu)
+	const std::uint32_t h = mix(
+		mix(static_cast<std::uint32_t>(day) * 0x9e3779b9u) ^ static_cast<std::uint32_t>(block) * 0x85ebca6bu
 	);
+	const float u = unit(h);
 	if (u < 0.35f)
 		return SkyKind::Clear;
 	if (u < 0.7f)
 		return SkyKind::Few;
-	return u < 0.9f ? SkyKind::Cloudy : SkyKind::Overcast;
+	if (u < 0.9f)
+		return SkyKind::Cloudy;
+	if (unit(mix(h)) >= RAIN_SHARE)
+		return SkyKind::Overcast;
+	return seasonOf(dateOf(day).month) == Season::Winter ? SkyKind::Snow : SkyKind::Rain;
 }
 
 Weather weatherAt(const GameTime& time, std::optional<SkyKind> forced) {
@@ -77,22 +90,28 @@ Weather weatherAt(const GameTime& time, std::optional<SkyKind> forced) {
 	w.windDeg = unit(mix(w.seed)) * 360.f;
 	w.drift = static_cast<float>(time.minuteOfDay());
 	Look look{};
-	if (forced)
+	if (forced) {
 		look = lookOf(*forced);
-	else {
+		w.snow = *forced == SkyKind::Snow;
+	} else {
 		const auto block = static_cast<long long>(std::floor(time.minutes / BLOCK_MINUTES));
-		const Look& now = lookOf(kindOfBlock(block));
-		const Look& before = lookOf(kindOfBlock(block - 1));
+		const SkyKind nowKind = kindOfBlock(block), beforeKind = kindOfBlock(block - 1);
+		const Look& now = lookOf(nowKind);
+		const Look& before = lookOf(beforeKind);
 		const auto t = static_cast<float>(
 			std::clamp((time.minutes - static_cast<double>(block) * BLOCK_MINUTES) / WEATHER_FADE_MINUTES, 0., 1.)
 		);
+		auto between = [t](float a, float b) { return a + (b - a) * t; };
 		look = {
-			before.clouds + (now.clouds - before.clouds) * t,
-			before.overcast + (now.overcast - before.overcast) * t
+			between(before.clouds, now.clouds),
+			between(before.overcast, now.overcast),
+			between(before.falling, now.falling)
 		};
+		w.snow = nowKind == SkyKind::Snow || (now.falling == 0.f && beforeKind == SkyKind::Snow);
 	}
 	w.clouds = look.clouds;
 	w.overcast = look.overcast;
+	w.falling = look.falling;
 	return w;
 }
 
@@ -150,6 +169,9 @@ Clouds cloudsOver(const Weather& weather, const Daylight& day) {
 	for (size_t i = 0; i < 3; i++)
 		c.light[i] = std::clamp(day.ambient[i] * 1.1f + day.sun[i] * 0.6f, 0.f, 1.f);
 	c.overcast = weather.overcast;
+	c.falling = weather.falling;
+	c.snow = weather.snow;
+	c.windDeg = weather.windDeg;
 	c.cover = day.sunAt[1] > 0.f ? sunCover(c.puffs, day.sunAt) : 0.f;
 	c.sunlight = sunlightOf(c.cover, c.overcast);
 	return c;
@@ -166,7 +188,7 @@ void dimDay(Daylight& day, const Clouds& clouds) {
 		grey = blend(grey, {lum, lum, lum * 1.06f}, 0.75f);
 		day.zenith = blend(day.zenith, scaled(grey, 0.92f), o);
 		day.horizon = blend(day.horizon, grey, o);
-		day.fogStart *= 1.f - 0.4f * o;
+		day.fogStart *= 1.f - 0.4f * o - 0.25f * clouds.falling;
 		day.stars *= 1.f - o;
 	}
 	day.sun = scaled(day.sun, clouds.sunlight);

@@ -710,7 +710,9 @@ fading with it, the ambient kept. Overcast: a flat grey sky of the day's light, 
 the haze greyer and nearer. Glare: a sun-coloured wash over the view, 0 beyond 35° off the view's axis, steep towards
 the sun, weak when it is low, none when a hill, a house or a tree hides it (the depth round its point), under overcast,
 indoors or at night; eased over ~0.3 s. Runs and shots keep a clear sky; `--weather` and a script's `weather` force
-one.
+one. Rain (plan [rain](plan/rain.feature.md)): 60% of the overcast hours fall, as snow in the winter months
+(December to February): streaks (rain) or slowly swinging flakes (snow) in a box round the eye, drifting with the day's
+wind, hidden by roofs and walls, none indoors; the haze nearer while they fall. No sound yet, no snow on the ground.
 
 ## Open questions
 

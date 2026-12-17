@@ -20,20 +20,25 @@ TEST_CASE("skyKindNamed: the four skies") {
 	CHECK(skyKindNamed("few") == SkyKind::Few);
 	CHECK(skyKindNamed("cloudy") == SkyKind::Cloudy);
 	CHECK(skyKindNamed("overcast") == SkyKind::Overcast);
-	CHECK_FALSE(skyKindNamed("rain"));
+	CHECK(skyKindNamed("rain") == SkyKind::Rain);
+	CHECK(skyKindNamed("snow") == SkyKind::Snow);
+	CHECK_FALSE(skyKindNamed("hail"));
 }
 
 TEST_CASE("skyKindAt: the same day and hour give the same sky; blue most days, overcast the rarest") {
 	CHECK(skyKindAt(12, 3) == skyKindAt(12, 3));
-	std::array<int, 4> count{};
+	std::array<int, 6> count{};
 	for (int day = 1; day <= 500; day++)
 		for (int block = 0; block < 24 / WEATHER_BLOCK_HOURS; block++)
 			count[static_cast<size_t>(skyKindAt(day, block))]++;
-	const int all = count[0] + count[1] + count[2] + count[3];
+	const int all = 500 * 24 / WEATHER_BLOCK_HOURS;
 	CHECK(count[0] == doctest::Approx(all * 0.35).epsilon(0.1));
 	CHECK(count[1] == doctest::Approx(all * 0.35).epsilon(0.1));
 	CHECK(count[2] == doctest::Approx(all * 0.2).epsilon(0.1));
-	CHECK(count[3] == doctest::Approx(all * 0.1).epsilon(0.15));
+	// The overcast hours, RAIN_SHARE of them falling (plan rain).
+	const int grey = count[3] + count[4] + count[5];
+	CHECK(grey == doctest::Approx(all * 0.1).epsilon(0.15));
+	CHECK(count[4] + count[5] == doctest::Approx(grey * RAIN_SHARE).epsilon(0.15));
 }
 
 TEST_CASE("weatherAt: a forced sky; the hashed one the same for the same time, faded in from the block before") {
@@ -126,4 +131,46 @@ TEST_CASE("glareOf: full looking at a high sun, none beyond the angle or under t
 	CHECK(glareOf(0.f, 0.f) == 0.f);
 	CHECK(glareOf(0.f, -0.2f) == 0.f);
 	CHECK(glareOf(0.f, 0.05f) < GLARE_MAX / 4.f); // dawn and dusk
+}
+
+TEST_CASE("rain and snow (plan rain): only from an overcast sky; snow only in winter, rain only out of it") {
+	int rain = 0, snow = 0;
+	for (int day = 1; day <= 2 * DAYS_PER_YEAR; day++) {
+		const bool winter = seasonOf(dateOf(day).month) == Season::Winter;
+		for (int block = 0; block < 24 / WEATHER_BLOCK_HOURS; block++) {
+			const SkyKind k = skyKindAt(day, block);
+			if (k == SkyKind::Snow) {
+				CHECK(winter);
+				snow++;
+			}
+			if (k == SkyKind::Rain) {
+				CHECK_FALSE(winter);
+				rain++;
+			}
+		}
+		for (int minute = 0; minute < MINUTES_PER_DAY; minute += 37) {
+			const Weather w = weatherAt(at(day, minute), std::nullopt);
+			if (w.falling > 0.f) {
+				CHECK(w.overcast > 0.f);
+				CHECK(w.snow == winter);
+			}
+		}
+	}
+	CHECK(rain > 0);
+	CHECK(snow > 0);
+}
+
+TEST_CASE("weatherAt: forced rain and snow fall from a full overcast; the haze nearer while they fall") {
+	const Weather rain = weatherAt(at(3, 600), SkyKind::Rain), snow = weatherAt(at(3, 600), SkyKind::Snow);
+	CHECK(rain.falling == 1.f);
+	CHECK(rain.overcast == 1.f);
+	CHECK_FALSE(rain.snow);
+	CHECK(snow.falling == 1.f);
+	CHECK(snow.snow);
+	CHECK(weatherAt(at(3, 600), SkyKind::Overcast).falling == 0.f);
+	const Daylight fair = fairDay(1000.f);
+	Daylight grey = fair, wet = fair;
+	dimDay(grey, cloudsOver(weatherAt(at(1, FAIR_MINUTE), SkyKind::Overcast), fair));
+	dimDay(wet, cloudsOver(rain, fair));
+	CHECK(wet.fogStart < grey.fogStart);
 }

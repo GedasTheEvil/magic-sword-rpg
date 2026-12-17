@@ -43,8 +43,8 @@
 //   --condition N CONDITION  sets a condition (conditions.tsv's id) on character N: its portrait's face; repeatable
 //   --time HH:MM     the clock's start (plan time-of-day; default 09:00, a scenario run or --shot 14:20: the fixed
 //                    day's sun)
-//   --weather SKY    the sky all day: clear, few, cloudy or overcast (plan weather-sunlight; default the hashed weather
-//                    of the date and hour, a scenario run or --shot clear)
+//   --weather SKY    the sky all day: clear, few, cloudy, overcast, rain or snow (plans weather-sunlight, rain;
+//                    default the hashed weather of the date and hour, a scenario run or --shot clear)
 // Keys: W S or the up and down arrows walk, the left and right arrows turn, A D strafe,
 // Shift runs, X jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
 // (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held shows what is under it), 1
