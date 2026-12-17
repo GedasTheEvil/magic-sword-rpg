@@ -1,8 +1,0 @@
-# Plan weather-sunlight: Laumkiemis, a clear afternoon, the tavern south-west between the party and the sun. Turn to
-# the sun and look up: the view washes white; turn away: it fades. Step behind the tavern: no glare.
-map pagirys
-at 252 250.5
-face 145
-look 30
-time 14:20
-weather clear

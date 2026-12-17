@@ -1,6 +1,6 @@
 # Weather and sunlight: sun glare, drifting clouds
 
-Status: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs nothing first.
+Status: solved 2026-12-17 (play-tested by the user). Was: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs nothing first.
 
 ## Idea
 
@@ -10,8 +10,8 @@ sunlight by a coefficient.
 
 Decided (the user, 2026-12-17): visual only, no gameplay effect; go with the simplest calculations. Overcast (a full
 grey sky, common in the Baltics) is one of the skies, not the default: a fantasy world wants blue sky most days.
-Morning mist and rain are separate drafts ([morning-mist](morning-mist.feature.draft.opus.md),
-[rain](rain.feature.draft.opus.md)).
+Morning mist and rain are separate drafts ([morning-mist](../morning-mist.feature.draft.opus.md),
+[rain](../rain.feature.draft.opus.md)).
 
 Now (plans outdoor-lighting, time-of-day, calendar): `Sky::draw` (`render/sky.*`) draws a gradient dome, stars, the
 moon and the sun as a 1.8° disc; `Daylight` (`world/daylight.*`, `dayAt`) gives the sun's direction and colour, the

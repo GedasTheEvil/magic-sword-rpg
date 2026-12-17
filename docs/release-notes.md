@@ -208,3 +208,9 @@ Features:
 Features:
 
 * `foraging-knowledge`: Foraging becomes a knowledge
+
+## 0.28.0 (2026-12-17)
+
+Features:
+
+* `weather-sunlight`: Weather and sunlight: sun glare, drifting clouds
