@@ -369,7 +369,7 @@ the primary one red granite; panels framed in iron with rivets; the birch skin (
 bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/solved/portraits.feature.md)): 8 faces of our own, 4 men and 4 women (`portraits.tsv`),
 tied to no class, any member any one (all four the same too); the portrait sets the sex, read-only on the creation
 screen (plan [portrait-sex-name](plan/solved/portrait-sex-name.bug.md)), rendered from the paper doll's figures (the user's word,
-2026-12-12: `tools/portraits.py`, a brushed finish). Each has 7
+2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/baltic-faces.feature.draft.opus.md), [slavic-faces](plan/slavic-faces.feature.draft.opus.md), [germanic-faces](plan/germanic-faces.feature.draft.opus.md)). Each has 7
 expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is the worst condition's (weak, poisoned,
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
 health while the character is awake.
