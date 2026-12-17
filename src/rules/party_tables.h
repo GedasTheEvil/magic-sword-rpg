@@ -172,6 +172,7 @@ struct KnowledgeRow {
 	std::string id;
 	int price = 0; // gold
 	std::array<bool, HOMELANDS> start{}; // by Homeland: a new character of it knows it (all: the Olden tongue)
+	std::vector<std::string> startClasses; // tier 1 class ids: a new character of it knows it (plan foraging-knowledge)
 	int line = 0;
 };
 

@@ -13,6 +13,7 @@ letters	knowledge	Letters	Reads and writes the letters of the Latin books and th
 rune_lore	knowledge	Rune lore	Reads the carved signs of rune staves and painted cloths.	
 cartography	knowledge	Cartography	Reads maps and keeps the party's map of the lands it has seen.	
 calendar	knowledge	Calendar	Keeps the Christian reckoning of days, months and years, as the monks do.	
+foraging	knowledge	Foraging	Knows which mushrooms, berries and herbs are good, and how to pick them.	
 promotion_fighter_champion	promotion	Promoted to {class}	Made {class} for a deed of arms.	fighter_champion
 promotion_hunter_tracker	promotion	Promoted to {class}	Made {class} for reading the forest's trails.	hunter_tracker
 promotion_missionary_cleric	promotion	Promoted to {class}	Made {class} for a soul won for the faith.	missionary_cleric

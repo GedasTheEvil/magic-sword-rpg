@@ -1,8 +1,9 @@
 # Knowledge (plans knowledge, knowledge-per-person; design.md Party): what a character knows without a level or rank,
 # learned once from a teacher (`teaches ID` in their talk file, content/talk/) for gold, by one character. price: in
-# gold (tongues 100 to 300, the user 2026-12-17; letters and cartography dearer). start: the homelands whose people
-# know it from birth (baltic, germanic, slavic; `all`: every character; empty: none). Its name and right-click text:
-# its award row (awards.tsv, kind knowledge).
+# gold (tongues 100 to 300, the user 2026-12-17; letters and cartography dearer). start: who knows it from birth: the
+# homelands' people (baltic, germanic, slavic; `all`: every character) and the tier 1 classes' (herbalist: plan
+# foraging-knowledge), apart by spaces; empty: none. Its name and right-click text: its award row (awards.tsv, kind
+# knowledge).
 id	price	start
 olden	0	all
 baltic	100	baltic
@@ -13,3 +14,4 @@ letters	400	germanic
 rune_lore	300	baltic
 cartography	500	
 calendar	300	
+foraging	150	herbalist

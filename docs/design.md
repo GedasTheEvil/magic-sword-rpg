@@ -72,9 +72,17 @@ as its reagent's plant (reagents.tsv's `plant`, a decor row `plant_<id>`, walked
 degrees of the look (or 1 m, any way) the message line says "Chanterelles: Space to pick"; Space, F or a click on it
 picks it: the item goes to the selected character's grid, else the next one's with room ("Darius picks
 Chanterelle"; "No room for the Chanterelle", the plant stays). Picked, it is gone for the session, remembered per
-map; regrowth waits for time (open question 2). The Foraging skill does nothing yet (more and better reagents:
-[Party](#party)). Pagirys: chanterelles and fly agaric in the forest, bilberries and lingonberries at the bog's edge,
+map; regrowth waits for time (open question 2). Pagirys: chanterelles and fly agaric in the forest, bilberries and lingonberries at the bog's edge,
 St John's wort and wormwood by the fields, linden blossom under the village's lindens.
+
+**Foraging is a knowledge**, not a skill (the user, 2026-12-15; plan
+[foraging-knowledge](plan/foraging-knowledge.feature.md)): no levels, no ranks. The party picks while a
+conscious member knows it; without, the hint says "Chanterelle: nobody in the party knows how to pick it" and Space
+says "Nobody in the party knows how to forage the Chanterelle", the plant stays. Every herbalist knows it from birth
+(knowledge.tsv's `start` names a tier 1 class too); a party without one learns it from Žieda the herb woman (150 gold,
+the selected one). Why: in MM6-8 alchemy is strong until about level 20 and then fades; two levelled skills for the
+same reagents (foraging and alchemy) are too much, one purchase that pays off early fits that arc. Rarer reagents in
+later regions need nothing more: a harder one is placed harder to reach, not gated by a level.
 
 ## Party
 
@@ -142,12 +150,13 @@ has a maximum rank per skill (none: cannot learn it). The skills:
 * Magic: fire, air, water, earth (the elemental schools), spirit, mind, body (the self schools), light, dark (light
   and dark after the third promotion, by the path: [The path](#party)).
 * Misc: alchemy, identify item, repair, merchant, perception, disarm traps, bodybuilding (health), meditation (mana),
-  learning (experience), armsmaster (all weapons), foraging (more and better reagents from foraging spots).
+  learning (experience), armsmaster (all weapons). (Foraging is a knowledge: [Alchemy](#alchemy).)
 
 A skill's effect comes with the plan that uses it; the table lists them all.
 
 **Knowledge** (the user, 2026-12-14; plan [knowledge](plan/solved/knowledge.feature.md); new to MM): what a
-character knows without a level or rank: tongues, letters (reading), rune lore, cartography. Each character's own,
+character knows without a level or rank: tongues, letters (reading), rune lore, cartography, foraging (a herbalist's
+from birth: [Alchemy](#alchemy)). Each character's own,
 MM3-5's way (the user, 2026-12-17; plan [knowledge-per-person](plan/solved/knowledge-per-person.feature.md)): the party can use
 it while a conscious member knows it (conscious: not unconscious, dead, stoned or paralysed); learning a spell from a
 book or rune stone will need the learner's own letters or rune lore (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)).

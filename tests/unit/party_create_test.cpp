@@ -87,12 +87,12 @@ TEST_CASE("party creation: a class change sets its bases and keeps the picks it 
 TEST_CASE("party creation: two picks at most, unpicked and picked again; Accept refused with a reason") {
 	const PartyTables t = shipped();
 	PartyCreation c = startCreation(t);
-	c.member = 1; // Rūta, the herbalist: body, foraging
+	c.member = 1; // Rūta, the herbalist: body, identify item
 	CHECK_FALSE(togglePick(t, c, Skill::Earth)); // two picked
 	CHECK(c.refusal == "2 skills picked: take one back first");
 	CHECK_FALSE(togglePick(t, c, Skill::Alchemy)); // a fixed one: not on the list
 	CHECK(togglePick(t, c, Skill::Body)); // unpicked
-	CHECK(shownChoice(c).picks == std::vector<Skill>{Skill::Foraging});
+	CHECK(shownChoice(c).picks == std::vector<Skill>{Skill::IdentifyItem});
 	CHECK(creationRefusals(t, c) == std::vector<std::string>{"Rūta: skills: 1 picked, not 2"});
 	CHECK_FALSE(acceptCreation(t, c).has_value());
 	CHECK(c.refusal == "Rūta: skills: 1 picked, not 2");

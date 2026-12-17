@@ -376,7 +376,7 @@ std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& error
 		for (const std::string& word : r.ids("start")) { // plan knowledge-per-person: homelands, or all
 			const auto it = std::ranges::find(START_CELLS, word);
 			if (it == START_CELLS.end())
-				r.error("start", "'" + word + "' is not baltic, germanic, slavic or all");
+				k.startClasses.push_back(word); // a class (plan foraging-knowledge): loadPartyTables checks it
 			else if (*it == std::string_view("all"))
 				k.start.fill(true);
 			else
@@ -669,9 +669,16 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 			awardErrors.add(a.line, "a knowledge without its row in knowledge.tsv");
 	keep(errors, awardErrors);
 	MapErrors knowledgeErrors(dir + "/knowledge.tsv");
-	for (const KnowledgeRow& k : tables.knowledge)
+	for (const KnowledgeRow& k : tables.knowledge) {
 		if (const AwardRow* a = tables.award(k.id); a == nullptr || a->kind != AwardKind::Knowledge)
 			knowledgeErrors.add(k.line, "id: no knowledge award '" + k.id + "' in awards.tsv (its name and text)");
+		for (const std::string& c : k.startClasses)
+			if (const ClassRow* row = tables.classRow(c); row == nullptr || row->tier != 1)
+				knowledgeErrors.add(
+					k.line,
+					"start: '" + c + "' is not baltic, germanic, slavic, all or a tier 1 class in classes.tsv"
+				);
+	}
 	keep(errors, knowledgeErrors);
 	MapErrors questErrors(dir + "/quests.tsv");
 	for (const QuestRow& q : tables.quests)

@@ -246,10 +246,12 @@ Character createCharacter(const PartyTables& tables, const CreationChoice& choic
 	c.classId = choice.classId;
 	c.attributes = choice.attributes;
 	c.homeland = homelandOf(tables, choice);
-	for (const KnowledgeRow& k : tables.knowledge) // plan knowledge-per-person: known from birth
-		if (k.start[static_cast<size_t>(c.homeland)])
-			c.awards.push_back(k.id);
 	const ClassRow* row = tables.classRow(choice.classId);
+	// Known from birth: by homeland (plan knowledge-per-person) or by class (plan foraging-knowledge: a herbalist).
+	for (const KnowledgeRow& k : tables.knowledge)
+		if (k.start[static_cast<size_t>(c.homeland)] ||
+			(row != nullptr && std::ranges::contains(k.startClasses, tables.baseClass(*row).id)))
+			c.awards.push_back(k.id);
 	if (row == nullptr)
 		return c;
 	for (Skill s : row->fixedSkills)

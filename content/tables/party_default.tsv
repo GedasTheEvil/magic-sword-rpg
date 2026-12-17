@@ -13,6 +13,6 @@
 # Fighter.
 name	class	portrait	might	intellect	personality	endurance	accuracy	speed	skills	items	age	homeland
 Darius	fighter	4	25	7	7	22	17	12	shield bodybuilding		26	baltic
-Rūta	herbalist	1	9	17	17	15	13	15	body foraging		31
+Rūta	herbalist	1	9	17	17	15	13	15	body identify_item		31
 Bruno	missionary	2	9	9	25	15	11	15	mind meditation		44
 Eglė	sorcerer	5	7	25	12	13	10	17	air identify_item		20

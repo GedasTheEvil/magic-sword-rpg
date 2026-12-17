@@ -13,3 +13,6 @@ know what you are doing. You do not.
 
 topic sickness The sickness
 The rats in the granary bring sickness with them. Two children had fever last week. Clear them out before winter.
+
+# Plan foraging-knowledge: she teaches which plants are good and how to pick them.
+teaches foraging

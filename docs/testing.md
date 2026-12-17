@@ -121,6 +121,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `points N AMOUNT` | Setup. As `--points`: character N has AMOUNT skill points to spend on the Skills page (`points 1 10`). |
 | `award N ID` | Setup. Grants award ID (`awards.tsv`) to character N, a knowledge too (plan awards-page; `award 1 quest_bat_cave`). |
 | `know ID` | Setup. Every member knows ID (`knowledge.tsv`; plan knowledge; `know cartography`); one member: `award N ID`. |
+| `forget ID` | Setup. No member knows ID (`knowledge.tsv`; plan foraging-knowledge; `forget foraging`: a party without a herbalist's). |
 | `quest ID` | Setup. The party has quest ID (`quests.tsv`) given, its goal not met (plan village-quests; `quest bat_cave`). |
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
 | `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |

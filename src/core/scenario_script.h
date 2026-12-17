@@ -33,6 +33,7 @@ enum class Cmd : std::uint8_t {
 	Points,
 	Award,
 	Know,
+	Forget,
 	Quest,
 	Gold,
 	Food,

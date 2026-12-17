@@ -1,4 +1,5 @@
 #include "forage.h"
+#include "knowledge.h"
 #include <cmath>
 #include <format>
 #include <numbers>
@@ -20,7 +21,15 @@ std::vector<ForageSpot> forageSpots(const RegionText& text, const Tables& tables
 	return out;
 }
 
+bool canForage(const Party& party) { return knows(party, FORAGING); }
+
+std::string plantHint(const Party& party, const DecorRow& plant) {
+	return plant.name + (canForage(party) ? ": Space to pick" : ": nobody in the party knows how to pick it");
+}
+
 std::string pickText(const Party& party, const ItemRow& item, int member) {
+	if (member < 0 && !canForage(party))
+		return std::format("Nobody in the party knows how to forage the {}", item.name);
 	if (member < 0)
 		return std::format("No room for the {}", item.name);
 	return std::format("{} picks {}", party.members[static_cast<size_t>(member)].name, item.name);
@@ -68,7 +77,7 @@ int ForageState::inReach(float x, float z, float yawDeg) const {
 }
 
 int ForageState::pick(size_t i, const Tables& tables, Party& party, int selected, ItemCells cells) {
-	if (i >= spots_.size() || picked(i))
+	if (i >= spots_.size() || picked(i) || !canForage(party))
 		return -1;
 	const int member = putInGrids(tables, party, selected, *spots_[i].item, cells);
 	if (member >= 0)

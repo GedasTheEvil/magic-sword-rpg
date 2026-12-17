@@ -1,0 +1,16 @@
+# Plan foraging-knowledge: without Foraging (Rūta's herbalist knowledge taken away) a chanterelle 2 m ahead says nobody
+# knows how to pick it, and Space picks nothing.
+map pagirys
+at 386.4 238.2
+face 0
+look -20
+forget foraging
+wait 10
+expect plants == 47
+expect items 1 == 3
+shot unknown
+use
+wait 3
+expect plants == 47
+expect items 1 == 3
+shot refused

@@ -28,6 +28,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Points, "points", "N AMOUNT", true, false},
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
 	CommandDef{Cmd::Know, "know", "ID", true, false},
+	CommandDef{Cmd::Forget, "forget", "ID", true, false},
 	CommandDef{Cmd::Quest, "quest", "ID", true, false},
 	CommandDef{Cmd::Gold, "gold", "N", true, false},
 	CommandDef{Cmd::Food, "food", "N", true, false},
@@ -213,6 +214,7 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::Map:
 	case Cmd::Entrance:
 	case Cmd::Know:
+	case Cmd::Forget:
 	case Cmd::Quest:
 		if (w.size() != 1)
 			return "one word";

@@ -1,6 +1,6 @@
 # Foraging becomes a knowledge
 
-Status: draft 2026-12-15, size M, needs nothing first.
+Status: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs nothing first.
 
 ## Idea
 
@@ -36,12 +36,22 @@ off early and costs nothing later fits that arc.
   late-game reagent should be harder to get, it is placed harder to reach (deep forest, a quest), not gated by a
   level.
 
+## Done (2026-12-17)
+
+As planned. Rūta's second skill pick is now Identify item (body, identify item). knowledge.tsv's `start` takes tier 1
+class ids beside the homelands (checked against classes.tsv on load; a promoted herbalist reads its tier 1 class).
+Learning stays per person (plan knowledge-per-person): Žieda teaches the selected one, whose Awards page lists it.
+A new scenario setup line `forget ID` (no member knows ID) makes a party without the herbalist's knowledge.
+
 ## Play-test
 
-* `bin/game --play tests/play/foraging-knowledge.txt` (a party without a herbalist, in the forest): a
-  plant in reach says nobody knows how to forage it; Space does nothing.
-* Žieda teaches Foraging for gold; back in the forest the plants pick; the Awards page lists Foraging under
-  Knowledge for every character.
-* The Skills page of Ruta (the default party) no longer lists Foraging; the default party picks at once.
-* The creation screen: a party with a herbalist starts knowing Foraging; the herbalist's class changed before Accept,
-  it does not.
+`bin/game --play tests/play/foraging-knowledge.txt` (the default party with Foraging taken away, 300 gold, a
+chanterelle 2 m ahead in the forest).
+
+* The chanterelle's hint says nobody in the party knows how to pick it; Space says "Nobody in the party knows how to
+  forage the Chanterelle", the plant stays.
+* Walk to Žieda (the herb woman's house, west of the village street): Learn Foraging for 150 gold; the selected one's
+  Awards page lists Foraging under Knowledge; back in the forest the plants pick.
+* `bin/game` (the default party): Rūta's Skills page has no Foraging (body, identify item); her Awards page lists
+  Foraging; the party picks at once.
+* The creation screen: Rūta changed to a Hunter before Accept: the party cannot pick; a herbalist kept: it can.

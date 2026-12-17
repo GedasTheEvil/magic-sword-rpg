@@ -39,7 +39,8 @@ TEST_CASE("knowledge: from birth by homeland, everyone the Olden tongue; the def
 	const std::vector<std::string> baltic = {"olden", "baltic", "rune_lore"};
 	CHECK(party.members[0].homeland == Homeland::Baltic);
 	CHECK(party.members[0].awards == baltic);
-	CHECK(party.members[1].awards == baltic);
+	// Rūta the Herbalist: foraging from birth by her class (plan foraging-knowledge)
+	CHECK(party.members[1].awards == std::vector<std::string>{"olden", "baltic", "rune_lore", "foraging"});
 	CHECK(party.members[2].homeland == Homeland::Germanic);
 	CHECK(party.members[2].awards == std::vector<std::string>{"olden", "germanic", "letters"});
 	CHECK(party.members[3].awards == baltic);
@@ -55,9 +56,26 @@ TEST_CASE("knowledge: from birth by homeland, everyone the Olden tongue; the def
 	REQUIRE(made.has_value());
 	CHECK(made->gold == START_GOLD);
 	CHECK(made->members[1].homeland == Homeland::Slavic);
-	CHECK(made->members[1].awards == std::vector<std::string>{"olden", "slavic"});
+	CHECK(made->members[1].awards == std::vector<std::string>{"olden", "slavic"}); // no herbalist: no foraging
 	CHECK(knows(*made, "letters")); // Bruno
 	CHECK_FALSE(knows(*made, "cartography"));
+	CHECK_FALSE(knows(*made, "foraging"));
+	CHECK(knows(defaultParty(t), "foraging"));
+}
+
+TEST_CASE("knowledge: by class from birth (plan foraging-knowledge): a herbalist knows foraging, promoted too") {
+	const PartyTables& t = shipped();
+	const KnowledgeRow* foraging = t.knowledgeRow("foraging");
+	REQUIRE(foraging != nullptr);
+	CHECK(foraging->startClasses == std::vector<std::string>{"herbalist"});
+	CHECK(foraging->start == std::array{false, false, false});
+	CreationChoice choice = t.defaultParty[1]; // Rūta
+	REQUIRE(choice.classId == "herbalist");
+	CHECK(std::ranges::contains(createCharacter(t, choice).awards, "foraging"));
+	choice.classId = "herbalist_alchemist"; // a promoted row reads its tier 1 class
+	CHECK(std::ranges::contains(createCharacter(t, choice).awards, "foraging"));
+	for (const CreationChoice& other : {t.defaultParty[0], t.defaultParty[2], t.defaultParty[3]})
+		CHECK_FALSE(std::ranges::contains(createCharacter(t, other).awards, "foraging"));
 }
 
 TEST_CASE("knowledge: the party knows what a conscious member knows") {
@@ -153,8 +171,14 @@ TEST_CASE("knowledge: a table row's errors") {
 	CHECK(rows[2].start == std::array{false, false, false});
 	CHECK(rows[2].price == 250);
 	MapErrors bad("knowledge.tsv");
-	parseKnowledge("id\tprice\tstart\nlatin\t-5\t\nlatin\t10\t\nlatin\t20\t\ngreek\t1\tgreeks\n", bad);
-	CHECK(bad.all().size() == 3); // a price below 0; latin again (the third row); no homeland greeks
+	const std::vector<KnowledgeRow> classes = parseKnowledge(
+		"id\tprice\tstart\nlatin\t-5\t\nlatin\t10\t\nlatin\t20\t\ngreek\t1\tgreeks slavic\n",
+		bad
+	);
+	CHECK(bad.all().size() == 2); // a price below 0; latin again (the third row)
+	REQUIRE(classes.size() == 2);
+	CHECK(classes[1].startClasses == std::vector<std::string>{"greeks"}); // not a homeland: a class, checked on load
+	CHECK(classes[1].start == std::array{false, false, true});
 }
 
 TEST_CASE("knowledge: a teacher's `teaches ID` line; an unknown knowledge or a bad line is an error") {

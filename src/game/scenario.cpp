@@ -435,7 +435,7 @@ void foldSetup() {
 		case Cmd::Date:
 			s.startDate = std::array<int, 3>{c.date[0], c.date[1], c.date[2]};
 			break;
-		default: // give, wear, spell, quick: giveItems; award, know, quest, gold, food: grantAwards
+		default: // give, wear, spell, quick: giveItems; award, know, forget, quest, gold, food: grantAwards
 			break;
 		}
 	}
@@ -555,6 +555,15 @@ void grantAwards(const PartyTables& tables, Party& party, std::vector<std::strin
 			else
 				for (int m = 0; m < PARTY_SIZE; m++) // every member (plan knowledge-per-person)
 					grant(tables, party, m, c.word);
+		}
+		if (c.cmd == Cmd::Forget) { // plan foraging-knowledge: a party without a herbalist's knowledge
+			if (tables.knowledgeRow(c.word) == nullptr)
+				errors.push_back(
+					std::format("{} line {}: {}: no knowledge '{}' in knowledge.tsv", gRun.path, c.line, c.text, c.word)
+				);
+			else
+				for (Character& m : party.members)
+					std::erase(m.awards, c.word);
 		}
 		if (c.cmd == Cmd::Quest) { // plan village-quests: given
 			if (tables.quest(c.word) == nullptr)

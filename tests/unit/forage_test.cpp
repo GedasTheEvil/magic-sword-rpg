@@ -160,6 +160,28 @@ TEST_CASE("forage pick: into the selected one's grid, else the next one's; a ful
 	CHECK(pickText(party, *item, -1) == "No room for the Chanterelle");
 }
 
+TEST_CASE("forage knowledge (plan foraging-knowledge): no conscious member knows foraging, nothing is picked") {
+	ForageState f;
+	const ItemRow* item = tables().item("chanterelle");
+	const DecorRow* plant = tables().decorRow("plant_chanterelle");
+	f.enter("m", {{item, plant, 0.f, 0.f}});
+	Party party = emptyParty();
+	REQUIRE(canForage(party)); // Rūta, the herbalist
+	CHECK(plantHint(party, *plant) == plant->name + ": Space to pick");
+	std::erase(party.members[1].awards, std::string(FORAGING));
+	CHECK_FALSE(canForage(party));
+	CHECK(plantHint(party, *plant) == plant->name + ": nobody in the party knows how to pick it");
+	CHECK(f.pick(0, tables(), party, 0, {}) == -1);
+	CHECK_FALSE(f.picked(0));
+	CHECK(party.members[0].inventory.items().empty());
+	CHECK(pickText(party, *item, -1) == "Nobody in the party knows how to forage the Chanterelle");
+	party.members[3].awards.emplace_back(FORAGING); // learned from Žieda
+	CHECK(f.pick(0, tables(), party, 0, {}) == 0);
+	party.members[3].health = 0; // unconscious: the party no longer knows it
+	updateHealthConditions(party.members[3]);
+	CHECK_FALSE(canForage(party));
+}
+
 TEST_CASE("forage memory: the spots picked on a map stay picked when the party comes back; other maps are their own") {
 	ForageState f;
 	const ItemRow* item = tables().item("chanterelle");

@@ -818,7 +818,7 @@ void Exploration::updateHints() {
 			p_.scene.standing[p_.scene.plants[i]].hidden = forage.picked(i);
 	const int plant = forage.inReach(cam.body.x, cam.body.z, cam.yawDeg);
 	if (plant >= 0 && plantNear_ < 0)
-		ui::message(forage.spots()[static_cast<size_t>(plant)].plant->name + ": Space to pick");
+		ui::message(plantHint(p_.game.party, *forage.spots()[static_cast<size_t>(plant)].plant));
 	plantNear_ = plant;
 }
 

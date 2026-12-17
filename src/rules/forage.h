@@ -36,8 +36,17 @@ struct ForageSpot {
 // not a reagent with a plant (loadRegion reports it) gives none.
 [[nodiscard]] std::vector<ForageSpot> forageSpots(const RegionText& text, const Tables& tables);
 
-// The message line after a pick by `member` (putInGrids, character.h; -1: nobody had room): "Egle picks Chanterelle",
-// "No room for the Chanterelle".
+// Foraging is a knowledge, not a skill (plan foraging-knowledge, design.md Alchemy): the party picks while a
+// conscious member knows it (knows, knowledge.h); a herbalist knows it from birth, Žieda teaches it.
+constexpr const char* FORAGING = "foraging";
+[[nodiscard]] bool canForage(const Party& party);
+// The message line when a plant comes in reach: "Chanterelle: Space to pick", or "Chanterelle: nobody in the party
+// knows how to pick it" without the knowledge.
+[[nodiscard]] std::string plantHint(const Party& party, const DecorRow& plant);
+
+// The message line after a pick by `member` (putInGrids, character.h; -1: nobody had room, or nobody knows
+// foraging): "Egle picks Chanterelle", "No room for the Chanterelle", "Nobody in the party knows how to forage the
+// Chanterelle".
 [[nodiscard]] std::string pickText(const Party& party, const ItemRow& item, int member);
 
 // The spots of the map the party is on and the ones picked on every map it has been to this session.
@@ -53,8 +62,8 @@ class ForageState {
 	[[nodiscard]] int inReach(float x, float z, float yawDeg) const;
 	// Whether spot i is close enough to pick from (x, z), whichever way the party looks (a click on it).
 	[[nodiscard]] bool reaches(size_t i, float x, float z) const;
-	// Picks spot i into the party (putInGrids): who got it; -1, and the spot stays, when nobody had room or it is
-	// picked.
+	// Picks spot i into the party (putInGrids): who got it; -1, and the spot stays, when nobody knows foraging
+	// (canForage), nobody had room or it is picked.
 	int pick(size_t i, const Tables& tables, Party& party, int selected, ItemCells cells);
 
   private:

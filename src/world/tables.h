@@ -199,16 +199,15 @@ enum class Skill : std::uint8_t {
 	Bodybuilding,
 	Meditation,
 	Learning,
-	Armsmaster,
-	Foraging
+	Armsmaster
 };
-constexpr std::array<const char*, 33> SKILL_NAMES = {
-	"",			"sword",	  "dagger",		"axe",			"spear",		 "mace",
-	"staff",	"bow",		  "sling",		"light_armour", "medium_armour", "heavy_armour",
-	"shield",	"fire",		  "air",		"water",		"earth",		 "spirit",
-	"mind",		"body",		  "light",		"dark",			"alchemy",		 "identify_item",
-	"repair",	"merchant",	  "perception", "disarm_traps", "bodybuilding",	 "meditation",
-	"learning", "armsmaster", "foraging"
+constexpr std::array<const char*, 32> SKILL_NAMES = {
+	"",			"sword",	 "dagger",	   "axe",		   "spear",			"mace",
+	"staff",	"bow",		 "sling",	   "light_armour", "medium_armour", "heavy_armour",
+	"shield",	"fire",		 "air",		   "water",		   "earth",			"spirit",
+	"mind",		"body",		 "light",	   "dark",		   "alchemy",		"identify_item",
+	"repair",	"merchant",	 "perception", "disarm_traps", "bodybuilding",	"meditation",
+	"learning", "armsmaster"
 };
 constexpr int SKILLS = static_cast<int>(SKILL_NAMES.size()); // None too: an array by Skill has its unused slot 0
 // The magic schools are the skills Fire to Dark, in order: a resistance each.
