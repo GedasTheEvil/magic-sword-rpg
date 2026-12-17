@@ -1,0 +1,4 @@
+# Plan inventory-free-look-pointer: a plate armour to drag onto the doll. A script cannot start in free look: press Tab,
+# then I.
+skill 1 heavy_armour normal
+give 1 plate_armour

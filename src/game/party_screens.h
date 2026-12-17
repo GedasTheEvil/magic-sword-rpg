@@ -42,6 +42,9 @@ class CharacterScreen : public Screen {
 	// holds its info box; the wheel scrolls the Awards page.
 	bool handle(const SDL_Event& event, ScreenContext& c) override;
 	void draw(const ScreenContext& c) override;
+	[[nodiscard]] bool needsPointer() const override {
+		return true;
+	} // also in free look (plan inventory-free-look-pointer)
 
   private:
 	void show(CharacterPage page);

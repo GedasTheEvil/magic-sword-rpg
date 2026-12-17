@@ -1,6 +1,6 @@
 # Inventory has no pointer in free look
 
-Status: draft 2026-12-16, size S, needs nothing first.
+Status: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-16, size S, needs nothing first.
 
 ## Repro
 
@@ -37,5 +37,5 @@ No pointer: the mouse stays held (relative mode) and turns nothing useful; the s
 
 ## Play-test
 
-* `bin/game --play tests/play/inventory-free-look-pointer.txt` (free look on), press I: the pointer shows; drag an
+* `bin/game --play tests/play/inventory-free-look-pointer.txt`, press Tab (free look on), then I: the pointer shows; drag an
   item to another cell and onto the doll; close with I: free look turns the view again.

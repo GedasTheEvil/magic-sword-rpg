@@ -45,11 +45,11 @@ bool CharacterScreen::handle(const SDL_Event& event, ScreenContext& c) {
 		awardsScroll_ =
 			awardsPage(layout_, partyTables_, game_.party, member_, awardsScroll_ - static_cast<int>(event.wheel.y))
 				.scroll;
-	else if (!c.freeLook && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && left)
+	else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && left)
 		leftDown(event, c);
 	else if (held_ && event.type == SDL_EVENT_MOUSE_BUTTON_UP && left)
 		leftUp(event, c, *held_);
-	else if (!c.freeLook && !held_ && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && right) {
+	else if (!held_ && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && right) {
 		// A right-click on an item identifies it (plan unidentified-items), then shows its info box while held (plan
 		// right-click-info).
 		const ui::Point p = c.screenPoint(event.button.x, event.button.y);
@@ -106,7 +106,7 @@ void CharacterScreen::leftUp(const SDL_Event& event, const ScreenContext& c, con
 void CharacterScreen::draw(const ScreenContext& c) {
 	CharacterViewFrame frame{&tables_, &partyTables_, &game_.party, member_, page_, held_ ? &*held_ : nullptr};
 	frame.awardsScroll = awardsScroll_;
-	frame.pointer = c.pointer;
+	frame.pointer = c.pointerAt().has_value(); // also in free look: the screen has the pointer
 	frame.pictures = &pictures_;
 	const ui::Point p = c.screenPoint(c.mouse.x, c.mouse.y);
 	frame.x = p.x;

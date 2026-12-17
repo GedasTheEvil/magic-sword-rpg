@@ -1,0 +1,16 @@
+# Plan inventory-free-look-pointer: in free look (Tab) the character screen takes the pointer: a drag of an armour onto
+# the doll wears it, as with the fixed camera.
+skill 1 heavy_armour normal
+give 1 plate_armour
+wait 1
+key Tab
+wait 1
+key I
+wait 1
+expect screen == character
+expect worn 1 == 0
+drag 39 15 75 40
+wait 2
+shot worn
+expect worn 1 == 1
+expect items 1 == 3

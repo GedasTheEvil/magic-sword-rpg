@@ -445,7 +445,7 @@ void Exploration::toggleFreeLook() {
 	Camera& cam = p_.game.cam;
 	cam.freeLook = !cam.freeLook;
 	look_.clear();
-	character_.close(); // the free look has no pointer
+	character_.close(); // Tab closes the open character screen: the view turns again, the pointer is held
 	SDL_SetWindowRelativeMouseMode(p_.window.window, cam.freeLook);
 }
 
