@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Tests for tools/commit.sh; `make check` runs them, a second or two.
+set -u
+tool=$(realpath "$(dirname "$0")/commit.sh")
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+fails=0
+
+fail() {
+	echo "FAIL: $*"
+	fails=$((fails + 1))
+}
+
+# $1: the wanted exit code, then the commit.sh arguments. Output (stdout and stderr) in $out.
+run() {
+	local want=$1 code
+	shift
+	out=$("$tool" "$@" 2>&1)
+	code=$?
+	[ "$code" = "$want" ] || fail "commit.sh $* exited $code, want $want: $out"
+}
+
+git init -q --bare -b main "$work/origin.git"
+repo=$work/repo
+git init -q -b main "$repo"
+cd "$repo" || exit 1
+git config user.email t@t
+git config user.name t
+git remote add origin "$work/origin.git"
+echo one >a.txt
+git add . && git commit -q -m first && git push -q origin main
+export COMMIT_CHECK=true COMMIT_PUSH_CHECK=true
+
+# Tracked changes only by default: a new file stays out; the trailer ends the message.
+echo two >a.txt
+echo draft >new.txt
+run 0 --co-author 'Bot <b@b>' 'second'
+[ "$(git log -1 --format=%B | sed '/^$/d' | tail -1)" = 'Co-Authored-By: Bot <b@b>' ] || fail "trailer: $(git log -1 --format=%B)"
+git ls-files --error-unmatch new.txt >/dev/null 2>&1 && fail "untracked file committed without a path"
+
+# Paths given: new files go in.
+run 0 'third' new.txt
+git ls-files --error-unmatch new.txt >/dev/null 2>&1 || fail "named new file not committed"
+
+# Nothing to commit.
+run 1 'empty'
+
+# A failing check commits nothing.
+echo three >a.txt
+before=$(git rev-parse HEAD)
+COMMIT_CHECK=false run 1 'bad'
+[ "$(git rev-parse HEAD)" = "$before" ] || fail "commit despite a failed check"
+
+# Push with a tag.
+run 0 --push --tag 0.1.0 'fourth'
+[ "$(git -C "$work/origin.git" rev-parse main)" = "$(git rev-parse HEAD)" ] || fail "main not pushed"
+git -C "$work/origin.git" rev-parse -q --verify refs/tags/0.1.0 >/dev/null || fail "tag not pushed"
+
+# A failing tidy-push keeps the commit, pushes nothing.
+echo four >a.txt
+COMMIT_PUSH_CHECK=false run 1 --push 'fifth'
+[ "$(git -C "$work/origin.git" rev-parse main)" != "$(git rev-parse HEAD)" ] || fail "pushed despite a failed tidy-push"
+
+# No push off main, nor from a worktree; neither commits.
+git checkout -q -b task
+echo five >a.txt
+before=$(git rev-parse HEAD)
+run 2 --push 'off main'
+[ "$(git rev-parse HEAD)" = "$before" ] || fail "committed on a refused push"
+git checkout -q -- a.txt
+git worktree add -q "$work/wt" main # main is free: the repo is on task
+cd "$work/wt" || exit 1
+echo six >a.txt
+run 2 --push 'worktree'
+[[ $out == *worktree* ]] || fail "worktree refusal: $out"
+cd "$repo" || exit 1
+
+# Usage errors.
+run 2
+run 2 --bogus msg
+
+if [ "$fails" != 0 ]; then
+	echo "commit_test: $fails failed"
+	exit 1
+fi
+echo "commit_test: OK"

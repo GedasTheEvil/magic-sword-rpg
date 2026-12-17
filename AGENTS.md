@@ -88,7 +88,8 @@ New draft plans can arrive (and get committed) at any time, also in parallel wit
 ignore them, don't stop or change the current task because of them, and don't include them in your own commits.
 
 ## Git
-In this project, commit your changes yourself when a task is done, without asking. Parallel tasks may run in a git
+In this project, commit your changes yourself when a task is done, without asking (`tools/commit.sh`: check, commit,
+trailer, `--push`; [version-control.md](docs/version-control.md)). Parallel tasks may run in a git
 worktree on a short-lived task branch, without asking. Branches, finishing a worktree task (rebase, merge, cleanup):
 read [docs/version-control.md](docs/version-control.md) first.
 Opus and Fable models push `main` to `origin` without asking, from the main folder only: after a commit there, or after

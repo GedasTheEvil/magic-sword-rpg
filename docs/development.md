@@ -74,7 +74,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   in their [group folders](#media-groups): found, and the rules checked; its tests `media_check_test.py`), Blender model scripts (`blender/`), plan bookkeeping (`plan.py`, its tests
   `plan_test.py`, [plans.md](plans.md)), waits (`job.sh`, the wait-loop hook in `hooks/`), the doc-hint hook
   (`hooks/doc_hints.py`: the doc to read before the first change of UI, save code, maps, models), the before-vs-after
-  runs on HEAD in `tmp/baseline` (`baseline.sh`), the unit test shards (`unit_shards.sh`), the docs drift check
+  runs on HEAD in `tmp/baseline` (`baseline.sh`), a commit and push by the rules (`commit.sh`, its tests `commit_test.sh`), the unit test shards (`unit_shards.sh`), the docs drift check
   (`docs_check.py`), the map picture (`map/render.py`, its test `map/render_test.py`), a region's first draft and its terrain
   edits (`map/region_gen.py`, `map/terrain.py`, their tests `map/*_test.py`), the terrain textures
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
@@ -251,7 +251,7 @@ match instead of reading it all.
 * `make check`: builds, rewrites markdown links to plans that moved (`tools/plan.py links`), checks the plans' names
   and Status lines (`plan.py lint`) and runs the plan tool's tests, checks the docs' `#anchor` links and backticked
   code names (`tools/docs_check.py`: a name that is only an example goes in its `ALLOWED` list), tests `tools/job.sh`,
-  `tools/baseline.sh` and the wait-loop hook (`tools/job_test.sh`, `tools/baseline_test.sh`, `tools/hooks/test_no_wait_loops.sh`, `tools/hooks/doc_hints_test.py`), then `format`, the stability check of
+  `tools/baseline.sh`, `tools/commit.sh` and the wait-loop hook (`tools/job_test.sh`, `tools/baseline_test.sh`, `tools/commit_test.sh`, `tools/hooks/test_no_wait_loops.sh`, `tools/hooks/doc_hints_test.py`), then `format`, the stability check of
   `format-check` on the changed files only (`tools/check_format.sh --changed`), then `tidy` and `unit` at the same time
   (output printed after both end, tidy first; a failure of either fails the run). Run it before each commit.
 * `make format` formats the code. Formatting is the tool's job only: never align or wrap by hand, never think about
