@@ -190,3 +190,9 @@ Features:
 
 * `class-homelands`: Classes: homelands and new names
 * `knowledge-per-person`: Knowledge per character, starting knowledge by homeland
+
+## 0.25.1 (2026-12-17)
+
+Bugs:
+
+* `inventory-free-look-pointer`: Inventory has no pointer in free look

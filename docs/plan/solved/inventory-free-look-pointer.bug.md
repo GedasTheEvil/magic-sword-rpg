@@ -1,6 +1,6 @@
 # Inventory has no pointer in free look
 
-Status: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-16, size S, needs nothing first.
+Status: solved 2026-12-17 (play-tested by the user). Was: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-16, size S, needs nothing first.
 
 ## Repro
 
