@@ -73,16 +73,22 @@ void Music::Play(const std::string& filename) {
 
 Ambience::~Ambience() { gMixer->Halt(AMBIENCE_CHANNEL); }
 
-void Ambience::Play(const std::string& filename) {
-	if (filename == playing)
+void Ambience::Play(const std::string& filename, float gain) {
+	const uint64_t now = nowMs();
+	gMixer->Update(now);
+	const float volume = gEffectsVolume * std::clamp(gain, 0.f, 1.f);
+	if (filename == playing) {
+		if (!filename.empty())
+			gMixer->SetVolume(AMBIENCE_CHANNEL, volume);
 		return;
+	}
 	playing = filename;
 	gMixer->Halt(AMBIENCE_CHANNEL);
 	clip.clear();
 	if (filename.empty())
 		return;
 	clip = gMixer->LoadWav(filename.c_str());
-	gMixer->Play(clip, AMBIENCE_CHANNEL, gEffectsVolume, true, AMBIENCE_FADE_MS, nowMs());
+	gMixer->Play(clip, AMBIENCE_CHANNEL, volume, true, AMBIENCE_FADE_MS, now);
 }
 
 void Audio::SetVolumes(int music, int effects) {

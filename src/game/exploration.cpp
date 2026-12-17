@@ -739,6 +739,11 @@ void Exploration::updateWorld(float seconds, int now) {
 		p_.fight.update(ground, fightParty(), world, !turn_.on()); // the monsters' walk phase: no blows
 		p_.villagers.update(ground, partySpot(), world);
 	}
+	{ // plan rain: its loop outdoors while rain falls (not snow), its level by how much
+		const Weather weather = weatherAt(g.time, g.sky);
+		const bool rains = out != nullptr && weather.falling > 0.f && !weather.snow;
+		weatherSound_.Play(rains ? MEDIA_DIR "sounds/weather/rain.wav" : "", weather.falling);
+	}
 	// The whole party down (plan monster-combat): the view fades out, then it wakes at the first village.
 	if (p_.fight.state().partyDown() && g.downFor < 0.f) {
 		g.downFor = 0.f;

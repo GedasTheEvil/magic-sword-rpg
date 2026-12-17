@@ -18,6 +18,7 @@
 #include "screen.h"
 #include "villagers.h"
 #include "world_scene.h"
+#include "../audio/sound.h"
 #include "../rules/game_state.h"
 #include "../rules/turn_mode.h"
 #include "../world/links.h"
@@ -151,6 +152,7 @@ class Exploration {
 	int now_ = 0;
 	float glare_ = 0.f; // the glare shown, eased towards the frame's (plan weather-sunlight)
 	int glareAt_ = 0; // the GameClock time it was last eased at
+	Ambience weatherSound_; // the rain's loop (plan rain)
 };
 
 #endif

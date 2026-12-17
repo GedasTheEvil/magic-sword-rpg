@@ -26,10 +26,13 @@ calculations. Rain falls from an overcast sky; at about 55° N the winter months
   after the scene outdoors (`Exploration::draw`).
 * `--weather rain|snow`, the script's `weather rain|snow`; unit tests (rain only from overcast, snow only in winter,
   the haze); scenarios `rain`, `rain-snow`.
-* Left out: the rain sound. There is no rain sample in `media/` and making one is not cheap; a later draft if wanted.
+* The rain's sound (asked for by the user after the first implementation): `tools/audio/weather.py` synthesizes
+  `media/sounds/weather/rain.wav` (a seamless 10 s stereo loop: hiss, rumble, drops ticking, plinks in puddles); the
+  game loops it on the ambience channel outdoors while rain falls, its level by `Weather::falling`
+  (`Ambience::Play`'s gain, which also steps the mixer's fades); snow is silent; `--no-sound` stays silent.
 
 ## Play-test
 
 * `bin/game --play tests/play/rain.txt` (Laumkiemis, overcast, rain): streaks fall, slanted by the wind; walk round:
-  the rain stays round you; enter a building: none inside.
+  the rain stays round you, and you hear it; enter a building: none inside.
 * `bin/game --play tests/play/rain.snow.txt` (the same in January): snowflakes drift slowly, swinging, instead.

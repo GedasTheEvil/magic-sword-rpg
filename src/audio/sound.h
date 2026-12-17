@@ -52,8 +52,9 @@ class Ambience : AudioUser {
   public:
 	Ambience() = default;
 	~Ambience();
-	// Fades the file in, looped; the one already playing goes on. Empty: silence.
-	void Play(const std::string& filename);
+	// Fades the file in, looped; the one already playing goes on, at `gain` of the effects volume (plan rain: the
+	// rain's level by how much falls). Empty: silence. Also steps the mixer's fades: call it once per update.
+	void Play(const std::string& filename, float gain = 1.f);
 };
 
 // Music and effects volume, 0-100 each (Options > Sound).
