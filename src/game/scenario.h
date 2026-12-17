@@ -37,6 +37,7 @@ struct Setup {
 	std::optional<std::pair<int, int>> size;
 	std::optional<int> startMinute; // time HH:MM (plan time-of-day)
 	std::optional<std::array<int, 3>> startDate; // date DAY MONTH YEAR (plan calendar)
+	std::optional<SkyKind> weather; // weather SKY (plan weather-sunlight)
 };
 
 // Reads and parses the script; false (the errors printed) on a bad one. Run mode starts the virtual clock.

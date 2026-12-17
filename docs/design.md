@@ -699,10 +699,18 @@ shows. Indoors nothing changes but the clock. The party bar shows the sundial ri
 aslant, the style's shadow on the hour, none at night; hh:mm on its edge with calendar; its info box the time told). Lights of the
 night (the party's, windows, fires): a later plan.
 
-Weather (the user, 2026-12-17; plan [weather-sunlight](plan/weather-sunlight.feature.draft.opus.md)): visual only, no
+Weather (the user, 2026-12-17; plan [weather-sunlight](plan/weather-sunlight.feature.md)): visual only, no
 effect on play; the simplest calculations. Looking at the sun fills the view with white glare. Clouds drift and dim the
 sun as they cross it, no cloud shadows. Skies: clear, few clouds, cloudy, and overcast (a full grey sky, common in the
 Baltics, but not the default: a fantasy world wants blue sky most days). Morning mist and rain: separate later plans.
+Built: a sky state per 3 game hours, hashed from the date and hour (clear 35%, few 35%, cloudy 20%, overcast 10%),
+faded into the next over 10 game minutes. Clouds: soft puffs on a flat field over the eye, drifting with one wind per
+day, lit by the day (orange at dusk, dark at night); one over the sun leaves `1 - 0.7 * cover` of its light, shadows
+fading with it, the ambient kept. Overcast: a flat grey sky of the day's light, no sun, moon or stars, 0.3 of the sun,
+the haze greyer and nearer. Glare: a sun-coloured wash over the view, 0 beyond 35° off the view's axis, steep towards
+the sun, weak when it is low, none when a hill, a house or a tree hides it (the depth round its point), under overcast,
+indoors or at night; eased over ~0.3 s. Runs and shots keep a clear sky; `--weather` and a script's `weather` force
+one.
 
 ## Open questions
 

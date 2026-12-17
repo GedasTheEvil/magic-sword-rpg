@@ -127,6 +127,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |
 | `date DAY MONTH YEAR` | Setup. The clock's date (plan calendar; `date 14 9 1251`), its hour kept. Without it day 1, 25 May 1250. |
 | `time HH:MM` | Setup. The clock's start (plan time-of-day; `time 17:30`). Without it a run starts at 14:20, the fixed day's sun (outdoor-lighting's), a play script at 09:00 as the game does. |
+| `weather clear\|few\|cloudy\|overcast` | Setup. The sky all day (plan weather-sunlight; as `--weather`). Without it a run is clear, a play script has the date's hashed weather as the game does. |
 | `character N` | Setup. Character N's screen open at the start (as `--character`). |
 | `size WxH` | Setup. The window's size (default 1280x720). |
 | `face DEG` | Setup or run. The way to look, 0 north, 90 west. |
@@ -190,6 +191,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
 | `day` | the clock's day, 1 a new game's first (plan calendar: a rest over midnight moves it on) |
 | `food` | the party's food (plan calendar) |
+| `sunlight` | the sun's share the weather leaves, 0 to 1 (plan weather-sunlight): 1 clear, down to 0.3 under a cloud over the sun, 0.3 overcast |
 | `turn` | the turn mode's phase (plan turn-mode): 0 off, 1 the party's attack phase, 2 its walk phase, 3 the monsters' attack phase, 4 their walk phase |
 | `viewport_w` | the width of the GL viewport last set, in pixels: a screen that skips `glViewport` keeps the old size after `resize` (plan create-screen-resize) |
 | `viewport_h` | its height |

@@ -8,6 +8,7 @@
 #include "../core/paths.h"
 #include "../rules/character.h"
 #include "../world/calendar.h"
+#include "../world/weather.h"
 #include <optional>
 #include <string>
 #include <vector>
@@ -45,6 +46,7 @@ struct Options {
 	bool play = false;
 	std::optional<int> startMinute; // --time, a script's `time` (plan time-of-day)
 	std::optional<Date> startDate; // a script's `date` (plan calendar)
+	std::optional<SkyKind> weather; // --weather, a script's `weather` (plan weather-sunlight)
 };
 
 bool ParseOptions(int argc, char* argv[], Options& o);

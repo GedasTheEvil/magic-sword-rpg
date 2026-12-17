@@ -15,6 +15,7 @@
 #include "../rules/turn_mode.h"
 #include "../world/calendar.h"
 #include "../world/daylight.h"
+#include "../world/weather.h"
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_mouse.h>
 #include <algorithm>
@@ -850,12 +851,18 @@ std::vector<SceneLight> Exploration::ownLights() const {
 
 void Exploration::draw(int w, int h) {
 	const GameState& g = p_.game;
+	// The weather (plan weather-sunlight): the clouds over the clear day, the day as they leave it.
+	Daylight day = dayAt(dayOfYear(g.time.day()), g.time.minuteOfDay(), static_cast<float>(Z_FAR));
+	const Clouds clouds = cloudsOver(weatherAt(g.time, g.sky), day);
+	const Float3 sunColour = day.sun;
+	dimDay(day, clouds);
+	float glare = 0.f;
 	// A screen takes the window above the party bar: no 3D view behind it (plan full-screen-screens).
 	if (screens_.fullScreen()) {
 		glViewport(0, 0, w, h);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		ui::screenGround(w, h);
-	} else
+	} else {
 		DrawScene(
 			*p_.world,
 			g.cam,
@@ -863,11 +870,27 @@ void Exploration::draw(int w, int h) {
 			p_.scene.flames,
 			p_.fight,
 			p_.villagers,
-			dayAt(dayOfYear(g.time.day()), g.time.minuteOfDay(), static_cast<float>(Z_FAR)),
+			day,
+			clouds,
 			ownLights(),
 			w,
 			h
 		);
+		// The glare: the view turned to a sun in the open, what the clouds leave of it; none indoors or at night.
+		const ViewRay ahead = RayThrough(g.cam, 0.f, 0.f, static_cast<float>(w) / static_cast<float>(h));
+		const float cosine = ahead.dx * day.sunAt[0] + ahead.dy * day.sunAt[1] + ahead.dz * day.sunAt[2];
+		const float off = std::acos(std::clamp(cosine, -1.f, 1.f)) * 180.f / std::numbers::pi_v<float>;
+		glare = glareOf(off, day.sunAt[1]) * glareLeft(clouds);
+		if (indoors() != nullptr)
+			glare = 0.f;
+		else if (glare > 0.f)
+			glare *= SunOpen(g.cam, day.sunAt, w, h);
+	}
+	// Eased in and out over ~0.3 s, the eye adapting.
+	constexpr float GLARE_EASE_SECONDS = 0.1f;
+	const float since = static_cast<float>(std::max(now_ - glareAt_, 0)) / 1000.f;
+	glare_ += (glare - glare_) * (1.f - std::exp(-since / GLARE_EASE_SECONDS));
+	glareAt_ = now_;
 	MinimapView& minimap = p_.scene.minimap;
 	if (const Indoors* in = indoors(); in != nullptr)
 		minimap.follow(in->map, p_.tables, g.cam.body.x, g.cam.body.z, g.cam.body.feet);
@@ -887,6 +910,12 @@ void Exploration::draw(int w, int h) {
 		hud.recovering[static_cast<size_t>(i)] = fight.recovering(i);
 	hud.acted = fight.acted();
 	hud.actedAt = fight.actedAt();
+	hud.glare = screens_.fullScreen() ? 0.f : glare_;
+	{ // the sun's colour, lightened towards white
+		const float top = std::max({sunColour[0], sunColour[1], sunColour[2], 0.01f});
+		hud.glareColour =
+			{0.5f + 0.5f * sunColour[0] / top, 0.5f + 0.5f * sunColour[1] / top, 0.5f + 0.5f * sunColour[2] / top};
+	}
 	hud.fade = g.downFor >= 0.f ? std::min(1.f, g.downFor / DOWN_FADE_SECONDS) : 0.f;
 	hud.crosshair = g.cam.freeLook && !character_.isOpen() && !spellbook_.isOpen();
 	hud.look = look_; // plan classic-mouse-mode

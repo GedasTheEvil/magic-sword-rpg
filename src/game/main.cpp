@@ -43,6 +43,8 @@
 //   --condition N CONDITION  sets a condition (conditions.tsv's id) on character N: its portrait's face; repeatable
 //   --time HH:MM     the clock's start (plan time-of-day; default 09:00, a scenario run or --shot 14:20: the fixed
 //                    day's sun)
+//   --weather SKY    the sky all day: clear, few, cloudy or overcast (plan weather-sunlight; default the hashed weather
+//                    of the date and hour, a scenario run or --shot clear)
 // Keys: W S or the up and down arrows walk, the left and right arrows turn, A D strafe,
 // Shift runs, X jumps, Page Up and Page Down look up and down, End looks ahead, Tab switches the camera mode
 // (free look: the mouse turns the view; fixed: the mouse is a pointer, the right button held shows what is under it), 1
@@ -407,6 +409,10 @@ int main(int argc, char* argv[]) {
 	game.time.setClock(o.startMinute.value_or(!o.shotPath.empty() || Scenario::running() ? FAIR_MINUTE : START_MINUTE));
 	if (o.startDate) // plan calendar: the script's date, the clock's hour kept
 		game.time.passDays(gameDayOf(*o.startDate) - 1);
+	// The sky (plan weather-sunlight): a run and a shot keep a clear one unless told.
+	game.sky = o.weather									? o.weather
+			   : !o.shotPath.empty() || Scenario::running() ? std::optional(SkyKind::Clear)
+															: std::nullopt;
 	for (Character& c : game.party.members) // the start's conditions set in now (plan magic-normal-spells)
 		c.conditionSince.fill(game.time.minutes);
 	auto exploration = std::make_unique<Exploration>(Exploration::Parts{

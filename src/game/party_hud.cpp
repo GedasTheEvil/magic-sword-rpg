@@ -137,6 +137,13 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	const ui::PartyBarLayout layout = ui::partyBar(canvasW);
 
 	ui::beginShapes();
+	if (frame.glare > 0.004f) // the sun's glare washes the view (plan weather-sunlight)
+		ui::fillRect(
+			{0.f, layout.bar.h, canvasW, 100.f - layout.bar.h},
+			frame.glareColour,
+			frame.glareColour,
+			frame.glare
+		);
 	if (frame.fade > 0.f) // the whole party down (plan monster-combat): the view goes black
 		ui::fillRect({0.f, layout.bar.h, canvasW, 100.f - layout.bar.h}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f}, frame.fade);
 	if (frame.crosshair) { // free look: what a click attacks (plan monster-combat)

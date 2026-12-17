@@ -34,6 +34,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Food, "food", "N", true, false},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
 	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false},
+	CommandDef{Cmd::Weather, "weather", "clear|few|cloudy|overcast", true, false},
 	CommandDef{Cmd::Character, "character", "N", true, false},
 	CommandDef{Cmd::Size, "size", "WxH", true, false},
 	CommandDef{Cmd::Face, "face", "DEG", true, true},
@@ -95,6 +96,13 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Clock, "clock", false, false, "the clock's minutes since midnight, 0 to 1440 (plan time-of-day)"},
 	FieldDef{Field::Day, "day", false, false, "the clock's day, 1 a new game's first (plan calendar)"},
 	FieldDef{Field::Food, "food", false, false, "the party's food (plan calendar)"},
+	FieldDef{
+		Field::Sunlight,
+		"sunlight",
+		false,
+		false,
+		"the sun's share the weather leaves, 0 to 1 (plan weather-sunlight; 1 clear, 0.3 overcast)"
+	},
 	FieldDef{
 		Field::Turn,
 		"turn",
@@ -244,6 +252,11 @@ std::string parseSetupArgs(Command& c) {
 			return "DAY MONTH YEAR: 25 5 1250 (the month 1 to 12)";
 		return {};
 	}
+	case Cmd::Weather:
+		if (w.size() != 1 || !oneOf(w[0], {"clear", "few", "cloudy", "overcast"}))
+			return "clear, few, cloudy or overcast";
+		c.word = w[0];
+		return {};
 	case Cmd::At:
 		return w.size() == 2 && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Z in metres";
 	case Cmd::Party:

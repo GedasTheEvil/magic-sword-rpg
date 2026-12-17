@@ -1,6 +1,6 @@
 # Morning mist: low mist in valleys and over water at dawn
 
-Status: draft 2026-12-17, size M, needs first [weather-sunlight](weather-sunlight.feature.draft.opus.md).
+Status: draft 2026-12-17, size M, needs first [weather-sunlight](weather-sunlight.feature.md).
 
 ## Idea
 

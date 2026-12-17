@@ -1,0 +1,10 @@
+# Plan weather-sunlight: overcast: a grey sky, no sun disc, no glare; 0.3 of the sun reaches the ground.
+map pagirys
+weather overcast
+at 252 250.5
+face 145
+look 10
+wait 30
+expect sunlight > 0.29
+expect sunlight < 0.31
+shot overcast

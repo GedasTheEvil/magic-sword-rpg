@@ -244,6 +244,7 @@ void DrawScene(
 	Fight& fight,
 	Villagers& villagers,
 	const Daylight& day,
+	const Clouds& clouds,
 	const std::vector<SceneLight>& lights,
 	int width,
 	int height
@@ -271,7 +272,7 @@ void DrawScene(
 		Lighting::commit();
 		indoors->view->draw();
 	} else if (outdoors != nullptr) {
-		Sky::draw(day, cam.body.x, eye, cam.body.z);
+		Sky::draw(day, clouds, cam.body.x, eye, cam.body.z);
 		lightOutdoors(day, flames, lights);
 		CaptureCasters(standing, fight, villagers, outdoors->view.get(), cam.body);
 		Lighting::commit();
@@ -305,6 +306,32 @@ void DrawScene(
 		Fire::draw(fireOf(f.kind), f.x, f.y, f.z, f.seed);
 	fight.drawSpells(); // plan magic-normal-spells
 	Lighting::end();
+}
+
+float SunOpen(const Camera& cam, const Float3& sunAt, int width, int height) {
+	constexpr float AWAY = 100.f; // the sun's point inside the far clip
+	constexpr int SPREAD = 6, STEP = 3; // a 5x5 grid of samples, STEP pixels apart
+	const Vec4 clip = gProj.top() * (gMv.top() * Vec4{
+													 cam.body.x + sunAt[0] * AWAY,
+													 cam.eye() + sunAt[1] * AWAY,
+													 cam.body.z + sunAt[2] * AWAY,
+													 1.f
+												 });
+	if (clip.w <= 0.f || std::abs(clip.x) > clip.w || std::abs(clip.y) > clip.w)
+		return 1.f;
+	const int cx = static_cast<int>((clip.x / clip.w * 0.5f + 0.5f) * static_cast<float>(width));
+	const int cy = static_cast<int>((clip.y / clip.w * 0.5f + 0.5f) * static_cast<float>(height));
+	const int x0 = std::clamp(cx - SPREAD, 0, width - 1), y0 = std::clamp(cy - SPREAD, 0, height - 1);
+	const int x1 = std::clamp(cx + SPREAD, 0, width - 1), y1 = std::clamp(cy + SPREAD, 0, height - 1);
+	const int w = x1 - x0 + 1, h = y1 - y0 + 1;
+	std::vector<float> depth(static_cast<size_t>(w) * static_cast<size_t>(h));
+	glPixelStorei(GL_PACK_ALIGNMENT, 4);
+	glReadPixels(x0, y0, w, h, GL_DEPTH_COMPONENT, GL_FLOAT, depth.data());
+	int open = 0, all = 0;
+	for (int y = 0; y < h; y += STEP)
+		for (int x = 0; x < w; x += STEP, all++)
+			open += depth[static_cast<size_t>(y) * static_cast<size_t>(w) + static_cast<size_t>(x)] >= 1.f ? 1 : 0;
+	return static_cast<float>(open) / static_cast<float>(all);
 }
 
 // The ray from the eye through the view's point (ndcX, ndcY), each -1 to 1 (plan monster-combat: a click on a monster).

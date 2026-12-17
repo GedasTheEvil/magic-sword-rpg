@@ -20,6 +20,7 @@
 #include "../rules/game_state.h"
 #include "../world/collision.h"
 #include "../world/daylight.h"
+#include "../world/weather.h"
 #include "../world/flames.h"
 #include "../world/indoor.h"
 #include "../world/links.h"
@@ -109,10 +110,15 @@ void DrawScene(
 	Fight& fight,
 	Villagers& villagers,
 	const Daylight& day,
+	const Clouds& clouds,
 	const std::vector<SceneLight>& lights,
 	int width,
 	int height
 );
+// The sun's share in the open (plan weather-sunlight), 0 to 1, right after DrawScene (its matrices and depth): the
+// depth buffer sampled round the sun's point on the screen, a hill, a house or a tree in front hiding it; 1 off the
+// screen.
+float SunOpen(const Camera& cam, const Float3& sunAt, int width, int height);
 // The ray from the eye through the view's point (ndcX, ndcY), each -1 to 1 (plan monster-combat: a click on a monster).
 ViewRay RayThrough(const Camera& cam, float ndcX, float ndcY, float aspect);
 

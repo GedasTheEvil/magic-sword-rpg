@@ -149,6 +149,8 @@ class Exploration {
 	bool enemiesNear_ = false; // a rest refused (plan calendar): set each frame
 	int last_ = 0; // the last update's GameClock time
 	int now_ = 0;
+	float glare_ = 0.f; // the glare shown, eased towards the frame's (plan weather-sunlight)
+	int glareAt_ = 0; // the GameClock time it was last eased at
 };
 
 #endif

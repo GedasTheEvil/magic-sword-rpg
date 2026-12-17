@@ -56,6 +56,8 @@ struct PartyHudFrame {
 	std::array<float, PARTY_SIZE> recovering{};
 	int acted = -1, actedAt = -1;
 	float fade = 0.f;
+	float glare = 0.f; // the sun's glare over the view, 0 to 1 (plan weather-sunlight), in glareColour
+	ui::Color glareColour{1.f, 1.f, 1.f};
 	bool crosshair = false;
 	std::string look; // the right button held on the view: what is there, by the pointer (plan classic-mouse-mode)
 	// The turn mode (plan turn-mode): its banner over the view (empty: off) and the character whose turn waits (its

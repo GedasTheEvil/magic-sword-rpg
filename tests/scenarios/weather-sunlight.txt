@@ -1,0 +1,8 @@
+# Plan weather-sunlight: a run keeps a clear sky, the full sun; looking at the sun washes the view white (the shot).
+map pagirys
+at 252 250.5
+face 145
+look 45
+wait 30
+expect sunlight == 1
+shot glare

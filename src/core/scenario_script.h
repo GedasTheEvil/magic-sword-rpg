@@ -39,6 +39,7 @@ enum class Cmd : std::uint8_t {
 	Food,
 	Time,
 	Date,
+	Weather,
 	Character,
 	Size,
 	// Setup or run.
@@ -100,6 +101,7 @@ enum class Field : std::uint8_t {
 	Clock,
 	Day,
 	Food,
+	Sunlight,
 	Turn,
 	ViewportW,
 	ViewportH,

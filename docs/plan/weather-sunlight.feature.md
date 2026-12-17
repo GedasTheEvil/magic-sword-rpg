@@ -1,6 +1,6 @@
 # Weather and sunlight: sun glare, drifting clouds
 
-Status: draft 2026-12-17, size M, needs nothing first.
+Status: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs nothing first.
 
 ## Idea
 
@@ -47,9 +47,23 @@ ambient and the haze. The sun's shadows (plan realistic-shadows) scale with the 
   and hour give the same weather.
 * design.md: the Weather paragraph (Time) says what was built.
 
+## Done
+
+* `world/weather.*`: `SkyKind`, `weatherAt` (hashed per 3-hour block, 10-minute fade, or forced), `puffsOf` (32 clouds
+  at most on a 8 km field 1 km up, wrapping as they drift), `sunCover`, `sunlightOf`, `cloudsOver`, `dimDay`, `glareOf`,
+  `glareLeft`; unit tests `tests/unit/weather_test.cpp`.
+* `render/sky.*`: the puffs after the sun (a cloud covers it), the sun and moon gone under overcast.
+* `game/exploration.cpp` (`draw`): the weather over the day, the glare eased; `SunOpen` (`world_scene.cpp`) samples the
+  depth round the sun's point; the wash drawn first in the HUD (`PartyHudFrame::glare`).
+* `--weather`, the script's `weather`, `expect sunlight`; scenarios `weather-sunlight`, `weather-sunlight-overcast`.
+* Glare by angle: squared, not cubed (cubed left almost nothing 20° off).
+
 ## Play-test
 
 * `bin/game --play tests/play/weather-sunlight.txt` (Laumkiemis, a clear afternoon): turn to the sun: the view fills
-  white; turn away: it fades. Step behind a house: no glare.
-* Same with `--weather few`: clouds drift; when one crosses the sun, the ground and shadows dim, the glare drops.
-* Same with `--weather overcast`: a grey sky, no sun, soft light, shadows almost gone; no glare.
+  white; turn away: it fades. Walk south-west behind the tavern, look up to the sun: no glare.
+* `bin/game --play tests/play/weather-sunlight.few.txt`: clouds drift; when one crosses the sun, the ground and
+  shadows dim, the glare drops.
+* `bin/game --play tests/play/weather-sunlight.overcast.txt`: a grey sky, no sun, soft light, shadows almost gone; no
+  glare.
+* Any start without `weather` (a plain `bin/game`): the sky changes every 3 game hours, fading over 10 minutes.

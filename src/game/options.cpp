@@ -168,6 +168,12 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 				std::println(stderr, "Invalid --time: {} (HH:MM, 00:00 to 23:59)", value);
 				return false;
 			}
+		} else if (option == "--weather") {
+			o.weather = skyKindNamed(value);
+			if (!o.weather) {
+				std::println(stderr, "Invalid --weather: {} (clear, few, cloudy or overcast)", value);
+				return false;
+			}
 		} else if (option == "--frames")
 			o.shotFrames = std::max(1, std::atoi(value));
 		else if (option == "--size") {
@@ -197,6 +203,7 @@ bool ApplyScript(Options& o) {
 	o.entrance = s.entrance.empty() ? o.entrance : s.entrance;
 	o.character = s.character >= 0 ? s.character : o.character;
 	o.startMinute = s.startMinute ? s.startMinute : o.startMinute;
+	o.weather = s.weather ? s.weather : o.weather;
 	if (s.startDate) {
 		const Date date{(*s.startDate)[0], (*s.startDate)[1], (*s.startDate)[2]};
 		if (!validDate(date)) {

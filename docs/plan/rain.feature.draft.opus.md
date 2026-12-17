@@ -1,6 +1,6 @@
 # Rain and snow: falling rain, snow in winter
 
-Status: draft 2026-12-17, size M, needs first [weather-sunlight](weather-sunlight.feature.draft.opus.md).
+Status: draft 2026-12-17, size M, needs first [weather-sunlight](weather-sunlight.feature.md).
 
 ## Idea
 

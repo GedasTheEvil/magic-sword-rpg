@@ -10,6 +10,9 @@
 #include "../rules/character_screen.h"
 #include "../rules/inventory.h"
 #include "../rules/item.h"
+#include "../world/calendar.h"
+#include "../world/daylight.h"
+#include "../world/weather.h"
 #include "../../external/stb/stb_image_write.h"
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_mouse.h>
@@ -168,6 +171,10 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.game->time.day());
 	case Field::Food:
 		return static_cast<float>(v.game->party.food);
+	case Field::Sunlight: { // plan weather-sunlight
+		const GameTime& t = v.game->time;
+		return cloudsOver(weatherAt(t, v.game->sky), dayAt(dayOfYear(t.day()), t.minuteOfDay(), 1000.f)).sunlight;
+	}
 	case Field::Turn:
 		return static_cast<float>(v.turn);
 	case Field::ViewportW:
@@ -431,6 +438,9 @@ void foldSetup() {
 			break;
 		case Cmd::Time:
 			s.startMinute = c.member;
+			break;
+		case Cmd::Weather:
+			s.weather = skyKindNamed(c.word);
 			break;
 		case Cmd::Date:
 			s.startDate = std::array<int, 3>{c.date[0], c.date[1], c.date[2]};

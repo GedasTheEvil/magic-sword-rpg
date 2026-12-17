@@ -11,6 +11,7 @@
 #include "portrait.h"
 #include "../world/game_time.h"
 #include "../world/movement.h"
+#include "../world/weather.h"
 #include <string>
 
 // The party (its body, src/world/movement.h) and where it looks.
@@ -30,6 +31,7 @@ struct GameState {
 	std::string mapDir; // where the party is (plan map-links: a trip changes it)
 	Camera cam;
 	GameTime time; // the game's clock (plan time-of-day)
+	std::optional<SkyKind> sky; // the sky state forced all day (plan weather-sunlight: --weather, runs and shots clear)
 	HurtFaces hurtFaces; // when each member last lost health: the portraits' hurt face (plan portraits)
 	float downFor = -1.f; // seconds since the whole party went down (plan monster-combat): the fade; -1 up
 	bool waking = false; // the trip to the village after it

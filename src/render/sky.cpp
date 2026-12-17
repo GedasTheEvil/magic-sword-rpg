@@ -7,6 +7,7 @@
 #include <numbers>
 #include <vector>
 #include "../world/daylight.h"
+#include "../world/weather.h"
 #include "gl/batch.h"
 #include "gl/gl_state.h"
 #include "gl/matrix_stack.h"
@@ -107,9 +108,47 @@ void drawStars(Batch& b, const Daylight& day) {
 	b.end();
 }
 
+// The clouds (plan weather-sunlight): each puff a soft disc, opaque in the middle and fading to its rim, squashed
+// upright as it sinks towards the horizon, in the clouds' light.
+void drawClouds(Batch& b, const Clouds& clouds) {
+	constexpr int RIM = 18;
+	constexpr float INNER = 0.55f; // the opaque core's share of the radius
+	for (const Puff& p : clouds.puffs) {
+		if (p.alpha <= 0.f)
+			continue;
+		Float3 u{}, v{};
+		across(p.at, u, v);
+		const float r = RADIUS * std::tan(p.radiusDeg * DEG);
+		const Float3 c = {clouds.light[0] * p.shade, clouds.light[1] * p.shade, clouds.light[2] * p.shade};
+		auto ring = [&](float a, float share, float alpha) {
+			const float cu = std::cos(a) * r * share, sv = std::sin(a) * r * share * p.flatten;
+			b.colour(c[0], c[1], c[2], alpha);
+			b.vertex(
+				p.at[0] * RADIUS + u[0] * cu + v[0] * sv,
+				p.at[1] * RADIUS + u[1] * cu + v[1] * sv,
+				p.at[2] * RADIUS + u[2] * cu + v[2] * sv
+			);
+		};
+		b.begin(Primitive::TriangleFan);
+		b.colour(c[0], c[1], c[2], p.alpha);
+		b.vertex(p.at[0] * RADIUS, p.at[1] * RADIUS, p.at[2] * RADIUS);
+		for (int s = 0; s <= RIM; s++)
+			ring(2.f * std::numbers::pi_v<float> * static_cast<float>(s) / RIM, INNER, p.alpha * 0.85f);
+		b.end();
+		b.begin(Primitive::QuadStrip);
+		for (int s = 0; s <= RIM; s++) {
+			const float a = 2.f * std::numbers::pi_v<float> * static_cast<float>(s) / RIM;
+			ring(a, INNER, p.alpha * 0.85f);
+			ring(a, 1.f, 0.f);
+		}
+		b.end();
+	}
+	b.colour(1.f, 1.f, 1.f, 1.f);
+}
+
 } // namespace
 
-void Sky::draw(const Daylight& day, float x, float y, float z) {
+void Sky::draw(const Daylight& day, const Clouds& clouds, float x, float y, float z) {
 	static Batch dome;
 	dome.style.kind = DefaultShader::Kind::Colour;
 	const GlState saved = GlState::read();
@@ -137,16 +176,33 @@ void Sky::draw(const Daylight& day, float x, float y, float z) {
 	if (day.stars > 0.f)
 		drawStars(dome, day);
 	// The moon: pale in the day sky, bright at night; the sun, warmer as it sinks. Under the horizon the ground hides
-	// them (the dome's lower half is the horizon's colour).
-	if (day.moonAt[1] > -0.03f)
+	// them (the dome's lower half is the horizon's colour); the overcast hides them in its grey.
+	const float open = 1.f - clouds.overcast;
+	if (day.moonAt[1] > -0.03f && open > 0.f)
 		disc(
 			dome,
 			day.moonAt,
 			MOON_RADIUS_DEG,
-			mixed(skyColour(day, day.moonAt[1]), MOON_FACE, 0.3f + 0.7f * day.stars)
+			mixed(skyColour(day, day.moonAt[1]), MOON_FACE, (0.3f + 0.7f * day.stars) * open)
 		);
-	if (day.sunAt[1] > -0.03f)
-		disc(dome, day.sunAt, SUN_RADIUS_DEG, mixed(SUN_LOW, SUN_HIGH, std::clamp(day.sunAt[1] * 4.f, 0.f, 1.f)));
+	if (day.sunAt[1] > -0.03f && open > 0.f)
+		disc(
+			dome,
+			day.sunAt,
+			SUN_RADIUS_DEG,
+			mixed(
+				skyColour(day, day.sunAt[1]),
+				mixed(SUN_LOW, SUN_HIGH, std::clamp(day.sunAt[1] * 4.f, 0.f, 1.f)),
+				open
+			)
+		);
+	if (!clouds.puffs.empty()) {
+		pass.blend = true;
+		pass.blendSrc = GL_SRC_ALPHA;
+		pass.blendDst = GL_ONE_MINUS_SRC_ALPHA;
+		pass.apply();
+		drawClouds(dome, clouds);
+	}
 	gMv.pop();
 	saved.apply();
 }
