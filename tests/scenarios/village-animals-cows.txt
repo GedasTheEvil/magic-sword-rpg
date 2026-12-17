@@ -1,0 +1,7 @@
+# Plan village-animals: the cows grazing on the meadow north of the barns.
+map pagirys
+at 186 241
+face 60
+wait 20
+shot cows
+expect hostile == 0

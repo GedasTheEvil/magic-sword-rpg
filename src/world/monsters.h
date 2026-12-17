@@ -14,10 +14,11 @@
 // The monsters of a region that move (plan monster-combat, design.md Combat, Monster behaviour), GL-free: they wander
 // near their place, notice the party by sight (line of sight over the ground) or a hit, chase it over the walkable
 // grid (water and steep slopes block, the decor's boxes too), bite in reach on their recovery, flee by their nerve,
-// go home after losing the party; bats fly at a height and swoop. Indoors (plan bat-cave) the same over the sectors'
-// floors: walls block sight, and the flyers too, which find their way as the walkers do. The rules of a bite or a blow
-// (rolls, health, experience) are src/rules/combat.h's: the game joins them (main.cpp). tests/unit/monsters_test.cpp
-// checks them.
+// go home after losing the party; bats fly at a height and swoop. Timid ones (plan village-animals: farm animals,
+// birds) never fight: hit, or the party within their shy distance, they flee (a bird takes wing and lands where it lost
+// the party, a farm animal goes home). Indoors (plan bat-cave) the same over the sectors' floors: walls block sight,
+// and the flyers too, which find their way as the walkers do. The rules of a bite or a blow (rolls, health, experience)
+// are src/rules/combat.h's: the game joins them (main.cpp). tests/unit/monsters_test.cpp checks them.
 
 namespace MonsterTuning {
 constexpr float GIVE_UP = 10.f; // seconds a chaser keeps on after losing sight of the party, then goes home
@@ -35,6 +36,8 @@ constexpr float HURT_SECONDS = 0.3f; // the hurt flash after a blow
 constexpr float FLEE_WARY = 0.25f; // a wary one flees below this share of its health...
 constexpr float FLEE_COWARD = 0.5f; // ...a coward below this
 constexpr float FLEE_STEP = 10.f; // metres a fleeing one aims away from the party
+constexpr float BIRD_WALK = 0.12f; // a bird on the ground walks at this share of its (flying) speed
+constexpr float TAKE_WING = 4.f; // metres over the ground a bird flees at (plan village-animals)
 } // namespace MonsterTuning
 
 // The map the monsters live on (plan bat-cave): a region's ground or an indoor map's sectors; none: no monsters.
@@ -78,6 +81,7 @@ struct Monster {
 	float x = 0.f, y = 0.f, z = 0.f; // its feet's middle
 	float yawDeg = 0.f; // the way it looks: 0 north, anticlockwise from above (as the model is drawn, less facing)
 	float homeX = 0.f, homeZ = 0.f;
+	float wander = 0.f; // metres round its place it wanders: its map line's, else its row's (plan village-animals)
 	float radius = 0.5f; // metres: its footprint round its middle (the game sets it from the model)
 	float recovery = 2.f; // seconds between its bites (combat.h's monsterRecovery)
 	int health = 1;
@@ -88,6 +92,7 @@ struct Monster {
 	float timer = 0.f; // seconds left of a pause (idle), the death clip (dead)
 	float goalX = 0.f, goalZ = 0.f; // where it walks: a wander's goal, home
 	float flyHeight = 0.f; // a flyer: its feet over the ground
+	bool aloft = false; // on the wing: a flyer always, a bird while it flees and until it lands (plan village-animals)
 	float hurt = 0.f; // seconds left of the hurt flash
 	float turned =
 		0.f; // seconds left of Turn Undead (plan magic-normal-spells): it flees and bites no one; a hit ends it

@@ -308,7 +308,9 @@ Monsters::Monsters(
 			m.yawDeg = static_cast<float>((p.line * 97 + i * 61) % 360);
 			m.health = row->hp;
 			m.hostile = row->temper == Temper::Hostile;
-			m.flyHeight = row->flies ? FLY_HEIGHT : 0.f;
+			m.wander = p.wander.value_or(row->wander);
+			m.aloft = row->flies && row->temper != Temper::Timid;
+			m.flyHeight = m.aloft ? FLY_HEIGHT : 0.f;
 			m.y = std::min(m.y + m.flyHeight, world.ceilingAt(m.x, m.y, m.z) - row->size);
 			m.y = std::max(m.y, *floor);
 			m.timer = static_cast<float>(rng.range(0, 30)) / 10.f;
@@ -357,10 +359,16 @@ int Monsters::nearestInView(
 }
 
 void Monsters::turnOn(Monster& m) {
-	m.hostile = true;
 	m.lost = 0.f;
-	if (m.state != MonsterState::Dead)
-		m.state = flees(m.row->nerve, m.health, m.row->hp) ? MonsterState::Flee : MonsterState::Chase;
+	if (m.state == MonsterState::Dead)
+		return;
+	if (m.row->temper == Temper::Timid) { // it never fights: it runs (plan village-animals)
+		m.state = MonsterState::Flee;
+		m.path.clear();
+		return;
+	}
+	m.hostile = true;
+	m.state = flees(m.row->nerve, m.health, m.row->hp) ? MonsterState::Flee : MonsterState::Chase;
 }
 
 bool Monsters::hit(const MonsterGround& world, int i, int damage) {
@@ -414,7 +422,7 @@ void Monsters::walk(
 	if (d < 0.01f || speed <= 0.f)
 		return;
 	m.yawDeg = yawToward(m.x, m.z, toX, toZ);
-	if (m.row->flies && world.openSky()) {
+	if (m.aloft && world.openSky()) {
 		const float step = std::min(d, speed * seconds);
 		m.x += dx / d * step;
 		m.z += dz / d * step;
@@ -424,7 +432,7 @@ void Monsters::walk(
 	Body body;
 	body.x = m.x;
 	body.z = m.z;
-	body.feet = m.row->flies ? world.floorAt(m.x, m.y, m.z) : m.y;
+	body.feet = m.aloft ? world.floorAt(m.x, m.y, m.z) : m.y;
 	MoveInput in;
 	in.forward = std::min(1.f, d / std::max(speed * seconds, 0.001f));
 	in.yawDeg = m.yawDeg;
@@ -432,7 +440,7 @@ void Monsters::walk(
 	moveBody(ground, body, in, seconds);
 	m.x = body.x;
 	m.z = body.z;
-	if (!m.row->flies)
+	if (!m.aloft)
 		m.y = body.feet;
 }
 
@@ -455,7 +463,12 @@ void Monsters::think(
 		if (calm)
 			return;
 	}
-	if (calm) {
+	if (calm && row.temper == Temper::Timid) {
+		if (row.shy > 0.f && seen && toParty <= row.shy) {
+			m.state = MonsterState::Flee;
+			m.path.clear();
+		}
+	} else if (calm) {
 		const bool territorial = row.temper == Temper::Territorial && toParty <= row.reach * 2.f;
 		if ((m.hostile && seen) || territorial) {
 			m.state = flees(row.nerve, m.health, row.hp) ? MonsterState::Flee : MonsterState::Chase;
@@ -468,8 +481,8 @@ void Monsters::think(
 	case MonsterState::Chase:
 	case MonsterState::Attack: {
 		m.lost = seen ? 0.f : m.lost + seconds;
-		const bool strayed = !m.hostile && planDistance(m.homeX, m.homeZ, party.x, party.z) >
-											   row.wander + TERRITORY + row.reach * 2.f;
+		const bool strayed = !m.hostile &&
+							 planDistance(m.homeX, m.homeZ, party.x, party.z) > m.wander + TERRITORY + row.reach * 2.f;
 		if (flees(row.nerve, m.health, row.hp))
 			m.state = MonsterState::Flee;
 		else if (m.lost > GIVE_UP || strayed) {
@@ -480,7 +493,20 @@ void Monsters::think(
 		break;
 	}
 	case MonsterState::Flee:
-		if (planDistance(m.x, m.z, party.x, party.z) > row.sight) {
+		if (row.temper == Temper::Timid && !row.flies) {
+			if (planDistance(m.x, m.z, party.x, party.z) > std::max(row.sight, row.shy * 2.f)) {
+				m.state = MonsterState::Home; // a farm animal goes back to its yard
+				m.path.clear();
+			}
+		} else if (row.temper == Temper::Timid) { // a bird lands where it lost the party, on open ground
+			if (planDistance(m.x, m.z, party.x, party.z) > std::max(row.sight, row.shy * 2.f) &&
+				grid.walkable(m.x, m.z)) {
+				m.state = MonsterState::Idle;
+				m.homeX = m.x;
+				m.homeZ = m.z;
+				m.timer = WANDER_PAUSE;
+			}
+		} else if (planDistance(m.x, m.z, party.x, party.z) > row.sight) {
 			m.state = MonsterState::Wander;
 			m.homeX = m.x; // it wanders where it lost the party
 			m.homeZ = m.z;
@@ -489,12 +515,12 @@ void Monsters::think(
 		break;
 	case MonsterState::Idle:
 		m.timer -= seconds;
-		if (m.timer <= 0.f && row.wander > 0.f && row.speed > 0.f) {
+		if (m.timer <= 0.f && m.wander > 0.f && row.speed > 0.f) {
 			for (int tries = 0; tries < 8; tries++) {
 				const float a = static_cast<float>(rng.range(0, 359)) * std::numbers::pi_v<float> / 180.f;
-				const float r = row.wander * static_cast<float>(rng.range(20, 100)) / 100.f;
+				const float r = m.wander * static_cast<float>(rng.range(20, 100)) / 100.f;
 				const float gx = m.homeX + r * std::cos(a), gz = m.homeZ + r * std::sin(a);
-				if ((row.flies && world.openSky()) || (grid.walkable(gx, gz) && grid.straight(m.x, m.z, gx, gz))) {
+				if ((m.aloft && world.openSky()) || (grid.walkable(gx, gz) && grid.straight(m.x, m.z, gx, gz))) {
 					m.goalX = gx;
 					m.goalZ = gz;
 					m.state = MonsterState::Wander;
@@ -537,8 +563,11 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 		m.ready = std::max(0.f, m.ready - seconds);
 		think(world, m, party, seconds, rng, i, events);
 		const MonsterRow& row = *m.row;
-		const bool free = row.flies && world.openSky(); // it flies straight, over everything
-		float aimHeight = FLY_HEIGHT;
+		const bool bird = row.flies && row.temper == Temper::Timid;
+		if (bird) // on the wing while it flees, until it lands
+			m.aloft = m.state == MonsterState::Flee || m.y - ground0 > 0.05f;
+		const bool free = m.aloft && world.openSky(); // it flies straight, over everything
+		float aimHeight = bird ? (m.state == MonsterState::Flee ? TAKE_WING : 0.f) : FLY_HEIGHT;
 		switch (m.state) {
 		case MonsterState::Chase:
 			m.pathAge -= seconds;
@@ -561,15 +590,15 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 				if (!m.path.empty())
 					walk(world, ground, m, m.path.back().x, m.path.back().z, row.speed, seconds);
 			}
-			if (row.flies && distanceTo(party, i) < row.reach * 3.f && m.ready <= 0.f)
+			if (m.aloft && distanceTo(party, i) < row.reach * 3.f && m.ready <= 0.f)
 				aimHeight = party.feet - ground0 + SWOOP_HEIGHT;
 			break;
 		case MonsterState::Attack: {
 			m.yawDeg = yawToward(m.x, m.z, party.x, party.z);
 			const float swoop = party.feet + SWOOP_HEIGHT;
-			if (row.flies && m.ready <= 0.f)
+			if (m.aloft && m.ready <= 0.f)
 				aimHeight = swoop - ground0;
-			const bool down = !row.flies || std::abs(m.y - swoop) < 0.5f;
+			const bool down = !m.aloft || std::abs(m.y - swoop) < 0.5f;
 			if (m.ready <= 0.f && down) {
 				events.push_back({MonsterEvent::Kind::Bite, i});
 				m.ready = m.recovery;
@@ -587,7 +616,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			break;
 		}
 		case MonsterState::Wander: {
-			const float x0 = m.x, z0 = m.z, pace = row.speed * WANDER_PACE;
+			const float x0 = m.x, z0 = m.z, pace = row.speed * (bird && !m.aloft ? BIRD_WALK : WANDER_PACE);
 			walk(world, ground, m, m.goalX, m.goalZ, pace, seconds);
 			if (seconds > 0.f && planDistance(x0, z0, m.x, m.z) < pace * seconds * STUCK_SPEED)
 				m.state = MonsterState::Idle;
@@ -611,19 +640,19 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			break;
 		}
 		world.keepIn(m.x, m.z);
-		if (row.flies) {
+		if (m.aloft) {
 			const float ground1 = world.floorAt(m.x, m.y, m.z);
 			const float height = m.y - ground1;
 			const float step = CLIMB_SPEED * seconds;
 			m.y = ground1 + std::clamp(aimHeight, height - step, height + step);
 			m.y = std::min(m.y, world.ceilingAt(m.x, ground1, m.z) - row.size); // indoors: under the ceiling
-			m.y = std::max(m.y, ground1 + 0.3f);
+			m.y = std::max(m.y, ground1 + (bird ? 0.f : 0.3f)); // a bird lands
 		}
 	}
 	// The living ones keep out of each other and out of the party (circles in plan).
 	for (size_t a = 0; a < all.size(); a++) {
 		Monster& m = all[a];
-		if (!m.alive() || m.row->flies)
+		if (!m.alive() || m.aloft)
 			continue;
 		const float dx = m.x - party.x, dz = m.z - party.z, d = length(dx, dz);
 		const float apart = m.radius + BodyTuning::RADIUS;
@@ -633,7 +662,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 		}
 		for (size_t b = a + 1; b < all.size(); b++) {
 			Monster& o = all[b];
-			if (!o.alive() || o.row->flies)
+			if (!o.alive() || o.aloft)
 				continue;
 			const float ex = o.x - m.x, ez = o.z - m.z, e = length(ex, ez), want = (m.radius + o.radius) * 0.8f;
 			if (e < want && e > 0.001f) {

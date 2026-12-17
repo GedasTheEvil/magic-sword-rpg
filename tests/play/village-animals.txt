@@ -1,0 +1,5 @@
+# Plan village-animals: in the yard among the hens, the dog and the sparrows; the cows graze north-west of the barns
+# (turn west), the goats south of them, the crows on the fields west of the barns.
+map pagirys
+at 224 272
+face 0

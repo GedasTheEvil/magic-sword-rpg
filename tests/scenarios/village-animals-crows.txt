@@ -1,0 +1,11 @@
+# Plan village-animals: the hooded crows on the fields west of the barns; walked at, they take wing and land
+# farther off.
+map pagirys
+at 133 304
+face 270
+wait 10
+shot crows
+walk forward 7
+wait 15
+shot wing
+expect hostile == 0

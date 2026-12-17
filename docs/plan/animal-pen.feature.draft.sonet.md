@@ -1,11 +1,11 @@
 # A fenced field with farm animals
 
-Status: draft 2026-12-17, size S, needs [village-animals](village-animals.feature.draft.opus.md) first.
+Status: draft 2026-12-17, size S, needs [village-animals](village-animals.feature.md) first.
 
 ## Idea
 
 A fenced pasture by Laumkiemis (`content/maps/regions/pagirys/`) with the farm animals of
-[village-animals](village-animals.feature.draft.opus.md) inside it: cows and goats grazing behind a fence, the way a
+[village-animals](village-animals.feature.md) inside it: cows and goats grazing behind a fence, the way a
 farm village keeps them. Part of the village props list ([village-props](village-props.feature.draft.opus.md)).
 
 ## Plan

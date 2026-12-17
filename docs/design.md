@@ -596,6 +596,14 @@ mimic (cursed), mimic jar, ushabti. Their Egyptian names belong to that game: ea
 enters the monster table, and the boss textures become the stronger tiers (MM's three tiers per monster family fit
 the base, giant and boss textures).
 
+**Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, goats, dogs
+and hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; models `farm_animals.py`,
+`birds.py`, clip set `animal`: walk, idle, die, a bird's fly). They never fight and never turn hostile: a hit sends
+the animal and its kind that sees it fleeing (a farm animal then goes home, its `monster` line's `wander R` its home
+area: a yard, a meadow, a pen); within a row's `shy` metres the hens scatter from the party and the birds take wing,
+then land where they lost it, on open ground. Like all that walks outside they can be killed: a little experience, no
+gold, no reaction of the villagers yet (plan reputation). Dogs neither bark nor follow; no animal sounds yet.
+
 Characters (`media/models/characters/`): archeologist, guard, hunter, guide, lector: they do not fit the world, not
 used for NPCs (the user, 2026-12-14). NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).
 Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulets.

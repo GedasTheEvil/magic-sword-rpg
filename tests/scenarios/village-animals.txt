@@ -1,0 +1,11 @@
+# Plan village-animals: the yard's hens, dog and sparrows; the hens scatter and the sparrows take wing from the party,
+# nothing turns hostile (a hit sending one off: tests/unit/monsters_test.cpp). Short: the village draws slowly headless.
+map pagirys
+at 224 272
+face 0
+wait 20
+shot yard
+walk forward 5
+wait 20
+shot scatter
+expect hostile == 0

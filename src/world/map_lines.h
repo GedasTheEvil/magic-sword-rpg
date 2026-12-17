@@ -2,6 +2,7 @@
 #define MAP_LINES_H
 
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -25,6 +26,8 @@ struct PlacedMonster {
 	float radius = 0.f; // spread around (x, z)
 	int line = 0;
 	float y = 0.f; // indoors (plan bat-cave): a height in the room it stands in, where rooms overlap; outdoors unused
+	std::optional<float>
+		wander; // metres round its place each wanders (plan village-animals: a pen, a yard); none: its row's
 };
 
 // The lines of `text` with words in them: blank and comment-only lines left out.

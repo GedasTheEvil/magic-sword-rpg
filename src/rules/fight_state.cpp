@@ -616,7 +616,7 @@ void FightState::castTremor(const FightParty& p, int member, const SpellRow& spe
 	int shaken = 0;
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
 		const Monster& m = monsters_.all[i];
-		if (!m.alive() || m.row->flies || monsters_.distanceTo(party, static_cast<int>(i)) > radius)
+		if (!m.alive() || m.aloft || monsters_.distanceTo(party, static_cast<int>(i)) > radius)
 			continue; // the flyers feel nothing
 		shaken++;
 		sound(FightEvent::Kind::SpellHit);

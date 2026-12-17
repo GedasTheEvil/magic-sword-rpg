@@ -38,6 +38,8 @@ const ClipFiles& clipFiles(ClipSet set) {
 		return FLOATING_CLIPS;
 	case ClipSet::Villager:
 		return VILLAGER_CLIPS;
+	case ClipSet::Animal:
+		return ANIMAL_CLIPS;
 	}
 	return MONSTER_CLIPS;
 }
@@ -78,13 +80,15 @@ class IdSet {
 // --- Monsters ---
 
 constexpr TsvColumn MONSTER_COLUMNS[] = {
-	{"id", true},		 {"name", true},  {"family", true}, {"tier", true},	   {"model", true},
-	{"texture"},		 {"size", true},  {"facing"},		{"clips"},		   {"hp", true},
-	{"armour"},			 {"attack"},	  {"damage", true}, {"speed"},		   {"xp"},
-	{"resist_physical"}, {"resist_fire"}, {"resist_air"},	{"resist_water"},  {"resist_earth"},
-	{"resist_poison"},	 {"resist_body"}, {"resist_mind"},	{"resist_spirit"}, {"resist_light"},
-	{"resist_dark"},	 {"box"},		  {"temper"},		{"nerve"},		   {"sight"},
-	{"reach"},			 {"gold"},		  {"flies"},		{"wander"},		   {"undead"},
+	{"id", true},	   {"name", true},	{"family", true}, {"tier", true},
+	{"model", true},   {"texture"},		{"size", true},	  {"facing"},
+	{"clips"},		   {"hp", true},	{"armour"},		  {"attack"},
+	{"damage", true},  {"speed"},		{"xp"},			  {"resist_physical"},
+	{"resist_fire"},   {"resist_air"},	{"resist_water"}, {"resist_earth"},
+	{"resist_poison"}, {"resist_body"}, {"resist_mind"},  {"resist_spirit"},
+	{"resist_light"},  {"resist_dark"}, {"box"},		  {"temper"},
+	{"nerve"},		   {"sight"},		{"reach"},		  {"gold"},
+	{"flies"},		   {"wander"},		{"undead"},		  {"shy"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -442,6 +446,9 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.flies = r.flag("flies");
 		m.wander = r.number("wander", 0.f, 200.f, 0.f);
 		m.undead = r.flag("undead");
+		m.shy = r.number("shy", 0.f, 50.f, 0.f);
+		if (m.shy > 0.f && m.temper != Temper::Timid)
+			r.error("shy", "only a timid monster shies");
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));
 	}

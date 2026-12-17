@@ -18,8 +18,11 @@ constexpr float HURT_TINT[3] = {1.f, 0.45f, 0.45f};
 
 float degrees(float radians) { return radians * 180.f / std::numbers::pi_v<float>; }
 
-ModelState clipOf(MonsterState s) {
-	switch (s) {
+// A bird on the wing shows its fly clip (plan village-animals); a model without one (a bat) its state's.
+ModelState clipOf(const Monster& m, const ModelInfo& info) {
+	if (m.aloft && m.alive() && info.Clip(ModelState::Fly).present)
+		return ModelState::Fly;
+	switch (m.state) {
 	case MonsterState::Idle:
 		return ModelState::Idle;
 	case MonsterState::Attack:
@@ -267,7 +270,7 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
 		if (state_.gone(i) || s.info == nullptr)
 			continue;
 		const ModelInfo& info = *s.info;
-		info.Enter(s.state, clipOf(m.state), s.playback);
+		info.Enter(s.state, clipOf(m, info), s.playback);
 		if (!frozen_)
 			info.Advance(s.state, s.playback);
 		if ((m.x - eyeX) * aheadX + (m.z - eyeZ) * aheadZ < -BEHIND)

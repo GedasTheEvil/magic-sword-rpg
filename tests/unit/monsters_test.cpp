@@ -305,3 +305,71 @@ TEST_CASE("village-walkers: a villager joins the fight hostile, on the party at 
 	CHECK(bites(w.run(party, 6.f)) >= 1); // it comes and bites
 	CHECK_FALSE(w.monsters.all[0].hostile); // the rat is not its kind
 }
+
+namespace {
+
+MonsterRow animalRow(const char* id, bool flies, float shy) {
+	MonsterRow row = ratRow(id, Temper::Timid);
+	row.family = id;
+	row.flies = flies;
+	row.shy = shy;
+	row.sight = 12.f;
+	row.wander = 4.f;
+	return row;
+}
+
+} // namespace
+
+TEST_CASE("village-animals: a farm animal wanders its home area, a hit sends it off, it never bites and goes home") {
+	World w({animalRow("cow", false, 0.f)}, {{"cow", 60.f, 60.f}});
+	w.region.text.monsters[0].wander = 3.f;
+	w.monsters = Monsters(MonsterGround(w.region), w.tables, w.decor, 1);
+	const PartySpot party = partyAt(60.f, 63.5f);
+	const Monster& m = w.monsters.all[0];
+	CHECK(m.wander == doctest::Approx(3.f)); // its map line's, not its row's 4
+	float farthest = 0.f;
+	for (int s = 0; s < 60; s++) {
+		CHECK(bites(w.run(party, 1.f)) == 0); // the party beside it: left alone, no flight (shy 0)
+		CHECK(m.state != MonsterState::Flee);
+		farthest = std::max(farthest, std::hypot(m.x - m.homeX, m.z - m.homeZ));
+	}
+	CHECK(farthest > 0.5f);
+	CHECK(farthest < 3.f + 0.5f);
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	CHECK(m.state == MonsterState::Flee);
+	CHECK_FALSE(m.hostile);
+	CHECK(bites(w.run(party, 2.f)) == 0);
+	CHECK(w.monsters.distanceTo(party, 0) > 4.f);
+	const PartySpot gone = partyAt(120.f, 120.f);
+	w.run(gone, 30.f);
+	CHECK(m.state != MonsterState::Flee);
+	CHECK(std::hypot(m.x - m.homeX, m.z - m.homeZ) < 3.f + MonsterTuning::HOME_SLACK);
+}
+
+TEST_CASE("village-animals: a bird pecks on the ground, takes wing when the party comes near and lands farther off") {
+	World w({animalRow("crow", true, 6.f)}, {{"crow", 60.f, 60.f}});
+	const Monster& m = w.monsters.all[0];
+	w.run(partyAt(60.f, 80.f), 3.f); // 20 m off: it stays down
+	CHECK_FALSE(m.aloft);
+	CHECK(m.y == doctest::Approx(0.f));
+	const PartySpot party = partyAt(60.f, 65.f); // 5 m: within its shy distance
+	w.run(party, 1.f);
+	CHECK(m.state == MonsterState::Flee);
+	CHECK(m.aloft);
+	CHECK(m.y > 1.f);
+	w.run(party, 20.f);
+	CHECK(m.state != MonsterState::Flee);
+	CHECK_FALSE(m.aloft);
+	CHECK(m.y == doctest::Approx(0.f));
+	CHECK(std::hypot(m.x - party.x, m.z - party.z) > 12.f);
+	CHECK(std::hypot(m.homeX - m.x, m.homeZ - m.z) < 4.5f); // its new home where it landed
+}
+
+TEST_CASE("village-animals: a hit on a timid one scares its kind that sees it, none turns hostile") {
+	World w({animalRow("goat", false, 0.f)}, {{"goat", 60.f, 60.f, 3, 3.f}});
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	for (const Monster& m : w.monsters.all) {
+		CHECK(m.state == MonsterState::Flee);
+		CHECK_FALSE(m.hostile);
+	}
+}

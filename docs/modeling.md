@@ -154,6 +154,8 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `mummy_priest.py` | mummy priest (mummy boss) | a subclass of `mummy.py`'s `Mummy`: own head, props and poses; staff bone keyed per clip; ranged clip `--measure` |
 | `worm.py` | worm, Rerek | surface of revolution, spine posed from a curve, hinged jaws |
 | `cobra.py` | cobra, giant cobra, Apep | tube along a spine chain posed by heading / elevation / roll, ranged clip |
+| `farm_animals.py` | cow, goat, dog (plan village-animals) | one quadruped build per `SPECS` row: three-segment legs (the cannon upright, two-bone IK above it), the body's back and belly lines, the parts' soft ones voxel-remeshed into one smoothed, decimated skin (`organic`: weights from the parts, materials by nearest face), thin parts (ears, horns, hooves, tail) kept as built, one bake (`finish`, `bake_from`) |
+| `birds.py` | hen, hooded crow, sparrow (plan village-animals) | `farm_animals.py`'s organic skin and helpers on a bird: folded wing plates that turn level and flap (fly clip), a teardrop body, a hop for the sparrow |
 | `rat.py` | rat, giant rat | quadruped: one loft over bones, trot with two-bone IK, FK tail on the floor, jump, climb |
 | `crocodile.py` | crocodile, Sobek | `rat.py` style, idle floated at the water surface |
 | `hippo.py` | hippo, Seth | `crocodile.py` style: barrel body, huge hinged jaw (the yawn), ear bones, idle with only eyes, ears and nostrils on top |

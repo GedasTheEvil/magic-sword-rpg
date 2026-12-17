@@ -44,9 +44,10 @@ enum class ClipSet : std::uint8_t {
 	EntombedRanged,
 	Coiled,
 	Floating,
-	Villager
+	Villager,
+	Animal
 };
-constexpr std::array<const char*, 12> CLIP_SET_NAMES = {
+constexpr std::array<const char*, 13> CLIP_SET_NAMES = {
 	"monster",
 	"sand_burrower",
 	"ranged",
@@ -58,7 +59,8 @@ constexpr std::array<const char*, 12> CLIP_SET_NAMES = {
 	"entombed_ranged",
 	"coiled",
 	"floating",
-	"villager"
+	"villager",
+	"animal"
 };
 const ClipFiles& clipFiles(ClipSet set);
 // The folder under media/models/ and media/textures/ a monster's model and texture are in: "villagers" for the
@@ -78,9 +80,10 @@ constexpr int TIERS = 3; // MM's families of three: base, stronger, strongest
 
 // How a monster takes the party (plan monster-combat, design.md Combat): `peaceful` never starts a fight (attacking one
 // turns its kind that sees it), `territorial` attacks once the party comes within its reach, `hostile` rushes the party
-// once it notices it.
-enum class Temper : std::uint8_t { Peaceful, Territorial, Hostile };
-constexpr std::array<const char*, 3> TEMPER_NAMES = {"peaceful", "territorial", "hostile"};
+// once it notices it. `timid` (plan village-animals: the farm animals and the birds) never fights: a hit, or the party
+// within its `shy` metres, makes it flee; it never turns hostile.
+enum class Temper : std::uint8_t { Peaceful, Territorial, Hostile, Timid };
+constexpr std::array<const char*, 4> TEMPER_NAMES = {"peaceful", "territorial", "hostile", "timid"};
 // When it flees: `reckless` never, `wary` below 25 % health, `coward` below 50 %.
 enum class Nerve : std::uint8_t { Reckless, Wary, Coward };
 constexpr std::array<const char*, 3> NERVE_NAMES = {"reckless", "wary", "coward"};
@@ -116,7 +119,8 @@ struct MonsterRow {
 	float sight = 15.f; // metres: it notices the party this near, in sight
 	float reach = 1.5f; // metres from its middle to the party's: its bite reaches; a territorial one's trigger too
 	Dice gold; // what its corpse gives
-	bool flies = false; // bats: fly at a height, swoop to bite
+	bool flies = false; // bats: fly at a height, swoop to bite; a timid one (a bird) walks and takes wing to flee
+	float shy = 0.f; // metres: a timid one flees the party this near, in sight (plan village-animals); 0 never
 	float wander = 0.f; // metres round its place it wanders; 0 stays
 	bool undead = false; // the walking dead (plan magic-normal-spells: Turn Undead)
 	int line = 0;

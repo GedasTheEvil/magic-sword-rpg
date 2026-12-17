@@ -1468,6 +1468,20 @@ monster rat_giant 166 268
 monster rat 186 293 count 2 radius 2
 monster rat_giant 174 292
 
+# Farm animals and birds (plan village-animals; timid: they never fight, flee a hit): cows grazing the meadow north
+# of the barns, goats south of them, hens and a dog about the yard, the other dog by the barns, hooded crows on the
+# fields west, sparrows in the yard (the hens scatter from the party, the birds take wing and land farther off).
+monster cow 174 248 count 3 radius 5 wander 8
+monster goat 186 316 count 3 radius 3 wander 6
+monster hen 221 263 count 4 radius 2 wander 5
+monster hen 241 299 count 3 radius 2 wander 4
+monster dog 233 259 wander 6
+monster dog 182 284 wander 8
+monster crow 148 300 count 3 radius 6 wander 8
+monster crow 140 268 count 2 radius 4 wander 6
+monster sparrow 228 290 count 4 radius 3 wander 4
+monster sparrow 252 272 count 3 radius 2 wander 3
+
 # Forage (plan foraging; reagents.tsv's plants): chanterelles under the pines east of the river and in the north, fly
 # agarics among them; bilberries and lingonberries at the bog's edge; St John's wort and wormwood on the grass by the
 # fields west of the village; linden blossom under the lindens nearest the village. The herb woman's quest (plan

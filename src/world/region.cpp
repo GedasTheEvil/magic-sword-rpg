@@ -66,14 +66,16 @@ void readEdge(const MapLine& line, RegionText& text, MapErrors& errors) {
 }
 
 void readMonster(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "monster ID X Z [count N] [radius METRES]");
+	LineReader r(line, errors, "monster ID X Z [count N] [radius METRES] [wander METRES]");
 	PlacedMonster m{r.word(1), r.number(2, "x"), r.number(3, "z"), 1, 0.f, line.number};
 	m.count = r.optionInteger("count", 1);
 	m.radius = r.optionNumber("radius", 0.f);
+	if (r.has("wander"))
+		m.wander = r.optionNumber("wander", 0.f);
 	if (!r.ok())
 		return;
-	if (m.count < 1 || m.radius < 0.f)
-		errors.add(line.number, "count must be 1 or more, radius 0 or more");
+	if (m.count < 1 || m.radius < 0.f || m.wander.value_or(0.f) < 0.f)
+		errors.add(line.number, "count must be 1 or more, radius and wander 0 or more");
 	else
 		text.monsters.push_back(m);
 }
