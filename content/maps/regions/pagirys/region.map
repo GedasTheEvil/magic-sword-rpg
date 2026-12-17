@@ -1468,11 +1468,9 @@ monster rat_giant 166 268
 monster rat 186 293 count 2 radius 2
 monster rat_giant 174 292
 
-# Farm animals and birds (plan village-animals; timid: they never fight, flee a hit): cows grazing the meadow north
-# of the barns, goats south of them, hens and a dog about the yard, the other dog by the barns, hooded crows on the
+# Farm animals and birds (plan village-animals; timid: they never fight, flee a hit): cows and goats in the pen
+# north of the barns (plan animal-pen, below), hens and a dog about the yard, the other dog by the barns, hooded crows on the
 # fields west, sparrows in the yard (the hens scatter from the party, the birds take wing and land farther off).
-monster cow 174 248 count 3 radius 5 wander 8
-monster goat 186 316 count 3 radius 3 wander 6
 monster hen 221 263 count 4 radius 2 wander 5
 monster hen 241 299 count 3 radius 2 wander 4
 monster dog 233 259 wander 6
@@ -1481,6 +1479,45 @@ monster crow 148 300 count 3 radius 6 wander 8
 monster crow 140 268 count 2 radius 4 wander 6
 monster sparrow 228 290 count 4 radius 3 wander 4
 monster sparrow 252 272 count 3 radius 2 wander 3
+
+# The animal pen (plan animal-pen): a 20 x 14 m pasture on the barns' flat north of them, split-rail fences round it
+# (too high to jump), the gate gap on its east side towards the village; cows and goats graze inside, their home
+# area kept off the fence (wander 3.5 from spots within 3 of the middle).
+decor fence 171 244
+decor fence 171 258
+decor fence 173 244
+decor fence 173 258
+decor fence 175 244
+decor fence 175 258
+decor fence 177 244
+decor fence 177 258
+decor fence 179 244
+decor fence 179 258
+decor fence 181 244
+decor fence 181 258
+decor fence 183 244
+decor fence 183 258
+decor fence 185 244
+decor fence 185 258
+decor fence 187 244
+decor fence 187 258
+decor fence 189 244
+decor fence 189 258
+decor fence 190 245 yaw 90
+decor fence 190 247 yaw 90
+decor fence 190 249 yaw 90
+decor fence 190 253 yaw 90
+decor fence 190 255 yaw 90
+decor fence 190 257 yaw 90
+decor fence 170 245 yaw 90
+decor fence 170 247 yaw 90
+decor fence 170 249 yaw 90
+decor fence 170 251 yaw 90
+decor fence 170 253 yaw 90
+decor fence 170 255 yaw 90
+decor fence 170 257 yaw 90
+monster cow 181 251 count 3 radius 3 wander 3.5
+monster goat 176 250 count 2 radius 2 wander 3.5
 
 # Forage (plan foraging; reagents.tsv's plants): chanterelles under the pines east of the river and in the north, fly
 # agarics among them; bilberries and lingonberries at the bog's edge; St John's wort and wormwood on the grass by the

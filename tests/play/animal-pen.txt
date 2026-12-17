@@ -1,0 +1,4 @@
+# Plan animal-pen: at the pen's gate gap north of the barns, looking in: cows and goats graze inside the fence.
+map pagirys
+at 194 251
+face 90

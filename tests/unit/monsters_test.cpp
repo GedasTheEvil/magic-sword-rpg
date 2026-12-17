@@ -373,3 +373,32 @@ TEST_CASE("village-animals: a hit on a timid one scares its kind that sees it, n
 		CHECK_FALSE(m.hostile);
 	}
 }
+
+TEST_CASE("animal-pen: a cow at the pen's fence wanders and never leaves the pen, the gate gap on the far side") {
+	// A 20 x 14 m pen, x 50 to 70, z 50 to 64: split-rail fences 1.05 m high, a 2 m gap in the east side.
+	World w({animalRow("cow", false, 0.f)}, {});
+	const auto fence = [&](float x, float z, float width, float depth) {
+		w.decor.push_back({CollisionBox{width, depth, 0.f, 0.f, 1.05f}, x, 0.f, z, 0.f});
+	};
+	fence(60.f, 50.f, 20.f, 0.13f);
+	fence(60.f, 64.f, 20.f, 0.13f);
+	fence(50.f, 57.f, 0.13f, 14.f);
+	fence(70.f, 53.f, 0.13f, 6.f); // z 50 to 56
+	fence(70.f, 61.f, 0.13f, 6.f); // z 58 to 64
+	PlacedMonster cow{"cow", 60.f, 52.5f}; // its home 2.5 m off the north fence
+	cow.wander = 3.5f;
+	w.region.text.monsters = {cow};
+	w.monsters = Monsters(MonsterGround(w.region), w.tables, w.decor, 1);
+	const Monster& m = w.monsters.all[0];
+	const PartySpot far = partyAt(110.f, 110.f);
+	float farthest = 0.f;
+	for (int s = 0; s < 300; s++) {
+		w.run(far, 1.f);
+		CHECK(m.x > 50.f);
+		CHECK(m.x < 70.f);
+		CHECK(m.z > 50.f);
+		CHECK(m.z < 64.f);
+		farthest = std::max(farthest, std::hypot(m.x - m.homeX, m.z - m.homeZ));
+	}
+	CHECK(farthest > 1.f); // it did wander
+}

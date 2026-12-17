@@ -6,7 +6,7 @@ Status: draft 2026-12-17, size M, needs nothing first.
 
 Laumkiemis (`content/maps/regions/pagirys/`) has houses, a smithy, a tavern, a granary, a barn, the sweep well and
 fences, but no mill, no place for horses, nothing in bloom and nothing left lying about. These props make it read as
-a working farm village. The fenced animal field is its own draft, [animal-pen](animal-pen.feature.draft.sonet.md),
+a working farm village. The fenced animal field is its own draft, [animal-pen](animal-pen.feature.md),
 as it needs the animals first.
 
 ## Plan
