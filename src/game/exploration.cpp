@@ -72,6 +72,7 @@ Exploration::Exploration(const Parts& parts)
 	  ) {
 	// The screens over the game, the topmost first: a building's screen, a talk or the travel prompt; the rest screen;
 	// the character's screen (plan inventory-screen); the spellbook.
+	p_.links.setSelect([this](int wanted) { select(wanted); }); // who trades (plan village-shops)
 	screens_.add(p_.links);
 	screens_.add(p_.rest);
 	screens_.add(character_);

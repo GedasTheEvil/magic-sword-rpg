@@ -1,6 +1,8 @@
 #ifndef DIALOG_LAYOUT_H
 #define DIALOG_LAYOUT_H
 
+#include <optional>
+#include <utility>
 #include <vector>
 #include "ui_layout.h"
 
@@ -49,6 +51,25 @@ constexpr int TALK_ROW_TILES = 4; // option tiles a row
 // The person (their card) or the option under a canvas point; -1 for none.
 [[nodiscard]] int talkPersonAt(const TalkLayout& layout, float x, float y);
 [[nodiscard]] int talkOptionAt(const TalkLayout& layout, float x, float y);
+
+// A shop's page (plan village-shops, MM's): the building screen's title and band; left the keeper's card (smaller to
+// make room) with the option tiles two to a row under it (Buy, Sell, Identify, Back); right the field across the rest,
+// from the band down to the bottom, for a grid. GL-free.
+[[nodiscard]] TalkLayout shopLayout(int options);
+// A grid of cols x rows cells in a field: a heading line on top, the grid centred under it, its cells square and as
+// large as `widest` columns and the rows allow (the shelf and a character's pack share one cell size). Cells count
+// from the top left, x right and y down (the inventory's).
+struct FieldGrid {
+	Rect heading; // a line of text
+	Rect grid;
+	float cell = 1.f;
+	int cols = 1, rows = 1;
+};
+[[nodiscard]] FieldGrid fieldGrid(const Rect& field, int cols, int rows, int widest);
+// The canvas rect of w x h cells at cell (x, y).
+[[nodiscard]] Rect fieldCells(const FieldGrid& g, int x, int y, int w, int h);
+// The cell under a canvas point; none outside the grid.
+[[nodiscard]] std::optional<std::pair<int, int>> fieldCellAt(const FieldGrid& g, float x, float y);
 
 // The rest screen (plan calendar): on the full screen's canvas, the dialog page (DIALOG_PAGE) with its title and band;
 // left a square of sky (the sundial: the sun's or the moon's place), right the text field (the date, the time, the

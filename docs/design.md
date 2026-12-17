@@ -639,6 +639,31 @@ The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold
 the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every
 bat in the bat cave (200 gold, 500 experience, his bow).
 
+## Trade
+
+Plan [village-shops](plan/village-shops.feature.md) (2026-12-17; the agent's choices, open to change).
+`content/tables/shops.tsv`: a row per shop, its keeper (an npcs.tsv person, one shop each), its stock (`ITEM N...`, no
+restock yet: a later plan with time), the item kinds it buys and identifies (the files of items/), its identify fee and
+its meal price. On the building screen the keeper shows a **Trade** tile after their topics, quests and lessons; it
+opens the shop's page (MM's): the keeper's portrait and the tiles Buy, Sell, Identify (with a fee), Back left; the field
+right holds a grid in the inventory's cells. Buy: the wares on the shelf (16 x 9 cells), one picture per item with its
+count, the pointed one's price and stock in the heading; a click buys one into the selected character's grid
+(identified: the keeper says what it is), refused without the gold, the room or the stock. Sell and Identify: the
+selected character's pack (14 x 9, the doll's items stay on); what the shop does not buy (or cannot identify) is dim; a
+click sells it for its price, or identifies it for the fee. 1 to 4 or a click on a party bar portrait picks who trades.
+Escape goes back to the talk. A keeper with a meal price has a **Buy food (N gold)** tile: a meal for each who eats at
+a rest. The message line says each trade or why not ("Not enough gold: the Sword costs 100", "No room in Egle's pack
+for the Sword", "Tautvydas does not buy the Healing potion").
+
+Prices: a shop asks the item's value and pays 30 % of it (`itemValue`; an unidentified one its base row's value alone,
+halved: [Items](#items)), at least 1 gold. The trader's Merchant skill haggles: its power (the level times the rank's
+factor, normal 1, expert 2, master 3, as Identify item's) up to 30 takes that many percent off the price and adds as
+many to the share; grandmaster the full 30 (buys at 70 %, sells at 60 %: never a profit). The first map's: the smith
+Tautvydas (weapons and armour; buys and identifies melee, ranged and armour for 20 gold), the herb woman Žieda (healing
+potions, antidotes and three herbs; buys and identifies potions and reagents for 10), the tavern keeper Rimgailė (food,
+2 gold a meal). Not yet: repair (items do not break yet), a bed at the tavern, restocking, the worse price without a
+shared tongue (plan [languages](plan/languages.feature.draft.opus.md)).
+
 ## Time
 
 Decided 2026-12-15 (plan [calendar](plan/solved/calendar.feature.md); the clock and the sun: plan

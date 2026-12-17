@@ -1,0 +1,219 @@
+// Shops (plan village-shops): shops.tsv's rows and errors, the cross checks, prices and haggling (the Merchant skill),
+// the shelf, buying (gold, room, the stock), selling (the share, an unidentified item halved, a kind not bought),
+// identifying for a fee and buying food. On the shipped tables.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
+#include "../../src/rules/shops.h"
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace {
+
+const Tables& tables() {
+	static const Tables t = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		std::optional<Tables> loaded = loadTables(TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		return *loaded;
+	}();
+	return t;
+}
+
+const PartyTables& partyTables() {
+	static const PartyTables t = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		std::optional<PartyTables> loaded = loadPartyTables(TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		return *loaded;
+	}();
+	return t;
+}
+
+// The default party, empty grids, no Merchant skill, `gold` in the purse.
+Party party(int gold) {
+	Party p = defaultParty(partyTables());
+	for (Character& c : p.members) {
+		c.inventory = {};
+		c.skills[static_cast<size_t>(Skill::Merchant)] = {};
+	}
+	p.gold = gold;
+	return p;
+}
+
+const ShopRow& smith() { return *shopOf(partyTables(), "tautvydas"); }
+const ItemRow& row(const char* id) { return *tables().item(id); }
+
+const std::string HEAD = "id\tkeeper\tstock\tbuys\tidentify\tmeal\n";
+
+std::vector<std::string> errorsOf(const std::string& line) {
+	MapErrors errors("s");
+	parseShops(HEAD + line + "\n", errors);
+	return errors.all();
+}
+
+} // namespace
+
+TEST_CASE("shops.tsv: a row's stock, kinds, fee and meal; the bad ones say why") {
+	MapErrors errors("s");
+	const std::vector<ShopRow> rows = parseShops(
+		HEAD + "a\tzieda\tdagger 2 sword 1\tmelee armour\t20\t\nb\trimgaile\t\t\t\t3\n",
+		errors
+	);
+	REQUIRE(errors.all().empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].stock == std::vector<std::pair<std::string, int>>{{"dagger", 2}, {"sword", 1}});
+	CHECK(rows[0].buys[static_cast<size_t>(ItemKind::Melee)]);
+	CHECK(rows[0].buys[static_cast<size_t>(ItemKind::Armour)]);
+	CHECK_FALSE(rows[0].buys[static_cast<size_t>(ItemKind::Potion)]);
+	CHECK(rows[0].identify == 20);
+	CHECK(rows[1].meal == 3);
+	CHECK_FALSE(trades(rows[1]));
+	CHECK(trades(rows[0]));
+
+	CHECK(errorsOf("a\tzieda\tdagger\t\t\t").size() == 1); // no count
+	CHECK(errorsOf("a\tzieda\tdagger 0\t\t\t").size() == 1);
+	CHECK(errorsOf("a\tzieda\tdagger 1 dagger 2\t\t\t").size() == 1); // again
+	CHECK(errorsOf("a\tzieda\t\tswords\t\t").size() == 1); // not a kind
+	CHECK(errorsOf("a\tzieda\t\t\t\t\na\tvaidotas\t\t\t\t").size() == 1); // the id again
+}
+
+TEST_CASE("shops: the cross checks: a keeper in npcs.tsv once, the stock's items with a value; the shipped ones pass") {
+	PartyTables t = partyTables();
+	t.shops = {
+		ShopRow{.id = "a", .keeper = "nobody", .stock = {{"no_such_item", 1}, {"granary_key", 1}}},
+		ShopRow{.id = "b", .keeper = "zieda"},
+		ShopRow{.id = "c", .keeper = "zieda"}
+	};
+	std::vector<std::string> found;
+	checkShops(t, tables(), "tables", found);
+	CHECK(found.size() == 4); // the keeper, the item, the key's value, zieda again
+	std::vector<std::string> shipped;
+	checkShops(partyTables(), tables(), "tables", shipped);
+	CHECK(shipped.empty());
+	CHECK(shopOf(partyTables(), "vaidotas") == nullptr);
+}
+
+TEST_CASE("prices: a shop asks the value and pays a share of it; Merchant haggles both, up to its cap") {
+	Character c;
+	CHECK(haggle(c) == 0);
+	CHECK(buyPrice(row("sword"), 0) == 100);
+	CHECK(buyPrice(row("chanterelle"), 0) == 2);
+	CHECK(salePrice(tables(), smith(), Item{"sword"}, 0) == 30);
+	CHECK(salePrice(tables(), smith(), Item{"club"}, 0) == 1); // 5 x 30 %: at least 1 gold
+	c.skills[static_cast<size_t>(Skill::Merchant)] = {4, Rank::Expert}; // 4 x 2
+	CHECK(haggle(c) == 8);
+	CHECK(buyPrice(row("sword"), haggle(c)) == 92);
+	CHECK(salePrice(tables(), smith(), Item{"sword"}, haggle(c)) == 38);
+	c.skills[static_cast<size_t>(Skill::Merchant)] = {1, Rank::Grandmaster};
+	CHECK(haggle(c) == MAX_HAGGLE);
+	CHECK(buyPrice(row("sword"), MAX_HAGGLE) > *salePrice(tables(), smith(), Item{"sword"}, MAX_HAGGLE));
+}
+
+TEST_CASE("prices: an enchanted item sells at its value, unidentified at its base row's sale price halved") {
+	Item ring = foundItem(tables(), "sword", "of_might", 3);
+	const ShopRow& shop = smith();
+	REQUIRE_FALSE(ring.identified);
+	CHECK(salePrice(tables(), shop, ring, 0) == 15); // 100 x 30 % / 2
+	ring.identified = true;
+	CHECK(salePrice(tables(), shop, ring, 0) == itemValue(tables(), ring) * 30 / 100);
+	CHECK(salePrice(tables(), shop, ring, 0) > 30);
+	CHECK_FALSE(salePrice(tables(), shop, Item{"potion_healing"}, 0)); // not the smith's kind
+}
+
+TEST_CASE("the shelf: the wares left in the stock's order, none overlapping, a sold out one gone") {
+	Party p = party(0);
+	const auto cells = [](const ItemRow&) { return ItemCells{2, 3}; };
+	std::vector<Ware> wares = shelf(tables(), smith(), p, cells);
+	REQUIRE(wares.size() == smith().stock.size()); // 16 wares of 2 x 3 on a 16 x 9 shelf: 8 x 3 places
+	CHECK(wares[0].row->id == "dagger");
+	CHECK(wares[0].left == 4);
+	CHECK((wares[1].x == 2 && wares[1].y == 0));
+	CHECK((wares[8].x == 0 && wares[8].y == 3));
+	CHECK(wareAt(wares, 3, 2) == &wares[1]);
+	CHECK(wareAt(wares, 15, 8) == nullptr);
+	p.bought["smith"]["dagger"] = 4;
+	wares = shelf(tables(), smith(), p, cells);
+	CHECK(wares[0].row->id == "hunting_knife");
+}
+
+TEST_CASE("buying: the gold, the selected one's grid, the stock; refused without gold, room or stock") {
+	Party p = party(60);
+	CHECK(buy(smith(), p, 1, row("dagger"), {1, 3}).done);
+	CHECK(p.gold == 35);
+	CHECK(p.members[1].inventory.items().size() == 1);
+	CHECK(stockLeft(p, smith(), "dagger") == 3);
+
+	const Trade poor = buy(smith(), p, 1, row("sword"), {1, 3});
+	CHECK_FALSE(poor.done);
+	CHECK(poor.message == "Not enough gold: the Sword costs 100");
+	CHECK(p.gold == 35);
+
+	p.gold = 1000;
+	CHECK(buy(smith(), p, 1, row("sword"), {1, 3}).done);
+	CHECK(buy(smith(), p, 1, row("sword"), {1, 3}).message == "The Sword is sold out");
+	const ShopRow& herbs = *shopOf(partyTables(), "zieda");
+	REQUIRE(buy(herbs, p, 3, row("potion_antidote"), {}).done);
+	CHECK(p.members[3].inventory.items()[0].item.identified); // a ware is known, unlike one found
+
+	Party full = party(1000);
+	for (int y = 0; y < GRID_HEIGHT; y++)
+		for (int x = 0; x < GRID_WIDTH; x++)
+			REQUIRE(full.members[0].inventory.place(Item{"chanterelle"}, x, y, {}));
+	const Trade noRoom = buy(smith(), full, 0, row("dagger"), {1, 3});
+	CHECK_FALSE(noRoom.done);
+	CHECK(noRoom.message == "No room in " + full.members[0].name + "'s pack for the Dagger");
+	CHECK(full.gold == 1000);
+	CHECK(stockLeft(full, smith(), "dagger") == 4);
+}
+
+TEST_CASE("selling: the item leaves the grid for its price; a kind the shop does not buy stays") {
+	Party p = party(0);
+	Character& c = p.members[2];
+	REQUIRE(c.inventory.place(Item{"sword"}, 0, 0, {1, 3}));
+	REQUIRE(c.inventory.place(Item{"potion_healing"}, 3, 0, {}));
+	const Trade sold = sell(tables(), smith(), p, 2, 0, 2);
+	CHECK(sold.done);
+	CHECK(sold.message == c.name + " sells the Sword for 30 gold");
+	CHECK(p.gold == 30);
+	CHECK(c.inventory.at(0, 0) == nullptr);
+	const Trade refused = sell(tables(), smith(), p, 2, 3, 0);
+	CHECK_FALSE(refused.done);
+	CHECK(refused.message == "Tautvydas does not buy the Healing potion");
+	CHECK(c.inventory.at(3, 0) != nullptr);
+	CHECK(sell(tables(), smith(), p, 2, 9, 9).message.empty()); // nothing there
+}
+
+TEST_CASE("identifying for a fee: the shop's kinds only, the gold, once") {
+	Party p = party(25);
+	Character& c = p.members[0];
+	REQUIRE(c.inventory.place(foundItem(tables(), "sword", "of_might", 3), 0, 0, {1, 3}));
+	REQUIRE(c.inventory.place(foundItem(tables(), "potion_antidote"), 2, 0, {}));
+	const Trade done = identifyFor(tables(), smith(), p, 0, 0, 0);
+	CHECK(done.done);
+	CHECK(p.gold == 5);
+	CHECK(c.inventory.at(0, 0)->item.identified);
+	CHECK(identifyFor(tables(), smith(), p, 0, 0, 0).message.ends_with("is known already"));
+	CHECK(identifyFor(tables(), smith(), p, 0, 2, 0).message == "Tautvydas cannot tell what the Unknown potion is");
+	const ShopRow& herbs = *shopOf(partyTables(), "zieda");
+	CHECK(identifyFor(tables(), herbs, p, 0, 2, 0).message == "Not enough gold: identifying costs 10");
+	p.gold = 10;
+	CHECK(identifyFor(tables(), herbs, p, 0, 2, 0).done);
+	CHECK(p.gold == 0);
+}
+
+TEST_CASE("food at the tavern: a meal for each who eats at a rest, for the purse") {
+	const ShopRow& tavern = *shopOf(partyTables(), "rimgaile");
+	Party p = party(10);
+	const int food = p.food;
+	CHECK(foodTitle(tavern, p) == "Buy food (8 gold)");
+	const Trade bought = buyFood(tavern, p);
+	CHECK(bought.done);
+	CHECK(bought.message == "Bought 4 meals for 8 gold");
+	CHECK(p.food == food + 4);
+	CHECK(p.gold == 2);
+	CHECK_FALSE(buyFood(tavern, p).done);
+	CHECK(p.food == food + 4);
+}

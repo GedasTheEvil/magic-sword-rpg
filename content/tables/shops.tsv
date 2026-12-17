@@ -1,0 +1,9 @@
+# Shops (plan village-shops, design.md Trade): a person's trade. keeper: the npcs.tsv row whose talk shows the Trade
+# tile (the wares, selling, identifying) and the Buy food tile; a keeper keeps one shop. stock: `ITEM N [ITEM N]...`,
+# what it sells and how many (no restock yet), shown on its shelf in this order. buys: the item kinds it buys and
+# identifies, the files of items/ (`melee ranged armour`). identify: gold an item to identify (empty: it does not).
+# meal: gold a meal (empty: no food); Buy food buys a meal for each who eats at a rest. Prices: src/rules/shops.h.
+id	keeper	stock	buys	identify	meal
+smith	tautvydas	dagger 4 hunting_knife 3 spear 3 axe 2 mace 2 sword 1 staff 2 club 3 sling 2 bow 1 leather_armour 2 iron_helm 1 round_shield 2 leather_boots 2 leather_belt 3	melee ranged armour	20
+herb_woman	zieda	potion_healing 6 potion_antidote 4 st_johns_wort 5 wormwood 5 linden_blossom 5	potions reagents	10
+tavern	rimgaile				2

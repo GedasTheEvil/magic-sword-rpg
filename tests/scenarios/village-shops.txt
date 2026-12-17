@@ -1,0 +1,41 @@
+# Plan village-shops: the smith's Trade tile opens his shop: Buy (a dagger for the selected one: the gold drops, the
+# grid gains it), Sell (an item of the pack for its share), Identify, Back; Escape back to the talk.
+map pagirys
+at 251.12 290.10
+face 252
+gold 100
+wait 5
+key F
+wait 2
+expect screen == building
+expect npc == tautvydas
+shot smith
+click 72.8 68.5
+wait 2
+expect topic == buy
+shot shelf
+click 46.1 29.8
+wait 2
+expect gold == 75
+shot bought
+click 31.4 59.5
+wait 2
+expect topic == sell
+shot pack
+click 48.8 29.8
+wait 2
+expect gold > 75
+expect items 1 == 3
+shot sold
+key 2
+wait 2
+expect selected == 2
+shot pack2
+click 15.7 68.5
+wait 2
+expect topic == identify
+shot identify
+key Escape
+wait 2
+expect topic == none
+expect screen == building

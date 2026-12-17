@@ -2,6 +2,7 @@
 
 #include "character.h"
 #include "quests.h"
+#include "shops.h"
 #include "../core/utf8.h"
 #include "../world/tsv.h"
 #include <algorithm>
@@ -652,6 +653,7 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	load("awards.tsv", [&](std::string_view t, MapErrors& e) { tables.awards = parseAwards(t, e); });
 	load("knowledge.tsv", [&](std::string_view t, MapErrors& e) { tables.knowledge = parseKnowledge(t, e); });
 	load("quests.tsv", [&](std::string_view t, MapErrors& e) { tables.quests = parseQuests(t, e); }); // village-quests
+	load("shops.tsv", [&](std::string_view t, MapErrors& e) { tables.shops = parseShops(t, e); }); // village-shops
 	if (errors.size() != before)
 		return std::nullopt;
 	for (CreationChoice& choice : tables.defaultParty) // the sex is the portrait's

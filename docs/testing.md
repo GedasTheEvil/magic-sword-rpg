@@ -185,7 +185,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `quests` | the quests given and not done (plan village-quests) |
 | `quests_done` | the quests done |
 | `npc` | text: the person talked to (npcs.tsv's id; plans village-npcs, village-walkers), `none` |
-| `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting |
+| `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting; a shop's page (plan village-shops): `buy`, `sell` or `identify` |
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
 | `day` | the clock's day, 1 a new game's first (plan calendar: a rest over midnight moves it on) |
 | `food` | the party's food (plan calendar) |

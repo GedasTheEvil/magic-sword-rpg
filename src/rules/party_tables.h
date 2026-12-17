@@ -197,6 +197,18 @@ struct QuestRow {
 	int line = 0;
 };
 
+// A shop (plan village-shops, design.md Trade): shops.tsv's row. Its keeper (an npcs.tsv row) shows a Trade tile (its
+// wares, buying, identifying) and a Buy food tile (a meal price) beside their topics (src/rules/shops.h).
+struct ShopRow {
+	std::string id;
+	std::string keeper; // an npcs.tsv row
+	std::vector<std::pair<std::string, int>> stock; // each item id it sells and how many (no restock yet)
+	std::array<bool, ITEM_KINDS> buys{}; // by ItemKind: the kinds it buys and identifies
+	int identify = 0; // gold an item to identify; 0: it does not
+	int meal = 0; // gold a meal (the tavern); 0: it sells no food
+	int line = 0;
+};
+
 constexpr size_t NAME_LETTERS =
 	14; // a name's letters (code points): it fits the party bar's info box and the screen's card
 
@@ -227,6 +239,7 @@ struct PartyTables {
 	std::vector<AwardRow> awards; // awards.tsv's order
 	std::vector<KnowledgeRow> knowledge; // knowledge.tsv's order
 	std::vector<QuestRow> quests; // quests.tsv's order (plan village-quests)
+	std::vector<ShopRow> shops; // shops.tsv's order (plan village-shops)
 
 	[[nodiscard]] const ClassRow* classRow(std::string_view id) const;
 	// The tier 1 row a class row promotes from (itself at tier 1).

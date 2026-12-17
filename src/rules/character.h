@@ -89,6 +89,9 @@ struct Party {
 	int gold = 0; // the purse, one for the party (a new one: START_GOLD)
 	int food = START_FOOD; // meals, one store for the party (plan calendar): a rest eats them
 	std::map<std::string, QuestProgress> quests; // by quests.tsv id: the ones given or with a goal met
+	// What the party bought from each shop (plan village-shops): by shops.tsv id, then item id, how many; the stock
+	// less this is what is left (no restock yet). Saved once saves exist (a new tag).
+	std::map<std::string, std::map<std::string, int>> bought;
 	std::vector<Buff> buffs; // the whole party's (plan magic-normal-spells): light, far sight, feather fall, see life
 };
 

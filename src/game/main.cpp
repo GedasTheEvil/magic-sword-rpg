@@ -85,6 +85,7 @@
 #include "../rules/combat.h"
 #include "../rules/knowledge.h"
 #include "../rules/quests.h"
+#include "../rules/shops.h"
 #include "../world/calendar.h"
 #include "../rules/party_create.h"
 #include "../rules/portrait.h"
@@ -268,6 +269,7 @@ int main(int argc, char* argv[]) {
 	if (partyTables) {
 		checkTeachers(*partyTables, talk, TALK_DIR, errors); // plan knowledge
 		checkQuests(*partyTables, tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
+		checkShops(*partyTables, tables, TABLES_DIR, errors); // plan village-shops
 	}
 	if (!errors.empty() || !partyTables)
 		return printErrors(errors);

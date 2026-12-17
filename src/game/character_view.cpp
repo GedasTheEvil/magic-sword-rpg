@@ -17,16 +17,6 @@ const ui::Color WHITE = {1.f, 1.f, 1.f};
 
 } // namespace
 
-int CharacterView::picture(const ItemRow& item) {
-	auto [it, added] = pictures_.try_emplace(item.id);
-	if (added) {
-		const std::string path = Paths::find(MEDIA_DIR "textures/inventory", item.picture + ".png");
-		if (it->second.LoadPNG(path.c_str(), TexFilter::Flat) != 0)
-			it->second.ClampToEdge();
-	}
-	return static_cast<int>(it->second.ID());
-}
-
 int CharacterView::dollTexture(int portrait, DollPart part) {
 	if (part == DollPart::Item) { // the room
 		if (!roomLoaded_) {
@@ -44,23 +34,6 @@ int CharacterView::dollTexture(int portrait, DollPart part) {
 			it->second.ClampToEdge();
 	}
 	return static_cast<int>(it->second.ID());
-}
-
-void CharacterView::itemPicture(const ItemRow& item, const Rect& r, float alpha) {
-	if (const int id = picture(item); id != 0)
-		ui::texturedRect(r, id, WHITE, 0, 0, 1, 1, alpha);
-	else
-		ui::field(r, alpha);
-}
-
-void CharacterView::unknownMark(const Rect& r) {
-	const float side = 2.2f;
-	const Rect mark = {r.x + r.w - side - 0.2f, r.y + r.h - side - 0.2f, side, side};
-	ui::fillRect(mark, ui::LINEN, ui::LINEN_SHADE, 1.f); // light on every skin: a mark must catch the eye
-	ui::strokeRect(mark, ui::WOOD_LIGHT, 1.f, 1.f);
-	ui::beginText();
-	ui::textCenteredIn(small_, mark, "?", ui::ORNAMENT_RED, 1.f);
-	ui::beginShapes();
 }
 
 void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY) {
@@ -94,7 +67,7 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY) {
 			const float left = frame.x - (static_cast<float>(frame.held->grabX) + 0.5f) * cell;
 			const float top = frame.y + (static_cast<float>(frame.held->grabY) + 0.5f) * cell;
 			ui::beginShapes();
-			itemPicture(*item, {left, top - h, w, h});
+			icons_.draw(*item, {left, top - h, w, h});
 		}
 	ui::endScreen();
 }
@@ -121,14 +94,14 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 		const ItemRow* item = tables.item(on.id);
 		if (item == nullptr)
 			continue;
-		const int id = picture(*item);
+		const int id = icons_.texture(*item);
 		if (id == 0) {
 			ui::field(l.rect, 1.f);
 			continue;
 		}
 		ui::texturedRect(l.rect, id, l.position == hovered ? ui::Color{1.25f, 1.2f, 1.05f} : WHITE);
 		if (!on.identified)
-			unknownMark(l.rect);
+			ItemIcons::unknownMark(l.rect, small_);
 	}
 	// While an item is dragged over the doll, its frame says whether it would be put on (or swapped in for what is in
 	// the way, or a potion drunk; plan inventory-ux): green, else red.
@@ -202,11 +175,11 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 		if (hovered)
 			ui::hoverFill(r);
 		if (const ItemRow* item = tables.item(p.item.id))
-			itemPicture(*item, r);
+			icons_.draw(*item, r);
 		if (hovered && setts) // a light rim on the stones
 			ui::strokeRect(r, ui::palette().ink, 0.6f, 1.5f);
 		if (!p.item.identified)
-			unknownMark(r);
+			ItemIcons::unknownMark(r, small_);
 	}
 	ui::strokeRect(g, ui::WOOD, 1.f, 1.5f);
 }

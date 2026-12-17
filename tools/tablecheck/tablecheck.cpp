@@ -10,6 +10,7 @@
 #include "../../src/rules/character.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/rules/quests.h"
+#include "../../src/rules/shops.h"
 #include "../../src/world/indoor.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
@@ -31,6 +32,7 @@ int main() {
 			Party party = defaultParty(*partyTables);
 			giveStartingItems(*tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
 			checkQuests(*partyTables, *tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
+			checkShops(*partyTables, *tables, TABLES_DIR, errors); // plan village-shops
 		}
 		for (const std::string& map : Paths::mapDirs(CONTENT_DIR "maps"))
 			if (std::filesystem::exists(map + "/indoor.map"))

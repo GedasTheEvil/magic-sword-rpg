@@ -1,6 +1,6 @@
 # Magic guilds: membership per character
 
-Status: draft 2026-12-17, size M, needs first: [village-shops](village-shops.feature.draft.opus.md).
+Status: draft 2026-12-17, size M, needs first: [village-shops](village-shops.feature.md).
 
 ## Idea
 

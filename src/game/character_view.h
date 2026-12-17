@@ -8,6 +8,7 @@
 // drags. Its layout, layers, hit tests and drops are GL-free (src/rules/character_screen.h); this draws them with the
 // ui parts (ui_draw.h).
 
+#include "item_icons.h"
 #include "../render/font.h"
 #include "../render/textures.h"
 #include "../rules/character_screen.h"
@@ -38,14 +39,12 @@ class CharacterView {
   private:
 	Font title_, heading_, body_, small_;
 	int fontGeneration_ = -1;
-	// The item pictures, by item id, loaded at their first use.
-	std::map<std::string, Texture> pictures_;
+	ItemIcons icons_; // the item pictures
 	// The doll's room, and the figure and fist of each portrait, loaded at their first use.
 	Texture room_;
 	bool roomLoaded_ = false;
 	std::map<std::pair<int, DollPart>, Texture> figures_;
 
-	[[nodiscard]] int picture(const ItemRow& item);
 	[[nodiscard]] int dollTexture(int portrait, DollPart part);
 	void doll(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	void buttons(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
@@ -58,9 +57,6 @@ class CharacterView {
 	void awards(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	// A page's header: the title left, "Skill points: N" right (N green above 0; none for -1).
 	void pageHeader(const ui::Rect& header, const std::string& title, int skillPoints);
-	void itemPicture(const ItemRow& item, const ui::Rect& r, float alpha = 1.f);
-	// The "?" in the top right corner of an unidentified item (plan unidentified-items).
-	void unknownMark(const ui::Rect& r);
 	void pointedInfo(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 };
 

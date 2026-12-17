@@ -1,0 +1,8 @@
+# Plan village-shops: at the smithy's door with 300 gold; Darius carries an unknown enchanted sword (Identify) and
+# Rūta bilberries (the herb woman buys them). The herb woman's and the tavern's doors are near.
+map pagirys
+at 251.12 290.10
+face 252
+gold 300
+give 1 sword+of_might=3
+give 2 bilberry

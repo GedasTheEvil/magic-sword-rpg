@@ -311,6 +311,39 @@ TEST_CASE("village-npcs: the building screen and the talk box keep their parts a
 	}
 }
 
+TEST_CASE("village-shops: the shop page keeps its parts apart; the shelf and a pack share a cell size in the field") {
+	for (int options = 1; options <= 5; options++) {
+		CAPTURE(options);
+		const ui::TalkLayout l = ui::shopLayout(options);
+		REQUIRE(l.people.size() == 1);
+		std::vector<ui::Rect> parts = {l.title, l.band, l.text, l.people[0].face, l.people[0].label};
+		parts.insert(parts.end(), l.options.begin(), l.options.end());
+		for (size_t a = 0; a < parts.size(); a++) {
+			CHECK(parts[a].within(l.page));
+			for (size_t b = a + 1; b < parts.size(); b++)
+				CHECK_FALSE(parts[a].overlaps(parts[b]));
+		}
+		CHECK(l.people[0].face.w > 15.f);
+		for (size_t i = 0; i < l.options.size(); i++)
+			CHECK(ui::talkOptionAt(l, l.options[i].cx(), l.options[i].cy()) == static_cast<int>(i));
+	}
+	const ui::TalkLayout l = ui::shopLayout(4);
+	const ui::FieldGrid shelf = ui::fieldGrid(l.text, 16, 9, 16), pack = ui::fieldGrid(l.text, 14, 9, 16);
+	CHECK(shelf.cell == doctest::Approx(pack.cell));
+	CHECK(shelf.cell > 4.5f); // about the character screen's cells
+	for (const ui::FieldGrid& g : {shelf, pack}) {
+		CHECK(g.grid.within(l.text));
+		CHECK(g.heading.within(l.text));
+		CHECK_FALSE(g.grid.overlaps(g.heading));
+		const ui::Rect corner = ui::fieldCells(g, g.cols - 1, g.rows - 1, 1, 1); // the bottom right cell
+		CHECK(ui::fieldCellAt(g, corner.cx(), corner.cy()) == std::pair{g.cols - 1, g.rows - 1});
+		const ui::Rect first = ui::fieldCells(g, 0, 0, 2, 3); // a 2 x 3 item at the top left
+		CHECK(first.y + first.h == doctest::Approx(g.grid.y + g.grid.h));
+		CHECK(ui::fieldCellAt(g, first.x + 0.1f, first.y + 0.1f) == std::pair{0, 2});
+		CHECK_FALSE(ui::fieldCellAt(g, g.heading.cx(), g.heading.cy()));
+	}
+}
+
 TEST_CASE("links: every door, exit and edge of the shipped maps leads to walkable ground") {
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);

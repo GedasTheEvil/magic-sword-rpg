@@ -131,6 +131,63 @@ TalkLayout buildingLayout(int people, int options) {
 	return l;
 }
 
+TalkLayout shopLayout(int options) {
+	TalkLayout l;
+	l.page = {0.f, SCREEN_BOTTOM, CANVAS_W, CANVAS_H - SCREEN_BOTTOM};
+	const float m = SCREEN_MARGIN, bottom = SCREEN_BOTTOM;
+	l.title = {m, CANVAS_H - m - TITLE_H, CANVAS_W - 2 * m, TITLE_H};
+	l.band = {m, l.title.y - 1.f - BAND_H, CANVAS_W - 2 * m, BAND_H};
+	const float top = l.band.y - GAP;
+	const float columnW = 2 * CARD_FACE + CARD_GAP;
+	const int rows = (options + 1) / 2;
+	const float tileW = (columnW - DIALOG_TILE_GAP) / 2;
+	const float tilesH = rows > 0 ? static_cast<float>(rows) * (DIALOG_TILE_H + DIALOG_TILE_GAP) - DIALOG_TILE_GAP
+								  : 0.f;
+	const float face = std::min(CARD_FACE, top - bottom - tilesH - GAP - CARD_LABEL_H);
+	const float x = m + (columnW - face) / 2;
+	l.people.push_back({{x, top - face, face, face}, {x, top - face - CARD_LABEL_H, face, CARD_LABEL_H}});
+	for (int i = 0; i < options; i++) {
+		const int r = i / 2; // two a row
+		const auto row = static_cast<float>(r), col = static_cast<float>(i % 2);
+		l.options.push_back(
+			{m + col * (tileW + DIALOG_TILE_GAP),
+			 bottom + tilesH - DIALOG_TILE_H - row * (DIALOG_TILE_H + DIALOG_TILE_GAP),
+			 tileW,
+			 DIALOG_TILE_H}
+		);
+	}
+	const float fx = m + columnW + 2 * GAP;
+	l.text = {fx, bottom, CANVAS_W - m - fx, top - bottom};
+	return l;
+}
+
+FieldGrid fieldGrid(const Rect& field, int cols, int rows, int widest) {
+	constexpr float PAD = 1.5f, HEADING_H = 6.f;
+	FieldGrid g;
+	g.cols = cols;
+	g.rows = rows;
+	g.heading = {field.x + PAD, field.y + field.h - PAD - HEADING_H, field.w - 2 * PAD, HEADING_H};
+	const float h = g.heading.y - field.y - 2 * PAD;
+	g.cell = std::min((field.w - 2 * PAD) / static_cast<float>(std::max(widest, cols)), h / static_cast<float>(rows));
+	const float w = g.cell * static_cast<float>(cols), gh = g.cell * static_cast<float>(rows);
+	g.grid = {field.cx() - w / 2, g.heading.y - PAD - gh, w, gh};
+	return g;
+}
+
+Rect fieldCells(const FieldGrid& g, int x, int y, int w, int h) {
+	const auto fx = static_cast<float>(x), fy = static_cast<float>(y);
+	const auto fw = static_cast<float>(w), fh = static_cast<float>(h);
+	return {g.grid.x + fx * g.cell, g.grid.y + g.grid.h - (fy + fh) * g.cell, fw * g.cell, fh * g.cell};
+}
+
+std::optional<std::pair<int, int>> fieldCellAt(const FieldGrid& g, float x, float y) {
+	if (!g.grid.contains(x, y))
+		return std::nullopt;
+	const int cx = std::min(static_cast<int>((x - g.grid.x) / g.cell), g.cols - 1);
+	const int cy = std::min(static_cast<int>((g.grid.y + g.grid.h - y) / g.cell), g.rows - 1);
+	return std::pair{cx, cy};
+}
+
 TalkLayout talkBoxLayout(int options) {
 	TalkLayout l;
 	l.page = DIALOG_PAGE;

@@ -1,0 +1,95 @@
+#ifndef SHOPS_H
+#define SHOPS_H
+
+#include "character.h"
+#include "inventory.h"
+#include "party_tables.h"
+#include "../world/map_lines.h"
+#include "../world/tables.h"
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+// Shops (plan village-shops, design.md Trade): shops.tsv's rows (ShopRow, party_tables.h), what the party bought
+// (Party::bought). A shop's keeper shows a Trade tile (its wares on the shelf: a click buys one into the selected
+// character's grid; that character's grid: a click sells an item, or has it identified for a fee) and, with a meal
+// price, a Buy food tile (a meal for each who eats at a rest). Prices by the item's value, haggled by the selected
+// character's Merchant skill. GL-free; tests/unit/shops_test.cpp.
+
+// The shelf the wares lie on: a grid of the inventory's cells (MM's shop shelves), one picture per item for sale.
+constexpr int SHELF_WIDTH = 16, SHELF_HEIGHT = GRID_HEIGHT;
+
+// shops.tsv's columns: id, keeper, stock (`ITEM N [ITEM N]...`), buys (item kinds: the files of items/, `melee
+// armour`), identify (gold an item), meal (gold a meal). Its own errors (a bad stock, an unknown kind, an id again)
+// into `errors`.
+std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors);
+
+// The shops against the other tables: a keeper in npcs.tsv and only one shop each, the stock's items in items/ with
+// a value. Errors as `<tablesDir>/shops.tsv:4: keeper: ...`.
+void checkShops(
+	const PartyTables& partyTables,
+	const Tables& tables,
+	const std::string& tablesDir,
+	std::vector<std::string>& errors
+);
+
+// The shop person `npc` keeps; null: none.
+[[nodiscard]] const ShopRow* shopOf(const PartyTables& tables, std::string_view npc);
+// Whether its Trade tile shows: it sells or buys something.
+[[nodiscard]] bool trades(const ShopRow& shop);
+// How many of the item the shop has left: its stock less what the party bought.
+[[nodiscard]] int stockLeft(const Party& party, const ShopRow& shop, std::string_view item);
+
+// The trader's haggling, a percentage: its Merchant power (its level times its rank's factor, as identifyPower) up to
+// MAX_HAGGLE; the price falls and the sale share rises by it.
+constexpr int MAX_HAGGLE = 30;
+constexpr int SALE_SHARE = 30; // the percentage of its value a shop pays for an item, before haggling
+[[nodiscard]] int haggle(const Character& trader);
+// What a shop asks: the value less the haggle, at least 1 gold.
+[[nodiscard]] int buyPrice(const ItemRow& row, int haggle);
+// What the shop pays for an item: SALE_SHARE plus the haggle of its value (itemValue), at least 1 gold; an
+// unidentified one's base row's value alone and half that (design.md Items, MM's "sold cheap"). None: the shop does
+// not buy its kind, or it is worth nothing.
+[[nodiscard]] std::optional<int> salePrice(const Tables& tables, const ShopRow& shop, const Item& item, int haggle);
+// Whether the shop identifies the item: it identifies (a fee) and buys its kind.
+[[nodiscard]] bool identifies(const Tables& tables, const ShopRow& shop, const Item& item);
+
+// A ware on the shelf: its row, how many are left, where its picture lies.
+struct Ware {
+	const ItemRow* row = nullptr;
+	int left = 0;
+	int x = 0, y = 0; // the top left cell on the shelf
+	ItemCells cells;
+};
+// The wares left, in the stock's order, each at the first free cell of the shelf (SHELF_WIDTH x SHELF_HEIGHT); one
+// that does not fit is left off.
+[[nodiscard]] std::vector<Ware> shelf(
+	const Tables& tables,
+	const ShopRow& shop,
+	const Party& party,
+	const std::function<ItemCells(const ItemRow&)>& cells
+);
+// The ware whose picture covers shelf cell (x, y); null: none.
+[[nodiscard]] const Ware* wareAt(const std::vector<Ware>& wares, int x, int y);
+
+// A trade's outcome: done or refused, and the message line's text either way.
+struct Trade {
+	bool done = false;
+	std::string message;
+};
+// `member` buys one of the item for the purse into its own grid, identified (the keeper says what it is): refused when
+// none is left, the gold is short or its grid has no room ("No room in Egle's pack for the Sword").
+Trade buy(const ShopRow& shop, Party& party, int member, const ItemRow& item, ItemCells cells);
+// `member` sells the item covering cell (x, y) of its grid: refused when the shop does not buy it.
+Trade sell(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y);
+// The shop identifies the item covering cell (x, y) of `member`'s grid for its fee: refused when it is known, not of
+// the shop's kinds, or the gold is short.
+Trade identifyFor(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y);
+// A meal for each who eats at a rest (restFood, rest.h; at least one), into the party's food, for the purse.
+Trade buyFood(const ShopRow& shop, Party& party);
+// The Buy food tile's title: "Buy food (8 gold)".
+[[nodiscard]] std::string foodTitle(const ShopRow& shop, const Party& party);
+
+#endif
