@@ -214,3 +214,9 @@ Features:
 Features:
 
 * `weather-sunlight`: Weather and sunlight: sun glare, drifting clouds
+
+## 0.29.0 (2026-12-17)
+
+Features:
+
+* `rain`: Rain and snow: falling rain, snow in winter
