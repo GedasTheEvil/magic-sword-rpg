@@ -32,7 +32,7 @@ letters (Latin, Slavic, Norse, a rare odd sign) as a light addition that never d
   sees the signs. A reader with rune lore sees the signs and the meaning under them (our own text per item).
 * Spell books and rune stones (once magic exists, design.md open question 1): learning a spell from a book needs
   letters and the book's tongue; learning one from a rune stone needs rune lore, the learner's own (plan
-  [knowledge-per-person](knowledge-per-person.feature.md): one reader in the party is not enough). The
+  [knowledge-per-person](solved/knowledge-per-person.feature.md): one reader in the party is not enough). The
   magic plan applies the check, this plan provides it. Open point: a caster starts with a book or rune stone per
   school (plan magic-normal-spells); with the check, a Missionary (Germanic: letters, no Latin) could not learn
   from a Latin spell book, a Baltic Herbalist (rune lore, no letters) from a book. Pick: spell books in the

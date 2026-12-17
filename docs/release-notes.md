@@ -183,3 +183,10 @@ Features:
 Bugs:
 
 * `portrait-sex-name`: Party creation: the portrait sets the sex (read-only) and draws a name
+
+## 0.25.0 (2026-12-17)
+
+Features:
+
+* `class-homelands`: Classes: homelands and new names
+* `knowledge-per-person`: Knowledge per character, starting knowledge by homeland

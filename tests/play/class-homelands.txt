@@ -1,3 +1,0 @@
-# Plan class-homelands: the creation screen. The classes read Fighter, Hunter, Missionary, Sorcerer, Herbalist; the
-# homeland tile beside the sex cycles a Fighter's Baltic, Germanic, Slavic; a portrait step draws a name of the homeland.
-party create

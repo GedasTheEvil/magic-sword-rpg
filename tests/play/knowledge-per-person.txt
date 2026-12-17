@@ -1,6 +1,0 @@
-# Plan knowledge-per-person: at the tavern's door in Laumkiemis, 700 gold in the purse. Inside, Eitvilas teaches
-# cartography to the selected character only; each Awards page (I, then A) lists its own knowledge.
-map pagirys
-at 242.96 263.49
-face 325
-gold 700

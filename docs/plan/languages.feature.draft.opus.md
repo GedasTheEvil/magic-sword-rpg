@@ -1,11 +1,11 @@
 # Languages: the party talks only with people whose tongue a member speaks
 
-Status: draft 2026-12-14, size L, needs first: [knowledge-per-person](knowledge-per-person.feature.md).
+Status: draft 2026-12-14, size L, needs first: [knowledge-per-person](solved/knowledge-per-person.feature.md).
 
 ## Idea
 
 From the user (2026-12-14): a tongue is a knowledge (plan knowledge; each character's own since plan
-[knowledge-per-person](knowledge-per-person.feature.md)), learned for gold from someone who speaks it. A Balt
+[knowledge-per-person](solved/knowledge-per-person.feature.md)), learned for gold from someone who speaks it. A Balt
 knows Baltic from birth. In the Order's (Teutonic-like) towns no one speaks
 it, so the party must first find someone who teaches Germanic, likely outside the town (a trader, a runaway servant, a
 captive, a converted villager). This belongs in the lore too
@@ -16,7 +16,7 @@ captive, a converted villager). This belongs in the lore too
 * Four tongues (the user, 2026-12-14): **Baltic** (a Balt's from birth), **Slavic** (the lands east and south), **Germanic**
   (the Order), **Latin** (the clergy, the church's books; reading also needs letters, plan
   [letters-runes](letters-runes.feature.draft.opus.md)).
-* The Olden tongue (the user, 2026-12-17; plan [knowledge-per-person](knowledge-per-person.feature.md)):
+* The Olden tongue (the user, 2026-12-17; plan [knowledge-per-person](solved/knowledge-per-person.feature.md)):
   every party member speaks it; teachers of tongues, travellers and scholars speak it fluently, traders only its basics,
   villagers not at all.
 * Each resident (plan village-npcs) and each building's people have a `speaks ID...` line (default Baltic). Talk

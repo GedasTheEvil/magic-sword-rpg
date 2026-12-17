@@ -89,7 +89,7 @@ type over it). Names are not unique (the user, 2026-12-15): a
 character, a villager and anyone else may share one; Lithuanian names, UTF-8.
 
 **Classes with promotions** (MM6/7's way), five, each from a homeland whose names it takes (the user, 2026-12-17;
-plan [class-homelands](plan/class-homelands.feature.md); lore: [game-lore.md](game-lore.md#classes-and-homelands)):
+plan [class-homelands](plan/solved/class-homelands.feature.md); lore: [game-lore.md](game-lore.md#classes-and-homelands)):
 Fighter (any land, the player picks Baltic, Germanic or Slavic; the best melee, heavy armour, no magic) → Champion →
 Paladin / Leitis; Hunter (Slavic; bow, light armour, a little Air and Earth) → Tracker → Warden of the Order /
 Girinis; Missionary (Germanic, the priest; Spirit, Mind, Body) → Cleric → Inquisitor / Vaidila (f. Vaidilutė);
@@ -125,7 +125,7 @@ schools, personality the Spirit, Mind and Body ones, the Herbalist both. An attr
 table (data). Making a character: the class gives base attributes and their min and max, a pool of bonus points is
 spread over them; two starting skills fixed by the class, two picked from its list. The creation screen (plan
 party-create) comes before the game, preset with a default party: Fighter (Baltic), Herbalist, Missionary, Sorcerer.
-A new party has 200 gold (plan [knowledge-per-person](plan/knowledge-per-person.feature.md): one tongue's price).
+A new party has 200 gold (plan [knowledge-per-person](plan/solved/knowledge-per-person.feature.md): one tongue's price).
 There a character gets a portrait (any of the 8, which sets the sex and draws a name), a name, a class; Accept needs a
 name and two picks, unspent bonus points are allowed (plan party-create's choice). A character starts with the item of each of its four
 skills (skills.tsv's `start_item`; plan skill-starting-items): a staff for the staff skill, a round shield for shield, ...,
@@ -148,7 +148,7 @@ A skill's effect comes with the plan that uses it; the table lists them all.
 
 **Knowledge** (the user, 2026-12-14; plan [knowledge](plan/solved/knowledge.feature.md); new to MM): what a
 character knows without a level or rank: tongues, letters (reading), rune lore, cartography. Each character's own,
-MM3-5's way (the user, 2026-12-17; plan [knowledge-per-person](plan/knowledge-per-person.feature.md)): the party can use
+MM3-5's way (the user, 2026-12-17; plan [knowledge-per-person](plan/solved/knowledge-per-person.feature.md)): the party can use
 it while a conscious member knows it (conscious: not unconscious, dead, stoned or paralysed); learning a spell from a
 book or rune stone will need the learner's own letters or rune lore (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)).
 Known from birth by homeland (`knowledge.tsv`'s `start`): every character the Olden tongue (placeholder, the ancients'

@@ -146,14 +146,14 @@ hostile but guards are. This is not the bitter enmity both sides feel for the de
 
 ## Classes and homelands
 
-The user, 2026-12-17 (confirmed; plan [class-homelands](plan/class-homelands.feature.md)). Each class comes
+The user, 2026-12-17 (confirmed; plan [class-homelands](plan/solved/class-homelands.feature.md)). Each class comes
 from a homeland, and its names follow it: the Fighter from any land, the Hunter Slavic, the Missionary Germanic (he
 came to convert the tribes; the pagan seer is no longer a class), the Sorcerer and the Herbalist Baltic. Christian
 third-tier names are the Order's words (Paladin, Inquisitor, Magus, Master Alchemist), pagan ones Baltic words: the
 Leitis (a warrior serving the duke), the Vaidila / Vaidilutė (a priest of the old gods, a fire keeper), the Raganius /
 Ragana (a witch), the Žiniuonis / Žiniuonė (a folk healer, "the one who knows"). A homeland gives what one knows from
 birth: rune lore for the Balts, Germanic and letters (reading Latin) for the Germans, the Slavic tongue for the Slavs;
-all speak the Olden tongue (plan [knowledge-per-person](plan/knowledge-per-person.feature.md)).
+all speak the Olden tongue (plan [knowledge-per-person](plan/solved/knowledge-per-person.feature.md)).
 
 ## The devil worshippers
 

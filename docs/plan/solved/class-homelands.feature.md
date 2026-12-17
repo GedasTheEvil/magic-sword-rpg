@@ -1,12 +1,12 @@
 # Classes: homelands and new names
 
-Status: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs nothing first.
+Status: solved 2026-12-17 (play-tested by the user). Was: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-17 (refined with the user): each class comes from a homeland, and its names follow it. The pagan
 Seer is gone: the priest class is a Germanic missionary. Christian tier-3 names are the Order's words, pagan tier-3
-names Baltic words. Lore: [game-lore.md](../game-lore.md#classes-and-homelands).
+names Baltic words. Lore: [game-lore.md](../../game-lore.md#classes-and-homelands).
 
 | Class (homeland) | Tier 2 | Tier 3 Christian | Tier 3 Pagan | Was |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ The Sorcerer is one name for both sexes at tier 1 and 2 (no more Witch / Sorcere
   `party_default.tsv`, code, tests, scenarios, play scripts, docs (glossary rows class, promotion tier, default party).
 * A character gets a homeland: the class's, or for the Fighter one the player picks on the creation screen (a tile
   cycling Baltic, Germanic, Slavic; the default party's Fighter: Baltic). Shown on the character screen (Stats or
-  Awards). The homeland feeds [knowledge-per-person](knowledge-per-person.feature.md) (starting knowledge).
+  Awards). The homeland feeds [knowledge-per-person](../knowledge-per-person.feature.md) (starting knowledge).
 * Names: `names.tsv` gets a homeland column, with Germanic and Slavic names added (both sexes, real given names of the
   time). The portrait step draws a name of the character's sex and homeland. Lithuanian rules (UTF-8, the length,
   typable letters) apply to all; the Germanic and Slavic names use only letters `typeName` accepts.
