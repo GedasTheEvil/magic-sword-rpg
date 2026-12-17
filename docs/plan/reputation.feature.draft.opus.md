@@ -1,6 +1,6 @@
 # Reputation with the faction a region belongs to
 
-Status: draft 2026-12-17, size M, needs nothing first.
+Status: draft 2026-12-17, size L, needs nothing first.
 
 ## Idea
 
@@ -24,9 +24,18 @@ matter.
   (`factions.tsv`: id, name): `baltic`, `slavic`, `germanic` (the homeland ids; the orders' lands are `germanic`),
   `duke` (the duke's city, the party's fort). `bin/mapcheck` errors on an unknown id.
   Indoor maps: the faction of the region their exit leads to (the implementer's choice, or an own `faction` line).
-* The party holds one reputation number per faction, shared by all its regions (never per region) (MM's way: a signed number, shown as a word band such as
-  Hated, Unfriendly, Neutral, Friendly, Respected; bands and limits the implementer's choice). Starts at 0
-  (Neutral) everywhere.
+* The party holds one reputation number per faction, shared by all its regions (never per region). Starts at 0
+  (Neutral) everywhere (the user, 2026-12-17). Bands (the user's MM table, its sign flipped so that positive is
+  good, as the user's price rule reads):
+
+  | Band | Reputation |
+  |---|---|
+  | Liked | 25 or above |
+  | Friendly | 6 to 24 |
+  | Neutral | -5 to 5 |
+  | Unfriendly | -24 to -6 |
+  | Hated | -25 or below |
+
 * What moves it (first set, the implementer may trim): a quest done in the region +; attacking a villager or a guard
   of the region (design.md's "whatever walks outside can be killed") a large -, once per incident; it then holds
   in every region of that faction. The path choice: Christian `germanic` +, `baltic` -; pagan `baltic` +,
@@ -34,15 +43,21 @@ matter.
   in the game yet: give the rule a function and a unit test now, the quest line calls it later. Open to more later.
 * Where it shows: the region's reputation on the party / Stats screen (one line: faction and band), and a short
   message when it changes.
-* Effects: none needed in the first cut beyond showing it. Hooks for later drafts: shop prices, teachers' fees,
-  NPC greetings, guards hostile below a band ([path-hostility](path-hostility.feature.draft.opus.md) could set the
-  betrayed side's reputation low instead of a flag).
+* Effects (the user, 2026-12-17):
+  * Prices: worse from any negative value, better from any positive one, in the faction's shops (buying, selling,
+    teachers' fees). The scale is the implementer's choice (say 1 % a point, capped near the band ends); it stacks
+    with the tongue rule's 30 % (design.md, Knowledge).
+  * Hostile at Hated: the faction's people in its regions (walkers, guards) attack the party, as after an attacked
+    villager (design.md, Monsters). [path-hostility](path-hostility.feature.draft.opus.md) can then be a large
+    reputation drop instead of a flag of its own.
+  * Later drafts may add greetings or refusals per band.
 * Saved with the party once save games exist (no save format yet).
 * Glossary rows: faction, reputation.
 
 Open questions (warn the user when reporting):
 
-* Which effects come in the first cut (prices, dialogue, hostility)?
+* The sign: the user's table had negative as good (MM's); flipped here to match "worse prices for negative".
+* Can a Hated faction's reputation climb back (quests from another source, time, a fine), or is it final?
 
 ## Play-test
 
