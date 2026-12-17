@@ -15,28 +15,35 @@ The pagan tribes are the heart of the game. From outside, the Christian orders p
 stone castles, bringing their faith, their law and war. Neither side is simply good or evil: the tribes defend their
 land and gods, the orders believe they bring salvation, and both have honest people and cruel ones.
 
+A third power is the enemy of both: the [devil worshippers](#the-devil-worshippers), a foreign people from the south
+and the east who serve the devils of Saturn (the user, 2026-12-17).
+
 ## Beliefs and magic (proposal)
 
 The magic schools follow MM's shape (four elements, three of the self, light and dark), named after our own sources:
 
 | School (MM's shape) | Patron | Flavour |
 |---|---|---|
-| Air | Perkūnas, the thunder god | lightning, storm, wind; the oak is his |
+| Air | Perkūnas, the thunder god, head of the old gods | lightning, storm, wind; the oak is his |
 | Fire | Gabija, the spirit of the hearth fire | flame, warmth, protection of the home |
 | Earth | Žemyna, the earth mother | growth, stone, healing herbs |
 | Water | Bangpūtys, the god of sea and waves | rivers, rain, ice |
 | Spirit | Laima, the goddess of fate | luck, fate, blessing, the dead's peace |
 | Mind | the žyniai (pagan priests and seers) | dreams, visions, charm, fear |
 | Body | the healers and herb women | healing, strength, cures, poison |
-| Light | the Christian saints and angels | holy light, relics, banishing |
-| Dark | Velnias and the underworld, Giltinė (death) | curses, deals, death |
+| Holy (placeholder; MM's Light) | the Christian saints and angels | holy light, relics, banishing |
+| Dark elemental (placeholder; MM's Dark) | the old gods together, Perkūnas at their head | to be decided with the school |
 
-Velnias, the folk devil, belongs to both traditions: a trickster of the pagan tales and the devil of the Christian
-ones. He makes deals, and his deals have a price.
+The two late schools' names are placeholders (the user, 2026-12-17): "holy" for the Christian path's, "dark elemental"
+for the Pagan path's; both get their real names later. The code and tables still call them Light and Dark.
+
+The pagans worship Perkūnas, the head of the old gods (the user, 2026-12-17). Velnias is not their god: he stays the
+folk trickster of the village tales, a dealmaker whom a clever peasant can cheat, a minor figure. He is not one of the
+devils of Saturn, though villagers may confuse the two at first.
 
 The two paths (the user, 2026-12-15, confirmed; the rules in [design.md](design.md#party)): midgame the party sides with
 the Christian orders or with the old gods. The Christian path teaches the self schools to their height and gives
-Light. The Pagan path does the same for the elements and gives Velnias's Dark. Before the choice, both worlds teach normal and
+Holy. The Pagan path does the same for the elements and gives the old gods' dark elemental school. Before the choice, both worlds teach normal and
 expert ranks. Master is taught on both paths, each by its own teachers: the pagans reach it in the self schools
 through their patrons (Laima, the žyniai, the herb women), and the monks have studied the elements up to master on
 their own. Each master teaches only a party that has chosen their side.
@@ -56,12 +63,27 @@ force whose traces lie under the myths. To decide with the story.
 | aitvaras | Baltic | a fiery flying spirit that brings wealth stolen from others |
 | ragana | Baltic | witch; alchemy, curses |
 | žaltys | Baltic | the sacred grass snake: never to be harmed, a sign of luck |
-| velniai | Baltic, Christian | devils and Velnias's servants |
+| Velnias | Baltic | the folk trickster of the tales; deals, tricks; no foe of the story |
+| devil worshippers | foreign (our own) | people, foes of all; fought in the midgame |
+| devils | Saturn (our own) | the servants of the great one; the late game's main foes |
 | the dead, ghosts | Baltic, Christian | from the graves and the bogs |
 | knights, monks | Christian orders | people, not monsters: foes, allies, traders |
 
 The dungeon-crawl monsters beyond rats and bats (scorpions, cobras, mummies, ...) get new names and roles of this
 world if they are used at all.
+
+## The devil worshippers
+
+The user, 2026-12-17 (confirmed, not a proposal).
+
+* **Who:** a foreign people from the south and the east, enemies of everyone: the tribes and the Christian orders
+  alike. The two sides do not unite against them: each fights them alone, and they keep fighting each other.
+* **What they serve:** the devils of Saturn. Saturn is the devils' world. Their leader has no name: he is called
+  "the great one". Their sign is a **black cube**.
+* **Their tongue:** their own, which the party can never learn (no teacher, no tongue skill). A message or scroll of
+  theirs is only marked "in the language of the devil worshippers".
+* **In the story:** hints early in the game, fights with the devil worshippers in the midgame, the devils themselves
+  the main focus of the late game.
 
 ## Reagents (proposal)
 
@@ -93,7 +115,7 @@ with her basket.
 From the user (2026-12-14; plans knowledge, languages, letters-runes, cartography). The tribes speak Baltic tongues, close
 enough to understand each other; the party speaks one from birth. The Order's knights, monks and townsfolk speak their
 own tongue (Germanic) and few of them learn the tribes'; the clergy speak and write Latin, the lands east and south a
-Slavic tongue; to deal with them the party must first find someone who
+Slavic tongue; the devil worshippers a tongue of their own that no one teaches; to deal with them the party must first find someone who
 speaks both, rarely inside the Order's walls: a travelling trader, a servant who ran away, a captive, a villager who
 took the new faith. Each tongue is learned from such a person for gold, not by training.
 

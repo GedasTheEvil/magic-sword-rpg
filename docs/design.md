@@ -32,7 +32,8 @@ toon shading or ink outlines (removed from the engine). Outdoors adds a sun and 
 ## Setting
 
 An almost medieval Baltic Europe, its pagan Baltic tribes in the centre: a land of forests, lakes, bogs, small villages,
-hill forts and sacred groves, with the Christian orders pressing in from outside. Mythology from three sources: Baltic
+hill forts and sacred groves, with the Christian orders pressing in from outside. A third faction, foreign devil
+worshippers from the south and east, is the enemy of both and the late game's focus (the user, 2026-12-17). Mythology from three sources: Baltic
 folklore, Christian belief and MM-style fantasy of our own making. Small at first: no big cities at the start, a few
 villages; towns and castles come later in the game. The world, its peoples, gods and creatures:
 [game-lore.md](game-lore.md) (proposals there until the user confirms them).
@@ -95,7 +96,9 @@ follows the party's path. The class names are working names.
 
 **The path** (the user, 2026-12-15; MM7's way): midgame the whole party makes one story choice, the Christian path or
 the Pagan path. It cannot be changed. The Christian path leans on the self schools (spirit, mind, body) and Light. The
-Pagan path leans on the elemental schools (fire, air, water, earth) and Velnias's Dark. Every character's third
+Pagan path leans on the elemental schools (fire, air, water, earth) and Dark, the old gods' school (not Velnias's: the
+pagans worship Perkūnas). Light and Dark are MM's names here; the placeholders are "holy" and "dark elemental", real
+names later (the user, 2026-12-17). Every character's third
 promotion follows the party's path. The path gates:
 * Normal and expert ranks of every magic school are open before the choice.
 * Master: every magic school (Light and Dark aside) has two master teachers, one on each path, and each teaches only a
@@ -659,4 +662,8 @@ night (the party's, windows, fires): a later plan.
    normal spell's rune stone, or book where no stone teaches it).
 2. Time: how food is found or bought beyond the tavern; the seasons' look (snow, bare trees).
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
+   Decided so far (the user, 2026-12-17): the devil worshippers of Saturn, enemies of both sides, hinted early, fought
+   midgame, their devils the late game's focus ([game-lore.md](game-lore.md#the-devil-worshippers)). Classes will get
+   names by their homeland (a Germanic missionary replaces the pagan Seer; Witch and Herbalist Baltic; maybe Slavic
+   ones): a later plan.
 4. Alchemy: the mixing rules.
