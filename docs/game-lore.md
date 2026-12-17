@@ -2,7 +2,9 @@
 
 The world of the game: its land, peoples, beliefs, creatures and the things found in it. The decisions are in
 [design.md](design.md#setting); everything here is a **proposal** until the user confirms it, then the line loses its
-"(proposal)" mark. All sections were confirmed by the user on 2026-12-17; open points are marked "Open". Names of real mythology are fine (it is folklore); names and lore of Might and Magic are not.
+"(proposal)" mark. All sections were confirmed by the user on 2026-12-17; open points are marked "Open". Names of real mythology and real history are fine (the user, 2026-12-17): the game
+states that all its names and its story are fictional, and any likeness to real people or events is a coincidence
+(the credits). Names and lore of Might and Magic are not.
 
 ## The land
 
@@ -75,7 +77,7 @@ world if they are used at all.
 ## The invitation
 
 The user, 2026-12-17 (confirmed). The game's opening, in the spirit of the duke who invited the peoples of Europe in
-real history (our duke and city are our own, no real names). A duke of the Baltic lands has sent letters to every
+real history. A duke of the Baltic lands has sent letters to every
 land, inviting traders, craftsmen, mercenaries and adventurers to his city, with a promise of freedom: freedom of
 every faith, freedom to hold land, freedom to trade, freedom to fight for pay. The letter is written in the Olden
 tongue, the one no land owns, so every land can read it. The party answered it: that is why people of different
@@ -84,8 +86,15 @@ in the city (the next region), not in the first village. The letter of invitatio
 start (MM6's way, our own text).
 
 **The hill fort** (the user, 2026-12-17): the letter also promises a grand prize, a hill fort (piliakalnis) for those
-who prove worthy. In truth the fort is abandoned and full of monsters, and making it work again takes several quests:
-that is the main quest line's first part. On those quests the party meets the first hints of the devil worshippers
+who prove worthy. The main quest line's first part:
+
+1. Deliver the letter in the duke's city. The letter alone grants nothing.
+2. A quest for the duke; once done, the party is granted the land where the fort stands.
+3. The fort is abandoned and full of monsters: clear it.
+4. Hire engineers to rebuild it.
+5. Ask merchants to come and settle.
+
+What was abandoned becomes a living fort with a village at its foot. On those quests the party meets the first hints of the devil worshippers
 (none before, in the first region). Only once the fort is whole does the party choose its path, Christian or Pagan.
 
 The duke: **Vytenis** (placeholder name, the user 2026-12-17).

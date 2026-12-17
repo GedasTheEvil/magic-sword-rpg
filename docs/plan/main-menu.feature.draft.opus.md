@@ -34,7 +34,9 @@ Port what fits from dungeon-crawl (read-only, say which plan): `keyboard-menus`,
   already there), UI scale; Apply / Back. Command-line flags still win over the file.
 * Credits: a scrolling page: the team, "inspired by Might and Magic" (design.md's Pillars, the only mention), the
   tools and their licences (MPFB2 and the MakeHuman CC0 asset packs, Blender, SDL, fonts, sounds), read from a text
-  file (`content/credits.txt`) so the plans that add assets add their lines.
+  file (`content/credits.txt`) so the plans that add assets add their lines. It ends with the notice (the user,
+  2026-12-17; game-lore.md): all names and the story are fictional, any likeness to real people or events a
+  coincidence.
 * Exit: asks when in the game with unsaved progress, then quits.
 * Play flags that skip the menu (scenario runner, `--play`, `--shot`) keep starting straight in the game.
 * Unit tests: the save round trip (save, load, equal party and world state), an old save missing a tag loads with
