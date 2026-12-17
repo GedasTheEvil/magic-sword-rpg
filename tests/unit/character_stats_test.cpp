@@ -32,7 +32,7 @@ const Shipped& shipped() {
 const Tables& T() { return shipped().tables; }
 const PartyTables& P() { return shipped().party; }
 
-// Darius, the default warrior: might 25 (+5), accuracy 17 (+2), speed 12 (-1); sword, light armour, shield,
+// Darius, the default fighter: might 25 (+5), accuracy 17 (+2), speed 12 (-1); sword, light armour, shield,
 // bodybuilding.
 Character darius() { return defaultParty(P()).members[0]; }
 
@@ -92,7 +92,7 @@ TEST_CASE("the maxima follow the gear; health and mana clamp when it comes off")
 	ring(c, 0) = identified("ring_gem", "of_might", 5);
 	updateMaxima(T(), P(), c);
 	CHECK(c.healthMax == plain);
-	CHECK(c.manaMax == 0); // the warrior casts nothing
+	CHECK(c.manaMax == 0); // the fighter casts nothing
 }
 
 TEST_CASE("armour class: the armour worn, its skills, the speed's bonus; the base without enchantments") {
@@ -202,18 +202,18 @@ TEST_CASE("the Stats page: in the grid's place, two columns of three panels, a r
 }
 
 TEST_CASE("the tables: six resistances a class, an age per tier 1 class kept by its promotions") {
-	const ClassRow* seer = P().classRow("seer");
-	const ClassRow* seerLight = P().classRow("seer_light");
-	REQUIRE(seer != nullptr);
-	REQUIRE(seerLight != nullptr);
-	CHECK(seer->age > 0);
-	CHECK(seerLight->age == seer->age);
+	const ClassRow* missionary = P().classRow("missionary");
+	const ClassRow* missionaryLight = P().classRow("missionary_light");
+	REQUIRE(missionary != nullptr);
+	REQUIRE(missionaryLight != nullptr);
+	CHECK(missionary->age > 0);
+	CHECK(missionaryLight->age == missionary->age);
 	CHECK(RESISTANCES == 6);
 	// The default party's ages, and a made character's from its class.
 	CHECK(defaultParty(P()).members[0].age == 26);
 	CreationChoice choice = P().defaultParty[0];
 	choice.age = 0;
-	CHECK(createCharacter(P(), choice).age == P().classRow("warrior")->age);
+	CHECK(createCharacter(P(), choice).age == P().classRow("fighter")->age);
 	// The enchantments: no luck, poison and body resistances.
 	CHECK(std::ranges::find(EFFECT_NAMES, std::string_view("luck")) == EFFECT_NAMES.end());
 	CHECK(std::ranges::find(EFFECT_NAMES, std::string_view("resist_poison")) != EFFECT_NAMES.end());

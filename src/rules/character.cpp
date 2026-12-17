@@ -1,8 +1,8 @@
 #include "character.h"
-#include "knowledge.h"
 #include "magic.h"
 
 #include <algorithm>
+#include <array>
 #include <format>
 #include <limits>
 #include <utility>
@@ -117,6 +117,13 @@ bool setCondition(Character& c, Condition condition, double now) {
 }
 
 // --- Selection ---
+
+bool conscious(const Character& c) {
+	return std::ranges::none_of(
+		std::array{Condition::Unconscious, Condition::Dead, Condition::Stoned, Condition::Paralysed},
+		[&](Condition k) { return c.conditions.test(static_cast<size_t>(k)); }
+	);
+}
 
 bool canAct(const PartyTables& tables, const Character& c) {
 	return tables.condition(worstCondition(tables, c.conditions)).severity <
@@ -238,6 +245,10 @@ Character createCharacter(const PartyTables& tables, const CreationChoice& choic
 	c.sex = choice.sex;
 	c.classId = choice.classId;
 	c.attributes = choice.attributes;
+	c.homeland = homelandOf(tables, choice);
+	for (const KnowledgeRow& k : tables.knowledge) // plan knowledge-per-person: known from birth
+		if (k.start[static_cast<size_t>(c.homeland)])
+			c.awards.push_back(k.id);
 	const ClassRow* row = tables.classRow(choice.classId);
 	if (row == nullptr)
 		return c;
@@ -257,7 +268,7 @@ Party defaultParty(const PartyTables& tables) {
 	Party party;
 	for (size_t i = 0; i < party.members.size() && i < tables.defaultParty.size(); i++)
 		party.members[i] = createCharacter(tables, tables.defaultParty[i]);
-	giveStartKnowledge(tables, party);
+	party.gold = START_GOLD;
 	return party;
 }
 

@@ -124,6 +124,17 @@ void PartyCreateView::details(const PartyCreateFrame& frame, const PartyCreation
 	button(frame, layout.classNext, ">", true);
 	const std::string cls = row != nullptr ? className(*row, c.sex) : c.classId;
 	const Rect sex = ui::tile(layout.sex, ui::TileStyle::Linen, false, false); // the portrait's sex: no hover
+	// The homeland (plan class-homelands): a Fighter's tile cycles it, another class's is its own (no hover).
+	const bool anyLand = row != nullptr && !row->homeland.has_value();
+	const Rect land =
+		ui::tile(layout.homeland, ui::TileStyle::Linen, anyLand && hovered(frame, layout.homeland), false);
+	const Homeland homeland = homelandOf(*frame.tables, c);
+	if (hovered(frame, layout.homeland) && row != nullptr)
+		ui::info(
+			layout.homeland,
+			anyLand ? std::format("Homeland {}: click for the next one", homelandName(homeland))
+					: std::format("Homeland {}: the {}'s", homelandName(homeland), row->name)
+		);
 	if (hovered(frame, layout.className) && row != nullptr)
 		ui::info(
 			layout.className,
@@ -136,6 +147,7 @@ void PartyCreateView::details(const PartyCreateFrame& frame, const PartyCreation
 	ui::beginText();
 	ui::textCenteredIn(heading_, layout.className, cls.c_str(), ui::palette().ink);
 	ui::textCenteredIn(body_, sex, capitalised(SEX_NAMES[static_cast<size_t>(c.sex)]).c_str(), ui::palette().ink);
+	ui::textCenteredIn(body_, land, homelandName(homeland), anyLand ? ui::palette().ink : ui::palette().inkDim);
 	const Rect& s = layout.stats;
 	ui::textMiddle(body_, s.x, s.y + s.h * 0.75f, std::format("Health {}", made.healthMax).c_str(), ui::palette().ink);
 	ui::textMiddle(

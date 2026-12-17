@@ -245,7 +245,8 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 								 : line.tone == StatTone::Down ? ink.inkRed
 															   : ink.ink;
 		ui::textMiddle(body_, at.x, at.cy(), line.label.c_str(), ink.ink);
-		if (static_cast<StatRow>(r) == StatRow::Condition || static_cast<StatRow>(r) == StatRow::QuickSpell) {
+		if (const auto row = static_cast<StatRow>(r);
+			row == StatRow::Condition || row == StatRow::QuickSpell || row == StatRow::Homeland) {
 			// right after its label, MM's
 			ui::textMiddle(
 				body_,

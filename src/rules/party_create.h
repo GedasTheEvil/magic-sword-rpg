@@ -33,12 +33,16 @@ struct PartyCreation {
 // --- Changes, each to the shown character (a card's portrait arrows: that card's) ---
 
 // The next (delta 1) or the one before (-1) of the PORTRAITS, wrapping round. The portrait sets the sex (portraits.tsv)
-// and the name: a random one of that sex from names.tsv, none that a member has now (plan portrait-sex-name). The
-// draw is `rng`'s: seeded, the same names every run.
+// and the name: a random one of that sex and the character's homeland (homelandOf; plan class-homelands) from
+// names.tsv, none that a member has now (plan portrait-sex-name). The draw is `rng`'s: seeded, the same names every
+// run.
 void stepPortrait(const PartyTables& tables, PartyCreation& creation, int member, int delta, Rng& rng);
 // The next or the one before of creationClasses, wrapping round: the attributes to its bases, the picks kept that are
 // on its list, the rest from its list in order.
 void stepClass(const PartyTables& tables, PartyCreation& creation, int delta);
+// The next homeland, wrapping round Baltic, Germanic, Slavic: only for a class of any homeland (the Fighter; plan
+// class-homelands). False when refused (another class's homeland is its own; `refusal` says why).
+bool stepHomeland(const PartyTables& tables, PartyCreation& creation);
 // An attribute one up (a bonus point spent, within its max) or one down (a point back, within its min). False when
 // refused; `refusal` says why.
 bool raiseAttribute(const PartyTables& tables, PartyCreation& creation, Attribute a);
@@ -79,6 +83,7 @@ struct PartyCreationLayout {
 	ui::Rect details; // the shown character's field under the cards
 	ui::Rect classPrev, className, classNext;
 	ui::Rect sex; // a tile showing the sex: the portrait's, not clickable
+	ui::Rect homeland; // a tile showing the homeland: a click cycles a Fighter's (plan class-homelands)
 	ui::Rect stats; // health and mana, two lines
 	ui::Rect refusal; // the reason Accept was refused, two lines
 	ui::Rect accept, reset; // Accept starts the game; Reset brings the shown character's preset back
@@ -100,6 +105,7 @@ enum class CreationPart : std::uint8_t {
 	Name, // index: the character
 	ClassPrev,
 	ClassNext,
+	Homeland,
 	Lower, // index: the attribute
 	Raise,
 	Pick, // index: in the class's list

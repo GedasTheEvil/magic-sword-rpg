@@ -27,7 +27,7 @@ TEST_CASE("party creation: the preset is the default party, Accept makes it at o
 	const PartyTables t = shipped();
 	PartyCreation c = startCreation(t);
 	CHECK(c.choices[0].name == "Darius");
-	CHECK(c.choices[3].classId == "witch");
+	CHECK(c.choices[3].classId == "sorcerer");
 	CHECK(c.choices[2].portrait == 2); // party_default.tsv's portrait column
 	CHECK(creationRefusals(t, c).empty());
 	const std::optional<Party> party = acceptCreation(t, c);
@@ -43,7 +43,7 @@ TEST_CASE("party creation: the preset is the default party, Accept makes it at o
 TEST_CASE("party creation: the points left, a raise or a lowering allowed or refused") {
 	const PartyTables t = shipped();
 	PartyCreation c = startCreation(t);
-	const ClassRow& warrior = *t.classRow("warrior");
+	const ClassRow& warrior = *t.classRow("fighter");
 	CHECK(pointsLeft(warrior, shownChoice(c).attributes) == 0);
 	CHECK_FALSE(raiseAttribute(t, c, Attribute::Speed)); // no points left
 	CHECK(c.refusal.find("No bonus points left") != std::string::npos);
@@ -67,8 +67,8 @@ TEST_CASE("party creation: the points left, a raise or a lowering allowed or ref
 TEST_CASE("party creation: a class change sets its bases and keeps the picks it allows") {
 	const PartyTables t = shipped();
 	PartyCreation c = startCreation(t);
-	c.member = 3; // Eglė, the witch: air, identify item
-	stepClass(t, c, 1); // the herbalist, after the witch in classes.tsv
+	c.member = 3; // Eglė, the sorcerer: air, identify item
+	stepClass(t, c, 1); // the herbalist, after the sorcerer in classes.tsv
 	const CreationChoice& egle = shownChoice(c);
 	CHECK(egle.classId == "herbalist");
 	const ClassRow& herbalist = *t.classRow("herbalist");
@@ -78,7 +78,7 @@ TEST_CASE("party creation: a class change sets its bases and keeps the picks it 
 	CHECK(std::ranges::contains(egle.picks, Skill::IdentifyItem)); // on the herbalist's list too: kept
 	CHECK(creationRefusals(t, c).empty());
 	stepClass(t, c, 1); // past the last: the first
-	CHECK(shownChoice(c).classId == "warrior");
+	CHECK(shownChoice(c).classId == "fighter");
 	stepClass(t, c, -1);
 	CHECK(shownChoice(c).classId == "herbalist");
 	CHECK(creationClasses(t).size() == 5);
@@ -163,8 +163,10 @@ TEST_CASE("party creation: the portrait steps round the 8, any member any one") 
 // sex tile has no click.
 TEST_CASE("portrait-sex-name: a portrait step sets the sex and draws a name of it, not another member's") {
 	const PartyTables t = shipped();
-	const auto isName = [&](const std::string& name, Sex sex) {
-		return std::ranges::any_of(t.names, [&](const NameRow& n) { return n.name == name && n.sex == sex; });
+	const auto isName = [&](const CreationChoice& m) { // of its sex and homeland (plan class-homelands)
+		return std::ranges::any_of(t.names, [&](const NameRow& n) {
+			return n.name == m.name && n.sex == m.sex && n.homeland == homelandOf(t, m);
+		});
 	};
 	Rng rng(7);
 	PartyCreation c = startCreation(t);
@@ -173,17 +175,17 @@ TEST_CASE("portrait-sex-name: a portrait step sets the sex and draws a name of i
 		stepPortrait(t, c, member, 1, rng);
 		const CreationChoice& m = c.choices[static_cast<size_t>(member)];
 		CHECK(m.sex == t.portraitSex[static_cast<size_t>(m.portrait)]);
-		CHECK(isName(m.name, m.sex));
+		CHECK(isName(m));
 		for (int other = 0; other < PARTY_SIZE; other++)
 			if (other != member)
 				CHECK(c.choices[static_cast<size_t>(other)].name != m.name);
 	}
-	// Both sexes happened: a man's face is a Male, a woman's a Female (the witch's card shows Sorcerer for a man).
+	// Both sexes happened: a man's face is a Male, a woman's a Female (the sorcerer's card shows Sorcerer for both).
 	c.choices[3].portrait = 3; // a woman
 	stepPortrait(t, c, 3, 1, rng);
 	CHECK(c.choices[3].portrait == 4);
 	CHECK(c.choices[3].sex == Sex::Male);
-	CHECK(className(*t.classRow("witch"), c.choices[3].sex) == "Sorcerer");
+	CHECK(className(*t.classRow("sorcerer"), c.choices[3].sex) == "Sorcerer");
 	// The same seed gives the same names.
 	PartyCreation a = startCreation(t), b = startCreation(t);
 	Rng r1(3), r2(3);
@@ -266,9 +268,9 @@ TEST_CASE("party creation clicks: a card shows its character, the name's field e
 	CHECK_FALSE(creationClick(t, c, {CreationPart::None, -1}, rng).has_value()); // elsewhere: the editing ends
 	CHECK_FALSE(c.editingName);
 	creationClick(t, c, {CreationPart::ClassNext, -1}, rng);
-	CHECK(c.choices[2].classId != "seer");
+	CHECK(c.choices[2].classId != "missionary");
 	creationClick(t, c, {CreationPart::Reset, -1}, rng);
-	CHECK(c.choices[2].classId == "seer");
+	CHECK(c.choices[2].classId == "missionary");
 	CHECK(c.choices[2].sex == Sex::Male);
 	creationClick(t, c, {CreationPart::PortraitNext, 0}, rng);
 	CHECK(c.member == 0);
@@ -292,12 +294,14 @@ bool hasError(const MapErrors& e, const std::string& part) {
 	return std::ranges::any_of(e.all(), [&](const std::string& m) { return m.find(part) != std::string::npos; });
 }
 
-// A names.tsv with `count` names of each sex ("Aa", "Ab", ...) and the extra rows after them.
+// A names.tsv with `count` names of each sex and homeland ("M0baltic", "F0baltic", ...) and the extra rows after them.
 std::string namesText(int count, const std::string& extra) {
-	std::string text = "name\tsex\n";
-	for (int i = 0; i < count; i++)
-		for (const char* sex : {"male", "female"})
-			text += std::string(sex == std::string("male") ? "M" : "F") + std::to_string(i) + "\t" + sex + "\n";
+	std::string text = "name\tsex\thomeland\n";
+	for (const char* homeland : HOMELAND_NAMES)
+		for (int i = 0; i < count; i++)
+			for (const char* sex : {"male", "female"})
+				text += std::string(sex == std::string("male") ? "M" : "F") + std::to_string(i) + homeland + "\t" +
+						sex + "\t" + homeland + "\n";
 	return text + extra;
 }
 
@@ -315,18 +319,18 @@ TEST_CASE("portraits.tsv and names.tsv: the shipped tables load, 8 portraits, na
 
 TEST_CASE("table loader (plan portrait-sex-name): a bad sex, a too long name, invalid UTF-8 are refused") {
 	MapErrors ok("n.tsv");
-	CHECK(parseNames(namesText(6, ""), ok).size() == 12);
+	CHECK(parseNames(namesText(6, ""), ok).size() == 36);
 	CHECK(ok.all().empty());
 
 	MapErrors badSex("n.tsv");
-	parseNames(namesText(6, "Rasa\tboth\n"), badSex);
+	parseNames(namesText(6, "Rasa\tboth\tbaltic\n"), badSex);
 	CHECK(hasError(badSex, "'both' is not one of"));
 
 	MapErrors tooLong("n.tsv");
-	parseNames(namesText(6, "Ąžuolasąžuolasž\tmale\n"), tooLong); // 15 letters, 28 bytes
+	parseNames(namesText(6, "Ąžuolasąžuolasž\tmale\tbaltic\n"), tooLong); // 15 letters, 28 bytes
 	CHECK(hasError(tooLong, "more than 14 letters"));
 	MapErrors fits("n.tsv");
-	parseNames(namesText(6, "Ąžuolasąžuolas\tmale\n"), fits); // 14 letters
+	parseNames(namesText(6, "Ąžuolasąžuolas\tmale\tbaltic\n"), fits); // 14 letters
 	CHECK(fits.all().empty());
 
 	MapErrors invalid("n.tsv");
@@ -334,22 +338,25 @@ TEST_CASE("table loader (plan portrait-sex-name): a bad sex, a too long name, in
 		namesText(
 			6,
 			"Ra\xFF"
-			"sa\tfemale\n"
+			"sa\tfemale\tbaltic\n"
 		),
 		invalid
 	);
 	CHECK(hasError(invalid, "not valid UTF-8"));
 	MapErrors cut("n.tsv");
-	parseNames(namesText(6, "Ras\xC4\tfemale\n"), cut);
+	parseNames(namesText(6, "Ras\xC4\tfemale\tbaltic\n"), cut);
 	CHECK(hasError(cut, "not valid UTF-8"));
 
 	MapErrors untypable("n.tsv");
-	parseNames(namesText(6, "René\tmale\n"), untypable);
+	parseNames(namesText(6, "René\tmale\tbaltic\n"), untypable);
 	CHECK(hasError(untypable, "cannot type"));
 
 	MapErrors few("n.tsv");
 	parseNames(namesText(4, ""), few);
-	CHECK(hasError(few, "too few male names"));
+	CHECK(hasError(few, "too few male baltic names"));
+	MapErrors badHomeland("n.tsv");
+	parseNames(namesText(6, "Rasa\tfemale\tgaul\n"), badHomeland);
+	CHECK(hasError(badHomeland, "'gaul' is not one of"));
 
 	MapErrors sexes("p.tsv");
 	std::string text = "portrait\tsex\n";
@@ -368,4 +375,50 @@ TEST_CASE("table loader (plan portrait-sex-name): a bad sex, a too long name, in
 	MapErrors badSexRow("p.tsv");
 	parsePortraits("portrait\tsex\n0\tx\n", badSexRow);
 	CHECK(hasError(badSexRow, "'x' is not one of"));
+}
+
+TEST_CASE("party creation (plan class-homelands): a homeland per class, the Fighter's picked; names by homeland") {
+	const PartyTables t = shipped();
+	PartyCreation c = startCreation(t);
+	Rng rng(5);
+	CHECK(homelandOf(t, c.choices[0]) == Homeland::Baltic); // Darius the Fighter: party_default.tsv's
+	CHECK(homelandOf(t, c.choices[2]) == Homeland::Germanic); // Bruno the Missionary
+	// A Missionary's portrait step draws a Germanic name; the homeland tile is refused.
+	c.member = 2;
+	for (int i = 0; i < 6; i++) {
+		stepPortrait(t, c, 2, 2, rng); // 2, 4, 6, 0: the men
+		const NameRow* row = nullptr;
+		for (const NameRow& n : t.names)
+			if (n.name == c.choices[2].name)
+				row = &n;
+		REQUIRE(row != nullptr);
+		CHECK(row->homeland == Homeland::Germanic);
+	}
+	CHECK_FALSE(creationClick(t, c, {CreationPart::Homeland, -1}, rng).has_value());
+	CHECK(c.refusal == "The Missionary is Germanic");
+	// The Fighter's tile cycles Baltic, Germanic, Slavic; a Slavic Fighter draws a Slavic name.
+	c.member = 0;
+	creationClick(t, c, {CreationPart::Homeland, -1}, rng);
+	CHECK(c.choices[0].homeland == Homeland::Germanic);
+	CHECK(stepHomeland(t, c));
+	CHECK(c.choices[0].homeland == Homeland::Slavic);
+	stepPortrait(t, c, 0, 2, rng);
+	CHECK(std::ranges::any_of(t.names, [&](const NameRow& n) {
+		return n.name == c.choices[0].name && n.homeland == Homeland::Slavic;
+	}));
+	CHECK(stepHomeland(t, c));
+	CHECK(c.choices[0].homeland == Homeland::Baltic);
+	// A Hunter is Slavic: its own pick is ignored.
+	c.member = 1;
+	stepClass(t, c, 2);
+	REQUIRE(c.choices[1].classId == "hunter");
+	CHECK(homelandOf(t, c.choices[1]) == Homeland::Slavic);
+	const std::optional<Party> made = acceptCreation(t, c);
+	REQUIRE(made.has_value());
+	CHECK(made->members[1].homeland == Homeland::Slavic);
+	CHECK(made->members[2].homeland == Homeland::Germanic);
+	// The tile is on the details field, beside the sex.
+	const PartyCreationLayout l = partyCreation(4);
+	CHECK(creationAt(l, l.homeland.cx(), l.homeland.cy()).part == CreationPart::Homeland);
+	CHECK_FALSE(l.homeland.overlaps(l.sex));
 }

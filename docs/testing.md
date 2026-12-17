@@ -119,8 +119,8 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `spell N SPELL` | Setup. Character N knows SPELL (`spells.tsv`'s id; plan magic-normal-spells; `spell 4 fire_bolt`), whatever its skills. |
 | `quick N SPELL` | Setup. As `spell`, and SPELL is character N's quick spell: `key Z` casts it (`quick 4 fire_bolt`). |
 | `points N AMOUNT` | Setup. As `--points`: character N has AMOUNT skill points to spend on the Skills page (`points 1 10`). |
-| `award N ID` | Setup. Grants award ID (`awards.tsv`) to character N; a knowledge to the party (plan awards-page; `award 1 quest_bat_cave`). |
-| `know ID` | Setup. The party knows ID (`knowledge.tsv`; plan knowledge; `know cartography`). |
+| `award N ID` | Setup. Grants award ID (`awards.tsv`) to character N, a knowledge too (plan awards-page; `award 1 quest_bat_cave`). |
+| `know ID` | Setup. Every member knows ID (`knowledge.tsv`; plan knowledge; `know cartography`); one member: `award N ID`. |
 | `quest ID` | Setup. The party has quest ID (`quests.tsv`) given, its goal not met (plan village-quests; `quest bat_cave`). |
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
 | `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |

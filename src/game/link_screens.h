@@ -32,8 +32,8 @@ class LinkScreens : public Screen {
   public:
 	// The people and what they say (the game's tables), read when a screen opens.
 	void setPeople(const Tables* tables, const std::map<std::string, Talk>* talk);
-	// The party who learns from a teacher (plan knowledge) and takes quests (plan village-quests: `selected` gets a
-	// reward's item first).
+	// The party who learns from a teacher (plan knowledge: `selected` learns, plan knowledge-per-person) and takes
+	// quests (plan village-quests: `selected` gets a reward's item first).
 	void setParty(Party* party, const PartyTables* tables, const int* selected = nullptr);
 	void openBuilding(const std::string& id);
 	// A walker's talk box (plan village-walkers).

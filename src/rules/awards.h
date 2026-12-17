@@ -8,14 +8,14 @@
 #include <vector>
 
 // Awards (plan awards-page, MM's Awards page; design.md UI): what a character has done and earned, rows of
-// awards.tsv. A quest done or a promotion is the character's own (Character::awards: the quest code grants a quest to
-// all four, the promotion to the one promoted); a knowledge is the party's (Party::knowledge, plan knowledge) and
-// shows on every character's page. GL-free; tests/unit/awards_test.cpp.
+// awards.tsv. Each is the character's own (Character::awards): the quest code grants a quest to all four, the
+// promotion to the one promoted, a knowledge to the one who learned it or was born to it (plan knowledge-per-person).
+// GL-free; tests/unit/awards_test.cpp.
 
-// Grants award `id` to character `member` (a knowledge: to the party). Once: a second grant does nothing. False when
-// it was had already or `id` is not an award.
+// Grants award `id` to character `member`. Once: a second grant does nothing. False when it was had already or `id`
+// is not an award.
 bool grant(const PartyTables& tables, Party& party, int member, std::string_view id);
-// Whether character `member` has it (a knowledge: the party).
+// Whether character `member` has it.
 [[nodiscard]] bool has(const PartyTables& tables, const Party& party, int member, std::string_view id);
 // The awards on character `member`'s page, grouped by kind in AwardKind's order (knowledge, promotions, quests), each
 // group in the order earned.

@@ -16,7 +16,7 @@ Every weapon skill has an item (dagger, sword, axe, spear, mace, staff, bow, sli
   `tools/blender/models/paper_doll.py` (riveted rings over the body, knee-long, short sleeves), rendered with
   `tools/paper_doll.py` (doll_offset written by it); `media/textures/inventory/mail_hauberk.png`.
 * Placed in the game: one in the default party's items (party_default.tsv, a character with the skill, e.g. the
-  Warrior's or Seer's grid) so it can be tried on.
+  Fighter's or Missionary's grid) so it can be tried on.
 * Tests: the tables' validator passes; a unit test that every armour skill and weapon skill has at least one item
   (it guards this rule); a scenario `shot` of the doll wearing it.
 

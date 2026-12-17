@@ -1,7 +1,7 @@
 # Plan awards-page: the Awards page (key A on the character's screen): Darius's groups, a row's info box, Rūta's own.
 award 1 baltic
 award 1 cartography
-award 1 promotion_warrior_veteran
+award 1 promotion_fighter_champion
 award 1 quest_granary_rats
 award 1 quest_bat_cave
 award 2 quest_herb_woman

@@ -203,7 +203,9 @@ std::optional<Trip> LinkScreens::choose(int option) {
 			ui::message(q.message);
 	} else if (option >= quests && party_ != nullptr && partyTables_ != nullptr) { // a Learn tile
 		const std::string& id = talk->teaches[static_cast<size_t>(option - quests)].id;
-		ui::message(learnText(*partyTables_, *party_, id, learn(*partyTables_, *party_, id)));
+		const int learner = selected_ != nullptr ? *selected_ : 0; // the selected one (plan knowledge-per-person)
+		const LearnCheck check = learn(*partyTables_, *party_, learner, id);
+		ui::message(learnText(*partyTables_, *party_, learner, id, check));
 	}
 	return std::nullopt;
 }

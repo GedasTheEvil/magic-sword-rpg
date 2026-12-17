@@ -221,6 +221,8 @@ StatLine statLine(const Tables& tables, const PartyTables& partyTables, const Ch
 		const SpellRow* spell = tables.spell(c.quickSpell);
 		return {"Quick spell:", spell != nullptr ? spell->name : "None", {}, StatTone::Plain, {}};
 	}
+	case StatRow::Homeland:
+		return {"Homeland:", homelandName(c.homeland), {}, StatTone::Plain, {}};
 	case StatRow::Age:
 		return {"Age", std::to_string(c.age), {}, StatTone::Plain, {}};
 	case StatRow::Level:
@@ -305,6 +307,12 @@ std::string statInfo(const Tables& tables, const PartyTables& partyTables, const
 		return std::format("Condition: {}, the worst one", line.value);
 	case StatRow::QuickSpell:
 		return std::format("Quick spell: {}\nZ casts it; the spellbook (C) sets it", line.value);
+	case StatRow::Homeland:
+		return std::format(
+			"Homeland: {}\nWhere the character comes from: its tongue and what it knows from birth (the "
+			"Awards page)",
+			line.value
+		);
 	case StatRow::Age:
 		return std::format("Age {}: no ageing yet", c.age);
 	case StatRow::Level:

@@ -20,12 +20,12 @@ off early and costs nothing later fits that arc.
 * Picking needs it (src/rules/forage.h): without it the use key or a click on a plant says "Nobody in the party
   knows how to forage this" and the plant stays; the hint in reach says so too, not "Space to pick". With it,
   everything picks as now. Unit tests: picking refused without, allowed with.
-* Who knows it at the start (the user, 2026-12-15): a herbalist brings it. A new party with at least one herbalist
-  knows Foraging (its award on every page) from the creation screen's Accept and the default party (Ruta); change
-  that class before Accept and, with no herbalist left, the party does not know it. Hunters do not bring it. Checked
-  once, at the party's making: once known it stays (a knowledge is the party's), even if the herbalist dies. A rule
-  in the start knowledge (giveStartKnowledge: a knowledge row's `start` by class, e.g. `start herbalist`, or a
-  class column), unit-tested: with a herbalist, without, the class changed before Accept. A party without one
+* Who knows it at the start (the user, 2026-12-15): a herbalist brings it. Since plan
+  [knowledge-per-person](knowledge-per-person.feature.md) a knowledge is the character's own: every
+  herbalist knows Foraging from birth (its award on its own page), the party forages while a conscious member knows
+  it (`knows(party, id)`). Hunters do not bring it. A rule in the start knowledge (createCharacter reads
+  knowledge.tsv's `start`, today homelands or `all`: add a class there, e.g. `start herbalist`, or a class column),
+  unit-tested: with a herbalist, without, the class changed before Accept. A party without one
   learns it from Žieda, the herb woman (`teaches foraging` in zieda.txt).
 * Her quest (plan village-quests, bring 5 chanterelles and 5 bilberries) stays doable either way: she teaches what
   she asks for. Her offer text may point to it ("If you do not know a chanterelle from a toadstool, I can teach

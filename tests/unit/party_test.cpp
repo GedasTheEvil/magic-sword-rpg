@@ -18,13 +18,13 @@ bool anyHas(const std::vector<std::string>& list, const std::string& part) {
 const std::string CLASS_HEAD =
 	"id\tname\ttier\tfrom\tpath\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\t"
 	"bonus_points\thealth\thealth_gain\tmana\tmana_gain\tcasting\tresist_fire\tskills_fixed\t"
-	"skills_pick\n";
+	"skills_pick\thomeland\n";
 const std::string WARRIOR =
 	"warrior\tWarrior\t1\t\t\t16 9-30\t7 5-15\t7 5-15\t15 9-30\t13 7-25\t12 7-25\t20\t30\t4\t\t\t"
-	"none\t\tsword light_armour\taxe shield bodybuilding\n";
+	"none\t\tsword light_armour\taxe shield bodybuilding\tany\n";
 const std::string WITCH =
 	"witch\tSorcerer\t1\t\t\t7 5-15\t16 9-30\t9 5-20\t9 5-20\t10 5-20\t13 7-25\t20\t14\t2\t14\t4\t"
-	"intellect\t10\tdagger fire\tstaff air water\n";
+	"intellect\t10\tdagger fire\tstaff air water\tbaltic\n";
 
 std::vector<std::string> classErrors(const std::string& rows) {
 	MapErrors errors("c.tsv");
@@ -78,6 +78,7 @@ TEST_CASE("classes: a promotion takes its class's empty cells, a tier 1 row its 
 	CHECK(rows[0].attributes[static_cast<size_t>(Attribute::Intellect)].base == 16);
 	CHECK(rows[0].attributes[static_cast<size_t>(Attribute::Intellect)].max == 30);
 	CHECK(rows[0].fixedSkills == std::vector<Skill>{Skill::Dagger, Skill::Fire});
+	CHECK(rows[0].homeland == Homeland::Baltic); // plan class-homelands
 	CHECK(rows[1].health == 14);
 	CHECK(rows[1].manaGain == 5);
 	CHECK(rows[1].casting == Casting::Intellect);
@@ -99,7 +100,7 @@ TEST_CASE("classes: a promotion's class above it, a tier below; the path at tier
 		anyHas(classErrors(WARRIOR + "warrior_x\tX\t2\twarrior\tdark\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n"), "path: tier 3")
 	);
 	CHECK(anyHas(
-		classErrors("x\tX\t1\t\t\t9\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t\t1\t1\t\t\tnone\t\ta b\tc d\n"),
+		classErrors("x\tX\t1\t\t\t9\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t\t1\t1\t\t\tnone\t\ta b\tc d\tbaltic\n"),
 		"might: '9' is not BASE MIN-MAX"
 	));
 	CHECK(anyHas(
@@ -108,9 +109,24 @@ TEST_CASE("classes: a promotion's class above it, a tier below; the path at tier
 	));
 	CHECK(anyHas(
 		classErrors(
-			"x\tX\t1\t\t\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t\t1\t1\t\t\tnone\t\tsword\taxe bow\n"
+			"x\tX\t1\t\t\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t\t1\t1\t\t\tnone\t\tsword\taxe bow\tbaltic\n"
 		),
 		"skills_fixed: needs 2"
+	));
+	// plan class-homelands: tier 1 names one, a promotion none.
+	CHECK(anyHas(
+		classErrors("x\tX\t1\t\t\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t\t1\t1\t\t\tnone\t\ta b\tc d\t\n"),
+		"homeland: tier 1 needs it"
+	));
+	CHECK(anyHas(
+		classErrors(
+			"x\tX\t1\t\t\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t7 5-15\t\t1\t1\t\t\tnone\t\ta b\tc d\tgaul\n"
+		),
+		"'gaul' is not one of"
+	));
+	CHECK(anyHas(
+		classErrors(WARRIOR + "warrior_x\tX\t2\twarrior\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tany\n"),
+		"homeland: only tier 1 has it"
 	));
 }
 
@@ -408,10 +424,23 @@ TEST_CASE("the shipped party tables load, the default party follows the creation
 	CHECK(t->skill(Skill::MediumArmour).name == "Medium armour");
 	CHECK(t->skill(Skill::HeavyArmour).name == "Heavy armour");
 	const Party party = defaultParty(*t);
-	CHECK(party.members[0].classId == "warrior");
-	CHECK(party.members[3].classId == "witch");
-	CHECK(className(*t->classRow("witch"), party.members[3].sex) == "Witch");
-	CHECK(className(*t->classRow("witch"), Sex::Male) == "Sorcerer");
+	CHECK(party.members[0].classId == "fighter");
+	CHECK(party.members[3].classId == "sorcerer");
+	// The names (plan class-homelands): one Sorcerer for both sexes, a woman's name where the row has one.
+	CHECK(className(*t->classRow("sorcerer"), party.members[3].sex) == "Sorcerer");
+	CHECK(className(*t->classRow("sorcerer_dark"), Sex::Female) == "Ragana");
+	CHECK(className(*t->classRow("sorcerer_dark"), Sex::Male) == "Raganius");
+	CHECK(className(*t->classRow("herbalist_dark"), Sex::Female) == "Žiniuonė");
+	CHECK(className(*t->classRow("missionary_light"), Sex::Female) == "Inquisitor");
+	CHECK(className(*t->classRow("hunter_light"), Sex::Male) == "Warden of the Order");
+	CHECK(className(*t->classRow("fighter_dark"), Sex::Male) == "Leitis");
+	// A homeland per class, the Fighter's the player's (plan class-homelands).
+	CHECK(t->classRow("fighter")->homeland == std::nullopt);
+	CHECK(t->classRow("hunter")->homeland == Homeland::Slavic);
+	CHECK(t->classRow("missionary")->homeland == Homeland::Germanic);
+	CHECK(t->classRow("sorcerer")->homeland == Homeland::Baltic);
+	CHECK(t->classRow("herbalist")->homeland == Homeland::Baltic);
+	CHECK(t->classRow("herbalist_dark")->homeland == std::nullopt); // tier 1 alone has one
 	for (const Character& c : party.members) {
 		CHECK(c.health == c.healthMax);
 		CHECK(c.healthMax > 0);
@@ -419,8 +448,8 @@ TEST_CASE("the shipped party tables load, the default party follows the creation
 	CHECK(party.members[0].manaMax == 0);
 	CHECK(party.members[3].manaMax > 0);
 	const std::string dump = partyDump(*t, party);
-	CHECK(dump.find("Darius (male, Warrior level 1)") != std::string::npos);
-	CHECK(dump.find("Eglė (female, Witch level 1)") != std::string::npos);
+	CHECK(dump.find("Darius (male, Fighter level 1)") != std::string::npos);
+	CHECK(dump.find("Eglė (female, Sorcerer level 1)") != std::string::npos);
 }
 
 TEST_CASE("the default party: four rows, the picks as skills") {

@@ -32,67 +32,77 @@ std::vector<std::string> idsOf(const std::vector<const AwardRow*>& rows) {
 	return ids;
 }
 
+// The default party without its knowledge from birth (plan knowledge-per-person).
+Party bareParty(const PartyTables& t) {
+	Party party = defaultParty(t);
+	for (Character& c : party.members)
+		c.awards.clear();
+	return party;
+}
+
 } // namespace
 
-TEST_CASE("awards: granted once; a quest or promotion the character's, a knowledge the party's") {
+TEST_CASE("awards: granted once, each the character's own, a knowledge too (plan knowledge-per-person)") {
 	const PartyTables& t = shipped();
-	Party party = defaultParty(t);
-	party.knowledge.clear(); // without its start knowledge (plan knowledge)
+	Party party = bareParty(t);
 	CHECK(grant(t, party, 0, "quest_bat_cave"));
 	CHECK_FALSE(grant(t, party, 0, "quest_bat_cave")); // a second grant is nothing
 	CHECK(party.members[0].awards == std::vector<std::string>{"quest_bat_cave"});
 	CHECK(has(t, party, 0, "quest_bat_cave"));
 	CHECK_FALSE(has(t, party, 1, "quest_bat_cave")); // its own
 	CHECK(grant(t, party, 2, "cartography"));
-	for (int m = 0; m < PARTY_SIZE; m++)
-		CHECK(has(t, party, m, "cartography")); // the party's
-	CHECK_FALSE(grant(t, party, 3, "cartography"));
-	CHECK(party.knowledge == std::vector<std::string>{"cartography"});
-	CHECK(party.members[2].awards.empty());
+	CHECK(has(t, party, 2, "cartography"));
+	CHECK_FALSE(has(t, party, 3, "cartography")); // its own
+	CHECK_FALSE(grant(t, party, 2, "cartography"));
+	CHECK(grant(t, party, 3, "cartography"));
+	CHECK(party.members[2].awards == std::vector<std::string>{"cartography"});
 	CHECK_FALSE(grant(t, party, 0, "no_such_award"));
 	CHECK_FALSE(grant(t, party, 4, "quest_herb_woman"));
 }
 
 TEST_CASE("awards: the page's order: knowledge, promotions, quests, each as earned") {
 	const PartyTables& t = shipped();
-	Party party = defaultParty(t);
-	party.knowledge.clear(); // without its start knowledge (plan knowledge)
+	Party party = bareParty(t);
 	grant(t, party, 0, "quest_herb_woman");
-	grant(t, party, 0, "promotion_warrior_veteran");
+	grant(t, party, 0, "promotion_fighter_champion");
 	grant(t, party, 0, "rune_lore");
 	grant(t, party, 0, "quest_bat_cave");
+	grant(t, party, 0, "baltic");
 	grant(t, party, 1, "baltic");
 	CHECK(
 		idsOf(awardsOf(t, party, 0)) == std::vector<std::string>{
 											"rune_lore",
 											"baltic",
-											"promotion_warrior_veteran",
+											"promotion_fighter_champion",
 											"quest_herb_woman",
 											"quest_bat_cave"
 										}
 	);
-	CHECK(idsOf(awardsOf(t, party, 1)) == std::vector<std::string>{"rune_lore", "baltic"});
+	CHECK(idsOf(awardsOf(t, party, 1)) == std::vector<std::string>{"baltic"});
 	// The promotion names the class for the character's sex.
 	Character c = party.members[0];
-	const AwardRow& storm = *t.award("promotion_witch_storm");
+	const AwardRow& healer = *t.award("promotion_herbalist_alchemist");
+	CHECK(awardText(t, c, healer) == "Promoted to Alchemist");
+	CHECK(awardText(t, c, healer, true) == "Made Alchemist for a cure that worked.");
+	c.classId = "missionary_dark";
+	const AwardRow named = {"x", AwardKind::Promotion, "Now {class}", "", "missionary_dark", 0};
 	c.sex = Sex::Female;
-	CHECK(awardText(t, c, storm) == "Promoted to Storm Witch");
+	CHECK(awardText(t, c, named) == "Now Vaidilutė");
 	c.sex = Sex::Male;
-	CHECK(awardText(t, c, storm) == "Promoted to Storm Sorcerer");
-	CHECK(awardText(t, c, storm, true) == "Made Storm Sorcerer for calling down the storm.");
+	CHECK(awardText(t, c, named) == "Now Vaidila");
 }
 
 TEST_CASE("awards: a promotion row names its class; an unknown kind is an error") {
 	MapErrors errors("awards.tsv");
 	const std::string head = "id\tkind\ttext\tinfo\tclass\n";
 	const std::vector<AwardRow> rows = parseAwards(
-		head + "q\tquest\tQ\t\t\np\tpromotion\tP {class}\tlonger\twarrior_veteran\n",
+		head + "q\tquest\tQ\t\t\np\tpromotion\tP {class}\tlonger\tfighter_champion\n",
 		errors
 	);
 	CHECK(errors.empty());
 	REQUIRE(rows.size() == 2);
 	CHECK(rows[0].info == "Q"); // the row's text by default
-	CHECK(rows[1].classId == "warrior_veteran");
+	CHECK(rows[1].classId == "fighter_champion");
 	MapErrors bad("awards.tsv");
 	parseAwards(head + "p\tpromotion\tP\t\t\nx\tfeat\tX\t\t\n", bad);
 	CHECK(bad.all().size() == 2);
@@ -100,8 +110,7 @@ TEST_CASE("awards: a promotion row names its class; an unknown kind is an error"
 
 TEST_CASE("the Awards page: a heading per kind, the rows under it, hit tests; empty says so; long lists scroll") {
 	const PartyTables& t = shipped();
-	Party party = defaultParty(t);
-	party.knowledge.clear(); // without its start knowledge (plan knowledge)
+	Party party = bareParty(t);
 	const CharacterScreenLayout l = characterScreen(CharacterPage::Awards);
 	CHECK(pageButton(CharacterPage::Awards) == ScreenButton::Awards);
 	CHECK(buttonPage(ScreenButton::Awards) == CharacterPage::Awards);
@@ -114,7 +123,7 @@ TEST_CASE("the Awards page: a heading per kind, the rows under it, hit tests; em
 	CHECK(p.lines.empty());
 	grant(t, party, 0, "quest_bat_cave");
 	grant(t, party, 0, "baltic");
-	grant(t, party, 0, "promotion_warrior_veteran");
+	grant(t, party, 0, "promotion_fighter_champion");
 	p = awardsPage(l, t, party, 0);
 	CHECK_FALSE(p.empty);
 	REQUIRE(p.lines.size() == 6);

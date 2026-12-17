@@ -39,14 +39,22 @@ constexpr std::array<const char*, 2> SEX_NAMES = {"male", "female"};
 enum class SkillGroup : std::uint8_t { Weapon, Armour, Magic, Misc };
 constexpr std::array<const char*, 4> SKILL_GROUP_NAMES = {"weapon", "armour", "magic", "misc"};
 
-// The attribute(s) whose bonus feeds mana: none (the Warrior), intellect, personality, or both (the Herbalist: their
+// The attribute(s) whose bonus feeds mana: none (the Fighter), intellect, personality, or both (the Herbalist: their
 // bonuses' mean).
 enum class Casting : std::uint8_t { None, Intellect, Personality, Both };
 constexpr std::array<const char*, 4> CASTING_NAMES = {"none", "intellect", "personality", "both"};
 
-// The third tier's choice: the orders' Light or Velnias's Dark.
+// The third tier's choice, the party's path: the Christian (Light) or the Pagan (Dark).
 enum class Path : std::uint8_t { None, Light, Dark };
 constexpr std::array<const char*, 3> PATH_NAMES = {"", "light", "dark"};
+
+// Where a character comes from (plan class-homelands, game-lore.md Classes and homelands): its names (names.tsv) and
+// what it knows from birth (knowledge.tsv's start).
+enum class Homeland : std::uint8_t { Baltic, Germanic, Slavic };
+constexpr std::array<const char*, 3> HOMELAND_NAMES = {"baltic", "germanic", "slavic"};
+constexpr int HOMELANDS = static_cast<int>(HOMELAND_NAMES.size());
+// Its name as shown ("Baltic").
+[[nodiscard]] const char* homelandName(Homeland homeland);
 
 enum class Condition : std::uint8_t {
 	Good,
@@ -92,6 +100,7 @@ struct ClassRow {
 	std::string from; // the class row it promotes from (tier 2 and 3)
 	Path path = Path::None; // tier 3 only
 	// Tier 1 only: creation.
+	std::optional<Homeland> homeland; // none: any, the player picks (the Fighter)
 	std::array<AttributeRange, ATTRIBUTES> attributes{};
 	int bonusPoints = 0;
 	std::vector<Skill> fixedSkills, pickSkills;
@@ -139,6 +148,7 @@ struct CreationChoice {
 	// `id+enchantment` or `id+enchantment=amount` (parseItem, item.h; plan unidentified-items).
 	std::vector<std::string> items;
 	int age = 0; // party_default.tsv's age; 0: the class's (plan character-stats-page)
+	Homeland homeland = Homeland::Baltic; // a class of any homeland's pick; else the class's wins (homelandOf)
 	int line = 0; // party_default.tsv's
 };
 
@@ -155,12 +165,13 @@ struct AwardRow {
 	int line = 0;
 };
 
-// A knowledge (plan knowledge, design.md Party): what a teacher asks for it, whether a new party has it. Its name and
-// right-click text are its award row's (kind knowledge): every knowledge has one, every knowledge award a row here.
+// A knowledge (plans knowledge, knowledge-per-person; design.md Party): what a teacher asks for it, the homelands that
+// know it from birth. Its name and right-click text are its award row's (kind knowledge): every knowledge has one,
+// every knowledge award a row here.
 struct KnowledgeRow {
 	std::string id;
 	int price = 0; // gold
-	bool start = false; // a new party knows it (Baltic)
+	std::array<bool, HOMELANDS> start{}; // by Homeland: a new character of it knows it (all: the Olden tongue)
 	int line = 0;
 };
 
@@ -193,6 +204,7 @@ constexpr size_t NAME_LETTERS =
 struct NameRow {
 	std::string name;
 	Sex sex = Sex::Male;
+	Homeland homeland = Homeland::Baltic; // plan class-homelands
 	int line = 0;
 };
 
@@ -227,6 +239,8 @@ struct PartyTables {
 };
 
 [[nodiscard]] const std::string& className(const ClassRow& row, Sex sex);
+// A choice's homeland (plan class-homelands): its class's, or its own pick for a class of any homeland.
+[[nodiscard]] Homeland homelandOf(const PartyTables& tables, const CreationChoice& choice);
 
 // One file's rows from its text (each table checks its own rows; the cross checks are loadPartyTables').
 std::vector<ClassRow> parseClasses(std::string_view text, MapErrors& errors);
@@ -239,8 +253,8 @@ std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors);
 std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& errors);
 // The sex of each portrait, in portrait order (a row each, 0 to PORTRAITS-1).
 std::vector<Sex> parsePortraits(std::string_view text, MapErrors& errors);
-// The names; refused: a bad sex, more than NAME_LETTERS letters, malformed UTF-8, a letter the name field cannot type,
-// fewer than PARTY_SIZE + 1 names of a sex.
+// The names; refused: a bad sex or homeland, more than NAME_LETTERS letters, malformed UTF-8, a letter the name field
+// cannot type, fewer than PARTY_SIZE + 1 names of a sex and homeland.
 std::vector<NameRow> parseNames(std::string_view text, MapErrors& errors);
 // The rows as choices; the sex is not read (loadPartyTables sets it from the portrait); checked against the creation
 // rule by loadPartyTables.

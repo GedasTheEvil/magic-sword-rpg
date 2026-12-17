@@ -15,36 +15,43 @@ std::string nameOf(const PartyTables& tables, std::string_view id) {
 
 } // namespace
 
-bool knows(const Party& party, std::string_view id) { return std::ranges::contains(party.knowledge, id); }
+bool knows(const Character& c, std::string_view id) { return std::ranges::contains(c.awards, id); }
 
-LearnCheck canLearn(const PartyTables& tables, const Party& party, std::string_view id) {
+bool knows(const Party& party, std::string_view id) {
+	return std::ranges::any_of(party.members, [&](const Character& c) { return conscious(c) && knows(c, id); });
+}
+
+LearnCheck canLearn(const PartyTables& tables, const Party& party, int member, std::string_view id) {
 	const KnowledgeRow* row = tables.knowledgeRow(id);
-	if (row == nullptr)
+	if (row == nullptr || member < 0 || member >= PARTY_SIZE)
 		return LearnCheck::NotKnowledge;
-	if (knows(party, id))
+	if (knows(party.members[static_cast<size_t>(member)], id))
 		return LearnCheck::Known;
 	if (party.gold < row->price)
 		return LearnCheck::Gold;
 	return LearnCheck::Ok;
 }
 
-LearnCheck learn(const PartyTables& tables, Party& party, std::string_view id) {
-	const LearnCheck check = canLearn(tables, party, id);
+LearnCheck learn(const PartyTables& tables, Party& party, int member, std::string_view id) {
+	const LearnCheck check = canLearn(tables, party, member, id);
 	if (check != LearnCheck::Ok)
 		return check;
 	party.gold -= tables.knowledgeRow(id)->price;
-	grant(tables, party, 0, id);
+	grant(tables, party, member, id);
 	return check;
 }
 
-std::string learnText(const PartyTables& tables, const Party& party, std::string_view id, LearnCheck check) {
+std::string
+learnText(const PartyTables& tables, const Party& party, int member, std::string_view id, LearnCheck check) {
 	const std::string name = nameOf(tables, id);
 	const KnowledgeRow* row = tables.knowledgeRow(id);
+	const std::string who = member >= 0 && member < PARTY_SIZE ? party.members[static_cast<size_t>(member)].name
+															   : "No one";
 	switch (check) {
 	case LearnCheck::Ok:
-		return std::format("The party learns {} for {} gold", name, row->price);
+		return std::format("{} learns {} for {} gold", who, name, row->price);
 	case LearnCheck::Known:
-		return std::format("The party knows {} already", name);
+		return std::format("{} knows {} already", who, name);
 	case LearnCheck::Gold:
 		return std::format("{} costs {} gold: the party has {}", name, row->price, party.gold);
 	case LearnCheck::NotKnowledge:
@@ -58,12 +65,6 @@ std::string learnTitle(const PartyTables& tables, std::string_view id) { return 
 std::string learnOffer(const PartyTables& tables, std::string_view id) {
 	const KnowledgeRow* row = tables.knowledgeRow(id);
 	return std::format("I can teach you {} for {} gold.", nameOf(tables, id), row != nullptr ? row->price : 0);
-}
-
-void giveStartKnowledge(const PartyTables& tables, Party& party) {
-	for (const KnowledgeRow& k : tables.knowledge)
-		if (k.start)
-			grant(tables, party, 0, k.id);
 }
 
 void checkTeachers(

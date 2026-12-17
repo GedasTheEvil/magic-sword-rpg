@@ -39,7 +39,7 @@ const SpellRow& spell(std::string_view id) {
 	return *s;
 }
 
-// The default party; Eglė (3) a witch with fire and air, Gintaras (2) spirit and mind, Rūta (1) body.
+// The default party; Eglė (3) a sorcerer with fire and air, Bruno (2) spirit and mind, Rūta (1) body.
 Party party() {
 	Party p = defaultParty(shipped().party);
 	for (Character& c : p.members)
@@ -133,7 +133,7 @@ TEST_CASE("a new caster starts with its schools' first spells to read") {
 	};
 	CHECK(carries(3, "rune_torchlight")); // Eglė: fire and air
 	CHECK(carries(3, "rune_far_sight"));
-	CHECK(carries(2, "book_see_life")); // Gintaras: spirit and mind, books only
+	CHECK(carries(2, "book_see_life")); // Bruno: spirit and mind, books only
 	CHECK(carries(2, "book_steady_mind"));
 	CHECK(carries(1, "rune_first_aid")); // Rūta: body
 	CHECK_FALSE(std::ranges::any_of(p.members[0].inventory.items(), [](const PlacedItem& i) {
@@ -331,14 +331,14 @@ TEST_CASE("Cure Weakness: only a weakness younger than its limit; Steady Mind cu
 	p.members[1].skills[static_cast<size_t>(Skill::Body)] = {10, Rank::Grandmaster}; // no limit
 	CHECK(castOnParty(t, pt, p, 1, 0, spell("cure_weakness"), NOW * 100, rng).worked);
 
-	Character& gintaras = p.members[2];
+	Character& bruno = p.members[2];
 	setCondition(darius, Condition::Afraid, NOW);
 	setCondition(p.members[3], Condition::Afraid, NOW);
 	CHECK(castOnParty(t, pt, p, 2, 0, spell("steady_mind"), NOW, rng).worked); // normal: one character
 	CHECK_FALSE(darius.conditions.test(static_cast<size_t>(Condition::Afraid)));
 	CHECK(p.members[3].conditions.test(static_cast<size_t>(Condition::Afraid)));
 	CHECK(setCondition(darius, Condition::Afraid, NOW)); // no guard at normal
-	gintaras.skills[static_cast<size_t>(Skill::Mind)] = {7, Rank::Master};
+	bruno.skills[static_cast<size_t>(Skill::Mind)] = {7, Rank::Master};
 	CHECK(castOnParty(t, pt, p, 2, -1, spell("steady_mind"), NOW, rng).worked); // the whole party, a guard
 	CHECK_FALSE(p.members[3].conditions.test(static_cast<size_t>(Condition::Afraid)));
 	CHECK_FALSE(setCondition(darius, Condition::Afraid, NOW + 1));
@@ -350,8 +350,8 @@ TEST_CASE("the spellbook's schools and slots; the quick spell on the Stats page"
 	const Tables& t = shipped().tables;
 	const PartyTables& pt = shipped().party;
 	Party p = party();
-	Character& gintaras = p.members[2];
-	CHECK(knownSchools(pt, gintaras) == std::vector<Skill>{Skill::Spirit, Skill::Mind});
+	Character& bruno = p.members[2];
+	CHECK(knownSchools(pt, bruno) == std::vector<Skill>{Skill::Spirit, Skill::Mind});
 	CHECK(knownSchools(pt, p.members[0]).empty());
 	// A school's slots: its rows in the table's order, known or not.
 	const std::vector<const SpellRow*> spirit = schoolSpells(t, Skill::Spirit);
@@ -359,9 +359,9 @@ TEST_CASE("the spellbook's schools and slots; the quick spell on the Stats page"
 	CHECK(spirit[0]->id == "see_life");
 	CHECK(spirit[1]->id == "bless");
 	CHECK(spirit[2]->id == "turn_undead");
-	CHECK(statLine(t, pt, gintaras, StatRow::QuickSpell).value == "None");
-	gintaras.quickSpell = "mind_blast";
-	CHECK(statLine(t, pt, gintaras, StatRow::QuickSpell).value == "Mind Blast");
+	CHECK(statLine(t, pt, bruno, StatRow::QuickSpell).value == "None");
+	bruno.quickSpell = "mind_blast";
+	CHECK(statLine(t, pt, bruno, StatRow::QuickSpell).value == "Mind Blast");
 }
 
 TEST_CASE("a spell's info box, MM6's: the school, the mana, the text and a line per rank") {

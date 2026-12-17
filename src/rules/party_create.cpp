@@ -1,5 +1,4 @@
 #include "party_create.h"
-#include "knowledge.h"
 #include "../core/utf8.h"
 #include <algorithm>
 #include <format>
@@ -35,11 +34,12 @@ void stepPortrait(const PartyTables& tables, PartyCreation& creation, int member
 	if (static_cast<size_t>(c.portrait) >= tables.portraitSex.size())
 		return;
 	c.sex = tables.portraitSex[static_cast<size_t>(c.portrait)];
-	// A name of the sex that no member has now (the member's own too: the name changes each step); all of the sex's
-	// when every one is taken.
+	// A name of the sex and homeland that no member has now (the member's own too: the name changes each step); all
+	// of theirs when every one is taken.
+	const Homeland homeland = homelandOf(tables, c);
 	std::vector<const NameRow*> free, all;
 	for (const NameRow& n : tables.names) {
-		if (n.sex != c.sex)
+		if (n.sex != c.sex || n.homeland != homeland)
 			continue;
 		all.push_back(&n);
 		if (std::ranges::none_of(creation.choices, [&](const CreationChoice& m) { return m.name == n.name; }))
@@ -66,6 +66,19 @@ void stepClass(const PartyTables& tables, PartyCreation& creation, int delta) {
 	for (Skill s : row.pickSkills)
 		if (c.picks.size() < STARTING_SKILLS && !std::ranges::contains(c.picks, s))
 			c.picks.push_back(s);
+}
+
+bool stepHomeland(const PartyTables& tables, PartyCreation& creation) {
+	const ClassRow* row = shownClass(tables, creation);
+	if (row == nullptr)
+		return false;
+	if (row->homeland.has_value()) {
+		creation.refusal = std::format("The {} is {}", row->name, homelandName(*row->homeland));
+		return false;
+	}
+	Homeland& homeland = shown(creation).homeland;
+	homeland = static_cast<Homeland>((static_cast<int>(homeland) + 1) % HOMELANDS);
+	return true;
 }
 
 bool raiseAttribute(const PartyTables& tables, PartyCreation& creation, Attribute a) {
@@ -167,7 +180,7 @@ std::optional<Party> acceptCreation(const PartyTables& tables, PartyCreation& cr
 			c.name.pop_back();
 		party.members[i] = createCharacter(tables, c);
 	}
-	giveStartKnowledge(tables, party); // plan knowledge
+	party.gold = START_GOLD; // plan knowledge-per-person; the knowledge comes with each character
 	creation.refusal.clear();
 	return party;
 }
@@ -193,7 +206,8 @@ PartyCreationLayout partyCreation(int pickCount) {
 	l.classPrev = {9.f, 48.f, 5.f, 5.f};
 	l.className = {15.f, 48.f, 32.f, 5.f};
 	l.classNext = {48.f, 48.f, 5.f, 5.f};
-	l.sex = {9.f, 41.5f, 44.f, 5.f};
+	l.sex = {9.f, 41.5f, 21.f, 5.f};
+	l.homeland = {32.f, 41.5f, 21.f, 5.f};
 	l.stats = {9.f, 32.f, 44.f, 8.f};
 	l.refusal = {9.f, 16.f, 44.f, 14.f};
 	l.accept = {9.f, 7.5f, 21.f, 7.f};
@@ -247,6 +261,7 @@ CreationHit creationAt(const PartyCreationLayout& layout, float x, float y) {
 	const std::pair<const ui::Rect*, P> buttons[] = {
 		{&layout.classPrev, P::ClassPrev},
 		{&layout.classNext, P::ClassNext},
+		{&layout.homeland, P::Homeland},
 		{&layout.accept, P::Accept},
 		{&layout.reset, P::Reset},
 	};
@@ -275,6 +290,9 @@ std::optional<Party> creationClick(const PartyTables& tables, PartyCreation& cre
 	case P::ClassPrev:
 	case P::ClassNext:
 		stepClass(tables, creation, hit.part == P::ClassNext ? 1 : -1);
+		break;
+	case P::Homeland:
+		stepHomeland(tables, creation);
 		break;
 	case P::Lower:
 		lowerAttribute(tables, creation, static_cast<Attribute>(hit.index));

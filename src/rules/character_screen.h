@@ -257,7 +257,7 @@ std::string swapOn(const Tables& tables, Character& c, const Item& item, int pos
 // Puts it back where it came from (its place is still free).
 void putBack(Party& party, const HeldItem& held);
 
-// Why an equip was refused (plan item-skill-ranks): "Gintaras has no Heavy armour skill", "Knight's plate needs Heavy
+// Why an equip was refused (plan item-skill-ranks): "Bruno has no Heavy armour skill", "Knight's plate needs Heavy
 // armour at Expert: Darius is at Normal", "Darius's body is taken" (canEquip's callers; a drop swaps instead, plan
 // inventory-ux); empty for Ok.
 [[nodiscard]] std::string equipRefusal(

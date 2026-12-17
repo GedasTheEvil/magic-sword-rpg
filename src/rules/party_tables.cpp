@@ -45,6 +45,16 @@ const std::string& className(const ClassRow& row, Sex sex) {
 	return sex == Sex::Female && !row.nameFemale.empty() ? row.nameFemale : row.name;
 }
 
+const char* homelandName(Homeland homeland) {
+	constexpr std::array<const char*, HOMELANDS> NAMES = {"Baltic", "Germanic", "Slavic"};
+	return NAMES[static_cast<size_t>(homeland)];
+}
+
+Homeland homelandOf(const PartyTables& tables, const CreationChoice& choice) {
+	const ClassRow* row = tables.classRow(choice.classId);
+	return row != nullptr && row->homeland.has_value() ? *row->homeland : choice.homeland;
+}
+
 namespace {
 
 constexpr int DEFAULT_AGE = 20; // a tier 1 row without an age
@@ -99,6 +109,7 @@ std::vector<TsvColumn> classColumns() {
 		{"name", true},
 		{"name_female"},
 		{"tier", true},
+		{"homeland"},
 		{"from"},
 		{"path"},
 		{"bonus_points"},
@@ -128,11 +139,17 @@ void readCreation(TsvReader& r, ClassRow& c) {
 			r.error(column, "only tier 1 has attributes");
 	}
 	if (c.tier > 1) {
-		for (const char* column : {"bonus_points", "skills_fixed", "skills_pick"})
+		for (const char* column : {"homeland", "bonus_points", "skills_fixed", "skills_pick"})
 			if (r.has(column))
 				r.error(column, "only tier 1 has it");
 		return;
 	}
+	// The homeland (plan class-homelands): one of HOMELAND_NAMES or any.
+	constexpr std::array<const char*, HOMELANDS + 1> HOMELAND_CELLS = {"baltic", "germanic", "slavic", "any"};
+	if (const int h = r.choice("homeland", HOMELAND_CELLS, -1); h < 0 && r.rowOk())
+		r.error("homeland", "tier 1 needs it (baltic, germanic, slavic or any)");
+	else if (h >= 0 && h < HOMELANDS)
+		c.homeland = static_cast<Homeland>(h);
 	c.bonusPoints = r.integer("bonus_points", 0, 1000, 0);
 	c.fixedSkills = readSkills(r, "skills_fixed");
 	c.pickSkills = readSkills(r, "skills_pick");
@@ -177,8 +194,15 @@ constexpr TsvColumn SKILL_COLUMNS[] = {{"id", true}, {"name", true}, {"group", t
 // --- party_default.tsv ---
 
 std::vector<TsvColumn> defaultPartyColumns() {
-	std::vector<TsvColumn> columns =
-		{{"name", true}, {"class", true}, {"portrait", false}, {"skills", true}, {"items", false}, {"age", false}};
+	std::vector<TsvColumn> columns = {
+		{"name", true},
+		{"class", true},
+		{"portrait", false},
+		{"skills", true},
+		{"items", false},
+		{"age", false},
+		{"homeland", false}
+	};
 	for (const char* a : ATTRIBUTE_NAMES)
 		columns.push_back({a, true});
 	return columns;
@@ -336,6 +360,7 @@ std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors) {
 
 std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& errors) {
 	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"price", true}, {"start"}};
+	constexpr std::array<const char*, HOMELANDS + 1> START_CELLS = {"baltic", "germanic", "slavic", "all"};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<KnowledgeRow> rows;
@@ -347,7 +372,15 @@ std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& error
 		k.line = row.line;
 		k.id = r.id("id");
 		k.price = r.integer("price", 0, 1'000'000, 0);
-		k.start = r.flag("start");
+		for (const std::string& word : r.ids("start")) { // plan knowledge-per-person: homelands, or all
+			const auto it = std::ranges::find(START_CELLS, word);
+			if (it == START_CELLS.end())
+				r.error("start", "'" + word + "' is not baltic, germanic, slavic or all");
+			else if (*it == std::string_view("all"))
+				k.start.fill(true);
+			else
+				k.start[static_cast<size_t>(it - START_CELLS.begin())] = true;
+		}
 		if (r.rowOk() && std::ranges::contains(rows, k.id, &KnowledgeRow::id))
 			r.error("id", "'" + k.id + "' again");
 		if (r.rowOk())
@@ -468,11 +501,11 @@ std::vector<Sex> parsePortraits(std::string_view text, MapErrors& errors) {
 }
 
 std::vector<NameRow> parseNames(std::string_view text, MapErrors& errors) {
-	constexpr TsvColumn COLUMNS[] = {{"name", true}, {"sex", true}};
+	constexpr TsvColumn COLUMNS[] = {{"name", true}, {"sex", true}, {"homeland", true}};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<NameRow> names;
-	std::array<size_t, 2> count{};
+	std::array<std::array<size_t, HOMELANDS>, 2> count{}; // by sex, then homeland
 	for (const TsvRow& row : tsv.rows) {
 		if (!r.headerOk())
 			break;
@@ -484,6 +517,10 @@ std::vector<NameRow> parseNames(std::string_view text, MapErrors& errors) {
 		if (sex < 0 && r.rowOk())
 			r.error("sex", "none");
 		n.sex = static_cast<Sex>(std::max(sex, 0));
+		const int homeland = r.choice("homeland", HOMELAND_NAMES, -1);
+		if (homeland < 0 && r.rowOk())
+			r.error("homeland", "none");
+		n.homeland = static_cast<Homeland>(std::max(homeland, 0));
 		if (const std::optional<size_t> letters = utf8Letters(n.name); !letters.has_value())
 			r.error("name", "not valid UTF-8");
 		else if (*letters > NAME_LETTERS)
@@ -498,16 +535,17 @@ std::vector<NameRow> parseNames(std::string_view text, MapErrors& errors) {
 				at += static_cast<size_t>(d.length);
 			}
 		if (r.rowOk()) {
-			count[static_cast<size_t>(n.sex)]++;
+			count[static_cast<size_t>(n.sex)][static_cast<size_t>(n.homeland)]++;
 			names.push_back(std::move(n));
 		}
 	}
 	for (size_t s = 0; s < count.size() && r.headerOk(); s++)
-		if (count[s] <= static_cast<size_t>(PARTY_SIZE))
-			errors.addFile(
-				std::string("too few ") + SEX_NAMES[s] + " names: " + std::to_string(count[s]) + ", at least " +
-				std::to_string(PARTY_SIZE + 1)
-			);
+		for (size_t h = 0; h < count[s].size(); h++)
+			if (count[s][h] <= static_cast<size_t>(PARTY_SIZE))
+				errors.addFile(
+					std::string("too few ") + SEX_NAMES[s] + " " + HOMELAND_NAMES[h] +
+					" names: " + std::to_string(count[s][h]) + ", at least " + std::to_string(PARTY_SIZE + 1)
+				);
 	return names;
 }
 
@@ -527,6 +565,7 @@ std::vector<CreationChoice> parseDefaultParty(std::string_view text, MapErrors& 
 		c.classId = r.id("class");
 		c.portrait = r.integer("portrait", 0, PORTRAITS - 1, index % PORTRAITS); // none: the row's place
 		c.age = r.integer("age", 0, 200, 0); // none: the class's
+		c.homeland = static_cast<Homeland>(r.choice("homeland", HOMELAND_NAMES, 0)); // none: Baltic (a Fighter's)
 		for (int a = 0; a < ATTRIBUTES; a++)
 			c.attributes[static_cast<size_t>(a)] =
 				r.integer(ATTRIBUTE_NAMES[static_cast<size_t>(a)], 0, MAX_ATTRIBUTE, 0);

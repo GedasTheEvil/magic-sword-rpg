@@ -294,7 +294,7 @@ TEST_CASE("drag and drop: onto the doll anywhere by the equip rule, off it again
 	const CharacterScreenLayout l = characterScreen();
 	ItemPictures pictures{MEDIA_DIR};
 	Party party = emptyParty();
-	Character& darius = party.members[0]; // a warrior: sword, light armour, shield; no heavy armour
+	Character& darius = party.members[0]; // a fighter: sword, light armour, shield; no heavy armour
 	REQUIRE(darius.inventory.place(Item{"sword"}, 0, 0, cellsOf("sword")));
 	REQUIRE(darius.inventory.place(Item{"plate_armour"}, 2, 0, cellsOf("plate_armour")));
 	REQUIRE(darius.inventory.place(Item{"spear"}, 6, 0, cellsOf("spear")));
@@ -497,7 +497,7 @@ TEST_CASE("drag and drop: onto a portrait, into that character's grid; no room, 
 	DropTarget t = dropTarget(l, tables, party.members[0], *held, sx, sy, 2); // the portrait wins over the grid
 	CHECK(t.on == DropOn::Portrait);
 	CHECK(t.member == 2);
-	CHECK(drop(tables, pt, party, 0, *held, t, pictures) == "Sword to Gintaras");
+	CHECK(drop(tables, pt, party, 0, *held, t, pictures) == "Sword to Bruno");
 	CHECK(party.members[0].inventory.items().empty());
 	REQUIRE(party.members[2].inventory.at(1, 0) != nullptr); // the first free cell, beside the dagger
 	CHECK(party.members[2].inventory.at(1, 0)->item.id == "sword");
@@ -585,12 +585,12 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 	REQUIRE(errors.size() >= 2);
 	CHECK(errors[0].starts_with("t/party_default.tsv:"));
 	CHECK(errors[0].find("items: no item 'no_such_thing'") != std::string::npos);
-	CHECK(errors[1].find("items: no room for 'spear' in Gintaras's grid") != std::string::npos);
+	CHECK(errors[1].find("items: no room for 'spear' in Bruno's grid") != std::string::npos);
 
 	MapErrors parsed("p.tsv");
 	const std::vector<CreationChoice> rows = parseDefaultParty(
 		"name\tclass\tportrait\tmight\tintellect\tpersonality\tendurance\taccuracy\tspeed\tskills\titems\n"
-		"A\twarrior\t5\t1\t1\t1\t1\t1\t1\tsword axe\tsword plate_armour\n",
+		"A\tfighter\t5\t1\t1\t1\t1\t1\t1\tsword axe\tsword plate_armour\n",
 		parsed
 	);
 	REQUIRE(rows.size() == 1);
@@ -674,7 +674,7 @@ TEST_CASE("the Skills page (plan character-skills-page): MM6's two panels, the k
 	CHECK(pageButton(CharacterPage::Skills) == ScreenButton::Skills);
 	CHECK(pageButton(CharacterPage::Stats) == ScreenButton::Stats);
 	CHECK(pageButton(CharacterPage::Inventory) == ScreenButton::Inventory);
-	Character darius = emptyParty().members[0]; // a warrior: sword, light armour, shield, bodybuilding and picks
+	Character darius = emptyParty().members[0]; // a fighter: sword, light armour, shield, bodybuilding and picks
 	const SkillsPageLayout page = skillsPage(l, pt, darius);
 	CHECK(page.header.within(l.grid));
 	CHECK(page.panels[0].within(l.grid));
@@ -737,7 +737,7 @@ TEST_CASE("the Skills page: a click raises a skill the points allow, else says w
 	const std::string info = skillInfo(pt, darius, Skill::Sword);
 	CHECK(info.starts_with("Sword\n" + pt.skill(Skill::Sword).text + "\nLevel 2, Normal\n"));
 	CHECK(info.find("Next rank: Expert at level 4") != std::string::npos);
-	CHECK(info.find("Warrior's highest rank: Expert") != std::string::npos);
+	CHECK(info.find("Fighter's highest rank: Expert") != std::string::npos);
 	CHECK(info.find("Next level: 3 skill points") != std::string::npos);
 	darius.skills[static_cast<size_t>(Skill::HeavyArmour)] = {.level = 10, .rank = Rank::Grandmaster};
 	const std::string top = skillInfo(pt, darius, Skill::HeavyArmour);
@@ -754,7 +754,7 @@ TEST_CASE("the starting item of each skill (plan skill-starting-items): in the g
 	};
 	const auto worn = [](const Character& c, Slot slot) { return c.doll[static_cast<size_t>(slot)].id; };
 	const auto make = [&](const std::vector<Skill>& picks) {
-		CreationChoice choice = pt.defaultParty[0]; // Darius: a warrior (sword, light armour fixed)
+		CreationChoice choice = pt.defaultParty[0]; // Darius: a fighter (sword, light armour fixed)
 		choice.picks = picks;
 		return createCharacter(pt, choice);
 	};

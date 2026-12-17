@@ -1,6 +1,6 @@
 # Third tier perks: Paladin magic, skill bonuses
 
-Status: draft 2026-12-17, size M, needs first: [class-homelands](class-homelands.feature.draft.opus.md).
+Status: draft 2026-12-17, size M, needs first: [class-homelands](class-homelands.feature.md).
 
 ## Idea
 
@@ -23,7 +23,7 @@ A skill bonus works like an item enchantment's and stacks with them.
 * Paladin mana: `casting` personality on `fighter_light`, a mana base and gain. The mana counts back over the levels
   the character already has (MM's way: the whole pool at promotion), not only from the promotion on (agent's default).
 * `skills.tsv`: `fighter_light` expert in spirit, mind, body and light. He learns spells as anyone does (books need
-  letters: [knowledge-per-person](knowledge-per-person.feature.draft.opus.md)).
+  letters: [knowledge-per-person](knowledge-per-person.feature.md)).
 * Leitis: a higher `health_gain` on `fighter_dark` (balanced in the table; health counts back the same way).
 * Unit tests: the bonus in the effective level, not in the trainer's check, not on an unknown skill; Paladin mana at
   promotion; Leitis health.

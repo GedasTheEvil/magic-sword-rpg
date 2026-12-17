@@ -78,7 +78,8 @@ struct Attack {
 
 // --- The Stats page's rows ---
 
-// Every row the page shows, by panel: the attributes; health, mana, armour class; condition, quick spell; age, level,
+// Every row the page shows, by panel: the attributes; health, mana, armour class; condition, quick spell, homeland;
+// age, level,
 // experience;
 // attack, damage, shoot, damage; the resistances.
 enum class StatRow : std::uint8_t {
@@ -93,6 +94,7 @@ enum class StatRow : std::uint8_t {
 	ArmourClass,
 	Condition,
 	QuickSpell, // plan magic-normal-spells: the spell Z casts
+	Homeland, // plan class-homelands
 	Age,
 	Level,
 	Experience,

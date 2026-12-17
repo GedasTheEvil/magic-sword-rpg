@@ -9,8 +9,10 @@
 # creation screen keeps a row's items with its place, whatever class is made there. Empty for now (the user 2026-12-16):
 # a character starts with its skills' items only (skills.tsv's start_item, plan skill-starting-items).
 # age (optional): the character's age, shown only (plan character-stats-page); none: the class's.
-name	class	portrait	might	intellect	personality	endurance	accuracy	speed	skills	items	age
-Darius	warrior	4	25	7	7	22	17	12	shield bodybuilding		26
+# homeland (optional, plan class-homelands): a Fighter's (baltic, germanic, slavic); none: the class's, Baltic for a
+# Fighter.
+name	class	portrait	might	intellect	personality	endurance	accuracy	speed	skills	items	age	homeland
+Darius	fighter	4	25	7	7	22	17	12	shield bodybuilding		26	baltic
 Rūta	herbalist	1	9	17	17	15	13	15	body foraging		31
-Gintaras	seer	2	9	9	25	15	11	15	mind meditation		44
-Eglė	witch	5	7	25	12	13	10	17	air identify_item		20
+Bruno	missionary	2	9	9	25	15	11	15	mind meditation		44
+Eglė	sorcerer	5	7	25	12	13	10	17	air identify_item		20

@@ -553,7 +553,8 @@ void grantAwards(const PartyTables& tables, Party& party, std::vector<std::strin
 					std::format("{} line {}: {}: no knowledge '{}' in knowledge.tsv", gRun.path, c.line, c.text, c.word)
 				);
 			else
-				grant(tables, party, 0, c.word);
+				for (int m = 0; m < PARTY_SIZE; m++) // every member (plan knowledge-per-person)
+					grant(tables, party, m, c.word);
 		}
 		if (c.cmd == Cmd::Quest) { // plan village-quests: given
 			if (tables.quest(c.word) == nullptr)

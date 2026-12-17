@@ -88,15 +88,17 @@ step on the creation screen draws a random name of that sex from `names.tsv`, no
 type over it). Names are not unique (the user, 2026-12-15): a
 character, a villager and anyone else may share one; Lithuanian names, UTF-8.
 
-**Classes with promotions** (MM6/7's way), five. Being renamed by homeland (the user, 2026-12-17; plans
-[class-homelands](plan/class-homelands.feature.draft.opus.md), [tier3-perks](plan/tier3-perks.feature.draft.opus.md)):
-Fighter (any land) → Champion → Paladin / Leitis, Hunter (Slavic), Missionary (Germanic) → Cleric → Inquisitor /
-Vaidila, Sorcerer (Baltic) → Elementalist → Magus / Raganius, Herbalist (Baltic) → Alchemist → Master Alchemist /
-Žiniuonis; the Paladin gains mana, self schools and holy to expert, the Leitis health and skill bonuses. Today: Warrior (karys: the best melee, heavy armour, no magic), Hunter
-(medžiotojas: bow, light armour, a little Air and Earth), Seer (žynys: the priest; Spirit, Mind, Body), Witch or
-Sorcerer by sex (ragana / burtininkas, one class: Fire, Air, Water, Earth), Herbalist (žolininkė: druid-like,
-alchemy and foraging; Body, Earth, a little Water). Two promotions each: the second tier by a quest, the third
-follows the party's path. The class names are working names.
+**Classes with promotions** (MM6/7's way), five, each from a homeland whose names it takes (the user, 2026-12-17;
+plan [class-homelands](plan/class-homelands.feature.md); lore: [game-lore.md](game-lore.md#classes-and-homelands)):
+Fighter (any land, the player picks Baltic, Germanic or Slavic; the best melee, heavy armour, no magic) → Champion →
+Paladin / Leitis; Hunter (Slavic; bow, light armour, a little Air and Earth) → Tracker → Warden of the Order /
+Girinis; Missionary (Germanic, the priest; Spirit, Mind, Body) → Cleric → Inquisitor / Vaidila (f. Vaidilutė);
+Sorcerer (Baltic, one name for both sexes; Fire, Air, Water, Earth) → Elementalist → Magus / Raganius (f. Ragana);
+Herbalist (Baltic, druid-like, alchemy and foraging; Body, Earth, a little Water) → Alchemist → Master Alchemist /
+Žiniuonis (f. Žiniuonė). Two promotions each: the second tier by a quest, the third follows the party's path, its
+Christian name the Order's word, its Pagan name a Baltic one. To come ([tier3-perks](plan/tier3-perks.feature.draft.opus.md)):
+the Paladin gains mana, self schools and holy to expert, the Leitis health and skill bonuses. A character's homeland
+shows on its Stats page; a portrait step draws a name of its sex and homeland.
 
 **The path** (the user, 2026-12-15; MM7's way): midgame the whole party makes one story choice, the Christian path or
 the Pagan path. It cannot be changed. The Christian path leans on the self schools (spirit, mind, body) and Light. The
@@ -122,7 +124,8 @@ promotion follows the party's path. The path gates:
 schools, personality the Spirit, Mind and Body ones, the Herbalist both. An attribute's bonus follows MM's stepped
 table (data). Making a character: the class gives base attributes and their min and max, a pool of bonus points is
 spread over them; two starting skills fixed by the class, two picked from its list. The creation screen (plan
-party-create) comes before the game, preset with a default party: Warrior, Herbalist, Seer, Witch.
+party-create) comes before the game, preset with a default party: Fighter (Baltic), Herbalist, Missionary, Sorcerer.
+A new party has 200 gold (plan [knowledge-per-person](plan/knowledge-per-person.feature.md): one tongue's price).
 There a character gets a portrait (any of the 8, which sets the sex and draws a name), a name, a class; Accept needs a
 name and two picks, unspent bonus points are allowed (plan party-create's choice). A character starts with the item of each of its four
 skills (skills.tsv's `start_item`; plan skill-starting-items): a staff for the staff skill, a round shield for shield, ...,
@@ -143,21 +146,23 @@ has a maximum rank per skill (none: cannot learn it). The skills:
 
 A skill's effect comes with the plan that uses it; the table lists them all.
 
-**Knowledge** (the user, 2026-12-14; plan [knowledge](plan/solved/knowledge.feature.md); new to MM): what the
-party knows without a level or rank: tongues, letters (reading), rune lore, cartography. Party-wide today; to become per character, usable when a conscious member knows it,
-with starting knowledge by homeland (the user, 2026-12-17; plan
-[knowledge-per-person](plan/knowledge-per-person.feature.draft.opus.md)). Learned once from a
-teacher for gold only, no skill points; listed on every character's Awards page, not the Skills page. Tongues: Baltic
-(the party starts with it), Slavic, Germanic, Latin; to become: every character speaks the Olden tongue (placeholder,
-the ancients' common tongue) and their homeland's, the party starts with 200 gold, tongues cost 100 to 300 (the user,
-2026-12-17). A tongue gates talk (plan
+**Knowledge** (the user, 2026-12-14; plan [knowledge](plan/solved/knowledge.feature.md); new to MM): what a
+character knows without a level or rank: tongues, letters (reading), rune lore, cartography. Each character's own,
+MM3-5's way (the user, 2026-12-17; plan [knowledge-per-person](plan/knowledge-per-person.feature.md)): the party can use
+it while a conscious member knows it (conscious: not unconscious, dead, stoned or paralysed); learning a spell from a
+book or rune stone will need the learner's own letters or rune lore (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)).
+Known from birth by homeland (`knowledge.tsv`'s `start`): every character the Olden tongue (placeholder, the ancients'
+common tongue, never taught), a Balt the Baltic tongue and rune lore, a German the Germanic tongue and letters (reading
+Latin), a Slav the Slavic tongue. No Balt in the party: no one speaks Baltic. Learned once from a teacher for gold
+only, by one character (the selected one), no skill points; listed on that character's Awards page, not the Skills
+page. Tongues: Baltic 100 gold, Slavic 150, Germanic 200, Latin 300 (the user, 2026-12-17). A tongue gates talk (plan
 [languages](plan/languages.feature.draft.opus.md): the Order's people speak only Germanic, taught outside their towns;
 trade without a shared tongue still works at 30 % worse prices, whatever the merchant skill), letters gate books and spell books (sold only in Christian towns), rune lore the
 Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the world map (plan
 [cartography](plan/cartography.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters).
 A teacher is a person whose talk file has a `teaches ID` line: their dialog offers it under the greeting ("I can teach
-you Cartography for 500 gold.") and as a "Learn X" tile; taking it pays the price from the purse, once (a second time:
-refused, the message line says why, as it does for too little gold). Prices: 100 to 500 gold to start
+you Cartography for 500 gold.") and as a "Learn X" tile; the selected character takes it, the price from the purse, once (a second time
+for them: refused, the message line says why, as it does for too little gold). Prices: 100 to 500 gold to start
 (`knowledge.tsv`), letters and cartography dearer than a tongue. The first teacher: Eitvilas the hunter (cartography).
 
 **Magic guilds** (the user, 2026-12-17; plan [magic-guilds](plan/magic-guilds.feature.draft.opus.md)): a guild per
@@ -167,7 +172,7 @@ its spells.
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
 has a highest level it trains). A level brings skill points and more health and mana. Health: the class base plus,
 per level, its gain and the endurance bonus (MM's). Mana: the same with the casting attribute (intellect, personality,
-both for the Herbalist, none for the Warrior).
+both for the Herbalist, none for the Fighter).
 
 **Conditions**, several at once, the portrait shows the worst: good, weak, afraid, poisoned, diseased, cursed,
 insane, paralysed, unconscious (health at 0 or below), dead (health at minus endurance or below), stoned. Their
@@ -380,7 +385,7 @@ refused, nothing changes. A potion dropped on the doll is drunk by that characte
 `effect` and `amount`: heal, cure_poison; might waits for timed effects), even when it does nothing now (MM's way); on
 a portrait it goes into that character's pack. The dead cannot drink. Stats and Skills show their page in the grid's place (plans
 character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](plan/solved/awards-page.feature.md), MM's; the fourth button, key A): the character's
-knowledge (the party's, on every page), promotions and quests done, a heading per kind, each in the order earned; a
+own knowledge (plan knowledge-per-person), promotions and quests done, a heading per kind, each in the order earned; a
 right-click on a row its longer text; a long list scrolls with the wheel. A quest done is awarded to all four, a
 promotion to the one promoted (`content/tables/awards.tsv`; granted by the quest and promotion code once it exists).
 
@@ -680,7 +685,7 @@ night (the party's, windows, fires): a later plan.
    push the party to pick an ally, which is the path choice; the duke Vytenis (placeholder); the party starts on the road, in Laumkiemis
    ([game-lore.md](game-lore.md#the-invitation)); the world roughly the Baltic map, travel between areas taking days
    ([game-lore.md](game-lore.md#the-world)). The devil worshippers of Saturn, enemies of both sides, not mentioned at the
-   beginning, met later, fought midgame, their devils the late game's focus ([game-lore.md](game-lore.md#the-devil-worshippers)). Classes will get
+   beginning, met later, fought midgame, their devils the late game's focus ([game-lore.md](game-lore.md#the-devil-worshippers)). Classes take
    names by their homeland ([game-lore.md](game-lore.md#classes-and-homelands)). After the path choice the other
    side's guards turn hostile, its villagers do not: betrayal, not enmity
    ([game-lore.md](game-lore.md#the-path-and-betrayal)).

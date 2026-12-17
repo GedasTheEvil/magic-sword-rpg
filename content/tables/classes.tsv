@@ -1,32 +1,34 @@
-# Classes (plan party-stats, design.md Party): five classes, a row per promotion tier (working names). Tier 2 by a
-# quest, tier 3 the choice of the orders' Light or Velnias's Dark (path). Ids stay fixed (skills.tsv has a column per
-# row, party_default.tsv names them); names may change. name: as a man's, name_female: as a woman's (empty: name).
-# from: the row it promotes from (tier 2 and 3), above it. A promoted row's empty health, mana, casting and resist
-# cells take its from row's.
+# Classes (plans party-stats, class-homelands; design.md Party): five classes, a row per promotion tier. Tier 2 by a
+# quest, tier 3 by the party's path: the Christian (light) row's name is the Order's word, the Pagan (dark) row's a
+# Baltic one. Ids stay fixed (skills.tsv has a column per row, party_default.tsv names them); names may change. name:
+# as a man's, name_female: as a woman's (empty: name). homeland (tier 1): where the class's people come from, baltic,
+# germanic or slavic (their names and starting knowledge, names.tsv and knowledge.tsv); any: the player picks. from:
+# the row it promotes from (tier 2 and 3), above it. A promoted row's empty health, mana, casting and resist cells
+# take its from row's.
 # Tier 1, the creation: might ... speed as BASE MIN-MAX (the bonus points move an attribute within MIN to MAX; below
 # its base gives points back), bonus_points the pool, skills_fixed the two starting skills, skills_pick the list two
 # more are picked from.
 # health, mana: the base; health_gain, mana_gain: per level (plus the endurance or casting attribute's bonus).
 # casting: the attribute behind mana: none, intellect, personality, both (their bonuses' mean). resist_*: 0 to 200 (six: fire, air, water, earth,
 # poison, body; plan character-stats-page). age: a new character's (tier 1; a promotion keeps it).
-id	name	name_female	tier	from	path	might	intellect	personality	endurance	accuracy	speed	bonus_points	health	health_gain	mana	mana_gain	casting	age	resist_fire	resist_air	resist_water	resist_earth	resist_poison	resist_body	skills_fixed	skills_pick
-warrior	Warrior		1			16 9-30	7 5-15	7 5-15	15 9-30	13 7-25	12 7-25	20	30	4	0	0	none	24							sword light_armour	axe spear mace dagger medium_armour shield bodybuilding armsmaster repair perception
-warrior_veteran	Veteran		2	warrior										5												
-warrior_light	Knight of the Order	Lady of the Order	3	warrior_veteran	light									6												
-warrior_dark	Velnias's Reaver		3	warrior_veteran	dark									6										10		
-hunter	Hunter		1			13 7-25	10 5-20	7 5-15	12 7-25	16 9-30	14 9-30	20	22	3	0	1	intellect	22		5		5			bow light_armour	dagger sword spear medium_armour air earth perception disarm_traps foraging identify_item
-hunter_tracker	Tracker		2	hunter										4		2										
-hunter_light	Warden		3	hunter_tracker	light									5		2										
-hunter_dark	Nightstalker		3	hunter_tracker	dark									5		2										
-seer	Seer		1			9 5-20	9 5-20	16 9-30	11 7-25	9 5-20	10 5-20	20	18	2	10	3	personality	38							mace spirit	light_armour medium_armour shield mind body meditation merchant learning
-seer_oracle	Oracle		2	seer										3		4										
-seer_light	Lightbearer		3	seer_oracle	light									3		5										
-seer_dark	Shadow Seer		3	seer_oracle	dark									3		5										
-witch	Sorcerer	Witch	1			7 5-15	16 9-30	9 5-20	9 5-20	10 5-20	13 7-25	20	14	2	14	4	intellect	21	10	5	5	5			dagger fire	staff light_armour air water earth meditation identify_item learning
-witch_storm	Storm Sorcerer	Storm Witch	2	witch												5										
-witch_light	White Sorcerer	White Witch	3	witch_storm	light									3		6										
-witch_dark	Black Sorcerer	Black Witch	3	witch_storm	dark									3		6										
-herbalist	Herbalist		1			9 5-20	13 7-25	13 7-25	11 7-25	9 5-20	11 7-25	20	16	2	10	3	both	30				10		10	staff alchemy	dagger light_armour body earth water foraging identify_item meditation merchant
-herbalist_wise	Wise Man	Wise Woman	2	herbalist										3		4										
-herbalist_light	Rootkeeper		3	herbalist_wise	light									3		5										
-herbalist_dark	Mandrake Keeper		3	herbalist_wise	dark									3		5										
+id	name	name_female	tier	homeland	from	path	might	intellect	personality	endurance	accuracy	speed	bonus_points	health	health_gain	mana	mana_gain	casting	age	resist_fire	resist_air	resist_water	resist_earth	resist_poison	resist_body	skills_fixed	skills_pick
+fighter	Fighter		1	any			16 9-30	7 5-15	7 5-15	15 9-30	13 7-25	12 7-25	20	30	4	0	0	none	24							sword light_armour	axe spear mace dagger medium_armour shield bodybuilding armsmaster repair perception
+fighter_champion	Champion		2		fighter										5												
+fighter_light	Paladin		3		fighter_champion	light									6												
+fighter_dark	Leitis		3		fighter_champion	dark									6										10		
+hunter	Hunter		1	slavic			13 7-25	10 5-20	7 5-15	12 7-25	16 9-30	14 9-30	20	22	3	0	1	intellect	22		5		5			bow light_armour	dagger sword spear medium_armour air earth perception disarm_traps foraging identify_item
+hunter_tracker	Tracker		2		hunter										4		2										
+hunter_light	Warden of the Order		3		hunter_tracker	light									5		2										
+hunter_dark	Girinis		3		hunter_tracker	dark									5		2										
+missionary	Missionary		1	germanic			9 5-20	9 5-20	16 9-30	11 7-25	9 5-20	10 5-20	20	18	2	10	3	personality	38							mace spirit	light_armour medium_armour shield mind body meditation merchant learning
+missionary_cleric	Cleric		2		missionary										3		4										
+missionary_light	Inquisitor		3		missionary_cleric	light									3		5										
+missionary_dark	Vaidila	Vaidilutė	3		missionary_cleric	dark									3		5										
+sorcerer	Sorcerer		1	baltic			7 5-15	16 9-30	9 5-20	9 5-20	10 5-20	13 7-25	20	14	2	14	4	intellect	21	10	5	5	5			dagger fire	staff light_armour air water earth meditation identify_item learning
+sorcerer_elementalist	Elementalist		2		sorcerer												5										
+sorcerer_light	Magus		3		sorcerer_elementalist	light									3		6										
+sorcerer_dark	Raganius	Ragana	3		sorcerer_elementalist	dark									3		6										
+herbalist	Herbalist		1	baltic			9 5-20	13 7-25	13 7-25	11 7-25	9 5-20	11 7-25	20	16	2	10	3	both	30				10		10	staff alchemy	dagger light_armour body earth water foraging identify_item meditation merchant
+herbalist_alchemist	Alchemist		2		herbalist										3		4										
+herbalist_light	Master Alchemist		3		herbalist_alchemist	light									3		5										
+herbalist_dark	Žiniuonis	Žiniuonė	3		herbalist_alchemist	dark									3		5										

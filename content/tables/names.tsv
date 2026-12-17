@@ -1,53 +1,96 @@
-# The names a portrait step draws (plan portrait-sex-name, design.md Party): Lithuanian and Baltic, UTF-8, at most 14
-# letters (NAME_LETTERS), the letters the name field types (ASCII and ą č ę ė į š ų ū ž). Not unique: a villager or
-# anyone else may share one. The gods' and patrons' names the story uses stay out (Laima, Velnias).
-# sex: male or female. A draw skips the names the party's members have now.
-name	sex
-Ąžuolas	male
-Giedrius	male
-Saulius	male
-Žilvinas	male
-Vytautas	male
-Gediminas	male
-Skirgaila	male
-Jogaila	male
-Aivaras	male
-Audrius	male
-Vėjūnas	male
-Šarūnas	male
-Gintaras	male
-Darius	male
-Girėnas	male
-Linas	male
-Rimvydas	male
-Kęstutis	male
-Algirdas	male
-Mindaugas	male
-Vytenis	male
-Rasa	female
-Rūta	female
-Eglė	female
-Saulė	female
-Snieguolė	female
-Gintarė	female
-Austėja	female
-Ramunė	female
-Liepa	female
-Vaiva	female
-Žibutė	female
-Aušra	female
-Neringa	female
-Daina	female
-Lina	female
-Miglė	female
-Smiltė	female
-Gabija	female
-Jūratė	female
-Dalia	female
-Birutė	female
-Aldona	female
-Danutė	female
-Morta	female
-Ona	female
-Julijona	female
-Sofija	female
+# The names a portrait step draws (plans portrait-sex-name, class-homelands; design.md Party): real given names of the
+# time, UTF-8, at most 14 letters (NAME_LETTERS), the letters the name field types (ASCII and ą č ę ė į š ų ū ž). Not
+# unique: a villager or anyone else may share one. The gods' and patrons' names the story uses stay out (Laima,
+# Velnias). sex: male or female; homeland: baltic (Lithuanian and Baltic), germanic, slavic, at least 5 names of each
+# sex. A draw takes the character's sex and homeland and skips the names the party's members have now.
+name	sex	homeland
+Ąžuolas	male	baltic
+Giedrius	male	baltic
+Saulius	male	baltic
+Žilvinas	male	baltic
+Vytautas	male	baltic
+Gediminas	male	baltic
+Skirgaila	male	baltic
+Jogaila	male	baltic
+Aivaras	male	baltic
+Audrius	male	baltic
+Vėjūnas	male	baltic
+Šarūnas	male	baltic
+Gintaras	male	baltic
+Darius	male	baltic
+Girėnas	male	baltic
+Linas	male	baltic
+Rimvydas	male	baltic
+Kęstutis	male	baltic
+Algirdas	male	baltic
+Mindaugas	male	baltic
+Vytenis	male	baltic
+Rasa	female	baltic
+Rūta	female	baltic
+Eglė	female	baltic
+Saulė	female	baltic
+Snieguolė	female	baltic
+Gintarė	female	baltic
+Austėja	female	baltic
+Ramunė	female	baltic
+Liepa	female	baltic
+Vaiva	female	baltic
+Žibutė	female	baltic
+Aušra	female	baltic
+Neringa	female	baltic
+Daina	female	baltic
+Lina	female	baltic
+Miglė	female	baltic
+Smiltė	female	baltic
+Gabija	female	baltic
+Jūratė	female	baltic
+Dalia	female	baltic
+Birutė	female	baltic
+Aldona	female	baltic
+Danutė	female	baltic
+Morta	female	baltic
+Ona	female	baltic
+Julijona	female	baltic
+Sofija	female	baltic
+Konrad	male	germanic
+Heinrich	male	germanic
+Dietrich	male	germanic
+Bruno	male	germanic
+Albrecht	male	germanic
+Otto	male	germanic
+Hermann	male	germanic
+Gottfried	male	germanic
+Ulrich	male	germanic
+Wolfram	male	germanic
+Siegfried	male	germanic
+Eberhard	male	germanic
+Gertrud	female	germanic
+Mechthild	female	germanic
+Adelheid	female	germanic
+Hildegard	female	germanic
+Kunigunde	female	germanic
+Irmgard	female	germanic
+Elisabeth	female	germanic
+Margarete	female	germanic
+Agnes	female	germanic
+Jutta	female	germanic
+Bogdan	male	slavic
+Vladimir	male	slavic
+Jaroslav	male	slavic
+Mstislav	male	slavic
+Boris	male	slavic
+Svyatoslav	male	slavic
+Rostislav	male	slavic
+Vsevolod	male	slavic
+Dobrynya	male	slavic
+Izyaslav	male	slavic
+Olga	female	slavic
+Ludmila	female	slavic
+Milava	female	slavic
+Zlata	female	slavic
+Dobrava	female	slavic
+Predslava	female	slavic
+Rogneda	female	slavic
+Vlasta	female	slavic
+Lyubava	female	slavic
+Yaroslava	female	slavic

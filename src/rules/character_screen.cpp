@@ -111,7 +111,7 @@ namespace {
 constexpr std::array<std::pair<StatRow, StatRow>, STAT_PANELS> PANEL_ROWS = {{
 	{StatRow::Might, StatRow::Speed},
 	{StatRow::Health, StatRow::ArmourClass},
-	{StatRow::Condition, StatRow::QuickSpell},
+	{StatRow::Condition, StatRow::Homeland},
 	{StatRow::Age, StatRow::Experience},
 	{StatRow::Attack, StatRow::ShootDamage},
 	{StatRow::Fire, StatRow::Body},

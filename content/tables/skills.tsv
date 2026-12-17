@@ -5,7 +5,7 @@
 # does, a sentence (the Skills page's info box, plan character-skills-page). start_item (optional, plan
 # skill-starting-items): an item id a character with the skill starts with, in the grid (never worn; empty:
 # none; medium armour waits for plan mail-armour-item, the schools for their rows).
-id	name	group	text	start_item	warrior	warrior_veteran	warrior_light	warrior_dark	hunter	hunter_tracker	hunter_light	hunter_dark	seer	seer_oracle	seer_light	seer_dark	witch	witch_storm	witch_light	witch_dark	herbalist	herbalist_wise	herbalist_light	herbalist_dark
+id	name	group	text	start_item	fighter	fighter_champion	fighter_light	fighter_dark	hunter	hunter_tracker	hunter_light	hunter_dark	missionary	missionary_cleric	missionary_light	missionary_dark	sorcerer	sorcerer_elementalist	sorcerer_light	sorcerer_dark	herbalist	herbalist_alchemist	herbalist_light	herbalist_dark
 sword	Sword	weapon	Fighting with swords: each level adds to the attack with a sword.	sword	expert	master	grandmaster	grandmaster	expert	expert	master	master												
 dagger	Dagger	weapon	Fighting with daggers: each level adds to the attack with a dagger, quick in a close fight.	dagger	expert	expert	master	master	expert	master	master	master	normal	expert	expert	expert	expert	master	master	master	expert	expert	master	master
 axe	Axe	weapon	Fighting with axes: each level adds to the damage of an axe's heavy blows.	axe	expert	master	grandmaster	grandmaster	expert	expert	master	master												
@@ -26,7 +26,7 @@ spirit	Spirit magic	magic	The spells of the spirit, which bless and guard the li
 mind	Mind magic	magic	The spells of the mind, which calm, frighten and confuse: each level makes them stronger.										expert	master	grandmaster	grandmaster								
 body	Body magic	magic	The spells of the body, which heal and cure: each level makes them stronger.										expert	master	grandmaster	grandmaster					expert	master	grandmaster	grandmaster
 light	Light magic	magic	The magic of the orders' Light, for those who chose it at their last promotion.								expert				grandmaster				grandmaster				master	
-dark	Dark magic	magic	The magic of Velnias's Dark, for those who chose it at their last promotion.									expert				grandmaster				grandmaster				master
+dark	Dark magic	magic	The old gods' dark elemental school, for those who took the Pagan path at their last promotion.									expert				grandmaster				grandmaster				master
 alchemy	Alchemy	misc	Brewing potions from reagents: each level brews stronger mixtures.	potion_healing					normal	normal	expert	expert	normal	expert	master	master	normal	expert	master	master	expert	master	grandmaster	grandmaster
 identify_item	Identify item	misc	Telling what an unknown item is: each level identifies harder ones.		normal	expert	expert	expert	expert	master	master	master	normal	expert	master	master	expert	master	grandmaster	grandmaster	expert	master	master	master
 repair	Repair	misc	Mending broken weapons, armour and gear: each level mends better made ones.		expert	master	master	master	normal	expert	master	master	normal	expert	expert	expert	normal	normal	expert	expert	normal	expert	expert	expert

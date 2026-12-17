@@ -1,5 +1,6 @@
-// Knowledge (plan knowledge): a new party starts with Baltic, learning costs the price once and is the party's, its
-// refusals and their texts, a teacher's `teaches` line, the tables' cross checks. On the shipped tables.
+// Knowledge (plans knowledge, knowledge-per-person): each character's own, from birth by its homeland; the party
+// knows what a conscious member knows; learning costs the price once, for one character; its refusals and their texts,
+// a teacher's `teaches` line, the tables' cross checks. On the shipped tables.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/rules/awards.h"
@@ -8,6 +9,7 @@
 #include "../../src/rules/party_tables.h"
 #include "../../src/world/talk.h"
 #include <algorithm>
+#include <array>
 #include <format>
 #include <map>
 #include <string>
@@ -28,55 +30,103 @@ const PartyTables& shipped() {
 
 } // namespace
 
-TEST_CASE("knowledge: a new party knows Baltic, the default one and the creation screen's") {
+TEST_CASE("knowledge: from birth by homeland, everyone the Olden tongue; the default party and the creation's") {
 	const PartyTables& t = shipped();
-	CHECK(defaultParty(t).knowledge == std::vector<std::string>{"baltic"});
+	const Party party = defaultParty(t);
+	CHECK(party.gold == START_GOLD);
+	CHECK(START_GOLD == 200);
+	// Darius the Fighter (Baltic), Rūta the Herbalist (Baltic), Bruno the Missionary (Germanic), Eglė the Sorcerer.
+	const std::vector<std::string> baltic = {"olden", "baltic", "rune_lore"};
+	CHECK(party.members[0].homeland == Homeland::Baltic);
+	CHECK(party.members[0].awards == baltic);
+	CHECK(party.members[1].awards == baltic);
+	CHECK(party.members[2].homeland == Homeland::Germanic);
+	CHECK(party.members[2].awards == std::vector<std::string>{"olden", "germanic", "letters"});
+	CHECK(party.members[3].awards == baltic);
+	for (int m = 0; m < PARTY_SIZE; m++)
+		CHECK(has(t, party, m, "olden")); // on its own Awards page
+	CHECK_FALSE(has(t, party, 2, "baltic"));
+
 	PartyCreation c = startCreation(t);
+	c.member = 1;
+	stepClass(t, c, 2); // Rūta the Herbalist to a Hunter: Slavic, the Slavic tongue only
+	REQUIRE(c.choices[1].classId == "hunter");
 	const std::optional<Party> made = acceptCreation(t, c);
 	REQUIRE(made.has_value());
-	CHECK(knows(*made, "baltic"));
+	CHECK(made->gold == START_GOLD);
+	CHECK(made->members[1].homeland == Homeland::Slavic);
+	CHECK(made->members[1].awards == std::vector<std::string>{"olden", "slavic"});
+	CHECK(knows(*made, "letters")); // Bruno
 	CHECK_FALSE(knows(*made, "cartography"));
-	for (int m = 0; m < PARTY_SIZE; m++)
-		CHECK(has(t, *made, m, "baltic")); // on every character's Awards page
 }
 
-TEST_CASE("knowledge: learning costs the price once, the party's; refused when known, short of gold or no knowledge") {
+TEST_CASE("knowledge: the party knows what a conscious member knows") {
+	const PartyTables& t = shipped();
+	Party party = defaultParty(t);
+	CHECK(knows(party.members[2], "letters"));
+	CHECK_FALSE(knows(party.members[0], "letters"));
+	CHECK(knows(party, "letters"));
+	for (const Condition out : {Condition::Unconscious, Condition::Dead, Condition::Stoned, Condition::Paralysed}) {
+		Character& bruno = party.members[2];
+		bruno.conditions.reset();
+		bruno.conditions.set(static_cast<size_t>(out));
+		CHECK_FALSE(conscious(bruno));
+		CHECK_FALSE(knows(party, "letters")); // the only reader is out
+		CHECK(knows(bruno, "letters")); // still his
+	}
+	party.members[2].conditions.reset();
+	party.members[2].conditions.set(static_cast<size_t>(Condition::Afraid)); // awake
+	CHECK(knows(party, "letters"));
+	party.members[0].conditions.set(static_cast<size_t>(Condition::Dead));
+	CHECK(knows(party, "baltic")); // Rūta and Eglė still speak it
+}
+
+TEST_CASE("knowledge: learning costs the price once, for one character; refused when known, short of gold or none") {
 	const PartyTables& t = shipped();
 	Party party = defaultParty(t);
 	const int price = t.knowledgeRow("cartography")->price;
 	party.gold = price - 1;
-	CHECK(learn(t, party, "cartography") == LearnCheck::Gold);
+	CHECK(learn(t, party, 3, "cartography") == LearnCheck::Gold);
 	CHECK(party.gold == price - 1);
 	CHECK_FALSE(knows(party, "cartography"));
 	CHECK(
-		learnText(t, party, "cartography", LearnCheck::Gold) ==
+		learnText(t, party, 3, "cartography", LearnCheck::Gold) ==
 		std::format("Cartography costs {} gold: the party has {}", price, price - 1)
 	);
 
 	party.gold = price + 20;
-	CHECK(canLearn(t, party, "cartography") == LearnCheck::Ok);
-	CHECK(learn(t, party, "cartography") == LearnCheck::Ok);
+	CHECK(canLearn(t, party, 3, "cartography") == LearnCheck::Ok);
+	CHECK(learn(t, party, 3, "cartography") == LearnCheck::Ok);
 	CHECK(party.gold == 20);
 	CHECK(knows(party, "cartography"));
-	for (int m = 0; m < PARTY_SIZE; m++)
-		CHECK(has(t, party, m, "cartography"));
+	CHECK(has(t, party, 3, "cartography")); // Eglė's alone
+	for (int m = 0; m < 3; m++)
+		CHECK_FALSE(has(t, party, m, "cartography"));
 	CHECK(
-		learnText(t, party, "cartography", LearnCheck::Ok) ==
-		std::format("The party learns Cartography for {} gold", price)
+		learnText(t, party, 3, "cartography", LearnCheck::Ok) ==
+		std::format("Eglė learns Cartography for {} gold", price)
 	);
 
 	party.gold = 10'000;
-	CHECK(learn(t, party, "cartography") == LearnCheck::Known); // a second lesson: refused, nothing paid
+	CHECK(learn(t, party, 3, "cartography") == LearnCheck::Known); // a second lesson: refused, nothing paid
 	CHECK(party.gold == 10'000);
-	CHECK(learnText(t, party, "cartography", LearnCheck::Known) == "The party knows Cartography already");
-	CHECK(learn(t, party, "baltic") == LearnCheck::Known);
-	CHECK(learn(t, party, "quest_bat_cave") == LearnCheck::NotKnowledge); // an award, not a knowledge
-	CHECK(learn(t, party, "no_such") == LearnCheck::NotKnowledge);
-	CHECK(party.gold == 10'000);
+	CHECK(learnText(t, party, 3, "cartography", LearnCheck::Known) == "Eglė knows Cartography already");
+	CHECK(learn(t, party, 0, "cartography") == LearnCheck::Ok); // another character pays again
+	CHECK(party.gold == 10'000 - price);
+	CHECK(learn(t, party, 2, "germanic") == LearnCheck::Known); // Bruno's from birth
+	CHECK(learn(t, party, 0, "germanic") == LearnCheck::Ok);
+	CHECK(learn(t, party, 0, "quest_bat_cave") == LearnCheck::NotKnowledge); // an award, not a knowledge
+	CHECK(learn(t, party, 0, "no_such") == LearnCheck::NotKnowledge);
+	CHECK(learn(t, party, 4, "latin") == LearnCheck::NotKnowledge); // no such character
 }
 
 TEST_CASE("knowledge: the shipped table, a row per knowledge award; letters and cartography dearer than a tongue") {
 	const PartyTables& t = shipped();
+	// Tongues 100 to 300 (the user, 2026-12-17); a new party's purse buys one.
+	CHECK(t.knowledgeRow("baltic")->price == 100);
+	CHECK(t.knowledgeRow("slavic")->price == 150);
+	CHECK(t.knowledgeRow("germanic")->price == 200);
+	CHECK(t.knowledgeRow("latin")->price == 300);
 	for (const AwardRow& a : t.awards)
 		if (a.kind == AwardKind::Knowledge)
 			CHECK(t.knowledgeRow(a.id) != nullptr);
@@ -92,15 +142,19 @@ TEST_CASE("knowledge: the shipped table, a row per knowledge award; letters and 
 
 TEST_CASE("knowledge: a table row's errors") {
 	MapErrors errors("knowledge.tsv");
-	const std::vector<KnowledgeRow> rows = parseKnowledge("id\tprice\tstart\nbaltic\t0\tyes\nlatin\t250\t\n", errors);
+	const std::vector<KnowledgeRow> rows = parseKnowledge(
+		"id\tprice\tstart\nolden\t0\tall\nrunes\t1\tbaltic slavic\nlatin\t250\t\n",
+		errors
+	);
 	CHECK(errors.empty());
-	REQUIRE(rows.size() == 2);
-	CHECK(rows[0].start);
-	CHECK_FALSE(rows[1].start);
-	CHECK(rows[1].price == 250);
+	REQUIRE(rows.size() == 3);
+	CHECK(rows[0].start == std::array{true, true, true});
+	CHECK(rows[1].start == std::array{true, false, true});
+	CHECK(rows[2].start == std::array{false, false, false});
+	CHECK(rows[2].price == 250);
 	MapErrors bad("knowledge.tsv");
-	parseKnowledge("id\tprice\nlatin\t-5\nlatin\t10\nlatin\t20\n", bad);
-	CHECK(bad.all().size() == 2); // a price below 0; latin again (the third row)
+	parseKnowledge("id\tprice\tstart\nlatin\t-5\t\nlatin\t10\t\nlatin\t20\t\ngreek\t1\tgreeks\n", bad);
+	CHECK(bad.all().size() == 3); // a price below 0; latin again (the third row); no homeland greeks
 }
 
 TEST_CASE("knowledge: a teacher's `teaches ID` line; an unknown knowledge or a bad line is an error") {

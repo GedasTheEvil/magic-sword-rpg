@@ -46,6 +46,7 @@ struct Character {
 	int portrait = 0; // 0 to PORTRAITS-1 (plan portraits)
 	Sex sex = Sex::Male;
 	std::string classId; // its class row: the class and its promotion tier
+	Homeland homeland = Homeland::Baltic; // plan class-homelands: its names and what it knows from birth
 	std::array<int, ATTRIBUTES> attributes{};
 	int age = 0; // shown only, no ageing yet (plan character-stats-page)
 	int level = 1;
@@ -58,8 +59,9 @@ struct Character {
 		resist{}; // the base, by Resistance: the class's; gear adds (resistance, character_stats.h)
 	std::array<Item, DOLL_POSITIONS> doll; // the item at its own position; a covered one stays empty
 	InventoryGrid inventory;
-	// Its awards (plan awards-page): quest and promotion ids of awards.tsv, in the order earned; the knowledge is the
-	// party's. Saved with the character once saves exist (a new tag, AGENTS.md's save rule).
+	// Its awards (plan awards-page): quest, promotion and knowledge ids of awards.tsv, in the order earned (a knowledge
+	// is the character's own: plan knowledge-per-person). Saved with the character once saves exist (a new tag,
+	// AGENTS.md's save rule).
 	std::vector<std::string> awards;
 	// Magic (plan magic-normal-spells): the spells it knows (spells.tsv ids, in the order learned), the one Z casts
 	// (empty: none), its buffs, and the game minute each condition set in (Cure Weakness asks how long ago).
@@ -74,6 +76,8 @@ struct Character {
 
 // A new party's food (plan calendar): a few rests (rest.h: a meal a character each).
 constexpr int START_FOOD = 12;
+// A new party's purse (plan knowledge-per-person, the user 2026-12-17): enough for one tongue.
+constexpr int START_GOLD = 200;
 
 // A quest's progress (plan village-quests): given by its giver, a kill goal met (it stays met), rewarded.
 struct QuestProgress {
@@ -82,9 +86,8 @@ struct QuestProgress {
 
 struct Party {
 	std::array<Character, PARTY_SIZE> members;
-	int gold = 0; // the purse, one for the party
+	int gold = 0; // the purse, one for the party (a new one: START_GOLD)
 	int food = START_FOOD; // meals, one store for the party (plan calendar): a rest eats them
-	std::vector<std::string> knowledge; // the knowledge awards (plan awards-page, plan knowledge), in the order learned
 	std::map<std::string, QuestProgress> quests; // by quests.tsv id: the ones given or with a goal met
 	std::vector<Buff> buffs; // the whole party's (plan magic-normal-spells): light, far sight, feather fall, see life
 };
@@ -126,6 +129,8 @@ void loseHealth(Character& c, int amount);
 
 // --- Selection (plan party-ui) ---
 
+// Whether the character is conscious (plan knowledge-per-person): not unconscious, dead, stoned or paralysed.
+[[nodiscard]] bool conscious(const Character& c);
 // Whether the character can act: its worst condition below unconscious in severity (unconscious, dead, stoned cannot).
 [[nodiscard]] bool canAct(const PartyTables& tables, const Character& c);
 // The selected character after `wanted` was asked for (a key 1 to 4, a click): wanted if it can act, else `selected`
@@ -162,9 +167,10 @@ RaiseCheck raiseSkill(Character& c, Skill skill);
 // range, no points overspent, STARTING_SKILLS picks from the class's list, each once, none of its fixed ones.
 [[nodiscard]] std::vector<std::string> creationErrors(const PartyTables& tables, const CreationChoice& choice);
 // The character of a choice that passes creationErrors: level 1, the fixed and picked skills at level 1, full health
-// and mana.
+// and mana, its homeland (homelandOf) and what that knows from birth (knowledge.tsv's start, plan
+// knowledge-per-person).
 [[nodiscard]] Character createCharacter(const PartyTables& tables, const CreationChoice& choice);
-// The default party (party_default.tsv), with the start knowledge (plan knowledge).
+// The default party (party_default.tsv) and START_GOLD.
 [[nodiscard]] Party defaultParty(const PartyTables& tables);
 // The starting item of each skill the character knows (skills.tsv's start_item, plan skill-starting-items), one each:
 // in the grid at the first free cell, never worn (the user 2026-12-16: the player equips them). The problems:
