@@ -13,6 +13,10 @@ Baltic village and the bad name follows the party to all Baltic regions. The gro
 factions: Baltic, Slavic, Germanic (the Christian orders are Germanic), and the duke (his city and the party's fort)
 as a group of its own.
 
+The user, 2026-12-17: the devil worshippers are not a faction: always hostile, no shops, no reputation. The path
+choice moves reputation: the Christian path raises it with the order (`germanic`) and lowers it with the pagans
+(`baltic`); the pagan path the other way round.
+
 ## Plan
 
 * A region names its faction: a `faction ID` line in `region.map` (Pagirys: `baltic`). The factions in a table
@@ -24,7 +28,9 @@ as a group of its own.
   (Neutral) everywhere.
 * What moves it (first set, the implementer may trim): a quest done in the region +; attacking a villager or a guard
   of the region (design.md's "whatever walks outside can be killed") a large -, once per incident; it then holds
-  in every region of that faction. Open to more later.
+  in every region of that faction. The path choice: Christian `germanic` +, `baltic` -; pagan `baltic` +,
+  `germanic` - (large steps; `slavic` and `duke` unchanged unless the user says otherwise). The path choice is not
+  in the game yet: give the rule a function and a unit test now, the quest line calls it later. Open to more later.
 * Where it shows: the region's reputation on the party / Stats screen (one line: faction and band), and a short
   message when it changes.
 * Effects: none needed in the first cut beyond showing it. Hooks for later drafts: shop prices, teachers' fees,
@@ -35,7 +41,6 @@ as a group of its own.
 
 Open questions (warn the user when reporting):
 
-* The devil worshippers: a faction with a reputation, or always hostile and outside the system?
 * Does a character's homeland matter (a Baltic character gives a bonus with the Baltic faction)?
 * Which effects come in the first cut (prices, dialogue, hostility)?
 
