@@ -116,11 +116,11 @@ attack it, and raids become a thing. The party cannot hold the fort alone: that 
 path choice is the choice of ally, the Christians or the pagans. The side refused feels betrayed
 ([The path and betrayal](#the-path-and-betrayal)).
 
-Proposals (the agent, 2026-12-17): the first raid is a story event the party defends in person; the duke does not
-send help (he granted the fort so that someone else would hold that border); the chosen ally sends a garrison (knights
-of the Order or pagan warriors) that holds off the small raids from then on, so the party is not called back for each
-one, while the great raids are story events; a raid the party misses costs prosperity, not the fort. The city stays
-neutral ground on both paths.
+The user, 2026-12-17: the party fights one raid in person, the only one seen in the game. The raids after it are told
+by the quest line, not played: while the fort has no ally, its taxes fall to 0, every coin going to fight the
+invaders off-screen. Once the party has an ally (the path chosen), the taxes come back (proposal: the ally's garrison
+holds the fort). The duke Vytenis is away in a far land, so he sends no help; why, the party may learn in the late
+game. The city stays neutral ground on both paths (proposal).
 
 Open: the city's name; what the restored fort gives in play beyond taxes (a home base: rest, storage?).
 
