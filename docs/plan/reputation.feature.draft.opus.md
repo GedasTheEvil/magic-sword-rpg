@@ -15,7 +15,8 @@ as a group of its own.
 
 The user, 2026-12-17: the devil worshippers are not a faction: always hostile, no shops, no reputation. The path
 choice moves reputation: the Christian path raises it with the order (`germanic`) and lowers it with the pagans
-(`baltic`); the pagan path the other way round.
+(`baltic`); the pagan path the other way round. Reputation is the whole party's; a character's homeland does not
+matter.
 
 ## Plan
 
@@ -41,7 +42,6 @@ choice moves reputation: the Christian path raises it with the order (`germanic`
 
 Open questions (warn the user when reporting):
 
-* Does a character's homeland matter (a Baltic character gives a bonus with the Baltic faction)?
 * Which effects come in the first cut (prices, dialogue, hostility)?
 
 ## Play-test
