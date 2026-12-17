@@ -665,6 +665,11 @@ shows. Indoors nothing changes but the clock. The party bar shows the sundial ri
 aslant, the style's shadow on the hour, none at night; hh:mm on its edge with calendar; its info box the time told). Lights of the
 night (the party's, windows, fires): a later plan.
 
+Weather (the user, 2026-12-17; plan [weather-sunlight](plan/weather-sunlight.feature.draft.opus.md)): visual only, no
+effect on play; the simplest calculations. Looking at the sun fills the view with white glare. Clouds drift and dim the
+sun as they cross it, no cloud shadows. Skies: clear, few clouds, cloudy, and overcast (a full grey sky, common in the
+Baltics, but not the default: a fantasy world wants blue sky most days). Morning mist and rain: separate later plans.
+
 ## Open questions
 
 1. Magic: schools of magic and spell books as MM, or our own system? (The schools a class learns: [Party](#party).)
