@@ -202,3 +202,9 @@ Bugs:
 Features:
 
 * `village-shops`: Village trade: smith, herb woman, tavern
+
+## 0.27.0 (2026-12-17)
+
+Features:
+
+* `foraging-knowledge`: Foraging becomes a knowledge

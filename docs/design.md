@@ -76,7 +76,7 @@ map; regrowth waits for time (open question 2). Pagirys: chanterelles and fly ag
 St John's wort and wormwood by the fields, linden blossom under the village's lindens.
 
 **Foraging is a knowledge**, not a skill (the user, 2026-12-15; plan
-[foraging-knowledge](plan/foraging-knowledge.feature.md)): no levels, no ranks. The party picks while a
+[foraging-knowledge](plan/solved/foraging-knowledge.feature.md)): no levels, no ranks. The party picks while a
 conscious member knows it; without, the hint says "Chanterelle: nobody in the party knows how to pick it" and Space
 says "Nobody in the party knows how to forage the Chanterelle", the plant stays. Every herbalist knows it from birth
 (knowledge.tsv's `start` names a tier 1 class too); a party without one learns it from Žieda the herb woman (150 gold,

@@ -1,9 +1,0 @@
-# Plan foraging-knowledge: a party that does not know Foraging (Rūta's herbalist knowledge taken away), in the forest
-# east of the river, a chanterelle 2 m ahead: its hint says nobody knows how to pick it, Space picks nothing. Žieda the
-# herb woman teaches it (Learn Foraging, 150 gold).
-map pagirys
-at 386.4 238.2
-face 0
-look -20
-forget foraging
-gold 300

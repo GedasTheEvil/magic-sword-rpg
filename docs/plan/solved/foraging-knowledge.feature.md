@@ -1,11 +1,11 @@
 # Foraging becomes a knowledge
 
-Status: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs nothing first.
+Status: solved 2026-12-17 (play-tested by the user). Was: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-15: Foraging is a knowledge (design.md Party, Knowledge), not a skill. No levels, no ranks:
-a party that knows it can pick every reagent that grows ([foraging](solved/foraging.feature.md)); one that does not
+a party that knows it can pick every reagent that grows ([foraging](foraging.feature.md)); one that does not
 cannot. Alchemy stays the skill that is levelled: in MM6-8 alchemy is strong until the party is around level 20 and
 then fades, so two levelled skills for the same reagents (foraging and alchemy) are too much. One purchase that pays
 off early and costs nothing later fits that arc.
@@ -21,7 +21,7 @@ off early and costs nothing later fits that arc.
   knows how to forage this" and the plant stays; the hint in reach says so too, not "Space to pick". With it,
   everything picks as now. Unit tests: picking refused without, allowed with.
 * Who knows it at the start (the user, 2026-12-15): a herbalist brings it. Since plan
-  [knowledge-per-person](solved/knowledge-per-person.feature.md) a knowledge is the character's own: every
+  [knowledge-per-person](knowledge-per-person.feature.md) a knowledge is the character's own: every
   herbalist knows Foraging from birth (its award on its own page), the party forages while a conscious member knows
   it (`knows(party, id)`). Hunters do not bring it. A rule in the start knowledge (createCharacter reads
   knowledge.tsv's `start`, today homelands or `all`: add a class there, e.g. `start herbalist`, or a class column),
