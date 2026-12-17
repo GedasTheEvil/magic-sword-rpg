@@ -196,3 +196,9 @@ Features:
 Bugs:
 
 * `inventory-free-look-pointer`: Inventory has no pointer in free look
+
+## 0.26.0 (2026-12-17)
+
+Features:
+
+* `village-shops`: Village trade: smith, herb woman, tavern

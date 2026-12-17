@@ -641,7 +641,7 @@ bat in the bat cave (200 gold, 500 experience, his bow).
 
 ## Trade
 
-Plan [village-shops](plan/village-shops.feature.md) (2026-12-17; the agent's choices, open to change).
+Plan [village-shops](plan/solved/village-shops.feature.md) (2026-12-17; the agent's choices, open to change).
 `content/tables/shops.tsv`: a row per shop, its keeper (an npcs.tsv person, one shop each), its stock (`ITEM N...`, no
 restock yet: a later plan with time), the item kinds it buys and identifies (the files of items/), its identify fee and
 its meal price. On the building screen the keeper shows a **Trade** tile after their topics, quests and lessons; it

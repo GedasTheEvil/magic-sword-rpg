@@ -1,6 +1,6 @@
 # Village trade: smith, herb woman, tavern
 
-Status: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [village-npcs](solved/village-npcs.feature.md).
+Status: solved 2026-12-17 (play-tested by the user). Was: implemented 2026-12-17, waiting for the user's play-test. Was: draft 2026-12-13, size L, needs first: [village-npcs](village-npcs.feature.md).
 
 ## Idea
 
@@ -19,11 +19,11 @@ question 2).
 
 ## Done (2026-12-17)
 
-Decisions (design.md [Trade](../design.md#trade)): `shops.tsv` a row per shop (keeper, stock `ITEM N...`, kinds bought
+Decisions (design.md [Trade](../../design.md#trade)): `shops.tsv` a row per shop (keeper, stock `ITEM N...`, kinds bought
 and identified, identify fee, meal price); the keeper's Trade tile opens the shop's page (Buy: the shelf; Sell and
 Identify: the selected one's pack; Back), Buy food a tile of its own. Prices: the value to buy, 30 % to sell (an
 unidentified item half its base row's), Merchant haggles up to 30 %. Bought wares are identified. Left for later:
-repair (items do not break yet), restock (time), the tavern's bed (plan [tavern-bed](tavern-bed.feature.draft.opus.md)), the
+repair (items do not break yet), restock (time), the tavern's bed (plan [tavern-bed](../tavern-bed.feature.draft.opus.md)), the
 tongue's price (plan languages).
 
 ## Play-test

@@ -25,7 +25,7 @@ captive, a converted villager). This belongs in the lore too
   understand Baltic." (the resident's tongue; the user, 2026-12-17), no topics, no quests, no teaching.
 * Trade without a shared tongue is possible (traders know the Olden tongue's basics, so no haggling): prices 30 % worse than the party's current price, on top
   of the merchant skill's (buy × 1.3, sell × 0.7 of what it would get), even with a grandmaster merchant (the user,
-  2026-12-14). The rule in the trade code of plan [village-shops](village-shops.feature.md) if it lands
+  2026-12-14). The rule in the trade code of plan [village-shops](solved/village-shops.feature.md) if it lands
   first, else this plan adds the factor where prices are computed.
 * The path teacher (the user, 2026-12-17): a path leads from Laumkiemis to the region's exit (to the next region);
   along it, apart from the village, lives a Germanic missionary (a lone house) who speaks Olden, Baltic and Germanic
