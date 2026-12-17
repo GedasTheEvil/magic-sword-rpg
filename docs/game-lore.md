@@ -83,8 +83,16 @@ homelands travel together. The game starts in Laumkiemis, a village on the road 
 in the city (the next region), not in the first village. The letter of invitation is in the party's packs at the
 start (MM6's way, our own text).
 
-Open: the duke's and his city's names; whether the letter promises something the party competes for (the user
-mentioned a contest, MM7's way); how the path choice happens in a city that welcomes all faiths.
+**The hill fort** (the user, 2026-12-17): the letter also promises a grand prize, a hill fort (piliakalnis) for those
+who prove worthy. In truth the fort is abandoned and full of monsters, and making it work again takes several quests:
+that is the main quest line's first part. On those quests the party meets the first hints of the devil worshippers
+(none before, in the first region). Only once the fort is whole does the party choose its path, Christian or Pagan.
+
+The duke: **Vytenis** (placeholder name, the user 2026-12-17).
+
+Open: the city's name; why the fort forces the path choice (a proposal: it stands on the border, so both the Order and
+the old gods want its lord's pledge, and the city itself stays neutral ground); what the restored fort gives in play
+(a home base?).
 
 ## The world
 
