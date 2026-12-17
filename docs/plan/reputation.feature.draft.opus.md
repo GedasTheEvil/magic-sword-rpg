@@ -36,7 +36,15 @@ matter.
   | Unfriendly | -24 to -6 |
   | Hated | -25 or below |
 
-* What moves it (first set, the implementer may trim): a quest done in the region +; attacking a villager or a guard
+* Quests (the user, 2026-12-17): a quest's reward lists signed reputation changes, one or more factions. A neutral
+  quest raises only its giver's faction; others may raise one and lower another (help the order against a grove:
+  `germanic` +, `baltic` -). Proposal: a quest row's `reputation` column, `baltic:+3,germanic:-5`; no column: +N
+  for the giver's faction. Its talk hints at the cost (no numbers shown), so the choice is made knowingly.
+* Climbing back, also from Hated (the user, 2026-12-17): quests and temple donations. Proposals: a donation's gain
+  shrinks the more is given (or donations lift no higher than Neutral), so Liked cannot be bought; a Hated party
+  cannot walk into the faction's temple, so it donates at a temple that still serves it (another faction's of the
+  same faith, a hidden shrine, a go-between) or takes a quest from outside the faction.
+* What else moves it (first set, the implementer may trim): attacking a villager or a guard
   of the region (design.md's "whatever walks outside can be killed") a large -, once per incident; it then holds
   in every region of that faction. The path choice: Christian `germanic` +, `baltic` -; pagan `baltic` +,
   `germanic` - (large steps; `slavic` and `duke` unchanged unless the user says otherwise). The path choice is not
@@ -57,7 +65,7 @@ matter.
 Open questions (warn the user when reporting):
 
 * The sign: the user's table had negative as good (MM's); flipped here to match "worse prices for negative".
-* Can a Hated faction's reputation climb back (quests from another source, time, a fine), or is it final?
+* Where a Hated party donates, and whether donations cap at Neutral (proposals above).
 
 ## Play-test
 
