@@ -2,9 +2,9 @@
 
 The world of the game: its land, peoples, beliefs, creatures and the things found in it. The decisions are in
 [design.md](design.md#setting); everything here is a **proposal** until the user confirms it, then the line loses its
-"(proposal)" mark. Names of real mythology are fine (it is folklore); names and lore of Might and Magic are not.
+"(proposal)" mark. All sections were confirmed by the user on 2026-12-17; open points are marked "Open". Names of real mythology are fine (it is folklore); names and lore of Might and Magic are not.
 
-## The land (proposal)
+## The land
 
 An almost medieval Baltic Europe, around the 13th century in feel, not in strict history. Forests of pine, oak and
 birch, lakes and rivers, wide bogs, the sea to the west. People live in small villages of log houses, under hill forts
@@ -18,7 +18,7 @@ land and gods, the orders believe they bring salvation, and both have honest peo
 A third power is the enemy of both: the [devil worshippers](#the-devil-worshippers), a foreign people from the south
 and the east who serve the devils of Saturn (the user, 2026-12-17).
 
-## Beliefs and magic (proposal)
+## Beliefs and magic
 
 The magic schools follow MM's shape (four elements, three of the self, light and dark), named after our own sources:
 
@@ -51,7 +51,7 @@ their own. Each master teaches only a party that has chosen their side.
 Above the gods there may be an older power of our own making (the role MM's ancient lore plays): a lost people or
 force whose traces lie under the myths. To decide with the story.
 
-## Creatures (proposal)
+## Creatures
 
 | Creature | Source | In the game |
 |---|---|---|
@@ -71,6 +71,32 @@ force whose traces lie under the myths. To decide with the story.
 
 The dungeon-crawl monsters beyond rats and bats (scorpions, cobras, mummies, ...) get new names and roles of this
 world if they are used at all.
+
+## The invitation
+
+The user, 2026-12-17 (confirmed). The game's opening, in the spirit of the duke who invited the peoples of Europe in
+real history (our duke and city are our own, no real names). A duke of the Baltic lands has sent letters to every
+land, inviting traders, craftsmen, mercenaries and adventurers to his city, with a promise of freedom: freedom of
+every faith, freedom to hold land, freedom to trade, freedom to fight for pay. The letter is written in the Olden
+tongue, the one no land owns, so every land can read it. The party answered it: that is why people of different
+homelands travel together. The game starts in Laumkiemis, a village on the road to the duke's city; the main quest is
+in the city (the next region), not in the first village. The letter of invitation is in the party's packs at the
+start (MM6's way, our own text).
+
+Open: the duke's and his city's names; whether the letter promises something the party competes for (the user
+mentioned a contest, MM7's way); how the path choice happens in a city that welcomes all faiths.
+
+## The world
+
+The user, 2026-12-17 (confirmed in outline; names and details to come). Roughly the map of the Baltic lands of the
+time, our own names. Pagirys and the duke's city lie in the free Baltic lands in the middle. The Order holds lands
+that were Baltic before, on two sides: west and south-west by the sea, and north. Their villagers are conquered Balts
+who still speak Baltic; the knights, monks and townsfolk speak Germanic. East and south-east lie Slavic lands. Far to
+the south-east, beyond them, is the devil worshippers' own land, which the party can reach at any time (deadly early,
+MM's way).
+
+Travel between areas takes days, MM's way: the game builds only the notable places (a city, a town, a village, a hill
+fort, a dungeon) and skips the land between them.
 
 ## The path and betrayal
 
@@ -101,10 +127,10 @@ The user, 2026-12-17 (confirmed, not a proposal).
   "the great one". Their sign is a **black cube**.
 * **Their tongue:** their own, which the party can never learn (no teacher, no tongue skill). A message or scroll of
   theirs is only marked "in the language of the devil worshippers".
-* **In the story:** hints early in the game, fights with the devil worshippers in the midgame, the devils themselves
-  the main focus of the late game.
+* **In the story:** nothing of them at the beginning (the first region does not mention them, the user 2026-12-17);
+  the party meets them later, fights them in the midgame, and the devils themselves are the late game's focus.
 
-## Reagents (proposal)
+## Reagents
 
 Foraged things the alchemy uses ([design.md](design.md#alchemy)); every one is real Baltic forest and meadow life:
 
@@ -118,18 +144,18 @@ Foraged things the alchemy uses ([design.md](design.md#alchemy)); every one is r
 | fly agaric | forest | poison, or visions in skilled hands |
 | fern flower | deep forest, Midsummer night only | legendary: blooms one night a year (Joninės); a late quest |
 
-## The first village (proposal)
+## The first village
 
 A village at a forest's edge ([design.md](design.md#first-map)): log houses, a granary and barns (the rats), an elder,
 a herb woman, a smith, a tavern (karčema), and an old oak with a fire altar. A cellar or a cave nearby holds the bats.
 Its people forage, pick mushrooms and berries, and hunt. The village is Laumkiemis, in the region Pagirys, by the lake
 Laumežeris and the river Juodupis; in its forest the bog Raganų raistas, north-west the hill fort Ąžuolkalnis (the
-user, 2026-12-13). Its people (proposal, plans village-npcs, village-walkers): the elder Vaidotas, the herb woman
+user, 2026-12-13). Its people (plans village-npcs, village-walkers): the elder Vaidotas, the herb woman
 Žieda, the smith Tautvydas, the tavern keeper Rimgailė and the hunter Eitvilas at her tavern, the weaver Butvilė, the
 fisherman Gaudrimas, the young Vaiva; in the street the boy Linas, the farmer Rimvydas, old Butrimas and Mingailė
 with her basket.
 
-## Tongues and letters (proposal)
+## Tongues and letters
 
 From the user (2026-12-14; plans knowledge, languages, letters-runes, cartography). The tribes speak Baltic tongues, close
 enough to understand each other; the party speaks one from birth. The Order's knights, monks and townsfolk speak their

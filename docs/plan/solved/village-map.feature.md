@@ -4,7 +4,7 @@ Status: solved 2026-12-14 (play-tested by the user). Was: implemented 2026-12-13
 
 ## Idea
 
-The first playable region ([design.md](../../design.md#first-map), [game-lore.md](../../game-lore.md#the-first-village-proposal)):
+The first playable region ([design.md](../../design.md#first-map), [game-lore.md](../../game-lore.md#the-first-village)):
 a small village at a forest's edge, where the new game starts. This plan builds the map only: terrain, placing the
 buildings and decor, doors, the rats standing; the models are their own drafts:
 [village-buildings](village-buildings.feature.md), [forest-flora](forest-flora.feature.md).

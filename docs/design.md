@@ -154,7 +154,7 @@ the ancients' common tongue) and their homeland's, the party starts with 200 gol
 [languages](plan/languages.feature.draft.opus.md): the Order's people speak only Germanic, taught outside their towns;
 trade without a shared tongue still works at 30 % worse prices, whatever the merchant skill), letters gate books and spell books (sold only in Christian towns), rune lore the
 Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the world map (plan
-[cartography](plan/cartography.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters-proposal).
+[cartography](plan/cartography.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters).
 A teacher is a person whose talk file has a `teaches ID` line: their dialog offers it under the greeting ("I can teach
 you Cartography for 500 gold.") and as a "Learn X" tile; taking it pays the price from the purse, once (a second time:
 refused, the message line says why, as it does for too little gold). Prices: 100 to 500 gold to start
@@ -590,7 +590,7 @@ Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulet
 
 Plans village-npcs and village-walkers (2026-12-14; the agent's choices, open to change). MM's people: the ones inside
 a building show on its screen, walkers go about a region's street. Names Lithuanian in sound and our own (the elder
-Vaidotas, the herb woman Žieda, the smith Tautvydas, the tavern keeper Rimgailė, ...; [game-lore.md](game-lore.md#the-first-village-proposal)).
+Vaidotas, the herb woman Žieda, the smith Tautvydas, the tavern keeper Rimgailė, ...; [game-lore.md](game-lore.md#the-first-village)).
 
 **Tables.** `buildings.tsv` (id: a door's `screen`, its name, the text before anyone is picked, all that shows with
 nobody inside: the granary) and `npcs.tsv` (id, name, role, the right-click's info, portrait, building or none, talk,
@@ -674,8 +674,11 @@ night (the party's, windows, fires): a later plan.
    normal spell's rune stone, or book where no stone teaches it).
 2. Time: how food is found or bought beyond the tavern; the seasons' look (snow, bare trees).
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
-   Decided so far (the user, 2026-12-17): the devil worshippers of Saturn, enemies of both sides, hinted early, fought
-   midgame, their devils the late game's focus ([game-lore.md](game-lore.md#the-devil-worshippers)). Classes will get
+   Decided so far (the user, 2026-12-17): the opening is the duke's letter of invitation (freedom of faith, land,
+   trade, arms) to his city, the main quest's place; the party starts on the road, in Laumkiemis
+   ([game-lore.md](game-lore.md#the-invitation)); the world roughly the Baltic map, travel between areas taking days
+   ([game-lore.md](game-lore.md#the-world)). The devil worshippers of Saturn, enemies of both sides, not mentioned at the
+   beginning, met later, fought midgame, their devils the late game's focus ([game-lore.md](game-lore.md#the-devil-worshippers)). Classes will get
    names by their homeland ([game-lore.md](game-lore.md#classes-and-homelands)). After the path choice the other
    side's guards turn hostile, its villagers do not: betrayal, not enmity
    ([game-lore.md](game-lore.md#the-path-and-betrayal)).

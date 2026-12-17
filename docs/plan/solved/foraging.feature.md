@@ -4,7 +4,7 @@ Status: solved 2026-12-15 (play-tested by the user). Was: implemented 2026-12-15
 
 ## Idea
 
-The village's people forage, and so does the party: reagents ([game-lore.md](../../game-lore.md#reagents-proposal),
+The village's people forage, and so does the party: reagents ([game-lore.md](../../game-lore.md#reagents),
 [design.md](../../design.md#alchemy)) grow in the region and are picked into the inventory. The first quests ask for
 them (plan village-quests); alchemy uses them later.
 

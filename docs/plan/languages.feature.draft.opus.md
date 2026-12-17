@@ -8,7 +8,7 @@ From the user (2026-12-14): a tongue is a knowledge (plan knowledge, party-wide)
 speaks it. The party starts with Baltic because it is from here. In the Order's (Teutonic-like) towns no one speaks
 it, so the party must first find someone who teaches Germanic, likely outside the town (a trader, a runaway servant, a
 captive, a converted villager). This belongs in the lore too
-([game-lore.md](../game-lore.md#tongues-and-letters-proposal)).
+([game-lore.md](../game-lore.md#tongues-and-letters)).
 
 ## Plan
 
