@@ -25,8 +25,8 @@ matter.
   `duke` (the duke's city, the party's fort). `bin/mapcheck` errors on an unknown id.
   Indoor maps: the faction of the region their exit leads to (the implementer's choice, or an own `faction` line).
 * The party holds one reputation number per faction, shared by all its regions (never per region). Starts at 0
-  (Neutral) everywhere (the user, 2026-12-17). Bands (the user's MM table, its sign flipped so that positive is
-  good, as the user's price rule reads):
+  (Neutral) everywhere (the user, 2026-12-17). Bands (MM's table, its sign flipped so that positive is good;
+  confirmed by the user):
 
   | Band | Reputation |
   |---|---|
@@ -64,10 +64,6 @@ matter.
   * Later drafts may add greetings or refusals per band.
 * Saved with the party once save games exist (no save format yet).
 * Glossary rows: faction, reputation.
-
-Open questions (warn the user when reporting):
-
-* The sign: the user's table had negative as good (MM's); flipped here to match "worse prices for negative".
 
 ## Play-test
 
