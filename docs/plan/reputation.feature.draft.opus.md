@@ -40,8 +40,11 @@ matter.
   quest raises only its giver's faction; others may raise one and lower another (help the order against a grove:
   `germanic` +, `baltic` -). Proposal: a quest row's `reputation` column, `baltic:+3,germanic:-5`; no column: +N
   for the giver's faction. Its talk hints at the cost (no numbers shown), so the choice is made knowingly.
-* Climbing back, also from Hated (the user, 2026-12-17): quests and temple donations. Proposals: a donation's gain
-  shrinks the more is given (or donations lift no higher than Neutral), so Liked cannot be bought; a Hated party
+* Climbing back, also from Hated (the user, 2026-12-17): quests and temple donations. Donations (the user, 2026-12-17):
+  at most +10 per 3 months (game time) per faction; within the window the donations needed double: +1 after 2
+  donations, +2 after 4, +3 after 8, +4 after 16, and so on (+N after 2^N, read as the window's total; +10 after
+  1024). A new window starts the count again. A donation is one temple action at a fixed price (the temple's row;
+  the implementer's choice, about MM's). Proposal: a Hated party
   cannot walk into the faction's temple, so it donates at a temple that still serves it (another faction's of the
   same faith, a hidden shrine, a go-between) or takes a quest from outside the faction.
 * What else moves it (first set, the implementer may trim): attacking a villager or a guard
@@ -65,7 +68,10 @@ matter.
 Open questions (warn the user when reporting):
 
 * The sign: the user's table had negative as good (MM's); flipped here to match "worse prices for negative".
-* Where a Hated party donates, and whether donations cap at Neutral (proposals above).
+* Where a Hated party donates (proposal above).
+* The donation count: read as the window's total (+2 after 4 in all); per point (+2 after 2 + 4 = 6) is the other
+  reading.
+* The donation's price.
 
 ## Play-test
 
