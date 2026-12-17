@@ -111,9 +111,18 @@ collected from a steward at the fort.
 
 The duke: **Vytenis** (placeholder name, the user 2026-12-17).
 
-Open: the city's name; why the fort forces the path choice (a proposal: it stands on the border, so both the Order and
-the old gods want its lord's pledge, and the city itself stays neutral ground); what the restored fort gives in play
-(a home base?).
+**The raids** (the user, 2026-12-17): in the midgame, after the fort is restored, the devil worshippers come back and
+attack it, and raids become a thing. The party cannot hold the fort alone: that is the push to find allies, and the
+path choice is the choice of ally, the Christians or the pagans. The side refused feels betrayed
+([The path and betrayal](#the-path-and-betrayal)).
+
+Proposals (the agent, 2026-12-17): the first raid is a story event the party defends in person; the duke does not
+send help (he granted the fort so that someone else would hold that border); the chosen ally sends a garrison (knights
+of the Order or pagan warriors) that holds off the small raids from then on, so the party is not called back for each
+one, while the great raids are story events; a raid the party misses costs prosperity, not the fort. The city stays
+neutral ground on both paths.
+
+Open: the city's name; what the restored fort gives in play beyond taxes (a home base: rest, storage?).
 
 ## The world
 

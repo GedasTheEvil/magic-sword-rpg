@@ -676,8 +676,8 @@ night (the party's, windows, fires): a later plan.
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
    Decided so far (the user, 2026-12-17): the opening is the duke's letter of invitation (freedom of faith, land,
    trade, arms) to his city, the main quest's place, with an abandoned hill fort as the prize: restoring it over
-   several quests is the main line's first part, the devil worshippers' first hints, and the path choice comes after
-   it; the duke Vytenis (placeholder); the party starts on the road, in Laumkiemis
+   several quests is the main line's first part, the devil worshippers' first hints; their raids on the restored fort
+   push the party to pick an ally, which is the path choice; the duke Vytenis (placeholder); the party starts on the road, in Laumkiemis
    ([game-lore.md](game-lore.md#the-invitation)); the world roughly the Baltic map, travel between areas taking days
    ([game-lore.md](game-lore.md#the-world)). The devil worshippers of Saturn, enemies of both sides, not mentioned at the
    beginning, met later, fought midgame, their devils the late game's focus ([game-lore.md](game-lore.md#the-devil-worshippers)). Classes will get
