@@ -89,7 +89,7 @@ third-tier names are the Order's words (Paladin, Inquisitor, Magus, Master Alche
 Leitis (a warrior serving the duke), the Vaidila / Vaidilutė (a priest of the old gods, a fire keeper), the Raganius /
 Ragana (a witch), the Žiniuonis / Žiniuonė (a folk healer, "the one who knows"). A homeland gives what one knows from
 birth: rune lore for the Balts, Germanic and letters (reading Latin) for the Germans, the Slavic tongue for the Slavs;
-all speak Baltic (plan [knowledge-per-person](plan/knowledge-per-person.feature.draft.opus.md)).
+all speak the Olden tongue (plan [knowledge-per-person](plan/knowledge-per-person.feature.draft.opus.md)).
 
 ## The devil worshippers
 
@@ -137,6 +137,14 @@ own tongue (Germanic) and few of them learn the tribes'; the clergy speak and wr
 Slavic tongue; the devil worshippers a tongue of their own that no one teaches; to deal with them the party must first find someone who
 speaks both, rarely inside the Order's walls: a travelling trader, a servant who ran away, a captive, a villager who
 took the new faith. Each tongue is learned from such a person for gold, not by training.
+
+**The Olden tongue** (placeholder name; the user, 2026-12-17, confirmed): a simple common tongue left from the ancients,
+the main tongue of no land, region or faction, preferred by no one. Those who travel keep it: every party member speaks
+it from birth (that is how a party from different lands talks), and so do the teachers of tongues, travellers and
+scholars. Traders know only its basics, so trade in it works but without haggling (the 30 % worse prices). Villagers
+of every land speak only their own tongue. A party without a Balt finds, on the path from the first village to the
+region's exit, a Germanic missionary who speaks the Olden tongue and teaches Baltic and Germanic. Spoken only for now;
+books stay Latin.
 
 Letters came with the Order: books, charters and spell books are written, and only clerks and monks read them, so
 spell books are sold in Christian towns alone, to those who can read. The tribes keep their knowledge in other ways:

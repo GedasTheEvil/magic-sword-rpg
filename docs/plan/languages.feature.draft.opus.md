@@ -1,6 +1,6 @@
 # Languages: the party talks only with people whose tongue a member speaks
 
-Status: draft 2026-12-14, size L, needs first: [knowledge](solved/knowledge.feature.md).
+Status: draft 2026-12-14, size L, needs first: [knowledge-per-person](knowledge-per-person.feature.draft.opus.md).
 
 ## Idea
 
@@ -15,18 +15,22 @@ captive, a converted villager). This belongs in the lore too
 * Four tongues (the user, 2026-12-14): **Baltic** (the start), **Slavic** (the lands east and south), **Germanic**
   (the Order), **Latin** (the clergy, the church's books; reading also needs letters, plan
   [letters-runes](letters-runes.feature.draft.opus.md)).
+* The Olden tongue (the user, 2026-12-17; plan [knowledge-per-person](knowledge-per-person.feature.draft.opus.md)):
+  every party member speaks it; teachers of tongues, travellers and scholars speak it fluently, traders only its basics,
+  villagers not at all.
 * Each resident (plan village-npcs) and each building's people have a `speaks ID...` line (default Baltic). Talk
-  needs the party to know one of them (`knows(party, id)`).
-* A resident whose tongue the party lacks: the portrait and name show, the dialog is one line that says nothing
-  ("She speaks words you do not understand." / a short phrase of her own, our own wording), no topics, no quests, no
-  teaching.
-* Trade without a shared tongue is possible (by pointing): prices 30 % worse than the party's current price, on top
+  needs a conscious member who knows one of them (`knows(party, id)`).
+* A resident whose tongue the party lacks: the portrait and name show, every dialog option says only "You don't
+  understand Baltic." (the resident's tongue; the user, 2026-12-17), no topics, no quests, no teaching.
+* Trade without a shared tongue is possible (traders know the Olden tongue's basics, so no haggling): prices 30 % worse than the party's current price, on top
   of the merchant skill's (buy × 1.3, sell × 0.7 of what it would get), even with a grandmaster merchant (the user,
   2026-12-14). The rule in the trade code of plan [village-shops](village-shops.feature.draft.opus.md) if it lands
   first, else this plan adds the factor where prices are computed.
-* Teachers: a Germanic teacher outside an Order town (none exists yet: put one in Laumkiemis for the test, a trader who
-  travels to the Order's lands; the real one comes with the first Order map). Slavic and Latin teachers come with
-  their maps (a Latin one: a monk or a priest).
+* The path teacher (the user, 2026-12-17): a path leads from Laumkiemis to the region's exit (to the next region);
+  along it, apart from the village, lives a Germanic missionary (a lone house) who speaks Olden, Baltic and Germanic
+  and teaches Baltic and Germanic. A party without a Balt learns Baltic there; nothing in the first region is
+  mandatory, so it may also leave. If the region has no such path yet, this plan draws it (`tools/map/terrain.py`
+  paint, never regenerate). Slavic and Latin teachers come with their maps (a Latin one: a monk or a priest).
 * mapcheck: a resident's `speaks` names a known tongue (an error otherwise).
 * Unit tests: talk allowed / refused by tongue; the trade factor with and without a shared tongue, at grandmaster
   merchant too.
@@ -34,6 +38,6 @@ captive, a converted villager). This belongs in the lore too
 
 ## Play-test
 
-* `bin/game --play tests/play/languages.txt`: a resident who speaks only Germanic: talk shows the not-understood
-  line, no topics; trading with them costs 30 % more. Learn Germanic from the trader, talk again: the topics show,
-  prices normal.
+* `bin/game --play tests/play/languages.txt` (a party without a Balt): in Laumkiemis every dialog option says "You
+  don't understand Baltic."; trading costs 30 % more.
+* Walk the path to the missionary's house, learn Baltic (100 gold): the villagers' topics show, prices normal.

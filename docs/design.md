@@ -148,7 +148,9 @@ party knows without a level or rank: tongues, letters (reading), rune lore, cart
 with starting knowledge by homeland (the user, 2026-12-17; plan
 [knowledge-per-person](plan/knowledge-per-person.feature.draft.opus.md)). Learned once from a
 teacher for gold only, no skill points; listed on every character's Awards page, not the Skills page. Tongues: Baltic
-(the party starts with it), Slavic, Germanic, Latin. A tongue gates talk (plan
+(the party starts with it), Slavic, Germanic, Latin; to become: every character speaks the Olden tongue (placeholder,
+the ancients' common tongue) and their homeland's, the party starts with 200 gold, tongues cost 100 to 300 (the user,
+2026-12-17). A tongue gates talk (plan
 [languages](plan/languages.feature.draft.opus.md): the Order's people speak only Germanic, taught outside their towns;
 trade without a shared tongue still works at 30 % worse prices, whatever the merchant skill), letters gate books and spell books (sold only in Christian towns), rune lore the
 Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the world map (plan
