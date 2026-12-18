@@ -77,7 +77,7 @@ and sex) above the shown character's field (class and the sex tile, read-only: t
 party follows the rule, Reset; the attributes with - and +; the class's skills and the pick tiles, red when picked). Its
 state, layout and clicks are GL-free (`src/rules/party_create.h`, `tests/unit/party_create_test.cpp`).
 
-The main menu (plan [main-menu](plan/main-menu.feature.md); `src/game/main_menu_view.*`, state and layout
+The main menu (plan [main-menu](plan/solved/main-menu.feature.md); `src/game/main_menu_view.*`, state and layout
 `src/rules/main_menu.h`, tests `tests/unit/main_menu_test.cpp`) is a 160 x 100 screen over the whole window, the party
 bar hidden: at the title over the still `media/textures/ui/title.png` (16:9, cut to cover any window, dimmed a little;
 `tools/textures/title.sh` shoots it anew), in the game over the paused view darkened. Main page: the game's name on a

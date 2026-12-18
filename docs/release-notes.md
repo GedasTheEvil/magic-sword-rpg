@@ -227,3 +227,9 @@ Features:
 
 * `animal-pen`: A fenced field with farm animals
 * `village-animals`: Village animals and wildlife
+
+## 0.31.0 (2026-12-18)
+
+Features:
+
+* `main-menu`: Main menu: new game, options, exit

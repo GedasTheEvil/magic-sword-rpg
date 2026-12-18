@@ -1,6 +1,6 @@
 # Save and load: slots, quick save, the first save format
 
-Status: draft 2026-12-18, size L, needs [main-menu](main-menu.feature.md) first.
+Status: draft 2026-12-18, size L, needs [main-menu](solved/main-menu.feature.md) first.
 
 ## Idea
 

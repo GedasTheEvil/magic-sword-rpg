@@ -1,2 +1,0 @@
-# Main menu (plan main-menu): the game starts on the main menu, as a plain bin/game does.
-party menu
