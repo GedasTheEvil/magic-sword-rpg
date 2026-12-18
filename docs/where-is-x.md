@@ -71,7 +71,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Test region | `content/maps/test/test-region/` |
 | Trees (decor models): oak, pine | `tools/blender/models/trees.py`, `media/models/decor/` |
 | Forest and bog flora: old oak, birch, spruce, linden, dead tree, reeds, hazel, fern | `tools/blender/models/flora.py`, `media/models/decor/`, `content/tables/decor.tsv` |
-| Village buildings and decor: log houses, elder's house, smithy, tavern, granary (klėtis), barn, sweep well (svirtis), fire altar (aukuras), pier, palisade, gate, haystack; their boxes and doors | `tools/blender/models/village.py`, `media/models/decor/`, `content/tables/decor.tsv` |
+| Village buildings and decor: log houses, elder's house, smithy, tavern, granary (klėtis), barn, sweep well (svirtis), fire altar (aukuras), pier, palisade, gate, haystack, windmill (post mill), stable, flower beds, carts, beer barrels; their boxes and doors | `tools/blender/models/village.py`, `media/models/decor/`, `content/tables/decor.tsv` |
 | MD3 loading, normalization (`Centrify`), frames | `model/md3_mesh.*` |
 | Animation clips, their files and playback (`ModelState`, `ClipFiles`, `AdvancePlayback`, `BlendOf`) | `model/model_info.*` |
 | Drawing a model (`AnimatedModel`: load, compile to a vertex array, show a frame blend) | `render/animated_model.*` |

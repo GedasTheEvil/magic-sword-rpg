@@ -47,6 +47,21 @@ What each is, its box in decor.tsv (game frame: X across, Z out of the front, me
   leaves.
 * haystack: a stack of hay round a pole, ~2.8 m across, 3.2 m high. Box: the one round its model.
 
+The village props (plan village-props):
+
+* windmill: a post mill (stulpinis malunas): a plank body 3.4 x 4 m on a thick post over a trestle (two crossed sill
+  beams on stones, four quarter bars), its floor 3.9 m up, a shingled gable roof (ridge front to back), four lattice
+  sails in an X on the front (+z in the game: the breast), their hub 7.4 m up, the tips 11.8 m; at the back the door,
+  a landing, the ladder down and the tail pole. Boxes: the trestle up to the body, the ladder and the tail.
+* stable: a long low log house 10 x 4.5 m, 2.6 m to the eaves, thatched, a wide double door, a hay rack against the front wall left of
+  it, a hitching rail 2 m out on the right. Boxes: the house, the rack, the rail.
+* flower_bed, flower_bed_long: a round bed 1.5 m across edged with stones, a long one 2.4 x 0.8 m in a wattle;
+  peonies, marigolds, lilies and rue. Boxes: the bed, 0.6 m high (jumped over, not walked through).
+* cart, cart_hay: a two-wheeled farm cart, ladder sides, its shafts forward (+z) resting on the ground (the cart tips
+  forward on its axle); cart_hay loaded with hay. Boxes: the bed and wheels, the shafts low.
+* barrel, barrel_stack: a stave beer barrel with four iron hoops, 0.9 m high, standing; three on their sides on two
+  chocks, two below and one on top. Box: the one round its model.
+
 Closed, opaque meshes; textures RGB, albedo x ambient occlusion, no metal (trees.py). Wood grain, plank seams and
 shingle rows are procedural, in object space, by the axis the part runs along (the `_x`, `_y`, `_z` materials).
 No normal maps: the engine draws models without them (only the terrain and the indoor walls have them).
@@ -61,6 +76,7 @@ import random
 import sys
 
 import bpy
+from mathutils import Matrix
 from mathutils import Vector as V
 from mathutils import noise
 
@@ -73,13 +89,15 @@ import trees  # noqa: E402
 importlib.reload(common)
 importlib.reload(trees)
 importlib.reload(field)
-from common import REPO, Builder, ellipsoid, orient, transform, tube  # noqa: E402
+from common import REPO, Builder, cone, ellipsoid, orient, transform, tube  # noqa: E402
 from trees import colour_ramp, fresh, lumpy, multiply, noise_ramp, normal_z, revolve  # noqa: E402
 
 COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
-          "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack"]
-TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512}  # default 1024
+          "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "stable", "flower_bed",
+          "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack"]
+TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
+            "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512}  # default 1024
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
 SINK = 0.2  # posts and stones below the ground
 LOG_R = 0.13  # a wall log's radius
@@ -109,6 +127,12 @@ COL = {
     "ember": (0.05, 0.04, 0.04),
     "ember_glow": (0.55, 0.16, 0.04),
     "water": (0.03, 0.05, 0.06),
+    "soil": (0.10, 0.07, 0.045),
+    "leaf": (0.10, 0.22, 0.06),
+    "rue": (0.14, 0.21, 0.13),
+    "marigold": (0.85, 0.36, 0.03),
+    "peony": (0.75, 0.18, 0.32),
+    "lily": (0.88, 0.85, 0.76),
 }
 
 
@@ -232,6 +256,12 @@ def materials():
         "leather": flat_material("leather", "leather", 0.25),
         "ember": flat_material("ember", "ember", glow="ember_glow"),
         "water": flat_material("water", "water", 0.2),
+        "soil": flat_material("soil", "soil", 0.3),
+        "leaf": flat_material("leaf", "leaf", 0.3),
+        "rue": flat_material("rue", "rue", 0.25),
+        "marigold": flat_material("marigold", "marigold", 0.15),
+        "peony": flat_material("peony", "peony", 0.15),
+        "lily": flat_material("lily", "lily", 0.1),
     })
     return M
 
@@ -825,6 +855,263 @@ def build_haystack(b, M):
     b.add(tube([((0, 0, -SINK), 0.06, 0.06), ((0.02, 0, 3.7), 0.04, 0.04)], sub=1, n=6, ref=V((1, 0, 0))), M["wood_z"], "root", "pole")
 
 
+# ---------------------------------------------------------------- the village props (plan village-props)
+
+
+def build_windmill(b, M):
+    W, D, z0, z1 = 3.4, 4.0, 3.9, 8.3
+    # The trestle: two crossed sill beams on stones, four quarter bars up to the post.
+    for k, axis in enumerate("xy"):
+        z = 0.32 + 0.24 * k
+        e = V((2.4, 0, 0)) if axis == "x" else V((0, 2.4, 0))
+        b.add(log(V((0, 0, z)) - e, V((0, 0, z)) + e, 0.15), M["wood_" + axis], "root", "sill")
+        for s in (-1, 1):
+            stone(b, M, tuple(e * (s * 0.92) + V((0, 0, 0.1))), (0.36, 0.34, 0.34), 300 + 2 * k + (s > 0), amp=0.12)
+    for d in (V((1, 0, 0)), V((-1, 0, 0)), V((0, 1, 0)), V((0, -1, 0))):
+        b.add(log(d * 2.0 + V((0, 0, 0.5)), d * 0.22 + V((0, 0, 2.7)), 0.1), M["wood_z"], "root", "bar")
+    b.add(tube([((0, 0, 0.3), 0.29, 0.29), ((0, 0, z0 - 0.4), 0.24, 0.24)], sub=1, n=8, ref=V((1, 0, 0))), M["wood_z"], "root", "post")
+    # The crown tree on the post, the two sheers on it carrying the body (and the landing at the back).
+    b.add(log((-W / 2 - 0.1, 0, z0 - 0.27), (W / 2 + 0.1, 0, z0 - 0.27), 0.15), M["wood_x"], "root", "beam")
+    for x in (-1.0, 1.0):
+        b.add(log((x, -D / 2, z0 - 0.1), (x, D / 2 + 0.65, z0 - 0.1), 0.1), M["wood_y"], "root", "beam")
+    # The body: plank walls round a frame, a floor.
+    h = z1 - z0
+    b.add(box((0, 0, z0 + 0.05), (W, D, 0.1)), M["planks_y"], "root", "floor")
+    for y in (-D / 2, D / 2):
+        b.add(box((0, y, z0 + h / 2), (W + 0.08, 0.08, h)), M["planks_x"], "root", "wall")
+    for x in (-W / 2, W / 2):
+        b.add(box((x, 0, z0 + h / 2), (0.08, D, h)), M["planks_y"], "root", "wall")
+    for x in (-W / 2, W / 2):
+        for y in (-D / 2, D / 2):
+            b.add(box((x, y, z0 + h / 2), (0.16, 0.16, h + 0.04)), M["wood_z"], "root", "post")
+    for z in (z0 + 0.08, z0 + h / 2, z1 - 0.06):
+        for y in (-D / 2, D / 2):
+            b.add(box((0, y * 1.03, z), (W, 0.06, 0.12)), M["wood_x"], "root", "girt")
+        for x in (-W / 2, W / 2):
+            b.add(box((x * 1.03, 0, z), (0.06, D, 0.12)), M["wood_y"], "root", "girt")
+    # A small window on the right side.
+    b.add(box((W / 2 + 0.06, 0.6, z0 + 2.7), (0.03, 0.5, 0.5)), M["pane"], "root", "pane")
+    for dz in (-0.29, 0.29):
+        b.add(box((W / 2 + 0.08, 0.6, z0 + 2.7 + dz), (0.05, 0.66, 0.08)), M["trim"], "root", "frame")
+        b.add(box((W / 2 + 0.08, 0.6 + dz, z0 + 2.7), (0.05, 0.08, 0.66)), M["trim"], "root", "frame")
+    # The roof, its ridge front to back, the gables boarded.
+    pitch = math.radians(42)
+    gable_roof(b, M, D + 0.7, W / 2 + 0.04, z1, pitch, "shingle", 0.3, 0.3, heads=False, mat_axis="y", place=lambda g: turn_z(g, 90))
+    rise = (W / 2 + 0.04) * math.tan(pitch)
+    for y in (-D / 2, D / 2):
+        b.add(extrude([(-W / 2 - 0.04, 0.0), (W / 2 + 0.04, 0.0), (0.0, rise)], (0, y, z1), (1, 0, 0), (0, 0, 1), 0.08), M["planks_x"],
+              "root", "gable")
+    # The windshaft out of the breast, the hub, four lattice sails in an X.
+    hub = V((0, -D / 2 - 0.55, z1 - 0.9))
+    b.add(log((0, -D / 2 + 0.6, hub.z + 0.08), tuple(hub), 0.16, n=10), M["wood_y"], "root", "shaft")
+    b.add(tube([(hub + V((0, 0.15, 0)), 0.26, 0.26), (hub + V((0, -0.22, 0)), 0.22, 0.22)], sub=1, n=10, ref=V((0, 0, 1))), M["wood_y"],
+          "root", "hub")
+    R, r0, wide = 6.2, 1.3, 1.5
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        u, w = V((math.cos(a), 0, math.sin(a))), V((-math.sin(a), 0, math.cos(a)))
+        c = hub + V((0, -0.1, 0))
+        b.add(slab(c + u * (R / 2 - 0.1), u * (R / 2 + 0.1), V((0, 0.07, 0)), w * 0.07), M["wood_x"], "root", "stock")
+        for o in (wide / 3, 2 * wide / 3, wide):
+            b.add(slab(c + u * ((r0 + R) / 2) + w * o, u * ((R - r0) / 2), V((0, 0.03, 0)), w * 0.03), M["wood_x"], "root", "sail")
+        n = int((R - r0) / 0.42) + 1
+        for i in range(n):
+            t = r0 + i * (R - r0) / (n - 1)
+            b.add(slab(c + u * t + w * (wide / 2) + V((0, 0.04, 0)), w * (wide / 2 + 0.03), V((0, 0.025, 0)), u * 0.025), M["wood_x"], "root",
+                  "sail")
+    # The back: the door, a landing, the ladder down to the ground, the tail pole to turn the mill by.
+    b.add(box((0, D / 2 + 0.06, z0 + 1.0), (0.9, 0.04, 1.8)), M["planks_x"], "root", "door")
+    for x in (-0.5, 0.5):
+        b.add(box((x, D / 2 + 0.08, z0 + 1.0), (0.1, 0.06, 1.95)), M["wood_z"], "root", "frame")
+    b.add(box((0, D / 2 + 0.08, z0 + 1.95), (1.1, 0.06, 0.1)), M["wood_x"], "root", "frame")
+    b.add(box((0, D / 2 + 0.35, z0 - 0.02), (1.3, 0.6, 0.06)), M["planks_x"], "root", "landing")
+    top, foot = V((0, D / 2 + 0.6, z0 - 0.05)), V((0, D / 2 + 3.2, -0.1))
+    for x in (-0.42, 0.42):
+        b.add(log(top + V((x, 0, 0)), foot + V((x, 0, 0)), 0.05, n=6), M["wood_y"], "root", "ladder")
+    n = int(z0 / 0.3)
+    for i in range(1, n):
+        p = top.lerp(foot, i / n)
+        b.add(box(tuple(p), (0.84, 0.18, 0.04)), M["planks_x"], "root", "ladder")
+    tail = V((0, D / 2 + 4.4, 0.5))
+    b.add(log((0, D / 2 - 1.0, z0 - 0.15), tuple(tail), 0.11), M["wood_y"], "root", "tail")
+    stone(b, M, (0, tail.y + 0.1, 0.12), (0.3, 0.28, 0.25), 310)
+
+
+def build_stable(b, M):
+    W, D = 10.0, 4.5
+    log_house(b, M, W, D, 2.6, math.radians(45), "thatch", doors=((0.0, 2.4, 2.1),),
+              windows=(("front", -4.0, 1.3), ("front", 4.0, 1.3), ("back", -2.5, 1.3), ("back", 2.5, 1.3)), seed=21)
+    wall = -D / 2 - LOG_R
+    # The hay rack: a plank trough on legs against the wall, slats leaning out above it, hay in it.
+    rx = -2.6
+    b.add(box((rx, wall - 0.3, 0.62), (1.8, 0.5, 0.3)), M["planks_x"], "root", "rack")
+    for x in (rx - 0.85, rx + 0.85):
+        b.add(box((x, wall - 0.5, (0.5 - SINK) / 2), (0.08, 0.08, 0.5 + SINK)), M["wood_z"], "root", "rack")
+    for i in range(12):
+        x = rx - 0.82 + i * 1.64 / 11
+        b.add(log((x, wall - 0.1, 0.78), (x, wall - 0.62, 1.6), 0.018, n=5), M["wood_z"], "root", "rack")
+    b.add(log((rx - 0.9, wall - 0.62, 1.6), (rx + 0.9, wall - 0.62, 1.6), 0.04), M["wood_x"], "root", "rack")
+    b.add(log((rx - 0.9, wall - 0.1, 0.78), (rx + 0.9, wall - 0.1, 0.78), 0.04), M["wood_x"], "root", "rack")
+    hay = ellipsoid((rx, wall - 0.33, 1.05), (0.85, 0.3, 0.38), n=12, rings=5)
+    b.add(lumpy(hay, (rx, wall - 0.33, 1.05), 0.12, 3.0, 22), M["hay"], "root", "hay")
+    # The hitching rail: two posts and a pole, 2 m out from the wall.
+    y = wall - 2.0
+    for x in (1.8, 4.6):
+        b.add(log((x, y, -SINK), (x, y, 1.08), 0.08, n=8), M["wood_z"], "root", "rail")
+    b.add(log((1.6, y, 0.98), (4.8, y, 0.98), 0.055), M["wood_x"], "root", "rail")
+
+
+def flower(b, M, kind, x, y, z, rnd):
+    """A clump of one kind of flower standing on (x, y, z)."""
+    seed = rnd.randint(0, 999)
+    if kind == "peony":
+        c = (x, y, z + 0.17)
+        b.add(lumpy(ellipsoid(c, (0.2, 0.2, 0.18), n=10, rings=5), c, 0.2, 6.0, seed), M["leaf"], "root", "leaf")
+        for k in range(3):
+            a = 2 * math.pi * (k / 3 + rnd.random() * 0.2)
+            b.add(ellipsoid((x + 0.11 * math.cos(a), y + 0.11 * math.sin(a), z + 0.36 + rnd.uniform(-0.03, 0.03)), (0.075, 0.075, 0.06), n=8,
+                            rings=4), M["peony"], "root", "bloom")
+    elif kind == "marigold":
+        c = (x, y, z + 0.08)
+        b.add(lumpy(ellipsoid(c, (0.12, 0.12, 0.1), n=8, rings=4), c, 0.2, 8.0, seed), M["leaf"], "root", "leaf")
+        for k in range(5):
+            a = 2 * math.pi * (k / 5 + rnd.random() * 0.15)
+            b.add(ellipsoid((x + 0.08 * math.cos(a), y + 0.08 * math.sin(a), z + 0.19 + rnd.uniform(-0.02, 0.03)), (0.038, 0.038, 0.022), n=8,
+                            rings=3), M["marigold"], "root", "bloom")
+    elif kind == "lily":
+        for k in range(3):
+            a = 2 * math.pi * (k / 3 + rnd.random() * 0.2)
+            out = V((math.cos(a), math.sin(a), 0))
+            top = V((x, y, z)) + out * 0.07 + V((0, 0, 0.62 + rnd.uniform(-0.06, 0.06)))
+            b.add(log((x + out.x * 0.02, y + out.y * 0.02, z), tuple(top), 0.012, n=4), M["leaf"], "root", "stem")
+            for zz in (0.2, 0.38):
+                b.add(ellipsoid(tuple(V((x, y, z + zz)) + out * 0.08), (0.02, 0.08, 0.012), n=6, rings=3, axis=V((0, 0, 1)), ref=out),
+                      M["leaf"], "root", "leaf")
+            for j in range(2):
+                d = (out * 0.8 + V((0, 0, 0.5)) + V((-out.y, out.x, 0)) * (j - 0.5)).normalized()
+                b.add(cone(top + d * 0.13, -d, 0.13, 0.05, n=6), M["lily"], "root", "bloom")
+    else:  # rue: a bushy blue-green tuft of small lumps
+        for k in range(6):
+            a = 2 * math.pi * (k / 6 + rnd.random() * 0.1)
+            d = 0.0 if k == 0 else 0.08
+            c = (x + d * math.cos(a), y + d * math.sin(a), z + (0.2 if k == 0 else 0.1))
+            b.add(lumpy(ellipsoid(c, (0.07, 0.07, 0.09), n=8, rings=4), c, 0.35, 25.0, seed + k), M["rue"], "root", "leaf")
+
+
+KINDS = ["peony", "marigold", "lily", "rue"]
+
+
+def build_flower_bed(b, M):
+    rnd = random.Random(40)
+    R = 0.75
+    for k in range(17):
+        a = 2 * math.pi * k / 17
+        s = rnd.uniform(0.85, 1.15)
+        stone(b, M, (R * math.cos(a), R * math.sin(a), 0.03), (0.11 * s, 0.09 * s, 0.08 * s), 400 + k, amp=0.15)
+    b.add(ellipsoid((0, 0, 0.0), (R - 0.04, R - 0.04, 0.15), n=14, rings=5), M["soil"], "root", "soil")
+    flower(b, M, "peony", 0, 0, 0.12, rnd)
+    for k in range(6):
+        a = 2 * math.pi * (k + 0.3) / 6
+        flower(b, M, ("marigold", "lily", "rue")[k % 3], 0.45 * math.cos(a), 0.45 * math.sin(a), 0.08, rnd)
+
+
+def build_flower_bed_long(b, M):
+    rnd = random.Random(41)
+    L, w = 2.4, 0.8
+    # The wattle: stakes round the bed, rods woven along each side.
+    pts = [(x, s * w / 2) for x in [-L / 2 + i * L / 8 for i in range(9)] for s in (-1, 1)]
+    pts += [(s * L / 2, 0.0) for s in (-1, 1)]
+    for x, y in pts:
+        b.add(log((x, y, -SINK), (x, y, 0.27), 0.02, n=5), M["wood_z"], "root", "stake")
+    for z in (0.07, 0.14, 0.21):
+        for y in (-w / 2, w / 2):
+            b.add(log((-L / 2 - 0.03, y, z), (L / 2 + 0.03, y, z), 0.016, n=5), M["wood_x"], "root", "wattle")
+        for x in (-L / 2, L / 2):
+            b.add(log((x, -w / 2 - 0.03, z), (x, w / 2 + 0.03, z), 0.016, n=5), M["wood_y"], "root", "wattle")
+    h = 0.17
+    b.add(slab((0, 0, (h - SINK) / 2), (L / 2 - 0.02, 0, 0), (0, w / 2 - 0.02, 0), (0, 0, (h + SINK) / 2), 8, 3,
+               lambda u, v: 0.03 * noise.noise(V((u * 4, v * 2, 5.0))) - 0.03 * max(abs(u) ** 8, abs(v) ** 4)), M["soil"], "root", "soil")
+    n = 7
+    for i in range(n):
+        x = -L / 2 + 0.22 + i * (L - 0.44) / (n - 1)
+        flower(b, M, ("marigold", "lily", "peony", "rue")[i % 4], x, 0.12 * (1 if i % 2 else -1), h, rnd)
+
+
+def cart(b, M, hay):
+    before = len(b.verts)
+    zc, rim, track = 0.62, 0.52, 0.78
+    # The wheels: a rim, an iron tyre, a hub, ten spokes.
+    for s in (-1, 1):
+        x = s * track
+        for rr, rx, ry, mat in ((rim, 0.05, 0.035, M["wood_x"]), (rim + 0.057, 0.012, 0.04, M["iron"])):
+            ring = [((x, rr * math.cos(t), zc + rr * math.sin(t)), rx, ry) for t in (2 * math.pi * i / 20 for i in range(20))]
+            b.add(tube(ring, sub=1, n=6, ref=V((1, 0, 0)), closed=True, caps=(False, False)), mat, "root", "wheel")
+        b.add(tube([((x - 0.13, 0, zc), 0.07, 0.07), ((x - 0.08, 0, zc), 0.1, 0.1), ((x + 0.08, 0, zc), 0.1, 0.1), ((x + 0.13, 0, zc), 0.07, 0.07)],
+                   sub=1, n=10, ref=V((0, 0, 1))), M["wood_x"], "root", "hub")
+        for i in range(10):
+            t = 2 * math.pi * (i + 0.5) / 10
+            c, sn = math.cos(t), math.sin(t)
+            b.add(log((x, 0.08 * c, zc + 0.08 * sn), (x, (rim - 0.03) * c, zc + (rim - 0.03) * sn), 0.022, n=5), M["wood_z"], "root", "spoke")
+    b.add(log((-track - 0.15, 0, zc), (track + 0.15, 0, zc), 0.05), M["wood_x"], "root", "axle")
+    # The bed: two beams going on forward as the shafts, a plank floor, ladder sides, end boards.
+    zf, y0, y1 = zc + 0.2, -1.0, 1.25
+    for s in (-1, 1):
+        b.add(log((s * 0.45, y1, zf - 0.08), (s * 0.45, y0, zf - 0.08), 0.06), M["wood_y"], "root", "beam")
+        b.add(log((s * 0.45, y0, zf - 0.08), (s * 0.33, -3.1, zf - 0.08), 0.05), M["wood_y"], "root", "shaft")
+        for z, r in ((zf + 0.04, 0.03), (zf + 0.47, 0.035)):
+            b.add(log((s * 0.56, y1, z), (s * 0.56, y0, z), r), M["wood_y"], "root", "side")
+        for i in range(8):
+            y = y0 + 0.05 + i * (y1 - y0 - 0.1) / 7
+            b.add(log((s * 0.56, y, zf), (s * 0.56, y, zf + 0.5), 0.022, n=5), M["wood_z"], "root", "side")
+    b.add(box((0, (y0 + y1) / 2, zf), (1.1, y1 - y0, 0.05)), M["planks_y"], "root", "floor")
+    for y in (y0, y1):
+        b.add(box((0, y, zf + 0.16), (1.1, 0.04, 0.3)), M["planks_x"], "root", "board")
+    if hay:
+        c = (0, (y0 + y1) / 2, zf + 0.45)
+        b.add(lumpy(ellipsoid(c, (0.72, 1.3, 0.55), n=16, rings=8), c, 0.2, 3.5, 23), M["hay"], "root", "hay")
+    # Tipped forward on the axle until the shafts' ends rest on the ground.
+    tip = V((-3.1 - 0.0, (zf - 0.08) - zc))
+    tilt = math.atan2(tip.y, -tip.x) + math.asin((zc - 0.05) / tip.length)
+    rot, pivot = Matrix.Rotation(tilt, 3, "X"), V((0, 0, zc))
+    b.verts[before:] = [pivot + rot @ (p - pivot) for p in b.verts[before:]]
+
+
+def build_cart(b, M):
+    cart(b, M, False)
+
+
+def build_cart_hay(b, M):
+    cart(b, M, True)
+
+
+BARREL = [(0.0, 0.87), (0.255, 0.87), (0.275, 0.9), (0.305, 0.72), (0.32, 0.45), (0.305, 0.18), (0.275, 0.0), (0.0, 0.0)]
+
+
+def barrel(b, M, place):
+    """A stave barrel standing on its origin, moved by place(geo); its hoops iron."""
+    b.add(place(revolve(BARREL, 18)), M["planks_x"], "root", "barrel")
+    side = BARREL[2:-1]
+    for z in (0.07, 0.24, 0.66, 0.83):
+        (r0, z0), (r1, z1) = next((p, q) for p, q in zip(side, side[1:]) if q[1] <= z <= p[1])
+        r = r0 + (r1 - r0) * (z - z0) / (z1 - z0) + 0.007
+        ring = [((r * math.cos(t), r * math.sin(t), z), 0.008, 0.028) for t in (2 * math.pi * i / 18 for i in range(18))]
+        b.add(place(tube(ring, sub=1, n=4, ref=V((0, 0, 1)), closed=True, caps=(False, False))), M["iron"], "root", "hoop")
+
+
+def build_barrel(b, M):
+    barrel(b, M, lambda g: transform(g, lambda p: p + V((0, 0, -0.02))))
+
+
+def build_barrel_stack(b, M):
+    for y in (-0.3, 0.3):
+        b.add(log((-0.75, y, 0.06), (0.75, y, 0.06), 0.07), M["wood_x"], "root", "chock")
+    r = 0.325
+    low = r + 0.09
+    for x, z in ((-r, low), (r, low), (0.0, low + math.sqrt((2 * r) ** 2 - r ** 2))):
+        # On its side, its ends to the front and the back.
+        barrel(b, M, lambda g, x=x, z=z: transform(g, lambda p: V((p.x + x, -(p.z - 0.45), p.y + z))))
+
+
 BUILDERS = {
     "log_house": build_log_house,
     "log_house_small": build_log_house_small,
@@ -840,6 +1127,14 @@ BUILDERS = {
     "palisade": build_palisade,
     "palisade_gate": build_palisade_gate,
     "haystack": build_haystack,
+    "windmill": build_windmill,
+    "stable": build_stable,
+    "flower_bed": build_flower_bed,
+    "flower_bed_long": build_flower_bed_long,
+    "cart": build_cart,
+    "cart_hay": build_cart_hay,
+    "barrel": build_barrel,
+    "barrel_stack": build_barrel_stack,
 }
 
 

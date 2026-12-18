@@ -1,6 +1,6 @@
 # Village props: a windmill, a stable, flower beds, carts, beer barrels
 
-Status: draft 2026-12-17, size M, needs nothing first.
+Status: implemented 2026-12-18, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs nothing first.
 
 ## Idea
 
@@ -40,10 +40,20 @@ Open points (implementer's choice, warn when reporting):
 * A miller NPC at the mill (a door to a building screen, flour to buy) belongs to village-npcs / village-shops work,
   not here.
 
+## Done
+
+* Models in `village.py`: `windmill` (sails still, in an X; turning them: draft [windmill-sails](windmill-sails.feature.draft.opus.md)),
+  `stable`, `flower_bed` (round, stones), `flower_bed_long` (wattle), `cart`, `cart_hay`, `barrel`, `barrel_stack`.
+* Boxes: the mill's trestle and its ladder and tail; the stable, its rack and rail; the flower beds 0.6 m (jumped
+  over, not walked through); the carts' bed and wheels, their shafts low; the barrels the box round their model.
+* Placed: the mill on the rise north of the barns (186 194), the stable by the south lane where the party comes in
+  (the village has no gate), flower beds at the elder's porch and four house fronts, barrels by the tavern door,
+  carts by the east barn and the granary, a hay cart where the west road leaves the fields.
+
 ## Play-test
 
-* `bin/game --play tests/play/village-props.txt`: start in Laumkiemis facing the windmill.
-* The windmill stands on its post by the fields, sails visible from the village; the party can't walk through it.
-* The stable stands near the gate with its double doors and rail; solid.
-* Flower beds in front of houses; look (right-click) shows their names.
-* Barrels stand outside the tavern, carts by the barn and the road; both solid.
+* `bin/game --play tests/play/village-props.txt`: start at Laumkiemis's north-west edge facing the windmill.
+* The windmill stands on its post on the rise north of the barns, sails visible from the village; the party can't walk through its trestle.
+* The stable stands by the south lane (where the game starts) with its double doors, hay rack and rail; solid.
+* Flower beds in front of the elder's porch and the houses; look (right-click) shows "Flower bed"; jump to cross one.
+* Barrels stand by the tavern door, clear of it; carts by the barn and the granary, a hay cart by the west road; all solid.

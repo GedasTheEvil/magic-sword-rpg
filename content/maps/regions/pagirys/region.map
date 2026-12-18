@@ -71,6 +71,25 @@ decor barn 176 264
 decor barn 182 302 yaw 180
 decor haystack 168 312 yaw 20
 decor haystack 197 252 yaw 70
+# The village props (plan village-props): the post mill on the rise north of the barns, open to the wind, its sails
+# towards the village; the stable by the south lane where the party comes in, its door and rail on the lane; flower
+# beds by the house fronts and the elder's porch; beer barrels by the tavern's door, clear of it and its benches;
+# carts by the barn and the granary, a hay cart where the west road leaves the fields.
+decor windmill 186 194 yaw 25
+decor stable 246.5 320 yaw 270
+decor flower_bed_long 227.0 256.1
+decor flower_bed_long 233.0 256.1
+decor flower_bed 218.27 302.61 yaw 146
+decor flower_bed 246.31 299.26 yaw 220
+decor flower_bed_long 210.21 295.73 yaw 120
+decor flower_bed 208.24 272.49 yaw 63
+decor barrel_stack 241.46 260.24 yaw 325
+decor barrel 246.47 263.45 yaw 325
+decor barrel 246.95 263.9 yaw 325
+decor barrel 246.28 264.16 yaw 325
+decor cart 179.8 269.4 yaw 75
+decor cart 197.0 274.0 yaw 20
+decor cart_hay 168 279.5 yaw 10
 # Split-rail fences along the west road through the fields.
 decor fence 97 285.66 yaw 5.4
 decor fence 97 294.66 yaw 5.4

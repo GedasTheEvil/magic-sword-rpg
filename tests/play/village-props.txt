@@ -1,0 +1,4 @@
+# Plan village-props: at Laumkiemis's north-west edge, looking at the post mill on the rise north of the barns.
+map pagirys
+at 200 232
+face 20

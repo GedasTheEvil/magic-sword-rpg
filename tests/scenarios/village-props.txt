@@ -1,0 +1,10 @@
+# Plan village-props: the post mill's trestle blocks the party walking at it under its sails; a shot of the mill.
+map pagirys
+at 189.38 201.25
+face 25
+wait 3
+shot windmill
+hold W 4s
+expect z > 196.3
+expect x > 187
+expect z < 198

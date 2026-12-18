@@ -97,6 +97,11 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | karčema | Tavern | the village tavern, a long log house with a wide door (decor `tavern`) | `village.py` `build_tavern` |
 | svirtis | Sweep well | a sweep well: a forked post, a long pole on it, a stone on its short end, the bucket on a rod over the well (decor `well_sweep`) | `village.py` `build_well_sweep` |
 | aukuras | Fire altar | the stone fire altar of a sacred grove, a mound of stacked stones with a fire on top (decor `altar`) | `village.py` `build_altar` |
+| post mill | Windmill | stulpinis malūnas: a windmill whose whole plank body turns on one thick post over a trestle, the sails on its front, the tail pole and ladder at its back (decor `windmill`, plan village-props; its sails stand still) | `village.py` `build_windmill` |
+| stable | Stable | a long low log house for horses, a wide double door, a hay rack and a hitching rail in front (decor `stable`); decor until a travel plan gives it a door for horse travel | `village.py` `build_stable` |
+| flower bed | Flower bed | a farmyard bed of peonies, marigolds, lilies and rue by a house front: round in stones (`flower_bed`) or long in a wattle (`flower_bed_long`); jumped over, not walked through | `village.py` `build_flower_bed`, `flower` |
+| cart | Cart, Hay cart | a two-wheeled farm cart, its shafts resting on the ground; `cart_hay` loaded with hay | `village.py` `cart` |
+| barrel | Beer barrel, Beer barrels | a stave beer barrel with iron hoops, standing (`barrel`) or three on their sides on chocks (`barrel_stack`) | `village.py` `barrel` |
 | prieangis | | a porch with its own small gable roof in front of a door (the elder's house) | `village.py` `build_log_house_elder` |
 | žirgeliai | | the carved horse heads where a roof's wind boards cross above the gable | `village.py` `HORSE`, `gable_roof` |
 | field decor | | the low and tall things of the outdoor region to walk round, step onto or jump over: stump, flat rock, boulder, standing stone, fence | `tools/blender/models/field.py` |
