@@ -233,3 +233,9 @@ Features:
 Features:
 
 * `main-menu`: Main menu: new game, options, exit
+
+## 0.32.0 (2026-12-18)
+
+Features:
+
+* `baltic-faces`: Baltic faces: the default portraits and villagers look Baltic

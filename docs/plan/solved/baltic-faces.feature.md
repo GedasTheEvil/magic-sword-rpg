@@ -1,6 +1,6 @@
 # Baltic faces: the default portraits and villagers look Baltic
 
-Status: implemented 2026-12-18, waiting for the user's play-test. Was: draft 2026-12-17, size L, needs nothing first.
+Status: solved 2026-12-18 (play-tested by the user). Was: implemented 2026-12-18, waiting for the user's play-test. Was: draft 2026-12-17, size L, needs nothing first.
 
 ## Idea
 
@@ -16,8 +16,8 @@ long and narrow (the young one); fair skin, light brown to dark blonde hair, lig
 
 Decided with the user (2026-12-17): the 8 faces of today stay, for variety, but are not the default. Each face gets a
 people (Baltic, Slavic, Germanic, or none for the 8 of today); new Baltic faces are the default party's and the
-villagers'. Slavic and Germanic faces follow: [slavic-faces](slavic-faces.feature.draft.opus.md),
-[germanic-faces](germanic-faces.feature.draft.opus.md). This plan builds the shared parts they reuse.
+villagers'. Slavic and Germanic faces follow: [slavic-faces](../slavic-faces.feature.draft.opus.md),
+[germanic-faces](../germanic-faces.feature.draft.opus.md). This plan builds the shared parts they reuse.
 
 ## Plan
 

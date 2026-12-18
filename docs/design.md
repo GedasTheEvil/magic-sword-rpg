@@ -42,7 +42,7 @@ Clothing (the user, 2026-12-14): Baltic men wear white linen shirts (the Balts' 
 
 ### Looks of the peoples
 
-A person's look comes from their people (plan [baltic-faces](plan/baltic-faces.feature.md); the user, 2026-12-17): the
+A person's look comes from their people (plan [baltic-faces](plan/solved/baltic-faces.feature.md); the user, 2026-12-17): the
 party's portraits, the paper doll's figures, the villagers' portraits and the walkers' 3D models are all built from
 the same MPFB bodies, so one place sets it for all four: `PEOPLES` in `tools/blender/models/doll_body.py` (a race mix
 and the face targets every face of that people starts from; a face's own targets add to them) and the colouring in
@@ -388,7 +388,7 @@ the primary one red granite; panels framed in iron with rivets; the birch skin (
 bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/solved/portraits.feature.md)): 16 faces of our own, 8 men and 8 women (`portraits.tsv`): 8 Baltic and 8 variety faces ([Looks of the peoples](#looks-of-the-peoples)),
 tied to no class, any member any one (all four the same too); the portrait sets the sex, read-only on the creation
 screen (plan [portrait-sex-name](plan/solved/portrait-sex-name.bug.md)), rendered from the paper doll's figures (the user's word,
-2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/baltic-faces.feature.md), [slavic-faces](plan/slavic-faces.feature.draft.opus.md), [germanic-faces](plan/germanic-faces.feature.draft.opus.md)). Each has 7
+2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/solved/baltic-faces.feature.md), [slavic-faces](plan/slavic-faces.feature.draft.opus.md), [germanic-faces](plan/germanic-faces.feature.draft.opus.md)). Each has 7
 expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is the worst condition's (weak, poisoned,
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
 health while the character is awake.
