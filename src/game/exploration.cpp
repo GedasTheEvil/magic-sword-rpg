@@ -30,7 +30,6 @@
 
 namespace {
 
-constexpr float MOUSE_DEG_PER_PIXEL = 0.15f;
 constexpr float MAX_MOVER_SECONDS = 0.1f; // a long frame moves the doors and lifts no farther (as the party)
 constexpr float DOWN_FADE_SECONDS = 2.f; // the whole party down: the view fades out this long (plan monster-combat)
 constexpr const char* FIRST_VILLAGE = "pagirys"; // where the party wakes: the map's start
@@ -71,10 +70,12 @@ Exploration::Exploration(const Parts& parts)
 		  parts.game,
 		  [this](int wanted) { select(wanted); },
 		  [this](const SpellRow& spell) { pickSpell(spell); }
-	  ) {
-	// The screens over the game, the topmost first: a building's screen, a talk or the travel prompt; the rest screen;
-	// the character's screen (plan inventory-screen); the spellbook.
+	  ),
+	  menu_(parts.window, parts.settings) {
+	// The screens over the game, the topmost first: the main menu (plan main-menu); a building's screen, a talk or the
+	// travel prompt; the rest screen; the character's screen (plan inventory-screen); the spellbook.
 	p_.links.setSelect([this](int wanted) { select(wanted); }); // who trades (plan village-shops)
+	screens_.add(menu_);
 	screens_.add(p_.links);
 	screens_.add(p_.rest);
 	screens_.add(character_);
@@ -477,8 +478,15 @@ bool Exploration::handle(const SDL_Event& event) {
 		aim_.reset();
 		return true;
 	}
-	if (event.type == SDL_EVENT_QUIT || key == SDL_SCANCODE_ESCAPE)
-		return false; // Escape: no screen open
+	if (event.type == SDL_EVENT_QUIT)
+		return false;
+	if (key == SDL_SCANCODE_ESCAPE) { // no screen open: the main menu over the paused game (plan main-menu)
+		ui::releaseInfo();
+		infoMonster_ = infoWalker_ = -1;
+		look_.clear();
+		menu_.open();
+		return true;
+	}
 	const bool aimCharacter = aim_ && aim_->spell->target == SpellTarget::Character;
 	if (aimCharacter && key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4)
 		aimAt(-1, static_cast<int>(key - SDL_SCANCODE_1));
@@ -540,9 +548,10 @@ bool Exploration::handle(const SDL_Event& event) {
 		infoMonster_ = infoWalker_ = -1;
 		look_.clear();
 	} else if (event.type == SDL_EVENT_MOUSE_MOTION && g.cam.freeLook) {
-		g.cam.yawDeg -= event.motion.xrel * MOUSE_DEG_PER_PIXEL;
+		const MouseTurn turn = mouseTurnPerPixel(p_.settings.mouse); // plan main-menu: Options' sensitivity, invert
+		g.cam.yawDeg -= event.motion.xrel * turn.x;
 		g.cam.pitchDeg = std::clamp(
-			g.cam.pitchDeg - event.motion.yrel * MOUSE_DEG_PER_PIXEL,
+			g.cam.pitchDeg - event.motion.yrel * turn.y,
 			-BodyTuning::MAX_PITCH_DEG,
 			BodyTuning::MAX_PITCH_DEG
 		);
@@ -584,6 +593,8 @@ bool Exploration::takeTrip(const Trip& trip) {
 }
 
 bool Exploration::update(int frame) {
+	if (menu_.ending()) // the main menu's New game or Exit (plan main-menu)
+		return false;
 	// A building's screen or a talk box needs the pointer (plans village-npcs, village-walkers): free look lets it go
 	// while one is open.
 	if (const bool relative = p_.game.cam.freeLook && !screens_.needsPointer(); relative != pointerHeld_) {
@@ -942,8 +953,10 @@ void Exploration::draw(int w, int h) {
 		hud.pointerX = bar.x;
 		hud.pointerY = bar.y;
 	}
-	p_.hud.draw(hud, w, h, now_);
-	if (!screens_.fullScreen())
-		drawMonsterInfo(w, h); // over the view, never over the bar (plan monster-info)
+	if (!menu_.isOpen()) { // the main menu hides the bar (plan main-menu)
+		p_.hud.draw(hud, w, h, now_);
+		if (!screens_.fullScreen())
+			drawMonsterInfo(w, h); // over the view, never over the bar (plan monster-info)
+	}
 	screens_.draw(shown); // over the party bar: the character's screen, the rest screen, a building's or a talk
 }

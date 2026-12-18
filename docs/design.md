@@ -374,6 +374,17 @@ expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
 health while the character is awake.
 
+Main menu (plan main-menu; the user, 2026-12-18): the game starts on it, MM's way: New game, Load, Save, Options,
+Credits, Exit, as granite buttons under the game's name over a still of the village (Pagirys at evening). Escape in
+the game (no screen open) opens it over the paused, darkened view (the clock stops), Resume first; the party bar hidden.
+Arrows, Enter and Escape (back a page) or the mouse. New game: the party's creation (Escape there: the menu again),
+then the first region's start; in the game New game and Exit ask first ("Unsaved progress is lost", No focused) until
+save-load tracks unsaved progress. Load and Save ship greyed (plan [save-load](plan/save-load.feature.draft.opus.md)), Credits too
+(plan [credits](plan/credits.feature.draft.sonet.md)). Options: sound and music volume, mouse sensitivity (free look),
+invert mouse, full screen, resolution, brightness; Apply keeps the page open, Back drops what was not applied; kept in
+`~/.config/magic-sword-rpg/settings.ini`, command-line flags win. A UI scale waits for its own plan
+([ui-scale](plan/ui-scale.feature.draft.opus.md)).
+
 The character's screen (plan inventory-screen; rework decided with the user 2026-12-12): a click on the selected character's portrait (or key I) opens it over the whole view, no world around it (MM's way; the user,
 2026-12-14, plan [full-screen-screens](plan/solved/full-screen-screens.feature.md)), the bar stays. MM7's layout: the grid on the left, a tall
 paper doll panel on the right (a rendered room behind the figure), buttons under the grid: Stats, Skills, Inventory,

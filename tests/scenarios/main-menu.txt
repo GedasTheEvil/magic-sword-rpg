@@ -1,0 +1,43 @@
+# Main menu (plan main-menu): Escape in the game opens it over the paused game, the world held (W walks no one, the
+# clock stops); Down skips the greyed items; Options: the brightness up and applied (the shot `bright` lighter), back;
+# Exit asks, No keeps the game; Escape resumes.
+map test-region
+at 118 222
+face 0
+wait 3
+key Escape
+wait 1
+expect screen == menu
+hold W 60
+expect z > 221.9
+shot menu
+key Down
+key Down
+key Return
+wait 1
+shot options
+key Up
+key Up
+key Right
+key Right
+key Right
+key Right
+key Right
+key Right
+key Down
+key Return
+wait 1
+shot bright
+key Escape
+key Down
+key Return
+wait 1
+shot confirm
+key Return
+wait 1
+expect screen == menu
+key Escape
+wait 1
+expect screen == game
+walk forward 2
+expect z < 221

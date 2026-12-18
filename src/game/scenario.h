@@ -29,7 +29,8 @@ struct Setup {
 	std::optional<std::string> map; // a folder
 	std::optional<float> atX, atZ, yawDeg, pitchDeg;
 	std::string entrance;
-	std::optional<bool> create; // party create (true) or default (false)
+	std::optional<bool> create; // party create or menu (true) or default (false)
+	bool menu = false; // party menu: the main menu first (plan main-menu), its New game the creation screen
 	int character = -1; // its screen open at the start, 0 to 3
 	std::vector<std::array<std::string, 3>> skills; // skill N SKILL RANK, as written
 	std::vector<std::array<std::string, 2>> conditions; // condition N CONDITION, as written
@@ -62,7 +63,7 @@ struct View {
 		nullptr; // the party, its place and look, the clock (plan architecture-game-state); none on the creation screen
 	int character = -1; // whose screen is open, -1 none
 	bool spellbook = false;
-	std::string screen; // create, game, character, spellbook, building, talk, travel, rest
+	std::string screen; // title, create, game, menu, character, spellbook, building, talk, travel, rest
 	std::string map;
 	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
 	int walkers = 0; // the villagers walking its streets (plan village-walkers)

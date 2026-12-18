@@ -157,7 +157,7 @@ TEST_CASE("Scenario script: the errors name the line and the usage") {
 	CHECK(bad("walk up 3\n").starts_with("line 1: walk forward|back|left|right M: "));
 	CHECK(bad("walk forward 0\n").starts_with("line 1: walk"));
 	CHECK(bad("give 5 sword\n").starts_with("line 1: give N ITEM: a character's number"));
-	CHECK(bad("party none\n").starts_with("line 1: party default|create"));
+	CHECK(bad("party none\n").starts_with("line 1: party default|create|menu"));
 	CHECK(bad("size 800\n").starts_with("line 1: size WxH"));
 	CHECK(bad("at 1\n").starts_with("line 1: at X Z"));
 	CHECK(bad("wait 1.5\n").starts_with("line 1: wait T"));

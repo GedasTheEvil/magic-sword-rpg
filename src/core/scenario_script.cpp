@@ -18,7 +18,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Map, "map", "NAME|DIR", true, false},
 	CommandDef{Cmd::At, "at", "X Z", true, false},
 	CommandDef{Cmd::Entrance, "entrance", "ID", true, false},
-	CommandDef{Cmd::Party, "party", "default|create", true, false},
+	CommandDef{Cmd::Party, "party", "default|create|menu", true, false},
 	CommandDef{Cmd::Give, "give", "N ITEM", true, false},
 	CommandDef{Cmd::Wear, "wear", "N ITEM", true, false},
 	CommandDef{Cmd::Skill, "skill", "N SKILL RANK", true, false},
@@ -73,7 +73,7 @@ constexpr std::array FIELDS = {
 		"screen",
 		false,
 		true,
-		"what shows: create, game, character, spellbook, building, talk, travel, rest"
+		"what shows: title, create, game, menu, character, spellbook, building, talk, travel, rest, monster, look"
 	},
 	FieldDef{Field::Map, "map", false, true, "the map the party is on (its folder's name)"},
 	FieldDef{Field::Hp, "hp", true, false, "character N's health"},
@@ -260,8 +260,8 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::At:
 		return w.size() == 2 && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Z in metres";
 	case Cmd::Party:
-		if (w.size() != 1 || !oneOf(w[0], {"default", "create"}))
-			return "default or create";
+		if (w.size() != 1 || !oneOf(w[0], {"default", "create", "menu"}))
+			return "default, create or menu";
 		c.word = w[0];
 		return {};
 	case Cmd::Give:

@@ -91,8 +91,8 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			o.use = o.playFlag = true;
 			continue;
 		}
-		if (option == "--create" || option == "--quick") {
-			(option == "--create" ? o.create : o.quick) = true;
+		if (option == "--create" || option == "--quick" || option == "--menu") {
+			(option == "--create" ? o.create : option == "--quick" ? o.quick : o.menu) = true;
 			continue;
 		}
 		if (option.ends_with(".txt")) { // a scenario run (plan scenario-runner)
@@ -177,6 +177,7 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 		} else if (option == "--frames")
 			o.shotFrames = std::max(1, std::atoi(value));
 		else if (option == "--size") {
+			o.sizeGiven = true;
 			if (std::sscanf(value, "%dx%d", &o.width, &o.height) != 2 || o.width <= 0 || o.height <= 0) {
 				std::println(stderr, "Invalid --size: {} (e.g. 1280x720)", value);
 				return false;
@@ -215,8 +216,10 @@ bool ApplyScript(Options& o) {
 	if (s.size) {
 		o.width = s.size->first;
 		o.height = s.size->second;
+		o.sizeGiven = true;
 	}
 	o.create = s.create.value_or(o.create);
+	o.menu = o.menu || s.menu;
 	o.quick = !o.create;
 	o.sound = o.sound && o.play;
 	for (const auto& [member, skill, rank] : s.skills)

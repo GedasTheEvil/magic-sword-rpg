@@ -8,6 +8,7 @@
 
 #include "fight.h"
 #include "link_screens.h"
+#include "main_menu_view.h"
 #include "monster_info_view.h"
 #include "options.h"
 #include "party_hud.h"
@@ -63,6 +64,7 @@ class Exploration {
 		RestScreen& rest;
 		PartyHud& hud;
 		MoveSounds& sounds;
+		Settings& settings; // the Options' (plan main-menu): the mouse's turn; the main menu changes them
 	};
 	explicit Exploration(const Parts& parts);
 
@@ -70,12 +72,14 @@ class Exploration {
 	[[nodiscard]] Scenario::View scenarioView() const;
 	// Before the frame's events.
 	void beginEvents();
-	// An event: the top screen's if it takes it, else the exploration's. False: the game ends (the window closed, or
-	// Escape with no screen open).
+	// An event: the top screen's if it takes it, else the exploration's; Escape with no screen open opens the main menu
+	// (plan main-menu). False: the game ends (the window closed).
 	bool handle(const SDL_Event& event);
 	// After the frame's events (`frame`: the frames drawn, for --use): the pointer's mode, the trip taken, the update.
-	// False: the game ends (the window closed during a trip's loading).
+	// False: the game ends (the window closed during a trip's loading, the main menu's Exit or New game: newGame).
 	bool update(int frame);
+	// The game ended for the main menu's New game (plan main-menu): the party's creation comes next.
+	[[nodiscard]] bool newGame() const { return menu_.ending() == MenuAction::NewGame; }
 	// The frame in a w x h window (pixels).
 	void draw(int w, int h);
 
@@ -132,6 +136,7 @@ class Exploration {
 	};
 	std::optional<Aim> aim_;
 	SpellbookScreen spellbook_;
+	MainMenuScreen menu_; // plan main-menu: over the paused game
 	ScreenStack screens_;
 	ScreenContext context_; // this frame's, for the events
 	std::optional<Trip> trip_; // a door's or the travel prompt's, taken before the next move (plan map-links)

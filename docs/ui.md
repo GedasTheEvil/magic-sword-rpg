@@ -77,6 +77,15 @@ and sex) above the shown character's field (class and the sex tile, read-only: t
 party follows the rule, Reset; the attributes with - and +; the class's skills and the pick tiles, red when picked). Its
 state, layout and clicks are GL-free (`src/rules/party_create.h`, `tests/unit/party_create_test.cpp`).
 
+The main menu (plan [main-menu](plan/main-menu.feature.md); `src/game/main_menu_view.*`, state and layout
+`src/rules/main_menu.h`, tests `tests/unit/main_menu_test.cpp`) is a 160 x 100 screen over the whole window, the party
+bar hidden: at the title over the still `media/textures/ui/title.png` (16:9, cut to cover any window, dimmed a little;
+`tools/textures/title.sh` shoots it anew), in the game over the paused view darkened. Main page: the game's name on a
+field label between two bands, a panel with a column of tiles (the focused one red granite, `TileStyle::Disabled` for
+the greyed ones). Options: a panel, its title on a label, a row per option (a field label, `<` and `>` tiles round the
+value's field; the focused row framed red), Apply and Back tiles. The question: a panel, the question and its
+consequence on a field, Yes and No. The keyboard focus and the pointer's hover are one (`MainMenu::focus`).
+
 The monster info box (plan [monster-info](plan/solved/monster-info.feature.md); `src/game/monster_info_view.*`,
 layout `ui::monsterInfoLayout`, text `src/rules/monster_info.h`) is a box over the view while the right button is held
 on a monster: the name on a field label, the health bar (`healthColour`), the model drawn live in a dark square (its

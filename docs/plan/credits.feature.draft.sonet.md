@@ -1,6 +1,6 @@
 # Credits page in the main menu
 
-Status: draft 2026-12-18, size S, needs [main-menu](main-menu.feature.draft.opus.md) first.
+Status: draft 2026-12-18, size S, needs [main-menu](main-menu.feature.md) first.
 
 ## Idea
 

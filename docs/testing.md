@@ -111,7 +111,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `map NAME\|DIR` | Setup. The map: a folder under `content/maps/` by name, or a path. Default the game's, `pagirys`. |
 | `at X Z` | Setup. Where to stand, metres from the north-west corner (as `--at`). |
 | `entrance ID` | Setup. Indoors: stand at this entrance. |
-| `party default\|create` | Setup. The default party (the default in a script) or the creation screen first (`screen` is `create` there; `key Return` accepts). |
+| `party default\|create\|menu` | Setup. The default party (the default in a script) or the creation screen first (`screen` is `create` there; `key Return` accepts); `menu`: the main menu first (`screen` is `title`; `key Return` takes New game, plan main-menu). |
 | `give N ITEM` | Setup. An item into character N's grid at its first free cell, written as `party_default.tsv`'s items (`ring_gem+of_might=3`). An unknown item or no room: exit 1. |
 | `wear N ITEM` | Setup. An item onto character N's paper doll by the equip rule (after the `skill` lines; a ring to the first free ring). Refused (no skill, the slot taken): exit 1. |
 | `skill N SKILL RANK` | Setup. As `--skill`: character N gets SKILL at RANK (`skill 1 heavy_armour expert`). |
@@ -169,7 +169,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `selected` | the selected character, 1 to 4 (0: none) |
 | `character` | whose screen is open, 1 to 4 (0: none) |
 | `spellbook` | 1 while the spellbook is open |
-| `screen` | text: what shows: `create`, `game`, `character`, `spellbook`, `building`, `talk` (a walker's talk box), `travel`, `rest` (plan calendar), `monster` (the monster info box, held: plan monster-info), `look` (the name of a door, plant or decor, held: plan classic-mouse-mode) |
+| `screen` | text: what shows: `title` (the main menu before the game, plan main-menu), `create`, `game`, `menu` (the main menu over the game), `character`, `spellbook`, `building`, `talk` (a walker's talk box), `travel`, `rest` (plan calendar), `monster` (the monster info box, held: plan monster-info), `look` (the name of a door, plant or decor, held: plan classic-mouse-mode) |
 | `map` | text: the map the party is on (its folder's name) |
 | `hp` | character N's health |
 | `mana` | character N's mana |

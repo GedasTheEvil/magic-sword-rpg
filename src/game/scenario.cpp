@@ -419,7 +419,8 @@ void foldSetup() {
 			s.pitchDeg = c.a;
 			break;
 		case Cmd::Party:
-			s.create = c.word == "create";
+			s.create = c.word != "default";
+			s.menu = c.word == "menu";
 			break;
 		case Cmd::Skill:
 			s.skills.push_back({c.words[0], c.words[1], c.words[2]});

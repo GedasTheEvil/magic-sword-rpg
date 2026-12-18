@@ -6,10 +6,13 @@
 // Usage: bin/game [--map NAME|DIR] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
 //                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME] [--character N]
 //                 [--skill N SKILL RANK]... [--points N AMOUNT]... [--hurt N HP]... [--condition N CONDITION]...
-//                 [--create] [--quick]
+//                 [--create] [--quick] [--menu]
 //                 [--without ITEM]... [--play SCRIPT] [SCRIPT.txt]
-// Plain bin/game (with --size, --ui-skin, --no-sound, --frames at most) starts on the party creation screen (plan
-// party-create); any other flag starts in the game with the default party.
+// Plain bin/game (with --size, --ui-skin, --no-sound, --frames at most) starts on the main menu (plan main-menu), its
+// New game on the party creation screen (plan party-create); any other flag starts in the game with the default party.
+// Options' choices are kept in ~/.config/magic-sword-rpg/settings.ini (src/core/settings_ini.h); --size and --no-sound
+// win over them, a scenario run and a shot neither read nor write it.
+//   --menu           the main menu first even so (with --shot: a shot of it)
 //   --create         the creation screen first even so (with --shot: a shot of it)
 //   SCRIPT.txt       runs a scenario script headless on the virtual clock, exits with its result; --play SCRIPT runs
 //                    its setup only, then you play (plan scenario-runner, src/game/scenario.h, docs/testing.md)
@@ -51,7 +54,8 @@
 // to 4 select a character (or a click on its portrait), a click on the selected one's portrait or I opens its screen
 // (plan inventory-screen: drag items in the grid, onto the doll, onto a portrait; a right-click identifies one, plan
 // unidentified-items; A shows its Awards page, plan awards-page), H hurts the selected character (a debug key, plan
-// portraits), C opens the spellbook (or its button; plan party-ui), Escape closes them, else quits. Space uses the
+// portraits), C opens the spellbook (or its button; plan party-ui), Escape closes them, else opens the main menu over
+// the paused game (plan main-menu: Resume, New game, Options, Exit; arrows, Enter, Escape back). Space uses the
 // door in reach (or a click on the view in the fixed camera mode; plan map-links): a corpse's gold (plan
 // monster-combat), a building's screen, another map; else a switch or a door's face (plan map-movers); walking off a
 // region's edge asks to travel on. Q attacks the closest monster in view, a click on a monster attacks it (free look:
@@ -69,12 +73,14 @@
 #include "indoor_view.h"
 #include "link_screens.h"
 #include "loading_view.h"
+#include "main_menu_view.h"
 #include "party_create_view.h"
 #include "party_hud.h"
 #include "party_screens.h"
 #include "screen.h"
 #include "rest_screen.h"
 #include "scenario.h"
+#include "shot.h"
 #include "terrain_view.h"
 #include "../core/loading_layout.h"
 #include "../core/logger.h"
@@ -82,6 +88,8 @@
 #include "../core/timer.h"
 #include "../core/ui_layout.h"
 #include "../render/animated_model.h"
+#include "../render/brightness.h"
+#include "../core/settings_ini.h"
 #include "../rules/character.h"
 #include "../rules/character_screen.h"
 #include "../rules/combat.h"
@@ -112,7 +120,6 @@
 #include "../world/tables.h"
 #include "../world/game_time.h"
 #include "../world/talk.h"
-#include "../../external/stb/stb_image_write.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_hints.h>
 #include <SDL3/SDL_init.h>
@@ -141,17 +148,11 @@
 
 namespace {
 
-bool WriteShot(const std::string& path, int width, int height) {
-	std::vector<unsigned char> pixels(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 3);
-	glPixelStorei(GL_PACK_ALIGNMENT, 1);
-	glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
-	stbi_flip_vertically_on_write(1);
-	return stbi_write_png(path.c_str(), width, height, 3, pixels.data(), width * 3) != 0;
-}
-
 // The creation screen's loop (plan party-create): the party accepted; none when the window closed, Escape was pressed
-// or a shot was taken (--create --shot): the game ends with `status`.
-std::optional<Party> CreateParty(GlWindow& window, const PartyTables& tables, const Options& o, int& status) {
+// (`back`: the main menu comes again, plan main-menu) or a shot was taken (--create --shot): the game ends with
+// `status`.
+std::optional<Party>
+CreateParty(GlWindow& window, const PartyTables& tables, const Options& o, int& status, bool& back) {
 	PartyCreation creation = startCreation(tables);
 	Rng rng(Scenario::running() || !o.shotPath.empty() ? 1U : SDL_GetTicksNS()); // the names a portrait step draws
 	PartyCreateView view; // its textures go before the GL context: at the return
@@ -193,9 +194,10 @@ std::optional<Party> CreateParty(GlWindow& window, const PartyTables& tables, co
 				else if (key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_KP_ENTER || key == SDL_SCANCODE_ESCAPE ||
 						 key == SDL_SCANCODE_TAB)
 					creation.editingName = false;
-			} else if (keyDown && !event.key.repeat && key == SDL_SCANCODE_ESCAPE)
+			} else if (keyDown && !event.key.repeat && key == SDL_SCANCODE_ESCAPE) {
+				back = true;
 				return std::nullopt;
-			else if (keyDown && !event.key.repeat && (key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_KP_ENTER))
+			} else if (keyDown && !event.key.repeat && (key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_KP_ENTER))
 				party = creationClick(tables, creation, {CreationPart::Accept, -1}, rng);
 			else if (keyDown && !event.key.repeat && key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4)
 				creationClick(tables, creation, {CreationPart::Card, static_cast<int>(key - SDL_SCANCODE_1)}, rng);
@@ -228,13 +230,8 @@ std::optional<Party> CreateParty(GlWindow& window, const PartyTables& tables, co
 		shown.pointer = SDL_GetMouseFocus() == window.window;
 		canvasPoint(mx, my, shown.x, shown.y);
 		view.draw(shown, w, h, GameClock::now());
-		if (!o.shotPath.empty() && ++frame >= o.shotFrames) {
-			const bool ok = WriteShot(o.shotPath, w, h);
-			std::println("{} {}", ok ? "Wrote" : "Failed to write", o.shotPath);
-			status = ok ? 0 : 1;
-			return std::nullopt;
-		}
-		if (Scenario::afterDraw(w, h))
+		Brightness::apply(w, h);
+		if (ShotTaken(o.shotPath, o.shotFrames, frame, w, h, status) || Scenario::afterDraw(w, h))
 			return std::nullopt;
 		window.swap();
 	}
@@ -247,6 +244,203 @@ int printErrors(const std::vector<std::string>& errors) {
 	for (const std::string& e : errors)
 		std::println(stderr, "{}", e);
 	return 1;
+}
+
+// What stays from one game to the next (plan main-menu): the tables, the window, the command line, the settings.
+struct Session {
+	GlWindow& window;
+	const Tables& tables;
+	const PartyTables& partyTables;
+	const std::map<std::string, Talk>& talk;
+	Options& o;
+	Settings& settings;
+	std::vector<std::string>& errors;
+};
+
+// A party's starting items (each row's stay with its place), the --skill gifts, the --without items taken and the
+// --condition ones (plan portraits).
+void FitOut(const Session& s, Party& party) {
+	const Options& o = s.o;
+	giveStartingItems(s.tables, s.partyTables, TABLES_DIR, MEDIA_DIR, party, s.errors);
+	for (const Options::SkillGift& g : o.skills)
+		giveSkill(s.partyTables, party.members[static_cast<size_t>(g.member)], g.skill, g.rank);
+	Scenario::giveItems(s.tables, party, s.errors);
+	Scenario::grantAwards(s.partyTables, party, s.errors);
+	for (const std::string& item : o.without)
+		takeAway(party, item);
+	for (const Options::MemberValue& c : o.conditions)
+		party.members[static_cast<size_t>(c.member)].conditions.set(static_cast<size_t>(c.value));
+	for (const Options::MemberValue& p : o.points)
+		party.members[static_cast<size_t>(p.member)].skillPoints = p.value;
+}
+
+// The start map (--map, default the first region) and where the party stands on it (--at, --entrance, --yaw); false
+// (the errors in `errors` or printed) when it does not load or the place is off it.
+bool LoadStart(
+	const Options& o,
+	const Tables& tables,
+	std::vector<std::string>& errors,
+	std::unique_ptr<World>& world,
+	std::optional<Camera>& start
+) {
+	{
+		const LoadPhase phase("LoadWorld");
+		world = LoadWorld(tables, o.map, errors);
+	}
+	if (!world)
+		return false;
+	const auto* indoors = std::get_if<Indoors>(world.get());
+	const auto* outdoors = std::get_if<Outdoors>(world.get());
+	if (outdoors != nullptr && !outdoors->region.contains(o.atX.value_or(0.f), o.atZ.value_or(0.f))) {
+		const Region& r = outdoors->region;
+		std::println(stderr, "--at is outside the region (x 0 to {}, z 0 to {})", r.sizeX(), r.sizeZ());
+		return false;
+	}
+	start = indoors != nullptr ? StartIndoors(*indoors, o) : StartOutdoors(*outdoors, o);
+	return start.has_value();
+}
+
+// A new game from the main menu (plan main-menu) starts where a plain bin/game does: the flags that placed the first
+// game or gave its party things are dropped.
+void ResetStart(Options& o) {
+	Options fresh;
+	fresh.sound = o.sound;
+	fresh.uiSkin = o.uiSkin;
+	fresh.width = o.width;
+	fresh.height = o.height;
+	fresh.sizeGiven = o.sizeGiven;
+	fresh.script = o.script;
+	fresh.play = o.play;
+	o = std::move(fresh);
+}
+
+enum class GameEnd : std::uint8_t { Quit, NewGame };
+
+// One game from its loading screen to its end (the window closed, the main menu's Exit or New game, a shot taken, the
+// script over): `world` loaded, the party standing at `start`. `status`: the game's exit code.
+GameEnd PlayGame(const Session& s, GameState& game, std::unique_ptr<World> world, const Camera& start, int& status) {
+	GlWindow& window = s.window;
+	const Tables& tables = s.tables;
+	const PartyTables& partyTables = s.partyTables;
+	Options& o = s.o;
+	std::vector<std::string>& errors = s.errors;
+	game.mapDir = o.map;
+	auto* indoors = std::get_if<Indoors>(world.get());
+	auto* outdoors = std::get_if<Outdoors>(world.get());
+	game.selected = keepSelection(partyTables, game.party, 0);
+	if (o.character >= 0)
+		game.selected = selectMember(partyTables, game.party, game.selected, o.character);
+	Logger::info("party", partyDump(partyTables, game.party));
+
+	// The loading screen (plan loading-screen): up from the creation screen's end to the last step below. Steps: the
+	// map's (ShowWorldSteps), then the sounds, the fight, the HUD and the character screens, the item pictures.
+	constexpr int LATER_LOAD_STEPS = 4;
+	auto loading = std::make_unique<LoadingScreen>(
+		window,
+		indoors != nullptr ? indoors->map.name : outdoors->region.text.name,
+		ShowWorldSteps(*world) + LATER_LOAD_STEPS
+	);
+	loading->draw();
+	auto loadTotal = std::make_unique<LoadPhase>("total, party to world");
+	std::map<std::string, std::unique_ptr<Shared>> models;
+	Scene scene = ShowWorld(*world, tables, models, errors, loading.get());
+	if (loading->quit() || !errors.empty()) {
+		status = errors.empty() ? 0 : printErrors(errors);
+		return GameEnd::Quit;
+	}
+	auto sounds = std::make_unique<MoveSounds>(); // the mixer goes before SDL does
+	{
+		const LoadPhase phase("move sounds");
+		if (o.sound)
+			LoadMoveSounds(*sounds);
+	}
+	loading->step();
+	// The fight (plan monster-combat): a run's random stream is the same every time.
+	game.fight = FightState(Scenario::running() ? 1U : SDL_GetTicksNS());
+	auto fight = std::make_unique<Fight>(game.fight, o.sound);
+	auto villagers = std::make_unique<Villagers>(); // plan village-walkers
+	{
+		const LoadPhase phase("Fight::enter");
+		EnterFight(game, *fight, *villagers, *world, tables, errors);
+	}
+	loading->step();
+	if (loading->quit() || !errors.empty()) {
+		status = errors.empty() ? 0 : printErrors(errors);
+		return GameEnd::Quit;
+	}
+	game.cam = start;
+	game.cam.pitchDeg = o.pitchDeg;
+	auto screensPhase = std::make_unique<LoadPhase>("HUD and screens");
+	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
+	auto restScreen = std::make_unique<RestScreen>(); // plan calendar: its fonts too
+	auto links = std::make_unique<LinkScreens>(); // its fonts too
+	links->setPeople(&tables, &s.talk);
+	links->setParty(&game.party, &partyTables, &game.selected); // a teacher's lessons, the quests
+	loading->step();
+	// The game's clock (plan time-of-day): a scenario run and a shot start at the fixed day's hour unless told.
+	game.time.setClock(o.startMinute.value_or(!o.shotPath.empty() || Scenario::running() ? FAIR_MINUTE : START_MINUTE));
+	if (o.startDate) // plan calendar: the script's date, the clock's hour kept
+		game.time.passDays(gameDayOf(*o.startDate) - 1);
+	// The sky (plan weather-sunlight): a run and a shot keep a clear one unless told.
+	game.sky = o.weather									? o.weather
+			   : !o.shotPath.empty() || Scenario::running() ? std::optional(SkyKind::Clear)
+															: std::nullopt;
+	for (Character& c : game.party.members) // the start's conditions set in now (plan magic-normal-spells)
+		c.conditionSince.fill(game.time.minutes);
+	auto exploration = std::make_unique<Exploration>(Exploration::Parts{
+		window,
+		tables,
+		partyTables,
+		game,
+		o,
+		world,
+		scene,
+		models,
+		errors,
+		*fight,
+		*villagers,
+		*links,
+		*restScreen,
+		*hud,
+		*sounds,
+		s.settings
+	});
+	loading->step();
+	bool running = !loading->quit(); // the window closed during the load: the game ends at once
+	loading.reset();
+	screensPhase.reset();
+	loadTotal.reset();
+	ui::message(indoors != nullptr ? indoors->map.name : outdoors->region.text.name);
+	int frame = 0;
+	while (running) {
+		Scenario::beforeEvents(exploration->scenarioView());
+		exploration->beginEvents();
+		SDL_Event event;
+		while (SDL_PollEvent(&event))
+			if (!Scenario::ignored(event) && !exploration->handle(event))
+				running = false;
+		if (!exploration->update(frame))
+			running = false;
+		int w = 0, h = 0;
+		window.pixelSize(w, h);
+		exploration->draw(w, h);
+		Brightness::apply(w, h); // plan main-menu: Options' brightness
+		if (ShotTaken(o.shotPath, o.shotFrames, frame, w, h, status) || Scenario::afterDraw(w, h))
+			break;
+		window.swap();
+	}
+	const GameEnd end = running || !exploration->newGame() ? GameEnd::Quit : GameEnd::NewGame;
+	exploration.reset(); // the character screen's textures
+	scene = Scene{};
+	models.clear();
+	sounds.reset();
+	hud.reset();
+	restScreen.reset();
+	links.reset();
+	fight.reset();
+	villagers.reset();
+	world.reset(); // its GL buffers before the context goes
+	return end;
 }
 
 } // namespace
@@ -275,49 +469,27 @@ int main(int argc, char* argv[]) {
 	}
 	if (!errors.empty() || !partyTables)
 		return printErrors(errors);
-	// The party (plan party-stats): the default one, or the creation screen's (plan party-create) once it is made.
-	GameState game;
-	game.party = defaultParty(*partyTables);
-	// Its starting items (each row's stay with its place), the --skill gifts, the --without items taken and the
-	// --condition ones (plan portraits).
-	auto fitOut = [&] {
-		giveStartingItems(tables, *partyTables, TABLES_DIR, MEDIA_DIR, game.party, errors);
-		for (const Options::SkillGift& g : o.skills)
-			giveSkill(*partyTables, game.party.members[static_cast<size_t>(g.member)], g.skill, g.rank);
-		Scenario::giveItems(tables, game.party, errors);
-		Scenario::grantAwards(*partyTables, game.party, errors);
-		for (const std::string& item : o.without)
-			takeAway(game.party, item);
-		for (const Options::MemberValue& c : o.conditions)
-			game.party.members[static_cast<size_t>(c.member)].conditions.set(static_cast<size_t>(c.value));
-		for (const Options::MemberValue& p : o.points)
-			game.party.members[static_cast<size_t>(p.member)].skillPoints = p.value;
-	};
-	fitOut();
+	// The first game's party (plan party-stats): the default one, or the creation screen's (plan party-create).
+	auto game = std::make_unique<GameState>();
+	game->party = defaultParty(*partyTables);
+	// The settings (plan main-menu): a played game's, from the user's config dir; a scenario run and a shot keep the
+	// defaults.
+	SettingsFile::setEnabled(o.shotPath.empty() && !Scenario::running());
+	Settings settings = SettingsFile::load();
+	GlWindow window;
+	const Session session{window, tables, *partyTables, talk, o, settings, errors};
+	FitOut(session, game->party);
 	if (!errors.empty())
 		return printErrors(errors);
 	if (o.partyDump) {
-		std::print("{}", partyDump(*partyTables, game.party));
+		std::print("{}", partyDump(*partyTables, game->party));
 		return 0;
 	}
+	// The first game's map, checked before the window opens.
 	std::unique_ptr<World> world;
-	{
-		const LoadPhase phase("LoadWorld");
-		world = LoadWorld(tables, o.map, errors);
-	}
-	if (!world)
-		return printErrors(errors);
-	game.mapDir = o.map;
-	auto* indoors = std::get_if<Indoors>(world.get());
-	auto* outdoors = std::get_if<Outdoors>(world.get());
-	if (outdoors != nullptr && !outdoors->region.contains(o.atX.value_or(0.f), o.atZ.value_or(0.f))) {
-		const Region& r = outdoors->region;
-		std::println(stderr, "--at is outside the region (x 0 to {}, z 0 to {})", r.sizeX(), r.sizeZ());
-		return 1;
-	}
-	const std::optional<Camera> start = indoors != nullptr ? StartIndoors(*indoors, o) : StartOutdoors(*outdoors, o);
-	if (!start)
-		return 1;
+	std::optional<Camera> start;
+	if (!LoadStart(o, tables, errors, world, start))
+		return errors.empty() ? 1 : printErrors(errors);
 
 	if (!o.shotPath.empty() || Scenario::running()) {
 		setenv("SDL_VIDEO_DRIVER", "x11", 0); // a headless run: on xvfb-run's display, not on a Wayland desktop
@@ -329,150 +501,64 @@ int main(int argc, char* argv[]) {
 		std::println(stderr, "SDL_Init: {}", SDL_GetError());
 		return 1;
 	}
-	GlWindow window;
-	if (!window.open("Magic Sword RPG", o.width, o.height, SDL_WINDOW_RESIZABLE)) {
+	// The window: --size, else the settings' size and full screen.
+	const bool full = settings.display.fullscreen && !o.sizeGiven;
+	if (!window.open(
+			"Magic Sword RPG",
+			o.sizeGiven ? o.width : settings.display.width,
+			o.sizeGiven ? o.height : settings.display.height,
+			SDL_WINDOW_RESIZABLE | (full ? SDL_WINDOW_FULLSCREEN : 0)
+		)) {
 		std::println(stderr, "No OpenGL 3.3 window: {}", SDL_GetError());
 		return 1;
 	}
+	ApplySettings(window, settings, &settings); // the brightness and the volumes
 	SDL_GL_SetSwapInterval(1);
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LEQUAL);
 	glClearColor(0.f, 0.f, 0.f, 1.f); // outdoors the sky covers it
 	ui::setSkin(o.uiSkin);
-	if (o.create || (!o.quick && !o.playFlag)) {
-		int status = 0;
-		std::optional<Party> made = CreateParty(window, *partyTables, o, status);
-		if (!made) {
-			ui::releaseTextures();
-			window.close();
-			SDL_Quit();
-			return Scenario::finish(status);
-		}
-		game.party = std::move(*made);
-		fitOut();
-	}
-	game.selected = keepSelection(*partyTables, game.party, 0);
-	if (o.character >= 0)
-		game.selected = selectMember(*partyTables, game.party, game.selected, o.character);
-	Logger::info("party", partyDump(*partyTables, game.party));
-
-	// The loading screen (plan loading-screen): up from the creation screen's end to the last step below. Steps: the
-	// map's (ShowWorldSteps), then the sounds, the fight, the HUD and the character screens, the item pictures.
-	constexpr int LATER_LOAD_STEPS = 4;
-	auto loading = std::make_unique<LoadingScreen>(
-		window,
-		indoors != nullptr ? indoors->map.name : outdoors->region.text.name,
-		ShowWorldSteps(*world) + LATER_LOAD_STEPS
-	);
-	loading->draw();
-	auto loadTotal = std::make_unique<LoadPhase>("total, party to world");
-	std::map<std::string, std::unique_ptr<Shared>> models;
-	Scene scene = ShowWorld(*world, tables, models, errors, loading.get());
-	if (loading->quit() || !errors.empty()) {
-		loading.reset();
-		window.close();
-		SDL_Quit();
-		return errors.empty() ? Scenario::finish(0) : printErrors(errors);
-	}
-	auto sounds = std::make_unique<MoveSounds>(); // the mixer goes before SDL does
-	{
-		const LoadPhase phase("move sounds");
-		if (o.sound)
-			LoadMoveSounds(*sounds);
-	}
-	loading->step();
-	// The fight (plan monster-combat): a run's random stream is the same every time.
-	game.fight = FightState(Scenario::running() ? 1U : SDL_GetTicksNS());
-	auto fight = std::make_unique<Fight>(game.fight, o.sound);
-	auto villagers = std::make_unique<Villagers>(); // plan village-walkers
-	{
-		const LoadPhase phase("Fight::enter");
-		EnterFight(game, *fight, *villagers, *world, tables, errors);
-	}
-	loading->step();
-	if (loading->quit() || !errors.empty()) {
-		loading.reset();
-		window.close();
-		SDL_Quit();
-		return errors.empty() ? Scenario::finish(0) : printErrors(errors);
-	}
-	game.cam = *start;
-	game.cam.pitchDeg = o.pitchDeg;
-	auto screensPhase = std::make_unique<LoadPhase>("HUD and screens");
-	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
-	auto restScreen = std::make_unique<RestScreen>(); // plan calendar: its fonts too
-	auto links = std::make_unique<LinkScreens>(); // its fonts too
-	links->setPeople(&tables, &talk);
-	links->setParty(&game.party, &*partyTables, &game.selected); // a teacher's lessons, the quests
-	loading->step();
-	// The game's clock (plan time-of-day): a scenario run and a shot start at the fixed day's hour unless told.
-	game.time.setClock(o.startMinute.value_or(!o.shotPath.empty() || Scenario::running() ? FAIR_MINUTE : START_MINUTE));
-	if (o.startDate) // plan calendar: the script's date, the clock's hour kept
-		game.time.passDays(gameDayOf(*o.startDate) - 1);
-	// The sky (plan weather-sunlight): a run and a shot keep a clear one unless told.
-	game.sky = o.weather									? o.weather
-			   : !o.shotPath.empty() || Scenario::running() ? std::optional(SkyKind::Clear)
-															: std::nullopt;
-	for (Character& c : game.party.members) // the start's conditions set in now (plan magic-normal-spells)
-		c.conditionSince.fill(game.time.minutes);
-	auto exploration = std::make_unique<Exploration>(Exploration::Parts{
-		window,
-		tables,
-		*partyTables,
-		game,
-		o,
-		world,
-		scene,
-		models,
-		errors,
-		*fight,
-		*villagers,
-		*links,
-		*restScreen,
-		*hud,
-		*sounds
-	});
-	loading->step();
-	bool running = !loading->quit(); // the window closed during the load: the game ends at once
-	loading.reset();
-	screensPhase.reset();
-	loadTotal.reset();
-	ui::message(indoors != nullptr ? indoors->map.name : outdoors->region.text.name);
-	int frame = 0;
+	// What comes first (plan main-menu): a plain start the main menu, then the party's creation (Escape there: the menu
+	// again); --create the creation; a flag that starts in the game (and --quick) the game itself.
+	bool menus = o.menu || (!o.create && !o.quick && !o.playFlag);
+	enum class Step : std::uint8_t { Title, Create, Play };
+	Step step = menus ? Step::Title : o.create ? Step::Create : Step::Play;
 	int status = 0;
-	while (running) {
-		Scenario::beforeEvents(exploration->scenarioView());
-		exploration->beginEvents();
-		SDL_Event event;
-		while (SDL_PollEvent(&event))
-			if (!Scenario::ignored(event) && !exploration->handle(event))
-				running = false;
-		if (!exploration->update(frame))
-			running = false;
-		int w = 0, h = 0;
-		window.pixelSize(w, h);
-		exploration->draw(w, h);
-		if (!o.shotPath.empty() && ++frame >= o.shotFrames) {
-			const bool ok = WriteShot(o.shotPath, w, h);
-			std::println("{} {}", ok ? "Wrote" : "Failed to write", o.shotPath);
-			status = ok ? 0 : 1;
+	for (bool running = true; running;)
+		switch (step) {
+		case Step::Title:
+			running = RunTitleMenu(window, settings, o, status) == MenuAction::NewGame;
+			step = Step::Create;
+			break;
+		case Step::Create: {
+			bool back = false;
+			std::optional<Party> made = CreateParty(window, *partyTables, o, status, back);
+			if (!made) {
+				running = back && menus;
+				step = Step::Title;
+				break;
+			}
+			game = std::make_unique<GameState>();
+			game->party = std::move(*made);
+			FitOut(session, game->party);
+			step = Step::Play;
 			break;
 		}
-		if (Scenario::afterDraw(w, h))
+		case Step::Play:
+			if (!world && !LoadStart(o, tables, errors, world, start)) {
+				status = printErrors(errors);
+				running = false;
+				break;
+			}
+			if (PlayGame(session, *game, std::move(world), *start, status) == GameEnd::NewGame) {
+				ResetStart(o); // the main menu's New game: the creation, then the first region's start
+				menus = true;
+				step = Step::Create;
+			} else
+				running = false;
 			break;
-		window.swap();
-	}
-	exploration.reset(); // the character screen's textures
-	scene = Scene{};
-	models.clear();
-	sounds.reset();
-	hud.reset();
-	restScreen.reset();
-	links.reset();
-	fight.reset();
-	villagers.reset();
+		}
 	ui::releaseTextures();
-	world.reset(); // its GL buffers before the context goes
 	window.close();
 	SDL_Quit();
 	return Scenario::finish(status);
