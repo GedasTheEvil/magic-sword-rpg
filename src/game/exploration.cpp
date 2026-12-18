@@ -758,7 +758,7 @@ void Exploration::updateWorld(float seconds, int now) {
 	const float world = still ? 0.f : turnSeconds(seconds);
 	if (!still && g.downFor < 0.f)
 		moveParty(Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
-	g.maps.see(mapName(g.mapDir), g.cam.body.x, g.cam.body.z, g.cam.yawDeg); // plan map-screen
+	g.maps.see(mapName(g.mapDir), g.cam.body.x, g.cam.body.z); // plan map-screen
 	if (world > 0.f) { // a screen holds the world and the clock (plan time-of-day), a turn's wait too (plan turn-mode)
 		g.time.pass(world);
 		const Ground& base = in != nullptr ? static_cast<const Ground&>(*in->ground) : *out->ground;

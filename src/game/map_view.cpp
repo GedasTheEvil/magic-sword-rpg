@@ -22,8 +22,8 @@ Color seenColour(MapTone tone) {
 	return tone == MapTone::None ? PARCHMENT : ui::mix(toneColour(tone), PARCHMENT, TONE_FADE);
 }
 
-// A map picture over r: its tones, the unseen cells blank (`seen` null: all seen).
-void mapPicture(const Rect& r, int cells, const std::vector<MapTone>& tones, const ExploredGrid* seen) {
+// A map picture over r: its tones, the unseen cells blank.
+void mapPicture(const Rect& r, int cells, const std::vector<MapTone>& tones, const ExploredGrid& seen) {
 	ui::fillRect(r, PARCHMENT, PARCHMENT, 1.f);
 	if (cells > 0 && tones.size() == static_cast<size_t>(cells) * static_cast<size_t>(cells)) {
 		std::vector<Color> colours;
@@ -31,7 +31,7 @@ void mapPicture(const Rect& r, int cells, const std::vector<MapTone>& tones, con
 		for (int row = 0; row < cells; row++)
 			for (int col = 0; col < cells; col++) {
 				const MapTone tone = tones[colours.size()];
-				colours.push_back(seen == nullptr || seen->seenAt(col, row) ? seenColour(tone) : PARCHMENT);
+				colours.push_back(seen.seenAt(col, row) ? seenColour(tone) : PARCHMENT);
 			}
 		ui::cellGrid(r, cells, cells, colours, 1.f);
 	}
@@ -49,7 +49,6 @@ void MapScreen::open() {
 		return;
 	}
 	open_ = true;
-	page_ = MapPage::Area;
 	tones_.clear();
 	doors_.clear();
 	const ExploredGrid* grid = game_.maps.grid(mapName(game_.mapDir));
@@ -73,28 +72,21 @@ bool MapScreen::handle(const SDL_Event& event, ScreenContext& c) {
 		close();
 	else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
 		const ui::Point p = c.screenPoint(event.button.x, event.button.y);
-		switch (mapScreenAt(mapScreenLayout(), p.x, p.y)) {
-		case MapHit::Page:
-			page_ = page_ == MapPage::Area ? MapPage::World : MapPage::Area;
-			break;
-		case MapHit::Close:
+		if (mapScreenAt(mapScreenLayout(), p.x, p.y) == MapHit::Close)
 			close();
-			break;
-		case MapHit::None:
-			break;
-		}
 	}
 	return true; // it takes every event while open
 }
 
-void MapScreen::drawArea(const MapScreenLayout& l) {
+void MapScreen::drawMap(const MapScreenLayout& l) {
 	const std::string map = mapName(game_.mapDir);
 	const ExploredGrid* grid = game_.maps.grid(map);
 	if (grid == nullptr) {
-		mapPicture(l.map, 0, {}, nullptr);
+		ui::fillRect(l.map, PARCHMENT, PARCHMENT, 1.f);
+		ui::strokeRect(l.map, ui::WOOD, 1.f, 1.5f);
 		return;
 	}
-	mapPicture(l.map, grid->area.cells, tones_, grid);
+	mapPicture(l.map, grid->area.cells, tones_, *grid);
 	std::vector<ui::Point> doors;
 	for (const PlanPoint& d : doors_)
 		if (grid->seenAt(d.x, d.z)) {
@@ -145,23 +137,6 @@ void MapScreen::drawArea(const MapScreenLayout& l) {
 	ui::beginShapes();
 }
 
-void MapScreen::drawWorld(const MapScreenLayout& l) {
-	const MapMemory& memory = game_.maps;
-	ui::fillRect(l.map, PARCHMENT, PARCHMENT, 1.f);
-	const std::vector<Rect> rects = worldRects(worldPlaces(memory.regions), l.map);
-	for (size_t i = 0; i < rects.size(); i++)
-		mapPicture(rects[i], WORLD_MAP_CELLS, memory.regions[i].tones, nullptr);
-	ui::strokeRect(l.map, ui::WOOD, 1.f, 1.5f);
-	if (const std::optional<CanvasPoint> mark = worldMark(memory, l.map))
-		drawPartyArrow(mark->x, mark->y, l.map.w * 0.03f, memory.yawDeg);
-	ui::beginText();
-	for (size_t i = 0; i < rects.size(); i++) {
-		const std::string name = displayName(memory.regions[i].map);
-		ui::textCentered(body_, rects[i].cx(), rects[i].y + rects[i].h - 5.f, name.c_str(), ui::INK);
-	}
-	ui::beginShapes();
-}
-
 void MapScreen::draw(const ScreenContext& c) {
 	if (!open_)
 		return;
@@ -176,19 +151,14 @@ void MapScreen::draw(const ScreenContext& c) {
 		my = p.y;
 	}
 	const MapScreenLayout l = mapScreenLayout();
-	if (page_ == MapPage::Area)
-		drawArea(l);
-	else
-		drawWorld(l);
+	drawMap(l);
 	ui::field(l.title, 1.f);
 	ui::strokeRect(l.title, ui::WOOD, 1.f, 1.5f);
 	ui::ornamentBand(l.band);
-	const Rect page = ui::tile(l.page, ui::TileStyle::Linen, l.page.contains(mx, my), false);
 	const Rect close = ui::tile(l.close, ui::TileStyle::Red, l.close.contains(mx, my), false);
 	ui::beginText();
-	const std::string title = page_ == MapPage::Area ? displayName(mapName(game_.mapDir)) : std::string("World map");
+	const std::string title = displayName(mapName(game_.mapDir));
 	ui::textCenteredIn(title_, l.title, title.c_str(), ui::palette().ink);
-	ui::textCenteredIn(body_, page, page_ == MapPage::Area ? "World map" : "Area map", ui::palette().ink);
 	ui::textCenteredIn(body_, close, "Close", ui::ORNAMENT_WHITE);
 	ui::endScreen();
 }

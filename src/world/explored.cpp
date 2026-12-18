@@ -79,72 +79,16 @@ ExploredGrid exploredGrid(const IndoorMap& map) {
 	);
 }
 
-KnownRegion knownRegion(const std::string& map, const Region& region) {
-	KnownRegion k;
-	k.map = map;
-	k.side = std::max(region.sizeX(), region.sizeZ());
-	k.tones = minimapTones(region, MinimapArea{k.side / 2.f, k.side / 2.f, k.side, WORLD_MAP_CELLS});
-	for (size_t i = 0; i < k.edges.size(); i++)
-		k.edges[i] = region.text.edges[i].region;
-	return k;
-}
-
-std::vector<WorldPlace> worldPlaces(const std::vector<KnownRegion>& regions) {
-	std::vector<WorldPlace> places(regions.size());
-	std::vector<bool> placed(regions.size(), false);
-	const auto indexOf = [&](const std::string& map) {
-		const auto it = std::ranges::find(regions, map, &KnownRegion::map);
-		return it == regions.end() ? -1 : static_cast<int>(it - regions.begin());
-	};
-	constexpr std::array<WorldPlace, 4> STEP = {{{0, -1}, {1, 0}, {0, 1}, {-1, 0}}}; // by Side
-	int right = -2; // the rightmost column placed
-	for (size_t first = 0; first < regions.size(); first++) {
-		if (placed[first])
-			continue;
-		places[first] = {right + 2, 0};
-		placed[first] = true;
-		std::vector<size_t> queue{first};
-		for (size_t q = 0; q < queue.size(); q++) {
-			const size_t at = queue[q];
-			right = std::max(right, places[at].col);
-			for (size_t side = 0; side < STEP.size(); side++) {
-				const int next = indexOf(regions[at].edges[side]);
-				if (next < 0 || placed[static_cast<size_t>(next)])
-					continue;
-				places[static_cast<size_t>(next)] = {places[at].col + STEP[side].col, places[at].row + STEP[side].row};
-				placed[static_cast<size_t>(next)] = true;
-				queue.push_back(static_cast<size_t>(next));
-			}
-		}
-	}
-	return places;
-}
-
-void MapMemory::enter(const std::string& map, const Region& r) {
-	grids.try_emplace(map, exploredGrid(r));
-	if (known(map) == nullptr)
-		regions.push_back(knownRegion(map, r));
-}
+void MapMemory::enter(const std::string& map, const Region& r) { grids.try_emplace(map, exploredGrid(r)); }
 
 void MapMemory::enter(const std::string& map, const IndoorMap& indoor) { grids.try_emplace(map, exploredGrid(indoor)); }
 
-void MapMemory::see(const std::string& map, float atX, float atZ, float yaw) {
+void MapMemory::see(const std::string& map, float x, float z) {
 	if (const auto it = grids.find(map); it != grids.end())
-		it->second.see(atX, atZ);
-	if (known(map) != nullptr) {
-		region = map;
-		x = atX;
-		z = atZ;
-		yawDeg = yaw;
-	}
+		it->second.see(x, z);
 }
 
 const ExploredGrid* MapMemory::grid(const std::string& map) const {
 	const auto it = grids.find(map);
 	return it == grids.end() ? nullptr : &it->second;
-}
-
-const KnownRegion* MapMemory::known(const std::string& map) const {
-	const auto it = std::ranges::find(regions, map, &KnownRegion::map);
-	return it == regions.end() ? nullptr : &*it;
 }

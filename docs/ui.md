@@ -71,13 +71,12 @@ large on the doll as in the grid. The Stats button swaps the grid for the Stats 
 tests and drops live in the rules library (`src/rules/character_screen.h`, tested by
 `tests/unit/character_screen_test.cpp`), not in `ui_layout.h`.
 
-The map screen (plans [map-screen](plan/map-screen.feature.md), [cartography](plan/cartography.feature.md); `src/game/map_view.*`,
+The map screen (plans [map-screen](plan/solved/map-screen.feature.md), [cartography](plan/solved/cartography.feature.md); `src/game/map_view.*`,
 layout and rules `src/rules/map_screen.h`, tests `tests/unit/map_screen_test.cpp`) is a 160 x 100 one on the full
 screen's ground: the map's square left, painted parchment (the minimap's tones, `toneColour`, faded towards the
 parchment; unseen cells and no ground blank), the doors seen as dark diamonds, a region's exits seen named at their edge
-("to ..."), the party's arrow (`drawPartyArrow`, the minimap's); right the map's name on a field label over the band,
-the page tile (World map / Area map) and Close (red). The world page: each region visited its picture in a square,
-its name on it, placed by its edges.
+("to ..."), the party's arrow (`drawPartyArrow`, the minimap's); right the map's name on a field label over the band
+and Close (red). No world map yet (plan [world-map](plan/world-map.feature.draft.opus.md)).
 
 The party creation screen (plan [party-create](plan/solved/party-create.feature.md); `src/game/party_create_view.*`)
 is a 160 x 100 one over a black window, before the game: four cards (portrait with its arrows, the name's field, class

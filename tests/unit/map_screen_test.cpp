@@ -1,5 +1,5 @@
 // The map screen (plans map-screen, cartography): the explored cells per map (marked within sight, kept after a trip
-// and back), the regions visited placed by their edges on the world map, the party's mark there, the key's gate.
+// and back), the key's gate, the screen's layout.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/rules/awards.h"
@@ -12,12 +12,12 @@
 
 namespace {
 
-// A flat grass region `cells` cells a side (2 m each), its edges' lines added.
-Region regionOf(const std::string& name, const std::string& lines = "", int cells = 32) {
+// A flat grass region `cells` cells a side (2 m each).
+Region regionOf(const std::string& name, int cells = 32) {
 	Region r;
 	MapErrors errors(name);
 	r.text = parseRegionText(
-		"region " + name + "\nheights h.png scale 1 base 0\nsurfaces s.png\nsurface 0 grass\n" + lines,
+		"region " + name + "\nheights h.png scale 1 base 0\nsurfaces s.png\nsurface 0 grass\n",
 		errors
 	);
 	REQUIRE(errors.empty());
@@ -30,7 +30,7 @@ Region regionOf(const std::string& name, const std::string& lines = "", int cell
 } // namespace
 
 TEST_CASE("map-screen: a region's cells marked within sight of the party, none beyond it") {
-	const Region region = regionOf("big", "", 256); // 512 m
+	const Region region = regionOf("big", 256); // 512 m
 	ExploredGrid g = exploredGrid(region);
 	CHECK(g.area.cells == 128); // EXPLORED_CELL_OUTDOORS
 	CHECK(g.area.metres == doctest::Approx(512.f));
@@ -68,58 +68,26 @@ TEST_CASE("map-screen: an indoor map's grid round its sectors, its smaller sight
 
 TEST_CASE("map-screen: the grids kept per map for the whole game, a trip away and back keeps them") {
 	MapMemory memory;
-	const Region home = regionOf("home", "edge north up 1\n");
+	const Region home = regionOf("home");
 	IndoorMap cave;
 	Sector s;
 	s.points = {{0.f, 0.f}, {8.f, 0.f}, {8.f, 8.f}, {0.f, 8.f}};
 	cave.sectors.push_back(s);
 	memory.enter("home", home);
-	memory.see("home", 20.f, 20.f, 90.f);
+	memory.see("home", 20.f, 20.f);
 	const int seen = memory.grid("home")->count();
 	CHECK(seen > 0);
-	CHECK(memory.region == "home");
 	memory.enter("cave", cave);
-	memory.see("cave", 4.f, 4.f, 0.f);
+	memory.see("cave", 4.f, 4.f);
 	CHECK(memory.grid("cave")->count() > 0);
-	CHECK(memory.region == "home"); // the world map's mark stays at the last place outdoors
-	CHECK(memory.x == doctest::Approx(20.f));
-	CHECK(memory.yawDeg == doctest::Approx(90.f));
+	CHECK(memory.grid("home")->count() == seen); // the cave's walk marks only the cave
 	memory.enter("home", home); // back: kept, not made anew
 	CHECK(memory.grid("home")->count() == seen);
-	CHECK(memory.regions.size() == 1);
-	CHECK(memory.known("cave") == nullptr); // indoor maps are no regions of the world map
-	CHECK(memory.known("home")->edges[static_cast<size_t>(Side::North)] == "up");
-	CHECK(memory.known("home")->tones.size() == static_cast<size_t>(WORLD_MAP_CELLS * WORLD_MAP_CELLS));
+	memory.see("nowhere", 1.f, 1.f); // a map never entered: nothing
+	CHECK(memory.grid("nowhere") == nullptr);
 }
 
-TEST_CASE("map-screen: the world map places the regions visited by their edges; the party's mark in its own") {
-	MapMemory memory;
-	memory.enter("home", regionOf("home", "edge north up 1\nedge east right 1\n"));
-	memory.enter("up", regionOf("up", "edge south home 1\n"));
-	memory.enter("far", regionOf("far")); // no edge leads there from the others
-	memory.enter("right", regionOf("right", "edge west home 1\n"));
-	const std::vector<WorldPlace> places = worldPlaces(memory.regions);
-	CHECK(places[0] == WorldPlace{0, 0});
-	CHECK(places[1] == WorldPlace{0, -1});
-	CHECK(places[3] == WorldPlace{1, 0});
-	CHECK(places[2] == WorldPlace{3, 0}); // right of them all, a column apart
-	const ui::Rect r{0.f, 0.f, 80.f, 40.f};
-	const std::vector<ui::Rect> rects = worldRects(places, r);
-	REQUIRE(rects.size() == 4);
-	CHECK(rects[1].y > rects[0].y); // north up
-	CHECK(rects[3].x > rects[0].x);
-	CHECK(rects[0].w == doctest::Approx(rects[0].h));
-	for (const ui::Rect& q : rects)
-		CHECK((q.x >= r.x && q.y >= r.y && q.x + q.w <= r.x + r.w + 0.01f && q.y + q.h <= r.y + r.h + 0.01f));
-	CHECK_FALSE(worldMark(MapMemory{}, r).has_value());
-	memory.see("up", 16.f, 48.f, 0.f); // 64 m region: the middle across, three quarters down
-	const std::optional<CanvasPoint> mark = worldMark(memory, r);
-	REQUIRE(mark.has_value());
-	CHECK(mark->x == doctest::Approx(rects[1].x + rects[1].w * 0.25f));
-	CHECK(mark->y == doctest::Approx(rects[1].y + rects[1].h * 0.25f));
-}
-
-TEST_CASE("map-screen: M opens it only while a conscious member knows cartography; the page's buttons") {
+TEST_CASE("map-screen: M opens it only while a conscious member knows cartography; its Close button") {
 	Paths::enterRootDir();
 	std::vector<std::string> errors;
 	const std::optional<PartyTables> t = loadPartyTables(TABLES_DIR, errors);
@@ -134,9 +102,8 @@ TEST_CASE("map-screen: M opens it only while a conscious member knows cartograph
 	party.members[2].conditions.set(static_cast<size_t>(Condition::Unconscious));
 	CHECK_FALSE(readsMaps(party));
 	const MapScreenLayout l = mapScreenLayout();
-	CHECK(mapScreenAt(l, l.page.cx(), l.page.cy()) == MapHit::Page);
 	CHECK(mapScreenAt(l, l.close.cx(), l.close.cy()) == MapHit::Close);
 	CHECK(mapScreenAt(l, l.map.cx(), l.map.cy()) == MapHit::None);
-	for (const ui::Rect& q : {l.map, l.title, l.band, l.page, l.close}) // the party bar is never covered
+	for (const ui::Rect& q : {l.map, l.title, l.band, l.close}) // the party bar is never covered
 		CHECK((q.y >= ui::SCREEN_BOTTOM && q.y + q.h <= ui::CANVAS_H && q.x >= 0.f && q.x + q.w <= ui::CANVAS_W));
 }
