@@ -1,4 +1,4 @@
-"""The party's portraits (plan portraits, design.md Party): 8 faces, 4 men and 4 women (content/tables/portraits.tsv: the portrait sets the sex), each with its
+"""The party's portraits (plan portraits, design.md Party): 16 faces, 8 men and 8 women (content/tables/portraits.tsv: the portrait sets the sex; 0 to 7 the variety faces, 8 to 15 the Baltic ones, plan baltic-faces), each with its
 expressions. Rendered in Blender from the paper doll's figures (tools/blender/models/portrait_bust.py: the same MPFB
 body, hair and clothes as the doll, a close-up of the head and shoulders, the expression made by MPFB's expression
 targets and a tilt of the head), then finished here: a painted backdrop, the looks that are colour (hurt's red edge,
@@ -7,7 +7,7 @@ sick's green, dead's grey, stoned's stone and cracks), a brushy filter, and down
     python3 tools/portraits.py [--only N,...] [--looks a,b] [--sheet tmp/portraits.png] [--samples N] [--no-render]
     python3 tools/portraits.py --npcs [--only id,...] [--sheet tmp/npcs.png] [--samples N] [--no-render]
 
-Writes media/textures/portraits/<n>/<expression>.png (SIZE x SIZE, n 0 to 7; the expressions in EXPRESSIONS'
+Writes media/textures/portraits/<n>/<expression>.png (SIZE x SIZE, n 0 to 15; the expressions in EXPRESSIONS'
 order, src/rules/portrait.h's) and, with --sheet, a contact sheet: a row a portrait, a column an expression, and the
 neutral faces at the party bar's size. The renders stay in tmp/portraits/ (--no-render reuses them). A character's
 `portrait` (party_default.tsv) is n. Our own faces: never copy a face from another game.
@@ -51,7 +51,7 @@ def c(hexcode):
 # ---------------------------------------------------------------- the faces
 
 # Each: skin, eye (iris) and hair colours, its hair style, beard, the brows' thickness (brow), clothes (cloth, trim),
-# the backdrop (bg), headgear and earrings. The bodies' build (sex, age, race, head
+# the backdrop (bg), headgear (a scarf has a band of the trim's colour round it unless scarf_band=False) and earrings. The bodies' build (sex, age, race, head
 # shape): tools/blender/models/doll_body.py's MACROS, the same order. (age, width, jaw, scar, freckles: the painted
 # faces' before the rendered ones, plan portraits; unused.) `female` is added below from portraits.tsv.
 FACES = [
@@ -89,30 +89,75 @@ FACES = [
         jaw=0.33, brow=0.8, cloth="#4a3a24", trim="#8a7a50", bg="#9a6a4a", headgear="hood",
         hood="#3a5a2a",
     ),
+    # ---- Baltic (plan baltic-faces, design.md Looks of the peoples): fair skin, flaxen to light brown hair (one red),
+    # light eyes; the men in white linen shirts with a woven red trim, the women in linen and wool dresses
+    dict(  # 8: a young man, flaxen hair, a linen shirt
+        skin="#e8b896", eye="#5a86aa", hair="#c8a464", hair_style="short", beard=None, brow=0.9,
+        cloth="#e9e4d6", trim="#9a2a20", bg="#6a8296",
+    ),
+    dict(  # 9: a man, dark blonde hair and a short beard, a linen shirt
+        skin="#deaa86", eye="#6e7e88", hair="#9a7a4c", hair_style="short", beard="full", brow=1.15,
+        cloth="#e9e4d6", trim="#9a2a20", bg="#7a6448",
+    ),
+    dict(  # 10: a man, broad face, light brown hair, stubble, a linen shirt
+        skin="#dcaa88", eye="#6a7a5c", hair="#7a5a38", hair_style="short", beard="stubble", brow=1.2,
+        cloth="#e9e4d6", trim="#3e4a6a", bg="#5e6a58",
+    ),
+    dict(  # 11: an old man, white hair, a long white beard, a linen shirt
+        skin="#d8a888", eye="#6a8094", hair="#dcd8ce", hair_style="short", beard="long", brow=1.3,
+        cloth="#e9e4d6", trim="#7a3a2a", bg="#56606c",
+    ),
+    dict(  # 12: a young woman, flaxen braids, an undyed linen dress
+        skin="#ecc09c", eye="#4e82aa", hair="#c9a35c", hair_style="braids", beard=None, brow=0.7,
+        cloth="#c8b88a", trim="#9a2a20", bg="#7c8c9a",
+    ),
+    dict(  # 13: a woman, light brown hair, a moss green dress
+        skin="#e4b492", eye="#6a7a5a", hair="#8a6640", hair_style="long", beard=None, brow=0.8,
+        cloth="#5a6a48", trim="#c8b88a", bg="#9a7a58",
+    ),
+    dict(  # 14: a woman, red hair in a bun, a woad blue dress
+        skin="#eebe9c", eye="#76848c", hair="#a24a22", hair_style="bun", beard=None, brow=0.75,
+        cloth="#3e4a6a", trim="#e9e4d6", bg="#8a7060",
+    ),
+    dict(  # 15: an old woman, white hair under a linen headscarf, a brown wool dress
+        skin="#dcae90", eye="#6a84a0", hair="#d8d4cc", hair_style="hidden", beard=None, brow=0.75,
+        cloth="#7a5a3c", trim="#6a4a30", bg="#646a5a", headgear="scarf", scarf="#cfc3a4", scarf_band=False,
+    ),
 ]
 
 
-def read_sex_table(path=None):
-    """content/tables/portraits.tsv (plan portrait-sex-name): each portrait's sex, the one source of a face's
-    `female` (also the creation screen's sex). Returns the sexes by portrait number."""
+PEOPLES = ("baltic", "germanic", "slavic")  # plan baltic-faces: a face's people, or "" (a variety face)
+
+
+def read_table(path=None):
+    """content/tables/portraits.tsv (plans portrait-sex-name, baltic-faces): each portrait's sex, the one source of a
+    face's `female` (also the creation screen's sex), and its people ("" for a variety face). Returns (sex, people) by
+    portrait number."""
     path = path or os.path.join(ROOT, "content", "tables", "portraits.tsv")
     rows = {}
     with open(path, encoding="utf-8") as f:
         lines = [x.rstrip("\n") for x in f if x.strip() and not x.startswith("#")]
-    if lines[0].split("\t") != ["portrait", "sex"]:
-        raise ValueError(f"{path}: the header is portrait<TAB>sex")
+    if lines[0].split("\t") != ["portrait", "sex", "people"]:
+        raise ValueError(f"{path}: the header is portrait<TAB>sex<TAB>people")
     for x in lines[1:]:
-        n, sex = x.split("\t")
-        if sex not in ("male", "female") or int(n) in rows:
+        cells = x.split("\t") + [""]
+        n, sex, people = cells[0], cells[1], cells[2]
+        if sex not in ("male", "female") or (people and people not in PEOPLES) or int(n) in rows:
             raise ValueError(f"{path}: bad row '{x}'")
-        rows[int(n)] = sex
+        rows[int(n)] = (sex, people)
     if sorted(rows) != list(range(len(FACES))):
         raise ValueError(f"{path}: needs a row for each of the {len(FACES)} portraits")
     return [rows[n] for n in range(len(FACES))]
 
 
-for _face, _sex in zip(FACES, read_sex_table()):
+def read_sex_table(path=None):
+    """The sexes by portrait number (read_table)."""
+    return [sex for sex, _ in read_table(path)]
+
+
+for _face, (_sex, _people) in zip(FACES, read_table()):
     _face["female"] = _sex == "female"
+    _face["people"] = _people
 
 
 # ---------------------------------------------------------------- the canvas

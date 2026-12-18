@@ -1,6 +1,6 @@
 # Baltic faces: the default portraits and villagers look Baltic
 
-Status: draft 2026-12-17, size L, needs nothing first.
+Status: implemented 2026-12-18, waiting for the user's play-test. Was: draft 2026-12-17, size L, needs nothing first.
 
 ## Idea
 
@@ -54,7 +54,8 @@ villagers'. Slavic and Germanic faces follow: [slavic-faces](slavic-faces.featur
 
 ## Play-test
 
-* `bin/game` (party creation): the default party's Baltic members have new faces: thin lips, straight noses, fair.
+* `bin/game --play tests/play/baltic-faces.txt` (party creation): Darius, Rūta and Eglė have new faces: thin lips,
+  straight noses, fair; Bruno keeps his.
 * Cycle a Sorcerer's portrait: Baltic faces first, then the 8 old ones, unchanged.
 * In the village, talk to a few residents: their faces look Baltic too, not like today's.
 * Watch the walkers in the street, and open a character's screen (I): the 3D villagers and the paper doll match the new faces.

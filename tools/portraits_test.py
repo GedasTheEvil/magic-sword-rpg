@@ -11,6 +11,16 @@ import portraits  # noqa: E402
 
 
 class SexTableTest(unittest.TestCase):
+    def test_peoples_follow_the_bodies(self):
+        # plan baltic-faces: the table's people is the body's (doll_body.MACROS, read as text: no Blender here)
+        with open(os.path.join(os.path.dirname(portraits.__file__), "blender", "models", "doll_body.py"),
+                  encoding="utf-8") as f:
+            src = f.read()
+        bodies = src[src.index("\nMACROS = ["):src.index("\nVARIETY")]
+        said = re.findall(r"dict\((?:people=\"(\w+)\")?", bodies)
+        self.assertEqual(len(said), len(portraits.FACES))
+        self.assertEqual(said, [people for _, people in portraits.read_table()])
+
     def test_faces_follow_the_table(self):
         sexes = portraits.read_sex_table()
         self.assertEqual(len(sexes), len(portraits.FACES))
@@ -30,10 +40,14 @@ class SexTableTest(unittest.TestCase):
     def test_bad_tables_refused(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "portraits.tsv")
+            k = len(portraits.FACES)
+            head = "portrait\tsex\tpeople\n"
             for text in (
-                "portrait\tsex\n" + "".join(f"{n}\tmale\n" for n in range(7)),  # a row short
-                "portrait\tsex\n" + "".join(f"{n}\tboth\n" for n in range(8)),  # a bad sex
-                "portrait\tsex\n" + "0\tmale\n" * 8,  # a portrait twice
+                head + "".join(f"{n}\tmale\t\n" for n in range(k - 1)),  # a row short
+                head + "".join(f"{n}\tboth\t\n" for n in range(k)),  # a bad sex
+                head + "0\tmale\t\n" * k,  # a portrait twice
+                head + "".join(f"{n}\tmale\tfrisian\n" for n in range(k)),  # an unknown people
+                "portrait\tsex\n" + "".join(f"{n}\tmale\n" for n in range(k)),  # no people column
             ):
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(text)

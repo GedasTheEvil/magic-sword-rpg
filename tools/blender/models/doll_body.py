@@ -25,29 +25,78 @@ import bl_ext.blender_org.mpfb as mpfb
 from bl_ext.blender_org.mpfb.services.humanservice import HumanService
 from bl_ext.blender_org.mpfb.services.targetservice import TargetService
 
+# MPFB's own default race mix (a third each, TargetService.get_default_macro_info_dict): the variety faces 0 to 7 and the
+# reference keep it pinned, so they render as before plan baltic-faces.
+OLD_MIX = dict(asian=0.33, caucasian=0.33, african=0.33)
+# The peoples' looks (plan baltic-faces, design.md Looks of the peoples): a race mix and the face targets every face of
+# that people starts from (a face's own `targets` add to them). A body that names neither a people nor a race is
+# Baltic: the game's land.
+PEOPLES = {
+    # Thin lips and a narrow mouth, a straight, fairly narrow nose, a marked brow, broad high cheekbones; a touch of
+    # the east (Finno-Ugric) in the mix.
+    "baltic": dict(
+        race=dict(caucasian=0.9, asian=0.05, african=0.05),
+        targets={
+            "mouth/mouth-upperlip-volume-decr": 1.6, "mouth/mouth-lowerlip-volume-decr": 1.5,
+            "mouth/mouth-upperlip-height-decr": 1.2, "mouth/mouth-lowerlip-height-decr": 1.0,
+            "mouth/mouth-scale-horiz-decr": 0.4, "mouth/mouth-cupidsbow-decr": 0.4,
+            "nose/nose-scale-horiz-decr": 0.35, "nose/nose-flaring-decr": 0.5, "nose/nose-nostrils-width-decr": 0.4,
+            "nose/nose-width1-decr": 0.25, "nose/nose-width2-decr": 0.3, "nose/nose-hump-decr": 0.2,
+            "nose/nose-scale-depth-incr": 0.2,
+            "eyebrows/eyebrows-trans-forward": 0.5, "forehead/forehead-nubian-incr": 0.2,
+            "cheek/l-cheek-bones-incr": 0.7, "cheek/r-cheek-bones-incr": 0.7,
+            "cheek/l-cheek-trans-up": 0.3, "cheek/r-cheek-trans-up": 0.3,
+        },
+        # The lips' paint (paper_doll.paint_skin): paler, only their core (the lips group's weight from `core` up,
+        # at most `strength`): the old paint's soft edge made thin lips look full.
+        lips=dict(tint=(0.88, 0.64, 0.6), core=0.5, strength=0.8),
+    ),
+}
+DEFAULT_PEOPLE = "baltic"
 # The reference: neutral, so the shared arms and legs suit both sexes.
-REFERENCE = dict(gender=0.5, age=0.5, muscle=0.55, weight=0.5, height=0.6)
-# Per portrait (tools/portraits.py's FACES order): MPFB's macro sliders (age 0.5 is 25 years, 1.0 is 90) and the head's
-# targets (MPFB's data/targets/<name>.target.gz: weight).
+REFERENCE = dict(gender=0.5, age=0.5, muscle=0.55, weight=0.5, height=0.6, race=OLD_MIX)
+# Per portrait (tools/portraits.py's FACES order): MPFB's macro sliders (age 0.5 is 25 years, 1.0 is 90; 0.1875 is 11),
+# its people (PEOPLES) or race, and the head's targets (MPFB's data/targets/<name>.target.gz: weight). 0 to 7: the
+# variety faces (no people, the old mix pinned); 8 to 15: the Baltic faces, the default party's (plan baltic-faces).
 AFRICAN = dict(african=0.85, caucasian=0.1, asian=0.05)
 MACROS = [
-    dict(gender=1.0, age=0.48, muscle=0.62, weight=0.5,
+    dict(race=OLD_MIX, gender=1.0, age=0.48, muscle=0.62, weight=0.5,
          targets={"head/head-oval": 0.3, "chin/chin-prominent-incr": 0.3}),  # 0: a young man
-    dict(gender=0.0, age=0.45, muscle=0.45, weight=0.45, cupsize=0.6, firmness=0.6,
+    dict(race=OLD_MIX, gender=0.0, age=0.45, muscle=0.45, weight=0.45, cupsize=0.6, firmness=0.6,
          targets={"head/head-oval": 0.6, "chin/chin-width-decr": 0.3}),  # 1: a young woman
-    dict(gender=1.0, age=0.92, muscle=0.4, weight=0.48,
+    dict(race=OLD_MIX, gender=1.0, age=0.92, muscle=0.4, weight=0.48,
          targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.3}),  # 2: an old man
     dict(gender=0.0, age=0.56, muscle=0.5, weight=0.5, cupsize=0.55, race=AFRICAN,
          targets={"head/head-oval": 0.5}),  # 3: a woman, dark skin
-    dict(gender=1.0, age=0.6, muscle=0.75, weight=0.58,
+    dict(race=OLD_MIX, gender=1.0, age=0.6, muscle=0.75, weight=0.58,
          targets={"head/head-square": 0.6, "chin/chin-width-incr": 0.5}),  # 4: a man, black beard
-    dict(gender=0.0, age=0.93, muscle=0.35, weight=0.55, cupsize=0.5, firmness=0.2,
+    dict(race=OLD_MIX, gender=0.0, age=0.93, muscle=0.35, weight=0.55, cupsize=0.5, firmness=0.2,
          targets={"head/head-round": 0.4}),  # 5: an old woman
     dict(gender=1.0, age=0.47, muscle=0.66, weight=0.48, race=AFRICAN,
          targets={"head/head-oval": 0.3, "chin/chin-width-incr": 0.3}),  # 6: a young man, dark skin
-    dict(gender=0.0, age=0.52, muscle=0.5, weight=0.47, cupsize=0.55,
+    dict(race=OLD_MIX, gender=0.0, age=0.52, muscle=0.5, weight=0.47, cupsize=0.55,
          targets={"head/head-invertedtriangular": 0.4}),  # 7: a woman, blonde
+    # ---- Baltic (plan baltic-faces): builds within the variety faces' (the envelope, VARIETY), heads from round
+    # and broad to long and narrow
+    dict(people="baltic", gender=1.0, age=0.36, muscle=0.55, weight=0.44,
+         targets={"head/head-oval": 0.6, "head/head-scale-horiz-decr": 0.25, "chin/chin-bones-incr": 0.4,
+                  "chin/chin-prominent-incr": 0.4}),  # 8
+    dict(people="baltic", gender=1.0, age=0.51, muscle=0.66, weight=0.52,
+         targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.4, "chin/chin-width-incr": 0.2}),  # 9
+    dict(people="baltic", gender=1.0, age=0.66, muscle=0.72, weight=0.58,
+         targets={"head/head-round": 0.8, "head/head-scale-horiz-incr": 0.4, "head/head-fat-incr": 0.5}),  # 10
+    dict(people="baltic", gender=1.0, age=0.84, muscle=0.45, weight=0.5,
+         targets={"head/head-square": 0.4, "chin/chin-prominent-incr": 0.3}),  # 11
+    dict(people="baltic", gender=0.0, age=0.38, muscle=0.45, weight=0.45, cupsize=0.5, firmness=0.6,
+         targets={"head/head-oval": 0.5, "chin/chin-width-decr": 0.2}),  # 12
+    dict(people="baltic", gender=0.0, age=0.55, muscle=0.47, weight=0.47, cupsize=0.55, firmness=0.55,
+         targets={"head/head-round": 0.4, "head/head-scale-horiz-incr": 0.15}),  # 13
+    dict(people="baltic", gender=0.0, age=0.66, muscle=0.47, weight=0.53, cupsize=0.6, firmness=0.45,
+         targets={"head/head-oval": 0.4, "head/head-scale-vert-incr": 0.2}),  # 14
+    dict(people="baltic", gender=0.0, age=0.86, muscle=0.36, weight=0.52, cupsize=0.5, firmness=0.25,
+         targets={"head/head-rectangular": 0.3, "chin/chin-prominent-incr": 0.2}),  # 15
 ]
+VARIETY = 8  # the first 8 bodies: the variety faces; the envelope (the armour's base) is theirs
 TARGETS = os.path.join(os.path.dirname(os.path.abspath(mpfb.__file__)), "data", "targets")
 HEIGHT = 1.8  # every body's height before the pose (metres)
 
@@ -57,14 +106,40 @@ SHARED = ("upperarm01", "upperarm02", "lowerarm01", "lowerarm02", "wrist", "fing
 
 
 def macro_dict(**kw):
+    """MPFB's macro sliders of a body (a MACROS entry, a villager's): its race its own, else its people's (none: the
+    default people's)."""
     m = TargetService.get_default_macro_info_dict()
     kw = dict(kw)
     race = kw.pop("race", None)
+    people = kw.pop("people", None) or DEFAULT_PEOPLE
     kw.pop("targets", None)
     m.update(kw)
-    if race:
-        m["race"] = race
+    m["race"] = dict(race or PEOPLES[people]["race"])
     return m
+
+
+def load_targets(ob, targets):
+    """MPFB's targets (name -> weight) onto the human `ob`, a weight above 1 too (a shape key's slider stops at 1 by
+    default: MPFB's load_target alone clamps it)."""
+    for name, w in targets.items():
+        key = TargetService.load_target(ob, os.path.join(TARGETS, name + ".target.gz"), weight=0.0)
+        key.slider_max = max(1.0, w)
+        key.value = w
+
+
+def people_of(macros):
+    """A body's people (a PEOPLES key): its own, none for a body with a race of its own (a variety face), else the
+    default people."""
+    return macros.get("people") or (None if "race" in macros else DEFAULT_PEOPLE)
+
+
+def face_targets(macros, extra=None):
+    """A body's head targets: its people's (people_of), then its own, then `extra` (an expression)."""
+    people = people_of(macros)
+    out = dict(PEOPLES[people]["targets"]) if people else {}
+    for name, w in list(macros.get("targets", {}).items()) + list((extra or {}).items()):
+        out[name] = out.get(name, 0.0) + w
+    return out
 
 
 def coords_of(ob):
@@ -231,10 +306,7 @@ class Bodies:
             return self.ref_coords
         macros = n if isinstance(n, dict) else MACROS[n]
         h = HumanService.create_human(macro_detail_dict=macro_dict(**macros))
-        targets = dict(macros.get("targets", {}))
-        targets.update(extra or {})
-        for name, w in targets.items():
-            TargetService.load_target(h, os.path.join(TARGETS, name + ".target.gz"), weight=w)
+        load_targets(h, face_targets(macros, extra))
         coords = coords_of(h)
         height, lo = body_height(h, coords)
         coords = [(c - V((0, 0, lo))) * (HEIGHT / height) for c in coords]
@@ -269,12 +341,12 @@ class Bodies:
         return self.posed(self.rest_coords(n, extra), name)
 
     def envelope(self, name="envelope"):
-        """Per vertex the outermost of the 8 posed bodies (along the reference's normal): the armour's base."""
+        """Per vertex the outermost of the 8 variety faces' posed bodies (along the reference's normal): the armour's base."""
         ref = self.posed(self.ref_coords, name)
         normals = [v.normal.copy() for v in ref.data.vertices]
         best = [v.co.copy() for v in ref.data.vertices]
         depth = [0.0] * len(best)
-        for n in range(len(MACROS)):
+        for n in range(VARIETY):  # the later faces' builds stay within these (MACROS)
             ob = self.posed(self.rest_coords(n), "tmp")
             for i, v in enumerate(ob.data.vertices):
                 d = (v.co - ref.data.vertices[i].co).dot(normals[i])

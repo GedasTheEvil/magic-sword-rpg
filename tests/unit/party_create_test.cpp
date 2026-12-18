@@ -144,19 +144,30 @@ TEST_CASE("party creation: the name field keeps the Lithuanian letters, counts l
 	CHECK(shownChoice(c).name.empty());
 }
 
-TEST_CASE("party creation: the portrait steps round the 8, any member any one") {
+TEST_CASE("party creation (plan baltic-faces): the portrait steps the homeland's faces first, round all 16") {
 	const PartyTables t = shipped();
 	PartyCreation c = startCreation(t);
 	Rng rng(1);
-	c.choices[1].portrait = 0;
+	// Rūta (a Herbalist: Baltic) from her Baltic face: the other Baltic ones, then the variety faces, then round.
+	c.choices[1].portrait = 8;
 	stepPortrait(t, c, 1, -1, rng);
-	CHECK(c.choices[1].portrait == PORTRAITS - 1);
+	CHECK(c.choices[1].portrait == 7); // round the end: the last variety face
 	stepPortrait(t, c, 1, 1, rng);
-	CHECK(c.choices[1].portrait == 0);
+	CHECK(c.choices[1].portrait == 8);
+	std::vector<int> seen;
+	for (int i = 0; i < PORTRAITS; i++) {
+		stepPortrait(t, c, 1, 1, rng);
+		seen.push_back(c.choices[1].portrait);
+	}
+	CHECK(seen == std::vector{9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8});
 	c.choices[0].portrait = 5;
 	c.choices[3].portrait = 5; // two share one
 	stepPortrait(t, c, 3, 3, rng);
-	CHECK(c.choices[3].portrait == 0);
+	CHECK(c.choices[3].portrait == 8); // past the variety face 7: round to the Baltic ones
+	// A Germanic Missionary: no Germanic faces yet, so the Baltic ones (the other peoples'), then the variety faces.
+	CHECK(portraitOrder(t, Homeland::Germanic).front() == 8);
+	CHECK(portraitOrder(t, Homeland::Germanic).back() == 7);
+	CHECK(portraitOrder(t, Homeland::Baltic).size() == static_cast<size_t>(PORTRAITS));
 }
 
 // Plan portrait-sex-name: a portrait step sets the portrait's sex and draws a name of that sex, not a member's; the
@@ -174,7 +185,7 @@ TEST_CASE("portrait-sex-name: a portrait step sets the sex and draws a name of i
 		const int member = step % PARTY_SIZE;
 		stepPortrait(t, c, member, 1, rng);
 		const CreationChoice& m = c.choices[static_cast<size_t>(member)];
-		CHECK(m.sex == t.portraitSex[static_cast<size_t>(m.portrait)]);
+		CHECK(m.sex == t.portraits[static_cast<size_t>(m.portrait)].sex);
 		CHECK(isName(m));
 		for (int other = 0; other < PARTY_SIZE; other++)
 			if (other != member)
@@ -206,7 +217,7 @@ TEST_CASE("party creation: the preset's sex is the portrait's, the names Rūta a
 	CHECK(c.choices[1].name == "Rūta");
 	CHECK(c.choices[3].name == "Eglė");
 	for (const CreationChoice& m : c.choices)
-		CHECK(m.sex == t.portraitSex[static_cast<size_t>(m.portrait)]);
+		CHECK(m.sex == t.portraits[static_cast<size_t>(m.portrait)].sex);
 	CHECK(c.choices[1].sex == Sex::Female);
 	CHECK(c.choices[2].sex == Sex::Male);
 }
@@ -274,9 +285,9 @@ TEST_CASE("party creation clicks: a card shows its character, the name's field e
 	CHECK(c.choices[2].sex == Sex::Male);
 	creationClick(t, c, {CreationPart::PortraitNext, 0}, rng);
 	CHECK(c.member == 0);
-	CHECK(c.choices[0].portrait == 5); // party_default.tsv gives Darius 4
-	CHECK(c.choices[0].sex == Sex::Female); // a woman's face: her sex and a woman's name
-	CHECK(c.choices[0].name != "Darius");
+	CHECK(c.choices[0].portrait == 10); // party_default.tsv gives Darius 9: the next Baltic face, a man's
+	CHECK(c.choices[0].sex == Sex::Male);
+	CHECK(c.choices[0].name != "Darius"); // a new name each step
 	creationClick(t, c, {CreationPart::Raise, 0}, rng); // no points left
 	CHECK_FALSE(c.refusal.empty());
 	creationClick(t, c, {CreationPart::Card, 1}, rng); // the next click clears it
@@ -285,7 +296,7 @@ TEST_CASE("party creation clicks: a card shows its character, the name's field e
 	CHECK(c.refusal == "2 skills picked: take one back first");
 	const std::optional<Party> party = creationClick(t, c, {CreationPart::Accept, -1}, rng);
 	REQUIRE(party.has_value());
-	CHECK(party->members[0].portrait == 5);
+	CHECK(party->members[0].portrait == 10);
 }
 
 namespace {
@@ -307,10 +318,19 @@ std::string namesText(int count, const std::string& extra) {
 
 } // namespace
 
-TEST_CASE("portraits.tsv and names.tsv: the shipped tables load, 8 portraits, names of both sexes") {
+TEST_CASE("portraits.tsv and names.tsv: the shipped tables load, 16 portraits, names of both sexes") {
 	const PartyTables t = shipped();
-	REQUIRE(t.portraitSex.size() == static_cast<size_t>(PORTRAITS));
-	CHECK(std::ranges::count(t.portraitSex, Sex::Female) == 4);
+	REQUIRE(t.portraits.size() == static_cast<size_t>(PORTRAITS));
+	CHECK(std::ranges::count(t.portraits, Sex::Female, &PortraitRow::sex) == 8);
+	// plan baltic-faces: 8 variety faces (no people), then 4 Baltic men and 4 Baltic women.
+	for (int i = 0; i < PORTRAITS; i++)
+		CHECK(t.portraits[static_cast<size_t>(i)].people == (i < 8 ? std::nullopt : std::optional(Homeland::Baltic)));
+	// The default party: Baltic faces for its Baltic members, a variety face for the Germanic Missionary.
+	for (const CreationChoice& m : t.defaultParty)
+		CHECK(
+			t.portraits[static_cast<size_t>(m.portrait)].people ==
+			(m.classId == "missionary" ? std::nullopt : std::optional(Homeland::Baltic))
+		);
 	for (const Sex sex : {Sex::Male, Sex::Female})
 		CHECK(std::ranges::count_if(t.names, [&](const NameRow& n) { return n.sex == sex; }) >= 20);
 	for (const NameRow& n : t.names)
@@ -359,13 +379,18 @@ TEST_CASE("table loader (plan portrait-sex-name): a bad sex, a too long name, in
 	CHECK(hasError(badHomeland, "'gaul' is not one of"));
 
 	MapErrors sexes("p.tsv");
-	std::string text = "portrait\tsex\n";
+	std::string text = "portrait\tsex\tpeople\n";
 	for (int i = 0; i < PORTRAITS; i++)
-		text += std::to_string(i) + (i % 2 == 1 ? "\tfemale\n" : "\tmale\n");
-	const std::vector<Sex> parsed = parsePortraits(text, sexes);
+		text += std::to_string(i) + (i % 2 == 1 ? "\tfemale" : "\tmale") + (i == 2 ? "\tslavic\n" : "\t\n");
+	const std::vector<PortraitRow> parsed = parsePortraits(text, sexes);
 	CHECK(sexes.all().empty());
 	CHECK(parsed.size() == static_cast<size_t>(PORTRAITS));
-	CHECK(parsed[1] == Sex::Female);
+	CHECK(parsed[1].sex == Sex::Female);
+	CHECK(parsed[2].people == Homeland::Slavic);
+	CHECK_FALSE(parsed[1].people.has_value());
+	MapErrors badPeople("p.tsv");
+	parsePortraits("portrait\tsex\tpeople\n0\tmale\tgaul\n", badPeople);
+	CHECK(hasError(badPeople, "'gaul' is not one of"));
 	MapErrors badPortrait("p.tsv");
 	parsePortraits(text + "3\tmale\n", badPortrait);
 	CHECK(hasError(badPortrait, "3 again"));

@@ -85,7 +85,9 @@ constexpr std::array<const char*, 11> CONDITION_NAMES = {
 constexpr int CONDITIONS = static_cast<int>(CONDITION_NAMES.size());
 
 constexpr int PROMOTION_TIERS = 3;
-constexpr int PORTRAITS = 8; // 4 men and 4 women, any member any one; the portrait sets the sex (portraits.tsv)
+// 0 to 7 the variety faces (4 men, 4 women), 8 to 15 the Baltic ones (plan baltic-faces); any member any one; the
+// portrait sets the sex (portraits.tsv)
+constexpr int PORTRAITS = 16;
 constexpr int STARTING_SKILLS = 2; // fixed by the class, and as many picked from its list
 
 // An attribute at creation: the class's base, and the range the bonus points may move it in.
@@ -227,6 +229,12 @@ struct NameRow {
 // A letter the name field types and the fonts draw: printable ASCII (a space too), ą č ę ė į š ų ū ž, upper or lower.
 [[nodiscard]] bool isNameLetter(unsigned long codePoint);
 
+// A portrait's row (portraits.tsv): its sex, the character's; its people (plan baltic-faces), none for a variety face.
+struct PortraitRow {
+	Sex sex = Sex::Male;
+	std::optional<Homeland> people;
+};
+
 struct PartyTables {
 	std::vector<ClassRow> classes;
 	std::vector<SkillRow> skills; // by Skill, from Skill::Sword (index 0 is Skill::None's empty row)
@@ -235,7 +243,7 @@ struct PartyTables {
 	std::vector<ConditionRow> conditions; // by Condition
 	std::vector<BonusStep> bonusSteps; // ascending, the first from 0
 	std::vector<CreationChoice> defaultParty;
-	std::vector<Sex> portraitSex; // by portrait, PORTRAITS of them (portraits.tsv)
+	std::vector<PortraitRow> portraits; // by portrait, PORTRAITS of them (portraits.tsv)
 	std::vector<NameRow> names; // names.tsv's order
 	std::vector<AwardRow> awards; // awards.tsv's order
 	std::vector<KnowledgeRow> knowledge; // knowledge.tsv's order
@@ -265,8 +273,12 @@ std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& erro
 std::vector<BonusStep> parseAttributeBonus(std::string_view text, MapErrors& errors);
 std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors);
 std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& errors);
-// The sex of each portrait, in portrait order (a row each, 0 to PORTRAITS-1).
-std::vector<Sex> parsePortraits(std::string_view text, MapErrors& errors);
+// Each portrait's sex and people (the optional column; empty: a variety face), in portrait order (a row each, 0 to
+// PORTRAITS-1).
+std::vector<PortraitRow> parsePortraits(std::string_view text, MapErrors& errors);
+// The portraits a character of `homeland` steps through (plan baltic-faces): its people's faces first, then the other
+// peoples' (in Homeland order), then the variety faces; each group in portrait order.
+[[nodiscard]] std::vector<int> portraitOrder(const PartyTables& tables, Homeland homeland);
 // The names; refused: a bad sex or homeland, more than NAME_LETTERS letters, malformed UTF-8, a letter the name field
 // cannot type, fewer than PARTY_SIZE + 1 names of a sex and homeland.
 std::vector<NameRow> parseNames(std::string_view text, MapErrors& errors);

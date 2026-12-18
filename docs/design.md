@@ -40,6 +40,25 @@ villages; towns and castles come later in the game. The world, its peoples, gods
 
 Clothing (the user, 2026-12-14): Baltic men wear white linen shirts (the Balts' name comes from "white", baltas).
 
+### Looks of the peoples
+
+A person's look comes from their people (plan [baltic-faces](plan/baltic-faces.feature.md); the user, 2026-12-17): the
+party's portraits, the paper doll's figures, the villagers' portraits and the walkers' 3D models are all built from
+the same MPFB bodies, so one place sets it for all four: `PEOPLES` in `tools/blender/models/doll_body.py` (a race mix
+and the face targets every face of that people starts from; a face's own targets add to them) and the colouring in
+`tools/portraits.py`'s FACES (`villagers.py`'s ROSTER for the villagers). A body that names no people is Baltic, the
+game's land: every villager is. `portraits.tsv` says each portrait's people; the creation screen offers a character's
+homeland's faces first.
+
+| People | Face | Colouring | Dress |
+|---|---|---|---|
+| Baltic | thin lips and a narrow mouth, a straight, fairly narrow nose, a marked brow, broad high cheekbones; heads from round and broad to long and narrow; a touch of the east (Finno-Ugric) in the mix | fair skin, flaxen to light brown hair (red rare), light eyes: blue, grey, green-grey | men white linen shirts with a woven red trim; women linen and wool dresses in undyed, madder, woad and moss colours |
+
+Slavic and Germanic rows come with plans [slavic-faces](plan/slavic-faces.feature.draft.opus.md) and
+[germanic-faces](plan/germanic-faces.feature.draft.opus.md). The variety faces (portraits 0 to 7, the first ones made)
+have no people: they keep MPFB's old even race mix, pinned, and stay for variety; the default party does not use them
+but for the Germanic Missionary until germanic-faces.
+
 ## First map
 
 The first playable is one outdoor region and one small indoor map, played as an introduction (a tutorial in all but
@@ -134,7 +153,7 @@ table (data). Making a character: the class gives base attributes and their min 
 spread over them; two starting skills fixed by the class, two picked from its list. The creation screen (plan
 party-create) comes before the game, preset with a default party: Fighter (Baltic), Herbalist, Missionary, Sorcerer.
 A new party has 200 gold (plan [knowledge-per-person](plan/solved/knowledge-per-person.feature.md): one tongue's price).
-There a character gets a portrait (any of the 8, which sets the sex and draws a name), a name, a class; Accept needs a
+There a character gets a portrait (any of the 16, its homeland's first, [Looks of the peoples](#looks-of-the-peoples); it sets the sex and draws a name), a name, a class; Accept needs a
 name and two picks, unspent bonus points are allowed (plan party-create's choice). A character starts with the item of each of its four
 skills (skills.tsv's `start_item`; plan skill-starting-items): a staff for the staff skill, a round shield for shield, ...,
 in the grid, never worn: the player puts them on (the user 2026-12-16). Nothing else: party_default.tsv's
@@ -366,10 +385,10 @@ bone text since plan [dark-character-screen](plan/solved/dark-character-screen.f
 MM6-8); the inventory grid granite setts, a cut stone a cell (marble was rare in the Baltic lands; granite paved the old
 town streets). Granite, dark wood and iron is the UI's main design (the user, 2026-12-13): buttons are granite blocks,
 the primary one red granite; panels framed in iron with rivets; the birch skin (birch bark, linen, Baltic woven ornament
-bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/solved/portraits.feature.md)): 8 faces of our own, 4 men and 4 women (`portraits.tsv`),
+bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/solved/portraits.feature.md)): 16 faces of our own, 8 men and 8 women (`portraits.tsv`): 8 Baltic and 8 variety faces ([Looks of the peoples](#looks-of-the-peoples)),
 tied to no class, any member any one (all four the same too); the portrait sets the sex, read-only on the creation
 screen (plan [portrait-sex-name](plan/solved/portrait-sex-name.bug.md)), rendered from the paper doll's figures (the user's word,
-2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/baltic-faces.feature.draft.opus.md), [slavic-faces](plan/slavic-faces.feature.draft.opus.md), [germanic-faces](plan/germanic-faces.feature.draft.opus.md)). Each has 7
+2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/baltic-faces.feature.md), [slavic-faces](plan/slavic-faces.feature.draft.opus.md), [germanic-faces](plan/germanic-faces.feature.draft.opus.md)). Each has 7
 expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is the worst condition's (weak, poisoned,
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
 health while the character is awake.

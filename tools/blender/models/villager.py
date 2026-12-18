@@ -57,7 +57,6 @@ import doll_body  # noqa: E402
 import paper_doll as pd  # noqa: E402
 import villagers  # noqa: E402
 from bl_ext.blender_org.mpfb.services.humanservice import HumanService  # noqa: E402
-from bl_ext.blender_org.mpfb.services.targetservice import TargetService  # noqa: E402
 
 HEIGHT = doll_body.HEIGHT
 MODELS = os.path.join(REPO, "media", "models", "villagers")
@@ -89,8 +88,7 @@ class WalkerBody(doll_body.Bodies):
 
     def __init__(self, macros):  # noqa: PLW0231 (the doll's reference is not built)
         h = HumanService.create_human(macro_detail_dict=doll_body.macro_dict(**macros))
-        for name, w in macros.get("targets", {}).items():
-            TargetService.load_target(h, os.path.join(doll_body.TARGETS, name + ".target.gz"), weight=w)
+        doll_body.load_targets(h, doll_body.face_targets(macros))  # its people's too (plan baltic-faces)
         height, lo = doll_body.body_height(h, doll_body.coords_of(h))
         k = HEIGHT / height
         h.data.transform(Matrix.Diagonal(V((k, k, k))).to_4x4() @ Matrix.Translation(V((0, 0, -lo))))
@@ -143,7 +141,7 @@ def init_parts(body):
     J["neck_top"] = body.joint("head")
 
 
-def skin_part(face, vid, src):
+def skin_part(face, vid, src, people):
     """The skin the clothes leave bare: the head and neck, the hands and the forearms below the sleeves."""
     W, J = pd.W, pd.J
     hands = [a + b for a, b in zip(W["handR"], W["handL"])]
@@ -159,7 +157,7 @@ def skin_part(face, vid, src):
         return False
     head = pd.Head(src)
     skin = doll_body.region(src, keep, 0, "skin", fill=False)
-    pd.paint_skin(skin, head, face)
+    pd.paint_skin(skin, head, face, people)
     skin.data.materials.append(pd.skin_material("skin_%s" % vid, face))
     return head, skin
 
@@ -600,7 +598,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     init_parts(body)
     rig = body.rig
     src = body.posed(body.ref_coords, "src")
-    head, skin = skin_part(face, vid, src)
+    head, skin = skin_part(face, vid, src, doll_body.people_of(v["macros"]))
     objs = [skin]
     pd.eye_objects(head, face, objs)
     pd.hair_parts(face, head, objs)

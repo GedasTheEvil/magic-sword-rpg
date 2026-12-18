@@ -1,12 +1,22 @@
-# The party's portraits (plan portrait-sex-name, design.md Party): each face's sex. A portrait sets its character's sex
-# (the creation screen's tile is read-only) and a step draws a name of that sex (names.tsv). tools/portraits.py's
-# LOOKS female flag must agree (its test checks). One row per portrait, 0 to 7.
-portrait	sex
-0	male
-1	female
-2	male
-3	female
-4	male
-5	female
-6	male
-7	female
+# The party's portraits (plans portrait-sex-name, baltic-faces; design.md Party, Looks of the peoples): each face's sex
+# and people. A portrait sets its character's sex (the creation screen's tile is read-only) and a step draws a name
+# of that sex (names.tsv). people: baltic, germanic or slavic (the creation screen offers a character's homeland's
+# faces first), empty for the 8 variety faces (0 to 7). tools/portraits.py's FACES and doll_body.py's MACROS follow
+# this order (its test checks). One row per portrait, 0 to 15.
+portrait	sex	people
+0	male	
+1	female	
+2	male	
+3	female	
+4	male	
+5	female	
+6	male	
+7	female	
+8	male	baltic
+9	male	baltic
+10	male	baltic
+11	male	baltic
+12	female	baltic
+13	female	baltic
+14	female	baltic
+15	female	baltic

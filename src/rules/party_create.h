@@ -32,7 +32,8 @@ struct PartyCreation {
 
 // --- Changes, each to the shown character (a card's portrait arrows: that card's) ---
 
-// The next (delta 1) or the one before (-1) of the PORTRAITS, wrapping round. The portrait sets the sex (portraits.tsv)
+// The next (delta 1) or the one before (-1) of the PORTRAITS in portraitOrder (the character's homeland's faces first;
+// plan baltic-faces), wrapping round. The portrait sets the sex (portraits.tsv)
 // and the name: a random one of that sex and the character's homeland (homelandOf; plan class-homelands) from
 // names.tsv, none that a member has now (plan portrait-sex-name). The draw is `rng`'s: seeded, the same names every
 // run.

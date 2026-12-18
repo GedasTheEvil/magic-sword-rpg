@@ -1,0 +1,2 @@
+# Baltic faces (plan baltic-faces): the creation screen with the default party, its Baltic members on Baltic faces.
+party create

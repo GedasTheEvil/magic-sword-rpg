@@ -1,7 +1,7 @@
 """The paper doll of the character's screen (plan inventory-screen, design.md Items "Pictures and the paper doll"):
 a figure per portrait (its MPFB body from doll_body.py, all in one pose; its hair, beard, headgear and clothes after
-tools/portraits.py's FACES), the worn items fitted on the envelope (the widest of the 8 bodies at each part), and the
-room behind, all rendered from one camera so every layer lines up on the doll's picture (DOLL_W x DOLL_H pixels,
+tools/portraits.py's FACES), the worn items fitted on the envelope (the widest of the 8 variety bodies at each part;
+plan baltic-faces: the later bodies' builds keep within them), and the room behind, all rendered from one camera so every layer lines up on the doll's picture (DOLL_W x DOLL_H pixels,
 ITEM_CELL_PIXELS a grid cell).
 
     CLI:  blender -b --python tools/blender/models/paper_doll.py -- --out DIR [--only room,figure_3,hand_3,sword]
@@ -50,11 +50,17 @@ CAM_DIST = 6.0
 
 
 def faces():
-    """tools/portraits.py's FACES (the 8 portraits' skin, hair, beard, headgear, clothes), read from its source."""
+    """tools/portraits.py's FACES (the 16 portraits' skin, hair, beard, headgear, clothes), read from its source, each
+    with its `female` from content/tables/portraits.tsv (as portraits.py adds it: a woman's tunic is a long dress)."""
     src = open(os.path.join(REPO, "tools", "portraits.py"), encoding="utf-8").read()
     for node in ast.parse(src).body:
         if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "FACES":
-            return eval(compile(ast.Expression(node.value), "portraits.py", "eval"), {"dict": dict})  # noqa: S307
+            out = eval(compile(ast.Expression(node.value), "portraits.py", "eval"), {"dict": dict})  # noqa: S307
+            with open(os.path.join(REPO, "content", "tables", "portraits.tsv"), encoding="utf-8") as f:
+                rows = [x.rstrip("\n").split("\t") for x in f if x.strip() and not x.startswith("#")][1:]
+            for row in rows:
+                out[int(row[0])]["female"] = row[1] == "female"
+            return out
     raise RuntimeError("FACES not found in tools/portraits.py")
 
 
@@ -596,10 +602,12 @@ def smoothstep(e0, e1, x):
 SKIN_GAMMA, SKIN_GAIN = 1.3, 0.85
 
 
-def paint_skin(ob, head, face):
-    """The vertex colour "paint" on the skin object (a region of head.src): the skin, the lips, the brows."""
+def paint_skin(ob, head, face, people=None):
+    """The vertex colour "paint" on the skin object (a region of head.src): the skin, the lips (as the body's
+    `people` paints them, doll_body.PEOPLES; none: the old soft paint), the brows."""
     skin = V(tuple(c ** SKIN_GAMMA * SKIN_GAIN for c in hexc(face["skin"])[:3]))
-    lip = V(tuple(c * f for c, f in zip(skin, (0.8, 0.52, 0.5))))
+    look = doll_body.PEOPLES[people].get("lips") if people else None
+    lip = V(tuple(c * f for c, f in zip(skin, look["tint"] if look else (0.8, 0.52, 0.5))))
     brow = V(hexc(face["hair"], 0.75)[:3])
     inv = head.frame.inverted()
     (er, rr), (el, rl) = BODY.eyes(head.src)
@@ -615,7 +623,7 @@ def paint_skin(ob, head, face):
         else None
     for v in ob.data.vertices:
         i = orig[v.index].value
-        c = skin.lerp(lip, min(1.0, lips[i] * 0.9))
+        c = skin.lerp(lip, look["strength"] * smoothstep(look["core"], 1.0, lips[i]) if look else min(1.0, lips[i] * 0.9))
         if stubble and stubble(i, v.co):
             c = c.lerp(hair, 0.32)
         if edge:  # the hair's roots under its edge
@@ -736,9 +744,10 @@ def hair_parts(face, head, objs):
         objs.append(old_parts(head, lambda p: (p.ellipsoid((0.0, 0.1, 1.64), (0.045, 0.04, 0.04)),
                                                p.ellipsoid((0.02, 0.1, 1.58), (0.03, 0.02, 0.06))),
                               "scarf_knot", scarf, 0.003, smooth=3))
-        objs.append(old_parts(head, lambda p: p.torus((0, 0.012, 1.722), 0.112, 0.006,
-                                                      rot=Matrix.Rotation(-0.42, 4, "X"), flat=1.12),
-                              "scarf_band", trim))
+        if face.get("scarf_band", True):
+            objs.append(old_parts(head, lambda p: p.torus((0, 0.012, 1.722), 0.112, 0.006,
+                                                          rot=Matrix.Rotation(-0.42, 4, "X"), flat=1.12),
+                                  "scarf_band", trim))
     if face.get("earrings"):
         p = Parts()
         for side in (-1, 1):
@@ -874,11 +883,12 @@ def clothes(face, n, src, objs):
     objs.append(remesh(sh, 0.004, 3))
 
 
-def skin_objects(face, n, src):
-    """The body's skin (MPFB's "body" group, its lips and brows painted) and its head."""
+def skin_objects(face, n, src, people=None):
+    """The body's skin (MPFB's "body" group, its lips and brows painted; `people`: doll_body.people_of) and its
+    head."""
     head = Head(src)
     skin = doll_body.region(src, W["body"], 0.5, "skin", fill=False)
-    paint_skin(skin, head, face)
+    paint_skin(skin, head, face, people)
     skin.data.materials.append(skin_material("skin_%s" % n, face))
     return head, skin
 
@@ -888,7 +898,7 @@ def figure(face, n, extra=None, macros=None):
     by YAW), its right fist alone, and its head's frame (turned too). `extra`: more MPFB targets (an expression);
     `macros`: a body of its own instead of portrait n's (a villager, villagers.py; n its id)."""
     src = BODY.body(n if macros is None else macros, "body_%s" % n, extra)
-    head, skin = skin_objects(face, n, src)
+    head, skin = skin_objects(face, n, src, doll_body.people_of(doll_body.MACROS[n] if macros is None else macros))
     objs = [skin]
     eye_objects(head, face, objs)
     hair_parts(face, head, objs)

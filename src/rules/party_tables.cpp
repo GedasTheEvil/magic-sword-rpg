@@ -474,31 +474,50 @@ bool isNameLetter(unsigned long codePoint) {
 	return std::ranges::contains(LETTER_CODE_POINTS, codePoint);
 }
 
-std::vector<Sex> parsePortraits(std::string_view text, MapErrors& errors) {
-	constexpr TsvColumn COLUMNS[] = {{"portrait", true}, {"sex", true}};
+std::vector<PortraitRow> parsePortraits(std::string_view text, MapErrors& errors) {
+	constexpr TsvColumn COLUMNS[] = {{"portrait", true}, {"sex", true}, {"people", false}};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
-	std::vector<std::optional<Sex>> found(PORTRAITS);
+	std::vector<std::optional<PortraitRow>> found(PORTRAITS);
 	for (const TsvRow& row : tsv.rows) {
 		if (!r.headerOk())
 			break;
 		r.select(row);
 		const int portrait = r.integer("portrait", 0, PORTRAITS - 1, 0);
 		const int sex = r.choice("sex", SEX_NAMES, -1);
+		const int people = r.choice("people", HOMELAND_NAMES, -1);
 		if (sex < 0 && r.rowOk())
 			r.error("sex", "none");
 		else if (r.rowOk() && found[static_cast<size_t>(portrait)].has_value())
 			r.error("portrait", std::to_string(portrait) + " again");
 		if (r.rowOk() && sex >= 0)
-			found[static_cast<size_t>(portrait)] = static_cast<Sex>(sex);
+			found[static_cast<size_t>(portrait)] = PortraitRow{
+				static_cast<Sex>(sex),
+				people >= 0 ? std::optional(static_cast<Homeland>(people)) : std::nullopt
+			};
 	}
-	std::vector<Sex> sexes;
+	std::vector<PortraitRow> rows;
 	for (size_t i = 0; i < found.size() && r.headerOk(); i++) {
 		if (!found[i].has_value() && errors.all().empty())
 			errors.addFile("no row for portrait " + std::to_string(i));
-		sexes.push_back(found[i].value_or(Sex::Male));
+		rows.push_back(found[i].value_or(PortraitRow{}));
 	}
-	return sexes;
+	return rows;
+}
+
+std::vector<int> portraitOrder(const PartyTables& tables, Homeland homeland) {
+	std::vector<int> order;
+	auto add = [&](auto wanted) {
+		for (size_t i = 0; i < tables.portraits.size(); i++)
+			if (wanted(tables.portraits[i].people))
+				order.push_back(static_cast<int>(i));
+	};
+	add([&](std::optional<Homeland> p) { return p == homeland; });
+	for (int h = 0; h < HOMELANDS; h++)
+		if (static_cast<Homeland>(h) != homeland)
+			add([&](std::optional<Homeland> p) { return p == static_cast<Homeland>(h); });
+	add([](std::optional<Homeland> p) { return !p.has_value(); });
+	return order;
 }
 
 std::vector<NameRow> parseNames(std::string_view text, MapErrors& errors) {
@@ -648,7 +667,7 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 		tables.bonusSteps = parseAttributeBonus(t, e);
 	});
 	load("party_default.tsv", [&](std::string_view t, MapErrors& e) { tables.defaultParty = parseDefaultParty(t, e); });
-	load("portraits.tsv", [&](std::string_view t, MapErrors& e) { tables.portraitSex = parsePortraits(t, e); });
+	load("portraits.tsv", [&](std::string_view t, MapErrors& e) { tables.portraits = parsePortraits(t, e); });
 	load("names.tsv", [&](std::string_view t, MapErrors& e) { tables.names = parseNames(t, e); });
 	load("awards.tsv", [&](std::string_view t, MapErrors& e) { tables.awards = parseAwards(t, e); });
 	load("knowledge.tsv", [&](std::string_view t, MapErrors& e) { tables.knowledge = parseKnowledge(t, e); });
@@ -657,7 +676,7 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	if (errors.size() != before)
 		return std::nullopt;
 	for (CreationChoice& choice : tables.defaultParty) // the sex is the portrait's
-		choice.sex = tables.portraitSex[static_cast<size_t>(choice.portrait)];
+		choice.sex = tables.portraits[static_cast<size_t>(choice.portrait)].sex;
 	MapErrors classErrors(dir + "/classes.tsv");
 	checkClasses(tables, classErrors);
 	keep(errors, classErrors);

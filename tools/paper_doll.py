@@ -34,7 +34,7 @@ import media_paths  # noqa: E402  (plan media-groups: files in group folders)
 
 DOLL = os.path.join(ROOT, "media", "textures", "doll")
 CELL = 64
-PORTRAITS = 8
+PORTRAITS = 16  # 0 to 7 the variety faces, 8 to 15 the Baltic ones (plan baltic-faces)
 # The full set the sheet shows, in the doll's draw order (src/rules/character_screen.cpp, dollLayers).
 FULL_SET = ["wool_cloak", "bow", "figure_4", "knights_plate", "leather_boots", "leather_belt", "amulet", "iron_helm",
             "round_shield", "sword", "hand_4"]

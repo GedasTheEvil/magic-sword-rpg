@@ -1,6 +1,6 @@
 # Germanic faces: portraits for Germanic characters
 
-Status: draft 2026-12-17, size M, needs first: [baltic-faces](baltic-faces.feature.draft.opus.md) (the peoples' look as data, the `people` column, the picker order).
+Status: draft 2026-12-17, size M, needs first: [baltic-faces](baltic-faces.feature.md) (the peoples' look as data, the `people` column, the picker order).
 
 ## Idea
 

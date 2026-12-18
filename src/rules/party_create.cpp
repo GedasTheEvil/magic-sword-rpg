@@ -30,13 +30,18 @@ std::vector<const ClassRow*> creationClasses(const PartyTables& tables) {
 
 void stepPortrait(const PartyTables& tables, PartyCreation& creation, int member, int delta, Rng& rng) {
 	CreationChoice& c = creation.choices[static_cast<size_t>(member)];
-	c.portrait = ((c.portrait + delta) % PORTRAITS + PORTRAITS) % PORTRAITS;
-	if (static_cast<size_t>(c.portrait) >= tables.portraitSex.size())
+	// Through the homeland's faces first, then the other peoples', then the variety faces (plan baltic-faces).
+	const Homeland homeland = homelandOf(tables, c);
+	const std::vector<int> order = portraitOrder(tables, homeland);
+	if (order.empty())
 		return;
-	c.sex = tables.portraitSex[static_cast<size_t>(c.portrait)];
+	const int n = static_cast<int>(order.size());
+	const auto at = std::ranges::find(order, c.portrait);
+	const int from = at == order.end() ? 0 : static_cast<int>(at - order.begin());
+	c.portrait = order[static_cast<size_t>(((from + delta) % n + n) % n)];
+	c.sex = tables.portraits[static_cast<size_t>(c.portrait)].sex;
 	// A name of the sex and homeland that no member has now (the member's own too: the name changes each step); all
 	// of theirs when every one is taken.
-	const Homeland homeland = homelandOf(tables, c);
 	std::vector<const NameRow*> free, all;
 	for (const NameRow& n : tables.names) {
 		if (n.sex != c.sex || n.homeland != homeland)

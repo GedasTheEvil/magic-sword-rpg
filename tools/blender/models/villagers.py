@@ -4,7 +4,9 @@ imports it too.
 
 Per id:
   macros  MPFB's macro sliders and head targets, as doll_body.MACROS's entries (age 0.5 is 25 years, 1.0 is 90; 0.1875
-          is 11). Every body is built at doll_body.HEIGHT; a walker's model is scaled to `height` at the end.
+          is 11). Every body is built at doll_body.HEIGHT; a walker's model is scaled to `height` at the end. No
+          people named: Baltic, doll_body.DEFAULT_PEOPLE (plan baltic-faces: its race mix and face targets under the
+          person's own), a Baltic village.
   face    the look, as tools/portraits.py's FACES entries (skin, eyes, hair and its style, beard, brows, clothes
           `cloth` and `trim`, the portrait's backdrop `bg`, female, headgear and its colour).
   height  the person's real height in metres (a walker's model).
