@@ -75,6 +75,11 @@ struct PartyHudFrame {
 // sun where it stands on `dayOfYear` at `minuteOfDay` (east left, high in summer, low in winter), the moon across the
 // sky from it. The rest screen's; between beginShapes and the next text.
 void drawSky(const ui::Rect& r, int dayOfYear, double minuteOfDay);
+// The minimap's colour of a tone (the map screen's too, plan map-screen).
+[[nodiscard]] ui::Color toneColour(MapTone tone);
+// The party's arrow at (x, y), `length` from its middle to its tip, turned to the camera's yaw, north up. Between
+// beginShapes and the next text.
+void drawPartyArrow(float x, float y, float length, float yawDeg);
 
 class PartyHud {
   public:

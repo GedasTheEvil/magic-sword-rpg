@@ -193,8 +193,9 @@ only, by one character (the selected one), no skill points; listed on that chara
 page. Tongues: Baltic 100 gold, Slavic 150, Germanic 200, Latin 300 (the user, 2026-12-17). A tongue gates talk (plan
 [languages](plan/languages.feature.draft.opus.md): the Order's people speak only Germanic, taught outside their towns;
 trade without a shared tongue still works at 30 % worse prices, whatever the merchant skill), letters gate books and spell books (sold only in Christian towns), rune lore the
-Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the world map (plan
-[cartography](plan/cartography.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters).
+Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the map screen (M: the area the party is in, only what it has seen, and the world map of the regions
+visited; plans [cartography](plan/cartography.feature.md), [map-screen](plan/map-screen.feature.md); without it "No one can read a map", the minimap and
+compass stay for everyone). Lore: [game-lore.md](game-lore.md#tongues-and-letters).
 A teacher is a person whose talk file has a `teaches ID` line: their dialog offers it under the greeting ("I can teach
 you Cartography for 500 gold.") and as a "Learn X" tile; the selected character takes it, the price from the purse, once (a second time
 for them: refused, the message line says why, as it does for too little gold). Prices: 100 to 500 gold to start
@@ -369,7 +370,7 @@ or a villager's, a door's (where it leads), a plant's or a decor's name; nothing
 Keys (plan first-person-movement; changed by plan [key-rebind](plan/solved/key-rebind.feature.md), the user
 2026-12-14): W S or up and down walk, left and right turn, A D strafe, Shift runs, X jumps, Page Up and Page Down look,
 End looks ahead, Tab switches the camera mode, Z casts the quick spell, C opens the spellbook, Space (or F) uses a door, talks to a walker or takes an item (plan map-links; in the fixed mode a
-click on the view too), Q attacks, Enter switches the turn mode ([Combat](#combat)); F does what Space does (plans village-npcs,
+click on the view too), Q attacks, M opens the map screen (with cartography; plans [map-screen](plan/map-screen.feature.md), [cartography](plan/cartography.feature.md)), Enter switches the turn mode ([Combat](#combat)); F does what Space does (plans village-npcs,
 village-walkers: "F at the door"), B lets a character's turn pass in the turn mode, E is free. Walking 4 m
 a second, running 7; a jump takes off at most at walking speed, so the longest is 3 m (The body).
 

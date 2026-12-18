@@ -8,6 +8,7 @@
 
 #include "fight.h"
 #include "link_screens.h"
+#include "map_view.h"
 #include "main_menu_view.h"
 #include "monster_info_view.h"
 #include "options.h"
@@ -136,6 +137,7 @@ class Exploration {
 	};
 	std::optional<Aim> aim_;
 	SpellbookScreen spellbook_;
+	MapScreen map_; // plans map-screen, cartography
 	MainMenuScreen menu_; // plan main-menu: over the paused game
 	ScreenStack screens_;
 	ScreenContext context_; // this frame's, for the events

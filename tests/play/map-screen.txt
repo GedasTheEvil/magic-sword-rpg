@@ -1,0 +1,5 @@
+# Plan map-screen: at the village's south entrance, the party reads maps (cartography); the bat cave is at the hill fort's west foot.
+map pagirys
+at 230 316
+face 0
+know cartography

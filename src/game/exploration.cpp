@@ -25,8 +25,10 @@
 #include <limits>
 #include <numbers>
 #include <print>
+#include <type_traits>
 #include <string_view>
 #include <utility>
+#include <variant>
 
 namespace {
 
@@ -46,6 +48,15 @@ void EnterFight(
 ) {
 	const std::string& mapDir = game.mapDir;
 	game.forage.enter(mapName(mapDir), ForageSpotsOf(world, tables));
+	std::visit(
+		[&](const auto& w) { // plan map-screen: its explored grid, kept from an earlier visit
+			if constexpr (std::is_same_v<std::decay_t<decltype(w)>, Outdoors>)
+				game.maps.enter(mapName(mapDir), w.region);
+			else
+				game.maps.enter(mapName(mapDir), w.map);
+		},
+		world
+	);
 	static const std::vector<Obstacle> NO_DECOR;
 	const auto* outdoors = std::get_if<Outdoors>(&world);
 	const auto* indoors = std::get_if<Indoors>(&world);
@@ -71,13 +82,15 @@ Exploration::Exploration(const Parts& parts)
 		  [this](int wanted) { select(wanted); },
 		  [this](const SpellRow& spell) { pickSpell(spell); }
 	  ),
-	  menu_(parts.window, parts.settings) {
+	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings) {
 	// The screens over the game, the topmost first: the main menu (plan main-menu); a building's screen, a talk or the
-	// travel prompt; the rest screen; the character's screen (plan inventory-screen); the spellbook.
+	// travel prompt; the rest screen; the map screen (plan map-screen); the character's screen (plan inventory-screen);
+	// the spellbook.
 	p_.links.setSelect([this](int wanted) { select(wanted); }); // who trades (plan village-shops)
 	screens_.add(menu_);
 	screens_.add(p_.links);
 	screens_.add(p_.rest);
+	screens_.add(map_);
 	screens_.add(character_);
 	screens_.add(spellbook_);
 	character_.open(p_.options.character);
@@ -496,6 +509,8 @@ bool Exploration::handle(const SDL_Event& event) {
 		quickSpell(); // plan magic-normal-spells
 	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_R)
 		p_.rest.open(); // plan calendar
+	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_M)
+		map_.open(); // plans map-screen, cartography: or the refusal
 	else if (exploring && (key == SDL_SCANCODE_SPACE || key == SDL_SCANCODE_F))
 		use(); // F talks too (plans village-npcs, village-walkers)
 	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_Q)
@@ -743,6 +758,7 @@ void Exploration::updateWorld(float seconds, int now) {
 	const float world = still ? 0.f : turnSeconds(seconds);
 	if (!still && g.downFor < 0.f)
 		moveParty(Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
+	g.maps.see(mapName(g.mapDir), g.cam.body.x, g.cam.body.z, g.cam.yawDeg); // plan map-screen
 	if (world > 0.f) { // a screen holds the world and the clock (plan time-of-day), a turn's wait too (plan turn-mode)
 		g.time.pass(world);
 		const Ground& base = in != nullptr ? static_cast<const Ground&>(*in->ground) : *out->ground;

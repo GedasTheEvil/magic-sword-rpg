@@ -169,7 +169,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `selected` | the selected character, 1 to 4 (0: none) |
 | `character` | whose screen is open, 1 to 4 (0: none) |
 | `spellbook` | 1 while the spellbook is open |
-| `screen` | text: what shows: `title` (the main menu before the game, plan main-menu), `create`, `game`, `menu` (the main menu over the game), `character`, `spellbook`, `building`, `talk` (a walker's talk box), `travel`, `rest` (plan calendar), `monster` (the monster info box, held: plan monster-info), `look` (the name of a door, plant or decor, held: plan classic-mouse-mode) |
+| `screen` | text: what shows: `title` (the main menu before the game, plan main-menu), `create`, `game`, `menu` (the main menu over the game), `character`, `spellbook`, `building`, `talk` (a walker's talk box), `travel`, `rest` (plan calendar), `map` and `worldmap` (the map screen's pages, plans map-screen, cartography), `monster` (the monster info box, held: plan monster-info), `look` (the name of a door, plant or decor, held: plan classic-mouse-mode) |
 | `map` | text: the map the party is on (its folder's name) |
 | `hp` | character N's health |
 | `mana` | character N's mana |

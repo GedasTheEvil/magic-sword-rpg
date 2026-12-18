@@ -1,0 +1,25 @@
+# map-screen: M refused without cartography is a unit test (map_screen_test); with it the area page shows only the
+# start's surroundings, then the walked path too; the World map button turns to the world page (Pagirys, the mark).
+map pagirys
+at 230 316
+face 0
+know cartography
+wait 2
+key M
+wait 2
+expect screen == map
+shot start
+key M
+wait 1
+expect screen == game
+walk forward 8
+key M
+wait 2
+shot walked
+click 70 56.5
+wait 2
+expect screen == worldmap
+shot world
+key Escape
+wait 1
+expect screen == game

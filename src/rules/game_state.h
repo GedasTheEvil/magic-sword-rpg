@@ -9,6 +9,7 @@
 #include "fight_state.h"
 #include "forage.h"
 #include "portrait.h"
+#include "../world/explored.h"
 #include "../world/game_time.h"
 #include "../world/movement.h"
 #include "../world/weather.h"
@@ -37,6 +38,7 @@ struct GameState {
 	bool waking = false; // the trip to the village after it
 	FightState fight; // the monsters of the map, the kills remembered per map, the missiles, the recoveries
 	ForageState forage; // the map's forage spots, the ones picked per map (plan foraging)
+	MapMemory maps; // what the party has seen of each map, the regions visited (plans map-screen, cartography)
 };
 
 #endif

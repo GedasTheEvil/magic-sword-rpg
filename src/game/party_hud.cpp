@@ -271,7 +271,7 @@ void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
 	std::vector<Color> colours;
 	colours.reserve(view.tones.size());
 	for (MapTone t : view.tones)
-		colours.push_back(TONE_COLOURS[static_cast<size_t>(t)]);
+		colours.push_back(toneColour(t));
 	ui::cellGrid(r, area.cells, area.cells, colours, 1.f);
 	// The dots inside the square, a dot's size in from its edges.
 	const float dot = r.w * 0.03f;
@@ -290,20 +290,29 @@ void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
 	ui::diamonds(inside(view.peaceful), dot * 1.2f, PEACEFUL_DOT, 1.f);
 	ui::diamonds(inside(view.monsters), dot * 1.2f, MONSTER_DOT, 1.f);
 	// The party: an arrow turned to its heading, north up.
-	const float px = r.x + area.u(frame.game->cam.body.x) * r.w, py = r.y + area.v(frame.game->cam.body.z) * r.h;
-	const float a = ui::headingOf(frame.game->cam.yawDeg) * std::numbers::pi_v<float> / 180.f;
+	drawPartyArrow(
+		r.x + area.u(frame.game->cam.body.x) * r.w,
+		r.y + area.v(frame.game->cam.body.z) * r.h,
+		r.w * 0.07f,
+		frame.game->cam.yawDeg
+	);
+	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
+}
+
+ui::Color toneColour(MapTone tone) { return TONE_COLOURS[static_cast<size_t>(tone)]; }
+
+void drawPartyArrow(float x, float y, float length, float yawDeg) {
+	const float a = ui::headingOf(yawDeg) * std::numbers::pi_v<float> / 180.f;
 	const float fx = std::sin(a), fy = std::cos(a); // forward on the map: north up, east right
-	const float len = r.w * 0.07f;
 	auto pt = [&](float along, float across) {
-		return ui::Point{px + fx * along + fy * across, py + fy * along - fx * across};
+		return ui::Point{x + fx * along + fy * across, y + fy * along - fx * across};
 	};
-	const ui::Point tip = pt(len, 0.f), left = pt(-len * 0.7f, -len * 0.65f), right = pt(-len * 0.7f, len * 0.65f);
-	const ui::Point notch = pt(-len * 0.3f, 0.f);
+	const ui::Point tip = pt(length, 0.f), left = pt(-length * 0.7f, -length * 0.65f);
+	const ui::Point right = pt(-length * 0.7f, length * 0.65f), notch = pt(-length * 0.3f, 0.f);
 	ui::triangle(tip.x, tip.y, left.x, left.y, notch.x, notch.y, ui::ORNAMENT_WHITE, 1.f);
 	ui::triangle(tip.x, tip.y, notch.x, notch.y, right.x, right.y, ui::ORNAMENT_WHITE, 1.f);
 	ui::line(tip.x, tip.y, left.x, left.y, ui::BARK_MARK, 1.f, 1.f);
 	ui::line(tip.x, tip.y, right.x, right.y, ui::BARK_MARK, 1.f, 1.f);
-	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
 }
 
 void drawSky(const Rect& r, int dayOfYear, double minuteOfDay) {

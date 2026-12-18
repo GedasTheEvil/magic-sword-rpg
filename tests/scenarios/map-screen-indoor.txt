@@ -1,0 +1,8 @@
+# map-screen: in the bat cave the map screen shows its own map, only the mouth seen.
+map bat-cave
+know cartography
+wait 2
+key M
+wait 2
+expect screen == map
+shot cave
