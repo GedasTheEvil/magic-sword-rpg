@@ -16,8 +16,9 @@
 # in); the elder's porch floor and the tavern's benches are a step high; the altar's box is too high to jump onto
 # its fire; the pier runs 8 m out of its front, its origin on the shore, its deck a step up; the gate's towers and its
 # open leaves block, the way between them is free.
-# The village props (plan village-props, same script): the windmill blocks with its trestle up to the body and its
-# ladder and tail pole behind (its sails stay above the party); the stable with the house, the hay rack and the
+# The village props (plan village-props, same script): the windmill (the Baltic smock mill) blocks with its stone
+# base, too high to jump onto (its sails stay above the party); the post mill of Slavic or Germanic villages
+# (windmill_post, placed nowhere yet) with its trestle up to the body and its ladder and tail pole behind; the stable with the house, the hay rack and the
 # hitching rail; the flower beds with a box low enough to jump over; the carts with their bed and wheels, the shafts
 # low in front (+Z); the barrels with the box round their model.
 id	name	model	texture	fire	fire_at	box
@@ -45,7 +46,8 @@ pier	Pier	pier				1.7 8.1 0.35 0 3.95
 palisade	Palisade	palisade				6 0.45 3 0 -0.07
 palisade_gate	Gate	palisade_gate				2.8 2.8 4 -3 0; 2.8 2.8 4 3 0; 0.12 1.75 3 -1.7 -0.93; 0.12 1.75 3 1.7 -0.93
 haystack	Haystack	haystack				
-windmill	Windmill	windmill				4.8 4.8 3.7; 1.0 4.2 3.7 0 -4.3
+windmill	Windmill	windmill				6.9 6.9 4
+windmill_post	Windmill	windmill_post				4.8 4.8 3.7; 1.0 4.2 3.7 0 -4.3
 stable	Stable	stable				10.5 5.0 2.6; 1.9 0.75 1.6 -2.6 2.71; 3.2 0.3 1.1 3.2 4.38
 flower_bed	Flower bed	flower_bed				1.7 1.7 0.6
 flower_bed_long	Flower bed	flower_bed_long				2.5 0.9 0.6

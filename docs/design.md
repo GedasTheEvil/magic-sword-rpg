@@ -59,6 +59,13 @@ Slavic and Germanic rows come with plans [slavic-faces](plan/slavic-faces.featur
 have no people: they keep MPFB's old even race mix, pinned, and stay for variety; the default party does not use them
 but for the Germanic Missionary until germanic-faces.
 
+### Buildings of the peoples
+
+Villages build as their people do (the user, 2026-12-18, play-test of plan village-props). Mills: a Baltic village's
+is a smock mill as in Lithuania (a tapered octagonal tower clad in shingles on a fieldstone base, a cap that turns the
+four lattice sails to the wind; decor `windmill`); the post mill (a plank body turning on one post over a trestle;
+decor `windmill_post`) belongs to Slavic or Germanic villages, placed when the first of those is made.
+
 ## First map
 
 The first playable is one outdoor region and one small indoor map, played as an introduction (a tutorial in all but

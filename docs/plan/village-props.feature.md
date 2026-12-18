@@ -13,7 +13,7 @@ as it needs the animals first.
 
 * Models in `tools/blender/models/village.py` (Blender 5, [modeling.md](../modeling.md)), same log-and-thatch look as
   the other buildings, real metres:
-  * `windmill`: a Baltic post mill (stulpinis malūnas): a wooden body on a post over a trestle, four lattice sails,
+  * `windmill`: a Baltic post mill (stulpinis malūnas; round 1: not Baltic, a smock mill instead, the post mill kept as `windmill_post`): a wooden body on a post over a trestle, four lattice sails,
     a tail pole and a ladder to the door. Goes to `media/models/decor/buildings/`.
   * `stable`: a long low log building with a thatched roof, wide double doors, a hay rack and a hitching rail in
     front. Goes to `media/models/decor/buildings/`.
@@ -42,9 +42,9 @@ Open points (implementer's choice, warn when reporting):
 
 ## Done
 
-* Models in `village.py`: `windmill` (sails still, in an X; turning them: draft [windmill-sails](windmill-sails.feature.draft.opus.md)),
-  `stable`, `flower_bed` (round, stones), `flower_bed_long` (wattle), `cart`, `cart_hay`, `barrel`, `barrel_stack`.
-* Boxes: the mill's trestle and its ladder and tail; the stable, its rack and rail; the flower beds 0.6 m (jumped
+* Models in `village.py`: `windmill`, a Lithuanian smock mill (sails still, in an X; turning them: draft [windmill-sails](windmill-sails.feature.draft.opus.md)),
+  `windmill_post` (the post mill, placed nowhere: Slavic or Germanic villages', design.md Buildings of the peoples), `stable`, `flower_bed` (round, stones), `flower_bed_long` (wattle), `cart`, `cart_hay`, `barrel`, `barrel_stack`.
+* Boxes: the mill's stone base (the post mill's trestle, ladder and tail); the stable, its rack and rail; the flower beds 0.6 m (jumped
   over, not walked through); the carts' bed and wheels, their shafts low; the barrels the box round their model.
 * Placed: the mill on the rise north of the barns (186 194), the stable by the south lane where the party comes in
   (the village has no gate), flower beds at the elder's porch and four house fronts, barrels by the tavern door,
@@ -52,8 +52,14 @@ Open points (implementer's choice, warn when reporting):
 
 ## Play-test
 
-* `bin/game --play tests/play/village-props.txt`: start at Laumkiemis's north-west edge facing the windmill.
-* The windmill stands on its post on the rise north of the barns, sails visible from the village; the party can't walk through its trestle.
+* `bin/game --play tests/play/village-props.txt`: start on the road north-west of Laumkiemis facing the windmill (the village behind you).
+* The windmill, a shingled octagonal tower on a fieldstone base, stands on the rise north of the barns, sails visible from the village; solid.
 * The stable stands by the south lane (where the game starts) with its double doors, hay rack and rail; solid.
 * Flower beds in front of the elder's porch and the houses; look (right-click) shows "Flower bed"; jump to cross one.
 * Barrels stand by the tavern door, clear of it; carts by the barn and the granary, a hay cart by the west road; all solid.
+
+## Play-test feedback
+
+### Round 1 (2026-12-18)
+
+- [x] The post mill looks nice but is not Baltic: keep it for Slavic or Germanic villages; Laumkiemis gets a Lithuanian smock mill (the user's reference: a tapered octagonal tower clad in shingles on a fieldstone base, a turning cap, four lattice sails)

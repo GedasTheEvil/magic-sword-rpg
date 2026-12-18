@@ -49,8 +49,13 @@ What each is, its box in decor.tsv (game frame: X across, Z out of the front, me
 
 The village props (plan village-props):
 
-* windmill: a post mill (stulpinis malunas): a plank body 3.4 x 4 m on a thick post over a trestle (two crossed sill
-  beams on stones, four quarter bars), its floor 3.9 m up, a shingled gable roof (ridge front to back), four lattice
+* windmill: the Baltic mill, a smock mill as in Lithuania (design.md, Buildings of the peoples): an octagonal
+  fieldstone base 7.4 m across and 1.9 m high, its door at the back; on it a tapered octagonal tower clad in shingles
+  (3.3 m to the corners at the foot, 1.9 m at the top, 9.6 m up), small windows; a curb and a boat-shaped shingled
+  cap, four lattice sails in an X on the front (+z in the game), the hub 10.4 m up. Box: the base, high enough not
+  to be jumped onto.
+* windmill_post: the post mill (stulpinis malunas) of Slavic or Germanic villages: a plank body 3.4 x 4 m on a thick
+  post over a trestle (two crossed sill beams on stones, four quarter bars), its floor 3.9 m up, a shingled gable roof (ridge front to back), four lattice
   sails in an X on the front (+z in the game: the breast), their hub 7.4 m up, the tips 11.8 m; at the back the door,
   a landing, the ladder down and the tail pole. Boxes: the trestle up to the body, the ladder and the tail.
 * stable: a long low log house 10 x 4.5 m, 2.6 m to the eaves, thatched, a wide double door, a hay rack against the front wall left of
@@ -94,7 +99,7 @@ from trees import colour_ramp, fresh, lumpy, multiply, noise_ramp, normal_z, rev
 
 COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
-          "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "stable", "flower_bed",
+          "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512}  # default 1024
@@ -128,6 +133,12 @@ COL = {
     "ember_glow": (0.55, 0.16, 0.04),
     "water": (0.03, 0.05, 0.06),
     "soil": (0.10, 0.07, 0.045),
+    "shingle_old": (0.17, 0.13, 0.10),
+    "shingle_brown": (0.27, 0.22, 0.17),
+    "stone_grey": (0.30, 0.29, 0.27),
+    "stone_pale": (0.45, 0.42, 0.38),
+    "stone_red": (0.42, 0.20, 0.13),
+    "stone_ochre": (0.50, 0.32, 0.17),
     "leaf": (0.10, 0.22, 0.06),
     "rue": (0.14, 0.21, 0.13),
     "marigold": (0.85, 0.36, 0.03),
@@ -226,6 +237,56 @@ def straw_material(name, col):
     return mat
 
 
+def fieldstone_material():
+    """Fieldstones in mortar: Voronoi cells of grey, reddish and ochre granite, pale mortar between them."""
+    mat, nt = fresh("village_fieldstone")
+    new, link = nt.nodes.new, nt.links.new
+    coord = new("ShaderNodeTexCoord")
+    cells = new("ShaderNodeTexVoronoi")
+    cells.inputs["Scale"].default_value = 2.4
+    cells.inputs["Randomness"].default_value = 0.9
+    link(coord.outputs["Object"], cells.inputs["Vector"])
+    edge = new("ShaderNodeTexVoronoi")
+    edge.feature = "DISTANCE_TO_EDGE"
+    edge.inputs["Scale"].default_value = 2.4
+    edge.inputs["Randomness"].default_value = 0.9
+    link(coord.outputs["Object"], edge.inputs["Vector"])
+    sep = new("ShaderNodeSeparateColor")
+    link(cells.outputs["Color"], sep.inputs[0])
+    stone = colour_ramp(nt, sep.outputs[0], [(0.0, COL["stone_grey"]), (0.35, COL["stone_pale"]), (0.6, COL["stone_red"]),
+                                             (0.85, COL["stone_ochre"]), (1.0, COL["stone_grey"])])
+    mortar = colour_ramp(nt, edge.outputs["Distance"], [(0.0, (0.25,) * 3), (0.06, (1.0,) * 3)])
+    grain = noise_ramp(nt, coord, 14.0, 4.0, (0.3, 0.8), (0.7, 1.1))
+    out = multiply(nt, stone, [mortar, grain.outputs["Color"]])
+    link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
+def shingle_wall_material():
+    """Shingles on a wall in rows along its "pattern" uv (u across the face, v up it, metres): the smock mill's tower."""
+    mat, nt = fresh("village_shingle_wall")
+    new, link = nt.nodes.new, nt.links.new
+    uv = new("ShaderNodeUVMap")
+    uv.uv_map = "pattern"
+    brick = new("ShaderNodeTexBrick")
+    brick.offset = 0.5
+    brick.inputs["Scale"].default_value = 1.0
+    brick.inputs["Mortar Size"].default_value = 0.01
+    brick.inputs["Brick Width"].default_value = 0.14
+    brick.inputs["Row Height"].default_value = 0.16
+    brick.inputs["Bias"].default_value = 0.0
+    brick.inputs["Color1"].default_value = (*COL["shingle_old"], 1)
+    brick.inputs["Color2"].default_value = (*COL["shingle_brown"], 1)
+    brick.inputs["Mortar"].default_value = (*COL["shingle_dark"], 1)
+    link(uv.outputs["UV"], brick.inputs["Vector"])
+    coord = new("ShaderNodeTexCoord")
+    grain = noise_ramp(nt, coord, 3.0, 5.0, (0.35, 0.72), (0.65, 1.1), stretch=(6, 6, 2), rough=0.6)
+    stain = noise_ramp(nt, coord, 0.5, 3.0, (0.35, 0.8), (0.7, 1.05))
+    out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"]])
+    link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
 def flat_material(name, col, speckle=0.15, glow=None):
     """One colour with a faint noise; `glow`: a second colour in patches (the embers)."""
     mat, nt = fresh("village_" + name)
@@ -257,6 +318,8 @@ def materials():
         "ember": flat_material("ember", "ember", glow="ember_glow"),
         "water": flat_material("water", "water", 0.2),
         "soil": flat_material("soil", "soil", 0.3),
+        "fieldstone": fieldstone_material(),
+        "shingle_wall": shingle_wall_material(),
         "leaf": flat_material("leaf", "leaf", 0.3),
         "rue": flat_material("rue", "rue", 0.25),
         "marigold": flat_material("marigold", "marigold", 0.15),
@@ -858,7 +921,103 @@ def build_haystack(b, M):
 # ---------------------------------------------------------------- the village props (plan village-props)
 
 
+def sails(b, M, c, R, r0, wide, bars=3):
+    """Four lattice sails in an X in the plane y = c.y round the hub c: a stock R long each, the lattice from r0 out
+    on its anticlockwise side, `wide` across, `bars` long bars and sail bars every ~0.42 m."""
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        u, w = V((math.cos(a), 0, math.sin(a))), V((-math.sin(a), 0, math.cos(a)))
+        b.add(slab(c + u * (R / 2 - 0.1), u * (R / 2 + 0.1), V((0, 0.08, 0)), w * 0.08), M["wood_x"], "root", "stock")
+        for i in range(1, bars + 1):
+            b.add(slab(c + u * ((r0 + R) / 2) + w * (wide * i / bars), u * ((R - r0) / 2), V((0, 0.03, 0)), w * 0.03), M["wood_x"], "root",
+                  "sail")
+        n = int((R - r0) / 0.42) + 1
+        for i in range(n):
+            t = r0 + i * (R - r0) / (n - 1)
+            b.add(slab(c + u * t + w * (wide / 2) + V((0, 0.04, 0)), w * (wide / 2 + 0.03), V((0, 0.025, 0)), u * 0.025), M["wood_x"], "root",
+                  "sail")
+
+
+def octagon(rings):
+    """A closed octagonal frustum through rings [(circumradius, z)] (from the bottom up), its flat faces facing +-x and
+    +-y; the side faces' uvs in metres (u across the face, v up its slope), so a "pattern" material lies flat on it."""
+    verts, faces, fuv = [], [], []
+    angles = [math.radians(22.5 + 45 * k) for k in range(8)]
+    for r, z in rings:
+        verts.extend(V((r * math.cos(a), r * math.sin(a), z)) for a in angles)
+    v0 = 0.0
+    for i in range(len(rings) - 1):
+        (ra, za), (rb, zb) = rings[i], rings[i + 1]
+        wa, wb = 2 * ra * math.sin(math.radians(22.5)), 2 * rb * math.sin(math.radians(22.5))
+        slope = math.hypot((ra - rb) * math.cos(math.radians(22.5)), zb - za)
+        for k in range(8):
+            k2 = (k + 1) % 8
+            f = [i * 8 + k, i * 8 + k2, (i + 1) * 8 + k2, (i + 1) * 8 + k]
+            uvs = [(wa / 2, v0), (-wa / 2, v0), (-wb / 2, v0 + slope), (wb / 2, v0 + slope)]
+            mid = (angles[k] + angles[k2]) / 2
+            _face(faces, fuv, verts, f, uvs, V((math.cos(mid), math.sin(mid), 0)))
+        v0 += slope
+    last = (len(rings) - 1) * 8
+    for base, up in ((0, -1), (last, 1)):
+        _face(faces, fuv, verts, [base + k for k in range(8)], [(math.cos(a), math.sin(a)) for a in angles], V((0, 0, up)))
+    return verts, faces, fuv
+
+
+def octagon_face(rings, k, z, out=0.0):
+    """On the flat face k (0: +x, then anticlockwise) of the frustum `rings` at height z: (the point `out` metres
+    outside it, its outward normal, its horizontal along-axis)."""
+    for (ra, za), (rb, zb) in zip(rings, rings[1:]):
+        if za <= z <= zb:
+            break
+    ap = lambda r: r * math.cos(math.radians(22.5))  # noqa: E731
+    t = (z - za) / (zb - za)
+    a = math.radians(45 * k)
+    radial = V((math.cos(a), math.sin(a), 0))
+    n = (radial * (zb - za) + V((0, 0, ap(ra) - ap(rb)))).normalized()
+    p = radial * (ap(ra) + (ap(rb) - ap(ra)) * t) + V((0, 0, z))
+    return p + n * out, n, V((-math.sin(a), math.cos(a), 0))
+
+
 def build_windmill(b, M):
+    zb, zt = 1.9, 9.6
+    base = [(3.7, -SINK), (3.7, zb - 0.1), (3.55, zb)]
+    tower = [(3.55, zb - 0.02), (3.3, zb + 0.45), (1.9, zt)]
+    b.add(octagon(base), M["fieldstone"], "root", "base")
+    b.add(octagon(tower), M["shingle_wall"], "root", "tower")
+    # The base's door at the back (+y), plank leaves in a board frame; a flat stone step before it.
+    ap = 3.7 * math.cos(math.radians(22.5))
+    b.add(box((0, ap + 0.03, 0.9), (1.0, 0.06, 1.8)), M["planks_x"], "root", "door")
+    for x in (-0.57, 0.57):
+        b.add(box((x, ap + 0.05, 0.95), (0.14, 0.08, 1.95)), M["wood_z"], "root", "frame")
+    b.add(box((0, ap + 0.05, 1.9), (1.28, 0.1, 0.14)), M["wood_x"], "root", "frame")
+    stone(b, M, (0, ap + 0.55, 0.0), (0.7, 0.4, 0.12), 320, amp=0.06)
+    # Small windows up the tower, a dark pane in a pale frame laid on the sloping face.
+    for k, z in ((0, 3.6), (2, 5.2), (4, 4.0), (6, 6.4), (1, 7.4), (5, 7.0), (3, 8.4)):
+        p, n, along = octagon_face(tower, k, z, 0.02)
+        up = n.cross(along).normalized()
+        b.add(slab(p, along * 0.17, up * 0.22, n * 0.02), M["pane"], "root", "pane")
+        for s in (-1, 1):
+            b.add(slab(p + along * (s * 0.2) + n * 0.01, along * 0.035, up * 0.26, n * 0.03), M["trim"], "root", "frame")
+            b.add(slab(p + up * (s * 0.25) + n * 0.01, along * 0.24, up * 0.035, n * 0.03), M["trim"], "root", "frame")
+    # The curb on the tower's top, the cap on it: a plank body and a shingled gable roof, its ridge front to back.
+    b.add(octagon([(2.05, zt - 0.05), (2.05, zt + 0.22)]), M["wood_z"], "root", "curb")
+    cw, cl, zc = 3.8, 4.2, zt + 0.22
+    b.add(box((0, 0, zc + 0.2), (cw, cl, 0.4)), M["planks_x"], "root", "cap")
+    pitch = math.radians(36)
+    gable_roof(b, M, cl + 0.5, cw / 2, zc + 0.4, pitch, "shingle", 0.25, 0.25, heads=False, mat_axis="y", place=lambda g: turn_z(g, 90))
+    rise = cw / 2 * math.tan(pitch)
+    for y in (-cl / 2, cl / 2):
+        b.add(extrude([(-cw / 2, 0.0), (cw / 2, 0.0), (0.0, rise)], (0, y, zc + 0.4), (1, 0, 0), (0, 0, 1), 0.08), M["planks_x"], "root",
+              "gable")
+    # The windshaft out of the cap's front, the hub, the sails.
+    hub = V((0, -cl / 2 - 0.55, zc + 0.8))
+    b.add(log((0, -cl / 2 + 0.8, hub.z + 0.1), tuple(hub), 0.18, n=10), M["wood_y"], "root", "shaft")
+    b.add(tube([(hub + V((0, 0.15, 0)), 0.3, 0.3), (hub + V((0, -0.25, 0)), 0.25, 0.25)], sub=1, n=10, ref=V((0, 0, 1))), M["wood_y"],
+          "root", "hub")
+    sails(b, M, hub + V((0, -0.12, 0)), 7.8, 1.4, 1.8, bars=4)
+
+
+def build_windmill_post(b, M):
     W, D, z0, z1 = 3.4, 4.0, 3.9, 8.3
     # The trestle: two crossed sill beams on stones, four quarter bars up to the post.
     for k, axis in enumerate("xy"):
@@ -906,19 +1065,7 @@ def build_windmill(b, M):
     b.add(log((0, -D / 2 + 0.6, hub.z + 0.08), tuple(hub), 0.16, n=10), M["wood_y"], "root", "shaft")
     b.add(tube([(hub + V((0, 0.15, 0)), 0.26, 0.26), (hub + V((0, -0.22, 0)), 0.22, 0.22)], sub=1, n=10, ref=V((0, 0, 1))), M["wood_y"],
           "root", "hub")
-    R, r0, wide = 6.2, 1.3, 1.5
-    for k in range(4):
-        a = math.radians(45 + 90 * k)
-        u, w = V((math.cos(a), 0, math.sin(a))), V((-math.sin(a), 0, math.cos(a)))
-        c = hub + V((0, -0.1, 0))
-        b.add(slab(c + u * (R / 2 - 0.1), u * (R / 2 + 0.1), V((0, 0.07, 0)), w * 0.07), M["wood_x"], "root", "stock")
-        for o in (wide / 3, 2 * wide / 3, wide):
-            b.add(slab(c + u * ((r0 + R) / 2) + w * o, u * ((R - r0) / 2), V((0, 0.03, 0)), w * 0.03), M["wood_x"], "root", "sail")
-        n = int((R - r0) / 0.42) + 1
-        for i in range(n):
-            t = r0 + i * (R - r0) / (n - 1)
-            b.add(slab(c + u * t + w * (wide / 2) + V((0, 0.04, 0)), w * (wide / 2 + 0.03), V((0, 0.025, 0)), u * 0.025), M["wood_x"], "root",
-                  "sail")
+    sails(b, M, hub + V((0, -0.1, 0)), 6.2, 1.3, 1.5)
     # The back: the door, a landing, the ladder down to the ground, the tail pole to turn the mill by.
     b.add(box((0, D / 2 + 0.06, z0 + 1.0), (0.9, 0.04, 1.8)), M["planks_x"], "root", "door")
     for x in (-0.5, 0.5):
@@ -1128,6 +1275,7 @@ BUILDERS = {
     "palisade_gate": build_palisade_gate,
     "haystack": build_haystack,
     "windmill": build_windmill,
+    "windmill_post": build_windmill_post,
     "stable": build_stable,
     "flower_bed": build_flower_bed,
     "flower_bed_long": build_flower_bed_long,
