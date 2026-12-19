@@ -239,3 +239,11 @@ Features:
 Features:
 
 * `baltic-faces`: Baltic faces: the default portraits and villagers look Baltic
+
+## 0.33.0 (2026-12-19)
+
+Features:
+
+* `cartography`: Cartography: the map screen only for a party that can read maps
+* `map-screen`: Map screen: the current area, as far as the party has seen it
+* `village-props`: Village props: a windmill, a stable, flower beds, carts, beer barrels

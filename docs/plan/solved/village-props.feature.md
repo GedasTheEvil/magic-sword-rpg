@@ -1,17 +1,17 @@
 # Village props: a windmill, a stable, flower beds, carts, beer barrels
 
-Status: implemented 2026-12-18, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs nothing first.
+Status: solved 2026-12-19 (play-tested by the user). Was: implemented 2026-12-18, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs nothing first.
 
 ## Idea
 
 Laumkiemis (`content/maps/regions/pagirys/`) has houses, a smithy, a tavern, a granary, a barn, the sweep well and
 fences, but no mill, no place for horses, nothing in bloom and nothing left lying about. These props make it read as
-a working farm village. The fenced animal field is its own draft, [animal-pen](solved/animal-pen.feature.md),
+a working farm village. The fenced animal field is its own draft, [animal-pen](animal-pen.feature.md),
 as it needs the animals first.
 
 ## Plan
 
-* Models in `tools/blender/models/village.py` (Blender 5, [modeling.md](../modeling.md)), same log-and-thatch look as
+* Models in `tools/blender/models/village.py` (Blender 5, [modeling.md](../../modeling.md)), same log-and-thatch look as
   the other buildings, real metres:
   * `windmill`: a Baltic post mill (stulpinis malūnas; round 1: not Baltic, a smock mill instead, the post mill kept as `windmill_post`): a wooden body on a post over a trestle, four lattice sails,
     a tail pole and a ladder to the door. Goes to `media/models/decor/buildings/`.
@@ -42,7 +42,7 @@ Open points (implementer's choice, warn when reporting):
 
 ## Done
 
-* Models in `village.py`: `windmill`, a Lithuanian smock mill (sails still, in an X; turning them: draft [windmill-sails](windmill-sails.feature.draft.opus.md)),
+* Models in `village.py`: `windmill`, a Lithuanian smock mill (sails still, in an X; turning them: draft [windmill-sails](../windmill-sails.feature.draft.opus.md)),
   `windmill_post` (the post mill, placed nowhere: Slavic or Germanic villages', design.md Buildings of the peoples), `stable`, `flower_bed` (round, stones), `flower_bed_long` (wattle), `cart`, `cart_hay`, `barrel`, `barrel_stack`.
 * Boxes: the mill's stone base (the post mill's trestle, ladder and tail); the stable, its rack and rail; the flower beds 0.6 m (jumped
   over, not walked through); the carts' bed and wheels, their shafts low; the barrels the box round their model.

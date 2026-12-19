@@ -297,6 +297,14 @@ TEST_CASE("collision: the village buildings") {
 		CHECK(body.grounded);
 		CHECK(body.feet == doctest::Approx(0.35f));
 	}
+	SUBCASE("the smock mill's stone base blocks (plan village-props, its front at z 33.45)") {
+		const std::vector<Obstacle> mill = placedRow(*tables, "windmill", 32.f, 30.f);
+		const ObstacleGround ground(outdoor, mill);
+		Body body = standing(ground, 32.f, 37.f);
+		hold(ground, body, north(), 3.f);
+		CHECK(body.z == doctest::Approx(30.f + 3.45f + RADIUS).epsilon(0.001));
+		CHECK(body.feet == doctest::Approx(0.f));
+	}
 	SUBCASE("the way through the gate is free") {
 		const std::vector<Obstacle> gate = placedRow(*tables, "palisade_gate", 32.f, 30.f);
 		const ObstacleGround ground(outdoor, gate);

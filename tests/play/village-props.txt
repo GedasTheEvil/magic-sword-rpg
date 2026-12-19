@@ -1,5 +1,0 @@
-# Plan village-props: on the hill fort road north-west of Laumkiemis, looking at the smock mill on the rise north of the barns.
-map pagirys
-at 196 214
-face 20
-look 8
