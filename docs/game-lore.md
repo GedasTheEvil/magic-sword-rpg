@@ -124,7 +124,7 @@ game. The city stays neutral ground on both paths (proposal).
 
 **The duke's city** (the user, 2026-12-19): **Kernavė**, north of Pagirys along the river road (plan
 [kernave-city](plan/kernave-city.feature.draft.opus.md)). The letter's text: plan
-[invitation-letter](plan/invitation-letter.feature.md).
+[invitation-letter](plan/solved/invitation-letter.feature.md).
 
 **The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/dukes-errand.feature.draft.opus.md)): the
 quest that wins the fort's land (step 2) is no great deed but an errand across every faction. The duke sends the party

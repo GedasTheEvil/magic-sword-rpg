@@ -1,3 +1,0 @@
-# Plan languages: a party without a Balt (no one knows Baltic), at the village's south entrance, 200 gold.
-map pagirys
-forget baltic

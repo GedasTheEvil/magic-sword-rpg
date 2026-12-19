@@ -254,3 +254,10 @@ Features:
 
 * `always-run`: Always run setting
 * `magic-guilds`: Magic guilds: membership per character
+
+## 0.35.0 (2026-12-19)
+
+Features:
+
+* `invitation-letter`: The duke's letter of invitation: in the packs at the start, readable
+* `languages`: Languages: the party talks only with people whose tongue a member speaks

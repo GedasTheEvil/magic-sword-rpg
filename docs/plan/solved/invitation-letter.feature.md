@@ -1,12 +1,12 @@
 # The duke's letter of invitation: in the packs at the start, readable
 
-Status: implemented 2026-12-19, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs nothing first.
+Status: solved 2026-12-19 (play-tested by the user). Was: implemented 2026-12-19, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-17 and 2026-12-19: the game opens with the duke's letter of invitation in the party's packs
-([game-lore.md](../game-lore.md#the-invitation)). It is why people of different homelands travel together, and it
-points the party north to Kernavė (plan [kernave-city](kernave-city.feature.draft.opus.md)). Its text is ours (the
+([game-lore.md](../../game-lore.md#the-invitation)). It is why people of different homelands travel together, and it
+points the party north to Kernavė (plan [kernave-city](../kernave-city.feature.draft.opus.md)). Its text is ours (the
 user: "use your imagination"); the text below is confirmed (the user, 2026-12-19); the implementer may polish its wording.
 
 ## Plan
@@ -18,7 +18,7 @@ user: "use your imagination"); the text below is confirmed (the user, 2026-12-19
 * Readable text: books.tsv's `text` names a text id, but nothing shows it yet. Add the texts' home
   (`content/texts/<id>.txt`, plain lines, a first line as the title) and the reading box: a right-click on a readable
   item shows its text in the info box (the shared look, `src/render/ui_draw.h`; a long text scrolls or pages). The herb
-  woman's note gets its text the same way. Plan [letters-runes](letters-runes.feature.draft.opus.md) later adds who can
+  woman's note gets its text the same way. Plan [letters-runes](../letters-runes.feature.draft.opus.md) later adds who can
   read what; the letter is in the Olden tongue, so every reader can (no `script` check for it, ever).
 * Picture: a folded parchment with a red wax seal, the duke's sign (a mounted rider, our own drawing; the user, 2026-12-19),
   1 x 2 cells; painted by a tools/textures script as the other item pictures.
@@ -45,7 +45,7 @@ user: "use your imagination"); the text below is confirmed (the user, 2026-12-19
 
 * The quest log: the letter starts a quest "Answer the duke's call" (log line: "Bring the letter to Duke Vytenis in
   Kernavė, north of Laumkiemis"), given at the start; it is done in plan
-  [dukes-errand](dukes-errand.feature.draft.opus.md) (Kernavė's gate and the duke). Until then it shows in Current
+  [dukes-errand](../dukes-errand.feature.draft.opus.md) (Kernavė's gate and the duke). Until then it shows in Current
   quests and never completes.
 * Unit tests: a new party holds the letter; the text loads; a quest item cannot be sold or dropped.
 
@@ -65,7 +65,7 @@ user: "use your imagination"); the text below is confirmed (the user, 2026-12-19
   items yet. No new test for it.
 * Picture: `tools/textures/letters.py`, 64 x 128 (1 x 2 cells), the seal's rider pressed in red wax.
 * Tests: unit (quests_test: the start, the text, the info box; tables_test: parseText, a missing text); scenario
-  `tests/scenarios/invitation-letter.txt` (the grid, the right-click).
+  `tests/scenarios/solved/invitation-letter.txt` (the grid, the right-click).
 
 ## Play-test
 

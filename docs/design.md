@@ -191,7 +191,7 @@ common tongue, never taught), a Balt the Baltic tongue and rune lore, a German t
 Latin), a Slav the Slavic tongue. No Balt in the party: no one speaks Baltic. Learned once from a teacher for gold
 only, by one character (the selected one), no skill points; listed on that character's Awards page, not the Skills
 page. Tongues: Baltic 100 gold, Slavic 150, Germanic 200, Latin 300 (the user, 2026-12-17). A tongue gates talk (plan
-[languages](plan/languages.feature.md): a person speaks the tongues of npcs.tsv's `speaks`, default Baltic;
+[languages](plan/solved/languages.feature.md): a person speaks the tongues of npcs.tsv's `speaks`, default Baltic;
 the Order's people will speak only Germanic, taught outside their towns). With no conscious member who knows one, the
 person's only words are "You don't understand Baltic." (their first tongue): no topics, quests or Learn tiles, the
 Trade and Buy food tiles stay; trade without a shared tongue works at 30 % worse prices (buy x 1.3, sell x 0.7, on top
@@ -601,7 +601,7 @@ a weapon's skill, damage dice, attack bonus, two-handed; armour's skill (light_a
 shield; plan character-skills-page) and armour value; any rank of the skill uses an item, unless its table gives an
 optional rank requirement (user, 2026-12-11; plan item-skill-ranks).
 
-**Readable items** (plan [invitation-letter](plan/invitation-letter.feature.md)): a book or quest item names a
+**Readable items** (plan [invitation-letter](plan/solved/invitation-letter.feature.md)): a book or quest item names a
 `text`, `content/texts/<group>/<id>.txt` (plain lines, a blank line between paragraphs, `#` comments); its right-click
 info box shows the text after the name, a blank line before each paragraph, the long lines wrapped. The duke's letter of
 invitation (a quest item, 1 x 2 cells, `tools/textures/letters.py`) is in the first character's grid at every new game.
@@ -713,7 +713,7 @@ the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 expe
 bat in the bat cave (200 gold, 500 experience, his bow).
 
 A quest with no giver is the party's from a new game, with no tile (plan
-[invitation-letter](plan/invitation-letter.feature.md)): "Answer the duke's call", its bring goal's item (the
+[invitation-letter](plan/solved/invitation-letter.feature.md)): "Answer the duke's call", its bring goal's item (the
 duke's letter) in the first character's grid; it stays current until the duke takes the letter (plan
 [dukes-errand](plan/dukes-errand.feature.draft.opus.md)).
 
@@ -740,7 +740,7 @@ many to the share; grandmaster the full 30 (buys at 70 %, sells at 60 %: never a
 Tautvydas (weapons and armour; buys and identifies melee, ranged and armour for 20 gold), the herb woman Žieda (healing
 potions, antidotes and three herbs; buys and identifies potions and reagents for 10), the tavern keeper Rimgailė (food,
 2 gold a meal). Without a shared tongue with the keeper the prices are 30 % worse ([Party](#party), Knowledge; plan
-[languages](plan/languages.feature.md)). Not yet: repair (items do not break yet), a bed at the tavern,
+[languages](plan/solved/languages.feature.md)). Not yet: repair (items do not break yet), a bed at the tavern,
 restocking.
 
 ## Time

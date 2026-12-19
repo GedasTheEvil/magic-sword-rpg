@@ -1,5 +1,0 @@
-# Plan languages: a party without a Balt on the river road north of Laumkiemis, Brother Anselm's door ahead.
-map pagirys
-at 284 112
-face 90
-forget baltic
