@@ -202,7 +202,7 @@ you Cartography for 500 gold.") and as a "Learn X" tile; the selected character 
 for them: refused, the message line says why, as it does for too little gold). Prices: 100 to 500 gold to start
 (`knowledge.tsv`), letters and cartography dearer than a tongue. The first teacher: Eitvilas the hunter (cartography).
 
-**Magic guilds** (the user, 2026-12-17; plan [magic-guilds](plan/magic-guilds.feature.md)): a guild per
+**Magic guilds** (the user, 2026-12-17; plan [magic-guilds](plan/solved/magic-guilds.feature.md)): a guild per
 school (Guild of Fire, ...); membership per character, cheap (50 gold), flavour: only a member buys or learns
 its spells. The guild is the magic shop itself (the user, 2026-12-19): its keeper sells its school's rune stones (books
 in the Christian towns) to members only; a non-member is refused on the message line. A party without a member of the guild
@@ -327,7 +327,7 @@ effects are our own.
 
 **Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`, fire, air, water, earth and First Aid)
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
-is used up. **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
+is used up. A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
 normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every
 rank and every school. A book's or stone's picture never tells its spell (its name and info do). Each school a class starts with brings its first spell's book or stone in the grid. Reading (letters, rune
 lore) is not checked yet (plan letters-runes).

@@ -89,6 +89,16 @@ TEST_CASE("the character's screen: MM7's layout, the grid 14 x 9 left, the butto
 	}
 }
 
+// The user (2026-12-19): a spell book or rune stone takes 2 x 2 cells of the grid, its picture 128 x 128.
+TEST_CASE("the grid: a spell book and a rune stone take 2 x 2 cells") {
+	for (const char* id : {"book_torchlight", "book_heal", "rune_fire_bolt", "rune_far_sight"}) {
+		CAPTURE(id);
+		const ItemCells c = cellsOf(id);
+		CHECK(c.w == 2);
+		CHECK(c.h == 2);
+	}
+}
+
 TEST_CASE("the character's screen: grid cells under the pointer, the items' rects") {
 	const CharacterScreenLayout l = characterScreen();
 	const Rect& g = l.grid;

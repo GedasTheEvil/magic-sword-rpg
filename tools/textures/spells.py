@@ -9,7 +9,7 @@ the spellbook's parchment page and the inventory pictures of the items that teac
     media/textures/spells/school_<s>.png    128 x 64 RGBA: a school's framed picture, the grid's first cell; its
                                             middle square on the school's bookmark
     media/textures/spells/book/book.png          1024 x 618 RGB: the spellbook's parchment page, its binding left
-    media/textures/inventory/<picture>.png  64 x 64 RGBA (one grid cell): the picture of the books.tsv and runes.tsv
+    media/textures/inventory/<picture>.png  128 x 128 RGBA (2 x 2 grid cells, the user): the picture of the books.tsv and runes.tsv
                                             rows that teach a spell: one per school and rank (book_fire_normal,
                                             rune_fire_normal; design.md Magic), a book in the school's colour, a
                                             grey stone with the school's sign cut in; the rank's marks on it
@@ -67,9 +67,12 @@ def read_tsv(path):
     return rows
 
 
-def finish(pic, path):
+ITEM_S = 128  # an item's picture: 2 x 2 inventory cells (the user, 2026-12-19)
+
+
+def finish(pic, path, size=S):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    pic.resize((S, S), Image.LANCZOS).save(path)
+    pic.resize((size, size), Image.LANCZOS).save(path)
     print("wrote", os.path.relpath(path, ROOT))
 
 
@@ -411,7 +414,7 @@ def main(args):
                 if spell is None or picture in done or (wanted and item["id"] not in wanted):
                     continue
                 done.add(picture)
-                finish(draw(spell["school"], spell.get("rank") or "normal"), media_paths.placed(os.path.join(ITEMS_OUT, picture + ".png")))
+                finish(draw(spell["school"], spell.get("rank") or "normal"), media_paths.placed(os.path.join(ITEMS_OUT, picture + ".png")), ITEM_S)
 
 
 if __name__ == "__main__":
