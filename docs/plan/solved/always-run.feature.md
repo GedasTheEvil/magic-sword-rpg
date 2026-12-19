@@ -1,6 +1,6 @@
 # Always run setting
 
-Status: implemented 2026-12-19, waiting for the user's play-test. Was: draft 2026-12-18, size S, needs [main-menu](solved/main-menu.feature.md) first.
+Status: solved 2026-12-19 (play-tested by the user). Was: implemented 2026-12-19, waiting for the user's play-test. Was: draft 2026-12-18, size S, needs [main-menu](main-menu.feature.md) first.
 
 ## Idea
 

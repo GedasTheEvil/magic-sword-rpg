@@ -42,3 +42,9 @@ gold.
   ("... is not a member of the Guild of Fire"), the member's buys a rune stone.
 * Butvilė's house (south-east of the yard): Join the Guild of Air; the tower up the hill fort road sells to that member.
 * The member's Awards page: a Guilds heading with the guild.
+
+## Play-test feedback
+
+### Round 1 (2026-12-19)
+
+- [ ] a guild must not sell or teach anything until a party member is a member, a non-member party sees Members only and can only leave
