@@ -264,3 +264,22 @@ TEST_CASE("magic guilds: the guild column, its cross check; a guild's shop sells
 	CHECK_FALSE(buy(partyTables(), *fire, p, 0, row("rune_torchlight"), {}).done); // another character is not one
 	CHECK_FALSE(buy(partyTables(), *air, p, 1, row("rune_far_sight"), {}).done); // nor of the other guild
 }
+
+TEST_CASE("prices without a shared tongue (plan languages): 30 % more to buy, 30 % less to sell, a grandmaster's too") {
+	CHECK(FOREIGN_MARKUP == 30);
+	CHECK(buyPrice(row("sword"), 0, Tongue::Foreign) == 130);
+	CHECK(salePrice(tables(), smith(), Item{"sword"}, 0, Tongue::Foreign) == 21); // 30 x 0.7
+	CHECK(salePrice(tables(), smith(), Item{"club"}, 0, Tongue::Foreign) == 1); // still at least 1 gold
+	// On top of the haggle: a grandmaster's 70 rises to 91, his 60 falls to 42.
+	CHECK(buyPrice(row("sword"), MAX_HAGGLE, Tongue::Foreign) == 91);
+	CHECK(salePrice(tables(), smith(), Item{"sword"}, MAX_HAGGLE, Tongue::Foreign) == 42);
+	CHECK(buyPrice(row("sword"), 0, Tongue::Shared) == buyPrice(row("sword"), 0));
+
+	Party p = party(200);
+	const Trade bought = buy(partyTables(), smith(), p, 0, row("sword"), {1, 3}, Tongue::Foreign);
+	REQUIRE(bought.done);
+	CHECK(p.gold == 70);
+	const auto at = p.members[0].inventory.items()[0];
+	REQUIRE(sell(tables(), smith(), p, 0, at.x, at.y, Tongue::Foreign).done);
+	CHECK(p.gold == 91);
+}

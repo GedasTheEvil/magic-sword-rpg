@@ -94,7 +94,7 @@ std::string rewardText(const Tables& tables, const QuestRow& quest) {
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 	constexpr TsvColumn COLUMNS[] = {
 		{"id", true},
-		{"giver", true},
+		{"giver"}, // none: given at a new game (plan invitation-letter)
 		{"title", true},
 		{"award", true},
 		{"goal", true},
@@ -148,7 +148,7 @@ void checkQuests(
 ) {
 	MapErrors e(tablesDir + "/quests.tsv");
 	for (const QuestRow& q : partyTables.quests) {
-		if (tables.npc(q.giver) == nullptr)
+		if (!q.giver.empty() && tables.npc(q.giver) == nullptr)
 			e.add(q.line, "giver: no person '" + q.giver + "' in npcs.tsv");
 		for (const auto& [item, n] : q.goal.items)
 			if (tables.item(item) == nullptr)
@@ -190,7 +190,7 @@ QuestStep questStep(const Party& party, const QuestRow& quest) {
 std::vector<const QuestRow*> questsOf(const PartyTables& tables, std::string_view npc) {
 	std::vector<const QuestRow*> out;
 	for (const QuestRow& q : tables.quests)
-		if (q.giver == npc)
+		if (!q.giver.empty() && q.giver == npc) // none: the party's from the start (plan invitation-letter)
 			out.push_back(&q);
 	return out;
 }

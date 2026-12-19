@@ -131,16 +131,19 @@ int stockLeft(const Party& party, const ShopRow& shop, std::string_view item) {
 
 int haggle(const Character& trader) { return std::min(identifyPower(trader.skill(Skill::Merchant)), MAX_HAGGLE); }
 
-int buyPrice(const ItemRow& row, int haggle) { return std::max(row.value * (100 - haggle) / 100, 1); }
+int buyPrice(const ItemRow& row, int haggle, Tongue tongue) {
+	const int price = std::max(row.value * (100 - haggle) / 100, 1);
+	return tongue == Tongue::Foreign ? price * (100 + FOREIGN_MARKUP) / 100 : price;
+}
 
-std::optional<int> salePrice(const Tables& tables, const ShopRow& shop, const Item& item, int haggle) {
+std::optional<int> salePrice(const Tables& tables, const ShopRow& shop, const Item& item, int haggle, Tongue tongue) {
 	const ItemRow* row = tables.item(item.id);
 	if (row == nullptr || !buysKind(shop, *row) || row->value < 1)
 		return std::nullopt;
 	const int share = SALE_SHARE + haggle;
-	if (!item.identified) // the base row's sale price alone, halved
-		return std::max(row->value * share / 200, 1);
-	return std::max(itemValue(tables, item) * share / 100, 1);
+	// An unidentified one: the base row's sale price alone, halved.
+	const int price = item.identified ? itemValue(tables, item) * share / 100 : row->value * share / 200;
+	return std::max(tongue == Tongue::Foreign ? price * (100 - FOREIGN_MARKUP) / 100 : price, 1);
 }
 
 bool identifies(const Tables& tables, const ShopRow& shop, const Item& item) {
@@ -193,7 +196,8 @@ Trade buy(
 	Party& party,
 	int member,
 	const ItemRow& item,
-	ItemCells cells
+	ItemCells cells,
+	Tongue tongue
 ) {
 	Character& c = party.members[static_cast<size_t>(member)];
 	if (!shop.guild.empty() && !knows(c, shop.guild)) { // plan magic-guilds: members only
@@ -205,7 +209,7 @@ Trade buy(
 	}
 	if (stockLeft(party, shop, item.id) < 1)
 		return {false, "The " + item.name + " is sold out"};
-	const int price = buyPrice(item, haggle(c));
+	const int price = buyPrice(item, haggle(c), tongue);
 	if (party.gold < price)
 		return {false, std::format("Not enough gold: the {} costs {}", item.name, price)};
 	const auto at = c.inventory.freeCell(cells);
@@ -217,13 +221,13 @@ Trade buy(
 	return {true, std::format("{} buys the {} for {} gold", c.name, item.name, price)};
 }
 
-Trade sell(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y) {
+Trade sell(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y, Tongue tongue) {
 	Character& c = party.members[static_cast<size_t>(member)];
 	const PlacedItem* placed = c.inventory.at(x, y);
 	if (placed == nullptr)
 		return {};
 	const std::string name = itemName(tables, placed->item);
-	const std::optional<int> price = salePrice(tables, shop, placed->item, haggle(c));
+	const std::optional<int> price = salePrice(tables, shop, placed->item, haggle(c), tongue);
 	if (!price)
 		return {false, std::format("{} does not buy the {}", keeperName(tables, shop), name)};
 	c.inventory.take(x, y);

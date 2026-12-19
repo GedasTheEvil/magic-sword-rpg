@@ -35,7 +35,9 @@ start 230 316 yaw 0
 # road: 205,248 165,200 135,172
 # road: 272,268 300,225 330,172 380,165 395,162
 
-# No neighbours yet: the west road leads to a later region.
+# No neighbours yet: the west road leads to a later region; the river road north (plan languages; painted with
+# terrain.py: 300,225 292,195 286,150 284,100 280,50 276,0, 4 m wide; the house's spot flattened at 5.6 m, radius 11)
+# to the duke's city (plan kernave-city adds its edge).
 
 # ---- placed (plan village-map)
 # The village Laumkiemis: the houses round the yard facing it, their doors on its ring lane; the sweep well in
@@ -48,6 +50,8 @@ decor log_house_small 247.13 302.42 yaw 220
 decor log_house 214.9 304.38 yaw 146
 decor log_house_shingle 206.4 295.62 yaw 120
 decor log_house_small 206.25 269.9 yaw 63
+# Brother Anselm's lone house on the river road north (plan languages), its door to the road.
+decor log_house_small 274 112 yaw 90
 decor well_sweep 230 282 yaw 30
 decor fence 239.52 246.24 yaw 345.1
 decor fence 241.43 246.81 yaw 342
@@ -272,7 +276,6 @@ decor tree_linden 438.09 301.57 yaw 74.1
 decor tree_pine 508.24 53.68 yaw 212.3
 decor tree_oak 264.42 392.49 yaw 50.2
 decor tree_pine 414.93 470.33 yaw 42.1
-decor tree_oak 280.74 66.47 yaw 279.2
 decor tree_linden 494.59 471.52 yaw 218.4
 decor tree_spruce 489.94 161.93 yaw 205.8
 decor tree_birch 416.41 489.09 yaw 278.3
@@ -340,7 +343,6 @@ decor tree_oak 439.69 187.15 yaw 101.1
 decor tree_spruce 452.51 249.46 yaw 99.1
 decor tree_pine 483.64 414.89 yaw 154.5
 decor tree_birch 495.42 321.25 yaw 171.3
-decor tree_pine 274.63 12.31 yaw 238.5
 decor tree_pine 465.25 142.37 yaw 156.5
 decor tree_pine 338.15 22.66 yaw 319.5
 decor tree_spruce 480.22 340 yaw 180.7
@@ -356,12 +358,10 @@ decor tree_pine 448.78 260.28 yaw 357.6
 decor tree_birch 413.64 304.07 yaw 340.5
 decor tree_spruce 429.99 124.58 yaw 92.5
 decor tree_pine 489.99 116.77 yaw 213.3
-decor tree_birch 279.51 56.1 yaw 10.5
 decor tree_pine 248.12 105.32 yaw 239
 decor tree_pine 473.88 123.07 yaw 19.6
 decor tree_spruce 434.44 113.04 yaw 100.9
 decor tree_birch 370.68 115.16 yaw 299.6
-decor tree_spruce 283.37 124.75 yaw 227.1
 decor tree_spruce 255.68 166.41 yaw 67.3
 decor tree_oak 456.02 287.11 yaw 43.1
 decor tree_spruce 229.19 118.87 yaw 58.7
@@ -402,7 +402,6 @@ decor tree_pine 450.92 397.5 yaw 245.2
 decor tree_pine 359.85 419.29 yaw 7.4
 decor tree_oak 252.68 140.88 yaw 241.8
 decor tree_pine 448.53 170.2 yaw 305.6
-decor tree_pine 279.86 36.1 yaw 91
 decor tree_oak 32.94 425.52 yaw 263
 decor tree_spruce 472.44 315.54 yaw 83.4
 decor tree_oak 440.28 150.69 yaw 33
@@ -432,7 +431,6 @@ decor tree_pine 294.29 128.43 yaw 97.2
 decor tree_pine 483.12 65.35 yaw 7.5
 decor tree_birch 436.41 244.01 yaw 223.3
 decor tree_birch 229.91 475.5 yaw 180
-decor tree_oak 286.26 101.52 yaw 63.8
 decor tree_oak 461.22 393.88 yaw 227
 decor tree_pine 283.4 47.44 yaw 305.4
 decor tree_pine 358.33 4.75 yaw 28.2
@@ -534,7 +532,6 @@ decor tree_birch 506.56 123.1 yaw 253.3
 decor tree_pine 303.15 145.7 yaw 26
 decor tree_oak 357.41 246.72 yaw 184.2
 decor tree_birch 502.74 310.24 yaw 54.5
-decor tree_spruce 278.58 105.28 yaw 118.8
 decor tree_oak 30.71 366.75 yaw 136
 decor tree_pine 376.74 93.64 yaw 73.4
 decor tree_oak 105.08 508.53 yaw 215.4
@@ -542,7 +539,6 @@ decor tree_spruce 508.95 92.98 yaw 120.3
 decor tree_pine 451.94 273.73 yaw 80.6
 decor tree_spruce 237.58 51.69 yaw 143
 decor tree_birch 217.79 77.19 yaw 235.5
-decor tree_spruce 270.83 114.82 yaw 274
 decor tree_pine 386.81 397.46 yaw 304
 decor tree_oak 169.64 497.6 yaw 100.5
 decor tree_oak 462.8 253.81 yaw 292.6
@@ -615,7 +611,6 @@ decor tree_spruce 388.21 30.33 yaw 193.4
 decor tree_pine 370.67 418.21 yaw 259.2
 decor tree_spruce 363.62 382.27 yaw 202.1
 decor tree_spruce 423.28 372.8 yaw 78.7
-decor tree_spruce 285.2 111.09 yaw 8.7
 decor tree_oak 376.81 406.55 yaw 31.9
 decor tree_pine 376.79 54.27 yaw 92.5
 decor tree_pine 342.22 138.62 yaw 359.9
@@ -937,7 +932,6 @@ decor tree_spruce 445.35 4.96 yaw 326.2
 decor tree_pine 353.22 254.6 yaw 247.7
 decor tree_pine 353.07 378.81 yaw 74.3
 decor tree_pine 429.73 92.48 yaw 265.8
-decor tree_pine 279.97 26.31 yaw 335.4
 decor tree_birch 182.29 446.73 yaw 79.2
 decor tree_spruce 452.08 503.52 yaw 263.6
 decor tree_oak 205.93 131.77 yaw 328.3
@@ -982,7 +976,6 @@ decor tree_spruce 458.04 166.98 yaw 46.2
 decor tree_birch 10.81 446.29 yaw 164.5
 decor tree_oak 46.08 212.19 yaw 35.8
 decor tree_pine 467.04 155.25 yaw 155.6
-decor tree_oak 292.65 188.84 yaw 283
 decor tree_oak 508.52 384.23 yaw 70.5
 decor tree_spruce 446.28 27.96 yaw 106.6
 decor tree_birch 488.11 424.78 yaw 286.9
@@ -1354,7 +1347,6 @@ decor fern 419.29 450.47 yaw 195.6
 decor fern 488.33 183.08 yaw 101.8
 decor fern 441.16 393.78 yaw 290.9
 decor bush_hazel 495.18 367.09 yaw 1.2
-decor bush_hazel 278.95 53.61 yaw 83.9
 decor bush_hazel 390.03 407.35 yaw 167.5
 decor bush_hazel 446.06 434.77 yaw 295.4
 decor bush_hazel 290.04 71.96 yaw 226.2
@@ -1366,7 +1358,6 @@ decor bush_hazel 451.67 183.16 yaw 220.7
 decor fern 383.43 225.27 yaw 330.2
 decor fern 489.78 470.23 yaw 289.1
 decor bush_hazel 450.97 298.44 yaw 136.2
-decor bush_hazel 285.55 153.98 yaw 189.5
 decor fern 271.33 56.95 yaw 226.3
 decor bush_hazel 459.8 314.31 yaw 39.5
 decor fern 480.26 328.55 yaw 147.2
@@ -1476,6 +1467,7 @@ door 208.44 271.01 screen herb_woman yaw 243
 door 192 271.7 screen granary yaw 180
 door 262.42 258.39 screen fire_guild yaw 123.7
 door 216.79 238.48 screen air_guild yaw 197.7
+door 276.45 112 screen missionary_house yaw 270
 door 59 119 map bat-cave entrance mouth yaw 90
 
 # The villagers in the street (plan village-walkers; npcs.tsv): the boy Linas about the yard, the farmer Rimvydas

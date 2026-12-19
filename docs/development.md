@@ -227,7 +227,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 
 | Folders | Groups by | Groups |
 |---|---|---|
-| `textures/inventory`, `textures/items`, `models/items`, `sounds/items` | the item's kind | `weapons` (melee, ranged, ammunition, their sounds), `armour`, `jewellery` (rings, amulets), `alchemy` (reagents, potions), `magic` (spell books, runes), `quest` (keys, notes), `containers` (chests, jars, their lids), `food`, `misc` |
+| `textures/inventory`, `textures/items`, `models/items`, `sounds/items`, `content/texts` | the item's kind | `weapons` (melee, ranged, ammunition, their sounds), `armour`, `jewellery` (rings, amulets), `alchemy` (reagents, potions), `magic` (spell books, runes), `quest` (keys, notes), `containers` (chests, jars, their lids), `food`, `misc` |
 | `textures/monsters`, `models/monsters`, `sounds/monsters` | the monster's kind | `animals`, `vermin` (insects, spiders, worms, ooze), `undead`, `constructs` (statues, figures), `mimics`, `plants` |
 | `textures/decor`, `models/decor` | what it is | `buildings`, `village` (fences, pier, well, altar, lights), `trees` (trees, bushes, stumps), `plants` (forage plants, ferns, reeds), `rocks` |
 | `textures/villagers`, `models/villagers` | the people's culture | `baltic` |

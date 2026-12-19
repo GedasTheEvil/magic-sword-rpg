@@ -29,7 +29,7 @@ FOLDERS = {
     "media/textures/villagers": "cultures", "media/models/villagers": "cultures",
     "media/textures/characters": "parties", "media/models/characters": "parties",
     "media/sounds/characters": "parties",
-    "media/textures/npcs": "villages", "content/talk": "villages",
+    "media/textures/npcs": "villages", "content/talk": "villages", "content/texts": "items",
     "media/textures/spells": "spells",
     "content/maps": "maps",
 }

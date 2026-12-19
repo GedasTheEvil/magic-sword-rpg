@@ -250,3 +250,61 @@ TEST_CASE("magic guilds: joined as a knowledge is learned, in its own words; the
 	CHECK(all.at("ugne").teaches.empty()); // never at the guild itself
 	CHECK(all.at("audrius").teaches.empty());
 }
+
+TEST_CASE("tongues (plan languages): talk while a conscious member speaks one of the person's; the refusal's words") {
+	const PartyTables& t = shipped();
+	Party party = defaultParty(t); // Darius, Rūta and Eglė Baltic; Bruno Germanic
+	NpcRow villager; // speaks: Baltic by default
+	CHECK(villager.speaks == std::vector<std::string>{"baltic"});
+	CHECK(understands(party, villager));
+	NpcRow knight;
+	knight.speaks = {"germanic"};
+	CHECK(understands(party, knight)); // Bruno
+	party.members[2].conditions.set(static_cast<size_t>(Condition::Unconscious)); // Bruno: no one speaks it now
+	REQUIRE_FALSE(conscious(party.members[2]));
+	CHECK_FALSE(understands(party, knight));
+	NpcRow prince;
+	prince.speaks = {"slavic"};
+	CHECK_FALSE(understands(party, prince));
+	CHECK(notUnderstood(t, prince) == "You don't understand Slavic.");
+	CHECK(notUnderstood(t, villager) == "You don't understand Baltic.");
+	NpcRow monk;
+	monk.speaks = {"latin", "olden"};
+	CHECK(notUnderstood(t, monk) == "You don't understand Latin.");
+	CHECK(understands(party, monk)); // the Olden tongue: every member's
+
+	// A party without a Balt learns Baltic from the missionary, then understands the villagers.
+	for (Character& c : party.members)
+		std::erase(c.awards, "baltic");
+	CHECK_FALSE(understands(party, villager));
+	party.gold = 100;
+	REQUIRE(learn(t, party, 0, "baltic") == LearnCheck::Ok);
+	CHECK(learnText(t, party, 0, "baltic", LearnCheck::Ok) == "Darius learns the Baltic tongue for 100 gold");
+	CHECK(understands(party, villager));
+}
+
+TEST_CASE("tongues: every person's `speaks` names a knowledge row; the shipped ones pass") {
+	const PartyTables& pt = shipped();
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	checkTongues(pt, *tables, "t", errors);
+	CHECK(errors.empty());
+	const NpcRow* anselm = tables->npc("anselm"); // the path teacher on the river road
+	REQUIRE(anselm != nullptr);
+	CHECK(anselm->speaks == std::vector<std::string>{"olden", "baltic", "germanic"});
+	Tables bad = *tables;
+	bad.npcs[0].speaks = {"elvish"};
+	checkTongues(pt, bad, "t", errors);
+	REQUIRE(errors.size() == 1);
+	CHECK(errors[0].starts_with("t/npcs.tsv:"));
+	CHECK(errors[0].ends_with("speaks: no knowledge 'elvish' in knowledge.tsv"));
+}
+
+TEST_CASE("tongues: a teacher's tile and offer name a tongue short (plan languages)") {
+	const PartyTables& t = shipped();
+	CHECK(learnTitle(t, "germanic") == "Learn Germanic");
+	CHECK(learnOffer(t, "baltic") == "I can teach you the Baltic tongue for 100 gold.");
+	CHECK(learnTitle(t, "cartography") == "Learn Cartography");
+	CHECK(learnOffer(t, "cartography") == "I can teach you Cartography for 500 gold.");
+}

@@ -82,6 +82,7 @@ int screenTabAt(float x, float y);
 constexpr float INFO_GAP = 1.f; // between the anchor and the label
 constexpr float INFO_PAD = 1.5f; // text to the label's edge, across
 constexpr float INFO_LINE = 3.4f; // one line's height
+constexpr float INFO_WRAP = 112.f; // a wider line wraps: a letter's paragraphs (plan invitation-letter)
 // The label's size for lines of text, the widest textW wide.
 [[nodiscard]] inline float infoW(float textW) { return textW + 2 * INFO_PAD; }
 [[nodiscard]] inline float infoH(int lines) { return static_cast<float>(lines) * INFO_LINE + 1.2f; }

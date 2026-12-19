@@ -466,6 +466,7 @@ int main(int argc, char* argv[]) {
 		checkTeachers(*partyTables, talk, TALK_DIR, errors); // plan knowledge
 		checkQuests(*partyTables, tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
 		checkShops(*partyTables, tables, TABLES_DIR, errors); // plan village-shops
+		checkTongues(*partyTables, tables, TABLES_DIR, errors); // plan languages
 	}
 	if (!errors.empty() || !partyTables)
 		return printErrors(errors);

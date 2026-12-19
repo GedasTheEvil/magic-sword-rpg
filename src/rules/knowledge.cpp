@@ -13,6 +13,14 @@ std::string nameOf(const PartyTables& tables, std::string_view id) {
 	return row != nullptr ? row->text : std::string(id);
 }
 
+// A tongue's short name (plan languages): its award row's text without " tongue" ("Baltic"); else the whole text.
+std::string shortName(const PartyTables& tables, std::string_view id) {
+	std::string name = nameOf(tables, id);
+	if (constexpr std::string_view TONGUE = " tongue"; name.ends_with(TONGUE))
+		name.resize(name.size() - TONGUE.size());
+	return name;
+}
+
 // A guild's membership (plan magic-guilds): joined, not learned.
 bool isGuild(const PartyTables& tables, std::string_view id) {
 	const AwardRow* row = tables.award(id);
@@ -56,7 +64,15 @@ learnText(const PartyTables& tables, const Party& party, int member, std::string
 	const bool guild = isGuild(tables, id);
 	switch (check) {
 	case LearnCheck::Ok:
-		return std::format("{} {} {} for {} gold", who, guild ? "joins the" : "learns", name, row->price);
+		return std::format(
+			"{} {} {} for {} gold",
+			who,
+			guild						? "joins the"
+			: name.ends_with(" tongue") ? "learns the" // plan languages
+										: "learns",
+			name,
+			row->price
+		);
 	case LearnCheck::Known:
 		return guild ? std::format("{} is a member of the {} already", who, name)
 					 : std::format("{} knows {} already", who, name);
@@ -68,8 +84,38 @@ learnText(const PartyTables& tables, const Party& party, int member, std::string
 	return std::format("'{}' is not a knowledge", id);
 }
 
+bool understands(const Party& party, const NpcRow& person) {
+	return std::ranges::any_of(person.speaks, [&](const std::string& tongue) { return knows(party, tongue); });
+}
+
+std::string notUnderstood(const PartyTables& tables, const NpcRow& person) {
+	return std::format(
+		"You don't understand {}.",
+		shortName(tables, person.speaks.empty() ? "baltic" : person.speaks.front())
+	);
+}
+
+void checkTongues(
+	const PartyTables& partyTables,
+	const Tables& tables,
+	const std::string& tablesDir,
+	std::vector<std::string>& errors
+) {
+	for (const NpcRow& person : tables.npcs)
+		for (const std::string& tongue : person.speaks)
+			if (partyTables.knowledgeRow(tongue) == nullptr)
+				errors.push_back(
+					std::format(
+						"{}/npcs.tsv:{}: speaks: no knowledge '{}' in knowledge.tsv",
+						tablesDir,
+						person.line,
+						tongue
+					)
+				);
+}
+
 std::string learnTitle(const PartyTables& tables, std::string_view id) {
-	return (isGuild(tables, id) ? "Join the " : "Learn ") + nameOf(tables, id);
+	return isGuild(tables, id) ? "Join the " + nameOf(tables, id) : "Learn " + shortName(tables, id);
 }
 
 std::string learnOffer(const PartyTables& tables, std::string_view id) {
@@ -77,7 +123,8 @@ std::string learnOffer(const PartyTables& tables, std::string_view id) {
 	const int price = row != nullptr ? row->price : 0;
 	if (isGuild(tables, id))
 		return std::format("I can make you a member of the {} for {} gold.", nameOf(tables, id), price);
-	return std::format("I can teach you {} for {} gold.", nameOf(tables, id), price);
+	const std::string name = nameOf(tables, id); // a tongue: "the Baltic tongue" (plan languages)
+	return std::format("I can teach you {}{} for {} gold.", name.ends_with(" tongue") ? "the " : "", name, price);
 }
 
 void checkTeachers(

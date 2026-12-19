@@ -182,8 +182,9 @@ std::vector<std::string>
 giveSkillItems(const Tables& tables, const PartyTables& partyTables, const std::string& mediaDir, Character& c);
 // Gives every member the skills' items (giveSkillItems), then the default party's starting items (party_default.tsv's
 // items, plan inventory-screen: a place's extras) in the grids, each at its first free cell (its cells from its
-// picture under `mediaDir`). An unknown item or one without room is an error
-// (`<tablesDir>/party_default.tsv:7: items: ...`).
+// picture under `mediaDir`), and the main line's opening (plan invitation-letter): each quest with no giver is given,
+// its bring goal's items (the duke's letter) in the first member's grid, else the next one's with room. An unknown
+// item or one without room is an error (`<tablesDir>/party_default.tsv:7: items: ...`).
 void giveStartingItems(
 	const Tables& tables,
 	const PartyTables& partyTables,

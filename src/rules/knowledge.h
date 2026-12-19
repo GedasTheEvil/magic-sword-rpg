@@ -30,10 +30,25 @@ LearnCheck learn(const PartyTables& tables, Party& party, int member, std::strin
 // gold", "Eglė is a member of the Guild of Fire already".
 [[nodiscard]] std::string
 learnText(const PartyTables& tables, const Party& party, int member, std::string_view id, LearnCheck check);
-// A teacher's tile ("Learn Cartography") and their offer under the greeting ("I can teach you Cartography for 500
-// gold."); a guild's ("Join the Guild of Fire", "I can make you a member of the Guild of Fire for 50 gold.").
+// A teacher's tile ("Learn Cartography", a tongue's "Learn Germanic") and their offer under the greeting ("I can
+// teach you Cartography for 500 gold.", "I can teach you the Germanic tongue for 200 gold."); a guild's ("Join the
+// Guild of Fire", "I can make you a member of the Guild of Fire for 50 gold.").
 [[nodiscard]] std::string learnTitle(const PartyTables& tables, std::string_view id);
 [[nodiscard]] std::string learnOffer(const PartyTables& tables, std::string_view id);
+// Tongues (plan languages, game-lore.md Tongues and letters): a person speaks the tongues of npcs.tsv's `speaks`
+// (default Baltic). The party talks with them while a conscious member knows one; else they say only
+// notUnderstood's line (no topics, no quests, no teaching), and trade costs FOREIGN_MARKUP percent more (shops.h).
+[[nodiscard]] bool understands(const Party& party, const NpcRow& person);
+// "You don't understand Baltic.": the person's first tongue, its award row's text without " tongue".
+[[nodiscard]] std::string notUnderstood(const PartyTables& tables, const NpcRow& person);
+// Every person's tongues are knowledge rows: errors as `<tablesDir>/npcs.tsv:12: speaks: ...`.
+void checkTongues(
+	const PartyTables& partyTables,
+	const Tables& tables,
+	const std::string& tablesDir,
+	std::vector<std::string>& errors
+);
+
 // Every `teaches ID` names a knowledge row: errors as `<talkDir>/eitvilas.txt:12: teaches: ...`.
 void checkTeachers(
 	const PartyTables& tables,

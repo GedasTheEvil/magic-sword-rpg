@@ -1,0 +1,12 @@
+# Plan invitation-letter: a new game's first character holds the duke's letter in the grid; a right-click reads it
+# (the info box: its name, then the letter's paragraphs); its quest "Answer the duke's call" is current.
+map pagirys
+character 1
+wait 5
+expect quests == 1
+shot grid
+press 34.5 11 right
+wait 2
+shot read
+release right
+wait 2

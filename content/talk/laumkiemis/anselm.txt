@@ -1,0 +1,22 @@
+# Brother Anselm, the Germanic missionary in his lone house on the river road north of Laumkiemis (plan languages;
+# game-lore.md Tongues and letters). He speaks the Olden tongue, Baltic and Germanic, and teaches the last two: a party
+# without a Balt learns Baltic here.
+greeting
+Peace be with you, travellers. Come in, come in. Few stop at my door: the villagers think I bring bad luck, the knights
+think I have gone native.
+
+topic tongues Tongues
+In Laumkiemis they speak only Baltic, and in the Order's towns only Germanic. The Olden tongue gets you to the
+market, not into a man's trust. I can teach you both. The first lesson is free: listen more than you speak.
+
+topic self Who you are
+I came with the Order to bring the tribes the faith. I stayed to learn their tongue first, so they could hear me. The
+knights did not like that. Now I live here, between the two, and I am not sorry.
+
+topic road The road north
+This road follows the Juodupis north. Travellers say the duke's city lies that way, and that he welcomes every faith.
+If it is true, it is a rare thing. Go and see, and come back and tell me.
+
+teaches baltic
+
+teaches germanic

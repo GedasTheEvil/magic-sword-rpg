@@ -5,6 +5,7 @@
 #include "gl/matrix_stack.h"
 #include "textures.h"
 #include <algorithm>
+#include <iterator>
 #include <string>
 #include <filesystem>
 #include <memory>
@@ -395,7 +396,12 @@ void drawInfo(Font& small, const Rect& canvas) {
 	const InfoRequest wanted = std::exchange(infoWanted, {});
 	if (!infoHold.Shows(wanted.text))
 		return;
-	const std::vector<std::string> lines = StatusBox::SplitLines(wanted.text);
+	std::vector<std::string> lines;
+	for (const std::string& line : StatusBox::SplitLines(wanted.text))
+		if (small.TextWidth(line.c_str()) <= INFO_WRAP)
+			lines.push_back(line);
+		else
+			std::ranges::copy(wrap(small, line, INFO_WRAP), std::back_inserter(lines));
 	float textW = 0.f;
 	for (const std::string& line : lines)
 		textW = std::max(textW, small.TextWidth(line.c_str()));

@@ -191,8 +191,13 @@ common tongue, never taught), a Balt the Baltic tongue and rune lore, a German t
 Latin), a Slav the Slavic tongue. No Balt in the party: no one speaks Baltic. Learned once from a teacher for gold
 only, by one character (the selected one), no skill points; listed on that character's Awards page, not the Skills
 page. Tongues: Baltic 100 gold, Slavic 150, Germanic 200, Latin 300 (the user, 2026-12-17). A tongue gates talk (plan
-[languages](plan/languages.feature.draft.opus.md): the Order's people speak only Germanic, taught outside their towns;
-trade without a shared tongue still works at 30 % worse prices, whatever the merchant skill), letters gate books and spell books (sold only in Christian towns), rune lore the
+[languages](plan/languages.feature.md): a person speaks the tongues of npcs.tsv's `speaks`, default Baltic;
+the Order's people will speak only Germanic, taught outside their towns). With no conscious member who knows one, the
+person's only words are "You don't understand Baltic." (their first tongue): no topics, quests or Learn tiles, the
+Trade and Buy food tiles stay; trade without a shared tongue works at 30 % worse prices (buy x 1.3, sell x 0.7, on top
+of the merchant skill's haggle, a grandmaster's too), the shop's heading says why. The first teacher of tongues:
+Brother Anselm, a Germanic missionary in a lone house on the river road north of Laumkiemis (Olden, Baltic and
+Germanic; teaches Baltic and Germanic): a party without a Balt learns Baltic there, nothing forces it. Letters gate books and spell books (sold only in Christian towns), rune lore the
 Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the map screen (M: the area the party is in, only what it has seen; plans
 [cartography](plan/solved/cartography.feature.md), [map-screen](plan/solved/map-screen.feature.md); without it "No one can read a map", the minimap and compass stay for
 everyone). The world map comes later and is not limited to a single area (the user, 2026-12-18; plan
@@ -596,6 +601,11 @@ a weapon's skill, damage dice, attack bonus, two-handed; armour's skill (light_a
 shield; plan character-skills-page) and armour value; any rank of the skill uses an item, unless its table gives an
 optional rank requirement (user, 2026-12-11; plan item-skill-ranks).
 
+**Readable items** (plan [invitation-letter](plan/invitation-letter.feature.md)): a book or quest item names a
+`text`, `content/texts/<group>/<id>.txt` (plain lines, a blank line between paragraphs, `#` comments); its right-click
+info box shows the text after the name, a blank line before each paragraph, the long lines wrapped. The duke's letter of
+invitation (a quest item, 1 x 2 cells, `tools/textures/letters.py`) is in the first character's grid at every new game.
+
 **Pictures and the paper doll**, MM6-8's way: one flat picture per item, the same size in the inventory grid (its grid
 cells from its pixel size) and on the paper doll. A worn item is modelled on the doll's one base body and rendered
 there (`tools/paper_doll.py`): its picture is its doll layer cropped to whole cells, its row's `doll_offset` that
@@ -702,6 +712,11 @@ The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold
 the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every
 bat in the bat cave (200 gold, 500 experience, his bow).
 
+A quest with no giver is the party's from a new game, with no tile (plan
+[invitation-letter](plan/invitation-letter.feature.md)): "Answer the duke's call", its bring goal's item (the
+duke's letter) in the first character's grid; it stays current until the duke takes the letter (plan
+[dukes-errand](plan/dukes-errand.feature.draft.opus.md)).
+
 ## Trade
 
 Plan [village-shops](plan/solved/village-shops.feature.md) (2026-12-17; the agent's choices, open to change).
@@ -724,8 +739,9 @@ factor, normal 1, expert 2, master 3, as Identify item's) up to 30 takes that ma
 many to the share; grandmaster the full 30 (buys at 70 %, sells at 60 %: never a profit). The first map's: the smith
 Tautvydas (weapons and armour; buys and identifies melee, ranged and armour for 20 gold), the herb woman Žieda (healing
 potions, antidotes and three herbs; buys and identifies potions and reagents for 10), the tavern keeper Rimgailė (food,
-2 gold a meal). Not yet: repair (items do not break yet), a bed at the tavern, restocking, the worse price without a
-shared tongue (plan [languages](plan/languages.feature.draft.opus.md)).
+2 gold a meal). Without a shared tongue with the keeper the prices are 30 % worse ([Party](#party), Knowledge; plan
+[languages](plan/languages.feature.md)). Not yet: repair (items do not break yet), a bed at the tavern,
+restocking.
 
 ## Time
 

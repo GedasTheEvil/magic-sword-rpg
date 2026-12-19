@@ -345,6 +345,17 @@ void giveStartingItems(
 				);
 		}
 	}
+	// The main line's opening (plan invitation-letter): a quest with no giver is the party's from the start.
+	for (const QuestRow& q : partyTables.quests) {
+		if (!q.giver.empty())
+			continue;
+		party.quests[q.id].given = true;
+		for (const auto& [id, n] : q.goal.items)
+			if (const ItemRow* row = tables.item(id))
+				for (int k = 0; k < n; k++)
+					if (putInGrids(tables, party, 0, *row, itemCellsOf(*row, mediaDir)) < 0)
+						fileErrors.add(0, "no room for the " + row->name + " (quest " + q.id + ") in the grids");
+	}
 	errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
 }
 

@@ -9,6 +9,8 @@
 #include "../model/model_info.h"
 #include <array>
 #include <cstdint>
+#include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -28,6 +30,8 @@
 // game run.
 
 constexpr const char* TABLES_DIR = CONTENT_DIR "tables";
+// The texts a readable item names (plan invitation-letter): <TEXTS_DIR>/<group>/<id>.txt.
+constexpr const char* TEXTS_DIR = CONTENT_DIR "texts";
 
 // --- Monsters ---
 
@@ -258,7 +262,7 @@ struct ItemRow {
 	float recovery = 2.f; // seconds a character waits after a blow or a shot with it (plan monster-combat), weapons
 	bool twoHanded = false; // melee
 	int armour = 0; // the armour value, armour
-	std::string text; // books: the text id (letters, notes, books)
+	std::string text; // books and quest items: the text id (letters, notes, books), read by a right-click
 	std::string teaches; // books and rune stones: the spell (spells.tsv) it teaches (plan magic-normal-spells)
 	PotionEffect potion = PotionEffect::None; // potions: what drinking it does...
 	int potionAmount = 0; // ...by how much (heal: health)
@@ -354,6 +358,9 @@ struct NpcRow {
 	float size = 1.75f; // a walker's height, metres (the model is drawn unit size, then scaled)
 	float facingDeg = 0.f; // turns the model to look forward (as monsters.tsv's)
 	float speed = 1.2f; // a walker's pace, metres a second
+	// The tongues they speak (plan languages; knowledge.tsv rows): the party talks with them while a conscious member
+	// knows one. Default: Baltic, the land's.
+	std::vector<std::string> speaks{"baltic"};
 	int line = 0;
 };
 
@@ -455,6 +462,8 @@ struct Tables {
 	std::vector<NpcRow> npcs;
 	std::vector<MonthRow> months; // the year's twelve, in order (plan calendar)
 	std::vector<SpellRow> spells; // plan magic-normal-spells
+	// What the readable items say (plan invitation-letter): by text id, its paragraphs apart by '\n'.
+	std::map<std::string, std::string, std::less<>> texts;
 
 	[[nodiscard]] const MonsterRow* monster(std::string_view id) const;
 	[[nodiscard]] const DecorRow* decorRow(std::string_view id) const;
@@ -464,6 +473,8 @@ struct Tables {
 	[[nodiscard]] const BuildingRow* building(std::string_view id) const;
 	[[nodiscard]] const NpcRow* npc(std::string_view id) const;
 	[[nodiscard]] const SpellRow* spell(std::string_view id) const;
+	// The text of that id; empty: none.
+	[[nodiscard]] std::string_view textOf(std::string_view id) const;
 	// The people inside building `id`, in the table's order.
 	[[nodiscard]] std::vector<const NpcRow*> peopleIn(std::string_view id) const;
 };
@@ -493,8 +504,14 @@ std::optional<SpellLength> parseSpellLength(std::string_view text);
 // reagent's plant not in `tables.decor` is an error on its row (plan foraging).
 void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors);
 
-// Loads every table under `dir` (TABLES_DIR); its errors as `dir/items/melee.tsv:12: damage: '3x4' is not dice`.
-std::optional<Tables> loadTables(const std::string& dir, std::vector<std::string>& errors);
+// A text file's paragraphs (plan invitation-letter): its lines joined by spaces, a blank line between two paragraphs,
+// `#` lines left out; the paragraphs apart by '\n'.
+std::string parseText(std::string_view text);
+
+// Loads every table under `dir` (TABLES_DIR), and the items' texts from `textsDir` (a missing one is an error on the
+// item's row); its errors as `dir/items/melee.tsv:12: damage: '3x4' is not dice`.
+std::optional<Tables>
+loadTables(const std::string& dir, std::vector<std::string>& errors, const std::string& textsDir = TEXTS_DIR);
 
 // The files the rows name, under `mediaDir` (MEDIA_DIR): models (a monster's required clips too), textures, inventory
 // pictures (their grid size too). A missing one is an error with the row's file and line.

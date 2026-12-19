@@ -338,3 +338,33 @@ TEST_CASE("decor.tsv: a model's flame and where it burns (plan map-indoor)") {
 	CHECK(all[2].find("'0 1' is not X Y Z") != std::string::npos);
 	CHECK(all[3].find("'candle' is not one of torch, brazier, lamp") != std::string::npos);
 }
+
+TEST_CASE("texts (plan invitation-letter): paragraphs of joined lines, comments left out; a missing one is an error") {
+	CHECK(
+		parseText("# a comment\n\nFirst line\n  and its next.\n\n\nSecond.\n") == "First line and its next.\nSecond."
+	);
+	CHECK(parseText("").empty());
+	std::vector<std::string> errors;
+	const std::optional<Tables> shipped = loadTables(TABLES_DIR, errors, "no/such/dir");
+	CHECK_FALSE(shipped);
+	REQUIRE_FALSE(errors.empty());
+	CHECK(std::ranges::any_of(errors, [](const std::string& e) {
+		return e.find("items/quest.tsv:") != std::string::npos &&
+			   e.find("text: no file no/such/dir/") != std::string::npos;
+	}));
+}
+
+TEST_CASE("npcs.tsv: `speaks` (plan languages): the tongues apart by spaces, Baltic when empty") {
+	MapErrors errors("n");
+	const std::vector<NpcRow> rows = parseNpcs(
+		"id\tname\trole\tinfo\tbuilding\tspeaks\n"
+		"a\tA\tx\ty\thall\t\n"
+		"b\tB\tx\ty\thall\tgermanic latin\n",
+		{BuildingRow{"hall", "Hall", "t", 1}},
+		errors
+	);
+	REQUIRE(errors.all().empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].speaks == std::vector<std::string>{"baltic"});
+	CHECK(rows[1].speaks == std::vector<std::string>{"germanic", "latin"});
+}

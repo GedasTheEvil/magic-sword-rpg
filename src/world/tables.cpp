@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <set>
 #include <sstream>
@@ -124,6 +125,7 @@ constexpr TsvColumn BOOK[] = {{"text"}, {"teaches"}}; // one of them (plan magic
 constexpr TsvColumn RUNE[] = {{"teaches", true}}; // a rune stone (plan magic-normal-spells)
 constexpr TsvColumn POTION[] = {{"effect"}, {"amount"}};
 constexpr TsvColumn REAGENT[] = {{"plant"}}; // plan foraging
+constexpr TsvColumn QUEST[] = {{"text"}}; // a readable one: the duke's letter (plan invitation-letter)
 
 std::vector<TsvColumn> itemColumns(ItemKind kind) {
 	std::vector<TsvColumn> columns(std::begin(COMMON), std::end(COMMON));
@@ -157,6 +159,8 @@ std::vector<TsvColumn> itemColumns(ItemKind kind) {
 		add(REAGENT);
 		break;
 	case ItemKind::Quest:
+		add(QUEST);
+		break;
 	case ItemKind::Misc:
 		break;
 	}
@@ -384,6 +388,7 @@ constexpr TsvColumn NPC_COLUMNS[] = {
 	{"size"},
 	{"facing"},
 	{"speed"},
+	{"speaks"},
 };
 
 } // namespace
@@ -396,6 +401,35 @@ const EnchantmentRow* Tables::enchantment(std::string_view id) const { return fi
 const BuildingRow* Tables::building(std::string_view id) const { return findRow(buildings, id); }
 const NpcRow* Tables::npc(std::string_view id) const { return findRow(npcs, id); }
 const SpellRow* Tables::spell(std::string_view id) const { return findRow(spells, id); }
+
+std::string_view Tables::textOf(std::string_view id) const {
+	const auto it = texts.find(id);
+	return it == texts.end() ? std::string_view{} : std::string_view(it->second);
+}
+
+std::string parseText(std::string_view text) {
+	std::string out, paragraph;
+	const auto end = [&] {
+		if (paragraph.empty())
+			return;
+		out += (out.empty() ? "" : "\n") + paragraph;
+		paragraph.clear();
+	};
+	std::istringstream in{std::string(text)};
+	for (std::string line; std::getline(in, line);) {
+		const size_t first = line.find_first_not_of(" \t\r");
+		if (first == std::string::npos) {
+			end();
+			continue;
+		}
+		if (line[first] == '#')
+			continue;
+		const size_t last = line.find_last_not_of(" \t\r");
+		paragraph += (paragraph.empty() ? "" : " ") + line.substr(first, last - first + 1);
+	}
+	end();
+	return out;
+}
 
 std::vector<const NpcRow*> Tables::peopleIn(std::string_view id) const {
 	std::vector<const NpcRow*> out;
@@ -529,6 +563,8 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 			if (kind == ItemKind::Book && item.text.empty() && item.teaches.empty())
 				r.error("text", "a book needs a text or a spell it teaches");
 		}
+		if (kind == ItemKind::Quest)
+			item.text = r.id("text");
 		if (kind == ItemKind::Reagent)
 			item.plant = r.id("plant");
 		if (kind == ItemKind::Potion) {
@@ -643,6 +679,9 @@ std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingR
 		n.size = r.number("size", 0.3f, 4.f, 1.75f);
 		n.facingDeg = r.number("facing", -360.f, 360.f, 0.f);
 		n.speed = r.number("speed", 0.1f, 5.f, 1.2f);
+		std::istringstream tongues{std::string(r.cell("speaks"))};
+		if (std::vector<std::string> words{std::istream_iterator<std::string>(tongues), {}}; !words.empty())
+			n.speaks = std::move(words);
 		if (!n.building.empty() && findRow(buildings, n.building) == nullptr)
 			r.error("building", "unknown building '" + n.building + "' (not in buildings.tsv)");
 		if (n.building.empty() && n.model.empty())
@@ -704,7 +743,8 @@ loadFile(const std::string& path, Parse parse, std::vector<std::string>& all) {
 
 } // namespace
 
-std::optional<Tables> loadTables(const std::string& dir, std::vector<std::string>& errors) {
+std::optional<Tables>
+loadTables(const std::string& dir, std::vector<std::string>& errors, const std::string& textsDir) {
 	const size_t before = errors.size();
 	Tables tables;
 	tables.monsters = loadFile(dir + "/monsters.tsv", parseMonsters, errors);
@@ -731,6 +771,18 @@ std::optional<Tables> loadTables(const std::string& dir, std::vector<std::string
 		addItems(tables, std::move(rows), fileErrors);
 		errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
 	}
+	for (const ItemRow& item : tables.items) // their texts (plan invitation-letter)
+		if (!item.text.empty() && !tables.texts.contains(item.text)) {
+			const std::string path = Paths::find(textsDir, item.text + ".txt");
+			if (!std::filesystem::is_regular_file(path)) {
+				errors.push_back(
+					std::format("{}:{}: text: no file {}", dir + "/" + itemFile(item.kind), item.line, path)
+				);
+				continue;
+			}
+			if (const std::optional<std::string> text = readText(path, errors))
+				tables.texts.emplace(item.text, parseText(*text));
+		}
 	if (errors.size() != before)
 		return std::nullopt;
 	return tables;

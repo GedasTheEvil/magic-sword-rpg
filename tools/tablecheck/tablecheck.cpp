@@ -8,6 +8,7 @@
 
 #include "../../src/core/paths.h"
 #include "../../src/rules/character.h"
+#include "../../src/rules/knowledge.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/rules/quests.h"
 #include "../../src/rules/shops.h"
@@ -33,6 +34,7 @@ int main() {
 			giveStartingItems(*tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
 			checkQuests(*partyTables, *tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
 			checkShops(*partyTables, *tables, TABLES_DIR, errors); // plan village-shops
+			checkTongues(*partyTables, *tables, TABLES_DIR, errors); // plan languages
 		}
 		for (const std::string& map : Paths::mapDirs(CONTENT_DIR "maps"))
 			if (std::filesystem::exists(map + "/indoor.map"))

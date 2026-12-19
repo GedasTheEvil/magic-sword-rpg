@@ -1,0 +1,3 @@
+# Plan invitation-letter: a new game's start in Laumkiemis, Darius's inventory open: the duke's letter in his grid.
+map pagirys
+character 1

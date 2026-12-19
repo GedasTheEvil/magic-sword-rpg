@@ -1,0 +1,23 @@
+# Plan languages: a party without a Balt (no member knows Baltic): the smith Tautvydas says only "You don't understand
+# Baltic.", no topics; his Trade tile still opens the shop, its prices 30 % worse (the heading says why): a dagger
+# costs 32 gold, not 25.
+map pagirys
+at 251.12 290.10
+face 252
+forget baltic
+gold 300
+wait 5
+key F
+wait 2
+expect screen == building
+expect npc == tautvydas
+shot smith
+expect topic == none
+click 46.9 68.4
+wait 2
+expect topic == buy
+shot shelf
+click 46.1 29.8
+wait 2
+expect gold == 268
+shot bought

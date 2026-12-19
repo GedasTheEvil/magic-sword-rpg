@@ -129,10 +129,12 @@ void LinkScreens::pick(int person) {
 	}
 	quests_ = partyTables_ != nullptr ? questsOf(*partyTables_, people_[static_cast<size_t>(person)]->id)
 									  : std::vector<const QuestRow*>{};
+	const NpcRow& who = *people_[static_cast<size_t>(person)];
+	understood_ = party_ == nullptr || understands(*party_, who); // plan languages
 	// A guild's keeper turns away a party without one of its members (plan magic-guilds, play-test round 1).
 	barred_ = shop_ != nullptr && party_ != nullptr && !admits(*shop_, *party_);
-	if (barred_) {
-		greeting_ = "Members only.";
+	if (!understood_ || barred_) {
+		greeting_ = !understood_ && partyTables_ != nullptr ? notUnderstood(*partyTables_, who) : "Members only.";
 		setOptions();
 		return;
 	}
@@ -163,13 +165,15 @@ void LinkScreens::setOptions() {
 	}
 	if (picked_ >= 0 && !barred_)
 		if (const Talk* talk = talkOf(*people_[static_cast<size_t>(picked_)])) {
-			for (const Topic& t : talk->topics)
-				options_.push_back(t.title);
-			for (const QuestRow* q : quests_)
-				options_.push_back(q->title);
-			if (partyTables_ != nullptr)
-				for (const Teaching& t : talk->teaches)
-					options_.push_back(learnTitle(*partyTables_, t.id));
+			if (understood_) { // plan languages: no shared tongue, no talk; trade still
+				for (const Topic& t : talk->topics)
+					options_.push_back(t.title);
+				for (const QuestRow* q : quests_)
+					options_.push_back(q->title);
+				if (partyTables_ != nullptr)
+					for (const Teaching& t : talk->teaches)
+						options_.push_back(learnTitle(*partyTables_, t.id));
+			}
 			if (shop_ != nullptr && !shopTiles_.empty())
 				options_.emplace_back("Trade");
 			if (shop_ != nullptr && shop_->meal > 0 && party_ != nullptr)
@@ -242,9 +246,10 @@ std::optional<Trip> LinkScreens::choose(int option) {
 	const Talk* talk = person() != nullptr && !barred_ ? talkOf(*person()) : nullptr;
 	if (talk == nullptr)
 		return std::nullopt;
-	const auto topics = static_cast<int>(talk->topics.size());
-	const int quests = topics + static_cast<int>(quests_.size());
-	const int learns = quests + static_cast<int>(talk->teaches.size());
+	// Not understood (plan languages): no topic, quest or Learn tile, the shop's tiles first.
+	const auto topics = understood_ ? static_cast<int>(talk->topics.size()) : 0;
+	const int quests = topics + (understood_ ? static_cast<int>(quests_.size()) : 0);
+	const int learns = quests + (understood_ ? static_cast<int>(talk->teaches.size()) : 0);
 	if (option >= learns && shop_ != nullptr && party_ != nullptr) { // Trade, Buy food (plan village-shops)
 		if (option == learns && !shopTiles_.empty())
 			page_ = shopTiles_.front();
@@ -278,6 +283,8 @@ std::optional<Trip> LinkScreens::choose(int option) {
 	return std::nullopt;
 }
 
+Tongue LinkScreens::tongue() const { return understood_ ? Tongue::Shared : Tongue::Foreign; }
+
 int LinkScreens::member() const { return selected_ != nullptr ? std::max(*selected_, 0) : 0; }
 
 ui::FieldGrid LinkScreens::shopGrid(const ui::TalkLayout& l) const {
@@ -296,9 +303,9 @@ void LinkScreens::trade(int x, int y) {
 	if (page_ == Page::Buy) {
 		const std::vector<Ware> shelved = wares();
 		if (const Ware* w = wareAt(shelved, x, y))
-			done = buy(*partyTables_, *shop_, *party_, member(), *w->row, w->cells);
+			done = buy(*partyTables_, *shop_, *party_, member(), *w->row, w->cells, tongue());
 	} else if (page_ == Page::Sell)
-		done = sell(*tables_, *shop_, *party_, member(), x, y);
+		done = sell(*tables_, *shop_, *party_, member(), x, y, tongue());
 	else if (page_ == Page::Identify)
 		done = identifyFor(*tables_, *shop_, *party_, member(), x, y);
 	if (!done.message.empty())
@@ -551,13 +558,15 @@ void LinkScreens::drawShop(const ui::TalkLayout& l, int hoveredOption, float x, 
 				*w.row,
 				r,
 				false,
-				std::format("{}: {} gold, {} left", w.row->name, buyPrice(*w.row, haggled), w.left)
+				std::format("{}: {} gold, {} left", w.row->name, buyPrice(*w.row, haggled, tongue()), w.left)
 			);
 			if (w.left > 1)
 				counts.emplace_back(r, std::format("x{}", w.left));
 		}
-		if (heading.empty())
-			heading = std::format("{}'s wares: a click buys one for {}", keeper.name, c.name);
+		if (heading.empty()) // no shared tongue (plan languages): the heading says why the prices are worse
+			heading = understood_
+						  ? std::format("{}'s wares: a click buys one for {}", keeper.name, c.name)
+						  : std::format("{}'s wares: {} % dearer, no shared tongue", keeper.name, FOREIGN_MARKUP);
 	} else {
 		for (const PlacedItem& placed : c.inventory.items()) {
 			const ItemRow* row = tables_->item(placed.item.id);
@@ -566,7 +575,7 @@ void LinkScreens::drawShop(const ui::TalkLayout& l, int hoveredOption, float x, 
 			const std::string name = itemName(*tables_, placed.item);
 			const Rect r = ui::fieldCells(g, placed.x, placed.y, placed.cells.w, placed.cells.h);
 			if (page_ == Page::Sell) {
-				const std::optional<int> price = salePrice(*tables_, *shop_, placed.item, haggled);
+				const std::optional<int> price = salePrice(*tables_, *shop_, placed.item, haggled, tongue());
 				item(
 					placed.item,
 					*row,
@@ -587,7 +596,9 @@ void LinkScreens::drawShop(const ui::TalkLayout& l, int hoveredOption, float x, 
 			heading = std::format(
 				"{}'s pack: a click {}",
 				c.name,
-				page_ == Page::Sell ? "sells an item" : std::format("identifies one for {} gold", shop_->identify)
+				page_ != Page::Sell ? std::format("identifies one for {} gold", shop_->identify)
+				: understood_		? "sells an item"
+									: std::format("sells, {} % cheaper: no shared tongue", FOREIGN_MARKUP)
 			);
 	}
 	ui::strokeRect(g.grid, ui::WOOD, 1.f, 1.5f);

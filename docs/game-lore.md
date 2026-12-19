@@ -124,7 +124,7 @@ game. The city stays neutral ground on both paths (proposal).
 
 **The duke's city** (the user, 2026-12-19): **Kernavė**, north of Pagirys along the river road (plan
 [kernave-city](plan/kernave-city.feature.draft.opus.md)). The letter's text: plan
-[invitation-letter](plan/invitation-letter.feature.draft.opus.md).
+[invitation-letter](plan/invitation-letter.feature.md).
 
 **The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/dukes-errand.feature.draft.opus.md)): the
 quest that wins the fort's land (step 2) is no great deed but an errand across every faction. The duke sends the party
@@ -207,7 +207,7 @@ Its people forage, pick mushrooms and berries, and hunt. The village is Laumkiem
 Laumežeris and the river Juodupis; in its forest the bog Raganų raistas, north-west the hill fort Ąžuolkalnis (the
 user, 2026-12-13). Its people (plans village-npcs, village-walkers): the elder Vaidotas, the herb woman
 Žieda, the smith Tautvydas, the tavern keeper Rimgailė and the hunter Eitvilas at her tavern, the weaver Butvilė, the
-fisherman Gaudrimas, the young Vaiva; in the street the boy Linas, the farmer Rimvydas, old Butrimas and Mingailė
+fisherman Gaudrimas, the young Vaiva, Brother Anselm on the river road north; in the street the boy Linas, the farmer Rimvydas, old Butrimas and Mingailė
 with her basket.
 
 ## Tongues and letters
@@ -224,7 +224,9 @@ the main tongue of no land, region or faction, preferred by no one. Those who tr
 it from birth (that is how a party from different lands talks), and so do the teachers of tongues, travellers and
 scholars. Traders know only its basics, so trade in it works but without haggling (the 30 % worse prices). Villagers
 of every land speak only their own tongue. A party without a Balt finds, on the path from the first village to the
-region's exit, a Germanic missionary who speaks the Olden tongue and teaches Baltic and Germanic. Spoken only for now;
+region's exit, a Germanic missionary who speaks the Olden tongue and teaches Baltic and Germanic: Brother Anselm, a
+monk of the Order who left its walls to live among the tribes, in a lone house on the river road north of Laumkiemis
+(the way to Kernavė); the villagers think he brings bad luck, the knights that he has gone native (plan languages). Spoken only for now;
 books stay Latin.
 
 Letters came with the Order: books, charters and spell books are written, and only clerks and monks read them, so

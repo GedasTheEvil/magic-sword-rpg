@@ -1,6 +1,6 @@
 # The duke's letter of invitation: in the packs at the start, readable
 
-Status: draft 2026-12-19, size M, needs nothing first.
+Status: implemented 2026-12-19, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs nothing first.
 
 ## Idea
 
@@ -49,7 +49,28 @@ user: "use your imagination"); the text below is confirmed (the user, 2026-12-19
   quests and never completes.
 * Unit tests: a new party holds the letter; the text loads; a quest item cannot be sold or dropped.
 
+## Done (2026-12-19)
+
+* `invitation_letter` in `items/quest.tsv`: quest items got an optional `text` column (the smaller change); the texts
+  in `content/texts/<group>/<id>.txt` (group `quest`; media_check's `content/texts` by the item's kind), loaded with the
+  tables (`Tables::texts`, `parseText`; a missing one is an error on the item's row). The herb woman's note has its
+  text too.
+* No separate reading box: the right-click info box shows the text after the name, a blank line before each paragraph,
+  lines over `INFO_WRAP` (112 canvas units) wrapped. The letter fits the canvas with room to spare.
+* `answer_call` in quests.tsv has no giver: `giveStartingItems` gives it at every new game (the default party, the
+  creation's) and puts its bring goal's item in the first character's grid; `questsOf` skips it, `checkQuests` allows
+  it. Its award `quest_answer_call`. It stays current (its goal met: carried) until plan dukes-errand gives it its
+  receiver.
+* Not sold, not dropped: it has no value and no shop buys quest items (no sale price); the game has no dropping of
+  items yet. No new test for it.
+* Picture: `tools/textures/letters.py`, 64 x 128 (1 x 2 cells), the seal's rider pressed in red wax.
+* Tests: unit (quests_test: the start, the text, the info box; tables_test: parseText, a missing text); scenario
+  `tests/scenarios/invitation-letter.txt` (the grid, the right-click).
+
 ## Play-test
 
-* New game, default party: the first character's grid holds the letter; a right-click reads it; Current quests on the
-  Awards page shows "Answer the duke's call".
+* `bin/game --play tests/play/invitation-letter.txt`: Darius's grid holds a folded letter with a red seal; hold the
+  right button on it: the duke's letter, its paragraphs readable.
+* Awards page (the Awards tile): Current quests shows "Bring the duke's letter to his hall in Kernavė, north of
+  Laumkiemis".
+* A new game from the main menu (or the creation screen's party): the letter is there too.

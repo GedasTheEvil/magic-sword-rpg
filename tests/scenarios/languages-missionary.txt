@@ -1,0 +1,23 @@
+# Plan languages: Brother Anselm's lone house on the river road north of Laumkiemis; a party without a Balt talks with
+# him (he speaks the Olden tongue too) and learns Baltic from him for 100 gold.
+map pagirys
+at 284 112
+face 90
+forget baltic
+time 11:00
+wait 5
+shot house
+walk forward 5
+use
+wait 2
+expect screen == building
+expect npc == anselm
+shot anselm
+expect gold == 200
+click 85.7 59.4
+wait 2
+expect gold == 100
+shot learned
+key Escape
+wait 2
+expect screen == game

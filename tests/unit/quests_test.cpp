@@ -5,7 +5,9 @@
 #include "../../src/core/paths.h"
 #include "../../src/rules/awards.h"
 #include "../../src/rules/character_screen.h"
+#include "../../src/rules/party_create.h"
 #include "../../src/rules/quests.h"
+#include <algorithm>
 #include <optional>
 #include <string>
 #include <vector>
@@ -217,4 +219,37 @@ TEST_CASE("quests of a person, the quest log on the Awards page") {
 	CHECK(awardLineAt(page, page.lines[1].rect.cx(), page.lines[1].rect.cy()) == &page.lines[1]);
 	CHECK(awardAt(page, page.lines[1].rect.cx(), page.lines[1].rect.cy()) == nullptr);
 	CHECK_FALSE(page.empty);
+}
+
+TEST_CASE("the main line's opening (plan invitation-letter): a new party holds the duke's letter, its quest current") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	const std::optional<PartyTables> pt = loadPartyTables(TABLES_DIR, errors);
+	REQUIRE(errors.empty());
+	const QuestRow* call = pt->quest("answer_call");
+	REQUIRE(call != nullptr);
+	CHECK(call->giver.empty()); // no tile: the party's from the start
+	CHECK(questsOf(*pt, "").empty());
+	Party party = defaultParty(*pt);
+	giveStartingItems(*tables, *pt, TABLES_DIR, MEDIA_DIR, party, errors);
+	REQUIRE(errors.empty());
+	CHECK(countInGrids(party, "invitation_letter") == 1);
+	CHECK(std::ranges::any_of(party.members[0].inventory.items(), [](const PlacedItem& p) {
+		return p.item.id == "invitation_letter"; // the first character's
+	}));
+	CHECK(questStep(party, *call) == QuestStep::Ready); // carried; done once the duke takes it (plan dukes-errand)
+	const std::vector<const QuestRow*> current = currentQuests(*pt, party);
+	CHECK(std::ranges::contains(current, call));
+	checkQuests(*pt, *tables, TABLES_DIR, CONTENT_DIR "maps", errors);
+	CHECK(errors.empty()); // no giver is no error
+
+	// Its text: read by a right-click, the info box's lines after the name.
+	const ItemRow* letter = tables->item("invitation_letter");
+	REQUIRE(letter != nullptr);
+	CHECK(letter->kind == ItemKind::Quest);
+	CHECK(tables->textOf(letter->text).starts_with("To every free man and woman of every land"));
+	const std::string info = itemText(*tables, *pt, Item{"invitation_letter"});
+	CHECK(info.starts_with("Letter of invitation\n\nTo every free man"));
+	CHECK(info.ends_with("river road.\n\nVytenis, by his own seal.")); // a blank line between paragraphs
+	CHECK(tables->textOf("no_such_text").empty());
 }

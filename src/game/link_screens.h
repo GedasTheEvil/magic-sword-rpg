@@ -86,6 +86,9 @@ class LinkScreens : public Screen {
 	const ShopRow* shop_ = nullptr; // the picked one's shop, or null
 	std::vector<Page> shopTiles_; // the shop page's tiles before Back
 	bool barred_ = false; // a guild's keeper to a party without a member of it: "Members only.", Leave only
+	// The party speaks the picked person's tongue (plan languages); else their only words are "You don't understand
+	// Baltic.", no topics, quests or teaching, and trade is Foreign (shops.h).
+	bool understood_ = true;
 	std::function<void(int)> select_;
 	ItemPictures cells_{MEDIA_DIR}; // the items' cells
 	ItemIcons icons_;
@@ -113,6 +116,8 @@ class LinkScreens : public Screen {
 	void setOptions();
 	std::optional<Trip> take(const SDL_Event& event, const ScreenContext& c);
 	[[nodiscard]] int member() const;
+	// The deal's tongue (plan languages): Foreign when the party does not speak the keeper's.
+	[[nodiscard]] Tongue tongue() const;
 	[[nodiscard]] ui::FieldGrid shopGrid(const ui::TalkLayout& l) const;
 	[[nodiscard]] std::vector<Ware> wares();
 	void trade(int x, int y); // a click on cell (x, y) of the shop page's grid

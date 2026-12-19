@@ -6,6 +6,7 @@
 #include "party_tables.h"
 #include "../world/map_lines.h"
 #include "../world/tables.h"
+#include <cstdint>
 #include <functional>
 #include <optional>
 #include <string>
@@ -47,12 +48,18 @@ void checkShops(
 constexpr int MAX_HAGGLE = 30;
 constexpr int SALE_SHARE = 30; // the percentage of its value a shop pays for an item, before haggling
 [[nodiscard]] int haggle(const Character& trader);
-// What a shop asks: the value less the haggle, at least 1 gold.
-[[nodiscard]] int buyPrice(const ItemRow& row, int haggle);
+// Whether the party speaks the keeper's tongue (plan languages, understands in knowledge.h). Without it the deal is
+// in the Olden tongue's basics, no haggling over it: buying costs FOREIGN_MARKUP percent more, selling brings as much
+// less, on top of the Merchant skill's haggle (a grandmaster's too; the user, 2026-12-14).
+enum class Tongue : std::uint8_t { Shared, Foreign };
+constexpr int FOREIGN_MARKUP = 30;
+// What a shop asks: the value less the haggle, at least 1 gold; a Foreign deal's FOREIGN_MARKUP more.
+[[nodiscard]] int buyPrice(const ItemRow& row, int haggle, Tongue tongue = Tongue::Shared);
 // What the shop pays for an item: SALE_SHARE plus the haggle of its value (itemValue), at least 1 gold; an
-// unidentified one's base row's value alone and half that (design.md Items, MM's "sold cheap"). None: the shop does
-// not buy its kind, or it is worth nothing.
-[[nodiscard]] std::optional<int> salePrice(const Tables& tables, const ShopRow& shop, const Item& item, int haggle);
+// unidentified one's base row's value alone and half that (design.md Items, MM's "sold cheap"); a Foreign deal's
+// FOREIGN_MARKUP percent less. None: the shop does not buy its kind, or it is worth nothing.
+[[nodiscard]] std::optional<int>
+salePrice(const Tables& tables, const ShopRow& shop, const Item& item, int haggle, Tongue tongue = Tongue::Shared);
 // Whether the shop identifies the item: it identifies (a fee) and buys its kind.
 [[nodiscard]] bool identifies(const Tables& tables, const ShopRow& shop, const Item& item);
 
@@ -92,10 +99,19 @@ Trade buy(
 	Party& party,
 	int member,
 	const ItemRow& item,
-	ItemCells cells
+	ItemCells cells,
+	Tongue tongue = Tongue::Shared
 );
 // `member` sells the item covering cell (x, y) of its grid: refused when the shop does not buy it.
-Trade sell(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y);
+Trade sell(
+	const Tables& tables,
+	const ShopRow& shop,
+	Party& party,
+	int member,
+	int x,
+	int y,
+	Tongue tongue = Tongue::Shared
+);
 // The shop identifies the item covering cell (x, y) of `member`'s grid for its fee: refused when it is known, not of
 // the shop's kinds, or the gold is short.
 Trade identifyFor(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y);

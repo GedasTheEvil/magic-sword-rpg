@@ -1,7 +1,9 @@
 # Quest items (plan data-tables, design.md Items). One id space over every file in items/.
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
-# model's; value: gold. Not sold, not dropped.
-id	name	picture	model	texture	value
+# model's; value: gold. text: what it says, read by a right-click (plan invitation-letter): content/texts/<text>.txt.
+# Not sold, not dropped.
+id	name	picture	model	texture	value	text
 granary_key	Granary key				
 crypt_key	Crypt key				
+invitation_letter	Letter of invitation					invitation_letter

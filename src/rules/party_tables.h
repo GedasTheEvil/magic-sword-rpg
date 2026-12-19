@@ -189,7 +189,7 @@ struct QuestGoal {
 };
 struct QuestRow {
 	std::string id;
-	std::string giver; // an npcs.tsv row
+	std::string giver; // an npcs.tsv row; empty: the party's from a new game, no tile (plan invitation-letter)
 	std::string title; // the giver's tile
 	std::string award; // an awards.tsv quest row: all four get it when it is done
 	QuestGoal goal;

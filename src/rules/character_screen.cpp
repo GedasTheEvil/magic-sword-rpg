@@ -700,6 +700,9 @@ std::string itemText(const Tables& tables, const PartyTables& partyTables, const
 		);
 	else if (const int value = itemValue(tables, held); value > 0)
 		text += std::format("\nValue {} gold", value);
+	// Plan invitation-letter: read it, a blank line before each paragraph.
+	for (const auto paragraph : std::views::split(tables.textOf(item.text), '\n'))
+		text += "\n\n" + std::string(std::string_view(paragraph));
 	return text;
 }
 

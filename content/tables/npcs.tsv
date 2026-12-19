@@ -5,8 +5,10 @@
 # content/talk/<talk>.txt (default the id; src/world/talk.h). A walker's model: media/models/villagers/<model>.glb,
 # named for its look, not the person (old_man_1: others may share it; its clips: tools/blender/models/villager.py,
 # villagers.py's `model`); texture default the model's; size its height
-# (metres), facing as monsters.tsv's, speed its walking pace (metres a second).
-id	name	role	info	portrait	building	talk	model	texture	size	facing	speed
+# (metres), facing as monsters.tsv's, speed its walking pace (metres a second). speaks: the tongues they speak
+# (plan languages; knowledge.tsv rows, apart by spaces; empty: baltic): the party talks with them while a conscious
+# member knows one, else they say only "You don't understand Baltic." and trade costs 30 % more.
+id	name	role	info	portrait	building	talk	model	texture	size	facing	speed	speaks
 vaidotas	Vaidotas	the elder	Vaidotas, the elder of Laumkiemis. He has seen seventy winters and settles the village's quarrels.		elder
 eitvilas	Eitvilas	a hunter	Eitvilas, a hunter. He knows the forest east of the river better than anyone.		tavern
 rimgaile	Rimgailė	the tavern keeper	Rimgailė keeps the karčema. Whatever is said in the village, she hears it first.		tavern
@@ -22,3 +24,4 @@ mingaile	Mingailė	a villager	Mingailė, back from the forest with a basket of m
 villager	Villager	a villager	A woman of Laumkiemis.			villagers	young_woman_1		1.66		1.0
 ugne	Ugnė	the fire keeper	Ugnė keeps the Guild of Fire's flame. She sells its rune stones to its members, and to no one else.		fire_guild
 audrius	Audrius	the wind reader	Audrius reads the winds and keeps the Guild of Air. Its rune stones are for its members only.		air_guild
+anselm	Anselm	a missionary	Brother Anselm, a monk of the Order who left its walls to live among the tribes. He speaks their tongue, and teaches it and his own.		missionary_house							olden baltic germanic

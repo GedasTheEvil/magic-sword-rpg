@@ -120,6 +120,13 @@ ROSTER = {
         face=dict(skin="#d8a888", eye="#6a8aa4", hair="#a8a8a4", hair_style="short", beard="long", brow=1.25,
                   cloth=WOAD, trim=LINEN, bg="#5a6a80", female=False),
         height=1.78, walker=False),
+    "anselm": dict(  # the Germanic missionary on the river road (plan languages), about 45: a brown wool habit and
+        # hood, short brown hair, clean-shaven; the Baltic face mix until plan germanic-faces gives the Germans theirs
+        macros=dict(gender=1.0, age=0.66, muscle=0.4, weight=0.5,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#e4b898", eye="#5a6a50", hair="#5a4028", hair_style="short", beard="stubble", brow=1.0,
+                  cloth="#5a4632", trim="#3a2c1e", bg="#6a5a44", female=False, headgear="hood", hood="#4e3c2a"),
+        height=1.76, walker=False),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]
