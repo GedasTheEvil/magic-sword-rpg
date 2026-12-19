@@ -247,6 +247,9 @@ TEST_CASE("magic guilds: the guild column, its cross check; a guild's shop sells
 	CHECK(air->guild == "guild_air");
 
 	Party p = party(500);
+	CHECK(admits(smith(), p)); // play-test round 1: a guild admits a party with one of its members only
+	CHECK_FALSE(admits(*fire, p));
+	CHECK_FALSE(admits(*air, p));
 	const Trade refused = buy(partyTables(), *fire, p, 1, row("rune_torchlight"), {});
 	CHECK_FALSE(refused.done);
 	CHECK(refused.message == p.members[1].name + " is not a member of the Guild of Fire");
@@ -254,6 +257,8 @@ TEST_CASE("magic guilds: the guild column, its cross check; a guild's shop sells
 	CHECK(stockLeft(p, *fire, "rune_torchlight") == 3);
 	REQUIRE(learn(partyTables(), p, 1, "guild_fire") == LearnCheck::Ok);
 	CHECK(p.gold == 450);
+	CHECK(admits(*fire, p));
+	CHECK_FALSE(admits(*air, p));
 	CHECK(buy(partyTables(), *fire, p, 1, row("rune_torchlight"), {}).done);
 	CHECK(p.members[1].inventory.items().size() == 1);
 	CHECK_FALSE(buy(partyTables(), *fire, p, 0, row("rune_torchlight"), {}).done); // another character is not one

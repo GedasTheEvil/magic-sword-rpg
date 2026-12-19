@@ -129,6 +129,13 @@ void LinkScreens::pick(int person) {
 	}
 	quests_ = partyTables_ != nullptr ? questsOf(*partyTables_, people_[static_cast<size_t>(person)]->id)
 									  : std::vector<const QuestRow*>{};
+	// A guild's keeper turns away a party without one of its members (plan magic-guilds, play-test round 1).
+	barred_ = shop_ != nullptr && party_ != nullptr && !admits(*shop_, *party_);
+	if (barred_) {
+		greeting_ = "Members only.";
+		setOptions();
+		return;
+	}
 	const Talk* talk = talkOf(*people_[static_cast<size_t>(person)]);
 	greeting_ = talk != nullptr ? talk->greet(rng_.next()) : "...";
 	if (talk != nullptr && partyTables_ != nullptr)
@@ -154,7 +161,7 @@ void LinkScreens::setOptions() {
 		options_.emplace_back("Back");
 		return;
 	}
-	if (picked_ >= 0)
+	if (picked_ >= 0 && !barred_)
 		if (const Talk* talk = talkOf(*people_[static_cast<size_t>(picked_)])) {
 			for (const Topic& t : talk->topics)
 				options_.push_back(t.title);
@@ -232,7 +239,7 @@ std::optional<Trip> LinkScreens::choose(int option) {
 		kind_ = Kind::None;
 		return std::nullopt;
 	}
-	const Talk* talk = person() != nullptr ? talkOf(*person()) : nullptr;
+	const Talk* talk = person() != nullptr && !barred_ ? talkOf(*person()) : nullptr;
 	if (talk == nullptr)
 		return std::nullopt;
 	const auto topics = static_cast<int>(talk->topics.size());

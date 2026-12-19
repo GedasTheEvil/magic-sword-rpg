@@ -182,6 +182,11 @@ const Ware* wareAt(const std::vector<Ware>& wares, int x, int y) {
 	return it == wares.end() ? nullptr : &*it;
 }
 
+bool admits(const ShopRow& shop, const Party& party) {
+	return shop.guild.empty() ||
+		   std::ranges::any_of(party.members, [&](const Character& c) { return knows(c, shop.guild); });
+}
+
 Trade buy(
 	const PartyTables& tables,
 	const ShopRow& shop,

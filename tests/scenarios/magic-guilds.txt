@@ -1,4 +1,5 @@
-# Plan magic-guilds: the Guild of Fire in Laumkiemis, its altar's fire; its door opens on Ugnė, its keeper.
+# Plan magic-guilds: the Guild of Fire in Laumkiemis, its altar's fire; its door opens on Ugnė, its keeper, who says
+# only "Members only." to a party without a member (play-test round 1): Leave is the one tile.
 map pagirys
 at 250.77 266.16
 face 303.7
@@ -11,3 +12,7 @@ wait 2
 expect screen == building
 expect npc == ugne
 shot fire_inside
+expect topic == none
+key Return
+wait 1
+expect screen == game

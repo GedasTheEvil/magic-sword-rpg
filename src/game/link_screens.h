@@ -85,6 +85,7 @@ class LinkScreens : public Screen {
 	Page page_ = Page::Talk;
 	const ShopRow* shop_ = nullptr; // the picked one's shop, or null
 	std::vector<Page> shopTiles_; // the shop page's tiles before Back
+	bool barred_ = false; // a guild's keeper to a party without a member of it: "Members only.", Leave only
 	std::function<void(int)> select_;
 	ItemPictures cells_{MEDIA_DIR}; // the items' cells
 	ItemIcons icons_;

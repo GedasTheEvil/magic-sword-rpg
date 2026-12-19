@@ -205,7 +205,8 @@ for them: refused, the message line says why, as it does for too little gold). P
 **Magic guilds** (the user, 2026-12-17; plan [magic-guilds](plan/magic-guilds.feature.md)): a guild per
 school (Guild of Fire, ...); membership per character, cheap (50 gold), flavour: only a member buys or learns
 its spells. The guild is the magic shop itself (the user, 2026-12-19): its keeper sells its school's rune stones (books
-in the Christian towns) to members only; a non-member is refused on the message line. Memberships are sold by other
+in the Christian towns) to members only; a non-member is refused on the message line. A party without a member of the guild
+gets only "Members only." from its keeper and can only leave: no topics, no Learn, no Trade (the user, 2026-12-19). Memberships are sold by other
 villagers, never at the guild, and never by walkers (they can be killed): in Laumkiemis the elder sells the Guild of
 Fire's, Butvilė the weaver the Guild of Air's; the selected character joins. Each guild has its own house (its own
 model): Laumkiemis has the Guild of Fire and the Guild of Air. Self schools (spirit, mind, body) have guilds on both

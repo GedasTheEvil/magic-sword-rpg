@@ -36,7 +36,9 @@ gold.
 
 ## Play-test
 
-* `bin/game --play tests/play/magic-guilds.txt` (500 gold): the elder's door ahead. Select one character, talk to
+* `bin/game --play tests/play/magic-guilds.txt` (500 gold): first the Guild of Fire (east of the tavern) before
+  anyone joins: Ugnė says only "Members only.", Leave is the one tile.
+* The elder's door: select one character, talk to
   Vaidotas: "Join the Guild of Fire" (50 gold), its offer under his greeting; a second time says already a member.
 * The Guild of Fire (east of the tavern, the fire altar before it): Trade; another character's buy is refused
   ("... is not a member of the Guild of Fire"), the member's buys a rune stone.
@@ -47,4 +49,4 @@ gold.
 
 ### Round 1 (2026-12-19)
 
-- [ ] a guild must not sell or teach anything until a party member is a member, a non-member party sees Members only and can only leave
+- [x] a guild must not sell or teach anything until a party member is a member, a non-member party sees Members only and can only leave (`admits`, shops.h; the building screen's keeper says only that, Leave only)

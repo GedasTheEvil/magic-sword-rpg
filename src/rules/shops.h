@@ -74,6 +74,10 @@ struct Ware {
 // The ware whose picture covers shelf cell (x, y); null: none.
 [[nodiscard]] const Ware* wareAt(const std::vector<Ware>& wares, int x, int y);
 
+// Whether the party may deal with the shop's keeper at all: a guild's (plan magic-guilds) only when a member of it is
+// in the party; else its keeper says "Members only." and the party can only leave (no topics, no Learn, no Trade).
+[[nodiscard]] bool admits(const ShopRow& shop, const Party& party);
+
 // A trade's outcome: done or refused, and the message line's text either way.
 struct Trade {
 	bool done = false;
