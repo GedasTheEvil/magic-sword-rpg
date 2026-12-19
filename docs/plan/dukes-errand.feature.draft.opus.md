@@ -15,14 +15,14 @@ languages). The hill fort itself, its monsters and the nykštukai come later (th
 ## Plan
 
 * Step 1, the letter (plan invitation-letter's quest "Answer the duke's call"): the steward lets the party in to the
-  duke when it holds the letter; the duke takes it (the quest done, a small reward: 100 gold, proposal) and offers the
+  duke when it holds the letter; the duke takes it (the quest done, a small reward: 100 gold) and offers the
   errand.
-* Step 2, the errand: three quests from the duke, given together, done in any order (proposals):
+* Step 2, the errand: three quests from the duke, given together, done in any order (the user, 2026-12-19):
   * **Medvėgalis** (pagan-town): a letter to chief Skirmantas. Gift: none; the chief asks a favour back before he
     answers (bring fire from Laumkiemis' oak altar in a clay pot? a small fetch quest).
-  * **The Order's town** (order-town): a letter to the commander, with a gift: amber from the coast (bought or found).
+  * **Ritterburg** (order-town): a letter to the commander, with a gift: amber from the coast (bought or found).
     He speaks Germanic only.
-  * **The Slavic town** (slavic-town): a letter to the prince, with a gift: a good hunting falcon or a sable fur from
+  * **Belozersk** (slavic-town): a letter to the prince, with a gift: a good hunting falcon or a sable fur from
     a Kernavė trader (bought). He speaks Slavic only.
   * Each lord gives an answer letter (a quest item) to bring back. Back at the duke with all three: the errand done.
 * New quest goal kinds (quests.tsv, src/rules/quests.h): `deliver ITEM NPC` (the item handed to another person than
@@ -30,10 +30,10 @@ languages). The hill fort itself, its monsters and the nykštukai come later (th
   only once those are done). The talk to a lord needs the party to speak his tongue (plan languages); without it, the
   languages plan's "You don't understand Germanic."
 * The reward (main line step 2): the duke grants the party the land of the hill fort: a deed (quest item, readable:
-  the land's name, proposal **Vilkakalnis**) and an award; the fort's place and what follows (the burnt village, the
+  the land's name **Vilkakalnis**, the user, 2026-12-19) and an award; the fort's place and what follows (the burnt village, the
   fort's dungeon, the nykštukai, rebuilding) are later plans. The quest log's last line points there.
 * Texts: the letters (sealed, not readable: "Sealed with the duke's seal"), the lords' answers, the deed, the talk.
-  The lords' reactions (proposal): the chief is proud and wary of the duke's Christian guests; the commander cold and
+  The lords' reactions (the user, 2026-12-19): the chief is proud and wary of the duke's Christian guests; the commander cold and
   polite; the prince friendly and trading-minded. No word of the devil worshippers yet (game-lore.md).
 * Unit tests: the deliver goal, the needs chain, the tongue check at a lord.
 

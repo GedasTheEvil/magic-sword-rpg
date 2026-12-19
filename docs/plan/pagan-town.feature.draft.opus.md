@@ -10,8 +10,8 @@ holding the old ways more strictly than Kernavė (no church here).
 
 ## Plan
 
-* Name (proposal): **Medvėgalis**, a real hill fort of the western Balts; the chief (proposal) **Skirmantas**. West of
-  Kernavė (`edge west medvegalis 3` there, `edge east kernave 3` here; days proposals), the Order's lands by the sea
+* Name (the user, 2026-12-19): **Medvėgalis**, a real hill fort of the western Balts; the chief **Skirmantas**. West of
+  Kernavė (`edge west medvegalis 3` there, `edge east kernave 3` here; days: the user, 2026-12-19), the Order's lands by the sea
   beyond it (game-lore.md The world).
 * The region: a great hill fort on a steep hill above a village of log houses; a sacred grove with an eternal fire
   kept by the vaidilutės (fire keepers); fields, forest, a bog. Faction `baltic` (plan reputation).

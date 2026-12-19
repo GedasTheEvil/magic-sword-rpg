@@ -131,10 +131,12 @@ quest that wins the fort's land (step 2) is no great deed but an errand across e
 with his letters, some with a gift fetched first, to three lords who are his peers, not his vassals: a pagan chief, the
 Order's commander and a Slavic prince. A party of mixed homelands speaking the Olden tongue is no side's man: the
 right messenger. The lords speak only their own tongue, so the party needs it, or learns it (plan languages). Their
-places (proposals): the pagan hill-fort town Medvėgalis west of Kernavė (plan
-[pagan-town](plan/pagan-town.feature.draft.opus.md)), an Order town north (plan
-[order-town](plan/order-town.feature.draft.opus.md)), a Slavic prince's town east (plan
-[slavic-town](plan/slavic-town.feature.draft.opus.md)). The fort, its monsters and the nykštukai come later (the user,
+places and people (the user, 2026-12-19): the pagan hill-fort town Medvėgalis west of Kernavė, chief Skirmantas (plan
+[pagan-town](plan/pagan-town.feature.draft.opus.md)); the Order town Ritterburg north, commander Konrad von Wolfsee
+(plan [order-town](plan/order-town.feature.draft.opus.md)); the Slavic town Belozersk east, prince Mstislav (plan
+[slavic-town](plan/slavic-town.feature.draft.opus.md)). The gifts: the chief asks a favour first (fire from
+Laumkiemis' oak altar), the commander gets amber, the prince a falcon or a sable fur. The reward's land: Vilkakalnis.
+Kernavė's river: Šventupė; the duke's steward: Daugirdas. The fort, its monsters and the nykštukai come later (the user,
 2026-12-19).
 
 Open: what the restored fort gives in play beyond taxes (a home base: rest, storage?).

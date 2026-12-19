@@ -7,7 +7,7 @@ Status: draft 2026-12-19, size M, needs nothing first.
 The user, 2026-12-17 and 2026-12-19: the game opens with the duke's letter of invitation in the party's packs
 ([game-lore.md](../game-lore.md#the-invitation)). It is why people of different homelands travel together, and it
 points the party north to Kernavė (plan [kernave-city](kernave-city.feature.draft.opus.md)). Its text is ours (the
-user: "use your imagination"); the draft below is a proposal the implementer may polish.
+user: "use your imagination"); the text below is confirmed (the user, 2026-12-19); the implementer may polish its wording.
 
 ## Plan
 
@@ -20,9 +20,9 @@ user: "use your imagination"); the draft below is a proposal the implementer may
   item shows its text in the info box (the shared look, `src/render/ui_draw.h`; a long text scrolls or pages). The herb
   woman's note gets its text the same way. Plan [letters-runes](letters-runes.feature.draft.opus.md) later adds who can
   read what; the letter is in the Olden tongue, so every reader can (no `script` check for it, ever).
-* Picture: a folded parchment with a red wax seal, the duke's sign (proposal: a mounted rider, our own drawing),
+* Picture: a folded parchment with a red wax seal, the duke's sign (a mounted rider, our own drawing; the user, 2026-12-19),
   1 x 2 cells; painted by a tools/textures script as the other item pictures.
-* The text (proposal):
+* The text (the user, 2026-12-19):
 
   > **To every free man and woman of every land, greetings from Vytenis, Duke of the Baltic lands, lord of Kernavė.**
   >

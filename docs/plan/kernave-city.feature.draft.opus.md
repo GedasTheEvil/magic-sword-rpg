@@ -12,11 +12,11 @@ cross stand side by side.
 
 ## Plan
 
-* Pagirys gets `edge north kernave 2` (2 travel days, proposal) and a road from the village to the north edge (the
+* Pagirys gets `edge north kernave 2` (2 travel days; the user, 2026-12-19) and a road from the village to the north edge (the
   river road along the Juodupis: `tools/map/terrain.py paint`, never region_gen again). Kernavė gets
   `edge south pagirys 2`. The travel itself exists (region edges, the travel prompt, the days on the clock).
-* The region: first draft by `tools/map/region_gen.py kernave` once, then terrain.py. Layout (proposal, after the real
-  place): a wide river valley (the Neris-like river, our own name: Šventupė, proposal) with a row of steep hill forts
+* The region: first draft by `tools/map/region_gen.py kernave` once, then terrain.py. Layout (the user, 2026-12-19, after the real
+  place): a wide river valley (the Neris-like river, our own name: Šventupė; the user, 2026-12-19) with a row of steep hill forts
   on its bank, the duke's hall on the highest (a timber castle in a palisade, a ramp road); the town in the valley at
   their foot: a market square, a wooden church and a sacred oak with a fire altar on opposite sides of it (freedom of
   faith, seen), the gate where the river road enters from the south. Bigger than Laumkiemis: 20 to 30 houses.
@@ -24,7 +24,7 @@ cross stand side by side.
   and armourer, a temple of the old gods (healing; the žynys who will teach rune lore, plan letters-runes), a church
   (a priest; letters later), the guild houses of the elements Kernavė holds (the implementer picks one or two not in
   Laumkiemis: water, earth), a stable (later horse travel).
-* People (`npcs.tsv`, Lithuanian-sounding names of our own, proposals): the duke **Vytenis**; his steward Daugirdas
+* People (`npcs.tsv`, Lithuanian-sounding names of our own; the user, 2026-12-19): the duke **Vytenis**; his steward Daugirdas
   (the gate and the hall's door); the gate guard; traders from abroad (a Germanic merchant, a Slavic fur trader: they
   speak the Olden tongue's basics, game-lore.md Tongues); a teacher of tongues (Germanic, Slavic; plan languages);
   townsfolk walkers. The duke's talk until plan dukes-errand: a greeting and topics (the invitation, the lands, the

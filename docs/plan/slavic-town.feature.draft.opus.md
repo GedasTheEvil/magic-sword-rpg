@@ -1,4 +1,4 @@
-# A Slavic prince's town: the Slavic stop of the duke's errand
+# Belozersk, a Slavic prince's town: the Slavic stop of the duke's errand
 
 Status: draft 2026-12-19, size L, needs first: [kernave-city](kernave-city.feature.draft.opus.md).
 
@@ -10,13 +10,13 @@ A Slavic prince, a peer and trading partner of the duke, east of the free Baltic
 
 ## Plan
 
-* Name (proposals, our own): **Belozersk**, or **Gorodets**; the prince (knyaz, proposal) **Mstislav**. East or
-  south-east of Pagirys or Kernavė (`edge east ...`; 3 days, proposal).
+* Name (the user, 2026-12-19): **Belozersk** (Gorodets was the other choice); the prince (knyaz) **Mstislav**. East or
+  south-east of Pagirys or Kernavė (`edge east ...`; 3 days; the user, 2026-12-19).
 * The region: a wooden kremlin (an earth rampart and a log wall with towers) on a river bend, an onion-domed wooden
   church inside, a trading quarter (furs, wax, honey), a post mill (design.md Buildings of the peoples). Faction
   `slavic` (plan reputation).
 * Buildings: the prince's terem (hall), the church, a market, a bathhouse (banya: rest and healing for gold, our own
-  service, proposal), a tavern, a smith.
+  service; the user, 2026-12-19), a tavern, a smith.
 * People: the prince (Slavic only: plan languages), a boyar who speaks the Olden tongue, merchants, townsfolk.
   Slavic faces: plan [slavic-faces](slavic-faces.feature.draft.opus.md) helps, not a must.
 * `bin/mapcheck` clean.

@@ -1,4 +1,4 @@
-# An Order town: the Christian stop of the duke's errand
+# Ritterburg, an Order town: the Christian stop of the duke's errand
 
 Status: draft 2026-12-19, size L, needs first: [kernave-city](kernave-city.feature.draft.opus.md).
 
@@ -12,8 +12,8 @@ Baltic.
 
 ## Plan
 
-* Name (proposals, our own): **Ritterburg**, or **Kreuzwald**; the commander (komtur, proposal) **Konrad von Wolfsee**.
-  North of Kernavė (`edge north <town> 3`; the Order holds lands north and west, game-lore.md The world).
+* Name (the user, 2026-12-19): **Ritterburg** (Kreuzwald was the other choice); the commander (komtur) **Konrad von Wolfsee**.
+  North of Kernavė (`edge north ritterburg 3`; the Order holds lands north and west, game-lore.md The world).
 * The region: a red-brick castle of the Order (the first stone castle in the game: a new model set), a walled town
   beside it (Germanic houses: timber frame, tiled roofs; a post mill outside), a stone church, a Baltic village
   outside the walls. Faction `germanic` (plan reputation).
