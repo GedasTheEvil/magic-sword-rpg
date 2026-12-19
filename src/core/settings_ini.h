@@ -29,6 +29,10 @@ struct Settings {
 		bool invertY = false; // the mouse moved up looks down
 		bool operator==(const Mouse&) const = default;
 	} mouse;
+	struct Controls {
+		bool alwaysRun = false; // run unless Shift is held (plan always-run)
+		bool operator==(const Controls&) const = default;
+	} controls;
 	bool operator==(const Settings&) const = default;
 };
 
@@ -41,6 +45,9 @@ constexpr int MAX_BRIGHTNESS = 150;
 constexpr int MIN_MOUSE_SENSITIVITY = 20;
 constexpr int MAX_MOUSE_SENSITIVITY = 300;
 constexpr float MOUSE_DEG_PER_PIXEL = 0.15f; // free look's turn at sensitivity 100
+
+// The run rule (plan always-run): Shift XOR the always-run option; a jump's rules do not change with it.
+[[nodiscard]] constexpr bool runs(bool shiftHeld, bool alwaysRun) { return shiftHeld != alwaysRun; }
 
 // One colour channel (0..1) at a brightness in percent: a gamma, pow(v, 100 / percent). Above 100 the dark parts
 // lighten, below they darken; black and white stay. The brightness shader does the same (render/brightness.cpp).

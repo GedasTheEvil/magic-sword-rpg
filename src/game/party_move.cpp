@@ -1,6 +1,7 @@
 #include "party_move.h"
 #include "../core/logger.h"
 #include "../core/paths.h"
+#include "../core/settings_ini.h"
 #include "../render/ui_draw.h"
 #include <SDL3/SDL_scancode.h>
 #include <algorithm>
@@ -21,7 +22,7 @@ const char* stepFile(size_t kind) {
 
 // The keys held as the body's move; the turn and look keys turn the camera.
 // A D strafe in both camera modes, X jumps (plan key-rebind); Q (attack) and E do nothing yet.
-MoveInput ReadKeys(Camera& cam, const bool* keys, float seconds) {
+MoveInput ReadKeys(Camera& cam, const bool* keys, float seconds, bool alwaysRun) {
 	const float turn = BodyTuning::TURN_SPEED * seconds;
 	MoveInput in;
 	auto held = [&](SDL_Scancode a, SDL_Scancode b = SDL_SCANCODE_UNKNOWN) {
@@ -43,7 +44,7 @@ MoveInput ReadKeys(Camera& cam, const bool* keys, float seconds) {
 	in.forward = (held(SDL_SCANCODE_W, SDL_SCANCODE_UP) ? 1.f : 0.f) -
 				 (held(SDL_SCANCODE_S, SDL_SCANCODE_DOWN) ? 1.f : 0.f);
 	in.yawDeg = cam.yawDeg;
-	in.run = held(SDL_SCANCODE_LSHIFT, SDL_SCANCODE_RSHIFT);
+	in.run = runs(held(SDL_SCANCODE_LSHIFT, SDL_SCANCODE_RSHIFT), alwaysRun); // plan always-run
 	in.jump = held(SDL_SCANCODE_X);
 	return in;
 }
@@ -69,9 +70,10 @@ void Move(
 	MoveSounds& sounds,
 	const bool* keys,
 	float seconds,
-	bool featherFall
+	bool featherFall,
+	bool alwaysRun
 ) {
-	const MoveInput in = ReadKeys(cam, keys, seconds);
+	const MoveInput in = ReadKeys(cam, keys, seconds, alwaysRun);
 	const float feet = cam.body.feet;
 	const bool wasGrounded = cam.body.grounded;
 	const auto* indoors = std::get_if<Indoors>(&world);

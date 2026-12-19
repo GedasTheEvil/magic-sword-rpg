@@ -1,0 +1,4 @@
+# Always run (plan always-run): open land to run on; Escape, Options, Always run.
+map test-region
+at 118 222
+face 0

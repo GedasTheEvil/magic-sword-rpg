@@ -27,13 +27,15 @@ TEST_CASE("settings: an empty file keeps the defaults") {
 	CHECK(s.sound.effects == 100);
 	CHECK(s.mouse.sensitivity == 100);
 	CHECK_FALSE(s.mouse.invertY);
+	CHECK_FALSE(s.controls.alwaysRun); // plan always-run
 }
 
 TEST_CASE("settings: values read, comments and case ignored") {
 	std::vector<std::string> warnings;
 	const Settings s = parsed(
 		"; a comment\n[Display]\nwindow_width = 1920\n window_height=1080\nFULLSCREEN = on\nbrightness = 120\n"
-		"# another\n[sound]\neffects_volume = 40\nmusic_volume = 0\n[mouse]\nsensitivity = 250\ninvert_y = yes\n",
+		"# another\n[sound]\neffects_volume = 40\nmusic_volume = 0\n[mouse]\nsensitivity = 250\ninvert_y = "
+		"yes\n[controls]\nalways_run = on\n",
 		warnings
 	);
 	CHECK(warnings.empty());
@@ -45,6 +47,7 @@ TEST_CASE("settings: values read, comments and case ignored") {
 	CHECK(s.sound.music == 0);
 	CHECK(s.mouse.sensitivity == 250);
 	CHECK(s.mouse.invertY);
+	CHECK(s.controls.alwaysRun);
 }
 
 TEST_CASE("settings: a bad line warns and keeps the default") {
@@ -64,6 +67,7 @@ TEST_CASE("settings: the written file reads back the same") {
 	s.display = {.width = 1600, .height = 900, .fullscreen = true, .brightness = 85};
 	s.sound = {.effects = 30, .music = 70};
 	s.mouse = {.sensitivity = 140, .invertY = true};
+	s.controls.alwaysRun = true;
 	std::vector<std::string> warnings;
 	CHECK(parsed(writeSettings(s), warnings) == s);
 	CHECK(warnings.empty());
@@ -82,6 +86,13 @@ TEST_CASE("settings: the mouse's turn, the brightness curve") {
 	CHECK(brightenedChannel(0.5f, 100) == doctest::Approx(0.5f));
 	CHECK(brightenedChannel(0.5f, 150) > 0.5f);
 	CHECK(brightenedChannel(1.f, 70) == doctest::Approx(1.f));
+}
+
+TEST_CASE("settings: the run rule is Shift XOR always run (plan always-run)") {
+	CHECK_FALSE(runs(false, false));
+	CHECK(runs(true, false));
+	CHECK(runs(false, true));
+	CHECK_FALSE(runs(true, true));
 }
 
 TEST_CASE("settings: the window sizes fit the desktop, its own size last") {

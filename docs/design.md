@@ -373,7 +373,7 @@ Keys (plan first-person-movement; changed by plan [key-rebind](plan/solved/key-r
 End looks ahead, Tab switches the camera mode, Z casts the quick spell, C opens the spellbook, Space (or F) uses a door, talks to a walker or takes an item (plan map-links; in the fixed mode a
 click on the view too), Q attacks, M opens the map screen (with cartography; plans [map-screen](plan/solved/map-screen.feature.md), [cartography](plan/solved/cartography.feature.md)), Enter switches the turn mode ([Combat](#combat)); F does what Space does (plans village-npcs,
 village-walkers: "F at the door"), B lets a character's turn pass in the turn mode, E is free. Walking 4 m
-a second, running 7; a jump takes off at most at walking speed, so the longest is 3 m (The body).
+a second, running 7 (Options' Always run, off by default, swaps it: the party runs and Shift walks; plan always-run); a jump takes off at most at walking speed, so the longest is 3 m (The body).
 
 Water (plan first-person-movement, the implementer's choice, open to change): the party wades in water up to 1 m deep
 (its footsteps splash); deeper water stops it as a shore does. No swimming yet; drowning, if ever, is its own plan.

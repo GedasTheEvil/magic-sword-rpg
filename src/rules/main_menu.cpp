@@ -121,6 +121,8 @@ const char* optionLabel(OptionRow row) {
 		return "Mouse sensitivity";
 	case OptionRow::InvertMouse:
 		return "Invert mouse";
+	case OptionRow::AlwaysRun:
+		return "Always run";
 	case OptionRow::FullScreen:
 		return "Full screen";
 	case OptionRow::Resolution:
@@ -141,6 +143,8 @@ std::string optionValue(const Settings& settings, OptionRow row) {
 		return std::format("{}%", settings.mouse.sensitivity);
 	case OptionRow::InvertMouse:
 		return settings.mouse.invertY ? "On" : "Off";
+	case OptionRow::AlwaysRun:
+		return settings.controls.alwaysRun ? "On" : "Off";
 	case OptionRow::FullScreen:
 		return settings.display.fullscreen ? "On" : "Off";
 	case OptionRow::Resolution:
@@ -165,6 +169,9 @@ void stepOption(Settings& settings, OptionRow row, int step, const std::vector<W
 		break;
 	case OptionRow::InvertMouse:
 		settings.mouse.invertY = !settings.mouse.invertY;
+		break;
+	case OptionRow::AlwaysRun:
+		settings.controls.alwaysRun = !settings.controls.alwaysRun;
 		break;
 	case OptionRow::FullScreen:
 		settings.display.fullscreen = !settings.display.fullscreen;
@@ -261,7 +268,7 @@ MainMenuLayout mainMenuLayout(const MainMenu& menu) {
 		break;
 	}
 	case MenuPage::Options: {
-		constexpr float ROW_H = 7.f, ROW_GAP = 2.f, TOP = 80.f;
+		constexpr float ROW_H = 6.5f, ROW_GAP = 1.2f, TOP = 80.f;
 		l.panel = {20.f, 5.f, 120.f, 90.f};
 		l.title = {20.f, 84.f, 120.f, 9.f};
 		for (int i = 0; i < OPTION_ROWS; i++) {

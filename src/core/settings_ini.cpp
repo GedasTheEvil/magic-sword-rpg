@@ -66,6 +66,7 @@ std::vector<Key> keysOf(Settings& s) {
 		{"sound", "music_volume", nullptr, &s.sound.music, 0, 100},
 		{"mouse", "sensitivity", nullptr, &s.mouse.sensitivity, MIN_MOUSE_SENSITIVITY, MAX_MOUSE_SENSITIVITY},
 		{"mouse", "invert_y", &s.mouse.invertY, nullptr, 0, 0},
+		{"controls", "always_run", &s.controls.alwaysRun, nullptr, 0, 0},
 	};
 }
 
@@ -140,7 +141,7 @@ Settings parseSettings(std::istream& in, std::vector<std::string>& warnings) {
 				continue;
 			}
 			section = lower(trim(line.substr(1, line.size() - 2)));
-			if (section != "display" && section != "sound" && section != "mouse")
+			if (section != "display" && section != "sound" && section != "mouse" && section != "controls")
 				warnings.push_back(where + "unknown section [" + section + "]");
 			continue;
 		}
@@ -174,6 +175,8 @@ std::string writeSettings(const Settings& settings) {
 		<< "), invert_y on/off.\n[mouse]\n";
 	out << "sensitivity = " << settings.mouse.sensitivity << "\n";
 	out << "invert_y = " << onOff(settings.mouse.invertY) << "\n";
+	out << "\n; Always run on/off: run by default, Shift walks (plan always-run).\n[controls]\n";
+	out << "always_run = " << onOff(settings.controls.alwaysRun) << "\n";
 	return out.str();
 }
 

@@ -34,11 +34,12 @@ enum class OptionRow : std::uint8_t {
 	MusicVolume,
 	MouseSensitivity,
 	InvertMouse,
+	AlwaysRun,
 	FullScreen,
 	Resolution,
 	Brightness
 };
-constexpr int OPTION_ROWS = 7;
+constexpr int OPTION_ROWS = 8;
 constexpr int VOLUME_STEP = 10;
 constexpr int SENSITIVITY_STEP = 10;
 constexpr int BRIGHTNESS_STEP = 5;

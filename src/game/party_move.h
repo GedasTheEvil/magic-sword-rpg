@@ -32,6 +32,7 @@ constexpr std::array<SDL_Scancode, 7> WALK_KEYS = {
 	SDL_SCANCODE_X
 };
 // One update of the party: the keys, the body's move, the eye after a step, the sounds.
+// `alwaysRun`: the Options' Always run (plan always-run): Shift walks instead.
 // `featherFall`: Feather Fall holds (plan magic-normal-spells): a fall that would hurt lands softly.
 void Move(
 	const World& world,
@@ -40,7 +41,8 @@ void Move(
 	MoveSounds& sounds,
 	const bool* keys,
 	float seconds,
-	bool featherFall = false
+	bool featherFall = false,
+	bool alwaysRun = false
 );
 
 #endif

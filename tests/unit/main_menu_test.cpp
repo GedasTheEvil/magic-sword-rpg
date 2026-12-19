@@ -109,6 +109,10 @@ TEST_CASE("main menu: Options steps its rows; Apply takes them, Back drops the r
 	m.focus = static_cast<int>(OptionRow::InvertMouse);
 	menuKey(m, MenuKey::Enter);
 	CHECK(m.settings.mouse.invertY);
+	m.focus = static_cast<int>(OptionRow::AlwaysRun); // plan always-run
+	menuKey(m, MenuKey::Enter);
+	CHECK(m.settings.controls.alwaysRun);
+	CHECK(optionValue(m.settings, OptionRow::AlwaysRun) == "On");
 	const MainMenuLayout l = mainMenuLayout(m);
 	CHECK(clickCentre(m, l.rows[static_cast<size_t>(OptionRow::Resolution)].raise) == MenuAction::None);
 	CHECK(m.settings.display.width == 1366);

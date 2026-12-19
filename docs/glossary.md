@@ -218,7 +218,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | Term | In game | Meaning | Code |
 |---|---|---|---|
 | main menu | Main menu | the menu at the title (New game, Load, Save, Options, Credits, Exit; over the village's still) and over the paused game (Escape, Resume first); Load, Save and Credits greyed until their plans (plan main-menu) | `MainMenu`, `MenuItem` (`rules/main_menu.h`), `MainMenuScreen`, `RunTitleMenu` (`game/main_menu_view.h`) |
-| settings | Options | the player's choices kept between runs in `~/.config/magic-sword-rpg/settings.ini` (volumes, mouse, window, brightness); command-line flags win, scenario runs and shots keep the defaults (plan main-menu) | `Settings`, `SettingsFile` (`core/settings_ini.h`), `ApplySettings` |
+| settings | Options | the player's choices kept between runs in `~/.config/magic-sword-rpg/settings.ini` (volumes, mouse, always run, window, brightness); command-line flags win, scenario runs and shots keep the defaults (plan main-menu) | `Settings`, `SettingsFile` (`core/settings_ini.h`), `ApplySettings` |
+| always run | Always run | the Options row (`always_run` in settings.ini, off by default): the party runs and Shift walks; run = Shift XOR it (plan always-run) | `Settings::Controls`, `runs` (`core/settings_ini.h`), `OptionRow::AlwaysRun` |
 | title still | | the main menu's background at the title: a shot of Pagirys, `media/textures/ui/title.png`, made by `tools/textures/title.sh` (plan main-menu) | `MainMenuView` |
 | draft plan | | an idea for later, `docs/plan/<slug>.<kind>.draft.<model>.md` (`sonet` simple, `opus` complex) ([plans.md](plans.md)) | `docs/plan`, `tools/plan.py` |
 | media group | | a group folder one level below a media or content folder (`textures/inventory/weapons/`, `maps/regions/`); code names a file without it ([development.md](development.md#media-groups)) | `Paths::find`, `Paths::findDir`, `tools/media_paths.py`, `tools/media_check.py` |

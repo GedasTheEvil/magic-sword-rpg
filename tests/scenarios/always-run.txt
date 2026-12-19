@@ -1,0 +1,30 @@
+# Always run (plan always-run): Options' toggle row, applied; then plain W runs: 7 m in a second, walking would be 4.
+map test-region
+at 118 222
+face 0
+wait 3
+key Escape
+wait 1
+key Down
+key Down
+key Return
+wait 1
+key Down
+key Down
+key Down
+key Down
+key Return
+wait 1
+shot options
+key Down
+key Down
+key Down
+key Down
+key Return
+wait 1
+key Escape
+key Escape
+wait 1
+expect screen == game
+hold W 60
+expect z < 216

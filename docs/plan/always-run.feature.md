@@ -1,6 +1,6 @@
 # Always run setting
 
-Status: draft 2026-12-18, size S, needs [main-menu](solved/main-menu.feature.md) first.
+Status: implemented 2026-12-19, waiting for the user's play-test. Was: draft 2026-12-18, size S, needs [main-menu](solved/main-menu.feature.md) first.
 
 ## Idea
 
@@ -19,5 +19,5 @@ Controls) and Shift walks instead; off (the default), as today: walk, Shift runs
 
 ## Play-test
 
-* `bin/game`: Options, turn Always run on, back to the game: plain W runs, Shift+W walks.
+* `bin/game --play tests/play/always-run.txt`: Escape, Options, turn Always run on, back to the game: plain W runs, Shift+W walks.
 * Restart the game: the option is still on. Turn it off: W walks, Shift runs.

@@ -728,7 +728,8 @@ void Exploration::moveParty(const bool* keys, float seconds) {
 		p_.sounds,
 		held.data(),
 		seconds, // turning and looking round are free in the turn mode
-		partyBuff(g.party, SpellEffect::FeatherFall) != nullptr
+		partyBuff(g.party, SpellEffect::FeatherFall) != nullptr,
+		p_.settings.controls.alwaysRun // plan always-run
 	);
 	if (!turn_.on())
 		return;
