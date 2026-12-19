@@ -1,0 +1,37 @@
+# Idle animal sounds: cows, goats, dogs, hens, crows, sparrows
+
+Status: draft 2026-12-19, size M, needs nothing first.
+
+## Idea
+
+The village animals (plan [village-animals](solved/village-animals.feature.md)) are silent: design.md Monsters says
+"no animal sounds yet". Each kind should now and then make its sound while idle, heard by distance, so the yard and the
+meadow sound alive: a cow lows, a goat bleats, a dog barks, hens cluck, crows caw, sparrows chirp.
+
+## Plan
+
+* Sounds per kind in `media/sounds/monsters/animals/` (the media group of the bat and rat sounds): `cow_idle_1.wav`,
+  `cow_idle_2.wav`, ... two or three variants per kind, plus a flee sound for the timid ones (a hen's squawk, the
+  crows' and sparrows' wing flutter on take-off). Source: CC0 recordings (Freesound, CC0 filter; OpenGameArt) with
+  their source and licence noted, as `media/sounds/music/CREDITS.md` does for music; or synthesized in
+  `tools/audio/` (birds chirp well synthesized, a cow's low hardly). The implementer picks per sound, recordings first.
+* Rule (`world/monsters.*`, pure, unit-tested): an idle animal (no flee, not aloft) makes its sound at random times,
+  an average gap per kind (a monsters.tsv column, e.g. `idle_sound` seconds: cows ~40 s, dogs ~25 s, hens ~8 s,
+  sparrows ~5 s); a flock of one kind near each other does not all sound at once (one timer per group, or a
+  minimum gap per kind across the map). Seeded random, so scenarios stay reproducible.
+* Heard by distance: gain falls with the distance to the party, silent beyond ~40 m; indoors (a house, a cave) the
+  outdoor animals are silent. Left/right panning by bearing if the mixer has it cheaply (`Mix_SetPanning`), else
+  mono.
+* Flee: a timid animal that starts fleeing plays its flee sound once; a bird that takes wing its flutter.
+* Dogs: the user decided they neither bark at nor follow the party (village-animals); an idle bark now and then
+  stays within that. A dog barking at the party is a later question for the user, not this plan.
+* `--no-sound` and scenario runs stay silent; a scenario `expect` on the sound events (a log or a counter) if the
+  runner has one, else the unit test covers the rule.
+* design.md Monsters: drop "no animal sounds yet", say what they sound and when.
+
+## Play-test
+
+* `bin/game --play tests/play/animal-sounds.txt` (the yard): hens cluck, sparrows chirp, a dog barks now and then;
+  walk to the meadow north of the barns: the cows low, louder as you come near, fainter as you leave.
+* Walk at the hens: a squawk as they scatter; walk at the crows on the fields: wings as they take off.
+* Enter a house: the animals fall silent; leave: they are back.
