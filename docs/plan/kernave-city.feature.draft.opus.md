@@ -1,0 +1,40 @@
+# Kernavė, the duke's city: the second region, north of Pagirys
+
+Status: draft 2026-12-19, size L, needs nothing first.
+
+## Idea
+
+The user, 2026-12-19: the duke's city lies north of Pagirys, a trip from Laumkiemis; its name is **Kernavė** (the
+real older capital of the Baltic lands, a city under hill forts: real names are allowed, game-lore.md). The main
+quest is here ([game-lore.md](../game-lore.md#the-invitation)): the party brings the duke's letter, and he sends it
+on his errand (plan [dukes-errand](dukes-errand.feature.draft.opus.md)). Neutral ground on both paths: the oak and the
+cross stand side by side.
+
+## Plan
+
+* Pagirys gets `edge north kernave 2` (2 travel days, proposal) and a road from the village to the north edge (the
+  river road along the Juodupis: `tools/map/terrain.py paint`, never region_gen again). Kernavė gets
+  `edge south pagirys 2`. The travel itself exists (region edges, the travel prompt, the days on the clock).
+* The region: first draft by `tools/map/region_gen.py kernave` once, then terrain.py. Layout (proposal, after the real
+  place): a wide river valley (the Neris-like river, our own name: Šventupė, proposal) with a row of steep hill forts
+  on its bank, the duke's hall on the highest (a timber castle in a palisade, a ramp road); the town in the valley at
+  their foot: a market square, a wooden church and a sacred oak with a fire altar on opposite sides of it (freedom of
+  faith, seen), the gate where the river road enters from the south. Bigger than Laumkiemis: 20 to 30 houses.
+* Buildings (`buildings.tsv`, door screens): the duke's hall, a tavern and inn, a market (a general trader), a smith
+  and armourer, a temple of the old gods (healing; the žynys who will teach rune lore, plan letters-runes), a church
+  (a priest; letters later), the guild houses of the elements Kernavė holds (the implementer picks one or two not in
+  Laumkiemis: water, earth), a stable (later horse travel).
+* People (`npcs.tsv`, Lithuanian-sounding names of our own, proposals): the duke **Vytenis**; his steward Daugirdas
+  (the gate and the hall's door); the gate guard; traders from abroad (a Germanic merchant, a Slavic fur trader: they
+  speak the Olden tongue's basics, game-lore.md Tongues); a teacher of tongues (Germanic, Slavic; plan languages);
+  townsfolk walkers. The duke's talk until plan dukes-errand: a greeting and topics (the invitation, the lands, the
+  devil worshippers not yet: game-lore.md).
+* Buildings of the peoples (design.md): Baltic log houses and a smock mill; the foreign merchants' quarter may hold a
+  Germanic or Slavic house (the first post mill fits there).
+* `bin/mapcheck`: no error, no warning; the loading screen names it.
+* The map screen and cartography: Kernavė is a region like Pagirys (explored per region).
+
+## Play-test
+
+* Walk north from Laumkiemis on the river road to the edge: the travel prompt says Kernavė, 2 days; the clock moves.
+* Kernavė: the gate, the town, the hall on the hill; talk to the duke; travel back south to Pagirys.

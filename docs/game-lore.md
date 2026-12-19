@@ -122,7 +122,22 @@ invaders off-screen. Once the party has an ally (the path chosen), the taxes com
 holds the fort). The duke Vytenis is away in a far land, so he sends no help; why, the party may learn in the late
 game. The city stays neutral ground on both paths (proposal).
 
-Open: the city's name; what the restored fort gives in play beyond taxes (a home base: rest, storage?).
+**The duke's city** (the user, 2026-12-19): **Kernavė**, north of Pagirys along the river road (plan
+[kernave-city](plan/kernave-city.feature.draft.opus.md)). The letter's text: plan
+[invitation-letter](plan/invitation-letter.feature.draft.opus.md).
+
+**The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/dukes-errand.feature.draft.opus.md)): the
+quest that wins the fort's land (step 2) is no great deed but an errand across every faction. The duke sends the party
+with his letters, some with a gift fetched first, to three lords who are his peers, not his vassals: a pagan chief, the
+Order's commander and a Slavic prince. A party of mixed homelands speaking the Olden tongue is no side's man: the
+right messenger. The lords speak only their own tongue, so the party needs it, or learns it (plan languages). Their
+places (proposals): the pagan hill-fort town Medvėgalis west of Kernavė (plan
+[pagan-town](plan/pagan-town.feature.draft.opus.md)), an Order town north (plan
+[order-town](plan/order-town.feature.draft.opus.md)), a Slavic prince's town east (plan
+[slavic-town](plan/slavic-town.feature.draft.opus.md)). The fort, its monsters and the nykštukai come later (the user,
+2026-12-19).
+
+Open: what the restored fort gives in play beyond taxes (a home base: rest, storage?).
 
 ## The world
 
