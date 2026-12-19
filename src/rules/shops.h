@@ -22,12 +22,12 @@
 constexpr int SHELF_WIDTH = 16, SHELF_HEIGHT = GRID_HEIGHT;
 
 // shops.tsv's columns: id, keeper, stock (`ITEM N [ITEM N]...`), buys (item kinds: the files of items/, `melee
-// armour`), identify (gold an item), meal (gold a meal). Its own errors (a bad stock, an unknown kind, an id again)
-// into `errors`.
+// armour`), identify (gold an item), meal (gold a meal), guild (the membership a buyer needs, plan magic-guilds). Its
+// own errors (a bad stock, an unknown kind, an id again) into `errors`.
 std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors);
 
 // The shops against the other tables: a keeper in npcs.tsv and only one shop each, the stock's items in items/ with
-// a value. Errors as `<tablesDir>/shops.tsv:4: keeper: ...`.
+// a value, a guild a guild award. Errors as `<tablesDir>/shops.tsv:4: keeper: ...`.
 void checkShops(
 	const PartyTables& partyTables,
 	const Tables& tables,
@@ -80,8 +80,16 @@ struct Trade {
 	std::string message;
 };
 // `member` buys one of the item for the purse into its own grid, identified (the keeper says what it is): refused when
-// none is left, the gold is short or its grid has no room ("No room in Egle's pack for the Sword").
-Trade buy(const ShopRow& shop, Party& party, int member, const ItemRow& item, ItemCells cells);
+// none is left, the gold is short or its grid has no room ("No room in Egle's pack for the Sword"); at a guild's shop
+// (plan magic-guilds) also when `member` is not its member ("Egle is not a member of the Guild of Fire").
+Trade buy(
+	const PartyTables& tables,
+	const ShopRow& shop,
+	Party& party,
+	int member,
+	const ItemRow& item,
+	ItemCells cells
+);
 // `member` sells the item covering cell (x, y) of its grid: refused when the shop does not buy it.
 Trade sell(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y);
 // The shop identifies the item covering cell (x, y) of `member`'s grid for its fee: refused when it is known, not of

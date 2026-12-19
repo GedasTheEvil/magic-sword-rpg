@@ -1,0 +1,13 @@
+# Plan magic-guilds: the Guild of Air by the hill fort road; its door opens on Audrius, its keeper.
+map pagirys
+at 221.65 253.73
+face 17.7
+time 11:00
+wait 5
+shot air_outside
+walk forward 13.6
+use
+wait 2
+expect screen == building
+expect npc == audrius
+shot air_inside

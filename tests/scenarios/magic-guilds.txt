@@ -1,0 +1,13 @@
+# Plan magic-guilds: the Guild of Fire in Laumkiemis, its altar's fire; its door opens on Ugnė, its keeper.
+map pagirys
+at 250.77 266.16
+face 303.7
+time 11:00
+wait 5
+shot fire_outside
+walk forward 12.2
+use
+wait 2
+expect screen == building
+expect npc == ugne
+shot fire_inside

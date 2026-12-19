@@ -3,7 +3,8 @@
 # gold (tongues 100 to 300, the user 2026-12-17; letters and cartography dearer). start: who knows it from birth: the
 # homelands' people (baltic, germanic, slavic; `all`: every character) and the tier 1 classes' (herbalist: plan
 # foraging-knowledge), apart by spaces; empty: none. Its name and right-click text: its award row (awards.tsv, kind
-# knowledge).
+# knowledge). A guild's membership (plan magic-guilds; its award kind guild) is a row here too: joined for its price
+# from a villager who `teaches` it, never known from birth.
 id	price	start
 olden	0	all
 baltic	100	baltic
@@ -15,3 +16,5 @@ rune_lore	300	baltic
 cartography	500	
 calendar	300	
 foraging	150	herbalist
+guild_fire	50	
+guild_air	50	

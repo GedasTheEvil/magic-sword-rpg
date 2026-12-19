@@ -684,13 +684,17 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	for (const AwardRow& a : tables.awards)
 		if (!a.classId.empty() && tables.classRow(a.classId) == nullptr)
 			awardErrors.add(a.line, "class: no class '" + a.classId + "' in classes.tsv");
-		else if (a.kind == AwardKind::Knowledge && tables.knowledgeRow(a.id) == nullptr)
-			awardErrors.add(a.line, "a knowledge without its row in knowledge.tsv");
+		else if ((a.kind == AwardKind::Knowledge || a.kind == AwardKind::Guild) && tables.knowledgeRow(a.id) == nullptr)
+			awardErrors.add(a.line, "a knowledge or guild without its row in knowledge.tsv");
 	keep(errors, awardErrors);
 	MapErrors knowledgeErrors(dir + "/knowledge.tsv");
 	for (const KnowledgeRow& k : tables.knowledge) {
-		if (const AwardRow* a = tables.award(k.id); a == nullptr || a->kind != AwardKind::Knowledge)
-			knowledgeErrors.add(k.line, "id: no knowledge award '" + k.id + "' in awards.tsv (its name and text)");
+		if (const AwardRow* a = tables.award(k.id);
+			a == nullptr || (a->kind != AwardKind::Knowledge && a->kind != AwardKind::Guild))
+			knowledgeErrors.add(
+				k.line,
+				"id: no knowledge or guild award '" + k.id + "' in awards.tsv (its name and text)"
+			);
 		for (const std::string& c : k.startClasses)
 			if (const ClassRow* row = tables.classRow(c); row == nullptr || row->tier != 1)
 				knowledgeErrors.add(

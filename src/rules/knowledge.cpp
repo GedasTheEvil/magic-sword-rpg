@@ -13,6 +13,12 @@ std::string nameOf(const PartyTables& tables, std::string_view id) {
 	return row != nullptr ? row->text : std::string(id);
 }
 
+// A guild's membership (plan magic-guilds): joined, not learned.
+bool isGuild(const PartyTables& tables, std::string_view id) {
+	const AwardRow* row = tables.award(id);
+	return row != nullptr && row->kind == AwardKind::Guild;
+}
+
 } // namespace
 
 bool knows(const Character& c, std::string_view id) { return std::ranges::contains(c.awards, id); }
@@ -47,11 +53,13 @@ learnText(const PartyTables& tables, const Party& party, int member, std::string
 	const KnowledgeRow* row = tables.knowledgeRow(id);
 	const std::string who = member >= 0 && member < PARTY_SIZE ? party.members[static_cast<size_t>(member)].name
 															   : "No one";
+	const bool guild = isGuild(tables, id);
 	switch (check) {
 	case LearnCheck::Ok:
-		return std::format("{} learns {} for {} gold", who, name, row->price);
+		return std::format("{} {} {} for {} gold", who, guild ? "joins the" : "learns", name, row->price);
 	case LearnCheck::Known:
-		return std::format("{} knows {} already", who, name);
+		return guild ? std::format("{} is a member of the {} already", who, name)
+					 : std::format("{} knows {} already", who, name);
 	case LearnCheck::Gold:
 		return std::format("{} costs {} gold: the party has {}", name, row->price, party.gold);
 	case LearnCheck::NotKnowledge:
@@ -60,11 +68,16 @@ learnText(const PartyTables& tables, const Party& party, int member, std::string
 	return std::format("'{}' is not a knowledge", id);
 }
 
-std::string learnTitle(const PartyTables& tables, std::string_view id) { return "Learn " + nameOf(tables, id); }
+std::string learnTitle(const PartyTables& tables, std::string_view id) {
+	return (isGuild(tables, id) ? "Join the " : "Learn ") + nameOf(tables, id);
+}
 
 std::string learnOffer(const PartyTables& tables, std::string_view id) {
 	const KnowledgeRow* row = tables.knowledgeRow(id);
-	return std::format("I can teach you {} for {} gold.", nameOf(tables, id), row != nullptr ? row->price : 0);
+	const int price = row != nullptr ? row->price : 0;
+	if (isGuild(tables, id))
+		return std::format("I can make you a member of the {} for {} gold.", nameOf(tables, id), price);
+	return std::format("I can teach you {} for {} gold.", nameOf(tables, id), price);
 }
 
 void checkTeachers(

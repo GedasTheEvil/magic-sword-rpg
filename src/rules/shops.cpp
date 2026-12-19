@@ -1,4 +1,5 @@
 #include "shops.h"
+#include "knowledge.h"
 #include "rest.h"
 #include "../world/tsv.h"
 #include <algorithm>
@@ -47,7 +48,8 @@ bool buysKind(const ShopRow& shop, const ItemRow& row) { return shop.buys[static
 } // namespace
 
 std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
-	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"keeper", true}, {"stock"}, {"buys"}, {"identify"}, {"meal"}};
+	constexpr TsvColumn COLUMNS[] =
+		{{"id", true}, {"keeper", true}, {"stock"}, {"buys"}, {"identify"}, {"meal"}, {"guild"}};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<ShopRow> rows;
@@ -76,6 +78,7 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 		}
 		s.identify = r.integer("identify", 0, 100'000, 0);
 		s.meal = r.integer("meal", 0, 1'000, 0);
+		s.guild = r.id("guild");
 		if (r.rowOk() && std::ranges::contains(rows, s.id, &ShopRow::id))
 			r.error("id", "'" + s.id + "' again");
 		if (r.rowOk())
@@ -101,6 +104,9 @@ void checkShops(
 				e.add(s.line, "stock: no item '" + id + "' in items/");
 			else if (item->value < 1)
 				e.add(s.line, "stock: '" + id + "' has no value: no price");
+		if (const AwardRow* a = partyTables.award(s.guild);
+			!s.guild.empty() && (a == nullptr || a->kind != AwardKind::Guild))
+			e.add(s.line, "guild: no guild award '" + s.guild + "' in awards.tsv");
 	}
 	errors.insert(errors.end(), e.all().begin(), e.all().end());
 }
@@ -176,8 +182,22 @@ const Ware* wareAt(const std::vector<Ware>& wares, int x, int y) {
 	return it == wares.end() ? nullptr : &*it;
 }
 
-Trade buy(const ShopRow& shop, Party& party, int member, const ItemRow& item, ItemCells cells) {
+Trade buy(
+	const PartyTables& tables,
+	const ShopRow& shop,
+	Party& party,
+	int member,
+	const ItemRow& item,
+	ItemCells cells
+) {
 	Character& c = party.members[static_cast<size_t>(member)];
+	if (!shop.guild.empty() && !knows(c, shop.guild)) { // plan magic-guilds: members only
+		const AwardRow* guild = tables.award(shop.guild);
+		return {
+			false,
+			std::format("{} is not a member of the {}", c.name, guild != nullptr ? guild->text : shop.guild)
+		};
+	}
 	if (stockLeft(party, shop, item.id) < 1)
 		return {false, "The " + item.name + " is sold out"};
 	const int price = buyPrice(item, haggle(c));

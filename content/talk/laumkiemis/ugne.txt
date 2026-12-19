@@ -1,0 +1,12 @@
+# Ugnė, the fire keeper of the Guild of Fire (plan magic-guilds).
+greeting
+Warm your hands, but keep them off the stones. The fire's signs go to the guild's own. Are you one of us? The elder
+can vouch for you, if he thinks you worth it.
+
+topic fire The fire
+Fire is a guest in every house: feed it and it keeps you, forget it and it eats the roof. A spark carved in stone
+remembers that. Learn its sign and the flame comes when you call.
+
+topic guild The Guild of Fire
+We are few in Laumkiemis: Vaidotas, a few old women, me. Fifty gold to join, paid to the elder; he keeps the hearth
+of the whole village, so he keeps our roll too. Members buy here. Others look.

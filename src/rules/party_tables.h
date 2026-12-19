@@ -154,10 +154,10 @@ struct CreationChoice {
 	int line = 0; // party_default.tsv's
 };
 
-// An award (plan awards-page, MM's Awards page): a quest done, a promotion, a knowledge (plan knowledge). Its kind's
-// order is the page's: knowledge first.
-enum class AwardKind : std::uint8_t { Knowledge, Promotion, Quest };
-constexpr std::array<const char*, 3> AWARD_KIND_NAMES = {"knowledge", "promotion", "quest"};
+// An award (plan awards-page, MM's Awards page): a quest done, a promotion, a knowledge (plan knowledge), a guild's
+// membership (plan magic-guilds: bought as a knowledge is). Its kind's order is the page's: knowledge first.
+enum class AwardKind : std::uint8_t { Knowledge, Guild, Promotion, Quest };
+constexpr std::array<const char*, 4> AWARD_KIND_NAMES = {"knowledge", "guild", "promotion", "quest"};
 struct AwardRow {
 	std::string id;
 	AwardKind kind = AwardKind::Quest;
@@ -168,8 +168,8 @@ struct AwardRow {
 };
 
 // A knowledge (plans knowledge, knowledge-per-person; design.md Party): what a teacher asks for it, the homelands that
-// know it from birth. Its name and right-click text are its award row's (kind knowledge): every knowledge has one,
-// every knowledge award a row here.
+// know it from birth. Its name and right-click text are its award row's (kind knowledge, or guild: a guild's
+// membership, plan magic-guilds): every knowledge has one, every knowledge or guild award a row here.
 struct KnowledgeRow {
 	std::string id;
 	int price = 0; // gold
@@ -209,6 +209,7 @@ struct ShopRow {
 	std::array<bool, ITEM_KINDS> buys{}; // by ItemKind: the kinds it buys and identifies
 	int identify = 0; // gold an item to identify; 0: it does not
 	int meal = 0; // gold a meal (the tavern); 0: it sells no food
+	std::string guild; // a guild's shop (plan magic-guilds): the membership (a guild award) a buyer needs; empty: none
 	int line = 0;
 };
 

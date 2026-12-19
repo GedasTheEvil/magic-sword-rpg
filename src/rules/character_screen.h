@@ -103,9 +103,10 @@ skillsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 
 // The Awards page in the grid's place (plan awards-page, MM's): the header (name and class) and one field panel of
 // lines: first the quest log (plan village-quests: "Current quests", the quests given and not done, their log lines),
-// then a heading per kind that has awards (Knowledge, Promotions, Quests; awardsOf's order), then its rows. More
-// lines than fit scroll: `scroll` lines down from the top, clamped to what there is.
-constexpr std::array<const char*, 3> AWARD_KIND_TITLES = {"Knowledge", "Promotions", "Quests"}; // by AwardKind
+// then a heading per kind that has awards (Knowledge, Guilds, Promotions, Quests; awardsOf's order), then its rows.
+// More lines than fit scroll: `scroll` lines down from the top, clamped to what there is.
+constexpr std::array<const char*, 4> AWARD_KIND_TITLES =
+	{"Knowledge", "Guilds", "Promotions", "Quests"}; // by AwardKind
 constexpr const char* CURRENT_QUESTS_TITLE = "Current quests";
 struct AwardLine {
 	const AwardRow* award = nullptr; // none: the heading of `kind`, or a current quest's line

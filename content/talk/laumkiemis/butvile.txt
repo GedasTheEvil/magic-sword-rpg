@@ -8,3 +8,9 @@ little crosses are the stars. My grandmother taught me, and she learned it from 
 
 topic flax Flax
 Vaiva spins the flax, I weave it. White linen for the men's shirts: baltas, white, like the name of our people.
+
+topic guild The Guild of Air
+Audrius's guild. Every member is a thread in this band, blue for the sky. Fifty gold, and I weave you in.
+
+# Plan magic-guilds: the weaver sells the Guild of Air's membership; the guild sells only to its members.
+teaches guild_air

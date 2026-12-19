@@ -90,6 +90,12 @@ decor barrel 246.28 264.16 yaw 325
 decor cart 179.8 269.4 yaw 75
 decor cart 197.0 274.0 yaw 20
 decor cart_hay 168 279.5 yaw 10
+# The magic guilds (plan magic-guilds): the Guild of Fire by the track to the grove, east of the tavern, its gable and
+# door to the yard, its fire on an altar before it, to the side of the door; the Guild of Air by the hill fort road,
+# north-west of the elder's, its door to the yard. Their memberships: the elder (fire), the weaver (air).
+decor guild_fire 266 256 yaw 303.7
+decor altar 261.42 262.66
+decor guild_air 216 236 yaw 17.7
 # Split-rail fences along the west road through the fields.
 decor fence 97 285.66 yaw 5.4
 decor fence 97 294.66 yaw 5.4
@@ -1468,6 +1474,8 @@ door 216.47 302.06 screen house_2 yaw 326
 door 209.04 294.1 screen house_3 yaw 300
 door 208.44 271.01 screen herb_woman yaw 243
 door 192 271.7 screen granary yaw 180
+door 262.42 258.39 screen fire_guild yaw 123.7
+door 216.79 238.48 screen air_guild yaw 197.7
 door 59 119 map bat-cave entrance mouth yaw 90
 
 # The villagers in the street (plan village-walkers; npcs.tsv): the boy Linas about the yard, the farmer Rimvydas

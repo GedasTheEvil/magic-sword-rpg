@@ -1,0 +1,11 @@
+# Audrius, the wind reader of the Guild of Air (plan magic-guilds).
+greeting
+Shut the door behind you, or the stones will sing all night. You want the wind's signs? Only for the guild's members.
+
+topic wind The wind
+The west wind brings rain from the lake, the north wind brings frost. Listen to the chimes and you know the weather
+three days ahead. A rune of air does more: it lets you hear it, and ride it.
+
+topic guild The Guild of Air
+Butvilė the weaver writes our members into her bands: a thread for each. Pay her fifty gold and you are woven in.
+Then come back, and I will sell to you.

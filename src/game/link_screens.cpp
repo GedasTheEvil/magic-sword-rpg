@@ -289,7 +289,7 @@ void LinkScreens::trade(int x, int y) {
 	if (page_ == Page::Buy) {
 		const std::vector<Ware> shelved = wares();
 		if (const Ware* w = wareAt(shelved, x, y))
-			done = buy(*shop_, *party_, member(), *w->row, w->cells);
+			done = buy(*partyTables_, *shop_, *party_, member(), *w->row, w->cells);
 	} else if (page_ == Page::Sell)
 		done = sell(*tables_, *shop_, *party_, member(), x, y);
 	else if (page_ == Page::Identify)

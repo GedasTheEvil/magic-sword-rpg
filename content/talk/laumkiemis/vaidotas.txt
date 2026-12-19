@@ -22,3 +22,10 @@ altar before it must never go out.
 
 # Plan calendar: until the monks come (plan languages), the elder keeps the reckoning of days for the test.
 teaches calendar
+
+topic guilds The guilds
+Two guilds keep the old signs in Laumkiemis: Ugnė's Guild of Fire by the grove road, Audrius's Guild of Air by the
+hill fort road. I keep the roll of the fire; Butvilė the weaver keeps the roll of the air.
+
+# Plan magic-guilds: the elder sells the Guild of Fire's membership; the guild sells only to its members.
+teaches guild_fire

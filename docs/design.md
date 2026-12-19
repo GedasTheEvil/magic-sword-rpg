@@ -202,9 +202,15 @@ you Cartography for 500 gold.") and as a "Learn X" tile; the selected character 
 for them: refused, the message line says why, as it does for too little gold). Prices: 100 to 500 gold to start
 (`knowledge.tsv`), letters and cartography dearer than a tongue. The first teacher: Eitvilas the hunter (cartography).
 
-**Magic guilds** (the user, 2026-12-17; plan [magic-guilds](plan/magic-guilds.feature.draft.opus.md)): a guild per
-school (Guild of Fire, ...); membership per character, cheap (about 50 gold), flavour: only a member buys or learns
-its spells.
+**Magic guilds** (the user, 2026-12-17; plan [magic-guilds](plan/magic-guilds.feature.md)): a guild per
+school (Guild of Fire, ...); membership per character, cheap (50 gold), flavour: only a member buys or learns
+its spells. The guild is the magic shop itself (the user, 2026-12-19): its keeper sells its school's rune stones (books
+in the Christian towns) to members only; a non-member is refused on the message line. Memberships are sold by other
+villagers, never at the guild, and never by walkers (they can be killed): in Laumkiemis the elder sells the Guild of
+Fire's, Butvilė the weaver the Guild of Air's; the selected character joins. Each guild has its own house (its own
+model): Laumkiemis has the Guild of Fire and the Guild of Air. Self schools (spirit, mind, body) have guilds on both
+sides, Baltic ones only in larger Baltic towns. Whether the other path's guild refuses after the path choice: plan
+[path-hostility](plan/path-hostility.feature.draft.opus.md). Membership shows on the Awards page, under Guilds.
 
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
 has a highest level it trains). A level brings skill points and more health and mana. Health: the class base plus,

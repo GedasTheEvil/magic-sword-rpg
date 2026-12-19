@@ -67,6 +67,17 @@ The village props (plan village-props):
 * barrel, barrel_stack: a stave beer barrel with four iron hoops, 0.9 m high, standing; three on their sides on two
   chocks, two below and one on top. Box: the one round its model.
 
+The magic guilds (plan magic-guilds; each a shop for its members, design.md Magic guilds):
+
+* guild_fire: the Guild of Fire, a log house 5.5 m across and 8 m deep, its gable to the front (built with the ridge
+  along x and the door in the left wall, then turned a quarter: turn_part), on a fieldstone plinth 0.55 m high,
+  shingled; a red sun disc on the front gable, two carved posts by the door with red flame finials, stone steps up
+  to the door, a smoke louvre on the ridge. Its fire altar is the `altar` decor placed in front of it. Box 6.1 x 8.6 x 2.8.
+* guild_air: the Guild of Air, a two-storey log tower 4.6 m square, 5.2 m to the eaves, a plank gallery round its
+  upper storey on posts, a square shingled spire over it to 9.6 m, a pole on top with a weather vane (vetrunge:
+  a carved board, blue and red), a blue eight-pointed star over the door, chimes of bone and iron hanging from the
+  gallery's rail. Box 5.2 x 5.2 x 4.
+
 Closed, opaque meshes; textures RGB, albedo x ambient occlusion, no metal (trees.py). Wood grain, plank seams and
 shingle rows are procedural, in object space, by the axis the part runs along (the `_x`, `_y`, `_z` materials).
 No normal maps: the engine draws models without them (only the terrain and the indoor walls have them).
@@ -100,7 +111,7 @@ from trees import colour_ramp, fresh, lumpy, multiply, noise_ramp, normal_z, rev
 COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
-          "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack"]
+          "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512}  # default 1024
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
@@ -144,6 +155,9 @@ COL = {
     "marigold": (0.85, 0.36, 0.03),
     "peony": (0.75, 0.18, 0.32),
     "lily": (0.88, 0.85, 0.76),
+    "paint_red": (0.46, 0.10, 0.05),
+    "paint_blue": (0.13, 0.22, 0.42),
+    "bone": (0.74, 0.69, 0.58),
 }
 
 
@@ -325,6 +339,9 @@ def materials():
         "marigold": flat_material("marigold", "marigold", 0.15),
         "peony": flat_material("peony", "peony", 0.15),
         "lily": flat_material("lily", "lily", 0.1),
+        "paint_red": flat_material("paint_red", "paint_red", 0.2),
+        "paint_blue": flat_material("paint_blue", "paint_blue", 0.2),
+        "bone": flat_material("bone", "bone", 0.15),
     })
     return M
 
@@ -938,28 +955,30 @@ def sails(b, M, c, R, r0, wide, bars=3):
                   "sail")
 
 
-def octagon(rings):
+def octagon(rings, sides=8):
     """A closed octagonal frustum through rings [(circumradius, z)] (from the bottom up), its flat faces facing +-x and
-    +-y; the side faces' uvs in metres (u across the face, v up its slope), so a "pattern" material lies flat on it."""
+    +-y; the side faces' uvs in metres (u across the face, v up its slope), so a "pattern" material lies flat on it.
+    sides=4: a square one (the Guild of Air's spire)."""
     verts, faces, fuv = [], [], []
-    angles = [math.radians(22.5 + 45 * k) for k in range(8)]
+    half = 180 / sides
+    angles = [math.radians(half + 2 * half * k) for k in range(sides)]
     for r, z in rings:
         verts.extend(V((r * math.cos(a), r * math.sin(a), z)) for a in angles)
     v0 = 0.0
     for i in range(len(rings) - 1):
         (ra, za), (rb, zb) = rings[i], rings[i + 1]
-        wa, wb = 2 * ra * math.sin(math.radians(22.5)), 2 * rb * math.sin(math.radians(22.5))
-        slope = math.hypot((ra - rb) * math.cos(math.radians(22.5)), zb - za)
-        for k in range(8):
-            k2 = (k + 1) % 8
-            f = [i * 8 + k, i * 8 + k2, (i + 1) * 8 + k2, (i + 1) * 8 + k]
+        wa, wb = 2 * ra * math.sin(math.radians(half)), 2 * rb * math.sin(math.radians(half))
+        slope = math.hypot((ra - rb) * math.cos(math.radians(half)), zb - za)
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            f = [i * sides + k, i * sides + k2, (i + 1) * sides + k2, (i + 1) * sides + k]
             uvs = [(wa / 2, v0), (-wa / 2, v0), (-wb / 2, v0 + slope), (wb / 2, v0 + slope)]
             mid = (angles[k] + angles[k2]) / 2
             _face(faces, fuv, verts, f, uvs, V((math.cos(mid), math.sin(mid), 0)))
         v0 += slope
-    last = (len(rings) - 1) * 8
+    last = (len(rings) - 1) * sides
     for base, up in ((0, -1), (last, 1)):
-        _face(faces, fuv, verts, [base + k for k in range(8)], [(math.cos(a), math.sin(a)) for a in angles], V((0, 0, up)))
+        _face(faces, fuv, verts, [base + k for k in range(sides)], [(math.cos(a), math.sin(a)) for a in angles], V((0, 0, up)))
     return verts, faces, fuv
 
 
@@ -1259,6 +1278,135 @@ def build_barrel_stack(b, M):
         barrel(b, M, lambda g, x=x, z=z: transform(g, lambda p: V((p.x + x, -(p.z - 0.45), p.y + z))))
 
 
+def turn_part(b, M, v0, f0, deg):
+    """The parts added to b since vertex v0 and face f0 turned round Z by deg (90 or -90): a quarter turn swaps the
+    x and y grain materials of what was turned."""
+    c, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    for i in range(v0, len(b.verts)):
+        p = b.verts[i]
+        b.verts[i] = V((p.x * c - p.y * s_, p.x * s_ + p.y * c, p.z))
+    swap = {}
+    for kind in ("wood", "planks", "shingle"):
+        if kind + "_x" in M and kind + "_y" in M:
+            swap[id(M[kind + "_x"])], swap[id(M[kind + "_y"])] = M[kind + "_y"], M[kind + "_x"]
+    for k in range(f0, len(b.faces)):
+        mat = b.mats[b.fmat[k]]
+        if id(mat) in swap:
+            new = swap[id(mat)]
+            if new not in b.mats:
+                b.mats.append(new)
+            b.fmat[k] = b.mats.index(new)
+
+
+FLAME = [(0.0, 0.0), (0.17, 0.06), (0.24, 0.26), (0.16, 0.5), (0.2, 0.72), (0.08, 0.62), (0.02, 1.15), (-0.08, 0.7),
+         (-0.19, 0.86), (-0.15, 0.5), (-0.24, 0.28), (-0.17, 0.06)]  # a flame's outline, (across, up) metres
+
+
+def build_guild_fire(b, M):
+    # Built with its ridge along x and its door in the left wall (-x), then turned so the left wall is the front (-y).
+    v0, f0 = len(b.verts), len(b.faces)
+    W, D, h, z0 = 8.0, 5.5, 2.6, 0.55
+    pitch = math.radians(46)
+    holes = {"left": [(-0.5, 0.5, z0 - 0.1, z0 + 1.85)], "front": [(-2.2, -1.6, 1.5, 2.1), (1.6, 2.2, 1.5, 2.1)],
+             "back": [(-0.3, 0.3, 1.5, 2.1)], "right": [(-0.3, 0.3, 1.5, 2.1)]}
+    top = log_walls(b, M, W, D, h, z0=z0, holes=holes, gable=(pitch, h), seed=11)
+    door(b, M, "left", W, D, -0.5, 0.5, z0, z0 + 1.85)
+    for wall, a in (("front", -1.9), ("front", 1.9), ("back", 0.0), ("right", 0.0)):
+        window(b, M, wall, W, D, a, 1.5)
+    # The fieldstone plinth under the logs, and two steps up to the door.
+    for c, size in (((0, -D / 2, (z0 - SINK) / 2), (W + 0.4, 0.42, z0 + SINK)), ((0, D / 2, (z0 - SINK) / 2), (W + 0.4, 0.42, z0 + SINK)),
+                    ((-W / 2, 0, (z0 - SINK) / 2), (0.42, D, z0 + SINK)), ((W / 2, 0, (z0 - SINK) / 2), (0.42, D, z0 + SINK))):
+        b.add(box(c, size), M["fieldstone"], "root", "plinth")
+    for k, (out, zt) in enumerate(((0.45, 0.36), (0.85, 0.18))):
+        b.add(box((-W / 2 - out, 0, (zt - SINK) / 2), (0.4, 1.4 - 0.2 * k, zt + SINK)), M["fieldstone"], "root", "step")
+    # The carved posts by the door, each with a red flame on its head.
+    for y in (-0.95, 0.95):
+        b.add(log((-W / 2 - 0.35, y, -SINK), (-W / 2 - 0.35, y, 2.75), 0.11, n=8), M["wood_z"], "root", "post")
+        for zz in (1.2, 1.8, 2.4):
+            b.add(tube([((-W / 2 - 0.35, y, zz - 0.04), 0.13, 0.13), ((-W / 2 - 0.35, y, zz + 0.04), 0.13, 0.13)], sub=1, n=8,
+                       ref=V((1, 0, 0))), M["paint_red"], "root", "band")
+        b.add(extrude(FLAME, (-W / 2 - 0.35, y, 2.75), (0, 1.2, 0), (0, 0, 1.2), 0.08), M["paint_red"], "root", "flame")
+    roof_len = W + 2 * EXT + 1.2
+    ridge = gable_roof(b, M, roof_len, D / 2 + LOG_R, top, pitch, "shingle", 0.6, 0.6)
+    # The sun on the front gable: a red disc, eight rays round it, on the logs of the left wall.
+    gx = -W / 2 - LOG_R - 0.04
+    zc = top + 1.25
+    rim = [(0.42 * math.cos(math.radians(a)), 0.42 * math.sin(math.radians(a))) for a in range(0, 360, 30)]
+    b.add(extrude(rim, (gx, 0, zc), (0, 1, 0), (0, 0, 1), 0.04), M["paint_red"], "root", "sun")
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        d = V((0, math.cos(a), math.sin(a)))
+        b.add(slab(V((gx, 0, zc)) + d * 0.66, d * 0.17, V((0.02, 0, 0)), V((0, -math.sin(a), math.cos(a))) * 0.05), M["paint_red"],
+              "root", "ray")
+    # The smoke louvre on the ridge: a plank box with its own little gable roof.
+    lz = ridge - 0.25
+    b.add(box((0.8, 0, lz + 0.25), (1.1, 0.9, 0.5)), M["planks_x"], "root", "louvre")
+    for y in (-0.46, 0.46):
+        b.add(box((0.8, y, lz + 0.28), (0.7, 0.03, 0.22)), M["pane"], "root", "louvre")
+    gable_roof(b, M, 1.5, 0.5, lz + 0.5, math.radians(40), "shingle", 0.15, 0.15, heads=False,
+               place=lambda g: turn_z(g, 0, (0.8, 0, 0)))
+    turn_part(b, M, v0, f0, 90)
+
+
+VANE = [(0.0, -0.12), (1.1, -0.12), (1.25, -0.3), (1.45, -0.05), (1.25, 0.12), (1.0, 0.32), (0.75, 0.15), (0.55, 0.4),
+        (0.35, 0.18), (0.15, 0.3), (0.0, 0.12)]  # the vetrunge's board, (along, up) metres from the pole
+
+
+def build_guild_air(b, M):
+    W = D = 4.6
+    h, deck = 5.2, 2.9
+    holes = {"front": [(-0.45, 0.45, 0.05, 1.9), (-0.3, 0.3, 3.5, 4.1)], "back": [(-0.3, 0.3, 1.2, 1.8), (-0.3, 0.3, 3.5, 4.1)],
+             "left": [(-0.3, 0.3, 3.5, 4.1)], "right": [(-0.3, 0.3, 1.2, 1.8), (-0.3, 0.3, 3.5, 4.1)]}
+    top = log_walls(b, M, W, D, h, holes=holes, seed=12)
+    door(b, M, "front", W, D, -0.45, 0.45, 0.15, 1.9)
+    for wall, z in (("front", 3.5), ("back", 1.2), ("back", 3.5), ("left", 3.5), ("right", 1.2), ("right", 3.5)):
+        window(b, M, wall, W, D, 0.0, z)
+    sill_stones(b, M, W, D, 12)
+    stone(b, M, (0, -D / 2 - 0.55, 0.0), (0.6, 0.35, 0.12), 330, amp=0.06)
+    # The gallery: a plank deck round the upper storey on beams through the walls, posts up to the spire's eaves, a rail.
+    g = W / 2 + 0.95
+    b.add(box((0, -g + 0.47, deck), (2 * g, 0.95, 0.08)), M["planks_x"], "root", "deck")
+    b.add(box((0, g - 0.47, deck), (2 * g, 0.95, 0.08)), M["planks_x"], "root", "deck")
+    b.add(box((-g + 0.47, 0, deck), (0.95, 2 * g - 1.9, 0.08)), M["planks_y"], "root", "deck")
+    b.add(box((g - 0.47, 0, deck), (0.95, 2 * g - 1.9, 0.08)), M["planks_y"], "root", "deck")
+    for a in (-1.6, 0.0, 1.6):
+        b.add(log((a, -g, deck - 0.12), (a, g, deck - 0.12), 0.08), M["wood_y"], "root", "beam")
+        b.add(log((-g, a, deck - 0.12), (g, a, deck - 0.12), 0.08), M["wood_x"], "root", "beam")
+    corners = [(-g, -g), (g, -g), (g, g), (-g, g)]
+    for x, y in corners:
+        b.add(log((x, y, deck - 0.05), (x, y, top + 0.15), 0.08), M["wood_z"], "root", "post")
+    for (x0, y0), (x1, y1) in zip(corners, corners[1:] + corners[:1]):
+        axis = "x" if y0 == y1 else "y"
+        for zz in (deck + 0.5, deck + 0.95):
+            b.add(log((x0, y0, zz), (x1, y1, zz), 0.045), M["wood_" + axis], "root", "rail")
+        # Chimes hang from the upper rail between the posts: bone and iron tubes on cords.
+        for k in range(5):
+            t = (k + 1) / 6
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            ln = 0.25 + 0.12 * ((k * 7) % 3)
+            zt = deck + 0.95
+            b.add(log((x, y, zt - 0.04), (x, y, zt - 0.12), 0.006, n=4), M["leather"], "root", "cord")
+            b.add(tube([((x, y, zt - 0.12), 0.035, 0.035), ((x, y, zt - 0.12 - ln), 0.035, 0.035)], sub=1, n=6, ref=V((1, 0, 0))),
+                  M["bone"] if k % 2 == 0 else M["iron"], "root", "chime")
+    # The spire: a square one over the gallery, shingled, up to a pole with the vane.
+    r0 = (g + 0.45) * math.sqrt(2)
+    zs = top + 0.15
+    peak = 9.6
+    b.add(octagon([(r0, zs), (r0 * 0.95, zs + 0.15), (0.12, peak)], sides=4), M["shingle_wall"], "root", "spire")
+    b.add(log((0, 0, peak - 0.3), (0, 0, peak + 1.6), 0.05, n=6), M["wood_z"], "root", "pole")
+    b.add(ellipsoid((0, 0, peak + 1.65), (0.09, 0.09, 0.09), n=8, rings=5), M["paint_red"], "root", "knob")
+    b.add(extrude(VANE, (0, 0, peak + 1.0), (1.6, 0, 0), (0, 0, 1.6), 0.05), M["paint_blue"], "root", "vane")
+    for k, x in enumerate((0.45, 0.95, 1.45)):
+        b.add(slab((x, 0, peak + 1.1), (0.06, 0, 0), (0, 0.035, 0), (0, 0, 0.18 + 0.06 * k)), M["paint_red"], "root", "vane")
+    # A blue eight-pointed star (two squares crossed) over the door, on the logs.
+    yf = -D / 2 - LOG_R - 0.04
+    for turn in (0, 45):
+        sq = [(0.42 * math.cos(math.radians(turn + 45 + 90 * k)), 0.42 * math.sin(math.radians(turn + 45 + 90 * k))) for k in range(4)]
+        b.add(extrude(sq, (0, yf - 0.01 * (turn > 0), 2.45), (1, 0, 0), (0, 0, 1), 0.03), M["paint_blue"], "root", "star")
+    b.add(extrude([(0.13 * math.cos(math.radians(a)), 0.13 * math.sin(math.radians(a))) for a in range(0, 360, 45)],
+                  (0, yf - 0.03, 2.45), (1, 0, 0), (0, 0, 1), 0.03), M["bone"], "root", "star")
+
+
 BUILDERS = {
     "log_house": build_log_house,
     "log_house_small": build_log_house_small,
@@ -1283,6 +1431,8 @@ BUILDERS = {
     "cart_hay": build_cart_hay,
     "barrel": build_barrel,
     "barrel_stack": build_barrel_stack,
+    "guild_fire": build_guild_fire,
+    "guild_air": build_guild_air,
 }
 
 

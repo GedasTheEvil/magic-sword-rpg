@@ -20,3 +20,5 @@ rimvydas	Rimvydas	a farmer	Rimvydas, a farmer. His fields lie west of the villag
 butrimas	Butrimas	an old man	Butrimas, the oldest man in Laumkiemis. He remembers when the hill fort was full of warriors.				old_man_1		1.7		0.7
 mingaile	Mingailė	a villager	Mingailė, back from the forest with a basket of mushrooms.				woman_basket_1		1.65		1.0
 villager	Villager	a villager	A woman of Laumkiemis.			villagers	young_woman_1		1.66		1.0
+ugne	Ugnė	the fire keeper	Ugnė keeps the Guild of Fire's flame. She sells its rune stones to its members, and to no one else.		fire_guild
+audrius	Audrius	the wind reader	Audrius reads the winds and keeps the Guild of Air. Its rune stones are for its members only.		air_guild

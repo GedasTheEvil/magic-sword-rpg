@@ -3,6 +3,7 @@
 // identifying for a fee and buying food. On the shipped tables.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/rules/knowledge.h"
 #include "../../src/rules/shops.h"
 #include <optional>
 #include <string>
@@ -141,28 +142,28 @@ TEST_CASE("the shelf: the wares left in the stock's order, none overlapping, a s
 
 TEST_CASE("buying: the gold, the selected one's grid, the stock; refused without gold, room or stock") {
 	Party p = party(60);
-	CHECK(buy(smith(), p, 1, row("dagger"), {1, 3}).done);
+	CHECK(buy(partyTables(), smith(), p, 1, row("dagger"), {1, 3}).done);
 	CHECK(p.gold == 35);
 	CHECK(p.members[1].inventory.items().size() == 1);
 	CHECK(stockLeft(p, smith(), "dagger") == 3);
 
-	const Trade poor = buy(smith(), p, 1, row("sword"), {1, 3});
+	const Trade poor = buy(partyTables(), smith(), p, 1, row("sword"), {1, 3});
 	CHECK_FALSE(poor.done);
 	CHECK(poor.message == "Not enough gold: the Sword costs 100");
 	CHECK(p.gold == 35);
 
 	p.gold = 1000;
-	CHECK(buy(smith(), p, 1, row("sword"), {1, 3}).done);
-	CHECK(buy(smith(), p, 1, row("sword"), {1, 3}).message == "The Sword is sold out");
+	CHECK(buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}).done);
+	CHECK(buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}).message == "The Sword is sold out");
 	const ShopRow& herbs = *shopOf(partyTables(), "zieda");
-	REQUIRE(buy(herbs, p, 3, row("potion_antidote"), {}).done);
+	REQUIRE(buy(partyTables(), herbs, p, 3, row("potion_antidote"), {}).done);
 	CHECK(p.members[3].inventory.items()[0].item.identified); // a ware is known, unlike one found
 
 	Party full = party(1000);
 	for (int y = 0; y < GRID_HEIGHT; y++)
 		for (int x = 0; x < GRID_WIDTH; x++)
 			REQUIRE(full.members[0].inventory.place(Item{"chanterelle"}, x, y, {}));
-	const Trade noRoom = buy(smith(), full, 0, row("dagger"), {1, 3});
+	const Trade noRoom = buy(partyTables(), smith(), full, 0, row("dagger"), {1, 3});
 	CHECK_FALSE(noRoom.done);
 	CHECK(noRoom.message == "No room in " + full.members[0].name + "'s pack for the Dagger");
 	CHECK(full.gold == 1000);
@@ -216,4 +217,45 @@ TEST_CASE("food at the tavern: a meal for each who eats at a rest, for the purse
 	CHECK(p.gold == 2);
 	CHECK_FALSE(buyFood(tavern, p).done);
 	CHECK(p.food == food + 4);
+}
+
+// Plan magic-guilds: a guild's shop sells only to its members; the membership is the guild's award (bought from a
+// villager as a knowledge is), the selected character's own.
+TEST_CASE("magic guilds: the guild column, its cross check; a guild's shop sells to its members only") {
+	MapErrors errors("s");
+	const std::vector<ShopRow> rows = parseShops(
+		"id\tkeeper\tstock\tbuys\tidentify\tmeal\tguild\na\tugne\trune_torchlight 1\t\t\t\tguild_fire\n",
+		errors
+	);
+	REQUIRE(errors.all().empty());
+	REQUIRE(rows.size() == 1);
+	CHECK(rows[0].guild == "guild_fire");
+	CHECK(smith().guild.empty());
+
+	PartyTables t = partyTables();
+	t.shops = {ShopRow{.id = "a", .keeper = "ugne", .guild = "cartography"}}; // a knowledge, not a guild
+	std::vector<std::string> found;
+	checkShops(t, tables(), "tables", found);
+	REQUIRE(found.size() == 1);
+	CHECK(found[0].find("guild: no guild award 'cartography'") != std::string::npos);
+
+	const ShopRow* fire = shopOf(partyTables(), "ugne");
+	const ShopRow* air = shopOf(partyTables(), "audrius");
+	REQUIRE(fire != nullptr);
+	REQUIRE(air != nullptr);
+	CHECK(fire->guild == "guild_fire");
+	CHECK(air->guild == "guild_air");
+
+	Party p = party(500);
+	const Trade refused = buy(partyTables(), *fire, p, 1, row("rune_torchlight"), {});
+	CHECK_FALSE(refused.done);
+	CHECK(refused.message == p.members[1].name + " is not a member of the Guild of Fire");
+	CHECK(p.gold == 500);
+	CHECK(stockLeft(p, *fire, "rune_torchlight") == 3);
+	REQUIRE(learn(partyTables(), p, 1, "guild_fire") == LearnCheck::Ok);
+	CHECK(p.gold == 450);
+	CHECK(buy(partyTables(), *fire, p, 1, row("rune_torchlight"), {}).done);
+	CHECK(p.members[1].inventory.items().size() == 1);
+	CHECK_FALSE(buy(partyTables(), *fire, p, 0, row("rune_torchlight"), {}).done); // another character is not one
+	CHECK_FALSE(buy(partyTables(), *air, p, 1, row("rune_far_sight"), {}).done); // nor of the other guild
 }

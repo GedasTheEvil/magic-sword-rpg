@@ -214,3 +214,39 @@ TEST_CASE("knowledge: the shipped teachers name known knowledge; Eitvilas teache
 	REQUIRE(all.contains("eitvilas"));
 	CHECK(std::ranges::contains(all.at("eitvilas").teaches, "cartography", &Teaching::id));
 }
+
+// Plan magic-guilds: a guild's membership is a knowledge row with a guild award: joined for its price by the selected
+// character, never from birth; its own words; the elder sells the Guild of Fire's, the weaver the Guild of Air's.
+TEST_CASE("magic guilds: joined as a knowledge is learned, in its own words; the elder and the weaver sell them") {
+	const PartyTables& t = shipped();
+	for (const char* id : {"guild_fire", "guild_air"}) {
+		CAPTURE(id);
+		REQUIRE(t.knowledgeRow(id) != nullptr);
+		CHECK(t.knowledgeRow(id)->price == 50);
+		REQUIRE(t.award(id) != nullptr);
+		CHECK(t.award(id)->kind == AwardKind::Guild);
+	}
+	Party party = defaultParty(t);
+	CHECK_FALSE(knows(party, "guild_fire")); // no one is born a member
+	CHECK(learnTitle(t, "guild_fire") == "Join the Guild of Fire");
+	CHECK(learnOffer(t, "guild_fire") == "I can make you a member of the Guild of Fire for 50 gold.");
+	CHECK(learnTitle(t, "cartography") == "Learn Cartography");
+	party.gold = 60;
+	REQUIRE(learn(t, party, 3, "guild_fire") == LearnCheck::Ok);
+	CHECK(party.gold == 10);
+	CHECK(learnText(t, party, 3, "guild_fire", LearnCheck::Ok) == "Eglė joins the Guild of Fire for 50 gold");
+	CHECK(learn(t, party, 3, "guild_fire") == LearnCheck::Known);
+	CHECK(learnText(t, party, 3, "guild_fire", LearnCheck::Known) == "Eglė is a member of the Guild of Fire already");
+	CHECK(learn(t, party, 0, "guild_fire") == LearnCheck::Gold);
+	CHECK(awardsOf(t, party, 3).back()->kind == AwardKind::Guild);
+
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	const std::map<std::string, Talk> all = loadTalk(TALK_DIR, *tables, TABLES_DIR, errors);
+	CHECK(errors.empty());
+	CHECK(std::ranges::contains(all.at("vaidotas").teaches, "guild_fire", &Teaching::id));
+	CHECK(std::ranges::contains(all.at("butvile").teaches, "guild_air", &Teaching::id));
+	CHECK(all.at("ugne").teaches.empty()); // never at the guild itself
+	CHECK(all.at("audrius").teaches.empty());
+}

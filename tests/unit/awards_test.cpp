@@ -60,19 +60,21 @@ TEST_CASE("awards: granted once, each the character's own, a knowledge too (plan
 	CHECK_FALSE(grant(t, party, 4, "quest_herb_woman"));
 }
 
-TEST_CASE("awards: the page's order: knowledge, promotions, quests, each as earned") {
+TEST_CASE("awards: the page's order: knowledge, guilds, promotions, quests, each as earned") {
 	const PartyTables& t = shipped();
 	Party party = bareParty(t);
 	grant(t, party, 0, "quest_herb_woman");
 	grant(t, party, 0, "promotion_fighter_champion");
 	grant(t, party, 0, "rune_lore");
 	grant(t, party, 0, "quest_bat_cave");
+	grant(t, party, 0, "guild_air"); // plan magic-guilds
 	grant(t, party, 0, "baltic");
 	grant(t, party, 1, "baltic");
 	CHECK(
 		idsOf(awardsOf(t, party, 0)) == std::vector<std::string>{
 											"rune_lore",
 											"baltic",
+											"guild_air",
 											"promotion_fighter_champion",
 											"quest_herb_woman",
 											"quest_bat_cave"
@@ -160,7 +162,7 @@ TEST_CASE("the Awards page: a heading per kind, the rows under it, hit tests; em
 		grant(many, party, 0, row.id);
 	const PartyTables& t2 = many;
 	const AwardsPageLayout top = awardsPage(l, t2, party, 0);
-	const int total = static_cast<int>(many.awards.size()) + 3; // the rows and three headings
+	const int total = static_cast<int>(many.awards.size() + AWARD_KIND_NAMES.size()); // the rows, a heading per kind
 	CHECK(top.maxScroll == total - static_cast<int>(top.lines.size()));
 	REQUIRE(top.maxScroll > 0);
 	const AwardsPageLayout down = awardsPage(l, t2, party, 0, 2);

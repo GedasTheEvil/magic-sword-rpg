@@ -1,6 +1,6 @@
 # Awards (plan awards-page, design.md UI): the rows of a character's Awards page, MM's. kind: knowledge (the
 # character's own: plan knowledge-per-person), promotion (the one promoted; class: the class row it promotes
-# to), quest (all four who did it: plan village-quests). A knowledge's price and start: knowledge.tsv. text: the row;
+# to), guild (the character's own membership of a magic guild: plan magic-guilds, a knowledge.tsv row too), quest (all four who did it: plan village-quests). A knowledge's price and start: knowledge.tsv. text: the row;
 # info: the right-click's text (default the row's). `{class}` in either: the class's name for the character's sex. The
 # quest and promotion code grants them once it exists; until then the scenario command `award N ID`.
 id	kind	text	info	class
@@ -14,6 +14,8 @@ rune_lore	knowledge	Rune lore	Reads the carved signs of rune staves and painted 
 cartography	knowledge	Cartography	Reads maps and keeps the party's map of the lands it has seen.	
 calendar	knowledge	Calendar	Keeps the Christian reckoning of days, months and years, as the monks do.	
 foraging	knowledge	Foraging	Knows which mushrooms, berries and herbs are good, and how to pick them.	
+guild_fire	guild	Guild of Fire	A member of the Guild of Fire: may buy its rune stones and books.	
+guild_air	guild	Guild of Air	A member of the Guild of Air: may buy its rune stones and books.	
 promotion_fighter_champion	promotion	Promoted to {class}	Made {class} for a deed of arms.	fighter_champion
 promotion_hunter_tracker	promotion	Promoted to {class}	Made {class} for reading the forest's trails.	hunter_tracker
 promotion_missionary_cleric	promotion	Promoted to {class}	Made {class} for a soul won for the faith.	missionary_cleric

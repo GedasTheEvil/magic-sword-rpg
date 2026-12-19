@@ -108,6 +108,18 @@ ROSTER = {
         face=dict(skin="#e8b896", eye="#5a6a7a", hair="#a07040", hair_style="braids", beard=None, brow=0.75,
                   cloth=MOSS, trim=UNDYED, bg="#6a7a8a", female=True),
         height=1.66, walker=True, model="young_woman_1"),
+    "ugne": dict(  # the fire keeper (plan magic-guilds), about 35: dark auburn hair in a bun, soot-dark madder
+        macros=dict(gender=0.0, age=0.58, muscle=0.5, weight=0.48, cupsize=0.5, firmness=0.45,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#e0aa84", eye="#5a3a22", hair="#6a2a18", hair_style="bun", beard=None, brow=0.85,
+                  cloth=MADDER, trim="#d89a3a", bg="#8a4a2a", female=True),
+        height=1.66, walker=False),
+    "audrius": dict(  # the wind reader (plan magic-guilds), about 60: grey hair, a long grey beard, a lean face
+        macros=dict(gender=1.0, age=0.76, muscle=0.4, weight=0.42,
+                    targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#d8a888", eye="#6a8aa4", hair="#a8a8a4", hair_style="short", beard="long", brow=1.25,
+                  cloth=WOAD, trim=LINEN, bg="#5a6a80", female=False),
+        height=1.78, walker=False),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

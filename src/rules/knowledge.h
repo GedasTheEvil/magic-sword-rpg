@@ -26,11 +26,12 @@ enum class LearnCheck : std::uint8_t { Ok, NotKnowledge, Known, Gold };
 // canLearn said.
 LearnCheck learn(const PartyTables& tables, Party& party, int member, std::string_view id);
 // The message line's text: "Eglė learns Cartography for 500 gold", "Eglė knows Cartography already", "Cartography
-// costs 500 gold: the party has 120".
+// costs 500 gold: the party has 120". A guild's membership (plan magic-guilds): "Eglė joins the Guild of Fire for 50
+// gold", "Eglė is a member of the Guild of Fire already".
 [[nodiscard]] std::string
 learnText(const PartyTables& tables, const Party& party, int member, std::string_view id, LearnCheck check);
 // A teacher's tile ("Learn Cartography") and their offer under the greeting ("I can teach you Cartography for 500
-// gold.").
+// gold."); a guild's ("Join the Guild of Fire", "I can make you a member of the Guild of Fire for 50 gold.").
 [[nodiscard]] std::string learnTitle(const PartyTables& tables, std::string_view id);
 [[nodiscard]] std::string learnOffer(const PartyTables& tables, std::string_view id);
 // Every `teaches ID` names a knowledge row: errors as `<talkDir>/eitvilas.txt:12: teaches: ...`.
