@@ -247,3 +247,10 @@ Features:
 * `cartography`: Cartography: the map screen only for a party that can read maps
 * `map-screen`: Map screen: the current area, as far as the party has seen it
 * `village-props`: Village props: a windmill, a stable, flower beds, carts, beer barrels
+
+## 0.34.0 (2026-12-19)
+
+Features:
+
+* `always-run`: Always run setting
+* `magic-guilds`: Magic guilds: membership per character

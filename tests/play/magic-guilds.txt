@@ -1,6 +1,0 @@
-# Magic guilds (plan magic-guilds): in Laumkiemis' yard, the elder's door ahead; the Guild of Fire east of the tavern,
-# the Guild of Air up the hill fort road, Butvilė's house at the south-east of the yard. 500 gold to join and buy.
-map pagirys
-at 236 262
-face 44
-gold 500

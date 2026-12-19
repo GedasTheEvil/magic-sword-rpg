@@ -1,6 +1,6 @@
 # Magic guilds: membership per character
 
-Status: implemented 2026-12-19, waiting for the user's play-test. Was: draft 2026-12-17, size L, needs first: [village-shops](solved/village-shops.feature.md).
+Status: solved 2026-12-19 (play-tested by the user). Was: implemented 2026-12-19, waiting for the user's play-test. Was: draft 2026-12-17, size L, needs first: [village-shops](village-shops.feature.md).
 
 ## Idea
 
@@ -16,7 +16,7 @@ gold.
   elder Vaidotas sells the Guild of Fire's, Butvilė the weaver the Guild of Air's (the agent's pick of the two).
 * Laumkiemis gets two guild buildings, Fire and Air, each a new model.
 * Self school guilds on both sides, the Baltic ones only in larger Baltic towns (none in Laumkiemis). No path rule
-  yet: [path-hostility](path-hostility.feature.draft.opus.md).
+  yet: [path-hostility](../path-hostility.feature.draft.opus.md).
 
 ## Plan
 
