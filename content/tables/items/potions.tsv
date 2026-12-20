@@ -8,14 +8,14 @@
 # effects); amount: its size. Plan alchemy-base (design.md Alchemy; the mixes: alchemy.tsv): per_power: + 1 to the
 # amount per this much of the potion's power (empty: flat, an essence's 3 whatever its power); power: the power of
 # one bought or found (a brewed one: its brewer's Alchemy power); says: what the drinker notices, after the drink's
-# line.
+# line. Every potion is the bottle (model potion_bottle: the empty bottle filled), its liquid's colour its texture.
 id	name	picture	model	texture	value	identify	effect	amount	per_power	power	says
-potion_healing	Healing potion		potion_flask	potion_small_health	25		heal	5	2	10
-potion_mana	Mana potion		potion_flask	potion_mana	25		mana	5	2	10
-potion_might	Potion of might		potion_flask	potion_might	60	2	might	5
-potion_antidote	Antidote		potion_flask	potion_antidote	30	1	cure_poison
-essence_magic	Essence of magic		potion_flask	essence_magic	8		mana	3
-essence_health	Essence of health		potion_flask	essence_health	8		heal	3
-essence_poison	Essence of poison		potion_flask	essence_poison	8		poison				it is poison
-potion_white	White potion		potion_flask	potion_white	8		none				it tastes of nothing
-potion_dark	Dark potion		potion_flask	potion_dark	8		none				it burns the throat
+potion_healing	Healing potion		potion_bottle	bottle_healing	25		heal	5	2	10
+potion_mana	Mana potion		potion_bottle	bottle_mana	25		mana	5	2	10
+potion_might	Potion of might		potion_bottle	bottle_might	60	2	might	5
+potion_antidote	Antidote		potion_bottle	bottle_antidote	30	1	cure_poison
+essence_magic	Essence of magic		potion_bottle	bottle_essence_magic	8		mana	3
+essence_health	Essence of health		potion_bottle	bottle_essence_health	8		heal	3
+essence_poison	Essence of poison		potion_bottle	bottle_essence_poison	8		poison				it is poison
+potion_white	White potion		potion_bottle	bottle_white	8		none				it tastes of nothing
+potion_dark	Dark potion		potion_bottle	bottle_dark	8		none				it burns the throat

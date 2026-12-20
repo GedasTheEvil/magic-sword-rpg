@@ -125,6 +125,8 @@ so +10 as before). The Mana potion: +5 mana, +1 per 2 power. The item box shows 
 the higher input's tier, physical, no resistance: a reagent, the bottle or a colour 2d4; a normal mix (or a potion no
 row makes, as the Potion of might) 4d6; expert 6d8; master 10d10; grandmaster 20d10 (it can kill). The bottle an
 expert keeps goes back where the potion was (else the first free cell; none: lost). The herb woman sells 12 bottles.
+The look (the user, 2026-12-20): the empty bottle is the basic one; every potion is the same bottle with its coloured
+liquid inside.
 
 **Foraging** (plan foraging, 2026-12-15; the agent's choices, open to change). A region's `forage ITEM X Z [count N]
 [radius METRES]` lines put reagents where they grow, spread round the point as a monster group; each spot is drawn

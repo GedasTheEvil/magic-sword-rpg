@@ -1,6 +1,7 @@
 """Procedural items: the weapons (club, dagger, short sword, khopesh, epsilon and duckbill axes, mace, spear, the
 bows, sling, throwing stick, javelin, the lector priest's was-sceptre: plan lector-priest), the missiles in
-flight (arrow, sling stone, and the giant scarab's dung ball, plan scarab-dung-ball), the potion vessels (POTION_MODELS), the hunter's joint of meat (meat, plan hunter-onuris: raw and cooked textures) and a scorpion's stinger (stinger, plan hunter-stingers: plain and great textures), the treasure chest and the amulets (one per AmuletType, its tiers
+flight (arrow, sling stone, and the giant scarab's dung ball, plan scarab-dung-ball), the potion vessels (POTION_MODELS;
+the game's potions all use potion_bottle, the empty bottle filled: plan alchemy-base), the hunter's joint of meat (meat, plan hunter-onuris: raw and cooked textures) and a scorpion's stinger (stinger, plan hunter-stingers: plain and great textures), the treasure chest and the amulets (one per AmuletType, its tiers
 share it: amulet_strength, ..., amulet_regeneration, amulet_venom, amulet_fire, amulet_crushing, amulet_cleaving, amulet_piercing, amulet_shots, amulet_quick_shots).
 
     MCP:  p = ".../tools/blender/models/items.py"; g = {"__file__": p, "__name__": "items"}
@@ -51,7 +52,7 @@ from decor import box, place, prism, revolve, rod, rot, stripes  # noqa: E402
 
 COLL = "items_new"
 ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "bow", "composite_bow", "sling", "throwing_stick", "javelin", "was_sceptre", "arrow", "sling_stone", "dung_ball",
-         "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "empty_bottle", "meat", "stinger", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
+         "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "empty_bottle", "potion_bottle", "meat", "stinger", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
                                                           "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")]
 # Exported with frames, one shape key each on the baked object: the bows' draw, the chest's opening. Item: (keyword of
 # its builder, frames); the builder's default is the last frame.
@@ -79,14 +80,17 @@ POTIONS = [
     # The Dew of Tefnut (plan fire-ward-potion): pale dew silver-blue, deep turquoise-white with a gold band on the lid.
     ("potion_lesser_fire_ward", "potion_hes", {"liquid": (0.60, 0.72, 0.84), "liquid_dark": (0.30, 0.40, 0.52), "hes_band": (0.30, 0.40, 0.52)}),
     ("potion_greater_fire_ward", "potion_hes", {"liquid": (0.40, 0.84, 0.80), "liquid_dark": (0.10, 0.42, 0.42), "hes_band": metal((0.85, 0.60, 0.16))}),
-    # The basic colours and their first mixes (plan alchemy-base), in the flask: sky-blue, rose, yellow, white, dark;
-    # the Mana potion a deep blue.
-    ("essence_magic", "potion_flask", {"liquid": (0.16, 0.58, 1.0), "liquid_dark": (0.07, 0.30, 0.64)}),
-    ("essence_health", "potion_flask", {"liquid": (0.92, 0.42, 0.55), "liquid_dark": (0.56, 0.20, 0.30)}),
-    ("essence_poison", "potion_flask", {"liquid": (0.90, 0.78, 0.06), "liquid_dark": (0.52, 0.42, 0.02)}),
-    ("potion_white", "potion_flask", {"liquid": (0.97, 0.98, 1.0), "liquid_dark": (0.72, 0.74, 0.78)}),
-    ("potion_dark", "potion_flask", {"liquid": (0.07, 0.04, 0.09), "liquid_dark": (0.02, 0.01, 0.03)}),
-    ("potion_mana", "potion_flask", {"liquid": (0.06, 0.14, 0.70), "liquid_dark": (0.02, 0.06, 0.38)}),
+    # The potions of plan alchemy-base, all in the bottle (potion_bottle, the empty bottle's shape): the basic colours
+    # (sky-blue, rose, yellow, white, dark) and the mixes (healing red, mana deep blue, might purple, antidote green).
+    ("bottle_essence_magic", "potion_bottle", {"liquid": (0.16, 0.58, 1.0), "liquid_dark": (0.07, 0.30, 0.64)}),
+    ("bottle_essence_health", "potion_bottle", {"liquid": (0.92, 0.42, 0.55), "liquid_dark": (0.56, 0.20, 0.30)}),
+    ("bottle_essence_poison", "potion_bottle", {"liquid": (0.90, 0.78, 0.06), "liquid_dark": (0.52, 0.42, 0.02)}),
+    ("bottle_white", "potion_bottle", {"liquid": (0.97, 0.98, 1.0), "liquid_dark": (0.72, 0.74, 0.78)}),
+    ("bottle_dark", "potion_bottle", {"liquid": (0.07, 0.04, 0.09), "liquid_dark": (0.02, 0.01, 0.03)}),
+    ("bottle_healing", "potion_bottle", {"liquid": (0.70, 0.04, 0.03), "liquid_dark": (0.38, 0.02, 0.02)}),
+    ("bottle_mana", "potion_bottle", {"liquid": (0.06, 0.14, 0.70), "liquid_dark": (0.02, 0.06, 0.38)}),
+    ("bottle_might", "potion_bottle", {"liquid": (0.32, 0.06, 0.50), "liquid_dark": (0.16, 0.03, 0.28)}),
+    ("bottle_antidote", "potion_bottle", {"liquid": (0.04, 0.36, 0.15), "liquid_dark": (0.02, 0.20, 0.08)}),
     # Meat (plan hunter-onuris): the joint raw, red with white fat, and cooked, browned with golden fat.
     ("meat_raw", "meat", {"meat": (0.60, 0.09, 0.08), "meat_dark": (0.38, 0.04, 0.05), "fat": (0.86, 0.78, 0.70)}),
     ("meat_cooked", "meat", {"meat": (0.42, 0.20, 0.07), "meat_dark": (0.24, 0.10, 0.03), "fat": (0.72, 0.48, 0.18)}),
@@ -889,14 +893,33 @@ def build_potion_hes(b, M):
     b.add(tube([(V((0.0578, 0, 0.1465)), 0.0056, 0.0056), (V((0.0592, 0, 0.1512)), 0.0056, 0.0056)], sub=1, n=10, ref=V((0, 1, 0))), M["gold"], "root")
 
 
+# The bottle (plan alchemy-base), MM7's: a round belly on a flat foot, broad shoulders, a long neck and a rolled lip, no
+# cork; opaque green glass (the engine draws no see-through part for it), dark down the open mouth. The empty bottle is
+# the plain one; every potion is the same bottle with its liquid filling the belly to the shoulder (potion_bottle, a
+# texture per potion: POTIONS' bottle_<id>).
+BOTTLE_OUTSIDE = [(0.0, 0.0), (0.03, 0.0), (0.04, 0.004), (0.048, 0.02), (0.052, 0.042), (0.048, 0.064), (0.044, 0.07),
+                  (0.036, 0.082), (0.018, 0.096), (0.0125, 0.106), (0.0115, 0.14), (0.0135, 0.145), (0.016, 0.148),
+                  (0.0155, 0.153), (0.012, 0.155)]
+BOTTLE_INSIDE = [(0.0095, 0.153), (0.009, 0.13), (0.0, 0.126)]
+BOTTLE_LIQUID_TOP = 0.07  # the liquid's line on the shoulder (a point of BOTTLE_OUTSIDE)
+
+
+def bottle(b, M, filled):
+    mats = []
+    for (r0, z0), (r1, z1) in zip(BOTTLE_OUTSIDE, BOTTLE_OUTSIDE[1:]):
+        wet = filled and z1 <= BOTTLE_LIQUID_TOP
+        mats.append(("liquid_dark" if z1 <= 0.004 else "liquid") if wet else "bottle_glass")
+    revolve(b, M, BOTTLE_OUTSIDE + BOTTLE_INSIDE, mats + ["enamel"] * len(BOTTLE_INSIDE), n=22)
+    if filled:  # a thin bright ring at the liquid's line, the glass's edge over it
+        band(b, M["bottle_glass"], BOTTLE_LIQUID_TOP + 0.0015, 0.0446, 0.003, n=22)
+
+
 def build_empty_bottle(b, M):
-    """The empty bottle (plan alchemy-base), MM7's: a round belly on a flat foot, broad shoulders, a long neck and a
-    rolled lip, no cork; opaque pale glass (the engine draws no see-through part for it), dark down the open mouth."""
-    outside = [(0.0, 0.0), (0.03, 0.0), (0.04, 0.004), (0.048, 0.02), (0.052, 0.042), (0.048, 0.064), (0.036, 0.082),
-               (0.018, 0.096), (0.0125, 0.106), (0.0115, 0.14), (0.0135, 0.145), (0.016, 0.148), (0.0155, 0.153),
-               (0.012, 0.155)]
-    inside = [(0.0095, 0.153), (0.009, 0.13), (0.0, 0.126)]
-    revolve(b, M, outside + inside, ["bottle_glass"] * (len(outside) - 1) + ["enamel"] * len(inside), n=22)
+    bottle(b, M, False)
+
+
+def build_potion_bottle(b, M):
+    bottle(b, M, True)
 
 
 def build_meat(b, M):
@@ -1334,6 +1357,7 @@ BUILDERS = {
     "potion_ankh": build_potion_ankh,
     "potion_hes": build_potion_hes,
     "empty_bottle": build_empty_bottle,
+    "potion_bottle": build_potion_bottle,
     "meat": build_meat,
     "stinger": build_stinger,
     "chest": build_chest,
