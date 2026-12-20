@@ -426,7 +426,7 @@ void foldSetup() {
 			s.menu = c.word == "menu";
 			break;
 		case Cmd::Skill:
-			s.skills.push_back({c.words[0], c.words[1], c.words[2]});
+			s.skills.push_back({c.words[0], c.words[1], c.words[2], c.words.size() > 3 ? c.words[3] : ""});
 			break;
 		case Cmd::Condition:
 			s.conditions.push_back({c.words[0], c.words[1]});

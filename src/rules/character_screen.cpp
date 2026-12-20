@@ -1,4 +1,5 @@
 #include "character_screen.h"
+#include "alchemy.h"
 #include "magic.h"
 #include "quests.h"
 #include "awards.h"
@@ -513,8 +514,14 @@ DropTarget dropTarget(
 ) {
 	if (portrait >= 0)
 		return {.on = DropOn::Portrait, .member = portrait};
-	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, x, y))
+	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, x, y)) {
+		const PlacedItem* under = shown.inventory.at(cell->first, cell->second);
+		const ItemRow* heldRow = tables.item(held.item.id);
+		const ItemRow* underRow = under != nullptr ? tables.item(under->item.id) : nullptr;
+		if (heldRow != nullptr && underRow != nullptr && mixable(*heldRow, *underRow))
+			return {.on = DropOn::Mix, .x = cell->first, .y = cell->second};
 		return {.on = DropOn::Grid, .x = cell->first - held.grabX, .y = cell->second - held.grabY};
+	}
 	if (layout.doll.contains(x, y)) {
 		const ItemRow* item = tables.item(held.item.id);
 		const int position = item != nullptr ? dollPositionFor(tables, shown, *item) : -1;
@@ -522,6 +529,18 @@ DropTarget dropTarget(
 	}
 	return {};
 }
+
+namespace {
+
+// Puts the item at `cell` if it fits there, else at its first free cell; lost when there is none.
+void putNear(Character& c, const Item& item, ItemCells cells, std::optional<std::pair<int, int>> cell) {
+	if (cell && c.inventory.place(item, cell->first, cell->second, cells))
+		return;
+	if (const std::optional<std::pair<int, int>> at = c.inventory.freeCell(cells))
+		c.inventory.place(item, at->first, at->second, cells);
+}
+
+} // namespace
 
 void putBack(Party& party, const HeldItem& held) {
 	Character& c = party.members[static_cast<size_t>(held.member)];
@@ -557,7 +576,9 @@ std::string drop(
 	int shown,
 	const HeldItem& held,
 	const DropTarget& target,
-	ItemPictures& pictures
+	ItemPictures& pictures,
+	Rng& rng,
+	double now
 ) {
 	const ItemRow* item = tables.item(held.item.id);
 	const std::string name = itemName(tables, held.item);
@@ -570,12 +591,36 @@ std::string drop(
 			return {};
 		refused = "No room there for the " + name;
 		break;
+	case DropOn::Mix: {
+		Character& c = party.members[static_cast<size_t>(shown)];
+		const PlacedItem* under = c.inventory.at(target.x, target.y);
+		if (under == nullptr)
+			break;
+		Brew b = brew(tables, c, held.item, under->item, rng);
+		if (b.outcome == BrewOutcome::Refused) {
+			refused = std::move(b.text);
+			break;
+		}
+		const std::pair<int, int> cell{under->x, under->y};
+		c.inventory.take(target.x, target.y);
+		if (b.outcome == BrewOutcome::Brewed)
+			putNear(c, b.result, pictures.cells(*tables.item(b.result.id)), cell);
+		return b.text;
+	}
 	case DropOn::Doll: {
 		Character& c = party.members[static_cast<size_t>(shown)];
 		if (item == nullptr)
 			break;
 		if (item->kind == ItemKind::Potion) { // drunk by the shown character, used up (plan inventory-ux)
-			Drink d = drink(tables, c, held.item);
+			Drink d = drink(tables, c, held.item, now);
+			if (d.drank && keepsBottle(c)) // where the potion was, if it was in this grid (plan alchemy-base)
+				if (const ItemRow* bottle = tables.item(EMPTY_BOTTLE))
+					putNear(
+						c,
+						knownItem(*bottle),
+						pictures.cells(*bottle),
+						held.member == shown ? held.cell : std::nullopt
+					);
 			if (d.drank)
 				return d.text;
 			refused = std::move(d.text);
@@ -685,6 +730,8 @@ std::string itemText(const Tables& tables, const PartyTables& partyTables, const
 		text += std::format("\nArmour {}", item.armour);
 	if (const EnchantmentRow* e = activeEnchantment(tables, held))
 		text += "\n" + enchantmentText(*e, held.amount);
+	if (item.kind == ItemKind::Potion && held.identified) // plan alchemy-base
+		text += std::format("\nPower {}", held.power);
 	if (item.slot)
 		text += "\nWorn on the " + slotText(*item.slot);
 	if (item.skill != Skill::None) {

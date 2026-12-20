@@ -32,7 +32,7 @@ struct Setup {
 	std::optional<bool> create; // party create or menu (true) or default (false)
 	bool menu = false; // party menu: the main menu first (plan main-menu), its New game the creation screen
 	int character = -1; // its screen open at the start, 0 to 3
-	std::vector<std::array<std::string, 3>> skills; // skill N SKILL RANK, as written
+	std::vector<std::array<std::string, 4>> skills; // skill N SKILL RANK [LEVEL], as written (LEVEL empty: the rank's)
 	std::vector<std::array<std::string, 2>> conditions; // condition N CONDITION, as written
 	std::vector<std::pair<int, int>> points; // points N AMOUNT: the member (0 to 3) and its skill points
 	std::vector<std::pair<int, int>> xp; // xp N AMOUNT: the member and its experience (plan training-hall)

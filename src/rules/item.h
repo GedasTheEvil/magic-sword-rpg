@@ -17,6 +17,9 @@ struct Item {
 	std::string enchantment; // its EnchantmentRow; empty: none
 	int amount = 0; // the enchantment's rolled bonus; a damage enchantment rolls its dice per hit instead (0)
 	bool identified = true;
+	// A potion's power (plan alchemy-base): its brewer's Alchemy power (skillPower, character.h); a bought or found
+	// one its row's fixed `power`.
+	int power = 0;
 
 	[[nodiscard]] bool empty() const { return id.empty(); }
 	[[nodiscard]] bool operator==(const Item&) const = default;
@@ -25,7 +28,9 @@ struct Item {
 // The Identify item power it needs (identifyPower, character.h): the larger of its row's `identify` and its
 // enchantment's lowest treasure level; 0 for a plain item, always known.
 [[nodiscard]] int identifyDifficulty(const Tables& tables, const Item& item);
-// The item as found: identified when its difficulty is 0.
+// The item as a shop sells it or a skill starts with it: known, a potion at its row's power.
+[[nodiscard]] Item knownItem(const ItemRow& row);
+// The item as found: identified when its difficulty is 0, a potion at its row's power.
 [[nodiscard]] Item foundItem(const Tables& tables, std::string id, std::string enchantment = {}, int amount = 0);
 
 // Its enchantment while it works: none on an unidentified item (its magic is off) or one without an enchantment.

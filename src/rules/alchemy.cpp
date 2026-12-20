@@ -1,0 +1,55 @@
+#include "alchemy.h"
+#include "combat.h"
+#include "damage.h"
+#include <algorithm>
+#include <format>
+
+bool mixable(const ItemRow& held, const ItemRow& target) {
+	const bool brewable = held.kind == ItemKind::Reagent || held.kind == ItemKind::Potion;
+	return brewable && (target.kind == ItemKind::Potion || target.id == EMPTY_BOTTLE);
+}
+
+std::optional<Rank> mixTier(const Tables& tables, std::string_view id) {
+	const ItemRow* row = tables.item(id);
+	if (row == nullptr || row->kind != ItemKind::Potion)
+		return std::nullopt;
+	std::optional<Rank> tier;
+	for (const AlchemyRow& mix : tables.alchemy)
+		if (mix.result == id) {
+			if (!mix.rank)
+				return std::nullopt; // a basic colour
+			tier = std::min(tier.value_or(*mix.rank), *mix.rank);
+		}
+	return tier.value_or(Rank::Normal);
+}
+
+Dice explosionDice(std::optional<Rank> tier) {
+	return tier ? EXPLOSION_DICE[static_cast<size_t>(*tier)] : EXPLOSION_NONE;
+}
+
+Brew brew(const Tables& tables, Character& brewer, const Item& held, const Item& target, Rng& rng) {
+	if (!conscious(brewer))
+		return {.text = std::format("{} cannot brew now", brewer.name)};
+	const SkillLevel alchemy = brewer.skill(Skill::Alchemy);
+	const AlchemyRow* mix = tables.mix(held.id, target.id);
+	const bool ranked = mix != nullptr && (!mix->rank || (alchemy.level > 0 && alchemy.rank >= *mix->rank));
+	const ItemRow* result = mix != nullptr ? tables.item(mix->result) : nullptr;
+	if (ranked && result != nullptr) {
+		Item made{.id = result->id, .power = skillPower(alchemy)};
+		return {BrewOutcome::Brewed, made, 0, std::format("{} brews the {}", brewer.name, result->name)};
+	}
+	const std::optional<Rank> a = mixTier(tables, held.id), b = mixTier(tables, target.id);
+	const std::optional<Rank> tier = !a ? b : !b ? a : std::max(*a, *b);
+	const int damage = damageCharacter(tables, brewer, DamageType::Physical, rollDice(explosionDice(tier), rng));
+	return {
+		BrewOutcome::Exploded,
+		{},
+		damage,
+		std::format("The mixture explodes! {} takes {} damage", brewer.name, damage)
+	};
+}
+
+bool keepsBottle(const Character& c) {
+	const SkillLevel alchemy = c.skill(Skill::Alchemy);
+	return alchemy.level > 0 && alchemy.rank >= Rank::Expert;
+}

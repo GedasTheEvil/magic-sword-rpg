@@ -11,6 +11,7 @@
 #include "../../src/rules/save_game.h"
 #include "../../src/rules/save_slots.h"
 #include "../../src/world/tables.h"
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <filesystem>
@@ -75,6 +76,9 @@ GameState playedGame() {
 	setCondition(c, Condition::Weak, g.time.minutes - 30.0);
 	c.doll[static_cast<size_t>(Slot::Ring) + 2] =
 		{.id = "ring_gem", .enchantment = "of_might", .amount = 3, .identified = false};
+	const auto free = c.inventory.freeCell({1, 2}); // a brewed potion's power (plan alchemy-base)
+	REQUIRE(free);
+	REQUIRE(c.inventory.place({.id = "potion_mana", .power = 7}, free->first, free->second, {1, 2}));
 	c.awards.emplace_back("baltic");
 	c.spells.emplace_back("torchlight");
 	c.quickSpell = "torchlight";
@@ -158,6 +162,9 @@ TEST_CASE("save-load: a save loads back the same party and world, and writes the
 	CHECK(c.conditions.test(static_cast<size_t>(Condition::Weak)));
 	CHECK(c.conditionSince[static_cast<size_t>(Condition::Weak)] == g.time.minutes - 30.0);
 	CHECK(c.doll[static_cast<size_t>(Slot::Ring) + 2] == g.party.members[1].doll[static_cast<size_t>(Slot::Ring) + 2]);
+	CHECK(std::ranges::any_of(c.inventory.items(), [](const PlacedItem& p) {
+		return p.item == Item{.id = "potion_mana", .power = 7};
+	}));
 	for (size_t i = 0; i < g.party.members.size(); i++) {
 		CHECK(back->party.members[i].inventory.items().size() == g.party.members[i].inventory.items().size());
 		CHECK(
@@ -272,6 +279,15 @@ TEST_CASE("save-load: the first format's save keeps loading (AGENTS.md, Save gam
 	CHECK(back->party.gold == 1234);
 	CHECK(back->party.members[1].quickSpell == "torchlight");
 	CHECK(back->maps.at("pagirys").kills.size() == 1);
+	// Plan alchemy-base: a potion of a save before the power field has its row's fixed power.
+	bool potion = false;
+	for (const Character& c : back->party.members)
+		for (const PlacedItem& p : c.inventory.items())
+			if (p.item.id == "potion_healing") {
+				CHECK(p.item.power == 10);
+				potion = true;
+			}
+	CHECK(potion);
 }
 
 TEST_CASE("save-load: the slots, newest first for Load, in order for Save; a broken one can't load") {

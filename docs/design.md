@@ -96,7 +96,7 @@ quests also monster-combat).
 
 Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, not only quest items: alchemy turns them
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
-reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/alchemy-base.feature.draft.opus.md),
+reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/alchemy-base.feature.md),
 [alchemy-elements](plan/alchemy-elements.feature.draft.opus.md), [alchemy-grey](plan/alchemy-grey.feature.draft.opus.md),
 [alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](plan/weapon-oils.feature.draft.opus.md)):
 five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (the Essence of
@@ -111,6 +111,20 @@ A wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier. White 
 (below, it explodes): grey with an essence gives effects over time, grey + sky-blue mana regeneration, grey + rose
 health regeneration, for a while. A grandmaster alchemist remembers each pair that exploded in their hands
 since reaching grandmaster and refuses it after (the first try still explodes).
+
+**The base rules as built** (plan alchemy-base, the agent's choices, open to change). The reagents per colour:
+sky-blue from bilberries and linden blossom, rose from lingonberries, St John's wort and chanterelles, yellow from fly
+agaric and wormwood, white from snowdrops, dark from nightshade (two new reagents: snowdrops in the forest between the
+river and the bog, nightshade at the bog's edge). Drunk alone, white and dark do nothing but a message ("it tastes of
+nothing", "it burns the throat"); yellow poisons the drinker. A held reagent or potion dropped on an empty bottle or a
+potion in a character's grid is brewed by that character (any other drop on an item is no room, as before); the
+result takes the target's cell, the drop's message names it ("Rūta brews the Healing potion"); an unconscious one
+cannot brew. A brewed potion's power is the brewer's (0 with no Alchemy: a fighter's colours work all the same, their
+effects flat); a bought or found one has its row's fixed power (potions.tsv `power`: the Healing and Mana potions 10,
+so +10 as before). The Mana potion: +5 mana, +1 per 2 power. The item box shows "Power N". The explosion's damage by
+the higher input's tier, physical, no resistance: a reagent, the bottle or a colour 2d4; a normal mix (or a potion no
+row makes, as the Potion of might) 4d6; expert 6d8; master 10d10; grandmaster 20d10 (it can kill). The bottle an
+expert keeps goes back where the potion was (else the first free cell; none: lost). The herb woman sells 12 bottles.
 
 **Foraging** (plan foraging, 2026-12-15; the agent's choices, open to change). A region's `forage ITEM X Z [count N]
 [radius METRES]` lines put reagents where they grow, spread round the point as a monster group; each spot is drawn

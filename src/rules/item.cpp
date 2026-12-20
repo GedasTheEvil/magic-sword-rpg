@@ -81,9 +81,13 @@ int identifyDifficulty(const Tables& tables, const Item& item) {
 	return difficulty;
 }
 
+Item knownItem(const ItemRow& row) { return Item{.id = row.id, .power = row.power}; }
+
 Item foundItem(const Tables& tables, std::string id, std::string enchantment, int amount) {
 	Item item{std::move(id), std::move(enchantment), amount, true};
 	item.identified = identifyDifficulty(tables, item) == 0;
+	if (const ItemRow* row = tables.item(item.id))
+		item.power = row->power;
 	return item;
 }
 

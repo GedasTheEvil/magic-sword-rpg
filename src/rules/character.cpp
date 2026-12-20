@@ -291,7 +291,7 @@ giveSkillItems(const Tables& tables, const PartyTables& partyTables, const std::
 		}
 		const ItemCells cells = itemCellsOf(*item, mediaDir);
 		const std::optional<std::pair<int, int>> at = c.inventory.freeCell(cells);
-		if (!at || !c.inventory.place(Item{item->id}, at->first, at->second, cells))
+		if (!at || !c.inventory.place(knownItem(*item), at->first, at->second, cells))
 			problems.push_back(
 				"skills.tsv: no room for the " + item->name + " (a skill's item) in " + c.name + "'s grid"
 			);
@@ -471,26 +471,40 @@ std::vector<int> inTheWay(const Tables& tables, const Character& c, const ItemRo
 
 // --- Drinking ---
 
-Drink drink(const Tables& tables, Character& c, const Item& item) {
+int potionAmount(const ItemRow& row, int power) {
+	return row.potionAmount + (row.perPower > 0 ? std::max(power, 0) / row.perPower : 0);
+}
+
+Drink drink(const Tables& tables, Character& c, const Item& item, double now) {
 	const ItemRow* row = tables.item(item.id);
 	const std::string name = itemName(tables, item);
 	if (row == nullptr || row->kind != ItemKind::Potion)
 		return {false, std::format("{} cannot be drunk", name)};
 	if (c.conditions.test(static_cast<size_t>(Condition::Dead)))
 		return {false, std::format("{} is dead", c.name)};
+	const int amount = potionAmount(*row, item.power);
 	switch (row->potion) {
 	case PotionEffect::Heal:
-		c.health = std::min(c.health + row->potionAmount, std::max(c.health, c.healthMax));
+		c.health = std::min(c.health + amount, std::max(c.health, c.healthMax));
 		updateHealthConditions(c);
+		break;
+	case PotionEffect::Mana:
+		c.mana = std::min(c.mana + amount, std::max(c.mana, c.manaMax));
 		break;
 	case PotionEffect::CurePoison:
 		c.conditions.reset(static_cast<size_t>(Condition::Poisoned));
+		break;
+	case PotionEffect::Poison:
+		setCondition(c, Condition::Poisoned, now);
 		break;
 	case PotionEffect::Might: // no timed effects yet: drunk without one (a later alchemy plan)
 	case PotionEffect::None:
 		break;
 	}
-	return {true, std::format("{} drinks the {}", c.name, name)};
+	std::string text = std::format("{} drinks the {}", c.name, name);
+	if (!row->says.empty())
+		text += ": " + row->says;
+	return {true, std::move(text)};
 }
 
 // --- Identifying ---

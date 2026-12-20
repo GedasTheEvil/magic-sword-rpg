@@ -1,6 +1,7 @@
 #ifndef CHARACTER_SCREEN_H
 #define CHARACTER_SCREEN_H
 
+#include "../core/rng.h"
 #include "../core/ui_layout.h"
 #include "character.h"
 #include "character_stats.h"
@@ -213,10 +214,10 @@ struct HeldItem {
 	float y
 );
 
-enum class DropOn : std::uint8_t { Nowhere, Grid, Doll, Portrait };
+enum class DropOn : std::uint8_t { Nowhere, Grid, Doll, Portrait, Mix };
 struct DropTarget {
 	DropOn on = DropOn::Nowhere;
-	int x = 0, y = 0; // Grid: the cell its top left goes to
+	int x = 0, y = 0; // Grid: the cell its top left goes to; Mix: the cell under the pointer (the item brewed into)
 	int position = -1; // Doll: the position it goes to
 	int member = -1; // Portrait: the character
 };
@@ -225,8 +226,9 @@ struct DropTarget {
 // for an item that is not worn.
 [[nodiscard]] int dollPositionFor(const Tables& tables, const Character& c, const ItemRow& item);
 // Where the held item lands with the pointer at (x, y): the portrait under it (`portrait`, -1 for none: the party
-// bar's ui::portraitAt), else the grid (its top left where the pointer keeps the cell it took), else the doll's panel
-// anywhere (its slot's position), else nowhere.
+// bar's ui::portraitAt), else the item under the pointer in the grid when the held one brews into it (Mix, mixable in
+// alchemy.h; plan alchemy-base), else the grid (its top left where the pointer keeps the cell it took), else the
+// doll's panel anywhere (its slot's position), else nowhere.
 [[nodiscard]] DropTarget dropTarget(
 	const CharacterScreenLayout& layout,
 	const Tables& tables,
@@ -236,11 +238,13 @@ struct DropTarget {
 	float y,
 	int portrait
 );
-// Drops it for the character `shown`: into its grid; onto its doll (plan inventory-ux): a potion is drunk (drink,
-// character.h), a worn item goes on (equip), swapping out what is in the way (swapOn); into a portrait's character's
-// grid at the first free cell. Refused (no room, the equip rule), or nowhere, it goes back where it came from. Returns
-// the message line's text: why it was refused, who drank it, or where it went to another character; empty for none.
-// `pictures` gives the cells of the items a swap takes off.
+// Drops it for the character `shown`: into its grid; onto an item there it brews into (plan alchemy-base: brew,
+// alchemy.h; the result in that item's cell, or both lost in an explosion); onto its doll (plan inventory-ux): a potion
+// is drunk (drink, character.h, at game minute `now`; an expert alchemist keeps the empty bottle where the potion
+// was), a worn item goes on (equip), swapping out what is in the way (swapOn); into a portrait's character's grid at
+// the first free cell. Refused (no room, the equip rule), or nowhere, it goes back where it came from. Returns the
+// message line's text: why it was refused, who drank or brewed it, or where it went to another character; empty for
+// none. `pictures` gives the cells of the items a swap takes off; `rng` rolls an explosion.
 std::string drop(
 	const Tables& tables,
 	const PartyTables& partyTables,
@@ -248,7 +252,9 @@ std::string drop(
 	int shown,
 	const HeldItem& held,
 	const DropTarget& target,
-	ItemPictures& pictures
+	ItemPictures& pictures,
+	Rng& rng,
+	double now
 );
 // Puts `item` on at `position` in place of the worn items in the way (inTheWay, character.h; plan inventory-ux): they
 // go into the character's grid, each at its first free cell. Only for an item canEquip refuses as SlotTaken (the skill,

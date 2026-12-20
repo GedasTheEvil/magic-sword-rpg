@@ -1542,7 +1542,8 @@ monster goat 176 250 count 2 radius 2 wander 3.5
 # Forage (plan foraging; reagents.tsv's plants): chanterelles under the pines east of the river and in the north, fly
 # agarics among them; bilberries and lingonberries at the bog's edge; St John's wort and wormwood on the grass by the
 # fields west of the village; linden blossom under the lindens nearest the village. The herb woman's quest (plan
-# village-quests) asks for 5 chanterelles and 5 bilberries: there are 10 of each.
+# village-quests) asks for 5 chanterelles and 5 bilberries: there are 10 of each. Plan alchemy-base: snowdrops (the
+# white potion's) in the forest between the river and the bog, nightshade (the dark one's) at the bog's edge.
 forage chanterelle 385 236 count 4 radius 4
 forage chanterelle 362 222 count 3 radius 3
 forage chanterelle 352 126 count 3 radius 3
@@ -1560,3 +1561,7 @@ forage wormwood 165 297 count 2 radius 2
 forage linden_blossom 289 333 count 2 radius 1.5
 forage linden_blossom 291.5 258.5 count 2 radius 1.5
 forage linden_blossom 243.5 217 count 2 radius 1.5
+forage snowdrop 345 235 count 3 radius 2.5
+forage snowdrop 340 140 count 2 radius 2
+forage nightshade 395 225 count 2 radius 2
+forage nightshade 420 130 count 2 radius 2

@@ -4,6 +4,7 @@
 #include "../core/timer.h"
 #include "../render/ui_draw.h"
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -27,12 +28,16 @@ std::optional<int> parseMember(const char* text) {
 	return n - 1;
 }
 
-// --skill N SKILL RANK.
-bool parseSkillGift(const char* member, const char* skill, const char* rank, Options& o) {
+// --skill N SKILL RANK; a scenario's LEVEL too (empty: the rank's).
+bool parseSkillGift(const char* member, const char* skill, const char* rank, Options& o, std::string_view level = {}) {
 	const std::optional<int> m = parseMember(member);
 	const auto* s = std::ranges::find(SKILL_NAMES, std::string_view(skill));
 	const auto* r = std::ranges::find(RANK_NAMES, std::string_view(rank));
-	if (!m || s == SKILL_NAMES.begin() || s == SKILL_NAMES.end() || r == RANK_NAMES.end()) {
+	int lvl = 0;
+	const bool badLevel = !level.empty() &&
+						  (std::from_chars(level.data(), level.data() + level.size(), lvl).ec != std::errc{} ||
+						   lvl < 1);
+	if (!m || s == SKILL_NAMES.begin() || s == SKILL_NAMES.end() || r == RANK_NAMES.end() || badLevel) {
 		std::println(
 			stderr,
 			"Invalid --skill: give N (1 to {}) SKILL (skills.tsv's id) RANK (normal ... grandmaster)",
@@ -40,7 +45,9 @@ bool parseSkillGift(const char* member, const char* skill, const char* rank, Opt
 		);
 		return false;
 	}
-	o.skills.push_back({*m, static_cast<Skill>(s - SKILL_NAMES.begin()), static_cast<Rank>(r - RANK_NAMES.begin())});
+	o.skills.push_back(
+		{*m, static_cast<Skill>(s - SKILL_NAMES.begin()), static_cast<Rank>(r - RANK_NAMES.begin()), lvl}
+	);
 	return true;
 }
 
@@ -222,8 +229,8 @@ bool ApplyScript(Options& o) {
 	o.menu = o.menu || s.menu;
 	o.quick = !o.create;
 	o.sound = o.sound && o.play;
-	for (const auto& [member, skill, rank] : s.skills)
-		if (!parseSkillGift(member.c_str(), skill.c_str(), rank.c_str(), o))
+	for (const auto& [member, skill, rank, level] : s.skills)
+		if (!parseSkillGift(member.c_str(), skill.c_str(), rank.c_str(), o, level))
 			return false;
 	for (const auto& [member, condition] : s.conditions)
 		if (!parseMemberValue("--condition", member.c_str(), condition.c_str(), o))

@@ -187,6 +187,25 @@ TEST_CASE("items: a potion's effect and amount; a heal needs an amount") {
 	CHECK(anyHas(itemErrors(head + "h\tH\tfly\t1\n", ItemKind::Potion), "effect: 'fly' is not one of"));
 }
 
+// Plan alchemy-base: mana, poison, the power columns and what the drinker notices.
+TEST_CASE("items: a potion's per_power, power and says; mana needs an amount") {
+	MapErrors errors("potions.tsv");
+	const std::string head = "id\tname\teffect\tamount\tper_power\tpower\tsays\n";
+	const std::vector<ItemRow> rows = parseItems(
+		head + "m\tM\tmana\t5\t2\t10\t\np\tP\tpoison\t\t\t\tit is poison\n",
+		ItemKind::Potion,
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].potion == PotionEffect::Mana);
+	CHECK(rows[0].perPower == 2);
+	CHECK(rows[0].power == 10);
+	CHECK(rows[1].potion == PotionEffect::Poison);
+	CHECK(rows[1].says == "it is poison");
+	CHECK(anyHas(itemErrors(head + "m\tM\tmana\t\t\t\t\n", ItemKind::Potion), "a mana needs an amount"));
+}
+
 TEST_CASE("items: one id space over the kinds") {
 	Tables tables;
 	MapErrors first("melee.tsv"), second("misc.tsv");

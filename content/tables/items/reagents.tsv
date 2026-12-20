@@ -2,7 +2,7 @@
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold; plant (plan foraging): the decor.tsv row a `forage` line in region.map draws where it grows,
-# picked into the inventory. The alchemy columns wait for the mixing rules (design.md, open question 7).
+# picked into the inventory. Each brews a basic colour in an empty bottle (alchemy.tsv, plan alchemy-base).
 id	name	picture	model	texture	value	plant
 chanterelle	Chanterelle		chanterelle		2	plant_chanterelle
 bilberry	Bilberries		bilberry		2	plant_bilberry
@@ -11,3 +11,5 @@ st_johns_wort	St John's wort		st_johns_wort		4	plant_st_johns_wort
 wormwood	Wormwood		wormwood		3	plant_wormwood
 linden_blossom	Linden blossom		linden_blossom		3	plant_linden_blossom
 fly_agaric	Fly agaric		fly_agaric		5	plant_fly_agaric
+snowdrop	Snowdrops		snowdrop		4	plant_snowdrop
+nightshade	Nightshade		nightshade		5	plant_nightshade

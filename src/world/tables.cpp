@@ -123,7 +123,7 @@ constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill"}, {"rank"},
 constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
 constexpr TsvColumn BOOK[] = {{"text"}, {"teaches"}}; // one of them (plan magic-normal-spells)
 constexpr TsvColumn RUNE[] = {{"teaches", true}}; // a rune stone (plan magic-normal-spells)
-constexpr TsvColumn POTION[] = {{"effect"}, {"amount"}};
+constexpr TsvColumn POTION[] = {{"effect"}, {"amount"}, {"per_power"}, {"power"}, {"says"}};
 constexpr TsvColumn REAGENT[] = {{"plant"}}; // plan foraging
 constexpr TsvColumn QUEST[] = {{"text"}}; // a readable one: the duke's letter (plan invitation-letter)
 
@@ -402,6 +402,48 @@ const BuildingRow* Tables::building(std::string_view id) const { return findRow(
 const NpcRow* Tables::npc(std::string_view id) const { return findRow(npcs, id); }
 const SpellRow* Tables::spell(std::string_view id) const { return findRow(spells, id); }
 
+const AlchemyRow* Tables::mix(std::string_view a, std::string_view b) const {
+	for (const AlchemyRow& row : alchemy)
+		if ((row.input1 == a && row.input2 == b) || (row.input1 == b && row.input2 == a))
+			return &row;
+	return nullptr;
+}
+
+namespace {
+constexpr TsvColumn ALCHEMY_COLUMNS[] = {{"input1", true}, {"input2", true}, {"result", true}, {"rank", true}};
+constexpr std::array<const char*, RANKS + 1> MIX_RANK_NAMES = {"none", "normal", "expert", "master", "grandmaster"};
+} // namespace
+
+std::vector<AlchemyRow> parseAlchemy(std::string_view text, const Tables& tables, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, ALCHEMY_COLUMNS, errors);
+	std::vector<AlchemyRow> rows;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		AlchemyRow a;
+		a.line = row.line;
+		a.input1 = r.id("input1");
+		a.input2 = r.id("input2");
+		a.result = r.id("result");
+		if (const int rank = r.choice("rank", MIX_RANK_NAMES, 0); rank > 0)
+			a.rank = static_cast<Rank>(rank - 1);
+		for (const char* column : {"input1", "input2", "result"})
+			if (const std::string id(r.cell(column)); !id.empty() && tables.item(id) == nullptr)
+				r.error(column, "'" + id + "' is not an item");
+		if (const ItemRow* result = tables.item(a.result); result != nullptr && result->kind != ItemKind::Potion)
+			r.error("result", "'" + a.result + "' is not a potion");
+		for (const AlchemyRow& first : rows)
+			if ((first.input1 == a.input1 && first.input2 == a.input2) ||
+				(first.input1 == a.input2 && first.input2 == a.input1))
+				r.error("input2", "the pair again (first on line " + std::to_string(first.line) + ")");
+		if (r.rowOk())
+			rows.push_back(std::move(a));
+	}
+	return rows;
+}
+
 std::string_view Tables::textOf(std::string_view id) const {
 	const auto it = texts.find(id);
 	return it == texts.end() ? std::string_view{} : std::string_view(it->second);
@@ -570,8 +612,15 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 		if (kind == ItemKind::Potion) {
 			item.potion = static_cast<PotionEffect>(r.choice("effect", POTION_EFFECT_NAMES, 0));
 			item.potionAmount = r.integer("amount", 0, 10000, 0);
-			if (item.potion == PotionEffect::Heal && item.potionAmount == 0)
-				r.error("amount", "a heal needs an amount above 0");
+			item.perPower = r.integer("per_power", 0, 100, 0);
+			item.power = r.integer("power", 0, 1000, 0);
+			item.says = r.text("says");
+			if ((item.potion == PotionEffect::Heal || item.potion == PotionEffect::Mana) && item.potionAmount == 0)
+				r.error(
+					"amount",
+					std::string("a ") + POTION_EFFECT_NAMES[std::to_underlying(item.potion)] +
+						" needs an amount above 0"
+				);
 		}
 		if (r.rowOk() && ids.add(r, item.id))
 			rows.push_back(std::move(item));
@@ -771,6 +820,11 @@ loadTables(const std::string& dir, std::vector<std::string>& errors, const std::
 		addItems(tables, std::move(rows), fileErrors);
 		errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
 	}
+	tables.alchemy = loadFile( // plan alchemy-base, after the items
+		dir + "/alchemy.tsv",
+		[&tables](std::string_view text, MapErrors& e) { return parseAlchemy(text, tables, e); },
+		errors
+	);
 	for (const ItemRow& item : tables.items) // their texts (plan invitation-letter)
 		if (!item.text.empty() && !tables.texts.contains(item.text)) {
 			const std::string path = Paths::find(textsDir, item.text + ".txt");

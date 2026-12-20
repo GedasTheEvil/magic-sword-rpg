@@ -21,7 +21,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Party, "party", "default|create|menu", true, false},
 	CommandDef{Cmd::Give, "give", "N ITEM", true, false},
 	CommandDef{Cmd::Wear, "wear", "N ITEM", true, false},
-	CommandDef{Cmd::Skill, "skill", "N SKILL RANK", true, false},
+	CommandDef{Cmd::Skill, "skill", "N SKILL RANK [LEVEL]", true, false},
 	CommandDef{Cmd::Condition, "condition", "N CONDITION", true, false},
 	CommandDef{Cmd::Spell, "spell", "N SPELL", true, false},
 	CommandDef{Cmd::Quick, "quick", "N SPELL", true, false},
@@ -277,8 +277,9 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::Award:
 	case Cmd::Character: {
 		const size_t want = c.cmd == Cmd::Skill ? 3 : c.cmd == Cmd::Character ? 1 : 2;
+		const bool level = c.cmd == Cmd::Skill && w.size() == 4; // plan alchemy-base: a level above the rank's
 		const std::optional<int> m = w.empty() ? std::nullopt : member(w[0]);
-		if (w.size() != want || !m)
+		if ((w.size() != want && !level) || !m)
 			return "a character's number (1 to 4) first";
 		c.member = *m;
 		if (c.cmd == Cmd::Points || c.cmd == Cmd::Xp) {

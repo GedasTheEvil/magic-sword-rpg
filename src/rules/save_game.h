@@ -7,11 +7,12 @@
 // (development.md, Saved data). The head (SaveHead) comes first, so a slot list reads it alone; the last line is END,
 // so a cut file is caught.
 //
-// Saved: the party (every character whole: stats, skills, conditions, items worn and in the grid, awards, spells,
-// buffs; the purse, food, quests, what the shops sold, the party's buffs), the selected one, the map, the place and the
-// look, the clock, the play time, each map's state (kills, villagers provoked, forage picks, the explored grid, the
-// movers) and the talk's random stream. Not saved, started anew on a load: the map's living monsters (back at their
-// places: the kills kept), the missiles, the recoveries, turn mode (off), the party's fall and the forced sky.
+// Saved: the party (every character whole: stats, skills, conditions, items worn and in the grid with a potion's
+// power, awards, spells, buffs; the purse, food, quests, what the shops sold, the party's buffs), the selected one, the
+// map, the place and the look, the clock, the play time, each map's state (kills, villagers provoked, forage picks,
+// the explored grid, the movers) and the talk's random stream. Not saved, started anew on a load: the brewing's random
+// stream, the map's living monsters (back at their places: the kills kept), the missiles, the recoveries, turn mode
+// (off), the party's fall and the forced sky.
 // tests/unit/save_game_test.cpp.
 
 #include "game_state.h"

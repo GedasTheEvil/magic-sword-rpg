@@ -1,5 +1,5 @@
-"""Procedural forage plants and the reagents picked from them (plan foraging): seven plants of the forest floor, the
-meadow and the village's linden, each a decor model where it grows, and the reagent it gives as an item lying in the
+"""Procedural forage plants and the reagents picked from them (plan foraging): nine plants of the forest floor, the
+meadow and the village's linden (snowdrop and nightshade: plan alchemy-base, the white and the dark potion's), each a decor model where it grows, and the reagent it gives as an item lying in the
 world (its inventory picture: tools/item_pictures.py). flora.py's technique (Builder parts, noise node materials in
 object space, albedo x ambient occlusion baked), at the scale of a mushroom.
 
@@ -27,12 +27,17 @@ ground at the middle of the clump; stems and stalks reach SINK below it so nothi
   upright stems with smaller ones up them and nodding yellowish flower beads on their tops.
 * plant_linden_blossom: a fallen linden twig on the ground, ~0.6 m long: heart-shaped leaves and blossom clusters, each
   hanging from its long pale bract.
+* plant_snowdrop: a clump of snowdrops, ~0.3 m high: pairs of grey-green strap leaves, slender stalks arching over at
+  the top, each with a green bead and a nodding white bell of three petals.
+* plant_nightshade: a deadly nightshade bush, ~0.65 m high: upright stems with big oval leaves, dull purple bells and
+  glossy black berries, each on a green star of a calyx.
 
 The items (media/models/items/<reagent>.md3, plan data-tables; reagents.tsv's model column), real metres like
 items.py's (the engine centres each item and scales it to its size), lying on the ground (lowest point z = 0): chanterelle
 (three mushrooms, one lying), fly_agaric (one standing, a small one lying), bilberry and lingonberry (a heap of berries
 on their leaves), st_johns_wort and wormwood (a bunch of stems tied with twine), linden_blossom (a sprig: a blossom
-cluster on its bract and a leaf). The flat ones lie diagonally in x-y, so the inventory's view from above
+cluster on its bract and a leaf), snowdrop (a bunch of flowering stalks tied with twine), nightshade (a sprig: three
+leaves and black berries). The flat ones lie diagonally in x-y, so the inventory's view from above
 (tools/item_pictures.py VIEWS) shows them corner to corner in the cell.
 
 Closed, opaque meshes (thin closed leaves and petals, as flora.py's blades); textures RGB, albedo x ambient occlusion,
@@ -70,7 +75,8 @@ from common import REPO, Builder, ellipsoid, transform, tube  # noqa: E402
 from trees import colour_ramp, fresh, lumpy, multiply, noise_ramp, normal_z, revolve  # noqa: E402
 
 COLL = "forage_new"
-REAGENTS = ["chanterelle", "fly_agaric", "bilberry", "lingonberry", "st_johns_wort", "wormwood", "linden_blossom"]
+REAGENTS = ["chanterelle", "fly_agaric", "bilberry", "lingonberry", "st_johns_wort", "wormwood", "linden_blossom", "snowdrop",
+            "nightshade"]
 PLANTS = ["plant_" + r for r in REAGENTS]
 MODELS = PLANTS + REAGENTS
 TEX_SIZE = 512
@@ -133,6 +139,21 @@ COL = {
     "twig": (0.22, 0.14, 0.08),
     "twig_pale": (0.34, 0.24, 0.14),
     "twig_dark": (0.10, 0.06, 0.03),
+    "snowdrop": (0.88, 0.90, 0.86),
+    "snowdrop_pale": (0.97, 0.98, 0.95),
+    "snowdrop_dark": (0.62, 0.68, 0.60),
+    "snowdrop_leaf": (0.20, 0.32, 0.22),
+    "snowdrop_leaf_pale": (0.34, 0.46, 0.36),
+    "snowdrop_leaf_dark": (0.08, 0.16, 0.09),
+    "nightshade_leaf": (0.09, 0.22, 0.04),
+    "nightshade_leaf_pale": (0.18, 0.34, 0.07),
+    "nightshade_leaf_dark": (0.03, 0.09, 0.015),
+    "nightshade": (0.03, 0.025, 0.035),
+    "nightshade_pale": (0.20, 0.17, 0.26),
+    "nightshade_dark": (0.005, 0.004, 0.008),
+    "nightshade_flower": (0.36, 0.13, 0.26),
+    "nightshade_flower_pale": (0.50, 0.24, 0.38),
+    "nightshade_flower_dark": (0.18, 0.05, 0.10),
     "twine": (0.55, 0.44, 0.26),
     "twine_pale": (0.70, 0.60, 0.40),
     "twine_dark": (0.34, 0.25, 0.12),
@@ -185,6 +206,11 @@ def materials():
         "blossom": tone("forage_blossom", "blossom", 60.0, side=False),
         "twig": tone("forage_twig", "twig", 40.0),
         "twine": tone("forage_twine", "twine", 80.0),
+        "snowdrop": tone("forage_snowdrop", "snowdrop", 60.0, side=False),
+        "snowdrop_leaf": tone("forage_snowdrop_leaf", "snowdrop_leaf", 25.0),
+        "nightshade_leaf": tone("forage_nightshade_leaf", "nightshade_leaf", 20.0),
+        "nightshade": tone("forage_nightshade", "nightshade", 80.0, side=False),
+        "nightshade_flower": tone("forage_nightshade_flower", "nightshade_flower", 60.0, side=False),
     }
 
 
@@ -475,6 +501,62 @@ def build_plant_linden_blossom(b, M):
     linden_cluster(b, M, V((0.31, 0.05, 0.016)), V((0.9, -0.3, 0)).normalized(), rnd, n_flowers=6, size=1.3)
 
 
+def snowdrop_bell(b, M, tip, d, r=1.0):
+    """A nodding snowdrop at the stalk's tip (the stalk arriving along d): a green bead, then a white bell of three
+    petals hanging from it."""
+    bead(b, M["snowdrop_leaf"], tip, 0.004 * r)
+    bell = [(0.0, 0.002), (0.005, 0.0), (0.011, -0.010), (0.011, -0.024), (0.008, -0.022), (0.0, -0.008)]
+    geo = revolve([(x * r, z * r) for x, z in bell], 12, lambda th: 0.55 + 0.45 * abs(math.cos(1.5 * th)))
+    hang = towards(V((d.x * 0.25, d.y * 0.25, 1.0)))
+    b.add(turned(geo, hang, tip - V((0, 0, 0.003 * r))), M["snowdrop"], "root", "flower")
+
+
+def build_plant_snowdrop(b, M):
+    rnd = random.Random(61)
+    for k in range(8):
+        out = out_dir(k * 45 + rnd.uniform(-15, 15))
+        base = out * rnd.uniform(0.01, 0.07) - V((0, 0, SINK))
+        for s in (-1, 1):  # a pair of strap leaves, leaning out
+            dl = (out_dir(k * 45 + s * 25, 0.0) * 0.35 + V((0, 0, 1))).normalized()
+            leaf(b, M["snowdrop_leaf"], base, dl, out, rnd.uniform(0.2, 0.27), 0.02, STRAP, bend=0.08, droop=0.25, thick=0.002)
+        h = rnd.uniform(0.26, 0.34)
+        top = base + out * 0.02 + V((0, 0, h))
+        tip = top + out * 0.04 - V((0, 0, 0.014))
+        stem(b, M["snowdrop_leaf"], [base, base + V((0, 0, h * 0.5)), top, tip], 0.003, 0.002)
+        snowdrop_bell(b, M, tip, out, r=1.6)
+
+
+def build_plant_nightshade(b, M):
+    rnd = random.Random(67)
+    for k in range(7):
+        out = out_dir(k * 51 + rnd.uniform(-12, 12))
+        base = out * rnd.uniform(0.0, 0.05) - V((0, 0, SINK))
+        h = rnd.uniform(0.5, 0.66)
+        lean = rnd.uniform(0.08, 0.18)
+        mid = base + out * lean * 0.4 + V((0, 0, h * 0.5))
+        top = base + out * lean + V((0, 0, h))
+        stem(b, M["nightshade_leaf"], [base, mid, top], 0.007, 0.003, n=5)
+        for i in range(4):  # big oval leaves, alternate, with a berry or a bell in the axil
+            t = 0.3 + 0.18 * i
+            p = base + (top - base) * t
+            a = k * 51 + i * 140 + rnd.uniform(-20, 20)
+            d = out_dir(a, 0.3)
+            leaf(b, M["nightshade_leaf"], p, d, V((0, 0, 1)), 0.17 - i * 0.02, 0.1, OVAL, bend=0.06, droop=0.12, thick=0.002)
+            q = p + out_dir(a + 70, -0.4) * 0.03
+            stem(b, M["nightshade_leaf"], [p, q], 0.0018, 0.0015, n=3)
+            if (i + k) % 3:
+                nightshade_berry(b, M, q, 1.7)
+            else:
+                star(b, M["nightshade_flower"], q, V((0, 0, -1)), 0.022, petals=5, cup=-0.014, notch=0.6, sharp=0.5)
+        whorl(b, M["nightshade_leaf"], top, V((0, 0, 1)) + out * 0.3, 0.06, rnd, leaves=4, notch=0.15, sharp=1.0, droop=0.15)
+
+
+def nightshade_berry(b, M, c, r=1.0):
+    """A glossy black berry on its green star of a calyx."""
+    star(b, M["nightshade_leaf"], V(c) + V((0, 0, 0.005 * r)), V((0, 0, -1)), 0.009 * r, petals=5, cup=0.003 * r, notch=0.15, sharp=1.2)
+    berry(b, M["nightshade"], V(c) - V((0, 0, 0.004 * r)), 0.0095 * r, n=7)
+
+
 # ---------------------------------------------------------------- the items (lowest point moved to z = 0 in build)
 
 
@@ -592,6 +674,30 @@ def build_linden_blossom(b, M):
     stem(b, M["twig"], [start, start + d * 0.05 + side * 0.004, start + d * 0.08], 0.003, 0.002, n=5)
     linden_cluster(b, M, start + d * 0.05, (d - side * 0.35).normalized(), rnd, n_flowers=7, size=1.2)
     leaf(b, M["linden_leaf"], start + d * 0.08, (d + side * 0.6).normalized(), V((0, 0, 1)), 0.055, 0.055, HEART, bend=0.06, thick=0.0018)
+
+
+def build_snowdrop(b, M):
+    rnd = random.Random(71)
+
+    def bells(b, tip, d, side, k):
+        snowdrop_bell(b, M, tip + V((0, 0, 0.012)), d, r=0.9)
+
+    bunch(b, M, (1, 0.75, 0), 5, 0.17, 0.018, bells, M["snowdrop_leaf"], M["snowdrop_leaf"], rnd, leaves_per=2, leaf_len=0.06)
+
+
+def build_nightshade(b, M):
+    rnd = random.Random(73)
+    d = V((1, 0.75, 0)).normalized()
+    side = V((0, 0, 1)).cross(d)
+    start = -d * 0.08 + V((0, 0, 0.004))
+    stem(b, M["nightshade_leaf"], [start, start + d * 0.08 + side * 0.005, start + d * 0.16], 0.0035, 0.002, n=5)
+    for i, s in enumerate((1, -1, 1)):
+        p = start + d * (0.04 + 0.05 * i)
+        leaf(b, M["nightshade_leaf"], p, (d * 0.5 + side * s).normalized(), V((0, 0, 1)), 0.07, 0.045, OVAL, bend=0.05, thick=0.002)
+    for i in range(4):
+        c = start + d * (0.05 + 0.03 * i) - side * (0.02 if i % 2 else -0.025) + V((0, 0, 0.012))
+        berry(b, M["nightshade"], c + V((0, 0, rnd.uniform(0, 0.003))), 0.012, n=7)
+        star(b, M["nightshade_leaf"], c + V((0, 0, 0.004)) + side * 0.009, -side, 0.01, petals=5, cup=0.003, notch=0.15, sharp=1.2)
 
 
 BUILDERS = {name: globals()["build_" + name] for name in MODELS}

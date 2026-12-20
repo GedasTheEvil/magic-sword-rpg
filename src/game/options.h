@@ -33,6 +33,7 @@ struct Options {
 		int member = 0;
 		Skill skill = Skill::None;
 		Rank rank = Rank::Normal;
+		int level = 0; // a scenario's `skill N SKILL RANK LEVEL` (plan alchemy-base); 0: the rank's
 	};
 	std::vector<SkillGift> skills; // --skill
 	struct MemberValue {

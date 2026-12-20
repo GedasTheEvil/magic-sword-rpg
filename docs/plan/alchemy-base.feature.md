@@ -1,6 +1,6 @@
 # Alchemy: the empty bottle, five basic colours, potion power, explosions
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: implemented 2026-12-20, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
@@ -63,13 +63,17 @@ effects. Higher ranks and more mixes: plans [alchemy-elements](alchemy-elements.
 
 ## Open questions
 
-* The white and dark potions' reagents (which plants, where they grow).
+* The white and dark potions' reagents: answered by the implementer (2026-12-20, open to change): snowdrops (white)
+  in the forest between the river and the bog, nightshade (dark) at the bog's edge (design.md Alchemy).
 
 ## Play-test
 
-* `bin/game --play tests/play/alchemy-base.txt` (a fighter with no Alchemy, a herbalist with Alchemy 3 at normal,
-  a second at expert; empty bottles, one of each reagent, a white and a dark reagent in the grids): the fighter drops
-  bilberries on a bottle: an Essence of magic, power 0; the herbalist makes the Essence of health ("Power 3") and yellow; yellow on
-  white: an Antidote; drink the Essence of magic: +3 mana (power 3 or not), the bottle gone; the herbalist mixes
-  the Essence of health with white: a Healing potion, +6 health; the expert drinks one: the bottle stays; the
-  fighter drops yellow on white: it explodes.
+* `bin/game --play tests/play/alchemy-base.txt` (Rūta's screen open; Darius has no Alchemy, Rūta Alchemy 3 at
+  normal, Bruno Alchemy at expert): on Rūta, drop bilberries on a bottle: an Essence of magic; right-click it: "Power
+  3". Snowdrops on a bottle: a White potion; fly agaric on another: yellow; yellow on white: an Antidote. Nightshade
+  on the Antidote: "The mixture explodes! Rūta takes N damage", both gone.
+* Lingonberries on a bottle (rose), snowdrops on a bottle, rose on white: a Healing potion ("Power 3"); drop it on
+  her doll: +6 health, the bottle gone (she is normal).
+* Press 3 (Bruno), drop his Healing potion on his doll: the bottle stays where it was (expert).
+* Press 1 (Darius): bilberries on a bottle work (power 0); his yellow potion on his white one: "The mixture explodes!
+  Darius takes N damage", both gone.

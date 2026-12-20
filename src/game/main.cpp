@@ -265,8 +265,12 @@ struct Session {
 void FitOut(const Session& s, Party& party) {
 	const Options& o = s.o;
 	giveStartingItems(s.tables, s.partyTables, TABLES_DIR, MEDIA_DIR, party, s.errors);
-	for (const Options::SkillGift& g : o.skills)
-		giveSkill(s.partyTables, party.members[static_cast<size_t>(g.member)], g.skill, g.rank);
+	for (const Options::SkillGift& g : o.skills) {
+		Character& c = party.members[static_cast<size_t>(g.member)];
+		giveSkill(s.partyTables, c, g.skill, g.rank);
+		if (g.level > 0)
+			c.skills[static_cast<size_t>(g.skill)].level = g.level;
+	}
 	Scenario::giveItems(s.tables, party, s.errors);
 	Scenario::grantAwards(s.partyTables, party, s.errors);
 	for (const std::string& item : o.without)

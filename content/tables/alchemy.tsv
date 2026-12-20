@@ -1,0 +1,18 @@
+# The mixes (plan alchemy-base, design.md Alchemy): input1 and input2 (item ids, either order) make the result (a
+# potion), brewed by the character whose grid the held one is dropped in. rank: the Alchemy rank the brewer needs
+# (normal ... grandmaster); none: anyone, no skill (a reagent in an empty bottle: a basic colour). A pair not here, a
+# brewer below the rank or two potions with no Alchemy explode (src/rules/alchemy.h). Later rows: plans
+# alchemy-elements, alchemy-grey, alchemy-grandmaster, weapon-oils.
+input1	input2	result	rank
+bilberry	empty_bottle	essence_magic	none
+linden_blossom	empty_bottle	essence_magic	none
+lingonberry	empty_bottle	essence_health	none
+st_johns_wort	empty_bottle	essence_health	none
+chanterelle	empty_bottle	essence_health	none
+fly_agaric	empty_bottle	essence_poison	none
+wormwood	empty_bottle	essence_poison	none
+snowdrop	empty_bottle	potion_white	none
+nightshade	empty_bottle	potion_dark	none
+essence_poison	potion_white	potion_antidote	normal
+essence_health	potion_white	potion_healing	normal
+essence_magic	potion_white	potion_mana	normal

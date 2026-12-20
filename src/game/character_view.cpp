@@ -161,9 +161,11 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 	// While an item is dragged over the grid, the cells it would take show: green where it fits, red where not.
 	if (frame.held != nullptr && frame.pointer) {
 		const DropTarget t = dropTarget(layout, tables, c, *frame.held, frame.x, frame.y, -1);
-		if (t.on == DropOn::Grid) {
-			const bool fits = c.inventory.fits(t.x, t.y, frame.held->cells);
-			const Rect r = gridRect(layout, t.x, t.y, frame.held->cells);
+		if (t.on == DropOn::Grid || t.on == DropOn::Mix) { // a brew: the item brewed into (plan alchemy-base)
+			const PlacedItem* under = t.on == DropOn::Mix ? c.inventory.at(t.x, t.y) : nullptr;
+			const bool fits = under != nullptr || c.inventory.fits(t.x, t.y, frame.held->cells);
+			const Rect r = under != nullptr ? gridRect(layout, under->x, under->y, under->cells)
+											: gridRect(layout, t.x, t.y, frame.held->cells);
 			const ui::Color colour = fits ? ui::HEALTH_FULL : ui::ORNAMENT_RED;
 			ui::fillRect(r, colour, colour, 0.25f);
 			ui::strokeRect(r, colour, 0.8f, 1.5f);

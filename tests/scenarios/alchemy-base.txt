@@ -1,0 +1,71 @@
+# Plan alchemy-base: brewing in Rūta's grid (a reagent on a bottle), an explosion, a drink and its bottle.
+map pagirys
+at 230 258
+face 0
+skill 2 alchemy normal 3
+skill 3 alchemy expert
+character 2
+give 1 empty_bottle
+give 1 empty_bottle
+give 1 bilberry
+give 1 fly_agaric
+give 1 snowdrop
+give 1 essence_poison
+give 1 potion_white
+give 2 empty_bottle
+give 2 empty_bottle
+give 2 empty_bottle
+give 2 empty_bottle
+give 2 empty_bottle
+give 2 bilberry
+give 2 linden_blossom
+give 2 lingonberry
+give 2 st_johns_wort
+give 2 chanterelle
+give 2 fly_agaric
+give 2 wormwood
+give 2 snowdrop
+give 2 snowdrop
+give 2 nightshade
+give 2 nightshade
+give 3 potion_healing
+wait 2
+shot start
+expect items 2 == 19
+drag 41.55 8.29 24.20 14.46
+wait 1
+expect items 2 == 18
+shot magic
+drag 48.48 14.46 27.67 14.46
+drag 41.55 14.46 31.14 14.46
+wait 1
+drag 31.14 8.29 27.67 8.29
+wait 1
+expect items 2 == 15
+shot antidote
+drag 48.48 8.29 34.61 14.46
+drag 51.95 14.46 38.08 14.46
+wait 1
+drag 34.61 8.29 38.08 8.29
+wait 1
+expect items 2 == 12
+shot healing
+expect hp 2 == 19
+drag 55.42 8.29 27.67 14.46
+wait 1
+expect items 2 == 10
+expect hp 2 == 4
+shot explode
+drag 38.08 8.29 75.2 41.7
+wait 1
+expect hp 2 == 10
+expect items 2 == 9
+drag 24.20 8.29 75.2 41.7
+wait 1
+# Her mana is full: the essence's 3 capped.
+expect mana 2 == 15
+expect items 2 == 8
+press 13.80 8.29 right
+wait 1
+shot info
+release right

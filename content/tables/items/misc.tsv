@@ -1,6 +1,7 @@
 # Miscellaneous items (keys, valuables, tools) (plan data-tables, design.md Items). One id space over every file in items/.
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
-# model's; value: gold.
+# model's; value: gold. empty_bottle (plan alchemy-base): a reagent dropped in it brews a basic colour (alchemy.tsv).
 id	name	picture	model	texture	value
 whetstone	Whetstone				3
+empty_bottle	Empty bottle		empty_bottle		2

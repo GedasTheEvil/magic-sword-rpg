@@ -1,6 +1,6 @@
 # Alchemy: the grey potion and regeneration over time
 
-Status: draft 2026-12-20, size M, needs [alchemy-base](alchemy-base.feature.draft.opus.md) and [weapon-oils](weapon-oils.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [alchemy-base](alchemy-base.feature.md) and [weapon-oils](weapon-oils.feature.draft.opus.md) first.
 
 ## Idea
 

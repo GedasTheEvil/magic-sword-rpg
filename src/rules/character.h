@@ -222,16 +222,30 @@ Item unequip(const Tables& tables, Character& c, int position);
 
 // --- Drinking (plan inventory-ux) ---
 
-// The character drinks a potion: its effect (the potions table's effect and amount): heal restores health up to
-// healthMax, cure_poison clears poisoned; might does nothing yet (it waits for timed effects, design.md open question
-// 7). An unidentified potion works the same (MM's way). Drunk even when it does nothing now (full health). The message
-// line's text ("Egle drinks the Healing potion"); the caller uses the item up. Refused (the text says why, `drank`
-// false): not a potion, or the character is dead.
+// The character drinks a potion: its effect (the potions table's effect and amount, plus 1 per `per_power` of the
+// potion's power: plan alchemy-base): heal restores health up to healthMax, mana mana up to manaMax, cure_poison
+// clears poisoned, poison sets it (at `now`, game minutes); might does nothing yet (it waits for timed effects,
+// design.md open question 7). An unidentified potion works the same (MM's way). Drunk even when it does nothing now
+// (full health). The message line's text ("Egle drinks the Healing potion", then its row's `says`: ": it tastes of
+// nothing"); the caller uses the item up. Refused (the text says why, `drank` false): not a potion, or the character
+// is dead.
 struct Drink {
 	bool drank = false;
 	std::string text;
 };
-[[nodiscard]] Drink drink(const Tables& tables, Character& c, const Item& item);
+[[nodiscard]] Drink drink(const Tables& tables, Character& c, const Item& item, double now);
+// What a potion's effect amounts to at its power: the row's amount, + 1 per `per_power` of it.
+[[nodiscard]] int potionAmount(const ItemRow& row, int power);
+
+// A skill's power (plan alchemy-base; MM7's): its level times its rank's factor, normal 1, expert 2, master 3,
+// grandmaster 5; 0 when not known. A potion's power is its brewer's Alchemy power.
+[[nodiscard]] constexpr int rankFactor(Rank rank) {
+	constexpr std::array<int, RANKS> FACTORS = {1, 2, 3, 5};
+	return FACTORS[static_cast<size_t>(rank)];
+}
+[[nodiscard]] constexpr int skillPower(SkillLevel known) {
+	return known.level < 1 ? 0 : known.level * rankFactor(known.rank);
+}
 
 // --- Identifying (plan unidentified-items) ---
 

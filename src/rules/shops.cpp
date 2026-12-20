@@ -217,7 +217,7 @@ Trade buy(
 	const auto at = c.inventory.freeCell(cells);
 	if (!at)
 		return {false, std::format("No room in {}'s pack for the {}", c.name, item.name)};
-	c.inventory.place(Item{item.id}, at->first, at->second, cells); // a ware is known: the keeper says what it is
+	c.inventory.place(knownItem(item), at->first, at->second, cells); // a ware is known: the keeper says what it is
 	party.gold -= price;
 	party.bought[shop.id][item.id]++;
 	return {true, std::format("{} buys the {} for {} gold", c.name, item.name, price)};

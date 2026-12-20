@@ -234,9 +234,10 @@ constexpr int ITEM_CELL_PIXELS = 64;
 constexpr int MAX_ITEM_CELLS = 9; // a side: the grid's height (the spear, plan inventory-screen)
 [[nodiscard]] constexpr int itemCells(int pixels) { return (pixels + ITEM_CELL_PIXELS - 1) / ITEM_CELL_PIXELS; }
 
-// What drinking a potion does (plan inventory-ux): the potions table's `effect`, by its `amount`.
-enum class PotionEffect : std::uint8_t { None, Heal, CurePoison, Might };
-constexpr std::array<const char*, 4> POTION_EFFECT_NAMES = {"none", "heal", "cure_poison", "might"};
+// What drinking a potion does (plan inventory-ux): the potions table's `effect`, by its `amount` (plan alchemy-base:
+// mana, poison).
+enum class PotionEffect : std::uint8_t { None, Heal, CurePoison, Might, Mana, Poison };
+constexpr std::array<const char*, 6> POTION_EFFECT_NAMES = {"none", "heal", "cure_poison", "might", "mana", "poison"};
 
 struct ItemRow {
 	std::string id, name;
@@ -265,7 +266,10 @@ struct ItemRow {
 	std::string text; // books and quest items: the text id (letters, notes, books), read by a right-click
 	std::string teaches; // books and rune stones: the spell (spells.tsv) it teaches (plan magic-normal-spells)
 	PotionEffect potion = PotionEffect::None; // potions: what drinking it does...
-	int potionAmount = 0; // ...by how much (heal: health)
+	int potionAmount = 0; // ...by how much (heal: health; mana: mana)...
+	int perPower = 0; // ...+1 per this much of the potion's power (plan alchemy-base); 0: flat
+	int power = 0; // the power of one bought or found (a brewed one: its brewer's, Item::power)
+	std::string says; // what the drinker notices, after the drink's line ("it tastes of nothing"); empty: nothing
 	std::string plant; // reagents (plan foraging): the decor row a `forage` line draws where it grows; empty: none
 	int line = 0;
 };
@@ -482,6 +486,16 @@ struct SpellRow {
 
 // --- The tables ---
 
+// --- Alchemy (plan alchemy-base, design.md Alchemy) ---
+
+// A mix: two inputs (item ids, either order) make the result (a potion), the brewer's Alchemy at the rank or above;
+// no rank (`none`): anyone, no skill (a reagent in an empty bottle).
+struct AlchemyRow {
+	std::string input1, input2, result;
+	std::optional<Rank> rank;
+	int line = 0;
+};
+
 struct Tables {
 	std::vector<MonsterRow> monsters;
 	std::vector<DecorRow> decor;
@@ -492,6 +506,7 @@ struct Tables {
 	std::vector<NpcRow> npcs;
 	std::vector<MonthRow> months; // the year's twelve, in order (plan calendar)
 	std::vector<SpellRow> spells; // plan magic-normal-spells
+	std::vector<AlchemyRow> alchemy; // plan alchemy-base
 	// What the readable items say (plan invitation-letter): by text id, its paragraphs apart by '\n'.
 	std::map<std::string, std::string, std::less<>> texts;
 
@@ -503,6 +518,8 @@ struct Tables {
 	[[nodiscard]] const BuildingRow* building(std::string_view id) const;
 	[[nodiscard]] const NpcRow* npc(std::string_view id) const;
 	[[nodiscard]] const SpellRow* spell(std::string_view id) const;
+	// The mix of the two (either order); null: none (it explodes, alchemy.h).
+	[[nodiscard]] const AlchemyRow* mix(std::string_view a, std::string_view b) const;
 	// The text of that id; empty: none.
 	[[nodiscard]] std::string_view textOf(std::string_view id) const;
 	// The people inside building `id`, in the table's order.
@@ -529,6 +546,10 @@ std::vector<SpellRow> parseSpells(std::string_view text, MapErrors& errors);
 // A spell's cell of one rank's amount, size or length (`4:1d3`, `6`, `60:5`); none: not one.
 std::optional<SpellAmount> parseSpellAmount(std::string_view text);
 std::optional<SpellLength> parseSpellLength(std::string_view text);
+
+// The mixes (alchemy.tsv, plan alchemy-base): inputs and result items of `tables` (the result a potion), a rank or
+// `none`, each pair once (either order).
+std::vector<AlchemyRow> parseAlchemy(std::string_view text, const Tables& tables, MapErrors& errors);
 
 // Adds one kind's items to `tables`; an id another file already has is an error (one id space over the kinds). A
 // reagent's plant not in `tables.decor` is an error on its row (plan foraging).

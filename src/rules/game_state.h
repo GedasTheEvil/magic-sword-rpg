@@ -47,6 +47,7 @@ struct GameState {
 	MapStates maps;
 	TurnMode turn; // plan turn-mode: on or off, the round's phase
 	Rng talkRng{7}; // a talk's pool line's pick (plan village-npcs)
+	Rng brewRng{13}; // an explosion's damage (plan alchemy-base); not saved: a load rolls anew
 	double played = 0.0; // real seconds played (plan save-load): the menu held no time; a save's slot shows it
 };
 

@@ -7,7 +7,8 @@ Status: draft 2026-12-20, size M, needs nothing first.
 Four misc skills in skills.tsv do nothing yet. The user, 2026-12-20: MM7's rules for all four. A rank factor
 (MM7's): normal 1, expert 2, master 3, grandmaster 5; a skill's power is its level times its rank's factor (unknown: 0).
 Note: Identify item's `identifyPower` (character.h) uses 1, 2, 3 and "grandmaster identifies anything": keep that one
-as it is, the new factor is its own function (or a table column in skill_ranks.tsv, the implementer's choice).
+as it is, the new factor is its own function: `rankFactor` and `skillPower` in character.h (plan alchemy-base made
+them; reuse them).
 
 ## Plan
 

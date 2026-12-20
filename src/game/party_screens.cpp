@@ -97,7 +97,17 @@ void CharacterScreen::leftUp(const SDL_Event& event, const ScreenContext& c, con
 	const int portrait = ui::portraitAt(c.barLayout(), bar.x, bar.y);
 	const DropTarget target =
 		dropTarget(layout_, tables_, game_.party.members[static_cast<size_t>(member_)], held, p.x, p.y, portrait);
-	if (const std::string why = drop(tables_, partyTables_, game_.party, member_, held, target, pictures_);
+	if (const std::string why = drop(
+			tables_,
+			partyTables_,
+			game_.party,
+			member_,
+			held,
+			target,
+			pictures_,
+			game_.brewRng,
+			game_.time.minutes
+		);
 		!why.empty())
 		ui::message(why);
 	held_.reset();
