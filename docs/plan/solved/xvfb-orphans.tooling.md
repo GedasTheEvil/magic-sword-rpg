@@ -1,11 +1,11 @@
 # Orphaned Xvfb servers: baseline lock leak, reap finds and kills them
 
-Status: draft 2026-12-20, size S, needs nothing first.
+Status: solved 2026-12-20. Was: draft 2026-12-20, size S, needs nothing first.
 
 ## Problem
 
 On 2026-12-20, 22 orphaned `Xvfb` servers (parent `systemd`, up to 5 days old) had piled up from agents' headless runs
-([stuck-processes.md](../stuck-processes.md#orphaned-xvfb-servers)). An `xvfb-run` killed before its cleanup leaves its
+([stuck-processes.md](../../stuck-processes.md#orphaned-xvfb-servers)). An `xvfb-run` killed before its cleanup leaves its
 `Xvfb` behind. They broke two tools:
 
 * `tools/baseline.sh` takes its lock on fd 9 (`lock()`, then `flock -s 9` while CMD runs) and runs CMD with fd 9 open:
@@ -28,5 +28,5 @@ On 2026-12-20, 22 orphaned `Xvfb` servers (parent `systemd`, up to 5 days old) h
 * `run_scenarios.sh`: before a scenario, if its fixed display is taken (`/tmp/.X11-unix/X<n>` or `/tmp/.X<n>-lock`
   exists), fail at once with "display :N in use (an orphaned Xvfb? tools/job.sh reap)" instead of hanging to the
   timeout.
-* [stuck-processes.md](../stuck-processes.md#orphaned-xvfb-servers): replace the hand-written find/kill loop with
+* [stuck-processes.md](../../stuck-processes.md#orphaned-xvfb-servers): replace the hand-written find/kill loop with
   `tools/job.sh reap --kill`; drop the "reap does not list them yet" line in Finding leftovers.

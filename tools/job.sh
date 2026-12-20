@@ -9,7 +9,8 @@
 #   tools/job.sh status [NAME]            every job: state, age, log lines, directory
 #   tools/job.sh log NAME [N]             the last N lines of its log (default 40)
 #   tools/job.sh stop NAME                kill the job (its whole process group); it writes its exit code
-#   tools/job.sh reap [--kill]            stray wait loops, processes in removed worktrees, jobs in removed folders
+#   tools/job.sh reap [--kill]            stray wait loops, processes in removed worktrees, jobs in removed folders,
+#                                         orphaned Xvfb servers (parent not xvfb-run)
 #   tools/job.sh clean                    drop finished jobs older than a day
 #
 # A job lives in tmp/jobs/NAME/ of the main folder (worktrees too, found with git rev-parse --git-common-dir): log,
@@ -257,6 +258,17 @@ cmd_reap() {
 			[ $kill = 1 ] && kill_tree "$pid"
 		fi
 	done < <(ps -u "$(id -u)" -o pid=,etimes=,args=)
+	# Orphaned Xvfb servers: no xvfb-run parent, so no run owns them (a live xvfb-run parent: another agent's run).
+	local ppid parent
+	while read -r pid ppid etimes comm args; do
+		[ "$comm" = Xvfb ] || continue
+		[[ -n ${REAP_ONLY:-} && $args != *"$REAP_ONLY"* ]] && continue
+		parent=$(ps -o comm= -p "$ppid" 2>/dev/null)
+		[ "$parent" = xvfb-run ] && continue
+		echo "xvfb     pid $pid, $(human "$etimes"), parent ${parent:-gone} ($ppid): ${args:0:120}"
+		found=1
+		[ $kill = 1 ] && kill -TERM "$pid" 2>/dev/null
+	done < <(ps -u "$(id -u)" -o pid=,ppid=,etimes=,comm=,args=)
 	local d
 	for d in "$JOBS"/*/; do
 		d=${d%/}

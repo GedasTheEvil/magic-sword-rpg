@@ -55,20 +55,15 @@ minutes). They use little memory but break two things:
   on that display (they were on `:300`, `:301`, `:302`) made a scenario hang until its timeout (exit 124, "the game
   ended before it ran"), while the same scenario passed when run by hand with `xvfb-run -a`.
 
-Find them (an `Xvfb` whose parent is not `xvfb-run` belongs to no run):
+Find and kill them (an `Xvfb` whose parent is not `xvfb-run` belongs to no run; one with a live `xvfb-run` parent is
+another agent's run and stays):
 
 ```
-ps -o pid,ppid,etime,args -C Xvfb                         # parent systemd (or 1): orphan
-fuser -v tmp/baseline.lock                                # who holds the baseline lock: Xvfb = orphan
+tools/job.sh reap            # lists them with display and age; `reap --kill` kills them
+fuser -v tmp/baseline.lock   # who holds the baseline lock (baseline.sh closes fd 9 for CMD now: no Xvfb should)
 ```
 
-Kill the orphans only, never an `Xvfb` whose parent is a live `xvfb-run` (another agent's run):
-
-```
-for p in $(pgrep -x Xvfb); do
-	[ "$(ps -o comm= -p "$(ps -o ppid= -p "$p")")" = xvfb-run ] || kill "$p"
-done
-```
+`tools/run_scenarios.sh` fails at once with "display :N in use" when a scenario's fixed display is taken.
 
 Signs to check for them: a `baseline.sh` "busy" with no other baseline running, a scenario that times out under
 `make test` but passes by hand, `pgrep -c -x Xvfb` well above the runs you know of.
@@ -84,4 +79,4 @@ tools/job.sh reap            # lists; `reap --kill` kills them
 It lists the wait loops in agent shells older than 15 minutes, every process whose working directory is a removed
 worktree (`readlink /proc/<pid>/cwd` ends in `(deleted)`), and running jobs whose folder is gone. All of them belong to
 finished work. The game and the viewer: `ps -u "$(id -u)" -o pid,etime,args | grep -E 'bin/(game|model-viewer)'`.
-`reap` does not list orphaned `Xvfb` servers yet: check them by hand ([Orphaned Xvfb servers](#orphaned-xvfb-servers)).
+It also lists orphaned `Xvfb` servers ([Orphaned Xvfb servers](#orphaned-xvfb-servers)).

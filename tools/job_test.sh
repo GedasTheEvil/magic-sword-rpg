@@ -84,6 +84,30 @@ sleep 0.3
 kill -0 "$loop" 2>/dev/null && fail "reap --kill left the loop"
 kill -0 "$other" 2>/dev/null || fail "reap --kill killed a plain shell"
 
+# reap lists an Xvfb whose parent is not xvfb-run and kills it; an Xvfb under an xvfb-run parent stays. The fake
+# servers are scripts named Xvfb and xvfb-run, in a folder named after the mark.
+fake=$(mktemp -d)/$mark
+mkdir -p "$fake"
+printf '#!/bin/bash\nsleep 30 &\nwait\n' >"$fake/Xvfb"
+printf '#!/bin/bash\n"$@" &\nwait\n' >"$fake/xvfb-run"
+chmod +x "$fake/Xvfb" "$fake/xvfb-run"
+"$fake/Xvfb" :77 &
+orphan=$!
+"$fake/xvfb-run" "$fake/Xvfb" :78 &
+owner=$!
+planted+=("$orphan" "$owner")
+sleep 0.3
+owned=$(pgrep -P "$owner" -x Xvfb)
+out=$(REAP_ONLY=$mark "$job" reap)
+[[ $out == *"pid $orphan,"* ]] || fail "reap missed the orphaned Xvfb: $out"
+[[ $out == *"pid $owned,"* ]] && fail "reap listed an Xvfb of a live xvfb-run: $out"
+REAP_ONLY=$mark "$job" reap --kill >/dev/null
+sleep 0.3
+kill -0 "$orphan" 2>/dev/null && fail "reap --kill left the orphaned Xvfb"
+kill -0 "$owned" 2>/dev/null || { ps -o pid,ppid,stat,args -p "$owned,$owner"; fail "reap --kill killed the Xvfb of a live xvfb-run "; }
+kill "$owner" 2>/dev/null
+rm -rf "$(dirname "$fake")"
+
 if [ $fails -gt 0 ]; then
 	echo "job_test: $fails failed"
 	exit 1

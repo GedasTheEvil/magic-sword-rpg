@@ -85,9 +85,10 @@ sha=$(resolve "$ref")
 lock
 checkout "$sha"
 flock -s 9
+# CMD runs with fd 9 closed: a process it leaves running (an Xvfb) must not keep the lock.
 cd "$DIR" || die "no folder $DIR"
 if [ $# -eq 1 ]; then
-	bash -c "$1"
+	bash -c "$1" 9>&-
 else
-	"$@"
+	"$@" 9>&-
 fi

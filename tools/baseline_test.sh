@@ -73,6 +73,11 @@ sleep 1
 BASELINE_WAIT=1 run 2 sync
 wait
 
+# A process the command leaves running does not keep the lock.
+"$tool" 'sleep 30 & echo $! >"'"$work"'/leftover.pid"' >/dev/null 2>&1
+flock -n "$BASELINE_DIR.lock" true || fail "a leftover background process holds the baseline lock"
+kill "$(cat "$work/leftover.pid")" 2>/dev/null
+
 if [ "$fails" -gt 0 ]; then
 	echo "baseline_test: $fails failed"
 	exit 1

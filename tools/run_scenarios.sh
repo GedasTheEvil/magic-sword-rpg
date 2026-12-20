@@ -34,9 +34,12 @@ export GATE_STATS="$tmp/load"
 
 # $1 scenario, $2 its index (a distinct display number, so parallel xvfb-run -a does not race for the same one)
 run_one() {
-	local out code
-	if [ $headless = 1 ]; then
-		out=$(tools/load_gate.sh run nice -n 10 xvfb-run -a -n $((300 + $2 * 3)) -s "-screen 0 1280x1024x24" \
+	local out code n=$((300 + $2 * 3))
+	if [ $headless = 1 ] && { [ -e "/tmp/.X11-unix/X$n" ] || [ -e "/tmp/.X$n-lock" ]; }; then
+		out="display :$n in use (an orphaned Xvfb? tools/job.sh reap)"
+		code=1
+	elif [ $headless = 1 ]; then
+		out=$(tools/load_gate.sh run nice -n 10 xvfb-run -a -n $n -s "-screen 0 1280x1024x24" \
 			timeout -k 5 "$limit" bin/game "$1" 2>&1)
 	else
 		out=$(tools/load_gate.sh run timeout -k 5 "$limit" bin/game "$1" 2>&1)
