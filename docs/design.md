@@ -200,6 +200,9 @@ promotion follows the party's path. The path gates:
   before the choice, as far as the character's class and promotions allow (the user, 2026-12-15).
 * Light and Dark are learned only after the third promotion: Light on the Christian path, Dark on the Pagan path,
   never both.
+* Light targets the undead and the demons above all (the user, 2026-12-20; [game-lore.md](game-lore.md#creatures)):
+  its spells hit them hardest or work only on them. A demon is marked like an undead (a `demon` column beside
+  `undead` in monsters.tsv, when the first demon comes).
 
 **Six attributes:** might, intellect, personality, endurance, accuracy, speed. No luck: every bonus is a visible number
 (what luck did in MM, criticals and resistances, comes from visible numbers or goes). Intellect drives the elemental

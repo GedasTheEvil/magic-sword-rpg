@@ -70,6 +70,7 @@ force whose traces lie under the myths. To decide with the story.
 | devil worshippers | foreign (our own) | people, foes of all; fought in the midgame |
 | devils | Saturn (our own) | the servants of the great one; the late game's main foes |
 | the dead, ghosts | Baltic, Christian | from the graves and the bogs |
+| skeletons, zombies, vampires | Christian, European | the classic undead (the user, 2026-12-20); some raised by the devil worshippers |
 | knights, monks | Christian orders | people, not monsters: foes, allies, traders |
 
 The dungeon-crawl desert animals (cobras, scorpions, camel spiders, baboons, the sand worm) live in
@@ -198,6 +199,10 @@ The user, 2026-12-17 (confirmed, not a proposal).
   theirs is only marked "in the language of the devil worshippers".
 * **In the story:** nothing of them at the beginning (the first region does not mention them, the user 2026-12-17);
   the party meets them later, fights them in the midgame, and the devils themselves are the late game's focus.
+
+**Undead and demons** (the user, 2026-12-20): the undead (the bog dead, ghosts, skeletons, zombies, vampires) are
+Christian lore, the demons are the devil worshippers'. Both are the special targets of Light magic, which affects them
+above all other creatures.
 
 ## The south-east land
 

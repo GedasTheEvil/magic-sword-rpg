@@ -26,8 +26,9 @@ Remove (model, clips, textures, sounds, table rows, map lines):
 
 * Anubis / jackal statue (both textures) and its ranged attack code (plan anubis-ranged-attack);
 * ushabti / clay figure;
-* mummy and mummy priest (the only `undead: yes` rows; Turn Undead then has no target in the tables until the dead
-  and ghosts of [Creatures](../game-lore.md#creatures) come; its unit tests set `undead` by hand and stay);
+* mummy and mummy priest (the only `undead: yes` rows; Turn Undead then has no target in the tables until the bog
+  dead, skeletons, zombies or vampires of [Creatures](../game-lore.md#creatures) come; its unit tests set `undead`
+  by hand and stay);
 * crocodile and Sobek; hippo and Seth;
 * scarab, giant scarab, Khepri, and the dung ball item model;
 * mimic jar;
