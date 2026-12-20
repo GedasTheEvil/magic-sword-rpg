@@ -22,9 +22,9 @@ This plan builds the promotion and the five second-tier quests.
   bog cave in Pagirys).
 * The Missionary's is the exception, later on purpose (the user, 2026-12-20): the fort's church, plan
   [fort-church](fort-church.feature.draft.opus.md) (on hold until the fort arc).
-* The Hunter's (the user, 2026-12-20): a generic "kill a strong animal" quest, given in Belozersk. Agent's default:
-  an old giant bear (a new model, a single monster row, far stronger than the wolves) in a Slavic forest near the
-  town; a `kill` goal on that monster.
+* The Hunter's (the user, 2026-12-20): a generic "kill a strong animal" quest, given in Belozersk: an old giant
+  bear (confirmed by the user, 2026-12-20; (a new model, a single monster row, far stronger than the wolves) in a Slavic forest near the
+  town); a `kill` goal on that monster.
 * The Sorcerer's (the user, 2026-12-20, an idea): four "Proofs" of the elements from four dungeons, plan
   [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md) (on hold).
 * This plan builds the mechanism and the Fighter's, the Hunter's and the Herbalist's quests.
