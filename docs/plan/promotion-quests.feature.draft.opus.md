@@ -24,7 +24,7 @@ This plan builds the promotion and the five second-tier quests.
 * The Fighter's (the user, 2026-12-20): "Proof of bravery", clear the bog cave (plan
   [bog-cave](bog-cave.feature.draft.opus.md)), a `kill` goal on its map.
 * The Herbalist's (the user, 2026-12-20), the simplest: "Spirit of Alchemy", tied to the Alchemy skill. A `bring`
-  goal: one potion of each of the 5 basic colours (sky-blue, rose, yellow, white, dark: reagent in a bottle), 5
+  goal: 5 reagents, one of each colour (a reagent that makes sky-blue, rose, yellow, white, dark), 5
   potions of normal rank (default: one of each different normal mix in `alchemy.tsv`), one of every expert-rank mix,
   and 2 master-rank potions (two different). At promotion time the Herbalist is not a master yet: the party buys the
   master potions (a town's alchemist shop) or finds them (agent's default: the last chamber of the bog cave, plan
