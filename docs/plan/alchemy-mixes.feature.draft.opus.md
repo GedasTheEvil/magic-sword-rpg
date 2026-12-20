@@ -4,8 +4,8 @@ Status: draft 2026-12-20, size M, needs [alchemy-base](alchemy-base.feature.draf
 
 ## Idea
 
-The user, 2026-12-20: on top of plan alchemy-base. Its five basic colours (sky-blue mana, rose health, yellow the
-Essence of poison, white, dark) come from a reagent in a bottle, no skill; an essence mixed with **white** protects or cures, with **dark**
+The user, 2026-12-20: on top of plan alchemy-base. Its five basic colours (sky-blue the Essence of magic, rose the
+Essence of health, yellow the Essence of poison, white, dark; a raw essence drunk restores only 3) come from a reagent in a bottle, no skill; an essence mixed with **white** protects or cures, with **dark**
 harms or arms (yellow + white: Antidote; yellow + dark: Poison oil, plan
 [weapon-oils](weapon-oils.feature.draft.opus.md)). The table `alchemy.tsv` (input1, input2, result, rank) says
 every mix; a failed one explodes by the higher input's tier.
@@ -16,8 +16,8 @@ every mix; a failed one explodes by the higher input's tier.
   `DamageType`), each from a reagent of a later region: with white its resistance (a timed effect), with dark its
   weapon oil (plan weapon-oils). Their colours: the three inks, the element in the name, or new colours (the user's
   choice).
-* **White and dark with the drinkable colours**: rose + white, rose + dark, sky-blue + white, sky-blue + dark:
-  stronger or stranger potions (candidates: cure disease, a drain, the Potion of might), the rank each needs.
+* **Dark with the essences of health and magic** (their white mixes, the Healing and Mana potions, are plan
+  alchemy-base's): rose + dark, sky-blue + dark: stronger or stranger potions (candidates: cure disease, a drain, the Potion of might), the rank each needs.
 * **Grey** (the user, 2026-12-20): white + dark makes a grey potion, rank master (below: the explosion, plan
   alchemy-base). Grey is neither side: its mixes give effects other than white's or dark's, over time:
   * grey + sky-blue: a mana regeneration potion, mana back over time for a while;

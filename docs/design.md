@@ -93,13 +93,14 @@ Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, n
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
 reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/alchemy-base.feature.draft.opus.md),
 [alchemy-mixes](plan/alchemy-mixes.feature.draft.opus.md), [weapon-oils](plan/weapon-oils.feature.draft.opus.md)):
-five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (mana),
-rose (health), yellow (the Essence of poison: an element, no use alone), white and dark (the polarity); an
-essence with white protects or cures, with dark harms or arms (yellow + white: an antidote; yellow + dark: a poison
+five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (the Essence of
+magic), rose (the Essence of health), yellow (the Essence of poison: an element, no use alone), white and dark (the polarity). A raw essence drunk restores 3 mana or health, whatever its power. An
+essence with white protects or cures, with dark harms or arms (health + white: a Healing potion, magic + white: a
+Mana potion, yellow + white: an antidote; yellow + dark: a poison
 oil for weapons, a few minutes of poison damage). Mixing two potions needs Alchemy; a table `alchemy.tsv` (input1,
 input2, result, rank) says every mix. The empty bottle: a glass bottle sold only by shops; a drinker with Alchemy at
 expert or above keeps it, careful with potions, anyone else breaks it. Held item dropped on another in the grid. A
-potion's power: the brewer's Alchemy level x its rank's factor (1, 2, 3, 5), e.g. sky-blue +5 mana, +1 per 2 power.
+potion's power: the brewer's Alchemy level x its rank's factor (1, 2, 3, 5), e.g. a Healing potion +5 health, +1 per 2 power.
 A wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier. White + dark makes grey, at master alone
 (below, it explodes): grey with an essence gives effects over time, grey + sky-blue mana regeneration, grey + rose
 health regeneration, for a while.
