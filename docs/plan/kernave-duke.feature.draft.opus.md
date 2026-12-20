@@ -1,6 +1,6 @@
 # Kernavė's duke: the hall on the hill, Vytenis, the letter handed over
 
-Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.draft.opus.md), [duke-castle](duke-castle.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -9,8 +9,8 @@ the duke and his people, and the end of the opening quest: the party hands over 
 
 ## Plan
 
-* The hall: a timber castle in a palisade on the highest hill fort, up the ramp road kernave-city shaped; a new
-  model (Blender 5, docs/modeling.md), a door to its building screen (`buildings.tsv`).
+* The hall: in the duke's castle (plan [duke-castle](duke-castle.feature.draft.opus.md)), its door to the hall's
+  building screen (`buildings.tsv`).
 * People (`npcs.tsv`, Lithuanian-sounding names of our own; the user, 2026-12-19): the duke **Vytenis**; his steward
   Daugirdas (the gate and the hall's door); the town's gate guard. The duke's talk until plan dukes-errand: a greeting
   and topics (the invitation, the lands, the peoples he invited; the devil worshippers not yet: game-lore.md).

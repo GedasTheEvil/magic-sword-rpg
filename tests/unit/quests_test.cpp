@@ -237,7 +237,7 @@ TEST_CASE("the main line's opening (plan invitation-letter): a new party holds t
 	CHECK(std::ranges::any_of(party.members[0].inventory.items(), [](const PlacedItem& p) {
 		return p.item.id == "invitation_letter"; // the first character's
 	}));
-	CHECK(questStep(party, *call) == QuestStep::Ready); // carried; done once the duke takes it (plan dukes-errand)
+	CHECK(questStep(party, *call) == QuestStep::Ready); // carried; done once the duke takes it (plan kernave-duke)
 	const std::vector<const QuestRow*> current = currentQuests(*pt, party);
 	CHECK(std::ranges::contains(current, call));
 	checkQuests(*pt, *tables, TABLES_DIR, CONTENT_DIR "maps", errors);

@@ -7,7 +7,7 @@ Status: draft 2026-12-19, size M, needs nothing first.
 The user, 2026-12-19: the duke's city lies north of Pagirys, a trip from Laumkiemis; its name is **Kernavė** (the
 real older capital of the Baltic lands, a city under hill forts: real names are allowed, game-lore.md). The main
 quest is here ([game-lore.md](../game-lore.md#the-invitation)): the party brings the duke's letter, and he sends it
-on his errand (plans [kernave-duke](kernave-duke.feature.draft.opus.md), [dukes-errand](dukes-errand.feature.draft.opus.md)).
+on his errand (plans [duke-castle](duke-castle.feature.draft.opus.md), [kernave-duke](kernave-duke.feature.draft.opus.md), [dukes-errand](dukes-errand.feature.draft.opus.md)).
 Neutral ground on both paths: the oak and the cross stand side by side.
 
 The user, 2026-12-20: the duke's invitation has already drawn pagans, Germans and Slavs; each people settled its own
@@ -29,7 +29,7 @@ region and its Baltic district), [kernave-duke](kernave-duke.feature.draft.opus.
 * The region: first draft by `tools/map/region_gen.py kernave` once, then terrain.py. Layout (the user, 2026-12-19,
   after the real place): a wide river valley (the Neris-like river, our own name: Šventupė) with a row of steep hill
   forts on its bank; the highest left for the duke's hall (a timber castle in a palisade, a ramp road up: plan
-  kernave-duke builds it, this plan shapes the hill and the ramp). The town in the valley at their foot: a market
+  duke-castle builds it, this plan shapes the hill and the ramp). The town in the valley at their foot: a market
   square in the middle, the gate and palisade where the river road enters from the south. The town in the end:
   20 to 30 houses.
 * The Baltic district (the biggest, under the hill forts): log houses, granaries, a smock mill, the sacred oak with a
