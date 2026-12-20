@@ -2,9 +2,7 @@
 
 #include "../render/gl/gl_includes.h"
 #include "../core/paths.h"
-#include "../rules/knowledge.h"
-#include "../rules/quests.h"
-#include "../rules/shops.h"
+#include "../rules/inventory.h"
 #include <algorithm>
 #include <format>
 #include <string_view>
@@ -72,6 +70,13 @@ const Talk* LinkScreens::talkOf(const NpcRow& person) const {
 	return it == talk_->end() ? nullptr : &it->second;
 }
 
+bool LinkScreens::ready() const { return party_ != nullptr && partyTables_ != nullptr && tables_ != nullptr; }
+
+Talker LinkScreens::talker() const {
+	const NpcRow* who = people_[static_cast<size_t>(picked_)];
+	return {who, talkOf(*who), shop_.shop()};
+}
+
 void LinkScreens::openBuilding(const std::string& id) {
 	kind_ = Kind::Building;
 	const BuildingRow* row = tables_ != nullptr ? tables_->building(id) : nullptr;
@@ -79,9 +84,8 @@ void LinkScreens::openBuilding(const std::string& id) {
 	text_ = row != nullptr ? row->text : "Nobody answers the door.";
 	people_ = tables_ != nullptr ? tables_->peopleIn(id) : std::vector<const NpcRow*>{};
 	picked_ = -1;
-	topic_ = -1;
-	page_ = Page::Talk;
-	shop_ = nullptr;
+	shown_.reset();
+	shop_.setShop(nullptr);
 	if (people_.size() == 1) // one inside: they greet the party at once (MM's)
 		pick(0);
 	setOptions();
@@ -92,7 +96,6 @@ void LinkScreens::openTalk(const NpcRow& person) {
 	title_ = person.name;
 	text_.clear();
 	people_ = {&person};
-	page_ = Page::Talk;
 	pick(0);
 	setOptions();
 }
@@ -104,82 +107,46 @@ void LinkScreens::askTravel(const Trip& trip) {
 	text_ =
 		std::format("Travel to {}? It takes {} day{}.", displayName(trip.map), trip.days, trip.days == 1 ? "" : "s");
 	people_.clear();
-	picked_ = topic_ = -1;
-	page_ = Page::Talk;
-	shop_ = nullptr;
+	picked_ = -1;
+	shown_.reset();
+	shop_.setShop(nullptr);
 	options_ = {"Yes", "No"};
 }
 
 void LinkScreens::pick(int person) {
 	picked_ = person;
-	topic_ = -1;
-	page_ = Page::Talk;
+	shown_.reset();
 	// A shop on the building screen only: its page takes the full screen (plan village-shops).
-	shop_ = partyTables_ != nullptr && kind_ == Kind::Building
-				? shopOf(*partyTables_, people_[static_cast<size_t>(person)]->id)
-				: nullptr;
-	shopTiles_.clear();
-	if (shop_ != nullptr) {
-		if (!shop_->stock.empty())
-			shopTiles_.push_back(Page::Buy);
-		if (std::ranges::contains(shop_->buys, true))
-			shopTiles_.push_back(Page::Sell);
-		if (shop_->identify > 0)
-			shopTiles_.push_back(Page::Identify);
-	}
-	quests_ = partyTables_ != nullptr ? questsOf(*partyTables_, people_[static_cast<size_t>(person)]->id)
-									  : std::vector<const QuestRow*>{};
-	const NpcRow& who = *people_[static_cast<size_t>(person)];
-	understood_ = party_ == nullptr || understands(*party_, who); // plan languages
-	// A guild's keeper turns away a party without one of its members (plan magic-guilds, play-test round 1).
-	barred_ = shop_ != nullptr && party_ != nullptr && !admits(*shop_, *party_);
-	if (!understood_ || barred_) {
-		greeting_ = !understood_ && partyTables_ != nullptr ? notUnderstood(*partyTables_, who) : "Members only.";
+	shop_.setShop(
+		partyTables_ != nullptr && kind_ == Kind::Building
+			? shopOf(*partyTables_, people_[static_cast<size_t>(person)]->id)
+			: nullptr
+	);
+	// The greeting and its gates (plan talk-options): the tongue, a guild's door, the talk file's `needs`.
+	if (!ready()) {
+		greeting_ = "...";
 		setOptions();
 		return;
 	}
-	const Talk* talk = talkOf(*people_[static_cast<size_t>(person)]);
-	greeting_ = talk != nullptr ? talk->greet(rng_.next()) : "...";
-	if (talk != nullptr && partyTables_ != nullptr)
-		for (const Teaching& t : talk->teaches)
-			greeting_ += "\n" + learnOffer(*partyTables_, t.id);
+	const Talker who = talker();
+	// A pool's line is drawn only for a talk the party gets to hear (the sequence as before plan talk-options).
+	const bool heard = who.talk != nullptr && talkAccess(who, *party_) == TalkAccess::Open;
+	greeting_ = talkGreeting(who, *party_, *partyTables_, heard ? rng_.next() : 0);
 	setOptions();
 }
 
-namespace {
-
-const char* pageTitle(int page) {
-	constexpr std::array<const char*, 4> TITLES = {"", "Buy", "Sell", "Identify"};
-	return TITLES[static_cast<size_t>(page)];
-}
-
-} // namespace
-
 void LinkScreens::setOptions() {
-	options_.clear();
-	if (page_ != Page::Talk) { // a shop's page: its tiles, then Back
-		for (const Page p : shopTiles_)
-			options_.emplace_back(pageTitle(static_cast<int>(p)));
-		options_.emplace_back("Back");
+	if (shop_.isOpen()) { // a shop's page: its tiles, then Back
+		options_ = shop_.options();
 		return;
 	}
-	if (picked_ >= 0 && !barred_)
-		if (const Talk* talk = talkOf(*people_[static_cast<size_t>(picked_)])) {
-			if (understood_) { // plan languages: no shared tongue, no talk; trade still
-				for (const Topic& t : talk->topics)
-					options_.push_back(t.title);
-				for (const QuestRow* q : quests_)
-					options_.push_back(q->title);
-				if (partyTables_ != nullptr)
-					for (const Teaching& t : talk->teaches)
-						options_.push_back(learnTitle(*partyTables_, t.id));
-			}
-			if (shop_ != nullptr && !shopTiles_.empty())
-				options_.emplace_back("Trade");
-			if (shop_ != nullptr && shop_->meal > 0 && party_ != nullptr)
-				options_.push_back(foodTitle(*shop_, *party_));
-		}
-	options_.emplace_back("Leave");
+	if (picked_ >= 0 && ready())
+		choices_ = talkOptions(talker(), *party_, *partyTables_);
+	else // nobody picked yet: Leave alone
+		choices_.assign(1, TalkOption{TalkOption::Kind::Leave, {}, "Leave"});
+	options_.clear();
+	for (const TalkOption& o : choices_)
+		options_.push_back(o.title);
 }
 
 const char* LinkScreens::shown() const {
@@ -201,22 +168,21 @@ const NpcRow* LinkScreens::person() const {
 }
 
 std::string LinkScreens::topic() const {
-	const NpcRow* p = person();
-	const Talk* talk = p != nullptr ? talkOf(*p) : nullptr;
-	if (page_ != Page::Talk) {
-		const std::string title = pageTitle(static_cast<int>(page_));
-		return {static_cast<char>(title[0] + ('a' - 'A')) + title.substr(1)}; // buy, sell, identify
-	}
-	if (talk == nullptr || topic_ < 0)
-		return {};
-	const auto topics = static_cast<int>(talk->topics.size());
-	return topic_ < topics ? talk->topics[static_cast<size_t>(topic_)].id
-						   : quests_[static_cast<size_t>(topic_ - topics)]->id;
+	if (shop_.isOpen())
+		return shop_.topic();
+	return person() != nullptr && shown_ ? shown_->id : std::string{};
+}
+
+int LinkScreens::shownOption() const {
+	if (!shown_)
+		return -1;
+	const auto it = std::ranges::find(choices_, *shown_);
+	return it == choices_.end() ? -1 : static_cast<int>(it - choices_.begin());
 }
 
 ui::TalkLayout LinkScreens::talkLayout() const {
 	const auto options = static_cast<int>(options_.size());
-	if (page_ != Page::Talk)
+	if (shop_.isOpen())
 		return ui::shopLayout(options);
 	return kind_ == Kind::Talk ? ui::talkBoxLayout(options)
 							   : ui::buildingLayout(static_cast<int>(people_.size()), options);
@@ -233,83 +199,52 @@ std::optional<Trip> LinkScreens::choose(int option) {
 			return trip_;
 		return std::nullopt;
 	}
-	const int last = static_cast<int>(options_.size()) - 1;
-	if (page_ != Page::Talk) { // a shop's page: Back to the talk, else that page
-		page_ = option >= last ? Page::Talk : shopTiles_[static_cast<size_t>(option)];
+	if (shop_.isOpen()) { // a shop's page: Back to the talk, else that page
+		shop_.choose(option);
 		setOptions();
 		return std::nullopt;
 	}
-	if (option >= last) { // Leave
+	return chooseTalk(option);
+}
+
+// A talk's tile: the rules take it (act, talk_options.h), this shows what they did.
+std::optional<Trip> LinkScreens::chooseTalk(int option) {
+	const int last = static_cast<int>(choices_.size()) - 1;
+	const TalkOption picked = choices_[static_cast<size_t>(std::clamp(option, 0, last))];
+	if (picked.kind == TalkOption::Kind::Leave || picked_ < 0 || !ready()) {
 		kind_ = Kind::None;
 		return std::nullopt;
 	}
-	const Talk* talk = person() != nullptr && !barred_ ? talkOf(*person()) : nullptr;
-	if (talk == nullptr)
+	const int selected = selected_ != nullptr ? *selected_ : 0; // plan knowledge-per-person: the selected one
+	const TalkAct done = act(picked, talker(), *party_, *tables_, *partyTables_, selected, [](const ItemRow& item) {
+		return itemCellsOf(item, MEDIA_DIR);
+	});
+	if (!done.message.empty())
+		ui::message(done.message);
+	switch (done.then) {
+	case TalkAct::Then::Show:
+		shown_ = picked;
+		said_ = done.said;
+		break;
+	case TalkAct::Then::Trade:
+		shop_.openFirst();
+		break;
+	case TalkAct::Then::Leave:
+		kind_ = Kind::None;
 		return std::nullopt;
-	// Not understood (plan languages): no topic, quest or Learn tile, the shop's tiles first.
-	const auto topics = understood_ ? static_cast<int>(talk->topics.size()) : 0;
-	const int quests = topics + (understood_ ? static_cast<int>(quests_.size()) : 0);
-	const int learns = quests + (understood_ ? static_cast<int>(talk->teaches.size()) : 0);
-	if (option >= learns && shop_ != nullptr && party_ != nullptr) { // Trade, Buy food (plan village-shops)
-		if (option == learns && !shopTiles_.empty())
-			page_ = shopTiles_.front();
-		else
-			ui::message(buyFood(*shop_, *party_).message);
-		setOptions();
-		return std::nullopt;
+	case TalkAct::Then::Stay:
+		break;
 	}
-	if (option < topics) {
-		topic_ = option;
-		said_ = talk->topics[static_cast<size_t>(option)].text;
-	} else if (option < quests && party_ != nullptr && partyTables_ != nullptr && tables_ != nullptr) {
-		const QuestTalk q = talkQuest(
-			*tables_,
-			*partyTables_,
-			*party_,
-			selected_ != nullptr ? *selected_ : 0,
-			*quests_[static_cast<size_t>(option - topics)],
-			[](const ItemRow& item) { return itemCellsOf(item, MEDIA_DIR); }
-		);
-		topic_ = option; // plan village-quests
-		said_ = q.said;
-		if (!q.message.empty())
-			ui::message(q.message);
-	} else if (option >= quests && party_ != nullptr && partyTables_ != nullptr) { // a Learn tile
-		const std::string& id = talk->teaches[static_cast<size_t>(option - quests)].id;
-		const int learner = selected_ != nullptr ? *selected_ : 0; // the selected one (plan knowledge-per-person)
-		const LearnCheck check = learn(*partyTables_, *party_, learner, id);
-		ui::message(learnText(*partyTables_, *party_, learner, id, check));
-	}
+	setOptions();
 	return std::nullopt;
 }
 
-Tongue LinkScreens::tongue() const { return understood_ ? Tongue::Shared : Tongue::Foreign; }
-
 int LinkScreens::member() const { return selected_ != nullptr ? std::max(*selected_, 0) : 0; }
 
-ui::FieldGrid LinkScreens::shopGrid(const ui::TalkLayout& l) const {
-	return page_ == Page::Buy ? ui::fieldGrid(l.text, SHELF_WIDTH, SHELF_HEIGHT, SHELF_WIDTH)
-							  : ui::fieldGrid(l.text, GRID_WIDTH, GRID_HEIGHT, SHELF_WIDTH);
-}
-
-std::vector<Ware> LinkScreens::wares() {
-	return shelf(*tables_, *shop_, *party_, [this](const ItemRow& row) { return cells_.cells(row); });
-}
-
-void LinkScreens::trade(int x, int y) {
-	if (shop_ == nullptr || party_ == nullptr || tables_ == nullptr)
-		return;
-	Trade done;
-	if (page_ == Page::Buy) {
-		const std::vector<Ware> shelved = wares();
-		if (const Ware* w = wareAt(shelved, x, y))
-			done = buy(*partyTables_, *shop_, *party_, member(), *w->row, w->cells, tongue());
-	} else if (page_ == Page::Sell)
-		done = sell(*tables_, *shop_, *party_, member(), x, y, tongue());
-	else if (page_ == Page::Identify)
-		done = identifyFor(*tables_, *shop_, *party_, member(), x, y);
-	if (!done.message.empty())
-		ui::message(done.message);
+ShopDeal LinkScreens::deal() const {
+	const NpcRow* keeper = picked_ >= 0 ? people_[static_cast<size_t>(picked_)] : nullptr;
+	const Tongue tongue = keeper != nullptr && ready() ? tongueOf(talkAccess(talker(), *party_)) : Tongue::Shared;
+	return {tables_, partyTables_, party_, member(), keeper, tongue};
 }
 
 std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContext& c) {
@@ -359,10 +294,10 @@ std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContex
 		return std::nullopt;
 	}
 	const ui::TalkLayout l = talkLayout();
-	if (page_ != Page::Talk) {
-		if (const auto cell = ui::fieldCellAt(shopGrid(l), p.x, p.y))
-			trade(cell->first, cell->second);
-		else if (const int option = ui::talkOptionAt(l, p.x, p.y); option >= 0)
+	if (shop_.isOpen()) {
+		if (shop_.click(l, p.x, p.y, deal()))
+			return std::nullopt;
+		if (const int option = ui::talkOptionAt(l, p.x, p.y); option >= 0)
 			return choose(option);
 		return std::nullopt;
 	}
@@ -384,12 +319,6 @@ int LinkScreens::portrait(const std::string& id) {
 }
 
 namespace {
-
-// The title on a field label of its own: dark text reads on any skin's panel.
-Rect titleLabel(const Font& font, const Rect& strip, const std::string& title) {
-	const float w = font.TextWidth(title.c_str()) + 8.f;
-	return {strip.cx() - w / 2, strip.y, w, strip.h};
-}
 
 // The text's lines from the field's top: a paragraph a '\n', a blank line between them.
 void textLines(Font& font, const Rect& field, const std::string& text, float& y) {
@@ -473,11 +402,12 @@ void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hov
 	std::vector<Rect> tiles;
 	tiles.reserve(options_.size());
 	const auto leave = static_cast<int>(options_.size()) - 1;
+	const int shown = shownOption();
 	for (int i = 0; i <= leave; i++)
 		tiles.push_back(
 			ui::tile(
 				l.options[static_cast<size_t>(i)],
-				i == topic_ ? ui::TileStyle::Red : ui::TileStyle::Linen,
+				i == shown ? ui::TileStyle::Red : ui::TileStyle::Linen,
 				i == hoveredOption,
 				false
 			)
@@ -491,7 +421,7 @@ void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hov
 		const std::string heading = p->name + ", " + p->role;
 		ui::text(heading_, l.text.x + 3.f, y, heading.c_str(), ui::palette().inkDim);
 		y -= 6.5f;
-		textLines(body_, l.text, topic_ >= 0 ? said_ : greeting_, y);
+		textLines(body_, l.text, shown_ ? said_ : greeting_, y);
 	} else
 		textLines(body_, l.text, text_, y);
 	for (int i = 0; i <= leave; i++)
@@ -499,133 +429,7 @@ void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hov
 			small_,
 			tiles[static_cast<size_t>(i)],
 			options_[static_cast<size_t>(i)].c_str(),
-			i == topic_ ? ui::ORNAMENT_WHITE : ui::palette().ink
-		);
-}
-
-void LinkScreens::drawShop(const ui::TalkLayout& l, int hoveredOption, float x, float y) {
-	const Character& c = party_->members[static_cast<size_t>(member())];
-	const NpcRow& keeper = *people_[static_cast<size_t>(picked_)];
-	ui::ornamentBand(l.band);
-	const Rect label = titleLabel(titleFont_, l.title, title_);
-	ui::field(label, 1.f);
-	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
-	const ui::PersonCard& card = l.people[0];
-	if (const int id = portrait(keeper.portrait); id != 0)
-		ui::texturedRect(card.face, id, {1.f, 1.f, 1.f});
-	else
-		ui::field(card.face, 1.f);
-	ui::strokeRect(card.face, ui::WOOD, 1.f, 1.5f);
-	ui::field(card.label, 1.f);
-	ui::field(l.text, 1.f);
-	ui::strokeRect(l.text, ui::WOOD_LIGHT, 1.f, 1.f);
-	// The grid: the shelf's or the pack's, the skin's grid picture or lines.
-	const ui::FieldGrid g = shopGrid(l);
-	const bool setts = ui::gridPicture(g.grid);
-	if (!setts) {
-		ui::fillRect(g.grid, ui::BLACK, ui::BLACK, 0.12f);
-		for (int i = 1; i < g.cols; i++) {
-			const float lx = g.grid.x + static_cast<float>(i) * g.cell;
-			ui::line(lx, g.grid.y, lx, g.grid.y + g.grid.h, ui::palette().rule, 1.f, 1.f);
-		}
-		for (int i = 1; i < g.rows; i++) {
-			const float ly = g.grid.y + static_cast<float>(i) * g.cell;
-			ui::line(g.grid.x, ly, g.grid.x + g.grid.w, ly, ui::palette().rule, 1.f, 1.f);
-		}
-	}
-	// The items: the wares, or the pack's (dim: what this shop does not buy, or cannot identify).
-	std::string heading;
-	std::vector<std::pair<Rect, std::string>> counts; // a ware's "x3"
-	const int haggled = haggle(c);
-	const auto item = [&](const Item& it, const ItemRow& row, const Rect& r, bool dim, const std::string& about) {
-		const bool hovered = r.contains(x, y);
-		if (hovered) {
-			ui::hoverFill(r);
-			heading = about;
-			ui::info(r, itemText(*tables_, *partyTables_, it));
-		}
-		icons_.draw(row, r, dim ? 0.55f : 1.f);
-		if (hovered && setts)
-			ui::strokeRect(r, ui::palette().ink, 0.6f, 1.5f);
-		if (!it.identified)
-			ItemIcons::unknownMark(r, small_);
-	};
-	if (page_ == Page::Buy) {
-		for (const Ware& w : wares()) {
-			const Rect r = ui::fieldCells(g, w.x, w.y, w.cells.w, w.cells.h);
-			item(
-				Item{w.row->id},
-				*w.row,
-				r,
-				false,
-				std::format("{}: {} gold, {} left", w.row->name, buyPrice(*w.row, haggled, tongue()), w.left)
-			);
-			if (w.left > 1)
-				counts.emplace_back(r, std::format("x{}", w.left));
-		}
-		if (heading.empty()) // no shared tongue (plan languages): the heading says why the prices are worse
-			heading = understood_
-						  ? std::format("{}'s wares: a click buys one for {}", keeper.name, c.name)
-						  : std::format("{}'s wares: {} % dearer, no shared tongue", keeper.name, FOREIGN_MARKUP);
-	} else {
-		for (const PlacedItem& placed : c.inventory.items()) {
-			const ItemRow* row = tables_->item(placed.item.id);
-			if (row == nullptr)
-				continue;
-			const std::string name = itemName(*tables_, placed.item);
-			const Rect r = ui::fieldCells(g, placed.x, placed.y, placed.cells.w, placed.cells.h);
-			if (page_ == Page::Sell) {
-				const std::optional<int> price = salePrice(*tables_, *shop_, placed.item, haggled, tongue());
-				item(
-					placed.item,
-					*row,
-					r,
-					!price,
-					price ? std::format("{}: sells for {} gold", name, *price)
-						  : std::format("{}: {} does not buy it", name, keeper.name)
-				);
-			} else {
-				const bool can = !placed.item.identified && identifies(*tables_, *shop_, placed.item);
-				const std::string about = placed.item.identified ? name + ": known"
-										  : can ? std::format("{}: identified for {} gold", name, shop_->identify)
-												: std::format("{}: {} cannot tell what it is", name, keeper.name);
-				item(placed.item, *row, r, !can, about);
-			}
-		}
-		if (heading.empty())
-			heading = std::format(
-				"{}'s pack: a click {}",
-				c.name,
-				page_ != Page::Sell ? std::format("identifies one for {} gold", shop_->identify)
-				: understood_		? "sells an item"
-									: std::format("sells, {} % cheaper: no shared tongue", FOREIGN_MARKUP)
-			);
-	}
-	ui::strokeRect(g.grid, ui::WOOD, 1.f, 1.5f);
-	std::vector<Rect> tiles;
-	tiles.reserve(options_.size());
-	const auto shown = static_cast<int>(std::ranges::find(shopTiles_, page_) - shopTiles_.begin());
-	for (size_t i = 0; i < options_.size(); i++)
-		tiles.push_back(
-			ui::tile(
-				l.options[i],
-				static_cast<int>(i) == shown ? ui::TileStyle::Red : ui::TileStyle::Linen,
-				static_cast<int>(i) == hoveredOption,
-				false
-			)
-		);
-	ui::beginText();
-	ui::textCenteredIn(titleFont_, label, title_.c_str(), ui::palette().ink);
-	ui::textCenteredIn(small_, card.label, keeper.name.c_str(), ui::palette().ink);
-	ui::text(heading_, g.heading.x, g.heading.y + 1.2f, heading.c_str(), ui::palette().inkDim);
-	for (const auto& [r, n] : counts)
-		ui::text(small_, r.x + 0.4f, r.y + 0.6f, n.c_str(), ui::palette().ink);
-	for (size_t i = 0; i < tiles.size(); i++)
-		ui::textCenteredIn(
-			small_,
-			tiles[i],
-			options_[i].c_str(),
-			static_cast<int>(i) == shown ? ui::ORNAMENT_WHITE : ui::palette().ink
+			i == shown ? ui::ORNAMENT_WHITE : ui::palette().ink
 		);
 }
 
@@ -644,8 +448,15 @@ void LinkScreens::draw(const ScreenContext& c) {
 	ui::beginShapes();
 	if (kind_ == Kind::Travel)
 		drawPrompt(promptLayout(), ui::dialogOptionAt(promptLayout(), x, y));
-	else if (const ui::TalkLayout l = talkLayout(); page_ != Page::Talk && shop_ != nullptr && party_ != nullptr)
-		drawShop(l, ui::talkOptionAt(l, x, y), x, y);
+	else if (const ui::TalkLayout l = talkLayout(); shop_.isOpen() && party_ != nullptr && picked_ >= 0)
+		shop_.draw(
+			l,
+			ui::talkOptionAt(l, x, y),
+			x,
+			y,
+			deal(),
+			{&titleFont_, &heading_, &small_, title_, portrait(people_[static_cast<size_t>(picked_)]->portrait)}
+		);
 	else
 		drawPeople(l, ui::talkPersonAt(l, x, y), ui::talkOptionAt(l, x, y));
 	ui::beginShapes();

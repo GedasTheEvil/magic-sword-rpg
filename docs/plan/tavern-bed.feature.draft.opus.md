@@ -1,6 +1,6 @@
 # A bed at the tavern: rest the night for gold, no food
 
-Status: draft 2026-12-17, size S, needs [talk-options](talk-options.tooling.draft.opus.md) first.
+Status: draft 2026-12-17, size S, needs [talk-options](solved/talk-options.tooling.md) first.
 
 ## Idea
 

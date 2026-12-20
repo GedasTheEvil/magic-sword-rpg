@@ -53,13 +53,21 @@ constexpr int SALE_SHARE = 30; // the percentage of its value a shop pays for an
 // less, on top of the Merchant skill's haggle (a grandmaster's too; the user, 2026-12-14).
 enum class Tongue : std::uint8_t { Shared, Foreign };
 constexpr int FOREIGN_MARKUP = 30;
+// What a deal's prices hang on (plan talk-options): the trader's haggle, the tongue; a new term (reputation) is a
+// field here, not a parameter of every price function.
+struct PriceTerms {
+	int haggle = 0;
+	Tongue tongue = Tongue::Shared;
+};
+// The terms `trader` deals on: its haggle, the tongue.
+[[nodiscard]] PriceTerms priceTerms(const Character& trader, Tongue tongue = Tongue::Shared);
 // What a shop asks: the value less the haggle, at least 1 gold; a Foreign deal's FOREIGN_MARKUP more.
-[[nodiscard]] int buyPrice(const ItemRow& row, int haggle, Tongue tongue = Tongue::Shared);
+[[nodiscard]] int buyPrice(const ItemRow& row, const PriceTerms& terms);
 // What the shop pays for an item: SALE_SHARE plus the haggle of its value (itemValue), at least 1 gold; an
 // unidentified one's base row's value alone and half that (design.md Items, MM's "sold cheap"); a Foreign deal's
 // FOREIGN_MARKUP percent less. None: the shop does not buy its kind, or it is worth nothing.
 [[nodiscard]] std::optional<int>
-salePrice(const Tables& tables, const ShopRow& shop, const Item& item, int haggle, Tongue tongue = Tongue::Shared);
+salePrice(const Tables& tables, const ShopRow& shop, const Item& item, const PriceTerms& terms);
 // Whether the shop identifies the item: it identifies (a fee) and buys its kind.
 [[nodiscard]] bool identifies(const Tables& tables, const ShopRow& shop, const Item& item);
 
@@ -90,7 +98,8 @@ struct Trade {
 	bool done = false;
 	std::string message;
 };
-// `member` buys one of the item for the purse into its own grid, identified (the keeper says what it is): refused when
+// `member` buys one of the item for the purse into its own grid, identified (the keeper says what it is), at `terms`
+// (its own: priceTerms(member's character, tongue)): refused when
 // none is left, the gold is short or its grid has no room ("No room in Egle's pack for the Sword"); at a guild's shop
 // (plan magic-guilds) also when `member` is not its member ("Egle is not a member of the Guild of Fire").
 Trade buy(
@@ -100,18 +109,10 @@ Trade buy(
 	int member,
 	const ItemRow& item,
 	ItemCells cells,
-	Tongue tongue = Tongue::Shared
+	const PriceTerms& terms
 );
-// `member` sells the item covering cell (x, y) of its grid: refused when the shop does not buy it.
-Trade sell(
-	const Tables& tables,
-	const ShopRow& shop,
-	Party& party,
-	int member,
-	int x,
-	int y,
-	Tongue tongue = Tongue::Shared
-);
+// `member` sells the item covering cell (x, y) of its grid at `terms` (its own): refused when the shop does not buy it.
+Trade sell(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y, const PriceTerms& terms);
 // The shop identifies the item covering cell (x, y) of `member`'s grid for its fee: refused when it is known, not of
 // the shop's kinds, or the gold is short.
 Trade identifyFor(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y);

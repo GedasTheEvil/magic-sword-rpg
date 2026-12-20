@@ -100,28 +100,30 @@ TEST_CASE("shops: the cross checks: a keeper in npcs.tsv once, the stock's items
 TEST_CASE("prices: a shop asks the value and pays a share of it; Merchant haggles both, up to its cap") {
 	Character c;
 	CHECK(haggle(c) == 0);
-	CHECK(buyPrice(row("sword"), 0) == 100);
-	CHECK(buyPrice(row("chanterelle"), 0) == 2);
-	CHECK(salePrice(tables(), smith(), Item{"sword"}, 0) == 30);
-	CHECK(salePrice(tables(), smith(), Item{"club"}, 0) == 1); // 5 x 30 %: at least 1 gold
+	CHECK(buyPrice(row("sword"), {0}) == 100);
+	CHECK(buyPrice(row("chanterelle"), {0}) == 2);
+	CHECK(salePrice(tables(), smith(), Item{"sword"}, {0}) == 30);
+	CHECK(salePrice(tables(), smith(), Item{"club"}, {0}) == 1); // 5 x 30 %: at least 1 gold
 	c.skills[static_cast<size_t>(Skill::Merchant)] = {4, Rank::Expert}; // 4 x 2
 	CHECK(haggle(c) == 8);
-	CHECK(buyPrice(row("sword"), haggle(c)) == 92);
-	CHECK(salePrice(tables(), smith(), Item{"sword"}, haggle(c)) == 38);
+	CHECK(priceTerms(c, Tongue::Foreign).haggle == 8); // plan talk-options: the trader's terms
+	CHECK(priceTerms(c, Tongue::Foreign).tongue == Tongue::Foreign);
+	CHECK(buyPrice(row("sword"), {haggle(c)}) == 92);
+	CHECK(salePrice(tables(), smith(), Item{"sword"}, {haggle(c)}) == 38);
 	c.skills[static_cast<size_t>(Skill::Merchant)] = {1, Rank::Grandmaster};
 	CHECK(haggle(c) == MAX_HAGGLE);
-	CHECK(buyPrice(row("sword"), MAX_HAGGLE) > *salePrice(tables(), smith(), Item{"sword"}, MAX_HAGGLE));
+	CHECK(buyPrice(row("sword"), {MAX_HAGGLE}) > *salePrice(tables(), smith(), Item{"sword"}, {MAX_HAGGLE}));
 }
 
 TEST_CASE("prices: an enchanted item sells at its value, unidentified at its base row's sale price halved") {
 	Item ring = foundItem(tables(), "sword", "of_might", 3);
 	const ShopRow& shop = smith();
 	REQUIRE_FALSE(ring.identified);
-	CHECK(salePrice(tables(), shop, ring, 0) == 15); // 100 x 30 % / 2
+	CHECK(salePrice(tables(), shop, ring, {0}) == 15); // 100 x 30 % / 2
 	ring.identified = true;
-	CHECK(salePrice(tables(), shop, ring, 0) == itemValue(tables(), ring) * 30 / 100);
-	CHECK(salePrice(tables(), shop, ring, 0) > 30);
-	CHECK_FALSE(salePrice(tables(), shop, Item{"potion_healing"}, 0)); // not the smith's kind
+	CHECK(salePrice(tables(), shop, ring, {0}) == itemValue(tables(), ring) * 30 / 100);
+	CHECK(salePrice(tables(), shop, ring, {0}) > 30);
+	CHECK_FALSE(salePrice(tables(), shop, Item{"potion_healing"}, {0})); // not the smith's kind
 }
 
 TEST_CASE("the shelf: the wares left in the stock's order, none overlapping, a sold out one gone") {
@@ -142,28 +144,31 @@ TEST_CASE("the shelf: the wares left in the stock's order, none overlapping, a s
 
 TEST_CASE("buying: the gold, the selected one's grid, the stock; refused without gold, room or stock") {
 	Party p = party(60);
-	CHECK(buy(partyTables(), smith(), p, 1, row("dagger"), {1, 3}).done);
+	CHECK(buy(partyTables(), smith(), p, 1, row("dagger"), {1, 3}, priceTerms(p.members[1])).done);
 	CHECK(p.gold == 35);
 	CHECK(p.members[1].inventory.items().size() == 1);
 	CHECK(stockLeft(p, smith(), "dagger") == 3);
 
-	const Trade poor = buy(partyTables(), smith(), p, 1, row("sword"), {1, 3});
+	const Trade poor = buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}, priceTerms(p.members[1]));
 	CHECK_FALSE(poor.done);
 	CHECK(poor.message == "Not enough gold: the Sword costs 100");
 	CHECK(p.gold == 35);
 
 	p.gold = 1000;
-	CHECK(buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}).done);
-	CHECK(buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}).message == "The Sword is sold out");
+	CHECK(buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}, priceTerms(p.members[1])).done);
+	CHECK(
+		buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}, priceTerms(p.members[1])).message ==
+		"The Sword is sold out"
+	);
 	const ShopRow& herbs = *shopOf(partyTables(), "zieda");
-	REQUIRE(buy(partyTables(), herbs, p, 3, row("potion_antidote"), {}).done);
+	REQUIRE(buy(partyTables(), herbs, p, 3, row("potion_antidote"), {}, priceTerms(p.members[3])).done);
 	CHECK(p.members[3].inventory.items()[0].item.identified); // a ware is known, unlike one found
 
 	Party full = party(1000);
 	for (int y = 0; y < GRID_HEIGHT; y++)
 		for (int x = 0; x < GRID_WIDTH; x++)
 			REQUIRE(full.members[0].inventory.place(Item{"chanterelle"}, x, y, {}));
-	const Trade noRoom = buy(partyTables(), smith(), full, 0, row("dagger"), {1, 3});
+	const Trade noRoom = buy(partyTables(), smith(), full, 0, row("dagger"), {1, 3}, priceTerms(full.members[0]));
 	CHECK_FALSE(noRoom.done);
 	CHECK(noRoom.message == "No room in " + full.members[0].name + "'s pack for the Dagger");
 	CHECK(full.gold == 1000);
@@ -175,16 +180,16 @@ TEST_CASE("selling: the item leaves the grid for its price; a kind the shop does
 	Character& c = p.members[2];
 	REQUIRE(c.inventory.place(Item{"sword"}, 0, 0, {1, 3}));
 	REQUIRE(c.inventory.place(Item{"potion_healing"}, 3, 0, {}));
-	const Trade sold = sell(tables(), smith(), p, 2, 0, 2);
+	const Trade sold = sell(tables(), smith(), p, 2, 0, 2, priceTerms(p.members[2]));
 	CHECK(sold.done);
 	CHECK(sold.message == c.name + " sells the Sword for 30 gold");
 	CHECK(p.gold == 30);
 	CHECK(c.inventory.at(0, 0) == nullptr);
-	const Trade refused = sell(tables(), smith(), p, 2, 3, 0);
+	const Trade refused = sell(tables(), smith(), p, 2, 3, 0, priceTerms(p.members[2]));
 	CHECK_FALSE(refused.done);
 	CHECK(refused.message == "Tautvydas does not buy the Healing potion");
 	CHECK(c.inventory.at(3, 0) != nullptr);
-	CHECK(sell(tables(), smith(), p, 2, 9, 9).message.empty()); // nothing there
+	CHECK(sell(tables(), smith(), p, 2, 9, 9, priceTerms(p.members[2])).message.empty()); // nothing there
 }
 
 TEST_CASE("identifying for a fee: the shop's kinds only, the gold, once") {
@@ -250,7 +255,7 @@ TEST_CASE("magic guilds: the guild column, its cross check; a guild's shop sells
 	CHECK(admits(smith(), p)); // play-test round 1: a guild admits a party with one of its members only
 	CHECK_FALSE(admits(*fire, p));
 	CHECK_FALSE(admits(*air, p));
-	const Trade refused = buy(partyTables(), *fire, p, 1, row("rune_torchlight"), {});
+	const Trade refused = buy(partyTables(), *fire, p, 1, row("rune_torchlight"), {}, priceTerms(p.members[1]));
 	CHECK_FALSE(refused.done);
 	CHECK(refused.message == p.members[1].name + " is not a member of the Guild of Fire");
 	CHECK(p.gold == 500);
@@ -259,27 +264,32 @@ TEST_CASE("magic guilds: the guild column, its cross check; a guild's shop sells
 	CHECK(p.gold == 450);
 	CHECK(admits(*fire, p));
 	CHECK_FALSE(admits(*air, p));
-	CHECK(buy(partyTables(), *fire, p, 1, row("rune_torchlight"), {}).done);
+	CHECK(buy(partyTables(), *fire, p, 1, row("rune_torchlight"), {}, priceTerms(p.members[1])).done);
 	CHECK(p.members[1].inventory.items().size() == 1);
-	CHECK_FALSE(buy(partyTables(), *fire, p, 0, row("rune_torchlight"), {}).done); // another character is not one
-	CHECK_FALSE(buy(partyTables(), *air, p, 1, row("rune_far_sight"), {}).done); // nor of the other guild
+	CHECK_FALSE(
+		buy(partyTables(), *fire, p, 0, row("rune_torchlight"), {}, priceTerms(p.members[0])).done
+	); // another character is not one
+	CHECK_FALSE(
+		buy(partyTables(), *air, p, 1, row("rune_far_sight"), {}, priceTerms(p.members[1])).done
+	); // nor of the other guild
 }
 
 TEST_CASE("prices without a shared tongue (plan languages): 30 % more to buy, 30 % less to sell, a grandmaster's too") {
 	CHECK(FOREIGN_MARKUP == 30);
-	CHECK(buyPrice(row("sword"), 0, Tongue::Foreign) == 130);
-	CHECK(salePrice(tables(), smith(), Item{"sword"}, 0, Tongue::Foreign) == 21); // 30 x 0.7
-	CHECK(salePrice(tables(), smith(), Item{"club"}, 0, Tongue::Foreign) == 1); // still at least 1 gold
+	CHECK(buyPrice(row("sword"), {0, Tongue::Foreign}) == 130);
+	CHECK(salePrice(tables(), smith(), Item{"sword"}, {0, Tongue::Foreign}) == 21); // 30 x 0.7
+	CHECK(salePrice(tables(), smith(), Item{"club"}, {0, Tongue::Foreign}) == 1); // still at least 1 gold
 	// On top of the haggle: a grandmaster's 70 rises to 91, his 60 falls to 42.
-	CHECK(buyPrice(row("sword"), MAX_HAGGLE, Tongue::Foreign) == 91);
-	CHECK(salePrice(tables(), smith(), Item{"sword"}, MAX_HAGGLE, Tongue::Foreign) == 42);
-	CHECK(buyPrice(row("sword"), 0, Tongue::Shared) == buyPrice(row("sword"), 0));
+	CHECK(buyPrice(row("sword"), {MAX_HAGGLE, Tongue::Foreign}) == 91);
+	CHECK(salePrice(tables(), smith(), Item{"sword"}, {MAX_HAGGLE, Tongue::Foreign}) == 42);
+	CHECK(buyPrice(row("sword"), {0, Tongue::Shared}) == buyPrice(row("sword"), {0}));
 
 	Party p = party(200);
-	const Trade bought = buy(partyTables(), smith(), p, 0, row("sword"), {1, 3}, Tongue::Foreign);
+	const Trade bought =
+		buy(partyTables(), smith(), p, 0, row("sword"), {1, 3}, priceTerms(p.members[0], Tongue::Foreign));
 	REQUIRE(bought.done);
 	CHECK(p.gold == 70);
 	const auto at = p.members[0].inventory.items()[0];
-	REQUIRE(sell(tables(), smith(), p, 0, at.x, at.y, Tongue::Foreign).done);
+	REQUIRE(sell(tables(), smith(), p, 0, at.x, at.y, priceTerms(p.members[0], Tongue::Foreign)).done);
 	CHECK(p.gold == 91);
 }

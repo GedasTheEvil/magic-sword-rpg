@@ -9,21 +9,21 @@
 // knowledge) offers their knowledge under the greeting and a "Learn X" tile; taking it learns it (the message line says
 // so, or why not). A shopkeeper (plan village-shops, src/rules/shops.h) has a Trade tile: the shop's page (its wares
 // on the shelf, or the selected character's pack to sell from or have identified; 1 to 4 and the party bar's
-// portraits pick who) and a Buy food tile with a meal price.
+// portraits pick who; shop_page.h) and a Buy food tile with a meal price. Which tiles show and what taking one does is
+// the rules' (src/rules/talk_options.h, plan talk-options): this draws the list and passes the picked tile on.
 // All hold the party still. The layouts are GL-free (src/core/dialog_layout.h); this draws them with the ui parts
 // (ui_draw.h) and reads their keys and clicks. A right-click on a portrait: who they are.
 
-#include "item_icons.h"
 #include "screen.h"
+#include "shop_page.h"
 #include "../core/dialog_layout.h"
 #include "../core/rng.h"
 #include "../render/font.h"
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
-#include "../rules/character_screen.h"
 #include "../rules/party_tables.h"
-#include "../rules/shops.h"
+#include "../rules/talk_options.h"
 #include "../world/links.h"
 #include "../world/tables.h"
 #include "../world/talk.h"
@@ -80,18 +80,9 @@ class LinkScreens : public Screen {
   private:
 	enum class Kind : std::uint8_t { None, Building, Talk, Travel };
 	Kind kind_ = Kind::None;
-	// The talk, or a shop's page (plan village-shops): its shelf, or the selected one's pack to sell or identify from.
-	enum class Page : std::uint8_t { Talk, Buy, Sell, Identify };
-	Page page_ = Page::Talk;
-	const ShopRow* shop_ = nullptr; // the picked one's shop, or null
-	std::vector<Page> shopTiles_; // the shop page's tiles before Back
-	bool barred_ = false; // a guild's keeper to a party without a member of it: "Members only.", Leave only
-	// The party speaks the picked person's tongue (plan languages); else their only words are "You don't understand
-	// Baltic.", no topics, quests or teaching, and trade is Foreign (shops.h).
-	bool understood_ = true;
+	// The picked one's shop and its page (plan village-shops), open over the talk.
+	ShopPage shop_;
 	std::function<void(int)> select_;
-	ItemPictures cells_{MEDIA_DIR}; // the items' cells
-	ItemIcons icons_;
 	const Tables* tables_ = nullptr;
 	const std::map<std::string, Talk>* talk_ = nullptr;
 	Party* party_ = nullptr;
@@ -100,11 +91,11 @@ class LinkScreens : public Screen {
 	std::string title_, text_;
 	std::vector<const NpcRow*> people_;
 	int picked_ = -1; // in people_
-	int topic_ = -1; // the option shown: one of the picked one's topics or quests
 	std::string greeting_;
-	std::string said_; // the shown option's text
-	std::vector<const QuestRow*> quests_; // the picked one's (plan village-quests)
-	std::vector<std::string> options_; // the topics, the quests, the Learn tiles, Leave
+	std::vector<TalkOption> choices_; // the talk's tiles (talkOptions), Leave last
+	std::optional<TalkOption> shown_; // the topic or quest shown, its text said_; none: the greeting
+	std::string said_;
+	std::vector<std::string> options_; // the tiles' titles: the talk's, the shop page's or the prompt's
 	Trip trip_;
 	Rng rng_{7}; // a pool line's pick
 	Font titleFont_, heading_, body_, small_;
@@ -112,16 +103,16 @@ class LinkScreens : public Screen {
 	std::map<std::string, Texture> portraits_; // by portrait id
 
 	[[nodiscard]] const Talk* talkOf(const NpcRow& person) const;
+	// The picked one, their talk and shop (talk_options.h).
+	[[nodiscard]] Talker talker() const;
+	[[nodiscard]] bool ready() const; // the party and the tables are set
 	void pick(int person);
 	void setOptions();
+	std::optional<Trip> chooseTalk(int option);
 	std::optional<Trip> take(const SDL_Event& event, const ScreenContext& c);
 	[[nodiscard]] int member() const;
-	// The deal's tongue (plan languages): Foreign when the party does not speak the keeper's.
-	[[nodiscard]] Tongue tongue() const;
-	[[nodiscard]] ui::FieldGrid shopGrid(const ui::TalkLayout& l) const;
-	[[nodiscard]] std::vector<Ware> wares();
-	void trade(int x, int y); // a click on cell (x, y) of the shop page's grid
-	void drawShop(const ui::TalkLayout& l, int hoveredOption, float x, float y); // x, y: the pointer on the canvas
+	[[nodiscard]] int shownOption() const; // in choices_, or -1
+	[[nodiscard]] ShopDeal deal() const;
 	int portrait(const std::string& id);
 	[[nodiscard]] ui::TalkLayout talkLayout() const;
 	[[nodiscard]] ui::DialogLayout promptLayout() const;

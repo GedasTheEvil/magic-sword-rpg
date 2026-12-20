@@ -1,0 +1,292 @@
+// Talk options (plan talk-options): a person's tiles as a rules model (topics, quests, Learn tiles, Trade, Buy food,
+// Leave), what taking one does (act), the gates (the tongue, a guild's door, the talk files' `needs` lines: quest given
+// or done, item carried) and their parse and checks. On the shipped tables and talk files.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
+#include "../../src/rules/knowledge.h"
+#include "../../src/rules/quests.h"
+#include "../../src/rules/talk_options.h"
+#include <algorithm>
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace {
+
+const Tables& tables() {
+	static const Tables t = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		std::optional<Tables> loaded = loadTables(TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		return *loaded;
+	}();
+	return t;
+}
+
+const PartyTables& partyTables() {
+	static const PartyTables t = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		std::optional<PartyTables> loaded = loadPartyTables(TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		return *loaded;
+	}();
+	return t;
+}
+
+const std::map<std::string, Talk>& shippedTalk() {
+	static const std::map<std::string, Talk> t = [] {
+		std::vector<std::string> errors;
+		std::map<std::string, Talk> loaded = loadTalk(TALK_DIR, tables(), TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		return loaded;
+	}();
+	return t;
+}
+
+const NpcRow& npc(const char* id) {
+	const NpcRow* row = tables().npc(id);
+	REQUIRE(row != nullptr);
+	return *row;
+}
+
+// The shipped person, their talk and their shop as on a building's screen (`atShop` false: met in the street).
+Talker talker(const char* id, bool atShop = true) {
+	const NpcRow& row = npc(id);
+	return {&row, &shippedTalk().at(row.talk), atShop ? shopOf(partyTables(), id) : nullptr};
+}
+
+Party party(int gold) {
+	Party p = defaultParty(partyTables());
+	for (Character& c : p.members)
+		c.inventory = {};
+	p.gold = gold;
+	return p;
+}
+
+std::vector<TalkOption::Kind> kinds(const std::vector<TalkOption>& options) {
+	std::vector<TalkOption::Kind> out;
+	for (const TalkOption& o : options)
+		out.push_back(o.kind);
+	return out;
+}
+
+std::vector<std::string> ids(const std::vector<TalkOption>& options) {
+	std::vector<std::string> out;
+	for (const TalkOption& o : options)
+		out.push_back(o.id);
+	return out;
+}
+
+ItemCells oneCell(const ItemRow& /*item*/) { return {}; }
+
+TalkAct take(const TalkOption& option, const Talker& who, Party& p, int selected = 0) {
+	return act(option, who, p, tables(), partyTables(), selected, oneCell);
+}
+
+Talk parsed(const std::string& text, std::vector<std::string>& errors) {
+	MapErrors e("t.txt");
+	Talk t = parseTalk(text, e);
+	errors = e.all();
+	return t;
+}
+
+using Kind = TalkOption::Kind;
+
+} // namespace
+
+TEST_CASE("talk options: topics, quests, Learn tiles, Trade and Leave in that order (Žieda at her shop)") {
+	const Party p = party(0);
+	const std::vector<TalkOption> options = talkOptions(talker("zieda"), p, partyTables());
+	CHECK(
+		kinds(options) ==
+		std::vector<Kind>{Kind::Topic, Kind::Topic, Kind::Topic, Kind::Quest, Kind::Learn, Kind::Trade, Kind::Leave}
+	);
+	CHECK(ids(options) == std::vector<std::string>{"herbs", "mushrooms", "sickness", "herb_woman", "foraging", "", ""});
+	CHECK(options[0].title == "Herbs");
+	CHECK(options[3].title == partyTables().quest("herb_woman")->title);
+	CHECK(options[4].title == learnTitle(partyTables(), "foraging"));
+	CHECK(options[5].title == "Trade");
+	CHECK(options.back().title == "Leave");
+	// Met in the street: no shop, no Trade.
+	CHECK(kinds(talkOptions(talker("zieda", false), p, partyTables())).back() == Kind::Leave);
+	CHECK_FALSE(std::ranges::contains(kinds(talkOptions(talker("zieda", false), p, partyTables())), Kind::Trade));
+}
+
+TEST_CASE("talk options: a tavern's Buy food tile; no talk file, nobody to talk to: Leave alone") {
+	const Party p = party(0);
+	const ShopRow* tavern = shopOf(partyTables(), "rimgaile");
+	REQUIRE(tavern != nullptr);
+	const std::vector<TalkOption> options = talkOptions(talker("rimgaile"), p, partyTables());
+	REQUIRE(options.size() >= 2);
+	CHECK(options[options.size() - 2] == TalkOption{Kind::Food, {}, foodTitle(*tavern, p)});
+	CHECK_FALSE(std::ranges::contains(kinds(options), Kind::Trade)); // she sells nothing but meals
+
+	const Talker silent{&npc("zieda"), nullptr, shopOf(partyTables(), "zieda")};
+	CHECK(talkOptions(silent, p, partyTables()) == std::vector<TalkOption>{{Kind::Leave, {}, "Leave"}});
+	CHECK(talkGreeting(silent, p, partyTables(), 0) == "...");
+}
+
+TEST_CASE("talk gates: no shared tongue, trade only and the refusal's words; a guild's door, Leave only") {
+	Party p = party(100);
+	NpcRow prince = npc("zieda");
+	prince.speaks = {"slavic"};
+	const Talker foreign{&prince, &shippedTalk().at("zieda"), shopOf(partyTables(), "zieda")};
+	CHECK(talkAccess(foreign, p) == TalkAccess::Foreign);
+	CHECK(tongueOf(TalkAccess::Foreign) == Tongue::Foreign);
+	CHECK(tongueOf(TalkAccess::Open) == Tongue::Shared);
+	CHECK(kinds(talkOptions(foreign, p, partyTables())) == std::vector<Kind>{Kind::Trade, Kind::Leave});
+	CHECK(talkGreeting(foreign, p, partyTables(), 0) == "You don't understand Slavic.");
+
+	const Talker keeper = talker("ugne");
+	CHECK(talkAccess(keeper, p) == TalkAccess::Barred);
+	CHECK(kinds(talkOptions(keeper, p, partyTables())) == std::vector<Kind>{Kind::Leave});
+	CHECK(talkGreeting(keeper, p, partyTables(), 0) == "Members only.");
+	REQUIRE(learn(partyTables(), p, 1, "guild_fire") == LearnCheck::Ok);
+	CHECK(talkAccess(keeper, p) == TalkAccess::Open);
+	CHECK(std::ranges::contains(kinds(talkOptions(keeper, p, partyTables())), Kind::Trade));
+	CHECK(talkAccess(talker("ugne", false), party(0)) == TalkAccess::Open); // the door is the shop's
+}
+
+TEST_CASE("talk greeting: the plain one, a teacher's offers under it") {
+	const Party p = party(0);
+	const std::string greeting = talkGreeting(talker("zieda"), p, partyTables(), 0);
+	CHECK(greeting == shippedTalk().at("zieda").greeting + "\n" + learnOffer(partyTables(), "foraging"));
+}
+
+TEST_CASE("act: a topic says its text, a quest goes a step on, Learn teaches, Trade, Buy food, Leave") {
+	Party p = party(1000);
+	const Talker zieda = talker("zieda");
+	const std::vector<TalkOption> options = talkOptions(zieda, p, partyTables());
+
+	const TalkAct topic = take(options[0], zieda, p);
+	CHECK(topic.then == TalkAct::Then::Show);
+	CHECK(topic.said == shippedTalk().at("zieda").topics[0].text);
+	CHECK(topic.message.empty());
+
+	const TalkAct quest = take(options[3], zieda, p);
+	CHECK(quest.then == TalkAct::Then::Show);
+	CHECK(quest.said == partyTables().quest("herb_woman")->offer);
+	CHECK(questStep(p, *partyTables().quest("herb_woman")) == QuestStep::Waiting);
+
+	const TalkAct learned = take(options[4], zieda, p, 2);
+	CHECK(learned.then == TalkAct::Then::Stay);
+	CHECK(knows(p.members[2], "foraging"));
+	CHECK(learned.message == learnText(partyTables(), p, 2, "foraging", LearnCheck::Ok));
+
+	CHECK(take(options[5], zieda, p).then == TalkAct::Then::Trade);
+	CHECK(take(options.back(), zieda, p).then == TalkAct::Then::Leave);
+
+	const Talker tavern = talker("rimgaile");
+	const int food = p.food;
+	const TalkAct meal = take(talkOptions(tavern, p, partyTables()).end()[-2], tavern, p);
+	CHECK(meal.then == TalkAct::Then::Stay);
+	CHECK(p.food > food);
+	CHECK(meal.message.starts_with("Bought "));
+}
+
+TEST_CASE("talk files: `needs` gates a topic or a greeting; its parse errors") {
+	std::vector<std::string> errors;
+	const Talk t = parsed(
+		"greeting\nHello.\n"
+		"greeting\nneeds quest:herb_woman\nBack again?\n"
+		"greeting\nneeds quest:herb_woman:done item:chanterelle\nThank you, and a mushroom!\n"
+		"topic a A\nneeds item:chanterelle\nA mushroom.\n"
+		"topic b B\nAlways.\n",
+		errors
+	);
+	CHECK(errors.empty());
+	CHECK(t.greeting == "Hello.");
+	REQUIRE(t.gated.size() == 2);
+	CHECK(t.gated[0].text == "Back again?");
+	REQUIRE(t.gated[1].needs.size() == 2);
+	CHECK(t.gated[1].needs[0].kind == TalkNeed::Kind::QuestDone);
+	CHECK(t.gated[1].needs[0].id == "herb_woman");
+	CHECK(t.gated[1].needs[1].kind == TalkNeed::Kind::Item);
+	CHECK(t.gated[1].needs[1].line == 7);
+	REQUIRE(t.topics.size() == 2);
+	CHECK(t.topics[0].needs.size() == 1);
+	CHECK(t.topics[0].text == "A mushroom.");
+	CHECK(t.topics[1].needs.empty());
+
+	parsed("greeting\nHi.\nneeds quest:a\n", errors); // after the text
+	CHECK(errors.size() == 1);
+	parsed("line\nneeds quest:a\nHi.\n", errors); // not on a pool's line
+	CHECK(errors.size() == 1);
+	parsed("needs quest:a\ngreeting\nHi.\n", errors); // before any block
+	CHECK(errors.size() == 1);
+	parsed("greeting\nneeds quest\nHi.\n", errors); // no id
+	CHECK(errors.size() == 1);
+	parsed("greeting\nneeds rep:5 item:\nHi.\n", errors); // not a gate; no id
+	CHECK(errors.size() == 2);
+	parsed("greeting\nneeds\nHi.\n", errors);
+	CHECK(errors.size() == 1);
+	parsed("greeting\nneeds quest:a\nHi.\n", errors); // gated greetings only: nothing to say otherwise
+	CHECK(errors.size() == 1);
+	parsed("greeting\nHi.\ngreeting\nHo.\n", errors); // two plain ones
+	CHECK(errors.size() == 1);
+}
+
+TEST_CASE("talk gates: quest given, quest done, item carried; the first gated greeting that holds") {
+	std::vector<std::string> errors;
+	const Talk t = parsed(
+		"greeting\nHello.\n"
+		"greeting\nneeds quest:herb_woman:done\nThank you.\n"
+		"greeting\nneeds quest:herb_woman\nBack again?\n"
+		"topic given Given\nneeds quest:herb_woman\nG.\n"
+		"topic done Done\nneeds quest:herb_woman:done\nD.\n"
+		"topic carried Carried\nneeds item:chanterelle\nC.\n",
+		errors
+	);
+	REQUIRE(errors.empty());
+	const Talker who{&npc("eitvilas"), &t, nullptr}; // the topics alone counted
+	Party p = party(0);
+	const auto shown = [&] {
+		std::vector<std::string> out;
+		for (const TalkOption& o : talkOptions(who, p, partyTables()))
+			if (o.kind == Kind::Topic)
+				out.push_back(o.id);
+		return out;
+	};
+	const auto greeting = [&] {
+		const std::string g = talkGreeting(who, p, partyTables(), 0);
+		return g.substr(0, g.find('\n'));
+	};
+	CHECK(shown().empty());
+	CHECK(greeting() == "Hello.");
+
+	p.quests["herb_woman"].given = true;
+	CHECK(holds(TalkNeed{TalkNeed::Kind::Quest, "herb_woman", 0}, p));
+	CHECK_FALSE(holds(TalkNeed{TalkNeed::Kind::QuestDone, "herb_woman", 0}, p));
+	CHECK(shown() == std::vector<std::string>{"given"});
+	CHECK(greeting() == "Back again?");
+
+	p.quests["herb_woman"].done = true;
+	CHECK(shown() == std::vector<std::string>{"given", "done"});
+	CHECK(greeting() == "Thank you."); // the first that holds
+
+	REQUIRE(p.members[0].inventory.place(Item{"chanterelle"}, 0, 0, {}));
+	CHECK(holds(TalkNeed{TalkNeed::Kind::Item, "chanterelle", 0}, p));
+	CHECK(shown() == std::vector<std::string>{"given", "done", "carried"});
+	CHECK_FALSE(holds(TalkNeed{TalkNeed::Kind::Quest, "granary_rats", 0}, p));
+	CHECK(holds(std::vector<TalkNeed>{}, p));
+}
+
+TEST_CASE("talk gates: every gate names a quest or an item; the shipped talk passes") {
+	std::vector<std::string> errors;
+	const std::map<std::string, Talk> all = {
+		{"ona", parsed("greeting\nHi.\ntopic a A\nneeds quest:nowhere item:dagger\nA.\n", errors)},
+		{"jonas", parsed("greeting\nHi.\ngreeting\nneeds item:nothing\nHo.\n", errors)},
+	};
+	std::vector<std::string> found;
+	checkTalkNeeds(partyTables(), tables(), all, "talk", found);
+	REQUIRE(found.size() == 2);
+	CHECK(found[0] == "talk/jonas.txt:4: needs: no item 'nothing' in items/");
+	CHECK(found[1] == "talk/ona.txt:4: needs: no quest 'nowhere' in quests.tsv");
+
+	std::vector<std::string> shipped;
+	checkTalkNeeds(partyTables(), tables(), shippedTalk(), TALK_DIR, shipped);
+	CHECK(shipped.empty());
+}

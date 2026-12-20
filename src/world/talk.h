@@ -3,6 +3,7 @@
 
 #include "map_lines.h"
 #include "tables.h"
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
@@ -18,14 +19,33 @@
 //   topic ID TITLE...      a topic: its tile's title, then its text
 //   teaches ID             alone on its line, no text: they teach knowledge ID for gold (plan knowledge; its row in
 //                          knowledge.tsv, checked by checkTeachers in src/rules/knowledge.h)
+//   needs GATE...          right under a greeting or a topic line, before its text (plan talk-options): it shows
+//                          only while every gate holds; `quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a
+//                          member carries it). Evaluated and checked in src/rules/talk_options.h.
 //
-// A person needs a greeting or a line. GL-free; tests/unit/talk_test.cpp.
+// A person needs a greeting without gates or a line; gated greetings come before it, the first that holds wins.
+// GL-free; tests/unit/talk_test.cpp.
 
 constexpr const char* TALK_DIR = CONTENT_DIR "talk";
+
+// A gate on a topic or a greeting (plan talk-options): what the party must have for it to show.
+struct TalkNeed {
+	enum class Kind : std::uint8_t { Quest, QuestDone, Item };
+	Kind kind = Kind::Quest;
+	std::string id; // a quests.tsv or an items/ id
+	int line = 0;
+};
 
 struct Topic {
 	std::string id, title, text;
 	int line = 0;
+	std::vector<TalkNeed> needs; // none: always shown
+};
+
+// A greeting with gates: said instead of the plain one while they hold.
+struct GatedGreeting {
+	std::string text;
+	std::vector<TalkNeed> needs;
 };
 
 struct Teaching {
@@ -35,17 +55,19 @@ struct Teaching {
 
 struct Talk {
 	std::string greeting;
+	std::vector<GatedGreeting> gated; // the file's order: the first whose gates hold is the greeting
 	std::vector<std::string> lines; // the pool
 	std::vector<Topic> topics;
 	std::vector<Teaching> teaches; // plan knowledge
 
-	// The greeting; from the pool the one `pick` chooses (any number, taken modulo).
+	// The greeting without gates; from the pool the one `pick` chooses (any number, taken modulo).
 	[[nodiscard]] std::string greet(unsigned pick) const;
 	[[nodiscard]] const Topic* topic(std::string_view id) const;
 };
 
 // One file's text; its errors (a block without text, a topic again or without a title, text before any keyword, no
-// greeting and no line, a `teaches` without an id or again) into `errors`.
+// greeting and no line, a `teaches` without an id or again, a `needs` not right under a greeting or a topic or with a
+// bad gate) into `errors`.
 Talk parseTalk(std::string_view text, MapErrors& errors);
 
 // The talk of every person in the tables, by talk id, from `dir` (TALK_DIR): a missing file is an error on the

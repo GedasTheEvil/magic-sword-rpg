@@ -1,6 +1,6 @@
 # The duke's errand: letters and gifts to three lords, the land grant as the reward
 
-Status: draft 2026-12-19, size L, needs first: [invitation-letter](solved/invitation-letter.feature.md), [kernave-city](kernave-city.feature.draft.opus.md), [pagan-town](pagan-town.feature.draft.opus.md), [order-town](order-town.feature.draft.opus.md), [slavic-town](slavic-town.feature.draft.opus.md), [languages](solved/languages.feature.md). Needs first: [talk-options](talk-options.tooling.draft.opus.md).
+Status: draft 2026-12-19, size L, needs first: [invitation-letter](solved/invitation-letter.feature.md), [kernave-city](kernave-city.feature.draft.opus.md), [pagan-town](pagan-town.feature.draft.opus.md), [order-town](order-town.feature.draft.opus.md), [slavic-town](slavic-town.feature.draft.opus.md), [languages](solved/languages.feature.md). Needs first: [talk-options](solved/talk-options.tooling.md).
 
 ## Idea
 

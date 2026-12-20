@@ -1,0 +1,88 @@
+#ifndef TALK_OPTIONS_H
+#define TALK_OPTIONS_H
+
+#include "character.h"
+#include "inventory.h"
+#include "party_tables.h"
+#include "shops.h"
+#include "../world/tables.h"
+#include "../world/talk.h"
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+
+// A person's talk as a rules model (plan talk-options): their greeting, the tiles under it (topics, quests, Learn
+// tiles, Trade, Buy food, Leave) and what taking one does. The view (src/game/link_screens.h) draws the list and
+// passes the picked option on. The gates: the tongue (plan languages), a guild's door (plan magic-guilds) and the talk
+// files' `needs` lines (talk.h). GL-free; tests/unit/talk_options_test.cpp.
+
+// Who is talked to: their row, their talk (null: no file) and their shop (null: none, or met in the street).
+struct Talker {
+	const NpcRow* person = nullptr;
+	const Talk* talk = nullptr;
+	const ShopRow* shop = nullptr;
+};
+
+// How far the party gets with them: Foreign, no shared tongue (understands, knowledge.h): no topics, quests or
+// teaching, trade still at Tongue::Foreign; Barred, a guild's keeper to a party without one of its members (admits,
+// shops.h): "Members only.", Leave only. Foreign comes first.
+enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
+[[nodiscard]] TalkAccess talkAccess(const Talker& talker, const Party& party);
+// The deal's tongue: Foreign when the party does not speak the keeper's.
+[[nodiscard]] Tongue tongueOf(TalkAccess access);
+
+// Whether a gate holds: quest:ID given (done or not), quest:ID:done rewarded, item:ID carried by a member (carries).
+[[nodiscard]] bool holds(const TalkNeed& need, const Party& party);
+[[nodiscard]] bool holds(const std::vector<TalkNeed>& needs, const Party& party);
+
+// What they say when picked: Foreign, notUnderstood's line; Barred, "Members only."; else the first gated greeting
+// that holds, or the plain one (the pool's line `pick` chooses), "..." without a talk file, and under it a teacher's
+// offers (learnOffer, a line each).
+[[nodiscard]] std::string
+talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick);
+
+// A tile under the greeting; `id` the topic's, the quest's or the knowledge's (empty for the others).
+struct TalkOption {
+	enum class Kind : std::uint8_t { Topic, Quest, Learn, Trade, Food, Leave };
+	Kind kind = Kind::Leave;
+	std::string id;
+	std::string title;
+	bool operator==(const TalkOption&) const = default;
+};
+// The tiles, in order: the topics whose gates hold, the quests they give, the Learn tiles (all three only Open), Trade
+// (a shop that sells, buys or identifies), Buy food (a shop with a meal price), Leave last. Barred, or no talk file:
+// Leave alone.
+[[nodiscard]] std::vector<TalkOption> talkOptions(const Talker& talker, const Party& party, const PartyTables& tables);
+
+// What taking a tile did, for the view: Show (a topic, a quest's step) shows `said` with the tile picked; Trade opens
+// the shop's page; Leave closes; Stay keeps what is shown. `message` for the message line (empty: none).
+struct TalkAct {
+	enum class Then : std::uint8_t { Stay, Show, Trade, Leave };
+	Then then = Then::Stay;
+	std::string said;
+	std::string message;
+};
+// Takes it: a topic says its text, a quest goes a step on (talkQuest, quests.h; `cells` the reward item's cells,
+// `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h), Buy food buys a meal each.
+TalkAct
+act(const TalkOption& option,
+	const Talker& talker,
+	Party& party,
+	const Tables& tables,
+	const PartyTables& partyTables,
+	int selected,
+	const std::function<ItemCells(const ItemRow&)>& cells);
+
+// Every `needs` gate names a quest in quests.tsv or an item in items/: errors as `<talkDir>/vaidotas.txt:12: needs:
+// ...`.
+void checkTalkNeeds(
+	const PartyTables& partyTables,
+	const Tables& tables,
+	const std::map<std::string, Talk>& talk,
+	const std::string& talkDir,
+	std::vector<std::string>& errors
+);
+
+#endif

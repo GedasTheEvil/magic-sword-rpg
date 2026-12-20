@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <fstream>
+#include <optional>
 #include <set>
 #include <sstream>
 
@@ -24,7 +25,30 @@ struct Block {
 	int line = 0;
 	std::string text;
 	bool paragraph = false; // an empty line came after some text
+	std::vector<TalkNeed> needs; // plan talk-options
 };
+
+// One gate of a `needs` line: `quest:ID`, `quest:ID:done`, `item:ID`; none: not one of them.
+std::optional<TalkNeed> parseNeed(std::string_view word, int line) {
+	const size_t colon = word.find(':');
+	if (colon == std::string_view::npos)
+		return std::nullopt;
+	const std::string_view kind = word.substr(0, colon);
+	std::string_view id = word.substr(colon + 1);
+	TalkNeed need{TalkNeed::Kind::Item, {}, line};
+	if (kind == "quest") {
+		need.kind = TalkNeed::Kind::Quest;
+		if (id.ends_with(":done")) {
+			need.kind = TalkNeed::Kind::QuestDone;
+			id.remove_suffix(std::string_view(":done").size());
+		}
+	} else if (kind != "item")
+		return std::nullopt;
+	if (!isId(id))
+		return std::nullopt;
+	need.id = id;
+	return need;
+}
 
 void add(Block& b, std::string_view words) {
 	if (!b.text.empty())
@@ -48,6 +72,10 @@ class Reader {
 		const std::string_view word = s.substr(0, s.find_first_of(" \t"));
 		if (word == "teaches") {
 			teaches(number, trimmed(s.substr(word.size())));
+			return;
+		}
+		if (word == "needs") {
+			needs(number, trimmed(s.substr(word.size())));
 			return;
 		}
 		if (word == "greeting" || word == "line" || word == "topic") {
@@ -74,6 +102,26 @@ class Reader {
 	Topic topic;
 	std::set<std::string, std::less<>> topicIds;
 	bool greeting = false;
+
+	// Gates on the block just opened (plan talk-options): a greeting or a topic, before its text.
+	void needs(int number, std::string_view gates) {
+		const bool gated = block.kind == Block::Kind::Greeting || block.kind == Block::Kind::Topic;
+		if (!gated || !block.text.empty()) {
+			errors.add(number, "'needs' right under a 'greeting' or a 'topic' line, before its text");
+			return;
+		}
+		if (gates.empty())
+			errors.add(number, "'needs GATE...': quest:ID, quest:ID:done or item:ID");
+		while (!gates.empty()) {
+			const size_t space = gates.find_first_of(" \t");
+			const std::string_view word = gates.substr(0, space);
+			gates = trimmed(space == std::string_view::npos ? std::string_view{} : gates.substr(space));
+			if (const std::optional<TalkNeed> need = parseNeed(word, number))
+				block.needs.push_back(*need);
+			else
+				errors.add(number, "needs '" + std::string(word) + "': quest:ID, quest:ID:done or item:ID");
+		}
+	}
 
 	// A line of its own: the block before it ends, no text comes under it.
 	void teaches(int number, std::string_view id) {
@@ -114,10 +162,6 @@ class Reader {
 			errors.add(number, "'" + std::string(word) + "' alone on its line, its text under it");
 			return;
 		}
-		if (word == "greeting" && greeting) {
-			errors.add(number, "a second 'greeting'");
-			return;
-		}
 		block.kind = word == "greeting" ? Block::Kind::Greeting : Block::Kind::Line;
 	}
 
@@ -130,14 +174,21 @@ class Reader {
 		}
 		switch (block.kind) {
 		case Block::Kind::Greeting:
-			talk.greeting = block.text;
-			greeting = true;
+			if (!block.needs.empty())
+				talk.gated.push_back({block.text, block.needs});
+			else if (greeting)
+				errors.add(block.line, "a second 'greeting'");
+			else {
+				talk.greeting = block.text;
+				greeting = true;
+			}
 			break;
 		case Block::Kind::Line:
 			talk.lines.push_back(block.text);
 			break;
 		case Block::Kind::Topic:
 			topic.text = block.text;
+			topic.needs = block.needs;
 			talk.topics.push_back(topic);
 			break;
 		case Block::Kind::None:

@@ -676,7 +676,9 @@ Vaidotas, the herb woman Å½ieda, the smith Tautvydas, the tavern keeper RimgailÄ
 nobody inside: the granary) and `npcs.tsv` (id, name, role, the right-click's info, portrait, building or none, talk,
 and a walker's model, texture, height, facing and pace). What a person says: `content/talk/<talk>.txt`, plain lines:
 `greeting`, `line` (a pool, one at random: the nameless villagers share one file) and `topic ID TITLE`, each followed
-by its text; quests and shops will add topics there.
+by its text; quests and shops will add topics there. A `needs` line right under a greeting or a topic gates it (plan
+talk-options): `needs quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a member carries it); a gated greeting
+replaces the plain one while it holds (the first that holds).
 
 **The building screen** (full screen, MM's): the building's name; its people's portraits two to a row on the left,
 their names under them; the text field right, the option tiles under it. One person inside greets the party at once;

@@ -464,6 +464,7 @@ int main(int argc, char* argv[]) {
 	const std::map<std::string, Talk> talk = loadTalk(TALK_DIR, tables, TABLES_DIR, errors); // plan village-npcs
 	if (partyTables) {
 		checkTeachers(*partyTables, talk, TALK_DIR, errors); // plan knowledge
+		checkTalkNeeds(*partyTables, tables, talk, TALK_DIR, errors); // plan talk-options
 		checkQuests(*partyTables, tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
 		checkShops(*partyTables, tables, TABLES_DIR, errors); // plan village-shops
 		checkTongues(*partyTables, tables, TABLES_DIR, errors); // plan languages
