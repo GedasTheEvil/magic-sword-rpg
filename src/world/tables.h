@@ -377,6 +377,35 @@ struct MonthRow {
 
 // --- Spells (plan magic-normal-spells, design.md Magic) ---
 
+// A character's conditions (design.md Party; conditions.tsv, party_tables.h): here for a cure spell's `condition`.
+enum class Condition : std::uint8_t {
+	Good,
+	Weak,
+	Afraid,
+	Poisoned,
+	Diseased,
+	Cursed,
+	Insane,
+	Paralysed,
+	Unconscious,
+	Dead,
+	Stoned
+};
+constexpr std::array<const char*, 11> CONDITION_NAMES = {
+	"good",
+	"weak",
+	"afraid",
+	"poisoned",
+	"diseased",
+	"cursed",
+	"insane",
+	"paralysed",
+	"unconscious",
+	"dead",
+	"stoned"
+};
+constexpr int CONDITIONS = static_cast<int>(CONDITION_NAMES.size());
+
 // Whom a spell is cast on: one monster (aimed as an attack), the whole party, one character (a portrait's click), or
 // none (it works round the party: Sparks, Tremor, Turn Undead).
 enum class SpellTarget : std::uint8_t { Monster, Party, Character, None };
@@ -395,12 +424,13 @@ enum class SpellEffect : std::uint8_t {
 	SeeLife, // a monster's health (and from expert its states) on its info screen
 	Bless, // attack up: amount
 	TurnUndead, // the undead in sight flee; amount the damage (master up)
-	CureFear, // cures afraid; with a length it guards against fear
+	// cures its `condition` set in at most size minutes per level ago (no size: any age); with a length it guards
+	// against it so long (plan fight-damage-paths: one effect, Steady Mind and Cure Weakness rows)
+	Cure,
 	MaxMana, // maximum mana up (Strong Mind): amount
-	Heal, // health back: amount (its percent of the maximum too)
-	CureWeak // cures weak set in less than size minutes per level ago (no size: always)
+	Heal // health back: amount (its percent of the maximum too)
 };
-constexpr std::array<const char*, 16> SPELL_EFFECT_NAMES = {
+constexpr std::array<const char*, 15> SPELL_EFFECT_NAMES = {
 	"light",
 	"resist",
 	"bolt",
@@ -413,10 +443,9 @@ constexpr std::array<const char*, 16> SPELL_EFFECT_NAMES = {
 	"see_life",
 	"bless",
 	"turn_undead",
-	"cure_fear",
+	"cure",
 	"max_mana",
-	"heal",
-	"cure_weak"
+	"heal"
 };
 // A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
 // target's maximum health. `set` false: the spell has none at that rank.
@@ -442,6 +471,7 @@ struct SpellRow {
 	SpellTarget target = SpellTarget::None;
 	std::optional<Rank> partyFrom; // a character spell that takes the whole party from this rank up
 	SpellEffect effect = SpellEffect::Light;
+	Condition condition = Condition::Good; // a Cure's: the condition it cures
 	std::array<SpellAmount, RANKS> amount{}; // by the caster's rank
 	std::array<std::optional<float>, RANKS> size{}; // radius, balls, minutes: by effect
 	std::array<SpellLength, RANKS> length{};

@@ -21,6 +21,7 @@ constexpr TsvColumn SPELL_COLUMNS[] = {
 	{"target", true},
 	{"party_from"},
 	{"effect", true},
+	{"condition"},
 	{"amount"},
 	{"size"},
 	{"length"},
@@ -149,6 +150,14 @@ std::vector<SpellRow> parseSpells(std::string_view text, MapErrors& errors) {
 				r.error("party_from", "only for a character spell");
 		}
 		s.effect = static_cast<SpellEffect>(r.choice("effect", SPELL_EFFECT_NAMES, 0));
+		// plan fight-damage-paths: a cure names the condition it cures; nothing else has one
+		const int condition = r.choice("condition", CONDITION_NAMES, -1);
+		if (s.effect == SpellEffect::Cure && condition <= 0)
+			r.error("condition", "a cure needs the condition it cures (not good)");
+		else if (s.effect != SpellEffect::Cure && condition >= 0)
+			r.error("condition", "only for a cure");
+		else if (condition > 0)
+			s.condition = static_cast<Condition>(condition);
 		if (r.has("amount")) {
 			const std::vector<std::string> words = rankWords(r.cell("amount"));
 			if (words.empty())

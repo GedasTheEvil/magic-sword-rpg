@@ -227,7 +227,7 @@ both for the Herbalist, none for the Fighter).
 insane, paralysed, unconscious (health at 0 or below), dead (health at minus endurance or below), stoned. Their
 effects and cures come with the plans that cause them. **Resistances**, six for a character: fire, air, water, earth,
 poison, body (a class base, gear and spells add); mind, spirit, light and dark have none (the Light path's flat
-percentages: plan light-path-resistances). Monsters keep one per damage type, in percent ([Combat](#combat)). **Age**: a starting age per character, shown
+percentages: plan light-path-resistances). Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (the bites) none. Provisional: no monster deals another type yet, and [monster-spells](plan/monster-spells.feature.draft.opus.md) settles the rule (MM's roll or this percent). **Age**: a starting age per character, shown
 only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour
 and resistances (plan character-stats-page); attack and damage follow MM7's formulas until the combat plan.
 

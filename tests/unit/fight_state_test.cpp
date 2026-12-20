@@ -205,6 +205,66 @@ TEST_CASE("monster-resistances: a monster half resistant to physical damage, the
 	CHECK(f.fight.monsters()[0].health < 1000);
 }
 
+// --- The damage path to a character (plan fight-damage-paths) ---
+
+TEST_CASE("fight-damage-paths: a bite is physical: the rolled damage in full, whatever the character's resistances") {
+	Field f;
+	f.tables.monsters[0].damage = {0, 0, 3}; // always 3
+	f.tables.monsters[0].attack = 1000; // hits as often as it can
+	f.enter("field");
+	for (Character& c : f.party.members)
+		c.resist.fill(200);
+	int before = 0;
+	for (const Character& c : f.party.members)
+		before += c.health;
+	int bites = 0;
+	for (int i = 0; i < 20; i++) {
+		f.fight.strike(f.who(), 0);
+		for (const FightEvent& e : f.fight.takeEvents())
+			if (e.kind == FightEvent::Kind::Message && e.text.find(" bites ") != std::string::npos) {
+				CHECK(e.text.ends_with(" for 3"));
+				bites++;
+			}
+	}
+	int after = 0;
+	for (const Character& c : f.party.members)
+		after += c.health;
+	CHECK(bites > 0);
+	CHECK(before - after == 3 * bites);
+}
+
+TEST_CASE("fight-damage-paths: a monster's missile lands on its character, cut by the resistance to its type") {
+	Field f;
+	f.enter("field");
+	Character& darius = f.party.members[0];
+	darius.resist = {};
+	darius.resist[static_cast<size_t>(Resistance::Fire)] = 50;
+	const int health = darius.health;
+	FightState::Missile m;
+	m.x = 64.f;
+	m.y = 1.f;
+	m.z = 62.5f;
+	m.dz = 1.f;
+	m.left = 1.5f;
+	m.from = {FightState::Caster::Kind::Monster, 0};
+	m.target = 0;
+	m.damage = 9;
+	m.type = DamageType::Fire;
+	m.hits = true;
+	f.fight.launch(m);
+	f.fight.flyMissiles(f.who(), 1.f);
+	CHECK(f.fight.missiles().empty());
+	CHECK(darius.health == health - 4); // 9, half resisted, rounded down
+	CHECK(says(f.fight.takeEvents(), "Rat hits Darius for 4"));
+	CHECK(f.fight.monsters()[0].health == f.tables.monsters[0].hp); // the rat is not hurt by its own
+
+	m.hits = false; // a miss: nothing taken
+	f.fight.launch(m);
+	f.fight.flyMissiles(f.who(), 1.f);
+	CHECK(darius.health == health - 4);
+	CHECK(says(f.fight.takeEvents(), "Rat misses Darius"));
+}
+
 // --- Magic (plan magic-normal-spells) ---
 
 namespace {

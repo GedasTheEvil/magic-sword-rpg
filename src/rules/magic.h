@@ -16,8 +16,6 @@
 // party alone (buffs, heals, cures). The spells that touch monsters (bolts, Sparks, Tremor, Turn Undead) are
 // FightState's (fight_state.h), on these numbers. tests/unit/magic_test.cpp.
 
-// The damage a school's spells do (a monster resists it: monster-resistances).
-[[nodiscard]] DamageType schoolDamage(Skill school);
 // A school's colour: its missiles' glow and light (as its icons', tools/textures/spells.py).
 [[nodiscard]] Rgb spellColour(Skill school);
 // The caster's skill in a spell's school (level 0: not known).

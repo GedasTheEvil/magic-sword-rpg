@@ -1,6 +1,6 @@
 # Monster ranged attacks and spells, against the party's resistances
 
-Status: draft 2026-12-15, size M, needs [fight-damage-paths](fight-damage-paths.tooling.draft.opus.md) first. On hold: unrefined: only a note from the magic talk, to refine with the user.
+Status: draft 2026-12-15, size M, needs [fight-damage-paths](solved/fight-damage-paths.tooling.md) first. On hold: unrefined: only a note from the magic talk, to refine with the user.
 
 ## Idea
 

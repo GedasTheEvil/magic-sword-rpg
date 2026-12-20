@@ -230,9 +230,11 @@ def school_sign(d, school, x0, y0, size, colour, width, hole=INK):
 
 
 def effect_of(spell):
-    """The effect's sign to draw: the bolt of Mind Blast is a burst."""
+    """The effect's sign to draw: the bolt of Mind Blast is a burst; a cure's by its condition (fear, weak)."""
     if spell["effect"] == "bolt" and spell["school"] == "mind":
         return "burst"
+    if spell["effect"] == "cure":
+        return "cure_" + {"afraid": "fear"}.get(spell.get("condition", ""), spell.get("condition", ""))
     return spell["effect"]
 
 

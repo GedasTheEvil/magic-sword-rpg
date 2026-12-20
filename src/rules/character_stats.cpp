@@ -1,5 +1,6 @@
 #include "character_stats.h"
 
+#include "damage.h"
 #include "item.h"
 #include <algorithm>
 #include <array>
@@ -73,13 +74,8 @@ int currentAttribute(const Tables& tables, const Character& c, Attribute a) {
 }
 
 int currentResistance(const Tables& tables, const Character& c, Resistance r) {
-	// Fire and Water Resistance (plan magic-normal-spells): the school's spell adds to its resistance.
-	const Skill school = r == Resistance::Fire	  ? Skill::Fire
-						 : r == Resistance::Air	  ? Skill::Air
-						 : r == Resistance::Water ? Skill::Water
-						 : r == Resistance::Earth ? Skill::Earth
-						 : r == Resistance::Body  ? Skill::Body
-												  : Skill::None;
+	// The school's Resist spell (Fire and Water Resistance, plan magic-normal-spells) adds to its resistance.
+	const Skill school = resistanceSchool(r);
 	return c.resist[static_cast<size_t>(r)] + gearBonus(tables, c, resistanceEffect(r)) +
 		   (school != Skill::None ? buffAmount(c, SpellEffect::Resist, school) : 0);
 }

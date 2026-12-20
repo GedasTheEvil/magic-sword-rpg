@@ -109,8 +109,10 @@ std::vector<std::string> expireBuffs(Party& party, double now) {
 }
 
 bool setCondition(Character& c, Condition condition, double now) {
-	if (condition == Condition::Afraid && std::ranges::contains(c.buffs, SpellEffect::CureFear, &Buff::effect))
-		return false; // Steady Mind's guard (master up)
+	if (std::ranges::any_of(c.buffs, [&](const Buff& b) {
+			return b.effect == SpellEffect::Cure && b.condition == condition;
+		}))
+		return false; // a cure's guard (Steady Mind's from master)
 	c.conditions.set(static_cast<size_t>(condition));
 	c.conditionSince[static_cast<size_t>(condition)] = now;
 	return true;

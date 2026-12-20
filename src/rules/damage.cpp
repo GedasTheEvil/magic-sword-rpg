@@ -1,0 +1,26 @@
+#include "damage.h"
+#include "character_stats.h"
+#include "combat.h"
+
+namespace {
+
+constexpr bool rowsInOrder() {
+	for (size_t i = 0; i < DAMAGE_KINDS.size(); i++)
+		if (static_cast<size_t>(DAMAGE_KINDS[i].type) != i)
+			return false;
+	return true;
+}
+static_assert(rowsInOrder(), "DAMAGE_KINDS follows DamageType's order");
+
+} // namespace
+
+int characterResistance(const Tables& tables, const Character& c, DamageType type) {
+	const std::optional<Resistance> r = DAMAGE_KINDS[static_cast<size_t>(type)].resistance;
+	return r ? currentResistance(tables, c, *r) : 0;
+}
+
+int damageCharacter(const Tables& tables, Character& c, DamageType type, int amount) {
+	const int taken = resistedDamage(amount, characterResistance(tables, c, type));
+	loseHealth(c, taken);
+	return taken;
+}

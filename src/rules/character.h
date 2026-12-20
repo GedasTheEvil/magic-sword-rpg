@@ -39,6 +39,7 @@ struct Buff {
 	Rank rank = Rank::Normal; // the caster's rank: Far Sight and See Life show more by it, Light shines wider
 	int amount = 0; // what it adds (armour class, attack, maximum health or mana, resistance); Light: its radius
 	double until = 0.0; // game minutes (GameTime::minutes): it ends then
+	Condition condition = Condition::Good; // a Cure's guard: the condition it keeps off (plan fight-damage-paths)
 };
 
 struct Character {

@@ -56,34 +56,6 @@ constexpr int HOMELANDS = static_cast<int>(HOMELAND_NAMES.size());
 // Its name as shown ("Baltic").
 [[nodiscard]] const char* homelandName(Homeland homeland);
 
-enum class Condition : std::uint8_t {
-	Good,
-	Weak,
-	Afraid,
-	Poisoned,
-	Diseased,
-	Cursed,
-	Insane,
-	Paralysed,
-	Unconscious,
-	Dead,
-	Stoned
-};
-constexpr std::array<const char*, 11> CONDITION_NAMES = {
-	"good",
-	"weak",
-	"afraid",
-	"poisoned",
-	"diseased",
-	"cursed",
-	"insane",
-	"paralysed",
-	"unconscious",
-	"dead",
-	"stoned"
-};
-constexpr int CONDITIONS = static_cast<int>(CONDITION_NAMES.size());
-
 constexpr int PROMOTION_TIERS = 3;
 // 0 to 7 the variety faces (4 men, 4 women), 8 to 15 the Baltic ones (plan baltic-faces); any member any one; the
 // portrait sets the sex (portraits.tsv)

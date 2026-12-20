@@ -36,31 +36,6 @@ std::vector<int> reached(const SpellRow& spell, Rank rank, int target) {
 
 } // namespace
 
-DamageType schoolDamage(Skill school) {
-	switch (school) {
-	case Skill::Fire:
-		return DamageType::Fire;
-	case Skill::Air:
-		return DamageType::Air;
-	case Skill::Water:
-		return DamageType::Water;
-	case Skill::Earth:
-		return DamageType::Earth;
-	case Skill::Spirit:
-		return DamageType::Spirit;
-	case Skill::Mind:
-		return DamageType::Mind;
-	case Skill::Body:
-		return DamageType::Body;
-	case Skill::Light:
-		return DamageType::Light;
-	case Skill::Dark:
-		return DamageType::Dark;
-	default:
-		return DamageType::Physical;
-	}
-}
-
 Rgb spellColour(Skill school) {
 	switch (school) {
 	case Skill::Fire:
@@ -227,6 +202,108 @@ float spellRecovery(const Tables& tables, const PartyTables& partyTables, const 
 	return base * std::max(CombatTuning::MIN_RECOVERY, 1.f - CombatTuning::SPEED_POINT * static_cast<float>(speed));
 }
 
+namespace {
+
+// A cast on the party as its effect's function sees it: the caster and its skill, whom it reaches, how long it lasts.
+struct PartySpell {
+	Party& party;
+	const Character& caster;
+	const SpellRow& spell;
+	SkillLevel known;
+	std::vector<int> whom; // the characters it reaches (reached)
+	std::string on; // "the party", "no one" or the one target's name
+	double now = 0.0, until = 0.0;
+	Rng& rng;
+
+	[[nodiscard]] Buff buff(int amount) const {
+		return Buff{spell.id, spell.effect, spell.school, known.rank, amount, until, spell.condition};
+	}
+	[[nodiscard]] Character& member(int i) const { return party.members[static_cast<size_t>(i)]; }
+	[[nodiscard]] std::string lasting() const { return lengthText(until - now); }
+};
+
+// Torchlight: a light round the party, its size the radius.
+PartyCast castLight(const PartySpell& s) {
+	addBuff(s.party.buffs, s.buff(static_cast<int>(s.spell.size[rankIndex(s.known.rank)].value_or(6.f))));
+	return {true, std::format("{} casts {}: a light round the party", s.caster.name, s.spell.name)};
+}
+
+// Far Sight, Feather Fall, See Life: a buff on the party, no number.
+PartyCast castPartyBuff(const PartySpell& s) {
+	addBuff(s.party.buffs, s.buff(0));
+	return {true, std::format("{} casts {} on the party, for {}", s.caster.name, s.spell.name, s.lasting())};
+}
+
+// Resist, Life Water, Stone Skin, Bless, Strong Mind: the amount on each one reached.
+PartyCast castCharacterBuff(const PartySpell& s) {
+	const int amount = rollAmount(s.spell, s.known, 0, s.rng);
+	for (const int i : s.whom)
+		addBuff(s.member(i).buffs, s.buff(amount));
+	return {
+		!s.whom.empty(),
+		std::format("{} casts {} on {}: +{} for {}", s.caster.name, s.spell.name, s.on, amount, s.lasting())
+	};
+}
+
+// Health back, never past the maximum; not on the dead or stoned.
+PartyCast castHeal(const PartySpell& s) {
+	std::string healed;
+	for (const int i : s.whom) {
+		Character& t = s.member(i);
+		if (t.conditions.test(static_cast<size_t>(Condition::Dead)) ||
+			t.conditions.test(static_cast<size_t>(Condition::Stoned)))
+			return {false, std::format("{}: {} is beyond a heal", s.spell.name, t.name)};
+		const int amount = rollAmount(s.spell, s.known, t.healthMax, s.rng);
+		const int before = t.health;
+		t.health = std::min(t.healthMax, t.health + amount);
+		updateHealthConditions(t);
+		healed = std::format("{} heals {} for {}", s.caster.name, t.name, t.health - before);
+	}
+	return {!s.whom.empty(), healed};
+}
+
+// The spell's condition off each one reached who has it, set in at most size minutes per level ago (no size: any
+// age); with a length a guard against it on each (plan fight-damage-paths: Steady Mind, Cure Weakness).
+PartyCast castCure(const PartySpell& s) {
+	if (s.whom.empty())
+		return {false, std::format("{}: no one to cure", s.spell.name)};
+	const auto condition = static_cast<size_t>(s.spell.condition);
+	const char* name = CONDITION_NAMES[condition];
+	const std::optional<float> limit = s.spell.size[rankIndex(s.known.rank)]; // minutes a level; none: any age
+	const double oldest = limit ? static_cast<double>(*limit) * s.known.level : 0.0;
+	int cured = 0;
+	const Character* tooOld = nullptr;
+	for (const int i : s.whom) {
+		Character& t = s.member(i);
+		if (!t.conditions.test(condition))
+			continue;
+		if (limit && s.now - t.conditionSince[condition] > oldest) {
+			tooOld = tooOld != nullptr ? tooOld : &t;
+			continue;
+		}
+		t.conditions.reset(condition);
+		cured++;
+	}
+	if (s.until > s.now) {
+		for (const int i : s.whom)
+			addBuff(s.member(i).buffs, s.buff(0));
+		return {
+			true,
+			std::format("{} casts {} on {}: not {} for {}", s.caster.name, s.spell.name, s.on, name, s.lasting())
+		};
+	}
+	if (cured > 0)
+		return {true, std::format("{} casts {}: {} is no longer {}", s.caster.name, s.spell.name, s.on, name)};
+	if (tooOld != nullptr)
+		return {
+			false,
+			std::format("{}: {} was {} too long ago (at most {})", s.spell.name, tooOld->name, name, lengthText(oldest))
+		};
+	return {false, std::format("{} casts {}: {} is not {}", s.caster.name, s.spell.name, s.on, name)};
+}
+
+} // namespace
+
 PartyCast castOnParty(
 	const Tables& /*tables*/,
 	const PartyTables& /*partyTables*/,
@@ -237,98 +314,36 @@ PartyCast castOnParty(
 	double now,
 	Rng& rng
 ) {
-	Character& c = party.members[static_cast<size_t>(caster)];
+	const Character& c = party.members[static_cast<size_t>(caster)];
 	const SkillLevel known = schoolSkill(c, spell.school);
-	const auto rank = known.rank;
-	const double until = now + lengthMinutes(spell, known);
-	const std::vector<int> whom = reached(spell, rank, target);
-	const std::string on = wholeParty(spell, rank) ? "the party"
-						   : whom.empty()		   ? "no one"
+	std::vector<int> whom = reached(spell, known.rank, target);
+	std::string on = wholeParty(spell, known.rank) ? "the party"
+					 : whom.empty()				   ? "no one"
 												   : party.members[static_cast<size_t>(whom[0])].name;
-	const auto buff = [&](int amount) { return Buff{spell.id, spell.effect, spell.school, rank, amount, until}; };
+	const PartySpell
+		s{party, c, spell, known, std::move(whom), std::move(on), now, now + lengthMinutes(spell, known), rng};
 	switch (spell.effect) {
 	case SpellEffect::Light:
-		addBuff(party.buffs, buff(static_cast<int>(spell.size[rankIndex(rank)].value_or(6.f))));
-		return {true, std::format("{} casts {}: a light round the party", c.name, spell.name)};
+		return castLight(s);
 	case SpellEffect::FarSight:
 	case SpellEffect::FeatherFall:
 	case SpellEffect::SeeLife:
-		addBuff(party.buffs, buff(0));
-		return {true, std::format("{} casts {} on the party, for {}", c.name, spell.name, lengthText(until - now))};
+		return castPartyBuff(s);
 	case SpellEffect::Resist:
 	case SpellEffect::MaxHealth:
 	case SpellEffect::StoneSkin:
 	case SpellEffect::Bless:
-	case SpellEffect::MaxMana: {
-		const int amount = rollAmount(spell, known, 0, rng);
-		for (const int i : whom)
-			addBuff(party.members[static_cast<size_t>(i)].buffs, buff(amount));
-		return {
-			!whom.empty(),
-			std::format("{} casts {} on {}: +{} for {}", c.name, spell.name, on, amount, lengthText(until - now))
-		};
-	}
-	case SpellEffect::CureFear: {
-		int cured = 0;
-		for (const int i : whom) {
-			Character& t = party.members[static_cast<size_t>(i)];
-			cured += t.conditions.test(static_cast<size_t>(Condition::Afraid)) ? 1 : 0;
-			t.conditions.reset(static_cast<size_t>(Condition::Afraid));
-			if (until > now) // master up: a guard against fear
-				addBuff(t.buffs, buff(0));
-		}
-		if (until > now)
-			return {
-				true,
-				std::format("{} casts {} on {}: no fear for {}", c.name, spell.name, on, lengthText(until - now))
-			};
-		return {
-			cured > 0,
-			cured > 0 ? std::format("{} casts {}: {} calm again", c.name, spell.name, on)
-					  : std::format("{} casts {}: {} had no fear", c.name, spell.name, on)
-		};
-	}
-	case SpellEffect::Heal: {
-		std::string healed;
-		for (const int i : whom) {
-			Character& t = party.members[static_cast<size_t>(i)];
-			if (t.conditions.test(static_cast<size_t>(Condition::Dead)) ||
-				t.conditions.test(static_cast<size_t>(Condition::Stoned)))
-				return {false, std::format("{}: {} is beyond a heal", spell.name, t.name)};
-			const int amount = rollAmount(spell, known, t.healthMax, rng);
-			const int before = t.health;
-			t.health = std::min(t.healthMax, t.health + amount); // never past the maximum
-			updateHealthConditions(t);
-			healed = std::format("{} heals {} for {}", c.name, t.name, t.health - before);
-		}
-		return {!whom.empty(), healed};
-	}
-	case SpellEffect::CureWeak: {
-		if (whom.empty())
-			return {false, std::format("{}: no one to cure", spell.name)};
-		Character& t = party.members[static_cast<size_t>(whom[0])];
-		if (!t.conditions.test(static_cast<size_t>(Condition::Weak)))
-			return {false, std::format("{} casts {}: {} is not weak", c.name, spell.name, t.name)};
-		const std::optional<float> limit = spell.size[rankIndex(rank)]; // minutes per level; none: any
-		const double age = now - t.conditionSince[static_cast<size_t>(Condition::Weak)];
-		if (limit && age > static_cast<double>(*limit) * known.level)
-			return {
-				false,
-				std::format(
-					"{}: {}'s weakness is too old (at most {})",
-					spell.name,
-					t.name,
-					lengthText(*limit * known.level)
-				)
-			};
-		t.conditions.reset(static_cast<size_t>(Condition::Weak));
-		return {true, std::format("{} cures {}'s weakness", c.name, t.name)};
-	}
+	case SpellEffect::MaxMana:
+		return castCharacterBuff(s);
+	case SpellEffect::Heal:
+		return castHeal(s);
+	case SpellEffect::Cure:
+		return castCure(s);
 	case SpellEffect::Bolt:
 	case SpellEffect::Sparks:
 	case SpellEffect::Tremor:
 	case SpellEffect::TurnUndead:
-		break; // the fight's
+		break; // the fight's (fight_spells.cpp)
 	}
 	return {false, {}};
 }
@@ -396,14 +411,21 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 		case SpellEffect::Sparks:
 			parts.push_back(std::format("{} sparks", n));
 			break;
-		case SpellEffect::CureWeak:
-			parts.push_back(std::format("a weakness up to {} a level old", lengthText(*size)));
+		case SpellEffect::Cure:
+			parts.push_back(
+				std::format(
+					"{} for at most {} a level",
+					CONDITION_NAMES[static_cast<size_t>(s.condition)],
+					lengthText(*size)
+				)
+			);
 			break;
 		default:
 			parts.push_back(std::format("radius {} m", n));
 		}
-	} else if (s.effect == SpellEffect::CureWeak)
-		parts.emplace_back("a weakness of any age");
+	} else if (s.effect == SpellEffect::Cure &&
+			   std::ranges::any_of(s.size, [](const auto& z) { return z.has_value(); }))
+		parts.push_back(std::format("{} for any time", CONDITION_NAMES[static_cast<size_t>(s.condition)]));
 	if (const SpellLength& l = s.length[k]; l.set)
 		parts.push_back("lasts " + lengthPhrase(l));
 	if (s.target == SpellTarget::Character)

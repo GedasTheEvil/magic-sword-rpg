@@ -85,6 +85,42 @@ TEST_CASE("spells table: the per-rank cells, the school and the target checked")
 	CHECK(rows[0].icon == "d");
 }
 
+TEST_CASE("the cure rows (plan fight-damage-paths): one cure effect, its condition a column; only a cure has one") {
+	MapErrors errors("s.tsv");
+	const std::vector<SpellRow> rows = parseSpells(
+		"id\tname\tschool\tmana\trecovery\ttarget\teffect\tcondition\ttext\n"
+		"a\tA\tbody\t1\t2\tcharacter\tcure\tpoisoned\tx\n"
+		"b\tB\tbody\t1\t2\tcharacter\tcure\t\tx\n" // a cure of nothing
+		"c\tC\tbody\t1\t2\tcharacter\tcure\tgood\tx\n" // good is no condition to cure
+		"d\tD\tbody\t1\t2\tcharacter\theal\tweak\tx\n" // a condition on a heal
+		"e\tE\tbody\t1\t2\tcharacter\tcure\tbored\tx\n", // not a condition (two errors: and no cure)
+		errors
+	);
+	CHECK(errors.all().size() == 5);
+	REQUIRE(rows.size() == 1);
+	CHECK(rows[0].effect == SpellEffect::Cure);
+	CHECK(rows[0].condition == Condition::Poisoned);
+	CHECK(spell("steady_mind").effect == SpellEffect::Cure);
+	CHECK(spell("steady_mind").condition == Condition::Afraid);
+	CHECK(spell("cure_weakness").effect == SpellEffect::Cure);
+	CHECK(spell("cure_weakness").condition == Condition::Weak);
+	CHECK(spell("heal").condition == Condition::Good);
+
+	// A new cure is a row: Cure Poison on the same code as Cure Weakness.
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	p.members[1].skills[static_cast<size_t>(Skill::Body)] = {2, Rank::Normal};
+	const PartyCast nothing = castOnParty(shipped().tables, pt, p, 1, 0, rows[0], NOW, rng);
+	CHECK_FALSE(nothing.worked);
+	CHECK(nothing.text == "Rūta casts A: Darius is not poisoned");
+	setCondition(p.members[0], Condition::Poisoned, NOW);
+	const PartyCast cured = castOnParty(shipped().tables, pt, p, 1, 0, rows[0], NOW + 1000, rng); // no age limit
+	CHECK(cured.worked);
+	CHECK(cured.text == "Rūta casts A: Darius is no longer poisoned");
+	CHECK_FALSE(p.members[0].conditions.test(static_cast<size_t>(Condition::Poisoned)));
+}
+
 TEST_CASE("the shipped spells: the normal rank of seven schools, each with a book; rune stones for the elements") {
 	const Tables& t = shipped().tables;
 	CHECK(t.spells.size() == 20);
@@ -117,8 +153,6 @@ TEST_CASE("the shipped spells: the normal rank of seven schools, each with a boo
 	CHECK(teacherOf(t, "steady_mind")->kind == ItemKind::Book);
 	for (const SpellRow& s : t.spells)
 		CHECK_MESSAGE(teacherOf(t, s.id) != nullptr, s.id);
-	CHECK(schoolDamage(Skill::Fire) == DamageType::Fire);
-	CHECK(schoolDamage(Skill::Mind) == DamageType::Mind);
 }
 
 TEST_CASE("a new caster starts with its schools' first spells to read") {
@@ -323,7 +357,7 @@ TEST_CASE("Cure Weakness: only a weakness younger than its limit; Steady Mind cu
 	setCondition(darius, Condition::Weak, NOW);
 	const PartyCast old = castOnParty(t, pt, p, 1, 0, spell("cure_weakness"), NOW + 31, rng);
 	CHECK_FALSE(old.worked);
-	CHECK(old.text == "Cure Weakness: Darius's weakness is too old (at most 30 minutes)");
+	CHECK(old.text == "Cure Weakness: Darius was weak too long ago (at most 30 minutes)");
 	CHECK(darius.conditions.test(static_cast<size_t>(Condition::Weak)));
 	CHECK(castOnParty(t, pt, p, 1, 0, spell("cure_weakness"), NOW + 30, rng).worked);
 	CHECK_FALSE(darius.conditions.test(static_cast<size_t>(Condition::Weak)));
@@ -381,7 +415,12 @@ TEST_CASE("a spell's info box, MM6's: the school, the mana, the text and a line 
 		spellInfoBox(pt, spell("heal")).ranks[3] ==
 		"Grandmaster: 20 % of the maximum health + 15 + 4 a level health, one character"
 	);
-	CHECK(spellInfoBox(pt, spell("cure_weakness")).ranks[3].find("a weakness of any age") != std::string::npos);
+	CHECK(
+		spellInfoBox(pt, spell("cure_weakness")).ranks[0] ==
+		"Normal: weak for at most 15 minutes a level, one character"
+	);
+	CHECK(spellInfoBox(pt, spell("cure_weakness")).ranks[3].find("weak for any time") != std::string::npos);
+	CHECK(spellInfoBox(pt, spell("steady_mind")).ranks[0] == "Normal: one character"); // no age limit
 	CHECK(spellInfoBox(pt, spell("turn_undead")).ranks[0] == "Normal: lasts 1 hour + 5 minutes a level");
 }
 

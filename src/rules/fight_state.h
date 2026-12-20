@@ -4,8 +4,9 @@
 // The fight's rules and state (plan monster-combat, design.md Combat; out of game/fight, plan architecture-game-state):
 // a map's monsters (src/world/monsters.h), the party's blows and shots (src/rules/combat.h), the missiles in
 // flight, the monsters' bites, the corpses and their gold, the kills remembered per map for the session, each
-// character's recovery. GL-free: it plays no sound and writes no message, it returns events (FightEvent) that the
-// game's Fight (src/game/fight.h) plays. Indoors too (plan bat-cave). tests/unit/fight_state_test.cpp.
+// character's recovery; the party's spells in fight_spells.cpp. GL-free: it plays no sound and writes no message, it
+// returns events (FightEvent) that the game's Fight (src/game/fight.h) plays. Indoors too (plan bat-cave).
+// tests/unit/fight_state_test.cpp.
 
 #include "character.h"
 #include "../core/rng.h"
@@ -76,11 +77,23 @@ class FightState {
 		ClipPlayback playback{};
 		const ModelInfo* info = nullptr;
 	};
+	// Who loosed a missile (plan fight-damage-paths): a party member at a monster, or a monster at a character.
+	struct Caster {
+		enum class Kind : std::uint8_t { Member, Monster };
+		Kind kind = Kind::Member;
+		int index = 0; // the member, or the monster
+		[[nodiscard]] bool monster() const { return kind == Kind::Monster; }
+	};
 	struct Missile {
 		float x = 0.f, y = 0.f, z = 0.f;
 		float dx = 0.f, dy = 0.f, dz = 0.f; // unit
 		float left = 0.f; // metres to fly
-		int target = -1, member = 0, damage = 0;
+		Caster from;
+		int target = -1; // a member's missile: the monster; a monster's: the character (-1: none)
+		int damage = 0;
+		// What it deals: the party's shots physical, its spells their school's (schoolDamage); a monster's its own, the
+		// character's resistance cuts it (damageCharacter, damage.h). A monster's flies straight as an arrow.
+		DamageType type = DamageType::Physical;
 		bool hits = false;
 		// A spell's (plan magic-normal-spells): it flies on its own, stopped by what is in the way (a wall, a tree,
 		// the ground); a bolt hits its target only. A spark (MM6-8's, the user 2026-12-16) falls and bounces off the
@@ -140,6 +153,9 @@ class FightState {
 	// rest round the party. Refused (the message line says why): not known, cannot act, recovering, too little
 	// mana, no monster in view. A cast spends the mana and starts the recovery. True when it was cast.
 	bool cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now);
+	// A missile into the air: the party's shots and spells; a monster's (monster-spells: none casts yet) lands on its
+	// target character through damageCharacter (damage.h).
+	void launch(const Missile& m) { missiles_.push_back(m); }
 	// The living monster or the corpse the ray hits first; -1: none.
 	[[nodiscard]] int pick(const ViewRay& ray) const;
 	[[nodiscard]] bool isCorpse(int i) const;
@@ -204,6 +220,7 @@ class FightState {
 	void died(const FightParty& p, int i);
 	void bite(const FightParty& p, int i);
 	void land(const FightParty& p, const Missile& m);
+	void landOnCharacter(const FightParty& p, const Missile& m); // a monster's missile (plan fight-damage-paths)
 	// A landed blow, shot or spell of the party's (blows and shots physical, a spell its school's): the damage less the
 	// monster's resistance, the message line ("Ana hits Rat for 4", "... for 2 (50 % resisted)", "Ooze is immune to
 	// physical damage"), its death.
@@ -215,11 +232,13 @@ class FightState {
 		int damage,
 		DamageType type = DamageType::Physical
 	);
-	// A spell's missile one step on (plan magic-normal-spells): false once it is spent.
+	// --- The party's spells (fight_spells.cpp; plan magic-normal-spells) ---
+	// A spell's missile one step on: false once it is spent.
 	bool flySpell(const FightParty& p, Missile& m, float seconds);
 	bool flySpark(const FightParty& p, Missile& m, float seconds);
 	// Whether the way from a to b is blocked: the ground, a wall, a decor's box (a tree).
 	[[nodiscard]] bool blocked(float ax, float ay, float az, float bx, float by, float bz) const;
+	void castBolt(const FightParty& p, int member, const SpellRow& spell, SkillLevel known, int monster);
 	void castSparks(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void castTremor(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void castTurnUndead(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
