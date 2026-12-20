@@ -74,6 +74,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Indoor textures and normal maps (walls, floors, ceilings; textures.tsv) | `tools/textures/surfaces.py`, `media/textures/indoor/`, `content/tables/textures.tsv` |
 | Test dungeon (rooms, corridor, stairs, ramp, gallery over a hall, torches) | `content/maps/test/test-dungeon/` |
 | Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |
+| Surface kinds (`SurfaceKind`, `SURFACE_NAMES`, `surfaceKindNamed`): what the ground is under the party, its terrain texture | `world/surface.h` |
 | Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed, field, forest, moss) | `tools/textures/terrain.py`, `media/textures/terrain/` |
 | Top-down map picture (regions; indoor maps by floor height, `--from --to`; collision boxes, `--boxes`) | `tools/map/render.py` |
 | Region first draft (seeded hills, flat spots, lakes, rivers, roads, surfaces by height and slope) | `tools/map/region_gen.py` |
@@ -89,8 +90,9 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Animation clips, their files and playback (`ModelState`, `ClipFiles`, `AdvancePlayback`, `BlendOf`) | `model/model_info.*` |
 | Drawing a model (`AnimatedModel`: load, compile to a vertex array, show a frame blend) | `render/animated_model.*` |
 | Skinned models (plan skeletal-models): the `.glb` loader, poses, bone palette, attachment joints (`SkinnedMesh`); drawing with GPU skinning (`SkinnedModel`, `Skin::set`, the shaders' `skinMatrix`); the exporter and the Python reader | `model/skinned_mesh.*`, `render/skinned_model.*`, `render/gl/skin.*`, `external/cgltf/`, `tools/blender/gltf_export.py`, `tools/blender/glb.py` |
-| Textures (PNG through stb_image), fonts (sheet and TrueType), the UTF-8 decoder and the glyph set (Lithuanian letters) | `render/textures.*`, `render/font.*`, `render/truetype.*`, `render/glyphs.h` |
+| Textures (PNG through stb_image), fonts (sheet and TrueType), the UTF-8 decoder and the glyph set (Lithuanian letters) | `render/textures.*`, `render/font.*`, `render/truetype.*`, `core/utf8.*`, `render/glyphs.h` |
 | Lighting (point lights, the sun, metal mask), shadows (lamps' cube maps, the sun's cascades), motion effects, brightness | `render/lighting.*`, `render/shadow_maps.*`, `render/sun_shadow.*`, `render/motion_fx.*`, `render/brightness.*` |
+| Offscreen drawing into a texture (`RenderTarget`); the headless `--shot` picture (read back, written as PNG) | `render/render_target.*`, `game/shot.*` |
 | GL core path (matrices, immediate-mode `Batch`, default shaders, GL state, wide lines) | `render/gl/` |
 | UI parts (panels, tiles, text, info box on a right-click `ui::info`, `InfoHold`, ornament band, the palette, the skins `--ui-skin`) and their layout | `render/ui_draw.*`, `core/ui_layout.*` |
 | Skin palette (inks on a field, `ui::palette`, `hoverFill`), the inventory grid's granite setts (`ui::gridPicture`, `grid.png`), granite buttons (`stone.png`), iron frames, painting the skins' pictures, the ink contrast test | `render/ui_draw.*`, `tools/textures/ui.py`, `media/textures/ui/<skin>/`, `tests/unit/ui_palette_test.cpp` |

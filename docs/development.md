@@ -60,7 +60,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
 ## Project layout
 
 * `src/` - one directory per library, then the game ([Libraries](#libraries)): `core` (base), `model`, `world`,
-  `render`; the game's own `game` (`main`, the window, `terrain_view`: the ground drawn), `audio` (the `Mixer` on SDL3 audio streams; the `Soundscape` in `game` drives it).
+  `rules` (the game's rules, GL-free), `render`; the game's own `game` (`main`, the window, `terrain_view`: the ground drawn), `audio` (the `Mixer` on SDL3 audio streams; the `Soundscape` in `game` drives it).
 * `bin/` - the game, the tools and the unit test runner (not tracked by git).
 * `build/` - object files and libraries (not tracked by git).
 * `content/` - the game's data (maps, tables, texts), as plans add it: `maps/<group>/<name>/` a map (plan map-outdoor;
@@ -79,12 +79,16 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   edits (`map/region_gen.py`, `map/terrain.py`), its decor scattered by surface and area or placed as a set
   (`map/decor.py`, the sets in `map/sets/`; their tests `map/*_test.py`), the terrain textures
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
-  (`textures/ui.py`, first painting only), the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`), `friction_report.py` (what the
+  (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`),
+  the title still (`textures/title.sh`), the sounds (`audio/footsteps.py`, `audio/weather.py`), the portraits and the
+  paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the scenario runs (`run_scenarios.sh`),
+  the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`), `friction_report.py` (what the
   checks and rules cost agents, from the Claude Code transcripts), `where.py` (the rows of
   [where-is-x.md](where-is-x.md) for a term), `gl_legacy.py` (the legacy-GL ban), `code_map.py` (includes between
   directories, headers apart from their users, functions nothing calls; a report), `move_src.py` (moves source files
   with `git mv` and rewrites the includes and the path mentions).
-* `tests/` - unit tests (`unit/`), results (`out/`, not tracked).
+* `tests/` - unit tests (`unit/`), scenario tests (`scenarios/`, parked ones in `scenarios/solved/`), play-test starts
+  (`play/`), save fixtures (`saves/`), broken test maps (`maps/`), results (`out/`, not tracked).
 * `external/` - third-party code: glad, stb, doctest, cgltf.
 * `Play` - root launcher: starts `bin/game` from the repo root.
 
@@ -95,11 +99,11 @@ of the ones above it in the table.
 
 | Library | Sources | Rules | Linked by |
 |---|---|---|---|
-| `build/libbase.a` | `src/core/`: `timer` (the game clock), `logger`, `paths`, `worker_pool.h`, `rng.h`, `rgb.h`, `ui_layout` (the UI's rects without GL); stb (PNG and Ogg decoding) | no GL; every library may include it | everything below |
+| `build/libbase.a` | `src/core/`: `timer` (the game clock), `logger`, `paths`, `worker_pool.h`, `rng.h`, `rgb.h`, `utf8`, `settings_ini`, `scenario_script`, `ui_layout`, `dialog_layout`, `loading_layout` (the UI's rects without GL); stb (PNG and Ogg decoding) | no GL; every library may include it | everything below |
 | `build/libmodel.a` | `src/model/`: `md3_mesh` (the model files), `skinned_mesh` (the skinned `.glb` models: mesh, joints, poses), `model_info` (the clips, their playback, frame 0 extents), `render_config.h`; cgltf | no GL | game, model viewer, unit tests |
-| `build/libworld.a` | `src/world/`: `region` (outdoor regions: region.map, the heightmap and surface map, height and surface lookups), `map_lines` (the map files' line format, errors by line), `png_grid` (16-bit grey and indexed PNGs as numbers), `tsv` (the data tables' format, typed cells), `tables` (monsters, decor, items, enchantments), `map_check` (the map checker) | no GL | game, `bin/tablecheck`, `bin/mapcheck`, unit tests |
-| `build/librules.a` | `src/rules/`: `party_tables` (classes, skills, ranks, conditions, attribute bonus, default party), `character` (characters, the party and their rules), `inventory` (the grid) | no GL | game, `bin/tablecheck`, unit tests |
-| `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `skinned_model`, `lighting`, `shadow_maps`, `sun_shadow`, `render_target`, `motion_fx`, `brightness`, `ui_draw`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`, `skin`); glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
+| `build/libworld.a` | `src/world/` (every file; the main ones): `region` (outdoor regions: region.map, the heightmap and surface map, height and surface lookups), `map_lines` (the map files' line format, errors by line), `png_grid` (16-bit grey and indexed PNGs as numbers), `tsv` (the data tables' format, typed cells), `tables` (monsters, decor, items, enchantments), `map_check` (the map checker) | no GL | game, `bin/tablecheck`, `bin/mapcheck`, unit tests |
+| `build/librules.a` | `src/rules/` (every file; the main ones): `party_tables` (classes, skills, ranks, conditions, attribute bonus, default party), `character` (characters, the party and their rules), `inventory` (the grid), `combat` and `fight_state`, `magic`, `quests`, `shops`, `training`, `save_game` | no GL | game, `bin/tablecheck`, unit tests |
+| `build/librender.a` | `src/render/`: `textures`, `font`, `truetype`, `animated_model`, `skinned_model`, `lighting`, `shadow_maps`, `sun_shadow`, `render_target`, `motion_fx`, `brightness`, `ui_draw`, `glyphs`, `sky`, `fire`, `flame_light`, `precipitation`; `gl/`: the GL core path (`gl_context`, `mat4`, `matrix_stack`, `batch`, `default_shaders`, `gl_state`, `wide_lines`, `shader`, `skin`); glad | GL allowed | game, model viewer; unit tests (the GL-free parts) |
 
 The directory is the library: the makefile picks up `src/<library>/*.cpp` and `*.h` (and one level of topic
 sub-directories), so a new file there is part of it, and `make layers` reads the layer from the path. No library uses
@@ -163,12 +167,12 @@ The drawing moved from OpenGL 1.x fixed function to OpenGL 3.3 core, file by fil
 `gl-core-tools`, `gl-core-profile`).
 The context is a forward-compatible 3.3 core one (`GlWindow::open`, `src/game/gl_window.cpp`; a dev build adds the
 debug flag), so no fixed-function call works any more. Every draw binds its own program and vertex array (a core
-context has none by default): `Batch`, `drawScreenQuad`, a model's vertex array. The parts, all in `src/render/`:
+context has none by default): `Batch`, `drawScreenQuad`, a model's vertex array. The parts, in `src/render/gl/`:
 
 * `gl_includes.h`: the GL API, through glad. Include it, never `<GL/gl.h>` or `<GL/glext.h>`. `initGlContext`
   (`gl_context.h`) loads it once a context is current (`SDL_GL_GetProcAddress`; `GlWindow` in
-  `src/game/gl_window.h` opens the window and the context of the game and of the tools) and, in a dev build (not
-  `make release`), sends GL errors (`KHR_debug`) to the log under `graphics`.
+  `src/game/gl_window.h` opens the window and the context of the game and of the tools) and, in a dev build (one
+  without `GAME_RELEASE` defined; no make target defines it yet), sends GL errors (`KHR_debug`) to the log under `graphics`.
 * `mat4.h`: `Mat4` (column-major, as GL), `translation`, `rotation`, `scaling`, `perspective` (GLU's),
   `ortho`, `frustum`, and `project` (`gluProject`). They compute what Mesa and GLU computed, step by step, so a
   ported view gives the same pixels. Our own, not glm: glm's headers cost 0.3 s per translation unit.
@@ -231,7 +235,7 @@ scenario runner.
 Proof ports: `src/render/brightness.cpp`; the
 full-screen pass of `motion_fx.cpp` uses `drawScreenQuad`.
 
-The UI is ported (`gl-core-ui`): `src/ui/`, `ui_draw.cpp` and `font.cpp` draw
+The UI is ported (`gl-core-ui`): `src/render/ui_draw.cpp` and `font.cpp` draw
 only through `Batch` under `gMv` / `gProj` (a screen sets them with `ui::beginCanvas`, `ui::beginSquareCanvas` or
 `ui::beginOrtho`). A font is glyph quads in one batch, transformed on the CPU as the old display lists were, split as Mesa split a display
 list's quads (a, b, d / b, c, d). The draft map clips with a scissor box (no user clip planes in a GLSL 330 program).

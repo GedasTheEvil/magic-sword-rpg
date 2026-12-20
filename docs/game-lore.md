@@ -219,7 +219,9 @@ Its people forage, pick mushrooms and berries, and hunt. The village is Laumkiem
 Laumežeris and the river Juodupis; in its forest the bog Raganų raistas, north-west the hill fort Ąžuolkalnis (the
 user, 2026-12-13). Its people (plans village-npcs, village-walkers): the elder Vaidotas, the herb woman
 Žieda, the smith Tautvydas, the tavern keeper Rimgailė and the hunter Eitvilas at her tavern, the weaver Butvilė, the
-fisherman Gaudrimas, the young Vaiva, Brother Anselm on the river road north; in the street the boy Linas, the farmer Rimvydas, old Butrimas and Mingailė
+fisherman Gaudrimas, the young Vaiva, Brother Anselm on the river road north, the old warrior
+Gedgaudas (the elder's brother, who trains the young; plan training-hall), Ugnė the fire keeper and Audrius the wind
+reader, keepers of the Guilds of Fire and Air; in the street the boy Linas, the farmer Rimvydas, old Butrimas and Mingailė
 with her basket.
 
 ## Tongues and letters

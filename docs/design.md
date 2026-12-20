@@ -118,7 +118,7 @@ as its reagent's plant (reagents.tsv's `plant`, a decor row `plant_<id>`, walked
 degrees of the look (or 1 m, any way) the message line says "Chanterelles: Space to pick"; Space, F or a click on it
 picks it: the item goes to the selected character's grid, else the next one's with room ("Darius picks
 Chanterelle"; "No room for the Chanterelle", the plant stays). Picked, it is gone for the game, remembered per
-map (a save game will keep it); regrowth waits for time (open question 2). Pagirys: chanterelles and fly agaric in the forest, bilberries and lingonberries at the bog's edge,
+map and saved; regrowth waits for time (open question 2). Pagirys: chanterelles and fly agaric in the forest, bilberries and lingonberries at the bog's edge,
 St John's wort and wormwood by the fields, linden blossom under the village's lindens.
 
 **Foraging is a knowledge**, not a skill (the user, 2026-12-15; plan
@@ -133,7 +133,8 @@ later regions need nothing more: a harder one is placed harder to reach, not gat
 ## Party
 
 Decided in a grill (2026-12-11; plan party-stats). The numbers (bases, gains, thresholds, costs) are table data
-(`content/tables/`), balanced there, not here.
+(`content/tables/`), balanced there, not here; two are code constants: the experience a level needs,
+1000 x (L - 1) x L / 2 for level L (`experienceFor`), and the training price ([Levels](#party), `TRAINING_PRICE`).
 
 **Four characters, fixed** (MM6's way): made at the start, the party for the whole game, no hiring or dismissing them. Hired
 help beside them, MM's way (the user, 2026-12-20; plan [hirelings](plan/hirelings.feature.draft.opus.md)): two
@@ -275,11 +276,11 @@ effects and cures come with the plans that cause them. **Resistances**, six for 
 poison, body (a class base, gear and spells add); mind, spirit, light and dark have none (the Light path's flat
 percentages: plan light-path-resistances). Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (the bites) none. Provisional: no monster deals another type yet, and [monster-spells](plan/monster-spells.feature.draft.opus.md) settles the rule (MM's roll or this percent). **Age**: a starting age per character, shown
 only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour
-and resistances (plan character-stats-page); attack and damage follow MM7's formulas until the combat plan.
+and resistances (plan character-stats-page); attack and damage follow MM7's formulas ([Combat](#combat)).
 
 **Inventory per character**, MM's way: each carries a grid of its own (the 64-pixel cells of [Items](#items)); items
-move between characters. Gold is one party purse. The default party starts with a few items in its grids
-(party_default.tsv's items; plan inventory-screen). Food: a party count a rest uses ([Time](#time)).
+move between characters. Gold is one party purse. The default party starts with its skills' items in its grids
+(party_default.tsv's `items` are empty; see above). Food: a party count a rest uses ([Time](#time)).
 
 ## Combat
 
@@ -312,8 +313,8 @@ leaves a party that keeps away alone). `hostile` rushes the party once it notice
 `reckless` fights to the death, `wary` flees below 25 % health, `coward` below 50 %; a fleeing monster runs until it
 loses the party, then wanders. **Whatever walks outside can be killed, no exceptions** (user 2026-12-14): the
 villagers too. Attacking one (Q with a villager the nearest in view) turns all the region's walkers into monsters
-(monsters.tsv's `villager` row with each one's name, model and size), all hostile; the map remembers it for the
-session (they come back hostile), their corpses as any monster's. A villager is a monster: its right-click shows
+(monsters.tsv's `villager` row with each one's name, model and size), all hostile; the map remembers it, saved
+(they come back hostile), their corpses as any monster's. A villager is a monster: its right-click shows
 the monster info (plan monster-info), no tooltip of its own.
 
 **Monster behaviour:** it wanders near its place (a radius, 0 stays), notices the party within its `sight` (metres, line
@@ -326,7 +327,7 @@ rooms blocks sight, walls stop the flyers too (they find their way as walkers do
 looted, MM6's way: it stays when the party leaves the map and comes back (the user, 2026-12-14); a click on it takes
 its gold and removes it (a `gold` dice column; items come with the loot plan). Its `xp` is
 split evenly among the characters able to act: unconscious, dead, stoned or paralysed ones get none. Killed monsters
-stay dead for the game (their map's state; a save game will keep it); regions refill with time (time-of-day, open question 2). A character at 0 health or below
+stay dead for the game (their map's state, saved); regions refill with time (time-of-day, open question 2). A character at 0 health or below
 is unconscious, at minus endurance or below dead; monsters still hit the unconscious, not the dead. The whole party
 down: fade out, all wake at the first village with 1 health each (the dead too), half the gold lost; healing and
 raising otherwise with their own plans.
@@ -347,8 +348,8 @@ far as the monster bites; a monster stops at 90 % of its `reach` (so it stays in
 characters able to fight: the unconscious are spared, and with none left the party is down (the open point between
 "a random conscious character" and "still hit the unconscious"). A corpse is looted by a click or Space within 3 m.
 A hit monster flashes red (no hurt clip yet). The party wakes at the start of the map its map's `wake` line names
-(every region: Pagirys, so at Pagirys's `start`; plan map-common). Regions only: indoor maps place no
-monsters yet. Debug keys: K kills the nearest monster, F6 brings the map's back.
+(every region: Pagirys, so at Pagirys's `start`; plan map-common). Indoor maps place monsters too (the bat
+cave). Debug keys: K kills the nearest monster, F6 brings the map's back, H hurts the party.
 
 **Turn mode** (Enter, anywhere: no limits; MM7's phases, the user 2026-12-16; plan
 [turn-mode](plan/solved/turn-mode.feature.md)): a round has four phases. The party's attack phase: each character able to act
@@ -435,7 +436,7 @@ or a villager's, a door's (where it leads), a plant's or a decor's name; nothing
 
 Keys (plan first-person-movement; changed by plan [key-rebind](plan/solved/key-rebind.feature.md), the user
 2026-12-14): W S or up and down walk, left and right turn, A D strafe, Shift runs, X jumps, Page Up and Page Down look,
-End looks ahead, Tab switches the camera mode, Z casts the quick spell, C opens the spellbook, Space (or F) uses a door, talks to a walker or takes an item (plan map-links; in the fixed mode a
+End looks ahead, Tab switches the camera mode, I opens the character screen, R rests, 1 to 4 select a character, Escape opens the menu, F5 quick saves and F9 quick loads, Z casts the quick spell, C opens the spellbook, Space (or F) uses a door, talks to a walker or takes an item (plan map-links; in the fixed mode a
 click on the view too), Q attacks, M opens the map screen (with cartography; plans [map-screen](plan/solved/map-screen.feature.md), [cartography](plan/solved/cartography.feature.md)), Enter switches the turn mode ([Combat](#combat)); F does what Space does (plans village-npcs,
 village-walkers: "F at the door"), B lets a character's turn pass in the turn mode, E is free. Walking 4 m
 a second, running 7 (Options' Always run, off by default, swaps it: the party runs and Shift walks; plan always-run); a jump takes off at most at walking speed, so the longest is 3 m (The body).
@@ -674,7 +675,7 @@ block of region.map that a rerun replaces (plan decor-tool); hand-placed lines s
 
 Decided in a grill (2026-12-11; plan data-tables). Tables in `content/tables/` as TSV, opened in a spreadsheet for
 balancing. Items a file per kind in `content/tables/items/` (melee, ranged, armour, jewellery, reagents, potions,
-quest, books, misc), one id space. No weight: the inventory grid is the limit. Unidentified items show as "Unknown"
+quest, books, runes, misc), one id space. No weight: the inventory grid is the limit. Unidentified items show as "Unknown"
 and their type ("Unknown sword"); their magic (bonuses, effects) does not work until identified (user, 2026-12-11; plan
 unidentified-items). Combat numbers as MM's:
 a weapon's skill, damage dice, attack bonus, two-handed; armour's skill (light_armour, medium_armour, heavy_armour,
@@ -713,7 +714,7 @@ rank's factor (normal 1, expert 2, master 3), grandmaster identifies anything. A
 character's screen: that character tries; a refusal says what it needs ("The Unknown potion needs Identify item 2:
 Egle has 1"). Once identified, it stays so. An unidentified potion can be drunk (MM's way): its effect applies,
 the message names it "Unknown potion" (plan inventory-ux). Later (their plans): picking an item up in the world tries the best
-identifier in the party; shops identify for a fee; a scroll or spell may identify one. Shop price (the shops' plan,
+identifier in the party; a scroll or spell may identify one. Shop price (the shops' plan,
 MM's "sold cheap"): a shop buys an unidentified item for its base row's sale price alone, no enchantment factor, and
 halved; an identified one at its value (`itemValue`: the row's value times the enchantment's price factor).
 
@@ -759,7 +760,7 @@ Vaidotas, the herb woman Å½ieda, the smith Tautvydas, the tavern keeper RimgailÄ
 nobody inside: the granary) and `npcs.tsv` (id, name, role, the right-click's info, portrait, building or none, talk,
 and a walker's model, texture, height, facing and pace). What a person says: `content/talk/<talk>.txt`, plain lines:
 `greeting`, `line` (a pool, one at random: the nameless villagers share one file) and `topic ID TITLE`, each followed
-by its text; quests and shops will add topics there. A `needs` line right under a greeting or a topic gates it (plan
+by its text; quests and shops add their tiles there. A `needs` line right under a greeting or a topic gates it (plan
 talk-options): `needs quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a member carries it); a gated greeting
 replaces the plain one while it holds (the first that holds).
 
@@ -859,7 +860,7 @@ night (the party's, windows, fires): a later plan.
 Weather (the user, 2026-12-17; plan [weather-sunlight](plan/solved/weather-sunlight.feature.md)): visual only, no
 effect on play; the simplest calculations. Looking at the sun fills the view with white glare. Clouds drift and dim the
 sun as they cross it, no cloud shadows. Skies: clear, few clouds, cloudy, and overcast (a full grey sky, common in the
-Baltics, but not the default: a fantasy world wants blue sky most days). Morning mist and rain: separate later plans.
+Baltics, but not the default: a fantasy world wants blue sky most days). Rain: plan rain (below); morning mist: a later plan.
 Built: a sky state per 3 game hours, hashed from the date and hour (clear 35%, few 35%, cloudy 20%, overcast 10%),
 faded into the next over 10 game minutes. Clouds: soft puffs on a flat field over the eye, drifting with one wind per
 day, lit by the day (orange at dusk, dark at night); one over the sun leaves `1 - 0.7 * cover` of its light, shadows

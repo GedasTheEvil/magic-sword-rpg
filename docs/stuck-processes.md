@@ -35,7 +35,7 @@ hang. To follow progress, read the job's log (`tools/job.sh log NAME`).
 ## The game and the model viewer
 
 `bin/game` ends on SIGTERM only between frames (SDL turns it into a quit, as the window's close button; not while it
-loads). Once it plays sound, an agent's run must be silent too (a `--no-sound` flag comes with the audio). Run it as
+loads). It plays sound, so an agent's run must be silent too: `--no-sound` (`--shot` and scenario runs imply it). Run it as
 `xvfb-run -a timeout -k 5 N bin/game ...`, with `timeout` inside `xvfb-run` (outside, it kills only the wrapper and
 the game lives on). `--shot` sets `SDL_VIDEO_DRIVER=x11` itself; any other headless run sets it by hand (SDL3 prefers
 Wayland, and `WAYLAND_DISPLAY` outlives `xvfb-run`: without the driver the window opens on the desktop). The same for

@@ -6,7 +6,7 @@
 // Usage: bin/game [--map NAME|DIR] [--at X Z] [--entrance ID] [--yaw DEG] [--pitch DEG] [--shot FILE.png]
 //                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME] [--character N]
 //                 [--skill N SKILL RANK]... [--points N AMOUNT]... [--hurt N HP]... [--condition N CONDITION]...
-//                 [--create] [--quick] [--menu]
+//                 [--create] [--quick] [--menu] [--time HH:MM] [--weather SKY]
 //                 [--without ITEM]... [--play SCRIPT] [SCRIPT.txt]
 // Plain bin/game (with --size, --ui-skin, --no-sound, --frames at most) starts on the main menu (plan main-menu), its
 // New game on the party creation screen (plan party-create); any other flag starts in the game with the default party.

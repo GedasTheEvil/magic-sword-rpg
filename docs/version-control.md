@@ -9,9 +9,10 @@ Trunk-based: `main` is the only long-lived branch and the only one that gets pus
 commit. Opus and Fable models push `main` without asking, from the main folder only: after a commit there, or after step 2
 below. Before a push, `make tidy-push` tidies every caller of a changed header (cached, so a source already tidied
 with the same input is skipped); fix what it finds first. Never from inside a worktree, never a task branch. Other models ask first.
-`tools/commit.sh [--co-author WHO] [--push] [--tag NAME] MESSAGE [PATH...]` does it in one step: `make check`, the
+`tools/commit.sh [--co-author WHO] [--push] [--tag NAME] [--no-check] MESSAGE [PATH...]` does it in one step: `make check`, the
 commit (named paths, or every tracked change so a draft that arrived meanwhile stays out), the trailer line, and with
-`--push` `make tidy-push` then the push (refused off `main` or in a worktree; `--tag` for a release tag).
+`--push` `make tidy-push` then the push (refused off `main` or in a worktree; `--tag` for a release tag; `--no-check`
+skips `make check`, only for a commit that touches no file it reads).
 
 ## Worktrees
 

@@ -17,7 +17,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | outdoor map | | an open region of the world: heightmap terrain, water, roads and placed models ([design.md](design.md#world)) | |
 | indoor map | | a dungeon, cave, castle or house, entered through a door from an outdoor map ([design.md](design.md#world)) | |
 | metre | | the world's unit: 1 GL unit is 1 metre, Y up; x east, z south | `BodyTuning::EYE_HEIGHT`, `CELL_METRES` |
-| region | | an outdoor map: `content/maps/<name>/` with `region.map`, a heightmap and a surface map, 256 x 256 cells of 2 m (plan map-outdoor, [design.md](design.md#maps)) | `Region`, `world/region.h` |
+| region | | an outdoor map: `content/maps/regions/<name>/` with `region.map`, a heightmap and a surface map, 256 x 256 cells of 2 m (plan map-outdoor, [design.md](design.md#maps)) | `Region`, `world/region.h` |
 | region.map | | a region's text: one keyword a line (the map header's, `heights`, `surfaces`, `surface`, `water`, `edge`, `start`, `decor`, `monster`, `door`, `walker`, `forage`), `#` comments, metres; `decor` and `monster` name table rows | `parseRegionText`, `world/map_lines.h` |
 | map header | | the lines both map kinds share, each once: `region`/`indoor NAME`, `title`, `faction`, `music`, `ambience`, `wake`; an indoor map lacking one takes its exit region's (plan map-common) | `MapHeader`, `readHeaderLine`, `inheritHeader`, `world/map_lines.h` |
 | wake place | | where the whole party wakes after it went down: the start of the map its map's `wake` line names (Pagirys), else of that map itself (plan map-common) | `wakeTrip`, `world/links.h` |
@@ -88,7 +88,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | nerve | | when a monster flees: reckless never, wary below 25 % health, coward below 50 % | `Nerve`, `flees` |
 | walk grid | | the region's 2 m cells a monster walks: dry or wading water, no decor box, the slope to a neighbour walkable; its chase path is searched on it. Indoors (plan bat-cave) half-metre cells over the sectors' floors (the lowest where rooms overlap), a step or a walkable slope between two | `WalkGrid` |
 | monster ground | | the map the monsters live on, a region's ground or an indoor map's sectors: the floor under a point, the room's top, the line of sight, the placed monsters (plan bat-cave) | `MonsterGround` |
-| corpse | | a dead monster after its death clip: blocks nothing, lies until looted (a click or Space takes its gold), remembered per map for the session | `Monster::corpse`, `Fight::loot` |
+| corpse | | a dead monster after its death clip: blocks nothing, lies until looted (a click or Space takes its gold), remembered per map and saved | `Monster::corpse`, `Fight::loot` |
 | reach | | metres a monster's bite reaches, from its edge to the party's; a territorial one's trigger; the party's blow reaches as far | `MonsterRow::reach` |
 | village guard | | a village's armed walker; the Baltic ones hunters with bow, axe and fur (plan village-guards) | |
 
@@ -127,7 +127,6 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | free look | | the camera mode where the mouse turns the view (a shooter's); Tab switches it with fixed | `Camera::freeLook` (game/main.cpp) |
 | fixed camera | classic mouse | the camera mode where the view keeps its pitch and turns by the keys only, the mouse a pointer; the right button held shows the info box of what is under it (plan classic-mouse-mode) | `Camera::freeLook` |
 | turn mode | | combat in rounds, MM7's: the party's attack phase (each character once, B passes), its walk phase (5 steps at most), then the monsters' attack and walk phases; the world stops between them; Enter switches it on and off (plan turn-mode) ([design.md](design.md#combat)) | `TurnMode`, `TurnPhase` (rules/turn_mode.h) |
-| recovery | | the wait after an action before a character or monster acts again: a weapon's `recovery` less the speed bonus, a monster's from its speed (plan monster-combat) | |
 | temper | | when a monster starts a fight: peaceful (only when its kind is attacked), territorial (the party within its reach), hostile (once it notices the party) (plan monster-combat) | `temper` column, `monsters.tsv` |
 | nerve | | when a monster flees: reckless (never), wary (below 25 % health), coward (below 50 %) (plan monster-combat) | `nerve` column, `monsters.tsv` |
 | class | Fighter, Hunter, Missionary, Sorcerer, Herbalist | what a character is: base attributes, health and mana growth, the skills it may learn and their maximum rank, its homeland; two promotions ([design.md](design.md#party), plans party-stats, class-homelands) | `ClassRow`, `classes.tsv`, `className` |
@@ -167,7 +166,9 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | minimap | | the bar's north-up square of the map around the party (48 m), surfaces or floors as colours, decor and monsters as dots, the party an arrow | `MinimapArea`, `minimapTones`, `MinimapView` |
 | explored grid | | per map, the cells the party has come within sight of (30 m outdoors, 6 m indoors; walls do not block it), kept for the whole game, filled for every party; the map screen shows only those (plan map-screen) | `ExploredGrid`, `MapState::explored`, `world/explored.h` |
 | map screen | Map | M: the full screen of the map the party is on, only its explored cells, its doors and exits seen, the party's arrow; refused without cartography ("No one can read a map"; plans map-screen, cartography) | `MapScreen`, `mapScreenLayout`, `readsMaps`, `rules/map_screen.h`, `game/map_view.*` |
-| training hall | | where a master (a person whose talk has `trains MAX`) trains a character's next level for gold, up to MAX; Laumkiemis's: Gedgaudas in the elder's house, to 10 (plan training-hall) | `trainLevel`, `Talk::trains` |
+| training hall | | where a master (a person whose talk has `trains MAX`) trains a character's next level for gold, up to MAX; Laumkiemis's: Gedgaudas in the elder's house, to 10; a level costs 50 gold x the level and brings 5 + level / 10 skill points (plan training-hall) | `trainLevel`, `Talk::trains`, `trainingPrice`, `TRAINING_PRICE`, `skillPointsAt`, `TrainCheck` |
+| experience, level | Experience, Level | experience piles up from kills and quests; level L + 1 needs 1000 x L x (L + 1) / 2 in all, trained at a training hall (plans party-stats, training-hall) | `Character::experience`, `Character::level`, `experienceFor`, `canTrain` |
+| blow | | what a character does with its action: a melee blow in reach, else a shot within range, else none (design.md Combat) | `Blow`, `rules/combat.h` |
 | path | the Christian path, the Pagan path | the whole party's one story choice midgame, never changed; gates master teachers, the third promotion, Light and Dark (design.md Party; plan path-choice) | |
 | Leitis | Leitis | the duke's warrior: the Fighter's Pagan third tier (`fighter_dark`), the duke's castle guards and their gear set (plans tier3-perks, leitis-guards, leitis-gear) | `classes.tsv` |
 | honorary promotion | Honorary <class> | the award a party with no member of a promotion quest's class gets for doing it (MM7's; plan promotion-quests) | `awards.tsv` |
@@ -196,7 +197,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | Term | In game | Meaning | Code |
 |---|---|---|---|
 | data table | | a TSV file in `content/tables/`: a header row names the columns, `#` comments, empty cells the defaults; checked at load and by `bin/tablecheck` (plan data-tables) | `world/tsv.h`, `world/tables.h` |
-| forage spot | | where a reagent grows in a region (`forage ITEM X Z [count N] [radius R]`), drawn as its plant, picked once into the selected one's grid or the next one's with room, remembered per map for the session (plan foraging) | `PlacedForage`, `forageSpread`, `ForageSpot`, `ForageState`, `putInGrids`, `rules/forage.h` |
+| forage spot | | where a reagent grows in a region (`forage ITEM X Z [count N] [radius R]`), drawn as its plant, picked once into the selected one's grid or the next one's with room, remembered per map and saved (plan foraging) | `PlacedForage`, `forageSpread`, `ForageSpot`, `ForageState`, `putInGrids`, `rules/forage.h` |
 | foraging | Foraging | a knowledge (plan foraging-knowledge), no longer a skill: the party picks forage spots while a conscious member knows it; every herbalist from birth (knowledge.tsv `start herbalist`), Žieda teaches it | `FORAGING`, `canForage`, `plantHint`, `KnowledgeRow::startClasses`, `rules/forage.h` |
 | plant | | the decor row a reagent's forage spots are drawn with (reagents.tsv `plant`, `plant_<id>`) (plan foraging) | `ItemRow::plant`, `Scene::plants`, `tools/blender/models/forage.py` |
 | item kind | | which items file an item is in: melee, ranged, armour, jewellery, reagents, potions, quest, books, misc; one id space over them | `ItemKind`, `ITEM_KIND_FILES` |

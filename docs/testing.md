@@ -34,20 +34,22 @@ does the same for one model's frames ([modeling.md](modeling.md#tools)).
 
 ## Play by hand
 
-`./Play` or `bin/game` from the repo root: the party creation screen (plan party-create; Accept or Enter starts with
-the party made), then the first region, Pagirys (`content/maps/regions/pagirys`, plan village-map). Any flag below but `--size`, `--ui-skin`,
-`--no-sound` and `--frames` skips the screen (the default party), as `--quick` does; `--create` shows it even so (with
-`--shot`: a shot of it). `--map DIR` another region,
-`--at X Z` and `--yaw DEG` a place in it (also with `--shot`), `--use` uses the door in reach or takes a dialog's
+`./Play` or `bin/game` from the repo root: the main menu (plan main-menu), its New game the party creation screen (plan
+party-create; Accept or Enter starts with the party made), then the first region, Pagirys (`content/maps/regions/pagirys`, plan village-map). Any flag below but `--size`, `--ui-skin`,
+`--no-sound` and `--frames` skips the menu and the screen (the default party), as `--quick` does; `--create` shows the screen and `--menu` the menu
+even so (with `--shot`: a shot of it). `--map DIR` another region,
+`--at X Z`, `--yaw DEG` and `--pitch DEG` a place in it, `--entrance ID` indoors an entrance,
+`--time HH:MM` the clock's start, `--weather SKY` the sky all day (clear, few, cloudy, overcast, rain, snow),
+`--party-dump` prints the default party and exits (also with `--shot`), `--use` uses the door in reach or takes a dialog's
 first option after the first frame (with `--shot --frames 6`: the building screen, the map behind a door, the
 neighbour after the travel prompt), `--no-sound` silent (`--shot` is too). Keys: W S or up and
 down walk, left and right turn, A D strafe, Shift runs, X jumps, Space uses a door (or loots a corpse), Q attacks, a click on a monster attacks it, K and F6
 kill the nearest monster and respawn the map's (debug; F6 since plan exploration-split, F5 and F9 kept for quick save
 and load; the keys' table: `src/game/key_actions.h`, debug keys behind `DEBUG_KEYS`), Page Up and Page
-Down look, End looks ahead, Tab switches free look and the fixed camera (the right mouse button held looks), 1 to 4
+Down look, End looks ahead, Tab switches free look and the fixed camera (the right mouse button held shows the info box), 1 to 4
 select a character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (drag items
 in its grid, onto its doll, onto a portrait; a portrait shows that character), C opens the spellbook (or its button),
-Escape closes them, else quits. `--character N` starts on character N's screen (1 to 4), `--points N AMOUNT` gives character N skill points (plan character-skills-page), `--skill N SKILL RANK` gives
+Escape closes them, else opens the main menu over the paused game; F5 and F9 quick save and load. `--character N` starts on character N's screen (1 to 4), `--points N AMOUNT` gives character N skill points (plan character-skills-page), `--skill N SKILL RANK` gives
 character N a skill at a rank for a play-test (`--skill 1 heavy_armour expert`). `--without ITEM` takes an item from the party (a locked door without its key: `--without crypt_key`); with `--use`, a switch or a mover's face in reach is used too (`--frames 120` to see it move). Portraits (plan portraits): H hurts the
 selected character by 3 (a debug key until combat), `--hurt N HP` hurts character N after the first frame (`--shot
 --frames 3`: its hurt face), `--condition N CONDITION` sets a condition (`--condition 2 poisoned`).
@@ -87,10 +89,8 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | Scenario | Guards |
 |---|---|
 | `smoke` | the test region loads and draws, the party walks and turns, a key opens a screen |
-| `links` | the mine door takes the party into test-dungeon |
-| `bat-cave` | the outcrop's door in Pagirys into the bat cave and back out; its bats placed indoors chase and bite (plan bat-cave) |
-| `party` | the creation screen by a key, `give`, a click on a portrait, a drag onto the doll |
-| `skeletal-rat` | the skinned rat (`rat.glb`) loads, draws and casts shadows in the test region (shots; plan skeletal-models) |
+| `magic-normal-spells` | Eglė's quick spell Fire Bolt at the rushing rats (mana spent, the bolt burns one); Bruno's book and Bless |
+| `training-hall` | Gedgaudas trains the selected character's next level for gold, up to 10; refuses without the experience (plan training-hall) |
 
 ### Play scripts
 

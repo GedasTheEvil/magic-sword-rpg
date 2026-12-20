@@ -74,7 +74,7 @@ constexpr std::array FIELDS = {
 		"screen",
 		false,
 		true,
-		"what shows: title, create, game, menu, character, spellbook, building, talk, travel, rest, monster, look"
+		"what shows: title, create, game, menu, character, spellbook, building, talk, travel, rest, map, monster, look"
 	},
 	FieldDef{Field::Map, "map", false, true, "the map the party is on (its folder's name)"},
 	FieldDef{Field::Hp, "hp", true, false, "character N's health"},
