@@ -92,13 +92,15 @@ quests also monster-combat).
 Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, not only quest items: alchemy turns them
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
 reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/alchemy-base.feature.draft.opus.md),
-[alchemy-mixes](plan/alchemy-mixes.feature.draft.opus.md)): four base colours after printer ink, sky-blue (mana),
-rose (health), yellow (cures Weak), dark grey (cures poison); a table `alchemy.tsv` (input1, input2, result, rank):
-normal a reagent + an empty bottle (a glass bottle, sold only by shops; a drinker with Alchemy at expert or above keeps it, careful
-with potions, anyone else breaks it), expert two base
-colours, master a mix with another, grandmaster the rare ones. Held item dropped on another in the grid. A potion's
-power: the brewer's Alchemy level x its rank's factor (1, 2, 3, 5), e.g. sky-blue +5 mana, +1 per 2 power. A
-wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier.
+[alchemy-mixes](plan/alchemy-mixes.feature.draft.opus.md), [weapon-oils](plan/weapon-oils.feature.draft.opus.md)):
+five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (mana),
+rose (health), yellow (the Essence of poison: an element, no use alone), white and dark (the polarity); an
+essence with white protects or cures, with dark harms or arms (yellow + white: an antidote; yellow + dark: a poison
+oil for weapons, a few minutes of poison damage). Mixing two potions needs Alchemy; a table `alchemy.tsv` (input1,
+input2, result, rank) says every mix. The empty bottle: a glass bottle sold only by shops; a drinker with Alchemy at
+expert or above keeps it, careful with potions, anyone else breaks it. Held item dropped on another in the grid. A
+potion's power: the brewer's Alchemy level x its rank's factor (1, 2, 3, 5), e.g. sky-blue +5 mana, +1 per 2 power.
+A wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier; white + dark always.
 
 **Foraging** (plan foraging, 2026-12-15; the agent's choices, open to change). A region's `forage ITEM X Z [count N]
 [radius METRES]` lines put reagents where they grow, spread round the point as a monster group; each spot is drawn

@@ -1,0 +1,34 @@
+# Weapon oils: a dark mix on a weapon, extra damage of its element for a while
+
+Status: draft 2026-12-20, size M, needs [alchemy-base](alchemy-base.feature.draft.opus.md) first.
+
+## Idea
+
+The user, 2026-12-20: an essence mixed with a dark potion gives something to put on weapons. The first: yellow (the
+Essence of poison, a basic colour from fly agaric) + dark = Poison oil: for a few minutes the weapon also deals poison damage.
+
+## Plan
+
+* **Poison oil**: a potions.tsv row (not drinkable: drunk, it poisons as the Essence of poison does) and its
+  `alchemy.tsv` row: yellow + dark, rank normal.
+* **Applying**: hold the oil and click it onto a weapon (in the grid or worn on the doll): the oil is used up, the
+  weapon is coated. A weapon that cannot be oiled (none yet; the fist has no weapon) refuses. A new coat replaces the
+  old one.
+* **The coat**: element (`DamageType`), extra damage (a base + a share of the oil's power, the implementer's
+  numbers in the table), time left. Each hit with it adds that damage of that type, cut by the monster's resistance
+  (`resistedDamage`, combat.h); the message line says it ("Darius hits Giant rat for 5 + 3 poison"). Bows and
+  slings: the coat is on the weapon, every arrow or stone carries it.
+* **Time**: a few minutes, MM-like (game time once plan time-of-day exists, play time till then; the
+  implementer's number from the oil's power); the weapon's info box and a mark on its picture show the coat and the
+  time left; it runs out with a message line.
+* **Timed effects**: the timer this plan builds is the one plan [alchemy-mixes](alchemy-mixes.feature.draft.opus.md)
+  reuses for resistances and buffs (or reuse a spell plan's, if one made it first).
+* **Save**: a weapon's coat is new saved data: a new tag, none for old saves; the fixture in `tests/saves/`.
+* design.md Alchemy and Combat: the rule. Unit tests: applying, replacing, the extra damage resisted and immune,
+  the timer running out, the save round trip, an old save.
+
+## Play-test
+
+* `bin/game --play tests/play/weapon-oils.txt` (a fighter with a sword and a Poison oil, rats near): drop the oil
+  on the sword: its info shows the coat and time; hit a rat: the message line names the poison damage; wait: the
+  coat runs out with a message.
