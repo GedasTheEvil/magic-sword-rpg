@@ -1,5 +1,6 @@
 #include "exploration.h"
 #include "gl_window.h"
+#include "saves.h"
 #include "../core/logger.h"
 #include "../core/timer.h"
 #include "../render/gl/gl_includes.h"
@@ -13,6 +14,7 @@
 #include "../rules/monster_info.h"
 #include "../rules/portrait.h"
 #include "../rules/quests.h"
+#include "../rules/save_slots.h"
 #include "../rules/turn_mode.h"
 #include "../rules/world_update.h"
 #include "../world/calendar.h"
@@ -22,6 +24,8 @@
 #include <SDL3/SDL_mouse.h>
 #include <algorithm>
 #include <cmath>
+#include <ctime>
+#include <filesystem>
 #include <format>
 #include <limits>
 #include <numbers>
@@ -86,7 +90,8 @@ Exploration::Exploration(const Parts& parts)
 		  [this](int wanted) { select(wanted); },
 		  [this](const SpellRow& spell) { pickSpell(spell); }
 	  ),
-	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings) {
+	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings),
+	  savedPlay_(parts.game.played) { // a new game: nothing saved; a loaded one: nothing since
 	// The screens over the game, the topmost first: the main menu (plan main-menu); a building's screen, a talk or the
 	// travel prompt; the rest screen; the map screen (plan map-screen); the character's screen (plan inventory-screen);
 	// the spellbook.
@@ -512,7 +517,7 @@ void Exploration::act(Action action) {
 			ui::releaseInfo();
 			infoMonster_ = infoWalker_ = -1;
 			look_.clear();
-			menu_.open();
+			openMenu();
 		}
 		break;
 	case Action::Attack:
@@ -586,9 +591,76 @@ void Exploration::actMore(Action action, bool exploring) {
 		if (g.selected >= 0)
 			loseHealth(g.party.members[static_cast<size_t>(g.selected)], 3); // plan portraits
 		break;
+	case Action::QuickSave: // plan save-load: written once this frame's view is drawn (its picture)
+		if (exploring && g.downFor < 0.f)
+			quickSave_ = true;
+		else if (exploring)
+			ui::message("Can't save now");
+		break;
+	case Action::QuickLoad:
+		if (exploring)
+			quickLoad();
+		break;
 	default:
 		break;
 	}
+}
+
+// Plan save-load: the menu over the paused game, told whether there is progress to lose and whether the party may
+// save; the view drawn next is the picture a save there gets.
+void Exploration::openMenu() {
+	const GameState& g = p_.game;
+	menu_.open(
+		unsavedProgress(g.played, savedPlay_),
+		g.downFor < 0.f,
+		defaultSaveName(common(*p_.world).header.name.value, std::time(nullptr))
+	);
+	grabPicture_ = true;
+}
+
+bool Exploration::saveInto(int slot, const std::string& name) {
+	GameState& g = p_.game;
+	StoreMap(g, *p_.world); // what the party leaves on this map is in the save (plan game-state-complete)
+	if (!WriteSaveGame(g, *p_.world, slot, name, picture_)) {
+		ui::message("Could not save (see game.log)");
+		return false;
+	}
+	savedPlay_ = g.played;
+	ui::message(slot == QUICK_SLOT ? "Quick saved" : "Saved: " + name);
+	return true;
+}
+
+bool Exploration::loadFrom(const std::string& path, std::string& error) {
+	std::unique_ptr<GameState> state = ReadSaveGame({p_.tables, p_.partyTables, MEDIA_DIR}, path, error);
+	if (!state)
+		return false;
+	load(std::move(state));
+	return true;
+}
+
+void Exploration::quickLoad() {
+	const std::string path = slotFile(SavesDir(), QUICK_SLOT);
+	std::error_code ec;
+	std::string error;
+	if (!std::filesystem::exists(path, ec))
+		ui::message("No quick save");
+	else if (!loadFrom(path, error))
+		ui::message("Can't load the quick save: " + error);
+}
+
+// The main menu's Load or Save taken (plan save-load).
+void Exploration::takeMenuRequest() {
+	const std::optional<MainMenuScreen::Request> r = menu_.takeRequest();
+	if (!r)
+		return;
+	if (r->action == MenuAction::Save) {
+		if (saveInto(r->slot.slot, r->name))
+			menu_.saved();
+		return;
+	}
+	std::string error;
+	if (!loadFrom(r->slot.path, error))
+		menu_.notice("Can't load: " + error);
 }
 
 // The mouse on the view and the party bar: the clicks, free look's turn.
@@ -655,6 +727,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 }
 
 bool Exploration::update(int frame) {
+	takeMenuRequest();
 	if (menu_.ending() || loaded_) // the main menu's New game or Exit (plan main-menu), a saved game loaded
 		return false;
 	// A building's screen or a talk box needs the pointer (plans village-npcs, village-walkers): free look lets it go
@@ -800,6 +873,8 @@ void Exploration::updateWorld(float seconds, int now) {
 	enemiesNear_ = p_.fight.state().enemyNear(g.cam.body.x, g.cam.body.z, SAFE_DISTANCE);
 	screens_.update(seconds); // the rest screen's fast clock (plan calendar)
 	const float world = still ? 0.f : turnSeconds(seconds);
+	if (!menu_.isOpen()) // plan save-load: the play time a slot shows
+		g.played += std::min(seconds, MAX_FRAME_SECONDS);
 	if (!still && g.downFor < 0.f)
 		moveParty(Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
 	if (std::optional<ExploredGrid>& grid = g.maps[mapName(g.mapDir)].explored) // plan map-screen
@@ -962,6 +1037,14 @@ void Exploration::draw(int w, int h) {
 	dimDay(day, clouds);
 	easeGlare(drawView(w, h, day, clouds));
 	followMinimap();
+	if (grabPicture_ || quickSave_) { // plan save-load: the view, before the bar and the screens over it
+		picture_ = GrabSavePicture(w, h);
+		grabPicture_ = false;
+	}
+	if (quickSave_) {
+		quickSave_ = false;
+		saveInto(QUICK_SLOT, "Quick save");
+	}
 	const ScreenContext shown = screenContext();
 	if (!menu_.isOpen()) { // the main menu hides the bar (plan main-menu)
 		p_.hud.draw(hudFrame(sunColour, shown), w, h, now_);

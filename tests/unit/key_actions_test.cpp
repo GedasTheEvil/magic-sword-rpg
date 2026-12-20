@@ -1,5 +1,5 @@
-// The exploration's key table (plan exploration-split): one action per key, the debug keys off F5 and F9 (quick save
-// and load) and off with DEBUG_KEYS, no action on a walk key.
+// The exploration's key table (plan exploration-split): one action per key, F5 and F9 quick save and load (plan
+// save-load, never a debug key), the debug keys off with DEBUG_KEYS, no action on a walk key.
 #include "../../external/doctest/doctest.h"
 #include "../../src/game/key_actions.h"
 #include "../../src/game/party_move.h"
@@ -12,12 +12,11 @@ TEST_CASE("key actions: no two actions share a key") {
 			CHECK_MESSAGE(KEY_BINDINGS[i].key != KEY_BINDINGS[j].key, SDL_GetScancodeName(KEY_BINDINGS[i].key));
 }
 
-TEST_CASE("key actions: no action on a walk key, none on F5 or F9") {
-	for (const KeyBinding& b : KEY_BINDINGS) {
+TEST_CASE("key actions: no action on a walk key; F5 and F9 quick save and load, also in a release") {
+	for (const KeyBinding& b : KEY_BINDINGS)
 		CHECK_FALSE(std::ranges::contains(WALK_KEYS, b.key));
-		CHECK(b.key != SDL_SCANCODE_F5);
-		CHECK(b.key != SDL_SCANCODE_F9);
-	}
+	CHECK(actionOf(SDL_SCANCODE_F5, false) == Action::QuickSave);
+	CHECK(actionOf(SDL_SCANCODE_F9, false) == Action::QuickLoad);
 }
 
 TEST_CASE("key actions: a key's action, an action's first key, the debug keys behind their flag") {

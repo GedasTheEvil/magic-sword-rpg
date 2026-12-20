@@ -27,6 +27,8 @@ enum class Action {
 	Spellbook, // open and close
 	Character, // the selected one's screen (plan inventory-screen)
 	FreeLook, // plan monster-combat: the mouse turns the view
+	QuickSave, // F5 (plan save-load)
+	QuickLoad, // F9
 	DebugKill, // the nearest monster killed (plan monster-combat)
 	DebugRespawn, // the map's monsters back, its kills forgotten (plan monster-combat)
 	DebugHurt, // the selected one loses 3 health (plan portraits)
@@ -59,8 +61,10 @@ inline constexpr auto KEY_BINDINGS = std::to_array<KeyBinding>({
 	{SDL_SCANCODE_C, Action::Spellbook},
 	{SDL_SCANCODE_I, Action::Character},
 	{SDL_SCANCODE_TAB, Action::FreeLook},
+	{SDL_SCANCODE_F5, Action::QuickSave},
+	{SDL_SCANCODE_F9, Action::QuickLoad},
 	{SDL_SCANCODE_K, Action::DebugKill, true},
-	{SDL_SCANCODE_F6, Action::DebugRespawn, true}, // F5 and F9 left free (quick save and load)
+	{SDL_SCANCODE_F6, Action::DebugRespawn, true},
 	{SDL_SCANCODE_H, Action::DebugHurt, true},
 });
 

@@ -21,6 +21,9 @@ class Rng {
 	int below(int n) { return n <= 0 ? 0 : static_cast<int>(next() % static_cast<uint32_t>(n)); } // 0 .. n - 1
 	bool chance(float p) { return static_cast<float>(next() % 10000U) < p * 10000.f; }
 	bool percent(int p) { return below(100) < p; }
+	// Where the stream stands, and the stream put back there (a save game, plan save-load).
+	[[nodiscard]] uint64_t raw() const { return state; }
+	void setRaw(uint64_t raw) { state = raw; }
 
   private:
 	uint64_t state;

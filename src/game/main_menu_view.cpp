@@ -1,11 +1,15 @@
 #include "main_menu_view.h"
+#include "saves.h"
 #include "scenario.h"
 #include "shot.h"
 #include "../audio/sound.h"
 #include "../render/brightness.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
+#include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_video.h>
+#include <filesystem>
+#include <format>
 #include <string>
 
 using ui::Rect;
@@ -120,6 +124,12 @@ void MainMenuView::draw(const MainMenu& menu, int resX, int resY) {
 	case MenuPage::Confirm:
 		confirmPage(menu, l);
 		break;
+	case MenuPage::Slots:
+		slotsPage(menu, l);
+		break;
+	case MenuPage::Name:
+		namePage(menu, l);
+		break;
 	}
 	ui::endScreen();
 }
@@ -143,15 +153,19 @@ void MainMenuView::mainPage(const MainMenu& menu, const MainMenuLayout& l) {
 	ui::ornamentBand({name.x + name.w + 1.f, bandY, l.title.x + l.title.w - name.x - name.w - 1.f, bandH});
 	label(title_, name, GAME_NAME, false);
 	ui::panel(l.panel, 1.f);
-	const std::vector<MenuEntry> entries = menuEntries(menu.inGame);
+	const std::vector<MenuEntry> entries = menuEntries(menu.inGame, menu.canSave);
 	for (size_t i = 0; i < entries.size(); i++)
 		button(l.buttons[i], entries[i].label, static_cast<int>(i) == menu.focus, entries[i].enabled);
 }
 
+void MainMenuView::pageTitle(const MainMenuLayout& l, const char* text) {
+	const float titleW = heading_.TextWidth(text) + 10.f;
+	label(heading_, {l.title.cx() - titleW / 2, l.title.y, titleW, l.title.h}, text, false);
+}
+
 void MainMenuView::optionsPage(const MainMenu& menu, const MainMenuLayout& l) {
 	ui::panel(l.panel, 1.f);
-	const float titleW = heading_.TextWidth("Options") + 10.f;
-	label(heading_, {l.title.cx() - titleW / 2, l.title.y, titleW, l.title.h}, "Options", false);
+	pageTitle(l, "Options");
 	for (int i = 0; i < OPTION_ROWS; i++) {
 		const OptionRowRects& r = l.rows[static_cast<size_t>(i)];
 		const auto row = static_cast<OptionRow>(i);
@@ -177,20 +191,136 @@ void MainMenuView::confirmPage(const MainMenu& menu, const MainMenuLayout& l) {
 	ui::strokeRect(l.question, ui::WOOD, 1.f, 1.5f);
 	const Rect top = {l.question.x, l.question.cy(), l.question.w, l.question.h / 2};
 	const Rect bottom = {l.question.x, l.question.y, l.question.w, l.question.h / 2};
+	const char* question = "Exit the game?";
+	std::string detail = "Unsaved progress is lost.";
+	switch (menu.asking) {
+	case MenuItem::NewGame:
+		question = "Start a new game?";
+		break;
+	case MenuItem::Load:
+		question = "Load this game?";
+		break;
+	case MenuItem::Save:
+		question = "Overwrite this save?";
+		detail = chosenSlot(menu) != nullptr ? slotName(*chosenSlot(menu)) : "";
+		break;
+	default:
+		break;
+	}
 	ui::beginText();
-	ui::textCenteredIn(
-		heading_,
-		top,
-		menu.asking == MenuItem::NewGame ? "Start a new game?" : "Exit the game?",
-		ui::palette().ink
-	);
-	ui::textCenteredIn(small_, bottom, "Unsaved progress is lost.", ui::palette().inkDim);
+	ui::textCenteredIn(heading_, top, question, ui::palette().ink);
+	ui::textCenteredIn(small_, bottom, detail.c_str(), ui::palette().inkDim);
 	ui::beginShapes();
 	button(l.yes, "Yes", menu.focus == 0, true);
 	button(l.no, "No", menu.focus == 1, true);
 }
 
+int MainMenuView::picture(const std::string& path, std::int64_t savedAt) {
+	auto it = pictures_.find(path);
+	if (it == pictures_.end() || it->second.first != savedAt) {
+		std::error_code ec;
+		Texture t;
+		if (std::filesystem::exists(path, ec) && t.LoadPNG(path.c_str(), TexFilter::Flat) != 0)
+			t.ClampToEdge();
+		it = pictures_.insert_or_assign(path, std::pair{savedAt, std::move(t)}).first;
+	}
+	return it->second.second.ID();
+}
+
+void MainMenuView::slotsPage(const MainMenu& menu, const MainMenuLayout& l) {
+	ui::panel(l.panel, 1.f);
+	pageTitle(l, menu.saving ? "Save" : "Load");
+	for (size_t i = 0; i < menu.slots.size(); i++) {
+		const SlotInfo& slot = menu.slots[i];
+		const bool focused = static_cast<int>(i) == menu.focus;
+		const bool enabled = menu.saving || (slot.used && !slot.broken);
+		const ui::TileStyle style = !enabled  ? ui::TileStyle::Disabled
+									: focused ? ui::TileStyle::Red
+											  : ui::TileStyle::Linen;
+		const Rect t = ui::tile(l.slotRows[i], style, focused, false);
+		const std::string number = slot.slot == QUICK_SLOT ? "Q" : std::format("{}", slot.slot + 1);
+		const ui::Color ink = !enabled ? ui::palette().inkDim : focused ? ui::LINEN : ui::palette().ink;
+		ui::beginText();
+		ui::textMiddle(body_, t.x + 2.f, t.cy(), number.c_str(), ink);
+		ui::textMiddle(body_, t.x + 8.f, t.cy(), slotName(slot).c_str(), ink);
+		ui::beginShapes();
+	}
+	if (menu.slots.empty()) {
+		ui::beginText();
+		ui::textMiddle(body_, 14.f, 78.f, "No saved games", ui::palette().inkDim);
+		ui::beginShapes();
+	}
+	const int shown = menu.focus < slotsBack(menu) ? menu.focus : menu.chosen;
+	if (shown >= 0 && shown < slotsBack(menu))
+		slotDetails(menu, l, menu.slots[static_cast<size_t>(shown)]);
+	if (!menu.notice.empty()) {
+		ui::beginText();
+		ui::textCenteredIn(small_, l.notice, menu.notice.c_str(), ui::ORNAMENT_RED);
+		ui::beginShapes();
+	}
+	button(l.back, "Back", menu.focus == slotsBack(menu), true);
+}
+
+void MainMenuView::slotDetails(const MainMenu& menu, const MainMenuLayout& l, const SlotInfo& slot) {
+	ui::field(l.picture, 1.f);
+	const bool readable = slot.used && !slot.broken;
+	if (const int id = readable ? picture(slotPicture(menu.savesDir, slot.slot), slot.head.savedAt) : 0; id != 0)
+		ui::texturedRect(l.picture, id, {1.f, 1.f, 1.f});
+	ui::strokeRect(l.picture, ui::WOOD, 1.f, 1.5f);
+	ui::beginText();
+	ui::textCenteredIn(body_, l.slotName, slotName(slot).c_str(), ui::palette().ink);
+	if (readable) {
+		ui::textCenteredIn(small_, l.slotPlace, slotPlace(slot.head).c_str(), ui::palette().ink);
+		ui::textCenteredIn(small_, l.slotTimes, slotTimes(slot.head).c_str(), ui::palette().inkDim);
+	}
+	ui::beginShapes();
+	if (!readable)
+		return;
+	for (size_t i = 0; i < l.portraits.size(); i++) {
+		ui::field(l.portraits[i], 1.f);
+		if (const int id = portraits_.texture(slot.head.portraits[i], Expression::Neutral); id != 0)
+			ui::texturedRect(l.portraits[i], id, {1.f, 1.f, 1.f});
+		ui::strokeRect(l.portraits[i], ui::WOOD, 1.f, 1.f);
+	}
+}
+
+void MainMenuView::namePage(const MainMenu& menu, const MainMenuLayout& l) {
+	ui::panel(l.panel, 1.f);
+	pageTitle(l, "Name the save");
+	ui::field(l.nameField, 1.f);
+	ui::strokeRect(l.nameField, ui::ORNAMENT_RED, 1.f, 2.f);
+	ui::beginText();
+	const std::string shown = menu.typed + "_"; // the caret
+	ui::textMiddle(body_, l.nameField.x + 2.f, l.nameField.cy(), shown.c_str(), ui::palette().ink);
+	ui::beginShapes();
+	button(l.save, "Save", menu.focus == 0, true);
+	button(l.back, "Back", menu.focus == 1, true);
+}
+
 MenuAction MenuEvent(MainMenu& menu, const SDL_Event& event, int windowW, int windowH) {
+	if (menu.page == MenuPage::Name) { // the letters are typed, not keys (W, Space, Backspace)
+		if (event.type == SDL_EVENT_TEXT_INPUT) {
+			typeSaveName(menu, event.text.text);
+			return MenuAction::None;
+		}
+		if (event.type == SDL_EVENT_KEY_DOWN) {
+			switch (event.key.scancode) {
+			case SDL_SCANCODE_BACKSPACE:
+				eraseSaveName(menu);
+				return MenuAction::None;
+			case SDL_SCANCODE_RETURN:
+			case SDL_SCANCODE_KP_ENTER:
+				return event.key.repeat ? MenuAction::None : menuKey(menu, MenuKey::Enter);
+			case SDL_SCANCODE_ESCAPE:
+				return event.key.repeat ? MenuAction::None : menuKey(menu, MenuKey::Back);
+			case SDL_SCANCODE_LEFT:
+			case SDL_SCANCODE_RIGHT:
+				return menuKey(menu, event.key.scancode == SDL_SCANCODE_LEFT ? MenuKey::Left : MenuKey::Right);
+			default:
+				return MenuAction::None;
+			}
+		}
+	}
 	if (event.type == SDL_EVENT_KEY_DOWN) {
 		const std::optional<MenuKey> key = keyOf(event.key.scancode, event.key.repeat);
 		return key ? menuKey(menu, *key) : MenuAction::None;
@@ -205,16 +335,55 @@ MenuAction MenuEvent(MainMenu& menu, const SDL_Event& event, int windowW, int wi
 	return MenuAction::None;
 }
 
-void MainMenuScreen::open() {
+void FollowTextInput(SDL_Window* window, const MainMenu& menu) {
+	const bool typing = menu.page == MenuPage::Name;
+	if (typing != SDL_TextInputActive(window)) {
+		if (typing)
+			SDL_StartTextInput(window);
+		else
+			SDL_StopTextInput(window);
+	}
+}
+
+void MainMenuScreen::open(bool unsaved, bool canSave, std::string defaultName) {
 	menu_ = openMenu(true, settings_, WindowSizesFor(window_));
+	menu_.unsaved = unsaved;
+	menu_.canSave = canSave;
+	menu_.savesDir = SavesDir();
+	menu_.defaultName = std::move(defaultName);
 	open_ = true;
 	ending_.reset();
+	request_.reset();
+}
+
+void MainMenuScreen::notice(std::string text) {
+	menu_.notice = std::move(text);
+	menu_.page = MenuPage::Slots;
+	menu_.focus = menu_.chosen >= 0 ? menu_.chosen : slotsBack(menu_);
+}
+
+void MainMenuScreen::saved() {
+	menu_.page = MenuPage::Main;
+	menu_.focus = 0;
+	menu_.unsaved = false;
+}
+
+void MainMenuScreen::close() {
+	open_ = false;
+	FollowTextInput(window_.window, MainMenu{});
 }
 
 bool MainMenuScreen::handle(const SDL_Event& event, ScreenContext& c) {
-	switch (const MenuAction action = MenuEvent(menu_, event, c.windowW, c.windowH)) {
+	const MenuAction action = MenuEvent(menu_, event, c.windowW, c.windowH);
+	FollowTextInput(window_.window, menu_);
+	switch (action) {
 	case MenuAction::Resume:
 		close();
+		break;
+	case MenuAction::Load:
+	case MenuAction::Save:
+		if (const SlotInfo* slot = chosenSlot(menu_))
+			request_ = Request{action, *slot, menu_.typed};
 		break;
 	case MenuAction::Apply:
 		apply(window_, settings_, menu_.applied);
@@ -231,8 +400,16 @@ bool MainMenuScreen::handle(const SDL_Event& event, ScreenContext& c) {
 
 void MainMenuScreen::draw(const ScreenContext& c) { view_.draw(menu_, c.resX, c.resY); }
 
-MenuAction RunTitleMenu(GlWindow& window, Settings& settings, const Options& o, int& status) {
+MenuAction RunTitleMenu(
+	GlWindow& window,
+	Settings& settings,
+	const Options& o,
+	int& status,
+	const SaveLoader& load,
+	std::unique_ptr<GameState>& loaded
+) {
 	MainMenu menu = openMenu(false, settings, WindowSizesFor(window));
+	menu.savesDir = SavesDir();
 	MainMenuView view; // its textures go before the GL context: at the return
 	int frame = 0;
 	for (;;) {
@@ -250,6 +427,13 @@ MenuAction RunTitleMenu(GlWindow& window, Settings& settings, const Options& o, 
 				apply(window, settings, menu.applied);
 			else if (action == MenuAction::NewGame || action == MenuAction::Exit)
 				return action;
+			else if (const SlotInfo* slot = chosenSlot(menu); action == MenuAction::Load && slot != nullptr) {
+				std::string error;
+				loaded = load(slot->path, error);
+				if (loaded)
+					return action;
+				menu.notice = "Can't load: " + error;
+			}
 		}
 		int w = 0, h = 0;
 		window.pixelSize(w, h);

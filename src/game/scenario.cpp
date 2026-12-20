@@ -494,6 +494,7 @@ bool load(const std::string& path, Mode mode) {
 		return true;
 	gRun.name = std::filesystem::path(path).stem().string();
 	gRun.outDir = "tests/out/" + gRun.name;
+	std::filesystem::remove_all(gRun.outDir + "/saves"); // plan save-load: a run starts with no saves
 	std::filesystem::create_directories(gRun.outDir);
 	gRun.result.open(gRun.outDir + "/result.txt", std::ios::trunc);
 	gRun.next = 0;
@@ -504,6 +505,7 @@ bool load(const std::string& path, Mode mode) {
 
 Mode mode() { return gRun.mode; }
 bool running() { return gRun.mode == Mode::Run; }
+const std::string& outDir() { return gRun.outDir; }
 const Setup& setup() { return gRun.setup; }
 
 void giveItems(const Tables& tables, Party& party, std::vector<std::string>& errors) {

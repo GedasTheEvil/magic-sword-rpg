@@ -203,5 +203,6 @@ in `fieldDefs()`, its getter in `fieldValue()` and a row above. The unit tests f
 
 ## Output
 
-`tests/out/` (not tracked): shots and the scenarios' results (`tests/out/<name>/`). `game.log` in the repo root: the
+`tests/out/` (not tracked): shots and the scenarios' results (`tests/out/<name>/`; a run's save games in
+`tests/out/<name>/saves/`, emptied at its start: plan save-load). `game.log` in the repo root: the
 last runs' log (a run appends to it).

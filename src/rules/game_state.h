@@ -3,8 +3,8 @@
 
 // The game's state, gathered in one place (plan architecture-game-state): the party, where it stands and looks, the
 // map it is on, the clock, its fall, what it left behind on each map (plan game-state-complete: all of the game's
-// mutable state, nothing of it kept elsewhere). What a save game will hold (plan save-load); main keeps one, the
-// scenario runner and the HUD read it. GL-free.
+// mutable state, nothing of it kept elsewhere). A save game holds it (plan save-load, save_game.h: what is saved and
+// what starts anew); main keeps one, the scenario runner and the HUD read it. GL-free.
 
 #include "character.h"
 #include "fight_state.h"
@@ -47,6 +47,7 @@ struct GameState {
 	MapStates maps;
 	TurnMode turn; // plan turn-mode: on or off, the round's phase
 	Rng talkRng{7}; // a talk's pool line's pick (plan village-npcs)
+	double played = 0.0; // real seconds played (plan save-load): the menu held no time; a save's slot shows it
 };
 
 #endif

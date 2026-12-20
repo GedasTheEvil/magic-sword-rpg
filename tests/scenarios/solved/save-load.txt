@@ -1,0 +1,71 @@
+# Save and load (plan save-load): F5 quick saves, the party walks on, F9 brings it back to the spot; the main menu's
+# Save writes slot 1 (named), its Load reads it back; after a New game, the title's Load does too.
+map test-region
+at 118 222
+face 0
+wait 3
+key F5
+wait 2
+walk forward 4
+expect z < 218.5
+key F9
+wait 10
+expect screen == game
+expect z > 221.5
+expect z < 222.5
+key Escape
+wait 1
+key Down
+key Down
+key Down
+key Return
+wait 1
+shot save-page
+key Return
+wait 1
+key Backspace
+key Backspace
+key Backspace
+key Backspace
+type Run
+wait 1
+shot name-page
+key Return
+wait 2
+expect screen == menu
+key Escape
+wait 1
+expect screen == game
+walk forward 3
+expect z < 219.5
+key Escape
+wait 1
+key Down
+key Down
+key Return
+wait 1
+shot load-page
+key Return
+wait 10
+expect screen == game
+expect z > 221.5
+expect z < 222.5
+walk forward 3
+key Escape
+wait 1
+key Down
+key Return
+wait 5
+expect screen == create
+key Escape
+wait 2
+expect screen == title
+key Down
+key Return
+wait 1
+shot title-load-page
+key Return
+wait 10
+expect screen == game
+expect z > 221.5
+expect z < 222.5

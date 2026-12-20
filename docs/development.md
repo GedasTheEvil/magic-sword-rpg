@@ -114,7 +114,7 @@ without a window. The drawing of the world stays in the game, reading the sim's 
 
 ## Saved data
 
-What a save game will hold (plan save-load) is the `GameState` (`src/rules/game_state.h`), all of the game's mutable
+What a save game holds (plan save-load, [Save games](#save-games)) is the `GameState` (`src/rules/game_state.h`), all of the game's mutable
 state, nothing of it kept elsewhere (plan game-state-complete): a new thing that changes in play and must outlive a
 trip or a load goes there, not into a screen, a view or a static. Per map it holds a `MapState`
 (`src/world/map_state.h`, `GameState::maps` by map name): its kills, forage picks, explored grid and movers. The parts
@@ -130,6 +130,30 @@ Saved data names things so that a content change keeps old saves loading (AGENTS
   its ordinal among that row's lines (`rat:2`), and `#N` its number in the line's group (`rat:2#0`; `lineKey`,
   `groupKey`, `src/world/map_lines.h`); a villager by its walker line (`walker:villager:2`); a mover by its sector
   and part (`gate:ceil`, `moverKey`). Never by the place in a vector or the line number.
+
+## Save games
+
+A save game (plan save-load, `src/rules/save_game.h`) is text: the head (`MAGIC-SWORD-SAVE <version>`, then name,
+map, title, times, portraits up to `head-end`), then one line per thing saved, a tag and its fields apart by tabs,
+`END` last (a file cut short is refused). The lines after `member N` are that character's, after `map-state NAME`
+that map's. Ten slots and the quick save in `$XDG_DATA_HOME/magic-sword-rpg/saves/` (else
+`~/.local/share/magic-sword-rpg/saves/`; a scenario run's in `tests/out/<name>/saves/`, emptied at its start), each
+written to a temp file and renamed over the old one.
+
+Since this plan old saves must keep loading (AGENTS.md, Save games). A change to what is saved:
+
+* new data gets a new tag (or a new field at the end of a line), read with a default when it is missing: a save made
+  before it loads as before. `readSave` skips a tag it does not know (a warning in `game.log`), so an older build
+  reads a newer save too;
+* a thing the tables no longer have (an item, a spell, an award, a quest) is dropped with a warning, never a failure;
+  only a class the tables lack, a bad number, a missing member or map, or a cut file breaks a save;
+* an old tag never changes its meaning; if it must, raise `SAVE_VERSION` and read the old meaning for the old
+  version;
+* each version keeps a fixture in `tests/saves/` (`v1.sav` and on, written by `MSR_WRITE_SAVE_FIXTURE=tests/saves/vN.sav
+  bin/unit -tc='*fixture*'`) and a unit test that loads it (`save_game_test.cpp`): `make check` then catches a change
+  that breaks an old save. Never rewrite an old fixture.
+
+What is saved and what starts anew on a load: `save_game.h`'s head comment.
 
 ## GL core path
 

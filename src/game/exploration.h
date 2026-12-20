@@ -17,6 +17,7 @@
 #include "party_move.h"
 #include "party_screens.h"
 #include "rest_screen.h"
+#include "saves.h"
 #include "scenario.h"
 #include "screen.h"
 #include "soundscape.h"
@@ -138,6 +139,13 @@ class Exploration {
 	void leftClick(const SDL_Event& event);
 	void rightClick(const SDL_Event& event);
 	void toggleFreeLook();
+	// Plan save-load: the main menu opened; a save into a slot (false: not written, the message line says so); a save
+	// file loaded (false: `error` says why); F9; the menu's Load or Save taken.
+	void openMenu();
+	bool saveInto(int slot, const std::string& name);
+	bool loadFrom(const std::string& path, std::string& error);
+	void quickLoad();
+	void takeMenuRequest();
 	// The trip taken (plan map-links): false when the window closed during its loading.
 	bool takeTrip(const Trip& trip);
 	// The frame's systems in turn (plan exploration-split); the GL-free rules in src/rules/world_update.h.
@@ -189,6 +197,12 @@ class Exploration {
 	int glareAt_ = 0; // the GameClock time it was last eased at
 	Soundscape soundscape_; // the music, the ambience layers (the rain's loop: plan rain), placed one-shots
 	std::unique_ptr<GameState> loaded_; // load's
+	// Plan save-load: the play time at the last save or load (unsaved progress after it), the view's picture for the
+	// next save, grabbed from the next frame drawn (the menu opened, F5), a quick save waiting for it.
+	double savedPlay_ = 0.0;
+	SavePicture picture_;
+	bool grabPicture_ = false;
+	bool quickSave_ = false;
 };
 
 #endif

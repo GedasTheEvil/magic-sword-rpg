@@ -114,5 +114,6 @@ prints the command) on the `main` commit that carries it (for a worktree task: a
 Its section in [docs/release-notes.md](docs/release-notes.md) comes with it, written by `plan.py`: never edit that file by hand.
 
 ## Save games
-No save format yet. Once the first release ships one, old saves must keep loading in later releases: new saved data
-gets a new tag and a default for old saves (the dungeon-crawl rule, plan old-saves-load there).
+The first save format has shipped (plan save-load): old saves must keep loading in later releases. New saved data
+gets a new tag and a default for old saves (the dungeon-crawl rule, plan old-saves-load there); each format version
+keeps its fixture in `tests/saves/`. Rules: [development.md](docs/development.md#save-games).

@@ -1,0 +1,715 @@
+#include "save_game.h"
+#include "inventory.h"
+#include <charconv>
+#include <format>
+#include <optional>
+#include <utility>
+
+namespace {
+
+constexpr std::string_view MAGIC = "MAGIC-SWORD-SAVE";
+constexpr std::string_view HEAD_END = "head-end";
+constexpr std::string_view END = "END";
+
+// --- Writing ---
+
+// A field as written: no tab or line break in it (a name typed by the player), numbers as std::format's shortest
+// form that reads back the same, a switch 0 or 1.
+std::string field(std::string_view text) {
+	std::string out(text);
+	for (char& ch : out)
+		if (ch == '\t' || ch == '\n' || ch == '\r')
+			ch = ' ';
+	return out;
+}
+std::string field(const std::string& text) { return field(std::string_view(text)); }
+std::string field(const char* text) { return field(std::string_view(text)); }
+std::string field(bool on) { return on ? "1" : "0"; }
+template <typename T>
+	requires std::is_arithmetic_v<T>
+std::string field(T value) {
+	return std::format("{}", value);
+}
+
+class Out {
+  public:
+	template <typename... Fields> void put(std::string_view tag, const Fields&... fields) {
+		text_ += tag;
+		((text_ += '\t', text_ += field(fields)), ...);
+		text_ += '\n';
+	}
+	[[nodiscard]] std::string take() { return std::move(text_); }
+
+  private:
+	std::string text_;
+};
+
+std::string positionName(int position) {
+	return position < static_cast<int>(Slot::Ring) ? SLOT_NAMES[static_cast<size_t>(position)]
+												   : std::format("ring{}", position - static_cast<int>(Slot::Ring) + 1);
+}
+
+void putItem(Out& out, std::string_view tag, const std::string& where, const Item& item) {
+	out.put(tag, where, item.id, item.enchantment, item.amount, item.identified);
+}
+
+void putBuff(Out& out, std::string_view tag, const Buff& b) {
+	out.put(
+		tag,
+		b.spell,
+		SPELL_EFFECT_NAMES[static_cast<size_t>(b.effect)],
+		SKILL_NAMES[static_cast<size_t>(b.school)],
+		RANK_NAMES[static_cast<size_t>(b.rank)],
+		b.amount,
+		b.until,
+		CONDITION_NAMES[static_cast<size_t>(b.condition)]
+	);
+}
+
+void putMember(Out& out, int index, const Character& c) {
+	out.put("member", index);
+	out.put("name", c.name);
+	out.put("portrait", c.portrait);
+	out.put("sex", SEX_NAMES[static_cast<size_t>(c.sex)]);
+	out.put("class", c.classId);
+	out.put("homeland", HOMELAND_NAMES[static_cast<size_t>(c.homeland)]);
+	for (size_t a = 0; a < ATTRIBUTE_NAMES.size(); a++)
+		out.put("attribute", ATTRIBUTE_NAMES[a], c.attributes[a]);
+	out.put("age", c.age);
+	out.put("level", c.level);
+	out.put("experience", c.experience);
+	out.put("skill-points", c.skillPoints);
+	for (size_t s = 1; s < SKILL_NAMES.size(); s++) // 0: Skill::None
+		if (const SkillLevel& k = c.skills[s]; k.level > 0)
+			out.put("skill", SKILL_NAMES[s], k.level, RANK_NAMES[static_cast<size_t>(k.rank)]);
+	out.put("health", c.health, c.healthMax);
+	out.put("mana", c.mana, c.manaMax);
+	for (size_t k = 0; k < CONDITION_NAMES.size(); k++)
+		if (c.conditions.test(k))
+			out.put("condition", CONDITION_NAMES[k], c.conditionSince[k]);
+	for (size_t r = 0; r < RESISTANCE_NAMES.size(); r++)
+		out.put("resist", RESISTANCE_NAMES[r], c.resist[r]);
+	for (int p = 0; p < DOLL_POSITIONS; p++)
+		if (const Item& item = c.doll[static_cast<size_t>(p)]; !item.empty())
+			putItem(out, "worn", positionName(p), item);
+	for (const PlacedItem& placed : c.inventory.items())
+		out.put(
+			"item",
+			placed.x,
+			placed.y,
+			placed.item.id,
+			placed.item.enchantment,
+			placed.item.amount,
+			placed.item.identified
+		);
+	for (const std::string& award : c.awards)
+		out.put("award", award);
+	for (const std::string& spell : c.spells)
+		out.put("spell", spell);
+	if (!c.quickSpell.empty())
+		out.put("quick-spell", c.quickSpell);
+	for (const Buff& b : c.buffs)
+		putBuff(out, "buff", b);
+}
+
+// The explored cells as runs: unseen, seen, unseen... counts, apart by spaces (a 256 x 256 grid in a few hundred
+// bytes).
+std::string runsOf(const std::vector<std::uint8_t>& seen) {
+	std::string out;
+	std::uint8_t now = 0;
+	size_t run = 0;
+	for (const std::uint8_t cell : seen) {
+		const std::uint8_t v = cell != 0 ? 1 : 0;
+		if (v != now) {
+			out += std::format("{} ", run);
+			now = v;
+			run = 0;
+		}
+		run++;
+	}
+	out += std::format("{}", run);
+	return out;
+}
+
+void putMap(Out& out, const std::string& name, const MapState& s) {
+	out.put("map-state", name);
+	out.put("provoked", s.provoked);
+	for (const auto& [key, d] : s.kills)
+		out.put("kill", key, d.x, d.y, d.z, d.yawDeg, d.looted);
+	for (const std::string& key : s.picked)
+		out.put("picked", key);
+	if (s.explored) {
+		const ExploredGrid& e = *s.explored;
+		out.put("explored", e.area.x, e.area.z, e.area.metres, e.area.cells, e.sight, runsOf(e.seen));
+	}
+	for (const auto& [key, m] : s.movers)
+		out.put("mover", key, m.height, static_cast<int>(m.phase), m.waited);
+}
+
+// --- Reading ---
+
+std::vector<std::string_view> splitFields(std::string_view line) {
+	std::vector<std::string_view> out;
+	for (size_t start = 0;;) {
+		const size_t tab = line.find('\t', start);
+		out.push_back(line.substr(start, tab == std::string_view::npos ? std::string_view::npos : tab - start));
+		if (tab == std::string_view::npos)
+			return out;
+		start = tab + 1;
+	}
+}
+
+template <typename T> bool number(std::string_view text, T& value) {
+	const auto [end, ec] = std::from_chars(text.data(), text.data() + text.size(), value);
+	return ec == std::errc() && end == text.data() + text.size();
+}
+
+template <size_t N> int nameIndex(const std::array<const char*, N>& names, std::string_view name) {
+	for (size_t i = 0; i < N; i++)
+		if (name == names[i])
+			return static_cast<int>(i);
+	return -1;
+}
+
+int positionOf(std::string_view name) {
+	if (name.starts_with("ring") && name.size() > 4) {
+		int n = 0;
+		return number(name.substr(4), n) && n >= 1 && n <= RING_SLOTS ? static_cast<int>(Slot::Ring) + n - 1 : -1;
+	}
+	const int slot = nameIndex(SLOT_NAMES, name);
+	return slot == static_cast<int>(Slot::Ring) ? -1 : slot;
+}
+
+// The lines of a text, its line breaks dropped (a \r too).
+class Lines {
+  public:
+	explicit Lines(std::string_view text) : text_(text) {}
+	bool next(std::string_view& line) {
+		if (pos_ >= text_.size())
+			return false;
+		const size_t nl = text_.find('\n', pos_);
+		line = text_.substr(pos_, nl == std::string_view::npos ? std::string_view::npos : nl - pos_);
+		pos_ = nl == std::string_view::npos ? text_.size() : nl + 1;
+		if (line.ends_with('\r'))
+			line.remove_suffix(1);
+		number_++;
+		return true;
+	}
+	[[nodiscard]] int number() const { return number_; }
+
+  private:
+	std::string_view text_;
+	size_t pos_ = 0;
+	int number_ = 0;
+};
+
+// The head's lines up to head-end; false (`error`) on a bad one or no first line.
+bool readHead(Lines& lines, SaveHead& head, std::string& error) {
+	std::string_view line;
+	if (!lines.next(line)) {
+		error = "empty file";
+		return false;
+	}
+	const std::vector<std::string_view> first = splitFields(line);
+	if (first.size() < 2 || first[0] != MAGIC || !number(first[1], head.version) || head.version < 1) {
+		error = "not a save game";
+		return false;
+	}
+	while (lines.next(line)) {
+		if (line == HEAD_END)
+			return true;
+		const std::vector<std::string_view> f = splitFields(line);
+		const std::string_view tag = f[0];
+		bool ok = f.size() >= 2;
+		if (!ok)
+			;
+		else if (tag == "name")
+			head.name = f[1];
+		else if (tag == "map")
+			head.map = f[1];
+		else if (tag == "title")
+			head.title = f[1];
+		else if (tag == "saved")
+			ok = number(f[1], head.savedAt);
+		else if (tag == "played")
+			ok = number(f[1], head.played);
+		else if (tag == "minutes")
+			ok = number(f[1], head.minutes);
+		else if (tag == "portraits")
+			for (size_t i = 0; i < head.portraits.size() && ok; i++)
+				ok = i + 1 < f.size() && number(f[i + 1], head.portraits[i]);
+		if (!ok) {
+			error = std::format("line {}: bad {}", lines.number(), tag);
+			return false;
+		}
+	}
+	error = "cut short (no head-end)";
+	return false;
+}
+
+class Reader {
+  public:
+	Reader(const SaveTables& t, GameState& g, std::vector<std::string>& warnings, std::string& error)
+		: t_(t), g_(g), warnings_(warnings), error_(error) {}
+
+	// One line of the body; false: the save is broken.
+	bool line(int number, const std::vector<std::string_view>& f) {
+		line_ = number;
+		f_ = &f;
+		const std::string_view tag = f[0];
+		if (tag == "member")
+			return member();
+		if (tag == "map-state")
+			return mapState();
+		switch (section_) {
+		case Section::Game:
+			return gameLine(tag);
+		case Section::Member:
+			return memberLine(tag);
+		case Section::Map:
+			return mapLine(tag);
+		}
+		return true;
+	}
+	[[nodiscard]] bool members() {
+		for (size_t i = 0; i < seen_.size(); i++) {
+			if (!seen_[i])
+				return broken(std::format("member {} missing", i + 1));
+			const Character& c = g_.party.members[i];
+			if (t_.partyTables.classRow(c.classId) == nullptr)
+				return broken(std::format("member {}: unknown class '{}'", i + 1, c.classId));
+		}
+		return true;
+	}
+
+  private:
+	enum class Section : std::uint8_t { Game, Member, Map };
+
+	[[nodiscard]] std::string_view at(size_t i) const { return (*f_)[i]; }
+	[[nodiscard]] bool has(size_t n) const { return f_->size() >= n + 1; } // the tag and n fields
+	bool broken(const std::string& why) {
+		error_ = std::format("line {}: {}", line_, why);
+		return false;
+	}
+	bool bad() { return broken(std::format("bad {}", at(0))); }
+	void warn(const std::string& why) { warnings_.push_back(std::format("save line {}: {}", line_, why)); }
+	bool skipped() {
+		warn(std::format("unknown line '{}' skipped", at(0)));
+		return true;
+	}
+	template <typename T> bool num(size_t i, T& value) { return has(i) && number(at(i), value); }
+	template <size_t N> int name(size_t i, const std::array<const char*, N>& names, const char* what) {
+		const int k = has(i) ? nameIndex(names, at(i)) : -1;
+		if (k < 0)
+			warn(std::format("unknown {} '{}' skipped", what, has(i) ? at(i) : ""));
+		return k;
+	}
+
+	// An item from fields i to i + 3 (id, enchantment, amount, identified); none, a warning, when the tables lack it.
+	bool item(size_t i, std::optional<Item>& out) {
+		Item it;
+		int identified = 1;
+		if (!has(i + 3) || !num(i + 2, it.amount) || !num(i + 3, identified))
+			return bad();
+		it.id = at(i);
+		it.enchantment = at(i + 1);
+		it.identified = identified != 0;
+		if (t_.tables.item(it.id) == nullptr) {
+			warn(std::format("unknown item '{}' dropped", it.id));
+			return true;
+		}
+		if (!it.enchantment.empty() && t_.tables.enchantment(it.enchantment) == nullptr) {
+			warn(std::format("unknown enchantment '{}' dropped from {}", it.enchantment, it.id));
+			it.enchantment.clear();
+			it.amount = 0;
+		}
+		out = std::move(it);
+		return true;
+	}
+
+	bool buff(std::vector<Buff>& to) {
+		Buff b;
+		if (!has(7) || !num(5, b.amount) || !num(6, b.until))
+			return bad();
+		b.spell = at(1);
+		const int effect = name(2, SPELL_EFFECT_NAMES, "spell effect");
+		const int school = name(3, SKILL_NAMES, "skill");
+		const int rank = name(4, RANK_NAMES, "rank");
+		const int condition = name(7, CONDITION_NAMES, "condition");
+		if (effect < 0 || school < 0 || rank < 0 || condition < 0)
+			return true;
+		if (t_.tables.spell(b.spell) == nullptr) {
+			warn(std::format("unknown spell '{}' dropped", b.spell));
+			return true;
+		}
+		b.effect = static_cast<SpellEffect>(effect);
+		b.school = static_cast<Skill>(school);
+		b.rank = static_cast<Rank>(rank);
+		b.condition = static_cast<Condition>(condition);
+		to.push_back(std::move(b));
+		return true;
+	}
+
+	bool member() {
+		int i = 0;
+		if (!num(1, i) || i < 0 || i >= PARTY_SIZE || seen_[static_cast<size_t>(i)])
+			return bad();
+		seen_[static_cast<size_t>(i)] = true;
+		member_ = &g_.party.members[static_cast<size_t>(i)];
+		*member_ = Character{};
+		section_ = Section::Member;
+		return true;
+	}
+
+	bool mapState() {
+		if (!has(1) || at(1).empty())
+			return bad();
+		map_ = &g_.maps[std::string(at(1))];
+		section_ = Section::Map;
+		return true;
+	}
+
+	bool gameLine(std::string_view tag) {
+		Party& party = g_.party;
+		if (tag == "time")
+			return num(1, g_.time.minutes) || bad();
+		if (tag == "selected")
+			return num(1, g_.selected) || bad();
+		if (tag == "camera") {
+			Camera& c = g_.cam;
+			int grounded = 1, freeLook = 0;
+			if (!num(1, c.body.x) || !num(2, c.body.z) || !num(3, c.body.feet) || !num(4, c.body.sector) ||
+				!num(5, grounded) || !num(6, c.yawDeg) || !num(7, c.pitchDeg) || !num(8, freeLook))
+				return bad();
+			c.body.grounded = grounded != 0;
+			c.body.fallTop = c.body.feet; // a save in the air: no fall's damage from before it
+			c.freeLook = freeLook != 0;
+			return true;
+		}
+		if (tag == "gold")
+			return num(1, party.gold) || bad();
+		if (tag == "food")
+			return num(1, party.food) || bad();
+		if (tag == "quest") {
+			int given = 0, met = 0, done = 0;
+			if (!num(2, given) || !num(3, met) || !num(4, done))
+				return bad();
+			if (t_.partyTables.quest(at(1)) == nullptr) {
+				warn(std::format("unknown quest '{}' dropped", at(1)));
+				return true;
+			}
+			party.quests[std::string(at(1))] = {given != 0, met != 0, done != 0};
+			return true;
+		}
+		if (tag == "bought") {
+			int count = 0;
+			if (!num(3, count))
+				return bad();
+			party.bought[std::string(at(1))][std::string(at(2))] = count;
+			return true;
+		}
+		if (tag == "party-buff")
+			return buff(party.buffs);
+		if (tag == "talk-rng") {
+			std::uint64_t raw = 0;
+			if (!num(1, raw))
+				return bad();
+			g_.talkRng.setRaw(raw);
+			return true;
+		}
+		return skipped();
+	}
+
+	bool memberLine(std::string_view tag) {
+		Character& c = *member_;
+		if (tag == "name")
+			return has(1) ? (c.name = at(1), true) : bad();
+		if (tag == "portrait")
+			return num(1, c.portrait) || bad();
+		if (tag == "sex") {
+			const int k = name(1, SEX_NAMES, "sex");
+			if (k >= 0)
+				c.sex = static_cast<Sex>(k);
+			return true;
+		}
+		if (tag == "class")
+			return has(1) ? (c.classId = at(1), true) : bad();
+		if (tag == "homeland") {
+			const int k = name(1, HOMELAND_NAMES, "homeland");
+			if (k >= 0)
+				c.homeland = static_cast<Homeland>(k);
+			return true;
+		}
+		if (tag == "attribute") {
+			int value = 0;
+			if (!num(2, value))
+				return bad();
+			if (const int k = name(1, ATTRIBUTE_NAMES, "attribute"); k >= 0)
+				c.attributes[static_cast<size_t>(k)] = value;
+			return true;
+		}
+		if (tag == "age")
+			return num(1, c.age) || bad();
+		if (tag == "level")
+			return num(1, c.level) || bad();
+		if (tag == "experience")
+			return num(1, c.experience) || bad();
+		if (tag == "skill-points")
+			return num(1, c.skillPoints) || bad();
+		if (tag == "skill") {
+			SkillLevel k;
+			if (!num(2, k.level))
+				return bad();
+			const int skill = name(1, SKILL_NAMES, "skill");
+			const int rank = name(3, RANK_NAMES, "rank");
+			if (skill > 0 && rank >= 0) {
+				k.rank = static_cast<Rank>(rank);
+				c.skills[static_cast<size_t>(skill)] = k;
+			}
+			return true;
+		}
+		if (tag == "health")
+			return (num(1, c.health) && num(2, c.healthMax)) || bad();
+		if (tag == "mana")
+			return (num(1, c.mana) && num(2, c.manaMax)) || bad();
+		if (tag == "condition") {
+			double since = 0.0;
+			if (!num(2, since))
+				return bad();
+			if (const int k = name(1, CONDITION_NAMES, "condition"); k >= 0) {
+				c.conditions.set(static_cast<size_t>(k));
+				c.conditionSince[static_cast<size_t>(k)] = since;
+			}
+			return true;
+		}
+		if (tag == "resist") {
+			int value = 0;
+			if (!num(2, value))
+				return bad();
+			if (const int k = name(1, RESISTANCE_NAMES, "resistance"); k >= 0)
+				c.resist[static_cast<size_t>(k)] = value;
+			return true;
+		}
+		if (tag == "worn") {
+			const int position = has(1) ? positionOf(at(1)) : -1;
+			std::optional<Item> it;
+			if (!item(2, it))
+				return false;
+			if (position < 0)
+				warn(std::format("unknown doll position '{}' skipped", has(1) ? at(1) : ""));
+			else if (it)
+				c.doll[static_cast<size_t>(position)] = std::move(*it);
+			return true;
+		}
+		if (tag == "item") {
+			int x = 0, y = 0;
+			std::optional<Item> it;
+			if (!num(1, x) || !num(2, y) || !item(3, it))
+				return false;
+			if (it)
+				placeItem(c, std::move(*it), x, y);
+			return true;
+		}
+		if (tag == "award") {
+			if (!has(1))
+				return bad();
+			if (t_.partyTables.award(at(1)) == nullptr)
+				warn(std::format("unknown award '{}' dropped", at(1)));
+			else
+				c.awards.emplace_back(at(1));
+			return true;
+		}
+		if (tag == "spell") {
+			if (!has(1))
+				return bad();
+			if (t_.tables.spell(at(1)) == nullptr)
+				warn(std::format("unknown spell '{}' dropped", at(1)));
+			else
+				c.spells.emplace_back(at(1));
+			return true;
+		}
+		if (tag == "quick-spell") {
+			if (has(1) && t_.tables.spell(at(1)) != nullptr)
+				c.quickSpell = at(1);
+			return true;
+		}
+		if (tag == "buff")
+			return buff(c.buffs);
+		return skipped();
+	}
+
+	// At its cell, else the first free one (its picture grew since), else dropped.
+	void placeItem(Character& c, Item it, int x, int y) {
+		const ItemCells cells = itemCellsOf(*t_.tables.item(it.id), t_.mediaDir);
+		if (c.inventory.place(it, x, y, cells))
+			return;
+		if (const auto free = c.inventory.freeCell(cells)) {
+			warn(std::format("item '{}' moved: no room at {} {}", it.id, x, y));
+			c.inventory.place(it, free->first, free->second, cells);
+			return;
+		}
+		warn(std::format("item '{}' dropped: no room", it.id));
+	}
+
+	bool mapLine(std::string_view tag) {
+		MapState& s = *map_;
+		if (tag == "provoked") {
+			int on = 0;
+			if (!num(1, on))
+				return bad();
+			s.provoked = on != 0;
+			return true;
+		}
+		if (tag == "kill") {
+			DeadMonster d;
+			int looted = 0;
+			if (!has(1) || !num(2, d.x) || !num(3, d.y) || !num(4, d.z) || !num(5, d.yawDeg) || !num(6, looted))
+				return bad();
+			d.looted = looted != 0;
+			s.kills[std::string(at(1))] = d;
+			return true;
+		}
+		if (tag == "picked")
+			return has(1) ? (s.picked.emplace(at(1)), true) : bad();
+		if (tag == "explored")
+			return explored(s);
+		if (tag == "mover") {
+			MoverState m;
+			int phase = 0;
+			if (!has(1) || !num(2, m.height) || !num(3, phase) || !num(4, m.waited) || phase < 0 ||
+				phase > static_cast<int>(MoverPhase::ToFrom))
+				return bad();
+			m.phase = static_cast<MoverPhase>(phase);
+			s.movers[std::string(at(1))] = m;
+			return true;
+		}
+		return skipped();
+	}
+
+	bool explored(MapState& s) {
+		ExploredGrid e;
+		if (!num(1, e.area.x) || !num(2, e.area.z) || !num(3, e.area.metres) || !num(4, e.area.cells) ||
+			!num(5, e.sight) || !has(6) || e.area.cells <= 0 || e.area.cells > EXPLORED_MAX_CELLS)
+			return bad();
+		const size_t cells = static_cast<size_t>(e.area.cells) * static_cast<size_t>(e.area.cells);
+		e.seen.reserve(cells);
+		std::string_view runs = at(6);
+		std::uint8_t now = 0;
+		while (!runs.empty()) {
+			const size_t space = runs.find(' ');
+			size_t run = 0;
+			if (!number(runs.substr(0, space), run) || e.seen.size() + run > cells)
+				return bad();
+			e.seen.insert(e.seen.end(), run, now);
+			now ^= 1U;
+			runs = space == std::string_view::npos ? std::string_view{} : runs.substr(space + 1);
+		}
+		if (e.seen.size() != cells)
+			return bad();
+		s.explored = std::move(e);
+		return true;
+	}
+
+	const SaveTables& t_;
+	GameState& g_;
+	std::vector<std::string>& warnings_;
+	std::string& error_;
+	int line_ = 0;
+	const std::vector<std::string_view>* f_ = nullptr;
+	Section section_ = Section::Game;
+	Character* member_ = nullptr;
+	MapState* map_ = nullptr;
+	std::array<bool, PARTY_SIZE> seen_{};
+};
+
+} // namespace
+
+std::string writeSave(const GameState& g, const SaveHead& head) {
+	Out out;
+	out.put(MAGIC, SAVE_VERSION);
+	out.put("name", head.name);
+	out.put("map", head.map);
+	out.put("title", head.title);
+	out.put("saved", head.savedAt);
+	out.put("played", head.played);
+	out.put("minutes", head.minutes);
+	const std::array<int, PARTY_SIZE>& p = head.portraits;
+	out.put("portraits", p[0], p[1], p[2], p[3]);
+	out.put(HEAD_END);
+	out.put("time", g.time.minutes);
+	out.put("selected", g.selected);
+	const Camera& c = g.cam;
+	out.put(
+		"camera",
+		c.body.x,
+		c.body.z,
+		c.body.feet,
+		c.body.sector,
+		c.body.grounded,
+		c.yawDeg,
+		c.pitchDeg,
+		c.freeLook
+	);
+	out.put("gold", g.party.gold);
+	out.put("food", g.party.food);
+	for (const auto& [id, q] : g.party.quests)
+		out.put("quest", id, q.given, q.met, q.done);
+	for (const auto& [shop, items] : g.party.bought)
+		for (const auto& [item, count] : items)
+			out.put("bought", shop, item, count);
+	for (const Buff& b : g.party.buffs)
+		putBuff(out, "party-buff", b);
+	out.put("talk-rng", g.talkRng.raw());
+	for (int i = 0; i < PARTY_SIZE; i++)
+		putMember(out, i, g.party.members[static_cast<size_t>(i)]);
+	for (const auto& [name, state] : g.maps)
+		putMap(out, name, state);
+	out.put(END);
+	return out.take();
+}
+
+bool readSaveHead(std::string_view text, SaveHead& head) {
+	Lines lines(text);
+	std::string error;
+	head = SaveHead{};
+	return readHead(lines, head, error);
+}
+
+std::unique_ptr<GameState> readSave(
+	std::string_view text,
+	const SaveTables& tables,
+	SaveHead& head,
+	std::vector<std::string>& warnings,
+	std::string& error
+) {
+	Lines lines(text);
+	head = SaveHead{};
+	if (!readHead(lines, head, error))
+		return nullptr;
+	if (head.map.empty()) {
+		error = "no map";
+		return nullptr;
+	}
+	auto game = std::make_unique<GameState>();
+	game->mapDir = head.map;
+	game->played = head.played;
+	Reader reader(tables, *game, warnings, error);
+	std::string_view line;
+	bool ended = false;
+	while (!ended && lines.next(line)) {
+		if (line.empty())
+			continue;
+		if (line == END)
+			ended = true;
+		else if (!reader.line(lines.number(), splitFields(line)))
+			return nullptr;
+	}
+	if (!ended) {
+		error = "cut short (no END)";
+		return nullptr;
+	}
+	if (!reader.members())
+		return nullptr;
+	game->selected = keepSelection(tables.partyTables, game->party, game->selected);
+	return game;
+}

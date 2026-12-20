@@ -55,7 +55,8 @@
 // (plan inventory-screen: drag items in the grid, onto the doll, onto a portrait; a right-click identifies one, plan
 // unidentified-items; A shows its Awards page, plan awards-page), H hurts the selected character (a debug key, plan
 // portraits), C opens the spellbook (or its button; plan party-ui), Escape closes them, else opens the main menu over
-// the paused game (plan main-menu: Resume, New game, Options, Exit; arrows, Enter, Escape back). Space uses the
+// the paused game (plan main-menu: Resume, New game, Load, Save, Options, Exit; arrows, Enter, Escape back); F5
+// quick saves, F9 quick loads (plan save-load). Space uses the
 // door in reach (or a click on the view in the fixed camera mode; plan map-links): a corpse's gold (plan
 // monster-combat), a building's screen, another map; else a switch or a door's face (plan map-movers); walking off a
 // region's edge asks to travel on. Q attacks the closest monster in view, a click on a monster attacks it (free look:
@@ -79,6 +80,7 @@
 #include "party_screens.h"
 #include "screen.h"
 #include "rest_screen.h"
+#include "saves.h"
 #include "scenario.h"
 #include "shot.h"
 #include "terrain_view.h"
@@ -534,10 +536,22 @@ int main(int argc, char* argv[]) {
 	int status = 0;
 	for (bool running = true; running;)
 		switch (step) {
-		case Step::Title:
-			running = RunTitleMenu(window, settings, o, status) == MenuAction::NewGame;
+		case Step::Title: {
+			std::unique_ptr<GameState> loaded;
+			const SaveLoader load = [&](const std::string& path, std::string& error) {
+				return ReadSaveGame({tables, *partyTables, MEDIA_DIR}, path, error);
+			};
+			const MenuAction action = RunTitleMenu(window, settings, o, status, load, loaded);
+			running = action == MenuAction::NewGame || action == MenuAction::Load;
 			step = Step::Create;
+			if (action == MenuAction::Load) { // plan save-load: the saved game played, its map loaded from its state
+				game = std::move(loaded);
+				world.reset(); // the command line's start map: not the save's
+				fresh = false;
+				step = Step::Play;
+			}
 			break;
+		}
 		case Step::Create: {
 			bool back = false;
 			std::optional<Party> made = CreateParty(window, *partyTables, o, status, back);
@@ -572,6 +586,7 @@ int main(int argc, char* argv[]) {
 			case GameEnd::Load: // plan save-load: the saved game played on, its map loaded from its state
 				game = std::move(loaded);
 				fresh = false;
+				menus = true; // its New game: the creation, as from the main menu
 				break;
 			case GameEnd::Quit:
 				running = false;

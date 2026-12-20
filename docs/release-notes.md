@@ -261,3 +261,9 @@ Features:
 
 * `invitation-letter`: The duke's letter of invitation: in the packs at the start, readable
 * `languages`: Languages: the party talks only with people whose tongue a member speaks
+
+## 0.36.0 (2026-12-20)
+
+Features:
+
+* `save-load`: Save and load: slots, quick save, the first save format

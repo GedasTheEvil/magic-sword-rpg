@@ -419,9 +419,15 @@ Main menu (plan main-menu; the user, 2026-12-18): the game starts on it, MM's wa
 Credits, Exit, as granite buttons under the game's name over a still of the village (Pagirys at evening). Escape in
 the game (no screen open) opens it over the paused, darkened view (the clock stops), Resume first; the party bar hidden.
 Arrows, Enter and Escape (back a page) or the mouse. New game: the party's creation (Escape there: the menu again),
-then the first region's start; in the game New game and Exit ask first ("Unsaved progress is lost", No focused) until
-save-load tracks unsaved progress. Load and Save ship greyed (plan [save-load](plan/save-load.feature.draft.opus.md)), Credits too
-(plan [credits](plan/credits.feature.draft.sonet.md)). Options: sound and music volume, mouse sensitivity (free look),
+then the first region's start; in the game New game, Exit and Load ask first ("Unsaved progress is lost", No focused)
+only when there is unsaved progress (more than 3 s of play since the last save or load). Load and Save (plan
+[save-load](plan/solved/save-load.feature.md); the user, 2026-12-18): ten slots and a quick save (F5 saves at once, F9 loads it, no question),
+kept in the user's data dir (`~/.local/share/magic-sword-rpg/saves/`). Load (at the title and in the game) lists the
+used slots newest first, Save (in the game, not while the party is down) all ten in order; each row its name, the
+chosen one's picture of the view when saved, its map, game day and clock, play time, date saved and the party's
+faces. Save asks the save's name (default the map and the date, or the slot's old name) and asks before overwriting a
+used slot; after it the menu's main page again (Exit asks nothing). A broken file shows "Can't load" and can't be
+chosen. Credits ship greyed (plan [credits](plan/credits.feature.draft.sonet.md)). Options: sound and music volume, mouse sensitivity (free look),
 invert mouse, full screen, resolution, brightness; Apply keeps the page open, Back drops what was not applied; kept in
 `~/.config/magic-sword-rpg/settings.ini`, command-line flags win. A UI scale waits for its own plan
 ([ui-scale](plan/ui-scale.feature.draft.opus.md)).

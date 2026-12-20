@@ -1,0 +1,325 @@
+// Save games (plan save-load): the file's round trip (save, load, the same party and world), an older save lacking a
+// tag loads with its default, a newer tag is skipped, a broken file is refused cleanly, the slots' list and names, the
+// file written whole or not at all, the unsaved-progress rule. The shipped first-format save (tests/saves/v1.sav)
+// keeps loading: AGENTS.md, Save games.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
+#include "../../src/rules/character.h"
+#include "../../src/rules/game_state.h"
+#include "../../src/rules/new_game.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/rules/save_game.h"
+#include "../../src/rules/save_slots.h"
+#include "../../src/world/tables.h"
+#include <array>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace {
+
+struct Shipped {
+	Tables tables;
+	PartyTables party;
+};
+
+const Shipped& shipped() {
+	static const Shipped s = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		Shipped out{*loadTables(TABLES_DIR, errors), *loadPartyTables(TABLES_DIR, errors)};
+		REQUIRE(errors.empty());
+		return out;
+	}();
+	return s;
+}
+
+SaveTables saveTables() { return {shipped().tables, shipped().party, MEDIA_DIR}; }
+
+// A game with something in every part a save holds.
+GameState playedGame() {
+	const Shipped& s = shipped();
+	Party party = defaultParty(s.party);
+	std::vector<std::string> errors;
+	giveStartingItems(s.tables, s.party, TABLES_DIR, MEDIA_DIR, party, errors);
+	REQUIRE(errors.empty());
+	NewGameStart start{.mapDir = "pagirys"};
+	start.camera.body.x = 120.5f;
+	start.camera.body.z = 88.25f;
+	start.camera.body.feet = 3.125f;
+	start.camera.yawDeg = 47.f;
+	start.camera.pitchDeg = -10.f;
+	GameState g = newGameState(s.party, std::move(party), start);
+	g.time.passDays(2);
+	g.played = 3723.5;
+	g.selected = 2;
+	g.party.gold = 1234;
+	g.party.food = 5;
+	g.party.quests["granary_rats"] = {.given = true, .met = true, .done = false};
+	g.party.bought["smith"]["dagger"] = 2;
+	g.party.buffs.push_back(
+		{.spell = "torchlight",
+		 .effect = SpellEffect::Light,
+		 .school = Skill::Fire,
+		 .amount = 8,
+		 .until = g.time.minutes + 60.0}
+	);
+	Character& c = g.party.members[1];
+	c.experience = 4321;
+	c.level = 3;
+	c.skillPoints = 7;
+	c.health = 5;
+	setCondition(c, Condition::Weak, g.time.minutes - 30.0);
+	c.doll[static_cast<size_t>(Slot::Ring) + 2] =
+		{.id = "ring_gem", .enchantment = "of_might", .amount = 3, .identified = false};
+	c.awards.emplace_back("baltic");
+	c.spells.emplace_back("torchlight");
+	c.quickSpell = "torchlight";
+	c.buffs.push_back(
+		{.spell = "fire_resistance",
+		 .effect = SpellEffect::Resist,
+		 .school = Skill::Fire,
+		 .rank = Rank::Expert,
+		 .amount = 6,
+		 .until = g.time.minutes + 90.0}
+	);
+	MapState& here = g.maps["pagirys"];
+	here.provoked = true;
+	here.kills["rat:2#0"] = {.x = 10.5f, .y = 1.f, .z = 20.f, .yawDeg = 90.f, .looted = true};
+	here.picked.insert("chanterelle:1#0");
+	ExploredGrid grid;
+	grid.area = {.x = 256.f, .z = 256.f, .metres = 512.f, .cells = 4};
+	grid.seen = {0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
+	here.explored = grid;
+	g.maps["test-dungeon"].movers["gate:ceil"] = {.height = 2.5f, .phase = MoverPhase::AtTo, .waited = 1.25f};
+	g.talkRng.next();
+	g.talkRng.next();
+	return g;
+}
+
+SaveHead headOf(const GameState& g) {
+	SaveHead head;
+	head.name = "Before the granary";
+	head.map = g.mapDir;
+	head.title = "Pagirys";
+	head.savedAt = 1'766'250'000;
+	head.played = g.played;
+	head.minutes = g.time.minutes;
+	for (size_t i = 0; i < head.portraits.size(); i++)
+		head.portraits[i] = g.party.members[i].portrait;
+	return head;
+}
+
+std::unique_ptr<GameState> load(const std::string& text, std::vector<std::string>& warnings, std::string& error) {
+	SaveHead head;
+	return readSave(text, saveTables(), head, warnings, error);
+}
+
+std::string without(std::string text, const std::string& tag) {
+	for (size_t at = 0; (at = text.find("\n" + tag + "\t", at)) != std::string::npos;)
+		text.erase(at + 1, text.find('\n', at + 1) - at);
+	return text;
+}
+
+std::filesystem::path freshDir(const char* name) {
+	const std::filesystem::path dir = std::filesystem::temp_directory_path() / name;
+	std::filesystem::remove_all(dir);
+	std::filesystem::create_directories(dir);
+	return dir;
+}
+
+} // namespace
+
+TEST_CASE("save-load: a save loads back the same party and world, and writes the same file again") {
+	const GameState g = playedGame();
+	const std::string text = writeSave(g, headOf(g));
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const std::unique_ptr<GameState> back = readSave(text, saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	CHECK(writeSave(*back, head) == text); // every saved field read back as it was
+
+	CHECK(head.name == "Before the granary");
+	CHECK(back->mapDir == "pagirys");
+	CHECK(back->cam.body.x == 120.5f);
+	CHECK(back->cam.yawDeg == 47.f);
+	CHECK(back->time.minutes == g.time.minutes);
+	CHECK(back->played == 3723.5);
+	CHECK(back->selected == 2);
+	CHECK(back->party.gold == 1234);
+	CHECK(back->party.quests.at("granary_rats").met);
+	CHECK(back->party.bought.at("smith").at("dagger") == 2);
+	const Character& c = back->party.members[1];
+	CHECK(c.conditions.test(static_cast<size_t>(Condition::Weak)));
+	CHECK(c.conditionSince[static_cast<size_t>(Condition::Weak)] == g.time.minutes - 30.0);
+	CHECK(c.doll[static_cast<size_t>(Slot::Ring) + 2] == g.party.members[1].doll[static_cast<size_t>(Slot::Ring) + 2]);
+	for (size_t i = 0; i < g.party.members.size(); i++) {
+		CHECK(back->party.members[i].inventory.items().size() == g.party.members[i].inventory.items().size());
+		CHECK(
+			back->party.members[i].skills[static_cast<size_t>(Skill::Sword)].level ==
+			g.party.members[i].skills[static_cast<size_t>(Skill::Sword)].level
+		);
+	}
+	const MapState& here = back->maps.at("pagirys");
+	CHECK(here.kills.at("rat:2#0").looted);
+	CHECK(here.picked.contains("chanterelle:1#0"));
+	REQUIRE(here.explored);
+	CHECK(here.explored->seen == g.maps.at("pagirys").explored->seen);
+	CHECK(back->maps.at("test-dungeon").movers.at("gate:ceil").phase == MoverPhase::AtTo);
+	Rng talk = g.talkRng; // the same stream on
+	CHECK(back->talkRng.next() == talk.next());
+}
+
+TEST_CASE("save-load: the head alone, and what is no save game") {
+	const GameState g = playedGame();
+	SaveHead head;
+	REQUIRE(readSaveHead(writeSave(g, headOf(g)), head));
+	CHECK(head.title == "Pagirys");
+	CHECK(head.savedAt == 1'766'250'000);
+	CHECK(head.portraits[3] == g.party.members[3].portrait);
+	CHECK_FALSE(readSaveHead("", head));
+	CHECK_FALSE(readSaveHead("[display]\nwidth=1280\n", head));
+}
+
+TEST_CASE("save-load: an older save lacking a tag loads with its default; a newer tag is skipped") {
+	const GameState g = playedGame();
+	const std::string text = writeSave(g, headOf(g));
+	std::vector<std::string> warnings;
+	std::string error;
+	const std::unique_ptr<GameState> old = load(without(without(text, "food"), "talk-rng"), warnings, error);
+	REQUIRE_MESSAGE(old, error);
+	CHECK(old->party.food == START_FOOD);
+	CHECK(old->talkRng.raw() == Rng{7}.raw());
+	CHECK(warnings.empty());
+
+	std::string newer = text;
+	newer.insert(newer.find("\ngold\t") + 1, "weather-memory\train\t3\n");
+	newer.insert(newer.find("\nage\t") + 1, "reputation\t12\n");
+	const std::unique_ptr<GameState> read = load(newer, warnings, error);
+	REQUIRE_MESSAGE(read, error);
+	CHECK(read->party.gold == 1234);
+	CHECK(warnings.size() == 2);
+}
+
+TEST_CASE("save-load: what the tables no longer have is dropped, not a failure") {
+	const GameState g = playedGame();
+	std::string text = writeSave(g, headOf(g));
+	const size_t at = text.find("\naward\tbaltic\n");
+	REQUIRE(at != std::string::npos);
+	text.insert(
+		at + 1,
+		"award\tlost_award\nspell\tlost_spell\nitem\t13\t8\tlost_item\t\t0\t1\nskill\tjuggling\t3\tnormal\n"
+	);
+	std::vector<std::string> warnings;
+	std::string error;
+	const std::unique_ptr<GameState> back = load(text, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.size() == 4);
+	for (size_t i = 0; i < g.party.members.size(); i++)
+		CHECK(back->party.members[i].awards == g.party.members[i].awards);
+}
+
+TEST_CASE("save-load: a broken file is refused with its reason, nothing half loaded") {
+	const GameState g = playedGame();
+	const std::string text = writeSave(g, headOf(g));
+	std::vector<std::string> warnings;
+	std::string error;
+	CHECK_FALSE(load("", warnings, error));
+	CHECK_FALSE(load("hello\nworld\n", warnings, error));
+	CHECK(error == "not a save game");
+	CHECK_FALSE(load(text.substr(0, text.size() / 2), warnings, error)); // cut mid-line: a crash while writing
+	CHECK_FALSE(load(text.substr(0, text.rfind("\nmap-state\t") + 1), warnings, error)); // cut at a line's end
+	CHECK(error.find("cut short") != std::string::npos);
+	std::string badNumber = text;
+	badNumber.replace(badNumber.find("\ngold\t1234") + 6, 4, "lots");
+	CHECK_FALSE(load(badNumber, warnings, error));
+	CHECK(error.find("bad gold") != std::string::npos);
+	std::string noMember = text;
+	noMember.replace(noMember.find("\nmember\t3\n") + 8, 1, "2"); // member 3 twice, member 4 missing
+	CHECK_FALSE(load(noMember, warnings, error));
+	std::string noClass = text;
+	const size_t cls = noClass.find("\nclass\t") + 7;
+	noClass.replace(cls, noClass.find('\n', cls) - cls, "jester");
+	CHECK_FALSE(load(noClass, warnings, error));
+	CHECK(error.find("unknown class 'jester'") != std::string::npos);
+	CHECK_FALSE(load(without(text, "map"), warnings, error));
+}
+
+// MSR_WRITE_SAVE_FIXTURE=tests/saves/vN.sav bin/unit -tc='*fixture*': a new format version's fixture (its loading
+// test beside the one below; docs/development.md, Save games).
+TEST_CASE("save-load: write the save fixture") {
+	const char* path = std::getenv("MSR_WRITE_SAVE_FIXTURE");
+	if (path == nullptr)
+		return;
+	const GameState g = playedGame();
+	REQUIRE(writeFileSafely(path, writeSave(g, headOf(g))));
+}
+
+TEST_CASE("save-load: the first format's save keeps loading (AGENTS.md, Save games)") {
+	std::string text;
+	REQUIRE(readWholeFile("tests/saves/v1.sav", text));
+	std::vector<std::string> warnings;
+	std::string error;
+	const std::unique_ptr<GameState> back = load(text, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	CHECK(back->mapDir == "pagirys");
+	CHECK(back->party.gold == 1234);
+	CHECK(back->party.members[1].quickSpell == "torchlight");
+	CHECK(back->maps.at("pagirys").kills.size() == 1);
+}
+
+TEST_CASE("save-load: the slots, newest first for Load, in order for Save; a broken one can't load") {
+	const std::filesystem::path dir = freshDir("msr-save-slots-test");
+	const GameState g = playedGame();
+	SaveHead head = headOf(g);
+	for (const auto& [slot, at] : std::to_array<std::pair<int, int>>({{0, 100}, {4, 300}, {QUICK_SLOT, 200}})) {
+		head.savedAt = at;
+		REQUIRE(writeFileSafely(slotFile(dir.string(), slot), writeSave(g, head)));
+	}
+	std::ofstream(slotFile(dir.string(), 7)) << "garbage\n";
+	const std::vector<SlotInfo> load = listSlots(dir.string(), false);
+	REQUIRE(load.size() == 4);
+	CHECK(load[0].slot == 4);
+	CHECK(load[1].slot == QUICK_SLOT);
+	CHECK(load[2].slot == 0);
+	CHECK(load[3].broken);
+	CHECK(slotName(load[3]) == "Can't load");
+	const std::vector<SlotInfo> save = listSlots(dir.string(), true);
+	REQUIRE(save.size() == SAVE_SLOTS);
+	CHECK(save[0].used);
+	CHECK_FALSE(save[1].used);
+	CHECK(slotName(save[1]) == "Empty");
+	CHECK(slotName(save[4]) == "Before the granary");
+	CHECK(slotPlace(head) == "Pagirys, day 3 09:00");
+	CHECK(slotTimes(head).starts_with("played 1:02, saved "));
+	CHECK(slotFile("/s", 0) == "/s/slot1.sav");
+	CHECK(slotPicture("/s", QUICK_SLOT) == "/s/quicksave.png");
+	CHECK_FALSE(std::filesystem::exists(slotFile(dir.string(), 0) + ".tmp"));
+	CHECK(savesPath("/x", "/home/a") == "/x/magic-sword-rpg/saves");
+	CHECK(savesPath("", "/home/a") == "/home/a/.local/share/magic-sword-rpg/saves");
+	CHECK(savesPath(nullptr, nullptr).empty());
+	CHECK(defaultSaveName("Pagirys", 0).starts_with("Pagirys 19"));
+}
+
+TEST_CASE("save-load: a file is written whole or not at all") {
+	const std::filesystem::path dir = freshDir("msr-save-safe-test");
+	const std::string path = (dir / "a" / "slot1.sav").string(); // its folder made
+	REQUIRE(writeFileSafely(path, "first"));
+	std::filesystem::create_directory(path + ".tmp"); // the temp file can't be written
+	CHECK_FALSE(writeFileSafely(path, "second"));
+	std::string text;
+	REQUIRE(readWholeFile(path, text));
+	CHECK(text == "first");
+}
+
+TEST_CASE("save-load: unsaved progress only after some play since the last save or load") {
+	CHECK_FALSE(unsavedProgress(0.0, 0.0));
+	CHECK_FALSE(unsavedProgress(102.0, 100.0));
+	CHECK(unsavedProgress(104.0, 100.0));
+}

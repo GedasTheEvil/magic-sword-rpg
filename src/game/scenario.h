@@ -45,6 +45,8 @@ struct Setup {
 bool load(const std::string& path, Mode mode);
 [[nodiscard]] Mode mode();
 [[nodiscard]] bool running(); // a run, not the plain game or a play
+// A run's output folder (tests/out/<name>: its shots, result.txt, its saves; plan save-load); empty when not running.
+[[nodiscard]] const std::string& outDir();
 [[nodiscard]] const Setup& setup();
 // The setup's `give` lines: each item into its character's grid at its first free cell; its `wear` lines: each onto
 // its character's doll by the equip rule. An unknown item, one without room or refused is an error ("SCRIPT line N:
