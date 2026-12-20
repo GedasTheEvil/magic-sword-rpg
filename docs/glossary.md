@@ -21,6 +21,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | region.map | | a region's text: one keyword a line (`region`, `heights`, `surfaces`, `surface`, `water`, `edge`, `start`, `decor`, `monster`, `door`), `#` comments, metres; `decor` and `monster` name table rows | `parseRegionText`, `world/map_lines.h` |
 | heightmap | | a region's 16-bit grey PNG: a height sample per cell corner, metres = base + grey x scale | `Region::heights`, `heightAt` |
 | region draft | | a region's first heightmap, surface map and skeleton region.map, generated once from a seed (flat spots, lakes, rivers, roads); its PNGs are then edited, never generated again (plan map-tools) | `tools/map/region_gen.py`, `tools/map/terrain.py` |
+| decor block | | a marked run of `decor` lines in region.map written by `tools/map/decor.py` (`# decor.py <command> <args>` to `# end decor.py`); a rerun with the same `--block` name or arguments replaces it, the hand-placed lines stay (plan decor-tool) | `tools/map/decor.py` |
+| decor set | | a group of decor with offsets from its centre and the ground to flatten under each (a farmstead: house, barn, haystack, cart), placed turned at a spot (plan decor-tool) | `tools/map/sets/*.tsv`, `decor.py place` |
 | surface map | | a region's indexed PNG: a surface kind per cell through the `surface N kind` legend | `Region::surfaces`, `readIndexedPng` |
 | surface kind | | what the ground is: grass, dirt, sand, road, rock, lakebed, field (ploughed earth), forest (its floor), moss (a bog's); a region cell's or an indoor texture's (textures.tsv); drives the ground texture and the footsteps | `SurfaceKind`, `SURFACE_NAMES`, `world/surface.h` |
 | lakebed | | the surface kind under water | `SurfaceKind::Lakebed` |

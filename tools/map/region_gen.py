@@ -200,7 +200,7 @@ def region_map(name, command, start, flats, lakes, rivers, roads):
     lines += [
         "",
         "# edge north|east|south|west REGION DAYS",
-        "# decor ID X Z [yaw DEG]",
+        "# decor ID X Z [yaw DEG]  (forests and house sets: tools/map/decor.py)",
         "# monster ID X Z [count N] [radius METRES]",
         "# door X Z screen ID  |  door X Z map NAME entrance ID",
     ]

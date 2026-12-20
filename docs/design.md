@@ -587,7 +587,9 @@ check`. No map needs an `intended` mark yet; it comes with the first one-way dro
 **Tools.** No graphical editor yet: agents write the text, the user reviews pictures. A top-down render of any map
 (outdoor: shaded heights, contours, surfaces, labelled marks; indoor: sectors by floor height, walls, doors, a height
 filter). `tools/map/region_gen.py` makes a region's first draft from a seed; from then on its PNGs are the source,
-edited with `tools/map/terrain.py` (raise, flatten, smooth, paint), never generated again. `bin/game --map PATH --at X Z`
+edited with `tools/map/terrain.py` (raise, flatten, smooth, paint), never generated again. Its decor: `tools/map/decor.py`
+scatters trees and bushes by surface and area and places a set of decor (a farmstead) at a spot, each run in a marked
+block of region.map that a rerun replaces (plan decor-tool); hand-placed lines stay. `bin/game --map PATH --at X Z`
 (with `--shot`) shows a place at ground level.
 
 ## Items

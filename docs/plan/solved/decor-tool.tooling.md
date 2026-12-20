@@ -1,13 +1,13 @@
 # A kept decor tool: scatter by surface and area, place a house set
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: solved 2026-12-20. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Problem
 
 Pagirys has ~1426 hand-written `decor` lines, placed by "a one-off script not kept" (its `region.map`);
-`tools/map/region_gen.py` leaves decor to the author. [kernave-city](kernave-city.feature.draft.opus.md) and three
-towns ([pagan-town](pagan-town.feature.draft.opus.md), [order-town](order-town.feature.draft.opus.md),
-[slavic-town](slavic-town.feature.draft.opus.md)) each need a forest scatter and a village layout again.
+`tools/map/region_gen.py` leaves decor to the author. [kernave-city](../kernave-city.feature.draft.opus.md) and three
+towns ([pagan-town](../pagan-town.feature.draft.opus.md), [order-town](../order-town.feature.draft.opus.md),
+[slavic-town](../slavic-town.feature.draft.opus.md)) each need a forest scatter and a village layout again.
 
 ## Plan
 

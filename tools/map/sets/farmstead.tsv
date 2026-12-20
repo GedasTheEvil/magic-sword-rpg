@@ -1,0 +1,8 @@
+# A farmstead (plan decor-tool): a log house, its door to the yard (south), the barn behind it, a haystack and a
+# cart. tools/map/decor.py place REGION --set farmstead --at X,Z [--turn DEG]. Columns: decor id, offset east and south of
+# the centre, yaw, the radius of ground flattened under it (0: none).
+id	dx	dz	yaw	flatten
+log_house	0	0	0	6
+barn	-2	-14	0	8
+haystack	9	-13	0	0
+cart	6	5	30	0

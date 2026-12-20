@@ -70,6 +70,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Top-down map picture (regions; indoor maps by floor height, `--from --to`; collision boxes, `--boxes`) | `tools/map/render.py` |
 | Region first draft (seeded hills, flat spots, lakes, rivers, roads, surfaces by height and slope) | `tools/map/region_gen.py` |
 | Terrain edits of a region's PNGs (raise, lower, flatten, smooth, paint) | `tools/map/terrain.py` |
+| Region decor by tool: a forest scatter by surface and area, a house set (farmstead) at a spot; marked blocks in region.map | `tools/map/decor.py`, `tools/map/sets/` |
 | First region Pagirys (village Laumkiemis, lake, river, fields, hill fort, grove, forest, bog; the game's default map) | `content/maps/regions/pagirys/`, `game/options.h` |
 | Bat cave (the first indoor map: its bats, the door at the outcrop in Pagirys; cave textures) | `content/maps/dungeons/bat-cave/`, `content/maps/regions/pagirys/region.map` (`door ... map bat-cave`), `tools/textures/surfaces.py` (`cave_*`) |
 | Test region | `content/maps/test/test-region/` |

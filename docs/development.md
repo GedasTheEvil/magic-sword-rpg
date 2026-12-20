@@ -76,7 +76,8 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   (`hooks/doc_hints.py`: the doc to read before the first change of UI, save code, maps, models), the before-vs-after
   runs on HEAD in `tmp/baseline` (`baseline.sh`), a commit and push by the rules (`commit.sh`, its tests `commit_test.sh`), the unit test shards (`unit_shards.sh`), the docs drift check
   (`docs_check.py`), the map picture (`map/render.py`, its test `map/render_test.py`), a region's first draft and its terrain
-  edits (`map/region_gen.py`, `map/terrain.py`, their tests `map/*_test.py`), the terrain textures
+  edits (`map/region_gen.py`, `map/terrain.py`), its decor scattered by surface and area or placed as a set
+  (`map/decor.py`, the sets in `map/sets/`; their tests `map/*_test.py`), the terrain textures
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
   (`textures/ui.py`, first painting only), the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`), `friction_report.py` (what the
   checks and rules cost agents, from the Claude Code transcripts), `where.py` (the rows of
