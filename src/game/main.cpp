@@ -325,8 +325,6 @@ GameEnd PlayGame(const Session& s, GameState& game, std::unique_ptr<World> world
 	Options& o = s.o;
 	std::vector<std::string>& errors = s.errors;
 	game.mapDir = o.map;
-	auto* indoors = std::get_if<Indoors>(world.get());
-	auto* outdoors = std::get_if<Outdoors>(world.get());
 	game.selected = keepSelection(partyTables, game.party, 0);
 	if (o.character >= 0)
 		game.selected = selectMember(partyTables, game.party, game.selected, o.character);
@@ -337,7 +335,7 @@ GameEnd PlayGame(const Session& s, GameState& game, std::unique_ptr<World> world
 	constexpr int LATER_LOAD_STEPS = 4;
 	auto loading = std::make_unique<LoadingScreen>(
 		window,
-		indoors != nullptr ? indoors->map.name : outdoors->region.text.name,
+		common(*world).header.name.value,
 		ShowWorldSteps(*world) + LATER_LOAD_STEPS
 	);
 	loading->draw();
@@ -410,7 +408,7 @@ GameEnd PlayGame(const Session& s, GameState& game, std::unique_ptr<World> world
 	loading.reset();
 	screensPhase.reset();
 	loadTotal.reset();
-	ui::message(indoors != nullptr ? indoors->map.name : outdoors->region.text.name);
+	ui::message(common(*world).header.name.value);
 	int frame = 0;
 	while (running) {
 		Scenario::beforeEvents(exploration->scenarioView());

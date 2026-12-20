@@ -22,7 +22,7 @@ Three drafts ([map-music](map-music.feature.draft.opus.md), [nature-ambience](na
   (`playAt(pos, clip)`: gain and pan from the listener, a cap on simultaneous one-shots); driven once per frame from
   `Exploration::updateWorld`; rain moves onto its layer.
 * Pure choosers in rules/world, unit-tested: distance to gain/pan, the layer gains (by surface, hour, weather), the
-  track by map (needs the map's `music` line: [map-common](map-common.tooling.draft.opus.md), or a default until then).
+  track by map (needs the map's `music` line: [map-common](solved/map-common.tooling.md), or a default until then).
 * No audible change: rain and the fight sounds as before (`--no-sound` runs unchanged).
 
 Benefits: map-music, nature-ambience, animal-sounds; later monster-spell sounds.

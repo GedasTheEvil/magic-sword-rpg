@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <format>
+#include <functional>
 #include <limits>
 #include <numbers>
 #include <print>
@@ -90,51 +91,28 @@ void addObstacle(std::vector<Obstacle>& obstacles, std::vector<Look>& looks, con
 			looks.push_back({b, row.name});
 }
 
-// The region's decor on its ground, as their table rows draw them (plan data-tables); its monsters are the fight's
-// (plan monster-combat, fight.h).
-std::vector<Standing> placeOutdoors(
-	Outdoors& outdoors,
+// The map's decor as their table rows draw them (plan data-tables), each at the height `heightOf` gives it (a
+// region's ground, an indoor line's own), and their flames; a region's monsters are the fight's (plan monster-combat,
+// fight.h).
+std::vector<Standing> placeDecor(
+	const std::vector<PlacedDecor>& decor,
+	const std::function<float(const PlacedDecor&)>& heightOf,
+	MapCommon& common,
 	const Tables& tables,
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
 	std::vector<Flame>& flames,
 	std::vector<std::string>& errors,
 	LoadingScreen* loading
 ) {
-	const Region& region = outdoors.region;
 	std::vector<Standing> all;
-	for (const PlacedDecor& d : region.text.decor) {
-		const DecorRow& row = *tables.decorRow(d.id); // loadRegion checked the id
-		const float y = region.heightAt(d.x, d.z);
+	for (const PlacedDecor& d : decor) {
+		const DecorRow& row = *tables.decorRow(d.id); // the loader checked the id
+		const float y = heightOf(d);
 		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors)) {
 			all.push_back({s, d.x, y, d.z, d.yawDeg});
-			addObstacle(outdoors.obstacles, outdoors.looks, row, all.back());
+			addObstacle(common.obstacles, common.looks, row, all.back());
 		}
 		if (const std::optional<Flame> f = flameOf(row, d.x, y, d.z, d.yawDeg, d.line))
-			flames.push_back(*f);
-		if (loading != nullptr)
-			loading->step();
-	}
-	return all;
-}
-
-// The indoor map's decor where its lines put them, and their flames (plan map-indoor).
-std::vector<Standing> placeIndoors(
-	Indoors& indoors,
-	const Tables& tables,
-	std::map<std::string, std::unique_ptr<Shared>>& cache,
-	std::vector<Flame>& flames,
-	std::vector<std::string>& errors,
-	LoadingScreen* loading
-) {
-	const IndoorMap& map = indoors.map;
-	std::vector<Standing> all;
-	for (const IndoorDecor& d : map.decor) {
-		const DecorRow& row = *tables.decorRow(d.id); // loadIndoor checked the id
-		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors)) {
-			all.push_back({s, d.x, d.y, d.z, d.yawDeg});
-			addObstacle(indoors.obstacles, indoors.looks, row, all.back());
-		}
-		if (const std::optional<Flame> f = flameOf(row, d.x, d.y, d.z, d.yawDeg, d.line))
 			flames.push_back(*f);
 		if (loading != nullptr)
 			loading->step();
@@ -397,7 +375,7 @@ std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, s
 		std::optional<IndoorMap> map = loadIndoor(dir, tables, errors);
 		if (!map)
 			return nullptr;
-		auto world = std::make_unique<World>(Indoors{std::move(*map), nullptr, nullptr});
+		auto world = std::make_unique<World>(Indoors{{mapName(dir), map->header, {}, {}}, std::move(*map)});
 		auto* indoors = std::get_if<Indoors>(world.get());
 		indoors->ground = std::make_unique<IndoorGround>(indoors->map);
 		indoors->movers = std::make_unique<MapMovers>(indoors->map);
@@ -406,10 +384,28 @@ std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, s
 	std::optional<Region> region = loadRegion(dir, tables, errors);
 	if (!region)
 		return nullptr;
-	auto world = std::make_unique<World>(Outdoors{std::move(*region), nullptr, nullptr});
+	auto world = std::make_unique<World>(Outdoors{{mapName(dir), region->text.header, {}, {}}, std::move(*region)});
 	auto* outdoors = std::get_if<Outdoors>(world.get());
 	outdoors->ground = std::make_unique<OutdoorGround>(outdoors->region);
 	return world;
+}
+
+const MapCommon& common(const World& world) {
+	return std::visit([](const auto& w) -> const MapCommon& { return w.common; }, world);
+}
+
+MapCommon& common(World& world) {
+	return std::visit([](auto& w) -> MapCommon& { return w.common; }, world);
+}
+
+const Ground& groundOf(const World& world) {
+	return std::visit([](const auto& w) -> const Ground& { return *w.ground; }, world);
+}
+
+const std::vector<PlacedDecor>& decorOf(const World& world) {
+	if (const auto* indoors = std::get_if<Indoors>(&world))
+		return indoors->map.decor;
+	return std::get<Outdoors>(world).region.text.decor;
 }
 
 std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables) {
@@ -423,12 +419,7 @@ std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables) 
 }
 
 // The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
-int ShowWorldSteps(const World& world) {
-	if (const auto* indoors = std::get_if<Indoors>(&world))
-		return 1 + static_cast<int>(indoors->map.decor.size());
-	const auto* outdoors = std::get_if<Outdoors>(&world);
-	return outdoors != nullptr ? 1 + static_cast<int>(outdoors->region.text.decor.size()) : 0;
-}
+int ShowWorldSteps(const World& world) { return 1 + static_cast<int>(decorOf(world).size()); }
 
 // `loading` (plan loading-screen, may be null) steps once per ShowWorldSteps.
 Scene ShowWorld(
@@ -439,35 +430,32 @@ Scene ShowWorld(
 	LoadingScreen* loading
 ) {
 	Scene scene;
-	if (auto* indoors = std::get_if<Indoors>(&world)) {
-		{
-			const LoadPhase phase("build the view");
+	{
+		const LoadPhase phase("build the view");
+		if (auto* indoors = std::get_if<Indoors>(&world)) {
 			indoors->view = std::make_unique<IndoorView>();
 			indoors->view->build(indoors->map, tables);
-		}
-		if (loading != nullptr)
-			loading->step();
-		{
-			const LoadPhase phase("place decor");
-			scene.standing = placeIndoors(*indoors, tables, models, scene.flames, errors, loading);
-		}
-		for (const IndoorDecor& d : indoors->map.decor)
-			scene.minimap.decor.push_back({d.x, d.z});
-		scene.doors = doorSpots(indoors->map);
-	} else if (auto* outdoors = std::get_if<Outdoors>(&world)) {
-		{
-			const LoadPhase phase("build the view");
+		} else if (auto* outdoors = std::get_if<Outdoors>(&world)) {
 			outdoors->view = std::make_unique<TerrainView>();
 			outdoors->view->build(outdoors->region);
 		}
-		if (loading != nullptr)
-			loading->step();
-		{
-			const LoadPhase phase("place decor");
-			scene.standing = placeOutdoors(*outdoors, tables, models, scene.flames, errors, loading);
-		}
-		for (const PlacedDecor& d : outdoors->region.text.decor)
-			scene.minimap.decor.push_back({d.x, d.z});
+	}
+	if (loading != nullptr)
+		loading->step();
+	const auto* outdoors = std::get_if<Outdoors>(&world);
+	{
+		const LoadPhase phase("place decor");
+		const auto heightOf = [&](const PlacedDecor& d) {
+			return outdoors != nullptr ? outdoors->region.heightAt(d.x, d.z) : d.y;
+		};
+		scene.standing =
+			placeDecor(decorOf(world), heightOf, common(world), tables, models, scene.flames, errors, loading);
+	}
+	for (const PlacedDecor& d : decorOf(world))
+		scene.minimap.decor.push_back({d.x, d.z});
+	if (const auto* indoors = std::get_if<Indoors>(&world))
+		scene.doors = doorSpots(indoors->map);
+	else if (outdoors != nullptr) {
 		scene.doors = doorSpots(outdoors->region);
 		for (const ForageSpot& f : ForageSpotsOf(world, tables)) { // plan foraging: drawn until picked
 			Shared* s = loadShared(models, "decor", f.plant->model, f.plant->texture, errors);
@@ -572,17 +560,14 @@ bool TakeTrip(
 	std::string error;
 	std::optional<ArrivalSpot> spot;
 	std::optional<Body> body;
-	if (auto* indoors = std::get_if<Indoors>(next.get())) {
+	const auto* outdoors = std::get_if<Outdoors>(next.get());
+	if (const auto* indoors = std::get_if<Indoors>(next.get()))
 		spot = arrivalIn(indoors->map, trip, error);
-		const ObstacleGround ground(*indoors->ground, indoors->obstacles);
-		if (spot)
-			body = standNear(ground, nullptr, spot->x, spot->z, spot->feet);
-	} else if (auto* outdoors = std::get_if<Outdoors>(next.get())) {
+	else if (outdoors != nullptr)
 		spot = arrivalIn(outdoors->region, trip, error);
-		const ObstacleGround ground(*outdoors->ground, outdoors->obstacles);
-		if (spot)
-			body = standNear(ground, &outdoors->region, spot->x, spot->z, spot->feet);
-	}
+	const ObstacleGround ground(groundOf(*next), common(*next).obstacles);
+	if (spot)
+		body = standNear(ground, outdoors != nullptr ? &outdoors->region : nullptr, spot->x, spot->z, spot->feet);
 	if (spot && !body)
 		error = std::format("{}: no walkable ground near {:.1f} {:.1f}", dir, spot->x, spot->z);
 	if (!spot || !body || !errors.empty()) {

@@ -65,24 +65,38 @@ struct Look {
 	std::string name;
 };
 
+// What every map has (plan map-common): its directory's name, its header (an indoor map's inherited, indoor.h) and
+// its decor's boxes.
+struct MapCommon {
+	std::string name; // its directory in content/maps/<group>/ (mapName)
+	MapHeader header;
+	std::vector<Obstacle> obstacles; // the boxes of its decor (plan object-collision)
+	std::vector<Look> looks; // its decor's, blocking or not (plan classic-mouse-mode)
+};
+
 // The map --map loaded, with its drawn ground (null until the GL context is up).
 struct Outdoors {
+	MapCommon common;
 	Region region;
 	std::unique_ptr<TerrainView> view;
 	std::unique_ptr<OutdoorGround> ground; // over region: made once the world stands where it stays
-	std::vector<Obstacle> obstacles; // the boxes of its decor (plan object-collision)
-	std::vector<Obstacle> withMonsters; // and its living monsters' this frame (plan monster-combat): the party's
-	std::vector<Look> looks; // its decor's, blocking or not (plan classic-mouse-mode)
+	std::vector<Obstacle> withMonsters; // its obstacles and its living monsters' this frame (plan monster-combat): the
+										// party's
 };
 struct Indoors {
+	MapCommon common;
 	IndoorMap map;
 	std::unique_ptr<IndoorView> view;
 	std::unique_ptr<IndoorGround> ground;
-	std::vector<Obstacle> obstacles;
-	std::vector<Look> looks;
 	std::unique_ptr<MapMovers> movers; // its doors and lifts (plan map-movers), moving map's sectors
 };
 using World = std::variant<Outdoors, Indoors>;
+
+// The parts both kinds have, without a branch on the kind (plan map-common).
+[[nodiscard]] const MapCommon& common(const World& world);
+[[nodiscard]] MapCommon& common(World& world);
+[[nodiscard]] const Ground& groundOf(const World& world);
+[[nodiscard]] const std::vector<PlacedDecor>& decorOf(const World& world);
 
 // What shows of a world (with the GL context): its views, its placed models and flames, the minimap's dots.
 struct Scene {

@@ -65,7 +65,7 @@ TEST_CASE("indoor.map: every keyword read") {
 		"decor torch 1 1.5 1 yaw 90\n"
 		"entrance south 2 1 3 yaw 180\n"
 	);
-	CHECK(map.name == "test");
+	CHECK(map.header.name.value == "test");
 	CHECK(map.ambient == doctest::Approx(0.2f));
 	CHECK(map.floorTexture == "stone");
 	REQUIRE(map.sectors.size() == 1);

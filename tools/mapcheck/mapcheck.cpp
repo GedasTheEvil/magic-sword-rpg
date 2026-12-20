@@ -47,22 +47,14 @@ std::vector<Obstacle> obstaclesOf(const DecorRow& row, float x, float y, float z
 	return out;
 }
 
-void addDecor(
-	CheckedMap& map,
-	const Tables& tables,
-	const std::string& id,
-	float x,
-	float y,
-	float z,
-	float yaw,
-	int line
-) {
-	const DecorRow* row = tables.decorRow(id);
+// A placed decor's boxes and flame light, its base at height y (the ground's outdoors, its line's indoors).
+void addDecor(CheckedMap& map, const Tables& tables, const PlacedDecor& d, float y) {
+	const DecorRow* row = tables.decorRow(d.id);
 	if (row == nullptr)
 		return; // the loader reported it
-	for (const Obstacle& o : obstaclesOf(*row, x, y, z, yaw))
+	for (const Obstacle& o : obstaclesOf(*row, d.x, y, d.z, d.yawDeg))
 		map.obstacles.push_back(o);
-	if (const std::optional<Flame> f = flameOf(*row, x, y, z, yaw, line))
+	if (const std::optional<Flame> f = flameOf(*row, d.x, y, d.z, d.yawDeg, d.line))
 		map.lights.push_back({f->x, f->y + FLAME_LIGHT_LIFT, f->z, lightOf(f->kind).radius});
 }
 
@@ -77,15 +69,15 @@ std::unique_ptr<CheckedMap> loadMap(const std::string& dir, const Tables& tables
 			return nullptr;
 		for (const IndoorLight& l : map->indoor->lights)
 			map->lights.push_back({l.x, l.y, l.z, l.radius});
-		for (const IndoorDecor& d : map->indoor->decor)
-			addDecor(*map, tables, d.id, d.x, d.y, d.z, d.yawDeg, d.line);
+		for (const PlacedDecor& d : map->indoor->decor)
+			addDecor(*map, tables, d, d.y);
 		return map;
 	}
 	map->region = loadRegion(dir, tables, errors);
 	if (!map->region)
 		return nullptr;
 	for (const PlacedDecor& d : map->region->text.decor)
-		addDecor(*map, tables, d.id, d.x, map->region->heightAt(d.x, d.z), d.z, d.yawDeg, d.line);
+		addDecor(*map, tables, d, map->region->heightAt(d.x, d.z));
 	return map;
 }
 

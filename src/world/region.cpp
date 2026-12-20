@@ -18,17 +18,8 @@ std::string kindList() {
 
 // The once-only lines and where they were, for "twice" errors and the missing ones.
 struct Seen {
-	int region = 0, heights = 0, surfaces = 0, water = 0, start = 0;
+	int heights = 0, surfaces = 0, water = 0, start = 0;
 };
-
-bool once(int& seenAt, const MapLine& line, MapErrors& errors) {
-	if (seenAt != 0) {
-		errors.add(line.number, "'" + line.words[0] + "' again (first on line " + std::to_string(seenAt) + ")");
-		return false;
-	}
-	seenAt = line.number;
-	return true;
-}
 
 void readSurface(const MapLine& line, RegionText& text, MapErrors& errors) {
 	LineReader r(line, errors, "surface INDEX KIND");
@@ -63,21 +54,6 @@ void readEdge(const MapLine& line, RegionText& text, MapErrors& errors) {
 		errors.add(line.number, "travel days must be 1 or more");
 	else
 		edge = {r.word(2), days, line.number};
-}
-
-void readMonster(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "monster ID X Z [count N] [radius METRES] [wander METRES]");
-	PlacedMonster m{r.word(1), r.number(2, "x"), r.number(3, "z"), 1, 0.f, line.number};
-	m.count = r.optionInteger("count", 1);
-	m.radius = r.optionNumber("radius", 0.f);
-	if (r.has("wander"))
-		m.wander = r.optionNumber("wander", 0.f);
-	if (!r.ok())
-		return;
-	if (m.count < 1 || m.radius < 0.f || m.wander.value_or(0.f) < 0.f)
-		errors.add(line.number, "count must be 1 or more, radius and wander 0 or more");
-	else
-		text.monsters.push_back(m);
 }
 
 // plan foraging
@@ -167,14 +143,12 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 	Seen seen;
 	for (const MapLine& line : splitMapLines(source)) {
 		const std::string& keyword = line.words[0];
-		if (keyword == "region") {
-			LineReader r(line, errors, "region NAME");
-			if (r.ok() && once(seen.region, line, errors))
-				text.name = r.word(1);
-		} else if (keyword == "heights") {
+		if (readHeaderLine(line, "region", text.header, errors))
+			continue;
+		if (keyword == "heights") {
 			LineReader r(line, errors, "heights FILE scale METRES base METRES");
 			const float scale = r.number(3, "scale"), base = r.number(5, "base");
-			if (!r.ok() || !once(seen.heights, line, errors))
+			if (!r.ok() || !firstTime(seen.heights, line, errors))
 				continue;
 			if (scale <= 0.f)
 				errors.add(line.number, "scale must be above 0");
@@ -183,30 +157,29 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 			text.heightBase = base;
 		} else if (keyword == "surfaces") {
 			LineReader r(line, errors, "surfaces FILE");
-			if (r.ok() && once(seen.surfaces, line, errors))
+			if (r.ok() && firstTime(seen.surfaces, line, errors))
 				text.surfacesFile = r.word(1);
 		} else if (keyword == "surface")
 			readSurface(line, text, errors);
 		else if (keyword == "water") {
 			LineReader r(line, errors, "water HEIGHT");
 			const float height = r.number(1, "height");
-			if (r.ok() && once(seen.water, line, errors))
+			if (r.ok() && firstTime(seen.water, line, errors))
 				text.water = height;
 		} else if (keyword == "edge")
 			readEdge(line, text, errors);
 		else if (keyword == "start") {
 			LineReader r(line, errors, "start X Z [yaw DEG]");
 			const RegionStart start{r.number(1, "x"), r.number(2, "z"), r.optionNumber("yaw", 0.f), line.number};
-			if (r.ok() && once(seen.start, line, errors))
+			if (r.ok() && firstTime(seen.start, line, errors))
 				text.start = start;
 		} else if (keyword == "decor") {
-			LineReader r(line, errors, "decor ID X Z [yaw DEG]");
-			const PlacedDecor d{r.word(1), r.number(2, "x"), r.number(3, "z"), r.optionNumber("yaw", 0.f), line.number};
-			if (r.ok())
-				text.decor.push_back(d);
-		} else if (keyword == "monster")
-			readMonster(line, text, errors);
-		else if (keyword == "walker")
+			if (const std::optional<PlacedDecor> d = readPlacedDecor(line, false, errors))
+				text.decor.push_back(*d);
+		} else if (keyword == "monster") {
+			if (const std::optional<PlacedMonster> m = readPlacedMonster(line, false, errors))
+				text.monsters.push_back(*m);
+		} else if (keyword == "walker")
 			readWalker(line, text, errors);
 		else if (keyword == "forage")
 			readForage(line, text, errors);
@@ -215,7 +188,7 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 		else
 			errors.add(line.number, "unknown keyword '" + keyword + "'");
 	}
-	if (seen.region == 0)
+	if (text.header.name.line == 0)
 		errors.addFile("no 'region NAME' line");
 	if (seen.heights == 0)
 		errors.addFile("no 'heights FILE scale METRES base METRES' line");

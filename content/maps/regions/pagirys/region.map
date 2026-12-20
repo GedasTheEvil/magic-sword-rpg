@@ -12,6 +12,7 @@
 # flat, the hill fort and its ramp, the outcrop, the bog's hollow, the ford (-0.35 m); surfaces again by height and
 # slope, then the forest floor, the bog's moss, the field strips (10 m ploughed, 2 m balks) and the village lanes.
 region pagirys
+wake pagirys # where the party wakes after it went down: at its start (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png
 surface 0 grass

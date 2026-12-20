@@ -34,7 +34,6 @@
 namespace {
 
 constexpr float MAX_MOVER_SECONDS = 0.1f; // a long frame moves the doors and lifts no farther (as the party)
-constexpr const char* FIRST_VILLAGE = "pagirys"; // where the party wakes: the map's start
 
 } // namespace
 
@@ -57,13 +56,10 @@ void EnterFight(
 		},
 		world
 	);
-	static const std::vector<Obstacle> NO_DECOR;
 	const auto* outdoors = std::get_if<Outdoors>(&world);
 	const auto* indoors = std::get_if<Indoors>(&world);
 	const Region* region = outdoors != nullptr ? &outdoors->region : nullptr;
-	const std::vector<Obstacle>& decor = outdoors != nullptr  ? outdoors->obstacles
-										 : indoors != nullptr ? indoors->obstacles
-															  : NO_DECOR;
+	const std::vector<Obstacle>& decor = common(world).obstacles;
 	const MonsterGround ground = outdoors != nullptr  ? MonsterGround(outdoors->region)
 								 : indoors != nullptr ? MonsterGround(indoors->map)
 													  : MonsterGround();
@@ -451,11 +447,7 @@ std::string Exploration::lookAt(const ViewRay& ray) const {
 	return text;
 }
 
-const std::vector<Look>& Exploration::looksHere() const {
-	if (const Outdoors* out = outdoors())
-		return out->looks;
-	return indoors()->looks;
-}
+const std::vector<Look>& Exploration::looksHere() const { return common(*p_.world).looks; }
 
 void Exploration::toggleFreeLook() {
 	Camera& cam = p_.game.cam;
@@ -827,7 +819,7 @@ void Exploration::say(const std::vector<std::string>& messages) {
 // The living monsters block the party outdoors (plan monster-combat), the villagers too (plan village-walkers).
 void Exploration::updateObstacles() {
 	if (Outdoors* out = outdoors(); out != nullptr) {
-		out->withMonsters = out->obstacles;
+		out->withMonsters = out->common.obstacles;
 		p_.fight.state().addObstacles(out->withMonsters);
 		p_.villagers.addObstacles(out->withMonsters);
 	}
@@ -837,9 +829,7 @@ void Exploration::updateObstacles() {
 void Exploration::runWorld(float world) {
 	GameState& g = p_.game;
 	g.time.pass(world);
-	const Indoors* in = indoors();
-	const Ground& base = in != nullptr ? static_cast<const Ground&>(*in->ground) : *outdoors()->ground;
-	const ObstacleGround ground(base, obstaclesHere());
+	const ObstacleGround ground(groundOf(*p_.world), obstaclesHere());
 	p_.fight.update(ground, fightParty(), world, !turn_.on()); // the monsters' walk phase: no blows
 	p_.villagers.update(ground, partySpot(), world);
 }
@@ -851,25 +841,19 @@ void Exploration::updateWeatherSound() {
 	weatherSound_.Play(rains ? MEDIA_DIR "sounds/weather/rain.wav" : "", weather.falling);
 }
 
-// The whole party down (plan monster-combat): the view fades out, then it wakes at the first village.
+// The whole party down (plan monster-combat): the view fades out, then it wakes where the map's `wake` line says (plan
+// map-common).
 void Exploration::fallAndWake(float seconds) {
 	const DownStep step = updateDown(p_.game, p_.fight.state().partyDown(), seconds);
 	if (step.fell)
 		ui::message("The whole party is down");
 	if (step.woke) {
 		p_.fight.state().clearDown();
-		trip_ = Trip{.map = FIRST_VILLAGE};
+		trip_ = wakeTrip(common(*p_.world).header, p_.game.mapDir);
 	}
 }
 
-const std::vector<Obstacle>& Exploration::obstaclesHere() const {
-	static const std::vector<Obstacle> NONE;
-	if (const Outdoors* out = outdoors())
-		return out->obstacles;
-	if (const Indoors* in = indoors())
-		return in->obstacles;
-	return NONE;
-}
+const std::vector<Obstacle>& Exploration::obstaclesHere() const { return common(*p_.world).obstacles; }
 
 // The doors and lifts (plan map-movers), the party on them.
 void Exploration::updateMovers(float seconds) {

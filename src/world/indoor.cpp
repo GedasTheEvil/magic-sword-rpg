@@ -1,4 +1,5 @@
 #include "indoor.h"
+#include "links.h"
 
 #include <algorithm>
 #include <charconv>
@@ -36,17 +37,8 @@ std::string pointText(float x, float z) { return numberText(x) + "," + numberTex
 
 // The once-only lines and where they were.
 struct Seen {
-	int indoor = 0, ambient = 0, textures = 0;
+	int ambient = 0, textures = 0;
 };
-
-bool once(int& seenAt, const MapLine& line, MapErrors& errors) {
-	if (seenAt != 0) {
-		errors.add(line.number, "'" + line.words[0] + "' again (first on line " + std::to_string(seenAt) + ")");
-		return false;
-	}
-	seenAt = line.number;
-	return true;
-}
 
 // A slope option `DX,DZ` into `height`; false (with the error) on a bad one.
 bool readSlope(const LineReader& r, const char* key, PlanHeight& height, const MapLine& line, MapErrors& errors) {
@@ -139,20 +131,6 @@ void readLight(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 		map.lights.push_back(l);
 }
 
-// `monster ID X Y Z [count N] [radius METRES]` (plan bat-cave): as a region's, with the height of the room it is in.
-void readMonster(const MapLine& line, IndoorMap& map, MapErrors& errors) {
-	LineReader r(line, errors, "monster ID X Y Z [count N] [radius METRES]");
-	PlacedMonster m{r.word(1), r.number(2, "x"), r.number(4, "z"), 1, 0.f, line.number, r.number(3, "y")};
-	m.count = r.optionInteger("count", 1);
-	m.radius = r.optionNumber("radius", 0.f);
-	if (!r.ok())
-		return;
-	if (m.count < 1 || m.radius < 0.f)
-		errors.add(line.number, "count must be 1 or more, radius 0 or more");
-	else
-		map.monsters.push_back(m);
-}
-
 void readEntrance(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 	LineReader r(line, errors, "entrance ID X Y Z [yaw DEG]");
 	const Entrance
@@ -238,21 +216,19 @@ void readSwitch(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 
 void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors) {
 	const std::string& keyword = line.words[0];
-	if (keyword == "indoor") {
-		LineReader r(line, errors, "indoor NAME");
-		if (r.ok() && once(seen.indoor, line, errors))
-			map.name = r.word(1);
-	} else if (keyword == "ambient") {
+	if (readHeaderLine(line, "indoor", map.header, errors))
+		return;
+	if (keyword == "ambient") {
 		LineReader r(line, errors, "ambient LEVEL");
 		const float level = r.number(1, "level");
-		if (!r.ok() || !once(seen.ambient, line, errors))
+		if (!r.ok() || !firstTime(seen.ambient, line, errors))
 			return;
 		if (level < 0.f || level > 1.f)
 			errors.add(line.number, "ambient must be 0 to 1");
 		map.ambient = level;
 	} else if (keyword == "textures") {
 		LineReader r(line, errors, "textures FLOOR CEIL WALL");
-		if (!r.ok() || !once(seen.textures, line, errors))
+		if (!r.ok() || !firstTime(seen.textures, line, errors))
 			return;
 		map.floorTexture = r.word(1);
 		map.ceilingTexture = r.word(2);
@@ -264,14 +240,12 @@ void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors
 	else if (keyword == "light")
 		readLight(line, map, errors);
 	else if (keyword == "decor") {
-		LineReader r(line, errors, "decor ID X Y Z [yaw DEG]");
-		const IndoorDecor
-			d{r.word(1), r.number(2, "x"), r.number(3, "y"), r.number(4, "z"), r.optionNumber("yaw", 0.f), line.number};
-		if (r.ok())
-			map.decor.push_back(d);
-	} else if (keyword == "monster")
-		readMonster(line, map, errors);
-	else if (keyword == "entrance")
+		if (const std::optional<PlacedDecor> d = readPlacedDecor(line, true, errors))
+			map.decor.push_back(*d);
+	} else if (keyword == "monster") {
+		if (const std::optional<PlacedMonster> m = readPlacedMonster(line, true, errors))
+			map.monsters.push_back(*m);
+	} else if (keyword == "entrance")
 		readEntrance(line, map, errors);
 	else if (keyword == "door" || keyword == "exit")
 		readDoor(line, map, errors);
@@ -663,7 +637,7 @@ IndoorMap parseIndoorText(std::string_view text, MapErrors& errors) {
 	Seen seen;
 	for (const MapLine& line : splitMapLines(text))
 		readLine(line, map, seen, errors);
-	if (seen.indoor == 0)
+	if (map.header.name.line == 0)
 		errors.addFile("no 'indoor NAME' line");
 	if (seen.textures == 0)
 		errors.addFile("no 'textures FLOOR CEIL WALL' line");
@@ -691,7 +665,7 @@ void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) 
 	checkTextures(map, tables, errors);
 	for (const IndoorLight& l : map.lights)
 		checkInside(map, l.x, l.y, l.z, l.line, "the light", errors);
-	for (const IndoorDecor& d : map.decor) {
+	for (const PlacedDecor& d : map.decor) {
 		if (tables.decorRow(d.id) == nullptr)
 			errors.add(d.line, "unknown decor '" + d.id + "' (not in decor.tsv)");
 		checkInside(map, d.x, d.y, d.z, d.line, "decor " + d.id, errors);
@@ -713,6 +687,18 @@ void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) 
 		checkSwitch(map, s, errors);
 }
 
+void inheritFromExit(IndoorMap& map, const std::string& dir) {
+	const auto exit = std::ranges::find_if(map.doors, [](const IndoorDoor& d) { return d.exit; });
+	if (exit == map.doors.end())
+		return;
+	std::ifstream in(siblingMap(dir, exit->map) + "/region.map");
+	if (!in)
+		return; // the checker reports an exit to no region
+	std::stringstream source;
+	source << in.rdbuf();
+	inheritHeader(map.header, readMapHeader(source.str(), "region"));
+}
+
 std::optional<IndoorMap> loadIndoor(const std::string& dir, const Tables& tables, std::vector<std::string>& errors) {
 	const std::string path = dir + "/indoor.map";
 	MapErrors fileErrors(path);
@@ -725,6 +711,7 @@ std::optional<IndoorMap> loadIndoor(const std::string& dir, const Tables& tables
 	source << in.rdbuf();
 	IndoorMap map = parseIndoorText(source.str(), fileErrors);
 	checkIndoor(map, tables, fileErrors);
+	inheritFromExit(map, dir);
 	errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
 	if (!fileErrors.empty())
 		return std::nullopt;

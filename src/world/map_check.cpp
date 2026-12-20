@@ -738,12 +738,51 @@ MapReport checkIndoorMap(const CheckedMap& map, const IndoorMap& indoor, const F
 	return report;
 }
 
+// The header (plan map-common), the same for both kinds: the map its `wake` names (its own or inherited) is there and
+// has a start. Its faction, music and ambience: checked by the plans that use them (reputation, map-music,
+// nature-ambience).
+void checkHeader(const CheckedMap& map, const FindMap& find, MapReport& report) {
+	const IndoorMap* indoor = indoorIn(&map);
+	const Region* region = regionIn(&map);
+	if (indoor == nullptr && region == nullptr)
+		return;
+	const MapHeader& header = indoor != nullptr ? indoor->header : region->text.header;
+	MapErrors errors(map.dir + (indoor != nullptr ? "/indoor.map" : "/region.map"));
+	const std::string& wake = header.wake.value;
+	if (wake.empty())
+		return; // it wakes at this map's own start, which the arrivals' checks cover
+	const auto add = [&](const std::string& message) { // an inherited wake has no line here
+		if (header.wake.line == 0)
+			errors.addFile(message + " (from the region its exit leads to)");
+		else
+			errors.add(header.wake.line, message);
+	};
+	const CheckedMap* found = find(wake);
+	std::string error;
+	if (found == nullptr)
+		add("the party wakes in " + wake + ", which is no map");
+	else {
+		const Trip trip{.map = wake};
+		const Region* there = regionIn(found);
+		const IndoorMap* inside = indoorIn(found);
+		const bool arrives = there != nullptr ? arrivalIn(*there, trip, error).has_value()
+											  : inside != nullptr && arrivalIn(*inside, trip, error).has_value();
+		if (!arrives)
+			add("the party wakes nowhere: " + error);
+	}
+	report.errors.insert(report.errors.end(), errors.all().begin(), errors.all().end());
+}
+
 } // namespace
 
 MapReport checkMap(const CheckedMap& map, const FindMap& find) {
+	MapReport report;
 	if (const Region* region = regionIn(&map))
-		return checkRegionMap(map, *region, find);
-	if (const IndoorMap* indoor = indoorIn(&map))
-		return checkIndoorMap(map, *indoor, find);
-	return {};
+		report = checkRegionMap(map, *region, find);
+	else if (const IndoorMap* indoor = indoorIn(&map))
+		report = checkIndoorMap(map, *indoor, find);
+	else
+		return report;
+	checkHeader(map, find, report);
+	return report;
 }

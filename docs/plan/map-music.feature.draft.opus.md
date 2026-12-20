@@ -1,6 +1,6 @@
 # Music: one soundtrack per map, free medieval, Baltic, Slavic and dungeon tracks
 
-Status: draft 2026-12-19, size M, needs [soundscape](soundscape.tooling.draft.opus.md), [map-common](map-common.tooling.draft.opus.md) first.
+Status: draft 2026-12-19, size M, needs [soundscape](soundscape.tooling.draft.opus.md), [map-common](solved/map-common.tooling.md) first.
 
 ## Idea
 

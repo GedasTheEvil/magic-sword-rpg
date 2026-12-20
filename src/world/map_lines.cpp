@@ -1,6 +1,7 @@
 #include "map_lines.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <charconv>
 #include <cmath>
@@ -134,4 +135,121 @@ int LineReader::optionInteger(const std::string& key, int fallback) {
 std::string LineReader::optionWord(const std::string& key, const std::string& fallback) const {
 	const auto it = options.find(key);
 	return it == options.end() ? fallback : it->second;
+}
+
+bool firstTime(int& seenAt, const MapLine& line, MapErrors& errors) {
+	if (seenAt != 0) {
+		errors.add(line.number, "'" + line.words[0] + "' again (first on line " + std::to_string(seenAt) + ")");
+		return false;
+	}
+	seenAt = line.number;
+	return true;
+}
+
+namespace {
+
+// A header line: its keyword, its value in MapHeader, its usage; `free` reads the rest of the line as words (title),
+// `inherits` (faction, music, ambience, wake) takes `none` and comes from the region when missing.
+struct HeaderField {
+	const char* keyword;
+	HeaderValue MapHeader::* value;
+	const char* usage;
+	bool free, inherits;
+};
+
+constexpr std::array<HeaderField, 5> HEADER_FIELDS = {{
+	{"title", &MapHeader::title, "title WORDS", true, false},
+	{"faction", &MapHeader::faction, "faction ID", false, true},
+	{"music", &MapHeader::music, "music FILE", false, true},
+	{"ambience", &MapHeader::ambience, "ambience ID", false, true},
+	{"wake", &MapHeader::wake, "wake MAP", false, true},
+}};
+
+void setOnce(HeaderValue& at, const MapLine& line, std::string value, MapErrors& errors) {
+	if (firstTime(at.line, line, errors))
+		at.value = std::move(value);
+}
+
+} // namespace
+
+bool readHeaderLine(const MapLine& line, std::string_view nameKeyword, MapHeader& header, MapErrors& errors) {
+	const std::string& keyword = line.words[0];
+	if (keyword == nameKeyword) {
+		const std::string usage = std::string(nameKeyword) + " NAME";
+		const LineReader r(line, errors, usage);
+		if (r.ok())
+			setOnce(header.name, line, r.word(1), errors);
+		return true;
+	}
+	const auto field = std::ranges::find_if(HEADER_FIELDS, [&](const HeaderField& f) { return keyword == f.keyword; });
+	if (field == HEADER_FIELDS.end())
+		return false;
+	HeaderValue& at = header.*field->value;
+	if (field->free) {
+		if (line.words.size() < 2) {
+			errors.add(line.number, std::string("too few words (usage: ") + field->usage + "...)");
+			return true;
+		}
+		std::string text = line.words[1];
+		for (size_t i = 2; i < line.words.size(); i++)
+			text += " " + line.words[i];
+		setOnce(at, line, text, errors);
+		return true;
+	}
+	const LineReader r(line, errors, field->usage);
+	if (r.ok())
+		setOnce(at, line, r.word(1) == "none" ? "" : r.word(1), errors);
+	return true;
+}
+
+MapHeader readMapHeader(std::string_view text, std::string_view nameKeyword) {
+	MapHeader header;
+	MapErrors ignored("");
+	for (const MapLine& line : splitMapLines(text))
+		readHeaderLine(line, nameKeyword, header, ignored);
+	return header;
+}
+
+void inheritHeader(MapHeader& own, const MapHeader& from) {
+	for (const HeaderField& f : HEADER_FIELDS)
+		if (f.inherits && (own.*f.value).line == 0)
+			(own.*f.value).value = (from.*f.value).value;
+}
+
+std::optional<PlacedDecor> readPlacedDecor(const MapLine& line, bool withY, MapErrors& errors) {
+	LineReader r(line, errors, withY ? "decor ID X Y Z [yaw DEG]" : "decor ID X Z [yaw DEG]");
+	const size_t zAt = withY ? 4 : 3;
+	PlacedDecor d{r.word(1), r.number(2, "x"), r.number(zAt, "z"), r.optionNumber("yaw", 0.f), line.number};
+	if (withY)
+		d.y = r.number(3, "y");
+	if (!r.ok())
+		return std::nullopt;
+	return d;
+}
+
+std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, MapErrors& errors) {
+	LineReader r(
+		line,
+		errors,
+		withY ? "monster ID X Y Z [count N] [radius METRES]"
+			  : "monster ID X Z [count N] [radius METRES] [wander METRES]"
+	);
+	const size_t zAt = withY ? 4 : 3;
+	PlacedMonster m{r.word(1), r.number(2, "x"), r.number(zAt, "z"), 1, 0.f, line.number};
+	if (withY)
+		m.y = r.number(3, "y");
+	m.count = r.optionInteger("count", 1);
+	m.radius = r.optionNumber("radius", 0.f);
+	if (r.has("wander"))
+		m.wander = r.optionNumber("wander", 0.f);
+	if (!r.ok())
+		return std::nullopt;
+	if (m.count < 1 || m.radius < 0.f || m.wander.value_or(0.f) < 0.f) {
+		errors.add(
+			line.number,
+			withY ? "count must be 1 or more, radius 0 or more" : "count must be 1 or more, radius and wander 0 or more"
+		);
+		return std::nullopt;
+	}
+	return m;
 }

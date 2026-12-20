@@ -70,12 +70,6 @@ struct IndoorLight {
 	int line = 0;
 };
 
-struct IndoorDecor {
-	std::string id; // a decor.tsv row
-	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f; // y: the model's base
-	int line = 0;
-};
-
 // Where the party comes in (from a door, plan map-links; `bin/game --map` uses the first): it stands on the floor
 // under (x, y, z), looking yawDeg (0 north, 90 west).
 struct Entrance {
@@ -129,13 +123,14 @@ struct IndoorSwitch {
 };
 
 struct IndoorMap {
-	std::string name;
+	MapHeader header; // its name, title, faction, music, ambience, wake (plan map-common); loadIndoor inherits
+	// the missing ones from the region its exit leads to
 	float ambient = 0.1f; // the light where no lamp reaches, 0 to 1
 	std::string floorTexture, ceilingTexture, wallTexture; // the `textures` line: a sector's without its own
 	std::vector<Sector> sectors;
 	std::vector<WallLook> walls;
 	std::vector<IndoorLight> lights;
-	std::vector<IndoorDecor> decor;
+	std::vector<PlacedDecor> decor; // `decor ID X Y Z [yaw DEG]`
 	std::vector<PlacedMonster> monsters; // `monster ID X Y Z [count N] [radius METRES]` (plan bat-cave)
 	std::vector<Entrance> entrances;
 	std::vector<IndoorDoor> doors;
@@ -164,7 +159,11 @@ IndoorMap parseIndoorText(std::string_view text, MapErrors& errors);
 // intersecting at either end, its key an item) and the switches (their walls, the sectors they move).
 void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors);
 
-// Loads `dir`/indoor.map and checks it. Errors as `dir/indoor.map:12: ...`.
+// The header lines the map lacks (faction, music, ambience, wake) from the region its first exit leads to, beside
+// `dir` (plan map-common); none without an exit or that region.
+void inheritFromExit(IndoorMap& map, const std::string& dir);
+
+// Loads `dir`/indoor.map and checks it, its header inherited (inheritFromExit). Errors as `dir/indoor.map:12: ...`.
 std::optional<IndoorMap> loadIndoor(const std::string& dir, const Tables& tables, std::vector<std::string>& errors);
 
 // --- Plan geometry, for the checks, the mesh and the tests ---

@@ -221,6 +221,10 @@ std::optional<Side> EdgeWatch::update(const Region& region, float x, float z) {
 	return at;
 }
 
+Trip wakeTrip(const MapHeader& header, const std::string& here) {
+	return Trip{.map = header.wake.value.empty() ? mapName(here) : header.wake.value};
+}
+
 std::optional<ArrivalSpot> arrivalIn(const Region& region, const Trip& trip, std::string& error) {
 	ArrivalSpot spot;
 	if (trip.side) {
@@ -247,7 +251,7 @@ std::optional<ArrivalSpot> arrivalIn(const Region& region, const Trip& trip, std
 			return d.map == trip.fromMap && (trip.fromEntrance.empty() || d.entrance == trip.fromEntrance);
 		});
 		if (door == region.text.doors.end()) {
-			error = "region " + region.text.name + " has no door to " + trip.fromMap +
+			error = "region " + region.text.header.name.value + " has no door to " + trip.fromMap +
 					(trip.fromEntrance.empty() ? "" : " entrance " + trip.fromEntrance);
 			return std::nullopt;
 		}
@@ -267,7 +271,7 @@ std::optional<ArrivalSpot> arrivalIn(const IndoorMap& map, const Trip& trip, std
 	const Entrance* e = trip.entrance.empty() ? (map.entrances.empty() ? nullptr : &map.entrances.front())
 											  : map.entrance(trip.entrance);
 	if (e == nullptr) {
-		error = "indoor map " + map.name + " has no entrance " + trip.entrance;
+		error = "indoor map " + map.header.name.value + " has no entrance " + trip.entrance;
 		return std::nullopt;
 	}
 	return ArrivalSpot{e->x, e->z, e->y, e->yawDeg};

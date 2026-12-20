@@ -66,6 +66,10 @@ struct Trip {
 	int days = 0; // over an edge: the travel days
 };
 
+// Where the whole party wakes after it went down on the map in directory `here` (plan map-common): at the start of the
+// map its header's `wake` names (an indoor map's inherited from its region), else of `here`.
+Trip wakeTrip(const MapHeader& header, const std::string& here);
+
 // The trip through a region door to a map (none for a building screen's door).
 std::optional<Trip> tripThrough(const RegionDoor& door);
 // The trip through an indoor door or exit of the map in directory `here` (none for a building screen's door).

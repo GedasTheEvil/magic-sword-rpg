@@ -300,7 +300,8 @@ living monster within 35 degrees of the look and 30 m; a blow reaches 2 m from t
 far as the monster bites; a monster stops at 90 % of its `reach` (so it stays in front of the view) and bites only
 characters able to fight: the unconscious are spared, and with none left the party is down (the open point between
 "a random conscious character" and "still hit the unconscious"). A corpse is looted by a click or Space within 3 m.
-A hit monster flashes red (no hurt clip yet). The party wakes at Pagirys's `start`. Regions only: indoor maps place no
+A hit monster flashes red (no hurt clip yet). The party wakes at the start of the map its map's `wake` line names
+(every region: Pagirys, so at Pagirys's `start`; plan map-common). Regions only: indoor maps place no
 monsters yet. Debug keys: K kills the nearest monster, F6 brings the map's back.
 
 **Turn mode** (Enter, anywhere: no limits; MM7's phases, the user 2026-12-16; plan
@@ -472,6 +473,7 @@ into typed structs with line-numbered errors. No JSON, no TOML. A map is a direc
 
 ```
 region riverdale
+wake riverdale                            # where the party wakes after it went down
 heights heights.png scale 0.05 base -10   # metres per grey step, height of grey 0
 surfaces surfaces.png
 surface 0 grass
@@ -482,6 +484,16 @@ monster rat_giant 140 90 count 4 radius 6
 door 200 64 screen smithy_riverdale
 door 310 40 map old_mine entrance south
 ```
+
+**Header** (plan map-common). Both kinds start with the same lines, read by one parser (`readHeaderLine`,
+`src/world/map_lines.h`), each once: `region NAME` / `indoor NAME`; `title WORDS...` (the name shown; none yet reads
+it); `faction ID` (plan reputation); `music FILE` (plan map-music); `ambience ID` (plan nature-ambience); `wake MAP`:
+where the whole party wakes after it went down, at that map's start (a region's `start`, an indoor map's first
+entrance); without one, at this map's own start. An indoor map without a `faction`, `music`, `ambience` or `wake` line
+takes the one of the region its first `exit` leads to; `none` as the value says none and stops that (a house with no
+birdsong). The checker wants a `wake` map that is there; faction, music and ambience are checked by the plans that use
+them. In the game every map has a `MapCommon` (`src/game/world_scene.h`: its name, header, decor boxes and looks),
+`common(world)`.
 
 **Outdoor regions.** A heightmap (16-bit grey PNG) and a surface map (indexed PNG, one surface kind per cell, its
 legend in the map file) on a grid of 2 m cells, 256 x 256 per region (512 m square); one water height per region; the

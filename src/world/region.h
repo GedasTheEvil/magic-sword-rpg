@@ -34,12 +34,6 @@ struct RegionEdge {
 	int line = 0;
 };
 
-struct PlacedDecor {
-	std::string id; // a decor.tsv row
-	float x = 0.f, z = 0.f, yawDeg = 0.f; // yaw: anticlockwise seen from above, 0 as modelled
-	int line = 0;
-};
-
 // A villager walking the region (plan village-walkers): `walker ID X Z [radius METRES] [path X,Z;X,Z...]`, an
 // npcs.tsv row with a model. It wanders round (x, z) within the radius, or walks the path's points in turn (from
 // (x, z), back and forth).
@@ -84,7 +78,7 @@ struct RegionStart {
 
 // What region.map says, before its pictures are read.
 struct RegionText {
-	std::string name;
+	MapHeader header; // its name, title, faction, music, ambience, wake (plan map-common)
 	std::string heightsFile, surfacesFile; // relative to the region's directory
 	float heightScale = 0.f; // metres per grey step
 	float heightBase = 0.f; // the height of grey 0

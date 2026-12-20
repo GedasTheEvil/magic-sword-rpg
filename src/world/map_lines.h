@@ -30,6 +30,39 @@ struct PlacedMonster {
 		wander; // metres round its place each wanders (plan village-animals: a pen, a yard); none: its row's
 };
 
+// A decor model placed on a map (`decor` lines, region.h and indoor.h): `decor ID X Z [yaw DEG]` outdoors (on the
+// ground), `decor ID X Y Z [yaw DEG]` indoors (y: the model's base).
+struct PlacedDecor {
+	std::string id; // a decor.tsv row
+	float x = 0.f, z = 0.f, yawDeg = 0.f; // yaw: anticlockwise seen from above, 0 as modelled
+	int line = 0;
+	float y = 0.f; // indoors the model's base; outdoors unused (the ground's height)
+};
+
+class MapErrors;
+
+// One map line of the header (plan map-common): its value and its line; line 0: not in the file (none, or inherited).
+struct HeaderValue {
+	std::string value;
+	int line = 0;
+};
+
+// What both map kinds say about the map as a whole (plan map-common, design.md Maps): `region NAME` / `indoor NAME`,
+// `title WORDS...` (the name shown; none: its name), `faction ID` (plan reputation), `music FILE` (plan map-music),
+// `ambience ID` (plan nature-ambience), `wake MAP` (where the party wakes after it went down: that map's start). Each
+// once. `none` as faction, music, ambience or wake: none, and not inherited.
+struct MapHeader {
+	HeaderValue name, title, faction, music, ambience, wake;
+};
+
+// Reads `line` into `header` when it is a header line (true; its errors added), else false. `nameKeyword`: `region` or
+// `indoor`.
+bool readHeaderLine(const MapLine& line, std::string_view nameKeyword, MapHeader& header, MapErrors& errors);
+// Only the header lines of a map file's text, the other lines skipped, no errors (an indoor map reads its region's).
+MapHeader readMapHeader(std::string_view text, std::string_view nameKeyword);
+// An indoor map's faction, music, ambience and wake from the region its exit leads to, where it has no line of its own.
+void inheritHeader(MapHeader& own, const MapHeader& from);
+
 // The lines of `text` with words in them: blank and comment-only lines left out.
 std::vector<MapLine> splitMapLines(std::string_view text);
 
@@ -47,6 +80,10 @@ class MapErrors {
 	std::string file;
 	std::vector<std::string> list;
 };
+
+// Whether a once-only line is seen the first time; else an error naming where it was first ("'water' again (first on
+// line 7)"). `seenAt`: 0 until seen.
+bool firstTime(int& seenAt, const MapLine& line, MapErrors& errors);
 
 // One line read against its usage, e.g. `model NAME X Z [yaw DEG]`: the keyword, then the words in capitals are
 // values (word(1), number(2)...), the lower-case ones literals the line must have there, and each `[key VALUE]` an
@@ -75,5 +112,10 @@ class LineReader {
 	void fail(const std::string& message);
 	float parseNumber(const std::string& text, const char* what);
 };
+
+// The `decor` and `monster` lines of both kinds (plan map-common): `withY` indoors (X Y Z), outdoors X Z with a
+// monster's `wander`. None after an error (added).
+std::optional<PlacedDecor> readPlacedDecor(const MapLine& line, bool withY, MapErrors& errors);
+std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, MapErrors& errors);
 
 #endif

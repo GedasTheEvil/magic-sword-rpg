@@ -78,8 +78,10 @@ void Move(
 	const bool wasGrounded = cam.body.grounded;
 	const auto* indoors = std::get_if<Indoors>(&world);
 	const auto* outdoors = std::get_if<Outdoors>(&world);
-	const Ground& base = indoors != nullptr ? static_cast<const Ground&>(*indoors->ground) : *outdoors->ground;
-	const ObstacleGround ground(base, indoors != nullptr ? indoors->obstacles : outdoors->withMonsters);
+	const ObstacleGround ground(
+		groundOf(world),
+		outdoors != nullptr ? outdoors->withMonsters : common(world).obstacles
+	);
 	const MoveEvents events = moveBody(ground, cam.body, in, seconds);
 	if (wasGrounded && cam.body.grounded && cam.body.feet > feet)
 		cam.eyeLag = std::max(cam.eyeLag - (cam.body.feet - feet), -BodyTuning::STEP);

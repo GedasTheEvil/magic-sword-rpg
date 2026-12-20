@@ -111,7 +111,7 @@ TEST_CASE("region.map: every keyword") {
 		errors
 	);
 	CHECK(errors.empty());
-	CHECK(t.name == "riverdale");
+	CHECK(t.header.name.value == "riverdale");
 	CHECK(t.heightsFile == "heights.png");
 	CHECK(t.heightScale == 0.05f);
 	CHECK(t.heightBase == -10.f);
