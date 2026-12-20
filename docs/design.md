@@ -413,6 +413,11 @@ renews, never stacks. The message line says when one ends.
   glowing on the ground for 4 seconds of real time (4 game minutes), like mines: the first monster that comes near
   (0.8 m past its edge) or that one meets in flight takes a spark's damage; unused ones fade.
 
+**Spell scrolls** (the user, 2026-12-20; plan [spell-scrolls](plan/spell-scrolls.feature.draft.opus.md)): a spell
+cast once from an item, by anyone, no mana. Dungeons whose puzzles need a spell (the Sorcerer's proving grounds:
+plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md); the first, the fire proving grounds in Pagirys,
+needs Fire Bolt) have a magic shop in their town that sells the scrolls.
+
 ## Movement
 
 Smooth, as MM6-8: a free position and facing, slopes, no grid, indoors and outdoors alike. Footsteps sound by the

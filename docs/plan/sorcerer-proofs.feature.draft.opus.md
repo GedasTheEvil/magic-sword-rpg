@@ -16,15 +16,17 @@ the proof of fire holds monsters with 0 fire resistance, and so on.
 * Four dungeons, one per element, each its own map (the bat cave's way), with monsters weak to that element and
   strong against others. Agent's first ideas, to refine with the user: fire, creatures of the cold and the dark
   (the dead, plan bog-dead's rows; or ice); water, something of fire (an aitvaras's nest?); air, things of the earth
-  that cannot fly; earth, flyers or spirits of the air. Puzzles that need the element (a fire to burn a web or a
-  root wall, water to cross, air to blow out a light) where they fit.
+  that cannot fly; earth, flyers or spirits of the air.
+* Puzzles need the spells (the user, 2026-12-20): a fire to burn a web or a root wall, water to cross, air to blow
+  out a light. A magic shop in each dungeon's town sells the spell scrolls they need (plan
+  [spell-scrolls](spell-scrolls.feature.draft.opus.md)), so a party without a Sorcerer gets through.
+* The fire dungeon (the user, 2026-12-20): the fire proving grounds in Pagirys, Fire Bolt needed, plan
+  [fire-proving-grounds](fire-proving-grounds.feature.draft.opus.md).
 * Too big for one plan: a draft per dungeon once refined; this one holds the quest and the four proofs.
 
 ## Open questions
 
-* Where the four dungeons lie (the errand's regions, Pagirys, Vilkakalnis), what lives in each.
-* Do the puzzles need the spells, or only make them easier? (A party without a Sorcerer still gets "Honorary
-  Elementalist".)
+* Where the air, water and earth dungeons lie, what lives in each.
 
 ## Play-test
 

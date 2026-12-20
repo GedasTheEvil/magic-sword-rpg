@@ -225,6 +225,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | identify power | | the Identify item skill's level times its rank's factor (normal 1, expert 2, master 3); grandmaster: anything | `identifyPower`, `canIdentify` |
 | dice | | `3d4`, `2d6+1` or a plain number, in the tables' damage and amount cells | `Dice`, `parseDice` |
 | unidentified item | Unknown sword | an item not yet identified: "Unknown" and its type (plan unidentified-items) | |
+| proving grounds | | a Sorcerer's promotion dungeon, its puzzles need one school's spells and its monsters are weak to it (plans sorcerer-proofs, fire-proving-grounds) | |
+| spell scroll | | an item that casts its spell once, by anyone, no mana, at the level and rank its row gives (plan spell-scrolls) | |
 
 ## Models
 
