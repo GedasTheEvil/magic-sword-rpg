@@ -17,15 +17,14 @@ else in the progression (skills, ranks, promotions) can happen in play. The rule
 * A level up: `level + 1`; skill points (MM's: a table per level, e.g. 5 plus a step every 10 levels); health and mana
   maxima by the class gain and the endurance or casting bonus ([design.md](../design.md#party)); the message line and
   the face's smile. One level per click; a character with experience for several needs several.
-* Where: Laumkiemis gets a small one (agent's default: the elder's house or a new "training ground" by the fire
-  altar, trains up to level 5), so the first village has progress; Kernavė's hall trains higher (a row now, its
-  building with plan kernave-districts).
+* Where (the user, 2026-12-20): Laumkiemis has one, training up to level 10, so the first village has progress. Its
+  building: agent's choice (a new training ground or a room of the elder's house). Kernavė's hall trains higher
+  (a row now, its building with plan kernave-districts).
 * Save: level, skill points and maxima are saved already; check, a new tag only if something new is kept.
 * Unit tests: the level, points, health and mana after training; the hall's cap; not enough gold or experience.
 
 ## Open questions
 
-* The first hall: where in Laumkiemis, and its cap (5?).
 * Skill points per level (MM6 gave 5 + level / 10).
 
 ## Play-test

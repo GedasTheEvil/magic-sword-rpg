@@ -67,6 +67,11 @@ four lattice sails to the wind; decor `windmill`); the post mill (a plank body t
 decor `windmill_post`) belongs to Slavic or Germanic villages, placed when the first of those is made. Kernavė, the duke's city, has a district per people (Baltic, Germanic, Slavic; the user,
 2026-12-20, plan [kernave-districts](plan/kernave-districts.feature.draft.opus.md)), each built in its people's way.
 
+**The duke's sign** (the user, 2026-12-20; plan [leitis-gear](plan/leitis-gear.feature.draft.opus.md)): yellow on red,
+a mix of Baltic (the duke's people) and Roman (the origin of nobility), as the real Columns of Gediminas are partly
+Roman: a Baltic sign joined with a Roman form. Our own, not a real coat of arms. On the Leitis's surcoats and shields
+and the duke's banners.
+
 ## First map
 
 The first playable is one outdoor region and one small indoor map, played as an introduction (a tutorial in all but
@@ -691,6 +696,11 @@ MM's "sold cheap"): a shop buys an unidentified item for its base row's sale pri
 halved; an identified one at its value (`itemValue`: the row's value times the enchantment's price factor).
 
 ## Monsters
+
+**No hidden monsters** (the user, 2026-12-20): every monster of a map is there at any time of day; only a special
+event makes one appear. A monster may look hidden (under water, in the grass, still as a stone) but attacks once the
+party comes in range, day or night. Time-of-day bonuses and penalties: plan
+[monster-time-of-day](plan/monster-time-of-day.feature.draft.opus.md).
 
 Tables (plan data-tables): one row per tier, MM's families of three (`rat`, `rat_giant`, `rat_plague`); ids stay
 fixed, names may change; maps name monsters and decor by id. A row: model, texture, size (largest dimension, metres),

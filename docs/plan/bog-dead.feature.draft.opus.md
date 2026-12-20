@@ -13,13 +13,13 @@ the bog's drowned dead.
 * A model (Blender 5, skinned `.glb`): a drowned body, bog-dark skin, rags and weed; clips walk (slow), idle, `att`,
   die. A family of three (`monsters.tsv`): the drowned, the bog walker, and a ghost (a pale see-through tint, it
   floats) as the third. `undead yes` (the column Turn Undead reads), resistant to poison and mind; weak to fire.
-* Raganų raistas: a few at night only (time of day), or always in the deepest part (agent's choice); they rise from
-  the water. `bin/mapcheck` clean.
+* Raganų raistas: always there, in its deepest part, day and night (the user, 2026-12-20: no monster is hidden
+  unless a special event makes it appear; [design.md](../design.md#monsters)). They may lie under the water, seen or
+  not, and rise to attack once the party comes in range, whatever the time of day. `bin/mapcheck` clean.
 * Lore line: the herb woman or the elder warns of the bog (a topic).
 
 ## Open questions
 
-* Do the dead walk only at night?
 * A quest with them (a lost villager in the bog), or monsters only?
 
 ## Play-test
