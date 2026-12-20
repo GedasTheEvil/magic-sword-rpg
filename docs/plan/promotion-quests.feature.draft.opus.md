@@ -1,6 +1,6 @@
 # Second-tier promotion: a quest per class
 
-Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.draft.opus.md), [bog-cave](bog-cave.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.draft.opus.md), [bog-cave](bog-cave.feature.draft.opus.md), [alchemy-elements](alchemy-elements.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -23,10 +23,17 @@ This plan builds the promotion and the five second-tier quests.
 
 * The Fighter's (the user, 2026-12-20): "Proof of bravery", clear the bog cave (plan
   [bog-cave](bog-cave.feature.draft.opus.md)), a `kill` goal on its map.
+* The Herbalist's (the user, 2026-12-20), the simplest: "Spirit of Alchemy", tied to the Alchemy skill. A `bring`
+  goal: one potion of each of the 5 basic colours (sky-blue, rose, yellow, white, dark: reagent in a bottle), 5
+  potions of normal rank (default: one of each different normal mix in `alchemy.tsv`), one of every expert-rank mix,
+  and 2 master-rank potions (two different). At promotion time the Herbalist is not a master yet: the party buys the
+  master potions (a town's alchemist shop) or finds them (agent's default: the last chamber of the bog cave, plan
+  bog-cave, and a Kernavė shop). The goal reads the ranks from `alchemy.tsv`, so new rows change it without code.
+  Giver: the herb woman Žieda in Laumkiemis (agent's default; she teaches alchemy expert, plan rank-trainers).
 
 ## Open questions
 
-* The other four quests' content and the givers: the agent drafts them, the user reviews.
+* The other three quests' content and the givers: the agent drafts them, the user reviews.
 
 ## Play-test
 
