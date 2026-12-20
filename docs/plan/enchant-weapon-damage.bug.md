@@ -1,6 +1,6 @@
 # Weapon enchantments of Fire and of Frost add no damage on a hit
 
-Status: draft 2026-12-20, size S, needs nothing first.
+Status: implemented 2026-12-20, waiting for the user's play-test. Was: draft 2026-12-20, size S, needs nothing first.
 
 ## Repro
 
@@ -25,4 +25,7 @@ Only the weapon's physical dice: `Effect::Damage*` is read only for the item's t
 
 ## Play-test
 
-* A play script with a sword of Fire against rats: the hits deal more, the message shows it.
+* Walk up to the rats north and hit them with Darius (sword) and Rūta (bow): the hit line shows the physical damage only
+  (their weapons are unknown, the magic off).
+* Right-click each weapon on its doll to identify it, hit again: "Darius hits Rat for 7: 4 physical, 3 fire", Rūta's
+  shot "... physical, N water"; the rats die faster.

@@ -270,7 +270,7 @@ void FightState::land(const FightParty& p, const Missile& shot) {
 		return;
 	}
 	sound(FightEvent::Kind::ArrowHit);
-	strike(p, shot.target, who, "shoots", shot.damage);
+	strike(p, shot.target, who, "shoots", shot.damage, DamageType::Physical, shot.extra);
 }
 
 void FightState::landOnCharacter(const FightParty& p, const Missile& shot) {
@@ -295,12 +295,28 @@ void FightState::strike(
 	const std::string& who,
 	const char* verb,
 	int damage,
-	DamageType type
+	DamageType type,
+	const std::vector<DamagePart>& extra
 ) {
 	const MonsterRow& row = *monsters_.all[static_cast<size_t>(target)].row;
-	const int taken = resistedDamage(row, type, damage);
+	int taken = resistedDamage(row, type, damage);
 	const int percent = row.resist[static_cast<size_t>(type)];
-	if (immune(row, type))
+	if (!extra.empty()) {
+		auto part = [&](DamageType t, int amount) {
+			const int cut = row.resist[static_cast<size_t>(t)];
+			const char* name = DAMAGE_TYPE_NAMES[static_cast<size_t>(t)];
+			if (immune(row, t))
+				return std::format("0 {} (immune)", name);
+			const int got = resistedDamage(row, t, amount);
+			return cut > 0 ? std::format("{} {} ({} % resisted)", got, name, cut) : std::format("{} {}", got, name);
+		};
+		std::string parts = part(type, damage);
+		for (const DamagePart& d : extra) {
+			taken += resistedDamage(row, d.type, d.amount);
+			parts += ", " + part(d.type, d.amount);
+		}
+		say(std::format("{} {} {} for {}: {}", who, verb, row.name, taken, parts));
+	} else if (immune(row, type))
 		say(std::format("{} is immune to {} damage", row.name, DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]));
 	else if (percent > 0)
 		say(std::format("{} {} {} for {} ({} % resisted)", who, verb, row.name, taken, percent));
@@ -343,6 +359,7 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 	}
 	const bool hits = rollHit(blowAttack(*p.tables, pt, c, blow), m.row->armour, rng_);
 	const int damage = hits ? rollBlowDamage(*p.tables, pt, c, blow, rng_) : 0;
+	std::vector<DamagePart> extra = hits ? rollEnchantmentDamage(*p.tables, c, blow, rng_) : std::vector<DamagePart>{};
 	recovery_[static_cast<size_t>(actor)] = ready_[static_cast<size_t>(actor)] =
 		recoverySeconds(*p.tables, pt, c, blow);
 	acted_ = actor;
@@ -367,6 +384,7 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 		shot.target = target;
 		shot.from = {Caster::Kind::Member, actor};
 		shot.damage = damage;
+		shot.extra = std::move(extra);
 		shot.hits = hits;
 		launch(shot);
 		return true;
@@ -378,7 +396,7 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 		return true;
 	}
 	sound(FightEvent::Kind::Hit);
-	strike(p, target, c.name, "hits", damage);
+	strike(p, target, c.name, "hits", damage, DamageType::Physical, extra);
 	return true;
 }
 

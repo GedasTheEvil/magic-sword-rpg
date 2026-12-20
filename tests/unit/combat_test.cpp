@@ -100,6 +100,37 @@ TEST_CASE("combat: damage is the weapon's dice plus the might bonus, a shot's it
 	CHECK(blowAttack(T(), P(), darius, Blow::Shot) == rangedAttack(T(), P(), darius).bonus());
 }
 
+TEST_CASE("enchant-weapon-damage: a weapon of Fire adds its fire dice, of Frost water; unidentified none") {
+	Character c = fitted().members[0];
+	Item sword = foundItem(T(), "sword", "of_fire");
+	REQUIRE(!sword.identified);
+	c.doll[static_cast<size_t>(Slot::MainHand)] = sword;
+	Rng rng(5);
+	CHECK(rollEnchantmentDamage(T(), c, Blow::Melee, rng).empty()); // its magic is off
+	c.doll[static_cast<size_t>(Slot::MainHand)].identified = true;
+	bool low = false, high = false;
+	for (int i = 0; i < 300; i++) {
+		const std::vector<DamagePart> parts = rollEnchantmentDamage(T(), c, Blow::Melee, rng);
+		REQUIRE(parts.size() == 1);
+		REQUIRE(parts[0].type == DamageType::Fire);
+		REQUIRE(parts[0].amount >= 1);
+		REQUIRE(parts[0].amount <= 6); // 1d6
+		low = low || parts[0].amount == 1;
+		high = high || parts[0].amount == 6;
+	}
+	CHECK(low);
+	CHECK(high);
+	CHECK(rollEnchantmentDamage(T(), c, Blow::Shot, rng).empty()); // the sword is not in the shot
+	Item bow = foundItem(T(), "bow", "of_frost");
+	bow.identified = true;
+	c.doll[static_cast<size_t>(Slot::Ranged)] = bow;
+	const std::vector<DamagePart> shot = rollEnchantmentDamage(T(), c, Blow::Shot, rng);
+	REQUIRE(shot.size() == 1);
+	CHECK(shot[0].type == DamageType::Water);
+	wear(c, "sword", Slot::MainHand); // plain
+	CHECK(rollEnchantmentDamage(T(), c, Blow::Melee, rng).empty());
+}
+
 TEST_CASE("combat: recovery is the weapon's less the speed bonus, at least 30 % of it") {
 	Character c = fitted().members[0];
 	wear(c, "sword", Slot::MainHand);

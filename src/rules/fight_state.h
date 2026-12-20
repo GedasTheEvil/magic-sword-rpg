@@ -9,6 +9,7 @@
 // tests/unit/fight_state_test.cpp.
 
 #include "character.h"
+#include "combat.h"
 #include "../core/rng.h"
 #include "../model/model_info.h"
 #include "../world/collision.h"
@@ -97,6 +98,7 @@ class FightState {
 		// What it deals: the party's shots physical, its spells their school's (schoolDamage); a monster's its own, the
 		// character's resistance cuts it (damageCharacter, damage.h). A monster's flies straight as an arrow.
 		DamageType type = DamageType::Physical;
+		std::vector<DamagePart> extra; // a shot's bow enchantment's damage (plan enchant-weapon-damage)
 		bool hits = false;
 		// A spell's (plan magic-normal-spells): it flies on its own, stopped by what is in the way (a wall, a tree,
 		// the ground); a bolt hits its target only. A spark (MM6-8's, the user 2026-12-16) falls and bounces off the
@@ -218,14 +220,16 @@ class FightState {
 	void landOnCharacter(const FightParty& p, const Missile& m); // a monster's missile (plan fight-damage-paths)
 	// A landed blow, shot or spell of the party's (blows and shots physical, a spell its school's): the damage less the
 	// monster's resistance, the message line ("Ana hits Rat for 4", "... for 2 (50 % resisted)", "Ooze is immune to
-	// physical damage"), its death.
+	// physical damage"), its death. `extra`: the weapons' damage enchantments (plan enchant-weapon-damage), each part
+	// cut by its own type's resistance, the line naming the parts ("Ana hits Rat for 7: 4 physical, 3 fire").
 	void strike(
 		const FightParty& p,
 		int target,
 		const std::string& who,
 		const char* verb,
 		int damage,
-		DamageType type = DamageType::Physical
+		DamageType type = DamageType::Physical,
+		const std::vector<DamagePart>& extra = {}
 	);
 	// --- The party's spells (fight_spells.cpp; plan magic-normal-spells) ---
 	// A spell's missile one step on: false once it is spent.

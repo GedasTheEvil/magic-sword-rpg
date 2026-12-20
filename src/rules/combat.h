@@ -6,6 +6,7 @@
 #include "../core/rng.h"
 #include "../world/tables.h"
 #include <array>
+#include <vector>
 
 // The party's and the monsters' fight (plan monster-combat, design.md Combat), GL-free: MM7's hit chance, the damage
 // rolls, recovery, the experience split, who a monster bites, the whole party down. Each a
@@ -43,6 +44,16 @@ enum class Blow : std::uint8_t { None, Melee, Shot };
 [[nodiscard]] int blowAttack(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow);
 [[nodiscard]] int
 rollBlowDamage(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow, Rng& rng);
+// One typed part of a hit beside its physical damage (plan enchant-weapon-damage).
+struct DamagePart {
+	DamageType type = DamageType::Physical;
+	int amount = 0;
+};
+// The blow's weapons' damage enchantments (design.md Items, "Long sword of Fire"), each one's dice rolled, of its type
+// (damage_fire fire, damage_water water ...): a blow the main and off hand weapons', a shot the bow's. An unidentified
+// weapon adds none (its magic is off).
+[[nodiscard]] std::vector<DamagePart>
+rollEnchantmentDamage(const Tables& tables, const Character& c, Blow blow, Rng& rng);
 // Seconds the character waits after the blow (MM's): its weapon's recovery (the fist's UNARMED_RECOVERY) less
 // SPEED_POINT of it a speed bonus point, at least MIN_RECOVERY of it.
 [[nodiscard]] float

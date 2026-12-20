@@ -6,6 +6,7 @@
 #include "../../src/core/paths.h"
 #include "../../src/rules/character.h"
 #include "../../src/rules/fight_state.h"
+#include "../../src/rules/item.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/world/collision.h"
 #include "../../src/world/map_state.h"
@@ -212,6 +213,37 @@ TEST_CASE("monster-resistances: a monster half resistant to physical damage, the
 		f.fight.attack(f.who(), selected, 0, 0);
 	CHECK(says(f.fight.takeEvents(), "(50 % resisted)"));
 	CHECK(f.fight.monsters()[0].health < 1000);
+}
+
+TEST_CASE("enchant-weapon-damage: a sword of Fire's hit adds its fire part, cut by the fire resistance alone") {
+	Field f;
+	f.tables.monsters[0].resist[static_cast<size_t>(DamageType::Fire)] = IMMUNE;
+	f.tables.monsters[0].hp = 1000;
+	Item sword = foundItem(f.tables, "sword", "of_fire");
+	sword.identified = true;
+	for (Character& c : f.party.members)
+		c.doll[static_cast<size_t>(Slot::MainHand)] = sword;
+	f.enter("field");
+	int selected = 0;
+	for (int i = 0; i < PARTY_SIZE; i++)
+		f.fight.attack(f.who(), selected, 0, 0);
+	const std::vector<FightEvent> events = f.fight.takeEvents();
+	CHECK(says(events, " physical, 0 fire (immune)")); // the physical part in full
+	CHECK(f.fight.monsters()[0].health < 1000);
+
+	Field g;
+	g.tables.monsters[0].hp = 1000;
+	for (Character& c : g.party.members)
+		c.doll[static_cast<size_t>(Slot::MainHand)] = sword;
+	g.enter("field");
+	selected = 0;
+	for (int i = 0; i < PARTY_SIZE; i++)
+		g.fight.attack(g.who(), selected, 0, 0);
+	const std::vector<FightEvent> hits = g.fight.takeEvents();
+	CHECK(std::ranges::any_of(hits, [](const FightEvent& e) {
+		return e.kind == FightEvent::Kind::Message && e.text.find(" fire") != std::string::npos &&
+			   e.text.find(" fire (") == std::string::npos;
+	}));
 }
 
 // --- The damage path to a character (plan fight-damage-paths) ---

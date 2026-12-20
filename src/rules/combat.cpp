@@ -1,6 +1,8 @@
 #include "combat.h"
 #include "character_stats.h"
+#include "item.h"
 #include <algorithm>
+#include <optional>
 #include <vector>
 
 namespace {
@@ -12,6 +14,21 @@ const ItemRow* worn(const Tables& tables, const Character& c, Slot slot, ItemKin
 }
 
 constexpr Dice FIST{1, 3, 0};
+
+std::optional<DamageType> enchantmentDamage(Effect effect) {
+	switch (effect) {
+	case Effect::DamageFire:
+		return DamageType::Fire;
+	case Effect::DamageAir:
+		return DamageType::Air;
+	case Effect::DamageWater:
+		return DamageType::Water;
+	case Effect::DamageEarth:
+		return DamageType::Earth;
+	default:
+		return std::nullopt;
+	}
+}
 
 } // namespace
 
@@ -57,6 +74,26 @@ int rollBlowDamage(const Tables& tables, const PartyTables& partyTables, const C
 	if (off != nullptr)
 		damage += rollDice(off->damage, rng);
 	return std::max(1, damage + meleeAttack(tables, partyTables, c).might);
+}
+
+std::vector<DamagePart> rollEnchantmentDamage(const Tables& tables, const Character& c, Blow blow, Rng& rng) {
+	std::vector<DamagePart> parts;
+	auto add = [&](Slot slot, ItemKind kind) {
+		if (worn(tables, c, slot, kind) == nullptr)
+			return;
+		const EnchantmentRow* e = activeEnchantment(tables, c.doll[static_cast<size_t>(slot)]);
+		if (e == nullptr)
+			return;
+		if (const std::optional<DamageType> type = enchantmentDamage(e->effect))
+			parts.push_back({*type, std::max(0, rollDice(e->amount, rng))});
+	};
+	if (blow == Blow::Shot)
+		add(Slot::Ranged, ItemKind::Ranged);
+	else if (blow == Blow::Melee) {
+		add(Slot::MainHand, ItemKind::Melee);
+		add(Slot::OffHand, ItemKind::Melee);
+	}
+	return parts;
 }
 
 float recoverySeconds(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow) {

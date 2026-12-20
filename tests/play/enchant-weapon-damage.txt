@@ -1,0 +1,10 @@
+# Play-test start (plan enchant-weapon-damage): before the rats of the test region, Darius with an unknown sword of
+# Fire (his Identify item identifies it: right-click it on his doll), Rūta with an unknown bow of Frost.
+map test-region
+at 150 258
+face 0
+skill 1 identify_item expert
+skill 2 identify_item expert
+skill 2 bow normal
+wear 1 sword+of_fire
+wear 2 bow+of_frost
