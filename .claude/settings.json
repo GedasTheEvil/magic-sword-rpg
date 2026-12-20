@@ -4,7 +4,11 @@
       "Bash(tools/baseline.sh *)",
       "Bash(./tools/baseline.sh *)",
       "Bash(tools/job.sh start * -- tools/baseline.sh *)",
-      "Bash(./tools/job.sh start * -- tools/baseline.sh *)"
+      "Bash(./tools/job.sh start * -- tools/baseline.sh *)",
+      "Bash(tools/commit.sh *)",
+      "Bash(./tools/commit.sh *)",
+      "Bash(tools/job.sh start * -- tools/commit.sh *)",
+      "Bash(./tools/job.sh start * -- tools/commit.sh *)"
     ]
   },
   "hooks": {
