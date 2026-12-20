@@ -13,7 +13,6 @@ float gMusicVolume = 1.f;
 float gEffectsVolume = 1.f;
 
 constexpr int MUSIC_FADE_MS = 1500;
-constexpr int AMBIENCE_CHANNEL = 0; // reserved (Mixer::RESERVED): the effects never take it
 constexpr int AMBIENCE_FADE_MS = 1500;
 
 uint64_t nowMs() { return SDL_GetTicks(); }
@@ -42,8 +41,8 @@ bool Sound::Load(const char filename[]) {
 }
 
 // Every play sets its channel's volume: one played quieter leaves none behind for the next sound on the channel.
-int Sound::Play(float gain) const {
-	return gMixer->Play(clip, -1, gEffectsVolume * std::clamp(gain, 0.f, 1.f), false, 0, nowMs());
+int Sound::Play(float gain, float pan) const {
+	return gMixer->Play(clip, -1, gEffectsVolume * std::clamp(gain, 0.f, 1.f), false, 0, nowMs(), pan);
 }
 
 void Sound::Stop(int channel) {
@@ -51,12 +50,13 @@ void Sound::Stop(int channel) {
 		gMixer->Halt(channel);
 }
 
+bool Sound::Playing(int channel) { return gMixer && gMixer->Playing(channel); }
+
 Music::~Music() { gMixer->HaltMusic(); }
 
 // The new file starts on the first update after the fade-out of the one playing ends.
 void Music::Play(const std::string& filename) {
 	const uint64_t now = nowMs();
-	gMixer->Update(now);
 	if (filename != wanted) {
 		wanted = filename;
 		gMixer->FadeOutMusic(MUSIC_FADE_MS, now);
@@ -65,30 +65,29 @@ void Music::Play(const std::string& filename) {
 		return;
 	if (wanted != loaded) {
 		loaded = wanted;
-		loadedOk = gMixer->LoadMusic(loaded);
+		loadedOk = !loaded.empty() && gMixer->LoadMusic(loaded);
 	}
 	if (loadedOk)
 		gMixer->FadeInMusic(MUSIC_FADE_MS, now);
 }
 
-Ambience::~Ambience() { gMixer->Halt(AMBIENCE_CHANNEL); }
+Ambience::~Ambience() { gMixer->Halt(channel); }
 
 void Ambience::Play(const std::string& filename, float gain) {
 	const uint64_t now = nowMs();
-	gMixer->Update(now);
 	const float volume = gEffectsVolume * std::clamp(gain, 0.f, 1.f);
 	if (filename == playing) {
 		if (!filename.empty())
-			gMixer->SetVolume(AMBIENCE_CHANNEL, volume);
+			gMixer->SetVolume(channel, volume);
 		return;
 	}
 	playing = filename;
-	gMixer->Halt(AMBIENCE_CHANNEL);
+	gMixer->Halt(channel);
 	clip.clear();
 	if (filename.empty())
 		return;
 	clip = gMixer->LoadWav(filename.c_str());
-	gMixer->Play(clip, AMBIENCE_CHANNEL, volume, true, AMBIENCE_FADE_MS, now);
+	gMixer->Play(clip, channel, volume, true, AMBIENCE_FADE_MS, now);
 }
 
 void Audio::SetVolumes(int music, int effects) {
@@ -98,6 +97,11 @@ void Audio::SetVolumes(int music, int effects) {
 		return;
 	gMixer->SetMusicVolume(gMusicVolume);
 	gMixer->SetVolume(-1, gEffectsVolume);
+}
+
+void Audio::Update() {
+	if (gMixer)
+		gMixer->Update(nowMs());
 }
 
 void Audio::CloseDevice() {

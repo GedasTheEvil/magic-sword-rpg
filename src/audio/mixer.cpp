@@ -1,6 +1,8 @@
 #include "mixer.h"
 #include <SDL3/SDL_init.h>
 #include <algorithm>
+#include <cstring>
+#include <utility>
 #include "../core/logger.h"
 #include "../../external/stb/stb_vorbis.h"
 
@@ -14,6 +16,29 @@ float GainRamp::At(uint64_t nowMs) const {
 }
 
 bool GainRamp::Done(uint64_t nowMs) const { return nowMs >= startMs + static_cast<uint64_t>(std::max(durationMs, 0)); }
+
+PanGains panGains(float pan) {
+	const float p = std::clamp(pan, -1.f, 1.f);
+	return {.left = std::min(1.f, 1.f - p), .right = std::min(1.f, 1.f + p)};
+}
+
+void panClip(Clip& clip, int channels, float pan) {
+	if (channels < 2)
+		return;
+	const PanGains gains = panGains(pan);
+	const size_t frames = clip.size() / (sizeof(float) * static_cast<size_t>(channels));
+	for (size_t f = 0; f < frames; f++)
+		for (int c = 0; c < channels; c++) {
+			const bool left = c == 0 || c == 4, right = c == 1 || c == 5; // SDL's order: FL FR FC LFE BL BR ...
+			if (!left && !right)
+				continue;
+			float sample = 0.f;
+			Uint8* at = clip.data() + (f * static_cast<size_t>(channels) + static_cast<size_t>(c)) * sizeof(float);
+			std::memcpy(&sample, at, sizeof(float));
+			sample *= left ? gains.left : gains.right;
+			std::memcpy(at, &sample, sizeof(float));
+		}
+}
 
 namespace {
 GainRamp steady(float level) { return {.from = level, .to = level}; }
@@ -34,8 +59,9 @@ Mixer::Mixer() {
 		device = 0;
 		return;
 	}
+	clipSpec = {.format = SDL_AUDIO_F32, .channels = spec.channels, .freq = spec.freq};
 	for (Channel& channel : channels) {
-		channel.stream = SDL_CreateAudioStream(&spec, &spec);
+		channel.stream = SDL_CreateAudioStream(&clipSpec, &spec);
 		SDL_SetAudioStreamGetCallback(channel.stream, &Mixer::refillLoop, &channel);
 		SDL_BindAudioStream(device, channel.stream);
 	}
@@ -68,7 +94,7 @@ Clip Mixer::LoadWav(const char path[]) const {
 	Uint8* converted = nullptr;
 	int convertedLength = 0;
 	const bool ok =
-		SDL_ConvertAudioSamples(&fileSpec, data, static_cast<int>(length), &spec, &converted, &convertedLength);
+		SDL_ConvertAudioSamples(&fileSpec, data, static_cast<int>(length), &clipSpec, &converted, &convertedLength);
 	SDL_free(data);
 	if (!ok) {
 		LOG_ERRORF("audio", "Sound convert error: %s: %s", path, SDL_GetError());
@@ -79,7 +105,7 @@ Clip Mixer::LoadWav(const char path[]) const {
 	return clip;
 }
 
-int Mixer::Play(const Clip& clip, int channel, float volume, bool loop, int fadeMs, uint64_t nowMs) {
+int Mixer::Play(const Clip& clip, int channel, float volume, bool loop, int fadeMs, uint64_t nowMs, float pan) {
 	if (!Open() || clip.empty())
 		return -1;
 	if (channel < 0) {
@@ -95,10 +121,17 @@ int Mixer::Play(const Clip& clip, int channel, float volume, bool loop, int fade
 	played.volume = std::clamp(volume, 0.f, 1.f);
 	played.fade = fadeMs > 0 ? GainRamp{.from = 0.f, .to = 1.f, .startMs = nowMs, .durationMs = fadeMs} : steady(1.f);
 	applyGain(played);
+	Clip panned;
+	if (pan != 0.f) {
+		panned = clip;
+		panClip(panned, clipSpec.channels, pan);
+	}
 	SDL_LockAudioStream(played.stream);
 	SDL_ClearAudioStream(played.stream);
-	played.loop = loop ? &clip : nullptr;
-	SDL_PutAudioStreamData(played.stream, clip.data(), static_cast<int>(clip.size()));
+	played.panned = std::move(panned); // the audio thread reads it only under the lock
+	const Clip& heard = pan != 0.f ? played.panned : clip;
+	played.loop = loop ? &heard : nullptr;
+	SDL_PutAudioStreamData(played.stream, heard.data(), static_cast<int>(heard.size()));
 	SDL_UnlockAudioStream(played.stream);
 	return channel;
 }
@@ -182,7 +215,7 @@ void Mixer::FadeOutMusic(int fadeMs, uint64_t nowMs) {
 		return;
 	music.stopping = true;
 	music.fade = GainRamp{.from = music.fade.At(nowMs), .to = 0.f, .startMs = nowMs, .durationMs = fadeMs};
-	Update(nowMs);
+	applyMusicGain(); // the next Update steps it
 }
 
 void Mixer::HaltMusic() {

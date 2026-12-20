@@ -1,10 +1,12 @@
 // The audio mixer on SDL3 streams (plan sdl3-audio): the fades' gain ramps and the channels' bookkeeping, on the
-// dummy driver (silent).
+// dummy driver (silent); the pans and the reserved ambience layers (plan soundscape).
 #include <SDL3/SDL_hints.h>
 #include <SDL3/SDL_timer.h>
 #include "../../external/doctest/doctest.h"
 #include "../../src/audio/mixer.h"
 #include "../../src/core/paths.h"
+#include <cstring>
+#include <vector>
 
 namespace {
 // The dummy driver plays nothing out loud; the hint is read when the audio subsystem starts (the Mixer).
@@ -131,4 +133,77 @@ TEST_CASE("Mixer: the music fades in, follows its volume, fades out and stops") 
 	CHECK(mixer.MusicGain() == doctest::Approx(0.375f));
 	mixer.HaltMusic();
 	CHECK_FALSE(mixer.MusicPlaying());
+}
+
+TEST_CASE("Mixer: a pan's gains, centred as unpanned, clamped past the sides") {
+	CHECK(panGains(0.f).left == doctest::Approx(1.f));
+	CHECK(panGains(0.f).right == doctest::Approx(1.f));
+	CHECK(panGains(-1.f).left == doctest::Approx(1.f));
+	CHECK(panGains(-1.f).right == doctest::Approx(0.f));
+	CHECK(panGains(0.5f).left == doctest::Approx(0.5f));
+	CHECK(panGains(0.5f).right == doctest::Approx(1.f));
+	CHECK(panGains(3.f).left == doctest::Approx(0.f));
+	CHECK(panGains(3.f).right == doctest::Approx(1.f));
+}
+
+TEST_CASE("Mixer: panClip scales the left and right samples, mono and the centre stay") {
+	const auto clipOf = [](const std::vector<float>& samples) {
+		Clip clip(samples.size() * sizeof(float));
+		std::memcpy(clip.data(), samples.data(), clip.size());
+		return clip;
+	};
+	const auto samplesOf = [](const Clip& clip) {
+		std::vector<float> samples(clip.size() / sizeof(float));
+		std::memcpy(samples.data(), clip.data(), clip.size());
+		return samples;
+	};
+	Clip stereo = clipOf({1.f, 1.f, 0.5f, -0.5f});
+	panClip(stereo, 2, 0.25f); // right of centre: the left side quieter
+	CHECK(samplesOf(stereo) == std::vector<float>{0.75f, 1.f, 0.375f, -0.5f});
+	Clip mono = clipOf({1.f, 1.f});
+	panClip(mono, 1, -1.f);
+	CHECK(samplesOf(mono) == std::vector<float>{1.f, 1.f});
+	Clip surround = clipOf({1.f, 1.f, 1.f, 1.f, 1.f, 1.f}); // FL FR FC LFE BL BR
+	panClip(surround, 6, -1.f);
+	CHECK(samplesOf(surround) == std::vector<float>{1.f, 0.f, 1.f, 1.f, 1.f, 0.f});
+}
+
+TEST_CASE("Mixer: the ambience layers' channels are reserved, the effects keep seven") {
+	CHECK(Mixer::RESERVED == 3);
+	CHECK(Mixer::CHANNELS - Mixer::RESERVED == 7);
+	Mixer& mixer = silentMixer();
+	REQUIRE(mixer.Open());
+	haltAll(mixer);
+	const Clip clip = silence(mixer, 5);
+	CHECK(mixer.Play(clip, -1, 1.f, false, 0, 0, -0.5f) == Mixer::RESERVED); // a panned effect: the first free one
+	for (int layer = 0; layer < Mixer::RESERVED; layer++)
+		CHECK_FALSE(mixer.Playing(layer));
+	haltAll(mixer);
+}
+
+TEST_CASE("Mixer: one Update steps every fade, the layers' and the music's, to its time") {
+	Mixer& mixer = silentMixer();
+	REQUIRE(mixer.Open());
+	haltAll(mixer);
+	mixer.SetVolume(-1, 1.f);
+	mixer.SetMusicVolume(1.f);
+	mixer.Update(10000);
+	const Clip clip = silence(mixer, 5);
+	REQUIRE(mixer.Play(clip, 0, 1.f, true, 1000, 10000) == 0);
+	REQUIRE(mixer.Play(clip, 2, 0.5f, true, 2000, 10000) == 2);
+	REQUIRE(mixer.LoadMusic(MEDIA_DIR "sounds/music/menu.ogg"));
+	mixer.FadeInMusic(1000, 10000);
+	mixer.Update(10500);
+	CHECK(mixer.Gain(0) == doctest::Approx(0.5f));
+	CHECK(mixer.Gain(2) == doctest::Approx(0.125f));
+	CHECK(mixer.MusicGain() == doctest::Approx(0.5f));
+	// A fade-out asked for between updates moves with the next one only.
+	mixer.FadeOutMusic(1000, 10500);
+	CHECK(mixer.MusicGain() == doctest::Approx(0.5f));
+	mixer.Update(11000);
+	CHECK(mixer.MusicGain() == doctest::Approx(0.25f));
+	CHECK(mixer.Gain(0) == doctest::Approx(1.f));
+	mixer.Update(11500);
+	CHECK_FALSE(mixer.MusicPlaying());
+	haltAll(mixer);
 }

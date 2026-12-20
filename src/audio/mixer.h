@@ -21,17 +21,32 @@ struct GainRamp {
 	[[nodiscard]] bool Done(uint64_t nowMs) const;
 };
 
-// PCM in the mixer's device format, converted once at load (a sound effect, an ambience loop).
+// PCM as float samples at the device's rate and channel count (Mixer::Spec), converted once at load (a sound effect,
+// an ambience loop): a pan scales the samples (plan soundscape).
 using Clip = std::vector<Uint8>;
+
+// A pan's gain on each side (plan soundscape): -1 all left, 0 both at 1 (as unpanned), 1 all right. A balance, not a
+// constant-power law, so a centred sound is as loud as before pans were.
+struct PanGains {
+	float left = 1.f;
+	float right = 1.f;
+};
+[[nodiscard]] PanGains panGains(float pan);
+// The clip (float samples, `channels` interleaved) panned: the first channel (front left) and the fifth (back left)
+// take the left gain, the second and the sixth the right one, the others (centre, LFE) stay. Mono: unchanged.
+void panClip(Clip& clip, int channels, float pan);
 
 // The game's audio mixer on SDL3 (plan sdl3-audio; SDL3_mixer is not packaged): one opened playback device, one
 // SDL_AudioStream per channel and one for the music, all bound to it, so SDL mixes and converts them. A channel's
-// volume and fade are its stream's gain; the fades move when Update steps them, once per game update. Silent (plays
-// nothing, loads nothing) when the device does not open.
+// volume and fade are its stream's gain, its pan scales the clip's samples (plan soundscape); the fades move when
+// Update steps them, once per frame (the Soundscape, src/game/soundscape.h). Silent (plays nothing, loads nothing)
+// when the device does not open.
 class Mixer {
   public:
-	static constexpr int CHANNELS = 8; // as SDL_mixer had
-	static constexpr int RESERVED = 1; // channel 0 (the ambience): Play with channel -1 never takes it
+	// Channels 0 to RESERVED - 1: the ambience layers (bed, water, rain; plan soundscape), played by number only. The
+	// effects share the rest, as many as before the layers (7). The music has a stream of its own.
+	static constexpr int RESERVED = 3;
+	static constexpr int CHANNELS = RESERVED + 7;
 
 	// Opens the default playback device (the audio subsystem too; SDL_AUDIO_DRIVER=dummy for silence).
 	Mixer();
@@ -40,13 +55,15 @@ class Mixer {
 	Mixer& operator=(const Mixer&) = delete;
 
 	[[nodiscard]] bool Open() const { return device != 0; }
-	[[nodiscard]] const SDL_AudioSpec& Spec() const { return spec; }
-	// A WAV file in the device format; empty if it failed (logged) or no device.
+	// The clips' format: float samples at the device's rate and channel count.
+	[[nodiscard]] const SDL_AudioSpec& Spec() const { return clipSpec; }
+	// A WAV file in the clips' format; empty if it failed (logged) or no device.
 	[[nodiscard]] Clip LoadWav(const char path[]) const;
 
 	// Plays the clip on the channel (-1: the first free one past the reserved; none free: -1) at volume 0..1, from
-	// silence over fadeMs. A looped clip plays until Halt and must live until then. Returns the channel or -1.
-	int Play(const Clip& clip, int channel, float volume, bool loop, int fadeMs, uint64_t nowMs);
+	// silence over fadeMs, panned (-1 left .. 1 right; panGains). A looped clip plays until Halt and must live until
+	// then (unless panned: the channel keeps its panned copy). Returns the channel or -1.
+	int Play(const Clip& clip, int channel, float volume, bool loop, int fadeMs, uint64_t nowMs, float pan = 0.f);
 	void Halt(int channel); // -1: nothing
 	[[nodiscard]] bool Playing(int channel) const;
 	void SetVolume(int channel, float volume); // -1: every channel
@@ -63,7 +80,8 @@ class Mixer {
 	void SetMusicVolume(float volume);
 	[[nodiscard]] float MusicGain() const;
 
-	// Steps the fades to nowMs and stops the music whose fade-out ended. Once per game update.
+	// Steps every fade to nowMs (the channels' and the music's) and stops the music whose fade-out ended. Once per
+	// frame: Audio::Update, from the Soundscape.
 	void Update(uint64_t nowMs);
 	// Closes the device (its thread ends); the streams stay, unheard. For a scenario batch before it forks.
 	void CloseDevice();
@@ -72,6 +90,7 @@ class Mixer {
 	struct Channel {
 		SDL_AudioStream* stream = nullptr;
 		const Clip* loop = nullptr; // the looped clip, put again whenever the stream runs dry (audio thread)
+		Clip panned; // a panned play's copy of its clip
 		float volume = 1.f;
 		GainRamp fade;
 	};
@@ -92,7 +111,8 @@ class Mixer {
 	void closeMusic();
 
 	SDL_AudioDeviceID device = 0;
-	SDL_AudioSpec spec{};
+	SDL_AudioSpec spec{}; // the device's
+	SDL_AudioSpec clipSpec{}; // the clips': F32 at the device's rate and channels
 	std::array<Channel, CHANNELS> channels{};
 	MusicTrack music;
 	uint64_t lastUpdateMs = 0; // the last Update's time

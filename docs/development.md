@@ -60,7 +60,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
 ## Project layout
 
 * `src/` - one directory per library, then the game ([Libraries](#libraries)): `core` (base), `model`, `world`,
-  `render`; the game's own `game` (`main`, the window, `terrain_view`: the ground drawn), `audio` (the `Mixer` on SDL3 audio streams, not wired in yet).
+  `render`; the game's own `game` (`main`, the window, `terrain_view`: the ground drawn), `audio` (the `Mixer` on SDL3 audio streams; the `Soundscape` in `game` drives it).
 * `bin/` - the game, the tools and the unit test runner (not tracked by git).
 * `build/` - object files and libraries (not tracked by git).
 * `content/` - the game's data (maps, tables, texts), as plans add it: `maps/<group>/<name>/` a map (plan map-outdoor;

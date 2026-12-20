@@ -116,6 +116,10 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | field decor | | the low and tall things of the outdoor region to walk round, step onto or jump over: stump, flat rock, boulder, standing stone, fence | `tools/blender/models/field.py` |
 | wade | | walk in water up to 1 m deep (`WADE_DEPTH`); deeper water stops the party as a shore does | `OutdoorGround::footing` |
 | tread | | what the feet are on, for the footstep sound: a surface kind, or water when wading | `Tread`, `treadOutdoors`, `treadIndoors` |
+| soundscape | | what the party hears around it: the map's music, the ambience layers and the placed one-shots, driven once a frame (plan soundscape) | `Soundscape`, `game/soundscape.*`, `rules/soundscape_mix.*` |
+| ambience layer | | one looped background sound on a reserved mixer channel: bed (the map's `ambience`), water, rain; each its own gain, so they layer (plan soundscape) | `AmbienceLayer`, `layerGains`, `Mixer::RESERVED`, `Ambience` |
+| placed one-shot | | a sound at a place in the world, heard by distance and panned by its side, at most `MAX_ONE_SHOTS` at once (plan soundscape) | `Soundscape::playAt`, `heardFrom`, `Heard`, `Listener` |
+| pan | | a sound's side, -1 left to 1 right; centred plays both sides at full (a balance, not constant power) | `panGains`, `panClip`, `Mixer::Play` |
 | free look | | the camera mode where the mouse turns the view (a shooter's); Tab switches it with fixed | `Camera::freeLook` (game/main.cpp) |
 | fixed camera | classic mouse | the camera mode where the view keeps its pitch and turns by the keys only, the mouse a pointer; the right button held shows the info box of what is under it (plan classic-mouse-mode) | `Camera::freeLook` |
 | turn mode | | combat in rounds, MM7's: the party's attack phase (each character once, B passes), its walk phase (5 steps at most), then the monsters' attack and walk phases; the world stops between them; Enter switches it on and off (plan turn-mode) ([design.md](design.md#combat)) | `TurnMode`, `TurnPhase` (rules/turn_mode.h) |

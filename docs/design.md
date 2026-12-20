@@ -800,6 +800,12 @@ one. Rain (plan [rain](plan/solved/rain.feature.md)): 60% of the overcast hours 
 (December to February): streaks (rain) or slowly swinging flakes (snow) in a box round the eye, drifting with the day's
 wind, hidden by roofs and walls, none indoors; the haze nearer while they fall. Rain sounds outdoors (a synthesized
 loop, its level by how much falls); snow is silent. No snow on the ground.
+Soundscape (plan [soundscape](plan/solved/soundscape.tooling.md), `game/soundscape.*`): the map's `music` track and
+three looped ambience layers, each on a channel of its own so they add up, not replace each other: the bed (the map's
+`ambience`; outdoors 1 by day, 0.6 at night, hushed by rain), water (while the party wades; no loop yet) and rain. A
+sound at a place (an animal, a monster's spell; none yet) is heard by distance (full within 3 m, silent past 40 m) and
+panned by its side; at most 4 play at once. No map has a `music` or `ambience` line yet: plans map-music,
+nature-ambience and animal-sounds bring the tracks, loops and callers.
 
 ## Open questions
 

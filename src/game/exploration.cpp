@@ -796,7 +796,7 @@ void Exploration::updateWorld(float seconds, int now) {
 	g.maps.see(mapName(g.mapDir), g.cam.body.x, g.cam.body.z); // plan map-screen
 	if (world > 0.f) // a screen holds the world and the clock (plan time-of-day), a turn's wait too (plan turn-mode)
 		runWorld(world);
-	updateWeatherSound();
+	updateSoundscape();
 	fallAndWake(seconds);
 	say(questGoalsMet(p_.tables, p_.partyTables, g, [&](const auto& ids) { return p_.fight.state().cleared(ids); }));
 	last_ = now;
@@ -834,11 +834,27 @@ void Exploration::runWorld(float world) {
 	p_.villagers.update(ground, partySpot(), world);
 }
 
-// plan rain: its loop outdoors while rain falls (not snow), its level by how much.
-void Exploration::updateWeatherSound() {
-	const Weather weather = weatherAt(p_.game.time, p_.game.sky);
-	const bool rains = outdoors() != nullptr && weather.falling > 0.f && !weather.snow;
-	weatherSound_.Play(rains ? MEDIA_DIR "sounds/weather/rain.wav" : "", weather.falling);
+// plan soundscape: the map's music and ambience bed, the layers' gains (the rain's loop outdoors while rain falls, not
+// snow, its level by how much: plan rain), the party as the listener of the placed one-shots.
+void Exploration::updateSoundscape() {
+	const GameState& g = p_.game;
+	const Weather weather = weatherAt(g.time, g.sky);
+	const Outdoors* out = outdoors();
+	const Indoors* in = indoors();
+	const AmbienceScene scene{
+		.outdoors = out != nullptr,
+		.minuteOfDay = g.time.minuteOfDay(),
+		.falling = weather.falling,
+		.snow = weather.snow,
+		.tread = out != nullptr ? treadOutdoors(out->region, g.cam.body) : treadIndoors(in->map, p_.tables, g.cam.body),
+	};
+	const MapHeader& header = common(*p_.world).header;
+	soundscape_.update({
+		.music = musicTrack(header),
+		.bed = ambienceBed(header),
+		.gains = layerGains(scene),
+		.listener = {.x = g.cam.body.x, .z = g.cam.body.z, .yawDeg = g.cam.yawDeg},
+	});
 }
 
 // The whole party down (plan monster-combat): the view fades out, then it wakes where the map's `wake` line says (plan

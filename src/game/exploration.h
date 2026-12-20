@@ -19,6 +19,7 @@
 #include "rest_screen.h"
 #include "scenario.h"
 #include "screen.h"
+#include "soundscape.h"
 #include "villagers.h"
 #include "world_scene.h"
 #include "../audio/sound.h"
@@ -134,7 +135,7 @@ class Exploration {
 	void updateWorld(float seconds, int now);
 	void updateObstacles();
 	void runWorld(float world); // the world's seconds: the clock, the monsters, the villagers
-	void updateWeatherSound();
+	void updateSoundscape();
 	void fallAndWake(float seconds);
 	static void say(const std::vector<std::string>& messages); // on the message line
 	[[nodiscard]] const std::vector<Obstacle>& obstaclesHere() const; // the map's decor
@@ -178,7 +179,7 @@ class Exploration {
 	int now_ = 0;
 	float glare_ = 0.f; // the glare shown, eased towards the frame's (plan weather-sunlight)
 	int glareAt_ = 0; // the GameClock time it was last eased at
-	Ambience weatherSound_; // the rain's loop (plan rain)
+	Soundscape soundscape_; // the music, the ambience layers (the rain's loop: plan rain), placed one-shots
 };
 
 #endif

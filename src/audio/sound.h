@@ -23,9 +23,11 @@ class Sound : AudioUser {
   public:
 	Sound() = default;
 	bool Load(const char filename[]);
-	// The channel it plays on, for Stop; -1: none (not loaded, no free channel). gain: of the effects volume, 0..1.
-	int Play(float gain = 1.f) const;
+	// The channel it plays on, for Stop; -1: none (not loaded, no free channel). gain: of the effects volume, 0..1;
+	// pan: -1 left .. 1 right (plan soundscape: Soundscape::playAt).
+	int Play(float gain = 1.f, float pan = 0.f) const;
 	static void Stop(int channel); // -1: nothing
+	[[nodiscard]] static bool Playing(int channel); // -1: false
 };
 
 // Looped background music (OGG), one file at a time (plan zone-music), at the music volume.
@@ -38,28 +40,32 @@ class Music : AudioUser {
   public:
 	Music() = default;
 	~Music();
-	// Each update: the file playing goes on; another fades the one playing out, then fades in, looped. Also steps
-	// every fade of the mixer (Mixer::Update): the game calls it once per update tick.
+	// Each frame: the file playing goes on; another fades the one playing out, then fades in, looped; empty: silence
+	// after the fade-out. The fades move by Audio::Update.
 	void Play(const std::string& filename);
 };
 
-// A looped background sound on a channel of its own (plan zone-looks: the zone's ambience), at the effects volume.
+// A looped background sound on a reserved channel of its own (Mixer::RESERVED; plan soundscape: one per ambience
+// layer), at the effects volume.
 class Ambience : AudioUser {
   private:
+	int channel; // reserved: 0 to Mixer::RESERVED - 1
 	std::vector<unsigned char> clip; // the loop, which its channel reads while it plays
 	std::string playing; // the file looping now
 
   public:
-	Ambience() = default;
+	explicit Ambience(int channel) : channel(channel) {}
 	~Ambience();
 	// Fades the file in, looped; the one already playing goes on, at `gain` of the effects volume (plan rain: the
-	// rain's level by how much falls). Empty: silence. Also steps the mixer's fades: call it once per update.
+	// rain's level by how much falls). Empty: silence. The fades move by Audio::Update.
 	void Play(const std::string& filename, float gain = 1.f);
 };
 
 // Music and effects volume, 0-100 each (Options > Sound).
 namespace Audio {
 void SetVolumes(int music, int effects);
+// Steps every fade of the mixer (Mixer::Update), once per frame (the Soundscape's update).
+void Update();
 // Closes the audio device (its thread ends), keeps the mixer: sounds still play, unheard. For a scenario batch,
 // before it forks (Scenario::loadBatch).
 void CloseDevice();
