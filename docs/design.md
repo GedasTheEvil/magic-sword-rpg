@@ -156,7 +156,9 @@ Herbalist (Baltic, druid-like, alchemy and foraging; Body, Earth, a little Water
 expert potions and 2 master ones, bought or found; none given in Laumkiemis: the givers live in the three
 regions of the duke's errand, but the Missionary's, later on purpose: the fort's church, built bare with a stonemason
 from the Order and a hired carpenter, plan [fort-church](plan/fort-church.feature.draft.opus.md); a party without the
-class gets "Honorary <class>"; the user, 2026-12-20), the third follows the party's path, its
+class gets "Honorary <class>"; the Hunter's: kill a strong animal; the Sorcerer's: four Proofs of the elements, each
+from a dungeon where that element wins, plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md); the
+user, 2026-12-20), the third follows the party's path, its
 Christian name the Order's word, its Pagan name a Baltic one. The Missionary's third: the
 fort's church dressed by the path, crosses and a priest or Baltic signs, an eternal fire and a Krivis (plan
 [fort-temple](plan/fort-temple.feature.draft.opus.md)). To come ([tier3-perks](plan/tier3-perks.feature.draft.opus.md)):

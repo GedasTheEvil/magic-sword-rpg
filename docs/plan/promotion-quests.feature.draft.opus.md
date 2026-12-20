@@ -21,7 +21,13 @@ This plan builds the promotion and the five second-tier quests.
   Fighter; Belozersk (the Slavs, plan slavic-town): Hunter. The task itself may lead elsewhere (the Fighter's to the
   bog cave in Pagirys).
 * The Missionary's is the exception, later on purpose (the user, 2026-12-20): the fort's church, plan
-  [fort-church](fort-church.feature.draft.opus.md) (on hold until the fort arc). This plan builds the four others.
+  [fort-church](fort-church.feature.draft.opus.md) (on hold until the fort arc).
+* The Hunter's (the user, 2026-12-20): a generic "kill a strong animal" quest, given in Belozersk. Agent's default:
+  an old giant bear (a new model, a single monster row, far stronger than the wolves) in a Slavic forest near the
+  town; a `kill` goal on that monster.
+* The Sorcerer's (the user, 2026-12-20, an idea): four "Proofs" of the elements from four dungeons, plan
+  [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md) (on hold).
+* This plan builds the mechanism and the Fighter's, the Hunter's and the Herbalist's quests.
 * **Honorary promotion** (the user, 2026-12-20, MM7's way): every promotion quest is open to every party; a party
   with no member of the class gets the award "Honorary <the promoted class's name>" (`awards.tsv`, a row per
   promotion).
@@ -38,10 +44,6 @@ This plan builds the promotion and the five second-tier quests.
   master potions (a town's alchemist shop) or finds them (agent's default: the last chamber of the bog cave, plan
   bog-cave, and a town's shop). The goal reads the ranks from `alchemy.tsv`, so new rows change it without code.
   Giver: a herb woman or Žiniuonė of Medvėgalis (agent's default).
-
-## Open questions
-
-* The other three quests' content and the givers: the agent drafts them, the user reviews.
 
 ## Play-test
 
