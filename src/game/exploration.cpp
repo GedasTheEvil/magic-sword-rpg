@@ -37,7 +37,7 @@ constexpr float MAX_MOVER_SECONDS = 0.1f; // a long frame moves the doors and li
 
 } // namespace
 
-void EnterFight(
+void EnterMap(
 	GameState& game,
 	Fight& fight,
 	Villagers& villagers,
@@ -45,14 +45,14 @@ void EnterFight(
 	const Tables& tables,
 	std::vector<std::string>& errors
 ) {
-	const std::string& mapDir = game.mapDir;
-	game.forage.enter(mapName(mapDir), ForageSpotsOf(world, tables));
+	MapState& state = game.maps[common(world).name];
+	game.forage.enter(state, ForageSpotsOf(world, tables));
 	std::visit(
 		[&](const auto& w) { // plan map-screen: its explored grid, kept from an earlier visit
 			if constexpr (std::is_same_v<std::decay_t<decltype(w)>, Outdoors>)
-				game.maps.enter(mapName(mapDir), w.region);
+				enterExplored(state, w.region);
 			else
-				game.maps.enter(mapName(mapDir), w.map);
+				enterExplored(state, w.map);
 		},
 		world
 	);
@@ -63,10 +63,18 @@ void EnterFight(
 	const MonsterGround ground = outdoors != nullptr  ? MonsterGround(outdoors->region)
 								 : indoors != nullptr ? MonsterGround(indoors->map)
 													  : MonsterGround();
-	fight.enter(ground, tables, decor, mapName(mapDir), errors);
+	fight.enter(ground, tables, decor, state, errors);
 	villagers.enter(region, tables, decor, errors);
 	if (fight.state().provoked()) // plan village-walkers: attacked once, the villagers stay monsters
 		fight.join(tables, villagers.leave(), -1);
+}
+
+void StoreMap(GameState& game, const World& world) {
+	MapState& state = game.maps[common(world).name];
+	game.fight.store(state);
+	game.forage.store(state);
+	if (const auto* indoors = std::get_if<Indoors>(&world))
+		state.movers = indoors->movers->store();
 }
 
 Exploration::Exploration(const Parts& parts)
@@ -144,7 +152,7 @@ Scenario::View Exploration::scenarioView() const {
 		fight.hostile()
 	};
 	view.walkers = p_.villagers.count();
-	view.turn = turn_.on() ? 1 + static_cast<int>(turn_.phase()) : 0;
+	view.turn = p_.game.turn.on() ? 1 + static_cast<int>(p_.game.turn.phase()) : 0;
 	if (top == nullptr && (infoMonster_ >= 0 || infoWalker_ >= 0))
 		view.screen = "monster"; // the monster info box (plan monster-info)
 	else if (top == nullptr && !look_.empty())
@@ -539,14 +547,14 @@ void Exploration::actMore(Action action, bool exploring) {
 	switch (action) {
 	case Action::TurnMode:
 		if (exploring) // plan turn-mode
-			ui::message(turn_.toggle());
+			ui::message(p_.game.turn.toggle());
 		break;
 	case Action::TurnPass:
 		if (exploring && turnActor_ >= 0) { // plan turn-mode: the turn passes
 			ui::message(g.party.members[static_cast<size_t>(turnActor_)].name + " waits");
-			turn_.acted(turnActor_);
-		} else if (exploring && turn_.on() && turn_.phase() == TurnPhase::PartyWalk) {
-			turn_.endWalk();
+			p_.game.turn.acted(turnActor_);
+		} else if (exploring && p_.game.turn.on() && p_.game.turn.phase() == TurnPhase::PartyWalk) {
+			p_.game.turn.endWalk();
 			ui::message("The walk ends: the monsters' turn");
 		}
 		break;
@@ -615,11 +623,12 @@ void Exploration::mouse(const SDL_Event& event) {
 bool Exploration::takeTrip(const Trip& trip) {
 	GameState& g = p_.game;
 	bool quit = false; // the window closed while the loading screen was up (plan loading-screen)
+	StoreMap(g, *p_.world); // plan game-state-complete: what the party leaves here kept
 	const bool took =
-		TakeTrip(p_.window, quit, trip, p_.tables, g.mapDir, p_.world, p_.scene, g.cam, p_.models, p_.errors);
+		TakeTrip(p_.window, quit, trip, p_.tables, g.maps, g.mapDir, p_.world, p_.scene, g.cam, p_.models, p_.errors);
 	if (took) {
 		g.time.passDays(trip.days); // the days on the road (plan time-of-day)
-		EnterFight(g, p_.fight, p_.villagers, *p_.world, p_.tables, p_.errors);
+		EnterMap(g, p_.fight, p_.villagers, *p_.world, p_.tables, p_.errors);
 		for (const std::string& e : p_.errors)
 			LOG_ERROR("fight", e);
 		edgeWatch_ = EdgeWatch{};
@@ -646,7 +655,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 }
 
 bool Exploration::update(int frame) {
-	if (menu_.ending()) // the main menu's New game or Exit (plan main-menu)
+	if (menu_.ending() || loaded_) // the main menu's New game or Exit (plan main-menu), a saved game loaded
 		return false;
 	// A building's screen or a talk box needs the pointer (plans village-npcs, village-walkers): free look lets it go
 	// while one is open.
@@ -679,50 +688,50 @@ float Exploration::turnSeconds(float seconds) {
 	GameState& g = p_.game;
 	FightState& fight = p_.fight.state();
 	turnActor_ = -1;
-	if (!turn_.on()) {
+	if (!p_.game.turn.on()) {
 		roundSeen_ = false;
 		p_.fight.freeze(false);
 		return seconds;
 	}
-	if (turn_.phase() != TurnPhase::PartyAttack)
+	if (p_.game.turn.phase() != TurnPhase::PartyAttack)
 		roundSeen_ = false;
 	else if (!roundSeen_) { // a new round: every character may act
 		roundSeen_ = true;
 		fight.readyAll();
 	}
-	if (turn_.phase() == TurnPhase::PartyAttack) {
+	if (p_.game.turn.phase() == TurnPhase::PartyAttack) {
 		std::array<bool, TurnMode::MEMBERS> able{};
 		for (int i = 0; i < PARTY_SIZE; i++)
 			able[static_cast<size_t>(i)] = g.downFor < 0.f &&
 										   ableToFight(p_.partyTables, g.party.members[static_cast<size_t>(i)]);
-		int actor = turn_.actor(able);
+		int actor = p_.game.turn.actor(able);
 		while (actor >= 0 && fight.recovering(actor) > 0.f) { // it attacked or cast
-			turn_.acted(actor);
-			actor = turn_.actor(able);
+			p_.game.turn.acted(actor);
+			actor = p_.game.turn.actor(able);
 		}
 		if (actor >= 0) {
 			g.selected = actor;
 			turnActor_ = actor;
 		}
 	}
-	if (turn_.phase() == TurnPhase::MonsterAttack && !turn_.strikersSet())
-		turn_.monstersStrike(fight.strikers());
-	const float world = turn_.worldSeconds(seconds);
-	if (const int striker = turn_.pass(seconds); striker >= 0)
+	if (p_.game.turn.phase() == TurnPhase::MonsterAttack && !p_.game.turn.strikersSet())
+		p_.game.turn.monstersStrike(fight.strikers());
+	const float world = p_.game.turn.worldSeconds(seconds);
+	if (const int striker = p_.game.turn.pass(seconds); striker >= 0)
 		p_.fight.strike(fightParty(), striker);
 	if (world <= 0.f)
 		p_.fight.flyMissiles(fightParty(), seconds); // the arrows and spells land
-	p_.fight.freeze(turn_.phase() == TurnPhase::PartyAttack || turn_.phase() == TurnPhase::PartyWalk);
+	p_.fight.freeze(p_.game.turn.phase() == TurnPhase::PartyAttack || p_.game.turn.phase() == TurnPhase::PartyWalk);
 	return world;
 }
 
 // plan turn-mode: an attack or a spell now? In the party's attack phase yes; in its walk phase it ends the walk; in the
 // monsters' phases no.
 bool Exploration::turnAllowsAction() {
-	if (!turn_.on() || turn_.phase() == TurnPhase::PartyAttack)
+	if (!p_.game.turn.on() || p_.game.turn.phase() == TurnPhase::PartyAttack)
 		return true;
-	if (turn_.phase() == TurnPhase::PartyWalk) {
-		turn_.endWalk();
+	if (p_.game.turn.phase() == TurnPhase::PartyWalk) {
+		p_.game.turn.endWalk();
 		ui::message("The walk ends: the monsters' turn");
 	}
 	return false;
@@ -730,7 +739,7 @@ bool Exploration::turnAllowsAction() {
 
 // plan turn-mode: the banner's text: the phase, who acts, the walk's steps left.
 std::string Exploration::turnBanner() const {
-	switch (turn_.phase()) {
+	switch (p_.game.turn.phase()) {
 	case TurnPhase::PartyAttack:
 		return turnActor_ >= 0
 				   ? "Turn mode: " + p_.game.party.members[static_cast<size_t>(turnActor_)].name + " acts (B: pass)"
@@ -738,8 +747,8 @@ std::string Exploration::turnBanner() const {
 	case TurnPhase::PartyWalk:
 		return std::format(
 			"Turn mode: the party walks, {} step{} left (B: end)",
-			turn_.stepsLeft(),
-			turn_.stepsLeft() == 1 ? "" : "s"
+			p_.game.turn.stepsLeft(),
+			p_.game.turn.stepsLeft() == 1 ? "" : "s"
 		);
 	case TurnPhase::MonsterAttack:
 		return "Turn mode: the monsters attack";
@@ -752,7 +761,7 @@ std::string Exploration::turnBanner() const {
 // plan turn-mode: the party walks only in its walk phase, no farther than its steps left (the rest taken back).
 void Exploration::moveParty(const bool* keys, float seconds) {
 	GameState& g = p_.game;
-	const bool walking = !turn_.on() || turn_.phase() == TurnPhase::PartyWalk;
+	const bool walking = !p_.game.turn.on() || p_.game.turn.phase() == TurnPhase::PartyWalk;
 	std::array<bool, SDL_SCANCODE_COUNT> held{};
 	std::copy_n(keys, SDL_SCANCODE_COUNT, held.begin());
 	if (!walking)
@@ -769,12 +778,12 @@ void Exploration::moveParty(const bool* keys, float seconds) {
 		partyBuff(g.party, SpellEffect::FeatherFall) != nullptr,
 		p_.settings.controls.alwaysRun // plan always-run
 	);
-	if (!turn_.on())
+	if (!p_.game.turn.on())
 		return;
 	const float dx = g.cam.body.x - x0, dz = g.cam.body.z - z0, d = std::hypot(dx, dz);
 	if (d <= 0.f)
 		return;
-	const float allowed = turn_.walk(d);
+	const float allowed = p_.game.turn.walk(d);
 	if (allowed < d) {
 		g.cam.body.x = x0 + dx * allowed / d;
 		g.cam.body.z = z0 + dz * allowed / d;
@@ -793,7 +802,8 @@ void Exploration::updateWorld(float seconds, int now) {
 	const float world = still ? 0.f : turnSeconds(seconds);
 	if (!still && g.downFor < 0.f)
 		moveParty(Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
-	g.maps.see(mapName(g.mapDir), g.cam.body.x, g.cam.body.z); // plan map-screen
+	if (std::optional<ExploredGrid>& grid = g.maps[mapName(g.mapDir)].explored) // plan map-screen
+		grid->see(g.cam.body.x, g.cam.body.z);
 	if (world > 0.f) // a screen holds the world and the clock (plan time-of-day), a turn's wait too (plan turn-mode)
 		runWorld(world);
 	updateSoundscape();
@@ -830,7 +840,7 @@ void Exploration::runWorld(float world) {
 	GameState& g = p_.game;
 	g.time.pass(world);
 	const ObstacleGround ground(groundOf(*p_.world), obstaclesHere());
-	p_.fight.update(ground, fightParty(), world, !turn_.on()); // the monsters' walk phase: no blows
+	p_.fight.update(ground, fightParty(), world, !p_.game.turn.on()); // the monsters' walk phase: no blows
 	p_.villagers.update(ground, partySpot(), world);
 }
 
@@ -1040,11 +1050,11 @@ PartyHudFrame Exploration::hudFrame(const Float3& sunColour, const ScreenContext
 	hud.fade = g.downFor >= 0.f ? std::min(1.f, g.downFor / DOWN_FADE_SECONDS) : 0.f;
 	hud.crosshair = g.cam.freeLook && !character_.isOpen() && !spellbook_.isOpen();
 	hud.look = look_; // plan classic-mouse-mode
-	if (turn_.on()) { // plan turn-mode
+	if (p_.game.turn.on()) { // plan turn-mode
 		hud.banner = turnBanner();
 		hud.turn = turnActor_;
-		if (turn_.phase() == TurnPhase::PartyWalk)
-			hud.steps = turn_.stepsLeft();
+		if (p_.game.turn.phase() == TurnPhase::PartyWalk)
+			hud.steps = p_.game.turn.stepsLeft();
 	}
 	hud.months = &p_.tables.months; // plan calendar
 	hud.calendar = knows(g.party, "calendar");

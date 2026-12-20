@@ -10,6 +10,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -92,7 +93,9 @@ struct Monster;
 
 struct Monster {
 	const MonsterRow* row = nullptr;
-	int key = 0; // its place in the map's monsters: kills are remembered by it (plan monster-combat)
+	// Its stable key (plan game-state-complete; groupKey, map_lines.h): its line's key and its number in the group; a
+	// villager's its walker line's (FightState::VILLAGER_KEY). Kills are remembered by it (plan monster-combat).
+	std::string key;
 	float x = 0.f, y = 0.f, z = 0.f; // its feet's middle
 	float yawDeg = 0.f; // the way it looks: 0 north, anticlockwise from above (as the model is drawn, less facing)
 	float homeX = 0.f, homeZ = 0.f;

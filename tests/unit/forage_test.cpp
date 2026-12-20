@@ -4,6 +4,7 @@
 #include "../../src/core/paths.h"
 #include "../../src/rules/forage.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/world/map_state.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
@@ -60,6 +61,13 @@ void fill(Party& party, int m) {
 	for (int y = 0; y < GRID_HEIGHT; y++)
 		for (int x = 0; x < GRID_WIDTH; x++)
 			grid.place(Item{.id = "whetstone"}, x, y, {});
+}
+
+// Spots made by hand, each its own key (forageSpots gives them their lines' keys).
+std::vector<ForageSpot> keyed(std::vector<ForageSpot> spots) {
+	for (size_t i = 0; i < spots.size(); i++)
+		spots[i].key = "spot" + std::to_string(i);
+	return spots;
 }
 
 } // namespace
@@ -126,7 +134,7 @@ TEST_CASE("forage reach: the nearest unpicked spot in front within reach, or und
 	const ItemRow* item = tables().item("bilberry");
 	const DecorRow* plant = tables().decorRow("plant_bilberry");
 	// The party at (10, 10) looking north (-z): one spot 2 m ahead, one 1.5 m behind, one 0.5 m to the side.
-	f.enter("m", {{item, plant, 10.f, 8.f}, {item, plant, 10.f, 11.5f}, {item, plant, 10.5f, 10.f}});
+	f.enter(MapState{}, keyed({{item, plant, 10.f, 8.f}, {item, plant, 10.f, 11.5f}, {item, plant, 10.5f, 10.f}}));
 	CHECK(f.inReach(10.f, 10.f, 0.f) == 2); // underfoot: any way
 	CHECK(f.inReach(10.f, 12.f, 0.f) == 1); // now 0.5 m ahead
 	CHECK(f.inReach(10.f, 15.f, 0.f) == -1); // all too far
@@ -140,7 +148,7 @@ TEST_CASE("forage pick: into the selected one's grid, else the next one's; a ful
 	ForageState f;
 	const ItemRow* item = tables().item("chanterelle");
 	const DecorRow* plant = tables().decorRow("plant_chanterelle");
-	f.enter("m", {{item, plant, 0.f, 0.f}, {item, plant, 1.f, 0.f}, {item, plant, 2.f, 0.f}});
+	f.enter(MapState{}, keyed({{item, plant, 0.f, 0.f}, {item, plant, 1.f, 0.f}, {item, plant, 2.f, 0.f}}));
 	Party party = emptyParty();
 	CHECK(f.left() == 3);
 	CHECK(f.pick(0, tables(), party, 2, {}) == 2);
@@ -164,7 +172,7 @@ TEST_CASE("forage knowledge (plan foraging-knowledge): no conscious member knows
 	ForageState f;
 	const ItemRow* item = tables().item("chanterelle");
 	const DecorRow* plant = tables().decorRow("plant_chanterelle");
-	f.enter("m", {{item, plant, 0.f, 0.f}});
+	f.enter(MapState{}, keyed({{item, plant, 0.f, 0.f}}));
 	Party party = emptyParty();
 	REQUIRE(canForage(party)); // Rūta, the herbalist
 	CHECK(plantHint(party, *plant) == plant->name + ": Space to pick");
@@ -186,13 +194,16 @@ TEST_CASE("forage memory: the spots picked on a map stay picked when the party c
 	ForageState f;
 	const ItemRow* item = tables().item("chanterelle");
 	const DecorRow* plant = tables().decorRow("plant_chanterelle");
-	const std::vector<ForageSpot> spots = {{item, plant, 0.f, 0.f}, {item, plant, 1.f, 0.f}};
+	const std::vector<ForageSpot> spots = keyed({{item, plant, 0.f, 0.f}, {item, plant, 1.f, 0.f}});
 	Party party = emptyParty();
-	f.enter("pagirys", spots);
+	MapStates maps; // as GameState::maps: stored on leaving (plan game-state-complete)
+	f.enter(maps["pagirys"], spots);
 	f.pick(1, tables(), party, 0, {});
-	f.enter("other", spots);
+	f.store(maps["pagirys"]);
+	f.enter(maps["other"], spots);
 	CHECK(f.left() == 2);
-	f.enter("pagirys", spots);
+	f.store(maps["other"]);
+	f.enter(maps["pagirys"], spots);
 	CHECK(f.left() == 1);
 	CHECK(f.picked(1));
 	CHECK(f.inReach(1.f, 0.f, 0.f) == 0);

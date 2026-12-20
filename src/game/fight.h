@@ -33,7 +33,7 @@ class Fight {
 		const MonsterGround& world,
 		const Tables& tables,
 		const std::vector<Obstacle>& decor,
-		const std::string& map,
+		const MapState& state,
 		std::vector<std::string>& errors
 	);
 	int join(const Tables& tables, const std::vector<Joiner>& walkers, int first);

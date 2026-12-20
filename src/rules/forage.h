@@ -3,18 +3,18 @@
 
 #include "character.h"
 #include "inventory.h"
+#include "../world/map_state.h"
 #include "../world/region.h"
 #include "../world/tables.h"
 #include <cstddef>
-#include <map>
 #include <set>
 #include <string>
 #include <vector>
 
 // Foraging (plan foraging, design.md Alchemy): reagents grow in a region where its `forage` lines put them, each spot
 // drawn as its reagent's plant (a decor row), picked once with the use key or a click within reach: the item goes to
-// the selected character's grid, else the next one's with room. A picked spot stays picked for the session, per map
-// (regrowth waits for time: design.md, open question 2). GL-free; tests/unit/forage_test.cpp.
+// the selected character's grid, else the next one's with room. A picked spot stays picked, in its map's state
+// (MapState::picked; regrowth waits for time: design.md, open question 2). GL-free; tests/unit/forage_test.cpp.
 
 namespace ForageTuning {
 constexpr float REACH = FORAGE_REACH; // metres from the party's middle to a spot's, in front of it...
@@ -30,6 +30,7 @@ struct ForageSpot {
 	float y = 0.f; // the ground under it: 0 from forageSpots, the game sets it
 	float yawDeg = 0.f; // the plant's turn: from its line and number, the same every time
 	int line = 0; // its forage line in region.map
+	std::string key; // its stable key (groupKey, map_lines.h): its pick is kept by it
 };
 
 // The spots of a region's forage lines, in the lines' order: each line's forageSpread (region.h). A line whose item is
@@ -49,11 +50,13 @@ constexpr const char* FORAGING = "foraging";
 // Chanterelle".
 [[nodiscard]] std::string pickText(const Party& party, const ItemRow& item, int member);
 
-// The spots of the map the party is on and the ones picked on every map it has been to this session.
+// The spots of the map the party is on and the ones picked there.
 class ForageState {
   public:
-	// The party is on map `map` (its folder) with these spots: the ones picked there before stay picked.
-	void enter(const std::string& map, std::vector<ForageSpot> spots);
+	// The party is on a map with these spots: the ones picked there before (its `state`) stay picked.
+	void enter(const MapState& state, std::vector<ForageSpot> spots);
+	// The picks written into the map's state (plan game-state-complete): on leaving it, before a save.
+	void store(MapState& state) const { state.picked = picked_; }
 	[[nodiscard]] const std::vector<ForageSpot>& spots() const { return spots_; }
 	[[nodiscard]] bool picked(size_t i) const;
 	// The spots not picked yet.
@@ -67,9 +70,8 @@ class ForageState {
 	int pick(size_t i, const Tables& tables, Party& party, int selected, ItemCells cells);
 
   private:
-	std::string map_;
 	std::vector<ForageSpot> spots_;
-	std::map<std::string, std::set<size_t>> picked_; // by map: the spots' numbers
+	std::set<std::string> picked_; // the map's, by key
 };
 
 #endif

@@ -1,0 +1,30 @@
+# game-state-complete: a door opened stays open when the party leaves the map and comes back (the movers' state kept
+# per map). The test dungeon's secret wall (no return): opened, out through the doorway to test-region, back in by the
+# mine door, and the party walks through it again.
+map test-dungeon
+at 7 24
+face 270
+use
+wait 4s
+walk forward 2
+expect x > 8.5
+walk back 2
+face 90
+walk forward 3
+face 180
+walk forward 3.5
+use
+wait 2
+expect map == test-region
+turn right 180
+use
+wait 2
+expect map == test-dungeon
+face 270
+walk forward 3
+face 0
+walk forward 2
+face 270
+walk forward 2
+expect x > 8.5
+shot through

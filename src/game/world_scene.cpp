@@ -370,7 +370,8 @@ std::optional<Camera> StartIndoors(const Indoors& indoors, const Options& o) {
 
 // Loads the map in `dir`: an indoor map or a region, with its ground (made where the world stays: it holds the map by
 // reference). Null, with the errors, on any.
-std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, std::vector<std::string>& errors) {
+std::unique_ptr<World>
+LoadWorld(const Tables& tables, const std::string& dir, std::vector<std::string>& errors, const MapStates* maps) {
 	if (std::filesystem::exists(dir + "/indoor.map")) {
 		std::optional<IndoorMap> map = loadIndoor(dir, tables, errors);
 		if (!map)
@@ -379,6 +380,9 @@ std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, s
 		auto* indoors = std::get_if<Indoors>(world.get());
 		indoors->ground = std::make_unique<IndoorGround>(indoors->map);
 		indoors->movers = std::make_unique<MapMovers>(indoors->map);
+		if (maps != nullptr)
+			if (const auto it = maps->find(indoors->common.name); it != maps->end())
+				indoors->movers->restore(it->second.movers);
 		return world;
 	}
 	std::optional<Region> region = loadRegion(dir, tables, errors);
@@ -535,6 +539,7 @@ bool TakeTrip(
 	bool& quit,
 	const Trip& trip,
 	const Tables& tables,
+	const MapStates& maps,
 	std::string& mapDir,
 	std::unique_ptr<World>& world,
 	Scene& scene,
@@ -550,7 +555,7 @@ bool TakeTrip(
 	std::unique_ptr<World> next;
 	{
 		const LoadPhase phase("LoadWorld");
-		next = LoadWorld(tables, dir, errors);
+		next = LoadWorld(tables, dir, errors, &maps);
 	}
 	if (!next)
 		return false;

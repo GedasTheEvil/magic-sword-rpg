@@ -1,10 +1,13 @@
 #include "monsters.h"
 #include "collision.h"
+#include "map_lines.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <map>
 #include <numbers>
 #include <queue>
+#include <string>
 
 namespace {
 
@@ -284,7 +287,9 @@ Monsters::Monsters(
 	else if (world.indoor() != nullptr)
 		grid = WalkGrid(*world.indoor(), decor);
 	Rng rng(seed);
+	std::map<std::string, int> ordinals;
 	for (const PlacedMonster& p : world.placed()) {
+		const std::string line = lineKey(ordinals, p.id, p.key);
 		const MonsterRow* row = tables.monster(p.id);
 		if (row == nullptr)
 			continue;
@@ -295,7 +300,7 @@ Monsters::Monsters(
 			const float a = GOLDEN_ANGLE * static_cast<float>(i);
 			Monster m;
 			m.row = row;
-			m.key = static_cast<int>(all.size());
+			m.key = groupKey(line, i);
 			m.x = m.homeX = p.x + r * std::cos(a);
 			m.z = m.homeZ = p.z + r * std::sin(a);
 			std::optional<float> floor = world.floorUnder(m.x, p.y, m.z);

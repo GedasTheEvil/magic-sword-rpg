@@ -231,8 +231,8 @@ std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, 
 	LineReader r(
 		line,
 		errors,
-		withY ? "monster ID X Y Z [count N] [radius METRES]"
-			  : "monster ID X Z [count N] [radius METRES] [wander METRES]"
+		withY ? "monster ID X Y Z [count N] [radius METRES] [id KEY]"
+			  : "monster ID X Z [count N] [radius METRES] [wander METRES] [id KEY]"
 	);
 	const size_t zAt = withY ? 4 : 3;
 	PlacedMonster m{r.word(1), r.number(2, "x"), r.number(zAt, "z"), 1, 0.f, line.number};
@@ -242,8 +242,10 @@ std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, 
 	m.radius = r.optionNumber("radius", 0.f);
 	if (r.has("wander"))
 		m.wander = r.optionNumber("wander", 0.f);
-	if (!r.ok())
+	const std::optional<std::string> key = readLineId(r, line.number, errors);
+	if (!r.ok() || !key)
 		return std::nullopt;
+	m.key = *key;
 	if (m.count < 1 || m.radius < 0.f || m.wander.value_or(0.f) < 0.f) {
 		errors.add(
 			line.number,
@@ -252,4 +254,23 @@ std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, 
 		return std::nullopt;
 	}
 	return m;
+}
+
+std::string lineKey(std::map<std::string, int>& ordinals, const std::string& row, const std::string& given) {
+	const int n = ++ordinals[row]; // counted for a line with an id too: the others keep theirs when it gets one
+	return given.empty() ? row + ":" + std::to_string(n) : given;
+}
+
+std::string groupKey(const std::string& lineKey, int number) { return lineKey + "#" + std::to_string(number); }
+
+std::optional<std::string> readLineId(const LineReader& r, int line, MapErrors& errors) {
+	std::string id = r.optionWord("id", "");
+	const bool plain = std::ranges::all_of(id, [](char c) {
+		return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+	});
+	if (!plain) {
+		errors.add(line, "id '" + id + "': lower-case letters, digits and _ only");
+		return std::nullopt;
+	}
+	return id;
 }

@@ -24,6 +24,7 @@
 #include "../world/flames.h"
 #include "../world/indoor.h"
 #include "../world/links.h"
+#include "../world/map_state.h"
 #include "../world/movement.h"
 #include "../world/movers.h"
 #include "../world/region.h"
@@ -143,8 +144,14 @@ Camera StartOutdoors(const Outdoors& outdoors, const Options& o);
 // (with the error printed) for an unknown entrance or a point in no sector.
 std::optional<Camera> StartIndoors(const Indoors& indoors, const Options& o);
 // Loads the map in `dir`: an indoor map or a region, with its ground (made where the world stays: it holds the map by
-// reference). Null, with the errors, on any.
-std::unique_ptr<World> LoadWorld(const Tables& tables, const std::string& dir, std::vector<std::string>& errors);
+// reference), its movers where its state in `maps` left them (plan game-state-complete; none: at FROM). Null, with the
+// errors, on any.
+std::unique_ptr<World> LoadWorld(
+	const Tables& tables,
+	const std::string& dir,
+	std::vector<std::string>& errors,
+	const MapStates* maps = nullptr
+);
 // The region's forage spots on its ground (plan foraging): forageSpots with their heights; none indoors.
 std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables);
 // The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
@@ -171,13 +178,15 @@ struct DoorWay {
 DoorWay DoorWayOf(const World& world, int door);
 // What a door in reach says on the message line.
 std::string DoorHint(const World& world, int door);
-// The trip taken (plan map-links): its map loaded beside `mapDir` and shown, the party at its arrival on the walkable
-// ground nearest it. False, with the errors, when the map does not load or has no such arrival: the party stays.
+// The trip taken (plan map-links): its map loaded beside `mapDir` and shown (its movers as `maps` says), the party at
+// its arrival on the walkable ground nearest it. False, with the errors, when the map does not load or has no such
+// arrival: the party stays.
 bool TakeTrip(
 	const GlWindow& window,
 	bool& quit,
 	const Trip& trip,
 	const Tables& tables,
+	const MapStates& maps,
 	std::string& mapDir,
 	std::unique_ptr<World>& world,
 	Scene& scene,

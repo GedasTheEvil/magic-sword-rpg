@@ -57,10 +57,11 @@ void LinkScreens::setPeople(const Tables* tables, const std::map<std::string, Ta
 	talk_ = talk;
 }
 
-void LinkScreens::setParty(Party* party, const PartyTables* tables, const int* selected) {
+void LinkScreens::setParty(Party* party, const PartyTables* tables, const int* selected, Rng* rng) {
 	party_ = party;
 	partyTables_ = tables;
 	selected_ = selected;
+	rng_ = rng;
 }
 
 const Talk* LinkScreens::talkOf(const NpcRow& person) const {
@@ -131,7 +132,7 @@ void LinkScreens::pick(int person) {
 	const Talker who = talker();
 	// A pool's line is drawn only for a talk the party gets to hear (the sequence as before plan talk-options).
 	const bool heard = who.talk != nullptr && talkAccess(who, *party_) == TalkAccess::Open;
-	greeting_ = talkGreeting(who, *party_, *partyTables_, heard ? rng_.next() : 0);
+	greeting_ = talkGreeting(who, *party_, *partyTables_, heard && rng_ != nullptr ? rng_->next() : 0);
 	setOptions();
 }
 

@@ -1,20 +1,27 @@
 #include "forage.h"
 #include "knowledge.h"
+#include "../world/map_lines.h"
 #include <cmath>
 #include <format>
+#include <map>
 #include <numbers>
+#include <string>
 #include <utility>
 
 std::vector<ForageSpot> forageSpots(const RegionText& text, const Tables& tables) {
 	std::vector<ForageSpot> out;
+	std::map<std::string, int> ordinals;
 	for (const PlacedForage& f : text.forage) {
+		const std::string line = lineKey(ordinals, f.item, f.key);
 		const ItemRow* item = tables.item(f.item);
 		const DecorRow* plant = item != nullptr ? tables.decorRow(item->plant) : nullptr;
 		if (plant == nullptr)
 			continue;
 		int i = 0;
 		for (const auto& [x, z] : forageSpread(f)) {
-			out.push_back({item, plant, x, z, 0.f, static_cast<float>((f.line * 97 + i * 61) % 360), f.line});
+			out.push_back(
+				{item, plant, x, z, 0.f, static_cast<float>((f.line * 97 + i * 61) % 360), f.line, groupKey(line, i)}
+			);
 			i++;
 		}
 	}
@@ -35,15 +42,12 @@ std::string pickText(const Party& party, const ItemRow& item, int member) {
 	return std::format("{} picks {}", party.members[static_cast<size_t>(member)].name, item.name);
 }
 
-void ForageState::enter(const std::string& map, std::vector<ForageSpot> spots) {
-	map_ = map;
+void ForageState::enter(const MapState& state, std::vector<ForageSpot> spots) {
+	picked_ = state.picked;
 	spots_ = std::move(spots);
 }
 
-bool ForageState::picked(size_t i) const {
-	const auto it = picked_.find(map_);
-	return it != picked_.end() && it->second.contains(i);
-}
+bool ForageState::picked(size_t i) const { return i < spots_.size() && picked_.contains(spots_[i].key); }
 
 int ForageState::left() const {
 	int n = 0;
@@ -81,6 +85,6 @@ int ForageState::pick(size_t i, const Tables& tables, Party& party, int selected
 		return -1;
 	const int member = putInGrids(tables, party, selected, *spots_[i].item, cells);
 	if (member >= 0)
-		picked_[map_].insert(i);
+		picked_.insert(spots_[i].key);
 	return member;
 }

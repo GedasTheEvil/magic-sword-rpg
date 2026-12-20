@@ -3,7 +3,7 @@
 
 // The fight's rules and state (plan monster-combat, design.md Combat; out of game/fight, plan architecture-game-state):
 // a map's monsters (src/world/monsters.h), the party's blows and shots (src/rules/combat.h), the missiles in
-// flight, the monsters' bites, the corpses and their gold, the kills remembered per map for the session, each
+// flight, the monsters' bites, the corpses and their gold, the map's kills (its MapState, map_state.h), each
 // character's recovery; the party's spells in fight_spells.cpp. GL-free: it plays no sound and writes no message, it
 // returns events (FightEvent) that the game's Fight (src/game/fight.h) plays. Indoors too (plan bat-cave).
 // tests/unit/fight_state_test.cpp.
@@ -12,12 +12,14 @@
 #include "../core/rng.h"
 #include "../model/model_info.h"
 #include "../world/collision.h"
+#include "../world/map_state.h"
 #include "../world/monsters.h"
 #include <array>
 #include <cstdint>
 #include <functional>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 // The party as a fight sees it this frame.
@@ -60,8 +62,9 @@ class FightState {
   public:
 	static constexpr float LOOT_REACH = 3.f; // metres from the party to a corpse's edge
 	static constexpr float VIEW_HALF_DEG = 35.f; // Q's target: the closest monster within this of the way it looks
-	// A villager turned monster (plan village-walkers): its key this plus its index among the region's walkers.
-	static constexpr int VILLAGER_KEY = 1000000;
+	// A villager turned monster (plan village-walkers): its key this and its walker line's (lineKey on the npc id:
+	// "walker:villager:2", the second `walker villager` line; plan game-state-complete).
+	static constexpr std::string_view VILLAGER_KEY = "walker:";
 	// A walker of the region that joins the fight (Villagers::leave).
 	struct Joiner {
 		const NpcRow* npc = nullptr;
@@ -113,22 +116,25 @@ class FightState {
 
 	explicit FightState(std::uint64_t seed = 1) : rng_(seed) {}
 
-	// The map's monsters, the kills remembered for `map` applied; none on an empty ground. The model errors go to
-	// `errors`. The ground's map outlives the fight's stay on it.
+	// The map's monsters, the kills in its `state` applied (corpses where they fell, the looted gone); none on an empty
+	// ground. The model errors go to `errors`. The ground's map outlives the fight's stay on it.
 	void enter(
 		const MonsterGround& world,
 		const Tables& tables,
 		const std::vector<Obstacle>& decor,
-		const std::string& map,
+		const MapState& state,
 		const ShapeOf& shapeOf,
 		std::vector<std::string>& errors
 	);
+	// The map's kills and whether its villagers were provoked, written into its state (plan game-state-complete): on
+	// leaving it, before a save.
+	void store(MapState& state) const;
 	// The walkers join the fight where they stand, all hostile (plan village-walkers, design.md Combat: whatever walks
 	// outside can be killed): each a monster of the monsters.tsv `villager` row with its own name, model, texture and
-	// size, its kill remembered as the monsters'. The map remembers it for the session (provoked: they join at once
-	// when the party comes back). Returns walker `first`'s monster (-1: none).
+	// size, its kill remembered as the monsters'. The map's state keeps it (provoked: they join at once when the party
+	// comes back). Returns walker `first`'s monster (-1: none).
 	int join(const Tables& tables, const std::vector<Joiner>& walkers, int first, const ShapeOf& shapeOf);
-	// The map's villagers were attacked (this session): they are monsters.
+	// The map's villagers were attacked: they are monsters.
 	[[nodiscard]] bool provoked() const;
 	// Metres to the edge of the monster Q attacks (attack's target -1); infinity: none.
 	[[nodiscard]] float targetDistance(const FightParty& p) const;
@@ -203,20 +209,9 @@ class FightState {
 	[[nodiscard]] std::vector<FightEvent> takeEvents();
 
   private:
-	// What a map's monsters were when the party left: by key, dead (and where) or looted.
-	struct Memory {
-		struct Dead {
-			float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
-			bool looted = false;
-		};
-		std::map<int, Dead> dead;
-		bool provoked = false; // its villagers attacked: they are monsters
-	};
-
 	void place(const Tables& tables, const std::vector<Obstacle>& decor);
 	void setUp(size_t i); // monster i shown with its model, its radius and recovery set; no model: gone
-	void restore(size_t i); // monster i as the map remembers it: its corpse where it fell, or gone (looted)
-	void remember();
+	void restore(size_t i); // monster i as the map's kills say: its corpse where it fell, or gone (looted)
 	void died(const FightParty& p, int i);
 	void bite(const FightParty& p, int i);
 	void land(const FightParty& p, const Missile& m);
@@ -248,12 +243,12 @@ class FightState {
 
 	Rng rng_;
 	MonsterGround world_;
-	std::string map_;
+	std::map<std::string, DeadMonster> kills_; // the map's, as it was entered (MapState::kills)
+	bool provoked_ = false; // MapState::provoked
 	Monsters monsters_;
 	std::vector<Shown> shown_;
 	std::vector<bool> gone_; // looted: removed
 	std::map<std::string, const ModelInfo*> shapes_; // by row id, from ShapeOf; null: no model
-	std::map<std::string, Memory> memory_; // by map name
 	std::map<std::string, MonsterRow> people_; // the villagers' rows, by npc id (plan village-walkers)
 	std::vector<Missile> missiles_;
 	std::vector<Obstacle> decor_; // the map's decor boxes: a spell's missile stops at one (plan magic-normal-spells)

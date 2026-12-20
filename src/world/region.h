@@ -45,14 +45,16 @@ struct PlacedWalker {
 	int line = 0;
 };
 
-// Reagents growing in the region (plan foraging): `forage ITEM X Z [count N] [radius METRES]`, a reagents.tsv row
-// with a plant; `count` spots spread round (x, z) as a monster group (src/rules/forage.h), each picked once.
+// Reagents growing in the region (plan foraging): `forage ITEM X Z [count N] [radius METRES] [id KEY]`, a
+// reagents.tsv row with a plant; `count` spots spread round (x, z) as a monster group (src/rules/forage.h), each picked
+// once. `id`: its stable key (lineKey, map_lines.h).
 struct PlacedForage {
 	std::string item;
 	float x = 0.f, z = 0.f;
 	int count = 1;
 	float radius = 0.f;
 	int line = 0;
+	std::string key; // its `id` option; empty: none given
 };
 
 // The spots of a forage line, (x, z) each: its count spread round its point as a monster group (the golden angle, the

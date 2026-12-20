@@ -291,7 +291,7 @@ TEST_CASE("village-walkers: a villager joins the fight hostile, on the party at 
 	villager.family = "villager";
 	Monster m;
 	m.row = &villager;
-	m.key = 1000000 + 3;
+	m.key = "walker:linas:1";
 	m.x = m.homeX = 70.f;
 	m.z = m.homeZ = 70.f;
 	m.health = villager.hp;
@@ -300,7 +300,7 @@ TEST_CASE("village-walkers: a villager joins the fight hostile, on the party at 
 	const Monster& joined = w.monsters.all[1];
 	CHECK(joined.hostile); // whatever its row's temper
 	CHECK(joined.state == MonsterState::Chase);
-	CHECK(joined.key == 1000003);
+	CHECK(joined.key == "walker:linas:1");
 	const PartySpot party = partyAt(70.f, 76.f);
 	CHECK(bites(w.run(party, 6.f)) >= 1); // it comes and bites
 	CHECK_FALSE(w.monsters.all[0].hostile); // the rat is not its kind

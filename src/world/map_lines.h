@@ -28,6 +28,7 @@ struct PlacedMonster {
 	float y = 0.f; // indoors (plan bat-cave): a height in the room it stands in, where rooms overlap; outdoors unused
 	std::optional<float>
 		wander; // metres round its place each wanders (plan village-animals: a pen, a yard); none: its row's
+	std::string key; // its `id` option (lineKey); empty: none given
 };
 
 // A decor model placed on a map (`decor` lines, region.h and indoor.h): `decor ID X Z [yaw DEG]` outdoors (on the
@@ -117,5 +118,23 @@ class LineReader {
 // monster's `wander`. None after an error (added).
 std::optional<PlacedDecor> readPlacedDecor(const MapLine& line, bool withY, MapErrors& errors);
 std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, MapErrors& errors);
+
+// Stable keys (plan game-state-complete, development.md Saved data): what a save names a placed line's things by
+// (a monster's kill, a forage spot's pick), kept when a line is added or moved. A line's key is its `id KEY` option
+// when given (lower-case letters, digits, `_`; readLineId), else its row id and its ordinal among the map's lines of
+// that row ("rat:2", the second rat line); `ordinals` counts them, one per map and kind. A thing of the line: its key,
+// `#` and its number in the line's group ("rat:2#0").
+[[nodiscard]] std::string
+lineKey(std::map<std::string, int>& ordinals, const std::string& row, const std::string& given);
+[[nodiscard]] std::string groupKey(const std::string& lineKey, int number);
+// A line's `id` option (empty without one); none, the error added, when it has other characters.
+[[nodiscard]] std::optional<std::string> readLineId(const LineReader& r, int line, MapErrors& errors);
+// The given ids of a map's lines of one kind: one given twice is an error on its second line.
+template <class Placed> void checkLineIds(const std::vector<Placed>& lines, MapErrors& errors) {
+	std::map<std::string, int> first;
+	for (const Placed& p : lines)
+		if (!p.key.empty() && !first.try_emplace(p.key, p.line).second)
+			errors.add(p.line, "id '" + p.key + "' again (first on line " + std::to_string(first[p.key]) + ")");
+}
 
 #endif

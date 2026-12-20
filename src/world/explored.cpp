@@ -78,17 +78,3 @@ ExploredGrid exploredGrid(const IndoorMap& map) {
 		SIGHT_INDOORS
 	);
 }
-
-void MapMemory::enter(const std::string& map, const Region& r) { grids.try_emplace(map, exploredGrid(r)); }
-
-void MapMemory::enter(const std::string& map, const IndoorMap& indoor) { grids.try_emplace(map, exploredGrid(indoor)); }
-
-void MapMemory::see(const std::string& map, float x, float z) {
-	if (const auto it = grids.find(map); it != grids.end())
-		it->second.see(x, z);
-}
-
-const ExploredGrid* MapMemory::grid(const std::string& map) const {
-	const auto it = grids.find(map);
-	return it == grids.end() ? nullptr : &it->second;
-}

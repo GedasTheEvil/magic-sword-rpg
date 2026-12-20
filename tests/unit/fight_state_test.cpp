@@ -8,6 +8,7 @@
 #include "../../src/rules/fight_state.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/world/collision.h"
+#include "../../src/world/map_state.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
@@ -60,6 +61,8 @@ struct Field {
 	ModelInfo info; // the rat's model: unit size
 	FightState fight{1};
 	std::vector<std::string> errors;
+	MapStates maps; // as GameState::maps: the map left stored, the one entered read (plan game-state-complete)
+	std::string here;
 
 	Field() {
 		region.width = region.depth = 64;
@@ -74,7 +77,13 @@ struct Field {
 		return [this](const MonsterRow&, std::vector<std::string>&) { return &info; };
 	}
 	FightParty who() { return {&tables, &shipped().party, &party, &body, 0.f}; }
-	void enter(const std::string& map) { fight.enter(MonsterGround(region), tables, decor, map, shapes(), errors); }
+	void enter(const std::string& map, const MonsterGround& ground) {
+		if (!here.empty())
+			fight.store(maps[here]);
+		here = map;
+		fight.enter(ground, tables, decor, maps[map], shapes(), errors);
+	}
+	void enter(const std::string& map) { enter(map, MonsterGround(region)); }
 };
 
 bool has(const std::vector<FightEvent>& events, FightEvent::Kind kind) {
@@ -105,7 +114,7 @@ TEST_CASE("architecture-game-state: a monster whose row has no model is gone, th
 		MonsterGround(f.region),
 		f.tables,
 		f.decor,
-		"field",
+		MapState{},
 		[](const MonsterRow& row, std::vector<std::string>& errors) -> const ModelInfo* {
 			errors.push_back("no model " + row.model);
 			return nullptr;
@@ -156,7 +165,7 @@ TEST_CASE("architecture-game-state: the kills are remembered per map: back on it
 	Field f;
 	f.enter("field");
 	f.fight.killNearest(f.who());
-	f.fight.enter(MonsterGround(), f.tables, f.decor, "cellar", f.shapes(), f.errors); // a map without monsters
+	f.enter("cellar", MonsterGround()); // a map without monsters
 	CHECK(f.fight.monsters().empty());
 	f.enter("field");
 	CHECK(f.fight.alive() == 0);

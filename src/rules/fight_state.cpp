@@ -3,10 +3,13 @@
 #include "combat.h"
 #include "damage.h"
 #include "../core/logger.h"
+#include "../world/map_lines.h"
 #include <algorithm>
 #include <cmath>
 #include <format>
 #include <limits>
+#include <map>
+#include <string>
 #include <utility>
 
 namespace {
@@ -26,13 +29,13 @@ void FightState::enter(
 	const MonsterGround& world,
 	const Tables& tables,
 	const std::vector<Obstacle>& decor,
-	const std::string& map,
+	const MapState& state,
 	const ShapeOf& shapeOf,
 	std::vector<std::string>& errors
 ) {
-	remember();
 	world_ = world;
-	map_ = map;
+	kills_ = state.kills;
+	provoked_ = state.provoked;
 	missiles_.clear();
 	decor_ = decor;
 	monsters_ = Monsters{};
@@ -50,12 +53,9 @@ void FightState::enter(
 }
 
 void FightState::restore(size_t i) {
-	const auto it = memory_.find(map_);
-	if (it == memory_.end())
-		return;
 	Monster& m = monsters_.all[i];
-	const auto dead = it->second.dead.find(m.key);
-	if (dead == it->second.dead.end() || shown_[i].info == nullptr)
+	const auto dead = kills_.find(m.key);
+	if (dead == kills_.end() || shown_[i].info == nullptr)
 		return;
 	// The kills remembered: their corpses where they fell, the looted ones gone (MM6's way).
 	monsters_.kill(static_cast<int>(i));
@@ -98,13 +98,14 @@ void FightState::setUp(size_t i) {
 int FightState::join(const Tables& tables, const std::vector<Joiner>& walkers, int first, const ShapeOf& shapeOf) {
 	if (world_.region() == nullptr || walkers.empty())
 		return -1;
-	memory_[map_].provoked = true;
+	provoked_ = true;
 	const MonsterRow* base = tables.monster("villager");
 	if (base == nullptr) {
 		LOG_ERROR("fight", "monsters.tsv has no villager row: the villagers cannot fight");
 		return -1;
 	}
 	int firstMonster = -1;
+	std::map<std::string, int> ordinals;
 	for (const Joiner& j : walkers) {
 		MonsterRow& row = people_[j.npc->id];
 		row = *base;
@@ -121,7 +122,7 @@ int FightState::join(const Tables& tables, const std::vector<Joiner>& walkers, i
 			LOG_ERROR("fight", e);
 		Monster m;
 		m.row = &row;
-		m.key = VILLAGER_KEY + j.walker;
+		m.key = std::string(VILLAGER_KEY) + lineKey(ordinals, j.npc->id, "");
 		m.x = m.homeX = j.x;
 		m.y = j.y;
 		m.z = m.homeZ = j.z;
@@ -138,10 +139,7 @@ int FightState::join(const Tables& tables, const std::vector<Joiner>& walkers, i
 	return firstMonster;
 }
 
-bool FightState::provoked() const {
-	const auto it = memory_.find(map_);
-	return it != memory_.end() && it->second.provoked;
-}
+bool FightState::provoked() const { return provoked_; }
 
 float FightState::targetDistance(const FightParty& p) const {
 	if (world_.empty())
@@ -151,19 +149,19 @@ float FightState::targetDistance(const FightParty& p) const {
 	return i < 0 ? std::numeric_limits<float>::infinity() : monsters_.distanceTo(party, i);
 }
 
-void FightState::remember() {
-	if (map_.empty() || world_.empty())
-		return;
-	Memory& memory = memory_[map_];
+void FightState::store(MapState& state) const {
+	state.kills = kills_;
+	state.provoked = provoked_;
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
 		const Monster& m = monsters_.all[i];
 		if (!m.alive() && shown_[i].info != nullptr)
-			memory.dead[m.key] = {m.x, m.y, m.z, m.yawDeg, gone_[i]};
+			state.kills[m.key] = {m.x, m.y, m.z, m.yawDeg, gone_[i]};
 	}
 }
 
 void FightState::respawn(const Tables& tables, const std::vector<Obstacle>& decor) {
-	memory_.erase(map_);
+	kills_.clear();
+	provoked_ = false;
 	missiles_.clear();
 	decor_ = decor;
 	if (!world_.empty())
@@ -421,7 +419,7 @@ int FightState::corpseInReach(const FightParty& p) const {
 bool FightState::cleared(const std::vector<std::string>& ids) const {
 	bool any = false;
 	for (const Monster& m : monsters_.all) {
-		if (m.key >= VILLAGER_KEY || (!ids.empty() && !std::ranges::contains(ids, m.row->id)))
+		if (m.key.starts_with(VILLAGER_KEY) || (!ids.empty() && !std::ranges::contains(ids, m.row->id)))
 			continue;
 		if (m.alive())
 			return false;

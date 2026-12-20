@@ -24,7 +24,6 @@
 #include "world_scene.h"
 #include "../audio/sound.h"
 #include "../rules/game_state.h"
-#include "../rules/turn_mode.h"
 #include "../world/daylight.h"
 #include "../world/links.h"
 #include "../world/tables.h"
@@ -34,14 +33,16 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 class GlWindow;
 
-// The map's monsters and villagers (plans monster-combat, village-walkers): at the start and after each trip; the
-// villagers of a map attacked before join the fight at once. Its forage spots too (plan foraging): the ones picked
-// there before stay picked.
-void EnterFight(
+// The party arrives on a map, at the start and after each trip (plan game-state-complete): what its state in
+// game.maps says read back. Its monsters and villagers (plans monster-combat, village-walkers): the kills kept, the
+// villagers of a map attacked before join the fight at once. Its forage spots (plan foraging): the ones picked there
+// before stay picked. Its explored grid (plan map-screen). Its movers are set from it as the map loads (LoadWorld).
+void EnterMap(
 	GameState& game,
 	Fight& fight,
 	Villagers& villagers,
@@ -49,6 +50,9 @@ void EnterFight(
 	const Tables& tables,
 	std::vector<std::string>& errors
 );
+// The party leaves the map (a trip; a save game will too): the fight's kills, the forage picks and the movers written
+// into its state in game.maps.
+void StoreMap(GameState& game, const World& world);
 
 class Exploration {
   public:
@@ -81,10 +85,15 @@ class Exploration {
 	// (plan main-menu). False: the game ends (the window closed).
 	bool handle(const SDL_Event& event);
 	// After the frame's events (`frame`: the frames drawn, for --use): the pointer's mode, the trip taken, the update.
-	// False: the game ends (the window closed during a trip's loading, the main menu's Exit or New game: newGame).
+	// False: the game ends (the window closed during a trip's loading, the main menu's Exit or New game: newGame, a
+	// saved game loaded: takeLoaded).
 	bool update(int frame);
 	// The game ended for the main menu's New game (plan main-menu): the party's creation comes next.
 	[[nodiscard]] bool newGame() const { return menu_.ending() == MenuAction::NewGame; }
+	// A saved game to play on (plan game-state-complete; save-load's Load calls it): the game ends after this frame,
+	// main plays `state` next (GameEnd::Load).
+	void load(std::unique_ptr<GameState> state) { loaded_ = std::move(state); }
+	[[nodiscard]] std::unique_ptr<GameState> takeLoaded() { return std::move(loaded_); }
 	// The frame in a w x h window (pixels).
 	void draw(int w, int h);
 
@@ -166,7 +175,6 @@ class Exploration {
 	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
 	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
 	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach
-	TurnMode turn_; // plan turn-mode
 	int turnActor_ = -1; // the character whose turn waits, this frame
 	bool roundSeen_ = false; // this round's attack phase began (every character made ready)
 	std::string look_; // the right button held on a door, plant or decor: its info box's text (plan classic-mouse-mode)
@@ -180,6 +188,7 @@ class Exploration {
 	float glare_ = 0.f; // the glare shown, eased towards the frame's (plan weather-sunlight)
 	int glareAt_ = 0; // the GameClock time it was last eased at
 	Soundscape soundscape_; // the music, the ambience layers (the rain's loop: plan rain), placed one-shots
+	std::unique_ptr<GameState> loaded_; // load's
 };
 
 #endif

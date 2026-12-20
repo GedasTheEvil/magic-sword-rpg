@@ -1,0 +1,41 @@
+#ifndef MAP_STATE_H
+#define MAP_STATE_H
+
+// What the game remembers of each map (plan game-state-complete), GL-free: GameState::maps holds one per map the
+// party has been to, by the map's name; a save game will write them. The parts that play on a map read its state on
+// entering it and write it back on leaving (FightState, ForageState, MapMovers: store); they keep no memory of other
+// maps. Everything in it is named by stable keys (lineKey, map_lines.h; development.md, Saved data), never by index.
+// Room for chests, found traps and secret doors later.
+
+#include "explored.h"
+#include "indoor.h"
+#include "movers.h"
+#include "region.h"
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+
+// Where a monster fell and whether its corpse was looted (plan monster-combat: the kills kept, MM6's way).
+struct DeadMonster {
+	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
+	bool looted = false;
+};
+
+struct MapState {
+	std::map<std::string, DeadMonster> kills; // by Monster::key
+	bool provoked = false; // its villagers attacked: they are monsters (plan village-walkers)
+	std::set<std::string> picked; // its forage spots picked, by ForageSpot::key (plan foraging)
+	std::optional<ExploredGrid> explored; // what the party has seen of it (plans map-screen, cartography)
+	std::map<std::string, MoverState> movers; // its doors and lifts where they stand, by moverKey (plan map-movers)
+};
+
+using MapStates = std::map<std::string, MapState>; // by map name
+
+// The party arrives on a map: its explored grid made on the first visit, kept after.
+void enterExplored(MapState& state, const Region& region);
+void enterExplored(MapState& state, const IndoorMap& map);
+// The explored grid of `map`; null before its first visit.
+[[nodiscard]] const ExploredGrid* exploredGrid(const MapStates& maps, const std::string& map);
+
+#endif

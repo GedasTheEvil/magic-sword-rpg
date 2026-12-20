@@ -1,6 +1,6 @@
 # Save and load: slots, quick save, the first save format
 
-Status: draft 2026-12-18, size L, needs [main-menu](solved/main-menu.feature.md), [game-state-complete](game-state-complete.tooling.draft.opus.md), [exploration-split](solved/exploration-split.tooling.md) first.
+Status: draft 2026-12-18, size L, needs [main-menu](solved/main-menu.feature.md), [game-state-complete](solved/game-state-complete.tooling.md), [exploration-split](solved/exploration-split.tooling.md) first.
 
 ## Idea
 

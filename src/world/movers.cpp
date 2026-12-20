@@ -55,6 +55,28 @@ MapMovers::MapMovers(IndoorMap& map) : map(map) {
 	}
 }
 
+std::string moverKey(const IndoorMover& mover) {
+	return mover.sector + (mover.part == MoverPart::Floor ? ":floor" : ":ceil");
+}
+
+void MapMovers::restore(const MoverStates& saved) {
+	for (size_t i = 0; i < map.movers.size(); i++) {
+		const IndoorMover& m = map.movers[i];
+		const auto it = saved.find(moverKey(m));
+		if (it == saved.end())
+			continue;
+		states_[i] = it->second;
+		setHeight(i, std::clamp(it->second.height, std::min(m.from, m.to), std::max(m.from, m.to)));
+	}
+}
+
+MoverStates MapMovers::store() const {
+	MoverStates out;
+	for (size_t i = 0; i < map.movers.size(); i++)
+		out[moverKey(map.movers[i])] = states_[i];
+	return out;
+}
+
 std::vector<DoorSpot> moverFaces(const IndoorMap& map, size_t mover) {
 	std::vector<DoorSpot> faces;
 	const int index = map.sectorIndex(map.movers[mover].sector);

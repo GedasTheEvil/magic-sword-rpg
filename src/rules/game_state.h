@@ -2,17 +2,21 @@
 #define GAME_STATE_H
 
 // The game's state, gathered in one place (plan architecture-game-state): the party, where it stands and looks, the
-// map it is on, the clock, its fall. What a save game will hold (a later plan); main keeps one, the scenario runner
-// and the HUD read it. GL-free.
+// map it is on, the clock, its fall, what it left behind on each map (plan game-state-complete: all of the game's
+// mutable state, nothing of it kept elsewhere). What a save game will hold (plan save-load); main keeps one, the
+// scenario runner and the HUD read it. GL-free.
 
 #include "character.h"
 #include "fight_state.h"
 #include "forage.h"
 #include "portrait.h"
-#include "../world/explored.h"
+#include "turn_mode.h"
+#include "../core/rng.h"
 #include "../world/game_time.h"
+#include "../world/map_state.h"
 #include "../world/movement.h"
 #include "../world/weather.h"
+#include <optional>
 #include <string>
 
 // The party (its body, src/world/movement.h) and where it looks.
@@ -36,9 +40,13 @@ struct GameState {
 	HurtFaces hurtFaces; // when each member last lost health: the portraits' hurt face (plan portraits)
 	float downFor = -1.f; // seconds since the whole party went down (plan monster-combat): the fade; -1 up
 	bool waking = false; // the trip to the village after it
-	FightState fight; // the monsters of the map, the kills remembered per map, the missiles, the recoveries
-	ForageState forage; // the map's forage spots, the ones picked per map (plan foraging)
-	MapMemory maps; // what the party has seen of each map, the regions visited (plans map-screen, cartography)
+	FightState fight; // the monsters of the map the party is on, the missiles, the recoveries
+	ForageState forage; // the map's forage spots, the ones picked there (plan foraging)
+	// Per map, by name, what stays of it (map_state.h): its kills, picks, explored grid, movers. The map the party is
+	// on writes its part on leaving (StoreMap, exploration.h): until then fight, forage and the movers hold it.
+	MapStates maps;
+	TurnMode turn; // plan turn-mode: on or off, the round's phase
+	Rng talkRng{7}; // a talk's pool line's pick (plan village-npcs)
 };
 
 #endif

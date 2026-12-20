@@ -637,6 +637,7 @@ IndoorMap parseIndoorText(std::string_view text, MapErrors& errors) {
 	Seen seen;
 	for (const MapLine& line : splitMapLines(text))
 		readLine(line, map, seen, errors);
+	checkLineIds(map.monsters, errors); // plan game-state-complete
 	if (map.header.name.line == 0)
 		errors.addFile("no 'indoor NAME' line");
 	if (seen.textures == 0)

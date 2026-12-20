@@ -58,8 +58,8 @@ void readEdge(const MapLine& line, RegionText& text, MapErrors& errors) {
 
 // plan foraging
 void readForage(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "forage ITEM X Z [count N] [radius METRES]");
-	const PlacedForage f{
+	LineReader r(line, errors, "forage ITEM X Z [count N] [radius METRES] [id KEY]");
+	PlacedForage f{
 		r.word(1),
 		r.number(2, "x"),
 		r.number(3, "z"),
@@ -67,8 +67,10 @@ void readForage(const MapLine& line, RegionText& text, MapErrors& errors) {
 		r.optionNumber("radius", 0.f),
 		line.number
 	};
-	if (!r.ok())
+	const std::optional<std::string> key = readLineId(r, line.number, errors);
+	if (!r.ok() || !key)
 		return;
+	f.key = *key;
 	if (f.count < 1 || f.radius < 0.f)
 		errors.add(line.number, "count must be 1 or more, radius 0 or more");
 	else
@@ -188,6 +190,8 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 		else
 			errors.add(line.number, "unknown keyword '" + keyword + "'");
 	}
+	checkLineIds(text.monsters, errors); // plan game-state-complete
+	checkLineIds(text.forage, errors);
 	if (text.header.name.line == 0)
 		errors.addFile("no 'region NAME' line");
 	if (seen.heights == 0)

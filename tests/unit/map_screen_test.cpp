@@ -6,6 +6,7 @@
 #include "../../src/rules/map_screen.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/world/explored.h"
+#include "../../src/world/map_state.h"
 #include <optional>
 #include <string>
 #include <vector>
@@ -67,24 +68,23 @@ TEST_CASE("map-screen: an indoor map's grid round its sectors, its smaller sight
 }
 
 TEST_CASE("map-screen: the grids kept per map for the whole game, a trip away and back keeps them") {
-	MapMemory memory;
+	MapStates maps; // GameState::maps (plan game-state-complete)
 	const Region home = regionOf("home");
 	IndoorMap cave;
 	Sector s;
 	s.points = {{0.f, 0.f}, {8.f, 0.f}, {8.f, 8.f}, {0.f, 8.f}};
 	cave.sectors.push_back(s);
-	memory.enter("home", home);
-	memory.see("home", 20.f, 20.f);
-	const int seen = memory.grid("home")->count();
+	enterExplored(maps["home"], home);
+	maps["home"].explored->see(20.f, 20.f);
+	const int seen = exploredGrid(maps, "home")->count();
 	CHECK(seen > 0);
-	memory.enter("cave", cave);
-	memory.see("cave", 4.f, 4.f);
-	CHECK(memory.grid("cave")->count() > 0);
-	CHECK(memory.grid("home")->count() == seen); // the cave's walk marks only the cave
-	memory.enter("home", home); // back: kept, not made anew
-	CHECK(memory.grid("home")->count() == seen);
-	memory.see("nowhere", 1.f, 1.f); // a map never entered: nothing
-	CHECK(memory.grid("nowhere") == nullptr);
+	enterExplored(maps["cave"], cave);
+	maps["cave"].explored->see(4.f, 4.f);
+	CHECK(exploredGrid(maps, "cave")->count() > 0);
+	CHECK(exploredGrid(maps, "home")->count() == seen); // the cave's walk marks only the cave
+	enterExplored(maps["home"], home); // back: kept, not made anew
+	CHECK(exploredGrid(maps, "home")->count() == seen);
+	CHECK(exploredGrid(maps, "nowhere") == nullptr); // a map never entered: nothing
 }
 
 TEST_CASE("map-screen: M opens it only while a conscious member knows cartography; its Close button") {

@@ -82,10 +82,10 @@ void Fight::enter(
 	const MonsterGround& world,
 	const Tables& tables,
 	const std::vector<Obstacle>& decor,
-	const std::string& map,
+	const MapState& state,
 	std::vector<std::string>& errors
 ) {
-	state_.enter(world, tables, decor, map, shapeOf(), errors);
+	state_.enter(world, tables, decor, state, shapeOf(), errors);
 	if (!world.empty() && !arrow_) {
 		arrow_ = std::make_unique<AnimatedModel>();
 		if (arrow_->Load(Paths::find(MEDIA_DIR "models/items", "arrow.md3").c_str()) != 0) {

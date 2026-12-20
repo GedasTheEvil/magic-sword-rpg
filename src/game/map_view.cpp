@@ -51,7 +51,7 @@ void MapScreen::open() {
 	open_ = true;
 	tones_.clear();
 	doors_.clear();
-	const ExploredGrid* grid = game_.maps.grid(mapName(game_.mapDir));
+	const ExploredGrid* grid = exploredGrid(game_.maps, mapName(game_.mapDir));
 	if (grid == nullptr || world_ == nullptr)
 		return;
 	std::vector<DoorSpot> doors;
@@ -80,7 +80,7 @@ bool MapScreen::handle(const SDL_Event& event, ScreenContext& c) {
 
 void MapScreen::drawMap(const MapScreenLayout& l) {
 	const std::string map = mapName(game_.mapDir);
-	const ExploredGrid* grid = game_.maps.grid(map);
+	const ExploredGrid* grid = exploredGrid(game_.maps, map);
 	if (grid == nullptr) {
 		ui::fillRect(l.map, PARCHMENT, PARCHMENT, 1.f);
 		ui::strokeRect(l.map, ui::WOOD, 1.f, 1.5f);

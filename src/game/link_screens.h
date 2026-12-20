@@ -41,8 +41,9 @@ class LinkScreens : public Screen {
 	// The people and what they say (the game's tables), read when a screen opens.
 	void setPeople(const Tables* tables, const std::map<std::string, Talk>* talk);
 	// The party who learns from a teacher (plan knowledge: `selected` learns, plan knowledge-per-person) and takes
-	// quests (plan village-quests: `selected` gets a reward's item first).
-	void setParty(Party* party, const PartyTables* tables, const int* selected = nullptr);
+	// quests (plan village-quests: `selected` gets a reward's item first). `rng`: a pool line's pick (the game's,
+	// GameState::talkRng; null: the first line).
+	void setParty(Party* party, const PartyTables* tables, const int* selected = nullptr, Rng* rng = nullptr);
 	// Who trades in a shop (plan village-shops): 1 to 4 or a click on the party bar's portrait asks for that one.
 	void setSelect(std::function<void(int)> select) { select_ = std::move(select); }
 	void openBuilding(const std::string& id);
@@ -97,7 +98,7 @@ class LinkScreens : public Screen {
 	std::string said_;
 	std::vector<std::string> options_; // the tiles' titles: the talk's, the shop page's or the prompt's
 	Trip trip_;
-	Rng rng_{7}; // a pool line's pick
+	Rng* rng_ = nullptr; // a pool line's pick (GameState::talkRng)
 	Font titleFont_, heading_, body_, small_;
 	int fontGeneration_ = -1;
 	std::map<std::string, Texture> portraits_; // by portrait id

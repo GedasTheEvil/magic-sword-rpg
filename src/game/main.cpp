@@ -120,6 +120,7 @@
 #include "../world/tables.h"
 #include "../world/game_time.h"
 #include "../world/talk.h"
+#include "../rules/new_game.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_hints.h>
 #include <SDL3/SDL_init.h>
@@ -314,20 +315,39 @@ void ResetStart(Options& o) {
 	o = std::move(fresh);
 }
 
-enum class GameEnd : std::uint8_t { Quit, NewGame };
+// A new game's state from the command line (plan game-state-complete): `party` at `start` on --map.
+GameState NewGameState(const Session& s, Party party, const Camera& start) {
+	const Options& o = s.o;
+	const bool run = Scenario::running();
+	NewGameStart n{o.map, start, o.character, o.startMinute, o.startDate, o.weather};
+	n.camera.pitchDeg = o.pitchDeg;
+	n.fixed = run || !o.shotPath.empty(); // the fixed day's hour, a clear sky
+	n.seed = run ? 1U : SDL_GetTicksNS(); // the fight (plan monster-combat): a run's random stream the same every time
+	return newGameState(s.partyTables, std::move(party), n);
+}
 
-// One game from its loading screen to its end (the window closed, the main menu's Exit or New game, a shot taken, the
-// script over): `world` loaded, the party standing at `start`. `status`: the game's exit code.
-GameEnd PlayGame(const Session& s, GameState& game, std::unique_ptr<World> world, const Camera& start, int& status) {
+// How a game ended: the window closed, Exit, a shot taken or the script over (Quit); the main menu's New game; a saved
+// game loaded (Load, plan save-load: it is played next).
+enum class GameEnd : std::uint8_t { Quit, NewGame, Load };
+
+// One game from its loading screen to its end, played from `game` (a new one, NewGameState, or a loaded one): `world`
+// its map loaded, null to load it from game.mapDir. `status`: the game's exit code; `loaded`: the state to play next
+// (GameEnd::Load).
+GameEnd
+Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& status, std::unique_ptr<GameState>& loaded) {
 	GlWindow& window = s.window;
 	const Tables& tables = s.tables;
 	const PartyTables& partyTables = s.partyTables;
 	Options& o = s.o;
 	std::vector<std::string>& errors = s.errors;
-	game.mapDir = o.map;
-	game.selected = keepSelection(partyTables, game.party, 0);
-	if (o.character >= 0)
-		game.selected = selectMember(partyTables, game.party, game.selected, o.character);
+	if (!world) {
+		const LoadPhase phase("LoadWorld");
+		world = LoadWorld(tables, game.mapDir, errors, &game.maps);
+		if (!world) {
+			status = printErrors(errors);
+			return GameEnd::Quit;
+		}
+	}
 	Logger::info("party", partyDump(partyTables, game.party));
 
 	// The loading screen (plan loading-screen): up from the creation screen's end to the last step below. Steps: the
@@ -353,38 +373,24 @@ GameEnd PlayGame(const Session& s, GameState& game, std::unique_ptr<World> world
 			LoadMoveSounds(*sounds);
 	}
 	loading->step();
-	// The fight (plan monster-combat): a run's random stream is the same every time.
-	game.fight = FightState(Scenario::running() ? 1U : SDL_GetTicksNS());
 	auto fight = std::make_unique<Fight>(game.fight, o.sound);
 	auto villagers = std::make_unique<Villagers>(); // plan village-walkers
 	{
 		const LoadPhase phase("Fight::enter");
-		EnterFight(game, *fight, *villagers, *world, tables, errors);
+		EnterMap(game, *fight, *villagers, *world, tables, errors);
 	}
 	loading->step();
 	if (loading->quit() || !errors.empty()) {
 		status = errors.empty() ? 0 : printErrors(errors);
 		return GameEnd::Quit;
 	}
-	game.cam = start;
-	game.cam.pitchDeg = o.pitchDeg;
 	auto screensPhase = std::make_unique<LoadPhase>("HUD and screens");
 	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
 	auto restScreen = std::make_unique<RestScreen>(); // plan calendar: its fonts too
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
 	links->setPeople(&tables, &s.talk);
-	links->setParty(&game.party, &partyTables, &game.selected); // a teacher's lessons, the quests
+	links->setParty(&game.party, &partyTables, &game.selected, &game.talkRng); // a teacher's lessons, the quests
 	loading->step();
-	// The game's clock (plan time-of-day): a scenario run and a shot start at the fixed day's hour unless told.
-	game.time.setClock(o.startMinute.value_or(!o.shotPath.empty() || Scenario::running() ? FAIR_MINUTE : START_MINUTE));
-	if (o.startDate) // plan calendar: the script's date, the clock's hour kept
-		game.time.passDays(gameDayOf(*o.startDate) - 1);
-	// The sky (plan weather-sunlight): a run and a shot keep a clear one unless told.
-	game.sky = o.weather									? o.weather
-			   : !o.shotPath.empty() || Scenario::running() ? std::optional(SkyKind::Clear)
-															: std::nullopt;
-	for (Character& c : game.party.members) // the start's conditions set in now (plan magic-normal-spells)
-		c.conditionSince.fill(game.time.minutes);
 	auto exploration = std::make_unique<Exploration>(Exploration::Parts{
 		window,
 		tables,
@@ -427,7 +433,8 @@ GameEnd PlayGame(const Session& s, GameState& game, std::unique_ptr<World> world
 			break;
 		window.swap();
 	}
-	const GameEnd end = running || !exploration->newGame() ? GameEnd::Quit : GameEnd::NewGame;
+	loaded = exploration->takeLoaded();
+	const GameEnd end = loaded ? GameEnd::Load : running || !exploration->newGame() ? GameEnd::Quit : GameEnd::NewGame;
 	exploration.reset(); // the character screen's textures
 	scene = Scene{};
 	models.clear();
@@ -523,6 +530,7 @@ int main(int argc, char* argv[]) {
 	bool menus = o.menu || (!o.create && !o.quick && !o.playFlag);
 	enum class Step : std::uint8_t { Title, Create, Play };
 	Step step = menus ? Step::Title : o.create ? Step::Create : Step::Play;
+	bool fresh = true; // the game to play is a new one (NewGameState), not a loaded one
 	int status = 0;
 	for (bool running = true; running;)
 		switch (step) {
@@ -541,22 +549,36 @@ int main(int argc, char* argv[]) {
 			game = std::make_unique<GameState>();
 			game->party = std::move(*made);
 			FitOut(session, game->party);
+			fresh = true;
 			step = Step::Play;
 			break;
 		}
-		case Step::Play:
-			if (!world && !LoadStart(o, tables, errors, world, start)) {
-				status = printErrors(errors);
-				running = false;
-				break;
+		case Step::Play: {
+			if (fresh) { // a new game: --map and the party's start on it
+				if (!world && !LoadStart(o, tables, errors, world, start)) {
+					status = printErrors(errors);
+					running = false;
+					break;
+				}
+				*game = NewGameState(session, std::move(game->party), *start);
 			}
-			if (PlayGame(session, *game, std::move(world), *start, status) == GameEnd::NewGame) {
+			std::unique_ptr<GameState> loaded;
+			switch (Play(session, *game, std::exchange(world, nullptr), status, loaded)) {
+			case GameEnd::NewGame:
 				ResetStart(o); // the main menu's New game: the creation, then the first region's start
 				menus = true;
 				step = Step::Create;
-			} else
+				break;
+			case GameEnd::Load: // plan save-load: the saved game played on, its map loaded from its state
+				game = std::move(loaded);
+				fresh = false;
+				break;
+			case GameEnd::Quit:
 				running = false;
+				break;
+			}
 			break;
+		}
 		}
 	ui::releaseTextures();
 	window.close();

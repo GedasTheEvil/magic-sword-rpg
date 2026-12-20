@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -25,6 +26,10 @@ struct MoverState {
 	MoverPhase phase = MoverPhase::AtFrom;
 	float waited = 0.f; // at TO with `return`: the seconds so far
 };
+
+// A mover's stable key (plan game-state-complete): its sector and part ("gate:ceil"), one mover each (checkIndoor).
+[[nodiscard]] std::string moverKey(const IndoorMover& mover);
+using MoverStates = std::map<std::string, MoverState>; // by moverKey (MapState::movers)
 
 // Whether some member carries the item (its id), for the keys.
 using Carries = std::function<bool(std::string_view item)>;
@@ -63,6 +68,11 @@ class MapMovers {
 	Update update(Body& body, float seconds, const Carries& carries);
 
 	[[nodiscard]] const std::vector<MoverState>& states() const { return states_; }
+	// The movers where they stood when the party left the map (plan game-state-complete): each one in `saved` set so,
+	// its height kept between its ends; the others at FROM.
+	void restore(const MoverStates& saved);
+	// Where each mover stands, by moverKey: written into the map's state on leaving it.
+	[[nodiscard]] MoverStates store() const;
 
   private:
 	IndoorMap& map;

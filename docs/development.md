@@ -112,6 +112,25 @@ The rules of the game (party, combat, skills, items, maps) go in new GL-free lib
 without a window. The drawing of the world stays in the game, reading the sim's state (dungeon-crawl's `sim` and
 `graphics` split, plan sim-library there).
 
+## Saved data
+
+What a save game will hold (plan save-load) is the `GameState` (`src/rules/game_state.h`), all of the game's mutable
+state, nothing of it kept elsewhere (plan game-state-complete): a new thing that changes in play and must outlive a
+trip or a load goes there, not into a screen, a view or a static. Per map it holds a `MapState`
+(`src/world/map_state.h`, `GameState::maps` by map name): its kills, forage picks, explored grid and movers. The parts
+that play on a map (`FightState`, `ForageState`, `MapMovers`) read it on entering the map (`EnterMap`, `LoadWorld`)
+and write it back on leaving (`StoreMap`); they keep no memory of other maps.
+
+Saved data names things so that a content change keeps old saves loading (AGENTS.md, Save games):
+
+* enums by their names (`SKILL_NAMES`, `CONDITION_NAMES`, `RANK_NAMES`), never by their number: `Character::skills`
+  and `conditions` are indexed by the enum, and a value added mid-enum (a new skill) moves the ones after it;
+* table rows by their ids (`items/*.tsv`, `monsters.tsv`, `npcs.tsv`), never by their row's index;
+* things placed on a map by their stable key: a `monster` or `forage` line's `id KEY` when given, else its row id and
+  its ordinal among that row's lines (`rat:2`), and `#N` its number in the line's group (`rat:2#0`; `lineKey`,
+  `groupKey`, `src/world/map_lines.h`); a villager by its walker line (`walker:villager:2`); a mover by its sector
+  and part (`gate:ceil`, `moverKey`). Never by the place in a vector or the line number.
+
 ## GL core path
 
 The drawing moved from OpenGL 1.x fixed function to OpenGL 3.3 core, file by file

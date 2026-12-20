@@ -97,8 +97,8 @@ reagents. The mixing rules: to decide (MM's way: base potions from reagents, str
 as its reagent's plant (reagents.tsv's `plant`, a decor row `plant_<id>`, walked through). Within 2.5 m and 60
 degrees of the look (or 1 m, any way) the message line says "Chanterelles: Space to pick"; Space, F or a click on it
 picks it: the item goes to the selected character's grid, else the next one's with room ("Darius picks
-Chanterelle"; "No room for the Chanterelle", the plant stays). Picked, it is gone for the session, remembered per
-map; regrowth waits for time (open question 2). Pagirys: chanterelles and fly agaric in the forest, bilberries and lingonberries at the bog's edge,
+Chanterelle"; "No room for the Chanterelle", the plant stays). Picked, it is gone for the game, remembered per
+map (a save game will keep it); regrowth waits for time (open question 2). Pagirys: chanterelles and fly agaric in the forest, bilberries and lingonberries at the bog's edge,
 St John's wort and wormwood by the fields, linden blossom under the village's lindens.
 
 **Foraging is a knowledge**, not a skill (the user, 2026-12-15; plan
@@ -280,7 +280,7 @@ rooms blocks sight, walls stop the flyers too (they find their way as walkers do
 looted, MM6's way: it stays when the party leaves the map and comes back (the user, 2026-12-14); a click on it takes
 its gold and removes it (a `gold` dice column; items come with the loot plan). Its `xp` is
 split evenly among the characters able to act: unconscious, dead, stoned or paralysed ones get none. Killed monsters
-stay dead for the session; regions refill with time (time-of-day, open question 2). A character at 0 health or below
+stay dead for the game (their map's state; a save game will keep it); regions refill with time (time-of-day, open question 2). A character at 0 health or below
 is unconscious, at minus endurance or below dead; monsters still hit the unconscious, not the dead. The whole party
 down: fade out, all wake at the first village with 1 health each (the dead too), half the gold lost; healing and
 raising otherwise with their own plans.
@@ -507,7 +507,11 @@ ground under water), field, forest, moss (plan village-map: ploughed earth, the 
 one cell's centre to the next. `start X Z [yaw DEG]` is where `bin/game --map` puts the party without `--at` (yaw 0
 looks north, 90 west). `decor ID` is a row of `content/tables/decor.tsv` (its model in metres), `monster ID` a row of
 `monsters.tsv` (its model, texture and size); an unknown id is a load error with its line. A size over 256 cells, a
-surface index without its legend line and a placed thing outside the region are load errors.
+surface index without its legend line and a placed thing outside the region are load errors. A `monster` line (indoors
+too) or a `forage` line may end in `id KEY` (lower-case letters, digits, `_`; once per map and kind): the stable key a save
+names its kills and picks by (plan game-state-complete; development.md, Saved data). Without one the key is the row id
+and its ordinal among that row's lines (`rat:2`), so a line added before another of the same row moves the later
+ones' keys: give the lines an `id` once saves exist and lines get added.
 
 **Indoor maps.** Sectors, as Doom and Build: 2D polygons with a floor and a ceiling height (slopes allowed), walls
 between them. Sectors may overlap in plan view when their height ranges do not (a gallery over a hall, a bridge over a
@@ -551,7 +555,9 @@ use key at one of its faces (the walls of the sectors it joins, from their side;
 in it; `step`: the party stepping onto its floor; `switch`: only switches. `switch SECTOR wall EDGE moves SECTOR...`
 is used as a door on that wall and triggers the named movers (any trigger kind). `key ITEM`: some member must carry
 the item (grid or doll), else "Locked: it takes the ITEM"; the key is not used up. The party rides the floor it stands
-on; a surface that would squeeze it (a door closing on it, a lift lifting it into the ceiling) turns back.
+on; a surface that would squeeze it (a door closing on it, a lift lifting it into the ceiling) turns back. The movers
+keep where they stand when the party leaves the map: back on it, a door opened is still open, a lift where it was left
+(plan game-state-complete; one on its way moves on from there).
 
 **Links.** A door's target is a building screen (`screen <building-id>`: a still or animated picture with menu and text
 options; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) or an indoor map (`map <name>
