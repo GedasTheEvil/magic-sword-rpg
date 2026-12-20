@@ -12,6 +12,10 @@
 #   --tag NAME          an annotated tag NAME on the new commit (git tag -a NAME -m NAME), pushed with --push.
 #   --no-check          skip make check (only for a commit that touches no file make check reads; rarely right).
 #
+# New plans only (every PATH a docs/plan/ .md file that HEAD does not have): no make check, and with --push no
+# make tidy-push while every commit not yet on origin/main only adds such files (the user, 2026-12-20).
+# Named paths are committed alone (git commit --only): what another task staged meanwhile stays staged, out.
+#
 # Exits 0 when done, 1 when a check or git step failed (nothing pushed then), 2 on a usage error.
 # COMMIT_CHECK and COMMIT_PUSH_CHECK override "make check" and "make tidy-push" (tests).
 set -u
@@ -69,12 +73,41 @@ if [ "$push" = 1 ]; then
 	[ "$(git rev-parse --git-dir)" = "$(git rev-parse --git-common-dir)" ] || die "--push never from a worktree"
 fi
 
+# Every path a plan file HEAD lacks: a new plan, committed without checks.
+new_plans() {
+	[ $# -gt 0 ] || return 1
+	local p
+	for p in "$@"; do
+		[[ $p == docs/plan/*.md ]] || return 1
+		git cat-file -e "HEAD:$p" 2>/dev/null && return 1
+	done
+	return 0
+}
+# Every commit not yet on origin/main only adds plan files.
+only_new_plans_ahead() {
+	git rev-parse -q --verify origin/main >/dev/null || return 1
+	local line
+	while IFS= read -r line; do
+		[[ $line == A$'\t'docs/plan/*.md ]] || return 1
+	done < <(git diff --name-status origin/main HEAD)
+	return 0
+}
+plans_only=0
+if new_plans "$@"; then
+	plans_only=1 check=0
+	echo "commit.sh: new plans only: no check"
+fi
+
 if [ $# -gt 0 ]; then
 	git add -- "$@" || fail "git add failed"
 else
 	git add -u || fail "git add -u failed"
 fi
-git diff --cached --quiet && fail "nothing staged to commit"
+if [ $# -gt 0 ]; then
+	git diff --cached --quiet -- "$@" && fail "nothing staged to commit"
+else
+	git diff --cached --quiet && fail "nothing staged to commit"
+fi
 
 if [ "$check" = 1 ]; then
 	echo "commit.sh: ${COMMIT_CHECK:-make check}"
@@ -85,7 +118,11 @@ fi
 
 full=$message
 [ -z "$co_author" ] || full=$(printf '%s\n\nCo-Authored-By: %s' "$message" "$co_author")
-git commit -q -m "$full" || fail "git commit failed"
+if [ $# -gt 0 ]; then
+	git commit -q -m "$full" --only -- "$@" || fail "git commit failed"
+else
+	git commit -q -m "$full" || fail "git commit failed"
+fi
 echo "commit.sh: committed $(git log --oneline -1 | cut -c1-80)"
 
 if [ -n "$tag" ]; then
@@ -93,8 +130,12 @@ if [ -n "$tag" ]; then
 fi
 
 if [ "$push" = 1 ]; then
-	echo "commit.sh: ${COMMIT_PUSH_CHECK:-make tidy-push}"
-	bash -c "${COMMIT_PUSH_CHECK:-make tidy-push}" || fail "tidy-push failed: committed, not pushed"
+	if [ "$plans_only" = 1 ] && only_new_plans_ahead; then
+		echo "commit.sh: new plans only: no tidy-push"
+	else
+		echo "commit.sh: ${COMMIT_PUSH_CHECK:-make tidy-push}"
+		bash -c "${COMMIT_PUSH_CHECK:-make tidy-push}" || fail "tidy-push failed: committed, not pushed"
+	fi
 	refs=(main)
 	[ -z "$tag" ] || refs+=("$tag")
 	git push -q origin "${refs[@]}" || fail "git push failed: committed, not pushed"

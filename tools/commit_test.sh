@@ -75,6 +75,27 @@ run 2 --push 'worktree'
 [[ $out == *worktree* ]] || fail "worktree refusal: $out"
 cd "$repo" || exit 1
 
+# New plans only: no check and no tidy-push, even when both would fail; another task's staged file stays out.
+git worktree remove --force "$work/wt"
+git checkout -q main
+git push -q origin main
+mkdir -p docs/plan
+echo plan >docs/plan/idea.feature.draft.opus.md
+echo other >b.txt
+git add b.txt
+COMMIT_CHECK=false COMMIT_PUSH_CHECK=false run 0 --push 'plan' docs/plan/idea.feature.draft.opus.md
+[ "$(git -C "$work/origin.git" rev-parse main)" = "$(git rev-parse HEAD)" ] || fail "new plan not pushed: $out"
+git show --name-only --format= HEAD | grep -qx b.txt && fail "another task's staged file committed"
+git diff --cached --quiet -- b.txt && fail "another task's staged file unstaged"
+git reset -q b.txt
+rm b.txt
+
+# A plan HEAD has already: checked as any change.
+echo edit >docs/plan/idea.feature.draft.opus.md
+COMMIT_CHECK=false run 1 'plan edit' docs/plan/idea.feature.draft.opus.md
+git checkout -q -- docs/plan/idea.feature.draft.opus.md
+git reset -q
+
 # Usage errors.
 run 2
 run 2 --bogus msg

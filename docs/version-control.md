@@ -13,6 +13,9 @@ with the same input is skipped); fix what it finds first. Never from inside a wo
 commit (named paths, or every tracked change so a draft that arrived meanwhile stays out), the trailer line, and with
 `--push` `make tidy-push` then the push (refused off `main` or in a worktree; `--tag` for a release tag; `--no-check`
 skips `make check`, only for a commit that touches no file it reads).
+A commit that only creates new plans (every named path a `docs/plan/` file `HEAD` lacks) needs no check at all (the
+user, 2026-12-20): `commit.sh` skips `make check` itself, and `make tidy-push` too while every commit not yet pushed
+only adds plans. Named paths are committed alone (`git commit --only`): what another task staged stays out.
 
 ## Worktrees
 

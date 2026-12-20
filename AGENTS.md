@@ -90,8 +90,9 @@ ignore them, don't stop or change the current task because of them, and don't in
 
 ## Git
 In this project, commit your changes yourself when a task is done, without asking (`tools/commit.sh`: check, commit,
-trailer, `--push`; [version-control.md](docs/version-control.md)). Parallel tasks may run in a git
-worktree on a short-lived task branch, without asking. Branches, finishing a worktree task (rebase, merge, cleanup):
+trailer, `--push`; [version-control.md](docs/version-control.md)). A commit that only creates new plans needs no
+check and no tidy (`commit.sh` sees it and skips both). Parallel tasks may run in a git worktree on a short-lived task
+branch, without asking. Branches, finishing a worktree task (rebase, merge, cleanup):
 read [docs/version-control.md](docs/version-control.md) first.
 Opus and Fable models push `main` to `origin` without asking, from the main folder only: after a commit there, or after
 merging a worktree task into it, after `make tidy-push` passes. Never push from inside a worktree, never push task
