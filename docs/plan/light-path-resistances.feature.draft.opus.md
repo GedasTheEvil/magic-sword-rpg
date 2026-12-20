@@ -1,6 +1,6 @@
 # Flat resistances of the Light path
 
-Status: draft 2026-12-13, size S, needs [character-stats-page](solved/character-stats-page.feature.md) first.
+Status: draft 2026-12-13, size S, needs [character-stats-page](solved/character-stats-page.feature.md), [fight-damage-paths](fight-damage-paths.tooling.draft.opus.md) first.
 
 ## Idea
 

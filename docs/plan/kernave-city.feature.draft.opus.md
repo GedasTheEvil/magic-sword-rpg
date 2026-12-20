@@ -1,6 +1,6 @@
 # Kernavė, the duke's city: the second region, north of Pagirys
 
-Status: draft 2026-12-19, size L, needs nothing first.
+Status: draft 2026-12-19, size L, needs [map-common](map-common.tooling.draft.opus.md), [decor-tool](decor-tool.tooling.draft.opus.md) first.
 
 ## Idea
 

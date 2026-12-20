@@ -1,6 +1,6 @@
 # Reputation with the faction a region belongs to
 
-Status: draft 2026-12-17, size L, needs nothing first.
+Status: draft 2026-12-17, size L, needs [talk-options](talk-options.tooling.draft.opus.md) first.
 
 ## Idea
 

@@ -32,3 +32,9 @@ A skill bonus works like an item enchantment's and stacks with them.
 
 * A play script with a level-10 Champion promoted to Paladin: mana appears, the Skills page shows heavy armour +5.
 * The same promoted to Leitis: more health, spear, medium armour and shield +5.
+
+## Note (architecture review 2026-12-20)
+
+~36 direct `c.skill(...)` / `skills[...]` reads (character.cpp, character_screen.cpp, magic.cpp, shops.cpp,
+character_stats.cpp, two game views). Add `SkillLevel effectiveSkill(tables, c, s)` (base plus class bonus, later
+enchantments) and use it everywhere except the trainer checks (`canRaiseRank`, `raiseSkill`), which keep the base.

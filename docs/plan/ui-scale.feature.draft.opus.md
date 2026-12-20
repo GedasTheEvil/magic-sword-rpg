@@ -22,3 +22,9 @@ UI part sizes itself to the window's height (the HUD's square canvas 100 high, t
 ## Play-test
 
 * Options, UI scale 70%: the bar and the character's screen smaller, clicks still hit; 130%: larger. Restart: kept.
+
+## Note (architecture review 2026-12-20)
+
+The HUD's canvas height is a literal `100.f` in ~10 places (`screen.cpp`, `party_hud.cpp`, `ui_layout.cpp`,
+`scenario.cpp`): replace them with one `ui::hudCanvasH()` reading the scale first. Check that font raster sizes
+follow the canvas.
