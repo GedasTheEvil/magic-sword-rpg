@@ -572,7 +572,9 @@ keep where they stand when the party leaves the map: back on it, a door opened i
 options; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) or an indoor map (`map <name>
 entrance <id>`). Indoor maps have named entrances, and their exits lead back. A region names its neighbour on each edge
 and the travel days; walking off the edge asks to travel. Stables and boats are building-screen services (in the
-building data, not the map).
+building data, not the map). A stable's coach (the user, 2026-12-20, plan
+[kernave-city](plan/kernave-city.feature.draft.opus.md)) rides to another region's stable in fewer days than on foot,
+safe from the road, for gold.
 
 **Link details** (plan map-links). Maps name each other by their directory in `content/maps/`. Outdoors `door X Z
 screen ID [yaw DEG]` or `door X Z map NAME entrance ID [yaw DEG]`: the yaw is the way out, the party coming back out

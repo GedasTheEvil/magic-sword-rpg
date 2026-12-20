@@ -22,7 +22,13 @@ cross stand side by side.
   faith, seen), the gate where the river road enters from the south. Bigger than Laumkiemis: 20 to 30 houses.
 * Buildings (`buildings.tsv`, door screens): the duke's hall, a tavern and inn, a market (a general trader), a smith
   and armourer, a temple of the old gods (healing; the žynys who will teach rune lore, plan letters-runes), a church
-  (a priest), seven magic guilds (below), a stable (later horse travel).
+  (a priest), seven magic guilds (below), a stable (the coach, below).
+* The coach (the user, 2026-12-20): a stable in Kernavė and one in Laumkiemis (its `stable` decor by the south lane
+  gets a door) sell a ride to the other's stable: fewer days than on foot (1 day, not 2), safe on the road (when
+  road dangers come, the coach skips them), for gold (a default of 30 gold the party, tuned at the play-test). A
+  building screen with a tile per route ("Coach to Kernavė: 1 day, 30 gold"); the ride takes the gold, moves the
+  clock as edge travel does and puts the party at the other stable's door. Routes in the building data
+  (`buildings.tsv`, a `coach REGION DAYS GOLD [...]` column), so later towns add theirs.
 * The church and the temple (the user, 2026-12-20): a building screen with two services, the temple's the same (both
   faiths alike). Heal: the whole party's health and conditions back for gold (MM's temple; the price by building, a
   new `buildings.tsv` column; the first paid healing in the game). Donate: one donation at the building's fixed price
@@ -59,4 +65,4 @@ cross stand side by side.
 
 * Walk north from Laumkiemis on the river road to the edge: the travel prompt says Kernavė, 2 days; the clock moves.
 * Kernavė: the gate, the three districts (houses of three peoples, a German who speaks only Germanic), the hall on the hill; Daugirdas lets the party in with the letter; the duke takes it:
-  1000 experience each, the quest among the done ones in the log; travel back south to Pagirys.
+  1000 experience each, the quest among the done ones in the log; take the coach back to Laumkiemis (1 day, 30 gold).
