@@ -148,6 +148,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 	}
 	case Field::Xp:
 		return static_cast<float>(who.experience);
+	case Field::Level:
+		return static_cast<float>(who.level);
 	case Field::Alive:
 		return static_cast<float>(v.alive);
 	case Field::Corpses:
@@ -431,6 +433,9 @@ void foldSetup() {
 			break;
 		case Cmd::Points:
 			s.points.emplace_back(c.member, static_cast<int>(c.a));
+			break;
+		case Cmd::Xp:
+			s.xp.emplace_back(c.member, static_cast<int>(c.a));
 			break;
 		case Cmd::Character:
 			s.character = c.member;

@@ -35,6 +35,7 @@ struct Setup {
 	std::vector<std::array<std::string, 3>> skills; // skill N SKILL RANK, as written
 	std::vector<std::array<std::string, 2>> conditions; // condition N CONDITION, as written
 	std::vector<std::pair<int, int>> points; // points N AMOUNT: the member (0 to 3) and its skill points
+	std::vector<std::pair<int, int>> xp; // xp N AMOUNT: the member and its experience (plan training-hall)
 	std::optional<std::pair<int, int>> size;
 	std::optional<int> startMinute; // time HH:MM (plan time-of-day)
 	std::optional<std::array<int, 3>> startDate; // date DAY MONTH YEAR (plan calendar)

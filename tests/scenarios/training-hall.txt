@@ -1,0 +1,29 @@
+# Training hall (plan training-hall): Gedgaudas, the old warrior in the elder's house, trains the selected character's
+# next level for 50 gold a level, up to level 10; without the experience he refuses.
+map pagirys
+at 230 258
+face 0
+gold 500
+xp 1 1000
+wait 3
+use
+wait 2
+expect screen == building
+shot building
+click 31.4 31.25
+wait 1
+expect npc == gedgaudas
+shot gedgaudas
+# The first character has 1000 experience: level 2 for 50 gold and 5 skill points.
+click 72.7 68.5
+wait 1
+expect level 1 == 2
+expect gold == 450
+expect points 1 == 5
+shot trained
+# Level 3 needs 3000: refused, nothing changes.
+click 72.7 68.5
+wait 1
+expect level 1 == 2
+expect gold == 450
+shot refused

@@ -1,0 +1,15 @@
+# Gedgaudas, the old warrior: Laumkiemis's training hall, in the elder's house (plan training-hall).
+greeting
+Travellers who have seen a fight or two, I can tell by the way you stand. Show me what you have learned, and pay
+for the lesson, and I will teach you to use it.
+
+trains 10
+
+topic training Training
+Experience is not enough. A blow you have learned in a fight must be made yours, a hundred times in the yard,
+until the arm knows it without you. Past the tenth level I have nothing left to teach: for that, the halls of
+Kernavė.
+
+topic raiders The raiders
+When I was young, the Order's riders came along the river every few summers. We met them at the ford. They come
+no more; the duke's peace holds them back. I am not sure it will hold for ever.

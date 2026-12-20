@@ -35,6 +35,12 @@ ROSTER = {
         face=dict(skin="#d4a07c", eye="#5a6a7a", hair="#bdb8ae", hair_style="short", beard="long", brow=1.3,
                   cloth=LINEN, trim=RED_TRIM, bg="#5a5a4c", female=False),
         height=1.74, walker=False),
+    "gedgaudas": dict(  # the old warrior, the elder's brother, about 60: grey-brown hair, a short grey beard, strong
+        macros=dict(gender=1.0, age=0.78, muscle=0.75, weight=0.55,
+                    targets={"head/head-square": 0.5, "chin/chin-width-incr": 0.4}),
+        face=dict(skin="#cc9672", eye="#5a6a7a", hair="#8a8070", hair_style="short", beard="full", brow=1.4,
+                  cloth=LINEN, trim=RED_TRIM, bg="#5a4a3c", female=False),
+        height=1.8, walker=False),
     "zieda": dict(  # the herb woman, about 65: grey hair under a green-grey headscarf
         macros=dict(gender=0.0, age=0.81, muscle=0.38, weight=0.5, cupsize=0.5, firmness=0.25,
                     targets={"head/head-oval": 0.4}),

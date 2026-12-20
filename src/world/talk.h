@@ -19,6 +19,8 @@
 //   topic ID TITLE...      a topic: its tile's title, then its text
 //   teaches ID             alone on its line, no text: they teach knowledge ID for gold (plan knowledge; its row in
 //                          knowledge.tsv, checked by checkTeachers in src/rules/knowledge.h)
+//   trains MAX             alone on its line: a training hall's master, who trains a character's next level for
+//                          gold up to level MAX (plan training-hall; src/rules/training.h)
 //   needs GATE...          right under a greeting or a topic line, before its text (plan talk-options): it shows
 //                          only while every gate holds; `quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a
 //                          member carries it). Evaluated and checked in src/rules/talk_options.h.
@@ -59,6 +61,7 @@ struct Talk {
 	std::vector<std::string> lines; // the pool
 	std::vector<Topic> topics;
 	std::vector<Teaching> teaches; // plan knowledge
+	int trains = 0; // plan training-hall: the highest level they train, 0 none
 
 	// The greeting without gates; from the pool the one `pick` chooses (any number, taken modulo).
 	[[nodiscard]] std::string greet(unsigned pick) const;
@@ -66,8 +69,8 @@ struct Talk {
 };
 
 // One file's text; its errors (a block without text, a topic again or without a title, text before any keyword, no
-// greeting and no line, a `teaches` without an id or again, a `needs` not right under a greeting or a topic or with a
-// bad gate) into `errors`.
+// greeting and no line, a `teaches` without an id or again, a `trains` without a level or again, a `needs` not right
+// under a greeting or a topic or with a bad gate) into `errors`.
 Talk parseTalk(std::string_view text, MapErrors& errors);
 
 // The talk of every person in the tables, by talk id, from `dir` (TALK_DIR): a missing file is an error on the

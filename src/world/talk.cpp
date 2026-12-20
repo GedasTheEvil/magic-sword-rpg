@@ -2,6 +2,7 @@
 #include "../core/paths.h"
 
 #include <algorithm>
+#include <charconv>
 #include <cstdint>
 #include <fstream>
 #include <optional>
@@ -74,6 +75,10 @@ class Reader {
 			teaches(number, trimmed(s.substr(word.size())));
 			return;
 		}
+		if (word == "trains") {
+			trains(number, trimmed(s.substr(word.size())));
+			return;
+		}
 		if (word == "needs") {
 			needs(number, trimmed(s.substr(word.size())));
 			return;
@@ -121,6 +126,23 @@ class Reader {
 			else
 				errors.add(number, "needs '" + std::string(word) + "': quest:ID, quest:ID:done or item:ID");
 		}
+	}
+
+	// A training hall's master (plan training-hall): a line of its own, as `teaches`.
+	void trains(int number, std::string_view max) {
+		close();
+		block = {};
+		int level = 0;
+		const auto [end, ec] = std::from_chars(max.data(), max.data() + max.size(), level);
+		if (ec != std::errc{} || end != max.data() + max.size() || level < 2) {
+			errors.add(number, "'trains MAX': the highest level they train, 2 or more");
+			return;
+		}
+		if (talk.trains > 0) {
+			errors.add(number, "'trains' again");
+			return;
+		}
+		talk.trains = level;
 	}
 
 	// A line of its own: the block before it ends, no text comes under it.

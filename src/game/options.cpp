@@ -230,5 +230,7 @@ bool ApplyScript(Options& o) {
 			return false;
 	for (const auto& [member, points] : s.points)
 		o.points.push_back({member, points});
+	for (const auto& [member, xp] : s.xp)
+		o.xp.push_back({member, xp});
 	return true;
 }

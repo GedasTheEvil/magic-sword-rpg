@@ -39,19 +39,20 @@ enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
 
 // What they say when picked: Foreign, notUnderstood's line; Barred, "Members only."; else the first gated greeting
 // that holds, or the plain one (the pool's line `pick` chooses), "..." without a talk file, and under it a teacher's
-// offers (learnOffer, a line each).
+// offers (learnOffer, a line each) and a master's (trainOffer).
 [[nodiscard]] std::string
 talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick);
 
 // A tile under the greeting; `id` the topic's, the quest's or the knowledge's (empty for the others).
 struct TalkOption {
-	enum class Kind : std::uint8_t { Topic, Quest, Learn, Trade, Food, Leave };
+	enum class Kind : std::uint8_t { Topic, Quest, Learn, Train, Trade, Food, Leave };
 	Kind kind = Kind::Leave;
 	std::string id;
 	std::string title;
 	bool operator==(const TalkOption&) const = default;
 };
-// The tiles, in order: the topics whose gates hold, the quests they give, the Learn tiles (all three only Open), Trade
+// The tiles, in order: the topics whose gates hold, the quests they give, the Learn tiles, a training hall master's
+// Train tile (plan training-hall; all four only Open), Trade
 // (a shop that sells, buys or identifies), Buy food (a shop with a meal price), Leave last. Barred, or no talk file:
 // Leave alone.
 [[nodiscard]] std::vector<TalkOption> talkOptions(const Talker& talker, const Party& party, const PartyTables& tables);
@@ -65,7 +66,8 @@ struct TalkAct {
 	std::string message;
 };
 // Takes it: a topic says its text, a quest goes a step on (talkQuest, quests.h; `cells` the reward item's cells,
-// `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h), Buy food buys a meal each.
+// `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h), a Train tile has `selected`
+// train a level (trainLevel, training.h), Buy food buys a meal each.
 TalkAct
 act(const TalkOption& option,
 	const Talker& talker,

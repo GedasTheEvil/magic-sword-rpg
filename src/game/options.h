@@ -39,6 +39,7 @@ struct Options {
 		int member = 0, value = 0;
 	};
 	std::vector<MemberValue> hurts, conditions, points; // --hurt (health), --condition (a Condition), --points
+	std::vector<MemberValue> xp; // a scenario's `xp N AMOUNT`: the member's experience (plan training-hall)
 	bool use = false;
 	std::vector<std::string> without; // --without: items taken from the party at the start
 	int shotFrames = 3;

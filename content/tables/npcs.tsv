@@ -10,6 +10,7 @@
 # member knows one, else they say only "You don't understand Baltic." and trade costs 30 % more.
 id	name	role	info	portrait	building	talk	model	texture	size	facing	speed	speaks
 vaidotas	Vaidotas	the elder	Vaidotas, the elder of Laumkiemis. He has seen seventy winters and settles the village's quarrels.		elder
+gedgaudas	Gedgaudas	the old warrior	Gedgaudas, the elder's brother. He fought the Order's raiders in his youth; now he trains the village's young men in the elder's yard.		elder
 eitvilas	Eitvilas	a hunter	Eitvilas, a hunter. He knows the forest east of the river better than anyone.		tavern
 rimgaile	Rimgailė	the tavern keeper	Rimgailė keeps the karčema. Whatever is said in the village, she hears it first.		tavern
 tautvydas	Tautvydas	the smith	Tautvydas, the smith. Bog iron from the raistas becomes his axes and ploughshares.		smith

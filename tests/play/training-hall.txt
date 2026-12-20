@@ -1,0 +1,9 @@
+# Play-test start (plan training-hall): at the elder's door in Laumkiemis with gold. Darius has experience for two
+# levels, Rūta for one, Bruno for none, Eglė for nine (level 10, Gedgaudas's cap).
+map pagirys
+at 230 258
+face 0
+gold 3000
+xp 1 3000
+xp 2 1000
+xp 4 45000

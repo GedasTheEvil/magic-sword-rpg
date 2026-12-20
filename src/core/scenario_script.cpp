@@ -26,6 +26,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Spell, "spell", "N SPELL", true, false},
 	CommandDef{Cmd::Quick, "quick", "N SPELL", true, false},
 	CommandDef{Cmd::Points, "points", "N AMOUNT", true, false},
+	CommandDef{Cmd::Xp, "xp", "N AMOUNT", true, false},
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
 	CommandDef{Cmd::Know, "know", "ID", true, false},
 	CommandDef{Cmd::Forget, "forget", "ID", true, false},
@@ -84,6 +85,7 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Points, "points", true, false, "character N's skill points"},
 	FieldDef{Field::Skills, "skills", true, false, "the sum of character N's skill levels"},
 	FieldDef{Field::Xp, "xp", true, false, "character N's experience"},
+	FieldDef{Field::Level, "level", true, false, "character N's level (plan training-hall)"},
 	FieldDef{Field::Alive, "alive", false, false, "the living monsters on the map (plan monster-combat)"},
 	FieldDef{Field::Corpses, "corpses", false, false, "the corpses on the map not yet looted"},
 	FieldDef{Field::Hostile, "hostile", false, false, "the monsters chasing or biting the party"},
@@ -271,6 +273,7 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::Spell:
 	case Cmd::Quick:
 	case Cmd::Points:
+	case Cmd::Xp:
 	case Cmd::Award:
 	case Cmd::Character: {
 		const size_t want = c.cmd == Cmd::Skill ? 3 : c.cmd == Cmd::Character ? 1 : 2;
@@ -278,11 +281,11 @@ std::string parseSetupArgs(Command& c) {
 		if (w.size() != want || !m)
 			return "a character's number (1 to 4) first";
 		c.member = *m;
-		if (c.cmd == Cmd::Points) {
-			const std::optional<int> points = whole<int>(w[1]);
-			if (!points || *points < 0)
-				return "N AMOUNT: skill points, 0 or more";
-			c.a = static_cast<float>(*points);
+		if (c.cmd == Cmd::Points || c.cmd == Cmd::Xp) {
+			const std::optional<int> amount = whole<int>(w[1]);
+			if (!amount || *amount < 0)
+				return c.cmd == Cmd::Xp ? "N AMOUNT: experience, 0 or more" : "N AMOUNT: skill points, 0 or more";
+			c.a = static_cast<float>(*amount); // exact below 2^24
 		}
 		return {};
 	}

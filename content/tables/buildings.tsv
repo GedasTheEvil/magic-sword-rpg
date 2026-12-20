@@ -2,7 +2,7 @@
 # name: the screen's title; text: what shows before a person is picked (with nobody inside, all it shows). The people
 # inside: npcs.tsv's `building`.
 id	name	text
-elder	The elder's house	A long log house; smoke rises from the hearth in the middle of the floor. The elder of Laumkiemis sits on a bench by the fire.
+elder	The elder's house	A long log house; smoke rises from the hearth in the middle of the floor. The elder of Laumkiemis sits on a bench by the fire. His brother Gedgaudas trains the village's young men in the yard.
 tavern	The tavern	The karčema: low beams, a long table, a barrel of beer by the wall. A hunter warms his hands at the fire.
 smith	The smithy	Coals glow in the forge; hammers and tongs hang on the wall. The smith looks up from the anvil.
 house_1	Butvilė's house	A loom stands by the window, a half-woven band of red and white on it.

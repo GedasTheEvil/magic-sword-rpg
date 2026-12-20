@@ -275,6 +275,8 @@ void FitOut(const Session& s, Party& party) {
 		party.members[static_cast<size_t>(c.member)].conditions.set(static_cast<size_t>(c.value));
 	for (const Options::MemberValue& p : o.points)
 		party.members[static_cast<size_t>(p.member)].skillPoints = p.value;
+	for (const Options::MemberValue& x : o.xp)
+		party.members[static_cast<size_t>(x.member)].experience = x.value;
 }
 
 // The start map (--map, default the first region) and where the party stands on it (--at, --entrance, --yaw); false

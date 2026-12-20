@@ -120,6 +120,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `spell N SPELL` | Setup. Character N knows SPELL (`spells.tsv`'s id; plan magic-normal-spells; `spell 4 fire_bolt`), whatever its skills. |
 | `quick N SPELL` | Setup. As `spell`, and SPELL is character N's quick spell: `key Z` casts it (`quick 4 fire_bolt`). |
 | `points N AMOUNT` | Setup. As `--points`: character N has AMOUNT skill points to spend on the Skills page (`points 1 10`). |
+| `xp N AMOUNT` | Setup. Character N has AMOUNT experience (plan training-hall; `xp 1 3000`: enough for level 3). |
 | `award N ID` | Setup. Grants award ID (`awards.tsv`) to character N, a knowledge too (plan awards-page; `award 1 quest_bat_cave`). |
 | `know ID` | Setup. Every member knows ID (`knowledge.tsv`; plan knowledge; `know cartography`); one member: `award N ID`. |
 | `forget ID` | Setup. No member knows ID (`knowledge.tsv`; plan foraging-knowledge; `forget foraging`: a party without a herbalist's). |
@@ -180,6 +181,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `points` | character N's skill points |
 | `skills` | the sum of character N's skill levels (a raise on the Skills page adds 1) |
 | `xp` | character N's experience |
+| `level` | character N's level (plan training-hall) |
 | `alive` | the living monsters on the map (plan monster-combat) |
 | `corpses` | the corpses on the map not yet looted |
 | `hostile` | the monsters chasing or biting the party |

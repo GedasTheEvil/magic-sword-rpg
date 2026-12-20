@@ -2,6 +2,7 @@
 
 #include "knowledge.h"
 #include "quests.h"
+#include "training.h"
 #include "../core/paths.h"
 #include <algorithm>
 #include <format>
@@ -45,6 +46,8 @@ std::string talkGreeting(const Talker& talker, const Party& party, const PartyTa
 	std::string said = gated != talk->gated.end() ? gated->text : talk->greet(pick);
 	for (const Teaching& t : talk->teaches)
 		said += "\n" + learnOffer(tables, t.id);
+	if (talk->trains > 0)
+		said += "\n" + trainOffer(talk->trains);
 	return said;
 }
 
@@ -68,6 +71,8 @@ std::vector<TalkOption> talkOptions(const Talker& talker, const Party& party, co
 				options.push_back({Kind::Quest, q->id, q->title});
 			for (const Teaching& t : talker.talk->teaches)
 				options.push_back({Kind::Learn, t.id, learnTitle(tables, t.id)});
+			if (talker.talk->trains > 0)
+				options.push_back({Kind::Train, {}, TRAIN_TITLE});
 		}
 		if (talker.shop != nullptr && hasShopPage(*talker.shop))
 			options.push_back({Kind::Trade, {}, "Trade"});
@@ -102,6 +107,11 @@ act(const TalkOption& option,
 	case TalkOption::Kind::Learn: { // plan knowledge-per-person: the selected one learns
 		const LearnCheck check = learn(partyTables, party, selected, option.id);
 		return {Then::Stay, {}, learnText(partyTables, party, selected, option.id, check)};
+	}
+	case TalkOption::Kind::Train: { // plan training-hall: the selected one trains
+		const int max = talker.talk != nullptr ? talker.talk->trains : 0;
+		const TrainCheck check = trainLevel(tables, partyTables, party, selected, max);
+		return {Then::Stay, {}, trainText(party, selected, check)};
 	}
 	case TalkOption::Kind::Trade:
 		return {Then::Trade, {}, {}};
