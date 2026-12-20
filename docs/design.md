@@ -752,7 +752,11 @@ vampire), scorpion (giant, queen), camel spider (mother, tiny), cobra (giant, Ap
 scarab (giant, Khepri), worm (Rerek), mummy, mummy priest, Anubis (boss), baboon, Babi, egg cluster, plant, lotus,
 mimic (cursed), mimic jar, ushabti. Their Egyptian names belong to that game: each gets a name of this world when it
 enters the monster table, and the boss textures become the stronger tiers (MM's three tiers per monster family fit
-the base, giant and boss textures).
+the base, giant and boss textures). Kept (the user, 2026-12-20): the desert animals (cobra, scorpion, camel spider and
+egg cluster, baboon, sand worm) as wildlife of the devil worshippers' south-east land
+([game-lore.md](game-lore.md#the-south-east-land)), the lotus, the chest mimics; the gods, the tomb dead and the
+rest (Anubis, ushabti, mummies, crocodile, hippo, scarab, mimic jar) go (plan
+[dungeon-crawl-cleanup](plan/dungeon-crawl-cleanup.tooling.draft.opus.md)).
 
 **Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, goats, dogs
 and hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; models `farm_animals.py`,

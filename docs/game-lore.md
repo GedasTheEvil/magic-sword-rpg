@@ -72,8 +72,10 @@ force whose traces lie under the myths. To decide with the story.
 | the dead, ghosts | Baltic, Christian | from the graves and the bogs |
 | knights, monks | Christian orders | people, not monsters: foes, allies, traders |
 
-The dungeon-crawl monsters beyond rats and bats (scorpions, cobras, mummies, ...) get new names and roles of this
-world if they are used at all.
+The dungeon-crawl desert animals (cobras, scorpions, camel spiders, baboons, the sand worm) live in
+[the south-east land](#the-south-east-land), under new names of our own; its gods, tomb dead and tomb furniture
+(Anubis, mummies, ushabti, canopic jars) are not in this world (the user, 2026-12-20; plan
+[dungeon-crawl-cleanup](plan/dungeon-crawl-cleanup.tooling.draft.opus.md)).
 
 ## The invitation
 
@@ -154,8 +156,8 @@ The user, 2026-12-17 (confirmed in outline; names and details to come). Roughly 
 time, our own names. Pagirys and the duke's city lie in the free Baltic lands in the middle. The Order holds lands
 that were Baltic before, on two sides: west and south-west by the sea, and north. Their villagers are conquered Balts
 who still speak Baltic; the knights, monks and townsfolk speak Germanic. East and south-east lie Slavic lands. Far to
-the south-east, beyond them, is the devil worshippers' own land, which the party can reach at any time (deadly early,
-MM's way).
+the south-east, beyond them, is the devil worshippers' own land ([The south-east land](#the-south-east-land)), which
+the party reaches only later in the game, not at the beginning (the user, 2026-12-20).
 
 Travel between areas takes days, MM's way: the game builds only the notable places (a city, a town, a village, a hill
 fort, a dungeon) and skips the land between them.
@@ -196,6 +198,14 @@ The user, 2026-12-17 (confirmed, not a proposal).
   theirs is only marked "in the language of the devil worshippers".
 * **In the story:** nothing of them at the beginning (the first region does not mention them, the user 2026-12-17);
   the party meets them later, fights them in the midgame, and the devils themselves are the late game's focus.
+
+## The south-east land
+
+The user, 2026-12-20 (confirmed). The devil worshippers' homeland lies far to the south-east, beyond the Slavic lands,
+somewhere like the Middle East of the real world: deserts and steppes, rivers and oases. Cobras, scorpions, camel
+spiders, baboons and sand worms are its natural animals, not monsters of the Baltic lands. The party travels there
+later in the game, not at the beginning. Its people and culture are our own, not ancient Egypt under new names: no
+pharaohs, pyramids, mummies or animal-headed gods.
 
 ## Reagents
 

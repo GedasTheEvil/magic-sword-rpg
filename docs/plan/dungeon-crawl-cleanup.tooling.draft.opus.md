@@ -1,0 +1,58 @@
+# Drop the Egyptian dungeon-crawl leftovers, keep the desert animals for the south-east land
+
+Status: draft 2026-12-20, size M, needs nothing first.
+
+## Problem
+
+The engine and its media came from dungeon-crawl, an Egyptian tomb game. Its gods, tomb furniture, Egyptian weapons
+and the 20th-century expedition people do not belong in a 13th-century Baltic world. The desert animals do: they live
+in the devil worshippers' land far to the south-east ([game-lore.md](../game-lore.md#the-south-east-land)), which the
+party reaches later in the game. No shipped map uses any of this (only `content/maps/test/test-region` places a
+scorpion, a crocodile, a mummy and a clay figure).
+
+## Decisions (the user, 2026-12-20)
+
+Keep (as animals of the south-east land, new names of our own, no Egyptian ones):
+
+* cobra (cobra, giant, Apep's texture as the third tier): an ordinary desert snake, it keeps its spit and blinding;
+* scorpion (scorpion, giant, queen);
+* camel spider (tiny, camel spider, mother) and the egg cluster as its nest;
+* baboon (baboon, Babi's model as the third tier);
+* sand worm (worm, Rerek's texture as the third tier);
+* blue lotus / water lily;
+* rat, bat, thorn bush, ooze, the chest mimics (unchanged).
+
+Remove (model, clips, textures, sounds, table rows, map lines):
+
+* Anubis / jackal statue (both textures) and its ranged attack code (plan anubis-ranged-attack);
+* ushabti / clay figure;
+* mummy and mummy priest (the only `undead: yes` rows; Turn Undead then has no target in the tables until the dead
+  and ghosts of [Creatures](../game-lore.md#creatures) come; its unit tests set `undead` by hand and stay);
+* crocodile and Sobek; hippo and Seth;
+* scarab, giant scarab, Khepri, and the dung ball item model;
+* mimic jar;
+* all of `media/models/characters/expedition` (archeologist, guard, hunter, guide, lector), their textures and sounds;
+* weapon models khopesh, was sceptre, duckbill axe, epsilon axe, throwing stick, stinger;
+* potion models ankh, canopic, cobra (and glass), lotus (and glass), hes, pilgrim (bottle, flask, empty bottle stay);
+* container models canopic and coffin.
+
+## Plan
+
+* Delete the files above with `git rm` (models, `media/textures/...`, `media/sounds/...`); grep every id first
+  (`content/`, `src/`, `tests/`, `tools/`, `docs/`) and drop each reference: `monsters.tsv` rows, `test-region`'s
+  monster lines (place a kept monster instead where a test needs one), `textures.tsv`, `decor.tsv`, sound tables.
+* Code only the removed monsters need goes: the clip sets `Roller`, `Entombed`, `EntombedRanged`
+  (`src/world/tables.h`, `tables.cpp`, `model_info.h`) and their rules (RollRules, the entombed rise, Anubis's ranged
+  release) with their unit tests and solved scenarios. Kept: sand burrower (worm), coiled with spit (cobra), floating
+  (lotus), thrower (baboon), climbers.
+* `tests/unit/md3_mesh_test.cpp` loads `ushabti.md3`: switch it to a kept MD3.
+* Kept monsters: new names in `monsters.tsv` (no Egyptian or god names), the third-tier rows from the boss textures
+  where a family has one; comments in code that name Apep, Rerek, Babi, Khepri, Sobek renamed to the kept names.
+* Docs: design.md [Monsters](../design.md#monsters) and the Characters line, game-lore.md Creatures, modeling.md,
+  remodeling.md, development.md: drop the removed ones, no Egyptian names left. glossary.md rows of removed things go.
+* `tools/media_check.py` and `make check` clean; `bin/mapcheck` clean on every map.
+
+## Done when
+
+`git grep -iE 'anubis|ushabti|mummy|khopesh|canopic|ankh|scarab|sobek|khepri|apep|rerek|babi\b|hippo|crocodile|archeolog'`
+finds only solved and won't-do plans and the release notes.
