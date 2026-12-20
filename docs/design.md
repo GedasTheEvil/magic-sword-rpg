@@ -135,8 +135,10 @@ later regions need nothing more: a harder one is placed harder to reach, not gat
 Decided in a grill (2026-12-11; plan party-stats). The numbers (bases, gains, thresholds, costs) are table data
 (`content/tables/`), balanced there, not here.
 
-**Four characters, fixed** (MM6's way): made at the start, the party for the whole game, no hiring or dismissing (NPC
-followers maybe later, as helpers). All human: no races. A character: name, portrait, class and its promotion tier,
+**Four characters, fixed** (MM6's way): made at the start, the party for the whole game, no hiring or dismissing them. Hired
+help beside them, MM's way (the user, 2026-12-20; plan [hirelings](plan/hirelings.feature.draft.opus.md)): two
+hireling slots, a one-time fee and a share of the gold found, a bonus by profession (a skill, a spell, food, travel);
+quest followers (craftsmen walked to a site) without limit, bonus or share. All human: no races. A character: name, portrait, class and its promotion tier,
 sex (the portrait's, read-only: picks the voice and how a class or title reads; no effect on the numbers). A portrait
 step on the creation screen draws a random name of that sex from `names.tsv`, none another member has (the player may
 type over it). Names are not unique (the user, 2026-12-15): a
@@ -152,8 +154,12 @@ Herbalist (Baltic, druid-like, alchemy and foraging; Body, Earth, a little Water
 Žiniuonis (f. Žiniuonė). Two promotions each: the second tier by a quest (the Fighter's "Proof of bravery": clear the bog cave, plan
 [bog-cave](plan/bog-cave.feature.draft.opus.md); the Herbalist's "Spirit of Alchemy": a reagent of each of the 5 colours, normal and
 expert potions and 2 master ones, bought or found; none given in Laumkiemis: the givers live in the three
-regions of the duke's errand; the user, 2026-12-20), the third follows the party's path, its
-Christian name the Order's word, its Pagan name a Baltic one. To come ([tier3-perks](plan/tier3-perks.feature.draft.opus.md)):
+regions of the duke's errand, but the Missionary's, later on purpose: the fort's church, built bare with a stonemason
+from the Order and a hired carpenter, plan [fort-church](plan/fort-church.feature.draft.opus.md); a party without the
+class gets "Honorary <class>"; the user, 2026-12-20), the third follows the party's path, its
+Christian name the Order's word, its Pagan name a Baltic one. The Missionary's third: the
+fort's church dressed by the path, crosses and a priest or Baltic signs, an eternal fire and a Krivis (plan
+[fort-temple](plan/fort-temple.feature.draft.opus.md)). To come ([tier3-perks](plan/tier3-perks.feature.draft.opus.md)):
 the Paladin gains mana, self schools and holy to expert, the Leitis health and skill bonuses. A character's homeland
 shows on its Stats page; a portrait step draws a name of its sex and homeland.
 

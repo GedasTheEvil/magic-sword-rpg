@@ -18,8 +18,13 @@ This plan builds the promotion and the five second-tier quests.
 * Where (the user, 2026-12-20): none in Laumkiemis; the givers live in the three regions the duke's errand sends the
   party to (plan [dukes-errand](dukes-errand.feature.draft.opus.md)). Agent's default by homeland, to confirm:
   Medvėgalis (the pagans, plan pagan-town): Sorcerer and Herbalist; Ritterburg (the Order, plan order-town):
-  Missionary and Fighter; Belozersk (the Slavs, plan slavic-town): Hunter. The task itself may lead elsewhere
-  (the Fighter's to the bog cave in Pagirys).
+  Fighter; Belozersk (the Slavs, plan slavic-town): Hunter. The task itself may lead elsewhere (the Fighter's to the
+  bog cave in Pagirys).
+* The Missionary's is the exception, later on purpose (the user, 2026-12-20): the fort's church, plan
+  [fort-church](fort-church.feature.draft.opus.md) (on hold until the fort arc). This plan builds the four others.
+* **Honorary promotion** (the user, 2026-12-20, MM7's way): every promotion quest is open to every party; a party
+  with no member of the class gets the award "Honorary <the promoted class's name>" (`awards.tsv`, a row per
+  promotion).
 * The third tier by the path: plan [path-choice](path-choice.feature.draft.opus.md).
 * Save: the class row is saved; the award too. No new tag expected.
 * Unit tests: the promotion of the right members only, the counted-back health and mana, the award.

@@ -139,6 +139,13 @@ Laumkiemis' oak altar), the commander gets amber, the prince a falcon or a sable
 Kernavė's river: Šventupė; the duke's steward: Daugirdas. The fort, its monsters and the nykštukai come later (the user,
 2026-12-19).
 
+**The fort's church** (the user, 2026-12-20; plans [fort-church](plan/fort-church.feature.draft.opus.md),
+[fort-temple](plan/fort-temple.feature.draft.opus.md)): while the fort is rebuilt, the Order's prior in Ritterburg
+offers to ordain the party's Missionary if it builds a house of God in the fort's village. The Order sends a
+stonemason and the stone; the party hires a carpenter (a worker from a town's street, or the Baltic town's master
+carpenter, dear). The church stands bare until the path is chosen. On the Christian path a priest comes and crosses
+go up. On the Pagan path a Krivis takes it: Baltic signs, an eternal fire, sacred plants round it.
+
 Open: what the restored fort gives in play beyond taxes (a home base: rest, storage?).
 
 ## The world
@@ -160,6 +167,11 @@ Christian missionary in the party who follows the Pagan path turns from his fait
 gods' people see a party gone to the Order the same way. After the choice, in the other side's lands, villagers are not
 hostile but guards are. This is not the bitter enmity both sides feel for the devil worshippers: it is betrayal (plan
 [path-hostility](plan/path-hostility.feature.draft.opus.md)).
+
+The Order's betrayal is also a lost investment (the user, 2026-12-20): it promoted the party's Missionary and paid
+for the fort's church, hoping for a church of its own in the pagan lands. A party that then turns Pagan gives that
+church to a Krivis, and the Cleric it ordained becomes a Vaidila: the Order trusted the party, and the party chose
+someone else.
 
 ## Classes and homelands
 

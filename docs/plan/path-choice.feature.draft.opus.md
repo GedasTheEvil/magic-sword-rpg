@@ -18,7 +18,7 @@ which the user drafts over time.
   [rank-trainers](rank-trainers.feature.draft.opus.md) reads it); grandmaster of elemental schools Pagan only, self
   schools Christian only; Light or Dark after the third promotion by the path.
 * Third promotion: a quest reward `promote` reads the path for the tier-3 row (Paladin or Leitis, ...). Its givers
-  come with the story; the mechanism here (plan [promotion-quests](promotion-quests.feature.draft.opus.md) builds the
+  come with the story (the Missionary's: plan [fort-temple](fort-temple.feature.draft.opus.md)); the mechanism here (plan [promotion-quests](promotion-quests.feature.draft.opus.md) builds the
   `promote` reward).
 * The Awards page shows the path.
 * Unit tests: set once, refused twice; each gate; the tier-3 row by path.
