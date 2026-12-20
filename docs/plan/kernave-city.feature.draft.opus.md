@@ -22,8 +22,15 @@ cross stand side by side.
   faith, seen), the gate where the river road enters from the south. Bigger than Laumkiemis: 20 to 30 houses.
 * Buildings (`buildings.tsv`, door screens): the duke's hall, a tavern and inn, a market (a general trader), a smith
   and armourer, a temple of the old gods (healing; the žynys who will teach rune lore, plan letters-runes), a church
-  (a priest; letters later), the guild houses of the elements Kernavė holds (the implementer picks one or two not in
-  Laumkiemis: water, earth), a stable (later horse travel).
+  (a priest; letters later), seven magic guilds (below), a stable (later horse travel).
+* Magic guilds (the user, 2026-12-20), each its own house, keeper, `shops.tsv` row and membership seller (a villager,
+  not a walker; design.md Magic guilds), with its highest rank: Fire expert, Air expert, Water expert, Earth normal,
+  Body expert, Spirit normal, Mind normal. The rank: a new `shops.tsv` column `rank` (empty: normal), the highest
+  rank the guild sells spells of and, once rank trainers come, teaches. Until plan magic-expert only normal spells
+  exist: every guild sells its school's normal ones now; the expert stock comes with magic-expert.
+* Kernavė serves both faiths (the user, 2026-12-20): its guilds sell rune stones and books of their school. New Baltic
+  rune stones for the normal spirit, mind and body spells (`items/runes.tsv`; body has only First Aid's now), one
+  look per school and rank (design.md Learning).
 * People (`npcs.tsv`, Lithuanian-sounding names of our own; the user, 2026-12-19): the duke **Vytenis**; his steward Daugirdas
   (the gate and the hall's door); the gate guard; traders from abroad (a Germanic merchant, a Slavic fur trader: they
   speak the Olden tongue's basics, game-lore.md Tongues); a teacher of tongues (Germanic, Slavic; plan languages);

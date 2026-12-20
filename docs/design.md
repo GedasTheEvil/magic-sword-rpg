@@ -197,7 +197,7 @@ person's only words are "You don't understand Baltic." (their first tongue): no 
 Trade and Buy food tiles stay; trade without a shared tongue works at 30 % worse prices (buy x 1.3, sell x 0.7, on top
 of the merchant skill's haggle, a grandmaster's too), the shop's heading says why. The first teacher of tongues:
 Brother Anselm, a Germanic missionary in a lone house on the river road north of Laumkiemis (Olden, Baltic and
-Germanic; teaches Baltic and Germanic): a party without a Balt learns Baltic there, nothing forces it. Letters gate books and spell books (sold only in Christian towns), rune lore the
+Germanic; teaches Baltic and Germanic): a party without a Balt learns Baltic there, nothing forces it. Letters gate books and spell books (sold only in Christian towns and in Kernavė, which serves both faiths: the user, 2026-12-20), rune lore the
 Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the map screen (M: the area the party is in, only what it has seen; plans
 [cartography](plan/solved/cartography.feature.md), [map-screen](plan/solved/map-screen.feature.md); without it "No one can read a map", the minimap and compass stay for
 everyone). The world map comes later and is not limited to a single area (the user, 2026-12-18; plan
@@ -214,7 +214,9 @@ in the Christian towns) to members only; a non-member is refused on the message 
 gets only "Members only." from its keeper and can only leave: no topics, no Learn, no Trade (the user, 2026-12-19). Memberships are sold by other
 villagers, never at the guild, and never by walkers (they can be killed): in Laumkiemis the elder sells the Guild of
 Fire's, Butvilė the weaver the Guild of Air's; the selected character joins. Each guild has its own house (its own
-model): Laumkiemis has the Guild of Fire and the Guild of Air. Self schools (spirit, mind, body) have guilds on both
+model): Laumkiemis has the Guild of Fire and the Guild of Air; Kernavė (plan
+[kernave-city](plan/kernave-city.feature.draft.opus.md), the user, 2026-12-20) all but Light and Dark, each with a
+highest rank: Fire, Air, Water, Body expert, Earth, Spirit, Mind normal; its guilds sell rune stones and books. Self schools (spirit, mind, body) have guilds on both
 sides, Baltic ones only in larger Baltic towns. Whether the other path's guild refuses after the path choice: plan
 [path-hostility](plan/path-hostility.feature.draft.opus.md). Membership shows on the Awards page, under Guilds.
 
@@ -331,7 +333,7 @@ effects are our own.
 | Mind | Steady Mind (guards against fear), Mind Blast, Strong Mind (maximum mana up) |
 | Body | First Aid, Cure Weakness (a recent one), Heal |
 
-**Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`, fire, air, water, earth and First Aid)
+**Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`, fire, air, water, earth and First Aid; spirit, mind and body with plan kernave-city)
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
 is used up. A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
 normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every
