@@ -65,7 +65,7 @@ Villages build as their people do (the user, 2026-12-18, play-test of plan villa
 is a smock mill as in Lithuania (a tapered octagonal tower clad in shingles on a fieldstone base, a cap that turns the
 four lattice sails to the wind; decor `windmill`); the post mill (a plank body turning on one post over a trestle;
 decor `windmill_post`) belongs to Slavic or Germanic villages, placed when the first of those is made. Kernavė, the duke's city, has a district per people (Baltic, Germanic, Slavic; the user,
-2026-12-20, plan [kernave-city](plan/kernave-city.feature.draft.opus.md)), each built in its people's way.
+2026-12-20, plan [kernave-districts](plan/kernave-districts.feature.draft.opus.md)), each built in its people's way.
 
 ## First map
 
@@ -216,7 +216,7 @@ gets only "Members only." from its keeper and can only leave: no topics, no Lear
 villagers, never at the guild, and never by walkers (they can be killed): in Laumkiemis the elder sells the Guild of
 Fire's, Butvilė the weaver the Guild of Air's; the selected character joins. Each guild has its own house (its own
 model): Laumkiemis has the Guild of Fire and the Guild of Air; Kernavė (plan
-[kernave-city](plan/kernave-city.feature.draft.opus.md), the user, 2026-12-20) all but Light and Dark, each with a
+[kernave-guilds](plan/kernave-guilds.feature.draft.opus.md), the user, 2026-12-20) all but Light and Dark, each with a
 highest rank: Fire, Air, Water, Body expert, Earth, Spirit, Mind normal; its guilds sell rune stones and books. Self schools (spirit, mind, body) have guilds on both
 sides, Baltic ones only in larger Baltic towns. Whether the other path's guild refuses after the path choice: plan
 [path-hostility](plan/path-hostility.feature.draft.opus.md). Membership shows on the Awards page, under Guilds.
@@ -334,7 +334,7 @@ effects are our own.
 | Mind | Steady Mind (guards against fear), Mind Blast, Strong Mind (maximum mana up) |
 | Body | First Aid, Cure Weakness (a recent one), Heal |
 
-**Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`, fire, air, water, earth and First Aid; spirit, mind and body with plan kernave-city)
+**Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`, fire, air, water, earth and First Aid; spirit, mind and body with plan [self-runes](plan/self-runes.feature.draft.opus.md))
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
 is used up. A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
 normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every
@@ -573,7 +573,7 @@ options; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) 
 entrance <id>`). Indoor maps have named entrances, and their exits lead back. A region names its neighbour on each edge
 and the travel days; walking off the edge asks to travel. Stables and boats are building-screen services (in the
 building data, not the map). A stable's coach (the user, 2026-12-20, plan
-[kernave-city](plan/kernave-city.feature.draft.opus.md)) rides to another region's stable in fewer days than on foot,
+[coach](plan/coach.feature.draft.opus.md)) rides to another region's stable in fewer days than on foot,
 safe from the road, for gold.
 
 **Link details** (plan map-links). Maps name each other by their directory in `content/maps/`. Outdoors `door X Z

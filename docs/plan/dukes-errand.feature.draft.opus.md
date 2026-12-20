@@ -1,6 +1,6 @@
 # The duke's errand: letters and gifts to three lords, the land grant as the reward
 
-Status: draft 2026-12-19, size L, needs first: [invitation-letter](solved/invitation-letter.feature.md), [kernave-city](kernave-city.feature.draft.opus.md), [pagan-town](pagan-town.feature.draft.opus.md), [order-town](order-town.feature.draft.opus.md), [slavic-town](slavic-town.feature.draft.opus.md), [languages](solved/languages.feature.md). Needs first: [talk-options](solved/talk-options.tooling.md).
+Status: draft 2026-12-19, size L, needs first: [invitation-letter](solved/invitation-letter.feature.md), [kernave-city](kernave-city.feature.draft.opus.md), [pagan-town](pagan-town.feature.draft.opus.md), [order-town](order-town.feature.draft.opus.md), [slavic-town](slavic-town.feature.draft.opus.md), [languages](solved/languages.feature.md). Needs, [kernave-duke](kernave-duke.feature.draft.opus.md) first: [talk-options](solved/talk-options.tooling.md).
 
 ## Idea
 
@@ -14,7 +14,7 @@ languages). The hill fort itself, its monsters and the nykštukai come later (th
 
 ## Plan
 
-* Step 1, the letter: done in plan kernave-city (the duke takes the letter, quest `answer_call` done, 1000
+* Step 1, the letter: done in plan kernave-duke (the duke takes the letter, quest `answer_call` done, 1000
   experience; the user, 2026-12-20). The errand's quests need it (`needs answer_call`): the duke offers them only
   after the letter.
 * Step 2, the errand: three quests from the duke, given together, done in any order (the user, 2026-12-19):
