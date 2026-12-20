@@ -18,9 +18,10 @@ the bog's drowned dead.
   not, and rise to attack once the party comes in range, whatever the time of day. `bin/mapcheck` clean.
 * Lore line: the herb woman or the elder warns of the bog (a topic).
 
-## Open questions
+## Quest
 
-* A quest with them (a lost villager in the bog), or monsters only?
+In the bog itself the dead are plain monsters, no quest (the user, 2026-12-20). Their lair, a cave under the bog,
+is plan [bog-cave](bog-cave.feature.draft.opus.md): the Fighter's promotion quest.
 
 ## Play-test
 

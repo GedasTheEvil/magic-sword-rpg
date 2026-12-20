@@ -149,7 +149,8 @@ Paladin / Leitis; Hunter (Slavic; bow, light armour, a little Air and Earth) →
 Girinis; Missionary (Germanic, the priest; Spirit, Mind, Body) → Cleric → Inquisitor / Vaidila (f. Vaidilutė);
 Sorcerer (Baltic, one name for both sexes; Fire, Air, Water, Earth) → Elementalist → Magus / Raganius (f. Ragana);
 Herbalist (Baltic, druid-like, alchemy and foraging; Body, Earth, a little Water) → Alchemist → Master Alchemist /
-Žiniuonis (f. Žiniuonė). Two promotions each: the second tier by a quest, the third follows the party's path, its
+Žiniuonis (f. Žiniuonė). Two promotions each: the second tier by a quest (the Fighter's "Proof of bravery": clear the bog cave, plan
+[bog-cave](plan/bog-cave.feature.draft.opus.md); the user, 2026-12-20), the third follows the party's path, its
 Christian name the Order's word, its Pagan name a Baltic one. To come ([tier3-perks](plan/tier3-perks.feature.draft.opus.md)):
 the Paladin gains mana, self schools and holy to expert, the Leitis health and skill bonuses. A character's homeland
 shows on its Stats page; a portrait step draws a name of its sex and homeland.
@@ -250,7 +251,8 @@ sides, Baltic ones only in larger Baltic towns. Whether the other path's guild r
 [path-hostility](plan/path-hostility.feature.draft.opus.md). Membership shows on the Awards page, under Guilds.
 
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
-has a highest level it trains). A level brings skill points and more health and mana. Health: the class base plus,
+has a highest level it trains). A level brings skill points (5 + the new level / 10, MM6's; the user,
+2026-12-20) and more health and mana. Health: the class base plus,
 per level, its gain and the endurance bonus (MM's). Mana: the same with the casting attribute (intellect, personality,
 both for the Herbalist, none for the Fighter).
 

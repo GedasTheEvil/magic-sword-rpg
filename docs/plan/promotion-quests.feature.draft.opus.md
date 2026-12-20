@@ -1,6 +1,6 @@
 # Second-tier promotion: a quest per class
 
-Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.draft.opus.md), [bog-cave](bog-cave.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -21,9 +21,12 @@ This plan builds the promotion and the five second-tier quests.
 * Save: the class row is saved; the award too. No new tag expected.
 * Unit tests: the promotion of the right members only, the counted-back health and mana, the award.
 
+* The Fighter's (the user, 2026-12-20): "Proof of bravery", clear the bog cave (plan
+  [bog-cave](bog-cave.feature.draft.opus.md)), a `kill` goal on its map.
+
 ## Open questions
 
-* The five quests' content and givers: the agent drafts them, the user reviews.
+* The other four quests' content and the givers: the agent drafts them, the user reviews.
 
 ## Play-test
 
