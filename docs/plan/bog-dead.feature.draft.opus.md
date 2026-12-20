@@ -1,0 +1,27 @@
+# The bog's dead: the first undead, in Raganu raistas
+
+Status: draft 2026-12-20, size M, needs nothing first.
+
+## Idea
+
+Found 2026-12-20: the lore's dead and ghosts "from the graves and the bogs" ([game-lore.md](../game-lore.md#creatures))
+have no monster, and Turn Undead has no target. The bog Raganų raistas in Pagirys is scenery only. The first undead:
+the bog's drowned dead.
+
+## Plan
+
+* A model (Blender 5, skinned `.glb`): a drowned body, bog-dark skin, rags and weed; clips walk (slow), idle, `att`,
+  die. A family of three (`monsters.tsv`): the drowned, the bog walker, and a ghost (a pale see-through tint, it
+  floats) as the third. `undead yes` (the column Turn Undead reads), resistant to poison and mind; weak to fire.
+* Raganų raistas: a few at night only (time of day), or always in the deepest part (agent's choice); they rise from
+  the water. `bin/mapcheck` clean.
+* Lore line: the herb woman or the elder warns of the bog (a topic).
+
+## Open questions
+
+* Do the dead walk only at night?
+* A quest with them (a lost villager in the bog), or monsters only?
+
+## Play-test
+
+* Pagirys, a play script at the bog: the dead rise and come slowly; Turn Undead works on them.

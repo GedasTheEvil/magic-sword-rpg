@@ -87,6 +87,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | monster ground | | the map the monsters live on, a region's ground or an indoor map's sectors: the floor under a point, the room's top, the line of sight, the placed monsters (plan bat-cave) | `MonsterGround` |
 | corpse | | a dead monster after its death clip: blocks nothing, lies until looted (a click or Space takes its gold), remembered per map for the session | `Monster::corpse`, `Fight::loot` |
 | reach | | metres a monster's bite reaches, from its edge to the party's; a territorial one's trigger; the party's blow reaches as far | `MonsterRow::reach` |
+| village guard | | a village's armed walker; the Baltic ones hunters with bow, axe and fur (plan village-guards) | |
 
 ## Party
 
@@ -164,6 +165,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | explored grid | | per map, the cells the party has come within sight of (30 m outdoors, 6 m indoors; walls do not block it), kept for the whole game, filled for every party; the map screen shows only those (plan map-screen) | `ExploredGrid`, `MapState::explored`, `world/explored.h` |
 | map screen | Map | M: the full screen of the map the party is on, only its explored cells, its doors and exits seen, the party's arrow; refused without cartography ("No one can read a map"; plans map-screen, cartography) | `MapScreen`, `mapScreenLayout`, `readsMaps`, `rules/map_screen.h`, `game/map_view.*` |
 | training hall | | a town building that trains a character to the next level for gold | |
+| path | the Christian path, the Pagan path | the whole party's one story choice midgame, never changed; gates master teachers, the third promotion, Light and Dark (design.md Party; plan path-choice) | |
+| Leitis | Leitis | the duke's warrior: the Fighter's Pagan third tier (`fighter_dark`), the duke's castle guards and their gear set (plans tier3-perks, leitis-guards, leitis-gear) | `classes.tsv` |
 | default party | | the four characters the creation screen starts with (its preset), and the game when a play flag skips the screen: Fighter (Baltic), Herbalist, Missionary, Sorcerer; 200 gold (`START_GOLD`) | `defaultParty`, `party_default.tsv` |
 | creation screen | party creation | the screen before the game where the four characters are made: portrait, name, sex, class, bonus points, two picks; Accept starts the game (plan party-create) | `PartyCreation`, `PartyCreateView`, `rules/party_create.h` |
 | people (of a face) | | the people a face belongs to: Baltic (8 to 15), Slavic, Germanic, or none (a variety face, 0 to 7); its race mix and face targets (`PEOPLES`), its colouring and dress ([design.md](design.md#looks-of-the-peoples)); a character's homeland's faces come first on the creation screen (plan baltic-faces) | `PortraitRow::people`, `portraitOrder`, `PEOPLES` in `tools/blender/models/doll_body.py` |
