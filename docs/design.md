@@ -91,7 +91,13 @@ quests also monster-combat).
 
 Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, not only quest items: alchemy turns them
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
-reagents. The mixing rules: to decide (MM's way: base potions from reagents, stronger ones by mixing potions).
+reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/alchemy-base.feature.draft.opus.md),
+[alchemy-mixes](plan/alchemy-mixes.feature.draft.opus.md)): four base colours after printer ink, sky-blue (mana),
+rose (health), yellow (cures Weak), dark grey (cures poison); a table `alchemy.tsv` (input1, input2, result, rank):
+normal a reagent + an empty bottle (a glass bottle, sold only by shops; drinking uses it up), expert two base
+colours, master a mix with another, grandmaster the rare ones. Held item dropped on another in the grid. A potion's
+power: the brewer's Alchemy level x its rank's factor (1, 2, 3, 5), e.g. sky-blue +5 mana, +1 per 2 power. A
+wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier.
 
 **Foraging** (plan foraging, 2026-12-15; the agent's choices, open to change). A region's `forage ITEM X Z [count N]
 [radius METRES]` lines put reagents where they grow, spread round the point as a monster group; each spot is drawn
@@ -180,6 +186,14 @@ has a maximum rank per skill (none: cannot learn it). The skills:
   learning (experience), armsmaster (all weapons). (Foraging is a knowledge: [Alchemy](#alchemy).)
 
 A skill's effect comes with the plan that uses it; the table lists them all.
+
+Misc skill rules (the user, 2026-12-20), MM7's with its rank factor (normal 1, expert 2, master 3, grandmaster 5;
+power = level x factor): Bodybuilding + power x the class's health gain, Meditation + power x its mana gain (maxima
+only); Learning + (9 + power) % experience; Armsmaster, any weapon: normal attack + level, expert also shorter
+recovery, master also damage + level, grandmaster attack and damage + 2 x level (plan
+[passive-skills](plan/passive-skills.feature.draft.sonet.md)). Repair: some monsters' hits (and later spells) break
+a worn item, which then gives nothing until mended; mended as Identify item identifies, or by a smith for a fee
+(plan [repair-skill](plan/repair-skill.feature.draft.opus.md)).
 
 **Knowledge** (the user, 2026-12-14; plan [knowledge](plan/solved/knowledge.feature.md); new to MM): what a
 character knows without a level or rank: tongues, letters (reading), rune lore, cartography, foraging (a herbalist's
