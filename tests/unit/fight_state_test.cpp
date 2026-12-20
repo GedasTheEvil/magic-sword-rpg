@@ -397,7 +397,9 @@ TEST_CASE("magic-normal-spells: turn undead: the unhurt undead in sight flee for
 	g.spells = {"turn_undead"};
 	REQUIRE(f.fight.cast(f.who(), 2, spellRow(f.tables, "turn_undead"), -1, -1, 0));
 	const Monster& m = f.fight.monsters()[0];
-	CHECK(m.turned == doctest::Approx(65.f)); // 1 hour + 5 minutes a level, game minutes as seconds
+	CHECK(
+		m.timers[static_cast<size_t>(MonsterCondition::Turned)] == doctest::Approx(65.f)
+	); // 1 hour + 5 minutes a level, game minutes as seconds
 	CHECK(m.state == MonsterState::Flee);
 	CHECK(says(f.fight.takeEvents(), "1 undead flees"));
 	run(f, 3.f);
@@ -407,7 +409,7 @@ TEST_CASE("magic-normal-spells: turn undead: the unhurt undead in sight flee for
 	REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, "fire_bolt"), 0, -1, 0));
 	run(f, 1.f);
 	REQUIRE(m.health < 100);
-	CHECK(m.turned == 0.f);
+	CHECK(!hasCondition(m, MonsterCondition::Turned));
 
 	Field hurt; // at normal rank a hurt one does not turn
 	hurt.tables.monsters[0].undead = true;
@@ -418,7 +420,7 @@ TEST_CASE("magic-normal-spells: turn undead: the unhurt undead in sight flee for
 		hurt.fight.attack(hurt.who(), who, 0, 0), hurt.fight.update(OutdoorGround(hurt.region), hurt.who(), 2.f);
 	hurt.party.members[2].spells = {"turn_undead"};
 	REQUIRE(hurt.fight.cast(hurt.who(), 2, spellRow(hurt.tables, "turn_undead"), -1, -1, 0));
-	CHECK(hurt.fight.monsters()[0].turned == 0.f);
+	CHECK(!hasCondition(hurt.fight.monsters()[0], MonsterCondition::Turned));
 	CHECK(says(hurt.fight.takeEvents(), "no undead in sight"));
 }
 

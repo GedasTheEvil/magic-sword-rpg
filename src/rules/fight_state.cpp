@@ -200,7 +200,7 @@ std::vector<int> FightState::strikers() const {
 	std::vector<int> out;
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
 		const Monster& m = monsters_.all[i];
-		if (m.alive() && !gone_[i] && m.state == MonsterState::Attack && m.turned <= 0.f)
+		if (m.alive() && !gone_[i] && m.state == MonsterState::Attack && canAct(m))
 			out.push_back(static_cast<int>(i));
 	}
 	return out;
@@ -652,7 +652,7 @@ void FightState::castTurnUndead(const FightParty& p, int member, const SpellRow&
 				continue;
 		}
 		Monster& mm = monsters_.all[at];
-		mm.turned = seconds; // the spell's own damage does not end it: set after
+		mm.setCondition(MonsterCondition::Turned, seconds); // the spell's own damage does not end it: set after
 		mm.state = MonsterState::Flee;
 		turned++;
 	}

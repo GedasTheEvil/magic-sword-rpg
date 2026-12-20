@@ -7,8 +7,10 @@
 #include "region.h"
 #include "tables.h"
 #include "../core/rng.h"
+#include <array>
 #include <cstdint>
 #include <optional>
+#include <string_view>
 #include <vector>
 
 // The monsters of a region that move (plan monster-combat, design.md Combat, Monster behaviour), GL-free: they wander
@@ -75,6 +77,19 @@ class MonsterGround {
 
 enum class MonsterState : std::uint8_t { Idle, Wander, Chase, Attack, Flee, Home, Dead };
 
+// A timed condition on a monster (plan monster-condition-timers), real seconds; Monsters::update counts them down. A
+// new one adds a value, its name and its effect in the queries below (canAct, speedFactor, flees(m)).
+enum class MonsterCondition : std::uint8_t { Turned, Count }; // Turned: Turn Undead (plan magic-normal-spells)
+constexpr size_t MONSTER_CONDITIONS = static_cast<size_t>(MonsterCondition::Count);
+constexpr std::array<std::string_view, MONSTER_CONDITIONS> MONSTER_CONDITION_NAMES{"Turned"};
+
+struct Monster;
+// The queries the AI, the fight and the info screen use, never the timers themselves.
+[[nodiscard]] bool hasCondition(const Monster& m, MonsterCondition c);
+[[nodiscard]] bool canAct(const Monster& m); // it may bite (turned: it bites no one)
+[[nodiscard]] float speedFactor(const Monster& m); // the share of its speed it walks at
+[[nodiscard]] bool flees(const Monster& m); // a condition makes it flee (turned: while the party is in sight)
+
 struct Monster {
 	const MonsterRow* row = nullptr;
 	int key = 0; // its place in the map's monsters: kills are remembered by it (plan monster-combat)
@@ -94,10 +109,11 @@ struct Monster {
 	float flyHeight = 0.f; // a flyer: its feet over the ground
 	bool aloft = false; // on the wing: a flyer always, a bird while it flees and until it lands (plan village-animals)
 	float hurt = 0.f; // seconds left of the hurt flash
-	float turned =
-		0.f; // seconds left of Turn Undead (plan magic-normal-spells): it flees and bites no one; a hit ends it
+	std::array<float, MONSTER_CONDITIONS> timers{}; // seconds left of each MonsterCondition, 0: not under it
 	std::vector<PlanPoint> path; // the cells' middles to the goal, the next last
 	float pathAge = 0.f;
+
+	void setCondition(MonsterCondition c, float seconds) { timers[static_cast<size_t>(c)] = seconds; }
 
 	[[nodiscard]] bool alive() const { return state != MonsterState::Dead; }
 	// Its death clip is over: it lies as a corpse, clicked to loot.

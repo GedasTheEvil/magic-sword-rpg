@@ -1,6 +1,6 @@
 # Monster conditions: slow, stun, sleep and the like
 
-Status: draft 2026-12-15, size M, needs [monster-condition-timers](monster-condition-timers.tooling.draft.sonet.md) first. On hold: unrefined: only a note from the magic talk, to refine with the user.
+Status: draft 2026-12-15, size M, needs [monster-condition-timers](solved/monster-condition-timers.tooling.md) first. On hold: unrefined: only a note from the magic talk, to refine with the user.
 
 ## Idea
 
