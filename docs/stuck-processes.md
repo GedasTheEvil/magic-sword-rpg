@@ -63,7 +63,7 @@ tools/job.sh reap            # lists them with display and age; `reap --kill` ki
 fuser -v tmp/baseline.lock   # who holds the baseline lock (baseline.sh closes fd 9 for CMD now: no Xvfb should)
 ```
 
-`tools/run_scenarios.sh` fails at once with "display :N in use" when a scenario's fixed display is taken.
+`tools/run_scenarios.sh` fails at once with "display :N in use" when a scenario's fixed display has a socket but no lock (`xvfb-run -a` skips only a locked one).
 
 Signs to check for them: a `baseline.sh` "busy" with no other baseline running, a scenario that times out under
 `make test` but passes by hand, `pgrep -c -x Xvfb` well above the runs you know of.

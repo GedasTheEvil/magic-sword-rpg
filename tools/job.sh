@@ -258,7 +258,7 @@ cmd_reap() {
 			[ $kill = 1 ] && kill_tree "$pid"
 		fi
 	done < <(ps -u "$(id -u)" -o pid=,etimes=,args=)
-	# Orphaned Xvfb servers: no xvfb-run parent, so no run owns them (a live xvfb-run parent: another agent's run).
+	# Orphaned Xvfb servers (plan xvfb-orphans): no xvfb-run parent, so no run owns them (a live xvfb-run parent: another agent's run).
 	local ppid parent
 	while read -r pid ppid etimes comm args; do
 		[ "$comm" = Xvfb ] || continue

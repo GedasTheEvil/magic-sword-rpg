@@ -35,7 +35,9 @@ export GATE_STATS="$tmp/load"
 # $1 scenario, $2 its index (a distinct display number, so parallel xvfb-run -a does not race for the same one)
 run_one() {
 	local out code n=$((300 + $2 * 3))
-	if [ $headless = 1 ] && { [ -e "/tmp/.X11-unix/X$n" ] || [ -e "/tmp/.X$n-lock" ]; }; then
+	# A socket without its lock (plan xvfb-orphans): xvfb-run -a skips a locked display but not this one, and the
+	# run then hangs to its timeout. A locked display is fine: -a takes the next one (another agent's run, say).
+	if [ $headless = 1 ] && [ -e "/tmp/.X11-unix/X$n" ] && [ ! -e "/tmp/.X$n-lock" ]; then
 		out="display :$n in use (an orphaned Xvfb? tools/job.sh reap)"
 		code=1
 	elif [ $headless = 1 ]; then
