@@ -1,6 +1,6 @@
 # Second-tier promotion: a quest per class
 
-Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.draft.opus.md), [bog-cave](bog-cave.feature.draft.opus.md), [alchemy-elements](alchemy-elements.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs, [bog-cave](bog-cave.feature.draft.opus.md), [alchemy-elements](alchemy-elements.feature.draft.opus.md) first. Needs first: [pagan-town](pagan-town.feature.draft.opus.md). Needs first: [order-town](order-town.feature.draft.opus.md). Needs first: [slavic-town](slavic-town.feature.draft.opus.md).
 
 ## Idea
 
@@ -13,10 +13,13 @@ This plan builds the promotion and the five second-tier quests.
 * The mechanism: a quest's reward `promote CLASS_ROW` moves every party member of the class's tier-1 row to its tier-2
   row (MM's: the whole party's members of that class), gives the award, counts the new row's health and mana back
   over the levels (as plan tier3-perks says), raises the class's skill maximums. The Stats page shows the new name.
-* Five quests (`quests.tsv`), one per class, givers in Kernavė (agent's default; Laumkiemis is too small): Fighter
-  to Champion, Hunter to Tracker, Missionary to Cleric, Sorcerer to Elementalist, Herbalist to Alchemist. Each a
-  real task (kill or bring) in Pagirys, the bat cave or a new spot, a level the party reaches around 10 (agent's
-  default); the texts our own.
+* Five quests (`quests.tsv`), one per class: Fighter to Champion, Hunter to Tracker, Missionary to Cleric, Sorcerer
+  to Elementalist, Herbalist to Alchemist. A level the party reaches around 10 (agent's default); the texts our own.
+* Where (the user, 2026-12-20): none in Laumkiemis; the givers live in the three regions the duke's errand sends the
+  party to (plan [dukes-errand](dukes-errand.feature.draft.opus.md)). Agent's default by homeland, to confirm:
+  Medvėgalis (the pagans, plan pagan-town): Sorcerer and Herbalist; Ritterburg (the Order, plan order-town):
+  Missionary and Fighter; Belozersk (the Slavs, plan slavic-town): Hunter. The task itself may lead elsewhere
+  (the Fighter's to the bog cave in Pagirys).
 * The third tier by the path: plan [path-choice](path-choice.feature.draft.opus.md).
 * Save: the class row is saved; the award too. No new tag expected.
 * Unit tests: the promotion of the right members only, the counted-back health and mana, the award.
@@ -28,8 +31,8 @@ This plan builds the promotion and the five second-tier quests.
   potions of normal rank (default: one of each different normal mix in `alchemy.tsv`), one of every expert-rank mix,
   and 2 master-rank potions (two different). At promotion time the Herbalist is not a master yet: the party buys the
   master potions (a town's alchemist shop) or finds them (agent's default: the last chamber of the bog cave, plan
-  bog-cave, and a Kernavė shop). The goal reads the ranks from `alchemy.tsv`, so new rows change it without code.
-  Giver: the herb woman Žieda in Laumkiemis (agent's default; she teaches alchemy expert, plan rank-trainers).
+  bog-cave, and a town's shop). The goal reads the ranks from `alchemy.tsv`, so new rows change it without code.
+  Giver: a herb woman or Žiniuonė of Medvėgalis (agent's default).
 
 ## Open questions
 

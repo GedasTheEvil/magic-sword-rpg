@@ -151,7 +151,8 @@ Sorcerer (Baltic, one name for both sexes; Fire, Air, Water, Earth) → Elementa
 Herbalist (Baltic, druid-like, alchemy and foraging; Body, Earth, a little Water) → Alchemist → Master Alchemist /
 Žiniuonis (f. Žiniuonė). Two promotions each: the second tier by a quest (the Fighter's "Proof of bravery": clear the bog cave, plan
 [bog-cave](plan/bog-cave.feature.draft.opus.md); the Herbalist's "Spirit of Alchemy": a reagent of each of the 5 colours, normal and
-expert potions and 2 master ones, bought or found; the user, 2026-12-20), the third follows the party's path, its
+expert potions and 2 master ones, bought or found; none given in Laumkiemis: the givers live in the three
+regions of the duke's errand; the user, 2026-12-20), the third follows the party's path, its
 Christian name the Order's word, its Pagan name a Baltic one. To come ([tier3-perks](plan/tier3-perks.feature.draft.opus.md)):
 the Paladin gains mana, self schools and holy to expert, the Leitis health and skill bonuses. A character's homeland
 shows on its Stats page; a portrait step draws a name of its sex and homeland.
