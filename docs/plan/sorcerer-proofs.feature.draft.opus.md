@@ -22,11 +22,15 @@ the proof of fire holds monsters with 0 fire resistance, and so on.
   [spell-scrolls](spell-scrolls.feature.draft.opus.md)), so a party without a Sorcerer gets through.
 * The fire dungeon (the user, 2026-12-20): the fire proving grounds in Pagirys, Fire Bolt needed, plan
   [fire-proving-grounds](fire-proving-grounds.feature.draft.opus.md).
+* The other three (the user, 2026-12-20): one in each region the duke's errand sends the party to, each town's magic
+  shop selling its scrolls. Agent's default, to confirm: water at Belozersk (the Slavs' town by its white lake; plan
+  slavic-town), earth at Medvėgalis (the pagans' hill fort; plan pagan-town), air at Ritterburg (the Order's tall
+  stone towers by the sea wind; plan order-town). A draft per dungeon when refined, as fire-proving-grounds.
 * Too big for one plan: a draft per dungeon once refined; this one holds the quest and the four proofs.
 
 ## Open questions
 
-* Where the air, water and earth dungeons lie, what lives in each.
+* What lives in the air, water and earth dungeons; the element per region (defaults above).
 
 ## Play-test
 
