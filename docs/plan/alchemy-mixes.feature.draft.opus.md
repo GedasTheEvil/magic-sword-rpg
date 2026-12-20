@@ -26,6 +26,12 @@ every mix; a failed one explodes by the higher input's tier.
     change it). The amount per tick and the length from the potion's power; the timer of the timed effects below.
 * **Master and grandmaster rows**: two essences, or a mix with a third input: longer, stronger, two effects; the
   rare ones at grandmaster (MM's permanent +1 to an attribute: yes or no).
+* **A grandmaster remembers failures** (the user, 2026-12-20): a character with Alchemy at grandmaster keeps a
+  list of the pairs that exploded in their hands since they reached grandmaster (failures before do not count).
+  A pair on the list is refused, nothing lost: the message line says why ("Darius remembers: these two explode").
+  An unknown pair still explodes the first time: found by trial and error. Per character, the brewer's own list
+  (another character, or the same before grandmaster, explodes as before). Saved: a new tag, an empty list for old
+  saves; unit tests: the first try explodes, the second is refused, a failure before grandmaster is not listed.
 * **The path** (candidate): white mixes at master and up only for the Light path, dark ones for the Dark path
   (as the teachers: the path decides only the top).
 * **Timed effects**: a resistance or buff potion gives a timed effect (Potion of might today drinks without one:
@@ -43,4 +49,4 @@ every mix; a failed one explodes by the higher input's tier.
 
 * `bin/game --play tests/play/alchemy-mixes.txt` (an expert alchemist with essences, white and dark): mix an
   essence with white: its resistance shows on the Stats page with a timer, and runs out; a master's mix at expert
-  explodes.
+  explodes; a grandmaster mixes an unknown pair: it explodes, the same pair again: refused, nothing lost.

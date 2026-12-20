@@ -103,7 +103,8 @@ expert or above keeps it, careful with potions, anyone else breaks it. Held item
 potion's power: the brewer's Alchemy level x its rank's factor (1, 2, 3, 5), e.g. a Healing potion +5 health, +1 per 2 power.
 A wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier. White + dark makes grey, at master alone
 (below, it explodes): grey with an essence gives effects over time, grey + sky-blue mana regeneration, grey + rose
-health regeneration, for a while.
+health regeneration, for a while. A grandmaster alchemist remembers each pair that exploded in their hands
+since reaching grandmaster and refuses it after (the first try still explodes).
 
 **Foraging** (plan foraging, 2026-12-15; the agent's choices, open to change). A region's `forage ITEM X Z [count N]
 [radius METRES]` lines put reagents where they grow, spread round the point as a monster group; each spot is drawn
