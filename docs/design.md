@@ -94,7 +94,8 @@ into potions, simple ones first, better ones later. Not the focus of the first m
 reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/alchemy-base.feature.draft.opus.md),
 [alchemy-mixes](plan/alchemy-mixes.feature.draft.opus.md)): four base colours after printer ink, sky-blue (mana),
 rose (health), yellow (cures Weak), dark grey (cures poison); a table `alchemy.tsv` (input1, input2, result, rank):
-normal a reagent + an empty bottle (a glass bottle, sold only by shops; drinking uses it up), expert two base
+normal a reagent + an empty bottle (a glass bottle, sold only by shops; a drinker with Alchemy at expert or above keeps it, careful
+with potions, anyone else breaks it), expert two base
 colours, master a mix with another, grandmaster the rare ones. Held item dropped on another in the grid. A potion's
 power: the brewer's Alchemy level x its rank's factor (1, 2, 3, 5), e.g. sky-blue +5 mana, +1 per 2 power. A
 wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier.

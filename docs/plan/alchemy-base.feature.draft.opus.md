@@ -14,7 +14,8 @@ sky-blue potion (+5 mana, +1 per 2 potion power). The mixes of colours: plan
 
 * **Empty bottle**: a new item (potions or misc table) and a new glass bottle model, MM7-like (Blender 5,
   docs/modeling.md), with its inventory picture. Sold only by shops (the herb woman first; the user: shop only).
-  Drinking a potion uses its bottle up: no empty bottle comes back.
+  Drinking a potion: a drinker with Alchemy at expert or above keeps the empty bottle (in the grid, where the potion
+  was; the user, 2026-12-20: an alchemist is careful with potions, the others are not); anyone else breaks it.
 * **Mixing** (flask + drop): hold a reagent (or a potion) and click it onto an empty bottle (or a potion) in a
   character's grid: that character brews. Both inputs go, the result takes the target's cell.
 * **The table** `content/tables/alchemy.tsv`: `input1 input2 result rank` (input order does not matter; an input
@@ -41,10 +42,10 @@ sky-blue potion (+5 mana, +1 per 2 potion power). The mixes of colours: plan
   fixture in `tests/saves/`.
 * design.md Alchemy: replace "The mixing rules: to decide" with the rules above; skills.tsv's alchemy text. Unit
   tests: each table row, input order, rank too low, unknown combo explodes, power per rank, the drink effects with
-  power, an old save.
+  power, the bottle kept by an expert drinker and lost by a normal one, an old save.
 
 ## Play-test
 
-* `bin/game --play tests/play/alchemy-base.txt` (a herbalist with Alchemy 3 at normal, empty bottles and one of
+* `bin/game --play tests/play/alchemy-base.txt` (a herbalist with Alchemy 3 at normal and a second at expert, empty bottles and one of
   each reagent in the grid): drop each reagent on a bottle: the four colours, "Power 3" in their info; drink the
-  sky-blue: +6 mana; drop two reagents on each other: it explodes, both gone, the brewer hurt.
+  sky-blue: +6 mana, the bottle gone (normal rank); the expert drinks one: the bottle stays; drop two reagents on each other: it explodes, both gone, the brewer hurt.
