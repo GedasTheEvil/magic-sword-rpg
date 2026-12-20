@@ -22,7 +22,12 @@ cross stand side by side.
   faith, seen), the gate where the river road enters from the south. Bigger than Laumkiemis: 20 to 30 houses.
 * Buildings (`buildings.tsv`, door screens): the duke's hall, a tavern and inn, a market (a general trader), a smith
   and armourer, a temple of the old gods (healing; the žynys who will teach rune lore, plan letters-runes), a church
-  (a priest; letters later), seven magic guilds (below), a stable (later horse travel).
+  (a priest), seven magic guilds (below), a stable (later horse travel).
+* The church and the temple (the user, 2026-12-20): a building screen with two services, the temple's the same (both
+  faiths alike). Heal: the whole party's health and conditions back for gold (MM's temple; the price by building, a
+  new `buildings.tsv` column; the first paid healing in the game). Donate: one donation at the building's fixed price
+  (20 to 100 gold, plan reputation), gold from the purse and a thanks on the message line; it does nothing yet (plan
+  reputation gives it its effect). Skills taught at the church: later, once the skills are refined.
 * Magic guilds (the user, 2026-12-20), each its own house, keeper, `shops.tsv` row and membership seller (a villager,
   not a walker; design.md Magic guilds), with its highest rank: Fire expert, Air expert, Water expert, Earth normal,
   Body expert, Spirit normal, Mind normal. The rank: a new `shops.tsv` column `rank` (empty: normal), the highest
