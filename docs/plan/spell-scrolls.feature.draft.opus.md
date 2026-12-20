@@ -16,16 +16,14 @@ dungeon's town sells the scrolls, so a party without the school still gets throu
   way): that character casts the spell as if known at the scroll's level and rank, no mana, no skill needed; an aimed
   spell aims as a cast one does; the recovery as a cast. The scroll is gone.
 * Who can read it: a scroll needs letters (knowledge, plan [letters-runes](letters-runes.feature.draft.opus.md)) once
-  that plan is in; before, anyone. A Baltic form for the Baltic shops: a rune stick (a carved stick, read with rune
-  lore, broken on use), the same row with its own picture (agent's default; the user may drop it).
+  that plan is in; before, anyone. The Baltic form (the user, 2026-12-20): a rune stick, sold by the Baltic shops,
+  read with rune lore, broken on use. It works as a scroll, only its look differs: a scroll 2 x 1 cells in the grid
+  (2 wide, 1 tall, rolled), a stick 1 x 2 (1 wide, 2 tall, carved signs, [Runes](../game-lore.md#runes)). Rows
+  `scroll_<spell>` and `rune_stick_<spell>`, the same columns.
 * Shops: the Guild of Fire in Laumkiemis sells Fire Bolt scrolls (or rune sticks), for the fire proving grounds
   (plan [fire-proving-grounds](fire-proving-grounds.feature.draft.opus.md)); the Guild of Air its air ones. Every
   Sorcerer dungeon's town sells the scroll its puzzles need.
 * Unit tests: cast at the scroll's level, no mana used, gone after, refused without letters (once letters exist).
-
-## Open questions
-
-* Rune sticks as the Baltic form, or scrolls everywhere?
 
 ## Play-test
 

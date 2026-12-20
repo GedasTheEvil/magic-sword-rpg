@@ -414,7 +414,8 @@ renews, never stacks. The message line says when one ends.
   (0.8 m past its edge) or that one meets in flight takes a spark's damage; unused ones fade.
 
 **Spell scrolls** (the user, 2026-12-20; plan [spell-scrolls](plan/spell-scrolls.feature.draft.opus.md)): a spell
-cast once from an item, by anyone, no mana. Dungeons whose puzzles need a spell (the Sorcerer's proving grounds:
+cast once from an item, by anyone, no mana. The Christian form a scroll (2 x 1 cells), the Baltic one a rune stick (1 x 2,
+read with rune lore), the same otherwise. Dungeons whose puzzles need a spell (the Sorcerer's proving grounds:
 plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md); the first, the fire proving grounds in Pagirys,
 needs Fire Bolt; the other three in the three regions of the duke's errand) have a magic shop in their town that sells the scrolls.
 
