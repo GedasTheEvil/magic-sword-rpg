@@ -40,13 +40,18 @@ cross stand side by side.
   given it). The duke takes it: quest `answer_call` (quests.tsv, plan invitation-letter) done, reward 1000 experience,
   no gold; its `done` text the duke's thanks and a hint that he will have a task for such travellers. The errand
   itself (unlocked by this quest) is plan dukes-errand.
-* Buildings of the peoples (design.md): Baltic log houses and a smock mill; the foreign merchants' quarter may hold a
-  Germanic or Slavic house (the first post mill fits there).
+* Districts (the user, 2026-12-20): the duke's invitation has already drawn pagans, Germans and Slavs, and each
+  people settled its own part of the town round the shared market square: a Baltic district (the biggest, under
+  the hill forts, the sacred oak and fire altar, log houses, a smock mill), a Germanic district (the church,
+  timber-framed houses, the Germanic merchant) and a Slavic district (the fur trader, Slavic log houses, the post
+  mill). Townsfolk speak their district's tongue (npcs.tsv `speaks`; plan languages), traders and keepers the Olden
+  tongue too; the guilds spread over the districts. The Germanic and Slavic house models are new here (design.md
+  Buildings of the peoples) and reused by plans order-town and slavic-town.
 * `bin/mapcheck`: no error, no warning; the loading screen names it.
 * The map screen and cartography: Kernavė is a region like Pagirys (explored per region).
 
 ## Play-test
 
 * Walk north from Laumkiemis on the river road to the edge: the travel prompt says Kernavė, 2 days; the clock moves.
-* Kernavė: the gate, the town, the hall on the hill; Daugirdas lets the party in with the letter; the duke takes it:
+* Kernavė: the gate, the three districts (houses of three peoples, a German who speaks only Germanic), the hall on the hill; Daugirdas lets the party in with the letter; the duke takes it:
   1000 experience each, the quest among the done ones in the log; travel back south to Pagirys.
