@@ -14,9 +14,9 @@ languages). The hill fort itself, its monsters and the nykštukai come later (th
 
 ## Plan
 
-* Step 1, the letter (plan invitation-letter's quest "Answer the duke's call"): the steward lets the party in to the
-  duke when it holds the letter; the duke takes it (the quest done, a small reward: 100 gold) and offers the
-  errand.
+* Step 1, the letter: done in plan kernave-city (the duke takes the letter, quest `answer_call` done, 1000
+  experience; the user, 2026-12-20). The errand's quests need it (`needs answer_call`): the duke offers them only
+  after the letter.
 * Step 2, the errand: three quests from the duke, given together, done in any order (the user, 2026-12-19):
   * **Medvėgalis** (pagan-town): a letter to chief Skirmantas. Gift: none; the chief asks a favour back before he
     answers (bring fire from Laumkiemis' oak altar in a clay pot? a small fetch quest).
@@ -25,6 +25,9 @@ languages). The hill fort itself, its monsters and the nykštukai come later (th
   * **Belozersk** (slavic-town): a letter to the prince, with a gift: a good hunting falcon or a sable fur from
     a Kernavė trader (bought). He speaks Slavic only.
   * Each lord gives an answer letter (a quest item) to bring back. Back at the duke with all three: the errand done.
+  * Money for the road (the user, 2026-12-20): the duke pays 300 gold in advance when he gives the errand (100 per
+    lord: a new quests.tsv column `advance`, gold to the purse when the quest is taken). Enough for one tongue or a
+    gift and food, not for all: the party pays the rest. No gold at the end: the land grant is the reward.
 * New quest goal kinds (quests.tsv, src/rules/quests.h): `deliver ITEM NPC` (the item handed to another person than
   the giver, taken from the grid at the talk; the recipient shows a tile for it) and a quest's `needs QUEST...` (given
   only once those are done). The talk to a lord needs the party to speak his tongue (plan languages); without it, the
@@ -35,10 +38,10 @@ languages). The hill fort itself, its monsters and the nykštukai come later (th
 * Texts: the letters (sealed, not readable: "Sealed with the duke's seal"), the lords' answers, the deed, the talk.
   The lords' reactions (the user, 2026-12-19): the chief is proud and wary of the duke's Christian guests; the commander cold and
   polite; the prince friendly and trading-minded. No word of the devil worshippers yet (game-lore.md).
-* Unit tests: the deliver goal, the needs chain, the tongue check at a lord.
+* Unit tests: the deliver goal, the needs chain, the advance paid once at taking, the tongue check at a lord.
 
 ## Play-test
 
-* A play script at Kernavė's hall with the letter and a party that speaks Germanic and Slavic: the duke takes the letter
-  and gives the errand; the log shows three quests.
+* A play script at Kernavė's hall with `answer_call` done and a party that speaks Germanic and Slavic: the duke gives
+  the errand; the purse gains 300 gold; the log shows three quests.
 * A play script per lord with his letter and gift: deliver, get the answer; then back at the duke: the deed.

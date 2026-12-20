@@ -29,6 +29,10 @@ cross stand side by side.
   speak the Olden tongue's basics, game-lore.md Tongues); a teacher of tongues (Germanic, Slavic; plan languages);
   townsfolk walkers. The duke's talk until plan dukes-errand: a greeting and topics (the invitation, the lands, the
   devil worshippers not yet: game-lore.md).
+* The letter (the user, 2026-12-20): Daugirdas lets the party in to the duke only when it holds the letter (or has
+  given it). The duke takes it: quest `answer_call` (quests.tsv, plan invitation-letter) done, reward 1000 experience,
+  no gold; its `done` text the duke's thanks and a hint that he will have a task for such travellers. The errand
+  itself (unlocked by this quest) is plan dukes-errand.
 * Buildings of the peoples (design.md): Baltic log houses and a smock mill; the foreign merchants' quarter may hold a
   Germanic or Slavic house (the first post mill fits there).
 * `bin/mapcheck`: no error, no warning; the loading screen names it.
@@ -37,4 +41,5 @@ cross stand side by side.
 ## Play-test
 
 * Walk north from Laumkiemis on the river road to the edge: the travel prompt says Kernavė, 2 days; the clock moves.
-* Kernavė: the gate, the town, the hall on the hill; talk to the duke; travel back south to Pagirys.
+* Kernavė: the gate, the town, the hall on the hill; Daugirdas lets the party in with the letter; the duke takes it:
+  1000 experience each, the quest among the done ones in the log; travel back south to Pagirys.
