@@ -41,6 +41,38 @@ the game lives on). `--shot` sets `SDL_VIDEO_DRIVER=x11` itself; any other headl
 Wayland, and `WAYLAND_DISPLAY` outlives `xvfb-run`: without the driver the window opens on the desktop). The same for
 `bin/model-viewer` without `--shot`.
 
+## Orphaned Xvfb servers
+
+`xvfb-run` starts an `Xvfb` server and stops it when its command ends. When `xvfb-run` itself is killed (SIGKILL, a
+job stopped, a shell the Bash tool dropped), its cleanup does not run and the `Xvfb` lives on, its parent now
+`systemd`. On 2026-12-20, 22 of them had piled up over five days of agent runs (the oldest 5 days, the newest
+minutes). They use little memory but break two things:
+
+* **`tools/baseline.sh` always "busy"**: an `Xvfb` started by a command under `baseline.sh` inherits its lock (fd 9 on
+  `tmp/baseline.lock`) and holds it for as long as it lives. Every later `baseline.sh` waits 600 s and fails with "the
+  baseline is busy". Two orphans held it for over 2 hours; agents worked around it with private baselines.
+* **Scenarios hang**: `tools/run_scenarios.sh` gives each scenario a fixed display (`xvfb-run -n 300+3i`). An orphan
+  on that display (they were on `:300`, `:301`, `:302`) made a scenario hang until its timeout (exit 124, "the game
+  ended before it ran"), while the same scenario passed when run by hand with `xvfb-run -a`.
+
+Find them (an `Xvfb` whose parent is not `xvfb-run` belongs to no run):
+
+```
+ps -o pid,ppid,etime,args -C Xvfb                         # parent systemd (or 1): orphan
+fuser -v tmp/baseline.lock                                # who holds the baseline lock: Xvfb = orphan
+```
+
+Kill the orphans only, never an `Xvfb` whose parent is a live `xvfb-run` (another agent's run):
+
+```
+for p in $(pgrep -x Xvfb); do
+	[ "$(ps -o comm= -p "$(ps -o ppid= -p "$p")")" = xvfb-run ] || kill "$p"
+done
+```
+
+Signs to check for them: a `baseline.sh` "busy" with no other baseline running, a scenario that times out under
+`make test` but passes by hand, `pgrep -c -x Xvfb` well above the runs you know of.
+
 ## Finding leftovers
 
 Before you report that nothing is running, and before you remove a worktree, run:
@@ -52,3 +84,4 @@ tools/job.sh reap            # lists; `reap --kill` kills them
 It lists the wait loops in agent shells older than 15 minutes, every process whose working directory is a removed
 worktree (`readlink /proc/<pid>/cwd` ends in `(deleted)`), and running jobs whose folder is gone. All of them belong to
 finished work. The game and the viewer: `ps -u "$(id -u)" -o pid,etime,args | grep -E 'bin/(game|model-viewer)'`.
+`reap` does not list orphaned `Xvfb` servers yet: check them by hand ([Orphaned Xvfb servers](#orphaned-xvfb-servers)).
