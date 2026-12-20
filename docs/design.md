@@ -100,7 +100,9 @@ oil for weapons, a few minutes of poison damage). Mixing two potions needs Alche
 input2, result, rank) says every mix. The empty bottle: a glass bottle sold only by shops; a drinker with Alchemy at
 expert or above keeps it, careful with potions, anyone else breaks it. Held item dropped on another in the grid. A
 potion's power: the brewer's Alchemy level x its rank's factor (1, 2, 3, 5), e.g. sky-blue +5 mana, +1 per 2 power.
-A wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier; white + dark always.
+A wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier. White + dark makes grey, at master alone
+(below, it explodes): grey with an essence gives effects over time, grey + sky-blue mana regeneration, grey + rose
+health regeneration, for a while.
 
 **Foraging** (plan foraging, 2026-12-15; the agent's choices, open to change). A region's `forage ITEM X Z [count N]
 [radius METRES]` lines put reagents where they grow, spread round the point as a monster group; each spot is drawn

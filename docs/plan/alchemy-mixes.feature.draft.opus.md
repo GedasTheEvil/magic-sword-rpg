@@ -18,6 +18,12 @@ every mix; a failed one explodes by the higher input's tier.
   choice).
 * **White and dark with the drinkable colours**: rose + white, rose + dark, sky-blue + white, sky-blue + dark:
   stronger or stranger potions (candidates: cure disease, a drain, the Potion of might), the rank each needs.
+* **Grey** (the user, 2026-12-20): white + dark makes a grey potion, rank master (below: the explosion, plan
+  alchemy-base). Grey is neither side: its mixes give effects other than white's or dark's, over time:
+  * grey + sky-blue: a mana regeneration potion, mana back over time for a while;
+  * grey + rose: a potion of regeneration, health back over time for a while;
+  * grey + yellow and the later essences: to refine. The grey mixes' rank: master (the default; the user may
+    change it). The amount per tick and the length from the potion's power; the timer of the timed effects below.
 * **Master and grandmaster rows**: two essences, or a mix with a third input: longer, stronger, two effects; the
   rare ones at grandmaster (MM's permanent +1 to an attribute: yes or no).
 * **The path** (candidate): white mixes at master and up only for the Light path, dark ones for the Dark path
@@ -31,7 +37,7 @@ every mix; a failed one explodes by the higher input's tier.
 ## Open questions (to refine with the user)
 
 * The elements' reagents, colours and regions; the drinkable colours' white and dark results.
-* The master and grandmaster rows; permanent attribute potions; the path gate; the timed effects' lengths.
+* Grey + yellow and grey + the later essences; the regeneration numbers; the master and grandmaster rows; permanent attribute potions; the path gate; the timed effects' lengths.
 
 ## Play-test
 

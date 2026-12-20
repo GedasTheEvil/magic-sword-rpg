@@ -48,12 +48,12 @@ effects. Higher ranks and more mixes: plan [alchemy-mixes](alchemy-mixes.feature
 * **Failure: MM's explosion**. Two inputs whose pair is not in the table, a brewer below the row's rank, or two
   potions mixed with no Alchemy: both inputs are lost and the brewer takes damage by the higher input's tier (a
   reagent or a colour small, a normal mix more, master's big, a grandmaster's can kill; numbers in a table or
-  constants, in design.md). White + dark: always explodes. The message line: "The mixture explodes! Darius takes 7
+  constants, in design.md). White + dark below master explodes (at master it makes grey: plan alchemy-mixes; its row comes there). The message line: "The mixture explodes! Darius takes 7
   damage". A sound if one fits.
 * **Save**: a potion's power is new saved data: a new tag, default 0 (or the row's fixed power) for old saves; the
   fixture in `tests/saves/`.
 * design.md Alchemy: the rules above; skills.tsv's alchemy text. Unit tests: each table row, input order, reagent +
-  bottle with no skill, two potions with no skill explode, rank too low, white + dark, power per rank, the drink
+  bottle with no skill, two potions with no skill explode, rank too low, white + dark below master, power per rank, the drink
   effects with power, yellow poisons, the bottle kept by an expert drinker and lost by a normal one, an old save.
 
 ## Open questions
