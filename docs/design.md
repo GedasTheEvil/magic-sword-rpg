@@ -301,7 +301,7 @@ far as the monster bites; a monster stops at 90 % of its `reach` (so it stays in
 characters able to fight: the unconscious are spared, and with none left the party is down (the open point between
 "a random conscious character" and "still hit the unconscious"). A corpse is looted by a click or Space within 3 m.
 A hit monster flashes red (no hurt clip yet). The party wakes at Pagirys's `start`. Regions only: indoor maps place no
-monsters yet. Debug keys: K kills the nearest monster, F5 brings the map's back.
+monsters yet. Debug keys: K kills the nearest monster, F6 brings the map's back.
 
 **Turn mode** (Enter, anywhere: no limits; MM7's phases, the user 2026-12-16; plan
 [turn-mode](plan/solved/turn-mode.feature.md)): a round has four phases. The party's attack phase: each character able to act

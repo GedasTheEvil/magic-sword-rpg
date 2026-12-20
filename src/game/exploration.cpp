@@ -14,6 +14,7 @@
 #include "../rules/portrait.h"
 #include "../rules/quests.h"
 #include "../rules/turn_mode.h"
+#include "../rules/world_update.h"
 #include "../world/calendar.h"
 #include "../world/daylight.h"
 #include "../world/weather.h"
@@ -33,7 +34,6 @@
 namespace {
 
 constexpr float MAX_MOVER_SECONDS = 0.1f; // a long frame moves the doors and lifts no farther (as the party)
-constexpr float DOWN_FADE_SECONDS = 2.f; // the whole party down: the view fades out this long (plan monster-combat)
 constexpr const char* FIRST_VILLAGE = "pagirys"; // where the party wakes: the map's start
 
 } // namespace
@@ -410,9 +410,8 @@ void Exploration::leftClick(const SDL_Event& event) {
 void Exploration::rightClick(const SDL_Event& event) {
 	const auto [x, y] = context_.barPoint(event.button.x, event.button.y);
 	const ui::PartyBarLayout layout = context_.barLayout();
-	if (character_.isOpen() || spellbook_.isOpen() || ui::portraitAt(layout, x, y) >= 0 ||
-		layout.spellbook.contains(x, y) || layout.dial.contains(x, y) || layout.food.contains(x, y) ||
-		layout.gold.contains(x, y))
+	if (screens_.top() != nullptr || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y) ||
+		layout.dial.contains(x, y) || layout.food.contains(x, y) || layout.gold.contains(x, y))
 		ui::holdInfo();
 	else if (y > layout.bar.y + layout.bar.h && holdMonsterInfo(event.button.x, event.button.y))
 		return; // the monster's info box while the button is held (plan monster-info)
@@ -471,10 +470,6 @@ void Exploration::beginEvents() { context_ = screenContext(); }
 bool Exploration::handle(const SDL_Event& event) {
 	GameState& g = p_.game;
 	const bool keyDown = event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat;
-	const SDL_Scancode key = keyDown ? event.key.scancode : SDL_SCANCODE_UNKNOWN;
-	const bool down = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN, up = event.type == SDL_EVENT_MOUSE_BUTTON_UP;
-	const bool left = (down || up) && event.button.button == SDL_BUTTON_LEFT;
-	const bool right = (down || up) && event.button.button == SDL_BUTTON_RIGHT;
 	context_.freeLook = g.cam.freeLook; // an earlier event of the frame may have changed them
 	context_.pointer = !g.cam.freeLook;
 	if (keyDown) // a key may change the screen: the info box goes (plan right-click-info)
@@ -485,78 +480,130 @@ bool Exploration::handle(const SDL_Event& event) {
 			trip_ = std::exchange(context_.trip, std::nullopt);
 		return true;
 	}
-	const bool exploring = !spellbook_.isOpen() && !character_.isOpen(); // no screen open
-	if (key == SDL_SCANCODE_ESCAPE && aim_) { // plan magic-normal-spells: the aimed spell dropped
-		ui::message(aim_->spell->name + ": not cast");
-		aim_.reset();
-		return true;
-	}
 	if (event.type == SDL_EVENT_QUIT)
 		return false;
-	if (key == SDL_SCANCODE_ESCAPE) { // no screen open: the main menu over the paused game (plan main-menu)
-		ui::releaseInfo();
-		infoMonster_ = infoWalker_ = -1;
-		look_.clear();
-		menu_.open();
-		return true;
-	}
+	if (keyDown)
+		act(actionOf(event.key.scancode));
+	else
+		mouse(event);
+	return true;
+}
+
+// A key's action (key_actions.h). Only the character's screen or the spellbook can be open here (the others take
+// every event): most actions wait until they close.
+void Exploration::act(Action action) {
+	GameState& g = p_.game;
+	const bool exploring = screens_.top() == nullptr; // no screen open
+	const bool up = g.downFor < 0.f; // the party is not down
 	const bool aimCharacter = aim_ && aim_->spell->target == SpellTarget::Character;
-	if (aimCharacter && key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4)
-		aimAt(-1, static_cast<int>(key - SDL_SCANCODE_1));
-	else if (exploring && aim_ && !aimCharacter && key == SDL_SCANCODE_Q)
-		aimAt(-1, -1); // the closest in view
-	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_Z)
-		quickSpell(); // plan magic-normal-spells
-	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_R)
-		p_.rest.open(); // plan calendar
-	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_M)
-		map_.open(); // plans map-screen, cartography: or the refusal
-	else if (exploring && (key == SDL_SCANCODE_SPACE || key == SDL_SCANCODE_F))
-		use(); // F talks too (plans village-npcs, village-walkers)
-	else if (exploring && g.downFor < 0.f && key == SDL_SCANCODE_Q)
-		attackKey();
-	else if (exploring && (key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_KP_ENTER)) // plan turn-mode
-		ui::message(turn_.toggle());
-	else if (exploring && key == SDL_SCANCODE_B && turnActor_ >= 0) { // plan turn-mode: the turn passes
-		ui::message(g.party.members[static_cast<size_t>(turnActor_)].name + " waits");
-		turn_.acted(turnActor_);
-	} else if (exploring && key == SDL_SCANCODE_B && turn_.on() && turn_.phase() == TurnPhase::PartyWalk) {
-		turn_.endWalk();
-		ui::message("The walk ends: the monsters' turn");
-	} else if (exploring && key == SDL_SCANCODE_K)
-		p_.fight.killNearest(fightParty()); // debug keys (plan monster-combat): kill the nearest...
-	else if (exploring && key == SDL_SCANCODE_F5) {
-		const Outdoors* out = outdoors();
-		const Indoors* in = indoors();
-		p_.fight.respawn(
-			p_.tables,
-			out != nullptr	? out->obstacles
-			: in != nullptr ? in->obstacles
-							: std::vector<Obstacle>{}
-		); // ...respawn
-	} else if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4)
-		select(static_cast<int>(key - SDL_SCANCODE_1));
-	else if (key == SDL_SCANCODE_H && g.selected >= 0)
-		loseHealth(g.party.members[static_cast<size_t>(g.selected)], 3); // a debug key (plan portraits)
-	else if (key == SDL_SCANCODE_C) {
+	if (const int member = memberOf(action); member >= 0) {
+		if (aimCharacter)
+			aimAt(-1, member); // plan magic-normal-spells: the aimed spell's target
+		else
+			select(member);
+		return;
+	}
+	switch (action) {
+	case Action::Menu:
+		if (aim_) { // plan magic-normal-spells: the aimed spell dropped
+			ui::message(aim_->spell->name + ": not cast");
+			aim_.reset();
+		} else { // no screen open: the main menu over the paused game (plan main-menu)
+			ui::releaseInfo();
+			infoMonster_ = infoWalker_ = -1;
+			look_.clear();
+			menu_.open();
+		}
+		break;
+	case Action::Attack:
+		if (exploring && aim_ && !aimCharacter)
+			aimAt(-1, -1); // the closest in view
+		else if (exploring && up)
+			attackKey();
+		break;
+	case Action::QuickSpell:
+		if (exploring && up)
+			quickSpell(); // plan magic-normal-spells
+		break;
+	case Action::Rest:
+		if (exploring && up)
+			p_.rest.open(); // plan calendar
+		break;
+	case Action::Map:
+		if (exploring && up)
+			map_.open(); // plans map-screen, cartography: or the refusal
+		break;
+	case Action::Use:
+		if (exploring)
+			use();
+		break;
+	default:
+		actMore(action, exploring);
+	}
+}
+
+void Exploration::actMore(Action action, bool exploring) {
+	GameState& g = p_.game;
+	switch (action) {
+	case Action::TurnMode:
+		if (exploring) // plan turn-mode
+			ui::message(turn_.toggle());
+		break;
+	case Action::TurnPass:
+		if (exploring && turnActor_ >= 0) { // plan turn-mode: the turn passes
+			ui::message(g.party.members[static_cast<size_t>(turnActor_)].name + " waits");
+			turn_.acted(turnActor_);
+		} else if (exploring && turn_.on() && turn_.phase() == TurnPhase::PartyWalk) {
+			turn_.endWalk();
+			ui::message("The walk ends: the monsters' turn");
+		}
+		break;
+	case Action::Spellbook: {
 		const bool wasOpen = spellbook_.isOpen();
 		character_.close();
 		spellbook_.close();
 		aim_.reset();
 		if (!wasOpen)
 			spellbook_.open();
-	} else if (key == SDL_SCANCODE_I) {
+		break;
+	}
+	case Action::Character:
 		spellbook_.close();
 		character_.open(std::max(g.selected, 0));
-	} else if (!g.cam.freeLook && !spellbook_.isOpen() && down && left)
+		break;
+	case Action::FreeLook:
+		toggleFreeLook();
+		break;
+	case Action::DebugKill:
+		if (exploring)
+			p_.fight.killNearest(fightParty());
+		break;
+	case Action::DebugRespawn:
+		if (exploring)
+			p_.fight.respawn(p_.tables, obstaclesHere());
+		break;
+	case Action::DebugHurt:
+		if (g.selected >= 0)
+			loseHealth(g.party.members[static_cast<size_t>(g.selected)], 3); // plan portraits
+		break;
+	default:
+		break;
+	}
+}
+
+// The mouse on the view and the party bar: the clicks, free look's turn.
+void Exploration::mouse(const SDL_Event& event) {
+	GameState& g = p_.game;
+	const bool down = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN, up = event.type == SDL_EVENT_MOUSE_BUTTON_UP;
+	const bool left = (down || up) && event.button.button == SDL_BUTTON_LEFT;
+	const bool right = (down || up) && event.button.button == SDL_BUTTON_RIGHT;
+	if (!g.cam.freeLook && down && left)
 		leftClick(event);
-	else if (g.cam.freeLook && exploring && down && left) {
+	else if (g.cam.freeLook && screens_.top() == nullptr && down && left) {
 		int ww = 1, wh = 1; // free look: under the crosshair, the view's middle
 		SDL_GetWindowSize(p_.window.window, &ww, &wh);
 		clickView(static_cast<float>(ww) / 2.f, static_cast<float>(wh) / 2.f);
-	} else if (key == SDL_SCANCODE_TAB)
-		toggleFreeLook();
-	else if (!g.cam.freeLook && down && right)
+	} else if (!g.cam.freeLook && down && right)
 		rightClick(event);
 	else if (!g.cam.freeLook && up && right) {
 		ui::releaseInfo();
@@ -571,7 +618,6 @@ bool Exploration::handle(const SDL_Event& event) {
 			BodyTuning::MAX_PITCH_DEG
 		);
 	}
-	return true;
 }
 
 bool Exploration::takeTrip(const Trip& trip) {
@@ -743,57 +789,24 @@ void Exploration::moveParty(const bool* keys, float seconds) {
 	}
 }
 
+// The frame's update: the party, the world's seconds, then each system in turn. A new per-frame rule is a small
+// function (GL-free ones on the GameState: src/rules/world_update.h) called here.
 void Exploration::updateWorld(float seconds, int now) {
 	GameState& g = p_.game;
-	Indoors* in = indoors();
-	Outdoors* out = outdoors();
 	// A screen holds the party and the world still; the rest screen runs the clock itself (plan calendar).
 	const bool still = screens_.holdsWorld();
-	if (out != nullptr) { // the living monsters block the party (plan monster-combat)
-		out->withMonsters = out->obstacles;
-		p_.fight.state().addObstacles(out->withMonsters);
-		p_.villagers.addObstacles(out->withMonsters); // plan village-walkers: they block the party too
-	}
+	updateObstacles();
 	enemiesNear_ = p_.fight.state().enemyNear(g.cam.body.x, g.cam.body.z, SAFE_DISTANCE);
 	screens_.update(seconds); // the rest screen's fast clock (plan calendar)
 	const float world = still ? 0.f : turnSeconds(seconds);
 	if (!still && g.downFor < 0.f)
 		moveParty(Scenario::keyboard(SDL_GetKeyboardState(nullptr)), seconds);
 	g.maps.see(mapName(g.mapDir), g.cam.body.x, g.cam.body.z); // plan map-screen
-	if (world > 0.f) { // a screen holds the world and the clock (plan time-of-day), a turn's wait too (plan turn-mode)
-		g.time.pass(world);
-		const Ground& base = in != nullptr ? static_cast<const Ground&>(*in->ground) : *out->ground;
-		const ObstacleGround ground(base, in != nullptr ? in->obstacles : out->obstacles);
-		p_.fight.update(ground, fightParty(), world, !turn_.on()); // the monsters' walk phase: no blows
-		p_.villagers.update(ground, partySpot(), world);
-	}
-	{ // plan rain: its loop outdoors while rain falls (not snow), its level by how much
-		const Weather weather = weatherAt(g.time, g.sky);
-		const bool rains = out != nullptr && weather.falling > 0.f && !weather.snow;
-		weatherSound_.Play(rains ? MEDIA_DIR "sounds/weather/rain.wav" : "", weather.falling);
-	}
-	// The whole party down (plan monster-combat): the view fades out, then it wakes at the first village.
-	if (p_.fight.state().partyDown() && g.downFor < 0.f) {
-		g.downFor = 0.f;
-		ui::message("The whole party is down");
-	}
-	if (g.downFor >= 0.f) {
-		g.downFor += seconds;
-		if (g.downFor >= DOWN_FADE_SECONDS) {
-			wakeParty(g.party);
-			p_.fight.state().clearDown();
-			g.downFor = -1.f;
-			g.waking = true;
-			trip_ = Trip{.map = FIRST_VILLAGE};
-		}
-	}
-	// plan village-quests: a kill goal met on this map; a given quest's says so
-	for (const QuestRow* q : markKills(p_.partyTables, g.party, mapName(g.mapDir), [&](const auto& ids) {
-			 return p_.fight.state().cleared(ids);
-		 }))
-		if (questStep(g.party, *q) == QuestStep::Ready)
-			if (const NpcRow* giver = p_.tables.npc(q->giver))
-				ui::message(std::format("Quest goal met: back to {}", giver->name));
+	if (world > 0.f) // a screen holds the world and the clock (plan time-of-day), a turn's wait too (plan turn-mode)
+		runWorld(world);
+	updateWeatherSound();
+	fallAndWake(seconds);
+	say(questGoalsMet(p_.tables, p_.partyTables, g, [&](const auto& ids) { return p_.fight.state().cleared(ids); }));
 	last_ = now;
 	updateMovers(seconds);
 	updateHints();
@@ -802,13 +815,60 @@ void Exploration::updateWorld(float seconds, int now) {
 		loseHealth(g.party.members[static_cast<size_t>(h.member)], h.value);
 	p_.options.hurts.clear();
 	g.selected = keepSelection(p_.partyTables, g.party, g.selected);
-	for (const std::string& id : expireBuffs(g.party, g.time.minutes)) // plan magic-normal-spells
-		if (const SpellRow* spell = p_.tables.spell(id))
-			ui::message(spell->name + " ends");
-	// The worn gear's hit_points and spell_points and attributes: the maxima follow at once (plan
-	// character-stats-page).
-	for (Character& c : g.party.members)
-		updateMaxima(p_.tables, p_.partyTables, c);
+	say(endBuffs(p_.tables, g));
+	followMaxima(p_.tables, p_.partyTables, g);
+}
+
+void Exploration::say(const std::vector<std::string>& messages) {
+	for (const std::string& m : messages)
+		ui::message(m);
+}
+
+// The living monsters block the party outdoors (plan monster-combat), the villagers too (plan village-walkers).
+void Exploration::updateObstacles() {
+	if (Outdoors* out = outdoors(); out != nullptr) {
+		out->withMonsters = out->obstacles;
+		p_.fight.state().addObstacles(out->withMonsters);
+		p_.villagers.addObstacles(out->withMonsters);
+	}
+}
+
+// The world's seconds: the clock, the monsters, the villagers.
+void Exploration::runWorld(float world) {
+	GameState& g = p_.game;
+	g.time.pass(world);
+	const Indoors* in = indoors();
+	const Ground& base = in != nullptr ? static_cast<const Ground&>(*in->ground) : *outdoors()->ground;
+	const ObstacleGround ground(base, obstaclesHere());
+	p_.fight.update(ground, fightParty(), world, !turn_.on()); // the monsters' walk phase: no blows
+	p_.villagers.update(ground, partySpot(), world);
+}
+
+// plan rain: its loop outdoors while rain falls (not snow), its level by how much.
+void Exploration::updateWeatherSound() {
+	const Weather weather = weatherAt(p_.game.time, p_.game.sky);
+	const bool rains = outdoors() != nullptr && weather.falling > 0.f && !weather.snow;
+	weatherSound_.Play(rains ? MEDIA_DIR "sounds/weather/rain.wav" : "", weather.falling);
+}
+
+// The whole party down (plan monster-combat): the view fades out, then it wakes at the first village.
+void Exploration::fallAndWake(float seconds) {
+	const DownStep step = updateDown(p_.game, p_.fight.state().partyDown(), seconds);
+	if (step.fell)
+		ui::message("The whole party is down");
+	if (step.woke) {
+		p_.fight.state().clearDown();
+		trip_ = Trip{.map = FIRST_VILLAGE};
+	}
+}
+
+const std::vector<Obstacle>& Exploration::obstaclesHere() const {
+	static const std::vector<Obstacle> NONE;
+	if (const Outdoors* out = outdoors())
+		return out->obstacles;
+	if (const Indoors* in = indoors())
+		return in->obstacles;
+	return NONE;
 }
 
 // The doors and lifts (plan map-movers), the party on them.
@@ -890,43 +950,63 @@ void Exploration::draw(int w, int h) {
 	const Clouds clouds = cloudsOver(weatherAt(g.time, g.sky), day);
 	const Float3 sunColour = day.sun;
 	dimDay(day, clouds);
-	float glare = 0.f;
+	easeGlare(drawView(w, h, day, clouds));
+	followMinimap();
+	const ScreenContext shown = screenContext();
+	if (!menu_.isOpen()) { // the main menu hides the bar (plan main-menu)
+		p_.hud.draw(hudFrame(sunColour, shown), w, h, now_);
+		if (!screens_.fullScreen())
+			drawMonsterInfo(w, h); // over the view, never over the bar (plan monster-info)
+	}
+	screens_.draw(shown); // over the party bar: the character's screen, the rest screen, a building's or a talk
+}
+
+// The 3D view, or the screens' ground under a full screen; the glare the view gets.
+float Exploration::drawView(int w, int h, const Daylight& day, const Clouds& clouds) {
+	const GameState& g = p_.game;
 	// A screen takes the window above the party bar: no 3D view behind it (plan full-screen-screens).
 	if (screens_.fullScreen()) {
 		glViewport(0, 0, w, h);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		ui::screenGround(w, h);
-	} else {
-		DrawScene(
-			*p_.world,
-			g.cam,
-			p_.scene.standing,
-			p_.scene.flames,
-			p_.fight,
-			p_.villagers,
-			day,
-			clouds,
-			ownLights(),
-			w,
-			h
-		);
-		if (indoors() == nullptr) // plan rain
-			Precipitation::draw(clouds, g.cam.body.x, g.cam.eye(), g.cam.body.z, static_cast<float>(now_) / 1000.f);
-		// The glare: the view turned to a sun in the open, what the clouds leave of it; none indoors or at night.
-		const ViewRay ahead = RayThrough(g.cam, 0.f, 0.f, static_cast<float>(w) / static_cast<float>(h));
-		const float cosine = ahead.dx * day.sunAt[0] + ahead.dy * day.sunAt[1] + ahead.dz * day.sunAt[2];
-		const float off = std::acos(std::clamp(cosine, -1.f, 1.f)) * 180.f / std::numbers::pi_v<float>;
-		glare = glareOf(off, day.sunAt[1]) * glareLeft(clouds);
-		if (indoors() != nullptr)
-			glare = 0.f;
-		else if (glare > 0.f)
-			glare *= SunOpen(g.cam, day.sunAt, w, h);
+		return 0.f;
 	}
-	// Eased in and out over ~0.3 s, the eye adapting.
+	DrawScene(
+		*p_.world,
+		g.cam,
+		p_.scene.standing,
+		p_.scene.flames,
+		p_.fight,
+		p_.villagers,
+		day,
+		clouds,
+		ownLights(),
+		w,
+		h
+	);
+	if (indoors() != nullptr)
+		return 0.f; // no rain, no glare indoors
+	// plan rain
+	Precipitation::draw(clouds, g.cam.body.x, g.cam.eye(), g.cam.body.z, static_cast<float>(now_) / 1000.f);
+	// The glare: the view turned to a sun in the open, what the clouds leave of it; none at night.
+	const ViewRay ahead = RayThrough(g.cam, 0.f, 0.f, static_cast<float>(w) / static_cast<float>(h));
+	const float cosine = ahead.dx * day.sunAt[0] + ahead.dy * day.sunAt[1] + ahead.dz * day.sunAt[2];
+	const float off = std::acos(std::clamp(cosine, -1.f, 1.f)) * 180.f / std::numbers::pi_v<float>;
+	const float glare = glareOf(off, day.sunAt[1]) * glareLeft(clouds);
+	return glare > 0.f ? glare * SunOpen(g.cam, day.sunAt, w, h) : glare;
+}
+
+// The glare shown eased in and out over ~0.3 s, the eye adapting.
+void Exploration::easeGlare(float glare) {
 	constexpr float GLARE_EASE_SECONDS = 0.1f;
 	const float since = static_cast<float>(std::max(now_ - glareAt_, 0)) / 1000.f;
 	glare_ += (glare - glare_) * (1.f - std::exp(-since / GLARE_EASE_SECONDS));
 	glareAt_ = now_;
+}
+
+// The minimap on the party's spot; the monsters' dots under Far Sight (plan magic-normal-spells).
+void Exploration::followMinimap() {
+	const GameState& g = p_.game;
 	MinimapView& minimap = p_.scene.minimap;
 	if (const Indoors* in = indoors(); in != nullptr)
 		minimap.follow(in->map, p_.tables, g.cam.body.x, g.cam.body.z, g.cam.body.feet);
@@ -935,13 +1015,18 @@ void Exploration::draw(int w, int h) {
 	minimap.monsters.clear();
 	minimap.corpses.clear();
 	minimap.peaceful.clear();
-	if (const Buff* sight = partyBuff(g.party, SpellEffect::FarSight)) // plan magic-normal-spells
+	if (const Buff* sight = partyBuff(g.party, SpellEffect::FarSight))
 		p_.fight.minimapDots(sight->rank, minimap.monsters, minimap.peaceful, minimap.corpses);
+}
+
+// What the party bar shows this frame (`sunColour`: the day's, for the glare; `shown`: the window and the pointer).
+PartyHudFrame Exploration::hudFrame(const Float3& sunColour, const ScreenContext& shown) const {
+	const GameState& g = p_.game;
 	const FightState& fight = p_.fight.state();
-	PartyHudFrame hud{&p_.partyTables, &g, &minimap};
+	PartyHudFrame hud{&p_.partyTables, &g, &p_.scene.minimap};
 	hud.spellbook = spellbook_.isOpen();
 	hud.data = &p_.tables; // the buffs' icons (plan magic-normal-spells)
-	hud.characterScreen = character_.isOpen() || p_.rest.isOpen(); // a screen with its own info boxes
+	hud.screenInfo = screens_.ownsInfo();
 	for (int i = 0; i < PARTY_SIZE; i++) // plan monster-combat: recovering portraits grey, the acting one flashes
 		hud.recovering[static_cast<size_t>(i)] = fight.recovering(i);
 	hud.acted = fight.acted();
@@ -963,17 +1048,11 @@ void Exploration::draw(int w, int h) {
 	}
 	hud.months = &p_.tables.months; // plan calendar
 	hud.calendar = knows(g.party, "calendar");
-	const ScreenContext shown = screenContext();
 	if (shown.pointer) {
 		hud.pointer = true;
 		const ui::Point bar = shown.barPoint(shown.mouse.x, shown.mouse.y);
 		hud.pointerX = bar.x;
 		hud.pointerY = bar.y;
 	}
-	if (!menu_.isOpen()) { // the main menu hides the bar (plan main-menu)
-		p_.hud.draw(hud, w, h, now_);
-		if (!screens_.fullScreen())
-			drawMonsterInfo(w, h); // over the view, never over the bar (plan monster-info)
-	}
-	screens_.draw(shown); // over the party bar: the character's screen, the rest screen, a building's or a talk
+	return hud;
 }

@@ -35,6 +35,10 @@ bool ScreenStack::needsPointer() const {
 	return std::ranges::any_of(screens_, [](const Screen* s) { return s->isOpen() && s->needsPointer(); });
 }
 
+bool ScreenStack::ownsInfo() const {
+	return std::ranges::any_of(screens_, [](const Screen* s) { return s->isOpen() && s->ownsInfo(); });
+}
+
 void ScreenStack::update(float seconds) const {
 	for (Screen* s : screens_)
 		if (s->isOpen())

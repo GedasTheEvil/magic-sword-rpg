@@ -7,6 +7,7 @@
 // and its drawing: the 3D view, the party bar, the screens. main sets it up and runs the loop.
 
 #include "fight.h"
+#include "key_actions.h"
 #include "link_screens.h"
 #include "map_view.h"
 #include "main_menu_view.h"
@@ -23,8 +24,10 @@
 #include "../audio/sound.h"
 #include "../rules/game_state.h"
 #include "../rules/turn_mode.h"
+#include "../world/daylight.h"
 #include "../world/links.h"
 #include "../world/tables.h"
+#include "../world/weather.h"
 #include <SDL3/SDL_events.h>
 #include <map>
 #include <memory>
@@ -118,15 +121,31 @@ class Exploration {
 	bool castSpell(int member, const SpellRow& spell, int monster, int character);
 	void quickSpell(); // Z: the next ready one's quick spell, as Q attacks
 	void aimAt(int monster, int character); // the aimed spell cast
+	// A key's action (plan exploration-split: the table in key_actions.h); actMore: the rest of them.
+	void act(Action action);
+	void actMore(Action action, bool exploring);
+	void mouse(const SDL_Event& event); // the clicks and free look's turn
 	void leftClick(const SDL_Event& event);
 	void rightClick(const SDL_Event& event);
 	void toggleFreeLook();
 	// The trip taken (plan map-links): false when the window closed during its loading.
 	bool takeTrip(const Trip& trip);
+	// The frame's systems in turn (plan exploration-split); the GL-free rules in src/rules/world_update.h.
 	void updateWorld(float seconds, int now);
+	void updateObstacles();
+	void runWorld(float world); // the world's seconds: the clock, the monsters, the villagers
+	void updateWeatherSound();
+	void fallAndWake(float seconds);
+	static void say(const std::vector<std::string>& messages); // on the message line
+	[[nodiscard]] const std::vector<Obstacle>& obstaclesHere() const; // the map's decor
 	void updateMovers(float seconds);
 	void updateHints();
 	[[nodiscard]] std::vector<SceneLight> ownLights() const; // plan magic-normal-spells
+	// The frame drawn (plan exploration-split): the view, the glare, the minimap, the party bar's frame.
+	float drawView(int w, int h, const Daylight& day, const Clouds& clouds);
+	void easeGlare(float glare);
+	void followMinimap();
+	[[nodiscard]] PartyHudFrame hudFrame(const Float3& sunColour, const ScreenContext& shown) const;
 
 	Parts p_;
 	CharacterScreen character_;

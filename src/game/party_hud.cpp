@@ -164,7 +164,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	messageLine(layout.message, now);
 	if (!frame.banner.empty())
 		banner(layout.message, frame.banner, frame.steps);
-	if (frame.pointer && !frame.spellbook && !frame.characterScreen) {
+	if (frame.pointer && !frame.screenInfo) {
 		const int hovered = ui::portraitAt(layout, frame.pointerX, frame.pointerY);
 		if (hovered >= 0)
 			ui::info(
@@ -186,9 +186,9 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 		else if (!frame.look.empty())
 			ui::info({frame.pointerX - 1.f, frame.pointerY - 1.f, 2.f, 2.f}, frame.look);
 	}
-	if (!frame.spellbook && !frame.characterScreen)
+	if (!frame.screenInfo)
 		buffs(frame, canvasW);
-	if (!frame.characterScreen && !frame.spellbook) // one drawInfo a frame: the screen's
+	if (!frame.screenInfo) // one drawInfo a frame: the screen's
 		ui::drawInfo(small_, {0.f, 0.f, canvasW, 100.f});
 	ui::endScreen();
 }

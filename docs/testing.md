@@ -41,8 +41,9 @@ the party made), then the first region, Pagirys (`content/maps/regions/pagirys`,
 `--at X Z` and `--yaw DEG` a place in it (also with `--shot`), `--use` uses the door in reach or takes a dialog's
 first option after the first frame (with `--shot --frames 6`: the building screen, the map behind a door, the
 neighbour after the travel prompt), `--no-sound` silent (`--shot` is too). Keys: W S or up and
-down walk, left and right turn, A D strafe, Shift runs, X jumps, Space uses a door (or loots a corpse), Q attacks, a click on a monster attacks it, K and F5
-kill the nearest monster and respawn the map's (debug), Page Up and Page
+down walk, left and right turn, A D strafe, Shift runs, X jumps, Space uses a door (or loots a corpse), Q attacks, a click on a monster attacks it, K and F6
+kill the nearest monster and respawn the map's (debug; F6 since plan exploration-split, F5 and F9 kept for quick save
+and load; the keys' table: `src/game/key_actions.h`, debug keys behind `DEBUG_KEYS`), Page Up and Page
 Down look, End looks ahead, Tab switches free look and the fixed camera (the right mouse button held looks), 1 to 4
 select a character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (drag items
 in its grid, onto its doll, onto a portrait; a portrait shows that character), C opens the spellbook (or its button),
@@ -146,7 +147,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `use` | Use what is in reach: loot a corpse, talk to a walker, use a door, pick a forage plant: `key Space` (F does the same). |
 | `attack` | The next ready character attacks the closest monster in view: `key Q` (plan monster-combat). |
 | `kill` | Kill the living monster nearest the party (its experience shared): the debug `key K`. |
-| `respawn` | The map's monsters back, its kills forgotten: the debug `key F5`. |
+| `respawn` | The map's monsters back, its kills forgotten: the debug `key F6`. |
 | `shot NAME` | Write this frame to `tests/out/<script>/NAME.png`. |
 | `expect FIELD [N] OP VALUE` | Check a field now (below); OP is `<`, `<=`, `==`, `!=`, `>=` or `>`. A failure is reported and the run goes on. |
 

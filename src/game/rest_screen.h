@@ -60,6 +60,7 @@ class RestScreen : public Screen {
 	void update(float seconds) override;
 	void draw(const ScreenContext& c) override;
 	[[nodiscard]] bool needsPointer() const override { return true; }
+	[[nodiscard]] bool ownsInfo() const override { return true; }
 
   private:
 	std::function<RestContext()> context_;

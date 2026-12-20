@@ -49,7 +49,7 @@ struct PartyHudFrame {
 	bool pointer = false; // the mouse is a pointer (the fixed camera mode): pointerX, pointerY on the bar's canvas
 	float pointerX = 0.f, pointerY = 0.f;
 	bool spellbook = false; // the spellbook screen open
-	bool characterScreen = false; // the character's screen open (plan inventory-screen): it has the info boxes
+	bool screenInfo = false; // a screen with its own info boxes open (the character's, the spellbook, the rest screen)
 	// The fight (plan monster-combat): per character the share of its recovery left (its portrait greys), the one
 	// who acted last and when (its frame flashes), the fade of the whole party down (0 to 1, black), the free look's
 	// crosshair.

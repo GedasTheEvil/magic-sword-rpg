@@ -3,8 +3,9 @@
 
 // The screens over the game (plan architecture-game-state, step 5): a building's screen, a talk, the travel prompt,
 // the rest screen, the character's screen, the spellbook. Each one open takes the events it wants (the rest go to the
-// exploration's input, src/game/explore_input.h) and holds the world still; the stack holds them in a fixed order:
-// the first open one is the top. A new screen (the main menu, a shop) is a new Screen added to the stack.
+// exploration's input, Exploration::handle in src/game/exploration.cpp) and holds the world still; the stack holds them
+// in a fixed order: the first open one is the top. A new screen (the main menu, a shop) is a new Screen added to the
+// stack.
 
 #include "../core/ui_layout.h"
 #include "../render/ui_draw.h"
@@ -59,6 +60,8 @@ class Screen {
 	[[nodiscard]] virtual bool fullScreen() const { return true; }
 	// It needs the pointer: free look lets it go while it is open (plans village-npcs, village-walkers).
 	[[nodiscard]] virtual bool needsPointer() const { return false; }
+	// It shows its own info boxes: the party bar's (a portrait's, the buffs) stay off while it is open.
+	[[nodiscard]] virtual bool ownsInfo() const { return false; }
 };
 
 class ScreenStack {
@@ -70,6 +73,7 @@ class ScreenStack {
 	[[nodiscard]] bool holdsWorld() const;
 	[[nodiscard]] bool fullScreen() const;
 	[[nodiscard]] bool needsPointer() const;
+	[[nodiscard]] bool ownsInfo() const;
 	void update(float seconds) const;
 	// The open ones, the lowest first.
 	void draw(const ScreenContext& c) const;

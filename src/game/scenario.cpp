@@ -1,6 +1,7 @@
 // The scenario runner (plan scenario-runner), ported from dungeon-crawl's src/test/scenario.cpp: the same result
 // lines and exit codes, this game's commands.
 #include "scenario.h"
+#include "key_actions.h"
 #include "../core/logger.h"
 #include "../core/paths.h"
 #include "../core/scenario_script.h"
@@ -329,11 +330,11 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 	case Cmd::Attack:
 	case Cmd::Kill:
 	case Cmd::Respawn: {
-		// use: Space; attack: Q; kill and respawn: the debug keys K and F5 (plan monster-combat).
-		const SDL_Scancode key = c.cmd == Cmd::Use		 ? SDL_SCANCODE_SPACE
-								 : c.cmd == Cmd::Attack	 ? SDL_SCANCODE_Q
-								 : c.cmd == Cmd::Kill	 ? SDL_SCANCODE_K
-								 : c.cmd == Cmd::Respawn ? SDL_SCANCODE_F5
+		// use, attack, and the debug kill and respawn (plan monster-combat): their keys (key_actions.h).
+		const SDL_Scancode key = c.cmd == Cmd::Use		 ? keyOf(Action::Use)
+								 : c.cmd == Cmd::Attack	 ? keyOf(Action::Attack)
+								 : c.cmd == Cmd::Kill	 ? keyOf(Action::DebugKill)
+								 : c.cmd == Cmd::Respawn ? keyOf(Action::DebugRespawn)
 														 : SDL_GetScancodeFromName(c.word.c_str());
 		pushKey(key, true, v);
 		pushKey(key, false, v);

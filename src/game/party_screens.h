@@ -45,6 +45,7 @@ class CharacterScreen : public Screen {
 	[[nodiscard]] bool needsPointer() const override {
 		return true;
 	} // also in free look (plan inventory-free-look-pointer)
+	[[nodiscard]] bool ownsInfo() const override { return true; }
 
   private:
 	void show(CharacterPage page);
@@ -88,6 +89,7 @@ class SpellbookScreen : public Screen {
 	bool handle(const SDL_Event& event, ScreenContext& c) override;
 	void draw(const ScreenContext& c) override;
 	[[nodiscard]] bool needsPointer() const override { return true; }
+	[[nodiscard]] bool ownsInfo() const override { return true; }
 
   private:
 	[[nodiscard]] Character* shown() const; // the selected one's book; null: no one

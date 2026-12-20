@@ -1,0 +1,40 @@
+#ifndef WORLD_UPDATE_H
+#define WORLD_UPDATE_H
+
+// The world's per-frame rules on the GameState (plan exploration-split: out of Exploration::updateWorld), each a small
+// system with no GL; what they have for the message line they return. A new per-frame rule gets its own function
+// here and one call in updateWorld.
+
+#include "game_state.h"
+#include "party_tables.h"
+#include "../world/tables.h"
+#include <functional>
+#include <string>
+#include <vector>
+
+// The whole party down (plan monster-combat): the view fades out this long, then it wakes at the first village.
+inline constexpr float DOWN_FADE_SECONDS = 2.f;
+
+// What the fall did this frame.
+struct DownStep {
+	bool fell = false; // the whole party went down: the fade starts
+	bool woke = false; // the fade ended: the party woke (wakeParty), `waking` set; the trip to the village is next
+};
+// `down`: the fight says the whole party is down. The fade's seconds counted in `downFor`.
+DownStep updateDown(GameState& g, bool down, float seconds);
+
+// plan village-quests: the kill goals met on the map now (`cleared`: as markKills); a given quest's message.
+std::vector<std::string> questGoalsMet(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	GameState& g,
+	const std::function<bool(const std::vector<std::string>&)>& cleared
+);
+
+// plan magic-normal-spells: the buffs ended by the clock; each one's message.
+std::vector<std::string> endBuffs(const Tables& tables, GameState& g);
+
+// plan character-stats-page: each one's maxima follow the worn gear and the buffs at once.
+void followMaxima(const Tables& tables, const PartyTables& partyTables, GameState& g);
+
+#endif

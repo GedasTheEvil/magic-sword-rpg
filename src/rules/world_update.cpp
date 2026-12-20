@@ -1,0 +1,51 @@
+#include "world_update.h"
+#include "character_stats.h"
+#include "combat.h"
+#include "quests.h"
+#include "../world/links.h"
+#include <format>
+
+DownStep updateDown(GameState& g, bool down, float seconds) {
+	DownStep step;
+	if (down && g.downFor < 0.f) {
+		g.downFor = 0.f;
+		step.fell = true;
+	}
+	if (g.downFor >= 0.f) {
+		g.downFor += seconds;
+		if (g.downFor >= DOWN_FADE_SECONDS) {
+			wakeParty(g.party);
+			g.downFor = -1.f;
+			g.waking = true;
+			step.woke = true;
+		}
+	}
+	return step;
+}
+
+std::vector<std::string> questGoalsMet(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	GameState& g,
+	const std::function<bool(const std::vector<std::string>&)>& cleared
+) {
+	std::vector<std::string> said;
+	for (const QuestRow* q : markKills(partyTables, g.party, mapName(g.mapDir), cleared))
+		if (questStep(g.party, *q) == QuestStep::Ready)
+			if (const NpcRow* giver = tables.npc(q->giver))
+				said.push_back(std::format("Quest goal met: back to {}", giver->name));
+	return said;
+}
+
+std::vector<std::string> endBuffs(const Tables& tables, GameState& g) {
+	std::vector<std::string> said;
+	for (const std::string& id : expireBuffs(g.party, g.time.minutes))
+		if (const SpellRow* spell = tables.spell(id))
+			said.push_back(spell->name + " ends");
+	return said;
+}
+
+void followMaxima(const Tables& tables, const PartyTables& partyTables, GameState& g) {
+	for (Character& c : g.party.members)
+		updateMaxima(tables, partyTables, c);
+}
