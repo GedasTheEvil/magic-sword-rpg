@@ -15,15 +15,15 @@ the class's maximum; masters of the magic schools by the path (plan [path-choice
   skill and rank, for the selected character; the refusal says why: level too low, class cannot, the rank before is
   missing, gold).
 * Prices per rank (a column of `skill_ranks.tsv`), balanced there.
-* First trainers in Laumkiemis (expert only; agent's default): the smith Tautvydas (sword, axe, mace, light and medium
-  armour, shield, repair), the hunter Eitvilas (bow, spear, dagger), the herb woman Žieda (alchemy, body), the
-  guilds' people (Ugnė fire, Audrius air), Brother Anselm (spirit, mind, identify item). Master and grandmaster
-  trainers come with the town plans (plan kernave-guilds names them).
+* Laumkiemis has three expert teachers, no more (the user, 2026-12-20): fire (the fire keeper Ugnė, Guild of Fire),
+  air (the wind reader Audrius, Guild of Air), alchemy (the herb woman Žieda). Every other skill's trainers, and
+  every master and grandmaster, come with the town plans (plan kernave-guilds names them); the play scripts use the
+  three.
 * Master of a magic school checks the path (plan path-choice); until it exists, master of a magic school is refused
   ("not before the party chooses its path").
 * Unit tests: each refusal; the rank and gold after; the class's maximum.
 
 ## Play-test
 
-* A play script with a character at skill level 4 in sword: Tautvydas teaches expert for gold; at level 3 he refuses
-  and says why.
+* A play script with a Sorcerer at fire level 4 in Laumkiemis: Ugnė teaches expert for gold; at level 3 she refuses
+  and says why. Žieda teaches alchemy expert the same way.

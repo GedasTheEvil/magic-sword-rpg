@@ -188,7 +188,8 @@ in the grid, never worn: the player puts them on (the user 2026-12-16). Nothing 
 
 **Skills: a level and a rank**, MM's way. Skill points from character levels raise a skill's level; a trainer in a
 town teaches the next rank (normal, expert, master, grandmaster) for gold once the level is high enough. Each class
-has a maximum rank per skill (none: cannot learn it). The skills:
+has a maximum rank per skill (none: cannot learn it). Laumkiemis has three expert teachers: fire, air and alchemy
+(the user, 2026-12-20; plan [rank-trainers](plan/rank-trainers.feature.draft.opus.md)); the rest are in the towns. The skills:
 
 * Weapons: dagger, sword, axe, spear, mace, staff, bow, sling.
 * Armour: light, medium, heavy, shield (by weight, not material: light is gambeson, padded linen, fur, leather;
