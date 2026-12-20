@@ -202,7 +202,9 @@ promotion follows the party's path. The path gates:
   never both.
 * Light targets the undead and the demons above all (the user, 2026-12-20; [game-lore.md](game-lore.md#creatures)):
   its spells hit them hardest or work only on them. A demon is marked like an undead (a `demon` column beside
-  `undead` in monsters.tsv, when the first demon comes).
+  `undead` in monsters.tsv, when the first demon comes). Spirit's Turn Undead is the weak version; Light's are far
+  stronger: massive damage to every undead in sight, or one undead destroyed outright. Weapon enchantments against
+  undead or demons come too (later drafts).
 
 **Six attributes:** might, intellect, personality, endurance, accuracy, speed. No luck: every bonus is a visible number
 (what luck did in MM, criticals and resistances, comes from visible numbers or goes). Intellect drives the elemental
