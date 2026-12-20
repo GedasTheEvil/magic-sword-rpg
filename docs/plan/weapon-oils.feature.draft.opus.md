@@ -21,8 +21,8 @@ Essence of poison, a basic colour from fly agaric) + dark = Poison oil: for a fe
 * **Time**: a few minutes, MM-like (game time once plan time-of-day exists, play time till then; the
   implementer's number from the oil's power); the weapon's info box and a mark on its picture show the coat and the
   time left; it runs out with a message line.
-* **Timed effects**: the timer this plan builds is the one plan [alchemy-mixes](alchemy-mixes.feature.draft.opus.md)
-  reuses for resistances and buffs (or reuse a spell plan's, if one made it first).
+* **Timed effects**: the timer this plan builds is the one plans [alchemy-elements](alchemy-elements.feature.draft.opus.md) and [alchemy-grey](alchemy-grey.feature.draft.opus.md)
+  reuse for resistances, buffs and regeneration (or reuse a spell plan's, if one made it first).
 * **Save**: a weapon's coat is new saved data: a new tag, none for old saves; the fixture in `tests/saves/`.
 * design.md Alchemy and Combat: the rule. Unit tests: applying, replacing, the extra damage resisted and immune,
   the timer running out, the save round trip, an old save.

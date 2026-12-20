@@ -16,7 +16,8 @@ basic colours, each from a reagent in an empty bottle, by anyone, no skill; none
 
 A table of four columns says every mix: input 1, input 2, result, the alchemy rank it needs. Mixing a reagent with
 an empty bottle needs no skill; mixing two potions needs Alchemy, so a normal alchemist already brews potions with
-effects. Higher ranks and more mixes: plan [alchemy-mixes](alchemy-mixes.feature.draft.opus.md).
+effects. Higher ranks and more mixes: plans [alchemy-elements](alchemy-elements.feature.draft.opus.md),
+[alchemy-grey](alchemy-grey.feature.draft.opus.md), [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md).
 
 ## Plan
 
@@ -39,7 +40,7 @@ effects. Higher ranks and more mixes: plan [alchemy-mixes](alchemy-mixes.feature
   the real potions); the Essence of poison poisons the drinker (Poisoned).
 * **Healing and mana potions** (the default, the user may change it): Essence of health + white: the Healing
   potion (today's row; +5 health, +1 per 2 power); Essence of magic + white: a Mana potion (+5 mana, +1 per 2
-  power); both rank normal. Today's Healing potion keeps its id (shops, start items, saves). The Potion of might stays as it is until plan alchemy-mixes.
+  power); both rank normal. Today's Healing potion keeps its id (shops, start items, saves). The Potion of might stays as it is until plan alchemy-elements.
 * **White and dark potions**: basic colours as the others, each from a reagent in a bottle. Which reagents (open,
   the default): two new reagents with a forage spot each in Pagirys, a pale one for white (e.g. birch sap, or
   snowdrop) and a dark one for dark (e.g. black henbane, or nightshade); new reagents.tsv rows, plants, models.
@@ -52,7 +53,7 @@ effects. Higher ranks and more mixes: plan [alchemy-mixes](alchemy-mixes.feature
 * **Failure: MM's explosion**. Two inputs whose pair is not in the table, a brewer below the row's rank, or two
   potions mixed with no Alchemy: both inputs are lost and the brewer takes damage by the higher input's tier (a
   reagent or a colour small, a normal mix more, master's big, a grandmaster's can kill; numbers in a table or
-  constants, in design.md). White + dark below master explodes (at master it makes grey: plan alchemy-mixes; its row comes there). The message line: "The mixture explodes! Darius takes 7
+  constants, in design.md). White + dark below master explodes (at master it makes grey: plan alchemy-grey; its row comes there). The message line: "The mixture explodes! Darius takes 7
   damage". A sound if one fits.
 * **Save**: a potion's power is new saved data: a new tag, default 0 (or the row's fixed power) for old saves; the
   fixture in `tests/saves/`.
