@@ -35,12 +35,13 @@ Decided (the user, 2026-12-21):
   | Magic shop | identify item, repair (the user, 2026-12-21) |
   | Drill yard / weapon master | armsmaster, bodybuilding |
   | Herb woman | alchemy |
-  | Trader | merchant, identify item |
+  | Trader | identify item; never merchant: against its interest (the user, 2026-12-21) |
   | Church / monastery | meditation, learning, identify item |
   | Žynys / seer | learning, perception |
   | Hunter | perception |
   | Tavern | disarm traps (the user, 2026-12-21) |
 
+* Open (the user's): who teaches merchant (not a trader).
 * Open (the user's): which of these Laumkiemis has. Proposal: the two guilds (Ugnė, Audrius), the smith (mace, dagger), Eitvilas the hunter,
   Žieda the herb woman, the tavern.
 * design.md, Party, Skills: the rule is in (2026-12-21); the trades table goes there once confirmed.
