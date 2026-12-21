@@ -239,8 +239,9 @@ town teaches the next rank (normal, expert, master, grandmaster) for gold once t
 has a maximum rank per skill (none: cannot learn it). Laumkiemis has three expert teachers: fire, air and alchemy
 (the user, 2026-12-20; plan [rank-trainers](plan/rank-trainers.feature.draft.opus.md)); the rest are in the towns.
 A new skill (none to normal) is learned from its trade's teacher, MM7's way, no skill guild (the user, 2026-12-21;
-plan [skill-teachers](plan/skill-teachers.feature.draft.opus.md)): a magic guild teaches its school, a smith repair,
-a herb woman alchemy, and so on. Its price is a default per skill, adjusted as an item's by reputation and the
+plan [skill-teachers](plan/skill-teachers.feature.draft.opus.md)): a magic guild teaches its school, a shop the skills
+of what it sells and no more (a smith selling maces and daggers: mace and dagger; a light armour merchant: light
+armour), a herb woman alchemy, the tavern disarm traps. Its price is a default per skill, adjusted as an item's by reputation and the
 merchant skill. In a guild, learning too needs the membership. A skill the character's class cannot learn is not
 listed at all. The skills:
 
@@ -471,6 +472,10 @@ cast once from an item, by anyone, no mana. The Christian form a scroll (2 x 1 c
 read with rune lore), the same otherwise. Dungeons whose puzzles need a spell (the Sorcerer's proving grounds:
 plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md); the first, the fire proving grounds in Pagirys,
 needs Fire Bolt; the other three in the three regions of the duke's errand: water Belozersk, earth Medvėgalis, air Ritterburg) have a magic shop in their town that sells the scrolls.
+
+**Magic shop** (the user, 2026-12-21; plan [magic-shop](plan/magic-shop.feature.draft.opus.md)): open to all, not a
+guild; sells scrolls or rune sticks, rings, amulets, belts, boots, gloves and cloaks, some enchanted, some plain. Shops
+never sell unidentified items. It teaches identify item and repair. Most towns have one; Pagirys does not.
 
 ## Movement
 
