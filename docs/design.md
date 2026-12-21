@@ -59,6 +59,14 @@ homeland's faces first.
 **The Order's mark** (plan [germanic-faces](plan/germanic-faces.feature.md), our own sign): an upright
 cross, its foot longer, in a ring; dark on a white habit, white on a dark one.
 
+**Hair** (the user, 2026-12-21: the shell hair looked like glazed clay): hair, beards, brows and lashes are strands,
+never a solid shell. Every person made from an MPFB body (portraits, doll figures, villagers, walkers, later NPCs) takes
+them from the installed MPFB asset packs (card meshes with an alpha texture, fitted by their `.mhclo`: plans
+[mpfb-hair](plan/mpfb-hair.feature.draft.opus.md), [mpfb-brows-walkers](plan/mpfb-brows-walkers.feature.draft.opus.md)),
+tinted to the face's hair colour, matte (rough, low specular, no sheen). Only what no asset gives may be our own (a
+tonsure's cut, stubble painted on the skin), and then it is matte and soft-edged too. Until those plans are done the
+old shells remain; a new face or villager made meanwhile still gets the asset hair once they land.
+
 Portraits 8 to 15 are Baltic, 16 to 19 Germanic (17 the tonsured Missionary, the default party's), 20 to 23 Slavic.
 The variety faces (portraits 0 to 7, the first ones made) have no people: they keep MPFB's old even race mix, pinned,
 and stay for variety; the default party does not use them.

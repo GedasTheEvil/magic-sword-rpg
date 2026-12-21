@@ -73,6 +73,13 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   assets (eyes, teeth, eyebrows, eyelashes, proxies), skins01-02, hair01, shirts01, pants01, shoes01, skirts01,
   dress01, bodyparts05 (beards), system clothes and hair materials. `create_human` adds none of them by itself. Never
   download another pack without the user; CC-BY packs need credits, so ask first.
+  **Hair is an asset, not a shell** (design.md [Looks of the peoples](design.md#looks-of-the-peoples), Hair): a human's
+  hair, beard, brows and lashes come from these packs (`HumanService.add_mhclo_asset(..., asset_type="Hair" |
+  "Eyebrows" | "Eyelashes" | "Clothes")`, fitted before the body's shape is taken, posed with it), tinted to the
+  face's colour, matte, alpha from the texture, Cycles `transparent_max_bounces` >= 32. Never grow a new hair or beard
+  as a solid shell (`scalp` and `shell` for hair, `beard_objects` in `paper_doll.py` are the old way, replaced by plan
+  mpfb-hair; `scalp` stays for cloth on the head: a scarf, a hood, a veil).
+  Pick an asset by its `.thumb`; check its pack's licence before shipping it.
 * `tools/blender/models/common.py` - shared helpers: loft/tube/ellipsoid, chain_weights, Builder, make_material,
   finish_mesh, uv_unwrap, bake_texture, metal, export_files. Model scripts import it (with `importlib.reload` for live iteration).
 * Rebuild all game files of a model: `blender -b --python tools/blender/models/<name>.py -- --export`
@@ -174,7 +181,7 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `lotus.py` | blue lotus | no rig: every frame rebuilt from pose numbers, written with `md3.py` |
 | `ushabti.py` | living ushabti | `lotus.py` style: rigid parts posed from numbers, a waddle on the base edges, the die clip breaks the parts apart |
 | `plant.py` | plant | static monster, FK chains, poses eased off the floor by bisection |
-| `paper_doll.py` | the character screen's paper doll (plan inventory-screen): a figure per portrait on its MPFB body (`doll_body.py`), the worn items fitted on the envelope, the room; rendered, not exported (`tools/paper_doll.py` runs it and files the layers) | clothes from MPFB's tights and skirt helpers (`cloth_region`), hair and beards grown from the head above a hairline (`scalp`, `beard_objects`), armour lofted on the envelope's measured trunk (`TRUNK`, `ring`), one camera, layers with holdouts |
+| `paper_doll.py` | the character screen's paper doll (plan inventory-screen): a figure per portrait on its MPFB body (`doll_body.py`), the worn items fitted on the envelope, the room; rendered, not exported (`tools/paper_doll.py` runs it and files the layers) | clothes from MPFB's tights and skirt helpers (`cloth_region`), hair and beards grown from the head above a hairline (`scalp`, `beard_objects`; the old way: hair becomes MPFB asset cards, plan mpfb-hair), armour lofted on the envelope's measured trunk (`TRUNK`, `ring`), one camera, layers with holdouts |
 | `doll_body.py` | the paper doll's human bodies (MPFB2): a reference rig in the doll's pose, each portrait's MPFB human (`MACROS`) posed by it, the envelope | MPFB from script (below), shared limbs lerped to the reference, `region` (a body part by its vertex groups, grown, its edges smoothed) |
 | `portrait_bust.py` | the party's portraits (plan portraits): each doll figure's head and shoulders with an expression; `tools/portraits.py` runs it and finishes the pictures; `--npcs` the village's people (`villagers.py`), neutral only (`python3 tools/portraits.py --npcs [--only id,...]`: `media/textures/npcs/<id>.png`, plan village-npcs) | MPFB expression targets (`LOOKS`), the head tilted by the rig's neck, one framing |
 | `villagers.py` | the village's people (plans village-npcs, village-walkers): per id the MPFB macros, the look (as `FACES`), the real height, walker or not | plain data, no Blender: the one source of the NPC portraits and the walkers' models |
