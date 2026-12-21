@@ -250,7 +250,7 @@ listed at all. The skills:
   medium mail, lamellar, scale; heavy mail with plates, coat of plates; user 2026-12-13, plan character-skills-page).
 * Magic: fire, air, water, earth (the elemental schools), spirit, mind, body (the self schools), light, dark (light
   and dark after the third promotion, by the path: [The path](#party)).
-* Misc: alchemy, identify item, repair, merchant, perception, disarm traps, bodybuilding (health), meditation (mana),
+* Misc: alchemy, identify item, identify monster, repair, merchant, perception, disarm traps, bodybuilding (health), meditation (mana),
   learning (experience), armsmaster (all weapons). (Foraging is a knowledge: [Alchemy](#alchemy).)
 
 A skill's effect comes with the plan that uses it; the table lists them all.
@@ -388,8 +388,13 @@ floating numbers, no health bars over the monsters. **Monster info** (plan
 villager shows its info box over the view until let go (the game runs on; elsewhere on the view a door, a plant or
 a decor shows its name, plan [classic-mouse-mode](plan/solved/classic-mouse-mode.feature.md)): its name, its health bar, its model live in a dark square turning slowly, its effects (Dead,
 Afraid), its numbers (hit points now / max, armour class, attack, damage, spell) and its resistances. Health and states need See Life ([Magic](#magic)); the rest
-shows for now; the Identify Monster skill will hide what the party does not know (plan
-[identify-monster](plan/identify-monster.feature.draft.opus.md)). The hurt face on damage; monster sounds from
+tells what the **active character's Identify monster rank** knows (plan
+[identify-monster](plan/identify-monster.feature.md), MM's; the user, 2026-12-21: the selected one's rank,
+not the party's best), the rest "?": none the name and the health bar only; normal the hit points and the armour
+class; expert the attack, the damage and the spell; master the resistances; grandmaster the effects too (See Life from
+expert shows them as well; Dead always shows). Ranks by class (tier 1 / tier 2 / Light / Dark): Hunter expert / master
+/ grandmaster / grandmaster, Herbalist expert / master / master / grandmaster, Sorcerer expert / master / master /
+master, Fighter and Missionary normal / expert / expert / expert; the Hunter and the Herbalist may pick it at creation. The hurt face on damage; monster sounds from
 dungeon-crawl's.
 
 **As built** (plan monster-combat, 2026-12-14): a speed bonus point takes 2 % off a recovery; Q's target is the closest

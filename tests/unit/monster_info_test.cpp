@@ -1,5 +1,5 @@
-// The monster info box (plan monster-info): its values from the monster's row and live state, every one shown for
-// now (plan identify-monster hides some later), and its layout on the 160 x 100 canvas.
+// The monster info box (plan monster-info): its values from the monster's row and live state, what the active
+// character's Identify monster rank hides (plan identify-monster), and its layout on the 160 x 100 canvas.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/dialog_layout.h"
 #include "../../src/rules/monster_info.h"
@@ -99,4 +99,78 @@ TEST_CASE("monster-info: the box's parts lie inside it, above the party bar; the
 	CHECK(l.numbers.h >= static_cast<float>(info.numbers.size()) * ui::MONSTER_INFO_LINE);
 	CHECK(l.resistances.h >= static_cast<float>(info.resistances.size() + 1) * ui::MONSTER_INFO_LINE);
 	CHECK(l.effects.h >= 3 * ui::MONSTER_INFO_LINE); // "Effects" and two
+}
+
+TEST_CASE("identify-monster: each rank tells more, the rest shows ?") {
+	const auto seen = [](std::optional<Rank> rank, bool effectsSeen = false) {
+		MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 12, {"Afraid"});
+		hideUnknown(info, rank, effectsSeen);
+		return info;
+	};
+	SUBCASE("none: the name and the health bar only") {
+		const MonsterInfo info = seen(std::nullopt);
+		CHECK(info.name == "Ooze");
+		CHECK(info.healthKnown);
+		for (const MonsterInfoLine& l : info.numbers)
+			CHECK(l.value == "?");
+		for (const MonsterInfoLine& l : info.resistances)
+			CHECK(l.value == "?");
+		CHECK(info.effects.empty());
+		CHECK_FALSE(info.effectsKnown);
+	}
+	SUBCASE("normal: hit points and armour") {
+		const MonsterInfo info = seen(Rank::Normal);
+		CHECK(valueOf(info.numbers, "Hit points") == "12 / 30");
+		CHECK(valueOf(info.numbers, "Armour class") == "2");
+		CHECK(valueOf(info.numbers, "Attack") == "?");
+		CHECK(valueOf(info.numbers, "Damage") == "?");
+		CHECK(valueOf(info.numbers, "Spell") == "?");
+		CHECK(valueOf(info.resistances, "Fire") == "?");
+	}
+	SUBCASE("expert: attack, damage and spell too") {
+		const MonsterInfo info = seen(Rank::Expert);
+		CHECK(valueOf(info.numbers, "Attack") == "8");
+		CHECK(valueOf(info.numbers, "Damage") != "?");
+		CHECK(valueOf(info.numbers, "Spell") == "None");
+		CHECK(valueOf(info.resistances, "Fire") == "?");
+		CHECK_FALSE(info.effectsKnown);
+	}
+	SUBCASE("master: the resistances too") {
+		const MonsterInfo info = seen(Rank::Master);
+		CHECK(valueOf(info.resistances, "Fire") == "50 %");
+		CHECK(valueOf(info.resistances, "Physical") == "Immune");
+		CHECK(info.effects.empty());
+		CHECK_FALSE(info.effectsKnown);
+	}
+	SUBCASE("grandmaster: the effects too") {
+		const MonsterInfo info = seen(Rank::Grandmaster);
+		CHECK(info.effects == std::vector<std::string>{"Afraid"});
+		CHECK(info.effectsKnown);
+	}
+	SUBCASE("See Life from expert shows the effects without the skill; the numbers stay hidden") {
+		const MonsterInfo info = seen(std::nullopt, true);
+		CHECK(info.effects == std::vector<std::string>{"Afraid"});
+		CHECK(valueOf(info.numbers, "Attack") == "?");
+	}
+	SUBCASE("a corpse is Dead whatever the rank") {
+		MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 0, {"Dead"});
+		hideUnknown(info, std::nullopt, false);
+		CHECK(info.effects == std::vector<std::string>{"Dead"});
+	}
+	SUBCASE("hidden health stays ? / max at normal") {
+		MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 12, {});
+		hideHealth(info);
+		hideUnknown(info, Rank::Normal, false);
+		CHECK(valueOf(info.numbers, "Hit points") == "? / 30");
+	}
+}
+
+TEST_CASE("identify-monster: the active character's rank counts, not the party's best") {
+	Party party;
+	party.members[1].skills[static_cast<size_t>(Skill::IdentifyMonster)] = {4, Rank::Master};
+	CHECK(identifyMonsterRank(party, 1) == Rank::Master);
+	CHECK_FALSE(identifyMonsterRank(party, 0).has_value());
+	CHECK_FALSE(identifyMonsterRank(party, -1).has_value());
+	for (const char* label : {"Hit points", "Armour class", "Attack", "Damage", "Spell"})
+		CHECK(rankToKnow(label).has_value());
 }

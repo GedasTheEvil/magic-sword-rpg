@@ -1,5 +1,6 @@
 #include "monster_info.h"
 #include <algorithm>
+#include <array>
 #include <format>
 #include <utility>
 
@@ -57,6 +58,41 @@ MonsterInfo monsterInfo(const MonsterRow& row, const std::string& name, int heal
 			{capitalised(DAMAGE_TYPE_NAMES[static_cast<size_t>(t)]), resistanceText(row.resist[static_cast<size_t>(t)])}
 		);
 	return info;
+}
+
+std::optional<Rank> rankToKnow(const std::string& label) {
+	static const std::array<std::pair<const char*, Rank>, 5> NEEDS = {{
+		{"Hit points", Rank::Normal},
+		{"Armour class", Rank::Normal},
+		{"Attack", Rank::Expert},
+		{"Damage", Rank::Expert},
+		{"Spell", Rank::Expert},
+	}};
+	for (const auto& [name, rank] : NEEDS)
+		if (label == name)
+			return rank;
+	return std::nullopt;
+}
+
+std::optional<Rank> identifyMonsterRank(const Party& party, int selected) {
+	if (selected < 0 || selected >= PARTY_SIZE)
+		return std::nullopt;
+	const SkillLevel& k = party.members[static_cast<size_t>(selected)].skill(Skill::IdentifyMonster);
+	return k.level > 0 ? std::optional<Rank>(k.rank) : std::nullopt;
+}
+
+void hideUnknown(MonsterInfo& info, std::optional<Rank> identify, bool effectsSeen) {
+	const auto knows = [identify](Rank needed) { return identify && *identify >= needed; };
+	for (MonsterInfoLine& l : info.numbers)
+		if (const std::optional<Rank> needed = rankToKnow(l.label); !needed || !knows(*needed))
+			l.value = "?";
+	if (!knows(Rank::Master))
+		for (MonsterInfoLine& l : info.resistances)
+			l.value = "?";
+	if (!knows(Rank::Grandmaster) && !effectsSeen) {
+		info.effectsKnown = false;
+		std::erase_if(info.effects, [](const std::string& e) { return e != "Dead"; });
+	}
 }
 
 void hideHealth(MonsterInfo& info) {

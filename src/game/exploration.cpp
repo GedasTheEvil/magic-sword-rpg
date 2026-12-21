@@ -264,26 +264,26 @@ void Exploration::drawMonsterInfo(int w, int h) {
 		const Monster& m = fight.monsters()[i];
 		// See Life (plan magic-normal-spells): its health left; from expert its states (fleeing, turned).
 		const Buff* seeLife = partyBuff(p_.game.party, SpellEffect::SeeLife);
+		const bool statesSeen = seeLife != nullptr && seeLife->rank >= Rank::Expert;
+		const std::optional<Rank> identify = identifyMonsterRank(p_.game.party, p_.game.selected);
+		const bool states = statesSeen || identify == Rank::Grandmaster; // plan identify-monster
 		std::vector<std::string> effects;
 		if (!m.alive())
 			effects.emplace_back("Dead");
-		else if (seeLife != nullptr && seeLife->rank >= Rank::Expert && hasCondition(m, MonsterCondition::Turned))
+		else if (states && hasCondition(m, MonsterCondition::Turned))
 			effects.emplace_back(MONSTER_CONDITION_NAMES[static_cast<size_t>(MonsterCondition::Turned)]);
-		else if (seeLife != nullptr && seeLife->rank >= Rank::Expert && m.state == MonsterState::Flee)
+		else if (states && m.state == MonsterState::Flee)
 			effects.emplace_back("Afraid");
 		MonsterInfo info = monsterInfo(*m.row, m.row->name, m.alive() ? m.health : 0, std::move(effects));
 		if (seeLife == nullptr && m.alive())
 			hideHealth(info);
+		hideUnknown(info, identify, statesSeen);
 		infoView_.draw(info, [&](float yaw) { return p_.fight.showPortrait(i, yaw); }, w, h, now_);
 	} else if (infoWalker_ >= 0 && villager != nullptr) {
 		const auto i = static_cast<size_t>(infoWalker_);
-		infoView_.draw(
-			monsterInfo(*villager, p_.villagers.walker(infoWalker_).row->name, villager->hp, {}),
-			[&](float yaw) { return p_.villagers.showPortrait(i, yaw); },
-			w,
-			h,
-			now_
-		);
+		MonsterInfo info = monsterInfo(*villager, p_.villagers.walker(infoWalker_).row->name, villager->hp, {});
+		hideUnknown(info, identifyMonsterRank(p_.game.party, p_.game.selected), false);
+		infoView_.draw(info, [&](float yaw) { return p_.villagers.showPortrait(i, yaw); }, w, h, now_);
 	}
 }
 

@@ -1,0 +1,29 @@
+# identify-monster: the info box tells what the active character's Identify monster rank knows: character 1 none (all
+# "?"), character 2 expert (hit points to spell; resistances "?"), character 3 grandmaster (all, effects too).
+map test-region
+at 95 228
+face 270
+look -12
+skill 2 identify_monster expert 4
+skill 3 identify_monster grandmaster 10
+wait 20
+press 50 55 right
+wait 30
+expect screen == monster
+shot none
+release right
+wait 2
+key 2
+wait 2
+expect selected == 2
+press 50 55 right
+wait 30
+shot expert
+release right
+wait 2
+key 3
+wait 2
+press 50 55 right
+wait 30
+shot grandmaster
+release right

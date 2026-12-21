@@ -113,8 +113,14 @@ void MonsterInfoView::draw(const MonsterInfo& info, const Picture& picture, int 
 	lines(small_, l.resistances, top - ui::MONSTER_INFO_LINE, info.resistances);
 	float cy = l.effects.y + l.effects.h - PAD - ui::MONSTER_INFO_LINE / 2;
 	ui::textMiddle(small_, l.effects.x + PAD, cy, "Effects", ink.ink);
-	if (info.effects.empty())
-		ui::textMiddle(small_, l.effects.x + PAD + 2.f, cy - ui::MONSTER_INFO_LINE, "None", ink.inkDim);
+	if (info.effects.empty()) // not known: "?" (plan identify-monster)
+		ui::textMiddle(
+			small_,
+			l.effects.x + PAD + 2.f,
+			cy - ui::MONSTER_INFO_LINE,
+			info.effectsKnown ? "None" : "?",
+			ink.inkDim
+		);
 	for (const std::string& e : info.effects) {
 		cy -= ui::MONSTER_INFO_LINE;
 		ui::textMiddle(small_, l.effects.x + PAD + 2.f, cy, e.c_str(), ink.inkRed);

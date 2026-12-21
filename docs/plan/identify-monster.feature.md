@@ -1,6 +1,6 @@
 # Identify Monster skill: the monster info screen shows what the party knows
 
-Status: draft 2026-12-15, size M, prio high, needs [monster-info](solved/monster-info.feature.md) first.
+Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio high, needs [monster-info](solved/monster-info.feature.md) first.
 
 ## Idea
 
@@ -20,6 +20,9 @@ monster info screen shows every value; with it, a value the party does not know 
   expert / expert / expert; Missionary normal / expert / expert / expert.
 * The info screen (plan monster-info) draws "?" for each value not known; the rule a pure function (a unit test per
   rank).
+* Left out (implemented 2026-12-21): a look trains nothing, no sound and no portrait reaction; the trainer who teaches
+  the skill comes with plan [skill-teachers](skill-teachers.feature.draft.opus.md); until then the Hunter and the
+  Herbalist may pick it at creation.
 * Open: does a failed look train anything, a sound or a portrait reaction as MM's (a character grins when it learns
   something)?
 
