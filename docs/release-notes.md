@@ -290,3 +290,10 @@ Features:
 Features:
 
 * `kernave-city`: Kernavė, the duke's city: the second region, north of Pagirys, and its Baltic district
+
+## 0.40.0 (2026-12-21)
+
+Features:
+
+* `duke-castle`: The duke's castle: a timber castle on Kernavė's highest hill fort
+* `kernave-duke`: Kernavė's duke: the hall on the hill, Vytenis, the letter handed over

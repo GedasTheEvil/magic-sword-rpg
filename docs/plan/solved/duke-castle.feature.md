@@ -1,10 +1,10 @@
 # The duke's castle: a timber castle on Kernavė's highest hill fort
 
-Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [kernave-city](solved/kernave-city.feature.md) first.
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.md) first.
 
 ## Idea
 
-Split from [kernave-duke](kernave-duke.feature.md) (2026-12-20). The user, 2026-12-20: the duke lives in a
+Split from [kernave-duke](../kernave-duke.feature.md) (2026-12-20). The user, 2026-12-20: the duke lives in a
 castle, not a huge one. After the real Kernavė (the user, 2026-12-19): a timber castle in a palisade on the highest
 of the hill forts, a ramp road up.
 

@@ -1,5 +1,0 @@
-# duke-castle: Kernavė's market square, looking north-west at the duke's hill and its castle; the ramp is on the hill's
-# south-east side.
-map kernave
-at 300 300
-face 45

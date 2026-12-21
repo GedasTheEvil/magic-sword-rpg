@@ -1,4 +1,0 @@
-# kernave-duke: at the foot of the ramp up the duke's hill, with the duke's letter (a new game's).
-map kernave
-at 270 275
-face 45
