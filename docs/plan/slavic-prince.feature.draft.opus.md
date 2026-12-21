@@ -12,7 +12,7 @@ Split from [slavic-town](slavic-town.feature.draft.opus.md) (2026-12-20): the pr
 * People (`npcs.tsv`, talk files): the prince (knyaz) **Mstislav** (the user, 2026-12-19; friendly and
   trading-minded; Slavic only: plan languages), a boyar who speaks the Olden tongue, townsfolk walkers (Slavic).
   Receiving the letter: plan dukes-errand.
-* Slavic faces: plan [slavic-faces](slavic-faces.feature.md) helps, not a must.
+* Slavic faces: plan [slavic-faces](solved/slavic-faces.feature.md) helps, not a must.
 
 ## Play-test
 

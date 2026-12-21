@@ -56,13 +56,13 @@ homeland's faces first.
 | Germanic | much like the Balts: a longer, narrower face, a higher, narrower nose with a marked bridge, a stronger chin and jaw, deeper-set eyes, thin lips | fair skin, blonde to red-brown hair, light eyes | the Order's: a white or a dark habit, long for men too, a cowl on the shoulders and the Order's mark on the chest; a churchman tonsured; women a dark veil over a white wimple, or a white linen veil |
 | Slavic | much like the Balts: a broader, rounder face, wide cheekbones, a shorter nose with a softer, wider tip, a fuller lower face; lips thin to medium | fair skin, light to dark brown hair, grey, blue or brown eyes | linen with red embroidery: a standing collar with the slit beside the throat, the cuffs, the hem; a woven red belt; a woman's headscarf red |
 
-**The Order's mark** (plan [germanic-faces](plan/germanic-faces.feature.md), our own sign): an upright
+**The Order's mark** (plan [germanic-faces](plan/solved/germanic-faces.feature.md), our own sign): an upright
 cross, its foot longer, in a ring; dark on a white habit, white on a dark one.
 
 **Hair** (the user, 2026-12-21: the shell hair looked like glazed clay): hair, beards, brows and lashes are strands,
 never a solid shell. Every person made from an MPFB body (portraits, doll figures, villagers, walkers, later NPCs) takes
 them from the installed MPFB asset packs (card meshes with an alpha texture, fitted by their `.mhclo`: plans
-[mpfb-hair](plan/mpfb-hair.feature.md), [mpfb-brows-walkers](plan/mpfb-brows-walkers.feature.draft.opus.md)),
+[mpfb-hair](plan/solved/mpfb-hair.feature.md), [mpfb-brows-walkers](plan/mpfb-brows-walkers.feature.draft.opus.md)),
 tinted to the face's hair colour, matte (rough, low specular, no sheen). Only what no asset gives may be our own (a
 tonsure's cut, stubble painted on the skin, a bald man's fringe), and then it is matte and soft-edged too. A new face
 or villager names its hair and beard assets (`hair_asset`, `beard_asset`); the 3D walkers keep matte shells until plan
@@ -504,7 +504,7 @@ the primary one red granite; panels framed in iron with rivets; the birch skin (
 bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/solved/portraits.feature.md)): 24 faces of our own, 12 men and 12 women (`portraits.tsv`): 8 Baltic, 4 Germanic, 4 Slavic and 8 variety faces ([Looks of the peoples](#looks-of-the-peoples)),
 tied to no class, any member any one (all four the same too); the portrait sets the sex, read-only on the creation
 screen (plan [portrait-sex-name](plan/solved/portrait-sex-name.bug.md)), rendered from the paper doll's figures (the user's word,
-2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/solved/baltic-faces.feature.md), [slavic-faces](plan/slavic-faces.feature.md), [germanic-faces](plan/germanic-faces.feature.md)). Each has 7
+2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/solved/baltic-faces.feature.md), [slavic-faces](plan/solved/slavic-faces.feature.md), [germanic-faces](plan/solved/germanic-faces.feature.md)). Each has 7
 expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is the worst condition's (weak, poisoned,
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
 health while the character is awake.

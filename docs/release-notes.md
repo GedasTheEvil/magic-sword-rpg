@@ -297,3 +297,11 @@ Features:
 
 * `duke-castle`: The duke's castle: a timber castle on Kernavė's highest hill fort
 * `kernave-duke`: Kernavė's duke: the hall on the hill, Vytenis, the letter handed over
+
+## 0.41.0 (2026-12-21)
+
+Features:
+
+* `germanic-faces`: Germanic faces: portraits for Germanic characters
+* `mpfb-hair`: MPFB hair and beards: card hair from the installed packs instead of clay shells
+* `slavic-faces`: Slavic faces: portraits for Slavic characters

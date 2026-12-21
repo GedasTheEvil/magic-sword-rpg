@@ -1,2 +1,0 @@
-# MPFB hair (plan mpfb-hair): the creation screen; step through the 24 portraits: hair and beards of strands, matte.
-party create

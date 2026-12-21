@@ -1,6 +1,6 @@
 # MPFB brows and lashes on the portraits, card hair on the walkers
 
-Status: draft 2026-12-21, size M, prio high, needs [mpfb-hair](mpfb-hair.feature.md) first.
+Status: draft 2026-12-21, size M, prio high, needs [mpfb-hair](solved/mpfb-hair.feature.md) first.
 
 ## Idea
 

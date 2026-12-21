@@ -1,6 +1,6 @@
 # MPFB hair and beards: card hair from the installed packs instead of clay shells
 
-Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio high, needs nothing first.
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio high, needs nothing first.
 
 ## Idea
 
@@ -8,7 +8,7 @@ The user, 2026-12-21: the portraits' hair looks shiny, like glazed clay. The cau
 are solid shells grown from the scalp (`scalp`, `shell`, `beard_objects`), one flat colour with a stripe bump and a
 sheen: no strands, no see-through edges. The MPFB asset packs installed on 2026-12-14 (docs/modeling.md: hair01,
 bodyparts05 beards, system assets) have card hair: a mesh of strips with an alpha texture, fitted to the body by its
-`.mhclo`. Use them. Rule from now on: design.md [Looks of the peoples](../design.md#looks-of-the-peoples), Hair.
+`.mhclo`. Use them. Rule from now on: design.md [Looks of the peoples](../../design.md#looks-of-the-peoples), Hair.
 
 ## Plan
 

@@ -1,3 +1,0 @@
-# Germanic faces (plan germanic-faces): the creation screen with the default party; Bruno the Missionary on the tonsured
-# Germanic face (17). Step his portrait: the Germanic faces first, then the rest.
-party create

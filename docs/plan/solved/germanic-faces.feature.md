@@ -1,6 +1,6 @@
 # Germanic faces: portraits for Germanic characters
 
-Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs first: [baltic-faces](solved/baltic-faces.feature.md) (the peoples' look as data, the `people` column, the picker order).
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs first: [baltic-faces](baltic-faces.feature.md) (the peoples' look as data, the `people` column, the picker order).
 
 ## Idea
 
