@@ -1,9 +1,0 @@
-# Plan baltic-folk-signs: the rune signs are one file each now; a rune staff and the fire rune stone in Eglė's pack,
-# her inventory open: right-click them, their info boxes show the same signs as before.
-map pagirys
-at 284 112
-face 90
-time 11:00
-give 4 rune_staff
-give 4 rune_torchlight
-character 4

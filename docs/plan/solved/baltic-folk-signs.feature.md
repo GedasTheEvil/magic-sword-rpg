@@ -1,13 +1,13 @@
 # Real Baltic folk signs in the rune atlas
 
-Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-21, size M, needs nothing first.
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-21, size M, needs nothing first.
 
 ## Idea
 
-The 22 rune signs of plan [letters-runes](solved/letters-runes.feature.md) (`content/tables/rune_signs.tsv`, atlas
+The 22 rune signs of plan [letters-runes](letters-runes.feature.md) (`content/tables/rune_signs.tsv`, atlas
 `media/textures/runes/signs.png`, drawn by `tools/textures/runes.py`) are mostly our own drawings after Baltic folk
 signs. The user wants the real ones next to them: the Baltic (Lithuanian, Latvian) folk signs of the reference sheet
-[ancient-baltic-pagan-symbols-lithuania-latvia.webp](references/ancient-baltic-pagan-symbols-lithuania-latvia.webp),
+[ancient-baltic-pagan-symbols-lithuania-latvia.webp](../references/ancient-baltic-pagan-symbols-lithuania-latvia.webp),
 ten groups of five (rain four).
 
 This plan only adds them as assets: table rows, atlas cells, docs. No rune item, map or rule uses them yet; later
@@ -15,7 +15,7 @@ plans (rune stones, carved stones and posts, shrines, painted cloths) pick from 
 
 One exception, the user's rule: the fire signs' **ugniavijas** (the sheet's 2nd and 3rd fire signs, hooked crosses)
 can read as a swastika to a player who does not know the folk sign. Neither is drawn. In their place one sign after
-the user's correction [ungviavijas.png](references/ungviavijas.png): a straight cross, each arm with one short
+the user's correction [ungviavijas.png](../references/ungviavijas.png): a straight cross, each arm with one short
 slanted stroke at its end, all four turning the same way, the hooks open (no right-angle bends, no closed corners).
 Never draw a right-angle hooked cross, nor any sign that could pass for one, in this or a later plan.
 
@@ -55,11 +55,11 @@ Never draw a right-angle hooked cross, nor any sign that could pass for one, in 
   spaced to stay readable at 64 and at the info box's size. The tool may need a small helper for rings and arcs.
   Run `python3 tools/textures/runes.py --only signs`; the 22 old cells must come out pixel-equal (they are drawn by
   the same code; check it with a diff of the old atlas's first three rows).
-* Docs: [game-lore.md](../game-lore.md#runes) Runes gets a short paragraph: the real folk signs by group (sun, moon,
+* Docs: [game-lore.md](../../game-lore.md#runes) Runes gets a short paragraph: the real folk signs by group (sun, moon,
   star, light, fire, sky, land, time, rain, winds), what each group means, that they are free folk motifs, and the
   ugniavijas rule above. The table's header comment names the groups and this plan. Glossary: a row for
   `ugniavijas` (the fire whirl sign; only the user's corrected form is drawn) and a note in the `rune sign` row.
-  [where-is-x.md](../where-is-x.md) Reading row: nothing new to add beyond the plan name if wanted.
+  [where-is-x.md](../../where-is-x.md) Reading row: nothing new to add beyond the plan name if wanted.
 * Unit test (`reading_test.cpp`): the shipped `rune_signs.tsv` loads without error and has the new ids; the atlas size
   check (`tables.cpp`, loader) already fails on a wrong atlas height.
 * A sheet view for the user and for later plans: `tools/textures/runes.py --sheet` (or a scenario shot) writing a

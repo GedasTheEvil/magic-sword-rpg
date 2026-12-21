@@ -286,7 +286,7 @@ the runes are a mix with one clear core:
 * The signs (plan letters-runes): [`rune_signs.tsv`](../content/tables/rune_signs.tsv), each with its meaning and
   origin, drawn by `tools/textures/runes.py`. A rune stone's dominant sign: fire, wind (air), water, earth, the grass
   snake (body).
-* **The real folk signs** (plan [baltic-folk-signs](plan/baltic-folk-signs.feature.md)): next to our own 22,
+* **The real folk signs** (plan [baltic-folk-signs](plan/solved/baltic-folk-signs.feature.md)): next to our own 22,
   the Lithuanian and Latvian folk signs of the reference sheet
   ([references](plan/references/ancient-baltic-pagan-symbols-lithuania-latvia.webp)), drawn after it, not traced, in
   ten groups: the **sun** (the day, life, the year's turn), the **moon** (the night, the months, the dead's journey),

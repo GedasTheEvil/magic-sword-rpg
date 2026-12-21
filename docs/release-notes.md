@@ -305,3 +305,9 @@ Features:
 * `germanic-faces`: Germanic faces: portraits for Germanic characters
 * `mpfb-hair`: MPFB hair and beards: card hair from the installed packs instead of clay shells
 * `slavic-faces`: Slavic faces: portraits for Slavic characters
+
+## 0.42.0 (2026-12-21)
+
+Features:
+
+* `baltic-folk-signs`: Real Baltic folk signs in the rune atlas
