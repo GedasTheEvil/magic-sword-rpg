@@ -1,0 +1,32 @@
+# Magic shop: scrolls and rune sticks, rings, amulets, belts, boots, cloaks, some enchanted
+
+Status: draft 2026-12-21, size M, prio medium, needs plan spell-scrolls.
+
+## Idea
+
+The user, 2026-12-21: a magic shop sells one-time spells (scrolls, rune sticks: plan
+[spell-scrolls](spell-scrolls.feature.draft.opus.md), whose proving-ground towns already need one) and worn small
+items: rings, belts, boots, cloaks; some enchanted (`enchantments.tsv`), some plain. Not the guild: the guild is its
+school's shop, members only, rune stones and books ([design.md](../design.md#party), Magic guilds); the magic shop
+is open to all and sells no spells to learn.
+
+Items there already: jewellery.tsv (copper ring, gem ring, amulet), armour.tsv (leather boots, leather belt, wool
+cloak); doll slots for all of them. Enchantment rolling: plan [monster-loot](monster-loot.feature.draft.opus.md).
+
+## Plan
+
+* A shop kind `magic` in shops.tsv: its stock scrolls or rune sticks (by the town's faith, as books and stones),
+  rings, amulets, belts, boots, cloaks; what it buys: the same kinds.
+* Enchanted stock: a share of the shelf rolled from enchantments.tsv (worn), dearer by the enchantment's value; fixed
+  per shop visit or restock (with the restock plan, if any).
+* Open (the user's): amulets and gloves too? Enchanted items sold unidentified or known? Does the magic shop teach
+  skills by plan [skill-teachers](skill-teachers.feature.draft.opus.md)'s stock rule (it sells no weapon or armour
+  skill: none), or identify item and repair, MM7's way? Which towns have one (the four proving-ground towns at
+  least)?
+* design.md, Items or Towns: the magic shop and what it sells.
+* Unit tests: the stock by kind; enchanted prices; the faith's form of the scroll.
+
+## Play-test
+
+* A play script in a town with a magic shop: buy a scroll and cast it; buy an enchanted ring, wear it, its bonus
+  shows on the stats page.
