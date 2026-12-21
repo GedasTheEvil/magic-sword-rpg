@@ -258,6 +258,31 @@ TEST_CASE("the test region loads") {
 	CHECK(none == std::vector<std::string>{"cannot read content/maps/no-such-region/region.map"});
 }
 
+TEST_CASE("Pagirys and Kernavė join on the river road, two days apart (plan kernave-city)") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	const std::optional<Region> pagirys = loadRegion(Paths::findDir(CONTENT_DIR "maps", "pagirys"), *tables, errors);
+	const std::optional<Region> kernave = loadRegion(Paths::findDir(CONTENT_DIR "maps", "kernave"), *tables, errors);
+	CHECK(errors.empty());
+	REQUIRE(pagirys.has_value());
+	REQUIRE(kernave.has_value());
+	const std::optional<Trip> north = tripOver(*pagirys, Side::North, 277.f, 0.3f, 0.f);
+	REQUIRE(north.has_value());
+	CHECK(north->map == "kernave");
+	CHECK(north->days == 2);
+	std::string error;
+	const std::optional<ArrivalSpot> there = arrivalIn(*kernave, *north, error);
+	CHECK(error.empty());
+	REQUIRE(there.has_value());
+	CHECK(kernave->surfaceAt(277.f, 509.f) == SurfaceKind::Road); // the road goes on
+	const std::optional<Trip> south = tripOver(*kernave, Side::South, 277.f, 511.7f, 180.f);
+	REQUIRE(south.has_value());
+	CHECK(south->map == "pagirys");
+	CHECK(south->days == 2);
+	CHECK(arrivalIn(*pagirys, *south, error).has_value());
+}
+
 TEST_CASE("the surface kinds of plan village-map: field, forest, moss by name, each with its own minimap tone") {
 	CHECK(surfaceKindNamed("field") == SurfaceKind::Field);
 	CHECK(surfaceKindNamed("forest") == SurfaceKind::Forest);

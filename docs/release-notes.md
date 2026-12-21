@@ -284,3 +284,9 @@ Bugs:
 Features:
 
 * `letters-runes`: Reading: letters for Christian books and spell books, rune lore for Baltic signs
+
+## 0.39.0 (2026-12-21)
+
+Features:
+
+* `kernave-city`: Kernavė, the duke's city: the second region, north of Pagirys, and its Baltic district

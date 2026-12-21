@@ -4,7 +4,7 @@ Status: draft 2026-12-20, size M, needs [kernave-districts](kernave-districts.fe
 
 ## Idea
 
-Split from [kernave-city](kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: Kernavė has seven
+Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: Kernavė has seven
 guilds, each with a highest rank, and as it serves both faiths, its guilds sell rune stones and books.
 
 ## Plan

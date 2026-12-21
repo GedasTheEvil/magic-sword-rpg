@@ -1,10 +1,10 @@
 # Kernavė's Germanic and Slavic districts
 
-Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.md), [peoples-houses](peoples-houses.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [kernave-city](solved/kernave-city.feature.md), [peoples-houses](peoples-houses.feature.draft.opus.md) first.
 
 ## Idea
 
-Split from [kernave-city](kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: Kernavė is
+Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: Kernavė is
 multicultural in districts: each people settled its own part of the town round the shared market square.
 
 ## Plan

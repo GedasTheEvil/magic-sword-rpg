@@ -1,6 +1,6 @@
 # The duke's castle: a timber castle on Kernavė's highest hill fort
 
-Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.md) first.
+Status: draft 2026-12-20, size M, needs [kernave-city](solved/kernave-city.feature.md) first.
 
 ## Idea
 

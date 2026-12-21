@@ -4,7 +4,7 @@ Status: draft 2026-12-20, size S, needs nothing first.
 
 ## Idea
 
-Split from [kernave-city](kernave-city.feature.md) (2026-12-20). Rune stones exist for fire, air, water,
+Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). Rune stones exist for fire, air, water,
 earth and body's First Aid only; Kernavė's self-school guilds sell rune stones too (the user, 2026-12-20).
 
 ## Plan

@@ -4,7 +4,7 @@ Status: draft 2026-12-20, size M, needs [kernave-districts](kernave-districts.fe
 
 ## Idea
 
-Split from [kernave-city](kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: the church offers
+Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: the church offers
 healing and donations; it will also teach some skills, later, once the skills are refined. The temple of the old
 gods by Kernavė's oak gets the same (both faiths alike).
 

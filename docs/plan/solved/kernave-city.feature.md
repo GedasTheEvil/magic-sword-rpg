@@ -1,13 +1,13 @@
 # Kernavė, the duke's city: the second region, north of Pagirys, and its Baltic district
 
-Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs nothing first.
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-19: the duke's city lies north of Pagirys, a trip from Laumkiemis; its name is **Kernavė** (the
 real older capital of the Baltic lands, a city under hill forts: real names are allowed, game-lore.md). The main
-quest is here ([game-lore.md](../game-lore.md#the-invitation)): the party brings the duke's letter, and he sends it
-on his errand (plans [duke-castle](duke-castle.feature.draft.opus.md), [kernave-duke](kernave-duke.feature.draft.opus.md), [dukes-errand](dukes-errand.feature.draft.opus.md)).
+quest is here ([game-lore.md](../../game-lore.md#the-invitation)): the party brings the duke's letter, and he sends it
+on his errand (plans [duke-castle](../duke-castle.feature.draft.opus.md), [kernave-duke](../kernave-duke.feature.draft.opus.md), [dukes-errand](../dukes-errand.feature.draft.opus.md)).
 Neutral ground on both paths: the oak and the cross stand side by side.
 
 The user, 2026-12-20: the duke's invitation has already drawn pagans, Germans and Slavs; each people settled its own
@@ -15,11 +15,11 @@ district round the shared market square. This plan makes the region and the Balt
 plan kernave-districts.
 
 Split on 2026-12-20 (the user: no draft above M) from the first kernave-city draft into: kernave-city (the
-region and its Baltic district), [kernave-duke](kernave-duke.feature.draft.opus.md),
-[kernave-shops](kernave-shops.feature.draft.sonet.md), [peoples-houses](peoples-houses.feature.draft.opus.md),
-[kernave-districts](kernave-districts.feature.draft.opus.md), [church-temple](church-temple.feature.draft.opus.md),
-[coach](coach.feature.draft.opus.md), [guild-houses](guild-houses.feature.draft.opus.md),
-[kernave-guilds](kernave-guilds.feature.draft.opus.md), [self-runes](self-runes.feature.draft.opus.md).
+region and its Baltic district), [kernave-duke](../kernave-duke.feature.draft.opus.md),
+[kernave-shops](../kernave-shops.feature.draft.sonet.md), [peoples-houses](../peoples-houses.feature.draft.opus.md),
+[kernave-districts](../kernave-districts.feature.draft.opus.md), [church-temple](../church-temple.feature.draft.opus.md),
+[coach](../coach.feature.draft.opus.md), [guild-houses](../guild-houses.feature.draft.opus.md),
+[kernave-guilds](../kernave-guilds.feature.draft.opus.md), [self-runes](../self-runes.feature.draft.opus.md).
 
 ## Plan
 
