@@ -1,6 +1,6 @@
 # Kernavė's shops and townsfolk: tavern and inn, market, smith
 
-Status: draft 2026-12-20, size M, needs [kernave-city](solved/kernave-city.feature.md) first.
+Status: draft 2026-12-20, size M, prio medium, needs [kernave-city](solved/kernave-city.feature.md) first.
 
 ## Idea
 

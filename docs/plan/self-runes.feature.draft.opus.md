@@ -1,6 +1,6 @@
 # Rune stones for the normal spirit, mind and body spells
 
-Status: draft 2026-12-20, size S, needs nothing first.
+Status: draft 2026-12-20, size S, prio high, needs nothing first.
 
 ## Idea
 

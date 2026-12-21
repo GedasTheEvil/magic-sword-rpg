@@ -74,7 +74,7 @@ Still, when reporting on drafts, warn about their open questions; when asked to 
 Optimize for agent reading: the first lines (status) say what it needs first, if anything, so readiness is clear
 without reading the whole file. `tools/plan.py status` reads them:
 
-* `Status: draft <date>, size S|M|L[, prio high|low], needs nothing first.` The first date is its age. The size is
+* `Status: draft <date>, size S|M|L[, prio high|medium|low], needs nothing first.` The first date is its age. The size is
   required (`lint`): S an hour or less, M a few hours, L a day or more. No prio: normal.
 * A sentence with "needs" and a link to a draft plan blocks it ("Needs first:" and the link; "needs nothing
   first" does not). Once the needed plan is implemented, it no longer blocks: plans are often easier to play-test
@@ -156,4 +156,4 @@ user's word, never on an agent's own judgement.
 ## Priority
 
 Being newer does not make a draft-plan more important than the older ones. `next` orders: rework, then bugs, then
-`prio high`, normal, `low`, then the oldest. A `prio` is the user's word, never an agent's own judgement.
+`prio high`, `medium`, normal, `low`, then the oldest. A `prio` is the user's word, never an agent's own judgement.

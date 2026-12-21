@@ -1,6 +1,6 @@
 # Magic: the expert-rank spells
 
-Status: draft 2026-12-15, size L, needs first: [magic-normal-spells](solved/magic-normal-spells.feature.md). On hold: unrefined: the expert spell list is incomplete.
+Status: draft 2026-12-15, size L, prio high, needs first: [magic-normal-spells](solved/magic-normal-spells.feature.md). On hold: unrefined: the expert spell list is incomplete.
 
 Unrefined, incomplete: only a few spells are decided; the rest of the expert list, per school, is still to be refined
 with the user, school by school as in magic-normal-spells. Do not implement before that.

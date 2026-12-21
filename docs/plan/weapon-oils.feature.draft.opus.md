@@ -1,6 +1,6 @@
 # Weapon oils: a dark mix on a weapon, extra damage of its element for a while
 
-Status: draft 2026-12-20, size M, needs [alchemy-base](solved/alchemy-base.feature.md) first.
+Status: draft 2026-12-20, size M, prio high, needs [alchemy-base](solved/alchemy-base.feature.md) first.
 
 ## Idea
 

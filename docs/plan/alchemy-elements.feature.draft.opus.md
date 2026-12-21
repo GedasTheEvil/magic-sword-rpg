@@ -1,6 +1,6 @@
 # Alchemy: the element essences, their white and dark mixes, timed resistances
 
-Status: draft 2026-12-20, size M, needs [alchemy-base](solved/alchemy-base.feature.md) and [weapon-oils](weapon-oils.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, prio high, needs [alchemy-base](solved/alchemy-base.feature.md) and [weapon-oils](weapon-oils.feature.draft.opus.md) first.
 
 ## Idea
 

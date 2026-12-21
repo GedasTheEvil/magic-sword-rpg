@@ -1,6 +1,6 @@
 # Leitis gear: the duke's guards' armour, shield, helm and spear
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: draft 2026-12-20, size M, prio medium, needs nothing first.
 
 ## Idea
 

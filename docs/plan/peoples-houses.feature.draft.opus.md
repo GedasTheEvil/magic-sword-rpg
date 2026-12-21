@@ -1,6 +1,6 @@
 # Germanic and Slavic houses and a wooden church: models of the other peoples
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: draft 2026-12-20, size M, prio medium, needs nothing first.
 
 ## Idea
 

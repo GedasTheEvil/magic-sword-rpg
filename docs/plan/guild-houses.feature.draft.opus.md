@@ -1,6 +1,6 @@
 # Guild houses of water, earth, body, spirit and mind
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: draft 2026-12-20, size M, prio medium, needs nothing first.
 
 ## Idea
 

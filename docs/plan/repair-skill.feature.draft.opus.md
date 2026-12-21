@@ -1,6 +1,6 @@
 # Broken items and the Repair skill
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: draft 2026-12-20, size M, prio high, needs nothing first.
 
 ## Idea
 

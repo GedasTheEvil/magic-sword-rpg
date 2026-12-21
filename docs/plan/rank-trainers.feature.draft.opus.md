@@ -1,6 +1,6 @@
 # Rank trainers: expert, master and grandmaster taught for gold
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: draft 2026-12-20, size M, prio high, needs nothing first.
 
 ## Idea
 

@@ -62,7 +62,7 @@ BOARD = PLANS / "BOARD.md"
 KINDS = ("bug", "feature", "tooling")
 MODELS = ("opus", "sonet")
 SIZES = ("S", "M", "L")
-PRIOS = ("high", "normal", "low")
+PRIOS = ("high", "medium", "normal", "low")
 NAME = re.compile(r"^(?P<slug>[a-z0-9-]+?)(?:\.(?P<kind>bug|feature|tooling))?(?:\.draft\.(?P<model>sonet|opus))?\.md$")
 LINK = re.compile(r"\]\((?!https?:|#|mailto:)([^)#\s]+\.md)(#[^)\s]*)?\)")
 # Any relative link (a plan, a scenario, a level, an image), rebased when its plan changes folder.
@@ -71,7 +71,7 @@ REL_LINK = re.compile(r"\]\((?!https?:|#|mailto:|/)([^)#\s]+)(#[^)\s]*)?\)")
 FULL_LINK = re.compile(r"\[([^\]]*)\]\((?!https?:|#|mailto:)([^)#\s]+\.md)(#[^)\s]*)?\)")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 SIZE = re.compile(r"\bsize:?\s+([SML])\b", re.I)
-PRIO = re.compile(r"\bprio(?:rity)?:?\s+(high|normal|low)\b", re.I)
+PRIO = re.compile(r"\bprio(?:rity)?:?\s+(high|medium|normal|low)\b", re.I)
 FEEDBACK = "## Play-test feedback"
 CHECKLIST = "## Play-test"
 CODE_DIRS = ("src", "content", "tests", "tools")
@@ -518,7 +518,7 @@ def status():
         for day, p in rows:
             prio = "" if p.prio() == "normal" else p.prio()
             note = "  (code names it already)" if p.slug in cited else ""
-            print(f"  {day}  {p.model:5}  {p.size()}  {prio:4}  {p.slug:34} {draft_state(p, index)}{note}")
+            print(f"  {day}  {p.model:5}  {p.size()}  {prio:6}  {p.slug:34} {draft_state(p, index)}{note}")
     print("\nSize: S an hour or less, M a few hours, L a day or more. Next pick: tools/plan.py next; "
           "play-test commands: tools/plan.py playtest.\nOpen questions: read the draft's Status line before picking it.")
     return 0

@@ -1,6 +1,6 @@
 # Magic: the master-rank spells
 
-Status: draft 2026-12-15, size L, needs nothing first. On hold: unrefined: only a note from the magic talk, to refine with the user.
+Status: draft 2026-12-15, size L, prio low, needs nothing first. On hold: unrefined: only a note from the magic talk, to refine with the user.
 
 ## Idea
 
