@@ -15,8 +15,9 @@ nothing plays them; `items/food/meat_eat.wav` comes from dungeon-crawl.
 
 * Sounds, one short one-shot each (on the mixer's sound channel, not positional; `--no-sound` stays silent):
   * Drinking a potion (on the doll or by its key): `potion_drink.wav`.
-  * Learning a spell, from a book or a rune stone (`learnSpell`): a bright chime or a rising shimmer. A failed
-    learn (already known, skill too low) gets a dull "no" sound.
+  * Learning a spell, from a book or a rune stone (`learnSpell`): one generic sound for every school, a bright chime
+    or a rising shimmer; no character voice (MM's "yes"): voices would be a voice set per character, a plan of their
+    own (the user, 2026-12-21). A failed learn (already known, skill too low) gets a dull "no" sound.
   * Mixing a potion in the grid (`brew`, `DropOn::Mix`): glass clinks with a bubble. The explosion of a bad mix
     (plan alchemy-base): a pop or blast, its loudness by its tier.
   * More ideas (the implementer picks those that are cheap): picking up and dropping an item in the grid, equipping
@@ -33,7 +34,6 @@ nothing plays them; `items/food/meat_eat.wav` comes from dungeon-crawl.
 Open points:
 
 * A sound per potion colour or one for all.
-* Learn: one sound for every school, or one per school (fire crackle, water ripple).
 * How loud against the footsteps and the music (the mixer's gains).
 
 ## Play-test
