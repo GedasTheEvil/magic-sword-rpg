@@ -57,9 +57,10 @@ constexpr int HOMELANDS = static_cast<int>(HOMELAND_NAMES.size());
 [[nodiscard]] const char* homelandName(Homeland homeland);
 
 constexpr int PROMOTION_TIERS = 3;
-// 0 to 7 the variety faces (4 men, 4 women), 8 to 15 the Baltic ones (plan baltic-faces); any member any one; the
-// portrait sets the sex (portraits.tsv)
-constexpr int PORTRAITS = 16;
+// 0 to 7 the variety faces (4 men, 4 women), 8 to 15 the Baltic ones (plan baltic-faces), 16 to 19 the Germanic
+// (plan germanic-faces), 20 to 23 the Slavic (plan slavic-faces); any member any one; the portrait sets the sex
+// (portraits.tsv)
+constexpr int PORTRAITS = 24;
 constexpr int STARTING_SKILLS = 2; // fixed by the class, and as many picked from its list
 
 // An attribute at creation: the class's base, and the range the bonus points may move it in.

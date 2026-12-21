@@ -1,0 +1,3 @@
+# Slavic faces (plan slavic-faces): the creation screen; make a Hunter (Slavic) and step its portrait: the Slavic faces
+# (20 to 23) first. A Fighter set to Slavic: the same.
+party create

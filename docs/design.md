@@ -47,17 +47,21 @@ party's portraits, the paper doll's figures, the villagers' portraits and the wa
 the same MPFB bodies, so one place sets it for all four: `PEOPLES` in `tools/blender/models/doll_body.py` (a race mix
 and the face targets every face of that people starts from; a face's own targets add to them) and the colouring in
 `tools/portraits.py`'s FACES (`villagers.py`'s ROSTER for the villagers). A body that names no people is Baltic, the
-game's land: every villager is. `portraits.tsv` says each portrait's people; the creation screen offers a character's
+game's land: every villager is but Brother Anselm (Germanic). `portraits.tsv` says each portrait's people; the creation screen offers a character's
 homeland's faces first.
 
 | People | Face | Colouring | Dress |
 |---|---|---|---|
 | Baltic | thin lips and a narrow mouth, a straight, fairly narrow nose, a marked brow, broad high cheekbones; heads from round and broad to long and narrow; a touch of the east (Finno-Ugric) in the mix | fair skin, flaxen to light brown hair (red rare), light eyes: blue, grey, green-grey | men white linen shirts with a woven red trim; women linen and wool dresses in undyed, madder, woad and moss colours |
+| Germanic | much like the Balts: a longer, narrower face, a higher, narrower nose with a marked bridge, a stronger chin and jaw, deeper-set eyes, thin lips | fair skin, blonde to red-brown hair, light eyes | the Order's: a white or a dark habit, long for men too, a cowl on the shoulders and the Order's mark on the chest; a churchman tonsured; women a dark veil over a white wimple, or a white linen veil |
+| Slavic | much like the Balts: a broader, rounder face, wide cheekbones, a shorter nose with a softer, wider tip, a fuller lower face; lips thin to medium | fair skin, light to dark brown hair, grey, blue or brown eyes | linen with red embroidery: a standing collar with the slit beside the throat, the cuffs, the hem; a woven red belt; a woman's headscarf red |
 
-Slavic and Germanic rows come with plans [slavic-faces](plan/slavic-faces.feature.draft.opus.md) and
-[germanic-faces](plan/germanic-faces.feature.draft.opus.md). The variety faces (portraits 0 to 7, the first ones made)
-have no people: they keep MPFB's old even race mix, pinned, and stay for variety; the default party does not use them
-but for the Germanic Missionary until germanic-faces.
+**The Order's mark** (plan [germanic-faces](plan/germanic-faces.feature.md), our own sign): an upright
+cross, its foot longer, in a ring; dark on a white habit, white on a dark one.
+
+Portraits 8 to 15 are Baltic, 16 to 19 Germanic (17 the tonsured Missionary, the default party's), 20 to 23 Slavic.
+The variety faces (portraits 0 to 7, the first ones made) have no people: they keep MPFB's old even race mix, pinned,
+and stay for variety; the default party does not use them.
 
 ### Buildings of the peoples
 
@@ -213,7 +217,7 @@ table (data). Making a character: the class gives base attributes and their min 
 spread over them; two starting skills fixed by the class, two picked from its list. The creation screen (plan
 party-create) comes before the game, preset with a default party: Fighter (Baltic), Herbalist, Missionary, Sorcerer.
 A new party has 200 gold (plan [knowledge-per-person](plan/solved/knowledge-per-person.feature.md): one tongue's price).
-There a character gets a portrait (any of the 16, its homeland's first, [Looks of the peoples](#looks-of-the-peoples); it sets the sex and draws a name), a name, a class; Accept needs a
+There a character gets a portrait (any of the 24, its homeland's first, [Looks of the peoples](#looks-of-the-peoples); it sets the sex and draws a name), a name, a class; Accept needs a
 name and two picks, unspent bonus points are allowed (plan party-create's choice). A character starts with the item of each of its four
 skills (skills.tsv's `start_item`; plan skill-starting-items): a staff for the staff skill, a round shield for shield, ...,
 in the grid, never worn: the player puts them on (the user 2026-12-16). Nothing else: party_default.tsv's
@@ -488,10 +492,10 @@ bone text since plan [dark-character-screen](plan/solved/dark-character-screen.f
 MM6-8); the inventory grid granite setts, a cut stone a cell (marble was rare in the Baltic lands; granite paved the old
 town streets). Granite, dark wood and iron is the UI's main design (the user, 2026-12-13): buttons are granite blocks,
 the primary one red granite; panels framed in iron with rivets; the birch skin (birch bark, linen, Baltic woven ornament
-bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/solved/portraits.feature.md)): 16 faces of our own, 8 men and 8 women (`portraits.tsv`): 8 Baltic and 8 variety faces ([Looks of the peoples](#looks-of-the-peoples)),
+bands in red and white) stays as `--ui-skin birch`. The pictures are PNGs, repainted without a rebuild ([ui.md](ui.md)). Portraits (plan [portraits](plan/solved/portraits.feature.md)): 24 faces of our own, 12 men and 12 women (`portraits.tsv`): 8 Baltic, 4 Germanic, 4 Slavic and 8 variety faces ([Looks of the peoples](#looks-of-the-peoples)),
 tied to no class, any member any one (all four the same too); the portrait sets the sex, read-only on the creation
 screen (plan [portrait-sex-name](plan/solved/portrait-sex-name.bug.md)), rendered from the paper doll's figures (the user's word,
-2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/solved/baltic-faces.feature.md), [slavic-faces](plan/slavic-faces.feature.draft.opus.md), [germanic-faces](plan/germanic-faces.feature.draft.opus.md)). Each has 7
+2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/solved/baltic-faces.feature.md), [slavic-faces](plan/slavic-faces.feature.md), [germanic-faces](plan/germanic-faces.feature.md)). Each has 7
 expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is the worst condition's (weak, poisoned,
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
 health while the character is awake.

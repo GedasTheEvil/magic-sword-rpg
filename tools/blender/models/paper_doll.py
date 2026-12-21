@@ -50,7 +50,7 @@ CAM_DIST = 6.0
 
 
 def faces():
-    """tools/portraits.py's FACES (the 16 portraits' skin, hair, beard, headgear, clothes), read from its source, each
+    """tools/portraits.py's FACES (the 24 portraits' skin, hair, beard, headgear, clothes), read from its source, each
     with its `female` from content/tables/portraits.tsv (as portraits.py adds it: a woman's tunic is a long dress)."""
     src = open(os.path.join(REPO, "tools", "portraits.py"), encoding="utf-8").read()
     for node in ast.parse(src).body:
@@ -619,15 +619,16 @@ def paint_skin(ob, head, face, people=None):
     hair = V(hexc(face["hair"], 0.8)[:3])
     stubble = beard_area(head) if face.get("beard") == "stubble" else None
     style = face["hair_style"]
-    edge = hairline(head, "short" if style == "short" else "long") if style in ("short", "braids", "bun", "long") \
-        else None
+    edge = hairline(head, "short" if style in ("short", "tonsure") else "long") \
+        if style in ("short", "tonsure", "braids", "bun", "long") else None
+    crown = tonsure(head) if style == "tonsure" else None
     for v in ob.data.vertices:
         i = orig[v.index].value
         c = skin.lerp(lip, look["strength"] * smoothstep(look["core"], 1.0, lips[i]) if look else min(1.0, lips[i] * 0.9))
         if stubble and stubble(i, v.co):
             c = c.lerp(hair, 0.32)
-        if edge:  # the hair's roots under its edge
-            c = c.lerp(hair, 0.7 * smoothstep(-0.008, 0.0, edge(v.co)))
+        if edge:  # the hair's roots under its edge (not on a tonsure's shaven crown)
+            c = c.lerp(hair, 0.7 * smoothstep(-0.008, 0.0, edge(v.co)) * (1.0 - crown(v.co) if crown else 1.0))
         q = inv @ v.co
         if q.y < 0 and v.normal.y < 0.2:
             for e in eyes:
@@ -663,7 +664,24 @@ HAIRLINES = {
     "short": [(0, 0.052), (35, 0.046), (60, 0.03), (82, 0.026), (100, -0.005), (125, -0.06), (180, -0.075)],
     "long": [(0, 0.05), (35, 0.044), (60, 0.026), (84, 0.0), (100, -0.045), (130, -0.085), (180, -0.095)],
     "hood": [(0, 0.045), (30, 0.04), (55, 0.0), (68, -0.1), (180, -0.2)],  # framing the face
+    "veil": [(0, 0.058), (40, 0.052), (65, 0.02), (80, -0.06), (110, -0.16), (180, -0.22)],  # over the brow, the
+    # ears and the nape (plan germanic-faces)
 }
+# A tonsure (plan germanic-faces, the Missionary): the crown shaven, a circle round the skull's top (the head's frame:
+# its centre's distance behind the eyes, its radius; only above TONSURE_Z), the hair a ring below it.
+TONSURE_Y, TONSURE_R, TONSURE_Z = 0.05, 0.07, 0.072
+
+
+def tonsure(head):
+    """A function of a point (the body's frame): 1 on the shaven crown, 0 off it, soft at its edge."""
+    inv = head.frame.inverted()
+
+    def crown(co):
+        q = inv @ co
+        if q.z < TONSURE_Z:
+            return 0.0
+        return smoothstep(TONSURE_R + 0.004, TONSURE_R - 0.004, math.hypot(q.x, q.y - TONSURE_Y))
+    return crown
 
 
 def hairline(head, kind):
@@ -682,12 +700,13 @@ def hairline(head, kind):
     return above
 
 
-def scalp(head, name, mat, kind, grow=0.003, thick=0.005):
-    """The hair on the head above its hairline (`kind`), a shell `thick`."""
+def scalp(head, name, mat, kind, grow=0.003, thick=0.005, keep=None, low=None):
+    """The hair on the head above its hairline (`kind`), a shell `thick`; `keep(co)` also true (none: all), down to
+    the height `low` (none: the head's cut)."""
     above = hairline(head, kind)
-    zc = head.zcut
-    ob = doll_body.region(head.src, lambda i, co: W["body"][i] > 0.5 and co.z > zc and above(co) > 0, 0, name,
-                          grow=grow, fill=False, smooth=EDGE_SMOOTH)
+    zc = head.zcut if low is None else low
+    ob = doll_body.region(head.src, lambda i, co: W["body"][i] > 0.5 and co.z > zc and above(co) > 0
+                          and (keep is None or keep(co)), 0, name, grow=grow, fill=False, smooth=EDGE_SMOOTH)
     thicken(ob, thick)
     ob.data.materials.append(mat)
     return ob
@@ -699,7 +718,7 @@ def hair_parts(face, head, objs):
     hair = material("hair_" + face["hair"], hexc(face["hair"]), rough=0.55, stripes=("X", 160.0, 0.22), bump=0.2,
                     sheen=0.3)
     gear = face.get("headgear")
-    if style in ("short", "braids", "bun", "long", "curls"):
+    if style in ("short", "tonsure", "braids", "bun", "long", "curls"):
         def curls(p):
             if style != "curls":
                 return
@@ -711,6 +730,9 @@ def hair_parts(face, head, objs):
                 p.sphere((0.1 * r * math.cos(a), 0.014 + 0.114 * r * math.sin(a), z), 0.014, seg=8)
         if style == "curls":
             objs.append(shell(head, "hair", hair, 0.01, HAIRLINE, extra=curls))
+        elif style == "tonsure":
+            crown = tonsure(head)
+            objs.append(scalp(head, "hair", hair, "short", keep=lambda co: crown(co) < 0.5))
         else:
             objs.append(scalp(head, "hair", hair, "short" if style == "short" else "long"))
     if style == "braids":
@@ -756,6 +778,8 @@ def hair_parts(face, head, objs):
             low = min(pts, key=lambda q: q.z)
             p.sphere(low + V((0, 0, -0.008)), 0.007, seg=12)
         objs.append(p.obj("earrings", gold()))
+    if gear == "veil":
+        veil_parts(face, head, objs)
     if gear == "hood":  # a cloth hood framing the face, its cape on the shoulders
         cloth = material("hood_" + face["hood"], hexc(face["hood"]), rough=0.85, noise=0.25, scale=90, bump=0.2)
         hood = scalp(head, "hood", cloth, "hood", grow=0.03, thick=0.008)
@@ -767,6 +791,33 @@ def hair_parts(face, head, objs):
             p.loft([(1.33, 0.25, 0.15, 0.02), (1.40, 0.22, 0.13, 0.02), (1.48, 0.13, 0.1, 0.02),
                     (1.56, 0.08, 0.075, 0.02)])
         objs.append(shell(head, "hood", cloth, 0.032, [((0, -0.07, 1.66), (0, 1, -0.3))], extra=cape, voxel=0.004))
+
+
+def veil_parts(face, head, objs):
+    """A veil over the head (plan germanic-faces): from the brow down over the ears and the nape, falling on the
+    shoulders and the back; under it a `wimple` (when the face names one) framing the face and wrapping the throat
+    and chin, on the shoulders."""
+    inv = head.frame.inverted()
+    mc, _, _ = mouth(head)
+    neck = J["neck"]
+    grow = 0.016
+    if face.get("wimple"):
+        white = material("wimple_" + face["wimple"], hexc(face["wimple"]), rough=0.85, noise=0.2, scale=90, bump=0.15)
+        hood = hairline(head, "hood")
+        objs.append(thicken(doll_body.region(
+            head.src, lambda i, co: W["body"][i] > 0.5 and co.z > neck.z - 0.05
+            and (hood(co) > 0 or (inv @ co).z < mc.z - 0.05), 0, "wimple", grow=0.012, fill=False,
+            smooth=EDGE_SMOOTH), 0.006))
+        objs[-1].data.materials.append(white)
+        cape = cloth_region(head.src, "wimple_cape", white, lambda i, co: W["tights"][i] > 0.5 and co.z > 1.4
+                            and W["arms"][i] < 0.5, 0.022)
+        objs.append(thicken(cape, 0.005))
+        grow = 0.026
+    cloth = material("veil_" + face["veil"], hexc(face["veil"]), rough=0.8, noise=0.25, scale=90, bump=0.2, sheen=0.3)
+    objs.append(scalp(head, "veil", cloth, "veil", grow=grow, thick=0.006, low=neck.z - 0.06))
+    back = cloth_region(head.src, "veil_back", cloth, lambda i, co: W["tights"][i] > 0.5 and co.z > 1.3
+                        and W["arms"][i] < 0.5 and co.y > neck.y - 0.01, grow + 0.01)
+    objs.append(thicken(back, 0.005))
 
 
 def mouth(head):
@@ -839,6 +890,39 @@ def forearm_t(i, co, s):
 
 
 SLEEVE = 0.5  # the tunic's sleeves end half way down the forearm
+BELT_Z = (0.985, 1.025)
+COLLAR_H = 0.012  # a standing collar's height above the neckline's back (plan slavic-faces)  # a woven belt's band (plan slavic-faces)
+# The Order's mark (plan germanic-faces, design.md Looks of the peoples; our own sign): an upright cross, its arms
+# MARK_W wide, MARK_ARM long from the centre (the foot longer), in a ring of radius MARK_RING, at MARK_Z on the chest.
+MARK_Z, MARK_W, MARK_ARM, MARK_RING = 1.36, 0.009, 0.045, 0.032
+
+
+def order_mark(x, z):
+    """Whether the point (x, z from the mark's centre, in the chest's plane) is on the Order's mark."""
+    cross = (abs(x) < MARK_W and -MARK_ARM * 1.5 < z < MARK_ARM) or (abs(z) < MARK_W and abs(x) < MARK_ARM)
+    return cross or abs(math.hypot(x, z) - MARK_RING) < MARK_W * 0.55
+
+
+def mark_on(ob, mat):
+    """The Order's mark painted on the garment `ob` (unposed): its chest's faces cut finer (the body's mesh is too
+    coarse for the mark's lines), those on the mark given `mat`."""
+    ob.data.materials.append(mat)
+    a = J["neck"]
+
+    def near(co):
+        return co.y < a.y - 0.04 and abs(co.x - a.x) < MARK_ARM + 0.04 and abs(co.z - MARK_Z) < MARK_ARM * 1.5 + 0.04
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    edges = [e for e in bm.edges if all(near(v.co) for v in e.verts)]
+    bmesh.ops.subdivide_edges(bm, edges=edges, cuts=5, use_grid_fill=True)
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if near(c) and order_mark(c.x - a.x, c.z - MARK_Z):
+            f.material_index = 1
+    bm.to_mesh(ob.data)
+    bm.free()
+    for p in ob.data.polygons:
+        p.use_smooth = True
 NECK_Z, NECK_DROP = 1.515, 0.035  # the tunic's neckline: its height at the back, how much lower in front
 
 
@@ -850,15 +934,21 @@ def clothes(face, n, src, objs):
     shoes = material("shoes", srgb(52, 34, 22), rough=0.55, noise=0.2, scale=60, bump=0.2)
     tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
     hands = [a + b for a, b in zip(W["handR"], W["handL"])]
-    hem = 0.3 if face.get("female") else 0.7
-    def neck_ok(co):
-        """Below the neckline: lower at the front (a round neck), close round the neck at the sides and back."""
+    hem = 0.3 if face.get("female") or face.get("habit") else 0.7
+
+    def neckline(co):
+        """The neckline's height over the point (none: far from the neck): lower at the front (a round neck), close
+        round the neck at the sides and back."""
         a = J["neck"]
         dx, dy = co.x - a.x, co.y - a.y
         r = math.hypot(dx, dy)
         if r > 0.14 or co.z < 1.4:
-            return True
-        return co.z < NECK_Z + NECK_DROP * min(0.0, dy / max(r, 1e-6))
+            return None
+        return NECK_Z + NECK_DROP * min(0.0, dy / max(r, 1e-6))
+
+    def neck_ok(co):
+        nl = neckline(co)
+        return nl is None or co.z < nl
 
     def sleeve_ok(i, co):
         if hands[i] > 0.3:
@@ -871,10 +961,43 @@ def clothes(face, n, src, objs):
     def top(i, co):
         return tights[i] > 0.5 and legs[i] < 0.5 and neck_ok(co) and sleeve_ok(i, co)
     objs.append(cloth_region(src, "tunic", cloth, top, 0.01))
+    if face.get("mark"):  # the Order's mark (plan germanic-faces): a cross in a ring on the chest
+        mark_on(objs[-1], material("mark_" + face["mark"], hexc(face["mark"]), rough=0.7, noise=0.1, scale=200))
     objs.append(cloth_region(src, "tunic_skirt", cloth, lambda i, co: skirt[i] > 0.5 and co.z > hem, 0.016))
     objs.append(cloth_region(src, "hem", trim, lambda i, co: skirt[i] > 0.5 and hem < co.z < hem + 0.03, 0.019))
     objs.append(cloth_region(src, "cuffs", trim, lambda i, co: tights[i] > 0.5 and arms[i] > 0.5 and hands[i] < 0.3
                              and (SLEEVE - 0.12 < forearm_t(i, co, "r" if co.x < 0 else "l") < SLEEVE), 0.013))
+    if face.get("collar"):  # embroidered: a standing collar, a band round the neckline, the slit beside the throat
+        # (plan slavic-faces)
+        a = J["neck"]
+        objs.append(cloth_region(src, "standing_collar", trim, lambda i, co: W["body"][i] > 0.5 and arms[i] < 0.3
+                                 and NECK_Z - NECK_DROP - 0.012 < co.z < NECK_Z + COLLAR_H
+                                 and math.hypot(co.x - a.x, co.y - a.y) < 0.1, 0.01))
+
+        def collar(i, co):
+            if not top(i, co):
+                return False
+            nl = neckline(co)
+            if nl is not None and co.z > nl - 0.026:
+                return True
+            dx = co.x - J["neck"].x
+            return co.y < J["neck"].y - 0.04 and 0.022 < dx < 0.042 and NECK_Z - NECK_DROP - 0.13 < co.z
+        objs.append(cloth_region(src, "collar", trim, collar, 0.013))
+    if face.get("habit"):  # the habit's cowl on the shoulders (plan germanic-faces)
+        objs.append(thicken(cloth_region(src, "cowl", cloth, lambda i, co: tights[i] > 0.5 and co.z > 1.39
+                                         and arms[i] < 0.5 and neck_ok(co), 0.026), 0.008))
+    if face.get("belt"):  # a woven belt at the waist, over a dress too: lofted round this body's own waist
+        belt_mat = material("belt_" + face["belt"], hexc(face["belt"]), rough=0.7, noise=0.2, scale=200,
+                            stripes=("Z", 300.0, 0.2))
+        rings = []
+        for z in BELT_Z:
+            pts = [v.co for v in src.data.vertices if (tights[v.index] > 0.5 or skirt[v.index] > 0.5)
+                   and arms[v.index] < 0.3 and hands[v.index] < 0.3 and abs(v.co.z - z) < 0.015]
+            front, back = min(q.y for q in pts), max(q.y for q in pts)
+            rings.append((z, max(abs(q.x) for q in pts) + 0.024, (back - front) / 2 + 0.024, (back + front) / 2))
+        p = Parts()
+        p.loft(rings, power=2.2)
+        objs.append(thicken(p.obj("sash", belt_mat), 0.005))
     ankle = max(J["r_an"].z, J["l_an"].z) + 0.05
     objs.append(cloth_region(src, "trousers", trousers, lambda i, co: tights[i] > 0.5 and arms[i] < 0.3
                              and ankle - 0.01 < co.z < 1.1, 0.006))

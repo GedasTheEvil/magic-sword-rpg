@@ -1,6 +1,6 @@
 # Germanic faces: portraits for Germanic characters
 
-Status: draft 2026-12-17, size M, needs first: [baltic-faces](solved/baltic-faces.feature.md) (the peoples' look as data, the `people` column, the picker order).
+Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs first: [baltic-faces](solved/baltic-faces.feature.md) (the peoples' look as data, the `people` column, the picker order).
 
 ## Idea
 
@@ -24,5 +24,8 @@ Our own faces: no copying of any real person or game.
 
 ## Play-test
 
-* `bin/game`: the default Missionary has a Germanic face with the Order's dress.
-* Cycle its portrait: the Germanic faces first, then the rest.
+* `bin/game --play tests/play/germanic-faces.txt`: Bruno, the Missionary, has a Germanic face: tonsured, a long narrow
+  face and nose, a dark habit with a cowl.
+* Step his portrait: the four Germanic faces first (two in white and dark habits, a nun in a black veil over a white
+  wimple, a woman in a white veil), then the Baltic, the Slavic, the variety faces.
+* Open his character screen (I): the paper doll wears the long habit with the Order's mark (a cross in a ring).

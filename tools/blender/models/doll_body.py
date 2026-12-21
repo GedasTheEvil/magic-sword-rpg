@@ -51,13 +51,53 @@ PEOPLES = {
         # at most `strength`): the old paint's soft edge made thin lips look full.
         lips=dict(tint=(0.88, 0.64, 0.6), core=0.5, strength=0.8),
     ),
+    # (plan germanic-faces) Settlers and knights from the west, much like the Balts: a longer, narrower face, a higher,
+    # narrower nose with a marked bridge, a stronger chin and jaw, deeper-set eyes, thin lips.
+    "germanic": dict(
+        race=dict(caucasian=0.94, asian=0.02, african=0.04),
+        targets={
+            "mouth/mouth-upperlip-volume-decr": 1.7, "mouth/mouth-lowerlip-volume-decr": 1.5,
+            "mouth/mouth-upperlip-height-decr": 1.2, "mouth/mouth-lowerlip-height-decr": 1.0,
+            "mouth/mouth-scale-horiz-decr": 0.3, "mouth/mouth-cupidsbow-decr": 0.4,
+            "nose/nose-scale-vert-incr": 0.45, "nose/nose-scale-horiz-decr": 0.5, "nose/nose-flaring-decr": 0.6,
+            "nose/nose-nostrils-width-decr": 0.5, "nose/nose-width1-decr": 0.4, "nose/nose-width2-decr": 0.45,
+            "nose/nose-width3-decr": 0.3, "nose/nose-point-width-decr": 0.4, "nose/nose-hump-incr": 0.45,
+            "nose/nose-scale-depth-incr": 0.35,
+            "head/head-scale-vert-incr": 0.2, "head/head-scale-horiz-decr": 0.15,
+            "chin/chin-height-incr": 0.3, "chin/chin-prominent-incr": 0.35, "chin/chin-bones-incr": 0.35,
+            "eyebrows/eyebrows-trans-forward": 0.7, "forehead/forehead-nubian-incr": 0.3,
+            "eyes/l-eye-push1-in": 0.4, "eyes/r-eye-push1-in": 0.4,
+            "cheek/l-cheek-bones-incr": 0.2, "cheek/r-cheek-bones-incr": 0.2,
+            "cheek/l-cheek-volume-decr": 0.3, "cheek/r-cheek-volume-decr": 0.3,
+        },
+        lips=dict(tint=(0.88, 0.64, 0.6), core=0.5, strength=0.8),
+    ),
+    # (plan slavic-faces) Neighbours to the east and south, much like the Balts: a broader, rounder face, wide
+    # cheekbones, a shorter nose with a softer, wider tip, a fuller lower face; lips thin to medium.
+    "slavic": dict(
+        race=dict(caucasian=0.9, asian=0.06, african=0.04),
+        targets={
+            "mouth/mouth-upperlip-volume-decr": 1.1, "mouth/mouth-lowerlip-volume-decr": 0.8,
+            "mouth/mouth-upperlip-height-decr": 0.7, "mouth/mouth-lowerlip-height-decr": 0.5,
+            "mouth/mouth-scale-horiz-decr": 0.2, "mouth/mouth-cupidsbow-decr": 0.3,
+            "nose/nose-scale-vert-decr": 0.35, "nose/nose-point-width-incr": 0.45, "nose/nose-hump-decr": 0.4,
+            "nose/nose-point-up": 0.25, "nose/nose-flaring-decr": 0.2, "nose/nose-width1-decr": 0.1,
+            "head/head-round": 0.3, "head/head-scale-horiz-incr": 0.15, "head/head-scale-vert-decr": 0.05,
+            "cheek/l-cheek-bones-incr": 0.9, "cheek/r-cheek-bones-incr": 0.9,
+            "cheek/l-cheek-trans-up": 0.2, "cheek/r-cheek-trans-up": 0.2,
+            "cheek/l-cheek-volume-incr": 0.3, "cheek/r-cheek-volume-incr": 0.3,
+            "chin/chin-width-incr": 0.3, "eyebrows/eyebrows-trans-forward": 0.3,
+        },
+        lips=dict(tint=(0.88, 0.62, 0.58), core=0.45, strength=0.8),
+    ),
 }
 DEFAULT_PEOPLE = "baltic"
 # The reference: neutral, so the shared arms and legs suit both sexes.
 REFERENCE = dict(gender=0.5, age=0.5, muscle=0.55, weight=0.5, height=0.6, race=OLD_MIX)
 # Per portrait (tools/portraits.py's FACES order): MPFB's macro sliders (age 0.5 is 25 years, 1.0 is 90; 0.1875 is 11),
 # its people (PEOPLES) or race, and the head's targets (MPFB's data/targets/<name>.target.gz: weight). 0 to 7: the
-# variety faces (no people, the old mix pinned); 8 to 15: the Baltic faces, the default party's (plan baltic-faces).
+# variety faces (no people, the old mix pinned); 8 to 15: the Baltic faces, the default party's (plan baltic-faces);
+# 16 to 19 the Germanic (plan germanic-faces), 20 to 23 the Slavic (plan slavic-faces).
 AFRICAN = dict(african=0.85, caucasian=0.1, asian=0.05)
 MACROS = [
     dict(race=OLD_MIX, gender=1.0, age=0.48, muscle=0.62, weight=0.5,
@@ -95,6 +135,24 @@ MACROS = [
          targets={"head/head-oval": 0.4, "head/head-scale-vert-incr": 0.2}),  # 14
     dict(people="baltic", gender=0.0, age=0.86, muscle=0.36, weight=0.52, cupsize=0.5, firmness=0.25,
          targets={"head/head-rectangular": 0.3, "chin/chin-prominent-incr": 0.2}),  # 15
+    # ---- Germanic (plan germanic-faces): the Order's people, long faces
+    dict(people="germanic", gender=1.0, age=0.4, muscle=0.6, weight=0.46,
+         targets={"head/head-oval": 0.5, "chin/chin-prominent-incr": 0.2}),  # 16
+    dict(people="germanic", gender=1.0, age=0.7, muscle=0.45, weight=0.5,
+         targets={"head/head-rectangular": 0.5, "head/head-scale-horiz-decr": 0.1}),  # 17: the Missionary
+    dict(people="germanic", gender=0.0, age=0.4, muscle=0.45, weight=0.44, cupsize=0.5, firmness=0.6,
+         targets={"head/head-oval": 0.6, "chin/chin-width-decr": 0.2}),  # 18
+    dict(people="germanic", gender=0.0, age=0.64, muscle=0.47, weight=0.5, cupsize=0.55, firmness=0.45,
+         targets={"head/head-rectangular": 0.3, "head/head-scale-vert-incr": 0.1}),  # 19
+    # ---- Slavic (plan slavic-faces): round and broad faces
+    dict(people="slavic", gender=1.0, age=0.4, muscle=0.62, weight=0.5,
+         targets={"head/head-round": 0.4, "chin/chin-prominent-incr": 0.2}),  # 20
+    dict(people="slavic", gender=1.0, age=0.66, muscle=0.7, weight=0.56,
+         targets={"head/head-square": 0.5, "head/head-scale-horiz-incr": 0.2, "chin/chin-width-incr": 0.2}),  # 21
+    dict(people="slavic", gender=0.0, age=0.4, muscle=0.45, weight=0.47, cupsize=0.55, firmness=0.6,
+         targets={"head/head-round": 0.5, "head/head-fat-incr": 0.2}),  # 22
+    dict(people="slavic", gender=0.0, age=0.64, muscle=0.47, weight=0.53, cupsize=0.6, firmness=0.45,
+         targets={"head/head-round": 0.4, "head/head-scale-horiz-incr": 0.15}),  # 23
 ]
 VARIETY = 8  # the first 8 bodies: the variety faces; the envelope (the armour's base) is theirs
 TARGETS = os.path.join(os.path.dirname(os.path.abspath(mpfb.__file__)), "data", "targets")

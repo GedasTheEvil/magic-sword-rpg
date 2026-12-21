@@ -14,7 +14,7 @@ people.
   polite; Germanic only: the party needs the tongue, plan languages), a monk who speaks Latin and the Olden tongue,
   guards, townsfolk walkers (Germanic); the Baltic villagers outside the walls (Baltic). Receiving the letter: plan
   dukes-errand.
-* Germanic faces and looks: plan [germanic-faces](germanic-faces.feature.draft.opus.md) helps, not a must.
+* Germanic faces and looks: plan [germanic-faces](germanic-faces.feature.md) helps, not a must.
 
 ## Play-test
 

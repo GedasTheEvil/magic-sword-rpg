@@ -28,7 +28,7 @@ TEST_CASE("party creation: the preset is the default party, Accept makes it at o
 	PartyCreation c = startCreation(t);
 	CHECK(c.choices[0].name == "Darius");
 	CHECK(c.choices[3].classId == "sorcerer");
-	CHECK(c.choices[2].portrait == 2); // party_default.tsv's portrait column
+	CHECK(c.choices[2].portrait == 17); // party_default.tsv's portrait column
 	CHECK(creationRefusals(t, c).empty());
 	const std::optional<Party> party = acceptCreation(t, c);
 	REQUIRE(party.has_value());
@@ -144,11 +144,12 @@ TEST_CASE("party creation: the name field keeps the Lithuanian letters, counts l
 	CHECK(shownChoice(c).name.empty());
 }
 
-TEST_CASE("party creation (plan baltic-faces): the portrait steps the homeland's faces first, round all 16") {
+TEST_CASE("party creation (plan baltic-faces): the portrait steps the homeland's faces first, round all 24") {
 	const PartyTables t = shipped();
 	PartyCreation c = startCreation(t);
 	Rng rng(1);
-	// Rūta (a Herbalist: Baltic) from her Baltic face: the other Baltic ones, then the variety faces, then round.
+	// Rūta (a Herbalist: Baltic) from her Baltic face: the other Baltic ones, the Germanic and Slavic ones (plans
+	// germanic-faces, slavic-faces), then the variety faces, then round.
 	c.choices[1].portrait = 8;
 	stepPortrait(t, c, 1, -1, rng);
 	CHECK(c.choices[1].portrait == 7); // round the end: the last variety face
@@ -159,14 +160,19 @@ TEST_CASE("party creation (plan baltic-faces): the portrait steps the homeland's
 		stepPortrait(t, c, 1, 1, rng);
 		seen.push_back(c.choices[1].portrait);
 	}
-	CHECK(seen == std::vector{9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8});
+	CHECK(seen == std::vector{9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5, 6, 7, 8});
 	c.choices[0].portrait = 5;
 	c.choices[3].portrait = 5; // two share one
 	stepPortrait(t, c, 3, 3, rng);
 	CHECK(c.choices[3].portrait == 8); // past the variety face 7: round to the Baltic ones
-	// A Germanic Missionary: no Germanic faces yet, so the Baltic ones (the other peoples'), then the variety faces.
-	CHECK(portraitOrder(t, Homeland::Germanic).front() == 8);
-	CHECK(portraitOrder(t, Homeland::Germanic).back() == 7);
+	// A Germanic Missionary: the Germanic faces first, then the Baltic and the Slavic ones, then the variety faces; a
+	// Slavic Hunter the Slavic ones first.
+	const std::vector<int> germanic = portraitOrder(t, Homeland::Germanic);
+	CHECK(std::vector(germanic.begin(), germanic.begin() + 6) == std::vector{16, 17, 18, 19, 8, 9});
+	CHECK(germanic[12] == 20);
+	CHECK(germanic.back() == 7);
+	CHECK(portraitOrder(t, Homeland::Slavic).front() == 20);
+	CHECK(portraitOrder(t, Homeland::Slavic)[4] == 8);
 	CHECK(portraitOrder(t, Homeland::Baltic).size() == static_cast<size_t>(PORTRAITS));
 }
 
@@ -318,18 +324,24 @@ std::string namesText(int count, const std::string& extra) {
 
 } // namespace
 
-TEST_CASE("portraits.tsv and names.tsv: the shipped tables load, 16 portraits, names of both sexes") {
+TEST_CASE("portraits.tsv and names.tsv: the shipped tables load, 24 portraits, names of both sexes") {
 	const PartyTables t = shipped();
 	REQUIRE(t.portraits.size() == static_cast<size_t>(PORTRAITS));
-	CHECK(std::ranges::count(t.portraits, Sex::Female, &PortraitRow::sex) == 8);
-	// plan baltic-faces: 8 variety faces (no people), then 4 Baltic men and 4 Baltic women.
+	CHECK(std::ranges::count(t.portraits, Sex::Female, &PortraitRow::sex) == 12);
+	// 8 variety faces (no people), then 8 Baltic (plan baltic-faces), 4 Germanic (plan germanic-faces), 4 Slavic (plan
+	// slavic-faces), each people's men first.
+	const auto peopleOf = [](int i) -> std::optional<Homeland> {
+		if (i < 8)
+			return std::nullopt;
+		return i < 16 ? Homeland::Baltic : i < 20 ? Homeland::Germanic : Homeland::Slavic;
+	};
 	for (int i = 0; i < PORTRAITS; i++)
-		CHECK(t.portraits[static_cast<size_t>(i)].people == (i < 8 ? std::nullopt : std::optional(Homeland::Baltic)));
-	// The default party: Baltic faces for its Baltic members, a variety face for the Germanic Missionary.
+		CHECK(t.portraits[static_cast<size_t>(i)].people == peopleOf(i));
+	// The default party: Baltic faces for its Baltic members, a Germanic face for the Germanic Missionary.
 	for (const CreationChoice& m : t.defaultParty)
 		CHECK(
 			t.portraits[static_cast<size_t>(m.portrait)].people ==
-			(m.classId == "missionary" ? std::nullopt : std::optional(Homeland::Baltic))
+			(m.classId == "missionary" ? Homeland::Germanic : Homeland::Baltic)
 		);
 	for (const Sex sex : {Sex::Male, Sex::Female})
 		CHECK(std::ranges::count_if(t.names, [&](const NameRow& n) { return n.sex == sex; }) >= 20);

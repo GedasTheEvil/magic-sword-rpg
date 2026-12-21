@@ -1,6 +1,6 @@
 # Slavic faces: portraits for Slavic characters
 
-Status: draft 2026-12-17, size M, needs first: [baltic-faces](solved/baltic-faces.feature.md) (the peoples' look as data, the `people` column, the picker order).
+Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs first: [baltic-faces](solved/baltic-faces.feature.md) (the peoples' look as data, the `people` column, the picker order).
 
 ## Idea
 
@@ -24,6 +24,6 @@ or game.
 
 ## Play-test
 
-* `bin/game`, make a Hunter: its first portraits are the Slavic ones, distinct from the Baltic ones (face shape,
-  clothes) but not a caricature.
-* A Fighter set to Slavic: the same.
+* `bin/game --play tests/play/slavic-faces.txt`, make a Hunter: its first portraits are the four Slavic ones, rounder
+  and broader than the Baltic, in linen with a red standing collar; not a caricature.
+* A Fighter set to Slavic: the same. Accept and open its character screen (I): the red collar, cuffs and belt.

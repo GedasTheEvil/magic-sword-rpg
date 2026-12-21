@@ -1,4 +1,4 @@
-"""The party's portraits (plan portraits, design.md Party): 16 faces, 8 men and 8 women (content/tables/portraits.tsv: the portrait sets the sex; 0 to 7 the variety faces, 8 to 15 the Baltic ones, plan baltic-faces), each with its
+"""The party's portraits (plan portraits, design.md Party): 24 faces, 12 men and 12 women (content/tables/portraits.tsv: the portrait sets the sex; 0 to 7 the variety faces, 8 to 15 the Baltic ones, plan baltic-faces; 16 to 19 the Germanic, plan germanic-faces; 20 to 23 the Slavic, plan slavic-faces), each with its
 expressions. Rendered in Blender from the paper doll's figures (tools/blender/models/portrait_bust.py: the same MPFB
 body, hair and clothes as the doll, a close-up of the head and shoulders, the expression made by MPFB's expression
 targets and a tilt of the head), then finished here: a painted backdrop, the looks that are colour (hurt's red edge,
@@ -7,7 +7,7 @@ sick's green, dead's grey, stoned's stone and cracks), a brushy filter, and down
     python3 tools/portraits.py [--only N,...] [--looks a,b] [--sheet tmp/portraits.png] [--samples N] [--no-render]
     python3 tools/portraits.py --npcs [--only id,...] [--sheet tmp/npcs.png] [--samples N] [--no-render]
 
-Writes media/textures/portraits/<n>/<expression>.png (SIZE x SIZE, n 0 to 15; the expressions in EXPRESSIONS'
+Writes media/textures/portraits/<n>/<expression>.png (SIZE x SIZE, n 0 to 23; the expressions in EXPRESSIONS'
 order, src/rules/portrait.h's) and, with --sheet, a contact sheet: a row a portrait, a column an expression, and the
 neutral faces at the party bar's size. The renders stay in tmp/portraits/ (--no-render reuses them). A character's
 `portrait` (party_default.tsv) is n. Our own faces: never copy a face from another game.
@@ -51,7 +51,9 @@ def c(hexcode):
 # ---------------------------------------------------------------- the faces
 
 # Each: skin, eye (iris) and hair colours, its hair style, beard, the brows' thickness (brow), clothes (cloth, trim),
-# the backdrop (bg), headgear (a scarf has a band of the trim's colour round it unless scarf_band=False) and earrings. The bodies' build (sex, age, race, head
+# the backdrop (bg), headgear (a scarf has a band of the trim's colour round it unless scarf_band=False; a veil, over a
+# `wimple` when it names one) and earrings; `habit` (a long robe for a man too), the Order's `mark` on the chest (its
+# colour), an embroidered `collar` in the trim's colour, a `belt` (its colour). The bodies' build (sex, age, race, head
 # shape): tools/blender/models/doll_body.py's MACROS, the same order. (age, width, jaw, scar, freckles: the painted
 # faces' before the rendered ones, plan portraits; unused.) `female` is added below from portraits.tsv.
 FACES = [
@@ -122,6 +124,46 @@ FACES = [
     dict(  # 15: an old woman, white hair under a linen headscarf, a brown wool dress
         skin="#dcae90", eye="#6a84a0", hair="#d8d4cc", hair_style="hidden", beard=None, brow=0.75,
         cloth="#7a5a3c", trim="#6a4a30", bg="#646a5a", headgear="scarf", scarf="#cfc3a4", scarf_band=False,
+    ),
+    # ---- Germanic (plan germanic-faces, design.md Looks of the peoples): fair, blonde to red-brown hair, light eyes;
+    # the Order's dress: a white or a dark habit (`habit`: long for a man too) with the Order's mark on the chest
+    # (`mark`: its colour), a wimple and veil for a woman (headgear "veil")
+    dict(  # 16: a young man, blonde, a white habit with the dark mark
+        skin="#e6b898", eye="#5e86a8", hair="#c4a060", hair_style="short", beard=None, brow=0.95,
+        cloth="#e4e0d6", trim="#2c2c32", bg="#5a6878", habit=True, mark="#26262c",
+    ),
+    dict(  # 17: a grown man, tonsured, red-brown hair, stubble, a dark habit with the white mark: the Missionary
+        skin="#dcaa8a", eye="#6a7a88", hair="#7a4428", hair_style="tonsure", beard="stubble", brow=1.2,
+        cloth="#38302c", trim="#241e1a", bg="#7a6a50", habit=True, mark="#e4e0d6",
+    ),
+    dict(  # 18: a young woman, a white wimple and a black veil, a dark grey habit
+        skin="#eec4a2", eye="#5a7e9e", hair="#b8925a", hair_style="hidden", beard=None, brow=0.7,
+        cloth="#4a4a52", trim="#2a2a30", bg="#7e8a96", headgear="veil", veil="#26262c", wimple="#ece8de",
+        mark="#e4e0d6",
+    ),
+    dict(  # 19: a grown woman, a white linen veil, a slate dress with the mark
+        skin="#e2b494", eye="#6e8a78", hair="#a86a3a", hair_style="hidden", beard=None, brow=0.8,
+        cloth="#565c6a", trim="#2c2c32", bg="#8a7458", headgear="veil", veil="#e2dccc", mark="#e4e0d6",
+    ),
+    # ---- Slavic (plan slavic-faces, design.md Looks of the peoples): fair to light olive skin, light to dark brown
+    # hair, grey, blue or brown eyes; linen with red embroidery at the collar (`collar`: the band round the neck and
+    # the slit beside it), the cuffs and the hem, a woven red belt (`belt`)
+    dict(  # 20: a young man, light brown hair, a linen shirt, red embroidery
+        skin="#e0b090", eye="#7a8590", hair="#8a6a44", hair_style="short", beard=None, brow=1.0,
+        cloth="#e6dfcc", trim="#b0281e", bg="#6a7a5a", collar=True, belt="#b0281e",
+    ),
+    dict(  # 21: a grown man, dark brown hair and a full beard, a linen shirt, red embroidery
+        skin="#d6a482", eye="#5a4430", hair="#4a3220", hair_style="short", beard="full", brow=1.3,
+        cloth="#e6dfcc", trim="#b0281e", bg="#7a5a44", collar=True, belt="#8a2a1e",
+    ),
+    dict(  # 22: a young woman, light brown braids, a linen dress, red embroidery
+        skin="#eabe9c", eye="#5a7aa0", hair="#9a7448", hair_style="braids", beard=None, brow=0.75,
+        cloth="#e6dfcc", trim="#b0281e", bg="#8a9a7a", collar=True, belt="#b0281e",
+    ),
+    dict(  # 23: a grown woman, dark brown hair under a red headscarf, a linen dress, red embroidery
+        skin="#dcac8a", eye="#6a7078", hair="#4e3624", hair_style="hidden", beard=None, brow=0.8,
+        cloth="#e6dfcc", trim="#b0281e", bg="#5e6a78", headgear="scarf", scarf="#a8281e", scarf_band=False,
+        collar=True, belt="#8a2a1e",
     ),
 ]
 
