@@ -1,6 +1,6 @@
 # Foldable items: a folded picture in the grid, the full one on the doll
 
-Status: draft 2026-12-13, size S, needs nothing first.
+Status: draft 2026-12-13, size S, prio low, needs nothing first.
 
 ## Idea
 
