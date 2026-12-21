@@ -1,6 +1,6 @@
 # Medvėgalis, a pagan hill-fort town: the Baltic stop of the duke's errand
 
-Status: draft 2026-12-19, size M, needs [kernave-city](kernave-city.feature.draft.opus.md) first.
+Status: draft 2026-12-19, size M, needs [kernave-city](kernave-city.feature.md) first.
 
 ## Idea
 

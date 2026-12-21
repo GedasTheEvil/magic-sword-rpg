@@ -49,7 +49,7 @@ class LinkScreens : public Screen {
 	void openBuilding(const std::string& id);
 	// A walker's talk box (plan village-walkers).
 	void openTalk(const NpcRow& person);
-	void askTravel(const Trip& trip);
+	void askTravel(const Trip& trip, const std::string& place);
 	[[nodiscard]] bool open() const { return kind_ != Kind::None; }
 	[[nodiscard]] bool travelPrompt() const { return kind_ == Kind::Travel; }
 	// A building's screen: it takes the window above the party bar (plan full-screen-screens).

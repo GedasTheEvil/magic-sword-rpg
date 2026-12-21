@@ -1,0 +1,11 @@
+# kernave-city: the duke's hill and its ramp from the ramp's foot, the hill forts in a row along the Šventupė.
+map kernave
+at 282 288
+face 45
+look 8
+time 10:00
+wait 3
+shot duke-hill
+turn left 30
+wait 2
+shot forts

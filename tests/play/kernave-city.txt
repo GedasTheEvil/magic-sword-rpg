@@ -1,0 +1,4 @@
+# kernave-city: on the river road north of Laumkiemis, near Pagirys' north edge; walk north to travel to Kernavė.
+map pagirys
+at 277 30
+face 0

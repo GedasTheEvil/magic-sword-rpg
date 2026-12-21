@@ -249,6 +249,15 @@ TEST_CASE("links: names and map directories") {
 	CHECK(siblingMap("elsewhere/a", "b") == "elsewhere/b"); // no folder named maps: beside it
 }
 
+TEST_CASE("links: a map's shown name is its title line, else its directory's (plan kernave-city)") {
+	CHECK(mapTitle(readMapHeader("region kernave\ntitle Kernavė\n", "region"), "maps/kernave") == "Kernavė");
+	CHECK(mapTitle(readMapHeader("region test-north\n", "region"), "maps/test-north/") == "Test north");
+	CHECK(mapTitle("content/maps/regions/kernave") == "Kernavė");
+	CHECK(mapTitle("content/maps/regions/pagirys") == "Pagirys");
+	CHECK(mapTitle("content/maps/dungeons/bat-cave") == "Bat cave"); // an indoor map without a title
+	CHECK(mapTitle("content/maps/none-such") == "None such");
+}
+
 TEST_CASE("links: the dialog layout keeps its parts on the page, apart") {
 	for (const bool picture : {true, false})
 		for (int options = 1; options <= 2; options++) {

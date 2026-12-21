@@ -549,7 +549,7 @@ bool TakeTrip(
 ) {
 	const std::string dir = siblingMap(mapDir, trip.map);
 	// The loading screen (plan loading-screen) from the trip's start; a quit request ends the game after it.
-	LoadingScreen loading(window, displayName(trip.map), 0);
+	LoadingScreen loading(window, mapTitle(dir), 0);
 	loading.draw();
 	const LoadPhase tripTotal("trip total");
 	std::unique_ptr<World> next;

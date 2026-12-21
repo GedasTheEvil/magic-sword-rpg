@@ -4,7 +4,7 @@ Status: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
-Split from [kernave-city](kernave-city.feature.draft.opus.md) (2026-12-20). Each guild has its own house (its own
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). Each guild has its own house (its own
 model; design.md Magic guilds): Fire and Air exist (Laumkiemis); Kernavė holds every school's guild (plan
 kernave-guilds).
 

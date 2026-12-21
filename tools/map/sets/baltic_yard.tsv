@@ -1,0 +1,7 @@
+# A Baltic yard (plan kernave-city): a log house, its door to the lane (south), the granary (klėtis) behind it to
+# the west, a flower bed by the door. tools/map/decor.py place REGION --set baltic_yard --at X,Z [--turn DEG].
+# Columns as farmstead.tsv.
+id	dx	dz	yaw	flatten
+log_house	0	0	0	6
+granary	-6.5	-8	0	4
+flower_bed	4.4	3.6	0	0

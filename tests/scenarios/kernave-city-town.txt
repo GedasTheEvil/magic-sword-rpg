@@ -1,0 +1,11 @@
+# kernave-city: Kernavė inside the south gate, looking up the road to the square and the Baltic yards, the duke's
+# hill behind; then back at the gate and the palisade.
+map kernave
+at 296 378
+face 0
+time 10:00
+wait 3
+shot gate
+turn right 180
+wait 2
+shot palisade

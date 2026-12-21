@@ -1,10 +1,10 @@
 # The coach: stables ride between regions
 
-Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.md) first.
 
 ## Idea
 
-Split from [kernave-city](kernave-city.feature.draft.opus.md) (2026-12-20). The user, 2026-12-20: the stable has a
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: the stable has a
 coach: travel between regions in fewer days, from stable to stable, with no danger on the road, for coin; Laumkiemis
 has one too.
 

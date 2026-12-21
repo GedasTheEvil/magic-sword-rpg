@@ -12,6 +12,7 @@
 # flat, the hill fort and its ramp, the outcrop, the bog's hollow, the ford (-0.35 m); surfaces again by height and
 # slope, then the forest floor, the bog's moss, the field strips (10 m ploughed, 2 m balks) and the village lanes.
 region pagirys
+title Pagirys
 wake pagirys # where the party wakes after it went down: at its start (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png
@@ -36,9 +37,10 @@ start 230 316 yaw 0
 # road: 205,248 165,200 135,172
 # road: 272,268 300,225 330,172 380,165 395,162
 
-# No neighbours yet: the west road leads to a later region; the river road north (plan languages; painted with
-# terrain.py: 300,225 292,195 286,150 284,100 280,50 276,0, 4 m wide; the house's spot flattened at 5.6 m, radius 11)
-# to the duke's city (plan kernave-city adds its edge).
+# The west road leads to a later region. The river road north (plan languages; painted with terrain.py: 300,225
+# 292,195 286,150 284,100 280,50 276,0, 4 m wide; the house's spot flattened at 5.6 m, radius 11) to the duke's city
+# Kernavė, two days (plan kernave-city).
+edge north kernave 2
 
 # ---- placed (plan village-map)
 # The village Laumkiemis: the houses round the yard facing it, their doors on its ring lane; the sweep well in

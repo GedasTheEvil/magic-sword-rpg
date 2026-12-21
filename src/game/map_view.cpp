@@ -120,7 +120,7 @@ void MapScreen::drawMap(const MapScreenLayout& l) {
 			if (seen)
 				exits.push_back(
 					{mapPoint(grid->area, l.map, across ? length / 2.f : fixed, across ? fixed : length / 2.f),
-					 "to " + displayName(next)}
+					 "to " + mapTitle(siblingMap(game_.mapDir, next))}
 				);
 		}
 	}
@@ -157,7 +157,7 @@ void MapScreen::draw(const ScreenContext& c) {
 	ui::ornamentBand(l.band);
 	const Rect close = ui::tile(l.close, ui::TileStyle::Red, l.close.contains(mx, my), false);
 	ui::beginText();
-	const std::string title = displayName(mapName(game_.mapDir));
+	const std::string title = mapTitle(game_.mapDir);
 	ui::textCenteredIn(title_, l.title, title.c_str(), ui::palette().ink);
 	ui::textCenteredIn(body_, close, "Close", ui::ORNAMENT_WHITE);
 	ui::endScreen();

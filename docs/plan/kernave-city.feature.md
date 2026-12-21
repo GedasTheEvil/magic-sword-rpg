@@ -1,6 +1,6 @@
 # Kernavė, the duke's city: the second region, north of Pagirys, and its Baltic district
 
-Status: draft 2026-12-19, size M, needs nothing first.
+Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs nothing first.
 
 ## Idea
 
@@ -40,7 +40,28 @@ region and its Baltic district), [kernave-duke](kernave-duke.feature.draft.opus.
 * `bin/mapcheck`: no error, no warning; the loading screen names it.
 * The map screen and cartography: Kernavė is a region like Pagirys (explored per region).
 
+## Done
+
+* Kernavė (`content/maps/regions/kernave/`): region_gen once, then a one-off script on terrain.py's grids (its steps
+  in region.map's head): the Šventupė west to east, 26 m wide; four hill forts in a row on its south bank (50 degree
+  sides, ragged outlines), the duke's hill the highest (29.8 m) with a 6 m ramp at 22 degrees from the town's side;
+  the Juodupis from the south edge round the town's east into the Šventupė, a ford for the east road; forests north,
+  east and south-west. `title Kernavė`, `wake pagirys`, `edge south pagirys 2`; Pagirys got `edge north kernave 2`
+  and `title Pagirys` (its river road was already painted to the edge).
+* The town: the market square (dirt, radius 15) round 310,310; a palisade arc round its south half with three gates
+  (west road, river road, east road); the north half open under the forts. The Baltic district: ten yards (sets
+  `baltic_yard`, `baltic_yard_small`, `baltic_yard_shingle`: log house, granary or haystack, cart, barrels, flowers)
+  in two rows north and west of the square, facing it, no doors; the sacred oak and its fire altar on the square's
+  west side, the sweep well; the smock mill on a rise outside the west gate. Room left: east and south of the square
+  (Germanic and Slavic districts), beside the oak (temple), by the south gate (stable). Hens, dogs, sparrows, cows,
+  goats, crows; trees by decor.py scatter.
+* The shown name: a map's `title` line (`mapTitle`, world/links.h), else its directory's: the travel prompt, the
+  loading screen, the arrival and start messages, the map screen's title and its edge labels.
+* Scenarios: `kernave-city` (there and back, the days), `kernave-city-town`, `-square`, `-forts` (shots).
+
 ## Play-test
+
+`bin/game --play tests/play/kernave-city.txt`
 
 * Walk north from Laumkiemis on the river road to the edge: the travel prompt says Kernavė, 2 days; the clock moves.
 * Kernavė: the gate, the valley, the hill forts along the Šventupė, the Baltic district and the oak by the square;

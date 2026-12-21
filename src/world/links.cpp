@@ -5,7 +5,9 @@
 #include <cctype>
 #include <cmath>
 #include <filesystem>
+#include <fstream>
 #include <numbers>
+#include <sstream>
 
 namespace {
 
@@ -335,4 +337,20 @@ std::string siblingMap(const std::string& dir, const std::string& name) {
 		if (p.filename() == "maps")
 			return Paths::findDir(p.string(), name);
 	return (mapPath(dir).parent_path() / name).string();
+}
+
+std::string mapTitle(const MapHeader& header, const std::string& dir) {
+	return header.title.value.empty() ? displayName(mapName(dir)) : header.title.value;
+}
+
+std::string mapTitle(const std::string& dir) {
+	for (const std::string_view kind : {"region", "indoor"}) {
+		std::ifstream in(dir + "/" + std::string(kind) + ".map");
+		if (!in)
+			continue;
+		std::stringstream source;
+		source << in.rdbuf();
+		return mapTitle(readMapHeader(source.str(), kind), dir);
+	}
+	return displayName(mapName(dir));
 }

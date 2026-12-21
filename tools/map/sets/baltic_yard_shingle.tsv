@@ -1,0 +1,7 @@
+# A Baltic yard with a shingled house (plan kernave-city): the house, its door to the lane (south), the granary
+# behind it to the east, beer barrels by the door. tools/map/decor.py place REGION --set baltic_yard_shingle --at X,Z
+# [--turn DEG].
+id	dx	dz	yaw	flatten
+log_house_shingle	0	0	0	6
+granary	7	-8.5	0	4
+barrel	4.8	3.4	0	0

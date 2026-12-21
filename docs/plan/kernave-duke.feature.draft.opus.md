@@ -1,10 +1,10 @@
 # Kernavė's duke: the hall on the hill, Vytenis, the letter handed over
 
-Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.draft.opus.md), [duke-castle](duke-castle.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [kernave-city](kernave-city.feature.md), [duke-castle](duke-castle.feature.draft.opus.md) first.
 
 ## Idea
 
-Split from [kernave-city](kernave-city.feature.draft.opus.md) (2026-12-20). The duke's hall on the highest hill fort,
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). The duke's hall on the highest hill fort,
 the duke and his people, and the end of the opening quest: the party hands over the duke's letter.
 
 ## Plan

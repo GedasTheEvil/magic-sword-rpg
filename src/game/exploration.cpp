@@ -707,17 +707,16 @@ bool Exploration::takeTrip(const Trip& trip) {
 		doorNear_ = -1;
 		switchNear_ = -1;
 		plantNear_ = -1;
+		const std::string place = mapTitle(g.mapDir);
 		ui::message(
-			trip.days > 0
-				? std::format("{}: {} day{} on the road", displayName(trip.map), trip.days, trip.days == 1 ? "" : "s")
-				: displayName(trip.map)
+			trip.days > 0 ? std::format("{}: {} day{} on the road", place, trip.days, trip.days == 1 ? "" : "s") : place
 		);
 		if (g.waking)
-			ui::message("The party wakes in " + displayName(trip.map) + ", half its gold gone");
+			ui::message("The party wakes in " + place + ", half its gold gone");
 	} else {
 		for (const std::string& e : p_.errors)
 			std::println(stderr, "{}", e);
-		ui::message("The way to " + displayName(trip.map) + " is blocked (see game.log)");
+		ui::message("The way to " + mapTitle(siblingMap(g.mapDir, trip.map)) + " is blocked (see game.log)");
 		for (const std::string& e : p_.errors)
 			LOG_ERROR("links", e);
 	}
@@ -985,7 +984,7 @@ void Exploration::updateHints() {
 	if (const Outdoors* out = outdoors(); out != nullptr && !p_.links.open())
 		if (const std::optional<Side> side = edgeWatch_.update(out->region, cam.body.x, cam.body.z))
 			if (const std::optional<Trip> over = tripOver(out->region, *side, cam.body.x, cam.body.z, cam.yawDeg))
-				p_.links.askTravel(*over);
+				p_.links.askTravel(*over, mapTitle(siblingMap(p_.game.mapDir, over->map)));
 	if (const int near = doorInReach(p_.scene.doors, cam.body, cam.yawDeg); near != doorNear_) {
 		doorNear_ = near;
 		if (near >= 0)

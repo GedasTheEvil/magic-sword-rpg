@@ -116,5 +116,9 @@ std::string displayName(std::string_view id);
 // it.
 std::string mapName(const std::string& dir);
 std::string siblingMap(const std::string& dir, const std::string& name);
+// A map's shown name (plan kernave-city): its `title` line ("Kernavė"), else displayName of its directory's name.
+std::string mapTitle(const MapHeader& header, const std::string& dir);
+// The same from the map file in `dir` (region.map or indoor.map); displayName of the directory's name without one.
+std::string mapTitle(const std::string& dir);
 
 #endif

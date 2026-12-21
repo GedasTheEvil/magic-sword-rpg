@@ -1,6 +1,6 @@
 # Ritterburg, an Order town: the Christian stop of the duke's errand
 
-Status: draft 2026-12-19, size M, needs [order-castle](order-castle.feature.draft.opus.md), [stone-church](stone-church.feature.draft.opus.md), [kernave-city](kernave-city.feature.draft.opus.md), [peoples-houses](peoples-houses.feature.draft.opus.md) first.
+Status: draft 2026-12-19, size M, needs [order-castle](order-castle.feature.draft.opus.md), [stone-church](stone-church.feature.draft.opus.md), [kernave-city](kernave-city.feature.md), [peoples-houses](peoples-houses.feature.draft.opus.md) first.
 
 ## Idea
 

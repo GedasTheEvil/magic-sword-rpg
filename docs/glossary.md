@@ -33,6 +33,10 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | Laumkiemis | Laumkiemis | the village of Pagirys: log houses round a yard with a sweep well, the elder's, the tavern, the smithy, the herb woman's (plan village-map) | `content/maps/regions/pagirys/region.map` |
 | Laumežeris | Laumežeris | the lake south-west of Laumkiemis, "the laumės' lake"; the pier on its north-east shore | `content/maps/regions/pagirys/region.map` |
 | Juodupis | Juodupis | the river of Pagirys, "black river", from the north edge into Laumežeris; a ford where the forest track crosses it | `content/maps/regions/pagirys/region.map` |
+| Kernavė | Kernavė | the duke's city, the second region, two days north of Pagirys on the river road (plan kernave-city): the town under a row of hill forts, a district per people round the market square | `content/maps/regions/kernave/` |
+| Šventupė | Šventupė | Kernavė's river, "holy river", west to east across the region's north; the hill forts on its south bank, the Juodupis flows into it | `content/maps/regions/kernave/region.map` |
+| duke's hill | | the highest of Kernavė's hill forts, its ramp road up from the town (plan kernave-city); the duke's castle on it: plan duke-castle | `content/maps/regions/kernave/region.map` |
+| map title | | a map's shown name: its `title` line ("Kernavė"), else its directory's name made readable (plan kernave-city) | `mapTitle`, `world/links.h` |
 | Ąžuolkalnis | Ąžuolkalnis | the hill fort north-west of Laumkiemis, "oak hill": a palisade round its flat top, a ramp road; the bat cave's outcrop at its foot | `content/maps/regions/pagirys/region.map` |
 | Raganų raistas | Raganų raistas | the bog in Pagirys's forest, "the witches' bog": moss, pools shallow enough to wade | `content/maps/regions/pagirys/region.map` |
 | placed thing | | what a map places by position: a decor model, a monster group, a door, the start | `PlacedDecor`, `PlacedMonster`, `RegionDoor`, `RegionStart` |

@@ -4,7 +4,7 @@ Status: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
-Split from [kernave-city](kernave-city.feature.draft.opus.md) (2026-12-20). Villages build as their people do
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). Villages build as their people do
 (design.md Buildings of the peoples): so far every model is Baltic. Kernavė's Germanic and Slavic districts need
 their peoples' houses, and plans order-town and slavic-town reuse them. The post mill exists (`windmill_post`).
 

@@ -1,0 +1,6 @@
+# A small Baltic yard (plan kernave-city): a small log house, its door to the lane (south), a haystack behind it and
+# a cart by the door. tools/map/decor.py place REGION --set baltic_yard_small --at X,Z [--turn DEG].
+id	dx	dz	yaw	flatten
+log_house_small	0	0	0	5
+haystack	5.5	-6	0	0
+cart	4.6	3.2	20	0

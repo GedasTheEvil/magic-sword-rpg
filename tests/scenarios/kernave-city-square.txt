@@ -1,0 +1,11 @@
+# kernave-city: Kernavė's market square: the sacred oak and its fire altar on the west side, the sweep well, the
+# Baltic yards round it.
+map kernave
+at 322 318
+face 70
+time 10:00
+wait 3
+shot oak
+turn left 90
+wait 2
+shot yards

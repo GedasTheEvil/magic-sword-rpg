@@ -363,7 +363,7 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 	constexpr int LATER_LOAD_STEPS = 4;
 	auto loading = std::make_unique<LoadingScreen>(
 		window,
-		common(*world).header.name.value,
+		mapTitle(common(*world).header, game.mapDir),
 		ShowWorldSteps(*world) + LATER_LOAD_STEPS
 	);
 	loading->draw();
@@ -422,7 +422,7 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 	loading.reset();
 	screensPhase.reset();
 	loadTotal.reset();
-	ui::message(common(*world).header.name.value);
+	ui::message(mapTitle(common(*world).header, game.mapDir));
 	int frame = 0;
 	while (running) {
 		Scenario::beforeEvents(exploration->scenarioView());

@@ -101,12 +101,11 @@ void LinkScreens::openTalk(const NpcRow& person) {
 	setOptions();
 }
 
-void LinkScreens::askTravel(const Trip& trip) {
+void LinkScreens::askTravel(const Trip& trip, const std::string& place) {
 	kind_ = Kind::Travel;
 	trip_ = trip;
 	title_ = "Travel";
-	text_ =
-		std::format("Travel to {}? It takes {} day{}.", displayName(trip.map), trip.days, trip.days == 1 ? "" : "s");
+	text_ = std::format("Travel to {}? It takes {} day{}.", place, trip.days, trip.days == 1 ? "" : "s");
 	people_.clear();
 	picked_ = -1;
 	shown_.reset();
