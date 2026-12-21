@@ -285,7 +285,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 | `content/maps` | the map's kind | `regions`, `dungeons`, `test` (the maps the tests play) |
 
 Not grouped (their sub-folders are not groups, or they hold few things of one kind): `textures/ui` (skins),
-`textures/runes` (the rune signs' atlas, plan letters-runes),
+`textures/runes` (`signs/`: a picture per rune sign, plans letters-runes, baltic-folk-signs),
 `textures/doll` and `textures/portraits` (by portrait number), `textures/fonts`, `textures/terrain`,
 `textures/indoor` (one picture per surface), `sounds/steps`, `sounds/music`, `sounds/ui`, `sounds/weather`, `content/tables` (one
 table per kind; `items/` holds the item tables by kind: a kind that grows to several tables gets such a folder).

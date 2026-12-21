@@ -388,8 +388,6 @@ InfoHold infoHold;
 // The signs' rows (plan letters-runes): INFO_SIGNS_A_ROW a row, each row as tall as its tallest sign.
 std::vector<std::span<const InfoSign>> signRows(const InfoSigns& signs) {
 	std::vector<std::span<const InfoSign>> rows;
-	if (signs.texture == 0)
-		return rows;
 	const std::span<const InfoSign> all(signs.signs);
 	for (size_t i = 0; i < all.size(); i += INFO_SIGNS_A_ROW)
 		rows.push_back(all.subspan(i, std::min<size_t>(INFO_SIGNS_A_ROW, all.size() - i)));
@@ -427,14 +425,7 @@ float drawSigns(
 		const float middle = y - h / 2;
 		for (const InfoSign& sign : row) {
 			const float side = signSide(sign);
-			atlasIcon(
-				{x, middle - side / 2, side, side},
-				signs.texture,
-				sign.cell,
-				signs.columns,
-				signs.rows,
-				palette().ink
-			);
+			texturedRect({x, middle - side / 2, side, side}, sign.texture, palette().ink);
 			x += side + INFO_SIGN_GAP;
 		}
 		y -= h;

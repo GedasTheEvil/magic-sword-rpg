@@ -1045,28 +1045,30 @@ void checkTableFiles(
 		}
 		keep(errors, items);
 	}
-	// The signs' atlas (plan letters-runes): a cell of RUNE_SIGN_PIXELS per sign, RUNE_SIGN_COLUMNS a row.
+	// The signs' pictures (plans letters-runes, baltic-folk-signs): a file of RUNE_SIGN_PIXELS a side per row, and a
+	// row per file.
 	if (tables.runeSigns.empty())
 		return;
 	MapErrors signs(tablesDir + "/rune_signs.tsv");
-	const std::string atlas = mediaDir + RUNE_SIGNS_PICTURE;
-	const auto count = static_cast<int>(tables.runeSigns.size());
-	const int rows = (count + RUNE_SIGN_COLUMNS - 1) / RUNE_SIGN_COLUMNS;
-	int width = 0, height = 0;
-	if (!readPngSize(atlas, width, height))
-		signs.add(tables.runeSigns.front().line, "no file " + atlas + " (tools/textures/runes.py)");
-	else if (width != RUNE_SIGN_COLUMNS * RUNE_SIGN_PIXELS || height != rows * RUNE_SIGN_PIXELS)
-		signs.add(
-			tables.runeSigns.back().line,
-			std::format(
-				"{} is {} x {}: {} signs need {} x {} (tools/textures/runes.py)",
-				atlas,
-				width,
-				height,
-				count,
-				RUNE_SIGN_COLUMNS * RUNE_SIGN_PIXELS,
-				rows * RUNE_SIGN_PIXELS
-			)
-		);
+	const std::string folder = mediaDir + RUNE_SIGNS_FOLDER;
+	for (const RuneSignRow& sign : tables.runeSigns) {
+		const std::string path = folder + "/" + sign.id + ".png";
+		int width = 0, height = 0;
+		if (!readPngSize(path, width, height))
+			signs.add(sign.line, "no file " + path + " (tools/textures/runes.py)");
+		else if (width != RUNE_SIGN_PIXELS || height != RUNE_SIGN_PIXELS)
+			signs.add(
+				sign.line,
+				std::format("{} is {} x {}, not {} x {}", path, width, height, RUNE_SIGN_PIXELS, RUNE_SIGN_PIXELS)
+			);
+	}
+	std::set<std::string> orphans; // sorted: the same order on every file system
+	std::error_code error;
+	for (const auto& entry : std::filesystem::directory_iterator(folder, error))
+		if (const std::filesystem::path& file = entry.path();
+			file.extension() == ".png" && tables.runeSign(file.stem().string()) < 0)
+			orphans.insert(file.string());
+	for (const std::string& file : orphans)
+		signs.add(tables.runeSigns.back().line, "no row for " + file + " (an id per sign file)");
 	keep(errors, signs);
 }

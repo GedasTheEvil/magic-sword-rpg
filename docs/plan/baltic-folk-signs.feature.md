@@ -1,6 +1,6 @@
 # Real Baltic folk signs in the rune atlas
 
-Status: draft 2026-12-21, size M, needs nothing first.
+Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-21, size M, needs nothing first.
 
 ## Idea
 
@@ -68,6 +68,19 @@ Never draw a right-angle hooked cross, nor any sign that could pass for one, in 
 
 ## Play-test
 
-* `tools/textures/runes.py --sheet` (or the plan's preview command): see the 70 signs with their ids; the new ones
-  match the reference sheet's groups; the fire group shows the corrected ugniavijas, no hooked cross anywhere.
-* In the game, a rune staff's info box still shows its old signs as before.
+* `python3 tools/textures/runes.py --sheet`, then open `tests/out/rune_signs.png`: the 70 signs with their ids; the
+  new ones (from `sun_disc` on) follow the reference sheet's groups; the fire group shows the corrected ugniavijas, and
+  there is no hooked cross anywhere.
+* `bin/game --play tests/play/baltic-folk-signs.txt`: right-click the rune staff and the rune stone in Eglė's pack.
+  Their info boxes show the same signs as before.
+
+## Done
+
+* Storage: one file a sign, `media/textures/runes/signs/<id>.png` (the atlas `signs.png` is gone). `ItemIcons::signs`
+  loads each by id, `ui::InfoSign` holds its texture, and `checkTableFiles` checks that every row has a 64 x 64 file
+  and every file has a row.
+* The old 22 drawn per file match their old atlas cells (alpha 3 at most on the bottom edge, which was bleed from the
+  cell below).
+* 48 rows appended, ids as in the plan. The meanings are ours, in the file's style.
+* `runes.py`: helpers for arcs, rings, discs, lenses, crescents, spirals, whirls and hatching; parts `fill`, `thin`
+  and `cut`; `--only signs ID...` redraws only those; `--sheet` writes the preview.

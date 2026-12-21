@@ -513,16 +513,15 @@ struct SpellRow {
 // neighbours (Latin, Slavic, Norse, a rare odd one).
 enum class RuneOrigin : std::uint8_t { Nature, Borrowed };
 constexpr std::array<const char*, 2> RUNE_ORIGIN_NAMES = {"nature", "borrowed"};
-// A rune sign: its picture is the atlas cell of its row (RUNE_SIGNS_PICTURE, RUNE_SIGN_COLUMNS a row, in the table's
-// order); meaning: what it stands for, read with rune lore.
+// A rune sign: its picture is RUNE_SIGNS_FOLDER/<id>.png, RUNE_SIGN_PIXELS a side (plan baltic-folk-signs: one file
+// a sign); meaning: what it stands for, read with rune lore.
 struct RuneSignRow {
 	std::string id, meaning;
 	RuneOrigin origin = RuneOrigin::Nature;
 	int line = 0;
 };
-inline constexpr const char* RUNE_SIGNS_PICTURE = "textures/runes/signs.png"; // under MEDIA_DIR
-constexpr int RUNE_SIGN_COLUMNS = 8;
-constexpr int RUNE_SIGN_PIXELS = 64; // a cell's side
+inline constexpr const char* RUNE_SIGNS_FOLDER = "textures/runes/signs"; // under MEDIA_DIR
+constexpr int RUNE_SIGN_PIXELS = 64; // a sign picture's side
 constexpr int RUNE_BORROWED_PER = 5; // at most one sign in five is borrowed
 
 // A mix: two inputs (item ids, either order) make the result (a potion), the brewer's Alchemy at the rank or above;

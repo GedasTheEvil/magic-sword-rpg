@@ -229,17 +229,15 @@ std::vector<std::string> wrap(const Font& font, const std::string& text, float w
 // ('\n'). The last call of a frame wins. A screen calls it while drawing, for its pointed element; drawInfo then
 // draws it on top of everything while the right button is held (holdInfo), MM6-8's way: hovering shows nothing.
 void info(const Rect& anchor, const std::string& text);
-// A rune item's signs (plan letters-runes): cells of an atlas of columns x rows (atlasIcon), drawn in the ink's
+// A rune item's signs (plan letters-runes): a texture each (plan baltic-folk-signs), drawn in the ink's
 // colour as a row under the info box's first line (wrapped at INFO_SIGNS_A_ROW), a big one (the dominant sign)
 // larger, its neighbours centred on it.
 struct InfoSign {
-	int cell = 0;
+	int texture = 0;
 	bool big = false;
 };
 struct InfoSigns {
-	int texture = 0; // 0: no signs
-	int columns = 1, rows = 1;
-	std::vector<InfoSign> signs;
+	std::vector<InfoSign> signs; // none: no signs
 };
 void info(const Rect& anchor, const std::string& text, InfoSigns signs);
 // The frame's info box, if the right button is held, in the 160 x 100 canvas set up by the caller; then forgets the

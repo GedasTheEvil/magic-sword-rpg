@@ -162,7 +162,6 @@ TEST_CASE("a new caster's first spell: an item it reads; reading none, the spell
 TEST_CASE("the rune signs: the table loads, nature dominant, every item's signs in it, a stone's own sign centred") {
 	const Tables& t = shipped().tables;
 	REQUIRE(t.runeSigns.size() >= 16);
-	CHECK(t.runeSigns.size() <= 24);
 	const auto borrowed = std::ranges::count(t.runeSigns, RuneOrigin::Borrowed, &RuneSignRow::origin);
 	CHECK(borrowed >= 1);
 	CHECK(borrowed * RUNE_BORROWED_PER <= std::ssize(t.runeSigns)); // at most one in five
@@ -195,6 +194,38 @@ TEST_CASE("the rune signs: the table loads, nature dominant, every item's signs 
 			CHECK(i.script == Script::Letters);
 			CHECK(i.tongue == "latin");
 		}
+}
+
+TEST_CASE("the real Baltic folk signs (plan baltic-folk-signs): ten groups after the old 22, each sign its file") {
+	const Tables& t = shipped().tables;
+	REQUIRE(t.runeSigns.size() == 70);
+	CHECK(t.runeSign("odd_eye") == 21); // the old signs keep their rows
+	CHECK(t.runeSign("sun_disc") == 22);
+	CHECK(t.runeSign("winds_rosette") == 69);
+	// Five a group, rain four; the fire's fourth is the ugniavijas, named alone.
+	for (const std::string_view group :
+		 {"sun", "moon", "star", "light", "fire", "sky", "land", "time", "rain", "winds"}) {
+		CAPTURE(group);
+		const auto members = std::ranges::count_if(t.runeSigns, [&](const RuneSignRow& r) {
+			return r.id.starts_with(std::string(group) + "_");
+		});
+		CHECK(members == (group == "fire" ? 3 : group == "rain" ? 4 : 5));
+	}
+	CHECK(t.runeSign("ugniavijas") >= 0); // the user's corrected form, the fire group's fifth
+	// Each row its file, each file its row; a missing or stray one is an error.
+	std::vector<std::string> ok;
+	checkTableFiles(t, "t", MEDIA_DIR, ok);
+	CHECK(ok.empty());
+	Tables few;
+	few.runeSigns = {{.id = "sun", .line = 8}, {.id = "no_such_sign", .line = 9}};
+	std::vector<std::string> missing;
+	checkTableFiles(few, "t", MEDIA_DIR, missing);
+	CHECK(std::ranges::any_of(missing, [](const std::string& e) {
+		return e.starts_with("t/rune_signs.tsv:9: no file ") && e.contains("no_such_sign.png");
+	}));
+	CHECK(std::ranges::any_of(missing, [](const std::string& e) {
+		return e.starts_with("t/rune_signs.tsv:9: no row for ") && e.contains("moon_boat.png");
+	}));
 }
 
 TEST_CASE("rune_signs.tsv: more than one borrowed sign in five is an error") {

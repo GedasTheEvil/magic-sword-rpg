@@ -1,9 +1,11 @@
 # Rune signs (plan letters-runes, game-lore.md Runes): the signs of the rune staves, painted cloths and rune stones,
-# our own drawings after Baltic folk signs, cut with a knife: few strokes, straight lines, sharp angles. id: what a
-# rune item's `signs` cell names; meaning: what it stands for, read with rune lore; origin: nature (a picture of
-# nature or daily life, the core) or borrowed (a letter taken from the neighbours: Latin, Slavic, Norse, a rare odd
-# sign), at most one sign in five borrowed. Each row's picture is a cell of media/textures/runes/signs.png in this
-# order, 8 a row, 64 pixels a side: tools/textures/runes.py draws it (a new row: draw its sign there first).
+# cut with a knife: few strokes. The first 22 are our own drawings after Baltic folk signs; the rest (plan
+# baltic-folk-signs) are the real Baltic folk signs by group: sun, moon, star, light, fire, sky, land, time, rain,
+# winds (no rune item uses them yet). id: what a rune item's `signs` cell names; meaning: what it stands for, read
+# with rune lore; origin: nature (a picture of nature or daily life, the core) or borrowed (a letter taken from the
+# neighbours: Latin, Slavic, Norse, a rare odd sign), at most one sign in five borrowed. Each row's picture is
+# media/textures/runes/signs/<id>.png, 64 pixels a side: tools/textures/runes.py draws it (a new row: draw its sign
+# there first). Never a right-angle hooked cross: the ugniavijas only in the user's corrected form.
 id	meaning	origin
 sun	the sun, the day, life	nature
 moon	the moon, the night, the months	nature
@@ -27,3 +29,51 @@ latin_r	a letter of the Order's books: the Order, a stranger	borrowed
 cyrillic_zhe	a letter of the eastern lands: the east, a trader	borrowed
 norse_arrow	a sign of the northern sea raiders: the north, a raid	borrowed
 odd_eye	an eye from a land no one has seen: a seer, a secret	borrowed
+sun_disc	the sun's disc, the day, the whole year	nature
+sun_rays	the shining sun, warmth, health	nature
+sun_cross_rays	the sun at noon, the four sides of the world	nature
+sun_fringed	the rising sun, the dawn, a new start	nature
+sun_blazing	the midsummer sun, strength at its height	nature
+moon_face	the moon's face, the moon god, the night's watch	nature
+moon_halves	the moon's halves, the waxing and the waning	nature
+moon_crescents	the old moon and the new, the turn of the month	nature
+moon_full	the full moon, ripeness, a vow kept	nature
+moon_boat	the moon's boat, the journey of the dead	nature
+star_cross	a star, a sign of the way	nature
+star_petal	the morning star, the bride of the sun	nature
+star_cross_bar	the evening star, rest after work	nature
+star_diamond	a guarding star, the four sides held	nature
+star_eight	the eight-rayed star, the sky's light at night	nature
+light_cross	the world's wheel, the four seasons	nature
+light_wheel	the light in the world, the hearth's circle	nature
+light_wheel6	the thunder god's wheel, the storm that cleanses	nature
+light_wheel8	the turning year, the eight feasts	nature
+light_full	the full light, the house blessed	nature
+fire_cross	the fire's cross, the hearth guarded	nature
+ugniavijas	the fire whirl, the flame that turns and lives	nature
+fire_whirl	the running fire, a blaze, a quick change	nature
+fire_ring	the fire held in the ring, the sacred flame kept	nature
+sky_roof	the sky's roof over the world	nature
+sky_fork	the sky's pillar, the world tree's crown	nature
+sky_dew	the dew of the sky, the blessing that falls	nature
+sky_double	the heavens on heavens, the gods' high seats	nature
+sky_tree	a man under the sky, a prayer	nature
+land_field	a field, the land owned	nature
+land_crossed	the field sown, work done	nature
+land_star	the field blessed, the earth mother's mark	nature
+land_plots	the sown seed, four fields, a full barn	nature
+land_ploughed	the ploughed field, toil and bread	nature
+time_spiral	time's spiral, growth, the life of a man	nature
+time_s	time's turn, the moving year	nature
+time_knot	the knot of fate, a bond that holds	nature
+time_link	a link, two lives joined	nature
+time_waves	time running on, the river of days	nature
+rain_straight	rain, the sky's water on the fields	nature
+rain_slant	the wind-driven rain, a coming storm	nature
+rain_storm	a cloudburst, the thunder god's anger	nature
+rain_hill	rain on the hill, a spring rising	nature
+winds_cross	the four winds, the sides of the world	nature
+winds_diamond	the winds' seeds, the weather sown	nature
+winds_star	the wind's star, a far journey	nature
+winds_flower	the winds' flower, the sky in bloom	nature
+winds_rosette	the whirlwind, the sky's dance	nature

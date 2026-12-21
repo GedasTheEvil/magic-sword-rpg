@@ -286,3 +286,18 @@ the runes are a mix with one clear core:
 * The signs (plan letters-runes): [`rune_signs.tsv`](../content/tables/rune_signs.tsv), each with its meaning and
   origin, drawn by `tools/textures/runes.py`. A rune stone's dominant sign: fire, wind (air), water, earth, the grass
   snake (body).
+* **The real folk signs** (plan [baltic-folk-signs](plan/baltic-folk-signs.feature.md)): next to our own 22,
+  the Lithuanian and Latvian folk signs of the reference sheet
+  ([references](plan/references/ancient-baltic-pagan-symbols-lithuania-latvia.webp)), drawn after it, not traced, in
+  ten groups: the **sun** (the day, life, the year's turn), the **moon** (the night, the months, the dead's journey),
+  the **star** (the way, the morning and evening star), the **light** (the world's wheel, the seasons, the thunder
+  god's wheel), the **fire** (the hearth, the sacred flame), the **sky** (the gods' roof, the dew, a prayer), the
+  **land** (the field, the sown seed, the earth mother), **time** (the spiral of life, fate's knot, the running days),
+  the **rain** (the sky's water, the storm) and the **winds** (the four sides, the weather). Free folk motifs, like the
+  core. No rune item uses them yet; later plans (rune stones, carved stones and posts, shrines, painted cloths) pick
+  from them.
+* **The ugniavijas rule** (the user, 2026-12-21): the fire whirl of the folk sheet, a hooked cross, can read as a
+  swastika to a player who does not know the folk sign. It is drawn only in the user's corrected form
+  ([ungviavijas.png](plan/references/ungviavijas.png)): a straight cross, each arm ending in one short slanted stroke,
+  all four turning the same way, the hooks open. Never a right-angle hooked cross, nor any sign that could pass for
+  one, in any plan.

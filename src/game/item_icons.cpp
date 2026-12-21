@@ -1,5 +1,6 @@
 #include "item_icons.h"
 #include "../core/paths.h"
+#include <format>
 
 int ItemIcons::texture(const ItemRow& item) {
 	auto [it, added] = pictures_.try_emplace(item.id);
@@ -12,21 +13,19 @@ int ItemIcons::texture(const ItemRow& item) {
 }
 
 ui::InfoSigns ItemIcons::signs(const Tables& tables, const ItemRow& item) {
-	if (item.signs.empty() || tables.runeSigns.empty())
-		return {};
-	if (!signsLoaded_) {
-		signsLoaded_ = true;
-		const std::string path = std::string(MEDIA_DIR) + RUNE_SIGNS_PICTURE;
-		if (signs_.LoadPNG(path.c_str(), TexFilter::Mipmapped) != 0)
-			signs_.ClampToEdge();
-	}
 	ui::InfoSigns out;
-	out.texture = signs_.ID();
-	out.columns = RUNE_SIGN_COLUMNS;
-	out.rows = (static_cast<int>(tables.runeSigns.size()) + RUNE_SIGN_COLUMNS - 1) / RUNE_SIGN_COLUMNS;
-	for (const RuneMark& mark : item.signs)
-		if (const int cell = tables.runeSign(mark.id); cell >= 0)
-			out.signs.push_back({cell, mark.big});
+	for (const RuneMark& mark : item.signs) {
+		if (tables.runeSign(mark.id) < 0)
+			continue;
+		auto [it, added] = signs_.try_emplace(mark.id);
+		if (added) {
+			const std::string path = std::format("{}{}/{}.png", MEDIA_DIR, RUNE_SIGNS_FOLDER, mark.id);
+			if (it->second.LoadPNG(path.c_str(), TexFilter::Mipmapped) != 0)
+				it->second.ClampToEdge();
+		}
+		if (const int id = static_cast<int>(it->second.ID()); id != 0)
+			out.signs.push_back({id, mark.big});
+	}
 	return out;
 }
 

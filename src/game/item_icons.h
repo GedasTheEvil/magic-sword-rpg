@@ -25,8 +25,7 @@ class ItemIcons {
 
   private:
 	std::map<std::string, Texture> pictures_; // by item id
-	Texture signs_; // the rune signs' atlas (RUNE_SIGNS_PICTURE), loaded at the first rune item's info
-	bool signsLoaded_ = false;
+	std::map<std::string, Texture> signs_; // the rune signs' pictures by id (RUNE_SIGNS_FOLDER), loaded at first use
 };
 
 #endif
