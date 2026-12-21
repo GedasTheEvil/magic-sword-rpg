@@ -8,6 +8,7 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <ranges>
 #include <set>
 #include <sstream>
 #include <type_traits>
@@ -121,8 +122,9 @@ constexpr TsvColumn WEAPON[] = {{"skill", true}, {"rank"}, {"damage", true}, {"a
 constexpr TsvColumn MELEE[] = {{"two_handed"}};
 constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill"}, {"rank"}, {"armour"}, {"doll_offset"}};
 constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
-constexpr TsvColumn BOOK[] = {{"text"}, {"teaches"}}; // one of them (plan magic-normal-spells)
-constexpr TsvColumn RUNE[] = {{"teaches", true}}; // a rune stone (plan magic-normal-spells)
+// One of text and teaches (plan magic-normal-spells); script, tongue, signs: plan letters-runes.
+constexpr TsvColumn BOOK[] = {{"text"}, {"teaches"}, {"script"}, {"tongue"}, {"signs"}};
+constexpr TsvColumn RUNE[] = {{"teaches", true}, {"signs"}}; // a rune stone (plan magic-normal-spells)
 constexpr TsvColumn POTION[] = {{"effect"}, {"amount"}, {"per_power"}, {"power"}, {"says"}};
 constexpr TsvColumn REAGENT[] = {{"plant"}}; // plan foraging
 constexpr TsvColumn QUEST[] = {{"text"}}; // a readable one: the duke's letter (plan invitation-letter)
@@ -402,6 +404,11 @@ const BuildingRow* Tables::building(std::string_view id) const { return findRow(
 const NpcRow* Tables::npc(std::string_view id) const { return findRow(npcs, id); }
 const SpellRow* Tables::spell(std::string_view id) const { return findRow(spells, id); }
 
+int Tables::runeSign(std::string_view id) const {
+	const auto it = std::ranges::find(runeSigns, id, &RuneSignRow::id);
+	return it == runeSigns.end() ? -1 : static_cast<int>(it - runeSigns.begin());
+}
+
 const AlchemyRow* Tables::mix(std::string_view a, std::string_view b) const {
 	for (const AlchemyRow& row : alchemy)
 		if ((row.input1 == a && row.input2 == b) || (row.input1 == b && row.input2 == a))
@@ -576,6 +583,86 @@ std::vector<TextureRow> parseTextures(std::string_view text, MapErrors& errors) 
 	return rows;
 }
 
+namespace {
+
+// A book's or rune stone's script, tongue and signs (plan letters-runes): a rune stone is in runes; letters need a
+// tongue, runes their signs, and neither goes without its script.
+void readScript(TsvReader& r, ItemRow& item) {
+	const bool stone = item.kind == ItemKind::Rune;
+	item.script = stone ? Script::Runes : static_cast<Script>(r.choice("script", SCRIPT_NAMES, 0));
+	item.tongue = stone ? std::string{} : r.id("tongue");
+	if (const std::string cell = r.text("signs"); !cell.empty()) {
+		if (std::optional<std::vector<RuneMark>> marks = parseRuneMarks(cell))
+			item.signs = std::move(*marks);
+		else
+			r.error("signs", "'" + cell + "' is not sign ids (a '+' before the dominant one)");
+	}
+	if (item.script == Script::Letters && item.tongue.empty())
+		r.error("tongue", "a book in letters needs its tongue");
+	if (item.script != Script::Letters && !item.tongue.empty())
+		r.error("tongue", "only a book in letters has a tongue");
+	if (item.script == Script::Runes && !stone && item.signs.empty())
+		r.error("signs", "a book in runes needs its signs");
+	if (item.script != Script::Runes && !item.signs.empty())
+		r.error("signs", "only an item in runes has signs");
+}
+
+} // namespace
+
+std::optional<std::vector<RuneMark>> parseRuneMarks(std::string_view text) {
+	std::vector<RuneMark> marks;
+	for (const auto part : std::views::split(text, ' ')) {
+		std::string_view token(part.begin(), part.end());
+		if (token.empty())
+			continue;
+		RuneMark mark;
+		if (token.starts_with('+')) {
+			mark.big = true;
+			token.remove_prefix(1);
+		}
+		if (!isId(token))
+			return std::nullopt;
+		mark.id = token;
+		marks.push_back(std::move(mark));
+	}
+	if (marks.empty())
+		return std::nullopt;
+	return marks;
+}
+
+constexpr TsvColumn RUNE_SIGN_COLUMNS_TSV[] = {{"id", true}, {"meaning", true}, {"origin", true}};
+
+std::vector<RuneSignRow> parseRuneSigns(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, RUNE_SIGN_COLUMNS_TSV, errors);
+	std::vector<RuneSignRow> rows;
+	IdSet ids;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		RuneSignRow sign;
+		sign.line = row.line;
+		sign.id = r.id("id");
+		sign.meaning = r.text("meaning");
+		sign.origin = static_cast<RuneOrigin>(r.choice("origin", RUNE_ORIGIN_NAMES, 0));
+		if (r.rowOk() && ids.add(r, sign.id))
+			rows.push_back(std::move(sign));
+	}
+	const auto borrowed = std::ranges::count(rows, RuneOrigin::Borrowed, &RuneSignRow::origin);
+	if (borrowed * RUNE_BORROWED_PER > std::ssize(rows))
+		errors.add(
+			rows.empty() ? 0 : rows.back().line,
+			std::format(
+				"origin: {} of {} signs are borrowed: at most one in {}, the nature signs stay dominant",
+				borrowed,
+				rows.size(),
+				RUNE_BORROWED_PER
+			)
+		);
+	return rows;
+}
+
 std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	const std::vector<TsvColumn> columns = itemColumns(kind);
@@ -604,6 +691,7 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 			item.teaches = r.id("teaches");
 			if (kind == ItemKind::Book && item.text.empty() && item.teaches.empty())
 				r.error("text", "a book needs a text or a spell it teaches");
+			readScript(r, item);
 		}
 		if (kind == ItemKind::Quest)
 			item.text = r.id("text");
@@ -759,6 +847,13 @@ void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors) {
 			errors.add(item.line, "teaches: '" + item.teaches + "' is not in spells.tsv");
 			continue;
 		}
+		const auto unknown = std::ranges::find_if(item.signs, [&tables](const RuneMark& m) {
+			return tables.runeSign(m.id) < 0;
+		});
+		if (unknown != item.signs.end()) { // plan letters-runes
+			errors.add(item.line, "signs: '" + unknown->id + "' is not in rune_signs.tsv");
+			continue;
+		}
 		tables.items.push_back(std::move(item));
 	}
 }
@@ -808,6 +903,7 @@ loadTables(const std::string& dir, std::vector<std::string>& errors, const std::
 	);
 	tables.months = loadFile(dir + "/months.tsv", parseMonths, errors); // plan calendar
 	tables.spells = loadFile(dir + "/spells.tsv", parseSpells, errors); // plan magic-normal-spells, before the items
+	tables.runeSigns = loadFile(dir + "/rune_signs.tsv", parseRuneSigns, errors); // plan letters-runes, too
 	for (int k = 0; k < ITEM_KINDS; k++) {
 		const auto kind = static_cast<ItemKind>(k);
 		const std::string path = dir + "/" + itemFile(kind);
@@ -949,4 +1045,28 @@ void checkTableFiles(
 		}
 		keep(errors, items);
 	}
+	// The signs' atlas (plan letters-runes): a cell of RUNE_SIGN_PIXELS per sign, RUNE_SIGN_COLUMNS a row.
+	if (tables.runeSigns.empty())
+		return;
+	MapErrors signs(tablesDir + "/rune_signs.tsv");
+	const std::string atlas = mediaDir + RUNE_SIGNS_PICTURE;
+	const auto count = static_cast<int>(tables.runeSigns.size());
+	const int rows = (count + RUNE_SIGN_COLUMNS - 1) / RUNE_SIGN_COLUMNS;
+	int width = 0, height = 0;
+	if (!readPngSize(atlas, width, height))
+		signs.add(tables.runeSigns.front().line, "no file " + atlas + " (tools/textures/runes.py)");
+	else if (width != RUNE_SIGN_COLUMNS * RUNE_SIGN_PIXELS || height != rows * RUNE_SIGN_PIXELS)
+		signs.add(
+			tables.runeSigns.back().line,
+			std::format(
+				"{} is {} x {}: {} signs need {} x {} (tools/textures/runes.py)",
+				atlas,
+				width,
+				height,
+				count,
+				RUNE_SIGN_COLUMNS * RUNE_SIGN_PIXELS,
+				rows * RUNE_SIGN_PIXELS
+			)
+		);
+	keep(errors, signs);
 }

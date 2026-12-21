@@ -193,7 +193,8 @@ Start from the one closest to the new model. Details per model: its docstring an
 Generated textures (no model), in `tools/textures/`: `surfaces.py` (also the surfaces' normal maps `<name>_n.png`,
 plan surface-normal-maps), `terrain.py` (the regions' surface kinds), `ui.py` (the UI skins' panels, fields, bands,
 condition icons; plan party-ui), `spells.py` (spell icons, school pictures, the spellbook page, the spell items),
-`letters.py` (readable letters; plan invitation-letter) and `title.sh` (the main menu's still, a headless shot; plan
+`letters.py` (readable letters and the prayer book; plans invitation-letter, letters-runes), `runes.py` (the rune
+signs' atlas, the rune staff and painted cloth; plan letters-runes) and `title.sh` (the main menu's still, a headless shot; plan
 main-menu). Once written, their PNGs are the source (repainted by hand); run one again only to start a picture over.
 
 ## Skeletal models

@@ -1,0 +1,5 @@
+# A painted cloth (books.tsv, plan letters-runes): its signs (moon water elk bow cyrillic_zhe star) read with rune
+# lore.
+
+At the full moon the elk comes down to the water to drink. The hunter waits with his bow downwind. The trader from
+the east pays silver for the hides. Come home by the star that does not move.

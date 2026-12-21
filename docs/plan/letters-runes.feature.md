@@ -1,6 +1,6 @@
 # Reading: letters for Christian books and spell books, rune lore for Baltic signs
 
-Status: draft 2026-12-14, size L, needs first: [knowledge](solved/knowledge.feature.md).
+Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-14, size L, needs first: [knowledge](solved/knowledge.feature.md).
 
 ## Idea
 
@@ -47,9 +47,32 @@ letters (Latin, Slavic, Norse, a rare odd sign) as a light addition that never d
 * docs: design.md (Knowledge paragraph names it), game-lore.md (Tongues and letters, Runes: link the
   table), glossary rows (rune sign, rune lore).
 
+## Implementation notes
+
+* Magic came first (plan magic-normal-spells): the rune stones teach real spells, so the fire stone's "teaches nothing
+  yet" is gone; every stone has signs around its school's dominant one (`+fire`, centred, larger), and a reader with
+  rune lore sees "Teaches Torchlight".
+* The open point, picked: the starting items are readable by their owner. A Missionary knows Latin from birth (the
+  clergy's tongue, knowledge.tsv `start missionary`), so he reads his spell books; a caster who reads neither the
+  stone nor the book of its school's first spell (a Slavic Hunter: no rune lore, no letters) knows that spell from the
+  start.
+* The signs' table is `content/tables/rune_signs.tsv` (`runes.tsv` is the rune stones' item table): 22 signs, 18
+  nature, 4 borrowed (a Latin R, a Cyrillic Ж, a Norse arrow, an odd eye). One atlas,
+  `media/textures/runes/signs.png`, drawn by `tools/textures/runes.py`; the info box tints them in its ink.
+* Items in books.tsv: `script` (letters, runes, empty: anyone), `tongue`, `signs`; the spell books are in Latin
+  letters. New: Commander's letter (Germanic), Prayer book (Latin), Rune staff, Painted cloth.
+* Teachers: Brother Anselm (a monk) teaches letters and Latin; Audrius, the wind reader of the Guild of Air, rune lore.
+* Learning a spell checks the skill first, then the script ("Eglė cannot read this: it needs Letters and Latin").
+
 ## Play-test
 
-* `bin/game --play tests/play/letters-runes.txt`: a character without letters right-clicks a prayer book: cannot read it;
-  learn letters, again: the text shows. The same with a rune staff and rune lore. Without rune lore the staff shows
-  only its signs (mostly nature pictures, a borrowed letter or two); with it, the meaning shows under them. The fire rune
-  stone shows the fire sign at its centre and says it teaches nothing yet.
+`bin/game --play tests/play/letters-runes.txt` (at Brother Anselm's door, 2000 gold).
+
+* Eglė (4): right-click the prayer book and the commander's letter: "cannot read this: it needs Letters and Latin";
+  drop the Fire Bolt book on her doll: refused the same way. Learn Letters and Latin from Anselm: the texts show, the
+  book teaches.
+* Bruno (3): right-click the rune staff and the painted cloth: only the signs (mostly nature pictures, a borrowed
+  letter), "it needs Rune lore". Learn Rune lore from Audrius at the Guild of Air in Laumkiemis: the meaning shows under
+  the signs.
+* The fire rune stone: three signs, the fire one centred and larger; Bruno cannot read it, Eglė sees "Teaches
+  Torchlight".

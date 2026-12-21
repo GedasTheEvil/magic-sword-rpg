@@ -24,9 +24,9 @@
 
 // --- Learning ---
 
-enum class SpellLearnCheck : std::uint8_t { Ok, NotASpell, Known, Dead, NoSkill, RankTooLow };
+enum class SpellLearnCheck : std::uint8_t { Ok, NotASpell, Known, Dead, NoSkill, RankTooLow, CannotRead };
 // Whether the character can learn the spell `item` teaches: not dead, the school known at the spell's rank or above,
-// not known yet.
+// not known yet, the item read by the learner (canRead, reading.h: plan letters-runes).
 [[nodiscard]] SpellLearnCheck canLearn(const Tables& tables, const Character& c, const ItemRow& item);
 struct Learn {
 	bool learned = false; // the item is used up
@@ -37,7 +37,8 @@ struct Learn {
 // The spell of its school's cheapest normal-rank spell (the first in the table on a tie): a new caster's first.
 [[nodiscard]] const SpellRow* firstSpell(const Tables& tables, Skill school);
 // The item that teaches `spell`: a rune stone where one does, else a book (design.md open question 1); null: none.
-[[nodiscard]] const ItemRow* teacherOf(const Tables& tables, std::string_view spell);
+// With a reader (plan letters-runes): the first of those `reader` can read (canRead); null: none it reads.
+[[nodiscard]] const ItemRow* teacherOf(const Tables& tables, std::string_view spell, const Character* reader = nullptr);
 
 // --- Casting ---
 

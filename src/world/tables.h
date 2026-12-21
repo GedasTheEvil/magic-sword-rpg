@@ -166,6 +166,20 @@ constexpr int ITEM_KINDS = 10;
 constexpr std::array<const char*, ITEM_KINDS> ITEM_KIND_FILES =
 	{"melee", "ranged", "armour", "jewellery", "reagents", "potions", "quest", "books", "misc", "runes"};
 
+// What a readable item is written in (plan letters-runes, game-lore.md Tongues and letters): none (anyone reads it),
+// letters (the reader needs the letters knowledge and the item's tongue) or rune signs (rune lore). A rune stone is
+// in runes whatever its row says.
+enum class Script : std::uint8_t { None, Letters, Runes };
+constexpr std::array<const char*, 3> SCRIPT_NAMES = {"none", "letters", "runes"};
+
+// One sign of a rune item's line (plan letters-runes): a rune_signs.tsv id; big: the dominant one, drawn larger (a
+// rune stone's school sign).
+struct RuneMark {
+	std::string id;
+	bool big = false;
+	bool operator==(const RuneMark&) const = default;
+};
+
 // The paper doll's slots (MM7's). A two-handed weapon covers the off hand too; a ring goes in any of RING_SLOTS.
 enum class Slot : std::uint8_t { MainHand, OffHand, Ranged, Head, Body, Cloak, Belt, Hands, Feet, Neck, Ring };
 constexpr std::array<const char*, 11> SLOT_NAMES =
@@ -265,6 +279,11 @@ struct ItemRow {
 	int armour = 0; // the armour value, armour
 	std::string text; // books and quest items: the text id (letters, notes, books), read by a right-click
 	std::string teaches; // books and rune stones: the spell (spells.tsv) it teaches (plan magic-normal-spells)
+	// Books and rune stones (plan letters-runes): its script, a letters item's tongue (a knowledge row: latin,
+	// germanic) and a runes item's line of signs.
+	Script script = Script::None;
+	std::string tongue;
+	std::vector<RuneMark> signs;
 	PotionEffect potion = PotionEffect::None; // potions: what drinking it does...
 	int potionAmount = 0; // ...by how much (heal: health; mana: mana)...
 	int perPower = 0; // ...+1 per this much of the potion's power (plan alchemy-base); 0: flat
@@ -488,6 +507,24 @@ struct SpellRow {
 
 // --- Alchemy (plan alchemy-base, design.md Alchemy) ---
 
+// --- Rune signs (plan letters-runes, game-lore.md Runes) ---
+
+// Where a sign comes from: a picture of nature or daily life (at least four in five), or a letter borrowed from the
+// neighbours (Latin, Slavic, Norse, a rare odd one).
+enum class RuneOrigin : std::uint8_t { Nature, Borrowed };
+constexpr std::array<const char*, 2> RUNE_ORIGIN_NAMES = {"nature", "borrowed"};
+// A rune sign: its picture is the atlas cell of its row (RUNE_SIGNS_PICTURE, RUNE_SIGN_COLUMNS a row, in the table's
+// order); meaning: what it stands for, read with rune lore.
+struct RuneSignRow {
+	std::string id, meaning;
+	RuneOrigin origin = RuneOrigin::Nature;
+	int line = 0;
+};
+inline constexpr const char* RUNE_SIGNS_PICTURE = "textures/runes/signs.png"; // under MEDIA_DIR
+constexpr int RUNE_SIGN_COLUMNS = 8;
+constexpr int RUNE_SIGN_PIXELS = 64; // a cell's side
+constexpr int RUNE_BORROWED_PER = 5; // at most one sign in five is borrowed
+
 // A mix: two inputs (item ids, either order) make the result (a potion), the brewer's Alchemy at the rank or above;
 // no rank (`none`): anyone, no skill (a reagent in an empty bottle).
 struct AlchemyRow {
@@ -507,6 +544,7 @@ struct Tables {
 	std::vector<MonthRow> months; // the year's twelve, in order (plan calendar)
 	std::vector<SpellRow> spells; // plan magic-normal-spells
 	std::vector<AlchemyRow> alchemy; // plan alchemy-base
+	std::vector<RuneSignRow> runeSigns; // plan letters-runes
 	// What the readable items say (plan invitation-letter): by text id, its paragraphs apart by '\n'.
 	std::map<std::string, std::string, std::less<>> texts;
 
@@ -518,6 +556,8 @@ struct Tables {
 	[[nodiscard]] const BuildingRow* building(std::string_view id) const;
 	[[nodiscard]] const NpcRow* npc(std::string_view id) const;
 	[[nodiscard]] const SpellRow* spell(std::string_view id) const;
+	// A rune sign's row index, its atlas cell; -1: none.
+	[[nodiscard]] int runeSign(std::string_view id) const;
 	// The mix of the two (either order); null: none (it explodes, alchemy.h).
 	[[nodiscard]] const AlchemyRow* mix(std::string_view a, std::string_view b) const;
 	// The text of that id; empty: none.
@@ -536,6 +576,12 @@ std::vector<EnchantmentRow> parseEnchantments(std::string_view text, MapErrors& 
 std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors);
 // The people; a building that is not in `buildings` is an error on its row.
 std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingRow>& buildings, MapErrors& errors);
+
+// The rune signs (rune_signs.tsv, plan letters-runes): id, meaning, origin; at most one in RUNE_BORROWED_PER borrowed.
+std::vector<RuneSignRow> parseRuneSigns(std::string_view text, MapErrors& errors);
+// A rune item's `signs` cell: sign ids apart by spaces, a `+` before the dominant one (`sun +fire tree`); none: a
+// token that is not an id.
+std::optional<std::vector<RuneMark>> parseRuneMarks(std::string_view text);
 
 // The months: twelve rows, January first (their ids `january` to `december`, in order).
 std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors);

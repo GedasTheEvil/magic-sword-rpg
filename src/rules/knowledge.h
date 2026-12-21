@@ -41,7 +41,8 @@ learnText(const PartyTables& tables, const Party& party, int member, std::string
 [[nodiscard]] bool understands(const Party& party, const NpcRow& person);
 // "You don't understand Baltic.": the person's first tongue, its award row's text without " tongue".
 [[nodiscard]] std::string notUnderstood(const PartyTables& tables, const NpcRow& person);
-// Every person's tongues are knowledge rows: errors as `<tablesDir>/npcs.tsv:12: speaks: ...`.
+// Every person's tongues are knowledge rows: errors as `<tablesDir>/npcs.tsv:12: speaks: ...`; so is every book's
+// tongue (plan letters-runes): `<tablesDir>/items/books.tsv:12: tongue: ...`.
 void checkTongues(
 	const PartyTables& partyTables,
 	const Tables& tables,

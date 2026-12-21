@@ -5,6 +5,7 @@
 #include "gl/matrix_stack.h"
 #include "textures.h"
 #include <algorithm>
+#include <span>
 #include <iterator>
 #include <string>
 #include <filesystem>
@@ -379,12 +380,74 @@ namespace {
 struct InfoRequest {
 	Rect anchor{};
 	std::string text;
+	InfoSigns signs;
 };
 InfoRequest infoWanted;
 InfoHold infoHold;
+
+// The signs' rows (plan letters-runes): INFO_SIGNS_A_ROW a row, each row as tall as its tallest sign.
+std::vector<std::span<const InfoSign>> signRows(const InfoSigns& signs) {
+	std::vector<std::span<const InfoSign>> rows;
+	if (signs.texture == 0)
+		return rows;
+	const std::span<const InfoSign> all(signs.signs);
+	for (size_t i = 0; i < all.size(); i += INFO_SIGNS_A_ROW)
+		rows.push_back(all.subspan(i, std::min<size_t>(INFO_SIGNS_A_ROW, all.size() - i)));
+	return rows;
+}
+
+float signSide(const InfoSign& sign) { return sign.big ? INFO_SIGN_BIG : INFO_SIGN; }
+
+float rowWidth(std::span<const InfoSign> row) {
+	float w = 0.f;
+	for (const InfoSign& sign : row)
+		w += signSide(sign) + INFO_SIGN_GAP;
+	return row.empty() ? 0.f : w - INFO_SIGN_GAP;
+}
+
+float rowHeight(std::span<const InfoSign> row) {
+	float h = 0.f;
+	for (const InfoSign& sign : row)
+		h = std::max(h, signSide(sign));
+	return h + INFO_SIGN_GAP;
+}
+
+// The rows from `top` down, each centred across x0..x0+w; returns the height they took.
+float drawSigns(
+	const InfoSigns& signs,
+	const std::vector<std::span<const InfoSign>>& rows,
+	float x0,
+	float w,
+	float top
+) {
+	float y = top;
+	for (const std::span<const InfoSign> row : rows) {
+		const float h = rowHeight(row);
+		float x = x0 + (w - rowWidth(row)) / 2;
+		const float middle = y - h / 2;
+		for (const InfoSign& sign : row) {
+			const float side = signSide(sign);
+			atlasIcon(
+				{x, middle - side / 2, side, side},
+				signs.texture,
+				sign.cell,
+				signs.columns,
+				signs.rows,
+				palette().ink
+			);
+			x += side + INFO_SIGN_GAP;
+		}
+		y -= h;
+	}
+	return top - y;
+}
 } // namespace
 
-void info(const Rect& anchor, const std::string& text) { infoWanted = {anchor, text}; }
+void info(const Rect& anchor, const std::string& text) { infoWanted = {anchor, text, {}}; }
+
+void info(const Rect& anchor, const std::string& text, InfoSigns signs) {
+	infoWanted = {anchor, text, std::move(signs)};
+}
 
 void holdInfo() { infoHold.Press(); }
 
@@ -405,18 +468,29 @@ void drawInfo(Font& small, const Rect& canvas) {
 	float textW = 0.f;
 	for (const std::string& line : lines)
 		textW = std::max(textW, small.TextWidth(line.c_str()));
-	const Rect r = infoRect(wanted.anchor, infoW(textW), infoH(static_cast<int>(lines.size())), canvas);
+	// Plan letters-runes: a rune item's signs under the first line.
+	const std::vector<std::span<const InfoSign>> rows = signRows(wanted.signs);
+	float signsH = 0.f;
+	for (const std::span<const InfoSign> row : rows) {
+		textW = std::max(textW, rowWidth(row));
+		signsH += rowHeight(row);
+	}
+	if (!rows.empty())
+		signsH += INFO_SIGN_GAP;
+	const Rect r = infoRect(wanted.anchor, infoW(textW), infoH(static_cast<int>(lines.size())) + signsH, canvas);
 	beginShapes();
 	fillRect({r.x + 0.5f, r.y - 0.7f, r.w, r.h}, BLACK, BLACK, 0.4f);
 	field(r, 0.97f);
 	strokeRect(r, palette().rim, 1.f, 1.5f);
-	beginText();
 	const float top = r.y + r.h - 0.6f;
+	if (!rows.empty())
+		drawSigns(wanted.signs, rows, r.x + INFO_PAD, textW, top - INFO_LINE - INFO_SIGN_GAP);
+	beginText();
 	for (size_t i = 0; i < lines.size(); i++)
 		textMiddle(
 			small,
 			r.x + INFO_PAD,
-			top - (static_cast<float>(i) + 0.5f) * INFO_LINE,
+			top - (static_cast<float>(i) + 0.5f) * INFO_LINE - (i > 0 ? signsH : 0.f),
 			lines[i].c_str(),
 			i == 0 ? palette().ink : palette().inkDim
 		);

@@ -357,6 +357,21 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 	ui::beginShapes();
 }
 
+void CharacterView::itemInfo(
+	const Rect& r,
+	const Tables& tables,
+	const CharacterViewFrame& frame,
+	const Character& c,
+	const Item& item
+) {
+	const ItemRow* row = tables.item(item.id);
+	ui::info(
+		r,
+		itemText(tables, *frame.partyTables, item, &c),
+		row != nullptr ? icons_.signs(tables, *row) : ui::InfoSigns{}
+	);
+}
+
 void CharacterView::pointedInfo(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
 	const Tables& tables = *frame.tables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
@@ -394,7 +409,7 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 	}
 	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, frame.x, frame.y)) {
 		if (const PlacedItem* p = c.inventory.at(cell->first, cell->second))
-			ui::info(gridRect(layout, p->x, p->y, p->cells), itemText(tables, *frame.partyTables, p->item));
+			itemInfo(gridRect(layout, p->x, p->y, p->cells), tables, frame, c, p->item);
 		return;
 	}
 	const int position = dollItemAt(layout, tables, c, *frame.pictures, frame.x, frame.y);
@@ -402,5 +417,5 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 		return;
 	for (const DollLayer& l : dollLayers(layout, tables, c, *frame.pictures))
 		if (l.part == DollPart::Item && l.position == position)
-			ui::info(l.rect, itemText(tables, *frame.partyTables, c.doll[static_cast<size_t>(position)]));
+			itemInfo(l.rect, tables, frame, c, c.doll[static_cast<size_t>(position)]);
 }

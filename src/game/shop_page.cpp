@@ -147,7 +147,7 @@ void ShopPage::draw(
 		if (hovered) {
 			ui::hoverFill(r);
 			heading = about;
-			ui::info(r, itemText(tables, *deal.partyTables, it));
+			ui::info(r, itemText(tables, *deal.partyTables, it, &c), icons_.signs(tables, row)); // plan letters-runes
 		}
 		icons_.draw(row, r, dim ? 0.55f : 1.f);
 		if (hovered && setts)

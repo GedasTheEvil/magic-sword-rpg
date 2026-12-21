@@ -1,17 +1,19 @@
 # Rune stones (plan magic-normal-spells, design.md Magic): the Baltic way to learn a spell, sold in the Baltic magic
 # shops: fire, air, water and earth at normal and expert rank, and body's First Aid. One id space over every file in
 # items/. id, name, picture, model, texture, value: as books.tsv's; teaches: the spell (spells.tsv) it teaches, read
-# from the inventory: dropped on the paper doll.
-id	name	picture	model	texture	value	teaches
-rune_torchlight	Torchlight rune stone	rune_fire_normal			40	torchlight
-rune_fire_resistance	Fire Resistance rune stone	rune_fire_normal			65	fire_resistance
-rune_fire_bolt	Fire Bolt rune stone	rune_fire_normal			115	fire_bolt
-rune_far_sight	Far Sight rune stone	rune_air_normal			40	far_sight
-rune_feather_fall	Feather Fall rune stone	rune_air_normal			65	feather_fall
-rune_sparks	Sparks rune stone	rune_air_normal			115	sparks
-rune_water_resistance	Water Resistance rune stone	rune_water_normal			65	water_resistance
-rune_water_jet	Water Jet rune stone	rune_water_normal			115	water_jet
-rune_life_water	Life Water rune stone	rune_water_normal			140	life_water
-rune_stone_skin	Stone Skin rune stone	rune_earth_normal			90	stone_skin
-rune_tremor	Tremor rune stone	rune_earth_normal			140	tremor
-rune_first_aid	First Aid rune stone	rune_body_normal			40	first_aid
+# from the inventory: dropped on the paper doll. Read with rune lore (plan letters-runes): signs, a line of
+# rune_signs.tsv ids around its school's sign, the dominant one (`+`, centred, larger): fire, wind for air, water,
+# earth, the grass snake for body.
+id	name	picture	model	texture	value	teaches	signs
+rune_torchlight	Torchlight rune stone	rune_fire_normal			40	torchlight	sun +fire star
+rune_fire_resistance	Fire Resistance rune stone	rune_fire_normal			65	fire_resistance	water +fire house
+rune_fire_bolt	Fire Bolt rune stone	rune_fire_normal			115	fire_bolt	spear +fire axe
+rune_far_sight	Far Sight rune stone	rune_air_normal			40	far_sight	bird +wind star
+rune_feather_fall	Feather Fall rune stone	rune_air_normal			65	feather_fall	bird +wind grass
+rune_sparks	Sparks rune stone	rune_air_normal			115	sparks	axe +wind fire
+rune_water_resistance	Water Resistance rune stone	rune_water_normal			65	water_resistance	fire +water house
+rune_water_jet	Water Jet rune stone	rune_water_normal			115	water_jet	spear +water bird
+rune_life_water	Life Water rune stone	rune_water_normal			140	life_water	tree +water snake
+rune_stone_skin	Stone Skin rune stone	rune_earth_normal			90	stone_skin	house +earth axe
+rune_tremor	Tremor rune stone	rune_earth_normal			140	tremor	horse +earth axe
+rune_first_aid	First Aid rune stone	rune_body_normal			40	first_aid	grass +snake tree

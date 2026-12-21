@@ -1,6 +1,7 @@
 # Brother Anselm, the Germanic missionary in his lone house on the river road north of Laumkiemis (plan languages;
 # game-lore.md Tongues and letters). He speaks the Olden tongue, Baltic and Germanic, and teaches the last two: a party
-# without a Balt learns Baltic here.
+# without a Balt learns Baltic here. Plan letters-runes: a monk, he reads and teaches letters and the church's Latin
+# (the spell books' and the prayer books' tongue).
 greeting
 Peace be with you, travellers. Come in, come in. Few stop at my door: the villagers think I bring bad luck, the knights
 think I have gone native.
@@ -20,3 +21,12 @@ If it is true, it is a rare thing. Go and see, and come back and tell me.
 teaches baltic
 
 teaches germanic
+
+topic letters Letters
+The Order writes everything: charters, tithes, prayers, and the spell books the clerks sell in the towns. In the
+villages no one reads them. I can teach you the letters, and the Latin of the church books, if you have the patience
+and the silver.
+
+teaches letters
+
+teaches latin

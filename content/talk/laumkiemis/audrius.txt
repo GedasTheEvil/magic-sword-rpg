@@ -9,3 +9,11 @@ three days ahead. A rune of air does more: it lets you hear it, and ride it.
 topic guild The Guild of Air
 Butvilė the weaver writes our members into her bands: a thread for each. Pay her fifty gold and you are woven in.
 Then come back, and I will sell to you.
+
+# Plan letters-runes: the wind reader is a seer (žynys); he teaches the party to read the signs cut on staves and
+# stones, guild or no guild.
+topic signs The signs
+We write nothing down the way the monks do. We cut it: on a staff, on a stone, on the cloth the women paint. The
+sun, the fire, the grass snake, the horse. A man who can read them hears what the old ones said. I can teach you.
+
+teaches rune_lore

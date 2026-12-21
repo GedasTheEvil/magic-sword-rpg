@@ -2,8 +2,8 @@
 #define ITEM_ICONS_H
 
 // The items' inventory pictures (media/textures/inventory/<picture>.png) as the screens draw them: in the character's
-// grid and on its doll (plan inventory-screen), on a shop's shelf and in a pack on its page (plan village-shops).
-// Loaded at their first use; destroy it before the GL context.
+// grid and on its doll (plan inventory-screen), on a shop's shelf and in a pack on its page (plan village-shops); a
+// rune item's signs in its info box (plan letters-runes). Loaded at their first use; destroy it before the GL context.
 
 #include "../render/font.h"
 #include "../render/textures.h"
@@ -18,11 +18,15 @@ class ItemIcons {
 	[[nodiscard]] int texture(const ItemRow& item);
 	// Its picture over `r` (a field where it has none).
 	void draw(const ItemRow& item, const ui::Rect& r, float alpha = 1.f);
+	// A rune item's signs for its info box (plan letters-runes; ui::info): none for an item without signs.
+	[[nodiscard]] ui::InfoSigns signs(const Tables& tables, const ItemRow& item);
 	// The "?" in the top right corner of an unidentified item (plan unidentified-items), in `small`; between shapes.
 	static void unknownMark(const ui::Rect& r, Font& small);
 
   private:
 	std::map<std::string, Texture> pictures_; // by item id
+	Texture signs_; // the rune signs' atlas (RUNE_SIGNS_PICTURE), loaded at the first rune item's info
+	bool signsLoaded_ = false;
 };
 
 #endif

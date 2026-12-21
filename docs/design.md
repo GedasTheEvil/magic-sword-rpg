@@ -246,11 +246,17 @@ a worn item, which then gives nothing until mended; mended as Identify item iden
 character knows without a level or rank: tongues, letters (reading), rune lore, cartography, foraging (a herbalist's
 from birth: [Alchemy](#alchemy)). Each character's own,
 MM3-5's way (the user, 2026-12-17; plan [knowledge-per-person](plan/solved/knowledge-per-person.feature.md)): the party can use
-it while a conscious member knows it (conscious: not unconscious, dead, stoned or paralysed); learning a spell from a
-book or rune stone will need the learner's own letters or rune lore (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)).
+it while a conscious member knows it (conscious: not unconscious, dead, stoned or paralysed); reading is the reader's
+own (plan [letters-runes](plan/letters-runes.feature.md)): a book or letter in letters needs letters and its
+tongue (Latin for the church's books and every spell book, Germanic for the Order's letters), a rune staff, painted
+cloth or rune stone rune lore; the right-click shows the text only to one who reads it ("Eglė cannot read this: it
+needs Letters and Latin"), a rune item's signs to anyone, and a spell is learned only from a book or stone its learner
+reads.
 Known from birth by homeland (`knowledge.tsv`'s `start`): every character the Olden tongue (placeholder, the ancients'
-common tongue, never taught), a Balt the Baltic tongue and rune lore, a German the Germanic tongue and letters (reading
-Latin), a Slav the Slavic tongue. No Balt in the party: no one speaks Baltic. Learned once from a teacher for gold
+common tongue, never taught), a Balt the Baltic tongue and rune lore, a German the Germanic tongue and letters, a Slav
+the Slavic tongue; by class, a Missionary Latin (the clergy's tongue: he reads his spell books) and a Herbalist foraging.
+A new caster's first spell item is one it reads (the rune stone, else the book); reading neither (a Slavic Hunter's
+air and earth), it knows that first spell from the start (plan letters-runes). No Balt in the party: no one speaks Baltic. Learned once from a teacher for gold
 only, by one character (the selected one), no skill points; listed on that character's Awards page, not the Skills
 page. Tongues: Baltic 100 gold, Slavic 150, Germanic 200, Latin 300 (the user, 2026-12-17). A tongue gates talk (plan
 [languages](plan/solved/languages.feature.md): a person speaks the tongues of npcs.tsv's `speaks`, default Baltic;
@@ -259,8 +265,9 @@ person's only words are "You don't understand Baltic." (their first tongue): no 
 Trade and Buy food tiles stay; trade without a shared tongue works at 30 % worse prices (buy x 1.3, sell x 0.7, on top
 of the merchant skill's haggle, a grandmaster's too), the shop's heading says why. The first teacher of tongues:
 Brother Anselm, a Germanic missionary in a lone house on the river road north of Laumkiemis (Olden, Baltic and
-Germanic; teaches Baltic and Germanic): a party without a Balt learns Baltic there, nothing forces it. Letters gate books and spell books (sold only in Christian towns and in Kernavė, which serves both faiths: the user, 2026-12-20), rune lore the
-Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.draft.opus.md)), cartography the map screen (M: the area the party is in, only what it has seen; plans
+Germanic; teaches Baltic and Germanic, and letters and Latin: plan letters-runes): a party without a Balt learns Baltic
+there, nothing forces it. Rune lore: Audrius, the wind reader of Laumkiemis's Guild of Air (a seer; guild or not). Letters gate books and spell books (sold only in Christian towns and in Kernavė, which serves both faiths: the user, 2026-12-20), rune lore the
+Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.md)), cartography the map screen (M: the area the party is in, only what it has seen; plans
 [cartography](plan/solved/cartography.feature.md), [map-screen](plan/solved/map-screen.feature.md); without it "No one can read a map", the minimap and compass stay for
 everyone). The world map comes later and is not limited to a single area (the user, 2026-12-18; plan
 [world-map](plan/world-map.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters).

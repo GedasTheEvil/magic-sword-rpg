@@ -1,0 +1,9 @@
+# A small prayer book in Latin (books.tsv, plan letters-runes): read with letters and Latin.
+
+Morning prayer. Lord of light, who made the day out of the night, keep us this day from fear and from sin, and lead
+our steps on a straight road.
+
+Prayer for travellers. Go before us on the way, be our roof in the storm and our fire in the cold, and bring us home
+in peace.
+
+Evening prayer. The sun has gone down and the work is done. Watch over this house while we sleep.

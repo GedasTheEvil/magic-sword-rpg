@@ -3,25 +3,33 @@
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold. text: the text id; teaches: the spell (spells.tsv) a spell book teaches, read from the
 # inventory: dropped on the paper doll (plan magic-normal-spells). A book has a text or teaches a spell.
-id	name	picture	model	texture	value	text	teaches
-note_herb_woman	Herb woman's note					note_herb_woman	
-book_torchlight	Torchlight spell book	book_fire_normal			50		torchlight
-book_fire_resistance	Fire Resistance spell book	book_fire_normal			80		fire_resistance
-book_fire_bolt	Fire Bolt spell book	book_fire_normal			140		fire_bolt
-book_far_sight	Far Sight spell book	book_air_normal			50		far_sight
-book_feather_fall	Feather Fall spell book	book_air_normal			80		feather_fall
-book_sparks	Sparks spell book	book_air_normal			140		sparks
-book_water_resistance	Water Resistance spell book	book_water_normal			80		water_resistance
-book_water_jet	Water Jet spell book	book_water_normal			140		water_jet
-book_life_water	Life Water spell book	book_water_normal			170		life_water
-book_stone_skin	Stone Skin spell book	book_earth_normal			110		stone_skin
-book_tremor	Tremor spell book	book_earth_normal			170		tremor
-book_see_life	See Life spell book	book_spirit_normal			50		see_life
-book_bless	Bless spell book	book_spirit_normal			80		bless
-book_turn_undead	Turn Undead spell book	book_spirit_normal			140		turn_undead
-book_steady_mind	Steady Mind spell book	book_mind_normal			50		steady_mind
-book_mind_blast	Mind Blast spell book	book_mind_normal			140		mind_blast
-book_strong_mind	Strong Mind spell book	book_mind_normal			170		strong_mind
-book_first_aid	First Aid spell book	book_body_normal			50		first_aid
-book_cure_weakness	Cure Weakness spell book	book_body_normal			80		cure_weakness
-book_heal	Heal spell book	book_body_normal			140		heal
+# script (plan letters-runes, game-lore.md Tongues and letters): letters (read with the letters knowledge and the
+# tongue: latin for the church's books and the spell books, germanic for the Order's letters), runes (read with rune
+# lore) or empty (anyone reads it). signs: a runes item's line of rune_signs.tsv ids, a `+` before a dominant one;
+# its text is their meaning, shown with rune lore.
+id	name	picture	model	texture	value	text	teaches	script	tongue	signs
+note_herb_woman	Herb woman's note					note_herb_woman
+book_torchlight	Torchlight spell book	book_fire_normal			50		torchlight	letters	latin
+book_fire_resistance	Fire Resistance spell book	book_fire_normal			80		fire_resistance	letters	latin
+book_fire_bolt	Fire Bolt spell book	book_fire_normal			140		fire_bolt	letters	latin
+book_far_sight	Far Sight spell book	book_air_normal			50		far_sight	letters	latin
+book_feather_fall	Feather Fall spell book	book_air_normal			80		feather_fall	letters	latin
+book_sparks	Sparks spell book	book_air_normal			140		sparks	letters	latin
+book_water_resistance	Water Resistance spell book	book_water_normal			80		water_resistance	letters	latin
+book_water_jet	Water Jet spell book	book_water_normal			140		water_jet	letters	latin
+book_life_water	Life Water spell book	book_water_normal			170		life_water	letters	latin
+book_stone_skin	Stone Skin spell book	book_earth_normal			110		stone_skin	letters	latin
+book_tremor	Tremor spell book	book_earth_normal			170		tremor	letters	latin
+book_see_life	See Life spell book	book_spirit_normal			50		see_life	letters	latin
+book_bless	Bless spell book	book_spirit_normal			80		bless	letters	latin
+book_turn_undead	Turn Undead spell book	book_spirit_normal			140		turn_undead	letters	latin
+book_steady_mind	Steady Mind spell book	book_mind_normal			50		steady_mind	letters	latin
+book_mind_blast	Mind Blast spell book	book_mind_normal			140		mind_blast	letters	latin
+book_strong_mind	Strong Mind spell book	book_mind_normal			170		strong_mind	letters	latin
+book_first_aid	First Aid spell book	book_body_normal			50		first_aid	letters	latin
+book_cure_weakness	Cure Weakness spell book	book_body_normal			80		cure_weakness	letters	latin
+book_heal	Heal spell book	book_body_normal			140		heal	letters	latin
+order_letter	Commander's letter	order_letter			5	order_letter		letters	germanic
+prayer_book	Prayer book	prayer_book			60	prayer_book		letters	latin
+rune_staff	Rune staff	rune_staff			25	rune_staff		runes		sun horse tree snake grain latin_r
+painted_cloth	Painted cloth	painted_cloth			30	painted_cloth		runes		moon water elk bow cyrillic_zhe star

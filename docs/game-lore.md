@@ -184,7 +184,7 @@ came to convert the tribes; the pagan seer is no longer a class), the Sorcerer a
 third-tier names are the Order's words (Paladin, Inquisitor, Magus, Master Alchemist), pagan ones Baltic words: the
 Leitis (a warrior serving the duke), the Vaidila / Vaidilutė (a priest of the old gods, a fire keeper), the Raganius /
 Ragana (a witch), the Žiniuonis / Žiniuonė (a folk healer, "the one who knows"). A homeland gives what one knows from
-birth: rune lore for the Balts, Germanic and letters (reading Latin) for the Germans, the Slavic tongue for the Slavs;
+birth: rune lore for the Balts, Germanic and letters for the Germans (a Missionary Latin too), the Slavic tongue for the Slavs;
 all speak the Olden tongue (plan [knowledge-per-person](plan/solved/knowledge-per-person.feature.md)).
 
 ## The devil worshippers
@@ -283,3 +283,6 @@ the runes are a mix with one clear core:
   signs; these are suggestions). Later plans carve signs into the world too: stones, posts, shrines.
 * Rune lore reads the whole mix, borrowed signs included. Letters (the Order's reading) does not read runes, even when a
   Latin letter is among them.
+* The signs (plan letters-runes): [`rune_signs.tsv`](../content/tables/rune_signs.tsv), each with its meaning and
+  origin, drawn by `tools/textures/runes.py`. A rune stone's dominant sign: fire, wind (air), water, earth, the grass
+  snake (body).

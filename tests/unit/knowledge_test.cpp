@@ -42,7 +42,8 @@ TEST_CASE("knowledge: from birth by homeland, everyone the Olden tongue; the def
 	// Rūta the Herbalist: foraging from birth by her class (plan foraging-knowledge)
 	CHECK(party.members[1].awards == std::vector<std::string>{"olden", "baltic", "rune_lore", "foraging"});
 	CHECK(party.members[2].homeland == Homeland::Germanic);
-	CHECK(party.members[2].awards == std::vector<std::string>{"olden", "germanic", "letters"});
+	// Bruno the Missionary: Latin from birth by his class, the clergy's tongue (plan letters-runes)
+	CHECK(party.members[2].awards == std::vector<std::string>{"olden", "germanic", "latin", "letters"});
 	CHECK(party.members[3].awards == baltic);
 	for (int m = 0; m < PARTY_SIZE; m++)
 		CHECK(has(t, party, m, "olden")); // on its own Awards page
@@ -248,7 +249,11 @@ TEST_CASE("magic guilds: joined as a knowledge is learned, in its own words; the
 	CHECK(std::ranges::contains(all.at("vaidotas").teaches, "guild_fire", &Teaching::id));
 	CHECK(std::ranges::contains(all.at("butvile").teaches, "guild_air", &Teaching::id));
 	CHECK(all.at("ugne").teaches.empty()); // never at the guild itself
-	CHECK(all.at("audrius").teaches.empty());
+	CHECK_FALSE(std::ranges::contains(all.at("audrius").teaches, "guild_air", &Teaching::id));
+	// The wind reader teaches the signs (plan letters-runes), the monk the letters and Latin.
+	CHECK(std::ranges::contains(all.at("audrius").teaches, "rune_lore", &Teaching::id));
+	CHECK(std::ranges::contains(all.at("anselm").teaches, "letters", &Teaching::id));
+	CHECK(std::ranges::contains(all.at("anselm").teaches, "latin", &Teaching::id));
 }
 
 TEST_CASE("tongues (plan languages): talk while a conscious member speaks one of the person's; the refusal's words") {
@@ -292,13 +297,21 @@ TEST_CASE("tongues: every person's `speaks` names a knowledge row; the shipped o
 	CHECK(errors.empty());
 	const NpcRow* anselm = tables->npc("anselm"); // the path teacher on the river road
 	REQUIRE(anselm != nullptr);
-	CHECK(anselm->speaks == std::vector<std::string>{"olden", "baltic", "germanic"});
+	CHECK(anselm->speaks == std::vector<std::string>{"olden", "baltic", "germanic", "latin"}); // a monk (letters-runes)
 	Tables bad = *tables;
 	bad.npcs[0].speaks = {"elvish"};
 	checkTongues(pt, bad, "t", errors);
 	REQUIRE(errors.size() == 1);
 	CHECK(errors[0].starts_with("t/npcs.tsv:"));
 	CHECK(errors[0].ends_with("speaks: no knowledge 'elvish' in knowledge.tsv"));
+	// A book's tongue too (plan letters-runes).
+	errors.clear();
+	Tables badBook = *tables;
+	std::ranges::find(badBook.items, "prayer_book", &ItemRow::id)->tongue = "elvish";
+	checkTongues(pt, badBook, "t", errors);
+	REQUIRE(errors.size() == 1);
+	CHECK(errors[0].starts_with("t/items/books.tsv:"));
+	CHECK(errors[0].ends_with("tongue: no knowledge 'elvish' in knowledge.tsv"));
 }
 
 TEST_CASE("tongues: a teacher's tile and offer name a tongue short (plan languages)") {

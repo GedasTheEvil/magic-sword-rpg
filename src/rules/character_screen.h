@@ -277,8 +277,11 @@ void putBack(Party& party, const HeldItem& held);
 );
 // An item's info box: its name, its numbers, its enchantment, the skill it needs and the rank (plan item-skill-ranks),
 // its value. An unidentified one (plan unidentified-items): "Unknown ring", its plain numbers, that its magic is off
-// and how to identify it, no value.
-[[nodiscard]] std::string itemText(const Tables& tables, const PartyTables& partyTables, const Item& item);
+// and how to identify it, no value. A readable one (plan letters-runes): its text and the spell it teaches only if
+// `reader` can read it (canRead, reading.h), else why not ("Eglė cannot read this: it needs Rune lore"); a rune
+// item's signs are the info box's pictures (the views draw them), shown to anyone. No reader: as one who reads all.
+[[nodiscard]] std::string
+itemText(const Tables& tables, const PartyTables& partyTables, const Item& item, const Character* reader = nullptr);
 
 // --- Identifying (plan unidentified-items) ---
 

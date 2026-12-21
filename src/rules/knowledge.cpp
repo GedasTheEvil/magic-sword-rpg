@@ -112,6 +112,17 @@ void checkTongues(
 						tongue
 					)
 				);
+	for (const ItemRow& item : tables.items) // a book's tongue (plan letters-runes)
+		if (!item.tongue.empty() && partyTables.knowledgeRow(item.tongue) == nullptr)
+			errors.push_back(
+				std::format(
+					"{}/{}:{}: tongue: no knowledge '{}' in knowledge.tsv",
+					tablesDir,
+					itemFile(item.kind),
+					item.line,
+					item.tongue
+				)
+			);
 }
 
 std::string learnTitle(const PartyTables& tables, std::string_view id) {

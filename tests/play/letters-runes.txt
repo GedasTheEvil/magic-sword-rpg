@@ -1,0 +1,15 @@
+# Plan letters-runes: reading. Eglė (4, Baltic: rune lore, no letters) carries a prayer book, a commander's letter and
+# a Fire Bolt spell book; Bruno (3, the Germanic Missionary: letters and Latin, no rune lore) a rune staff, a painted
+# cloth and the fire rune stone. Right-click them in each one's grid; Brother Anselm's house is ahead (Letters, Latin),
+# Audrius the wind reader at the Guild of Air in Laumkiemis teaches Rune lore.
+map pagirys
+at 284 112
+face 90
+time 11:00
+gold 2000
+give 4 prayer_book
+give 4 order_letter
+give 4 book_fire_bolt
+give 3 rune_staff
+give 3 painted_cloth
+give 3 rune_torchlight

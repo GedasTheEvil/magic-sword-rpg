@@ -1,4 +1,5 @@
 #include "character_screen.h"
+#include "reading.h"
 #include "alchemy.h"
 #include "magic.h"
 #include "quests.h"
@@ -713,7 +714,7 @@ std::string equipRefusal(
 	return {};
 }
 
-std::string itemText(const Tables& tables, const PartyTables& partyTables, const Item& held) {
+std::string itemText(const Tables& tables, const PartyTables& partyTables, const Item& held, const Character* reader) {
 	const ItemRow* row = tables.item(held.id);
 	if (row == nullptr)
 		return held.id;
@@ -747,6 +748,12 @@ std::string itemText(const Tables& tables, const PartyTables& partyTables, const
 		);
 	else if (const int value = itemValue(tables, held); value > 0)
 		text += std::format("\nValue {} gold", value);
+	// Plan letters-runes: only a reader who knows its script and tongue reads it.
+	if (reader != nullptr)
+		if (const ReadCheck check = canRead(*reader, item); check != ReadCheck::Ok)
+			return text + "\n\n" + readRefusal(partyTables, *reader, item, check);
+	if (const SpellRow* spell = tables.spell(item.teaches))
+		text += "\nTeaches " + spell->name;
 	// Plan invitation-letter: read it, a blank line before each paragraph.
 	for (const auto paragraph : std::views::split(tables.textOf(item.text), '\n'))
 		text += "\n\n" + std::string(std::string_view(paragraph));

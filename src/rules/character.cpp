@@ -330,14 +330,21 @@ void giveStartingItems(
 		}
 	}
 	// A caster's first spell (plan magic-normal-spells): per magic school it knows, the rune stone (else the book)
-	// of the school's cheapest normal spell, to read from the grid.
+	// of the school's cheapest normal spell, to read from the grid. Only one the caster can read (plan letters-runes:
+	// a Missionary's Latin book, a Sorcerer's rune stone); reading neither (a Slavic Hunter), the caster knows the
+	// spell from the start: its master taught it by word.
 	for (size_t i = 0; i < party.members.size(); i++) {
 		Character& c = party.members[i];
 		for (const Skill school : knownSchools(partyTables, c)) {
 			const SpellRow* spell = firstSpell(tables, school);
-			const ItemRow* row = spell != nullptr ? teacherOf(tables, spell->id) : nullptr;
-			if (row == nullptr)
+			if (spell == nullptr || teacherOf(tables, spell->id) == nullptr)
 				continue; // no spell of the school yet (light, dark)
+			const ItemRow* row = teacherOf(tables, spell->id, &c);
+			if (row == nullptr) {
+				if (!knowsSpell(c, spell->id))
+					c.spells.push_back(spell->id);
+				continue;
+			}
 			const ItemCells cells = itemCellsOf(*row, mediaDir);
 			const std::optional<std::pair<int, int>> at = c.inventory.freeCell(cells);
 			if (!at || !c.inventory.place(Item{row->id}, at->first, at->second, cells))

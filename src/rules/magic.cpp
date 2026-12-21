@@ -1,6 +1,7 @@
 #include "magic.h"
 #include "character_stats.h"
 #include "combat.h"
+#include "reading.h"
 #include "../world/game_time.h"
 #include <algorithm>
 #include <cmath>
@@ -77,6 +78,8 @@ SpellLearnCheck canLearn(const Tables& tables, const Character& c, const ItemRow
 		return SpellLearnCheck::NoSkill;
 	if (known.rank < spell->rank)
 		return SpellLearnCheck::RankTooLow;
+	if (canRead(c, item) != ReadCheck::Ok) // plan letters-runes: after the skill, the more basic need
+		return SpellLearnCheck::CannotRead;
 	return SpellLearnCheck::Ok;
 }
 
@@ -96,6 +99,8 @@ Learn learnSpell(const Tables& tables, const PartyTables& partyTables, Character
 		return {false, std::format("{} knows {} already", c.name, spell->name)};
 	case SpellLearnCheck::Dead:
 		return {false, std::format("{} cannot learn now", c.name)};
+	case SpellLearnCheck::CannotRead: // plan letters-runes
+		return {false, readRefusal(partyTables, c, item, canRead(c, item))};
 	case SpellLearnCheck::NoSkill:
 		return {false, std::format("{} needs the {} skill", spell->name, school)};
 	case SpellLearnCheck::RankTooLow:
@@ -122,10 +127,10 @@ const SpellRow* firstSpell(const Tables& tables, Skill school) {
 	return best;
 }
 
-const ItemRow* teacherOf(const Tables& tables, std::string_view spell) {
+const ItemRow* teacherOf(const Tables& tables, std::string_view spell, const Character* reader) {
 	const ItemRow* book = nullptr;
 	for (const ItemRow& item : tables.items) {
-		if (item.teaches != spell)
+		if (item.teaches != spell || (reader != nullptr && canRead(*reader, item) != ReadCheck::Ok))
 			continue;
 		if (item.kind == ItemKind::Rune)
 			return &item;

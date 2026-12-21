@@ -1,0 +1,28 @@
+# Plan letters-runes: the info box of a rune staff for one who reads runes (Eglė) and one who does not (Bruno), of a
+# prayer book for the reverse, and of the fire rune stone (its fire sign centred and larger).
+map pagirys
+at 284 112
+face 90
+time 11:00
+give 4 prayer_book
+give 4 rune_staff
+give 3 rune_staff
+give 3 rune_torchlight
+character 4
+wait 2
+shot grid
+press 34.4 14 right
+shot staff_egle
+release right
+press 29.3 11 right
+shot prayer_egle
+release right
+press 15.4 11 right
+shot stone_egle
+release right
+key 3
+wait 1
+shot grid_bruno
+press 27.3 14 right
+shot staff_bruno
+release right

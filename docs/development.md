@@ -79,7 +79,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   edits (`map/region_gen.py`, `map/terrain.py`), its decor scattered by surface and area or placed as a set
   (`map/decor.py`, the sets in `map/sets/`; their tests `map/*_test.py`), the terrain textures
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
-  (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`),
+  (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the rune signs (`textures/runes.py`),
   the title still (`textures/title.sh`), the sounds (`audio/footsteps.py`, `audio/weather.py`), the portraits and the
   paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the scenario runs (`run_scenarios.sh`),
   the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`), `friction_report.py` (what the
@@ -285,6 +285,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 | `content/maps` | the map's kind | `regions`, `dungeons`, `test` (the maps the tests play) |
 
 Not grouped (their sub-folders are not groups, or they hold few things of one kind): `textures/ui` (skins),
+`textures/runes` (the rune signs' atlas, plan letters-runes),
 `textures/doll` and `textures/portraits` (by portrait number), `textures/fonts`, `textures/terrain`,
 `textures/indoor` (one picture per surface), `sounds/steps`, `sounds/music`, `sounds/ui`, `sounds/weather`, `content/tables` (one
 table per kind; `items/` holds the item tables by kind: a kind that grows to several tables gets such a folder).

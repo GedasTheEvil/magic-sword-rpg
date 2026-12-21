@@ -1,0 +1,29 @@
+# Rune signs (plan letters-runes, game-lore.md Runes): the signs of the rune staves, painted cloths and rune stones,
+# our own drawings after Baltic folk signs, cut with a knife: few strokes, straight lines, sharp angles. id: what a
+# rune item's `signs` cell names; meaning: what it stands for, read with rune lore; origin: nature (a picture of
+# nature or daily life, the core) or borrowed (a letter taken from the neighbours: Latin, Slavic, Norse, a rare odd
+# sign), at most one sign in five borrowed. Each row's picture is a cell of media/textures/runes/signs.png in this
+# order, 8 a row, 64 pixels a side: tools/textures/runes.py draws it (a new row: draw its sign there first).
+id	meaning	origin
+sun	the sun, the day, life	nature
+moon	the moon, the night, the months	nature
+star	a star, the way at night	nature
+fire	fire, the hearth, the sacred flame	nature
+water	water, the river, the lake	nature
+wind	the wind, the air, the weather	nature
+earth	the earth, the field, the harvest	nature
+tree	a tree, the tree of life, the forest	nature
+grass	grass, the meadow, growing	nature
+grain	grain, bread, plenty	nature
+snake	the grass snake, the house's guardian, healing	nature
+horse	a horse, a journey, strength	nature
+elk	an elk, the wild forest, the hunt	nature
+bird	a bird, the soul, a message	nature
+axe	an axe, work, the thunder god's weapon	nature
+spear	a spear, war, a warrior	nature
+bow	a bow, the hunter	nature
+house	a house, the family, the village	nature
+latin_r	a letter of the Order's books: the Order, a stranger	borrowed
+cyrillic_zhe	a letter of the eastern lands: the east, a trader	borrowed
+norse_arrow	a sign of the northern sea raiders: the north, a raid	borrowed
+odd_eye	an eye from a land no one has seen: a seer, a secret	borrowed
