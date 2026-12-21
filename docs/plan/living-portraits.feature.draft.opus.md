@@ -15,20 +15,26 @@ picked by `expressionOf` (worst condition, the hurt face for 0.7 s). No idle mot
 * **Idle frames, rendered** (`tools/portraits.py`, `tools/blender/models/portrait_bust.py`): new looks next to
   `LOOKS`' expressions, all of the neutral face, same camera, light and finish, so a frame swap shows no jump:
   * `blink_half`, `blink` (`eye-{s}-closure` 0.5 and 1.0);
-  * `look_left`, `look_right`, `look_up`, `look_down`, `look_up_left`, `look_up_right`: MPFB has no gaze units
-    (`expression/units/` has only closure, slit, opened-up for the eyes). Turn the eyeballs instead: MPFB's eye
-    mesh/bones (check which the figure has) rotated about each eye's centre, about 15 to 20° sideways, 10 to 12° up
-    or down; look up lifts the lids a bit (`eye-{s}-opened-up` small), look down lowers them (`eye-{s}-closure` small);
+  * `look_left`, `look_right`, `look_up`, `look_down`, `look_up_left`, `look_up_right`: the whole head turns (the
+    user, 2026-12-21), not the eyes: MPFB has no gaze units. `doll_body.tilt_head` already turns `neck02` about the
+    face's forward axis; add yaw (about the up axis) and pitch (about the side axis) the same way, about 15 to 20°
+    sideways, 8 to 12° up or down; the diagonals both. The camera stays where the neutral face put it (frame it from
+    the untilted head, as `tilt` in `LOOKS` does today), else the turn would not show. Check the collar and hair
+    follow the neck without a gap (hair fitted after the pose: `doll_hair.fitted`); look down may need the lids a bit
+    lower (`eye-{s}-closure` small);
   * `yawn_1`, `yawn_2`, `yawn_3`: `mouth-open` rising to wide, the eyes squeezing (`eye-{s}-slit`/`closure`), the
     brows up, the head back a few degrees at the peak (the `tilt` of `LOOKS`).
-  * 11 frames a portrait, 24 portraits: 264 PNGs, about 14 MB more at today's 192 px (9 MB now). Agent's call
+  * A 15 to 20° snap in one frame may jump: if it does, a half-turn frame for left and right (`look_left_half`,
+    `look_right_half`) played on the way there and back.
+  * 11 frames a portrait (13 with the half turns), 24 portraits: 264 PNGs, about 14 MB more at today's 192 px (9 MB now). Agent's call
     whether some frames cost too much; never drop the blink.
   * The 20 NPC portraits (`--npcs`) stay still (building screen, talk box): not in this plan.
 * **Idle acts** (a GL-free rule, `rules/portrait.*` next to `HurtFaces`, e.g. `IdleFaces`): a frame sequence with a
   time per step:
   * blink: half, closed, half (about 60, 80, 60 ms); sometimes a double blink;
-  * glance: one look frame held 0.6 to 1.5 s, a blink half-frame on the way back now and then;
-  * eye roll: up_left, up, up_right (about 120 ms each), then back to neutral; rare;
+  * glance (a head turn): one look frame held 0.6 to 1.5 s, a blink half-frame on the way back now and then;
+  * head roll (the eye roll's stand-in, an exasperated look): up_left, up, up_right (about 120 ms each), then back
+    to neutral; rare;
   * yawn: yawn_1, 2, 3 held about 1 s, 2, 1 (about 2 s in all); rare, more often at night (22:00 to 5:00 game
     time) and when the character is weak (agent's choice whether weak's sick face yawns; see below).
 * **When** (tuning constants with the rule, like `HURT_FACE_MS`): each member its own timer and random stream, so
@@ -49,7 +55,7 @@ picked by `expressionOf` (worst condition, the hurt face for 0.7 s). No idle mot
 
 ## Play-test
 
-* Start the game and watch the party bar for a minute: each face blinks now and then, glances aside, rarely rolls
-  its eyes or yawns; no two in step.
+* Start the game and watch the party bar for a minute: each face blinks now and then, turns its head aside, rarely
+  rolls it or yawns; no two in step.
 * Frames match: no jump in light, hair or framing between the still face and a blink or a glance.
 * Hit a member (key H): the hurt face shows, no blink over it; a sick or unconscious member stays still.
