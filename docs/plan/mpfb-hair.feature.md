@@ -1,6 +1,6 @@
 # MPFB hair and beards: card hair from the installed packs instead of clay shells
 
-Status: draft 2026-12-21, size M, prio high, needs nothing first.
+Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio high, needs nothing first.
 
 ## Idea
 

@@ -38,6 +38,7 @@ sys.path.insert(0, os.path.join(REPO, "tools", "blender"))
 sys.path.insert(0, HERE)
 
 import doll_body  # noqa: E402
+import doll_hair  # noqa: E402
 
 # The doll's picture: DOLL_W x DOLL_H pixels (DOLL_PICTURE_W, _H in src/rules/character_screen.h), PX_PER_M at the
 # figure's plane, the floor FLOOR_PX above the bottom edge.
@@ -715,9 +716,13 @@ def scalp(head, name, mat, kind, grow=0.003, thick=0.005, keep=None, low=None):
 def hair_parts(face, head, objs):
     """The portrait's hair, beard and headgear (built in the old head frame about the MPFB head)."""
     style = face["hair_style"]
-    hair = material("hair_" + face["hair"], hexc(face["hair"]), rough=0.55, stripes=("X", 160.0, 0.22), bump=0.2,
-                    sheen=0.3)
+    # the shells' hair (the old way, plan mpfb-hair: what no asset gives, the walkers until mpfb-brows-walkers): matte
+    hair = material("hair_" + face["hair"], hexc(face["hair"]), rough=0.85, stripes=("X", 160.0, 0.22), bump=0.2)
     gear = face.get("headgear")
+    if face.get("hair_asset") or face.get("beard_asset"):
+        asset_hair(face, head, objs)
+    if face.get("hair_asset"):
+        style = "asset"  # the shells below are the old way (plan mpfb-hair)
     if style in ("short", "tonsure", "braids", "bun", "long", "curls"):
         def curls(p):
             if style != "curls":
@@ -756,7 +761,7 @@ def hair_parts(face, head, objs):
     if style == "bald":
         objs.append(shell(head, "fringe", hair, 0.005, [((0, 0, 1.635), (0, 0, 1)), ((0, 0, 1.70), (0, 0, -1)),
                                                          ((0, -0.03, 0), (0, 1, 0))]))
-    beard = face.get("beard")
+    beard = None if face.get("beard_asset") else face.get("beard")
     if beard in ("long", "full"):
         objs += beard_objects(head, hair, beard)
     if gear == "scarf":  # a cloth wrapped over the hair, knotted at the nape
@@ -818,6 +823,20 @@ def veil_parts(face, head, objs):
     back = cloth_region(head.src, "veil_back", cloth, lambda i, co: W["tights"][i] > 0.5 and co.z > 1.3
                         and W["arms"][i] < 0.5 and co.y > neck.y - 0.01, grow + 0.01)
     objs.append(thicken(back, 0.005))
+
+
+def asset_hair(face, head, objs):
+    """The face's hair and beard from the MPFB asset packs (plan mpfb-hair; `hair_asset`, `beard_asset`: an asset's
+    name or a list of names), fitted to the posed body, in the face's hair colour."""
+    turn = BODY.head_turn().to_3x3()
+    posed = [v.co.copy() for v in head.src.data.vertices]
+    colour = hexc(face["hair"])[:3]
+    crown = tonsure(head) if face["hair_style"] == "tonsure" else None
+    for key in ("hair_asset", "beard_asset"):
+        names = face.get(key) or ()
+        drop = (lambda co: crown(co) > 0.5) if crown and key == "hair_asset" else None
+        for name in [names] if isinstance(names, str) else names:
+            objs.append(doll_hair.fitted(name, BODY.last_rest, posed, turn, colour, name, drop))
 
 
 def mouth(head):
@@ -1049,6 +1068,7 @@ def setup_scene(samples):
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4
+    sc.cycles.transparent_max_bounces = 32  # the asset hair's stacked cards (plan mpfb-hair)
     sc.render.resolution_x = DOLL_W
     sc.render.resolution_y = DOLL_H
     sc.render.resolution_percentage = 100

@@ -601,7 +601,8 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     head, skin = skin_part(face, vid, src, doll_body.people_of(v["macros"]))
     objs = [skin]
     pd.eye_objects(head, face, objs)
-    pd.hair_parts(face, head, objs)
+    # The asset hair's cards need alpha in the engine first (plan mpfb-brows-walkers): a walker keeps the shells.
+    pd.hair_parts({k: x for k, x in face.items() if k not in ("hair_asset", "beard_asset")}, head, objs)
     pd.clothes(face, vid, src, objs)
     if face.get("female"):  # what the dress hides: no faces to bake through, no vertices to spend
         trim(objs, "trousers", lambda co: co.z > 0.36)

@@ -32,13 +32,13 @@ ROSTER = {
     "vaidotas": dict(  # the elder, about 70: a long grey beard, grey hair
         macros=dict(gender=1.0, age=0.85, muscle=0.42, weight=0.5,
                     targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.3}),
-        face=dict(skin="#d4a07c", eye="#5a6a7a", hair="#bdb8ae", hair_style="short", beard="long", brow=1.3,
+        face=dict(skin="#d4a07c", eye="#5a6a7a", hair="#bdb8ae", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.3,
                   cloth=LINEN, trim=RED_TRIM, bg="#5a5a4c", female=False),
         height=1.74, walker=False),
     "gedgaudas": dict(  # the old warrior, the elder's brother, about 60: grey-brown hair, a short grey beard, strong
         macros=dict(gender=1.0, age=0.78, muscle=0.75, weight=0.55,
                     targets={"head/head-square": 0.5, "chin/chin-width-incr": 0.4}),
-        face=dict(skin="#cc9672", eye="#5a6a7a", hair="#8a8070", hair_style="short", beard="full", brow=1.4,
+        face=dict(skin="#cc9672", eye="#5a6a7a", hair="#8a8070", hair_style="short", hair_asset="short04", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.4,
                   cloth=LINEN, trim=RED_TRIM, bg="#5a4a3c", female=False),
         height=1.8, walker=False),
     "zieda": dict(  # the herb woman, about 65: grey hair under a green-grey headscarf
@@ -50,19 +50,19 @@ ROSTER = {
     "tautvydas": dict(  # the smith, about 40: short dark hair, a dark full beard, strong
         macros=dict(gender=1.0, age=0.62, muscle=0.85, weight=0.62,
                     targets={"head/head-square": 0.6, "chin/chin-width-incr": 0.5}),
-        face=dict(skin="#cf9670", eye="#3a3020", hair="#2e2218", hair_style="short", beard="full", brow=1.35,
+        face=dict(skin="#cf9670", eye="#3a3020", hair="#2e2218", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.35,
                   cloth=LINEN, trim=RED_TRIM, bg="#7a4a36", female=False),
         height=1.82, walker=False),
     "rimgaile": dict(  # the tavern keeper, about 40: brown hair in a bun
         macros=dict(gender=0.0, age=0.62, muscle=0.45, weight=0.62, cupsize=0.65, firmness=0.45,
                     targets={"head/head-round": 0.4}),
-        face=dict(skin="#e4b490", eye="#4a3a24", hair="#6a4428", hair_style="bun", beard=None, brow=0.85,
+        face=dict(skin="#e4b490", eye="#4a3a24", hair="#6a4428", hair_style="bun", hair_asset="rehmanpolanski_hair_bun_brown", beard=None, brow=0.85,
                   cloth=MADDER, trim=UNDYED, bg="#8a6448", female=True),
         height=1.64, walker=False),
     "eitvilas": dict(  # a hunter at the tavern, about 30: fair hair, stubble
         macros=dict(gender=1.0, age=0.54, muscle=0.66, weight=0.46,
                     targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.4}),
-        face=dict(skin="#d8a47e", eye="#4a6a7a", hair="#b8925a", hair_style="short", beard="stubble", brow=1.0,
+        face=dict(skin="#d8a47e", eye="#4a6a7a", hair="#b8925a", hair_style="short", hair_asset="culturalibre_hair_02", beard="stubble", brow=1.0,
                   cloth=LINEN, trim="#5a4a2a", bg="#5c6a5a", female=False),
         height=1.8, walker=False),
     "butvile": dict(  # a weaver, about 45: light brown hair under a red headscarf
@@ -74,32 +74,32 @@ ROSTER = {
     "gaudrimas": dict(  # a fisherman, about 50: a short grey-brown beard
         macros=dict(gender=1.0, age=0.7, muscle=0.6, weight=0.55,
                     targets={"head/head-rectangular": 0.3, "chin/chin-width-incr": 0.3}),
-        face=dict(skin="#c88e68", eye="#4a5a6a", hair="#7a6a58", hair_style="short", beard="full", brow=1.2,
+        face=dict(skin="#c88e68", eye="#4a5a6a", hair="#7a6a58", hair_style="short", hair_asset="short01", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.2,
                   cloth=LINEN, trim=WOAD, bg="#4e6274", female=False),
         height=1.76, walker=False),
     "vaiva": dict(  # a young woman, about 20: flaxen braids
         macros=dict(gender=0.0, age=0.4, muscle=0.45, weight=0.44, cupsize=0.55, firmness=0.6,
                     targets={"head/head-oval": 0.6, "chin/chin-width-decr": 0.3}),
-        face=dict(skin="#ecc0a0", eye="#4a7a9a", hair="#dcc088", hair_style="braids", beard=None, brow=0.7,
+        face=dict(skin="#ecc0a0", eye="#4a7a9a", hair="#dcc088", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.7,
                   cloth=UNDYED, trim=RED_TRIM, bg="#7a8a9a", female=True),
         height=1.66, walker=False),
     # ---- out in the streets (portraits and models)
     "linas": dict(  # a boy, about 10: fair hair, a linen shirt
         macros=dict(gender=1.0, age=0.17, muscle=0.5, weight=0.45,
                     targets={"head/head-round": 0.3}),
-        face=dict(skin="#e6b892", eye="#4a7a9a", hair="#d0b070", hair_style="short", beard=None, brow=0.7,
+        face=dict(skin="#e6b892", eye="#4a7a9a", hair="#d0b070", hair_style="short", hair_asset="short04", beard=None, brow=0.7,
                   cloth=LINEN, trim=RED_TRIM, bg="#8a9a6a", female=False),
         height=1.35, walker=True, model="boy_1"),
     "rimvydas": dict(  # a farmer, about 35: brown hair, a brown beard
         macros=dict(gender=1.0, age=0.58, muscle=0.68, weight=0.55,
                     targets={"head/head-square": 0.4, "chin/chin-prominent-incr": 0.2}),
-        face=dict(skin="#cc946c", eye="#4a3a2a", hair="#5a3c24", hair_style="short", beard="full", brow=1.2,
+        face=dict(skin="#cc946c", eye="#4a3a2a", hair="#5a3c24", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.2,
                   cloth=LINEN, trim=RED_TRIM, bg="#8a7a4c", female=False),
         height=1.78, walker=True, model="farmer_1"),
     "butrimas": dict(  # an old man, about 75: bald, a white beard
         macros=dict(gender=1.0, age=0.89, muscle=0.38, weight=0.48,
                     targets={"head/head-rectangular": 0.3, "chin/chin-prominent-incr": 0.2}),
-        face=dict(skin="#d09c78", eye="#5a6a6a", hair="#e4e2dc", hair_style="bald", beard="long", brow=1.3,
+        face=dict(skin="#d09c78", eye="#5a6a6a", hair="#e4e2dc", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.3,
                   cloth=LINEN, trim="#6a4a2a", bg="#6a6458", female=False),
         height=1.7, walker=True, model="old_man_1"),
     "mingaile": dict(  # a woman, about 30, a basket on her arm, a headscarf
@@ -111,19 +111,19 @@ ROSTER = {
     "villager": dict(  # a young village woman, about 25: braids, a plain dress (the generic walker)
         macros=dict(gender=0.0, age=0.5, muscle=0.45, weight=0.47, cupsize=0.55, firmness=0.55,
                     targets={"head/head-invertedtriangular": 0.3}),
-        face=dict(skin="#e8b896", eye="#5a6a7a", hair="#a07040", hair_style="braids", beard=None, brow=0.75,
+        face=dict(skin="#e8b896", eye="#5a6a7a", hair="#a07040", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.75,
                   cloth=MOSS, trim=UNDYED, bg="#6a7a8a", female=True),
         height=1.66, walker=True, model="young_woman_1"),
     "ugne": dict(  # the fire keeper (plan magic-guilds), about 35: dark auburn hair in a bun, soot-dark madder
         macros=dict(gender=0.0, age=0.58, muscle=0.5, weight=0.48, cupsize=0.5, firmness=0.45,
                     targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.2}),
-        face=dict(skin="#e0aa84", eye="#5a3a22", hair="#6a2a18", hair_style="bun", beard=None, brow=0.85,
+        face=dict(skin="#e0aa84", eye="#5a3a22", hair="#6a2a18", hair_style="bun", hair_asset="rehmanpolanski_hair_bun_brown", beard=None, brow=0.85,
                   cloth=MADDER, trim="#d89a3a", bg="#8a4a2a", female=True),
         height=1.66, walker=False),
     "audrius": dict(  # the wind reader (plan magic-guilds), about 60: grey hair, a long grey beard, a lean face
         macros=dict(gender=1.0, age=0.76, muscle=0.4, weight=0.42,
                     targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.3}),
-        face=dict(skin="#d8a888", eye="#6a8aa4", hair="#a8a8a4", hair_style="short", beard="long", brow=1.25,
+        face=dict(skin="#d8a888", eye="#6a8aa4", hair="#a8a8a4", hair_style="short", hair_asset="short04", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.25,
                   cloth=WOAD, trim=LINEN, bg="#5a6a80", female=False),
         height=1.78, walker=False),
     "anselm": dict(  # the Germanic missionary on the river road (plan languages), about 45: a brown wool habit and
@@ -138,13 +138,13 @@ ROSTER = {
     "vytenis": dict(  # the duke, about 50: dark blond hair, a full beard going grey, broad; a madder coat, gold trim
         macros=dict(gender=1.0, age=0.7, muscle=0.7, weight=0.6,
                     targets={"head/head-square": 0.5, "chin/chin-prominent-incr": 0.4}),
-        face=dict(skin="#d4a07c", eye="#5a7a8a", hair="#8a7048", hair_style="short", beard="full", brow=1.3,
+        face=dict(skin="#d4a07c", eye="#5a7a8a", hair="#8a7048", hair_style="short", hair_asset="short02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.3,
                   cloth="#7a2a1e", trim="#c8a040", bg="#6a3a2a", female=False),
         height=1.84, walker=False),
     "daugirdas": dict(  # the duke's steward, about 55: grey hair, a short grey beard, lean; a woad coat
         macros=dict(gender=1.0, age=0.73, muscle=0.45, weight=0.45,
                     targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.2}),
-        face=dict(skin="#d8a684", eye="#4a5a6a", hair="#9a968e", hair_style="short", beard="full", brow=1.2,
+        face=dict(skin="#d8a684", eye="#4a5a6a", hair="#9a968e", hair_style="short", hair_asset="short01", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.2,
                   cloth=WOAD, trim=LINEN, bg="#4a5468", female=False),
         height=1.76, walker=False),
     "budvydas": dict(  # a gate guard, about 30: brown hair, stubble, strong; brown wool, a dark hood

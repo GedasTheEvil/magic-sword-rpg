@@ -15,7 +15,9 @@ Port what fits from dungeon-crawl (read-only, say which plan): `credits-second-s
   menu.
 * Read from a text file (`content/credits.txt`) so the plans that add assets add their lines: the team, "inspired by
   Might and Magic" (design.md's Pillars, the only mention), the tools and their licences (MPFB2 and the MakeHuman CC0
-  asset packs, Blender, SDL, fonts, sounds). Fill it now from what ships (grep the licences in `media/`, docs).
+  asset packs, Blender, SDL, fonts, sounds). Fill it now from what ships (grep the licences in `media/`, docs). The
+  CC-BY assets in the portraits need their authors (docs/modeling.md, MPFB: "credits owed"; plan mpfb-hair: hair by
+  Elvaerwyn).
 * It ends with the notice (the user, 2026-12-17; game-lore.md): all names and the story are fictional, any likeness
   to real people or events a coincidence.
 * Unit test: the credits file parses (sections, lines), a missing file shows a line, no crash.

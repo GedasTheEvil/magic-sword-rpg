@@ -79,12 +79,23 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   author, source); trust it over the pack's name (shoes01 holds one CC-BY). A CC-BY asset may ship only with its
   author in the credits (plan credits).
   **Hair is an asset, not a shell** (design.md [Looks of the peoples](design.md#looks-of-the-peoples), Hair): a human's
-  hair, beard, brows and lashes come from these packs (`HumanService.add_mhclo_asset(..., asset_type="Hair" |
-  "Eyebrows" | "Eyelashes" | "Clothes")`, fitted before the body's shape is taken, posed with it), tinted to the
-  face's colour, matte, alpha from the texture, Cycles `transparent_max_bounces` >= 32. Never grow a new hair or beard
-  as a solid shell (`scalp` and `shell` for hair, `beard_objects` in `paper_doll.py` are the old way, replaced by plan
-  mpfb-hair; `scalp` stays for cloth on the head: a scarf, a hood, a veil).
-  Pick an asset by its `.thumb`; check its pack's licence before shipping it.
+  hair, beard, brows and lashes come from these packs. `tools/blender/models/doll_hair.py` (plan mpfb-hair) fits an
+  asset by its `.mhclo` (MPFB's own formula: a base mesh triangle and a scaled offset per vertex) straight onto the
+  posed body, which keeps the base mesh vertex for vertex: the offsets turn with the head, no rig weights needed. A
+  face names its assets in FACES (`villagers.py`'s ROSTER for the people): `hair_asset`, `beard_asset` (a name or a
+  list: a beard and a moustache). The material: the texture's luminance (to the power `CONTRAST`, its streaks softer)
+  over its mean, times the face's hair colour; rough 0.5, low specular, alpha from the texture, its normal map;
+  Cycles `transparent_max_bounces` 32 (`setup_scene`). A tonsure cuts the crown out of a short asset (`drop`). Never
+  grow a new hair or beard as a solid shell (`scalp` and `shell` for hair, `beard_objects`: the old way, left only for
+  what no asset gives (a bald man's fringe), matte; `scalp` stays for cloth on the head: a scarf, a hood, a veil).
+  Hidden hair (under a scarf, veil or hood) names no asset. The walkers (`villager.py`) drop the assets and keep the
+  shells until plan mpfb-brows-walkers gives the engine alpha.
+  Pick an asset by its `.thumb`, and try it on our heads (its fringe may fall over the face; several hair01 braids
+  do): a render of one face with the asset beats the thumbnail. Assets in use (mpfb-hair): short01, short02, short04,
+  afro01 (MakeHuman system, CC0), culturalibre_hair_01, _02 (CC0), rehmanpolanski_hair_bun_brown (CC0),
+  wdg_scruffy_beard, rehmanpolanski_beard_viking, rehmanpolanski_moustache_viking, grinsegold_beard_sigmund_wip
+  (bodyparts05, CC0); **CC-BY, credits owed**: elvs_braid_bun, elvs_braided_rows (hair02, by Elvaerwyn,
+  makehumancommunity.org nodes 2177, 1659): plan credits lists them.
 * `tools/blender/models/common.py` - shared helpers: loft/tube/ellipsoid, chain_weights, Builder, make_material,
   finish_mesh, uv_unwrap, bake_texture, metal, export_files. Model scripts import it (with `importlib.reload` for live iteration).
 * Rebuild all game files of a model: `blender -b --python tools/blender/models/<name>.py -- --export`

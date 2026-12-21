@@ -371,7 +371,8 @@ class Bodies:
         mesh = h.data
         bpy.data.objects.remove(h)
         bpy.data.meshes.remove(mesh)
-        return [c.lerp(r, w) for c, r, w in zip(coords, self.ref_coords, self.shared)]
+        self.last_rest = [c.lerp(r, w) for c, r, w in zip(coords, self.ref_coords, self.shared)]
+        return self.last_rest  # kept: the asset hair's size (doll_hair.fitted, plan mpfb-hair)
 
     def posed(self, coords, name):
         """A static mesh object: the whole mesh (helpers too) at `coords`, posed by the reference's rig."""

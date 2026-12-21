@@ -58,15 +58,15 @@ def c(hexcode):
 # faces' before the rendered ones, plan portraits; unused.) `female` is added below from portraits.tsv.
 FACES = [
     dict(  # 0: a young man, short brown hair, stubble, a green tunic
-        skin="#e2b48f", eye="#4a6a3a", hair="#5a3a22", hair_style="short", beard="stubble", age=0.15, width=1.0,
+        skin="#e2b48f", eye="#4a6a3a", hair="#5a3a22", hair_style="short", hair_asset="culturalibre_hair_02", beard="stubble", age=0.15, width=1.0,
         jaw=0.42, brow=1.1, cloth="#3f5a2e", trim="#a08850", bg="#6f8a9c",
     ),
     dict(  # 1: a young woman, red braids, freckles, a blue dress
-        skin="#f0c9a8", eye="#3a6a8a", hair="#a8441c", hair_style="braids", beard=None, age=0.1, width=0.94,
+        skin="#f0c9a8", eye="#3a6a8a", hair="#a8441c", hair_style="braids", hair_asset="elvs_braided_rows", beard=None, age=0.1, width=0.94,
         jaw=0.3, brow=0.7, cloth="#2f4f86", trim="#e0d6b8", bg="#a88a5c", freckles=True,
     ),
     dict(  # 2: an old man, bald, a long grey beard, a scar over the eye, a brown robe
-        skin="#c98e66", eye="#5a4a30", hair="#c8c4bc", hair_style="bald", beard="long", age=0.9, width=1.02,
+        skin="#c98e66", eye="#5a4a30", hair="#c8c4bc", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", age=0.9, width=1.02,
         jaw=0.4, brow=1.2, cloth="#5c3e26", trim="#b09060", bg="#4e5a6a", scar="eye",
     ),
     dict(  # 3: a woman, dark skin, a wrapped headscarf, gold earrings
@@ -75,15 +75,15 @@ FACES = [
         earrings=True, scarf="#c86a1c",
     ),
     dict(  # 4: a man, short black hair, a black beard
-        skin="#c08a62", eye="#3a2a1a", hair="#231912", hair_style="short", beard="full", age=0.4, width=1.06,
+        skin="#c08a62", eye="#3a2a1a", hair="#231912", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", age=0.4, width=1.06,
         jaw=0.5, brow=1.3, cloth="#5a5a60", trim="#8a6a3a", bg="#7a5a48",
     ),
     dict(  # 5: an old woman, silver hair in a bun, a purple shawl
-        skin="#e6c2a6", eye="#5a6a7a", hair="#d4d2cc", hair_style="bun", beard=None, age=0.85, width=0.93,
+        skin="#e6c2a6", eye="#5a6a7a", hair="#d4d2cc", hair_style="bun", hair_asset="rehmanpolanski_hair_bun_brown", beard=None, age=0.85, width=0.93,
         jaw=0.3, brow=0.75, cloth="#5a2e6a", trim="#c8b890", bg="#5c6e58",
     ),
     dict(  # 6: a young man, dark skin, short black curls, a scar on the cheek, leather
-        skin="#5e3a26", eye="#2a1a10", hair="#141010", hair_style="curls", beard=None, age=0.2, width=1.02,
+        skin="#5e3a26", eye="#2a1a10", hair="#141010", hair_style="curls", hair_asset="afro01", beard=None, age=0.2, width=1.02,
         jaw=0.46, brow=1.0, cloth="#6a4a2a", trim="#3a2a1a", bg="#8c9aa8", scar="cheek",
     ),
     dict(  # 7: a woman, blonde hair, a green hunter's hood
@@ -94,31 +94,31 @@ FACES = [
     # ---- Baltic (plan baltic-faces, design.md Looks of the peoples): fair skin, flaxen to light brown hair (one red),
     # light eyes; the men in white linen shirts with a woven red trim, the women in linen and wool dresses
     dict(  # 8: a young man, flaxen hair, a linen shirt
-        skin="#e8b896", eye="#5a86aa", hair="#c8a464", hair_style="short", beard=None, brow=0.9,
+        skin="#e8b896", eye="#5a86aa", hair="#c8a464", hair_style="short", hair_asset="short04", beard=None, brow=0.9,
         cloth="#e9e4d6", trim="#9a2a20", bg="#6a8296",
     ),
     dict(  # 9: a man, dark blonde hair and a short beard, a linen shirt
-        skin="#deaa86", eye="#6e7e88", hair="#9a7a4c", hair_style="short", beard="full", brow=1.15,
+        skin="#deaa86", eye="#6e7e88", hair="#9a7a4c", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.15,
         cloth="#e9e4d6", trim="#9a2a20", bg="#7a6448",
     ),
     dict(  # 10: a man, broad face, light brown hair, stubble, a linen shirt
-        skin="#dcaa88", eye="#6a7a5c", hair="#7a5a38", hair_style="short", beard="stubble", brow=1.2,
+        skin="#dcaa88", eye="#6a7a5c", hair="#7a5a38", hair_style="short", hair_asset="culturalibre_hair_02", beard="stubble", brow=1.2,
         cloth="#e9e4d6", trim="#3e4a6a", bg="#5e6a58",
     ),
     dict(  # 11: an old man, white hair, a long white beard, a linen shirt
-        skin="#d8a888", eye="#6a8094", hair="#dcd8ce", hair_style="short", beard="long", brow=1.3,
+        skin="#d8a888", eye="#6a8094", hair="#dcd8ce", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.3,
         cloth="#e9e4d6", trim="#7a3a2a", bg="#56606c",
     ),
     dict(  # 12: a young woman, flaxen braids, an undyed linen dress
-        skin="#ecc09c", eye="#4e82aa", hair="#c9a35c", hair_style="braids", beard=None, brow=0.7,
+        skin="#ecc09c", eye="#4e82aa", hair="#c9a35c", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.7,
         cloth="#c8b88a", trim="#9a2a20", bg="#7c8c9a",
     ),
     dict(  # 13: a woman, light brown hair, a moss green dress
-        skin="#e4b492", eye="#6a7a5a", hair="#8a6640", hair_style="long", beard=None, brow=0.8,
+        skin="#e4b492", eye="#6a7a5a", hair="#8a6640", hair_style="long", hair_asset="culturalibre_hair_01", beard=None, brow=0.8,
         cloth="#5a6a48", trim="#c8b88a", bg="#9a7a58",
     ),
     dict(  # 14: a woman, red hair in a bun, a woad blue dress
-        skin="#eebe9c", eye="#76848c", hair="#a24a22", hair_style="bun", beard=None, brow=0.75,
+        skin="#eebe9c", eye="#76848c", hair="#a24a22", hair_style="bun", hair_asset="rehmanpolanski_hair_bun_brown", beard=None, brow=0.75,
         cloth="#3e4a6a", trim="#e9e4d6", bg="#8a7060",
     ),
     dict(  # 15: an old woman, white hair under a linen headscarf, a brown wool dress
@@ -129,11 +129,11 @@ FACES = [
     # the Order's dress: a white or a dark habit (`habit`: long for a man too) with the Order's mark on the chest
     # (`mark`: its colour), a wimple and veil for a woman (headgear "veil")
     dict(  # 16: a young man, blonde, a white habit with the dark mark
-        skin="#e6b898", eye="#5e86a8", hair="#c4a060", hair_style="short", beard=None, brow=0.95,
+        skin="#e6b898", eye="#5e86a8", hair="#c4a060", hair_style="short", hair_asset="short04", beard=None, brow=0.95,
         cloth="#e4e0d6", trim="#2c2c32", bg="#5a6878", habit=True, mark="#26262c",
     ),
     dict(  # 17: a grown man, tonsured, red-brown hair, stubble, a dark habit with the white mark: the Missionary
-        skin="#dcaa8a", eye="#6a7a88", hair="#7a4428", hair_style="tonsure", beard="stubble", brow=1.2,
+        skin="#dcaa8a", eye="#6a7a88", hair="#7a4428", hair_style="tonsure", hair_asset="short02", beard="stubble", brow=1.2,
         cloth="#38302c", trim="#241e1a", bg="#7a6a50", habit=True, mark="#e4e0d6",
     ),
     dict(  # 18: a young woman, a white wimple and a black veil, a dark grey habit
@@ -149,15 +149,15 @@ FACES = [
     # hair, grey, blue or brown eyes; linen with red embroidery at the collar (`collar`: the band round the neck and
     # the slit beside it), the cuffs and the hem, a woven red belt (`belt`)
     dict(  # 20: a young man, light brown hair, a linen shirt, red embroidery
-        skin="#e0b090", eye="#7a8590", hair="#8a6a44", hair_style="short", beard=None, brow=1.0,
+        skin="#e0b090", eye="#7a8590", hair="#8a6a44", hair_style="short", hair_asset="culturalibre_hair_02", beard=None, brow=1.0,
         cloth="#e6dfcc", trim="#b0281e", bg="#6a7a5a", collar=True, belt="#b0281e",
     ),
     dict(  # 21: a grown man, dark brown hair and a full beard, a linen shirt, red embroidery
-        skin="#d6a482", eye="#5a4430", hair="#4a3220", hair_style="short", beard="full", brow=1.3,
+        skin="#d6a482", eye="#5a4430", hair="#4a3220", hair_style="short", hair_asset="short02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.3,
         cloth="#e6dfcc", trim="#b0281e", bg="#7a5a44", collar=True, belt="#8a2a1e",
     ),
     dict(  # 22: a young woman, light brown braids, a linen dress, red embroidery
-        skin="#eabe9c", eye="#5a7aa0", hair="#9a7448", hair_style="braids", beard=None, brow=0.75,
+        skin="#eabe9c", eye="#5a7aa0", hair="#9a7448", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.75,
         cloth="#e6dfcc", trim="#b0281e", bg="#8a9a7a", collar=True, belt="#b0281e",
     ),
     dict(  # 23: a grown woman, dark brown hair under a red headscarf, a linen dress, red embroidery
