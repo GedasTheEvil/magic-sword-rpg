@@ -247,7 +247,7 @@ character knows without a level or rank: tongues, letters (reading), rune lore, 
 from birth: [Alchemy](#alchemy)). Each character's own,
 MM3-5's way (the user, 2026-12-17; plan [knowledge-per-person](plan/solved/knowledge-per-person.feature.md)): the party can use
 it while a conscious member knows it (conscious: not unconscious, dead, stoned or paralysed); reading is the reader's
-own (plan [letters-runes](plan/letters-runes.feature.md)): a book or letter in letters needs letters and its
+own (plan [letters-runes](plan/solved/letters-runes.feature.md)): a book or letter in letters needs letters and its
 tongue (Latin for the church's books and every spell book, Germanic for the Order's letters), a rune staff, painted
 cloth or rune stone rune lore; the right-click shows the text only to one who reads it ("Eglė cannot read this: it
 needs Letters and Latin"), a rune item's signs to anyone, and a spell is learned only from a book or stone its learner
@@ -267,7 +267,7 @@ of the merchant skill's haggle, a grandmaster's too), the shop's heading says wh
 Brother Anselm, a Germanic missionary in a lone house on the river road north of Laumkiemis (Olden, Baltic and
 Germanic; teaches Baltic and Germanic, and letters and Latin: plan letters-runes): a party without a Balt learns Baltic
 there, nothing forces it. Rune lore: Audrius, the wind reader of Laumkiemis's Guild of Air (a seer; guild or not). Letters gate books and spell books (sold only in Christian towns and in Kernavė, which serves both faiths: the user, 2026-12-20), rune lore the
-Baltic signs and rune stones (plan [letters-runes](plan/letters-runes.feature.md)), cartography the map screen (M: the area the party is in, only what it has seen; plans
+Baltic signs and rune stones (plan [letters-runes](plan/solved/letters-runes.feature.md)), cartography the map screen (M: the area the party is in, only what it has seen; plans
 [cartography](plan/solved/cartography.feature.md), [map-screen](plan/solved/map-screen.feature.md); without it "No one can read a map", the minimap and compass stay for
 everyone). The world map comes later and is not limited to a single area (the user, 2026-12-18; plan
 [world-map](plan/world-map.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters).

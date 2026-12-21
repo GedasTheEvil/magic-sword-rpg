@@ -15,7 +15,7 @@ dungeon's town sells the scrolls, so a party without the school still gets throu
 * Use: dropped on a character's portrait, or a right-click in the grid then "Read" (agent's choice, the inventory's
   way): that character casts the spell as if known at the scroll's level and rank, no mana, no skill needed; an aimed
   spell aims as a cast one does; the recovery as a cast. The scroll is gone.
-* Who can read it: a scroll needs letters (knowledge, plan [letters-runes](letters-runes.feature.md)) once
+* Who can read it: a scroll needs letters (knowledge, plan [letters-runes](solved/letters-runes.feature.md)) once
   that plan is in; before, anyone. The Baltic form (the user, 2026-12-20): a rune stick, sold by the Baltic shops,
   read with rune lore, broken on use. It works as a scroll, only its look differs: a scroll 2 x 1 cells in the grid
   (2 wide, 1 tall, rolled), a stick 1 x 2 (1 wide, 2 tall, carved signs, [Runes](../game-lore.md#runes)). Rows

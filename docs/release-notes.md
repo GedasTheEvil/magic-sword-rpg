@@ -278,3 +278,9 @@ Features:
 Bugs:
 
 * `enchant-weapon-damage`: Weapon enchantments of Fire and of Frost add no damage on a hit
+
+## 0.38.0 (2026-12-21)
+
+Features:
+
+* `letters-runes`: Reading: letters for Christian books and spell books, rune lore for Baltic signs
