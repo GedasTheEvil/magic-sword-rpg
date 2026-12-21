@@ -139,6 +139,7 @@ TEST_CASE("quest: given once, waiting until the goal is met; the bring goal's it
 	CHECK(questStep(party, q) == QuestStep::Ready);
 
 	party.members[3].conditions.set(static_cast<size_t>(Condition::Dead));
+	party.members[1].skills[static_cast<size_t>(Skill::Learning)] = {1, Rank::Normal}; // plan passive-skills: +10 %
 	said = talk(party, "herb_woman", 2);
 	CHECK(said.said == q.done);
 	CHECK(said.message.starts_with("Quest done: "));
@@ -149,6 +150,7 @@ TEST_CASE("quest: given once, waiting until the goal is met; the bring goal's it
 	CHECK(party.members[2].inventory.items().back().item.id == q.item); // the selected one's
 	CHECK(party.gold == q.gold);
 	CHECK(party.members[0].experience == q.experience);
+	CHECK(party.members[1].experience == q.experience + q.experience / 10); // Learning on a reward
 	CHECK(party.members[3].experience == 0); // the dead get none
 	for (int m = 0; m < PARTY_SIZE; m++)
 		CHECK(has(partyTables(), party, m, q.award)); // the dead too: they were there

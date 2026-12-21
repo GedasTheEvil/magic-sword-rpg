@@ -59,9 +59,10 @@ struct Attack {
 	bool possible = false; // false: no bow (the page shows N/A)
 	int weapon = 0, accuracy = 0, skill = 0; // the weapon's attack bonus, the current accuracy's bonus, its skill level
 	int spells = 0; // Bless's (plan magic-normal-spells)
+	int armsmaster = 0, armsDamage = 0; // Armsmaster's attack and damage bonus (plan passive-skills)
 	int might = 0; // melee only: the current might's bonus on the damage
 	int damageMin = 0, damageMax = 0; // at least 1
-	[[nodiscard]] int bonus() const { return weapon + accuracy + skill + spells; }
+	[[nodiscard]] int bonus() const { return weapon + accuracy + skill + spells + armsmaster; }
 };
 // Melee: the main-hand weapon's (and an off-hand weapon's dice too); the fist (1 to 3) without one.
 [[nodiscard]] Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const Character& c);

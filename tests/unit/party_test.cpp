@@ -307,7 +307,7 @@ TEST_CASE("creation makes a level 1 character with the four skills and full heal
 	CHECK(c.skill(Skill::Shield).level == 1);
 	CHECK(c.skill(Skill::Bodybuilding).rank == Rank::Normal);
 	CHECK(c.skill(Skill::Axe).level == 0);
-	CHECK(c.healthMax == 30 + (4 + 4)); // endurance 22: +4
+	CHECK(c.healthMax == 30 + (4 + 4) + 4); // endurance 22: +4; Bodybuilding 1: + the gain 4 (plan passive-skills)
 	CHECK(c.health == c.healthMax);
 	CHECK(c.manaMax == 0);
 }

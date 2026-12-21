@@ -245,6 +245,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | unidentified item | Unknown sword | an item found with an enchantment, or whose row's `identify` is above 0 (potions): named "Unknown" and its type, its magic off until identified (plan unidentified-items) | `Item::identified`, `unknownName`, `activeEnchantment` |
 | identify difficulty | | the Identify item power an item needs: the larger of its row's `identify` and its enchantment's lowest treasure level | `identifyDifficulty` |
 | identify power | | the Identify item skill's level times its rank's factor (normal 1, expert 2, master 3); grandmaster: anything | `identifyPower`, `canIdentify` |
+| skill power | | a skill's level times its rank's factor (normal 1, expert 2, master 3, grandmaster 5), 0 when not known: Bodybuilding and Meditation scale by it times the class's gain, Learning adds 9 + it percent to experience (plan passive-skills) | `skillPower`, `bodybuildingBonus`, `meditationBonus`, `learningPercent`, `giveExperience` |
+| Armsmaster | | the misc skill for any weapon, not the fist: normal attack + level, expert also a shorter recovery (level speed points), master also damage + level, grandmaster doubled attack and damage (plan passive-skills) | `armsmasterAttack`, `armsmasterDamage`, `armsmasterSpeed`, `Attack::armsmaster`, `Attack::armsDamage` |
 | dice | | `3d4`, `2d6+1` or a plain number, in the tables' damage and amount cells | `Dice`, `parseDice` |
 | unidentified item | Unknown sword | an item not yet identified: "Unknown" and its type (plan unidentified-items) | |
 | proving grounds | | a Sorcerer's promotion dungeon, its puzzles need one school's spells and its monsters are weak to it (plans sorcerer-proofs, fire-proving-grounds) | |

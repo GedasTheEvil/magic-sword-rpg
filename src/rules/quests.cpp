@@ -254,7 +254,7 @@ QuestTalk talkQuest(
 	for (int m = 0; m < PARTY_SIZE; m++) {
 		Character& c = party.members[static_cast<size_t>(m)];
 		if (!dead(partyTables, c))
-			c.experience += quest.experience;
+			giveExperience(c, quest.experience);
 		grant(partyTables, party, m, quest.award);
 	}
 	return {quest.done, rewardText(tables, quest)};

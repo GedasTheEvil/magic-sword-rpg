@@ -41,12 +41,53 @@ int maxMana(const PartyTables& tables, const ClassRow& row, int level, int intel
 	return row.mana + level * std::max(1, row.manaGain + bonus);
 }
 
+int bodybuildingBonus(const ClassRow& row, const Character& c) {
+	return skillPower(c.skill(Skill::Bodybuilding)) * row.healthGain;
+}
+
+int meditationBonus(const ClassRow& row, const Character& c) {
+	return row.casting == Casting::None ? 0 : skillPower(c.skill(Skill::Meditation)) * row.manaGain;
+}
+
+int learningPercent(const Character& c) {
+	const int power = skillPower(c.skill(Skill::Learning));
+	return power > 0 ? 9 + power : 0;
+}
+
+int learnedExperience(const Character& c, int xp) { return xp + xp * learningPercent(c) / 100; }
+
+int giveExperience(Character& c, int xp) {
+	const int got = learnedExperience(c, xp);
+	c.experience += got;
+	return got;
+}
+
+int armsmasterAttack(const Character& c, bool armed) {
+	const SkillLevel k = c.skill(Skill::Armsmaster);
+	if (!armed || k.level < 1)
+		return 0;
+	return k.rank == Rank::Grandmaster ? 2 * k.level : k.level;
+}
+
+int armsmasterDamage(const Character& c, bool armed) {
+	const SkillLevel k = c.skill(Skill::Armsmaster);
+	if (!armed || k.level < 1 || k.rank < Rank::Master)
+		return 0;
+	return k.rank == Rank::Grandmaster ? 2 * k.level : k.level;
+}
+
+int armsmasterSpeed(const Character& c, bool armed) {
+	const SkillLevel k = c.skill(Skill::Armsmaster);
+	return armed && k.level >= 1 && k.rank >= Rank::Expert ? k.level : 0;
+}
+
 void updateMaxima(const PartyTables& tables, Character& c) {
 	const ClassRow* row = tables.classRow(c.classId);
 	if (row == nullptr)
 		return;
-	c.healthMax = maxHealth(tables, *row, c.level, c.attribute(Attribute::Endurance));
-	c.manaMax = maxMana(tables, *row, c.level, c.attribute(Attribute::Intellect), c.attribute(Attribute::Personality));
+	c.healthMax = maxHealth(tables, *row, c.level, c.attribute(Attribute::Endurance)) + bodybuildingBonus(*row, c);
+	c.manaMax = maxMana(tables, *row, c.level, c.attribute(Attribute::Intellect), c.attribute(Attribute::Personality)) +
+				meditationBonus(*row, c);
 }
 
 Condition worstCondition(const PartyTables& tables, const std::bitset<CONDITIONS>& conditions) {

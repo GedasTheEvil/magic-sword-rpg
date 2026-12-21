@@ -252,8 +252,9 @@ A skill's effect comes with the plan that uses it; the table lists them all.
 Misc skill rules (the user, 2026-12-20), MM7's with its rank factor (normal 1, expert 2, master 3, grandmaster 5;
 power = level x factor): Bodybuilding + power x the class's health gain, Meditation + power x its mana gain (maxima
 only); Learning + (9 + power) % experience; Armsmaster, any weapon: normal attack + level, expert also shorter
-recovery, master also damage + level, grandmaster attack and damage + 2 x level (plan
-[passive-skills](plan/passive-skills.feature.draft.sonet.md)). Repair: some monsters' hits (and later spells) break
+recovery (the level in speed points off it), master also damage + level, grandmaster attack and damage + 2 x level;
+the fist gets none; the maxima follow the skill at once, current health and mana stay; the Stats page shows all of it (plan
+[passive-skills](plan/passive-skills.feature.md)). Repair: some monsters' hits (and later spells) break
 a worn item, which then gives nothing until mended; mended as Identify item identifies, or by a smith for a fee
 (plan [repair-skill](plan/repair-skill.feature.draft.opus.md)).
 

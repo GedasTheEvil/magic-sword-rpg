@@ -64,7 +64,7 @@ int blowAttack(const Tables& tables, const PartyTables& partyTables, const Chara
 int rollBlowDamage(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow, Rng& rng) {
 	if (blow == Blow::Shot) {
 		const ItemRow* bow = worn(tables, c, Slot::Ranged, ItemKind::Ranged);
-		return bow == nullptr ? 0 : std::max(1, rollDice(bow->damage, rng));
+		return bow == nullptr ? 0 : std::max(1, rollDice(bow->damage, rng) + armsmasterDamage(c, true));
 	}
 	if (blow != Blow::Melee)
 		return 0;
@@ -73,7 +73,8 @@ int rollBlowDamage(const Tables& tables, const PartyTables& partyTables, const C
 	int damage = rollDice(main != nullptr ? main->damage : FIST, rng);
 	if (off != nullptr)
 		damage += rollDice(off->damage, rng);
-	return std::max(1, damage + meleeAttack(tables, partyTables, c).might);
+	const Attack a = meleeAttack(tables, partyTables, c);
+	return std::max(1, damage + a.might + a.armsDamage);
 }
 
 std::vector<DamagePart> rollEnchantmentDamage(const Tables& tables, const Character& c, Blow blow, Rng& rng) {
@@ -98,12 +99,18 @@ std::vector<DamagePart> rollEnchantmentDamage(const Tables& tables, const Charac
 
 float recoverySeconds(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow) {
 	float base = CombatTuning::UNARMED_RECOVERY;
+	bool armed = false;
 	if (blow == Blow::Shot) {
-		if (const ItemRow* bow = worn(tables, c, Slot::Ranged, ItemKind::Ranged))
+		if (const ItemRow* bow = worn(tables, c, Slot::Ranged, ItemKind::Ranged)) {
 			base = bow->recovery;
-	} else if (const ItemRow* main = worn(tables, c, Slot::MainHand, ItemKind::Melee))
+			armed = true;
+		}
+	} else if (const ItemRow* main = worn(tables, c, Slot::MainHand, ItemKind::Melee)) {
 		base = main->recovery;
-	const int speed = attributeBonus(partyTables, currentAttribute(tables, c, Attribute::Speed));
+		armed = true;
+	}
+	const int speed = attributeBonus(partyTables, currentAttribute(tables, c, Attribute::Speed)) +
+					  armsmasterSpeed(c, armed);
 	const float share = std::max(
 		CombatTuning::MIN_RECOVERY,
 		1.f - CombatTuning::SPEED_POINT * static_cast<float>(speed)
@@ -143,8 +150,7 @@ std::array<int, PARTY_SIZE> shareExperience(const PartyTables& tables, Party& pa
 	const int share = xp / static_cast<int>(able);
 	for (size_t i = 0; i < party.members.size(); i++)
 		if (ableToFight(tables, party.members[i])) {
-			party.members[i].experience += share;
-			shares[i] = share;
+			shares[i] = giveExperience(party.members[i], share); // plan passive-skills: Learning, after the split
 		}
 	return shares;
 }

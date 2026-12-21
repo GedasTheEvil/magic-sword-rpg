@@ -1,0 +1,11 @@
+# Plan passive-skills: Darius (fighter) Bodybuilding and Armsmaster at expert, Egle (sorcerer) Meditation and Learning.
+# C then the Stats page: health, mana, attack; the Skills page: raise Bodybuilding, the maximum goes up.
+map pagirys
+at 230 257.8
+face 0
+skill 1 bodybuilding expert 5
+skill 1 armsmaster expert 5
+skill 4 meditation expert 5
+skill 4 learning expert 5
+points 1 20
+wear 1 sword

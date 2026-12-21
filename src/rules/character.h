@@ -118,6 +118,26 @@ bool setCondition(Character& c, Condition condition, double now);
 [[nodiscard]] int maxHealth(const PartyTables& tables, const ClassRow& row, int level, int endurance);
 // As health with the casting attribute's bonus (the mean of both for Both); 0 for a class that does not cast.
 [[nodiscard]] int maxMana(const PartyTables& tables, const ClassRow& row, int level, int intellect, int personality);
+// --- The passive misc skills (plan passive-skills; MM7's rules, a skill's power: skillPower) ---
+
+// Bodybuilding: its power times the class's health_gain, added to the maximum health; 0 when not known.
+[[nodiscard]] int bodybuildingBonus(const ClassRow& row, const Character& c);
+// Meditation: its power times the class's mana_gain, added to the maximum mana; 0 when not known or the class casts
+// none.
+[[nodiscard]] int meditationBonus(const ClassRow& row, const Character& c);
+// Learning: the percent added to the experience the character gets, 9 + power; 0 when not known.
+[[nodiscard]] int learningPercent(const Character& c);
+// `xp` with the Learning bonus, rounded down.
+[[nodiscard]] int learnedExperience(const Character& c, int xp);
+// Gives the character `xp` (its Learning bonus on top, after any split); returns what it got.
+int giveExperience(Character& c, int xp);
+// Armsmaster (a weapon in hand: `armed`; unarmed gets nothing): the attack bonus (normal and up: level), the damage
+// bonus (master: level, grandmaster: twice that, and the attack twice), the extra speed points off the recovery (expert
+// and up: level).
+[[nodiscard]] int armsmasterAttack(const Character& c, bool armed);
+[[nodiscard]] int armsmasterDamage(const Character& c, bool armed);
+[[nodiscard]] int armsmasterSpeed(const Character& c, bool armed);
+
 // Sets healthMax and manaMax from the character's class, level and base attributes (no gear: a new character;
 // with the gear: updateMaxima in character_stats.h).
 void updateMaxima(const PartyTables& tables, Character& c);

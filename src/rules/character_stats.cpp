@@ -85,13 +85,14 @@ void updateMaxima(const Tables& tables, const PartyTables& partyTables, Characte
 	if (row == nullptr)
 		return;
 	const auto current = [&](Attribute a) { return currentAttribute(tables, c, a); };
-	c.healthMax = maxHealth(partyTables, *row, c.level, current(Attribute::Endurance)) +
+	c.healthMax = maxHealth(partyTables, *row, c.level, current(Attribute::Endurance)) + bodybuildingBonus(*row, c) +
 				  gearBonus(tables, c, Effect::HitPoints) + buffAmount(c, SpellEffect::MaxHealth);
 	c.manaMax =
 		row->casting == Casting::None
 			? 0
 			: maxMana(partyTables, *row, c.level, current(Attribute::Intellect), current(Attribute::Personality)) +
-				  gearBonus(tables, c, Effect::SpellPoints) + buffAmount(c, SpellEffect::MaxMana);
+				  meditationBonus(*row, c) + gearBonus(tables, c, Effect::SpellPoints) +
+				  buffAmount(c, SpellEffect::MaxMana);
 	c.health = std::min(c.health, c.healthMax);
 	c.mana = std::min(c.mana, c.manaMax);
 }
@@ -138,12 +139,15 @@ Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const C
 		lo += 1; // the fist
 		hi += 3;
 	}
+	const bool armed = main != nullptr && main->kind == ItemKind::Melee;
+	a.armsmaster = armsmasterAttack(c, armed);
+	a.armsDamage = armsmasterDamage(c, armed); // plan passive-skills
 	if (off != nullptr) {
 		lo += off->damage.min();
 		hi += off->damage.max();
 	}
-	a.damageMin = std::max(1, lo + a.might);
-	a.damageMax = std::max(1, hi + a.might);
+	a.damageMin = std::max(1, lo + a.might + a.armsDamage);
+	a.damageMax = std::max(1, hi + a.might + a.armsDamage);
 	return a;
 }
 
@@ -158,8 +162,10 @@ Attack rangedAttack(const Tables& tables, const PartyTables& partyTables, const 
 	a.spells = buffAmount(c, SpellEffect::Bless);
 	if (bow->skill != Skill::None)
 		a.skill = c.skill(bow->skill).level;
-	a.damageMin = std::max(1, bow->damage.min());
-	a.damageMax = std::max(1, bow->damage.max());
+	a.armsmaster = armsmasterAttack(c, true); // plan passive-skills
+	a.armsDamage = armsmasterDamage(c, true);
+	a.damageMin = std::max(1, bow->damage.min() + a.armsDamage);
+	a.damageMax = std::max(1, bow->damage.max() + a.armsDamage);
 	return a;
 }
 
@@ -328,26 +334,32 @@ std::string statInfo(const Tables& tables, const PartyTables& partyTables, const
 		if (!a.possible)
 			return "Shoot: no bow or sling worn";
 		return std::format(
-			"{} {}: the chance to hit\n{} from the weapon\n{} from accuracy\n{} from the skill{}",
+			"{} {}: the chance to hit\n{} from the weapon\n{} from accuracy\n{} from the skill{}{}",
 			line.label,
 			line.value,
 			signedText(a.weapon),
 			signedText(a.accuracy),
 			signedText(a.skill),
+			a.armsmaster != 0 ? "\n" + signedText(a.armsmaster) + " from Armsmaster" : "",
 			a.spells != 0 ? "\n" + signedText(a.spells) + " from Bless" : ""
 		);
 	}
 	case StatRow::Damage: {
 		const Attack a = meleeAttack(tables, partyTables, c);
 		return std::format(
-			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might",
+			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might, {} from Armsmaster",
 			line.value,
-			signedText(a.might)
+			signedText(a.might),
+			signedText(a.armsDamage)
 		);
 	}
 	case StatRow::ShootDamage:
 		return rangedAttack(tables, partyTables, c).possible
-				   ? std::format("Damage {}: a shot's, the weapon's dice (no might)", line.value)
+				   ? std::format(
+						 "Damage {}: a shot's, the weapon's dice (no might), {} from Armsmaster",
+						 line.value,
+						 signedText(rangedAttack(tables, partyTables, c).armsDamage)
+					 )
 				   : "Damage: no bow or sling worn";
 	default:
 		return {};
