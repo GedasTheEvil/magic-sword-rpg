@@ -1,6 +1,6 @@
 # Alchemy: the grandmaster's rare mixes and the memory of failures
 
-Status: draft 2026-12-20, size M, needs [alchemy-base](alchemy-base.feature.md) first.
+Status: draft 2026-12-20, size M, needs [alchemy-base](solved/alchemy-base.feature.md) first.
 
 ## Idea
 

@@ -1,6 +1,6 @@
 # Alchemy: the empty bottle, five basic colours, potion power, explosions
 
-Status: implemented 2026-12-20, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-20, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
@@ -12,12 +12,12 @@ basic colours, each from a reagent in an empty bottle, by anyone, no skill; none
   elements, fire, cold, ..., come later as new reagents and essences);
 * **white** and **dark**, the polarity: an essence mixed with white turns to what protects or cures, with dark to
   what harms or arms. Yellow + white: a cure for poison; yellow + dark: a poison to put on weapons
-  (plan [weapon-oils](weapon-oils.feature.draft.opus.md)). Light and dark match the paths (design.md Party).
+  (plan [weapon-oils](../weapon-oils.feature.draft.opus.md)). Light and dark match the paths (design.md Party).
 
 A table of four columns says every mix: input 1, input 2, result, the alchemy rank it needs. Mixing a reagent with
 an empty bottle needs no skill; mixing two potions needs Alchemy, so a normal alchemist already brews potions with
-effects. Higher ranks and more mixes: plans [alchemy-elements](alchemy-elements.feature.draft.opus.md),
-[alchemy-grey](alchemy-grey.feature.draft.opus.md), [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md).
+effects. Higher ranks and more mixes: plans [alchemy-elements](../alchemy-elements.feature.draft.opus.md),
+[alchemy-grey](../alchemy-grey.feature.draft.opus.md), [alchemy-grandmaster](../alchemy-grandmaster.feature.draft.opus.md).
 
 ## Plan
 
@@ -47,7 +47,7 @@ effects. Higher ranks and more mixes: plans [alchemy-elements](alchemy-elements.
   Drunk alone: nothing but a message ("It tastes of nothing" / "It burns your throat";
   the implementer's words).
 * **Potion power** (the user): the brewer's Alchemy level times its rank's factor, normal 1, expert 2, master 3,
-  grandmaster 5 (the same factor as plan [passive-skills](passive-skills.feature.draft.sonet.md); share the
+  grandmaster 5 (the same factor as plan [passive-skills](../passive-skills.feature.draft.sonet.md); share the
   function); 0 with no Alchemy. A potion carries its power (`Item`); a bought or found one has a fixed power (a
   potions.tsv column, default 0). The item info box shows "Power N".
 * **Failure: MM's explosion**. Two inputs whose pair is not in the table, a brewer below the row's rank, or two

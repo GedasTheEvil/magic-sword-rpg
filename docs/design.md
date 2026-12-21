@@ -96,7 +96,7 @@ quests also monster-combat).
 
 Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, not only quest items: alchemy turns them
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
-reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/alchemy-base.feature.md),
+reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/solved/alchemy-base.feature.md),
 [alchemy-elements](plan/alchemy-elements.feature.draft.opus.md), [alchemy-grey](plan/alchemy-grey.feature.draft.opus.md),
 [alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](plan/weapon-oils.feature.draft.opus.md)):
 five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (the Essence of
