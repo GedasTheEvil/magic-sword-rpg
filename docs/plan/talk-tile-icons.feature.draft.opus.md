@@ -1,6 +1,6 @@
 # Talk tile icons: quest and coin, paid tiles with price and state
 
-Status: draft 2026-12-20, size M, needs [talk-tiles-fit](talk-tiles-fit.feature.md) first.
+Status: draft 2026-12-20, size M, needs [talk-tiles-fit](solved/talk-tiles-fit.feature.md) first.
 
 ## Idea
 

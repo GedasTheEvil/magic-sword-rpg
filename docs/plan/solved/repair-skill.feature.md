@@ -1,6 +1,6 @@
 # Broken items and the Repair skill
 
-Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs nothing first.
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs nothing first.
 
 ## Idea
 
@@ -14,7 +14,7 @@ smiths mend for a fee.
   chance to break one worn weapon or armour piece of theirs (picked at random among the unbroken ones; rings and
   amulets too, MM's way). Rats and the first beasts 0; give it to one later monster for the play-test. The message
   line: "Darius's Spear breaks!". Monster spells that break gear (acid, rust): a spell row's `break` chance, the same
-  rule, comes with plan [monster-spells](monster-spells.feature.draft.opus.md).
+  rule, comes with plan [monster-spells](../monster-spells.feature.draft.opus.md).
 * **Broken** (`Item`: a `broken` flag, src/rules/item.h): stays worn, drawn red in the grid and on the doll, gives no
   armour, damage or enchantment (a broken weapon fights as a fist); the item info box says "Broken". Sells as MM's
   broken items do (a fraction of the price; the implementer's number, in shops.tsv or a constant).
@@ -27,7 +27,7 @@ smiths mend for a fee.
   gear), for a share of the item's value (about 1/5, a shops.tsv number); the Merchant haggle cuts the fee as it does
   prices. A shop tile "Repair" on the building screen, as Identify's (if shops identify by then) or its own.
 * **Save**: `broken` is new saved data: a new tag, default unbroken for old saves; the format version's fixture in
-  `tests/saves/` ([development.md](../development.md#save-games)).
+  `tests/saves/` ([development.md](../../development.md#save-games)).
 * design.md: Items (broken), Party (Repair), Shops (repair; drop "Not yet: repair"). Unit tests: break roll (chance
   0 never, 100 always, only unbroken worn items), a broken item's numbers, repair power per rank and grandmaster,
   the shop fee with haggle, the save round trip and an old save loading unbroken.

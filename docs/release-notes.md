@@ -317,3 +317,12 @@ Features:
 Features:
 
 * `mpfb-brows-walkers`: MPFB brows and lashes on the portraits, card hair on the walkers
+
+## 0.44.0 (2026-12-21)
+
+Features:
+
+* `identify-monster`: Identify Monster skill: the monster info screen shows what the party knows
+* `passive-skills`: Passive misc skills: Bodybuilding, Meditation, Learning, Armsmaster
+* `repair-skill`: Broken items and the Repair skill
+* `talk-tiles-fit`: Talk tiles that fit: wide tiles and paging

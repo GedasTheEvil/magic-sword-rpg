@@ -260,9 +260,9 @@ power = level x factor): Bodybuilding + power x the class's health gain, Meditat
 only); Learning + (9 + power) % experience; Armsmaster, any weapon: normal attack + level, expert also shorter
 recovery (the level in speed points off it), master also damage + level, grandmaster attack and damage + 2 x level;
 the fist gets none; the maxima follow the skill at once, current health and mana stay; the Stats page shows all of it (plan
-[passive-skills](plan/passive-skills.feature.md)). Repair: some monsters' hits (and later spells) break
+[passive-skills](plan/solved/passive-skills.feature.md)). Repair: some monsters' hits (and later spells) break
 a worn item, which then gives nothing until mended; mended as Identify item identifies, or by a smith for a fee
-(plan [repair-skill](plan/repair-skill.feature.md); [Items](#items), Broken items).
+(plan [repair-skill](plan/solved/repair-skill.feature.md); [Items](#items), Broken items).
 
 **Knowledge** (the user, 2026-12-14; plan [knowledge](plan/solved/knowledge.feature.md); new to MM): what a
 character knows without a level or rank: tongues, letters (reading), rune lore, cartography, foraging (a herbalist's
@@ -389,7 +389,7 @@ villager shows its info box over the view until let go (the game runs on; elsewh
 a decor shows its name, plan [classic-mouse-mode](plan/solved/classic-mouse-mode.feature.md)): its name, its health bar, its model live in a dark square turning slowly, its effects (Dead,
 Afraid), its numbers (hit points now / max, armour class, attack, damage, spell) and its resistances. Health and states need See Life ([Magic](#magic)); the rest
 tells what the **active character's Identify monster rank** knows (plan
-[identify-monster](plan/identify-monster.feature.md), MM's; the user, 2026-12-21: the selected one's rank,
+[identify-monster](plan/solved/identify-monster.feature.md), MM's; the user, 2026-12-21: the selected one's rank,
 not the party's best), the rest "?": none the name and the health bar only; normal the hit points and the armour
 class; expert the attack, the damage and the spell; master the resistances; grandmaster the effects too (See Life from
 expert shows them as well; Dead always shows). Ranks by class (tier 1 / tier 2 / Light / Dark): Hunter expert / master
@@ -762,7 +762,7 @@ yet).
 **Enchantments**, MM's random bonuses on a base item ("Long sword of Fire"): one table; each applies to weapons, worn
 items (armour and jewellery: the protections) or any.
 
-**Broken items** (plan [repair-skill](plan/repair-skill.feature.md), MM's). A monster's `break` column
+**Broken items** (plan [repair-skill](plan/solved/repair-skill.feature.md), MM's). A monster's `break` column
 (monsters.tsv, a percent; the ooze 10, rats and beasts none) is the chance that a hit of it that lands breaks one of
 the victim's worn items, picked at random among the unbroken ones (weapons, armour, rings, amulets): "Ooze bites
 Darius for 4; Darius's Sword breaks!". A broken item (`Item::broken`, saved) stays worn but gives nothing: no armour,
@@ -914,7 +914,7 @@ Tautvydas (weapons and armour; buys and identifies melee, ranged and armour for 
 potions, antidotes and three herbs; buys and identifies potions and reagents for 10), the tavern keeper Rimgailė (food,
 2 gold a meal). Without a shared tongue with the keeper the prices are 30 % worse ([Party](#party), Knowledge; plan
 [languages](plan/solved/languages.feature.md)). Both mend broken items for 20 % of their value (a
-Repair tile; plan [repair-skill](plan/repair-skill.feature.md)): the smith weapons and armour, the herb
+Repair tile; plan [repair-skill](plan/solved/repair-skill.feature.md)): the smith weapons and armour, the herb
 woman rings and amulets. Not yet: a bed at the tavern, restocking.
 
 ## Time

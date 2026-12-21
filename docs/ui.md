@@ -99,7 +99,7 @@ on a monster: the name on a field label, the health bar (`healthColour`), the mo
 own viewport, perspective and light, the model viewer's), the effects, numbers and resistances on fields.
 
 Talk tiles (the building screen, the walker's talk box; plan
-[talk-tiles-fit](plan/talk-tiles-fit.feature.md), `ui::talkPages` in `src/core/dialog_layout.h`): four
+[talk-tiles-fit](plan/solved/talk-tiles-fit.feature.md), `ui::talkPages` in `src/core/dialog_layout.h`): four
 slots to a row, a title (and its icon's well) wider than a slot takes two; at most two rows, the text field above
 keeps its place. More tiles go on pages: Leave in the last slot, a "More (page/pages)" tile before it; a click on it
 or the wheel over the tiles turns the page, the last back to the first.

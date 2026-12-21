@@ -1,8 +1,0 @@
-# identify-monster: a monster in view; character 2 has Identify monster at expert, 3 at grandmaster, 1 none. Select one
-# (1 to 3), hold the right button on the monster.
-map test-region
-at 95 228
-face 270
-look -12
-skill 2 identify_monster expert 4
-skill 3 identify_monster grandmaster 10

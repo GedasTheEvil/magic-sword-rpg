@@ -1,10 +1,10 @@
 # Talk tiles that fit: wide tiles and paging
 
-Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs nothing first.
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs nothing first.
 
 ## Idea
 
-Grilled with the user (2026-12-20), split from [talk-tile-icons](talk-tile-icons.feature.draft.opus.md). A talk's
+Grilled with the user (2026-12-20), split from [talk-tile-icons](../talk-tile-icons.feature.draft.opus.md). A talk's
 tiles (building screen `ui::buildingLayout`, walker talk box `ui::talkBoxLayout`, `src/core/dialog_layout.cpp`) are
 22 x 7 slots, four a row, text centred. Longer titles that talk-tile-icons brings ("Train to level 3 for 100", "1855
 XP needed for level 4", "Join the Guild of Fire for 50", each with an icon) do not fit one slot, and a person with many
@@ -27,7 +27,7 @@ topics, quests and Learn tiles overflows the rows.
 * Shop page tiles (`shopLayout`, two a row) unchanged.
 * Scenario: a person with many tiles (a test talk file, or `give`/`quest` setup on an existing one) paged with
   `click` on More and the wheel, `shot` each page; a field for the shown tiles if `expect` lacks one
-  ([testing.md](../testing.md#scenario-tests)).
+  ([testing.md](../../testing.md#scenario-tests)).
 * docs/ui.md (talk tiles: wide, paging), design.md's dialog paragraph, glossary row "talk option" (More tile).
 
 ## Play-test
