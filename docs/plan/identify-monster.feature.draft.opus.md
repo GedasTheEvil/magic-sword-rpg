@@ -14,6 +14,10 @@ monster info screen shows every value; with it, a value the party does not know 
 * What it shows by rank (MM's): none: the name and the health bar; normal: hit points, armour; expert: attack,
   damage, spells; master: resistances; grandmaster: effects too. Or a power check as Identify item's (the monster's
   level against skill level x rank): the implementer's choice, write it into design.md.
+* **Decided** (the user, 2026-12-21): by rank (MM's table above), of the **active (selected) character**, not the
+  party's best. Classes (tier 1 / tier 2 / Light / Dark): Hunter expert / master / grandmaster / grandmaster;
+  Herbalist expert / master / master / grandmaster; Sorcerer expert / master / master / master; Fighter normal /
+  expert / expert / expert; Missionary normal / expert / expert / expert.
 * The info screen (plan monster-info) draws "?" for each value not known; the rule a pure function (a unit test per
   rank).
 * Open: does a failed look train anything, a sound or a portrait reaction as MM's (a character grins when it learns
