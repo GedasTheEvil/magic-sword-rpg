@@ -40,6 +40,14 @@ Never draw a right-angle hooked cross, nor any sign that could pass for one, in 
   | Winds | `winds_cross`, `winds_diamond`, `winds_star`, `winds_flower`, `winds_rosette` | a cross with forked ends; four filled diamonds; a rayed cross with a centre; an eight-petal flower; a rosette with a ring |
 
   That is 48 rows (the sheet's 49 less the two ugniavijas, plus the correction), 70 signs in all: a 512 x 576 atlas.
+* Storage, the implementer's choice (the user, 2026-12-21: one PNG per sign is fine too, easier to extend). Either
+  grow the atlas as above, or switch every sign (old and new) to its own file `media/textures/runes/signs/<id>.png`
+  (64 x 64, white strokes on nothing; a new sign is then one file and one table row, no cell order to keep). The
+  per-file way needs code: `ItemIcons::signs` (`game/item_icons.cpp`) and `ui::InfoSigns` read cells of one atlas
+  today, and the loader's atlas size check (`tables.cpp`) becomes a check that each row has its file (and each file
+  its row). It also needs `RUNE_SIGNS_PICTURE`, the table's header comment, the glossary `rune sign` row,
+  where-is-x.md and the tool's docstring updated, and `tools/media_check.py` to accept the folder. Prefer per-file
+  unless it grows this plan past size M.
 * Drawings in `tools/textures/runes.py` `SIGNS`, same style as the old ones: white strokes on nothing, 64 x 64 cell,
   the same stroke width. After the sheet, not traced from it: the sheet's look is the reference, the strokes are ours.
   Curves (rings, spirals, crescents) as polylines of enough points to read round at 64 pixels; filled parts (the
