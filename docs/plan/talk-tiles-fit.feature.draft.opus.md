@@ -1,6 +1,6 @@
 # Talk tiles that fit: wide tiles and paging
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: draft 2026-12-20, size M, prio high, needs nothing first.
 
 ## Idea
 

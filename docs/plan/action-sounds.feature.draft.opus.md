@@ -1,6 +1,6 @@
 # In-game action sounds: drinking, learning a spell, mixing a potion and more
 
-Status: draft 2026-12-21, size M, needs nothing first.
+Status: draft 2026-12-21, size M, prio low, needs nothing first.
 
 ## Idea
 

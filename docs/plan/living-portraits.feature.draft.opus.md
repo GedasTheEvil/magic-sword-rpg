@@ -1,6 +1,6 @@
 # Living portraits: blinks, glances and yawns at random
 
-Status: draft 2026-12-21, size L, needs nothing first.
+Status: draft 2026-12-21, size L, prio low, needs nothing first.
 
 ## Idea
 

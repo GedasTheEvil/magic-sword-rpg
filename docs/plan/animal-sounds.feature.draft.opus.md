@@ -1,6 +1,6 @@
 # Idle animal sounds: cows, goats, dogs, hens, crows, sparrows
 
-Status: draft 2026-12-19, size M, needs [soundscape](solved/soundscape.tooling.md) first.
+Status: draft 2026-12-19, size M, prio low, needs [soundscape](solved/soundscape.tooling.md) first.
 
 ## Idea
 

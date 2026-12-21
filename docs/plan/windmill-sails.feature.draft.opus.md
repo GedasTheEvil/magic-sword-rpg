@@ -1,6 +1,6 @@
 # Windmill sails turn
 
-Status: draft 2026-12-18, size S, needs nothing first.
+Status: draft 2026-12-18, size S, prio low, needs nothing first.
 
 ## Idea
 

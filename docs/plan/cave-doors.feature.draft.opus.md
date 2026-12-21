@@ -1,6 +1,6 @@
 # Cave entrance and exit models: a wooden door in the rock
 
-Status: draft 2026-12-15, size M, needs nothing first.
+Status: draft 2026-12-15, size M, prio low, needs nothing first.
 
 ## Idea
 

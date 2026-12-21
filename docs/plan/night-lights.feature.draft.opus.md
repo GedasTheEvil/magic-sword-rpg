@@ -1,6 +1,6 @@
 # Lights of the night: the party's light, lit windows, the fire altar
 
-Status: draft 2026-12-15, size M, needs nothing first.
+Status: draft 2026-12-15, size M, prio low, needs nothing first.
 
 ## Idea
 
