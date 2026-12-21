@@ -7,7 +7,7 @@ Status: draft 2026-12-21, size M, needs nothing first.
 The user's ask (2026-12-21): an options tab for graphics settings. Today Options is one page of 8 rows
 (`rules/main_menu.h` OptionRow: sound, mouse, always run, full screen, resolution, brightness; design.md Main menu).
 Split it into tabs and give graphics its own, the home of every quality setting the performance plans add
-([perf-tools](perf-tools.feature.draft.opus.md), [draw-distance](draw-distance.feature.draft.opus.md),
+([perf-tools](perf-tools.tooling.draft.opus.md), [draw-distance](draw-distance.feature.draft.opus.md),
 [shadow-distance](shadow-distance.feature.draft.opus.md), [far-lod](far-lod.feature.draft.opus.md)).
 
 ## Plan

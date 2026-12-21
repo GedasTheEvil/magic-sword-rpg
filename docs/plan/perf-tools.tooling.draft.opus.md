@@ -1,6 +1,6 @@
 # Performance measurement: on-screen FPS counter and frame-time tools
 
-Status: draft 2026-12-21, size M, needs nothing first.
+Status: draft 2026-12-21, size M, prio medium, needs nothing first.
 
 ## Idea
 
@@ -23,7 +23,7 @@ the follow-up drafts (draw-distance, mipmap-audit, shadow-distance, far-lod): me
 * Write the user's first numbers into the follow-up drafts and say which one pays most.
 * Docs: testing.md or development.md (how to measure), glossary (frame time, benchmark run), where-is-x.
 
-## Play-test
+## Check
 
 * `bin/game --play tests/play/perf-tools.txt`, press the key: FPS and ms in a corner; again: per-pass times; again: off.
 * Walk into the forest: the numbers move, the worst-pass row shows what costs.

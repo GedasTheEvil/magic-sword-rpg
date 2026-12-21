@@ -1,12 +1,12 @@
 # Shadow draw distance: the sun's cascades and light shadows reach only as far as they pay
 
-Status: draft 2026-12-21, size M, needs [perf-tools](perf-tools.feature.draft.opus.md) first.
+Status: draft 2026-12-21, size M, needs [perf-tools](perf-tools.tooling.draft.opus.md) first.
 
 ## Idea
 
 Shadows (plan realistic-shadows: sun cascades in `src/render/sun_shadow.*`, light cube maps in `shadow_maps.*`,
 terrain casters by range in `terrain_view.h`) are likely the most costly pass outdoors. Use
-[perf-tools](perf-tools.feature.draft.opus.md) numbers to cut their reach where nobody sees the difference.
+[perf-tools](perf-tools.tooling.draft.opus.md) numbers to cut their reach where nobody sees the difference.
 
 ## Plan
 

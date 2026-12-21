@@ -1,10 +1,10 @@
 # Draw distance: a far limit for decor and models, tuned by the frame-time numbers
 
-Status: draft 2026-12-21, size M, needs [perf-tools](perf-tools.feature.draft.opus.md) first.
+Status: draft 2026-12-21, size M, needs [perf-tools](perf-tools.tooling.draft.opus.md) first.
 
 ## Idea
 
-Only if [perf-tools](perf-tools.feature.draft.opus.md) shows decor and models cost much outdoors: stop drawing them
+Only if [perf-tools](perf-tools.tooling.draft.opus.md) shows decor and models cost much outdoors: stop drawing them
 past a distance, hidden by the haze (`world/daylight.h` fogStart/fogDensity, farClip) so nothing pops in plain sight.
 
 ## Plan
