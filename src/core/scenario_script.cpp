@@ -52,6 +52,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Press, "press", "X Y [right]", false, true},
 	CommandDef{Cmd::Release, "release", "[right]", false, true},
 	CommandDef{Cmd::Drag, "drag", "X1 Y1 X2 Y2", false, true},
+	CommandDef{Cmd::Wheel, "wheel", "X Y N", false, true},
 	CommandDef{Cmd::Use, "use", "", false, true},
 	CommandDef{Cmd::Attack, "attack", "", false, true},
 	CommandDef{Cmd::Kill, "kill", "", false, true},
@@ -96,6 +97,14 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::QuestsDone, "quests_done", false, false, "the quests done"},
 	FieldDef{Field::Npc, "npc", false, true, "the person talked to (npcs.tsv's id), `none` (plan village-npcs)"},
 	FieldDef{Field::Topic, "topic", false, true, "the topic shown (its id in the talk file), `none`"},
+	FieldDef{
+		Field::TalkPage,
+		"talk_page",
+		false,
+		false,
+		"the talk's tile page, 1 to talk_pages (0: none; plan talk-tiles-fit)"
+	},
+	FieldDef{Field::TalkPages, "talk_pages", false, false, "the talk's tile pages (0: none)"},
 	FieldDef{Field::Clock, "clock", false, false, "the clock's minutes since midnight, 0 to 1440 (plan time-of-day)"},
 	FieldDef{Field::Day, "day", false, false, "the clock's day, 1 a new game's first (plan calendar)"},
 	FieldDef{Field::Food, "food", false, false, "the party's food (plan calendar)"},
@@ -369,6 +378,10 @@ std::string parseRunArgs(Command& c) {
 		return w.empty() || c.right ? "" : "[right]";
 	case Cmd::Drag:
 		return w.size() == 4 && numbers(w, 0, {&c.a, &c.b, &c.c, &c.d}) ? "" : "X1 Y1 X2 Y2: percent of the window";
+	case Cmd::Wheel:
+		return w.size() == 3 && numbers(w, 0, {&c.a, &c.b, &c.c}) && c.c != 0.f && std::floor(c.c) == c.c
+				   ? ""
+				   : "X Y N: percent of the window, N notches (up above 0, down below)";
 	case Cmd::Use:
 	case Cmd::Attack:
 	case Cmd::Kill:

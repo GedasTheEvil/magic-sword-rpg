@@ -31,8 +31,8 @@ struct DialogLayout {
 
 // A building's screen with its people (plan village-npcs, MM's): on the full screen's 160 x 100 canvas, the title
 // over its band; left the people, a card each (a portrait over a name label), two to a row from the top; right the
-// text field, under it the option tiles (topics, Leave), four to a row. The walker's talk box (plan village-walkers):
-// the same parts in a box over the view, its one person's portrait left of the text. GL-free.
+// text field, under it the option tiles (topics, Leave), four slots to a row. The walker's talk box (plan
+// village-walkers): the same parts in a box over the view, its one person's portrait left of the text. GL-free.
 struct PersonCard {
 	Rect face; // the portrait
 	Rect label; // the name under it
@@ -42,13 +42,39 @@ struct TalkLayout {
 	Rect band, title;
 	std::vector<PersonCard> people;
 	Rect text;
-	std::vector<Rect> options;
+	std::vector<Rect> options; // the tiles shown
+	std::vector<int> taken; // per tile: the option it takes (its index in the titles), or TALK_MORE
+	Rect tiles; // the tiles' area (the wheel pages over it)
+	int tilePage = 0, tilePages = 1; // the tiles' page shown (0: the first) of how many
 };
 
-constexpr int TALK_ROW_TILES = 4; // option tiles a row
-[[nodiscard]] TalkLayout buildingLayout(int people, int options);
-[[nodiscard]] TalkLayout talkBoxLayout(int options);
-// The person (their card) or the option under a canvas point; -1 for none.
+// Talk tiles that fit (plan talk-tiles-fit): a title too wide for one slot takes two slots of its row (to the next
+// row when its row has one left); short ones keep one. At most TALK_ROWS rows: when the tiles need more they go on
+// pages, Leave fixed in the last slot of the last row, "More (page/pages)" before it (a click or the wheel turns the
+// page, the last back to the first).
+constexpr int TALK_ROW_TILES = 4; // slots a row
+constexpr int TALK_ROWS = 2;
+constexpr int TALK_MORE = -1; // a tile's option: the More tile
+constexpr float TALK_TILE_PAD = 1.5f; // a tile's edge to its title, each side
+// A tile's title, its widths on the canvas: the text, and its icon's well (plan talk-tile-icons; 0: none).
+struct TalkTitle {
+	float text = 0.f;
+	float icon = 0.f;
+};
+// A tile on a page: the option (TALK_MORE: More), its row (0 the top) and slot, the slots it spans.
+struct TalkSlot {
+	int option = 0;
+	int row = 0, col = 0, span = 1;
+};
+// The slots a title takes in a slot `slotW` wide: 1 or 2.
+[[nodiscard]] int talkSpan(const TalkTitle& title, float slotW);
+// The options' tiles on pages, by their spans (Leave last): one page when they fit TALK_ROWS rows, else pages each
+// ending in More and Leave. The order kept.
+[[nodiscard]] std::vector<std::vector<TalkSlot>> talkPages(const std::vector<int>& spans);
+// The titles (Leave last) on page `page` (clamped to the pages: a page gone shows the last).
+[[nodiscard]] TalkLayout buildingLayout(int people, const std::vector<TalkTitle>& titles, int page = 0);
+[[nodiscard]] TalkLayout talkBoxLayout(const std::vector<TalkTitle>& titles, int page = 0);
+// The person (their card) or the tile under a canvas point (its index in `options`); -1 for none.
 [[nodiscard]] int talkPersonAt(const TalkLayout& layout, float x, float y);
 [[nodiscard]] int talkOptionAt(const TalkLayout& layout, float x, float y);
 

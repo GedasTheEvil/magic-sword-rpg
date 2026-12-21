@@ -180,6 +180,10 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 	}
 	case Field::Turn:
 		return static_cast<float>(v.turn);
+	case Field::TalkPage:
+		return static_cast<float>(v.talkPage);
+	case Field::TalkPages:
+		return static_cast<float>(v.talkPages);
 	case Field::ViewportW:
 	case Field::ViewportH:
 	case Field::Screen:
@@ -361,6 +365,22 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 		const SDL_FPoint from = pointAt(c.a, c.b, v);
 		pushButton(from, button, true, v);
 		pushButton(c.cmd == Cmd::Drag ? pointAt(c.c, c.d, v) : from, button, false, v);
+		report(c, true, "");
+		yield = true;
+		return true;
+	}
+	case Cmd::Wheel: { // notches over a point (plan talk-tiles-fit: the talk's tile pages)
+		const SDL_FPoint at = pointAt(c.a, c.b, v);
+		SDL_Event e{};
+		e.type = SDL_EVENT_MOUSE_WHEEL;
+		e.wheel.timestamp = SDL_GetTicksNS();
+		e.wheel.windowID = SDL_GetWindowID(v.window);
+		e.wheel.which = SCRIPT_MOUSE;
+		e.wheel.y = c.c;
+		e.wheel.integer_y = static_cast<Sint32>(c.c);
+		e.wheel.mouse_x = at.x;
+		e.wheel.mouse_y = at.y;
+		SDL_PushEvent(&e);
 		report(c, true, "");
 		yield = true;
 		return true;
@@ -643,8 +663,9 @@ bool ignored(const SDL_Event& event) {
 	case SDL_EVENT_MOUSE_BUTTON_DOWN:
 	case SDL_EVENT_MOUSE_BUTTON_UP:
 		return event.button.which != SCRIPT_MOUSE;
-	case SDL_EVENT_MOUSE_MOTION:
 	case SDL_EVENT_MOUSE_WHEEL:
+		return event.wheel.which != SCRIPT_MOUSE;
+	case SDL_EVENT_MOUSE_MOTION:
 		return true;
 	default:
 		return false;

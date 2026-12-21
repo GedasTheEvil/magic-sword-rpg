@@ -146,6 +146,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `press X Y [right]` | Press the left (or right) button there and keep it down until `release`: a right press shows the info box (`shot` it). |
 | `release [right]` | Let go of the left (or right) button at the pointer. |
 | `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
+| `wheel X Y N` | Turn the mouse wheel N notches there (up above 0, down below; plan talk-tiles-fit: the talk's tile pages). The pointer moves there. |
 | `use` | Use what is in reach: loot a corpse, talk to a walker, use a door, pick a forage plant: `key Space` (F does the same). |
 | `attack` | The next ready character attacks the closest monster in view: `key Q` (plan monster-combat). |
 | `kill` | Kill the living monster nearest the party (its experience shared): the debug `key K`. |
@@ -153,7 +154,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `shot NAME` | Write this frame to `tests/out/<script>/NAME.png`. |
 | `expect FIELD [N] OP VALUE` | Check a field now (below); OP is `<`, `<=`, `==`, `!=`, `>=` or `>`. A failure is reported and the run goes on. |
 
-A key, a click, a press, a release, a drag, `type`, `use`, `attack`, `kill`, `respawn` and `shot` end the frame's commands: the game handles the event in that frame,
+A key, a click, a press, a release, a drag, a wheel, `type`, `use`, `attack`, `kill`, `respawn` and `shot` end the frame's commands: the game handles the event in that frame,
 and the next command runs in the next one. `wait 1` after a key that opens a screen or takes a door is safe.
 
 ### Fields
@@ -192,6 +193,8 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `quests_done` | the quests done |
 | `npc` | text: the person talked to (npcs.tsv's id; plans village-npcs, village-walkers), `none` |
 | `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting; a shop's page (plan village-shops): `buy`, `sell` or `identify` |
+| `talk_page` | the talk's tile page shown, 1 to `talk_pages` (plan talk-tiles-fit); 0 with no talk open or on a shop's page |
+| `talk_pages` | the talk's tile pages: 1 when the tiles fit two rows; 0 with no talk open |
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
 | `day` | the clock's day, 1 a new game's first (plan calendar: a rest over midnight moves it on) |
 | `food` | the party's food (plan calendar) |

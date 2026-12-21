@@ -818,7 +818,10 @@ otherwise, turns the party away).
 their names under them; the text field right, the option tiles under it. One person inside greets the party at once;
 with more, a click on a portrait picks who talks. A person's text: their name and role, then the greeting; their
 topics are tiles (the shown one red), then Leave. Escape, Space, Enter or F leave. A right-click on a portrait: who
-they are.
+they are. The tiles fit (plan talk-tiles-fit): four slots to a row, a title too long for one takes two (to the next
+row when its row has one left); at most two rows. When a person has more, they go on pages: Leave stays in the last
+slot, "More (1/2)" before it turns the page (the last back to the first), the mouse wheel over the tiles too. The page
+stays while its tiles are taken; another person or a new talk starts at the first. The walker's talk box the same.
 
 **Portraits** of the people: `media/textures/npcs/<id>.png`, the party portraits' look (MPFB busts from
 `tools/blender/models/villagers.py`, `tools/portraits.py --npcs`), villagers' clothes: the men in white linen shirts.

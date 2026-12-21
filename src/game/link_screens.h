@@ -10,7 +10,9 @@
 // so, or why not). A shopkeeper (plan village-shops, src/rules/shops.h) has a Trade tile: the shop's page (its wares
 // on the shelf, or the selected character's pack to sell from or have identified; 1 to 4 and the party bar's
 // portraits pick who; shop_page.h) and a Buy food tile with a meal price. Which tiles show and what taking one does is
-// the rules' (src/rules/talk_options.h, plan talk-options): this draws the list and passes the picked tile on.
+// the rules' (src/rules/talk_options.h, plan talk-options): this draws the list and passes the picked tile on. Tiles
+// that do not fit two rows go on pages (plan talk-tiles-fit): More or the wheel over the tiles turns them; the page
+// stays while its tiles are taken, a new talk or another person starts at the first.
 // All hold the party still. The layouts are GL-free (src/core/dialog_layout.h); this draws them with the ui parts
 // (ui_draw.h) and reads their keys and clicks. A right-click on a portrait: who they are.
 
@@ -65,14 +67,18 @@ class LinkScreens : public Screen {
 	// Trade opens the shop's page (its tiles: Buy, Sell, Identify, Back), Buy food buys it, Leave closes; the prompt's
 	// Yes gives its trip.
 	std::optional<Trip> choose(int option);
+	// The talk's tile page shown, 1 to talkPages() (plan talk-tiles-fit); 0 when closed or on a shop's page.
+	[[nodiscard]] int talkPage() const;
+	[[nodiscard]] int talkPages() const;
 
 	// As a Screen (src/game/screen.h): it takes every event, a trip chosen goes to the context.
 	[[nodiscard]] bool isOpen() const override { return open(); }
 	void close() override { kind_ = Kind::None; }
 	[[nodiscard]] const char* name() const override { return shown(); }
 	// An event while open: Escape (and N) close it (a shop's page: back to the talk); on the prompt Enter, F, Space and
-	// Y take Yes; a click a person, a topic, an option, a ware or an item of the pack; the right button holds the info
-	// of what is under the pointer. A trip when the prompt's Yes is taken goes to the context.
+	// Y take Yes; a click a person, a topic, an option, a ware or an item of the pack; the wheel over the tiles turns
+	// their page; the right button holds the info of what is under the pointer. A trip when the prompt's Yes is taken
+	// goes to the context.
 	bool handle(const SDL_Event& event, ScreenContext& c) override;
 	// Over the frame; the pointer (for the hover) from the context.
 	void draw(const ScreenContext& c) override;
@@ -97,6 +103,7 @@ class LinkScreens : public Screen {
 	std::optional<TalkOption> shown_; // the topic or quest shown, its text said_; none: the greeting
 	std::string said_;
 	std::vector<std::string> options_; // the tiles' titles: the talk's, the shop page's or the prompt's
+	int page_ = 0, pages_ = 1; // the talk's tile page and how many (plan talk-tiles-fit), as last laid out
 	Trip trip_;
 	Rng* rng_ = nullptr; // a pool line's pick (GameState::talkRng)
 	Font titleFont_, heading_, body_, small_;
@@ -115,7 +122,10 @@ class LinkScreens : public Screen {
 	[[nodiscard]] int shownOption() const; // in choices_, or -1
 	[[nodiscard]] ShopDeal deal() const;
 	int portrait(const std::string& id);
-	[[nodiscard]] ui::TalkLayout talkLayout() const;
+	void loadFonts();
+	// The talk's or the shop page's layout; the talk's page kept in range (a page gone: the last).
+	[[nodiscard]] ui::TalkLayout talkLayout();
+	[[nodiscard]] std::string tileTitle(const ui::TalkLayout& l, size_t tile) const;
 	[[nodiscard]] ui::DialogLayout promptLayout() const;
 	void drawPrompt(const ui::DialogLayout& l, int hovered);
 	void drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hoveredOption);

@@ -1,0 +1,4 @@
+# Plan talk-tiles-fit: before the elder's house in Laumkiemis. F, then click Vaidotas: nine tiles, two pages.
+map pagirys
+at 230 257.8
+face 0

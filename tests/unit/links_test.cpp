@@ -309,10 +309,10 @@ TEST_CASE("village-npcs: the building screen and the talk box keep their parts a
 		CAPTURE(options);
 		for (int people = 0; people <= 4; people++) {
 			CAPTURE(people);
-			check(ui::buildingLayout(people, options));
+			check(ui::buildingLayout(people, std::vector<ui::TalkTitle>(static_cast<size_t>(options))));
 		}
 		if (options <= 6) {
-			const ui::TalkLayout box = ui::talkBoxLayout(options);
+			const ui::TalkLayout box = ui::talkBoxLayout(std::vector<ui::TalkTitle>(static_cast<size_t>(options)));
 			check(box);
 			CHECK(box.people.size() == 1);
 			CHECK(box.page.w < ui::CANVAS_W); // a box over the view
@@ -432,7 +432,10 @@ TEST_CASE("village-npcs: no screen page reaches down over the party bar and its 
 		CHECK(page.y >= ui::SCREEN_BOTTOM);
 	for (int people = 0; people <= 4; people++)
 		for (int options = 1; options <= 8; options++) {
-			const ui::TalkLayout l = ui::buildingLayout(people, options);
+			const ui::TalkLayout l = ui::buildingLayout(
+				people,
+				std::vector<ui::TalkTitle>(static_cast<size_t>(options))
+			);
 			CHECK(l.text.y >= ui::SCREEN_BOTTOM);
 			for (const ui::Rect& tile : l.options)
 				CHECK(tile.y >= ui::SCREEN_BOTTOM);

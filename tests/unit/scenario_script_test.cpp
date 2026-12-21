@@ -145,6 +145,18 @@ TEST_CASE("Scenario script: resize and the viewport fields (plan create-screen-r
 	CHECK(bad("wait 1\nresize 1600\n").starts_with("line 2: resize WxH"));
 }
 
+TEST_CASE("Scenario script: wheel X Y N and the talk page fields (plan talk-tiles-fit)") {
+	const script::Script s = good("wait 1\nwheel 60 20 -1\nexpect talk_page == 2\nexpect talk_pages > 1\n");
+	CHECK(s.commands[1].cmd == Cmd::Wheel);
+	CHECK(s.commands[1].a == 60.f);
+	CHECK(s.commands[1].b == 20.f);
+	CHECK(s.commands[1].c == -1.f);
+	CHECK(s.commands[2].field == Field::TalkPage);
+	CHECK(s.commands[3].field == Field::TalkPages);
+	CHECK(bad("wait 1\nwheel 60 20\n").starts_with("line 2: wheel X Y N"));
+	CHECK(bad("wait 1\nwheel 60 20 0\n").starts_with("line 2: wheel X Y N"));
+}
+
 TEST_CASE("Scenario script: a script of setup only is all setup") {
 	const script::Script s = good("map test-north\nface 0\n");
 	CHECK(s.setupEnd == 2);

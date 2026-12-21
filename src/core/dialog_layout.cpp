@@ -76,33 +76,97 @@ constexpr float CARD_LABEL_H = 5.f;
 constexpr float CARD_GAP = 2.f;
 constexpr float TALK_TILE_W = 21.f;
 
-// The tiles in rows of TALK_ROW_TILES across `area`'s width, the first row at its top, left to right.
-std::vector<Rect> tileRows(const Rect& area, int options) {
-	std::vector<Rect> out;
-	const float w = std::min(TALK_TILE_W, (area.w - (TALK_ROW_TILES - 1) * DIALOG_TILE_GAP) / TALK_ROW_TILES);
-	for (int i = 0; i < options; i++) {
-		const int row = i / TALK_ROW_TILES, col = i % TALK_ROW_TILES;
-		const auto r = static_cast<float>(row), c = static_cast<float>(col);
-		out.push_back(
-			{area.x + c * (w + DIALOG_TILE_GAP),
-			 area.y + area.h - DIALOG_TILE_H - r * (DIALOG_TILE_H + DIALOG_TILE_GAP),
-			 w,
-			 DIALOG_TILE_H}
-		);
-	}
-	return out;
+// A slot's width across `areaW`: TALK_ROW_TILES of them and their gaps, at most TALK_TILE_W.
+float slotWidth(float areaW) {
+	return std::min(TALK_TILE_W, (areaW - (TALK_ROW_TILES - 1) * DIALOG_TILE_GAP) / TALK_ROW_TILES);
 }
 
-int rowsOf(int options) { return (options + TALK_ROW_TILES - 1) / TALK_ROW_TILES; }
+float tilesHeight(int rows) {
+	const auto r = static_cast<float>(rows);
+	return rows > 0 ? r * DIALOG_TILE_H + (r - 1.f) * DIALOG_TILE_GAP : 0.f;
+}
 
-float tilesHeight(int options) {
-	const auto rows = static_cast<float>(rowsOf(options));
-	return rows > 0.f ? rows * DIALOG_TILE_H + (rows - 1.f) * DIALOG_TILE_GAP : 0.f;
+// The titles' page in `area` (its width; the rows from its top down): the tiles, what each takes, the page.
+void placeTiles(TalkLayout& l, const Rect& area, const std::vector<TalkTitle>& titles, int page) {
+	const float w = slotWidth(area.w);
+	std::vector<int> spans;
+	spans.reserve(titles.size());
+	for (const TalkTitle& t : titles)
+		spans.push_back(talkSpan(t, w));
+	const std::vector<std::vector<TalkSlot>> pages = talkPages(spans);
+	l.tiles = area;
+	l.tilePages = std::max(static_cast<int>(pages.size()), 1);
+	l.tilePage = std::clamp(page, 0, l.tilePages - 1);
+	if (pages.empty())
+		return;
+	for (const TalkSlot& s : pages[static_cast<size_t>(l.tilePage)]) {
+		const auto r = static_cast<float>(s.row), c = static_cast<float>(s.col), n = static_cast<float>(s.span);
+		l.options.push_back(
+			{area.x + c * (w + DIALOG_TILE_GAP),
+			 area.y + area.h - DIALOG_TILE_H - r * (DIALOG_TILE_H + DIALOG_TILE_GAP),
+			 n * w + (n - 1.f) * DIALOG_TILE_GAP,
+			 DIALOG_TILE_H}
+		);
+		l.taken.push_back(s.option);
+	}
+}
+
+// The rows the titles take: the most on any page.
+int rowsOf(const std::vector<TalkTitle>& titles, float areaW) {
+	std::vector<int> spans;
+	spans.reserve(titles.size());
+	for (const TalkTitle& t : titles)
+		spans.push_back(talkSpan(t, slotWidth(areaW)));
+	int rows = 0;
+	for (const std::vector<TalkSlot>& page : talkPages(spans))
+		for (const TalkSlot& s : page)
+			rows = std::max(rows, s.row + 1);
+	return rows;
 }
 
 } // namespace
 
-TalkLayout buildingLayout(int people, int options) {
+int talkSpan(const TalkTitle& title, float slotW) {
+	return title.text + title.icon + 2 * TALK_TILE_PAD <= slotW ? 1 : 2;
+}
+
+std::vector<std::vector<TalkSlot>> talkPages(const std::vector<int>& spans) {
+	std::vector<std::vector<TalkSlot>> pages;
+	if (spans.empty())
+		return pages;
+	// The options in rows, a two-slot one to the next row when its row has one left; `rowsWide[r]` slots in row r.
+	const auto pack = [&spans](size_t count, const auto& rowsWide, std::vector<std::vector<TalkSlot>>& out) {
+		int row = 0, col = 0;
+		out.emplace_back();
+		for (size_t i = 0; i < count; i++) {
+			const int span = std::clamp(spans[i], 1, 2);
+			if (col + span > rowsWide(row)) {
+				row++;
+				col = 0;
+			}
+			if (row >= TALK_ROWS) {
+				out.emplace_back();
+				row = 0;
+			}
+			out.back().push_back({static_cast<int>(i), row, col, span});
+			col += span;
+		}
+	};
+	pack(spans.size(), [](int) { return TALK_ROW_TILES; }, pages);
+	if (pages.size() == 1)
+		return pages;
+	// Pages: the last row keeps its last two slots for More and Leave.
+	pages.clear();
+	const auto leave = static_cast<int>(spans.size()) - 1;
+	pack(spans.size() - 1, [](int row) { return row == TALK_ROWS - 1 ? TALK_ROW_TILES - 2 : TALK_ROW_TILES; }, pages);
+	for (std::vector<TalkSlot>& page : pages) {
+		page.push_back({TALK_MORE, TALK_ROWS - 1, TALK_ROW_TILES - 2, 1});
+		page.push_back({leave, TALK_ROWS - 1, TALK_ROW_TILES - 1, 1});
+	}
+	return pages;
+}
+
+TalkLayout buildingLayout(int people, const std::vector<TalkTitle>& titles, int page) {
 	TalkLayout l;
 	// Above the party bar and its message line, never over them (SCREEN_BOTTOM).
 	l.page = {0.f, SCREEN_BOTTOM, CANVAS_W, CANVAS_H - SCREEN_BOTTOM};
@@ -123,9 +187,8 @@ TalkLayout buildingLayout(int people, int options) {
 		l.people.push_back({{x, y + CARD_LABEL_H, face, face}, {x, y, face, CARD_LABEL_H}});
 	}
 	const float x = m + peopleW + 2 * GAP, w = CANVAS_W - m - x;
-	const float tilesH = tilesHeight(options);
-	const Rect tiles = {x, bottom, w, tilesH};
-	l.options = tileRows(tiles, options);
+	const float tilesH = tilesHeight(rowsOf(titles, w));
+	placeTiles(l, {x, bottom, w, tilesH}, titles, page);
 	const float textY = bottom + (tilesH > 0.f ? tilesH + GAP : 0.f);
 	l.text = {x, textY, w, top - textY};
 	return l;
@@ -155,6 +218,7 @@ TalkLayout shopLayout(int options) {
 			 tileW,
 			 DIALOG_TILE_H}
 		);
+		l.taken.push_back(i);
 	}
 	const float fx = m + columnW + 2 * GAP;
 	l.text = {fx, bottom, CANVAS_W - m - fx, top - bottom};
@@ -188,7 +252,7 @@ std::optional<std::pair<int, int>> fieldCellAt(const FieldGrid& g, float x, floa
 	return std::pair{cx, cy};
 }
 
-TalkLayout talkBoxLayout(int options) {
+TalkLayout talkBoxLayout(const std::vector<TalkTitle>& titles, int page) {
 	TalkLayout l;
 	l.page = DIALOG_PAGE;
 	const Rect& p = l.page;
@@ -198,8 +262,8 @@ TalkLayout talkBoxLayout(int options) {
 	const Rect face = {p.x + MARGIN, top - CARD_FACE, CARD_FACE, CARD_FACE};
 	l.people.push_back({face, {face.x, face.y - CARD_LABEL_H, CARD_FACE, CARD_LABEL_H}});
 	const float x = face.x + face.w + GAP, w = p.x + p.w - MARGIN - x;
-	const float tilesH = tilesHeight(options);
-	l.options = tileRows({x, p.y + MARGIN, w, tilesH}, options);
+	const float tilesH = tilesHeight(rowsOf(titles, w));
+	placeTiles(l, {x, p.y + MARGIN, w, tilesH}, titles, page);
 	const float textY = p.y + MARGIN + (tilesH > 0.f ? tilesH + GAP : 0.f);
 	l.text = {x, textY, w, top - textY};
 	return l;

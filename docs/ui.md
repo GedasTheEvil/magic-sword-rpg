@@ -98,6 +98,12 @@ layout `ui::monsterInfoLayout`, text `src/rules/monster_info.h`) is a box over t
 on a monster: the name on a field label, the health bar (`healthColour`), the model drawn live in a dark square (its
 own viewport, perspective and light, the model viewer's), the effects, numbers and resistances on fields.
 
+Talk tiles (the building screen, the walker's talk box; plan
+[talk-tiles-fit](plan/talk-tiles-fit.feature.md), `ui::talkPages` in `src/core/dialog_layout.h`): four
+slots to a row, a title (and its icon's well) wider than a slot takes two; at most two rows, the text field above
+keeps its place. More tiles go on pages: Leave in the last slot, a "More (page/pages)" tile before it; a click on it
+or the wheel over the tiles turns the page, the last back to the first.
+
 The layout without GL is `src/core/ui_layout.h`: the canvas (`ui::CANVAS_W` x `ui::CANVAS_H`, 160 x 100, y up),
 `Rect`, `visibleArea`, `toCanvas` / `toWindow`, the info box hold (`InfoHold`), the status box, the health trail, the party bar,
 the compass marks and the message line. `tests/unit/ui_layout_test.cpp` checks them at 4:3, 16:9 and 21:9.

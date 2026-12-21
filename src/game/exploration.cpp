@@ -167,6 +167,8 @@ Scenario::View Exploration::scenarioView() const {
 		if (const std::string topic = p_.links.topic(); !topic.empty())
 			view.topic = topic;
 	}
+	view.talkPage = p_.links.talkPage();
+	view.talkPages = p_.links.talkPages();
 	return view;
 }
 
