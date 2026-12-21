@@ -90,7 +90,7 @@ ignore them, don't stop or change the current task because of them, and don't in
 
 ## Git
 In this project, commit your changes yourself when a task is done, without asking (`tools/commit.sh`: check, commit,
-trailer, `--push`; [version-control.md](docs/version-control.md)). A commit that only creates new plans needs no
+trailer, `--push`; [version-control.md](docs/version-control.md)). A commit that only adds or edits plans needs no
 check and no tidy (`commit.sh` sees it and skips both). Parallel tasks may run in a git worktree on a short-lived task
 branch, without asking. Branches, finishing a worktree task (rebase, merge, cleanup):
 read [docs/version-control.md](docs/version-control.md) first.

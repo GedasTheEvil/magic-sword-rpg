@@ -75,7 +75,7 @@ run 2 --push 'worktree'
 [[ $out == *worktree* ]] || fail "worktree refusal: $out"
 cd "$repo" || exit 1
 
-# New plans only: no check and no tidy-push, even when both would fail; another task's staged file stays out.
+# Plans only: no check and no tidy-push, even when both would fail; another task's staged file stays out.
 git worktree remove --force "$work/wt"
 git checkout -q main
 git push -q origin main
@@ -83,17 +83,38 @@ mkdir -p docs/plan
 echo plan >docs/plan/idea.feature.draft.opus.md
 echo other >b.txt
 git add b.txt
-COMMIT_CHECK=false COMMIT_PUSH_CHECK=false run 0 --push 'plan' docs/plan/idea.feature.draft.opus.md
+COMMIT_CHECK=false COMMIT_PLAN_CHECK=true COMMIT_PUSH_CHECK=false run 0 --push 'plan' docs/plan/idea.feature.draft.opus.md
 [ "$(git -C "$work/origin.git" rev-parse main)" = "$(git rev-parse HEAD)" ] || fail "new plan not pushed: $out"
 git show --name-only --format= HEAD | grep -qx b.txt && fail "another task's staged file committed"
 git diff --cached --quiet -- b.txt && fail "another task's staged file unstaged"
 git reset -q b.txt
 rm b.txt
 
-# A plan HEAD has already: checked as any change.
+# An edited plan, named or not: no check and no tidy-push either.
 echo edit >docs/plan/idea.feature.draft.opus.md
-COMMIT_CHECK=false run 1 'plan edit' docs/plan/idea.feature.draft.opus.md
+COMMIT_CHECK=false COMMIT_PLAN_CHECK=true COMMIT_PUSH_CHECK=false run 0 --push 'plan edit' docs/plan/idea.feature.draft.opus.md
+echo edit2 >docs/plan/idea.feature.draft.opus.md
+COMMIT_CHECK=false COMMIT_PLAN_CHECK=true COMMIT_PUSH_CHECK=false run 0 --push 'plan edit, no path'
+[ "$(git -C "$work/origin.git" rev-parse main)" = "$(git rev-parse HEAD)" ] || fail "plan edit not pushed: $out"
+
+# A plan renamed by git mv (plan.py move), both names given: committed as a rename.
+git mv docs/plan/idea.feature.draft.opus.md docs/plan/idea.tooling.draft.opus.md
+COMMIT_CHECK=false COMMIT_PLAN_CHECK=true run 0 'plan move' docs/plan/idea.feature.draft.opus.md docs/plan/idea.tooling.draft.opus.md
+git cat-file -e HEAD:docs/plan/idea.tooling.draft.opus.md 2>/dev/null || fail "moved plan not committed: $out"
+git cat-file -e HEAD:docs/plan/idea.feature.draft.opus.md 2>/dev/null && fail "old plan name still committed: $out"
+git mv docs/plan/idea.tooling.draft.opus.md docs/plan/idea.feature.draft.opus.md
+git commit -q -m back
+
+# A failing plan check: nothing committed.
+echo edit3 >docs/plan/idea.feature.draft.opus.md
+COMMIT_PLAN_CHECK=false run 1 'bad plan' docs/plan/idea.feature.draft.opus.md
 git checkout -q -- docs/plan/idea.feature.draft.opus.md
+
+# A plan with another file: checked as any change.
+echo edit4 >docs/plan/idea.feature.draft.opus.md
+echo two >a.txt
+COMMIT_CHECK=false COMMIT_PLAN_CHECK=true run 1 'plan and code' docs/plan/idea.feature.draft.opus.md a.txt
+git checkout -q -- docs/plan/idea.feature.draft.opus.md a.txt
 git reset -q
 
 # Usage errors.

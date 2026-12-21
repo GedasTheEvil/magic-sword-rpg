@@ -12,12 +12,14 @@
 #   --tag NAME          an annotated tag NAME on the new commit (git tag -a NAME -m NAME), pushed with --push.
 #   --no-check          skip make check (only for a commit that touches no file make check reads; rarely right).
 #
-# New plans only (every PATH a docs/plan/ .md file that HEAD does not have): no make check, and with --push no
-# make tidy-push while every commit not yet on origin/main only adds such files (the user, 2026-12-20).
+# Plans only (every change a docs/plan/ .md file: new, edited, moved or removed; the named PATHs, or with none every
+# tracked change): no make check, only the plan checks (plan.py lint and links, half a second), and with --push no
+# make tidy-push while every commit not yet on origin/main only touches such files (the user, 2026-12-20, 2026-12-21).
 # Named paths are committed alone (git commit --only): what another task staged meanwhile stays staged, out.
 #
 # Exits 0 when done, 1 when a check or git step failed (nothing pushed then), 2 on a usage error.
-# COMMIT_CHECK and COMMIT_PUSH_CHECK override "make check" and "make tidy-push" (tests).
+# COMMIT_CHECK, COMMIT_PLAN_CHECK and COMMIT_PUSH_CHECK override "make check", the plan checks and "make tidy-push"
+# (tests).
 set -u
 
 die() {
@@ -73,33 +75,44 @@ if [ "$push" = 1 ]; then
 	[ "$(git rev-parse --git-dir)" = "$(git rev-parse --git-common-dir)" ] || die "--push never from a worktree"
 fi
 
-# Every path a plan file HEAD lacks: a new plan, committed without checks.
-new_plans() {
-	[ $# -gt 0 ] || return 1
-	local p
-	for p in "$@"; do
+PLAN_CHECK='tools/plan.py lint && tools/plan.py links'
+# Every changed path a plan file: the named paths, or with none every tracked change against HEAD.
+plans_only_change() {
+	local p n=0
+	while IFS= read -r p; do
+		[ -n "$p" ] || continue
 		[[ $p == docs/plan/*.md ]] || return 1
-		git cat-file -e "HEAD:$p" 2>/dev/null && return 1
-	done
+		n=$((n + 1))
+	done < <(if [ $# -gt 0 ]; then printf '%s\n' "$@"; else git diff --name-only HEAD; fi)
+	[ "$n" -gt 0 ]
+}
+# Every commit not yet on origin/main only touches plan files.
+only_plans_ahead() {
+	git rev-parse -q --verify origin/main >/dev/null || return 1
+	local p
+	while IFS= read -r p; do
+		[[ $p == docs/plan/*.md ]] || return 1
+	done < <(git diff --name-only --no-renames origin/main HEAD)
 	return 0
 }
-# Every commit not yet on origin/main only adds plan files.
-only_new_plans_ahead() {
-	git rev-parse -q --verify origin/main >/dev/null || return 1
-	local line
-	while IFS= read -r line; do
-		[[ $line == A$'\t'docs/plan/*.md ]] || return 1
-	done < <(git diff --name-status origin/main HEAD)
-	return 0
+# git add of the named paths; one gone from both the folder and the index (a git mv's old name, plan.py move) is
+# already staged as removed: skipped here, still committed by name.
+add_paths() {
+	local p present=()
+	for p in "$@"; do
+		if [ -e "$p" ] || git ls-files --error-unmatch -- "$p" >/dev/null 2>&1; then present+=("$p"); fi
+	done
+	[ ${#present[@]} -eq 0 ] || git add -A -- "${present[@]}"
 }
 plans_only=0
-if new_plans "$@"; then
+if plans_only_change "$@"; then
 	plans_only=1 check=0
-	echo "commit.sh: new plans only: no check"
+	echo "commit.sh: plans only: no make check, ${COMMIT_PLAN_CHECK:-$PLAN_CHECK}"
+	bash -c "${COMMIT_PLAN_CHECK:-$PLAN_CHECK}" || fail "plan check failed: nothing committed"
 fi
 
 if [ $# -gt 0 ]; then
-	git add -- "$@" || fail "git add failed"
+	add_paths "$@" || fail "git add failed"
 else
 	git add -u || fail "git add -u failed"
 fi
@@ -113,7 +126,7 @@ if [ "$check" = 1 ]; then
 	echo "commit.sh: ${COMMIT_CHECK:-make check}"
 	bash -c "${COMMIT_CHECK:-make check}" || fail "check failed: nothing committed (changes stay staged)"
 	# make check may format or rewrite links in the staged files: stage that too.
-	if [ $# -gt 0 ]; then git add -- "$@"; else git add -u; fi
+	if [ $# -gt 0 ]; then add_paths "$@"; else git add -u; fi
 fi
 
 full=$message
@@ -130,8 +143,8 @@ if [ -n "$tag" ]; then
 fi
 
 if [ "$push" = 1 ]; then
-	if [ "$plans_only" = 1 ] && only_new_plans_ahead; then
-		echo "commit.sh: new plans only: no tidy-push"
+	if [ "$plans_only" = 1 ] && only_plans_ahead; then
+		echo "commit.sh: plans only: no tidy-push"
 	else
 		echo "commit.sh: ${COMMIT_PUSH_CHECK:-make tidy-push}"
 		bash -c "${COMMIT_PUSH_CHECK:-make tidy-push}" || fail "tidy-push failed: committed, not pushed"
