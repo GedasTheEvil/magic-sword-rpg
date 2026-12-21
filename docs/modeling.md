@@ -71,8 +71,13 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   vertex numbers. Asset packs installed (the user, 2026-12-14; CC0 only, from static.makehumancommunity.org/assets/
   assetpacks.html, extracted into `~/.config/blender/5.2/extensions/.user/blender_org/mpfb/data/`): MakeHuman system
   assets (eyes, teeth, eyebrows, eyelashes, proxies), skins01-02, hair01, shirts01, pants01, shoes01, skirts01,
-  dress01, bodyparts05 (beards), system clothes and hair materials. `create_human` adds none of them by itself. Never
-  download another pack without the user; CC-BY packs need credits, so ask first.
+  dress01, bodyparts05 (beards), system clothes and hair materials; added 2026-12-21 (the user's go, for plans
+  mpfb-hair, mpfb-brows-walkers): eyebrows01 and eyelashes01 (Mindfront's high-res, CC0), the hair editor (functional,
+  CC0: `hair/haireditor/hair.blend`, `fur.blend`, MPFB's curve hair), hair02 (Elvaerwyn's high-poly hair, CC-BY),
+  hair03 (CC-BY) and bodyparts06 (beards and moustaches, CC-BY). `create_human` adds none of them by itself. Never
+  download another pack without the user. **Licence per asset**: `data/packs/<pack>.json` (asset name -> license,
+  author, source); trust it over the pack's name (shoes01 holds one CC-BY). A CC-BY asset may ship only with its
+  author in the credits (plan credits).
   **Hair is an asset, not a shell** (design.md [Looks of the peoples](design.md#looks-of-the-peoples), Hair): a human's
   hair, beard, brows and lashes come from these packs (`HumanService.add_mhclo_asset(..., asset_type="Hair" |
   "Eyebrows" | "Eyelashes" | "Clothes")`, fitted before the body's shape is taken, posed with it), tinted to the

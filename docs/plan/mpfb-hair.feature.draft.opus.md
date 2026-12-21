@@ -34,9 +34,16 @@ bodyparts05 beards, system assets) have card hair: a mesh of strips with an alph
   (`setup_scene`), else the stacked cards render black.
 * `tools/portraits.py`: check the brush filter (`ModeFilter(5)`) does not smear the strands into a lump again; a
   smaller size for the hair's pixels (a mask from the render's alpha, or the filter after a hair layer) if it does.
-* Licences: the `.mhclo` files carry no licence line; check each asset used against its pack's page
-  (static.makehumancommunity.org/assets/assetpacks.html: hair01, bodyparts05 are CC0) and list them in
-  docs/modeling.md. No new download without the user; CC-BY needs the credits screen (plan credits).
+* More hair installed 2026-12-21 (docs/modeling.md): hair02 (Elvaerwyn's high-poly: `elvs_braid_bun`,
+  `elvs_braided_rows`, `elvs_grump_hair`, ...), hair03 (`culturalibre_hair_11` to `_18`, `o4saken_curly01`, ...),
+  bodyparts06 beards (`elvs_scruffy_beard1`, `grinsegold_full_beard`, `grinsegold_moustache`,
+  `culturalibre_dal_moustache`). Prefer CC0 where it looks as good; a CC-BY one is fine with its author in the credits.
+* Also look at the hair editor (`data/hair/haireditor/hair.blend`, MPFB's curve hair: real strands, Cycles renders
+  them): the portraits and the doll are only rendered, never in the engine, so curve hair may beat cards there. Try
+  one face both ways and pick (the implementer's choice, written into modeling.md); the walkers need cards either way
+  (plan mpfb-brows-walkers).
+* Licences: per asset in `data/packs/<pack>.json` (license, author). List each asset used with its licence and
+  author in docs/modeling.md; every CC-BY one goes into the credits (plan credits: a line per author).
 * Doll: the helmet over long hair (no poking through: hide hair below a helmet's line in the helmet layer's holdout,
   or the helm drawn over it as today); the hood and scarf still hide the hair.
 * Render anew: all 24 portraits (7 expressions), all 24 doll figures, every NPC portrait (`tools/portraits.py
