@@ -280,7 +280,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 | `textures/decor`, `models/decor` | what it is | `buildings`, `village` (fences, pier, well, altar, lights), `trees` (trees, bushes, stumps), `plants` (forage plants, ferns, reeds), `rocks` |
 | `textures/villagers`, `models/villagers` | the people's culture | `baltic` |
 | `textures/characters`, `models/characters`, `sounds/characters` | the party they came with | `expedition` (dungeon-crawl's) |
-| `textures/npcs`, `content/talk` | the person's village | `laumkiemis` |
+| `textures/npcs`, `content/talk` | the person's village | `laumkiemis`, `kernave` |
 | `textures/spells` | the spell's school | `fire`, `air`, `water`, `earth`, `spirit`, `mind`, `body`; `book` (the page, the school pictures) |
 | `content/maps` | the map's kind | `regions`, `dungeons`, `test` (the maps the tests play) |
 

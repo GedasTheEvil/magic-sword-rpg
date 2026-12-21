@@ -162,6 +162,9 @@ struct QuestGoal {
 struct QuestRow {
 	std::string id;
 	std::string giver; // an npcs.tsv row; empty: the party's from a new game, no tile (plan invitation-letter)
+	// The person the goal is brought to (plan kernave-duke: the duke's letter to the duke): their talk shows its tile
+	// once it is given (the giver's before); empty: the giver throughout.
+	std::string to;
 	std::string title; // the giver's tile
 	std::string award; // an awards.tsv quest row: all four get it when it is done
 	QuestGoal goal;

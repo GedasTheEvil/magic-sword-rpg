@@ -19,8 +19,8 @@
 // A kill goal is met once no monster of its ids lives on its map while the party is there; it stays met, given or not.
 // GL-free; tests/unit/quests_test.cpp.
 
-// quests.tsv's columns: id, giver, title, award, goal, gold, experience, item, offer, waiting, done, log. The goal is
-// `bring ITEM N [ITEM N]...` or `kill MAP [MONSTER]...`. Its own errors (a bad goal, an id again) into `errors`.
+// quests.tsv's columns: id, giver, to, title, award, goal, gold, experience, item, offer, waiting, done, log. The goal
+// is `bring ITEM N [ITEM N]...` or `kill MAP [MONSTER]...`. Its own errors (a bad goal, an id again) into `errors`.
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
 
 // The quests against the other tables: a giver in npcs.tsv, a goal's items and monsters, a kill goal's map in
@@ -40,8 +40,12 @@ enum class QuestStep : std::uint8_t { Offer, Waiting, Ready, Done };
 // How many of the item (its id) the party's grids hold (the dolls left out).
 [[nodiscard]] int countInGrids(const Party& party, std::string_view item);
 
-// The quests person `npc` gives, in the table's order.
-[[nodiscard]] std::vector<const QuestRow*> questsOf(const PartyTables& tables, std::string_view npc);
+// Who shows the quest's tile now: its giver until it is given, then its `to` person (plan kernave-duke; none: the
+// giver still). Empty: nobody (a quest without a giver or a `to`).
+[[nodiscard]] const std::string& questHolder(const Party& party, const QuestRow& quest);
+// The quests whose tiles person `npc` shows now (questHolder), in the table's order.
+[[nodiscard]] std::vector<const QuestRow*>
+questsOf(const PartyTables& tables, const Party& party, std::string_view npc);
 // The quests given and not done (the log's Current quests), in the table's order.
 [[nodiscard]] std::vector<const QuestRow*> currentQuests(const PartyTables& tables, const Party& party);
 [[nodiscard]] int questsDone(const Party& party);

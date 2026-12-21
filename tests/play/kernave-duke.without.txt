@@ -1,0 +1,5 @@
+# kernave-duke: at the foot of the ramp up the duke's hill, without the duke's letter: the steward turns the party away.
+map kernave
+at 270 275
+face 45
+without invitation_letter

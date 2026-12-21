@@ -1,0 +1,40 @@
+# Duke Vytenis of Kernavė (plan kernave-duke; game-lore.md The invitation). His errand comes with plan dukes-errand;
+# until then a greeting and his topics. The devil worshippers are not his to speak of yet (game-lore.md).
+
+# The steward lets the party in to him (daugirdas.txt): with his letter, or once it gave it.
+admit item:invitation_letter
+admit quest:answer_call:done
+
+greeting
+needs quest:answer_call:done
+My letter-bearers! Sit, eat, the hall is yours. Have you seen my city yet?
+
+greeting
+Travellers, and from more than one land, by the look of you. Daugirdas says you carry my seal. Come closer to the
+fire and let me see it.
+
+topic invitation Your letter
+I sent it to every land I know of, and to some I only heard of, in the Olden tongue that no land owns. Traders,
+smiths, builders, men of arms, wanderers: a city grows only with people, and the old wars left too few of ours.
+
+So I promised what I can keep: no toll for a year and a day, land to hold, silver for swords, and no one asked
+which god he prays to.
+
+topic lands The hill fort
+Up and down the rivers stand the hill forts of the old days. Many lie empty since the wars; the forests have
+climbed their slopes. One of them, and the land round it, I keep for those who prove themselves worthy.
+
+The letter alone grants nothing. Deeds do.
+
+topic peoples The peoples
+They came. Our own people from the villages first, then Germans from beyond the sea and the Order's lands, then
+Slavs from the east with their furs and their priests. Each settles round my market square as it builds at home.
+
+They quarrel, as neighbours do. In my city they quarrel with words, or they answer to me.
+
+topic city Kernavė
+Four hill forts over the Šventupė, and this one the highest: my fathers held it, and their fathers. The town below grew
+from a village round a market; now it has a palisade, three gates, and more tongues in its streets than I can
+speak.
+
+The oak and the cross stand side by side in Kernavė. Whoever burns one or breaks the other answers to me.

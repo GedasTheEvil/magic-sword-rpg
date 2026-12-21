@@ -7,7 +7,8 @@ model: [remodeling.md](remodeling.md) (history, read it for a model's notes only
 ## Blender
 Always use Blender 5: `/home/gediminas.skucas/Apps/blender-5.2.2-linux-x64/blender` (`blender` below means that
 one). Never use the system `blender` (5.0.1, not the pinned 5.2.2). The `blender` MCP server needs Blender 5 running with the MCP add-on
-started (port 9876).
+started (port 9876). When it runs, use it for all work on models (the user, 2026-12-21): build, look and iterate
+there (`exec` the script, `build(bake=False)`, its screenshots), headless only when it is down.
 
 ## Steps
 1. Reference images in `docs/plan/references/<model>/` (not in git).
@@ -186,7 +187,7 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `trees.py` | outdoor trees: oak (`tree_oak`), pine (`tree_pine`) in `decor/` | static decor in metres at file scale (not normalized), origin at the trunk base; noise-displaced crown blobs, a revolved jagged tier per bough layer; noise node materials in object space |
 | `flora.py` | forest and bog flora (plan forest-flora): old oak, birch, spruce, linden, dead tree (`tree_*`), `reeds`, `bush_hazel`, `fern` in `decor/` | `trees.py`'s technique and helpers; noise pushed through the trunk (`gnarl`), flat ribbon tubes for blades and fronds, a height factor in the materials (birch foot, moss, dry reed tips) |
 | `forage.py` | forage plants and their reagents (plan foraging): `plant_chanterelle`, `plant_fly_agaric`, `plant_bilberry`, `plant_lingonberry`, `plant_st_johns_wort`, `plant_wormwood`, `plant_linden_blossom` in `decor/`; the items `chanterelle`, `fly_agaric`, `bilberry`, `lingonberry`, `st_johns_wort`, `wormwood`, `linden_blossom` in `items/` | `flora.py`'s structure at a mushroom's scale: revolved caps (wavy rims, raised spots), cheap leaf whorls (a flat star per whorl) for foliage, berry heaps, tied bunches; flat items laid diagonally for the inventory's view from above |
-| `village.py` | village buildings and decor (plan village-buildings): log houses (`log_house`, `_small`, `_shingle`, `_elder`), `smithy`, `tavern`, `granary`, `barn`, `well_sweep`, `altar`, `pier`, `palisade`, `palisade_gate`, `haystack` in `decor/` | `field.py`'s static decor in metres; part builders (log walls with cut openings, a gable roof with wind boards and horse heads, frames, shutters) from `slab` (a box on any axes, a bumped top) and `extrude` (a flat polygon); wood grain, plank seams (Wave bands) and shingle rows (Brick) by the axis a part runs along |
+| `village.py` | village buildings and decor (plan village-buildings): log houses (`log_house`, `_small`, `_shingle`, `_elder`), `smithy`, `tavern`, `granary`, `barn`, `well_sweep`, `altar`, `pier`, `palisade`, `palisade_gate`, `haystack` in `decor/`; the duke's castle (plan duke-castle): `castle_gate`, `castle_tower`, `duke_hall` | `field.py`'s static decor in metres; part builders (log walls with cut openings, a gable roof with wind boards and horse heads, frames, shutters) from `slab` (a box on any axes, a bumped top) and `extrude` (a flat polygon); wood grain, plank seams (Wave bands) and shingle rows (Brick) by the axis a part runs along |
 | `ladder.py` | ladder pieces | stackable pieces in tile units |
 | `mechanism.py` | key, gate, lever, rock, crack, dart trap (pressure plate, dart holes), wall spikes and their slots, fire vent, sun disc, mirror (stand, mirror, pointer), ring platform, its housing and ring | static, one texture per lock colour |
 

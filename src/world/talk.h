@@ -24,6 +24,10 @@
 //   needs GATE...          right under a greeting or a topic line, before its text (plan talk-options): it shows
 //                          only while every gate holds; `quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a
 //                          member carries it). Evaluated and checked in src/rules/talk_options.h.
+//   admit GATE...          alone on its line (plan kernave-duke): a person behind a door keeper, shown on their
+//                          building's screen only while every gate of one `admit` line holds (the gates as `needs`');
+//                          none: always shown. The steward lets the party in to the duke: `admit
+//                          item:invitation_letter`, `admit quest:answer_call:done`.
 //
 // A person needs a greeting without gates or a line; gated greetings come before it, the first that holds wins.
 // GL-free; tests/unit/talk_test.cpp.
@@ -62,6 +66,7 @@ struct Talk {
 	std::vector<Topic> topics;
 	std::vector<Teaching> teaches; // plan knowledge
 	int trains = 0; // plan training-hall: the highest level they train, 0 none
+	std::vector<std::vector<TalkNeed>> admits; // plan kernave-duke: the ways in, any one enough; none: always in
 
 	// The greeting without gates; from the pool the one `pick` chooses (any number, taken modulo).
 	[[nodiscard]] std::string greet(unsigned pick) const;
@@ -70,7 +75,7 @@ struct Talk {
 
 // One file's text; its errors (a block without text, a topic again or without a title, text before any keyword, no
 // greeting and no line, a `teaches` without an id or again, a `trains` without a level or again, a `needs` not right
-// under a greeting or a topic or with a bad gate) into `errors`.
+// under a greeting or a topic or with a bad gate, an `admit` without a gate or with a bad one) into `errors`.
 Talk parseTalk(std::string_view text, MapErrors& errors);
 
 // The talk of every person in the tables, by talk id, from `dir` (TALK_DIR): a missing file is an error on the

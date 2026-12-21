@@ -1,0 +1,26 @@
+# kernave-duke: the duke's hall; the party carries the duke's letter (a new game's), so the steward Daugirdas lets it
+# in: both are on the screen. The duke takes the letter: answer_call done, 1000 experience each, the letter gone.
+map kernave
+at 220.3 222.3
+face 45
+wait 3
+expect quests == 1
+expect quests_done == 0
+shot door
+use
+wait 2
+expect screen == building
+shot hall
+click 15.5 30
+wait 1
+expect npc == vytenis
+shot duke
+# The quest's tile: the duke takes the letter.
+click 47.2 68.9
+wait 1
+expect quests == 0
+expect quests_done == 1
+expect xp 1 == 1000
+expect xp 4 == 1000
+expect gold == 200
+shot letter-handed

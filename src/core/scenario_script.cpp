@@ -20,6 +20,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Entrance, "entrance", "ID", true, false},
 	CommandDef{Cmd::Party, "party", "default|create|menu", true, false},
 	CommandDef{Cmd::Give, "give", "N ITEM", true, false},
+	CommandDef{Cmd::Without, "without", "ITEM", true, false},
 	CommandDef{Cmd::Wear, "wear", "N ITEM", true, false},
 	CommandDef{Cmd::Skill, "skill", "N SKILL RANK [LEVEL]", true, false},
 	CommandDef{Cmd::Condition, "condition", "N CONDITION", true, false},
@@ -223,6 +224,7 @@ std::string parseSetupArgs(Command& c) {
 	switch (c.cmd) {
 	case Cmd::Map:
 	case Cmd::Entrance:
+	case Cmd::Without:
 	case Cmd::Know:
 	case Cmd::Forget:
 	case Cmd::Quest:

@@ -1,0 +1,16 @@
+# Budvydas, a guard of Kernavė's south gate (plan kernave-duke): directions for the party coming up the river road.
+
+greeting
+Welcome to Kernavė, travellers. Keep your blades sheathed in town and you'll have no trouble from me.
+
+topic duke The duke's hall
+On the highest hill, the east one over the river. Take the road up to the market square, then the ramp on the
+hill's south-east side, up to the gate tower. The steward keeps the door.
+
+topic town The town
+Our people built round the square, under the hills. The Germans and the Slavs who came for the duke's letter get the
+plots east and south of it. The market is in the middle, and the sacred oak on its west side.
+
+topic road The river road
+South along the Juodupis, two days to Laumkiemis and the lake. Quiet these days. The bogs beside it are another
+matter.

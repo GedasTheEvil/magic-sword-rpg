@@ -876,3 +876,39 @@ decor reeds 398.27 452 yaw 278
 decor reeds 397.99 225.97 yaw 322
 decor tree_oak 443.68 194.24 yaw 287
 # end decor.py
+
+# decor.py place --set duke_castle --at 218,220 --turn 45
+decor castle_gate 227.9 229.9 yaw 45
+decor castle_tower 227.9 210.1 yaw 135
+decor castle_tower 208.1 210.1 yaw 225
+decor castle_tower 208.1 229.9 yaw 315
+decor palisade 230.83 225.61 yaw 66.4
+decor palisade 231.92 221.52 yaw 83.8
+decor palisade 231.74 217.29 yaw 101.2
+decor palisade 230.3 213.31 yaw 118.5
+decor palisade 224.55 207.63 yaw 152.1
+decor palisade 220.26 206.18 yaw 170.7
+decor palisade 215.74 206.18 yaw 189.3
+decor palisade 211.45 207.63 yaw 207.9
+decor palisade 205.63 213.45 yaw 242.1
+decor palisade 204.18 217.74 yaw 260.7
+decor palisade 204.18 222.26 yaw 279.3
+decor palisade 205.63 226.55 yaw 297.9
+decor palisade 211.31 232.3 yaw 331.5
+decor palisade 215.29 233.74 yaw 348.9
+decor palisade 219.52 233.92 yaw 6.2
+decor palisade 223.61 232.83 yaw 23.6
+decor duke_hall 215.88 217.88 yaw 45
+decor log_house_small 216.94 228.84 yaw 135
+decor granary 226.84 218.94 yaw 315
+decor barrel_stack 221.82 228.91 yaw 45
+decor cart 227.9 224.24 yaw 345
+decor well_sweep 207.25 214.91 yaw 45
+# end decor.py
+
+# The duke's hall in the castle (plan kernave-duke): its door under the porch, to the hall's screen (the steward
+# Daugirdas lets in to the duke Vytenis only a party with his letter, or one that gave it).
+door 219.1 221.1 screen duke_hall yaw 225
+
+# The guard of the south gate (plan kernave-duke): Budvydas, just inside it, by the river road.
+walker budvydas 298 379 radius 2

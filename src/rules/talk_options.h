@@ -36,6 +36,9 @@ enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
 // Whether a gate holds: quest:ID given (done or not), quest:ID:done rewarded, item:ID carried by a member (carries).
 [[nodiscard]] bool holds(const TalkNeed& need, const Party& party);
 [[nodiscard]] bool holds(const std::vector<TalkNeed>& needs, const Party& party);
+// Whether a person shows on their building's screen (plan kernave-duke: the steward lets the party in to the duke):
+// their talk has no `admit` line, or one whose gates all hold. No talk file: shown.
+[[nodiscard]] bool admitted(const Talk* talk, const Party& party);
 
 // What they say when picked: Foreign, notUnderstood's line; Barred, "Members only."; else the first gated greeting
 // that holds, or the plain one (the pool's line `pick` chooses), "..." without a talk file, and under it a teacher's
@@ -77,7 +80,8 @@ act(const TalkOption& option,
 	int selected,
 	const std::function<ItemCells(const ItemRow&)>& cells);
 
-// Every `needs` gate names a quest in quests.tsv or an item in items/: errors as `<talkDir>/vaidotas.txt:12: needs:
+// Every `needs` and `admit` gate names a quest in quests.tsv or an item in items/: errors as
+// `<talkDir>/vaidotas.txt:12: needs:
 // ...`.
 void checkTalkNeeds(
 	const PartyTables& partyTables,

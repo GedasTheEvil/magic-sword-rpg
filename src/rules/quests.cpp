@@ -95,6 +95,7 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 	constexpr TsvColumn COLUMNS[] = {
 		{"id", true},
 		{"giver"}, // none: given at a new game (plan invitation-letter)
+		{"to"}, // none: the giver (plan kernave-duke)
 		{"title", true},
 		{"award", true},
 		{"goal", true},
@@ -117,6 +118,7 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 		q.line = row.line;
 		q.id = r.id("id");
 		q.giver = r.id("giver");
+		q.to = r.id("to");
 		q.title = r.text("title");
 		q.award = r.id("award");
 		std::string why;
@@ -150,6 +152,8 @@ void checkQuests(
 	for (const QuestRow& q : partyTables.quests) {
 		if (!q.giver.empty() && tables.npc(q.giver) == nullptr)
 			e.add(q.line, "giver: no person '" + q.giver + "' in npcs.tsv");
+		if (!q.to.empty() && tables.npc(q.to) == nullptr)
+			e.add(q.line, "to: no person '" + q.to + "' in npcs.tsv");
 		for (const auto& [item, n] : q.goal.items)
 			if (tables.item(item) == nullptr)
 				e.add(q.line, "goal: no item '" + item + "' in items/");
@@ -187,10 +191,15 @@ QuestStep questStep(const Party& party, const QuestRow& quest) {
 	return met ? QuestStep::Ready : QuestStep::Waiting;
 }
 
-std::vector<const QuestRow*> questsOf(const PartyTables& tables, std::string_view npc) {
+const std::string& questHolder(const Party& party, const QuestRow& quest) {
+	return quest.to.empty() || questStep(party, quest) == QuestStep::Offer ? quest.giver : quest.to;
+}
+
+std::vector<const QuestRow*> questsOf(const PartyTables& tables, const Party& party, std::string_view npc) {
 	std::vector<const QuestRow*> out;
 	for (const QuestRow& q : tables.quests)
-		if (!q.giver.empty() && q.giver == npc) // none: the party's from the start (plan invitation-letter)
+		// None: the party's from the start (plan invitation-letter), its tile only at its `to` person.
+		if (const std::string& at = questHolder(party, q); !at.empty() && at == npc)
 			out.push_back(&q);
 	return out;
 }

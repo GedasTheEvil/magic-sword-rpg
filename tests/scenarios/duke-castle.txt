@@ -1,0 +1,7 @@
+# duke-castle: the duke's timber castle on Kernavė's highest hill fort, seen from the market square below.
+map kernave
+at 300 300
+face 45
+look 8
+wait 3
+shot view

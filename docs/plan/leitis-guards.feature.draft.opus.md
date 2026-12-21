@@ -1,6 +1,6 @@
 # Leitis: the duke's castle guards
 
-Status: draft 2026-12-20, size M, needs [duke-castle](duke-castle.feature.draft.opus.md), [leitis-gear](leitis-gear.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [duke-castle](duke-castle.feature.md), [leitis-gear](leitis-gear.feature.draft.opus.md) first.
 
 ## Idea
 

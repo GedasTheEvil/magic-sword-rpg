@@ -32,7 +32,7 @@ std::vector<std::string> questGoalsMet(
 	std::vector<std::string> said;
 	for (const QuestRow* q : markKills(partyTables, g.party, mapName(g.mapDir), cleared))
 		if (questStep(g.party, *q) == QuestStep::Ready)
-			if (const NpcRow* giver = tables.npc(q->giver))
+			if (const NpcRow* giver = tables.npc(questHolder(g.party, *q)))
 				said.push_back(std::format("Quest goal met: back to {}", giver->name));
 	return said;
 }

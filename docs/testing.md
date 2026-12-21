@@ -114,6 +114,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `entrance ID` | Setup. Indoors: stand at this entrance. |
 | `party default\|create\|menu` | Setup. The default party (the default in a script) or the creation screen first (`screen` is `create` there; `key Return` accepts); `menu`: the main menu first (`screen` is `title`; `key Return` takes New game, plan main-menu). |
 | `give N ITEM` | Setup. An item into character N's grid at its first free cell, written as `party_default.tsv`'s items (`ring_gem+of_might=3`). An unknown item or no room: exit 1. |
+| `without ITEM` | Setup. As `--without`: every one of the item leaves the party (plan kernave-duke; `without invitation_letter`: no duke's letter). An unknown item: exit 1. |
 | `wear N ITEM` | Setup. An item onto character N's paper doll by the equip rule (after the `skill` lines; a ring to the first free ring). Refused (no skill, the slot taken): exit 1. |
 | `skill N SKILL RANK [LEVEL]` | Setup. As `--skill`: character N gets SKILL at RANK (`skill 1 heavy_armour expert`), at LEVEL when given (else the rank's; `skill 2 alchemy normal 3`). |
 | `condition N CONDITION` | Setup. As `--condition`: character N gets a condition (`condition 2 poisoned`). |

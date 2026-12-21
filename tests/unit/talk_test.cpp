@@ -6,6 +6,7 @@
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include "../../src/world/talk.h"
+#include <algorithm>
 #include <map>
 #include <optional>
 #include <string>
@@ -161,4 +162,28 @@ TEST_CASE("village-npcs: the shipped people: every Pagirys door's building, its 
 	}
 	CHECK(all.at("vaidotas").topics.size() >= 2);
 	CHECK_FALSE(pagirys->text.walkers.empty()); // plan village-walkers: the street has people too
+}
+
+TEST_CASE("duke-castle, kernave-duke: Kernavė's castle on the duke's hill, its hall's door, the steward and the duke") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	const std::optional<Region> kernave = loadRegion(Paths::findDir(CONTENT_DIR "maps", "kernave"), *tables, errors);
+	REQUIRE(kernave.has_value());
+	CHECK(errors.empty());
+	std::map<std::string, int> castle;
+	for (const PlacedDecor& d : kernave->text.decor)
+		if ((d.x - 218.f) * (d.x - 218.f) + (d.z - 220.f) * (d.z - 220.f) < 17.f * 17.f) // on the duke's hill
+			castle[d.id]++;
+	CHECK(castle["castle_gate"] == 1);
+	CHECK(castle["castle_tower"] == 3);
+	CHECK(castle["duke_hall"] == 1);
+	CHECK(castle["palisade"] >= 12);
+	const auto hall = std::ranges::find(kernave->text.doors, std::string("duke_hall"), &RegionDoor::screen);
+	REQUIRE(hall != kernave->text.doors.end());
+	std::vector<std::string> inside;
+	for (const NpcRow* n : tables->peopleIn("duke_hall"))
+		inside.push_back(n->id);
+	CHECK(inside == std::vector<std::string>{"vytenis", "daugirdas"});
+	CHECK(std::ranges::contains(kernave->text.walkers, std::string("budvydas"), &PlacedWalker::id));
 }

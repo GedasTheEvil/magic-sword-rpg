@@ -17,7 +17,7 @@ GROUPS = {
     "decor": ["buildings", "village", "trees", "plants", "rocks"],
     "cultures": ["baltic"],
     "parties": ["expedition"],
-    "villages": ["laumkiemis"],
+    "villages": ["laumkiemis", "kernave"],
     "spells": ["fire", "air", "water", "earth", "spirit", "mind", "body", "book"],
     "maps": ["regions", "dungeons", "test"],
 }

@@ -1,0 +1,24 @@
+# Daugirdas, the duke's steward (plan kernave-duke): he keeps the hall's door. He lets the party in to the duke only
+# with the duke's letter, or once it gave it (vytenis.txt's `admit` lines); alone on the screen otherwise, he greets
+# at once and turns it away.
+
+greeting
+needs quest:answer_call:done
+Welcome back. The duke said his door stands open to you: go in.
+
+greeting
+needs item:invitation_letter
+You carry the duke's seal: I know it from here. Go in, he sits at the far end of the hall. Mind the hounds by the
+fire.
+
+greeting
+The duke receives those he called. Many come up the ramp with a fine tale and no letter. Show me his, and I let you
+in; until then, Kernavė's market is down the ramp, and its taverns.
+
+topic castle The castle
+The duke's fathers built it: oak logs, a palisade round the hilltop, the gate tower over the ramp and three towers
+at the corners. Not as big as the Order's brick castles, but no army has taken this hill.
+
+topic letter The duke's letter
+He sealed every one of them himself, a red seal with two crossed spears. A man who brings one is a guest of this
+hall. A man who brings a forged one leaves it faster than he came.

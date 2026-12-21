@@ -1,0 +1,33 @@
+# The duke's castle (plan duke-castle) on Kernavė's highest hill fort: a palisade ring 14 m round its middle, the
+# gate tower in it (south: towards the ramp), three corner towers (east, north, west), the duke's hall in the middle
+# facing the gate (its door: region.map's `door ... screen duke_hall`, 1.55 m south of the set's middle at turn 0),
+# the steward's house and a granary either side of the yard, a cart and barrels. The ring's stretches are turned to
+# face out (their rails inside). tools/map/decor.py place kernave --set duke_castle --at X,Z --turn DEG.
+# Columns as farmstead.tsv.
+id	dx	dz	yaw	flatten
+castle_gate	0	14	0	0
+castle_tower	14	0	90	0
+castle_tower	0	-14	180	0
+castle_tower	-14	-0	270	0
+palisade	5.1	13.04	21.38	0
+palisade	8.77	10.92	38.76	0
+palisade	11.63	7.8	56.15	0
+palisade	13.43	3.97	73.53	0
+palisade	13.38	-4.11	107.08	0
+palisade	11.37	-8.17	125.69	0
+palisade	8.17	-11.37	144.31	0
+palisade	4.11	-13.38	162.92	0
+palisade	-4.11	-13.38	197.08	0
+palisade	-8.17	-11.37	215.69	0
+palisade	-11.37	-8.17	234.31	0
+palisade	-13.38	-4.11	252.92	0
+palisade	-13.43	3.97	286.47	0
+palisade	-11.63	7.8	303.85	0
+palisade	-8.77	10.92	321.24	0
+palisade	-5.1	13.04	338.62	0
+duke_hall	0	-3	0	0
+log_house_small	-7	5.5	90	0
+granary	7	5.5	270	0
+barrel_stack	-3.6	9	0	0
+cart	4	10	300	0
+well_sweep	-4	-11.2	0	0

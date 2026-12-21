@@ -290,3 +290,60 @@ TEST_CASE("talk gates: every gate names a quest or an item; the shipped talk pas
 	checkTalkNeeds(partyTables(), tables(), shippedTalk(), TALK_DIR, shipped);
 	CHECK(shipped.empty());
 }
+
+TEST_CASE("kernave-duke: `admit` lines, the ways in past a door keeper; their parse errors and checks") {
+	std::vector<std::string> errors;
+	const Talk t = parsed("admit item:dagger quest:herb_woman\nadmit quest:granary_rats:done\ngreeting\nHi.\n", errors);
+	CHECK(errors.empty());
+	REQUIRE(t.admits.size() == 2);
+	CHECK(t.admits[0].size() == 2);
+	CHECK(t.admits[1][0].kind == TalkNeed::Kind::QuestDone);
+	CHECK(t.greeting == "Hi.");
+	Party p = party(0);
+	CHECK_FALSE(admitted(&t, p));
+	p.quests["herb_woman"].given = true;
+	CHECK_FALSE(admitted(&t, p)); // every gate of one line
+	REQUIRE(p.members[0].inventory.place(Item{"dagger"}, 0, 0, {}));
+	CHECK(admitted(&t, p));
+	Party q = party(0);
+	q.quests["granary_rats"].done = true;
+	CHECK(admitted(&t, q)); // any one line
+	CHECK(admitted(nullptr, q)); // no talk file: shown
+	CHECK(admitted(&shippedTalk().at("vaidotas"), q)); // no `admit`: shown
+
+	parsed("admit\ngreeting\nHi.\n", errors);
+	CHECK(errors.size() == 1);
+	parsed("admit rep:5 item:\ngreeting\nHi.\n", errors);
+	CHECK(errors.size() == 2);
+	const std::map<std::string, Talk> all = {{"ona", parsed("admit quest:nowhere\ngreeting\nHi.\n", errors)}};
+	std::vector<std::string> found;
+	checkTalkNeeds(partyTables(), tables(), all, "talk", found);
+	REQUIRE(found.size() == 1);
+	CHECK(found[0] == "talk/ona.txt:1: needs: no quest 'nowhere' in quests.tsv");
+}
+
+TEST_CASE("kernave-duke: the steward's gate: in to the duke with his letter, not without, and again after giving it") {
+	const Talk& duke = shippedTalk().at("vytenis");
+	const Talker steward = talker("daugirdas");
+	const auto greeting = [&](const Party& p) { return talkGreeting(steward, p, partyTables(), 0); };
+	Party p = party(0);
+	p.quests["answer_call"].given = true; // the party's from a new game
+	CHECK_FALSE(admitted(&duke, p)); // no letter: the steward alone, turning the party away
+	CHECK(admitted(&shippedTalk().at("daugirdas"), p));
+	CHECK(greeting(p).starts_with("The duke receives those he called."));
+
+	REQUIRE(p.members[1].inventory.place(Item{"invitation_letter"}, 0, 0, {}));
+	CHECK(admitted(&duke, p)); // any member carrying it
+	CHECK(greeting(p).starts_with("You carry the duke's seal"));
+	const Talker vytenis = talker("vytenis");
+	const std::vector<TalkOption> options = talkOptions(vytenis, p, partyTables());
+	CHECK(std::ranges::contains(ids(options), std::string("answer_call")));
+	const TalkAct handed = take({Kind::Quest, "answer_call", {}}, vytenis, p);
+	CHECK(handed.said == partyTables().quest("answer_call")->done);
+	CHECK(questStep(p, *partyTables().quest("answer_call")) == QuestStep::Done);
+
+	CHECK_FALSE(carries(p, "invitation_letter")); // the duke has it now
+	CHECK(admitted(&duke, p)); // and his door stays open
+	CHECK(greeting(p).starts_with("Welcome back."));
+	CHECK(talkGreeting(vytenis, p, partyTables(), 0).starts_with("My letter-bearers!"));
+}

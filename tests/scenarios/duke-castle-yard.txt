@@ -1,0 +1,7 @@
+# duke-castle: inside the ring: the hall facing the gate, its porch and door, the steward's house and the granary.
+map kernave
+at 226 228
+face 45
+look 2
+wait 3
+shot view

@@ -26,3 +26,6 @@ villager	Villager	a villager	A woman of Laumkiemis.			villagers	young_woman_1		1
 ugne	Ugnė	the fire keeper	Ugnė keeps the Guild of Fire's flame. She sells its rune stones to its members, and to no one else.		fire_guild
 audrius	Audrius	the wind reader	Audrius reads the winds and keeps the Guild of Air. Its rune stones are for its members only.		air_guild
 anselm	Anselm	a missionary	Brother Anselm, a monk of the Order who left its walls to live among the tribes. He speaks their tongue, and teaches it and his own, and the letters and Latin of the church.		missionary_house							olden baltic germanic latin
+vytenis	Vytenis	the Duke of Kernavė	Vytenis, Duke of the Baltic lands and lord of Kernavė. His letters went out to every land; the peoples who answered them fill his city.		duke_hall							baltic olden
+daugirdas	Daugirdas	the duke's steward	Daugirdas, the duke's steward. He keeps the hall's door and the castle's stores, and he remembers every face that came up the ramp.		duke_hall							baltic olden
+budvydas	Budvydas	a gate guard	Budvydas, a guard of Kernavė's south gate. He watches the river road for the duke.				guard_1		1.84		0.8	baltic olden

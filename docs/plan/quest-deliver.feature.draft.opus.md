@@ -9,6 +9,9 @@ kinds, usable by any later quest.
 
 ## Plan
 
+* Note (plan kernave-duke, 2026-12-21): quests.tsv already has a `to` column (`QuestRow::to`, `questHolder`): the
+  person a bring goal is taken to, whose talk shows the tile once the quest is given. A deliver goal may build on it
+  (`bring ITEM 1` with a `to`) instead of a new goal kind; the implementer's choice.
 * New goal kind (quests.tsv, src/rules/quests.h): `deliver ITEM NPC` (the item handed to another person than the
   giver, taken from the grid at the talk; the recipient shows a tile for it).
 * A quest's `needs QUEST...` column: given only once those are done.

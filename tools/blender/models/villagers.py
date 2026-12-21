@@ -133,6 +133,25 @@ ROSTER = {
         face=dict(skin="#e4b898", eye="#5a6a50", hair="#5a4028", hair_style="short", beard="stubble", brow=1.0,
                   cloth="#5a4632", trim="#3a2c1e", bg="#6a5a44", female=False, headgear="hood", hood="#4e3c2a"),
         height=1.76, walker=False),
+    # ---- Kernavė (plan kernave-duke)
+    "vytenis": dict(  # the duke, about 50: dark blond hair, a full beard going grey, broad; a madder coat, gold trim
+        macros=dict(gender=1.0, age=0.7, muscle=0.7, weight=0.6,
+                    targets={"head/head-square": 0.5, "chin/chin-prominent-incr": 0.4}),
+        face=dict(skin="#d4a07c", eye="#5a7a8a", hair="#8a7048", hair_style="short", beard="full", brow=1.3,
+                  cloth="#7a2a1e", trim="#c8a040", bg="#6a3a2a", female=False),
+        height=1.84, walker=False),
+    "daugirdas": dict(  # the duke's steward, about 55: grey hair, a short grey beard, lean; a woad coat
+        macros=dict(gender=1.0, age=0.73, muscle=0.45, weight=0.45,
+                    targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#d8a684", eye="#4a5a6a", hair="#9a968e", hair_style="short", beard="full", brow=1.2,
+                  cloth=WOAD, trim=LINEN, bg="#4a5468", female=False),
+        height=1.76, walker=False),
+    "budvydas": dict(  # a gate guard, about 30: brown hair, stubble, strong; brown wool, a dark hood
+        macros=dict(gender=1.0, age=0.55, muscle=0.78, weight=0.55,
+                    targets={"head/head-square": 0.4, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#cf9a74", eye="#4a3a2a", hair="#5a3e26", hair_style="short", beard="stubble", brow=1.3,
+                  cloth=BROWN_WOOL, trim="#3a2c1e", bg="#6a6050", female=False, headgear="hood", hood="#3e3428"),
+        height=1.84, walker=True, model="guard_1"),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

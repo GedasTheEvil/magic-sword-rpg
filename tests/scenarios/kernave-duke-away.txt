@@ -1,0 +1,11 @@
+# kernave-duke: without the duke's letter the steward Daugirdas is alone on the hall's screen and turns the party away.
+map kernave
+at 220.3 222.3
+face 45
+without invitation_letter
+wait 3
+use
+wait 2
+expect screen == building
+expect npc == daugirdas
+shot away

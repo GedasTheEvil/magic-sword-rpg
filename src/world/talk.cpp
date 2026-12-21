@@ -83,6 +83,10 @@ class Reader {
 			needs(number, trimmed(s.substr(word.size())));
 			return;
 		}
+		if (word == "admit") {
+			admit(number, trimmed(s.substr(word.size())));
+			return;
+		}
 		if (word == "greeting" || word == "line" || word == "topic") {
 			keyword(number, word, trimmed(s.substr(word.size())));
 			return;
@@ -115,17 +119,32 @@ class Reader {
 			errors.add(number, "'needs' right under a 'greeting' or a 'topic' line, before its text");
 			return;
 		}
+		block.needs = gatesOf(number, "needs", gates);
+	}
+
+	// A way in past a door keeper (plan kernave-duke): a line of its own, as `teaches`.
+	void admit(int number, std::string_view gates) {
+		close();
+		block = {};
+		if (std::vector<TalkNeed> way = gatesOf(number, "admit", gates); !way.empty())
+			talk.admits.push_back(std::move(way));
+	}
+
+	// The gates of a `needs` or an `admit` line; each bad one, or none, an error.
+	std::vector<TalkNeed> gatesOf(int number, const std::string& keyword, std::string_view gates) {
+		std::vector<TalkNeed> out;
 		if (gates.empty())
-			errors.add(number, "'needs GATE...': quest:ID, quest:ID:done or item:ID");
+			errors.add(number, "'" + keyword + " GATE...': quest:ID, quest:ID:done or item:ID");
 		while (!gates.empty()) {
 			const size_t space = gates.find_first_of(" \t");
 			const std::string_view word = gates.substr(0, space);
 			gates = trimmed(space == std::string_view::npos ? std::string_view{} : gates.substr(space));
 			if (const std::optional<TalkNeed> need = parseNeed(word, number))
-				block.needs.push_back(*need);
+				out.push_back(*need);
 			else
-				errors.add(number, "needs '" + std::string(word) + "': quest:ID, quest:ID:done or item:ID");
+				errors.add(number, keyword + " '" + std::string(word) + "': quest:ID, quest:ID:done or item:ID");
 		}
+		return out;
 	}
 
 	// A training hall's master (plan training-hall): a line of its own, as `teaches`.

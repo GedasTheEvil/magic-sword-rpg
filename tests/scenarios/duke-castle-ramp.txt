@@ -1,0 +1,7 @@
+# duke-castle: the ramp up the duke's hill from its foot, the gate tower at its top.
+map kernave
+at 268 273
+face 45
+look 14
+wait 3
+shot view

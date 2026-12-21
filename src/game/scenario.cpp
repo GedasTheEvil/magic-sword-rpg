@@ -452,7 +452,7 @@ void foldSetup() {
 		case Cmd::Date:
 			s.startDate = std::array<int, 3>{c.date[0], c.date[1], c.date[2]};
 			break;
-		default: // give, wear, spell, quick: giveItems; award, know, forget, quest, gold, food: grantAwards
+		default: // give, without, wear, spell, quick: giveItems; award, know, forget, quest, gold, food: grantAwards
 			break;
 		}
 	}
@@ -526,6 +526,15 @@ void giveItems(const Tables& tables, Party& party, std::vector<std::string>& err
 				who.spells.push_back(c.words[1]);
 			if (c.cmd == Cmd::Quick)
 				who.quickSpell = c.words[1];
+			continue;
+		}
+		if (c.cmd == Cmd::Without) { // as --without (plan kernave-duke: the steward without the duke's letter)
+			if (tables.item(c.word) == nullptr)
+				errors.push_back(
+					std::format("{} line {}: {}: no item '{}' in items/", gRun.path, c.line, c.text, c.word)
+				);
+			else
+				takeAway(party, c.word);
 			continue;
 		}
 		if (c.cmd != Cmd::Give && c.cmd != Cmd::Wear)

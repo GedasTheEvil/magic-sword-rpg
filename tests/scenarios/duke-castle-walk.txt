@@ -1,0 +1,9 @@
+# duke-castle: from inside the gate tower's passage out across the yard onto the hall's porch, to its door.
+map kernave
+at 227.6 229.6
+face 45
+wait 3
+walk forward 10.5
+use
+wait 2
+expect screen == building

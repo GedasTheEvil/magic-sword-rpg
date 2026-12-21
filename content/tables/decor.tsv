@@ -24,6 +24,9 @@
 # The magic guilds (plan magic-guilds, same script): the Guild of Fire blocks with its house on the plinth and its two
 # door posts (the steps before them a step high, walked up); its flame is an `altar` placed in front of it. The Guild
 # of Air with its tower (the gallery above the party's head).
+# The duke's castle (plan duke-castle, same script): the gate tower blocks with its two log piers and its open leaves,
+# the way between them free under the upper storey; the corner tower with its walls; the duke's hall with the house,
+# its porch floor a step up (the elder's way) and the porch posts.
 id	name	model	texture	fire	fire_at	box
 tree_oak	Oak	tree_oak				1.2 1.2 4
 tree_pine	Pine	tree_pine				0.7 0.7 5
@@ -76,3 +79,6 @@ plant_linden_blossom	Fallen linden twig	plant_linden_blossom				none
 plant_fly_agaric	Fly agarics	plant_fly_agaric				none
 plant_snowdrop	Snowdrops	plant_snowdrop				none
 plant_nightshade	Nightshade	plant_nightshade				none
+castle_gate	Gate tower	castle_gate				1.8 4.3 3.4 -2.25 0; 1.8 4.3 3.4 2.25 0; 0.12 1.45 3 -1.4 1.18; 0.12 1.45 3 1.4 1.18
+castle_tower	Tower	castle_tower				3.9 3.9 6
+duke_hall	The duke's hall	duke_hall				16.5 8.5 3.2; 3.6 2.4 0.3 0 5.33; 0.25 0.25 2.6 -1.7 6.41; 0.25 0.25 2.6 1.7 6.41

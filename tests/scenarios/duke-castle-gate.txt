@@ -1,0 +1,7 @@
+# duke-castle: the gate tower over the ramp's top, the palisade ring and the corner towers.
+map kernave
+at 234 236
+face 45
+look 6
+wait 3
+shot view

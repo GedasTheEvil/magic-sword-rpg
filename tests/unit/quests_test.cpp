@@ -8,6 +8,7 @@
 #include "../../src/rules/party_create.h"
 #include "../../src/rules/quests.h"
 #include <algorithm>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -201,9 +202,9 @@ TEST_CASE("quest: a kill goal is met on its map once its monsters are all dead, 
 }
 
 TEST_CASE("quests of a person, the quest log on the Awards page") {
-	CHECK(questsOf(partyTables(), "zieda").size() == 1);
-	CHECK(questsOf(partyTables(), "rimgaile").empty());
 	Party party = emptyParty();
+	CHECK(questsOf(partyTables(), party, "zieda").size() == 1);
+	CHECK(questsOf(partyTables(), party, "rimgaile").empty());
 	const CharacterScreenLayout layout = characterScreen(CharacterPage::Awards);
 	AwardsPageLayout page = awardsPage(layout, partyTables(), party, 0);
 	const auto anyCurrent = [&] {
@@ -229,8 +230,8 @@ TEST_CASE("the main line's opening (plan invitation-letter): a new party holds t
 	const QuestRow* call = pt->quest("answer_call");
 	REQUIRE(call != nullptr);
 	CHECK(call->giver.empty()); // no tile: the party's from the start
-	CHECK(questsOf(*pt, "").empty());
 	Party party = defaultParty(*pt);
+	CHECK(questsOf(*pt, party, "").empty());
 	giveStartingItems(*tables, *pt, TABLES_DIR, MEDIA_DIR, party, errors);
 	REQUIRE(errors.empty());
 	CHECK(countInGrids(party, "invitation_letter") == 1);
@@ -252,4 +253,57 @@ TEST_CASE("the main line's opening (plan invitation-letter): a new party holds t
 	CHECK(info.starts_with("Letter of invitation\n\nTo every free man"));
 	CHECK(info.ends_with("river road.\n\nVytenis, by his own seal.")); // a blank line between paragraphs
 	CHECK(tables->textOf("no_such_text").empty());
+}
+
+TEST_CASE(
+	"kernave-duke: a quest's `to` person shows its tile once it is given, the giver's before; a bad one is an error"
+) {
+	MapErrors errors("q");
+	PartyTables t = partyTables();
+	const std::string head = "id\tgiver\tto\ttitle\taward\tgoal\tgold\texperience\titem\toffer\twaiting\tdone\tlog\n";
+	t.quests = parseQuests(
+		head + "a\tzieda\tvaidotas\tT\tquest_herb_woman\tbring chanterelle 1\t\t\t\to\tw\td\tl\n" +
+			"b\t\tnobody\tT\tquest_herb_woman\tbring chanterelle 1\t\t\t\to\tw\td\tl\n",
+		errors
+	);
+	REQUIRE(errors.empty());
+	REQUIRE(t.quests.size() == 2);
+	CHECK(t.quests[0].to == "vaidotas");
+	Party party = emptyParty();
+	CHECK(questHolder(party, t.quests[0]) == "zieda"); // on offer: the giver's
+	CHECK(questsOf(t, party, "zieda").front()->id == "a");
+	party.quests["a"].given = true;
+	CHECK(questHolder(party, t.quests[0]) == "vaidotas"); // given: brought to vaidotas
+	CHECK(std::ranges::none_of(questsOf(t, party, "zieda"), [](const QuestRow* q) { return q->id == "a"; }));
+	CHECK(questsOf(t, party, "vaidotas").front()->id == "a");
+	CHECK(questHolder(party, *partyTables().quest("herb_woman")) == "zieda"); // no `to`: the giver throughout
+
+	std::vector<std::string> found;
+	checkQuests(t, tables(), "tables", CONTENT_DIR "maps", found);
+	REQUIRE(found.size() == 1);
+	CHECK(found[0] == "tables/quests.tsv:3: to: no person 'nobody' in npcs.tsv");
+}
+
+TEST_CASE("kernave-duke: the duke takes his letter: answer_call done, 1000 experience each, no gold, the letter gone") {
+	std::vector<std::string> errors;
+	Party party = defaultParty(partyTables());
+	giveStartingItems(tables(), partyTables(), TABLES_DIR, MEDIA_DIR, party, errors);
+	REQUIRE(errors.empty());
+	const QuestRow& call = *partyTables().quest("answer_call");
+	CHECK(questHolder(party, call) == "vytenis");
+	REQUIRE(questsOf(partyTables(), party, "vytenis").size() == 1);
+	const int gold = party.gold;
+	std::vector<std::int64_t> before;
+	for (const Character& c : party.members)
+		before.push_back(c.experience);
+	const QuestTalk said = talk(party, "answer_call");
+	CHECK(said.said == call.done);
+	CHECK(said.said.find("I will have a task") != std::string::npos);
+	CHECK(questStep(party, call) == QuestStep::Done);
+	CHECK(countInGrids(party, "invitation_letter") == 0);
+	CHECK(party.gold == gold);
+	for (size_t m = 0; m < party.members.size(); m++)
+		CHECK(party.members[m].experience == before[m] + 1000);
+	CHECK(talk(party, "answer_call").said == call.done); // thanked for again, nothing more
+	CHECK(party.members[0].experience == before[0] + 1000);
 }

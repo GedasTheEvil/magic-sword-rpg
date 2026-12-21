@@ -30,6 +30,11 @@ bool holds(const std::vector<TalkNeed>& needs, const Party& party) {
 	return std::ranges::all_of(needs, [&](const TalkNeed& n) { return holds(n, party); });
 }
 
+bool admitted(const Talk* talk, const Party& party) {
+	return talk == nullptr || talk->admits.empty() ||
+		   std::ranges::any_of(talk->admits, [&](const std::vector<TalkNeed>& way) { return holds(way, party); });
+}
+
 std::string talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick) {
 	switch (talkAccess(talker, party)) {
 	case TalkAccess::Foreign:
@@ -67,7 +72,7 @@ std::vector<TalkOption> talkOptions(const Talker& talker, const Party& party, co
 			for (const Topic& t : talker.talk->topics)
 				if (holds(t.needs, party))
 					options.push_back({Kind::Topic, t.id, t.title});
-			for (const QuestRow* q : questsOf(tables, talker.person->id))
+			for (const QuestRow* q : questsOf(tables, party, talker.person->id))
 				options.push_back({Kind::Quest, q->id, q->title});
 			for (const Teaching& t : talker.talk->teaches)
 				options.push_back({Kind::Learn, t.id, learnTitle(tables, t.id)});
@@ -152,5 +157,7 @@ void checkTalkNeeds(
 			check(topic.needs);
 		for (const GatedGreeting& g : t.gated)
 			check(g.needs);
+		for (const std::vector<TalkNeed>& way : t.admits)
+			check(way);
 	}
 }

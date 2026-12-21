@@ -794,7 +794,10 @@ and a walker's model, texture, height, facing and pace). What a person says: `co
 `greeting`, `line` (a pool, one at random: the nameless villagers share one file) and `topic ID TITLE`, each followed
 by its text; quests and shops add their tiles there. A `needs` line right under a greeting or a topic gates it (plan
 talk-options): `needs quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a member carries it); a gated greeting
-replaces the plain one while it holds (the first that holds).
+replaces the plain one while it holds (the first that holds). `admit GATE...` lines (plan kernave-duke) put a person
+behind a door keeper: they show on their building's screen only while every gate of one `admit` line holds (the duke
+Vytenis: `admit item:invitation_letter`, `admit quest:answer_call:done`; his steward Daugirdas, alone on the screen
+otherwise, turns the party away).
 
 **The building screen** (full screen, MM's): the building's name; its people's portraits two to a row on the left,
 their names under them; the text field right, the option tiles under it. One person inside greets the party at once;
@@ -834,8 +837,10 @@ bat in the bat cave (200 gold, 500 experience, his bow).
 
 A quest with no giver is the party's from a new game, with no tile (plan
 [invitation-letter](plan/solved/invitation-letter.feature.md)): "Answer the duke's call", its bring goal's item (the
-duke's letter) in the first character's grid; it stays current until the duke takes the letter (plan
-[dukes-errand](plan/dukes-errand.feature.draft.opus.md)).
+duke's letter) in the first character's grid; it stays current until the duke takes the letter. A quest's `to` person
+(plan kernave-duke) shows its tile once it is given, its giver before (none: the giver throughout): the duke Vytenis in
+his hall in Kernavė's castle shows "Answer the duke's call", takes the letter (1000 experience each, no gold) and thanks
+the party with a hint of a task to come (his errand: plan [dukes-errand](plan/dukes-errand.feature.draft.opus.md)).
 
 ## Trade
 

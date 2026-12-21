@@ -84,6 +84,9 @@ void LinkScreens::openBuilding(const std::string& id) {
 	title_ = row != nullptr ? row->name : displayName(id);
 	text_ = row != nullptr ? row->text : "Nobody answers the door.";
 	people_ = tables_ != nullptr ? tables_->peopleIn(id) : std::vector<const NpcRow*>{};
+	// Behind a door keeper (plan kernave-duke): only those who let the party in.
+	if (party_ != nullptr)
+		std::erase_if(people_, [this](const NpcRow* who) { return !admitted(talkOf(*who), *party_); });
 	picked_ = -1;
 	shown_.reset();
 	shop_.setShop(nullptr);

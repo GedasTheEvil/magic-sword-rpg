@@ -78,6 +78,19 @@ The magic guilds (plan magic-guilds; each a shop for its members, design.md Magi
   a carved board, blue and red), a blue eight-pointed star over the door, chimes of bone and iron hanging from the
   gallery's rail. Box 5.2 x 5.2 x 4.
 
+The duke's castle (plan duke-castle; on Kernavė's highest hill fort, tools/map/sets/duke_castle.tsv rings it with
+palisade stretches):
+
+* castle_gate: the gate tower over the ramp: two log piers 1.5 x 4 m either side of a 3 m way, an upper storey of logs
+  6 x 4 m across both from 3.4 m up (three slits in front, one each side, a door at the back), shingled, its ridge
+  along the palisade; the plank leaves standing open inwards against the piers. 7.7 m wide (the log ends): the
+  palisade meets each side. Boxes: the piers, the leaves.
+* castle_tower: a corner tower, logs 3.6 m square and 6.4 m high, slits up its walls, a door at the back (the yard),
+  a square shingled roof to a point and a pole. Box 3.9 x 3.9 x 6.
+* duke_hall: the duke's hall, a long log house 16 x 8 m, 3.2 m to the eaves, shingled, a wide double door under a
+  porch (the elder's, wider: `porch`), eight windows round it, two smoke louvres on the ridge, the duke's sign over
+  the door (a red shield, two white spears crossed: our own). Boxes: the house, the porch floor, its posts.
+
 Closed, opaque meshes; textures RGB, albedo x ambient occlusion, no metal (trees.py). Wood grain, plank seams and
 shingle rows are procedural, in object space, by the axis the part runs along (the `_x`, `_y`, `_z` materials).
 No normal maps: the engine draws models without them (only the terrain and the indoor walls have them).
@@ -111,7 +124,8 @@ from trees import colour_ramp, fresh, lumpy, multiply, noise_ramp, normal_z, rev
 COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
-          "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air"]
+          "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
+          "duke_hall"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512}  # default 1024
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
@@ -664,17 +678,19 @@ def build_log_house_elder(b, M):
     log_house(b, M, W, D, 2.7, math.radians(42), "shingle", doors=((0.0, 1.0, 1.85),),
               windows=(("front", -2.6, 1.05), ("front", 2.6, 1.05), ("left", -1.0, 1.05), ("left", 1.2, 1.05),
                        ("right", 0.0, 1.05), ("back", -2.0, 1.05), ("back", 2.0, 1.05)), seed=4, ov=(0.7, 0.7, 0.5))
-    # The porch (prieangis): a plank floor a step up, two posts at its front, its own gable roof turned to face out.
-    pw, pd = 2.6, 2.0
+    porch(b, M, D, 2.6, 2.0, 2.25)
+
+
+def porch(b, M, D, pw, pd, post_h):
+    """The porch (prieangis) in front of a house D deep: a plank floor a step up (0.3 m), pw wide and pd out, two posts
+    at its front, a low rail along its sides, its own gable roof turned to face out."""
     y0, y1 = -D / 2 - LOG_R, -D / 2 - LOG_R - pd
     b.add(box((0, (y0 + y1) / 2, 0.3 - 0.15 - SINK / 2), (pw + 0.2, pd, 0.3 + SINK)), M["planks_y"], "root", "deck")
-    post_h = 2.25
     for x in (-pw / 2, pw / 2):
         b.add(log((x, y1 + 0.12, 0.3), (x, y1 + 0.12, post_h + 0.1), 0.09), M["wood_z"], "root", "post")
         b.add(log((x, y0 - 0.1, 0.3), (x, y0 - 0.1, post_h + 0.1), 0.09), M["wood_z"], "root", "post")
         b.add(log((x, y0, post_h + 0.05), (x, y1 - 0.1, post_h + 0.05), 0.08), M["wood_y"], "root", "beam")
     b.add(log((-pw / 2 - 0.1, y1 + 0.12, post_h + 0.05), (pw / 2 + 0.1, y1 + 0.12, post_h + 0.05), 0.08), M["wood_x"], "root", "beam")
-    # A low rail along the porch's sides.
     for x in (-pw / 2, pw / 2):
         b.add(log((x, y0, 0.95), (x, y1 + 0.12, 0.95), 0.05), M["wood_y"], "root", "rail")
     # Its roof: built along x, turned to run along y out of the front wall.
@@ -1407,6 +1423,91 @@ def build_guild_air(b, M):
                   (0, yf - 0.03, 2.45), (1, 0, 0), (0, 0, 1), 0.03), M["bone"], "root", "star")
 
 
+# ---------------------------------------------------------------- the duke's castle (plan duke-castle)
+
+
+def build_castle_gate(b, M):
+    # Two log piers either side of the way, an upper storey of logs across both on beams, its gable roof's ridge
+    # along x (along the palisade), the plank leaves standing open inwards against the piers.
+    W, D = 6.0, 4.0
+    pw, gap, z_up, h = 1.5, 3.0, 3.4, 6.2
+    for k, side in enumerate((-1, 1)):
+        before = len(b.verts)
+        log_walls(b, M, pw, D, z_up, z0=0.1, seed=40 + k, ext=0.15)
+        sill_stones(b, M, pw, D, 40 + k)
+        b.verts[before:] = [p + V((side * (gap / 2 + pw / 2), 0, 0)) for p in b.verts[before:]]
+    # The beams over the way, the storey's floor on them.
+    for y in (-D / 2 + 0.25, 0.0, D / 2 - 0.25):
+        b.add(log((-W / 2 - 0.2, y, z_up - 0.12), (W / 2 + 0.2, y, z_up - 0.12), 0.15), M["wood_x"], "root", "beam")
+    b.add(box((0, 0, z_up - 0.3), (gap, D, 0.06)), M["planks_y"], "root", "ceiling")
+    pitch = math.radians(44)
+    holes = {"front": [(a - 0.12, a + 0.12, z_up + 0.9, z_up + 1.5) for a in (-1.8, 0.0, 1.8)],
+             "back": [(-0.35, 0.35, z_up + 0.2, z_up + 1.7)], "left": [(-0.12, 0.12, z_up + 0.9, z_up + 1.5)],
+             "right": [(-0.12, 0.12, z_up + 0.9, z_up + 1.5)]}
+    top = log_walls(b, M, W, D, h, z0=z_up, holes=holes, gable=(pitch, h), seed=42)
+    for wall, a in (("front", -1.8), ("front", 0.0), ("front", 1.8), ("left", 0.0), ("right", 0.0)):
+        frame(b, M, wall, W, D, a - 0.12, a + 0.12, z_up + 0.9, z_up + 1.5, LOG_R, M["wood_z"])
+    door(b, M, "back", W, D, -0.35, 0.35, z_up + 0.2, z_up + 1.7)
+    gable_roof(b, M, W + 2 * EXT + 1.0, D / 2 + LOG_R, top, pitch, "shingle", 0.6, 0.6)
+    # The leaves, swung open inwards (+y) against the piers' inner faces.
+    lw, lh = gap / 2 - 0.05, 3.0
+    for side in (-1, 1):
+        x = side * (gap / 2 - 0.1)
+        b.add(box((x, -D / 2 + 0.1 + lw / 2, lh / 2 + 0.05), (0.08, lw, lh)), M["planks_y"], "root", "leaf")
+        for zz in (0.5, lh - 0.4):
+            b.add(box((x - side * 0.06, -D / 2 + 0.1 + lw / 2, zz), (0.04, lw - 0.1, 0.14)), M["wood_y"], "root", "leaf")
+
+
+def build_castle_tower(b, M):
+    W = D = 3.6
+    h = 6.4
+    holes = {wall: [(-0.12, 0.12, 4.4, 5.0)] for wall in ("front", "back", "left", "right")}
+    holes["front"].append((-0.12, 0.12, 2.0, 2.6))
+    holes["back"].append((-0.4, 0.4, 0.05, 1.85))
+    top = log_walls(b, M, W, D, h, holes=holes, seed=44)
+    for wall in ("front", "back", "left", "right"):
+        frame(b, M, wall, W, D, -0.12, 0.12, 4.4, 5.0, LOG_R, M["wood_z"])
+    frame(b, M, "front", W, D, -0.12, 0.12, 2.0, 2.6, LOG_R, M["wood_z"])
+    door(b, M, "back", W, D, -0.4, 0.4, 0.15, 1.85)
+    sill_stones(b, M, W, D, 44)
+    # A square shingled roof to a point, a pole on top.
+    r0 = (W / 2 + EXT + 0.45) * math.sqrt(2)
+    peak = top + 3.1
+    b.add(octagon([(r0, top + 0.05), (r0 * 0.96, top + 0.2), (0.1, peak)], sides=4), M["shingle_wall"], "root", "roof")
+    b.add(log((0, 0, peak - 0.3), (0, 0, peak + 1.0), 0.05, n=6), M["wood_z"], "root", "pole")
+    b.add(ellipsoid((0, 0, peak + 1.05), (0.08, 0.08, 0.08), n=8, rings=5), M["wood_z"], "root", "knob")
+
+
+def build_duke_hall(b, M):
+    W, D = 16.0, 8.0
+    log_house(b, M, W, D, 3.2, math.radians(44), "shingle", doors=((0.0, 1.6, 2.1),),
+              windows=(("front", -6.0, 1.2), ("front", -3.3, 1.2), ("front", 3.3, 1.2), ("front", 6.0, 1.2),
+                       ("back", -5.0, 1.2), ("back", 0.0, 1.2), ("back", 5.0, 1.2), ("left", -1.8, 1.2), ("left", 1.8, 1.2),
+                       ("right", -1.8, 1.2), ("right", 1.8, 1.2)), seed=46, ov=(0.8, 0.8, 0.6))
+    porch(b, M, D, 3.4, 2.4, 2.5)
+    # Two smoke louvres on the ridge, plank boxes with their own little roofs.
+    ridge = 3.2 + (D / 2 + LOG_R) * math.tan(math.radians(44))
+    for x in (-4.0, 4.0):
+        lz = ridge - 0.2
+        b.add(box((x, 0, lz + 0.25), (1.1, 0.9, 0.5)), M["planks_x"], "root", "louvre")
+        for y in (-0.46, 0.46):
+            b.add(box((x, y, lz + 0.28), (0.7, 0.03, 0.22)), M["pane"], "root", "louvre")
+        gable_roof(b, M, 1.5, 0.5, lz + 0.5, math.radians(40), "shingle", 0.15, 0.15, heads=False,
+                   place=lambda g, x=x: turn_z(g, 0, (x, 0, 0)))
+    # The duke's sign over the door, on the logs (our own): a red shield, two white spears crossed on it.
+    yf = -D / 2 - LOG_R - 0.04
+    zc = 2.85
+    shield = [(-0.42, 0.4), (0.42, 0.4), (0.42, -0.05), (0.0, -0.5), (-0.42, -0.05)]
+    b.add(extrude(shield, (0, yf, zc), (1, 0, 0), (0, 0, 1), 0.04), M["paint_red"], "root", "sign")
+    for side in (-1, 1):
+        a = math.radians(side * 32)
+        d = V((math.sin(a), 0, math.cos(a)))
+        b.add(slab(V((0, yf - 0.03, zc - 0.02)), d * 0.4, V((0, 0.015, 0)), V((math.cos(a), 0, -math.sin(a))) * 0.03), M["bone"], "root",
+              "sign")
+        tip = V((0, yf - 0.035, zc - 0.02)) + d * 0.4
+        b.add(extrude([(0.0, 0.0), (0.06, -0.02), (0.0, 0.16), (-0.06, -0.02)], tip, (math.cos(a), 0, -math.sin(a)), d, 0.02), M["bone"],
+              "root", "sign")
+
 BUILDERS = {
     "log_house": build_log_house,
     "log_house_small": build_log_house_small,
@@ -1433,6 +1534,9 @@ BUILDERS = {
     "barrel_stack": build_barrel_stack,
     "guild_fire": build_guild_fire,
     "guild_air": build_guild_air,
+    "castle_gate": build_castle_gate,
+    "castle_tower": build_castle_tower,
+    "duke_hall": build_duke_hall,
 }
 
 
