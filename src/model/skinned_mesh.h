@@ -53,6 +53,9 @@ class SkinnedMesh {
 	std::vector<Mat4f> above;
 	std::vector<JointPose> rest; // the joints' own transforms in the file, for a joint a clip does not move
 	std::vector<SkinClip> clips;
+	// A material of alphaMode MASK on a primitive (plan mpfb-brows-walkers: card hair): its alphaCutoff, the texture's
+	// alpha at or below it cut out (DefaultShader::Kind::AlphaTest); -1: opaque, the alpha a metal mask as an MD3's.
+	float alphaCutoff = -1.f;
 	// Applied after the skinning: the model's scale and offset (Centrify / Normalize), as an Md3Mesh's vertices.
 	ModelNormalization normalization;
 

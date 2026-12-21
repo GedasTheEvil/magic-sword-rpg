@@ -567,7 +567,7 @@ def old_parts(head, build, name, mat, solid_voxel=None, smooth=3):
 
 
 def skin_material(name, face):
-    """The skin: its colour from the vertex colour "paint" (the lips and brows painted on it), a little subsurface."""
+    """The skin: its colour from the vertex colour "paint" (the lips painted on it), a little subsurface."""
     m = bpy.data.materials.new(name)
     nt = m.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
@@ -605,18 +605,14 @@ SKIN_GAMMA, SKIN_GAIN = 1.3, 0.85
 
 def paint_skin(ob, head, face, people=None):
     """The vertex colour "paint" on the skin object (a region of head.src): the skin, the lips (as the body's
-    `people` paints them, doll_body.PEOPLES; none: the old soft paint), the brows."""
+    `people` paints them, doll_body.PEOPLES; none: the old soft paint), stubble, the hair's roots. The brows are an
+    asset now (brow_objects, plan mpfb-brows-walkers)."""
     skin = V(tuple(c ** SKIN_GAMMA * SKIN_GAIN for c in hexc(face["skin"])[:3]))
     look = doll_body.PEOPLES[people].get("lips") if people else None
     lip = V(tuple(c * f for c, f in zip(skin, look["tint"] if look else (0.8, 0.52, 0.5))))
-    brow = V(hexc(face["hair"], 0.75)[:3])
-    inv = head.frame.inverted()
-    (er, rr), (el, rl) = BODY.eyes(head.src)
-    eyes = [inv @ er, inv @ el]
     attr = ob.data.color_attributes.new("paint", "FLOAT_COLOR", "POINT")
     orig = ob.data.attributes["orig"].data
     lips = W["lips"]
-    thick = face.get("brow", 1.0)
     hair = V(hexc(face["hair"], 0.8)[:3])
     stubble = beard_area(head) if face.get("beard") == "stubble" else None
     style = face["hair_style"]
@@ -630,14 +626,19 @@ def paint_skin(ob, head, face, people=None):
             c = c.lerp(hair, 0.32)
         if edge:  # the hair's roots under its edge (not on a tonsure's shaven crown)
             c = c.lerp(hair, 0.7 * smoothstep(-0.008, 0.0, edge(v.co)) * (1.0 - crown(v.co) if crown else 1.0))
-        q = inv @ v.co
-        if q.y < 0 and v.normal.y < 0.2:
-            for e in eyes:
-                dx = q.x - e.x
-                arch = 0.017 + 0.004 * (1 - (dx / 0.024) ** 2) - 0.002 * (dx * (1 if e.x > 0 else -1) / 0.024)
-                w = smoothstep(0.026, 0.02, abs(dx)) * smoothstep(0.0045 * thick, 0.0025 * thick, abs(q.z - e.z - arch))
-                c = c.lerp(brow, 0.85 * w)
         attr.data[v.index].color = tuple(c) + (1.0,)
+
+
+def brow_objects(head, face, objs, rest=None):
+    """The face's brows and lashes (plan mpfb-brows-walkers; doll_hair.brows_of, lashes_of): Mindfront's strand
+    meshes fitted as the hair is (to the posed body, so an expression's brow targets move them), the brows in the
+    hair's colour a little darker, the lashes dark. `rest`: the body's coordinates at rest (none: the doll's)."""
+    turn = BODY.head_turn().to_3x3()
+    posed = [v.co.copy() for v in head.src.data.vertices]
+    rest = BODY.last_rest if rest is None else rest
+    for name, gain in ((doll_hair.brows_of(face), doll_hair.BROW_GAIN), (doll_hair.lashes_of(face),
+                                                                          doll_hair.LASH_GAIN)):
+        objs.append(doll_hair.fitted(name, rest, posed, turn, hexc(face["hair"], gain)[:3], name))
 
 
 def eye_objects(head, face, objs):
@@ -713,14 +714,15 @@ def scalp(head, name, mat, kind, grow=0.003, thick=0.005, keep=None, low=None):
     return ob
 
 
-def hair_parts(face, head, objs):
-    """The portrait's hair, beard and headgear (built in the old head frame about the MPFB head)."""
+def hair_parts(face, head, objs, cards=None):
+    """The portrait's hair, beard and headgear (built in the old head frame about the MPFB head); the asset hair's
+    card objects into `cards` (none: into objs; a walker's go apart, plan mpfb-brows-walkers)."""
     style = face["hair_style"]
-    # the shells' hair (the old way, plan mpfb-hair: what no asset gives, the walkers until mpfb-brows-walkers): matte
+    # the shells' hair (the old way, plan mpfb-hair: what no asset gives, a bald man's fringe): matte
     hair = material("hair_" + face["hair"], hexc(face["hair"]), rough=0.85, stripes=("X", 160.0, 0.22), bump=0.2)
     gear = face.get("headgear")
     if face.get("hair_asset") or face.get("beard_asset"):
-        asset_hair(face, head, objs)
+        asset_hair(face, head, objs if cards is None else cards)
     if face.get("hair_asset"):
         style = "asset"  # the shells below are the old way (plan mpfb-hair)
     if style in ("short", "tonsure", "braids", "bun", "long", "curls"):
@@ -1043,6 +1045,7 @@ def figure(face, n, extra=None, macros=None):
     head, skin = skin_objects(face, n, src, doll_body.people_of(doll_body.MACROS[n] if macros is None else macros))
     objs = [skin]
     eye_objects(head, face, objs)
+    brow_objects(head, face, objs)
     hair_parts(face, head, objs)
     clothes(face, n, src, objs)
     hand = right_hand(skin)

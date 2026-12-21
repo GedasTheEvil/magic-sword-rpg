@@ -1,0 +1,6 @@
+# Plan mpfb-brows-walkers: old Butrimas by the well, his card beard cut out by its alpha; the street's walkers.
+map pagirys
+at 222 289
+face 180
+wait 3
+shot street

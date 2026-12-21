@@ -1,0 +1,5 @@
+# Card hair on the walkers (plan mpfb-brows-walkers): old Butrimas by the well in Pagirys, his white beard of strands;
+# the other walkers (the farmer, the boy, the young woman) pass by: hair with see-through edges, no black blocks.
+map pagirys
+at 222 289
+face 180

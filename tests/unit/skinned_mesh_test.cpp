@@ -48,6 +48,15 @@ TEST_CASE("a skinned .glb loads its mesh, its joints parent first and its clips 
 	CHECK_FALSE(SkinnedMesh{}.Load("tests/unit/data/no-such.glb"));
 }
 
+TEST_CASE("a .glb whose material is alphaMode MASK loads with its cutoff (plan mpfb-brows-walkers)") {
+	SkinnedMesh plain, cards;
+	REQUIRE(plain.Load(FIXTURE));
+	CHECK(plain.alphaCutoff < 0.f); // no material: opaque, the alpha a metal mask
+	REQUIRE(cards.Load("tests/unit/data/skin_mask.glb"));
+	CHECK(cards.alphaCutoff == doctest::Approx(0.4f));
+	CHECK(cards.vertexCount == 3);
+}
+
 TEST_CASE("a vertex is skinned by its joints' weights at a known pose") {
 	SkinnedMesh mesh;
 	REQUIRE(mesh.Load(FIXTURE));

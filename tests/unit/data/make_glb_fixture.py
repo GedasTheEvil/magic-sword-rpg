@@ -2,7 +2,8 @@
 joints, "root" at the origin and "hand.R" one up, and a triangle: vertex 0 on the root, 1 on the hand, 2 half on each.
 Two clips, the way gltf_export.py writes them: "base" (2 frames, the hand turning 90 degrees round z) and "att"
 (3 frames, the root at x 1, 2 and 3: its frame 0 is not the bind pose). The joints are listed child first, so the
-loader has to order them.
+loader has to order them. skin_mask.glb is the same with a material of alphaMode MASK, cutoff 0.4 (plan
+mpfb-brows-walkers: card hair cut out by its texture's alpha).
 
     python3 tests/unit/data/make_glb_fixture.py
 """
@@ -40,7 +41,7 @@ class Builder:
         return len(self.accessors) - 1
 
 
-def main():
+def write(name, material=None):
     b = Builder()
     pos = b.add("f", [(0, 0, 0), (0, 1, 0), (0.5, 1, 0)], "VEC3", 5126, 34962, minmax=True)
     nrm = b.add("f", [(0, 0, 1)] * 3, "VEC3", 5126, 34962)
@@ -80,14 +81,22 @@ def main():
         "bufferViews": b.views,
         "buffers": [{"byteLength": len(b.bin)}],
     }
+    if material:
+        gltf["materials"] = [material]
+        gltf["meshes"][0]["primitives"][0]["material"] = 0
     text = json.dumps(gltf, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     binary = bytes(b.bin) + b"\0" * (-len(b.bin) % 4)
     total = 12 + 8 + len(text) + 8 + len(binary)
     out = struct.pack("<4sII", b"glTF", 2, total) + struct.pack("<I4s", len(text), b"JSON") + text
     out += struct.pack("<I4s", len(binary), b"BIN\0") + binary
-    with open(os.path.join(HERE, "skin.glb"), "wb") as f:
+    with open(os.path.join(HERE, name), "wb") as f:
         f.write(out)
+
+
+def main():
+    write("skin.glb")
+    write("skin_mask.glb", {"name": "cards", "alphaMode": "MASK", "alphaCutoff": 0.4})
 
 
 if __name__ == "__main__":

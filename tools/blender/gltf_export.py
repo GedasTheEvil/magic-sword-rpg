@@ -4,8 +4,10 @@ One file per model: the mesh once in its bind pose with up to 4 bone weights a v
 a named animation sampled once a frame, frames 0 .. N-1 as the MD3 files have them (a loop's key N, its frame 0 again,
 is left out). The animation of the clip with file suffix "_att" is named "att"; the reference clip's (suffix "") is
 "base" (src/model/skinned_mesh.h, ClipName). Axes and units: the exporter's Y-up is the game's (md3.py: x, z, -y), the
-engine scales the model (Centrify) as it does an MD3. No material and no texture inside: the game binds
-media/textures/<category>/<name>.png as for the MD3 files (UVs stored with v flipped, as there).
+engine scales the model (Centrify) as it does an MD3. No texture inside: the game binds
+media/textures/<category>/<name>.png as for the MD3 files (UVs stored with v flipped, as there). No material either,
+but for a texture whose alpha cuts the mesh out (card hair, plan mpfb-brows-walkers): `alpha_cutoff` writes one
+material of alphaMode MASK on every primitive (SkinnedMesh::alphaCutoff).
 
 A rig with more bones than the game's 64 joints (MPFB's 163): `keep` names the bones that move, fold_bones folds the
 others (fixed relative to a kept one in every frame) into the mesh and their kept ancestors.
@@ -93,10 +95,32 @@ def fold_bones(mesh_obj, rig, keep, action):
     return [b.name for b in dropped]
 
 
-def export_glb(obj, rig, clips, path, keep=None):
+def mask_material(path, cutoff):
+    """Rewrites the .glb at path with one material, alphaMode MASK at cutoff, on every primitive."""
+    import json
+    import struct
+
+    with open(path, "rb") as f:
+        data = f.read()
+    size, _ = struct.unpack_from("<I4s", data, 12)
+    gltf = json.loads(data[20:20 + size])
+    rest = data[20 + size:]
+    gltf["materials"] = [{"name": "cutout", "alphaMode": "MASK", "alphaCutoff": cutoff, "doubleSided": True}]
+    for mesh in gltf["meshes"]:
+        for prim in mesh["primitives"]:
+            prim["material"] = 0
+    text = json.dumps(gltf, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    out = struct.pack("<I4s", len(text), b"JSON") + text + rest
+    with open(path, "wb") as f:
+        f.write(struct.pack("<4sII", b"glTF", 2, 12 + len(out)) + out)
+
+
+def export_glb(obj, rig, clips, path, keep=None, alpha_cutoff=None):
     """clips = [(action_name, file_suffix, frame_count)]: each becomes the animation clip_name(suffix), frame_count
-    samples from its frame 0. keep: the bones to export as joints (fold_bones folds the others; None: all). Writes
-    path (into its group folder, plan media-groups); returns its size in bytes."""
+    samples from its frame 0. keep: the bones to export as joints (fold_bones folds the others; None: all);
+    alpha_cutoff: the texture's alpha cuts the mesh out at it (mask_material). Writes path (into its group folder,
+    plan media-groups); returns its size in bytes."""
     import sys
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     import media_paths
@@ -175,6 +199,8 @@ def export_glb(obj, rig, clips, path, keep=None):
         rig.animation_data.action = saved[0]
         scene.frame_start, scene.frame_end, scene.render.fps = saved[2], saved[3], saved[4]
         scene.frame_set(saved[1])
+    if alpha_cutoff is not None:
+        mask_material(path, alpha_cutoff)
     size = os.path.getsize(path)
     print("Exported {} + {} -> {}: {} clips, {} bytes".format(obj.name, rig.name, path, len(clips), size))
     return size

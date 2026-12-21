@@ -74,7 +74,8 @@ void AnimatedModel::Show(const AnimPlayback& p, int textureId) const {
 	style.tint[1] = current.g;
 	style.tint[2] = current.b;
 	style.tint[3] = current.a;
-	Lighting::setMetalMask(true);
+	const SkinnedMesh* skin = Skin();
+	Lighting::setMetalMask(skin == nullptr || skin->alphaCutoff < 0.f); // a cutout's alpha is not a metal mask
 	draw(p, textureId, style, Lighting::use);
 	Lighting::setMetalMask(false);
 }
@@ -89,7 +90,13 @@ void AnimatedModel::draw(
 ) const {
 	glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(textureId));
 	if (skinned) {
-		skinned->Draw(skinClip, BlendOf(p, FrameCount(), loop, GameClock::now(), gAnimationRate), style, program);
+		const float cutoff = skinned->Mesh().alphaCutoff;
+		DefaultShader::Style cut = style;
+		if (cutoff >= 0.f && style.kind == DefaultShader::Kind::Texture) { // card hair (plan mpfb-brows-walkers)
+			cut.kind = DefaultShader::Kind::AlphaTest;
+			cut.alphaRef = cutoff;
+		}
+		skinned->Draw(skinClip, BlendOf(p, FrameCount(), loop, GameClock::now(), gAnimationRate), cut, program);
 		return;
 	}
 	if (!compiled)

@@ -34,7 +34,13 @@ The legs are posed by a two-bone solve (hip, knee forward, ankle) on MPFB's uppe
 its pitch, pivoting on the heel or the ball; the toes stay flat on the floor.
 
 Low-poly: the hidden skin under the clothes is left out, the whole is decimated to about TARGET_VERTS (the face
-decimated less), and the high-poly figure's materials are baked onto it (selected to active: albedo times AO).
+decimated less), and the high-poly figure's materials are baked onto it (selected to active: albedo times AO), the
+brows and lashes too (strand meshes, only baked).
+Hair and beards (plan mpfb-brows-walkers): the face's MPFB assets as cards, as on the portraits, kept whole (a
+collapse folds a beard's thin cards away; 1000 to 10000 vertices an asset) and out of the bake: an asset's texture,
+tinted, is a tile in the texture's top strip (CARD_STRIP, the baked body below it) with its alpha, and the .glb's
+material is alphaMode MASK (CARD_ALPHA), so the engine cuts the strands out. A walker without asset hair keeps an RGB
+texture and no material.
 """
 
 import argparse
@@ -54,6 +60,7 @@ sys.path.insert(0, os.path.join(REPO, "tools", "blender"))
 sys.path.insert(0, HERE)
 
 import doll_body  # noqa: E402
+import doll_hair  # noqa: E402
 import paper_doll as pd  # noqa: E402
 import villagers  # noqa: E402
 from bl_ext.blender_org.mpfb.services.humanservice import HumanService  # noqa: E402
@@ -76,6 +83,9 @@ FEET_IN = 0.62  # the feet's x of their rest x (A pose apart; nearer in a walk)
 ARM_SWING = math.radians(17)
 HEAD_UV = 2.2
 FACE_KEEP = 0.6  # the face decimated less: its weight in the inverted decimate group
+CARD_STRIP = 0.25  # the texture's top share: the hair cards' tiles; the baked body's UVs below it
+CARD_TILES = 4  # tiles across the strip (square: CARD_STRIP of the texture each)
+CARD_ALPHA = 0.3  # the .glb's alphaCutoff: the engine drops a texel at or below it
 SHOE = {}  # the shoes' measures from the left shoe (`measure_shoes`): sole height, heel back and toe front of the ankle
 
 
@@ -523,6 +533,19 @@ def measure_shoes(objs, ankle):
     print("SHOE", {k: round(x, 3) for k, x in SHOE.items()})
 
 
+def uv_into(ob, u0, v0, w, h, name=None):
+    """The object's active UVs (each wrapped into 0..1) moved into the rectangle at (u0, v0), w by h; the layer named
+    `name` (the low model's: the join keeps one map)."""
+    uv = ob.data.uv_layers.active
+    if name:
+        uv.name = name
+    for d in uv.data:
+        u, vv = d.uv
+        if not (0.0 <= u <= 1.0 and 0.0 <= vv <= 1.0):
+            u, vv = u % 1.0, vv % 1.0
+        d.uv = (u0 + u * w, v0 + vv * h)
+
+
 def decimate(ob, verts, face_group):
     for _ in range(6):  # the protected face keeps a share: again until the whole is small enough
         if len(ob.data.vertices) <= verts * 1.04:
@@ -539,8 +562,9 @@ def decimate(ob, verts, face_group):
         print("DECIMATE", len(ob.data.vertices))
 
 
-def bake(high, low, path, size, samples):
-    """The high figure's albedo times AO onto the low one's UVs (selected to active), saved RGB."""
+def bake(high, low, path, size, samples, tiles=()):
+    """The high figure's albedo times AO onto the low one's UVs (selected to active), saved RGB; with `tiles` (the hair
+    cards', doll_hair.tile) RGBA, the tiles side by side in the top strip (CARD_STRIP), the body opaque."""
     import numpy as np
 
     sc = bpy.context.scene
@@ -568,7 +592,13 @@ def bake(high, low, path, size, samples):
         images[kind] = np.array(img.pixels[:]).reshape(-1, 4)
     out = images["DIFFUSE"].copy()
     out[:, :3] = out[:, :3] * (0.5 + 0.5 * images["AO"][:, :1])
-    tex = bpy.data.images.new("villager_tex", size, size, alpha=False)
+    out[:, 3] = 1.0
+    if tiles:
+        grid = out.reshape(size, size, 4)  # rows bottom first: the strip is the last rows
+        for k, t in enumerate(tiles):
+            n = len(t)
+            grid[size - n:, k * n:(k + 1) * n] = t
+    tex = bpy.data.images.new("villager_tex", size, size, alpha=bool(tiles))
     tex.pixels = out.ravel().tolist()
     import common  # noqa: PLC0415
 
@@ -601,8 +631,11 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     head, skin = skin_part(face, vid, src, doll_body.people_of(v["macros"]))
     objs = [skin]
     pd.eye_objects(head, face, objs)
-    # The asset hair's cards need alpha in the engine first (plan mpfb-brows-walkers): a walker keeps the shells.
-    pd.hair_parts({k: x for k, x in face.items() if k not in ("hair_asset", "beard_asset")}, head, objs)
+    body.last_rest = body.ref_coords  # the assets' size: the body at rest (doll_hair.fitted)
+    marks = []  # baked onto the skin, not in the model: the brows and lashes
+    pd.brow_objects(head, face, marks)
+    cards = []  # the asset hair: cards with their own tiles of the texture
+    pd.hair_parts(face, head, objs, cards)
     pd.clothes(face, vid, src, objs)
     if face.get("female"):  # what the dress hides: no faces to bake through, no vertices to spend
         trim(objs, "trousers", lambda co: co.z > 0.36)
@@ -617,7 +650,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
             rigid[o] = "lowerarm02.L"
         reset(rig)
     bpy.data.objects.remove(src)
-    skin_to_rig(objs, body, rigid)
+    skin_to_rig(objs + cards, body, rigid)
     # the face decimated less: a group on the head's front
     eyes = head.frame.translation
     for o in objs:
@@ -630,6 +663,8 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     low.name = "villager"
     bpy.context.scene.collection.objects.link(low)
     decimate(low, TARGET_VERTS, os.environ.get("FACE_GROUP", "face_detail"))
+    if marks:
+        high = join_all([high] + marks, "high")
     print("VERTS high", len(high.data.vertices), "low", len(low.data.vertices), "tris",
           sum(len(p.vertices) - 2 for p in low.data.polygons))
     body.ref.hide_viewport = True
@@ -641,8 +676,15 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
         neck = pd.J["neck"].z - 0.04
         tags = [1 if v.co.z > neck else 0 for v in low.data.vertices]
         common.uv_unwrap(low, tags, boost={1: (head.frame.translation, HEAD_UV)})
+        if cards:
+            uv_into(low, 0.0, 0.0, 1.0, 1.0 - CARD_STRIP)
+            for k, c in enumerate(cards):
+                uv_into(c, k * CARD_STRIP, 1.0 - CARD_STRIP, CARD_STRIP, CARD_STRIP, low.data.uv_layers.active.name)
         if bake_texture:
-            bake(high, low, os.path.join(TEXTURES, v["model"] + ".png"), size, samples)
+            tiles = [doll_hair.tile(c, int(size * CARD_STRIP), CARD_ALPHA) for c in cards]
+            bake(high, low, os.path.join(TEXTURES, v["model"] + ".png"), size, samples, tiles)
+    if cards:
+        low = join_all([low] + cards, "villager")
     for g in list(low.vertex_groups):
         if g.name == "face_detail":
             low.vertex_groups.remove(g)
@@ -667,7 +709,8 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
 
         clips = [(walk.name, "", WALK_FRAMES), (idle.name, "_idle", IDLE_FRAMES), (att.name, "_att", ATT_FRAMES),
                  (die.name, "_die", DIE_FRAMES)]
-        common.export_glb(low, rig, v["model"], clips, "villagers", keep=KEEP_BONES)
+        common.export_glb(low, rig, v["model"], clips, "villagers", keep=KEEP_BONES,
+                          alpha_cutoff=CARD_ALPHA if cards else None)
     return low, rig
 
 

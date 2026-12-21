@@ -62,11 +62,13 @@ cross, its foot longer, in a ring; dark on a white habit, white on a dark one.
 **Hair** (the user, 2026-12-21: the shell hair looked like glazed clay): hair, beards, brows and lashes are strands,
 never a solid shell. Every person made from an MPFB body (portraits, doll figures, villagers, walkers, later NPCs) takes
 them from the installed MPFB asset packs (card meshes with an alpha texture, fitted by their `.mhclo`: plans
-[mpfb-hair](plan/solved/mpfb-hair.feature.md), [mpfb-brows-walkers](plan/mpfb-brows-walkers.feature.draft.opus.md)),
+[mpfb-hair](plan/solved/mpfb-hair.feature.md), [mpfb-brows-walkers](plan/mpfb-brows-walkers.feature.md)),
 tinted to the face's hair colour, matte (rough, low specular, no sheen). Only what no asset gives may be our own (a
 tonsure's cut, stubble painted on the skin, a bald man's fringe), and then it is matte and soft-edged too. A new face
-or villager names its hair and beard assets (`hair_asset`, `beard_asset`); the 3D walkers keep matte shells until plan
-mpfb-brows-walkers.
+or villager names its hair and beard assets (`hair_asset`, `beard_asset`); its brows and lashes come by sex and brow
+thickness (`brows=`, `lashes=` to name its own). The 3D walkers wear the same assets as cards too (the implementer's
+choice in plan mpfb-brows-walkers, over matte shells): the engine cuts them out by their texture's alpha (a `.glb`
+material of alphaMode MASK); their brows and lashes are baked onto the skin.
 
 Portraits 8 to 15 are Baltic, 16 to 19 Germanic (17 the tonsured Missionary, the default party's), 20 to 23 Slavic.
 The variety faces (portraits 0 to 7, the first ones made) have no people: they keep MPFB's old even race mix, pinned,

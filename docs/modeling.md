@@ -88,13 +88,24 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   Cycles `transparent_max_bounces` 32 (`setup_scene`). A tonsure cuts the crown out of a short asset (`drop`). Never
   grow a new hair or beard as a solid shell (`scalp` and `shell` for hair, `beard_objects`: the old way, left only for
   what no asset gives (a bald man's fringe), matte; `scalp` stays for cloth on the head: a scarf, a hood, a veil).
-  Hidden hair (under a scarf, veil or hood) names no asset. The walkers (`villager.py`) drop the assets and keep the
-  shells until plan mpfb-brows-walkers gives the engine alpha.
+  Hidden hair (under a scarf, veil or hood) names no asset. Brows and lashes (plan mpfb-brows-walkers): Mindfront's
+  eyebrows01 and eyelashes01 (CC0), every hair a strand of the mesh, no texture (`doll_hair.material` gives them the
+  colour alone): `paper_doll.brow_objects` fits them as the hair, on the posed body, so an expression's `eyebrows-*`
+  units move them; `doll_hair.brows_of` picks by sex, age (an old man's unkempt) and the face's `brow` thickness
+  (`BROWS`, or the face's `brows=`), `lashes_of` by sex (`lashes=`); the brows the hair's colour times 0.75, the lashes
+  times 0.3. The skin paints no brows any more.
+  The walkers (`villager.py`) wear the assets as cards, whole (a collapse decimate folds a beard's thin cards away):
+  each asset's texture, tinted (`doll_hair.tile`), is a 256 px tile in the top quarter of the walker's 1024 texture
+  (the baked body's UVs squeezed below it), its alpha raised until as many texels pass the cutoff as the full texture
+  has opaque; the `.glb` gets one material of alphaMode MASK (`gltf_export.mask_material`, cutoff `CARD_ALPHA`), which
+  the engine reads as `SkinnedMesh::alphaCutoff`: the model is drawn alpha-tested, its alpha no metal mask. The brows
+  and lashes are only baked onto the skin. A walker without asset hair keeps an RGB texture and no material.
   Pick an asset by its `.thumb`, and try it on our heads (its fringe may fall over the face; several hair01 braids
   do): a render of one face with the asset beats the thumbnail. Assets in use (mpfb-hair): short01, short02, short04,
   afro01 (MakeHuman system, CC0), culturalibre_hair_01, _02 (CC0), rehmanpolanski_hair_bun_brown (CC0),
   wdg_scruffy_beard, rehmanpolanski_beard_viking, rehmanpolanski_moustache_viking, grinsegold_beard_sigmund_wip
-  (bodyparts05, CC0); **CC-BY, credits owed**: elvs_braid_bun, elvs_braided_rows (hair02, by Elvaerwyn,
+  (bodyparts05, CC0), mindfront_eyebrows_02, _04, _07, _09 to _13 and mindfront_eyelashes_01, _02 (eyebrows01,
+  eyelashes01, by Mindfront, CC0; plan mpfb-brows-walkers); **CC-BY, credits owed**: elvs_braid_bun, elvs_braided_rows (hair02, by Elvaerwyn,
   makehumancommunity.org nodes 2177, 1659): plan credits lists them.
 * `tools/blender/models/common.py` - shared helpers: loft/tube/ellipsoid, chain_weights, Builder, make_material,
   finish_mesh, uv_unwrap, bake_texture, metal, export_files. Model scripts import it (with `importlib.reload` for live iteration).
