@@ -311,3 +311,9 @@ Features:
 Features:
 
 * `baltic-folk-signs`: Real Baltic folk signs in the rune atlas
+
+## 0.43.0 (2026-12-21)
+
+Features:
+
+* `mpfb-brows-walkers`: MPFB brows and lashes on the portraits, card hair on the walkers

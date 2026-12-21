@@ -1,6 +1,6 @@
 # MPFB brows and lashes on the portraits, card hair on the walkers
 
-Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio high, needs [mpfb-hair](solved/mpfb-hair.feature.md) first.
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio high, needs [mpfb-hair](mpfb-hair.feature.md) first.
 
 ## Idea
 

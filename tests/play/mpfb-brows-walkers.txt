@@ -1,3 +1,0 @@
-# MPFB brows and lashes (plan mpfb-brows-walkers): the creation screen; step through the 24 portraits: brows of
-# strands in the hair's colour, dark lashes on every face.
-party create
