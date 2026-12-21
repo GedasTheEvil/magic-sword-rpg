@@ -1,0 +1,23 @@
+# Shadow draw distance: the sun's cascades and light shadows reach only as far as they pay
+
+Status: draft 2026-12-21, size M, needs [perf-tools](perf-tools.feature.draft.opus.md) first.
+
+## Idea
+
+Shadows (plan realistic-shadows: sun cascades in `src/render/sun_shadow.*`, light cube maps in `shadow_maps.*`,
+terrain casters by range in `terrain_view.h`) are likely the most costly pass outdoors. Use
+[perf-tools](perf-tools.feature.draft.opus.md) numbers to cut their reach where nobody sees the difference.
+
+## Plan
+
+* Measure the shadow pass alone at the benchmark spots; write the numbers here.
+* Sun: tune the cascade split distances and the last cascade's far end; fade the shadow out before its edge.
+  Casters: cull small decor from the far cascades (a grass tuft needs no shadow at 80 m).
+* Lights: cube maps only for lights within a range of the party (beyond it the light shines without a shadow), and
+  re-render a light's cube map only when something in it moved.
+* Maybe a quality setting (shadow distance near/normal/far); ask the user first.
+
+## Play-test
+
+* Noon on open hills and dusk with long shadows: no visible shadow edge moving with the party.
+* A dungeon room with several flames: shadows look the same, FPS higher than the numbers here.
