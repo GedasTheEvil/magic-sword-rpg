@@ -1,6 +1,6 @@
 # Weapon enchantments of Fire and of Frost add no damage on a hit
 
-Status: implemented 2026-12-20, waiting for the user's play-test. Was: draft 2026-12-20, size S, needs nothing first.
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-20, waiting for the user's play-test. Was: draft 2026-12-20, size S, needs nothing first.
 
 ## Repro
 
@@ -10,7 +10,7 @@ Status: implemented 2026-12-20, waiting for the user's play-test. Was: draft 202
 ## Expected
 
 The enchantment adds its fire damage (the effect `damage_fire`, its amount) to the hit, cut by the monster's fire
-resistance, as [design.md](../design.md#items) promises ("Long sword of Fire"); `of_frost` the same with water.
+resistance, as [design.md](../../design.md#items) promises ("Long sword of Fire"); `of_frost` the same with water.
 
 ## Actual
 

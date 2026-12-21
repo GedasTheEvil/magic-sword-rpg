@@ -18,7 +18,7 @@ multicultural in districts: each people settled its own part of the town round t
   who speak only their district's tongue (npcs.tsv `speaks`); keepers and traders the Olden tongue too.
 * The church's door leads to its screen; its services come with plan church-temple.
 * `bin/mapcheck` clean.
-* A training hall (plan [training-hall](training-hall.feature.md)): a master whose talk has `trains MAX`,
+* A training hall (plan [training-hall](solved/training-hall.feature.md)): a master whose talk has `trains MAX`,
   higher than Laumkiemis's 10 (agent's default: 20), in a building of a district.
 
 ## Play-test

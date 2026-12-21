@@ -286,7 +286,7 @@ sides, Baltic ones only in larger Baltic towns. Whether the other path's guild r
 has a highest level it trains). A level brings skill points (5 + the new level / 10, MM6's; the user,
 2026-12-20) and more health and mana (the current ones rise with the maxima). A hall is a master, a person whose talk
 file has `trains MAX`; a level costs 50 gold times the level the character has (plan
-[training-hall](plan/training-hall.feature.md)). Laumkiemis's: Gedgaudas, the old warrior in the elder's
+[training-hall](plan/solved/training-hall.feature.md)). Laumkiemis's: Gedgaudas, the old warrior in the elder's
 house, trains up to level 10 (the user, 2026-12-20). Health: the class base plus,
 per level, its gain and the endurance bonus (MM's). Mana: the same with the casting attribute (intellect, personality,
 both for the Herbalist, none for the Fighter).

@@ -1,13 +1,13 @@
 # Training hall: levels for gold, skill points, health and mana
 
-Status: implemented 2026-12-20, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
+Status: solved 2026-12-21 (play-tested by the user). Was: implemented 2026-12-20, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
 Found 2026-12-20 (the project's gaps): experience piles up and the Stats page says "a training hall trains it", but
 nothing raises a character's level, and skill points come only from the debug option. With no level-ups, nothing
 else in the progression (skills, ranks, promotions) can happen in play. The rule is decided in
-[design.md](../design.md#party) (Levels at a training hall); this plan builds it.
+[design.md](../../design.md#party) (Levels at a training hall); this plan builds it.
 
 ## Plan
 
@@ -17,7 +17,7 @@ else in the progression (skills, ranks, promotions) can happen in play. The rule
 * Price per level: `TRAINING_PRICE` (50) x the level the character has, in code beside `experienceFor` (as built:
   the experience thresholds and skill costs are code too).
 * A level up: `level + 1`; skill points 5 + level / 10, MM6's (the user, 2026-12-20; the new level's, rounded down); health and mana
-  maxima by the class gain and the endurance or casting bonus ([design.md](../design.md#party)); the message line
+  maxima by the class gain and the endurance or casting bonus ([design.md](../../design.md#party)); the message line
   (no smile: the faces have no such expression yet). One level per click; a character with experience for several needs several.
 * Where (the user, 2026-12-20): Laumkiemis has one, training up to level 10, so the first village has progress. Its
   building (as built): the elder's house, his brother Gedgaudas, the old warrior (npcs.tsv, a portrait, talk).

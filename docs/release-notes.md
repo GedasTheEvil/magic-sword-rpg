@@ -267,3 +267,14 @@ Features:
 Features:
 
 * `save-load`: Save and load: slots, quick save, the first save format
+
+## 0.37.0 (2026-12-21)
+
+Features:
+
+* `alchemy-base`: Alchemy: the empty bottle, five basic colours, potion power, explosions
+* `training-hall`: Training hall: levels for gold, skill points, health and mana
+
+Bugs:
+
+* `enchant-weapon-damage`: Weapon enchantments of Fire and of Frost add no damage on a hit
