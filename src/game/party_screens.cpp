@@ -50,12 +50,13 @@ bool CharacterScreen::handle(const SDL_Event& event, ScreenContext& c) {
 	else if (held_ && event.type == SDL_EVENT_MOUSE_BUTTON_UP && left)
 		leftUp(event, c, *held_);
 	else if (!held_ && event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && right) {
-		// A right-click on an item identifies it (plan unidentified-items), then shows its info box while held (plan
-		// right-click-info).
+		// A right-click on an item mends it when broken (plan repair-skill), else identifies it (plan
+		// unidentified-items), then shows its info box while held (plan right-click-info).
 		const ui::Point p = c.screenPoint(event.button.x, event.button.y);
-		if (const std::string text =
-				identifyAt(tables_, partyTables_, game_.party, member_, layout_, pictures_, p.x, p.y);
-			!text.empty())
+		std::string text = repairAt(tables_, partyTables_, game_.party, member_, layout_, pictures_, p.x, p.y);
+		if (text.empty())
+			text = identifyAt(tables_, partyTables_, game_.party, member_, layout_, pictures_, p.x, p.y);
+		if (!text.empty())
 			ui::message(text);
 		ui::holdInfo();
 	} else

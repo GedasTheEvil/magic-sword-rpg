@@ -1,0 +1,10 @@
+# Plan repair-skill: the ooze (break 10 %) ahead in the test region; character 1 wears a sword, armour, helm, boots.
+# Let it bite until something breaks: the message line names it, the item turns red, the Stats page's numbers drop.
+map test-region
+at 95 228
+face 270
+look -12
+wear 1 sword
+wear 1 leather_armour
+wear 1 iron_helm
+wear 1 leather_boots

@@ -8,8 +8,7 @@
 namespace {
 
 const ItemRow* worn(const Tables& tables, const Character& c, Slot slot, ItemKind kind) {
-	const Item& item = c.doll[static_cast<size_t>(slot)];
-	const ItemRow* row = item.empty() ? nullptr : tables.item(item.id);
+	const ItemRow* row = workingRow(tables, c.doll[static_cast<size_t>(slot)]); // a broken one: the fist
 	return row != nullptr && row->kind == kind ? row : nullptr;
 }
 
@@ -31,6 +30,20 @@ std::optional<DamageType> enchantmentDamage(Effect effect) {
 }
 
 } // namespace
+
+int breakWorn(Character& c, int chance, Rng& rng) {
+	if (chance <= 0 || !rng.percent(chance))
+		return -1;
+	std::vector<int> whole;
+	for (int p = 0; p < DOLL_POSITIONS; p++)
+		if (const Item& item = c.doll[static_cast<size_t>(p)]; !item.empty() && !item.broken)
+			whole.push_back(p);
+	if (whole.empty())
+		return -1;
+	const int p = whole[static_cast<size_t>(rng.below(static_cast<int>(whole.size())))];
+	c.doll[static_cast<size_t>(p)].broken = true;
+	return p;
+}
 
 float hitChance(int attack, int armourClass) {
 	const float a = 5.f + 2.f * static_cast<float>(std::max(attack, 0));

@@ -49,7 +49,7 @@ bool buysKind(const ShopRow& shop, const ItemRow& row) { return shop.buys[static
 
 std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 	constexpr TsvColumn COLUMNS[] =
-		{{"id", true}, {"keeper", true}, {"stock"}, {"buys"}, {"identify"}, {"meal"}, {"guild"}};
+		{{"id", true}, {"keeper", true}, {"stock"}, {"buys"}, {"identify"}, {"meal"}, {"guild"}, {"repair"}, {"mends"}};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<ShopRow> rows;
@@ -66,16 +66,21 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 			s.stock = *stock;
 		else
 			r.error("stock", why);
-		for (const std::string& kind : r.ids("buys")) {
-			const auto* it = std::ranges::find(ITEM_KIND_FILES, kind);
-			if (it == ITEM_KIND_FILES.end())
-				r.error(
-					"buys",
-					"'" + kind + "' is not an item kind (the files of items/: melee, armour, potions, ...)"
-				);
-			else
-				s.buys[static_cast<size_t>(it - ITEM_KIND_FILES.begin())] = true;
-		}
+		const auto kinds = [&r](const char* column, std::array<bool, ITEM_KINDS>& out) {
+			for (const std::string& kind : r.ids(column)) {
+				const auto* it = std::ranges::find(ITEM_KIND_FILES, kind);
+				if (it == ITEM_KIND_FILES.end())
+					r.error(
+						column,
+						"'" + kind + "' is not an item kind (the files of items/: melee, armour, potions, ...)"
+					);
+				else
+					out[static_cast<size_t>(it - ITEM_KIND_FILES.begin())] = true;
+			}
+		};
+		kinds("buys", s.buys);
+		kinds("mends", s.mends); // plan repair-skill
+		s.repair = r.integer("repair", 0, 100, 0);
 		s.identify = r.integer("identify", 0, 100'000, 0);
 		s.meal = r.integer("meal", 0, 1'000, 0);
 		s.guild = r.id("guild");
@@ -143,14 +148,28 @@ std::optional<int> salePrice(const Tables& tables, const ShopRow& shop, const It
 	if (row == nullptr || !buysKind(shop, *row) || row->value < 1)
 		return std::nullopt;
 	const int share = SALE_SHARE + terms.haggle;
-	// An unidentified one: the base row's sale price alone, halved.
-	const int price = item.identified ? itemValue(tables, item) * share / 100 : row->value * share / 200;
+	// An unidentified one: the base row's sale price alone, halved; a broken one a BROKEN_SALE_DIVISOR-th of it.
+	const int whole = item.identified ? itemValue(tables, item) * share / 100 : row->value * share / 200;
+	const int price = item.broken ? whole / BROKEN_SALE_DIVISOR : whole;
 	return std::max(terms.tongue == Tongue::Foreign ? price * (100 - FOREIGN_MARKUP) / 100 : price, 1);
 }
 
 bool identifies(const Tables& tables, const ShopRow& shop, const Item& item) {
 	const ItemRow* row = tables.item(item.id);
 	return shop.identify > 0 && row != nullptr && buysKind(shop, *row);
+}
+
+bool mends(const Tables& tables, const ShopRow& shop, const Item& item) {
+	const ItemRow* row = tables.item(item.id);
+	if (shop.repair < 1 || row == nullptr)
+		return false;
+	const bool listed = std::ranges::any_of(shop.mends, [](bool k) { return k; });
+	return (listed ? shop.mends : shop.buys)[static_cast<size_t>(row->kind)];
+}
+
+int repairFee(const Tables& tables, const ShopRow& shop, const Item& item, const PriceTerms& terms) {
+	const int fee = std::max(itemValue(tables, item) * shop.repair / 100 * (100 - terms.haggle) / 100, 1);
+	return terms.tongue == Tongue::Foreign ? fee * (100 + FOREIGN_MARKUP) / 100 : fee;
 }
 
 std::vector<Ware> shelf(
@@ -252,6 +271,32 @@ Trade identifyFor(const Tables& tables, const ShopRow& shop, Party& party, int m
 	party.gold -= shop.identify;
 	item.identified = true;
 	return {true, std::format("{} identifies the {} for {} gold", who, itemName(tables, item), shop.identify)};
+}
+
+Trade repairFor(
+	const Tables& tables,
+	const ShopRow& shop,
+	Party& party,
+	int member,
+	int x,
+	int y,
+	const PriceTerms& terms
+) {
+	PlacedItem* placed = party.members[static_cast<size_t>(member)].inventory.at(x, y);
+	if (placed == nullptr)
+		return {};
+	Item& item = placed->item;
+	const std::string who = keeperName(tables, shop), name = itemName(tables, item);
+	if (!item.broken)
+		return {false, "The " + name + " is not broken"};
+	if (!mends(tables, shop, item))
+		return {false, std::format("{} cannot mend the {}", who, name)};
+	const int fee = repairFee(tables, shop, item, terms);
+	if (party.gold < fee)
+		return {false, std::format("Not enough gold: mending the {} costs {}", name, fee)};
+	party.gold -= fee;
+	item.broken = false;
+	return {true, std::format("{} mends the {} for {} gold", who, name, fee)};
 }
 
 namespace {

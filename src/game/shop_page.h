@@ -52,7 +52,7 @@ class ShopPage {
 	[[nodiscard]] std::vector<std::string> options() const;
 	// A tile taken: its page; Back (the last, or past it) closes the page.
 	void choose(int option);
-	// The page shown, for the scenarios: "buy", "sell", "identify"; empty: closed.
+	// The page shown, for the scenarios: "buy", "sell", "identify", "repair"; empty: closed.
 	[[nodiscard]] std::string topic() const;
 	// A click at (x, y) on the canvas: a ware bought, an item sold or identified (the message line says so). False: it
 	// is not on the grid.
@@ -61,7 +61,7 @@ class ShopPage {
 	void draw(const ui::TalkLayout& l, int hoveredOption, float x, float y, const ShopDeal& deal, const ShopLook& look);
 
   private:
-	enum class Page : std::uint8_t { None, Buy, Sell, Identify };
+	enum class Page : std::uint8_t { None, Buy, Sell, Identify, Repair };
 	Page page_ = Page::None;
 	const ShopRow* shop_ = nullptr;
 	std::vector<Page> tiles_; // before Back

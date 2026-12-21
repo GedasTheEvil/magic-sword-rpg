@@ -17,7 +17,9 @@ class ItemIcons {
 	// Its picture's texture; 0 when it cannot be read.
 	[[nodiscard]] int texture(const ItemRow& item);
 	// Its picture over `r` (a field where it has none).
-	void draw(const ItemRow& item, const ui::Rect& r, float alpha = 1.f);
+	static constexpr ui::Color WHOLE{1.f, 1.f, 1.f};
+	static constexpr ui::Color BROKEN_TINT{1.35f, 0.42f, 0.36f}; // a broken item, red (plan repair-skill)
+	void draw(const ItemRow& item, const ui::Rect& r, float alpha = 1.f, ui::Color tint = WHOLE);
 	// A rune item's signs for its info box (plan letters-runes; ui::info): none for an item without signs.
 	[[nodiscard]] ui::InfoSigns signs(const Tables& tables, const ItemRow& item);
 	// The "?" in the top right corner of an unidentified item (plan unidentified-items), in `small`; between shapes.

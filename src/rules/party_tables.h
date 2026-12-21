@@ -184,6 +184,8 @@ struct ShopRow {
 	std::vector<std::pair<std::string, int>> stock; // each item id it sells and how many (no restock yet)
 	std::array<bool, ITEM_KINDS> buys{}; // by ItemKind: the kinds it buys and identifies
 	int identify = 0; // gold an item to identify; 0: it does not
+	int repair = 0; // percent of an item's value to mend it (plan repair-skill); 0: it does not
+	std::array<bool, ITEM_KINDS> mends{}; // by ItemKind: the kinds it mends; none listed: the kinds it buys
 	int meal = 0; // gold a meal (the tavern); 0: it sells no food
 	std::string guild; // a guild's shop (plan magic-guilds): the membership (a guild award) a buyer needs; empty: none
 	int line = 0;

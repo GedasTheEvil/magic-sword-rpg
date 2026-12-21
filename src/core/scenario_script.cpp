@@ -83,6 +83,13 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Mana, "mana", true, false, "character N's mana"},
 	FieldDef{Field::Items, "items", true, false, "the items in character N's grid"},
 	FieldDef{Field::Worn, "worn", true, false, "the items on character N's doll"},
+	FieldDef{
+		Field::Broken,
+		"broken",
+		true,
+		false,
+		"character N's broken items, worn and in the grid (plan repair-skill)"
+	},
 	FieldDef{Field::Gold, "gold", false, false, "the party's gold"},
 	FieldDef{Field::Points, "points", true, false, "character N's skill points"},
 	FieldDef{Field::Skills, "skills", true, false, "the sum of character N's skill levels"},

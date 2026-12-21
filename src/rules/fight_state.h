@@ -215,6 +215,8 @@ class FightState {
 	void setUp(size_t i); // monster i shown with its model, its radius and recovery set; no model: gone
 	void restore(size_t i); // monster i as the map's kills say: its corpse where it fell, or gone (looted)
 	void died(const FightParty& p, int i);
+	// A landed hit's break roll (plan repair-skill): "; Darius's Spear breaks!" for the message line, empty for none.
+	std::string breaks(const FightParty& p, Character& c, const MonsterRow& row);
 	void bite(const FightParty& p, int i);
 	void land(const FightParty& p, const Missile& m);
 	void landOnCharacter(const FightParty& p, const Missile& m); // a monster's missile (plan fight-damage-paths)

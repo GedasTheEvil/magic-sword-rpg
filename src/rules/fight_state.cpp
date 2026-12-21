@@ -2,6 +2,7 @@
 #include "character_stats.h"
 #include "combat.h"
 #include "damage.h"
+#include "item.h"
 #include "../core/logger.h"
 #include "../world/map_lines.h"
 #include <algorithm>
@@ -230,6 +231,15 @@ void FightState::flyMissiles(const FightParty& p, float seconds) {
 	std::erase_if(missiles_, [](const Missile& m) { return m.left <= 0.f; });
 }
 
+std::string FightState::breaks(const FightParty& p, Character& c, const MonsterRow& row) {
+	const int broken = breakWorn(c, row.breaks, rng_); // plan repair-skill
+	if (broken < 0)
+		return {};
+	const std::string what = itemName(*p.tables, c.doll[static_cast<size_t>(broken)]);
+	LOG_INFO("fight", std::format("{}'s {} breaks", c.name, what));
+	return std::format("; {}'s {} breaks!", c.name, what);
+}
+
 void FightState::bite(const FightParty& p, int i) {
 	const Monster& m = monsters_.all[static_cast<size_t>(i)];
 	Party& party = *p.party;
@@ -244,7 +254,7 @@ void FightState::bite(const FightParty& p, int i) {
 	}
 	const int damage = damageCharacter(*p.tables, c, DamageType::Physical, std::max(0, rollDice(m.row->damage, rng_)));
 	const char* verb = m.row->clips == ClipSet::Villager ? "hits" : "bites"; // a person strikes
-	say(std::format("{} {} {} for {}", m.row->name, verb, c.name, damage));
+	say(std::format("{} {} {} for {}{}", m.row->name, verb, c.name, damage, breaks(p, c, *m.row)));
 	LOG_INFO("fight", std::format("{} {} {} for {}: health {}", m.row->name, verb, c.name, damage, c.health));
 	if (::partyDown(*p.partyTables, party))
 		down_ = true;
@@ -283,7 +293,7 @@ void FightState::landOnCharacter(const FightParty& p, const Missile& shot) {
 		return;
 	}
 	const int taken = damageCharacter(*p.tables, c, shot.type, shot.damage);
-	say(std::format("{} hits {} for {}", row.name, c.name, taken));
+	say(std::format("{} hits {} for {}{}", row.name, c.name, taken, breaks(p, c, row)));
 	LOG_INFO("fight", std::format("{} hits {} for {}: health {}", row.name, c.name, taken, c.health));
 	if (::partyDown(*p.partyTables, *p.party))
 		down_ = true;

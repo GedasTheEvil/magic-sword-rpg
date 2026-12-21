@@ -290,6 +290,40 @@ TEST_CASE("save-load: the first format's save keeps loading (AGENTS.md, Save gam
 	CHECK(potion);
 }
 
+TEST_CASE("repair-skill: a broken item saves and loads broken; a save before the field loads it whole") {
+	GameState g = playedGame();
+	Character& c = g.party.members[0];
+	const int worn = static_cast<int>(Slot::MainHand); // a doll position by its slot
+	c.doll[static_cast<size_t>(worn)] = Item{"sword"};
+	c.doll[static_cast<size_t>(worn)].broken = true;
+	REQUIRE_FALSE(c.inventory.items().empty());
+	const PlacedItem first = c.inventory.items().front();
+	c.inventory.at(first.x, first.y)->item.broken = true;
+	const std::string text = writeSave(g, headOf(g));
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const std::unique_ptr<GameState> back = readSave(text, saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	const Character& b = back->party.members[0];
+	CHECK(b.doll[static_cast<size_t>(worn)].broken);
+	const PlacedItem* again = b.inventory.at(first.x, first.y);
+	REQUIRE(again != nullptr);
+	CHECK(again->item.broken);
+	// The first format's fixture has no broken field: every item whole.
+	std::string old;
+	REQUIRE(readWholeFile("tests/saves/v1.sav", old));
+	const std::unique_ptr<GameState> v1 = load(old, warnings, error);
+	REQUIRE_MESSAGE(v1, error);
+	for (const Character& m : v1->party.members) {
+		for (const Item& item : m.doll)
+			CHECK_FALSE(item.broken);
+		for (const PlacedItem& p : m.inventory.items())
+			CHECK_FALSE(p.item.broken);
+	}
+}
+
 TEST_CASE("save-load: the slots, newest first for Load, in order for Save; a broken one can't load") {
 	const std::filesystem::path dir = freshDir("msr-save-slots-test");
 	const GameState g = playedGame();

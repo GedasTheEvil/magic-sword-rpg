@@ -50,7 +50,7 @@ std::string positionName(int position) {
 }
 
 void putItem(Out& out, std::string_view tag, const std::string& where, const Item& item) {
-	out.put(tag, where, item.id, item.enchantment, item.amount, item.identified, item.power);
+	out.put(tag, where, item.id, item.enchantment, item.amount, item.identified, item.power, item.broken);
 }
 
 void putBuff(Out& out, std::string_view tag, const Buff& b) {
@@ -101,7 +101,8 @@ void putMember(Out& out, int index, const Character& c) {
 			placed.item.enchantment,
 			placed.item.amount,
 			placed.item.identified,
-			placed.item.power
+			placed.item.power,
+			placed.item.broken
 		);
 	for (const std::string& award : c.awards)
 		out.put("award", award);
@@ -306,8 +307,9 @@ class Reader {
 		return k;
 	}
 
-	// An item from fields i to i + 3 (id, enchantment, amount, identified) and i + 4 (a potion's power, plan
-	// alchemy-base: missing in an older save, the row's fixed power); none, a warning, when the tables lack it.
+	// An item from fields i to i + 3 (id, enchantment, amount, identified), i + 4 (a potion's power, plan
+	// alchemy-base: missing in an older save, the row's fixed power) and i + 5 (broken, plan repair-skill: missing in
+	// an older save, whole); none, a warning, when the tables lack it.
 	bool item(size_t i, std::optional<Item>& out) {
 		Item it;
 		int identified = 1;
@@ -324,6 +326,10 @@ class Reader {
 		it.power = row->power;
 		if (has(i + 4) && !num(i + 4, it.power))
 			return bad();
+		int broken = 0;
+		if (has(i + 5) && !num(i + 5, broken))
+			return bad();
+		it.broken = broken != 0;
 		if (!it.enchantment.empty() && t_.tables.enchantment(it.enchantment) == nullptr) {
 			warn(std::format("unknown enchantment '{}' dropped from {}", it.enchantment, it.id));
 			it.enchantment.clear();

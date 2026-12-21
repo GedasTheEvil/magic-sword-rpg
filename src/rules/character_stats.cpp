@@ -14,8 +14,7 @@ namespace {
 int bonusOf(const PartyTables& tables, int value) { return attributeBonus(tables, value); }
 
 const ItemRow* wornRow(const Tables& tables, const Character& c, Slot slot) {
-	const Item& item = c.doll[static_cast<size_t>(slot)];
-	return item.empty() ? nullptr : tables.item(item.id);
+	return workingRow(tables, c.doll[static_cast<size_t>(slot)]); // a broken one gives nothing (plan repair-skill)
 }
 
 std::string signedText(int n) { return std::format("{:+}", n); }
@@ -102,7 +101,7 @@ void updateMaxima(const Tables& tables, const PartyTables& partyTables, Characte
 ArmourClass armourClass(const Tables& tables, const PartyTables& partyTables, const Character& c, bool gear) {
 	ArmourClass ac;
 	for (const Item& item : c.doll) {
-		const ItemRow* row = item.empty() ? nullptr : tables.item(item.id);
+		const ItemRow* row = workingRow(tables, item); // a broken piece gives no armour (plan repair-skill)
 		if (row == nullptr || row->kind != ItemKind::Armour)
 			continue;
 		ac.items += row->armour;

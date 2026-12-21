@@ -91,6 +91,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"resist_light"},  {"resist_dark"}, {"box"},		  {"temper"},
 	{"nerve"},		   {"sight"},		{"reach"},		  {"gold"},
 	{"flies"},		   {"wander"},		{"undead"},		  {"shy"},
+	{"break"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -530,6 +531,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.wander = r.number("wander", 0.f, 200.f, 0.f);
 		m.undead = r.flag("undead");
 		m.shy = r.number("shy", 0.f, 50.f, 0.f);
+		m.breaks = r.integer("break", 0, 100, 0);
 		if (m.shy > 0.f && m.temper != Temper::Timid)
 			r.error("shy", "only a timid monster shies");
 		if (r.rowOk() && ids.add(r, m.id))

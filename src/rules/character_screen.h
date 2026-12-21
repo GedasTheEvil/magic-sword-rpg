@@ -295,6 +295,18 @@ itemText(const Tables& tables, const PartyTables& partyTables, const Item& item,
 	float x,
 	float y
 );
+// A right-click on a broken item (plan repair-skill): the party's best repairer tries to mend it (repairByParty,
+// character.h). The message line's text; empty where there is no item or it is whole.
+std::string repairAt(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	Party& party,
+	int member,
+	const CharacterScreenLayout& layout,
+	ItemPictures& pictures,
+	float x,
+	float y
+);
 // A right-click on an item: the character tries to identify it (identify, character.h). The message line's text
 // (identifyText); empty where there is no item or it is known.
 std::string identifyAt(

@@ -127,6 +127,7 @@ struct MonsterRow {
 	float shy = 0.f; // metres: a timid one flees the party this near, in sight (plan village-animals); 0 never
 	float wander = 0.f; // metres round its place it wanders; 0 stays
 	bool undead = false; // the walking dead (plan magic-normal-spells: Turn Undead)
+	int breaks = 0; // percent: a hit that lands breaks one of the victim's worn items (plan repair-skill); 0 never
 	int line = 0;
 };
 

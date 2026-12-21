@@ -5,9 +5,11 @@
 # meal: gold a meal (empty: no food); Buy food buys a meal for each who eats at a rest. Prices: src/rules/shops.h.
 # guild (plan magic-guilds): a magic guild's shop: only a member (the guild's award, knowledge.tsv) buys its wares;
 # the memberships are sold by other villagers (`teaches guild_fire` in their talk), never at the guild.
-id	keeper	stock	buys	identify	meal	guild
-smith	tautvydas	dagger 4 hunting_knife 3 spear 3 axe 2 mace 2 sword 1 staff 2 club 3 sling 2 bow 1 leather_armour 2 iron_helm 1 round_shield 2 leather_boots 2 leather_belt 3	melee ranged armour	20
-herb_woman	zieda	potion_healing 6 potion_antidote 4 empty_bottle 12 st_johns_wort 5 wormwood 5 linden_blossom 5	potions reagents	10
-tavern	rimgaile				2
-fire_guild	ugne	rune_torchlight 3 rune_fire_resistance 2 rune_fire_bolt 2	runes books	15		guild_fire
-air_guild	audrius	rune_far_sight 3 rune_feather_fall 2 rune_sparks 2	runes books	15		guild_air
+# repair (plan repair-skill): percent of an item's value to mend a broken one (empty: it does not); mends: the item
+# kinds it mends (empty: the kinds it buys). The smith mends weapons and armour, the herb woman rings and amulets.
+id	keeper	stock	buys	identify	meal	guild	repair	mends
+smith	tautvydas	dagger 4 hunting_knife 3 spear 3 axe 2 mace 2 sword 1 staff 2 club 3 sling 2 bow 1 leather_armour 2 iron_helm 1 round_shield 2 leather_boots 2 leather_belt 3	melee ranged armour	20			20	
+herb_woman	zieda	potion_healing 6 potion_antidote 4 empty_bottle 12 st_johns_wort 5 wormwood 5 linden_blossom 5	potions reagents	10			20	jewellery
+tavern	rimgaile				2			
+fire_guild	ugne	rune_torchlight 3 rune_fire_resistance 2 rune_fire_bolt 2	runes books	15		guild_fire		
+air_guild	audrius	rune_far_sight 3 rune_feather_fall 2 rune_sparks 2	runes books	15		guild_air		

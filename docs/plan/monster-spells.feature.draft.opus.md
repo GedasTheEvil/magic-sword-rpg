@@ -15,7 +15,7 @@ characters' six resistances (design.md Party) are points, not yet a rule.
 * To refine with the user: which monsters shoot or cast, what (a missile, a school's damage), and how a
   character's resistance points cut the damage (MM's roll, or a percentage as the monsters').
 * Spells that break gear (acid, rust; the user, 2026-12-20): a spell row's `break` chance, the rule of plan
-  [repair-skill](repair-skill.feature.draft.opus.md) (a hit's chance to break one worn item).
+  [repair-skill](repair-skill.feature.md) (a hit's chance to break one worn item).
 
 ## Play-test
 

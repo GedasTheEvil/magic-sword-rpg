@@ -23,7 +23,8 @@
 constexpr int SHELF_WIDTH = 16, SHELF_HEIGHT = GRID_HEIGHT;
 
 // shops.tsv's columns: id, keeper, stock (`ITEM N [ITEM N]...`), buys (item kinds: the files of items/, `melee
-// armour`), identify (gold an item), meal (gold a meal), guild (the membership a buyer needs, plan magic-guilds). Its
+// armour`), identify (gold an item), meal (gold a meal), guild (the membership a buyer needs, plan magic-guilds),
+// repair (percent of an item's value to mend it) and mends (item kinds; empty: its buys; plan repair-skill). Its
 // own errors (a bad stock, an unknown kind, an id again) into `errors`.
 std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors);
 
@@ -68,6 +69,14 @@ struct PriceTerms {
 // FOREIGN_MARKUP percent less. None: the shop does not buy its kind, or it is worth nothing.
 [[nodiscard]] std::optional<int>
 salePrice(const Tables& tables, const ShopRow& shop, const Item& item, const PriceTerms& terms);
+// A broken item sells for a BROKEN_SALE_DIVISOR-th of its price (plan repair-skill).
+constexpr int BROKEN_SALE_DIVISOR = 4;
+// Whether the shop mends the item's kind (plan repair-skill): it mends (a repair share) and lists the kind in
+// `mends`, or with none listed buys it. The smith mends weapons and armour, the herb woman rings and amulets.
+[[nodiscard]] bool mends(const Tables& tables, const ShopRow& shop, const Item& item);
+// What mending it costs: the shop's `repair` percent of its value (itemValue), less the haggle, at least 1 gold; a
+// Foreign deal's FOREIGN_MARKUP more.
+[[nodiscard]] int repairFee(const Tables& tables, const ShopRow& shop, const Item& item, const PriceTerms& terms);
 // Whether the shop identifies the item: it identifies (a fee) and buys its kind.
 [[nodiscard]] bool identifies(const Tables& tables, const ShopRow& shop, const Item& item);
 
@@ -116,6 +125,17 @@ Trade sell(const Tables& tables, const ShopRow& shop, Party& party, int member, 
 // The shop identifies the item covering cell (x, y) of `member`'s grid for its fee: refused when it is known, not of
 // the shop's kinds, or the gold is short.
 Trade identifyFor(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y);
+// The shop mends the broken item covering cell (x, y) of `member`'s grid for repairFee at `terms` (plan
+// repair-skill): refused when it is whole, not of the kinds it mends, or the gold is short.
+Trade repairFor(
+	const Tables& tables,
+	const ShopRow& shop,
+	Party& party,
+	int member,
+	int x,
+	int y,
+	const PriceTerms& terms
+);
 // A meal for each who eats at a rest (restFood, rest.h; at least one), into the party's food, for the purse.
 Trade buyFood(const ShopRow& shop, Party& party);
 // The Buy food tile's title: "Buy food (8 gold)".

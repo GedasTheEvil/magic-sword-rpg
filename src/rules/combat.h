@@ -32,6 +32,10 @@ constexpr float MONSTER_RECOVERY_MAX = 3.f;
 [[nodiscard]] bool rollHit(int attack, int armourClass, Rng& rng);
 // The dice rolled: count times 1 to sides, plus the bonus.
 [[nodiscard]] int rollDice(const Dice& dice, Rng& rng);
+// A hit that landed breaks one of `c`'s worn items at `chance` percent (plan repair-skill, MM's; a monster's
+// `break`): picked at random among the unbroken ones (weapons, armour, rings and amulets). The doll position broken;
+// -1 for none (no roll at 0, nothing unbroken worn).
+int breakWorn(Character& c, int chance, Rng& rng);
 
 // What a character does with its action (design.md Combat, Attacking): a blow in reach, else a shot with its ranged
 // weapon within SHOT_RANGE, else nothing.

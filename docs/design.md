@@ -262,7 +262,7 @@ recovery (the level in speed points off it), master also damage + level, grandma
 the fist gets none; the maxima follow the skill at once, current health and mana stay; the Stats page shows all of it (plan
 [passive-skills](plan/passive-skills.feature.md)). Repair: some monsters' hits (and later spells) break
 a worn item, which then gives nothing until mended; mended as Identify item identifies, or by a smith for a fee
-(plan [repair-skill](plan/repair-skill.feature.draft.opus.md)).
+(plan [repair-skill](plan/repair-skill.feature.md); [Items](#items), Broken items).
 
 **Knowledge** (the user, 2026-12-14; plan [knowledge](plan/solved/knowledge.feature.md); new to MM): what a
 character knows without a level or rank: tongues, letters (reading), rune lore, cartography, foraging (a herbalist's
@@ -762,6 +762,20 @@ yet).
 **Enchantments**, MM's random bonuses on a base item ("Long sword of Fire"): one table; each applies to weapons, worn
 items (armour and jewellery: the protections) or any.
 
+**Broken items** (plan [repair-skill](plan/repair-skill.feature.md), MM's). A monster's `break` column
+(monsters.tsv, a percent; the ooze 10, rats and beasts none) is the chance that a hit of it that lands breaks one of
+the victim's worn items, picked at random among the unbroken ones (weapons, armour, rings, amulets): "Ooze bites
+Darius for 4; Darius's Sword breaks!". A broken item (`Item::broken`, saved) stays worn but gives nothing: no armour,
+no damage (a broken weapon fights as the fist), no enchantment; it is drawn red in the grid, on the doll and in a
+shop, its info box says "Broken" and the Repair power it needs; it sells for a quarter. Mending: an item's
+difficulty is its value over 30 gold, rounded up (a sword 4, plate armour 10, an enchanted ring by its enchanted
+value); a character's Repair power is the skill's level times its rank's factor, as Identify item's (normal 1, expert
+2, master 3), grandmaster mends anything. A right-click on a broken item on the character's screen: the party's
+best conscious repairer tries; a refusal says what it needs ("The Plate armour needs Repair 10: best is Darius with
+4"). Shops mend for a share of the value (shops.tsv `repair`, 20 % at the smith and the herb woman), haggled as
+prices; the smith mends the kinds he buys (weapons, armour), the herb woman rings and amulets (`mends jewellery`).
+Worn items are mended in a shop once taken off (the shop page shows the pack).
+
 **Unidentified items** (plan unidentified-items, 2026-12-11). An item the party has is its row, the enchantment on it
 (with its rolled amount) and whether it is identified (`Item`, `src/rules/item.h`: plain values, saved as they are).
 Found unidentified: every enchanted item, and a row whose `identify` column is above 0 (potions; plain gear is known).
@@ -899,8 +913,9 @@ many to the share; grandmaster the full 30 (buys at 70 %, sells at 60 %: never a
 Tautvydas (weapons and armour; buys and identifies melee, ranged and armour for 20 gold), the herb woman Žieda (healing
 potions, antidotes and three herbs; buys and identifies potions and reagents for 10), the tavern keeper Rimgailė (food,
 2 gold a meal). Without a shared tongue with the keeper the prices are 30 % worse ([Party](#party), Knowledge; plan
-[languages](plan/solved/languages.feature.md)). Not yet: repair (items do not break yet), a bed at the tavern,
-restocking.
+[languages](plan/solved/languages.feature.md)). Both mend broken items for 20 % of their value (a
+Repair tile; plan [repair-skill](plan/repair-skill.feature.md)): the smith weapons and armour, the herb
+woman rings and amulets. Not yet: a bed at the tavern, restocking.
 
 ## Time
 

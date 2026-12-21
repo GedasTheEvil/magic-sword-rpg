@@ -15,7 +15,7 @@ ui::Rect titleLabel(Font& font, const ui::Rect& strip, const std::string& title)
 namespace {
 
 const char* pageTitle(int page) {
-	constexpr std::array<const char*, 4> TITLES = {"", "Buy", "Sell", "Identify"};
+	constexpr std::array<const char*, 5> TITLES = {"", "Buy", "Sell", "Identify", "Repair"};
 	return TITLES[static_cast<size_t>(page)];
 }
 
@@ -33,6 +33,8 @@ void ShopPage::setShop(const ShopRow* shop) {
 		tiles_.push_back(Page::Sell);
 	if (shop_->identify > 0)
 		tiles_.push_back(Page::Identify);
+	if (shop_->repair > 0) // plan repair-skill
+		tiles_.push_back(Page::Repair);
 }
 
 void ShopPage::openFirst() {
@@ -57,7 +59,7 @@ std::string ShopPage::topic() const {
 	if (page_ == Page::None)
 		return {};
 	const std::string title = pageTitle(static_cast<int>(page_));
-	return {static_cast<char>(title[0] + ('a' - 'A')) + title.substr(1)}; // buy, sell, identify
+	return {static_cast<char>(title[0] + ('a' - 'A')) + title.substr(1)}; // buy, sell, identify, repair
 }
 
 ui::FieldGrid ShopPage::grid(const ui::TalkLayout& l) const {
@@ -86,6 +88,8 @@ bool ShopPage::click(const ui::TalkLayout& l, float x, float y, const ShopDeal& 
 		done = sell(*deal.tables, *shop_, *deal.party, deal.member, cx, cy, terms);
 	else if (page_ == Page::Identify)
 		done = identifyFor(*deal.tables, *shop_, *deal.party, deal.member, cx, cy);
+	else if (page_ == Page::Repair)
+		done = repairFor(*deal.tables, *shop_, *deal.party, deal.member, cx, cy, terms);
 	if (!done.message.empty())
 		ui::message(done.message);
 	return true;
@@ -149,7 +153,7 @@ void ShopPage::draw(
 			heading = about;
 			ui::info(r, itemText(tables, *deal.partyTables, it, &c), icons_.signs(tables, row)); // plan letters-runes
 		}
-		icons_.draw(row, r, dim ? 0.55f : 1.f);
+		icons_.draw(row, r, dim ? 0.55f : 1.f, it.broken ? ItemIcons::BROKEN_TINT : ItemIcons::WHOLE);
 		if (hovered && setts)
 			ui::strokeRect(r, ui::palette().ink, 0.6f, 1.5f);
 		if (!it.identified)
@@ -189,6 +193,16 @@ void ShopPage::draw(
 					price ? std::format("{}: sells for {} gold", name, *price)
 						  : std::format("{}: {} does not buy it", name, keeper.name)
 				);
+			} else if (page_ == Page::Repair) { // plan repair-skill
+				const bool can = placed.item.broken && mends(tables, *shop_, placed.item);
+				const std::string about = !placed.item.broken ? name + ": not broken"
+										  : can				  ? std::format(
+														"{}: mended for {} gold",
+														name,
+														repairFee(tables, *shop_, placed.item, terms)
+													)
+												: std::format("{}: {} cannot mend it", name, keeper.name);
+				item(placed.item, *row, r, !can, about);
 			} else {
 				const bool can = !placed.item.identified && identifies(tables, *shop_, placed.item);
 				const std::string about = placed.item.identified ? name + ": known"
@@ -201,9 +215,10 @@ void ShopPage::draw(
 			heading = std::format(
 				"{}'s pack: a click {}",
 				c.name,
-				page_ != Page::Sell ? std::format("identifies one for {} gold", shop_->identify)
-				: understood		? "sells an item"
-									: std::format("sells, {} % cheaper: no shared tongue", FOREIGN_MARKUP)
+				page_ == Page::Repair ? std::string("mends a broken item")
+				: page_ != Page::Sell ? std::format("identifies one for {} gold", shop_->identify)
+				: understood		  ? "sells an item"
+									  : std::format("sells, {} % cheaper: no shared tongue", FOREIGN_MARKUP)
 			);
 	}
 	ui::strokeRect(g.grid, ui::WOOD, 1.f, 1.5f);

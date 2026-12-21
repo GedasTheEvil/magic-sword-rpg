@@ -29,9 +29,9 @@ ui::InfoSigns ItemIcons::signs(const Tables& tables, const ItemRow& item) {
 	return out;
 }
 
-void ItemIcons::draw(const ItemRow& item, const ui::Rect& r, float alpha) {
+void ItemIcons::draw(const ItemRow& item, const ui::Rect& r, float alpha, ui::Color tint) {
 	if (const int id = texture(item); id != 0)
-		ui::texturedRect(r, id, {1.f, 1.f, 1.f}, 0, 0, 1, 1, alpha);
+		ui::texturedRect(r, id, tint, 0, 0, 1, 1, alpha);
 	else
 		ui::field(r, alpha);
 }

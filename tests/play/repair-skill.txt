@@ -1,0 +1,9 @@
+# Plan repair-skill: before the smithy in Laumkiemis. Character 1 (Repair expert 2) has a broken sword and a broken
+# plate in the grid: I, right-click each; then F, Trade, Repair: click the plate.
+map pagirys
+at 251.12 290.10
+face 252
+gold 200
+skill 1 repair expert 2
+give 1 sword!
+give 1 plate_armour!

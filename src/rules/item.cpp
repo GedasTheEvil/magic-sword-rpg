@@ -92,7 +92,15 @@ Item foundItem(const Tables& tables, std::string id, std::string enchantment, in
 }
 
 const EnchantmentRow* activeEnchantment(const Tables& tables, const Item& item) {
-	return item.identified ? enchantmentOf(tables, item) : nullptr;
+	return item.identified && !item.broken ? enchantmentOf(tables, item) : nullptr;
+}
+
+int repairDifficulty(const Tables& tables, const Item& item) {
+	return std::max(1, (itemValue(tables, item) + REPAIR_VALUE_STEP - 1) / REPAIR_VALUE_STEP);
+}
+
+const ItemRow* workingRow(const Tables& tables, const Item& item) {
+	return item.empty() || item.broken ? nullptr : tables.item(item.id);
 }
 
 std::string unknownName(const ItemRow& row) {
@@ -148,6 +156,12 @@ int itemValue(const Tables& tables, const Item& item) {
 }
 
 std::optional<Item> parseItem(const Tables& tables, std::string_view text, std::string& error) {
+	if (text.ends_with('!')) { // broken (plan repair-skill)
+		std::optional<Item> item = parseItem(tables, text.substr(0, text.size() - 1), error);
+		if (item)
+			item->broken = true;
+		return item;
+	}
 	const size_t plus = text.find('+');
 	const std::string id(text.substr(0, plus));
 	const ItemRow* row = tables.item(id);

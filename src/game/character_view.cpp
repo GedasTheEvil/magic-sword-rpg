@@ -99,7 +99,10 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 			ui::field(l.rect, 1.f);
 			continue;
 		}
-		ui::texturedRect(l.rect, id, l.position == hovered ? ui::Color{1.25f, 1.2f, 1.05f} : WHITE);
+		const ui::Color look = on.broken			   ? ItemIcons::BROKEN_TINT // plan repair-skill
+							   : l.position == hovered ? ui::Color{1.25f, 1.2f, 1.05f}
+													   : WHITE;
+		ui::texturedRect(l.rect, id, look);
 		if (!on.identified)
 			ItemIcons::unknownMark(l.rect, small_);
 	}
@@ -177,7 +180,7 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 		if (hovered)
 			ui::hoverFill(r);
 		if (const ItemRow* item = tables.item(p.item.id))
-			icons_.draw(*item, r);
+			icons_.draw(*item, r, 1.f, p.item.broken ? ItemIcons::BROKEN_TINT : ItemIcons::WHOLE);
 		if (hovered && setts) // a light rim on the stones
 			ui::strokeRect(r, ui::palette().ink, 0.6f, 1.5f);
 		if (!p.item.identified)

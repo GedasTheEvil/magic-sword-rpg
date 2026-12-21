@@ -1,0 +1,40 @@
+# Plan repair-skill: a broken sword and plate in character 1's grid, drawn red; Repair expert 2 (power 4): a right-click
+# mends the sword (needs 4), refuses the plate (needs 10); the smith's Repair page mends the plate for 60 gold (20 %).
+map pagirys
+at 251.12 290.10
+face 252
+gold 200
+skill 1 repair expert 2
+give 1 sword!
+give 1 plate_armour!
+wait 5
+key I
+wait 3
+shot grid
+expect broken 1 == 2
+click 38 18 right
+wait 2
+expect broken 1 == 1
+shot mended
+click 46.6 18 right
+wait 2
+expect broken 1 == 1
+shot refused
+key Escape
+wait 2
+key F
+wait 2
+expect npc == tautvydas
+click 72.8 68.5
+wait 2
+expect topic == buy
+shot shop
+click 31.4 59.4
+wait 2
+expect topic == repair
+shot repair-page
+click 77 36.8
+wait 2
+expect gold == 140
+expect broken 1 == 0
+shot shop-mended

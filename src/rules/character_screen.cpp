@@ -740,6 +740,12 @@ std::string itemText(const Tables& tables, const PartyTables& partyTables, const
 		if (item.rank != Rank::Normal)
 			text += " at " + partyTables.rankName[static_cast<size_t>(item.rank)];
 	}
+	if (held.broken) // plan repair-skill
+		text += std::format(
+			"\nBroken: it does nothing until mended\nRight-click to repair ({} {})",
+			partyTables.skill(Skill::Repair).name,
+			repairDifficulty(tables, held)
+		);
 	if (!held.identified)
 		text += std::format(
 			"\nNot identified: its magic does not work\nRight-click to identify ({} {})",
@@ -778,6 +784,20 @@ Item* itemAt(
 	}
 	const int position = dollItemAt(layout, tables, c, pictures, x, y);
 	return position >= 0 ? &c.doll[static_cast<size_t>(position)] : nullptr;
+}
+
+std::string repairAt(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	Party& party,
+	int member,
+	const CharacterScreenLayout& layout,
+	ItemPictures& pictures,
+	float x,
+	float y
+) {
+	Item* item = itemAt(party, member, tables, layout, pictures, x, y);
+	return item != nullptr ? repairByParty(tables, partyTables, party, *item) : std::string{};
 }
 
 std::string identifyAt(

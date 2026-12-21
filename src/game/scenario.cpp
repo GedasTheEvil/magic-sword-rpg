@@ -136,6 +136,11 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(who.inventory.items().size());
 	case Field::Worn:
 		return static_cast<float>(std::ranges::count_if(who.doll, [](const Item& i) { return !i.empty(); }));
+	case Field::Broken: // plan repair-skill
+		return static_cast<float>(
+			std::ranges::count_if(who.doll, [](const Item& i) { return i.broken; }) +
+			std::ranges::count_if(who.inventory.items(), [](const PlacedItem& p) { return p.item.broken; })
+		);
 	case Field::Gold:
 		return static_cast<float>(v.game->party.gold);
 	case Field::Points:

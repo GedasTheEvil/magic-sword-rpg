@@ -88,6 +88,7 @@ enum class Field : std::uint8_t {
 	Mana,
 	Items,
 	Worn,
+	Broken,
 	Gold,
 	Points,
 	Skills,

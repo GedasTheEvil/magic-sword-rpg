@@ -1,6 +1,6 @@
 # Broken items and the Repair skill
 
-Status: draft 2026-12-20, size M, prio high, needs nothing first.
+Status: implemented 2026-12-21, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs nothing first.
 
 ## Idea
 
@@ -32,8 +32,21 @@ smiths mend for a fee.
   0 never, 100 always, only unbroken worn items), a broken item's numbers, repair power per rank and grandmaster,
   the shop fee with haggle, the save round trip and an old save loading unbroken.
 
+## As built (2026-12-21)
+
+* Difficulty: the item's value (itemValue) over 30 gold, rounded up, at least 1 (no items column). Power: as
+  identifyPower. A broken item sells for a quarter (`BROKEN_SALE_DIVISOR`).
+* shops.tsv `repair` (percent of the value, 20 at the smith and the herb woman) and `mends` (kinds; empty: the kinds
+  it buys; the herb woman `jewellery`). The shop page's Repair tile mends from the pack: a worn item is taken off
+  first.
+* Saved as a new last field of the `worn` and `item` lines (no new version; v1.sav loads every item whole).
+* The ooze breaks (10 %); `give N ITEM!` and party_default.tsv's `ITEM!` give a broken one; scenario field `broken N`.
+* Monster spells that break gear: with plan monster-spells, as the draft says.
+
 ## Play-test
 
-* `bin/game --play tests/play/repair-skill.txt` (a monster with a break chance near the party, a character with
-  Repair at expert, one broken sword in the grid, gold, next to the smith): fight until something breaks (the
-  message line names it, the stats drop); right-click it to repair; repair the other at the smith for gold.
+* `bin/game --play tests/play/repair-skill.txt` (before the smithy; character 1 Repair expert 2, a broken sword and a
+  broken plate armour in the grid, red): I, right-click the sword: mended; the plate: "needs Repair 10".
+* Then F, Trade, Repair: a click on the plate mends it for 60 gold.
+* `bin/game --play tests/play/repair-skill.ooze.txt` (the ooze ahead, character 1 in sword, armour, helm, boots): let
+  it bite; now and then "...'s Leather armour breaks!", the item turns red, the Stats page's armour drops.

@@ -609,6 +609,61 @@ std::string identifyText(
 	return {};
 }
 
+// --- Repairing ---
+
+int repairPower(SkillLevel known) { return identifyPower(known); }
+
+RepairCheck canRepair(const Tables& tables, const Character& c, const Item& item) {
+	if (!item.broken)
+		return RepairCheck::NotBroken;
+	const SkillLevel known = c.skill(Skill::Repair);
+	if (known.level < 1)
+		return RepairCheck::NoSkill;
+	return repairPower(known) >= repairDifficulty(tables, item) ? RepairCheck::Ok : RepairCheck::TooHard;
+}
+
+int bestRepairer(const Party& party) {
+	int best = -1;
+	for (int i = 0; i < PARTY_SIZE; i++) {
+		const Character& c = party.members[static_cast<size_t>(i)];
+		if (conscious(c) &&
+			(best < 0 || repairPower(c.skill(Skill::Repair)) >
+							 repairPower(party.members[static_cast<size_t>(best)].skill(Skill::Repair))))
+			best = i;
+	}
+	return best;
+}
+
+std::string repairByParty(const Tables& tables, const PartyTables& partyTables, Party& party, Item& item) {
+	if (!item.broken)
+		return {};
+	const std::string& skill = partyTables.skill(Skill::Repair).name;
+	const std::string name = itemName(tables, item);
+	const int who = bestRepairer(party);
+	if (who < 0)
+		return std::format("Nobody in the party can mend the {}", name);
+	const Character& c = party.members[static_cast<size_t>(who)];
+	switch (canRepair(tables, c, item)) {
+	case RepairCheck::Ok:
+		item.broken = false;
+		return std::format("{} mends the {}", c.name, name);
+	case RepairCheck::NotBroken:
+		return {};
+	case RepairCheck::NoSkill:
+		return std::format("Nobody in the party has the {} skill", skill);
+	case RepairCheck::TooHard:
+		break;
+	}
+	return std::format(
+		"The {} needs {} {}: best is {} with {}",
+		name,
+		skill,
+		repairDifficulty(tables, item),
+		c.name,
+		repairPower(c.skill(Skill::Repair))
+	);
+}
+
 // --- The dump ---
 
 std::string partyDump(const PartyTables& tables, const Party& party) {

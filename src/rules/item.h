@@ -20,6 +20,9 @@ struct Item {
 	// A potion's power (plan alchemy-base): its brewer's Alchemy power (skillPower, character.h); a bought or found
 	// one its row's fixed `power`.
 	int power = 0;
+	// Broken by a monster's hit (plan repair-skill): it stays worn but gives nothing (no armour, damage or
+	// enchantment; a broken weapon fights as a fist) until mended (repair, character.h; a shop's repairFor).
+	bool broken = false;
 
 	[[nodiscard]] bool empty() const { return id.empty(); }
 	[[nodiscard]] bool operator==(const Item&) const = default;
@@ -28,12 +31,20 @@ struct Item {
 // The Identify item power it needs (identifyPower, character.h): the larger of its row's `identify` and its
 // enchantment's lowest treasure level; 0 for a plain item, always known.
 [[nodiscard]] int identifyDifficulty(const Tables& tables, const Item& item);
+// The Repair power it needs (plan repair-skill; repairPower, character.h): its value (itemValue) over
+// REPAIR_VALUE_STEP gold, rounded up, at least 1.
+constexpr int REPAIR_VALUE_STEP = 30;
+[[nodiscard]] int repairDifficulty(const Tables& tables, const Item& item);
+// Its row while it works: none for an empty or a broken item (plan repair-skill), the one gate of a worn item's
+// armour and damage.
+[[nodiscard]] const ItemRow* workingRow(const Tables& tables, const Item& item);
 // The item as a shop sells it or a skill starts with it: known, a potion at its row's power.
 [[nodiscard]] Item knownItem(const ItemRow& row);
 // The item as found: identified when its difficulty is 0, a potion at its row's power.
 [[nodiscard]] Item foundItem(const Tables& tables, std::string id, std::string enchantment = {}, int amount = 0);
 
-// Its enchantment while it works: none on an unidentified item (its magic is off) or one without an enchantment.
+// Its enchantment while it works: none on an unidentified or a broken item (its magic is off) or one without an
+// enchantment.
 [[nodiscard]] const EnchantmentRow* activeEnchantment(const Tables& tables, const Item& item);
 
 // "Unknown" and its type: a weapon's skill ("Unknown sword"), armour's slot ("Unknown helm"), "ring", "amulet",
@@ -48,8 +59,9 @@ struct Item {
 [[nodiscard]] int itemValue(const Tables& tables, const Item& item);
 
 // An item written in a table cell (party_default.tsv's items): `id`, `id+enchantment` or `id+enchantment=amount`
-// (the amount defaults to the middle of the enchantment's dice). Found as foundItem says. An unknown id, an
-// enchantment the item cannot carry (its `applies`) or a bad amount: none, the reason in `error`.
+// (the amount defaults to the middle of the enchantment's dice), a trailing `!` broken (plan repair-skill: `sword!`).
+// Found as foundItem says. An unknown id, an enchantment the item cannot carry (its `applies`) or a bad amount: none,
+// the reason in `error`.
 [[nodiscard]] std::optional<Item> parseItem(const Tables& tables, std::string_view text, std::string& error);
 
 #endif

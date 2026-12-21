@@ -267,6 +267,19 @@ struct Drink {
 	return known.level < 1 ? 0 : known.level * rankFactor(known.rank);
 }
 
+// --- Repairing (plan repair-skill) ---
+
+// The Repair power of a skill: as identifyPower (its level times its rank's factor; grandmaster mends anything).
+[[nodiscard]] int repairPower(SkillLevel known);
+enum class RepairCheck : std::uint8_t { Ok, NotBroken, NoSkill, TooHard };
+// Whether `c` can mend the item: broken, its Repair power at the item's repairDifficulty (item.h) or above.
+[[nodiscard]] RepairCheck canRepair(const Tables& tables, const Character& c, const Item& item);
+// The party's best repairer for the item: the conscious member with the most Repair power; -1 when none is conscious.
+[[nodiscard]] int bestRepairer(const Party& party);
+// The best repairer mends it if they can; the message line's text: "Egle mends the Spear", "Nobody in the party has
+// the Repair skill", "The Spear needs Repair 4: best is Egle with 2"; empty when it is not broken.
+std::string repairByParty(const Tables& tables, const PartyTables& partyTables, Party& party, Item& item);
+
 // --- Identifying (plan unidentified-items) ---
 
 // The Identify item power of a skill: its level times its rank's factor (normal 1, expert 2, master 3), MM's;
