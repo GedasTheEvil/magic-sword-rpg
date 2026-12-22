@@ -41,6 +41,15 @@ run 143 wait term 5
 kill -0 "$pid" 2>/dev/null && fail "term: wrapper still alive"
 pgrep -f "^sleep 30$" -g "$pid" >/dev/null && fail "term: sleep 30 left behind"
 
+# Over 110 s the note says a foreground call is cut off sooner (plan job-wait-limit); not at 110 or below.
+note="foreground call may be cut off"
+run 0 wait ok 111
+[[ $out == *"$note"* ]] || fail "wait ok 111: no note: $out"
+for secs in 100 110; do
+	run 0 wait ok "$secs"
+	[[ $out == *"$note"* ]] && fail "wait ok $secs: a note: $out"
+done
+
 # A deadline: 124 in time, the job runs on, no waiter left behind.
 run 0 start slow -- sleep 30
 t0=$SECONDS

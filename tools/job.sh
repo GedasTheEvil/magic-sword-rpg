@@ -153,6 +153,8 @@ cmd_wait() {
 	[ -n "$name" ] || die "wait NAME [SECONDS] [--tail N]"
 	[[ $secs =~ ^[0-9]+$ ]] || die "SECONDS must be a number"
 	[ "$secs" -gt 590 ] && secs=590
+	# An agent's shell may stop waiting before the deadline (plan job-wait-limit). stderr: callers read stdout.
+	[ "$secs" -gt 110 ] && echo "note: a foreground call may be cut off before $secs s: wait 100 and call again, or run_in_background" >&2
 	local d s
 	d=$(job_dir "$name")
 	[ -d "$d" ] || die "no job $name (tools/job.sh status)"

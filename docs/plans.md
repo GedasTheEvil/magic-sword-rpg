@@ -60,8 +60,9 @@ don't do it yourself and don't ask: delegate it to a Sonnet 5.5 agent (Agent too
 result. Tell the agent to follow AGENTS.md and docs/plans.md, run the checks, go through the draft point by point
 before it renames the plan (and report any point it left out), pass `tools/plan.py done-check <slug>`, and commit with
 a Sonnet 5.5 `Co-Authored-By` line. Name `tools/job.sh` in the brief: it waits for `make check` with a deadline
-(`start check -- make check`, `wait check 590`); a hook blocks hand-written `until`/`while ... sleep` loops
-([stuck-processes.md](stuck-processes.md#waiting-for-a-long-command)). A worktree for it starts from the local `main`, not `origin/main`
+(`start check -- make check`, then `wait check 100`, again as needed while it exits 124, or `wait check 590` with
+`run_in_background`: an agent's foreground shell can stop waiting after 120 s); a hook blocks hand-written
+`until`/`while ... sleep` loops ([stuck-processes.md](stuck-processes.md#waiting-for-a-long-command)). A worktree for it starts from the local `main`, not `origin/main`
 ([version-control.md](version-control.md#worktrees)). Run `done-check` yourself before you merge its work.
 
 ## Writing a draft

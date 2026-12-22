@@ -71,7 +71,7 @@ start_job() {
 wait_job() {
 	local out code
 	while :; do
-		out=$("$job" wait "$1" 590 --tail 40 9>&-)
+		out=$("$job" wait "$1" 100 --tail 40 9>&-)
 		code=$?
 		[ "$code" = 124 ] && [[ $out == running:* ]] && continue
 		break

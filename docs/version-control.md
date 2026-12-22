@@ -24,7 +24,7 @@ Parallel tasks may run in a git worktree on a short-lived task branch (a "lane")
 does the steps, from the main folder:
 1. `tools/lane.sh start NAME`: branch `NAME` and worktree `../msr-NAME` from the local `main` (never `origin/main`: that
    can be commits behind, and a plan it needs can look unimplemented there). Work and commit there.
-2. `tools/job.sh start finish-NAME -- tools/lane.sh finish NAME [SCENARIO...]`, then `tools/job.sh wait finish-NAME 590`:
+2. `tools/job.sh start finish-NAME -- tools/lane.sh finish NAME [SCENARIO...]`, then `tools/job.sh wait finish-NAME 100`, again while it exits 124:
    rebases on `main`, runs `make`, `make check` and the lane's scenarios in the worktree, fast-forwards `main`, builds in
    the main folder (the user play-tests there), removes the worktree and the branch. On a conflict it stops and lists the
    files: fix and `git add` them, then `finish` again. Any other stop leaves `main` as it was too; only a failed build in
