@@ -1,6 +1,6 @@
 # Alchemy: the element essences, their white and dark mixes, timed resistances
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs [alchemy-base](solved/alchemy-base.feature.md) and [weapon-oils](solved/weapon-oils.feature.md) first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs [alchemy-base](alchemy-base.feature.md) and [weapon-oils](weapon-oils.feature.md) first.
 
 ## Idea
 
@@ -9,8 +9,8 @@ Essence of health, yellow the Essence of poison, white, dark; a raw essence drun
 reagent in a bottle, no skill; an essence mixed with **white** protects or cures, with **dark** harms or arms
 (yellow + white: Antidote; yellow + dark: Poison oil, plan weapon-oils). The table `alchemy.tsv` (input1, input2,
 result, rank) says every mix; a failed one explodes by the higher input's tier. This plan: more essences, the
-expert rows; the master rows: [alchemy-master](alchemy-master.feature.draft.opus.md). Split from the former alchemy-mixes, with [alchemy-grey](alchemy-grey.feature.draft.opus.md)
-and [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md).
+expert rows; the master rows: [alchemy-master](../alchemy-master.feature.draft.opus.md). Split from the former alchemy-mixes, with [alchemy-grey](../alchemy-grey.feature.draft.opus.md)
+and [alchemy-grandmaster](../alchemy-grandmaster.feature.draft.opus.md).
 
 ## Decided (the user, 2026-12-22)
 

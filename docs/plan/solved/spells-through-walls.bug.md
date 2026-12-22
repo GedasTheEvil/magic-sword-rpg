@@ -1,6 +1,6 @@
 # Spell bolts and sparks fly through hills and indoor walls
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 Found 2026-12-22 by reading the code (plan free-shot), not yet seen in the running game.
 
@@ -8,8 +8,8 @@ Found 2026-12-22 by reading the code (plan free-shot), not yet seen in the runni
 
 Only spells that fly: the bolts (Fire Bolt, Water Jet, Mind Blast) and Sparks. The user, 2026-12-22: walls stop
 projectile spells; a spell that hits all round the party works through every wall
-([design.md](../design.md#magic), Walls). So `castTremor` stays as it is (a radius, no wall check), and so will the
-fire ring of [magic-expert](magic-expert.feature.draft.opus.md). Turn Undead keeps its own "in sight" rule.
+([design.md](../../design.md#magic), Walls). So `castTremor` stays as it is (a radius, no wall check), and so will the
+fire ring of [magic-expert](../magic-expert.feature.draft.opus.md). Turn Undead keeps its own "in sight" rule.
 
 ## Repro
 

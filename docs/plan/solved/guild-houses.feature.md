@@ -1,10 +1,10 @@
 # Guild houses of water, earth, body, spirit and mind
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs nothing first.
 
 ## Idea
 
-Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). Each guild has its own house (its own
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). Each guild has its own house (its own
 model; design.md Magic guilds): Fire and Air exist (Laumkiemis); Kernavė holds every school's guild (plan
 kernave-guilds).
 

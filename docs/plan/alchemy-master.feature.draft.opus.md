@@ -1,10 +1,10 @@
 # Alchemy: master potions (attack, damage, armour) and hardening an item
 
-Status: draft 2026-12-22, size M, needs [alchemy-elements](alchemy-elements.feature.md) first.
+Status: draft 2026-12-22, size M, needs [alchemy-elements](solved/alchemy-elements.feature.md) first.
 
 ## Idea
 
-Split from [alchemy-elements](alchemy-elements.feature.md) (2026-12-22). The user, 2026-12-22: master potions
+Split from [alchemy-elements](solved/alchemy-elements.feature.md) (2026-12-22). The user, 2026-12-22: master potions
 give resistances, an attack bonus or a damage bonus, as spells such as bless, heroism and shield do. A permanent potion
 at expert or master hardens an item: 80 % protection from being broken compared with one not hardened.
 

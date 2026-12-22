@@ -365,3 +365,16 @@ Features:
 Bugs:
 
 * `q-skips-archers`: Q stops at a character without a bow, the next archer never shoots
+
+## 0.48.0 (2026-12-22)
+
+Features:
+
+* `alchemy-elements`: Alchemy: the element essences, their white and dark mixes, timed resistances
+* `coach`: The coach: stables ride between regions
+* `guild-houses`: Guild houses of water, earth, body, spirit and mind
+* `kernave-districts`: Kernavė's Germanic and Slavic districts
+
+Bugs:
+
+* `spells-through-walls`: Spell bolts and sparks fly through hills and indoor walls

@@ -128,7 +128,7 @@ quests also monster-combat).
 Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, not only quest items: alchemy turns them
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
 reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/solved/alchemy-base.feature.md),
-[alchemy-elements](plan/alchemy-elements.feature.md), [alchemy-grey](plan/alchemy-grey.feature.draft.opus.md),
+[alchemy-elements](plan/solved/alchemy-elements.feature.md), [alchemy-grey](plan/alchemy-grey.feature.draft.opus.md),
 [alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](plan/solved/weapon-oils.feature.md)):
 five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (the Essence of
 magic), rose (the Essence of health), yellow (the Essence of poison: an element, no use alone), white and dark (the polarity). A raw essence drunk restores 3 mana or health, whatever its power. An
@@ -160,7 +160,7 @@ expert keeps goes back where the potion was (else the first free cell; none: los
 The look (the user, 2026-12-20): the empty bottle is the basic one; every potion is the same bottle with its coloured
 liquid inside.
 
-**The elements** (the user, 2026-12-22; plan [alchemy-elements](plan/alchemy-elements.feature.md)). Five
+**The elements** (the user, 2026-12-22; plan [alchemy-elements](plan/solved/alchemy-elements.feature.md)). Five
 elements now, fire, air, water, earth, body (the poison resistance later), no reagents of their own: colours mix as
 printer ink. The rows (the mapping, the ranks, all numbers and prices the agent's, open to change):
 

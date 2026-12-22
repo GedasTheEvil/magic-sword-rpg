@@ -1,6 +1,6 @@
 # Second-tier promotion: a quest per class
 
-Status: draft 2026-12-20, size M, needs, [bog-cave](bog-cave.feature.draft.opus.md), [alchemy-elements](alchemy-elements.feature.md) first. Needs first: [pagan-town](solved/pagan-town.feature.md). Needs first: [order-town](order-town.feature.draft.opus.md). Needs first: [slavic-town](slavic-town.feature.draft.opus.md).
+Status: draft 2026-12-20, size M, needs, [bog-cave](bog-cave.feature.draft.opus.md), [alchemy-elements](solved/alchemy-elements.feature.md) first. Needs first: [pagan-town](solved/pagan-town.feature.md). Needs first: [order-town](order-town.feature.draft.opus.md). Needs first: [slavic-town](slavic-town.feature.draft.opus.md).
 
 ## Idea
 
