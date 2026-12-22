@@ -390,8 +390,13 @@ gets only "Members only." from its keeper and can only leave: no topics, no Lear
 villagers, never at the guild, and never by walkers (they can be killed): in Laumkiemis the elder sells the Guild of
 Fire's, Butvilė the weaver the Guild of Air's; the selected character joins. Each guild has its own house (its own
 model): Laumkiemis has the Guild of Fire and the Guild of Air; Kernavė (plan
-[kernave-guilds](plan/kernave-guilds.feature.draft.opus.md), the user, 2026-12-20) all but Light and Dark, each with a
-highest rank: Fire, Air, Water, Body expert, Earth, Spirit, Mind normal; its guilds sell rune stones and books. Self schools (spirit, mind, body) have guilds on both
+[kernave-guilds](plan/kernave-guilds.feature.md), the user, 2026-12-20) all but Light and Dark, each with a
+highest rank (`shops.tsv` `rank`: no spell above it is sold, no rank above it taught): Fire, Air, Water, Body expert,
+Earth, Spirit, Mind normal; its guilds sell rune stones and books (the normal spells until plan
+[magic-expert](plan/magic-expert.feature.draft.opus.md)). Their keepers (names are the agent's choice): Gintarė fire,
+Vėjas air, Rusnė water, Žygaudas earth, Hedwig body, Morta spirit, Lubomir mind; each teaches its school and meditation,
+the expert guilds the expert rank. The memberships, 50 gold: the steward Daugirdas Fire and Air, Milena Water and Mind,
+Skirgaudas Earth and Spirit, Father Dietmar Body; one bought in Laumkiemis counts here too. Self schools (spirit, mind, body) have guilds on both
 sides, Baltic ones only in larger Baltic towns. Whether the other path's guild refuses after the path choice: plan
 [path-hostility](plan/path-hostility.feature.draft.opus.md). Membership shows on the Awards page, under Guilds.
 

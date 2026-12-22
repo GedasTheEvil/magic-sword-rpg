@@ -62,7 +62,8 @@ TEST_CASE("kernave-districts: Hartwig trains higher than Laumkiemis' hall, Milen
 	CHECK(talkOf("hartwig").trains == 20);
 	Strings taught;
 	for (const Teaching& t : talkOf("milena").teaches)
-		taught.push_back(t.id);
+		if (!t.id.starts_with("guild_")) // the memberships: plan kernave-guilds
+			taught.push_back(t.id);
 	CHECK(taught == Strings{"germanic", "slavic"});
 }
 

@@ -25,3 +25,12 @@ learn meditation
 learn learning
 
 learn identify_item
+
+# Plan kernave-guilds: he sells the memberships of the Guilds of Earth and Spirit.
+topic guilds Earth and Spirit
+The dead lie in the one and speak in the other. Both guilds send their people to this fire to be named. Fifty gold, for
+the wood.
+
+teaches guild_earth
+
+teaches guild_spirit

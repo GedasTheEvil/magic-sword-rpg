@@ -1,0 +1,16 @@
+# Vėjas, the wind reader of Kernavė's Guild of Air (plan kernave-guilds; members only: shops.tsv `guild`).
+greeting
+Mind the ladder, and hold on to your hat. The wind is from the west today, and it has a great deal to say.
+
+topic wind The wind
+It crosses the Order's towers, the lakes and the forest before it comes to me. By then it is tired of secrets.
+
+topic boats The boats
+The fishermen ask me before they go out. I tell them the truth, and they go out anyway. That is what fishermen are.
+
+# Plan skill-teachers: the school, and the quiet a caster needs, for members.
+learn air
+learn meditation
+
+# The guild's highest rank (shops.tsv `rank`).
+trains air expert

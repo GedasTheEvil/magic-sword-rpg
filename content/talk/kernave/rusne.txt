@@ -1,0 +1,17 @@
+# Rusnė, the well keeper of Kernavė's Guild of Water (plan kernave-guilds; members only: shops.tsv `guild`).
+greeting
+Drink first, then talk. Everyone who comes in here is thirstier than they think.
+
+topic water The water
+Three rivers meet round this city, and each tastes of where it has been. A sign in stone, a word in a book: the water
+answers to both. It is not proud.
+
+topic well The well
+It is older than the house. We built the walls round it, so that it would not feel alone.
+
+# Plan skill-teachers: the school, and the quiet a caster needs, for members.
+learn water
+learn meditation
+
+# The guild's highest rank (shops.tsv `rank`).
+trains water expert

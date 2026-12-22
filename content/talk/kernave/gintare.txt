@@ -1,0 +1,19 @@
+# Gintarė, the fire keeper of Kernavė's Guild of Fire (plan kernave-guilds; members only: shops.tsv `guild`).
+greeting
+Come in, and shut the door: the fire dislikes a draught. Members warm their hands here. Others may look at the smoke
+from outside.
+
+topic fire The fire
+In a village one hearth is enough. Here three peoples cook three suppers, and every week a roof goes. I teach them to
+call the flame, and I teach them to send it home again.
+
+topic ugne Ugnė of Laumkiemis
+She taught me the first sign and slapped my hand at the second. If you know her already, you know half of what I
+know. I will not say which half.
+
+# Plan skill-teachers: the school, and the quiet a caster needs, for members.
+learn fire
+learn meditation
+
+# The guild's highest rank (shops.tsv `rank`).
+trains fire expert

@@ -48,8 +48,18 @@ bool buysKind(const ShopRow& shop, const ItemRow& row) { return shop.buys[static
 } // namespace
 
 std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
-	constexpr TsvColumn COLUMNS[] =
-		{{"id", true}, {"keeper", true}, {"stock"}, {"buys"}, {"identify"}, {"meal"}, {"guild"}, {"repair"}, {"mends"}};
+	constexpr TsvColumn COLUMNS[] = {
+		{"id", true},
+		{"keeper", true},
+		{"stock"},
+		{"buys"},
+		{"identify"},
+		{"meal"},
+		{"guild"},
+		{"repair"},
+		{"mends"},
+		{"rank"}
+	};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<ShopRow> rows;
@@ -84,6 +94,9 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 		s.identify = r.integer("identify", 0, 100'000, 0);
 		s.meal = r.integer("meal", 0, 1'000, 0);
 		s.guild = r.id("guild");
+		s.rank = static_cast<Rank>(r.choice("rank", RANK_NAMES, 0)); // plan kernave-guilds
+		if (r.has("rank") && s.guild.empty())
+			r.error("rank", "only a guild has a highest rank");
 		if (r.rowOk() && std::ranges::contains(rows, s.id, &ShopRow::id))
 			r.error("id", "'" + s.id + "' again");
 		if (r.rowOk())
@@ -109,6 +122,9 @@ void checkShops(
 				e.add(s.line, "stock: no item '" + id + "' in items/");
 			else if (item->value < 1)
 				e.add(s.line, "stock: '" + id + "' has no value: no price");
+			else if (const SpellRow* spell = tables.spell(item->teaches);
+					 !s.guild.empty() && spell != nullptr && spell->rank > s.rank)
+				e.add(s.line, "stock: '" + id + "' is above the guild's rank");
 		if (const AwardRow* a = partyTables.award(s.guild);
 			!s.guild.empty() && (a == nullptr || a->kind != AwardKind::Guild))
 			e.add(s.line, "guild: no guild award '" + s.guild + "' in awards.tsv");

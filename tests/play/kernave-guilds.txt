@@ -1,0 +1,5 @@
+# kernave-guilds: at Milena's door (she sells the memberships of Water and Mind), gold for everything.
+map kernave
+at 326.7 333
+face 318
+gold 3000

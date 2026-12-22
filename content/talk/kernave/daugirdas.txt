@@ -22,3 +22,11 @@ at the corners. Not as big as the Order's brick castles, but no army has taken t
 topic letter The duke's letter
 He sealed every one of them himself, a red seal with two crossed spears. A man who brings one is a guest of this
 hall. A man who brings a forged one leaves it faster than he came.
+
+# Plan kernave-guilds: he sells the memberships of the Guilds of Fire and Air.
+topic guilds The guild rolls
+Fire and wind can burn a city down, so the duke has me keep those two rolls myself. Fifty gold, and your name goes in.
+
+teaches guild_fire
+
+teaches guild_air

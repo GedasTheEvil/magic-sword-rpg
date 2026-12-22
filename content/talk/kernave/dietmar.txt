@@ -23,3 +23,9 @@ learn meditation
 learn learning
 
 learn identify_item
+
+# Plan kernave-guilds: he sells the membership of the Guild of Body.
+topic guild The Guild of Body
+Hedwig heals more in a week than I do in a month. I send her my worst cases, and I keep her roll. Fifty gold.
+
+teaches guild_body

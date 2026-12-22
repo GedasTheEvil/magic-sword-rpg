@@ -1,0 +1,13 @@
+# Morta, the candle keeper of Kernavė's Guild of Spirit (plan kernave-guilds; members only: shops.tsv `guild`).
+greeting
+Speak softly. They are not asleep, but they like it quiet.
+
+topic spirit The ancestors
+Each post has a face, each face had a name. When the last one who knows it dies, I learn it, and I light the candle.
+
+topic oak The oak and the cross
+The žynys calls them ancestors, the priest calls them souls. They come to both of them, and neither has told the other.
+
+# Plan skill-teachers: the school, and the quiet a caster needs, for members.
+learn spirit
+learn meditation

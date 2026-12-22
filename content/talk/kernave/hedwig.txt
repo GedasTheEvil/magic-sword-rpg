@@ -1,0 +1,17 @@
+# Hedwig, the healer of Kernavė's Guild of Body (plan kernave-guilds; members only: shops.tsv `guild`).
+greeting
+Sit there. Tongue out. Good, you will live. Now, are you here to learn, or did you only come in from the rain?
+
+topic body The body
+Everyone carries one and no one reads it. A pulse, a breath, a colour round the eyes: it is all written down there, for
+those who know the letters.
+
+topic peoples Three peoples
+Balts bring me herbs, Slavs bring me honey, and my own people bring me advice. The honey works best.
+
+# Plan skill-teachers: the school, and the quiet a caster needs, for members.
+learn body
+learn meditation
+
+# The guild's highest rank (shops.tsv `rank`).
+trains body expert

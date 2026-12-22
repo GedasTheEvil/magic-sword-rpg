@@ -16,6 +16,11 @@ calendar	knowledge	Calendar	Keeps the Christian reckoning of days, months and ye
 foraging	knowledge	Foraging	Knows which mushrooms, berries and herbs are good, and how to pick them.	
 guild_fire	guild	Guild of Fire	A member of the Guild of Fire: may buy its rune stones and books.	
 guild_air	guild	Guild of Air	A member of the Guild of Air: may buy its rune stones and books.	
+guild_water	guild	Guild of Water	A member of the Guild of Water: may buy its rune stones and books.	
+guild_earth	guild	Guild of Earth	A member of the Guild of Earth: may buy its rune stones and books.	
+guild_body	guild	Guild of Body	A member of the Guild of Body: may buy its rune stones and books.	
+guild_spirit	guild	Guild of Spirit	A member of the Guild of Spirit: may buy its rune stones and books.	
+guild_mind	guild	Guild of Mind	A member of the Guild of Mind: may buy its rune stones and books.	
 promotion_fighter_champion	promotion	Promoted to {class}	Made {class} for a deed of arms.	fighter_champion
 promotion_hunter_tracker	promotion	Promoted to {class}	Made {class} for reading the forest's trails.	hunter_tracker
 promotion_missionary_cleric	promotion	Promoted to {class}	Made {class} for a soul won for the faith.	missionary_cleric

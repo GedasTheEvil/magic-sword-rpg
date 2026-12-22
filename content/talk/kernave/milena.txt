@@ -20,3 +20,11 @@ house, three kinds of bread, one square. When a pig crosses from one to another,
 topic lords The lords abroad
 The Order's commander in Ritterburg answers only to Germanic, and the prince in Belozersk only to Slavic. A
 stranger who greets them in their own words is half a guest already.
+
+# Plan kernave-guilds: she sells the memberships of the Guilds of Water and Mind.
+topic guilds Two guilds
+Rusnė cannot write and Lubomir will not speak, so I keep the rolls for the Guilds of Water and Mind. Fifty gold each.
+
+teaches guild_water
+
+teaches guild_mind

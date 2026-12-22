@@ -1,0 +1,15 @@
+# Lubomir, the silent one of Kernavė's Guild of Mind (plan kernave-guilds; members only: shops.tsv `guild`).
+greeting
+...
+
+Forgive me. I was listening to you come up the path. You have walked far, and you argue about the way.
+
+topic mind The mind
+It is a yard with a wall round it. Most people never shut the gate, and then they wonder who has been in.
+
+topic silence Silence
+In my village they thought I was slow, because I waited before I answered. Here they pay me for it.
+
+# Plan skill-teachers: the school, and the quiet a caster needs, for members.
+learn mind
+learn meditation

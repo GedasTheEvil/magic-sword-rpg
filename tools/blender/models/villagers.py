@@ -218,6 +218,49 @@ ROSTER = {
         face=dict(skin="#eabe9c", eye="#5a7aa0", hair="#9a7448", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.75,
                   cloth="#e6dfcc", trim="#b0281e", bg="#8a9a7a", female=True, collar=True, belt="#b0281e"),
         height=1.67, walker=True, model="slav_woman_1"),
+    # ---- Kernavė's guild keepers (plan kernave-guilds), each in the guild's colour
+    "gintare": dict(  # fire, about 30: copper hair in a bun, a madder dress
+        macros=dict(gender=0.0, age=0.54, muscle=0.5, weight=0.5, cupsize=0.5, firmness=0.5,
+                    targets={"head/head-round": 0.3, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#e6b08a", eye="#4e6a3e", hair="#a4502a", hair_style="bun", hair_asset="rehmanpolanski_hair_bun_brown", beard=None, brow=0.85,
+                  cloth="#8e3a22", trim="#d8a84a", bg="#7a3a22", female=True),
+        height=1.67, walker=False),
+    "vejas": dict(  # air, about 25: pale blond hair, a thin face, a light blue tunic
+        macros=dict(gender=1.0, age=0.5, muscle=0.42, weight=0.4,
+                    targets={"head/head-oval": 0.5, "chin/chin-width-decr": 0.3}),
+        face=dict(skin="#e2b294", eye="#7a9ab4", hair="#d2bc88", hair_style="short", hair_asset="culturalibre_hair_02", beard="stubble", brow=0.95,
+                  cloth="#6a86a4", trim=LINEN, bg="#7a90a8", female=False),
+        height=1.82, walker=False),
+    "rusne": dict(  # water, about 40: dark blonde braids, a deep blue dress
+        macros=dict(gender=0.0, age=0.62, muscle=0.55, weight=0.52, cupsize=0.55, firmness=0.45,
+                    targets={"head/head-oval": 0.3, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#d8a27c", eye="#4a7486", hair="#96784c", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.9,
+                  cloth="#2e4a6e", trim="#a8c0cc", bg="#3e5e70", female=True),
+        height=1.68, walker=False),
+    "zygaudas": dict(  # earth, about 55: a broad face, a grey-brown full beard, brown wool
+        macros=dict(gender=1.0, age=0.73, muscle=0.75, weight=0.66,
+                    targets={"head/head-square": 0.6, "chin/chin-width-incr": 0.4}),
+        face=dict(skin="#c89068", eye="#5a4a34", hair="#7e705c", hair_style="short", hair_asset="short01", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.4,
+                  cloth=BROWN_WOOL, trim=MOSS, bg="#4c4434", female=False),
+        height=1.75, walker=False),
+    "hedwig": dict(  # body, about 50, Germanic: a white linen veil, a moss green dress
+        macros=dict(people="germanic", gender=0.0, age=0.7, muscle=0.42, weight=0.54, cupsize=0.5, firmness=0.35,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#e2b494", eye="#6a7e6a", hair="#a89878", hair_style="hidden", beard=None, brow=0.9,
+                  cloth=MOSS, trim=LINEN, bg="#6e7a5a", female=True, headgear="veil", veil="#e8e2d2"),
+        height=1.65, walker=False),
+    "morta": dict(  # spirit, about 65: a dark headscarf, a heather violet dress
+        macros=dict(gender=0.0, age=0.81, muscle=0.36, weight=0.42, cupsize=0.45, firmness=0.25,
+                    targets={"head/head-oval": 0.5}),
+        face=dict(skin="#d8a888", eye="#6a6a7a", hair="#cac6be", hair_style="hidden", beard=None, brow=0.8,
+                  cloth="#5a4a66", trim="#c8b060", bg="#463c4e", female=True, headgear="scarf", scarf="#3e3646"),
+        height=1.6, walker=False),
+    "lubomir": dict(  # mind, about 45, Slavic: a bald head, a short dark beard, grey linen
+        macros=dict(people="slavic", gender=1.0, age=0.66, muscle=0.45, weight=0.46,
+                    targets={"head/head-round": 0.4}),
+        face=dict(skin="#d6a482", eye="#4e5a62", hair="#4a3a2a", hair_style="bald", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.1,
+                  cloth="#8a8c88", trim="#4a5a72", bg="#5e6468", female=False),
+        height=1.79, walker=False),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

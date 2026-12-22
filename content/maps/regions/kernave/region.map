@@ -7,7 +7,7 @@
 # The Baltic district north and west of the square, under the hill forts; the Germanic one north of the east road, the
 # church facing the oak across the square; the Slavic one south-east, its lane to the post mill (plan
 # kernave-districts). The temple of the old gods by the oak (plan church-temple). Room left for the stable by the south
-# gate (plan coach) and the seven guild houses (plan kernave-guilds): see "Room for the guild houses" below.
+# gate (plan coach) ; the seven guild houses: plan kernave-guilds.
 # Its first draft by tools/map/region_gen.py (plan map-tools):
 #   python3 tools/map/region_gen.py kernave --seed 7 --hills 12 --flat 310,310,62 --river '0,175;100,160;200,165;300,150;400,140;511,125' --river '300,511;306,470;330,432;378,402;416,356;428,290;424,210;414,145' --road '276,511;278,470;284,430;292,392;300,340;310,310' --road '240,310;160,305;80,312;0,320' --road '380,308;430,298;470,290;511,285'
 # From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
@@ -19,7 +19,8 @@
 # square (dirt, radius 15). The mill's rise: terrain.py raise 205 345 18 1.5, flatten 205 345 6. The Šventupė's bed
 # raised to 0.75 m under the water within 6 m of the west edge, so that an arrival from Medvėgalis there can wade out
 # (plan pagan-town). Plan kernave-districts: flattened under the church (341 299 7.5) and the post mill (367 344 5),
-# the lanes painted road, 349,308 to 349,258 and 320,319 to 359,354, the church's forecourt dirt.
+# the lanes painted road, 349,308 to 349,258 and 320,319 to 359,354, the church's forecourt dirt. Plan kernave-guilds: flattened
+# under Water (368 320 7), Earth (373 281 7), Body (322 361 6.5) and Mind (372 266 7.5).
 region kernave
 title Kernavė
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)
@@ -1032,9 +1033,24 @@ monster hen 353 273 count 3 radius 2 wander 4
 monster hen 343 330 count 3 radius 2 wander 4
 monster dog 330 330 wander 6
 
-# Room for the guild houses (plan kernave-guilds), about 12 m square each, free of decor: 327,283 and 327,266 (between
-# the Baltic and the Germanic district); 373,281 and 372,266 (behind the drill hall); 368,321 (south of the east
-# road); 322,361 and 270,303 (by the river road; west of the oak).
+# The seven guild houses (plan kernave-guilds), one per school, but Light and Dark: Fire west of the temple by the west
+# road, Spirit and Air between the Baltic and the Germanic district, Earth and Mind behind the drill hall, Water south of
+# the east road, Body by the river road. Their memberships are sold elsewhere: the steward, the interpreter, the žynys
+# and the priest.
+decor guild_fire 270 301 yaw 0
+door 270.00 305.45 screen kernave_fire_guild yaw 180
+decor guild_air 327 266 yaw 0
+door 327.00 268.75 screen kernave_air_guild yaw 180
+decor guild_water 368 321 yaw 180
+door 368.00 318.10 screen water_guild yaw 0
+decor guild_earth 373 281 yaw 270
+door 368.95 281.00 screen earth_guild yaw 90
+decor guild_body 322 361 yaw 270
+door 319.20 361.00 screen body_guild yaw 90
+decor guild_spirit 327 283 yaw 0
+door 327.00 286.90 screen spirit_guild yaw 180
+decor guild_mind 372 266 yaw 270
+door 366.60 266.00 screen mind_guild yaw 90
 
 # decor.py place --set slavic_yard --at 310.5,351 --turn 270 --block slav_yard_6
 decor izba 310.5 351 yaw 270

@@ -104,12 +104,23 @@ TEST_CASE("rank-trainers: skill_ranks.tsv prices each rank above the one before"
 	CHECK(errors.all()[0].find("price: not above normal's") != std::string::npos);
 }
 
-TEST_CASE("rank-trainers: Laumkiemis has three, fire, air and alchemy to expert, no more") {
+TEST_CASE("rank-trainers: fire, air and alchemy to expert in Laumkiemis, four guilds to expert in Kernavė, no more") {
 	std::vector<std::string> all;
 	for (const auto& [id, t] : shipped().talk)
 		for (const RankTeaching& r : t.ranks)
 			all.push_back(id + " " + rankId(r));
-	CHECK(all == std::vector<std::string>{"audrius air:expert", "ugne fire:expert", "zieda alchemy:expert"});
+	std::ranges::sort(all);
+	CHECK(
+		all == std::vector<std::string>{
+				   "audrius air:expert",
+				   "gintare fire:expert",
+				   "hedwig body:expert",
+				   "rusne water:expert",
+				   "ugne fire:expert",
+				   "vejas air:expert",
+				   "zieda alchemy:expert"
+			   }
+	);
 }
 
 TEST_CASE("rank-trainers: a tile for the selected one's class; the gold leaves, the rank comes, the level stays") {

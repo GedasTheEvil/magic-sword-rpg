@@ -1,0 +1,13 @@
+# Žygaudas, the stone keeper of Kernavė's Guild of Earth (plan kernave-guilds; members only: shops.tsv `guild`).
+greeting
+Watch the step. Down here nothing hurries. Neither should you.
+
+topic earth The earth
+It carries the hill forts and the graves alike, and it has never asked which is which.
+
+topic stones The stones
+I found the two by the door in the river. They took nine men and a week. The stones did not mind waiting.
+
+# Plan skill-teachers: the school, and the quiet a caster needs, for members.
+learn earth
+learn meditation
