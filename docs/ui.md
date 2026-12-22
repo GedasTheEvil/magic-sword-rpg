@@ -93,7 +93,7 @@ The main menu (plan [main-menu](plan/solved/main-menu.feature.md); `src/game/mai
 bar hidden: at the title over the still `media/textures/ui/title.png` (16:9, cut to cover any window, dimmed a little;
 `tools/textures/title.sh` shoots it anew), in the game over the paused view darkened. Main page: the game's name on a
 field label between two bands, a panel with a column of tiles (the focused one red granite, `TileStyle::Disabled` for
-the greyed ones). Options: a panel, its title on a label, a row per option (a field label, `<` and `>` tiles round the
+the greyed ones). Options: a panel, its title on a label, a row of tab tiles (the open one red; plan graphics-options), a row per option of the tab (a field label, `<` and `>` tiles round the
 value's field; the focused row framed red), Apply and Back tiles. The question: a panel, the question and its
 consequence on a field, Yes and No. Credits (plan credits; text `content/credits.txt`, parsed by
 `src/rules/credits_text.*`): a panel, its title on a label, one field of `CREDITS_SHOWN` rows (a heading over a rule; a

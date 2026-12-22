@@ -6,6 +6,7 @@
 #include "../../src/rules/main_menu.h"
 #include "../../src/rules/save_game.h"
 #include "../../src/rules/save_slots.h"
+#include <algorithm>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -19,6 +20,18 @@ MenuItem focused(const MainMenu& m) { return menuEntries(m.inGame)[static_cast<s
 
 MenuAction clickCentre(MainMenu& m, const Rect& r) {
 	return menuClick(m, menuAt(m, mainMenuLayout(m), r.cx(), r.cy()));
+}
+
+// The row's tab opened and the row focused; its number on the tab.
+int focusRow(MainMenu& m, OptionRow row) {
+	for (int t = 0; t < OPTION_TABS; t++) {
+		const std::vector<OptionRow> rows = optionRows(static_cast<OptionTab>(t));
+		if (const auto it = std::ranges::find(rows, row); it != rows.end()) {
+			m.tab = static_cast<OptionTab>(t);
+			m.focus = static_cast<int>(it - rows.begin());
+		}
+	}
+	return m.focus;
 }
 
 void checkOnCanvasApart(const std::vector<Rect>& rects) {
@@ -115,36 +128,108 @@ TEST_CASE("main menu: Options steps its rows; Apply takes them, Back drops the r
 	menuKey(m, MenuKey::Down); // past Load
 	menuKey(m, MenuKey::Enter);
 	REQUIRE(m.page == MenuPage::Options);
-	menuKey(m, MenuKey::Left); // the sound volume
+	focusRow(m, OptionRow::EffectsVolume);
+	menuKey(m, MenuKey::Left);
 	CHECK(m.settings.sound.effects == 100 - VOLUME_STEP);
 	menuKey(m, MenuKey::Right);
 	menuKey(m, MenuKey::Right);
 	CHECK(m.settings.sound.effects == 100); // the end kept
-	m.focus = static_cast<int>(OptionRow::Brightness);
+	focusRow(m, OptionRow::Brightness);
 	menuKey(m, MenuKey::Right);
 	CHECK(optionValue(m.settings, OptionRow::Brightness) == "105%");
-	m.focus = static_cast<int>(OptionRow::InvertMouse);
+	focusRow(m, OptionRow::InvertMouse);
 	menuKey(m, MenuKey::Enter);
 	CHECK(m.settings.mouse.invertY);
-	m.focus = static_cast<int>(OptionRow::AlwaysRun); // plan always-run
+	focusRow(m, OptionRow::AlwaysRun); // plan always-run
 	menuKey(m, MenuKey::Enter);
 	CHECK(m.settings.controls.alwaysRun);
 	CHECK(optionValue(m.settings, OptionRow::AlwaysRun) == "On");
+	const int resolution = focusRow(m, OptionRow::Resolution);
 	const MainMenuLayout l = mainMenuLayout(m);
-	CHECK(clickCentre(m, l.rows[static_cast<size_t>(OptionRow::Resolution)].raise) == MenuAction::None);
+	CHECK(clickCentre(m, l.rows[static_cast<size_t>(resolution)].raise) == MenuAction::None);
 	CHECK(m.settings.display.width == 1366);
 	CHECK(clickCentre(m, l.apply) == MenuAction::Apply);
 	CHECK(m.page == MenuPage::Options);
 	CHECK(m.applied.display.width == 1366);
 	CHECK(m.applied.mouse.invertY);
 	menuKey(m, MenuKey::Up); // from Apply to the last row
-	CHECK(m.focus == OPTION_ROWS - 1);
+	CHECK(m.focus == optionApply(m) - 1);
+	focusRow(m, OptionRow::Brightness);
 	menuKey(m, MenuKey::Left);
 	CHECK(menuKey(m, MenuKey::Back) == MenuAction::None);
 	CHECK(focused(m) == MenuItem::Options);
 	CHECK(m.applied.display.brightness == 105); // the step after Apply dropped
 	menuKey(m, MenuKey::Enter);
 	CHECK(m.settings == m.applied);
+}
+
+// Plan graphics-options.
+TEST_CASE("options tabs: by keys and clicks, the first row focused; Apply and Back over all of them") {
+	MainMenu m = openMenu(false, {}, SIZES);
+	menuKey(m, MenuKey::NextTab); // nothing on the main page
+	CHECK(m.page == MenuPage::Main);
+	CHECK(focused(m) == MenuItem::NewGame);
+	m.focus = 3;
+	menuKey(m, MenuKey::Enter);
+	REQUIRE(m.page == MenuPage::Options);
+	CHECK(m.tab == OptionTab::Graphics);
+	menuKey(m, MenuKey::Enter); // full screen
+	menuKey(m, MenuKey::Down);
+	menuKey(m, MenuKey::NextTab);
+	CHECK(m.tab == OptionTab::Sound);
+	CHECK(m.focus == 0);
+	menuKey(m, MenuKey::Left); // the sound volume
+	menuKey(m, MenuKey::NextTab);
+	CHECK(m.tab == OptionTab::Controls);
+	menuKey(m, MenuKey::NextTab); // round the end
+	CHECK(m.tab == OptionTab::Graphics);
+	menuKey(m, MenuKey::PreviousTab);
+	CHECK(m.tab == OptionTab::Controls);
+	CHECK(m.applied == Settings{});
+	const Settings changed = m.settings;
+	CHECK(changed.display.fullscreen);
+	CHECK(changed.sound.effects == 100 - VOLUME_STEP);
+	for (int t = 0; t < OPTION_TABS; t++) {
+		CHECK(clickCentre(m, mainMenuLayout(m).tabs[static_cast<size_t>(t)]) == MenuAction::None);
+		CHECK(m.tab == static_cast<OptionTab>(t));
+	}
+	CHECK(m.settings == changed);
+	CHECK(clickCentre(m, mainMenuLayout(m).apply) == MenuAction::Apply); // from another tab
+	CHECK(m.applied == changed);
+	menuKey(m, MenuKey::PreviousTab);
+	menuKey(m, MenuKey::Left);
+	menuKey(m, MenuKey::PreviousTab);
+	CHECK(clickCentre(m, mainMenuLayout(m).back) == MenuAction::None);
+	CHECK(m.applied == changed);
+	menuKey(m, MenuKey::Enter);
+	CHECK(m.settings == changed); // the other tab's step dropped
+	CHECK(m.tab == OptionTab::Graphics);
+}
+
+TEST_CASE("options tabs: every row on one tab, labelled; VSync and the texture filtering step (graphics-options)") {
+	size_t rows = 0;
+	for (int t = 0; t < OPTION_TABS; t++)
+		for (const OptionRow row : optionRows(static_cast<OptionTab>(t))) {
+			rows++;
+			CHECK_FALSE(std::string(optionLabel(row)).empty());
+			CHECK_FALSE(optionValue({}, row).empty());
+		}
+	CHECK(rows == static_cast<size_t>(OptionRow::AlwaysRun) + 1);
+	Settings s;
+	stepOption(s, OptionRow::Vsync, 1, SIZES);
+	CHECK_FALSE(s.graphics.vsync);
+	std::vector<std::string> seen;
+	for (int i = 0; i < 5; i++) {
+		seen.push_back(optionValue(s, OptionRow::TextureFiltering));
+		stepOption(s, OptionRow::TextureFiltering, -1, SIZES);
+	}
+	CHECK(seen == std::vector<std::string>{"8x", "4x", "2x", "Off", "Off"});
+	CHECK(s.graphics.anisotropy == 1);
+	stepOption(s, OptionRow::TextureFiltering, 1, SIZES);
+	CHECK(s.graphics.anisotropy == 2);
+	s.graphics.anisotropy = 8;
+	stepOption(s, OptionRow::TextureFiltering, 1, SIZES);
+	CHECK(s.graphics.anisotropy == 8);
 }
 
 TEST_CASE("main menu: the resolution steps through the sizes from any size") {
@@ -172,11 +257,19 @@ TEST_CASE("main menu: every page's parts on the canvas and apart") {
 	}
 	MainMenu m = openMenu(true, {}, SIZES);
 	m.page = MenuPage::Options;
-	MainMenuLayout l = mainMenuLayout(m);
-	std::vector<Rect> parts = {l.title, l.apply, l.back};
-	for (const OptionRowRects& r : l.rows)
-		parts.insert(parts.end(), {r.label, r.lower, r.value, r.raise});
-	checkOnCanvasApart(parts);
+	MainMenuLayout l;
+	std::vector<Rect> parts;
+	for (int t = 0; t < OPTION_TABS; t++) {
+		m.tab = static_cast<OptionTab>(t);
+		l = mainMenuLayout(m);
+		parts = {l.title, l.apply, l.back};
+		parts.insert(parts.end(), l.tabs.begin(), l.tabs.end());
+		for (const OptionRowRects& r : l.rows)
+			parts.insert(parts.end(), {r.label, r.lower, r.value, r.raise});
+		checkOnCanvasApart(parts);
+		for (const Rect& r : parts)
+			CHECK(r.within(l.panel));
+	}
 	m.page = MenuPage::Confirm;
 	l = mainMenuLayout(m);
 	checkOnCanvasApart({l.question, l.yes, l.no});

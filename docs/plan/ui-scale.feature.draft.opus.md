@@ -11,7 +11,8 @@ UI part sizes itself to the window's height (the HUD's square canvas 100 high, t
 ## Plan
 
 * `Settings::Display::uiScale` (percent, say 70 to 130, step 10) in `settings.ini` (`core/settings_ini.h`) and an
-  Options row (`OptionRow`, `rules/main_menu.h`).
+  Options row on the Graphics tab (an entry in `OPTIONS`, `rules/main_menu.cpp`; plan
+  [graphics-options](graphics-options.feature.md) made the tabs).
 * One place applies it: the HUD's canvas height (`beginSquareCanvas`, `ScreenContext::barPoint`, `barLayout`,
   `ui::screenArea`) and the screens' area (`visibleArea` callers): the canvas taller than 100 units shrinks the parts.
   Draws and hit tests must use the same mapping (`ScreenContext`), and the HUD parts placed from the canvas top (buffs,

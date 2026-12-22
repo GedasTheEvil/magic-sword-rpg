@@ -20,6 +20,10 @@ struct TextureImage // Create A Structure
 // Flat = plain linear, for screen-space UI and glyph atlases whose cells would bleed into each other in the mips.
 enum class TexFilter : std::uint8_t { Mipmapped, Flat };
 
+// The Mipmapped textures' anisotropic filtering, 1 (off) to 8, capped at what the driver allows: those loaded and those
+// to come (plan graphics-options). Main thread.
+void setAnisotropy(int level);
+
 // The pixels of a PNG, decoded without GL (any thread): rows bottom-up, `components` (3 RGB, 4 RGBA) bytes per pixel.
 struct DecodedImage {
 	std::unique_ptr<unsigned char, void (*)(void*)> pixels{nullptr, nullptr}; // null: error says why

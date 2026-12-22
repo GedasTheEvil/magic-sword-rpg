@@ -34,21 +34,30 @@ struct MenuEntry {
 // `canSave` (the party not down).
 [[nodiscard]] std::vector<MenuEntry> menuEntries(bool inGame, bool canSave = true);
 
-// The Options page's rows, each stepped by Left / Right (or its < > tiles); Apply and Back follow them.
+// The Options page's tabs (plan graphics-options), each with its rows.
+enum class OptionTab : std::uint8_t { Graphics, Sound, Controls };
+constexpr int OPTION_TABS = 3;
+[[nodiscard]] const char* tabLabel(OptionTab tab);
+
+// The rows of all the tabs, each stepped by Left / Right (or its < > tiles); Apply and Back follow a tab's. A new row:
+// its name here and its entry in OPTIONS (main_menu.cpp): the tab, the label, the Settings field, its steps.
 enum class OptionRow : std::uint8_t {
+	FullScreen,
+	Resolution,
+	Brightness,
+	Vsync,
+	TextureFiltering,
 	EffectsVolume,
 	MusicVolume,
 	MouseSensitivity,
 	InvertMouse,
-	AlwaysRun,
-	FullScreen,
-	Resolution,
-	Brightness
+	AlwaysRun
 };
-constexpr int OPTION_ROWS = 8;
 constexpr int VOLUME_STEP = 10;
 constexpr int SENSITIVITY_STEP = 10;
 constexpr int BRIGHTNESS_STEP = 5;
+// A tab's rows, from the top.
+[[nodiscard]] std::vector<OptionRow> optionRows(OptionTab tab);
 [[nodiscard]] const char* optionLabel(OptionRow row);
 [[nodiscard]] std::string optionValue(const Settings& settings, OptionRow row);
 // One step up (+1) or down (-1), within its range (a switch flips); the resolution through `sizes`.
@@ -63,10 +72,11 @@ enum class MenuAction : std::uint8_t { None, Resume, NewGame, Exit, Apply, Load,
 struct MainMenu {
 	bool inGame = false;
 	MenuPage page = MenuPage::Main;
-	// Main: the entry; Options: a row (0 to OPTION_ROWS - 1), then Apply, then Back; Confirm: 0 Yes, 1 No; Slots: a
-	// slot's row, then Back (slotsBack); Name: 0 Save, 1 Back.
+	// Main: the entry; Options: a row of the tab, then Apply, then Back (optionApply, optionBack); Confirm: 0 Yes, 1
+	// No; Slots: a slot's row, then Back (slotsBack); Name: 0 Save, 1 Back.
 	int focus = 0;
 	MenuItem asking = MenuItem::Exit; // what the Confirm page asks about: New game, Exit, Load or Save (overwrite)
+	OptionTab tab = OptionTab::Graphics; // the Options page's, the first when it opens
 	Settings applied; // the owner's settings: the Options page starts from them, Apply sets them
 	Settings settings; // the Options page's copy, being changed
 	std::vector<WindowSize> sizes; // the resolutions offered (windowSizes)
@@ -86,8 +96,9 @@ struct MainMenu {
 	std::vector<CreditsRow> credits;
 	int scroll = 0;
 };
-constexpr int OPTION_APPLY = OPTION_ROWS;
-constexpr int OPTION_BACK = OPTION_ROWS + 1;
+// The Options page's Apply and Back: after the tab's rows.
+[[nodiscard]] inline int optionApply(const MainMenu& menu) { return static_cast<int>(optionRows(menu.tab).size()); }
+[[nodiscard]] inline int optionBack(const MainMenu& menu) { return optionApply(menu) + 1; }
 
 // The main page, the first enabled entry focused; Options over `applied`, the resolutions `sizes`.
 [[nodiscard]] MainMenu openMenu(bool inGame, const Settings& applied, std::vector<WindowSize> sizes);
@@ -102,13 +113,13 @@ void eraseSaveName(MainMenu& menu);
 // The Credits page `rows` down (up: negative), between its ends.
 void scrollCredits(MainMenu& menu, int rows);
 
-enum class MenuKey : std::uint8_t { Up, Down, Left, Right, Enter, Back };
+enum class MenuKey : std::uint8_t { Up, Down, Left, Right, Enter, Back, NextTab, PreviousTab };
 // Up / Down move the focus (past the greyed entries and slots, round the ends), Left / Right step an option row (or
 // move between Yes / No, Apply / Back, Save / Back), Enter takes the focused part, Back (Escape) goes back a page:
 // from the main page in the game it resumes. The Credits page: Up / Down scroll, Enter and Back leave it, as does a
 // click anywhere. Load: a slot taken loads (asking first in the game when there is unsaved progress); Save: a slot
-// taken asks its name (the old one, or defaultName), then saves (asking first over a used slot). Apply (the page
-// stays): `applied` holds the page's settings, for the owner to take; Back drops what was not applied.
+// taken asks its name (the old one, or defaultName), then saves (asking first over a used slot). NextTab / PreviousTab turn the Options page's tab, round the ends, its first row focused. Apply (the page
+// stays): `applied` holds every tab's settings, for the owner to take; Back drops what was not applied, on any tab.
 MenuAction menuKey(MainMenu& menu, MenuKey key);
 
 struct OptionRowRects {
@@ -118,7 +129,8 @@ struct MainMenuLayout {
 	ui::Rect title; // the game's name (main page) or the page's title
 	ui::Rect panel; // the framed panel under the page's parts
 	std::vector<ui::Rect> buttons; // main page: one per entry
-	std::array<OptionRowRects, OPTION_ROWS> rows{}; // Options page
+	std::array<ui::Rect, OPTION_TABS> tabs{}; // Options page
+	std::vector<OptionRowRects> rows; // Options page: one per row of the tab
 	ui::Rect apply, back; // Options page
 	ui::Rect question, yes, no; // Confirm page
 	// Slots page: a row per slot, the chosen one's picture, its name, place and times, the party's portraits, the
@@ -131,15 +143,17 @@ struct MainMenuLayout {
 };
 [[nodiscard]] MainMenuLayout mainMenuLayout(const MainMenu& menu);
 
-// The part under a canvas point: the focus it takes (-1: none) and, on an option's < or > tile, the step.
+// The part under a canvas point: the focus it takes (-1: none) and, on an option's < or > tile, the step; on an
+// Options tab its number (else -1).
 struct MenuHit {
 	int focus = -1;
 	int step = 0;
+	int tab = -1;
 };
 [[nodiscard]] MenuHit menuAt(const MainMenu& menu, const MainMenuLayout& layout, float x, float y);
 // The pointer moved: the hit part takes the focus (a greyed entry does not).
 void menuHover(MainMenu& menu, const MenuHit& hit);
-// A left click: the hit part focused, then stepped (< >) or taken (as Enter).
+// A left click: a tab opened, else the hit part focused, then stepped (< >) or taken (as Enter).
 MenuAction menuClick(MainMenu& menu, const MenuHit& hit);
 
 #endif

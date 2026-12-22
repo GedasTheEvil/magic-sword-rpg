@@ -529,8 +529,7 @@ int main(int argc, char* argv[]) {
 		std::println(stderr, "No OpenGL 3.3 window: {}", SDL_GetError());
 		return 1;
 	}
-	ApplySettings(window, settings, &settings); // the brightness and the volumes
-	SDL_GL_SetSwapInterval(1);
+	ApplySettings(window, settings, &settings); // the brightness, the volumes, the quality
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LEQUAL);
 	glClearColor(0.f, 0.f, 0.f, 1.f); // outdoors the sky covers it

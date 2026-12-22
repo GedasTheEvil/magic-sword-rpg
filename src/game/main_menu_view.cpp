@@ -31,8 +31,15 @@ void label(Font& font, const Rect& r, const char* text, bool focused) {
 	ui::beginShapes();
 }
 
-std::optional<MenuKey> keyOf(SDL_Scancode key, bool repeat) {
-	switch (key) {
+std::optional<MenuKey> keyOf(const SDL_KeyboardEvent& event) {
+	const bool repeat = event.repeat;
+	switch (event.scancode) {
+	case SDL_SCANCODE_E:
+		return MenuKey::NextTab;
+	case SDL_SCANCODE_Q:
+		return MenuKey::PreviousTab;
+	case SDL_SCANCODE_TAB:
+		return (event.mod & SDL_KMOD_SHIFT) != 0 ? MenuKey::PreviousTab : MenuKey::NextTab;
 	case SDL_SCANCODE_UP:
 	case SDL_SCANCODE_W:
 		return MenuKey::Up;
@@ -76,6 +83,8 @@ void apply(const GlWindow& window, Settings& settings, const Settings& applied) 
 void ApplySettings(const GlWindow& window, const Settings& settings, const Settings* before) {
 	Brightness::set(settings.display.brightness);
 	Audio::SetVolumes(settings.sound.music, settings.sound.effects);
+	SDL_GL_SetSwapInterval(settings.graphics.vsync ? 1 : 0);
+	setAnisotropy(settings.graphics.anisotropy);
 	const Settings::Display& d = settings.display;
 	if (before == nullptr || before->display.fullscreen != d.fullscreen)
 		SDL_SetWindowFullscreen(window.window, d.fullscreen);
@@ -169,10 +178,15 @@ void MainMenuView::pageTitle(const MainMenuLayout& l, const char* text) {
 void MainMenuView::optionsPage(const MainMenu& menu, const MainMenuLayout& l) {
 	ui::panel(l.panel, 1.f);
 	pageTitle(l, "Options");
-	for (int i = 0; i < OPTION_ROWS; i++) {
-		const OptionRowRects& r = l.rows[static_cast<size_t>(i)];
-		const auto row = static_cast<OptionRow>(i);
-		const bool focused = menu.focus == i;
+	for (int i = 0; i < OPTION_TABS; i++) {
+		const auto tab = static_cast<OptionTab>(i);
+		button(l.tabs[static_cast<size_t>(i)], tabLabel(tab), tab == menu.tab, true);
+	}
+	const std::vector<OptionRow> rows = optionRows(menu.tab);
+	for (size_t i = 0; i < rows.size(); i++) {
+		const OptionRowRects& r = l.rows[i];
+		const OptionRow row = rows[i];
+		const bool focused = menu.focus == static_cast<int>(i);
 		ui::field(r.label, 1.f);
 		if (focused)
 			ui::hoverFill(r.label);
@@ -184,8 +198,8 @@ void MainMenuView::optionsPage(const MainMenu& menu, const MainMenuLayout& l) {
 		label(body_, r.value, optionValue(menu.settings, row).c_str(), focused);
 		button(r.raise, ">", false, true);
 	}
-	button(l.apply, "Apply", menu.focus == OPTION_APPLY, true);
-	button(l.back, "Back", menu.focus == OPTION_BACK, true);
+	button(l.apply, "Apply", menu.focus == optionApply(menu), true);
+	button(l.back, "Back", menu.focus == optionBack(menu), true);
 }
 
 void MainMenuView::confirmPage(const MainMenu& menu, const MainMenuLayout& l) {
@@ -376,7 +390,7 @@ MenuAction MenuEvent(MainMenu& menu, const SDL_Event& event, int windowW, int wi
 		return MenuAction::None;
 	}
 	if (event.type == SDL_EVENT_KEY_DOWN) {
-		const std::optional<MenuKey> key = keyOf(event.key.scancode, event.key.repeat);
+		const std::optional<MenuKey> key = keyOf(event.key);
 		return key ? menuKey(menu, *key) : MenuAction::None;
 	}
 	if (event.type == SDL_EVENT_MOUSE_MOTION) {

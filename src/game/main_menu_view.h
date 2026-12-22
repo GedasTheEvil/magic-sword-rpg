@@ -26,8 +26,8 @@
 #include <string>
 #include <utility>
 
-// The settings in force: the picture's brightness, the volumes; the window's size and full screen when they differ
-// from `before` (or always, without it).
+// The settings in force: the picture's brightness, the volumes, VSync, the textures' filtering; the window's size and
+// full screen when they differ from `before` (or always, without it).
 void ApplySettings(const GlWindow& window, const Settings& settings, const Settings* before);
 // The resolutions Options offers on the window's display (windowSizes).
 [[nodiscard]] std::vector<WindowSize> WindowSizesFor(const GlWindow& window);

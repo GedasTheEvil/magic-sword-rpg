@@ -19,6 +19,12 @@ struct Settings {
 		int brightness = 100; // the finished picture's gamma in percent (render/brightness.h)
 		bool operator==(const Display&) const = default;
 	} display;
+	// Plan graphics-options: the quality settings.
+	struct Graphics {
+		bool vsync = true; // a frame waits for the display
+		int anisotropy = 8; // the ground's and walls' textures seen aslant: 1 (off), 2, 4 or 8 (render/textures.h)
+		bool operator==(const Graphics&) const = default;
+	} graphics;
 	struct Sound {
 		int effects = 100; // volume 0-100
 		int music = 80;
@@ -42,6 +48,7 @@ constexpr int MAX_WINDOW_W = 7680;
 constexpr int MAX_WINDOW_H = 4320;
 constexpr int MIN_BRIGHTNESS = 70;
 constexpr int MAX_BRIGHTNESS = 150;
+constexpr int MAX_ANISOTROPY = 8;
 constexpr int MIN_MOUSE_SENSITIVITY = 20;
 constexpr int MAX_MOUSE_SENSITIVITY = 300;
 constexpr float MOUSE_DEG_PER_PIXEL = 0.15f; // free look's turn at sensitivity 100

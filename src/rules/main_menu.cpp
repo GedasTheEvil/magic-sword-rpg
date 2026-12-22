@@ -2,6 +2,7 @@
 #include "party_tables.h"
 #include "../core/utf8.h"
 #include <algorithm>
+#include <array>
 #include <format>
 #include <utility>
 
@@ -52,7 +53,7 @@ int focusCount(const MainMenu& menu) {
 	case MenuPage::Main:
 		return static_cast<int>(menuEntries(menu.inGame).size());
 	case MenuPage::Options:
-		return OPTION_BACK + 1;
+		return optionBack(menu) + 1;
 	case MenuPage::Confirm:
 	case MenuPage::Name:
 		return 2;
@@ -69,6 +70,20 @@ void backToMain(MainMenu& menu, MenuItem item) {
 	const std::vector<MenuEntry> entries = menuEntries(menu.inGame, menu.canSave);
 	const auto it = std::ranges::find(entries, item, &MenuEntry::item);
 	menu.focus = it != entries.end() ? static_cast<int>(it - entries.begin()) : 0;
+}
+
+void openTab(MainMenu& menu, OptionTab tab) {
+	menu.tab = tab;
+	menu.focus = 0;
+}
+
+// The row focused steps; false on Apply and Back.
+bool stepFocused(MainMenu& menu, int step) {
+	const std::vector<OptionRow> rows = optionRows(menu.tab);
+	if (menu.focus >= static_cast<int>(rows.size()))
+		return false;
+	stepOption(menu.settings, rows[static_cast<size_t>(menu.focus)], step, menu.sizes);
+	return true;
 }
 
 void openSlots(MainMenu& menu, bool saving) {
@@ -162,7 +177,7 @@ MenuAction takeEntry(MainMenu& menu) {
 		return MenuAction::Resume;
 	case MenuItem::Options:
 		menu.page = MenuPage::Options;
-		menu.focus = 0;
+		openTab(menu, OptionTab::Graphics);
 		menu.settings = menu.applied;
 		return MenuAction::None;
 	case MenuItem::NewGame:
@@ -190,11 +205,9 @@ MenuAction enter(MainMenu& menu) {
 	case MenuPage::Main:
 		return takeEntry(menu);
 	case MenuPage::Options:
-		if (menu.focus < OPTION_ROWS) {
-			stepOption(menu.settings, static_cast<OptionRow>(menu.focus), 1, menu.sizes);
+		if (stepFocused(menu, 1))
 			return MenuAction::None;
-		}
-		if (menu.focus == OPTION_BACK) {
+		if (menu.focus == optionBack(menu)) {
 			backToMain(menu, MenuItem::Options);
 			return MenuAction::None;
 		}
@@ -240,94 +253,140 @@ std::vector<MenuEntry> menuEntries(bool inGame, bool canSave) {
 	return entries;
 }
 
-const char* optionLabel(OptionRow row) {
-	switch (row) {
-	case OptionRow::EffectsVolume:
-		return "Sound volume";
-	case OptionRow::MusicVolume:
-		return "Music volume";
-	case OptionRow::MouseSensitivity:
-		return "Mouse sensitivity";
-	case OptionRow::InvertMouse:
-		return "Invert mouse";
-	case OptionRow::AlwaysRun:
-		return "Always run";
-	case OptionRow::FullScreen:
-		return "Full screen";
-	case OptionRow::Resolution:
-		return "Resolution";
-	case OptionRow::Brightness:
-		return "Brightness";
+const char* tabLabel(OptionTab tab) {
+	switch (tab) {
+	case OptionTab::Graphics:
+		return "Graphics";
+	case OptionTab::Sound:
+		return "Sound";
+	case OptionTab::Controls:
+		return "Controls";
 	}
 	return "";
 }
 
-std::string optionValue(const Settings& settings, OptionRow row) {
-	switch (row) {
-	case OptionRow::EffectsVolume:
-		return std::format("{}%", settings.sound.effects);
-	case OptionRow::MusicVolume:
-		return std::format("{}%", settings.sound.music);
-	case OptionRow::MouseSensitivity:
-		return std::format("{}%", settings.mouse.sensitivity);
-	case OptionRow::InvertMouse:
-		return settings.mouse.invertY ? "On" : "Off";
-	case OptionRow::AlwaysRun:
-		return settings.controls.alwaysRun ? "On" : "Off";
-	case OptionRow::FullScreen:
-		return settings.display.fullscreen ? "On" : "Off";
-	case OptionRow::Resolution:
-		return std::format("{} x {}", settings.display.width, settings.display.height);
-	case OptionRow::Brightness:
-		return std::format("{}%", settings.display.brightness);
-	}
-	return "";
+namespace {
+
+using Sizes = std::vector<WindowSize>;
+
+// One row of a tab: its label, its value's text, its step.
+struct OptionDef {
+	OptionRow row;
+	OptionTab tab;
+	const char* label;
+	std::string (*value)(const Settings&);
+	void (*step)(Settings&, int step, const Sizes&);
+};
+
+// A switch: SECTION and FIELD the setting, as &Settings::display, &Settings::Display::fullscreen.
+template <auto SECTION, auto FIELD> constexpr OptionDef onOff(OptionRow row, OptionTab tab, const char* label) {
+	return {
+		row,
+		tab,
+		label,
+		[](const Settings& s) { return std::string(s.*SECTION.*FIELD ? "On" : "Off"); },
+		[](Settings& s, int, const Sizes&) { s.*SECTION.*FIELD = !(s.*SECTION.*FIELD); }
+	};
 }
+
+// A percentage from LOW to HIGH, BY a step.
+template <auto SECTION, auto FIELD, int BY, int LOW, int HIGH>
+constexpr OptionDef percent(OptionRow row, OptionTab tab, const char* label) {
+	return {
+		row,
+		tab,
+		label,
+		[](const Settings& s) { return std::format("{}%", s.*SECTION.*FIELD); },
+		[](Settings& s, int step, const Sizes&) {
+			s.*SECTION.*FIELD = std::clamp(s.*SECTION.*FIELD + step * BY, LOW, HIGH);
+		}
+	};
+}
+
+std::string resolutionText(const Settings& s) { return std::format("{} x {}", s.display.width, s.display.height); }
+
+// From the size shown: the next larger (or smaller) in the list, the ends kept.
+void stepResolution(Settings& settings, int step, const Sizes& sizes) {
+	if (sizes.empty())
+		return;
+	const int area = settings.display.width * settings.display.height;
+	int i = 0;
+	if (step > 0) {
+		i = static_cast<int>(sizes.size()) - 1;
+		for (int k = static_cast<int>(sizes.size()) - 1; k >= 0; k--)
+			if (sizes[static_cast<size_t>(k)].w * sizes[static_cast<size_t>(k)].h > area)
+				i = k;
+	} else
+		for (int k = 0; k < static_cast<int>(sizes.size()); k++)
+			if (sizes[static_cast<size_t>(k)].w * sizes[static_cast<size_t>(k)].h < area)
+				i = k;
+	settings.display.width = sizes[static_cast<size_t>(i)].w;
+	settings.display.height = sizes[static_cast<size_t>(i)].h;
+}
+
+std::string filteringText(const Settings& s) {
+	return s.graphics.anisotropy > 1 ? std::format("{}x", s.graphics.anisotropy) : "Off";
+}
+
+// Off (1), 2x, 4x, 8x.
+void stepFiltering(Settings& s, int step, const Sizes&) {
+	int& level = s.graphics.anisotropy;
+	level = std::clamp(step > 0 ? level * 2 : level / 2, 1, MAX_ANISOTROPY);
+}
+
+// Every row, a tab's from the top.
+constexpr std::array OPTIONS = {
+	onOff<&Settings::display, &Settings::Display::fullscreen>(
+		OptionRow::FullScreen,
+		OptionTab::Graphics,
+		"Full screen"
+	),
+	OptionDef{OptionRow::Resolution, OptionTab::Graphics, "Resolution", resolutionText, stepResolution},
+	percent<&Settings::display, &Settings::Display::brightness, BRIGHTNESS_STEP, MIN_BRIGHTNESS, MAX_BRIGHTNESS>(
+		OptionRow::Brightness,
+		OptionTab::Graphics,
+		"Brightness"
+	),
+	onOff<&Settings::graphics, &Settings::Graphics::vsync>(OptionRow::Vsync, OptionTab::Graphics, "VSync"),
+	OptionDef{OptionRow::TextureFiltering, OptionTab::Graphics, "Texture filtering", filteringText, stepFiltering},
+	percent<&Settings::sound, &Settings::Sound::effects, VOLUME_STEP, 0, 100>(
+		OptionRow::EffectsVolume,
+		OptionTab::Sound,
+		"Sound volume"
+	),
+	percent<&Settings::sound, &Settings::Sound::music, VOLUME_STEP, 0, 100>(
+		OptionRow::MusicVolume,
+		OptionTab::Sound,
+		"Music volume"
+	),
+	percent<
+		&Settings::mouse,
+		&Settings::Mouse::sensitivity,
+		SENSITIVITY_STEP,
+		MIN_MOUSE_SENSITIVITY,
+		MAX_MOUSE_SENSITIVITY>(OptionRow::MouseSensitivity, OptionTab::Controls, "Mouse sensitivity"),
+	onOff<&Settings::mouse, &Settings::Mouse::invertY>(OptionRow::InvertMouse, OptionTab::Controls, "Invert mouse"),
+	onOff<&Settings::controls, &Settings::Controls::alwaysRun>(OptionRow::AlwaysRun, OptionTab::Controls, "Always run"),
+};
+
+const OptionDef& optionDef(OptionRow row) { return *std::ranges::find(OPTIONS, row, &OptionDef::row); }
+
+} // namespace
+
+std::vector<OptionRow> optionRows(OptionTab tab) {
+	std::vector<OptionRow> rows;
+	for (const OptionDef& def : OPTIONS)
+		if (def.tab == tab)
+			rows.push_back(def.row);
+	return rows;
+}
+
+const char* optionLabel(OptionRow row) { return optionDef(row).label; }
+
+std::string optionValue(const Settings& settings, OptionRow row) { return optionDef(row).value(settings); }
 
 void stepOption(Settings& settings, OptionRow row, int step, const std::vector<WindowSize>& sizes) {
-	auto stepped = [step](int& value, int by, int lo, int hi) { value = std::clamp(value + step * by, lo, hi); };
-	switch (row) {
-	case OptionRow::EffectsVolume:
-		stepped(settings.sound.effects, VOLUME_STEP, 0, 100);
-		break;
-	case OptionRow::MusicVolume:
-		stepped(settings.sound.music, VOLUME_STEP, 0, 100);
-		break;
-	case OptionRow::MouseSensitivity:
-		stepped(settings.mouse.sensitivity, SENSITIVITY_STEP, MIN_MOUSE_SENSITIVITY, MAX_MOUSE_SENSITIVITY);
-		break;
-	case OptionRow::InvertMouse:
-		settings.mouse.invertY = !settings.mouse.invertY;
-		break;
-	case OptionRow::AlwaysRun:
-		settings.controls.alwaysRun = !settings.controls.alwaysRun;
-		break;
-	case OptionRow::FullScreen:
-		settings.display.fullscreen = !settings.display.fullscreen;
-		break;
-	case OptionRow::Resolution: {
-		if (sizes.empty())
-			break;
-		// From the size shown: the next larger (or smaller) in the list, the ends kept.
-		const int area = settings.display.width * settings.display.height;
-		int i = 0;
-		if (step > 0) {
-			i = static_cast<int>(sizes.size()) - 1;
-			for (int k = static_cast<int>(sizes.size()) - 1; k >= 0; k--)
-				if (sizes[static_cast<size_t>(k)].w * sizes[static_cast<size_t>(k)].h > area)
-					i = k;
-		} else
-			for (int k = 0; k < static_cast<int>(sizes.size()); k++)
-				if (sizes[static_cast<size_t>(k)].w * sizes[static_cast<size_t>(k)].h < area)
-					i = k;
-		settings.display.width = sizes[static_cast<size_t>(i)].w;
-		settings.display.height = sizes[static_cast<size_t>(i)].h;
-		break;
-	}
-	case OptionRow::Brightness:
-		stepped(settings.display.brightness, BRIGHTNESS_STEP, MIN_BRIGHTNESS, MAX_BRIGHTNESS);
-		break;
-	}
+	optionDef(row).step(settings, step, sizes);
 }
 
 MainMenu openMenu(bool inGame, const Settings& applied, std::vector<WindowSize> sizes) {
@@ -380,8 +439,8 @@ MenuAction menuKey(MainMenu& menu, MenuKey key) {
 			scrollCredits(menu, step);
 		else if (menu.page == MenuPage::Main || menu.page == MenuPage::Slots)
 			menu.focus = nextFocus(menu, menu.focus, step);
-		else if (menu.page == MenuPage::Options && menu.focus >= OPTION_APPLY)
-			menu.focus = step > 0 ? 0 : OPTION_ROWS - 1; // Apply and Back side by side under the last row
+		else if (menu.page == MenuPage::Options && menu.focus >= optionApply(menu))
+			menu.focus = step > 0 ? 0 : optionApply(menu) - 1; // Apply and Back side by side under the last row
 		else
 			menu.focus = ((menu.focus + step) % n + n) % n;
 		return MenuAction::None;
@@ -389,14 +448,20 @@ MenuAction menuKey(MainMenu& menu, MenuKey key) {
 	case MenuKey::Left:
 	case MenuKey::Right: {
 		const int step = key == MenuKey::Right ? 1 : -1;
-		if (menu.page == MenuPage::Options && menu.focus < OPTION_ROWS)
-			stepOption(menu.settings, static_cast<OptionRow>(menu.focus), step, menu.sizes);
-		else if (menu.page == MenuPage::Options)
-			menu.focus = step > 0 ? OPTION_BACK : OPTION_APPLY;
-		else if (menu.page == MenuPage::Confirm || menu.page == MenuPage::Name)
+		if (menu.page == MenuPage::Options) {
+			if (!stepFocused(menu, step))
+				menu.focus = step > 0 ? optionBack(menu) : optionApply(menu);
+		} else if (menu.page == MenuPage::Confirm || menu.page == MenuPage::Name)
 			menu.focus = step > 0 ? 1 : 0;
 		return MenuAction::None;
 	}
+	case MenuKey::NextTab:
+	case MenuKey::PreviousTab:
+		if (menu.page == MenuPage::Options) {
+			const int step = key == MenuKey::NextTab ? 1 : OPTION_TABS - 1;
+			openTab(menu, static_cast<OptionTab>((static_cast<int>(menu.tab) + step) % OPTION_TABS));
+		}
+		return MenuAction::None;
 	case MenuKey::Enter:
 		return enter(menu);
 	case MenuKey::Back:
@@ -436,17 +501,20 @@ MainMenuLayout mainMenuLayout(const MainMenu& menu) {
 		break;
 	}
 	case MenuPage::Options: {
-		constexpr float ROW_H = 6.5f, ROW_GAP = 1.2f, TOP = 80.f;
+		constexpr float ROW_H = 6.5f, ROW_GAP = 1.2f, TOP = 72.f; // room for 7 rows
+		constexpr float TAB_W = 34.f, TAB_H = 7.f, TAB_GAP = 1.75f, TAB_Y = 75.f;
 		l.panel = {20.f, 5.f, 120.f, 90.f};
 		l.title = {20.f, 84.f, 120.f, 9.f};
-		for (int i = 0; i < OPTION_ROWS; i++) {
+		for (int i = 0; i < OPTION_TABS; i++)
+			l.tabs[static_cast<size_t>(i)] = {26.f + static_cast<float>(i) * (TAB_W + TAB_GAP), TAB_Y, TAB_W, TAB_H};
+		for (int i = 0; i < optionApply(menu); i++) {
 			const float y = TOP - ROW_H - static_cast<float>(i) * (ROW_H + ROW_GAP);
-			l.rows[static_cast<size_t>(i)] = {
+			l.rows.push_back({
 				.label = {26.f, y, 52.f, ROW_H},
 				.value = {89.f, y, 34.f, ROW_H},
 				.lower = {81.f, y, ROW_H, ROW_H},
 				.raise = {125.f, y, ROW_H, ROW_H},
-			};
+			});
 		}
 		l.apply = {42.f, 9.f, 34.f, 8.f};
 		l.back = {84.f, 9.f, 34.f, 8.f};
@@ -500,6 +568,9 @@ MenuHit menuAt(const MainMenu& menu, const MainMenuLayout& layout, float x, floa
 				return {static_cast<int>(i), 0};
 		break;
 	case MenuPage::Options:
+		for (size_t i = 0; i < layout.tabs.size(); i++)
+			if (layout.tabs[i].contains(x, y))
+				return {.tab = static_cast<int>(i)};
 		for (size_t i = 0; i < layout.rows.size(); i++) {
 			const OptionRowRects& r = layout.rows[i];
 			if (r.lower.contains(x, y))
@@ -510,9 +581,9 @@ MenuHit menuAt(const MainMenu& menu, const MainMenuLayout& layout, float x, floa
 				return {static_cast<int>(i), 0};
 		}
 		if (layout.apply.contains(x, y))
-			return {OPTION_APPLY, 0};
+			return {optionApply(menu), 0};
 		if (layout.back.contains(x, y))
-			return {OPTION_BACK, 0};
+			return {optionBack(menu), 0};
 		break;
 	case MenuPage::Confirm:
 		if (layout.yes.contains(x, y))
@@ -545,11 +616,15 @@ void menuHover(MainMenu& menu, const MenuHit& hit) {
 }
 
 MenuAction menuClick(MainMenu& menu, const MenuHit& hit) {
+	if (hit.tab >= 0) {
+		openTab(menu, static_cast<OptionTab>(hit.tab));
+		return MenuAction::None;
+	}
 	if (hit.focus < 0 || !selectable(menu, hit.focus))
 		return MenuAction::None;
 	menu.focus = hit.focus;
 	if (hit.step != 0) {
-		stepOption(menu.settings, static_cast<OptionRow>(hit.focus), hit.step, menu.sizes);
+		stepFocused(menu, hit.step);
 		return MenuAction::None;
 	}
 	return enter(menu);

@@ -3,27 +3,36 @@
 #include "gl/gl_includes.h"
 #include <algorithm>
 #include <cstring>
+#include <unordered_set>
 #include "../core/logger.h"
 #include "../core/worker_pool.h"
 
 #include "../../external/stb/stb_image.h"
 
 namespace {
-constexpr float MAX_ANISOTROPY = 8.f;
+int wantedAnisotropy = 8; // setAnisotropy
+std::unordered_set<GLuint> mipmapped; // the live Mipmapped textures: a new level goes to each
 
-// The anisotropy the driver allows, capped at MAX_ANISOTROPY; 1 (off) without the extension.
-float anisotropy() {
-	static float level = -1.f;
-	if (level < 0.f) {
-		level = 1.f;
-		if (GLAD_GL_EXT_texture_filter_anisotropic || GLAD_GL_ARB_texture_filter_anisotropic) {
-			float driverMax = 1.f;
-			glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &driverMax);
-			level = std::clamp(driverMax, 1.f, MAX_ANISOTROPY);
-		}
-		LOG_INFOF("texture", "Anisotropic filtering: %dx", static_cast<int>(level));
-	}
-	return level;
+// The most the driver allows; 1 (off) without the extension.
+float driverAnisotropy() {
+	static const float MOST = [] {
+		float level = 1.f;
+		if (GLAD_GL_EXT_texture_filter_anisotropic || GLAD_GL_ARB_texture_filter_anisotropic)
+			glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &level);
+		LOG_INFOF("texture", "Anisotropic filtering: up to %dx", static_cast<int>(level));
+		return level;
+	}();
+	return MOST;
+}
+
+// The bound texture filtered at the wanted level.
+void filterAslant() {
+	if (driverAnisotropy() > 1.f)
+		glTexParameterf(
+			GL_TEXTURE_2D,
+			GL_TEXTURE_MAX_ANISOTROPY_EXT,
+			std::clamp(static_cast<float>(wantedAnisotropy), 1.f, driverAnisotropy())
+		);
 }
 
 TextureBatch* openBatch = nullptr;
@@ -35,8 +44,10 @@ void upload(GLuint id, const unsigned char* pixels, int width, int height, int c
 	bool mipmaps = filter == TexFilter::Mipmapped;
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
-	if (mipmaps)
-		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, anisotropy());
+	if (mipmaps) {
+		filterAslant();
+		mipmapped.insert(id);
+	}
 
 	// stb_image packs rows tightly, so RGB rows need not be 4-byte aligned.
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -50,6 +61,19 @@ void upload(GLuint id, const DecodedImage& image, TexFilter filter) {
 	upload(id, image.pixels.get(), image.width, image.height, image.components, filter);
 }
 } // namespace
+
+void setAnisotropy(int level) {
+	if (level == wantedAnisotropy)
+		return;
+	wantedAnisotropy = level;
+	GLint bound = 0;
+	glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+	for (const GLuint id : mipmapped) {
+		glBindTexture(GL_TEXTURE_2D, id);
+		filterAslant();
+	}
+	glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(bound));
+}
 
 Texture::Texture() { loaded = false; }
 
@@ -68,8 +92,10 @@ Texture& Texture::operator=(Texture&& other) noexcept {
 }
 
 void Texture::free() {
-	if (loaded && glContextCurrent())
+	if (loaded && glContextCurrent()) {
+		mipmapped.erase(texture.texID);
 		glDeleteTextures(1, &texture.texID);
+	}
 	loaded = false;
 }
 DecodedImage Texture::Decode(const char* filename, PixelFilter change) {

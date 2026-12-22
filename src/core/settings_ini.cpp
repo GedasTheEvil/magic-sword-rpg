@@ -62,6 +62,8 @@ std::vector<Key> keysOf(Settings& s) {
 		{"display", "window_height", nullptr, &s.display.height, MIN_WINDOW_H, MAX_WINDOW_H},
 		{"display", "fullscreen", &s.display.fullscreen, nullptr, 0, 0},
 		{"display", "brightness", nullptr, &s.display.brightness, MIN_BRIGHTNESS, MAX_BRIGHTNESS},
+		{"graphics", "vsync", &s.graphics.vsync, nullptr, 0, 0},
+		{"graphics", "anisotropy", nullptr, &s.graphics.anisotropy, 1, MAX_ANISOTROPY},
 		{"sound", "effects_volume", nullptr, &s.sound.effects, 0, 100},
 		{"sound", "music_volume", nullptr, &s.sound.music, 0, 100},
 		{"mouse", "sensitivity", nullptr, &s.mouse.sensitivity, MIN_MOUSE_SENSITIVITY, MAX_MOUSE_SENSITIVITY},
@@ -141,7 +143,8 @@ Settings parseSettings(std::istream& in, std::vector<std::string>& warnings) {
 				continue;
 			}
 			section = lower(trim(line.substr(1, line.size() - 2)));
-			if (section != "display" && section != "sound" && section != "mouse" && section != "controls")
+			if (section != "display" && section != "graphics" && section != "sound" && section != "mouse" &&
+				section != "controls")
 				warnings.push_back(where + "unknown section [" + section + "]");
 			continue;
 		}
@@ -168,6 +171,9 @@ std::string writeSettings(const Settings& settings) {
 	out << "window_height = " << settings.display.height << "\n";
 	out << "fullscreen = " << onOff(settings.display.fullscreen) << "\n";
 	out << "brightness = " << settings.display.brightness << "\n";
+	out << "\n; vsync on/off, texture filtering at a slant: anisotropy 1 (off), 2, 4 or 8.\n[graphics]\n";
+	out << "vsync = " << onOff(settings.graphics.vsync) << "\n";
+	out << "anisotropy = " << settings.graphics.anisotropy << "\n";
 	out << "\n; Volumes 0-100.\n[sound]\n";
 	out << "effects_volume = " << settings.sound.effects << "\n";
 	out << "music_volume = " << settings.sound.music << "\n";

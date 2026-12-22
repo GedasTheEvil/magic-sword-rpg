@@ -1,6 +1,6 @@
 # Options tabs: a Graphics tab for the display and quality settings
 
-Status: draft 2026-12-21, size M, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, needs nothing first.
 
 ## Idea
 
@@ -27,6 +27,16 @@ Split it into tabs and give graphics its own, the home of every quality setting 
   command-line flags still win. Unit tests: tab switching, focus, step, Apply/Back across tabs, ini round trip.
 * design.md Main menu: the tabs and the Graphics rows; glossary (Options tab); where-is-x row.
 * ui-scale (draft) then lands its row on the Graphics tab too: note it there when this is implemented.
+
+## Built
+
+* Tabs Graphics, Sound, Controls; Q / E, Tab / Shift+Tab or a click. Options always opens on Graphics; a tab opens on
+  its first row.
+* A row is one entry in `OPTIONS` (`rules/main_menu.cpp`: tab, label, setting, steps) and its name in `OptionRow`. The
+  page has room for 7 rows a tab at today's height (the unit test fails past it: then make the rows lower).
+* `Settings::Graphics` (`[graphics]` vsync, anisotropy). Both apply at once: `setAnisotropy` goes over the loaded
+  textures (`render/textures.*`). No command-line flags for them.
+* Show FPS is left to [perf-tools](perf-tools.tooling.draft.opus.md): it has no counter yet.
 
 ## Play-test
 

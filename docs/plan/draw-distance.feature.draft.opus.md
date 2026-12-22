@@ -13,7 +13,7 @@ past a distance, hidden by the haze (`world/daylight.h` fogStart/fogDensity, far
 * Per-kind far limit (small decor such as grass and bushes near, trees and buildings far, landmarks always), culled
   by distance to the camera on top of the frustum; fade out (alpha or dither) over the last few metres, not a pop.
 * Tie the limit to the haze so the fog hides the edge; terrain chunks keep the current range.
-* A setting (near/normal/far) on the Graphics tab ([graphics-options](graphics-options.feature.draft.opus.md)) if the gain is large.
+* A setting (near/normal/far) on the Graphics tab ([graphics-options](graphics-options.feature.md)) if the gain is large.
 * mapcheck untouched (draw-only change).
 
 ## Play-test
