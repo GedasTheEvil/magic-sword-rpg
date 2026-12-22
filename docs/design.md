@@ -816,7 +816,7 @@ grid's 9 rows): long ones are shorter on the doll than in the world. A helm, boo
 need no skill (MM's way); body armour and shields do. Slots: main hand (a two-handed weapon
 takes the off hand too), off hand, ranged (its own slot: everyone shoots and swings without a swap), head, body,
 cloak, belt, hands, feet, neck, six rings. A piece may cover several slots (armour with boots: `covers body feet`).
-**Folded items** (plan [foldable-items](plan/foldable-items.feature.md)), MM6-8's way: a foldable item lies
+**Folded items** (plan [foldable-items](plan/solved/foldable-items.feature.md)), MM6-8's way: a foldable item lies
 folded in a grid (a character's, a shop's) and while dragged, and shows whole on the doll and in its info box. It is
 foldable when `<picture>_folded.png` lies beside its picture; its cells come from that one. The only one now: the cloak,
 2 x 1.

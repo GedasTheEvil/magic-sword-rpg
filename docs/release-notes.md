@@ -334,3 +334,21 @@ Features:
 * `self-runes`: Rune stones for the normal spirit, mind and body spells
 * `skill-teachers`: Skill teachers: a new skill (none to normal) learned from its trade's teacher
 * `weapon-oils`: Weapon oils: a dark mix on a weapon, extra damage of its element for a while
+
+## 0.46.0 (2026-12-22)
+
+Features:
+
+* `action-sounds`: In-game action sounds: drinking, learning a spell, mixing a potion and more
+* `animal-click-no-attack`: Clicking a village animal does not attack it: animals cannot talk
+* `cave-doors`: Cave entrance and exit models: a wooden door in the rock
+* `creation-fixed-skills-label`: Character creation: no "(the class's)" after the class skills
+* `credits`: Credits page in the main menu
+* `foldable-items`: Foldable items: a folded picture in the grid, the full one on the doll
+* `free-shot`: Free shot: a bow with no target shoots straight, at the pointer in free look
+* `graphics-options`: Options tabs: a Graphics tab for the display and quality settings
+* `item-info-box`: Classic item info box: picture left, gold title, Type, numbers, description, Value
+* `living-portraits`: Living portraits: blinks, glances and yawns at random
+* `talk-tile-icons`: Talk tile icons: quest and coin, paid tiles with price and state
+* `ui-scale`: UI scale option: the party bar and the screens larger or smaller
+* `world-map`: World map beyond a single area

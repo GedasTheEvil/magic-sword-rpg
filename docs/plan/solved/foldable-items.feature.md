@@ -1,6 +1,6 @@
 # Foldable items: a folded picture in the grid, the full one on the doll
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-13, size S, prio low, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-13, size S, prio low, needs nothing first.
 
 ## Idea
 

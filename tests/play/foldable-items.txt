@@ -1,6 +1,0 @@
-# Plan foldable-items: Darius's screen (1), a wool cloak folded in his grid (2 x 1 cells); Rūta (2) wears one.
-map test-region
-at 99 240
-give 1 wool_cloak
-wear 2 wool_cloak
-character 1

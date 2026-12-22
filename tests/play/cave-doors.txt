@@ -1,4 +1,0 @@
-# Plan cave-doors: at the hill fort's west foot, in front of the bat cave's plank door in the rock.
-map pagirys
-at 55 119
-face 270

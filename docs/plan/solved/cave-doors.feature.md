@@ -1,10 +1,10 @@
 # Cave entrance and exit models: a wooden door in the rock
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio low, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio low, needs nothing first.
 
 ## Idea
 
-The bat cave's door (plan [bat-cave](solved/bat-cave.feature.md)) is a bare spot at the outcrop's rock face in Pagirys,
+The bat cave's door (plan [bat-cave](bat-cave.feature.md)) is a bare spot at the outcrop's rock face in Pagirys,
 and its exit inside is a plain rock wall: nothing shows where to press F. The user (2026-12-15): models for the
 entrance and the exit, at least a wooden door.
 
@@ -34,7 +34,7 @@ entrance and the exit, at least a wooden door.
   place), so the hill holds the boulders.
 * Inside the model, not the `door_wood` texture, on the mouth's west wall. The daylight light is unchanged, at night
   too (as before: an indoor map's lights do not follow the clock).
-* Scenarios: `tests/scenarios/cave-doors.txt`, `cave-doors-night.txt` (F both ways, a shot from each side).
+* Scenarios: `tests/scenarios/solved/cave-doors.txt`, `cave-doors-night.txt` (F both ways, a shot from each side).
 
 ## Play-test
 
