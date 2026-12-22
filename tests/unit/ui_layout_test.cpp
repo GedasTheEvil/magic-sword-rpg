@@ -1,6 +1,7 @@
 // The UI layouts as data (plan scenarios-to-unit-tests technique 5): at 4:3, 16:9 and 21:9 every part fits the canvas
 // without overlap, a click on a part's centre hits it, and the fades run as they should.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/settings_ini.h"
 #include "../../src/core/timer.h"
 #include "../../src/core/ui_layout.h"
 #include <algorithm>
@@ -240,6 +241,78 @@ TEST_CASE("a screen covers the whole window above the party bar, at every aspect
 		CHECK(messageTop <= ui::SPELLBOOK_PAGE.y);
 		CHECK(messageTop <= area.y + area.h * ui::SCREEN_BOTTOM / 100.f); // the screens' parts stay above it
 	}
+}
+
+// Plan ui-scale: every scale Options offers, in every window.
+namespace {
+struct ScaleGuard {
+	ScaleGuard() = default;
+	ScaleGuard(const ScaleGuard&) = delete;
+	ScaleGuard& operator=(const ScaleGuard&) = delete;
+	~ScaleGuard() { ui::setScale(100); }
+};
+
+template <typename F> void atEachScale(F check) {
+	const ScaleGuard guard;
+	for (int scale = MIN_UI_SCALE; scale <= MAX_UI_SCALE; scale += 10)
+		for (const Window& win : WINDOWS) {
+			CAPTURE(scale);
+			CAPTURE(win.w);
+			CAPTURE(win.h);
+			ui::setScale(scale);
+			check(scale, win);
+		}
+}
+} // namespace
+
+TEST_CASE("the UI scale: the party bar's parts on the canvas, larger or smaller, a click on one hits it") {
+	atEachScale([](int scale, const Window& win) {
+		const float canvasW = ui::hudCanvasW(win.w, win.h), canvasH = ui::hudCanvasH();
+		CHECK(canvasW / canvasH == doctest::Approx(static_cast<float>(win.w) / static_cast<float>(win.h)));
+		const Rect canvas = {0, 0, canvasW, canvasH};
+		const ui::PartyBarLayout l = ui::partyBar(canvasW);
+		CHECK(l.bar.within(canvas));
+		CHECK(l.bar.w == doctest::Approx(canvasW));
+		CHECK(l.message.within(canvas));
+		if (win.w * 9 >= win.h * 16) // wide enough for the bar at any scale: its share of the window follows the scale
+			CHECK(l.bar.h / canvasH == doctest::Approx(ui::PARTY_BAR_H * static_cast<float>(scale) / 10000.f));
+		for (int i = 0; i < ui::PARTY_SLOTS; i++) {
+			const Rect& r = l.slots[i].slot;
+			CHECK(r.within(l.bar));
+			int mx = 0, my = 0;
+			float x = 0.f, y = 0.f;
+			ui::toWindow(canvas, win.w, win.h, r.cx(), r.cy(), mx, my);
+			ui::toCanvas(canvas, win.w, win.h, mx, my, x, y);
+			CHECK(ui::portraitAt(l, x, y) == i);
+		}
+	});
+}
+
+TEST_CASE("the UI scale: the screens' parts in the window, above the bar and its message line; a click hits them") {
+	atEachScale([](int scale, const Window& win) {
+		constexpr float EDGE = 0.001f; // rounding
+		const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, win.w, win.h);
+		CHECK(area.w / area.h == doctest::Approx(static_cast<float>(win.w) / static_cast<float>(win.h)));
+		CHECK(area.cx() == doctest::Approx(CANVAS.cx()));
+		const Rect parts = {0.f, ui::SCREEN_BOTTOM, ui::CANVAS_W, ui::CANVAS_H - ui::SCREEN_BOTTOM};
+		CHECK(parts.inset(EDGE).within(area));
+		const Rect ground = ui::screenArea(win.w, win.h);
+		CHECK(parts.inset(EDGE).within(ground));
+		const ui::PartyBarLayout bar = ui::partyBar(ui::hudCanvasW(win.w, win.h));
+		CHECK((ground.y - area.y) / area.h == doctest::Approx(bar.bar.h / ui::hudCanvasH()));
+		const float messageTop = area.y + area.h * (bar.message.y + bar.message.h) / ui::hudCanvasH();
+		CHECK(messageTop < ui::SCREEN_BOTTOM);
+		float x = 0.f, y = 0.f;
+		click(win, ui::SPELLBOOK_PAGE.cx(), ui::SPELLBOOK_PAGE.cy(), x, y);
+		CHECK(x == doctest::Approx(ui::SPELLBOOK_PAGE.cx()).epsilon(0.01));
+		CHECK(y == doctest::Approx(ui::SPELLBOOK_PAGE.cy()).epsilon(0.01));
+		// The pages without the bar: whole in the window, smaller with the scale, as large as it at 100 and up.
+		const Rect page = ui::pageArea(win.w, win.h);
+		CHECK(CANVAS.within(page));
+		CHECK(page.cy() == doctest::Approx(CANVAS.cy()));
+		const float wide = std::max(ui::CANVAS_W, ui::CANVAS_H * static_cast<float>(win.w) / static_cast<float>(win.h));
+		CHECK(page.w == doctest::Approx(wide * 100.f / static_cast<float>(std::min(scale, 100))));
+	});
 }
 
 TEST_CASE("the spellbook page: on the 160 x 100 canvas, above the party bar") {

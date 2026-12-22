@@ -45,6 +45,7 @@ enum class OptionRow : std::uint8_t {
 	FullScreen,
 	Resolution,
 	Brightness,
+	UiScale,
 	Vsync,
 	TextureFiltering,
 	EffectsVolume,
@@ -56,6 +57,7 @@ enum class OptionRow : std::uint8_t {
 constexpr int VOLUME_STEP = 10;
 constexpr int SENSITIVITY_STEP = 10;
 constexpr int BRIGHTNESS_STEP = 5;
+constexpr int UI_SCALE_STEP = 10;
 // A tab's rows, from the top.
 [[nodiscard]] std::vector<OptionRow> optionRows(OptionTab tab);
 [[nodiscard]] const char* optionLabel(OptionRow row);

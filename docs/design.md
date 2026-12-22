@@ -570,14 +570,16 @@ chosen. Credits (plan [credits](plan/credits.feature.md)): a page of `content/cr
 "inspired by Might and Magic", the assets from others with their authors and licences, the tools, the notice that names
 and story are fictional), scrolled with Up, Down or the wheel; Enter, Escape or a click goes back. A plan that adds an
 asset from someone else adds its line there.
-Options (plan
-[graphics-options](plan/graphics-options.feature.md)) has three tabs, by a click, Q and E or Tab: Graphics (full
-screen, resolution, brightness, VSync, texture filtering off to 8x: the ground and walls seen aslant), Sound (sound and
+Options (plan [graphics-options](plan/graphics-options.feature.md)) has three tabs, by a click, Q and E or Tab: Graphics (full
+screen, resolution, brightness, UI scale, VSync, texture filtering off to 8x: the ground and walls seen aslant), Sound (sound and
 music volume), Controls (mouse sensitivity in free look, invert mouse, always run). Every quality setting to come gets
 its row on Graphics. Apply takes the changes of all tabs, at once, and keeps the page open, Back drops what was not
 applied; kept in
-`~/.config/magic-sword-rpg/settings.ini`, command-line flags win. A UI scale waits for its own plan
-([ui-scale](plan/ui-scale.feature.draft.opus.md)).
+`~/.config/magic-sword-rpg/settings.ini`, command-line flags win. The UI scale (plan
+[ui-scale](plan/ui-scale.feature.md)), 70% to 130%: the party bar, its messages and the buffs smaller or
+larger. The screens get smaller with it; at 100% they fill the window's height already, so above that the bar grows and
+they keep what is left over it (a little smaller, never over the bar). The menu, the creation and the loading screen
+are never larger than at 100%.
 
 The character's screen (plan inventory-screen; rework decided with the user 2026-12-12): a click on the selected character's portrait (or key I) opens it over the whole view, no world around it (MM's way; the user,
 2026-12-14, plan [full-screen-screens](plan/solved/full-screen-screens.feature.md)), the bar stays. MM7's layout: the grid on the left, a tall

@@ -133,23 +133,45 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 		load();
 	ui::ensureScreenFonts(title_, heading_, body_, small_, 8.f, fontGeneration_);
 	glDisable(GL_DEPTH_TEST);
-	const float canvasW = ui::beginSquareCanvas(100.f, resX, resY);
+	const float canvasW = ui::beginSquareCanvas(ui::hudCanvasH(), resX, resY);
+	const float canvasH = ui::hudCanvasH();
 	const ui::PartyBarLayout layout = ui::partyBar(canvasW);
 
 	ui::beginShapes();
 	if (frame.glare > 0.004f) // the sun's glare washes the view (plan weather-sunlight)
 		ui::fillRect(
-			{0.f, layout.bar.h, canvasW, 100.f - layout.bar.h},
+			{0.f, layout.bar.h, canvasW, canvasH - layout.bar.h},
 			frame.glareColour,
 			frame.glareColour,
 			frame.glare
 		);
 	if (frame.fade > 0.f) // the whole party down (plan monster-combat): the view goes black
-		ui::fillRect({0.f, layout.bar.h, canvasW, 100.f - layout.bar.h}, {0.f, 0.f, 0.f}, {0.f, 0.f, 0.f}, frame.fade);
+		ui::fillRect(
+			{0.f, layout.bar.h, canvasW, canvasH - layout.bar.h},
+			{0.f, 0.f, 0.f},
+			{0.f, 0.f, 0.f},
+			frame.fade
+		);
 	if (frame.crosshair) { // free look: what a click attacks (plan monster-combat)
 		constexpr float ARM = 1.2f;
-		ui::line(canvasW / 2.f - ARM, 50.f, canvasW / 2.f + ARM, 50.f, ui::ORNAMENT_WHITE, 0.8f, 1.5f);
-		ui::line(canvasW / 2.f, 50.f - ARM, canvasW / 2.f, 50.f + ARM, ui::ORNAMENT_WHITE, 0.8f, 1.5f);
+		ui::line(
+			canvasW / 2.f - ARM,
+			canvasH / 2.f,
+			canvasW / 2.f + ARM,
+			canvasH / 2.f,
+			ui::ORNAMENT_WHITE,
+			0.8f,
+			1.5f
+		);
+		ui::line(
+			canvasW / 2.f,
+			canvasH / 2.f - ARM,
+			canvasW / 2.f,
+			canvasH / 2.f + ARM,
+			ui::ORNAMENT_WHITE,
+			0.8f,
+			1.5f
+		);
 	}
 	ui::panelFill(layout.bar, 1.f);
 	ui::ornamentBand(layout.band);
@@ -189,7 +211,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	if (!frame.screenInfo)
 		buffs(frame, canvasW);
 	if (!frame.screenInfo) // one drawInfo a frame: the screen's
-		ui::drawInfo(small_, {0.f, 0.f, canvasW, 100.f});
+		ui::drawInfo(small_, {0.f, 0.f, canvasW, canvasH});
 	ui::endScreen();
 }
 
@@ -422,7 +444,7 @@ void PartyHud::sundial(const ui::PartyBarLayout& layout, const PartyHudFrame& fr
 void PartyHud::banner(const Rect& message, const std::string& text, int steps) {
 	constexpr float TOP_GAP = 1.f;
 	const float w = body_.TextWidth(text.c_str()) + 6.f;
-	const Rect r = {message.cx() - w / 2, 100.f - message.h - TOP_GAP, w, message.h};
+	const Rect r = {message.cx() - w / 2, ui::hudCanvasH() - message.h - TOP_GAP, w, message.h};
 	ui::beginShapes();
 	ui::field(r, 0.92f);
 	ui::line(r.x, r.y, r.x + r.w, r.y, ui::ORNAMENT_RED, 1.f, 1.5f);
@@ -479,7 +501,7 @@ void PartyHud::buffs(const PartyHudFrame& frame, float /*canvasW*/) {
 		return;
 	const GameState& g = *frame.game;
 	float x = 1.f;
-	const float y = 100.f - BUFF_ICON - 1.f;
+	const float y = ui::hudCanvasH() - BUFF_ICON - 1.f;
 	for (const Buff& b : g.party.buffs) {
 		const SpellRow* spell = frame.data->spell(b.spell);
 		if (spell == nullptr)

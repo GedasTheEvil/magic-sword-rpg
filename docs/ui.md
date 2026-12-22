@@ -118,12 +118,15 @@ shared by the skins, loaded by `IconTextures`; `python3 tools/ui_icons.py [NAME.
 `tools/blender/models/ui_icons.py` (a new icon: a function there). Later icons go there too.
 
 The layout without GL is `src/core/ui_layout.h`: the canvas (`ui::CANVAS_W` x `ui::CANVAS_H`, 160 x 100, y up),
-`Rect`, `visibleArea`, `toCanvas` / `toWindow`, the info box hold (`InfoHold`), the status box, the health trail, the party bar,
+`Rect`, `setScale`, `hudCanvasH`, `visibleArea`, `pageArea`, `toCanvas` / `toWindow`, the info box hold (`InfoHold`), the status box, the health trail, the party bar,
 the compass marks and the message line. `tests/unit/ui_layout_test.cpp` checks them at 4:3, 16:9 and 21:9.
 
 Rules carried over from dungeon-crawl's `docs/ui.md` (read it for the details of a part before porting a screen):
 
-* A screen draws on the 160 x 100 canvas (`ui::beginCanvas` over `ui::visibleArea`); a HUD on a square canvas 100
-  high whose width follows the window (`ui::beginSquareCanvas`).
+* A screen draws on the 160 x 100 canvas (`ui::beginCanvas` over `ui::visibleArea`); a HUD on a square canvas
+  `ui::hudCanvasH()` high (100 at UI scale 100) whose width follows the window (`ui::beginSquareCanvas`).
+* The UI scale (plan [ui-scale](plan/ui-scale.feature.md)) is in these mappings alone: never a literal 100
+  for the HUD's height, `ui::visibleArea` for what shows with the party bar, `ui::pageArea` for a page over the whole
+  window (menu, creation, loading). A dimmed view fills `ui::screenArea`, not the 160 x 100 canvas.
 * A new screen reuses the parts (panel, tile, text, info box) instead of drawing its own.
 * Its layout (rects, hit tests) is a pure function in the GL-free code, tested at several aspect ratios.

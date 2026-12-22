@@ -12,16 +12,52 @@ constexpr float TAB_H = 7.f;
 constexpr float TAB_GAP = 1.f;
 constexpr float TABS_RIGHT = 158.f;
 constexpr float TABS_Y = 88.f; // centred on the title rule
-} // namespace
 
-Rect visibleArea(float canvasW, float canvasH, int resX, int resY) {
-	float aspect = static_cast<float>(resX) / static_cast<float>(resY);
+constexpr float MESSAGE_GAP = 1.5f; // the bar's top to the message line, and that to the screens
+
+int gScale = 100; // setScale, percent
+
+// The canvas and its margins at scale 100.
+Rect fitted(float canvasW, float canvasH, int resX, int resY) {
+	const float aspect = static_cast<float>(resX) / static_cast<float>(resY);
 	if (aspect >= canvasW / canvasH) {
-		float w = canvasH * aspect;
+		const float w = canvasH * aspect;
 		return {(canvasW - w) / 2, 0, w, canvasH};
 	}
-	float h = canvasW / aspect;
+	const float h = canvasW / aspect;
 	return {0, (canvasH - h) / 2, canvasW, h};
+}
+
+// `area` seen at `scale` of its size: more margin around the same centre.
+Rect shrunk(const Rect& area, float scale) {
+	const float w = area.w / scale, h = area.h / scale;
+	return {area.cx() - w / 2, area.cy() - h / 2, w, h};
+}
+} // namespace
+
+void setScale(int percent) { gScale = std::max(percent, 1); }
+
+float hudCanvasH() { return CANVAS_H * 100.f / static_cast<float>(gScale); }
+
+float hudCanvasW(int resX, int resY) {
+	return hudCanvasH() * static_cast<float>(resX) / static_cast<float>(std::max(resY, 1));
+}
+
+Rect visibleArea(float canvasW, float canvasH, int resX, int resY) {
+	const Rect whole = fitted(canvasW, canvasH, resX, resY);
+	if (gScale <= 100)
+		return shrunk(whole, static_cast<float>(gScale) / 100.f);
+	// The window's share under the message line's top, with its gap; the screens' parts (SCREEN_BOTTOM up) go above it.
+	const PartyBarLayout bar = partyBar(hudCanvasW(resX, resY));
+	const float below = (bar.message.y + bar.message.h + MESSAGE_GAP) / hudCanvasH();
+	const float parts = canvasH - SCREEN_BOTTOM;
+	Rect area = shrunk(whole, std::min(1.f, (1.f - below) * whole.h / parts));
+	area.y = std::min(area.y, SCREEN_BOTTOM - below * area.h);
+	return area;
+}
+
+Rect pageArea(int resX, int resY) {
+	return shrunk(fitted(CANVAS_W, CANVAS_H, resX, resY), std::min(1.f, static_cast<float>(gScale) / 100.f));
 }
 
 void toCanvas(const Rect& area, int resX, int resY, int mouseX, int mouseY, float& x, float& y) {
@@ -102,7 +138,6 @@ constexpr float CLOCK_W = 14.f, DIAL_GAP = 0.5f; // the right column: the counts
 constexpr float COUNT_H = 3.4f; // a count's row (plan hud-food-gold)
 constexpr float GROUP_W = BAR_PAD + PARTY_SLOTS * SLOT_W + (PARTY_SLOTS - 1) * SLOT_GAP + BAR_PAD + BUTTON_W + BAR_PAD +
 						  MAP_SIDE + BAR_PAD + CLOCK_W + BAR_PAD;
-constexpr float MESSAGE_GAP = 1.5f; // the bar's top to the message line
 constexpr float MESSAGE_H = 4.f;
 constexpr float MESSAGE_MAX_W = 110.f;
 } // namespace
@@ -142,9 +177,9 @@ PartyBarLayout partyBar(float canvasW) {
 
 Rect screenArea(int resX, int resY) {
 	const Rect area = visibleArea(CANVAS_W, CANVAS_H, resX, resY);
-	const float canvasW = 100.f * static_cast<float>(resX) / static_cast<float>(std::max(resY, 1));
-	const PartyBarLayout bar = partyBar(canvasW);
-	const float barTop = area.y + area.h * (bar.bar.y + bar.bar.h) / 100.f; // both canvases span the window's height
+	const PartyBarLayout bar = partyBar(hudCanvasW(resX, resY));
+	const float barTop = area.y +
+						 area.h * (bar.bar.y + bar.bar.h) / hudCanvasH(); // both canvases span the window's height
 	return {area.x, barTop, area.w, area.y + area.h - barTop};
 }
 

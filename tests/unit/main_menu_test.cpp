@@ -232,6 +232,19 @@ TEST_CASE("options tabs: every row on one tab, labelled; VSync and the texture f
 	CHECK(s.graphics.anisotropy == 8);
 }
 
+TEST_CASE("options: the UI scale steps by 10 between its ends, on the Graphics tab (plan ui-scale)") {
+	Settings s;
+	stepOption(s, OptionRow::UiScale, 1, SIZES);
+	CHECK(optionValue(s, OptionRow::UiScale) == "110%");
+	for (int i = 0; i < 10; i++)
+		stepOption(s, OptionRow::UiScale, 1, SIZES);
+	CHECK(s.display.uiScale == MAX_UI_SCALE);
+	for (int i = 0; i < 10; i++)
+		stepOption(s, OptionRow::UiScale, -1, SIZES);
+	CHECK(s.display.uiScale == MIN_UI_SCALE);
+	CHECK(std::ranges::contains(optionRows(OptionTab::Graphics), OptionRow::UiScale));
+}
+
 TEST_CASE("main menu: the resolution steps through the sizes from any size") {
 	Settings s;
 	s.display.width = 1300;

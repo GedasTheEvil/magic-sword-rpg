@@ -65,7 +65,7 @@ std::optional<MenuKey> keyOf(const SDL_KeyboardEvent& event) {
 }
 
 ui::Point canvasPoint(float mx, float my, int windowW, int windowH) {
-	const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, windowW, windowH);
+	const Rect area = ui::pageArea(windowW, windowH);
 	ui::Point p{0.f, 0.f};
 	ui::toCanvas(area, windowW, windowH, static_cast<int>(mx), static_cast<int>(my), p.x, p.y);
 	return p;
@@ -84,6 +84,7 @@ void ApplySettings(const GlWindow& window, const Settings& settings, const Setti
 	Brightness::set(settings.display.brightness);
 	Audio::SetVolumes(settings.sound.music, settings.sound.effects);
 	SDL_GL_SetSwapInterval(settings.graphics.vsync ? 1 : 0);
+	ui::setScale(settings.display.uiScale);
 	setAnisotropy(settings.graphics.anisotropy);
 	const Settings::Display& d = settings.display;
 	if (before == nullptr || before->display.fullscreen != d.fullscreen)
@@ -107,7 +108,7 @@ void MainMenuView::draw(const MainMenu& menu, int resX, int resY) {
 	ui::ensureScreenFonts(title_, heading_, body_, small_, 11.f, fontGeneration_);
 	glViewport(0, 0, resX, resY);
 	glDisable(GL_DEPTH_TEST);
-	const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, resX, resY);
+	const Rect area = ui::pageArea(resX, resY);
 	if (!menu.inGame)
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	ui::beginCanvas(area);

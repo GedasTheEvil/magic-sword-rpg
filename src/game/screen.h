@@ -23,7 +23,7 @@ struct ScreenContext {
 	bool freeLook = false; // the mouse turns the view (it lets the pointer go while a screen needs it)
 	std::optional<Trip> trip; // out: a trip chosen (plan map-links)
 
-	// A window point on the party bar's canvas (the square canvas 100 high).
+	// A window point on the party bar's canvas (the square canvas, ui::hudCanvasH high).
 	[[nodiscard]] ui::Point barPoint(float mx, float my) const;
 	// A window point on the 160 x 100 canvas of the screens.
 	[[nodiscard]] ui::Point screenPoint(float mx, float my) const;

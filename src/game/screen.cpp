@@ -3,8 +3,8 @@
 #include <ranges>
 
 ui::Point ScreenContext::barPoint(float mx, float my) const {
-	const float unit = 100.f / static_cast<float>(std::max(windowH, 1)); // a window point in canvas units
-	return {mx * unit, 100.f - my * unit};
+	const float unit = ui::hudCanvasH() / static_cast<float>(std::max(windowH, 1)); // a window point in canvas units
+	return {mx * unit, ui::hudCanvasH() - my * unit};
 }
 
 ui::Point ScreenContext::screenPoint(float mx, float my) const {
@@ -14,9 +14,7 @@ ui::Point ScreenContext::screenPoint(float mx, float my) const {
 	return p;
 }
 
-ui::PartyBarLayout ScreenContext::barLayout() const {
-	return ui::partyBar(100.f * static_cast<float>(resX) / static_cast<float>(std::max(resY, 1)));
-}
+ui::PartyBarLayout ScreenContext::barLayout() const { return ui::partyBar(ui::hudCanvasW(resX, resY)); }
 
 Screen* ScreenStack::top() const {
 	const auto it = std::ranges::find_if(screens_, [](const Screen* s) { return s->isOpen(); });

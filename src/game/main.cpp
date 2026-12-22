@@ -166,15 +166,7 @@ CreateParty(GlWindow& window, const PartyTables& tables, const Options& o, int& 
 	auto canvasPoint = [&](float mx, float my, float& x, float& y) {
 		int ww = 1, wh = 1;
 		SDL_GetWindowSize(window.window, &ww, &wh);
-		ui::toCanvas(
-			ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, ww, wh),
-			ww,
-			wh,
-			static_cast<int>(mx),
-			static_cast<int>(my),
-			x,
-			y
-		);
+		ui::toCanvas(ui::pageArea(ww, wh), ww, wh, static_cast<int>(mx), static_cast<int>(my), x, y);
 	};
 	auto layout = [&] {
 		const ClassRow* row = tables.classRow(creation.choices[static_cast<size_t>(creation.member)].classId);

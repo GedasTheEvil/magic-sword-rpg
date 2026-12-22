@@ -347,6 +347,11 @@ constexpr std::array OPTIONS = {
 		OptionTab::Graphics,
 		"Brightness"
 	),
+	percent<&Settings::display, &Settings::Display::uiScale, UI_SCALE_STEP, MIN_UI_SCALE, MAX_UI_SCALE>(
+		OptionRow::UiScale,
+		OptionTab::Graphics,
+		"UI scale"
+	),
 	onOff<&Settings::graphics, &Settings::Graphics::vsync>(OptionRow::Vsync, OptionTab::Graphics, "VSync"),
 	OptionDef{OptionRow::TextureFiltering, OptionTab::Graphics, "Texture filtering", filteringText, stepFiltering},
 	percent<&Settings::sound, &Settings::Sound::effects, VOLUME_STEP, 0, 100>(

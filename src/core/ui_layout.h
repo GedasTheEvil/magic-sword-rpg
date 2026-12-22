@@ -58,9 +58,22 @@ struct Toast {
 // between the rects across it. -1 if none, or if from is out of range.
 [[nodiscard]] int nearestRect(const std::vector<Rect>& rects, int from, int dx, int dy);
 
+// ---- the UI scale (plan ui-scale) ----
+// The player's size of the party bar and the screens in percent (Options, Settings::Display::uiScale), 100 at the
+// start. Draws and hit tests both go through the mappings below, so they agree at any scale.
+void setScale(int percent);
+// The HUD's square canvas: its height, 100 at scale 100, taller for a smaller UI; its width in a resX x resY window.
+[[nodiscard]] float hudCanvasH();
+[[nodiscard]] float hudCanvasW(int resX, int resY);
+
 // Part of a `canvasW` x `canvasH` layout (y up) seen in a resX x resY window: the canvas keeps its aspect ratio and
-// is centred, the margins of a wider or taller window are added around it.
+// is centred, the margins of a wider or taller window are added around it. For what shows with the party bar: a smaller
+// UI scale adds margins; a larger one makes the bar larger and leaves the canvas what fits above the bar's message line
+// (it fills the window's height at 100 already).
 Rect visibleArea(float canvasW, float canvasH, int resX, int resY);
+// The same for a page over the whole window, without the bar (the main menu, the party's creation, the loading screen):
+// the 160 x 100 canvas, smaller below scale 100, never larger than the window.
+[[nodiscard]] Rect pageArea(int resX, int resY);
 // Window pixel (y down) -> canvas point inside `area`.
 void toCanvas(const Rect& area, int resX, int resY, int mouseX, int mouseY, float& x, float& y);
 // Canvas point inside `area` -> window pixel (y down), the nearest one: toCanvas the other way.
@@ -109,11 +122,11 @@ class InfoHold {
 };
 
 // ---- the party bar (plan party-ui) ----
-// The HUD over the 3D view, on the square canvas 100 high (beginSquareCanvas) whose width follows the window: one
-// framed bar across the bottom; in it, kept together and centred, the four portraits (each with its health and mana
-// bars and its condition icon), the spellbook button, the compass over the minimap, then the clock (plan time-of-day:
-// its dial over the time, the food and gold counts above, plan hud-food-gold). A window too narrow for them
-// shrinks the bar as a whole. The message line sits above the bar.
+// The HUD over the 3D view, on the square canvas (hudCanvasW x hudCanvasH, beginSquareCanvas) whose width follows the
+// window: one framed bar across the bottom; in it, kept together and centred, the four portraits (each with its health
+// and mana bars and its condition icon), the spellbook button, the compass over the minimap, then the clock (plan
+// time-of-day: its dial over the time, the food and gold counts above, plan hud-food-gold). A window too narrow for
+// them shrinks the bar as a whole. The message line sits above the bar.
 constexpr float PARTY_BAR_H = 21.f; // at scale 1
 constexpr float PARTY_BAR_BAND = 2.f; // the ornament band along its top edge
 constexpr int PARTY_SLOTS = 4;
@@ -137,7 +150,7 @@ struct PartyBarLayout {
 	Rect message; // the line above the bar, its text centred
 };
 
-// The bar on a canvas `canvasW` wide and 100 high.
+// The bar on a canvas `canvasW` wide (hudCanvasW).
 [[nodiscard]] PartyBarLayout partyBar(float canvasW);
 // A count as the bar shows it: the number, "1M+" from a million (plan hud-food-gold).
 [[nodiscard]] std::string countText(int n);

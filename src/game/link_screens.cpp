@@ -384,8 +384,6 @@ void textLines(Font& font, const Rect& field, const std::string& text, float& y)
 } // namespace
 
 void LinkScreens::drawPrompt(const ui::DialogLayout& l, int hovered) {
-	const Rect area = {0.f, 0.f, ui::CANVAS_W, ui::CANVAS_H};
-	ui::fillRect(area, ui::BLACK, ui::BLACK, 0.45f);
 	ui::fillRect({l.page.x + 1.f, l.page.y - 1.2f, l.page.w, l.page.h}, ui::BLACK, ui::BLACK, 0.4f);
 	ui::panel(l.page, 1.f);
 	ui::ornamentBand(l.band);
@@ -447,8 +445,6 @@ void LinkScreens::drawTileTitle(const Rect& tile, const std::string& title, cons
 
 void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hoveredOption) {
 	if (kind_ == Kind::Talk) { // a box over the view
-		const Rect area = {0.f, 0.f, ui::CANVAS_W, ui::CANVAS_H};
-		ui::fillRect(area, ui::BLACK, ui::BLACK, 0.3f);
 		ui::fillRect({l.page.x + 1.f, l.page.y - 1.2f, l.page.w, l.page.h}, ui::BLACK, ui::BLACK, 0.4f);
 		ui::panel(l.page, 1.f);
 	}
@@ -516,6 +512,8 @@ void LinkScreens::draw(const ScreenContext& c) {
 	}
 	ui::beginCanvas(ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, c.resX, c.resY));
 	ui::beginShapes();
+	if (kind_ == Kind::Travel || kind_ == Kind::Talk) // a box over the view: the view darkened, not the bar
+		ui::fillRect(ui::screenArea(c.resX, c.resY), ui::BLACK, ui::BLACK, kind_ == Kind::Travel ? 0.45f : 0.3f);
 	if (kind_ == Kind::Travel)
 		drawPrompt(promptLayout(), ui::dialogOptionAt(promptLayout(), x, y));
 	else if (const ui::TalkLayout l = talkLayout(); shop_.isOpen() && party_ != nullptr && picked_ >= 0)

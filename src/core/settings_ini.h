@@ -17,6 +17,7 @@ struct Settings {
 		int height = 720;
 		bool fullscreen = false;
 		int brightness = 100; // the finished picture's gamma in percent (render/brightness.h)
+		int uiScale = 100; // the party bar and the screens in percent (ui::setScale; plan ui-scale)
 		bool operator==(const Display&) const = default;
 	} display;
 	// Plan graphics-options: the quality settings.
@@ -48,6 +49,8 @@ constexpr int MAX_WINDOW_W = 7680;
 constexpr int MAX_WINDOW_H = 4320;
 constexpr int MIN_BRIGHTNESS = 70;
 constexpr int MAX_BRIGHTNESS = 150;
+constexpr int MIN_UI_SCALE = 70;
+constexpr int MAX_UI_SCALE = 130;
 constexpr int MAX_ANISOTROPY = 8;
 constexpr int MIN_MOUSE_SENSITIVITY = 20;
 constexpr int MAX_MOUSE_SENSITIVITY = 300;

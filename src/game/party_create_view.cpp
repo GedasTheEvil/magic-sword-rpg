@@ -43,7 +43,7 @@ void PartyCreateView::draw(const PartyCreateFrame& frame, int resX, int resY, in
 	glViewport(0, 0, resX, resY); // the window may have been resized (plan create-screen-resize)
 	glDisable(GL_DEPTH_TEST);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, resX, resY);
+	const Rect area = ui::pageArea(resX, resY);
 	ui::beginCanvas(area);
 	ui::beginShapes();
 	ui::fillRect(area, ui::BLACK, ui::BLACK, 1.f);

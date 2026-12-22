@@ -62,6 +62,7 @@ std::vector<Key> keysOf(Settings& s) {
 		{"display", "window_height", nullptr, &s.display.height, MIN_WINDOW_H, MAX_WINDOW_H},
 		{"display", "fullscreen", &s.display.fullscreen, nullptr, 0, 0},
 		{"display", "brightness", nullptr, &s.display.brightness, MIN_BRIGHTNESS, MAX_BRIGHTNESS},
+		{"display", "ui_scale", nullptr, &s.display.uiScale, MIN_UI_SCALE, MAX_UI_SCALE},
 		{"graphics", "vsync", &s.graphics.vsync, nullptr, 0, 0},
 		{"graphics", "anisotropy", nullptr, &s.graphics.anisotropy, 1, MAX_ANISOTROPY},
 		{"sound", "effects_volume", nullptr, &s.sound.effects, 0, 100},
@@ -166,11 +167,14 @@ std::string writeSettings(const Settings& settings) {
 	out << "; Magic Sword RPG settings (Options in the main menu). The game rewrites this file on every change: own "
 		   "comments and unknown keys are lost.\n";
 	out << "\n; The window in pixels when not full screen (" << MIN_WINDOW_W << "x" << MIN_WINDOW_H << " up), "
-		<< "fullscreen on/off, brightness in percent (" << MIN_BRIGHTNESS << "-" << MAX_BRIGHTNESS << ").\n[display]\n";
+		<< "fullscreen on/off, brightness in percent (" << MIN_BRIGHTNESS << "-" << MAX_BRIGHTNESS
+		<< "),\n; ui_scale the party bar and the screens in percent (" << MIN_UI_SCALE << "-" << MAX_UI_SCALE
+		<< ").\n[display]\n";
 	out << "window_width = " << settings.display.width << "\n";
 	out << "window_height = " << settings.display.height << "\n";
 	out << "fullscreen = " << onOff(settings.display.fullscreen) << "\n";
 	out << "brightness = " << settings.display.brightness << "\n";
+	out << "ui_scale = " << settings.display.uiScale << "\n";
 	out << "\n; vsync on/off, texture filtering at a slant: anisotropy 1 (off), 2, 4 or 8.\n[graphics]\n";
 	out << "vsync = " << onOff(settings.graphics.vsync) << "\n";
 	out << "anisotropy = " << settings.graphics.anisotropy << "\n";
