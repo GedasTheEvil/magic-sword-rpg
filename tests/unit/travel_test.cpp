@@ -152,7 +152,10 @@ TEST_CASE("coach: a buildings.tsv coach cell: one route, several, and its errors
 	CHECK(unknown[0] == "b:2: coach: unknown building 'nowhere'");
 }
 
-TEST_CASE("coach: Laumkiemis' and Kernavė's stables ride to each other's door; the checker wants the way back") {
+TEST_CASE(
+	"coach: the shipped stables ride to each other's doors, their own days and fares (coach-medvegalis); the checker "
+	"wants the way back"
+) {
 	std::vector<std::string> errors;
 	std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables);
@@ -163,18 +166,21 @@ TEST_CASE("coach: Laumkiemis' and Kernavė's stables ride to each other's door; 
 		REQUIRE(map.region);
 		return map;
 	};
-	const CheckedMap pagirys = load("pagirys"), kernave = load("kernave");
+	const CheckedMap pagirys = load("pagirys"), kernave = load("kernave"), medvegalis = load("medvegalis");
 	const FindMap find = [&](const std::string& name) {
-		return name == "pagirys" ? &pagirys : name == "kernave" ? &kernave : nullptr;
+		return name == "pagirys"	  ? &pagirys
+			   : name == "kernave"	  ? &kernave
+			   : name == "medvegalis" ? &medvegalis
+									  : nullptr;
 	};
 
-	const auto ride = [&](const char* from, const CheckedMap& to) {
+	const auto ride = [&](const char* from, size_t route, size_t routes, const CheckedMap& to, int days, int fare) {
 		const BuildingRow* stable = tables->building(from);
 		REQUIRE(stable != nullptr);
-		REQUIRE(stable->coaches.size() == 1);
-		const Trip trip = coachTrip(stable->coaches[0]);
-		CHECK(trip.days == 1);
-		CHECK(trip.fare == 30);
+		REQUIRE(stable->coaches.size() == routes);
+		const Trip trip = coachTrip(stable->coaches[route]);
+		CHECK(trip.days == days);
+		CHECK(trip.fare == fare);
 		CHECK(trip.map == mapName(to.dir));
 		std::string error;
 		const std::optional<ArrivalSpot> spot = arrivalIn(*to.region, trip, error);
@@ -189,11 +195,14 @@ TEST_CASE("coach: Laumkiemis' and Kernavė's stables ride to each other's door; 
 		REQUIRE(door >= 0);
 		CHECK(to.region->text.doors[static_cast<size_t>(door)].screen == trip.stable);
 	};
-	ride("laumkiemis_stable", kernave);
-	ride("kernave_stable", pagirys);
+	ride("laumkiemis_stable", 0, 1, kernave, 1, 30);
+	ride("kernave_stable", 0, 2, pagirys, 1, 20);
+	ride("kernave_stable", 1, 2, medvegalis, 2, 40);
+	ride("medvegalis_stable", 0, 1, kernave, 2, 40);
 
 	checkCoaches(pagirys, *tables, find, errors);
 	checkCoaches(kernave, *tables, find, errors);
+	checkCoaches(medvegalis, *tables, find, errors);
 	CHECK(errors.empty());
 
 	const auto stable = std::ranges::find(tables->buildings, std::string("kernave_stable"), &BuildingRow::id);

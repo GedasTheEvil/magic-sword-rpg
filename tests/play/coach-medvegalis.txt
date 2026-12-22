@@ -1,0 +1,7 @@
+# Plan coach-medvegalis: at Kernavė's stable, two rides on offer.
+map kernave
+at 289 363.6
+face 81.3
+time 11:00
+gold 100
+food 12

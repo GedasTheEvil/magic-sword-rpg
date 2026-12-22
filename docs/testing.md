@@ -98,6 +98,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `training-hall` | Gedgaudas trains the selected character's next level for gold, up to 10; refuses without the experience (plan training-hall) |
 | `coach` | the coach from Laumkiemis' stable to Kernavė's: 30 gold, a day, no food; back refused to a short purse (plan coach) |
 | `village-guards` | a guard of Laumkiemis shot at: he shoots back, then comes nearer (plan village-guards) |
+| `coach-medvegalis` | Kernavė's two rides: to Medvėgalis 2 days for 40 gold, and back (plan coach-medvegalis) |
 | `party-conditions` | Žieda cures the party for 30 gold (plan party-conditions) |
 | `church-temple` | Kernavė's temple heals the party (one dead) and takes a donation, 50 gold each (plan church-temple) |
 | `coach-walk` | on foot to Kernavė short of food: 5 days, the food gone, the party weak (plan coach) |

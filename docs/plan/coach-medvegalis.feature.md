@@ -1,6 +1,6 @@
 # The coach between Kernavė and Medvėgalis; Kernavė's fares 20 gold a day
 
-Status: draft 2026-12-22, size S, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 ## Idea
 
@@ -24,6 +24,14 @@ coach, 2 days; every coach from Kernavė costs 20 gold a day, so 2 days are 40 g
   gold and expects the ride back refused: 15 gold is still under 20, so it holds.
 * A shot of Medvėgalis' stable and of Kernavė's screen with its two tiles.
 * design.md (Walking and the coach): the "not built yet" note goes.
+
+## As built (2026-12-22)
+
+* The stable stands at the east end of the village, south of the road where it comes in from Kernavė (424 330.6), its
+  door on the road; the ground was flat enough as it was.
+* Kernavė's stable text now names two wagons, one for the south and one for the west.
+* Tests: `tests/unit/travel_test.cpp` (all four routes, their days, fares and arrivals), scenario `coach-medvegalis`
+  (there and back). Laumkiemis' ride to Kernavė stays 30 gold, the ride back is 20.
 
 ## Play-test
 

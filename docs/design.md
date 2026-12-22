@@ -865,12 +865,12 @@ item.
 
 **Walking and the coach** (the user, 2026-12-20 and 2026-12-22, plan [coach](plan/solved/coach.feature.md)). The
 nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's appeal. Pagirys - Kernavė 5 on foot, 1 by
-coach; Kernavė - Medvėgalis 7 on foot, 2 by coach (the user, 2026-12-22; not built yet, plan
-[coach-medvegalis](plan/coach-medvegalis.feature.draft.opus.md)). Every coach from Kernavė costs 20 gold a day (the user, the same day and
+coach; Kernavė - Medvėgalis 7 on foot, 2 by coach (the user, 2026-12-22; plan
+[coach-medvegalis](plan/coach-medvegalis.feature.md)). Every coach from Kernavė costs 20 gold a day (the user, the same day and
 plan: Pagirys 20, Medvėgalis 40). Walking costs food: each day eats what a rest eats (a meal
 a character not dead or stoned), the prompt says so ("Travel to Kernavė? It takes 5 days and 20 food."). Short of
 it (the agent's choice): never refused; the prompt warns, the food goes to 0 and everyone who eats arrives weak. A
-stable's coach rides from stable to stable, for gold (30 the party), with no food and no danger on the road (once there
+stable's coach rides from stable to stable, for gold (from Laumkiemis 30 the party, from Medvėgalis 40), with no food and no danger on the road (once there
 is any). To come (the user, 2026-12-22; plan [coach-schedules](plan/coach-schedules.feature.draft.sonet.md)): a stable's destination follows
 the day of the week (plan [weekdays](plan/weekdays.feature.md)), one a day, and the schedule is listed nowhere;
 Sunday is a day off for the coaches of Slavic and Germanic towns.

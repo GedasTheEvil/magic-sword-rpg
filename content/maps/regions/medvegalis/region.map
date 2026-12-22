@@ -131,6 +131,8 @@ decor barrel 342.2 318.9
 decor cart 281.5 300.5 yaw 70
 decor barrel 355.5 319.6
 decor flower_bed 351 296.6
+# The stable by the road where it comes in from Kernavė, its door on the road (plan coach-medvegalis): the coach.
+decor stable 424 330.6 yaw 180
 # The smock mill on the rise south of the road where it comes in from Kernavė, open to the wind.
 decor windmill 486 350 yaw 330
 decor cart_hay 478 342.5 yaw 280
@@ -1412,6 +1414,7 @@ door 350.32 289.66 screen trader_house yaw 63.4
 door 288.21 298.54 screen hill_smithy yaw 183.9
 door 303.93 289.24 screen hill_guild yaw 216.9
 door 287.35 319.11 screen old_mother yaw 13
+door 424 328.1 screen medvegalis_stable yaw 0
 decor barrel_stack 349.4 294.4 yaw 153
 decor barrel 353.4 285.4 yaw 153
 
