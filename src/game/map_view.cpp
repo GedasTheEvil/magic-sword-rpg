@@ -13,6 +13,7 @@ namespace {
 using ui::Color;
 using ui::Rect;
 
+constexpr const char* WORLD_PICTURE = MEDIA_DIR "textures/ui/world_map.png";
 constexpr Color PARCHMENT = {0.86f, 0.79f, 0.62f}; // the map's blank: unseen ground
 constexpr float TONE_FADE = 0.2f; // a seen cell: its tone towards the parchment by this, a painted look
 constexpr Color DOOR_MARK = {0.30f, 0.16f, 0.08f};
@@ -44,11 +45,7 @@ MapScreen::MapScreen(const Tables& tables, GameState& game, const std::unique_pt
 	: tables_(tables), game_(game), world_(world) {}
 
 void MapScreen::open() {
-	if (!readsMaps(game_.party)) {
-		ui::message(MAP_REFUSAL);
-		return;
-	}
-	open_ = true;
+	pages_.open(readsMaps(game_.party));
 	tones_.clear();
 	doors_.clear();
 	const ExploredGrid* grid = exploredGrid(game_.maps, mapName(game_.mapDir));
@@ -67,12 +64,19 @@ void MapScreen::open() {
 }
 
 bool MapScreen::handle(const SDL_Event& event, ScreenContext& c) {
-	if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat &&
-		(event.key.scancode == SDL_SCANCODE_ESCAPE || event.key.scancode == SDL_SCANCODE_M))
-		close();
-	else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
+	if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
+		if (event.key.scancode == SDL_SCANCODE_M)
+			close();
+		else if (event.key.scancode == SDL_SCANCODE_ESCAPE)
+			pages_.back();
+	} else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && event.button.button == SDL_BUTTON_LEFT) {
 		const ui::Point p = c.screenPoint(event.button.x, event.button.y);
-		if (mapScreenAt(mapScreenLayout(), p.x, p.y) == MapHit::Close)
+		if (pages_.page == MapPage::World) {
+			if (worldMapLayout().back.contains(p.x, p.y))
+				pages_.back();
+		} else if (const MapHit hit = mapScreenAt(mapScreenLayout(), p.x, p.y); hit == MapHit::World)
+			pages_.showWorld();
+		else if (hit == MapHit::Close)
 			close();
 	}
 	return true; // it takes every event while open
@@ -138,27 +142,47 @@ void MapScreen::drawMap(const MapScreenLayout& l) {
 }
 
 void MapScreen::draw(const ScreenContext& c) {
-	if (!open_)
+	if (!isOpen())
 		return;
 	ui::ensureScreenFonts(title_, heading_, body_, small_, 8.f, fontGeneration_);
 	glDisable(GL_DEPTH_TEST);
 	ui::beginCanvas(ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, c.resX, c.resY));
 	ui::beginShapes();
-	float mx = -1.f, my = -1.f;
-	if (const std::optional<ui::Point> at = c.pointerAt()) {
-		const ui::Point p = c.screenPoint(at->x, at->y);
-		mx = p.x;
-		my = p.y;
-	}
+	ui::Point mouse{-1.f, -1.f};
+	if (const std::optional<ui::Point> at = c.pointerAt())
+		mouse = c.screenPoint(at->x, at->y);
+	if (pages_.page == MapPage::World)
+		drawWorld(mouse);
+	else
+		drawArea(mouse);
+	ui::endScreen();
+}
+
+void MapScreen::drawArea(ui::Point mouse) {
 	const MapScreenLayout l = mapScreenLayout();
 	drawMap(l);
 	ui::field(l.title, 1.f);
 	ui::strokeRect(l.title, ui::WOOD, 1.f, 1.5f);
 	ui::ornamentBand(l.band);
-	const Rect close = ui::tile(l.close, ui::TileStyle::Red, l.close.contains(mx, my), false);
+	const Rect world = ui::tile(l.world, ui::TileStyle::Linen, l.world.contains(mouse.x, mouse.y), false);
+	const Rect close = ui::tile(l.close, ui::TileStyle::Red, l.close.contains(mouse.x, mouse.y), false);
 	ui::beginText();
 	const std::string title = mapTitle(game_.mapDir);
 	ui::textCenteredIn(title_, l.title, title.c_str(), ui::palette().ink);
+	ui::textCenteredIn(body_, world, "World map", ui::palette().ink);
 	ui::textCenteredIn(body_, close, "Close", ui::ORNAMENT_WHITE);
-	ui::endScreen();
+}
+
+void MapScreen::drawWorld(ui::Point mouse) {
+	if (!pictureAsked_) {
+		pictureAsked_ = true;
+		if (picture_.LoadPNG(WORLD_PICTURE, TexFilter::Flat) != 0)
+			picture_.ClampToEdge();
+	}
+	const WorldMapLayout l = worldMapLayout();
+	if (picture_.ID() != 0)
+		ui::texturedRect(l.picture, picture_.ID(), {1.f, 1.f, 1.f}, 0.f, 0.f, 1.f, 1.f);
+	const Rect back = ui::tile(l.back, ui::TileStyle::Red, l.back.contains(mouse.x, mouse.y), false);
+	ui::beginText();
+	ui::textCenteredIn(body_, back, pages_.area ? "Back" : "Close", ui::ORNAMENT_WHITE);
 }

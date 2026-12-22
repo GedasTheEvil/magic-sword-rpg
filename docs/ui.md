@@ -75,8 +75,12 @@ The map screen (plans [map-screen](plan/solved/map-screen.feature.md), [cartogra
 layout and rules `src/rules/map_screen.h`, tests `tests/unit/map_screen_test.cpp`) is a 160 x 100 one on the full
 screen's ground: the map's square left, painted parchment (the minimap's tones, `toneColour`, faded towards the
 parchment; unseen cells and no ground blank), the doors seen as dark diamonds, a region's exits seen named at their edge
-("to ..."), the party's arrow (`drawPartyArrow`, the minimap's); right the map's name on a field label over the band
-and Close (red). No world map yet (plan [world-map](plan/world-map.feature.draft.opus.md)).
+("to ..."), the party's arrow (`drawPartyArrow`, the minimap's); right the map's name on a field label over the band,
+the World map tile and Close (red). The world map (plan [world-map](plan/world-map.feature.md), `worldMapLayout`): the
+picture `media/textures/ui/world_map.png` (2016 x 1008, 2:1) whole above the party bar, right of it one red tile, Back
+(to the area's page) or Close (a party without a map reader, which M brings straight here); nothing on the picture is
+clickable. `python3 tools/textures/world_map.py` draws it anew: the script is its source, a place a row of `PLACES`; it
+stops when names or pictures overlap.
 
 The party creation screen (plan [party-create](plan/solved/party-create.feature.md); `src/game/party_create_view.*`)
 is a 160 x 100 one over a black window, before the game: four cards (portrait with its arrows, the name's field, class

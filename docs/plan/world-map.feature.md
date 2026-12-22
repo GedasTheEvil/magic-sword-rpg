@@ -1,6 +1,6 @@
 # World map beyond a single area
 
-Status: draft 2026-12-18, size L, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size L, needs nothing first.
 
 ## Idea
 
@@ -45,8 +45,20 @@ Not used: the first try at plan [cartography](solved/cartography.feature.md) (vi
 * Unit tests: M with and without a map reader, tile and Escape. Shots at 1280 x 720 and 1920 x 1080.
 * Docs: design.md (the world map), glossary, where-is-x, ui.md.
 
+## Choices at the implementation
+
+* The user's rule that a screen never covers the party bar holds: the picture (2:1) fills the height above it, one tile
+  right of it ("Back" to the area's map, "Close" without a map reader). M closes from either page.
+* The world has no name yet: the title reads "A Map of the Baltic Lands". The sea and the rivers bear none.
+* The Order's lands are named twice (west and south-west, north); Pagirys as a region, Laumkiemis as its village;
+  Kernavė, Medvėgalis, Ritterburg and Belozersk by their town. Roads as the drafts' ways, dotted.
+* The south-east edge: dunes and bare trees under a dark haze (game-lore.md, The south-east land), no name.
+* Vignettes: a ship under a sun sail, the crowned žaltys of the sea, an aurochs, an elk. The border: a woven sash.
+* The refusal "No one can read a map" is gone: M always opens something.
+
 ## Play-test
 
 * `bin/game --play tests/play/world-map.txt`: M, then "World map": the whole world as a drawn map, names readable;
   clicks on it do nothing; Escape goes back.
-* A party without cartography: M opens the world map directly.
+* `bin/game --play tests/play/world-map.unread.txt`: a party without cartography: M opens the world map directly,
+  Escape closes it.

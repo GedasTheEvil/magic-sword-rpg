@@ -1,0 +1,23 @@
+# Plan world-map: the map screen's World map tile, the picture at 1280x720, a click on it, Escape back.
+map pagirys
+know cartography
+size 1280x720
+key M
+wait 2
+expect screen == map
+shot area
+click 74 58
+wait 2
+expect screen == world_map
+shot world
+click 40 40
+wait 1
+expect screen == world_map
+key Escape
+wait 1
+expect screen == map
+click 74 58
+wait 1
+key M
+wait 1
+expect screen == game

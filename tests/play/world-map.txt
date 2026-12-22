@@ -1,0 +1,3 @@
+# Plan world-map: a party with a map reader: M, then the World map tile.
+map pagirys
+know cartography

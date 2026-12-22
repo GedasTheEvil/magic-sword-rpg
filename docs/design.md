@@ -313,9 +313,12 @@ Brother Anselm, a Germanic missionary in a lone house on the river road north of
 Germanic; teaches Baltic and Germanic, and letters and Latin: plan letters-runes): a party without a Balt learns Baltic
 there, nothing forces it. Rune lore: Audrius, the wind reader of Laumkiemis's Guild of Air (a seer; guild or not). Letters gate books and spell books (sold only in Christian towns and in Kernavė, which serves both faiths: the user, 2026-12-20), rune lore the
 Baltic signs and rune stones (plan [letters-runes](plan/solved/letters-runes.feature.md)), cartography the map screen (M: the area the party is in, only what it has seen; plans
-[cartography](plan/solved/cartography.feature.md), [map-screen](plan/solved/map-screen.feature.md); without it "No one can read a map", the minimap and compass stay for
-everyone). The world map comes later and is not limited to a single area (the user, 2026-12-18; plan
-[world-map](plan/world-map.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters).
+[cartography](plan/solved/cartography.feature.md), [map-screen](plan/solved/map-screen.feature.md); without it M shows only the world map, the minimap and compass stay for
+everyone). The world map (the user, 2026-12-22; plan [world-map](plan/world-map.feature.md)): a fixed picture of the
+whole world in high abstraction, as the paper map in an old game's box: no clicks, travel, zoom or party mark, the same
+from the start for every party, no cartography needed; a "World map" tile on the map screen opens it. It names
+Pagirys with Laumkiemis, Kernavė, Medvėgalis, Ritterburg, Belozersk and Vilkakalnis (east of Pagirys) and the lands of
+the Order, the free Balts and the Slavs; the far south-east is sand under a haze, without a name. Lore: [game-lore.md](game-lore.md#tongues-and-letters).
 A teacher is a person whose talk file has a `teaches ID` line: their dialog offers it under the greeting ("I can teach
 you Cartography for 500 gold.") and as a "Learn X" tile; the selected character takes it, the price from the purse, once (known
 already or too little gold: the tile says so, greyed); not while unconscious (plan talk-tile-icons). Prices: 100 to 500 gold to start
@@ -520,7 +523,7 @@ or a villager's, a door's (where it leads), a plant's or a decor's name; nothing
 Keys (plan first-person-movement; changed by plan [key-rebind](plan/solved/key-rebind.feature.md), the user
 2026-12-14): W S or up and down walk, left and right turn, A D strafe, Shift runs, X jumps, Page Up and Page Down look,
 End looks ahead, Tab switches the camera mode, I opens the character screen, R rests, 1 to 4 select a character, Escape opens the menu, F5 quick saves and F9 quick loads, Z casts the quick spell, C opens the spellbook, Space (or F) uses a door, talks to a walker or takes an item (plan map-links; in the fixed mode a
-click on the view too), Q attacks, M opens the map screen (with cartography; plans [map-screen](plan/solved/map-screen.feature.md), [cartography](plan/solved/cartography.feature.md)), Enter switches the turn mode ([Combat](#combat)); F does what Space does (plans village-npcs,
+click on the view too), Q attacks, M opens the map screen (the area with cartography, else the world map; plans [map-screen](plan/solved/map-screen.feature.md), [cartography](plan/solved/cartography.feature.md)), Enter switches the turn mode ([Combat](#combat)); F does what Space does (plans village-npcs,
 village-walkers: "F at the door"), B lets a character's turn pass in the turn mode, E is free. Walking 4 m
 a second, running 7 (Options' Always run, off by default, swaps it: the party runs and Shift walks; plan always-run); a jump takes off at most at walking speed, so the longest is 3 m (The body).
 

@@ -538,7 +538,7 @@ void Exploration::act(Action action) {
 		break;
 	case Action::Map:
 		if (exploring && up)
-			map_.open(); // plans map-screen, cartography: or the refusal
+			map_.open(); // plans map-screen, cartography, world-map
 		break;
 	case Action::Use:
 		if (exploring)

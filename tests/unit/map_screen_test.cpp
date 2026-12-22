@@ -87,7 +87,7 @@ TEST_CASE("map-screen: the grids kept per map for the whole game, a trip away an
 	CHECK(exploredGrid(maps, "nowhere") == nullptr); // a map never entered: nothing
 }
 
-TEST_CASE("map-screen: M opens it only while a conscious member knows cartography; its Close button") {
+TEST_CASE("map-screen: the area's page only while a conscious member knows cartography; its buttons") {
 	Paths::enterRootDir();
 	std::vector<std::string> errors;
 	const std::optional<PartyTables> t = loadPartyTables(TABLES_DIR, errors);
@@ -96,14 +96,48 @@ TEST_CASE("map-screen: M opens it only while a conscious member knows cartograph
 	for (Character& c : party.members)
 		std::erase(c.awards, "cartography");
 	CHECK_FALSE(readsMaps(party));
-	CHECK(std::string(MAP_REFUSAL) == "No one can read a map");
 	CHECK(grant(*t, party, 2, "cartography"));
 	CHECK(readsMaps(party));
 	party.members[2].conditions.set(static_cast<size_t>(Condition::Unconscious));
 	CHECK_FALSE(readsMaps(party));
 	const MapScreenLayout l = mapScreenLayout();
 	CHECK(mapScreenAt(l, l.close.cx(), l.close.cy()) == MapHit::Close);
+	CHECK(mapScreenAt(l, l.world.cx(), l.world.cy()) == MapHit::World); // plan world-map
+	CHECK_FALSE(l.world.contains(l.close.cx(), l.close.cy()));
 	CHECK(mapScreenAt(l, l.map.cx(), l.map.cy()) == MapHit::None);
-	for (const ui::Rect& q : {l.map, l.title, l.band, l.close}) // the party bar is never covered
+	for (const ui::Rect& q : {l.map, l.title, l.band, l.world, l.close}) // the party bar is never covered
+		CHECK((q.y >= ui::SCREEN_BOTTOM && q.y + q.h <= ui::CANVAS_H && q.x >= 0.f && q.x + q.w <= ui::CANVAS_W));
+}
+
+TEST_CASE("world-map: a map reader reaches it from the area's page and goes back there") {
+	MapPages pages;
+	CHECK(pages.page == MapPage::Closed);
+	pages.open(true);
+	CHECK(pages.page == MapPage::Area);
+	pages.showWorld();
+	CHECK(pages.page == MapPage::World);
+	pages.back(); // Escape or the tile
+	CHECK(pages.page == MapPage::Area);
+	pages.back();
+	CHECK(pages.page == MapPage::Closed);
+	pages.open(true);
+	pages.showWorld();
+	pages.close(); // M: from either page
+	CHECK(pages.page == MapPage::Closed);
+}
+
+TEST_CASE("world-map: without a map reader M opens it at once, back closes it") {
+	MapPages pages;
+	pages.open(false);
+	CHECK(pages.page == MapPage::World);
+	pages.back();
+	CHECK(pages.page == MapPage::Closed);
+}
+
+TEST_CASE("world-map: the picture whole and undistorted above the party bar, its button beside it") {
+	const WorldMapLayout l = worldMapLayout();
+	CHECK(l.picture.w / l.picture.h == doctest::Approx(WORLD_MAP_ASPECT));
+	CHECK(l.back.x >= l.picture.x + l.picture.w);
+	for (const ui::Rect& q : {l.picture, l.back})
 		CHECK((q.y >= ui::SCREEN_BOTTOM && q.y + q.h <= ui::CANVAS_H && q.x >= 0.f && q.x + q.w <= ui::CANVAS_W));
 }

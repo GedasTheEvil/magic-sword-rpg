@@ -1,0 +1,11 @@
+# Plan world-map: without cartography M opens the world map at once, Escape closes it.
+map pagirys
+forget cartography
+size 1024x768
+key M
+wait 2
+expect screen == world_map
+shot world
+key Escape
+wait 1
+expect screen == game
