@@ -523,7 +523,7 @@ void LinkScreens::draw(const ScreenContext& c) {
 			x,
 			y,
 			deal(),
-			{&titleFont_, &heading_, &small_, title_, portrait(people_[static_cast<size_t>(picked_)]->portrait)}
+			{&titleFont_, &heading_, &body_, &small_, title_, portrait(people_[static_cast<size_t>(picked_)]->portrait)}
 		);
 	else
 		drawPeople(l, ui::talkPersonAt(l, x, y), ui::talkOptionAt(l, x, y));

@@ -1,0 +1,16 @@
+# Plan item-info-box: Darius's screen (1): his sword, armour, shield and the duke's letter, then a cloak, an unidentified
+# ring, a known gem ring, bilberries, a key (a quest item), a rune stone, a Poison oil, a broken sword and a prayer book
+# he cannot read. Eglė (4) has an unidentified ring too: her right-click identifies it.
+map test-region
+at 99 240
+give 1 wool_cloak
+give 1 ring_gem+of_might=3
+give 1 ring_gem
+give 1 bilberry
+give 1 granary_key
+give 1 rune_fire_bolt
+give 1 poison_oil
+give 1 sword!
+give 1 prayer_book
+give 4 ring_gem+of_might=3
+character 1

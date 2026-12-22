@@ -4,24 +4,26 @@
 # from the inventory: dropped on the paper doll. Read with rune lore (plan letters-runes): signs, a line of
 # rune_signs.tsv ids around its school's sign, the dominant one (`+`, centred, larger): fire, wind for air, water,
 # earth, the bird (the soul) for spirit, the moon for mind, the grass snake for body.
-id	name	picture	model	texture	value	teaches	signs
-rune_torchlight	Torchlight rune stone	rune_fire_normal			40	torchlight	sun +fire star
-rune_fire_resistance	Fire Resistance rune stone	rune_fire_normal			65	fire_resistance	water +fire house
-rune_fire_bolt	Fire Bolt rune stone	rune_fire_normal			115	fire_bolt	spear +fire axe
-rune_far_sight	Far Sight rune stone	rune_air_normal			40	far_sight	bird +wind star
-rune_feather_fall	Feather Fall rune stone	rune_air_normal			65	feather_fall	bird +wind grass
-rune_sparks	Sparks rune stone	rune_air_normal			115	sparks	axe +wind fire
-rune_water_resistance	Water Resistance rune stone	rune_water_normal			65	water_resistance	fire +water house
-rune_water_jet	Water Jet rune stone	rune_water_normal			115	water_jet	spear +water bird
-rune_life_water	Life Water rune stone	rune_water_normal			140	life_water	tree +water snake
-rune_stone_skin	Stone Skin rune stone	rune_earth_normal			90	stone_skin	house +earth axe
-rune_tremor	Tremor rune stone	rune_earth_normal			140	tremor	horse +earth axe
-rune_first_aid	First Aid rune stone	rune_body_normal			40	first_aid	grass +snake tree
-rune_see_life	See Life rune stone	rune_spirit_normal			40	see_life	sun +bird elk
-rune_bless	Bless rune stone	rune_spirit_normal			65	bless	spear +bird sun
-rune_turn_undead	Turn Undead rune stone	rune_spirit_normal			115	turn_undead	fire +bird axe
-rune_steady_mind	Steady Mind rune stone	rune_mind_normal			40	steady_mind	house +moon tree
-rune_mind_blast	Mind Blast rune stone	rune_mind_normal			115	mind_blast	spear +moon axe
-rune_strong_mind	Strong Mind rune stone	rune_mind_normal			140	strong_mind	horse +moon star
-rune_cure_weakness	Cure Weakness rune stone	rune_body_normal			65	cure_weakness	water +snake grain
-rune_heal	Heal rune stone	rune_body_normal			115	heal	sun +snake grass
+# type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
+# description: the info box's text, one to three sentences in our own world's voice; every item has one.
+id	name	picture	model	texture	value	teaches	signs	type	description
+rune_torchlight	Torchlight rune stone	rune_fire_normal			40	torchlight	sun +fire star		A river stone cut with the sign of fire, warm as bread. Gabija keeps the hearth, and she lends a little of it. (Drop it on the figure of one who can read it to learn the spell.)
+rune_fire_resistance	Fire Resistance rune stone	rune_fire_normal			65	fire_resistance	water +fire house		A river stone cut with the sign of fire, warm as bread. Gabija keeps the hearth, and she lends a little of it. (Drop it on the figure of one who can read it to learn the spell.)
+rune_fire_bolt	Fire Bolt rune stone	rune_fire_normal			115	fire_bolt	spear +fire axe		A river stone cut with the sign of fire, warm as bread. Gabija keeps the hearth, and she lends a little of it. (Drop it on the figure of one who can read it to learn the spell.)
+rune_far_sight	Far Sight rune stone	rune_air_normal			40	far_sight	bird +wind star		A light grey stone cut with the sign of the wind. Held to the ear, it hums before a storm. (Drop it on the figure of one who can read it to learn the spell.)
+rune_feather_fall	Feather Fall rune stone	rune_air_normal			65	feather_fall	bird +wind grass		A light grey stone cut with the sign of the wind. Held to the ear, it hums before a storm. (Drop it on the figure of one who can read it to learn the spell.)
+rune_sparks	Sparks rune stone	rune_air_normal			115	sparks	axe +wind fire		A light grey stone cut with the sign of the wind. Held to the ear, it hums before a storm. (Drop it on the figure of one who can read it to learn the spell.)
+rune_water_resistance	Water Resistance rune stone	rune_water_normal			65	water_resistance	fire +water house		A stone from the river bed cut with the sign of water. It has never quite dried. (Drop it on the figure of one who can read it to learn the spell.)
+rune_water_jet	Water Jet rune stone	rune_water_normal			115	water_jet	spear +water bird		A stone from the river bed cut with the sign of water. It has never quite dried. (Drop it on the figure of one who can read it to learn the spell.)
+rune_life_water	Life Water rune stone	rune_water_normal			140	life_water	tree +water snake		A stone from the river bed cut with the sign of water. It has never quite dried. (Drop it on the figure of one who can read it to learn the spell.)
+rune_stone_skin	Stone Skin rune stone	rune_earth_normal			90	stone_skin	house +earth axe		A field stone cut with the sign of earth. Žemyna gives it slowly, as she gives everything. (Drop it on the figure of one who can read it to learn the spell.)
+rune_tremor	Tremor rune stone	rune_earth_normal			140	tremor	horse +earth axe		A field stone cut with the sign of earth. Žemyna gives it slowly, as she gives everything. (Drop it on the figure of one who can read it to learn the spell.)
+rune_first_aid	First Aid rune stone	rune_body_normal			40	first_aid	grass +snake tree		A smooth stone cut with the grass snake, the good spirit of the house. The herb women carry it in the apron. (Drop it on the figure of one who can read it to learn the spell.)
+rune_see_life	See Life rune stone	rune_spirit_normal			40	see_life	sun +bird elk		A pale stone cut with a bird, the shape a soul takes when it goes. It lies in the hand as if about to fly. (Drop it on the figure of one who can read it to learn the spell.)
+rune_bless	Bless rune stone	rune_spirit_normal			65	bless	spear +bird sun		A pale stone cut with a bird, the shape a soul takes when it goes. It lies in the hand as if about to fly. (Drop it on the figure of one who can read it to learn the spell.)
+rune_turn_undead	Turn Undead rune stone	rune_spirit_normal			115	turn_undead	fire +bird axe		A pale stone cut with a bird, the shape a soul takes when it goes. It lies in the hand as if about to fly. (Drop it on the figure of one who can read it to learn the spell.)
+rune_steady_mind	Steady Mind rune stone	rune_mind_normal			40	steady_mind	house +moon tree		A dark stone cut with the moon. The seers sleep with such a stone under the head and ask it nothing aloud. (Drop it on the figure of one who can read it to learn the spell.)
+rune_mind_blast	Mind Blast rune stone	rune_mind_normal			115	mind_blast	spear +moon axe		A dark stone cut with the moon. The seers sleep with such a stone under the head and ask it nothing aloud. (Drop it on the figure of one who can read it to learn the spell.)
+rune_strong_mind	Strong Mind rune stone	rune_mind_normal			140	strong_mind	horse +moon star		A dark stone cut with the moon. The seers sleep with such a stone under the head and ask it nothing aloud. (Drop it on the figure of one who can read it to learn the spell.)
+rune_cure_weakness	Cure Weakness rune stone	rune_body_normal			65	cure_weakness	water +snake grain		A smooth stone cut with the grass snake, the good spirit of the house. The herb women carry it in the apron. (Drop it on the figure of one who can read it to learn the spell.)
+rune_heal	Heal rune stone	rune_body_normal			115	heal	sun +snake grass		A smooth stone cut with the grass snake, the good spirit of the house. The herb women carry it in the apron. (Drop it on the figure of one who can read it to learn the spell.)

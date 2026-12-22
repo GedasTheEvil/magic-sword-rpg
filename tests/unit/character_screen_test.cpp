@@ -2,6 +2,7 @@
 // drop of items (within the grid, onto the doll, onto a portrait), the refusal messages and the item info box (plan
 // item-skill-ranks), the starting items. On the shipped tables and pictures.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/dialog_layout.h"
 #include "../../src/core/paths.h"
 #include "../../src/core/rng.h"
 #include "../../src/core/ui_layout.h"
@@ -561,17 +562,6 @@ TEST_CASE("an equip's refusal says why; the item's info box its skill and rank (
 	CHECK(equipRefusal(tables, pt, darius, Item{plate.id}, BODY, EquipCheck::Ok).empty());
 	CHECK(equipRefusal(tables, pt, darius, Item{"bilberry"}, -1, EquipCheck::NotWorn) == "Bilberries cannot be worn");
 
-	CHECK(
-		itemText(tables, pt, Item{"knights_plate"}) ==
-		"Knight's plate\nArmour 24\nWorn on the body\nNeeds the Heavy armour skill at Expert\n"
-		"Value 900 gold"
-	);
-	CHECK(
-		itemText(tables, pt, Item{"plate_armour"}).find("Needs the Heavy armour skill\n") != std::string::npos
-	); // any rank
-	CHECK(itemText(tables, pt, Item{"sword"}).starts_with("Sword\nDamage 3d3\nWorn on the main hand\n"));
-	CHECK(itemText(tables, pt, Item{"spear"}).find("two-handed") != std::string::npos);
-	CHECK(itemText(tables, pt, Item{"bilberry"}).find("Needs") == std::string::npos);
 	CHECK(slotText(Slot::MainHand) == "main hand");
 }
 
@@ -619,6 +609,101 @@ TEST_CASE("a foldable item: folded in the grid, whole on the doll (plan foldable
 			.empty()
 	);
 	CHECK(c.doll[static_cast<size_t>(Slot::Cloak)].id == "wool_cloak");
+}
+
+TEST_CASE("item-info-box: the type, the numbers, the description, the value and the state of each kind") {
+	using Lines = std::vector<std::string>;
+	const Tables& tables = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	const auto box = [&](const Item& item) { return itemInfoBox(tables, pt, item); };
+	const auto type = [&](const char* id) { return itemType(*tables.item(id)); };
+
+	const ItemInfoBox plate = box(Item{"knights_plate"});
+	CHECK(plate.name == "Knight's plate");
+	CHECK(plate.type == "Heavy armour");
+	CHECK(plate.lines == Lines{"Armour: +24", "Worn on: body", "Needs: Heavy armour at Expert"});
+	CHECK(plate.description == tables.item("knights_plate")->description);
+	CHECK(plate.value == "900");
+	CHECK(plate.state.empty());
+	CHECK(plate.reading.empty());
+	CHECK(box(Item{"plate_armour"}).lines.back() == "Needs: Heavy armour"); // any rank
+	CHECK(box(Item{"sword"}).lines == Lines{"Damage: 3d3", "Worn on: main hand", "Needs: Sword"});
+	CHECK(box(Item{"spear"}).lines == Lines{"Damage: 1d10", "Worn on: main hand, two-handed", "Needs: Spear"});
+	CHECK(box(Item{"wool_cloak"}).lines == Lines{"Armour: +1", "Worn on: back"});
+	CHECK(box(Item{"composite_bow"}).lines[1] == "Attack: +2");
+
+	const ItemInfoBox berry = box(Item{"bilberry"});
+	CHECK(berry.type == "Reagent");
+	CHECK(berry.lines.empty());
+	CHECK(berry.value == "2");
+	const ItemInfoBox key = box(Item{"granary_key"});
+	CHECK(key.type == "Key");
+	CHECK(key.description.starts_with("Quest item: "));
+	CHECK(key.value == "0");
+
+	Item broken{"sword"};
+	broken.broken = true;
+	CHECK(box(broken).state == "Broken");
+	CHECK(box(broken).hints == Lines{"It does nothing until mended. Right-click to repair (Repair 4)"});
+	broken.enchantment = "of_fire";
+	broken.identified = false;
+	CHECK(box(broken).state == "Broken, not identified");
+	CHECK(box(broken).hints.size() == 2);
+
+	CHECK(type("iron_helm") == "Helm");
+	CHECK(type("wool_cloak") == "Cloak");
+	CHECK(type("round_shield") == "Shield");
+	CHECK(type("club") == "Mace");
+	CHECK(type("amulet") == "Amulet");
+	CHECK(type("potion_healing") == "Potion");
+	CHECK(type("book_bless") == "Spell book");
+	CHECK(type("rune_bless") == "Rune stone");
+	CHECK(type("prayer_book") == "Book"); // its row's
+	CHECK(type("order_letter") == "Letter"); // its row's
+	ItemRow quest{.id = "q", .name = "Q", .kind = ItemKind::Quest};
+	CHECK(itemType(quest) == "Quest item");
+}
+
+TEST_CASE(
+	"item-info-box: every shipped item has a description, a reagent says how to use it, a quest item what it is"
+) {
+	for (const ItemRow& item : shipped().tables.items) {
+		INFO(item.id);
+		CHECK_FALSE(item.description.empty());
+		CHECK(item.description.size() <= 260); // one to three sentences
+		if (item.kind == ItemKind::Reagent)
+			CHECK(item.description.ends_with("(Drop it on an empty bottle to brew it.)"));
+		CHECK(item.description.starts_with("Quest item: ") == (item.kind == ItemKind::Quest));
+	}
+}
+
+TEST_CASE("item-info-box: its parts lie inside it, above the party bar; the picture's and the text's columns apart") {
+	const ui::Rect above{0.f, ui::SCREEN_BOTTOM, ui::CANVAS_W, ui::CANVAS_H - ui::SCREEN_BOTTOM};
+	for (const float width : {ui::ITEM_INFO_W, ui::ITEM_INFO_WIDE})
+		for (const float textH : {4.f, 20.f, 36.f})
+			for (const float signsH : {0.f, 9.f})
+				for (const auto& [w, h] : {std::pair{1, 1}, {1, 9}, {4, 6}, {2, 1}, {5, 3}}) {
+					const ui::ItemInfoLayout l = ui::itemInfoLayout(width, textH, signsH, w, h);
+					INFO(width, " ", textH, " ", signsH, " ", w, " x ", h);
+					CHECK(l.fits);
+					CHECK(l.page.within(above));
+					for (const ui::Rect& r : {l.picture, l.title, l.signs, l.text, l.value})
+						CHECK(r.within(l.field));
+					CHECK(l.picture.x + l.picture.w < l.text.x);
+					CHECK(l.picture.w / l.picture.h == doctest::Approx(static_cast<float>(w) / static_cast<float>(h)));
+					CHECK(l.picture.w <= static_cast<float>(w) * ui::ITEM_INFO_CELL + 0.01f);
+					CHECK(l.title.y >= l.signs.y + l.signs.h - 0.01f);
+					CHECK(l.signs.y >= l.text.y + l.text.h - 0.01f);
+					CHECK(l.text.y > l.value.y + l.value.h);
+					CHECK(l.text.w == doctest::Approx(ui::itemInfoTextW(width)));
+				}
+	// Too long a text: the wide box is next, then its lines closer, above the value still.
+	const ui::ItemInfoLayout full = ui::itemInfoLayout(ui::ITEM_INFO_WIDE, 70.f, 0.f, 1, 1);
+	CHECK_FALSE(full.fits);
+	CHECK(full.page.within(above));
+	CHECK(full.text.h < 70.f);
+	CHECK(full.text.y > full.value.y + full.value.h);
+	CHECK(ui::ITEM_INFO_CELL == characterScreen().cell); // as large as in the grid
 }
 
 TEST_CASE("the starting items: in the grids at the first free cells; an unknown one or no room is an error") {
@@ -684,8 +769,17 @@ TEST_CASE(
 	};
 	const PlacedItem ring = placed("ring_gem");
 	CHECK(ring.item == Item{"ring_gem", "of_might", 3, false});
-	CHECK(itemText(tables, pt, ring.item).starts_with("Unknown ring\nWorn on the ring\nNot identified:"));
-	CHECK(itemText(tables, pt, ring.item).find("Value") == std::string::npos);
+	const ItemInfoBox unknown = itemInfoBox(tables, pt, ring.item);
+	CHECK(unknown.name == "Unknown ring");
+	CHECK(unknown.type == "Ring");
+	CHECK(unknown.lines == std::vector<std::string>{"Worn on: finger"}); // no Special line
+	CHECK(
+		unknown.hints ==
+		std::vector<std::string>{"Its magic does not work until identified. Right-click to identify (Identify item 1)"}
+	);
+	CHECK(unknown.description.empty()); // nor what it is, nor its value
+	CHECK(unknown.value == "?");
+	CHECK(unknown.state == "Not identified");
 
 	const CharacterScreenLayout l = characterScreen();
 	ItemPictures pictures{MEDIA_DIR};
@@ -704,7 +798,12 @@ TEST_CASE(
 	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, rx, ry).empty()); // known now
 	const Item& known = placed("ring_gem").item;
 	CHECK(known.identified);
-	CHECK(itemText(tables, pt, known) == "Gem ring of Might\nMight +3\nWorn on the ring\nValue 180 gold");
+	const ItemInfoBox box = itemInfoBox(tables, pt, known);
+	CHECK(box.name == "Gem ring of Might");
+	CHECK(box.lines == std::vector<std::string>{"Special: Might +3", "Worn on: finger"});
+	CHECK(box.value == "180");
+	CHECK(box.state.empty());
+	CHECK(box.hints.empty());
 	const Rect off = l.page;
 	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, off.x + 0.5f, off.y + 0.5f).empty()); // no item there
 

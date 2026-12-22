@@ -96,20 +96,27 @@ TEST_CASE("the info box by reader: the text to one who reads it, why not to the 
 	const Tables& t = shipped().tables;
 	const PartyTables& pt = shipped().party;
 	const Party p = party();
+	const auto reads = [&](const char* id, const Character* reader) {
+		return itemInfoBox(t, pt, Item{id}, reader).reading;
+	};
+	const auto teaches = [&](const char* id, const Character* reader, const char* line) {
+		return std::ranges::contains(itemInfoBox(t, pt, Item{id}, reader).lines, line);
+	};
 	const std::string prayer = "Morning prayer.";
-	CHECK(itemText(t, pt, Item{"prayer_book"}, &p.members[2]).contains(prayer)); // Bruno reads it...
-	const std::string egle = itemText(t, pt, Item{"prayer_book"}, &p.members[3]); // ...Eglė, in the same party, not
-	CHECK_FALSE(egle.contains(prayer));
-	CHECK(egle.starts_with("Prayer book\n"));
-	CHECK(egle.ends_with("\n\nEglė cannot read this: it needs Letters and Latin"));
-	const std::string staff = "The sun over the house.";
-	CHECK(itemText(t, pt, Item{"rune_staff"}, &p.members[3]).contains(staff));
-	CHECK_FALSE(itemText(t, pt, Item{"rune_staff"}, &p.members[2]).contains(staff));
+	const std::vector<std::string> bruno = reads("prayer_book", &p.members[2]); // Bruno reads it...
+	REQUIRE(bruno.size() == 3);
+	CHECK(bruno[0].starts_with(prayer));
+	CHECK( // ...Eglė, in the same party, not
+		reads("prayer_book", &p.members[3]) ==
+		std::vector<std::string>{"Eglė cannot read this: it needs Letters and Latin"}
+	);
+	CHECK(reads("rune_staff", &p.members[3]).at(0).starts_with("The sun over the house."));
+	CHECK(reads("rune_staff", &p.members[2]) == std::vector<std::string>{"Bruno cannot read this: it needs Rune lore"});
 	// A spell's item: what it teaches only to one who reads it.
-	CHECK(itemText(t, pt, Item{"rune_fire_bolt"}, &p.members[3]).contains("\nTeaches Fire Bolt"));
-	CHECK_FALSE(itemText(t, pt, Item{"rune_fire_bolt"}, &p.members[2]).contains("Teaches"));
-	CHECK(itemText(t, pt, Item{"book_bless"}, &p.members[2]).contains("\nTeaches Bless"));
-	CHECK(itemText(t, pt, Item{"prayer_book"}).contains(prayer)); // no reader: as one who reads all
+	CHECK(teaches("rune_fire_bolt", &p.members[3], "Teaches: Fire Bolt"));
+	CHECK_FALSE(teaches("rune_fire_bolt", &p.members[2], "Teaches: Fire Bolt"));
+	CHECK(teaches("book_bless", &p.members[2], "Teaches: Bless"));
+	CHECK(reads("prayer_book", nullptr).at(0).starts_with(prayer)); // no reader: as one who reads all
 }
 
 TEST_CASE("learning a spell: only from a book or stone the learner reads") {

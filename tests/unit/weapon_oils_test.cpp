@@ -68,8 +68,15 @@ TEST_CASE("weapon-oils: a coat's damage and time by the oil's power; a new coat 
 	CHECK(oilText(*T().item("poison_oil"), 10) == "Coats a weapon: poison damage +4 for 2 h 40 min");
 	CHECK(coatText(sword.coat, NOW + 100) == "Coated: poison damage +4, 1 h 5 min left");
 	CHECK(coatText(sword.coat, NOW + 164.5) == "Coated: poison damage +4, 1 min left");
-	CHECK(itemText(T(), shipped().party, sword, nullptr, NOW + 45).contains("\nCoated: poison damage +4, 2 h left"));
-	CHECK(itemText(T(), shipped().party, oil(10)).contains("\nCoats a weapon: "));
+	CHECK(
+		std::ranges::contains(
+			itemInfoBox(T(), shipped().party, sword, nullptr, NOW + 45).lines,
+			"Coated: poison damage +4, 2 h left"
+		)
+	);
+	const ItemInfoBox box = itemInfoBox(T(), shipped().party, oil(10));
+	CHECK(box.type == "Weapon oil");
+	CHECK(std::ranges::contains(box.lines, "Coats a weapon: poison damage +4 for 2 h 40 min"));
 }
 
 TEST_CASE("weapon-oils: only a weapon, whole, by one who can; refused, nothing changes") {

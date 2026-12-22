@@ -35,6 +35,7 @@ struct ShopDeal {
 struct ShopLook {
 	Font* title = nullptr;
 	Font* heading = nullptr;
+	Font* body = nullptr;
 	Font* small = nullptr;
 	std::string screenTitle;
 	int portrait = 0;

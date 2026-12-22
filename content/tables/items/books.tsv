@@ -7,29 +7,31 @@
 # tongue: latin for the church's books and the spell books, germanic for the Order's letters), runes (read with rune
 # lore) or empty (anyone reads it). signs: a runes item's line of rune_signs.tsv ids, a `+` before a dominant one;
 # its text is their meaning, shown with rune lore.
-id	name	picture	model	texture	value	text	teaches	script	tongue	signs
-note_herb_woman	Herb woman's note					note_herb_woman
-book_torchlight	Torchlight spell book	book_fire_normal			50		torchlight	letters	latin
-book_fire_resistance	Fire Resistance spell book	book_fire_normal			80		fire_resistance	letters	latin
-book_fire_bolt	Fire Bolt spell book	book_fire_normal			140		fire_bolt	letters	latin
-book_far_sight	Far Sight spell book	book_air_normal			50		far_sight	letters	latin
-book_feather_fall	Feather Fall spell book	book_air_normal			80		feather_fall	letters	latin
-book_sparks	Sparks spell book	book_air_normal			140		sparks	letters	latin
-book_water_resistance	Water Resistance spell book	book_water_normal			80		water_resistance	letters	latin
-book_water_jet	Water Jet spell book	book_water_normal			140		water_jet	letters	latin
-book_life_water	Life Water spell book	book_water_normal			170		life_water	letters	latin
-book_stone_skin	Stone Skin spell book	book_earth_normal			110		stone_skin	letters	latin
-book_tremor	Tremor spell book	book_earth_normal			170		tremor	letters	latin
-book_see_life	See Life spell book	book_spirit_normal			50		see_life	letters	latin
-book_bless	Bless spell book	book_spirit_normal			80		bless	letters	latin
-book_turn_undead	Turn Undead spell book	book_spirit_normal			140		turn_undead	letters	latin
-book_steady_mind	Steady Mind spell book	book_mind_normal			50		steady_mind	letters	latin
-book_mind_blast	Mind Blast spell book	book_mind_normal			140		mind_blast	letters	latin
-book_strong_mind	Strong Mind spell book	book_mind_normal			170		strong_mind	letters	latin
-book_first_aid	First Aid spell book	book_body_normal			50		first_aid	letters	latin
-book_cure_weakness	Cure Weakness spell book	book_body_normal			80		cure_weakness	letters	latin
-book_heal	Heal spell book	book_body_normal			140		heal	letters	latin
-order_letter	Commander's letter	order_letter			5	order_letter		letters	germanic
-prayer_book	Prayer book	prayer_book			60	prayer_book		letters	latin
-rune_staff	Rune staff	rune_staff			25	rune_staff		runes		sun horse tree snake grain latin_r
-painted_cloth	Painted cloth	painted_cloth			30	painted_cloth		runes		moon water elk bow cyrillic_zhe star
+# type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
+# description: the info box's text, one to three sentences in our own world's voice; every item has one.
+id	name	picture	model	texture	value	text	teaches	script	tongue	signs	type	description
+note_herb_woman	Herb woman's note					note_herb_woman					Note	A scrap of birch bark, scratched in a hurry by a hand used to cutting roots.
+book_torchlight	Torchlight spell book	book_fire_normal			50		torchlight	letters	latin			Red leather, singed at one corner. The monks wrote it down; the hearth fire knew it long before. (Drop it on the figure of one who can read it to learn the spell.)
+book_fire_resistance	Fire Resistance spell book	book_fire_normal			80		fire_resistance	letters	latin			Red leather, singed at one corner. The monks wrote it down; the hearth fire knew it long before. (Drop it on the figure of one who can read it to learn the spell.)
+book_fire_bolt	Fire Bolt spell book	book_fire_normal			140		fire_bolt	letters	latin			Red leather, singed at one corner. The monks wrote it down; the hearth fire knew it long before. (Drop it on the figure of one who can read it to learn the spell.)
+book_far_sight	Far Sight spell book	book_air_normal			50		far_sight	letters	latin			Pale leather, and pages that turn on their own. The monks call it a study of the winds. (Drop it on the figure of one who can read it to learn the spell.)
+book_feather_fall	Feather Fall spell book	book_air_normal			80		feather_fall	letters	latin			Pale leather, and pages that turn on their own. The monks call it a study of the winds. (Drop it on the figure of one who can read it to learn the spell.)
+book_sparks	Sparks spell book	book_air_normal			140		sparks	letters	latin			Pale leather, and pages that turn on their own. The monks call it a study of the winds. (Drop it on the figure of one who can read it to learn the spell.)
+book_water_resistance	Water Resistance spell book	book_water_normal			80		water_resistance	letters	latin			Blue leather, its pages waved as if they had once been wet. The ink has never run. (Drop it on the figure of one who can read it to learn the spell.)
+book_water_jet	Water Jet spell book	book_water_normal			140		water_jet	letters	latin			Blue leather, its pages waved as if they had once been wet. The ink has never run. (Drop it on the figure of one who can read it to learn the spell.)
+book_life_water	Life Water spell book	book_water_normal			170		life_water	letters	latin			Blue leather, its pages waved as if they had once been wet. The ink has never run. (Drop it on the figure of one who can read it to learn the spell.)
+book_stone_skin	Stone Skin spell book	book_earth_normal			110		stone_skin	letters	latin			Brown leather, heavier than its size. There is always a little sand between the pages. (Drop it on the figure of one who can read it to learn the spell.)
+book_tremor	Tremor spell book	book_earth_normal			170		tremor	letters	latin			Brown leather, heavier than its size. There is always a little sand between the pages. (Drop it on the figure of one who can read it to learn the spell.)
+book_see_life	See Life spell book	book_spirit_normal			50		see_life	letters	latin			White leather with a clasp. The monks copied it fasting, and the letters stand very straight. (Drop it on the figure of one who can read it to learn the spell.)
+book_bless	Bless spell book	book_spirit_normal			80		bless	letters	latin			White leather with a clasp. The monks copied it fasting, and the letters stand very straight. (Drop it on the figure of one who can read it to learn the spell.)
+book_turn_undead	Turn Undead spell book	book_spirit_normal			140		turn_undead	letters	latin			White leather with a clasp. The monks copied it fasting, and the letters stand very straight. (Drop it on the figure of one who can read it to learn the spell.)
+book_steady_mind	Steady Mind spell book	book_mind_normal			50		steady_mind	letters	latin			Violet leather, its margins full of a second, smaller hand that argues with the first. (Drop it on the figure of one who can read it to learn the spell.)
+book_mind_blast	Mind Blast spell book	book_mind_normal			140		mind_blast	letters	latin			Violet leather, its margins full of a second, smaller hand that argues with the first. (Drop it on the figure of one who can read it to learn the spell.)
+book_strong_mind	Strong Mind spell book	book_mind_normal			170		strong_mind	letters	latin			Violet leather, its margins full of a second, smaller hand that argues with the first. (Drop it on the figure of one who can read it to learn the spell.)
+book_first_aid	First Aid spell book	book_body_normal			50		first_aid	letters	latin			Green leather with stains of balm and broth. This one has been used at many bedsides. (Drop it on the figure of one who can read it to learn the spell.)
+book_cure_weakness	Cure Weakness spell book	book_body_normal			80		cure_weakness	letters	latin			Green leather with stains of balm and broth. This one has been used at many bedsides. (Drop it on the figure of one who can read it to learn the spell.)
+book_heal	Heal spell book	book_body_normal			140		heal	letters	latin			Green leather with stains of balm and broth. This one has been used at many bedsides. (Drop it on the figure of one who can read it to learn the spell.)
+order_letter	Commander's letter	order_letter			5	order_letter		letters	germanic		Letter	Good parchment and a broken seal with the Order's cross. The hand is a clerk's, the temper a commander's.
+prayer_book	Prayer book	prayer_book			60	prayer_book		letters	latin		Book	A small book in a worn leather cover, its corners rounded by thumbs. It opens by itself at the prayer for travellers.
+rune_staff	Rune staff	rune_staff			25	rune_staff		runes		sun horse tree snake grain latin_r	Staff	An oak staff cut with signs from top to foot. It is for reading, not for striking.
+painted_cloth	Painted cloth	painted_cloth			30	painted_cloth		runes		moon water elk bow cyrillic_zhe star	Cloth	Linen painted with a row of signs, rolled up small. The tribes send word this way, and a guard sees only a towel.

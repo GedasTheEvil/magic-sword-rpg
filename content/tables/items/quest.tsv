@@ -3,7 +3,9 @@
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold. text: what it says, read by a right-click (plan invitation-letter): content/texts/<text>.txt.
 # Not sold, not dropped.
-id	name	picture	model	texture	value	text
-granary_key	Granary key				
-crypt_key	Crypt key				
-invitation_letter	Letter of invitation					invitation_letter
+# type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
+# description: the info box's text, one to three sentences in our own world's voice; every item has one.
+id	name	picture	model	texture	value	text	type	description
+granary_key	Granary key						Key	Quest item: an iron key as long as a hand, with flour dust in its bow. It opens a granary.
+crypt_key	Crypt key						Key	Quest item: a black key, cold even in a warm hand. It opens a crypt.
+invitation_letter	Letter of invitation					invitation_letter	Letter	Quest item: parchment folded in three, with the Duke's red seal. Bring it to his hall in Kernavė.

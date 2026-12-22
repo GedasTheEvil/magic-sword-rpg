@@ -1,13 +1,13 @@
 # Classic item info box: picture left, gold title, Type, numbers, description, Value
 
-Status: draft 2026-12-21, size M, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-21: item info boxes (right-click on an item) get the classic MM look. Today `itemText`
 (`rules/character_screen.cpp`) builds one plain list of lines that `ui::drawInfo` draws in a small narrow box (name in
 ink, the rest dim). References, how the parts are placed (layout only, never their names, art or text):
-[references/item-desciption-tooltip/](references/item-desciption-tooltip/) (MM8: artifact armour, belt, empty potion
+[references/item-desciption-tooltip/](references/item-desciption-tooltip) (MM8: artifact armour, belt, empty potion
 bottle, quest cloak, reagent, ring).
 
 What the references show:
@@ -54,10 +54,28 @@ What the references show:
 * Scenario `tests/scenarios/item-info-box.txt` with a shot per kind; docs: ui.md (the item info box beside the monster
   and spell ones), design.md Items (the description column), glossary row "item info box", Where is X.
 
+## As built
+
+* One way for all descriptions: a `description` column in every item file, with an optional `type` column over the
+  derived Type (`itemType`). `itemText` is gone: only the character's screen and a shop's page showed items (no HUD held
+  item or chests yet); both draw `drawItemInfo` (`src/game/item_info_view.*`).
+* The layout lies in `src/core/dialog_layout.h` (`ui::itemInfoLayout`), beside the monster info box's, not in
+  `ui_layout.h`.
+* Two widths: 116, and 156 for a text too long for it (the duke's letter), its lines then set closer to fit above the bar.
+* On a field in a panel (ui.md: text never straight on a panel); the gold is the skin palette's `title`, darker on
+  birch's linen. The name is upright: the game has no italic font.
+* An unidentified item: `Value: ?` (its value stays hidden) and no description, both would tell what it is.
+* "Worn on" names the part of the body: finger, back, waist. "Teaches: Fire Bolt" is a number line, only for a reader.
+* Broken and unidentified: "Broken, not identified".
+* A foldable item (plan foldable-items) shows its whole picture.
+
 ## Play-test
 
-* `bin/game --play tests/play/item-info-box.txt` (a character with a sword, armour, a ring, a reagent, a quest item, an
-  unidentified item).
-* Right-click hold on each: a wide box over the screen's middle, picture left, gold name on top, Type, the numbers,
-  the description, Value at the bottom.
-* The unidentified one: its red state word; release the button: the box goes.
+`bin/game --play tests/play/item-info-box.txt`
+
+* Right-click hold on Darius's items: a wide box over the screen's middle, picture left, gold name on top, Type, the
+  numbers, the description, Value at the bottom; release the button: the box goes.
+* The first ring: "Not identified" in red, Value ?; the broken sword red with "Broken".
+* The cloak: folded in the grid, whole in its box. The duke's letter: its whole text in a wider box.
+* The prayer book: he cannot read it, the box says why. Eglė (4): the right-click identifies her ring, its box says
+  "Special: Might +3".

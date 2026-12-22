@@ -742,61 +742,96 @@ std::string equipRefusal(
 	return {};
 }
 
-std::string
-itemText(const Tables& tables, const PartyTables& partyTables, const Item& held, const Character* reader, double now) {
+namespace {
+
+// Where a worn item goes, as its info box says it: a part of the body.
+std::string wornText(Slot slot) {
+	switch (slot) {
+	case Slot::Ring:
+		return "finger";
+	case Slot::Cloak:
+		return "back";
+	case Slot::Belt:
+		return "waist";
+	default:
+		return slotText(slot);
+	}
+}
+
+} // namespace
+
+ItemInfoBox itemInfoBox(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const Item& held,
+	const Character* reader,
+	double now
+) {
+	ItemInfoBox box{.name = itemName(tables, held)};
 	const ItemRow* row = tables.item(held.id);
 	if (row == nullptr)
-		return held.id;
+		return box;
 	const ItemRow& item = *row;
-	std::string text = itemName(tables, held);
+	box.type = itemType(item);
 	if (item.damage.count > 0) {
-		text += "\nDamage " + diceText(item.damage);
+		box.lines.push_back("Damage: " + diceText(item.damage));
 		if (item.attack != 0)
-			text += std::format(", attack {:+}", item.attack);
-		if (item.twoHanded)
-			text += ", two-handed";
+			box.lines.push_back(std::format("Attack: {:+}", item.attack));
 	}
 	if (item.armour > 0)
-		text += std::format("\nArmour {}", item.armour);
-	if (const EnchantmentRow* e = activeEnchantment(tables, held))
-		text += "\n" + enchantmentText(*e, held.amount);
+		box.lines.push_back(std::format("Armour: {:+}", item.armour));
 	if (item.kind == ItemKind::Potion && held.identified) // plan alchemy-base
-		text += std::format("\nPower {}", held.power);
+		box.lines.push_back(std::format("Power: {}", held.power));
+	if (const EnchantmentRow* e = activeEnchantment(tables, held))
+		box.lines.push_back("Special: " + enchantmentText(*e, held.amount));
 	if (item.coatDamage > 0 && held.identified) // plan weapon-oils
-		text += "\n" + oilText(item, held.power);
+		box.lines.push_back(oilText(item, held.power));
 	if (held.coat.on())
-		text += "\n" + coatText(held.coat, now);
+		box.lines.push_back(coatText(held.coat, now));
 	if (item.slot)
-		text += "\nWorn on the " + slotText(*item.slot);
+		box.lines.push_back(std::format("Worn on: {}{}", wornText(*item.slot), item.twoHanded ? ", two-handed" : ""));
 	if (item.skill != Skill::None) {
-		text += "\nNeeds the " + partyTables.skill(item.skill).name + " skill";
+		std::string needs = "Needs: " + partyTables.skill(item.skill).name;
 		if (item.rank != Rank::Normal)
-			text += " at " + partyTables.rankName[static_cast<size_t>(item.rank)];
+			needs += " at " + partyTables.rankName[static_cast<size_t>(item.rank)];
+		box.lines.push_back(std::move(needs));
 	}
-	if (held.broken) // plan repair-skill
-		text += std::format(
-			"\nBroken: it does nothing until mended\nRight-click to repair ({} {})",
-			partyTables.skill(Skill::Repair).name,
-			repairDifficulty(tables, held)
+	if (held.broken) { // plan repair-skill
+		box.state = "Broken";
+		box.hints.push_back(
+			std::format(
+				"It does nothing until mended. Right-click to repair ({} {})",
+				partyTables.skill(Skill::Repair).name,
+				repairDifficulty(tables, held)
+			)
 		);
-	if (!held.identified)
-		text += std::format(
-			"\nNot identified: its magic does not work\nRight-click to identify ({} {})",
-			partyTables.skill(Skill::IdentifyItem).name,
-			identifyDifficulty(tables, held)
+	}
+	if (!held.identified) {
+		box.state = held.broken ? "Broken, not identified" : "Not identified";
+		box.hints.push_back(
+			std::format(
+				"Its magic does not work until identified. Right-click to identify ({} {})",
+				partyTables.skill(Skill::IdentifyItem).name,
+				identifyDifficulty(tables, held)
+			)
 		);
-	else if (const int value = itemValue(tables, held); value > 0)
-		text += std::format("\nValue {} gold", value);
+		box.value = "?";
+	} else {
+		box.value = std::to_string(itemValue(tables, held));
+		box.description = item.description;
+	}
 	// Plan letters-runes: only a reader who knows its script and tongue reads it.
 	if (reader != nullptr)
-		if (const ReadCheck check = canRead(*reader, item); check != ReadCheck::Ok)
-			return text + "\n\n" + readRefusal(partyTables, *reader, item, check);
+		if (const ReadCheck check = canRead(*reader, item); check != ReadCheck::Ok) {
+			box.reading.push_back(readRefusal(partyTables, *reader, item, check));
+			return box;
+		}
 	if (const SpellRow* spell = tables.spell(item.teaches))
-		text += "\nTeaches " + spell->name;
-	// Plan invitation-letter: read it, a blank line before each paragraph.
-	for (const auto paragraph : std::views::split(tables.textOf(item.text), '\n'))
-		text += "\n\n" + std::string(std::string_view(paragraph));
-	return text;
+		box.lines.push_back("Teaches: " + spell->name);
+	for (const auto paragraph : std::views::split(tables.textOf(item.text), '\n')) // plan invitation-letter
+		box.reading.emplace_back(std::string_view(paragraph));
+	std::erase(box.reading, std::string{}); // an item without a text
+	return box;
 }
 
 // --- Identifying ---

@@ -117,8 +117,17 @@ void checkFamilies(const std::vector<MonsterRow>& rows, MapErrors& errors) {
 
 // --- Items ---
 
-constexpr TsvColumn COMMON[] =
-	{{"id", true}, {"name", true}, {"picture"}, {"model"}, {"texture"}, {"value"}, {"identify"}};
+constexpr TsvColumn COMMON[] = {
+	{"id", true},
+	{"name", true},
+	{"picture"},
+	{"model"},
+	{"texture"},
+	{"value"},
+	{"identify"},
+	{"type"},
+	{"description"}
+};
 constexpr TsvColumn WEAPON[] = {{"skill", true}, {"rank"}, {"damage", true}, {"attack"}, {"recovery"}, {"doll_offset"}};
 constexpr TsvColumn MELEE[] = {{"two_handed"}};
 constexpr TsvColumn ARMOUR[] = {{"slot", true}, {"covers"}, {"skill"}, {"rank"}, {"armour"}, {"doll_offset"}};
@@ -688,6 +697,8 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 			r.error("texture", "without a model");
 		item.value = r.integer("value", 0, 1000000, 0);
 		item.identify = r.integer("identify", 0, MAX_TREASURE_LEVEL, 0);
+		item.type = r.text("type");
+		item.description = r.text("description");
 		readWorn(r, item);
 		if (kind == ItemKind::Book || kind == ItemKind::Rune) {
 			item.text = kind == ItemKind::Book ? r.id("text") : std::string{};

@@ -282,12 +282,25 @@ void putBack(Party& party, const HeldItem& held);
 	int position,
 	EquipCheck check
 );
-// An item's info box: its name, its numbers, its enchantment, the skill it needs and the rank (plan item-skill-ranks),
-// its value. An unidentified one (plan unidentified-items): "Unknown ring", its plain numbers, that its magic is off
-// and how to identify it, no value. A readable one (plan letters-runes): its text and the spell it teaches only if
-// `reader` can read it (canRead, reading.h), else why not ("Eglė cannot read this: it needs Rune lore"); a rune
-// item's signs are the info box's pictures (the views draw them), shown to anyone. No reader: as one who reads all.
-[[nodiscard]] std::string itemText(
+// An item's info box (plan item-info-box), in the parts its view places (game/item_info_view.h).
+struct ItemInfoBox {
+	std::string name; // the title: itemName ("Unknown ring" until identified)
+	std::string type; // itemType: "Light armour"
+	// A number each: "Damage: 3d3", "Special: Might +3", "Worn on: body", the skill it needs and the rank (plan
+	// item-skill-ranks), a coat (plan weapon-oils), the spell it teaches one who reads it.
+	std::vector<std::string> lines;
+	std::vector<std::string> hints; // how to mend or identify it, and the powers that takes
+	std::string description; // its row's; none until identified: it would tell what it is
+	// A readable item's text (plan letters-runes), a paragraph each, only if `reader` can read it (canRead, reading.h);
+	// else why not ("Eglė cannot read this: it needs Rune lore").
+	std::vector<std::string> reading;
+	std::string value; // gold, "0" for a quest item, "?" until identified
+	std::string state; // in red: "Broken", "Not identified"; empty: neither
+};
+// The box of `item` for `reader` (none: as one who reads all), at game minute `now` (below 0: no time left on a coat).
+// An unidentified one (plan unidentified-items) shows its plain numbers only. A rune item's signs are pictures: the
+// view draws them, for anyone.
+[[nodiscard]] ItemInfoBox itemInfoBox(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	const Item& item,

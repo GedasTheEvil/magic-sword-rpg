@@ -11,14 +11,16 @@
 # line. An oil (plan weapon-oils, src/rules/weapon_oils.h), dropped on a weapon: coat: the damage type of its extra
 # damage; coat_damage: how much a hit; coat_per_power: + 1 to it per this much of the oil's power; it lasts 60 game
 # minutes + 10 a power. Drunk, its effect works as any potion's. Every potion is the bottle (model potion_bottle: the empty bottle filled), its liquid's colour its texture.
-id	name	picture	model	texture	value	identify	effect	amount	per_power	power	says	coat	coat_damage	coat_per_power
-potion_healing	Healing potion		potion_bottle	bottle_healing	25		heal	5	2	10
-potion_mana	Mana potion		potion_bottle	bottle_mana	25		mana	5	2	10
-potion_might	Potion of might		potion_bottle	bottle_might	60	2	might	5
-potion_antidote	Antidote		potion_bottle	bottle_antidote	30	1	cure_poison
-essence_magic	Essence of magic		potion_bottle	bottle_essence_magic	8		mana	3
-essence_health	Essence of health		potion_bottle	bottle_essence_health	8		heal	3
-essence_poison	Essence of poison		potion_bottle	bottle_essence_poison	8		poison				it is poison
-potion_white	White potion		potion_bottle	bottle_white	8		none				it tastes of nothing
-potion_dark	Dark potion		potion_bottle	bottle_dark	8		none				it burns the throat
-poison_oil	Poison oil		potion_bottle	bottle_poison_oil	30		poison			10	it is poison	poison	2	5
+# type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
+# description: the info box's text, one to three sentences in our own world's voice; every item has one.
+id	name	picture	model	texture	value	identify	effect	amount	per_power	power	says	coat	coat_damage	coat_per_power	type	description
+potion_healing	Healing potion		potion_bottle	bottle_healing	25		heal	5	2	10						Rose essence calmed with snowdrop white. It closes wounds and leaves a taste of cranberries. (Drop it on a character's figure to drink it.)
+potion_mana	Mana potion		potion_bottle	bottle_mana	25		mana	5	2	10						Sky-blue essence cleared with snowdrop white. The head grows light, and the forgotten words come back. (Drop it on a character's figure to drink it.)
+potion_might	Potion of might		potion_bottle	bottle_might	60	2	might	5								Thick, brown and warm without a fire. The arms feel strong for a while; the head does not notice the difference. (Drop it on a character's figure to drink it.)
+potion_antidote	Antidote		potion_bottle	bottle_antidote	30	1	cure_poison									Yellow essence turned against itself with snowdrop white. It drives the poison out, not gently. (Drop it on a character's figure to drink it.)
+essence_magic	Essence of magic		potion_bottle	bottle_essence_magic	8		mana	3							Essence	The sky-blue colour of bilberries and linden blossom. A sip gives back a little mana; mixed with the white or the dark it becomes more.
+essence_health	Essence of health		potion_bottle	bottle_essence_health	8		heal	3							Essence	The rose colour of lingonberries and St John's wort. A sip gives back a little health; mixed with the white or the dark it becomes more.
+essence_poison	Essence of poison		potion_bottle	bottle_essence_poison	8		poison				it is poison				Essence	The yellow colour of fly agaric and wormwood. Do not drink it. Mixed with the white it cures, with the dark it goes on a blade.
+potion_white	White potion		potion_bottle	bottle_white	8		none				it tastes of nothing					Snowdrops steeped until the water turns to milk. It does nothing alone, but it makes another colour protect or cure.
+potion_dark	Dark potion		potion_bottle	bottle_dark	8		none				it burns the throat					Nightshade boiled down black. It does nothing good alone, but it makes another colour harm.
+poison_oil	Poison oil		potion_bottle	bottle_poison_oil	30		poison			10	it is poison	poison	2	5	Weapon oil	A yellow oil that clings to iron. (Drop it on a weapon to coat it; do not drink it.)

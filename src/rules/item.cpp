@@ -103,6 +103,47 @@ const ItemRow* workingRow(const Tables& tables, const Item& item) {
 	return item.empty() || item.broken ? nullptr : tables.item(item.id);
 }
 
+std::string itemType(const ItemRow& row) {
+	if (!row.type.empty())
+		return row.type;
+	std::string type = "item";
+	if (row.skill != Skill::None)
+		type = SKILL_NAMES[std::to_underlying(row.skill)];
+	else
+		switch (row.kind) {
+		case ItemKind::Melee:
+		case ItemKind::Ranged:
+			type = "weapon";
+			break;
+		case ItemKind::Armour:
+			type = armourWord(row.slot.value_or(Slot::Body));
+			break;
+		case ItemKind::Jewellery:
+			type = row.slot == Slot::Ring ? "ring" : "amulet";
+			break;
+		case ItemKind::Potion:
+			type = "potion";
+			break;
+		case ItemKind::Reagent:
+			type = "reagent";
+			break;
+		case ItemKind::Quest:
+			type = "quest item";
+			break;
+		case ItemKind::Book:
+			type = row.teaches.empty() ? "book" : "spell book";
+			break;
+		case ItemKind::Rune:
+			type = "rune stone";
+			break;
+		case ItemKind::Misc:
+			break;
+		}
+	std::ranges::replace(type, '_', ' ');
+	type[0] = static_cast<char>(type[0] - 'a' + 'A');
+	return type;
+}
+
 std::string unknownName(const ItemRow& row) {
 	std::string type = "item";
 	switch (row.kind) {

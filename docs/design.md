@@ -137,7 +137,7 @@ potion in a character's grid is brewed by that character (any other drop on an i
 result takes the target's cell, the drop's message names it ("Rūta brews the Healing potion"); an unconscious one
 cannot brew. A brewed potion's power is the brewer's (0 with no Alchemy: a fighter's colours work all the same, their
 effects flat); a bought or found one has its row's fixed power (potions.tsv `power`: the Healing and Mana potions 10,
-so +10 as before). The Mana potion: +5 mana, +1 per 2 power. The item box shows "Power N". The explosion's damage by
+so +10 as before). The Mana potion: +5 mana, +1 per 2 power. The item box shows "Power: N". The explosion's damage by
 the higher input's tier, physical, no resistance: a reagent, the bottle or a colour 2d4; a normal mix (or a potion no
 row makes, as the Potion of might) 4d6; expert 6d8; master 10d10; grandmaster 20d10 (it can kill). The bottle an
 expert keeps goes back where the potion was (else the first free cell; none: lost). The herb woman sells 12 bottles.
@@ -780,8 +780,15 @@ optional rank requirement (user, 2026-12-11; plan item-skill-ranks).
 
 **Readable items** (plan [invitation-letter](plan/solved/invitation-letter.feature.md)): a book or quest item names a
 `text`, `content/texts/<group>/<id>.txt` (plain lines, a blank line between paragraphs, `#` comments); its right-click
-info box shows the text after the name, a blank line before each paragraph, the long lines wrapped. The duke's letter of
+info box shows the text after the description, a gap before each paragraph, the long lines wrapped. The duke's letter of
 invitation (a quest item, 1 x 2 cells, `tools/textures/letters.py`) is in the first character's grid at every new game.
+
+**The item info box** (the user, 2026-12-21; plan [item-info-box](plan/item-info-box.feature.md)), the classic MM
+look ([ui.md](ui.md)): the picture, the name in gold, `Type: Light armour`, a line a number (`Damage: 3d3`, `Armour: +6`,
+`Special: Might +3`), a description, `Value: 40` (0 for a quest item) and a red state: "Broken", "Not identified". Every item row has a `description`,
+one to three sentences in our own world's voice (dry, concrete, Baltic; nothing from MM's texts): a reagent's ends with how
+to use it, a quest item's starts "Quest item:". The Type comes from the skill, the slot or the kind; a `type` column
+overrides it (a key, a letter). An unidentified item shows no description and `Value: ?`: both would tell what it is.
 
 **Pictures and the paper doll**, MM6-8's way: one flat picture per item, the same size in the inventory grid (its grid
 cells from its pixel size) and on the paper doll. A worn item is modelled on the doll's one base body and rendered

@@ -58,6 +58,9 @@ constexpr int REPAIR_VALUE_STEP = 30;
 // enchantment.
 [[nodiscard]] const EnchantmentRow* activeEnchantment(const Tables& tables, const Item& item);
 
+// Its info box's Type (plan item-info-box): its row's `type`, else from its skill ("Sword", "Light armour", "Shield"),
+// its slot ("Helm", "Ring") or its kind ("Potion", "Spell book", "Rune stone", "Quest item").
+[[nodiscard]] std::string itemType(const ItemRow& row);
 // "Unknown" and its type: a weapon's skill ("Unknown sword"), armour's slot ("Unknown helm"), "ring", "amulet",
 // "potion", else "item".
 [[nodiscard]] std::string unknownName(const ItemRow& row);

@@ -10,7 +10,7 @@
 // Reading (plan letters-runes, game-lore.md Tongues and letters, Runes): a book or letter in letters needs the reader
 // to know letters and its tongue; a rune staff, painted cloth or rune stone needs rune lore. Each reader's own
 // knowledge (plan knowledge-per-person): another member who reads does not help. The right-click's info box shows the
-// text only to one who can read it (itemText, character_screen.h); a spell is learned only from a book or stone its
+// text only to one who can read it (itemInfoBox, character_screen.h); a spell is learned only from a book or stone its
 // learner reads (canLearn, magic.h). GL-free; tests/unit/reading_test.cpp.
 
 enum class ReadCheck : std::uint8_t { Ok, NoLetters, NoTongue, NoRuneLore };

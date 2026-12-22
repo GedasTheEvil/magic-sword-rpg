@@ -59,14 +59,8 @@ class CharacterView {
 	// A page's header: the title left, "Skill points: N" right (N green above 0; none for -1).
 	void pageHeader(const ui::Rect& header, const std::string& title, int skillPoints);
 	void pointedInfo(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
-	// An item's info box: its text as `c` reads it, a rune item's signs (plan letters-runes).
-	void itemInfo(
-		const ui::Rect& r,
-		const Tables& tables,
-		const CharacterViewFrame& frame,
-		const Character& c,
-		const Item& item
-	);
+	// An item's info box as `c` reads it, while the right button is held (plan item-info-box).
+	void itemInfo(const CharacterViewFrame& frame, const Character& c, const Item& item);
 };
 
 #endif

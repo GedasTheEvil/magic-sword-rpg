@@ -85,10 +85,12 @@ struct Palette {
 	float hoverAlpha;
 	Color rule; // lines on a field (the inventory grid's, when the skin has no grid.png)
 	Color rim; // an info box's frame
+	Color title; // an item's name in its info box: gold (plan item-info-box)
 	bool ironFrames; // panels framed by an iron strip with rivets (wood-iron), else wood, a red line and red-and-white
 					 // studs
 };
-inline constexpr Palette BIRCH_PALETTE = {INK, INK_DIM, INK_RED, INK_GREEN, LINEN_HOVER, 1.f, LINEN_SHADE, WOOD, false};
+inline constexpr Palette BIRCH_PALETTE =
+	{INK, INK_DIM, INK_RED, INK_GREEN, LINEN_HOVER, 1.f, LINEN_SHADE, WOOD, {0.52f, 0.33f, 0.04f}, false};
 inline constexpr Palette DARK_WOOD_PALETTE = {
 	{0.93f, 0.88f, 0.77f},
 	{0.70f, 0.62f, 0.50f},
@@ -98,6 +100,7 @@ inline constexpr Palette DARK_WOOD_PALETTE = {
 	0.12f,
 	{0.16f, 0.10f, 0.06f},
 	WOOD_LIGHT,
+	{0.95f, 0.84f, 0.45f},
 	true,
 };
 // wood-iron's iron: a frame's strip, its lit inner edge, a rivet's head.
@@ -229,9 +232,9 @@ std::vector<std::string> wrap(const Font& font, const std::string& text, float w
 // ('\n'). The last call of a frame wins. A screen calls it while drawing, for its pointed element; drawInfo then
 // draws it on top of everything while the right button is held (holdInfo), MM6-8's way: hovering shows nothing.
 void info(const Rect& anchor, const std::string& text);
-// A rune item's signs (plan letters-runes): a texture each (plan baltic-folk-signs), drawn in the ink's
-// colour as a row under the info box's first line (wrapped at INFO_SIGNS_A_ROW), a big one (the dominant sign)
-// larger, its neighbours centred on it.
+// A rune item's signs (plan letters-runes) in its info box (plan item-info-box): a texture each (plan
+// baltic-folk-signs), drawn in the ink's colour in rows (INFO_SIGNS_A_ROW), a big one (the dominant sign) larger, its
+// neighbours centred on it.
 struct InfoSign {
 	int texture = 0;
 	bool big = false;
@@ -239,7 +242,10 @@ struct InfoSign {
 struct InfoSigns {
 	std::vector<InfoSign> signs; // none: no signs
 };
-void info(const Rect& anchor, const std::string& text, InfoSigns signs);
+// The rows' height; 0 for no signs.
+[[nodiscard]] float signsHeight(const InfoSigns& signs);
+// The rows from `top` down, each centred across x .. x + w; between shapes.
+void drawSigns(const InfoSigns& signs, float x, float w, float top);
 // The frame's info box, if the right button is held, in the 160 x 100 canvas set up by the caller; then forgets the
 // request. Called once a frame after the screen is drawn; `canvas`: the canvas's area (the HUD's is wider).
 void drawInfo(Font& small, const Rect& canvas = {0, 0, CANVAS_W, CANVAS_H});

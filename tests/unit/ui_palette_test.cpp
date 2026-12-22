@@ -44,6 +44,7 @@ void checkReads(const ui::Palette& p, const std::string& field) {
 	CHECK(contrast(p.inkDim, ground) >= 3.0);
 	CHECK(contrast(p.inkRed, ground) >= 3.0);
 	CHECK(contrast(p.inkGreen, ground) >= 3.0);
+	CHECK(contrast(p.title, ground) >= 3.0); // the item info box's gold name (plan item-info-box)
 }
 
 } // namespace

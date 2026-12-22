@@ -3,7 +3,9 @@
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold. slot: ring (any of the six) or neck; doll_offset: X Y, its picture's top left on the paper
 # doll's picture (written by tools/paper_doll.py; empty: centred on its slot's place).
-id	name	picture	model	texture	value	slot	doll_offset
-ring_band	Copper ring		ring_band	ring_band_copper	30	ring	
-ring_gem	Gem ring		ring_gem		120	ring	
-amulet	Amulet		amulet_health		80	neck	262 131
+# type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
+# description: the info box's text, one to three sentences in our own world's voice; every item has one.
+id	name	picture	model	texture	value	slot	doll_offset	type	description
+ring_band	Copper ring		ring_band	ring_band_copper	30	ring			A band of red copper, worn thin on the palm side. Such rings are given at betrothals and seldom sold.
+ring_gem	Gem ring		ring_gem		120	ring			A clear stone in a claw setting, finer work than any village smith does. Such rings often carry more than their stone.
+amulet	Amulet		amulet_health		80	neck	262 131		A pendant on a cord, worn under the shirt. Some have it from a grandmother, some from a grave, and it is polite not to ask.

@@ -128,6 +128,26 @@ struct MonsterInfoLayout {
 };
 [[nodiscard]] MonsterInfoLayout monsterInfoLayout(int numbers, int resistances);
 
+// The item info box (plan item-info-box, MM8's): over the middle of the screen, above the party bar, while the right
+// button is held on an item. Left the picture, centred in its column; right from the top the name, a rune item's signs,
+// the text's lines, and at the bottom the value. Its width is fixed, its height grows with the text. GL-free.
+constexpr float ITEM_INFO_W = 116.f, ITEM_INFO_WIDE = 156.f; // the wide one: a letter too long for the usual box
+constexpr float ITEM_INFO_ASPECT = 2.4f; // at most this wide for its height
+constexpr float ITEM_INFO_LINE = 4.2f; // a line of the body font (the small one's: INFO_LINE)
+constexpr float ITEM_INFO_GAP = 1.6f; // above a paragraph
+constexpr float ITEM_INFO_CELL = 6.2f; // a picture's grid cell: as large as in the character's grid
+struct ItemInfoLayout {
+	Rect page, field; // the panel, the field in its frame
+	Rect picture; // its cells at ITEM_INFO_CELL, smaller when they do not fit the column
+	Rect title, signs, text, value; // the right column
+	// False: the lines are taller than the space above the party bar; `text` is what they get, set closer.
+	bool fits = true;
+};
+// The right column's width in a box `width` wide.
+[[nodiscard]] float itemInfoTextW(float width);
+// The box for lines `textH` high in all, signs' rows `signsH` high (0: none) and a picture of cellsW x cellsH cells.
+[[nodiscard]] ItemInfoLayout itemInfoLayout(float width, float textH, float signsH, int cellsW, int cellsH);
+
 } // namespace ui
 
 #endif

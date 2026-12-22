@@ -2,6 +2,8 @@
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold. empty_bottle (plan alchemy-base): a reagent dropped in it brews a basic colour (alchemy.tsv).
-id	name	picture	model	texture	value
-whetstone	Whetstone				3
-empty_bottle	Empty bottle		empty_bottle		2
+# type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
+# description: the info box's text, one to three sentences in our own world's voice; every item has one.
+id	name	picture	model	texture	value	type	description
+whetstone	Whetstone				3	Tool	A grey stone, hollowed by many blades. Spit on it, draw the edge along it, and take your time.
+empty_bottle	Empty bottle		empty_bottle		2	Bottle	Green forest glass, a little crooked, with a cork. Drop a herb, a berry or a mushroom on it and it brews into a basic colour.

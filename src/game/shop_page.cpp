@@ -1,5 +1,6 @@
 #include "shop_page.h"
 
+#include "item_info_view.h"
 #include "../render/ui_draw.h"
 #include <algorithm>
 #include <array>
@@ -146,12 +147,13 @@ void ShopPage::draw(
 	std::string heading;
 	std::vector<std::pair<ui::Rect, std::string>> counts; // a ware's "x3"
 	const PriceTerms terms = priceTerms(c, deal.tongue);
+	std::optional<Item> pointed; // its info box, drawn last
 	const auto item = [&](const Item& it, const ItemRow& row, const ui::Rect& r, bool dim, const std::string& about) {
 		const bool hovered = r.contains(x, y);
 		if (hovered) {
 			ui::hoverFill(r);
 			heading = about;
-			ui::info(r, itemText(tables, *deal.partyTables, it, &c), icons_.signs(tables, row)); // plan letters-runes
+			pointed = it;
 		}
 		icons_.draw(row, r, dim ? 0.55f : 1.f, it.broken ? ItemIcons::BROKEN_TINT : ItemIcons::WHOLE);
 		if (hovered && setts)
@@ -247,5 +249,15 @@ void ShopPage::draw(
 			tiles[i],
 			titles[i].c_str(),
 			static_cast<int>(i) == shown ? ui::ORNAMENT_WHITE : ui::palette().ink
+		);
+	ui::beginShapes();
+	if (pointed)
+		drawItemInfo(
+			{look.heading, look.body, look.small},
+			icons_,
+			cells_,
+			tables,
+			*pointed,
+			itemInfoBox(tables, *deal.partyTables, *pointed, &c)
 		);
 }

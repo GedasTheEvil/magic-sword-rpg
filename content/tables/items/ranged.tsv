@@ -4,7 +4,9 @@
 # skill: bow (bows and crossbows) or sling; damage: dice; attack: the to-hit bonus; recovery: seconds before the next
 # shot (plan monster-combat), less the speed bonus; doll_offset: X Y, its picture's top left on the paper doll's picture
 # (written by tools/paper_doll.py; empty: centred on its slot's place).
-id	name	picture	model	texture	value	skill	damage	attack	recovery	doll_offset
-bow	Bow		bow		50	bow	1d6		2	324 95
-composite_bow	Composite bow		composite_bow		150	bow	2d4	2	1.8	324 95
-sling	Sling		sling		10	sling	1d4		1.5	224 301
+# type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
+# description: the info box's text, one to three sentences in our own world's voice; every item has one.
+id	name	picture	model	texture	value	skill	damage	attack	recovery	doll_offset	type	description
+bow	Bow		bow		50	bow	1d6		2	324 95		A yew stave and a flax string. It brought meat to the hearth long before it was turned on men.
+composite_bow	Composite bow		composite_bow		150	bow	2d4	2	1.8	324 95		Horn, wood and sinew glued in layers, the way of the riders from the steppe. Short, strong and never left out in the rain.
+sling	Sling		sling		10	sling	1d4		1.5	224 301		A leather cup on two cords. Shepherd boys drive off wolves with it, and the lake shore gives stones for nothing.

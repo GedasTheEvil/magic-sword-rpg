@@ -1,4 +1,5 @@
 #include "character_view.h"
+#include "item_info_view.h"
 #include "../core/paths.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
@@ -366,18 +367,14 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 	ui::beginShapes();
 }
 
-void CharacterView::itemInfo(
-	const Rect& r,
-	const Tables& tables,
-	const CharacterViewFrame& frame,
-	const Character& c,
-	const Item& item
-) {
-	const ItemRow* row = tables.item(item.id);
-	ui::info(
-		r,
-		itemText(tables, *frame.partyTables, item, &c, frame.now),
-		row != nullptr ? icons_.signs(tables, *row) : ui::InfoSigns{}
+void CharacterView::itemInfo(const CharacterViewFrame& frame, const Character& c, const Item& item) {
+	drawItemInfo(
+		{&heading_, &body_, &small_},
+		icons_,
+		*frame.pictures,
+		*frame.tables,
+		item,
+		itemInfoBox(*frame.tables, *frame.partyTables, item, &c, frame.now)
 	);
 }
 
@@ -418,13 +415,10 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 	}
 	if (const std::optional<std::pair<int, int>> cell = gridCellAt(layout, frame.x, frame.y)) {
 		if (const PlacedItem* p = c.inventory.at(cell->first, cell->second))
-			itemInfo(gridRect(layout, p->x, p->y, p->cells), tables, frame, c, p->item);
+			itemInfo(frame, c, p->item);
 		return;
 	}
 	const int position = dollItemAt(layout, tables, c, *frame.pictures, frame.x, frame.y);
-	if (position < 0)
-		return;
-	for (const DollLayer& l : dollLayers(layout, tables, c, *frame.pictures))
-		if (l.part == DollPart::Item && l.position == position)
-			itemInfo(l.rect, tables, frame, c, c.doll[static_cast<size_t>(position)]);
+	if (position >= 0)
+		itemInfo(frame, c, c.doll[static_cast<size_t>(position)]);
 }

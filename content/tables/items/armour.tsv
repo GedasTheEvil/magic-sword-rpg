@@ -8,12 +8,14 @@
 # on the paper doll's picture (written by tools/paper_doll.py; empty: centred on its slot's place).
 # A foldable item (plan foldable-items; in any of these files) has a second picture, <picture>_folded.png beside the
 # first: the grid's, its cells from that one's size (the cloak 2 x 1); no column says so, the file does.
-id	name	picture	model	texture	value	slot	covers	skill	rank	armour	doll_offset
-leather_armour	Leather armour				40	body		light_armour		6	207 140
-plate_armour	Plate armour				300	body		heavy_armour		16	170 137
-knights_plate	Knight's plate				900	body		heavy_armour	expert	24	170 136
-iron_helm	Iron helm				60	head				3	235 26
-round_shield	Round shield				40	off_hand		shield		4	242 182
-leather_boots	Leather boots				20	feet				2	224 472
-leather_belt	Leather belt				10	belt				1	201 294
-wool_cloak	Wool cloak				30	cloak				1	178 152
+# type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
+# description: the info box's text, one to three sentences in our own world's voice; every item has one.
+id	name	picture	model	texture	value	slot	covers	skill	rank	armour	doll_offset	type	description
+leather_armour	Leather armour				40	body		light_armour		6	207 140		Ox hide boiled hard, cut into plates and laced at the sides. Hunters wear it under a shirt, and few wolves have a second bite.
+plate_armour	Plate armour				300	body		heavy_armour		16	170 137		Steel plates riveted on leather straps, forged in the west. It came to these lands on the backs of the Order's men, and not every one of them took it home.
+knights_plate	Knight's plate				900	body		heavy_armour	expert	24	170 136		A knight's full harness, fitted, polished and paid for with a village's yearly tithe. Its joints ask for a man who has trained in it since boyhood.
+iron_helm	Iron helm				60	head				3	235 26		A plain iron cap hammered from four plates, with a felt lining that smells of the last head in it.
+round_shield	Round shield				40	off_hand		shield		4	242 182		Linden boards under a rawhide face, with an iron boss for the fist. Linden is light, and it holds the blade that bites into it.
+leather_boots	Leather boots				20	feet				2	224 472		Greased with tallow against the bog water. The left one squeaks.
+leather_belt	Leather belt				10	belt				1	201 294		A broad oxhide belt with a brass buckle. A free man without a belt is only half dressed, the old people say.
+wool_cloak	Wool cloak				30	cloak				1	178 152		Thick wool dyed red with madder root and shut with a trimmed collar. A coat by day, a blanket by night and a tent in the rain.

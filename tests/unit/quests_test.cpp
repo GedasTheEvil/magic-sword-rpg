@@ -246,14 +246,16 @@ TEST_CASE("the main line's opening (plan invitation-letter): a new party holds t
 	checkQuests(*pt, *tables, TABLES_DIR, CONTENT_DIR "maps", errors);
 	CHECK(errors.empty()); // no giver is no error
 
-	// Its text: read by a right-click, the info box's lines after the name.
+	// Its text: read by a right-click, the info box's paragraphs.
 	const ItemRow* letter = tables->item("invitation_letter");
 	REQUIRE(letter != nullptr);
 	CHECK(letter->kind == ItemKind::Quest);
 	CHECK(tables->textOf(letter->text).starts_with("To every free man and woman of every land"));
-	const std::string info = itemText(*tables, *pt, Item{"invitation_letter"});
-	CHECK(info.starts_with("Letter of invitation\n\nTo every free man"));
-	CHECK(info.ends_with("river road.\n\nVytenis, by his own seal.")); // a blank line between paragraphs
+	const ItemInfoBox info = itemInfoBox(*tables, *pt, Item{"invitation_letter"});
+	CHECK(info.name == "Letter of invitation");
+	REQUIRE(info.reading.size() > 2);
+	CHECK(info.reading.front().starts_with("To every free man"));
+	CHECK(info.reading.back() == "Vytenis, by his own seal."); // a paragraph each
 	CHECK(tables->textOf("no_such_text").empty());
 }
 

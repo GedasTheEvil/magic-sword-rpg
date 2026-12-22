@@ -247,5 +247,7 @@ TEST_CASE("alchemy: in the grid: a reagent dropped on a bottle brews in its cell
 	REQUIRE(ruta.inventory.at(4, 2) != nullptr);
 	CHECK(ruta.inventory.at(4, 2)->item.id == "empty_bottle");
 	// The info box shows a potion's power.
-	CHECK(itemText(tables, pt, Item{.id = "essence_health", .power = 3}).contains("\nPower 3"));
+	CHECK(
+		itemInfoBox(tables, pt, Item{.id = "essence_health", .power = 3}).lines == std::vector<std::string>{"Power: 3"}
+	);
 }

@@ -294,6 +294,9 @@ struct ItemRow {
 	// The Identify item power it needs (plan unidentified-items): 0 known when found; above 0 found unidentified
 	// (potions). An enchanted item is found unidentified whatever this says (src/rules/item.h).
 	int identify = 0;
+	// The info box's (plan item-info-box): its Type where the derived one is wrong (itemType, rules/item.h; empty:
+	// derived) and its text, one to three sentences (every shipped item has one: tables_test.cpp).
+	std::string type, description;
 	// Worn and wielded items (melee, ranged, armour, jewellery).
 	std::optional<Slot> slot;
 	std::vector<Slot> covers; // every slot it takes, its own first; nothing else goes in them
