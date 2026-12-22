@@ -3,7 +3,7 @@ map pagirys
 size 640x360
 at 380 136
 face 180
-wait 3
+wait 1
 kill
 kill
 kill
@@ -11,7 +11,7 @@ kill
 kill
 kill
 kill
-wait 75
+wait 30
 expect corpses >= 5
 key Space
 wait 1
