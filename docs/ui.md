@@ -118,6 +118,11 @@ state word after it. The width is fixed (`ITEM_INFO_W`, at most 2.4 times the he
 that makes it taller than `ITEM_INFO_TALL` takes `ITEM_INFO_WIDE`. The box has its own fonts (`ItemInfoFonts`), smaller than
 the screens' body and small text, so that it hides little of the inventory. The other info boxes stay `ui::info`'s small labels.
 
+Talk text (the same two; plan house-text-overflow, `ui::talkTextView`): the person's name in the heading font, under it
+the text in the small font, only whole lines inside its field. What does not fit: the wheel over the field scrolls it a
+line, clamped at both ends; a `^` / `v` mark at the field's right edge when there is more. Another text starts at the
+top. The name does not scroll.
+
 Talk tiles (the building screen, the walker's talk box; plan
 [talk-tiles-fit](plan/solved/talk-tiles-fit.feature.md), `ui::talkPages` in `src/core/dialog_layout.h`): four
 slots to a row, a title (and its icon's well) wider than a slot takes two; at most two rows, the text field above

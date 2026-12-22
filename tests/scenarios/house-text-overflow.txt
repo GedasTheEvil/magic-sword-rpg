@@ -1,0 +1,52 @@
+# Plan house-text-overflow: a long talk text stays in its field in Brother Anselm's house (a party that knows none of
+# the four tongues he teaches: a greeting and four offers); the wheel over the text scrolls it by a line, clamped at
+# both ends, over the tiles it turns their pages; a topic starts at the top.
+map pagirys
+at 284 112
+face 90
+forget baltic
+forget germanic
+forget letters
+forget latin
+time 11:00
+wait 5
+walk forward 5
+use
+wait 2
+expect screen == building
+expect npc == anselm
+expect talk_scroll == 0
+shot top
+# Over the text: up at the top stays, down scrolls to the end and stays there.
+wheel 66 36 1
+wait 1
+expect talk_scroll == 0
+wheel 66 36 -1
+wait 1
+expect talk_scroll == 1
+wheel 66 36 -1
+wheel 66 36 -1
+wheel 66 36 -1
+wheel 66 36 -1
+wheel 66 36 -1
+wait 1
+expect talk_scroll == 1
+expect talk_page == 1
+shot end
+# Over the tiles: their page turns, the text stays.
+wheel 66 64 -1
+wait 1
+expect talk_page == 2
+expect talk_scroll == 1
+wheel 66 64 -1
+wait 1
+expect talk_page == 1
+# A topic's text starts at the top.
+click 41.5 59.4
+wait 2
+expect topic != none
+expect talk_scroll == 0
+shot topic
+wheel 66 36 -1
+wait 1
+shot topic-end

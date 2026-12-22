@@ -196,6 +196,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.talkPage);
 	case Field::TalkPages:
 		return static_cast<float>(v.talkPages);
+	case Field::TalkScroll:
+		return static_cast<float>(v.talkScroll);
 	case Field::ViewportW:
 	case Field::ViewportH:
 	case Field::Screen:

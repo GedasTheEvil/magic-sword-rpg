@@ -74,6 +74,7 @@ struct View {
 	int turn = 0; // the turn mode's phase (plan turn-mode): 0 off, 1 party attack, 2 party walk, 3 and 4 the monsters'
 	std::string npc = "none", topic = "none"; // who is talked to and the topic shown (plan village-npcs)
 	int talkPage = 0, talkPages = 0; // the talk's tile page, 1 to talkPages; 0 none (plan talk-tiles-fit)
+	int talkScroll = 0; // the talk text's lines scrolled by (plan house-text-overflow)
 };
 
 // Before the frame's events: the clock a tick on, then the due commands (a key or a click is pushed as an event).

@@ -91,6 +91,7 @@ void LinkScreens::openBuilding(const std::string& id) {
 		std::erase_if(people_, [this](const NpcRow* who) { return !admitted(talkOf(*who), *party_); });
 	picked_ = -1;
 	page_ = 0;
+	scroll_ = 0;
 	shown_.reset();
 	shop_.setShop(nullptr);
 	if (people_.size() == 1) // one inside: they greet the party at once (MM's)
@@ -123,6 +124,7 @@ void LinkScreens::askTravel(const Trip& trip, const std::string& place) {
 void LinkScreens::pick(int person) {
 	picked_ = person;
 	page_ = 0; // another person: their first page (plan talk-tiles-fit)
+	scroll_ = 0; // and their greeting's top
 	shown_.reset();
 	// A shop on the building screen only: its page takes the full screen (plan village-shops).
 	shop_.setShop(
@@ -203,6 +205,8 @@ int LinkScreens::talkPage() const { return open() && kind_ != Kind::Travel && !s
 
 int LinkScreens::talkPages() const { return talkPage() > 0 ? pages_ : 0; }
 
+int LinkScreens::talkScroll() const { return talkPage() > 0 ? scroll_ : 0; }
+
 void LinkScreens::loadFonts() { ui::ensureScreenFonts(titleFont_, heading_, body_, small_, 8.f, fontGeneration_); }
 
 ui::TalkLayout LinkScreens::talkLayout() {
@@ -276,6 +280,7 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 	case TalkAct::Then::Show:
 		shown_ = picked;
 		said_ = done.said;
+		scroll_ = 0;
 		break;
 	case TalkAct::Then::Trade:
 		shop_.openFirst();
@@ -332,9 +337,12 @@ std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContex
 	if (event.type == SDL_EVENT_MOUSE_WHEEL && kind_ != Kind::Travel && !shop_.isOpen()) {
 		const ui::TalkLayout l = talkLayout();
 		const ui::Point p = c.screenPoint(event.wheel.mouse_x, event.wheel.mouse_y);
-		if (l.tilePages > 1 && event.wheel.y != 0.f &&
-			l.tiles.contains(p.x, p.y)) // down: the next page (plan talk-tiles-fit)
+		if (event.wheel.y == 0.f)
+			return std::nullopt;
+		if (l.tilePages > 1 && l.tiles.contains(p.x, p.y)) // down: the next page (plan talk-tiles-fit)
 			page_ = (l.tilePage + (event.wheel.y < 0.f ? 1 : l.tilePages - 1)) % l.tilePages;
+		else if (l.text.contains(p.x, p.y))
+			scrollText(l, event.wheel.y);
 		return std::nullopt;
 	}
 	if (event.type != SDL_EVENT_MOUSE_BUTTON_DOWN || event.button.button != SDL_BUTTON_LEFT)
@@ -385,23 +393,54 @@ int LinkScreens::portrait(const std::string& id) {
 	return t.ID();
 }
 
-namespace {
-
-// The text's lines from the field's top: a paragraph a '\n', a blank line between them.
-void textLines(Font& font, const Rect& field, const std::string& text, float& y) {
+LinkScreens::TextLines LinkScreens::textLines(const Rect& field) const {
+	const std::string& text = person() == nullptr ? text_ : shown_ ? said_ : greeting_;
+	const float width = field.w - 2 * ui::TALK_TEXT_PAD - ui::TALK_TEXT_MARK_W;
+	TextLines out;
+	bool paragraph = false;
 	size_t at = 0;
-	while (at <= text.size()) {
+	while (at <= text.size()) { // a paragraph a '\n'
 		const size_t end = std::min(text.find('\n', at), text.size());
-		for (const std::string& line : ui::wrap(font, text.substr(at, end - at), field.w - 6.f)) {
-			ui::text(font, field.x + 3.f, y, line.c_str(), ui::palette().ink);
-			y -= 4.6f;
+		for (std::string& line : ui::wrap(small_, text.substr(at, end - at), width)) {
+			out.lines.push_back(std::move(line));
+			out.paragraph.push_back(paragraph);
+			paragraph = false;
 		}
-		y -= 2.f;
+		paragraph = true;
 		at = end + 1;
 	}
+	return out;
 }
 
-} // namespace
+ui::TalkTextView LinkScreens::textView(const Rect& field, const TextLines& text) const {
+	return ui::talkTextView(field, person() != nullptr, text.paragraph, scroll_);
+}
+
+// A line a turn of the wheel, down below 0, clamped at both ends.
+void LinkScreens::scrollText(const ui::TalkLayout& l, float wheel) {
+	const ui::TalkTextView view = textView(l.text, textLines(l.text));
+	scroll_ = std::clamp(view.first + (wheel < 0.f ? 1 : -1), 0, view.lastFirst);
+}
+
+void LinkScreens::drawText(const Rect& field) {
+	const ui::Color ink = ui::palette().ink, dim = ui::palette().inkDim;
+	const float x = field.x + ui::TALK_TEXT_PAD;
+	if (const NpcRow* p = person()) { // the name does not scroll
+		const std::string heading = p->name + ", " + p->role;
+		ui::text(heading_, x, field.y + field.h - ui::TALK_HEADING_Y, heading.c_str(), dim);
+	}
+	const TextLines text = textLines(field);
+	const ui::TalkTextView view = textView(field, text);
+	scroll_ = view.first; // the field grew or the text shrank: not past its end
+	for (size_t i = 0; i < view.ys.size(); i++)
+		ui::text(small_, x, view.ys[i], text.lines[static_cast<size_t>(view.first) + i].c_str(), ink);
+	// More lines above or below: a mark at the field's right edge (as the Awards page's).
+	const float markX = field.x + field.w - ui::TALK_TEXT_PAD;
+	if (view.above)
+		ui::text(small_, markX, view.ys.front(), "^", dim);
+	if (view.below)
+		ui::text(small_, markX, view.ys.back(), "v", dim);
+}
 
 void LinkScreens::drawPrompt(const ui::DialogLayout& l, int hovered) {
 	ui::fillRect({l.page.x + 1.f, l.page.y - 1.2f, l.page.w, l.page.h}, ui::BLACK, ui::BLACK, 0.4f);
@@ -509,14 +548,7 @@ void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hov
 	ui::textCenteredIn(titleFont_, label, title_.c_str(), ui::palette().ink);
 	for (size_t i = 0; i < l.people.size(); i++)
 		ui::textCenteredIn(small_, l.people[i].label, people_[i]->name.c_str(), ui::palette().ink);
-	float y = l.text.y + l.text.h - 6.f;
-	if (const NpcRow* p = person()) {
-		const std::string heading = p->name + ", " + p->role;
-		ui::text(heading_, l.text.x + 3.f, y, heading.c_str(), ui::palette().inkDim);
-		y -= 6.5f;
-		textLines(body_, l.text, shown_ ? said_ : greeting_, y);
-	} else
-		textLines(body_, l.text, text_, y);
+	drawText(l.text);
 	for (size_t i = 0; i < tiles.size(); i++)
 		drawTileTitle(tiles[i], tileTitle(l, i), tileOption(l, i), shown >= 0 && l.taken[i] == shown);
 }

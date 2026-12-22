@@ -121,6 +121,7 @@ constexpr std::array FIELDS = {
 		"the talk's tile page, 1 to talk_pages (0: none; plan talk-tiles-fit)"
 	},
 	FieldDef{Field::TalkPages, "talk_pages", false, false, "the talk's tile pages (0: none)"},
+	FieldDef{Field::TalkScroll, "talk_scroll", false, false, "the talk text's lines scrolled by (0: its top)"},
 	FieldDef{Field::Clock, "clock", false, false, "the clock's minutes since midnight, 0 to 1440 (plan time-of-day)"},
 	FieldDef{Field::Day, "day", false, false, "the clock's day, 1 a new game's first (plan calendar)"},
 	FieldDef{Field::Food, "food", false, false, "the party's food (plan calendar)"},

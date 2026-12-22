@@ -269,6 +269,39 @@ TalkLayout talkBoxLayout(const std::vector<TalkTitle>& titles, int page) {
 	return l;
 }
 
+namespace {
+// The ys of the lines from `first` that fit, the first at `top`, none below `bottom`.
+std::vector<float> talkTextYs(const std::vector<bool>& paragraph, size_t first, float top, float bottom) {
+	std::vector<float> ys;
+	float y = top;
+	for (size_t i = first; i < paragraph.size(); i++) {
+		if (i > first && paragraph[i])
+			y -= TALK_TEXT_GAP;
+		if (y < bottom)
+			break;
+		ys.push_back(y);
+		y -= TALK_TEXT_LINE;
+	}
+	return ys;
+}
+} // namespace
+
+TalkTextView talkTextView(const Rect& field, bool heading, const std::vector<bool>& paragraph, int scroll) {
+	TalkTextView v;
+	const float top = field.y + field.h - (heading ? TALK_HEADED_Y : TALK_HEADING_Y);
+	const float bottom = field.y + TALK_TEXT_BOTTOM;
+	const size_t lines = paragraph.size();
+	size_t last = 0;
+	while (last + 1 < lines && last + talkTextYs(paragraph, last, top, bottom).size() < lines)
+		last++;
+	v.lastFirst = static_cast<int>(last);
+	v.first = std::clamp(scroll, 0, v.lastFirst);
+	v.ys = talkTextYs(paragraph, static_cast<size_t>(v.first), top, bottom);
+	v.above = v.first > 0;
+	v.below = static_cast<size_t>(v.first) + v.ys.size() < lines;
+	return v;
+}
+
 MonsterInfoLayout monsterInfoLayout(int numbers, int resistances) {
 	constexpr float PICTURE = 36.f, NUMBERS_W = 34.f, RESISTANCES_W = 30.f, HEALTH_H = 2.2f;
 	constexpr float PAD = 1.5f; // a field's edge to its text

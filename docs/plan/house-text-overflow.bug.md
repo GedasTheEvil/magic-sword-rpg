@@ -1,6 +1,6 @@
 # A long talk text runs out of its box over the tiles in houses
 
-Status: draft 2026-12-22, size S, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 The user, 2026-12-22: text overlaps in houses, Anselm's for example; "the text should scroll, and perhaps the font can
 be smaller". Their screenshot (local, not tracked): `docs/plan/screenshots/anselm-text-overlap.png`.

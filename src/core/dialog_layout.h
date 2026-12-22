@@ -83,6 +83,27 @@ struct TalkSlot {
 [[nodiscard]] int talkPersonAt(const TalkLayout& layout, float x, float y);
 [[nodiscard]] int talkOptionAt(const TalkLayout& layout, float x, float y);
 
+// The talk's text (plan house-text-overflow): the small font's lines under the person's name, only whole ones inside
+// the text's field; what does not fit is reached by scrolling a line at a time (the wheel over the field). A line's y
+// is its glyphs' bottom. GL-free.
+constexpr float TALK_TEXT_LINE = 3.6f; // a line of the small font
+constexpr float TALK_TEXT_GAP = 1.6f; // more above a paragraph
+constexpr float TALK_TEXT_PAD = 3.f; // the field's sides to its text
+constexpr float TALK_TEXT_MARK_W = 2.f; // more at the right, for the ^ and v marks
+constexpr float TALK_HEADING_Y = 6.f; // the field's top down to the name's y
+constexpr float TALK_HEADED_Y = 11.5f; // and to the first line's under it
+constexpr float TALK_TEXT_BOTTOM = 1.f; // the lowest line's y above the field's bottom
+struct TalkTextView {
+	int first = 0; // the first line shown: the scroll, clamped
+	int lastFirst = 0; // the scroll's end: from there the last line shows
+	std::vector<float> ys; // a y per line shown, from `first` down
+	bool above = false, below = false; // lines not shown
+};
+// The lines that show of a text in `field`, scrolled by `scroll` lines; `paragraph` says per line whether it starts a
+// new one (a gap above it, none above the top line shown). `heading`: the name stands above the text.
+[[nodiscard]] TalkTextView
+talkTextView(const Rect& field, bool heading, const std::vector<bool>& paragraph, int scroll);
+
 // A shop's page (plan village-shops, MM's): the building screen's title and band; left the keeper's card (smaller to
 // make room) with the option tiles two to a row under it (Buy, Sell, Identify, Back); right the field across the rest,
 // from the band down to the bottom, for a grid. GL-free.

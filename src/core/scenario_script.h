@@ -108,6 +108,7 @@ enum class Field : std::uint8_t {
 	Topic,
 	TalkPage,
 	TalkPages,
+	TalkScroll,
 	Clock,
 	Day,
 	Food,

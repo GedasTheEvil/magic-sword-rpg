@@ -1,0 +1,9 @@
+# Plan house-text-overflow: a party that knows none of the tongues Brother Anselm teaches, by his door. Space to
+# enter, the wheel over the text.
+map pagirys
+at 284 112
+face 90
+forget baltic
+forget germanic
+forget letters
+forget latin

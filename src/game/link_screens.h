@@ -75,6 +75,8 @@ class LinkScreens : public Screen {
 	// The talk's tile page shown, 1 to talkPages() (plan talk-tiles-fit); 0 when closed or on a shop's page.
 	[[nodiscard]] int talkPage() const;
 	[[nodiscard]] int talkPages() const;
+	// The lines the talk's text is scrolled by (plan house-text-overflow), 0 at its top and on the other screens.
+	[[nodiscard]] int talkScroll() const;
 
 	// As a Screen (src/game/screen.h): it takes every event, a trip chosen goes to the context.
 	[[nodiscard]] bool isOpen() const override { return open(); }
@@ -82,8 +84,8 @@ class LinkScreens : public Screen {
 	[[nodiscard]] const char* name() const override { return shown(); }
 	// An event while open: Escape (and N) close it (a shop's page: back to the talk); on the prompt Enter, F, Space and
 	// Y take Yes; a click a person, a topic, an option, a ware or an item of the pack; the wheel over the tiles turns
-	// their page; the right button holds the info of what is under the pointer. A trip when the prompt's Yes or a coach
-	// is taken goes to the context.
+	// their page, over the text scrolls it; the right button holds the info of what is under the pointer. A trip when
+	// the prompt's Yes or a coach is taken goes to the context.
 	bool handle(const SDL_Event& event, ScreenContext& c) override;
 	// Over the frame; the pointer (for the hover) from the context.
 	void draw(const ScreenContext& c) override;
@@ -110,6 +112,7 @@ class LinkScreens : public Screen {
 	std::string said_;
 	std::vector<std::string> options_; // the tiles' titles: the talk's, the shop page's or the prompt's
 	int page_ = 0, pages_ = 1; // the talk's tile page and how many (plan talk-tiles-fit), as last laid out
+	int scroll_ = 0; // the text's lines scrolled by (plan house-text-overflow); another text starts at the top
 	Trip trip_;
 	Rng* rng_ = nullptr; // a pool line's pick (GameState::talkRng)
 	Font titleFont_, heading_, body_, small_;
@@ -124,6 +127,16 @@ class LinkScreens : public Screen {
 	void pick(int person);
 	void setOptions();
 	void addCoaches(); // the building's coach tiles, before Leave
+	// The text of the field (the greeting, a topic's answer, an empty building's) in wrapped lines, and per line
+	// whether it starts a paragraph (plan house-text-overflow).
+	struct TextLines {
+		std::vector<std::string> lines;
+		std::vector<bool> paragraph;
+	};
+	[[nodiscard]] TextLines textLines(const ui::Rect& field) const;
+	[[nodiscard]] ui::TalkTextView textView(const ui::Rect& field, const TextLines& text) const;
+	void scrollText(const ui::TalkLayout& l, float wheel);
+	void drawText(const ui::Rect& field);
 	std::optional<Trip> chooseTalk(int option);
 	std::optional<Trip> take(const SDL_Event& event, const ScreenContext& c);
 	[[nodiscard]] int member() const;

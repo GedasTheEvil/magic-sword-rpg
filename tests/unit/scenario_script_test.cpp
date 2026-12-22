@@ -166,6 +166,11 @@ TEST_CASE("Scenario script: wheel X Y N and the talk page fields (plan talk-tile
 	CHECK(bad("wait 1\nwheel 60 20 0\n").starts_with("line 2: wheel X Y N"));
 }
 
+TEST_CASE("Scenario script: the talk_scroll field (plan house-text-overflow)") {
+	const script::Script s = good("wait 1\nexpect talk_scroll == 1\n");
+	CHECK(s.commands[1].field == Field::TalkScroll);
+}
+
 TEST_CASE("Scenario script: a script of setup only is all setup") {
 	const script::Script s = good("map test-north\nface 0\n");
 	CHECK(s.setupEnd == 2);

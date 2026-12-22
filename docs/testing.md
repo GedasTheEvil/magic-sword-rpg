@@ -100,6 +100,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `coach-walk` | on foot to Kernavė short of food: 5 days, the food gone, the party weak (plan coach) |
 | `free-look-screen-turn` | free look: the mouse leaves the view alone under the inventory and the spellbook; Tab with the book open keeps the pointer (plan free-look-screen-turn) |
 | `free-look-load-pointer` | a save made in free look loaded from the fixed camera captures the mouse, and the other way lets it go (plan free-look-load-pointer) |
+| `house-text-overflow` | Anselm's long greeting stays in its field; the wheel over it scrolls, clamped, over the tiles pages them, a topic starts at the top (plan house-text-overflow) |
 
 ### Play scripts
 
@@ -208,6 +209,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting; a shop's page (plan village-shops): `buy`, `sell` or `identify` |
 | `talk_page` | the talk's tile page shown, 1 to `talk_pages` (plan talk-tiles-fit); 0 with no talk open or on a shop's page |
 | `talk_pages` | the talk's tile pages: 1 when the tiles fit two rows; 0 with no talk open |
+| `talk_scroll` | the lines the talk's text is scrolled by (plan house-text-overflow): 0 at its top, and with no talk open or on a shop's page |
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
 | `day` | the clock's day, 1 a new game's first (plan calendar: a rest over midnight moves it on) |
 | `food` | the party's food (plan calendar) |

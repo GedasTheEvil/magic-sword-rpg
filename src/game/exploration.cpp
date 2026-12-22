@@ -184,6 +184,7 @@ Scenario::View Exploration::scenarioView() const {
 	}
 	view.talkPage = p_.links.talkPage();
 	view.talkPages = p_.links.talkPages();
+	view.talkScroll = p_.links.talkScroll();
 	return view;
 }
 
