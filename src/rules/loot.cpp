@@ -46,6 +46,8 @@ std::string rollLoot(const Tables& tables, const MonsterRow& monster, Rng& rng) 
 	if (enchantments.empty() || !rng.percent(chance))
 		return item.id;
 	return itemKey(enchanted(
-		knownItem(item), *enchantments[static_cast<size_t>(rng.below(static_cast<int>(enchantments.size())))], rng
+		knownItem(item),
+		*enchantments[static_cast<size_t>(rng.below(static_cast<int>(enchantments.size())))],
+		rng
 	));
 }

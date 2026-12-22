@@ -201,7 +201,8 @@ class FightState {
 	// An item's grid cells (its picture's size: itemCellsOf).
 	using CellsOf = std::function<ItemCells(const ItemRow&)>;
 	// Takes the corpse's gold into the purse and its item (plan monster-loot) into the grid of member `selected` or the
-	// next with room, and removes it, within LOOT_REACH; farther the message line says so. No room: the item stays on it.
+	// next with room, and removes it, within LOOT_REACH; farther the message line says so. No room: the item stays on
+	// it.
 	void loot(const FightParty& p, int i, int selected, const CellsOf& cells);
 	// Kills the living monster nearest the party (the debug key, the scenario's `kill`): its experience shared.
 	void killNearest(const FightParty& p);

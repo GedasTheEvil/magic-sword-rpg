@@ -94,8 +94,8 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"nerve"},		   {"sight"},		{"reach"},		  {"gold"},
 	{"flies"},		   {"wander"},		{"undead"},		  {"shy"},
 	{"break"},		   {"rise"},		{"hover"},		  {"opacity"},
-	{"inflicts"},	   {"shot"},		{"shot_range"},
-	{"inflicts"},	   {"treasure"},
+	{"inflicts"},	   {"shot"},		{"shot_range"},	  {"inflicts"},
+	{"treasure"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.

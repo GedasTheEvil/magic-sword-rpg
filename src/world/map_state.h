@@ -20,8 +20,8 @@
 struct DeadMonster {
 	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
 	bool looted = false;
-	// plan monster-loot: the item on it, rolled at the kill, as parseItem reads it (rules/item.h); empty: none. `emptied`:
-	// its gold is taken, the item left for want of room.
+	// plan monster-loot: the item on it, rolled at the kill, as parseItem reads it (rules/item.h); empty: none.
+	// `emptied`: its gold is taken, the item left for want of room.
 	std::string item;
 	bool emptied = false;
 };

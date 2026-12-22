@@ -762,8 +762,8 @@ void FightState::loot(const FightParty& p, int i, int selected, const CellsOf& c
 	}
 	bool left = false;
 	std::string error;
-	if (const std::optional<Item> item =
-			carried.item.empty() ? std::nullopt : parseItem(*p.tables, carried.item, error)) {
+	if (const std::optional<Item> item = carried.item.empty() ? std::nullopt
+															  : parseItem(*p.tables, carried.item, error)) {
 		const int who = putInGrids(party, selected, *item, cells(*p.tables->item(item->id)));
 		const std::string name = itemName(*p.tables, *item);
 		left = who < 0;

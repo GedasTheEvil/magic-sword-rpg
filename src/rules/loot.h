@@ -12,12 +12,13 @@
 // level, percent. Jewellery always does (a plain ring is worth nothing to its wearer).
 constexpr int ENCHANTED_BASE = 10, ENCHANTED_LEVEL = 10;
 
-// The item's treasure level: its row's `treasure` when given (0: never found), else by its value in gold (TREASURE_VALUE,
-// loot.cpp). Only weapons, armour, jewellery, potions and scrolls are found.
+// The item's treasure level: its row's `treasure` when given (0: never found), else by its value in gold
+// (TREASURE_VALUE, loot.cpp). Only weapons, armour, jewellery, potions and scrolls are found.
 [[nodiscard]] int treasureLevel(const ItemRow& item);
 
-// What the monster carries, written as parseItem reads it (`ring_gem+of_might=3`); empty: nothing. Its chance first, then
-// a kind, an item of that kind at the monster's treasure level or the one below, then an enchantment of that level.
+// What the monster carries, written as parseItem reads it (`ring_gem+of_might=3`); empty: nothing. Its chance first,
+// then a kind, an item of that kind at the monster's treasure level or the one below, then an enchantment of that
+// level.
 [[nodiscard]] std::string rollLoot(const Tables& tables, const MonsterRow& monster, Rng& rng);
 
 #endif
