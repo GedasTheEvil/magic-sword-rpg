@@ -62,6 +62,8 @@ class Fight {
 	) const;
 	// Draws the monsters and the arrows (between the opaque world and its water).
 	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ);
+	// The see-through ones (monsters.tsv `opacity`, plan bog-dead), blended: after the opaque scene and the water.
+	void drawGhosts(float eyeX, float eyeZ) const;
 	// The world stopped (plan turn-mode: a character's turn): the monsters' clips hold their frame.
 	void freeze(bool frozen) { frozen_ = frozen; }
 	// The spells' missiles as glowing balls in their school's colour (plan magic-normal-spells): after the opaque

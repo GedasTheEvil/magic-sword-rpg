@@ -1,6 +1,6 @@
 # The bog's dead: the first undead, in Raganu raistas
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
@@ -25,4 +25,9 @@ is plan [bog-cave](bog-cave.feature.draft.opus.md): the Fighter's promotion ques
 
 ## Play-test
 
-* Pagirys, a play script at the bog: the dead rise and come slowly; Turn Undead works on them.
+* `bin/game --play tests/play/bog-dead.txt` (day), `tests/play/bog-dead.night.txt` (night): at the north edge of the
+  deepest pool. The ghost floats see-through over it, a pale light at night; nothing else to see yet.
+* Wade in: about 9 m from them the drowned and the bog walkers get up out of the water (an arm, sitting up, standing)
+  and come, slowly.
+* Key 3, then Z (Turn Undead): those standing flee. Key 4, then Z (Fire Bolt): "weak to fire".
+* Run off: they go back and lie down. In the elder's house the topic Raganų raistas warns of them.

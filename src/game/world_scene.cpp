@@ -298,6 +298,7 @@ void DrawScene(
 		const FrameTimer::Scope timed(Perf::Pass::Water);
 		outdoors->view->drawWater();
 	}
+	fight.drawGhosts(cam.body.x, cam.body.z); // plan bog-dead
 	const FrameTimer::Scope timed(Perf::Pass::Effects);
 	for (const Flame& f : flames) // after everything opaque: the sprites do not write depth
 		Fire::draw(fireOf(f.kind), f.x, f.y, f.z, f.seed);

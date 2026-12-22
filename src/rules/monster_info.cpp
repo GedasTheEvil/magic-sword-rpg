@@ -35,7 +35,9 @@ const std::vector<DamageType>& resistanceOrder() {
 std::string resistanceText(int percent) {
 	if (percent >= IMMUNE)
 		return "Immune";
-	if (percent <= 0)
+	if (percent < 0)
+		return std::format("Weak, +{} %", -percent);
+	if (percent == 0)
 		return "0";
 	return std::format("{} %", percent);
 }

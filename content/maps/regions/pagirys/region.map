@@ -1542,6 +1542,12 @@ decor fence 170 255 yaw 90
 decor fence 170 257 yaw 90
 monster cow 181 251 count 3 radius 3 wander 3.5
 monster goat 176 250 count 2 radius 2 wander 3.5
+# The bog's dead (plan bog-dead), day and night, in the deepest pool of Raganų raistas: the drowned and two bog walkers
+# lie under the water until the party comes near, the ghost floats over it.
+monster drowned 380 138 count 4 radius 6
+monster drowned_walker 386 134
+monster drowned_walker 374 141
+monster drowned_ghost 381 141
 
 # Forage (plan foraging; reagents.tsv's plants): chanterelles under the pines east of the river and in the north, fly
 # agarics among them; bilberries and lingonberries at the bog's edge; St John's wort and wormwood on the grass by the

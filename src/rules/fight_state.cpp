@@ -336,6 +336,8 @@ void FightState::strike(
 			if (immune(row, t))
 				return std::format("0 {} (immune)", name);
 			const int got = resistedDamage(row, t, amount);
+			if (cut < 0)
+				return std::format("{} {} (weak to it)", got, name);
 			return cut > 0 ? std::format("{} {} ({} % resisted)", got, name, cut) : std::format("{} {}", got, name);
 		};
 		std::string parts = part(type, damage);
@@ -348,6 +350,15 @@ void FightState::strike(
 		say(std::format("{} is immune to {} damage", row.name, DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]));
 	else if (percent > 0)
 		say(std::format("{} {} {} for {} ({} % resisted)", who, verb, row.name, taken, percent));
+	else if (percent < 0)
+		say(std::format(
+			"{} {} {} for {} (weak to {})",
+			who,
+			verb,
+			row.name,
+			taken,
+			DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]
+		));
 	else
 		say(std::format("{} {} {} for {}", who, verb, row.name, taken));
 	if (monsters_.hit(world_, target, taken))
@@ -576,9 +587,10 @@ int FightState::pick(const ViewRay& ray) const {
 		const Monster& m = monsters_.all[i];
 		if (gone_[i] || (!m.alive() && !m.corpse()))
 			continue;
-		// A sphere round its body: lower and flatter for a corpse.
-		const float r = std::max(m.radius, m.row->size * (m.alive() ? 0.45f : 0.35f));
-		const float cx = m.x - ray.x, cy = m.y + (m.alive() ? m.row->size * 0.4f : 0.2f) - ray.y, cz = m.z - ray.z;
+		// A sphere round its body: lower and flatter for a corpse or one that lies (plan bog-dead).
+		const bool up = m.alive() && m.state != MonsterState::Lie;
+		const float r = std::max(m.radius, m.row->size * (up ? 0.45f : 0.35f));
+		const float cx = m.x - ray.x, cy = m.y + (up ? m.row->size * 0.4f : 0.2f) - ray.y, cz = m.z - ray.z;
 		const float t = cx * ray.dx + cy * ray.dy + cz * ray.dz;
 		if (t <= 0.f || t >= bestT)
 			continue;
@@ -652,7 +664,7 @@ void FightState::killNearest(const FightParty& p) {
 void FightState::addObstacles(std::vector<Obstacle>& out) const {
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
 		const Monster& m = monsters_.all[i];
-		if (!m.alive() || shown_[i].info == nullptr)
+		if (!m.alive() || m.state == MonsterState::Lie || shown_[i].info == nullptr)
 			continue;
 		const ModelInfo& info = *shown_[i].info;
 		const float yaw = m.yawDeg + m.row->facingDeg;
@@ -688,6 +700,6 @@ bool FightState::enemyNear(float x, float z, float distance) const {
 
 int FightState::hostile() const {
 	return static_cast<int>(std::ranges::count_if(monsters_.all, [](const Monster& m) {
-		return m.state == MonsterState::Chase || m.state == MonsterState::Attack;
+		return m.state == MonsterState::Rise || m.state == MonsterState::Chase || m.state == MonsterState::Attack;
 	}));
 }

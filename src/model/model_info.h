@@ -178,6 +178,16 @@ inline const ClipFiles FLOATING_CLIPS = {
 	{ModelState::Idle, "_idle", true, true},
 	{ModelState::Rise, "_rise", true, false}
 };
+// Rising (the bog's dead, plan bog-dead; tools/blender/models/bog_dead.py): the skinned <name>.glb; it lies in the mud
+// or under water at the first frame of "rise" until the party comes near, then stands up by it (once, its frame set by
+// Monster::risen).
+inline const ClipFiles RISING_CLIPS = {
+	{ModelState::Move, "", true, true},
+	{ModelState::Attack, "_att", true, true},
+	{ModelState::Die, "_die", true, false},
+	{ModelState::Idle, "_idle", true, true},
+	{ModelState::Rise, "_rise", true, false}
+};
 // Villagers walking a region (plan village-walkers; tools/blender/models/villager.py): the skinned <name>.glb (plan
 // skeletal-models), its clip "base" the walk, the reference, "idle", standing, and the fight's "att" and "die" (a
 // villager attacked turns monster; die once).

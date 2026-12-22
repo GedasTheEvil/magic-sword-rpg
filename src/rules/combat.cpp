@@ -133,7 +133,7 @@ float recoverySeconds(const Tables& tables, const PartyTables& partyTables, cons
 }
 
 int resistedDamage(int damage, int percent) {
-	return std::max(0, damage * (IMMUNE - std::clamp(percent, 0, IMMUNE)) / IMMUNE);
+	return std::max(0, damage * (IMMUNE - std::clamp(percent, WEAKEST, IMMUNE)) / IMMUNE);
 }
 
 int resistedDamage(const MonsterRow& row, DamageType type, int damage) {

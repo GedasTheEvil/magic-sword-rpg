@@ -155,6 +155,8 @@ TEST_CASE("monster-resistances: a resistance is the share of the damage ignored,
 	CHECK(resistedDamage(9, IMMUNE) == 0);
 	CHECK(resistedDamage(0, 50) == 0);
 	CHECK(resistedDamage(1, 99) == 0);
+	CHECK(resistedDamage(9, -50) == 13); // a weakness (plan bog-dead)
+	CHECK(resistedDamage(9, WEAKEST) == 18);
 	MonsterRow ooze;
 	ooze.resist[static_cast<size_t>(DamageType::Physical)] = IMMUNE;
 	CHECK(immune(ooze, DamageType::Physical));

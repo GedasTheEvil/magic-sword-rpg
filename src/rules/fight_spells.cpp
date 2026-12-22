@@ -170,6 +170,8 @@ void FightState::castTurnUndead(const FightParty& p, int member, const SpellRow&
 		if ((dx * aheadX + dz * aheadZ) < cosHalf * d ||
 			!world_.clear(party.x, party.eye, party.z, m.x, m.y + m.row->size * 0.5f, m.z))
 			continue; // not in sight
+		if (m.state == MonsterState::Lie)
+			continue; // still in the mud (plan bog-dead): nothing to see
 		if (known.rank == Rank::Normal && m.health < m.row->hp)
 			continue; // normal: only those the party has not hurt yet
 		if (spell.amount[static_cast<size_t>(known.rank)].set) { // master up: it burns them first
@@ -180,7 +182,8 @@ void FightState::castTurnUndead(const FightParty& p, int member, const SpellRow&
 		}
 		Monster& mm = monsters_.all[at];
 		mm.setCondition(MonsterCondition::Turned, seconds); // the spell's own damage does not end it: set after
-		mm.state = MonsterState::Flee;
+		if (mm.state != MonsterState::Rise) // one getting up flees once it stands (plan bog-dead)
+			mm.state = MonsterState::Flee;
 		turned++;
 	}
 	say(turned > 0 ? std::format("{}: {} undead flee{}", who, turned, turned == 1 ? "s" : "")

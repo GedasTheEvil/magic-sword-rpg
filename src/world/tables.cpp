@@ -40,6 +40,8 @@ const ClipFiles& clipFiles(ClipSet set) {
 		return FLOATING_CLIPS;
 	case ClipSet::Villager:
 		return VILLAGER_CLIPS;
+	case ClipSet::Rising:
+		return RISING_CLIPS;
 	case ClipSet::Animal:
 		return ANIMAL_CLIPS;
 	}
@@ -91,7 +93,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"resist_light"},  {"resist_dark"}, {"box"},		  {"temper"},
 	{"nerve"},		   {"sight"},		{"reach"},		  {"gold"},
 	{"flies"},		   {"wander"},		{"undead"},		  {"shy"},
-	{"break"},
+	{"break"},		   {"rise"},		{"hover"},		  {"opacity"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -529,7 +531,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.speed = r.number("speed", 0.f, 30.f, 0.f);
 		m.xp = r.integer("xp", 0, 1000000, 0);
 		for (size_t t = 0; t < DAMAGE_TYPE_NAMES.size(); t++)
-			m.resist[t] = r.integer(("resist_" + std::string(DAMAGE_TYPE_NAMES[t])).c_str(), 0, IMMUNE, 0);
+			m.resist[t] = r.integer(("resist_" + std::string(DAMAGE_TYPE_NAMES[t])).c_str(), WEAKEST, IMMUNE, 0);
 		m.temper = static_cast<Temper>(r.choice("temper", TEMPER_NAMES, static_cast<int>(Temper::Hostile)));
 		m.nerve = static_cast<Nerve>(r.choice("nerve", NERVE_NAMES, 0));
 		m.sight = r.number("sight", 0.f, 200.f, 15.f);
@@ -544,6 +546,13 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.breaks = r.integer("break", 0, 100, 0);
 		if (m.shy > 0.f && m.temper != Temper::Timid)
 			r.error("shy", "only a timid monster shies");
+		m.rise = r.number("rise", 0.f, 50.f, 0.f);
+		m.hover = r.number("hover", 0.f, 5.f, 0.f);
+		m.opacity = r.number("opacity", 0.1f, 1.f, 1.f);
+		if ((m.rise > 0.f) != (m.clips == ClipSet::Rising))
+			r.error("rise", "a monster that rises has the clips `rising`, and only it");
+		if (m.hover > 0.f && !m.flies)
+			r.error("hover", "only a flyer hovers");
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));
 	}

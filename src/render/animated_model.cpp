@@ -95,7 +95,7 @@ void AnimatedModel::draw(
 		DefaultShader::Style cut = style;
 		if (cutoff >= 0.f && style.kind == DefaultShader::Kind::Texture) { // card hair (plan mpfb-brows-walkers)
 			cut.kind = DefaultShader::Kind::AlphaTest;
-			cut.alphaRef = cutoff;
+			cut.alphaRef = cutoff * style.tint[3]; // a see-through one keeps its strands (plan bog-dead)
 		}
 		skinned->Draw(skinClip, BlendOf(p, FrameCount(), loop, GameClock::now(), gAnimationRate), cut, program);
 		return;

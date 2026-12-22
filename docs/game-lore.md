@@ -69,7 +69,7 @@ force whose traces lie under the myths. To decide with the story.
 | nykštukai | Baltic | little underground people, dwarf-like; squat in the abandoned fort and village (proposal) |
 | devil worshippers | foreign (our own) | people, foes of all; fought in the midgame |
 | devils | Saturn (our own) | the servants of the great one; the late game's main foes |
-| the dead, ghosts | Baltic, Christian | from the graves and the bogs |
+| the dead, ghosts | Baltic, Christian | from the graves and the bogs; the bog's dead (plan bog-dead): men once given to Raganų raistas with a rope round the neck, and those who went astray in it; the peat keeps them; they fear fire |
 | skeletons, zombies, vampires | Christian, European | the classic undead (the user, 2026-12-20); some raised by the devil worshippers |
 | knights, monks | Christian orders | people, not monsters: foes, allies, traders |
 

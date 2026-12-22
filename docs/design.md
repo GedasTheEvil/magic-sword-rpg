@@ -384,7 +384,7 @@ character's armour class, their `damage` dice. No criticals (no luck: no hidden 
 (plan [monster-resistances](plan/solved/monster-resistances.feature.md)): a percentage per damage type (physical,
 fire, air, water, earth, poison, body, mind, spirit, light, dark), the share of that damage it ignores, always (no
 roll): damage x (100 - resistance) / 100, rounded down. 50 % halves, 100 % takes none (the ooze; the message line
-says "Ooze is immune to physical damage"). The party's blows and shots are physical; spells bring the other types.
+says "Ooze is immune to physical damage"). Below 0 it is a weakness (plan bog-dead): -50 takes half more, the line says "(weak to fire)". The party's blows and shots are physical; spells bring the other types.
 
 **Recovery** (MM's): after an action a character waits its weapon's `recovery` (a weapon column; unarmed a default)
 less the speed bonus, at least 30 % of it; no armour penalty. Its portrait greys while it recovers. A monster's comes
@@ -911,6 +911,16 @@ still attacks the closest monster, animals too, and an aimed spell still aims at
 party and the birds take wing, then land where they lost it, on open ground. Like all that walks outside they can be
 killed: a little experience, no gold, no reaction of the villagers yet (plan reputation). Dogs neither bark nor follow;
 no animal sounds yet.
+
+**The bog's dead** (plan [bog-dead](plan/bog-dead.feature.md), 2026-12-22; the numbers and looks the agent's, open to
+change): the first undead, a family of three in Raganų raistas (models `bog_dead.py`): the drowned man (rust-red hair,
+rags, a rope round his neck), the bog walker (big, overgrown with moss and roots), the bog ghost (a pale woman in a
+torn shift, see-through, over the water). `undead` (Turn Undead), poison and mind resisted 75, 90, 100 %, the ghost half
+of the physical too; **weak to fire**: a resistance below 0 is a weakness, -50 % takes half more. A row's `rise` metres (clip set
+`rising`): it lies in the mud under the water, hidden from Q and Turn Undead (a click on one you see still aims at it),
+blocking nothing, until the party is that near or hits it; it stands up in 2.4 seconds, then comes, slowly; it lies
+down again where it lay once it lost the party. Killed in the water, its body floats up, to be searched. `hover`: a flyer that floats that high over ground and water, no swoop; `opacity`:
+see-through, with a pale light (the "lights over the bog" at night) and no shadow.
 
 Characters (`media/models/characters/`): archeologist, guard, hunter, guide, lector: they do not fit the world, not
 used for NPCs (the user, 2026-12-14). NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).

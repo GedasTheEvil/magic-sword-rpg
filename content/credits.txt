@@ -11,7 +11,7 @@ Inspired by Might and Magic
 # Characters
 MPFB2: base mesh and targets | MakeHuman | CC0
 MakeHuman system assets | MakeHuman | CC0
-Hair | culturalibre, RehmanPolanski | CC0
+Hair | culturalibre, RehmanPolanski, Cortu | CC0
 Beards and moustaches | RehmanPolanski, WDG, grinsegold | CC0
 Eyebrows and eyelashes | Mindfront | CC0
 Braided bun (hair, node 2177) | Elvaerwyn | CC-BY

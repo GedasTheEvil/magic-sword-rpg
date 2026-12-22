@@ -1,0 +1,16 @@
+# Plan bog-dead: at the north edge of Raganų raistas's deepest pool, by night, looking at it. The ghost floats over it;
+# the drowned and the bog walkers lie under the water and get up once you wade near. Bruno (3) has Turn Undead as his
+# quick spell (key 3, then Z); Eglė (4) Fire Bolt (they are weak to fire).
+map pagirys
+at 380 118
+face 180
+time 23:30
+xp 1 6000
+xp 2 6000
+xp 3 6000
+xp 4 6000
+skill 3 spirit normal 4
+quick 3 turn_undead
+skill 4 fire normal 4
+quick 4 fire_bolt
+give 1 potion_healing

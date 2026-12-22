@@ -1064,6 +1064,11 @@ std::vector<SceneLight> Exploration::ownLights() const {
 			const Rgb c = spellColour(m.spell->school);
 			lights.push_back({m.x, m.y, m.z, {c.r, c.g, c.b, 4.f, 0.4f, 0.f}, seed++});
 		}
+	// A ghost's pale light (plan bog-dead): the lights over the bog at night.
+	constexpr float GHOST_LIGHT_RANGE = 60.f;
+	for (const Monster& m : p_.fight.state().monsters())
+		if (m.row->opacity < 1.f && m.alive() && std::hypot(m.x - g.cam.body.x, m.z - g.cam.body.z) < GHOST_LIGHT_RANGE)
+			lights.push_back({m.x, m.y + m.row->size * 0.6f, m.z, {0.6f, 0.85f, 0.8f, 6.f, 0.3f, 0.f}, seed++});
 	return lights;
 }
 

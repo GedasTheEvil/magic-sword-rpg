@@ -778,3 +778,66 @@ TEST_CASE("q-skips-archers: in turn mode one who passed is not picked, one passe
 	CHECK_FALSE(far.fight.attack(passed, selected, 0, 0));
 	far.checkRecovering({});
 }
+
+TEST_CASE("bog-dead: the shipped bog's dead: undead, resist poison and mind, weak to fire, tougher by tier") {
+	const Tables& t = shipped().tables;
+	auto percent = [](const MonsterRow& r, DamageType d) { return r.resist[static_cast<size_t>(d)]; };
+	int hp = 0;
+	for (const char* id : {"drowned", "drowned_walker", "drowned_ghost"}) {
+		CAPTURE(id);
+		const MonsterRow* row = t.monster(id);
+		REQUIRE(row != nullptr);
+		CHECK(row->undead);
+		CHECK(row->family == "drowned");
+		CHECK(percent(*row, DamageType::Poison) >= 75);
+		CHECK(percent(*row, DamageType::Mind) >= 75);
+		CHECK(percent(*row, DamageType::Fire) < 0);
+		CHECK(row->hp > hp);
+		hp = row->hp;
+	}
+	CHECK(t.monster("drowned")->rise > 0.f);
+	CHECK(t.monster("drowned_walker")->rise > 0.f);
+	CHECK(t.monster("drowned_ghost")->hover > 0.f);
+	CHECK(t.monster("drowned_ghost")->opacity < 1.f);
+}
+
+TEST_CASE("bog-dead: Turn Undead: a drowned one still lying is not seen; getting up it stands, then flees") {
+	Field f;
+	MonsterRow row = *shipped().tables.monster("drowned");
+	row.rise = 3.f;
+	f.tables.monsters = {row};
+	f.region.text.monsters = {{.id = "drowned", .x = 64.f, .z = 58.f}};
+	f.enter("field");
+	f.party.members[2].spells = {"turn_undead"};
+	const Monster& m = f.fight.monsters()[0];
+	REQUIRE(m.state == MonsterState::Lie);
+	std::vector<Obstacle> boxes;
+	f.fight.addObstacles(boxes);
+	CHECK(boxes.empty()); // walked over
+	REQUIRE(f.fight.cast(f.who(), 2, spellRow(f.tables, "turn_undead"), -1, -1, 0));
+	CHECK(says(f.fight.takeEvents(), "no undead in sight"));
+	f.body.z = 60.5f;
+	run(f, 0.5f);
+	REQUIRE(m.state == MonsterState::Rise);
+	f.party.members[2].mana = 20;
+	f.fight.readyAll();
+	REQUIRE(f.fight.cast(f.who(), 2, spellRow(f.tables, "turn_undead"), -1, -1, 0));
+	CHECK(says(f.fight.takeEvents(), "1 undead flees"));
+	CHECK(m.state == MonsterState::Rise);
+	run(f, MonsterTuning::RISE_SECONDS + 2.f);
+	CHECK(m.state == MonsterState::Flee);
+	CHECK(m.z < 57.5f); // away from the party
+}
+
+TEST_CASE("bog-dead: a killed one stays dead when the map is entered again, the others lie as before") {
+	Field f;
+	f.tables.monsters = {*shipped().tables.monster("drowned")};
+	f.region.text.monsters = {{.id = "drowned", .x = 64.f, .z = 60.f, .count = 2, .radius = 3.f}};
+	f.enter("field");
+	f.fight.killNearest(f.who());
+	CHECK(f.fight.alive() == 1);
+	f.enter("field");
+	CHECK(f.fight.alive() == 1);
+	for (const Monster& m : f.fight.monsters())
+		CHECK(m.state == (m.alive() ? MonsterState::Lie : MonsterState::Dead));
+}

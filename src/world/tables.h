@@ -49,9 +49,10 @@ enum class ClipSet : std::uint8_t {
 	Coiled,
 	Floating,
 	Villager,
-	Animal
+	Animal,
+	Rising
 };
-constexpr std::array<const char*, 13> CLIP_SET_NAMES = {
+constexpr std::array<const char*, 14> CLIP_SET_NAMES = {
 	"monster",
 	"sand_burrower",
 	"ranged",
@@ -64,7 +65,8 @@ constexpr std::array<const char*, 13> CLIP_SET_NAMES = {
 	"coiled",
 	"floating",
 	"villager",
-	"animal"
+	"animal",
+	"rising"
 };
 const ClipFiles& clipFiles(ClipSet set);
 // The folder under media/models/ and media/textures/ a monster's model and texture are in: "villagers" for the
@@ -79,6 +81,7 @@ constexpr std::array<const char*, 11> DAMAGE_TYPE_NAMES =
 constexpr int DAMAGE_TYPES = static_cast<int>(DAMAGE_TYPE_NAMES.size());
 constexpr int MAX_RESIST = 200; // a character's resistance (classes.tsv), MM's scale
 constexpr int IMMUNE = 100; // a monster's resistance in percent: 100 takes none of that type
+constexpr int WEAKEST = -100; // ...below 0 a weakness (plan bog-dead): that much more, down to this (twice the damage)
 
 constexpr int TIERS = 3; // MM's families of three: base, stronger, strongest
 
@@ -116,7 +119,7 @@ struct MonsterRow {
 	Dice damage;
 	float speed = 0.f; // metres a second
 	int xp = 0;
-	std::array<int, DAMAGE_TYPES> resist{}; // by DamageType, percent of that damage ignored, 0 to IMMUNE
+	std::array<int, DAMAGE_TYPES> resist{}; // by DamageType, percent of that damage ignored, WEAKEST to IMMUNE
 	// Behaviour (plan monster-combat, design.md Combat).
 	Temper temper = Temper::Hostile;
 	Nerve nerve = Nerve::Reckless;
@@ -127,6 +130,12 @@ struct MonsterRow {
 	float shy = 0.f; // metres: a timid one flees the party this near, in sight (plan village-animals); 0 never
 	float wander = 0.f; // metres round its place it wanders; 0 stays
 	bool undead = false; // the walking dead (plan magic-normal-spells: Turn Undead)
+	// Plan bog-dead: lies hidden (clips `rising`: in the mud, under water) until the party is this near, in sight, or
+	// hits it: then it stands up and fights; 0: it stands from the start.
+	float rise = 0.f; // metres
+	float hover =
+		0.f; // metres a flyer floats over the ground or the water, never swooping (a ghost); 0: flies as a bat
+	float opacity = 1.f; // below 1 see-through: drawn blended after the water, with a pale light, no shadow
 	int breaks = 0; // percent: a hit that lands breaks one of the victim's worn items (plan repair-skill); 0 never
 	int line = 0;
 };

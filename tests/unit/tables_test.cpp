@@ -80,7 +80,7 @@ TEST_CASE("monsters: families of three, the base tier named as the family") {
 		"clips: 'dancing' is not one of monster,"
 	));
 	CHECK(anyHas(monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1d4-3\t\n"), "damage: can be below 0"));
-	CHECK(anyHas(monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1\t101\n"), "resist_fire: '101' is not 0 to 100"));
+	CHECK(anyHas(monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1\t101\n"), "resist_fire: '101' is not -100 to 100"));
 	CHECK(anyHas(
 		monsterErrors("rat\tRat\trat\t1\trat\t\t1\t\t1\t1\t\nrat\tRat\trat\t1\trat\t\t1\t\t1\t1\t\n"),
 		"m.tsv:3: id: 'rat' again (first on line 2)"
@@ -397,4 +397,20 @@ TEST_CASE("npcs.tsv: `speaks` (plan languages): the tongues apart by spaces, Bal
 	REQUIRE(rows.size() == 2);
 	CHECK(rows[0].speaks == std::vector<std::string>{"baltic"});
 	CHECK(rows[1].speaks == std::vector<std::string>{"germanic", "latin"});
+}
+
+TEST_CASE("bog-dead: rise only with the rising clips, hover only on a flyer, a weakness down to -100") {
+	const std::string head =
+		"id\tname\tfamily\ttier\tmodel\tsize\tclips\thp\tdamage\tflies\trise\thover\topacity\tresist_fire\n";
+	auto errorsOf = [&](const std::string& row) {
+		MapErrors errors("m.tsv");
+		parseMonsters(head + row, errors);
+		return errors.all();
+	};
+	CHECK(errorsOf("a\tA\ta\t1\ta\t1\trising\t5\t1\t\t9\t\t\t-50\n").empty());
+	CHECK(errorsOf("a\tA\ta\t1\ta\t1\tmonster\t5\t1\tyes\t\t0.4\t0.5\t\n").empty());
+	CHECK(anyHas(errorsOf("a\tA\ta\t1\ta\t1\tmonster\t5\t1\t\t9\t\t\t\n"), "rises"));
+	CHECK(anyHas(errorsOf("a\tA\ta\t1\ta\t1\trising\t5\t1\t\t\t\t\t\n"), "rises"));
+	CHECK(anyHas(errorsOf("a\tA\ta\t1\ta\t1\t\t5\t1\t\t\t0.4\t\t\n"), "flyer"));
+	CHECK(!errorsOf("a\tA\ta\t1\ta\t1\t\t5\t1\t\t\t\t\t-101\n").empty());
 }

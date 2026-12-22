@@ -20,6 +20,16 @@ topic grove The sacred grove
 East of the village, on the river meadow, stands the old oak. Perkūnas struck it once and it lived. The fire on the
 altar before it must never go out.
 
+# Plan bog-dead: the warning about the bog's dead.
+topic bog Raganų raistas
+Keep out of the bog beyond the river. In the old days men were given to it, a rope round the neck, and others went in
+after a strayed cow and never came out. The peat does not let them rot. It keeps them.
+
+They lie in the deepest pool, on the north-west side, by day as by night, and when someone living wades near they get up.
+Slowly. You can outrun them. The pale woman over the water is quicker, and she hardly feels steel.
+
+Take fire, if you must go. They are half peat, and peat burns.
+
 # Plan calendar: until the monks come (plan languages), the elder keeps the reckoning of days for the test.
 teaches calendar
 

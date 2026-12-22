@@ -1,4 +1,5 @@
 #include "fight.h"
+#include "../render/gl/gl_includes.h"
 #include "../render/gl/matrix_stack.h"
 #include "../core/paths.h"
 #include "../render/fire.h"
@@ -15,6 +16,7 @@ namespace {
 
 constexpr float ARROW_LENGTH = 0.8f; // metres
 constexpr float HURT_TINT[3] = {1.f, 0.45f, 0.45f};
+constexpr float GHOST_GLOW = 1.5f; // a see-through one is paler than the light on it (plan bog-dead)
 
 float degrees(float radians) { return radians * 180.f / std::numbers::pi_v<float>; }
 
@@ -25,6 +27,9 @@ ModelState clipOf(const Monster& m, const ModelInfo& info) {
 	switch (m.state) {
 	case MonsterState::Idle:
 		return ModelState::Idle;
+	case MonsterState::Lie:
+	case MonsterState::Rise:
+		return ModelState::Rise;
 	case MonsterState::Attack:
 		return ModelState::Attack;
 	case MonsterState::Dead:
@@ -236,10 +241,13 @@ void Fight::show(size_t i) const {
 	gMv.translate(m.x, m.y, m.z);
 	gMv.rotate(m.yawDeg + m.row->facingDeg, 0.f, 1.f, 0.f);
 	gMv.scale(m.row->size, m.row->size, m.row->size);
+	const float alpha = m.row->opacity;
 	if (m.hurt > 0.f)
-		Lighting::batch().colour(HURT_TINT[0], HURT_TINT[1], HURT_TINT[2], 1.f);
+		Lighting::batch().colour(HURT_TINT[0], HURT_TINT[1], HURT_TINT[2], alpha);
+	else if (alpha < 1.f)
+		Lighting::batch().colour(GHOST_GLOW, GHOST_GLOW, GHOST_GLOW, alpha);
 	clip->Show(s.playback[static_cast<size_t>(shown)], look->texture.ID());
-	if (m.hurt > 0.f)
+	if (m.hurt > 0.f || alpha < 1.f)
 		Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
 	gMv.pop();
 }
@@ -263,6 +271,8 @@ bool Fight::showPortrait(size_t i, float yawDeg) const {
 void Fight::castShadows(float eyeX, float eyeZ, float range) const {
 	for (size_t i = 0; i < state_.monsters().size(); i++) {
 		const Monster& m = state_.monsters()[i];
+		if (m.row->opacity < 1.f)
+			continue; // a ghost casts none (plan bog-dead)
 		if (!state_.gone(i) && state_.shown()[i].info != nullptr && std::hypot(m.x - eyeX, m.z - eyeZ) < range)
 			show(i);
 	}
@@ -277,8 +287,14 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
 			continue;
 		const ModelInfo& info = *s.info;
 		info.Enter(s.state, clipOf(m, info), s.playback);
-		if (!frozen_)
+		if (s.state == ModelState::Rise) { // plan bog-dead: its frame is how far it has risen
+			AnimPlayback& rise = s.playback[static_cast<size_t>(info.Shown(ModelState::Rise))];
+			rise.frame = m.risen * static_cast<float>(info.Clip(info.Shown(ModelState::Rise)).frames - 1);
+			rise.step = 0.f;
+		} else if (!frozen_)
 			info.Advance(s.state, s.playback);
+		if (m.row->opacity < 1.f)
+			continue; // drawGhosts
 		if ((m.x - eyeX) * aheadX + (m.z - eyeZ) * aheadZ < -BEHIND)
 			continue;
 		show(i);
@@ -297,6 +313,28 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
 		arrow_->Show(AnimPlayback{}, arrowTexture_.ID());
 		gMv.pop();
 	}
+}
+
+void Fight::drawGhosts(float eyeX, float eyeZ) const {
+	std::vector<std::pair<float, size_t>> order; // the farthest first
+	for (size_t i = 0; i < state_.monsters().size(); i++) {
+		const Monster& m = state_.monsters()[i];
+		if (m.row->opacity < 1.f && !state_.gone(i) && state_.shown()[i].info != nullptr)
+			order.emplace_back(-std::hypot(m.x - eyeX, m.z - eyeZ), i);
+	}
+	if (order.empty())
+		return;
+	std::ranges::sort(order);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	for (const auto& [away, i] : order) {
+		// Its nearest surface into the depth first (GL_LEQUAL): only that one shows, not the limbs behind it.
+		glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+		show(i);
+		glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+		show(i);
+	}
+	glDisable(GL_BLEND);
 }
 
 void Fight::drawSpells() const {

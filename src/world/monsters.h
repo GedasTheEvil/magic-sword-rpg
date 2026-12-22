@@ -41,6 +41,9 @@ constexpr float FLEE_COWARD = 0.5f; // ...a coward below this
 constexpr float FLEE_STEP = 10.f; // metres a fleeing one aims away from the party
 constexpr float BIRD_WALK = 0.12f; // a bird on the ground walks at this share of its (flying) speed
 constexpr float TAKE_WING = 4.f; // metres over the ground a bird flees at (plan village-animals)
+constexpr float CORPSE_DRAFT = 0.16f; // metres a floating corpse lies under the water's face (plan bog-dead)
+constexpr float FLOAT_SPEED = 0.3f; // metres a second it comes up at
+constexpr float RISE_SECONDS = 2.4f; // from lying in the mud to standing (plan bog-dead)
 } // namespace MonsterTuning
 
 // The map the monsters live on (plan bat-cave): a region's ground or an indoor map's sectors; none: no monsters.
@@ -69,6 +72,8 @@ class MonsterGround {
 	[[nodiscard]] bool openAt(float x, float y, float z) const;
 	// Whether something at height y, over the ground, is under the region's water (plan free-shot).
 	[[nodiscard]] bool underWater(float y) const;
+	// The water over the ground at height `ground`, metres; 0 where it is dry, and indoors (plan bog-dead).
+	[[nodiscard]] float waterOver(float ground) const;
 	// (x, z) kept off a region's edge; indoors as is (the walls keep a monster in).
 	void keepIn(float& x, float& z) const;
 
@@ -80,7 +85,8 @@ class MonsterGround {
 // Whether a monster of this nerve flees at this health (design.md Combat, Nerve).
 [[nodiscard]] bool flees(Nerve nerve, int health, int healthMax);
 
-enum class MonsterState : std::uint8_t { Idle, Wander, Chase, Attack, Flee, Home, Dead };
+// Lie, Rise (plan bog-dead, MonsterRow::rise): hidden in the mud or under water; standing up.
+enum class MonsterState : std::uint8_t { Idle, Wander, Chase, Attack, Flee, Home, Dead, Lie, Rise };
 
 // A timed condition on a monster (plan monster-condition-timers), real seconds; Monsters::update counts them down. A
 // new one adds a value, its name and its effect in the queries below (canAct, speedFactor, flees(m)).
@@ -114,6 +120,7 @@ struct Monster {
 	float timer = 0.f; // seconds left of a pause (idle), the death clip (dead)
 	float goalX = 0.f, goalZ = 0.f; // where it walks: a wander's goal, home
 	float flyHeight = 0.f; // a flyer: its feet over the ground
+	float risen = 1.f; // 0 lying in the mud, 1 standing (plan bog-dead): the rise clip's place
 	bool aloft = false; // on the wing: a flyer always, a bird while it flees and until it lands (plan village-animals)
 	float hurt = 0.f; // seconds left of the hurt flash
 	std::array<float, MONSTER_CONDITIONS> timers{}; // seconds left of each MonsterCondition, 0: not under it

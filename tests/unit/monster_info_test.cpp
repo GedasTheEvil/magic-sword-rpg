@@ -73,6 +73,7 @@ TEST_CASE("monster-info: resistance text") {
 	CHECK(resistanceText(0) == "0");
 	CHECK(resistanceText(25) == "25 %");
 	CHECK(resistanceText(IMMUNE) == "Immune");
+	CHECK(resistanceText(-50) == "Weak, +50 %"); // plan bog-dead
 }
 
 TEST_CASE("monster-info: the box's parts lie inside it, above the party bar; the columns fit their lines") {

@@ -402,3 +402,78 @@ TEST_CASE("animal-pen: a cow at the pen's fence wanders and never leaves the pen
 	}
 	CHECK(farthest > 1.f); // it did wander
 }
+
+// Plan bog-dead: the drowned lie until the party comes near; the ghost floats.
+namespace {
+MonsterRow drownedRow() {
+	MonsterRow row = ratRow("drowned", Temper::Hostile);
+	row.family = "drowned";
+	row.clips = ClipSet::Rising;
+	row.rise = 8.f;
+	row.undead = true;
+	row.speed = 1.f;
+	return row;
+}
+} // namespace
+
+TEST_CASE("bog-dead: a drowned one lies until the party comes near, stands up first, then comes and bites") {
+	World w({drownedRow()}, {{.id = "drowned", .x = 60.f, .z = 60.f}});
+	const Monster& m = w.monsters.all[0];
+	CHECK(m.state == MonsterState::Lie);
+	CHECK(m.risen == 0.f);
+	w.run(partyAt(60.f, 72.f), 5.f); // in its sight, but not near: it lies on
+	CHECK(m.state == MonsterState::Lie);
+	CHECK(w.monsters.nearestInView(MonsterGround(w.region), partyAt(60.f, 72.f), 0.f, 35.f, 30.f) == -1); // hidden
+	const PartySpot near = partyAt(60.f, 66.f);
+	CHECK(w.run(near, 0.1f).size() == 1); // noticed
+	CHECK(m.state == MonsterState::Rise);
+	CHECK(bites(w.run(near, MonsterTuning::RISE_SECONDS - 0.3f)) == 0);
+	CHECK(m.z == 60.f); // on its spot till it stands
+	CHECK(m.risen > 0.8f);
+	w.run(near, 0.4f);
+	CHECK(m.state == MonsterState::Chase);
+	CHECK(m.risen == 1.f);
+	CHECK(std::abs(std::remainder(m.yawDeg - 180.f, 360.f)) < 5.f); // turned to the party
+	CHECK(bites(w.run(near, 6.f)) > 0);
+}
+
+TEST_CASE("bog-dead: a hit from afar wakes a drowned one; it goes back to its bed once it lost the party") {
+	World w({drownedRow()}, {{.id = "drowned", .x = 60.f, .z = 60.f}});
+	Monster& m = w.monsters.all[0];
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	CHECK(m.state == MonsterState::Rise);
+	w.run(partyAt(60.f, 74.f), MonsterTuning::RISE_SECONDS + 3.f);
+	CHECK(m.state == MonsterState::Chase);
+	CHECK(m.z > 62.f);
+	w.run(partyAt(110.f, 110.f), 40.f);
+	CHECK(m.state == MonsterState::Lie);
+	CHECK(m.risen == 0.f);
+	CHECK(std::hypot(m.x - 60.f, m.z - 60.f) < 2.f);
+}
+
+TEST_CASE("bog-dead: a hovering ghost floats over the ground and over the water, bites from there, drops dead") {
+	MonsterRow ghost = ratRow("ghost", Temper::Hostile);
+	ghost.flies = true;
+	ghost.hover = 0.4f;
+	World w({ghost}, {{.id = "ghost", .x = 60.f, .z = 60.f}});
+	const Monster& m = w.monsters.all[0];
+	CHECK(m.y == doctest::Approx(0.4f));
+	CHECK(bites(w.run(partyAt(60.f, 68.f), 5.f)) > 0);
+	CHECK(m.y == doctest::Approx(0.4f)); // no swoop
+	w.monsters.kill(0);
+	w.run(partyAt(60.f, 68.f), 1.f);
+	CHECK(m.y == 0.f);
+
+	Region pool = flat();
+	pool.text.water = 0.3f;
+	pool.text.monsters = {{.id = "ghost", .x = 60.f, .z = 60.f}};
+	const Monsters over(MonsterGround(pool), w.tables, {}, 1);
+	CHECK(over.all[0].y == doctest::Approx(0.7f));
+
+	World wet({drownedRow()}, {{.id = "drowned", .x = 60.f, .z = 60.f}}); // a corpse floats
+	wet.region.text.water = 0.3f;
+	CHECK(wet.monsters.all[0].y == 0.f);
+	wet.monsters.kill(0);
+	wet.run(partyAt(60.f, 68.f), 2.f);
+	CHECK(wet.monsters.all[0].y == doctest::Approx(0.3f - MonsterTuning::CORPSE_DRAFT));
+}

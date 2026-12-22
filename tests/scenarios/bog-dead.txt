@@ -1,0 +1,22 @@
+# Plan bog-dead: the dead lie in a pool until the party wades near, get up and come; Turn Undead sends them off (none
+# bites on). On a small map of its own: Pagirys draws too slowly without a graphics card.
+map tests/maps/bog-pool
+at 64 82
+face 0
+time 14:00
+size 640x400
+skill 3 spirit normal
+spell 3 turn_undead
+quick 3 turn_undead
+wait 10
+expect alive == 3
+walk forward 4
+wait 3s
+expect alive == 3
+expect hostile == 3
+shot risen
+key 3
+key Z
+wait 2s
+shot turned
+expect hostile == 0

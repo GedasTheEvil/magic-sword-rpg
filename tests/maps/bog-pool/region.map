@@ -1,0 +1,17 @@
+# A small bog pool with the drowned dead in it (plan bog-dead): light to draw, for tests/scenarios/bog-dead.txt.
+region bog-pool
+title Bog pool
+heights heights.png scale 0.01 base -20
+surfaces surfaces.png
+surface 0 grass
+surface 7 forest
+surface 8 moss
+water 0
+start 64 90 yaw 0
+monster drowned 62.3 70
+monster drowned_walker 65.7 69.5
+monster drowned_ghost 64 67
+
+decor reeds 50 58
+decor tree_dead 56 44
+decor tree_birch 72 42

@@ -64,7 +64,8 @@ rollEnchantmentDamage(const Tables& tables, const Character& c, Blow blow, Rng& 
 [[nodiscard]] float
 recoverySeconds(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow);
 // The damage a monster takes of a hit (plan monster-resistances): its resistance to the type is the share it ignores,
-// always (no roll): damage x (100 - percent) / 100, rounded down, at least 0. 100 % (IMMUNE) takes none.
+// always (no roll): damage x (100 - percent) / 100, rounded down, at least 0. 100 % (IMMUNE) takes none. Below 0 a
+// weakness (plan bog-dead): that much more, -50 half more.
 [[nodiscard]] int resistedDamage(int damage, int percent);
 [[nodiscard]] int resistedDamage(const MonsterRow& row, DamageType type, int damage);
 [[nodiscard]] bool immune(const MonsterRow& row, DamageType type);
