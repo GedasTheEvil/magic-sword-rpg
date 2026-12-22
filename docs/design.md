@@ -379,9 +379,11 @@ less the speed bonus, at least 30 % of it; no armour penalty. Its portrait greys
 from its `speed`. A spell is an action with its own recovery ([Magic](#magic)).
 
 **Attacking:** Q attacks the closest monster in view; a click on a monster attacks that one (not an animal: [Animals](#monsters); in free look the one under
-the crosshair). The next ready character acts, in party order; a click on a portrait picks who acts next. In reach it
-melees; out of reach it shoots with its ranged slot (a visible missile that can miss, about 30 m, no ammo, MM's), or
-does nothing without a ranged weapon. Z casts the selected (or next ready) character's quick spell ([Magic](#magic)).
+the crosshair). The selected character acts if it is ready and can make the blow, else the next one after it in party
+order (wrapping round) that is ready and can (plan [q-skips-archers](plan/q-skips-archers.bug.md)); a click
+on a portrait picks who acts next. In reach it melees; out of reach it shoots with its ranged slot (a visible missile
+that can miss, about 30 m, no ammo, MM's); one without a ranged weapon is passed over and spends nothing. Nobody ready
+can: nothing is spent, and the message line says the selected (else the first ready) one cannot reach it. Z casts the selected (or next ready) character's quick spell ([Magic](#magic)).
 Monster ranged attacks and magic: their own later plans.
 
 **Free shot** (the user, 2026-12-18; plan [free-shot](plan/solved/free-shot.feature.md)): with nothing to attack, a
@@ -393,7 +395,8 @@ phase and never ends the walk). The arrow flies straight for 30 m, then falls. T
 roll to hit: a hit does a shot's damage, a miss angers it as any miss does and the arrow flies on, harming nobody
 more. In a wall, a tree or the ground it sticks for 5 seconds, then it is gone (no pickup: no ammo); in water it
 sinks. **A stray arrow never harms a villager nor turns one hostile: it passes them by** (only Q at one does). An
-animal that crosses its path can be hit. Without a ranged weapon the acting character does nothing.
+animal that crosses its path can be hit. A character without a ranged weapon is passed over for the next one that has
+one; with no ready archer nothing happens.
 
 **Monsters' temper** (`temper` column): `peaceful` never starts a fight; attacking one turns every monster of its kind
 that sees it (within its sight) hostile (common rats). `territorial` attacks once the party comes within its reach (it
@@ -446,7 +449,8 @@ cave). Debug keys: K kills the nearest monster, F6 brings the map's back, H hurt
 
 **Turn mode** (Enter, anywhere: no limits; MM7's phases, the user 2026-12-16; plan
 [turn-mode](plan/solved/turn-mode.feature.md)): a round has four phases. The party's attack phase: each character able to act
-acts once, in party order (an attack, a spell, or B to let its turn pass: MM6-8's key); no walking. The party's walk
+acts once, in party order (an attack, a spell, or B to let its turn pass: MM6-8's key); no walking. An attack the one
+whose turn it is cannot make goes to the next that has not acted and can; those passed over keep their turn. The party's walk
 phase: up to 5 steps of 1 m (pips under the banner show the steps left); it ends when they are used, on B, or on an
 attack or a spell (which is not made). The monsters' attack phase: each monster in reach strikes once, one after
 another. The monsters' walk phase: every monster that can walk does, for 1.25 s, no blows. Then a new round. Between

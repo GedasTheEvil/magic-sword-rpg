@@ -31,6 +31,8 @@ TEST_CASE("turn mode: the party's attack phase, each able character once in part
 	CHECK(t.actor(able) == 0);
 	CHECK(t.walk(1.f) == 0.f); // no walking in the attack phase
 	t.acted(0);
+	CHECK(t.done(0));
+	CHECK_FALSE(t.done(1));
 	CHECK(t.actor(able) == 2);
 	t.acted(2);
 	CHECK(t.actor(able) == 3);

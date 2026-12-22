@@ -41,6 +41,8 @@ class TurnMode {
 	int actor(const std::array<bool, MEMBERS>& able);
 	// Member `member` acted (an attack, a spell, B).
 	void acted(int member);
+	// Turn mode on and `member` has acted this round: no attack is its (plan q-skips-archers).
+	[[nodiscard]] bool done(int member) const;
 
 	// The party's walk phase: the metres and the steps (rounded up) still allowed.
 	[[nodiscard]] float walkLeft() const { return walkLeft_; }

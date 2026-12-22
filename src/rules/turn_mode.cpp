@@ -36,6 +36,10 @@ void TurnMode::acted(int member) {
 		acted_[static_cast<size_t>(member)] = true;
 }
 
+bool TurnMode::done(int member) const {
+	return on_ && member >= 0 && member < MEMBERS && acted_[static_cast<size_t>(member)];
+}
+
 int TurnMode::stepsLeft() const { return static_cast<int>(std::ceil(walkLeft_ / TurnTuning::STEP_METRES - 1e-3f)); }
 
 float TurnMode::walk(float metres) {

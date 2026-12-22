@@ -54,6 +54,6 @@ happens.
 * `bin/game --play tests/play/free-shot.txt` (a house in the woods, Darius has a bow, no monster near): Q shoots
   straight ahead, the arrow sticks in the wall for some seconds. A click on the view shoots there.
 * Tab to free look, aim at the wall, a tree, the sky, click: the arrow flies to the crosshair; from the sky it falls.
-* Key 2 (Rūta, no bow), then Q or a click: nothing.
+* Key 2 (Rūta, no bow), then Q or a click: the next archer shoots (plan q-skips-archers; before it, nothing).
 * `bin/game --play tests/play/free-shot.rats.txt` (by the granary): click a rat that is not the nearest: the arrow goes
   to that one. Shoot past the villagers: nobody minds. Click a cow or the dog: it can't talk, no arrow.

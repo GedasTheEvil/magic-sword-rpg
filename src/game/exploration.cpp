@@ -127,14 +127,11 @@ ScreenContext Exploration::screenContext() const {
 }
 
 FightParty Exploration::fightParty() const {
-	return FightParty{
-		&p_.tables,
-		&p_.partyTables,
-		&p_.game.party,
-		&p_.game.cam.body,
-		p_.game.cam.yawDeg,
-		p_.game.time.minutes
-	};
+	FightParty
+		party{&p_.tables, &p_.partyTables, &p_.game.party, &p_.game.cam.body, p_.game.cam.yawDeg, p_.game.time.minutes};
+	for (int i = 0; i < PARTY_SIZE; i++)
+		party.done[static_cast<size_t>(i)] = p_.game.turn.done(i);
+	return party;
 }
 
 PartySpot Exploration::partySpot() const {

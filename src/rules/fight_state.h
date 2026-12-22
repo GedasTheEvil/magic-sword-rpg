@@ -33,6 +33,8 @@ struct FightParty {
 	float yawDeg = 0.f;
 	double minutes =
 		0.0; // the game's clock (GameTime::minutes): a spell's buffs last from it (plan magic-normal-spells)
+	// plan turn-mode: who acted or let its turn pass this round; no attack is theirs (plan q-skips-archers).
+	std::array<bool, PARTY_SIZE> done{};
 };
 
 // A ray from the eye (a click or the crosshair): its start and unit direction.
@@ -166,11 +168,12 @@ class FightState {
 	void readyAll();
 	[[nodiscard]] std::vector<int> strikers() const;
 	void strike(const FightParty& p, int i);
-	// The selected character (or the next ready one in party order) acts on monster `target` (-1: the closest in
-	// view): a blow in reach, else a shot, else nothing. True when someone acted.
+	// The selected character, if ready and able to make the blow, else the next one after it in party order (wrapping
+	// round) that is (plan q-skips-archers), acts on monster `target` (-1: the closest in view): a blow in reach, else
+	// a shot. None can: nothing is spent. True when someone acted.
 	bool attack(const FightParty& p, int& selected, int target, int now);
-	// The same actor's shot at no target (plan free-shot): an arrow along `ray` (the click's, or the middle of the
-	// view), when it could shoot (a ranged weapon worn); else nothing. True when it shot.
+	// A shot at no target (plan free-shot), by attack's rule of who acts among those with a ranged weapon worn: an
+	// arrow along `ray` (the click's, or the middle of the view); none ready has one: nothing. True when it shot.
 	bool shootFree(const FightParty& p, int selected, const ViewRay& ray, int now);
 	// Member `member` casts `spell` (plan magic-normal-spells, design.md Magic): a monster spell at monster `monster`
 	// (-1: the closest in view), a character spell on member `character` (unless it takes the whole party), the
@@ -198,8 +201,8 @@ class FightState {
 
 	// Per character: the share of its recovery still to wait (0 ready, 1 just acted).
 	[[nodiscard]] float recovering(int member) const;
-	// The character who acts now: `selected` if it is ready and able to fight, else the first such in party order; -1
-	// none (attack's actor).
+	// The character who is up now: `selected` if it is ready and able to fight (and not `done`), else the first such in
+	// party order; -1 none. Whom a "cannot reach" line names.
 	[[nodiscard]] int actor(const FightParty& p, int selected) const;
 
 	// The one who acted last and when (GameClock ms): its portrait flashes.
@@ -228,6 +231,12 @@ class FightState {
 
   private:
 	void place(const Tables& tables, const std::vector<Obstacle>& decor);
+	// Member `i` is ready, able to fight and not `done`.
+	[[nodiscard]] bool mayAct(const FightParty& p, int i) const;
+	// Who attacks (plan q-skips-archers): the first that mayAct and `can`, from `selected` on in party order, wrapping
+	// round; -1 none.
+	[[nodiscard]] int
+	attacker(const FightParty& p, int selected, const std::function<bool(const Character&)>& can) const;
 	void setUp(size_t i); // monster i shown with its model, its radius and recovery set; no model: gone
 	void restore(size_t i); // monster i as the map's kills say: its corpse where it fell, or gone (looted)
 	void died(const FightParty& p, int i);

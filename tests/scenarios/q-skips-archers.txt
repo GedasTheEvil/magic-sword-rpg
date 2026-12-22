@@ -1,0 +1,22 @@
+# Plan q-skips-archers: Q goes on to the next character with a bow, in real time and in turn mode, past those without.
+map pagirys
+at 273 121
+face 0
+size 480x270
+skill 1 bow normal
+wear 1 bow
+skill 4 bow normal
+wear 4 bow
+wait 1
+key Q
+wait 10
+key Q
+wait 10
+expect arrows == 2
+key Return
+wait 10
+key Q
+wait 10
+key Q
+wait 10
+expect arrows == 4

@@ -612,8 +612,9 @@ TEST_CASE("free-shot: an arrow at no target flies along the ray, the shooter rec
 	CHECK_FALSE(f.fight.shootFree(f.who(), 0, f.ahead(), 8)); // recovering, the others have no bow
 }
 
-TEST_CASE("free-shot: no shot for a melee-only character") {
+TEST_CASE("free-shot: no shot without an archer in the party") {
 	Range f;
+	f.party.members[0].doll[static_cast<size_t>(Slot::Ranged)].id.clear();
 	CHECK_FALSE(f.fight.shootFree(f.who(), 1, f.ahead(), 0));
 	CHECK(f.fight.missiles().empty());
 	CHECK(f.fight.recovering(1) == 0.f);
@@ -689,4 +690,91 @@ TEST_CASE("free-shot: an animal on the arrow's path flees, it does not turn host
 	run(f, 0.4f);
 	CHECK(f.fight.monsters()[0].state == MonsterState::Flee);
 	CHECK_FALSE(f.fight.monsters()[0].hostile);
+}
+
+// --- Who attacks (plan q-skips-archers) ---
+
+namespace {
+
+// Bows on the first and the last character: the two between cannot shoot.
+struct Archers : Range {
+	explicit Archers(float ratZ = 90.f) : Range(ratZ) {
+		party.members[3].doll[static_cast<size_t>(Slot::Ranged)].id = "bow";
+	}
+	// Nobody recovers but `members`.
+	void checkRecovering(const std::vector<int>& members) const {
+		for (int i = 0; i < PARTY_SIZE; i++) {
+			CAPTURE(i);
+			CHECK((fight.recovering(i) > 0.f) == std::ranges::contains(members, i));
+		}
+	}
+};
+
+} // namespace
+
+TEST_CASE("q-skips-archers: two free shots in a row are by the two archers") {
+	Archers f;
+	REQUIRE(f.fight.shootFree(f.who(), 0, f.ahead(), 0));
+	CHECK(f.fight.acted() == 0);
+	REQUIRE(f.fight.shootFree(f.who(), 0, f.ahead(), 1));
+	CHECK(f.fight.acted() == 3);
+	f.checkRecovering({0, 3});
+	CHECK(has(f.fight.takeEvents(), FightEvent::Kind::Release));
+	CHECK_FALSE(f.fight.shootFree(f.who(), 0, f.ahead(), 2));
+	CHECK(f.fight.takeEvents().empty());
+}
+
+TEST_CASE("q-skips-archers: the selected one without a bow, the next archer after it shoots, wrapping round") {
+	Archers f;
+	REQUIRE(f.fight.shootFree(f.who(), 1, f.ahead(), 0));
+	CHECK(f.fight.acted() == 3);
+	REQUIRE(f.fight.shootFree(f.who(), 1, f.ahead(), 1));
+	CHECK(f.fight.acted() == 0);
+	f.checkRecovering({0, 3});
+}
+
+TEST_CASE("q-skips-archers: a monster out of reach is shot by an archer, in reach the selected one strikes") {
+	Archers far(54.f);
+	int selected = 1;
+	REQUIRE(far.fight.attack(far.who(), selected, 0, 0));
+	CHECK(far.fight.acted() == 3);
+	CHECK(has(far.fight.takeEvents(), FightEvent::Kind::Release));
+	far.checkRecovering({3});
+
+	Archers near(62.5f);
+	REQUIRE(near.fight.attack(near.who(), selected, 0, 0));
+	CHECK(near.fight.acted() == 1);
+	CHECK(has(near.fight.takeEvents(), FightEvent::Kind::Swing));
+	near.checkRecovering({1});
+}
+
+TEST_CASE("q-skips-archers: nobody can reach: the selected one's line, nobody recovers") {
+	Range f(54.f);
+	f.party.members[0].doll[static_cast<size_t>(Slot::Ranged)].id.clear();
+	int selected = 1;
+	CHECK_FALSE(f.fight.attack(f.who(), selected, 0, 0));
+	CHECK(says(f.fight.takeEvents(), f.party.members[1].name + " cannot reach the Rat"));
+	CHECK_FALSE(f.fight.shootFree(f.who(), 1, f.ahead(), 0));
+	CHECK(f.fight.takeEvents().empty());
+	for (int i = 0; i < PARTY_SIZE; i++)
+		CHECK(f.fight.recovering(i) == 0.f);
+}
+
+TEST_CASE("q-skips-archers: in turn mode one who passed is not picked, one passed over can still act") {
+	Archers f;
+	FightParty round = f.who();
+	round.done[0] = true; // passed with B: no recovery, only the turn knows
+	REQUIRE(f.fight.shootFree(round, 1, f.ahead(), 0));
+	CHECK(f.fight.acted() == 3);
+	round.done[3] = true;
+	CHECK_FALSE(f.fight.shootFree(round, 1, f.ahead(), 1));
+	CHECK(f.fight.actor(round, 0) == 1); // passed over: still its turn
+	f.checkRecovering({3});
+
+	Archers far(54.f);
+	FightParty passed = far.who();
+	passed.done[0] = passed.done[3] = true;
+	int selected = 1;
+	CHECK_FALSE(far.fight.attack(passed, selected, 0, 0));
+	far.checkRecovering({});
 }
