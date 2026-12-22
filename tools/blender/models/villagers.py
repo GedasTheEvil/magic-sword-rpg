@@ -362,32 +362,57 @@ ROSTER = {
                     targets={"head/head-square": 0.5, "chin/chin-width-incr": 0.3}),
         face=dict(skin="#c48e68", eye="#4a5a5a", hair="#5a3e26", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.35,
                   cloth=LINEN, trim=RED_TRIM, bg="#5a6450", female=False),
-        height=1.84, walker=True, guard=True, model="baltic_guard_1"),
+        height=1.84, walker=True, guard="fur", model="baltic_guard_1"),
     "dargis": dict(  # about 27: fair hair, stubble, lean
         macros=dict(gender=1.0, age=0.53, muscle=0.7, weight=0.42,
                     targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.3}),
         face=dict(skin="#d8a27c", eye="#4a6a86", hair="#a8874e", hair_style="short", beard="stubble", brow=1.1,
                   cloth=UNDYED, trim=MOSS, bg="#5e5a48", female=False),
-        height=1.79, walker=True, guard=True, model="baltic_guard_2"),
+        height=1.79, walker=True, guard="fur", model="baltic_guard_2"),
     "gintaras": dict(  # about 50: a grey-brown beard; walks as Norbutas does (his model)
         macros=dict(gender=1.0, age=0.7, muscle=0.65, weight=0.5,
                     targets={"head/head-rectangular": 0.4}),
         face=dict(skin="#cc9672", eye="#5a5a4a", hair="#7a6c5a", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
                   cloth=LINEN, trim=MOSS, bg="#645a4a", female=False),
-        height=1.8, walker=False, guard=True),
+        height=1.8, walker=False, guard="fur"),
     # ---- the hill fort's guards (plan fort-guards)
     "skomantas": dict(  # the patrol, about 35: dark brown hair and beard; walks as Dargis does (his model)
         macros=dict(gender=1.0, age=0.58, muscle=0.75, weight=0.5,
                     targets={"head/head-oval": 0.3, "chin/chin-width-incr": 0.2}),
         face=dict(skin="#c08a66", eye="#5a4a3a", hair="#3e2c1e", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
                   cloth=UNDYED, trim=MOSS, bg="#4e5a4a", female=False),
-        height=1.79, walker=False, guard=True),
+        height=1.79, walker=False, guard="fur"),
     "vykintas": dict(  # the archer in the fort, about 45: a long red-blond moustache and beard, narrow face
         macros=dict(gender=1.0, age=0.66, muscle=0.7, weight=0.45,
                     targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.2}),
         face=dict(skin="#d09a78", eye="#4e6e7e", hair="#9a6a3a", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="full", brow=1.2,
                   cloth=LINEN, trim=WOAD, bg="#565a62", female=False),
-        height=1.82, walker=True, guard=True, model="baltic_guard_3"),
+        height=1.82, walker=True, guard="fur", model="baltic_guard_3"),
+    # ---- the duke's castle guards in Kernavė (plan leitis-guards): Leitis, their gear plan leitis-gear's
+    "mantvydas": dict(  # at the gate, about 38: a full brown beard
+        macros=dict(gender=1.0, age=0.61, muscle=0.85, weight=0.55,
+                    targets={"head/head-square": 0.4, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#c89270", eye="#4a5e70", hair="#5a4028", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.35,
+                  cloth=LINEN, trim=MADDER, bg="#5a3a34", female=False),
+        height=1.88, walker=True, guard="leitis", model="leitis_1"),
+    "tautginas": dict(  # at the gate, about 28: fair, stubble
+        macros=dict(gender=1.0, age=0.54, muscle=0.85, weight=0.45,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.4}),
+        face=dict(skin="#dba880", eye="#50708c", hair="#b0905a", hair_style="short", beard="stubble", brow=1.15,
+                  cloth=LINEN, trim=MADDER, bg="#4e4a52", female=False),
+        height=1.9, walker=True, guard="leitis", model="leitis_2"),
+    "vilgaudas": dict(  # in the yard, about 50: a grey moustache and short beard
+        macros=dict(gender=1.0, age=0.7, muscle=0.78, weight=0.55,
+                    targets={"head/head-rectangular": 0.5}),
+        face=dict(skin="#cc9674", eye="#5a6058", hair="#8a8478", hair_style="short", hair_asset="short01", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.25,
+                  cloth=LINEN, trim=MADDER, bg="#54483c", female=False),
+        height=1.85, walker=True, guard="leitis", model="leitis_3"),
+    "jaugaila": dict(  # in the yard, about 33: a dark short beard; walks as Mantvydas does (his model)
+        macros=dict(gender=1.0, age=0.57, muscle=0.82, weight=0.5,
+                    targets={"head/head-round": 0.3, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#bf8862", eye="#4a3a2a", hair="#35271c", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard"], beard="full", brow=1.3,
+                  cloth=LINEN, trim=MADDER, bg="#4a4e46", female=False),
+        height=1.86, walker=False, guard="leitis"),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

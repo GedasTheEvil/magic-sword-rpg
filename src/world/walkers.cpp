@@ -37,7 +37,8 @@ Walkers::Walkers(const Region& region, const Tables& tables, const std::vector<O
 			for (const auto& [x, z] : p.path)
 				w.points.push_back({x, z});
 		}
-		w.yawDeg = static_cast<float>((p.line * 97) % 360);
+		w.watch = p.yaw;
+		w.yawDeg = p.yaw.value_or(static_cast<float>((p.line * 97) % 360));
 		w.timer = static_cast<float>(rng.range(0, 30)) / 10.f;
 		all.push_back(w);
 	}
@@ -96,6 +97,9 @@ void Walkers::update(const Region& region, const Ground& ground, const PartySpot
 	for (size_t i = 0; i < all.size(); i++) {
 		Walker& w = all[i];
 		if (w.state == WalkerState::Stand) {
+			// Its watch again once the party it talked to has gone.
+			if (w.watch && planDistance(w.x, w.z, party.x, party.z) > TALK_REACH * 2.f)
+				w.yawDeg += std::clamp(angleTo(w.yawDeg, *w.watch), -TURN_SPEED * seconds, TURN_SPEED * seconds);
 			w.timer -= seconds;
 			if (w.timer <= 0.f) {
 				w.timer = PAUSE * (1.f + static_cast<float>(rng.range(0, 100)) / 100.f);

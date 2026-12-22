@@ -36,6 +36,10 @@ anselm	Anselm	a missionary	Brother Anselm, a monk of the Order who left its wall
 vytenis	Vytenis	the Duke of Kernavė	Vytenis, Duke of the Baltic lands and lord of Kernavė. His letters went out to every land; the peoples who answered them fill his city.		duke_hall							baltic olden	
 daugirdas	Daugirdas	the duke's steward	Daugirdas, the duke's steward. He keeps the hall's door and the castle's stores, and he remembers every face that came up the ramp.		duke_hall							baltic olden	
 budvydas	Budvydas	a gate guard	Budvydas, a guard of Kernavė's south gate. He watches the river road for the duke.				guard_1		1.84		0.8	baltic olden	
+mantvydas	Mantvydas	a Leitis	Mantvydas stands his watch at the castle gate. He has carried the duke's sign for fifteen years, and nobody has walked past him unasked.			leitis	leitis_1		1.88		1.0	baltic olden	leitis_guard
+tautginas	Tautginas	a Leitis	Tautginas, the youngest Leitis at the gate. His mail is new and he polishes it every evening.			leitis	leitis_2		1.9		1.0	baltic olden	leitis_guard
+vilgaudas	Vilgaudas	a Leitis	Vilgaudas, the oldest of the duke's Leitis. He walks the palisade and counts the posts, and he knows when one is loose.			leitis	leitis_3		1.85		0.9	baltic olden	leitis_guard
+jaugaila	Jaugaila	a Leitis	Jaugaila walks the castle yard with his spear on his shoulder of a morning and in his hand by noon.			leitis	leitis_1		1.86		1.0	baltic olden	leitis_guard
 wendel	Wendel	a merchant	Wendel, a merchant from over the sea. He came to Kernavė with one wagon on the word of the duke's letter; now he owns four.		germanic_merchant							germanic	
 hartwig	Hartwig	the master at arms	Hartwig, an old soldier who sold his sword to half the lords of the west. The duke pays him to teach, not to fight.		drill_hall							germanic olden	
 jost	Jost	a cooper	Jost, a cooper of the Germanic district. Half the beer in Kernavė sits in his barrels.				german_man_1		1.79		1.0	germanic	

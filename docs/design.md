@@ -497,7 +497,8 @@ leaves a party that keeps away alone). `hostile` rushes the party once it notice
 loses the party, then wanders. **Whatever walks outside can be killed, no exceptions** (user 2026-12-14): the
 villagers too. Attacking one (Q with a villager the nearest in view) turns all the region's walkers into monsters
 (the monsters.tsv row their npcs.tsv `fights` names, default `villager`, with each one's name, model and size; a guard
-is a `baltic_guard`), all hostile; the map remembers it, saved
+is a `baltic_guard`, a Leitis at the duke's castle a `leitis_guard`, far above the first levels: plan
+[leitis-guards](plan/leitis-guards.feature.md)), all hostile; the map remembers it, saved
 (they come back hostile), their corpses as any monster's. A villager is a monster: its right-click shows
 the monster info (plan monster-info), no tooltip of its own.
 
@@ -915,7 +916,8 @@ the message line when it comes in reach. Walking to within 0.6 m of an edge with
 asks again once the party went 3 m from it. Yes arrives 2 m inside the neighbour's opposite edge, as far along it,
 looking the same way. Every arrival moves to the nearest walkable ground (a footing, no wall or box, no water deeper
 than it wades). The travel days pass on the clock ([Time](#time)); on foot they eat food. The building screen shows the building's people ([People](#people)).
-A `walker ID X Z [radius R] [path X,Z;X,Z...]` line places a villager in a region's street (plan village-walkers):
+A `walker ID X Z [radius R] [path X,Z;X,Z...] [yaw D]` line places a villager in a region's street (plan village-walkers;
+`yaw`: the way one that only stands looks, plan leitis-guards):
 an npcs.tsv row with a model; the checker wants its place and path points within reach of the party.
 
 **The body.** The party is one cylinder, radius 0.4 m, height 1.8 m, eyes at 1.6 m; it steps up 0.5 m, walks slopes

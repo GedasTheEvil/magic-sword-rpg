@@ -1,0 +1,18 @@
+# Plan leitis-guards: a Leitis at the castle gate shot at (Q): every walker turns, he comes and thrusts his spear.
+map kernave
+size 640x360
+at 235 236
+face 45
+skill 1 bow normal
+wear 1 bow
+wait 3
+key Q
+wait 3
+expect walkers == 0
+expect hostile >= 2
+wait 40
+shot thrust-1
+wait 6
+shot thrust-2
+wait 6
+shot thrust-3

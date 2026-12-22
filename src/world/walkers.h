@@ -8,6 +8,7 @@
 #include "tables.h"
 #include "../core/rng.h"
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 // The villagers walking a region (plan village-walkers, design.md Maps): each walks to a random point within its
@@ -35,6 +36,7 @@ struct Walker {
 	float yawDeg = 0.f; // 0 north, anticlockwise from above (as the model is drawn, less its facing)
 	float homeX = 0.f, homeZ = 0.f;
 	float radius = 0.f; // its wander round home; 0 with a path: it walks the path
+	std::optional<float> watch; // the way it looks while it stands its watch (its line's `yaw`; plan leitis-guards)
 	std::vector<PlanPoint> points; // its path's points (home first); empty: it wanders
 	int next = 0; // the path point it walks to...
 	int step = 1; // ...and which way it goes along the path

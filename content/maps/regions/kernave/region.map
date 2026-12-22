@@ -917,6 +917,13 @@ decor well_sweep 207.25 214.91 yaw 45
 # Daugirdas lets in to the duke Vytenis only a party with his letter, or one that gave it).
 door 219.1 221.1 screen duke_hall yaw 225
 
+# The duke's Leitis (plan leitis-guards): two before the castle gate, looking down the ramp, one along the palisade
+# outside, one in the yard.
+walker mantvydas 231.65 230.4 yaw 225
+walker tautginas 228.4 233.65 yaw 225
+walker vilgaudas 234 228.5 path 236,220;234,211;227.5,204.5
+walker jaugaila 221.5 225.5 path 211.5,227.5
+
 # The guard of the south gate (plan kernave-duke): Budvydas, just inside it, by the river road.
 walker budvydas 298 379 radius 2
 

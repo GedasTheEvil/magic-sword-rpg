@@ -35,15 +35,16 @@ struct RegionEdge {
 	std::string needs; // the quest (quests.tsv) that opens it once done (plan travel-locks); empty: open
 };
 
-// A villager walking the region (plan village-walkers): `walker ID X Z [radius METRES] [path X,Z;X,Z...]`, an
-// npcs.tsv row with a model. It wanders round (x, z) within the radius, or walks the path's points in turn (from
-// (x, z), back and forth).
+// A villager walking the region (plan village-walkers): `walker ID X Z [radius METRES] [path X,Z;X,Z...]
+// [yaw DEG]`, an npcs.tsv row with a model. It wanders round (x, z) within the radius, or walks the path's points in
+// turn (from (x, z), back and forth), or stands there, looking along `yaw` (plan leitis-guards; else any way).
 struct PlacedWalker {
 	std::string id;
 	float x = 0.f, z = 0.f;
 	float radius = 0.f;
 	std::vector<std::pair<float, float>> path; // (x, z) each
 	int line = 0;
+	std::optional<float> yaw;
 };
 
 // Reagents growing in the region (plan foraging): `forage ITEM X Z [count N] [radius METRES] [id KEY]`, a

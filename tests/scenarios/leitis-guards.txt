@@ -1,0 +1,7 @@
+# Plan leitis-guards: the two Leitis before Kernavė's castle gate, looking down the ramp; one talks.
+map kernave
+size 960x540
+at 234.5 236
+face 45
+wait 3
+shot gate

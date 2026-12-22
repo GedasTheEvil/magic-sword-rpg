@@ -1074,11 +1074,67 @@ def fur_parts(src, head, objs):
     objs.append(scalp(head, "fur_cap", fur("fur_cap", (70, 50, 34)), "short", low=head.zcut + 0.07, grow=0.016, thick=0.01))
 
 
-def figure(face, n, extra=None, macros=None, guard=False):
+def leitis_parts(src, head, objs):
+    """A Leitis (plan leitis-guards) on his own body, single sheets of it as fur_parts: mail to the elbows and mid-thigh
+    for the tunic, the red surcoat with the duke's sign and a yellow hem, a belt, steel shoulders and forearms, the helm."""
+    for o in [o for o in objs if o.name.startswith("tunic")]:
+        objs.remove(o)
+        bpy.data.objects.remove(o)
+    tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
+    neck = J["neck"]
+
+    def off_neck(co):
+        return co.z < 1.4 or math.hypot(co.x - neck.x, co.y - neck.y) > 0.07
+
+    def above_elbow(i, co):
+        return all(W["fore" + s][i] < 0.3 or forearm_t(i, co, s.lower()) < 0.15 for s in "RL")
+    hands = [a + b for a, b in zip(W["handR"], W["handL"])]
+    objs.append(cloth_region(src, "mail", mail_material(), lambda i, co: tights[i] > 0.5 and legs[i] < 0.5 and hands[i] < 0.1
+                             and (co.z > 1.36 or arms[i] > 0.3) and off_neck(co) and above_elbow(i, co), 0.022))
+    objs.append(cloth_region(src, "tunic_skirt_mail", mail_material(), lambda i, co: skirt[i] > 0.5 and 0.6 < co.z < 0.86, 0.026))
+    red, yellow = surcoat_red(), leitis_yellow()
+    coat = cloth_region(src, "surcoat", red, lambda i, co: tights[i] > 0.5 and legs[i] < 0.5 and arms[i] < 0.42 and co.z > 0.98
+                        and off_neck(co), 0.04)
+    hem = cloth_region(src, "tunic_skirt_coat", red, lambda i, co: skirt[i] > 0.5 and co.z > 0.7, 0.044)
+    chest = V((0, min(v.co.y for v in coat.data.vertices if abs(v.co.x) < 0.05 and abs(v.co.z - 1.28) < 0.05), 1.28))
+    half = 0.1
+
+    def near(co):
+        return co.y < chest.y + 0.1 and abs(co.x) < half * 1.15 and abs(co.z - chest.z) < half * 1.15
+    for ob in (coat, hem):
+        ob.data.materials.append(yellow)
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        for _ in range(3):
+            fine = [e for e in bm.edges if e.calc_length() > 0.005 and all(near(v.co) if ob is coat else v.co.z < 0.76 for v in e.verts)]
+            if fine:
+                bmesh.ops.subdivide_edges(bm, edges=fine, cuts=1, use_grid_fill=True)
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if (ob is hem and c.z < 0.728) or (ob is coat and near(c) and duke_sign.on_sign(c.x / half, (c.z - chest.z) / half)):
+                f.material_index = 1
+        bm.to_mesh(ob.data)
+        bm.free()
+        objs.append(ob)
+    objs.append(thicken(cloth_region(src, "guard_belt", leather_dark(), lambda i, co: (
+        tights[i] > 0.5 or skirt[i] > 0.5) and arms[i] < 0.3 and 0.96 < co.z < 1.04, 0.058), 0.004))
+    p = Parts()
+    pauldrons(p, 0.012, 3)
+    for s in ("r", "l"):
+        el, wr = J[s + "_el"], J[s + "_wr"]
+        p.limb(el.lerp(wr, 0.1), el.lerp(wr, 0.92), 0.056, 0.044)
+    objs.append(solid(p, "leitis_plates", steel("leitis_plate", (0.62, 0.63, 0.66, 1), 0.26), voxel=0.006, smooth=2))
+    objs += leitis_helm(head)
+
+
+GUARD_DRESS = {"fur": fur_parts, "leitis": leitis_parts}  # a ROSTER row's `guard`
+
+
+def figure(face, n, extra=None, macros=None, guard=None):
     """Portrait n's figure: its MPFB body in its skin, its eyes, hair, beard and headgear, its clothes (posed, turned
     by YAW), its right fist alone, and its head's frame (turned too). `extra`: more MPFB targets (an expression);
-    `macros`: a body of its own instead of portrait n's (a villager, villagers.py; n its id); `guard`: in a
-    village guard's furs."""
+    `macros`: a body of its own instead of portrait n's (a villager, villagers.py; n its id); `guard`: a
+    guard's dress, "fur" or "leitis" (GUARD_DRESS)."""
     src = BODY.body(n if macros is None else macros, "body_%s" % n, extra)
     head, skin = skin_objects(face, n, src, doll_body.people_of(doll_body.MACROS[n] if macros is None else macros))
     objs = [skin]
@@ -1087,7 +1143,7 @@ def figure(face, n, extra=None, macros=None, guard=False):
     hair_parts(face, head, objs)
     clothes(face, n, src, objs)
     if guard:
-        fur_parts(src, head, objs)
+        GUARD_DRESS[guard](src, head, objs)
     hand = right_hand(skin)
     remove([src])
     return pose(objs), pose([hand])[0], Matrix.Rotation(YAW, 4, "Z") @ head.frame
@@ -1493,9 +1549,10 @@ def leitis_armour():
     return objs
 
 
-def leitis_helm():
-    """A tall conical helm with a brim band, mail hanging from it round the face and the neck."""
-    head = Head(ENV)
+def leitis_helm(head=None):
+    """A tall conical helm with a brim band, mail hanging from it round the face and the neck. `head`: a person's own
+    (plan leitis-guards), else the doll's."""
+    head = head or Head(ENV)
     bright = steel("leitis_helm_steel", (0.64, 0.65, 0.68, 1), 0.24)
 
     def cone(p):
@@ -1521,11 +1578,11 @@ def leitis_helm():
 SHIELD_W, SHIELD_H = 0.375, 0.72  # the Leitis's pavise: 2 x 4 cells on the doll's picture
 
 
-def leitis_shield():
+def leitis_shield(at=None, coarse=False):
     """A tall ridged pavise: brown leather over boards, a red lozenge with the duke's sign, a brass boss near each
-    corner, a stitched dark rim."""
-    c = J["l_fist"] + V((0.02, -0.085, -0.03))
-    turn = Matrix.Translation(c) @ Matrix.Rotation(-0.3 - YAW, 4, "Z")
+    corner, a stitched dark rim. `at`: where it goes (its middle at the origin, its face to -Y), else before the
+    doll's left fist. `coarse`: the bare board of few faces, a low-poly model's own."""
+    turn = at or Matrix.Translation(J["l_fist"] + V((0.02, -0.085, -0.03))) @ Matrix.Rotation(-0.3 - YAW, 4, "Z")
     brown = material("leitis_board", srgb(104, 64, 36), rough=0.6, noise=0.45, scale=9, bump=0.25)
     hw, hh = SHIELD_W / 2, SHIELD_H / 2
 
@@ -1534,7 +1591,7 @@ def leitis_shield():
 
     def depth(x):  # the face bends back to its sides, a round ridge runs down its middle
         return 1.1 * x * x - 0.03 * math.exp(-(x / 0.035) ** 2)
-    nx, nz = 150, 300
+    nx, nz = (10, 3) if coarse else (150, 300)
     p = Parts()
     rows = []
     for j in range(nz + 1):
@@ -1556,6 +1613,9 @@ def leitis_shield():
     solidify.thickness = 0.014
     solidify.offset = -1.0
     apply_mods(ob)
+    if coarse:
+        ob.data.transform(turn)
+        return [ob]
     p = Parts()
     for sx in (-1, 1):
         for z in (0.25, -0.22):

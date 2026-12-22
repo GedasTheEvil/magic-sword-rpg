@@ -1,0 +1,21 @@
+# The duke's castle guards (plan leitis-guards), Leitis. One of these lines, at random, when talked to.
+line
+The duke's hall is open to those he called. Speak with Daugirdas at the door, and keep your blades in their sheaths.
+
+line
+Keep the peace on this hill. We ask once.
+
+line
+The sign on my chest is the duke's. While I wear it, I stand where he puts me.
+
+line
+Four peoples live down there, and they quarrel in four tongues. Up here there is one law.
+
+line
+The Order builds in brick. Brick does not hold a hill. Men do.
+
+line
+A long spear, a tall shield and a friend at each shoulder. No rider has broken that yet.
+
+line
+I took the oath under the oak, before the duke and before Perkūnas. It was a short oath. It is a long watch.

@@ -140,7 +140,7 @@ def npcs(args):
     for vid in which:
         v = villagers.ROSTER[vid]
         pd.BODY.tilt_head(0)
-        objs, hand, frame = pd.figure(v["face"], vid, macros=v["macros"], guard=v.get("guard", False))
+        objs, hand, frame = pd.figure(v["face"], vid, macros=v["macros"], guard=v.get("guard"))
         frame_camera(frame, args.size)
         path = os.path.join(args.out, vid, "neutral.png")
         os.makedirs(os.path.dirname(path), exist_ok=True)

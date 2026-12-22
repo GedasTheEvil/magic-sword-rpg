@@ -109,9 +109,11 @@ bool readPath(std::string_view word, std::vector<std::pair<float, float>>& out) 
 }
 
 void readWalker(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "walker ID X Z [radius METRES] [path X,Z;X,Z...]");
+	LineReader r(line, errors, "walker ID X Z [radius METRES] [path X,Z;X,Z...] [yaw DEG]");
 	PlacedWalker w{r.word(1), r.number(2, "x"), r.number(3, "z"), r.optionNumber("radius", 0.f), {}, line.number};
 	const std::string path = r.optionWord("path", "");
+	if (!r.optionWord("yaw", "").empty())
+		w.yaw = r.optionNumber("yaw", 0.f);
 	if (!r.ok())
 		return;
 	if (w.radius < 0.f)
@@ -120,6 +122,8 @@ void readWalker(const MapLine& line, RegionText& text, MapErrors& errors) {
 		errors.add(line.number, "path must be points X,Z apart by ';' (path 10,20;14,26)");
 	else if (!w.path.empty() && w.radius > 0.f)
 		errors.add(line.number, "a walker has a radius or a path, not both");
+	else if (w.yaw && (!w.path.empty() || w.radius > 0.f))
+		errors.add(line.number, "a yaw is for a walker that stands (no radius, no path)");
 	else
 		text.walkers.push_back(w);
 }

@@ -549,6 +549,95 @@ def with_axe(pose_fn, grip, in_hand):
     return posed
 
 
+# ---------------------------------------------------------------- a Leitis' gear (plan leitis-guards)
+
+SPEAR, SPEAR_GRIP = 2.1, 1.14  # metres: its length, the fist's place from its butt
+
+
+def shield_arm(rig):
+    aim_arm(rig, "L", V((0.25, -0.2, -1.0)), V((-0.6, -0.8, -0.05)))
+
+
+def spear_arm(rig, back=0.0, out=0.0):
+    """The right arm with the spear upright; drawn `back`, thrust `out` (0 to 1)."""
+    upper = V((-0.2, 0.05, -1.0)).lerp(V((-0.25, 0.75, -0.65)), back).lerp(V((-0.05, -0.85, -0.5)), out)
+    fore = V((-0.12, -1.0, -0.12)).lerp(V((-0.05, -1.0, -0.35)), back).lerp(V((0.05, -1.0, 0.12)), out)
+    aim_arm(rig, "R", upper, fore)
+
+
+def fist_of(rig, s):
+    b = rig.pose.bones
+    return b["finger3-1." + s].head.lerp(b["finger3-2." + s].tail, 0.5)
+
+
+def place_spear(rig, way, lift=0.0, floor=None):
+    """AXE_BONE so the spear lies in the right fist along `way`, `lift` metres up it; not below `floor`."""
+    pb, way = rig.pose.bones[AXE_BONE], way.normalized()
+    at = fist_of(rig, "R") + way * lift
+    if floor is not None:
+        at.z = max(floor, at.z)
+    rest = pb.bone.matrix_local
+    pb.matrix = Matrix.Translation(at) @ V((0, 0, 1)).rotation_difference(way).to_matrix().to_4x4() @ Matrix.Translation(
+        -rest.translation) @ rest
+    doll_body._update()
+
+
+UP = V((0, 0, 1))
+
+
+def leitis_pose(pose_fn):
+    """pose_fn's legs and trunk, the arms with the shield and the spear."""
+    def posed(rig, gait, t, basket):
+        pose_fn(rig, gait, t, basket)
+        shield_arm(rig)
+        if pose_fn is att_pose:
+            level = ease(0.0, 0.25, t) * (1 - ease(0.75, 1.0, t))
+            out = ease(0.42, 0.58, t) * (1 - ease(0.66, 0.9, t))
+            spear_arm(rig, level * (1 - out), out)
+            doll_body._update()
+            place_spear(rig, UP.lerp(V((0.03, -1.0, 0.04)), level), lift=0.35 * level)
+        elif pose_fn is die_pose:
+            die_pose(rig, gait, t, basket)
+            place_spear(rig, UP.lerp(V((-0.35, -1.0, 0.0)), ease(0.1, 0.8, t)), floor=0.05)
+        else:
+            spear_arm(rig)
+            doll_body._update()
+            place_spear(rig, V((0.0, -0.05, 1.0)), lift=0.1 if pose_fn is walk_pose else 0.0)
+    return posed
+
+
+def leitis_gear(rig, gait):
+    """The tall shield on the left forearm; the spear on AXE_BONE."""
+    rigid = {}
+    reset(rig)
+    shield_arm(rig)
+    doll_body._update()
+    fore = rig.pose.bones["lowerarm02.L"]
+    turn = math.radians(38)
+    ahead = V((math.sin(turn), -math.cos(turn), 0))
+    middle = fore.head.lerp(fore.tail, 0.5) + V((0, 0, -0.12))
+    reach = max((q - middle).dot(ahead) for f in range(1, 6) for q in [rig.pose.bones[f"finger{f}-2.L"].head])
+    at = Matrix.Translation(middle + ahead * (reach + 0.08)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Scale(1.3, 4)
+    fine, coarse = pd.leitis_shield(at), pd.leitis_shield(at, coarse=True)  # collapsing the thin board tears it
+    for o in fine:
+        o["high_only"] = True
+    for o in coarse:
+        o["low_only"] = True
+    shield = fine + coarse
+    for o in shield:
+        rigid[o] = "lowerarm02.L"
+    to_rest(rig, "lowerarm02.L", shield)
+    rest = rig.data.bones[AXE_BONE].matrix_local.translation
+    for o in pd.weapon_objects("leitis_spear", SPEAR, "leitis_spear"):
+        o.data.transform(Matrix.Translation(rest - V((0, 0, SPEAR_GRIP))))
+        rigid[o] = AXE_BONE
+    reset(rig)
+    return rigid, None
+
+
+GUARD_GEAR = {"fur": guard_gear, "leitis": leitis_gear}  # a ROSTER row's `guard`
+
+
 def make_clip(rig, gait, name, frames, pose_fn, basket, loop=True):
     """A loop's key `frames` is its key 0 (frames 0..N-1 exported); a one-shot's last key is its last frame."""
     action = bpy.data.actions.new(name)
@@ -745,12 +834,13 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     guard, grip = v.get("guard"), None
     if guard:
         # the bake would find the shirt below the vest: left out where that covers it
-        trim(objs, "tunic", lambda co: 0.92 < co.z < 1.42 and abs(co.x) < 0.15)
-        pd.fur_parts(src, head, objs)
+        if guard == "fur":
+            trim(objs, "tunic", lambda co: 0.92 < co.z < 1.42 and abs(co.x) < 0.15)
+        pd.GUARD_DRESS[guard](src, head, objs)
         add_axe_bone(rig)
-        rigid, grip = guard_gear(rig, Gait(rig))
+        rigid, grip = GUARD_GEAR[guard](rig, Gait(rig))
         objs += rigid
-        for m in {m for o in rigid for m in o.data.materials if m}:  # a metal has no diffuse colour: baked black
+        for m in {m for o in objs for m in o.data.materials if m and m.node_tree}:  # a metal has no diffuse colour: baked black
             for n in m.node_tree.nodes:
                 if n.type == "BSDF_PRINCIPLED":
                     for link in list(n.inputs["Metallic"].links):
@@ -771,12 +861,20 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
         g = o.vertex_groups.new(name="face_detail")
         ids = [vv.index for vv in o.data.vertices if (vv.co - eyes).length < 0.12 and vv.co.y < eyes.y + 0.04]
         g.add(ids, FACE_KEEP, "REPLACE")
+    ready = [o for o in objs if o.get("low_only")]  # few faces already: joined after the decimation
+    objs = [o for o in objs if o not in ready]
+    parts = []
+    for o in objs:
+        if not o.get("high_only"):
+            c = o.copy()
+            c.data = o.data.copy()
+            bpy.context.scene.collection.objects.link(c)
+            parts.append(c)
     high = join_all(objs, "high")
-    low = high.copy()
-    low.data = high.data.copy()
-    low.name = "villager"
-    bpy.context.scene.collection.objects.link(low)
+    low = join_all(parts, "villager")
     decimate(low, TARGET_VERTS, os.environ.get("FACE_GROUP", "face_detail"))
+    if ready:
+        low = join_all([low] + ready, "villager")
     if marks:
         high = join_all([high] + marks, "high")
     print("VERTS high", len(high.data.vertices), "low", len(low.data.vertices), "tris",
@@ -810,12 +908,14 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     basket = bool(v.get("basket"))
 
     def of(pose_fn, in_hand=False):
+        if guard == "leitis":
+            return leitis_pose(pose_fn)
         return with_axe(pose_fn, grip, in_hand) if guard else pose_fn
     walk = make_clip(rig, gait, "walk", WALK_FRAMES, of(walk_pose), basket)
     idle = make_clip(rig, gait, "idle", IDLE_FRAMES, of(idle_pose), basket)
     att = make_clip(rig, gait, "att", ATT_FRAMES, of(att_pose, True), basket)
     die = make_clip(rig, gait, "die", DIE_FRAMES, of(die_pose), basket, loop=False)
-    shot = make_clip(rig, gait, "att_ranged", SHOT_FRAMES, of(shot_pose), basket, loop=False) if guard else None
+    shot = make_clip(rig, gait, "att_ranged", SHOT_FRAMES, of(shot_pose), basket, loop=False) if guard == "fur" else None
     # facing +Y (the game's north), at the person's height
     k = v["height"] / HEIGHT
     rig.rotation_euler = (0, 0, math.pi)

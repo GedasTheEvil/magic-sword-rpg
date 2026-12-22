@@ -96,6 +96,7 @@ TEST_CASE("village-walkers: a bad walker line is an error on its line") {
 	CHECK(error("walker linas 1 2 path 3;4\n").find("points X,Z") != std::string::npos);
 	CHECK(error("walker linas 1 2 path 3,x\n").find("points X,Z") != std::string::npos);
 	CHECK(error("walker linas 1 2 radius 3 path 3,4\n").find("not both") != std::string::npos);
+	CHECK(error("walker linas 1 2 radius 3 yaw 90\n").find("yaw") != std::string::npos);
 	CHECK(error("walker linas 1\n").find("too few words") != std::string::npos);
 }
 
@@ -186,6 +187,26 @@ TEST_CASE("village-walkers: talked to, it turns to the party; the reach for talk
 	CHECK(w.walkers.inReach(party, 0.f) == 0); // the party looks north, at it
 	CHECK(w.walkers.inReach(party, 180.f) == -1); // looking away
 	CHECK(w.walkers.inReach(partyAt(40.f, 44.f), 0.f) == -1); // 4 m: out of reach
+}
+
+TEST_CASE("leitis-guards: a guard with a yaw keeps his watch: turned to the party in a talk, back once it has gone") {
+	MapErrors errors("r.map");
+	const RegionText t = parse("walker linas 40 40 yaw 225\nwalker butrimas 50 50\n", errors);
+	CHECK(errors.empty());
+	REQUIRE(t.walkers.size() == 2);
+	CHECK(t.walkers[0].yaw == 225.f);
+	CHECK(!t.walkers[1].yaw);
+	World w(t.walkers);
+	const Walker& guard = w.walkers.all[0];
+	const auto off = [&guard](float yaw) { return std::abs(std::remainder(guard.yawDeg - yaw, 360.f)); };
+	CHECK(off(225.f) < 1.f);
+	const PartySpot party = partyAt(40.f, 38.f); // north of him
+	w.walkers.talkTo(0, party);
+	w.run(party, 10.f);
+	CHECK(off(0.f) < 1.f); // it still stands there
+	w.run(partyAt(40.f, 20.f), 10.f);
+	CHECK(off(225.f) < 1.f);
+	CHECK(guard.x == doctest::Approx(40.f));
 }
 
 TEST_CASE("village-walkers: they block the party: a box each, never stood on") {

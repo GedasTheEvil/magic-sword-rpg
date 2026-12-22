@@ -1,0 +1,11 @@
+# Plan leitis-guards: Tautginas at Kernavė's castle gate talks.
+map kernave
+size 960x540
+at 230.2 235.3
+face 45
+wait 3
+shot near
+key Space
+wait 2
+expect screen == talk
+shot talk
