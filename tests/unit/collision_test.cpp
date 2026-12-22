@@ -7,6 +7,7 @@
 #include <cmath>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -330,6 +331,24 @@ TEST_CASE("collision: the village buildings") {
 		Body beside = standing(ground, 34.8f, 41.f);
 		hold(ground, beside, north(), 3.f);
 		CHECK(beside.z == doctest::Approx(30.f + 4.f + RADIUS).epsilon(0.001));
+	}
+	SUBCASE("plan guild-houses: the party reaches each guild's door, a guild's front (its first box) stops it") {
+		const std::pair<const char*, float> fronts[] = {
+			{"guild_water", 2.75f},
+			{"guild_earth", 3.9f},
+			{"guild_body", 2.65f},
+			{"guild_spirit", 3.75f},
+			{"guild_mind", 5.25f}
+		};
+		for (const auto& [id, front] : fronts) {
+			CAPTURE(id);
+			const std::vector<Obstacle> house = placedRow(*tables, id, 32.f, 30.f);
+			const ObstacleGround ground(outdoor, house);
+			Body body = standing(ground, 32.f, 41.f);
+			hold(ground, body, north(), 4.f);
+			CHECK(body.z == doctest::Approx(30.f + front + RADIUS).epsilon(0.001));
+			CHECK(body.feet == doctest::Approx(0.f));
+		}
 	}
 	SUBCASE("the way through the gate is free") {
 		const std::vector<Obstacle> gate = placedRow(*tables, "palisade_gate", 32.f, 30.f);

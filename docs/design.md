@@ -88,6 +88,12 @@ out, a steep red tile roof, a stone chimney; a Slavic one (`izba`) is of honey-c
 gable boards and window surrounds, blue shutters, a carved porch, one horse's head on the ridge. The Christian church
 of a town outside the Order's lands (`wooden_church`) is of tarred planks: a bell tower with a spire and a cross over
 its door, the nave, a chancel. Yards for `decor.py place`: `germanic_yard`, `slavic_yard`.
+Guild houses (the user saw the looks 2026-12-22, no objection; plan guild-houses): Baltic, one model per school in every
+town; the five new ones wear the spellbook's school sign on the front, in the school's colour, and tell the school by their shape. Water: a well and
+blue cloth drying, blue wave boards along the eaves (it stands by water where there is some). Earth: half sunk in the ground, a turf
+roof down to the grass, stone round the door. Body: herbs drying in rows under a deep eave, herb beds. Spirit: a roof
+steep as a spire, a gold sun, carved roofed poles with ancestors' faces along the way in. Mind: a low quiet house in a yard shut
+off by a wall, the gate its door. Fire (a stone plinth, flames, a sun) and Air (a tower with chimes and a vane) are older.
 
 **The duke's sign** (the user, 2026-12-20; plan [leitis-gear](plan/leitis-gear.feature.draft.opus.md)): yellow on red,
 a mix of Baltic (the duke's people) and Roman (the origin of nobility), as the real Columns of Gediminas are partly

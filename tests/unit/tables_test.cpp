@@ -300,6 +300,15 @@ TEST_CASE("the shipped tables load, and every file they name exists") {
 	const std::vector<CollisionBox>& izba = tables->decorRow("izba")->box.boxes;
 	CHECK(izba.at(2).height <= BodyTuning::STEP);
 	CHECK(izba.at(1).height - izba.at(2).height <= BodyTuning::STEP);
+	// Plan guild-houses: a house per school, too high to climb, and the screen behind its door.
+	for (const char* school : {"fire", "air", "water", "earth", "body", "spirit", "mind"}) {
+		CAPTURE(school);
+		const DecorRow* row = tables->decorRow(std::string("guild_") + school);
+		REQUIRE(row != nullptr);
+		REQUIRE_FALSE(row->box.boxes.empty());
+		CHECK(row->box.boxes[0].height > BodyTuning::JUMP_UP);
+		CHECK(tables->building(std::string(school) + "_guild") != nullptr);
+	}
 	const std::vector<CollisionBox>& gate = tables->decorRow("palisade_gate")->box.boxes;
 	float gapLeft = -100.f, gapRight = 100.f; // the free way round X 0
 	for (const CollisionBox& b : gate)

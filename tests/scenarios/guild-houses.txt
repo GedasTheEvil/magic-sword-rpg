@@ -1,0 +1,11 @@
+# Plan guild-houses: the seven guilds' houses in a row (shot): fire, air, water, earth, body, spirit,
+# mind.
+map test-region
+at 198 446
+face 0
+look 4
+time 13:00
+weather clear
+size 1600x900
+wait 3
+shot row

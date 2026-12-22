@@ -129,3 +129,19 @@ decor pier 361 290 yaw 270
 decor izba 376 234.2
 decor timber_frame_house 364.5 234.2
 decor wooden_church 353 230.5
+
+# The seven magic guilds' houses (plan guild-houses) in a row in the south, facing south: fire, air, water, earth,
+# body, spirit, mind. The five of the plan open their screens (nobody inside yet: plan kernave-guilds).
+decor guild_fire 156 406.5
+decor altar 156 414
+decor guild_air 168.5 408
+decor guild_water 181.5 407.5
+decor guild_earth 198 406.5
+decor guild_body 212.5 408
+decor guild_spirit 225 405.5
+decor guild_mind 238 405
+door 181.5 410.25 screen water_guild
+door 198 410.4 screen earth_guild
+door 212.5 410.65 screen body_guild
+door 225 409.25 screen spirit_guild
+door 238 410.25 screen mind_guild

@@ -1,0 +1,8 @@
+# Plan guild-houses: south of the seven guilds' houses in a row in the test region, facing them: fire, air, water,
+# earth, body, spirit, mind from left to right.
+map test-region
+at 198 446
+face 0
+look 4
+weather clear
+time 13:00

@@ -130,6 +130,9 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | izba | Izba | the Slavic log house (plan peoples-houses): its gable and a carved porch to the lane, a board roof, one horse's head on the ridge (decor `izba`, set `slavic_yard`) | `village.py` `build_izba` |
 | nalichnik | | the pale carved surround of an izba's window: a crown over it, an apron under it | `village.py` `carved_window` |
 | wooden church | Wooden church | the Christian church of tarred planks (plan peoples-houses): a bell tower with the door, the nave, the chancel (decor `wooden_church`) | `village.py` `build_wooden_church` |
+| guild house | Guild of Water, ... | a magic school's own house, one model per school (decor `guild_<school>`, screen `<school>_guild`): fire, air (plan magic-guilds), water, earth, body, spirit, mind (plan guild-houses) | `village.py` `build_guild_water`, ... |
+| school sign | | a school's sign carved on its guild's front, the spellbook's (a drop over waves, two peaks, a figure, a sun, a head) | `village.py` `school_sign`, `tools/textures/spells.py` `school_sign` |
+| stogastulpis | | a carved pole with little shingled roofs, an ancestor's face and a sun on top (the Guild of Spirit's) | `village.py` `roofed_pole` |
 | žirgeliai | | the carved horse heads where a roof's wind boards cross above the gable | `village.py` `HORSE`, `gable_roof` |
 | field decor | | the low and tall things of the outdoor region to walk round, step onto or jump over: stump, flat rock, boulder, standing stone, fence | `tools/blender/models/field.py` |
 | wade | | walk in water up to 1 m deep (`WADE_DEPTH`); deeper water stops the party as a shore does | `OutdoorGround::footing` |

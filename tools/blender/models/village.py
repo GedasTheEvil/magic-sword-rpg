@@ -91,6 +91,25 @@ palisade stretches):
   porch (the elder's, wider: `porch`), eight windows round it, two smoke louvres on the ridge, the duke's sign over
   the door (a red shield, two white spears crossed: our own). Boxes: the house, the porch floor, its posts.
 
+The guilds of water, earth, body, spirit and mind (plan guild-houses), each with its school's sign on its front, the
+spellbook's (`school_sign`), in the school's colour; the magic guilds' other five:
+
+* guild_water: a shingled log house 7 x 5 m, its eaves to the front, blue boards carved in waves along them; a gabled
+  roof on two posts over the door, blue cloths hanging by it, dyed cloths drying on a rail (right), a roofed fieldstone
+  well with a windlass (left). Boxes: the house, the well, the drying rail, the door roof's posts.
+* guild_earth: a house dug into the ground: a turf roof 9 m across down to the grass, running out into a hill at the
+  back, a fieldstone gable with the door between two great stones under a slab; the way to it between two banks held by
+  boulders, a standing stone at the end of each; juniper and boulders on the roof, a ring of stones round its smoke
+  hole. Boxes: the house (higher than its eaves: not climbed), the hill behind, the banks with their stones.
+* guild_body: a thatched log house 7.4 x 4.8 m, its deep front eave on posts, bunches of herbs drying under it in two
+  rows, a gablet in the thatch over the way in, two herb beds between the posts, a stone mortar by the door. Boxes: the
+  house, the beds with their posts, the mortar.
+* guild_spirit: a log house 5 m across and 7 m deep, its gable to the front, under a roof as steep as a spire (66 degrees,
+  9.5 m to the crossed horns), white carved boards, a gold sun and a moon on the gable; four carved, roofed poles
+  (`roofed_pole`: stogastulpiai, an ancestor's face, suns) along the way to the door. Boxes: the house, the poles.
+* guild_mind: a closed yard 9 x 10 m: a plank wall on a fieldstone foot, capped with shingles, shut plank gates under a
+  small roof (the map's `door` goes there), behind it a low dark log house, a tree, a pool, a bench. Box: all of it.
+
 The plank door in the rock (plan cave-doors; still, it never opens): a leaf of five rough planks, 1.2 x 2.1 m, strap
 hinges and a ring, in a frame of round logs (`plank_door`). The origin is at its foot, the front to -Y as the
 buildings':
@@ -147,12 +166,15 @@ COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
-          "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church"]
+          "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
+          "guild_spirit", "guild_mind"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512,
             "cellar_door": 512}  # default 1024
 # Thin parts that would get less than a texel across (glazing bars, hinges): their tag's scale in the unwrap.
 BOOST = {name: {"bar": 1.6, "iron": 1.6} for name in ("timber_frame_house", "izba", "wooden_church")}
+BOOST.update({name: {"pestle": 3.0, "mortar": 1.5, "bloom": 3.0, "leaf": 2.0, "stem": 3.0, "stems": 2.0, "tie": 3.0, "cord": 3.0, "rope": 3.0, "sign": 1.6, "face": 2.5, "sun": 2.0,
+                     "iron": 1.6} for name in ("guild_water", "guild_body", "guild_spirit", "guild_mind")})
 SHARP = {"timber_frame_house": 40, "wooden_church": 40}  # degrees an edge turns to shade hard; default 60 (round logs)
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
 SINK = 0.2  # posts and stones below the ground
@@ -212,6 +234,21 @@ COL = {
     "board": (0.23, 0.17, 0.12),
     "board_dark": (0.09, 0.065, 0.045),
     "board_pale": (0.34, 0.27, 0.20),
+    "cloth_blue": (0.055, 0.19, 0.50),
+    "cloth_deep": (0.03, 0.09, 0.27),
+    "linen": (0.72, 0.70, 0.62),
+    "turf": (0.13, 0.19, 0.055),
+    "turf_dark": (0.05, 0.075, 0.025),
+    "turf_pale": (0.27, 0.30, 0.10),
+    "earth": (0.17, 0.115, 0.07),
+    "herb_green": (0.20, 0.27, 0.09),
+    "herb_grey": (0.36, 0.40, 0.30),
+    "herb_brown": (0.33, 0.25, 0.12),
+    "yarrow": (0.80, 0.78, 0.68),
+    "wort": (0.80, 0.56, 0.06),
+    "heather": (0.44, 0.20, 0.42),
+    "gold": (0.72, 0.50, 0.14),
+    "paint_violet": (0.20, 0.09, 0.33),
     "tarred": (0.135, 0.080, 0.045),
     "tarred_dark": (0.05, 0.030, 0.018),
     "tarred_pale": (0.21, 0.135, 0.08),
@@ -416,6 +453,25 @@ def roof_board_material():
     return mat
 
 
+def turf_material():
+    """Turf: grass in tufts, paler where it dries, bare earth where the sod stands steep."""
+    mat, nt = fresh("village_turf")
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    blades = noise_ramp(nt, coord, 7.0, 6.0, (0.33, 0.0), (0.67, 1.0), stretch=(1.6, 1.6, 0.8), rough=0.75)
+    grass = colour_ramp(nt, blades.outputs["Color"], [(0.0, COL["turf_dark"]), (0.5, COL["turf"]), (1.0, COL["turf_pale"])])
+    dry = noise_ramp(nt, coord, 0.8, 3.0, (0.35, 0.72), (0.65, 1.15))
+    grass = multiply(nt, grass, [dry.outputs["Color"]])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(colour_ramp(nt, normal_z(nt), [(0.5, (0.0,) * 3), (0.62, (1.0,) * 3)]), sep.inputs[0])
+    nt.links.new(sep.outputs[0], mix.inputs["Factor"])
+    mix.inputs["A"].default_value = (*COL["earth"], 1)
+    nt.links.new(grass, mix.inputs["B"])
+    nt.links.new(mix.outputs["Result"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
 def flat_material(name, col, speckle=0.15, glow=None):
     """One colour with a faint noise; `glow`: a second colour in patches (the embers)."""
     mat, nt = fresh("village_" + name)
@@ -469,6 +525,10 @@ def materials():
         "roof_board": roof_board_material(),
         "carved": flat_material("carved", "carved", 0.1),
     })
+    # The guilds of water, earth, body, spirit and mind (plan guild-houses).
+    M["turf"] = turf_material()
+    M.update({col: flat_material(col, col, 0.15) for col in ("cloth_blue", "cloth_deep", "linen", "herb_green", "herb_grey", "herb_brown", "yarrow",
+                                                             "wort", "heather", "gold", "paint_violet")})
     return M
 
 
@@ -2169,6 +2229,489 @@ def build_wooden_church(b, M):
     arch_window(b, M, (0, yc1, 1.6), (-1, 0, 0), 0.7, 1.7, 0.6)
 
 
+# ---------------------------------------------------------------- the guilds of water, earth, body, spirit and mind (plan guild-houses)
+
+
+def sheet(at, nu, nv, thick=0.03):
+    """A cloth: at(u, v) (0..1 each) its middle, `thick` through, thinning out to a sharp edge all round (a rim of its
+    own would be under a texel wide)."""
+    e = 1e-3
+    verts, front, back, nrm = [], {}, {}, {}
+    for i in range(nu + 1):
+        for j in range(nv + 1):
+            u, v = i / nu, j / nv
+            du = V(at(u + e, v)) - V(at(u - e, v))
+            dv = V(at(u, v + e)) - V(at(u, v - e))
+            p, k = V(at(u, v)), du.cross(dv).normalized()
+            nrm[i, j] = k
+            front[i, j] = back[i, j] = len(verts)
+            if i in (0, nu) or j in (0, nv):
+                verts.append(p)
+            else:
+                back[i, j] += 1
+                verts += [p + k * (thick / 2), p - k * (thick / 2)]
+    faces, fuv = [], []
+    for i in range(nu):
+        for j in range(nv):
+            q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            for side, sign in ((front, 1), (back, -1)):
+                _face(faces, fuv, verts, [side[c] for c in q], q, sum((nrm[c] for c in q), V()) * sign)
+    return verts, faces, fuv
+
+
+def disc(r, n=20, cx=0.0, cy=0.0):
+    return [(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
+def stroke(points, w):
+    """The outline of a line w wide through points (u, v)."""
+    left, right = [], []
+    for k, p in enumerate(points):
+        a, c = V((*points[max(0, k - 1)], 0)), V((*points[min(len(points) - 1, k + 1)], 0))
+        d = (c - a).normalized()
+        left.append((p[0] - d.y * w / 2, p[1] + d.x * w / 2))
+        right.append((p[0] + d.y * w / 2, p[1] - d.x * w / 2))
+    return left + right[::-1]
+
+
+def wave_line(x0, x1, y, amp, length, n=12):
+    return [(x0 + (x1 - x0) * k / n, y + amp * math.sin(2 * math.pi * (x1 - x0) * k / n / length)) for k in range(n + 1)]
+
+
+def school_sign(b, M, school, o, size, mat, back=None, thick=0.05):
+    """A school's own sign, as on the spellbook's bookmark (tools/textures/spells.py `school_sign`), carved on a front:
+    round o, `size` across, facing -y; `back`: the material of a round board behind it."""
+    o = V(o)
+    ex, ez = V((size, 0, 0)), V((0, 0, size))
+    if back:
+        carved(b, disc(0.66, 24), o + V((0, 0.03, 0)), ex, ez, 0.06, back, "sign")
+        b.add(ring_frame(disc(0.64, 24), disc(0.72, 24), o, ex, ez, 0.12), mat, "root", "sign")
+    c = o - V((0, 0.03, 0))
+    put = lambda pts: carved(b, [(u - 0.5, 0.5 - v) for u, v in pts], c, ex, ez, thick, mat, "sign")  # noqa: E731
+    if school == "water":  # a drop over waves
+        put([(0.5, 0.0), (0.6, 0.18), (0.69, 0.36), (0.68, 0.5), (0.6, 0.59), (0.5, 0.62), (0.4, 0.59), (0.32, 0.5), (0.31, 0.36), (0.4, 0.18)])
+        for v in (0.76, 0.93):
+            put(stroke(wave_line(0.06, 0.94, v, 0.045, 0.44), 0.075))
+    elif school == "earth":  # two peaks, a stone under them
+        put([(0.02, 0.85), (0.35, 0.12), (0.53, 0.5), (0.68, 0.28), (0.98, 0.85), (0.72, 0.85), (0.6, 0.68), (0.42, 0.68), (0.3, 0.85)])
+        put([(0.38, 0.85), (0.45, 0.75), (0.57, 0.75), (0.64, 0.85), (0.6, 0.93), (0.42, 0.93)])
+    elif school == "body":  # a figure, arms and legs spread
+        put(disc(0.105, 14, 0.5, 0.12))
+        put([(0.02, 0.06), (0.1, 0.04), (0.2, 0.2), (0.42, 0.27), (0.58, 0.27), (0.8, 0.2), (0.9, 0.04), (0.98, 0.06), (0.88, 0.28), (0.62, 0.42), (0.6, 0.6), (0.84, 0.95), (0.73, 0.98),
+             (0.5, 0.68), (0.27, 0.98), (0.16, 0.95), (0.4, 0.6), (0.38, 0.42), (0.12, 0.28)])
+    elif school == "spirit":  # a sun of long and short rays
+        put(disc(0.2, 20, 0.5, 0.5))
+        for k in range(16):
+            a = k * math.pi / 8
+            r1 = 0.5 if k % 2 == 0 else 0.37
+            d, s = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+            put([(0.5 + d[0] * 0.24 - s[0] * 0.032, 0.5 + d[1] * 0.24 - s[1] * 0.032), (0.5 + d[0] * 0.24 + s[0] * 0.032, 0.5 + d[1] * 0.24 + s[1] * 0.032),
+                 (0.5 + d[0] * r1, 0.5 + d[1] * r1)])
+    else:  # mind: a head in profile, its eye
+        put([(0.34, 1.0), (0.34, 0.78), (0.2, 0.62), (0.14, 0.42), (0.2, 0.2), (0.36, 0.06), (0.56, 0.03), (0.73, 0.1), (0.81, 0.24), (0.82, 0.38),
+             (0.92, 0.53), (0.83, 0.57), (0.85, 0.64), (0.81, 0.68), (0.82, 0.78), (0.74, 0.84), (0.62, 0.83), (0.62, 1.0)])
+        eye = [(0.55, 0.4), (0.62, 0.34), (0.7, 0.34), (0.77, 0.4), (0.7, 0.45), (0.62, 0.45)]
+        carved(b, [(u - 0.5, 0.5 - v) for u, v in eye], c - V((0, 0.03, 0)), ex, ez, 0.03, back or M["pane"], "sign")
+
+
+def canopy(b, M, y_wall, pw, pd, ph, deg, gable, wood="wood_"):
+    """A small gabled roof on two posts out over a door (the wall's face at y_wall), pw wide, pd out, its beam ph up; a
+    board of `gable` in its front. Returns the front board's y and the height of its foot."""
+    y1 = y_wall - pd
+    for x in (-pw / 2, pw / 2):
+        b.add(log((x, y1 + 0.12, -SINK), (x, y1 + 0.12, ph), 0.09), M[wood + "z"], "root", "post")
+        b.add(log((x, y_wall + 0.1, ph), (x, y1 - 0.05, ph), 0.08), M[wood + "y"], "root", "beam")
+    b.add(log((-pw / 2 - 0.12, y1 + 0.12, ph), (pw / 2 + 0.12, y1 + 0.12, ph), 0.085), M[wood + "x"], "root", "beam")
+    length, pitch = pd + 0.9, math.radians(deg)
+    mid = y_wall - length / 2 + 0.55
+    half = pw / 2 + 0.05
+    gable_roof(b, M, length, half, ph + 0.07, pitch, "shingle", 0.3, 0.3, heads=False, mat_axis="y", place=lambda g: turn_z(g, 90, (0, mid, 0)))
+    b.add(extrude([(-half, 0), (half, 0), (0, half * math.tan(pitch))], (0, y1 + 0.12, ph + 0.07), (1, 0, 0), (0, 0, 1), 0.06), gable, "root", "gable")
+    return y1 + 0.09, ph + 0.07
+
+
+def hanging_cloth(b, mat, x, y, z, w, front, back, seed, band=None):
+    """A cloth over a rail along x at (y, z): w wide, hanging `front` and `back` metres down, in soft folds; `band`: the
+    material of a stripe near its foot."""
+    r = 0.06
+    total = front + back + math.pi * r
+
+    def at(u, v, lift=0.0):
+        s = v * total - front  # along the cloth, 0 where it reaches the rail
+        a = 2 * math.pi * (u * 2.6 + seed * 0.37)
+        drop = -s if s < 0 else max(0.0, s - math.pi * r)
+        fold = min(1.0, w / 1.5) * min(1.0, drop / 0.5) * (0.05 * math.sin(a) + 0.025 * math.sin(2.3 * a + seed))
+        xx = x + (u - 0.5) * w * (1 - 0.06 * min(1.0, drop))
+        if s < 0:
+            return V((xx, y - r - 0.01 - lift + fold - 0.05 * drop, z + s))
+        if s < math.pi * r:
+            t = s / r
+            return V((xx, y - r * math.cos(t), z + r * math.sin(t) + lift))
+        return V((xx, y + r + 0.01 + lift + fold * 0.6, z - drop))
+
+    b.add(sheet(at, 10, 10), mat, "root", "cloth")
+    if band:
+        for lo, hi in ((0.18, 0.36), (0.42, 0.5)):
+            b.add(sheet(lambda u, v: at(0.004 + u * 0.992, (lo + v * (hi - lo)) / total, 0.022), 10, 2, 0.02), band, "root", "cloth")
+
+
+def build_guild_water(b, M):
+    W, D = 7.0, 5.0
+    log_house(b, M, W, D, 2.985, math.radians(42), "shingle", doors=((0.0, 1.0, 1.85),),
+              windows=(("front", -2.35, 1.15), ("front", 2.35, 1.15), ("left", 0.0, 1.15), ("right", 0.0, 1.15), ("back", -1.6, 1.15),
+                       ("back", 1.6, 1.15)), seed=61, ov=(0.65, 0.65, 0.5))
+    # A blue board carved in waves along the front and the back eaves.
+    tp = math.tan(math.radians(42))
+    zt = 2.98
+    for side in (-1, 1):
+        half = D / 2 + LOG_R
+        y = side * (half + 0.65 + 0.09)
+        z = zt - 0.65 * tp + 0.1
+        L = W / 2 + EXT + 0.5
+        n = 22
+        pts = [(L, 0.14), (-L, 0.14)] + [(-L + 2 * L * k / (n * 4), -0.12 - 0.075 * math.sin(math.pi / 2 * k)) for k in range(n * 4 + 1)]
+        carved(b, pts, (0, y, z), (1, 0, 0), (0, 0, 1), 0.05, M["paint_blue"], "board")
+    # The little roof over the door, the school's sign on its blue board.
+    face, foot = canopy(b, M, -D / 2 - LOG_R, 2.3, 1.5, 2.3, 48, M["paint_blue"])
+    school_sign(b, M, "water", (0, face - 0.03, foot + 0.42), 0.62, M["linen"])
+    # Blue cloth: a long banner either side of the door on the canopy's posts, and dyed cloths drying on a rail.
+    for x in (-1.15, 1.15):
+        hanging_cloth(b, M["cloth_blue"], x * 1.32, face + 0.03, 2.2, 0.5, 1.5, 0.25, 3 + x, M["linen"])
+        b.add(log((x * 1.02, face + 0.03, 2.2), (x * 1.57, face + 0.03, 2.2), 0.035, n=6), M["wood_x"], "root", "rail")
+    y = -4.9
+    for x in (2.35, 4.35, 6.35):
+        b.add(log((x, y, -SINK), (x, y, 2.15), 0.075), M["wood_z"], "root", "post")
+    b.add(log((2.15, y, 2.1), (6.55, y, 2.1), 0.05), M["wood_x"], "root", "rail")
+    for k, (x, w, fr, col) in enumerate(((3.35, 1.45, 1.55, "cloth_blue"), (4.95, 0.85, 1.25, "linen"), (5.8, 0.75, 1.6, "cloth_deep"))):
+        hanging_cloth(b, M[col], x, y, 2.1, w, fr, 0.7, 11 + k, M["linen"] if col == "cloth_blue" else M["cloth_blue"] if col == "linen" else None)
+    # The well: a round fieldstone wall, its own little roof on two posts, a windlass with the bucket on its rope.
+    wx, wy = -3.1, -4.9
+    n = 16
+    ring = [(1.0, -SINK), (0.98, 0.78), (0.72, 0.78), (0.70, 0.3), (0.0, 0.3)]
+    verts = [V((wx + r * math.cos(2 * math.pi * k / n), wy + r * math.sin(2 * math.pi * k / n), z)) for r, z in ring[:-1] for k in range(n)]
+    faces, fuv = [], []
+    for i in range(3):
+        for k in range(n):
+            k2 = (k + 1) % n
+            a = 2 * math.pi * (k + 0.5) / n
+            out = V((math.cos(a), math.sin(a), 0)) * (1 if i == 0 else -1 if i == 2 else 0) + V((0, 0, 1 if i == 1 else 0))
+            _face(faces, fuv, verts, [i * n + k, i * n + k2, (i + 1) * n + k2, (i + 1) * n + k], [(k, i), (k + 1, i), (k + 1, i + 1), (k, i + 1)], out)
+    b.add((verts, faces, fuv), M["fieldstone"], "root", "well")
+    b.add(ellipsoid((wx, wy, 0.42), (0.72, 0.72, 0.03), n=n, rings=4), M["cloth_deep"], "root", "water")
+    for k in range(13):
+        a = 2 * math.pi * k / 13
+        stone(b, M, (wx + 0.86 * math.cos(a), wy + 0.86 * math.sin(a), 0.8), (0.21, 0.19, 0.09), 610 + k, amp=0.15)
+    for s in (-1, 1):
+        b.add(log((wx + s * 0.95, wy, -SINK), (wx + s * 0.95, wy, 2.15), 0.08), M["wood_z"], "root", "post")
+    b.add(log((wx - 1.12, wy, 1.5), (wx + 1.25, wy, 1.5), 0.075), M["wood_x"], "root", "windlass")
+    b.add(log((wx + 1.22, wy, 1.5), (wx + 1.22, wy - 0.3, 1.32), 0.03, n=6), M["wood_z"], "root", "crank")
+    b.add(log((wx + 1.18, wy - 0.3, 1.32), (wx + 1.42, wy - 0.3, 1.32), 0.03, n=6), M["wood_x"], "root", "crank")
+    b.add(tube([((wx - 0.16, wy, 1.5), 0.095, 0.095), ((wx + 0.16, wy, 1.5), 0.095, 0.095)], sub=1, n=8, ref=V((0, 0, 1))), M["hay"], "root", "rope")
+    b.add(log((wx, wy - 0.08, 1.5), (wx, wy - 0.08, 1.12), 0.014, n=5), M["hay"], "root", "rope")
+    b.add(tube([((wx, wy - 0.08, 0.86), 0.12, 0.12), ((wx, wy - 0.08, 1.12), 0.155, 0.155)], sub=1, n=10, ref=V((1, 0, 0))), M["planks_x"], "root", "bucket")
+    gable_roof(b, M, 2.6, 0.62, 2.12, math.radians(40), "shingle", 0.3, 0.3, heads=False, place=lambda g: turn_z(g, 0, (wx, wy, 0)))
+    for s in (-1, 1):
+        b.add(extrude([(-0.62, 0), (0.62, 0), (0, 0.62 * math.tan(math.radians(40)))], (wx + s * 1.0, wy, 2.12), (0, 1, 0), (0, 0, 1), 0.05),
+              M["paint_blue"], "root", "gable")
+
+
+def build_guild_earth(b, M):
+    # A house dug into the ground: only its turf roof and its stone front stand out, the roof coming down to the grass.
+    L, e, deg = 7.6, 4.5, 33  # front to back, half the roof's width at the ground, its slope
+    pitch = math.radians(deg)
+    y0, y1 = -L / 2, L / 2
+    rise = e * math.tan(pitch)
+    zg = -0.12
+    T = {**M, "thatch": M["turf"]}
+
+    def sinking(geo):  # the ridge goes down into the hill at the back
+        return transform(turn_z(geo, 90, (0, 0.2, 0)), lambda p: p - V((0, 0, 0.45 * max(0.0, p.y - 2.6))))
+
+    gable_roof(b, T, L + 0.2, e, zg, pitch, "thatch", 0.45, 0.45, heads=False, mat_axis="y", place=sinking)
+    b.add(tube([((0, y0 - 0.02, zg + rise + 0.1), 0.24, 0.55), ((0, 0, zg + rise + 0.02), 0.42, 0.95), ((0, y1 + 0.6, zg + rise - 0.35), 0.42, 0.9)], sub=4, n=14,
+               ref=V((1, 0, 0))), M["turf"], "root", "turf")  # the ridge, rounded
+    # The back runs out into the ground as a hill.
+    c = (0, y1 - 0.3, -0.3)
+    b.add(lumpy(ellipsoid(c, (e + 0.35, 2.7, rise + 0.62), n=26, rings=12), c, 0.05, 0.9, 620), M["turf"], "root", "turf")
+    # The front: a fieldstone gable, boards holding the turf's edge.
+    gable_wall(b, M["fieldstone"], e, rise, y0 + 0.02, zg)
+    for s in (-1, 1):
+        barge(b, M["wood_z"], s, y0 - 0.1, zg + rise, pitch, (e - 0.1) / math.cos(pitch), 0.3, -0.12, thick=0.1)
+    # The door between two great stones, a slab across them with the school's sign.
+    for s in (-1, 1):
+        crag(b, M, (s * 0.88, y0 - 0.1, 0.8), (0.34, 0.36, 1.2), 622 + s)
+    b.add(box((0, y0 - 0.04, 0.9), (1.2, 0.1, 1.9)), M["planks_x"], "root", "door")
+    for z in (0.45, 1.4):
+        b.add(box((0, y0 - 0.11, z), (1.1, 0.05, 0.12)), M["wood_x"], "root", "door")
+    b.add(box((0.4, y0 - 0.13, 0.95), (0.06, 0.06, 0.2)), M["iron"], "root", "iron")
+    b.add(slab((0, y0 - 0.16, 2.17), (1.25, 0, 0), (0, 0, 0.36), (0, -0.3, 0), 10, 4,
+               lambda u, v: 0.04 * noise.noise(V((u * 4, v * 2, 7.0))) - 0.12 * (abs(u) ** 6 + abs(v) ** 6)), M["rock"], "root", "rock")
+    school_sign(b, M, "earth", (0, y0 - 0.48, 2.19), 0.62, M["gold"])
+    # The way in, cut between two banks: turf outside, held by boulders on the way's side.
+    for s in (-1, 1):
+        c = (s * 2.75, y0 - 0.55, -0.25)
+        b.add(lumpy(ellipsoid(c, (1.45, 2.0, 1.55), n=18, rings=9), c, 0.08, 1.1, 625 + s), M["turf"], "root", "turf")
+        for k, (dy, z, r) in enumerate(((-0.45, 0.28, 0.5), (-1.15, 0.22, 0.44), (-1.8, 0.14, 0.36), (-0.6, 0.86, 0.38), (-1.25, 0.72, 0.3))):
+            crag(b, M, (s * (1.52 + 0.12 * (z > 0.5)), y0 + dy, z), (r * 0.8, r, r * 0.9), 630 + k + 10 * (s > 0), cuts=10)
+        # A standing stone at the end of each bank.
+        crag(b, M, (s * 2.1, y0 - 2.75, 0.75), (0.42, 0.34, 1.35), 650 + s, cuts=9)
+    for k in range(3):  # flat stones along the way
+        stone(b, M, (0.08 * (-1) ** k, y0 - 0.75 - 0.75 * k, -0.02), (0.62 - 0.05 * k, 0.33, 0.07), 655 + k, amp=0.08)
+    # The smoke hole: a ring of stones round it on the ridge; juniper and boulders grown into the roof.
+    zr = zg + rise + 0.4
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        stone(b, M, (0.42 * math.cos(a), 1.0 + 0.42 * math.sin(a), zr + 0.05), (0.21, 0.19, 0.2), 660 + k, amp=0.15)
+    b.add(ellipsoid((0, 1.0, zr + 0.04), (0.36, 0.36, 0.1), n=10, rings=4), M["pane"], "root", "hole")
+    for k, (x, y, r) in enumerate(((-2.6, -1.4, 0.42), (2.2, 1.6, 0.5), (3.1, -0.9, 0.33), (-1.9, 2.4, 0.4))):
+        z = zg + (e - abs(x)) * math.tan(pitch) + 0.45
+        c = (x, y, z + r * 0.5)
+        if k % 2:
+            b.add(lumpy(ellipsoid(c, (r, r, r * 1.1), n=10, rings=6), c, 0.35, 4.0, 670 + k), M["rue"], "root", "leaf")
+        else:
+            crag(b, M, (x, y, z), (r, r * 0.9, r * 0.7), 670 + k, cuts=9)
+
+
+def herb_bundle(b, M, x, y, z, length, r, kind, seed):
+    """A bunch of herbs hanging head down from (x, y, z): its cord, the stems tied with red wool, the leafy head."""
+    rnd = random.Random(seed)
+    leaf, bloom = {"wort": ("herb_green", "wort"), "yarrow": ("herb_grey", "yarrow"), "heather": ("herb_brown", "heather"),
+                   "wormwood": ("herb_grey", None), "linden": ("herb_green", "yarrow"), "mint": ("leaf", None)}[kind]
+    b.add(log((x, y, z + 0.02), (x, y, z - 0.12), 0.01, n=4), M["hay"], "root", "cord")
+    b.add(tube([((x, y, z - 0.06), 0.3 * r, 0.3 * r), ((x, y, z - 0.16), 0.22 * r, 0.22 * r), ((x, y, z - 0.3), 0.42 * r, 0.42 * r)], sub=1, n=7,
+               ref=V((1, 0, 0))), M["herb_brown"], "root", "stems")
+    b.add(tube([((x, y, z - 0.13), 0.29 * r, 0.29 * r), ((x, y, z - 0.19), 0.29 * r, 0.29 * r)], sub=1, n=7, ref=V((1, 0, 0))), M["paint_red"], "root", "tie")
+    c = V((x, y, z - 0.24 - (length - 0.24) * 0.5))
+    hh = (length - 0.24) / 2 + 0.03
+    b.add(lumpy(ellipsoid(c, (r, r * 0.9, hh), n=8, rings=6), c, 0.4, 5.0 / max(r, 0.12) * 0.2 + 4, seed, flat=1.0), M[leaf], "root", "leaf")
+    if bloom:
+        for k in range(6):
+            a = 2 * math.pi * (k / 6 + rnd.random() * 0.08)
+            f = rnd.uniform(-0.85, 0.25)
+            rr = r * 0.95 * math.sqrt(1 - f * f * 0.85)
+            b.add(ellipsoid((x + rr * math.cos(a), y + rr * 0.9 * math.sin(a), c.z + hh * f), (0.07, 0.07, 0.055), n=6, rings=3), M[bloom], "root", "bloom")
+
+
+def build_guild_body(b, M):
+    W, D, h, deg, out = 7.4, 4.8, 3.22, 36, 1.45
+    pitch = math.radians(deg)
+    holes = {"front": [(-0.5, 0.5, 0.05, 2.05)]}
+    wins = (("front", -2.3, 1.2), ("front", 2.3, 1.2), ("left", 0.0, 1.2), ("right", 0.0, 1.2), ("back", -1.8, 1.2), ("back", 1.8, 1.2))
+    for wall, a, z in wins:
+        holes.setdefault(wall, []).append((a - 0.3, a + 0.3, z, z + 0.6))
+    top = log_walls(b, M, W, D, h, holes=holes, gable=(pitch, h), seed=71)
+    door(b, M, "front", W, D, -0.5, 0.5, 0.15, 2.05)
+    for wall, a, z in wins:
+        window(b, M, wall, W, D, a, z)
+    sill_stones(b, M, W, D, 71)
+    yw = -D / 2 - LOG_R
+    gable_roof(b, M, W + 2 * EXT + 1.0, D / 2 + LOG_R, top, pitch, "thatch", out + 0.45, 0.6)
+    # The deep eave on posts, the herbs drying in rows under it: on the beam in front and along the wall.
+    yp = yw - out
+    zp = top - out * math.tan(pitch)
+    for x in (-W / 2, -1.25, 1.25, W / 2):
+        b.add(log((x, yp, -SINK), (x, yp, zp), 0.095), M["wood_z"], "root", "post")
+        stone(b, M, (x, yp, 0.0), (0.22, 0.2, 0.13), 720 + int(x * 3))
+        b.add(log((x, yp + 0.05, zp - 0.13), (x, yw + 0.1, zp - 0.13), 0.06), M["wood_y"], "root", "beam")
+    b.add(log((-W / 2 - EXT - 0.2, yp, zp - 0.06), (W / 2 + EXT + 0.2, yp, zp - 0.06), 0.09), M["wood_x"], "root", "beam")
+    kinds = ["wort", "wormwood", "yarrow", "heather", "mint", "linden"]
+    xs = [-3.3, -2.88, -2.46, -2.04, -1.62, 1.62, 2.04, 2.46, 2.88, 3.3]
+    for k, x in enumerate(xs):
+        herb_bundle(b, M, x, yp, zp - 0.12, 0.72 + 0.1 * ((k * 5) % 3), 0.17, kinds[k % 6], 730 + k)
+    for k, x in enumerate((-0.8, -0.4, 0.4, 0.8)):  # short ones over the way in, above a head
+        herb_bundle(b, M, x, yp, zp - 0.12, 0.42, 0.12, kinds[(k * 2 + 1) % 6], 745 + k)
+    b.add(log((-W / 2, yw - 0.35, 2.5), (W / 2, yw - 0.35, 2.5), 0.035, n=6), M["wood_x"], "root", "rail")
+    for k, x in enumerate((-3.3, -2.9, -1.4, -0.9, 0.9, 1.4, 2.9, 3.3)):
+        herb_bundle(b, M, x, yw - 0.35, 2.48, 0.62, 0.15, kinds[(k + 2) % 6], 750 + k)
+    # A gablet in the thatch over the way in, the school's sign on its red board.
+    gp, gw, gz = math.radians(48), 1.35, zp + 0.3
+    y1 = yp - 0.5
+    length = 3.2
+
+    def into_roof(geo):  # what would hang under the big roof goes up into its thatch
+        return transform(turn_z(geo, 90, (0, y1 + length / 2, 0)),
+                         lambda p: V((p.x, p.y, max(p.z, top - (yw - p.y) * math.tan(pitch) + 0.12))) if p.y > yp - 0.3 else p)
+
+    gable_roof(b, M, length, gw, gz, gp, "thatch", 0.25, 0.25, heads=False, place=into_roof)
+    rise = gw * math.tan(gp)
+    b.add(extrude([(-gw, 0), (gw, 0), (0, rise)], (0, y1 + 0.25, gz), (1, 0, 0), (0, 0, 1), 0.08), M["paint_red"], "root", "gable")
+    b.add(log((-gw - 0.1, y1 + 0.22, gz), (gw + 0.1, y1 + 0.22, gz), 0.08), M["wood_x"], "root", "beam")
+    for s in (-1, 1):
+        barge(b, M["wood_z"], s, y1 - 0.02, gz + rise, gp, (gw + 0.25) / math.cos(gp), 0.42, -0.06)
+    school_sign(b, M, "body", (0, y1 + 0.2, gz + 0.56), 0.84, M["linen"])
+    # Herbs growing in two beds between the posts, a mortar as high as a stool by the door.
+    rnd = random.Random(77)
+    for s in (-1, 1):
+        cx = s * (1.25 + W / 2) / 2
+        w = W / 2 - 1.25 - 0.35
+        for y in (yp - 0.62, yp - 0.12):
+            b.add(log((cx - w / 2 - 0.05, y, 0.1), (cx + w / 2 + 0.05, y, 0.1), 0.08), M["wood_x"], "root", "bed")
+        for x in (cx - w / 2, cx + w / 2):
+            b.add(log((x, yp - 0.67, 0.12), (x, yp - 0.07, 0.12), 0.08), M["wood_y"], "root", "bed")
+        b.add(box((cx, yp - 0.37, 0.0), (w, 0.45, 0.32)), M["soil"], "root", "soil")
+        for k in range(5):
+            flower(b, M, ("rue", "marigold", "peony", "marigold", "rue")[k], cx + (k - 2) * w / 5.2, yp - 0.37 + 0.06 * (-1) ** k, 0.15, rnd)
+    mx, my = 1.05, yw - 0.6
+    b.add(tube([((mx, my, -0.05), 0.24, 0.24), ((mx, my, 0.12), 0.2, 0.2), ((mx, my, 0.55), 0.3, 0.3)], sub=2, n=12, ref=V((1, 0, 0))), M["rock"], "root", "mortar")
+    b.add(ellipsoid((mx, my, 0.55), (0.23, 0.23, 0.03), n=12, rings=4), M["herb_green"], "root", "mortar")
+    b.add(tube([((mx, my, 0.5), 0.07, 0.07), ((mx + 0.2, my + 0.08, 1.05), 0.045, 0.045)], sub=1, n=7, ref=V((0, 1, 0))), M["wood_z"], "root", "pestle")
+
+
+def roofed_pole(b, M, x, y, h, seed, tiers=2):
+    """A stogastulpis: a turned oak pole with little shingled roofs, an ancestor's face cut under the lowest, a sun on
+    its top."""
+    keys = [(-SINK, 0.17), (0.3, 0.17), (0.42, 0.12), (0.55, 0.19), (0.72, 0.19), (0.85, 0.12), (1.0, 0.175), (1.18, 0.12), (1.26, 0.19), (2.0, 0.19)]
+    z = 2.0
+    b.add(tube([((x, y, zz), r, r) for zz, r in keys], sub=1, n=8, ref=V((1, 0, 0))), M["honey_z"], "root", "post")
+    for zz in (0.635, 1.0):
+        b.add(tube([((x, y, zz - 0.035), 0.2, 0.2), ((x, y, zz + 0.035), 0.2, 0.2)], sub=1, n=8, ref=V((1, 0, 0))), M["gold"], "root", "band")
+    # The face: brows, a nose, eyes, a long beard, on the pole's front.
+    f = y - 0.17
+    b.add(ellipsoid((x, f + 0.05, 1.68), (0.15, 0.1, 0.24), n=10, rings=7), M["carved"], "root", "face")
+    b.add(slab((x, f - 0.05, 1.77), (0.135, 0, 0), (0, 0.035, 0), (0, 0, 0.022)), M["honey_z"], "root", "face")
+    b.add(slab((x, f - 0.06, 1.69), (0.026, 0, 0), (0, 0.035, 0), (0, 0, 0.075)), M["carved"], "root", "face")
+    for s in (-1, 1):
+        b.add(ellipsoid((x + s * 0.065, f - 0.035, 1.725), (0.03, 0.02, 0.018), n=6, rings=4), M["pane"], "root", "face")
+    b.add(extrude([(-0.13, 0.1), (0.13, 0.1), (0.09, -0.16), (0.0, -0.34), (-0.09, -0.16)], (x, f - 0.045, 1.5), (1, 0, 0), (0, 0, 1), 0.07), M["linen"],
+          "root", "face")
+    step = (h - z) / tiers
+    for k in range(tiers):
+        r = (0.62 - 0.17 * k) * math.sqrt(2)
+        b.add(transform(octagon([(r, z), (r * 0.97, z + 0.05), (0.13, z + 0.42)], sides=4), lambda p: p + V((x, y, 0))), M["shingle_wall"], "root", "roof")
+        z0, z = z + 0.38, z + step
+        rr = 0.12 - 0.03 * k
+        b.add(tube([((x, y, z0), rr, rr), ((x, y, (z0 + z) / 2 - 0.08), rr, rr), ((x, y, (z0 + z) / 2), rr * 1.5, rr * 1.5),
+                    ((x, y, (z0 + z) / 2 + 0.08), rr, rr), ((x, y, z), rr, rr)], sub=1, n=8, ref=V((1, 0, 0))), M["honey_z"], "root", "post")
+    b.add(extrude(disc(0.13, 12), (x, y, z + 0.16), (1, 0, 0), (0, 0, 1), 0.05), M["gold"], "root", "sun")
+    for k in range(8):
+        a = math.pi * k / 4
+        d = V((math.cos(a), 0, math.sin(a)))
+        b.add(slab(V((x, y, z + 0.16)) + d * 0.2, d * 0.09, V((0, 0.02, 0)), V((-d.z, 0, d.x)) * 0.02), M["gold"], "root", "sun")
+
+
+def build_guild_spirit(b, M):
+    # Built with its ridge along x and its door in the left wall (-x), then turned so the left wall is the front (-y).
+    v0, f0 = len(b.verts), len(b.faces)
+    L, F, h, deg = 7.0, 5.0, 2.285, 66
+    pitch = math.radians(deg)
+    wins = [("left", -1.6, 1.15), ("left", 1.6, 1.15), ("right", 0.0, 1.15)]
+    holes = {"left": [(-0.55, 0.55, 0.05, 2.1)]}
+    for wall, a, z in wins:
+        holes.setdefault(wall, []).append((a - 0.3, a + 0.3, z, z + 0.6))
+    top = log_walls(b, M, L, F, h, holes=holes, gable=(pitch, h), seed=81)
+    door(b, M, "left", L, F, -0.55, 0.55, 0.15, 2.1)
+    for wall, a, z in wins:
+        window(b, M, wall, L, F, a, z)
+    sill_stones(b, M, L, F, 81)
+    turn_part(b, M, v0, f0, 90)
+    half = F / 2 + LOG_R
+    length = L + 2 * EXT + 1.5
+    gable_roof(b, {**M, "shingle_y": M["shingle_wall"]}, length, half, top, pitch, "shingle", 0.5, 0.5, heads=False, mat_axis="y",
+               place=lambda g: turn_z(g, 90))
+    z_r = top + half * math.tan(pitch)
+    up = V((0, 0, 1))
+    for y in (-1, 1):
+        ye = y * (length / 2 + 0.03)
+        for s in (-1, 1):
+            barge(b, M["carved"], s, ye, z_r, pitch, (half + 0.5) / math.cos(pitch), 0.15, -0.14, tooth=0.12, step=0.3)
+        # The gable's top: two carved horns crossing over the ridge.
+        for s in (-1, 1):
+            a = pitch
+            d = V((s * math.cos(a), 0, math.sin(a)))
+            n = V((-s * math.sin(a), 0, math.cos(a)))
+            carved(b, [(-0.3, -0.12), (0.5, -0.1), (0.85, -0.22), (1.05, -0.42), (1.45, -0.5), (1.2, -0.26), (1.08, -0.02), (0.75, 0.13), (-0.3, 0.13)],
+                   V((0, ye + y * (0.05 + 0.03 * s), z_r + 0.2)), d, n, 0.05, M["honey_z"], "horn")
+    # The sun in the gable, the moon under it, a hanging tie beam with turned drops across.
+    yf = -L / 2 - LOG_R - 0.05
+    school_sign(b, M, "spirit", (0, yf - 0.05, 4.6), 1.35, M["gold"], back=M["carved"])
+    moon = [(0.42 * math.cos(math.radians(a)), 0.42 * math.sin(math.radians(a))) for a in range(200, 341, 14)] + \
+           [(0.5 * math.cos(math.radians(a)) * 0.79, 0.12 + 0.36 * math.sin(math.radians(a))) for a in range(333, 206, -14)]
+    carved(b, [(u, v + 0.1) for u, v in moon], (0, yf - 0.02, 3.35), (1, 0, 0), up, 0.05, M["linen"], "moon")
+    ye = -length / 2 + 0.1
+    zb = 5.9
+    wb = (z_r - zb) / math.tan(pitch)
+    b.add(box((0, ye, zb), (2 * wb, 0.14, 0.18)), M["honey_x"], "root", "beam")
+    for k in range(-2, 3):
+        x = k * wb / 3.1
+        b.add(tube([((x, ye, zb - 0.05), 0.045, 0.045), ((x, ye, zb - 0.2), 0.03, 0.03), ((x, ye, zb - 0.32), 0.07, 0.07), ((x, ye, zb - 0.45), 0.015, 0.015)],
+                   sub=2, n=8, ref=V((1, 0, 0))), M["honey_z"], "root", "drop")
+    b.add(log((0, ye, zb), (0, ye, z_r - 0.05), 0.08), M["honey_z"], "root", "beam")
+    # A flat stone before the door; carved poles down the way to it, the taller ones by the house.
+    stone(b, M, (0, -L / 2 - 0.65, 0.0), (0.85, 0.42, 0.12), 810, amp=0.06)
+    for s in (-1, 1):
+        roofed_pole(b, M, s * 2.0, -L / 2 - 1.9, 4.3, 820 + s, tiers=3)
+        roofed_pole(b, M, s * 2.0, -L / 2 - 4.0, 3.3, 830 + s, tiers=2)
+
+
+def build_guild_mind(b, M):
+    # A yard shut off by a wall, the house at its back, the way in a closed gate in the wall's front.
+    W, D = 9.0, 10.0
+    x1, y0, y1 = W / 2, -D / 2, D / 2
+    HW, HD = 7.6, 3.8
+    v0 = len(b.verts)
+    P = {**M, **{"wood_" + a: M["tarred_" + a] for a in "xyz"}}
+    log_house(b, P, HW, HD, 2.755, math.radians(40), "shingle", doors=((0.0, 0.9, 1.8),),
+              windows=(("front", -2.2, 1.15), ("front", 2.2, 1.15)), seed=91, ov=(0.7, 0.45, 0.35), heads=False)
+    hy = y1 - HD / 2 - 0.35
+    b.verts[v0:] = [p + V((0, hy, 0)) for p in b.verts[v0:]]
+    # The wall: a fieldstone foot, upright planks on it, a cap of shingles. Its back closes the yard behind the house.
+    foot, wz, t = 0.55, 2.15, 0.34
+    gw = 0.95  # half the gate's way with its posts
+
+    def wall(ax, ay, bx, by):
+        d = V((bx - ax, by - ay, 0))
+        ln = d.length
+        d.normalize()
+        side = V((-d.y, d.x, 0))
+        mid = V(((ax + bx) / 2, (ay + by) / 2, 0))
+        b.add(slab(mid + V((0, 0, (foot - SINK) / 2)), d * (ln / 2 + 0.2), side * (t / 2 + 0.05), V((0, 0, (foot + SINK) / 2))), M["fieldstone"], "root", "foot")
+        b.add(slab(mid + V((0, 0, (foot + wz) / 2)), d * (ln / 2 + t / 2), side * (t / 2), V((0, 0, (wz - foot) / 2))), M["planks_x" if abs(d.x) > 0.5 else "planks_y"], "root", "wall")
+        gable_roof(b, M, ln + t + 0.3, t / 2 + 0.02, wz - 0.02, math.radians(38), "shingle", 0.2, 0.2, heads=False,
+                   place=lambda g: turn_z(g, math.degrees(math.atan2(d.y, d.x)), mid))
+
+    wall(-x1, y0, -gw - 0.1, y0)
+    wall(gw + 0.1, y0, x1, y0)
+    wall(x1, y0, x1, y1)
+    wall(-x1, y0, -x1, y1)
+    wall(-x1, y1, x1, y1)
+    # The gate: two posts, a closed pair of leaves, its own roof, the school's sign on a violet board under it.
+    for s in (-1, 1):
+        b.add(box((s * gw, y0 - 0.05, 1.35 - SINK / 2), (0.24, 0.5, 2.7 + SINK)), M["tarred_z"], "root", "post")
+        b.add(box((s * gw / 2 * 0.88, y0 - 0.1, 1.08), (gw * 0.86, 0.08, 2.1)), M["tarred_planks_x"], "root", "door")
+        for z in (0.4, 1.75):
+            b.add(box((s * gw / 2 * 0.88, y0 - 0.155, z), (gw * 0.74, 0.03, 0.08)), M["iron"], "root", "iron")
+        ring = [((s * 0.17 + 0.075 * math.sin(a), y0 - 0.17, 1.08 + 0.075 * math.cos(a)), 0.014, 0.014) for a in (2 * math.pi * k / 12 for k in range(12))]
+        b.add(tube(ring, sub=1, n=6, ref=V((0, 1, 0)), closed=True), M["iron"], "root", "iron")
+    b.add(box((0, y0 - 0.02, 1.08), (2 * gw, 0.05, 2.15)), M["pane"], "root", "gap")
+    b.add(box((0, y0 - 0.05, 2.28), (2 * gw + 0.5, 0.42, 0.22)), M["tarred_x"], "root", "beam")
+    gl, gh, gp = 1.7, gw + 0.2, math.radians(42)
+    ym = y0 - 0.05
+    gable_roof(b, M, gl, gh, 2.68, gp, "shingle", 0.35, 0.35, heads=False, mat_axis="y", place=lambda g: turn_z(g, 90, (0, ym, 0)))
+    b.add(box((0, ym, 2.48), (2 * gw + 0.3, 0.3, 0.2)), M["tarred_x"], "root", "beam")
+    b.add(extrude([(-gh, 0), (gh, 0), (0, gh * math.tan(gp))], (0, ym, 2.68), (1, 0, 0), (0, 0, 1), 2 * (gl / 2 - 0.12)), M["paint_violet"], "root", "gable")
+    b.add(box((0, ym, 2.62), (2 * gh, 2 * (gl / 2 - 0.08), 0.12)), M["tarred_x"], "root", "beam")
+    school_sign(b, M, "mind", (0, ym - gl / 2 + 0.09, 3.1), 0.8, M["linen"])
+    for s in (-1, 1):
+        barge(b, M["tarred_z"], s, ym - gl / 2 - 0.03, 2.68 + gh * math.tan(gp), gp, (gh + 0.35) / math.cos(gp), 0.13, -0.08)
+    # In the yard: a path of flat stones to the house, a still pool in a ring of stones, a bench, one small tree.
+    for k in range(5):
+        stone(b, M, (0.06 * (-1) ** k, y0 + 0.75 + 0.85 * k, 0.0), (0.45, 0.33, 0.06), 910 + k, amp=0.08)
+    px, py = -2.5, -2.2
+    for k in range(13):
+        a = 2 * math.pi * k / 13
+        stone(b, M, (px + 0.95 * math.cos(a), py + 0.95 * math.sin(a), 0.05), (0.24, 0.2, 0.15), 920 + k, amp=0.12)
+    b.add(ellipsoid((px, py, 0.06), (0.92, 0.92, 0.04), n=16, rings=4), M["water"], "root", "water")
+    tx, ty = 2.75, -2.3
+    trunk = [((tx, ty, -SINK), 0.17, 0.17), ((tx + 0.05, ty, 0.9), 0.12, 0.12), ((tx - 0.08, ty + 0.05, 1.9), 0.1, 0.1), ((tx + 0.05, ty, 2.9), 0.05, 0.05)]
+    b.add(tube(trunk, sub=2, n=8, ref=V((1, 0, 0))), M["wood_z"], "root", "trunk")
+    for k, (dx, dy, z, r) in enumerate(((0.0, 0.0, 3.3, 0.95), (-0.65, 0.2, 2.85, 0.7), (0.62, -0.15, 2.8, 0.72), (0.05, 0.6, 2.75, 0.65), (0.05, -0.6, 2.8, 0.62))):
+        c = (tx + dx, ty + dy, z)
+        b.add(lumpy(ellipsoid(c, (r, r, r * 0.8), n=13, rings=8), c, 0.3, 2.6, 940 + k), M["leaf"], "root", "leaf")
+    b.add(box((2.7, -0.9, 0.42), (1.5, 0.36, 0.08)), M["tarred_x"], "root", "bench")
+    for x in (2.15, 3.25):
+        b.add(box((x, -0.9, 0.19 - SINK / 2), (0.12, 0.3, 0.38 + SINK)), M["rock"], "root", "bench")
+
+
 BUILDERS = {
     "log_house": build_log_house,
     "log_house_small": build_log_house_small,
@@ -2203,6 +2746,11 @@ BUILDERS = {
     "timber_frame_house": build_timber_frame_house,
     "izba": build_izba,
     "wooden_church": build_wooden_church,
+    "guild_water": build_guild_water,
+    "guild_earth": build_guild_earth,
+    "guild_body": build_guild_body,
+    "guild_spirit": build_guild_spirit,
+    "guild_mind": build_guild_mind,
 }
 
 
