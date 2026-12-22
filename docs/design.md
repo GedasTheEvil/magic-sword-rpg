@@ -247,7 +247,9 @@ listed at all. The skills:
 
 * Weapons: dagger, sword, axe, spear, mace, staff, bow, sling. To come: crossbow, a skill apart from bow (the user,
   2026-12-22; plan [crossbow-skill](plan/crossbow-skill.feature.draft.opus.md)), and slings leave the game; the Hunter's third promotion favours
-  one, the Warden of the Order the crossbow, the Girinis the bow.
+  one, the Warden of the Order the crossbow, the Girinis the bow. Every class learns both: the Hunter to grandmaster, the
+  Fighter to master, the Missionary crossbow to expert, the Sorcerer and Herbalist bow to expert, the rest normal.
+  Crossbows are sold and taught only in the Order's town.
 * Armour: light, medium, heavy, shield (by weight, not material: light is gambeson, padded linen, fur, leather;
   medium mail, lamellar, scale; heavy mail with plates, coat of plates; user 2026-12-13, plan character-skills-page).
 * Magic: fire, air, water, earth (the elemental schools), spirit, mind, body (the self schools), light, dark (light
