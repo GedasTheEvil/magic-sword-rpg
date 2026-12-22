@@ -1,0 +1,23 @@
+# Plan weekdays: with the calendar the date starts with the weekday, in the sundial's box and on the rest screen; an
+# hour waited over midnight turns Third Day into Fourth Day.
+map pagirys
+size 1280x720
+at 230 262
+face 90
+time 23:30
+know calendar
+expect weekday == 3
+wait 3
+press 80.5 93 right
+wait 2
+shot sundial
+release right
+key R
+wait 1
+expect screen == rest
+shot rest
+click 43.2 65.5
+wait 2s
+expect day == 2
+expect weekday == 4
+shot rest-next

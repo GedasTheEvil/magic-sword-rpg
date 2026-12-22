@@ -23,6 +23,17 @@ const std::vector<MonthRow>& months() {
 	return m;
 }
 
+const std::vector<WeekdayRow>& weekdays() {
+	static const std::vector<WeekdayRow> w = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		const std::optional<Tables> t = loadTables(TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		return t->weekdays;
+	}();
+	return w;
+}
+
 // "04:45" from minutes after midnight.
 std::string hhmm(double minutes) {
 	GameTime t;
@@ -52,6 +63,46 @@ TEST_CASE("calendar: day 1 is 25 May 1250; the days count on through the months 
 	CHECK_FALSE(validDate(Date{29, 2, 1250}));
 	CHECK_FALSE(validDate(Date{31, 4, 1250}));
 	CHECK_FALSE(validDate(Date{1, 13, 1250}));
+}
+
+TEST_CASE("weekdays: day 1 is a Third Day; an unbroken row over months, years and the days before day 1") {
+	// plan weekdays
+	CHECK(weekdayOf(1) == 2); // Wednesday, 25 May 1250
+	CHECK(weekdayOf(8) == weekdayOf(1));
+	CHECK(weekdayOf(5) == 6);
+	CHECK(weekdayOf(6) == 0);
+	CHECK(weekdayOf(8) == (weekdayOf(7) + 1) % WEEKDAYS); // May into June
+	const int newYear = gameDayOf(Date{1, 1, 1251});
+	CHECK(weekdayOf(newYear) == (weekdayOf(newYear - 1) + 1) % WEEKDAYS);
+	CHECK(weekdayOf(1 + 365) == 3); // a year of 52 weeks and a day
+	CHECK(weekdayOf(0) == 1);
+	CHECK(weekdayOf(-1) == 0);
+	CHECK(weekdayOf(-2) == 6);
+	for (int day = -400; day < 400; day++)
+		CHECK(weekdayOf(day + 1) == (weekdayOf(day) + 1) % WEEKDAYS);
+}
+
+TEST_CASE("weekdays: the exact date begins with the weekday, the rough one has none") { // plan weekdays
+	GameTime t;
+	t.minutes = 24 * 60 + 9 * 60; // day 2
+	CHECK(exactDate(months(), weekdays(), dateOf(2)) == "Fourth Day, 26 Of Cuckoos 1250");
+	CHECK(timeText(months(), weekdays(), t, true) == "Fourth Day, 26 Of Cuckoos 1250, 09:00");
+	CHECK(timeText(months(), weekdays(), t, false).find("Day") == std::string::npos);
+}
+
+TEST_CASE("weekdays: the table: seven, Monday first, in order") { // plan weekdays
+	REQUIRE(weekdays().size() == WEEKDAYS);
+	CHECK(weekdays()[0].id == "monday");
+	CHECK(weekdays()[0].name == "First Day");
+	CHECK(weekdays()[2].lithuanian == "Trečiadienis");
+	CHECK(weekdays()[6].name == "Seventh Day");
+	MapErrors wrong("weekdays.tsv");
+	parseWeekdays("id\tlithuanian\tname\ntuesday\tAntradienis\tSecond Day\n", wrong);
+	CHECK_FALSE(wrong.empty());
+	MapErrors few("weekdays.tsv");
+	parseWeekdays("id\tlithuanian\tname\nmonday\tPirmadienis\tFirst Day\n", few);
+	REQUIRE_FALSE(few.empty());
+	CHECK(few.all()[0].find("1 weekdays, the week has 7") != std::string::npos);
 }
 
 TEST_CASE("calendar: the month's parts: 1 to 10 early, 11 to 20 middle, the rest late; four seasons") {
@@ -114,11 +165,11 @@ TEST_CASE("calendar: the time told: roughly for every party, exactly with the ca
 	GameTime t; // day 1, 9:00
 	t.setClock(17 * 60 + 42);
 	CHECK(roughDate(months(), dateOf(1)) == "Late, Of Cuckoos");
-	CHECK(exactDate(months(), dateOf(1)) == "25 Of Cuckoos 1250");
-	CHECK(timeText(months(), t, false) == "Late, Of Cuckoos, evening");
-	CHECK(timeText(months(), t, true) == "25 Of Cuckoos 1250, 17:42");
+	CHECK(exactDate(months(), weekdays(), dateOf(1)) == "Third Day, 25 Of Cuckoos 1250");
+	CHECK(timeText(months(), weekdays(), t, false) == "Late, Of Cuckoos, evening");
+	CHECK(timeText(months(), weekdays(), t, true) == "Third Day, 25 Of Cuckoos 1250, 17:42");
 	CHECK(roughDate(months(), Date{14, 9, 1251}) == "Middle, Of Rye Sowing");
-	CHECK(exactDate(months(), Date{14, 9, 1251}) == "14 Of Rye Sowing 1251");
+	CHECK(exactDate(months(), weekdays(), Date{14, 9, 1251}) == "Fourth Day, 14 Of Rye Sowing 1251");
 	CHECK(roughDate({}, Date{3, 2, 1250}) == "Early, Month 2"); // no table: still a text
 }
 

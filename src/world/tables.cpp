@@ -405,6 +405,8 @@ constexpr const char* MONTH_IDS[] = {
 	"november",
 	"december",
 };
+constexpr TsvColumn WEEKDAY_COLUMNS[] = {{"id", true}, {"lithuanian", true}, {"name", true}}; // plan weekdays
+constexpr const char* WEEKDAY_IDS[] = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
 constexpr TsvColumn BUILDING_COLUMNS[] =
 	{{"id", true}, {"name", true}, {"text", true}, {"coach"}, {"heal"}, {"donate"}, {"cure"}};
 constexpr TsvColumn NPC_COLUMNS[] = {
@@ -921,6 +923,37 @@ std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors) {
 	return rows;
 }
 
+std::vector<WeekdayRow> parseWeekdays(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, WEEKDAY_COLUMNS, errors);
+	std::vector<WeekdayRow> rows;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		WeekdayRow d;
+		d.line = row.line;
+		d.id = r.id("id");
+		d.lithuanian = r.text("lithuanian");
+		d.name = r.text("name");
+		if (!r.rowOk())
+			continue;
+		if (rows.size() >= std::size(WEEKDAY_IDS) || d.id != WEEKDAY_IDS[rows.size()]) {
+			r.error(
+				"id",
+				rows.size() < std::size(WEEKDAY_IDS)
+					? std::format("'{}': the day here is '{}'", d.id, WEEKDAY_IDS[rows.size()])
+					: "an eighth day"
+			);
+			continue;
+		}
+		rows.push_back(std::move(d));
+	}
+	if (r.headerOk() && rows.size() != std::size(WEEKDAY_IDS) && errors.empty())
+		errors.addFile(std::format("{} weekdays, the week has {}", rows.size(), std::size(WEEKDAY_IDS)));
+	return rows;
+}
+
 std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingRow>& buildings, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, NPC_COLUMNS, errors);
@@ -1043,6 +1076,7 @@ loadTables(const std::string& dir, std::vector<std::string>& errors, const std::
 		errors
 	);
 	tables.months = loadFile(dir + "/months.tsv", parseMonths, errors); // plan calendar
+	tables.weekdays = loadFile(dir + "/weekdays.tsv", parseWeekdays, errors); // plan weekdays
 	tables.spells = loadFile(dir + "/spells.tsv", parseSpells, errors); // plan magic-normal-spells, before the items
 	tables.runeSigns = loadFile(dir + "/rune_signs.tsv", parseRuneSigns, errors); // plan letters-runes, too
 	for (int k = 0; k < ITEM_KINDS; k++) {

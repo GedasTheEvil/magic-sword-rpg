@@ -1,0 +1,11 @@
+# The weekdays (plan weekdays, design.md Time): the week's seven in order, Monday first. lithuanian: the day's Lithuanian
+# name; name: what the game calls it, the Lithuanian name in English (pirmadienis is "first day"). Shown with the
+# knowledge calendar only.
+id	lithuanian	name
+monday	Pirmadienis	First Day
+tuesday	Antradienis	Second Day
+wednesday	Trečiadienis	Third Day
+thursday	Ketvirtadienis	Fourth Day
+friday	Penktadienis	Fifth Day
+saturday	Šeštadienis	Sixth Day
+sunday	Sekmadienis	Seventh Day

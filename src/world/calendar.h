@@ -11,13 +11,17 @@
 // year, and the two ways a party tells the time. Every party knows the rough time (the month and its part, the part
 // of the day); the knowledge calendar (knowledge.tsv) gives the exact one (the day, the month, the year, hh:mm).
 // The real months and their lengths, no leap years; their names: months.tsv (Lithuanian month names in English).
+// The weekdays (plan weekdays): seven in an unbroken row over months and years, their names weekdays.tsv.
 // GL-free; tests/unit/calendar_test.cpp.
 
 constexpr int MONTHS = 12;
 constexpr int DAYS_PER_YEAR = 365;
+constexpr int WEEKDAYS = 7;
 constexpr int MONTH_DAYS[MONTHS] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 // A new game's day 1: late spring of 1250 ("Late, Of Cuckoos").
 constexpr int START_YEAR = 1250, START_MONTH = 5, START_DAY = 25;
+// Day 1's weekday, 0 Monday: a Wednesday, as 25 May 1250 was in the real (Julian) year.
+constexpr int START_WEEKDAY = 2;
 // Where the sun is reckoned: about the Baltic lands' latitude.
 constexpr float LATITUDE_DEG = 55.f;
 
@@ -37,6 +41,9 @@ struct Date {
 // 0 for 1 January to 364 for 31 December.
 [[nodiscard]] int dayOfYear(const Date& date);
 [[nodiscard]] int dayOfYear(int gameDay);
+
+// The weekday of the clock's day, 0 (First Day) to 6, the days before day 1 too.
+[[nodiscard]] int weekdayOf(int gameDay);
 
 // --- Parts of the month, the day, the year ---
 
@@ -88,10 +95,16 @@ struct SundialShadow {
 
 // "Late, Of Cuckoos": the rough date every party knows.
 [[nodiscard]] std::string roughDate(const std::vector<MonthRow>& months, const Date& date);
-// "25 Of Cuckoos 1250": the exact one (the knowledge calendar).
-[[nodiscard]] std::string exactDate(const std::vector<MonthRow>& months, const Date& date);
-// The clock told: "Late, Of Cuckoos, evening" roughly; "25 Of Cuckoos 1250, 17:42" exactly.
-[[nodiscard]] std::string timeText(const std::vector<MonthRow>& months, const GameTime& time, bool exact);
+// "Third Day, 25 Of Cuckoos 1250": the exact one (the knowledge calendar).
+[[nodiscard]] std::string
+exactDate(const std::vector<MonthRow>& months, const std::vector<WeekdayRow>& weekdays, const Date& date);
+// The clock told: "Late, Of Cuckoos, evening" roughly; "Third Day, 25 Of Cuckoos 1250, 17:42" exactly.
+[[nodiscard]] std::string timeText(
+	const std::vector<MonthRow>& months,
+	const std::vector<WeekdayRow>& weekdays,
+	const GameTime& time,
+	bool exact
+);
 
 // The clock's minutes (GameTime::minutes) when the next dawn begins (DAWN_HALF before sunrise), after `minutes`.
 [[nodiscard]] double nextDawn(double minutes);

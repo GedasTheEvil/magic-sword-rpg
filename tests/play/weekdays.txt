@@ -1,0 +1,7 @@
+# Plan weekdays: a party with the calendar late on day 1: right-click the sundial (Third Day), then R and rest over
+# midnight (Fourth Day).
+map pagirys
+at 230 262
+face 90
+time 23:00
+know calendar

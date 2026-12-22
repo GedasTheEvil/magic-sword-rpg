@@ -23,7 +23,7 @@ std::vector<std::string> lines(const RestContext& c, bool running, RestButton ru
 	const char* part = dayPartName(dayPart(doy, t.minuteOfDay()));
 	std::vector<std::string> out;
 	if (knowsCalendar(c)) {
-		out.push_back(exactDate(*c.months, date));
+		out.push_back(exactDate(*c.months, *c.weekdays, date));
 		out.push_back(std::format("{}, {}", t.clockText(), part));
 	} else {
 		out.push_back(roughDate(*c.months, date));
@@ -153,7 +153,7 @@ void RestScreen::draw(
 	}
 	ui::beginShapes();
 	if (l.sky.contains(mx, my))
-		ui::info(l.sky, timeText(*c.months, *c.time, knowsCalendar(c)));
+		ui::info(l.sky, timeText(*c.months, *c.weekdays, *c.time, knowsCalendar(c)));
 	ui::drawInfo(small_);
 	ui::endScreen();
 }

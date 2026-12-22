@@ -140,6 +140,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
 | `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |
 | `date DAY MONTH YEAR` | Setup. The clock's date (plan calendar; `date 14 9 1251`), its hour kept. Without it day 1, 25 May 1250. |
+| `day N` | Setup. The clock's day, 1 a new game's first (plan weekdays; `day 3`), its hour kept: the date of that day (the later of `day` and `date` wins). |
 | `time HH:MM` | Setup. The clock's start (plan time-of-day; `time 17:30`). Without it a run starts at 14:20, the fixed day's sun (outdoor-lighting's), a play script at 09:00 as the game does. |
 | `weather clear\|few\|cloudy\|overcast\|rain\|snow` | Setup. The sky all day (plans weather-sunlight, rain; as `--weather`). Without it a run is clear, a play script has the date's hashed weather as the game does. |
 | `character N` | Setup. Character N's screen open at the start (as `--character`). |
@@ -213,6 +214,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `talk_scroll` | the lines the talk's text is scrolled by (plan house-text-overflow): 0 at its top, and with no talk open or on a shop's page |
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
 | `day` | the clock's day, 1 a new game's first (plan calendar: a rest over midnight moves it on) |
+| `weekday` | the clock's weekday, 1 (First Day) to 7 (plan weekdays) |
 | `food` | the party's food (plan calendar) |
 | `sunlight` | the sun's share the weather leaves, 0 to 1 (plan weather-sunlight): 1 clear, down to 0.3 under a cloud over the sun, 0.3 overcast |
 | `turn` | the turn mode's phase (plan turn-mode): 0 off, 1 the party's attack phase, 2 its walk phase, 3 the monsters' attack phase, 4 their walk phase |

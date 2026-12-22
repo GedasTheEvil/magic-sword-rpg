@@ -174,6 +174,16 @@ TEST_CASE("Scenario script: the talk_scroll field (plan house-text-overflow)") {
 	CHECK(s.commands[1].field == Field::TalkScroll);
 }
 
+TEST_CASE("Scenario script: day N, a setup line, and the weekday field (plan weekdays)") {
+	const script::Script s = good("day 3\nwait 1\nexpect weekday == 5\n");
+	REQUIRE(s.commands.size() == 3);
+	CHECK(s.commands[0].cmd == Cmd::Day);
+	CHECK(s.commands[0].a == 3.f);
+	CHECK(s.setupEnd == 1);
+	CHECK(s.commands[2].field == Field::Weekday);
+	CHECK(bad("day 0\n").find("1 or more") != std::string::npos);
+}
+
 TEST_CASE("Scenario script: a script of setup only is all setup") {
 	const script::Script s = good("map test-north\nface 0\n");
 	CHECK(s.setupEnd == 2);

@@ -27,6 +27,7 @@ struct RestContext {
 	Party* party = nullptr;
 	GameTime* time = nullptr;
 	const std::vector<MonthRow>* months = nullptr;
+	const std::vector<WeekdayRow>* weekdays = nullptr; // plan weekdays
 	bool enemiesNear = false; // FightState::enemyNear within SAFE_DISTANCE
 };
 

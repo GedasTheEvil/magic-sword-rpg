@@ -152,7 +152,7 @@ PartySpot Exploration::partySpot() const {
 }
 
 RestContext Exploration::restContext() {
-	return RestContext{&p_.game.party, &p_.game.time, &p_.tables.months, enemiesNear_};
+	return RestContext{&p_.game.party, &p_.game.time, &p_.tables.months, &p_.tables.weekdays, enemiesNear_};
 }
 
 Scenario::View Exploration::scenarioView() const {
@@ -1222,6 +1222,7 @@ PartyHudFrame Exploration::hudFrame(const Float3& sunColour, const ScreenContext
 			hud.steps = p_.game.turn.stepsLeft();
 	}
 	hud.months = &p_.tables.months; // plan calendar
+	hud.weekdays = &p_.tables.weekdays; // plan weekdays
 	hud.calendar = knows(g.party, "calendar");
 	if (shown.pointer) {
 		hud.pointer = true;

@@ -1,0 +1,15 @@
+# Plan weekdays: without the calendar the rough date as before, no weekday.
+map pagirys
+size 1280x720
+at 230 262
+face 90
+time 17:42
+forget calendar
+wait 3
+press 80.5 93 right
+wait 2
+shot sundial
+release right
+key R
+wait 1
+shot rest

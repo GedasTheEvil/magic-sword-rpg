@@ -66,6 +66,11 @@ bool validDate(const Date& date) {
 
 int dayOfYear(int gameDay) { return dayOfYear(dateOf(gameDay)); }
 
+int weekdayOf(int gameDay) {
+	const int offset = gameDay - 1 + START_WEEKDAY;
+	return offset - floorDiv(offset, WEEKDAYS) * WEEKDAYS;
+}
+
 MonthPart monthPart(int dayOfMonth) {
 	if (dayOfMonth <= 10)
 		return MonthPart::Early;
@@ -185,20 +190,37 @@ std::string monthName(const std::vector<MonthRow>& months, int month) {
 		return months[static_cast<size_t>(month - 1)].name;
 	return std::format("Month {}", month);
 }
+
+std::string weekdayName(const std::vector<WeekdayRow>& weekdays, int weekday) {
+	if (weekday >= 0 && weekday < static_cast<int>(weekdays.size()))
+		return weekdays[static_cast<size_t>(weekday)].name;
+	return std::format("Weekday {}", weekday + 1);
+}
 } // namespace
 
 std::string roughDate(const std::vector<MonthRow>& months, const Date& date) {
 	return std::format("{}, {}", monthPartName(monthPart(date.day)), monthName(months, date.month));
 }
 
-std::string exactDate(const std::vector<MonthRow>& months, const Date& date) {
-	return std::format("{} {} {}", date.day, monthName(months, date.month), date.year);
+std::string exactDate(const std::vector<MonthRow>& months, const std::vector<WeekdayRow>& weekdays, const Date& date) {
+	return std::format(
+		"{}, {} {} {}",
+		weekdayName(weekdays, weekdayOf(gameDayOf(date))),
+		date.day,
+		monthName(months, date.month),
+		date.year
+	);
 }
 
-std::string timeText(const std::vector<MonthRow>& months, const GameTime& time, bool exact) {
+std::string timeText(
+	const std::vector<MonthRow>& months,
+	const std::vector<WeekdayRow>& weekdays,
+	const GameTime& time,
+	bool exact
+) {
 	const Date date = dateOf(time.day());
 	if (exact)
-		return exactDate(months, date) + ", " + time.clockText();
+		return exactDate(months, weekdays, date) + ", " + time.clockText();
 	return roughDate(months, date) + ", " + dayPartName(dayPart(dayOfYear(date), time.minuteOfDay()));
 }
 

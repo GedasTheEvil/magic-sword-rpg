@@ -1,6 +1,6 @@
 # Weekdays: seven named days
 
-Status: draft 2026-12-22, size S, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 ## Idea
 
@@ -20,6 +20,16 @@ The calendar (plan calendar) has days, months and years, no weekdays. The user, 
 * Nothing saved: it follows from the clock.
 * Unit tests: day 1, a week on, over a month's and a year's end, a day below 1; the exact text has it, the rough not.
 * The longer text fits wherever `timeText` is drawn (the rest screen, the sundial's box): a shot.
+
+## As built
+
+* `weekdayOf` and `START_WEEKDAY` in `world/calendar.*`; names in `content/tables/weekdays.tsv` (ids monday to sunday,
+  `parseWeekdays`). `exactDate` and `timeText` take the weekday table; both the rest screen's date line and the
+  sundial's box begin with the weekday.
+* Scenario `day N` (N 1 or more; the agent's choice: no days before the start from a script) sets the date of that day,
+  so the later of `day` and `date` wins; field `weekday`, 1 to 7.
+* Scenarios `weekdays`, `weekdays-long` (the longest names), `weekdays-rough`; unit tests in `calendar_test.cpp` and
+  `scenario_script_test.cpp`.
 
 ## Play-test
 

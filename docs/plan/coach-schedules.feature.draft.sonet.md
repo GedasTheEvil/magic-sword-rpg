@@ -1,6 +1,6 @@
 # Coach schedules: the day of the week decides where the coach goes
 
-Status: draft 2026-12-22, size S, needs [weekdays](weekdays.feature.draft.sonet.md), [coach-medvegalis](coach-medvegalis.feature.draft.opus.md) first.
+Status: draft 2026-12-22, size S, needs [weekdays](weekdays.feature.md), [coach-medvegalis](coach-medvegalis.feature.draft.opus.md) first.
 
 ## Idea
 

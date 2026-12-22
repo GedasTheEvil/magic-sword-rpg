@@ -517,6 +517,16 @@ struct MonthRow {
 	int line = 0;
 };
 
+// --- The weekdays (plan weekdays) ---
+
+// A day of the week, Monday first: its Lithuanian name and the game's ("Third Day"). Exactly WEEKDAYS rows.
+struct WeekdayRow {
+	std::string id; // the English day: "monday"
+	std::string lithuanian; // "Pirmadienis"
+	std::string name; // "First Day"
+	int line = 0;
+};
+
 // --- Spells (plan magic-normal-spells, design.md Magic) ---
 
 // Whom a spell is cast on: one monster (aimed as an attack), the whole party, one character (a portrait's click), or
@@ -633,6 +643,7 @@ struct Tables {
 	std::vector<BuildingRow> buildings;
 	std::vector<NpcRow> npcs;
 	std::vector<MonthRow> months; // the year's twelve, in order (plan calendar)
+	std::vector<WeekdayRow> weekdays; // the week's seven, Monday first (plan weekdays)
 	std::vector<SpellRow> spells; // plan magic-normal-spells
 	std::vector<AlchemyRow> alchemy; // plan alchemy-base
 	std::vector<RuneSignRow> runeSigns; // plan letters-runes
@@ -677,6 +688,8 @@ std::optional<std::vector<RuneMark>> parseRuneMarks(std::string_view text);
 
 // The months: twelve rows, January first (their ids `january` to `december`, in order).
 std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors);
+// The weekdays (plan weekdays): seven rows, Monday first (their ids `monday` to `sunday`, in order).
+std::vector<WeekdayRow> parseWeekdays(std::string_view text, MapErrors& errors);
 // The spells (plan magic-normal-spells): a magic school, a rank, the per-rank cells (four values apart by spaces, one
 // value for every rank, `-` none at a rank): amount `BASE:PER_LEVEL[:PERCENT]` (dice), size a number, length
 // `MINUTES:PER_LEVEL`. src/world/spell_table.cpp.

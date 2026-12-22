@@ -860,7 +860,7 @@ a character not dead or stoned), the prompt says so ("Travel to Kernavė? It tak
 it (the agent's choice): never refused; the prompt warns, the food goes to 0 and everyone who eats arrives weak. A
 stable's coach rides from stable to stable, for gold (30 the party), with no food and no danger on the road (once there
 is any). To come (the user, 2026-12-22; plan [coach-schedules](plan/coach-schedules.feature.draft.sonet.md)): a stable's destination follows
-the day of the week (plan [weekdays](plan/weekdays.feature.draft.sonet.md)), one a day, and the schedule is listed nowhere;
+the day of the week (plan [weekdays](plan/weekdays.feature.md)), one a day, and the schedule is listed nowhere;
 Sunday is a day off for the coaches of Slavic and Germanic towns.
 Its building screen has a tile per route ("Coach to Kernavė: 1 day, 30 gold"), greyed with the fare in red for a
 short purse; the party gets out in front of the other stable's door. The routes are building data: buildings.tsv's
@@ -1180,6 +1180,10 @@ The knowledge calendar (the Christian reckoning, taught by monks) shows the day,
 Months bear Lithuanian names in English ("Of Dryness", "Of Linden"). Four seasons; sunrise and sunset follow the date
 (about 55° N). The sundial by the minimap shows the time; it or R opens the rest screen: Rest (8 hours, health and
 mana back, costs food; only where no enemy is near) for all, Wait 1 hour and Wait until dawn only with calendar.
+
+Weekdays (the user, 2026-12-22; plan weekdays): seven, in an unbroken row over months and years, named as the
+Lithuanian ones in English: First Day (pirmadienis, Monday) to Seventh Day. Day 1, 25 May 1250, is a Third Day (a
+Wednesday). Only the calendar's exact date has them ("Third Day, 25 Of Cuckoos 1250, 17:42"); the rough time has none.
 
 Implemented 2026-12-15 (plan calendar): day 1 is 25 May 1250; the real months, no leap years. The sun at 55° N: its
 highest at 12:20 at midwinter, 13:20 at midsummer (a smooth turn between, the user's clock: up 4:38 to 22:01 at

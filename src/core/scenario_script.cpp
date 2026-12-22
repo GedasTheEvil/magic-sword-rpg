@@ -37,6 +37,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Food, "food", "N", true, false},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
 	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false},
+	CommandDef{Cmd::Day, "day", "N", true, false},
 	CommandDef{Cmd::Weather, "weather", "clear|few|cloudy|overcast|rain|snow", true, false},
 	CommandDef{Cmd::Character, "character", "N", true, false},
 	CommandDef{Cmd::Size, "size", "WxH", true, false},
@@ -125,6 +126,7 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::TalkScroll, "talk_scroll", false, false, "the talk text's lines scrolled by (0: its top)"},
 	FieldDef{Field::Clock, "clock", false, false, "the clock's minutes since midnight, 0 to 1440 (plan time-of-day)"},
 	FieldDef{Field::Day, "day", false, false, "the clock's day, 1 a new game's first (plan calendar)"},
+	FieldDef{Field::Weekday, "weekday", false, false, "the clock's weekday, 1 (First Day) to 7 (plan weekdays)"},
 	FieldDef{Field::Food, "food", false, false, "the party's food (plan calendar)"},
 	FieldDef{
 		Field::Sunlight,
@@ -277,6 +279,13 @@ std::string parseSetupArgs(Command& c) {
 		const std::optional<int> n = w.size() == 1 ? whole<int>(w[0]) : std::nullopt;
 		if (!n || *n < 0)
 			return c.cmd == Cmd::Gold ? "N: the party's gold, 0 or more" : "N: the party's food, 0 or more";
+		c.a = static_cast<float>(*n);
+		return {};
+	}
+	case Cmd::Day: { // plan weekdays
+		const std::optional<int> n = w.size() == 1 ? whole<int>(w[0]) : std::nullopt;
+		if (!n || *n < 1)
+			return "N: the clock's day, 1 or more";
 		c.a = static_cast<float>(*n);
 		return {};
 	}

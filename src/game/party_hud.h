@@ -69,6 +69,7 @@ struct PartyHudFrame {
 	// The months' names and whether the party knows the calendar (plan calendar): the time told exactly (hh:mm, the
 	// date) or roughly (the part of the day, the month's part).
 	const std::vector<MonthRow>* months = nullptr;
+	const std::vector<WeekdayRow>* weekdays = nullptr; // plan weekdays
 	bool calendar = false;
 };
 

@@ -182,6 +182,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.game->time.minuteOfDay());
 	case Field::Day:
 		return static_cast<float>(v.game->time.day());
+	case Field::Weekday:
+		return static_cast<float>(weekdayOf(v.game->time.day()) + 1);
 	case Field::Food:
 		return static_cast<float>(v.game->party.food);
 	case Field::Sunlight: { // plan weather-sunlight
@@ -500,6 +502,11 @@ void foldSetup() {
 		case Cmd::Date:
 			s.startDate = std::array<int, 3>{c.date[0], c.date[1], c.date[2]};
 			break;
+		case Cmd::Day: { // plan weekdays: the date of that day; the later of `day` and `date` wins
+			const Date date = dateOf(static_cast<int>(c.a));
+			s.startDate = std::array<int, 3>{date.day, date.month, date.year};
+			break;
+		}
 		default: // give, without, wear, spell, quick: giveItems; award, know, forget, quest, gold, food: grantAwards
 			break;
 		}
