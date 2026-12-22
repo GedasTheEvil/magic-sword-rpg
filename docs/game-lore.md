@@ -176,6 +176,14 @@ for the fort's church, hoping for a church of its own in the pagan lands. A part
 church to a Krivis, and the Cleric it ordained becomes a Vaidila: the Order trusted the party, and the party chose
 someone else.
 
+## Sacred forests
+
+The user, 2026-12-22. The Baltic lands have sacred forests where hunting is forbidden. Whoever kills an animal there
+loses much of their good name with the Balts (plan [reputation](plan/reputation.feature.draft.opus.md)). The Order
+does not respect the ban: its quest for the Hunter's third promotion, an optional one, is a hunt in such a forest (an
+idea, plan [sacred-forest-hunt](plan/sacred-forest-hunt.feature.draft.opus.md)), which makes the Balts more hostile
+still.
+
 ## Classes and homelands
 
 The user, 2026-12-17 (confirmed; plan [class-homelands](plan/solved/class-homelands.feature.md)). Each class comes

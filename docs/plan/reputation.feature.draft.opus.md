@@ -52,6 +52,10 @@ matter.
   in every region of that faction. The path choice: Christian `germanic` +, `baltic` -; pagan `baltic` +,
   `germanic` - (large steps; `slavic` and `duke` unchanged unless the user says otherwise). The path choice is not
   in the game yet: give the rule a function and a unit test now, the quest line calls it later. Open to more later.
+* Sacred forests (the user, 2026-12-22; [game-lore.md](../game-lore.md#sacred-forests)): killing an animal in one
+  drops the reputation with the Balts a lot. The forest is an area of the region's map (a line in `region.map`), its
+  name shown on entering, so the party knows. Proposal: only a kill counts, not a hit, and never a beast that attacked
+  the party first.
 * Where it shows: the region's reputation on the party / Stats screen (one line: faction and band), and a short
   message when it changes.
 * Effects (the user, 2026-12-17):
