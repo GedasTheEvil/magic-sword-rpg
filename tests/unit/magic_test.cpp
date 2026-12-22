@@ -121,7 +121,7 @@ TEST_CASE("the cure rows (plan fight-damage-paths): one cure effect, its conditi
 	CHECK_FALSE(p.members[0].conditions.test(static_cast<size_t>(Condition::Poisoned)));
 }
 
-TEST_CASE("the shipped spells: the normal rank of seven schools, each with a book; rune stones for the elements") {
+TEST_CASE("the shipped spells: the normal rank of seven schools, each with a book and a rune stone") {
 	const Tables& t = shipped().tables;
 	CHECK(t.spells.size() == 20);
 	CHECK(std::ranges::all_of(t.spells, [](const SpellRow& s) { return s.rank == Rank::Normal; }));
@@ -146,13 +146,19 @@ TEST_CASE("the shipped spells: the normal rank of seven schools, each with a boo
 		CHECK(s->id == id);
 	}
 	CHECK(firstSpell(t, Skill::Light) == nullptr);
-	// The Baltic rune stones teach the elements and First Aid; mind and spirit only the books (design.md).
-	CHECK(teacherOf(t, "torchlight")->kind == ItemKind::Rune);
-	CHECK(teacherOf(t, "first_aid")->kind == ItemKind::Rune);
-	CHECK(teacherOf(t, "see_life")->kind == ItemKind::Book);
-	CHECK(teacherOf(t, "steady_mind")->kind == ItemKind::Book);
-	for (const SpellRow& s : t.spells)
-		CHECK_MESSAGE(teacherOf(t, s.id) != nullptr, s.id);
+	// A rune stone for every normal spell, spirit, mind and body too (plan self-runes), looking as its school's others.
+	for (const SpellRow& s : t.spells) {
+		const ItemRow* stone = teacherOf(t, s.id);
+		REQUIRE_MESSAGE(stone != nullptr, s.id);
+		CHECK_MESSAGE(stone->kind == ItemKind::Rune, s.id);
+		CHECK(stone->id == "rune_" + s.id);
+		const ItemRow* book = t.item("book_" + s.id);
+		REQUIRE_MESSAGE(book != nullptr, s.id);
+		CHECK_MESSAGE(stone->value < book->value, s.id);
+		CHECK(stone->picture.substr(5) == book->picture.substr(5)); // rune_mind_normal, book_mind_normal
+	}
+	CHECK(t.item("rune_bless")->picture == "rune_spirit_normal");
+	CHECK(t.item("rune_strong_mind")->picture == "rune_mind_normal");
 }
 
 TEST_CASE("a new caster starts with its schools' first spells to read") {
@@ -167,7 +173,7 @@ TEST_CASE("a new caster starts with its schools' first spells to read") {
 	};
 	CHECK(carries(3, "rune_torchlight")); // Eglė: fire and air
 	CHECK(carries(3, "rune_far_sight"));
-	CHECK(carries(2, "book_see_life")); // Bruno: spirit and mind, books only
+	CHECK(carries(2, "book_see_life")); // Bruno: spirit and mind; he reads no runes
 	CHECK(carries(2, "book_steady_mind"));
 	CHECK(carries(1, "rune_first_aid")); // Rūta: body
 	CHECK_FALSE(std::ranges::any_of(p.members[0].inventory.items(), [](const PlacedItem& i) {

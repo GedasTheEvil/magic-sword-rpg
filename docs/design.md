@@ -437,7 +437,7 @@ effects are our own.
 | Mind | Steady Mind (guards against fear), Mind Blast, Strong Mind (maximum mana up) |
 | Body | First Aid, Cure Weakness (a recent one), Heal |
 
-**Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`, fire, air, water, earth and First Aid; spirit, mind and body with plan [self-runes](plan/self-runes.feature.draft.opus.md))
+**Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](plan/self-runes.feature.md))
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
 is used up. Learning plays one generic sound for every school (a chime), no character voice: voices come later as a voice set per character, if ever (the user, 2026-12-21; plan [action-sounds](plan/action-sounds.feature.draft.opus.md)). A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
 normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every
@@ -974,8 +974,8 @@ nature-ambience and animal-sounds bring the tracks, loops and callers.
 1. Magic: schools of magic and spell books as MM, or our own system? (The schools a class learns: [Party](#party).)
    Decided so far (the user, 2026-12-15): spells are learned from two sources. The Christian towns sell spell books
    (letters and a tongue to read them). The Baltic magic shops sell **rune stones** (rune lore to read them) for
-   fire, air, water and earth at normal and expert rank, and for body's low healing (normal rank) and Cure Poison (an
-   expert spell, the user 2026-12-15).
+   fire, air, water and earth at normal and expert rank, for the normal spells of spirit, mind and body (the user,
+   2026-12-20) and for Cure Poison (an expert spell, the user 2026-12-15).
    Mind, spirit and body from expert rank up (Cure Poison aside) come only from the Christian books. Grandmaster ranks and Light / Dark follow the
    party's path ([The path](#party)). Magic starts with the normal-rank spells of the elemental and self schools
    (the user, 2026-12-15; plan [magic-normal-spells](plan/solved/magic-normal-spells.feature.md)); Light and Dark come

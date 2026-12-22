@@ -1,9 +1,9 @@
 # Rune stones (plan magic-normal-spells, design.md Magic): the Baltic way to learn a spell, sold in the Baltic magic
-# shops: fire, air, water and earth at normal and expert rank, and body's First Aid. One id space over every file in
-# items/. id, name, picture, model, texture, value: as books.tsv's; teaches: the spell (spells.tsv) it teaches, read
+# shops: fire, air, water and earth at normal and expert rank, and the normal spells of spirit, mind and body (plan
+# self-runes, for Kernavė's guilds). One id space over every file in items/. id, name, picture, model, texture, value: as books.tsv's; teaches: the spell (spells.tsv) it teaches, read
 # from the inventory: dropped on the paper doll. Read with rune lore (plan letters-runes): signs, a line of
 # rune_signs.tsv ids around its school's sign, the dominant one (`+`, centred, larger): fire, wind for air, water,
-# earth, the grass snake for body.
+# earth, the bird (the soul) for spirit, the moon for mind, the grass snake for body.
 id	name	picture	model	texture	value	teaches	signs
 rune_torchlight	Torchlight rune stone	rune_fire_normal			40	torchlight	sun +fire star
 rune_fire_resistance	Fire Resistance rune stone	rune_fire_normal			65	fire_resistance	water +fire house
@@ -17,3 +17,11 @@ rune_life_water	Life Water rune stone	rune_water_normal			140	life_water	tree +w
 rune_stone_skin	Stone Skin rune stone	rune_earth_normal			90	stone_skin	house +earth axe
 rune_tremor	Tremor rune stone	rune_earth_normal			140	tremor	horse +earth axe
 rune_first_aid	First Aid rune stone	rune_body_normal			40	first_aid	grass +snake tree
+rune_see_life	See Life rune stone	rune_spirit_normal			40	see_life	sun +bird elk
+rune_bless	Bless rune stone	rune_spirit_normal			65	bless	spear +bird sun
+rune_turn_undead	Turn Undead rune stone	rune_spirit_normal			115	turn_undead	fire +bird axe
+rune_steady_mind	Steady Mind rune stone	rune_mind_normal			40	steady_mind	house +moon tree
+rune_mind_blast	Mind Blast rune stone	rune_mind_normal			115	mind_blast	spear +moon axe
+rune_strong_mind	Strong Mind rune stone	rune_mind_normal			140	strong_mind	horse +moon star
+rune_cure_weakness	Cure Weakness rune stone	rune_body_normal			65	cure_weakness	water +snake grain
+rune_heal	Heal rune stone	rune_body_normal			115	heal	sun +snake grass
