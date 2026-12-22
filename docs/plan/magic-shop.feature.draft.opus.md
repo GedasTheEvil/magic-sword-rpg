@@ -21,7 +21,7 @@ cloak); doll slots for all of them. Enchantment rolling: plan [monster-loot](mon
   per shop visit or restock (with the restock plan, if any).
 * Decided (the user, 2026-12-21): it sells amulets and gloves too (gloves: no item yet, a plain pair and its model
   come here). Shops never sell unidentified items: enchanted stock is known. It teaches identify item and repair
-  (plan [skill-teachers](skill-teachers.feature.md)). Most towns have one; Pagirys (Laumkiemis) does not.
+  (plan [skill-teachers](solved/skill-teachers.feature.md)). Most towns have one; Pagirys (Laumkiemis) does not.
 * Open: the fire proving grounds are in Pagirys, and design.md says the proving-ground towns have a magic shop that
   sells the scrolls; with none in Pagirys, where does the party get Fire Bolt there (the Sorcerer's own spell only?).
 * design.md, Items or Towns: the magic shop and what it sells.

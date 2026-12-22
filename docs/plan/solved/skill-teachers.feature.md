@@ -1,18 +1,18 @@
 # Skill teachers: a new skill (none to normal) learned from its trade's teacher
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio high, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio high, needs nothing first.
 
 ## Idea
 
 A character has only its four starting skills: no one teaches a new one. The user, 2026-12-21: MM7's way, no skill
 guild building; shops, guilds and trades teach their own skill sets (a fire guild fire magic and meditation, a
 trainer bodybuilding and armsmaster, a herb woman alchemy, ...). This is none to normal only; the ranks above:
-plan [rank-trainers](rank-trainers.feature.draft.opus.md).
+plan [rank-trainers](../rank-trainers.feature.draft.opus.md).
 
 Decided (the user, 2026-12-21):
 * Price: a default per skill, adjusted like an item's price: by the party's reputation (plan
-  [reputation](reputation.feature.draft.opus.md); until it comes, no adjustment) and the merchant skill's haggle
-  ([design.md](../design.md#items)).
+  [reputation](../reputation.feature.draft.opus.md); until it comes, no adjustment) and the merchant skill's haggle
+  ([design.md](../../design.md#items)).
 * In a guild everything needs the membership, learning too: a party with no member gets "Members only." and Leave.
 * A skill the selected character's class cannot learn (empty in skills.tsv) is not listed at all, MM6-8's way.
   Listed but refused, with the reason on the message line: the character has it already, too little gold.
@@ -41,7 +41,7 @@ Decided (the user, 2026-12-21):
   | Hunter | perception |
   | Tavern | disarm traps (the user, 2026-12-21) |
 
-* Laumkiemis' merchant teacher is the grove's temple, plan [grove-temple](grove-temple.feature.draft.opus.md), not here.
+* Laumkiemis' merchant teacher is the grove's temple, plan [grove-temple](../grove-temple.feature.draft.opus.md), not here.
 * Laumkiemis (the proposal, taken as the user asked for the plan to be implemented, 2026-12-22): the two guilds (Ugnė, Audrius), the smith (mace,
   dagger; no repair), Eitvilas the hunter (perception, and identify monster, which plan identify-monster left to this
   one), Žieda the herb woman, the tavern.

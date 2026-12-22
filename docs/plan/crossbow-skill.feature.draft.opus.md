@@ -36,7 +36,7 @@ Today: `bow` covers "bows and crossbows" (ranged.tsv's head comment), and no cro
   balanced in the table). `crossbow` is the skill's `start_item`.
 * Sold and taught (the user, 2026-12-22): crossbows only in the Order's town, by its armourer (plan
   [order-shops](order-shops.feature.draft.sonet.md)); the smith in Laumkiemis sells bows, no crossbow. A shop teaches
-  what it sells (plan [skill-teachers](skill-teachers.feature.md)): bow in Laumkiemis, crossbow in the
+  what it sells (plan [skill-teachers](solved/skill-teachers.feature.md)): bow in Laumkiemis, crossbow in the
   Order's town.
 * Slings go: the skill (enum, `SKILL_NAMES`, `src/world/tables.cpp`, skills.tsv), the item (ranged.tsv), the smith's
   stock (shops.tsv), the "bow or sling" texts (`src/rules/character_stats.cpp`: "bow or crossbow"), the tests, and the

@@ -1,6 +1,0 @@
-# Plan skill-teachers: the same door, no member in the party: Ugnė says only "Members only.", no Learn tile.
-map pagirys
-at 261.2 259.2
-face 303.7
-time 11:00
-gold 1000

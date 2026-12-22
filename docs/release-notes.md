@@ -326,3 +326,11 @@ Features:
 * `passive-skills`: Passive misc skills: Bodybuilding, Meditation, Learning, Armsmaster
 * `repair-skill`: Broken items and the Repair skill
 * `talk-tiles-fit`: Talk tiles that fit: wide tiles and paging
+
+## 0.45.0 (2026-12-22)
+
+Features:
+
+* `self-runes`: Rune stones for the normal spirit, mind and body spells
+* `skill-teachers`: Skill teachers: a new skill (none to normal) learned from its trade's teacher
+* `weapon-oils`: Weapon oils: a dark mix on a weapon, extra damage of its element for a while

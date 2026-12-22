@@ -1,6 +1,6 @@
 # Alchemy: the grey potion and regeneration over time
 
-Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md) and [weapon-oils](weapon-oils.feature.md) first.
+Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md) and [weapon-oils](solved/weapon-oils.feature.md) first.
 
 ## Idea
 

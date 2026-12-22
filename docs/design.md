@@ -113,7 +113,7 @@ Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, n
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
 reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/solved/alchemy-base.feature.md),
 [alchemy-elements](plan/alchemy-elements.feature.draft.opus.md), [alchemy-grey](plan/alchemy-grey.feature.draft.opus.md),
-[alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](plan/weapon-oils.feature.md)):
+[alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](plan/solved/weapon-oils.feature.md)):
 five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (the Essence of
 magic), rose (the Essence of health), yellow (the Essence of poison: an element, no use alone), white and dark (the polarity). A raw essence drunk restores 3 mana or health, whatever its power. An
 essence with white protects or cures, with dark harms or arms (health + white: a Healing potion, magic + white: a
@@ -143,7 +143,7 @@ expert keeps goes back where the potion was (else the first free cell; none: los
 The look (the user, 2026-12-20): the empty bottle is the basic one; every potion is the same bottle with its coloured
 liquid inside.
 
-**Weapon oils** (the user, 2026-12-20; plan [weapon-oils](plan/weapon-oils.feature.md); the numbers the agent's,
+**Weapon oils** (the user, 2026-12-20; plan [weapon-oils](plan/solved/weapon-oils.feature.md); the numbers the agent's,
 open to change). An essence mixed with the dark potion arms: yellow + dark = Poison oil, Alchemy at normal. Held and
 dropped on a weapon, in the grid or worn, it coats it and is used up; every hit with it, a bow's or a sling's shot
 too, does extra damage of the oil's type, a part of its own beside the physical and an enchantment's, cut by the
@@ -249,7 +249,7 @@ town teaches the next rank (normal, expert, master, grandmaster) for gold once t
 has a maximum rank per skill (none: cannot learn it). Laumkiemis has three expert teachers: fire, air and alchemy
 (the user, 2026-12-20; plan [rank-trainers](plan/rank-trainers.feature.draft.opus.md)); the rest are in the towns.
 A new skill (none to normal) is learned from its trade's teacher, MM7's way, no skill guild (the user, 2026-12-21;
-plan [skill-teachers](plan/skill-teachers.feature.md)): a person whose talk file has `learn SKILL` lines, a
+plan [skill-teachers](plan/solved/skill-teachers.feature.md)): a person whose talk file has `learn SKILL` lines, a
 "Learn Mace (100 gold)" tile each, for the selected character: level 1, normal rank, no skill points. A shop's keeper
 without such lines teaches the weapon and armour skills of what it sells and no more. The price is a default per skill
 (`skills.tsv`'s `learn_price`, 50 to 400 gold), haggled by the learner's Merchant skill as an item's; reputation will
@@ -455,7 +455,7 @@ effects are our own.
 | Mind | Steady Mind (guards against fear), Mind Blast, Strong Mind (maximum mana up) |
 | Body | First Aid, Cure Weakness (a recent one), Heal |
 
-**Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](plan/self-runes.feature.md))
+**Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](plan/solved/self-runes.feature.md))
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
 is used up. Learning plays one generic sound for every school (a chime), no character voice: voices come later as a voice set per character, if ever (the user, 2026-12-21; plan [action-sounds](plan/action-sounds.feature.draft.opus.md)). A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
 normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every

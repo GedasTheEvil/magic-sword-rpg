@@ -1,6 +1,6 @@
 # Pagirys: the oak temple in the sacred grove, healing, donations, skills
 
-Status: draft 2026-12-22, size M, needs [skill-teachers](skill-teachers.feature.md) first.
+Status: draft 2026-12-22, size M, needs [skill-teachers](solved/skill-teachers.feature.md) first.
 
 ## Idea
 
