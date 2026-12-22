@@ -1016,6 +1016,8 @@ decor windmill_post 367 344 yaw 318
 door 328.70 299.00 screen town_church yaw 90
 # The temple of the old gods (plan church-temple): Skirgaudas the žynys.
 door 285.40 301.00 screen town_temple yaw 270
+# The magic shop (plan magic-shop), in the Baltic yard_2 by the square's north side.
+door 298.24 283.59 screen magic_shop yaw 204
 door 360.00 303.20 screen germanic_merchant yaw 180
 door 375.00 303.20 screen drill_hall yaw 180
 door 333.52 325.48 screen fur_trader yaw 138

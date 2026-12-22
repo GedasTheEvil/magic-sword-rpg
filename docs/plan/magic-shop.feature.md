@@ -1,6 +1,6 @@
 # Magic shop: scrolls and rune sticks, rings, amulets, belts, boots, cloaks, some enchanted
 
-Status: draft 2026-12-21, size M, prio medium. Needs first: [spell-scrolls](solved/spell-scrolls.feature.md).
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio medium. Needs first: [spell-scrolls](solved/spell-scrolls.feature.md).
 
 ## Idea
 
@@ -27,7 +27,18 @@ cloak); doll slots for all of them. Enchantment rolling: plan [monster-loot](mon
 * design.md, Items or Towns: the magic shop and what it sells.
 * Unit tests: the stock by kind; enchanted prices; the faith's form of the scroll.
 
+## As built
+
+* No shop kind column: a shop's stock and `buys` say what it is; the new column is `enchanted` (how many pieces).
+* Where: Kernavė, the Baltic yard_2 by the square (`magic_shop`, Skaistė). Other towns' come with their shops' plans.
+* The open point: Fire Bolt in Pagirys comes from the Guild of Fire's rune sticks (plan spell-scrolls), or Kernavė.
+* Leather gloves: armour 1, 20 gold; on the doll, their fist is drawn over the bare one that holds the weapon.
+
 ## Play-test
 
-* A play script in a town with a magic shop: buy a scroll and cast it; buy an enchanted ring, wear it, its bonus
-  shows on the stats page.
+* `bin/game --play tests/play/magic-shop.txt`, F, Trade: scrolls, rune sticks, rings, amulets, belts, gloves, boots, cloaks
+  on the shelf; the enchanted ones say so under the pointer ("Gem ring of Might") and cost more.
+* Buy a rune stick or a scroll, drop it on the doll of who reads it: the spell is cast.
+* Buy an enchanted ring and wear it: its bonus shows on the Stats page.
+* Buy gloves and wear them with a weapon: both hands are gloved, the right one round the grip.
+* Skaistė teaches Identify item and Repair.

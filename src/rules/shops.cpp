@@ -1,6 +1,7 @@
 #include "shops.h"
 #include "knowledge.h"
 #include "rest.h"
+#include "../core/rng.h"
 #include "../world/tsv.h"
 #include <algorithm>
 #include <charconv>
@@ -43,6 +44,18 @@ std::string keeperName(const Tables& tables, const ShopRow& shop) {
 	return keeper != nullptr ? keeper->name : shop.keeper;
 }
 
+bool worn(const ItemRow* row) {
+	return row != nullptr && (row->kind == ItemKind::Armour || row->kind == ItemKind::Jewellery);
+}
+
+int timesBought(const Party& party, const ShopRow& shop, std::string_view key) {
+	const auto it = party.bought.find(shop.id);
+	if (it == party.bought.end())
+		return 0;
+	const auto n = it->second.find(std::string(key));
+	return n != it->second.end() ? n->second : 0;
+}
+
 bool buysKind(const ShopRow& shop, const ItemRow& row) { return shop.buys[static_cast<size_t>(row.kind)]; }
 
 } // namespace
@@ -58,7 +71,8 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 		{"guild"},
 		{"repair"},
 		{"mends"},
-		{"rank"}
+		{"rank"},
+		{"enchanted"}
 	};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
@@ -91,6 +105,7 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 		kinds("buys", s.buys);
 		kinds("mends", s.mends); // plan repair-skill
 		s.repair = r.integer("repair", 0, 100, 0);
+		s.enchanted = r.integer("enchanted", 0, 24, 0); // plan magic-shop
 		s.identify = r.integer("identify", 0, 100'000, 0);
 		s.meal = r.integer("meal", 0, 1'000, 0);
 		s.guild = r.id("guild");
@@ -125,6 +140,9 @@ void checkShops(
 			else if (const SpellRow* spell = tables.spell(item->casts.empty() ? item->teaches : item->casts);
 					 !s.guild.empty() && spell != nullptr && spell->rank > s.rank)
 				e.add(s.line, "stock: '" + id + "' is above the guild's rank");
+		if (s.enchanted > 0 &&
+			std::ranges::none_of(s.stock, [&](const auto& ware) { return worn(tables.item(ware.first)); }))
+			e.add(s.line, "enchanted: no worn item (armour, jewellery) in the stock to enchant");
 		if (const AwardRow* a = partyTables.award(s.guild);
 			!s.guild.empty() && (a == nullptr || a->kind != AwardKind::Guild))
 			e.add(s.line, "guild: no guild award '" + s.guild + "' in awards.tsv");
@@ -143,11 +161,40 @@ int stockLeft(const Party& party, const ShopRow& shop, std::string_view item) {
 	const auto in = std::ranges::find(shop.stock, item, &std::pair<std::string, int>::first);
 	if (in == shop.stock.end())
 		return 0;
-	int bought = 0;
-	if (const auto it = party.bought.find(shop.id); it != party.bought.end())
-		if (const auto n = it->second.find(std::string(item)); n != it->second.end())
-			bought = n->second;
-	return std::max(in->second - bought, 0);
+	return std::max(in->second - timesBought(party, shop, item), 0);
+}
+
+std::string enchantedKey(const Item& item) { return std::format("{}+{}={}", item.id, item.enchantment, item.amount); }
+
+std::vector<Item> enchantedStock(const Tables& tables, const ShopRow& shop, const Party& party) {
+	std::vector<std::pair<const ItemRow*, const EnchantmentRow*>> pairs;
+	for (const auto& [id, n] : shop.stock)
+		if (const ItemRow* row = tables.item(id); worn(row))
+			for (const EnchantmentRow& e : tables.enchantments)
+				if (e.levelMin <= SHOP_ENCHANT_LEVEL && canCarry(*row, e))
+					pairs.emplace_back(row, &e);
+	std::uint64_t seed = 14695981039346656037ULL; // FNV-1a over the shop and the names: the same on every platform
+	const auto mix = [&seed](std::string_view text) {
+		for (const char c : text)
+			seed = (seed ^ static_cast<unsigned char>(c)) * 1099511628211ULL;
+	};
+	mix(shop.id);
+	for (const Character& c : party.members)
+		mix(c.name);
+	Rng rng(seed);
+	std::vector<Item> stock;
+	for (int i = 0; i < shop.enchanted && !pairs.empty(); i++) {
+		const auto at = pairs.begin() + rng.below(static_cast<int>(pairs.size()));
+		const auto [row, e] = *at;
+		pairs.erase(at);
+		Item item = knownItem(*row);
+		item.enchantment = e->id;
+		item.amount = e->amount.bonus;
+		for (int d = 0; d < e->amount.count; d++)
+			item.amount += rng.range(1, e->amount.sides);
+		stock.push_back(std::move(item));
+	}
+	return stock;
 }
 
 int haggle(const Character& trader) { return std::min(identifyPower(trader.skill(Skill::Merchant)), MAX_HAGGLE); }
@@ -202,18 +249,22 @@ std::vector<Ware> shelf(
 				   return x < w.x + w.cells.w && w.x < x + c.w && y < w.y + w.cells.h && w.y < y + c.h;
 			   });
 	};
-	for (const auto& [id, n] : shop.stock) {
-		const ItemRow* row = tables.item(id);
-		const int left = stockLeft(party, shop, id);
+	const auto lay = [&](const Item& item, int left) {
+		const ItemRow* row = tables.item(item.id);
 		if (row == nullptr || left < 1)
-			continue;
+			return;
 		const ItemCells c = cells(*row);
 		for (int at = 0; at < SHELF_WIDTH * SHELF_HEIGHT; at++) // row by row from the top left, as freeCell
 			if (const int x = at % SHELF_WIDTH, y = at / SHELF_WIDTH; free(x, y, c)) {
-				wares.push_back({row, left, x, y, c});
+				wares.push_back({row, item, left, x, y, c});
 				break;
 			}
-	}
+	};
+	for (const auto& [id, n] : shop.stock)
+		if (const ItemRow* row = tables.item(id))
+			lay(knownItem(*row), stockLeft(party, shop, id));
+	for (const Item& item : enchantedStock(tables, shop, party)) // plan magic-shop
+		lay(item, 1 - timesBought(party, shop, enchantedKey(item)));
 	return wares;
 }
 
@@ -234,6 +285,39 @@ std::string notMemberText(const PartyTables& tables, const ShopRow& shop, const 
 	return std::format("{} is not a member of the {}", c.name, guild != nullptr ? guild->text : shop.guild);
 }
 
+namespace {
+
+// One of `item` for the purse at `price` into the member's grid, counted as `key`.
+Trade buyOne(
+	const PartyTables& tables,
+	const ShopRow& shop,
+	Party& party,
+	int member,
+	const Item& item,
+	const std::string& name,
+	const std::string& key,
+	int left,
+	int price,
+	ItemCells cells
+) {
+	Character& c = party.members[static_cast<size_t>(member)];
+	if (!shop.guild.empty() && !knows(c, shop.guild)) // plan magic-guilds: members only
+		return {false, notMemberText(tables, shop, c)};
+	if (left < 1)
+		return {false, "The " + name + " is sold out"};
+	if (party.gold < price)
+		return {false, std::format("Not enough gold: the {} costs {}", name, price)};
+	const auto at = c.inventory.freeCell(cells);
+	if (!at)
+		return {false, std::format("No room in {}'s pack for the {}", c.name, name)};
+	c.inventory.place(item, at->first, at->second, cells); // a ware is known: the keeper says what it is
+	party.gold -= price;
+	party.bought[shop.id][key]++;
+	return {true, std::format("{} buys the {} for {} gold", c.name, name, price)};
+}
+
+} // namespace
+
 Trade buy(
 	const PartyTables& tables,
 	const ShopRow& shop,
@@ -243,22 +327,28 @@ Trade buy(
 	ItemCells cells,
 	const PriceTerms& terms
 ) {
-	Character& c = party.members[static_cast<size_t>(member)];
-	if (!shop.guild.empty() && !knows(c, shop.guild)) { // plan magic-guilds: members only
-		return {false, notMemberText(tables, shop, c)};
-	}
-	if (stockLeft(party, shop, item.id) < 1)
-		return {false, "The " + item.name + " is sold out"};
-	const int price = buyPrice(item, terms);
-	if (party.gold < price)
-		return {false, std::format("Not enough gold: the {} costs {}", item.name, price)};
-	const auto at = c.inventory.freeCell(cells);
-	if (!at)
-		return {false, std::format("No room in {}'s pack for the {}", c.name, item.name)};
-	c.inventory.place(knownItem(item), at->first, at->second, cells); // a ware is known: the keeper says what it is
-	party.gold -= price;
-	party.bought[shop.id][item.id]++;
-	return {true, std::format("{} buys the {} for {} gold", c.name, item.name, price)};
+	const int left = stockLeft(party, shop, item.id), price = buyPrice(item, terms);
+	return buyOne(tables, shop, party, member, knownItem(item), item.name, item.id, left, price, cells);
+}
+
+int warePrice(const Tables& tables, const Ware& ware, const PriceTerms& terms) {
+	return askingPrice(itemValue(tables, ware.item), terms);
+}
+
+Trade buyWare(
+	const PartyTables& partyTables,
+	const Tables& tables,
+	const ShopRow& shop,
+	Party& party,
+	int member,
+	const Ware& ware,
+	const PriceTerms& terms
+) {
+	if (ware.item.enchantment.empty())
+		return buy(partyTables, shop, party, member, *ware.row, ware.cells, terms);
+	const std::string name = itemName(tables, ware.item), key = enchantedKey(ware.item);
+	const int left = 1 - timesBought(party, shop, key), price = warePrice(tables, ware, terms);
+	return buyOne(partyTables, shop, party, member, ware.item, name, key, left, price, ware.cells);
 }
 
 Trade sell(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y, const PriceTerms& terms) {

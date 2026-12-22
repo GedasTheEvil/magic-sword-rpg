@@ -1548,6 +1548,30 @@ def boots():
     return objs
 
 
+def glove_mesh(name, keep, mat):
+    """The envelope's hands where keep(i, co), a leather's thickness out."""
+    ob = doll_body.region(ENV, lambda i, co: W["body"][i] > 0.5 and keep(i, co), 0, name, grow=0.006)
+    ob.data.materials.append(mat)
+    return remesh(ob, 0.003, 2)
+
+
+def gloves(fist=False):
+    """Leather gloves with a cuff on the wrist (plan magic-shop); `fist`: the right fist alone, over a held weapon."""
+    if fist:
+        return [glove_mesh("glove_fist", lambda i, co: W["handR"][i] > 0.5, leather())]
+
+    def on(i, co):
+        return W["handR"][i] > 0.4 or W["handL"][i] > 0.4 or any(
+            W["fore" + s][i] > 0.2 and forearm_t(i, co, s.lower()) > 0.74 for s in "RL")
+    objs = [glove_mesh("leather_gloves", on, leather())]
+    p = Parts()
+    for s in ("r", "l"):
+        el, wr = J[s + "_el"], J[s + "_wr"]
+        p.torus(el.lerp(wr, 0.76), 0.043, 0.007, rot=mat_to(el, wr).to_3x3().to_4x4())
+    objs.append(p.obj("glove_cuffs", leather_dark()))
+    return objs
+
+
 def belt():
     objs = []
     p = Parts()
@@ -1827,6 +1851,7 @@ ITEM_LAYERS = {
     "leitis_helm": (lambda: pose(leitis_helm()), True),
     "leitis_shield": (lambda: pose(leitis_shield()), False),
     "leather_boots": (lambda: pose(boots()), True),
+    "leather_gloves": (lambda: pose(gloves()), True),
     "leather_belt": (lambda: pose(belt()), True),
     "wool_cloak": (lambda: pose(cloak()), False),
     "amulet": (lambda: pose(amulet()), False),
@@ -1837,6 +1862,10 @@ for _w in RANGED:
     ITEM_LAYERS[_w] = ((lambda w=_w: on_back(w)), False)
 # The foldable items' grid pictures (plan foldable-items): <picture>_folded, not worn, so nothing of the doll with them.
 FOLDED = {"wool_cloak_folded": folded_cloak}
+
+
+# Gloves: their right fist too, `hand_<id>`, drawn over the figure's bare one that holds the weapon.
+FISTS = {"leather_gloves": lambda: pose(gloves(fist=True))}
 
 
 # ---------------------------------------------------------------- layers
@@ -1907,6 +1936,10 @@ def main():
         objs = build()
         layer(out(item), objs, holdout=stand_in if wraps else ())
         remove(objs)
+        if item in FISTS:
+            objs = FISTS[item]()
+            layer(out("hand_" + item), objs)
+            remove(objs)
     for item, build in FOLDED.items():
         if wanted(item):
             objs = build()

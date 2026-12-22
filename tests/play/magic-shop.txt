@@ -1,0 +1,6 @@
+# magic-shop: at the charm house's door in Kernave, 900 gold; F, then Trade.
+map kernave
+at 299.1 285.6
+face 24
+time 10:00
+gold 900

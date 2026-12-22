@@ -191,6 +191,7 @@ struct ShopRow {
 	int identify = 0; // gold an item to identify; 0: it does not
 	int repair = 0; // percent of an item's value to mend it (plan repair-skill); 0: it does not
 	std::array<bool, ITEM_KINDS> mends{}; // by ItemKind: the kinds it mends; none listed: the kinds it buys
+	int enchanted = 0; // enchanted pieces beside the stock, rolled on its worn items (plan magic-shop)
 	int meal = 0; // gold a meal (the tavern); 0: it sells no food
 	Rank rank = Rank::Normal; // a guild's highest (plan kernave-guilds): no spell above it is sold or taught
 	std::string guild; // a guild's shop (plan magic-guilds): the membership (a guild award) a buyer needs; empty: none

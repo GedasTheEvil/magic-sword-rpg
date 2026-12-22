@@ -1,0 +1,19 @@
+# Skaistė, the charm seller (plan magic-shop): open to all, no guild.
+greeting
+Come in, mind the cat. No oath, no membership, no lecture. You pay, you break the stick, it does what it does. Once.
+
+topic charms Her charms
+Sticks for those who know the signs, scrolls for those who know letters. If you know neither, buy a ring. A ring asks
+nothing of you.
+
+topic rings The rings
+Most are only rings. Some have something in them, and I tell you which and I charge you for it. In the west they sell
+you the box shut.
+
+topic guilds The guilds
+They say a spell should be learned, not bought. They say it in warm houses, with fire at their fingertips. A carter
+on a dark road has other opinions.
+
+# design.md Party, Skills: a magic shop teaches identify item and repair.
+learn identify_item
+learn repair

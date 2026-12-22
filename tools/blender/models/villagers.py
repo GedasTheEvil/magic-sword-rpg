@@ -218,6 +218,12 @@ ROSTER = {
         face=dict(skin="#eabe9c", eye="#5a7aa0", hair="#9a7448", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.75,
                   cloth="#e6dfcc", trim="#b0281e", bg="#8a9a7a", female=True, collar=True, belt="#b0281e"),
         height=1.67, walker=True, model="slav_woman_1"),
+    "skaiste": dict(  # the charm seller (plan magic-shop), about 45: black hair in braids, a plum dress
+        macros=dict(gender=0.0, age=0.66, muscle=0.42, weight=0.5, cupsize=0.5, firmness=0.4,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#dca884", eye="#4a6a4a", hair="#2e2622", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.95,
+                  cloth="#4e2c4a", trim="#c8a050", bg="#4a3e5a", female=True),
+        height=1.68, walker=False),
     # ---- Kernavė's guild keepers (plan kernave-guilds), each in the guild's colour
     "gintare": dict(  # fire, about 30: copper hair in a bun, a madder dress
         macros=dict(gender=0.0, age=0.54, muscle=0.5, weight=0.5, cupsize=0.5, firmness=0.5,

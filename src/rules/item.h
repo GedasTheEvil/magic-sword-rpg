@@ -55,6 +55,9 @@ constexpr int REPAIR_VALUE_STEP = 30;
 // The item as found: identified when its difficulty is 0, a potion at its row's power.
 [[nodiscard]] Item foundItem(const Tables& tables, std::string id, std::string enchantment = {}, int amount = 0);
 
+// Whether the row can carry the enchantment (its `applies`): weapons (melee, ranged), worn items (armour, jewellery).
+[[nodiscard]] bool canCarry(const ItemRow& row, const EnchantmentRow& enchantment);
+
 // Its enchantment while it works: none on an unidentified or a broken item (its magic is off) or one without an
 // enchantment.
 [[nodiscard]] const EnchantmentRow* activeEnchantment(const Tables& tables, const Item& item);

@@ -84,7 +84,7 @@ bool ShopPage::click(const ui::TalkLayout& l, float x, float y, const ShopDeal& 
 	if (page_ == Page::Buy) {
 		const std::vector<Ware> shelved = wares(deal);
 		if (const Ware* w = wareAt(shelved, cx, cy))
-			done = buy(*deal.partyTables, *shop_, *deal.party, deal.member, *w->row, w->cells, terms);
+			done = buyWare(*deal.partyTables, *deal.tables, *shop_, *deal.party, deal.member, *w, terms);
 	} else if (page_ == Page::Sell)
 		done = sell(*deal.tables, *shop_, *deal.party, deal.member, cx, cy, terms);
 	else if (page_ == Page::Identify)
@@ -165,11 +165,11 @@ void ShopPage::draw(
 		for (const Ware& w : wares(deal)) {
 			const ui::Rect r = ui::fieldCells(g, w.x, w.y, w.cells.w, w.cells.h);
 			item(
-				Item{w.row->id},
+				w.item,
 				*w.row,
 				r,
 				false,
-				std::format("{}: {} gold, {} left", w.row->name, buyPrice(*w.row, terms), w.left)
+				std::format("{}: {} gold, {} left", itemName(tables, w.item), warePrice(tables, w, terms), w.left)
 			);
 			if (w.left > 1)
 				counts.emplace_back(r, std::format("x{}", w.left));

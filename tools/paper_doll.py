@@ -8,6 +8,7 @@ Every layer is the whole doll frame (DOLL_W x DOLL_H pixels, one camera), so the
 * `room` -> media/textures/doll/room.png, dimmed towards its edges (RGB);
 * `figure_<n>`, `hand_<n>` -> media/textures/doll/<n>/figure.png and hand.png, whole frames (RGBA): portrait n's
   figure and its right fist, drawn over the main-hand weapon;
+* `hand_<gloves id>` -> media/textures/doll/<gloves id>/hand.png: the gloved right fist, over the bare one;
 * an item id (ITEM_LAYERS in the Blender script) -> media/textures/inventory/<picture>.png, cropped to what it covers
   and padded to whole grid cells (64 pixels, ITEM_CELL_PIXELS): the item's one picture, in the grid and on the doll.
   Its top left on the doll frame goes into its row's doll_offset column (content/tables/items/*.tsv) as "X Y".
@@ -105,7 +106,7 @@ def file_layer(name, path, rows):
         out = os.path.join(DOLL, "room.png")
         dim_room(image).save(out)
     elif name.startswith(("figure_", "hand_")):
-        kind, n = name.split("_")
+        kind, n = name.split("_", 1)  # a portrait's number, or gloves' id (their fist)
         os.makedirs(os.path.join(DOLL, n), exist_ok=True)
         out = os.path.join(DOLL, n, kind + ".png")
         image.save(out, optimize=True)

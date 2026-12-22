@@ -37,6 +37,20 @@ int CharacterView::dollTexture(int portrait, DollPart part) {
 	return static_cast<int>(it->second.ID());
 }
 
+int CharacterView::glovedFist(const Tables& tables, const Character& c) {
+	const Item& on = c.doll[static_cast<size_t>(Slot::Hands)];
+	const ItemRow* row = on.empty() ? nullptr : tables.item(on.id);
+	if (row == nullptr)
+		return 0;
+	auto [it, added] = gloves_.try_emplace(row->picture);
+	if (added) {
+		const std::string path = std::format("{}textures/doll/{}/hand.png", MEDIA_DIR, row->picture);
+		if (it->second.LoadPNG(path.c_str(), TexFilter::Flat) != 0)
+			it->second.ClampToEdge();
+	}
+	return static_cast<int>(it->second.ID());
+}
+
 void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY) {
 	ui::ensureScreenFonts(title_, heading_, body_, small_, 6.f, fontGeneration_);
 	glDisable(GL_DEPTH_TEST);
@@ -89,6 +103,8 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 		if (l.part != DollPart::Item) {
 			if (const int id = dollTexture(c.portrait, l.part); id != 0)
 				ui::texturedRect(l.rect, id, WHITE);
+			if (const int glove = l.part == DollPart::Fist ? glovedFist(tables, c) : 0; glove != 0)
+				ui::texturedRect(l.rect, glove, WHITE);
 			continue;
 		}
 		const Item& on = c.doll[static_cast<size_t>(l.position)];

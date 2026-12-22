@@ -610,9 +610,15 @@ As built (the implementer's choices, open to change):
 * The Guild of Fire in Laumkiemis sells sticks of Fire Bolt and Torchlight, the Guild of Air all three air ones, to
   members as their other wares. Every guild buys scrolls. Kernavė's guilds sell none yet (the magic shop's plan).
 
-**Magic shop** (the user, 2026-12-21; plan [magic-shop](plan/magic-shop.feature.draft.opus.md)): open to all, not a
+**Magic shop** (the user, 2026-12-21; plan [magic-shop](plan/magic-shop.feature.md)): open to all, not a
 guild; sells scrolls or rune sticks, rings, amulets, belts, boots, gloves and cloaks, some enchanted, some plain. Shops
 never sell unidentified items. It teaches identify item and repair. Most towns have one; Pagirys does not.
+As built (the implementer's choices, open to change): the first is Kernavė's, Skaistė's charm house in the Baltic
+district by the square. The town serves both faiths, so it sells scrolls and rune sticks. Six enchanted pieces lie beside
+the plain stock, rolled on its rings, amulets, belts, gloves, boots and cloaks from `enchantments.tsv` (treasure level 1 to 3),
+one of each, dearer by the enchantment's price factor. The roll hangs on the party's names: the same all game, until a
+restock plan. It buys and identifies scrolls, jewellery and armour. With none in Pagirys, the sticks of Fire Bolt for the
+fire proving grounds come from Laumkiemis' Guild of Fire (its members), or from Kernavė by coach.
 
 ## Movement
 

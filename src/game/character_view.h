@@ -49,6 +49,9 @@ class CharacterView {
 	std::map<std::pair<int, DollPart>, Texture> figures_;
 
 	[[nodiscard]] int dollTexture(int portrait, DollPart part);
+	// The worn gloves' fist, drawn over the bare one (plan magic-shop); 0: none worn, or no picture.
+	[[nodiscard]] int glovedFist(const Tables& tables, const Character& c);
+	std::map<std::string, Texture, std::less<>> gloves_; // by item id
 	void doll(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	void buttons(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);
 	void grid(const CharacterViewFrame& frame, const CharacterScreenLayout& layout);

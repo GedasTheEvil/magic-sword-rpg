@@ -81,6 +81,8 @@ int identifyDifficulty(const Tables& tables, const Item& item) {
 	return difficulty;
 }
 
+bool canCarry(const ItemRow& row, const EnchantmentRow& enchantment) { return carries(row, enchantment.applies); }
+
 Item knownItem(const ItemRow& row) { return Item{.id = row.id, .power = row.power}; }
 
 Item foundItem(const Tables& tables, std::string id, std::string enchantment, int amount) {

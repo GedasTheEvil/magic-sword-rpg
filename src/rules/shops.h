@@ -28,6 +28,8 @@ constexpr int SHELF_WIDTH = 16, SHELF_HEIGHT = GRID_HEIGHT;
 // own errors (a bad stock, an unknown kind, an id again) into `errors`.
 std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors);
 
+// Column enchanted (plan magic-shop): how many enchanted pieces lie on the shelf beside the stock (enchantedStock).
+
 // The shops against the other tables: a keeper in npcs.tsv and only one shop each, the stock's items in items/ with
 // a value, a guild a guild award. Errors as `<tablesDir>/shops.tsv:4: keeper: ...`.
 void checkShops(
@@ -43,6 +45,15 @@ void checkShops(
 [[nodiscard]] bool trades(const ShopRow& shop);
 // How many of the item the shop has left: its stock less what the party bought.
 [[nodiscard]] int stockLeft(const Party& party, const ShopRow& shop, std::string_view item);
+
+// The enchanted pieces of the shop (plan magic-shop), known, one of each, the bought ones too: `enchanted` rolls of a
+// worn item (armour, jewellery) of its stock and an enchantment of a treasure level up to SHOP_ENCHANT_LEVEL it can
+// carry, no pair twice. The roll hangs on the shop and the party's names: the same all game (no restock yet), another
+// party's another.
+constexpr int SHOP_ENCHANT_LEVEL = 3;
+[[nodiscard]] std::vector<Item> enchantedStock(const Tables& tables, const ShopRow& shop, const Party& party);
+// How an enchanted piece is counted in Party::bought, as parseItem reads it: `ring_gem+of_might=3`.
+[[nodiscard]] std::string enchantedKey(const Item& item);
 
 // The trader's haggling, a percentage: its Merchant power (its level times its rank's factor, as identifyPower) up to
 // MAX_HAGGLE; the price falls and the sale share rises by it.
@@ -83,15 +94,17 @@ constexpr int BROKEN_SALE_DIVISOR = 4;
 // Whether the shop identifies the item: it identifies (a fee) and buys its kind.
 [[nodiscard]] bool identifies(const Tables& tables, const ShopRow& shop, const Item& item);
 
-// A ware on the shelf: its row, how many are left, where its picture lies.
+// A ware on the shelf: its row and the item it is (known, its enchantment: plan magic-shop), how many are left, where
+// its picture lies.
 struct Ware {
 	const ItemRow* row = nullptr;
+	Item item;
 	int left = 0;
 	int x = 0, y = 0; // the top left cell on the shelf
 	ItemCells cells;
 };
-// The wares left, in the stock's order, each at the first free cell of the shelf (SHELF_WIDTH x SHELF_HEIGHT); one
-// that does not fit is left off.
+// The wares left, in the stock's order, the enchanted pieces after them, each at the first free cell of the shelf
+// (SHELF_WIDTH x SHELF_HEIGHT); one that does not fit is left off.
 [[nodiscard]] std::vector<Ware> shelf(
 	const Tables& tables,
 	const ShopRow& shop,
@@ -125,6 +138,18 @@ Trade buy(
 	ItemCells cells,
 	const PriceTerms& terms
 );
+// `member` buys the ware, plain or enchanted (plan magic-shop: its price by itemValue), as buy.
+Trade buyWare(
+	const PartyTables& partyTables,
+	const Tables& tables,
+	const ShopRow& shop,
+	Party& party,
+	int member,
+	const Ware& ware,
+	const PriceTerms& terms
+);
+// What the shop asks for the ware: askingPrice of its value (itemValue).
+[[nodiscard]] int warePrice(const Tables& tables, const Ware& ware, const PriceTerms& terms);
 // `member` sells the item covering cell (x, y) of its grid at `terms` (its own): refused when the shop does not buy it.
 Trade sell(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y, const PriceTerms& terms);
 // The shop identifies the item covering cell (x, y) of `member`'s grid for its fee: refused when it is known, not of

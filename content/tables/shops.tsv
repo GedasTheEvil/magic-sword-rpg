@@ -9,7 +9,9 @@
 # kinds it mends (empty: the kinds it buys). The smith mends weapons and armour, the herb woman rings and amulets.
 # rank (plan kernave-guilds): a guild's highest rank: it sells no spell above it, and its keeper trains none; empty:
 # normal (the expert spells come with plan magic-expert).
-id	keeper	stock	buys	identify	meal	guild	repair	mends	rank
+# enchanted (plan magic-shop): so many enchanted pieces beside the stock, one of each, rolled from enchantments.tsv on its
+# armour and jewellery, dearer by the enchantment, the same all game; empty: none.
+id	keeper	stock	buys	identify	meal	guild	repair	mends	rank	enchanted
 smith	tautvydas	dagger 4 hunting_knife 3 spear 3 axe 2 mace 2 sword 1 staff 2 club 3 sling 2 bow 1 leather_armour 2 iron_helm 1 round_shield 2 leather_boots 2 leather_belt 3	melee ranged armour	20			20	
 herb_woman	zieda	potion_healing 6 potion_antidote 4 empty_bottle 12 st_johns_wort 5 wormwood 5 linden_blossom 5	potions reagents	10			20	jewellery
 tavern	rimgaile				2			
@@ -24,3 +26,4 @@ earth_guild	zygaudas	rune_stone_skin 4 rune_tremor 3 book_stone_skin 4 book_trem
 body_guild	hedwig	rune_first_aid 4 rune_cure_weakness 3 rune_heal 3 book_first_aid 4 book_cure_weakness 3 book_heal 3	runes books scrolls	15		guild_body			expert
 spirit_guild	morta	rune_see_life 4 rune_bless 3 rune_turn_undead 3 book_see_life 4 book_bless 3 book_turn_undead 3	runes books scrolls	15		guild_spirit			normal
 mind_guild	lubomir	rune_steady_mind 4 rune_mind_blast 3 rune_strong_mind 3 book_steady_mind 4 book_mind_blast 3 book_strong_mind 3	runes books scrolls	15		guild_mind			normal
+magic_shop	skaiste	scroll_fire_bolt 3 scroll_sparks 3 scroll_water_jet 3 scroll_tremor 3 scroll_heal 3 scroll_bless 3 rune_stick_fire_bolt 3 rune_stick_sparks 3 rune_stick_water_jet 3 rune_stick_tremor 3 rune_stick_heal 3 rune_stick_bless 3 rune_stick_torchlight 4 rune_stick_far_sight 4 ring_band 3 ring_gem 2 amulet 2 leather_belt 2 leather_gloves 2 leather_boots 2 wool_cloak 2	scrolls jewellery armour	10						6
