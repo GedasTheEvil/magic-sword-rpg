@@ -14,7 +14,8 @@ monsters cause them and gives each its effect.
 * `monsters.tsv`: an `inflicts` column, MM's: a condition and a chance per hit (`poisoned 20%`), the character's
   resistance of its type lowers the chance (poison, body; mind for afraid and insane). First rows: the plague rat
   diseased, the vampire bat weak, the bog dead afraid or diseased (once plan bog-dead is in), a scorpion's reuse poisoned.
-* Effects (MM's, numbers in `conditions.tsv`): weak halves damage; afraid cannot attack in melee; poisoned and
+* Effects (MM's, numbers in `conditions.tsv`): weak halves damage, spells included
+  (the user, 2026-12-22; plan [weak-half-damage](weak-half-damage.feature.draft.sonet.md) does it); afraid cannot attack in melee; poisoned and
   diseased lose health over time (the timers of monster-condition-timers) and diseased heals no health on rest;
   cursed fails some actions; insane hits at random and cannot cast; paralysed and stoned already stop actions.
 * Cures that exist (Cure Weakness, the Antidote, rest) then have work; Steady Mind guards against afraid.

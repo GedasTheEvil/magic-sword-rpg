@@ -407,7 +407,8 @@ both for the Herbalist, none for the Fighter).
 
 **Conditions**, several at once, the portrait shows the worst: good, weak, afraid, poisoned, diseased, cursed,
 insane, paralysed, unconscious (health at 0 or below), dead (health at minus endurance or below), stoned. Their
-effects and cures come with the plans that cause them. **Resistances**, six for a character: fire, air, water, earth,
+effects and cures come with the plans that cause them. Weak: half damage, spells included (the user, 2026-12-22; plan
+[weak-half-damage](plan/weak-half-damage.feature.draft.sonet.md)). **Resistances**, six for a character: fire, air, water, earth,
 poison, body (a class base, gear and spells add); mind, spirit, light and dark have none (the Light path's flat
 percentages: plan light-path-resistances). Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (the bites) none. Provisional: no monster deals another type yet, and [monster-spells](plan/monster-spells.feature.draft.opus.md) settles the rule (MM's roll or this percent). **Age**: a starting age per character, shown
 only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour
