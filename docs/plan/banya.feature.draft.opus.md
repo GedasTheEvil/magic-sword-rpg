@@ -7,6 +7,10 @@ Status: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.draft.
 Split from [slavic-town](slavic-town.feature.draft.opus.md) (2026-12-20). The user, 2026-12-19: a bathhouse (banya) in Belozersk: rest and
 healing for gold, our own service.
 
+The user, 2026-12-22: the banya is the Slavic bathhouse; the Baltic one is the pirtis (Lithuanian; Latvian: pirts). So
+"banya" is the name in Belozersk only, a bathhouse in a Baltic place is a pirtis. Open, to ask the user: does a Baltic
+place get a pirtis too (which one), in this plan or in its own draft?
+
 ## Plan
 
 * A bathhouse model (Blender 5: a small log house with a stove chimney, by the river) and its building screen.
