@@ -5,8 +5,9 @@ texture and clips from code: the script is the source. The scripts and models ca
 model: [remodeling.md](remodeling.md) (history, read it for a model's notes only).
 
 ## Blender
-Always use Blender 5: `/home/gediminas.skucas/Apps/blender-5.2.2-linux-x64/blender` (`blender` below means that
-one). Never use the system `blender` (5.0.1, not the pinned 5.2.2). The `blender` MCP server needs Blender 5 running with the MCP add-on
+Always use Blender 5: `/home/gediminas.skucas/Apps/blender-5.2.2-linux-x64/blender`. Run it headless only as
+`tools/render.sh BLENDER-ARGS...` (`blender` below means that): one at a time over all worktrees, 4 threads
+(`RENDER_THREADS`), niced, so builds keep their cores (plan gate-renders). Never use the system `blender` (5.0.1, not the pinned 5.2.2). The `blender` MCP server needs Blender 5 running with the MCP add-on
 started (port 9876). When it runs, use it for all work on models (the user, 2026-12-21): build, look and iterate
 there (`exec` the script, `build(bake=False)`, its screenshots), headless only when it is down.
 

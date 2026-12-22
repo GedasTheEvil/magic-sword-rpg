@@ -12,6 +12,11 @@
 # Jobs run on the last GATE_CPUS cores (default: the job cap, one core per job): however much a job grows after its
 # start, the first cores stay free for the desktop.
 # The jobs of all runs count together: slot files under GATE_DIR, held by flock while the job runs.
+# Niced processes (renders, scenarios) give way at once, so their cores count as idle for a job that is not niced; a
+# niced one (its command starts with `nice`, or the gate itself runs niced) needs truly idle cores (plan gate-renders).
+# A job held back over GATE_NOTE_S seconds (default 30) says what it waits for, once per run (process group): to
+# GATE_NOTE (a file; the makefile gives make's own stderr, past --output-sync), else to stderr.
+# PROC_STAT (default /proc/stat): the tests' fake.
 # GATE_WAIT_FILE (a file): each job appends the seconds it waited for the gate (tools/check_stages.sh sums them).
 # GATE_STATS (a file): each run appends its samples there, `report` sums them up.
 
@@ -28,6 +33,10 @@ cpus=${GATE_CPUS:-$jobs}
 [ "$cpus" -lt 1 ] && cpus=1
 [ "$cpus" -gt "$cores" ] && cpus=$cores
 dir=${GATE_DIR:-/tmp/magic-sword-gate-$(id -u)}
+note_s=${GATE_NOTE_S:-30}
+proc_stat=${PROC_STAT:-/proc/stat}
+niced=0
+[ "$(nice)" -gt 0 ] && niced=1
 
 # $1: a stats line. The first line of a run is its start: time, available memory.
 stat_line() {
@@ -43,8 +52,9 @@ meminfo() { awk -v k="$1:" '$1 == k {print int($2 / 1024)}' /proc/meminfo; }
 
 read_cpu() {
 	local _ user nice sys idle iowait irq softirq steal
-	read -r _ user nice sys idle iowait irq softirq steal _ </proc/stat
+	read -r _ user nice sys idle iowait irq softirq steal _ <"$proc_stat"
 	cpu_idle=$((idle + iowait))
+	[ $niced = 0 ] && cpu_idle=$((cpu_idle + nice))
 	cpu_total=$((user + nice + sys + idle + iowait + irq + softirq + steal))
 }
 
@@ -84,8 +94,25 @@ scan_slots() {
 	done
 }
 
+# What the job waits for, once per process group. Needs a sample.
+note() {
+	local stamp why='' by=pcpu text
+	stamp="$dir/note.$(ps -o pgid= -p $$ | tr -d ' ')"
+	find "$dir" -maxdepth 1 -name 'note.*' -mmin +60 -delete 2>/dev/null
+	(set -o noclobber && : >"$stamp") 2>/dev/null || return 0
+	[ "$idle_x10" -lt $((reserve * 10)) ] && why+=", idle cores ($((idle_x10 / 10)) of the $reserve it needs)"
+	[ "$free_mb" -lt "$min_free_mb" ] && by=rss why+=", memory ($free_mb of $min_free_mb MB free)"
+	[ "$swap_mb" -lt "$min_swap_mb" ] && by=rss why+=", swap ($swap_mb of $min_swap_mb MB free)"
+	[ -z "$why" ] && why=", a slot (at most $jobs jobs at once, over all runs)"
+	text="load_gate: held back for $((SECONDS - waited)) s, not hung. Waits for${why#,}; largest users: $(
+		ps -eo pid=,$by=,comm= --sort=-$by | awk -v by=$by 'NR <= 3 {
+			printf "%s%s (pid %s, %s)", (NR > 1 ? ", " : ""), $3, $1, (by == "rss" ? int($2 / 1024) " MB" : $2 " % CPU") }')"
+	{ [ -n "${GATE_NOTE:-}" ] && echo "$text" >>"$GATE_NOTE"; } 2>/dev/null || echo "$text" >&2
+}
+
 run() {
-	local lock k waited
+	local lock k waited noted=0
+	[ "$1" = nice ] && niced=1
 	waited=$SECONDS
 	mkdir -p "$dir"
 	for ((k = 0; k < jobs; k++)); do
@@ -94,7 +121,12 @@ run() {
 	# One starter at a time, so two cannot both see the same idle cores. Under it no one else scans, so a free slot
 	# can stay held while sampling.
 	exec {lock}>"$dir/start.lock"
-	flock "$lock"
+	if ! flock -w "$note_s" "$lock"; then
+		sample
+		note
+		noted=1
+		flock "$lock"
+	fi
 	while :; do
 		scan_slots
 		[ -n "$slot" ] && [ "$busy" -eq 0 ] && break
@@ -104,6 +136,10 @@ run() {
 				[ "$swap_mb" -ge "$min_swap_mb" ] && break
 			stat_line h
 			exec {slot}>&-
+		fi
+		if [ $noted = 0 ] && [ $((SECONDS - waited)) -ge "$note_s" ]; then
+			note
+			noted=1
 		fi
 	done
 	touch "$dir/slot.$slot_k"

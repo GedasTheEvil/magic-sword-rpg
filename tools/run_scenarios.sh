@@ -34,6 +34,7 @@ else
 fi
 jobs=$(tools/load_gate.sh jobs)
 export GATE_LOAD_S=${GATE_LOAD_S:-10} GATE_LOAD_MB=${GATE_LOAD_MB:-1000}
+export GATE_NOTE=${GATE_NOTE:-/proc/$$/fd/2} # past the captured output below
 export LP_NUM_THREADS=${LP_NUM_THREADS:-1}
 limit=${SCENARIO_TIMEOUT:-120}
 

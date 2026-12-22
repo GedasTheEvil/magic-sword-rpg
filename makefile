@@ -95,6 +95,10 @@ GATE=./tools/load_gate.sh run
 ifeq ($(filter -j% j%,$(MAKEFLAGS)),)
 MAKEFLAGS+=-j$(shell ./tools/load_gate.sh jobs) --output-sync=line
 endif
+# Where a job held back says so at once (plan gate-renders): the outermost make's own stderr, past --output-sync.
+ifndef GATE_NOTE
+export GATE_NOTE:=/proc/$(shell echo $$PPID)/fd/2
+endif
 export GATE_STATS:=$(BUILD)/.gate-build
 $(shell rm -f $(GATE_STATS))
 GATE_REPORT=@./tools/load_gate.sh report build

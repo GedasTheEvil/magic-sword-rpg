@@ -1,6 +1,6 @@
 # Load gate: Blender renders no longer starve builds and checks
 
-Status: draft 2026-12-22, size S, needs nothing first.
+Status: solved 2026-12-22. Was: draft 2026-12-22, size S, needs nothing first.
 
 ## Problem
 
@@ -31,3 +31,11 @@ Two causes in `tools/load_gate.sh`:
 * A tool test with a fake `/proc/stat`: niced load lets a plain job start, holds a niced one back.
 * With a real render running, `make` after a touched common header against the same without it: at most 1.5 times as
   long. Write both numbers here.
+
+## Measured
+
+2026-12-22, `make` after a touched `src/rules/fight_state.h`, ccache off, one portrait render of 4000 samples: 47 s
+without the render, 54 s beside it (1.15 times). Another lane's `make check` ran during part of it.
+
+Built as: `tools/render.sh`, the niced cores and the note in `tools/load_gate.sh`, tests `tools/load_gate_test.sh`.
+`tools/blender/rebake.py` goes through `render.sh` too. Blender with a window (MCP) does not.

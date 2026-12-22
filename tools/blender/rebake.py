@@ -14,7 +14,7 @@ positions and UVs against the committed one. --apply copies the textures whose m
 whose RGB changed. When an .md3's UVs changed (positions the same), every texture of the run fits the new UVs, not the
 committed ones: --apply then refuses unless --with-models, which copies those .md3 files and all the textures. An .md3
 whose positions changed is never copied: the script's geometry differs from the game's, export it on purpose.
-Blender: $BLENDER, else the Blender 5 of docs/modeling.md. Needs numpy and PIL.
+Blender: tools/render.sh ($BLENDER, else the Blender 5 of docs/modeling.md). Needs numpy and PIL.
 """
 
 import json
@@ -26,7 +26,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-BLENDER = os.environ.get("BLENDER", "/home/gediminas.skucas/Apps/blender-5.2.2-linux-x64/blender")
+RENDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "render.sh")
 NOISE = 8  # an RGB step this small is Cycles noise
 
 
@@ -117,7 +117,7 @@ def main(args):
         os.makedirs(opts["tex"])
         os.makedirs(opts["models"])
         run = subprocess.run(
-            [BLENDER, "-b", "--python", os.path.abspath(__file__), "--", "--inner", json.dumps(opts)],
+            [RENDER, "-b", "--python", os.path.abspath(__file__), "--", "--inner", json.dumps(opts)],
             capture_output=True,
             text=True,
         )

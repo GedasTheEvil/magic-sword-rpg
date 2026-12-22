@@ -83,7 +83,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the rune signs (`textures/runes.py`),
   the title still (`textures/title.sh`), the world map (`textures/world_map.py`), the sounds (`audio/footsteps.py`, `audio/weather.py`, `audio/actions.py`, `audio/bog_dead.py`), the portraits and the
   paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the UI's icons (`ui_icons.py`), the scenario runs (`run_scenarios.sh`),
-  the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`), `friction_report.py` (what the
+  the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`, its tests `load_gate_test.sh`), headless Blender (`render.sh`: one at a time, niced), `friction_report.py` (what the
   checks and rules cost agents, from the Claude Code transcripts), `where.py` (the rows of
   [where-is-x.md](where-is-x.md) for a term), `gl_legacy.py` (the legacy-GL ban), `code_map.py` (includes between
   directories, headers apart from their users, functions nothing calls; a report), `move_src.py` (moves source files
@@ -349,7 +349,7 @@ match instead of reading it all.
   with every source that includes a changed header (`TIDY_FANOUT=all`), so a warning a header change causes in a
   caller is caught too. `make tidy-all` checks every source (about 2.5 minutes). All
   run one clang-tidy per file through the load gate (`tools/load_gate.sh`, as the build:
-  `JOBS`, `RESERVE_CORES`, `MIN_FREE_MB`, `MIN_SWAP_FREE_MB`), check the project's
+  `JOBS`, `RESERVE_CORES`, `MIN_FREE_MB`, `MIN_SWAP_FREE_MB`; a job held back over 30 s says once what it waits for), check the project's
   headers too, not `external/`, and fail on any warning (`tools/tidy.sh`). `make tidy-fix` applies clang-tidy's fixes
   to every source. A clean source is cached by a hash of its text and headers (`TIDY_CACHE=0` turns it off), so a re-run
   tidies only what changed. `make check` logs the time of each stage (`tools/check_stages.sh`, read by

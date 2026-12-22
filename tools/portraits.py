@@ -31,7 +31,7 @@ from scipy import ndimage
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 OUT = os.path.join(ROOT, "media", "textures", "portraits")
 RENDERS = os.path.join(ROOT, "tmp", "portraits")
-BLENDER = os.path.expanduser("~/Apps/blender-5.2.2-linux-x64/blender")
+RENDER = os.path.join(ROOT, "tools", "render.sh")  # Blender 5, one render at a time (plan gate-renders)
 SIZE = 192  # the PNG's side: the bar's face box is 15.5 of the canvas' 100 (about 170 pixels at 1080 lines)
 SS = 3  # supersampling
 S = SIZE * SS  # the render's and the canvas' side
@@ -291,9 +291,9 @@ def finish(p, face, look, seed):
 # ---------------------------------------------------------------- one portrait
 
 
-def render(which, looks, samples, threads=0):
+def render(which, looks, samples, threads=None):
     """The busts in RENDERS/<n>/<look>.png (RGBA, S x S), by Blender."""
-    cmd = [BLENDER, "-b", "-t", str(threads), "--python",
+    cmd = [RENDER, *(["-t", str(threads)] if threads is not None else []), "-b", "--python",
            os.path.join(ROOT, "tools", "blender", "models", "portrait_bust.py"), "--", "--out", RENDERS, "--only", ",".join(str(n) for n in which), "--looks", ",".join(looks),
            "--samples", str(samples), "--size", str(S)]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
@@ -344,7 +344,7 @@ def main():
     ap.add_argument("--looks", help="expressions and idle frames, comma separated; idle: the idle frames (default all)")
     ap.add_argument("--sheet", help="also write a contact sheet here")
     ap.add_argument("--samples", type=int, default=48, help="Cycles samples a render")
-    ap.add_argument("--threads", type=int, default=0, help="Blender's threads (default 0: all cores)")
+    ap.add_argument("--threads", type=int, default=None, help="Blender's threads (default: tools/render.sh's 4; 0: all cores)")
     ap.add_argument("--no-render", action="store_true", help="reuse the renders in tmp/portraits")
     ap.add_argument("--no-write", action="store_true", help="only the sheet")
     ap.add_argument("--npcs", action="store_true", help="the village's people (villagers.py), neutral only")
@@ -377,7 +377,7 @@ def npcs(args):
     roster = villagers()
     which = args.only.split(",") if args.only else list(roster)
     if not args.no_render:
-        cmd = [BLENDER, "-b", "--python", os.path.join(ROOT, "tools", "blender", "models", "portrait_bust.py"), "--",
+        cmd = [RENDER, "-b", "--python", os.path.join(ROOT, "tools", "blender", "models", "portrait_bust.py"), "--",
                "--npcs", "--out", NPC_RENDERS, "--only", ",".join(which), "--samples", str(args.samples),
                "--size", str(S)]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)

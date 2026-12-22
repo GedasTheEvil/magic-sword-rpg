@@ -17,7 +17,7 @@ from PIL import Image
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 OUT = os.path.join(ROOT, "media", "textures", "ui", "icons")
 SCRIPT = os.path.join(ROOT, "tools", "blender", "models", "ui_icons.py")
-BLENDER = os.path.expanduser("~/Apps/blender-5.2.2-linux-x64/blender")
+RENDER = os.path.join(ROOT, "tools", "render.sh")  # Blender 5, one render at a time (plan gate-renders)
 SIZE = 128
 MARGIN = 3
 
@@ -37,7 +37,7 @@ def main(names):
     os.makedirs(OUT, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         only = ["--only", ",".join(names)] if names else []
-        subprocess.run([BLENDER, "-b", "--factory-startup", "--python-exit-code", "1", "--python", SCRIPT, "--", tmp, *only],
+        subprocess.run([RENDER, "-b", "--factory-startup", "--python-exit-code", "1", "--python", SCRIPT, "--", tmp, *only],
                        check=True, stdout=subprocess.DEVNULL)
         for name in sorted(os.listdir(tmp)):
             path = os.path.join(OUT, name)

@@ -28,7 +28,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-BLENDER = "/home/gediminas.skucas/Apps/blender-5.2.2-linux-x64/blender"  # docs/modeling.md: Blender 5 only
+RENDER = os.path.join(ROOT, "tools", "render.sh")  # Blender 5, one render at a time (plan gate-renders)
 SCRIPT = os.path.join(ROOT, "tools", "blender", "models", "paper_doll.py")
 ITEMS = os.path.join(ROOT, "content", "tables", "items")
 INVENTORY = os.path.join(ROOT, "media", "textures", "inventory")
@@ -172,7 +172,7 @@ def main(argv):
     args = ap.parse_args(argv)
     if not args.no_render:
         with tempfile.TemporaryDirectory() as tmp:
-            cmd = [BLENDER, "-b", "--python", SCRIPT, "--", "--out", tmp, "--samples", str(args.samples)]
+            cmd = [RENDER, "-b", "--python", SCRIPT, "--", "--out", tmp, "--samples", str(args.samples)]
             if args.only:
                 cmd += ["--only", args.only]
             subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
