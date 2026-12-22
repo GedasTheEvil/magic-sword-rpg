@@ -243,6 +243,12 @@ list's quads (a, b, d / b, c, d). The draft map clips with a scissor box (no use
 The journal's creature photo draws the model's vertex array with the `Lit` default program
 (`AnimatedModel::Show` with a `Style`, plan gl-core-world), its sketch with `Colour`.
 
+**Mipmaps** (plan mipmap-audit): every texture the 3D view samples is `TexFilter::Mipmapped` (trilinear and the
+anisotropy of Options): models' PNGs, terrain and indoor surfaces with their normal maps, the flames' sprite. `Flat` is
+for the UI and the glyph atlases (and the water's one white texel). No texture: the sky, the water's colour, rain and
+snow. The cut-out textures (`alphaMode` MASK: card hair) need no scaled alpha per mip: with the cutoff at 0.3 their
+coverage grows a little down the levels; `tests/unit/mipmap_audit_test.cpp` fails on a new one that thins out.
+
 ## Performance
 
 Measure first, then cut where it pays (plan perf-tools). Two tools over the same timers (`src/render/frame_timer.*`; the

@@ -120,6 +120,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Drawing a model (`AnimatedModel`: load, compile to a vertex array, show a frame blend) | `render/animated_model.*` |
 | Skinned models (plan skeletal-models): the `.glb` loader, poses, bone palette, attachment joints (`SkinnedMesh`); drawing with GPU skinning (`SkinnedModel`, `Skin::set`, the shaders' `skinMatrix`); the exporter and the Python reader | `model/skinned_mesh.*`, `render/skinned_model.*`, `render/gl/skin.*`, `external/cgltf/`, `tools/blender/gltf_export.py`, `tools/blender/glb.py` |
 | Textures (PNG through stb_image), fonts (sheet and TrueType), the UTF-8 decoder and the glyph set (Lithuanian letters) | `render/textures.*`, `render/font.*`, `render/truetype.*`, `core/utf8.*`, `render/glyphs.h` |
+| Mipmaps: which textures are mipmapped, the cut-out coverage down the mip levels (plan mipmap-audit) | `render/textures.*` (`TexFilter`), `render/fire.cpp` (the sprite), `tests/unit/mipmap_audit_test.cpp`, `docs/development.md` GL core path |
 | Lighting (point lights, the sun, metal mask), shadows (lamps' cube maps, the sun's cascades), motion effects, brightness | `render/lighting.*`, `render/shadow_maps.*`, `render/sun_shadow.*`, `render/motion_fx.*`, `render/brightness.*` |
 | Offscreen drawing into a texture (`RenderTarget`); the headless `--shot` picture (read back, written as PNG) | `render/render_target.*`, `game/shot.*` |
 | GL core path (matrices, immediate-mode `Batch`, default shaders, GL state, wide lines) | `render/gl/` |

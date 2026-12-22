@@ -1,0 +1,7 @@
+# Plan mipmap-audit: the test dungeon's hall from its far end: the flames' sprites (now mipmapped) near and far.
+map test-dungeon
+size 1280x720
+at 6 10
+face 0
+wait 10
+shot flames

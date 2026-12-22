@@ -4,6 +4,7 @@
 #include "gl/batch.h"
 #include "gl/gl_includes.h"
 #include "gl/matrix_stack.h"
+#include "textures.h"
 #include "../core/timer.h"
 #include <algorithm>
 #include <array>
@@ -31,7 +32,8 @@ constexpr std::array<FireKey, 7> FLAME_KEYS = {{
 	{1.00f, 0.12f, 0.12f, 0.12f, 0.00f, 0.f}, // gone
 }};
 
-GLuint gSprite = 0;
+Texture gSprite; // mipmapped: a far flame's sprite is a few pixels (plan mipmap-audit)
+bool gSpriteMade = false;
 // The sprites' quads: the default texture program, with the scene's haze.
 Batch gBatch;
 
@@ -48,7 +50,7 @@ float unit01(std::uint32_t h) { return static_cast<float>(h & 0xffffU) / 65535.f
 
 // Soft round sprite, premultiplied (rgb = alpha = falloff) so the blend works for flame and smoke alike.
 void ensureSprite() {
-	if (gSprite != 0)
+	if (gSpriteMade)
 		return;
 	std::array<unsigned char, static_cast<size_t>(SPRITE_SIZE * SPRITE_SIZE * 4)> px{};
 	for (int y = 0; y < SPRITE_SIZE; y++)
@@ -60,11 +62,9 @@ void ensureSprite() {
 			unsigned char* o = &px[static_cast<size_t>(y * SPRITE_SIZE + x) * 4];
 			o[0] = o[1] = o[2] = o[3] = v;
 		}
-	glGenTextures(1, &gSprite);
-	glBindTexture(GL_TEXTURE_2D, gSprite);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, SPRITE_SIZE, SPRITE_SIZE, 0, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+	gSprite.LoadPixels(px.data(), SPRITE_SIZE, SPRITE_SIZE, TexFilter::Mipmapped);
+	gSprite.ClampToEdge();
+	gSpriteMade = true;
 }
 
 void colourAt(float p, float smoke, Particle& out) {
@@ -124,7 +124,7 @@ void Fire::glow(float x, float y, float z, float size, float r, float g, float b
 	const float rx = m[0] / rl, ry = m[4] / rl, rz = m[8] / rl;
 	const float ux = m[1] / ul, uy = m[5] / ul, uz = m[9] / ul;
 	const auto t = static_cast<float>(GameClock::now());
-	glBindTexture(GL_TEXTURE_2D, gSprite);
+	gSprite.Bind();
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 	glDepthMask(GL_FALSE);
@@ -163,7 +163,7 @@ void Fire::draw(const FireStyle& style, float x, float y, float z, std::uint32_t
 	const float rx = m[0] / rl, ry = m[4] / rl, rz = m[8] / rl;
 	const float ux = m[1] / ul, uy = m[5] / ul, uz = m[9] / ul;
 
-	glBindTexture(GL_TEXTURE_2D, gSprite);
+	gSprite.Bind();
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 	glDepthMask(GL_FALSE);
