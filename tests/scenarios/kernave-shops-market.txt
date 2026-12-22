@@ -4,11 +4,11 @@ size 1280x720
 time 11:00
 weather clear
 gold 1500
-at 290.66 316.98
+at 284.83 319.10
 face 110
 wait 3
 shot outside
-walk forward 7.2
+walk forward 1
 use
 wait 2
 expect screen == building
