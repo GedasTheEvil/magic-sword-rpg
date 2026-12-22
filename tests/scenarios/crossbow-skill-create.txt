@@ -1,0 +1,5 @@
+# Plan crossbow-skill: the creation screen: bow and crossbow among the Fighter's picks.
+party create
+size 960x540
+wait 2
+shot create

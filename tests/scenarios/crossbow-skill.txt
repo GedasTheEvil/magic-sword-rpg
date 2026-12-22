@@ -1,0 +1,21 @@
+# Plan crossbow-skill: Darius a level 10 Warden of the Order with a crossbow: the doll, crossbow +5 beside bow; a shot.
+map test-region
+at 150 262
+face 321
+size 960x540
+class 1 hunter_light 10
+skill 1 bow expert
+skill 1 crossbow expert
+wear 1 crossbow
+character 1
+wait 4
+shot doll
+click 26.6 65.9
+wait 2
+shot skills
+key Escape
+wait 2
+key Q
+wait 4
+expect arrows >= 1
+shot shot

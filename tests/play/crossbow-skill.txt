@@ -1,0 +1,11 @@
+# Plan crossbow-skill: Darius a level 10 Warden of the Order who knows bow and crossbow, a crossbow worn, a bow in the
+# pack; the bog's dead ahead to shoot at.
+map pagirys
+at 380 136
+face 180
+class 1 hunter_light 10
+skill 1 bow expert
+skill 1 crossbow expert
+wear 1 crossbow
+give 1 bow
+give 1 steel_crossbow

@@ -1860,7 +1860,7 @@ WEAPONS = {
 # A ranged weapon slung upright on the back: its model, its length and its centre (in the unturned stance).
 RANGED = {
     "bow": ("bow", 1.0, V((0.13, 0.14, 1.2))), "composite_bow": ("composite_bow", 0.95, V((0.13, 0.14, 1.2))),
-    "sling": ("sling", 0.4, V((-0.2, 0.08, 0.84))),
+    "crossbow": ("crossbow", 0.76, V((0.1, 0.02, 1.2))), "steel_crossbow": ("steel_crossbow", 0.76, V((0.1, 0.02, 1.2))),
 }
 
 

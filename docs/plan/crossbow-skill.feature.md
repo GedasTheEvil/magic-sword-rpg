@@ -1,6 +1,6 @@
 # Crossbow: a skill of its own, crossbows, the Hunter's path bonus, no more slings
 
-Status: draft 2026-12-22, size M, needs [tier3-perks](tier3-perks.feature.md) first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [tier3-perks](tier3-perks.feature.md) first.
 
 ## Idea
 
@@ -48,7 +48,24 @@ Today: `bow` covers "bows and crossbows" (ranged.tsv's head comment), and no cro
 * design.md: Weapons and the Hunter's bonus are in (2026-12-22); the numbers once built. Glossary: crossbow.
 * Unit tests: a crossbow reads the crossbow skill and not bow, and the other way round; each path's bonus; the ranks above.
 
+## As built (2026-12-22)
+
+* `Skill::Crossbow` in the sling's place, the ranks, picks and path bonuses of the tables above. The attack, Armsmaster and the Skills
+  page read the worn weapon's own skill, so nothing else changed there.
+* Numbers (the agent's): the crossbow 2d6, 3.4 s, 120 gold (the bow 1d6, 2 s, 50); the steel crossbow 3d6, attack +2,
+  3.2 s, 350 gold (the composite bow 2d4, +2, 1.8 s, 150). Both have a model, a grid picture and the doll layer.
+* A character who picks crossbow at the creation starts with one in the pack, as with every weapon skill.
+* No shop sells or teaches it yet: that comes with the Order's town (plan
+  [order-shops](order-shops.feature.draft.sonet.md)). Corpses may carry one (plan [monster-loot](monster-loot.feature.md)).
+* Slings are gone: skill, item, stock, models, pictures, sounds, builders. An old save drops a sling and gives the points
+  spent on its skill back.
+* The creation screen: the Fighter now has twelve picks, so a long list's rows stand closer together.
+
 ## Play-test
 
-* A play script with a Hunter who knows both skills: shoot the bow, then the crossbow (slower, harder); the Skills page
-  lists both. Promoted to Warden: crossbow +5; to Girinis: bow +5.
+* `bin/game --play tests/play/crossbow-skill.txt`: Darius, a Warden of the Order, before the bog's dead, a crossbow worn, a
+  bow and a steel crossbow in the pack.
+* Shoot (Q) with the crossbow, then wear the bow: the bow is quicker and hits softer.
+* C, Skills: Bow and Crossbow are two lines, Crossbow with +5.
+* A new game: the Fighter's picks show Bow and Crossbow, all twelve on the page.
+* An old save with a sling loads; the sling is gone, its skill points are back.

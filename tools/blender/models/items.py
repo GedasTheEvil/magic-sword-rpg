@@ -1,6 +1,6 @@
 """Procedural items: the weapons (club, dagger, short sword, khopesh, epsilon and duckbill axes, mace, spear, the
-bows, sling, throwing stick, javelin, the lector priest's was-sceptre: plan lector-priest), the missiles in
-flight (arrow, sling stone, and the giant scarab's dung ball, plan scarab-dung-ball), the potion vessels (POTION_MODELS;
+bows, the crossbows, throwing stick, javelin, the lector priest's was-sceptre: plan lector-priest), the missiles in
+flight (arrow, and the giant scarab's dung ball, plan scarab-dung-ball), the potion vessels (POTION_MODELS;
 the game's potions all use potion_bottle, the empty bottle filled: plan alchemy-base), the hunter's joint of meat (meat, plan hunter-onuris: raw and cooked textures) and a scorpion's stinger (stinger, plan hunter-stingers: plain and great textures), the treasure chest and the amulets (one per AmuletType, its tiers
 share it: amulet_strength, ..., amulet_regeneration, amulet_venom, amulet_fire, amulet_crushing, amulet_cleaving, amulet_piercing, amulet_shots, amulet_quick_shots).
 
@@ -21,9 +21,8 @@ item standing inside once open. It has CHEST_FRAMES frames, its opening clip (pl
 The bows (bow, composite_bow) have BOW_FRAMES frames, the draw: frame 0 at rest (as the inventory and the pickups show it), then the string
 pulled further back each frame with an arrow on it (collapsed to the nock point in frame 0); the engine picks the frame
 from the draw time (Item::Draw pose). Texture and UVs come from the fully drawn bow. The arrow alone (arrow.md3,
-tip at +Z) is the one in flight; the engine draws it in metres, not centred (Dungeon::drawMissiles). The sling stone,
-the throwing stick and the javelin fly as models in metres too: the stone is its own model, the stick and the javelin
-fly as their held models (the engine loads those twice, once centred for the hand).
+tip at +Z) is the one in flight; the engine draws it in metres, not centred (Dungeon::drawMissiles). The
+throwing stick and the javelin fly as models in metres too, as their held models (the engine loads those twice, once centred for the hand).
 
 Textures: one 512 PNG per item (media/textures/items/<name>.png), albedo x ambient occlusion like the monsters (no baked
 light, the engine lights them). A potion vessel has no texture of its own: each potion bakes one on it (POTIONS,
@@ -51,7 +50,7 @@ from common import REPO, Builder, cone, ellipsoid, metal, transform, tube  # noq
 from decor import box, place, prism, revolve, rod, rot, stripes  # noqa: E402
 
 COLL = "items_new"
-ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "leitis_spear", "bow", "composite_bow", "sling", "throwing_stick", "javelin", "was_sceptre", "arrow", "sling_stone", "dung_ball",
+ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "leitis_spear", "bow", "composite_bow", "crossbow", "steel_crossbow", "throwing_stick", "javelin", "was_sceptre", "arrow", "dung_ball",
          "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "empty_bottle", "potion_bottle", "meat", "stinger", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
                                                           "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")]
 # Exported with frames, one shape key each on the baked object: the bows' draw, the chest's opening. Item: (keyword of
@@ -598,14 +597,6 @@ def build_composite_bow(b, M, draw=1.0):
     build_bow(b, M, draw, composite=True)
 
 
-STONE_R = 0.05  # bigger than a real sling stone, so it reads in flight (the engine draws it bigger still)
-
-
-def build_sling_stone(b, M):
-    """A rounded river pebble."""
-    b.add(decor.rock(V((0, 0, STONE_R)), (STONE_R, STONE_R * 0.9, STONE_R * 0.8), seed=4, amp=0.08), M["stone"], "root")
-
-
 DUNG_R = 0.04
 
 
@@ -627,21 +618,42 @@ def build_dung_ball(b, M):
         b.add(decor.rod(c + d * DUNG_R * 0.8, c + d * DUNG_R * 0.95 + out * DUNG_R * 0.45, 0.0022, 0.0015, n=5), M["reed"], "root")
 
 
-def build_sling(b, M):
-    """Shepherd's sling: a finger loop at the bottom (the grip), two plaited flax cords up to a leather pouch cradling
-    a stone. It hangs from the hand in the game (WeaponMotion tilts)."""
-    loop = [(V((0.016 * math.cos(2 * math.pi * k / 12), 0, 0.02 + 0.016 * math.sin(2 * math.pi * k / 12))), 0.0035, 0.0035)
-            for k in range(12)]
-    b.add(tube(loop, sub=1, n=6, ref=V((0, 1, 0)), closed=True), M["flax"], "root")
-    pouch_z = 0.44
+def build_crossbow(b, M, steel=False):
+    """A crossbow (plan crossbow-skill), upright: the butt at the bottom, the bow and the stirrup at the top, its deck
+    (groove, nut, string) to the camera (-y), the trigger lever behind. A yew stock and a red wooden bow, lashed
+    with cord; `steel`: a steel bow on red wood, bone inlays and steel bands."""
+    stock, y = M["redwood" if steel else "wood"], V((0, 1, 0))
+    b.add(tube([(V((0, 0, z)), dx, dy) for z, dx, dy in ((0.0, 0.017, 0.03), (0.02, 0.02, 0.034), (0.2, 0.018, 0.03), (0.42, 0.02, 0.026),
+                                                       (0.52, 0.024, 0.026), (0.6, 0.021, 0.023), (0.79, 0.019, 0.022), (0.8, 0.015, 0.018))],
+               sub=2, n=12, ref=y), stock, "root")
+
+    def limb(t):
+        return V((0.33 * math.sin(1.15 * t) / math.sin(1.15), -0.02, 0.75 - 0.14 * t * t))
+    keys = [(limb(-1 + 2 * k / 24), 0.013 - 0.006 * abs(-1 + 2 * k / 24), 0.017 - 0.008 * abs(-1 + 2 * k / 24)) for k in range(25)]
+    b.add(tube(keys, sub=2, n=10, ref=y), M["steel" if steel else "redwood"], "root")
     for s in (-1, 1):
-        pts = [V((0.0, 0, 0.036)), V((s * 0.01, 0, 0.15)), V((s * 0.022, 0, 0.32)), V((s * 0.036, 0, pouch_z - 0.03))]
-        b.add(tube([(p, 0.0032, 0.0032) for p in pts], sub=3, n=6, ref=V((0, 1, 0))), M["flax"], "root")
-    # Pouch: a leather cradle, open towards the camera's back, a stone in it.
-    pouch = [(V((x, 0.0, pouch_z + 0.03 * (1 - (x / 0.042) ** 2) - 0.012)), 0.006, 0.026 * (1 - 0.5 * (x / 0.042) ** 2))
-             for x in (-0.042, -0.025, 0.0, 0.025, 0.042)]
-    b.add(tube(pouch, sub=2, n=8, ref=V((0, 1, 0))), M["leather"], "root")
-    b.add(decor.rock(V((0, 0, pouch_z + 0.03)), (0.026, 0.024, 0.022), seed=4, amp=0.08), M["stone"], "root")
+        tip = limb(s)
+        b.add(ellipsoid(tip, (0.009, 0.009, 0.012), n=10, rings=5), M["steel_dark" if steel else "horn"], "root")
+        b.add(rod(tip, V((0, -0.027, tip.z - 0.004)), 0.0032, n=6), M["sinew"], "root")
+        # the lashing (steel: straps) that holds the bow to the stock
+        b.add(tube([(V((s * 0.03, -0.02, 0.742)), 0.017, 0.021), (V((s * 0.012, -0.02, 0.75)), 0.019, 0.026)], sub=1, n=10, ref=y),
+              M["steel_dark" if steel else "flax"], "root")
+        b.add(rod(V((s * 0.022, -0.03, 0.775)), V((-s * 0.022, -0.03, 0.722)), 0.006, n=6), M["steel_dark" if steel else "flax"], "root")
+    b.add(rod(V((0, -0.0235, 0.52)), V((0, -0.021, 0.71)), 0.0045, n=6), M["ebony"], "root")  # the bolt's groove
+    b.add(ellipsoid(V((0, -0.024, 0.5)), (0.012, 0.012, 0.014), n=12, rings=6), M["ivory"], "root")  # the nut
+    b.add(tube([(V((0, 0.024, 0.49)), 0.005, 0.004), (V((0, 0.05, 0.42)), 0.005, 0.004), (V((0, 0.05, 0.2)), 0.004, 0.004)], sub=3, n=6,
+               ref=V((1, 0, 0))), M["steel_dark"], "root")
+    ring = [(V((0.036 * math.cos(2 * math.pi * k / 16), 0, 0.832 + 0.04 * math.sin(2 * math.pi * k / 16))), 0.0045, 0.0045) for k in range(16)]
+    b.add(tube(ring, sub=1, n=6, ref=y, closed=True), M["steel_dark"], "root")
+    if steel:
+        for z in (0.05, 0.36):  # bands
+            b.add(tube([(V((0, 0, z - 0.008)), 0.0215, 0.0355), (V((0, 0, z + 0.008)), 0.0215, 0.0355)], sub=1, n=12, ref=y), M["steel"], "root")
+        for z in (0.12, 0.17, 0.22, 0.27):
+            b.add(ellipsoid(V((0, -0.03, z)), (0.007, 0.004, 0.016), n=10, rings=5), M["ivory"], "root")
+
+
+def build_steel_crossbow(b, M):
+    build_crossbow(b, M, steel=True)
 
 
 def build_throwing_stick(b, M):
@@ -1385,12 +1397,12 @@ BUILDERS = {
     "leitis_spear": build_leitis_spear,
     "bow": build_bow,
     "composite_bow": build_composite_bow,
-    "sling": build_sling,
+    "crossbow": build_crossbow,
+    "steel_crossbow": build_steel_crossbow,
     "throwing_stick": build_throwing_stick,
     "javelin": build_javelin,
     "was_sceptre": build_was_sceptre,
     "arrow": build_arrow,
-    "sling_stone": build_sling_stone,
     "dung_ball": build_dung_ball,
     "potion_flask": build_potion_flask,
     "potion_lotus": build_potion_lotus,

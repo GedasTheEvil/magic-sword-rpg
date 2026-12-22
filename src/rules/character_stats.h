@@ -66,7 +66,7 @@ struct Attack {
 };
 // Melee: the main-hand weapon's (and an off-hand weapon's dice too); the fist (1 to 3) without one.
 [[nodiscard]] Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const Character& c);
-// The ranged weapon's (bow, sling): its dice alone, no might (MM7's).
+// The ranged weapon's (bow, crossbow): its dice alone, no might (MM7's).
 [[nodiscard]] Attack rangedAttack(const Tables& tables, const PartyTables& partyTables, const Character& c);
 
 // --- Experience ---

@@ -265,7 +265,7 @@ conventions, steps). New model notes go in the script's docstring, not here.
   `gold` yellow amber; only gems and painted accents differ). `-- --export` writes `media/models/mechanisms/<model>.md3` +
   `media/textures/mechanisms/<model>[_<colour>].png`; `--review out.png` (textured with `--bake` or `--export`) renders colour line-ups
   (`out.png`, `out_small.png`) and two corridor shots from the game camera (`out_corridor{1,2}.png`); `--only key,gate`.
-* `tools/blender/models/items.py` - the weapons (club, dagger, short sword (`sword`), khopesh, epsilon and duckbill axes, mace, spear, self-bow (`bow`), composite bow, sling, throwing stick, javelin), the missiles in flight (arrow, sling stone), the six potion vessels, the treasure chest and the sixteen amulets
+* `tools/blender/models/items.py` - the weapons (club, dagger, short sword (`sword`), khopesh, epsilon and duckbill axes, mace, spear, self-bow (`bow`), composite bow, crossbows, throwing stick, javelin), the missiles in flight (arrow), the six potion vessels, the treasure chest and the sixteen amulets
   (`amulet_<type>`, one per `AmuletType`, all its tiers share it: a short cord loop with a gold bail and a pendant in
   the x-z plane facing -Y; strength a jackal's fang, armor a bronze scarab, health a carnelian ib heart, poison a gold
   scorpion, traps the eye of Horus, blunt the djed pillar, slash the tyet knot, pierce the shen ring, regeneration a
@@ -278,7 +278,7 @@ conventions, steps). New model notes go in the script's docstring, not here.
   with an arrow on it (collapsed onto the nock in frame 0, so every frame has the same vertices); the engine picks the frame
   from the draw time (`Item::Draw(pose)`). Texture and UVs come from the fully drawn bow, the frames from shape keys
   (`bow_frames`). The missiles in flight are drawn in metres, not centred (`Dungeon::drawMissiles`): `arrow.md3` (tip at +Z),
-  `sling_stone.md3`, and the throwing stick and javelin models a second time (loaded uncentred for the flight).
+  and the throwing stick and javelin models a second time (loaded uncentred for the flight).
   The chest faces -Y (drawn at rotA 0), lid open to +Y, a heap of gold inside for the tile's item to stand in.
   The potion vessels (`potion_<model>`, `PotionModel` in `src/level/rules/items.h`; each about the flask's 0.18 m height):
   `flask` (round glass flask, cork and cord: small health, small stamina), `lotus` (glass jar on a gold foot, a lotus
@@ -297,7 +297,7 @@ conventions, steps). New model notes go in the script's docstring, not here.
   second part (`PotionModelDef::glass`, `Item::loadPart` with `PartStyle::Glass`: lit, see-through at
   `POTION_GLASS_ALPHA`, no glint), shared by the vessel's potions (`Item::sharePart`). Faience (pilgrim, ankh) and
   alabaster (canopic) stay opaque.
-  `-- --export` writes `media/models/items/<item>.md3` for every item in `ITEMS` (`{club,...,arrow,sling_stone,potion_flask,...,treasure_chest}`) + `media/textures/items/<same>.png` (a potion vessel: its potions' textures; a glass vessel also `<vessel>_glass.md3` / `.png`); `--review out.png`
+  `-- --export` writes `media/models/items/<item>.md3` for every item in `ITEMS` (`{club,...,arrow,potion_flask,...,treasure_chest}`) + `media/textures/items/<same>.png` (a potion vessel: its potions' textures; a glass vessel also `<vessel>_glass.md3` / `.png`); `--review out.png`
   renders front and three-quarter line-ups (`out.png`, `out_34.png`); `--only club,bow`.
 * `tools/blender/models/props.py` - gateway (`sphinx.md3`: doorway at the tile's left edge around the plasma portal quad of
   `Dungeon::Draw`, two Anubis jackals on shrine plinths; exits drawn turned 180 deg), the ankh shrine (gold ankh on a dais between
@@ -320,7 +320,7 @@ conventions, steps). New model notes go in the script's docstring, not here.
   less deeper down, `ROUGH_PERCENT` / `PAINTED_PERCENT` in `decor.h`). In-game check:
   dungeon-crawl's `tests/scenarios/solved/surfaces.txt` (not ported).
 * `tools/audio/weapon_sounds.py` - synthesizes `media/sounds/items/`: a swing and a hit per melee weapon (`<weapon>_swing`,
-  `<weapon>_hit`, shared by the weapons alike: `axe_hit`, `mace_hit`), the bow's draw and release, the sling's whirl and
+  `<weapon>_hit`, shared by the weapons alike: `axe_hit`, `mace_hit`), the bow's draw and
   release, a throw, the arrow in a body and in stone (`arrow_hit`, `arrow_wall`), a stone or stick on a body or off a wall
   (`stone_hit`, `stone_wall`). Wired in `ITEMS` (`src/level/rules/items.cpp`) and `MISSILE_RULES`
   (`src/sim/dungeon/dungeon_rules.h`); a melee hit sound plays only when the swing hits a monster.
@@ -354,7 +354,7 @@ The table covers the original remodel only; newer models are in the [modeling.md
 | Gateway ("sphinx"), ankh, question mark | `props/{sphinx,ankh,questionmark}.md3` | `props/{sphinx,ankh,questionmark}.png` | remodelled (static, `props.py`) |
 | Teleporter gate ("columns") | `props/columns.md3` | `props/columns.png` | remodelled (static, `props.py`; Door, gate type 5, plasma quad between the columns) |
 | Ladders (2 styles x 5 pieces) | `ladders/ladder_<style>_<piece>.md3` | `ladders/ladder_<style>_<piece>.png` | new (static, `ladder.py`) |
-| Items: the 13 weapons, arrow, sling stone, chest | `items/club.md3`, ..., `items/treasure_chest.md3` | `items/club.png`, ..., `items/treasure_chest.png` | remodelled (static, `items.py`; the bow has 8 draw frames) |
+| Items: the 13 weapons, arrow, chest | `items/club.md3`, ..., `items/treasure_chest.md3` | `items/club.png`, ..., `items/treasure_chest.png` | remodelled (static, `items.py`; the bow has 8 draw frames) |
 | Potions (6 vessels, 11 potions) | `items/potion_<model>.md3` | `items/potion_<kind>.png` | new (static, `items.py`; a texture per potion, potion textures) |
 | Amulets (16 types) | `items/amulet_<type>.md3` | `items/amulet_<type>.png` | new (static, `items.py`) |
 | Spikes trap, death trap | `traps/spikes.md3` | `traps/spikes.png` | remodelled (static, `props.py`) |

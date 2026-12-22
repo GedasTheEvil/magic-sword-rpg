@@ -229,7 +229,12 @@ TEST_CASE("party creation: the preset's sex is the portrait's, the names Rūta a
 }
 
 TEST_CASE("party creation layout: every part on the page, none over another, each found by its click") {
-	const PartyCreationLayout l = partyCreation(9);
+	size_t longest = 0; // the most picks of a shipped class (crossbow-skill: the Fighter's twelve)
+	const PartyTables t = shipped();
+	for (const ClassRow* row : creationClasses(t))
+		longest = std::max(longest, row->pickSkills.size());
+	CHECK(longest >= 12);
+	const PartyCreationLayout l = partyCreation(static_cast<int>(longest));
 	std::vector<std::pair<ui::Rect, CreationHit>> parts;
 	using P = CreationPart;
 	for (int i = 0; i < PARTY_SIZE; i++) {

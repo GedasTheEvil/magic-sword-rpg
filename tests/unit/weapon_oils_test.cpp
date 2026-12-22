@@ -82,7 +82,7 @@ TEST_CASE("weapon-oils: a coat's damage and time by the oil's power; a new coat 
 TEST_CASE("weapon-oils: only a weapon, whole, by one who can; refused, nothing changes") {
 	const ItemRow& row = *T().item("poison_oil");
 	CHECK(oils(row, *T().item("bow")));
-	CHECK(oils(row, *T().item("sling")));
+	CHECK(oils(row, *T().item("crossbow")));
 	CHECK_FALSE(oils(row, *T().item("leather_armour")));
 	CHECK_FALSE(oils(row, *T().item("round_shield")));
 	CHECK_FALSE(oils(*T().item("potion_healing"), *T().item("sword")));

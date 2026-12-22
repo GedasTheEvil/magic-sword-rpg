@@ -109,7 +109,9 @@ TEST_CASE("items: weapons, their slots and skills") {
 
 	const std::string head = "id\tname\tskill\tdamage\n";
 	CHECK(anyHas(itemErrors(head + "b\tB\tbow\t1d6\n", ItemKind::Melee), "skill: 'bow' is not one of sword, dagger,"));
-	CHECK(anyHas(itemErrors(head + "b\tB\tsword\t1d6\n", ItemKind::Ranged), "skill: 'sword' is not one of bow, sling"));
+	CHECK(
+		anyHas(itemErrors(head + "b\tB\tsword\t1d6\n", ItemKind::Ranged), "skill: 'sword' is not one of bow, crossbow")
+	);
 	CHECK(itemErrors(head + "b\tB\tbow\t1d6\n", ItemKind::Ranged).empty());
 	CHECK(anyHas(itemErrors("id\tname\ttexture\nb\tB\tx\n", ItemKind::Misc), "texture: without a model"));
 	CHECK(anyHas(itemErrors("id\tname\tskill\nb\tB\tsword\n", ItemKind::Melee), "no column 'damage'"));

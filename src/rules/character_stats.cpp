@@ -350,7 +350,7 @@ std::string statInfo(const Tables& tables, const PartyTables& partyTables, const
 		const Attack a = row == StatRow::Attack ? meleeAttack(tables, partyTables, c)
 												: rangedAttack(tables, partyTables, c);
 		if (!a.possible)
-			return "Shoot: no bow or sling worn";
+			return "Shoot: no bow or crossbow worn";
 		return std::format(
 			"{} {}: the chance to hit\n{} from the weapon\n{} from accuracy\n{} from the skill{}{}",
 			line.label,
@@ -380,7 +380,7 @@ std::string statInfo(const Tables& tables, const PartyTables& partyTables, const
 						 signedText(rangedAttack(tables, partyTables, c).armsDamage),
 						 line.tone == StatTone::Down ? "\nHalved: weak" : ""
 					 )
-				   : "Damage: no bow or sling worn";
+				   : "Damage: no bow or crossbow worn";
 	default:
 		return {};
 	}

@@ -197,7 +197,7 @@ potions will be all black or a glowing black (the look open).
 
 **Weapon oils** (the user, 2026-12-20; plan [weapon-oils](plan/solved/weapon-oils.feature.md); the numbers the agent's,
 open to change). An essence mixed with the dark potion arms: yellow + dark = Poison oil, Alchemy at normal. Held and
-dropped on a weapon, in the grid or worn, it coats it and is used up; every hit with it, a bow's or a sling's shot
+dropped on a weapon, in the grid or worn, it coats it and is used up; every hit with it, a bow's or a crossbow's shot
 too, does extra damage of the oil's type, a part of its own beside the physical and an enchantment's, cut by the
 monster's resistance ("Darius hits Giant rat for 9: 5 physical, 4 poison"). Poison oil: 2, + 1 per 5 power
 (`potions.tsv`'s `coat` columns). It lasts 60 game minutes, + 10 a power (a game minute is a real second: 1 to 9 real
@@ -327,11 +327,12 @@ Hartwig armsmaster and bodybuilding, the merchant Wendel and the fur trader Radk
 temple of the old gods merchant, meditation, learning and identify item (plan church-temple). A skill the character's class cannot learn is not
 listed at all. The skills:
 
-* Weapons: dagger, sword, axe, spear, mace, staff, bow, sling. To come: crossbow, a skill apart from bow (the user,
-  2026-12-22; plan [crossbow-skill](plan/crossbow-skill.feature.draft.opus.md)), and slings leave the game; the Hunter's third promotion favours
-  one, the Warden of the Order the crossbow, the Girinis the bow. Every class learns both: the Hunter to grandmaster, the
-  Fighter to master, the Missionary crossbow to expert, the Sorcerer and Herbalist bow to expert, the rest normal.
-  Crossbows are sold and taught only in the Order's town.
+* Weapons: dagger, sword, axe, spear, mace, staff, bow, crossbow. **Bow and crossbow** are two skills (the user,
+  2026-12-22; plan [crossbow-skill](plan/crossbow-skill.feature.md)); there are no slings. A crossbow hits harder and
+  recovers slower (the crossbow 2d6 in 3.4 s, the bow 1d6 in 2 s; the steel crossbow 3d6 +2 in 3.2 s, the composite bow
+  2d4 +2 in 1.8 s). Every class learns both: the Hunter to grandmaster, the Fighter to master, the Missionary crossbow to
+  expert, the Sorcerer and Herbalist bow to expert, the rest normal. The Hunter's path favours one: the Warden of the
+  Order crossbow +5, the Girinis bow +5. Crossbows are sold and taught only in the Order's town.
 * Armour: light, medium, heavy, shield (by weight, not material: light is gambeson, padded linen, fur, leather;
   medium mail, lamellar, scale; heavy mail with plates, coat of plates; user 2026-12-13, plan character-skills-page).
 * Magic: fire, air, water, earth (the elemental schools), spirit, mind, body (the self schools), light, dark (light
@@ -1202,11 +1203,11 @@ Repair tile; plan [repair-skill](plan/solved/repair-skill.feature.md)): the smit
 woman rings and amulets. Kernavė's Baltic trades (plan
 [kernave-shops](plan/kernave-shops.feature.md); the agent's choice): the innkeeper Aldona (food, 3 gold a
 meal), the trader Saulius (healing and mana potions, antidotes, bottles, cloaks, boots, belts, rings, an amulet,
-knives and slings; buys and identifies all but books, runes and scrolls for 20) and the smith Kęstas (more of the
+knives; buys and identifies all but books, runes and scrolls for 20) and the smith Kęstas (more of the
 village smith's arms and armour, a composite bow and plate; buys and identifies melee, ranged and armour, repairs at
 20 %). Medvėgalis' (plan [pagan-shops](plan/pagan-shops.feature.md); the agent's choice),
 a village's: the tavern keeper Ringailė (food, 2 gold a meal; a bed, 5), the trader Rimtautas, who speaks the Olden tongue too
-(healing potions, antidotes, bottles, herbs, cloaks, boots, belts, knives, slings, a ring; buys and identifies all but
+(healing potions, antidotes, bottles, herbs, cloaks, boots, belts, knives, a ring; buys and identifies all but
 books, runes and scrolls for 20), the smith Gailius (the village smith's kind of arms and leather, no plate; repairs at
 20 %) and Visvaldas of the Guild of Earth (below). Not yet: restocking.
 

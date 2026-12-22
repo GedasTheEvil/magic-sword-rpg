@@ -19,7 +19,7 @@ A skill bonus works like an item enchantment's and stacks with them.
   does nothing on a skill the character does not know (level 0). The Skills page shows it as `level +bonus`. Item
   enchantments may use the same sum later.
 * `classes.tsv`: a `skill_bonus` column (`heavy_armour+5`, `spear+5 medium_armour+5 shield+5`); empty for every other
-  row for now (the Hunter's, crossbow or bow, come with plan [crossbow-skill](crossbow-skill.feature.draft.opus.md)).
+  row for now (the Hunter's, crossbow or bow, come with plan [crossbow-skill](crossbow-skill.feature.md)).
 * Paladin mana: `casting` personality on `fighter_light`, a mana base and gain. The mana counts back over the levels
   the character already has (MM's way: the whole pool at promotion), not only from the promotion on (agent's default).
 * `skills.tsv`: `fighter_light` expert in spirit, mind, body and light. He learns spells as anyone does (books need

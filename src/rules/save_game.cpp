@@ -512,6 +512,11 @@ class Reader {
 			SkillLevel k;
 			if (!num(2, k.level))
 				return bad();
+			if (at(1) == "sling") { // left the game (plan crossbow-skill): its points come back
+				for (int level = 1; level < k.level; level++)
+					c.skillPoints += skillRaiseCost(level);
+				return true;
+			}
 			const int skill = name(1, SKILL_NAMES, "skill");
 			const int rank = name(3, RANK_NAMES, "rank");
 			if (skill > 0 && rank >= 0) {

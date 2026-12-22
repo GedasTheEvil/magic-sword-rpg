@@ -231,10 +231,16 @@ PartyCreationLayout partyCreation(int pickCount) {
 	l.skillsTitle = {105.f, 48.f, 46.f, 5.f};
 	l.fixed = {105.f, 38.5f, 46.f, 8.5f};
 	l.picksTitle = {105.f, 33.f, 46.f, 4.5f};
+	// Two columns; a long list's rows (the Fighter's twelve, plan crossbow-skill) closer together.
+	constexpr float PICKS_TOP = 32.1f, PICKS_H = 25.2f, ROW = 5.2f, ROW_GAP = 0.6f;
+	const float pitch = std::min(ROW, PICKS_H / static_cast<float>(std::max(1, (pickCount + 1) / 2)));
 	for (int i = 0; i < pickCount; i++) {
 		const int column = i % 2, row = i / 2;
 		l.picks.push_back(
-			{105.f + static_cast<float>(column) * 23.5f, 27.5f - static_cast<float>(row) * 5.2f, 22.5f, 4.6f}
+			{105.f + static_cast<float>(column) * 23.5f,
+			 PICKS_TOP - pitch * static_cast<float>(row + 1) + ROW_GAP,
+			 22.5f,
+			 pitch - ROW_GAP}
 		);
 	}
 	return l;

@@ -13,7 +13,7 @@
 # armour and jewellery, dearer by the enchantment, the same all game; empty: none.
 # bed (plan tavern-bed): gold for a night in a room for the whole party, no meal eaten; empty: no beds.
 id	keeper	stock	buys	identify	meal	guild	repair	mends	rank	enchanted	bed
-smith	tautvydas	dagger 4 hunting_knife 3 spear 3 axe 2 mace 2 sword 1 staff 2 club 3 sling 2 bow 1 leather_armour 2 iron_helm 1 round_shield 2 leather_boots 2 leather_belt 3	melee ranged armour	20			20				
+smith	tautvydas	dagger 4 hunting_knife 3 spear 3 axe 2 mace 2 sword 1 staff 2 club 3 bow 2 leather_armour 2 iron_helm 1 round_shield 2 leather_boots 2 leather_belt 3	melee ranged armour	20			20				
 herb_woman	zieda	potion_healing 6 potion_antidote 4 empty_bottle 12 st_johns_wort 5 wormwood 5 linden_blossom 5	potions reagents	10			20	jewellery			
 tavern	rimgaile				2						5
 fire_guild	ugne	rune_torchlight 3 rune_fire_resistance 2 rune_fire_bolt 2 rune_stick_fire_bolt 6 rune_stick_torchlight 4	runes books scrolls	15		guild_fire			expert		
@@ -29,9 +29,9 @@ spirit_guild	morta	rune_see_life 4 rune_bless 3 rune_turn_undead 3 book_see_life
 mind_guild	lubomir	rune_steady_mind 4 rune_mind_blast 3 rune_strong_mind 3 book_steady_mind 4 book_mind_blast 3 book_strong_mind 3	runes books scrolls	15		guild_mind			normal		
 magic_shop	skaiste	scroll_fire_bolt 3 scroll_sparks 3 scroll_water_jet 3 scroll_tremor 3 scroll_heal 3 scroll_bless 3 rune_stick_fire_bolt 3 rune_stick_sparks 3 rune_stick_water_jet 3 rune_stick_tremor 3 rune_stick_heal 3 rune_stick_bless 3 rune_stick_torchlight 4 rune_stick_far_sight 4 ring_band 3 ring_gem 2 amulet 2 leather_belt 2 leather_gloves 2 leather_boots 2 wool_cloak 2	scrolls jewellery armour	10						6	
 town_inn	aldona				3						8
-town_market	saulius	potion_healing 8 potion_mana 4 potion_antidote 4 empty_bottle 16 wool_cloak 3 leather_boots 3 leather_belt 4 ring_band 2 amulet 1 hunting_knife 3 sling 2	melee ranged armour jewellery potions reagents misc	20							
+town_market	saulius	potion_healing 8 potion_mana 4 potion_antidote 4 empty_bottle 16 wool_cloak 3 leather_boots 3 leather_belt 4 ring_band 2 amulet 1 hunting_knife 3	melee ranged armour jewellery potions reagents misc	20							
 town_smithy	kestas	dagger 4 spear 4 axe 4 mace 3 sword 3 staff 3 club 3 bow 3 composite_bow 2 leather_armour 4 plate_armour 1 iron_helm 3 round_shield 3 leather_boots 3 leather_belt 4	melee ranged armour	20			20				
 hill_tavern	ringaile				2						5
-trader_house	rimtautas	potion_healing 4 potion_antidote 4 empty_bottle 10 st_johns_wort 4 wormwood 4 linden_blossom 4 wool_cloak 2 leather_boots 2 leather_belt 3 hunting_knife 3 sling 2 ring_band 1	melee ranged armour jewellery potions reagents misc	20							
+trader_house	rimtautas	potion_healing 4 potion_antidote 4 empty_bottle 10 st_johns_wort 4 wormwood 4 linden_blossom 4 wool_cloak 2 leather_boots 2 leather_belt 3 hunting_knife 3 ring_band 1	melee ranged armour jewellery potions reagents misc	20							
 hill_smithy	gailius	dagger 3 spear 4 axe 3 mace 2 sword 1 staff 2 club 3 bow 2 leather_armour 2 iron_helm 1 round_shield 3	melee ranged armour	20			20				
 hill_guild	visvaldas	rune_stone_skin 3 rune_tremor 2 rune_stick_stone_skin 4 rune_stick_tremor 6	runes books scrolls	15		guild_earth			normal		

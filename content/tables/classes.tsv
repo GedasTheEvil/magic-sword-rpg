@@ -14,14 +14,14 @@
 # skill_bonus (plan tier3-perks): SKILL+N, apart by spaces: added to the level of a skill the character knows, not
 # counted by the trainers.
 id	name	name_female	tier	homeland	from	path	might	intellect	personality	endurance	accuracy	speed	bonus_points	health	health_gain	mana	mana_gain	casting	age	resist_fire	resist_air	resist_water	resist_earth	resist_poison	resist_body	skills_fixed	skills_pick	skill_bonus
-fighter	Fighter		1	any			16 9-30	7 5-15	7 5-15	15 9-30	13 7-25	12 7-25	20	30	4	0	0	none	24							sword light_armour	axe spear mace dagger medium_armour shield bodybuilding armsmaster repair perception	
+fighter	Fighter		1	any			16 9-30	7 5-15	7 5-15	15 9-30	13 7-25	12 7-25	20	30	4	0	0	none	24							sword light_armour	axe spear mace dagger bow crossbow medium_armour shield bodybuilding armsmaster repair perception	
 fighter_champion	Champion		2		fighter										5													
 fighter_light	Paladin		3		fighter_champion	light									6	5	2	personality										heavy_armour+5
 fighter_dark	Leitis		3		fighter_champion	dark									8										10			spear+5 medium_armour+5 shield+5
-hunter	Hunter		1	slavic			13 7-25	10 5-20	7 5-15	12 7-25	16 9-30	14 9-30	20	22	3	0	1	intellect	22		5		5			bow light_armour	dagger sword spear medium_armour air earth perception disarm_traps identify_item identify_monster	
+hunter	Hunter		1	slavic			13 7-25	10 5-20	7 5-15	12 7-25	16 9-30	14 9-30	20	22	3	0	1	intellect	22		5		5			bow light_armour	crossbow dagger sword spear medium_armour air earth perception disarm_traps identify_item identify_monster	
 hunter_tracker	Tracker		2		hunter										4		2											
-hunter_light	Warden of the Order		3		hunter_tracker	light									5		2											
-hunter_dark	Girinis		3		hunter_tracker	dark									5		2											
+hunter_light	Warden of the Order		3		hunter_tracker	light									5		2											crossbow+5
+hunter_dark	Girinis		3		hunter_tracker	dark									5		2											bow+5
 missionary	Missionary		1	germanic			9 5-20	9 5-20	16 9-30	11 7-25	9 5-20	10 5-20	20	18	2	10	3	personality	38							mace spirit	light_armour medium_armour shield mind body meditation merchant learning	
 missionary_cleric	Cleric		2		missionary										3		4											
 missionary_light	Inquisitor		3		missionary_cleric	light									3		5											
