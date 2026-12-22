@@ -17,6 +17,13 @@ namespace {
 
 constexpr float ARROW_SPEED = 40.f; // metres a second
 constexpr float MISS_SPREAD = 0.15f; // a missing shot flies this far off (a share of the way), sideways and up
+constexpr float BOW_DROP = 0.2f; // metres under the eye an arrow starts
+// A free shot (plan free-shot).
+constexpr float FREE_STEP = 0.1f; // metres: it tests its way for the ground and the monsters in steps this long
+constexpr float FREE_FALL = 40.f; // metres a second a second, once past SHOT_RANGE
+constexpr float FREE_FALL_MAX = 100.f; // metres it falls at most: then it is gone
+constexpr float FREE_SLACK = 0.1f; // metres past a monster's body it still hits
+constexpr float STUCK_BACK = 0.65f; // metres its tail keeps off what it sticks in (the model is 0.8 long, fight.cpp)
 
 } // namespace
 
@@ -221,6 +228,11 @@ void FightState::flyMissiles(const FightParty& p, float seconds) {
 				m.left = 0.f;
 			continue;
 		}
+		if (m.free) { // plan free-shot
+			if (!flyFree(p, m, seconds))
+				m.left = 0.f;
+			continue;
+		}
 		const float step = std::min(m.left, ARROW_SPEED * seconds);
 		m.x += m.dx * step;
 		m.y += m.dy * step;
@@ -376,15 +388,12 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 	const bool hits = rollHit(blowAttack(*p.tables, pt, c, blow), m.row->armour, rng_);
 	const int damage = hits ? rollBlowDamage(*p.tables, pt, c, blow, rng_) : 0;
 	std::vector<DamagePart> extra = hits ? rollEnchantmentDamage(*p.tables, c, blow, rng_) : std::vector<DamagePart>{};
-	recovery_[static_cast<size_t>(actor)] = ready_[static_cast<size_t>(actor)] =
-		recoverySeconds(*p.tables, pt, c, blow);
-	acted_ = actor;
-	actedAt_ = now;
+	spend(p, actor, blow, now);
 	if (blow == Blow::Shot) {
 		sound(FightEvent::Kind::Release);
 		Missile shot;
 		shot.x = party0.x;
-		shot.y = party0.eye - 0.2f;
+		shot.y = party0.eye - BOW_DROP;
 		shot.z = party0.z;
 		float tx = m.x - shot.x, ty = m.y + m.row->size * 0.3f - shot.y, tz = m.z - shot.z;
 		const float d = std::sqrt(tx * tx + ty * ty + tz * tz);
@@ -414,6 +423,132 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 	sound(FightEvent::Kind::Hit);
 	strike(p, target, c.name, "hits", damage, DamageType::Physical, extra);
 	return true;
+}
+
+void FightState::spend(const FightParty& p, int actor, Blow blow, int now) {
+	const auto who = static_cast<size_t>(actor);
+	recovery_[who] = ready_[who] = recoverySeconds(*p.tables, *p.partyTables, p.party->members[who], blow);
+	acted_ = actor;
+	actedAt_ = now;
+}
+
+// --- The free shot (plan free-shot) ---
+
+bool FightState::shootFree(const FightParty& p, int selected, const ViewRay& ray, int now) {
+	const int actor = this->actor(p, selected);
+	if (actor < 0 || world_.empty())
+		return false;
+	const Character& c = p.party->members[static_cast<size_t>(actor)];
+	if (chooseBlow(*p.tables, c, CombatTuning::SHOT_RANGE, 0.f) != Blow::Shot)
+		return false;
+	spend(p, actor, Blow::Shot, now);
+	sound(FightEvent::Kind::Release);
+	const PartySpot party = spot(p);
+	Missile shot;
+	shot.x = party.x;
+	shot.y = party.eye - BOW_DROP;
+	shot.z = party.z;
+	// To the ray's point at the end of the range: the arrow starts a little under the eye.
+	const float tx = ray.x + ray.dx * CombatTuning::SHOT_RANGE - shot.x;
+	const float ty = ray.y + ray.dy * CombatTuning::SHOT_RANGE - shot.y;
+	const float tz = ray.z + ray.dz * CombatTuning::SHOT_RANGE - shot.z;
+	const float d = std::sqrt(tx * tx + ty * ty + tz * tz);
+	shot.dx = tx / d;
+	shot.dy = ty / d;
+	shot.dz = tz / d;
+	shot.left = CombatTuning::SHOT_RANGE;
+	shot.from = {Caster::Kind::Member, actor};
+	// The damage is rolled with the bow it leaves, whatever the hand holds when it lands.
+	shot.damage = rollBlowDamage(*p.tables, *p.partyTables, c, Blow::Shot, rng_);
+	shot.extra = rollEnchantmentDamage(*p.tables, c, Blow::Shot, rng_);
+	shot.attack = blowAttack(*p.tables, *p.partyTables, c, Blow::Shot);
+	shot.hits = true;
+	shot.free = true;
+	shot.speed = ARROW_SPEED;
+	launch(shot);
+	return true;
+}
+
+int FightState::monsterAt(float x, float y, float z) const {
+	for (size_t i = 0; i < monsters_.all.size(); i++) {
+		const Monster& m = monsters_.all[i];
+		if (m.alive() && !gone_[i] && y >= m.y - FREE_SLACK && y <= m.y + m.row->size + FREE_SLACK &&
+			std::hypot(m.x - x, m.z - z) <= m.radius + FREE_SLACK)
+			return static_cast<int>(i);
+	}
+	return -1;
+}
+
+bool FightState::hitFree(const FightParty& p, Missile& m, int i) {
+	const MonsterRow& row = *monsters_.all[static_cast<size_t>(i)].row;
+	const std::string& who = p.party->members[static_cast<size_t>(m.from.index)].name;
+	if (!rollHit(m.attack, row.armour, rng_)) {
+		m.hits = false;
+		say(std::format("{} misses {}", who, row.name));
+		monsters_.hit(world_, i, 0);
+		return false;
+	}
+	sound(FightEvent::Kind::ArrowHit);
+	strike(p, i, who, "shoots", m.damage, m.type, m.extra);
+	return true;
+}
+
+void FightState::stick(Missile& m) const {
+	m.x -= m.dx * STUCK_BACK;
+	m.y -= m.dy * STUCK_BACK;
+	m.z -= m.dz * STUCK_BACK;
+	m.resting = true;
+	m.life = STUCK_SECONDS;
+	m.left = 1.f; // gone at 0
+}
+
+bool FightState::flyFree(const FightParty& p, Missile& m, float seconds) {
+	if (m.resting) {
+		m.life -= seconds;
+		return m.life > 0.f;
+	}
+	if (m.falling) {
+		const float vx = m.dx * m.speed, vy = m.dy * m.speed - FREE_FALL * seconds, vz = m.dz * m.speed;
+		m.speed = std::max(std::sqrt(vx * vx + vy * vy + vz * vz), 0.01f);
+		m.dx = vx / m.speed;
+		m.dy = vy / m.speed;
+		m.dz = vz / m.speed;
+	}
+	// The way to the first decor box in it (a wall, a tree), exact: a fence is thinner than any step.
+	float reach = std::min(m.left, m.speed * seconds);
+	bool stopped = false;
+	for (const Obstacle& o : decor_)
+		if (const std::optional<float> t = o.blocks ? o.rayHit(m.x, m.y, m.z, m.dx, m.dy, m.dz) : std::nullopt;
+			t && *t <= reach) {
+			reach = *t;
+			stopped = true;
+		}
+	const int steps = std::max(1, static_cast<int>(std::ceil(reach / FREE_STEP)));
+	const float sub = reach / static_cast<float>(steps);
+	for (int k = 0; k < steps; k++) {
+		const float nx = m.x + m.dx * sub, ny = m.y + m.dy * sub, nz = m.z + m.dz * sub;
+		if (!world_.openAt(nx, ny, nz)) {
+			stopped = true;
+			break;
+		}
+		m.x = nx;
+		m.y = ny;
+		m.z = nz;
+		if (world_.underWater(ny))
+			return false; // it sinks
+		if (const int i = m.hits ? monsterAt(nx, ny, nz) : -1; i >= 0 && hitFree(p, m, i))
+			return false;
+	}
+	if (stopped) {
+		stick(m);
+		return true;
+	}
+	m.left -= reach;
+	if (m.left <= 0.f && !m.falling) {
+		m.falling = true;
+		m.left = FREE_FALL_MAX;
+	}
+	return m.left > 0.f;
 }
 
 int FightState::pick(const ViewRay& ray) const {

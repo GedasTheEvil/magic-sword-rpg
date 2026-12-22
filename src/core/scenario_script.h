@@ -97,6 +97,7 @@ enum class Field : std::uint8_t {
 	Alive,
 	Corpses,
 	Hostile,
+	Arrows,
 	Walkers,
 	Plants,
 	Quests,

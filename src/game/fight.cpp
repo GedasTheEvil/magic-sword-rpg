@@ -131,6 +131,12 @@ bool Fight::attack(const FightParty& p, int& selected, int target, int now) {
 	return acted;
 }
 
+bool Fight::shootFree(const FightParty& p, int selected, const ViewRay& ray, int now) {
+	const bool shot = state_.shootFree(p, selected, ray, now);
+	play();
+	return shot;
+}
+
 bool Fight::cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now) {
 	const bool cast = state_.cast(p, member, spell, monster, character, now);
 	play();

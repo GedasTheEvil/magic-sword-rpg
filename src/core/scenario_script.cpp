@@ -98,6 +98,7 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Alive, "alive", false, false, "the living monsters on the map (plan monster-combat)"},
 	FieldDef{Field::Corpses, "corpses", false, false, "the corpses on the map not yet looted"},
 	FieldDef{Field::Hostile, "hostile", false, false, "the monsters chasing or biting the party"},
+	FieldDef{Field::Arrows, "arrows", false, false, "the arrows in the air or stuck (plan free-shot)"},
 	FieldDef{Field::Walkers, "walkers", false, false, "the villagers walking the streets (plan village-walkers)"},
 	FieldDef{Field::Plants, "plants", false, false, "the forage plants on the map not yet picked (plan foraging)"},
 	FieldDef{Field::Quests, "quests", false, false, "the quests given and not done (plan village-quests)"},

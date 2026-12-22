@@ -70,6 +70,7 @@ struct View {
 	std::string map;
 	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
 	int walkers = 0; // the villagers walking its streets (plan village-walkers)
+	int arrows = 0; // the arrows in the air or stuck (plan free-shot)
 	int turn = 0; // the turn mode's phase (plan turn-mode): 0 off, 1 party attack, 2 party walk, 3 and 4 the monsters'
 	std::string npc = "none", topic = "none"; // who is talked to and the topic shown (plan village-npcs)
 	int talkPage = 0, talkPages = 0; // the talk's tile page, 1 to talkPages; 0 none (plan talk-tiles-fit)

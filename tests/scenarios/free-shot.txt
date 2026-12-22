@@ -1,0 +1,31 @@
+# Plan free-shot: with nothing to attack, Q shoots straight ahead and a click along its ray (free look: the
+# crosshair's); the arrow sticks in the house's wall; the melee-only Rūta shoots nothing.
+map pagirys
+at 273 121
+face 0
+size 960x540
+skill 1 bow normal
+wear 1 bow
+skill 4 bow normal
+wear 4 bow
+wait 1
+key 2
+key Q
+click 60 45
+wait 2
+expect arrows == 0
+key 1
+key Q
+wait 3
+expect arrows == 1
+shot flight
+wait 12
+expect arrows == 1
+shot wall
+key Tab
+key 4
+look 40
+click 50 50
+wait 5
+expect arrows == 2
+shot sky

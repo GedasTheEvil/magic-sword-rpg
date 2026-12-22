@@ -1,0 +1,6 @@
+# Plan free-shot, the second start: Darius with a bow by the granary's rats and the pen's cows.
+map pagirys
+at 184 281
+face 45
+skill 1 bow normal
+wear 1 bow

@@ -168,8 +168,8 @@ Scene ShowWorld(
 std::optional<Trip>
 UseDoor(const World& world, const Scene& scene, const Camera& cam, const std::string& mapDir, LinkScreens& screens);
 // The use key where no door to a map or building is in reach (plan map-movers): a switch or a mover, the locked one's
-// message.
-void UseMover(Indoors& indoors, const Tables& tables, const Party& party, const Camera& cam);
+// message. False: none in reach.
+bool UseMover(Indoors& indoors, const Tables& tables, const Party& party, const Camera& cam);
 // Where a door leads (plan classic-mouse-mode: its info box).
 struct DoorWay {
 	std::string to; // the place's name

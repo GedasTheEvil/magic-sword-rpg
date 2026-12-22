@@ -384,6 +384,17 @@ melees; out of reach it shoots with its ranged slot (a visible missile that can 
 does nothing without a ranged weapon. Z casts the selected (or next ready) character's quick spell ([Magic](#magic)).
 Monster ranged attacks and magic: their own later plans.
 
+**Free shot** (the user, 2026-12-18; plan [free-shot](plan/free-shot.feature.md)): with nothing to attack, a
+character with a ranged weapon still shoots. Q with no monster and no villager in view shoots straight along the view,
+its pitch too (free look: at the crosshair). A click on the view with nothing under it to attack, loot, talk to or pick, and
+nothing in reach that Space would use, shoots along the click's ray (free look: the crosshair's); what is in reach comes first.
+It costs the recovery of any shot (in turn mode the character's turn; a click then shoots only in the party's attack
+phase and never ends the walk). The arrow flies straight for 30 m, then falls. The first monster on its path takes the
+roll to hit: a hit does a shot's damage, a miss angers it as any miss does and the arrow flies on, harming nobody
+more. In a wall, a tree or the ground it sticks for 5 seconds, then it is gone (no pickup: no ammo); in water it
+sinks. **A stray arrow never harms a villager nor turns one hostile: it passes them by** (only Q at one does). An
+animal that crosses its path can be hit. Without a ranged weapon the acting character does nothing.
+
 **Monsters' temper** (`temper` column): `peaceful` never starts a fight; attacking one turns every monster of its kind
 that sees it (within its sight) hostile (common rats). `territorial` attacks once the party comes within its reach (it
 leaves a party that keeps away alone). `hostile` rushes the party once it notices it. **Nerve** (`nerve` column):
@@ -868,7 +879,7 @@ hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; mo
 set `animal`: walk, idle, die, a bird's fly). They never fight and never turn hostile: a hit sends the animal and its
 kind that sees it fleeing (a farm animal then goes home, its `monster` line's `wander R` its home area: a yard, a
 meadow, a pen). A click on one (free look's crosshair too) does not attack it: the message line says "Cow can't talk"; Q
-still attacks the closest monster, animals too, and an aimed spell still aims at one (the user, 2026-12-18, plan
+still attacks the closest monster, animals too, and an aimed spell still aims at one, and a free shot ([Combat](#combat)) hits one on its path (the user, 2026-12-18, plan
 [animal-click-no-attack](plan/animal-click-no-attack.feature.md)). Within a row's `shy` metres the hens scatter from the
 party and the birds take wing, then land where they lost it, on open ground. Like all that walks outside they can be
 killed: a little experience, no gold, no reaction of the villagers yet (plan reputation). Dogs neither bark nor follow;

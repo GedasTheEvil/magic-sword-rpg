@@ -157,6 +157,9 @@ Scenario::View Exploration::scenarioView() const {
 		fight.hostile()
 	};
 	view.walkers = p_.villagers.count();
+	view.arrows = static_cast<int>(std::ranges::count_if(fight.missiles(), [](const FightState::Missile& m) {
+		return m.spell == nullptr;
+	}));
 	view.turn = p_.game.turn.on() ? 1 + static_cast<int>(p_.game.turn.phase()) : 0;
 	if (top == nullptr && (infoMonster_ >= 0 || infoWalker_ >= 0))
 		view.screen = "monster"; // the monster info box (plan monster-info)
@@ -186,7 +189,7 @@ void Exploration::select(int wanted) {
 // plan village-walkers
 void Exploration::talkTo(int walker) { p_.links.openTalk(p_.villagers.talkTo(walker, partySpot())); }
 
-void Exploration::use() {
+bool Exploration::use() {
 	const Camera& cam = p_.game.cam;
 	if (const int corpse = p_.fight.state().corpseInReach(fightParty()); corpse >= 0)
 		p_.fight.loot(fightParty(), corpse); // plan monster-combat: a corpse's gold
@@ -197,7 +200,10 @@ void Exploration::use() {
 	else if (const int plant = p_.game.forage.inReach(cam.body.x, cam.body.z, cam.yawDeg); plant >= 0)
 		pickPlant(plant);
 	else if (Indoors* in = indoors(); in != nullptr)
-		UseMover(*in, p_.tables, p_.game.party, cam);
+		return UseMover(*in, p_.tables, p_.game.party, cam);
+	else
+		return false;
+	return true;
 }
 
 // plan foraging
@@ -314,8 +320,16 @@ void Exploration::clickView(float mx, float my) {
 			pickPlant(plant);
 		else
 			ui::message("The " + p_.game.forage.spots()[static_cast<size_t>(plant)].plant->name + " is too far");
-	} else
-		use();
+	} else if (!use())
+		shootFree(ray);
+}
+
+// plan free-shot: a click with nothing to use in reach, shoots an arrow along the ray; in turn mode only
+// in the party's attack phase (such a click never ends the walk).
+void Exploration::shootFree(const ViewRay& ray) {
+	const TurnMode& turn = p_.game.turn;
+	if (p_.game.downFor < 0.f && (!turn.on() || turn.phase() == TurnPhase::PartyAttack))
+		p_.fight.shootFree(fightParty(), p_.game.selected, ray, GameClock::now());
 }
 
 // plan animal-click-no-attack: an animal is not attacked by a click, only by Q.
@@ -328,7 +342,7 @@ void Exploration::clickMonster(int monster) {
 }
 
 // plan monster-combat; a villager nearer than any monster in view (plan village-walkers): the villagers all turn
-// monster (whatever walks outside can be killed) and it is attacked.
+// monster (whatever walks outside can be killed) and it is attacked. Nothing in view: a free shot straight ahead.
 void Exploration::attackKey() {
 	if (!turnAllowsAction())
 		return;
@@ -337,6 +351,10 @@ void Exploration::attackKey() {
 	if (const int walker = p_.villagers.inView(partySpot(), p_.game.cam.yawDeg, distance);
 		walker >= 0 && distance < p_.fight.state().targetDistance(fightParty()))
 		target = p_.fight.join(p_.tables, p_.villagers.leave(), walker);
+	else if (std::isinf(p_.fight.state().targetDistance(fightParty()))) { // plan free-shot: ahead, as the view looks
+		p_.fight.shootFree(fightParty(), p_.game.selected, RayThrough(p_.game.cam, 0.f, 0.f, 1.f), GameClock::now());
+		return;
+	}
 	p_.fight.attack(fightParty(), p_.game.selected, target, GameClock::now());
 }
 

@@ -108,8 +108,8 @@ class Exploration {
 	void select(int wanted);
 	void talkTo(int walker);
 	// The use key (plan map-links, map-movers, monster-combat): a corpse in reach, a villager, the door in reach, a
-	// forage plant (plan foraging), else a switch or a mover.
-	void use();
+	// forage plant (plan foraging), else a switch or a mover. False: none in reach.
+	bool use();
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
 	[[nodiscard]] int plantAt(const ViewRay& ray) const; // the unpicked plant under a ray; -1 none
 	[[nodiscard]] std::string lookAt(const ViewRay& ray) const;
@@ -118,9 +118,11 @@ class Exploration {
 	[[nodiscard]] std::string turnBanner() const;
 	void moveParty(const bool* keys, float seconds);
 	[[nodiscard]] const std::vector<Look>& looksHere() const;
-	// A click on the view (plan monster-combat): a monster under it attacked, a corpse looted, else the use key's.
+	// A click on the view (plan monster-combat): a monster under it attacked, a corpse looted, else the use key's;
+	// nothing in reach: a free shot (plan free-shot).
 	void clickView(float mx, float my);
 	void clickMonster(int monster); // a living one
+	void shootFree(const ViewRay& ray); // plan free-shot
 	[[nodiscard]] ViewRay rayAt(float mx, float my) const; // through a window pixel
 	// The right button pressed on the view (plan monster-info): the monster or the villager under it shows its info
 	// box until the button is let go; true when one is there.

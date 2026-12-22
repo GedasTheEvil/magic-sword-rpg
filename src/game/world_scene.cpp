@@ -495,17 +495,16 @@ UseDoor(const World& world, const Scene& scene, const Camera& cam, const std::st
 
 // The use key where no door to a map or building is in reach (plan map-movers): a switch or a mover, the locked one's
 // message.
-void UseMover(Indoors& indoors, const Tables& tables, const Party& party, const Camera& cam) {
+bool UseMover(Indoors& indoors, const Tables& tables, const Party& party, const Camera& cam) {
 	const Triggered t = indoors.movers->use(cam.body, cam.yawDeg, [&](std::string_view item) {
 		return carries(party, item);
 	});
 	const ItemRow* key = t.key.empty() ? nullptr : tables.item(t.key);
-	if (key == nullptr)
-		return;
-	if (t.result == Triggered::Result::Locked)
+	if (key != nullptr && t.result == Triggered::Result::Locked)
 		ui::message(std::format("Locked: it takes the {}", key->name));
-	else if (t.result == Triggered::Result::Moved && t.opening)
+	else if (key != nullptr && t.result == Triggered::Result::Moved && t.opening)
 		ui::message(std::format("The {} opens it", key->name));
+	return t.result != Triggered::Result::None;
 }
 
 // Where a door leads, and whether it is an exit (plan classic-mouse-mode's info box, DoorHint).

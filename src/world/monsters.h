@@ -65,6 +65,10 @@ class MonsterGround {
 	[[nodiscard]] float ceilingAt(float x, float floor, float z) const;
 	// Whether the line from a to b is clear: outdoors over the ground (sampled every metre), indoors inside the rooms.
 	[[nodiscard]] bool clear(float ax, float ay, float az, float bx, float by, float bz) const;
+	// Whether the point is in the open air: outdoors over the ground, indoors inside a room (plan free-shot).
+	[[nodiscard]] bool openAt(float x, float y, float z) const;
+	// Whether something at height y, over the ground, is under the region's water (plan free-shot).
+	[[nodiscard]] bool underWater(float y) const;
 	// (x, z) kept off a region's edge; indoors as is (the walls keep a monster in).
 	void keepIn(float& x, float& z) const;
 

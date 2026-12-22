@@ -111,7 +111,14 @@ class FightState {
 		// unused it fades after SPARK_LIFE. Its dx, dy, dz: its speed, metres a second.
 		const SpellRow* spell = nullptr;
 		float life = 0.f; // a spark's seconds left
-		bool resting = false; // a spark lying on the ground
+		bool resting = false; // a spark lying on the ground; a free arrow stuck where it stopped
+		// A free shot's (plan free-shot): an arrow at no target. It flies on its own as a spell's missile, straight for
+		// SHOT_RANGE, then it falls. The first monster on its path: the to-hit roll with `attack` there (a miss clears
+		// `hits`: it flies on and harms nobody); a wall, a tree or the ground: it sticks there `life` seconds.
+		bool free = false;
+		bool falling = false;
+		int attack = 0;
+		float speed = 0.f; // metres a second
 	};
 	// A spell's missiles fly this fast, metres a second.
 	static constexpr float SPELL_SPEED = 25.f;
@@ -119,6 +126,7 @@ class FightState {
 	static constexpr float SPARK_LIFE = 4.f; // real seconds (4 game minutes)
 	static constexpr float SPARK_REACH = 0.8f; // metres past a monster's radius a spark goes off
 	static constexpr float SPARK_FAN_DEG = 40.f; // the fan's width
+	static constexpr float STUCK_SECONDS = 5.f; // a free arrow sticks in a wall or the ground this long
 	static constexpr float TURN_HALF_DEG = 60.f; // Turn Undead: the undead within this of the look (and in sight)
 
 	explicit FightState(std::uint64_t seed = 1) : rng_(seed) {}
@@ -161,6 +169,9 @@ class FightState {
 	// The selected character (or the next ready one in party order) acts on monster `target` (-1: the closest in
 	// view): a blow in reach, else a shot, else nothing. True when someone acted.
 	bool attack(const FightParty& p, int& selected, int target, int now);
+	// The same actor's shot at no target (plan free-shot): an arrow along `ray` (the click's, or the middle of the
+	// view), when it could shoot (a ranged weapon worn); else nothing. True when it shot.
+	bool shootFree(const FightParty& p, int selected, const ViewRay& ray, int now);
 	// Member `member` casts `spell` (plan magic-normal-spells, design.md Magic): a monster spell at monster `monster`
 	// (-1: the closest in view), a character spell on member `character` (unless it takes the whole party), the
 	// rest round the party. Refused (the message line says why): not known, cannot act, recovering, too little
@@ -238,6 +249,14 @@ class FightState {
 		DamageType type = DamageType::Physical,
 		const std::vector<DamagePart>& extra = {}
 	);
+	// Member `actor` acted: its recovery starts, its portrait flashes.
+	void spend(const FightParty& p, int actor, Blow blow, int now);
+	// A free shot's arrow one step on: false once it is spent (plan free-shot).
+	bool flyFree(const FightParty& p, Missile& m, float seconds);
+	void stick(Missile& m) const;
+	// The free arrow on monster i: the to-hit roll. True when it hit.
+	bool hitFree(const FightParty& p, Missile& m, int i);
+	[[nodiscard]] int monsterAt(float x, float y, float z) const; // the living monster whose body holds the point; -1
 	// --- The party's spells (fight_spells.cpp; plan magic-normal-spells) ---
 	// A spell's missile one step on: false once it is spent.
 	bool flySpell(const FightParty& p, Missile& m, float seconds);

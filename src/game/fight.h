@@ -43,6 +43,7 @@ class Fight {
 	void flyMissiles(const FightParty& p, float seconds);
 	void strike(const FightParty& p, int i);
 	bool attack(const FightParty& p, int& selected, int target, int now);
+	bool shootFree(const FightParty& p, int selected, const ViewRay& ray, int now); // plan free-shot
 	bool cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now);
 	void loot(const FightParty& p, int i);
 	void killNearest(const FightParty& p);

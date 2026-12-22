@@ -1,6 +1,6 @@
 # Free shot: a bow with no target shoots straight, at the pointer in free look
 
-Status: draft 2026-12-18, size M, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size M, needs nothing first.
 
 ## Idea
 
@@ -33,9 +33,27 @@ happens.
 * Unit tests: the free shot's missile from a party spot and direction (no target); its stop at a wall; its hit on a
   monster crossing its path; no shot for a melee-only character.
 
+## Choices
+
+* One rule for both modes: Q with no monster and no villager in view shoots along the middle of the view; a click first
+  does what it did (a monster, a corpse, a villager, a plant under it, then what is in reach of Space), and with none of
+  these shoots along its ray. A click on an animal still says it can't talk.
+* Straight for 30 m (what the crosshair shows is what it hits), then a steep fall to the ground. It sticks 5 s.
+* The to-hit roll is made at the monster; the damage is rolled at the release, with the bow that shot. A miss angers
+  the monster and the arrow flies on harmless.
+* Villagers: the arrow passes them by.
+* The acting character only (the selected one, else the next ready): without a bow it does nothing, no other archer
+  steps in. Slings shoot as bows.
+* Turn mode: a free shot is the character's turn; a click in the walk phase does not end the walk.
+* What stops the arrow is what stops the party and the spells: the decor's boxes, not the models. A house's box ends at
+  its eaves, a tree's is its trunk: an arrow flies through a roof or a crown.
+* Scenario field `arrows` (the arrows in the air or stuck).
+
 ## Play-test
 
-* `bin/game --play tests/play/free-shot.txt` (Pagirys, a bow in hand, no monster near): Tab to free look, aim at a
-  wall, a tree, the sky, click: the arrow flies there and stops at the wall/tree.
-* Q in classic mode: the arrow flies straight ahead.
-* Aim at a monster that is not the nearest one: the arrow hits that one.
+* `bin/game --play tests/play/free-shot.txt` (a house in the woods, Darius has a bow, no monster near): Q shoots
+  straight ahead, the arrow sticks in the wall for some seconds. A click on the view shoots there.
+* Tab to free look, aim at the wall, a tree, the sky, click: the arrow flies to the crosshair; from the sky it falls.
+* Key 2 (Rūta, no bow), then Q or a click: nothing.
+* `bin/game --play tests/play/free-shot.rats.txt` (by the granary): click a rat that is not the nearest: the arrow goes
+  to that one. Shoot past the villagers: nobody minds. Click a cow or the dog: it can't talk, no arrow.

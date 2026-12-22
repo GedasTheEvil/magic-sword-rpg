@@ -13,6 +13,7 @@
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -564,4 +565,128 @@ TEST_CASE("animal-click-no-attack: a click refuses a timid monster alone, naming
 	CHECK(clickRefusal(*tables.monster("cow")) == "Cow can't talk");
 	CHECK_FALSE(clickRefusal(*tables.monster("rat")).has_value());
 	CHECK_FALSE(clickRefusal(ratRow()).has_value());
+}
+
+// --- The free shot (plan free-shot) ---
+
+namespace {
+
+// The field with its rat out of the way behind the party, and a bow (always 1d6 + skill) on the first character.
+struct Range : Field {
+	explicit Range(float ratZ = 90.f) {
+		tables.monsters[0].hp = 100;
+		region.text.monsters[0].z = ratZ;
+		party.members[0].doll[static_cast<size_t>(Slot::Ranged)].id = "bow";
+		enter("field");
+	}
+	// Level ahead (north), up by `dy`.
+	[[nodiscard]] ViewRay ahead(float dy = 0.f) const {
+		const float flat = std::sqrt(1.f - dy * dy);
+		return {body.x, body.eye(), body.z, 0.f, dy, -flat};
+	}
+	void block(float z) { // a thin fence across the way, its middle at z
+		Obstacle fence;
+		fence.box = {3.f, 0.02f, 0.f, 0.f, 5.f};
+		fence.x = 64.f;
+		fence.z = z;
+		decor.push_back(fence);
+		enter("field");
+	}
+};
+
+} // namespace
+
+TEST_CASE("free-shot: an arrow at no target flies along the ray, the shooter recovers") {
+	Range f;
+	REQUIRE(f.fight.shootFree(f.who(), 0, f.ahead(), 7));
+	CHECK(has(f.fight.takeEvents(), FightEvent::Kind::Release));
+	CHECK(f.fight.recovering(0) == doctest::Approx(1.f));
+	CHECK(f.fight.acted() == 0);
+	CHECK(f.fight.actedAt() == 7);
+	REQUIRE(f.fight.missiles().size() == 1);
+	CHECK(f.fight.missiles()[0].target == -1);
+	run(f, 0.5f);
+	REQUIRE(f.fight.missiles().size() == 1);
+	CHECK(f.fight.missiles()[0].x == doctest::Approx(64.f));
+	CHECK(f.fight.missiles()[0].z == doctest::Approx(44.f).epsilon(0.03)); // 40 m a second
+	CHECK_FALSE(f.fight.shootFree(f.who(), 0, f.ahead(), 8)); // recovering, the others have no bow
+}
+
+TEST_CASE("free-shot: no shot for a melee-only character") {
+	Range f;
+	CHECK_FALSE(f.fight.shootFree(f.who(), 1, f.ahead(), 0));
+	CHECK(f.fight.missiles().empty());
+	CHECK(f.fight.recovering(1) == 0.f);
+	CHECK(f.fight.takeEvents().empty());
+}
+
+TEST_CASE("free-shot: the arrow sticks in a thin fence, then vanishes") {
+	Range f;
+	f.block(54.f);
+	REQUIRE(f.fight.shootFree(f.who(), 0, f.ahead(), 0));
+	run(f, 1.f);
+	REQUIRE(f.fight.missiles().size() == 1);
+	CHECK(f.fight.missiles()[0].resting);
+	CHECK(f.fight.missiles()[0].z > 54.f);
+	CHECK(f.fight.missiles()[0].z < 55.f);
+	run(f, FightState::STUCK_SECONDS);
+	CHECK(f.fight.missiles().empty());
+}
+
+TEST_CASE("free-shot: past its range the arrow falls and sticks in the ground; in the water it sinks") {
+	Range f;
+	f.body.z = 100.f; // 100 m of grass ahead
+	f.region.text.monsters[0].z = 120.f;
+	f.enter("field");
+	REQUIRE(f.fight.shootFree(f.who(), 0, f.ahead(0.5f), 0)); // at the sky
+	run(f, 3.f);
+	REQUIRE(f.fight.missiles().size() == 1);
+	CHECK(f.fight.missiles()[0].resting);
+	CHECK(f.fight.missiles()[0].dy < 0.f);
+	CHECK(f.fight.missiles()[0].y < 1.f);
+	CHECK(f.fight.missiles()[0].z < 100.f - CombatTuning::SHOT_RANGE * 0.8f);
+	Range wet;
+	wet.region.text.water = 0.5f;
+	REQUIRE(wet.fight.shootFree(wet.who(), 0, wet.ahead(-0.3f), 0));
+	run(wet, 1.f);
+	CHECK(wet.fight.missiles().empty());
+}
+
+TEST_CASE("free-shot: the arrow hits the first monster on its path, one that comes between too") {
+	int hits = 0, misses = 0;
+	for (int i = 0; i < 40; i++) {
+		Range r(54.f);
+		r.tables.monsters[0].armour = 10;
+		r.fight = FightState(static_cast<std::uint64_t>(i) + 1);
+		r.here.clear();
+		r.enter("field");
+		REQUIRE(r.fight.shootFree(r.who(), 0, r.ahead(-0.12f), 0));
+		run(r, 0.4f);
+		const std::vector<FightEvent> events = r.fight.takeEvents();
+		const Monster& rat = r.fight.monsters()[0];
+		CHECK(rat.hostile); // a miss angers it too
+		if (says(events, "Darius shoots Rat for")) {
+			hits++;
+			CHECK(rat.health < 100);
+			CHECK(has(events, FightEvent::Kind::ArrowHit));
+			CHECK(r.fight.missiles().empty());
+		} else {
+			misses++;
+			CHECK(says(events, "Darius misses Rat"));
+			CHECK(rat.health == 100);
+			CHECK(r.fight.missiles().size() == 1); // it flew on
+		}
+	}
+	CHECK(hits > 0);
+	CHECK(misses > 0);
+}
+
+TEST_CASE("free-shot: an animal on the arrow's path flees, it does not turn hostile") {
+	Range f(54.f);
+	f.tables.monsters[0].temper = Temper::Timid;
+	f.enter("field");
+	REQUIRE(f.fight.shootFree(f.who(), 0, f.ahead(-0.12f), 0));
+	run(f, 0.4f);
+	CHECK(f.fight.monsters()[0].state == MonsterState::Flee);
+	CHECK_FALSE(f.fight.monsters()[0].hostile);
 }

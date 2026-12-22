@@ -86,6 +86,16 @@ bool MonsterGround::clear(float ax, float ay, float az, float bx, float by, floa
 	return true;
 }
 
+bool MonsterGround::openAt(float x, float y, float z) const {
+	if (region_ != nullptr)
+		return y >= region_->heightAt(x, z);
+	return indoor_ != nullptr && indoor_->sectorHolding(x, y, z) >= 0;
+}
+
+bool MonsterGround::underWater(float y) const {
+	return region_ != nullptr && region_->text.water && y < *region_->text.water;
+}
+
 void MonsterGround::keepIn(float& x, float& z) const {
 	if (region_ == nullptr)
 		return;
