@@ -261,9 +261,9 @@ void PartyCreateView::skills(const PartyCreateFrame& frame, const PartyCreationL
 	const int picked = static_cast<int>(c.picks.size());
 	ui::beginText();
 	ui::textMiddle(body_, layout.skillsTitle.x, layout.skillsTitle.cy(), "Skills", ui::palette().ink);
-	const Rect& f = layout.fixed;
+	const Rect& f = layout.fixed; // the names alone: no pick tile says enough (plan creation-fixed-skills-label)
 	for (size_t i = 0; i < row.fixedSkills.size() && i < 2; i++) {
-		const std::string line = tables.skill(row.fixedSkills[i]).name + " (the class's)";
+		const std::string line = tables.skill(row.fixedSkills[i]).name;
 		ui::textMiddle(body_, f.x + 1.f, f.y + f.h * (i == 0 ? 0.75f : 0.25f), line.c_str(), ui::palette().inkDim);
 	}
 	const std::string pick = std::format("Pick {}: {} picked", STARTING_SKILLS, picked);

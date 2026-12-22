@@ -1,0 +1,2 @@
+# Play-test start (plan creation-fixed-skills-label): the party creation screen.
+party create
