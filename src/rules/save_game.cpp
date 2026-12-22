@@ -66,7 +66,8 @@ void putItem(Out& out, std::string_view tag, const std::string& where, const Ite
 		item.broken,
 		coatType(item),
 		item.coat.damage,
-		item.coat.until
+		item.coat.until,
+		item.coat.drain
 	);
 }
 
@@ -122,7 +123,8 @@ void putMember(Out& out, int index, const Character& c) {
 			placed.item.broken,
 			coatType(placed.item),
 			placed.item.coat.damage,
-			placed.item.coat.until
+			placed.item.coat.until,
+			placed.item.coat.drain
 		);
 	for (const std::string& award : c.awards)
 		out.put("award", award);
@@ -158,6 +160,8 @@ void putMap(Out& out, const std::string& name, const MapState& s) {
 	out.put("provoked", s.provoked);
 	for (const auto& [key, d] : s.kills)
 		out.put("kill", key, d.x, d.y, d.z, d.yawDeg, d.looted);
+	for (const auto& [key, w] : s.wasting)
+		out.put("wasting", key, w.amount, w.seconds);
 	for (const std::string& key : s.picked)
 		out.put("picked", key);
 	if (s.explored) {
@@ -330,7 +334,8 @@ class Reader {
 	// An item from fields i to i + 3 (id, enchantment, amount, identified), i + 4 (a potion's power, plan
 	// alchemy-base: missing in an older save, the row's fixed power) and i + 5 (broken, plan repair-skill: missing in
 	// an older save, whole), i + 6 to i + 8 (a weapon's coat: type, damage, until, plan weapon-oils: missing in an
-	// older save, none); none, a warning, when the tables lack it.
+	// older save, none) and i + 9 (whether it drains, plan alchemy-elements: missing, no); none, a warning, when the
+	// tables lack it.
 	bool item(size_t i, std::optional<Item>& out) {
 		Item it;
 		int identified = 1;
@@ -353,8 +358,10 @@ class Reader {
 		it.broken = broken != 0;
 		if (has(i + 8) && !at(i + 6).empty()) {
 			Coat coat;
-			if (!num(i + 7, coat.damage) || !num(i + 8, coat.until))
+			int drain = 0;
+			if (!num(i + 7, coat.damage) || !num(i + 8, coat.until) || (has(i + 9) && !num(i + 9, drain)))
 				return bad();
+			coat.drain = drain != 0;
 			if (const int type = name(i + 6, DAMAGE_TYPE_NAMES, "coat"); type >= 0) {
 				coat.type = static_cast<DamageType>(type);
 				it.coat = coat;
@@ -380,7 +387,7 @@ class Reader {
 		const int condition = name(7, CONDITION_NAMES, "condition");
 		if (effect < 0 || school < 0 || rank < 0 || condition < 0)
 			return true;
-		if (t_.tables.spell(b.spell) == nullptr) {
+		if (buffName(t_.tables, b).empty()) { // a spell's or a potion's (plan alchemy-elements)
 			warn(std::format("unknown spell '{}' dropped", b.spell));
 			return true;
 		}
@@ -609,6 +616,13 @@ class Reader {
 				return bad();
 			d.looted = looted != 0;
 			s.kills[std::string(at(1))] = d;
+			return true;
+		}
+		if (tag == "wasting") { // plan alchemy-elements; an older save has none
+			Wasting w;
+			if (!has(1) || !num(2, w.amount) || !num(3, w.seconds))
+				return bad();
+			s.wasting[std::string(at(1))] = w;
 			return true;
 		}
 		if (tag == "picked")

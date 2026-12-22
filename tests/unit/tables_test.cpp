@@ -206,6 +206,33 @@ TEST_CASE("items: a potion's per_power, power and says; mana needs an amount") {
 	CHECK(anyHas(itemErrors(head + "m\tM\tmana\t\t\t\t\n", ItemKind::Potion), "a mana needs an amount"));
 }
 
+// Plan alchemy-elements: a resistance potion, a draining oil, a reagent's power.
+TEST_CASE("items: a resist potion's element, an oil's coat_drain; a reagent's power is 1 unless it says") {
+	MapErrors errors("potions.tsv");
+	const std::string head = "id\tname\teffect\tamount\tresist\tcoat\tcoat_damage\tcoat_drain\n";
+	const std::vector<ItemRow> rows = parseItems(
+		head + "r\tR\tresist\t5\tair\t\t\t\nw\tW\t\t\t\tpoison\t1\tyes\n",
+		ItemKind::Potion,
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].potion == PotionEffect::Resist);
+	CHECK(rows[0].resist == DamageType::Air);
+	CHECK_FALSE(rows[0].coatDrain);
+	CHECK(rows[1].coatDrain);
+	CHECK(anyHas(itemErrors(head + "r\tR\tresist\t\tair\t\t\t\n", ItemKind::Potion), "a resist needs an amount"));
+	CHECK(anyHas(itemErrors(head + "r\tR\tresist\t5\t\t\t\t\n", ItemKind::Potion), "a resist potion alone"));
+	CHECK(anyHas(itemErrors(head + "r\tR\theal\t5\tair\t\t\t\n", ItemKind::Potion), "a resist potion alone"));
+	CHECK(anyHas(itemErrors(head + "r\tR\tresist\t5\tpoison\t\t\t\n", ItemKind::Potion), "'poison' has no resistance"));
+	MapErrors more("reagents.tsv");
+	const std::vector<ItemRow> herbs = parseItems("id\tname\tpower\na\tA\t\nb\tB\t4\n", ItemKind::Reagent, more);
+	CHECK(more.empty());
+	REQUIRE(herbs.size() == 2);
+	CHECK(herbs[0].power == 1);
+	CHECK(herbs[1].power == 4);
+}
+
 TEST_CASE("items: one id space over the kinds") {
 	Tables tables;
 	MapErrors first("melee.tsv"), second("misc.tsv");

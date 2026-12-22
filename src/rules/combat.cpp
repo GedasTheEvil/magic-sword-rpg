@@ -100,7 +100,7 @@ std::vector<DamagePart> rollEnchantmentDamage(const Tables& tables, const Charac
 			if (const std::optional<DamageType> type = enchantmentDamage(e->effect))
 				parts.push_back({*type, std::max(0, rollDice(e->amount, rng))});
 		if (weapon.coat.on()) // plan weapon-oils
-			parts.push_back({weapon.coat.type, weapon.coat.damage});
+			parts.push_back({weapon.coat.type, weapon.coat.damage, weapon.coat.drain});
 	};
 	if (blow == Blow::Shot)
 		add(Slot::Ranged, ItemKind::Ranged);

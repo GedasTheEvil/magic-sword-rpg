@@ -52,6 +52,7 @@ rollBlowDamage(const Tables& tables, const PartyTables& partyTables, const Chara
 struct DamagePart {
 	DamageType type = DamageType::Physical;
 	int amount = 0;
+	bool drain = false; // a wasting oil's (plan alchemy-elements): no damage now, `amount` a tick after the hit
 };
 // The blow's weapons' damage enchantments (design.md Items, "Long sword of Fire"), each one's dice rolled, of its type
 // (damage_fire fire, damage_water water ...): a blow the main and off hand weapons', a shot the bow's. An unidentified

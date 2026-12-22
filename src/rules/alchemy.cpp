@@ -27,6 +27,14 @@ Dice explosionDice(std::optional<Rank> tier) {
 	return tier ? EXPLOSION_DICE[static_cast<size_t>(*tier)] : EXPLOSION_NONE;
 }
 
+int brewPower(const Tables& tables, const Character& brewer, const Item& held, const Item& target) {
+	const int alchemy = skillPower(brewer.skill(Skill::Alchemy));
+	for (const Item* input : {&held, &target})
+		if (const ItemRow* row = tables.item(input->id); row != nullptr && row->kind == ItemKind::Reagent)
+			return alchemy + row->power;
+	return std::max(alchemy, (held.power + target.power) / 2);
+}
+
 Brew brew(const Tables& tables, Character& brewer, const Item& held, const Item& target, Rng& rng) {
 	if (!conscious(brewer))
 		return {.text = std::format("{} cannot brew now", brewer.name)};
@@ -35,7 +43,7 @@ Brew brew(const Tables& tables, Character& brewer, const Item& held, const Item&
 	const bool ranked = mix != nullptr && (!mix->rank || (alchemy.level > 0 && alchemy.rank >= *mix->rank));
 	const ItemRow* result = mix != nullptr ? tables.item(mix->result) : nullptr;
 	if (ranked && result != nullptr) {
-		Item made{.id = result->id, .power = skillPower(alchemy)};
+		Item made{.id = result->id, .power = brewPower(tables, brewer, held, target)};
 		return {BrewOutcome::Brewed, made, 0, std::format("{} brews the {}", brewer.name, result->name)};
 	}
 	const std::optional<Rank> a = mixTier(tables, held.id), b = mixTier(tables, target.id);

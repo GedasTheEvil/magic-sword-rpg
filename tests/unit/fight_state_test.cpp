@@ -15,6 +15,8 @@
 #include "../../src/world/tables.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <format>
 #include <string>
 #include <vector>
 
@@ -261,6 +263,160 @@ TEST_CASE("weapon-oils: a coated sword's hit says its poison part, cut by the po
 	for (int i = 0; i < PARTY_SIZE; i++)
 		f.fight.attack(f.who(), selected, 0, 0);
 	CHECK(says(f.fight.takeEvents(), " physical, 2 poison (50 % resisted)"));
+}
+
+// --- The wasting oil (plan alchemy-elements) ---
+
+namespace {
+// Everyone holds a sword with a wasting oil of `amount` a tick on it; the rat (or two) has `hp` health.
+void wastingSwords(Field& f, int amount, int hp) {
+	f.tables.monsters[0].hp = hp;
+	for (Character& c : f.party.members) {
+		c.doll[static_cast<size_t>(Slot::MainHand)] = Item{"sword"};
+		c.doll[static_cast<size_t>(Slot::MainHand)].coat = {DamageType::Poison, amount, 1e9, true};
+	}
+}
+// Blows until one lands; the messages.
+std::vector<FightEvent> hitOnce(Field& f) {
+	int selected = 0;
+	for (int i = 0; i < 100; i++) {
+		f.fight.readyAll();
+		f.fight.attack(f.who(), selected, 0, 0);
+		std::vector<FightEvent> events = f.fight.takeEvents();
+		if (has(events, FightEvent::Kind::Hit))
+			return events;
+	}
+	FAIL("no blow landed");
+	return {};
+}
+void pass(Field& f, float seconds) { // in steps a frame long: an update counts at most a tenth of a second
+	for (int i = 0; i < static_cast<int>(std::lround(seconds * 20.f)); i++)
+		f.fight.update(OutdoorGround(f.region), f.who(), 0.05f);
+}
+} // namespace
+
+TEST_CASE("alchemy-elements: a wasting hit adds no damage; the monster loses health every 3 seconds for 30") {
+	Field f;
+	wastingSwords(f, 2, 1000);
+	f.enter("field");
+	const Monster& m = f.fight.monsters()[0];
+	const std::vector<FightEvent> events = hitOnce(f);
+	const int after = m.health;
+	CHECK(says(events, std::format("hits Rat for {}; it wastes away", 1000 - after))); // the blow's own, one part
+	CHECK(hasCondition(m, MonsterCondition::Wasting));
+	pass(f, 2.9f);
+	CHECK(m.health == after);
+	pass(f, 0.2f);
+	CHECK(m.health == after - 2);
+	pass(f, 26.8f); // 29.9 s: nine of the ten
+	CHECK(m.health == after - 18);
+	pass(f, 0.2f);
+	CHECK(m.health == after - 20);
+	CHECK_FALSE(hasCondition(m, MonsterCondition::Wasting));
+	pass(f, 10.f);
+	CHECK(m.health == after - 20);
+}
+
+TEST_CASE("alchemy-elements: a new hit renews the drain: no stacking, the stronger stays, the ticks keep their time") {
+	Monster m;
+	CHECK(m.startWasting(3));
+	const auto left = [&] { return m.timers[static_cast<size_t>(MonsterCondition::Wasting)]; };
+	CHECK(left() == doctest::Approx(30.f));
+	m.setCondition(MonsterCondition::Wasting, 16.f); // 14 s on: the next tick in 1 s
+	CHECK_FALSE(m.startWasting(1));
+	CHECK(m.waste == 3);
+	CHECK(left() == doctest::Approx(28.f)); // still in 1 s, then nine more
+	CHECK_FALSE(m.startWasting(5));
+	CHECK(m.waste == 5);
+	m.setCondition(MonsterCondition::Wasting, 0.f);
+	CHECK(m.startWasting(1)); // over: a new one, at its own strength
+	CHECK(m.waste == 1);
+
+	Field f; // hit again and again, faster than the ticks: it loses health all the same
+	wastingSwords(f, 2, 100000);
+	f.enter("field");
+	hitOnce(f);
+	const Monster& rat = f.fight.monsters()[0];
+	int struck = 0;
+	const int start = rat.health;
+	for (int i = 0; i < 6; i++) {
+		pass(f, 1.f);
+		const int before = rat.health;
+		const std::vector<FightEvent> events = hitOnce(f);
+		CHECK_FALSE(says(events, "wastes away")); // renewed: said once
+		struck += before - rat.health;
+	}
+	pass(f, 0.5f);
+	CHECK(start - rat.health - struck == 4); // the ticks at 3 and 6 s
+}
+
+TEST_CASE("alchemy-elements: a drain's kill is a kill: experience, the message, the corpse and its gold") {
+	Field f;
+	wastingSwords(f, 50, 60);
+	for (Character& c : f.party.members)
+		c.attributes[static_cast<size_t>(Attribute::Might)] = 10;
+	f.enter("field");
+	hitOnce(f);
+	REQUIRE(f.fight.monsters()[0].alive());
+	std::int64_t before = 0;
+	for (const Character& c : f.party.members)
+		before += c.experience;
+	pass(f, 6.1f);
+	CHECK_FALSE(f.fight.monsters()[0].alive());
+	const std::vector<FightEvent> events = f.fight.takeEvents();
+	CHECK(has(events, FightEvent::Kind::Die));
+	CHECK(says(events, "Rat dies: 10 experience each"));
+	std::int64_t after = 0;
+	for (const Character& c : f.party.members)
+		after += c.experience;
+	CHECK(after - before == 40);
+	CHECK(f.fight.corpses() == 1);
+	CHECK(f.fight.cleared({}));
+	pass(f, 2.f);
+	CHECK(f.fight.isCorpse(0));
+	const int gold = f.party.gold;
+	f.body.x = f.fight.monsters()[0].x;
+	f.body.z = f.fight.monsters()[0].z;
+	f.fight.loot(f.who(), 0);
+	CHECK(f.party.gold == gold + 7);
+	pass(f, 5.f); // no tick on the dead
+	CHECK_FALSE(says(f.fight.takeEvents(), "dies"));
+}
+
+TEST_CASE("alchemy-elements: the poison resistance cuts the drain, down to 1; the immune do not waste") {
+	const auto wasteOf = [](int percent) {
+		Field f;
+		f.tables.monsters[0].resist[static_cast<size_t>(DamageType::Poison)] = percent;
+		wastingSwords(f, 4, 1000);
+		f.enter("field");
+		const std::vector<FightEvent> events = hitOnce(f);
+		CHECK(says(events, percent >= IMMUNE ? "; it is immune to the wasting" : "; it wastes away"));
+		const Monster& m = f.fight.monsters()[0];
+		return hasCondition(m, MonsterCondition::Wasting) ? m.waste : 0;
+	};
+	CHECK(wasteOf(0) == 4);
+	CHECK(wasteOf(50) == 2);
+	CHECK(wasteOf(90) == 1);
+	CHECK(wasteOf(-50) == 6);
+	CHECK(wasteOf(100) == 0);
+}
+
+TEST_CASE("alchemy-elements: the drain stays on its monster over a trip; a respawn ends it") {
+	Field f;
+	wastingSwords(f, 2, 1000);
+	f.enter("field");
+	hitOnce(f);
+	pass(f, 10.f);
+	f.enter("elsewhere");
+	CHECK_FALSE(hasCondition(f.fight.monsters()[0], MonsterCondition::Wasting));
+	f.enter("field");
+	const Monster& m = f.fight.monsters()[0];
+	CHECK(m.waste == 2);
+	CHECK(m.timers[static_cast<size_t>(MonsterCondition::Wasting)] == doctest::Approx(20.f).epsilon(0.01));
+	f.fight.respawn(f.tables, f.decor);
+	CHECK_FALSE(hasCondition(f.fight.monsters()[0], MonsterCondition::Wasting));
+	f.enter("elsewhere");
+	CHECK(f.maps["field"].wasting.empty());
 }
 
 // --- The damage path to a character (plan fight-damage-paths) ---

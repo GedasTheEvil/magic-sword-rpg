@@ -137,9 +137,19 @@ constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
 // One of text and teaches (plan magic-normal-spells); script, tongue, signs: plan letters-runes.
 constexpr TsvColumn BOOK[] = {{"text"}, {"teaches"}, {"script"}, {"tongue"}, {"signs"}};
 constexpr TsvColumn RUNE[] = {{"teaches", true}, {"signs"}}; // a rune stone (plan magic-normal-spells)
-constexpr TsvColumn POTION[] =
-	{{"effect"}, {"amount"}, {"per_power"}, {"power"}, {"says"}, {"coat"}, {"coat_damage"}, {"coat_per_power"}};
-constexpr TsvColumn REAGENT[] = {{"plant"}}; // plan foraging
+constexpr TsvColumn POTION[] = {
+	{"effect"},
+	{"amount"},
+	{"per_power"},
+	{"power"},
+	{"says"},
+	{"resist"},
+	{"coat"},
+	{"coat_damage"},
+	{"coat_per_power"},
+	{"coat_drain"}
+};
+constexpr TsvColumn REAGENT[] = {{"plant"}, {"power"}}; // plans foraging, alchemy-elements
 constexpr TsvColumn QUEST[] = {{"text"}}; // a readable one: the duke's letter (plan invitation-letter)
 
 std::vector<TsvColumn> itemColumns(ItemKind kind) {
@@ -718,8 +728,10 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 		}
 		if (kind == ItemKind::Quest)
 			item.text = r.id("text");
-		if (kind == ItemKind::Reagent)
+		if (kind == ItemKind::Reagent) {
 			item.plant = r.id("plant");
+			item.power = r.integer("power", 0, 1000, 1);
+		}
 		if (kind == ItemKind::Potion) {
 			item.potion = static_cast<PotionEffect>(r.choice("effect", POTION_EFFECT_NAMES, 0));
 			item.potionAmount = r.integer("amount", 0, 10000, 0);
@@ -731,9 +743,21 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 			item.coatPerPower = r.integer("coat_per_power", 0, 100, 0);
 			if (coat >= 0)
 				item.coat = static_cast<DamageType>(coat);
+			item.coatDrain = r.flag("coat_drain");
+			const int resist = r.choice("resist", DAMAGE_TYPE_NAMES, -1); // plan alchemy-elements
+			if (resist >= 0)
+				item.resist = static_cast<DamageType>(resist);
+			if ((resist >= 0) != (item.potion == PotionEffect::Resist))
+				r.error("resist", "a resist potion alone has a damage type it is against");
+			constexpr std::array ELEMENTS =
+				{DamageType::Fire, DamageType::Air, DamageType::Water, DamageType::Earth, DamageType::Body};
+			if (resist >= 0 && !std::ranges::contains(ELEMENTS, item.resist)) // poison: a later plan's
+				r.error("resist", "'" + std::string(r.cell("resist")) + "' has no resistance a potion raises");
 			if ((coat >= 0) != (item.coatDamage > 0))
 				r.error("coat", "an oil has both a coat (a damage type) and a coat_damage above 0");
-			if ((item.potion == PotionEffect::Heal || item.potion == PotionEffect::Mana) && item.potionAmount == 0)
+			const bool sized = item.potion == PotionEffect::Heal || item.potion == PotionEffect::Mana ||
+							   item.potion == PotionEffect::Might || item.potion == PotionEffect::Resist;
+			if (sized && item.potionAmount == 0)
 				r.error(
 					"amount",
 					std::string("a ") + POTION_EFFECT_NAMES[std::to_underlying(item.potion)] +

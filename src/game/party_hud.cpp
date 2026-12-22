@@ -78,8 +78,8 @@ std::string portraitText(const PartyTables& tables, const Tables* data, const Ch
 	text += "\n" + (conditions.empty() ? tables.condition(Condition::Good).name : conditions);
 	std::string buffs;
 	for (const Buff& b : c.buffs)
-		if (const SpellRow* spell = data != nullptr ? data->spell(b.spell) : nullptr)
-			buffs += (buffs.empty() ? "" : ", ") + spell->name;
+		if (const std::string name = data != nullptr ? buffName(*data, b) : std::string{}; !name.empty())
+			buffs += (buffs.empty() ? "" : ", ") + name;
 	if (!buffs.empty())
 		text += "\n" + buffs;
 	return text;
@@ -536,10 +536,18 @@ void PartyHud::memberBuffs(const PartyHudFrame& frame, const ui::PortraitSlot& s
 	float x = f.x + 0.3f;
 	for (const Buff& b : c.buffs) {
 		const SpellRow* spell = frame.data->spell(b.spell);
-		if (spell == nullptr || x + side > f.x + f.w)
+		const ItemRow* potion = frame.data->item(b.spell); // plan alchemy-elements
+		if ((spell == nullptr && potion == nullptr) || x + side > f.x + f.w)
 			continue;
-		if (const int id = spellIcons_.texture(spell->icon); id != 0)
-			ui::texturedRect({x, f.y + f.h - side - 0.3f, side, side}, id, {1.f, 1.f, 1.f});
+		const Rect r = {x, f.y + f.h - side - 0.3f, side, side};
+		if (spell != nullptr) {
+			if (const int id = spellIcons_.texture(spell->icon); id != 0)
+				ui::texturedRect(r, id, {1.f, 1.f, 1.f});
+		} else if (const int id = potionIcons_.texture(potion->picture); id != 0) {
+			ui::fillRect(r, ui::LINEN, ui::LINEN_SHADE, 1.f);
+			// The bottle's coloured belly alone: a square of the 1 x 2 cell picture (v from its bottom).
+			ui::texturedRect(r, id, {1.f, 1.f, 1.f}, 0.f, 0.11f, 1.f, 0.61f);
+		}
 		x += side;
 	}
 }

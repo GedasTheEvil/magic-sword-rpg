@@ -1,6 +1,6 @@
 # Alchemy: the element essences, their white and dark mixes, timed resistances
 
-Status: draft 2026-12-20, size M, prio high, needs [alchemy-base](solved/alchemy-base.feature.md) and [weapon-oils](solved/weapon-oils.feature.md) first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs [alchemy-base](solved/alchemy-base.feature.md) and [weapon-oils](solved/weapon-oils.feature.md) first.
 
 ## Idea
 
@@ -53,9 +53,17 @@ and [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md).
 * **The path**: no gate here (the agent's proposal, the user did not object); it is plan alchemy-grandmaster's.
 * design.md Alchemy: the rows, the power rules; unit tests per row, for both power rules, for the drain (ticks, renewal, end, a kill) and saves.
 
+Built as: design.md, Alchemy, The elements (rows, numbers). `Buff` carries a potion's id in the place of the spell's; the
+drain is a `MonsterCondition` (Wasting), its damage type poison, `potions.tsv`'s `coat_drain`. Saved: a potion's `buff`
+line, the coat's drain field, a map's `wasting` lines (a living monster's wounds are not saved, only its drain).
+
 ## Play-test
 
-* `bin/game --play tests/play/alchemy-elements.txt` (an expert alchemist with the inks, white and dark): rose + yellow
-  makes an orange Essence of fire; with white, drunk: fire resistance on the Stats page, gone after its time.
-* The Essence of fire with dark: an oil, fire damage on each hit.
-* Rose + dark on a sword: the hit is no stronger, the monster keeps losing health after it.
+* `bin/game --play tests/play/alchemy-elements.txt`: Rūta's screen (expert). Rose on yellow: an orange Essence of fire;
+  it on white: a Potion of fire resistance, "Power: 10", "+10 for 5 h". Drink it and the Potion of might: two bottles
+  on her portrait, Fire and Might green on the Stats page, gone after 5 real minutes (or a rest).
+* Sky-blue on yellow: green; rose on sky-blue: violet. Lingonberries on the empty bottle: "Power: 11" (her 10 + 1).
+* The other Essence of fire on dark: a Fire oil; rose on dark: a Wasting oil. Drag both onto Darius's portrait, press 1.
+* The Wasting oil on his sword, Escape, 3 and Z (Bruno's See Life), 1 and Q: "Darius hits Mummy for 11; it wastes away",
+  no stronger a hit; it flashes red and loses 2 health every 3 seconds (right-click it: "Wasting"), and can die of it.
+* The Fire oil on the sword: each hit names its fire part.

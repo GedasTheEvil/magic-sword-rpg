@@ -414,6 +414,24 @@ float speedFactor(const Monster&) { return 1.f; }
 
 bool flees(const Monster& m) { return hasCondition(m, MonsterCondition::Turned); }
 
+bool Monster::startWasting(int amount) {
+	const float left = timers[static_cast<size_t>(MonsterCondition::Wasting)];
+	const bool fresh = left <= 0.f;
+	waste = fresh ? amount : std::max(waste, amount);
+	// The ticks fall on the multiples of WASTE_TICK left: renewed, it keeps its place between two of them.
+	const float toTick = fresh ? WASTE_TICK : left - WASTE_TICK * (std::ceil(left / WASTE_TICK) - 1.f);
+	setCondition(MonsterCondition::Wasting, WASTE_SECONDS - WASTE_TICK + toTick);
+	return fresh;
+}
+
+namespace {
+// The ticks of a drain with `left` seconds to go that fall within the next `seconds`.
+int wasteTicks(float left, float seconds) {
+	const auto due = [](float s) { return static_cast<int>(std::ceil(std::max(s, 0.f) / WASTE_TICK)); };
+	return due(left) - due(left - seconds);
+}
+} // namespace
+
 bool Monsters::hit(const MonsterGround& world, int i, int damage) {
 	Monster& m = all[static_cast<size_t>(i)];
 	if (!m.alive())
@@ -617,6 +635,15 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 		Monster& m = all[at];
 		const int i = static_cast<int>(at);
 		m.hurt = std::max(0.f, m.hurt - seconds);
+		const int ticks = m.alive() ? wasteTicks(m.timers[static_cast<size_t>(MonsterCondition::Wasting)], seconds) : 0;
+		if (ticks > 0) { // it loses health, but nobody struck it: no one turns on the party for it
+			m.health -= m.waste * ticks;
+			m.hurt = HURT_SECONDS;
+			if (m.health <= 0) {
+				kill(i);
+				events.push_back({MonsterEvent::Kind::Wasted, i});
+			}
+		}
 		for (float& t : m.timers)
 			t = std::max(0.f, t - seconds);
 		const float ground0 = world.floorAt(m.x, m.y, m.z);

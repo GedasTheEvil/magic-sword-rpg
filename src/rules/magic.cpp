@@ -339,6 +339,7 @@ PartyCast castOnParty(
 	case SpellEffect::StoneSkin:
 	case SpellEffect::Bless:
 	case SpellEffect::MaxMana:
+	case SpellEffect::Might:
 		return castCharacterBuff(s);
 	case SpellEffect::Heal:
 		return castHeal(s);
@@ -405,6 +406,9 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 			break;
 		case SpellEffect::Bless:
 			parts.push_back("attack +" + what);
+			break;
+		case SpellEffect::Might:
+			parts.push_back("might +" + what);
 			break;
 		default:
 			parts.push_back(what);

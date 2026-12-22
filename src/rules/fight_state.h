@@ -143,8 +143,8 @@ class FightState {
 		const ShapeOf& shapeOf,
 		std::vector<std::string>& errors
 	);
-	// The map's kills and whether its villagers were provoked, written into its state (plan game-state-complete): on
-	// leaving it, before a save.
+	// The map's kills, the drains and whether its villagers were provoked, written into its state (plan
+	// game-state-complete): on leaving it, before a save.
 	void store(MapState& state) const;
 	// The walkers join the fight where they stand, all hostile (plan village-walkers, design.md Combat: whatever walks
 	// outside can be killed): each a monster of the monsters.tsv `villager` row with its own name, model, texture and
@@ -238,7 +238,8 @@ class FightState {
 	[[nodiscard]] int
 	attacker(const FightParty& p, int selected, const std::function<bool(const Character&)>& can) const;
 	void setUp(size_t i); // monster i shown with its model, its radius and recovery set; no model: gone
-	void restore(size_t i); // monster i as the map's kills say: its corpse where it fell, or gone (looted)
+	// Monster i as the map's state says: its corpse where it fell, or gone (looted); alive, the drain on it.
+	void restore(size_t i);
 	void died(const FightParty& p, int i);
 	// A landed hit's break roll (plan repair-skill): "; Darius's Spear breaks!" for the message line, empty for none.
 	std::string breaks(const FightParty& p, Character& c, const MonsterRow& row);
@@ -248,7 +249,8 @@ class FightState {
 	// A landed blow, shot or spell of the party's (blows and shots physical, a spell its school's): the damage less the
 	// monster's resistance, the message line ("Ana hits Rat for 4", "... for 2 (50 % resisted)", "Ooze is immune to
 	// physical damage"), its death. `extra`: the weapons' damage enchantments (plan enchant-weapon-damage), each part
-	// cut by its own type's resistance, the line naming the parts ("Ana hits Rat for 7: 4 physical, 3 fire").
+	// cut by its own type's resistance, the line naming the parts ("Ana hits Rat for 7: 4 physical, 3 fire"). A drain
+	// among them (plan alchemy-elements) adds nothing to the hit: startDrain.
 	void strike(
 		const FightParty& p,
 		int target,
@@ -258,6 +260,10 @@ class FightState {
 		DamageType type = DamageType::Physical,
 		const std::vector<DamagePart>& extra = {}
 	);
+	// The wasting oils' drains of a landed hit, on a monster that outlives it: cut by the resistance to its type, but
+	// at least 1 a tick; none on an immune one. The message line's end: "; it wastes away" (a new drain), "; it is
+	// immune to the wasting", empty (a renewed one).
+	std::string startDrain(Monster& m, const std::vector<DamagePart>& extra);
 	// Member `actor` acted: its recovery starts, its portrait flashes.
 	void spend(const FightParty& p, int actor, Blow blow, int now);
 	// A free shot's arrow one step on: false once it is spent (plan free-shot).
@@ -283,6 +289,7 @@ class FightState {
 	Rng rng_;
 	MonsterGround world_;
 	std::map<std::string, DeadMonster> kills_; // the map's, as it was entered (MapState::kills)
+	std::map<std::string, Wasting> wasting_; // the map's drains, as it was entered (MapState::wasting)
 	bool provoked_ = false; // MapState::provoked
 	Monsters monsters_;
 	std::vector<Shown> shown_;

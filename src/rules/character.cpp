@@ -1,4 +1,5 @@
 #include "character.h"
+#include "damage.h"
 #include "magic.h"
 
 #include <algorithm>
@@ -115,12 +116,25 @@ void loseHealth(Character& c, int amount) {
 
 // --- Buffs (plan magic-normal-spells) ---
 
-int buffAmount(const Character& c, SpellEffect effect, Skill school) {
-	int total = 0;
+const Buff* strongestBuff(const Character& c, SpellEffect effect, Skill school) {
+	const Buff* best = nullptr;
 	for (const Buff& b : c.buffs)
-		if (b.effect == effect && (effect != SpellEffect::Resist || b.school == school))
-			total += b.amount;
-	return total;
+		if (b.effect == effect && (effect != SpellEffect::Resist || b.school == school) &&
+			(best == nullptr || b.amount > best->amount))
+			best = &b;
+	return best;
+}
+
+int buffAmount(const Character& c, SpellEffect effect, Skill school) {
+	const Buff* best = strongestBuff(c, effect, school);
+	return best != nullptr ? best->amount : 0;
+}
+
+std::string buffName(const Tables& tables, const Buff& buff) {
+	if (const SpellRow* spell = tables.spell(buff.spell))
+		return spell->name;
+	const ItemRow* potion = tables.item(buff.spell);
+	return potion != nullptr ? potion->name : std::string{};
 }
 
 const Buff* partyBuff(const Party& party, SpellEffect effect) {
@@ -523,6 +537,21 @@ int potionAmount(const ItemRow& row, int power) {
 	return row.potionAmount + (row.perPower > 0 ? std::max(power, 0) / row.perPower : 0);
 }
 
+std::optional<Buff> potionBuff(const ItemRow& row, int power, double now) {
+	if (row.potion != PotionEffect::Might && row.potion != PotionEffect::Resist)
+		return std::nullopt;
+	Buff buff;
+	buff.spell = row.id;
+	if (row.potion == PotionEffect::Resist) {
+		buff.effect = SpellEffect::Resist;
+		buff.school = DAMAGE_KINDS[static_cast<size_t>(row.resist)].school;
+	} else
+		buff.effect = SpellEffect::Might;
+	buff.amount = potionAmount(row, power);
+	buff.until = now + POTION_MINUTES_PER_POWER * std::max(power, 1);
+	return buff;
+}
+
 Drink drink(const Tables& tables, Character& c, const Item& item, double now) {
 	const ItemRow* row = tables.item(item.id);
 	const std::string name = itemName(tables, item);
@@ -545,7 +574,11 @@ Drink drink(const Tables& tables, Character& c, const Item& item, double now) {
 	case PotionEffect::Poison:
 		setCondition(c, Condition::Poisoned, now);
 		break;
-	case PotionEffect::Might: // no timed effects yet: drunk without one (a later alchemy plan)
+	case PotionEffect::Might:
+	case PotionEffect::Resist:
+		if (std::optional<Buff> buff = potionBuff(*row, item.power, now))
+			addBuff(c.buffs, std::move(*buff));
+		break;
 	case PotionEffect::None:
 		break;
 	}

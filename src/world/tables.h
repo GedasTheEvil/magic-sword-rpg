@@ -287,9 +287,10 @@ constexpr int MAX_ITEM_CELLS = 9; // a side: the grid's height (the spear, plan 
 [[nodiscard]] constexpr int itemCells(int pixels) { return (pixels + ITEM_CELL_PIXELS - 1) / ITEM_CELL_PIXELS; }
 
 // What drinking a potion does (plan inventory-ux): the potions table's `effect`, by its `amount` (plan alchemy-base:
-// mana, poison).
-enum class PotionEffect : std::uint8_t { None, Heal, CurePoison, Might, Mana, Poison };
-constexpr std::array<const char*, 6> POTION_EFFECT_NAMES = {"none", "heal", "cure_poison", "might", "mana", "poison"};
+// mana, poison; plan alchemy-elements: resist, the resistance of its `resist` column, timed as might is).
+enum class PotionEffect : std::uint8_t { None, Heal, CurePoison, Might, Mana, Poison, Resist };
+constexpr std::array<const char*, 7> POTION_EFFECT_NAMES =
+	{"none", "heal", "cure_poison", "might", "mana", "poison", "resist"};
 
 struct ItemRow {
 	std::string id, name;
@@ -328,13 +329,17 @@ struct ItemRow {
 	std::string tongue;
 	std::vector<RuneMark> signs;
 	PotionEffect potion = PotionEffect::None; // potions: what drinking it does...
-	int potionAmount = 0; // ...by how much (heal: health; mana: mana)...
+	int potionAmount = 0; // ...by how much (heal: health; mana: mana; might, resist: points)...
+	DamageType resist = DamageType::Physical; // ...a resist's: the damage type it is against (plan alchemy-elements)
 	int perPower = 0; // ...+1 per this much of the potion's power (plan alchemy-base); 0: flat
-	int power = 0; // the power of one bought or found (a brewed one: its brewer's, Item::power)
+	// The power of one bought or found (a brewed one: Item::power); a reagent's: added to the brewer's (plan
+	// alchemy-elements).
+	int power = 0;
 	// An oil (plan weapon-oils): coatDamage above 0, it coats a weapon with extra damage of the type `coat`, + 1 per
 	// coatPerPower of its power (0: flat).
 	DamageType coat = DamageType::Poison;
 	int coatDamage = 0, coatPerPower = 0;
+	bool coatDrain = false; // plan alchemy-elements: no damage on the hit, a drain of so much health a tick after it
 	std::string says; // what the drinker notices, after the drink's line ("it tastes of nothing"); empty: nothing
 	std::string plant; // reagents (plan foraging): the decor row a `forage` line draws where it grows; empty: none
 	int line = 0;
@@ -513,9 +518,10 @@ enum class SpellEffect : std::uint8_t {
 	// against it so long (plan fight-damage-paths: one effect, Steady Mind and Cure Weakness rows)
 	Cure,
 	MaxMana, // maximum mana up (Strong Mind): amount
-	Heal // health back: amount (its percent of the maximum too)
+	Heal, // health back: amount (its percent of the maximum too)
+	Might // might up: amount (the Potion of might, plan alchemy-elements; no spell has it yet)
 };
-constexpr std::array<const char*, 15> SPELL_EFFECT_NAMES = {
+constexpr std::array<const char*, 16> SPELL_EFFECT_NAMES = {
 	"light",
 	"resist",
 	"bolt",
@@ -530,7 +536,8 @@ constexpr std::array<const char*, 15> SPELL_EFFECT_NAMES = {
 	"turn_undead",
 	"cure",
 	"max_mana",
-	"heal"
+	"heal",
+	"might"
 };
 // A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
 // target's maximum health. `set` false: the spell has none at that rank.

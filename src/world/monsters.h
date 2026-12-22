@@ -43,6 +43,8 @@ constexpr float BIRD_WALK = 0.12f; // a bird on the ground walks at this share o
 constexpr float TAKE_WING = 4.f; // metres over the ground a bird flees at (plan village-animals)
 constexpr float CORPSE_DRAFT = 0.16f; // metres a floating corpse lies under the water's face (plan bog-dead)
 constexpr float FLOAT_SPEED = 0.3f; // metres a second it comes up at
+constexpr float WASTE_SECONDS = 30.f; // a drain's length from the last hit (plan alchemy-elements)...
+constexpr float WASTE_TICK = 3.f; // ...its health lost once every so many seconds
 constexpr float RISE_SECONDS = 2.4f; // from lying in the mud to standing (plan bog-dead)
 } // namespace MonsterTuning
 
@@ -90,9 +92,11 @@ enum class MonsterState : std::uint8_t { Idle, Wander, Chase, Attack, Flee, Home
 
 // A timed condition on a monster (plan monster-condition-timers), real seconds; Monsters::update counts them down. A
 // new one adds a value, its name and its effect in the queries below (canAct, speedFactor, flees(m)).
-enum class MonsterCondition : std::uint8_t { Turned, Count }; // Turned: Turn Undead (plan magic-normal-spells)
+// Turned: Turn Undead (plan magic-normal-spells). Wasting: a wasting oil's drain (plan alchemy-elements): it loses
+// Monster::waste health a WASTE_TICK.
+enum class MonsterCondition : std::uint8_t { Turned, Wasting, Count };
 constexpr size_t MONSTER_CONDITIONS = static_cast<size_t>(MonsterCondition::Count);
-constexpr std::array<std::string_view, MONSTER_CONDITIONS> MONSTER_CONDITION_NAMES{"Turned"};
+constexpr std::array<std::string_view, MONSTER_CONDITIONS> MONSTER_CONDITION_NAMES{"Turned", "Wasting"};
 
 struct Monster;
 // The queries the AI, the fight and the info screen use, never the timers themselves.
@@ -124,10 +128,15 @@ struct Monster {
 	bool aloft = false; // on the wing: a flyer always, a bird while it flees and until it lands (plan village-animals)
 	float hurt = 0.f; // seconds left of the hurt flash
 	std::array<float, MONSTER_CONDITIONS> timers{}; // seconds left of each MonsterCondition, 0: not under it
+	int waste = 0; // the health a tick of its drain takes (MonsterCondition::Wasting; plan alchemy-elements)
 	std::vector<PlanPoint> path; // the cells' middles to the goal, the next last
 	float pathAge = 0.f;
 
 	void setCondition(MonsterCondition c, float seconds) { timers[static_cast<size_t>(c)] = seconds; }
+
+	// A drain of `amount` health a tick for WASTE_SECONDS: one already on it is renewed, not added to (the stronger
+	// amount stays), its next tick when it was due. True when it had none.
+	bool startWasting(int amount);
 
 	[[nodiscard]] bool alive() const { return state != MonsterState::Dead; }
 	// Its death clip is over: it lies as a corpse, clicked to loot.
@@ -174,7 +183,7 @@ struct PartySpot {
 
 // What a monster did in one update, for the game: a bite to roll, a sound to play.
 struct MonsterEvent {
-	enum class Kind : std::uint8_t { Bite, Noticed };
+	enum class Kind : std::uint8_t { Bite, Noticed, Wasted }; // Wasted: a drain killed it (plan alchemy-elements)
 	Kind kind = Kind::Bite;
 	int monster = 0; // its index
 };
@@ -189,7 +198,7 @@ class Monsters {
 	std::vector<Monster> all;
 
 	// One update of `seconds` (at most 0.1 counts) on the ground (the map's, with the decor's boxes): returns the
-	// bites and the monsters that noticed the party.
+	// bites, the monsters that noticed the party and those a drain killed.
 	std::vector<MonsterEvent>
 	update(const MonsterGround& world, const Ground& ground, const PartySpot& party, float seconds, Rng& rng);
 	// A blow of `damage` on monster i: its health down, the hurt flash; it and those near that see it turn on the party

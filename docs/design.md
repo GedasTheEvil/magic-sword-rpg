@@ -128,7 +128,7 @@ quests also monster-combat).
 Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, not only quest items: alchemy turns them
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
 reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/solved/alchemy-base.feature.md),
-[alchemy-elements](plan/alchemy-elements.feature.draft.opus.md), [alchemy-grey](plan/alchemy-grey.feature.draft.opus.md),
+[alchemy-elements](plan/alchemy-elements.feature.md), [alchemy-grey](plan/alchemy-grey.feature.draft.opus.md),
 [alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](plan/solved/weapon-oils.feature.md)):
 five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (the Essence of
 magic), rose (the Essence of health), yellow (the Essence of poison: an element, no use alone), white and dark (the polarity). A raw essence drunk restores 3 mana or health, whatever its power. An
@@ -137,7 +137,8 @@ Mana potion, yellow + white: an antidote; yellow + dark: a poison
 oil for weapons, a few minutes of poison damage). Mixing two potions needs Alchemy; a table `alchemy.tsv` (input1,
 input2, result, rank) says every mix. The empty bottle: a glass bottle sold only by shops; a drinker with Alchemy at
 expert or above keeps it, careful with potions, anyone else breaks it. Held item dropped on another in the grid. A
-potion's power: the brewer's Alchemy level x its rank's factor (1, 2, 3, 5), e.g. a Healing potion +5 health, +1 per 2 power.
+potion's power comes from the brewer's Alchemy power, their level x its rank's factor (1, 2, 3, 5): e.g. a Healing potion +5
+health, +1 per 2 power; the two power rules: The elements, below.
 A wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier. White + dark makes grey, at master alone
 (below, it explodes): grey with an essence gives effects over time, grey + sky-blue mana regeneration, grey + rose
 health regeneration, for a while. A grandmaster alchemist remembers each pair that exploded in their hands
@@ -150,14 +151,48 @@ river and the bog, nightshade at the bog's edge). Drunk alone, white and dark do
 nothing", "it burns the throat"); yellow poisons the drinker. A held reagent or potion dropped on an empty bottle or a
 potion in a character's grid is brewed by that character (any other drop on an item is no room, as before); the
 result takes the target's cell, the drop's message names it ("Rūta brews the Healing potion"); an unconscious one
-cannot brew. A brewed potion's power is the brewer's (0 with no Alchemy: a fighter's colours work all the same, their
-effects flat); a bought or found one has its row's fixed power (potions.tsv `power`: the Healing and Mana potions 10,
+cannot brew. A fighter with no Alchemy brews colours all the same, of the reagent's power alone, their
+effects flat; a bought or found one has its row's fixed power (potions.tsv `power`: the Healing and Mana potions 10,
 so +10 as before). The Mana potion: +5 mana, +1 per 2 power. The item box shows "Power: N". The explosion's damage by
 the higher input's tier, physical, no resistance: a reagent, the bottle or a colour 2d4; a normal mix (or a potion no
 row makes, as the Potion of might) 4d6; expert 6d8; master 10d10; grandmaster 20d10 (it can kill). The bottle an
 expert keeps goes back where the potion was (else the first free cell; none: lost). The herb woman sells 12 bottles.
 The look (the user, 2026-12-20): the empty bottle is the basic one; every potion is the same bottle with its coloured
 liquid inside.
+
+**The elements** (the user, 2026-12-22; plan [alchemy-elements](plan/alchemy-elements.feature.md)). Five
+elements now, fire, air, water, earth, body (the poison resistance later), no reagents of their own: colours mix as
+printer ink. The rows (the mapping, the ranks, all numbers and prices the agent's, open to change):
+
+| Essence | Colour | Mix | Rank | with white (expert) | with dark (expert) |
+|---|---|---|---|---|---|
+| fire | orange | rose + yellow | normal | Potion of fire resistance | Fire oil |
+| earth | green | sky-blue + yellow | normal | Potion of earth resistance | Earth oil |
+| body | violet | rose + sky-blue | normal | Potion of body resistance | Body oil |
+| water | turquoise | green + sky-blue | expert | Potion of water resistance | Water oil |
+| air | indigo | violet + sky-blue | expert | Potion of air resistance | Air oil |
+| health | rose | a reagent | none | Healing potion (normal) | Wasting oil |
+
+No row yet, they explode: yellow-green (green + yellow), kept for the poison resistance; sky-blue + dark, a mana drain
+once monsters have mana. Drunk alone, an element's essence does nothing but a message. Only the grandmaster's
+potions will be all black or a glowing black (the look open).
+
+* **Power** (the user): a reagent has a power of its own (reagents.tsv `power`; the basic ones 1, stronger ones come
+  with later regions). In a bottle: the brewer's Alchemy power + the reagent's. Two potions mixed: MAX(the brewer's
+  Alchemy power, (power 1 + power 2) / 2), rounded down (the agent's).
+* **Timed potions** last 30 game minutes a power (the user; tuned later). A resistance potion: + 5, + 1 per 2
+  power, to its resistance; the Potion of might: + 5 might (a bought one's power is 10, 5 hours; one from an old save
+  has none and lasts as power 1). Their bottle shows on the portrait, "Potion of might ends" when over. The same
+  resistance from a spell and a potion does not add up: the stronger counts, the other goes on under it. The same
+  potion drunk again replaces the first, a weaker one too (the agent's, as a spell cast again).
+* **The elements' oils** are weapon oils as the Poison oil, the same numbers and length, damage of their element.
+* **The Wasting oil** (rose + dark; the user: dark is damage, a sort of poison, a negative regeneration): the coated weapon's
+  hit is no stronger, but the monster loses 1 health, + 1 per 10 of the oil's power, every 3 seconds for 30 (the
+  agent's numbers). A new hit renews it, never adds up: the stronger amount stays, the ticks keep their time. It is a
+  poison: the poison resistance cuts it, down to 1 a tick; the immune (ooze, bog ghost) do not waste. A death by it is a
+  kill as any: experience, corpse, message. No one turns on the party for a tick. In turn mode it runs with the world,
+  in the monsters' walk phase. The monster flashes at each tick, its info names it "Wasting" to who sees its states.
+  It is kept with the map over a trip and in a save (a monster's wounds are not, as before).
 
 **Weapon oils** (the user, 2026-12-20; plan [weapon-oils](plan/solved/weapon-oils.feature.md); the numbers the agent's,
 open to change). An essence mixed with the dark potion arms: yellow + dark = Poison oil, Alchemy at normal. Held and
@@ -167,7 +202,7 @@ monster's resistance ("Darius hits Giant rat for 9: 5 physical, 4 poison"). Pois
 (`potions.tsv`'s `coat` columns). It lasts 60 game minutes, + 10 a power (a game minute is a real second: 1 to 9 real
 minutes); a new coat replaces the old one. The weapon shows a drop of the oil's colour in its corner, its info box
 the damage and the time left; a message says when it wears off. A broken weapon is not oiled, a worn-off or a broken
-one adds nothing. An oil dropped on the doll beside the weapon is drunk: poisoned. Saved with the weapon.
+one adds nothing. An oil dropped on the doll beside the weapon is drunk: the Poison oil poisons, the others only burn the throat. Saved with the weapon.
 
 **Foraging** (plan foraging, 2026-12-15; the agent's choices, open to change). A region's `forage ITEM X Z [count N]
 [radius METRES]` lines put reagents where they grow, spread round the point as a monster group; each spot is drawn
@@ -647,7 +682,7 @@ low, the wrong slot, no room). A worn item dropped on a taken slot swaps (the us
 [inventory-ux](plan/solved/inventory-ux.feature.md)): what is in the way (a two-handed weapon takes off the sword and the shield; a shield the
 two-handed weapon) goes into that character's grid, first free cell each, not onto the pointer; no room for all of them:
 refused, nothing changes. A potion dropped on the doll is drunk by that character (its effect, the potions table's
-`effect` and `amount`: heal, cure_poison; might waits for timed effects), even when it does nothing now (MM's way); on
+`effect` and `amount`: heal, cure_poison; might and resist for a time, [Alchemy](#alchemy)), even when it does nothing now (MM's way); on
 a portrait it goes into that character's pack. The dead cannot drink. Stats and Skills show their page in the grid's place (plans
 character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](plan/solved/awards-page.feature.md), MM's; the fourth button, key A): the character's
 own knowledge (plan knowledge-per-person), promotions and quests done, a heading per kind, each in the order earned; a
@@ -1131,5 +1166,5 @@ nature-ambience and animal-sounds bring the tracks, loops and callers.
    side's guards turn hostile, its villagers do not: betrayal, not enmity
    ([game-lore.md](game-lore.md#the-path-and-betrayal)).
 4. Alchemy: the mixing rules. Decided so far (the user, 2026-12-20): [Alchemy](#alchemy) (five basic colours, white
-   and dark, grey, the table). Open: the element essences' reagents, the dark and grey mixes, the grandmaster's rare
-   rows (plans alchemy-elements, alchemy-grey, alchemy-grandmaster).
+   and dark, the elements, grey, the table). Open: the master and grey mixes, the grandmaster's rare rows (plans
+   alchemy-master, alchemy-grey, alchemy-grandmaster).

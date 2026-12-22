@@ -1,8 +1,10 @@
 # The mixes (plan alchemy-base, design.md Alchemy): input1 and input2 (item ids, either order) make the result (a
 # potion), brewed by the character whose grid the held one is dropped in. rank: the Alchemy rank the brewer needs
 # (normal ... grandmaster); none: anyone, no skill (a reagent in an empty bottle: a basic colour). A pair not here, a
-# brewer below the rank or two potions with no Alchemy explode (src/rules/alchemy.h). Later rows: plans
-# alchemy-elements, alchemy-grey, alchemy-grandmaster.
+# brewer below the rank or two potions with no Alchemy explode (src/rules/alchemy.h). The element essences (plan
+# alchemy-elements) are mixes of the three inks, sky-blue, rose and yellow; green + yellow (yellow-green) is kept for a
+# later poison resistance, sky-blue + dark for a mana drain: no rows, they explode. Later rows: plans alchemy-master,
+# alchemy-grey, alchemy-grandmaster.
 input1	input2	result	rank
 bilberry	empty_bottle	essence_magic	none
 linden_blossom	empty_bottle	essence_magic	none
@@ -17,3 +19,19 @@ essence_poison	potion_white	potion_antidote	normal
 essence_health	potion_white	potion_healing	normal
 essence_magic	potion_white	potion_mana	normal
 essence_poison	potion_dark	poison_oil	normal
+essence_health	essence_poison	essence_fire	normal
+essence_magic	essence_poison	essence_earth	normal
+essence_health	essence_magic	essence_body	normal
+essence_earth	essence_magic	essence_water	expert
+essence_body	essence_magic	essence_air	expert
+essence_fire	potion_white	potion_resist_fire	expert
+essence_earth	potion_white	potion_resist_earth	expert
+essence_body	potion_white	potion_resist_body	expert
+essence_water	potion_white	potion_resist_water	expert
+essence_air	potion_white	potion_resist_air	expert
+essence_fire	potion_dark	fire_oil	expert
+essence_earth	potion_dark	earth_oil	expert
+essence_body	potion_dark	body_oil	expert
+essence_water	potion_dark	water_oil	expert
+essence_air	potion_dark	air_oil	expert
+essence_health	potion_dark	wasting_oil	expert

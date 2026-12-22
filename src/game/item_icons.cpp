@@ -52,9 +52,9 @@ void ItemIcons::unknownMark(const ui::Rect& r, Font& small) {
 	ui::beginShapes();
 }
 
-void ItemIcons::coatMark(const ui::Rect& r, DamageType type) {
+void ItemIcons::coatMark(const ui::Rect& r, const Coat& coat) {
 	ui::Color colour{0.75f, 0.75f, 0.78f};
-	switch (type) {
+	switch (coat.type) {
 	case DamageType::Fire:
 		colour = {0.95f, 0.38f, 0.10f};
 		break;
@@ -70,9 +70,14 @@ void ItemIcons::coatMark(const ui::Rect& r, DamageType type) {
 	case DamageType::Poison:
 		colour = {0.58f, 0.80f, 0.12f};
 		break;
+	case DamageType::Body:
+		colour = {0.66f, 0.36f, 0.90f};
+		break;
 	default:
 		break;
 	}
+	if (coat.drain) // the Wasting oil's dark rose (plan alchemy-elements)
+		colour = {0.72f, 0.16f, 0.32f};
 	const auto drop = [&](float radius, const ui::Color& c) { // y up: its tip on top
 		const float x = r.x + 1.4f, y = r.y + r.h - 2.2f;
 		ui::disc(x, y, radius, radius, c, 1.f);

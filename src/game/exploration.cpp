@@ -278,10 +278,13 @@ void Exploration::drawMonsterInfo(int w, int h) {
 		std::vector<std::string> effects;
 		if (!m.alive())
 			effects.emplace_back("Dead");
-		else if (states && hasCondition(m, MonsterCondition::Turned))
-			effects.emplace_back(MONSTER_CONDITION_NAMES[static_cast<size_t>(MonsterCondition::Turned)]);
-		else if (states && m.state == MonsterState::Flee)
-			effects.emplace_back("Afraid");
+		else if (states) {
+			for (size_t k = 0; k < MONSTER_CONDITIONS; k++)
+				if (hasCondition(m, static_cast<MonsterCondition>(k)))
+					effects.emplace_back(MONSTER_CONDITION_NAMES[k]);
+			if (m.state == MonsterState::Flee && !hasCondition(m, MonsterCondition::Turned))
+				effects.emplace_back("Afraid");
+		}
 		MonsterInfo info = monsterInfo(*m.row, m.row->name, m.alive() ? m.health : 0, std::move(effects));
 		if (seeLife == nullptr && m.alive())
 			hideHealth(info);

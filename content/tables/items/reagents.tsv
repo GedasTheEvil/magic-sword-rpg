@@ -2,16 +2,18 @@
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold; plant (plan foraging): the decor.tsv row a `forage` line in region.map draws where it grows,
-# picked into the inventory. Each brews a basic colour in an empty bottle (alchemy.tsv, plan alchemy-base).
+# picked into the inventory. power (plan alchemy-elements): added to the brewer's Alchemy power in a bottle (default 1;
+# the basic ones 1, stronger ones of later regions more). Each brews a basic colour in an empty bottle (alchemy.tsv,
+# plan alchemy-base).
 # type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
 # description: the info box's text, one to three sentences in our own world's voice; every item has one.
-id	name	picture	model	texture	value	plant	type	description
-chanterelle	Chanterelle		chanterelle		2	plant_chanterelle		A yellow trumpet from under the pines that smells of apricots. No worm touches it. It brews the rose colour. (Drop it on an empty bottle to brew it.)
-bilberry	Bilberries		bilberry		2	plant_bilberry		A handful of bilberries from the forest floor. Whoever picks them cannot lie about it: look at the tongue. They brew the sky-blue colour. (Drop it on an empty bottle to brew it.)
-lingonberry	Lingonberries		lingonberry		2	plant_lingonberry		Sour red berries from the dry pine wood. They keep all winter in plain water. They brew the rose colour. (Drop it on an empty bottle to brew it.)
-st_johns_wort	St John's wort		st_johns_wort		4	plant_st_johns_wort		Yellow flowers that bleed red when crushed. The herb women pick them at midsummer, before the dew is gone. They brew the rose colour. (Drop it on an empty bottle to brew it.)
-wormwood	Wormwood		wormwood		3	plant_wormwood		Grey leaves from the field's edge, more bitter than anything a cook would forgive. They brew the yellow colour. (Drop it on an empty bottle to brew it.)
-linden_blossom	Linden blossom		linden_blossom		3	plant_linden_blossom		Pale blossom from the village linden, still humming of bees. In hot water it brings sleep. It brews the sky-blue colour. (Drop it on an empty bottle to brew it.)
-fly_agaric	Fly agaric		fly_agaric		5	plant_fly_agaric		A red cap with white spots, as pretty as a warning can be. It brews the yellow colour. (Drop it on an empty bottle to brew it.)
-snowdrop	Snowdrops		snowdrop		4	plant_snowdrop		The first flowers through the snow between the river and the bog. They brew the white colour. (Drop it on an empty bottle to brew it.)
-nightshade	Nightshade		nightshade		5	plant_nightshade		Black shining berries from the bog's edge. Children are told once not to eat them. They brew the dark colour. (Drop it on an empty bottle to brew it.)
+id	name	picture	model	texture	value	plant	power	type	description
+chanterelle	Chanterelle		chanterelle		2	plant_chanterelle	1		A yellow trumpet from under the pines that smells of apricots. No worm touches it. It brews the rose colour. (Drop it on an empty bottle to brew it.)
+bilberry	Bilberries		bilberry		2	plant_bilberry	1		A handful of bilberries from the forest floor. Whoever picks them cannot lie about it: look at the tongue. They brew the sky-blue colour. (Drop it on an empty bottle to brew it.)
+lingonberry	Lingonberries		lingonberry		2	plant_lingonberry	1		Sour red berries from the dry pine wood. They keep all winter in plain water. They brew the rose colour. (Drop it on an empty bottle to brew it.)
+st_johns_wort	St John's wort		st_johns_wort		4	plant_st_johns_wort	1		Yellow flowers that bleed red when crushed. The herb women pick them at midsummer, before the dew is gone. They brew the rose colour. (Drop it on an empty bottle to brew it.)
+wormwood	Wormwood		wormwood		3	plant_wormwood	1		Grey leaves from the field's edge, more bitter than anything a cook would forgive. They brew the yellow colour. (Drop it on an empty bottle to brew it.)
+linden_blossom	Linden blossom		linden_blossom		3	plant_linden_blossom	1		Pale blossom from the village linden, still humming of bees. In hot water it brings sleep. It brews the sky-blue colour. (Drop it on an empty bottle to brew it.)
+fly_agaric	Fly agaric		fly_agaric		5	plant_fly_agaric	1		A red cap with white spots, as pretty as a warning can be. It brews the yellow colour. (Drop it on an empty bottle to brew it.)
+snowdrop	Snowdrops		snowdrop		4	plant_snowdrop	1		The first flowers through the snow between the river and the bog. They brew the white colour. (Drop it on an empty bottle to brew it.)
+nightshade	Nightshade		nightshade		5	plant_nightshade	1		Black shining berries from the bog's edge. Children are told once not to eat them. They brew the dark colour. (Drop it on an empty bottle to brew it.)

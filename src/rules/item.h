@@ -10,6 +10,7 @@ struct Coat {
 	DamageType type = DamageType::Poison;
 	int damage = 0; // 0: no coat
 	double until = 0.0; // game minutes (GameTime::minutes): it wears off then
+	bool drain = false; // `damage` is what a drain takes a tick after the hit, not the hit's (plan alchemy-elements)
 
 	[[nodiscard]] bool on() const { return damage > 0; }
 	[[nodiscard]] bool operator==(const Coat&) const = default;
@@ -27,8 +28,8 @@ struct Item {
 	std::string enchantment; // its EnchantmentRow; empty: none
 	int amount = 0; // the enchantment's rolled bonus; a damage enchantment rolls its dice per hit instead (0)
 	bool identified = true;
-	// A potion's power (plan alchemy-base): its brewer's Alchemy power (skillPower, character.h); a bought or found
-	// one its row's fixed `power`.
+	// A potion's power (plan alchemy-base): a brewed one's by brew's rule (alchemy.h), a bought or found one its row's
+	// fixed `power`. A reagent's is its row's, never this.
 	int power = 0;
 	// Broken by a monster's hit (plan repair-skill): it stays worn but gives nothing (no armour, damage or
 	// enchantment; a broken weapon fights as a fist) until mended (repair, character.h; a shop's repairFor).

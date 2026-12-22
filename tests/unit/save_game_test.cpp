@@ -350,6 +350,52 @@ TEST_CASE("weapon-oils: a weapon's coat saves and loads; a save before the field
 		CHECK(std::ranges::none_of(m.doll, [](const Item& item) { return item.coat.on(); }));
 }
 
+TEST_CASE(
+	"alchemy-elements: a potion's buff, a draining coat and a monster's drain save and load; an old save has none"
+) {
+	GameState g = playedGame();
+	Character& c = g.party.members[0];
+	c.buffs = {*potionBuff(*saveTables().tables.item("potion_resist_air"), 8, 1000.0)};
+	const auto hand = static_cast<size_t>(Slot::MainHand);
+	c.doll[hand] = Item{"sword"};
+	c.doll[hand].coat = {DamageType::Poison, 2, 1234.5, true};
+	g.maps["pagirys"].wasting["rat:1#3"] = {.amount = 2, .seconds = 13.5f};
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const std::string text = writeSave(g, headOf(g));
+	const std::unique_ptr<GameState> back = readSave(text, saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	const Character& b = back->party.members[0];
+	REQUIRE(b.buffs.size() == 1);
+	CHECK(b.buffs[0].spell == "potion_resist_air");
+	CHECK(b.buffs[0].effect == SpellEffect::Resist);
+	CHECK(b.buffs[0].school == Skill::Air);
+	CHECK(b.buffs[0].amount == 9);
+	CHECK(b.buffs[0].until == doctest::Approx(1240.0));
+	CHECK(b.doll[hand] == c.doll[hand]);
+	const std::map<std::string, Wasting>& wasting = back->maps["pagirys"].wasting;
+	REQUIRE(wasting.contains("rat:1#3"));
+	CHECK(wasting.at("rat:1#3").amount == 2);
+	CHECK(wasting.at("rat:1#3").seconds == doctest::Approx(13.5f));
+
+	// A coat of before this plan, without the drain's field: it stays a damaging one.
+	std::string older = text;
+	const std::string with = "poison\t2\t1234.5\t1";
+	REQUIRE(older.find(with) != std::string::npos);
+	older.replace(older.find(with), with.size(), "poison\t2\t1234.5");
+	const std::unique_ptr<GameState> before = readSave(older, saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(before, error);
+	CHECK(before->party.members[0].doll[hand].coat == Coat{DamageType::Poison, 2, 1234.5});
+	std::string v1;
+	REQUIRE(readWholeFile("tests/saves/v1.sav", v1));
+	const std::unique_ptr<GameState> old = load(v1, warnings, error);
+	REQUIRE_MESSAGE(old, error);
+	for (const auto& [name, state] : old->maps)
+		CHECK(state.wasting.empty());
+}
+
 TEST_CASE("save-load: the slots, newest first for Load, in order for Save; a broken one can't load") {
 	const std::filesystem::path dir = freshDir("msr-save-slots-test");
 	const GameState g = playedGame();

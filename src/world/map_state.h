@@ -22,8 +22,15 @@ struct DeadMonster {
 	bool looted = false;
 };
 
+// A living monster's drain (plan alchemy-elements, Monster::startWasting): health a tick, seconds left.
+struct Wasting {
+	int amount = 0;
+	float seconds = 0.f;
+};
+
 struct MapState {
 	std::map<std::string, DeadMonster> kills; // by Monster::key
+	std::map<std::string, Wasting> wasting; // by Monster::key: the ones a drain is on
 	bool provoked = false; // its villagers attacked: they are monsters (plan village-walkers)
 	std::set<std::string> picked; // its forage spots picked, by ForageSpot::key (plan foraging)
 	std::optional<ExploredGrid> explored; // what the party has seen of it (plans map-screen, cartography)

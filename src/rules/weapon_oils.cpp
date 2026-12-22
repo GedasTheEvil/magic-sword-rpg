@@ -1,12 +1,28 @@
 #include "weapon_oils.h"
 
+#include "../world/monsters.h"
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <optional>
 
 namespace {
 
-const char* typeName(DamageType type) { return DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]; }
+const char* coatName(const Coat& coat) {
+	return coat.drain ? "wasting" : DAMAGE_TYPE_NAMES[static_cast<size_t>(coat.type)];
+}
+
+// "poison damage +4", "a hit drains 2 health every 3 s for 30 s".
+std::string effectText(const Coat& coat) {
+	if (coat.drain)
+		return std::format(
+			"a hit drains {} health every {:.0f} s for {:.0f} s",
+			coat.damage,
+			MonsterTuning::WASTE_TICK,
+			MonsterTuning::WASTE_SECONDS
+		);
+	return std::format("{} damage +{}", coatName(coat), coat.damage);
+}
 
 // "45 min", "2 h", "2 h 40 min"; a part of a minute counts as one.
 std::string lengthText(double minutes) {
@@ -25,7 +41,7 @@ bool oils(const ItemRow& held, const ItemRow& target) { return held.coatDamage >
 
 Coat coatOf(const ItemRow& oil, int power, double now) {
 	const int more = oil.coatPerPower > 0 ? power / oil.coatPerPower : 0;
-	return {oil.coat, oil.coatDamage + more, now + COAT_MINUTES + COAT_MINUTES_PER_POWER * power};
+	return {oil.coat, oil.coatDamage + more, now + COAT_MINUTES + COAT_MINUTES_PER_POWER * power, oil.coatDrain};
 }
 
 Coating coatWeapon(const Tables& tables, const Character& who, Item& weapon, const Item& oil, double now) {
@@ -49,7 +65,7 @@ std::vector<std::string> expireCoats(const Tables& tables, Party& party, double 
 			if (!item.coat.on() || item.coat.until > now)
 				return;
 			said.push_back(
-				std::format("The {} on {}'s {} wears off", typeName(item.coat.type), c.name, itemName(tables, item))
+				std::format("The {} on {}'s {} wears off", coatName(item.coat), c.name, itemName(tables, item))
 			);
 			item.coat = {};
 		};
@@ -63,14 +79,26 @@ std::vector<std::string> expireCoats(const Tables& tables, Party& party, double 
 std::string oilText(const ItemRow& oil, int power) {
 	const Coat coat = coatOf(oil, power, 0.0);
 	return std::format(
-		"Coats a weapon: {} damage +{} for {}",
-		typeName(coat.type),
-		coat.damage,
+		"Coats a weapon: {}{} {}",
+		effectText(coat),
+		coat.drain ? "; lasts" : " for",
 		lengthText(coat.until)
 	);
 }
 
 std::string coatText(const Coat& coat, double now) {
-	const std::string text = std::format("Coated: {} damage +{}", typeName(coat.type), coat.damage);
+	const std::string text = "Coated: " + effectText(coat);
 	return now < 0.0 ? text : std::format("{}, {} left", text, lengthText(coat.until - now));
+}
+
+std::string potionText(const ItemRow& potion, int power) {
+	const std::optional<Buff> buff = potionBuff(potion, power, 0.0);
+	if (!buff)
+		return {};
+	std::string what = "Might";
+	if (buff->effect == SpellEffect::Resist) {
+		what = std::string(DAMAGE_TYPE_NAMES[static_cast<size_t>(potion.resist)]) + " resistance";
+		what[0] = static_cast<char>(what[0] - 'a' + 'A');
+	}
+	return std::format("{} +{} for {}", what, buff->amount, lengthText(buff->until));
 }

@@ -107,7 +107,7 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 		if (!on.identified)
 			ItemIcons::unknownMark(l.rect, small_);
 		if (on.coat.on())
-			ItemIcons::coatMark(l.rect, on.coat.type);
+			ItemIcons::coatMark(l.rect, on.coat);
 	}
 	// While an item is dragged over the doll, its frame says whether it would be put on (or swapped in for what is in
 	// the way, or a potion drunk; plan inventory-ux): green, else red.
@@ -191,7 +191,7 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 		if (!p.item.identified)
 			ItemIcons::unknownMark(r, small_);
 		if (p.item.coat.on())
-			ItemIcons::coatMark(r, p.item.coat.type);
+			ItemIcons::coatMark(r, p.item.coat);
 	}
 	ui::strokeRect(g, ui::WOOD, 1.f, 1.5f);
 }

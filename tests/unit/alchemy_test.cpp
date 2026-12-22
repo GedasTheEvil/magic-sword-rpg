@@ -77,7 +77,8 @@ TEST_CASE("alchemy: every shipped row brews its result, in either order, at its 
 			);
 			CHECK(b.outcome == BrewOutcome::Brewed);
 			CHECK(b.result.id == row.result);
-			CHECK(b.result.power == skillPower(c.skill(Skill::Alchemy)));
+			// brewPower: a basic reagent adds its 1; two potions of power 0 leave the brewer's.
+			CHECK(b.result.power == skillPower(c.skill(Skill::Alchemy)) + (row.rank ? 0 : 1));
 		}
 		CHECK(c.health == c.healthMax);
 	}
@@ -90,18 +91,17 @@ TEST_CASE("alchemy: every shipped row brews its result, in either order, at its 
 	CHECK(tables.mix("potion_white", "essence_poison")->result == "potion_antidote");
 	CHECK(tables.mix("essence_health", "potion_white")->result == "potion_healing");
 	CHECK(tables.mix("essence_magic", "potion_white")->result == "potion_mana");
-	CHECK(tables.mix("essence_magic", "essence_health") == nullptr);
 }
 
-TEST_CASE("alchemy: a reagent in a bottle needs no skill (power 0); the Alchemy power goes into it") {
+TEST_CASE("alchemy: a reagent in a bottle needs no skill (its own power 1); the Alchemy power adds to it") {
 	Rng rng;
 	Character fighter = brewer(0);
 	Brew b = brewOf(fighter, "bilberry", "empty_bottle", rng);
 	CHECK(b.outcome == BrewOutcome::Brewed);
-	CHECK(b.result == Item{.id = "essence_magic", .power = 0});
+	CHECK(b.result == Item{.id = "essence_magic", .power = 1});
 	CHECK(b.text == "Rūta brews the Essence of magic");
 	Character herbalist = brewer(3);
-	CHECK(brewOf(herbalist, "lingonberry", "empty_bottle", rng).result.power == 3);
+	CHECK(brewOf(herbalist, "lingonberry", "empty_bottle", rng).result.power == 4);
 	Character expert = brewer(3, Rank::Expert);
 	CHECK(brewOf(expert, "essence_health", "potion_white", rng).result == Item{.id = "potion_healing", .power = 6});
 }
@@ -224,7 +224,7 @@ TEST_CASE("alchemy: in the grid: a reagent dropped on a bottle brews in its cell
 	CHECK(t.on == DropOn::Mix);
 	CHECK(drop(tables, pt, party, 1, *held, t, pictures, rng, 0.0).text == "Rūta brews the Essence of magic");
 	REQUIRE(ruta.inventory.items().size() == 1);
-	CHECK(ruta.inventory.at(4, 2)->item == Item{.id = "essence_magic", .power = 3});
+	CHECK(ruta.inventory.at(4, 2)->item == Item{.id = "essence_magic", .power = 4});
 	// Not a brew: a sword over the essence is just no room.
 	REQUIRE(ruta.inventory.place(Item{.id = "dagger"}, 0, 0, cells("dagger")));
 	held = pickUp(tables, party, 1, l, pictures, px, py);

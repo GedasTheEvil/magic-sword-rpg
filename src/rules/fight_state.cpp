@@ -49,6 +49,7 @@ void FightState::enter(
 ) {
 	world_ = world;
 	kills_ = state.kills;
+	wasting_ = state.wasting;
 	provoked_ = state.provoked;
 	missiles_.clear();
 	decor_ = decor;
@@ -69,8 +70,13 @@ void FightState::enter(
 void FightState::restore(size_t i) {
 	Monster& m = monsters_.all[i];
 	const auto dead = kills_.find(m.key);
-	if (dead == kills_.end() || shown_[i].info == nullptr)
+	if (dead == kills_.end() || shown_[i].info == nullptr) {
+		if (const auto w = wasting_.find(m.key); w != wasting_.end() && m.alive()) { // plan alchemy-elements
+			m.waste = w->second.amount;
+			m.setCondition(MonsterCondition::Wasting, w->second.seconds);
+		}
 		return;
+	}
 	// The kills remembered: their corpses where they fell, the looted ones gone (MM6's way).
 	monsters_.kill(static_cast<int>(i));
 	m.timer = 0.f;
@@ -165,16 +171,20 @@ float FightState::targetDistance(const FightParty& p) const {
 
 void FightState::store(MapState& state) const {
 	state.kills = kills_;
+	state.wasting.clear();
 	state.provoked = provoked_;
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
 		const Monster& m = monsters_.all[i];
 		if (!m.alive() && shown_[i].info != nullptr)
 			state.kills[m.key] = {m.x, m.y, m.z, m.yawDeg, gone_[i]};
+		else if (m.alive() && hasCondition(m, MonsterCondition::Wasting))
+			state.wasting[m.key] = {m.waste, m.timers[static_cast<size_t>(MonsterCondition::Wasting)]};
 	}
 }
 
 void FightState::respawn(const Tables& tables, const std::vector<Obstacle>& decor) {
 	kills_.clear();
+	wasting_.clear();
 	provoked_ = false;
 	missiles_.clear();
 	decor_ = decor;
@@ -201,6 +211,8 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 	for (const MonsterEvent& e : monsters_.update(world_, ground, party, seconds, rng_))
 		if (e.kind == MonsterEvent::Kind::Bite && bites)
 			bite(p, e.monster);
+		else if (e.kind == MonsterEvent::Kind::Wasted)
+			died(p, e.monster);
 	flyMissiles(p, seconds);
 }
 
@@ -326,10 +338,12 @@ void FightState::strike(
 	DamageType type,
 	const std::vector<DamagePart>& extra
 ) {
-	const MonsterRow& row = *monsters_.all[static_cast<size_t>(target)].row;
+	Monster& m = monsters_.all[static_cast<size_t>(target)];
+	const MonsterRow& row = *m.row;
 	int taken = resistedDamage(row, type, damage);
 	const int percent = row.resist[static_cast<size_t>(type)];
-	if (!extra.empty()) {
+	std::string line;
+	if (std::ranges::any_of(extra, [](const DamagePart& d) { return !d.drain; })) {
 		auto part = [&](DamageType t, int amount) {
 			const int cut = row.resist[static_cast<size_t>(t)];
 			const char* name = DAMAGE_TYPE_NAMES[static_cast<size_t>(t)];
@@ -342,27 +356,45 @@ void FightState::strike(
 		};
 		std::string parts = part(type, damage);
 		for (const DamagePart& d : extra) {
+			if (d.drain)
+				continue;
 			taken += resistedDamage(row, d.type, d.amount);
 			parts += ", " + part(d.type, d.amount);
 		}
-		say(std::format("{} {} {} for {}: {}", who, verb, row.name, taken, parts));
+		line = std::format("{} {} {} for {}: {}", who, verb, row.name, taken, parts);
 	} else if (immune(row, type))
-		say(std::format("{} is immune to {} damage", row.name, DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]));
+		line = std::format("{} is immune to {} damage", row.name, DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]);
 	else if (percent > 0)
-		say(std::format("{} {} {} for {} ({} % resisted)", who, verb, row.name, taken, percent));
+		line = std::format("{} {} {} for {} ({} % resisted)", who, verb, row.name, taken, percent);
 	else if (percent < 0)
-		say(std::format(
+		line = std::format(
 			"{} {} {} for {} (weak to {})",
 			who,
 			verb,
 			row.name,
 			taken,
 			DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]
-		));
+		);
 	else
-		say(std::format("{} {} {} for {}", who, verb, row.name, taken));
+		line = std::format("{} {} {} for {}", who, verb, row.name, taken);
+	if (taken < m.health)
+		line += startDrain(m, extra);
+	say(std::move(line));
 	if (monsters_.hit(world_, target, taken))
 		died(p, target);
+}
+
+std::string FightState::startDrain(Monster& m, const std::vector<DamagePart>& extra) {
+	std::string said;
+	for (const DamagePart& d : extra) {
+		if (!d.drain)
+			continue;
+		if (immune(*m.row, d.type))
+			said = "; it is immune to the wasting";
+		else if (m.startWasting(std::max(1, resistedDamage(*m.row, d.type, d.amount))))
+			said = "; it wastes away";
+	}
+	return said;
 }
 
 bool FightState::mayAct(const FightParty& p, int i) const {

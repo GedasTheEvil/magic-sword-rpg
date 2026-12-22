@@ -801,8 +801,13 @@ ItemInfoBox itemInfoBox(
 	}
 	if (item.armour > 0)
 		box.lines.push_back(std::format("Armour: {:+}", item.armour));
-	if (item.kind == ItemKind::Potion && held.identified) // plan alchemy-base
+	if (item.kind == ItemKind::Potion && held.identified) { // plan alchemy-base
 		box.lines.push_back(std::format("Power: {}", held.power));
+		if (const std::string timed = potionText(item, held.power); !timed.empty())
+			box.lines.push_back(timed);
+	}
+	if (item.kind == ItemKind::Reagent) // its row's, added to the brewer's (plan alchemy-elements)
+		box.lines.push_back(std::format("Power: {}", item.power));
 	if (const EnchantmentRow* e = activeEnchantment(tables, held))
 		box.lines.push_back("Special: " + enchantmentText(*e, held.amount));
 	if (item.coatDamage > 0 && held.identified) // plan weapon-oils

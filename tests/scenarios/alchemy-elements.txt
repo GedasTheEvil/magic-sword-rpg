@@ -1,0 +1,92 @@
+# Plan alchemy-elements: an expert brews the element essences, a resistance potion and the oils in the grid, drinks (the
+# bottles on the portrait, the Stats page), and a sword with the Wasting oil drains a mummy.
+map test-region
+at 120 164
+face 0
+wear 1 sword
+skill 2 alchemy expert 5
+skill 3 spirit expert 5
+spell 3 see_life
+quick 3 see_life
+give 2 essence_health
+give 2 essence_health
+give 2 essence_health
+give 2 essence_poison
+give 2 essence_poison
+give 2 essence_magic
+give 2 essence_magic
+give 2 essence_fire
+give 2 potion_white
+give 2 potion_white
+give 2 potion_dark
+give 2 potion_dark
+give 2 potion_dark
+give 2 potion_might
+give 2 lingonberry
+give 2 empty_bottle
+character 2
+wait 2
+shot start
+drag 24.20 8.29 34.60 8.29
+wait 1
+drag 41.53 8.29 38.07 8.29
+wait 1
+drag 27.66 8.29 45.00 8.29
+wait 1
+shot essences
+drag 34.60 8.29 51.93 8.29
+wait 1
+drag 48.47 8.29 13.80 20.63
+wait 1
+drag 31.13 8.29 17.26 20.63
+wait 1
+drag 27.66 20.63 31.13 20.63
+wait 1
+shot mixed
+press 51.93 8.29 right
+wait 1
+shot info_potion
+release right
+press 17.26 20.63 right
+wait 1
+shot info_oil
+release right
+drag 51.93 8.29 75.2 41.7
+wait 1
+drag 24.20 20.63 75.2 41.7
+wait 1
+wait 1
+shot portrait
+click 12.9 66
+wait 1
+shot stats
+click 32.8 66
+wait 1
+drag 17.26 20.63 20.2 90
+wait 1
+drag 13.80 20.63 20.2 90
+wait 1
+key 1
+wait 1
+shot darius
+drag 38.07 8.29 69.4 24.9
+wait 1
+press 69.4 24.9 right
+wait 1
+shot coated
+release right
+key Escape
+wait 1
+key 3
+key Z
+wait 5
+key 1
+wait 50
+shot near
+attack
+wait 5
+shot hit
+press 50 40 right
+wait 2
+shot states
+release right

@@ -7,6 +7,7 @@
 #include <bitset>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -30,10 +31,12 @@ struct SkillLevel {
 };
 
 // A spell's effect that lasts (plan magic-normal-spells, design.md Magic): on a character (Stone Skin, Bless, a
-// resistance, Life Water) or on the whole party (Torchlight, Far Sight, Feather Fall, See Life), until a game time.
-// Casting the same spell again renews it; resting ends none early. Saved once saves exist (a new tag).
+// resistance, Life Water; a potion's: might, a resistance) or on the whole party (Torchlight, Far Sight, Feather Fall,
+// See Life), until a game time. Casting the same spell again renews it; resting ends none early. Saved once saves exist
+// (a new tag).
 struct Buff {
-	std::string spell; // spells.tsv's id
+	// What gave it: a spell (spells.tsv's id) or the potion drunk (its item's id, plan alchemy-elements).
+	std::string spell;
 	SpellEffect effect = SpellEffect::Light;
 	Skill school = Skill::None; // its spell's school: a Resist's resistance
 	Rank rank = Rank::Normal; // the caster's rank: Far Sight and See Life show more by it, Light shines wider
@@ -98,8 +101,13 @@ struct Party {
 
 // --- Buffs (plan magic-normal-spells) ---
 
-// What the character's buffs of `effect` add (a Resist's of `school` only); 0 without one.
+// What the character's buffs of `effect` add (a Resist's of `school` only): the strongest one's amount, a spell's and
+// a potion's do not add up (plan alchemy-elements); 0 without one.
 [[nodiscard]] int buffAmount(const Character& c, SpellEffect effect, Skill school = Skill::None);
+// The one of them that counts; null without one.
+[[nodiscard]] const Buff* strongestBuff(const Character& c, SpellEffect effect, Skill school = Skill::None);
+// The name of what gave the buff, the spell's or the potion's; empty when the tables lack it.
+[[nodiscard]] std::string buffName(const Tables& tables, const Buff& buff);
 // The party's buff of `effect`; null without one.
 [[nodiscard]] const Buff* partyBuff(const Party& party, SpellEffect effect);
 // Adds `buff` to `to`, in place of one of the same spell (a cast again renews it).
@@ -244,11 +252,11 @@ Item unequip(const Tables& tables, Character& c, int position);
 
 // The character drinks a potion: its effect (the potions table's effect and amount, plus 1 per `per_power` of the
 // potion's power: plan alchemy-base): heal restores health up to healthMax, mana mana up to manaMax, cure_poison
-// clears poisoned, poison sets it (at `now`, game minutes); might does nothing yet (it waits for timed effects,
-// design.md open question 7). An unidentified potion works the same (MM's way). Drunk even when it does nothing now
-// (full health). The message line's text ("Egle drinks the Healing potion", then its row's `says`: ": it tastes of
-// nothing"); the caller uses the item up. Refused (the text says why, `drank` false): not a potion, or the character
-// is dead.
+// clears poisoned, poison sets it (at `now`, game minutes); might and
+// resist are buffs (plan alchemy-elements): potionBuff's, the same potion drunk again renews it. An unidentified potion
+// works the same (MM's way). Drunk even when it does nothing now (full health). The message line's text ("Egle drinks
+// the Healing potion", then its row's `says`: ": it tastes of nothing"); the caller uses the item up. Refused (the text
+// says why, `drank` false): not a potion, or the character is dead.
 struct Drink {
 	bool drank = false;
 	std::string text;
@@ -256,9 +264,13 @@ struct Drink {
 [[nodiscard]] Drink drink(const Tables& tables, Character& c, const Item& item, double now);
 // What a potion's effect amounts to at its power: the row's amount, + 1 per `per_power` of it.
 [[nodiscard]] int potionAmount(const ItemRow& row, int power);
+// The buff a timed potion (might, resist; plan alchemy-elements) of `power` gives at `now`: POTION_MINUTES_PER_POWER
+// game minutes a power (at least one power's: a Potion of might of an old save has none); none for another potion.
+constexpr int POTION_MINUTES_PER_POWER = 30;
+[[nodiscard]] std::optional<Buff> potionBuff(const ItemRow& row, int power, double now);
 
 // A skill's power (plan alchemy-base; MM7's): its level times its rank's factor, normal 1, expert 2, master 3,
-// grandmaster 5; 0 when not known. A potion's power is its brewer's Alchemy power.
+// grandmaster 5; 0 when not known. A brewed potion's power comes of it (brewPower, alchemy.h).
 [[nodiscard]] constexpr int rankFactor(Rank rank) {
 	constexpr std::array<int, RANKS> FACTORS = {1, 2, 3, 5};
 	return FACTORS[static_cast<size_t>(rank)];

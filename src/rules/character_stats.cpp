@@ -69,11 +69,13 @@ int gearBonus(const Tables& tables, const Character& c, Effect effect) {
 }
 
 int currentAttribute(const Tables& tables, const Character& c, Attribute a) {
-	return c.attribute(a) + gearBonus(tables, c, attributeEffect(a));
+	return c.attribute(a) + gearBonus(tables, c, attributeEffect(a)) +
+		   (a == Attribute::Might ? buffAmount(c, SpellEffect::Might) : 0); // plan alchemy-elements
 }
 
 int currentResistance(const Tables& tables, const Character& c, Resistance r) {
-	// The school's Resist spell (Fire and Water Resistance, plan magic-normal-spells) adds to its resistance.
+	// The school's Resist spell (Fire and Water Resistance, plan magic-normal-spells) or potion (plan
+	// alchemy-elements) adds to its resistance, the stronger of them.
 	const Skill school = resistanceSchool(r);
 	return c.resist[static_cast<size_t>(r)] + gearBonus(tables, c, resistanceEffect(r)) +
 		   (school != Skill::None ? buffAmount(c, SpellEffect::Resist, school) : 0);
@@ -247,6 +249,13 @@ StatLine statLine(const Tables& tables, const PartyTables& partyTables, const Ch
 	}
 }
 
+namespace {
+// A stat's line for the buff that adds to it: "\n+7 from the Potion of fire resistance"; empty without one.
+std::string buffText(const Tables& tables, const Buff* buff) {
+	return buff == nullptr ? "" : std::format("\n{} from the {}", signedText(buff->amount), buffName(tables, *buff));
+}
+} // namespace
+
 std::string statInfo(const Tables& tables, const PartyTables& partyTables, const Character& c, StatRow row) {
 	const int r = static_cast<int>(row);
 	const StatLine line = statLine(tables, partyTables, c, row);
@@ -259,11 +268,13 @@ std::string statInfo(const Tables& tables, const PartyTables& partyTables, const
 			line.base,
 			signedText(attributeBonus(partyTables, currentAttribute(tables, c, a))),
 			ATTRIBUTE_USES[static_cast<size_t>(a)],
-			gearText(tables, c, attributeEffect(a))
+			gearText(tables, c, attributeEffect(a)) +
+				(a == Attribute::Might ? buffText(tables, strongestBuff(c, SpellEffect::Might)) : "")
 		);
 	}
 	if (row >= StatRow::Fire) {
 		const auto res = static_cast<Resistance>(r - static_cast<int>(StatRow::Fire));
+		const Skill school = resistanceSchool(res);
 		return std::format(
 			"{} resistance {} / {}: less {} damage taken\nThe class's base {}{}",
 			line.label,
@@ -271,7 +282,8 @@ std::string statInfo(const Tables& tables, const PartyTables& partyTables, const
 			line.base,
 			RESISTANCE_NAMES[static_cast<size_t>(res)],
 			line.base,
-			gearText(tables, c, resistanceEffect(res))
+			gearText(tables, c, resistanceEffect(res)) +
+				(school != Skill::None ? buffText(tables, strongestBuff(c, SpellEffect::Resist, school)) : "")
 		);
 	}
 	switch (row) {

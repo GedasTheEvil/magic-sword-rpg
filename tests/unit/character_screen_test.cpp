@@ -637,7 +637,7 @@ TEST_CASE("item-info-box: the type, the numbers, the description, the value and 
 
 	const ItemInfoBox berry = box(Item{"bilberry"});
 	CHECK(berry.type == "Reagent");
-	CHECK(berry.lines.empty());
+	CHECK(berry.lines == std::vector<std::string>{"Power: 1"}); // plan alchemy-elements
 	CHECK(berry.value == "2");
 	const ItemInfoBox key = box(Item{"granary_key"});
 	CHECK(key.type == "Key");

@@ -2,25 +2,44 @@
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold. identify: the Identify item power it needs (plan unidentified-items): empty or 0 known when
-# found, 1 to 6 found unidentified ("Unknown potion"; any file may have the column). effect: what drinking it does
-# (plan inventory-ux; dropped on the paper doll): none, heal (amount: health, up to the maximum), mana (amount: mana,
-# up to the maximum), cure_poison (clears poisoned), poison (sets it), might (no effect yet: it waits for timed
-# effects); amount: its size. Plan alchemy-base (design.md Alchemy; the mixes: alchemy.tsv): per_power: + 1 to the
-# amount per this much of the potion's power (empty: flat, an essence's 3 whatever its power); power: the power of
-# one bought or found (a brewed one: its brewer's Alchemy power); says: what the drinker notices, after the drink's
+# found, 1 to 6 found unidentified ("Unknown potion"; any file may have the column). effect: what drinking it does (plan
+# inventory-ux; dropped on the paper doll): none, heal (amount: health, up to the maximum), mana (amount: mana, up to
+# the maximum), cure_poison (clears poisoned), poison (sets it), might (might up by amount) and resist (the resistance
+# of the `resist` column up by amount: fire, air, water, earth, body), both for 30 game minutes a power (plan
+# alchemy-elements); amount: its size. Plan alchemy-base (design.md Alchemy; the mixes: alchemy.tsv): per_power: + 1 to
+# the amount per this much of the potion's power (empty: flat, an essence's 3 whatever its power); power: the power of
+# one bought or found (a brewed one: brewPower, src/rules/alchemy.h); says: what the drinker notices, after the drink's
 # line. An oil (plan weapon-oils, src/rules/weapon_oils.h), dropped on a weapon: coat: the damage type of its extra
 # damage; coat_damage: how much a hit; coat_per_power: + 1 to it per this much of the oil's power; it lasts 60 game
-# minutes + 10 a power. Drunk, its effect works as any potion's. Every potion is the bottle (model potion_bottle: the empty bottle filled), its liquid's colour its texture.
+# minutes + 10 a power. coat_drain (plan alchemy-elements): yes: it adds nothing to the hit, coat_damage is the health
+# the monster loses every 3 seconds for 30 after it, cut by its resistance to `coat`. Drunk, its effect works as any
+# potion's. Every potion is the bottle (model potion_bottle: the empty bottle filled), its liquid's colour its texture.
 # type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
 # description: the info box's text, one to three sentences in our own world's voice; every item has one.
-id	name	picture	model	texture	value	identify	effect	amount	per_power	power	says	coat	coat_damage	coat_per_power	type	description
-potion_healing	Healing potion		potion_bottle	bottle_healing	25		heal	5	2	10						Rose essence calmed with snowdrop white. It closes wounds and leaves a taste of cranberries. (Drop it on a character's figure to drink it.)
-potion_mana	Mana potion		potion_bottle	bottle_mana	25		mana	5	2	10						Sky-blue essence cleared with snowdrop white. The head grows light, and the forgotten words come back. (Drop it on a character's figure to drink it.)
-potion_might	Potion of might		potion_bottle	bottle_might	60	2	might	5								Thick, brown and warm without a fire. The arms feel strong for a while; the head does not notice the difference. (Drop it on a character's figure to drink it.)
-potion_antidote	Antidote		potion_bottle	bottle_antidote	30	1	cure_poison									Yellow essence turned against itself with snowdrop white. It drives the poison out, not gently. (Drop it on a character's figure to drink it.)
-essence_magic	Essence of magic		potion_bottle	bottle_essence_magic	8		mana	3							Essence	The sky-blue colour of bilberries and linden blossom. A sip gives back a little mana; mixed with the white or the dark it becomes more.
-essence_health	Essence of health		potion_bottle	bottle_essence_health	8		heal	3							Essence	The rose colour of lingonberries and St John's wort. A sip gives back a little health; mixed with the white or the dark it becomes more.
-essence_poison	Essence of poison		potion_bottle	bottle_essence_poison	8		poison				it is poison				Essence	The yellow colour of fly agaric and wormwood. Do not drink it. Mixed with the white it cures, with the dark it goes on a blade.
-potion_white	White potion		potion_bottle	bottle_white	8		none				it tastes of nothing					Snowdrops steeped until the water turns to milk. It does nothing alone, but it makes another colour protect or cure.
-potion_dark	Dark potion		potion_bottle	bottle_dark	8		none				it burns the throat					Nightshade boiled down black. It does nothing good alone, but it makes another colour harm.
-poison_oil	Poison oil		potion_bottle	bottle_poison_oil	30		poison			10	it is poison	poison	2	5	Weapon oil	A yellow oil that clings to iron. (Drop it on a weapon to coat it; do not drink it.)
+id	name	picture	model	texture	value	identify	effect	amount	per_power	power	says	resist	coat	coat_damage	coat_per_power	coat_drain	type	description
+potion_healing	Healing potion		potion_bottle	bottle_healing	25		heal	5	2	10								Rose essence calmed with snowdrop white. It closes wounds and leaves a taste of cranberries. (Drop it on a character's figure to drink it.)
+potion_mana	Mana potion		potion_bottle	bottle_mana	25		mana	5	2	10								Sky-blue essence cleared with snowdrop white. The head grows light, and the forgotten words come back. (Drop it on a character's figure to drink it.)
+potion_might	Potion of might		potion_bottle	bottle_might	60	2	might	5		10								Thick, brown and warm without a fire. The arms feel strong for a while; the head does not notice the difference. (Drop it on a character's figure to drink it.)
+potion_antidote	Antidote		potion_bottle	bottle_antidote	30	1	cure_poison											Yellow essence turned against itself with snowdrop white. It drives the poison out, not gently. (Drop it on a character's figure to drink it.)
+essence_magic	Essence of magic		potion_bottle	bottle_essence_magic	8		mana	3									Essence	The sky-blue colour of bilberries and linden blossom. A sip gives back a little mana; mixed with the white or the dark it becomes more.
+essence_health	Essence of health		potion_bottle	bottle_essence_health	8		heal	3									Essence	The rose colour of lingonberries and St John's wort. A sip gives back a little health; mixed with the white or the dark it becomes more.
+essence_poison	Essence of poison		potion_bottle	bottle_essence_poison	8		poison				it is poison						Essence	The yellow colour of fly agaric and wormwood. Do not drink it. Mixed with the white it cures, with the dark it goes on a blade.
+potion_white	White potion		potion_bottle	bottle_white	8		none				it tastes of nothing							Snowdrops steeped until the water turns to milk. It does nothing alone, but it makes another colour protect or cure.
+potion_dark	Dark potion		potion_bottle	bottle_dark	8		none				it burns the throat							Nightshade boiled down black. It does nothing good alone, but it makes another colour harm.
+poison_oil	Poison oil		potion_bottle	bottle_poison_oil	30		poison			10	it is poison		poison	2	5		Weapon oil	A yellow oil that clings to iron. (Drop it on a weapon to coat it; do not drink it.)
+essence_fire	Essence of fire		potion_bottle	bottle_essence_fire	14		none				it burns, and that is all						Essence	Rose and yellow make orange. The bottle is never quite cold. Mixed with the white it keeps fire off, with the dark it puts fire on a blade.
+essence_earth	Essence of earth		potion_bottle	bottle_essence_earth	14		none				it tastes of clay						Essence	Sky-blue and yellow make green. A grey sand settles in it, however long it is shaken. Mixed with the white it wards off the earth, with the dark it arms a blade with it.
+essence_body	Essence of the body		potion_bottle	bottle_essence_body	14		none				the heart beats twice						Essence	Rose and sky-blue make violet. Held in the hand, it beats like a pulse. Mixed with the white it hardens the flesh, with the dark it bruises it.
+essence_water	Essence of water		potion_bottle	bottle_essence_water	20		none				it is wet						Essence	Green with more sky-blue makes turquoise. It leans to the side of the bottle where the river is. Mixed with the white it wards off water, with the dark it arms a blade with it.
+essence_air	Essence of air		potion_bottle	bottle_essence_air	20		none				the ears pop						Essence	Violet with more sky-blue makes indigo. The bottle weighs less full than empty. Mixed with the white it wards off the storm, with the dark it arms a blade with it.
+potion_resist_fire	Potion of fire resistance		potion_bottle	bottle_resist_fire	60	3	resist	5	2	10		fire						An orange as pale as a morning. A coal can be held in the hand, though not for a bet. (Drop it on a character's figure to drink it.)
+potion_resist_earth	Potion of earth resistance		potion_bottle	bottle_resist_earth	60	3	resist	5	2	10		earth						Milky green. A falling stone hurts less than it should. (Drop it on a character's figure to drink it.)
+potion_resist_body	Potion of body resistance		potion_bottle	bottle_resist_body	60	3	resist	5	2	10		body						Pale violet. The flesh takes a blow meant for it and forgets it. (Drop it on a character's figure to drink it.)
+potion_resist_water	Potion of water resistance		potion_bottle	bottle_resist_water	60	3	resist	5	2	10		water						Pale turquoise. The river lets go of whoever drank it. (Drop it on a character's figure to drink it.)
+potion_resist_air	Potion of air resistance		potion_bottle	bottle_resist_air	60	3	resist	5	2	10		air						A thin indigo, like the sky after thunder. The hair lies flat in any storm. (Drop it on a character's figure to drink it.)
+fire_oil	Fire oil		potion_bottle	bottle_fire_oil	45		none			10	it burns the throat		fire	2	5		Weapon oil	A dark orange oil that smokes on iron. (Drop it on a weapon to coat it; do not drink it.)
+earth_oil	Earth oil		potion_bottle	bottle_earth_oil	45		none			10	it burns the throat		earth	2	5		Weapon oil	A dark green oil, gritty between the fingers. A blade coated with it falls as heavy as a stone. (Drop it on a weapon to coat it; do not drink it.)
+body_oil	Body oil		potion_bottle	bottle_body_oil	45		none			10	it burns the throat		body	2	5		Weapon oil	A dark violet oil. Where it touches, the flesh turns on itself. (Drop it on a weapon to coat it; do not drink it.)
+water_oil	Water oil		potion_bottle	bottle_water_oil	45		none			10	it burns the throat		water	2	5		Weapon oil	A dark turquoise oil that never dries. The cut it leaves is cold as a well. (Drop it on a weapon to coat it; do not drink it.)
+air_oil	Air oil		potion_bottle	bottle_air_oil	45		none			10	it burns the throat		air	2	5		Weapon oil	A dark indigo oil. It crackles when the blade is drawn. (Drop it on a weapon to coat it; do not drink it.)
+wasting_oil	Wasting oil		potion_bottle	bottle_wasting_oil	45		none			10	it burns the throat		poison	1	10	yes	Weapon oil	The rose colour gone bad with nightshade. The blade cuts no deeper, but the wound does not close and the life runs out of it. (Drop it on a weapon to coat it; do not drink it.)

@@ -14,7 +14,7 @@
 // Alchemy (plan alchemy-base, design.md Alchemy), GL-free: a reagent or a potion dropped on an empty bottle or a potion
 // in a character's grid is brewed by that character. alchemy.tsv's row for the pair (Tables::mix) says the result and
 // the rank it needs: a reagent in a bottle needs no skill (a basic colour), two potions Alchemy at the row's rank. The
-// result carries the brewer's power (skillPower, character.h). A pair with no row, a brewer below the row's rank, or
+// result carries its power (brewPower). A pair with no row, a brewer below the row's rank, or
 // two potions with no Alchemy explode, MM's way: both inputs lost, the brewer hurt by the higher input's tier.
 // tests/unit/alchemy_test.cpp.
 
@@ -44,6 +44,11 @@ struct Brew {
 // The brewer mixes `held` into `target` (mixable): brewed, or exploded (the damage taken, damageCharacter's, physical,
 // rolled with `rng`). Refused, nothing changed, when the brewer is not conscious.
 [[nodiscard]] Brew brew(const Tables& tables, Character& brewer, const Item& held, const Item& target, Rng& rng);
+
+// The power of what the brewer makes (plan alchemy-elements, the user 2026-12-22). A reagent in a bottle: the brewer's
+// Alchemy power (skillPower, character.h) + the reagent's own (reagents.tsv `power`). Two potions: the Alchemy power or
+// the mean of theirs, rounded down, the higher.
+[[nodiscard]] int brewPower(const Tables& tables, const Character& brewer, const Item& held, const Item& target);
 
 // Whether a drinker keeps the empty bottle (the user, 2026-12-20: an alchemist is careful): Alchemy at expert or
 // above; anyone else breaks it.

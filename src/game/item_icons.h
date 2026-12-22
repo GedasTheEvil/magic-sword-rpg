@@ -8,6 +8,7 @@
 #include "../render/font.h"
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
+#include "../rules/item.h"
 #include "../world/tables.h"
 #include <map>
 #include <string>
@@ -27,7 +28,7 @@ class ItemIcons {
 	// The "?" in the top right corner of an unidentified item (plan unidentified-items), in `small`; between shapes.
 	static void unknownMark(const ui::Rect& r, Font& small);
 	// A drop of the oil's colour in the top left corner of a coated weapon (plan weapon-oils); between shapes.
-	static void coatMark(const ui::Rect& r, DamageType type);
+	static void coatMark(const ui::Rect& r, const Coat& coat);
 
   private:
 	std::map<std::string, Texture> pictures_; // by file
