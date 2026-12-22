@@ -1,15 +1,21 @@
 #include "portrait_pictures.h"
 #include <string>
 
-int PortraitPictures::texture(int portrait, Expression e) {
-	const auto key = std::make_pair(portrait, e);
-	if (const auto it = textures_.find(key); it != textures_.end())
+int PortraitPictures::load(const std::string& picture) {
+	if (const auto it = textures_.find(picture); it != textures_.end())
 		return it->second.ID();
-	Texture& t = textures_[key];
-	const std::string path = MEDIA_DIR + portraitPicture(portrait, e);
+	Texture& t = textures_[picture];
+	const std::string path = MEDIA_DIR + picture;
 	if (t.LoadPNG(path.c_str(), TexFilter::Mipmapped) != 0)
 		t.ClampToEdge();
 	return t.ID();
+}
+
+int PortraitPictures::texture(int portrait, Expression e) { return load(portraitPicture(portrait, e)); }
+
+int PortraitPictures::texture(int portrait, IdleFrame f) {
+	const int id = load(idlePicture(portrait, f));
+	return id != 0 ? id : texture(portrait, Expression::Neutral);
 }
 
 void loadPortraits(std::array<Texture, PORTRAITS>& portraits) {

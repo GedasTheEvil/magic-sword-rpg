@@ -1,4 +1,4 @@
-"""Tests of tools/portraits.py's sex table (plan portrait-sex-name): python3 -I tools/portraits_test.py"""
+"""Tests of tools/portraits.py's sex table (plan portrait-sex-name) and looks (plan living-portraits): python3 -I tools/portraits_test.py"""
 
 import os
 import re
@@ -53,6 +53,31 @@ class SexTableTest(unittest.TestCase):
                     f.write(text)
                 with self.assertRaises(ValueError):
                     portraits.read_sex_table(path)
+
+
+class LooksTest(unittest.TestCase):
+    ROOT = portraits.ROOT
+
+    def read(self, *path):
+        with open(os.path.join(self.ROOT, *path), encoding="utf-8") as f:
+            return f.read()
+
+    def test_the_game_and_blender_name_the_same_looks(self):
+        header = self.read("src", "rules", "portrait.h")
+
+        def names(array):
+            return re.findall(r'"(\w+)"', re.search(array + r"[^=]*=\s*\{([^}]*)\}", header).group(1))
+
+        self.assertEqual(names("EXPRESSION_NAMES"), portraits.EXPRESSIONS)
+        self.assertEqual(names("IDLE_FRAME_NAMES"), ["neutral", *portraits.IDLE])
+        bust = self.read("tools", "blender", "models", "portrait_bust.py")
+        idle = bust[bust.index("\nIDLE = {"):bust.index("\nDIST")]
+        self.assertEqual(re.findall(r'^    "(\w+)":', idle, re.M), portraits.IDLE)
+
+    def test_every_portrait_has_every_look(self):
+        missing = [f"{n}/{look}" for n in range(len(portraits.FACES)) for look in portraits.EXPRESSIONS + portraits.IDLE
+                   if not os.path.exists(os.path.join(portraits.OUT, str(n), look + ".png"))]
+        self.assertEqual(missing, [])
 
 
 if __name__ == "__main__":

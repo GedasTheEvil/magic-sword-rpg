@@ -21,6 +21,7 @@
 #include "../world/game_time.h"
 #include "../world/minimap.h"
 #include <array>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -83,6 +84,8 @@ void drawPartyArrow(float x, float y, float length, float yawDeg);
 
 class PartyHud {
   public:
+	// `seed`: the portraits' idle motion (plan living-portraits), the same one the same blinks.
+	explicit PartyHud(std::uint64_t seed) : idle_(seed) {}
 	// Draws it over the frame in a resX x resY window; GL state as the 3D view left it (depth test off while it draws).
 	// Its textures go with it: destroy it before the GL context.
 	void draw(const PartyHudFrame& frame, int resX, int resY, int now);
@@ -95,9 +98,11 @@ class PartyHud {
 	Texture spellbookIcon_, conditionIcons_, hudIcons_; // hudIcons_: food, gold (plan hud-food-gold)
 	IconTextures spellIcons_{SPELL_ICONS_DIR}; // the buffs' (plan magic-normal-spells)
 	PortraitPictures portraits_;
+	IdleFaces idle_; // plan living-portraits
 	bool loaded_ = false;
 	void load();
 
+	void updateIdle(const PartyHudFrame& frame, int now);
 	void portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member, int now);
 	void spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void compass(const ui::Rect& r, float yawDeg);

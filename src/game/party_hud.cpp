@@ -176,6 +176,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	ui::panelFill(layout.bar, 1.f);
 	ui::ornamentBand(layout.band);
 	ui::line(0.f, layout.bar.h, canvasW, layout.bar.h, ui::WOOD, 1.f, 2.f);
+	updateIdle(frame, now);
 	for (int i = 0; i < ui::PARTY_SLOTS; i++)
 		portrait(frame, layout.slots[i], i, now);
 	spellbookButton(layout, frame);
@@ -215,6 +216,16 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	ui::endScreen();
 }
 
+// The neutral faces' blinks, glances, head rolls and yawns (plan living-portraits).
+void PartyHud::updateIdle(const PartyHudFrame& frame, int now) {
+	const GameState& g = *frame.game;
+	std::array<Expression, PARTY_SIZE> faces{};
+	for (int i = 0; i < PARTY_SIZE; i++)
+		faces[static_cast<size_t>(i)] = g.hurtFaces
+											.expression(*frame.tables, g.party.members[static_cast<size_t>(i)], i, now);
+	idle_.update(faces, yawnsMore(g.time.hour()), now);
+}
+
 void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member, int now) {
 	const PartyTables& tables = *frame.tables;
 	const Character& c = frame.game->party.members[static_cast<size_t>(member)];
@@ -226,11 +237,13 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 	ui::beginShapes();
 	// The face shows the condition (plan portraits): no tint over it, the icon names it.
 	const Condition worst = worstCondition(tables, c.conditions);
-	const int hurtAt = frame.game->hurtFaces.hurtAt(member);
+	const Expression face = expressionOf(worst, frame.game->hurtFaces.hurtAt(member), now);
+	const int picture = face == Expression::Neutral ? portraits_.texture(c.portrait, idle_.frame(member))
+													: portraits_.texture(c.portrait, face);
 	// Recovering after a blow (plan monster-combat): greyed.
 	const float grey = frame.recovering[static_cast<size_t>(member)] > 0.f ? RECOVERING_TINT : 1.f;
-	if (const int id = portraits_.texture(c.portrait, expressionOf(worst, hurtAt, now)); id != 0)
-		ui::texturedRect(f, id, {grey, grey, grey});
+	if (picture != 0)
+		ui::texturedRect(f, picture, {grey, grey, grey});
 	else
 		ui::field(f, 1.f);
 	ui::strokeRect(f, ui::WOOD, 1.f, 1.5f);

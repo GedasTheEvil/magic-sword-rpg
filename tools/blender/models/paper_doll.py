@@ -511,6 +511,21 @@ class Head:
         return doll_body.region(self.src, lambda i, co: W["body"][i] > 0.5 and co.z > zc, 0, name, grow=grow)
 
 
+# The neutral head an idle frame's garments and headgear are cut by (plan living-portraits; none: the figure's own):
+# a turned head's then have the neutral one's edges, no faces more or less at the neck.
+CUT_BY = None
+
+
+def cut_region(src, keep, name, grow):
+    """The faces of the body `src` where keep(i, co), `grow` out, its edges straightened; with CUT_BY `co` is where
+    the vertex is on that head's body."""
+    if CUT_BY:
+        at = CUT_BY.src.data.vertices
+        return doll_body.region(src, lambda i, co: keep(i, at[i].co), 0, name, grow=grow, fill=False,
+                                smooth=EDGE_SMOOTH)
+    return doll_body.region(src, keep, 0, name, grow=grow, fill=False, smooth=EDGE_SMOOTH)
+
+
 def remesh(ob, voxel, smooth, factor=0.6):
     r = ob.modifiers.new("remesh", "REMESH")
     r.mode = "VOXEL"
@@ -705,10 +720,10 @@ def hairline(head, kind):
 def scalp(head, name, mat, kind, grow=0.003, thick=0.005, keep=None, low=None):
     """The hair on the head above its hairline (`kind`), a shell `thick`; `keep(co)` also true (none: all), down to
     the height `low` (none: the head's cut)."""
-    above = hairline(head, kind)
+    above = hairline(CUT_BY or head, kind)
     zc = head.zcut if low is None else low
-    ob = doll_body.region(head.src, lambda i, co: W["body"][i] > 0.5 and co.z > zc and above(co) > 0
-                          and (keep is None or keep(co)), 0, name, grow=grow, fill=False, smooth=EDGE_SMOOTH)
+    ob = cut_region(head.src, lambda i, co: W["body"][i] > 0.5 and co.z > zc and above(co) > 0
+                    and (keep is None or keep(co)), name, grow)
     thicken(ob, thick)
     ob.data.materials.append(mat)
     return ob
@@ -738,7 +753,7 @@ def hair_parts(face, head, objs, cards=None):
         if style == "curls":
             objs.append(shell(head, "hair", hair, 0.01, HAIRLINE, extra=curls))
         elif style == "tonsure":
-            crown = tonsure(head)
+            crown = tonsure(CUT_BY or head)
             objs.append(scalp(head, "hair", hair, "short", keep=lambda co: crown(co) < 0.5))
         else:
             objs.append(scalp(head, "hair", hair, "short" if style == "short" else "long"))
@@ -804,17 +819,17 @@ def veil_parts(face, head, objs):
     """A veil over the head (plan germanic-faces): from the brow down over the ears and the nape, falling on the
     shoulders and the back; under it a `wimple` (when the face names one) framing the face and wrapping the throat
     and chin, on the shoulders."""
-    inv = head.frame.inverted()
-    mc, _, _ = mouth(head)
+    cut = CUT_BY or head
+    inv = cut.frame.inverted()
+    mc, _, _ = mouth(cut)
     neck = J["neck"]
     grow = 0.016
     if face.get("wimple"):
         white = material("wimple_" + face["wimple"], hexc(face["wimple"]), rough=0.85, noise=0.2, scale=90, bump=0.15)
-        hood = hairline(head, "hood")
-        objs.append(thicken(doll_body.region(
+        hood = hairline(cut, "hood")
+        objs.append(thicken(cut_region(
             head.src, lambda i, co: W["body"][i] > 0.5 and co.z > neck.z - 0.05
-            and (hood(co) > 0 or (inv @ co).z < mc.z - 0.05), 0, "wimple", grow=0.012, fill=False,
-            smooth=EDGE_SMOOTH), 0.006))
+            and (hood(co) > 0 or (inv @ co).z < mc.z - 0.05), "wimple", 0.012), 0.006))
         objs[-1].data.materials.append(white)
         cape = cloth_region(head.src, "wimple_cape", white, lambda i, co: W["tights"][i] > 0.5 and co.z > 1.4
                             and W["arms"][i] < 0.5, 0.022)
@@ -898,7 +913,7 @@ EDGE_SMOOTH = 8  # iterations straightening a garment's, the hair's and the bear
 
 def cloth_region(src, name, mat, keep, grow):
     """A garment: the faces of the body's helpers (tights, skirt) where keep(i, co), `grow` out."""
-    ob = doll_body.region(src, keep, 0, name, grow=grow, fill=False, smooth=EDGE_SMOOTH)
+    ob = cut_region(src, keep, name, grow)
     ob.data.materials.append(mat)
     return ob
 

@@ -1,0 +1,21 @@
+# Plan living-portraits: the party bar's faces move on a script's fixed random stream, also behind the character screen
+# (the world waits; faster to draw): still, Darius blinks at about 3.0 s, glances left and Eglė up at about 8.4 s; a
+# hit cuts Darius's glance short (the hurt face).
+map pagirys
+at 230 262
+face 0
+wait 1
+key I
+wait 1
+expect screen == character
+shot still
+wait 2944ms
+shot blink
+wait 5400ms
+shot glance
+key Escape
+wait 1
+expect screen == game
+key H
+wait 2
+shot hurt

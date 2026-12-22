@@ -393,7 +393,10 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 		return GameEnd::Quit;
 	}
 	auto screensPhase = std::make_unique<LoadPhase>("HUD and screens");
-	auto hud = std::make_unique<PartyHud>(); // its textures go before the GL context
+	const bool sameEveryTime = Scenario::running() || !o.shotPath.empty();
+	auto hud = std::make_unique<PartyHud>(
+		sameEveryTime ? 1U : SDL_GetTicksNS()
+	); // its textures go before the GL context
 	auto restScreen = std::make_unique<RestScreen>(); // plan calendar: its fonts too
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
 	links->setPeople(&tables, &s.talk);

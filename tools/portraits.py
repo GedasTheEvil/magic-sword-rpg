@@ -4,13 +4,14 @@ body, hair and clothes as the doll, a close-up of the head and shoulders, the ex
 targets and a tilt of the head), then finished here: a painted backdrop, the looks that are colour (hurt's red edge,
 sick's green, dead's grey, stoned's stone and cracks), a brushy filter, and down to the bar's size.
 
-    python3 tools/portraits.py [--only N,...] [--looks a,b] [--sheet tmp/portraits.png] [--samples N] [--no-render]
+    python3 tools/portraits.py [--only N,...] [--looks a,b] [--sheet tmp/portraits.png] [--samples N] [--threads N] [--no-render]
     python3 tools/portraits.py --npcs [--only id,...] [--sheet tmp/npcs.png] [--samples N] [--no-render]
 
-Writes media/textures/portraits/<n>/<expression>.png (SIZE x SIZE, n 0 to 23; the expressions in EXPRESSIONS'
-order, src/rules/portrait.h's) and, with --sheet, a contact sheet: a row a portrait, a column an expression, and the
-neutral faces at the party bar's size. The renders stay in tmp/portraits/ (--no-render reuses them). A character's
-`portrait` (party_default.tsv) is n. Our own faces: never copy a face from another game.
+Writes media/textures/portraits/<n>/<look>.png (SIZE x SIZE, n 0 to 23): the expressions (EXPRESSIONS, src/rules/
+portrait.h's) and the idle frames (IDLE, plan living-portraits: a blink, a turned head, a yawn; --looks idle: all of
+them). With --sheet, a contact sheet: a row a portrait, a column a look, and the first one at the party bar's size.
+The renders stay in tmp/portraits/ (--no-render reuses them). A character's `portrait` (party_default.tsv) is n. Our
+own faces: never copy a face from another game.
 
 --npcs (plan village-npcs): the village's people instead (tools/blender/models/villagers.py, their bodies and looks),
 their neutral face only, framed and finished as the party's: media/textures/npcs/<id>.png (renders in tmp/portraits/
@@ -40,6 +41,9 @@ import media_paths  # noqa: E402  (plan media-groups: files in group folders)
 
 NPC_RENDERS = os.path.join(RENDERS, "npcs")
 EXPRESSIONS = ["neutral", "hurt", "afraid", "sick", "unconscious", "dead", "stoned"]
+# The idle frames (plan living-portraits), src/rules/portrait.h's IDLE_FRAME_NAMES: finished as the neutral face.
+IDLE = ["blink_half", "blink", "look_left_half", "look_left", "look_right_half", "look_right", "look_up", "look_down",
+        "look_up_left", "look_up_right", "yawn_1", "yawn_2", "yawn_3"]
 
 
 def c(hexcode):
@@ -287,10 +291,10 @@ def finish(p, face, look, seed):
 # ---------------------------------------------------------------- one portrait
 
 
-def render(which, looks, samples):
+def render(which, looks, samples, threads=0):
     """The busts in RENDERS/<n>/<look>.png (RGBA, S x S), by Blender."""
-    cmd = [BLENDER, "-b", "--python", os.path.join(ROOT, "tools", "blender", "models", "portrait_bust.py"), "--",
-           "--out", RENDERS, "--only", ",".join(str(n) for n in which), "--looks", ",".join(looks),
+    cmd = [BLENDER, "-b", "-t", str(threads), "--python",
+           os.path.join(ROOT, "tools", "blender", "models", "portrait_bust.py"), "--", "--out", RENDERS, "--only", ",".join(str(n) for n in which), "--looks", ",".join(looks),
            "--samples", str(samples), "--size", str(S)]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
 
@@ -320,10 +324,10 @@ def compose(n, look, face=None, renders=RENDERS, seed=None):
 
 
 def sheet(pictures, path):
-    """A contact sheet: a row a portrait, a column an expression; on the right, neutral at the bar's size."""
+    """A contact sheet: a row a portrait, a column a look; on the right, the first at the bar's size."""
     small = 96
     rows = len(pictures)
-    cols = len(EXPRESSIONS)
+    cols = max(len(row) for row in pictures)
     w = cols * (SIZE + 4) + small + 8
     img = Image.new("RGB", (w, rows * (SIZE + 4)), (40, 30, 24))
     for r, row in enumerate(pictures):
@@ -337,9 +341,10 @@ def sheet(pictures, path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--only", help="portraits by number, comma separated")
-    ap.add_argument("--looks", help="expressions, comma separated (default all)")
+    ap.add_argument("--looks", help="expressions and idle frames, comma separated; idle: the idle frames (default all)")
     ap.add_argument("--sheet", help="also write a contact sheet here")
     ap.add_argument("--samples", type=int, default=48, help="Cycles samples a render")
+    ap.add_argument("--threads", type=int, default=0, help="Blender's threads (default 0: all cores)")
     ap.add_argument("--no-render", action="store_true", help="reuse the renders in tmp/portraits")
     ap.add_argument("--no-write", action="store_true", help="only the sheet")
     ap.add_argument("--npcs", action="store_true", help="the village's people (villagers.py), neutral only")
@@ -348,9 +353,10 @@ def main():
         npcs(args)
         return
     which = [int(x) for x in args.only.split(",")] if args.only else list(range(len(FACES)))
-    looks = args.looks.split(",") if args.looks else EXPRESSIONS
+    looks = args.looks.split(",") if args.looks else EXPRESSIONS + IDLE
+    looks = [x for look in looks for x in (IDLE if look == "idle" else [look])]
     if not args.no_render:
-        render(which, looks, args.samples)
+        render(which, looks, args.samples, args.threads)
     pictures = []
     for n in which:
         row = []

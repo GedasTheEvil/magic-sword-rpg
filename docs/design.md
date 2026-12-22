@@ -563,7 +563,12 @@ screen (plan [portrait-sex-name](plan/solved/portrait-sex-name.bug.md)), rendere
 2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/solved/baltic-faces.feature.md), [slavic-faces](plan/solved/slavic-faces.feature.md), [germanic-faces](plan/solved/germanic-faces.feature.md)). Each has 7
 expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is the worst condition's (weak, poisoned,
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
-health while the character is awake.
+health while the character is awake. The portraits live (plan [living-portraits](plan/living-portraits.feature.md); the
+user, 2026-12-21): a neutral face on the party bar blinks every 2 to 6 s (at times twice), and every 8 to 25 s does something else: mostly
+a glance (the whole head turns left, right, up, down or up aside for about a second), rarely a head roll or a yawn
+(more yawns from 22:00 to 5:00). Each member has its own random times. They live on in turn mode and behind a screen, while
+the world waits. No other face moves (hurt, sick, afraid, unconscious, dead, stoned), and a hit cuts an act short.
+The village's people and the creation screen's faces stay still.
 
 Main menu (plan main-menu; the user, 2026-12-18): the game starts on it, MM's way: New game, Load, Save, Options,
 Credits, Exit, as granite buttons under the game's name over a still of the village (Pagirys at evening). Escape in

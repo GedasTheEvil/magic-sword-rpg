@@ -15,14 +15,13 @@ import os
 import sys
 
 import bpy
-from mathutils import Vector as V
+from mathutils import Matrix, Vector as V
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import doll_body  # noqa: E402
 import paper_doll as pd  # noqa: E402
 import villagers  # noqa: E402
 
-EXPRESSIONS = ["neutral", "hurt", "afraid", "sick", "unconscious", "dead", "stoned"]
 # An expression: MPFB's expression units (data/targets/expression/units/<race>/<name>: weight; both sides where a
 # name has "{s}") and the head's tilt (degrees, towards the figure's left; mirrored for odd portraits).
 LOOKS = {
@@ -36,14 +35,49 @@ LOOKS = {
     "dead": ({"eye-{s}-closure": 1.0, "mouth-open": 0.3, "mouth-depression": 0.3}, 18),
     "stoned": ({}, 0),
 }
+# The idle frames (plan living-portraits; src/rules/portrait.h's IdleFrame): the neutral face with a blink, a turned
+# head or a yawn, the camera where the neutral face put it. Units as above, then the head's turn in degrees: yaw (above
+# 0 to the picture's right) and pitch (above 0 down). The head turns, not the eyes: MPFB has no gaze units.
+SIDE, UP, DOWN = 18, -10, 11
+IDLE = {
+    "blink_half": ({"eye-{s}-closure": 0.35}, 0, 0),
+    "blink": ({"eye-{s}-closure": 1.0}, 0, 0),
+    "look_left_half": ({}, -SIDE / 2, 0),
+    "look_left": ({}, -SIDE, 0),
+    "look_right_half": ({}, SIDE / 2, 0),
+    "look_right": ({}, SIDE, 0),
+    "look_up": ({}, 0, UP),
+    "look_down": ({"eye-{s}-closure": 0.2}, 0, DOWN),
+    "look_up_left": ({}, -SIDE * 0.8, UP * 0.8),
+    "look_up_right": ({}, SIDE * 0.8, UP * 0.8),
+    "yawn_1": ({"mouth-open": 0.35, "eye-{s}-closure": 0.2, "eyebrows-{s}-up": 0.2}, 0, -2),
+    "yawn_2": ({"mouth-open": 0.75, "eye-{s}-closure": 0.55, "eyebrows-{s}-up": 0.5}, 0, -4),
+    "yawn_3": ({"mouth-open": 0.85, "eye-{s}-closure": 0.9, "eyebrows-{s}-up": 0.8}, 0, -6),
+}
 DIST = 1.0  # the camera's distance from the eyes (metres)
 VIEW_H = 0.33  # the frame's height at the eyes (metres): the head and the top of the shoulders
 DROP = 0.05  # the frame's centre below the eyes
 
 
+def head_pose(n, look):
+    """Portrait n's head for a look: the tilt (mirrored for odd portraits), the yaw and the pitch (degrees)."""
+    if look in IDLE:
+        return (0, *IDLE[look][1:])
+    return (LOOKS[look][1] * (1 if n % 2 == 0 else -1), 0, 0)
+
+
+def stand_still(n):
+    """Portrait n's neutral head (its body in the scene, unseen), for its idle frames: their garments are cut by it
+    (pd.CUT_BY) and the camera stays where it put it."""
+    pd.BODY.tilt_head(0)
+    src = pd.BODY.body(n, "neutral_%s" % n)
+    src["skip"] = True  # pd.layer: not rendered
+    return pd.Head(src)
+
+
 def targets(n, look):
     race = "african" if doll_body.MACROS[n].get("race", {}).get("african", 0) > 0.5 else "caucasian"
-    units, _ = LOOKS[look]
+    units = (IDLE if look in IDLE else LOOKS)[look][0]
     out = {}
     for name, w in units.items():
         for s in (("left", "right") if "{s}" in name else ("",)):
@@ -84,17 +118,19 @@ def main():
         return
     faces = pd.faces()
     which = [int(x) for x in args.only.split(",")] if args.only else range(len(faces))
-    looks = args.looks.split(",") if args.looks else EXPRESSIONS
+    looks = args.looks.split(",") if args.looks else [*LOOKS, *IDLE]
     for n in which:
+        still = stand_still(n)
         for look in looks:
-            tilt = LOOKS[look][1] * (1 if n % 2 == 0 else -1)
-            pd.BODY.tilt_head(tilt)
+            pd.CUT_BY = still if look in IDLE else None
+            pd.BODY.tilt_head(*head_pose(n, look))
             objs, hand, frame = pd.figure(faces[n], n, targets(n, look))
-            frame_camera(frame, args.size)
+            frame_camera(Matrix.Rotation(pd.YAW, 4, "Z") @ still.frame if look in IDLE else frame, args.size)
             path = os.path.join(args.out, str(n), look + ".png")
             os.makedirs(os.path.dirname(path), exist_ok=True)
             pd.layer(path, objs, hidden=[hand])
             pd.remove(objs + [hand])
+        pd.remove([still.src])
     pd.BODY.tilt_head(0)
 
 

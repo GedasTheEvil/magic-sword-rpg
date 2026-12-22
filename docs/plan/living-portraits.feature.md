@@ -1,6 +1,6 @@
 # Living portraits: blinks, glances and yawns at random
 
-Status: draft 2026-12-21, size L, prio low, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size L, prio low, needs nothing first.
 
 ## Idea
 
@@ -53,9 +53,30 @@ picked by `expressionOf` (worst condition, the hurt face for 0.7 s). No idle mot
 * Docs: design.md Party (portraits come alive: acts, when), glossary (idle face/act), where-is-x row for portraits,
   modeling.md if the eye turn needs a note.
 
+## As built
+
+* 13 idle frames a portrait, the half turns for left and right among them (an 18° snap in one frame is a jump): `IDLE`
+  in `portrait_bust.py`, rendered with `tools/portraits.py --looks idle`. The neutral face rendered anew equals the
+  shipped one to the pixel, and the camera is the neutral face's, so only what moves differs.
+* Turns: 18° aside, 10° up, 11° down (the lids a little lower), the diagonals 80 % of both. Left and right are the
+  picture's. Half a blink is closure 0.35: at 0.5 the eye looked shut already.
+* Garments and headgear are cut out of the body by where its vertices stand, so a turned head moved the neckline a
+  little and pushed shards out of a veil. An idle frame cuts them by the neutral head (`CUT_BY` in `paper_doll.py`).
+* The yawn opens the mouth 0.35, 0.75, 0.85: from about 1 on the inside of the mouth pokes through the cheeks.
+* 312 PNGs, 17 MB more.
+* The rule: `IdleFaces` in `rules/portrait.*`, tuning in `IdleTuning`. After any act the next blink waits its 2 to
+  6 s. Of the acts 12 % are head rolls, 10 % yawns (35 % at night), the rest glances. The head roll goes through the
+  half turns.
+* A weak character does not yawn: its sick face stays still, as every face but the neutral one.
+* `PartyHud` owns the `IdleFaces`, seeded by the clock (a script or `--shot`: always 1). No save data, no off switch.
+* Still: the creation screen's, the save slots' and the villagers' portraits.
+
 ## Play-test
 
-* Start the game and watch the party bar for a minute: each face blinks now and then, turns its head aside, rarely
+`bin/game --play tests/play/living-portraits.txt` (the village by day);
+`bin/game --play tests/play/living-portraits.night.txt` (23:00: more yawns; the second member poisoned)
+
+* Watch the party bar for a minute: each face blinks now and then, turns its head aside, rarely
   rolls it or yawns; no two in step.
 * Frames match: no jump in light, hair or framing between the still face and a blink or a glance.
 * Hit a member (key H): the hurt face shows, no blink over it; a sick or unconscious member stays still.

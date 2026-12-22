@@ -442,17 +442,19 @@ class Bodies:
         pb = self.rig.pose.bones["head"]
         return self.rig.matrix_world @ pb.matrix @ pb.bone.matrix_local.inverted() @ self.rig.matrix_world.inverted()
 
-    def tilt_head(self, degrees):
-        """Tilts the head sideways (about the face's forward axis, at the neck) by `degrees` (0: back to the doll's
-        pose); the bodies posed after it follow."""
+    def tilt_head(self, degrees, yaw=0.0, pitch=0.0):
+        """Turns the head at the neck, in degrees (all 0: back to the doll's pose); the bodies posed after it follow:
+        `degrees` tilts it sideways (about the face's forward axis), `yaw` turns it aside (about the up axis, above 0
+        towards the figure's left: the picture's right), `pitch` nods it (about the side axis, above 0 down)."""
         pb = self.rig.pose.bones["neck02"]
         if not hasattr(self, "_neck_rest"):
             self._neck_rest = pb.matrix.copy()
         pb.matrix = self._neck_rest
         _update()
-        if degrees:
-            fwd = (self.head_turn().to_3x3() @ V((0, -1, 0))).normalized()
-            turn(self.rig, "neck02", Matrix.Rotation(math.radians(degrees), 4, fwd))
+        axes = self.head_turn().to_3x3()  # the face's own axes, before any of the turns
+        for angle, axis in ((degrees, (0, -1, 0)), (pitch, (1, 0, 0)), (yaw, (0, 0, 1))):
+            if angle:
+                turn(self.rig, "neck02", Matrix.Rotation(math.radians(angle), 4, (axes @ V(axis)).normalized()))
 
     def joint(self, bone, tail=False):
         pb = self.rig.pose.bones[bone]
