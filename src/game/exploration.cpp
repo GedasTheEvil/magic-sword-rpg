@@ -307,16 +307,24 @@ void Exploration::clickView(float mx, float my) {
 			ui::message(w.row->name + " is too far to talk to");
 	} else if (i >= 0 && p_.fight.state().isCorpse(i))
 		p_.fight.loot(fightParty(), i);
-	else if (i >= 0 && p_.game.downFor < 0.f) {
-		if (turnAllowsAction())
-			p_.fight.attack(fightParty(), p_.game.selected, i, GameClock::now());
-	} else if (const int plant = i < 0 ? plantAt(ray) : -1; plant >= 0) { // plan foraging
+	else if (i >= 0 && p_.game.downFor < 0.f)
+		clickMonster(i);
+	else if (const int plant = i < 0 ? plantAt(ray) : -1; plant >= 0) { // plan foraging
 		if (p_.game.forage.reaches(static_cast<size_t>(plant), cam.body.x, cam.body.z))
 			pickPlant(plant);
 		else
 			ui::message("The " + p_.game.forage.spots()[static_cast<size_t>(plant)].plant->name + " is too far");
 	} else
 		use();
+}
+
+// plan animal-click-no-attack: an animal is not attacked by a click, only by Q.
+void Exploration::clickMonster(int monster) {
+	const MonsterRow& row = *p_.fight.state().monsters()[static_cast<size_t>(monster)].row;
+	if (const std::optional<std::string> refusal = clickRefusal(row))
+		ui::message(*refusal);
+	else if (turnAllowsAction())
+		p_.fight.attack(fightParty(), p_.game.selected, monster, GameClock::now());
 }
 
 // plan monster-combat; a villager nearer than any monster in view (plan village-walkers): the villagers all turn

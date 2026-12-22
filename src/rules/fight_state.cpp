@@ -20,6 +20,12 @@ constexpr float MISS_SPREAD = 0.15f; // a missing shot flies this far off (a sha
 
 } // namespace
 
+std::optional<std::string> clickRefusal(const MonsterRow& row) {
+	if (row.temper != Temper::Timid)
+		return std::nullopt;
+	return row.name + " can't talk";
+}
+
 std::vector<FightEvent> FightState::takeEvents() { return std::exchange(events_, {}); }
 
 void FightState::say(std::string text) { events_.push_back({FightEvent::Kind::Message, -1, std::move(text)}); }

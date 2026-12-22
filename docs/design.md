@@ -378,7 +378,7 @@ says "Ooze is immune to physical damage"). The party's blows and shots are physi
 less the speed bonus, at least 30 % of it; no armour penalty. Its portrait greys while it recovers. A monster's comes
 from its `speed`. A spell is an action with its own recovery ([Magic](#magic)).
 
-**Attacking:** Q attacks the closest monster in view; a click on a monster attacks that one (in free look the one under
+**Attacking:** Q attacks the closest monster in view; a click on a monster attacks that one (not an animal: [Animals](#monsters); in free look the one under
 the crosshair). The next ready character acts, in party order; a click on a portrait picks who acts next. In reach it
 melees; out of reach it shoots with its ranged slot (a visible missile that can miss, about 30 m, no ammo, MM's), or
 does nothing without a ranged weapon. Z casts the selected (or next ready) character's quick spell ([Magic](#magic)).
@@ -842,13 +842,16 @@ egg cluster, baboon, sand worm) as wildlife of the devil worshippers' south-east
 rest (Anubis, ushabti, mummies, crocodile, hippo, scarab, mimic jar) go (plan
 [dungeon-crawl-cleanup](plan/dungeon-crawl-cleanup.tooling.draft.opus.md)).
 
-**Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, goats, dogs
-and hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; models `farm_animals.py`,
-`birds.py`, clip set `animal`: walk, idle, die, a bird's fly). They never fight and never turn hostile: a hit sends
-the animal and its kind that sees it fleeing (a farm animal then goes home, its `monster` line's `wander R` its home
-area: a yard, a meadow, a pen); within a row's `shy` metres the hens scatter from the party and the birds take wing,
-then land where they lost it, on open ground. Like all that walks outside they can be killed: a little experience, no
-gold, no reaction of the villagers yet (plan reputation). Dogs neither bark nor follow; no animal sounds yet.
+**Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, goats, dogs and
+hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; models `farm_animals.py`, `birds.py`, clip
+set `animal`: walk, idle, die, a bird's fly). They never fight and never turn hostile: a hit sends the animal and its
+kind that sees it fleeing (a farm animal then goes home, its `monster` line's `wander R` its home area: a yard, a
+meadow, a pen). A click on one (free look's crosshair too) does not attack it: the message line says "Cow can't talk"; Q
+still attacks the closest monster, animals too, and an aimed spell still aims at one (the user, 2026-12-18, plan
+[animal-click-no-attack](plan/animal-click-no-attack.feature.md)). Within a row's `shy` metres the hens scatter from the
+party and the birds take wing, then land where they lost it, on open ground. Like all that walks outside they can be
+killed: a little experience, no gold, no reaction of the villagers yet (plan reputation). Dogs neither bark nor follow;
+no animal sounds yet.
 
 Characters (`media/models/characters/`): archeologist, guard, hunter, guide, lector: they do not fit the world, not
 used for NPCs (the user, 2026-12-14). NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).

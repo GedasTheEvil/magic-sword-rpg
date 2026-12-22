@@ -120,6 +120,7 @@ class Exploration {
 	[[nodiscard]] const std::vector<Look>& looksHere() const;
 	// A click on the view (plan monster-combat): a monster under it attacked, a corpse looted, else the use key's.
 	void clickView(float mx, float my);
+	void clickMonster(int monster); // a living one
 	[[nodiscard]] ViewRay rayAt(float mx, float my) const; // through a window pixel
 	// The right button pressed on the view (plan monster-info): the monster or the villager under it shows its info
 	// box until the button is let go; true when one is there.

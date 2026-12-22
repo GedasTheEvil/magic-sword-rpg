@@ -552,3 +552,16 @@ TEST_CASE("magic-normal-spells: a party spell through the fight: Torchlight's bu
 	CHECK(light->until == doctest::Approx(560.0));
 	CHECK(says(f.fight.takeEvents(), "Eglė casts Torchlight"));
 }
+
+TEST_CASE("animal-click-no-attack: a click refuses a timid monster alone, naming it") {
+	const Tables& tables = shipped().tables;
+	for (const char* id : {"cow", "goat", "dog", "hen", "crow", "sparrow"}) {
+		CAPTURE(id);
+		const MonsterRow* row = tables.monster(id);
+		REQUIRE(row != nullptr);
+		CHECK(clickRefusal(*row) == row->name + " can't talk");
+	}
+	CHECK(clickRefusal(*tables.monster("cow")) == "Cow can't talk");
+	CHECK_FALSE(clickRefusal(*tables.monster("rat")).has_value());
+	CHECK_FALSE(clickRefusal(ratRow()).has_value());
+}

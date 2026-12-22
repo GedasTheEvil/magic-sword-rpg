@@ -43,7 +43,7 @@ even so (with `--shot`: a shot of it). `--map DIR` another region,
 `--party-dump` prints the default party and exits (also with `--shot`), `--use` uses the door in reach or takes a dialog's
 first option after the first frame (with `--shot --frames 6`: the building screen, the map behind a door, the
 neighbour after the travel prompt), `--no-sound` silent (`--shot` is too). Keys: W S or up and
-down walk, left and right turn, A D strafe, Shift runs, X jumps, Space uses a door (or loots a corpse), Q attacks, a click on a monster attacks it, K and F6
+down walk, left and right turn, A D strafe, Shift runs, X jumps, Space uses a door (or loots a corpse), Q attacks, a click on a monster attacks it (an animal's says it can't talk), K and F6
 kill the nearest monster and respawn the map's (debug; F6 since plan exploration-split, F5 and F9 kept for quick save
 and load; the keys' table: `src/game/key_actions.h`, debug keys behind `DEBUG_KEYS`), Page Up and Page
 Down look, End looks ahead, Tab switches free look and the fixed camera (the right mouse button held shows the info box), 1 to 4

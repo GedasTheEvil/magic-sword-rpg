@@ -1,6 +1,6 @@
 # Clicking a village animal does not attack it: animals cannot talk
 
-Status: draft 2026-12-18, size S, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size S, needs nothing first.
 
 ## Idea
 
@@ -26,3 +26,4 @@ click on a villager talks to them.
 * `bin/game --play tests/play/animal-click-no-attack.txt` (in Pagirys by the pen): click a cow, a goat, a hen, a dog:
   each says "... can't talk", none is hit or runs.
 * Press Q near one: it is attacked and flees, as before.
+* You start in the pen (cows, goats); the hens and the dog are in the yard south-east of its gate.

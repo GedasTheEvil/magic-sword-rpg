@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -58,6 +59,10 @@ struct FightEvent {
 	int monster = -1; // Bite, Die
 	std::string text; // Message
 };
+
+// plan animal-click-no-attack (design.md, Animals): what a click on a living monster says instead of attacking it,
+// "Cow can't talk" for a timid one (an animal; Q still attacks it); none: the click attacks.
+[[nodiscard]] std::optional<std::string> clickRefusal(const MonsterRow& row);
 
 class FightState {
   public:
