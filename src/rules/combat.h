@@ -41,7 +41,8 @@ int breakWorn(Character& c, int chance, Rng& rng);
 // weapon within SHOT_RANGE, else nothing.
 enum class Blow : std::uint8_t { None, Melee, Shot };
 // `distance`: metres from the party to the monster's edge; a blow reaches MELEE_REACH, or as far as the monster's bite
-// (`reach`): what bites the party can be hit back.
+// (`reach`): what bites the party can be hit back. An afraid one strikes no blow, near or far it shoots (plan
+// party-conditions).
 [[nodiscard]] Blow chooseBlow(const Tables& tables, const Character& c, float distance, float reach);
 // The blow's attack bonus (the Stats page's: meleeAttack, rangedAttack) and its damage: the weapon's dice (melee: the
 // fist's 1d3 without one, an off-hand weapon's dice too, plus the might bonus), at least 1.

@@ -94,6 +94,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"nerve"},		   {"sight"},		{"reach"},		  {"gold"},
 	{"flies"},		   {"wander"},		{"undead"},		  {"shy"},
 	{"break"},		   {"rise"},		{"hover"},		  {"opacity"},
+	{"inflicts"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -400,7 +401,7 @@ constexpr const char* MONTH_IDS[] = {
 	"december",
 };
 constexpr TsvColumn BUILDING_COLUMNS[] =
-	{{"id", true}, {"name", true}, {"text", true}, {"coach"}, {"heal"}, {"donate"}};
+	{{"id", true}, {"name", true}, {"text", true}, {"coach"}, {"heal"}, {"donate"}, {"cure"}};
 constexpr TsvColumn NPC_COLUMNS[] = {
 	{"id", true},
 	{"name", true},
@@ -512,6 +513,27 @@ std::vector<const NpcRow*> Tables::peopleIn(std::string_view id) const {
 	return out;
 }
 
+namespace {
+
+// An `inflicts` cell (plan party-conditions): `CONDITION PERCENT%`.
+void readInflicts(TsvReader& r, MonsterRow& m) {
+	if (!r.has("inflicts"))
+		return;
+	std::istringstream words{std::string(r.cell("inflicts"))};
+	std::string condition, rest;
+	char sign = 0;
+	words >> condition >> m.inflictPercent >> sign;
+	const auto name = std::ranges::find(CONDITION_NAMES, condition);
+	m.inflicts = name == CONDITION_NAMES.end() ? Condition::Good
+											   : static_cast<Condition>(name - CONDITION_NAMES.begin());
+	const bool given = m.inflicts != Condition::Good && m.inflicts != Condition::Unconscious &&
+					   m.inflicts != Condition::Dead; // those are the health's
+	if (!words || sign != '%' || words >> rest || !given || m.inflictPercent < 1 || m.inflictPercent > 100)
+		r.error("inflicts", "'" + std::string(r.cell("inflicts")) + "' is not CONDITION PERCENT% (poisoned 20%)");
+}
+
+} // namespace
+
 std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, MONSTER_COLUMNS, errors);
@@ -564,6 +586,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 			r.error("rise", "a monster that rises has the clips `rising`, and only it");
 		if (m.hover > 0.f && !m.flies)
 			r.error("hover", "only a flyer hovers");
+		readInflicts(r, m);
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));
 	}
@@ -834,6 +857,7 @@ std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors
 		b.name = r.text("name");
 		b.text = r.text("text");
 		b.coaches = readCoaches(r);
+		b.cure = r.integer("cure", 0, 10000, 0);
 		b.heal = r.integer("heal", 0, 10000, 0);
 		b.donate = r.integer("donate", 0, 10000, 0);
 		if (r.rowOk() && ids.add(r, b.id))

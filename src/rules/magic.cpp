@@ -147,6 +147,8 @@ CastCheck canCast(const PartyTables& partyTables, const Character& c, const Spel
 		return CastCheck::NotKnown;
 	if (!ableToFight(partyTables, c))
 		return CastCheck::CannotAct;
+	if (c.conditions.test(static_cast<size_t>(Condition::Insane))) // plan party-conditions
+		return CastCheck::Insane;
 	if (recovering)
 		return CastCheck::Recovering;
 	if (c.mana < spell.mana)
@@ -162,6 +164,8 @@ std::string castRefusal(const Character& c, const SpellRow& spell, CastCheck che
 		return std::format("{} does not know {}", c.name, spell.name);
 	case CastCheck::CannotAct:
 		return std::format("{} cannot cast now", c.name);
+	case CastCheck::Insane:
+		return std::format("{} is insane and cannot cast", c.name);
 	case CastCheck::Mana:
 		return std::format("{} has too little mana for {} ({} of {})", c.name, spell.name, c.mana, spell.mana);
 	case CastCheck::Recovering:

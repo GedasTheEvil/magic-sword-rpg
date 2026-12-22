@@ -1,4 +1,5 @@
 #include "world_update.h"
+#include "afflictions.h"
 #include "weapon_oils.h"
 #include "character_stats.h"
 #include "combat.h"
@@ -46,6 +47,12 @@ std::vector<std::string> endBuffs(const Tables& tables, GameState& g) {
 	for (std::string& line : expireCoats(tables, g.party, g.time.minutes)) // plan weapon-oils
 		said.push_back(std::move(line));
 	return said;
+}
+
+void drainParty(const PartyTables& partyTables, GameState& g) {
+	if (g.drainedTo >= 0.0)
+		drainConditions(partyTables, g.party, g.drainedTo, g.time.minutes);
+	g.drainedTo = g.time.minutes;
 }
 
 void followMaxima(const Tables& tables, const PartyTables& partyTables, GameState& g) {

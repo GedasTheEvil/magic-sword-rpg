@@ -48,6 +48,9 @@ struct GameState {
 	TurnMode turn; // plan turn-mode: on or off, the round's phase
 	Rng talkRng{7}; // a talk's pool line's pick (plan village-npcs)
 	Rng brewRng{13}; // an explosion's damage (plan alchemy-base); not saved: a load rolls anew
+	// The clock's minutes up to which the conditions' drains are taken (plan party-conditions, drainParty); -1: from
+	// now. Not saved: a load starts at its clock.
+	double drainedTo = -1.0;
 	double played = 0.0; // real seconds played (plan save-load): the menu held no time; a save's slot shows it
 };
 

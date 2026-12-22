@@ -266,6 +266,10 @@ class FightState {
 	std::string startDrain(Monster& m, const std::vector<DamagePart>& extra);
 	// Member `actor` acted: its recovery starts, its portrait flashes.
 	void spend(const FightParty& p, int actor, Blow blow, int now);
+	// The cursed one's action came to nothing (fumbles, afflictions.h): its recovery starts all the same.
+	bool fumbled(const FightParty& p, int actor, Blow blow, int now);
+	// An insane one's blow: a random living monster it can reach, whichever way it looks; none: `fallback`.
+	int anyInReach(const FightParty& p, int fallback);
 	// A free shot's arrow one step on: false once it is spent (plan free-shot).
 	bool flyFree(const FightParty& p, Missile& m, float seconds);
 	void stick(Missile& m) const;

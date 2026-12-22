@@ -3,6 +3,7 @@
 // flight; the spells on the party alone are castOnParty's (magic.h). tests/unit/fight_state_test.cpp.
 
 #include "fight_state.h"
+#include "afflictions.h"
 #include "combat.h"
 #include "damage.h"
 #include "magic.h"
@@ -67,6 +68,10 @@ bool FightState::cast(const FightParty& p, int member, const SpellRow& spell, in
 	actedAt_ = now;
 	sound(FightEvent::Kind::Cast);
 	LOG_INFO("fight", std::format("{} casts {} (mana {} left)", c.name, spell.name, c.mana));
+	if (fumbles(*p.partyTables, c, rng_)) { // plan party-conditions: the mana is gone
+		say(std::format("{} is cursed: {} fails", c.name, spell.name));
+		return true;
+	}
 	switch (spell.effect) {
 	case SpellEffect::Bolt:
 		castBolt(p, member, spell, known, monster);

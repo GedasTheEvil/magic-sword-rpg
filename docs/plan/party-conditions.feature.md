@@ -1,6 +1,6 @@
 # Monsters cause conditions on characters, and what each condition does
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
@@ -22,11 +22,19 @@ monsters cause them and gives each its effect.
 * Save: conditions are saved already; their timers if new: a tag and a default.
 * Unit tests: the chance with resistance, each effect, the cure.
 
-## Open questions
+## As built
 
-* Which effects are too harsh early (paralysed, stoned: later monsters only)?
+* `rules/afflictions.*`; numbers in `conditions.tsv` (`resist`, `drain`, `every`, `fumble`), `monsters.tsv` `inflicts`.
+* The drain never takes the last health point. No new save data: it follows `conditionSince` and the clock; `drainedTo`
+  is not saved (a load starts at its clock).
+* Added: the herb woman's cure (30 gold, `buildings.tsv` `cure`), as Pagirys has no temple yet. A party all paralysed or
+  stoned wakes at the village freed (it would be down again at once).
+* Left out: weak's half damage (plan weak-half-damage).
+* The open question (too harsh early): no monster paralyses or stones; a unit test holds that until it is decided.
 
 ## Play-test
 
-* A play script among plague rats: a character catches the disease, the face shows it, health drips; the herb
-  woman's or the temple's cure, or an Antidote for poison.
+* `bin/game --play tests/play/party-conditions.txt`: a plague rat ahead. Fight it: "... is diseased" on the message line,
+  the sick face, 1 health lost every 30 game minutes; a rest (R) gives mana but no health.
+* `bin/game --play tests/play/party-conditions.herb.txt`, F: Žieda's tile "Cure the party for 30"; after it all are well.
+* In the second one, character 3 is cursed and stays so: only a church or temple lifts that.

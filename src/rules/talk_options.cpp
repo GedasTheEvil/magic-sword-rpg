@@ -1,5 +1,6 @@
 #include "talk_options.h"
 
+#include "afflictions.h"
 #include "knowledge.h"
 #include "quests.h"
 #include "rank_trainers.h"
@@ -76,8 +77,13 @@ TalkOption paidTile(TalkOption::Kind kind, std::string id, std::string title, bo
 	return tile;
 }
 
-// A church's and a temple's Heal and Donate (plan church-temple).
+// A herb woman's Cure (plan party-conditions), a church's and a temple's Heal and Donate (plan church-temple).
 void addServices(std::vector<TalkOption>& options, const BuildingRow& building, const Party& party) {
+	if (building.cure > 0 && needsCure(party)) {
+		const bool payable = party.gold >= building.cure;
+		std::string title = std::format("Cure the party for {}", building.cure);
+		options.push_back(paidTile(TalkOption::Kind::Cure, {}, std::move(title), payable, !payable));
+	}
 	if (building.heal > 0) {
 		const HealCheck check = canHeal(party, building.heal);
 		options.push_back(paidTile(
@@ -234,6 +240,14 @@ act(const TalkOption& option,
 		const TrainCheck check = trainLevel(tables, partyTables, party, selected, max);
 		return {Then::Stay, {}, trainText(party, selected, check)};
 	}
+	case TalkOption::Kind::Cure: // plan party-conditions
+		if (talker.building == nullptr || !cureParty(party, talker.building->cure))
+			return {};
+		return {
+			Then::Stay,
+			{},
+			std::format("{} cures the party for {} gold", talker.person->name, talker.building->cure)
+		};
 	case TalkOption::Kind::Heal: // plan church-temple
 		if (talker.building == nullptr || healParty(party, talker.building->heal) != HealCheck::Ok)
 			return {};

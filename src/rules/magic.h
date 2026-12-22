@@ -42,7 +42,7 @@ struct Learn {
 
 // --- Casting ---
 
-enum class CastCheck : std::uint8_t { Ok, NotKnown, CannotAct, Mana, Recovering };
+enum class CastCheck : std::uint8_t { Ok, NotKnown, CannotAct, Insane, Mana, Recovering };
 // Whether `c` can cast `spell` now: known, able to act (not unconscious, dead, stoned, paralysed), the mana, not
 // recovering.
 [[nodiscard]] CastCheck

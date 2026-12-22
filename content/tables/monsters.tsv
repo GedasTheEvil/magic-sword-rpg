@@ -18,22 +18,24 @@
 # rise (plan bog-dead; clips rising): metres; it lies in the mud or under water until the party is this near and in
 # sight, or a hit wakes it, then stands up. hover: metres a flyer floats over the ground or water (a ghost), no swoops.
 # opacity: below 1 see-through (a ghost), with a pale light and no shadow.
-id	name	family	tier	model	texture	size	facing	clips	hp	armour	attack	damage	speed	xp	resist_physical	resist_fire	resist_air	resist_water	resist_earth	resist_poison	resist_body	resist_mind	resist_spirit	resist_light	resist_dark	temper	nerve	sight	reach	gold	flies	wander	undead	shy	break	rise	hover	opacity
+# inflicts (plan party-conditions): CONDITION PERCENT%, a hit of it that lands gives the victim the condition by that
+# chance, less its resistance (conditions.tsv `resist`); empty: none.
+id	name	family	tier	model	texture	size	facing	clips	hp	armour	attack	damage	speed	xp	resist_physical	resist_fire	resist_air	resist_water	resist_earth	resist_poison	resist_body	resist_mind	resist_spirit	resist_light	resist_dark	temper	nerve	sight	reach	gold	flies	wander	undead	shy	break	rise	hover	opacity	inflicts
 rat	Rat	rat	1	rat		1.2			6	2	3	1d3	3	10												peaceful	wary	12	2.4	1d3		4			
 rat_giant	Giant rat	rat	2	rat	rat_giant	1.8			16	4	6	1d6	3.5	30												hostile	wary	15	2.6	1d6		5			
-rat_plague	Plague rat	rat	3	rat	rat_plague	2.2			32	6	10	2d4	4	80					10							hostile	reckless	18	2.8	2d6		5			
+rat_plague	Plague rat	rat	3	rat	rat_plague	2.2			32	6	10	2d4	4	80					10							hostile	reckless	18	2.8	2d6		5							diseased 20%
 bat	Bat	bat	1	bat		1.2			8	2	5	1d4	5	12			5									hostile	wary	20	1.3	1d4	yes	6			
 bat_giant	Giant bat	bat	2	bat	bat_giant	1.8			20	4	9	1d8	5.5	40			7									hostile	wary	22	1.6	2d4	yes	6			
-bat_vampire	Vampire bat	bat	3	bat	bat_vampire	2.4			40	8	14	2d6	6	120			10		5							hostile	reckless	25	1.8	3d6	yes	6			
-scorpion	Scorpion	scorpion	1	scorpion		1.5			25	8	10	2d4	3	60		5										territorial	reckless	10	1.5	2d6		3			
-camel_spider	Camel spider	camel_spider	1	camel_spider		1.5			20	5	9	1d8	4.5	45												hostile	coward	15	1.4	1d8		5			
-cobra	Cobra	cobra	1	cobra		2		coiled	18	4	10	1d8	2.5	50												territorial	reckless	8	2	1d10					
+bat_vampire	Vampire bat	bat	3	bat	bat_vampire	2.4			40	8	14	2d6	6	120			10		5							hostile	reckless	25	1.8	3d6	yes	6							weak 20%
+scorpion	Scorpion	scorpion	1	scorpion		1.5			25	8	10	2d4	3	60		5										territorial	reckless	10	1.5	2d6		3							poisoned 25%
+camel_spider	Camel spider	camel_spider	1	camel_spider		1.5			20	5	9	1d8	4.5	45												hostile	coward	15	1.4	1d8		5							poisoned 15%
+cobra	Cobra	cobra	1	cobra		2		coiled	18	4	10	1d8	2.5	50												territorial	reckless	8	2	1d10									poisoned 30%
 crocodile	Crocodile	crocodile	1	crocodile		3.5			60	15	14	3d4	3	150				10								territorial	reckless	10	2.5	2d10		3			
 hippo	Hippo	hippo	1	hippo		3.5			90	12	16	3d6	3	220				10								territorial	reckless	12	2.8	3d10		5			
 scarab	Scarab	scarab	1	scarab		1		roller	15	12	6	1d6	2	35					5							hostile	reckless	12	1	1d6		3			
 worm	Sand worm	worm	1	worm		4		sand_burrower	70	5	14	2d8	2	180					15							territorial	reckless	15	3	3d10					
 mummy	Mummy	mummy	1	mummy		1.8		entombed	40	10	12	2d6	1.5	120					10							hostile	reckless	15	1.6	4d10			yes		
-mummy_priest	Mummy priest	mummy	2	mummy_priest		1.9		entombed_ranged	70	12	18	2d8	1.5	300					12							hostile	reckless	18	1.8	6d10			yes		
+mummy_priest	Mummy priest	mummy	2	mummy_priest		1.9		entombed_ranged	70	12	18	2d8	1.5	300					12							hostile	reckless	18	1.8	6d10			yes						cursed 15%
 anubis	Jackal statue	anubis	1	anubis		2.4		ranged	120	30	22	3d8	2	500	50	10			20							territorial	reckless	15	2.2	10d10					
 baboon	Baboon	baboon	1	baboon		1.4		thrower	30	6	12	1d10	4	90		5										territorial	coward	15	1.4	1d10		6			
 babi	Baboon king	babi	1	babi		2.2		thrower	150	18	25	4d6	4.5	700		15										hostile	reckless	20	2	10d10		4			
@@ -53,5 +55,5 @@ hen	Hen	hen	1	hen		0.55		animal	3	0	0	1d2	2.5	1												timid	reckless	8	1			
 crow	Hooded crow	crow	1	crow		0.45		animal	4	1	0	1d2	6	1												timid	reckless	14	1		yes	5		7	
 sparrow	Sparrow	sparrow	1	sparrow		0.18		animal	1	0	0	1d2	6	0												timid	reckless	10	1		yes	3		4	
 drowned	Drowned man	drowned	1	drowned		1.65		rising	32	4	9	2d4	0.95	90		-50				75		75				hostile	reckless	15	1.5	1d8			yes			9		
-drowned_walker	Bog walker	drowned	2	bog_walker		1.9		rising	58	8	13	3d4	1.1	180		-50				90		90				hostile	reckless	15	1.7	2d8			yes			10		
-drowned_ghost	Bog ghost	drowned	3	bog_ghost		1.7		monster	70	12	17	3d6	2.2	320	50	-50				100		100				hostile	reckless	16	1.5	3d10	yes	5	yes				0.35	0.68
+drowned_walker	Bog walker	drowned	2	bog_walker		1.9		rising	58	8	13	3d4	1.1	180		-50				90		90				hostile	reckless	15	1.7	2d8			yes			10			diseased 15%
+drowned_ghost	Bog ghost	drowned	3	bog_ghost		1.7		monster	70	12	17	3d6	2.2	320	50	-50				100		100				hostile	reckless	16	1.5	3d10	yes	5	yes				0.35	0.68	afraid 25%

@@ -104,6 +104,10 @@ struct ConditionRow {
 	std::string name;
 	int severity = 0; // the highest of a character's shows
 	Rgb colour{1.f, 1.f, 1.f};
+	// What it does (plan party-conditions, afflictions.h).
+	DamageType resist = DamageType::Physical; // the resistance against catching it; physical: none
+	int drain = 0, every = 0; // health lost every so many game minutes
+	int fumble = 0; // percent: an action comes to nothing
 	int line = 0;
 };
 

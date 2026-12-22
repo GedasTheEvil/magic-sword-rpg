@@ -55,7 +55,10 @@ void rested(Party& party) {
 	for (Character& c : party.members) {
 		if (!eats(c))
 			continue;
-		c.health = c.healthMax;
+		if (c.conditions.test(static_cast<size_t>(Condition::Diseased)))
+			c.health = std::max(c.health, 1); // plan party-conditions: no health, but awake
+		else
+			c.health = c.healthMax;
 		c.mana = c.manaMax;
 		c.conditions.reset(static_cast<size_t>(Condition::Weak));
 		c.conditions.reset(static_cast<size_t>(Condition::Afraid));

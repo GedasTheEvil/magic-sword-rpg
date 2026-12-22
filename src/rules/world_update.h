@@ -35,6 +35,9 @@ std::vector<std::string> questGoalsMet(
 // message.
 std::vector<std::string> endBuffs(const Tables& tables, GameState& g);
 
+// plan party-conditions: what poison and disease took since the last call, by the clock (rest and journeys too).
+void drainParty(const PartyTables& partyTables, GameState& g);
+
 // plan character-stats-page: each one's maxima follow the worn gear and the buffs at once.
 void followMaxima(const Tables& tables, const PartyTables& partyTables, GameState& g);
 

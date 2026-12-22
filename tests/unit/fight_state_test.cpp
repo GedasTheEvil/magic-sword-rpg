@@ -1104,3 +1104,72 @@ TEST_CASE("bog-dead: a killed one stays dead when the map is entered again, the 
 	for (const Monster& m : f.fight.monsters())
 		CHECK(m.state == (m.alive() ? MonsterState::Lie : MonsterState::Dead));
 }
+
+TEST_CASE("party-conditions: a landed bite gives the condition, the message line says so") {
+	Field f;
+	f.tables.monsters[0].attack = 500;
+	f.tables.monsters[0].inflicts = Condition::Diseased;
+	f.tables.monsters[0].inflictPercent = 100;
+	for (Character& c : f.party.members)
+		c.resist = {};
+	f.enter("field");
+	std::vector<FightEvent> events;
+	for (int i = 0; i < 10 && !says(events, "is diseased"); i++) {
+		f.fight.strike(f.who(), 0);
+		events = f.fight.takeEvents();
+	}
+	CHECK(says(events, "is diseased"));
+	CHECK(std::ranges::any_of(f.party.members, [](const Character& c) {
+		return c.conditions.test(static_cast<size_t>(Condition::Diseased));
+	}));
+}
+
+TEST_CASE("party-conditions: afraid with no bow strikes nothing; a fumbled blow recovers and harms nobody") {
+	Field f;
+	f.tables.monsters[0].hp = 100000;
+	for (Character& c : f.party.members) {
+		c.doll = {};
+		c.conditions.set(static_cast<size_t>(Condition::Afraid));
+	}
+	f.enter("field");
+	int selected = 0;
+	CHECK_FALSE(f.fight.attack(f.who(), selected, 0, 0));
+	CHECK(says(f.fight.takeEvents(), "too afraid"));
+	for (Character& c : f.party.members) {
+		c.conditions.reset();
+		c.conditions.set(static_cast<size_t>(Condition::Cursed));
+	}
+	bool fumbled = false;
+	for (int i = 0; i < 100 && !fumbled && f.fight.alive() == 1; i++) {
+		f.fight.readyAll();
+		const int health = f.fight.monsters()[0].health;
+		CHECK(f.fight.attack(f.who(), selected, 0, 0));
+		if (says(f.fight.takeEvents(), "is cursed")) {
+			fumbled = true;
+			CHECK(f.fight.monsters()[0].health == health);
+			CHECK(f.fight.recovering(f.fight.acted()) > 0.f);
+		}
+	}
+	CHECK(fumbled);
+}
+
+TEST_CASE("party-conditions: an insane one's blow lands on any monster in reach, not only the one aimed at") {
+	Field f;
+	f.tables.monsters[0].hp = 100000;
+	f.region.text.monsters.push_back({.id = "test-rat", .x = 64.f, .z = 65.5f}); // behind the party
+	f.enter("field");
+	REQUIRE(f.fight.alive() == 2);
+	int selected = 0;
+	const auto swing = [&] {
+		for (int i = 0; i < 60; i++) {
+			f.fight.readyAll();
+			f.fight.attack(f.who(), selected, 0, 0);
+		}
+	};
+	swing();
+	CHECK(f.fight.monsters()[1].health == 100000);
+	for (Character& c : f.party.members)
+		c.conditions.set(static_cast<size_t>(Condition::Insane));
+	swing();
+	CHECK(f.fight.monsters()[1].health < 100000);
+}

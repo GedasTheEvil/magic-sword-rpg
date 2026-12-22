@@ -396,7 +396,16 @@ std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& error
 }
 
 std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& errors) {
-	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"name", true}, {"severity", true}, {"colour", true}};
+	constexpr TsvColumn COLUMNS[] = {
+		{"id", true},
+		{"name", true},
+		{"severity", true},
+		{"colour", true},
+		{"resist"},
+		{"drain"},
+		{"every"},
+		{"fumble"},
+	};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<ConditionRow> rows(CONDITIONS);
@@ -429,6 +438,12 @@ std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& erro
 			static_cast<float>((rgb >> 8U) & 255U) / 255.f,
 			static_cast<float>(rgb & 255U) / 255.f
 		};
+		c.resist = static_cast<DamageType>(r.choice("resist", DAMAGE_TYPE_NAMES, 0));
+		c.drain = r.integer("drain", 0, 100, 0);
+		c.every = r.integer("every", 1, 100000, 0);
+		c.fumble = r.integer("fumble", 0, 100, 0);
+		if ((c.drain > 0) != (c.every > 0))
+			r.error("drain", "a drain needs its `every` minutes, and only it");
 	}
 	for (size_t i = 0; i < CONDITIONS && r.headerOk(); i++)
 		if (lines[i] == 0)

@@ -1,4 +1,5 @@
 #include "fight_state.h"
+#include "afflictions.h"
 #include "character_stats.h"
 #include "combat.h"
 #include "damage.h"
@@ -284,7 +285,8 @@ void FightState::bite(const FightParty& p, int i) {
 	}
 	const int damage = damageCharacter(*p.tables, c, DamageType::Physical, std::max(0, rollDice(m.row->damage, rng_)));
 	const char* verb = m.row->clips == ClipSet::Villager ? "hits" : "bites"; // a person strikes
-	say(std::format("{} {} {} for {}{}", m.row->name, verb, c.name, damage, breaks(p, c, *m.row)));
+	const std::string ill = inflict(*p.tables, *p.partyTables, c, *m.row, p.minutes, rng_); // plan party-conditions
+	say(std::format("{} {} {} for {}{}{}", m.row->name, verb, c.name, damage, ill, breaks(p, c, *m.row)));
 	LOG_INFO("fight", std::format("{} {} {} for {}: health {}", m.row->name, verb, c.name, damage, c.health));
 	if (::partyDown(*p.partyTables, party))
 		down_ = true;
@@ -323,7 +325,8 @@ void FightState::landOnCharacter(const FightParty& p, const Missile& shot) {
 		return;
 	}
 	const int taken = damageCharacter(*p.tables, c, shot.type, shot.damage);
-	say(std::format("{} hits {} for {}{}", row.name, c.name, taken, breaks(p, c, row)));
+	const std::string ill = inflict(*p.tables, *p.partyTables, c, row, p.minutes, rng_);
+	say(std::format("{} hits {} for {}{}{}", row.name, c.name, taken, ill, breaks(p, c, row)));
 	LOG_INFO("fight", std::format("{} hits {} for {}: health {}", row.name, c.name, taken, c.health));
 	if (::partyDown(*p.partyTables, *p.party))
 		down_ = true;
@@ -432,18 +435,26 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 		target = monsters_.nearestInView(world_, party0, p.yawDeg, VIEW_HALF_DEG, CombatTuning::SHOT_RANGE);
 	if (target < 0 || !monsters_.all[static_cast<size_t>(target)].alive())
 		return false;
-	Monster& m = monsters_.all[static_cast<size_t>(target)];
+	const MonsterRow& aimed = *monsters_.all[static_cast<size_t>(target)].row;
 	const float distance = monsters_.distanceTo(party0, target);
 	const int actor = attacker(p, selected, [&](const Character& member) {
-		return chooseBlow(*p.tables, member, distance, m.row->reach) != Blow::None;
+		return chooseBlow(*p.tables, member, distance, aimed.reach) != Blow::None;
 	});
 	if (actor < 0) {
-		if (const int up = this->actor(p, selected); up >= 0)
-			say(std::format("{} cannot reach the {}", party.members[static_cast<size_t>(up)].name, m.row->name));
+		if (const int up = this->actor(p, selected); up >= 0) {
+			const Character& c = party.members[static_cast<size_t>(up)];
+			const bool afraid = c.conditions.test(static_cast<size_t>(Condition::Afraid));
+			say(std::format("{} {} the {}", c.name, afraid ? "is too afraid to strike" : "cannot reach", aimed.name));
+		}
 		return false;
 	}
-	Character& c = party.members[static_cast<size_t>(actor)];
-	const Blow blow = chooseBlow(*p.tables, c, distance, m.row->reach);
+	const Character& c = party.members[static_cast<size_t>(actor)];
+	const Blow blow = chooseBlow(*p.tables, c, distance, aimed.reach);
+	if (fumbled(p, actor, blow, now))
+		return true;
+	if (blow == Blow::Melee && c.conditions.test(static_cast<size_t>(Condition::Insane)))
+		target = anyInReach(p, target);
+	const Monster& m = monsters_.all[static_cast<size_t>(target)];
 	const bool hits = rollHit(blowAttack(*p.tables, pt, c, blow), m.row->armour, rng_);
 	const int damage = hits ? rollBlowDamage(*p.tables, pt, c, blow, rng_) : 0;
 	std::vector<DamagePart> extra = hits ? rollEnchantmentDamage(*p.tables, c, blow, rng_) : std::vector<DamagePart>{};
@@ -484,6 +495,30 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 	return true;
 }
 
+bool FightState::fumbled(const FightParty& p, int actor, Blow blow, int now) {
+	const Character& c = p.party->members[static_cast<size_t>(actor)];
+	if (!fumbles(*p.partyTables, c, rng_))
+		return false;
+	spend(p, actor, blow, now);
+	sound(FightEvent::Kind::Swing);
+	say(std::format("{} is cursed: the {} goes wrong", c.name, blow == Blow::Shot ? "shot" : "blow"));
+	return true;
+}
+
+int FightState::anyInReach(const FightParty& p, int fallback) {
+	const PartySpot party = spot(p);
+	std::vector<int> near;
+	for (size_t i = 0; i < monsters_.all.size(); i++) {
+		const Monster& m = monsters_.all[i];
+		const auto k = static_cast<int>(i);
+		if (m.alive() && !gone_[i] && m.state != MonsterState::Lie &&
+			monsters_.distanceTo(party, k) <= std::max(CombatTuning::MELEE_REACH, m.row->reach) &&
+			world_.clear(party.x, party.eye, party.z, m.x, m.y + m.row->size * 0.5f, m.z))
+			near.push_back(k);
+	}
+	return near.empty() ? fallback : near[static_cast<size_t>(rng_.below(static_cast<int>(near.size())))];
+}
+
 void FightState::spend(const FightParty& p, int actor, Blow blow, int now) {
 	const auto who = static_cast<size_t>(actor);
 	recovery_[who] = ready_[who] = recoverySeconds(*p.tables, *p.partyTables, p.party->members[who], blow);
@@ -502,6 +537,8 @@ bool FightState::shootFree(const FightParty& p, int selected, const ViewRay& ray
 	if (actor < 0)
 		return false;
 	const Character& c = p.party->members[static_cast<size_t>(actor)];
+	if (fumbled(p, actor, Blow::Shot, now))
+		return true;
 	spend(p, actor, Blow::Shot, now);
 	sound(FightEvent::Kind::Release);
 	const PartySpot party = spot(p);

@@ -61,7 +61,8 @@ int rollDice(const Dice& dice, Rng& rng) {
 }
 
 Blow chooseBlow(const Tables& tables, const Character& c, float distance, float reach) {
-	if (distance <= std::max(CombatTuning::MELEE_REACH, reach))
+	const bool afraid = c.conditions.test(static_cast<size_t>(Condition::Afraid)); // plan party-conditions: no blow
+	if (!afraid && distance <= std::max(CombatTuning::MELEE_REACH, reach))
 		return Blow::Melee;
 	if (distance <= CombatTuning::SHOT_RANGE && worn(tables, c, Slot::Ranged, ItemKind::Ranged) != nullptr)
 		return Blow::Shot;
@@ -184,7 +185,9 @@ bool partyDown(const PartyTables& tables, const Party& party) {
 void wakeParty(Party& party) {
 	for (Character& c : party.members) {
 		c.health = 1;
-		c.conditions.reset(static_cast<size_t>(Condition::Dead));
+		for (const Condition k :
+			 {Condition::Dead, Condition::Stoned, Condition::Paralysed}) // or it is down again at once
+			c.conditions.reset(static_cast<size_t>(k));
 		updateHealthConditions(c);
 	}
 	party.gold /= 2;

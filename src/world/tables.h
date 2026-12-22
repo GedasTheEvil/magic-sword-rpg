@@ -104,6 +104,36 @@ struct BoxColumn {
 	std::vector<CollisionBox> boxes; // empty: the one from the model
 };
 
+// A character's conditions (design.md Party; conditions.tsv, party_tables.h): here for a monster's
+// `inflicts` and a cure spell's `condition`.
+enum class Condition : std::uint8_t {
+	Good,
+	Weak,
+	Afraid,
+	Poisoned,
+	Diseased,
+	Cursed,
+	Insane,
+	Paralysed,
+	Unconscious,
+	Dead,
+	Stoned
+};
+constexpr std::array<const char*, 11> CONDITION_NAMES = {
+	"good",
+	"weak",
+	"afraid",
+	"poisoned",
+	"diseased",
+	"cursed",
+	"insane",
+	"paralysed",
+	"unconscious",
+	"dead",
+	"stoned"
+};
+constexpr int CONDITIONS = static_cast<int>(CONDITION_NAMES.size());
+
 struct MonsterRow {
 	std::string id, name;
 	std::string family; // the base tier's id; the others start with it and `_`
@@ -137,6 +167,9 @@ struct MonsterRow {
 		0.f; // metres a flyer floats over the ground or the water, never swooping (a ghost); 0: flies as a bat
 	float opacity = 1.f; // below 1 see-through: drawn blended after the water, with a pale light, no shadow
 	int breaks = 0; // percent: a hit that lands breaks one of the victim's worn items (plan repair-skill); 0 never
+	// Plan party-conditions: a hit that lands gives the victim this condition by the percent; Good: none.
+	Condition inflicts{};
+	int inflictPercent = 0;
 	int line = 0;
 };
 
@@ -431,6 +464,7 @@ struct BuildingRow {
 	std::string id, name;
 	std::string text; // the screen's text before a person is picked; with nobody inside, all it shows
 	std::vector<CoachRoute> coaches; // `coach`: REGION STABLE DAYS GOLD, several apart by `;`
+	int cure = 0; // the herb woman's price to cure the party's ills (plan party-conditions); 0: not offered
 	int heal = 0, donate = 0; // a church's or temple's prices in gold (plan church-temple); 0: not offered
 	int line = 0;
 };
@@ -467,35 +501,6 @@ struct MonthRow {
 };
 
 // --- Spells (plan magic-normal-spells, design.md Magic) ---
-
-// A character's conditions (design.md Party; conditions.tsv, party_tables.h): here for a cure spell's `condition`.
-enum class Condition : std::uint8_t {
-	Good,
-	Weak,
-	Afraid,
-	Poisoned,
-	Diseased,
-	Cursed,
-	Insane,
-	Paralysed,
-	Unconscious,
-	Dead,
-	Stoned
-};
-constexpr std::array<const char*, 11> CONDITION_NAMES = {
-	"good",
-	"weak",
-	"afraid",
-	"poisoned",
-	"diseased",
-	"cursed",
-	"insane",
-	"paralysed",
-	"unconscious",
-	"dead",
-	"stoned"
-};
-constexpr int CONDITIONS = static_cast<int>(CONDITION_NAMES.size());
 
 // Whom a spell is cast on: one monster (aimed as an attack), the whole party, one character (a portrait's click), or
 // none (it works round the party: Sparks, Tremor, Turn Undead).

@@ -407,8 +407,18 @@ per level, its gain and the endurance bonus (MM's). Mana: the same with the cast
 both for the Herbalist, none for the Fighter).
 
 **Conditions**, several at once, the portrait shows the worst: good, weak, afraid, poisoned, diseased, cursed,
-insane, paralysed, unconscious (health at 0 or below), dead (health at minus endurance or below), stoned. Their
-effects and cures come with the plans that cause them. Weak: half damage, spells included (the user, 2026-12-22; plan
+insane, paralysed, unconscious (health at 0 or below), dead (health at minus endurance or below), stoned. Monsters
+give them (plan [party-conditions](plan/party-conditions.feature.md)): a hit that lands, by the row's percent
+(monsters.tsv `inflicts`) less the character's resistance to the condition's type (`conditions.tsv` `resist`: poison;
+body for weak and diseased; mind, spirit: a character has none). The plague rat and the bog walker disease, the vampire
+bat weakens, the bog ghost frightens, scorpion, cobra and spider poison, the mummy priest curses; none paralyses or
+stones yet (too harsh early; the agent's default). What they do (numbers in `conditions.tsv`; the agent's defaults):
+poisoned loses 1 health every 10 game minutes, diseased 1 every 30, never the last point, so no rest or journey kills;
+diseased gets no health from a rest; afraid strikes no blow (it still shoots and casts); cursed: 30 % of its blows,
+shots and spells come to nothing, the recovery and mana gone; insane casts nothing and its blows land on any monster in
+reach; paralysed, stoned: no action. Cures: a rest for weak and afraid, Cure Weakness, Steady Mind, the Antidote; the herb
+woman Žieda weak, poisoned and diseased for the whole party for 30 gold (`buildings.tsv` `cure`; her tile shows only
+when needed); a church or temple everything. Weak: half damage, spells included (the user, 2026-12-22; plan
 [weak-half-damage](plan/weak-half-damage.feature.draft.sonet.md)). **Resistances**, six for a character: fire, air, water, earth,
 poison, body (a class base, gear and spells add); mind, spirit, light and dark have none (the Light path's flat
 percentages: plan light-path-resistances). Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (the bites) none. Provisional: no monster deals another type yet, and [monster-spells](plan/monster-spells.feature.draft.opus.md) settles the rule (MM's roll or this percent). **Age**: a starting age per character, shown

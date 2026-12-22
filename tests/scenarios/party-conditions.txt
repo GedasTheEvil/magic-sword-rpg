@@ -1,0 +1,16 @@
+# party-conditions: Žieda cures the party for 30 gold (the drain by the clock: tests/unit/afflictions_test.cpp).
+map pagirys
+at 209.8 271.7
+face 63
+gold 40
+condition 1 poisoned
+wait 5
+key Space
+wait 5
+expect screen == building
+expect npc == zieda
+shot cure
+click 53 59.4
+wait 2
+expect gold == 10
+shot cured

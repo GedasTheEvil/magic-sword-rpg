@@ -38,8 +38,8 @@ enum class RestCheck : std::uint8_t { Ok, Food, Enemies };
 // The meals of a rest leave the store (canRest said Ok); at its end, rested() heals.
 void eatForRest(Party& party);
 // After 8 hours' sleep (MM's): every character not dead or stoned back to full health and mana; weak and afraid go,
-// unconscious with the health back. Poisoned, diseased, cursed, insane and paralysed stay (their cures: the temple's,
-// the herb woman's, later plans).
+// unconscious with the health back. Poisoned, diseased, cursed, insane and paralysed stay (their cures: temple.h,
+// afflictions.h); the diseased get no health, only awake (plan party-conditions).
 void rested(Party& party);
 
 // A rest or a wait under way (the rest screen's): the game minutes still to pass on the clock (GameTime::minutes).

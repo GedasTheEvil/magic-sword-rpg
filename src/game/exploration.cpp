@@ -933,6 +933,7 @@ void Exploration::updateWorld(float seconds, int now) {
 		loseHealth(g.party.members[static_cast<size_t>(h.member)], h.value);
 	p_.options.hurts.clear();
 	g.selected = keepSelection(p_.partyTables, g.party, g.selected);
+	drainParty(p_.partyTables, g);
 	say(endBuffs(p_.tables, g));
 	followMaxima(p_.tables, p_.partyTables, g);
 }

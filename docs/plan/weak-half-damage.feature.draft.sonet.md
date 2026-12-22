@@ -23,7 +23,7 @@ only half damage, spells included.
 * Unit tests: the rule (odd, 1, 0), a weak character's blow, shot, enchantment, bolt, sparks and tremor against the same
   rolls (same `Rng` seed) when fit; a heal unchanged; cured (Cure Weakness, a rest) back to full.
 
-Afraid, poisoned and the rest stay with [party-conditions](party-conditions.feature.draft.opus.md).
+Afraid, poisoned and the rest stay with [party-conditions](party-conditions.feature.md).
 
 ## Play-test
 
