@@ -4,7 +4,7 @@ Status: draft 2026-12-18, size M, needs nothing first.
 
 ## Idea
 
-The user's ask (2026-12-18): free attacking with a ranged weapon. With a bow (or sling) ready and no hostile target, an
+The user's ask (2026-12-18): free attacking with a ranged weapon. With a bow (or sling; slings go, plan [crossbow-skill](crossbow-skill.feature.draft.opus.md)) ready and no hostile target, an
 attack still shoots: the arrow flies straight ahead and lands where it lands. Best seen in free look (first-person
 mode, crosshair): the arrow flies where the pointer points.
 
