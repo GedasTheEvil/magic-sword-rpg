@@ -22,6 +22,10 @@ from magic-normal-spells. Light and Dark: later, not here.
   * **Earth Resistance** (earth): as Air Resistance, for earth.
   * **Cure Poison** (body): cures poisoned. Rune stones teach it too (design.md open question 1). Cost and rank
     effects: to refine.
+  * **A ring of fire round the party** (fire; the user, 2026-12-22; as MM6's Ring of Fire, the name to be our own):
+    every monster within the spell's radius takes fire damage, flyers too, through all walls (design.md Magic,
+    Walls); the party is not hurt. As Tremor's code (`castTremor`), without its flyer exception. Name, cost, radius
+    and damage per rank: to refine.
 * To refine: the rest of the expert spells of fire, air, water, earth, spirit, mind and body.
 
 ## Play-test

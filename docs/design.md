@@ -502,6 +502,11 @@ costs its mana and its caster waits its recovery (less the speed bonus, as a blo
 school's colour, light round them; a wall, a tree or a building stops them. Damage is the school's type, resisted by
 the monster's resistance.
 
+**Walls** (the user, 2026-12-22): a spell that flies (the bolts, Sparks) is stopped by walls and the ground, or bounces
+off them. A spell that hits all round the party (Tremor; later the expert fire ring, plan
+[magic-expert](plan/magic-expert.feature.draft.opus.md)) works through every wall: each monster in its radius is hit,
+seen or not, and the party is not hurt.
+
 **Buffs:** a spell that lasts is a buff with an end time in game minutes, on the party (Torchlight, Far Sight,
 Feather Fall) or on characters (the resistances on each, Stone Skin, Bless, Life Water, ...). The party's show as
 icons at the view's top left, a character's along its portrait's top; a hover tells the minutes left. A cast again

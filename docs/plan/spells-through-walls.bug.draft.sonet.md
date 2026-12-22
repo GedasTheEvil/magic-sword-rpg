@@ -4,6 +4,13 @@ Status: draft 2026-12-22, size S, needs nothing first.
 
 Found 2026-12-22 by reading the code (plan free-shot), not yet seen in the running game.
 
+## Scope
+
+Only spells that fly: the bolts (Fire Bolt, Water Jet, Mind Blast) and Sparks. The user, 2026-12-22: walls stop
+projectile spells; a spell that hits all round the party works through every wall
+([design.md](../design.md#magic), Walls). So `castTremor` stays as it is (a radius, no wall check), and so will the
+fire ring of [magic-expert](magic-expert.feature.draft.opus.md). Turn Undead keeps its own "in sight" rule.
+
 ## Repro
 
 1. Cast Fire Bolt at a monster that ducks behind a hill's shoulder (outdoors) or a wall's corner (indoors) while the
@@ -24,6 +31,8 @@ and leaves both ends out: a step that short has no sample, so it is always clear
 * `blocked` also asks whether the step's end is open: `MonsterGround::openAt` (plan free-shot added it for arrows).
 * Unit tests, failing first: a bolt into a hill, a bolt and a spark into an indoor wall; a bolt over flat ground still
   lands; a cast close to a wall or on a slope is not stopped at once.
+* A unit test that guards the scope: Tremor still hits a monster in its radius behind an indoor wall (passes before
+  and after the fix). No wall check goes into `castTremor`.
 
 ## Fixed when
 
