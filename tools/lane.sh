@@ -4,7 +4,7 @@
 #   tools/lane.sh start NAME                  branch NAME and worktree ../msr-NAME, from the local main
 #   tools/lane.sh finish NAME [SCENARIO...]   rebase on main, build, make check and the lane's scenarios, fast-forward
 #                                             main, build there, remove the worktree and its branch
-#   tools/lane.sh push [TAG]                  make tidy-push, then git push origin main [TAG]: once for several lanes
+#   tools/lane.sh push [TAG]                  tools/push_check.sh, then git push origin main [TAG]: once for several lanes
 #   tools/lane.sh list                        each lane: branch, commits ahead of main, clean or dirty, running jobs
 #
 # finish stops, with main untouched, on: a dirty worktree, a rebase conflict (fix the files, git add them, then finish
@@ -14,8 +14,8 @@
 # Slow steps are jobs (tools/job.sh log lane-NAME-check); finish takes minutes, so start it as one too:
 #   tools/job.sh start finish-NAME -- tools/lane.sh finish NAME
 # One finish or push at a time (a lock). Exits 0 when done, 1 when stopped, 2 on a usage error.
-# LANE_BUILD, LANE_CHECK, LANE_SCENARIOS and LANE_PUSH_CHECK override make, make check, tools/run_scenarios.sh and
-# make tidy-push (tests).
+# LANE_BUILD, LANE_CHECK and LANE_SCENARIOS override make, make check and tools/run_scenarios.sh (tests; push_check.sh,
+# what push runs, has its own).
 set -u
 
 die() {
@@ -29,6 +29,7 @@ fail() {
 say() { echo "lane.sh: $*"; }
 
 job=$(dirname "$(realpath "$0")")/job.sh
+push_check=$(dirname "$(realpath "$0")")/push_check.sh
 called_from=$(pwd -P)
 common=$(git rev-parse --git-common-dir 2>/dev/null) || die "not in a git folder"
 common=$(realpath "$common")
@@ -204,8 +205,8 @@ cmd_push() {
 	on_main
 	lock
 	[ $# = 0 ] || git rev-parse -q --verify "refs/tags/$1" >/dev/null || fail "no tag $1"
-	start_job lane-push "$main_dir" bash -c "${LANE_PUSH_CHECK:-make tidy-push}"
-	wait_job lane-push || fail "tidy-push failed: not pushed"
+	start_job lane-push "$main_dir" "$push_check"
+	wait_job lane-push || fail "push check failed: not pushed"
 	git push -q origin main "$@" || fail "git push failed"
 	say "pushed main${1:+ $1}"
 }

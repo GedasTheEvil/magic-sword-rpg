@@ -59,6 +59,8 @@ flags (`--skill` adds to it, `--shot` works).
 
 ## Scenario tests
 
+`make check` runs no scenario; a push does, all of the kept ones ([version-control.md](version-control.md#before-a-push)).
+
 A script drives the game a frame at a time on the virtual clock (`GameClock`: 16 ms of game time a frame, frames back
 to back, so a run is the same every time), takes shots and checks values (`expect`), then the game exits with its
 result. Dungeon-crawl's runner, with this game's commands (plan scenario-runner; `src/core/scenario_script.h` parses,

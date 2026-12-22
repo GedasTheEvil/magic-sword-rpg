@@ -7,19 +7,19 @@
 #   PATH...             what to commit: these paths (new files too). None: every tracked change (git add -u), so a
 #                       draft plan that arrived meanwhile (untracked) stays out.
 #   --co-author WHO     ends the message with "Co-Authored-By: WHO" (e.g. 'Claude Opus 5.5 <noreply@anthropic.com>').
-#   --push              after the commit: make tidy-push, then git push origin main (plus --tag's tag). Refused off
-#                       main or inside a worktree.
+#   --push              after the commit: tools/push_check.sh (make tidy-push and the kept scenarios), then git push
+#                       origin main (plus --tag's tag). Refused off main or inside a worktree.
 #   --tag NAME          an annotated tag NAME on the new commit (git tag -a NAME -m NAME), pushed with --push.
 #   --no-check          skip make check (only for a commit that touches no file make check reads; rarely right).
 #
 # Plans only (every change a docs/plan/ .md file: new, edited, moved or removed; the named PATHs, or with none every
 # tracked change): no make check, only the plan checks (plan.py lint and links, half a second), and with --push no
-# make tidy-push while every commit not yet on origin/main only touches such files (the user, 2026-12-20, 2026-12-21).
+# tidy and no scenarios while every commit not yet on origin/main only touches such files (the user, 2026-12-20,
+# 2026-12-21; push_check.sh).
 # Named paths are committed alone (git commit --only): what another task staged meanwhile stays staged, out.
 #
 # Exits 0 when done, 1 when a check or git step failed (nothing pushed then), 2 on a usage error.
-# COMMIT_CHECK, COMMIT_PLAN_CHECK and COMMIT_PUSH_CHECK override "make check", the plan checks and "make tidy-push"
-# (tests).
+# COMMIT_CHECK and COMMIT_PLAN_CHECK override "make check" and the plan checks (tests; push_check.sh has its own).
 set -u
 
 die() {
@@ -65,6 +65,7 @@ message=$1
 shift
 [ -n "$message" ] || die "empty message"
 
+push_check=$(dirname "$(realpath "$0")")/push_check.sh
 top=$(git rev-parse --show-toplevel 2>/dev/null) || die "not in a git folder"
 cd "$top" || die "cannot enter $top"
 
@@ -86,15 +87,6 @@ plans_only_change() {
 	done < <(if [ $# -gt 0 ]; then printf '%s\n' "$@"; else git diff --name-only HEAD; fi)
 	[ "$n" -gt 0 ]
 }
-# Every commit not yet on origin/main only touches plan files.
-only_plans_ahead() {
-	git rev-parse -q --verify origin/main >/dev/null || return 1
-	local p
-	while IFS= read -r p; do
-		[[ $p == docs/plan/*.md ]] || return 1
-	done < <(git diff --name-only --no-renames origin/main HEAD)
-	return 0
-}
 # git add of the named paths; one gone from both the folder and the index (a git mv's old name, plan.py move) is
 # already staged as removed: skipped here, still committed by name.
 add_paths() {
@@ -104,9 +96,8 @@ add_paths() {
 	done
 	[ ${#present[@]} -eq 0 ] || git add -A -- "${present[@]}"
 }
-plans_only=0
 if plans_only_change "$@"; then
-	plans_only=1 check=0
+	check=0
 	echo "commit.sh: plans only: no make check, ${COMMIT_PLAN_CHECK:-$PLAN_CHECK}"
 	bash -c "${COMMIT_PLAN_CHECK:-$PLAN_CHECK}" || fail "plan check failed: nothing committed"
 fi
@@ -143,12 +134,7 @@ if [ -n "$tag" ]; then
 fi
 
 if [ "$push" = 1 ]; then
-	if [ "$plans_only" = 1 ] && only_plans_ahead; then
-		echo "commit.sh: plans only: no tidy-push"
-	else
-		echo "commit.sh: ${COMMIT_PUSH_CHECK:-make tidy-push}"
-		bash -c "${COMMIT_PUSH_CHECK:-make tidy-push}" || fail "tidy-push failed: committed, not pushed"
-	fi
+	"$push_check" || fail "push check failed: committed, not pushed"
 	refs=(main)
 	[ -z "$tag" ] || refs+=("$tag")
 	git push -q origin "${refs[@]}" || fail "git push failed: committed, not pushed"

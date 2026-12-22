@@ -8,15 +8,25 @@ Git in this repo. What an agent may do without asking (commits, worktrees) and w
 Trunk-based: `main` is the only long-lived branch and the only one that gets pushed. Run `make check` before each
 commit. Opus and Fable models push `main` without asking, from the main folder only: after a commit there, or after a finished
 worktree task. Before a push, `make tidy-push` tidies every caller of a changed header (cached, so a source already tidied
-with the same input is skipped); fix what it finds first. Never from inside a worktree, never a task branch. Other models ask first.
+with the same input is skipped) and the kept scenarios run ([Before a push](#before-a-push)); fix what they find first.
+Never from inside a worktree, never a task branch. Other models ask first.
 `tools/commit.sh [--co-author WHO] [--push] [--tag NAME] [--no-check] MESSAGE [PATH...]` does it in one step: `make check`, the
 commit (named paths, or every tracked change so a draft that arrived meanwhile stays out), the trailer line, and with
-`--push` `make tidy-push` then the push (refused off `main` or in a worktree; `--tag` for a release tag; `--no-check`
+`--push` the checks [before a push](#before-a-push), then the push (refused off `main` or in a worktree; `--tag` for a release tag; `--no-check`
 skips `make check`, only for a commit that touches no file it reads).
 A commit that only touches plans (every named path, or with none every tracked change, a `docs/plan/` `.md` file: new,
 edited, moved) needs no check (the user, 2026-12-20 and 2026-12-21): `commit.sh` skips `make check` itself and runs
-only `plan.py lint` and `links` (half a second), and skips `make tidy-push` too while every commit not yet pushed only
-touches plans. Named paths are committed alone (`git commit --only`): what another task staged stays out.
+only `plan.py lint` and `links` (half a second), and with `--push` runs nothing before the push while every commit not
+yet pushed only touches plans. Named paths are committed alone (`git commit --only`): what another task staged stays out.
+
+## Before a push
+
+`tools/push_check.sh` (plan scenarios-before-push), run by both `commit.sh --push` and `lane.sh push`: `make tidy-push`
+and, beside it, `make` and every kept scenario (`tests/scenarios/*.txt`; `make check` runs none). The scenarios run only
+when a commit not yet on `origin/main` touches `src/`, `content/`, `media/` or `tests/scenarios/`; a pass is remembered
+by the tree (`.git/push-scenarios.pass`), so a push that failed for another reason does not run them again. A failure
+stops the push and names the scenario. Keep a kept scenario well inside `SCENARIO_TIMEOUT` (start at the door, few
+walking frames): here it runs beside tidy, on a shared machine.
 
 ## Worktrees
 
@@ -29,6 +39,6 @@ does the steps, from the main folder:
    the main folder (the user play-tests there), removes the worktree and the branch. On a conflict it stops and lists the
    files: fix and `git add` them, then `finish` again. Any other stop leaves `main` as it was too; only a failed build in
    the main folder comes after the merge. If it says the merge would touch uncommitted changes in the main folder: ask.
-3. Opus and Fable models: `tools/lane.sh push [TAG]` (`make tidy-push`, then the push), once for several finished lanes.
+3. Opus and Fable models: `tools/lane.sh push [TAG]` (the checks [before a push](#before-a-push), then the push), once for several finished lanes.
 
 `tools/lane.sh list` shows the lanes: commits ahead, clean or dirty, running jobs. One `finish` or `push` runs at a time.

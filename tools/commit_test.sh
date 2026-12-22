@@ -29,7 +29,7 @@ git config user.name t
 git remote add origin "$work/origin.git"
 echo one >a.txt
 git add . && git commit -q -m first && git push -q origin main
-export COMMIT_CHECK=true COMMIT_PUSH_CHECK=true
+export COMMIT_CHECK=true PUSH_BUILD=true PUSH_TIDY=true PUSH_SCENARIOS=true
 
 # Tracked changes only by default: a new file stays out; the trailer ends the message.
 echo two >a.txt
@@ -58,7 +58,7 @@ git -C "$work/origin.git" rev-parse -q --verify refs/tags/0.1.0 >/dev/null || fa
 
 # A failing tidy-push keeps the commit, pushes nothing.
 echo four >a.txt
-COMMIT_PUSH_CHECK=false run 1 --push 'fifth'
+PUSH_TIDY=false run 1 --push 'fifth'
 [ "$(git -C "$work/origin.git" rev-parse main)" != "$(git rev-parse HEAD)" ] || fail "pushed despite a failed tidy-push"
 
 # No push off main, nor from a worktree; neither commits.
@@ -83,7 +83,7 @@ mkdir -p docs/plan
 echo plan >docs/plan/idea.feature.draft.opus.md
 echo other >b.txt
 git add b.txt
-COMMIT_CHECK=false COMMIT_PLAN_CHECK=true COMMIT_PUSH_CHECK=false run 0 --push 'plan' docs/plan/idea.feature.draft.opus.md
+COMMIT_CHECK=false COMMIT_PLAN_CHECK=true PUSH_TIDY=false PUSH_SCENARIOS=false run 0 --push 'plan' docs/plan/idea.feature.draft.opus.md
 [ "$(git -C "$work/origin.git" rev-parse main)" = "$(git rev-parse HEAD)" ] || fail "new plan not pushed: $out"
 git show --name-only --format= HEAD | grep -qx b.txt && fail "another task's staged file committed"
 git diff --cached --quiet -- b.txt && fail "another task's staged file unstaged"
@@ -92,9 +92,9 @@ rm b.txt
 
 # An edited plan, named or not: no check and no tidy-push either.
 echo edit >docs/plan/idea.feature.draft.opus.md
-COMMIT_CHECK=false COMMIT_PLAN_CHECK=true COMMIT_PUSH_CHECK=false run 0 --push 'plan edit' docs/plan/idea.feature.draft.opus.md
+COMMIT_CHECK=false COMMIT_PLAN_CHECK=true PUSH_TIDY=false PUSH_SCENARIOS=false run 0 --push 'plan edit' docs/plan/idea.feature.draft.opus.md
 echo edit2 >docs/plan/idea.feature.draft.opus.md
-COMMIT_CHECK=false COMMIT_PLAN_CHECK=true COMMIT_PUSH_CHECK=false run 0 --push 'plan edit, no path'
+COMMIT_CHECK=false COMMIT_PLAN_CHECK=true PUSH_TIDY=false PUSH_SCENARIOS=false run 0 --push 'plan edit, no path'
 [ "$(git -C "$work/origin.git" rev-parse main)" = "$(git rev-parse HEAD)" ] || fail "plan edit not pushed: $out"
 
 # A plan renamed by git mv (plan.py move), both names given: committed as a rename.
@@ -116,6 +116,43 @@ echo two >a.txt
 COMMIT_CHECK=false COMMIT_PLAN_CHECK=true run 1 'plan and code' docs/plan/idea.feature.draft.opus.md a.txt
 git checkout -q -- docs/plan/idea.feature.draft.opus.md a.txt
 git reset -q
+
+# The kept scenarios before a push (plan scenarios-before-push): a failing one refuses it, a plans-only push runs none,
+# a pass is remembered by the tree.
+git push -q origin main
+runs=$work/runs
+: >"$runs"
+export PUSH_SCENARIOS="echo run >>$runs"
+echo docs >readme.md
+git add readme.md && git commit -q -m docs
+echo more >>readme.md
+run 0 --push 'no game files'
+[ ! -s "$runs" ] || fail "scenarios ran for a push without game files"
+
+mkdir -p src
+echo code >src/a.cpp
+git add src && git commit -q -m code
+echo plan2 >docs/plan/idea.feature.draft.opus.md
+PUSH_SCENARIOS="echo '== tests/scenarios/bad.txt'; echo '   exit 1'; false" COMMIT_PLAN_CHECK=true \
+	run 1 --push 'plan over unpushed code' docs/plan/idea.feature.draft.opus.md
+[[ $out == *'failed: tests/scenarios/bad.txt'* ]] || fail "failed scenario not named: $out"
+[ "$(git -C "$work/origin.git" rev-parse main)" != "$(git rev-parse HEAD)" ] || fail "pushed despite a failed scenario"
+
+# Passing, then the push itself fails: the next push of the same tree runs none.
+git remote set-url origin "$work/gone.git"
+echo code2 >src/a.cpp
+run 1 --push 'code2'
+[ "$(wc -l <"$runs")" = 1 ] || fail "scenarios not run: $out"
+git remote set-url origin "$work/origin.git"
+git commit -q --allow-empty -m same-tree
+PUSH_SCENARIOS="echo run >>$runs" "$(dirname "$tool")/push_check.sh" >/dev/null 2>&1 || fail "push_check failed"
+[ "$(wc -l <"$runs")" = 1 ] || fail "scenarios ran twice on one tree"
+
+# Plans only ahead: no scenario.
+git push -q origin main
+echo plan3 >docs/plan/idea.feature.draft.opus.md
+COMMIT_PLAN_CHECK=true PUSH_SCENARIOS=false PUSH_TIDY=false run 0 --push 'plan only' docs/plan/idea.feature.draft.opus.md
+export PUSH_SCENARIOS=true
 
 # Usage errors.
 run 2

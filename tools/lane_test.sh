@@ -22,7 +22,7 @@ run() {
 has() { [[ $out == *"$1"* ]] || fail "$2: $out"; }
 main_at() { [ "$(git rev-parse main)" = "$1" ] || fail "$2: main moved"; }
 
-export JOB_DIR=$work/jobs LANE_BUILD=true LANE_CHECK=true LANE_PUSH_CHECK=true
+export JOB_DIR=$work/jobs LANE_BUILD=true LANE_CHECK=true PUSH_BUILD=true PUSH_TIDY=true PUSH_SCENARIOS=true
 export LANE_SCENARIOS="printf '%s\n' >>$work/ran"
 git init -q --bare -b main "$work/origin.git"
 repo=$work/repo
@@ -149,7 +149,7 @@ has 'another finish' 'lock'
 exec 8>&-
 
 # Push: only after its check, with a tag.
-LANE_PUSH_CHECK=false run 1 push
+PUSH_TIDY=false run 1 push
 [ "$(git -C "$work/origin.git" rev-parse main)" != "$(git rev-parse main)" ] || fail "pushed despite a failed check"
 run 1 push 9.9.9
 git tag -a 0.1.0 -m 0.1.0

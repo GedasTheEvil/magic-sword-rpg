@@ -2,7 +2,7 @@
 # the four tongues he teaches: a greeting and four offers); the wheel over the text scrolls it by a line, clamped at
 # both ends, over the tiles it turns their pages; a topic starts at the top.
 map pagirys
-at 284 112
+at 279.2 112
 face 90
 forget baltic
 forget germanic
@@ -10,7 +10,7 @@ forget letters
 forget latin
 time 11:00
 wait 5
-walk forward 5
+walk forward 0.2
 use
 wait 2
 expect screen == building

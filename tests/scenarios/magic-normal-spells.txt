@@ -13,7 +13,7 @@ key Z
 wait 8
 shot bolt
 expect mana 4 == 19
-wait 2s
+wait 40
 shot burnt
 key 3
 key C
