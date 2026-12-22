@@ -18,7 +18,10 @@ gods by Kernavė's oak gets the same (both faiths alike).
 * Kernavė's church (the Germanic district, plan kernave-districts) with a priest, and a temple of the old gods by the
   oak (the Baltic district; a model of the implementer's choice) with a žynys (who will teach rune lore: plan
   letters-runes). Both `npcs.tsv` rows, talk files.
-* Skills taught at the church: later, once the skills are refined (the user, 2026-12-20).
+* Pagirys's temple (plan [grove-temple](grove-temple.feature.draft.opus.md)) has the same services: one shared code,
+  built by whichever of the two plans comes first.
+* Skills taught at the church and the temple: merchant (the user, 2026-12-22), the rest by the table of plan
+  [skill-teachers](skill-teachers.feature.draft.opus.md); no membership.
 * Unit tests: healing (price, too little gold, conditions cleared), a donation (gold taken, too little gold).
 
 ## Play-test

@@ -241,7 +241,7 @@ has a maximum rank per skill (none: cannot learn it). Laumkiemis has three exper
 A new skill (none to normal) is learned from its trade's teacher, MM7's way, no skill guild (the user, 2026-12-21;
 plan [skill-teachers](plan/skill-teachers.feature.draft.opus.md)): a magic guild teaches its school, a shop the skills
 of what it sells and no more (a smith selling maces and daggers: mace and dagger; a light armour merchant: light
-armour), a herb woman alchemy, the tavern disarm traps. Its price is a default per skill, adjusted as an item's by reputation and the
+armour), a herb woman alchemy, the tavern disarm traps, a church or temple merchant (the user, 2026-12-22). Its price is a default per skill, adjusted as an item's by reputation and the
 merchant skill. In a guild, learning too needs the membership. A skill the character's class cannot learn is not
 listed at all. The skills:
 
