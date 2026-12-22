@@ -97,7 +97,8 @@ name):
 * Enemies: rats and bats, the dungeon-crawl models (`rat`, `bat` and their stronger textures). Wolves and more come
   later.
 * A small indoor map (a cellar or a cave) for the bats: the bat cave (plan bat-cave, `content/maps/dungeons/bat-cave/`), its
-  mouth in the rock outcrop at the hill fort's west foot; a passage down into a chamber of bats, a low crawl to a
+  mouth in the rock outcrop at the hill fort's west foot, a plank door in the rock that shows inside too (plan
+  cave-doors; a still model, no opening clip: the user, 2026-12-15); a passage down into a chamber of bats, a low crawl to a
   lower chamber of giant bats, a nook at the dead end for the quest's reward.
 
 The user, 2026-12-13 (plan village-map): buildings MM's way, solid exteriors whose door opens a building screen, no

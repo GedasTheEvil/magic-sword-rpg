@@ -91,6 +91,15 @@ palisade stretches):
   porch (the elder's, wider: `porch`), eight windows round it, two smoke louvres on the ridge, the duke's sign over
   the door (a red shield, two white spears crossed: our own). Boxes: the house, the porch floor, its posts.
 
+The plank door in the rock (plan cave-doors; still, it never opens): a leaf of five rough planks, 1.2 x 2.1 m, strap
+hinges and a ring, in a frame of round logs (`plank_door`). The origin is at its foot, the front to -Y as the
+buildings':
+
+* cave_door: outdoors, in a hillside: boulders either side and over the lintel, a body of rock 2.9 m deep behind it
+  that the slope buries (made for a slope of about 45 degrees). The leaf's face at y = 0. Box 3.4 x 3 x 3.1.
+* cellar_door: the door and its frame alone, for a flat wall indoors: the wall at y = 0, the door in front of it, its
+  hinges on the other side (the cave door seen from behind). Box 1.8 x 0.3 x 2.5.
+
 Closed, opaque meshes; textures RGB, albedo x ambient occlusion, no metal (trees.py). Wood grain, plank seams and
 shingle rows are procedural, in object space, by the axis the part runs along (the `_x`, `_y`, `_z` materials).
 No normal maps: the engine draws models without them (only the terrain and the indoor walls have them).
@@ -125,9 +134,10 @@ COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
-          "duke_hall"]
+          "duke_hall", "cave_door", "cellar_door"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
-            "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512}  # default 1024
+            "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512,
+            "cellar_door": 512}  # default 1024
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
 SINK = 0.2  # posts and stones below the ground
 LOG_R = 0.13  # a wall log's radius
@@ -1508,6 +1518,74 @@ def build_duke_hall(b, M):
         b.add(extrude([(0.0, 0.0), (0.06, -0.02), (0.0, 0.16), (-0.06, -0.02)], tip, (math.cos(a), 0, -math.sin(a)), d, 0.02), M["bone"],
               "root", "sign")
 
+def plank_door(b, M, y=0.0, hinge=-1):
+    """A leaf of rough planks, its face at y, in a frame of round logs; the hinges on the side `hinge` (-1 or 1)."""
+    rnd = random.Random(12)
+    n, width = 5, 1.24
+    pw = width / n
+    for k in range(n):
+        x = -width / 2 + pw * (k + 0.5)
+        top = 2.1 + rnd.uniform(-0.02, 0.02)
+        out = rnd.uniform(0.0, 0.014)
+        b.add(box((x, y + 0.03 - out, top / 2), (pw - 0.012, 0.06, top)), M["wood_z"], "root", "door")
+    b.add(box((0, y + 0.05, 1.05), (width, 0.02, 2.1)), M["pane"], "root", "gap")  # dark between the planks
+    for z in (0.42, 1.68):  # the strap hinges
+        b.add(box((hinge * 0.1, y - 0.022, z), (1.02, 0.018, 0.065)), M["iron"], "root", "iron")
+        b.add(ellipsoid((-hinge * 0.42, y - 0.022, z), (0.05, 0.012, 0.055), n=8, rings=4), M["iron"], "root", "iron")
+        for x in (0.52, 0.27, 0.02, -0.23):
+            b.add(ellipsoid((hinge * x, y - 0.032, z), (0.016, 0.012, 0.016), n=6, rings=4), M["iron"], "root", "iron")
+    hx, hz = -hinge * 0.46, 1.05  # the ring on its plate
+    b.add(box((hx, y - 0.02, hz + 0.07), (0.07, 0.02, 0.13)), M["iron"], "root", "iron")
+    ring = [((hx + 0.07 * math.sin(a), y - 0.045, hz + 0.07 * math.cos(a)), 0.011, 0.011)
+            for a in (2 * math.pi * k / 12 for k in range(12))]
+    b.add(tube(ring, sub=1, n=6, ref=V((0, 1, 0)), closed=True), M["iron"], "root", "iron")
+    for s in (-1, 1):
+        b.add(log((s * 0.75, y + 0.01, -0.4), (s * 0.73, y + 0.01, 2.2), 0.125, n=10), M["wood_z"], "root", "frame")
+    b.add(log((-1.0, y, 2.24), (1.04, y, 2.27), 0.145, n=10), M["wood_x"], "root", "frame")
+
+
+def crag(b, M, centre, radii, seed, cuts=14):
+    """An angular rock: a blob filled out towards its box, then cut flat by planes at random; rough all over."""
+    rnd = random.Random(seed)
+    c, r = V(centre), V(radii)
+    planes = []
+    for _ in range(cuts):
+        n = V((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))).normalized()
+        planes.append((n, rnd.uniform(0.74, 0.92)))
+    verts, faces, fuv = ellipsoid((0, 0, 0), (1, 1, 1), n=16, rings=11)
+    out = []
+    for v in verts:
+        d = V(v)
+        d = d / (abs(d.x) ** 3 + abs(d.y) ** 3 + abs(d.z) ** 3) ** (1 / 3)
+        for n, t in planes:
+            over = d.dot(n) - t
+            if over > 0:
+                d -= n * over
+        p = c + V((d.x * r.x, d.y * r.y, d.z * r.z))
+        out.append(p + d * 0.05 * noise.noise(p * 3.1 + V((seed, 0, 0))))
+    b.add((out, faces, fuv), M["rock"], "root", "rock")
+
+
+def build_cave_door(b, M):
+    plank_door(b, M)
+    # The threshold: a flat stone.
+    stone(b, M, (0, -0.12, -0.06), (0.75, 0.3, 0.12), 21, amp=0.05)
+    # The rock it is set in: a body behind it, boulders up both sides and over the lintel.
+    b.add(box((0, 0.2, 0.95), (1.7, 0.24, 2.7)), M["rock"], "root", "rock")
+    for k, (c, r) in enumerate([
+            ((0, 1.7, 1.15), (1.75, 1.35, 1.8)),
+            ((-1.3, 0.42, 0.5), (0.6, 0.66, 1.05)), ((1.34, 0.42, 0.35), (0.64, 0.7, 0.95)),
+            ((-1.22, 0.5, 1.85), (0.54, 0.62, 0.8)), ((1.24, 0.48, 1.75), (0.54, 0.6, 0.85)),
+            ((-0.55, 0.52, 2.7), (1.05, 0.72, 0.46)), ((0.85, 0.56, 2.66), (0.85, 0.74, 0.42)),
+            ((-1.7, -0.12, 0.02), (0.36, 0.32, 0.3)), ((1.62, -0.22, -0.02), (0.28, 0.32, 0.24))]):
+        crag(b, M, c, r, 40 + k)
+
+
+def build_cellar_door(b, M):
+    plank_door(b, M, y=-0.1, hinge=1)
+    b.add(box((0, -0.02, 1.05), (1.4, 0.06, 2.3)), M["pane"], "root", "gap")
+
+
 BUILDERS = {
     "log_house": build_log_house,
     "log_house_small": build_log_house_small,
@@ -1537,6 +1615,8 @@ BUILDERS = {
     "castle_gate": build_castle_gate,
     "castle_tower": build_castle_tower,
     "duke_hall": build_duke_hall,
+    "cave_door": build_cave_door,
+    "cellar_door": build_cellar_door,
 }
 
 

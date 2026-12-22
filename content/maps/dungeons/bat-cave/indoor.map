@@ -10,9 +10,11 @@ textures cave_floor cave_ceiling cave_wall
 ambient 0.25
 entrance mouth 2 0 5 yaw 270
 
-# The mouth: the daylight comes in from the west, where the way out is (its edge 5).
+# The mouth: the daylight comes in from the west, where the way out is (its edge 5):
+# the cave door seen from behind (plan cave-doors).
 sector mouth floor 0 ceil 3.2 ceil-slope 0.02,0 poly 0,3 4,2.5 10,3 10,7 4,7.5 0,7
 exit mouth 5 map pagirys
+decor cellar_door 0 0 5 yaw 90
 light 1 2 5 radius 12 colour 0.9 0.95 1
 
 # The slope down into the first chamber, 1.5 m over 6 m.

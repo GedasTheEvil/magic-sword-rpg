@@ -7,6 +7,7 @@
 #include "../../src/world/map_check.h"
 #include "../../src/world/monsters.h"
 #include "../../src/world/tables.h"
+#include <algorithm>
 #include <cmath>
 #include <optional>
 #include <string>
@@ -158,6 +159,7 @@ TEST_CASE("bat-cave: the shipped cave loads, its exit leads to Pagirys, its six 
 	REQUIRE(cave->doors.size() == 1);
 	CHECK(cave->doors[0].exit);
 	CHECK(cave->doors[0].map == "pagirys");
+	CHECK(std::ranges::contains(cave->decor, "cellar_door", &PlacedDecor::id)); // plan cave-doors: the way out shows
 	const MonsterGround world(*cave);
 	const Monsters monsters(world, *shipped, {}, 1);
 	CHECK(monsters.all.size() == 6);

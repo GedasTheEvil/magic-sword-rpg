@@ -7,6 +7,7 @@
 #include "../../src/world/minimap.h"
 #include "../../src/world/png_grid.h"
 #include "../../src/world/region.h"
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -320,4 +321,16 @@ TEST_CASE("Pagirys (plan village-map) loads: the start in the village, its doors
 	const std::vector<DoorSpot> doors = doorSpots(*region);
 	CHECK(doorInReach(doors, body, 0.f) == 0);
 	CHECK(doorInReach(doors, body, 180.f) == -1); // looking away
+	// The bat cave's plank door stands at its door line, facing the way out, and is used from in front of its box
+	// (plan cave-doors).
+	const RegionDoor& mouth = region->text.doors.back();
+	const auto plank = std::ranges::find(region->text.decor, "cave_door", &PlacedDecor::id);
+	REQUIRE(plank != region->text.decor.end());
+	CHECK(plank->x == mouth.x);
+	CHECK(plank->z == mouth.z);
+	CHECK(plank->yawDeg == 270.f);
+	body.x = mouth.x - 1.f;
+	body.z = mouth.z;
+	body.feet = region->heightAt(body.x, body.z);
+	CHECK(doorInReach(doors, body, 270.f) == static_cast<int>(doors.size()) - 1);
 }

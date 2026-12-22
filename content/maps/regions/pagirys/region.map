@@ -211,7 +211,9 @@ decor palisade 126.99 102.67 yaw 113.3
 decor palisade 128.43 108.42 yaw 94.9
 decor palisade 127.98 114.34 yaw 76.4
 decor palisade 125.68 119.81 yaw 58
-# The rock outcrop at the hill's west foot: the bat cave's mouth, its door on the west face (plan bat-cave).
+# The rock outcrop at the hill's west foot: the bat cave's mouth, its door on the west face (plan bat-cave):
+# the plank door in its rocks, the `door` line at its leaf (plan cave-doors).
+decor cave_door 58 119 yaw 270
 decor rock_tall 63 116 yaw 20
 decor rock_tall 68.5 115 yaw 75
 decor rock_low 66 121 yaw 140
@@ -1471,7 +1473,7 @@ door 192 271.7 screen granary yaw 180
 door 262.42 258.39 screen fire_guild yaw 123.7
 door 216.79 238.48 screen air_guild yaw 197.7
 door 276.45 112 screen missionary_house yaw 270
-door 59 119 map bat-cave entrance mouth yaw 90
+door 58 119 map bat-cave entrance mouth yaw 90
 
 # The villagers in the street (plan village-walkers; npcs.tsv): the boy Linas about the yard, the farmer Rimvydas
 # along the west road to his fields and back, old Butrimas slowly past the well, Mingailė on the track east towards

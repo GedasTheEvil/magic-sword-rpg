@@ -1,0 +1,23 @@
+# Plan cave-doors, at night: the plank door in the rock at the bat cave's mouth, from outside and from inside, F through it both ways.
+map pagirys
+at 55 119
+face 270
+time 00:00
+wait 5
+shot outside
+walk forward 1.5
+expect x < 57.8
+key F
+wait 5
+expect map == bat-cave
+shot arrived
+turn left 180
+wait 3
+shot inside
+key F
+wait 5
+expect map == pagirys
+expect x < 57.8
+turn left 180
+wait 3
+shot back

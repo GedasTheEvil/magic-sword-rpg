@@ -1,6 +1,6 @@
 # Cave entrance and exit models: a wooden door in the rock
 
-Status: draft 2026-12-15, size M, prio low, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio low, needs nothing first.
 
 ## Idea
 
@@ -24,7 +24,21 @@ entrance and the exit, at least a wooden door.
 * A still model, no opening clip (the user, 2026-12-15).
 * `bin/mapcheck` clean on both maps; the bat-cave unit test and the solved scenario's door still work.
 
+## As built
+
+* `cave_door` and `cellar_door` in `tools/blender/models/village.py`: one plank leaf (1.2 x 2.1 m, strap hinges, a
+  ring) in a frame of round logs. The cave door sits in angular boulders with a body of rock behind it; the cellar door
+  is the same door for a flat wall, its hinges on the other side (the cave door seen from behind).
+* Outside at 58, 119, the `door` line moved there from 59, 119 (the leaf's face): the foot of the outcrop, where the
+  ground is still level. The slope behind raised by up to 0.9 m and painted rock round the frame (terrain.py, in
+  place), so the hill holds the boulders.
+* Inside the model, not the `door_wood` texture, on the mouth's west wall. The daylight light is unchanged, at night
+  too (as before: an indoor map's lights do not follow the clock).
+* Scenarios: `tests/scenarios/cave-doors.txt`, `cave-doors-night.txt` (F both ways, a shot from each side).
+
 ## Play-test
 
-* `bin/game --map pagirys --at 56 119`, looking east: a wooden door in the rock at the hill's foot; F enters.
+`bin/game --play tests/play/cave-doors.txt` (in front of the outcrop, looking east)
+
+* A wooden door in the rock at the hill's foot; F enters.
 * Inside, turn round at the mouth: the door shows on the west wall; F leads back out. 
