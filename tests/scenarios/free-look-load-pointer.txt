@@ -1,0 +1,37 @@
+# Free look (plan free-look-load-pointer): a loaded game holds the pointer as its own free look says, not as the game
+# it was loaded from: saved in free look and loaded without it the mouse turns the view at once, and the other way.
+map test-region
+at 118 222
+face 90
+look 0
+wait 3
+# Saved in free look, loaded from the fixed camera.
+key Tab
+wait 2
+expect mouse_held == 1
+key F5
+wait 2
+key Tab
+wait 2
+expect mouse_held == 0
+key F9
+wait 10
+expect screen == game
+expect mouse_held == 1
+mouse 0 0
+mouse 200 0
+wait 2
+expect yaw != 90
+# Saved without free look, loaded from free look.
+key Tab
+wait 2
+expect mouse_held == 0
+key F5
+wait 2
+key Tab
+wait 2
+expect mouse_held == 1
+key F9
+wait 10
+expect screen == game
+expect mouse_held == 0

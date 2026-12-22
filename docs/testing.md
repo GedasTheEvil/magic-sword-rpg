@@ -99,6 +99,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `church-temple` | Kernavė's temple heals the party (one dead) and takes a donation, 50 gold each (plan church-temple) |
 | `coach-walk` | on foot to Kernavė short of food: 5 days, the food gone, the party weak (plan coach) |
 | `free-look-screen-turn` | free look: the mouse leaves the view alone under the inventory and the spellbook; Tab with the book open keeps the pointer (plan free-look-screen-turn) |
+| `free-look-load-pointer` | a save made in free look loaded from the fixed camera captures the mouse, and the other way lets it go (plan free-look-load-pointer) |
 
 ### Play scripts
 

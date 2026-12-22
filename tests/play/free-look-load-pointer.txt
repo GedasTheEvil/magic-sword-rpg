@@ -1,0 +1,2 @@
+# Plan free-look-load-pointer: Tab (free look), F5, Tab (off), F9: the mouse turns the view at once.
+map pagirys

@@ -117,7 +117,9 @@ Exploration::Exploration(const Parts& parts)
 	screens_.add(spellbook_);
 	character_.open(p_.options.character);
 	p_.rest.setContext([this] { return restContext(); });
-	pointerHeld_ = p_.game.cam.freeLook;
+	// As the window has it, not as the loaded game wants it (plan free-look-load-pointer): the first update then sets
+	// it.
+	pointerHeld_ = SDL_GetWindowRelativeMouseMode(p_.window.window);
 	last_ = now_ = GameClock::now();
 }
 
