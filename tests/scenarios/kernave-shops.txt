@@ -1,6 +1,6 @@
 # Plan kernave-shops: the inn north of the square: Aldona, Buy food.
 map kernave
-size 1600x900
+size 1280x720
 time 11:00
 weather clear
 gold 1500
