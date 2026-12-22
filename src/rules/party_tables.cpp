@@ -6,6 +6,7 @@
 #include "../core/utf8.h"
 #include "../world/tsv.h"
 #include <algorithm>
+#include <charconv>
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -120,6 +121,7 @@ std::vector<TsvColumn> classColumns() {
 		{"mana_gain"},
 		{"casting"},
 		{"age"},
+		{"skill_bonus"},
 		{"skills_fixed"},
 		{"skills_pick"},
 	};
@@ -164,6 +166,29 @@ void readCreation(TsvReader& r, ClassRow& c) {
 }
 
 // Health, mana, casting and resistances: a promoted row's empty cells take its `from` row's.
+// `SKILL+N [SKILL+N]...` (plan tier3-perks): what the class adds to its skills.
+std::array<int, SKILLS> readSkillBonus(TsvReader& r) {
+	std::array<int, SKILLS> bonus{};
+	std::istringstream words{std::string(r.cell("skill_bonus"))};
+	for (std::string word; words >> word;) {
+		const size_t plus = word.find('+');
+		int n = 0;
+		if (plus != std::string::npos) {
+			const char* const end = word.data() + word.size();
+			const auto [at, error] = std::from_chars(word.data() + plus + 1, end, n);
+			if (error != std::errc{} || at != end)
+				n = 0;
+		}
+		if (n < 1 || n > 100) {
+			r.error("skill_bonus", "'" + word + "' is not SKILL+N");
+			continue;
+		}
+		if (const std::optional<Skill> skill = readSkill(r, "skill_bonus", word.substr(0, plus)))
+			bonus[static_cast<size_t>(*skill)] = n;
+	}
+	return bonus;
+}
+
 void readGains(TsvReader& r, ClassRow& c, const ClassRow* from) {
 	const auto value = [&](const char* column, int fallback) {
 		return from != nullptr && !r.has(column) ? fallback : r.integer(column, 0, 10000, 0);
@@ -183,6 +208,10 @@ void readGains(TsvReader& r, ClassRow& c, const ClassRow* from) {
 		c.resist[static_cast<size_t>(s)] = from != nullptr && !r.has(column) ? from->resist[static_cast<size_t>(s)]
 																			 : r.integer(column, 0, MAX_RESIST, 0);
 	}
+	if (from != nullptr)
+		c.skillBonus = from->skillBonus;
+	if (r.has("skill_bonus"))
+		c.skillBonus = readSkillBonus(r);
 	if (from != nullptr && r.has("age"))
 		r.error("age", "only tier 1 has it");
 	c.age = from != nullptr ? from->age : r.integer("age", 1, 200, DEFAULT_AGE);

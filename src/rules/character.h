@@ -56,7 +56,8 @@ struct Character {
 	int level = 1;
 	std::int64_t experience = 0;
 	int skillPoints = 0;
-	std::array<SkillLevel, SKILLS> skills{}; // by Skill
+	std::array<SkillLevel, SKILLS> skills{}; // by Skill, as learned and raised (saved)
+	std::array<int, SKILLS> skillBonus{}; // by Skill, the class's (plan tier3-perks); set by updateMaxima, not saved
 	int health = 0, healthMax = 0, mana = 0, manaMax = 0;
 	std::bitset<CONDITIONS> conditions; // Good is none set
 	std::array<int, RESISTANCES>
@@ -75,7 +76,15 @@ struct Character {
 	std::array<double, CONDITIONS> conditionSince{};
 
 	[[nodiscard]] int attribute(Attribute a) const { return attributes[static_cast<size_t>(a)]; } // the base
-	[[nodiscard]] const SkillLevel& skill(Skill s) const { return skills[static_cast<size_t>(s)]; }
+	// What every effect of a skill reads: its level with the class's bonus, which does nothing on one not known.
+	[[nodiscard]] SkillLevel skill(Skill s) const {
+		SkillLevel known = skills[static_cast<size_t>(s)];
+		if (known.level > 0)
+			known.level += skillBonus[static_cast<size_t>(s)];
+		return known;
+	}
+	// As learned and raised: what the trainers, the skill points and the Skills page's level ask.
+	[[nodiscard]] const SkillLevel& baseSkill(Skill s) const { return skills[static_cast<size_t>(s)]; }
 };
 
 // A new party's food (plan calendar): a few rests (rest.h: a meal a character each).
@@ -149,6 +158,10 @@ int giveExperience(Character& c, int xp);
 // Sets healthMax and manaMax from the character's class, level and base attributes (no gear: a new character;
 // with the gear: updateMaxima in character_stats.h).
 void updateMaxima(const PartyTables& tables, Character& c);
+// Moves the character to another class row (a promotion; plan tier3-perks): its base resistances by the rows'
+// difference, its maxima counted anew over all its levels (MM's: the whole pool at once), health and mana up by what
+// they gained. Whether it may (tier, quest) is the caller's to check.
+void changeClass(const PartyTables& tables, Character& c, const ClassRow& to);
 
 // The worst condition set (highest severity); Good when none is.
 [[nodiscard]] Condition worstCondition(const PartyTables& tables, const std::bitset<CONDITIONS>& conditions);

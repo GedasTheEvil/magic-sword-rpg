@@ -255,8 +255,12 @@ from a dungeon where that element wins, plan [sorcerer-proofs](plan/sorcerer-pro
 user, 2026-12-20), the third follows the party's path, its
 Christian name the Order's word, its Pagan name a Baltic one. The Missionary's third: the
 fort's church dressed by the path, crosses and a priest or Baltic signs, an eternal fire and a Krivis (plan
-[fort-temple](plan/fort-temple.feature.draft.opus.md)). To come ([tier3-perks](plan/tier3-perks.feature.draft.opus.md)):
-the Paladin gains mana, self schools and holy to expert, the Leitis health and skill bonuses. A character's homeland
+[fort-temple](plan/fort-temple.feature.draft.opus.md)). The Fighter's third is more than a name (the user, 2026-12-17; plan
+[tier3-perks](plan/tier3-perks.feature.md)): the Paladin gains mana (by personality), Spirit, Mind, Body and Light to
+expert and +5 heavy armour; the Leitis no magic, more health a level (8, the Paladin 6), +5 spear, medium armour and shield. A **skill
+bonus** (`classes.tsv` `skill_bonus`) raises the level every effect reads, shown as "4 +5" on the Skills page; it does
+nothing on a skill not known, and the trainers' level checks and the price of the next level do not count it. A change of class
+counts its health and mana over all the levels at once (MM's). A character's homeland
 shows on its Stats page; a portrait step draws a name of its sex and homeland.
 
 **The path** (the user, 2026-12-15; MM7's way): midgame the whole party makes one story choice, the Christian path or

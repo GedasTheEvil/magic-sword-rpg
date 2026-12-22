@@ -321,7 +321,7 @@ void CharacterView::skills(const CharacterViewFrame& frame, const CharacterScree
 	}
 	for (const SkillPageRow& row : page.rows) {
 		const Rect& r = row.rect;
-		const SkillLevel& known = c.skill(row.skill);
+		const SkillLevel& known = c.baseSkill(row.skill);
 		const ui::Color colour = canRaiseSkill(c, row.skill) == RaiseCheck::Ok ? ink.inkGreen : ink.ink;
 		const std::string& name = partyTables.skill(row.skill).name;
 		ui::textMiddle(rowFont, r.x, r.cy(), name.c_str(), colour);
@@ -329,7 +329,7 @@ void CharacterView::skills(const CharacterViewFrame& frame, const CharacterScree
 			const std::string rank = partyTables.rankName[std::to_underlying(known.rank)];
 			ui::textMiddle(rowFont, r.x + rowFont.TextWidth(name.c_str()) + 1.2f, r.cy(), rank.c_str(), ink.inkDim);
 		}
-		const std::string level = std::to_string(known.level);
+		const std::string level = skillLevelText(c, row.skill);
 		ui::textMiddle(rowFont, r.x + r.w - rowFont.TextWidth(level.c_str()), r.cy(), level.c_str(), colour);
 	}
 	ui::beginShapes();

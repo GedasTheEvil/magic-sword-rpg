@@ -32,6 +32,7 @@ enum class Cmd : std::uint8_t {
 	Spell,
 	Quick,
 	Points,
+	Class,
 	Xp,
 	Award,
 	Know,

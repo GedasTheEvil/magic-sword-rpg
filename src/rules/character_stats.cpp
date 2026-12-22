@@ -85,6 +85,7 @@ void updateMaxima(const Tables& tables, const PartyTables& partyTables, Characte
 	const ClassRow* row = partyTables.classRow(c.classId);
 	if (row == nullptr)
 		return;
+	c.skillBonus = row->skillBonus; // plan tier3-perks
 	const auto current = [&](Attribute a) { return currentAttribute(tables, c, a); };
 	c.healthMax = maxHealth(partyTables, *row, c.level, current(Attribute::Endurance)) + bodybuildingBonus(*row, c) +
 				  gearBonus(tables, c, Effect::HitPoints) + buffAmount(c, SpellEffect::MaxHealth);

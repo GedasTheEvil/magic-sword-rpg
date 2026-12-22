@@ -86,9 +86,29 @@ void updateMaxima(const PartyTables& tables, Character& c) {
 	const ClassRow* row = tables.classRow(c.classId);
 	if (row == nullptr)
 		return;
+	c.skillBonus = row->skillBonus;
 	c.healthMax = maxHealth(tables, *row, c.level, c.attribute(Attribute::Endurance)) + bodybuildingBonus(*row, c);
 	c.manaMax = maxMana(tables, *row, c.level, c.attribute(Attribute::Intellect), c.attribute(Attribute::Personality)) +
 				meditationBonus(*row, c);
+}
+
+void changeClass(const PartyTables& tables, Character& c, const ClassRow& to) {
+	const int health = c.healthMax, mana = c.manaMax;
+	updateMaxima(tables, c); // both without the gear: the difference is the class's
+	const int healthBefore = c.healthMax, manaBefore = c.manaMax;
+	if (const ClassRow* from = tables.classRow(c.classId))
+		for (size_t r = 0; r < c.resist.size(); r++)
+			c.resist[r] += to.resist[r] - from->resist[r];
+	c.classId = to.id;
+	updateMaxima(tables, c);
+	const int moreHealth = c.healthMax - healthBefore, moreMana = c.manaMax - manaBefore;
+	c.healthMax = health + moreHealth;
+	c.manaMax = mana + moreMana;
+	if (conscious(c))
+		c.health += std::max(moreHealth, 0);
+	c.mana += std::max(moreMana, 0);
+	c.health = std::min(c.health, c.healthMax);
+	c.mana = std::min(c.mana, c.manaMax);
 }
 
 Condition worstCondition(const PartyTables& tables, const std::bitset<CONDITIONS>& conditions) {
@@ -226,7 +246,7 @@ void giveSkill(const PartyTables& tables, Character& c, Skill skill, Rank rank) 
 }
 
 RaiseCheck canRaiseSkill(const Character& c, Skill skill) {
-	const SkillLevel& known = c.skill(skill);
+	const SkillLevel& known = c.baseSkill(skill);
 	if (known.level < 1)
 		return RaiseCheck::NotKnown;
 	return c.skillPoints >= skillRaiseCost(known.level) ? RaiseCheck::Ok : RaiseCheck::Points;

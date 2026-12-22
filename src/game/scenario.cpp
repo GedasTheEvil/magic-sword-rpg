@@ -561,6 +561,30 @@ bool running() { return gRun.mode == Mode::Run; }
 const std::string& outDir() { return gRun.outDir; }
 const Setup& setup() { return gRun.setup; }
 
+void changeClasses(const PartyTables& tables, Party& party, std::vector<std::string>& errors) {
+	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
+		const Command& c = gRun.script.commands[i];
+		if (c.cmd != Cmd::Class)
+			continue;
+		const ClassRow* row = tables.classRow(c.word);
+		if (row == nullptr) {
+			errors.push_back(
+				std::format("{} line {}: {}: no class '{}' in classes.tsv", gRun.path, c.line, c.text, c.word)
+			);
+			continue;
+		}
+		Character& who = party.members[static_cast<size_t>(c.member)];
+		if (c.a > 0.f) {
+			who.level = static_cast<int>(c.a);
+			who.experience = experienceFor(who.level);
+			updateMaxima(tables, who);
+		}
+		changeClass(tables, who, *row);
+		who.health = who.healthMax;
+		who.mana = who.manaMax;
+	}
+}
+
 void giveItems(const Tables& tables, Party& party, std::vector<std::string>& errors) {
 	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
 		const Command& c = gRun.script.commands[i];

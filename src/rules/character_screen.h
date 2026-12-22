@@ -98,6 +98,8 @@ skillsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 // The skill of the row under a canvas point; none off them.
 [[nodiscard]] std::optional<Skill> skillRowAt(const SkillsPageLayout& page, float x, float y);
 // A left click on a skill's row: raises it (raiseSkill) and says nothing, or says why not ("Needs 5 skill points").
+// A skill's level as the Skills page shows it: `4`, with the class's bonus `4 +5` (plan tier3-perks).
+[[nodiscard]] std::string skillLevelText(const Character& c, Skill skill);
 [[nodiscard]] std::string clickSkill(Character& c, Skill skill);
 // The right-click info of a skill's row: its name, what it does, its level and rank, the next rank and the level it
 // needs, the class's highest rank in it and the next level's cost.

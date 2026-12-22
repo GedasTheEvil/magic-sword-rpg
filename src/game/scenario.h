@@ -58,6 +58,9 @@ void giveItems(const Tables& tables, Party& party, std::vector<std::string>& err
 // its `gold N` the purse. An unknown award or knowledge is an error. Its `food N`: the party's food (plan calendar).
 // Its `quest ID` lines (plan village-quests): each quest given; an unknown one is an error.
 void grantAwards(const PartyTables& tables, Party& party, std::vector<std::string>& errors);
+// The setup's `class N CLASS [LEVEL]` lines (plan tier3-perks): the character at that level (with its experience), then
+// of that classes.tsv row, whole. An unknown row is an error.
+void changeClasses(const PartyTables& tables, Party& party, std::vector<std::string>& errors);
 
 // The game as the runner reads and drives it this frame. On the creation screen only window and screen are set.
 struct View {

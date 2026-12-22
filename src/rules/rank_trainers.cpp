@@ -55,7 +55,7 @@ RankLearnCheck canLearnRank(
 	const Character& c = party.members[static_cast<size_t>(member)];
 	if (!conscious(c))
 		return RankLearnCheck::Unable;
-	const SkillLevel known = c.skill(lesson.skill);
+	const SkillLevel known = c.baseSkill(lesson.skill); // the class's bonus counts for no rank (plan tier3-perks)
 	const std::optional<Rank> max = classMaximum(tables, c, lesson.skill);
 	if (!max || *max < lesson.rank)
 		return RankLearnCheck::ClassCannot;

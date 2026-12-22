@@ -6,7 +6,7 @@ Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 202
 
 The user, 2026-12-20: the Leitis is a warrior serving the duke ([game-lore.md](../game-lore.md#classes-and-homelands)):
 the duke's castle guards (plan [leitis-guards](leitis-guards.feature.draft.opus.md)), the Fighter's Pagan third tier
-(plan [tier3-perks](tier3-perks.feature.draft.opus.md)), and a set of gear: armour, shield, helm and spear, the top tier
+(plan [tier3-perks](tier3-perks.feature.md)), and a set of gear: armour, shield, helm and spear, the top tier
 short of relics.
 
 References (local only, `docs/plan/references/` is not tracked): `Lithuanian_soldiers_LEITIS.jpg`, `leitis-rider.jpg`,

@@ -1,6 +1,6 @@
 # Crossbow: a skill of its own, crossbows, the Hunter's path bonus, no more slings
 
-Status: draft 2026-12-22, size M, needs [tier3-perks](tier3-perks.feature.draft.opus.md) first.
+Status: draft 2026-12-22, size M, needs [tier3-perks](tier3-perks.feature.md) first.
 
 ## Idea
 
@@ -15,7 +15,7 @@ Today: `bow` covers "bows and crossbows" (ranged.tsv's head comment), and no cro
 * A new weapon skill `crossbow` (the `Skill` enum and `SKILL_NAMES`, the ranged skills in `src/world/tables.cpp`, a
   skills.tsv row); `bow` is bows only (ranged.tsv's comment). Every read of the bow skill checked: attack, Armsmaster,
   the starting item, the Skills page.
-* The path bonus, by plan [tier3-perks](tier3-perks.feature.draft.opus.md)'s `skill_bonus` column: Warden of the Order
+* The path bonus, by plan [tier3-perks](tier3-perks.feature.md)'s `skill_bonus` column: Warden of the Order
   (`hunter_light`) `crossbow+5`, Girinis (`hunter_dark`) `bow+5` (+5 is the Fighter's number; the user gave none).
 * Ranks per class (the user, 2026-12-22): every class learns both skills, few get far.
 

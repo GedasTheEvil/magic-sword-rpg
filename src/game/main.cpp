@@ -265,6 +265,7 @@ struct Session {
 void FitOut(const Session& s, Party& party) {
 	const Options& o = s.o;
 	giveStartingItems(s.tables, s.partyTables, TABLES_DIR, MEDIA_DIR, party, s.errors);
+	Scenario::changeClasses(s.partyTables, party, s.errors); // before the skills given
 	for (const Options::SkillGift& g : o.skills) {
 		Character& c = party.members[static_cast<size_t>(g.member)];
 		giveSkill(s.partyTables, c, g.skill, g.rank);

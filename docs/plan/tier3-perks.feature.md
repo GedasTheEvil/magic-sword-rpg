@@ -1,6 +1,6 @@
 # Third tier perks: Paladin magic, skill bonuses
 
-Status: draft 2026-12-17, size M, needs first: [class-homelands](solved/class-homelands.feature.md).
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-17, size M, needs first: [class-homelands](solved/class-homelands.feature.md).
 
 ## Idea
 
@@ -28,13 +28,18 @@ A skill bonus works like an item enchantment's and stacks with them.
 * Unit tests: the bonus in the effective level, not in the trainer's check, not on an unknown skill; Paladin mana at
   promotion; Leitis health.
 
+## As built (2026-12-22)
+
+* `Character::skill()` is the level with the bonus (what every effect reads); `baseSkill()` the one learned, for the
+  trainers, the skill points and the Skills page. `updateMaxima` sets the bonus from the class row: nothing new saved.
+* `changeClass` is the promotion's mechanism (plan [promotion-quests](promotion-quests.feature.draft.opus.md) calls it): the
+  whole pool of mana and health at once, the wounds stay.
+* Paladin: mana 5, +2 a level, by personality. Leitis: 8 health a level (Paladin 6). The agent's numbers, in classes.tsv.
+* The Paladin's Meditation stays unknown to him (not in the idea).
+* Setup command for scripts: `class N CLASS [LEVEL]`.
+
 ## Play-test
 
-* A play script with a level-10 Champion promoted to Paladin: mana appears, the Skills page shows heavy armour +5.
-* The same promoted to Leitis: more health, spear, medium armour and shield +5.
-
-## Note (architecture review 2026-12-20)
-
-~36 direct `c.skill(...)` / `skills[...]` reads (character.cpp, character_screen.cpp, magic.cpp, shops.cpp,
-character_stats.cpp, two game views). Add `SkillLevel effectiveSkill(tables, c, s)` (base plus class bonus, later
-enchantments) and use it everywhere except the trainer checks (`canRaiseRank`, `raiseSkill`), which keep the base.
+* `bin/game --play tests/play/tier3-perks.txt` (Darius a level 10 Paladin): he has mana, the Skills page shows Heavy
+  armour 4 +5; a right-click on it says the same.
+* `bin/game --play tests/play/tier3-perks.leitis.txt` (a Leitis): no mana, more health; Spear, Medium armour and Shield +5.

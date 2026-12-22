@@ -296,8 +296,13 @@ const AwardRow* awardAt(const AwardsPageLayout& page, float x, float y) {
 	return nullptr;
 }
 
+std::string skillLevelText(const Character& c, Skill skill) {
+	const int level = c.baseSkill(skill).level, bonus = c.skill(skill).level - level;
+	return bonus > 0 ? std::format("{} +{}", level, bonus) : std::to_string(level);
+}
+
 std::string clickSkill(Character& c, Skill skill) {
-	const int cost = skillRaiseCost(c.skill(skill).level);
+	const int cost = skillRaiseCost(c.baseSkill(skill).level);
 	switch (raiseSkill(c, skill)) {
 	case RaiseCheck::Ok:
 		return {};
@@ -311,9 +316,10 @@ std::string clickSkill(Character& c, Skill skill) {
 
 std::string skillInfo(const PartyTables& tables, const Character& c, Skill skill) {
 	const SkillRow& row = tables.skill(skill);
-	const SkillLevel& known = c.skill(skill);
+	const SkillLevel& known = c.baseSkill(skill);
 	const auto rankName = [&](Rank r) { return tables.rankName[static_cast<size_t>(r)]; };
-	std::string text = std::format("{}\n{}\nLevel {}, {}", row.name, row.text, known.level, rankName(known.rank));
+	std::string text =
+		std::format("{}\n{}\nLevel {}, {}", row.name, row.text, skillLevelText(c, skill), rankName(known.rank));
 	const ClassRow* classRow = tables.classRow(c.classId);
 	const std::optional<Rank> max = classRow != nullptr ? classRow->maxRank[static_cast<size_t>(skill)]
 														: std::optional<Rank>{};

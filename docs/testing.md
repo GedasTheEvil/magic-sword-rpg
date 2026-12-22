@@ -131,6 +131,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `spell N SPELL` | Setup. Character N knows SPELL (`spells.tsv`'s id; plan magic-normal-spells; `spell 4 fire_bolt`), whatever its skills. |
 | `quick N SPELL` | Setup. As `spell`, and SPELL is character N's quick spell: `key Z` casts it (`quick 4 fire_bolt`). |
 | `points N AMOUNT` | Setup. As `--points`: character N has AMOUNT skill points to spend on the Skills page (`points 1 10`). |
+| `class N CLASS [LEVEL]` | Setup. Character N is of class row CLASS (`classes.tsv`) at that level, health and mana full (plan tier3-perks; `class 1 fighter_light 10`). |
 | `xp N AMOUNT` | Setup. Character N has AMOUNT experience (plan training-hall; `xp 1 3000`: enough for level 3). |
 | `award N ID` | Setup. Grants award ID (`awards.tsv`) to character N, a knowledge too (plan awards-page; `award 1 quest_bat_cave`). |
 | `know ID` | Setup. Every member knows ID (`knowledge.tsv`; plan knowledge; `know cartography`); one member: `award N ID`. |

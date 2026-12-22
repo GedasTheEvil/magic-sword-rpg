@@ -27,6 +27,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Spell, "spell", "N SPELL", true, false},
 	CommandDef{Cmd::Quick, "quick", "N SPELL", true, false},
 	CommandDef{Cmd::Points, "points", "N AMOUNT", true, false},
+	CommandDef{Cmd::Class, "class", "N CLASS [LEVEL]", true, false},
 	CommandDef{Cmd::Xp, "xp", "N AMOUNT", true, false},
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
 	CommandDef{Cmd::Know, "know", "ID", true, false},
@@ -322,6 +323,16 @@ std::string parseSetupArgs(Command& c) {
 				return c.cmd == Cmd::Xp ? "N AMOUNT: experience, 0 or more" : "N AMOUNT: skill points, 0 or more";
 			c.a = static_cast<float>(*amount); // exact below 2^24
 		}
+		return {};
+	}
+	case Cmd::Class: { // plan tier3-perks
+		const std::optional<int> m = w.empty() ? std::nullopt : member(w[0]);
+		const std::optional<int> level = w.size() == 3 ? whole<int>(w[2]) : std::optional<int>(0);
+		if (!m || w.size() < 2 || w.size() > 3 || !level || (w.size() == 3 && *level < 1))
+			return "N CLASS [LEVEL]: a character (1 to 4), a classes.tsv row, its level (1 or more)";
+		c.member = *m;
+		c.word = w[1];
+		c.a = static_cast<float>(*level);
 		return {};
 	}
 	case Cmd::Size:

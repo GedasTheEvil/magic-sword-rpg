@@ -1,0 +1,20 @@
+# tier3-perks: Darius a level 10 Paladin: mana, heavy armour +5.
+map test-region
+at 150 262
+face 321
+class 1 fighter_light 10
+skill 1 heavy_armour expert
+skill 1 medium_armour expert
+skill 1 spear expert
+skill 1 shield expert
+points 1 20
+character 1
+size 1280x720
+wait 5
+shot stats
+click 26.6 65.9
+wait 2
+shot skills
+press 16.3 17 right
+wait 2
+shot info

@@ -83,6 +83,7 @@ struct ClassRow {
 	int health = 0, healthGain = 0, mana = 0, manaGain = 0;
 	Casting casting = Casting::None;
 	std::array<int, RESISTANCES> resist{}; // by Resistance
+	std::array<int, SKILLS> skillBonus{}; // by Skill: added to the level of one it knows (plan tier3-perks)
 	int age = 0; // a new character's (plan character-stats-page); a promoted row keeps its from row's
 	// From skills.tsv: by Skill, none where the class cannot learn it.
 	std::array<std::optional<Rank>, SKILLS> maxRank{};
