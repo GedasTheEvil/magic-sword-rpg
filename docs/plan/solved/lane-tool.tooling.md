@@ -1,6 +1,6 @@
 # tools/lane.sh: start and finish a worktree task in one step
 
-Status: draft 2026-12-22, size M, needs nothing first.
+Status: solved 2026-12-22. Was: draft 2026-12-22, size M, needs nothing first.
 
 ## Problem
 
@@ -13,7 +13,7 @@ in the worktree and again in the main folder.
 
 ## Plan
 
-`tools/lane.sh`, the steps of [version-control.md](../version-control.md#worktrees):
+`tools/lane.sh`, the steps of [version-control.md](../../version-control.md#worktrees):
 
 * `start NAME`: branch and worktree `../msr-NAME` from the local `main`.
 * `finish NAME [SCENARIO...]`: refuses a dirty worktree; rebases on `main` (a conflict: stops, lists the files, and

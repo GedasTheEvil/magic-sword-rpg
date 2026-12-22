@@ -1,0 +1,243 @@
+#!/usr/bin/env bash
+# A worktree task ("lane"), started and finished in one step (plan lane-tool, docs/version-control.md, Worktrees).
+#
+#   tools/lane.sh start NAME                  branch NAME and worktree ../msr-NAME, from the local main
+#   tools/lane.sh finish NAME [SCENARIO...]   rebase on main, build, make check and the lane's scenarios, fast-forward
+#                                             main, build there, remove the worktree and its branch
+#   tools/lane.sh push [TAG]                  make tidy-push, then git push origin main [TAG]: once for several lanes
+#   tools/lane.sh list                        each lane: branch, commits ahead of main, clean or dirty, running jobs
+#
+# finish stops, with main untouched, on: a dirty worktree, a rebase conflict (fix the files, git add them, then finish
+# again: it goes on), a failed build, check or scenario, files make check changed, uncommitted changes in the main folder
+# that the merge would touch. Run it again once that is fixed. The scenarios: those the lane adds or changes in
+# tests/scenarios/, and the ones named. It never resolves a conflict, amends a commit, removes by force or pushes.
+# Slow steps are jobs (tools/job.sh log lane-NAME-check); finish takes minutes, so start it as one too:
+#   tools/job.sh start finish-NAME -- tools/lane.sh finish NAME
+# One finish or push at a time (a lock). Exits 0 when done, 1 when stopped, 2 on a usage error.
+# LANE_BUILD, LANE_CHECK, LANE_SCENARIOS and LANE_PUSH_CHECK override make, make check, tools/run_scenarios.sh and
+# make tidy-push (tests).
+set -u
+
+die() {
+	echo "lane.sh: $*" >&2
+	exit 2
+}
+fail() {
+	echo "lane.sh: $*" >&2
+	exit 1
+}
+say() { echo "lane.sh: $*"; }
+
+job=$(dirname "$(realpath "$0")")/job.sh
+called_from=$(pwd -P)
+common=$(git rev-parse --git-common-dir 2>/dev/null) || die "not in a git folder"
+common=$(realpath "$common")
+main_dir=$(dirname "$common")
+cd "$main_dir" || die "cannot enter $main_dir"
+
+lane_dir() { echo "$(dirname "$main_dir")/msr-$1"; }
+
+check_name() {
+	[[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] && [ "$1" != main ] || die "bad lane name '$1'"
+}
+
+on_main() {
+	[ "$(git symbolic-ref --short -q HEAD)" = main ] || fail "the main folder is not on main"
+}
+
+# One finish or push at a time: both read and move main. The jobs must not inherit the lock (9>&-).
+lock() {
+	exec 9>"$common/lane.lock"
+	flock -n 9 || fail "another finish or push is running"
+}
+
+# Jobs still to wait for: stopped when this script is.
+started=()
+stop_jobs() {
+	local j
+	for j in "${started[@]}"; do "$job" stop "$j" >/dev/null 2>&1; done
+}
+trap 'stop_jobs; exit 143' TERM
+trap 'stop_jobs; exit 130' INT HUP
+
+# $1: job name, $2: folder, then the command.
+start_job() {
+	local name=$1 dir=$2
+	shift 2
+	(cd "$dir" && "$job" start "$name" -- "$@") >/dev/null 9>&- || fail "job $name did not start"
+	started+=("$name")
+}
+# Waits however long it takes; prints the result line, and the log's end on a failure. Returns the job's exit code.
+wait_job() {
+	local out code
+	while :; do
+		out=$("$job" wait "$1" 590 --tail 40 9>&-)
+		code=$?
+		[ "$code" = 124 ] && [[ $out == running:* ]] && continue
+		break
+	done
+	if [ "$code" = 0 ]; then head -n 1 <<<"$out"; else echo "$out"; fi
+	return "$code"
+}
+
+cmd_start() {
+	[ $# = 1 ] || die "start NAME"
+	check_name "$1"
+	local dir
+	dir=$(lane_dir "$1")
+	[ ! -e "$dir" ] || fail "$dir exists"
+	git worktree add -q -b "$1" "$dir" main || fail "no worktree made"
+	say "lane $1: $dir, from main $(git log -1 --format='%h' main)"
+}
+
+rebasing() {
+	local g
+	g=$(git -C "$1" rev-parse --absolute-git-dir)
+	[ -d "$g/rebase-merge" ] || [ -d "$g/rebase-apply" ]
+}
+
+# Rebases the lane in $1 on main, or goes on with a stopped rebase.
+rebase_lane() {
+	local dir=$1 out code files
+	if rebasing "$dir"; then
+		files=$(git -C "$dir" diff --name-only --diff-filter=U)
+		[ -z "$files" ] || fail "still in conflict in $dir (fix, git add, finish again):"$'\n'"$files"
+		git -C "$dir" diff --cached | grep -q '^+<<<<<<< ' && fail "conflict markers left in the staged files in $dir"
+		out=$(GIT_EDITOR=true git -C "$dir" rebase --continue 2>&1)
+	else
+		out=$(git -C "$dir" rebase main 2>&1)
+	fi
+	code=$?
+	[ "$code" = 0 ] && return
+	files=$(git -C "$dir" diff --name-only --diff-filter=U)
+	[ -n "$files" ] || fail "rebase failed in $dir:"$'\n'"$out"
+	fail "conflict in $dir (fix, git add, finish again):"$'\n'"$files"
+}
+
+refuse_dirty() {
+	local s
+	s=$(git -C "$1" status --porcelain) || fail "git status failed in $1"
+	[ -z "$s" ] || fail "$2 ($1):"$'\n'"$s"
+}
+
+# The running jobs with their folder in $1.
+jobs_in() {
+	"$job" status 9>&- | awk -v d="$1" '$2 == "running" && ($NF == d || index($NF, d "/") == 1) {print $1}'
+}
+
+cmd_finish() {
+	[ $# -ge 1 ] || die "finish NAME [SCENARIO...]"
+	check_name "$1"
+	local name=$1 dir s kept running
+	shift
+	dir=$(lane_dir "$name")
+	[ -d "$dir" ] || fail "no lane $name ($dir)"
+	[[ $called_from/ != "$dir"/* ]] || die "run finish from the main folder: the lane's folder is removed"
+	on_main
+	lock
+
+	rebasing "$dir" || {
+		[ "$(git -C "$dir" symbolic-ref --short -q HEAD)" = "$name" ] || fail "$dir is not on branch $name"
+		refuse_dirty "$dir" "uncommitted changes in the lane"
+	}
+	# Ignored by git, so the removal would drop them without a word.
+	kept=$(cd "$dir" && find docs/plan/references docs/plan/screenshots -type f 2>/dev/null)
+	[ -z "$kept" ] || fail "files git ignores in $dir, move them to the main folder first:"$'\n'"$kept"
+	running=$(jobs_in "$dir")
+	[ -z "$running" ] || fail "jobs still running in the lane: ${running//$'\n'/ }"
+
+	rebase_lane "$dir"
+	refuse_dirty "$dir" "uncommitted changes in the lane after the rebase"
+
+	local ahead base
+	base=$(git rev-parse main)
+	ahead=$(git rev-list --count "main..$name")
+	if [ "$ahead" = 0 ]; then
+		say "$name: nothing to merge, all of it is on main"
+	else
+		local mine theirs both
+		theirs=$(git diff --name-only --no-renames main "$name" | sort)
+		mine=$({
+			git diff --name-only --no-renames HEAD
+			git ls-files --others --exclude-standard
+		} | sort -u)
+		both=$(comm -12 <(echo "$theirs") <(echo "$mine") | grep .)
+		[ -z "$both" ] || fail "uncommitted changes in the main folder that the merge touches (ask the user):"$'\n'"$both"
+
+		local scenarios=()
+		while IFS= read -r s; do scenarios+=("$s"); done < <(
+			{
+				git diff --name-only --diff-filter=d main "$name" -- ':(glob)tests/scenarios/*.txt'
+				[ $# = 0 ] || printf '%s\n' "$@"
+			} | sort -u
+		)
+		say "$name: $ahead commits on main $(git rev-parse --short main), build"
+		start_job "lane-$name-build" "$dir" bash -c "${LANE_BUILD:-make}"
+		wait_job "lane-$name-build" || fail "build failed in $dir: main untouched"
+		local bad=''
+		say "$name: make check, ${#scenarios[@]} scenarios"
+		start_job "lane-$name-check" "$dir" bash -c "${LANE_CHECK:-make check}"
+		if [ ${#scenarios[@]} -gt 0 ]; then
+			start_job "lane-$name-scenarios" "$dir" bash -c "${LANE_SCENARIOS:-tools/run_scenarios.sh} \"\$@\"" scenarios "${scenarios[@]}"
+			wait_job "lane-$name-scenarios" || bad=' scenarios'
+		fi
+		wait_job "lane-$name-check" || bad=" check$bad"
+		[ -z "$bad" ] || fail "failed in $dir:$bad; main untouched"
+		refuse_dirty "$dir" "make check changed files, commit them and finish again; main untouched"
+		[ "$(git rev-parse main)" = "$base" ] || fail "main moved meanwhile: finish again"
+		git merge -q --ff-only "$name" || fail "main cannot fast-forward to $name"
+	fi
+
+	start_job "lane-$name-main" "$main_dir" bash -c "${LANE_BUILD:-make}"
+	wait_job "lane-$name-main" || fail "merged, but the build in the main folder failed; the lane is kept"
+	git worktree remove "$dir" || fail "merged, but the worktree is kept: see above"
+	git branch -q -d "$name" || fail "merged, worktree removed, but branch $name is kept"
+	say "$name: finished, main is $(git log --oneline -1 | cut -c1-80); not pushed (tools/lane.sh push)"
+}
+
+cmd_push() {
+	[ $# -le 1 ] || die "push [TAG]"
+	on_main
+	lock
+	[ $# = 0 ] || git rev-parse -q --verify "refs/tags/$1" >/dev/null || fail "no tag $1"
+	start_job lane-push "$main_dir" bash -c "${LANE_PUSH_CHECK:-make tidy-push}"
+	wait_job lane-push || fail "tidy-push failed: not pushed"
+	git push -q origin main "$@" || fail "git push failed"
+	say "pushed main${1:+ $1}"
+}
+
+cmd_list() {
+	local dir name state running n=0
+	while IFS= read -r dir; do
+		name=${dir##*/msr-}
+		[ "$dir" = "$(lane_dir "$name")" ] || continue
+		n=$((n + 1))
+		if [ ! -d "$dir" ]; then
+			echo "$name: folder gone (git worktree prune)"
+			continue
+		fi
+		if rebasing "$dir"; then
+			state=rebasing
+		elif [ -n "$(git -C "$dir" status --porcelain)" ]; then
+			state=dirty
+		else
+			state=clean
+		fi
+		running=$(jobs_in "$dir")
+		printf '%-24s %3d ahead  %-8s  jobs: %s\n' "$name" "$(git -C "$dir" rev-list --count main..HEAD)" "$state" "${running:+${running//$'\n'/ }}"
+	done < <(git worktree list --porcelain | sed -n 's/^worktree //p')
+	[ "$n" -gt 0 ] || echo "no lanes"
+}
+
+cmd=${1:-}
+[ $# -ge 1 ] && shift
+case $cmd in
+start) cmd_start "$@" ;;
+finish) cmd_finish "$@" ;;
+push) cmd_push "$@" ;;
+list) cmd_list ;;
+*)
+	sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+	exit 2
+	;;
+esac

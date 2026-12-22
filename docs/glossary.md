@@ -279,6 +279,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 
 | Term | In game | Meaning | Code |
 |---|---|---|---|
+| lane | | a task done in its own git worktree `../msr-NAME` on a short-lived branch, merged into `main` when finished (plan lane-tool, [version-control.md](version-control.md#worktrees)) | `tools/lane.sh` |
 | main menu | Main menu | the menu at the title (New game, Load, Save, Options, Credits, Exit; over the village's still) and over the paused game (Escape, Resume first); Credits the page of `content/credits.txt` (plan credits; `MenuPage::Credits`, `scrollCredits`); Save only in the game with the party up (plans main-menu, save-load) | `MainMenu`, `MenuItem` (`rules/main_menu.h`), `MainMenuScreen`, `RunTitleMenu` (`game/main_menu_view.h`) |
 | settings | Options | the player's choices kept between runs in `~/.config/magic-sword-rpg/settings.ini` (volumes, mouse, always run, window, brightness, VSync, texture filtering); command-line flags win, scenario runs and shots keep the defaults (plan main-menu) | `Settings`, `SettingsFile` (`core/settings_ini.h`), `ApplySettings` |
 | UI scale | UI scale | the party bar's and the screens' size in percent (`ui_scale` in settings.ini, 70 to 130): the HUD's canvas taller or lower than 100 units, more margin round the 160 x 100 one (plan ui-scale) | `Settings::Display::uiScale`, `ui::setScale`, `hudCanvasH`, `visibleArea`, `pageArea` (`core/ui_layout.h`) |
