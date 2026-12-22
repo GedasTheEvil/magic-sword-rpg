@@ -71,6 +71,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | animal pen | | the fenced pasture north of Pagirys's barns, a gate gap on its east side; the cows and goats graze inside (plan animal-pen) | `content/maps/regions/pagirys/region.map` |
 | walker | | a villager walking a region: wanders a radius round their place or walks a path there and back, waits for the party in the way, turns to it when talked to; `walker ID X Z [radius R] [path X,Z;...]` in region.map (plan village-walkers) | `Walkers`, `world/walkers.h`, `Villagers`, `game/villagers.h` |
 | townsfolk | townsman, townswoman | a town's walkers with no trade; in a village "villager", for the Order's rural Balts "peasant"; a walker with a trade is named by it ("a carpenter"; the user, 2026-12-20) | `npcs.tsv` role |
+| village guard | hunter guard | a walker who guards a village: Baltic ones are hunters with a bow, an axe and fur armour; attacked, fights as npcs.tsv `fights` says (`baltic_guard`; plan village-guards) | `NpcRow::fights`, `villagers.py` `guard` |
 | hireling | | a person the party hires into one of its two slots: a fee, a share of the gold found, a bonus by profession (plan hirelings) | `hirelings.tsv` |
 | quest follower | | a person a quest makes follow the party to a place (a craftsman to a site), no limit, no bonus, no share (plan hirelings) | |
 | talk box | | a walker's talk: their portrait, name, greeting and topics in a box over the view (the building screen's parts) | `LinkScreens::openTalk`, `ui::talkBoxLayout` |
@@ -103,7 +104,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | monster ground | | the map the monsters live on, a region's ground or an indoor map's sectors: the floor under a point, the room's top, the line of sight, the placed monsters (plan bat-cave) | `MonsterGround` |
 | corpse | | a dead monster after its death clip: blocks nothing, lies until looted (a click or Space takes its gold), remembered per map and saved | `Monster::corpse`, `Fight::loot` |
 | reach | | metres a monster's bite reaches, from its edge to the party's; a territorial one's trigger; the party's blow reaches as far | `MonsterRow::reach` |
-| village guard | | a village's armed walker; the Baltic ones hunters with bow, axe and fur (plan village-guards) | |
+| village guard | | a village's armed walker; the Baltic ones hunters with bow, axe and fur (plan village-guards) | `NpcRow::fights`, `villagers.py` `guard` |
 
 ## Party
 

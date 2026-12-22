@@ -12,6 +12,7 @@
 # description: the info box's text, one to three sentences in our own world's voice; every item has one.
 id	name	picture	model	texture	value	slot	covers	skill	rank	armour	doll_offset	type	description
 leather_armour	Leather armour				40	body		light_armour		6	207 140		Ox hide boiled hard, cut into plates and laced at the sides. Hunters wear it under a shirt, and few wolves have a second bite.
+fur_armour	Fur armour				90	body		light_armour		8	176 116		A shaggy pelt vest, belted, with a second pelt across the shoulders. The village guards wear it all year and say that the summer is short.
 plate_armour	Plate armour				300	body		heavy_armour		16	170 137		Steel plates riveted on leather straps, forged in the west. It came to these lands on the backs of the Order's men, and not every one of them took it home.
 knights_plate	Knight's plate				900	body		heavy_armour	expert	24	170 136		A knight's full harness, fitted, polished and paid for with a village's yearly tithe. Its joints ask for a man who has trained in it since boyhood.
 leitis_armour	Leitis armour				1200	body		medium_armour	master	20	174 124		Mail to mid-thigh under a red surcoat with the duke's sign, steel on the shoulders and arms. The duke gives it, and a Leitis is buried in it or gives it back.

@@ -471,7 +471,12 @@ order (wrapping round) that is ready and can (plan [q-skips-archers](plan/solved
 on a portrait picks who acts next. In reach it melees; out of reach it shoots with its ranged slot (a visible missile
 that can miss, about 30 m, no ammo, MM's); one without a ranged weapon is passed over and spends nothing. Nobody ready
 can: nothing is spent, and the message line says the selected (else the first ready) one cannot reach it. Z casts the selected (or next ready) character's quick spell ([Magic](#magic)).
-Monster ranged attacks and magic: their own later plans.
+Monster magic: its own later plan.
+
+**Monsters that shoot** (plan [village-guards](plan/village-guards.feature.md); monsters.tsv `shot`, its dice, and
+`shot_range`, metres): an archer hostile to the party and with a clear view of it shoots an arrow at one character while
+the party is within the range and out of its reach, on its own recovery. Between shots it comes nearer; in reach it strikes
+with its `damage`. The arrow flies as the party's do and rolls to hit when it lands. In turn mode it shoots in its turn.
 
 **Free shot** (the user, 2026-12-18; plan [free-shot](plan/solved/free-shot.feature.md)): with nothing to attack, a
 character with a ranged weapon still shoots. Q with no monster and no villager in view shoots straight along the view,
@@ -491,7 +496,8 @@ leaves a party that keeps away alone). `hostile` rushes the party once it notice
 `reckless` fights to the death, `wary` flees below 25 % health, `coward` below 50 %; a fleeing monster runs until it
 loses the party, then wanders. **Whatever walks outside can be killed, no exceptions** (user 2026-12-14): the
 villagers too. Attacking one (Q with a villager the nearest in view) turns all the region's walkers into monsters
-(monsters.tsv's `villager` row with each one's name, model and size), all hostile; the map remembers it, saved
+(the monsters.tsv row their npcs.tsv `fights` names, default `villager`, with each one's name, model and size; a guard
+is a `baltic_guard`), all hostile; the map remembers it, saved
 (they come back hostile), their corpses as any monster's. A villager is a monster: its right-click shows
 the monster info (plan monster-info), no tooltip of its own.
 
@@ -1103,6 +1109,11 @@ party (a box, never stood on). Space or F within 2.5 m (and 60 degrees of the lo
 its talk box over the view (its portrait, name, greeting, topics); it turns to the party. Attacked, they all turn
 monster (Combat, Monsters' temper); clips `att` and `die` for it. Not yet: day and night (plan time-of-day), walkers
 fleeing monsters, hiring.
+
+**Village guards** (plan [village-guards](plan/village-guards.feature.md); the user, 2026-12-20: a Baltic village's are
+hunters with a bow, an axe and fur armour): in Laumkiemis Norbutas stands on the west road, Dargis on the track east,
+Gintaras walks the street. Walkers like the others, one talk file for the three. Attacked, they shoot, come nearer and strike
+with the axe: stronger than the party at the start. They do not help against monsters yet.
 
 ## Quests
 

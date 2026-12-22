@@ -8,56 +8,61 @@
 # (metres), facing as monsters.tsv's, speed its walking pace (metres a second). speaks: the tongues they speak
 # (plan languages; knowledge.tsv rows, apart by spaces; empty: baltic): the party talks with them while a conscious
 # member knows one, else they say only "You don't understand Baltic." and trade costs 30 % more.
-id	name	role	info	portrait	building	talk	model	texture	size	facing	speed	speaks
-vaidotas	Vaidotas	the elder	Vaidotas, the elder of Laumkiemis. He has seen seventy winters and settles the village's quarrels.		elder
-gedgaudas	Gedgaudas	the old warrior	Gedgaudas, the elder's brother. He fought the Order's raiders in his youth; now he trains the village's young men in the elder's yard.		elder
-eitvilas	Eitvilas	a hunter	Eitvilas, a hunter. He knows the forest east of the river better than anyone.		tavern
-rimgaile	Rimgailė	the tavern keeper	Rimgailė keeps the karčema. Whatever is said in the village, she hears it first.		tavern
-tautvydas	Tautvydas	the smith	Tautvydas, the smith. Bog iron from the raistas becomes his axes and ploughshares.		smith
-butvile	Butvilė	a weaver	Butvilė weaves belts and bands for the whole village.		house_1
-gaudrimas	Gaudrimas	a fisherman	Gaudrimas fishes the lake Laumežeris from his boat by the pier.		house_2
-vaiva	Vaiva	a young woman	Vaiva, a young woman of the village. She spins flax and sings while she works.		house_3
-zieda	Žieda	the herb woman	Žieda, the herb woman. She heals the sick with what grows in the meadows and the forest.		herb_woman
-linas	Linas	a boy	Linas, a boy of the village. He is everywhere and sees everything.				boy_1		1.35		1.0
-rimvydas	Rimvydas	a farmer	Rimvydas, a farmer. His fields lie west of the village.				farmer_1		1.78		1.1
-butrimas	Butrimas	an old man	Butrimas, the oldest man in Laumkiemis. He remembers when the hill fort was full of warriors.				old_man_1		1.7		0.7
-mingaile	Mingailė	a villager	Mingailė, back from the forest with a basket of mushrooms.				woman_basket_1		1.65		1.0
-villager	Villager	a villager	A woman of Laumkiemis.			villagers	young_woman_1		1.66		1.0
-ugne	Ugnė	the fire keeper	Ugnė keeps the Guild of Fire's flame. She sells its rune stones to its members, and to no one else.		fire_guild
-audrius	Audrius	the wind reader	Audrius reads the winds and keeps the Guild of Air. Its rune stones are for its members only.		air_guild
-anselm	Anselm	a missionary	Brother Anselm, a monk of the Order who left its walls to live among the tribes. He speaks their tongue, and teaches it and his own, and the letters and Latin of the church.		missionary_house							olden baltic germanic latin
-vytenis	Vytenis	the Duke of Kernavė	Vytenis, Duke of the Baltic lands and lord of Kernavė. His letters went out to every land; the peoples who answered them fill his city.		duke_hall							baltic olden
-daugirdas	Daugirdas	the duke's steward	Daugirdas, the duke's steward. He keeps the hall's door and the castle's stores, and he remembers every face that came up the ramp.		duke_hall							baltic olden
-budvydas	Budvydas	a gate guard	Budvydas, a guard of Kernavė's south gate. He watches the river road for the duke.				guard_1		1.84		0.8	baltic olden
-wendel	Wendel	a merchant	Wendel, a merchant from over the sea. He came to Kernavė with one wagon on the word of the duke's letter; now he owns four.		germanic_merchant							germanic
-hartwig	Hartwig	the master at arms	Hartwig, an old soldier who sold his sword to half the lords of the west. The duke pays him to teach, not to fight.		drill_hall							germanic olden
-jost	Jost	a cooper	Jost, a cooper of the Germanic district. Half the beer in Kernavė sits in his barrels.				german_man_1		1.79		1.0	germanic
-mechtild	Mechtild	a baker	Mechtild, a baker of the Germanic district. She is up before the church bell.				german_woman_1		1.66		1.0	germanic
-radko	Radko	the fur trader	Radko, a Slavic fur trader. Every winter he goes east with salt and comes back with pelts.		fur_trader							slavic
-milena	Milena	the interpreter	Milena, daughter of a Slavic mother and a Germanic father. When the districts quarrel, both sides send for her.		interpreter_house							slavic germanic olden
-zhdan	Zhdan	the miller	Zhdan, the miller of the Slavic post mill. There is flour in his beard on feast days too.				slav_man_1		1.78		1.0	slavic
-zlata	Zlata	a young woman	Zlata, a young woman of the Slavic district. She embroiders the red bands on half the shirts in the lane.				slav_woman_1		1.67		1.0	slavic
-dietmar	Father Dietmar	the priest	Father Dietmar keeps Kernavė's church. The Order sent him to convert the duke's city; he found it easier to heal it.		town_church							olden germanic latin
-skirgaudas	Skirgaudas	the žynys	Skirgaudas, the žynys of the temple by the oak. He keeps its fire, reads its signs, and remembers the old names of things.		town_temple							baltic olden
-gintare	Gintarė	the fire keeper	Gintarė keeps the Guild of Fire in the duke's city. She learned from Ugnė of Laumkiemis, and has never let the older woman forget who has the bigger hearth.		kernave_fire_guild							baltic olden
-vejas	Vėjas	the wind reader	Vėjas of the Guild of Air. He climbs the tower before dawn and comes down knowing which boats will be late.		kernave_air_guild							baltic olden
-rusne	Rusnė	the well keeper	Rusnė of the Guild of Water. She grew up on a river boat and still walks as if the floor might move.		water_guild							baltic olden
-zygaudas	Žygaudas	the stone keeper	Žygaudas of the Guild of Earth. He says little, and says it slowly.		earth_guild							baltic olden
-hedwig	Hedwig	the healer	Hedwig of the Guild of Body, a healer from the west. The herb women of three peoples come to argue with her, and leave with her recipes.		body_guild							germanic olden
-morta	Morta	the candle keeper	Morta of the Guild of Spirit. She lights a candle for every name the city has forgotten.		spirit_guild							baltic olden
-lubomir	Lubomir	the silent one	Lubomir of the Guild of Mind, a Slav from beyond the lakes. He listens so well that people tell him more than they meant to.		mind_guild							slavic olden
-skaiste	Skaistė	the charm seller	Skaistė sells spells to people who cannot cast them. The guilds look down on her trade and buy their sealing wax from her.		magic_shop							baltic olden
-aldona	Aldona	the innkeeper	Aldona keeps the inn by the duke's market square. She feeds half the town and knows the other half's debts.		town_inn							
-saulius	Saulius	the trader	Saulius trades in whatever a town runs short of. He came up the river with one sack and stayed for the duke's coin.		town_market							
-kestas	Kęstas	the smith	Kęstas, smith of Kernavė. He forges for the duke's guard and has no patience for a blunt edge.		town_smithy							
-ramune	Ramunė	a young woman	Ramunė, a young woman of the Baltic district, forever on an errand to the well.				townswoman_1		1.64		1.0	
-tauras	Tauras	a boatman	Tauras poles boats up the Šventupė, and walks the lanes when the water is low.				townsman_1		1.81		1.1	
-jurate	Jūratė	an old woman	Jūratė has lived under the hill forts since before there was a duke in them.				old_woman_1		1.57		0.7	
-ringaile	Ringailė	the tavern keeper	Ringailė keeps the tavern under the fort. She has fed three sieges and counts her spoons after each.		hill_tavern							
-rimtautas	Rimtautas	the trader	Rimtautas trades between the hill forts and the coast, and speaks to the Order's men when no one else will.		trader_house							baltic olden
-gailius	Gailius	the smith	Gailius, the smith of Medvėgalis. He makes more spear heads than ploughshares this year.		hill_smithy							
-visvaldas	Visvaldas	the stone keeper	Visvaldas keeps the Guild of Earth under its turf roof. Its stones are for its members only.		hill_guild							
-gedvyde	Gedvydė	an old mother	Gedvydė, mother of half the houses on the green. She keeps the roll of the Guild of Earth.		old_mother							
-nomeda	Nomeda	a villager	Nomeda, a woman of Medvėgalis, on her way from the forest.				woman_basket_1		1.65		1.0	
-kantautas	Kantautas	a farmer	Kantautas, a farmer. His strips lie east of the village.				farmer_1		1.78		1.1	
-daumantas	Daumantas	an old man	Daumantas, old enough to have seen the Order's first raids.				old_man_1		1.7		0.7	
+# fights (plan village-guards): the monsters.tsv row a walker fights as once attacked (default villager; a guard's is
+# baltic_guard, with a bow).
+id	name	role	info	portrait	building	talk	model	texture	size	facing	speed	speaks	fights
+vaidotas	Vaidotas	the elder	Vaidotas, the elder of Laumkiemis. He has seen seventy winters and settles the village's quarrels.		elder								
+gedgaudas	Gedgaudas	the old warrior	Gedgaudas, the elder's brother. He fought the Order's raiders in his youth; now he trains the village's young men in the elder's yard.		elder								
+eitvilas	Eitvilas	a hunter	Eitvilas, a hunter. He knows the forest east of the river better than anyone.		tavern								
+rimgaile	Rimgailė	the tavern keeper	Rimgailė keeps the karčema. Whatever is said in the village, she hears it first.		tavern								
+tautvydas	Tautvydas	the smith	Tautvydas, the smith. Bog iron from the raistas becomes his axes and ploughshares.		smith								
+butvile	Butvilė	a weaver	Butvilė weaves belts and bands for the whole village.		house_1								
+gaudrimas	Gaudrimas	a fisherman	Gaudrimas fishes the lake Laumežeris from his boat by the pier.		house_2								
+vaiva	Vaiva	a young woman	Vaiva, a young woman of the village. She spins flax and sings while she works.		house_3								
+zieda	Žieda	the herb woman	Žieda, the herb woman. She heals the sick with what grows in the meadows and the forest.		herb_woman								
+linas	Linas	a boy	Linas, a boy of the village. He is everywhere and sees everything.				boy_1		1.35		1.0		
+rimvydas	Rimvydas	a farmer	Rimvydas, a farmer. His fields lie west of the village.				farmer_1		1.78		1.1		
+butrimas	Butrimas	an old man	Butrimas, the oldest man in Laumkiemis. He remembers when the hill fort was full of warriors.				old_man_1		1.7		0.7		
+mingaile	Mingailė	a villager	Mingailė, back from the forest with a basket of mushrooms.				woman_basket_1		1.65		1.0		
+norbutas	Norbutas	a guard	Norbutas, a hunter who guards the west road. The village feeds his family, and he sees who comes.			guards	baltic_guard_1		1.84		0.9		baltic_guard
+dargis	Dargis	a guard	Dargis, the youngest of the guards. He watches the track from the grove and shoots at pine cones when nobody looks.			guards	baltic_guard_2		1.79		1.0		baltic_guard
+gintaras	Gintaras	a guard	Gintaras, the oldest of the guards. He walks the street from the yard to the well and back, all day.			guards	baltic_guard_1		1.8		0.9		baltic_guard
+villager	Villager	a villager	A woman of Laumkiemis.			villagers	young_woman_1		1.66		1.0		
+ugne	Ugnė	the fire keeper	Ugnė keeps the Guild of Fire's flame. She sells its rune stones to its members, and to no one else.		fire_guild								
+audrius	Audrius	the wind reader	Audrius reads the winds and keeps the Guild of Air. Its rune stones are for its members only.		air_guild								
+anselm	Anselm	a missionary	Brother Anselm, a monk of the Order who left its walls to live among the tribes. He speaks their tongue, and teaches it and his own, and the letters and Latin of the church.		missionary_house							olden baltic germanic latin	
+vytenis	Vytenis	the Duke of Kernavė	Vytenis, Duke of the Baltic lands and lord of Kernavė. His letters went out to every land; the peoples who answered them fill his city.		duke_hall							baltic olden	
+daugirdas	Daugirdas	the duke's steward	Daugirdas, the duke's steward. He keeps the hall's door and the castle's stores, and he remembers every face that came up the ramp.		duke_hall							baltic olden	
+budvydas	Budvydas	a gate guard	Budvydas, a guard of Kernavė's south gate. He watches the river road for the duke.				guard_1		1.84		0.8	baltic olden	
+wendel	Wendel	a merchant	Wendel, a merchant from over the sea. He came to Kernavė with one wagon on the word of the duke's letter; now he owns four.		germanic_merchant							germanic	
+hartwig	Hartwig	the master at arms	Hartwig, an old soldier who sold his sword to half the lords of the west. The duke pays him to teach, not to fight.		drill_hall							germanic olden	
+jost	Jost	a cooper	Jost, a cooper of the Germanic district. Half the beer in Kernavė sits in his barrels.				german_man_1		1.79		1.0	germanic	
+mechtild	Mechtild	a baker	Mechtild, a baker of the Germanic district. She is up before the church bell.				german_woman_1		1.66		1.0	germanic	
+radko	Radko	the fur trader	Radko, a Slavic fur trader. Every winter he goes east with salt and comes back with pelts.		fur_trader							slavic	
+milena	Milena	the interpreter	Milena, daughter of a Slavic mother and a Germanic father. When the districts quarrel, both sides send for her.		interpreter_house							slavic germanic olden	
+zhdan	Zhdan	the miller	Zhdan, the miller of the Slavic post mill. There is flour in his beard on feast days too.				slav_man_1		1.78		1.0	slavic	
+zlata	Zlata	a young woman	Zlata, a young woman of the Slavic district. She embroiders the red bands on half the shirts in the lane.				slav_woman_1		1.67		1.0	slavic	
+dietmar	Father Dietmar	the priest	Father Dietmar keeps Kernavė's church. The Order sent him to convert the duke's city; he found it easier to heal it.		town_church							olden germanic latin	
+skirgaudas	Skirgaudas	the žynys	Skirgaudas, the žynys of the temple by the oak. He keeps its fire, reads its signs, and remembers the old names of things.		town_temple							baltic olden	
+gintare	Gintarė	the fire keeper	Gintarė keeps the Guild of Fire in the duke's city. She learned from Ugnė of Laumkiemis, and has never let the older woman forget who has the bigger hearth.		kernave_fire_guild							baltic olden	
+vejas	Vėjas	the wind reader	Vėjas of the Guild of Air. He climbs the tower before dawn and comes down knowing which boats will be late.		kernave_air_guild							baltic olden	
+rusne	Rusnė	the well keeper	Rusnė of the Guild of Water. She grew up on a river boat and still walks as if the floor might move.		water_guild							baltic olden	
+zygaudas	Žygaudas	the stone keeper	Žygaudas of the Guild of Earth. He says little, and says it slowly.		earth_guild							baltic olden	
+hedwig	Hedwig	the healer	Hedwig of the Guild of Body, a healer from the west. The herb women of three peoples come to argue with her, and leave with her recipes.		body_guild							germanic olden	
+morta	Morta	the candle keeper	Morta of the Guild of Spirit. She lights a candle for every name the city has forgotten.		spirit_guild							baltic olden	
+lubomir	Lubomir	the silent one	Lubomir of the Guild of Mind, a Slav from beyond the lakes. He listens so well that people tell him more than they meant to.		mind_guild							slavic olden	
+skaiste	Skaistė	the charm seller	Skaistė sells spells to people who cannot cast them. The guilds look down on her trade and buy their sealing wax from her.		magic_shop							baltic olden	
+aldona	Aldona	the innkeeper	Aldona keeps the inn by the duke's market square. She feeds half the town and knows the other half's debts.		town_inn								
+saulius	Saulius	the trader	Saulius trades in whatever a town runs short of. He came up the river with one sack and stayed for the duke's coin.		town_market								
+kestas	Kęstas	the smith	Kęstas, smith of Kernavė. He forges for the duke's guard and has no patience for a blunt edge.		town_smithy								
+ramune	Ramunė	a young woman	Ramunė, a young woman of the Baltic district, forever on an errand to the well.				townswoman_1		1.64		1.0		
+tauras	Tauras	a boatman	Tauras poles boats up the Šventupė, and walks the lanes when the water is low.				townsman_1		1.81		1.1		
+jurate	Jūratė	an old woman	Jūratė has lived under the hill forts since before there was a duke in them.				old_woman_1		1.57		0.7		
+ringaile	Ringailė	the tavern keeper	Ringailė keeps the tavern under the fort. She has fed three sieges and counts her spoons after each.		hill_tavern								
+rimtautas	Rimtautas	the trader	Rimtautas trades between the hill forts and the coast, and speaks to the Order's men when no one else will.		trader_house							baltic olden	
+gailius	Gailius	the smith	Gailius, the smith of Medvėgalis. He makes more spear heads than ploughshares this year.		hill_smithy								
+visvaldas	Visvaldas	the stone keeper	Visvaldas keeps the Guild of Earth under its turf roof. Its stones are for its members only.		hill_guild								
+gedvyde	Gedvydė	an old mother	Gedvydė, mother of half the houses on the green. She keeps the roll of the Guild of Earth.		old_mother								
+nomeda	Nomeda	a villager	Nomeda, a woman of Medvėgalis, on her way from the forest.				woman_basket_1		1.65		1.0		
+kantautas	Kantautas	a farmer	Kantautas, a farmer. His strips lie east of the village.				farmer_1		1.78		1.1		
+daumantas	Daumantas	an old man	Daumantas, old enough to have seen the Order's first raids.				old_man_1		1.7		0.7		

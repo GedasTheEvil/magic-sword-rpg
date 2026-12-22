@@ -1054,10 +1054,31 @@ def skin_objects(face, n, src, people=None):
     return head, skin
 
 
-def figure(face, n, extra=None, macros=None):
+def fur_parts(src, head, objs):
+    """The fur vest over the shirt, its paler collar on the shoulders, a belt, a fur cap; the hair under it."""
+    tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
+    neck = J["neck"]
+
+    def off_neck(co):
+        return co.z < 1.4 or math.hypot(co.x - neck.x, co.y - neck.y) > 0.075
+    # single sheets: a bake (villager.py) would find an inner side
+    objs.append(cloth_region(src, "fur_vest", fur(), lambda i, co: tights[i] > 0.5 and legs[i] < 0.5
+                                and arms[i] < 0.55 and co.z > 0.98 and off_neck(co), 0.036))
+    objs.append(cloth_region(src, "tunic_skirt_fur", fur(), lambda i, co: skirt[i] > 0.5
+                                and co.z > 0.78, 0.042))
+    objs.append(cloth_region(src, "fur_collar", fur("fur_pale", (150, 122, 88)),
+                                lambda i, co: tights[i] > 0.5 and co.z > 1.36 and off_neck(co)
+                                and (arms[i] < 0.75 or co.z > 1.4), 0.058))
+    objs.append(thicken(cloth_region(src, "guard_belt", leather_dark(), lambda i, co: (
+        tights[i] > 0.5 or skirt[i] > 0.5) and arms[i] < 0.3 and 0.96 < co.z < 1.04, 0.056), 0.004))
+    objs.append(scalp(head, "fur_cap", fur("fur_cap", (70, 50, 34)), "short", low=head.zcut + 0.07, grow=0.016, thick=0.01))
+
+
+def figure(face, n, extra=None, macros=None, guard=False):
     """Portrait n's figure: its MPFB body in its skin, its eyes, hair, beard and headgear, its clothes (posed, turned
     by YAW), its right fist alone, and its head's frame (turned too). `extra`: more MPFB targets (an expression);
-    `macros`: a body of its own instead of portrait n's (a villager, villagers.py; n its id)."""
+    `macros`: a body of its own instead of portrait n's (a villager, villagers.py; n its id); `guard`: in a
+    village guard's furs."""
     src = BODY.body(n if macros is None else macros, "body_%s" % n, extra)
     head, skin = skin_objects(face, n, src, doll_body.people_of(doll_body.MACROS[n] if macros is None else macros))
     objs = [skin]
@@ -1065,6 +1086,8 @@ def figure(face, n, extra=None, macros=None):
     brow_objects(head, face, objs)
     hair_parts(face, head, objs)
     clothes(face, n, src, objs)
+    if guard:
+        fur_parts(src, head, objs)
     hand = right_hand(skin)
     remove([src])
     return pose(objs), pose([hand])[0], Matrix.Rotation(YAW, 4, "Z") @ head.frame
@@ -1222,7 +1245,7 @@ def brass():
 
 
 def fur(name="fur", colour=(86, 62, 42)):
-    return material(name, srgb(*colour), rough=0.95, noise=0.6, scale=150, bump=0.9, sheen=0.9)
+    return material(name, srgb(*colour), rough=1.0, noise=0.6, scale=150, bump=0.9, sheen=0.15)
 
 
 def pauldrons(p, grow, layers=3):

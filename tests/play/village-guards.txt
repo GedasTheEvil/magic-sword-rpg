@@ -1,0 +1,7 @@
+# Plan village-guards: on Laumkiemis' west road, Norbutas the guard ahead.
+map pagirys
+at 204 283.5
+face 90
+time 10:00
+skill 1 bow normal
+wear 1 bow

@@ -79,9 +79,9 @@ int bites(const std::vector<MonsterEvent>& events) {
 }
 
 int shots(const std::vector<MonsterEvent>& events) {
-	return static_cast<int>(
-		std::ranges::count_if(events, [](const MonsterEvent& e) { return e.kind == MonsterEvent::Kind::Shot; })
-	);
+	return static_cast<int>(std::ranges::count_if(events, [](const MonsterEvent& e) {
+		return e.kind == MonsterEvent::Kind::Shot;
+	}));
 }
 
 MonsterRow archerRow() {
@@ -495,7 +495,10 @@ TEST_CASE("bog-dead: a hovering ghost floats over the ground and over the water,
 TEST_CASE("village-guards: an archer shoots from range, comes nearer between its shots and strikes in reach") {
 	World w({archerRow()}, {{.id = "archer", .x = 64.f, .z = 49.f}});
 	const PartySpot party = partyAt(64.f, 64.f); // 15 m
-	const std::vector<MonsterEvent> first = w.run(party, MonsterTuning::SHOT_SECONDS - MonsterTuning::SHOT_AFTER - 0.1f);
+	const std::vector<MonsterEvent> first = w.run(
+		party,
+		MonsterTuning::SHOT_SECONDS - MonsterTuning::SHOT_AFTER - 0.1f
+	);
 	const Monster& m = w.monsters.all[0];
 	CHECK(m.state == MonsterState::Shoot);
 	CHECK(m.z == doctest::Approx(49.f)); // it stands while it draws
@@ -507,6 +510,16 @@ TEST_CASE("village-guards: an archer shoots from range, comes nearer between its
 	CHECK(m.state == MonsterState::Attack);
 	CHECK(bites(rest) >= 1); // the axe
 	CHECK(shots(w.run(party, 3.f)) == 0); // no shot in reach
+}
+
+TEST_CASE("village-guards: a hit does not spoil a shot under way") {
+	World w({archerRow()}, {{.id = "archer", .x = 64.f, .z = 49.f}});
+	const PartySpot party = partyAt(64.f, 64.f);
+	w.run(party, 0.3f);
+	REQUIRE(w.monsters.all[0].state == MonsterState::Shoot);
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	CHECK(w.monsters.all[0].state == MonsterState::Shoot);
+	CHECK(shots(w.run(party, MonsterTuning::SHOT_SECONDS)) == 1);
 }
 
 TEST_CASE("village-guards: no shot past the range, out of sight or without a bow") {

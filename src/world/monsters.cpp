@@ -403,7 +403,10 @@ void Monsters::turnOn(Monster& m) {
 		return;
 	}
 	m.hostile = true;
-	m.state = flees(m.row->nerve, m.health, m.row->hp) ? MonsterState::Flee : MonsterState::Chase;
+	if (flees(m.row->nerve, m.health, m.row->hp))
+		m.state = MonsterState::Flee;
+	else if (m.state != MonsterState::Shoot) // a hit does not spoil a shot under way (plan village-guards)
+		m.state = MonsterState::Chase;
 }
 
 bool hasCondition(const Monster& m, MonsterCondition c) { return m.timers[static_cast<size_t>(c)] > 0.f; }

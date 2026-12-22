@@ -19,7 +19,7 @@ tavern	rimgaile				2						5
 fire_guild	ugne	rune_torchlight 3 rune_fire_resistance 2 rune_fire_bolt 2 rune_stick_fire_bolt 6 rune_stick_torchlight 4	runes books scrolls	15		guild_fire			expert		
 air_guild	audrius	rune_far_sight 3 rune_feather_fall 2 rune_sparks 2 rune_stick_sparks 4 rune_stick_feather_fall 4 rune_stick_far_sight 4	runes books scrolls	15		guild_air			expert		
 germanic_merchant	wendel	sword 2 mace 2 iron_helm 2 round_shield 2 plate_armour 1 ring_band 2 ring_gem 1 amulet 1 prayer_book 2 whetstone 4	melee ranged armour jewellery books misc	25							
-fur_trader	radko	sable_fur 2 wool_cloak 3 leather_armour 3 leather_boots 3 leather_belt 4 hunting_knife 3 composite_bow 1	armour ranged misc	20							
+fur_trader	radko	sable_fur 2 wool_cloak 3 leather_armour 3 fur_armour 2 leather_boots 3 leather_belt 4 hunting_knife 3 composite_bow 1	armour ranged misc	20							
 kernave_fire_guild	gintare	rune_torchlight 4 rune_fire_resistance 3 rune_fire_bolt 3 book_torchlight 4 book_fire_resistance 3 book_fire_bolt 3	runes books scrolls	15		guild_fire			expert		
 kernave_air_guild	vejas	rune_far_sight 4 rune_feather_fall 3 rune_sparks 3 book_far_sight 4 book_feather_fall 3 book_sparks 3	runes books scrolls	15		guild_air			expert		
 water_guild	rusne	rune_water_resistance 4 rune_water_jet 3 rune_life_water 3 book_water_resistance 4 book_water_jet 3 book_life_water 3	runes books scrolls	15		guild_water			expert		

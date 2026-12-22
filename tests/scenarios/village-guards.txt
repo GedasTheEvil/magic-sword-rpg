@@ -1,0 +1,22 @@
+# Plan village-guards: Norbutas on Laumkiemis' west road, shot at from the road (Q): the walkers turn, he shoots back
+# from afar and comes nearer; seen away from the village (cheap to draw).
+map pagirys
+size 960x540
+at 206 283.5
+face 90
+skill 1 bow normal
+wear 1 bow
+wait 3
+expect walkers >= 9
+shot norbutas
+key Q
+wait 3
+expect walkers == 0
+expect hostile >= 1
+wait 38
+shot draws
+wait 12
+expect arrows >= 1
+shot looses
+wait 40
+shot nearer

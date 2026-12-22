@@ -1,6 +1,6 @@
 # Ąžuolkalnis: a guard on patrol, an archer, a tent, an archery target
 
-Status: draft 2026-12-22, size M, needs [village-guards](village-guards.feature.draft.opus.md) first.
+Status: draft 2026-12-22, size M, needs [village-guards](village-guards.feature.md) first.
 
 ## Idea
 
@@ -11,7 +11,7 @@ for practice.
 ## Plan
 
 * Both are Baltic village guards: the model, clips, talk and `baltic_guard` fight row of plan
-  [village-guards](village-guards.feature.draft.opus.md). The archer: the same body with the bow in hand, another face.
+  [village-guards](village-guards.feature.md). The archer: the same body with the bow in hand, another face.
 * `npcs.tsv` rows (Lithuanian names of our own) and `walker` lines in `content/maps/regions/pagirys/region.map`:
   * The patrol: a `path` there and back, from inside the fort through the gate (120.58 125.18), down the ramp road
     (135,172; 165,200; 205,248) to the well (230 282; stop beside it, clear of its box and the boy Linas's round).

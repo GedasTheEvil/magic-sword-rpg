@@ -1,0 +1,18 @@
+# Laumkiemis' guards (plan village-guards): hunters who watch the roads. One of these lines, at random, when talked to.
+line
+Good hunting. Keep your blades down in the village and we stay friends.
+
+line
+Wolves follow the deer, and the deer come to our oats. When the nights grow long, stay by the fires.
+
+line
+The forest is quiet today. I like it better when the jays scold.
+
+line
+Something walks in the bog at night. I put three arrows in it, and it walked on.
+
+line
+Bear for the coat, elk for the bowstring, ash for the haft. The forest gives all a guard needs.
+
+line
+The Order's riders come by the road, never through the trees. So we watch the road, and the trees watch us.

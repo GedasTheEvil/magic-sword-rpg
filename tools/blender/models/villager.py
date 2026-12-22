@@ -498,28 +498,6 @@ def add_axe_bone(rig):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def fur_parts(src, head, objs):
-    """The fur vest over the shirt, its paler collar on the shoulders, a belt, a fur cap; the hair under it."""
-    W = pd.W
-    tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
-    neck = pd.J["neck"]
-
-    def off_neck(co):
-        return co.z < 1.4 or math.hypot(co.x - neck.x, co.y - neck.y) > 0.075
-    # single sheets: the bake would find an inner side, or the shirt below (left out where the vest covers it)
-    trim(objs, "tunic", lambda co: 0.92 < co.z < 1.42 and abs(co.x) < 0.15)
-    objs.append(pd.cloth_region(src, "fur_vest", pd.fur(), lambda i, co: tights[i] > 0.5 and legs[i] < 0.5
-                                and arms[i] < 0.55 and co.z > 0.98 and off_neck(co), 0.036))
-    objs.append(pd.cloth_region(src, "tunic_skirt_fur", pd.fur(), lambda i, co: skirt[i] > 0.5
-                                and co.z > 0.78, 0.042))
-    objs.append(pd.cloth_region(src, "fur_collar", pd.fur("fur_pale", (150, 122, 88)),
-                                lambda i, co: tights[i] > 0.5 and co.z > 1.36 and off_neck(co)
-                                and (arms[i] < 0.75 or co.z > 1.4), 0.058))
-    objs.append(pd.thicken(pd.cloth_region(src, "guard_belt", pd.leather_dark(), lambda i, co: (
-        tights[i] > 0.5 or skirt[i] > 0.5) and arms[i] < 0.3 and 0.96 < co.z < 1.04, 0.056), 0.004))
-    objs.append(pd.scalp(head, "fur_cap", pd.fur("fur_cap", (70, 50, 34)), "short", grow=0.03, thick=0.012))
-
-
 def to_rest(rig, bone, objs):
     """Objects placed by the bone's pose now, moved so the bone at rest carries them."""
     pb = rig.pose.bones[bone]
@@ -766,7 +744,9 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     rigid = {}
     guard, grip = v.get("guard"), None
     if guard:
-        fur_parts(src, head, objs)
+        # the bake would find the shirt below the vest: left out where that covers it
+        trim(objs, "tunic", lambda co: 0.92 < co.z < 1.42 and abs(co.x) < 0.15)
+        pd.fur_parts(src, head, objs)
         add_axe_bone(rig)
         rigid, grip = guard_gear(rig, Gait(rig))
         objs += rigid

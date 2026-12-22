@@ -1485,6 +1485,10 @@ walker butrimas 222 291 path 238,291
 walker mingaile 241 278 path 256,275;270,268
 walker villager 236 266 radius 5
 walker villager 230 304 radius 5
+# The guards (plan village-guards): Norbutas on the west road, Dargis on the track east, Gintaras in the street.
+walker norbutas 194 283 radius 3
+walker dargis 266 269 radius 3
+walker gintaras 214 286 path 236,289
 
 # Rats outside the granary and the barns (plan village-map); the bats: plan bat-cave.
 monster rat 190 275 count 3 radius 3

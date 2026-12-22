@@ -374,7 +374,7 @@ ROSTER = {
                     targets={"head/head-rectangular": 0.4}),
         face=dict(skin="#cc9672", eye="#5a5a4a", hair="#7a6c5a", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
                   cloth=LINEN, trim=MOSS, bg="#645a4a", female=False),
-        height=1.8, walker=False),
+        height=1.8, walker=False, guard=True),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]
