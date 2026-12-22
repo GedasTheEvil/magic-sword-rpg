@@ -1,6 +1,6 @@
 # Plan monster-loot: the bog's dead killed (K) and looted: gold, now and then an item, into the packs.
 map pagirys
-size 960x540
+size 640x360
 at 380 136
 face 180
 wait 3
@@ -11,7 +11,7 @@ kill
 kill
 kill
 kill
-wait 110
+wait 75
 expect corpses >= 5
 key Space
 wait 1
