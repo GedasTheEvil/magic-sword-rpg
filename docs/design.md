@@ -317,7 +317,8 @@ meditation, learning and identify item; a žynys learning and perception; a hunt
 tavern disarm traps. Laumkiemis: Ugnė fire and meditation, Audrius air and meditation, Tautvydas the smith mace and
 dagger only (the user, 2026-12-21), Eitvilas the hunter perception and identify monster, Žieda alchemy, Rimgailė the
 tavern keeper disarm traps. Kernavė's districts (plan kernave-districts; the agent's choice, by the trades above):
-Hartwig armsmaster and bodybuilding, the merchant Wendel and the fur trader Radko identify item. A skill the character's class cannot learn is not
+Hartwig armsmaster and bodybuilding, the merchant Wendel and the fur trader Radko identify item, the church and the
+temple of the old gods merchant, meditation, learning and identify item (plan church-temple). A skill the character's class cannot learn is not
 listed at all. The skills:
 
 * Weapons: dagger, sword, axe, spear, mace, staff, bow, sling. To come: crossbow, a skill apart from bow (the user,
@@ -805,6 +806,15 @@ entrance <id>`). Indoor maps have named entrances, and their exits lead back. A 
 and the travel days; walking off the edge asks to travel. Stables and boats are building-screen services (in the
 building data, not the map).
 
+**Church and temple** (the user, 2026-12-20; plan [church-temple](plan/church-temple.feature.md)): both faiths
+alike, a building screen with two paid tiles before the keeper's topics, each at the building's fixed price
+(`buildings.tsv` `heal`, `donate`; no haggle, no membership, no shared tongue needed). Heal: the whole party back to full
+health with no condition, the dead and the stoned too (MM's temple; the agent's choice), mana not; greyed when nobody
+needs it. Donate: 20 to 100 gold, a thanks; its effect comes with plan [reputation](plan/reputation.feature.draft.opus.md).
+Kernavė: the church (Father Dietmar) and, across the square by the oak, the temple of the old gods (Skirgaudas the
+žynys, who also teaches rune lore), 50 gold for either service; both teach merchant, meditation, learning and identify
+item.
+
 **Walking and the coach** (the user, 2026-12-20 and 2026-12-22, plan [coach](plan/solved/coach.feature.md)). The
 nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's appeal. Pagirys - Kernavė 5 on foot, 1 by
 coach; Kernavė - Medvėgalis 7 on foot, 2 by coach (the user, 2026-12-22; not built yet, plan
@@ -1024,7 +1034,8 @@ Kernavė's districts (plan [kernave-districts](plan/solved/kernave-districts.fea
 agent's choice): the Germans Wendel (merchant), Hartwig (master at arms), the cooper Jost and the baker Mechtild; the
 Slavs Radko (fur trader), Milena (interpreter), the miller Zhdan and young Zlata. The townsfolk and the two traders speak
 only their district's tongue (a trader knows the Olden tongue's basics: trade at 30 % worse prices, no talk); Hartwig and
-Milena speak the Olden tongue too. The church's door opens its screen; its priest comes with plan church-temple.
+Milena speak the Olden tongue too. The church has its priest, Father Dietmar
+(Links, Church and temple).
 
 **Portraits** of the people: `media/textures/npcs/<id>.png`, the party portraits' look (MPFB busts from
 `tools/blender/models/villagers.py`, `tools/portraits.py --npcs`), villagers' clothes: the men in white linen shirts.

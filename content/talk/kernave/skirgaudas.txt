@@ -1,0 +1,27 @@
+# Skirgaudas, the žynys of the temple of the old gods by Kernavė's oak (plan church-temple). Healing and donations are
+# the building's (buildings.tsv `heal`, `donate`). He speaks Baltic and the Olden tongue.
+greeting
+The fire saw you before I did. Come closer, it does not bite those who greet it. Are you sick, or only curious?
+
+topic fire The fire
+It was lit from a fire that was lit from a fire, back to the first oak. When it goes out, so do we. I sleep lightly.
+
+topic oak The oak
+My grandfather's grandfather called it old. Leave it bread, not coins, and never break a branch. The wind takes what
+the oak can spare.
+
+topic church The church across the square
+Their priest and I nod to each other in the mornings. He thinks I will burn, I think he is cold. In winter he comes to
+sit by my fire.
+
+# Plan letters-runes: the old signs, read and carved.
+teaches rune_lore
+
+# design.md Party, Skills: what a temple teaches.
+learn merchant
+
+learn meditation
+
+learn learning
+
+learn identify_item

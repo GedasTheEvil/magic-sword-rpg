@@ -3,7 +3,9 @@
 # inside: npcs.tsv's `building`. coach (plan coach): the rides a stable sells, `REGION STABLE DAYS GOLD`, several apart by
 # `;`: to the door of the building STABLE in REGION (content/maps/), in DAYS, for GOLD of the party's; each needs its way
 # back (bin/mapcheck).
-id	name	text	coach
+# heal, donate (plan church-temple): a church's or temple's prices in gold, to heal the whole party (health, every
+# condition) and of one donation (20 to 100); empty: not offered.
+id	name	text	coach	heal	donate
 elder	The elder's house	A long log house; smoke rises from the hearth in the middle of the floor. The elder of Laumkiemis sits on a bench by the fire. His brother Gedgaudas trains the village's young men in the yard.
 tavern	The tavern	The karčema: low beams, a long table, a barrel of beer by the wall. A hunter warms his hands at the fire.
 smith	The smithy	Coals glow in the forge; hammers and tongs hang on the wall. The smith looks up from the anvil.
@@ -21,7 +23,8 @@ earth_guild	The Guild of Earth	Steps lead down: the floor lies deep in the groun
 body_guild	The Guild of Body	Herbs hang drying from every beam, tied with red wool. A long scrubbed table, a stone mortar, linen for bandages; broth simmers on the hearth. Rune stones lie in a bowl of dried yarrow.
 spirit_guild	The Guild of Spirit	The roof climbs into darkness, higher than any house needs. Carved posts bear the faces of ancestors, a candle of yellow wax before each. Rune stones lie in the ring of light they make.
 mind_guild	The Guild of Mind	Beyond the gate a yard so quiet you hear your own steps. In the low house at its end the shutters stand half closed; there is a bench, a mat, a bowl of still water. Rune stones lie in a row, evenly spaced.
-town_church	The church	A church of dark tarred planks, cool and quiet, smelling of wax and resin. A plain cross stands over the altar; two candles burn before it. The benches are empty, and no priest is here.
+town_church	The church	A church of dark tarred planks, cool and quiet, smelling of wax and resin. A plain cross stands over the altar; two candles burn before it. A priest in a brown habit trims their wicks.		50	50
+town_temple	The temple	A hall of old oak logs, dim and warm. The eternal fire burns on a ring of stones in the middle of the floor; its smoke climbs past carved posts to a hole in the roof. An old man in white linen feeds it, one stick at a time.		50	50
 germanic_merchant	Wendel's trading house	A tall timber-framed house, its lower floor all counter and shelves. Steel and cloth from the west lie in straight rows, each with a chalk mark for its price.
 drill_hall	The drill hall	The ground floor is one bare room: a floor of beaten sand, straw men on poles, wooden swords in a rack. Someone has carved a tally of blows into every beam.
 fur_trader	Radko's fur store	Pelts hang from the rafters so thick that the room swallows every sound: fox, wolf, beaver, and on a peg of its own a dark bundle in clean linen.

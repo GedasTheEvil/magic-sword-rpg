@@ -6,7 +6,7 @@
 # its south half with three gates (west road, the river road from the south, the east road over the Juodupis' ford).
 # The Baltic district north and west of the square, under the hill forts; the Germanic one north of the east road, the
 # church facing the oak across the square; the Slavic one south-east, its lane to the post mill (plan
-# kernave-districts). Room left for a temple of the old gods by the oak (plan church-temple), the stable by the south
+# kernave-districts). The temple of the old gods by the oak (plan church-temple). Room left for the stable by the south
 # gate (plan coach) and the seven guild houses (plan kernave-guilds): see "Room for the guild houses" below.
 # Its first draft by tools/map/region_gen.py (plan map-tools):
 #   python3 tools/map/region_gen.py kernave --seed 7 --hills 12 --flat 310,310,62 --river '0,175;100,160;200,165;300,150;400,140;511,125' --river '300,511;306,470;330,432;378,402;416,356;428,290;424,210;414,145' --road '276,511;278,470;284,430;292,392;300,340;310,310' --road '240,310;160,305;80,312;0,320' --road '380,308;430,298;470,290;511,285'
@@ -111,10 +111,11 @@ decor palisade 385.00 288.59 yaw 105.9
 decor palisade 383.50 283.89 yaw 109.6
 decor palisade 381.70 279.29 yaw 113.2
 # The square: the sweep well; the sacred oak with its fire altar on the west side (the church comes opposite it,
-# plan kernave-districts: freedom of faith, seen); the temple of the old gods' room beside the oak (plan
-# church-temple).
+# plan kernave-districts: freedom of faith, seen); the temple of the old gods west of the oak, its
+# door to it (plan church-temple).
 decor well_sweep 318 304 yaw 20
 decor tree_oak_old 292.15 303.5 yaw 40
+decor oak_temple 281.5 301 yaw 90
 decor altar 297.78 305.55
 decor flower_bed 289 309.5
 decor flower_bed 295 298.5
@@ -1008,10 +1009,12 @@ decor barrel 354.85 358.62 yaw 138
 # The Slavic post mill at the end of the lane, on open ground by the palisade.
 decor windmill_post 367 344 yaw 318
 
-# The districts' doors (plan kernave-districts): the church (its services: plan church-temple); on the east road the
+# The districts' doors (plan kernave-districts): the church (Father Dietmar: plan church-temple); on the east road the
 # Germanic merchant Wendel and Hartwig's drill hall (trains to level 20); on the Slavic lane the fur trader Radko and
 # the interpreter Milena, who teaches Germanic and Slavic. The other houses have no use yet, so no door.
 door 328.70 299.00 screen town_church yaw 90
+# The temple of the old gods (plan church-temple): Skirgaudas the žynys.
+door 285.40 301.00 screen town_temple yaw 270
 door 360.00 303.20 screen germanic_merchant yaw 180
 door 375.00 303.20 screen drill_hall yaw 180
 door 333.52 325.48 screen fur_trader yaw 138

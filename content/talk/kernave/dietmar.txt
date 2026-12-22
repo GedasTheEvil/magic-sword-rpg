@@ -1,0 +1,25 @@
+# Father Dietmar, the priest of Kernavė's church (plan church-temple). Healing and donations are the building's
+# (buildings.tsv `heal`, `donate`). He speaks the Olden tongue, Germanic and Latin.
+greeting
+Peace to this house, and to you. Sit, if you are weary. If you are hurt, say so: I have mended knights, pagans and one
+very angry goose.
+
+topic church The church
+The duke gave the ground, and Balts cut the timber. Not one of them prays here. They come to look at the candles, and I
+let them look.
+
+topic oak The oak across the square
+Ritterburg writes to me each spring and asks why it still stands. Each spring I answer that the axe is blunt.
+
+topic donations Donations
+Wax, linen, bread for whoever knocks. The poor of this city have three faiths and one hunger. What you give goes to
+that.
+
+# design.md Party, Skills: what a church teaches.
+learn merchant
+
+learn meditation
+
+learn learning
+
+learn identify_item

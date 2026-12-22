@@ -132,6 +132,13 @@ The other peoples' houses (plan peoples-houses; design.md, Buildings of the peop
   holes, a flared shingled spire, a cross 16.8 m up), the nave 6.8 m wide, a narrower chancel at the back; tarred
   upright planks with battens, pointed windows, shingles. Boxes: the tower, the nave, the chancel.
 
+The temple of the old gods (plan church-temple; by Kernave's oak, and later in Pagirys' grove):
+
+* oak_temple: a square hall of oak logs, 7 x 7 m, 2.8 m to the eaves, under two shingled roofs, one over the other: the
+  lower one hipped, a smaller log storey with smoke slits through it (the eternal fire's), a steep hipped roof on that to
+  8.6 m, a gold sun on a pole on top; a gabled porch on two posts over the wide door, a gold sun in its gable, carved
+  roofed poles (`roofed_pole`) either side. Boxes: the hall, the porch's posts, the poles.
+
 Closed, opaque meshes (but for faces other parts hide: `raised`, `sides_only`); textures RGB, albedo x ambient occlusion, no metal (trees.py). Wood grain, plank seams and
 shingle rows are procedural, in object space, by the axis the part runs along (the `_x`, `_y`, `_z` materials).
 No normal maps: the engine draws models without them (only the terrain and the indoor walls have them).
@@ -167,14 +174,14 @@ MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder"
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
           "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
-          "guild_spirit", "guild_mind"]
+          "guild_spirit", "guild_mind", "oak_temple"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512,
             "cellar_door": 512}  # default 1024
 # Thin parts that would get less than a texel across (glazing bars, hinges): their tag's scale in the unwrap.
 BOOST = {name: {"bar": 1.6, "iron": 1.6} for name in ("timber_frame_house", "izba", "wooden_church")}
 BOOST.update({name: {"pestle": 3.0, "mortar": 1.5, "bloom": 3.0, "leaf": 2.0, "stem": 3.0, "stems": 2.0, "tie": 3.0, "cord": 3.0, "rope": 3.0, "sign": 1.6, "face": 2.5, "sun": 2.0,
-                     "iron": 1.6} for name in ("guild_water", "guild_body", "guild_spirit", "guild_mind")})
+                     "iron": 1.6} for name in ("guild_water", "guild_body", "guild_spirit", "guild_mind", "oak_temple")})
 SHARP = {"timber_frame_house": 40, "wooden_church": 40}  # degrees an edge turns to shade hard; default 60 (round logs)
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
 SINK = 0.2  # posts and stones below the ground
@@ -2712,6 +2719,53 @@ def build_guild_mind(b, M):
         b.add(box((x, -0.9, 0.19 - SINK / 2), (0.12, 0.3, 0.38 + SINK)), M["rock"], "root", "bench")
 
 
+def build_oak_temple(b, M):
+    W, h = 7.0, 2.8
+    OM = {**M, **{"wood_" + a: M["honey_" + a] for a in "xyz"}}
+    dw, dh = 1.5, 2.1
+    wins = [("left", -1.8, 1.2), ("left", 1.8, 1.2), ("right", -1.8, 1.2), ("right", 1.8, 1.2), ("back", 0.0, 1.2)]
+    holes = {"front": [(-dw / 2, dw / 2, 0.05, 0.15 + dh)]}
+    for wall, a, z in wins:
+        holes.setdefault(wall, []).append((a - 0.3, a + 0.3, z, z + 0.6))
+    top = log_walls(b, OM, W, W, h, holes=holes, seed=91)
+    door(b, OM, "front", W, W, -dw / 2, dw / 2, 0.15, 0.15 + dh, leaves=2)
+    for wall, a, z in wins:
+        window(b, OM, wall, W, W, a, z)
+    sill_stones(b, M, W, W, 91, size=0.27)
+    # The lower roof: hipped, up to the walls of the smoke storey.
+    q = math.sqrt(2)
+    U = 3.0  # the smoke storey's side
+    e, zu = W / 2 + 0.85, 5.0  # the eaves' half side, where the roof meets the storey
+    b.add(octagon([((e - 0.03) * q, top - 0.32), (e * q, top - 0.22), ((U / 2 + 0.12) * q, zu), ((U / 2 - 0.2) * q, zu + 0.02)], sides=4),
+          M["shingle_wall"], "root", "roof")
+    # The smoke storey: logs, a dark slit through each wall under the upper roof.
+    v0 = len(b.verts)
+    slits = {w: [(-0.8, 0.8, 0.95, 1.35)] for w in ("front", "back", "left", "right")}
+    ut = log_walls(b, OM, U, U, 1.7, z0=0.0, holes=slits, seed=92, r=0.11, ext=0.2)
+    for wall in slits:
+        along, out, _ = wall_axes(wall)
+        b.add(slab(wall_point(wall, U, U, 0, -0.05, 1.15), along * 0.85, out * 0.03, V((0, 0, 0.24))), M["pane"], "root", "pane")
+    for k in range(v0, len(b.verts)):
+        b.verts[k] = V(b.verts[k]) + V((0, 0, zu - 0.25))
+    zt = zu - 0.25 + ut
+    b.add(octagon([((U / 2 + 0.6) * q, zt - 0.2), ((U / 2 + 0.62) * q, zt - 0.1), (0.12, zt + 2.05)], sides=4), M["shingle_wall"], "root", "roof")
+    # The sun on its pole.
+    zs = zt + 2.75
+    b.add(tube([((0, 0, zt + 1.9), 0.08, 0.08), ((0, 0, zs - 0.2), 0.06, 0.06)], sub=1, n=8, ref=V((1, 0, 0))), M["honey_z"], "root", "post")
+    b.add(extrude(disc(0.26, 16), (0, 0, zs), (1, 0, 0), (0, 0, 1), 0.07), M["gold"], "root", "sun")
+    for k in range(8):
+        a = math.pi * k / 4
+        d = V((math.cos(a), 0, math.sin(a)))
+        b.add(slab(V((0, 0, zs)) + d * 0.4, d * 0.15, V((0, 0.025, 0)), V((-d.z, 0, d.x)) * 0.035), M["gold"], "root", "sun")
+    # The porch: a gabled roof on two posts over the door, the sun in its gable; a flat stone before it.
+    yw = -W / 2 - LOG_R
+    yg, zg = canopy(b, M, yw, 2.7, 1.7, 2.55, 48, M["carved"], wood="honey_")
+    school_sign(b, M, "spirit", (0, yg - 0.12, zg + 0.55), 0.8, M["gold"])
+    stone(b, M, (0, yw - 0.75, 0.0), (1.0, 0.55, 0.12), 910, amp=0.06)
+    for s in (-1, 1):
+        roofed_pole(b, M, s * 2.7, yw - 1.9, 3.6, 920 + s, tiers=2)
+
+
 BUILDERS = {
     "log_house": build_log_house,
     "log_house_small": build_log_house_small,
@@ -2751,6 +2805,7 @@ BUILDERS = {
     "guild_body": build_guild_body,
     "guild_spirit": build_guild_spirit,
     "guild_mind": build_guild_mind,
+    "oak_temple": build_oak_temple,
 }
 
 

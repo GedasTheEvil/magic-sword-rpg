@@ -1,0 +1,21 @@
+# church-temple: Kernavė's temple heals the whole party (the dead too) and takes a donation; the church the same.
+map kernave
+at 287.6 301
+face 90
+gold 160
+condition 1 poisoned
+condition 2 dead
+wait 10
+shot temple
+key Space
+wait 5
+expect screen == building
+expect npc == skirgaudas
+shot screen
+click 53 59.4
+wait 2
+expect gold == 110
+shot healed
+click 72.7 59.4
+wait 2
+expect gold == 60

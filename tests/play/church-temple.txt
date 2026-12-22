@@ -1,0 +1,8 @@
+# church-temple: at the temple's door, two members ill, one dead; the church is east across the square.
+map kernave
+at 288.5 301
+face 90
+gold 500
+condition 1 poisoned
+condition 2 dead
+condition 3 diseased

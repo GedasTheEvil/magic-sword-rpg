@@ -1,0 +1,7 @@
+# church-temple: at the church's door, the party ill.
+map kernave
+at 326.5 299
+face 270
+gold 500
+condition 1 cursed
+condition 4 stoned

@@ -399,7 +399,8 @@ constexpr const char* MONTH_IDS[] = {
 	"november",
 	"december",
 };
-constexpr TsvColumn BUILDING_COLUMNS[] = {{"id", true}, {"name", true}, {"text", true}, {"coach"}};
+constexpr TsvColumn BUILDING_COLUMNS[] =
+	{{"id", true}, {"name", true}, {"text", true}, {"coach"}, {"heal"}, {"donate"}};
 constexpr TsvColumn NPC_COLUMNS[] = {
 	{"id", true},
 	{"name", true},
@@ -833,6 +834,8 @@ std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors
 		b.name = r.text("name");
 		b.text = r.text("text");
 		b.coaches = readCoaches(r);
+		b.heal = r.integer("heal", 0, 10000, 0);
+		b.donate = r.integer("donate", 0, 10000, 0);
 		if (r.rowOk() && ids.add(r, b.id))
 			rows.push_back(std::move(b));
 	}

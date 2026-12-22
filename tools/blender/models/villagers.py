@@ -178,6 +178,20 @@ ROSTER = {
         face=dict(skin="#e6ba9a", eye="#6e8a78", hair="#b8925a", hair_style="hidden", beard=None, brow=0.8,
                   cloth="#50607a", trim="#e2dccc", bg="#8a7458", female=True, headgear="veil", veil="#e2dccc"),
         height=1.66, walker=True, model="german_woman_1"),
+    "dietmar": dict(  # the church's priest (plan church-temple), about 60: a dark habit and hood, grey hair, clean-shaven
+        macros=dict(people="germanic", gender=1.0, age=0.77, muscle=0.35, weight=0.58,
+                    targets={"head/head-round": 0.3, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#e2b496", eye="#6a7e90", hair="#a4a09a", hair_style="short", hair_asset="short04", beard=None, brow=1.05,
+                  cloth="#3e342c", trim="#26201a", bg="#5a5666", female=False, headgear="hood", hood="#342b24",
+                  habit=True, mark="#d8d0bc"),
+        height=1.72, walker=False),
+    # ---- Kernavė's temple of the old gods (plan church-temple)
+    "skirgaudas": dict(  # the žynys, about 75: long white beard, white linen with a red woven band
+        macros=dict(gender=1.0, age=0.88, muscle=0.38, weight=0.42,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#d2a080", eye="#5e7e8e", hair="#dedad0", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.35,
+                  cloth=LINEN, trim=RED_TRIM, bg="#6a4a34", female=False),
+        height=1.75, walker=False),
     # ---- Kernavė's Slavic district (plan kernave-districts): linen with red embroidery (design.md Looks)
     "radko": dict(  # the fur trader, about 50: dark brown hair going grey, a long beard, broad; a brown coat, red trim
         macros=dict(people="slavic", gender=1.0, age=0.7, muscle=0.7, weight=0.64,

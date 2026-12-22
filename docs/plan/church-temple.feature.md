@@ -1,6 +1,6 @@
 # Church and temple: healing and donations
 
-Status: draft 2026-12-20, size M, prio medium, needs [kernave-districts](solved/kernave-districts.feature.md) first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-districts](solved/kernave-districts.feature.md) first.
 
 ## Idea
 
@@ -24,7 +24,17 @@ gods by Kernavė's oak gets the same (both faiths alike).
   [skill-teachers](solved/skill-teachers.feature.md); no membership.
 * Unit tests: healing (price, too little gold, conditions cleared), a donation (gold taken, too little gold).
 
+## As built
+
+* Heal also raises the dead and frees the stoned (MM's temple); mana stays. Both services 50 gold, in both buildings; no
+  shared tongue needed, as for trade.
+* `rules/temple.*`; the tiles come from `Talker::building`, so grove-temple needs only a `buildings.tsv` row with prices.
+* The model `oak_temple` (a two-roofed oak hall) can serve grove-temple too.
+
 ## Play-test
 
-* Hurt and with a condition, heal at the church: health full, the condition gone, the gold taken. Donate: the gold
-  taken, a thanks. The same at the temple.
+* `bin/game --play tests/play/church-temple.txt` (the temple by the oak): one poisoned, one dead, one diseased. Heal:
+  everyone well, 50 gold gone, the tile then says nobody needs healing.
+* Donate: 50 gold gone, a thanks on the message line. More: learn merchant, rune lore.
+* `bin/game --play tests/play/church-temple.church.txt`: the same at Father Dietmar's church across the square.
+* The temple from the square: its look, its place by the oak.

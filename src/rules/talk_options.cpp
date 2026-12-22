@@ -4,6 +4,7 @@
 #include "quests.h"
 #include "rank_trainers.h"
 #include "skill_teachers.h"
+#include "temple.h"
 #include "training.h"
 #include "travel.h"
 #include "../core/paths.h"
@@ -75,6 +76,24 @@ TalkOption paidTile(TalkOption::Kind kind, std::string id, std::string title, bo
 	return tile;
 }
 
+// A church's and a temple's Heal and Donate (plan church-temple).
+void addServices(std::vector<TalkOption>& options, const BuildingRow& building, const Party& party) {
+	if (building.heal > 0) {
+		const HealCheck check = canHeal(party, building.heal);
+		options.push_back(paidTile(
+			TalkOption::Kind::Heal,
+			{},
+			healTitle(building.heal, check),
+			check == HealCheck::Ok,
+			check == HealCheck::Gold
+		));
+	}
+	if (building.donate > 0) {
+		const bool payable = party.gold >= building.donate;
+		options.push_back(paidTile(TalkOption::Kind::Donate, {}, donateTitle(building.donate), payable, !payable));
+	}
+}
+
 TalkOption learnTile(const PartyTables& tables, const Party& party, int member, const std::string& id) {
 	const LearnCheck check = canLearn(tables, party, member, id);
 	return paidTile(
@@ -133,6 +152,8 @@ std::vector<TalkOption> talkOptions(
 	std::vector<TalkOption> options;
 	const TalkAccess access = talkAccess(talker, party);
 	if (talker.talk != nullptr && access != TalkAccess::Barred) {
+		if (talker.building != nullptr)
+			addServices(options, *talker.building, party);
 		if (access == TalkAccess::Open) {
 			for (const Topic& t : talker.talk->topics)
 				if (holds(t.needs, party))
@@ -213,6 +234,18 @@ act(const TalkOption& option,
 		const TrainCheck check = trainLevel(tables, partyTables, party, selected, max);
 		return {Then::Stay, {}, trainText(party, selected, check)};
 	}
+	case TalkOption::Kind::Heal: // plan church-temple
+		if (talker.building == nullptr || healParty(party, talker.building->heal) != HealCheck::Ok)
+			return {};
+		return {Then::Stay, {}, std::format("The party is healed for {} gold", talker.building->heal)};
+	case TalkOption::Kind::Donate:
+		if (talker.building == nullptr || !donate(party, talker.building->donate))
+			return {};
+		return {
+			Then::Stay,
+			{},
+			std::format("{} thanks you for the {} gold", talker.person->name, talker.building->donate)
+		};
 	case TalkOption::Kind::Trade:
 		return {Then::Trade, {}, {}};
 	case TalkOption::Kind::Food:

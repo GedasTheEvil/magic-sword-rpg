@@ -76,7 +76,7 @@ bool LinkScreens::ready() const { return party_ != nullptr && partyTables_ != nu
 
 Talker LinkScreens::talker() const {
 	const NpcRow* who = people_[static_cast<size_t>(picked_)];
-	return {who, talkOf(*who), shop_.shop()};
+	return {who, talkOf(*who), shop_.shop(), building_};
 }
 
 void LinkScreens::openBuilding(const std::string& id) {

@@ -431,6 +431,7 @@ struct BuildingRow {
 	std::string id, name;
 	std::string text; // the screen's text before a person is picked; with nobody inside, all it shows
 	std::vector<CoachRoute> coaches; // `coach`: REGION STABLE DAYS GOLD, several apart by `;`
+	int heal = 0, donate = 0; // a church's or temple's prices in gold (plan church-temple); 0: not offered
 	int line = 0;
 };
 
