@@ -1,6 +1,6 @@
 # Quests: a deliver goal, a needs chain and an advance
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
@@ -19,7 +19,18 @@ kinds, usable by any later quest.
 * Save games: a delivered item's state saved (a new tag, a default for old saves; development.md Save games).
 * Unit tests: the deliver goal, the needs chain, the advance paid once at taking; docs: design.md Quests.
 
+## As built (2026-12-22)
+
+* No goal kind of its own: `bring ITEM N` with a `to` person is the delivery (the note's option), so nothing new is
+  saved.
+* `needs`: quest ids apart by spaces; an unknown one, itself or a circle is an error of `bin/tablecheck`.
+* `advance`: paid in `talkQuest` when the quest is taken; the message line says it.
+* The play-test's test quest: unit tests on a test table (`quests_test.cpp`), no made-up quest in the shipped table.
+
 ## Play-test
 
-* A test quest in a scenario: taken (advance paid), delivered to another person, done; a needed quest hidden until
-  its need is done.
+Little to see until the first errand uses it (plan [dukes-errand](dukes-errand.feature.draft.opus.md)); the rules are
+covered by unit tests on a test table.
+
+* `bin/game --play tests/play/quest-deliver.txt`: enter, talk to the duke: he takes the letter as before, the quest is done.
+* In Laumkiemis Žieda, Vaidotas and Eitvilas offer their quests as before.

@@ -1,0 +1,12 @@
+# Plan travel-locks: the test region's east edge, its quest (granary_rats) done: the edge asks to travel.
+map test-region
+size 1280x720
+at 505 150
+face 270
+quest granary_rats done
+wait 3
+walk forward 6.4
+wait 5
+expect map == test-region
+expect screen != game
+shot open

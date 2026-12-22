@@ -89,6 +89,23 @@ std::string rewardText(const Tables& tables, const QuestRow& quest) {
 	return text;
 }
 
+// Whether a chain of `needs` leads from the quest back to it: it could never be given.
+bool needsItself(const PartyTables& tables, const QuestRow& quest) {
+	std::vector<std::string> open = quest.needs, seen;
+	while (!open.empty()) {
+		const std::string id = open.back();
+		open.pop_back();
+		if (id == quest.id)
+			return true;
+		if (std::ranges::contains(seen, id))
+			continue;
+		seen.push_back(id);
+		if (const QuestRow* q = tables.quest(id))
+			open.insert(open.end(), q->needs.begin(), q->needs.end());
+	}
+	return false;
+}
+
 } // namespace
 
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
@@ -105,7 +122,9 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 		{"offer", true},
 		{"waiting", true},
 		{"done", true},
-		{"log", true}
+		{"log", true},
+		{"needs"}, // plan quest-deliver
+		{"advance"}
 	};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
@@ -133,6 +152,8 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 		q.waiting = r.text("waiting");
 		q.done = r.text("done");
 		q.log = r.text("log");
+		q.needs = r.ids("needs");
+		q.advance = r.integer("advance", 0, 1'000'000, 0);
 		if (r.rowOk() && std::ranges::contains(rows, q.id, &QuestRow::id))
 			r.error("id", "'" + q.id + "' again");
 		if (r.rowOk())
@@ -162,9 +183,41 @@ void checkQuests(
 		for (const std::string& m : q.goal.monsters)
 			if (tables.monster(m) == nullptr)
 				e.add(q.line, "goal: no monster '" + m + "' in monsters.tsv");
+		for (const std::string& need : q.needs)
+			if (partyTables.quest(need) == nullptr)
+				e.add(q.line, "needs: no quest '" + need + "' in quests.tsv");
+		if (needsItself(partyTables, q))
+			e.add(q.line, "needs: '" + q.id + "' needs itself, by way of its needs");
 		if (!q.item.empty() && tables.item(q.item) == nullptr)
 			e.add(q.line, "item: no item '" + q.item + "' in items/");
 	}
+	errors.insert(errors.end(), e.all().begin(), e.all().end());
+}
+
+void checkEdgeQuests(
+	const PartyTables& partyTables,
+	const Region& region,
+	const std::string& dir,
+	std::vector<std::string>& errors
+) {
+	MapErrors e(dir + "/region.map");
+	for (const RegionEdge& edge : region.text.edges)
+		if (!edge.needs.empty() && partyTables.quest(edge.needs) == nullptr)
+			e.add(edge.line, "edge: needs: no quest '" + edge.needs + "' in quests.tsv");
+	errors.insert(errors.end(), e.all().begin(), e.all().end());
+}
+
+void checkCoachQuests(
+	const PartyTables& partyTables,
+	const Tables& tables,
+	const std::string& tablesDir,
+	std::vector<std::string>& errors
+) {
+	MapErrors e(tablesDir + "/buildings.tsv");
+	for (const BuildingRow& b : tables.buildings)
+		for (const CoachRoute& c : b.coaches)
+			if (!c.needs.empty() && partyTables.quest(c.needs) == nullptr)
+				e.add(b.line, "coach: needs: no quest '" + c.needs + "' in quests.tsv");
 	errors.insert(errors.end(), e.all().begin(), e.all().end());
 }
 
@@ -175,6 +228,15 @@ int countInGrids(const Party& party, std::string_view item) {
 			return std::string_view(p.item.id);
 		}));
 	return n;
+}
+
+bool questDone(const Party& party, std::string_view quest) {
+	const auto it = party.quests.find(std::string(quest));
+	return it != party.quests.end() && it->second.done;
+}
+
+bool questOpen(const Party& party, const QuestRow& quest) {
+	return std::ranges::all_of(quest.needs, [&](const std::string& need) { return questDone(party, need); });
 }
 
 QuestStep questStep(const Party& party, const QuestRow& quest) {
@@ -199,7 +261,8 @@ std::vector<const QuestRow*> questsOf(const PartyTables& tables, const Party& pa
 	std::vector<const QuestRow*> out;
 	for (const QuestRow& q : tables.quests)
 		// None: the party's from the start (plan invitation-letter), its tile only at its `to` person.
-		if (const std::string& at = questHolder(party, q); !at.empty() && at == npc)
+		if (const std::string& at = questHolder(party, q);
+			!at.empty() && at == npc && (questStep(party, q) != QuestStep::Offer || questOpen(party, q)))
 			out.push_back(&q);
 	return out;
 }
@@ -228,7 +291,11 @@ QuestTalk talkQuest(
 	switch (questStep(party, quest)) {
 	case QuestStep::Offer:
 		progress.given = true;
-		return {quest.offer, "New quest: " + quest.log};
+		party.gold += quest.advance;
+		return {
+			quest.offer,
+			"New quest: " + quest.log + (quest.advance > 0 ? std::format(" ({} gold in advance)", quest.advance) : "")
+		};
 	case QuestStep::Waiting:
 		return {quest.waiting, {}};
 	case QuestStep::Done:

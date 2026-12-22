@@ -218,7 +218,7 @@ $(TABLECHECK): $(TABLECHECK_OBJECTS) $(RULES_LIB) $(WORLD_LIB) $(MODEL_LIB) $(BA
 	@mkdir -p $(@D)
 	$(GATE) $(CXX) $^ -o $@ -lm
 
-$(MAPCHECK): $(MAPCHECK_OBJECTS) $(WORLD_LIB) $(MODEL_LIB) $(BASE_LIB)
+$(MAPCHECK): $(MAPCHECK_OBJECTS) $(RULES_LIB) $(WORLD_LIB) $(MODEL_LIB) $(BASE_LIB)
 	@mkdir -p $(@D)
 	$(GATE) $(CXX) $^ -o $@ -lm
 

@@ -646,8 +646,11 @@ void grantAwards(const PartyTables& tables, Party& party, std::vector<std::strin
 				errors.push_back(
 					std::format("{} line {}: {}: no quest '{}' in quests.tsv", gRun.path, c.line, c.text, c.word)
 				);
-			else
+			else {
 				party.quests[c.word].given = true;
+				if (c.member == 1) // plan travel-locks
+					party.quests[c.word].met = party.quests[c.word].done = true;
+			}
 		}
 		if (c.cmd != Cmd::Award)
 			continue;

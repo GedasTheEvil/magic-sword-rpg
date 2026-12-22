@@ -32,6 +32,7 @@ struct RegionEdge {
 	std::string region; // the neighbour; empty: none (the edge is closed)
 	int days = 0; // travel days to it
 	int line = 0;
+	std::string needs; // the quest (quests.tsv) that opens it once done (plan travel-locks); empty: open
 };
 
 // A villager walking the region (plan village-walkers): `walker ID X Z [radius METRES] [path X,Z;X,Z...]`, an

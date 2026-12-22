@@ -844,10 +844,15 @@ std::vector<CoachRoute> readCoaches(TsvReader& r) {
 	for (std::string part; std::getline(cell, part, ';');) {
 		std::istringstream words(part);
 		CoachRoute route;
-		std::string rest;
-		if (!(words >> route.region >> route.stable >> route.days >> route.gold) || words >> rest || route.days < 1 ||
-			route.gold < 0) {
-			r.error("coach", "'" + part + "' is not REGION STABLE DAYS GOLD (1 day or more, 0 gold or more)");
+		std::string word, rest;
+		const bool plain = static_cast<bool>(words >> route.region >> route.stable >> route.days >> route.gold);
+		// plan travel-locks: `needs QUEST` after the fare
+		const bool tail = !(words >> word) || (word == "needs" && words >> route.needs && !(words >> rest));
+		if (!plain || !tail || route.days < 1 || route.gold < 0) {
+			r.error(
+				"coach",
+				"'" + part + "' is not REGION STABLE DAYS GOLD [needs QUEST] (1 day or more, 0 gold or more)"
+			);
 			return {};
 		}
 		routes.push_back(std::move(route));

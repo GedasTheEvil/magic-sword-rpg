@@ -31,7 +31,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
 	CommandDef{Cmd::Know, "know", "ID", true, false},
 	CommandDef{Cmd::Forget, "forget", "ID", true, false},
-	CommandDef{Cmd::Quest, "quest", "ID", true, false},
+	CommandDef{Cmd::Quest, "quest", "ID [done]", true, false},
 	CommandDef{Cmd::Gold, "gold", "N", true, false},
 	CommandDef{Cmd::Food, "food", "N", true, false},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
@@ -254,10 +254,15 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::Without:
 	case Cmd::Know:
 	case Cmd::Forget:
-	case Cmd::Quest:
 		if (w.size() != 1)
 			return "one word";
 		c.word = w[0];
+		return {};
+	case Cmd::Quest: // member 1: done (plan travel-locks)
+		if (w.empty() || w.size() > 2 || (w.size() == 2 && w[1] != "done"))
+			return "ID [done]";
+		c.word = w[0];
+		c.member = w.size() == 2 ? 1 : 0;
 		return {};
 	case Cmd::Time: {
 		const std::optional<int> minute = w.size() == 1 ? parseClock(w[0]) : std::nullopt;

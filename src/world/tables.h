@@ -472,6 +472,7 @@ struct CoachRoute {
 	std::string region, stable;
 	int days = 1;
 	int gold = 0; // the party's fare
+	std::string needs; // the quest that opens it once done (plan travel-locks); empty: open
 };
 
 // A building screen behind a door (`door X Z screen ID`, design.md Links): its name and what shows before anyone is

@@ -42,6 +42,10 @@ void eatForRest(Party& party);
 // afflictions.h); the diseased get no health, only awake (plan party-conditions).
 void rested(Party& party);
 
+// How long a night in a rented room is (plan tavern-bed) from the clock's `minutes`: a rest's 8 hours, or on until dawn
+// when that is 8 to 12 hours off (gone to bed in the evening, the party wakes at dawn).
+[[nodiscard]] double bedMinutes(double minutes);
+
 // A rest or a wait under way (the rest screen's): the game minutes still to pass on the clock (GameTime::minutes).
 struct RestRun {
 	RestButton what = RestButton::Rest;

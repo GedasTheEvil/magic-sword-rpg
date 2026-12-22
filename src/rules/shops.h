@@ -168,6 +168,11 @@ Trade repairFor(
 );
 // A meal for each who eats at a rest (restFood, rest.h; at least one), into the party's food, for the purse.
 Trade buyFood(const ShopRow& shop, Party& party);
+// A night in the tavern's room (plan tavern-bed), for the purse: the party rested (rest.h), no meal eaten. The caller
+// passes the time (bedMinutes, rest.h).
+Trade rentBed(const ShopRow& shop, Party& party);
+// The room's tile: "Rent a room for 5".
+[[nodiscard]] std::string bedTitle(const ShopRow& shop);
 // What buyFood asks: the meal price times the meals.
 [[nodiscard]] int foodPrice(const ShopRow& shop, const Party& party);
 // The Buy food tile's title: "Buy food for 8".

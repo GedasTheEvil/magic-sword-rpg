@@ -21,6 +21,7 @@ start 200 304 yaw 0
 # The north neighbour of test-region (plan map-links): walk off its south edge to travel back. A town spot with an inn
 # (a building screen's door between two standing stones), oaks and pines, a few rats on the road.
 edge south test-region 1
+edge west test-region 1 needs granary_rats
 
 door 200 296 screen inn_north yaw 180
 decor rock_tall 197.8 296 yaw 10

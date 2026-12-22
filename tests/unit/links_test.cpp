@@ -238,6 +238,25 @@ TEST_CASE("links: the travel prompt asks once at an edge, again after leaving it
 	CHECK(!edgeAt(region, 0.4f, 30.f)); // west: no neighbour
 }
 
+TEST_CASE("travel-locks: a locked edge asks nothing and goes nowhere until its quest is done") {
+	const Region region = flatRegion("edge north up 1 needs grant\nedge east right 1\n");
+	const QuestDone none = [](const std::string&) { return false; };
+	const QuestDone granted = [](const std::string& quest) { return quest == "grant"; };
+	CHECK(region.text.edges[0].needs == "grant");
+	EdgeWatch watch;
+	CHECK(!watch.update(region, 30.f, 0.4f)); // nobody to ask: locked
+	CHECK(!watch.update(region, 30.f, 0.4f, none));
+	CHECK(!edgeAt(region, 30.f, 0.4f, none));
+	CHECK(!tripOver(region, Side::North, 30.f, 0.4f, 0.f, none));
+	CHECK(edgeAt(region, 63.6f, 0.5f, none) == Side::East); // the corner: the open one, though the locked is nearer
+	CHECK(tripOver(region, Side::East, 63.6f, 30.f, 0.f, none)); // an edge with no `needs` is open to all
+
+	CHECK(watch.update(region, 30.f, 0.4f, granted) == Side::North); // standing there as it opens
+	const std::optional<Trip> trip = tripOver(region, Side::North, 30.f, 0.4f, 0.f, granted);
+	REQUIRE(trip);
+	CHECK(trip->map == "up");
+}
+
 TEST_CASE("links: names and map directories") {
 	CHECK(displayName("smithy_riverdale") == "Smithy riverdale");
 	CHECK(displayName("test-dungeon") == "Test dungeon");

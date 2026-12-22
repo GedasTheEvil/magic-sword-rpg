@@ -1,6 +1,6 @@
 # Travel not offered until it is granted: the way to the fort
 
-Status: draft 2026-12-22, size S, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 ## Idea
 
@@ -25,8 +25,15 @@ to claim its reward.
 * Unit tests: a locked edge gives no trip, opens when the quest is done, stays open after save and load; the checker's
   error. Docs: design.md Links, glossary, where-is-x.
 
+## As built (2026-12-22)
+
+* `needs QUEST` on an edge and on a coach route, one rule (`wayOpen`, `world/links.*`). The M map names a locked
+  neighbour neither.
+* Unknown quest ids: `bin/mapcheck` for edges, `bin/tablecheck` for coaches (the game checks both at the start).
+* For scripts: `quest ID done`.
+
 ## Play-test
 
-* `bin/game --play tests/play/travel-locks.txt` (a test region, the quest not done): walk to the locked edge: nothing
-  is asked.
-* `tests/play/travel-locks.done.txt` (the quest done): the same edge asks to travel.
+* `bin/game --play tests/play/travel-locks.txt` (the test region, the quest not done): walk forward to the edge: nothing
+  is asked, the map names no neighbour there.
+* `bin/game --play tests/play/travel-locks.done.txt` (the quest done): the same edge asks to travel.

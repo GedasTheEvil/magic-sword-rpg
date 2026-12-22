@@ -5,6 +5,7 @@
 #include "inventory.h"
 #include "party_tables.h"
 #include "../world/map_lines.h"
+#include "../world/region.h"
 #include "../world/tables.h"
 #include <cstdint>
 #include <functional>
@@ -19,17 +20,39 @@
 // A kill goal is met once no monster of its ids lives on its map while the party is there; it stays met, given or not.
 // GL-free; tests/unit/quests_test.cpp.
 
-// quests.tsv's columns: id, giver, to, title, award, goal, gold, experience, item, offer, waiting, done, log. The goal
+// quests.tsv's columns: id, giver, to, title, award, goal, gold, experience, item, offer, waiting, done, log, needs
+// (quests done before it is offered) and advance (gold when it is taken). The goal
 // is `bring ITEM N [ITEM N]...` or `kill MAP [MONSTER]...`. Its own errors (a bad goal, an id again) into `errors`.
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
 
-// The quests against the other tables: a giver in npcs.tsv, a goal's items and monsters, a kill goal's map in
-// `mapsDir`, the reward's item. Errors as `<tablesDir>/quests.tsv:4: giver: ...`.
+// The quests against the other tables: a giver in npcs.tsv, `needs` naming other quests with no circle, a goal's items
+// and monsters, a kill goal's map in `mapsDir`, the reward's item. Errors as `<tablesDir>/quests.tsv:4: giver: ...`.
 void checkQuests(
 	const PartyTables& partyTables,
 	const Tables& tables,
 	const std::string& tablesDir,
 	const std::string& mapsDir,
+	std::vector<std::string>& errors
+);
+
+// Whether the quest is done (rewarded): what a quest's `needs`, a region's locked edge and a locked coach ask (plan
+// travel-locks).
+[[nodiscard]] bool questDone(const Party& party, std::string_view quest);
+// Whether its `needs` are all done (plan quest-deliver).
+[[nodiscard]] bool questOpen(const Party& party, const QuestRow& quest);
+
+// The ways a quest opens (plan travel-locks) name one of quests.tsv: a region's `edge ... needs QUEST` lines (errors as
+// `<dir>/region.map:20: ...`), the coaches of buildings.tsv (as `<tablesDir>/buildings.tsv:9: ...`).
+void checkEdgeQuests(
+	const PartyTables& partyTables,
+	const Region& region,
+	const std::string& dir,
+	std::vector<std::string>& errors
+);
+void checkCoachQuests(
+	const PartyTables& partyTables,
+	const Tables& tables,
+	const std::string& tablesDir,
 	std::vector<std::string>& errors
 );
 
@@ -43,7 +66,8 @@ enum class QuestStep : std::uint8_t { Offer, Waiting, Ready, Done };
 // Who shows the quest's tile now: its giver until it is given, then its `to` person (plan kernave-duke; none: the
 // giver still). Empty: nobody (a quest without a giver or a `to`).
 [[nodiscard]] const std::string& questHolder(const Party& party, const QuestRow& quest);
-// The quests whose tiles person `npc` shows now (questHolder), in the table's order.
+// The quests whose tiles person `npc` shows now (questHolder; not one still to be given whose needs are not done), in
+// the table's order.
 [[nodiscard]] std::vector<const QuestRow*>
 questsOf(const PartyTables& tables, const Party& party, std::string_view npc);
 // The quests given and not done (the log's Current quests), in the table's order.

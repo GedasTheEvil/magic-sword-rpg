@@ -109,6 +109,7 @@ Exploration::Exploration(const Parts& parts)
 	// travel prompt; the rest screen; the map screen (plan map-screen); the character's screen (plan inventory-screen);
 	// the spellbook.
 	p_.links.setSelect([this](int wanted) { select(wanted); }); // who trades (plan village-shops)
+	p_.links.setSleep([this] { p_.game.time.minutes += bedMinutes(p_.game.time.minutes); }); // plan tavern-bed
 	screens_.add(menu_);
 	screens_.add(p_.links);
 	screens_.add(p_.rest);
@@ -1053,9 +1054,10 @@ void Exploration::updateMovers(float seconds) {
 // The region's edge asks to travel on (plan map-links); a door coming in reach says what it is.
 void Exploration::updateHints() {
 	const Camera& cam = p_.game.cam;
+	const QuestDone done = [this](const std::string& quest) { return questDone(p_.game.party, quest); };
 	if (const Outdoors* out = outdoors(); out != nullptr && !p_.links.open())
-		if (const std::optional<Side> side = edgeWatch_.update(out->region, cam.body.x, cam.body.z))
-			if (const std::optional<Trip> over = tripOver(out->region, *side, cam.body.x, cam.body.z, cam.yawDeg))
+		if (const std::optional<Side> side = edgeWatch_.update(out->region, cam.body.x, cam.body.z, done))
+			if (const std::optional<Trip> over = tripOver(out->region, *side, cam.body.x, cam.body.z, cam.yawDeg, done))
 				p_.links.askTravel(*over, mapTitle(siblingMap(p_.game.mapDir, over->map)));
 	if (const int near = doorInReach(p_.scene.doors, cam.body, cam.yawDeg); near != doorNear_) {
 		doorNear_ = near;

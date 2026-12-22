@@ -203,6 +203,102 @@ TEST_CASE("quest: a kill goal is met on its map once its monsters are all dead, 
 	CHECK(said.said == q.done);
 }
 
+namespace {
+
+// Plan quest-deliver's columns, as a later errand has them: a letter to Zieda, then a second quest once it is done.
+const std::string ERRAND_HEAD =
+	"id\tgiver\tto\ttitle\taward\tgoal\tgold\texperience\titem\toffer\twaiting\tdone\tlog\tneeds\tadvance\n";
+const std::string LETTER =
+	"letter\tvaidotas\tzieda\tLetter\tquest_herb_woman\tbring invitation_letter 1\t20\t10\t\to\tw\td\tl\t\t50\n";
+
+std::vector<std::string> crossErrors(const std::string& rows) {
+	PartyTables t = partyTables();
+	MapErrors errors("q");
+	t.quests = parseQuests(ERRAND_HEAD + rows, errors);
+	REQUIRE(errors.empty());
+	std::vector<std::string> found;
+	checkQuests(t, tables(), "tables", CONTENT_DIR "maps", found);
+	return found;
+}
+
+} // namespace
+
+TEST_CASE("quest-deliver: an advance when it is taken, once; the item handed to another person than the giver") {
+	PartyTables t = partyTables();
+	MapErrors errors("q");
+	t.quests = parseQuests(ERRAND_HEAD + LETTER, errors);
+	REQUIRE(errors.empty());
+	const QuestRow& q = *t.quest("letter");
+	CHECK(q.advance == 50);
+	Party party = emptyParty();
+	party.gold = 0;
+	const auto say = [&] { return talkQuest(tables(), t, party, 0, q, oneCell); };
+	CHECK(questHolder(party, q) == "vaidotas");
+	CHECK(say().message == "New quest: l (50 gold in advance)");
+	CHECK(party.gold == 50);
+	CHECK(questHolder(party, q) == "zieda");
+	CHECK(questsOf(t, party, "vaidotas").empty());
+	REQUIRE(questsOf(t, party, "zieda").size() == 1);
+	CHECK(say().said == q.waiting);
+	CHECK(party.gold == 50); // not paid again
+	give(party, 1, "invitation_letter", 1);
+	CHECK(say().said == q.done);
+	CHECK(countInGrids(party, "invitation_letter") == 0);
+	CHECK(party.gold == 70);
+	CHECK(questDone(party, "letter"));
+}
+
+TEST_CASE("quest-deliver: a quest is offered only once those it needs are done") {
+	PartyTables t = partyTables();
+	MapErrors errors("q");
+	t.quests = parseQuests(
+		ERRAND_HEAD + LETTER + "next\tzieda\t\tNext\tquest_bat_cave\tkill bat-cave\t\t\t\to\tw\td\tl\tletter\t\n",
+		errors
+	);
+	REQUIRE(errors.empty());
+	const QuestRow& next = *t.quest("next");
+	Party party = emptyParty();
+	CHECK_FALSE(questOpen(party, next));
+	CHECK(questsOf(t, party, "zieda").empty());
+	party.quests["letter"].given = true;
+	CHECK_FALSE(questOpen(party, next)); // taken is not done
+	party.quests["letter"].met = party.quests["letter"].done = true;
+	CHECK(questOpen(party, next));
+	const std::vector<const QuestRow*> shown = questsOf(t, party, "zieda");
+	CHECK(std::ranges::find(shown, &next) != shown.end());
+
+	CHECK(crossErrors(LETTER).empty());
+	const std::string row = "\tzieda\t\tT\tquest_bat_cave\tkill bat-cave\t\t\t\to\tw\td\tl\t";
+	const std::vector<std::string> unknown = crossErrors("a" + row + "gone\t\n");
+	REQUIRE(unknown.size() == 1);
+	CHECK(unknown[0].find("no quest 'gone'") != std::string::npos);
+	CHECK_FALSE(crossErrors("a" + row + "b\t\nb" + row + "a\t\n").empty()); // a circle: neither is ever offered
+}
+
+TEST_CASE("travel-locks: an edge or a coach opened by a quest the table does not have is an error") {
+	std::vector<std::string> errors;
+	Region region;
+	region.text.edges[0] = {"up", 1, 7, "granary_rats"};
+	checkEdgeQuests(partyTables(), region, "m", errors);
+	CHECK(errors.empty());
+	region.text.edges[0].needs = "gone";
+	checkEdgeQuests(partyTables(), region, "m", errors);
+	REQUIRE(errors.size() == 1);
+	CHECK(errors[0] == "m/region.map:7: edge: needs: no quest 'gone' in quests.tsv");
+
+	errors.clear();
+	Tables t = tables();
+	checkCoachQuests(partyTables(), t, "tables", errors);
+	CHECK(errors.empty());
+	BuildingRow stable;
+	stable.line = 9;
+	stable.coaches.push_back({"there", "stable_there", 1, 30, "gone"});
+	t.buildings.push_back(stable);
+	checkCoachQuests(partyTables(), t, "tables", errors);
+	REQUIRE(errors.size() == 1);
+	CHECK(errors[0] == "tables/buildings.tsv:9: coach: needs: no quest 'gone' in quests.tsv");
+}
+
 TEST_CASE("quests of a person, the quest log on the Awards page") {
 	Party party = emptyParty();
 	CHECK(questsOf(partyTables(), party, "zieda").size() == 1);

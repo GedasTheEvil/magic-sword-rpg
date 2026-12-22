@@ -171,9 +171,12 @@ struct QuestRow {
 	// The person the goal is brought to (plan kernave-duke: the duke's letter to the duke): their talk shows its tile
 	// once it is given (the giver's before); empty: the giver throughout.
 	std::string to;
+	// The quests that must be done before the giver offers it (plan quest-deliver); empty: from the start.
+	std::vector<std::string> needs;
 	std::string title; // the giver's tile
 	std::string award; // an awards.tsv quest row: all four get it when it is done
 	QuestGoal goal;
+	int advance = 0; // gold to the purse when it is taken, once (plan quest-deliver)
 	int gold = 0, experience = 0; // the reward: gold to the purse, experience to each member not dead
 	std::string item; // the reward's item (an items/ row), to the selected one's grid or the next one's; empty: none
 	std::string offer, waiting, done; // said when it is given, asked about before the goal is met, rewarded
@@ -193,6 +196,7 @@ struct ShopRow {
 	std::array<bool, ITEM_KINDS> mends{}; // by ItemKind: the kinds it mends; none listed: the kinds it buys
 	int enchanted = 0; // enchanted pieces beside the stock, rolled on its worn items (plan magic-shop)
 	int meal = 0; // gold a meal (the tavern); 0: it sells no food
+	int bed = 0; // gold for the party's night (plan tavern-bed); 0: no beds
 	Rank rank = Rank::Normal; // a guild's highest (plan kernave-guilds): no spell above it is sold or taught
 	std::string guild; // a guild's shop (plan magic-guilds): the membership (a guild award) a buyer needs; empty: none
 	int line = 0;

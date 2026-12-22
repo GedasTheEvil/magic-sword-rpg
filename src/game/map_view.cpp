@@ -1,3 +1,4 @@
+#include "../rules/quests.h"
 #include "map_view.h"
 #include "party_hud.h" // toneColour, drawPartyArrow
 #include "../render/gl/gl_includes.h"
@@ -109,7 +110,9 @@ void MapScreen::drawMap(const MapScreenLayout& l) {
 		const float cell = grid->area.metres / static_cast<float>(grid->area.cells), in = cell / 2.f;
 		for (size_t side = 0; side < r.text.edges.size(); side++) {
 			const std::string& next = r.text.edges[side].region;
-			if (next.empty())
+			if (next.empty() || !wayOpen(r.text.edges[side].needs, [this](const std::string& quest) {
+					return questDone(game_.party, quest);
+				}))
 				continue;
 			const auto s = static_cast<Side>(side);
 			const bool across = s == Side::North || s == Side::South; // the edge runs west to east

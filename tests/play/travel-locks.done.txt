@@ -1,0 +1,5 @@
+# travel-locks: the same, the elder's quest done: the edge asks to travel.
+map test-region
+at 505 150
+face 270
+quest granary_rats done

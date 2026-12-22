@@ -183,6 +183,10 @@ std::vector<TalkOption> talkOptions(
 			const bool payable = party.gold >= foodPrice(*talker.shop, party);
 			options.push_back(paidTile(Kind::Food, {}, foodTitle(*talker.shop, party), payable, !payable));
 		}
+		if (talker.shop != nullptr && talker.shop->bed > 0) { // plan tavern-bed
+			const bool payable = party.gold >= talker.shop->bed;
+			options.push_back(paidTile(Kind::Bed, {}, bedTitle(*talker.shop), payable, !payable));
+		}
 	}
 	options.push_back({Kind::Leave, {}, "Leave"});
 	return options;
@@ -264,6 +268,10 @@ act(const TalkOption& option,
 		return {Then::Trade, {}, {}};
 	case TalkOption::Kind::Food:
 		return talker.shop != nullptr ? TalkAct{Then::Stay, {}, buyFood(*talker.shop, party).message} : TalkAct{};
+	case TalkOption::Kind::Bed: { // plan tavern-bed
+		const Trade night = talker.shop != nullptr ? rentBed(*talker.shop, party) : Trade{};
+		return {Then::Stay, {}, night.message, night.done};
+	}
 	case TalkOption::Kind::Coach: // the building's (coachOption), no person's
 		return {};
 	case TalkOption::Kind::Leave:

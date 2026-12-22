@@ -1,6 +1,7 @@
 #ifndef LINKS_H
 #define LINKS_H
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -79,22 +80,31 @@ Trip wakeTrip(const MapHeader& header, const std::string& here);
 std::optional<Trip> tripThrough(const RegionDoor& door);
 // The trip through an indoor door or exit of the map in directory `here` (none for a building screen's door).
 std::optional<Trip> tripThrough(const IndoorDoor& door, const std::string& here);
-// The trip over the region's edge `side` from (x, z), looking yawDeg; none for an edge without a neighbour.
-std::optional<Trip> tripOver(const Region& region, Side side, float x, float z, float yawDeg);
+// Whether a quest is done (questDone, quests.h), asked by the edges and coaches it opens (plan travel-locks). An empty
+// function: none is, every way with a `needs` is locked.
+using QuestDone = std::function<bool(const std::string& quest)>;
+// Whether a way (an edge, a coach route) is open: no `needs`, or that quest done. A locked one is as if not there: no
+// prompt, no tile, no name on the map, no message.
+[[nodiscard]] bool wayOpen(const std::string& needs, const QuestDone& done);
+
+// The trip over the region's edge `side` from (x, z), looking yawDeg; none for an edge without a neighbour or
+// a locked one.
+std::optional<Trip>
+tripOver(const Region& region, Side side, float x, float z, float yawDeg, const QuestDone& done = {});
 
 // The ride a stable sells (plan coach).
 Trip coachTrip(const CoachRoute& route);
 
-// The edge with a neighbour the party at (x, z) stands at (within EDGE_REACH; at a corner the nearer one); none
+// The edge with an open neighbour the party at (x, z) stands at (within EDGE_REACH; at a corner the nearer one); none
 // elsewhere.
-std::optional<Side> edgeAt(const Region& region, float x, float z);
+std::optional<Side> edgeAt(const Region& region, float x, float z, const QuestDone& done = {});
 
 // When to ask to travel (plan map-links): once when the party reaches an edge with a neighbour; after a no, again only
 // once it went EDGE_REARM from that edge (or reached another one). A new one for each map entered.
 class EdgeWatch {
   public:
 	// The edge to ask about now; none most frames.
-	std::optional<Side> update(const Region& region, float x, float z);
+	std::optional<Side> update(const Region& region, float x, float z, const QuestDone& done = {});
 
   private:
 	std::optional<Side> asked_;

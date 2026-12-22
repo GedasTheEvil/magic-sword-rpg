@@ -1,0 +1,4 @@
+# quest-deliver: at the door of the duke's hall in Kernavė with his letter, the one delivery in the game so far.
+map kernave
+at 220.3 222.3
+face 45

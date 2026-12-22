@@ -72,7 +72,8 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 		{"repair"},
 		{"mends"},
 		{"rank"},
-		{"enchanted"}
+		{"enchanted"},
+		{"bed"}
 	};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
@@ -107,6 +108,7 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 		s.repair = r.integer("repair", 0, 100, 0);
 		s.enchanted = r.integer("enchanted", 0, 24, 0); // plan magic-shop
 		s.identify = r.integer("identify", 0, 100'000, 0);
+		s.bed = r.integer("bed", 0, 1'000, 0); // plan tavern-bed
 		s.meal = r.integer("meal", 0, 1'000, 0);
 		s.guild = r.id("guild");
 		s.rank = static_cast<Rank>(r.choice("rank", RANK_NAMES, 0)); // plan kernave-guilds
@@ -420,6 +422,18 @@ Trade buyFood(const ShopRow& shop, Party& party) {
 	party.food += n;
 	return {true, std::format("Bought {} meal{} for {} gold", n, n == 1 ? "" : "s", price)};
 }
+
+Trade rentBed(const ShopRow& shop, Party& party) {
+	if (shop.bed < 1)
+		return {};
+	if (party.gold < shop.bed)
+		return {false, std::format("Not enough gold: the room costs {}", shop.bed)};
+	party.gold -= shop.bed;
+	rested(party);
+	return {true, std::format("The party wakes rested, the room cost {} gold", shop.bed)};
+}
+
+std::string bedTitle(const ShopRow& shop) { return std::format("Rent a room for {}", shop.bed); }
 
 int foodPrice(const ShopRow& shop, const Party& party) { return meals(party) * shop.meal; }
 

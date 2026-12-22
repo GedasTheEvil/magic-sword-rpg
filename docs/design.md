@@ -863,6 +863,12 @@ short purse; the party gets out in front of the other stable's door. The routes 
 `coach`, `REGION STABLE DAYS GOLD`, several apart by `;`; the checker wants each region there, its door to that stable
 and a coach back. The agent's choices: no stable keeper to talk to (no tongue is needed), the coach leaves at any hour.
 
+**Locked ways** (the user, 2026-12-22; plan [travel-locks](plan/travel-locks.feature.md)): travel that is not
+granted yet is not offered. An edge (`edge SIDE REGION DAYS needs QUEST`) or a coach route (`REGION STABLE DAYS GOLD
+needs QUEST`) names the quest that opens it: until that quest is done there is no prompt, no name on the map, no tile
+and no message, as if there were no neighbour. Opened, it stays open (the quests done are saved). First use: the way to
+Vilkakalnis, the party's fort; until its region is there only the test region's east edge has one.
+
 **Link details** (plan map-links). Maps name each other by their directory in `content/maps/`. Outdoors `door X Z
 screen ID [yaw DEG]` or `door X Z map NAME entrance ID [yaw DEG]`: the yaw is the way out, the party coming back out
 stands 2 m in front of the door that way, looking that way. Indoors on a sector's wall: `door SECTOR EDGE screen ID`,
@@ -1102,6 +1108,12 @@ one's grid or the next one's with room (none anywhere: refused, nothing taken: "
 first"), the award to all four. The log: "Current quests" on top of the Awards page, the quests given and not done,
 their log line; a right-click its offer. Done ones move to the page's Quests group (their award).
 
+Quest rules for a longer errand (plan [quest-deliver](plan/quest-deliver.feature.md); the agent's choices): a
+delivery is `bring ITEM N` with a `to` person, no goal kind of its own: the item is handed to `to`, who shows the
+tile once the quest is given. `needs QUEST...`: the giver shows no tile until all of those are done (a circle of
+needs is an error). `advance N`: that much gold to the purse when the quest is taken, once ("New quest: ... (50 gold in
+advance)").
+
 The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);
 the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every
 bat in the bat cave (200 gold, 500 experience, his bow).
@@ -1147,7 +1159,13 @@ woman rings and amulets. Kernavė's Baltic trades (plan
 meal), the trader Saulius (healing and mana potions, antidotes, bottles, cloaks, boots, belts, rings, an amulet,
 knives and slings; buys and identifies all but books, runes and scrolls for 20) and the smith Kęstas (more of the
 village smith's arms and armour, a composite bow and plate; buys and identifies melee, ranged and armour, repairs at
-20 %). Not yet: a bed at the tavern, restocking.
+20 %). Not yet: restocking.
+
+A keeper with a `bed` price has a **Rent a room for N** tile after Buy food (plan
+[tavern-bed](plan/tavern-bed.feature.md); the agent's choices): the gold, then a night as a rest gives it
+(health, mana, the conditions a rest cures) with no meal eaten and no look for enemies. It takes 8 hours, or on until dawn
+when that is 8 to 12 hours off: gone to bed in the evening, the party wakes at dawn. Rimgailė asks 5 gold for the
+whole party, less than its meals (8); Aldona in Kernavė 8.
 
 ## Time
 

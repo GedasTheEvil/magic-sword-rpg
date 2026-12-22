@@ -123,8 +123,11 @@ TEST_CASE("talk options: a tavern's Buy food tile; no talk file, nobody to talk 
 	REQUIRE(tavern != nullptr);
 	const std::vector<TalkOption> options = talkOptions(talker("rimgaile"), p, tables(), partyTables());
 	REQUIRE(options.size() >= 2);
-	CHECK(options[options.size() - 2].kind == Kind::Food);
-	CHECK(options[options.size() - 2].title == foodTitle(*tavern, p));
+	CHECK(options[options.size() - 3].kind == Kind::Food);
+	CHECK(options[options.size() - 3].title == foodTitle(*tavern, p));
+	CHECK(options[options.size() - 2].kind == Kind::Bed); // plan tavern-bed
+	CHECK(options[options.size() - 2].title == "Rent a room for 5");
+	CHECK_FALSE(options[options.size() - 2].enabled); // an empty purse
 	CHECK_FALSE(std::ranges::contains(kinds(options), Kind::Trade)); // she sells nothing but meals
 
 	const Talker silent{&npc("zieda"), nullptr, shopOf(partyTables(), "zieda")};
@@ -184,10 +187,20 @@ TEST_CASE("act: a topic says its text, a quest goes a step on, Learn teaches, Tr
 
 	const Talker tavern = talker("rimgaile");
 	const int food = p.food;
-	const TalkAct meal = take(talkOptions(tavern, p, tables(), partyTables()).end()[-2], tavern, p);
+	const TalkAct meal = take(talkOptions(tavern, p, tables(), partyTables()).end()[-3], tavern, p);
 	CHECK(meal.then == TalkAct::Then::Stay);
 	CHECK(p.food > food);
 	CHECK(meal.message.starts_with("Bought "));
+	CHECK_FALSE(meal.slept);
+
+	const int fed = p.food, gold = p.gold; // plan tavern-bed
+	p.members[0].health = 1;
+	const TalkAct night = take(talkOptions(tavern, p, tables(), partyTables()).end()[-2], tavern, p);
+	CHECK(night.then == TalkAct::Then::Stay);
+	CHECK(night.slept); // the caller moves the clock
+	CHECK(p.members[0].health > 1);
+	CHECK(p.gold == gold - 5);
+	CHECK(p.food == fed);
 }
 
 TEST_CASE("talk files: `needs` gates a topic or a greeting; its parse errors") {

@@ -488,6 +488,7 @@ int main(int argc, char* argv[]) {
 		checkSkillTeachers(*partyTables, talk, TALK_DIR, errors); // plan skill-teachers
 		checkTalkNeeds(*partyTables, tables, talk, TALK_DIR, errors); // plan talk-options
 		checkQuests(*partyTables, tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
+		checkCoachQuests(*partyTables, tables, TABLES_DIR, errors); // plan travel-locks
 		checkShops(*partyTables, tables, TABLES_DIR, errors); // plan village-shops
 		checkTongues(*partyTables, tables, TABLES_DIR, errors); // plan languages
 	}

@@ -131,12 +131,22 @@ TEST_CASE("coach: a buildings.tsv coach cell: one route, several, and its errors
 	CHECK(rows[0].coaches[1].gold == 45);
 	CHECK(rows[1].coaches.empty());
 
-	for (const char* cell : {"north a 1", "north a 0 30", "north a 1 -5", "north a 1 30 more", "north a one 30"}) {
+	for (const char* cell :
+		 {"north a 1",
+		  "north a 0 30",
+		  "north a 1 -5",
+		  "north a 1 30 more",
+		  "north a 1 30 needs",
+		  "north a 1 30 needs q r",
+		  "north a one 30"}) {
 		CAPTURE(cell);
 		const std::vector<std::string> found = buildingErrors(std::string("a\tA\tt\t") + cell + "\n");
 		REQUIRE(found.size() == 1);
 		CHECK(found[0].find("REGION STABLE DAYS GOLD") != std::string::npos);
 	}
+	const std::vector<BuildingRow> locked = parseBuildings(BUILDINGS_HEAD + "a\tA\tt\tnorth a 1 30 needs q\n", errors);
+	REQUIRE(locked.size() == 1);
+	CHECK(locked[0].coaches[0].needs == "q"); // plan travel-locks
 	const std::vector<std::string> unknown = buildingErrors("a\tA\tt\tnorth nowhere 1 30\n");
 	REQUIRE(unknown.size() == 1);
 	CHECK(unknown[0] == "b:2: coach: unknown building 'nowhere'");

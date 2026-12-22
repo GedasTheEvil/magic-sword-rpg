@@ -11,6 +11,8 @@
 #include "../../src/core/paths.h"
 #include "../../src/model/md3_mesh.h"
 #include "../../src/render/flame_light.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/rules/quests.h"
 #include "../../src/world/links.h"
 #include "../../src/world/map_check.h"
 #include "../../src/world/tables.h"
@@ -102,7 +104,8 @@ int main(int argc, char** argv) {
 	}
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
-	if (!tables) {
+	const std::optional<PartyTables> partyTables = loadPartyTables(TABLES_DIR, errors); // the quests that open ways
+	if (!tables || !partyTables) {
 		for (const std::string& e : errors)
 			std::println(stderr, "{}", e);
 		return 2;
@@ -128,6 +131,8 @@ int main(int argc, char** argv) {
 		const FindMap find = [&](const std::string& name) { return load(siblingMap(dir, name), linkedErrors); };
 		const MapReport report = checkMap(*map, find);
 		checkCoaches(*map, *tables, find, errors);
+		if (map->region)
+			checkEdgeQuests(*partyTables, *map->region, map->dir, errors); // plan travel-locks
 		errors.insert(errors.end(), report.errors.begin(), report.errors.end());
 		for (const std::string& w : report.warnings)
 			std::println(stderr, "{}", w);

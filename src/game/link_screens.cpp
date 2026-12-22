@@ -1,3 +1,4 @@
+#include "../rules/quests.h"
 #include "link_screens.h"
 
 #include "../render/gl/gl_includes.h"
@@ -166,7 +167,8 @@ void LinkScreens::addCoaches() {
 	std::vector<TalkOption> tiles;
 	tiles.reserve(building_->coaches.size());
 	for (const CoachRoute& c : building_->coaches)
-		tiles.push_back(coachOption(c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c.region)), *party_));
+		if (wayOpen(c.needs, [this](const std::string& quest) { return questDone(*party_, quest); })) // travel-locks
+			tiles.push_back(coachOption(c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c.region)), *party_));
 	choices_.insert(choices_.end() - 1, tiles.begin(), tiles.end());
 }
 
@@ -276,6 +278,8 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 	});
 	if (!done.message.empty())
 		ui::message(done.message);
+	if (done.slept && sleep_)
+		sleep_(); // plan tavern-bed
 	switch (done.then) {
 	case TalkAct::Then::Show:
 		shown_ = picked;

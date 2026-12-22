@@ -1,6 +1,6 @@
 # A bed at the tavern: rest the night for gold, no food
 
-Status: draft 2026-12-17, size S, needs [talk-options](solved/talk-options.tooling.md) first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-17, size S, needs [talk-options](solved/talk-options.tooling.md) first.
 
 ## Idea
 
@@ -16,6 +16,15 @@ there; design.md Trade, "Not yet").
   the message line says it. Refused without the gold.
 * Unit tests: the rest without food, the gold, refused when short.
 
+## As built (2026-12-22)
+
+* `bed` in shops.tsv, Rimgailė 5 gold for the whole party, Aldona in Kernavė 8 (the agent's choice).
+* 8 hours, or on until dawn when that is 8 to 12 hours off (`bedMinutes`).
+* The clock jumps, no rest screen is shown.
+
 ## Play-test
 
-* At the tavern with a hurt party: Rent a room; health and mana full, the clock moved on, the food count the same.
+* `bin/game --play tests/play/tavern-bed.txt` (19:00, Darius weak, 30 gold): enter, Rimgailė, More, Rent a room for 5:
+  Darius is well, 5 gold less, the food the same.
+* Leave: it is dawn.
+* With less than 5 gold the tile is grey, its price red.

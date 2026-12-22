@@ -66,6 +66,12 @@ void rested(Party& party) {
 	}
 }
 
+double bedMinutes(double minutes) {
+	constexpr double LATEST = 12.0 * 60.0; // dawn further off: a sleep by day, not a night
+	const double dawn = nextDawn(minutes) - minutes;
+	return dawn > REST_MINUTES && dawn <= LATEST ? dawn : REST_MINUTES;
+}
+
 RestCheck RestRun::start(RestButton button, Party& party, double minutes, bool enemiesNear) {
 	if (running() || button == RestButton::Leave)
 		return RestCheck::Ok;

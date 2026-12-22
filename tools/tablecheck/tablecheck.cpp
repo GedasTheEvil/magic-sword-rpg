@@ -33,6 +33,7 @@ int main() {
 			Party party = defaultParty(*partyTables);
 			giveStartingItems(*tables, *partyTables, TABLES_DIR, MEDIA_DIR, party, errors);
 			checkQuests(*partyTables, *tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
+			checkCoachQuests(*partyTables, *tables, TABLES_DIR, errors); // plan travel-locks
 			checkShops(*partyTables, *tables, TABLES_DIR, errors); // plan village-shops
 			checkTongues(*partyTables, *tables, TABLES_DIR, errors); // plan languages
 		}

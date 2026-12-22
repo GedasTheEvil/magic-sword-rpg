@@ -53,6 +53,8 @@ class LinkScreens : public Screen {
 	void setParty(Party* party, const PartyTables* tables, const int* selected = nullptr, Rng* rng = nullptr);
 	// Who trades in a shop (plan village-shops): 1 to 4 or a click on the party bar's portrait asks for that one.
 	void setSelect(std::function<void(int)> select) { select_ = std::move(select); }
+	// Passes a rented room's night on the clock (plan tavern-bed).
+	void setSleep(std::function<void()> sleep) { sleep_ = std::move(sleep); }
 	void openBuilding(const std::string& id);
 	// A walker's talk box (plan village-walkers).
 	void openTalk(const NpcRow& person);
@@ -114,6 +116,7 @@ class LinkScreens : public Screen {
 	int page_ = 0, pages_ = 1; // the talk's tile page and how many (plan talk-tiles-fit), as last laid out
 	int scroll_ = 0; // the text's lines scrolled by (plan house-text-overflow); another text starts at the top
 	Trip trip_;
+	std::function<void()> sleep_;
 	Rng* rng_ = nullptr; // a pool line's pick (GameState::talkRng)
 	Font titleFont_, heading_, body_, small_;
 	int fontGeneration_ = -1;

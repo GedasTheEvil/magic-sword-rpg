@@ -224,6 +224,24 @@ TEST_CASE("food at the tavern: a meal for each who eats at a rest, for the purse
 	CHECK(p.food == food + 4);
 }
 
+TEST_CASE("tavern-bed: a night for gold and no meal; refused when the purse is short; no beds at a smithy") {
+	const ShopRow& tavern = *shopOf(partyTables(), "rimgaile");
+	Party p = party(9);
+	p.food = 0;
+	p.members[1].conditions.set(static_cast<size_t>(Condition::Weak));
+	const Trade night = rentBed(tavern, p);
+	CHECK(night.done);
+	CHECK(night.message == "The party wakes rested, the room cost 5 gold");
+	CHECK(p.gold == 4);
+	CHECK(p.food == 0);
+	CHECK_FALSE(p.members[1].conditions.test(static_cast<size_t>(Condition::Weak)));
+	const Trade refused = rentBed(tavern, p);
+	CHECK_FALSE(refused.done);
+	CHECK(refused.message == "Not enough gold: the room costs 5");
+	CHECK(p.gold == 4);
+	CHECK_FALSE(rentBed(smith(), p).done);
+}
+
 // Plan magic-guilds: a guild's shop sells only to its members; the membership is the guild's award (bought from a
 // villager as a knowledge is), the selected character's own.
 TEST_CASE("magic guilds: the guild column, its cross check; a guild's shop sells to its members only") {

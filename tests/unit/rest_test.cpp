@@ -5,6 +5,7 @@
 #include "../../src/core/dialog_layout.h"
 #include "../../src/rules/rest.h"
 #include <algorithm>
+#include <cmath>
 
 namespace {
 
@@ -145,4 +146,18 @@ TEST_CASE("calendar: with an enemy near neither a rest nor a wait starts; the cl
 	CHECK_FALSE(run.pass(100.0, clock, p));
 	CHECK(clock == 20 * 60);
 	CHECK(p.food == START_FOOD);
+}
+
+TEST_CASE("tavern-bed: a night is 8 hours, or on until dawn when the party goes to bed in the evening") {
+	const auto at = [](int hour) { return bedMinutes(hour * 60.0); };
+	const auto wakes = [&](int hour) { return std::fmod(hour * 60.0 + at(hour), 24 * 60.0); };
+	CHECK(at(12) == doctest::Approx(8 * 60)); // a nap at noon
+	CHECK(at(2) == doctest::Approx(8 * 60)); // dawn too near
+	CHECK(wakes(19) == doctest::Approx(wakes(20))); // both at dawn
+	CHECK(at(20) > 8 * 60);
+	for (int h = 0; h < 24; h++) {
+		CAPTURE(h);
+		CHECK(at(h) >= 8 * 60);
+		CHECK(at(h) <= 12 * 60);
+	}
 }

@@ -181,9 +181,11 @@ std::optional<Trip> tripThrough(const IndoorDoor& door, const std::string& here)
 	return trip;
 }
 
-std::optional<Trip> tripOver(const Region& region, Side side, float x, float z, float yawDeg) {
+bool wayOpen(const std::string& needs, const QuestDone& done) { return needs.empty() || (done && done(needs)); }
+
+std::optional<Trip> tripOver(const Region& region, Side side, float x, float z, float yawDeg, const QuestDone& done) {
 	const RegionEdge& edge = region.text.edges[static_cast<size_t>(side)];
-	if (edge.region.empty())
+	if (edge.region.empty() || !wayOpen(edge.needs, done))
 		return std::nullopt;
 	Trip trip;
 	trip.map = edge.region;
@@ -203,13 +205,14 @@ Trip coachTrip(const CoachRoute& route) {
 	return trip;
 }
 
-std::optional<Side> edgeAt(const Region& region, float x, float z) {
+std::optional<Side> edgeAt(const Region& region, float x, float z, const QuestDone& done) {
 	std::optional<Side> at;
 	float nearest = EDGE_REACH;
 	for (size_t s = 0; s < region.text.edges.size(); s++) {
 		const auto side = static_cast<Side>(s);
 		const float d = distanceTo(region, side, x, z);
-		if (!region.text.edges[s].region.empty() && d <= nearest) {
+		const RegionEdge& edge = region.text.edges[s];
+		if (!edge.region.empty() && d <= nearest && wayOpen(edge.needs, done)) {
 			at = side;
 			nearest = d;
 		}
@@ -217,8 +220,8 @@ std::optional<Side> edgeAt(const Region& region, float x, float z) {
 	return at;
 }
 
-std::optional<Side> EdgeWatch::update(const Region& region, float x, float z) {
-	const std::optional<Side> at = edgeAt(region, x, z);
+std::optional<Side> EdgeWatch::update(const Region& region, float x, float z, const QuestDone& done) {
+	const std::optional<Side> at = edgeAt(region, x, z, done);
 	if (asked_) {
 		if (at && *at != *asked_) {
 			asked_ = at;

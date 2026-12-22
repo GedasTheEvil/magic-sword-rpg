@@ -41,6 +41,9 @@ TEST_CASE("Scenario script: quest ID, a setup line (plan village-quests)") {
 	CHECK(s.commands[0].cmd == Cmd::Quest);
 	CHECK(s.commands[0].word == "bat_cave");
 	CHECK(s.setupEnd == 1);
+	CHECK(s.commands[0].member == 0);
+	CHECK(good("quest bat_cave done\nwait 1\n").commands[0].member == 1); // plan travel-locks
+	CHECK(bad("quest bat_cave met\nwait 1\n").find("ID [done]") != std::string::npos);
 }
 
 TEST_CASE("Scenario script: forget ID, a setup line (plan foraging-knowledge)") {

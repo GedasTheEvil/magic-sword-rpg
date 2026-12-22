@@ -38,7 +38,7 @@ void readSurface(const MapLine& line, RegionText& text, MapErrors& errors) {
 }
 
 void readEdge(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "edge SIDE REGION DAYS");
+	LineReader r(line, errors, "edge SIDE REGION DAYS [needs QUEST]");
 	const int days = r.integer(3, "days");
 	if (!r.ok())
 		return;
@@ -53,7 +53,7 @@ void readEdge(const MapLine& line, RegionText& text, MapErrors& errors) {
 	else if (days < 1)
 		errors.add(line.number, "travel days must be 1 or more");
 	else
-		edge = {r.word(2), days, line.number};
+		edge = {r.word(2), days, line.number, r.optionWord("needs", "")}; // plan travel-locks
 }
 
 // plan foraging

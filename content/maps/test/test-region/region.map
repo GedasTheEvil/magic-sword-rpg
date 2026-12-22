@@ -18,6 +18,8 @@ start 60 254 yaw 280
 # Links (plan map-links): the north edge to test-north; the mine door (between two standing stones at the hill's
 # foot) into test-dungeon, whose exit comes back out here; the smithy's door opens its building screen.
 edge north test-north 1
+# Locked until the elder's quest is done (plan travel-locks): until then the east edge is as if closed.
+edge east test-north 1 needs granary_rats
 
 monster rat 150 245 count 3 radius 5
 monster rat_giant 158 252 count 2 radius 3

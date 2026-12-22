@@ -67,6 +67,7 @@ struct TalkOption {
 		Train,
 		Trade,
 		Food,
+		Bed,
 		Coach,
 		Leave
 	};
@@ -84,7 +85,8 @@ struct TalkOption {
 // they give, the Learn tiles (knowledge, then the skills taught that the class of `selected` can learn, at its price:
 // plan skill-teachers; then their ranks: plan rank-trainers), a training hall master's Train tile (plan training-hall;
 // all only Open; each says whether `selected` can take it, plan talk-tile-icons), Trade (a shop that sells, buys or
-// identifies), Buy food (a shop with a meal price), Leave last. Barred, or no talk file: Leave alone.
+// identifies), Buy food (a shop with a meal price), Rent a room (one with a bed: plan tavern-bed), Leave last. Barred,
+// or no talk file: Leave alone.
 [[nodiscard]] std::vector<TalkOption> talkOptions(
 	const Talker& talker,
 	const Party& party,
@@ -104,12 +106,13 @@ struct TalkAct {
 	Then then = Then::Stay;
 	std::string said;
 	std::string message;
+	bool slept = false; // a night in a rented room: the caller passes bedMinutes (rest.h) on the clock
 };
 // Takes it: a topic says its text, a quest goes a step on (talkQuest, quests.h; `cells` the reward item's cells,
 // `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h; a skill: learnSkill,
 // skill_teachers.h; a rank: learnRank, rank_trainers.h), a Train tile has `selected` train a level (trainLevel,
-// training.h), Buy food buys a meal each, Cure cures it, Heal heals the party, Donate gives the gold (temple.h). A tile
-// not `enabled` does nothing.
+// training.h), Buy food buys a meal each, Rent a room rests the party, Cure cures it, Heal heals the party, Donate
+// gives the gold (temple.h). A tile not `enabled` does nothing.
 TalkAct
 act(const TalkOption& option,
 	const Talker& talker,
