@@ -1,0 +1,11 @@
+# Zlata, a young woman of Kernavė's Slavic district (plan kernave-districts). She speaks only Slavic.
+greeting
+Oh, you understand me! Most people from the square just smile and nod.
+
+topic embroidery Embroidery
+Red on white, at the collar, the cuffs and the hem, wherever something bad could creep in. My grandmother's pattern.
+The Baltic weavers do it with bands, and we look at each other's work and say nothing, which is high praise.
+
+topic home Home
+We came from the east, from near Belozersk, when the duke's letter was read out by the well. My father packed the
+same evening. The horse's head on our roof he carried here on his knees.

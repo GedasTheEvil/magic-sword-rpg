@@ -1,0 +1,20 @@
+# Radko, the Slavic fur trader (plan kernave-districts). He sells the sable fur (plan errand-gifts: a gift for the
+# prince). A trader knows only the Olden tongue's basics (game-lore.md, Tongues), as Wendel.
+greeting
+Come in, come in, shut the door, the cold eats the furs! No, that is a lie, the cold is good for furs. It is me it
+eats.
+
+topic sable The sables
+From the forests far to the east, where winter lasts half the year. Two I keep, and I do not show them to everyone.
+In Belozersk a man who brings the prince a sable is a man he remembers.
+
+topic road The road east
+Weeks by sledge, when the rivers are hard. I carry salt out and pelts home. In summer there is only mud, and
+mosquitoes as big as sparrows, so in summer I sit here and talk.
+
+topic haggling Haggling
+Wendel across the road writes his price on the shelf in chalk. In chalk! What is there to talk about then? I pity
+him.
+
+# design.md Party, Skills: a trader teaches identify item, never merchant.
+learn identify_item

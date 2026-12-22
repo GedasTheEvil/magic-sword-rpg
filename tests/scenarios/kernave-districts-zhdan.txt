@@ -1,0 +1,13 @@
+# Plan kernave-districts: a shot of the townsfolk (zhdan).
+map kernave
+at 355 350.2
+face 233
+size 1600x900
+time 10:00
+wait 3
+look -8
+shot body
+use
+wait 2
+expect screen == talk
+shot zhdan

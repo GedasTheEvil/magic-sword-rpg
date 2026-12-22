@@ -1,0 +1,13 @@
+# Plan kernave-districts: a shot of the townsfolk (folk).
+map kernave
+at 326 291.2
+face 180
+size 1600x900
+time 10:00
+wait 3
+look -8
+shot body
+use
+wait 2
+expect screen == talk
+shot folk

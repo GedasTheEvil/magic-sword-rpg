@@ -1,0 +1,16 @@
+# Plan kernave-districts: Hartwig's drill hall trains past Laumkiemis's tenth level (his cap: 20).
+map kernave
+at 375 305
+face 0
+gold 5000
+xp 1 200000
+time 11:00
+wait 5
+use
+wait 2
+expect screen == building
+expect npc == hartwig
+shot hartwig
+click 72.8 68.4
+wait 2
+shot more

@@ -7,3 +7,4 @@
 id	name	picture	model	texture	value	type	description
 whetstone	Whetstone				3	Tool	A grey stone, hollowed by many blades. Spit on it, draw the edge along it, and take your time.
 empty_bottle	Empty bottle		empty_bottle		2	Bottle	Green forest glass, a little crooked, with a cork. Drop a herb, a berry or a mushroom on it and it brews into a basic colour.
+sable_fur	Sable fur				80	Fur	A winter sable from the far east, nearly black, and soft enough that a hand forgets it is touching anything. A gift for a prince.

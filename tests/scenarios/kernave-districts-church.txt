@@ -1,0 +1,10 @@
+# Plan kernave-districts: the church on the square opens its screen (its services: plan church-temple).
+map kernave
+at 326.5 299
+face 270
+time 11:00
+wait 5
+use
+wait 2
+expect screen == building
+shot church

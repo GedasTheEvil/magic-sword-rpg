@@ -1,6 +1,6 @@
 # Church and temple: healing and donations
 
-Status: draft 2026-12-20, size M, prio medium, needs [kernave-districts](kernave-districts.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, prio medium, needs [kernave-districts](kernave-districts.feature.md) first.
 
 ## Idea
 

@@ -1,0 +1,9 @@
+# Plan kernave-districts: Kernavė from the oak across the square to the church, the Germanic lane, the Slavic lane to
+# the post mill (shots).
+map kernave
+at 300 306
+face 280
+size 1600x900
+time 10:00
+wait 3
+shot church

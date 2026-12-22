@@ -1,0 +1,23 @@
+# Hartwig, the master at arms: Kernavė's training hall (plan kernave-districts), up to level 20.
+greeting
+Boots off the sand unless you mean to use it. You want to learn? Good. Show me what you have already done, pay, and
+we begin.
+
+trains 20
+
+topic training Training
+A village master teaches you to stand and to hit. I teach you what to do when that does not work. Come to me with
+real fights behind you: I cannot train a man who has only talked. Past the twentieth level you need a better master
+than I am.
+
+topic wars His wars
+Eleven lords, and I was paid by seven. I fought beside the Order for two summers, and I left with my wages and few
+friends. The duke asked what I knew. I said, how men die. He said, then teach mine not to.
+
+topic pupils His pupils
+Balts, Slavs, my own people. For the first week they pick partners from their own street. By the second they pick
+whoever hits the least.
+
+# design.md Party, Skills: a drill yard teaches armsmaster and bodybuilding.
+learn armsmaster
+learn bodybuilding

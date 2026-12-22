@@ -4,9 +4,10 @@
 # (its castle: plan duke-castle); the Juodupis from the south edge (from Pagirys) round the town's east into the
 # Šventupė. The town on the valley's flat at the forts' foot: the market square in the middle, a palisade arc round
 # its south half with three gates (west road, the river road from the south, the east road over the Juodupis' ford).
-# The Baltic district north and west of the square, under the hill forts; room left for the Germanic and the Slavic
-# district (east and south: plan kernave-districts), for a temple of the old gods by the oak (plan church-temple) and
-# the stable by the south gate (plan coach).
+# The Baltic district north and west of the square, under the hill forts; the Germanic one north of the east road, the
+# church facing the oak across the square; the Slavic one south-east, its lane to the post mill (plan
+# kernave-districts). Room left for a temple of the old gods by the oak (plan church-temple), the stable by the south
+# gate (plan coach) and the seven guild houses (plan kernave-guilds): see "Room for the guild houses" below.
 # Its first draft by tools/map/region_gen.py (plan map-tools):
 #   python3 tools/map/region_gen.py kernave --seed 7 --hills 12 --flat 310,310,62 --river '0,175;100,160;200,165;300,150;400,140;511,125' --river '300,511;306,470;330,432;378,402;416,356;428,290;424,210;414,145' --road '276,511;278,470;284,430;292,392;300,340;310,310' --road '240,310;160,305;80,312;0,320' --road '380,308;430,298;470,290;511,285'
 # From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
@@ -17,7 +18,8 @@
 # only by the water, the forest north of the Šventupė, east of the Juodupis and in the south-west, the lanes, the
 # square (dirt, radius 15). The mill's rise: terrain.py raise 205 345 18 1.5, flatten 205 345 6. The Šventupė's bed
 # raised to 0.75 m under the water within 6 m of the west edge, so that an arrival from Medvėgalis there can wade out
-# (plan pagan-town).
+# (plan pagan-town). Plan kernave-districts: flattened under the church (341 299 7.5) and the post mill (367 344 5),
+# the lanes painted road, 349,308 to 349,258 and 320,319 to 359,354, the church's forecourt dirt.
 region kernave
 title Kernavė
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)
@@ -916,3 +918,124 @@ door 219.1 221.1 screen duke_hall yaw 225
 
 # The guard of the south gate (plan kernave-duke): Budvydas, just inside it, by the river road.
 walker budvydas 298 379 radius 2
+
+# ---- placed (plan kernave-districts)
+# The church on the square's east side, its tower door facing the sacred oak across it (freedom of faith, seen).
+decor wooden_church 336.5 299 yaw 270
+
+# The Germanic district: along the east road's north side and a lane north from it.
+
+# decor.py place --set germanic_yard --at 360,299 --turn 0 --block german_yard_1
+decor timber_frame_house 360 299
+decor barrel_stack 355.4 300.5 yaw 90
+decor cart 365 298 yaw 10
+decor flower_bed_long 362.2 303.9
+# end decor.py
+
+# decor.py place --set germanic_yard --at 375,299 --turn 0 --block german_yard_2
+decor timber_frame_house 375 299
+decor barrel_stack 370.4 300.5 yaw 90
+decor cart 380 298 yaw 10
+decor flower_bed_long 377.2 303.9
+# end decor.py
+
+# decor.py place --set germanic_yard --at 358,281 --turn 270 --block german_yard_3
+decor timber_frame_house 358 281 yaw 270
+decor barrel_stack 356.5 276.4
+decor cart 359 286 yaw 280
+decor flower_bed_long 353.1 283.2 yaw 270
+# end decor.py
+
+# decor.py place --set germanic_yard --at 358,265 --turn 270 --block german_yard_4
+decor timber_frame_house 358 265 yaw 270
+decor barrel_stack 356.5 260.4
+decor cart 359 270 yaw 280
+decor flower_bed_long 353.1 267.2 yaw 270
+# end decor.py
+
+# decor.py place --set germanic_yard --at 339.5,281 --turn 90 --block german_yard_5
+decor timber_frame_house 339.5 281 yaw 90
+decor barrel_stack 341 285.6 yaw 180
+decor cart 338.5 276 yaw 100
+decor flower_bed_long 344.4 278.8 yaw 90
+# end decor.py
+
+# decor.py place --set germanic_yard --at 339.5,265 --turn 90 --block german_yard_6
+decor timber_frame_house 339.5 265 yaw 90
+decor barrel_stack 341 269.6 yaw 180
+decor cart 338.5 260 yaw 100
+decor flower_bed_long 344.4 262.8 yaw 90
+# end decor.py
+
+# The Slavic district: both sides of a lane from the square south-east to the post mill, and one yard by the river road.
+
+# decor.py place --set slavic_yard --at 336.3,322.4 --turn 318 --block slav_yard_1
+decor izba 336.3 322.4 yaw 318
+decor haystack 339.8 314.78 yaw 318
+decor cart_hay 341.43 325.67 yaw 308
+decor barrel 331.65 321.58 yaw 318
+# end decor.py
+
+# decor.py place --set slavic_yard --at 349,333.8 --turn 318 --block slav_yard_2
+decor izba 349 333.8 yaw 318
+decor haystack 352.5 326.18 yaw 318
+decor cart_hay 354.13 337.07 yaw 308
+decor barrel 344.35 332.98 yaw 318
+# end decor.py
+
+# decor.py place --set slavic_yard --at 324.9,335 --turn 138 --block slav_yard_3
+decor izba 324.9 335 yaw 138
+decor haystack 321.4 342.62 yaw 138
+decor cart_hay 319.77 331.73 yaw 128
+decor barrel 329.55 335.82 yaw 138
+# end decor.py
+
+# decor.py place --set slavic_yard --at 337.6,346.4 --turn 138 --block slav_yard_4
+decor izba 337.6 346.4 yaw 138
+decor haystack 334.1 354.02 yaw 138
+decor cart_hay 332.47 343.13 yaw 128
+decor barrel 342.25 347.22 yaw 138
+# end decor.py
+
+# decor.py place --set slavic_yard --at 350.2,357.8 --turn 138 --block slav_yard_5
+decor izba 350.2 357.8 yaw 138
+decor haystack 346.7 365.42 yaw 138
+decor cart_hay 345.07 354.53 yaw 128
+decor barrel 354.85 358.62 yaw 138
+# end decor.py
+
+
+# The Slavic post mill at the end of the lane, on open ground by the palisade.
+decor windmill_post 367 344 yaw 318
+
+# The districts' doors (plan kernave-districts): the church (its services: plan church-temple); on the east road the
+# Germanic merchant Wendel and Hartwig's drill hall (trains to level 20); on the Slavic lane the fur trader Radko and
+# the interpreter Milena, who teaches Germanic and Slavic. The other houses have no use yet, so no door.
+door 328.70 299.00 screen town_church yaw 90
+door 360.00 303.20 screen germanic_merchant yaw 180
+door 375.00 303.20 screen drill_hall yaw 180
+door 333.52 325.48 screen fur_trader yaw 138
+door 327.68 331.92 screen interpreter_house yaw 318
+
+# The districts' townsfolk, who speak only their own tongue (npcs.tsv `speaks`): the cooper Jost along the Germanic
+# lane, the baker Mechtild before the church; the miller Zhdan between his mill and the square, Zlata on the lane.
+walker jost 349 296 path 349,264
+walker mechtild 326 293 radius 5
+walker zhdan 357 352 path 323,322
+walker zlata 341 338 radius 4
+
+# Life in the districts: hens in the yards, a dog on the Slavic lane.
+monster hen 353 273 count 3 radius 2 wander 4
+monster hen 343 330 count 3 radius 2 wander 4
+monster dog 330 330 wander 6
+
+# Room for the guild houses (plan kernave-guilds), about 12 m square each, free of decor: 327,283 and 327,266 (between
+# the Baltic and the Germanic district); 373,281 and 372,266 (behind the drill hall); 368,321 (south of the east
+# road); 322,361 and 270,303 (by the river road; west of the oak).
+
+# decor.py place --set slavic_yard --at 310.5,351 --turn 270 --block slav_yard_6
+decor izba 310.5 351 yaw 270
+decor haystack 318.5 348.5 yaw 270
+decor cart_hay 311.5 357 yaw 260
+decor barrel 308 347 yaw 270
+# end decor.py

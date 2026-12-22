@@ -1,0 +1,22 @@
+# Milena, the interpreter (plan kernave-districts): Kernavė's teacher of tongues, Germanic and Slavic. She speaks the
+# Olden tongue, so any party can learn from her.
+greeting
+Sit down, and tell me in whatever tongue you have. My mother spoke Slavic to me, my father Germanic, and they spoke
+Olden to each other. It was a loud house.
+
+topic tongues Tongues
+The merchants here know enough of the Olden tongue to take your money. For more than that, for news, for trust, you
+need their own. I teach Germanic and Slavic. For Baltic, ask Brother Anselm on the river road, south towards
+Laumkiemis.
+
+teaches germanic
+
+teaches slavic
+
+topic districts The districts
+The Balts live under the hills, the Germans along the east road, we here down the lane to the mill. Three kinds of
+house, three kinds of bread, one square. When a pig crosses from one to another, they send for me.
+
+topic lords The lords abroad
+The Order's commander in Ritterburg answers only to Germanic, and the prince in Belozersk only to Slavic. A
+stranger who greets them in their own words is half a guest already.

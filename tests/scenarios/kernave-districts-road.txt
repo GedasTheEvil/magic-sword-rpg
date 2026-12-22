@@ -1,0 +1,8 @@
+# Plan kernave-districts: a shot (road).
+map kernave
+at 338 311
+face 285
+size 1600x900
+time 10:00
+wait 3
+shot road

@@ -1,0 +1,12 @@
+# Mechtild, a baker of Kernavė's Germanic district (plan kernave-districts). She speaks only Germanic.
+greeting
+God's greeting to you. If you smell bread, that is me. If you smell smoke, that is my husband.
+
+topic church The church
+We raised it ourselves the first summer, plank by plank. It looks straight at the pagans' oak. The first year we
+glared across the square at each other. Now they hold our horses on Sunday, and we keep the children off their
+altar.
+
+topic miller The miller
+The Slavs have the best mill in town, down at the end of their lane. Zhdan cheats no one. I would tell him so, if he
+understood a word I say.

@@ -29,3 +29,11 @@ anselm	Anselm	a missionary	Brother Anselm, a monk of the Order who left its wall
 vytenis	Vytenis	the Duke of Kernavė	Vytenis, Duke of the Baltic lands and lord of Kernavė. His letters went out to every land; the peoples who answered them fill his city.		duke_hall							baltic olden
 daugirdas	Daugirdas	the duke's steward	Daugirdas, the duke's steward. He keeps the hall's door and the castle's stores, and he remembers every face that came up the ramp.		duke_hall							baltic olden
 budvydas	Budvydas	a gate guard	Budvydas, a guard of Kernavė's south gate. He watches the river road for the duke.				guard_1		1.84		0.8	baltic olden
+wendel	Wendel	a merchant	Wendel, a merchant from over the sea. He came to Kernavė with one wagon on the word of the duke's letter; now he owns four.		germanic_merchant							germanic
+hartwig	Hartwig	the master at arms	Hartwig, an old soldier who sold his sword to half the lords of the west. The duke pays him to teach, not to fight.		drill_hall							germanic olden
+jost	Jost	a cooper	Jost, a cooper of the Germanic district. Half the beer in Kernavė sits in his barrels.				german_man_1		1.79		1.0	germanic
+mechtild	Mechtild	a baker	Mechtild, a baker of the Germanic district. She is up before the church bell.				german_woman_1		1.66		1.0	germanic
+radko	Radko	the fur trader	Radko, a Slavic fur trader. Every winter he goes east with salt and comes back with pelts.		fur_trader							slavic
+milena	Milena	the interpreter	Milena, daughter of a Slavic mother and a Germanic father. When the districts quarrel, both sides send for her.		interpreter_house							slavic germanic olden
+zhdan	Zhdan	the miller	Zhdan, the miller of the Slavic post mill. There is flour in his beard on feast days too.				slav_man_1		1.78		1.0	slavic
+zlata	Zlata	a young woman	Zlata, a young woman of the Slavic district. She embroiders the red bands on half the shirts in the lane.				slav_woman_1		1.67		1.0	slavic

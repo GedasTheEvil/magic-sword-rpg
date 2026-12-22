@@ -80,7 +80,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   edits (`map/region_gen.py`, `map/terrain.py`), its decor scattered by surface and area or placed as a set
   (`map/decor.py`, the sets in `map/sets/`; their tests `map/*_test.py`), the terrain textures
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
-  (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the rune signs (`textures/runes.py`),
+  (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the sable fur (`textures/fur.py`), the rune signs (`textures/runes.py`),
   the title still (`textures/title.sh`), the world map (`textures/world_map.py`), the sounds (`audio/footsteps.py`, `audio/weather.py`, `audio/actions.py`, `audio/bog_dead.py`), the portraits and the
   paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the UI's icons (`ui_icons.py`), the scenario runs (`run_scenarios.sh`),
   the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`, its tests `load_gate_test.sh`), headless Blender (`render.sh`: one at a time, niced), `friction_report.py` (what the
@@ -305,7 +305,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 | `textures/inventory`, `textures/items`, `models/items`, `sounds/items`, `content/texts` | the item's kind | `weapons` (melee, ranged, ammunition, their sounds), `armour`, `jewellery` (rings, amulets), `alchemy` (reagents, potions), `magic` (spell books, runes), `quest` (keys, notes), `containers` (chests, jars, their lids), `food`, `misc` |
 | `textures/monsters`, `models/monsters`, `sounds/monsters` | the monster's kind | `animals`, `vermin` (insects, spiders, worms, ooze), `undead`, `constructs` (statues, figures), `mimics`, `plants` |
 | `textures/decor`, `models/decor` | what it is | `buildings`, `village` (fences, pier, well, altar, lights), `trees` (trees, bushes, stumps), `plants` (forage plants, ferns, reeds), `rocks` |
-| `textures/villagers`, `models/villagers` | the people's culture | `baltic` |
+| `textures/villagers`, `models/villagers` | the people's culture | `baltic`, `germanic`, `slavic` |
 | `textures/characters`, `models/characters`, `sounds/characters` | the party they came with | `expedition` (dungeon-crawl's) |
 | `textures/npcs`, `content/talk` | the person's village | `laumkiemis`, `kernave` |
 | `textures/spells` | the spell's school | `fire`, `air`, `water`, `earth`, `spirit`, `mind`, `body`; `book` (the page, the school pictures) |

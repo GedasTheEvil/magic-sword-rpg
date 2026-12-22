@@ -153,6 +153,57 @@ ROSTER = {
         face=dict(skin="#cf9a74", eye="#4a3a2a", hair="#5a3e26", hair_style="short", beard="stubble", brow=1.3,
                   cloth=BROWN_WOOL, trim="#3a2c1e", bg="#6a6050", female=False, headgear="hood", hood="#3e3428"),
         height=1.84, walker=True, model="guard_1"),
+    # ---- Kernavė's Germanic district (plan kernave-districts): undyed and dark wool, no Order's mark (townsfolk)
+    "wendel": dict(  # the Germanic merchant, about 45: blond hair, a trimmed beard, well fed; a dark blue coat
+        macros=dict(people="germanic", gender=1.0, age=0.66, muscle=0.45, weight=0.62,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#e2b494", eye="#5e86a8", hair="#a8844c", hair_style="short", hair_asset="short04", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.1,
+                  cloth="#34405a", trim="#c0a050", bg="#6a5a48", female=False),
+        height=1.76, walker=False),
+    "hartwig": dict(  # the master at arms, about 55: short grey hair, stubble, a strong jaw; a dark leather-brown coat
+        macros=dict(people="germanic", gender=1.0, age=0.73, muscle=0.82, weight=0.52,
+                    targets={"head/head-square": 0.5, "chin/chin-width-incr": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#d4a07e", eye="#6a7a88", hair="#8e8a84", hair_style="short", hair_asset="short01", beard="stubble", brow=1.35,
+                  cloth="#4a3a2e", trim="#8a8478", bg="#4e545c", female=False),
+        height=1.85, walker=False),
+    "jost": dict(  # a cooper in the street, about 35: red-brown hair and beard; a green wool tunic
+        macros=dict(people="germanic", gender=1.0, age=0.58, muscle=0.7, weight=0.52,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#dea888", eye="#5a7e9e", hair="#7a4428", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.15,
+                  cloth="#46583e", trim="#2c2c26", bg="#7e8a96", female=False),
+        height=1.79, walker=True, model="german_man_1"),
+    "mechtild": dict(  # a baker in the street, about 40: a white linen veil, a slate blue dress
+        macros=dict(people="germanic", gender=0.0, age=0.62, muscle=0.47, weight=0.55, cupsize=0.55, firmness=0.45,
+                    targets={"head/head-rectangular": 0.3}),
+        face=dict(skin="#e6ba9a", eye="#6e8a78", hair="#b8925a", hair_style="hidden", beard=None, brow=0.8,
+                  cloth="#50607a", trim="#e2dccc", bg="#8a7458", female=True, headgear="veil", veil="#e2dccc"),
+        height=1.66, walker=True, model="german_woman_1"),
+    # ---- Kernavė's Slavic district (plan kernave-districts): linen with red embroidery (design.md Looks)
+    "radko": dict(  # the fur trader, about 50: dark brown hair going grey, a long beard, broad; a brown coat, red trim
+        macros=dict(people="slavic", gender=1.0, age=0.7, muscle=0.7, weight=0.64,
+                    targets={"head/head-square": 0.4, "head/head-scale-horiz-incr": 0.2}),
+        face=dict(skin="#d2a07e", eye="#5a4430", hair="#5a4634", hair_style="short", hair_asset="short02", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.4,
+                  cloth="#6a4a30", trim="#b0281e", bg="#5e6a58", female=False, collar=True, belt="#8a2a1e"),
+        height=1.8, walker=False),
+    "milena": dict(  # the interpreter, about 60: grey hair under a white scarf with red, a linen dress
+        macros=dict(people="slavic", gender=0.0, age=0.77, muscle=0.4, weight=0.5, cupsize=0.5, firmness=0.3,
+                    targets={"head/head-round": 0.3}),
+        face=dict(skin="#deb090", eye="#6a7078", hair="#a8a29a", hair_style="hidden", beard=None, brow=0.8,
+                  cloth="#e6dfcc", trim="#b0281e", bg="#6a5a68", female=True, headgear="scarf", scarf="#dcd4c0",
+                  collar=True, belt="#8a2a1e"),
+        height=1.62, walker=False),
+    "zhdan": dict(  # the miller in the street, about 40: light brown hair, a full beard; a linen shirt, red embroidery
+        macros=dict(people="slavic", gender=1.0, age=0.62, muscle=0.72, weight=0.58,
+                    targets={"head/head-round": 0.4, "head/head-scale-horiz-incr": 0.15}),
+        face=dict(skin="#dcaa88", eye="#7a8590", hair="#8a6a44", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.2,
+                  cloth="#e6dfcc", trim="#b0281e", bg="#7a6a4c", female=False, collar=True, belt="#b0281e"),
+        height=1.78, walker=True, model="slav_man_1"),
+    "zlata": dict(  # a young woman in the street, about 25: light brown braids, a linen dress, red embroidery
+        macros=dict(people="slavic", gender=0.0, age=0.5, muscle=0.45, weight=0.48, cupsize=0.55, firmness=0.55,
+                    targets={"head/head-round": 0.4, "head/head-fat-incr": 0.2}),
+        face=dict(skin="#eabe9c", eye="#5a7aa0", hair="#9a7448", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.75,
+                  cloth="#e6dfcc", trim="#b0281e", bg="#8a9a7a", female=True, collar=True, belt="#b0281e"),
+        height=1.67, walker=True, model="slav_woman_1"),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

@@ -1,0 +1,11 @@
+# Zhdan, the miller of Kernavė's Slavic post mill (plan kernave-districts). He speaks only Slavic.
+greeting
+Health to you! You speak our tongue? Then you are no stranger here.
+
+topic mill The mill
+She stands on one post, and I turn the whole house to the wind by the tail pole, with my own back. The Balts turn only
+the cap of theirs. Clever, but it is no exercise.
+
+topic lane The lane
+Radko the fur trader lives at the square's end, Milena across from him. If you want to know anything, ask her. If you
+want to know everything, ask him.

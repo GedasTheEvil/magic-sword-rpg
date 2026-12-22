@@ -1,6 +1,6 @@
 # The errand's gifts: the chief's favour, amber, the sable fur
 
-Status: draft 2026-12-20, size M, needs [dukes-errand](dukes-errand.feature.draft.opus.md), [kernave-districts](kernave-districts.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [dukes-errand](dukes-errand.feature.draft.opus.md), [kernave-districts](kernave-districts.feature.md) first.
 
 ## Idea
 

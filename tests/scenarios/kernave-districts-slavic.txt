@@ -1,0 +1,8 @@
+# Plan kernave-districts: a shot (slavic).
+map kernave
+at 319 317
+face 228
+size 1600x900
+time 10:00
+wait 3
+shot slavic

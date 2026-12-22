@@ -1,0 +1,8 @@
+# Plan kernave-districts: a shot (mill).
+map kernave
+at 352 347
+face 288
+size 1600x900
+time 10:00
+wait 3
+shot mill

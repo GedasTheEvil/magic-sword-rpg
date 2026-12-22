@@ -1,0 +1,11 @@
+# Jost, a cooper of Kernavė's Germanic district (plan kernave-districts). He speaks only Germanic.
+greeting
+Ah, someone who speaks like a human being! Two years here, and in the market I still point at things.
+
+topic barrels Barrels
+Oak staves, iron hoops, and patience. The Balts brew, the Slavs brew, we brew, and every one of them needs my
+barrels. A good trade in a town with three kinds of thirst.
+
+topic district The district
+We built it as at home: beams, white walls, a roof that sheds snow. The church is ours too, down on the square.
+Hartwig's drill hall stands by the east gate, Wendel's trading house beside it.

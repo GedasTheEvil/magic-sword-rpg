@@ -15,7 +15,7 @@ GROUPS = {
     "items": ["weapons", "armour", "jewellery", "alchemy", "magic", "quest", "containers", "food", "misc"],
     "monsters": ["animals", "vermin", "undead", "constructs", "mimics", "plants"],
     "decor": ["buildings", "village", "trees", "plants", "rocks"],
-    "cultures": ["baltic"],
+    "cultures": ["baltic", "germanic", "slavic"],
     "parties": ["expedition"],
     "villages": ["laumkiemis", "kernave"],
     "spells": ["fire", "air", "water", "earth", "spirit", "mind", "body", "book"],

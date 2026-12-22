@@ -1,0 +1,8 @@
+# Plan kernave-districts: Kernavė's square beside the sacred oak, looking east across it at the church; the Germanic
+# district behind the church and along the east road, the Slavic one down the lane to the right.
+map kernave
+at 300 306
+face 280
+time 10:00
+gold 1500
+xp 1 60000

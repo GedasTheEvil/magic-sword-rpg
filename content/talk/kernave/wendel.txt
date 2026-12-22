@@ -1,0 +1,20 @@
+# Wendel, the Germanic merchant (plan kernave-districts). A trader knows only the Olden tongue's basics (game-lore.md,
+# Tongues): without Germanic the party can trade, 30 % dearer, not talk.
+greeting
+Good day, good day. Look with your eyes first, then with your purse. Everything here came over the sea, and
+everything has one price.
+
+topic wares His wares
+Steel from the west, plate a smith here could not forge in a year. The rings are honest, the prayer books are
+blessed, and the whetstones cost what a whetstone should.
+
+topic duke The duke's letter
+No toll for a year and a day, it said. I read it three times, looking for the trick. There was none. So I sold my
+house and loaded a wagon.
+
+topic neighbours The neighbours
+The Balts pay in amber and complain about the price. The Slavs pay in fur and enjoy the haggling. I have learned to
+like both. Do not tell my wife's brother in Ritterburg.
+
+# design.md Party, Skills: a trader teaches identify item, never merchant.
+learn identify_item

@@ -79,8 +79,10 @@ and stay for variety; the default party does not use them.
 Villages build as their people do (the user, 2026-12-18, play-test of plan village-props). Mills: a Baltic village's
 is a smock mill as in Lithuania (a tapered octagonal tower clad in shingles on a fieldstone base, a cap that turns the
 four lattice sails to the wind; decor `windmill`); the post mill (a plank body turning on one post over a trestle;
-decor `windmill_post`) belongs to Slavic or Germanic villages, placed when the first of those is made. Kernavė, the duke's city, has a district per people (Baltic, Germanic, Slavic; the user,
-2026-12-20, plan [kernave-districts](plan/kernave-districts.feature.draft.opus.md)), each built in its people's way.
+decor `windmill_post`) belongs to Slavic or Germanic villages; the first stands in Kernavė's Slavic district. Kernavė, the duke's city, has a district per people (Baltic, Germanic, Slavic; the user,
+2026-12-20, plan [kernave-districts](plan/kernave-districts.feature.md)), each built in its people's way:
+the Baltic one north and west of the market square with the sacred oak, the Germanic one north of the east road, its
+church facing the oak across the square, the Slavic one south-east, on both sides of a lane to its post mill.
 Houses (plan peoples-houses; the looks are the agent's default): a Baltic one lies low and long, its eaves to the lane, grey logs under thatch or
 shingles, crossed horse heads at both gable ends. The others turn their gable to the lane: a Germanic one
 (`timber_frame_house`) is a tall two-storey timber frame, dark beams with lime-white infill, the upper storey jutting
@@ -279,7 +281,8 @@ alchemy; a trader identify item, never merchant; a church, a temple or a monaste
 meditation, learning and identify item; a žynys learning and perception; a hunter perception and identify monster; a
 tavern disarm traps. Laumkiemis: Ugnė fire and meditation, Audrius air and meditation, Tautvydas the smith mace and
 dagger only (the user, 2026-12-21), Eitvilas the hunter perception and identify monster, Žieda alchemy, Rimgailė the
-tavern keeper disarm traps. A skill the character's class cannot learn is not
+tavern keeper disarm traps. Kernavė's districts (plan kernave-districts; the agent's choice, by the trades above):
+Hartwig armsmaster and bodybuilding, the merchant Wendel and the fur trader Radko identify item. A skill the character's class cannot learn is not
 listed at all. The skills:
 
 * Weapons: dagger, sword, axe, spear, mace, staff, bow, sling. To come: crossbow, a skill apart from bow (the user,
@@ -329,7 +332,8 @@ Trade and Buy food tiles stay; trade without a shared tongue works at 30 % worse
 of the merchant skill's haggle, a grandmaster's too), the shop's heading says why. The first teacher of tongues:
 Brother Anselm, a Germanic missionary in a lone house on the river road north of Laumkiemis (Olden, Baltic and
 Germanic; teaches Baltic and Germanic, and letters and Latin: plan letters-runes): a party without a Balt learns Baltic
-there, nothing forces it. Rune lore: Audrius, the wind reader of Laumkiemis's Guild of Air (a seer; guild or not). Letters gate books and spell books (sold only in Christian towns and in Kernavė, which serves both faiths: the user, 2026-12-20), rune lore the
+there, nothing forces it. Kernavė's teacher of tongues (plan kernave-districts; the agent's choice): Milena the
+interpreter, in the Slavic district (Slavic, Germanic and Olden; teaches Germanic and Slavic). Rune lore: Audrius, the wind reader of Laumkiemis's Guild of Air (a seer; guild or not). Letters gate books and spell books (sold only in Christian towns and in Kernavė, which serves both faiths: the user, 2026-12-20), rune lore the
 Baltic signs and rune stones (plan [letters-runes](plan/solved/letters-runes.feature.md)), cartography the map screen (M: the area the party is in, only what it has seen; plans
 [cartography](plan/solved/cartography.feature.md), [map-screen](plan/solved/map-screen.feature.md); without it M shows only the world map, the minimap and compass stay for
 everyone). The world map (the user, 2026-12-22; plan [world-map](plan/solved/world-map.feature.md)): a fixed picture of the
@@ -361,7 +365,8 @@ has a highest level it trains). A level brings skill points (5 + the new level /
 file has `trains MAX`; a level costs 50 gold times the level the character has (plan
 [training-hall](plan/solved/training-hall.feature.md)). The master's tile says the next level's price, or why the
 selected character cannot train: "1855 XP needed for level 4", "Can't train above level 10". Laumkiemis's: Gedgaudas, the old warrior in the elder's
-house, trains up to level 10 (the user, 2026-12-20). Health: the class base plus,
+house, trains up to level 10 (the user, 2026-12-20). Kernavė's: Hartwig, the master at arms in the Germanic
+district's drill hall, up to level 20 (the agent's default; the user, shown it, did not object). Health: the class base plus,
 per level, its gain and the endurance bonus (MM's). Mana: the same with the casting attribute (intellect, personality,
 both for the Herbalist, none for the Fighter).
 
@@ -964,6 +969,12 @@ only when it can be paid now; else it is greyed and does nothing: short of gold 
 red; for any other reason no coin, and the title is the reason ("Egle knows Cartography", "Egle is a member", "Egle is
 not a member", "Egle cannot learn now"). Topics, Trade, Leave, More and a shop page's tiles have no icon.
 
+Kernavė's districts (plan [kernave-districts](plan/kernave-districts.feature.md); names and trades are the
+agent's choice): the Germans Wendel (merchant), Hartwig (master at arms), the cooper Jost and the baker Mechtild; the
+Slavs Radko (fur trader), Milena (interpreter), the miller Zhdan and young Zlata. The townsfolk and the two traders speak
+only their district's tongue (a trader knows the Olden tongue's basics: trade at 30 % worse prices, no talk); Hartwig and
+Milena speak the Olden tongue too. The church's door opens its screen; its priest comes with plan church-temple.
+
 **Portraits** of the people: `media/textures/npcs/<id>.png`, the party portraits' look (MPFB busts from
 `tools/blender/models/villagers.py`, `tools/portraits.py --npcs`), villagers' clothes: the men in white linen shirts.
 
@@ -1024,7 +1035,11 @@ many to the share; grandmaster the full 30 (buys at 70 %, sells at 60 %: never a
 Tautvydas (weapons and armour; buys and identifies melee, ranged and armour for 20 gold), the herb woman Žieda (healing
 potions, antidotes and three herbs; buys and identifies potions and reagents for 10), the tavern keeper Rimgailė (food,
 2 gold a meal). Without a shared tongue with the keeper the prices are 30 % worse ([Party](#party), Knowledge; plan
-[languages](plan/solved/languages.feature.md)). Both mend broken items for 20 % of their value (a
+[languages](plan/solved/languages.feature.md)). Kernavė's (plan kernave-districts; the agent's choice): the Germanic
+merchant Wendel (swords, maces, helmets, shields, plate, jewellery, prayer books; buys and identifies those kinds for 25 gold)
+and the Slavic fur trader Radko (sable furs at 80 gold, a gift for plan
+[errand-gifts](plan/errand-gifts.feature.draft.opus.md); leather and wool, a composite bow; buys and identifies armour,
+ranged and misc for 20). The smith and the herb woman mend broken items for 20 % of their value (a
 Repair tile; plan [repair-skill](plan/solved/repair-skill.feature.md)): the smith weapons and armour, the herb
 woman rings and amulets. Not yet: a bed at the tavern, restocking.
 

@@ -1,0 +1,24 @@
+# Plan kernave-districts: into Radko's fur store by his door on the Slavic lane; without Slavic the party only trades,
+# 30 % dearer (the sable fur of 80 gold costs 104).
+map kernave
+at 331.6 327.6
+face 318
+gold 300
+forget slavic
+time 11:00
+wait 5
+walk forward 1.5
+use
+wait 2
+expect screen == building
+expect npc == radko
+expect topic == none
+shot radko
+click 46.9 68.4
+wait 2
+expect topic == buy
+shot shelf
+click 46.1 31
+wait 2
+expect gold == 196
+shot bought

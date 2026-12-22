@@ -1,0 +1,12 @@
+# Plan kernave-districts: Wendel's trading house on the east road; Bruno speaks Germanic, so he talks.
+map kernave
+at 360 305.5
+face 0
+gold 1000
+time 11:00
+wait 5
+use
+wait 2
+expect screen == building
+expect npc == wendel
+shot wendel

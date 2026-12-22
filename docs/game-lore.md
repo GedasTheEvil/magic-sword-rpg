@@ -127,7 +127,10 @@ game. The city stays neutral ground on both paths (proposal).
 
 **The duke's city** (the user, 2026-12-19): **Kernavė**, north of Pagirys along the river road (plan
 [kernave-city](plan/solved/kernave-city.feature.md)). The letter's text: plan
-[invitation-letter](plan/solved/invitation-letter.feature.md).
+[invitation-letter](plan/solved/invitation-letter.feature.md). The peoples who answered the letter live in
+districts round its square (plan [kernave-districts](plan/kernave-districts.feature.md); the people are the
+agent's proposal): the Germans raised the church opposite the sacred oak, and the two sides have grown used to each
+other; the interpreter Milena, of a Slavic mother and a Germanic father, settles the quarrels between the districts.
 
 **The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/dukes-errand.feature.draft.opus.md)): the
 quest that wins the fort's land (step 2) is no great deed but an errand across every faction. The duke sends the party
