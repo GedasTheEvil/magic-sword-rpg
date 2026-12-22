@@ -630,14 +630,8 @@ std::string identifyText(
 	case IdentifyCheck::NoSkill:
 		return std::format("{} has no {} skill", c.name, skill);
 	case IdentifyCheck::TooHard:
-		return std::format(
-			"The {} needs {} {}: {} has {}",
-			itemName(tables, item),
-			skill,
-			identifyDifficulty(tables, item),
-			c.name,
-			identifyPower(c.skill(Skill::IdentifyItem))
-		);
+		// What it takes is the player's to find out (plan identify-no-hint).
+		return std::format("{} cannot identify the {}", c.name, itemName(tables, item));
 	}
 	return {};
 }

@@ -304,8 +304,8 @@ enum class IdentifyCheck : std::uint8_t { Ok, Known, NoSkill, TooHard };
 [[nodiscard]] IdentifyCheck canIdentify(const Tables& tables, const Character& c, const Item& item);
 // Identifies it if canIdentify allows it.
 IdentifyCheck identify(const Tables& tables, Character& c, Item& item);
-// The message line's text: "Egle identifies the Gem ring of Might", "Darius has no Identify item skill", "The Unknown
-// potion needs Identify item 2: Egle has 1"; empty for Known.
+// The message line's text: "Egle identifies the Gem ring of Might", "Darius has no Identify item skill", "Egle cannot
+// identify the Unknown potion" (never what it takes: plan identify-no-hint); empty for Known.
 [[nodiscard]] std::string identifyText(
 	const Tables& tables,
 	const PartyTables& partyTables,

@@ -298,7 +298,8 @@ struct ItemInfoBox {
 	// A number each: "Damage: 3d3", "Special: Might +3", "Worn on: body", the skill it needs and the rank (plan
 	// item-skill-ranks), a coat (plan weapon-oils), the spell it teaches one who reads it.
 	std::vector<std::string> lines;
-	std::vector<std::string> hints; // how to mend or identify it, and the powers that takes
+	std::vector<std::string>
+		hints; // how to mend it (and the power that takes) or identify it (not: plan identify-no-hint)
 	std::string description; // its row's; none until identified: it would tell what it is
 	// A readable item's text (plan letters-runes), a paragraph each, only if `reader` can read it (canRead, reading.h);
 	// else why not ("Eglė cannot read this: it needs Rune lore").

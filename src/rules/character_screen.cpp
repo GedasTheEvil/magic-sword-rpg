@@ -834,13 +834,8 @@ ItemInfoBox itemInfoBox(
 	}
 	if (!held.identified) {
 		box.state = held.broken ? "Broken, not identified" : "Not identified";
-		box.hints.push_back(
-			std::format(
-				"Its magic does not work until identified. Right-click to identify ({} {})",
-				partyTables.skill(Skill::IdentifyItem).name,
-				identifyDifficulty(tables, held)
-			)
-		);
+		// Not the power it takes (plan identify-no-hint).
+		box.hints.emplace_back("Its magic does not work until identified. Right-click to identify");
 		box.value = "?";
 	} else {
 		box.value = std::to_string(itemValue(tables, held));

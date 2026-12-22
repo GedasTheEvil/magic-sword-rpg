@@ -782,9 +782,8 @@ TEST_CASE(
 	CHECK(unknown.type == "Ring");
 	CHECK(unknown.lines == std::vector<std::string>{"Worn on: finger"}); // no Special line
 	CHECK(
-		unknown.hints ==
-		std::vector<std::string>{"Its magic does not work until identified. Right-click to identify (Identify item 1)"}
-	);
+		unknown.hints == std::vector<std::string>{"Its magic does not work until identified. Right-click to identify"}
+	); // not the power it takes (plan identify-no-hint)
 	CHECK(unknown.description.empty()); // nor what it is, nor its value
 	CHECK(unknown.value == "?");
 	CHECK(unknown.state == "Not identified");
@@ -798,10 +797,8 @@ TEST_CASE(
 	CHECK(identifyAt(tables, pt, moved, DARIUS, l, pictures, rx, ry) == "Darius has no Identify item skill");
 	const PlacedItem potion = placed("potion_might");
 	const auto [px, py] = cellPoint(l, potion.x, potion.y);
-	CHECK(
-		identifyAt(tables, pt, party, EGLE, l, pictures, px, py) ==
-		"The Unknown potion needs Identify item 2: Eglė has 1"
-	);
+	// Too hard for her: that it failed, not what it takes (plan identify-no-hint).
+	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, px, py) == "Eglė cannot identify the Unknown potion");
 	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, rx, ry) == "Eglė identifies the Gem ring of Might");
 	CHECK(identifyAt(tables, pt, party, EGLE, l, pictures, rx, ry).empty()); // known now
 	const Item& known = placed("ring_gem").item;

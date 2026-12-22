@@ -813,7 +813,10 @@ plan: Pagirys 20, Medvėgalis 40). Walking costs food: each day eats what a rest
 a character not dead or stoned), the prompt says so ("Travel to Kernavė? It takes 5 days and 20 food."). Short of
 it (the agent's choice): never refused; the prompt warns, the food goes to 0 and everyone who eats arrives weak. A
 stable's coach rides from stable to stable, for gold (30 the party), with no food and no danger on the road (once there
-is any). Its building screen has a tile per route ("Coach to Kernavė: 1 day, 30 gold"), greyed with the fare in red for a
+is any). To come (the user, 2026-12-22; plan [coach-schedules](plan/coach-schedules.feature.draft.sonet.md)): a stable's destination follows
+the day of the week (plan [weekdays](plan/weekdays.feature.draft.sonet.md)), one a day, and the schedule is listed nowhere;
+Sunday is a day off for the coaches of Slavic and Germanic towns.
+Its building screen has a tile per route ("Coach to Kernavė: 1 day, 30 gold"), greyed with the fare in red for a
 short purse; the party gets out in front of the other stable's door. The routes are building data: buildings.tsv's
 `coach`, `REGION STABLE DAYS GOLD`, several apart by `;`; the checker wants each region there, its door to that stable
 and a coach back. The agent's choices: no stable keeper to talk to (no tongue is needed), the coach leaves at any hour.
@@ -928,8 +931,9 @@ ring") with a `?` mark on its picture; its plain numbers (damage, armour) work, 
 hidden. Identifying: the Identify item skill, MM's way. An item needs a power (its difficulty): the larger of its row's
 `identify` and its enchantment's lowest treasure level (1 to 6); a character's power is the skill's level times its
 rank's factor (normal 1, expert 2, master 3), grandmaster identifies anything. A right-click on an item on the
-character's screen: that character tries; a refusal says what it needs ("The Unknown potion needs Identify item 2:
-Egle has 1"). Once identified, it stays so. An unidentified potion can be drunk (MM's way): its effect applies,
+character's screen: that character tries; a refusal says only that it failed ("Eglė cannot identify the Unknown potion"),
+neither it nor the info box what power it takes: the player finds out (the user, 2026-12-22: the game keeps small secrets, it
+does not push them in the player's face; plan identify-no-hint). Once identified, it stays so. An unidentified potion can be drunk (MM's way): its effect applies,
 the message names it "Unknown potion" (plan inventory-ux). Later (their plans): picking an item up in the world tries the best
 identifier in the party; a scroll or spell may identify one. Shop price (the shops' plan,
 MM's "sold cheap"): a shop buys an unidentified item for its base row's sale price alone, no enchantment factor, and
