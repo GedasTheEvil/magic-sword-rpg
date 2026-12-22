@@ -80,7 +80,7 @@ Villages build as their people do (the user, 2026-12-18, play-test of plan villa
 is a smock mill as in Lithuania (a tapered octagonal tower clad in shingles on a fieldstone base, a cap that turns the
 four lattice sails to the wind; decor `windmill`); the post mill (a plank body turning on one post over a trestle;
 decor `windmill_post`) belongs to Slavic or Germanic villages; the first stands in Kernavė's Slavic district. Kernavė, the duke's city, has a district per people (Baltic, Germanic, Slavic; the user,
-2026-12-20, plan [kernave-districts](plan/kernave-districts.feature.md)), each built in its people's way:
+2026-12-20, plan [kernave-districts](plan/solved/kernave-districts.feature.md)), each built in its people's way:
 the Baltic one north and west of the market square with the sacred oak, the Germanic one north of the east road, its
 church facing the oak across the square, the Slavic one south-east, on both sides of a lane to its post mill.
 Houses (plan peoples-houses; the looks are the agent's default): a Baltic one lies low and long, its eaves to the lane, grey logs under thatch or
@@ -804,7 +804,7 @@ entrance <id>`). Indoor maps have named entrances, and their exits lead back. A 
 and the travel days; walking off the edge asks to travel. Stables and boats are building-screen services (in the
 building data, not the map).
 
-**Walking and the coach** (the user, 2026-12-20 and 2026-12-22, plan [coach](plan/coach.feature.md)). The
+**Walking and the coach** (the user, 2026-12-20 and 2026-12-22, plan [coach](plan/solved/coach.feature.md)). The
 nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's appeal. Pagirys - Kernavė 5 on foot, 1 by
 coach; Kernavė - Medvėgalis 7 on foot, no coach (not decided). Walking costs food: each day eats what a rest eats (a meal
 a character not dead or stoned), the prompt says so ("Travel to Kernavė? It takes 5 days and 20 food."). Short of
@@ -1013,7 +1013,7 @@ only when it can be paid now; else it is greyed and does nothing: short of gold 
 red; for any other reason no coin, and the title is the reason ("Egle knows Cartography", "Egle is a member", "Egle is
 not a member", "Egle cannot learn now"). Topics, Trade, Leave, More and a shop page's tiles have no icon.
 
-Kernavė's districts (plan [kernave-districts](plan/kernave-districts.feature.md); names and trades are the
+Kernavė's districts (plan [kernave-districts](plan/solved/kernave-districts.feature.md); names and trades are the
 agent's choice): the Germans Wendel (merchant), Hartwig (master at arms), the cooper Jost and the baker Mechtild; the
 Slavs Radko (fur trader), Milena (interpreter), the miller Zhdan and young Zlata. The townsfolk and the two traders speak
 only their district's tongue (a trader knows the Olden tongue's basics: trade at 30 % worse prices, no talk); Hartwig and

@@ -13,7 +13,7 @@ Split on 2026-12-20 (the user: no draft above M) from the first slavic-town draf
 ## Plan
 
 * Name (the user, 2026-12-19): **Belozersk** (Gorodets was the other choice). East or south-east of Pagirys or
-  Kernavė (`edge east ...`; 7 days, plan [coach](coach.feature.md), were 3; the user, 2026-12-19; which region: the implementer's choice, with the world
+  Kernavė (`edge east ...`; 7 days, plan [coach](solved/coach.feature.md), were 3; the user, 2026-12-19; which region: the implementer's choice, with the world
   map's sense).
 * The region (`tools/map/region_gen.py` once, then terrain.py): a river bend, the wooden kremlin on it (plan
   slavic-kremlin), a trading quarter outside its walls (Slavic houses from plan peoples-houses), a post mill

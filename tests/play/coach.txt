@@ -1,6 +1,0 @@
-# coach: at the door of Laumkiemis' stable, 100 gold and 12 food: the coach to Kernavė and back.
-map pagirys
-at 241.8 320
-face 270
-gold 100
-food 12

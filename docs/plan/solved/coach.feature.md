@@ -1,10 +1,10 @@
 # The coach: stables ride between regions
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-city](solved/kernave-city.feature.md) first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-city](kernave-city.feature.md) first.
 
 ## Idea
 
-Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: the stable has a
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: the stable has a
 coach: travel between regions in fewer days, from stable to stable, with no danger on the road, for coin; Laumkiemis
 has one too.
 

@@ -1,6 +1,6 @@
 # Kernavė's seven magic guilds, with a highest rank
 
-Status: draft 2026-12-20, size M, prio medium, needs [kernave-districts](kernave-districts.feature.md), [guild-houses](guild-houses.feature.md), [self-runes](solved/self-runes.feature.md) first.
+Status: draft 2026-12-20, size M, prio medium, needs [kernave-districts](solved/kernave-districts.feature.md), [guild-houses](guild-houses.feature.md), [self-runes](solved/self-runes.feature.md) first.
 
 ## Idea
 

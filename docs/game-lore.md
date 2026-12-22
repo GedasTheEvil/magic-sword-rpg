@@ -128,7 +128,7 @@ game. The city stays neutral ground on both paths (proposal).
 **The duke's city** (the user, 2026-12-19): **Kernavė**, north of Pagirys along the river road (plan
 [kernave-city](plan/solved/kernave-city.feature.md)). The letter's text: plan
 [invitation-letter](plan/solved/invitation-letter.feature.md). The peoples who answered the letter live in
-districts round its square (plan [kernave-districts](plan/kernave-districts.feature.md); the people are the
+districts round its square (plan [kernave-districts](plan/solved/kernave-districts.feature.md); the people are the
 agent's proposal): the Germans raised the church opposite the sacred oak, and the two sides have grown used to each
 other; the interpreter Milena, of a Slavic mother and a Germanic father, settles the quarrels between the districts.
 

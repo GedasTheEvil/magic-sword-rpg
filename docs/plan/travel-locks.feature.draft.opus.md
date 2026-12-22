@@ -14,7 +14,7 @@ to claim its reward.
 * A region's edge may name the quest that opens it: `edge SIDE REGION DAYS [needs QUEST]` (`readEdge`,
   `src/world/region.cpp`; a quests.tsv id). Until that quest is done (rewarded) the edge behaves as one with no
   neighbour: no prompt, no name, no message.
-* The same condition for a coach route (plan [coach](coach.feature.md)): a locked route has no tile. Whichever
+* The same condition for a coach route (plan [coach](solved/coach.feature.md)): a locked route has no tile. Whichever
   of the two plans comes second adds it.
 * Opened, it stays open. The state comes from the quests done, which are saved already: nothing new in the save.
 * One rule, GL-free, asked by the edge prompt and the coach (`world/links.*`, `tripOver` or its caller).

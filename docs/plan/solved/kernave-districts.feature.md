@@ -1,10 +1,10 @@
 # Kernavė's Germanic and Slavic districts
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-city](solved/kernave-city.feature.md), [peoples-houses](solved/peoples-houses.feature.md) first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-city](kernave-city.feature.md), [peoples-houses](peoples-houses.feature.md) first.
 
 ## Idea
 
-Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: Kernavė is
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: Kernavė is
 multicultural in districts: each people settled its own part of the town round the shared market square.
 
 ## Plan
@@ -18,7 +18,7 @@ multicultural in districts: each people settled its own part of the town round t
   who speak only their district's tongue (npcs.tsv `speaks`); keepers and traders the Olden tongue too.
 * The church's door leads to its screen; its services come with plan church-temple.
 * `bin/mapcheck` clean.
-* A training hall (plan [training-hall](solved/training-hall.feature.md)): a master whose talk has `trains MAX`,
+* A training hall (plan [training-hall](training-hall.feature.md)): a master whose talk has `trains MAX`,
   higher than Laumkiemis's 10 (agent's default: 20), in a building of a district.
 
 ## Done

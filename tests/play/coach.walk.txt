@@ -1,6 +1,0 @@
-# coach: on the river road by Pagirys' north edge with 25 food: enough to walk to Kernavė (20), not back.
-map pagirys
-at 277 12
-face 0
-time 10:00
-food 25
