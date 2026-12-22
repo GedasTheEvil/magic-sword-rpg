@@ -21,3 +21,6 @@ teaches rune_lore
 # Plan skill-teachers: the air and the quiet to hear it, for members.
 learn air
 learn meditation
+
+# Plan rank-trainers: he raises a member's air to expert.
+trains air expert

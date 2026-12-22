@@ -308,7 +308,7 @@ std::vector<SkillRow> parseSkills(std::string_view text, std::vector<ClassRow>& 
 }
 
 void parseSkillRanks(std::string_view text, PartyTables& tables, MapErrors& errors) {
-	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"name", true}, {"level", true}};
+	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"name", true}, {"level", true}, {"price", true}};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::array<int, RANKS> lines{};
@@ -325,12 +325,15 @@ void parseSkillRanks(std::string_view text, PartyTables& tables, MapErrors& erro
 		lines[i] = row.line;
 		tables.rankName[i] = r.text("name");
 		tables.rankLevel[i] = r.integer("level", 1, 1000, 1);
+		tables.rankPrice[i] = r.integer("price", 0, 1000000, 0); // plan rank-trainers
 	}
 	for (size_t i = 0; i < RANKS && r.headerOk(); i++) {
 		if (lines[i] == 0)
 			errors.addFile("no row for the rank '" + std::string(RANK_NAMES[i]) + "'");
 		else if (i > 0 && lines[i - 1] != 0 && tables.rankLevel[i] <= tables.rankLevel[i - 1])
 			errors.add(lines[i], "level: not above " + std::string(RANK_NAMES[i - 1]) + "'s");
+		else if (i > 0 && lines[i - 1] != 0 && tables.rankPrice[i] <= tables.rankPrice[i - 1])
+			errors.add(lines[i], "price: not above " + std::string(RANK_NAMES[i - 1]) + "'s");
 	}
 }
 

@@ -1,0 +1,26 @@
+# Plan rank-trainers: Žieda and Alchemy; Rūta at level 4 can pay for expert; Eglė, a Sorcerer, cannot be one.
+map pagirys
+at 210.2 271.9
+face 63
+time 11:00
+gold 1200
+skill 2 alchemy normal 4
+skill 4 alchemy normal 4
+wait 5
+key F
+wait 2
+expect npc == zieda
+key 2
+wait 2
+click 72.7 68.5
+wait 2
+expect talk_page == 2
+shot ruta
+key 4
+wait 2
+shot egle
+click 53.4 59.4
+wait 2
+click 85.7 59.4
+wait 2
+expect gold == 1200

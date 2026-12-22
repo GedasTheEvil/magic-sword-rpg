@@ -16,7 +16,7 @@
 //
 //   classes.tsv          the five classes, a row per promotion tier (tier 3: a Light and a Dark row)
 //   skills.tsv           every skill, its group, and a column per class row: the highest rank it can reach
-//   skill_ranks.tsv      normal, expert, master, grandmaster: the skill level each needs
+//   skill_ranks.tsv      normal, expert, master, grandmaster: the skill level each needs, a trainer's price
 //   conditions.tsv       the conditions, their severity (the worst shows) and colour
 //   attribute_bonus.tsv  MM's stepped table: an attribute's value to its bonus
 //   party_default.tsv    the four characters the game starts with until the creation screen (plan party-create)
@@ -219,6 +219,7 @@ struct PartyTables {
 	std::vector<ClassRow> classes;
 	std::vector<SkillRow> skills; // by Skill, from Skill::Sword (index 0 is Skill::None's empty row)
 	std::array<int, RANKS> rankLevel{}; // the skill level a rank needs
+	std::array<int, RANKS> rankPrice{}; // gold a trainer asks for it, before haggling (plan rank-trainers)
 	std::array<std::string, RANKS> rankName{};
 	std::vector<ConditionRow> conditions; // by Condition
 	std::vector<BonusStep> bonusSteps; // ascending, the first from 0

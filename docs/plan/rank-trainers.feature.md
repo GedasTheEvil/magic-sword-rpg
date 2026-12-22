@@ -1,6 +1,6 @@
 # Rank trainers: expert, master and grandmaster taught for gold
 
-Status: draft 2026-12-20, size M, prio high, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs nothing first.
 
 ## Idea
 
@@ -25,5 +25,19 @@ the class's maximum; masters of the magic schools by the path (plan [path-choice
 
 ## Play-test
 
-* A play script with a Sorcerer at fire level 4 in Laumkiemis: Ugnė teaches expert for gold; at level 3 she refuses
-  and says why. Žieda teaches alchemy expert the same way.
+`bin/game --play tests/play/rank-trainers.txt` (Ugnė), `bin/game --play tests/play/rank-trainers.zieda.txt` (Žieda),
+`bin/game --play tests/play/rank-trainers.audrius.txt` (Audrius).
+
+* F at the guild's door, 4 for Eglė, More: her tile is grey, "Expert needs Fire magic level 4".
+* Leave, raise Fire magic to 4 on her Skills page, talk again: "Expert Fire magic for 500"; a click takes 500 gold, the
+  Skills page says Expert, the tile "Eglė is an expert in Fire magic".
+* 1 for Darius (a Fighter): no fire tiles at all.
+* Audrius: 4 (Eglė, Air magic 4), More: expert for 500 gold.
+* Žieda the same with 2 (Rūta, Alchemy 3, points for 4); for 4 (Eglė) "No Sorcerer is an expert in Alchemy".
+
+## As built
+
+* Prices: expert 500, master 2000, grandmaster 5000 (`skill_ranks.tsv`, `price`), haggled by the learner's Merchant.
+* A skill the class cannot learn at all has no tile (as Learn); a rank above the class's maximum has a greyed one.
+* A guild's trainer teaches only its members (Ugnė, Audrius), as a new skill.
+* Grandmaster of a magic school is refused as master is, until plan path-choice.

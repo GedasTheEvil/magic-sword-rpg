@@ -19,3 +19,6 @@ teaches foraging
 
 # Plan skill-teachers: her trade.
 learn alchemy
+
+# Plan rank-trainers: she makes an expert brewer.
+trains alchemy expert

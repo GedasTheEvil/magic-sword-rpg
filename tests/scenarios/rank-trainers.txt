@@ -1,0 +1,28 @@
+# Plan rank-trainers: Ugnė teaches a member expert in Fire magic for 500 gold; at level 3 her tile says why not.
+map pagirys
+at 261.2 259.2
+face 303.7
+time 11:00
+gold 700
+award 4 guild_fire
+skill 4 fire normal 4
+wait 5
+key F
+wait 2
+expect screen == building
+expect npc == ugne
+key 4
+wait 2
+# More: the second page.
+click 72.7 68.5
+wait 2
+expect talk_page == 2
+shot payable
+click 53.4 59.4
+wait 2
+expect gold == 200
+shot expert
+# An expert already: the tile does nothing.
+click 53.4 59.4
+wait 2
+expect gold == 200

@@ -248,7 +248,12 @@ in the grid, never worn: the player puts them on (the user 2026-12-16). Nothing 
 **Skills: a level and a rank**, MM's way. Skill points from character levels raise a skill's level; a trainer in a
 town teaches the next rank (normal, expert, master, grandmaster) for gold once the level is high enough. Each class
 has a maximum rank per skill (none: cannot learn it). Laumkiemis has three expert teachers: fire, air and alchemy
-(the user, 2026-12-20; plan [rank-trainers](plan/rank-trainers.feature.draft.opus.md)); the rest are in the towns.
+(the user, 2026-12-20; plan [rank-trainers](plan/rank-trainers.feature.md)): Ugnė, Audrius and Žieda; the
+rest are in the towns. A trainer's talk file has `trains SKILL RANK` lines, a tile each for the selected character:
+"Expert Fire magic for 500". The price is the rank's (`skill_ranks.tsv`: expert 500, master 2000, grandmaster 5000),
+haggled as a new skill's; a guild teaches its members alone. A refused tile says why: the class's maximum, the skill
+or the rank before missing, the level too low, the gold; master and above of a magic school wait for the path. A
+skill the class cannot learn at all has no tile.
 A new skill (none to normal) is learned from its trade's teacher, MM7's way, no skill guild (the user, 2026-12-21;
 plan [skill-teachers](plan/solved/skill-teachers.feature.md)): a person whose talk file has `learn SKILL` lines, a
 "Learn Mace for 100" tile each, for the selected character: level 1, normal rank, no skill points. A shop's keeper
@@ -925,8 +930,8 @@ row when its row has one left); at most two rows. When a person has more, they g
 slot, "More (1/2)" before it turns the page (the last back to the first), the mouse wheel over the tiles too. The page
 stays while its tiles are taken; another person or a new talk starts at the first. The walker's talk box the same.
 Icons (the user, 2026-12-20; plan [talk-tile-icons](plan/solved/talk-tile-icons.feature.md)): a quest's tile has a
-sealed scroll, the same at every step, done too; a tile that takes gold on the click (Learn, Join, Train, Buy food) a
-gold coin and its price ("Learn Cartography for 500"). A paid tile follows the selected character and can be clicked
+sealed scroll, the same at every step, done too; a tile that takes gold on the click (Learn, Join, a rank, Train, Buy
+food) a gold coin and its price ("Learn Cartography for 500"). A paid tile follows the selected character and can be clicked
 only when it can be paid now; else it is greyed and does nothing: short of gold alone, the coin stays and the price is
 red; for any other reason no coin, and the title is the reason ("Egle knows Cartography", "Egle is a member", "Egle is
 not a member", "Egle cannot learn now"). Topics, Trade, Leave, More and a shop page's tiles have no icon.

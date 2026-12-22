@@ -14,7 +14,7 @@
 // normal, level 1) from its trade's teacher for gold, no skill points. A person teaches the skills of their talk
 // file's `learn` lines (talk.h); a shop's keeper with none, the weapon and armour skills of the shop's stock. The
 // price: skills.tsv's learn_price, haggled as a ware's (learnerPrice). A guild teaches its members alone. The ranks
-// above: plan rank-trainers. GL-free; tests/unit/skill_teachers_test.cpp.
+// above: rank_trainers.h. GL-free; tests/unit/skill_teachers_test.cpp.
 
 // The skills the person teaches: `talk`'s learn lines in their order; without any, the skills the items of `shop`'s
 // stock need, in the stock's order, each once (null: no talk file, no shop).

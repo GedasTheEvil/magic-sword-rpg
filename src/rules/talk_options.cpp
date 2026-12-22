@@ -2,6 +2,7 @@
 
 #include "knowledge.h"
 #include "quests.h"
+#include "rank_trainers.h"
 #include "skill_teachers.h"
 #include "training.h"
 #include "../core/paths.h"
@@ -95,6 +96,18 @@ TalkOption skillTile(const PartyTables& tables, const Party& party, int member, 
 	);
 }
 
+TalkOption
+rankTile(const PartyTables& tables, const Party& party, int member, const RankTeaching& lesson, const ShopRow* shop) {
+	const RankLearnCheck check = canLearnRank(tables, party, member, lesson, shop);
+	return paidTile(
+		TalkOption::Kind::Rank,
+		rankId(lesson),
+		learnRankTitle(tables, party.members[static_cast<size_t>(member)], lesson, check),
+		check == RankLearnCheck::Ok,
+		check == RankLearnCheck::Gold
+	);
+}
+
 TalkOption trainTile(const Party& party, int member, int maxLevel) {
 	const TrainCheck check = canTrainLevel(party, member, maxLevel);
 	return paidTile(
@@ -131,6 +144,8 @@ std::vector<TalkOption> talkOptions(
 			const Character& learner = party.members[static_cast<size_t>(member)];
 			for (const Skill s : skillsOffered(partyTables, learner, skillsTaught(tables, talker.talk, talker.shop)))
 				options.push_back(skillTile(partyTables, party, member, s, talker.shop));
+			for (const RankTeaching& r : ranksOffered(partyTables, learner, talker.talk))
+				options.push_back(rankTile(partyTables, party, member, r, talker.shop));
 			if (talker.talk->trains > 0)
 				options.push_back(trainTile(party, member, talker.talk->trains));
 		}
@@ -175,6 +190,14 @@ act(const TalkOption& option,
 	case TalkOption::Kind::Skill: { // plan skill-teachers: the selected one learns
 		const auto skill = static_cast<Skill>(std::ranges::find(SKILL_NAMES, option.id) - SKILL_NAMES.begin());
 		return {Then::Stay, {}, learnSkill(tables, partyTables, party, selected, skill, talker.shop).message};
+	}
+	case TalkOption::Kind::Rank: { // plan rank-trainers: the selected one learns
+		if (talker.talk == nullptr)
+			return {};
+		const auto lesson = std::ranges::find(talker.talk->ranks, option.id, rankId);
+		if (lesson == talker.talk->ranks.end())
+			return {};
+		return {Then::Stay, {}, learnRank(tables, partyTables, party, selected, *lesson, talker.shop).message};
 	}
 	case TalkOption::Kind::Train: { // plan training-hall: the selected one trains
 		const int max = talker.talk != nullptr ? talker.talk->trains : 0;

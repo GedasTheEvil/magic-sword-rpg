@@ -1,0 +1,11 @@
+# Plan rank-trainers: at the Guild of Fire's door in Laumkiemis, Ugnė inside. Eglė (4) has Fire magic at level 3 and the
+# points to raise it to 4; Darius (1), a Fighter, learns no fire.
+map pagirys
+at 261.2 259.2
+face 303.7
+time 11:00
+gold 1200
+award 1 guild_fire
+award 4 guild_fire
+skill 4 fire normal 3
+points 4 4

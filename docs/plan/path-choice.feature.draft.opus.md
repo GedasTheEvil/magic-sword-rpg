@@ -15,7 +15,7 @@ which the user drafts over time.
   none for old saves).
 * A quest reward `path christian|pagan` sets it (the event itself: a later story plan); a play-script command too.
 * What it gates, as design.md says: master of a magic school only from a teacher of the party's path (plan
-  [rank-trainers](rank-trainers.feature.draft.opus.md) reads it); grandmaster of elemental schools Pagan only, self
+  [rank-trainers](rank-trainers.feature.md) reads it); grandmaster of elemental schools Pagan only, self
   schools Christian only; Light or Dark after the third promotion by the path.
 * Third promotion: a quest reward `promote` reads the path for the tier-3 row (Paladin or Leitis, ...). Its givers
   come with the story (the Missionary's: plan [fort-temple](fort-temple.feature.draft.opus.md)); the mechanism here (plan [promotion-quests](promotion-quests.feature.draft.opus.md) builds the

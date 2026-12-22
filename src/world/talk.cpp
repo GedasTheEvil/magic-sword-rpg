@@ -151,14 +151,19 @@ class Reader {
 		return out;
 	}
 
-	// A training hall's master (plan training-hall): a line of its own, as `teaches`.
+	// A training hall's master (plan training-hall), or with two words a rank's trainer: a line of its own, as
+	// `teaches`.
 	void trains(int number, std::string_view max) {
 		close();
 		block = {};
+		if (const size_t space = max.find_first_of(" \t"); space != std::string_view::npos) {
+			trainsRank(number, max.substr(0, space), trimmed(max.substr(space)));
+			return;
+		}
 		int level = 0;
 		const auto [end, ec] = std::from_chars(max.data(), max.data() + max.size(), level);
 		if (ec != std::errc{} || end != max.data() + max.size() || level < 2) {
-			errors.add(number, "'trains MAX': the highest level they train, 2 or more");
+			errors.add(number, "'trains MAX': the highest level they train, 2 or more; or 'trains SKILL RANK'");
 			return;
 		}
 		if (talk.trains > 0) {
@@ -166,6 +171,29 @@ class Reader {
 			return;
 		}
 		talk.trains = level;
+	}
+
+	// `trains SKILL RANK` (plan rank-trainers).
+	void trainsRank(int number, std::string_view skillId, std::string_view rankName) {
+		const auto* skill = std::ranges::find(SKILL_NAMES, skillId);
+		const auto* rank = std::ranges::find(RANK_NAMES, rankName);
+		if (skill == SKILL_NAMES.end() || rank == RANK_NAMES.end() || rank == RANK_NAMES.begin()) {
+			errors.add(number, "'trains SKILL RANK': a skill id of skills.tsv, then expert, master or grandmaster");
+			return;
+		}
+		const RankTeaching lesson{
+			static_cast<Skill>(skill - SKILL_NAMES.begin()),
+			static_cast<Rank>(rank - RANK_NAMES.begin()),
+			number
+		};
+		const bool again = std::ranges::any_of(talk.ranks, [&](const RankTeaching& t) {
+			return t.skill == lesson.skill && t.rank == lesson.rank;
+		});
+		if (again) {
+			errors.add(number, "trains '" + std::string(skillId) + " " + std::string(rankName) + "' again");
+			return;
+		}
+		talk.ranks.push_back(lesson);
 	}
 
 	// A line of its own: the block before it ends, no text comes under it.

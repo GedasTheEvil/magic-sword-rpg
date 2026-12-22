@@ -14,3 +14,6 @@ of the whole village, so he keeps our roll too. Members buy here. Others look.
 # Plan skill-teachers: the fire itself, and the quiet a caster needs, for members.
 learn fire
 learn meditation
+
+# Plan rank-trainers: she raises a member's fire to expert.
+trains fire expert
