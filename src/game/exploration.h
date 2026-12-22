@@ -6,6 +6,7 @@
 // it, the trips between maps, each frame's update of the party, the fight, the villagers, the movers and the clock,
 // and its drawing: the 3D view, the party bar, the screens. main sets it up and runs the loop.
 
+#include "action_sounds.h"
 #include "fight.h"
 #include "key_actions.h"
 #include "link_screens.h"
@@ -170,6 +171,7 @@ class Exploration {
 	[[nodiscard]] PartyHudFrame hudFrame(const Float3& sunColour, const ScreenContext& shown) const;
 
 	Parts p_;
+	ActionSounds actions_; // plan action-sounds; before the screens that play it
 	CharacterScreen character_;
 	// A spell waiting for its target (plan magic-normal-spells): a monster's click or a portrait's.
 	struct Aim {

@@ -84,11 +84,13 @@ void StoreMap(GameState& game, const World& world) {
 }
 
 Exploration::Exploration(const Parts& parts)
-	: p_(parts), character_(parts.tables, parts.partyTables, parts.game, [this](int wanted) { select(wanted); }),
+	: p_(parts), actions_(parts.options.sound),
+	  character_(parts.tables, parts.partyTables, parts.game, actions_, [this](int wanted) { select(wanted); }),
 	  spellbook_(
 		  parts.tables,
 		  parts.partyTables,
 		  parts.game,
+		  actions_,
 		  [this](int wanted) { select(wanted); },
 		  [this](const SpellRow& spell) { pickSpell(spell); }
 	  ),
@@ -365,7 +367,10 @@ void Exploration::attackKey() {
 bool Exploration::castSpell(int member, const SpellRow& spell, int monster, int character) {
 	if (p_.game.downFor >= 0.f || !turnAllowsAction())
 		return false;
-	return p_.fight.cast(fightParty(), member, spell, monster, character, GameClock::now());
+	const bool cast = p_.fight.cast(fightParty(), member, spell, monster, character, GameClock::now());
+	if (!cast)
+		actions_.play({ActionEvent::Kind::CastRefused}); // the fight's message says why
+	return cast;
 }
 
 void Exploration::pickSpell(const SpellRow& spell) {
@@ -376,6 +381,7 @@ void Exploration::pickSpell(const SpellRow& spell) {
 	const CastCheck check = canCast(p_.partyTables, c, spell, p_.fight.state().recovering(g.selected) > 0.f);
 	if (check != CastCheck::Ok) {
 		ui::message(castRefusal(c, spell, check));
+		actions_.play({ActionEvent::Kind::CastRefused});
 		return;
 	}
 	const Rank rank = schoolSkill(c, spell.school).rank;

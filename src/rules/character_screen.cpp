@@ -586,7 +586,21 @@ std::string swapOn(const Tables& tables, Character& c, const Item& item, int pos
 	return {};
 }
 
-std::string drop(
+bool wornAsMetal(const ItemRow& item) {
+	switch (item.kind) {
+	case ItemKind::Melee:
+		return item.skill != Skill::Staff;
+	case ItemKind::Jewellery:
+		return true;
+	case ItemKind::Armour:
+		return item.skill == Skill::MediumArmour || item.skill == Skill::HeavyArmour || item.skill == Skill::Shield ||
+			   item.slot == Slot::Head;
+	default:
+		return false;
+	}
+}
+
+Dropped drop(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	Party& party,
@@ -600,12 +614,14 @@ std::string drop(
 	const ItemRow* item = tables.item(held.item.id);
 	const std::string name = itemName(tables, held.item);
 	std::string refused;
+	using Sounds = ActionEvent::Kind;
+	const auto worn = [&] { return Dropped{{}, {wornAsMetal(*item) ? Sounds::EquipMetal : Sounds::EquipCloth}}; };
 	switch (target.on) {
 	case DropOn::Nowhere:
 		break;
 	case DropOn::Grid:
 		if (party.members[static_cast<size_t>(shown)].inventory.place(held.item, target.x, target.y, held.cells))
-			return {};
+			return {{}, {Sounds::PutDown}};
 		refused = "No room there for the " + name;
 		break;
 	case DropOn::Mix: {
@@ -620,9 +636,10 @@ std::string drop(
 		}
 		const std::pair<int, int> cell{under->x, under->y};
 		c.inventory.take(target.x, target.y);
-		if (b.outcome == BrewOutcome::Brewed)
-			putNear(c, b.result, pictures.cells(*tables.item(b.result.id)), cell);
-		return b.text;
+		if (b.outcome == BrewOutcome::Exploded)
+			return {std::move(b.text), {Sounds::Explode, b.tier ? 1 + static_cast<int>(*b.tier) : 0}};
+		putNear(c, b.result, pictures.cells(*tables.item(b.result.id)), cell);
+		return {std::move(b.text), {Sounds::Brew}};
 	}
 	case DropOn::Oil: { // plan weapon-oils
 		Character& c = party.members[static_cast<size_t>(shown)];
@@ -632,7 +649,7 @@ std::string drop(
 		Item& weapon = under != nullptr ? under->item : c.doll[static_cast<size_t>(target.position)];
 		Coating coating = coatWeapon(tables, c, weapon, held.item, now);
 		if (coating.done)
-			return coating.text;
+			return {std::move(coating.text), {}};
 		refused = std::move(coating.text);
 		break;
 	}
@@ -651,14 +668,14 @@ std::string drop(
 						held.member == shown ? held.cell : std::nullopt
 					);
 			if (d.drank)
-				return d.text;
+				return {std::move(d.text), {Sounds::Drink}};
 			refused = std::move(d.text);
 			break;
 		}
 		if (!item->teaches.empty()) { // read: its spell learned, the book or stone used up (plan magic-normal-spells)
 			Learn l = learnSpell(tables, partyTables, c, *item);
 			if (l.learned)
-				return l.text;
+				return {std::move(l.text), {Sounds::Learn}};
 			refused = std::move(l.text);
 			break;
 		}
@@ -666,11 +683,11 @@ std::string drop(
 		if (check == EquipCheck::SlotTaken) { // the worn item in the way goes into the grid (plan inventory-ux)
 			refused = swapOn(tables, c, held.item, target.position, pictures);
 			if (refused.empty())
-				return {};
+				return worn();
 			break;
 		}
 		if (equip(tables, c, held.item, target.position) == EquipCheck::Ok)
-			return {};
+			return worn();
 		refused = equipRefusal(tables, partyTables, c, held.item, target.position, check);
 		break;
 	}
@@ -678,13 +695,17 @@ std::string drop(
 		Character& to = party.members[static_cast<size_t>(target.member)];
 		const std::optional<std::pair<int, int>> at = to.inventory.freeCell(held.cells);
 		if (at && to.inventory.place(held.item, at->first, at->second, held.cells))
-			return target.member == held.member ? std::string{} : std::format("{} to {}", name, to.name);
+			return {
+				target.member == held.member ? std::string{} : std::format("{} to {}", name, to.name),
+				{Sounds::PutDown}
+			};
 		refused = std::format("No room in {}'s pack for the {}", to.name, name);
 		break;
 	}
 	}
 	putBack(party, held);
-	return refused;
+	const Sounds heard = refused.empty() ? Sounds::PutDown : Sounds::Refused;
+	return {std::move(refused), {heard}};
 }
 
 // --- Texts ---

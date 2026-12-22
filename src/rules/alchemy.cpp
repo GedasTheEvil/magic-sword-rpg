@@ -45,7 +45,8 @@ Brew brew(const Tables& tables, Character& brewer, const Item& held, const Item&
 		BrewOutcome::Exploded,
 		{},
 		damage,
-		std::format("The mixture explodes! {} takes {} damage", brewer.name, damage)
+		std::format("The mixture explodes! {} takes {} damage", brewer.name, damage),
+		tier
 	};
 }
 

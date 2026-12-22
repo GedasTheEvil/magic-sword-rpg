@@ -80,7 +80,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   (`map/decor.py`, the sets in `map/sets/`; their tests `map/*_test.py`), the terrain textures
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
   (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the rune signs (`textures/runes.py`),
-  the title still (`textures/title.sh`), the world map (`textures/world_map.py`), the sounds (`audio/footsteps.py`, `audio/weather.py`), the portraits and the
+  the title still (`textures/title.sh`), the world map (`textures/world_map.py`), the sounds (`audio/footsteps.py`, `audio/weather.py`, `audio/actions.py`), the portraits and the
   paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the UI's icons (`ui_icons.py`), the scenario runs (`run_scenarios.sh`),
   the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`), `friction_report.py` (what the
   checks and rules cost agents, from the Claude Code transcripts), `where.py` (the rows of

@@ -10,9 +10,10 @@ CharacterScreen::CharacterScreen(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	GameState& game,
+	const ActionSounds& sounds,
 	std::function<void(int)> select
 )
-	: tables_(tables), partyTables_(partyTables), game_(game), select_(std::move(select)) {}
+	: tables_(tables), partyTables_(partyTables), game_(game), sounds_(sounds), select_(std::move(select)) {}
 
 void CharacterScreen::close() {
 	if (held_)
@@ -86,9 +87,15 @@ void CharacterScreen::leftDown(const SDL_Event& event, const ScreenContext& c) {
 			if (const std::string why = clickSkill(ch, *skill); !why.empty())
 				ui::message(why);
 		} else
-			held_ = pickUp(tables_, game_.party, member_, layout_, pictures_, p.x, p.y); // the doll's
+			take(p); // the doll's
 	} else if (!held_)
-		held_ = pickUp(tables_, game_.party, member_, layout_, pictures_, p.x, p.y);
+		take(p);
+}
+
+void CharacterScreen::take(const ui::Point& p) {
+	held_ = pickUp(tables_, game_.party, member_, layout_, pictures_, p.x, p.y);
+	if (held_)
+		sounds_.play({ActionEvent::Kind::PickUp});
 }
 
 // The item held dropped where the pointer is: the grid, the doll, a portrait.
@@ -106,19 +113,11 @@ void CharacterScreen::leftUp(const SDL_Event& event, const ScreenContext& c, con
 		portrait,
 		&pictures_
 	);
-	if (const std::string why = drop(
-			tables_,
-			partyTables_,
-			game_.party,
-			member_,
-			held,
-			target,
-			pictures_,
-			game_.brewRng,
-			game_.time.minutes
-		);
-		!why.empty())
-		ui::message(why);
+	const Dropped dropped =
+		drop(tables_, partyTables_, game_.party, member_, held, target, pictures_, game_.brewRng, game_.time.minutes);
+	if (!dropped.text.empty())
+		ui::message(dropped.text);
+	sounds_.play(dropped.event);
 	held_.reset();
 }
 
@@ -140,10 +139,12 @@ SpellbookScreen::SpellbookScreen(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	GameState& game,
+	const ActionSounds& sounds,
 	std::function<void(int)> select,
 	std::function<void(const SpellRow&)> pick
 )
-	: tables_(tables), partyTables_(partyTables), game_(game), select_(std::move(select)), pick_(std::move(pick)) {}
+	: tables_(tables), partyTables_(partyTables), game_(game), sounds_(sounds), select_(std::move(select)),
+	  pick_(std::move(pick)) {}
 
 Character* SpellbookScreen::shown() const {
 	const int s = game_.selected;

@@ -473,7 +473,7 @@ effects are our own.
 
 **Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](plan/solved/self-runes.feature.md))
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
-is used up. Learning plays one generic sound for every school (a chime), no character voice: voices come later as a voice set per character, if ever (the user, 2026-12-21; plan [action-sounds](plan/action-sounds.feature.draft.opus.md)). A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
+is used up. Learning plays one generic sound for every school (a chime), no character voice: voices come later as a voice set per character, if ever (the user, 2026-12-21; plan [action-sounds](plan/action-sounds.feature.md)). A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
 normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every
 rank and every school. A book's or stone's picture never tells its spell (its name and info do). Each school a class starts with brings its first spell's book or stone in the grid. Reading (letters, rune
 lore) is not checked yet (plan letters-runes).
@@ -1027,6 +1027,12 @@ one. Rain (plan [rain](plan/solved/rain.feature.md)): 60% of the overcast hours 
 (December to February): streaks (rain) or slowly swinging flakes (snow) in a box round the eye, drifting with the day's
 wind, hidden by roofs and walls, none indoors; the haze nearer while they fall. Rain sounds outdoors (a synthesized
 loop, its level by how much falls); snow is silent. No snow on the ground.
+Action sounds (plan [action-sounds](plan/action-sounds.feature.md), `game/action_sounds.*`): the party's own
+actions outside the fight are heard, one short sound each, not placed in the world: a potion drunk (one sound for every
+colour), a mix brewed, a mix that explodes (louder by its tier), a spell learned (one chime for every school), an item
+picked up, put down, put on (cloth or metal), the spellbook opened. A drop that is refused (a spell not learned, an item
+not worn, no room) says a dull no; a cast refused (mana, not ready, no target) fizzles. All synthesized
+(`tools/audio/actions.py`), at the fight's level or below it, a strong explosion above it.
 Soundscape (plan [soundscape](plan/solved/soundscape.tooling.md), `game/soundscape.*`): the map's `music` track and
 three looped ambience layers, each on a channel of its own so they add up, not replace each other: the bed (the map's
 `ambience`; outdoors 1 by day, 0.6 at night, hushed by rain), water (while the party wades; no loop yet) and rain. A

@@ -161,7 +161,7 @@ TEST_CASE("weapon-oils: the oil dropped on a weapon in the grid or worn is used 
 		const std::optional<HeldItem> held = pickUp(T(), p, 0, l, pictures, ox, oy);
 		REQUIRE(held);
 		const DropTarget t = dropTarget(l, T(), c, *held, x, y, -1, &pictures);
-		return std::pair{t.on, drop(T(), shipped().party, p, 0, *held, t, pictures, rng, NOW)};
+		return std::pair{t.on, drop(T(), shipped().party, p, 0, *held, t, pictures, rng, NOW).text};
 	};
 	const auto [on, said] = pour(sx, sy);
 	CHECK(on == DropOn::Oil);

@@ -3,6 +3,7 @@
 
 #include "../core/rng.h"
 #include "../core/ui_layout.h"
+#include "action_event.h"
 #include "character.h"
 #include "character_stats.h"
 #include "inventory.h"
@@ -249,10 +250,15 @@ struct DropTarget {
 // coatWeapon, used up); onto its doll (plan inventory-ux): a potion is drunk (drink, character.h, at game minute `now`;
 // an expert alchemist keeps the empty bottle where the potion was), a worn item goes on (equip), swapping out what is
 // in the way (swapOn); into a portrait's character's grid at the first free cell. Refused (no room, the equip rule), or
-// nowhere, it goes back where it came from. Returns the message line's text: why it was refused, who drank or brewed
+// nowhere, it goes back where it came from. Its text is the message line's: why it was refused, who drank or brewed
 // it, or where it went to another character; empty for none. `pictures` gives the cells of the items a swap takes off;
-// `rng` rolls an explosion.
-std::string drop(
+// `rng` rolls an explosion. Its event is what the game lets hear (plan action-sounds): Refused with every why, PutDown
+// also for a drop nowhere, None for an oiled weapon (no sound yet).
+struct Dropped {
+	std::string text;
+	ActionEvent event;
+};
+[[nodiscard]] Dropped drop(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	Party& party,
@@ -263,6 +269,9 @@ std::string drop(
 	Rng& rng,
 	double now
 );
+// Whether an item put on sounds of metal (plan action-sounds): a melee weapon but a staff, a ring or an amulet, a
+// shield, a helmet, medium and heavy armour; the rest is cloth, leather or wood.
+[[nodiscard]] bool wornAsMetal(const ItemRow& item);
 // Puts `item` on at `position` in place of the worn items in the way (inTheWay, character.h; plan inventory-ux): they
 // go into the character's grid, each at its first free cell. Only for an item canEquip refuses as SlotTaken (the skill,
 // rank and slot rules pass). Returns empty when done; refused (no room for all of them): nothing changes, and the

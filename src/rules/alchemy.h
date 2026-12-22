@@ -39,6 +39,7 @@ struct Brew {
 	int damage = 0; // Exploded: what the brewer took
 	std::string text; // the message line: "Egle brews an Essence of magic", "The mixture explodes! Darius takes 7
 					  // damage", why refused
+	std::optional<Rank> tier; // Exploded: the higher input's (mixTier), for its sound too (plan action-sounds)
 };
 // The brewer mixes `held` into `target` (mixable): brewed, or exploded (the damage taken, damageCharacter's, physical,
 // rolled with `rng`). Refused, nothing changed, when the brewer is not conscious.

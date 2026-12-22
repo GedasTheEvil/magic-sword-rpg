@@ -5,6 +5,7 @@
 // (plan inventory-screen: its pages, the items dragged on it, the portraits switching whose it is) and the spellbook
 // (plan party-ui: the party bar draws it).
 
+#include "action_sounds.h"
 #include "character_view.h"
 #include "spellbook_view.h"
 #include "../rules/spellbook_page.h"
@@ -18,11 +19,13 @@
 
 class CharacterScreen : public Screen {
   public:
-	// `select` selects a member as the 1 to 4 keys do (the message line says why one cannot act).
+	// `select` selects a member as the 1 to 4 keys do (the message line says why one cannot act); `sounds` (plan
+	// action-sounds) outlives it.
 	CharacterScreen(
 		const Tables& tables,
 		const PartyTables& partyTables,
 		GameState& game,
+		const ActionSounds& sounds,
 		std::function<void(int)> select
 	);
 
@@ -50,11 +53,13 @@ class CharacterScreen : public Screen {
   private:
 	void show(CharacterPage page);
 	void leftDown(const SDL_Event& event, const ScreenContext& c);
+	void take(const ui::Point& p); // the item under the pointer, if any
 	void leftUp(const SDL_Event& event, const ScreenContext& c, const HeldItem& held);
 
 	const Tables& tables_;
 	const PartyTables& partyTables_;
 	GameState& game_;
+	const ActionSounds& sounds_;
 	std::function<void(int)> select_;
 	int member_ = -1;
 	std::optional<HeldItem> held_; // the item the pointer drags
@@ -76,10 +81,14 @@ class SpellbookScreen : public Screen {
 		const Tables& tables,
 		const PartyTables& partyTables,
 		GameState& game,
+		const ActionSounds& sounds,
 		std::function<void(int)> select,
 		std::function<void(const SpellRow&)> pick
 	);
-	void open() { open_ = true; }
+	void open() {
+		open_ = true;
+		sounds_.play({ActionEvent::Kind::OpenSpellbook});
+	}
 	[[nodiscard]] bool isOpen() const override { return open_; }
 	void close() override {
 		open_ = false;
@@ -104,6 +113,7 @@ class SpellbookScreen : public Screen {
 	const Tables& tables_;
 	const PartyTables& partyTables_;
 	GameState& game_;
+	const ActionSounds& sounds_;
 	std::function<void(int)> select_;
 	std::function<void(const SpellRow&)> pick_;
 	bool open_ = false;

@@ -222,7 +222,7 @@ TEST_CASE("alchemy: in the grid: a reagent dropped on a bottle brews in its cell
 	auto [bx, by] = cell(4, 3); // the bottle's lower cell
 	DropTarget t = dropTarget(l, tables, ruta, *held, bx, by, -1);
 	CHECK(t.on == DropOn::Mix);
-	CHECK(drop(tables, pt, party, 1, *held, t, pictures, rng, 0.0) == "Rūta brews the Essence of magic");
+	CHECK(drop(tables, pt, party, 1, *held, t, pictures, rng, 0.0).text == "Rūta brews the Essence of magic");
 	REQUIRE(ruta.inventory.items().size() == 1);
 	CHECK(ruta.inventory.at(4, 2)->item == Item{.id = "essence_magic", .power = 3});
 	// Not a brew: a sword over the essence is just no room.
@@ -237,7 +237,7 @@ TEST_CASE("alchemy: in the grid: a reagent dropped on a bottle brews in its cell
 		held = pickUp(tables, party, 1, l, pictures, px, py);
 		REQUIRE(held);
 		t = dropTarget(l, tables, ruta, *held, l.doll.cx(), l.doll.cy(), -1);
-		return drop(tables, pt, party, 1, *held, t, pictures, rng, 0.0);
+		return drop(tables, pt, party, 1, *held, t, pictures, rng, 0.0).text;
 	};
 	CHECK(drinkIt() == "Rūta drinks the Essence of magic");
 	CHECK(ruta.inventory.at(4, 2) == nullptr);

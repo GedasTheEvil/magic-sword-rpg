@@ -1,0 +1,14 @@
+# Plan action-sounds: Eglė's screen (4) with potions, rune stones, a brew to mix, a cloak and a dagger to put on.
+map test-region
+at 99 240
+quick 4 feather_fall
+give 4 potion_healing
+give 4 rune_sparks
+give 4 rune_sparks
+give 4 empty_bottle
+give 4 bilberry
+give 4 essence_poison
+give 4 essence_health
+give 4 wool_cloak
+give 4 dagger
+character 4
