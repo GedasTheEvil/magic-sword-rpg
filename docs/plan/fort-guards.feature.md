@@ -1,6 +1,6 @@
 # Ąžuolkalnis: a guard on patrol, an archer, a tent, an archery target
 
-Status: draft 2026-12-22, size M, needs [village-guards](village-guards.feature.md) first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [village-guards](village-guards.feature.md) first.
 
 ## Idea
 
@@ -31,7 +31,19 @@ Open (the user's; else the implementer's choice):
   Default: only stands.
 * Do these two come on top of village-guards' two or three in Laumkiemis? Default: on top.
 
+## As built (2026-12-22)
+
+* Skomantas is the patrol (Dargis' model, his own portrait and talk), Vykintas the archer (`baltic_guard_3`, a new face).
+  Both on top of the village's three guards, both fight as `baltic_guard`.
+* The patrol: from the fort's middle through the gate, down the ramp road to the well and back, about 210 m one way, 3
+  to 4 minutes; he stands a few seconds at each point, as every walker does. No new code.
+* Vykintas only stands, twelve paces from the target (the draft's default); he does not shoot at it.
+* `guard_tent` and `archery_target` in `tools/blender/models/village.py`; no way into the tent. A barrel beside it.
+* The elder's fort topic says that two guards keep the fort now.
+
 ## Play-test
 
-* A play script at the fort's gate: the tent and the target inside, the archer at the post, both talk. Follow the
-  patrol down the ramp to the well and back up.
+* `bin/game --play tests/play/fort-guards.txt`: before the fort's gate. Inside: the tent, the target with arrows in it,
+  Vykintas; he and Skomantas talk.
+* Follow Skomantas down the ramp to the village well and back up: he does not get stuck.
+* The elder Vaidotas (topic Ąžuolkalnis) speaks of the guards.

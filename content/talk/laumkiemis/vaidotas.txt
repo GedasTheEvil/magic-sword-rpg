@@ -13,8 +13,9 @@ The granary is full of rats. They eat the grain we put by for the winter, and th
 largest is the size of a dog. Someone with a sword should see to them.
 
 topic fort Ąžuolkalnis
-The hill fort to the north-west. In my grandfather's day a chief held it with fifty warriors. Now the palisade
-stands empty, and the young men go to serve the chiefs in the east.
+The hill fort to the north-west. In my grandfather's day a chief held it with fifty warriors. The young men
+went to serve the chiefs in the east, and the palisade stood empty for years. Now two of our guards keep it, and the
+smoke of their fire is the first thing I look for in the morning.
 
 topic grove The sacred grove
 East of the village, on the river meadow, stands the old oak. Perkūnas struck it once and it lived. The fire on the

@@ -1,0 +1,10 @@
+# Plan fort-guards: inside the hill fort: the tent, the target, the archer Vykintas, who talks.
+map pagirys
+size 960x540
+at 113 117
+face 25
+wait 3
+shot tent
+face 75
+wait 2
+shot target

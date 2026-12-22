@@ -44,7 +44,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | Medvėgalis | Medvėgalis | the pagan hill-fort town, the third region, seven days west of Kernavė (plan pagan-town): the great fort over a village, its bailey half-way up, the sacred grove, the bog | `content/maps/regions/medvegalis/` |
 | bailey | | the lower, walled terrace of Medvėgalis' fort, between the ramp from the village and the ledge road to the top (plan pagan-town) | `content/maps/regions/medvegalis/region.map` |
 | map title | | a map's shown name: its `title` line ("Kernavė"), else its directory's name made readable (plan kernave-city) | `mapTitle`, `world/links.h` |
-| Ąžuolkalnis | Ąžuolkalnis | the hill fort north-west of Laumkiemis, "oak hill": a palisade round its flat top, a ramp road; the bat cave's outcrop at its foot | `content/maps/regions/pagirys/region.map` |
+| Ąžuolkalnis | Ąžuolkalnis | the hill fort north-west of Laumkiemis, "oak hill": a palisade round its flat top, a ramp road, the guards' tent and an archery target in it; the bat cave's outcrop at its foot (plan fort-guards: Skomantas patrols from it to the village well, Vykintas stands in it) | `content/maps/regions/pagirys/region.map` |
 | Raganų raistas | Raganų raistas | the bog in Pagirys's forest, "the witches' bog": moss, pools shallow enough to wade | `content/maps/regions/pagirys/region.map` |
 | placed thing | | what a map places by position: a decor model, a monster group, a door, the start | `PlacedDecor`, `PlacedMonster`, `RegionDoor`, `RegionStart` |
 | decor model | | a static model placed on a map (trees), in metres: a row of `content/tables/decor.tsv` (`tree_oak`), its model in `media/models/decor/` | `DecorRow`, `PlacedDecor` |

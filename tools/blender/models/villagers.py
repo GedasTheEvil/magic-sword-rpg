@@ -375,6 +375,19 @@ ROSTER = {
         face=dict(skin="#cc9672", eye="#5a5a4a", hair="#7a6c5a", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
                   cloth=LINEN, trim=MOSS, bg="#645a4a", female=False),
         height=1.8, walker=False, guard=True),
+    # ---- the hill fort's guards (plan fort-guards)
+    "skomantas": dict(  # the patrol, about 35: dark brown hair and beard; walks as Dargis does (his model)
+        macros=dict(gender=1.0, age=0.58, muscle=0.75, weight=0.5,
+                    targets={"head/head-oval": 0.3, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#c08a66", eye="#5a4a3a", hair="#3e2c1e", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
+                  cloth=UNDYED, trim=MOSS, bg="#4e5a4a", female=False),
+        height=1.79, walker=False, guard=True),
+    "vykintas": dict(  # the archer in the fort, about 45: a long red-blond moustache and beard, narrow face
+        macros=dict(gender=1.0, age=0.66, muscle=0.7, weight=0.45,
+                    targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#d09a78", eye="#4e6e7e", hair="#9a6a3a", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="full", brow=1.2,
+                  cloth=LINEN, trim=WOAD, bg="#565a62", female=False),
+        height=1.82, walker=True, guard=True, model="baltic_guard_3"),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

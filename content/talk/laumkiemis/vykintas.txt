@@ -1,0 +1,11 @@
+# Vykintas, the archer in the hill fort (plan fort-guards).
+greeting
+You climbed Ąžuolkalnis for the view, or you are lost. Mind where the arrows go.
+
+topic fort Ąžuolkalnis
+Fifty warriors slept here once, the elder says. Now it is a tent, a straw target and me. But the wall is sound and the
+gate still shuts, and that is what a fort is for.
+
+topic view The view
+Below lies the village, and the lake behind it. On a clear morning I see dust on the road that goes north to Kernavė,
+and I count the wagons. When one is missing in the evening, I tell the elder.

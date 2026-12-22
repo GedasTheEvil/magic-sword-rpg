@@ -191,8 +191,12 @@ decor tree_linden 313 288 yaw 120
 decor bush_hazel 281 304 yaw 165
 decor bush_hazel 310 309 yaw 182
 decor bush_hazel 288 283 yaw 256
-# The hill fort Ąžuolkalnis: a palisade round its flat top, the gate towards the ramp road; empty for now.
+# The hill fort Ąžuolkalnis: a palisade round its flat top, the gate towards the ramp road; the guards'
+# tent, the archery target against the west wall (plan fort-guards; its two guards: the walkers below).
 decor palisade_gate 120.58 125.18 yaw 34.9
+decor guard_tent 116.5 100.5 yaw 325
+decor archery_target 95.6 108 yaw 90
+decor barrel 120.4 103.2
 decor palisade 113.78 128.11 yaw 11.8
 decor palisade 107.85 128.37 yaw 353.3
 decor palisade 102.14 126.75 yaw 334.9
@@ -1489,6 +1493,10 @@ walker villager 230 304 radius 5
 walker norbutas 194 283 radius 3
 walker dargis 266 269 radius 3
 walker gintaras 214 286 path 236,289
+# The hill fort's (plan fort-guards): Skomantas from the fort through the gate, down the ramp road to the well and back;
+# Vykintas in the fort, twelve paces from the target.
+walker skomantas 112 112 path 118.5,122.5;123.5,129;127,141;133,155;139,167;143.5,177;165,200;205,248;226,280
+walker vykintas 106 109 radius 0
 
 # Rats outside the granary and the barns (plan village-map); the bats: plan bat-cave.
 monster rat 190 275 count 3 radius 3

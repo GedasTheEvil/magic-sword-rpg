@@ -27,6 +27,8 @@ mingaile	Mingailė	a villager	Mingailė, back from the forest with a basket of m
 norbutas	Norbutas	a guard	Norbutas, a hunter who guards the west road. The village feeds his family, and he sees who comes.			guards	baltic_guard_1		1.84		0.9		baltic_guard
 dargis	Dargis	a guard	Dargis, the youngest of the guards. He watches the track from the grove and shoots at pine cones when nobody looks.			guards	baltic_guard_2		1.79		1.0		baltic_guard
 gintaras	Gintaras	a guard	Gintaras, the oldest of the guards. He walks the street from the yard to the well and back, all day.			guards	baltic_guard_1		1.8		0.9		baltic_guard
+skomantas	Skomantas	a guard	Skomantas walks from the hill fort down to the village well and back up, whatever the weather. His boots last one winter.				baltic_guard_2		1.79		1.1		baltic_guard
+vykintas	Vykintas	an archer	Vykintas keeps the watch in the hill fort Ąžuolkalnis. From its wall he sees the whole village, the lake and half the road.				baltic_guard_3		1.82		0.9		baltic_guard
 villager	Villager	a villager	A woman of Laumkiemis.			villagers	young_woman_1		1.66		1.0		
 ugne	Ugnė	the fire keeper	Ugnė keeps the Guild of Fire's flame. She sells its rune stones to its members, and to no one else.		fire_guild								
 audrius	Audrius	the wind reader	Audrius reads the winds and keeps the Guild of Air. Its rune stones are for its members only.		air_guild								

@@ -139,6 +139,13 @@ The temple of the old gods (plan church-temple; by Kernave's oak, and later in P
   8.6 m, a gold sun on a pole on top; a gabled porch on two posts over the wide door, a gold sun in its gable, carved
   roofed poles (`roofed_pole`) either side. Boxes: the hall, the porch's posts, the poles.
 
+The guards' things in the hill fort (plan fort-guards), the front to -Y:
+
+* guard_tent: a ridge tent of undyed linen for two, 2.6 m across, 3.4 m deep, 2 m high, on two crossed pairs of poles and
+  a ridge pole; its front flaps folded back over a dark inside (no way in), pegs and ropes at the sides. Box: the cloth.
+* archery_target: a straw butt 1.1 m across, bound with rope, painted with a red ring and spot on linen, on a three-legged
+  stand; four arrows in it. The front (the face shot at) to -Y. Box 1.2 x 0.9 x 1.7.
+
 Closed, opaque meshes (but for faces other parts hide: `raised`, `sides_only`); textures RGB, albedo x ambient occlusion, no metal (trees.py). Wood grain, plank seams and
 shingle rows are procedural, in object space, by the axis the part runs along (the `_x`, `_y`, `_z` materials).
 No normal maps: the engine draws models without them (only the terrain and the indoor walls have them).
@@ -174,10 +181,10 @@ MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder"
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
           "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
-          "guild_spirit", "guild_mind", "oak_temple"]
+          "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512,
-            "cellar_door": 512}  # default 1024
+            "cellar_door": 512, "guard_tent": 512, "archery_target": 512}  # default 1024
 # Thin parts that would get less than a texel across (glazing bars, hinges): their tag's scale in the unwrap.
 BOOST = {name: {"bar": 1.6, "iron": 1.6} for name in ("timber_frame_house", "izba", "wooden_church")}
 BOOST.update({name: {"pestle": 3.0, "mortar": 1.5, "bloom": 3.0, "leaf": 2.0, "stem": 3.0, "stems": 2.0, "tie": 3.0, "cord": 3.0, "rope": 3.0, "sign": 1.6, "face": 2.5, "sun": 2.0,
@@ -2766,7 +2773,69 @@ def build_oak_temple(b, M):
         roofed_pole(b, M, s * 2.7, yw - 1.9, 3.6, 920 + s, tiers=2)
 
 
+def build_guard_tent(b, M):
+    w, d, h = 1.3, 1.7, 2.0  # half across, half deep, the ridge
+    rope, cloth = M["hay"], M["linen"]
+    # The two sides, slack between ridge and ground, a thin closed sheet each; their feet a little out.
+    for s in (-1, 1):
+        n = 6
+        out = [(s * w * (t ** 0.88), h * (1 - t) + 0.02) for t in (k / n for k in range(n + 1))]
+        inner = [(x - s * 0.03, z - 0.03) for x, z in out]
+        b.add(extrude(out + inner[::-1], (0, 0, 0), (1, 0, 0), (0, 0, 1), 2 * d), cloth, "root", "side")
+    # The back's cloth and the dark inside behind the open front.
+    b.add(extrude([(-w + 0.03, 0.0), (w - 0.03, 0.0), (0, h - 0.04)], (0, d - 0.06, 0), (1, 0, 0), (0, 0, 1), 0.04), cloth, "root", "back")
+    b.add(extrude([(-w + 0.1, 0.0), (w - 0.1, 0.0), (0, h - 0.16)], (0, -d + 0.35, 0), (1, 0, 0), (0, 0, 1), 0.04), M["pane"], "root", "dark")
+    # The front flaps, folded back against the sides.
+    for s in (-1, 1):
+        b.add(extrude([(s * w * 0.97, 0.03), (s * w * 0.52, 0.03), (s * 0.03, h - 0.1)], (0, -d - 0.02, 0), (1, 0, 0), (0, 0, 1), 0.05),
+              cloth, "root", "flap")
+    # Poles: a crossed pair at each end, the ridge pole over them.
+    for y in (-d - 0.08, d + 0.08):
+        for s in (-1, 1):
+            b.add(log((s * (w + 0.03), y, -SINK), (-s * 0.16, y + s * 0.03, h + 0.3), 0.035, n=6), M["wood_z"], "root", "pole")
+    b.add(log((0, -d - 0.25, h + 0.05), (0, d + 0.25, h + 0.05), 0.035, n=6), M["wood_y"], "root", "ridge")
+    # Pegs and ropes at the sides.
+    for s in (-1, 1):
+        for y in (-d + 0.3, 0.0, d - 0.3):
+            b.add(log((s * (w * 0.62), y, h * 0.42), (s * (w + 0.55), y, 0.04), 0.012, n=4), rope, "root", "rope")
+            b.add(log((s * (w + 0.52), y, -0.15), (s * (w + 0.6), y, 0.14), 0.022, n=5), M["wood_z"], "root", "peg")
+    # A bedroll by the entry.
+    b.add(log((-0.45, -d - 0.5, 0.12), (0.3, -d - 0.55, 0.12), 0.13, n=9), M["herb_brown"], "root", "roll")
+
+
+def build_archery_target(b, M):
+    zc, r, t = 1.12, 0.55, 0.26  # the butt's middle, radius, thickness
+    tilt = math.radians(8)  # leaning back on its stand
+    back, up = V((0, math.cos(tilt), -math.sin(tilt))), V((0, math.sin(tilt), math.cos(tilt)))
+    c = V((0, 0, zc))
+
+    def disc(rad, y0, y1, n=20):
+        p, q = c + back * y0, c + back * y1
+        return tube([(tuple(p), rad, rad), (tuple(q), rad, rad)], sub=1, n=n, ref=V((1, 0, 0)))
+    b.add(disc(r, 0, t), M["hay"], "root", "butt")
+    for rad, y in ((r + 0.02, 0.05), (r + 0.02, 0.17)):  # its bindings
+        b.add(disc(rad, y, y + 0.04), M["leather"] if "leather" in M else M["wood_y"], "root", "band")
+    for rad, y, col in ((0.46, -0.012, "linen"), (0.33, -0.018, "paint_red"), (0.23, -0.024, "linen"), (0.1, -0.03, "paint_red")):
+        b.add(disc(rad, y, 0.01), M[col], "root", "face")
+    # The stand: two legs in front of... beside the butt, one behind, a bar under it.
+    for s in (-1, 1):
+        b.add(log((s * 0.62, -0.12, -SINK), (s * 0.2, 0.36, 1.8), 0.045, n=7), M["wood_z"], "root", "leg")
+    b.add(log((0, 1.0, -SINK), (0, 0.34, 1.75), 0.045, n=7), M["wood_z"], "root", "leg")
+    b.add(log((-0.62, 0.1, 0.56), (0.62, 0.1, 0.56), 0.04, n=7), M["wood_x"], "root", "bar")
+    # Arrows in it, their feathers out.
+    for x, z, dx, dz in ((0.06, 0.05, 0.05, 0.05), (-0.17, 0.14, -0.06, 0.1), (0.24, -0.2, 0.1, 0.02), (-0.05, -0.33, 0.0, 0.12)):
+        tip = c + V((x, 0, 0)) + up * z
+        tail = tip + V((dx, -0.62, dz))
+        b.add(log(tuple(tip), tuple(tail), 0.009, n=5), M["wood_y"], "root", "arrow")
+        for k in range(3):
+            a = 2 * math.pi * k / 3
+            o = V((math.cos(a), 0, math.sin(a)))
+            b.add(box(tuple(tail + V((0, 0.07, 0)) + o * 0.022), (0.03 if k == 0 else 0.018, 0.12, 0.018 if k == 0 else 0.03)), M["bone"], "root", "feather")
+
+
 BUILDERS = {
+    "guard_tent": build_guard_tent,
+    "archery_target": build_archery_target,
     "log_house": build_log_house,
     "log_house_small": build_log_house_small,
     "log_house_shingle": build_log_house_shingle,

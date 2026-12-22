@@ -1134,6 +1134,8 @@ fleeing monsters, hiring.
 hunters with a bow, an axe and fur armour): in Laumkiemis Norbutas stands on the west road, Dargis on the track east,
 Gintaras walks the street. Walkers like the others, one talk file for the three. Attacked, they shoot, come nearer and strike
 with the axe: stronger than the party at the start. They do not help against monsters yet.
+Two more keep the hill fort Ąžuolkalnis (plan [fort-guards](plan/fort-guards.feature.md)): Skomantas walks from the fort to
+the village well and back, the archer Vykintas stands in the fort by his target; a tent there is theirs.
 
 ## Quests
 

@@ -1,0 +1,11 @@
+# Skomantas, the guard between the hill fort and the village (plan fort-guards).
+greeting
+Walk with me, or stand aside. I have the ramp to climb before the sun turns.
+
+topic road The road
+Up from the well, past the fields, up the ramp, once round the wall and down again. The rats give me room. The boys
+do not: they march behind me with sticks.
+
+topic village The village
+Laumkiemis has no wall, so we are the wall. Three stand below, one above, and I am the rope between them. If you hear
+a horn from the hill, bring your people up through the gate and ask nothing.

@@ -63,6 +63,8 @@ barn	Barn	barn				10.4 7.4 3.2
 well_sweep	Sweep well	well_sweep				1.4 1.4 0.75; 0.4 0.4 3 -2.2 0
 altar	Fire altar	altar		brazier	0 1.12 0	1.9 1.9 1.6
 pier	Pier	pier				1.7 8.1 0.35 0 3.95
+guard_tent	Guards' tent	guard_tent				2.5 3.5 1.9
+archery_target	Archery target	archery_target				1.2 0.9 1.7 0 0.2
 palisade	Palisade	palisade				6 0.45 3 0 -0.07
 palisade_gate	Gate	palisade_gate				2.8 2.8 4 -3 0; 2.8 2.8 4 3 0; 0.12 1.75 3 -1.7 -0.93; 0.12 1.75 3 1.7 -0.93
 haystack	Haystack	haystack				

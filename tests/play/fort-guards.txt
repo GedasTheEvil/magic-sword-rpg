@@ -1,0 +1,5 @@
+# Plan fort-guards: before the gate of the hill fort Ąžuolkalnis.
+map pagirys
+at 124.5 131
+face 35
+time 10:00

@@ -1,0 +1,10 @@
+# Plan fort-guards: Vykintas in the fort talks (Space).
+map pagirys
+size 960x540
+at 107.8 109
+face 90
+wait 3
+key Space
+wait 2
+expect screen == talk
+shot talk
