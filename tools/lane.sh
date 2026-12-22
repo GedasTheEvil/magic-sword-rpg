@@ -108,7 +108,11 @@ rebase_lane() {
 		out=$(git -C "$dir" rebase main 2>&1)
 	fi
 	code=$?
-	[ "$code" = 0 ] && return
+	if [ "$code" = 0 ]; then
+		# Main may have moved while a conflict was open.
+		git merge-base --is-ancestor main "$(git -C "$dir" rev-parse HEAD)" || rebase_lane "$dir"
+		return
+	fi
 	files=$(git -C "$dir" diff --name-only --diff-filter=U)
 	[ -n "$files" ] || fail "rebase failed in $dir:"$'\n'"$out"
 	fail "conflict in $dir (fix, git add, finish again):"$'\n'"$files"
@@ -156,12 +160,12 @@ cmd_finish() {
 		say "$name: nothing to merge, all of it is on main"
 	else
 		local mine theirs both
-		theirs=$(git diff --name-only --no-renames main "$name" | sort)
+		theirs=$(git diff --name-only --no-renames main "$name" | LC_ALL=C sort)
 		mine=$({
 			git diff --name-only --no-renames HEAD
 			git ls-files --others --exclude-standard
-		} | sort -u)
-		both=$(comm -12 <(echo "$theirs") <(echo "$mine") | grep .)
+		} | LC_ALL=C sort -u)
+		both=$(LC_ALL=C comm -12 <(echo "$theirs") <(echo "$mine") | grep .)
 		[ -z "$both" ] || fail "uncommitted changes in the main folder that the merge touches (ask the user):"$'\n'"$both"
 
 		local scenarios=()

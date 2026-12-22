@@ -90,9 +90,14 @@ git -C "$lane" checkout -q b.txt
 main_at "$before" 'after failures'
 [ -d "$lane" ] || fail "lane gone after a failure"
 
-# Main's own uncommitted change to a file the lane touches: refused, untouched.
+# Main's own uncommitted change to a file the lane touches: refused, untouched. Names that sort differently by locale
+# and by byte: comm must not complain or miss one.
 echo mine >a.txt
+echo x >.a
+echo x >B.txt
 run 1 finish two
+[[ $out != *comm:* ]] || fail "sort order: $out"
+rm .a B.txt
 has 'main folder' 'main dirty refusal'
 [ "$(cat a.txt)" = mine ] || fail "main folder's change lost"
 main_at "$before" 'dirty main'
@@ -110,6 +115,8 @@ has 'markers' 'markers left'
 main_at "$before" 'conflict'
 echo both >"$lane/a.txt"
 git -C "$lane" add a.txt
+echo later >d.txt
+git add d.txt && git commit -q -m 'main moves during the conflict'
 run 0 finish two
 [ "$(cat a.txt)" = both ] || fail "resolved file not on main: $(cat a.txt)"
 [ ! -e "$lane" ] || fail "worktree kept after the conflict"
