@@ -1,0 +1,7 @@
+# spells-through-walls: the test dungeon's entry room, its east wall a few steps ahead; Eglė's quick spell is Sparks
+# (key 4, then Z): the sparks bounce back off the wall.
+map test-dungeon
+at 2.5 22
+face 270
+skill 4 air normal 3
+quick 4 sparks

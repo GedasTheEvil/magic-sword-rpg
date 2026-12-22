@@ -27,8 +27,9 @@ constexpr float HIT_SLACK = 0.25f; // metres past a monster's radius a spell's m
 
 } // namespace
 
-bool FightState::blocked(float ax, float ay, float az, float bx, float by, float bz) const {
-	if (!world_.empty() && !world_.clear(ax, ay, az, bx, by, bz))
+bool FightState::blocked(float bx, float by, float bz) const {
+	// The step's end alone (plan spells-through-walls): a SPELL_STEP is too short for MonsterGround::clear's samples.
+	if (!world_.empty() && !world_.openAt(bx, by, bz))
 		return true;
 	return std::ranges::any_of(decor_, [&](const Obstacle& o) {
 		return o.blocks && by >= o.y && by <= o.top() && o.contains(bx, bz);
@@ -208,7 +209,7 @@ bool FightState::flySpell(const FightParty& p, Missile& m, float seconds) {
 		m.dy = ty / d;
 		m.dz = tz / d;
 		const float nx = m.x + m.dx * sub, ny = m.y + m.dy * sub, nz = m.z + m.dz * sub;
-		if (blocked(m.x, m.y, m.z, nx, ny, nz)) {
+		if (blocked(nx, ny, nz)) {
 			say(who + " is stopped by something in the way");
 			return false;
 		}
@@ -255,10 +256,10 @@ bool FightState::flySpark(const FightParty& p, Missile& m, float seconds) {
 		m.dy -= GRAVITY * dt;
 		const float nx = m.x + m.dx * dt, nz = m.z + m.dz * dt;
 		float ny = m.y + m.dy * dt;
-		if (blocked(m.x, m.y, m.z, nx, ny, nz)) { // off a wall: back along the axis that was blocked
-			if (!blocked(m.x, m.y, m.z, m.x - m.dx * dt, m.y, m.z + m.dz * dt))
+		if (blocked(nx, ny, nz)) { // off a wall: back along the axis that was blocked
+			if (!blocked(m.x - m.dx * dt, m.y, m.z + m.dz * dt))
 				m.dx = -m.dx * SPARK_GRIP;
-			else if (!blocked(m.x, m.y, m.z, m.x + m.dx * dt, m.y, m.z - m.dz * dt))
+			else if (!blocked(m.x + m.dx * dt, m.y, m.z - m.dz * dt))
 				m.dz = -m.dz * SPARK_GRIP;
 			else {
 				m.dx = -m.dx * SPARK_GRIP;

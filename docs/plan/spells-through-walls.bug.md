@@ -1,6 +1,6 @@
 # Spell bolts and sparks fly through hills and indoor walls
 
-Status: draft 2026-12-22, size S, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 Found 2026-12-22 by reading the code (plan free-shot), not yet seen in the running game.
 
@@ -40,4 +40,17 @@ and leaves both ends out: a step that short has no sample, so it is always clear
 
 ## Play-test
 
-* A play script indoors, Sparks learned, facing a wall two steps away: the sparks bounce back, none vanish through it.
+`bin/game --play tests/play/spells-through-walls.txt` (the test dungeon, a wall 5.5 m ahead, not two steps: nearer,
+the sparks come back under the view; Eglė knows Sparks).
+
+* Press 4, then Z, and watch: the sparks reach the wall and come back into the room, then lie on the floor. None
+  vanishes into the wall.
+* Walk up to a wall or into a corner and cast again (4, Z): no spark gets through, from close by either.
+* With a monster (any fight): a bolt cast as it ducks behind a corner or a hill says "is stopped by something in the
+  way"; a bolt at one in the open or up a slope still lands.
+
+## Implemented notes
+
+* `FightState::blocked` asks `MonsterGround::openAt` at the step's end; the call of `clear` (never sampled a step that
+  short) is gone.
+* Indoors a spark now also bounces off a riser too high for its hover (about 0.35 m) instead of hopping onto it.

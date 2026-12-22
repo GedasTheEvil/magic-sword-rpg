@@ -9,6 +9,7 @@
 #include "../../src/rules/item.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/world/collision.h"
+#include "../../src/world/indoor.h"
 #include "../../src/world/map_state.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
@@ -565,6 +566,112 @@ TEST_CASE("animal-click-no-attack: a click refuses a timid monster alone, naming
 	CHECK(clickRefusal(*tables.monster("cow")) == "Cow can't talk");
 	CHECK_FALSE(clickRefusal(*tables.monster("rat")).has_value());
 	CHECK_FALSE(clickRefusal(ratRow()).has_value());
+}
+
+// --- Spells and walls (plan spells-through-walls) ---
+
+namespace {
+
+// Indoors: the party at 64, 64 in a room whose north wall is 2 m ahead; a second room behind it, the rat in it.
+struct Walled : Field {
+	IndoorMap map;
+
+	Walled() {
+		MapErrors bad("walled");
+		map = parseIndoorText(
+			"indoor walled\ntextures stone stone stone\n"
+			"sector near floor 0 ceil 4 poly 60,62 68,62 68,68 60,68\n"
+			"sector far floor 0 ceil 4 poly 60,54 68,54 68,61.5 60,61.5\n",
+			bad
+		);
+		REQUIRE(bad.empty());
+		map.monsters = {{.id = "test-rat", .x = 64.f, .z = 60.f}};
+		tables.monsters[0].hp = 100;
+		enter("walled", MonsterGround(map));
+		REQUIRE(fight.alive() == 1);
+	}
+};
+
+// The spells' missiles in flight alone: the monsters stand.
+void flySpells(Field& f, float seconds) {
+	for (float t = 0.f; t < seconds; t += 1.f / 60.f)
+		f.fight.flyMissiles(f.who(), 1.f / 60.f);
+}
+
+} // namespace
+
+TEST_CASE("spells-through-walls: a bolt stops at a hill in the way") {
+	Field f;
+	f.tables.monsters[0].hp = 100;
+	f.region.text.monsters[0].z = 56.f;
+	for (int i = 0; i < 64; i++)
+		f.region.heights[static_cast<size_t>(30 * 64 + i)] = 4.f; // a ridge at z 60
+	f.enter("field");
+	f.party.members[3].spells = {"fire_bolt"};
+	REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, "fire_bolt"), 0, -1, 0));
+	flySpells(f, 1.f);
+	CHECK(f.fight.monsters()[0].health == 100);
+	CHECK(says(f.fight.takeEvents(), "is stopped by something in the way"));
+}
+
+TEST_CASE("spells-through-walls: a bolt stops at an indoor wall") {
+	Walled f;
+	f.party.members[3].spells = {"fire_bolt"};
+	REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, "fire_bolt"), 0, -1, 0));
+	flySpells(f, 1.f);
+	CHECK(f.fight.monsters()[0].health == 100);
+	CHECK(f.fight.missiles().empty());
+	CHECK(says(f.fight.takeEvents(), "is stopped by something in the way"));
+}
+
+TEST_CASE("spells-through-walls: sparks bounce off an indoor wall, none go through it") {
+	Walled f;
+	f.party.members[3].spells = {"sparks"};
+	REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, "sparks"), -1, -1, 0));
+	for (int i = 0; i < 180; i++) {
+		f.fight.flyMissiles(f.who(), 1.f / 60.f);
+		for (const FightState::Missile& m : f.fight.missiles())
+			REQUIRE(m.z >= 62.f);
+	}
+	REQUIRE(f.fight.missiles().size() == 3);
+	for (const FightState::Missile& m : f.fight.missiles())
+		CHECK(m.z > 62.5f); // thrown back into the room
+	CHECK(f.fight.monsters()[0].health == 100);
+}
+
+TEST_CASE("spells-through-walls: a bolt close to a wall, or up a slope, still flies and lands") {
+	Walled wall;
+	wall.body.z = 62.05f; // at the wall, the rat on this side of it
+	wall.map.monsters[0].z = 66.f;
+	wall.here.clear();
+	wall.enter("walled-again", MonsterGround(wall.map));
+	wall.party.members[3].spells = {"fire_bolt"};
+	FightParty back = wall.who();
+	back.yawDeg = 180.f;
+	REQUIRE(wall.fight.cast(back, 3, spellRow(wall.tables, "fire_bolt"), 0, -1, 0));
+	flySpells(wall, 1.f);
+	CHECK(wall.fight.monsters()[0].health < 100);
+
+	Field hill;
+	hill.tables.monsters[0].hp = 100;
+	hill.region.text.monsters[0].z = 56.f;
+	for (int j = 0; j < 32; j++)
+		for (int i = 0; i < 64; i++) // rising 0.2 m a metre north of the party
+			hill.region.heights[static_cast<size_t>(j * 64 + i)] = static_cast<float>(32 - j) * 0.4f;
+	hill.enter("field");
+	hill.party.members[3].spells = {"fire_bolt"};
+	REQUIRE(hill.fight.cast(hill.who(), 3, spellRow(hill.tables, "fire_bolt"), 0, -1, 0));
+	flySpells(hill, 1.f);
+	CHECK(hill.fight.monsters()[0].health < 100);
+}
+
+TEST_CASE("spells-through-walls: the scope: Tremor still hits a monster behind an indoor wall") {
+	Walled f;
+	Character& egle = f.party.members[3];
+	egle.spells = {"tremor"};
+	egle.skills[static_cast<size_t>(Skill::Earth)] = {2, Rank::Normal}; // 2 + 2
+	REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, "tremor"), -1, -1, 0));
+	CHECK(f.fight.monsters()[0].health == 96);
 }
 
 // --- The free shot (plan free-shot) ---

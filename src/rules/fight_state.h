@@ -270,8 +270,8 @@ class FightState {
 	// A spell's missile one step on: false once it is spent.
 	bool flySpell(const FightParty& p, Missile& m, float seconds);
 	bool flySpark(const FightParty& p, Missile& m, float seconds);
-	// Whether the way from a to b is blocked: the ground, a wall, a decor's box (a tree).
-	[[nodiscard]] bool blocked(float ax, float ay, float az, float bx, float by, float bz) const;
+	// Whether a short step ending at b is blocked: the ground, a wall, a decor's box (a tree).
+	[[nodiscard]] bool blocked(float bx, float by, float bz) const;
 	void castBolt(const FightParty& p, int member, const SpellRow& spell, SkillLevel known, int monster);
 	void castSparks(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void castTremor(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
