@@ -196,6 +196,11 @@ std::optional<Trip> tripOver(const Region& region, Side side, float x, float z, 
 	return trip;
 }
 
+const CoachRoute* coachOn(const std::vector<CoachRoute>& routes, int weekday) {
+	const auto it = std::ranges::find_if(routes, [weekday](const CoachRoute& c) { return c.runsOn(weekday); });
+	return it == routes.end() ? nullptr : &*it;
+}
+
 Trip coachTrip(const CoachRoute& route) {
 	Trip trip;
 	trip.map = route.region;

@@ -35,6 +35,6 @@ coach, 2 days; every coach from Kernavė costs 20 gold a day, so 2 days are 40 g
 
 ## Play-test
 
-* `bin/game --play tests/play/coach-medvegalis.txt`: at Kernavė's stable with 100 gold, 12 food. Space: two tiles,
-  Pagirys 1 day, 20 gold, and Medvėgalis 2 days, 40 gold. Ride to Medvėgalis: 2 days later in front of its stable, 60 gold,
-  still 12 food. Turn round, ride back for 40.
+* `bin/game --play tests/play/coach-medvegalis.txt`: at Kernavė's stable on a Fourth Day with 100 gold, 12 food. Space:
+  one tile, Medvėgalis 2 days, 40 gold. Ride: 2 days later in front of its stable, 60 gold, still 12 food. Turn round:
+  Space, the one tile there is Kernavė, ride back for 40.

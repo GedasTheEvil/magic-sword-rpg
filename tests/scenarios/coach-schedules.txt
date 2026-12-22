@@ -1,0 +1,34 @@
+# coach-schedules: Kernavė's stable has today's tile alone: Pagirys on a Third Day, Medvėgalis after a night's rest.
+map kernave
+size 1280x720
+at 289 363.6
+face 81.3
+day 1
+time 23:00
+gold 300
+food 12
+wait 5
+key Space
+wait 3
+expect screen == building
+expect weekday == 3
+shot third-day
+key Escape
+wait 1
+key R
+wait 1
+expect screen == rest
+click 43.2 65.5
+wait 2s
+expect day == 2
+key Escape
+wait 1
+expect screen == game
+key Space
+wait 3
+expect screen == building
+shot fourth-day
+click 53 68.4
+wait 3
+expect map == medvegalis
+expect gold == 260

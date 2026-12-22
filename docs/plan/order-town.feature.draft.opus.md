@@ -16,7 +16,7 @@ Split on 2026-12-20 (the user: no draft above M) from the first order-town draft
 
 * Name (the user, 2026-12-19): **Ritterburg** (Kreuzwald was the other choice). North of Kernavė
   (`edge north ritterburg 7` there, `edge south kernave 7` here; the Order holds lands north and west, game-lore.md
-  The world). A stable with a coach: from Kernavė 20 gold a day (design.md, Walking and the coach), 2 days (the agent's); its own coach rests on Sunday (the user, 2026-12-22; plan [coach-schedules](coach-schedules.feature.draft.sonet.md)).
+  The world). A stable with a coach: from Kernavė 20 gold a day (design.md, Walking and the coach), 2 days (the agent's); its own coach rests on Sunday (the user, 2026-12-22; plan [coach-schedules](coach-schedules.feature.md)).
 * The region (`tools/map/region_gen.py` once, then terrain.py): the Order's castle (plan order-castle), a walled
   town beside it (Germanic houses from plan peoples-houses; a post mill outside), the stone church (plan
   stone-church), a Baltic village outside the walls (existing Baltic models). Faction `germanic` (plan reputation).

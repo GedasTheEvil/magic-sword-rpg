@@ -1,0 +1,20 @@
+# coach-schedules: Laumkiemis' stable on a Second Day: no coach tile, "No coach leaves today."
+map pagirys
+size 1280x720
+at 241.8 320
+face 270
+day 7
+gold 300
+food 12
+wait 5
+key Space
+wait 3
+expect screen == building
+expect weekday == 2
+shot none
+# The first tile is Leave: no coach tile before it.
+click 46.8 68.4
+wait 3
+expect screen == game
+expect map == pagirys
+expect gold == 300

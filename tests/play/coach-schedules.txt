@@ -1,0 +1,9 @@
+# Plan coach-schedules: at Kernavė's stable on a Third Day (day 1), one tile: Pagirys. Rest (R) till the next day: one
+# tile, Medvėgalis.
+map kernave
+at 289 363.6
+face 81.3
+day 1
+time 23:00
+gold 300
+food 12

@@ -1,6 +1,6 @@
 # Coach schedules: the day of the week decides where the coach goes
 
-Status: draft 2026-12-22, size S, needs [weekdays](weekdays.feature.md), [coach-medvegalis](coach-medvegalis.feature.md) first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs [weekdays](weekdays.feature.md), [coach-medvegalis](coach-medvegalis.feature.md) first.
 
 ## Idea
 
@@ -35,9 +35,23 @@ by coming back (the game keeps small secrets, design.md Items, Unidentified item
   there is Medvėgalis' then (refused for gold as before).
 * design.md (Walking and the coach) says it; the stable's building texts name no destination.
 
+## As built
+
+* The agent's choices where the plan left it open:
+  * "No coach leaves today." replaces the stable's whole text: the texts speak of a wagon ready to go.
+  * A ride locked by a quest (plan travel-locks) on its day shows the same: no tile, the same line.
+  * Two rides of a stable sharing a weekday are an error also when a quest locks one.
+* `CoachRoute::weekdays` (bits, `weekdayOf`'s numbering) and `coachOn` (the day's ride); the screen reads the game's
+  clock (`LinkScreens::setClock`). Nothing new is saved.
+* The building texts of Kernavė's and Medvėgalis' stables lost their destinations.
+* Sunday off for Slavic and Germanic towns: design.md only, as the plan says.
+* Tests: `tests/unit/travel_test.cpp` (the shipped week, the table's errors), scenarios `coach-schedules` and
+  `coach-schedules-none`; `coach` and `coach-medvegalis` start on `day 1` and `day 2`.
+
 ## Play-test
 
-* `bin/game --play tests/play/coach-schedules.txt`: at Kernavė's stable, 300 gold, a third day. Space: one tile, Pagirys.
-* Rest till the next day (R), Space: one tile, Medvėgalis.
-* `tests/play/coach-schedules.none.txt`: Laumkiemis' stable on a second day: no tile, "No coach leaves today."
+* `bin/game --play tests/play/coach-schedules.txt`: at Kernavė's stable, 300 gold, a Third Day, 23:00. Space: one tile,
+  Pagirys. Leave, rest till the next day (R), Space: one tile, Medvėgalis.
+* `bin/game --play tests/play/coach-schedules.none.txt`: Laumkiemis' stable on a Second Day: no tile, "No coach leaves
+  today."
 * Nothing on the screen says when any other coach goes.

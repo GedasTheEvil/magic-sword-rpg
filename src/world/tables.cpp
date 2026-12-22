@@ -846,24 +846,51 @@ std::vector<EnchantmentRow> parseEnchantments(std::string_view text, MapErrors& 
 
 namespace {
 
-// A `coach` cell (plan coach): `REGION STABLE DAYS GOLD`, several apart by `;`.
+// The weekdays of a coach (plan coach-schedules), digits 1 (First Day) to 7, each once, as CoachRoute's bits; 0: not
+// such a word.
+std::uint8_t weekdayBits(std::string_view digits) {
+	unsigned bits = 0;
+	for (const char d : digits) {
+		if (d < '1' || d - '1' >= static_cast<int>(std::size(WEEKDAY_IDS)))
+			return 0;
+		const unsigned bit = 1U << static_cast<unsigned>(d - '1');
+		if ((bits & bit) != 0)
+			return 0;
+		bits |= bit;
+	}
+	return static_cast<std::uint8_t>(bits);
+}
+
+// A `coach` cell (plan coach): `REGION STABLE DAYS GOLD WEEKDAYS`, several apart by `;`, one a day at most (plan
+// coach-schedules).
 std::vector<CoachRoute> readCoaches(TsvReader& r) {
+	unsigned taken = 0;
 	std::vector<CoachRoute> routes;
 	std::istringstream cell{std::string(r.cell("coach"))};
 	for (std::string part; std::getline(cell, part, ';');) {
 		std::istringstream words(part);
 		CoachRoute route;
-		std::string word, rest;
-		const bool plain = static_cast<bool>(words >> route.region >> route.stable >> route.days >> route.gold);
+		std::string word, rest, weekdays;
+		const bool plain = static_cast<bool>(
+			words >> route.region >> route.stable >> route.days >> route.gold >> weekdays
+		);
+		route.weekdays = weekdayBits(weekdays);
 		// plan travel-locks: `needs QUEST` after the fare
 		const bool tail = !(words >> word) || (word == "needs" && words >> route.needs && !(words >> rest));
-		if (!plain || !tail || route.days < 1 || route.gold < 0) {
+		if (!plain || !tail || route.days < 1 || route.gold < 0 || route.weekdays == 0) {
 			r.error(
 				"coach",
-				"'" + part + "' is not REGION STABLE DAYS GOLD [needs QUEST] (1 day or more, 0 gold or more)"
+				"'" + part +
+					"' is not REGION STABLE DAYS GOLD WEEKDAYS [needs QUEST] (1 day or more, 0 gold or more, weekdays "
+					"1 to 7, each once)"
 			);
 			return {};
 		}
+		if ((taken & route.weekdays) != 0) {
+			r.error("coach", "'" + part + "' shares a weekday with another ride: a stable has one a day");
+			return {};
+		}
+		taken |= route.weekdays;
 		routes.push_back(std::move(route));
 	}
 	return routes;

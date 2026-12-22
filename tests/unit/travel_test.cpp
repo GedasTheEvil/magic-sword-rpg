@@ -5,6 +5,7 @@
 #include "../../src/rules/rest.h"
 #include "../../src/rules/talk_options.h"
 #include "../../src/rules/travel.h"
+#include "../../src/world/calendar.h"
 #include "../../src/world/map_check.h"
 #include <algorithm>
 #include <optional>
@@ -119,7 +120,7 @@ TEST_CASE("coach: the tile says the days and the fare; a purse too short greys i
 TEST_CASE("coach: a buildings.tsv coach cell: one route, several, and its errors") {
 	MapErrors errors("b");
 	const std::vector<BuildingRow> rows = parseBuildings(
-		BUILDINGS_HEAD + "a\tA\tt\tnorth b 1 30; south c 2 45\nb\tB\tt\nc\tC\tt\t\n",
+		BUILDINGS_HEAD + "a\tA\tt\tnorth b 1 30 1357; south c 2 45 246\nb\tB\tt\nc\tC\tt\t\n",
 		errors
 	);
 	CHECK(errors.empty());
@@ -130,26 +131,64 @@ TEST_CASE("coach: a buildings.tsv coach cell: one route, several, and its errors
 	CHECK(rows[0].coaches[1].days == 2);
 	CHECK(rows[0].coaches[1].gold == 45);
 	CHECK(rows[1].coaches.empty());
+	CHECK(rows[0].coaches[0].runsOn(0)); // plan coach-schedules: 1, First Day
+	CHECK_FALSE(rows[0].coaches[0].runsOn(1));
+	CHECK(rows[0].coaches[1].runsOn(1));
 
 	for (const char* cell :
 		 {"north a 1",
-		  "north a 0 30",
-		  "north a 1 -5",
-		  "north a 1 30 more",
-		  "north a 1 30 needs",
-		  "north a 1 30 needs q r",
-		  "north a one 30"}) {
+		  "north a 0 30 1",
+		  "north a 1 -5 1",
+		  "north a 1 30 1 more",
+		  "north a 1 30 1 needs",
+		  "north a 1 30 1 needs q r",
+		  "north a one 30 1",
+		  "north a 1 30", // plan coach-schedules: no days, a day 0 or 8, a day twice
+		  "north a 1 30 needs q",
+		  "north a 1 30 0",
+		  "north a 1 30 18",
+		  "north a 1 30 131",
+		  "north a 1 30 daily"}) {
 		CAPTURE(cell);
 		const std::vector<std::string> found = buildingErrors(std::string("a\tA\tt\t") + cell + "\n");
 		REQUIRE(found.size() == 1);
-		CHECK(found[0].find("REGION STABLE DAYS GOLD") != std::string::npos);
+		CHECK(found[0].find("REGION STABLE DAYS GOLD WEEKDAYS") != std::string::npos);
 	}
-	const std::vector<BuildingRow> locked = parseBuildings(BUILDINGS_HEAD + "a\tA\tt\tnorth a 1 30 needs q\n", errors);
+	const std::vector<std::string> shared = buildingErrors("a\tA\tt\tnorth a 1 30 13; south a 1 30 34\n");
+	REQUIRE(shared.size() == 1);
+	CHECK(shared[0].find("shares a weekday") != std::string::npos);
+	const std::vector<BuildingRow> locked = parseBuildings(
+		BUILDINGS_HEAD + "a\tA\tt\tnorth a 1 30 1 needs q\n",
+		errors
+	);
 	REQUIRE(locked.size() == 1);
 	CHECK(locked[0].coaches[0].needs == "q"); // plan travel-locks
-	const std::vector<std::string> unknown = buildingErrors("a\tA\tt\tnorth nowhere 1 30\n");
+	const std::vector<std::string> unknown = buildingErrors("a\tA\tt\tnorth nowhere 1 30 1\n");
 	REQUIRE(unknown.size() == 1);
 	CHECK(unknown[0] == "b:2: coach: unknown building 'nowhere'");
+}
+
+TEST_CASE("coach-schedules: a stable's one ride of each weekday, Medvėgalis' none on the first") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	const auto rides = [&](const char* id) {
+		const BuildingRow* stable = tables->building(id);
+		REQUIRE(stable != nullptr);
+		std::vector<std::string> to;
+		for (int day = 0; day < WEEKDAYS; day++) {
+			const CoachRoute* c = coachOn(stable->coaches, day);
+			to.emplace_back(c != nullptr ? c->region : "-");
+		}
+		return to;
+	};
+	using Week = std::vector<std::string>;
+	CHECK(
+		rides("kernave_stable") ==
+		Week{"pagirys", "medvegalis", "pagirys", "medvegalis", "pagirys", "medvegalis", "pagirys"}
+	);
+	CHECK(rides("laumkiemis_stable") == Week{"kernave", "-", "kernave", "-", "kernave", "-", "kernave"});
+	CHECK(rides("medvegalis_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "kernave"});
 }
 
 TEST_CASE(

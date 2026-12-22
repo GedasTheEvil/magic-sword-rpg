@@ -15,7 +15,8 @@
 // stays while its tiles are taken, a new talk or another person starts at the first. A quest's tile has the scroll, a
 // tile that takes gold the coin (plan talk-tile-icons); one the selected character cannot take now is greyed, its title
 // says why, a price the purse is short of in red.
-// A stable (plan coach) has a tile per coach its building sells, whoever is picked; taking one gives its trip.
+// A stable (plan coach) has a tile for the coach of the clock's weekday (plan coach-schedules), whoever is picked;
+// taking it gives its trip. On a day with none its text is "No coach leaves today.".
 // All hold the party still. The layouts are GL-free (src/core/dialog_layout.h); this draws them with the ui parts
 // (ui_draw.h) and reads their keys and clicks. A right-click on a portrait: who they are.
 
@@ -31,6 +32,7 @@
 #include "../rules/character.h"
 #include "../rules/party_tables.h"
 #include "../rules/talk_options.h"
+#include "../world/game_time.h"
 #include "../world/links.h"
 #include "../world/tables.h"
 #include "../world/talk.h"
@@ -53,6 +55,8 @@ class LinkScreens : public Screen {
 	void setParty(Party* party, const PartyTables* tables, const int* selected = nullptr, Rng* rng = nullptr);
 	// Who trades in a shop (plan village-shops): 1 to 4 or a click on the party bar's portrait asks for that one.
 	void setSelect(std::function<void(int)> select) { select_ = std::move(select); }
+	// The clock whose weekday picks a stable's coach (plan coach-schedules).
+	void setClock(const GameTime* time) { time_ = time; }
 	// Passes a rented room's night on the clock (plan tavern-bed).
 	void setSleep(std::function<void()> sleep) { sleep_ = std::move(sleep); }
 	void openBuilding(const std::string& id);
@@ -104,6 +108,7 @@ class LinkScreens : public Screen {
 	Party* party_ = nullptr;
 	const PartyTables* partyTables_ = nullptr;
 	const int* selected_ = nullptr;
+	const GameTime* time_ = nullptr;
 	std::string title_, text_;
 	const BuildingRow* building_ = nullptr; // the screen's, for its coaches (plan coach); null: none
 	std::vector<const NpcRow*> people_;
@@ -129,7 +134,9 @@ class LinkScreens : public Screen {
 	[[nodiscard]] bool ready() const; // the party and the tables are set
 	void pick(int person);
 	void setOptions();
-	void addCoaches(); // the building's coach tiles, before Leave
+	void addCoaches(); // the building's coach tile, before Leave
+	// The building's ride today, open to the party, or null (plans coach-schedules, travel-locks).
+	[[nodiscard]] const CoachRoute* todaysCoach() const;
 	// The text of the field (the greeting, a topic's answer, an empty building's) in wrapped lines, and per line
 	// whether it starts a paragraph (plan house-text-overflow).
 	struct TextLines {

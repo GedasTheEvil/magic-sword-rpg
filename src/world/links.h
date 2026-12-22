@@ -92,6 +92,9 @@ using QuestDone = std::function<bool(const std::string& quest)>;
 std::optional<Trip>
 tripOver(const Region& region, Side side, float x, float z, float yawDeg, const QuestDone& done = {});
 
+// The one ride a stable sells on that weekday (weekdayOf's, plan coach-schedules), or null. A locked one is returned
+// too: ask wayOpen.
+[[nodiscard]] const CoachRoute* coachOn(const std::vector<CoachRoute>& routes, int weekday);
 // The ride a stable sells (plan coach).
 Trip coachTrip(const CoachRoute& route);
 

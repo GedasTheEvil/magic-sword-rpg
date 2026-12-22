@@ -5,7 +5,7 @@ Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 202
 ## Idea
 
 The calendar (plan calendar) has days, months and years, no weekdays. The user, 2026-12-22: seven weekdays. First use:
-[coach-schedules](coach-schedules.feature.draft.sonet.md).
+[coach-schedules](coach-schedules.feature.md).
 
 ## Plan
 

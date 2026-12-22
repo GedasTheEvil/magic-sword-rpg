@@ -1,0 +1,7 @@
+# Plan coach-schedules: Laumkiemis' stable on a Second Day (day 7): no coach leaves.
+map pagirys
+at 241.8 320
+face 270
+day 7
+gold 300
+food 12

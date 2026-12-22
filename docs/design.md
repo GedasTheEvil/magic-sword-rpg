@@ -870,18 +870,33 @@ coach; Kernavė - Medvėgalis 7 on foot, 2 by coach (the user, 2026-12-22; plan
 plan: Pagirys 20, Medvėgalis 40). Walking costs food: each day eats what a rest eats (a meal
 a character not dead or stoned), the prompt says so ("Travel to Kernavė? It takes 5 days and 20 food."). Short of
 it (the agent's choice): never refused; the prompt warns, the food goes to 0 and everyone who eats arrives weak. A
-stable's coach rides from stable to stable, for gold (from Laumkiemis 30 the party, from Medvėgalis 40), with no food and no danger on the road (once there
-is any). To come (the user, 2026-12-22; plan [coach-schedules](plan/coach-schedules.feature.draft.sonet.md)): a stable's destination follows
-the day of the week (plan [weekdays](plan/weekdays.feature.md)), one a day, and the schedule is listed nowhere;
-Sunday is a day off for the coaches of Slavic and Germanic towns.
-Its building screen has a tile per route ("Coach to Kernavė: 1 day, 30 gold"), greyed with the fare in red for a
-short purse; the party gets out in front of the other stable's door. The routes are building data: buildings.tsv's
-`coach`, `REGION STABLE DAYS GOLD`, several apart by `;`; the checker wants each region there, its door to that stable
-and a coach back. The agent's choices: no stable keeper to talk to (no tongue is needed), the coach leaves at any hour.
+stable's coach rides from stable to stable, for gold (from Laumkiemis 30 the party, from Medvėgalis 40), with no food
+and no danger on the road (once there is any).
+
+**Coach schedules** (the user, 2026-12-22; plan [coach-schedules](plan/coach-schedules.feature.md)). One
+stable a town, its destination changing with the day of the week, one a day at most. **The schedule is listed nowhere**:
+no text, tile or note names the days or another destination; the player finds it out by coming back (Items,
+Unidentified items: the game keeps small secrets). The building screen has one tile, today's ("Coach to Kernavė: 1 day,
+30 gold"), greyed with the fare in red for a short purse; a day with none has no tile and the text is "No coach leaves
+today." The party gets out in front of the other stable's door. The days (the agent's):
+
+| Stable | To | Weekdays |
+|---|---|---|
+| Kernavė | Pagirys | 1, 3, 5, 7 |
+| Kernavė | Medvėgalis | 2, 4, 6 |
+| Laumkiemis | Kernavė | 1, 3, 5, 7 |
+| Medvėgalis | Kernavė | 2, 4, 6, 7 |
+
+The seventh day is a day off for the coaches of Slavic and Germanic towns (the user, 2026-12-22); the three stables are
+Baltic and run. Nothing checks it yet: it comes with those towns and the regions' factions (plan
+[reputation](plan/reputation.feature.draft.opus.md)). The routes are building data: buildings.tsv's `coach`, `REGION
+STABLE DAYS GOLD WEEKDAYS` (digits 1 to 7), several apart by `;`; the checker wants each region there, its door to that
+stable and a coach back on some day. The agent's choices: no stable keeper to talk to (no tongue is needed), the coach
+leaves at any hour.
 
 **Locked ways** (the user, 2026-12-22; plan [travel-locks](plan/travel-locks.feature.md)): travel that is not
 granted yet is not offered. An edge (`edge SIDE REGION DAYS needs QUEST`) or a coach route (`REGION STABLE DAYS GOLD
-needs QUEST`) names the quest that opens it: until that quest is done there is no prompt, no name on the map, no tile
+WEEKDAYS needs QUEST`) names the quest that opens it: until that quest is done there is no prompt, no name on the map, no tile
 and no message, as if there were no neighbour. Opened, it stays open (the quests done are saved). First use: the way to
 Vilkakalnis, the party's fort; until its region is there only the test region's east edge has one.
 

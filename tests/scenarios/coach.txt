@@ -1,5 +1,7 @@
-# coach: Laumkiemis' stable sells a ride to Kernavė's: 30 gold, a day, no food; the ride back is out of the purse's reach.
+# coach: Laumkiemis' stable sells a ride to Kernavė's: 30 gold, a day, no food; the next day's ride there, to
+# Medvėgalis (plan coach-schedules), is out of the purse's reach.
 map pagirys
+day 1
 at 241.8 320
 face 270
 gold 45

@@ -476,6 +476,8 @@ struct CoachRoute {
 	int days = 1;
 	int gold = 0; // the party's fare
 	std::string needs; // the quest that opens it once done (plan travel-locks); empty: open
+	std::uint8_t weekdays = 0; // the days it runs (plan coach-schedules): bit N is weekdayOf's N
+	[[nodiscard]] bool runsOn(int weekday) const { return (weekdays >> weekday & 1) != 0; }
 };
 
 // A building screen behind a door (`door X Z screen ID`, design.md Links): its name and what shows before anyone is
@@ -483,7 +485,7 @@ struct CoachRoute {
 struct BuildingRow {
 	std::string id, name;
 	std::string text; // the screen's text before a person is picked; with nobody inside, all it shows
-	std::vector<CoachRoute> coaches; // `coach`: REGION STABLE DAYS GOLD, several apart by `;`
+	std::vector<CoachRoute> coaches; // `coach`: REGION STABLE DAYS GOLD WEEKDAYS, several apart by `;`
 	int cure = 0; // the herb woman's price to cure the party's ills (plan party-conditions); 0: not offered
 	int heal = 0, donate = 0; // a church's or temple's prices in gold (plan church-temple); 0: not offered
 	int line = 0;

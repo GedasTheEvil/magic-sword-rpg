@@ -5,6 +5,7 @@
 #include "../core/paths.h"
 #include "../rules/inventory.h"
 #include "../rules/travel.h"
+#include "../world/calendar.h"
 #include <algorithm>
 #include <format>
 #include <string_view>
@@ -95,6 +96,9 @@ void LinkScreens::openBuilding(const std::string& id) {
 	scroll_ = 0;
 	shown_.reset();
 	shop_.setShop(nullptr);
+	// A stable with no ride today says so, and no more (plan coach-schedules): not when, nor where to.
+	if (row != nullptr && !row->coaches.empty() && todaysCoach() == nullptr)
+		text_ = "No coach leaves today.";
 	if (people_.size() == 1) // one inside: they greet the party at once (MM's)
 		pick(0);
 	setOptions();
@@ -161,15 +165,20 @@ void LinkScreens::setOptions() {
 		options_.push_back(o.title);
 }
 
+const CoachRoute* LinkScreens::todaysCoach() const {
+	if (building_ == nullptr || party_ == nullptr || time_ == nullptr)
+		return nullptr;
+	const CoachRoute* c = coachOn(building_->coaches, weekdayOf(time_->day()));
+	const auto done = [this](const std::string& quest) { return questDone(*party_, quest); };
+	return c != nullptr && wayOpen(c->needs, done) ? c : nullptr;
+}
+
 void LinkScreens::addCoaches() {
-	if (building_ == nullptr || party_ == nullptr)
-		return;
-	std::vector<TalkOption> tiles;
-	tiles.reserve(building_->coaches.size());
-	for (const CoachRoute& c : building_->coaches)
-		if (wayOpen(c.needs, [this](const std::string& quest) { return questDone(*party_, quest); })) // travel-locks
-			tiles.push_back(coachOption(c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c.region)), *party_));
-	choices_.insert(choices_.end() - 1, tiles.begin(), tiles.end());
+	if (const CoachRoute* c = todaysCoach())
+		choices_.insert(
+			choices_.end() - 1,
+			coachOption(*c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c->region)), *party_)
+		);
 }
 
 const char* LinkScreens::shown() const {
@@ -263,10 +272,11 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 	const int last = static_cast<int>(choices_.size()) - 1;
 	const TalkOption picked = choices_[static_cast<size_t>(std::clamp(option, 0, last))];
 	if (picked.kind == TalkOption::Kind::Coach) { // the fare is taken on arrival (makeJourney)
-		if (!picked.enabled)
+		const CoachRoute* ride = todaysCoach();
+		if (!picked.enabled || ride == nullptr)
 			return std::nullopt;
 		kind_ = Kind::None;
-		return coachTrip(*std::ranges::find(building_->coaches, picked.id, &CoachRoute::stable));
+		return coachTrip(*ride);
 	}
 	if (picked.kind == TalkOption::Kind::Leave || picked_ < 0 || !ready()) {
 		kind_ = Kind::None;
