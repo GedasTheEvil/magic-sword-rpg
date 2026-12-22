@@ -251,11 +251,11 @@ has a maximum rank per skill (none: cannot learn it). Laumkiemis has three exper
 (the user, 2026-12-20; plan [rank-trainers](plan/rank-trainers.feature.draft.opus.md)); the rest are in the towns.
 A new skill (none to normal) is learned from its trade's teacher, MM7's way, no skill guild (the user, 2026-12-21;
 plan [skill-teachers](plan/solved/skill-teachers.feature.md)): a person whose talk file has `learn SKILL` lines, a
-"Learn Mace (100 gold)" tile each, for the selected character: level 1, normal rank, no skill points. A shop's keeper
+"Learn Mace for 100" tile each, for the selected character: level 1, normal rank, no skill points. A shop's keeper
 without such lines teaches the weapon and armour skills of what it sells and no more. The price is a default per skill
 (`skills.tsv`'s `learn_price`, 50 to 400 gold), haggled by the learner's Merchant skill as an item's; reputation will
 adjust it too. In a guild, learning too needs the membership, the learner's own. A skill known already or too dear is
-refused on the message line. By trade: a magic guild its school and meditation; a smith and an armour merchant the
+refused on its tile ([paid tiles](#people)). By trade: a magic guild its school and meditation; a smith and an armour merchant the
 skills of their stock; a magic shop identify item and repair; a drill yard armsmaster and bodybuilding; a herb woman
 alchemy; a trader identify item, never merchant; a church, a temple or a monastery merchant (the user, 2026-12-22),
 meditation, learning and identify item; a žynys learning and perception; a hunter perception and identify monster; a
@@ -317,8 +317,8 @@ Baltic signs and rune stones (plan [letters-runes](plan/solved/letters-runes.fea
 everyone). The world map comes later and is not limited to a single area (the user, 2026-12-18; plan
 [world-map](plan/world-map.feature.draft.opus.md)). Lore: [game-lore.md](game-lore.md#tongues-and-letters).
 A teacher is a person whose talk file has a `teaches ID` line: their dialog offers it under the greeting ("I can teach
-you Cartography for 500 gold.") and as a "Learn X" tile; the selected character takes it, the price from the purse, once (a second time
-for them: refused, the message line says why, as it does for too little gold). Prices: 100 to 500 gold to start
+you Cartography for 500 gold.") and as a "Learn X" tile; the selected character takes it, the price from the purse, once (known
+already or too little gold: the tile says so, greyed); not while unconscious (plan talk-tile-icons). Prices: 100 to 500 gold to start
 (`knowledge.tsv`), letters and cartography dearer than a tongue. The first teacher: Eitvilas the hunter (cartography).
 
 **Magic guilds** (the user, 2026-12-17; plan [magic-guilds](plan/solved/magic-guilds.feature.md)): a guild per
@@ -338,7 +338,8 @@ sides, Baltic ones only in larger Baltic towns. Whether the other path's guild r
 has a highest level it trains). A level brings skill points (5 + the new level / 10, MM6's; the user,
 2026-12-20) and more health and mana (the current ones rise with the maxima). A hall is a master, a person whose talk
 file has `trains MAX`; a level costs 50 gold times the level the character has (plan
-[training-hall](plan/solved/training-hall.feature.md)). Laumkiemis's: Gedgaudas, the old warrior in the elder's
+[training-hall](plan/solved/training-hall.feature.md)). The master's tile says the next level's price, or why the
+selected character cannot train: "1855 XP needed for level 4", "Can't train above level 10". Laumkiemis's: Gedgaudas, the old warrior in the elder's
 house, trains up to level 10 (the user, 2026-12-20). Health: the class base plus,
 per level, its gain and the endurance bonus (MM's). Mana: the same with the casting attribute (intellect, personality,
 both for the Herbalist, none for the Fighter).
@@ -875,6 +876,12 @@ they are. The tiles fit (plan talk-tiles-fit): four slots to a row, a title too 
 row when its row has one left); at most two rows. When a person has more, they go on pages: Leave stays in the last
 slot, "More (1/2)" before it turns the page (the last back to the first), the mouse wheel over the tiles too. The page
 stays while its tiles are taken; another person or a new talk starts at the first. The walker's talk box the same.
+Icons (the user, 2026-12-20; plan [talk-tile-icons](plan/talk-tile-icons.feature.md)): a quest's tile has a
+sealed scroll, the same at every step, done too; a tile that takes gold on the click (Learn, Join, Train, Buy food) a
+gold coin and its price ("Learn Cartography for 500"). A paid tile follows the selected character and can be clicked
+only when it can be paid now; else it is greyed and does nothing: short of gold alone, the coin stays and the price is
+red; for any other reason no coin, and the title is the reason ("Egle knows Cartography", "Egle is a member", "Egle is
+not a member", "Egle cannot learn now"). Topics, Trade, Leave, More and a shop page's tiles have no icon.
 
 **Portraits** of the people: `media/textures/npcs/<id>.png`, the party portraits' look (MPFB busts from
 `tools/blender/models/villagers.py`, `tools/portraits.py --npcs`), villagers' clothes: the men in white linen shirts.
@@ -925,7 +932,7 @@ count, the pointed one's price and stock in the heading; a click buys one into t
 (identified: the keeper says what it is), refused without the gold, the room or the stock. Sell and Identify: the
 selected character's pack (14 x 9, the doll's items stay on); what the shop does not buy (or cannot identify) is dim; a
 click sells it for its price, or identifies it for the fee. 1 to 4 or a click on a party bar portrait picks who trades.
-Escape goes back to the talk. A keeper with a meal price has a **Buy food (N gold)** tile: a meal for each who eats at
+Escape goes back to the talk. A keeper with a meal price has a **Buy food for N** tile: a meal for each who eats at
 a rest. The message line says each trade or why not ("Not enough gold: the Sword costs 100", "No room in Egle's pack
 for the Sword", "Tautvydas does not buy the Healing potion").
 

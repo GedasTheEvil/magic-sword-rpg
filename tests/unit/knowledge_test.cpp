@@ -137,6 +137,14 @@ TEST_CASE("knowledge: learning costs the price once, for one character; refused 
 	CHECK(learn(t, party, 0, "quest_bat_cave") == LearnCheck::NotKnowledge); // an award, not a knowledge
 	CHECK(learn(t, party, 0, "no_such") == LearnCheck::NotKnowledge);
 	CHECK(learn(t, party, 4, "latin") == LearnCheck::NotKnowledge); // no such character
+
+	// Not conscious (plan talk-tile-icons): no lesson, nothing paid, whatever it knows.
+	party.members[0].conditions.set(static_cast<size_t>(Condition::Unconscious));
+	CHECK(learn(t, party, 0, "latin") == LearnCheck::Unable);
+	CHECK(learn(t, party, 0, "germanic") == LearnCheck::Unable);
+	CHECK(party.gold == 10'000 - price - t.knowledgeRow("germanic")->price);
+	CHECK(learnText(t, party, 0, "latin", LearnCheck::Unable) == "Darius cannot learn now");
+	CHECK(learnText(t, party, 0, "guild_fire", LearnCheck::Unable) == "Darius cannot join now");
 }
 
 TEST_CASE("knowledge: the shipped table, a row per knowledge award; letters and cartography dearer than a tongue") {
@@ -152,7 +160,7 @@ TEST_CASE("knowledge: the shipped table, a row per knowledge award; letters and 
 	for (const char* tongue : {"slavic", "germanic", "latin"})
 		for (const char* dear : {"letters", "cartography"})
 			CHECK(t.knowledgeRow(tongue)->price < t.knowledgeRow(dear)->price);
-	CHECK(learnTitle(t, "cartography") == "Learn Cartography");
+	CHECK(learnTitle(t, defaultParty(t), 0, "cartography", LearnCheck::Ok) == "Learn Cartography for 500");
 	CHECK(
 		learnOffer(t, "cartography") ==
 		std::format("I can teach you Cartography for {} gold.", t.knowledgeRow("cartography")->price)
@@ -229,9 +237,8 @@ TEST_CASE("magic guilds: joined as a knowledge is learned, in its own words; the
 	}
 	Party party = defaultParty(t);
 	CHECK_FALSE(knows(party, "guild_fire")); // no one is born a member
-	CHECK(learnTitle(t, "guild_fire") == "Join the Guild of Fire");
+	CHECK(learnTitle(t, party, 0, "guild_fire", LearnCheck::Ok) == "Join the Guild of Fire for 50");
 	CHECK(learnOffer(t, "guild_fire") == "I can make you a member of the Guild of Fire for 50 gold.");
-	CHECK(learnTitle(t, "cartography") == "Learn Cartography");
 	party.gold = 60;
 	REQUIRE(learn(t, party, 3, "guild_fire") == LearnCheck::Ok);
 	CHECK(party.gold == 10);
@@ -316,8 +323,9 @@ TEST_CASE("tongues: every person's `speaks` names a knowledge row; the shipped o
 
 TEST_CASE("tongues: a teacher's tile and offer name a tongue short (plan languages)") {
 	const PartyTables& t = shipped();
-	CHECK(learnTitle(t, "germanic") == "Learn Germanic");
+	const Party party = defaultParty(t); // Bruno (2) Germanic from birth
+	CHECK(learnTitle(t, party, 0, "germanic", LearnCheck::Ok) == "Learn Germanic for 200");
+	CHECK(learnTitle(t, party, 2, "germanic", LearnCheck::Known) == "Bruno knows Germanic");
 	CHECK(learnOffer(t, "baltic") == "I can teach you the Baltic tongue for 100 gold.");
-	CHECK(learnTitle(t, "cartography") == "Learn Cartography");
 	CHECK(learnOffer(t, "cartography") == "I can teach you Cartography for 500 gold.");
 }

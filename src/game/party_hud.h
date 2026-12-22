@@ -93,7 +93,7 @@ class PartyHud {
 	// Its pictures (tools/textures/ui.py painted the first ones), loaded at the first draw: the button's book, the
 	// condition icons (a row in CONDITION_NAMES' order); the portraits by portrait and expression at their first use.
 	Texture spellbookIcon_, conditionIcons_, hudIcons_; // hudIcons_: food, gold (plan hud-food-gold)
-	SpellIcons spellIcons_; // the buffs' (plan magic-normal-spells)
+	IconTextures spellIcons_{SPELL_ICONS_DIR}; // the buffs' (plan magic-normal-spells)
 	PortraitPictures portraits_;
 	bool loaded_ = false;
 	void load();

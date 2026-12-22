@@ -307,7 +307,7 @@ int meals(const Party& party) { return std::max(restFood(party), 1); }
 } // namespace
 
 Trade buyFood(const ShopRow& shop, Party& party) {
-	const int n = meals(party), price = n * shop.meal;
+	const int n = meals(party), price = foodPrice(shop, party);
 	if (party.gold < price)
 		return {false, std::format("Not enough gold: {} meals cost {}", n, price)};
 	party.gold -= price;
@@ -315,6 +315,8 @@ Trade buyFood(const ShopRow& shop, Party& party) {
 	return {true, std::format("Bought {} meal{} for {} gold", n, n == 1 ? "" : "s", price)};
 }
 
+int foodPrice(const ShopRow& shop, const Party& party) { return meals(party) * shop.meal; }
+
 std::string foodTitle(const ShopRow& shop, const Party& party) {
-	return std::format("Buy food ({} gold)", meals(party) * shop.meal);
+	return std::format("Buy food for {}", foodPrice(shop, party));
 }

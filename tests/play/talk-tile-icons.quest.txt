@@ -1,0 +1,13 @@
+# Plan talk-tile-icons: at Žieda's door, what her quest asks for in the grids. F: her quest's tile has the scroll before,
+# during and after it.
+map pagirys
+at 210.2 271.9
+face 63
+give 3 chanterelle
+give 3 chanterelle
+give 3 chanterelle
+give 3 chanterelle
+give 3 bilberry
+give 3 bilberry
+give 3 bilberry
+give 3 bilberry

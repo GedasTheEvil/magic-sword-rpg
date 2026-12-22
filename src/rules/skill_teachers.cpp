@@ -89,8 +89,23 @@ SkillLesson learnSkill(
 	return {};
 }
 
-std::string learnSkillTitle(const PartyTables& tables, const Character& c, Skill skill) {
-	return std::format("Learn {} ({} gold)", tables.skill(skill).name, learnerPrice(tables, c, skill));
+std::string learnSkillTitle(const PartyTables& tables, const Character& c, Skill skill, SkillLearnCheck check) {
+	const std::string& name = tables.skill(skill).name;
+	switch (check) {
+	case SkillLearnCheck::Ok:
+	case SkillLearnCheck::Gold:
+		return std::format("Learn {} for {}", name, learnerPrice(tables, c, skill));
+	case SkillLearnCheck::Known:
+		return std::format("{} knows {}", c.name, name);
+	case SkillLearnCheck::NotMember:
+		return c.name + " is not a member";
+	case SkillLearnCheck::Unable:
+		return c.name + " cannot learn now";
+	case SkillLearnCheck::ClassCannot:
+	case SkillLearnCheck::NoOne:
+		break;
+	}
+	return std::format("{} cannot learn {}", c.name, name);
 }
 
 void checkSkillTeachers(

@@ -7,6 +7,7 @@
 #include "shops.h"
 #include "../world/tables.h"
 #include "../world/talk.h"
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -47,16 +48,23 @@ enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
 talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick);
 
 // A tile under the greeting; `id` the topic's, the quest's, the knowledge's or the skill's (empty for the others).
+// Its icon (plan talk-tile-icons): the scroll on a quest, whatever its step; the coin on a tile that takes gold on the
+// click (Learn, Join, Train, Buy food) and can be paid now, or is refused for the gold alone. Not `enabled`: it cannot
+// be taken now, its title says why; a purse too short shows the price in red, the title from `redFrom` on (npos: none).
 struct TalkOption {
 	enum class Kind : std::uint8_t { Topic, Quest, Learn, Skill, Train, Trade, Food, Leave };
 	Kind kind = Kind::Leave;
 	std::string id;
 	std::string title;
+	enum class Icon : std::uint8_t { None, Quest, Coin };
+	Icon icon = Icon::None;
+	bool enabled = true;
+	std::size_t redFrom = std::string::npos;
 	bool operator==(const TalkOption&) const = default;
 };
 // The tiles, in order: the topics whose gates hold, the quests they give, the Learn tiles (knowledge, then the
 // skills taught that the class of `selected` can learn, at its price: plan skill-teachers), a training hall master's
-// Train tile (plan training-hall; all only Open), Trade
+// Train tile (plan training-hall; all only Open; each says whether `selected` can take it, plan talk-tile-icons), Trade
 // (a shop that sells, buys or identifies), Buy food (a shop with a meal price), Leave last. Barred, or no talk file:
 // Leave alone.
 [[nodiscard]] std::vector<TalkOption> talkOptions(
@@ -77,7 +85,8 @@ struct TalkAct {
 };
 // Takes it: a topic says its text, a quest goes a step on (talkQuest, quests.h; `cells` the reward item's cells,
 // `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h; a skill: learnSkill,
-// skill_teachers.h), a Train tile has `selected` train a level (trainLevel, training.h), Buy food buys a meal each.
+// skill_teachers.h), a Train tile has `selected` train a level (trainLevel, training.h), Buy food buys a meal each. A
+// tile not `enabled` does nothing.
 TalkAct
 act(const TalkOption& option,
 	const Talker& talker,

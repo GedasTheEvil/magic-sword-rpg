@@ -17,30 +17,7 @@ constexpr ui::Color TITLE_GOLD = {0.95f, 0.84f, 0.45f}; // the info box's spell 
 constexpr ui::Color BOOKMARK = {0.88f, 0.82f, 0.68f}, BOOKMARK_SHOWN = {0.97f, 0.93f, 0.82f};
 constexpr float IDLE_ALPHA = 0.75f; // a spell not hovered: grey and a little faded (the user, 2026-12-16)
 
-// Grey by luminance, the alpha kept.
-void greyscale(unsigned char* data, int pixels, int components) {
-	for (int i = 0; i < pixels; i++) {
-		unsigned char* p = data + static_cast<ptrdiff_t>(i) * components;
-		const auto y = static_cast<unsigned char>(std::lround(0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]));
-		p[0] = p[1] = p[2] = y;
-	}
-}
-
 } // namespace
-
-int SpellIcons::texture(const std::string& name, bool grey) {
-	auto& textures = grey ? grey_ : colour_;
-	auto [it, fresh] = textures.try_emplace(name);
-	if (fresh) {
-		it->second.LoadPNG(
-			Paths::find(MEDIA_DIR "textures/spells", name + ".png").c_str(),
-			TexFilter::Mipmapped,
-			grey ? greyscale : nullptr
-		);
-		it->second.ClampToEdge();
-	}
-	return static_cast<int>(it->second.ID());
-}
 
 void SpellbookView::draw(const SpellbookViewFrame& frame, int resX, int resY) {
 	ui::ensureScreenFonts(title_, heading_, body_, small_, 8.f, fontGeneration_);

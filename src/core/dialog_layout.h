@@ -56,6 +56,11 @@ constexpr int TALK_ROW_TILES = 4; // slots a row
 constexpr int TALK_ROWS = 2;
 constexpr int TALK_MORE = -1; // a tile's option: the More tile
 constexpr float TALK_TILE_PAD = 1.5f; // a tile's edge to its title, each side
+// A tile's icon (plan talk-tile-icons): about a capital letter high, at the tile's left (ui::iconWell); its well, from
+// the tile's edge to the icon's right one, is the title's no more.
+constexpr float TALK_ICON = 2.4f;
+constexpr float TALK_ICON_INSET = (DIALOG_TILE_H - TALK_ICON) / 2;
+constexpr float TALK_ICON_WELL = TALK_ICON_INSET + TALK_ICON;
 // A tile's title, its widths on the canvas: the text, and its icon's well (plan talk-tile-icons; 0: none).
 struct TalkTitle {
 	float text = 0.f;

@@ -107,7 +107,7 @@ TEST_CASE("talk options: topics, quests, Learn tiles, Trade and Leave in that or
 	CHECK(ids(options) == std::vector<std::string>{"herbs", "mushrooms", "sickness", "herb_woman", "foraging", "", ""});
 	CHECK(options[0].title == "Herbs");
 	CHECK(options[3].title == partyTables().quest("herb_woman")->title);
-	CHECK(options[4].title == learnTitle(partyTables(), "foraging"));
+	CHECK(options[4].title == learnTitle(partyTables(), p, 0, "foraging", LearnCheck::Gold));
 	CHECK(options[5].title == "Trade");
 	CHECK(options.back().title == "Leave");
 	// Met in the street: no shop, no Trade.
@@ -123,7 +123,8 @@ TEST_CASE("talk options: a tavern's Buy food tile; no talk file, nobody to talk 
 	REQUIRE(tavern != nullptr);
 	const std::vector<TalkOption> options = talkOptions(talker("rimgaile"), p, tables(), partyTables());
 	REQUIRE(options.size() >= 2);
-	CHECK(options[options.size() - 2] == TalkOption{Kind::Food, {}, foodTitle(*tavern, p)});
+	CHECK(options[options.size() - 2].kind == Kind::Food);
+	CHECK(options[options.size() - 2].title == foodTitle(*tavern, p));
 	CHECK_FALSE(std::ranges::contains(kinds(options), Kind::Trade)); // she sells nothing but meals
 
 	const Talker silent{&npc("zieda"), nullptr, shopOf(partyTables(), "zieda")};

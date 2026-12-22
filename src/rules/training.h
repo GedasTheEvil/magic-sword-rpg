@@ -31,9 +31,10 @@ TrainCheck trainLevel(const Tables& tables, const PartyTables& partyTables, Part
 // points", "Eglė needs 3000 experience for level 3: has 2100", "Eglė is level 10: no one here trains past it",
 // "Training Eglė to level 3 costs 100 gold: the party has 40", "Eglė cannot train now".
 [[nodiscard]] std::string trainText(const Party& party, int member, TrainCheck check);
-// The master's tile and their offer under the greeting ("I train anyone up to level 10, for 50 gold a level they
-// have.").
-constexpr const char* TRAIN_TITLE = "Train a level";
+// The master's tile for the member (plan talk-tile-icons), after canTrainLevel: "Train to level 3 for 100" (Ok, Gold),
+// "1855 XP needed for level 4" (still missing), "Can't train above level 10", "Eglė cannot train now".
+[[nodiscard]] std::string trainTitle(const Party& party, int member, int maxLevel, TrainCheck check);
+// Their offer under the greeting: "I train anyone up to level 10, for 50 gold a level they have.".
 [[nodiscard]] std::string trainOffer(int maxLevel);
 
 #endif

@@ -197,8 +197,10 @@ ui::TalkLayout LinkScreens::talkLayout() {
 	loadFonts(); // the titles measured in the tiles' font
 	std::vector<ui::TalkTitle> titles;
 	titles.reserve(options_.size());
-	for (const std::string& o : options_)
-		titles.push_back({small_.TextWidth(o.c_str()), 0.f});
+	for (const TalkOption& o : choices_)
+		titles.push_back(
+			{small_.TextWidth(o.title.c_str()), o.icon != TalkOption::Icon::None ? ui::TALK_ICON_WELL : 0.f}
+		);
 	const ui::TalkLayout l = kind_ == Kind::Talk ? ui::talkBoxLayout(titles, page_)
 												 : ui::buildingLayout(static_cast<int>(people_.size()), titles, page_);
 	page_ = l.tilePage;
@@ -210,6 +212,11 @@ std::string LinkScreens::tileTitle(const ui::TalkLayout& l, size_t tile) const {
 	const int option = l.taken[tile];
 	return option == ui::TALK_MORE ? std::format("More ({}/{})", l.tilePage + 1, l.tilePages)
 								   : options_[static_cast<size_t>(option)];
+}
+
+const TalkOption* LinkScreens::tileOption(const ui::TalkLayout& l, size_t tile) const {
+	const int option = l.taken[tile];
+	return option == ui::TALK_MORE ? nullptr : &choices_[static_cast<size_t>(option)];
 }
 
 ui::DialogLayout LinkScreens::promptLayout() const {
@@ -239,8 +246,8 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 		kind_ = Kind::None;
 		return std::nullopt;
 	}
-	const int selected = selected_ != nullptr ? *selected_ : 0; // plan knowledge-per-person: the selected one
-	const TalkAct done = act(picked, talker(), *party_, *tables_, *partyTables_, selected, [](const ItemRow& item) {
+	// The selected one learns, trains (plan knowledge-per-person).
+	const TalkAct done = act(picked, talker(), *party_, *tables_, *partyTables_, member(), [](const ItemRow& item) {
 		return itemCellsOf(item, MEDIA_DIR);
 	});
 	if (!done.message.empty())
@@ -409,6 +416,35 @@ void LinkScreens::drawPrompt(const ui::DialogLayout& l, int hovered) {
 		ui::textCenteredIn(body_, tiles[i], options_[i].c_str(), i == 0 ? ui::ORNAMENT_WHITE : ui::palette().ink);
 }
 
+void LinkScreens::drawTileIcon(const Rect& tile, const TalkOption& option) {
+	if (option.icon == TalkOption::Icon::None)
+		return;
+	const char* name = option.icon == TalkOption::Icon::Quest ? "quest" : "coin";
+	if (const int id = icons_.texture(name, !option.enabled); id != 0)
+		ui::texturedRect(ui::iconWell(tile, ui::TALK_ICON_INSET), id, {1.f, 1.f, 1.f});
+}
+
+// Centred beside the icon; what a purse too short cannot pay in red (TalkOption::redFrom).
+void LinkScreens::drawTileTitle(const Rect& tile, const std::string& title, const TalkOption* option, bool shown) {
+	const ui::Palette& palette = ui::palette();
+	const bool enabled = option == nullptr || option->enabled;
+	const ui::Color ink = shown ? ui::ORNAMENT_WHITE : enabled ? palette.ink : palette.inkDim;
+	const float well = option != nullptr && option->icon != TalkOption::Icon::None ? ui::TALK_ICON_WELL : 0.f;
+	const Rect rest = {tile.x + well, tile.y, tile.w - well, tile.h};
+	const size_t red = option != nullptr ? std::min(option->redFrom, title.size()) : title.size();
+	const std::string plain = title.substr(0, red);
+	const float x = rest.cx() - small_.TextWidth(title.c_str()) / 2;
+	ui::textMiddle(small_, x, rest.cy(), plain.c_str(), ink);
+	if (red < title.size())
+		ui::textMiddle(
+			small_,
+			x + small_.TextWidth(plain.c_str()),
+			rest.cy(),
+			title.substr(red).c_str(),
+			palette.inkRed
+		);
+}
+
 void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hoveredOption) {
 	if (kind_ == Kind::Talk) { // a box over the view
 		const Rect area = {0.f, 0.f, ui::CANVAS_W, ui::CANVAS_H};
@@ -442,15 +478,15 @@ void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hov
 	std::vector<Rect> tiles;
 	tiles.reserve(l.options.size());
 	const int shown = shownOption();
-	for (size_t i = 0; i < l.options.size(); i++)
-		tiles.push_back(
-			ui::tile(
-				l.options[i],
-				shown >= 0 && l.taken[i] == shown ? ui::TileStyle::Red : ui::TileStyle::Linen,
-				static_cast<int>(i) == hoveredOption,
-				false
-			)
-		);
+	for (size_t i = 0; i < l.options.size(); i++) {
+		const TalkOption* option = tileOption(l, i);
+		const ui::TileStyle style = option != nullptr && !option->enabled ? ui::TileStyle::Disabled
+									: shown >= 0 && l.taken[i] == shown	  ? ui::TileStyle::Red
+																		  : ui::TileStyle::Linen;
+		tiles.push_back(ui::tile(l.options[i], style, static_cast<int>(i) == hoveredOption, false));
+		if (option != nullptr)
+			drawTileIcon(tiles.back(), *option);
+	}
 	ui::beginText();
 	ui::textCenteredIn(titleFont_, label, title_.c_str(), ui::palette().ink);
 	for (size_t i = 0; i < l.people.size(); i++)
@@ -464,12 +500,7 @@ void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hov
 	} else
 		textLines(body_, l.text, text_, y);
 	for (size_t i = 0; i < tiles.size(); i++)
-		ui::textCenteredIn(
-			small_,
-			tiles[i],
-			tileTitle(l, i).c_str(),
-			shown >= 0 && l.taken[i] == shown ? ui::ORNAMENT_WHITE : ui::palette().ink
-		);
+		drawTileTitle(tiles[i], tileTitle(l, i), tileOption(l, i), shown >= 0 && l.taken[i] == shown);
 }
 
 void LinkScreens::draw(const ScreenContext& c) {

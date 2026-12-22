@@ -1,6 +1,6 @@
 # Talk tile icons: quest and coin, paid tiles with price and state
 
-Status: draft 2026-12-20, size M, needs [talk-tiles-fit](solved/talk-tiles-fit.feature.md) first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [talk-tiles-fit](solved/talk-tiles-fit.feature.md) first.
 
 ## Idea
 
@@ -59,13 +59,29 @@ tile's text (no hover message needed). A red price: the purse is short.
 * docs/ui.md (talk tile icons, the icons group), design.md (training hall, teachers, food tile lines), glossary rows
   "talk option" (icons, disabled paid tiles).
 
+## As built (2026-12-22)
+
+Plan skill-teachers came after this draft; the current code decided:
+
+* Its "Learn Mace (100 gold)" tiles (a skill, `TalkOption::Kind::Skill`) follow the Learn row: "Learn Mace for 100" at
+  the learner's own haggled price, "Egle knows Mace", "Egle cannot learn now"; one refusal more, a guild's: "Egle is not
+  a member", greyed, no coin. A skill the class cannot learn stays unlisted.
+* `talkOptions` took the selected member and the view rebuilt the tiles on 1 to 4 and a portrait's click already.
+* A greyed tile does nothing in `act` (rules), so the message line's refusals no longer show from a tile; the texts stay.
+* Not conscious, on a Join tile: "Egle cannot join now" (the table said "as Learn").
+* The unconscious titles are rules and unit tests only: the game refuses to select someone who is not conscious
+  ("Bruno is Unconscious") and moves the selection off one who falls, so no play-test or shot can show them.
+* `textures/ui` stays ungrouped: its folders are the skins, which repeat names, so `icons/` is listed in development.md
+  beside them, not in `media_check.py`'s GROUPS.
+* The training-hall and village-shops scenarios are parked in `solved/`, with no old title in them: the new shots are in
+  `tests/scenarios/talk-tile-icons.txt` and `talk-tile-icons-tavern.txt`.
+
 ## Play-test
 
-* A quest giver (Žieda): the quest tile has the scroll icon, the topics none; it keeps it after the reward.
-* Gedgaudas: "Train to level 2 for 50" with a coin; select a member short of XP: "N XP needed for level M", greyed;
-  empty the purse: price red, greyed; a level-10 member: "Can't train above level 10"; an unconscious one: "cannot
-  train now".
-* Eitvilas (teacher): "Learn ... for N" with a coin; a member who knows it: greyed "knows"; unconscious: greyed.
-* A guild keeper: "Join the ... for N"; a member: greyed.
-* A tavern: "Buy food for N" with a coin; short of gold: greyed, price red.
-* Disabled tiles: grey icon, no hover, a click does nothing.
+* `bin/game --play tests/play/talk-tile-icons.txt`, F, Gedgaudas: 1 "Train to level 2 for 50" with a coin; 2 "1000 XP
+  needed for level 2", greyed, no hover, a click does nothing. Train 1 to level 10: "Can't train above level 10".
+  Then 4: train once, the next price is red, the coin grey.
+* There, Vaidotas: his quest has the scroll, his topics none. More: "Join the Guild of Fire for 50"; 4: "Eglė is a member".
+* `bin/game --play tests/play/talk-tile-icons.tavern.txt`, F, Eitvilas, More: "Learn Cartography for 500"; 2: "Rūta knows
+  Cartography". Buy it with 1; then Rimgailė: "Buy food for 8", greyed, the 8 red.
+* `bin/game --play tests/play/talk-tile-icons.quest.txt`, F, Žieda: her quest keeps the scroll before, during and after.

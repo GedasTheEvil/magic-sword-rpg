@@ -74,6 +74,25 @@ std::string trainText(const Party& party, int member, TrainCheck check) {
 	return "No one to train";
 }
 
+std::string trainTitle(const Party& party, int member, int maxLevel, TrainCheck check) {
+	if (check == TrainCheck::NoOne)
+		return trainText(party, member, check);
+	const Character& c = party.members[static_cast<size_t>(member)];
+	switch (check) {
+	case TrainCheck::Cap:
+		return std::format("Can't train above level {}", maxLevel);
+	case TrainCheck::Experience:
+		return std::format("{} XP needed for level {}", experienceFor(c.level + 1) - c.experience, c.level + 1);
+	case TrainCheck::Ok:
+	case TrainCheck::Gold:
+		return std::format("Train to level {} for {}", c.level + 1, trainingPrice(c.level));
+	case TrainCheck::Unable:
+	case TrainCheck::NoOne:
+		break;
+	}
+	return trainText(party, member, check);
+}
+
 std::string trainOffer(int maxLevel) {
 	return std::format("I train anyone up to level {}, for {} gold a level they have.", maxLevel, TRAINING_PRICE);
 }

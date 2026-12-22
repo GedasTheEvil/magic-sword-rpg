@@ -104,6 +104,13 @@ slots to a row, a title (and its icon's well) wider than a slot takes two; at mo
 keeps its place. More tiles go on pages: Leave in the last slot, a "More (page/pages)" tile before it; a click on it
 or the wheel over the tiles turns the page, the last back to the first.
 
+Their icons (plan [talk-tile-icons](plan/talk-tile-icons.feature.md); which tile has one: `TalkOption::Icon`):
+at the tile's left (`ui::iconWell`, `TALK_ICON` high, a little over a capital letter), the title centred in the rest; in
+full colour on every skin, a greyed tile's (`TileStyle::Disabled`, its text `inkDim`) in grey; a price the purse is short
+of in `inkRed`. The pictures: `media/textures/ui/icons/<name>.png`, one file an icon (`coin`, `quest`), 128 x 128,
+shared by the skins, loaded by `IconTextures`; `python3 tools/ui_icons.py [NAME...]` renders them from the models in
+`tools/blender/models/ui_icons.py` (a new icon: a function there). Later icons go there too.
+
 The layout without GL is `src/core/ui_layout.h`: the canvas (`ui::CANVAS_W` x `ui::CANVAS_H`, 160 x 100, y up),
 `Rect`, `visibleArea`, `toCanvas` / `toWindow`, the info box hold (`InfoHold`), the status box, the health trail, the party bar,
 the compass marks and the message line. `tests/unit/ui_layout_test.cpp` checks them at 4:3, 16:9 and 21:9.

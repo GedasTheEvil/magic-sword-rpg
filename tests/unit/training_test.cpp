@@ -155,7 +155,7 @@ TEST_CASE("training-hall: Gedgaudas in the elder's house trains to level 10: his
 	const std::vector<TalkOption> options = talkOptions(talker, p, tables(), partyTables());
 	const auto train = std::ranges::find(options, TalkOption::Kind::Train, &TalkOption::kind);
 	REQUIRE(train != options.end());
-	CHECK(train->title == "Train a level");
+	CHECK(train->title == "Train to level 2 for 50");
 	const TalkAct act1 = act(*train, talker, p, tables(), partyTables(), 0, {});
 	CHECK(act1.then == TalkAct::Then::Stay);
 	CHECK(act1.message == p.members[0].name + " trains to level 2 for 50 gold: 5 skill points");

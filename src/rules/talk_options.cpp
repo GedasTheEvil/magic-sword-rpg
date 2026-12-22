@@ -7,6 +7,7 @@
 #include "../core/paths.h"
 #include <algorithm>
 #include <format>
+#include <utility>
 
 TalkAccess talkAccess(const Talker& talker, const Party& party) {
 	if (!understands(party, *talker.person))
@@ -62,6 +63,49 @@ namespace {
 // Whether the shop's page has a tile: it sells, buys or identifies.
 bool hasShopPage(const ShopRow& shop) { return trades(shop) || shop.identify > 0; }
 
+// A tile that takes gold on the click (plan talk-tile-icons); `title` ends in its price when `payable` or `goldShort`.
+TalkOption paidTile(TalkOption::Kind kind, std::string id, std::string title, bool payable, bool goldShort) {
+	TalkOption tile{kind, std::move(id), std::move(title)};
+	tile.icon = payable || goldShort ? TalkOption::Icon::Coin : TalkOption::Icon::None;
+	tile.enabled = payable;
+	if (goldShort)
+		tile.redFrom = tile.title.rfind(' ') + 1;
+	return tile;
+}
+
+TalkOption learnTile(const PartyTables& tables, const Party& party, int member, const std::string& id) {
+	const LearnCheck check = canLearn(tables, party, member, id);
+	return paidTile(
+		TalkOption::Kind::Learn,
+		id,
+		learnTitle(tables, party, member, id, check),
+		check == LearnCheck::Ok,
+		check == LearnCheck::Gold
+	);
+}
+
+TalkOption skillTile(const PartyTables& tables, const Party& party, int member, Skill skill, const ShopRow* shop) {
+	const SkillLearnCheck check = canLearnSkill(tables, party, member, skill, shop);
+	return paidTile(
+		TalkOption::Kind::Skill,
+		SKILL_NAMES[static_cast<size_t>(skill)],
+		learnSkillTitle(tables, party.members[static_cast<size_t>(member)], skill, check),
+		check == SkillLearnCheck::Ok,
+		check == SkillLearnCheck::Gold
+	);
+}
+
+TalkOption trainTile(const Party& party, int member, int maxLevel) {
+	const TrainCheck check = canTrainLevel(party, member, maxLevel);
+	return paidTile(
+		TalkOption::Kind::Train,
+		{},
+		trainTitle(party, member, maxLevel, check),
+		check == TrainCheck::Ok,
+		check == TrainCheck::Gold
+	);
+}
+
 } // namespace
 
 std::vector<TalkOption> talkOptions(
@@ -80,21 +124,22 @@ std::vector<TalkOption> talkOptions(
 				if (holds(t.needs, party))
 					options.push_back({Kind::Topic, t.id, t.title});
 			for (const QuestRow* q : questsOf(partyTables, party, talker.person->id))
-				options.push_back({Kind::Quest, q->id, q->title});
+				options.push_back({Kind::Quest, q->id, q->title, TalkOption::Icon::Quest});
+			const int member = std::clamp(selected, 0, PARTY_SIZE - 1);
 			for (const Teaching& t : talker.talk->teaches)
-				options.push_back({Kind::Learn, t.id, learnTitle(partyTables, t.id)});
-			const Character& learner = party.members[static_cast<size_t>(std::clamp(selected, 0, PARTY_SIZE - 1))];
+				options.push_back(learnTile(partyTables, party, member, t.id));
+			const Character& learner = party.members[static_cast<size_t>(member)];
 			for (const Skill s : skillsOffered(partyTables, learner, skillsTaught(tables, talker.talk, talker.shop)))
-				options.push_back(
-					{Kind::Skill, SKILL_NAMES[static_cast<size_t>(s)], learnSkillTitle(partyTables, learner, s)}
-				);
+				options.push_back(skillTile(partyTables, party, member, s, talker.shop));
 			if (talker.talk->trains > 0)
-				options.push_back({Kind::Train, {}, TRAIN_TITLE});
+				options.push_back(trainTile(party, member, talker.talk->trains));
 		}
 		if (talker.shop != nullptr && hasShopPage(*talker.shop))
 			options.push_back({Kind::Trade, {}, "Trade"});
-		if (talker.shop != nullptr && talker.shop->meal > 0)
-			options.push_back({Kind::Food, {}, foodTitle(*talker.shop, party)});
+		if (talker.shop != nullptr && talker.shop->meal > 0) {
+			const bool payable = party.gold >= foodPrice(*talker.shop, party);
+			options.push_back(paidTile(Kind::Food, {}, foodTitle(*talker.shop, party), payable, !payable));
+		}
 	}
 	options.push_back({Kind::Leave, {}, "Leave"});
 	return options;
@@ -109,6 +154,8 @@ act(const TalkOption& option,
 	int selected,
 	const std::function<ItemCells(const ItemRow&)>& cells) {
 	using Then = TalkAct::Then;
+	if (!option.enabled)
+		return {};
 	switch (option.kind) {
 	case TalkOption::Kind::Topic: {
 		const Topic* topic = talker.talk != nullptr ? talker.talk->topic(option.id) : nullptr;

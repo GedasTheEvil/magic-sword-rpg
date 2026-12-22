@@ -12,15 +12,19 @@
 // portraits pick who; shop_page.h) and a Buy food tile with a meal price. Which tiles show and what taking one does is
 // the rules' (src/rules/talk_options.h, plan talk-options): this draws the list and passes the picked tile on. Tiles
 // that do not fit two rows go on pages (plan talk-tiles-fit): More or the wheel over the tiles turns them; the page
-// stays while its tiles are taken, a new talk or another person starts at the first.
+// stays while its tiles are taken, a new talk or another person starts at the first. A quest's tile has the scroll, a
+// tile that takes gold the coin (plan talk-tile-icons); one the selected character cannot take now is greyed, its title
+// says why, a price the purse is short of in red.
 // All hold the party still. The layouts are GL-free (src/core/dialog_layout.h); this draws them with the ui parts
 // (ui_draw.h) and reads their keys and clicks. A right-click on a portrait: who they are.
 
 #include "screen.h"
 #include "shop_page.h"
 #include "../core/dialog_layout.h"
+#include "../core/paths.h"
 #include "../core/rng.h"
 #include "../render/font.h"
+#include "../render/icon_textures.h"
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
@@ -109,6 +113,7 @@ class LinkScreens : public Screen {
 	Font titleFont_, heading_, body_, small_;
 	int fontGeneration_ = -1;
 	std::map<std::string, Texture> portraits_; // by portrait id
+	IconTextures icons_{MEDIA_DIR "textures/ui/icons"}; // the tiles' (plan talk-tile-icons)
 
 	[[nodiscard]] const Talk* talkOf(const NpcRow& person) const;
 	// The picked one, their talk and shop (talk_options.h).
@@ -126,6 +131,10 @@ class LinkScreens : public Screen {
 	// The talk's or the shop page's layout; the talk's page kept in range (a page gone: the last).
 	[[nodiscard]] ui::TalkLayout talkLayout();
 	[[nodiscard]] std::string tileTitle(const ui::TalkLayout& l, size_t tile) const;
+	// The talk's option a tile takes; null: More.
+	[[nodiscard]] const TalkOption* tileOption(const ui::TalkLayout& l, size_t tile) const;
+	void drawTileIcon(const ui::Rect& tile, const TalkOption& option);
+	void drawTileTitle(const ui::Rect& tile, const std::string& title, const TalkOption* option, bool shown);
 	[[nodiscard]] ui::DialogLayout promptLayout() const;
 	void drawPrompt(const ui::DialogLayout& l, int hovered);
 	void drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hoveredOption);

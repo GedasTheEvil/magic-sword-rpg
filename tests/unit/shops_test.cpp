@@ -214,7 +214,7 @@ TEST_CASE("food at the tavern: a meal for each who eats at a rest, for the purse
 	const ShopRow& tavern = *shopOf(partyTables(), "rimgaile");
 	Party p = party(10);
 	const int food = p.food;
-	CHECK(foodTitle(tavern, p) == "Buy food (8 gold)");
+	CHECK(foodTitle(tavern, p) == "Buy food for 8");
 	const Trade bought = buyFood(tavern, p);
 	CHECK(bought.done);
 	CHECK(bought.message == "Bought 4 meals for 8 gold");

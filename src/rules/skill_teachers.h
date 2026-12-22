@@ -46,8 +46,10 @@ SkillLesson learnSkill(
 	Skill skill,
 	const ShopRow* shop
 );
-// The tile: "Learn Mace (100 gold)", the character's price.
-[[nodiscard]] std::string learnSkillTitle(const PartyTables& tables, const Character& c, Skill skill);
+// The character's tile (plan talk-tile-icons), after canLearnSkill: "Learn Mace for 100", its own price (Ok, Gold);
+// "Egle knows Mace", "Egle is not a member", "Egle cannot learn now".
+[[nodiscard]] std::string
+learnSkillTitle(const PartyTables& tables, const Character& c, Skill skill, SkillLearnCheck check);
 
 // Every skill a `learn` line names has a learn_price: errors as `<talkDir>/ugne.txt:12: learn: ...`.
 void checkSkillTeachers(

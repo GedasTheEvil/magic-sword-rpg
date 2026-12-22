@@ -128,7 +128,7 @@ TEST_CASE("skill teachers: Laumkiemis's, a tile per skill the selected one's cla
 	const std::vector<TalkOption> shown = options("ugne", p, 3);
 	const auto tile = std::ranges::find(shown, std::string("meditation"), &TalkOption::id);
 	REQUIRE(tile != shown.end());
-	CHECK(tile->title == "Learn Meditation (200 gold)");
+	CHECK(tile->title == "Learn Meditation for 200");
 }
 
 TEST_CASE("skill teachers: learning takes the gold and gives the skill at level 1, normal; the maxima follow") {
@@ -181,7 +181,7 @@ TEST_CASE("skill teachers: the learner's own Merchant skill haggles the price, o
 	p.members[0].skills[static_cast<size_t>(Skill::Merchant)] = {10, Rank::Normal}; // 10 percent
 	CHECK(learnerPrice(shipped().party, p.members[0], Skill::Mace) == 90);
 	CHECK(options("tautvydas", p, 0).size() > 2);
-	CHECK(learnSkillTitle(shipped().party, p.members[0], Skill::Mace) == "Learn Mace (90 gold)");
+	CHECK(learnSkillTitle(shipped().party, p.members[0], Skill::Mace, SkillLearnCheck::Ok) == "Learn Mace for 90");
 	CHECK(learnerPrice(shipped().party, p.members[2], Skill::Mace) == 100);
 	CHECK(learnAt(p, 0, Skill::Mace).check == SkillLearnCheck::Ok);
 	CHECK(p.gold == 0);

@@ -81,7 +81,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
   (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the rune signs (`textures/runes.py`),
   the title still (`textures/title.sh`), the sounds (`audio/footsteps.py`, `audio/weather.py`), the portraits and the
-  paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the scenario runs (`run_scenarios.sh`),
+  paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the UI's icons (`ui_icons.py`), the scenario runs (`run_scenarios.sh`),
   the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`), `friction_report.py` (what the
   checks and rules cost agents, from the Claude Code transcripts), `where.py` (the rows of
   [where-is-x.md](where-is-x.md) for a term), `gl_legacy.py` (the legacy-GL ban), `code_map.py` (includes between
@@ -284,7 +284,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 | `textures/spells` | the spell's school | `fire`, `air`, `water`, `earth`, `spirit`, `mind`, `body`; `book` (the page, the school pictures) |
 | `content/maps` | the map's kind | `regions`, `dungeons`, `test` (the maps the tests play) |
 
-Not grouped (their sub-folders are not groups, or they hold few things of one kind): `textures/ui` (skins),
+Not grouped (their sub-folders are not groups, or they hold few things of one kind): `textures/ui` (skins; `icons/`: a picture per icon, plan talk-tile-icons),
 `textures/runes` (`signs/`: a picture per rune sign, plans letters-runes, baltic-folk-signs),
 `textures/doll` and `textures/portraits` (by portrait number), `textures/fonts`, `textures/terrain`,
 `textures/indoor` (one picture per surface), `sounds/steps`, `sounds/music`, `sounds/ui`, `sounds/weather`, `content/tables` (one

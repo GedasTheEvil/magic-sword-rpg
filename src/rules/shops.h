@@ -143,7 +143,9 @@ Trade repairFor(
 );
 // A meal for each who eats at a rest (restFood, rest.h; at least one), into the party's food, for the purse.
 Trade buyFood(const ShopRow& shop, Party& party);
-// The Buy food tile's title: "Buy food (8 gold)".
+// What buyFood asks: the meal price times the meals.
+[[nodiscard]] int foodPrice(const ShopRow& shop, const Party& party);
+// The Buy food tile's title: "Buy food for 8".
 [[nodiscard]] std::string foodTitle(const ShopRow& shop, const Party& party);
 
 #endif

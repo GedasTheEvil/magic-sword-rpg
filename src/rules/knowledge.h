@@ -19,21 +19,25 @@
 // Whether a conscious member (conscious, character.h) knows it: talk and maps (plan knowledge-per-person).
 [[nodiscard]] bool knows(const Party& party, std::string_view id);
 
-enum class LearnCheck : std::uint8_t { Ok, NotKnowledge, Known, Gold };
-// Whether character `member` can learn `id` now: a knowledge row, not known to it yet, its price in the purse.
+enum class LearnCheck : std::uint8_t { Ok, NotKnowledge, Unable, Known, Gold };
+// Whether character `member` can learn `id` now: a knowledge row, the character conscious (plan talk-tile-icons), not
+// known to it yet, its price in the purse. Checked in that order.
 [[nodiscard]] LearnCheck canLearn(const PartyTables& tables, const Party& party, int member, std::string_view id);
 // Learns it if canLearn allows it: the price leaves the purse, the knowledge is the character's (its award). What
 // canLearn said.
 LearnCheck learn(const PartyTables& tables, Party& party, int member, std::string_view id);
 // The message line's text: "Eglė learns Cartography for 500 gold", "Eglė knows Cartography already", "Cartography
 // costs 500 gold: the party has 120". A guild's membership (plan magic-guilds): "Eglė joins the Guild of Fire for 50
-// gold", "Eglė is a member of the Guild of Fire already".
+// gold", "Eglė is a member of the Guild of Fire already". Not conscious: "Eglė cannot learn now", "... join now".
 [[nodiscard]] std::string
 learnText(const PartyTables& tables, const Party& party, int member, std::string_view id, LearnCheck check);
-// A teacher's tile ("Learn Cartography", a tongue's "Learn Germanic") and their offer under the greeting ("I can
-// teach you Cartography for 500 gold.", "I can teach you the Germanic tongue for 200 gold."); a guild's ("Join the
-// Guild of Fire", "I can make you a member of the Guild of Fire for 50 gold.").
-[[nodiscard]] std::string learnTitle(const PartyTables& tables, std::string_view id);
+// A teacher's tile for the member (plan talk-tile-icons), after canLearn: "Learn Cartography for 500", a tongue's
+// "Learn Germanic for 200", a guild's "Join the Guild of Fire for 50" (Ok, Gold); "Eglė knows Cartography", "Eglė is a
+// member"; "Eglė cannot learn now".
+[[nodiscard]] std::string
+learnTitle(const PartyTables& tables, const Party& party, int member, std::string_view id, LearnCheck check);
+// Their offer under the greeting: "I can teach you Cartography for 500 gold.", "I can teach you the Germanic tongue
+// for 200 gold."; a guild's "I can make you a member of the Guild of Fire for 50 gold.".
 [[nodiscard]] std::string learnOffer(const PartyTables& tables, std::string_view id);
 // Tongues (plan languages, game-lore.md Tongues and letters): a person speaks the tongues of npcs.tsv's `speaks`
 // (default Baltic). The party talks with them while a conscious member knows one; else they say only
