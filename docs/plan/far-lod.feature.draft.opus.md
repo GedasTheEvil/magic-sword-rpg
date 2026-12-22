@@ -1,6 +1,9 @@
 # Low-poly stand-ins for far-away models (level of detail)
 
-Status: draft 2026-12-21, size L, needs [perf-tools](solved/perf-tools.tooling.md) first.
+Status: draft 2026-12-21, size L, prio low, needs [perf-tools](solved/perf-tools.tooling.md) first.
+
+Postponed 2026-12-22 (the user): Pagirys village runs at 62 to 80 FPS with VSync off, not an issue yet. Raise again when
+a spot stays under 60 FPS, or measure again after the first new town.
 
 ## Idea
 
