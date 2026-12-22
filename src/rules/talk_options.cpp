@@ -5,6 +5,7 @@
 #include "rank_trainers.h"
 #include "skill_teachers.h"
 #include "training.h"
+#include "travel.h"
 #include "../core/paths.h"
 #include <algorithm>
 #include <format>
@@ -160,6 +161,14 @@ std::vector<TalkOption> talkOptions(
 	return options;
 }
 
+TalkOption coachOption(const CoachRoute& route, const std::string& place, const Party& party) {
+	const bool payable = party.gold >= route.gold;
+	TalkOption tile = paidTile(TalkOption::Kind::Coach, route.stable, coachTitle(route, place), payable, !payable);
+	if (!payable)
+		tile.redFrom = tile.title.rfind(", ") + 2; // "30 gold"
+	return tile;
+}
+
 TalkAct
 act(const TalkOption& option,
 	const Talker& talker,
@@ -208,6 +217,8 @@ act(const TalkOption& option,
 		return {Then::Trade, {}, {}};
 	case TalkOption::Kind::Food:
 		return talker.shop != nullptr ? TalkAct{Then::Stay, {}, buyFood(*talker.shop, party).message} : TalkAct{};
+	case TalkOption::Kind::Coach: // the building's (coachOption), no person's
+		return {};
 	case TalkOption::Kind::Leave:
 		break;
 	}

@@ -24,4 +24,4 @@ Split on 2026-12-20 (the user: no draft above M) from the first order-town draft
 
 ## Play-test
 
-* Travel north from Kernavė: 7 days (plan [coach](coach.feature.draft.opus.md)); the castle, the town in its walls, the church, the Baltic village outside.
+* Travel north from Kernavė: 7 days (plan [coach](coach.feature.md)); the castle, the town in its walls, the church, the Baltic village outside.

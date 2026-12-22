@@ -1,0 +1,25 @@
+#ifndef TRAVEL_H
+#define TRAVEL_H
+
+#include "character.h"
+#include "../world/game_time.h"
+#include "../world/links.h"
+#include <string>
+
+// What a journey between regions costs (plan coach, design.md Links): on foot each day eats what a rest eats; a
+// party short of food is never refused, its food goes to 0 and it arrives weak. A stable's coach takes gold and no
+// food. GL-free; tests/unit/travel_test.cpp.
+
+// The meals `days` on foot eat: restFood (rest.h) a day.
+[[nodiscard]] int roadFood(const Party& party, int days);
+// The travel prompt: "Travel to Kernavė? It takes 5 days and 20 food.", and what comes of too little.
+[[nodiscard]] std::string travelQuestion(const Party& party, const std::string& place, int days);
+// A coach's tile: "Coach to Kernavė: 1 day, 30 gold".
+[[nodiscard]] std::string coachTitle(const CoachRoute& route, const std::string& place);
+
+// The journey made, once the party stands at its end: the days on the clock, the coach's fare from the purse, or the
+// meals eaten on foot; short of them, everyone who eats is weak. What the message line says of the way ("5 days on the
+// road"; empty: no days).
+std::string makeJourney(Party& party, GameTime& time, const Trip& trip);
+
+#endif

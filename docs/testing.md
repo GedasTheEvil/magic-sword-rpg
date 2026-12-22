@@ -93,6 +93,8 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `smoke` | the test region loads and draws, the party walks and turns, a key opens a screen |
 | `magic-normal-spells` | Eglė's quick spell Fire Bolt at the rushing rats (mana spent, the bolt burns one); Bruno's book and Bless |
 | `training-hall` | Gedgaudas trains the selected character's next level for gold, up to 10; refuses without the experience (plan training-hall) |
+| `coach` | the coach from Laumkiemis' stable to Kernavė's: 30 gold, a day, no food; back refused to a short purse (plan coach) |
+| `coach-walk` | on foot to Kernavė short of food: 5 days, the food gone, the party weak (plan coach) |
 
 ### Play scripts
 

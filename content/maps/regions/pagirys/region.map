@@ -39,8 +39,8 @@ start 230 316 yaw 0
 
 # The west road leads to a later region. The river road north (plan languages; painted with terrain.py: 300,225
 # 292,195 286,150 284,100 280,50 276,0, 4 m wide; the house's spot flattened at 5.6 m, radius 11) to the duke's city
-# Kernavė, two days (plan kernave-city).
-edge north kernave 2
+# Kernavė, five days on foot, one by coach (plans kernave-city, coach).
+edge north kernave 5
 
 # ---- placed (plan village-map)
 # The village Laumkiemis: the houses round the yard facing it, their doors on its ring lane; the sweep well in
@@ -1473,6 +1473,7 @@ door 192 271.7 screen granary yaw 180
 door 262.42 258.39 screen fire_guild yaw 123.7
 door 216.79 238.48 screen air_guild yaw 197.7
 door 276.45 112 screen missionary_house yaw 270
+door 244 320 screen laumkiemis_stable yaw 90
 door 58 119 map bat-cave entrance mouth yaw 90
 
 # The villagers in the street (plan village-walkers; npcs.tsv): the boy Linas about the yard, the farmer Rimvydas

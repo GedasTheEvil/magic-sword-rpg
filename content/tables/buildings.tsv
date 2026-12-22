@@ -1,7 +1,9 @@
 # Buildings (plan village-npcs, design.md Links): the screens behind the doors (`door X Z screen ID` in region.map).
 # name: the screen's title; text: what shows before a person is picked (with nobody inside, all it shows). The people
-# inside: npcs.tsv's `building`.
-id	name	text
+# inside: npcs.tsv's `building`. coach (plan coach): the rides a stable sells, `REGION STABLE DAYS GOLD`, several apart by
+# `;`: to the door of the building STABLE in REGION (content/maps/), in DAYS, for GOLD of the party's; each needs its way
+# back (bin/mapcheck).
+id	name	text	coach
 elder	The elder's house	A long log house; smoke rises from the hearth in the middle of the floor. The elder of Laumkiemis sits on a bench by the fire. His brother Gedgaudas trains the village's young men in the yard.
 tavern	The tavern	The karčema: low beams, a long table, a barrel of beer by the wall. A hunter warms his hands at the fire.
 smith	The smithy	Coals glow in the forge; hammers and tongs hang on the wall. The smith looks up from the anvil.
@@ -24,3 +26,5 @@ germanic_merchant	Wendel's trading house	A tall timber-framed house, its lower f
 drill_hall	The drill hall	The ground floor is one bare room: a floor of beaten sand, straw men on poles, wooden swords in a rack. Someone has carved a tally of blows into every beam.
 fur_trader	Radko's fur store	Pelts hang from the rafters so thick that the room swallows every sound: fox, wolf, beaver, and on a peg of its own a dark bundle in clean linen.
 interpreter_house	Milena's house	A warm, low room behind blue shutters. Letters in three hands are pinned to the wall by the stove, and two cups always stand on the table.
+laumkiemis_stable	The stable	Horses shift in the straw; it smells of hay and leather. By the wide door stands a covered wagon. The groom takes your coin and you are on the road at once: changed horses, food on board, no one to fear.	kernave kernave_stable 1 30
+kernave_stable	The stable	A long stable inside the south gate, a dozen horses in it, the duke's among them. The wagon to the south is harnessed; its driver holds out a hand for the fare. He carries food for the road, and knows every bend of it.	pagirys laumkiemis_stable 1 30

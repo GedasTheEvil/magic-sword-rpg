@@ -194,6 +194,15 @@ std::optional<Trip> tripOver(const Region& region, Side side, float x, float z, 
 	return trip;
 }
 
+Trip coachTrip(const CoachRoute& route) {
+	Trip trip;
+	trip.map = route.region;
+	trip.stable = route.stable;
+	trip.days = route.days;
+	trip.fare = route.gold;
+	return trip;
+}
+
 std::optional<Side> edgeAt(const Region& region, float x, float z) {
 	std::optional<Side> at;
 	float nearest = EDGE_REACH;
@@ -248,12 +257,14 @@ std::optional<ArrivalSpot> arrivalIn(const Region& region, const Trip& trip, std
 			break;
 		}
 		spot.yawDeg = trip.yawDeg;
-	} else if (!trip.fromMap.empty()) {
+	} else if (!trip.fromMap.empty() || trip.byCoach()) {
 		const auto door = std::ranges::find_if(region.text.doors, [&](const RegionDoor& d) {
+			if (trip.byCoach())
+				return d.screen == trip.stable;
 			return d.map == trip.fromMap && (trip.fromEntrance.empty() || d.entrance == trip.fromEntrance);
 		});
 		if (door == region.text.doors.end()) {
-			error = "region " + region.text.header.name.value + " has no door to " + trip.fromMap +
+			error = "region " + region.text.header.name.value + " has no door to " + trip.fromMap + trip.stable +
 					(trip.fromEntrance.empty() ? "" : " entrance " + trip.fromEntrance);
 			return std::nullopt;
 		}

@@ -1,0 +1,17 @@
+# coach: on foot to Kernavė: 5 days and 20 food; short of it the party arrives, its food gone, weak.
+map pagirys
+at 277 8
+face 0
+time 10:00
+food 14
+wait 2
+hold W 2s
+wait 2
+expect screen == travel
+shot prompt
+key Space
+wait 30
+expect map == kernave
+expect day == 6
+expect food == 0
+shot arrival

@@ -1,0 +1,202 @@
+// Journeys between regions (plan coach, design.md Links): the food on foot, a party short of it weak, never refused;
+// a stable's coach for gold, with no food; its tile, its cell in buildings.tsv, its arrival at the other stable's door.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
+#include "../../src/rules/rest.h"
+#include "../../src/rules/talk_options.h"
+#include "../../src/rules/travel.h"
+#include "../../src/world/map_check.h"
+#include <algorithm>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace {
+
+void set(Character& c, Condition condition) { c.conditions.set(static_cast<size_t>(condition)); }
+bool weak(const Character& c) { return c.conditions.test(static_cast<size_t>(Condition::Weak)); }
+
+Trip onFoot(int days) {
+	Trip trip;
+	trip.map = "there";
+	trip.side = Side::South;
+	trip.days = days;
+	return trip;
+}
+
+const CoachRoute RIDE = {"there", "stable_there", 1, 30};
+
+const std::string BUILDINGS_HEAD = "id\tname\ttext\tcoach\n";
+
+std::vector<std::string> buildingErrors(const std::string& rows) {
+	MapErrors errors("b");
+	(void)parseBuildings(BUILDINGS_HEAD + rows, errors);
+	return errors.all();
+}
+
+} // namespace
+
+TEST_CASE("coach: a day on foot eats what a rest eats; the days pass on the clock") {
+	Party p;
+	p.food = 25;
+	CHECK(roadFood(p, 5) == 20);
+	CHECK(travelQuestion(p, "Kernavė", 5) == "Travel to Kernavė? It takes 5 days and 20 food.");
+	CHECK(travelQuestion(p, "Test north", 1) == "Travel to Test north? It takes 1 day and 4 food.");
+	GameTime time;
+	const int day = time.day();
+	CHECK(makeJourney(p, time, onFoot(5)) == "5 days on the road");
+	CHECK(time.day() == day + 5);
+	CHECK(p.food == 5);
+	CHECK(std::ranges::none_of(p.members, weak));
+
+	set(p.members[3], Condition::Dead); // the dead do not eat
+	CHECK(roadFood(p, 5) == 15);
+}
+
+TEST_CASE("coach: exactly enough food arrives fit; short of it the food is gone and those who eat are weak") {
+	Party p;
+	p.food = 20;
+	GameTime time;
+	makeJourney(p, time, onFoot(5));
+	CHECK(p.food == 0);
+	CHECK(std::ranges::none_of(p.members, weak));
+
+	p.food = 14;
+	set(p.members[3], Condition::Dead);
+	CHECK(
+		travelQuestion(p, "Kernavė", 5) ==
+		"Travel to Kernavė? It takes 5 days and 15 food. You have 14: the party will arrive weak."
+	);
+	CHECK(makeJourney(p, time, onFoot(5)) == "5 days on the road, the food ran out: the party is weak");
+	CHECK(p.food == 0);
+	CHECK(weak(p.members[0]));
+	CHECK(weak(p.members[2]));
+	CHECK_FALSE(weak(p.members[3]));
+	CHECK(p.members[0].conditionSince[static_cast<size_t>(Condition::Weak)] == doctest::Approx(time.minutes));
+}
+
+TEST_CASE("coach: a door or a wake is no journey: nothing eaten, no time") {
+	Party p;
+	p.food = 0;
+	GameTime time;
+	const double before = time.minutes;
+	CHECK(makeJourney(p, time, Trip{.map = "cave"}).empty());
+	CHECK(time.minutes == doctest::Approx(before));
+	CHECK(std::ranges::none_of(p.members, weak));
+}
+
+TEST_CASE("coach: a ride takes its days and its gold, no food, even from a party with none") {
+	Party p;
+	p.gold = 50;
+	p.food = 0;
+	GameTime time;
+	const int day = time.day();
+	const Trip ride = coachTrip(RIDE);
+	CHECK(ride.byCoach());
+	CHECK(ride.map == "there");
+	CHECK(makeJourney(p, time, ride) == "1 day by coach");
+	CHECK(time.day() == day + 1);
+	CHECK(p.gold == 20);
+	CHECK(p.food == 0);
+	CHECK(std::ranges::none_of(p.members, weak));
+}
+
+TEST_CASE("coach: the tile says the days and the fare; a purse too short greys it, the fare red") {
+	Party p;
+	p.gold = 30;
+	const TalkOption open = coachOption(RIDE, "Kernavė", p);
+	CHECK(open.title == "Coach to Kernavė: 1 day, 30 gold");
+	CHECK(open.enabled);
+	CHECK(open.icon == TalkOption::Icon::Coin);
+	CHECK(open.redFrom == std::string::npos);
+	p.gold = 29;
+	const TalkOption shut = coachOption(RIDE, "Kernavė", p);
+	CHECK_FALSE(shut.enabled);
+	CHECK(shut.icon == TalkOption::Icon::Coin);
+	CHECK(shut.title.substr(shut.redFrom) == "30 gold");
+}
+
+TEST_CASE("coach: a buildings.tsv coach cell: one route, several, and its errors") {
+	MapErrors errors("b");
+	const std::vector<BuildingRow> rows = parseBuildings(
+		BUILDINGS_HEAD + "a\tA\tt\tnorth b 1 30; south c 2 45\nb\tB\tt\nc\tC\tt\t\n",
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 3);
+	REQUIRE(rows[0].coaches.size() == 2);
+	CHECK(rows[0].coaches[0].region == "north");
+	CHECK(rows[0].coaches[1].stable == "c");
+	CHECK(rows[0].coaches[1].days == 2);
+	CHECK(rows[0].coaches[1].gold == 45);
+	CHECK(rows[1].coaches.empty());
+
+	for (const char* cell : {"north a 1", "north a 0 30", "north a 1 -5", "north a 1 30 more", "north a one 30"}) {
+		CAPTURE(cell);
+		const std::vector<std::string> found = buildingErrors(std::string("a\tA\tt\t") + cell + "\n");
+		REQUIRE(found.size() == 1);
+		CHECK(found[0].find("REGION STABLE DAYS GOLD") != std::string::npos);
+	}
+	const std::vector<std::string> unknown = buildingErrors("a\tA\tt\tnorth nowhere 1 30\n");
+	REQUIRE(unknown.size() == 1);
+	CHECK(unknown[0] == "b:2: coach: unknown building 'nowhere'");
+}
+
+TEST_CASE("coach: Laumkiemis' and Kernavė's stables ride to each other's door; the checker wants the way back") {
+	std::vector<std::string> errors;
+	std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	const auto load = [&](const std::string& name) {
+		CheckedMap map;
+		map.dir = Paths::findDir(CONTENT_DIR "maps", name);
+		map.region = loadRegion(map.dir, *tables, errors);
+		REQUIRE(map.region);
+		return map;
+	};
+	const CheckedMap pagirys = load("pagirys"), kernave = load("kernave");
+	const FindMap find = [&](const std::string& name) {
+		return name == "pagirys" ? &pagirys : name == "kernave" ? &kernave : nullptr;
+	};
+
+	const auto ride = [&](const char* from, const CheckedMap& to) {
+		const BuildingRow* stable = tables->building(from);
+		REQUIRE(stable != nullptr);
+		REQUIRE(stable->coaches.size() == 1);
+		const Trip trip = coachTrip(stable->coaches[0]);
+		CHECK(trip.days == 1);
+		CHECK(trip.fare == 30);
+		CHECK(trip.map == mapName(to.dir));
+		std::string error;
+		const std::optional<ArrivalSpot> spot = arrivalIn(*to.region, trip, error);
+		CHECK(error.empty());
+		REQUIRE(spot);
+		// In front of the stable's door, looking away from it: the way back is behind the party.
+		Body body;
+		body.x = spot->x;
+		body.z = spot->z;
+		body.feet = spot->feet;
+		const int door = doorInReach(doorSpots(*to.region), body, spot->yawDeg + 180.f);
+		REQUIRE(door >= 0);
+		CHECK(to.region->text.doors[static_cast<size_t>(door)].screen == trip.stable);
+	};
+	ride("laumkiemis_stable", kernave);
+	ride("kernave_stable", pagirys);
+
+	checkCoaches(pagirys, *tables, find, errors);
+	checkCoaches(kernave, *tables, find, errors);
+	CHECK(errors.empty());
+
+	const auto stable = std::ranges::find(tables->buildings, std::string("kernave_stable"), &BuildingRow::id);
+	stable->coaches.clear();
+	checkCoaches(pagirys, *tables, find, errors);
+	REQUIRE(errors.size() == 1);
+	CHECK(errors[0].find("has no coach back here") != std::string::npos);
+	errors.clear();
+	checkCoaches(pagirys, *tables, [](const std::string&) { return nullptr; }, errors);
+	REQUIRE(errors.size() == 1);
+	CHECK(errors[0].find("which is no region") != std::string::npos);
+	Trip nowhere = coachTrip(RIDE);
+	std::string error;
+	CHECK_FALSE(arrivalIn(*kernave.region, nowhere, error));
+	CHECK(error.find("has no door to stable_there") != std::string::npos);
+}

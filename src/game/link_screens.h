@@ -15,6 +15,7 @@
 // stays while its tiles are taken, a new talk or another person starts at the first. A quest's tile has the scroll, a
 // tile that takes gold the coin (plan talk-tile-icons); one the selected character cannot take now is greyed, its title
 // says why, a price the purse is short of in red.
+// A stable (plan coach) has a tile per coach its building sells, whoever is picked; taking one gives its trip.
 // All hold the party still. The layouts are GL-free (src/core/dialog_layout.h); this draws them with the ui parts
 // (ui_draw.h) and reads their keys and clicks. A right-click on a portrait: who they are.
 
@@ -69,7 +70,7 @@ class LinkScreens : public Screen {
 	[[nodiscard]] std::string topic() const;
 	// Option `option` taken (0: the first): a topic shows its text, a quest's tile its step's, a Learn tile learns,
 	// Trade opens the shop's page (its tiles: Buy, Sell, Identify, Back), Buy food buys it, Leave closes; the prompt's
-	// Yes gives its trip.
+	// Yes and a coach's tile give their trip.
 	std::optional<Trip> choose(int option);
 	// The talk's tile page shown, 1 to talkPages() (plan talk-tiles-fit); 0 when closed or on a shop's page.
 	[[nodiscard]] int talkPage() const;
@@ -81,8 +82,8 @@ class LinkScreens : public Screen {
 	[[nodiscard]] const char* name() const override { return shown(); }
 	// An event while open: Escape (and N) close it (a shop's page: back to the talk); on the prompt Enter, F, Space and
 	// Y take Yes; a click a person, a topic, an option, a ware or an item of the pack; the wheel over the tiles turns
-	// their page; the right button holds the info of what is under the pointer. A trip when the prompt's Yes is taken
-	// goes to the context.
+	// their page; the right button holds the info of what is under the pointer. A trip when the prompt's Yes or a coach
+	// is taken goes to the context.
 	bool handle(const SDL_Event& event, ScreenContext& c) override;
 	// Over the frame; the pointer (for the hover) from the context.
 	void draw(const ScreenContext& c) override;
@@ -100,6 +101,7 @@ class LinkScreens : public Screen {
 	const PartyTables* partyTables_ = nullptr;
 	const int* selected_ = nullptr;
 	std::string title_, text_;
+	const BuildingRow* building_ = nullptr; // the screen's, for its coaches (plan coach); null: none
 	std::vector<const NpcRow*> people_;
 	int picked_ = -1; // in people_
 	std::string greeting_;
@@ -121,6 +123,7 @@ class LinkScreens : public Screen {
 	[[nodiscard]] bool ready() const; // the party and the tables are set
 	void pick(int person);
 	void setOptions();
+	void addCoaches(); // the building's coach tiles, before Leave
 	std::optional<Trip> chooseTalk(int option);
 	std::optional<Trip> take(const SDL_Event& event, const ScreenContext& c);
 	[[nodiscard]] int member() const;

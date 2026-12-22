@@ -399,7 +399,7 @@ TEST_CASE("npcs.tsv: `speaks` (plan languages): the tongues apart by spaces, Bal
 		"id\tname\trole\tinfo\tbuilding\tspeaks\n"
 		"a\tA\tx\ty\thall\t\n"
 		"b\tB\tx\ty\thall\tgermanic latin\n",
-		{BuildingRow{"hall", "Hall", "t", 1}},
+		{BuildingRow{"hall", "Hall", "t", {}, 1}},
 		errors
 	);
 	REQUIRE(errors.all().empty());

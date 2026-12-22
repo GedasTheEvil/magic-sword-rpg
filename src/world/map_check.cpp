@@ -786,3 +786,33 @@ MapReport checkMap(const CheckedMap& map, const FindMap& find) {
 	checkHeader(map, find, report);
 	return report;
 }
+
+void checkCoaches(const CheckedMap& map, const Tables& tables, const FindMap& find, std::vector<std::string>& errors) {
+	const Region* region = regionIn(&map);
+	if (region == nullptr)
+		return;
+	const std::string name = mapName(map.dir);
+	MapErrors found(map.dir + "/region.map");
+	const auto doorTo = [](const Region& r, const std::string& building) {
+		return std::ranges::contains(r.text.doors, building, &RegionDoor::screen);
+	};
+	for (const RegionDoor& d : region->text.doors) {
+		const BuildingRow* here = d.screen.empty() ? nullptr : tables.building(d.screen);
+		if (here == nullptr)
+			continue;
+		for (const CoachRoute& c : here->coaches) {
+			const std::string way = "the coach of " + here->id + " leads to " + c.region;
+			const Region* there = regionIn(find(c.region));
+			const BuildingRow* stable = tables.building(c.stable);
+			if (there == nullptr)
+				found.add(d.line, way + ", which is no region");
+			else if (stable == nullptr || !doorTo(*there, c.stable))
+				found.add(d.line, way + ", which has no door to " + c.stable);
+			else if (std::ranges::none_of(stable->coaches, [&](const CoachRoute& back) {
+						 return back.region == name && doorTo(*region, back.stable);
+					 }))
+				found.add(d.line, way + ", whose " + c.stable + " has no coach back here");
+		}
+	}
+	errors.insert(errors.end(), found.all().begin(), found.all().end());
+}

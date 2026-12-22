@@ -767,9 +767,18 @@ keep where they stand when the party leaves the map: back on it, a door opened i
 options; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) or an indoor map (`map <name>
 entrance <id>`). Indoor maps have named entrances, and their exits lead back. A region names its neighbour on each edge
 and the travel days; walking off the edge asks to travel. Stables and boats are building-screen services (in the
-building data, not the map). A stable's coach (the user, 2026-12-20, plan
-[coach](plan/coach.feature.draft.opus.md)) rides to another region's stable in fewer days than on foot,
-safe from the road, for gold.
+building data, not the map).
+
+**Walking and the coach** (the user, 2026-12-20 and 2026-12-22, plan [coach](plan/coach.feature.md)). The
+nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's appeal. Pagirys - Kernavė 5 on foot, 1 by
+coach; Kernavė - Medvėgalis 7 on foot, no coach (not decided). Walking costs food: each day eats what a rest eats (a meal
+a character not dead or stoned), the prompt says so ("Travel to Kernavė? It takes 5 days and 20 food."). Short of
+it (the agent's choice): never refused; the prompt warns, the food goes to 0 and everyone who eats arrives weak. A
+stable's coach rides from stable to stable, for gold (30 the party), with no food and no danger on the road (once there
+is any). Its building screen has a tile per route ("Coach to Kernavė: 1 day, 30 gold"), greyed with the fare in red for a
+short purse; the party gets out in front of the other stable's door. The routes are building data: buildings.tsv's
+`coach`, `REGION STABLE DAYS GOLD`, several apart by `;`; the checker wants each region there, its door to that stable
+and a coach back. The agent's choices: no stable keeper to talk to (no tongue is needed), the coach leaves at any hour.
 
 **Link details** (plan map-links). Maps name each other by their directory in `content/maps/`. Outdoors `door X Z
 screen ID [yaw DEG]` or `door X Z map NAME entrance ID [yaw DEG]`: the yaw is the way out, the party coming back out
@@ -780,7 +789,7 @@ of it (a wall door from its sector's side and floor), within 60 degrees of the w
 the message line when it comes in reach. Walking to within 0.6 m of an edge with a neighbour asks once; after a no it
 asks again once the party went 3 m from it. Yes arrives 2 m inside the neighbour's opposite edge, as far along it,
 looking the same way. Every arrival moves to the nearest walkable ground (a footing, no wall or box, no water deeper
-than it wades). The travel days pass on the clock ([Time](#time)). The building screen shows the building's people ([People](#people)).
+than it wades). The travel days pass on the clock ([Time](#time)); on foot they eat food. The building screen shows the building's people ([People](#people)).
 A `walker ID X Z [radius R] [path X,Z;X,Z...]` line places a villager in a region's street (plan village-walkers):
 an npcs.tsv row with a model; the checker wants its place and path points within reach of the party.
 

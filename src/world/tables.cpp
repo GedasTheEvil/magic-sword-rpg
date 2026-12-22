@@ -389,7 +389,7 @@ constexpr const char* MONTH_IDS[] = {
 	"november",
 	"december",
 };
-constexpr TsvColumn BUILDING_COLUMNS[] = {{"id", true}, {"name", true}, {"text", true}};
+constexpr TsvColumn BUILDING_COLUMNS[] = {{"id", true}, {"name", true}, {"text", true}, {"coach"}};
 constexpr TsvColumn NPC_COLUMNS[] = {
 	{"id", true},
 	{"name", true},
@@ -772,6 +772,28 @@ std::vector<EnchantmentRow> parseEnchantments(std::string_view text, MapErrors& 
 	return rows;
 }
 
+namespace {
+
+// A `coach` cell (plan coach): `REGION STABLE DAYS GOLD`, several apart by `;`.
+std::vector<CoachRoute> readCoaches(TsvReader& r) {
+	std::vector<CoachRoute> routes;
+	std::istringstream cell{std::string(r.cell("coach"))};
+	for (std::string part; std::getline(cell, part, ';');) {
+		std::istringstream words(part);
+		CoachRoute route;
+		std::string rest;
+		if (!(words >> route.region >> route.stable >> route.days >> route.gold) || words >> rest || route.days < 1 ||
+			route.gold < 0) {
+			r.error("coach", "'" + part + "' is not REGION STABLE DAYS GOLD (1 day or more, 0 gold or more)");
+			return {};
+		}
+		routes.push_back(std::move(route));
+	}
+	return routes;
+}
+
+} // namespace
+
 std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, BUILDING_COLUMNS, errors);
@@ -786,9 +808,14 @@ std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors
 		b.id = r.id("id");
 		b.name = r.text("name");
 		b.text = r.text("text");
+		b.coaches = readCoaches(r);
 		if (r.rowOk() && ids.add(r, b.id))
 			rows.push_back(std::move(b));
 	}
+	for (const BuildingRow& b : rows)
+		for (const CoachRoute& c : b.coaches)
+			if (findRow(rows, c.stable) == nullptr)
+				errors.add(b.line, "coach: unknown building '" + c.stable + "'");
 	return rows;
 }
 

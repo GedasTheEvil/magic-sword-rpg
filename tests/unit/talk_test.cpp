@@ -150,8 +150,9 @@ TEST_CASE("village-npcs: the shipped people: every Pagirys door's building, its 
 		if (door.screen.empty())
 			continue;
 		CAPTURE(door.screen);
-		CHECK(tables->building(door.screen) != nullptr);
-		if (door.screen != "granary") // the rats' granary: nobody inside
+		REQUIRE(tables->building(door.screen) != nullptr);
+		// The rats' granary: nobody inside; the stable: its coaches instead (plan coach).
+		if (door.screen != "granary" && tables->building(door.screen)->coaches.empty())
 			CHECK_FALSE(tables->peopleIn(door.screen).empty());
 	}
 	CHECK(tables->peopleIn("elder").front()->id == "vaidotas");

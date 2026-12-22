@@ -17,6 +17,7 @@
 #include "../rules/portrait.h"
 #include "../rules/quests.h"
 #include "../rules/save_slots.h"
+#include "../rules/travel.h"
 #include "../rules/turn_mode.h"
 #include "../rules/world_update.h"
 #include "../world/calendar.h"
@@ -738,7 +739,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 	const bool took =
 		TakeTrip(p_.window, quit, trip, p_.tables, g.maps, g.mapDir, p_.world, p_.scene, g.cam, p_.models, p_.errors);
 	if (took) {
-		g.time.passDays(trip.days); // the days on the road (plan time-of-day)
+		const std::string way = makeJourney(g.party, g.time, trip); // the days, the food or the fare (plan coach)
 		EnterMap(g, p_.fight, p_.villagers, *p_.world, p_.tables, p_.errors);
 		for (const std::string& e : p_.errors)
 			LOG_ERROR("fight", e);
@@ -747,9 +748,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 		switchNear_ = -1;
 		plantNear_ = -1;
 		const std::string place = mapTitle(g.mapDir);
-		ui::message(
-			trip.days > 0 ? std::format("{}: {} day{} on the road", place, trip.days, trip.days == 1 ? "" : "s") : place
-		);
+		ui::message(way.empty() ? place : place + ": " + way);
 		if (g.waking)
 			ui::message("The party wakes in " + place + ", half its gold gone");
 	} else {

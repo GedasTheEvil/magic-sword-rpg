@@ -412,11 +412,20 @@ struct EnchantmentRow {
 
 // --- Buildings and people (plan village-npcs) ---
 
+// A ride a stable sells (plan coach): to the door of the building `stable` in `region` (its directory in
+// content/maps/).
+struct CoachRoute {
+	std::string region, stable;
+	int days = 1;
+	int gold = 0; // the party's fare
+};
+
 // A building screen behind a door (`door X Z screen ID`, design.md Links): its name and what shows before anyone is
 // picked (MM's building screens).
 struct BuildingRow {
 	std::string id, name;
 	std::string text; // the screen's text before a person is picked; with nobody inside, all it shows
+	std::vector<CoachRoute> coaches; // `coach`: REGION STABLE DAYS GOLD, several apart by `;`
 	int line = 0;
 };
 
@@ -625,6 +634,7 @@ std::vector<DecorRow> parseDecor(std::string_view text, MapErrors& errors);
 std::vector<TextureRow> parseTextures(std::string_view text, MapErrors& errors);
 std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors& errors);
 std::vector<EnchantmentRow> parseEnchantments(std::string_view text, MapErrors& errors);
+// A coach to a building that is not in the table is an error on its row.
 std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors);
 // The people; a building that is not in `buildings` is an error on its row.
 std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingRow>& buildings, MapErrors& errors);

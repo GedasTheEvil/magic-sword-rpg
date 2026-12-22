@@ -22,7 +22,9 @@ enum class RestButton : std::uint8_t { Rest, WaitHour, WaitDawn, Leave };
 [[nodiscard]] std::vector<RestButton> restButtons(bool calendar);
 [[nodiscard]] const char* restButtonName(RestButton button); // "Wait 1 hour"
 
-// The meals a rest eats: one for each character who is not dead or stoned.
+// Whether the character eats and sleeps: not dead or stoned.
+[[nodiscard]] bool eats(const Character& c);
+// The meals a rest eats: one for each character who eats.
 [[nodiscard]] int restFood(const Party& party);
 
 enum class RestCheck : std::uint8_t { Ok, Food, Enemies };

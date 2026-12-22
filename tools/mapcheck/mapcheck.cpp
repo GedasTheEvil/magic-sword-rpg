@@ -125,9 +125,9 @@ int main(int argc, char** argv) {
 		const CheckedMap* map = load(dir, errors);
 		if (map == nullptr)
 			continue;
-		const MapReport report = checkMap(*map, [&](const std::string& name) {
-			return load(siblingMap(dir, name), linkedErrors);
-		});
+		const FindMap find = [&](const std::string& name) { return load(siblingMap(dir, name), linkedErrors); };
+		const MapReport report = checkMap(*map, find);
+		checkCoaches(*map, *tables, find, errors);
 		errors.insert(errors.end(), report.errors.begin(), report.errors.end());
 		for (const std::string& w : report.warnings)
 			std::println(stderr, "{}", w);

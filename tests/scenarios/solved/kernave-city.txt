@@ -1,5 +1,5 @@
-# kernave-city: the river road north out of Pagirys to its edge, the travel prompt to Kernavė (2 days), the arrival
-# at Kernavė's south edge, then back south to Pagirys.
+# kernave-city: the river road north out of Pagirys to its edge, the travel prompt to Kernavė (5 days on foot,
+# plan coach), the arrival at Kernavė's south edge, then back south to Pagirys.
 map pagirys
 at 277 8
 face 0
@@ -12,7 +12,7 @@ shot prompt
 key Space
 wait 30
 expect map == kernave
-expect day == 3
+expect day == 6
 shot arrival
 turn right 180
 hold W 2s
@@ -22,4 +22,4 @@ shot prompt-back
 key Space
 wait 30
 expect map == pagirys
-expect day == 5
+expect day == 11

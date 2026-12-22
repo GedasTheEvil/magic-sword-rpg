@@ -8,6 +8,7 @@
 #include "collision.h"
 #include "indoor.h"
 #include "region.h"
+#include "tables.h"
 
 // The map checker (plan map-check, design.md Maps, Checks): is every shipped map playable? GL-free: bin/mapcheck and
 // the unit tests run it. It moves the party's body with the movement itself (moveBody, the body's tuning in body.h,
@@ -62,5 +63,9 @@ struct MapReport {
 };
 
 MapReport checkMap(const CheckedMap& map, const FindMap& find);
+
+// The coaches sold behind the region's doors (plan coach): each leads to a region with a door to its stable, which
+// sells a ride back to a stable here.
+void checkCoaches(const CheckedMap& map, const Tables& tables, const FindMap& find, std::vector<std::string>& errors);
 
 #endif

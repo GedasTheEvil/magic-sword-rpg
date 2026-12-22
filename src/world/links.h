@@ -8,6 +8,7 @@
 #include "indoor.h"
 #include "movement.h"
 #include "region.h"
+#include "tables.h"
 
 // Links between the maps (plan map-links, design.md Maps, Links): doors to a building screen or an indoor map's
 // entrance, indoor exits back to the region's door, region edges to the neighbour region. GL-free: the game uses a
@@ -63,7 +64,11 @@ struct Trip {
 	std::optional<Side> side; // into a region over an edge: at this edge of it...
 	float along = 0.f; // ...this far along it (x on north and south, z on east and west)
 	float yawDeg = 0.f; // over an edge: the way the party keeps looking
-	int days = 0; // over an edge: the travel days
+	int days = 0; // over an edge or by coach: the travel days
+	// By coach (plan coach): into a region at its door to this building's screen, for `fare` gold.
+	std::string stable;
+	int fare = 0;
+	[[nodiscard]] bool byCoach() const { return !stable.empty(); }
 };
 
 // Where the whole party wakes after it went down on the map in directory `here` (plan map-common): at the start of the
@@ -76,6 +81,9 @@ std::optional<Trip> tripThrough(const RegionDoor& door);
 std::optional<Trip> tripThrough(const IndoorDoor& door, const std::string& here);
 // The trip over the region's edge `side` from (x, z), looking yawDeg; none for an edge without a neighbour.
 std::optional<Trip> tripOver(const Region& region, Side side, float x, float z, float yawDeg);
+
+// The ride a stable sells (plan coach).
+Trip coachTrip(const CoachRoute& route);
 
 // The edge with a neighbour the party at (x, z) stands at (within EDGE_REACH; at a corner the nearer one); none
 // elsewhere.
@@ -98,8 +106,8 @@ struct ArrivalSpot {
 	float feet = 0.f; // indoors: the entrance's height (the floor under it within a step)
 	float yawDeg = 0.f;
 };
-// In a region: at the door the trip names (OUT_OF_DOOR in front of it, looking its yaw), or at the edge; none, with
-// the error, when the region has no such door.
+// In a region: at the door the trip names (to a map or a stable; OUT_OF_DOOR in front of it, looking its yaw), or at
+// the edge; none, with the error, when the region has no such door.
 std::optional<ArrivalSpot> arrivalIn(const Region& region, const Trip& trip, std::string& error);
 // In an indoor map: at the entrance; none, with the error, for an unknown one.
 std::optional<ArrivalSpot> arrivalIn(const IndoorMap& map, const Trip& trip, std::string& error);

@@ -1,6 +1,6 @@
 # The coach: stables ride between regions
 
-Status: draft 2026-12-20, size M, prio medium, needs [kernave-city](solved/kernave-city.feature.md) first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-city](solved/kernave-city.feature.md) first.
 
 ## Idea
 
@@ -27,7 +27,24 @@ appeal.
   (`buildings.tsv`, a `coach REGION DAYS GOLD [...]` column; design.md Links), so later towns add theirs.
 * Unit tests: a ride (gold, days, arrival), too little gold; food eaten on foot, none by coach, a party short of it.
 
+## Done
+
+* Pagirys - Kernavė 5 days on foot, both ways. Kernavė - Medvėgalis (added after this draft) stays 7 on foot; it has no
+  coach, whether it needs one is the user's.
+* The rules: `src/rules/travel.*` (food on foot, weak when short, the fare, the prompt's words). The routes:
+  buildings.tsv's `coach`, `REGION STABLE DAYS GOLD`: the stable is named (the draft had REGION DAYS GOLD), the coach
+  stops at that building's door. `bin/mapcheck` wants the region, its door to the stable and a coach back.
+* Kernavė's stable stands inside the south gate, west of the river road. No stable keeper to talk to; the tile is on the
+  building's own screen (the agent's choice).
+* Left out: the errand's other towns (7 on foot, 2 by coach) do not exist yet, their plans say the 7; the coach skipping
+  road dangers comes with those dangers.
+* Tests: `tests/unit/travel_test.cpp`, scenarios `coach`, `coach-walk`.
+
 ## Play-test
 
-* At Laumkiemis' stable take the coach to Kernavė: 30 gold, 1 day on the clock, no food eaten, the party at Kernavė's stable; and back.
-* Walk there over the edge: the prompt names 5 days and the food; the food is gone on arrival. Short of it: they arrive weak.
+* `bin/game --play tests/play/coach.txt`: at Laumkiemis' stable, 100 gold, 12 food. Space, "Coach to Kernavė: 1 day, 30
+  gold": the party stands at Kernavė's stable a day later, 70 gold, still 12 food. Turn round, ride back.
+* With under 30 gold the tile is grey, its fare red.
+* `bin/game --play tests/play/coach.walk.txt`: by Pagirys' north edge with 25 food. Walk north: the prompt says 5 days
+  and 20 food; Yes: 5 food left in Kernavė.
+* Turn back south: the prompt warns of too little food; Yes: no food, all four weak in Pagirys.

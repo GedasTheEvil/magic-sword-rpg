@@ -3,6 +3,7 @@
 #include "../render/gl/gl_includes.h"
 #include "../core/paths.h"
 #include "../rules/inventory.h"
+#include "../rules/travel.h"
 #include <algorithm>
 #include <format>
 #include <string_view>
@@ -81,6 +82,7 @@ Talker LinkScreens::talker() const {
 void LinkScreens::openBuilding(const std::string& id) {
 	kind_ = Kind::Building;
 	const BuildingRow* row = tables_ != nullptr ? tables_->building(id) : nullptr;
+	building_ = row;
 	title_ = row != nullptr ? row->name : displayName(id);
 	text_ = row != nullptr ? row->text : "Nobody answers the door.";
 	people_ = tables_ != nullptr ? tables_->peopleIn(id) : std::vector<const NpcRow*>{};
@@ -98,6 +100,7 @@ void LinkScreens::openBuilding(const std::string& id) {
 
 void LinkScreens::openTalk(const NpcRow& person) {
 	kind_ = Kind::Talk;
+	building_ = nullptr;
 	title_ = person.name;
 	text_.clear();
 	people_ = {&person};
@@ -109,7 +112,7 @@ void LinkScreens::askTravel(const Trip& trip, const std::string& place) {
 	kind_ = Kind::Travel;
 	trip_ = trip;
 	title_ = "Travel";
-	text_ = std::format("Travel to {}? It takes {} day{}.", place, trip.days, trip.days == 1 ? "" : "s");
+	text_ = travelQuestion(party_ != nullptr ? *party_ : Party{}, place, trip.days);
 	people_.clear();
 	picked_ = -1;
 	shown_.reset();
@@ -149,9 +152,20 @@ void LinkScreens::setOptions() {
 		choices_ = talkOptions(talker(), *party_, *tables_, *partyTables_, member());
 	else // nobody picked yet: Leave alone
 		choices_.assign(1, TalkOption{TalkOption::Kind::Leave, {}, "Leave"});
+	addCoaches();
 	options_.clear();
 	for (const TalkOption& o : choices_)
 		options_.push_back(o.title);
+}
+
+void LinkScreens::addCoaches() {
+	if (building_ == nullptr || party_ == nullptr)
+		return;
+	std::vector<TalkOption> tiles;
+	tiles.reserve(building_->coaches.size());
+	for (const CoachRoute& c : building_->coaches)
+		tiles.push_back(coachOption(c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c.region)), *party_));
+	choices_.insert(choices_.end() - 1, tiles.begin(), tiles.end());
 }
 
 const char* LinkScreens::shown() const {
@@ -242,6 +256,12 @@ std::optional<Trip> LinkScreens::choose(int option) {
 std::optional<Trip> LinkScreens::chooseTalk(int option) {
 	const int last = static_cast<int>(choices_.size()) - 1;
 	const TalkOption picked = choices_[static_cast<size_t>(std::clamp(option, 0, last))];
+	if (picked.kind == TalkOption::Kind::Coach) { // the fare is taken on arrival (makeJourney)
+		if (!picked.enabled)
+			return std::nullopt;
+		kind_ = Kind::None;
+		return coachTrip(*std::ranges::find(building_->coaches, picked.id, &CoachRoute::stable));
+	}
 	if (picked.kind == TalkOption::Kind::Leave || picked_ < 0 || !ready()) {
 		kind_ = Kind::None;
 		return std::nullopt;
@@ -405,8 +425,10 @@ void LinkScreens::drawPrompt(const ui::DialogLayout& l, int hovered) {
 		);
 	ui::beginText();
 	ui::textCenteredIn(titleFont_, label, title_.c_str(), ui::palette().ink);
-	float y = l.text.y + l.text.h - 7.f;
-	for (const std::string& line : ui::wrap(body_, text_, l.text.w - 6.f)) {
+	const std::vector<std::string> lines = ui::wrap(body_, text_, l.text.w - 6.f);
+	// One line as it stood; a second (short of food: plan coach) moves both up into the field.
+	float y = l.text.y + l.text.h - 7.f + 2.2f * static_cast<float>(lines.size() - 1);
+	for (const std::string& line : lines) {
 		ui::textCentered(body_, l.text.cx(), y, line.c_str(), ui::palette().ink);
 		y -= 5.f;
 	}

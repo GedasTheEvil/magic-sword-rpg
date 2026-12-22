@@ -2,12 +2,10 @@
 
 #include <algorithm>
 
-namespace {
-bool sleeps(const Character& c) {
+bool eats(const Character& c) {
 	return !c.conditions.test(static_cast<size_t>(Condition::Dead)) &&
 		   !c.conditions.test(static_cast<size_t>(Condition::Stoned));
 }
-} // namespace
 
 std::vector<RestButton> restButtons(bool calendar) {
 	if (calendar)
@@ -29,7 +27,7 @@ const char* restButtonName(RestButton button) {
 	return "Leave";
 }
 
-int restFood(const Party& party) { return static_cast<int>(std::ranges::count_if(party.members, sleeps)); }
+int restFood(const Party& party) { return static_cast<int>(std::ranges::count_if(party.members, eats)); }
 
 RestCheck canRest(const Party& party, bool enemiesNear) {
 	if (enemiesNear)
@@ -55,7 +53,7 @@ void eatForRest(Party& party) { party.food = std::max(0, party.food - restFood(p
 
 void rested(Party& party) {
 	for (Character& c : party.members) {
-		if (!sleeps(c))
+		if (!eats(c))
 			continue;
 		c.health = c.healthMax;
 		c.mana = c.manaMax;

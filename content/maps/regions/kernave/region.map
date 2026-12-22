@@ -1,4 +1,4 @@
-# Kernavė (plan kernave-city; game-lore.md, The duke's city): the second region, two days north of Pagirys on the
+# Kernavė (plan kernave-city; game-lore.md, The duke's city): the second region, five days north of Pagirys on the
 # river road, neutral ground on both paths. The wide valley of the Šventupė (west to east across the north); on its
 # south bank a row of four steep hill forts, the highest (east) the duke's hill with a ramp road from the town's side
 # (its castle: plan duke-castle); the Juodupis from the south edge (from Pagirys) round the town's east into the
@@ -45,8 +45,8 @@ start 296 370 yaw 0
 # road: 240,310 160,305 80,312 0,320
 # road: 380,308 430,298 470,290 511,285
 
-# The river road south to Pagirys (its `edge north kernave 2`).
-edge south pagirys 2
+# The river road south to Pagirys (its `edge north kernave 5`; plan coach).
+edge south pagirys 5
 # The west road to Medvėgalis (its `edge east kernave 7`; plan pagan-town).
 edge west medvegalis 7
 
@@ -1039,3 +1039,7 @@ decor haystack 318.5 348.5 yaw 270
 decor cart_hay 311.5 357 yaw 260
 decor barrel 308 347 yaw 270
 # end decor.py
+
+# The stable inside the south gate, west of the river road, its door to it (plan coach): the coach to Laumkiemis.
+decor stable 285.5 363 yaw 81.3
+door 287.97 363.38 screen kernave_stable yaw 261.3

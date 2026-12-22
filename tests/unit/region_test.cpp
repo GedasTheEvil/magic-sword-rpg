@@ -259,7 +259,7 @@ TEST_CASE("the test region loads") {
 	CHECK(none == std::vector<std::string>{"cannot read content/maps/no-such-region/region.map"});
 }
 
-TEST_CASE("Pagirys and Kernavė join on the river road, two days apart (plan kernave-city)") {
+TEST_CASE("Pagirys and Kernavė join on the river road, five days apart (plans kernave-city, coach)") {
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables.has_value());
@@ -271,7 +271,7 @@ TEST_CASE("Pagirys and Kernavė join on the river road, two days apart (plan ker
 	const std::optional<Trip> north = tripOver(*pagirys, Side::North, 277.f, 0.3f, 0.f);
 	REQUIRE(north.has_value());
 	CHECK(north->map == "kernave");
-	CHECK(north->days == 2);
+	CHECK(north->days == 5);
 	std::string error;
 	const std::optional<ArrivalSpot> there = arrivalIn(*kernave, *north, error);
 	CHECK(error.empty());
@@ -280,7 +280,7 @@ TEST_CASE("Pagirys and Kernavė join on the river road, two days apart (plan ker
 	const std::optional<Trip> south = tripOver(*kernave, Side::South, 277.f, 511.7f, 180.f);
 	REQUIRE(south.has_value());
 	CHECK(south->map == "pagirys");
-	CHECK(south->days == 2);
+	CHECK(south->days == 5);
 	CHECK(arrivalIn(*pagirys, *south, error).has_value());
 }
 
@@ -335,8 +335,8 @@ TEST_CASE("Pagirys (plan village-map) loads: the start in the village, its doors
 	CHECK(region->text.start->x == 230.f);
 	CHECK(region->text.start->z == 316.f);
 	CHECK(
-		region->text.doors.size() == 12
-	); // plan magic-guilds: the two guilds' doors; plan languages: the missionary's
+		region->text.doors.size() == 13
+	); // plan magic-guilds: the two guilds' doors; plan languages: the missionary's; plan coach: the stable's
 	CHECK(region->text.doors.back().map == "bat-cave"); // plan bat-cave: the outcrop's door
 	CHECK(region->surfaceAt(130.f, 230.f) == SurfaceKind::Field);
 	CHECK(region->surfaceAt(450.f, 300.f) == SurfaceKind::Forest);
