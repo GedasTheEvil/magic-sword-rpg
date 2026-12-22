@@ -5,6 +5,11 @@ Status: draft 2026-12-21, size L, prio low, needs [perf-tools](solved/perf-tools
 Postponed 2026-12-22 (the user): Pagirys village runs at 62 to 80 FPS with VSync off, not an issue yet. Raise again when
 a spot stays under 60 FPS, or measure again after the first new town.
 
+Baseline 2026-12-22 (`make bench`, commit 9c95172, 1920x1008, AMD Renoir; FPS, CPU ms, GPU ms): village 63.4, 15.39, 9.12;
+forest 74.8, 12.94, 8.48; hills 103.7, 8.02, 7.15; dungeon 183.1, 1.75, 5.23.
+3.8 million triangles a frame in the village, 3.3 in the forest, but the CPU is the limit: little gain now.
+About 4 to 5 ms of the CPU time in village and hills is a wait: [skin-buffer-stall](skin-buffer-stall.bug.draft.opus.md).
+
 ## Idea
 
 Far-away models (trees, buildings, walkers, monsters) drawn as low-poly stand-ins, if
