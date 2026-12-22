@@ -1,0 +1,8 @@
+# A Germanic yard (plan peoples-houses): a timber-framed house, its door to the lane (south), beer barrels by the wall,
+# a cart beside it, a flower bed by the door. tools/map/decor.py place REGION --set germanic_yard --at X,Z [--turn DEG].
+# Columns as farmstead.tsv.
+id	dx	dz	yaw	flatten
+timber_frame_house	0	0	0	7
+barrel_stack	-4.6	1.5	90	0
+cart	5	-1	10	0
+flower_bed_long	2.2	4.9	0	0

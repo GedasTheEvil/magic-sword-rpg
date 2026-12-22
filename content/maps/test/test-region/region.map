@@ -123,3 +123,9 @@ decor palisade_gate 430 252
 decor palisade 422.6 252
 decor palisade 437.4 252
 decor pier 361 290 yaw 270
+
+# The other peoples' houses (plan peoples-houses), the street's west end: the Slavic log house, the Germanic
+# timber-framed house and the wooden church, side by side with the Baltic log house at its start.
+decor izba 376 234.2
+decor timber_frame_house 364.5 234.2
+decor wooden_church 353 230.5

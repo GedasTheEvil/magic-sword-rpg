@@ -1,6 +1,6 @@
 # Kernavė's Germanic and Slavic districts
 
-Status: draft 2026-12-20, size M, prio medium, needs [kernave-city](solved/kernave-city.feature.md), [peoples-houses](peoples-houses.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, prio medium, needs [kernave-city](solved/kernave-city.feature.md), [peoples-houses](peoples-houses.feature.md) first.
 
 ## Idea
 

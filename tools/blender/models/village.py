@@ -100,7 +100,20 @@ buildings':
 * cellar_door: the door and its frame alone, for a flat wall indoors: the wall at y = 0, the door in front of it, its
   hinges on the other side (the cave door seen from behind). Box 1.8 x 0.3 x 2.5.
 
-Closed, opaque meshes; textures RGB, albedo x ambient occlusion, no metal (trees.py). Wood grain, plank seams and
+The other peoples' houses (plan peoples-houses; design.md, Buildings of the peoples), their gables to the front:
+
+* timber_frame_house: the Germanic house (Fachwerk), two storeys 6.2 m across and 7.6 m deep on a fieldstone plinth, dark
+  beams (posts, rails, braces, crosses) with lime-white infill, the upper storey jutting out 0.38 m over the front and
+  the back on its joists, a steep roof of red clay tiles to 9.4 m, a stone chimney. Box: the ground floor.
+* izba: the Slavic log house, 6.2 m across and 7.4 m deep, honey-coloured logs, a board roof, a pale carved surround
+  (nalichnik) and blue shutters at each window, scalloped boards up the gables with a "towel" hanging from their
+  joint, one horse's head at the front end of the ridge log; a porch on turned posts, its floor two steps up (0.6 m).
+  Boxes: the house, the porch floor, the step, its posts.
+* wooden_church: the Christian church, 15 m long: a bell tower 3.5 m square at the front (the pointed door in it, sound
+  holes, a flared shingled spire, a cross 16.8 m up), the nave 6.8 m wide, a narrower chancel at the back; tarred
+  upright planks with battens, pointed windows, shingles. Boxes: the tower, the nave, the chancel.
+
+Closed, opaque meshes (but for faces other parts hide: `raised`, `sides_only`); textures RGB, albedo x ambient occlusion, no metal (trees.py). Wood grain, plank seams and
 shingle rows are procedural, in object space, by the axis the part runs along (the `_x`, `_y`, `_z` materials).
 No normal maps: the engine draws models without them (only the terrain and the indoor walls have them).
 
@@ -134,10 +147,13 @@ COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
-          "duke_hall", "cave_door", "cellar_door"]
+          "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512,
             "cellar_door": 512}  # default 1024
+# Thin parts that would get less than a texel across (glazing bars, hinges): their tag's scale in the unwrap.
+BOOST = {name: {"bar": 1.6, "iron": 1.6} for name in ("timber_frame_house", "izba", "wooden_church")}
+SHARP = {"timber_frame_house": 40, "wooden_church": 40}  # degrees an edge turns to shade hard; default 60 (round logs)
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
 SINK = 0.2  # posts and stones below the ground
 LOG_R = 0.13  # a wall log's radius
@@ -182,29 +198,46 @@ COL = {
     "paint_red": (0.46, 0.10, 0.05),
     "paint_blue": (0.13, 0.22, 0.42),
     "bone": (0.74, 0.69, 0.58),
+    "timber": (0.085, 0.055, 0.035),
+    "timber_dark": (0.035, 0.022, 0.015),
+    "timber_pale": (0.15, 0.10, 0.065),
+    "lime": (0.66, 0.61, 0.50),
+    "tile": (0.36, 0.115, 0.055),
+    "tile_pale": (0.46, 0.17, 0.08),
+    "tile_dark": (0.10, 0.035, 0.02),
+    "honey": (0.40, 0.23, 0.10),
+    "honey_dark": (0.16, 0.085, 0.035),
+    "honey_pale": (0.56, 0.36, 0.18),
+    "carved": (0.74, 0.70, 0.60),
+    "board": (0.23, 0.17, 0.12),
+    "board_dark": (0.09, 0.065, 0.045),
+    "board_pale": (0.34, 0.27, 0.20),
+    "tarred": (0.135, 0.080, 0.045),
+    "tarred_dark": (0.05, 0.030, 0.018),
+    "tarred_pale": (0.21, 0.135, 0.08),
 }
 
 
 # ---------------------------------------------------------------- materials
 
 
-def wood_material(axis):
-    """Weathered grey-brown wood, the grain along `axis` (the noise stretched across it)."""
-    mat, nt = fresh("village_wood_" + axis)
+def wood_material(axis, col="wood"):
+    """Weathered grey-brown wood, the grain along `axis` (the noise stretched across it); `col`: another wood's colours."""
+    mat, nt = fresh("village_%s_%s" % (col, axis))
     coord = nt.nodes.new("ShaderNodeTexCoord")
     stretch = tuple(0.8 if a == axis else 10.0 for a in "xyz")
     grain = noise_ramp(nt, coord, 2.5, 6.0, (0.4, 0.0), (0.62, 1.0), stretch=stretch, rough=0.65)
-    out = colour_ramp(nt, grain.outputs["Color"], [(0.0, COL["wood_dark"]), (0.45, COL["wood"]), (1.0, COL["wood_pale"])])
+    out = colour_ramp(nt, grain.outputs["Color"], [(0.0, COL[col + "_dark"]), (0.45, COL[col]), (1.0, COL[col + "_pale"])])
     blotch = noise_ramp(nt, coord, 1.1, 3.0, (0.35, 0.78), (0.65, 1.12))
     out = multiply(nt, out, [blotch.outputs["Color"]])
     nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     return mat
 
 
-def planks_material(axis):
+def planks_material(axis, col="plank"):
     """Boards side by side, their seams at steps of `axis` (x: boards on a wall along x, or a deck's along y), the grain
-    up the boards; each board a little lighter or darker."""
-    mat, nt = fresh("village_planks_" + axis)
+    up the boards; each board a little lighter or darker; `col`: other boards' colours."""
+    mat, nt = fresh("village_%s_%s" % (col if col != "plank" else "planks", axis))
     new, link = nt.nodes.new, nt.links.new
     coord = new("ShaderNodeTexCoord")
     wave = new("ShaderNodeTexWave")
@@ -217,7 +250,7 @@ def planks_material(axis):
     seam = colour_ramp(nt, wave.outputs["Fac"], [(0.0, (0.3,) * 3), (0.04, (1.0,) * 3), (0.96, (1.0,) * 3), (1.0, (0.45,) * 3)])
     stretch = (8.0, 8.0, 0.6) if axis != "z" else (8.0, 0.6, 8.0)
     grain = noise_ramp(nt, coord, 2.5, 6.0, (0.4, 0.0), (0.62, 1.0), stretch=stretch, rough=0.65)
-    out = colour_ramp(nt, grain.outputs["Color"], [(0.0, COL["plank_dark"]), (0.45, COL["plank"]), (1.0, COL["plank_pale"])])
+    out = colour_ramp(nt, grain.outputs["Color"], [(0.0, COL[col + "_dark"]), (0.45, COL[col]), (1.0, COL[col + "_pale"])])
     board = noise_ramp(nt, coord, 1.0, 1.0, (0.3, 0.82), (0.7, 1.15), stretch=tuple(6.0 if a == axis else 0.05 for a in "xyz"))
     out = multiply(nt, out, [seam, board.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
@@ -325,6 +358,64 @@ def shingle_wall_material():
     return mat
 
 
+def roof_tile_material():
+    """Red clay tiles on a roof slab, in rows along its "pattern" uv (u along the ridge, v down the slope, metres)."""
+    mat, nt = fresh("village_roof_tile")
+    new, link = nt.nodes.new, nt.links.new
+    uv = new("ShaderNodeUVMap")
+    uv.uv_map = "pattern"
+    brick = new("ShaderNodeTexBrick")
+    brick.offset = 0.5
+    brick.inputs["Scale"].default_value = 1.0
+    brick.inputs["Mortar Size"].default_value = 0.014
+    brick.inputs["Brick Width"].default_value = 0.22
+    brick.inputs["Row Height"].default_value = 0.24
+    brick.inputs["Bias"].default_value = 0.0
+    brick.inputs["Color1"].default_value = (*COL["tile"], 1)
+    brick.inputs["Color2"].default_value = (*COL["tile_pale"], 1)
+    brick.inputs["Mortar"].default_value = (*COL["tile_dark"], 1)
+    link(uv.outputs["UV"], brick.inputs["Vector"])
+    coord = new("ShaderNodeTexCoord")
+    grain = noise_ramp(nt, coord, 4.0, 5.0, (0.35, 0.75), (0.65, 1.12), rough=0.6)
+    stain = noise_ramp(nt, coord, 0.6, 3.0, (0.35, 0.72), (0.7, 1.08))
+    out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"]])
+    link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
+def roof_board_material():
+    """Boards running down a roof slab, their seams along its "pattern" uv (u along the ridge, metres)."""
+    mat, nt = fresh("village_roof_board")
+    new, link = nt.nodes.new, nt.links.new
+    uv = new("ShaderNodeUVMap")
+    uv.uv_map = "pattern"
+    wave = new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "X"
+    wave.wave_profile = "SAW"
+    wave.inputs["Scale"].default_value = 1.2  # boards ~0.26 m wide
+    wave.inputs["Distortion"].default_value = 0.0
+    link(uv.outputs["UV"], wave.inputs["Vector"])
+    seam = colour_ramp(nt, wave.outputs["Fac"], [(0.0, (0.12,) * 3), (0.1, (1.0,) * 3), (0.9, (1.0,) * 3), (1.0, (0.3,) * 3)])
+
+    def streaks(scale, sx, sy, lo, hi):
+        mp = new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (sx, sy, 1.0)
+        link(uv.outputs["UV"], mp.inputs["Vector"])
+        tex = new("ShaderNodeTexNoise")
+        tex.inputs["Scale"].default_value = scale
+        tex.inputs["Detail"].default_value = 5.0
+        link(mp.outputs["Vector"], tex.inputs["Vector"])
+        return colour_ramp(nt, tex.outputs["Fac"], [lo, hi])
+
+    grain = streaks(2.5, 10.0, 0.35, (0.25, (0.15,) * 3), (0.75, (0.85,) * 3))
+    out = colour_ramp(nt, grain, [(0.0, COL["board_dark"]), (0.45, COL["board"]), (1.0, COL["board_pale"])])
+    board = streaks(1.0, 5.0, 0.05, (0.35, (0.65,) * 3), (0.65, (1.3,) * 3))
+    out = multiply(nt, out, [seam, board])
+    link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
 def flat_material(name, col, speckle=0.15, glow=None):
     """One colour with a faint noise; `glow`: a second colour in patches (the embers)."""
     mat, nt = fresh("village_" + name)
@@ -366,6 +457,17 @@ def materials():
         "paint_red": flat_material("paint_red", "paint_red", 0.2),
         "paint_blue": flat_material("paint_blue", "paint_blue", 0.2),
         "bone": flat_material("bone", "bone", 0.15),
+    })
+    # The other peoples' (plan peoples-houses).
+    for col in ("timber", "honey", "tarred"):
+        M.update({col + "_" + a: wood_material(a, col) for a in "xyz"})
+    M.update({"tarred_planks_" + a: planks_material(a, "tarred") for a in "xy"})
+    M.update({
+        "lime": flat_material("lime", "lime", 0.14),
+        "roof_tile": roof_tile_material(),
+        "ridge_tile": flat_material("ridge_tile", "tile", 0.25),
+        "roof_board": roof_board_material(),
+        "carved": flat_material("carved", "carved", 0.1),
     })
     return M
 
@@ -1586,6 +1688,487 @@ def build_cellar_door(b, M):
     b.add(box((0, -0.02, 1.05), (1.4, 0.06, 2.3)), M["pane"], "root", "gap")
 
 
+# ---------------------------------------------------------------- the other peoples' (plan peoples-houses)
+
+
+def sides_only(geo):
+    """geo without its level faces: a wall's or a plinth's top and bottom that other parts hide (their texels are free)."""
+    verts, faces, fuv = geo
+    keep = [k for k, f in enumerate(faces) if abs((verts[f[1]] - verts[f[0]]).cross(verts[f[2]] - verts[f[1]]).normalized().z) < 0.99]
+    return verts, [faces[k] for k in keep], [fuv[k] for k in keep]
+
+
+def raised(b, c, ex, ey, ez, mat, tag):
+    """A flat piece on a wall (a beam, a batten, a bar): its foot round c on the wall's face, half ex by half ey, its front
+    ez out of it, the edges chamfered. No back: the wall hides it. build() unwraps it pressed flat (b.raised), front and
+    edges as one island: a thin edge's own would be under a texel wide."""
+    c, ex, ey, ez = V(c), V(ex), V(ey), V(ez)
+    k = 0.6 * ez.length
+    ix, iy = ex * max(0.3, 1 - k / ex.length), ey * max(0.3, 1 - k / ey.length)
+    corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    verts = [c + ex * u + ey * v for u, v in corners] + [c + ez + ix * u + iy * v for u, v in corners]
+    lu, lv = 2 * ex.length, 2 * ey.length
+    square = [(0, 0), (lu, 0), (lu, lv), (0, lv)]
+    faces, fuv = [], []
+    _face(faces, fuv, verts, [4, 5, 6, 7], square, ez)
+    for a in range(4):
+        a2 = (a + 1) % 4
+        _face(faces, fuv, verts, [a, a2, a2 + 4, a + 4], [square[a], square[a2], square[a2], square[a]],
+              ex * (corners[a][0] + corners[a2][0]) + ey * (corners[a][1] + corners[a2][1]))
+    b.raised = getattr(b, "raised", []) + [len(b.verts)]
+    b.add((verts, faces, fuv), mat, "root", tag)
+
+
+def carved(b, points, o, eu, ev, thick, mat, tag="carved"):
+    """extrude() for a carved outline of many short edges: build() unwraps them as a rim round the face (b.carved)."""
+    b.carved = getattr(b, "carved", []) + [(len(b.verts), len(points))]
+    b.add(extrude(points, o, eu, ev, thick), mat, "root", tag)
+
+
+def press_flat(obj, b):
+    """Moves the feet of b's raised pieces into the plane of their fronts, and the back outline of its carved ones round
+    the front's; returns the vertices' places before."""
+    orig = [v.co.copy() for v in obj.data.vertices]
+    for v0 in getattr(b, "raised", []):
+        ez = sum(orig[v0 + 4:v0 + 8], V()) / 4 - sum(orig[v0:v0 + 4], V()) / 4
+        for k in range(v0, v0 + 4):
+            obj.data.vertices[k].co = orig[k] + ez
+    for v0, n in getattr(b, "carved", []):
+        front = orig[v0:v0 + n]
+        en = (front[0] - orig[v0 + n]).normalized()  # the outline runs anticlockwise about it
+        for k in range(n):
+            e0, e1 = (front[k] - front[k - 1]).normalized(), (front[(k + 1) % n] - front[k]).normalized()
+            out = (e0.cross(en) + e1.cross(en)).normalized()
+            obj.data.vertices[v0 + n + k].co = front[k] + out * 0.02
+    return orig
+
+
+def gable_wall(b, mat, hw, rise, y, z):
+    """The triangle under a roof whose ridge runs front to back, its outer face at y (the front one where y < 0), its
+    foot at z; without its inner face."""
+    out = -1 if y < 0 else 1
+    verts, faces, fuv = extrude([(-hw, 0.0), (hw, 0.0), (0.0, rise)], (0, y - out * 0.05, z), (1, 0, 0), (0, 0, 1), 0.1)
+    inner = 1 if out < 0 else 0
+    b.add((verts, faces[:inner] + faces[inner + 1:], fuv[:inner] + fuv[inner + 1:]), mat, "root", "gable")
+
+
+def plinth(b, M, c, size):
+    """A fieldstone box without its bottom."""
+    verts, faces, fuv = box(c, size)
+    b.add((verts, faces[:1] + faces[2:], fuv[:1] + fuv[2:]), M["fieldstone"], "root", "plinth")
+
+
+def ring_frame(inner, outer, o, eu, ev, thick):
+    """A flat frame between two outlines of as many points, (u, v) on the plane o + eu u + ev v, `thick` across it
+    (centred), without its back (in the wall): a carved window's or an arch's surround."""
+    o, eu, ev = V(o), V(eu), V(ev)
+    en = eu.cross(ev).normalized()
+    n = len(inner)
+    verts = [o + eu * u + ev * v + en * (s * thick / 2) for s in (1, -1) for pts in (inner, outer) for u, v in pts]
+    faces, fuv = [], []
+    for k in range(n):
+        k2 = (k + 1) % n
+        _face(faces, fuv, verts, [k, k2, n + k2, n + k], [inner[k], inner[k2], outer[k2], outer[k]], en)
+        for base, sign in ((0, -1), (n, 1)):  # the inner and the outer edge
+            pts = outer if base else inner
+            mid = (V((*pts[k], 0)) + V((*pts[k2], 0))) / 2 - V((sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n, 0))
+            _face(faces, fuv, verts, [base + k, base + k2, base + k2 + 2 * n, base + k + 2 * n],
+                  [(0, 0), (1, 0), (1, 1), (0, 1)], (eu * mid.x + ev * mid.y) * sign)
+    return verts, faces, fuv
+
+
+def rect_frame(w, h, width, o, eu, ev, thick):
+    """A frame `width` wide round a w x h opening whose middle is o."""
+    ring = lambda g: [(-w / 2 - g, -h / 2 - g), (w / 2 + g, -h / 2 - g), (w / 2 + g, h / 2 + g), (-w / 2 - g, h / 2 + g)]  # noqa: E731
+    return ring_frame(ring(0.0), ring(width), o, eu, ev, thick)
+
+
+def arch(w, h, rise, grow=0.0, n=5):
+    """A pointed arch's outline (u, v), its foot at v 0: w wide, h high, the point `rise` (over w / 2) above its
+    shoulders, two arcs meeting in it; `grow` wider all round but at the foot."""
+    hw = w / 2
+    r = (hw * hw + rise * rise) / (2 * hw)
+    cx, rr = hw - r, r + grow  # the right side's arc: its middle, its radius
+    end = math.acos(-cx / rr)
+    right = [(hw + grow, 0.0)] + [(cx + rr * math.cos(end * k / n), h - rise + rr * math.sin(end * k / n)) for k in range(n)]
+    return [(-u, v) for u, v in right[:1]] + right + [(0.0, h - rise + rr * math.sin(end))] + [(-u, v) for u, v in reversed(right[1:])]
+
+
+def timber(b, M, wall, W, D, p0, p1, width, proud, mat=None):
+    """A beam of a timber frame showing in a wall's face from p0 to p1 ((along, z)), `proud` metres out of it."""
+    along, out, axis = wall_axes(wall)
+    d = along * (p1[0] - p0[0]) + V((0, 0, p1[1] - p0[1]))
+    side = d.cross(out).normalized()
+    c = wall_point(wall, W, D, (p0[0] + p1[0]) / 2, 0, (p0[1] + p1[1]) / 2)
+    grain = axis if abs(d.z) < 0.2 * d.length else "z"
+    raised(b, c, d / 2, side * (width / 2), out * proud, mat or M["timber_" + grain], "timber")
+
+
+def frame_wall(b, M, wall, W, D, z0, z1, cells, mid, window_z):
+    """The timbers of one storey's wall from z0 to z1: a sill and a top beam, a post between the cells and what each cell
+    (a0, a1, kind) holds: "" a rail at `mid`, "/" and "\\" a brace across it, "x" a cross under the rail, "w" a window
+    window_z = (z0, z1) high between its rails, "wx" with a cross under it, "door" nothing."""
+    along, out, axis = wall_axes(wall)
+    L = W if axis == "x" else D
+    for z in (z0 + 0.1, z1 - 0.1):
+        timber(b, M, wall, W, D, (-L / 2, z), (L / 2, z), 0.2, 0.055)
+    lo, hi = z0 + 0.2, z1 - 0.2
+    for k, (a0, a1, kind) in enumerate(cells):
+        if k:
+            timber(b, M, wall, W, D, (a0, lo), (a0, hi), 0.17, 0.07)
+        if kind in ("", "/", "\\", "x"):
+            timber(b, M, wall, W, D, (a0, mid), (a1, mid), 0.15, 0.045)
+        if kind in ("/", "\\"):
+            u0, u1 = (a0, a1) if kind == "/" else (a1, a0)
+            timber(b, M, wall, W, D, (u0, lo), (u1, hi), 0.15, 0.03)
+        low = mid
+        if kind[:1] == "w":
+            wz0, wz1 = window_z
+            low = wz0 - 0.08
+            for z in (low, wz1 + 0.08):
+                timber(b, M, wall, W, D, (a0, z), (a1, z), 0.16, 0.05)
+            m, hw = (a0 + a1) / 2, (a1 - a0) / 2 - 0.08
+            c = wall_point(wall, W, D, m, 0.0, (wz0 + wz1) / 2)
+            hz = (wz1 - wz0) / 2
+            b.add(slab(c, along * hw, out * 0.012, V((0, 0, hz))), M["pane"], "root", "pane")
+            casement(b, M, c, along, out, hw, hz)
+        if "x" in kind:
+            timber(b, M, wall, W, D, (a0, lo), (a1, low), 0.13, 0.038)
+            timber(b, M, wall, W, D, (a0, low), (a1, lo), 0.13, 0.024)
+
+
+def casement(b, M, c, along, out, hw, hz):
+    """The pale stiles, mullion and glazing bars of a window hw x hz (half its sizes) round c on a wall's face."""
+    for a in (-hw + 0.03, 0.0, hw - 0.03):
+        raised(b, c + along * a, V((0, 0, hz)), along * 0.035, out * 0.04, M["trim"], "bar")
+    for f in (-0.94, 0.0, 0.94):
+        raised(b, c + V((0, 0, hz * f)), along * hw, V((0, 0, 0.028)), out * 0.03, M["trim"], "bar")
+
+
+def build_timber_frame_house(b, M):
+    W, D, jetty = 6.2, 7.6, 0.38
+    zp, z1, z2 = 0.35, 2.8, 5.1  # the plinth's top, the upper floor, the eaves
+    pitch = math.radians(54)
+    plinth(b, M, (0, 0, (zp - SINK) / 2), (W + 0.24, D + 0.24, zp + SINK))
+    U = D + 2 * jetty  # the upper storey juts out over the front and the back
+    for y in (-1, 1):
+        b.add(box((0, y * (U / 2 - 0.22), z1 + 0.02), (W, 0.44, 0.04)), M["timber_x"], "root", "floor")  # the jetty from below
+    for depth, lo, hi in ((D, zp, z1), (U, z1, z2)):
+        b.add(sides_only(box((0, 0, (lo + hi) / 2), (W, depth, hi - lo))), M["lime"], "root", "wall")
+        for x in (-1, 1):
+            for y in (-1, 1):
+                b.add(box((x * (W / 2 - 0.03), y * (depth / 2 - 0.03), (lo + hi) / 2), (0.24, 0.24, hi - lo)), M["timber_z"], "root",
+                      "post")
+    e = W / 2
+    low, up = (1.35, 2.3), (3.75, 4.6)  # the windows of the two storeys
+    frame_wall(b, M, "front", W, D, zp, z1, [(-e, -1.95, "\\"), (-1.95, -0.62, "wx"), (-0.62, 0.62, "door"), (0.62, 1.95, "wx"),
+                                             (1.95, e, "/")], 1.5, low)
+    frame_wall(b, M, "front", W, U, z1, z2, [(-e, -2.1, "\\"), (-2.1, -1.05, "x"), (-1.05, 0, "wx"), (0, 1.05, "wx"), (1.05, 2.1, "x"),
+                                             (2.1, e, "/")], 3.95, up)
+    frame_wall(b, M, "back", W, D, zp, z1, [(-e, -1.9, "\\"), (-1.9, -0.6, ""), (-0.6, 0.6, "w"), (0.6, 1.9, ""), (1.9, e, "/")], 1.5, low)
+    frame_wall(b, M, "back", W, U, z1, z2, [(-e, -2.1, "\\"), (-2.1, -1.05, "x"), (-1.05, 0, "w"), (0, 1.05, "w"), (1.05, 2.1, "x"),
+                                            (2.1, e, "/")], 3.95, up)
+    for wall in ("left", "right"):
+        h = D / 2
+        frame_wall(b, M, wall, W, D, zp, z1, [(-h, -2.5, "\\"), (-2.5, -1.3, "w"), (-1.3, 0, ""), (0, 1.3, ""), (1.3, 2.5, "w"),
+                                              (2.5, h, "/")], 1.5, low)
+        h = U / 2
+        frame_wall(b, M, wall, W, U, z1, z2, [(-h, -2.8, "\\"), (-2.8, -1.5, "x"), (-1.5, -0.4, "w"), (-0.4, 0.4, ""), (0.4, 1.5, "w"),
+                                              (1.5, 2.8, "x"), (2.8, h, "/")], 3.95, up)
+    # Under the jetty the floor's joists, their ends showing, and a bracket at each corner.
+    for y in (-1, 1):
+        for k in range(9):
+            x = (W / 2 - 0.08) * (k - 4) / 4
+            b.add(box((x, y * (U / 2 - 0.35), z1 - 0.09), (0.15, 0.88, 0.17)), M["timber_y"], "root", "joist")
+        for x in (-W / 2 + 0.06, W / 2 - 0.06):
+            b.add(slab((x, y * (D / 2 + 0.16), z1 - 0.47), (0.07, 0, 0), V((0, y * 0.17, 0.3)), V((0, y * 0.055, -0.031))), M["timber_z"],
+                  "root", "bracket")
+    # The door: planks on strap hinges, a stone step.
+    yf = -D / 2
+    b.add(box((0, yf, 1.42), (1.08, 0.08, 1.94)), M["tarred_planks_x"], "root", "door")
+    for z in (0.8, 2.0):
+        raised(b, (0.06, yf - 0.04, z), (0.45, 0, 0), (0, 0, 0.04), (0, -0.025, 0), M["iron"], "iron")
+    b.add(box((-0.38, yf - 0.06, 1.35), (0.05, 0.05, 0.2)), M["iron"], "root", "iron")
+    timber(b, M, "front", W, D, (-0.62, 2.47), (0.62, 2.47), 0.16, 0.06)
+    b.add(box((0, yf - 0.4, (0.18 - SINK) / 2), (1.5, 0.6, 0.18 + SINK)), M["fieldstone"], "root", "step")
+    # Sill boards under the upper front windows.
+    for x in (-0.525, 0.525):
+        b.add(box((x, -U / 2 - 0.12, up[0] - 0.02), (0.9, 0.2, 0.06)), M["timber_x"], "root", "sill")
+    # The gables: plastered, rafters, two collar beams, posts and struts, a window under the ridge.
+    rise = e * math.tan(pitch)
+    at = lambda z: e - (z - z2) / math.tan(pitch)  # noqa: E731  half the gable's width at height z
+    for wall, y in (("front", -U / 2), ("back", U / 2)):
+        gable_wall(b, M["lime"], e, rise, y, z2)
+        c1, c2 = z2 + 1.55, z2 + 2.85
+        for s in (-1, 1):
+            n = V((math.sin(pitch), math.cos(pitch))) * 0.1  # the rafter, its upper edge on the gable's
+            timber(b, M, wall, W, U, (s * (e - n.x), z2 - n.y), (0.0, z2 + rise - 0.17), 0.2, 0.06)
+            timber(b, M, wall, W, U, (s * 0.55, z2), (s * 0.55, c1), 0.16, 0.07)
+            timber(b, M, wall, W, U, (s * 0.63, z2 + 0.05), (s * (at(c1) - 0.1), c1), 0.14, 0.03)
+            timber(b, M, wall, W, U, (s * 1.62, z2), (s * 1.62, z2 + 1.55), 0.15, 0.045)
+        timber(b, M, wall, W, U, (-at(z2 + 0.08), z2 + 0.08), (at(z2 + 0.08), z2 + 0.08), 0.18, 0.052)
+        timber(b, M, wall, W, U, (-at(c1) + 0.05, c1), (at(c1) - 0.05, c1), 0.17, 0.05)
+        timber(b, M, wall, W, U, (-at(c2) + 0.05, c2), (at(c2) - 0.05, c2), 0.15, 0.05)
+        timber(b, M, wall, W, U, (0, c1), (0, z2 + rise - 0.3), 0.16, 0.07)
+        c = wall_point(wall, W, U, 0, 0.0, z2 + 0.85)
+        along, out, _ = wall_axes(wall)
+        b.add(slab(c, along * 0.47, out * 0.012, V((0, 0, 0.5))), M["pane"], "root", "pane")
+        casement(b, M, c, along, out, 0.47, 0.5)
+        timber(b, M, wall, W, U, (-0.55, z2 + 0.28), (0.55, z2 + 0.28), 0.14, 0.05)
+    # The roof of red clay tiles, ridge front to back; dark boards up the gable edges.
+    RM = {**M, "shingle_y": M["roof_tile"], "wood_y": M["ridge_tile"]}
+    length = U + 0.8
+    gable_roof(b, RM, length, e, z2, pitch, "shingle", 0.45, 0.45, heads=False, mat_axis="y", place=lambda g: turn_z(g, 90))
+    for y in (-1, 1):
+        for s in (-1, 1):
+            barge(b, M["timber_z"], s, y * (length / 2 + 0.03), z2 + rise, pitch, (e + 0.45) / math.cos(pitch), 0.14, -0.14)
+    # The chimney, a stone cap on it.
+    cx, cy, ct = 1.0, 1.6, z2 + rise + 0.75
+    b.add(box((cx, cy, ct - 1.4), (0.72, 0.72, 2.8)), M["fieldstone"], "root", "chimney")
+    b.add(box((cx, cy, ct + 0.05), (0.9, 0.9, 0.12)), M["rock"], "root", "chimney")
+    b.add(box((cx, cy, ct + 0.13), (0.5, 0.5, 0.06)), M["pane"], "root", "chimney")
+
+
+def barge(b, mat, side, y, z_r, pitch, ls, v1, v0, tooth=0.0, step=0.24, thick=0.05):
+    """A board along a gable's edge at y, from the ridge (its underside at z_r) ls metres down the slope to `side` (-1:
+    -x), from v0 to v1 across it; the two sides' boards meet in a plumb joint. tooth: its lower edge carved in rounds
+    that deep, `step` apart."""
+    tp, cp, sp = math.tan(pitch), math.cos(pitch), math.sin(pitch)
+    pts = [(-v1 * tp, v1), (-v0 * tp, v0)]
+    if tooth:
+        n = round((ls + v0 * tp) / step)
+        w = (ls + v0 * tp) / n
+        for k in range(n):
+            u0 = -v0 * tp + w * k
+            pts += [(u0 + w * f, v0 - tooth * d) for f, d in ((0.12, 0.55), (0.3, 0.92), (0.5, 1.0), (0.7, 0.92), (0.88, 0.55), (1.0, 0.0))]
+    else:
+        pts.append((ls, v0))
+    pts.append((ls, v1))
+    carved(b, pts, (0, y, z_r), (side * cp, 0, -sp), (side * sp, 0, cp), thick, mat, "board")
+
+
+# Outlines of the carved boards round an izba's window (nalichnik), (across, up) for a window 1 wide: the crown over it
+# and the apron under it; the horse at the end of the ridge log (forward, up) metres.
+CROWN = [(-0.86, 0.0), (0.86, 0.0), (0.92, 0.16), (0.7, 0.2), (0.62, 0.34), (0.4, 0.38), (0.26, 0.56), (0.0, 0.74), (-0.26, 0.56),
+         (-0.4, 0.38), (-0.62, 0.34), (-0.7, 0.2), (-0.92, 0.16)]
+APRON = [(0.8, 0.0), (-0.8, 0.0), (-0.78, -0.16), (-0.62, -0.26), (-0.46, -0.16), (-0.3, -0.3), (-0.14, -0.2), (0.0, -0.4), (0.14, -0.2),
+         (0.3, -0.3), (0.46, -0.16), (0.62, -0.26), (0.78, -0.16)]
+RIDGE_HORSE = [(-0.6, -0.16), (0.38, -0.16), (0.52, 0.04), (0.55, 0.3), (0.62, 0.44), (0.84, 0.34), (0.95, 0.4), (0.94, 0.54),
+               (0.72, 0.74), (0.62, 0.94), (0.52, 0.8), (0.3, 0.72), (0.12, 0.42), (-0.12, 0.2), (-0.6, 0.15)]
+
+
+def carved_window(b, M, wall, W, D, a, z0, w, h, shutters=True):
+    """An izba's window: a pane, a pale carved surround (nalichnik: a crown, an apron), blue shutters open beside it."""
+    along, out, axis = wall_axes(wall)
+    z1, up = z0 + h, V((0, 0, 1))
+    c = wall_point(wall, W, D, a, 0.02, (z0 + z1) / 2)
+    b.add(slab(c, along * (w / 2), out * 0.03, up * (h / 2)), M["pane"], "root", "pane")
+    b.add(rect_frame(w, h, 0.11, wall_point(wall, W, D, a, 0, (z0 + z1) / 2), along, up, 0.36), M["carved"], "root", "frame")
+    raised(b, c + out * 0.03, up * (h / 2), along * 0.032, out * 0.03, M["carved"], "bar")
+    raised(b, c + out * 0.03 + up * (h * 0.14), along * (w / 2), up * 0.032, out * 0.022, M["carved"], "bar")
+    k = w
+    carved(b, [(u * k, v * k) for u, v in CROWN], wall_point(wall, W, D, a, 0.18, z1 + 0.09), along, up, 0.07, M["carved"])
+    carved(b, [(u * k, v * k) for u, v in APRON], wall_point(wall, W, D, a, 0.17, z0 - 0.06), along, up, 0.06, M["carved"])
+    disc = [(0.12 * math.cos(math.radians(t)), 0.12 * math.sin(math.radians(t))) for t in range(0, 360, 36)]
+    carved(b, disc, wall_point(wall, W, D, a, 0.22, z1 + 0.09 + 0.3 * k), along, up, 0.03, M["paint_red"])
+    if not shutters:
+        return
+    for s in (-1, 1):
+        c = wall_point(wall, W, D, a + s * (w / 2 + 0.13 + w / 4), 0.16, (z0 + z1) / 2)
+        b.add(slab(c, along * (w / 4), out * 0.025, up * (h / 2 + 0.04)), M["paint_blue"], "root", "shutter")
+        for dz in (-h / 4, h / 4):
+            carved(b, [(0, -0.15), (0.06, 0), (0, 0.15), (-0.06, 0)], c + out * 0.03 + up * dz, along, up, 0.02, M["carved"], "shutter")
+
+
+def build_izba(b, M):
+    # Built with its ridge along x and its door in the left wall (-x), then turned so the left wall is the front (-y).
+    v0, f0 = len(b.verts), len(b.faces)
+    H = {**M, **{"wood_" + a: M["honey_" + a] for a in "xyz"}}
+    L, F, h, floor = 7.4, 6.2, 3.3, 0.6  # its depth, its front, the walls' height, the raised floor
+    pitch = math.radians(43)
+    ww, wh = 0.62, 0.85
+    wins = [("left", -2.05, 1.55), ("left", 2.05, 1.55), ("front", -2.1, 1.55), ("front", 0.2, 1.55), ("back", -0.2, 1.55),
+            ("back", 2.1, 1.55), ("right", 0.0, 1.55)]
+    holes = {"left": [(-0.56, 0.56, floor, floor + 1.85)]}  # cut wider than the frames' insides; the gable's logs run whole behind the attic window
+    for wall, a, z in wins:
+        holes.setdefault(wall, []).append((a - ww / 2 - 0.06, a + ww / 2 + 0.06, z, z + wh))
+    top = log_walls(b, H, L, F, h, z0=0.12, holes=holes, gable=(pitch, h), seed=51)
+    door(b, {**H, "planks_y": M["tarred_planks_y"]}, "left", L, F, -0.5, 0.5, floor, floor + 1.85)
+    b.add(rect_frame(0.97, 1.81, 0.16, wall_point("left", L, F, 0, 0, floor + 0.925), wall_axes("left")[0], V((0, 0, 1)), 0.42), M["carved"],
+          "root", "frame")
+    for wall, a, z in wins:
+        carved_window(b, M, wall, L, F, a, z, ww, wh)
+    sill_stones(b, M, L, F, 52)
+    b.add(sides_only(box((0, 0, 0.3), (L, F, 0.4))), M["pane"], "root", "dark")  # no light through under the floor
+    turn_part(b, H, v0, f0, 90)
+
+    up = V((0, 0, 1))
+    front = -L / 2
+    # The attic window on the gable's logs.
+    c = V((0, front - 0.17, 4.35))
+    b.add(slab(c, (0.2, 0, 0), up * 0.25, (0, -0.02, 0)), M["pane"], "root", "pane")
+    b.add(rect_frame(0.4, 0.5, 0.11, c, (1, 0, 0), up, 0.1), M["carved"], "root")
+    carved(b, [(u * 0.4, v * 0.4) for u, v in CROWN], c + V((0, -0.02, 0.35)), (1, 0, 0), up, 0.07, M["carved"])
+    carved(b, [(u * 0.4, v * 0.4) for u, v in APRON], c + V((0, -0.02, -0.35)), (1, 0, 0), up, 0.07, M["carved"])
+    # The roof of long boards down the slope, carved boards up the gables, the "towel" hanging from their joint, the
+    # heavy ridge log with a horse's head out over the front.
+    RM = {**H, "shingle_y": M["roof_board"]}
+    half = F / 2 + LOG_R
+    length = L + 2 * EXT + 1.3
+    gable_roof(b, RM, length, half, top, pitch, "shingle", 0.65, 0.65, heads=False, mat_axis="y", place=lambda g: turn_z(g, 90))
+    z_r = top + half * math.tan(pitch)
+    for y in (-1, 1):
+        for s in (-1, 1):
+            barge(b, M["carved"], s, y * (length / 2 + 0.03), z_r, pitch, (half + 0.65) / math.cos(pitch), 0.15, -0.12, tooth=0.13, step=0.28)
+    towel = [(-0.17, 0.1), (0.17, 0.1), (0.17, -0.5), (0.24, -0.62), (0.17, -0.74), (0.1, -0.78), (0.0, -1.0), (-0.1, -0.78), (-0.17, -0.74),
+             (-0.24, -0.62), (-0.17, -0.5)]
+    for y in (-1, 1):
+        carved(b, towel, (0, y * (length / 2 + 0.08), z_r - 0.05), (1, 0, 0), up, 0.05, M["carved"])
+    sun = [(0.13 * math.cos(math.radians(t)), 0.13 * math.sin(math.radians(t))) for t in range(0, 360, 30)]
+    for dz, r in ((-0.22, 1.0), (-0.62, 0.8)):
+        carved(b, [(u * r, v * r) for u, v in sun], (0, -length / 2 - 0.115, z_r + dz), (1, 0, 0), up, 0.03, M["paint_red"])
+    zl = z_r + 0.2
+    b.add(log((0, -length / 2 - 0.25, zl), (0, length / 2 + 0.15, zl), 0.17, n=10), M["honey_y"], "root", "ridge")
+    carved(b, RIDGE_HORSE, (0, -length / 2 - 0.25, zl), (0, -1, 0), up, 0.16, M["honey_z"], "horse")
+    # The porch: its floor two steps up, turned posts, rails, its own carved gable.
+    y0, pd, pw = front - LOG_R, 1.5, 2.3
+    y1 = y0 - pd
+    b.add(box((0, (y0 + y1) / 2 + 0.05, (floor - SINK) / 2), (pw, pd + 0.1, floor + SINK)), M["planks_y"], "root", "deck")
+    b.add(box((0, y1 - 0.2, (0.3 - SINK) / 2), (1.5, 0.4, 0.3 + SINK)), M["planks_y"], "root", "step")
+    ph = 2.65
+    xp = pw / 2 - 0.12
+    for x in (-xp, xp):
+        yp = y1 + 0.14
+        keys = [(floor, 0.1), (0.95, 0.1), (1.05, 0.065), (1.2, 0.13), (1.42, 0.14), (1.6, 0.07), (1.68, 0.115), (1.78, 0.07), (2.05, 0.12), (2.3, 0.1),
+                (ph, 0.1)]
+        b.add(tube([((x, yp, z), r, r) for z, r in keys], sub=1, n=8, ref=V((1, 0, 0))), M["honey_z"], "root", "post")
+        b.add(log((x, y0 + 0.05, ph), (x, y1 - 0.05, ph), 0.09), M["honey_y"], "root", "beam")
+        for z in (0.8, 1.35):
+            b.add(box((x, (y0 + y1) / 2, z), (0.07, pd - 0.1, 0.08)), M["honey_y"], "root", "rail")
+        for k in range(4):
+            b.add(box((x, y0 - 0.22 - 0.3 * k, 1.07), (0.04, 0.12, 0.5)), M["carved"], "root", "rail")
+    b.add(log((-pw / 2, y1 + 0.14, ph), (pw / 2, y1 + 0.14, ph), 0.09), M["honey_x"], "root", "beam")
+    plen = pd + 0.75
+    pp, ph2 = math.radians(42), pw / 2
+    gable_roof(b, RM, plen, ph2, ph + 0.08, pp, "shingle", 0.3, 0.3, heads=False, mat_axis="y",
+               place=lambda g: turn_z(g, 90, (0, y0 - plen / 2 + 0.35, 0)))
+    py = y0 - plen + 0.35
+    pz = ph + 0.08 + ph2 * math.tan(pp)
+    carved(b, [(-ph2, 0), (ph2, 0), (0, pz - ph - 0.08)], (0, y1 + 0.14, ph + 0.08), (1, 0, 0), up, 0.06, M["paint_blue"], "gable")
+    carved(b, [(u * 1.5, v * 1.5) for u, v in sun], (0, y1 + 0.09, ph + 0.42), (1, 0, 0), up, 0.05, M["carved"])
+    for s in (-1, 1):
+        barge(b, M["carved"], s, py - 0.03, pz, pp, (ph2 + 0.3) / math.cos(pp), 0.13, -0.08, tooth=0.09, step=0.18)
+
+
+def cross(b, M, base, h, r=0.045):
+    """A Latin cross h metres high standing on `base`, facing the front and the back."""
+    c = V(base)
+    b.add(box(c + V((0, 0, h / 2)), (2 * r, 2 * r, h)), M["iron"], "root", "cross")
+    b.add(box(c + V((0, 0, h * 0.68)), (h * 0.62, 1.7 * r, 2 * r)), M["iron"], "root", "cross")
+
+
+def plank_walls(b, M, x0, x1, y0, y1, z0, z1, sides="xXyY", every=0.42):
+    """A room clad in upright tarred planks, battens over their seams, between corner posts, a sill and a top beam; its
+    battens on `sides` (x: the wall at x0, X: at x1, y: y0, Y: y1)."""
+    cx, cy, h = (x0 + x1) / 2, (y0 + y1) / 2, z1 - z0
+    verts, faces, fuv = sides_only(box((cx, cy, (z0 + z1) / 2), (x1 - x0, y1 - y0, h)))
+    for mat, normal in (("tarred_planks_x", 1), ("tarred_planks_y", 0)):  # the seams of the planks along each wall
+        pick = [k for k, f in enumerate(faces) if abs((verts[f[1]] - verts[f[0]]).cross(verts[f[2]] - verts[f[1]]).normalized()[normal]) > 0.9]
+        b.add((verts, [faces[k] for k in pick], [fuv[k] for k in pick]), M[mat], "root", "wall")
+    for x in (x0, x1):
+        for y in (y0, y1):
+            b.add(sides_only(box((x, y, (z0 + z1) / 2), (0.24, 0.24, h))), M["tarred_z"], "root", "post")
+    for side in sides:
+        lo, hi = (y0, y1) if side in "xX" else (x0, x1)
+        n = round((hi - lo) / every)
+        o, along, out = {"x": (V((x0, cy, 0)), V((0, 1, 0)), V((-1, 0, 0))), "X": (V((x1, cy, 0)), V((0, 1, 0)), V((1, 0, 0))),
+                         "y": (V((cx, y0, 0)), V((1, 0, 0)), V((0, -1, 0))), "Y": (V((cx, y1, 0)), V((1, 0, 0)), V((0, 1, 0)))}[side]
+        for k in range(1, n):
+            c = o + along * ((hi - lo) * (k / n - 0.5)) + V((0, 0, (z0 + z1) / 2))
+            raised(b, c, V((0, 0, h / 2)), along * 0.045, out * 0.035, M["tarred_z"], "batten")
+        for z in (z0 + 0.09, z1 - 0.09):
+            raised(b, o + V((0, 0, z)), along * ((hi - lo) / 2), V((0, 0, 0.1)), out * 0.075, M["tarred_y" if side in "xX" else "tarred_x"], "beam")
+
+
+def arch_window(b, M, o, along, w, h, rise, slats=0):
+    """A pointed window (or a belfry's sound hole with `slats`) on a wall at o (the middle of its foot): a dark pane, a
+    pale surround, a sill."""
+    up, along = V((0, 0, 1)), V(along)
+    out = along.cross(up)
+    o = V(o)
+    b.add(extrude(arch(w, h, rise), o + out * 0.04, along, up, 0.06), M["pane"], "root", "pane")
+    b.add(ring_frame(arch(w, h, rise), arch(w, h, rise, 0.11), o + out * 0.06, along, up, 0.14), M["trim"], "root", "frame")
+    b.add(slab(o + out * 0.08 - up * 0.04, along * (w / 2 + 0.18), out * 0.1, up * 0.045), M["trim"], "root", "frame")
+    if slats:
+        for k in range(slats):
+            z = (h - rise * 0.7) * (k + 0.5) / slats
+            raised(b, o + out * 0.07 + up * z, along * (w / 2), up * 0.07, out * 0.06, M["tarred_x"], "slat")
+    else:
+        raised(b, o + out * 0.07 + up * (h * 0.47), up * (h * 0.47), along * 0.03, out * 0.03, M["trim"], "bar")
+        for f in (0.3, 0.6):
+            raised(b, o + out * 0.07 + up * (h * f), along * (w / 2), up * 0.028, out * 0.022, M["trim"], "bar")
+
+
+def build_wooden_church(b, M):
+    # The bell tower at the front (the door in it), the nave behind, the chancel at the back; the middle of all at y 0.
+    yt0, yt1, yn1, yc1 = -7.5, -4.0, 4.7, 7.5
+    T, N, C = 1.75, 3.4, 2.2  # half their widths
+    zp, zt, zn, zc = 0.4, 9.4, 4.0, 3.3  # the plinth, the walls' tops
+    for hw, y0, y1 in ((T, yt0, yt1), (N, yt1, yn1), (C, yn1, yc1)):
+        plinth(b, M, (0, (y0 + y1) / 2, (zp - SINK) / 2), (2 * hw + 0.3, y1 - y0 + 0.3, zp + SINK))
+    plank_walls(b, M, -T, T, yt0, yt1, zp, zt)
+    plank_walls(b, M, -N, N, yt1, yn1, zp, zn)
+    plank_walls(b, M, -C, C, yn1, yc1, zp, zc, sides="xXY")
+    # The steep shingled roofs of the nave and the chancel, their gables boarded.
+    RM = {**M, "shingle_y": M["shingle_wall"], "wood_y": M["tarred_y"]}
+    for hw, y0, y1, z, deg, o0, o1 in ((N, yt1, yn1, zn, 55, 0.35, 0.35), (C, yn1, yc1, zc, 53, 0.0, 0.35)):
+        pitch = math.radians(deg)
+        half = hw + 0.05
+        rise = half * math.tan(pitch)
+        r0, r1 = y0 - o0, y1 + o1
+        gable_roof(b, RM, r1 - r0, half, z, pitch, "shingle", 0.45, 0.45, heads=False, mat_axis="y",
+                   place=lambda g, m=(r0 + r1) / 2: turn_z(g, 90, (0, m, 0)))
+        for y, edge in ((y0, r0 - 0.03), (y1, r1 + 0.03)):
+            if y0 == yn1 and y < 5:
+                continue  # the chancel's inner end, in the nave's wall
+            gable_wall(b, M["tarred_planks_x"], half, rise, y, z)
+            for s in (-1, 1):
+                barge(b, M["tarred_z"], s, edge, z + rise, pitch, (half + 0.45) / math.cos(pitch), 0.13, -0.16)
+        cross(b, M, (0, r1 - 0.2, z + rise + 0.2), 1.0)
+    # The tower: string courses, sound holes on four sides, a flared spire, the cross.
+    for z in (4.2, 7.0):
+        b.add(box((0, (yt0 + yt1) / 2, z), (2 * T + 0.2, yt1 - yt0 + 0.2, 0.2)), M["tarred_x"], "root", "beam")
+    ym = (yt0 + yt1) / 2
+    for o, along in (((0, yt0, 7.45), (1, 0, 0)), ((0, yt1, 7.45), (-1, 0, 0)), ((-T, ym, 7.45), (0, -1, 0)), ((T, ym, 7.45), (0, 1, 0))):
+        for a in (-0.62, 0.62):
+            arch_window(b, M, V(o) + V(along) * a, along, 0.7, 1.5, 0.6, slats=5)
+    arch_window(b, M, (0, yt0, 4.85), (1, 0, 0), 0.6, 1.4, 0.5)
+    q = math.sqrt(2)
+    spire = [((T + 0.45) * q, zt - 0.08), ((T + 0.42) * q, zt + 0.08), ((T - 0.35) * q, zt + 1.3), (0.09, zt + 6.0)]
+    b.add(transform(octagon(spire, sides=4), lambda p: p + V((0, ym, 0))), M["shingle_wall"], "root", "roof")
+    b.add(ellipsoid((0, ym, zt + 6.05), (0.15, 0.15, 0.15), n=10, rings=6), M["iron"], "root", "knob")
+    cross(b, M, (0, ym, zt + 6.1), 1.35, 0.055)
+    # The door in the tower's front: two leaves under a pointed arch, strap hinges, stone steps.
+    dw, dh = 1.5, 2.75
+    o = V((0, yt0, zp))
+    b.add(extrude(arch(dw, dh, 1.2), o + V((0, -0.05, 0)), (1, 0, 0), (0, 0, 1), 0.1), M["planks_x"], "root", "door")
+    b.add(ring_frame(arch(dw, dh, 1.2), arch(dw, dh, 1.2, 0.17), o + V((0, -0.07, 0)), (1, 0, 0), (0, 0, 1), 0.22), M["trim"], "root", "frame")
+    b.add(box(o + V((0, -0.105, 1.15)), (0.05, 0.03, 2.3)), M["pane"], "root", "door")
+    for x in (-1, 1):
+        for z in (0.45, 1.5):
+            raised(b, o + V((x * 0.42, -0.1, z)), (0.28, 0, 0), (0, 0, 0.045), (0, -0.025, 0), M["iron"], "iron")
+        b.add(box(o + V((x * 0.12, -0.12, 1.05)), (0.05, 0.05, 0.18)), M["iron"], "root", "iron")
+    for k, (d, z) in enumerate(((0.8, 0.2), (0.4, 0.38))):
+        b.add(box((0, yt0 - 0.15 - d / 2, (z - SINK) / 2), (2.4 - 0.4 * k, d, z + SINK)), M["fieldstone"], "root", "step")
+    # The nave's and the chancel's windows.
+    for x, along in ((-N, (0, -1, 0)), (N, (0, 1, 0))):
+        for y in (-2.35, 0.35, 3.05):
+            arch_window(b, M, (x, y, 1.6), along, 0.75, 1.85, 0.65)
+    for x, along in ((-C, (0, -1, 0)), (C, (0, 1, 0))):
+        arch_window(b, M, (x, 6.1, 1.5), along, 0.6, 1.4, 0.5)
+    arch_window(b, M, (0, yc1, 1.6), (-1, 0, 0), 0.7, 1.7, 0.6)
+
+
 BUILDERS = {
     "log_house": build_log_house,
     "log_house_small": build_log_house_small,
@@ -1617,6 +2200,9 @@ BUILDERS = {
     "duke_hall": build_duke_hall,
     "cave_door": build_cave_door,
     "cellar_door": build_cellar_door,
+    "timber_frame_house": build_timber_frame_house,
+    "izba": build_izba,
+    "wooden_church": build_wooden_church,
 }
 
 
@@ -1636,9 +2222,12 @@ def build(bake=True, tex_dir=None, only=None):
         b = Builder()
         BUILDERS[name](b, M)
         obj = common.finish_mesh(b, coll, name)
-        obj.data.set_sharp_from_angle(angle=math.radians(60))
+        obj.data.set_sharp_from_angle(angle=math.radians(SHARP.get(name, 60)))
         obj.location = (k * SPACING, 0, 0)
-        common.uv_unwrap(obj, b.tags)
+        placed = press_flat(obj, b)
+        common.uv_unwrap(obj, b.tags, {tag: ((0, 0, 0), k) for tag, k in BOOST.get(name, {}).items()})
+        for v, co in zip(obj.data.vertices, placed):
+            v.co = co
         if bake:
             out = tex_dir or bpy.app.tempdir or "/tmp"
             tex = common.bake_texture(obj, os.path.join(out, "%s.png" % name), TEX_SIZE.get(name, 1024), name, ao_distance=0.6)

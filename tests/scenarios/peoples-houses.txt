@@ -1,0 +1,9 @@
+# Plan peoples-houses: the wooden church, the Germanic timber-framed house, the Slavic izba and a Baltic log house side
+# by side on the test region's street (shots), up the izba's porch to its door.
+map test-region
+at 371 262
+face 0
+look 8
+size 1600x900
+wait 3
+shot street

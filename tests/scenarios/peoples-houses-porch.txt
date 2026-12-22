@@ -1,0 +1,9 @@
+# Plan peoples-houses: up the izba's step and porch floor (0.6 m over the ground at 2.8 m) to its door (shot).
+map test-region
+at 376 243.5
+face 0
+wait 1
+walk forward 4.5
+expect y > 3.35
+expect y < 3.45
+shot door

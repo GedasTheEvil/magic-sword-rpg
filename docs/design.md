@@ -81,6 +81,13 @@ is a smock mill as in Lithuania (a tapered octagonal tower clad in shingles on a
 four lattice sails to the wind; decor `windmill`); the post mill (a plank body turning on one post over a trestle;
 decor `windmill_post`) belongs to Slavic or Germanic villages, placed when the first of those is made. Kernavė, the duke's city, has a district per people (Baltic, Germanic, Slavic; the user,
 2026-12-20, plan [kernave-districts](plan/kernave-districts.feature.draft.opus.md)), each built in its people's way.
+Houses (plan peoples-houses; the looks are the agent's default): a Baltic one lies low and long, its eaves to the lane, grey logs under thatch or
+shingles, crossed horse heads at both gable ends. The others turn their gable to the lane: a Germanic one
+(`timber_frame_house`) is a tall two-storey timber frame, dark beams with lime-white infill, the upper storey jutting
+out, a steep red tile roof, a stone chimney; a Slavic one (`izba`) is of honey-coloured logs, a board roof, white carved
+gable boards and window surrounds, blue shutters, a carved porch, one horse's head on the ridge. The Christian church
+of a town outside the Order's lands (`wooden_church`) is of tarred planks: a bell tower with a spire and a cross over
+its door, the nave, a chancel. Yards for `decor.py place`: `germanic_yard`, `slavic_yard`.
 
 **The duke's sign** (the user, 2026-12-20; plan [leitis-gear](plan/leitis-gear.feature.draft.opus.md)): yellow on red,
 a mix of Baltic (the duke's people) and Roman (the origin of nobility), as the real Columns of Gediminas are partly

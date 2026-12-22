@@ -305,6 +305,32 @@ TEST_CASE("collision: the village buildings") {
 		CHECK(body.z == doctest::Approx(30.f + 3.45f + RADIUS).epsilon(0.001));
 		CHECK(body.feet == doctest::Approx(0.f));
 	}
+	SUBCASE("plan peoples-houses: up the izba's step and porch to its door") {
+		const std::vector<Obstacle> izba = placedRow(*tables, "izba", 32.f, 30.f);
+		const ObstacleGround ground(outdoor, izba);
+		Body body = standing(ground, 32.f, 38.f);
+		hold(ground, body, north(), 3.f);
+		CHECK(body.z == doctest::Approx(30.f + 3.85f + RADIUS).epsilon(0.001));
+		CHECK(body.feet == doctest::Approx(0.6f));
+	}
+	SUBCASE("plan peoples-houses: the timber-framed house stops the party at its ground floor, under the jetty") {
+		const std::vector<Obstacle> house = placedRow(*tables, "timber_frame_house", 32.f, 30.f);
+		const ObstacleGround ground(outdoor, house);
+		Body body = standing(ground, 32.f, 38.f);
+		hold(ground, body, north(), 3.f);
+		CHECK(body.z == doctest::Approx(30.f + 3.9f + RADIUS).epsilon(0.001));
+		CHECK(body.feet == doctest::Approx(0.f));
+	}
+	SUBCASE("plan peoples-houses: the church's tower stops the party at its door, the nave beside it") {
+		const std::vector<Obstacle> church = placedRow(*tables, "wooden_church", 32.f, 30.f);
+		const ObstacleGround ground(outdoor, church);
+		Body door = standing(ground, 32.f, 41.f);
+		hold(ground, door, north(), 3.f);
+		CHECK(door.z == doctest::Approx(30.f + 7.5f + RADIUS).epsilon(0.001));
+		Body beside = standing(ground, 34.8f, 41.f);
+		hold(ground, beside, north(), 3.f);
+		CHECK(beside.z == doctest::Approx(30.f + 4.f + RADIUS).epsilon(0.001));
+	}
 	SUBCASE("the way through the gate is free") {
 		const std::vector<Obstacle> gate = placedRow(*tables, "palisade_gate", 32.f, 30.f);
 		const ObstacleGround ground(outdoor, gate);

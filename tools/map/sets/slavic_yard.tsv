@@ -1,0 +1,7 @@
+# A Slavic yard (plan peoples-houses): an izba, its porch to the lane (south), a haystack behind it, a hay cart and a
+# barrel beside it. tools/map/decor.py place REGION --set slavic_yard --at X,Z [--turn DEG]. Columns as farmstead.tsv.
+id	dx	dz	yaw	flatten
+izba	0	0	0	7
+haystack	-2.5	-8	0	0
+cart_hay	6	-1	350	0
+barrel	-4	2.5	0	0

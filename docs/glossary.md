@@ -126,6 +126,10 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | cart | Cart, Hay cart | a two-wheeled farm cart, its shafts resting on the ground; `cart_hay` loaded with hay | `village.py` `cart` |
 | barrel | Beer barrel, Beer barrels | a stave beer barrel with iron hoops, standing (`barrel`) or three on their sides on chocks (`barrel_stack`) | `village.py` `barrel` |
 | prieangis | | a porch with its own small gable roof in front of a door (the elder's house) | `village.py` `build_log_house_elder` |
+| timber-framed house | Timber-framed house | the Germanic house (Fachwerk; plan peoples-houses): two storeys of dark beams with lime-white infill, the upper one jutting out (the jetty), a steep red tile roof (decor `timber_frame_house`, set `germanic_yard`) | `village.py` `build_timber_frame_house` |
+| izba | Izba | the Slavic log house (plan peoples-houses): its gable and a carved porch to the lane, a board roof, one horse's head on the ridge (decor `izba`, set `slavic_yard`) | `village.py` `build_izba` |
+| nalichnik | | the pale carved surround of an izba's window: a crown over it, an apron under it | `village.py` `carved_window` |
+| wooden church | Wooden church | the Christian church of tarred planks (plan peoples-houses): a bell tower with the door, the nave, the chancel (decor `wooden_church`) | `village.py` `build_wooden_church` |
 | žirgeliai | | the carved horse heads where a roof's wind boards cross above the gable | `village.py` `HORSE`, `gable_roof` |
 | field decor | | the low and tall things of the outdoor region to walk round, step onto or jump over: stump, flat rock, boulder, standing stone, fence | `tools/blender/models/field.py` |
 | wade | | walk in water up to 1 m deep (`WADE_DEPTH`); deeper water stops the party as a shore does | `OutdoorGround::footing` |

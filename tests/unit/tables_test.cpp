@@ -289,6 +289,17 @@ TEST_CASE("the shipped tables load, and every file they name exists") {
 	CHECK(tables->decorRow("altar")->fire == FlameKind::Brazier);
 	CHECK(tables->decorRow("pier")->box.boxes.at(0).height <= BodyTuning::STEP);
 	CHECK(tables->decorRow("log_house_elder")->box.boxes.at(1).height <= BodyTuning::STEP);
+	// Plan peoples-houses: the other peoples' houses block like the village's; the izba's porch is climbed by its step.
+	for (const char* id : {"timber_frame_house", "izba", "wooden_church"}) {
+		CAPTURE(id);
+		const DecorRow* row = tables->decorRow(id);
+		REQUIRE(row != nullptr);
+		REQUIRE_FALSE(row->box.boxes.empty());
+		CHECK(row->box.boxes[0].height > BodyTuning::JUMP_UP);
+	}
+	const std::vector<CollisionBox>& izba = tables->decorRow("izba")->box.boxes;
+	CHECK(izba.at(2).height <= BodyTuning::STEP);
+	CHECK(izba.at(1).height - izba.at(2).height <= BodyTuning::STEP);
 	const std::vector<CollisionBox>& gate = tables->decorRow("palisade_gate")->box.boxes;
 	float gapLeft = -100.f, gapRight = 100.f; // the free way round X 0
 	for (const CollisionBox& b : gate)
