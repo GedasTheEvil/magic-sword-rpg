@@ -26,12 +26,19 @@ compass rose; an ornamental border; a title cartouche.
 * Made by a script (repeatable, a new place is a table row), the names drawn with a font that has the Lithuanian
   letters. Landscape, to fit the screen; readable at 1280 x 720. Media group: `docs/development.md` Media groups.
 
-The coordinator's choices, open to the user's veto (2026-12-22):
+* **Vilkakalnis** is on it (the user, 2026-12-22), a whole fort with its village, drawn and named like any other place:
+  the map was made before the fort was destroyed. Nothing on the map, in its docs row or in the play-test text hints at
+  the ruin in the game. The party cannot travel there until it is granted (plan
+  [travel-locks](travel-locks.feature.draft.opus.md)).
+
+The coordinator's choices; the user agreed to the first four (2026-12-22):
 
 * Reached by a "World map" tile on the map screen (M); Escape or the tile goes back. No new key.
 * It needs no cartography: with no map reader in the party, M opens the world map instead of refusing.
 * The same picture from the start: no explored state, no party mark, nothing saved.
 * The devil worshippers' land is only hinted at the south-east edge, without a name: the party reaches it late.
+* Vilkakalnis lies east of Pagirys (not yet confirmed by the user): that edge is free, and the raiders come from the
+  south and the east.
 
 Not used: the first try at plan [cartography](solved/cartography.feature.md) (visited regions placed by their edges).
 

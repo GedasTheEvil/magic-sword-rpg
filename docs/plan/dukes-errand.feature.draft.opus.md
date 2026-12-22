@@ -32,6 +32,7 @@ Split on 2026-12-20 (the user: no draft above M) from the first dukes-errand dra
 * The reward (main line step 2): the duke grants the party the land of the hill fort: a deed (quest item, readable:
   the land's name **Vilkakalnis**, the user, 2026-12-19) and an award; the fort's place and what follows (the burnt
   village, the fort's dungeon, the nykštukai, rebuilding) are later plans. The quest log's last line points there.
+  The grant opens the way there: until then no travel to it is offered (plan [travel-locks](travel-locks.feature.draft.opus.md)).
 * Texts: the letters (sealed, not readable: "Sealed with the duke's seal"), the lords' answers, the deed, the talk.
   The lords' reactions (the user, 2026-12-19): the chief is proud and wary of the duke's Christian guests; the
   commander cold and polite; the prince friendly and trading-minded. No word of the devil worshippers yet

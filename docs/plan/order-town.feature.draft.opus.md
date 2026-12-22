@@ -15,7 +15,7 @@ Split on 2026-12-20 (the user: no draft above M) from the first order-town draft
 ## Plan
 
 * Name (the user, 2026-12-19): **Ritterburg** (Kreuzwald was the other choice). North of Kernavė
-  (`edge north ritterburg 3` there, `edge south kernave 3` here; the Order holds lands north and west, game-lore.md
+  (`edge north ritterburg 7` there, `edge south kernave 7` here; the Order holds lands north and west, game-lore.md
   The world).
 * The region (`tools/map/region_gen.py` once, then terrain.py): the Order's castle (plan order-castle), a walled
   town beside it (Germanic houses from plan peoples-houses; a post mill outside), the stone church (plan
@@ -24,4 +24,4 @@ Split on 2026-12-20 (the user: no draft above M) from the first order-town draft
 
 ## Play-test
 
-* Travel north from Kernavė: 3 days; the castle, the town in its walls, the church, the Baltic village outside.
+* Travel north from Kernavė: 7 days (plan [coach](coach.feature.draft.opus.md)); the castle, the town in its walls, the church, the Baltic village outside.

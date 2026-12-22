@@ -13,7 +13,7 @@ Split on 2026-12-20 (the user: no draft above M) from the first pagan-town draft
 ## Plan
 
 * Name (the user, 2026-12-19): **Medvėgalis**, a real hill fort of the western Balts. West of Kernavė
-  (`edge west medvegalis 3` there, `edge east kernave 3` here; days: the user, 2026-12-19), the Order's lands by the
+  (`edge west medvegalis 7` there, `edge east kernave 7` here; days: plan [coach](coach.feature.draft.opus.md), were 3), the Order's lands by the
   sea beyond it (game-lore.md The world).
 * The region (`tools/map/region_gen.py` once, then terrain.py): a great hill fort on a steep hill above a village of
   log houses; a sacred grove with an eternal fire (the fire altar decor); fields, forest, a bog. Faction `baltic`
@@ -23,4 +23,4 @@ Split on 2026-12-20 (the user: no draft above M) from the first pagan-town draft
 
 ## Play-test
 
-* Travel west from Kernavė: 3 days; Medvėgalis: the fort on its hill, the village, the grove's fire.
+* Travel west from Kernavė: 7 days; Medvėgalis: the fort on its hill, the village, the grove's fire.
