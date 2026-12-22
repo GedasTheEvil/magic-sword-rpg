@@ -11,17 +11,18 @@
 
 // Rank trainers (plan rank-trainers; design.md Party, Skills), MM's way: a person whose talk file has `trains SKILL
 // RANK` lines (talk.h) teaches a character the skill's next rank for gold, once its level reaches the rank's, up to
-// the class's maximum (canRaiseRank, character.h). The price: the rank's in skill_ranks.tsv, haggled as a new skill's
-// (skill_teachers.h). A guild teaches its members alone. Master and above of a magic school: refused until the party
-// can choose its path (plan path-choice). GL-free; tests/unit/rank_trainers_test.cpp.
+// the class's maximum (canRaiseRank, character.h). The price: the rank's in skill_ranks.tsv, fixed (the user,
+// 2026-12-22): no Merchant haggle, no tongue, nothing makes it cheaper or dearer. A guild teaches its members alone.
+// Master and above of a magic school: refused until the party can choose its path (plan path-choice). GL-free;
+// tests/unit/rank_trainers_test.cpp.
 
 // The talk's rank lessons (null: none) in skills the character's class can learn at all (skills.tsv), whatever its
 // highest rank: a tile each, the others are not listed.
 [[nodiscard]] std::vector<RankTeaching> ranksOffered(const PartyTables& tables, const Character& c, const Talk* talk);
 // A lesson's tile id: "fire:expert".
 [[nodiscard]] std::string rankId(const RankTeaching& lesson);
-// What the rank costs the character: its price at the character's own terms (priceTerms, shops.h).
-[[nodiscard]] int rankPrice(const PartyTables& tables, const Character& c, Rank rank);
+// What the rank costs: its price in skill_ranks.tsv, the same for everyone.
+[[nodiscard]] int rankPrice(const PartyTables& tables, Rank rank);
 
 // Why member `member` can or cannot learn the rank: NoOne (no such member), Unable (not conscious), ClassCannot (above
 // the class's maximum), Has (at that rank or above), NotMember (`shop` is a guild's and the member not in it),

@@ -212,14 +212,18 @@ TEST_CASE("rank-trainers: up to the class's maximum; the rank before first; no m
 	);
 }
 
-TEST_CASE("rank-trainers: the learner's own Merchant skill haggles; Meditation's rank raises the maximum mana") {
-	Party p = party(450);
+TEST_CASE("rank-trainers: the price is fixed, Merchant or not; Meditation's rank raises the maximum mana") {
+	Party p = party(499);
 	Character& egle = p.members[3];
-	setSkill(egle, Skill::Merchant, 10, Rank::Normal); // 10 percent
+	setSkill(egle, Skill::Merchant, 10, Rank::Grandmaster); // haggles in any shop
 	setSkill(egle, Skill::Meditation, 4, Rank::Normal);
 	updateMaxima(shipped().tables, shipped().party, egle);
 	const int manaMax = egle.manaMax, mana = egle.mana;
 	const RankTeaching lesson{Skill::Meditation, Rank::Expert, 0};
+	CHECK(learnRank(shipped().tables, shipped().party, p, 3, lesson, nullptr).check == RankLearnCheck::Gold);
+	CHECK(p.gold == 499);
+	p.gold = 500;
+	CHECK(learnRankTitle(shipped().party, egle, lesson, RankLearnCheck::Ok) == "Expert Meditation for 500");
 	CHECK(learnRank(shipped().tables, shipped().party, p, 3, lesson, nullptr).check == RankLearnCheck::Ok);
 	CHECK(p.gold == 0);
 	CHECK(egle.manaMax > manaMax);

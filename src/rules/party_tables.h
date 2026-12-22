@@ -219,7 +219,7 @@ struct PartyTables {
 	std::vector<ClassRow> classes;
 	std::vector<SkillRow> skills; // by Skill, from Skill::Sword (index 0 is Skill::None's empty row)
 	std::array<int, RANKS> rankLevel{}; // the skill level a rank needs
-	std::array<int, RANKS> rankPrice{}; // gold a trainer asks for it, before haggling (plan rank-trainers)
+	std::array<int, RANKS> rankPrice{}; // gold a trainer asks for it, never haggled (plan rank-trainers)
 	std::array<std::string, RANKS> rankName{};
 	std::vector<ConditionRow> conditions; // by Condition
 	std::vector<BonusStep> bonusSteps; // ascending, the first from 0

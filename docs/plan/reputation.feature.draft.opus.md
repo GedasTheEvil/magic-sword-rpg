@@ -60,7 +60,7 @@ matter.
   message when it changes.
 * Effects (the user, 2026-12-17):
   * Prices: worse from any negative value, better from any positive one, in the faction's shops (buying, selling,
-    teachers' fees). The scale is the implementer's choice (say 1 % a point, capped near the band ends); it stacks
+    a new skill's fee; never a rank trainer's price, that is fixed: the user, 2026-12-22). The scale is the implementer's choice (say 1 % a point, capped near the band ends); it stacks
     with the tongue rule's 30 % (design.md, Knowledge).
   * Hostile at Hated: the faction's people in its regions (walkers, guards) attack the party, as after an attacked
     villager (design.md, Monsters). [path-hostility](path-hostility.feature.draft.opus.md) can then be a large

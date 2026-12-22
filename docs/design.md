@@ -258,7 +258,7 @@ has a maximum rank per skill (none: cannot learn it). Laumkiemis has three exper
 (the user, 2026-12-20; plan [rank-trainers](plan/rank-trainers.feature.md)): Ugnė, Audrius and Žieda; the
 rest are in the towns. A trainer's talk file has `trains SKILL RANK` lines, a tile each for the selected character:
 "Expert Fire magic for 500". The price is the rank's (`skill_ranks.tsv`: expert 500, master 2000, grandmaster 5000),
-haggled as a new skill's; a guild teaches its members alone. A refused tile says why: the class's maximum, the skill
+fixed: no Merchant haggle, no tongue, no reputation makes it cheaper or dearer (the user, 2026-12-22); a guild teaches its members alone. A refused tile says why: the class's maximum, the skill
 or the rank before missing, the level too low, the gold; master and above of a magic school wait for the path. A
 skill the class cannot learn at all has no tile.
 A new skill (none to normal) is learned from its trade's teacher, MM7's way, no skill guild (the user, 2026-12-21;

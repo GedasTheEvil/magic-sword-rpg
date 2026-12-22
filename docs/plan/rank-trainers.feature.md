@@ -37,7 +37,8 @@ the class's maximum; masters of the magic schools by the path (plan [path-choice
 
 ## As built
 
-* Prices: expert 500, master 2000, grandmaster 5000 (`skill_ranks.tsv`, `price`), haggled by the learner's Merchant.
+* Prices: expert 500, master 2000, grandmaster 5000 (`skill_ranks.tsv`, `price`), fixed: nothing makes
+  them cheaper or dearer, not Merchant either (the user, 2026-12-22).
 * A skill the class cannot learn at all has no tile (as Learn); a rank above the class's maximum has a greyed one.
 * A guild's trainer teaches only its members (Ugnė, Audrius), as a new skill.
 * Grandmaster of a magic school is refused as master is, until plan path-choice.

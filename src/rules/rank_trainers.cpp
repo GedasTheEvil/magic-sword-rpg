@@ -2,7 +2,6 @@
 
 #include "character_stats.h"
 #include "knowledge.h"
-#include "shops.h"
 #include <algorithm>
 #include <format>
 #include <iterator>
@@ -42,9 +41,7 @@ std::string rankId(const RankTeaching& lesson) {
 	);
 }
 
-int rankPrice(const PartyTables& tables, const Character& c, Rank rank) {
-	return askingPrice(tables.rankPrice[static_cast<size_t>(rank)], priceTerms(c));
-}
+int rankPrice(const PartyTables& tables, Rank rank) { return tables.rankPrice[static_cast<size_t>(rank)]; }
 
 RankLearnCheck canLearnRank(
 	const PartyTables& tables,
@@ -75,7 +72,7 @@ RankLearnCheck canLearnRank(
 	// The class and the rank before are fine: only the level is left to refuse.
 	if (canRaiseRank(tables, *tables.classRow(c.classId), lesson.skill, known) != RankCheck::Ok)
 		return RankLearnCheck::Level;
-	if (party.gold < rankPrice(tables, c, lesson.rank))
+	if (party.gold < rankPrice(tables, lesson.rank))
 		return RankLearnCheck::Gold;
 	return RankLearnCheck::Ok;
 }
@@ -94,7 +91,7 @@ RankLesson learnRank(
 	Character& c = party.members[static_cast<size_t>(member)];
 	if (check != RankLearnCheck::Ok)
 		return {check, learnRankTitle(partyTables, c, lesson, check)};
-	const int price = rankPrice(partyTables, c, lesson.rank);
+	const int price = rankPrice(partyTables, lesson.rank);
 	party.gold -= price;
 	c.skills[static_cast<size_t>(lesson.skill)].rank = lesson.rank;
 	updateMaxima(tables, partyTables, c);
@@ -117,7 +114,7 @@ learnRankTitle(const PartyTables& tables, const Character& c, const RankTeaching
 	switch (check) {
 	case RankLearnCheck::Ok:
 	case RankLearnCheck::Gold:
-		return std::format("{} {} for {}", tables.rankName[rank], skill, rankPrice(tables, c, lesson.rank));
+		return std::format("{} {} for {}", tables.rankName[rank], skill, rankPrice(tables, lesson.rank));
 	case RankLearnCheck::ClassCannot:
 		if (const ClassRow* row = tables.classRow(c.classId))
 			return std::format("No {} is {} in {}", className(*row, c.sex), withArticle(lesson.rank), skill);
