@@ -1,6 +1,6 @@
 # Magic shop: scrolls and rune sticks, rings, amulets, belts, boots, cloaks, some enchanted
 
-Status: draft 2026-12-21, size M, prio medium, needs plan spell-scrolls.
+Status: draft 2026-12-21, size M, prio medium. Needs first: [spell-scrolls](spell-scrolls.feature.draft.opus.md).
 
 ## Idea
 
