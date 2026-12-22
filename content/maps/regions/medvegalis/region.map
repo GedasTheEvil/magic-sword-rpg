@@ -120,17 +120,16 @@ decor granary 227.12 251.05 yaw 145.8
 decor haystack 249.58 226.96 yaw 309.1
 decor log_house_small 245.74 246.1 yaw 230.3
 # The village at the hill's foot, round its green on the road (east to Kernavė, west to the sea): the sweep well; the
-# tavern, the smithy and two shingled houses for a trader and a magic shop (their doors: plan pagan-shops).
+# tavern, the smithy, a shingled house for the trader and the half-sunk Guild of Earth (plan pagan-shops).
 decor well_sweep 313 310 yaw 60
 decor tavern 349 324.5 yaw 192.5
 decor smithy 288 295.5 yaw 3.9
-decor log_house_shingle 301.5 286 yaw 36.9
+decor guild_earth 301.5 286 yaw 36.9
 decor log_house_shingle 353 291 yaw 243.4
 decor barrel_stack 340.5 320 yaw 170
 decor barrel 342.2 318.9
 decor cart 281.5 300.5 yaw 70
 decor barrel 355.5 319.6
-decor flower_bed 306.8 289.6
 decor flower_bed 351 296.6
 # The smock mill on the rise south of the road where it comes in from Kernavė, open to the wind.
 decor windmill 486 350 yaw 330
@@ -1405,3 +1404,19 @@ decor tree_birch 269.97 177.36 yaw 6
 decor bush_hazel 317.84 184.27 yaw 142
 decor bush_hazel 290.24 185.22 yaw 221
 # end decor.py
+
+# The village's trades (plan pagan-shops): the tavern, the trader's house with barrels at its door, the smithy, the
+# Guild of Earth, and the house of Gedvydė, who sells the guild's membership.
+door 348.18 320.79 screen hill_tavern yaw 12.5
+door 350.32 289.66 screen trader_house yaw 63.4
+door 288.21 298.54 screen hill_smithy yaw 183.9
+door 303.93 289.24 screen hill_guild yaw 216.9
+door 287.35 319.11 screen old_mother yaw 13
+decor barrel_stack 349.4 294.4 yaw 153
+decor barrel 353.4 285.4 yaw 153
+
+# The village's people (npcs.tsv, plan pagan-shops): Nomeda on the green, the farmer Kantautas along the road east,
+# old Daumantas by the trader's.
+walker nomeda 320 303 radius 5
+walker kantautas 334 312 path 356,314;372,316
+walker daumantas 340 297 radius 3

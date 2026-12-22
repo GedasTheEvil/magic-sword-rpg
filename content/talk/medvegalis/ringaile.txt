@@ -1,0 +1,14 @@
+# Ringailė, who keeps Medvėgalis' tavern (plan pagan-shops).
+greeting
+Sit where there is room. Barley soup today, smoked eel if the fishers were lucky, and no hurry about either.
+
+topic town Medvėgalis
+The fort above feeds us and we feed the fort. When the horn blows we take the children up the ramp and the pots stay
+on the fire.
+
+topic chief The chief
+He will not have a church within a day's ride, nor a Christian at his hearth without cause. He drinks our beer and
+says little.
+
+# design.md Party, Skills: a tavern teaches disarm traps.
+learn disarm_traps

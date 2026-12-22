@@ -1,0 +1,13 @@
+# Rimtautas, the trader of Medvėgalis (plan pagan-shops).
+greeting
+Amber from the coast, bottles from the south, belts from my sister's loom. Name it, and I will tell you what it is worth.
+
+topic coast The coast
+Seven days west the sand begins, and past the sand stand the Order's stone houses. I trade there when I must. Olden
+tongue, short words, count the coins twice.
+
+topic kernave Kernavė
+They have a duke who lets anyone in. Good for trade, people say here. They say it quietly.
+
+# design.md Party, Skills: a trader teaches identify item, never merchant.
+learn identify_item

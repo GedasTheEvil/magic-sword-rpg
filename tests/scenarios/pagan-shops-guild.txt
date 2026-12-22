@@ -1,0 +1,21 @@
+# Plan pagan-shops: the Guild of Earth: a member buys a rune stick of Tremor.
+map medvegalis
+time 11:00
+weather clear
+gold 500
+award 1 guild_earth
+at 304.65 290.2
+face 36.9
+wait 2
+use
+wait 2
+expect npc == visvaldas
+shot inside
+click 72.7 68.4
+wait 2
+expect topic == buy
+shot shelf
+click 56.9 31.9
+wait 2
+expect gold < 500
+shot bought

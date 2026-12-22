@@ -405,6 +405,9 @@ the expert guilds the expert rank. The memberships, 50 gold: the steward Daugird
 Skirgaudas Earth and Spirit, Father Dietmar Body; one bought in Laumkiemis counts here too. Self schools (spirit, mind, body) have guilds on both
 sides, Baltic ones only in larger Baltic towns. Whether the other path's guild refuses after the path choice: plan
 [path-hostility](plan/path-hostility.feature.draft.opus.md). Membership shows on the Awards page, under Guilds.
+Medvėgalis (plan [pagan-shops](plan/pagan-shops.feature.md); the agent's choice) has the Guild of Earth, the school of
+its proving grounds: Visvaldas sells the Stone Skin and Tremor rune stones and rune sticks, no books; Gedvydė, in her
+house by the green, sells the membership (the same one as Kernavė's).
 
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
 has a highest level it trains). A level brings skill points (5 + the new level / 10, MM6's; the user,
@@ -1166,7 +1169,11 @@ woman rings and amulets. Kernavė's Baltic trades (plan
 meal), the trader Saulius (healing and mana potions, antidotes, bottles, cloaks, boots, belts, rings, an amulet,
 knives and slings; buys and identifies all but books, runes and scrolls for 20) and the smith Kęstas (more of the
 village smith's arms and armour, a composite bow and plate; buys and identifies melee, ranged and armour, repairs at
-20 %). Not yet: restocking.
+20 %). Medvėgalis' (plan [pagan-shops](plan/pagan-shops.feature.md); the agent's choice),
+a village's: the tavern keeper Ringailė (food, 2 gold a meal; a bed, 5), the trader Rimtautas, who speaks the Olden tongue too
+(healing potions, antidotes, bottles, herbs, cloaks, boots, belts, knives, slings, a ring; buys and identifies all but
+books, runes and scrolls for 20), the smith Gailius (the village smith's kind of arms and leather, no plate; repairs at
+20 %) and Visvaldas of the Guild of Earth (below). Not yet: restocking.
 
 A keeper with a `bed` price has a **Rent a room for N** tile after Buy food (plan
 [tavern-bed](plan/tavern-bed.feature.md); the agent's choices): the gold, then a night as a rest gives it

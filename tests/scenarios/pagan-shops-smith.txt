@@ -1,0 +1,16 @@
+# Plan pagan-shops: the smithy: Gailius's shelf.
+map medvegalis
+time 11:00
+weather clear
+gold 500
+at 288.29 299.74
+face 3.9
+wait 2
+use
+wait 2
+expect npc == gailius
+shot inside
+click 72.7 68.4
+wait 2
+expect topic == buy
+shot shelf

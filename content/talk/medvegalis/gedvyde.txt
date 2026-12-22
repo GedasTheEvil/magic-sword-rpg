@@ -1,0 +1,13 @@
+# Gedvydė, the old mother of a house by the green (plan pagan-shops): she sells the Guild of Earth's membership.
+greeting
+Wipe your feet, or don't; it is only earth. Sit. There is bread, and there is time.
+
+topic town The town
+I have carried water up that ramp three times with the enemy below. The walls held. The grain held. We are still here.
+
+topic guild The Guild of Earth
+Visvaldas keeps the stones; I keep the names of those who may ask for them. Fifty gold to join, and the earth does not
+care whose it is. Members buy of him. Others get his back.
+
+# Plan pagan-shops: the membership, sold by a villager in her house, never at the guild (plan magic-guilds).
+teaches guild_earth

@@ -304,6 +304,56 @@ ROSTER = {
         face=dict(skin="#d8a684", eye="#6a7a8a", hair="#d0ccc4", hair_style="hidden", beard=None, brow=0.8,
                   cloth=MOSS, trim=UNDYED, bg="#7a7462", female=True, headgear="scarf", scarf="#6a5844"),
         height=1.57, walker=True, model="old_woman_1"),
+    # ---- Medvėgalis' trades and townsfolk (plan pagan-shops); its walkers share Laumkiemis' models, so their portraits
+    # keep that model's hair and clothes (walker False: no model of their own)
+    "ringaile": dict(  # the innkeeper, about 40: red-brown braids, a moss green dress
+        macros=dict(gender=0.0, age=0.64, muscle=0.55, weight=0.6, cupsize=0.6, firmness=0.45,
+                    targets={"head/head-square": 0.3, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#dea684", eye="#6a5a3a", hair="#7a4224", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.9,
+                  cloth=MOSS, trim=RED_TRIM, bg="#6a5a40", female=True),
+        height=1.69, walker=False),
+    "rimtautas": dict(  # the trader, about 45: dark hair, a full brown beard, an undyed coat
+        macros=dict(gender=1.0, age=0.66, muscle=0.5, weight=0.7,
+                    targets={"head/head-round": 0.4, "head/head-fat-incr": 0.2}),
+        face=dict(skin="#d4a078", eye="#3e4a52", hair="#4e3626", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.1,
+                  cloth=UNDYED, trim=WOAD, bg="#5a6a72", female=False),
+        height=1.73, walker=False),
+    "gailius": dict(  # the smith, about 30: fair short hair, stubble, a broad jaw; a dark madder tunic
+        macros=dict(gender=1.0, age=0.54, muscle=0.88, weight=0.6,
+                    targets={"head/head-square": 0.3, "chin/chin-prominent-incr": 0.5}),
+        face=dict(skin="#c8906a", eye="#5a7a8a", hair="#c0a468", hair_style="short", hair_asset="short04", beard="stubble", brow=1.25,
+                  cloth=MADDER, trim="#3a2c20", bg="#5e3424", female=False),
+        height=1.8, walker=False),
+    "visvaldas": dict(  # the keeper of the Guild of Earth, about 70: a bald head, a long white beard, a brown cloak
+        macros=dict(gender=1.0, age=0.86, muscle=0.55, weight=0.42,
+                    targets={"head/head-oval": 0.6, "chin/chin-width-decr": 0.2}),
+        face=dict(skin="#b88a66", eye="#4a5a3a", hair="#d8d4c8", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.4,
+                  cloth=BROWN_WOOL, trim=MOSS, bg="#3e3a2c", female=False),
+        height=1.72, walker=False),
+    "gedvyde": dict(  # the old mother of a house, about 75: a madder headscarf, an undyed dress
+        macros=dict(gender=0.0, age=0.88, muscle=0.4, weight=0.5, cupsize=0.5, firmness=0.2,
+                    targets={"head/head-square": 0.3, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#d0a080", eye="#5a6a5a", hair="#dcd8d0", hair_style="hidden", beard=None, brow=0.8,
+                  cloth=UNDYED, trim=RED_TRIM, bg="#6e4e42", female=True, headgear="scarf", scarf="#6e3228"),
+        height=1.6, walker=False),
+    "nomeda": dict(  # a woman with a basket (woman_basket_1's scarf and dress), about 35
+        macros=dict(gender=0.0, age=0.58, muscle=0.45, weight=0.46, cupsize=0.5, firmness=0.5,
+                    targets={"head/head-round": 0.4, "chin/chin-width-decr": 0.3}),
+        face=dict(skin="#e4b694", eye="#4a6a86", hair="#5a3a24", hair_style="hidden", beard=None, brow=0.85,
+                  cloth=BROWN_WOOL, trim=RED_TRIM, bg="#7a8468", female=True, headgear="scarf", scarf="#b09a6a"),
+        height=1.65, walker=False),
+    "kantautas": dict(  # a farmer (farmer_1's hair, beard and shirt), about 40
+        macros=dict(gender=1.0, age=0.63, muscle=0.6, weight=0.5,
+                    targets={"head/head-oval": 0.4, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#c49068", eye="#4a6a7a", hair="#5a3c24", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.15,
+                  cloth=LINEN, trim=RED_TRIM, bg="#8a825a", female=False),
+        height=1.78, walker=False),
+    "daumantas": dict(  # an old man (old_man_1's bald head, beard and shirt), about 70
+        macros=dict(gender=1.0, age=0.84, muscle=0.45, weight=0.56,
+                    targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#c89672", eye="#4a4a3a", hair="#e4e2dc", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.3,
+                  cloth=LINEN, trim="#6a4a2a", bg="#5a6458", female=False),
+        height=1.7, walker=False),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

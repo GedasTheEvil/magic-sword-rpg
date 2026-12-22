@@ -1,0 +1,16 @@
+# Plan pagan-shops: Gedvydė sells the Guild of Earth's membership.
+map medvegalis
+time 11:00
+weather clear
+gold 500
+at 287.08 317.94
+face 193
+wait 2
+use
+wait 2
+expect npc == gedvyde
+shot inside
+click 79.2 59.2
+wait 2
+expect gold == 450
+shot joined

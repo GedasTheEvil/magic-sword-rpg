@@ -1,0 +1,9 @@
+# Kantautas, a farmer of Medvėgalis (plan pagan-shops).
+greeting
+Good day. Mind the furrows.
+
+topic fields The fields
+Rye east of the houses, oats after. The ground is heavy, but it has never once let us starve.
+
+topic smith The smithy
+Gailius sharpened my scythe and would not take pay. Said he will want the hand that holds it, some day.

@@ -1,0 +1,12 @@
+# Plan pagan-shops: without the membership the keeper of the Guild of Earth sends the party away.
+map medvegalis
+time 11:00
+weather clear
+gold 500
+at 304.65 290.2
+face 36.9
+wait 2
+use
+wait 2
+expect npc == visvaldas
+shot refused

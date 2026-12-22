@@ -31,3 +31,7 @@ magic_shop	skaiste	scroll_fire_bolt 3 scroll_sparks 3 scroll_water_jet 3 scroll_
 town_inn	aldona				3						8
 town_market	saulius	potion_healing 8 potion_mana 4 potion_antidote 4 empty_bottle 16 wool_cloak 3 leather_boots 3 leather_belt 4 ring_band 2 amulet 1 hunting_knife 3 sling 2	melee ranged armour jewellery potions reagents misc	20							
 town_smithy	kestas	dagger 4 spear 4 axe 4 mace 3 sword 3 staff 3 club 3 bow 3 composite_bow 2 leather_armour 4 plate_armour 1 iron_helm 3 round_shield 3 leather_boots 3 leather_belt 4	melee ranged armour	20			20				
+hill_tavern	ringaile				2						5
+trader_house	rimtautas	potion_healing 4 potion_antidote 4 empty_bottle 10 st_johns_wort 4 wormwood 4 linden_blossom 4 wool_cloak 2 leather_boots 2 leather_belt 3 hunting_knife 3 sling 2 ring_band 1	melee ranged armour jewellery potions reagents misc	20							
+hill_smithy	gailius	dagger 3 spear 4 axe 3 mace 2 sword 1 staff 2 club 3 bow 2 leather_armour 2 iron_helm 1 round_shield 3	melee ranged armour	20			20				
+hill_guild	visvaldas	rune_stone_skin 3 rune_tremor 2 rune_stick_stone_skin 4 rune_stick_tremor 6	runes books scrolls	15		guild_earth			normal		

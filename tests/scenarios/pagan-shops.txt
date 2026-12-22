@@ -1,0 +1,17 @@
+# Plan pagan-shops: the tavern under Medvėgalis' fort: Ringailė, Buy food.
+map medvegalis
+time 11:00
+weather clear
+gold 500
+at 347.92 319.62
+face 192.5
+wait 2
+use
+wait 2
+expect screen == building
+expect npc == ringaile
+shot inside
+click 53.4 68.4
+wait 2
+expect gold < 500
+shot fed

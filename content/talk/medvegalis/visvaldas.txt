@@ -1,0 +1,13 @@
+# Visvaldas, the keeper of Medvėgalis' Guild of Earth (plan pagan-shops; members only: shops.tsv `guild`).
+greeting
+You have the soil on your boots. Good. Stand on it a while before you ask it for anything.
+
+topic earth The earth
+The hill over our heads was raised by hands, basket by basket. Ask a stone to move and it remembers who carried it.
+
+topic stones The stones
+I cut what the field gives up each spring. A stick for those who need it once, a stone for those who mean to keep it.
+
+# Plan skill-teachers: the school, and the quiet a caster needs, for members.
+learn earth
+learn meditation

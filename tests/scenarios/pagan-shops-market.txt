@@ -1,0 +1,16 @@
+# Plan pagan-shops: the trader's house: Rimtautas's shelf.
+map medvegalis
+time 11:00
+weather clear
+gold 500
+at 349.25 289.12
+face 243.4
+wait 2
+use
+wait 2
+expect npc == rimtautas
+shot inside
+click 46.7 68.4
+wait 2
+expect topic == buy
+shot shelf

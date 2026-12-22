@@ -1,0 +1,13 @@
+# Gailius, the smith of Medvėgalis (plan pagan-shops).
+greeting
+Bog iron, charcoal and patience. Buy what hangs on the wall, or show me what you broke.
+
+topic iron The iron
+We dig it out of the raistas south of here. It is slow work, and no one has to be paid in silver for it.
+
+topic fort The fort
+Every man of the town has a spear from this forge. Ask me how many, and I will ask you who wants to know.
+
+# design.md Party, Skills: a smith teaches by his trade; two of them, so that Trade stays on the first page.
+learn spear
+learn mace
