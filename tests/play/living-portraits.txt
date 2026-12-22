@@ -1,4 +1,0 @@
-# Plan living-portraits: the village by day; watch the party bar's faces for a minute (key H hurts the selected one).
-map pagirys
-at 230 262
-face 0

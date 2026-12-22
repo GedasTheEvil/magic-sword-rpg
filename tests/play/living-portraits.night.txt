@@ -1,6 +1,0 @@
-# Plan living-portraits: at night they yawn more; the second is poisoned: its sick face stays still.
-map pagirys
-at 230 262
-face 0
-time 23:00
-condition 2 poisoned

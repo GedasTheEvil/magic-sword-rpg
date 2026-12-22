@@ -253,7 +253,7 @@ void ShopPage::draw(
 	ui::beginShapes();
 	if (pointed)
 		drawItemInfo(
-			{look.heading, look.body, look.small},
+			infoFonts_,
 			icons_,
 			cells_,
 			tables,

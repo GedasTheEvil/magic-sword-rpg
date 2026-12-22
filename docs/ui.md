@@ -112,10 +112,11 @@ The item info box (plan [item-info-box](plan/item-info-box.feature.md); `src/gam
 `ui::itemInfoLayout`, words `itemInfoBox` in `src/rules/character_screen.h`), MM8's: while the right button is held on an
 item (the grid, the doll, a shop's page), a panel with a field over the screen's middle, not at the pointer. Left the
 item's whole picture at the grid's scale (smaller only if it does not fit), centred in its column; right the name
-centred in the heading font (the palette's `title`: gold), a rune item's signs, `Type:` and the number lines in the
-body font, the hints, the description and a readable item's text in the small one, and at the bottom `Value:` with a red
+centred (the palette's `title`: gold), a rune item's signs, `Type:` and the number lines in the
+larger of its text fonts, the hints, the description and a readable item's text in the smaller, and at the bottom `Value:` with a red
 state word after it. The width is fixed (`ITEM_INFO_W`, at most 2.4 times the height), the height grows with the text; a letter
-too long for it takes `ITEM_INFO_WIDE`, and one too long for that its lines closer. The other info boxes stay `ui::info`'s small labels.
+that makes it taller than `ITEM_INFO_TALL` takes `ITEM_INFO_WIDE`. The box has its own fonts (`ItemInfoFonts`), smaller than
+the screens' body and small text, so that it hides little of the inventory. The other info boxes stay `ui::info`'s small labels.
 
 Talk tiles (the building screen, the walker's talk box; plan
 [talk-tiles-fit](plan/solved/talk-tiles-fit.feature.md), `ui::talkPages` in `src/core/dialog_layout.h`): four
@@ -123,7 +124,7 @@ slots to a row, a title (and its icon's well) wider than a slot takes two; at mo
 keeps its place. More tiles go on pages: Leave in the last slot, a "More (page/pages)" tile before it; a click on it
 or the wheel over the tiles turns the page, the last back to the first.
 
-Their icons (plan [talk-tile-icons](plan/talk-tile-icons.feature.md); which tile has one: `TalkOption::Icon`):
+Their icons (plan [talk-tile-icons](plan/solved/talk-tile-icons.feature.md); which tile has one: `TalkOption::Icon`):
 at the tile's left (`ui::iconWell`, `TALK_ICON` high, a little over a capital letter), the title centred in the rest; in
 full colour on every skin, a greyed tile's (`TileStyle::Disabled`, its text `inkDim`) in grey; a price the purse is short
 of in `inkRed`. The pictures: `media/textures/ui/icons/<name>.png`, one file an icon (`coin`, `quest`), 128 x 128,

@@ -707,6 +707,11 @@ TEST_CASE("item-info-box: its parts lie inside it, above the party bar; the pict
 	CHECK(full.text.h < 70.f);
 	CHECK(full.text.y > full.value.y + full.value.h);
 	CHECK(ui::ITEM_INFO_CELL == characterScreen().cell); // as large as in the grid
+	// Play-test round 1: a letter's box (about 42 units of lines) leaves a good part of the inventory in view.
+	const ui::ItemInfoLayout letter = ui::itemInfoLayout(ui::ITEM_INFO_WIDE, 42.f, 0.f, 1, 2);
+	CHECK(letter.fits);
+	CHECK(letter.page.w * letter.page.h < 0.6f * above.w * above.h);
+	CHECK(ui::itemInfoTextW(ui::ITEM_INFO_WIDE) > ui::itemInfoTextW(ui::ITEM_INFO_W));
 }
 
 TEST_CASE("the starting items: in the grids at the first free cells; an unknown one or no room is an error") {

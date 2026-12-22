@@ -58,6 +58,7 @@ wait 2
 shot broken
 release right
 wait 1
+expect info == 0
 shot released
 press 57 16 right
 wait 2

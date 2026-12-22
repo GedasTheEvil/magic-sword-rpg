@@ -72,6 +72,13 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Character, "character", false, false, "whose screen is open, 1 to 4 (0: none)"},
 	FieldDef{Field::Spellbook, "spellbook", false, false, "1 while the spellbook is open"},
 	FieldDef{
+		Field::Info,
+		"info",
+		false,
+		false,
+		"1 while the right button holds the info boxes open (plan item-info-box)"
+	},
+	FieldDef{
 		Field::Screen,
 		"screen",
 		false,

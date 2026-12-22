@@ -6,6 +6,7 @@
 #include "../core/paths.h"
 #include "../core/scenario_script.h"
 #include "../core/timer.h"
+#include "../render/ui_draw.h"
 #include "../render/gl/gl_includes.h"
 #include "../rules/awards.h"
 #include "../rules/character_screen.h"
@@ -128,6 +129,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.character + 1);
 	case Field::Spellbook:
 		return v.spellbook ? 1.f : 0.f;
+	case Field::Info:
+		return ui::infoHeld() ? 1.f : 0.f;
 	case Field::Hp:
 		return static_cast<float>(who.health);
 	case Field::Mana:

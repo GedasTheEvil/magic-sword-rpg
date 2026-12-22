@@ -369,7 +369,7 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 
 void CharacterView::itemInfo(const CharacterViewFrame& frame, const Character& c, const Item& item) {
 	drawItemInfo(
-		{&heading_, &body_, &small_},
+		infoFonts_,
 		icons_,
 		*frame.pictures,
 		*frame.tables,

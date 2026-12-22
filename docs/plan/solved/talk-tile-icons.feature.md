@@ -1,6 +1,6 @@
 # Talk tile icons: quest and coin, paid tiles with price and state
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [talk-tiles-fit](solved/talk-tiles-fit.feature.md) first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [talk-tiles-fit](talk-tiles-fit.feature.md) first.
 
 ## Idea
 
@@ -74,7 +74,7 @@ Plan skill-teachers came after this draft; the current code decided:
 * `textures/ui` stays ungrouped: its folders are the skins, which repeat names, so `icons/` is listed in development.md
   beside them, not in `media_check.py`'s GROUPS.
 * The training-hall and village-shops scenarios are parked in `solved/`, with no old title in them: the new shots are in
-  `tests/scenarios/talk-tile-icons.txt` and `talk-tile-icons-tavern.txt`.
+  `tests/scenarios/solved/talk-tile-icons.txt` and `talk-tile-icons-tavern.txt`.
 
 ## Play-test
 

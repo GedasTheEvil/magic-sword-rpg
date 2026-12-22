@@ -131,10 +131,14 @@ struct MonsterInfoLayout {
 // The item info box (plan item-info-box, MM8's): over the middle of the screen, above the party bar, while the right
 // button is held on an item. Left the picture, centred in its column; right from the top the name, a rune item's signs,
 // the text's lines, and at the bottom the value. Its width is fixed, its height grows with the text. GL-free.
-constexpr float ITEM_INFO_W = 116.f, ITEM_INFO_WIDE = 156.f; // the wide one: a letter too long for the usual box
+constexpr float ITEM_INFO_W = 84.f, ITEM_INFO_WIDE = 112.f; // the wide one: a letter's, its picture's column narrower
+constexpr float ITEM_INFO_TALL = 46.f; // a usual box taller than this takes the wide one
 constexpr float ITEM_INFO_ASPECT = 2.4f; // at most this wide for its height
-constexpr float ITEM_INFO_LINE = 4.2f; // a line of the body font (the small one's: INFO_LINE)
-constexpr float ITEM_INFO_GAP = 1.6f; // above a paragraph
+// The box's own fonts (their sizes), smaller than the screens' body and small text, and their lines' heights: the name,
+// the type and the numbers, the texts.
+constexpr float ITEM_INFO_NAME_FONT = 4.f, ITEM_INFO_LINE_FONT = 2.8f, ITEM_INFO_TEXT_FONT = 2.4f;
+constexpr float ITEM_INFO_NAME = 5.f, ITEM_INFO_LINE = 3.2f, ITEM_INFO_TEXT = 2.6f;
+constexpr float ITEM_INFO_GAP = 0.9f; // above a paragraph
 constexpr float ITEM_INFO_CELL = 6.2f; // a picture's grid cell: as large as in the character's grid
 struct ItemInfoLayout {
 	Rect page, field; // the panel, the field in its frame

@@ -9,6 +9,7 @@
 // ui parts (ui_draw.h).
 
 #include "item_icons.h"
+#include "item_info_view.h"
 #include "../render/font.h"
 #include "../render/textures.h"
 #include "../rules/character_screen.h"
@@ -40,6 +41,7 @@ class CharacterView {
   private:
 	Font title_, heading_, body_, small_;
 	int fontGeneration_ = -1;
+	ItemInfoFonts infoFonts_;
 	ItemIcons icons_; // the item pictures
 	// The doll's room, and the figure and fist of each portrait, loaded at their first use.
 	Texture room_;

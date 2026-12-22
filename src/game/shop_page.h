@@ -7,6 +7,7 @@
 // building's screen (link_screens.h) owns it and passes the deal and the look on.
 
 #include "item_icons.h"
+#include "item_info_view.h"
 #include "../core/dialog_layout.h"
 #include "../render/font.h"
 #include "../rules/character.h"
@@ -68,6 +69,7 @@ class ShopPage {
 	std::vector<Page> tiles_; // before Back
 	ItemPictures cells_{MEDIA_DIR}; // the items' cells
 	ItemIcons icons_;
+	ItemInfoFonts infoFonts_;
 
 	[[nodiscard]] ui::FieldGrid grid(const ui::TalkLayout& l) const;
 	[[nodiscard]] std::vector<Ware> wares(const ShopDeal& deal);

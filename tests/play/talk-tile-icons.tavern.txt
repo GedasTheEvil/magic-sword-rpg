@@ -1,7 +1,0 @@
-# Plan talk-tile-icons: at the tavern's door. F: Eitvilas teaches cartography, Rimgailė sells food. Rūta (2) knows
-# cartography; the gold pays one lesson, then no meal.
-map pagirys
-at 242.96 263.49
-face 325
-gold 505
-award 2 cartography

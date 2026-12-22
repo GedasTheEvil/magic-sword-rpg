@@ -719,7 +719,7 @@ void Exploration::mouse(const SDL_Event& event) {
 		clickView(static_cast<float>(ww) / 2.f, static_cast<float>(wh) / 2.f);
 	} else if (!g.cam.freeLook && down && right)
 		rightClick(event);
-	else if (!g.cam.freeLook && up && right) {
+	else if (up && right) { // in free look too: a screen opened from it leaves the release to this (item-info-box)
 		ui::releaseInfo();
 		infoMonster_ = infoWalker_ = -1;
 		look_.clear();

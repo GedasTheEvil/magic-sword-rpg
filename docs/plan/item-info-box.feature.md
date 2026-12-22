@@ -61,7 +61,8 @@ What the references show:
   item or chests yet); both draw `drawItemInfo` (`src/game/item_info_view.*`).
 * The layout lies in `src/core/dialog_layout.h` (`ui::itemInfoLayout`), beside the monster info box's, not in
   `ui_layout.h`.
-* Two widths: 116, and 156 for a text too long for it (the duke's letter), its lines then set closer to fit above the bar.
+* Two widths: 84, and 112 for a text that makes the box tall (the duke's letter), with a narrower picture column. The
+  box has its own fonts, smaller than the screens' (`ItemInfoFonts`; play-test round 1).
 * On a field in a panel (ui.md: text never straight on a panel); the gold is the skin palette's `title`, darker on
   birch's linen. The name is upright: the game has no italic font.
 * An unidentified item: `Value: ?` (its value stays hidden) and no description, both would tell what it is.
@@ -79,3 +80,15 @@ What the references show:
 * The cloak: folded in the grid, whole in its box. The duke's letter: its whole text in a wider box.
 * The prayer book: he cannot read it, the box says why. Eglė (4): the right-click identifies her ring, its box says
   "Special: Might +3".
+
+## Play-test feedback
+
+### Round 1 (2026-12-22)
+
+- [x] the font is too big, the letter's box takes the whole inventory screen, use a smaller font
+- [x] show the box only while the right button is held, never on hover (inconvenient)
+
+Fixed 2026-12-22. The first: own fonts, the box about half its old area, the letter's about 57% of the screen above the
+bar (it was nearly all of it). The second was a bug: in free look the right button's release was dropped, so after one
+right-click on the character's screen opened from free look the box stayed on for whatever was hovered
+(`Exploration::mouse`; scenario `item-info-box-free-look`).

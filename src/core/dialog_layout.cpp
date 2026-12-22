@@ -289,15 +289,17 @@ MonsterInfoLayout monsterInfoLayout(int numbers, int resistances) {
 }
 
 namespace {
-constexpr float ITEM_FRAME = 1.8f, ITEM_PAD = 2.f,
-				ITEM_COLUMN = 32.f; // the frame, a field's edge, the picture's column
+constexpr float ITEM_FRAME = 1.8f, ITEM_PAD = 2.f; // the frame, a field's edge
+// The picture's column: the wide box's is a letter's or a book's, a cell or two.
+float itemColumn(float width) { return width > ITEM_INFO_W ? 12.f : 22.f; }
 } // namespace
 
-float itemInfoTextW(float width) { return width - 2 * ITEM_FRAME - ITEM_COLUMN - 2 * ITEM_PAD; }
+float itemInfoTextW(float width) { return width - 2 * ITEM_FRAME - itemColumn(width) - 2 * ITEM_PAD; }
 
 ItemInfoLayout itemInfoLayout(float width, float textH, float signsH, int cellsW, int cellsH) {
-	constexpr float VALUE_GAP = 2.6f, MARGIN_Y = 1.f; // above the value; the box to the screen's edges
-	const float wanted = 2 * (ITEM_FRAME + ITEM_PAD) + TITLE_H + signsH + textH + VALUE_GAP + ITEM_INFO_LINE;
+	constexpr float VALUE_GAP = 2.f, MARGIN_Y = 1.f; // above the value; the box to the screen's edges
+	const float column = itemColumn(width);
+	const float wanted = 2 * (ITEM_FRAME + ITEM_PAD) + ITEM_INFO_NAME + signsH + textH + VALUE_GAP + ITEM_INFO_LINE;
 	const float most = CANVAS_H - SCREEN_BOTTOM - 2 * MARGIN_Y;
 	const float h = std::min(std::max(wanted, ITEM_INFO_W / ITEM_INFO_ASPECT), most);
 	ItemInfoLayout l;
@@ -306,10 +308,10 @@ ItemInfoLayout itemInfoLayout(float width, float textH, float signsH, int cellsW
 	l.field = l.page.inset(ITEM_FRAME);
 	const Rect& f = l.field;
 	const float cw = static_cast<float>(cellsW), ch = static_cast<float>(cellsH);
-	const float cell = std::min({ITEM_INFO_CELL, (ITEM_COLUMN - ITEM_PAD) / cw, (f.h - 2 * ITEM_PAD) / ch});
-	l.picture = {f.x + ITEM_PAD / 2 + (ITEM_COLUMN - cw * cell) / 2, f.cy() - ch * cell / 2, cw * cell, ch * cell};
-	const float x = f.x + ITEM_PAD + ITEM_COLUMN, w = itemInfoTextW(width);
-	l.title = {x, f.y + f.h - ITEM_PAD - TITLE_H, w, TITLE_H};
+	const float cell = std::min({ITEM_INFO_CELL, (column - ITEM_PAD) / cw, (f.h - 2 * ITEM_PAD) / ch});
+	l.picture = {f.x + ITEM_PAD / 2 + (column - cw * cell) / 2, f.cy() - ch * cell / 2, cw * cell, ch * cell};
+	const float x = f.x + ITEM_PAD + column, w = itemInfoTextW(width);
+	l.title = {x, f.y + f.h - ITEM_PAD - ITEM_INFO_NAME, w, ITEM_INFO_NAME};
 	l.signs = {x, l.title.y - signsH, w, signsH};
 	l.value = {x, f.y + ITEM_PAD, w, ITEM_INFO_LINE};
 	const float textMost = l.signs.y - l.value.y - l.value.h - (l.fits ? VALUE_GAP : ITEM_INFO_GAP);

@@ -563,7 +563,7 @@ screen (plan [portrait-sex-name](plan/solved/portrait-sex-name.bug.md)), rendere
 2026-12-12: `tools/portraits.py`, a brushed finish). Faces by people (the user, 2026-12-17): Baltic, Slavic and Germanic faces, a homeland's first on the creation screen, Baltic the default party's and the villagers'; the 8 faces of today stay for variety, not the default (plans [baltic-faces](plan/solved/baltic-faces.feature.md), [slavic-faces](plan/solved/slavic-faces.feature.md), [germanic-faces](plan/solved/germanic-faces.feature.md)). Each has 7
 expressions: neutral, hurt, afraid, sick, unconscious, dead, stoned; the face is the worst condition's (weak, poisoned,
 diseased sick; afraid, insane, paralysed afraid; cursed neutral), and the hurt face for 0.7 s after any loss of
-health while the character is awake. The portraits live (plan [living-portraits](plan/living-portraits.feature.md); the
+health while the character is awake. The portraits live (plan [living-portraits](plan/solved/living-portraits.feature.md); the
 user, 2026-12-21): a neutral face on the party bar blinks every 2 to 6 s (at times twice), and every 8 to 25 s does something else: mostly
 a glance (the whole head turns left, right, up, down or up aside for about a second), rarely a head roll or a yawn
 (more yawns from 22:00 to 5:00). Each member has its own random times. They live on in turn mode and behind a screen, while
@@ -920,7 +920,7 @@ they are. The tiles fit (plan talk-tiles-fit): four slots to a row, a title too 
 row when its row has one left); at most two rows. When a person has more, they go on pages: Leave stays in the last
 slot, "More (1/2)" before it turns the page (the last back to the first), the mouse wheel over the tiles too. The page
 stays while its tiles are taken; another person or a new talk starts at the first. The walker's talk box the same.
-Icons (the user, 2026-12-20; plan [talk-tile-icons](plan/talk-tile-icons.feature.md)): a quest's tile has a
+Icons (the user, 2026-12-20; plan [talk-tile-icons](plan/solved/talk-tile-icons.feature.md)): a quest's tile has a
 sealed scroll, the same at every step, done too; a tile that takes gold on the click (Learn, Join, Train, Buy food) a
 gold coin and its price ("Learn Cartography for 500"). A paid tile follows the selected character and can be clicked
 only when it can be paid now; else it is greyed and does nothing: short of gold alone, the coin stays and the price is

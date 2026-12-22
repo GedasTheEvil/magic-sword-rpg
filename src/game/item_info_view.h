@@ -11,15 +11,18 @@
 #include "../rules/character_screen.h"
 #include "../world/tables.h"
 
+// The box's own fonts, smaller than the screens' (plan item-info-box); drawItemInfo loads them at the first box, and
+// again once the UI font changed.
 struct ItemInfoFonts {
-	Font* heading = nullptr; // the name
-	Font* body = nullptr; // the type, the numbers, the value
-	Font* small = nullptr; // the texts
+	Font name;
+	Font line; // the type, the numbers, the value
+	Font text; // the hints, the description, what is read
+	int generation = -1; // ui::bodyFontGeneration() of the last load
 };
 
 // Over everything on the 160 x 100 canvas, between shapes; nothing while the right button is not held for info.
 void drawItemInfo(
-	const ItemInfoFonts& fonts,
+	ItemInfoFonts& fonts,
 	ItemIcons& icons,
 	ItemPictures& pictures,
 	const Tables& tables,

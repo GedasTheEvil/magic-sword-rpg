@@ -82,6 +82,7 @@ enum class Field : std::uint8_t {
 	Selected,
 	Character,
 	Spellbook,
+	Info,
 	Screen,
 	Map,
 	Hp,

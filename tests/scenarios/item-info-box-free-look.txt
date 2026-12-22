@@ -1,0 +1,20 @@
+# Plan item-info-box, play-test round 1: the character's screen opened from free look: the box goes with the right
+# button's release, then hovering another item shows nothing.
+map test-region
+at 99 240
+character 1
+wait 2
+key escape
+wait 2
+key tab
+wait 2
+key i
+wait 5
+press 10.2 8.4 right
+wait 2
+expect info == 1
+shot held
+release right
+wait 2
+expect info == 0
+shot released
