@@ -135,7 +135,7 @@ with his letters, some with a gift fetched first, to three lords who are his pee
 Order's commander and a Slavic prince. A party of mixed homelands speaking the Olden tongue is no side's man: the
 right messenger. The lords speak only their own tongue, so the party needs it, or learns it (plan languages). Their
 places and people (the user, 2026-12-19): the pagan hill-fort town Medvėgalis west of Kernavė, chief Skirmantas (plan
-[pagan-town](plan/pagan-town.feature.draft.opus.md)); the Order town Ritterburg north, commander Konrad von Wolfsee
+[pagan-town](plan/pagan-town.feature.md)); the Order town Ritterburg north, commander Konrad von Wolfsee
 (plan [order-town](plan/order-town.feature.draft.opus.md)); the Slavic town Belozersk east, prince Mstislav (plan
 [slavic-town](plan/slavic-town.feature.draft.opus.md)). The gifts: the chief asks a favour first (fire from
 Laumkiemis' oak altar), the commander gets amber, the prince a falcon or a sable fur. The reward's land: Vilkakalnis.

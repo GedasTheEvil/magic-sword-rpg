@@ -1,0 +1,12 @@
+# pagan-town: Medvėgalis' green with its sweep well under the fort, then the village east of it with the tavern.
+map medvegalis
+at 326 314
+face 50
+look 10
+time 10:00
+wait 3
+shot green
+turn right 130
+look 0
+wait 2
+shot tavern

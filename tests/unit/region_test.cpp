@@ -284,6 +284,36 @@ TEST_CASE("Pagirys and Kernavė join on the river road, two days apart (plan ker
 	CHECK(arrivalIn(*pagirys, *south, error).has_value());
 }
 
+TEST_CASE("Medvėgalis lies seven days west of Kernavė, its fort high over the village (plan pagan-town)") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	const std::optional<Region> kernave = loadRegion(Paths::findDir(CONTENT_DIR "maps", "kernave"), *tables, errors);
+	const std::optional<Region> town = loadRegion(Paths::findDir(CONTENT_DIR "maps", "medvegalis"), *tables, errors);
+	CHECK(errors.empty());
+	REQUIRE(kernave.has_value());
+	REQUIRE(town.has_value());
+	CHECK(town->text.header.title.value == "Medvėgalis");
+	CHECK(town->text.header.faction.value == "baltic");
+	const std::optional<Trip> west = tripOver(*kernave, Side::West, 0.3f, 319.f, 90.f);
+	REQUIRE(west.has_value());
+	CHECK(west->map == "medvegalis");
+	CHECK(west->days == 7);
+	std::string error;
+	CHECK(arrivalIn(*town, *west, error).has_value());
+	CHECK(error.empty());
+	CHECK(kernave->surfaceAt(3.f, 319.f) == SurfaceKind::Road); // the road goes on
+	CHECK(town->surfaceAt(509.f, 319.f) == SurfaceKind::Road);
+	const std::optional<Trip> east = tripOver(*town, Side::East, 511.7f, 319.f, 270.f);
+	REQUIRE(east.has_value());
+	CHECK(east->map == "kernave");
+	CHECK(east->days == 7);
+	CHECK(arrivalIn(*kernave, *east, error).has_value());
+	// The fort's top, the bailey half-way up, the village at the foot.
+	CHECK(town->heightAt(182.f, 184.f) > town->heightAt(318.f, 306.f) + 45.f);
+	CHECK(town->heightAt(234.f, 238.f) > town->heightAt(318.f, 306.f) + 15.f);
+}
+
 TEST_CASE("the surface kinds of plan village-map: field, forest, moss by name, each with its own minimap tone") {
 	CHECK(surfaceKindNamed("field") == SurfaceKind::Field);
 	CHECK(surfaceKindNamed("forest") == SurfaceKind::Forest);

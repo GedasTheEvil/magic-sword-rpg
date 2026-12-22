@@ -1,0 +1,27 @@
+# pagan-town: Kernavė's west road to its edge, the travel prompt to Medvėgalis (7 days), the arrival at its east edge
+# with the fort in sight, then back east to Kernavė.
+map kernave
+at 4 319
+face 90
+time 10:00
+wait 2
+hold W 1s
+wait 2
+expect screen == travel
+shot prompt
+key Space
+wait 30
+expect map == medvegalis
+expect day == 8
+expect x > 500
+shot arrival
+turn right 180
+hold W 1s
+wait 2
+expect screen == travel
+shot prompt-back
+key Space
+wait 30
+expect map == kernave
+expect day == 15
+expect x < 12

@@ -15,7 +15,9 @@
 # 152,210 r 14 +22 m; the duke's 218,222 r 22 +26 m (top 29.8 m) with its ramp, 6 m wide at 22 degrees, from
 # 232,236 down to 273,278; the east road's ford over the Juodupis (-0.35 m); surfaces again by height and slope, sand
 # only by the water, the forest north of the Šventupė, east of the Juodupis and in the south-west, the lanes, the
-# square (dirt, radius 15). The mill's rise: terrain.py raise 205 345 18 1.5, flatten 205 345 6.
+# square (dirt, radius 15). The mill's rise: terrain.py raise 205 345 18 1.5, flatten 205 345 6. The Šventupė's bed
+# raised to 0.75 m under the water within 6 m of the west edge, so that an arrival from Medvėgalis there can wade out
+# (plan pagan-town).
 region kernave
 title Kernavė
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)
@@ -43,6 +45,8 @@ start 296 370 yaw 0
 
 # The river road south to Pagirys (its `edge north kernave 2`).
 edge south pagirys 2
+# The west road to Medvėgalis (its `edge east kernave 7`; plan pagan-town).
+edge west medvegalis 7
 
 # ---- placed (plan kernave-city)
 # The palisade arc round the town's south half (radius 78 round the square), its gates on the west road, the river

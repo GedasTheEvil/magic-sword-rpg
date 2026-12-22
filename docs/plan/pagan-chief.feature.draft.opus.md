@@ -1,10 +1,10 @@
 # Medvėgalis' chief and sanctuary: Skirmantas, the krivis
 
-Status: draft 2026-12-20, size M, needs [pagan-town](pagan-town.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [pagan-town](pagan-town.feature.md) first.
 
 ## Idea
 
-Split from [pagan-town](pagan-town.feature.draft.opus.md) (2026-12-20): the chief who receives the duke's letter, and the sanctuary.
+Split from [pagan-town](pagan-town.feature.md) (2026-12-20): the chief who receives the duke's letter, and the sanctuary.
 
 ## Plan
 

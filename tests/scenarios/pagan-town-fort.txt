@@ -1,0 +1,14 @@
+# pagan-town: Medvėgalis' fort: the ledge road up under the wall from the bailey, then through the gate tower.
+map medvegalis
+at 143.5 204.3
+face 298
+time 10:00
+wait 3
+shot gate
+walk forward 9
+expect x > 151
+expect y > 61
+face 240
+look -10
+wait 2
+shot top

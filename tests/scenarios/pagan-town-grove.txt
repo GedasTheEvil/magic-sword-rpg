@@ -1,0 +1,7 @@
+# pagan-town: Medvėgalis' sacred grove: the eternal fire in its ring of standing stones under the old oaks.
+map medvegalis
+at 387 214
+face 340
+time 10:00
+wait 3
+shot grove

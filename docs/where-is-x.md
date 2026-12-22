@@ -94,6 +94,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Region decor by tool: a forest scatter by surface and area, a house set (farmstead) at a spot; marked blocks in region.map | `tools/map/decor.py`, `tools/map/sets/` |
 | First region Pagirys (village Laumkiemis, lake, river, fields, hill fort, grove, forest, bog; the game's default map) | `content/maps/regions/pagirys/`, `game/options.h` |
 | Second region Kernavė, the duke's city (the Šventupė, the hill forts and the duke's hill's ramp, the town's palisade and gates, the market square with the oak, the Baltic district's yards; north of Pagirys, 2 days) | `content/maps/regions/kernave/`, `tools/map/sets/baltic_yard*.tsv` |
+| Third region Medvėgalis, the pagan hill-fort town (the fort, its bailey and the way up, the village round its green, the sacred grove's eternal fire, the fields, the bog; west of Kernavė, 7 days) | `content/maps/regions/medvegalis/` |
 | A map's shown name: its `title` line, else its directory's name (travel prompt, loading screen, arrival message, map screen; `mapTitle`) | `world/links.*`, `game/exploration.cpp`, `game/map_view.cpp`, `game/world_scene.cpp`, `game/main.cpp` |
 | Bat cave (the first indoor map: its bats, the door at the outcrop in Pagirys; cave textures) | `content/maps/dungeons/bat-cave/`, `content/maps/regions/pagirys/region.map` (`door ... map bat-cave`), its plank door (plan cave-doors) `tools/blender/models/village.py` (`build_cave_door`, `build_cellar_door`), `tools/textures/surfaces.py` (`cave_*`) |
 | Test region | `content/maps/test/test-region/` |

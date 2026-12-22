@@ -1,0 +1,5 @@
+# Play-test of plan pagan-town: on Kernavė's west road, at its edge; walk west (W) to travel to Medvėgalis.
+map kernave
+at 14 319
+face 90
+time 09:00

@@ -1,0 +1,11 @@
+# pagan-town: Medvėgalis' bog south-west of the fort, then the fort's south flank with the ledge road from there.
+map medvegalis
+at 152 384
+face 110
+time 10:00
+wait 3
+shot bog
+turn right 100
+look 14
+wait 2
+shot fort
