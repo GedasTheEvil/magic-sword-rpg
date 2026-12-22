@@ -1,10 +1,10 @@
 # Medvėgalis' shops and villagers
 
-Status: draft 2026-12-20, size M, needs [pagan-town](pagan-town.feature.md) first.
+Status: draft 2026-12-20, size M, needs [pagan-town](solved/pagan-town.feature.md) first.
 
 ## Idea
 
-Split from [pagan-town](pagan-town.feature.md) (2026-12-20): the everyday trades, as in Laumkiemis (plan village-shops).
+Split from [pagan-town](solved/pagan-town.feature.md) (2026-12-20): the everyday trades, as in Laumkiemis (plan village-shops).
 
 ## Plan
 

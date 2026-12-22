@@ -352,3 +352,16 @@ Features:
 * `talk-tile-icons`: Talk tile icons: quest and coin, paid tiles with price and state
 * `ui-scale`: UI scale option: the party bar and the screens larger or smaller
 * `world-map`: World map beyond a single area
+
+## 0.47.0 (2026-12-22)
+
+Features:
+
+* `bog-dead`: The bog's dead: the first undead, in Raganu raistas
+* `pagan-town`: Medvėgalis, a pagan hill-fort town: the Baltic stop of the duke's errand
+* `peoples-houses`: Germanic and Slavic houses and a wooden church: models of the other peoples
+* `rank-trainers`: Rank trainers: expert, master and grandmaster taught for gold
+
+Bugs:
+
+* `q-skips-archers`: Q stops at a character without a bow, the next archer never shoots

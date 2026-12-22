@@ -1,8 +1,0 @@
-# Plan rank-trainers: at the Guild of Air's door in Laumkiemis, Audrius inside. Eglė (4) has Air magic at level 4.
-map pagirys
-at 217.2 239.9
-face 17.7
-time 11:00
-gold 1200
-award 4 guild_air
-skill 4 air normal 4

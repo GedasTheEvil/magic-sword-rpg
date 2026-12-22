@@ -1,10 +1,10 @@
 # Germanic and Slavic houses and a wooden church: models of the other peoples
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs nothing first.
 
 ## Idea
 
-Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). Villages build as their people do
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). Villages build as their people do
 (design.md Buildings of the peoples): so far every model is Baltic. Kernavė's Germanic and Slavic districts need
 their peoples' houses, and plans order-town and slavic-town reuse them. The post mill exists (`windmill_post`).
 

@@ -1,4 +1,4 @@
-# A small bog pool with the drowned dead in it (plan bog-dead): light to draw, for tests/scenarios/bog-dead.txt.
+# A small bog pool with the drowned dead in it (plan bog-dead): light to draw, for tests/scenarios/solved/bog-dead.txt.
 region bog-pool
 title Bog pool
 heights heights.png scale 0.01 base -20

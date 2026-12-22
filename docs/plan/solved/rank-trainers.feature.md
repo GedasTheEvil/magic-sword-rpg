@@ -1,13 +1,13 @@
 # Rank trainers: expert, master and grandmaster taught for gold
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs nothing first.
 
 ## Idea
 
 Found 2026-12-20: `canRaiseRank` exists but no one in the game teaches a rank; a skill's rank changes only by the
-debug gift. The rule is decided ([design.md](../design.md#party), Skills; `skill_ranks.tsv`): a town's trainer
+debug gift. The rule is decided ([design.md](../../design.md#party), Skills; `skill_ranks.tsv`): a town's trainer
 teaches the next rank for gold once the skill's level reaches the rank's (expert 4, master 7, grandmaster 10), up to
-the class's maximum; masters of the magic schools by the path (plan [path-choice](path-choice.feature.draft.opus.md)).
+the class's maximum; masters of the magic schools by the path (plan [path-choice](../path-choice.feature.draft.opus.md)).
 
 ## Plan
 

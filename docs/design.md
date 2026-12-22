@@ -255,7 +255,7 @@ in the grid, never worn: the player puts them on (the user 2026-12-16). Nothing 
 **Skills: a level and a rank**, MM's way. Skill points from character levels raise a skill's level; a trainer in a
 town teaches the next rank (normal, expert, master, grandmaster) for gold once the level is high enough. Each class
 has a maximum rank per skill (none: cannot learn it). Laumkiemis has three expert teachers: fire, air and alchemy
-(the user, 2026-12-20; plan [rank-trainers](plan/rank-trainers.feature.md)): Ugnė, Audrius and Žieda; the
+(the user, 2026-12-20; plan [rank-trainers](plan/solved/rank-trainers.feature.md)): Ugnė, Audrius and Žieda; the
 rest are in the towns. A trainer's talk file has `trains SKILL RANK` lines, a tile each for the selected character:
 "Expert Fire magic for 500". The price is the rank's (`skill_ranks.tsv`: expert 500, master 2000, grandmaster 5000),
 fixed: no Merchant haggle, no tongue, no reputation makes it cheaper or dearer (the user, 2026-12-22); a guild teaches its members alone. A refused tile says why: the class's maximum, the skill
@@ -392,7 +392,7 @@ from its `speed`. A spell is an action with its own recovery ([Magic](#magic)).
 
 **Attacking:** Q attacks the closest monster in view; a click on a monster attacks that one (not an animal: [Animals](#monsters); in free look the one under
 the crosshair). The selected character acts if it is ready and can make the blow, else the next one after it in party
-order (wrapping round) that is ready and can (plan [q-skips-archers](plan/q-skips-archers.bug.md)); a click
+order (wrapping round) that is ready and can (plan [q-skips-archers](plan/solved/q-skips-archers.bug.md)); a click
 on a portrait picks who acts next. In reach it melees; out of reach it shoots with its ranged slot (a visible missile
 that can miss, about 30 m, no ammo, MM's); one without a ranged weapon is passed over and spends nothing. Nobody ready
 can: nothing is spent, and the message line says the selected (else the first ready) one cannot reach it. Z casts the selected (or next ready) character's quick spell ([Magic](#magic)).
@@ -912,7 +912,7 @@ party and the birds take wing, then land where they lost it, on open ground. Lik
 killed: a little experience, no gold, no reaction of the villagers yet (plan reputation). Dogs neither bark nor follow;
 no animal sounds yet.
 
-**The bog's dead** (plan [bog-dead](plan/bog-dead.feature.md), 2026-12-22; the numbers and looks the agent's, open to
+**The bog's dead** (plan [bog-dead](plan/solved/bog-dead.feature.md), 2026-12-22; the numbers and looks the agent's, open to
 change): the first undead, a family of three in Raganų raistas (models `bog_dead.py`): the drowned man (rust-red hair,
 rags, a rope round his neck), the bog walker (big, overgrown with moss and roots), the bog ghost (a pale woman in a
 torn shift, see-through, over the water). `undead` (Turn Undead), poison and mind resisted 75, 90, 100 %, the ghost half

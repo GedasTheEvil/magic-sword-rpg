@@ -1,10 +1,10 @@
 # The bog cave: the dead's lair under Raganu raistas, the Fighter's proof of bravery
 
-Status: draft 2026-12-20, size M, needs [bog-dead](bog-dead.feature.md) first.
+Status: draft 2026-12-20, size M, needs [bog-dead](solved/bog-dead.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-20: the bog's dead (plan [bog-dead](bog-dead.feature.md)) are plain monsters in Raganų
+The user, 2026-12-20: the bog's dead (plan [bog-dead](solved/bog-dead.feature.md)) are plain monsters in Raganų
 raistas, and the bog hides a cave: clearing it is the Fighter's promotion quest, "Proof of bravery" (plan
 [promotion-quests](promotion-quests.feature.draft.opus.md)).
 

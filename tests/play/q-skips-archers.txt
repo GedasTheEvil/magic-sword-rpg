@@ -1,8 +1,0 @@
-# Play-test start (plan q-skips-archers): bows in Darius's and Eglė's hands, no monster near; a house's wall ahead.
-map pagirys
-at 273 121
-face 0
-skill 1 bow normal
-wear 1 bow
-skill 4 bow normal
-wear 4 bow

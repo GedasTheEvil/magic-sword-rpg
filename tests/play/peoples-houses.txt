@@ -1,7 +1,0 @@
-# Plan peoples-houses: south of the test region's street, facing the wooden church, the Germanic timber-framed house,
-# the Slavic izba and a Baltic log house side by side.
-map test-region
-at 371 265
-face 0
-look 6
-weather clear
