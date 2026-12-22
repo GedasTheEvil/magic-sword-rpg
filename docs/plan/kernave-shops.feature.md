@@ -24,7 +24,7 @@ district, as in Laumkiemis (plan village-shops), a town's worth.
   model in the place of yard_4's house. Two flower beds that stood in the new walls are gone.
 * Stock and teaching: [design.md](../design.md#trade). Meals 3 gold.
 * Townsfolk: Ramunė, the boatman Tauras and old Jūratė, three new walker models and six portraits.
-* Not here: beds (plan [tavern-bed](tavern-bed.feature.draft.opus.md)).
+* Not here: beds (plan [tavern-bed](tavern-bed.feature.md)).
 
 ## Play-test
 
