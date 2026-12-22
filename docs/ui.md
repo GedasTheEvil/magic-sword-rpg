@@ -76,7 +76,7 @@ layout and rules `src/rules/map_screen.h`, tests `tests/unit/map_screen_test.cpp
 screen's ground: the map's square left, painted parchment (the minimap's tones, `toneColour`, faded towards the
 parchment; unseen cells and no ground blank), the doors seen as dark diamonds, a region's exits seen named at their edge
 ("to ..."), the party's arrow (`drawPartyArrow`, the minimap's); right the map's name on a field label over the band,
-the World map tile and Close (red). The world map (plan [world-map](plan/world-map.feature.md), `worldMapLayout`): the
+the World map tile and Close (red). The world map (plan [world-map](plan/solved/world-map.feature.md), `worldMapLayout`): the
 picture `media/textures/ui/world_map.png` (2016 x 1008, 2:1) whole above the party bar, right of it one red tile, Back
 (to the area's page) or Close (a party without a map reader, which M brings straight here); nothing on the picture is
 clickable. `python3 tools/textures/world_map.py` draws it anew: the script is its source, a place a row of `PLACES`; it

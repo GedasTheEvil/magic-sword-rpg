@@ -5,7 +5,7 @@ Status: draft 2026-12-22, size S, needs nothing first.
 ## Idea
 
 The user, 2026-12-22: the party cannot travel to its fort (Vilkakalnis) until the duke's quest is completed and the
-party is granted the land. Until then the travel is **not offered**. The [world map](world-map.feature.md)
+party is granted the land. Until then the travel is **not offered**. The [world map](solved/world-map.feature.md)
 does show the fort, whole: it was drawn before the fort was destroyed. The ruin is a surprise for the party that comes
 to claim its reward.
 

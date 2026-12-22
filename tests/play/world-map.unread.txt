@@ -1,3 +1,0 @@
-# Plan world-map: no one in the party reads maps: M opens the world map at once.
-map pagirys
-forget cartography

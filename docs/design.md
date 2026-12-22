@@ -314,7 +314,7 @@ Germanic; teaches Baltic and Germanic, and letters and Latin: plan letters-runes
 there, nothing forces it. Rune lore: Audrius, the wind reader of Laumkiemis's Guild of Air (a seer; guild or not). Letters gate books and spell books (sold only in Christian towns and in Kernavė, which serves both faiths: the user, 2026-12-20), rune lore the
 Baltic signs and rune stones (plan [letters-runes](plan/solved/letters-runes.feature.md)), cartography the map screen (M: the area the party is in, only what it has seen; plans
 [cartography](plan/solved/cartography.feature.md), [map-screen](plan/solved/map-screen.feature.md); without it M shows only the world map, the minimap and compass stay for
-everyone). The world map (the user, 2026-12-22; plan [world-map](plan/world-map.feature.md)): a fixed picture of the
+everyone). The world map (the user, 2026-12-22; plan [world-map](plan/solved/world-map.feature.md)): a fixed picture of the
 whole world in high abstraction, as the paper map in an old game's box: no clicks, travel, zoom or party mark, the same
 from the start for every party, no cartography needed; a "World map" tile on the map screen opens it. It names
 Pagirys with Laumkiemis, Kernavė, Medvėgalis, Ritterburg, Belozersk and Vilkakalnis (east of Pagirys) and the lands of

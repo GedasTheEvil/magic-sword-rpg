@@ -1,6 +1,6 @@
 # World map beyond a single area
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size L, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size L, needs nothing first.
 
 ## Idea
 
@@ -19,7 +19,7 @@ What the reference shows: land with an inked coast and shaded sea; small drawn h
 picture per notable place with its name; region names larger; a few vignettes (ships, creatures) in the empty parts; a
 compass rose; an ornamental border; a title cartouche.
 
-* The picture: our own world by [game-lore.md](../game-lore.md#the-world), in those parts: the sea and the Order's lands
+* The picture: our own world by [game-lore.md](../../game-lore.md#the-world), in those parts: the sea and the Order's lands
   west and south-west, the Order again in the north, the free Baltic lands in the middle, Slavic lands east and
   south-east. Places: the regions that exist (Pagirys with Laumkiemis, Kernavė) and those the drafts name (Medvėgalis,
   Ritterburg, Belozersk). Border and vignettes from our Baltic signs and creatures.
@@ -29,7 +29,7 @@ compass rose; an ornamental border; a title cartouche.
 * **Vilkakalnis** is on it (the user, 2026-12-22), a whole fort with its village, drawn and named like any other place:
   the map was made before the fort was destroyed. Nothing on the map, in its docs row or in the play-test text hints at
   the ruin in the game. The party cannot travel there until it is granted (plan
-  [travel-locks](travel-locks.feature.draft.opus.md)).
+  [travel-locks](../travel-locks.feature.draft.opus.md)).
 
 The coordinator's choices; the user agreed to the first four (2026-12-22):
 
@@ -40,7 +40,7 @@ The coordinator's choices; the user agreed to the first four (2026-12-22):
 * Vilkakalnis lies east of Pagirys (not yet confirmed by the user): that edge is free, and the raiders come from the
   south and the east.
 
-Not used: the first try at plan [cartography](solved/cartography.feature.md) (visited regions placed by their edges).
+Not used: the first try at plan [cartography](cartography.feature.md) (visited regions placed by their edges).
 
 * Unit tests: M with and without a map reader, tile and Escape. Shots at 1280 x 720 and 1920 x 1080.
 * Docs: design.md (the world map), glossary, where-is-x, ui.md.
