@@ -170,6 +170,9 @@ std::string castRefusal(const Character& c, const SpellRow& spell, CastCheck che
 		return std::format("{} has too little mana for {} ({} of {})", c.name, spell.name, c.mana, spell.mana);
 	case CastCheck::Recovering:
 		return std::format("{} is not ready yet", c.name);
+	case CastCheck::CannotRead:
+	case CastCheck::NoScroll:
+		break; // scrollRefusal's (scrolls.h)
 	}
 	return {};
 }
@@ -205,8 +208,14 @@ double lengthMinutes(const SpellRow& spell, SkillLevel known) {
 	return l.set ? static_cast<double>(l.minutes + l.perLevel * known.level) : 0.0;
 }
 
-float spellRecovery(const Tables& tables, const PartyTables& partyTables, const Character& c, const SpellRow& spell) {
-	const float base = spell.recovery[rankIndex(schoolSkill(c, spell.school).rank)];
+float spellRecovery(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const Character& c,
+	const SpellRow& spell,
+	Rank rank
+) {
+	const float base = spell.recovery[rankIndex(rank)];
 	const int speed = attributeBonus(partyTables, currentAttribute(tables, c, Attribute::Speed));
 	return base * std::max(CombatTuning::MIN_RECOVERY, 1.f - CombatTuning::SPEED_POINT * static_cast<float>(speed));
 }
@@ -321,10 +330,11 @@ PartyCast castOnParty(
 	int target,
 	const SpellRow& spell,
 	double now,
-	Rng& rng
+	Rng& rng,
+	std::optional<SkillLevel> skill
 ) {
 	const Character& c = party.members[static_cast<size_t>(caster)];
-	const SkillLevel known = schoolSkill(c, spell.school);
+	const SkillLevel known = skill.value_or(schoolSkill(c, spell.school));
 	std::vector<int> whom = reached(spell, known.rank, target);
 	std::string on = wholeParty(spell, known.rank) ? "the party"
 					 : whom.empty()				   ? "no one"

@@ -122,7 +122,7 @@ void checkShops(
 				e.add(s.line, "stock: no item '" + id + "' in items/");
 			else if (item->value < 1)
 				e.add(s.line, "stock: '" + id + "' has no value: no price");
-			else if (const SpellRow* spell = tables.spell(item->teaches);
+			else if (const SpellRow* spell = tables.spell(item->casts.empty() ? item->teaches : item->casts);
 					 !s.guild.empty() && spell != nullptr && spell->rank > s.rank)
 				e.add(s.line, "stock: '" + id + "' is above the guild's rank");
 		if (const AwardRow* a = partyTables.award(s.guild);

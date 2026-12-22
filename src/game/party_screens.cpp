@@ -11,9 +11,11 @@ CharacterScreen::CharacterScreen(
 	const PartyTables& partyTables,
 	GameState& game,
 	const ActionSounds& sounds,
-	std::function<void(int)> select
+	std::function<void(int)> select,
+	std::function<void(int, const ItemRow&)> read
 )
-	: tables_(tables), partyTables_(partyTables), game_(game), sounds_(sounds), select_(std::move(select)) {}
+	: tables_(tables), partyTables_(partyTables), game_(game), sounds_(sounds), select_(std::move(select)),
+	  read_(std::move(read)) {}
 
 void CharacterScreen::close() {
 	if (held_)
@@ -119,6 +121,11 @@ void CharacterScreen::leftUp(const SDL_Event& event, const ScreenContext& c, con
 		ui::message(dropped.text);
 	sounds_.play(dropped.event);
 	held_.reset();
+	if (dropped.scroll != nullptr) { // plan spell-scrolls: cast, or aimed, in the view
+		const int reader = member_;
+		close();
+		read_(reader, *dropped.scroll);
+	}
 }
 
 void CharacterScreen::draw(const ScreenContext& c) {

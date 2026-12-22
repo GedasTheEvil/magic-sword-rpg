@@ -115,8 +115,8 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 	if (held != nullptr && frame.pointer && d.contains(frame.x, frame.y)) {
 		const int target = dollPositionFor(tables, c, *held);
 		const EquipCheck check = target >= 0 ? canEquip(tables, c, *held, target) : EquipCheck::NotWorn;
-		const bool fits = held->kind == ItemKind::Potion || !held->teaches.empty() || check == EquipCheck::Ok ||
-						  check == EquipCheck::SlotTaken;
+		const bool fits = held->kind == ItemKind::Potion || !held->teaches.empty() || !held->casts.empty() ||
+						  check == EquipCheck::Ok || check == EquipCheck::SlotTaken;
 		ui::strokeRect(d, fits ? ui::HEALTH_FULL : ui::ORNAMENT_RED, 1.f, 2.5f);
 	} else
 		ui::strokeRect(d, ui::WOOD, 1.f, 1.5f);

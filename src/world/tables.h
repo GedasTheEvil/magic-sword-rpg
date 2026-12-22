@@ -203,11 +203,23 @@ struct TextureRow {
 
 constexpr int MAX_TREASURE_LEVEL = 6; // MM's treasure levels: the range an enchantment rolls at
 
-enum class ItemKind : std::uint8_t { Melee, Ranged, Armour, Jewellery, Reagent, Potion, Quest, Book, Misc, Rune };
-constexpr int ITEM_KINDS = 10;
+enum class ItemKind : std::uint8_t {
+	Melee,
+	Ranged,
+	Armour,
+	Jewellery,
+	Reagent,
+	Potion,
+	Quest,
+	Book,
+	Misc,
+	Rune,
+	Scroll
+};
+constexpr int ITEM_KINDS = 11;
 // The files in content/tables/items/, by ItemKind.
 constexpr std::array<const char*, ITEM_KINDS> ITEM_KIND_FILES =
-	{"melee", "ranged", "armour", "jewellery", "reagents", "potions", "quest", "books", "misc", "runes"};
+	{"melee", "ranged", "armour", "jewellery", "reagents", "potions", "quest", "books", "misc", "runes", "scrolls"};
 
 // What a readable item is written in (plan letters-runes, game-lore.md Tongues and letters): none (anyone reads it),
 // letters (the reader needs the letters knowledge and the item's tongue) or rune signs (rune lore). A rune stone is
@@ -356,7 +368,11 @@ struct ItemRow {
 	int armour = 0; // the armour value, armour
 	std::string text; // books and quest items: the text id (letters, notes, books), read by a right-click
 	std::string teaches; // books and rune stones: the spell (spells.tsv) it teaches (plan magic-normal-spells)
-	// Books and rune stones (plan letters-runes): its script, a letters item's tongue (a knowledge row: latin,
+	// Scrolls and rune sticks (plan spell-scrolls): the spell (spells.tsv) it casts once, and the skill it casts it at.
+	std::string casts;
+	int castLevel = 0;
+	Rank castRank = Rank::Normal;
+	// Books, rune stones and scrolls (plan letters-runes): its script, a letters item's tongue (a knowledge row: latin,
 	// germanic) and a runes item's line of signs.
 	Script script = Script::None;
 	std::string tongue;

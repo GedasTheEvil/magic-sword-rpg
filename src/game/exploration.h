@@ -134,7 +134,10 @@ class Exploration {
 	// Magic (plan magic-normal-spells): a spell picked in the spellbook is cast at once (party, none), or aimed: at a
 	// monster (a click on one, Q the closest) or at a portrait (a click, 1 to 4); Escape drops the aim.
 	void pickSpell(const SpellRow& spell);
-	bool castSpell(int member, const SpellRow& spell, int monster, int character);
+	void readScroll(int member, const ItemRow& scroll); // plan spell-scrolls: cast or aimed as a picked spell
+	// Cast at once, or aimed where the spell at `rank` needs a target.
+	void startSpell(int member, const SpellRow& spell, Rank rank, const ItemRow* scroll);
+	bool castSpell(int member, const SpellRow& spell, int monster, int character, const ItemRow* scroll = nullptr);
 	void quickSpell(); // Z: the next ready one's quick spell, as Q attacks
 	void aimAt(int monster, int character); // the aimed spell cast
 	// A key's action (plan exploration-split: the table in key_actions.h); actMore: the rest of them.
@@ -177,6 +180,7 @@ class Exploration {
 	struct Aim {
 		const SpellRow* spell = nullptr;
 		int caster = -1;
+		const ItemRow* scroll = nullptr; // cast from it (plan spell-scrolls)
 	};
 	std::optional<Aim> aim_;
 	SpellbookScreen spellbook_;

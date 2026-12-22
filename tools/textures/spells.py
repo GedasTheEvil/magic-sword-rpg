@@ -12,7 +12,9 @@ the spellbook's parchment page and the inventory pictures of the items that teac
     media/textures/inventory/<picture>.png  128 x 128 RGBA (2 x 2 grid cells, the user): the picture of the books.tsv and runes.tsv
                                             rows that teach a spell: one per school and rank (book_fire_normal,
                                             rune_fire_normal; design.md Magic), a book in the school's colour, a
-                                            grey stone with the school's sign cut in; the rank's marks on it
+                                            grey stone with the school's sign cut in; the rank's marks on it;
+                                            scrolls.tsv's (plan spell-scrolls), one per school and look: a scroll
+                                            128 x 64 (2 x 1 cells), a rune stick 64 x 128 (1 x 2)
 
 Reads content/tables/spells.tsv and the item tables. Once written the PNGs are the source: repaint them by hand and
 the game shows them without a rebuild; run this again only to start one over (it overwrites what it writes).
@@ -388,6 +390,47 @@ def rune(school, rank):
     return pic
 
 
+def scroll(school):
+    """128 x 64 (2 x 1 cells): a rolled parchment tied with a ribbon in the school's colour, its sign on a seal."""
+    pic = Image.new("RGBA", (128 * SS, 64 * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pic)
+    fill, rim = SCHOOLS[school]
+    page, shade, edge = (226, 208, 166), (190, 166, 118), (96, 72, 40)
+    d.rounded_rectangle([10 * SS, 15 * SS, 118 * SS, 49 * SS], radius=6 * SS, fill=page, outline=edge, width=SS)
+    for k in range(10):  # the roll's round: darker to the bottom
+        t = k / 9
+        y = (37 + k) * SS
+        d.rectangle([12 * SS, y, 116 * SS, y + SS], fill=tuple(int(a + (b - a) * t) for a, b in zip(page, shade)))
+    d.line([(14 * SS, 24 * SS), (114 * SS, 22 * SS)], fill=shade, width=SS)  # the loose edge
+    for x in (13, 115):  # the rolled ends
+        d.ellipse([(x - 6) * SS, 14 * SS, (x + 6) * SS, 50 * SS], fill=shade, outline=edge, width=SS)
+        d.ellipse([(x - 3) * SS, 23 * SS, (x + 3) * SS, 41 * SS], fill=page, outline=edge, width=SS)
+    d.rectangle([58 * SS, 14 * SS, 70 * SS, 50 * SS], fill=fill, outline=rim, width=SS)  # the ribbon
+    d.ellipse([46 * SS, 14 * SS, 82 * SS, 50 * SS], fill=rim)  # the seal
+    d.ellipse([48 * SS, 16 * SS, 80 * SS, 48 * SS], fill=fill)
+    school_sign(d, school, 53 * SS, 21 * SS, 22 * SS, WHITE, 3 * SS, rim)
+    return pic
+
+
+def rune_stick(school):
+    """64 x 128 (1 x 2 cells): a peeled branch, its bark left at the ends, notches and the school's sign cut in it."""
+    pic = Image.new("RGBA", (64 * SS, 128 * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(pic)
+    fill, rim = SCHOOLS[school]
+    wood, light, bark = (186, 148, 96), (212, 178, 126), (84, 60, 38)
+    d.rounded_rectangle([17 * SS, 5 * SS, 47 * SS, 123 * SS], radius=8 * SS, fill=bark)
+    d.rectangle([19 * SS, 18 * SS, 45 * SS, 110 * SS], fill=wood)
+    d.rectangle([22 * SS, 18 * SS, 29 * SS, 110 * SS], fill=light)
+    d.ellipse([20 * SS, 6 * SS, 44 * SS, 14 * SS], fill=light, outline=bark, width=SS)  # the cut end
+    for y in (25, 31, 97, 103):  # the notches
+        d.line([(20 * SS, y * SS), (44 * SS, (y + 3) * SS)], fill=bark, width=2 * SS)
+    school_sign(d, school, 19 * SS, 51 * SS, 26 * SS, rim, 5 * SS, wood)
+    school_sign(d, school, 20 * SS, 52 * SS, 24 * SS, fill, 3 * SS, wood)
+    for y0, y1 in ((38, 46), (82, 90)):  # a small rune above and below the sign
+        d.line([(26 * SS, y1 * SS), (32 * SS, y0 * SS), (38 * SS, y1 * SS)], fill=rim, width=2 * SS, joint="curve")
+    return pic
+
+
 def main(args):
     only = None
     if args[:1] == ["--only"]:
@@ -417,6 +460,16 @@ def main(args):
                     continue
                 done.add(picture)
                 finish(draw(spell["school"], spell.get("rank") or "normal"), media_paths.placed(os.path.join(ITEMS_OUT, picture + ".png")), ITEM_S)
+        for item in read_tsv(os.path.join(TABLES, "items", "scrolls.tsv")):
+            picture = item["picture"]
+            if picture in done or (wanted and item["id"] not in wanted):
+                continue
+            done.add(picture)
+            draw = rune_stick if picture.startswith("rune_stick_") else scroll
+            pic = draw(spells[item["spell"]]["school"])
+            path = media_paths.placed(os.path.join(ITEMS_OUT, picture + ".png"))
+            pic.resize((pic.width // SS, pic.height // SS), Image.LANCZOS).save(path)
+            print("wrote", os.path.relpath(path, ROOT))
 
 
 if __name__ == "__main__":

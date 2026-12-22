@@ -44,7 +44,15 @@ class Fight {
 	void strike(const FightParty& p, int i);
 	bool attack(const FightParty& p, int& selected, int target, int now);
 	bool shootFree(const FightParty& p, int selected, const ViewRay& ray, int now); // plan free-shot
-	bool cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now);
+	bool cast(
+		const FightParty& p,
+		int member,
+		const SpellRow& spell,
+		int monster,
+		int character,
+		int now,
+		const ItemRow* scroll = nullptr // plan spell-scrolls
+	);
 	void loot(const FightParty& p, int i);
 	void killNearest(const FightParty& p);
 

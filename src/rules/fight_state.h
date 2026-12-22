@@ -179,7 +179,17 @@ class FightState {
 	// (-1: the closest in view), a character spell on member `character` (unless it takes the whole party), the
 	// rest round the party. Refused (the message line says why): not known, cannot act, recovering, too little
 	// mana, no monster in view. A cast spends the mana and starts the recovery. True when it was cast.
-	bool cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now);
+	// From a `scroll` in the member's pack (plan spell-scrolls, scrolls.h): at its skill, by its rules of who can; the
+	// scroll is spent instead of the mana.
+	bool cast(
+		const FightParty& p,
+		int member,
+		const SpellRow& spell,
+		int monster,
+		int character,
+		int now,
+		const ItemRow* scroll = nullptr
+	);
 	// A missile into the air: the party's shots and spells; a monster's (monster-spells: none casts yet) lands on its
 	// target character through damageCharacter (damage.h).
 	void launch(const Missile& m) { missiles_.push_back(m); }

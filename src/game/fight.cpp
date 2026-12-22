@@ -142,8 +142,16 @@ bool Fight::shootFree(const FightParty& p, int selected, const ViewRay& ray, int
 	return shot;
 }
 
-bool Fight::cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now) {
-	const bool cast = state_.cast(p, member, spell, monster, character, now);
+bool Fight::cast(
+	const FightParty& p,
+	int member,
+	const SpellRow& spell,
+	int monster,
+	int character,
+	int now,
+	const ItemRow* scroll
+) {
+	const bool cast = state_.cast(p, member, spell, monster, character, now, scroll);
 	play();
 	return cast;
 }

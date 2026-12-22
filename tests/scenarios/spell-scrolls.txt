@@ -1,0 +1,41 @@
+# spell-scrolls: Darius, a Fighter without magic, drops a Fire Bolt scroll on his figure (he has no letters: refused,
+# kept), then the rune stick: the screen closes, the bolt is aimed; Escape keeps the stick; aimed again, Q burns the
+# closest rat and the stick is gone.
+map test-region
+at 150 262
+face 321
+give 1 rune_stick_fire_bolt
+give 1 scroll_fire_bolt
+wait 1
+key 1
+key I
+wait 2
+expect items 1 == 6
+shot grid
+press 38 11 right
+wait 2
+shot info
+release right
+drag 43.3 8 75 37
+wait 2
+expect items 1 == 6
+expect screen == character
+shot refused
+drag 38 11 75 37
+wait 2
+expect screen == game
+shot aim
+key Escape
+wait 1
+expect items 1 == 6
+key I
+wait 1
+drag 38 11 75 37
+wait 1
+key Q
+wait 8
+expect items 1 == 5
+expect mana 1 == 0
+shot bolt
+wait 2s
+shot burnt

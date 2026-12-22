@@ -136,6 +136,9 @@ std::string itemType(const ItemRow& row) {
 		case ItemKind::Rune:
 			type = "rune stone";
 			break;
+		case ItemKind::Scroll: // plan spell-scrolls
+			type = row.script == Script::Runes ? "rune stick" : "scroll";
+			break;
 		case ItemKind::Misc:
 			break;
 		}
@@ -165,6 +168,7 @@ std::string unknownName(const ItemRow& row) {
 	case ItemKind::Book:
 	case ItemKind::Misc:
 	case ItemKind::Rune:
+	case ItemKind::Scroll:
 		break;
 	}
 	return "Unknown " + type;

@@ -1,11 +1,11 @@
 # Magic shop: scrolls and rune sticks, rings, amulets, belts, boots, cloaks, some enchanted
 
-Status: draft 2026-12-21, size M, prio medium. Needs first: [spell-scrolls](spell-scrolls.feature.draft.opus.md).
+Status: draft 2026-12-21, size M, prio medium. Needs first: [spell-scrolls](spell-scrolls.feature.md).
 
 ## Idea
 
 The user, 2026-12-21: a magic shop sells one-time spells (scrolls, rune sticks: plan
-[spell-scrolls](spell-scrolls.feature.draft.opus.md), whose proving-ground towns already need one) and worn small
+[spell-scrolls](spell-scrolls.feature.md), whose proving-ground towns already need one) and worn small
 items: rings, belts, boots, cloaks; some enchanted (`enchantments.tsv`), some plain. Not the guild: the guild is its
 school's shop, members only, rune stones and books ([design.md](../design.md#party), Magic guilds); the magic shop
 is open to all and sells no spells to learn.

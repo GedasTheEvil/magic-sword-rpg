@@ -254,9 +254,12 @@ struct DropTarget {
 // it, or where it went to another character; empty for none. `pictures` gives the cells of the items a swap takes off;
 // `rng` rolls an explosion. Its event is what the game lets hear (plan action-sounds): Refused with every why, PutDown
 // also for a drop nowhere, None for an oiled weapon (no sound yet).
+// A scroll on the doll (plan spell-scrolls): its spell is to be cast by `shown` who can (canCastScroll): it goes back
+// where it was, `scroll` names its row and the game casts it (FightState::cast takes it).
 struct Dropped {
 	std::string text;
 	ActionEvent event;
+	const ItemRow* scroll = nullptr;
 };
 [[nodiscard]] Dropped drop(
 	const Tables& tables,

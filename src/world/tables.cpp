@@ -138,6 +138,8 @@ constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
 // One of text and teaches (plan magic-normal-spells); script, tongue, signs: plan letters-runes.
 constexpr TsvColumn BOOK[] = {{"text"}, {"teaches"}, {"script"}, {"tongue"}, {"signs"}};
 constexpr TsvColumn RUNE[] = {{"teaches", true}, {"signs"}}; // a rune stone (plan magic-normal-spells)
+// A scroll or a rune stick (plan spell-scrolls).
+constexpr TsvColumn SCROLL[] = {{"spell", true}, {"level"}, {"rank"}, {"script", true}, {"tongue"}, {"signs"}};
 constexpr TsvColumn POTION[] = {
 	{"effect"},
 	{"amount"},
@@ -177,6 +179,9 @@ std::vector<TsvColumn> itemColumns(ItemKind kind) {
 		break;
 	case ItemKind::Rune:
 		add(RUNE);
+		break;
+	case ItemKind::Scroll:
+		add(SCROLL);
 		break;
 	case ItemKind::Potion:
 		add(POTION);
@@ -640,8 +645,10 @@ std::vector<TextureRow> parseTextures(std::string_view text, MapErrors& errors) 
 
 namespace {
 
-// A book's or rune stone's script, tongue and signs (plan letters-runes): a rune stone is in runes; letters need a
-// tongue, runes their signs, and neither goes without its script.
+constexpr int DEFAULT_SCROLL_LEVEL = 5, MAX_SCROLL_LEVEL = 60; // plan spell-scrolls
+
+// A book's, scroll's or rune stone's script, tongue and signs (plan letters-runes): a rune stone is in runes; letters
+// need a tongue, runes their signs, and neither goes without its script.
 void readScript(TsvReader& r, ItemRow& item) {
 	const bool stone = item.kind == ItemKind::Rune;
 	item.script = stone ? Script::Runes : static_cast<Script>(r.choice("script", SCRIPT_NAMES, 0));
@@ -749,6 +756,14 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 			if (kind == ItemKind::Book && item.text.empty() && item.teaches.empty())
 				r.error("text", "a book needs a text or a spell it teaches");
 			readScript(r, item);
+		}
+		if (kind == ItemKind::Scroll) { // plan spell-scrolls
+			item.casts = r.id("spell");
+			item.castLevel = r.integer("level", 1, MAX_SCROLL_LEVEL, DEFAULT_SCROLL_LEVEL);
+			item.castRank = static_cast<Rank>(r.choice("rank", RANK_NAMES, 0));
+			readScript(r, item);
+			if (item.script == Script::None)
+				r.error("script", "a scroll is in letters or runes");
 		}
 		if (kind == ItemKind::Quest)
 			item.text = r.id("text");
@@ -953,6 +968,10 @@ void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors) {
 		}
 		if (!item.teaches.empty() && tables.spell(item.teaches) == nullptr) { // plan magic-normal-spells
 			errors.add(item.line, "teaches: '" + item.teaches + "' is not in spells.tsv");
+			continue;
+		}
+		if (!item.casts.empty() && tables.spell(item.casts) == nullptr) { // plan spell-scrolls
+			errors.add(item.line, "spell: '" + item.casts + "' is not in spells.tsv");
 			continue;
 		}
 		const auto unknown = std::ranges::find_if(item.signs, [&tables](const RuneMark& m) {

@@ -20,13 +20,14 @@
 class CharacterScreen : public Screen {
   public:
 	// `select` selects a member as the 1 to 4 keys do (the message line says why one cannot act); `sounds` (plan
-	// action-sounds) outlives it.
+	// action-sounds) outlives it; `read` casts a member's scroll (plan spell-scrolls), the screen closed.
 	CharacterScreen(
 		const Tables& tables,
 		const PartyTables& partyTables,
 		GameState& game,
 		const ActionSounds& sounds,
-		std::function<void(int)> select
+		std::function<void(int)> select,
+		std::function<void(int, const ItemRow&)> read
 	);
 
 	// Member `member`'s screen, on the page last shown.
@@ -61,6 +62,7 @@ class CharacterScreen : public Screen {
 	GameState& game_;
 	const ActionSounds& sounds_;
 	std::function<void(int)> select_;
+	std::function<void(int, const ItemRow&)> read_;
 	int member_ = -1;
 	std::optional<HeldItem> held_; // the item the pointer drags
 	CharacterPage page_ = CharacterPage::Inventory; // its page left of the doll (plan character-stats-page)

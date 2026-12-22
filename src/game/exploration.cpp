@@ -13,6 +13,7 @@
 #include "../rules/inventory.h"
 #include "../rules/knowledge.h"
 #include "../rules/magic.h"
+#include "../rules/scrolls.h"
 #include "../rules/monster_info.h"
 #include "../rules/portrait.h"
 #include "../rules/quests.h"
@@ -86,7 +87,14 @@ void StoreMap(GameState& game, const World& world) {
 
 Exploration::Exploration(const Parts& parts)
 	: p_(parts), actions_(parts.options.sound),
-	  character_(parts.tables, parts.partyTables, parts.game, actions_, [this](int wanted) { select(wanted); }),
+	  character_(
+		  parts.tables,
+		  parts.partyTables,
+		  parts.game,
+		  actions_,
+		  [this](int wanted) { select(wanted); },
+		  [this](int member, const ItemRow& scroll) { readScroll(member, scroll); }
+	  ),
 	  spellbook_(
 		  parts.tables,
 		  parts.partyTables,
@@ -365,10 +373,10 @@ void Exploration::attackKey() {
 
 // --- Magic (plan magic-normal-spells) ---
 
-bool Exploration::castSpell(int member, const SpellRow& spell, int monster, int character) {
+bool Exploration::castSpell(int member, const SpellRow& spell, int monster, int character, const ItemRow* scroll) {
 	if (p_.game.downFor >= 0.f || !turnAllowsAction())
 		return false;
-	const bool cast = p_.fight.cast(fightParty(), member, spell, monster, character, GameClock::now());
+	const bool cast = p_.fight.cast(fightParty(), member, spell, monster, character, GameClock::now(), scroll);
 	if (!cast)
 		actions_.play({ActionEvent::Kind::CastRefused}); // the fight's message says why
 	return cast;
@@ -385,15 +393,33 @@ void Exploration::pickSpell(const SpellRow& spell) {
 		actions_.play({ActionEvent::Kind::CastRefused});
 		return;
 	}
-	const Rank rank = schoolSkill(c, spell.school).rank;
+	startSpell(g.selected, spell, schoolSkill(c, spell.school).rank, nullptr);
+}
+
+void Exploration::readScroll(int member, const ItemRow& scroll) {
+	const SpellRow* spell = p_.tables.spell(scroll.casts);
+	if (spell == nullptr)
+		return;
+	const Character& c = p_.game.party.members[static_cast<size_t>(member)];
+	const CastCheck check = canCastScroll(p_.partyTables, c, scroll, p_.fight.state().recovering(member) > 0.f);
+	if (check != CastCheck::Ok) {
+		ui::message(scrollRefusal(p_.partyTables, c, scroll, *spell, check));
+		actions_.play({ActionEvent::Kind::CastRefused});
+		return;
+	}
+	startSpell(member, *spell, scroll.castRank, &scroll);
+}
+
+void Exploration::startSpell(int member, const SpellRow& spell, Rank rank, const ItemRow* scroll) {
+	aim_.reset();
 	if (spell.target == SpellTarget::Monster) {
-		aim_ = Aim{&spell, g.selected};
+		aim_ = Aim{&spell, member, scroll};
 		ui::message(spell.name + ": click a monster, Q the closest (Escape: no spell)");
 	} else if (spell.target == SpellTarget::Character && !wholeParty(spell, rank)) {
-		aim_ = Aim{&spell, g.selected};
+		aim_ = Aim{&spell, member, scroll};
 		ui::message(spell.name + ": on whom? A portrait or 1 to 4 (Escape: no spell)");
 	} else
-		castSpell(g.selected, spell, -1, -1);
+		castSpell(member, spell, -1, -1, scroll);
 }
 
 void Exploration::aimAt(int monster, int character) {
@@ -401,7 +427,7 @@ void Exploration::aimAt(int monster, int character) {
 		return;
 	const Aim aim = *aim_;
 	aim_.reset();
-	castSpell(aim.caster, *aim.spell, monster, character);
+	castSpell(aim.caster, *aim.spell, monster, character, aim.scroll);
 }
 
 void Exploration::quickSpell() {

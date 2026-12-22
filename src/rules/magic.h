@@ -7,6 +7,7 @@
 #include "../core/rng.h"
 #include "../world/tables.h"
 #include <array>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -42,7 +43,8 @@ struct Learn {
 
 // --- Casting ---
 
-enum class CastCheck : std::uint8_t { Ok, NotKnown, CannotAct, Insane, Mana, Recovering };
+// CannotRead, NoScroll: a scroll's alone (canCastScroll, scrolls.h: plan spell-scrolls).
+enum class CastCheck : std::uint8_t { Ok, NotKnown, CannotAct, Insane, Mana, Recovering, CannotRead, NoScroll };
 // Whether `c` can cast `spell` now: known, able to act (not unconscious, dead, stoned, paralysed), the mana, not
 // recovering.
 [[nodiscard]] CastCheck
@@ -59,13 +61,19 @@ canCast(const PartyTables& partyTables, const Character& c, const SpellRow& spel
 [[nodiscard]] std::pair<int, int> amountRange(const SpellAmount& amount, int level);
 // Game minutes it lasts at `known`; 0: it does not last.
 [[nodiscard]] double lengthMinutes(const SpellRow& spell, SkillLevel known);
-// Seconds the caster waits after it: its rank's recovery less the speed bonus, as a weapon's (combat.h).
-[[nodiscard]] float
-spellRecovery(const Tables& tables, const PartyTables& partyTables, const Character& c, const SpellRow& spell);
+// Seconds the caster waits after it: `rank`'s recovery less the speed bonus, as a weapon's (combat.h).
+[[nodiscard]] float spellRecovery(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const Character& c,
+	const SpellRow& spell,
+	Rank rank
+);
 
 // A cast on the party (target party, character or the light's none): `caster` spends nothing here (the fight's cast
 // spends the mana and starts the recovery); `target` the character a character spell is cast on (ignored when the
-// spell takes the whole party). Buffs last from `now` (game minutes). The message line's text.
+// spell takes the whole party). Buffs last from `now` (game minutes). `skill`: what it is cast at, a scroll's (plan
+// spell-scrolls); none: the caster's. The message line's text.
 struct PartyCast {
 	bool worked = true; // false: a cure that found nothing to cure in time (the mana is spent all the same)
 	std::string text;
@@ -78,7 +86,8 @@ struct PartyCast {
 	int target,
 	const SpellRow& spell,
 	double now,
-	Rng& rng
+	Rng& rng,
+	std::optional<SkillLevel> skill = std::nullopt
 );
 
 // The spellbook's info box (MM6's): left the picture, the school, the mana; right the name, what it does and a line

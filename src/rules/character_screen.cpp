@@ -1,5 +1,6 @@
 #include "character_screen.h"
 #include "reading.h"
+#include "scrolls.h"
 #include "alchemy.h"
 #include "magic.h"
 #include "quests.h"
@@ -672,6 +673,13 @@ Dropped drop(
 			refused = std::move(d.text);
 			break;
 		}
+		if (const SpellRow* spell = tables.spell(item->casts)) { // plan spell-scrolls: cast by the game, from the pack
+			putBack(party, held);
+			const CastCheck check = canCastScroll(partyTables, c, *item, false);
+			if (check == CastCheck::Ok)
+				return {.text = {}, .event = {}, .scroll = item};
+			return {scrollRefusal(partyTables, c, *item, *spell, check), {Sounds::Refused}};
+		}
 		if (!item->teaches.empty()) { // read: its spell learned, the book or stone used up (plan magic-normal-spells)
 			Learn l = learnSpell(tables, partyTables, c, *item);
 			if (l.learned)
@@ -849,6 +857,15 @@ ItemInfoBox itemInfoBox(
 		}
 	if (const SpellRow* spell = tables.spell(item.teaches))
 		box.lines.push_back("Teaches: " + spell->name);
+	if (const SpellRow* spell = tables.spell(item.casts)) // plan spell-scrolls
+		box.lines.push_back(
+			std::format(
+				"Casts once: {} at level {}, {}",
+				spell->name,
+				item.castLevel,
+				partyTables.rankName[static_cast<size_t>(item.castRank)]
+			)
+		);
 	for (const auto paragraph : std::views::split(tables.textOf(item.text), '\n')) // plan invitation-letter
 		box.reading.emplace_back(std::string_view(paragraph));
 	std::erase(box.reading, std::string{}); // an item without a text

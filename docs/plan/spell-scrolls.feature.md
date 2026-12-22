@@ -1,6 +1,6 @@
 # Spell scrolls: a spell cast once from an item, by anyone
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
@@ -25,6 +25,17 @@ dungeon's town sells the scrolls, so a party without the school still gets throu
   Sorcerer dungeon's town sells the scroll its puzzles need.
 * Unit tests: cast at the scroll's level, no mana used, gone after, refused without letters (once letters exist).
 
+## As built
+
+* `items/scrolls.tsv`: a scroll and a rune stick for each of the 20 normal spells, level 5, normal rank. Rules in
+  `src/rules/scrolls.*`, the cast in `FightState::cast`. The choices: [design.md](../design.md#magic), Spell scrolls.
+* Cast by a drop on the reader's own paper doll, not on a portrait (that hands the item over, as before) and with no
+  "Read" in a right-click.
+* Laumkiemis' guilds sell the sticks to members only; Kernavė's guilds sell none yet.
+* Left for their own plans: the shops of the other Sorcerer dungeons' towns.
+
 ## Play-test
 
-* A play script with a Fighter holding a Fire Bolt scroll near rats: he reads it, the bolt flies, the scroll is gone.
+* `bin/game --play tests/play/spell-scrolls.txt`: rats ahead. I on Darius (1), a Fighter: drop the Fire Bolt rune
+  stick on the figure, click a rat: the bolt flies, the stick is gone. The scroll: Darius cannot read it.
+* Bruno (3) reads the scrolls: Fire Bolt, and First Aid on a portrait. Escape while aiming keeps the scroll.

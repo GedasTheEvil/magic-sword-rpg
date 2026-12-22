@@ -7,6 +7,7 @@
 #include "combat.h"
 #include "damage.h"
 #include "magic.h"
+#include "scrolls.h"
 #include "../world/game_time.h"
 #include "../core/logger.h"
 #include <algorithm>
@@ -37,14 +38,24 @@ bool FightState::blocked(float bx, float by, float bz) const {
 	});
 }
 
-bool FightState::cast(const FightParty& p, int member, const SpellRow& spell, int monster, int character, int now) {
+bool FightState::cast(
+	const FightParty& p,
+	int member,
+	const SpellRow& spell,
+	int monster,
+	int character,
+	int now,
+	const ItemRow* scroll
+) {
 	if (member < 0 || member >= PARTY_SIZE)
 		return false;
 	const auto who = static_cast<size_t>(member);
 	Character& c = p.party->members[who];
-	const CastCheck check = canCast(*p.partyTables, c, spell, ready_[who] > 0.f);
+	const bool recovering = ready_[who] > 0.f;
+	const CastCheck check = scroll != nullptr ? canCastScroll(*p.partyTables, c, *scroll, recovering)
+											  : canCast(*p.partyTables, c, spell, recovering);
 	if (check != CastCheck::Ok) {
-		say(castRefusal(c, spell, check));
+		say(scroll != nullptr ? scrollRefusal(*p.partyTables, c, *scroll, spell, check) : castRefusal(c, spell, check));
 		return false;
 	}
 	const PartySpot party = spot(p);
@@ -56,19 +67,31 @@ bool FightState::cast(const FightParty& p, int member, const SpellRow& spell, in
 			return false;
 		}
 	}
-	const SkillLevel known = schoolSkill(c, spell.school);
+	const SkillLevel known = scroll != nullptr ? scrollSkill(*scroll) : schoolSkill(c, spell.school);
 	if (spell.target == SpellTarget::Character && !wholeParty(spell, known.rank) &&
 		(character < 0 || character >= PARTY_SIZE)) {
 		say(std::format("{}: on whom?", spell.name));
 		return false;
 	}
-	c.mana -= spell.mana;
-	recovery_[who] = ready_[who] = spellRecovery(*p.tables, *p.partyTables, c, spell);
+	if (scroll != nullptr)
+		useUp(c, scroll->id);
+	else
+		c.mana -= spell.mana;
+	recovery_[who] = ready_[who] = spellRecovery(*p.tables, *p.partyTables, c, spell, known.rank);
 	acted_ = member;
 	actedAt_ = now;
 	sound(FightEvent::Kind::Cast);
-	LOG_INFO("fight", std::format("{} casts {} (mana {} left)", c.name, spell.name, c.mana));
-	if (fumbles(*p.partyTables, c, rng_)) { // plan party-conditions: the mana is gone
+	LOG_INFO(
+		"fight",
+		std::format(
+			"{} casts {}{} (mana {} left)",
+			c.name,
+			spell.name,
+			scroll != nullptr ? " from a scroll" : "",
+			c.mana
+		)
+	);
+	if (fumbles(*p.partyTables, c, rng_)) { // plan party-conditions: the mana (or the scroll) is gone
 		say(std::format("{} is cursed: {} fails", c.name, spell.name));
 		return true;
 	}
@@ -86,7 +109,7 @@ bool FightState::cast(const FightParty& p, int member, const SpellRow& spell, in
 		castTurnUndead(p, member, spell, known);
 		break;
 	default:
-		say(castOnParty(*p.tables, *p.partyTables, *p.party, member, character, spell, p.minutes, rng_).text);
+		say(castOnParty(*p.tables, *p.partyTables, *p.party, member, character, spell, p.minutes, rng_, known).text);
 		break;
 	}
 	return true;
