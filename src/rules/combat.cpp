@@ -45,6 +45,12 @@ int breakWorn(Character& c, int chance, Rng& rng) {
 	return p;
 }
 
+int dealtDamage(const Character& c, int amount) {
+	if (amount <= 0 || !c.conditions.test(static_cast<size_t>(Condition::Weak)))
+		return amount;
+	return std::max(1, amount / 2);
+}
+
 float hitChance(int attack, int armourClass) {
 	const float a = 5.f + 2.f * static_cast<float>(std::max(attack, 0));
 	const float chance = a / (a + static_cast<float>(std::max(armourClass, 0)));
@@ -78,7 +84,7 @@ int blowAttack(const Tables& tables, const PartyTables& partyTables, const Chara
 int rollBlowDamage(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow, Rng& rng) {
 	if (blow == Blow::Shot) {
 		const ItemRow* bow = worn(tables, c, Slot::Ranged, ItemKind::Ranged);
-		return bow == nullptr ? 0 : std::max(1, rollDice(bow->damage, rng) + armsmasterDamage(c, true));
+		return bow == nullptr ? 0 : dealtDamage(c, std::max(1, rollDice(bow->damage, rng) + armsmasterDamage(c, true)));
 	}
 	if (blow != Blow::Melee)
 		return 0;
@@ -88,7 +94,7 @@ int rollBlowDamage(const Tables& tables, const PartyTables& partyTables, const C
 	if (off != nullptr)
 		damage += rollDice(off->damage, rng);
 	const Attack a = meleeAttack(tables, partyTables, c);
-	return std::max(1, damage + a.might + a.armsDamage);
+	return dealtDamage(c, std::max(1, damage + a.might + a.armsDamage));
 }
 
 std::vector<DamagePart> rollEnchantmentDamage(const Tables& tables, const Character& c, Blow blow, Rng& rng) {
@@ -99,9 +105,9 @@ std::vector<DamagePart> rollEnchantmentDamage(const Tables& tables, const Charac
 		const Item& weapon = c.doll[static_cast<size_t>(slot)];
 		if (const EnchantmentRow* e = activeEnchantment(tables, weapon))
 			if (const std::optional<DamageType> type = enchantmentDamage(e->effect))
-				parts.push_back({*type, std::max(0, rollDice(e->amount, rng))});
+				parts.push_back({*type, dealtDamage(c, std::max(0, rollDice(e->amount, rng)))});
 		if (weapon.coat.on()) // plan weapon-oils
-			parts.push_back({weapon.coat.type, weapon.coat.damage, weapon.coat.drain});
+			parts.push_back({weapon.coat.type, dealtDamage(c, weapon.coat.damage), weapon.coat.drain});
 	};
 	if (blow == Blow::Shot)
 		add(Slot::Ranged, ItemKind::Ranged);

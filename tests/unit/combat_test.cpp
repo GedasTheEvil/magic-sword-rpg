@@ -7,7 +7,9 @@
 #include "../../src/rules/character_stats.h"
 #include "../../src/rules/combat.h"
 #include "../../src/rules/item.h"
+#include "../../src/rules/magic.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/rules/rest.h"
 #include <string>
 #include <vector>
 
@@ -209,4 +211,93 @@ TEST_CASE("combat: the party wakes with 1 health each, the dead too, half its go
 		CHECK(ableToFight(P(), c));
 	}
 	CHECK(party.gold == 50);
+}
+
+// --- A weak character does half damage (plan weak-half-damage) ---
+
+namespace {
+void weaken(Character& c) { c.conditions.set(static_cast<size_t>(Condition::Weak)); }
+} // namespace
+
+TEST_CASE("weak-half-damage: weak deals half, rounded down, at least 1 of what was at least 1") {
+	Character c;
+	CHECK(dealtDamage(c, 7) == 7);
+	weaken(c);
+	CHECK(dealtDamage(c, 8) == 4);
+	CHECK(dealtDamage(c, 7) == 3);
+	CHECK(dealtDamage(c, 2) == 1);
+	CHECK(dealtDamage(c, 1) == 1);
+	CHECK(dealtDamage(c, 0) == 0);
+}
+
+TEST_CASE("weak-half-damage: a weak one's blow, shot, enchantment and oil are half of the fit one's rolls") {
+	Party party = fitted();
+	Character fit = party.members[0];
+	wear(fit, "sword", Slot::MainHand);
+	wear(fit, "bow", Slot::Ranged);
+	fit.doll[static_cast<size_t>(Slot::MainHand)] = foundItem(T(), "sword", "of_fire");
+	fit.doll[static_cast<size_t>(Slot::MainHand)].identified = true;
+	fit.doll[static_cast<size_t>(Slot::Ranged)].coat = {DamageType::Poison, 5, 1e9, true}; // a wasting oil's drain
+	Character weak = fit;
+	weaken(weak);
+	for (unsigned seed = 1; seed < 30; seed++) {
+		for (const Blow blow : {Blow::Melee, Blow::Shot}) {
+			Rng a(seed), b(seed);
+			const int full = rollBlowDamage(T(), P(), fit, blow, a);
+			CHECK(rollBlowDamage(T(), P(), weak, blow, b) == std::max(1, full / 2));
+			const std::vector<DamagePart> parts = rollEnchantmentDamage(T(), fit, blow, a);
+			const std::vector<DamagePart> halved = rollEnchantmentDamage(T(), weak, blow, b);
+			REQUIRE(parts.size() == 1);
+			REQUIRE(halved.size() == 1);
+			CHECK(halved[0].amount == std::max(1, parts[0].amount / 2));
+			CHECK(halved[0].drain == parts[0].drain);
+		}
+	}
+}
+
+TEST_CASE("weak-half-damage: the Stats page shows the halved damage, lowered, and says why") {
+	Party party = fitted();
+	Character c = party.members[0];
+	wear(c, "sword", Slot::MainHand);
+	wear(c, "bow", Slot::Ranged);
+	const Attack melee = meleeAttack(T(), P(), c), shot = rangedAttack(T(), P(), c);
+	CHECK(statLine(T(), P(), c, StatRow::Damage).tone == StatTone::Plain);
+	CHECK(statInfo(T(), P(), c, StatRow::Damage).find("weak") == std::string::npos);
+	weaken(c);
+	for (const auto& [row, a] : {std::pair{StatRow::Damage, melee}, std::pair{StatRow::ShootDamage, shot}}) {
+		const StatLine line = statLine(T(), P(), c, row);
+		CHECK(
+			line.value ==
+			std::to_string(dealtDamage(c, a.damageMin)) + " - " + std::to_string(dealtDamage(c, a.damageMax))
+		);
+		CHECK(line.value != std::to_string(a.damageMin) + " - " + std::to_string(a.damageMax));
+		CHECK(line.tone == StatTone::Down);
+		CHECK(statInfo(T(), P(), c, row).find("Halved: weak") != std::string::npos);
+	}
+}
+
+TEST_CASE("weak-half-damage: a heal is unchanged; Cure Weakness and a rest bring the full damage back") {
+	Party party = fitted();
+	const SpellRow* heal = T().spell("heal");
+	const SpellRow* cure = T().spell("cure_weakness");
+	REQUIRE(heal != nullptr);
+	REQUIRE(cure != nullptr);
+	auto healed = [&](bool weak) {
+		Party p = party;
+		p.members[1].health = 1;
+		if (weak)
+			weaken(p.members[0]);
+		Rng rng(5);
+		REQUIRE(castOnParty(T(), P(), p, 0, 1, *heal, 0.0, rng, SkillLevel{2, Rank::Normal}).worked);
+		return p.members[1].health;
+	};
+	CHECK(healed(true) == healed(false));
+	Character& c = party.members[1];
+	weaken(c);
+	Rng rng(5);
+	REQUIRE(castOnParty(T(), P(), party, 0, 1, *cure, 0.0, rng, SkillLevel{2, Rank::Normal}).worked);
+	CHECK(dealtDamage(c, 8) == 8);
+	weaken(c);
+	rested(party);
+	CHECK(dealtDamage(c, 8) == 8);
 }

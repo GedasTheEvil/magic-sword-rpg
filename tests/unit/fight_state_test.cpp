@@ -661,6 +661,37 @@ TEST_CASE("magic-normal-spells: tremor shakes the monsters on the ground near, a
 	CHECK(says(bats.fight.takeEvents(), "no monster on the ground"));
 }
 
+TEST_CASE("weak-half-damage: a weak one's bolt, sparks and tremor are half of the fit one's rolls") {
+	for (const char* id : {"fire_bolt", "sparks", "tremor"}) {
+		CAPTURE(id);
+		// The same fight seed in both: the same rolls. What each missile carries, then what the tremor took.
+		const auto dealt = [&](bool weak) {
+			Field f;
+			f.tables.monsters[0].hp = 1000;
+			f.enter("field");
+			Character& egle = f.party.members[3];
+			egle.spells = {id};
+			for (const Skill school : {Skill::Fire, Skill::Air, Skill::Earth})
+				egle.skills[static_cast<size_t>(school)] = {6, Rank::Normal};
+			if (weak)
+				egle.conditions.set(static_cast<size_t>(Condition::Weak));
+			REQUIRE(f.fight.cast(f.who(), 3, spellRow(f.tables, id), -1, -1, 0));
+			std::vector<int> out;
+			for (const FightState::Missile& m : f.fight.missiles())
+				out.push_back(m.damage);
+			if (out.empty())
+				out.push_back(1000 - f.fight.monsters()[0].health);
+			return out;
+		};
+		const std::vector<int> full = dealt(false), half = dealt(true);
+		REQUIRE(full.size() == half.size());
+		for (size_t i = 0; i < full.size(); i++) {
+			CHECK(full[i] >= 2);
+			CHECK(half[i] == full[i] / 2);
+		}
+	}
+}
+
 TEST_CASE("magic-normal-spells: turn undead: the unhurt undead in sight flee for the spirit length; a hit ends it") {
 	Field f;
 	f.tables.monsters[0].undead = true;
@@ -1172,4 +1203,17 @@ TEST_CASE("party-conditions: an insane one's blow lands on any monster in reach,
 		c.conditions.set(static_cast<size_t>(Condition::Insane));
 	swing();
 	CHECK(f.fight.monsters()[1].health < 100000);
+}
+
+TEST_CASE("weak-half-damage: a weak archer's free shot carries half; the condition when it leaves counts") {
+	const auto shot = [](bool weak) {
+		Range f;
+		if (weak)
+			f.party.members[0].conditions.set(static_cast<size_t>(Condition::Weak));
+		REQUIRE(f.fight.shootFree(f.who(), 0, f.ahead(), 0));
+		f.party.members[0].conditions.flip(static_cast<size_t>(Condition::Weak)); // after it left
+		return f.fight.missiles()[0].damage;
+	};
+	const int full = shot(false);
+	CHECK(shot(true) == std::max(1, full / 2));
 }

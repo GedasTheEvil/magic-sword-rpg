@@ -1,0 +1,12 @@
+# Plan weak-half-damage: the party weak, giant rats ahead. Bruno (3) knows Cure Weakness at grandmaster (any age):
+# press 3, C, the Body page, then click a member to cure.
+map test-region
+at 150 262
+face 321
+condition 1 weak
+condition 2 weak
+condition 3 weak
+condition 4 weak
+skill 3 body grandmaster 4
+spell 3 cure_weakness
+quick 4 fire_bolt

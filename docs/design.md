@@ -429,8 +429,11 @@ diseased gets no health from a rest; afraid strikes no blow (it still shoots and
 shots and spells come to nothing, the recovery and mana gone; insane casts nothing and its blows land on any monster in
 reach; paralysed, stoned: no action. Cures: a rest for weak and afraid, Cure Weakness, Steady Mind, the Antidote; the herb
 woman Žieda weak, poisoned and diseased for the whole party for 30 gold (`buildings.tsv` `cure`; her tile shows only
-when needed); a church or temple everything. Weak: half damage, spells included (the user, 2026-12-22; plan
-[weak-half-damage](plan/weak-half-damage.feature.draft.sonet.md)). **Resistances**, six for a character: fire, air, water, earth,
+when needed); a church or temple everything. Weak: half damage, spells included (the user, 2026-12-22): every blow,
+shot, weapon enchantment, oil (the Wasting oil's drain too) and damage spell is halved, rounded down, at least 1, each
+part by itself and before the monster's resistance, by the condition as it leaves; healing, buffs, the hit chance,
+recovery and mana are not; the Stats page shows the halved range in red (plan
+[weak-half-damage](plan/weak-half-damage.feature.md)). **Resistances**, six for a character: fire, air, water, earth,
 poison, body (a class base, gear and spells add); mind, spirit, light and dark have none (the Light path's flat
 percentages: plan light-path-resistances). Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (the bites) none. Provisional: no monster deals another type yet, and [monster-spells](plan/monster-spells.feature.draft.opus.md) settles the rule (MM's roll or this percent). **Age**: a starting age per character, shown
 only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour

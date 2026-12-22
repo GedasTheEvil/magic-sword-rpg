@@ -44,6 +44,10 @@ enum class Blow : std::uint8_t { None, Melee, Shot };
 // (`reach`): what bites the party can be hit back. An afraid one strikes no blow, near or far it shoots (plan
 // party-conditions).
 [[nodiscard]] Blow chooseBlow(const Tables& tables, const Character& c, float distance, float reach);
+// What a character deals of `amount` damage (plan weak-half-damage): weak, half rounded down, at least 1 of what was
+// at least 1; else as it is. Every damage the party deals goes through it once, before the monster's resistance: the
+// blow and shot and enchantment rolls here, the damage spells in fight_spells.cpp.
+[[nodiscard]] int dealtDamage(const Character& c, int amount);
 // The blow's attack bonus (the Stats page's: meleeAttack, rangedAttack) and its damage: the weapon's dice (melee: the
 // fist's 1d3 without one, an off-hand weapon's dice too, plus the might bonus), at least 1.
 [[nodiscard]] int blowAttack(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow);

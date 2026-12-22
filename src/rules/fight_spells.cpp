@@ -130,7 +130,8 @@ void FightState::castBolt(const FightParty& p, int member, const SpellRow& spell
 	bolt.left = CombatTuning::SHOT_RANGE * 1.5f;
 	bolt.target = monster;
 	bolt.from = {Caster::Kind::Member, member};
-	bolt.damage = rollAmount(spell, known, 0, rng_);
+	const Character& caster = p.party->members[static_cast<size_t>(member)];
+	bolt.damage = dealtDamage(caster, rollAmount(spell, known, 0, rng_));
 	bolt.type = schoolDamage(spell.school);
 	bolt.hits = true;
 	bolt.spell = &spell;
@@ -156,7 +157,7 @@ void FightState::castSparks(const FightParty& p, int member, const SpellRow& spe
 		spark.dz = -std::cos(a) * speed;
 		spark.left = 1.f; // gone at 0
 		spark.from = {Caster::Kind::Member, member};
-		spark.damage = rollAmount(spell, known, 0, rng_);
+		spark.damage = dealtDamage(p.party->members[static_cast<size_t>(member)], rollAmount(spell, known, 0, rng_));
 		spark.type = schoolDamage(spell.school);
 		spark.hits = true;
 		spark.spell = &spell;
@@ -168,7 +169,8 @@ void FightState::castSparks(const FightParty& p, int member, const SpellRow& spe
 void FightState::castTremor(const FightParty& p, int member, const SpellRow& spell, SkillLevel known) {
 	const PartySpot party = spot(p);
 	const float radius = spell.size[static_cast<size_t>(known.rank)].value_or(4.f);
-	const std::string who = p.party->members[static_cast<size_t>(member)].name + "'s " + spell.name;
+	const Character& caster = p.party->members[static_cast<size_t>(member)];
+	const std::string who = caster.name + "'s " + spell.name;
 	int shaken = 0;
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
 		const Monster& m = monsters_.all[i];
@@ -176,7 +178,8 @@ void FightState::castTremor(const FightParty& p, int member, const SpellRow& spe
 			continue; // the flyers feel nothing
 		shaken++;
 		sound(FightEvent::Kind::SpellHit);
-		strike(p, static_cast<int>(i), who, "shakes", rollAmount(spell, known, 0, rng_), schoolDamage(spell.school));
+		const int damage = dealtDamage(caster, rollAmount(spell, known, 0, rng_));
+		strike(p, static_cast<int>(i), who, "shakes", damage, schoolDamage(spell.school));
 	}
 	if (shaken == 0)
 		say(std::format("{}: no monster on the ground within {:.0f} m", who, radius));
@@ -184,7 +187,8 @@ void FightState::castTremor(const FightParty& p, int member, const SpellRow& spe
 
 void FightState::castTurnUndead(const FightParty& p, int member, const SpellRow& spell, SkillLevel known) {
 	const PartySpot party = spot(p);
-	const std::string who = p.party->members[static_cast<size_t>(member)].name + "'s " + spell.name;
+	const Character& caster = p.party->members[static_cast<size_t>(member)];
+	const std::string who = caster.name + "'s " + spell.name;
 	const float seconds = static_cast<float>(lengthMinutes(spell, known)) / GAME_MINUTES_PER_REAL_SECOND;
 	const float yaw = p.yawDeg * std::numbers::pi_v<float> / 180.f;
 	const float aheadX = -std::sin(yaw), aheadZ = -std::cos(yaw);
@@ -205,7 +209,8 @@ void FightState::castTurnUndead(const FightParty& p, int member, const SpellRow&
 			continue; // normal: only those the party has not hurt yet
 		if (spell.amount[static_cast<size_t>(known.rank)].set) { // master up: it burns them first
 			sound(FightEvent::Kind::SpellHit);
-			strike(p, i, who, "burns", rollAmount(spell, known, 0, rng_), schoolDamage(spell.school));
+			const int damage = dealtDamage(caster, rollAmount(spell, known, 0, rng_));
+			strike(p, i, who, "burns", damage, schoolDamage(spell.school));
 			if (!m.alive())
 				continue;
 		}

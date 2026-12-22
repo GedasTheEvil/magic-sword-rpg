@@ -1,0 +1,23 @@
+# Plan weak-half-damage: a weak party's Stats page shows the halved damage lowered, with why (the fight:
+# weak-half-damage-fight).
+map test-region
+size 1280x720
+at 150 262
+face 321
+condition 1 weak
+condition 2 weak
+condition 3 weak
+condition 4 weak
+character 1
+wait 2
+click 14 69
+wait 2
+expect screen == character
+shot stats-weak
+press 36 29.7 right
+wait 2
+shot stats-info
+release right
+key Escape
+wait 1
+expect screen == game

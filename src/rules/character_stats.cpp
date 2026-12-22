@@ -1,5 +1,6 @@
 #include "character_stats.h"
 
+#include "combat.h"
 #include "damage.h"
 #include "item.h"
 #include <algorithm>
@@ -47,7 +48,12 @@ constexpr std::array<const char*, ATTRIBUTES> ATTRIBUTE_USES = {
 	"armour class",
 };
 
-std::string damageText(const Attack& a) { return std::format("{} - {}", a.damageMin, a.damageMax); }
+// The damage row: what the character deals, the halved range in the lowered tone while weak (plan weak-half-damage).
+StatLine damageLine(const Character& c, const Attack& a) {
+	const int lo = dealtDamage(c, a.damageMin), hi = dealtDamage(c, a.damageMax);
+	const bool weak = c.conditions.test(static_cast<size_t>(Condition::Weak));
+	return {"Damage", std::format("{} - {}", lo, hi), {}, weak ? StatTone::Down : StatTone::Plain, {}};
+}
 
 } // namespace
 
@@ -236,14 +242,14 @@ StatLine statLine(const Tables& tables, const PartyTables& partyTables, const Ch
 	case StatRow::Attack:
 		return {"Attack", signedText(meleeAttack(tables, partyTables, c).bonus()), {}, StatTone::Plain, {}};
 	case StatRow::Damage:
-		return {"Damage", damageText(meleeAttack(tables, partyTables, c)), {}, StatTone::Plain, {}};
+		return damageLine(c, meleeAttack(tables, partyTables, c));
 	case StatRow::Shoot: {
 		const Attack a = rangedAttack(tables, partyTables, c);
 		return {"Shoot", a.possible ? signedText(a.bonus()) : "N/A", {}, StatTone::Plain, {}};
 	}
 	case StatRow::ShootDamage: {
 		const Attack a = rangedAttack(tables, partyTables, c);
-		return {"Damage", a.possible ? damageText(a) : "N/A", {}, StatTone::Plain, {}};
+		return a.possible ? damageLine(c, a) : StatLine{"Damage", "N/A", {}, StatTone::Plain, {}};
 	}
 	default:
 		return {};
@@ -359,18 +365,20 @@ std::string statInfo(const Tables& tables, const PartyTables& partyTables, const
 	case StatRow::Damage: {
 		const Attack a = meleeAttack(tables, partyTables, c);
 		return std::format(
-			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might, {} from Armsmaster",
+			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might, {} from Armsmaster{}",
 			line.value,
 			signedText(a.might),
-			signedText(a.armsDamage)
+			signedText(a.armsDamage),
+			line.tone == StatTone::Down ? "\nHalved: weak" : ""
 		);
 	}
 	case StatRow::ShootDamage:
 		return rangedAttack(tables, partyTables, c).possible
 				   ? std::format(
-						 "Damage {}: a shot's, the weapon's dice (no might), {} from Armsmaster",
+						 "Damage {}: a shot's, the weapon's dice (no might), {} from Armsmaster{}",
 						 line.value,
-						 signedText(rangedAttack(tables, partyTables, c).armsDamage)
+						 signedText(rangedAttack(tables, partyTables, c).armsDamage),
+						 line.tone == StatTone::Down ? "\nHalved: weak" : ""
 					 )
 				   : "Damage: no bow or sling worn";
 	default:

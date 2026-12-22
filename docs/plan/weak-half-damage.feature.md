@@ -1,6 +1,6 @@
 # A weak character does half damage, spells too
 
-Status: draft 2026-12-22, size S, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 ## Idea
 
@@ -25,7 +25,19 @@ only half damage, spells included.
 
 Afraid, poisoned and the rest stay with [party-conditions](solved/party-conditions.feature.md).
 
+## As built
+
+* `dealtDamage` in `rules/combat.*`; `rollBlowDamage` and `rollEnchantmentDamage` apply it themselves (so every caller,
+  `fight_state.cpp`'s two, gets it), `fight_spells.cpp` wraps the bolt, sparks, tremor and Turn Undead's burn.
+* Each part of a hit (physical, each enchantment, each oil) is halved by itself, so each keeps at least 1 (the agent's
+  choice).
+* The Stats page's two damage rows: the halved range in the lowered tone; their info box ends "Halved: weak" (the
+  agent's addition).
+* Unit tests: `combat_test.cpp`, `fight_state_test.cpp`. Scenarios `weak-half-damage` (the Stats page) and
+  `weak-half-damage-fight` (hits in the bat cave: cheap to draw, the outdoor test region ran past the time limit).
+
 ## Play-test
 
-* `bin/game --play tests/play/weak-half-damage.txt`: the party weak (`condition N weak`), a monster ahead. The Stats page shows the lower damage; Q and Z hit for about half.
-* Cure Weakness (or a rest): the damage is back.
+* `bin/game --play tests/play/weak-half-damage.txt`: the party weak, giant rats ahead. Darius's Stats page shows the
+  lower damage in red; Q and Z hit for about half.
+* Bruno's Cure Weakness (3, C, Body) on a member, or a rest away from the rats: the damage is back.
