@@ -1,13 +1,13 @@
 # Classic item info box: picture left, gold title, Type, numbers, description, Value
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-21: item info boxes (right-click on an item) get the classic MM look. Today `itemText`
 (`rules/character_screen.cpp`) builds one plain list of lines that `ui::drawInfo` draws in a small narrow box (name in
 ink, the rest dim). References, how the parts are placed (layout only, never their names, art or text):
-[references/item-desciption-tooltip/](references/item-desciption-tooltip) (MM8: artifact armour, belt, empty potion
+[references/item-desciption-tooltip/](../references/item-desciption-tooltip) (MM8: artifact armour, belt, empty potion
 bottle, quest cloak, reagent, ring).
 
 What the references show:
@@ -51,7 +51,7 @@ What the references show:
 * Unit tests: `itemInfoBox` for a weapon, armour, ring with an enchantment, an unidentified item (no Special line, red
   "Not identified", today's identify hint), a reagent, a quest item (Value 0), a book a reader cannot read (the refusal);
   every item row has a description (a table test).
-* Scenario `tests/scenarios/item-info-box.txt` with a shot per kind; docs: ui.md (the item info box beside the monster
+* Scenario `tests/scenarios/solved/item-info-box.txt` with a shot per kind; docs: ui.md (the item info box beside the monster
   and spell ones), design.md Items (the description column), glossary row "item info box", Where is X.
 
 ## As built

@@ -108,7 +108,7 @@ layout `ui::monsterInfoLayout`, text `src/rules/monster_info.h`) is a box over t
 on a monster: the name on a field label, the health bar (`healthColour`), the model drawn live in a dark square (its
 own viewport, perspective and light, the model viewer's), the effects, numbers and resistances on fields.
 
-The item info box (plan [item-info-box](plan/item-info-box.feature.md); `src/game/item_info_view.*`, layout
+The item info box (plan [item-info-box](plan/solved/item-info-box.feature.md); `src/game/item_info_view.*`, layout
 `ui::itemInfoLayout`, words `itemInfoBox` in `src/rules/character_screen.h`), MM8's: while the right button is held on an
 item (the grid, the doll, a shop's page), a panel with a field over the screen's middle, not at the pointer. Left the
 item's whole picture at the grid's scale (smaller only if it does not fit), centred in its column; right the name

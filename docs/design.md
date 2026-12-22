@@ -800,7 +800,7 @@ optional rank requirement (user, 2026-12-11; plan item-skill-ranks).
 info box shows the text after the description, a gap before each paragraph, the long lines wrapped. The duke's letter of
 invitation (a quest item, 1 x 2 cells, `tools/textures/letters.py`) is in the first character's grid at every new game.
 
-**The item info box** (the user, 2026-12-21; plan [item-info-box](plan/item-info-box.feature.md)), the classic MM
+**The item info box** (the user, 2026-12-21; plan [item-info-box](plan/solved/item-info-box.feature.md)), the classic MM
 look ([ui.md](ui.md)): the picture, the name in gold, `Type: Light armour`, a line a number (`Damage: 3d3`, `Armour: +6`,
 `Special: Might +3`), a description, `Value: 40` (0 for a quest item) and a red state: "Broken", "Not identified". Every item row has a `description`,
 one to three sentences in our own world's voice (dry, concrete, Baltic; nothing from MM's texts): a reagent's ends with how
