@@ -1,14 +1,14 @@
 # Plan weak-half-damage: a weak party's Fire Bolt and blows in the bat cave's first chamber (indoors, cheap to draw).
 map bat-cave
 size 1280x720
-entrance mouth
+at 15.06 5
+face 270
 condition 1 weak
 condition 2 weak
 condition 3 weak
 condition 4 weak
 quick 4 fire_bolt
-walk forward 13
-wait 1s
+wait 5
 key 4
 key Z
 wait 20
