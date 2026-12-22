@@ -14,9 +14,11 @@
 
 class ItemIcons {
   public:
-	// Its picture's texture; 0 when it cannot be read.
+	// Its picture's texture, whole (the doll's, the info box's); 0 when it cannot be read.
 	[[nodiscard]] int texture(const ItemRow& item);
-	// Its picture over `r` (a field where it has none).
+	// Its grid picture's (a foldable item's folded one, plan foldable-items); 0 when it cannot be read.
+	[[nodiscard]] int gridTexture(const ItemRow& item);
+	// Its grid picture over `r` (a field where it has none).
 	static constexpr ui::Color WHOLE{1.f, 1.f, 1.f};
 	static constexpr ui::Color BROKEN_TINT{1.35f, 0.42f, 0.36f}; // a broken item, red (plan repair-skill)
 	void draw(const ItemRow& item, const ui::Rect& r, float alpha = 1.f, ui::Color tint = WHOLE);
@@ -28,7 +30,9 @@ class ItemIcons {
 	static void coatMark(const ui::Rect& r, DamageType type);
 
   private:
-	std::map<std::string, Texture> pictures_; // by item id
+	std::map<std::string, Texture> pictures_; // by file
+	std::map<std::string, std::string> gridFiles_; // itemGridPictureFile's by item id: it asks the disk
+	[[nodiscard]] int load(const std::string& path);
 	std::map<std::string, Texture> signs_; // the rune signs' pictures by id (RUNE_SIGNS_FOLDER), loaded at first use
 };
 

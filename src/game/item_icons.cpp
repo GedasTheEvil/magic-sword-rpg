@@ -2,14 +2,20 @@
 #include "../core/paths.h"
 #include <format>
 
-int ItemIcons::texture(const ItemRow& item) {
-	auto [it, added] = pictures_.try_emplace(item.id);
-	if (added) {
-		const std::string path = Paths::find(MEDIA_DIR "textures/inventory", item.picture + ".png");
-		if (it->second.LoadPNG(path.c_str(), TexFilter::Flat) != 0)
-			it->second.ClampToEdge();
-	}
+int ItemIcons::load(const std::string& path) {
+	auto [it, added] = pictures_.try_emplace(path);
+	if (added && it->second.LoadPNG(path.c_str(), TexFilter::Flat) != 0)
+		it->second.ClampToEdge();
 	return static_cast<int>(it->second.ID());
+}
+
+int ItemIcons::texture(const ItemRow& item) { return load(itemPictureFile(item, MEDIA_DIR)); }
+
+int ItemIcons::gridTexture(const ItemRow& item) {
+	auto [it, added] = gridFiles_.try_emplace(item.id);
+	if (added)
+		it->second = itemGridPictureFile(item, MEDIA_DIR);
+	return load(it->second);
 }
 
 ui::InfoSigns ItemIcons::signs(const Tables& tables, const ItemRow& item) {
@@ -30,7 +36,7 @@ ui::InfoSigns ItemIcons::signs(const Tables& tables, const ItemRow& item) {
 }
 
 void ItemIcons::draw(const ItemRow& item, const ui::Rect& r, float alpha, ui::Color tint) {
-	if (const int id = texture(item); id != 0)
+	if (const int id = gridTexture(item); id != 0)
 		ui::texturedRect(r, id, tint, 0, 0, 1, 1, alpha);
 	else
 		ui::field(r, alpha);

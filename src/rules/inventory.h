@@ -18,8 +18,8 @@ struct ItemCells {
 	int w = 1, h = 1;
 };
 
-// The cells of an item's inventory picture (media/textures/inventory/<picture>.png under `mediaDir`); 1 x 1 when it
-// cannot be read (bin/tablecheck reports a missing one).
+// The cells of an item's grid picture (itemGridPictureFile: a foldable item's folded one, plan foldable-items); 1 x 1
+// when it cannot be read (bin/tablecheck reports a missing one).
 [[nodiscard]] ItemCells itemCellsOf(const ItemRow& item, const std::string& mediaDir);
 
 struct PlacedItem {

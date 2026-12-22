@@ -149,15 +149,18 @@ struct AlphaMask {
 class ItemPictures {
   public:
 	explicit ItemPictures(std::string mediaDir) : mediaDir_(std::move(mediaDir)) {}
-	// Its grid cells, from its picture's size (1 x 1 when it cannot be read).
+	// Its grid cells (itemCellsOf: a foldable item's folded picture, plan foldable-items).
 	[[nodiscard]] ItemCells cells(const ItemRow& item);
-	// Whether its picture covers pixel (x, y) from its top left: alpha at least half.
+	// The whole cells its picture takes on the doll, never the folded one's (1 x 1 when it cannot be read).
+	[[nodiscard]] ItemCells dollCells(const ItemRow& item);
+	// Whether its picture on the doll covers pixel (x, y) from its top left: alpha at least half.
 	[[nodiscard]] bool covers(const ItemRow& item, int x, int y);
 	void set(const std::string& picture, AlphaMask mask) { masks_[picture] = std::move(mask); }
 
   private:
 	std::string mediaDir_;
 	std::map<std::string, AlphaMask> masks_;
+	std::map<std::string, std::optional<ItemCells>> folded_; // a foldable picture's grid cells; none: not foldable
 	const AlphaMask& mask(const ItemRow& item);
 };
 

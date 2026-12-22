@@ -12,6 +12,9 @@ Every layer is the whole doll frame (DOLL_W x DOLL_H pixels, one camera), so the
   and padded to whole grid cells (64 pixels, ITEM_CELL_PIXELS): the item's one picture, in the grid and on the doll.
   Its top left on the doll frame goes into its row's doll_offset column (content/tables/items/*.tsv) as "X Y".
 
+* `<item id>_folded` (FOLDED there) -> <picture>_folded.png beside it, cropped the same: a foldable item's grid
+  picture (plan foldable-items); no doll_offset, the doll shows the whole one.
+
 --sheet writes a contact sheet: the room with every figure, and one with the full set worn.
 """
 
@@ -107,15 +110,22 @@ def file_layer(name, path, rows):
         out = os.path.join(DOLL, n, kind + ".png")
         image.save(out, optimize=True)
     else:
-        if name not in rows:
+        item = name.removesuffix("_folded")
+        if item not in rows:
             print(f"no row for {name} in content/tables/items/: skipped")
             return
         picture, x, y = crop_to_cells(image)
-        tsv, index, header = rows[name]
+        tsv, index, header = rows[item]
         with open(tsv, encoding="utf-8") as f:
             cells = f.read().split("\n")[index].split("\t")
         stem = cells[header.index("picture")] if len(cells) > header.index("picture") else ""
-        out = media_paths.placed(os.path.join(INVENTORY, (stem or name) + ".png"))
+        if item != name:
+            whole = media_paths.placed(os.path.join(INVENTORY, (stem or item) + ".png"))
+            out = whole.removesuffix(".png") + "_folded.png"  # in its group, beside the whole one
+            picture.save(out, optimize=True)
+            print(f"{name}: {picture.width // CELL} x {picture.height // CELL} cells")
+            return
+        out = media_paths.placed(os.path.join(INVENTORY, (stem or item) + ".png"))
         picture.save(out, optimize=True)
         set_cell(tsv, index, header, "doll_offset", f"{x} {y}")
         print(f"{name}: {picture.width // CELL} x {picture.height // CELL} cells at {x} {y}")

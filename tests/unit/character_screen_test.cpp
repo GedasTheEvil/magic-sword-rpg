@@ -575,6 +575,52 @@ TEST_CASE("an equip's refusal says why; the item's info box its skill and rank (
 	CHECK(slotText(Slot::MainHand) == "main hand");
 }
 
+TEST_CASE("a foldable item: folded in the grid, whole on the doll (plan foldable-items)") {
+	const Tables& tables = shipped().tables;
+	const CharacterScreenLayout l = characterScreen();
+	const ItemRow& cloak = *tables.item("wool_cloak");
+	CHECK(itemGridPictureFile(cloak, MEDIA_DIR).ends_with("/wool_cloak_folded.png"));
+	CHECK(itemPictureFile(cloak, MEDIA_DIR).ends_with("/wool_cloak.png"));
+	const ItemRow& sword = *tables.item("sword"); // not foldable: one picture
+	CHECK(itemGridPictureFile(sword, MEDIA_DIR) == itemPictureFile(sword, MEDIA_DIR));
+
+	ItemPictures pictures{MEDIA_DIR};
+	const ItemCells cells = pictures.cells(cloak);
+	CHECK(cells.w == 2);
+	CHECK(cells.h == 1);
+	CHECK(cellsOf("wool_cloak").w == 2);
+	CHECK(cellsOf("wool_cloak").h == 1);
+	// A 2 x 1 hole in a full grid takes it.
+	InventoryGrid grid;
+	for (int y = 0; y < GRID_HEIGHT; y++)
+		for (int x = 0; x < GRID_WIDTH; x++)
+			if (y != 4 || x < 6 || x > 7)
+				REQUIRE(grid.place(Item{"bilberry"}, x, y, {}));
+	CHECK(grid.freeCell(cells) == std::optional{std::pair{6, 4}});
+
+	// Worn, its whole picture; taken off by its hem, folded in the pointer's hand, its last cell held.
+	Party party = emptyParty();
+	Character& c = party.members[0];
+	c.doll[static_cast<size_t>(Slot::Cloak)] = Item{"wool_cloak"};
+	const DollLayer worn = dollLayers(l, tables, c, pictures).front();
+	CHECK(worn.w == 4 * ITEM_CELL_PIXELS);
+	CHECK(worn.h == 6 * ITEM_CELL_PIXELS);
+	const float x = worn.rect.x + worn.rect.w * 0.85f, y = worn.rect.y + worn.rect.h * 0.1f;
+	CHECK(dollItemAt(l, tables, c, pictures, x, y) == static_cast<int>(Slot::Cloak));
+	const std::optional<HeldItem> held = pickUp(tables, party, 0, l, pictures, x, y);
+	REQUIRE(held);
+	CHECK(held->cells.w == 2);
+	CHECK(held->cells.h == 1);
+	CHECK(held->grabX == 1);
+	CHECK(held->grabY == 0);
+	// Dropped on the doll again it goes on.
+	CHECK(
+		drop(tables, shipped().party, party, 0, *held, dropTarget(l, tables, c, *held, x, y, -1), pictures, testRng, 0)
+			.empty()
+	);
+	CHECK(c.doll[static_cast<size_t>(Slot::Cloak)].id == "wool_cloak");
+}
+
 TEST_CASE("the starting items: in the grids at the first free cells; an unknown one or no room is an error") {
 	const Tables& tables = shipped().tables;
 	const PartyTables& pt = shipped().party;

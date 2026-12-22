@@ -1,13 +1,12 @@
 #include "inventory.h"
 
 #include "../world/png_grid.h"
-#include "../core/paths.h"
 #include <algorithm>
 #include <utility>
 
 ItemCells itemCellsOf(const ItemRow& item, const std::string& mediaDir) {
 	int width = 0, height = 0;
-	if (!readPngSize(Paths::find(mediaDir + "textures/inventory", item.picture + ".png"), width, height))
+	if (!readPngSize(itemGridPictureFile(item, mediaDir), width, height))
 		return {};
 	return {std::max(1, itemCells(width)), std::max(1, itemCells(height))};
 }

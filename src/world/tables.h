@@ -285,7 +285,9 @@ constexpr std::array<const char*, 6> POTION_EFFECT_NAMES = {"none", "heal", "cur
 struct ItemRow {
 	std::string id, name;
 	ItemKind kind = ItemKind::Misc;
-	std::string picture; // media/textures/inventory/<picture>.png, in the grid and on the doll; default: the id
+	// media/textures/inventory/<picture>.png, in the grid (a foldable item's: itemGridPictureFile) and on the doll;
+	// default: the id
+	std::string picture;
 	std::string model; // media/models/items/<model>.md3 (lying in the world); empty: none yet
 	std::string texture; // media/textures/items/<texture>.png; default: the model's
 	int value = 0; // gold
@@ -325,6 +327,12 @@ struct ItemRow {
 	std::string plant; // reagents (plan foraging): the decor row a `forage` line draws where it grows; empty: none
 	int line = 0;
 };
+
+// An item's picture, media/textures/inventory/<picture>.png under `mediaDir`: on the doll and in the info box.
+[[nodiscard]] std::string itemPictureFile(const ItemRow& item, const std::string& mediaDir);
+// Its picture in a grid and while dragged (plan foldable-items): <picture>_folded.png for a foldable item (one that
+// has that file: the cloak), else its picture.
+[[nodiscard]] std::string itemGridPictureFile(const ItemRow& item, const std::string& mediaDir);
 
 // The file of a kind, relative to the tables' directory: `items/melee.tsv`.
 std::string itemFile(ItemKind kind);

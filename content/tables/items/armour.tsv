@@ -6,6 +6,8 @@
 # empty for the other slots: anyone wears them); rank: the skill's rank it needs (normal, expert, master, grandmaster;
 # default normal: any rank, plan item-skill-ranks); armour: the armour value; doll_offset: X Y, its picture's top left
 # on the paper doll's picture (written by tools/paper_doll.py; empty: centred on its slot's place).
+# A foldable item (plan foldable-items; in any of these files) has a second picture, <picture>_folded.png beside the
+# first: the grid's, its cells from that one's size (the cloak 2 x 1); no column says so, the file does.
 id	name	picture	model	texture	value	slot	covers	skill	rank	armour	doll_offset
 leather_armour	Leather armour				40	body		light_armour		6	207 140
 plate_armour	Plate armour				300	body		heavy_armour		16	170 137

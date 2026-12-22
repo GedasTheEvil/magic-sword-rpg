@@ -897,6 +897,15 @@ loadFile(const std::string& path, Parse parse, std::vector<std::string>& all) {
 
 } // namespace
 
+std::string itemPictureFile(const ItemRow& item, const std::string& mediaDir) {
+	return Paths::find(mediaDir + "textures/inventory", item.picture + ".png");
+}
+
+std::string itemGridPictureFile(const ItemRow& item, const std::string& mediaDir) {
+	const std::string folded = Paths::find(mediaDir + "textures/inventory", item.picture + "_folded.png");
+	return std::filesystem::is_regular_file(folded) ? folded : itemPictureFile(item, mediaDir);
+}
+
 std::optional<Tables>
 loadTables(const std::string& dir, std::vector<std::string>& errors, const std::string& textsDir) {
 	const size_t before = errors.size();
@@ -978,10 +987,13 @@ void needClips(MapErrors& errors, int line, const std::string& path, const ClipF
 }
 
 void checkPicture(MapErrors& errors, const ItemRow& item, const std::string& mediaDir) {
-	const std::string path = Paths::find(mediaDir + "textures/inventory", item.picture + ".png");
+	needFile(errors, item.line, "picture", itemPictureFile(item, mediaDir));
+	const std::string path = itemGridPictureFile(item, mediaDir); // the grid's: a foldable item's folded one
+	if (!std::filesystem::is_regular_file(path))
+		return;
 	int width = 0, height = 0;
 	if (!readPngSize(path, width, height)) {
-		errors.add(item.line, "picture: no file " + path);
+		errors.add(item.line, "picture: cannot read " + path);
 		return;
 	}
 	if (itemCells(width) > MAX_ITEM_CELLS || itemCells(height) > MAX_ITEM_CELLS)

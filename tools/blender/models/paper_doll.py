@@ -1412,6 +1412,69 @@ def cloak():
     return [ob, p.obj("cloak_collar", trim)]
 
 
+def folded_cloak():
+    """The wool cloak folded into a flat bundle (plan foldable-items), its grid picture: the cloth in a serpentine of
+    layers, their round folds to the viewer, the collar's trim across its top; tilted, so the level camera sees it a
+    little from above."""
+    wool = material("cloak_wool_folded", srgb(110, 26, 24), rough=0.9, noise=0.3, scale=60, bump=0.2)
+    trim = material("cloak_trim", srgb(170, 120, 50), rough=0.6, noise=0.2, scale=90)
+    width, depth, layers, gap = 0.29, 0.17, 5, 0.021
+
+    def path():
+        """The cloth's cross-section (y, z), y to the back, from the bundle's bottom to its top."""
+        pts = []
+        for k in range(layers):
+            front = k % 2 == 1  # the odd layers end at the front fold
+            ys = [(-depth / 2 + depth * i / 10) for i in range(11)]
+            for y in reversed(ys) if front else ys:
+                pts.append((y, k * gap))
+            if k < layers - 1:
+                side = -1 if front else 1
+                for i in range(1, 6):
+                    a = math.pi * i / 6
+                    pts.append((side * (depth / 2 + 0.013 * math.sin(a)), k * gap + gap * (1 - math.cos(a)) / 2))
+        return pts
+
+    def sheet(name, pts, mat, half, thick, lift=0.0):
+        bm = bmesh.new()
+        nx = 28
+        rows = []
+        for y, z in pts:
+            row = []
+            for i in range(nx + 1):
+                s = -1 + 2 * i / nx
+                # each layer a little shorter or longer; the top sinks to the sides, with soft folds in it
+                x = s * half * (1 + 0.025 * math.sin(140 * z + 1.0))
+                sag = (z / (gap * layers)) * (-0.014 * s ** 4 + 0.004 * math.sin(5 * s + 12 * y) + 0.003 * math.sin(11 * s - 20 * y))
+                row.append(bm.verts.new((x, y + 0.004 * math.sin(4 * s + 90 * z), z + sag + lift)))
+            rows.append(row)
+        for r0, r1 in zip(rows, rows[1:]):
+            for i in range(nx):
+                bm.faces.new((r0[i], r0[i + 1], r1[i + 1], r1[i]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        me.materials.append(mat)
+        for poly in me.polygons:
+            poly.use_smooth = True
+        thicken(ob, thick)
+        sub = ob.modifiers.new("sub", "SUBSURF")
+        sub.levels = sub.render_levels = 1
+        return ob
+
+    top = (layers - 1) * gap
+    strip = [(-0.045 + 0.02 * i / 4, top) for i in range(5)]
+    objs = [sheet("cloak_folded", path(), wool, width / 2, 0.014),
+            sheet("cloak_folded_trim", strip, trim, width / 2 + 0.002, 0.006, lift=0.017)]
+    place = Matrix.Translation(V((0, 0, 1.2))) @ Matrix.Rotation(math.radians(6), 4, "Z") @ Matrix.Rotation(math.radians(32), 4, "X")
+    for ob in objs:
+        ob.data.transform(place)
+    return objs
+
+
 def import_item(model):
     """An item's game model (media/models/items/<model>.md3) with its texture, frame 0."""
     import md3_import
@@ -1574,6 +1637,8 @@ for _w in WEAPONS:
     ITEM_LAYERS[_w] = ((lambda w=_w: held(w)), False)
 for _w in RANGED:
     ITEM_LAYERS[_w] = ((lambda w=_w: on_back(w)), False)
+# The foldable items' grid pictures (plan foldable-items): <picture>_folded, not worn, so nothing of the doll with them.
+FOLDED = {"wool_cloak_folded": folded_cloak}
 
 
 # ---------------------------------------------------------------- layers
@@ -1644,6 +1709,16 @@ def main():
         objs = build()
         layer(out(item), objs, holdout=stand_in if wraps else ())
         remove(objs)
+    for item, build in FOLDED.items():
+        if wanted(item):
+            objs = build()
+            rims = [bpy.data.objects[name] for name in ("rim", "rim2")]
+            for o in rims:  # from behind they would burn out a lying thing's top
+                o.hide_render = True
+            layer(out(item), objs, hidden=room_objs + stand_in)
+            for o in rims:
+                o.hide_render = False
+            remove(objs)
     for n, face in enumerate(faces()):
         if not wanted("figure_%d" % n) and not wanted("hand_%d" % n):
             continue

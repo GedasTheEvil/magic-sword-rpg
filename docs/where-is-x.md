@@ -46,6 +46,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | A table aligned in the terminal (`tools/table.py show FILE`) | `tools/table.py` |
 | Media groups: files found in their group folders, the rules checked (`Paths::find`, `findDir`, `modelStem`, `mapDirs`, `media_paths.placed`) | `core/paths.*`, `tools/media_paths.py`, `tools/media_check.py`, [development.md](development.md#media-groups) |
 | Item inventory pictures (rendered from the models, placeholders) | `tools/item_pictures.py`, `media/textures/inventory/` |
+| Folded items: the grid's folded picture (`itemGridPictureFile`), the doll's whole one (`itemPictureFile`, `ItemPictures::dollCells`), rendering one (`FOLDED`) | `world/tables.*`, `rules/character_screen.*`, `game/item_icons.*`, `tools/paper_doll.py` |
 | Indoor map: indoor.map parser, sectors, polygon and volume checks, sector under a point (`loadIndoor`, `sectorHolding`) | `world/indoor.*` |
 | Party movement: walking, running, steps, slopes, walls, headroom, jumps, falls, wading, footsteps (`moveBody`, `Ground`) | `world/movement.*`, `world/body.h` |
 | Collision boxes of decor and monsters: walking round, stepping onto, jumping over (`Obstacle`, `ObstacleGround`, `box` column) | `world/collision.*`, `world/collision_box.h`, `game/world_scene.cpp` (`addObstacle`), `game/fight.cpp` (`addObstacles`: the living monsters') |

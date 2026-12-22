@@ -336,16 +336,21 @@ std::string skillInfo(const PartyTables& tables, const Character& c, Skill skill
 const AlphaMask& ItemPictures::mask(const ItemRow& item) {
 	auto [it, added] = masks_.try_emplace(item.picture);
 	if (added) {
-		PngGrid<std::uint8_t> png = readPngAlpha(Paths::find(mediaDir_ + "textures/inventory", item.picture + ".png"));
+		PngGrid<std::uint8_t> png = readPngAlpha(itemPictureFile(item, mediaDir_));
 		it->second = {png.width, png.height, std::move(png.cells)};
 	}
 	return it->second;
 }
 
 ItemCells ItemPictures::cells(const ItemRow& item) {
+	auto [it, added] = folded_.try_emplace(item.picture);
+	if (added && itemGridPictureFile(item, mediaDir_) != itemPictureFile(item, mediaDir_))
+		it->second = itemCellsOf(item, mediaDir_);
+	return it->second ? *it->second : dollCells(item);
+}
+
+ItemCells ItemPictures::dollCells(const ItemRow& item) {
 	const AlphaMask& m = mask(item);
-	if (m.width <= 0 || m.height <= 0)
-		return {};
 	return {std::max(1, itemCells(m.width)), std::max(1, itemCells(m.height))};
 }
 
@@ -393,7 +398,7 @@ dollLayers(const CharacterScreenLayout& layout, const Tables& tables, const Char
 		const ItemRow* row = on.empty() ? nullptr : tables.item(on.id);
 		if (row == nullptr)
 			return;
-		const ItemCells cells = pictures.cells(*row);
+		const ItemCells cells = pictures.dollCells(*row);
 		DollLayer l{.position = position, .w = cells.w * ITEM_CELL_PIXELS, .h = cells.h * ITEM_CELL_PIXELS};
 		if (row->dollPlaced) {
 			l.x = row->dollX;

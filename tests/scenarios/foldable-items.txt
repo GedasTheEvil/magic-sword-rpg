@@ -1,0 +1,15 @@
+# Plan foldable-items: the cloak folded in Darius's grid, then dragged onto the doll: whole on his back; taken off by its hem, folded in the hand and the grid.
+map test-region
+at 99 240
+give 1 wool_cloak
+character 1
+wait 5
+shot folded
+drag 39.7 8 74.8 40
+wait 5
+expect worn 1 == 1
+shot worn
+drag 74.8 50 40 40
+wait 5
+expect worn 1 == 0
+shot taken-off
