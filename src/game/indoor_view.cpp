@@ -1,4 +1,5 @@
 #include "indoor_view.h"
+#include "../render/frame_timer.h"
 
 #include "../core/paths.h"
 #include "../render/gl/gl_includes.h"
@@ -112,6 +113,7 @@ void IndoorView::draw() {
 			glVertexAttrib4f(DefaultShader::COLOUR, 1.f, 1.f, 1.f, 1.f);
 			glBindVertexArray(p.vao);
 			glDrawElements(GL_TRIANGLES, p.count, GL_UNSIGNED_INT, nullptr);
+			FrameTimer::drew(p.count);
 		}
 	glBindVertexArray(0);
 	glDisable(GL_CULL_FACE);

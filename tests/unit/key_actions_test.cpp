@@ -17,6 +17,7 @@ TEST_CASE("key actions: no action on a walk key; F5 and F9 quick save and load, 
 		CHECK_FALSE(std::ranges::contains(WALK_KEYS, b.key));
 	CHECK(actionOf(SDL_SCANCODE_F5, false) == Action::QuickSave);
 	CHECK(actionOf(SDL_SCANCODE_F9, false) == Action::QuickLoad);
+	CHECK(actionOf(SDL_SCANCODE_F3, false) == Action::FpsOverlay); // plan perf-tools
 }
 
 TEST_CASE("key actions: a key's action, an action's first key, the debug keys behind their flag") {

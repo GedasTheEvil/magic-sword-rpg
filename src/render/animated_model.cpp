@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 #include "animated_model.h"
+#include "frame_timer.h"
 #include "lighting.h"
 #include "shadow_maps.h"
 #include "textures.h"
@@ -151,6 +152,7 @@ void AnimatedModel::draw(
 		glVertexAttrib4f(DefaultShader::COLOUR, 1.f, 1.f, 1.f, 1.f); // no colour array: the tint is the colour
 		glBindBuffer(GL_ARRAY_BUFFER, 0);
 		glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(mesh.indices.size()), GL_UNSIGNED_INT, nullptr);
+		FrameTimer::drew(static_cast<int>(mesh.indices.size()));
 		glBindVertexArray(0);
 	}
 	if (blend)

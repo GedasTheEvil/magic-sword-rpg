@@ -1,12 +1,12 @@
 # Shadow draw distance: the sun's cascades and light shadows reach only as far as they pay
 
-Status: draft 2026-12-21, size M, needs [perf-tools](perf-tools.tooling.draft.opus.md) first.
+Status: draft 2026-12-21, size M, needs [perf-tools](solved/perf-tools.tooling.md) first.
 
 ## Idea
 
 Shadows (plan realistic-shadows: sun cascades in `src/render/sun_shadow.*`, light cube maps in `shadow_maps.*`,
 terrain casters by range in `terrain_view.h`) are likely the most costly pass outdoors. Use
-[perf-tools](perf-tools.tooling.draft.opus.md) numbers to cut their reach where nobody sees the difference.
+[perf-tools](solved/perf-tools.tooling.md) numbers to cut their reach where nobody sees the difference.
 
 ## Plan
 
@@ -15,7 +15,8 @@ terrain casters by range in `terrain_view.h`) are likely the most costly pass ou
   Casters: cull small decor from the far cascades (a grass tuft needs no shadow at 80 m).
 * Lights: cube maps only for lights within a range of the party (beyond it the light shines without a shadow), and
   re-render a light's cube map only when something in it moved.
-* A quality setting (shadow distance near/normal/far) on the Graphics tab ([graphics-options](graphics-options.feature.md)).
+* A quality setting (shadow distance near/normal/far) on the Graphics tab ([graphics-options](graphics-options.feature.md)). The tab is full (7 rows, perf-tools):
+  make room first (`mainMenuLayout` in `src/rules/main_menu.cpp`: lower rows for an eighth, a scrolled list for more).
 
 ## Play-test
 

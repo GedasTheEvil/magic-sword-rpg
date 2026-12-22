@@ -582,8 +582,9 @@ chosen. Credits (plan [credits](plan/credits.feature.md)): a page of `content/cr
 and story are fictional), scrolled with Up, Down or the wheel; Enter, Escape or a click goes back. A plan that adds an
 asset from someone else adds its line there.
 Options (plan [graphics-options](plan/graphics-options.feature.md)) has three tabs, by a click, Q and E or Tab: Graphics (full
-screen, resolution, brightness, UI scale, VSync, texture filtering off to 8x: the ground and walls seen aslant), Sound (sound and
-music volume), Controls (mouse sensitivity in free look, invert mouse, always run). Every quality setting to come gets
+screen, resolution, brightness, UI scale, VSync, texture filtering off to 8x: the ground and walls seen aslant, Show
+FPS: the frames a second in the view's top right corner, off by default, F3 in the game too), Sound (sound and music
+volume), Controls (mouse sensitivity in free look, invert mouse, always run). Every quality setting to come gets
 its row on Graphics. Apply takes the changes of all tabs, at once, and keeps the page open, Back drops what was not
 applied; kept in
 `~/.config/magic-sword-rpg/settings.ini`, command-line flags win. The UI scale (plan

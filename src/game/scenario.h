@@ -84,6 +84,8 @@ void beforeEvents(const View& view);
 [[nodiscard]] const bool* keyboard(const bool* real);
 // After the frame is drawn, before the swap: a pending shot written. True once the run is over: end the game.
 bool afterDraw(int width, int height);
+// Ends a run early without failing it, the commands left not run (a benchmark's time limit, plan perf-tools).
+void stop(const std::string& why);
 // At the end of the game: in a run its result printed (and in tests/out/<name>/result.txt) and its exit code;
 // `status` else.
 int finish(int status);

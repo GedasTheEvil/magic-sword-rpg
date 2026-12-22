@@ -1,11 +1,11 @@
 # Low-poly stand-ins for far-away models (level of detail)
 
-Status: draft 2026-12-21, size L, needs [perf-tools](perf-tools.tooling.draft.opus.md) first.
+Status: draft 2026-12-21, size L, needs [perf-tools](solved/perf-tools.tooling.md) first.
 
 ## Idea
 
 Far-away models (trees, buildings, walkers, monsters) drawn as low-poly stand-ins, if
-[perf-tools](perf-tools.tooling.draft.opus.md) shows triangle count or vertex work matters (not draw calls, not
+[perf-tools](solved/perf-tools.tooling.md) shows triangle count or vertex work matters (not draw calls, not
 fill rate). Likely pairs with [draw-distance](draw-distance.feature.draft.opus.md).
 
 ## Plan

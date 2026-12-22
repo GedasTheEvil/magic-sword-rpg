@@ -1,4 +1,5 @@
 #include "skinned_model.h"
+#include "frame_timer.h"
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -114,6 +115,7 @@ void SkinnedModel::Draw(int clip, const FrameBlend& f, const DefaultShader::Styl
 		glBindVertexArray(vao_);
 		glVertexAttrib4f(DefaultShader::COLOUR, 1.f, 1.f, 1.f, 1.f); // no colour array: the tint is the colour
 		glDrawElements(GL_TRIANGLES, indices, GL_UNSIGNED_INT, nullptr);
+		FrameTimer::drew(indices);
 		glBindVertexArray(0);
 	}
 	Skin::set(nullptr, 0);

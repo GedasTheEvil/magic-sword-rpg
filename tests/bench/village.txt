@@ -1,0 +1,15 @@
+# Benchmark spot (plan perf-tools): Laumkiemis' square at noon: houses, villagers, animals; round once, then a walk.
+map pagirys
+at 230 300
+face 0
+time 12:00
+weather clear
+size 1920x1080
+wait 60
+hold Left 188
+hold W 250
+hold Left 188
+hold W 250
+hold Right 188
+hold W 250
+wait 126

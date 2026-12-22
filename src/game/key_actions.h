@@ -29,6 +29,7 @@ enum class Action {
 	FreeLook, // plan monster-combat: the mouse turns the view
 	QuickSave, // F5 (plan save-load)
 	QuickLoad, // F9
+	FpsOverlay, // F3 (plan perf-tools): FPS, the passes' times, off
 	DebugKill, // the nearest monster killed (plan monster-combat)
 	DebugRespawn, // the map's monsters back, its kills forgotten (plan monster-combat)
 	DebugHurt, // the selected one loses 3 health (plan portraits)
@@ -61,6 +62,7 @@ inline constexpr auto KEY_BINDINGS = std::to_array<KeyBinding>({
 	{SDL_SCANCODE_C, Action::Spellbook},
 	{SDL_SCANCODE_I, Action::Character},
 	{SDL_SCANCODE_TAB, Action::FreeLook},
+	{SDL_SCANCODE_F3, Action::FpsOverlay},
 	{SDL_SCANCODE_F5, Action::QuickSave},
 	{SDL_SCANCODE_F9, Action::QuickLoad},
 	{SDL_SCANCODE_K, Action::DebugKill, true},

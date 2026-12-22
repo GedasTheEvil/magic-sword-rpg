@@ -36,7 +36,7 @@ does the same for one model's frames ([modeling.md](modeling.md#tools)).
 
 `./Play` or `bin/game` from the repo root: the main menu (plan main-menu), its New game the party creation screen (plan
 party-create; Accept or Enter starts with the party made), then the first region, Pagirys (`content/maps/regions/pagirys`, plan village-map). Any flag below but `--size`, `--ui-skin`,
-`--no-sound` and `--frames` skips the menu and the screen (the default party), as `--quick` does; `--create` shows the screen and `--menu` the menu
+`--no-sound`, `--fps` and `--frames` skips the menu and the screen (the default party), as `--quick` does; `--create` shows the screen and `--menu` the menu
 even so (with `--shot`: a shot of it). `--map DIR` another region,
 `--at X Z`, `--yaw DEG` and `--pitch DEG` a place in it, `--entrance ID` indoors an entrance,
 `--time HH:MM` the clock's start, `--weather SKY` the sky all day (clear, few, cloudy, overcast, rain, snow),
@@ -49,7 +49,7 @@ and load; the keys' table: `src/game/key_actions.h`, debug keys behind `DEBUG_KE
 Down look, End looks ahead, Tab switches free look and the fixed camera (the right mouse button held shows the info box), 1 to 4
 select a character (or a click on its portrait), a click on the selected one's portrait or I opens its screen (drag items
 in its grid, onto its doll, onto a portrait; a portrait shows that character), C opens the spellbook (or its button),
-Escape closes them, else opens the main menu over the paused game; F5 and F9 quick save and load. `--character N` starts on character N's screen (1 to 4), `--points N AMOUNT` gives character N skill points (plan character-skills-page), `--skill N SKILL RANK` gives
+Escape closes them, else opens the main menu over the paused game; F5 and F9 quick save and load; F3 (or `--fps`) the FPS overlay, `--bench SCRIPT` a benchmark ([development.md](development.md#performance)). `--character N` starts on character N's screen (1 to 4), `--points N AMOUNT` gives character N skill points (plan character-skills-page), `--skill N SKILL RANK` gives
 character N a skill at a rank for a play-test (`--skill 1 heavy_armour expert`). `--without ITEM` takes an item from the party (a locked door without its key: `--without crypt_key`); with `--use`, a switch or a mover's face in reach is used too (`--frames 120` to see it move). Portraits (plan portraits): H hurts the
 selected character by 3 (a debug key until combat), `--hurt N HP` hurts character N after the first frame (`--shot
 --frames 3`: its hurt face), `--condition N CONDITION` sets a condition (`--condition 2 poisoned`).

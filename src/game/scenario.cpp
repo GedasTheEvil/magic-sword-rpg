@@ -694,6 +694,13 @@ bool afterDraw(int width, int height) {
 	return gRun.next >= gRun.script.commands.size();
 }
 
+void stop(const std::string& why) {
+	if (gRun.mode != Mode::Run || gRun.next >= gRun.script.commands.size())
+		return;
+	gRun.result << "stopped at L" << gRun.script.commands[gRun.next].line << ": " << why << '\n';
+	gRun.next = gRun.script.commands.size();
+}
+
 int finish(int status) {
 	if (gRun.mode != Mode::Run)
 		return status;

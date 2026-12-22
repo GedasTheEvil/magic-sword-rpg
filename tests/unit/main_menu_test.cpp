@@ -245,6 +245,14 @@ TEST_CASE("options: the UI scale steps by 10 between its ends, on the Graphics t
 	CHECK(std::ranges::contains(optionRows(OptionTab::Graphics), OptionRow::UiScale));
 }
 
+TEST_CASE("options: Show FPS is off at the start and flips, on the Graphics tab (plan perf-tools)") {
+	Settings s;
+	CHECK(optionValue(s, OptionRow::ShowFps) == "Off");
+	stepOption(s, OptionRow::ShowFps, 1, SIZES);
+	CHECK(s.graphics.showFps);
+	CHECK(std::ranges::contains(optionRows(OptionTab::Graphics), OptionRow::ShowFps));
+}
+
 TEST_CASE("main menu: the resolution steps through the sizes from any size") {
 	Settings s;
 	s.display.width = 1300;

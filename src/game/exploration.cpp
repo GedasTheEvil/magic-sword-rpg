@@ -1,8 +1,10 @@
 #include "exploration.h"
+#include "fps_overlay.h"
 #include "gl_window.h"
 #include "saves.h"
 #include "../core/logger.h"
 #include "../core/timer.h"
+#include "../render/frame_timer.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/precipitation.h"
 #include "../render/ui_draw.h"
@@ -507,6 +509,12 @@ bool Exploration::handle(const SDL_Event& event) {
 	context_.pointer = !g.cam.freeLook;
 	if (keyDown) // a key may change the screen: the info box goes (plan right-click-info)
 		ui::releaseInfo();
+	// The FPS overlay's key (plan perf-tools) on every screen but the main menu: Options' row does it there.
+	if (keyDown && !menu_.isOpen() && actionOf(event.key.scancode) == Action::FpsOverlay) {
+		p_.settings.graphics.showFps = FpsOverlay::step();
+		SettingsFile::save(p_.settings);
+		return true;
+	}
 	// The top screen takes what it wants: a building's or the rest screen all, the character's its keys and clicks.
 	if (Screen* top = screens_.top(); event.type != SDL_EVENT_QUIT && top != nullptr && top->handle(event, context_)) {
 		if (context_.trip) // a building's screen or the travel prompt (plan map-links)
@@ -754,6 +762,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 }
 
 bool Exploration::update(int frame) {
+	const FrameTimer::Scope timed(Perf::Pass::Update);
 	takeMenuRequest();
 	if (menu_.ending() || loaded_) // the main menu's New game or Exit (plan main-menu), a saved game loaded
 		return false;
@@ -1063,7 +1072,6 @@ void Exploration::draw(int w, int h) {
 	const Float3 sunColour = day.sun;
 	dimDay(day, clouds);
 	easeGlare(drawView(w, h, day, clouds));
-	followMinimap();
 	if (grabPicture_ || quickSave_) { // plan save-load: the view, before the bar and the screens over it
 		picture_ = GrabSavePicture(w, h);
 		grabPicture_ = false;
@@ -1072,6 +1080,8 @@ void Exploration::draw(int w, int h) {
 		quickSave_ = false;
 		saveInto(QUICK_SLOT, "Quick save");
 	}
+	const FrameTimer::Scope timed(Perf::Pass::Ui);
+	followMinimap();
 	const ScreenContext shown = screenContext();
 	if (!menu_.isOpen()) { // the main menu hides the bar (plan main-menu)
 		p_.hud.draw(hudFrame(sunColour, shown), w, h, now_);
@@ -1107,7 +1117,10 @@ float Exploration::drawView(int w, int h, const Daylight& day, const Clouds& clo
 	if (indoors() != nullptr)
 		return 0.f; // no rain, no glare indoors
 	// plan rain
-	Precipitation::draw(clouds, g.cam.body.x, g.cam.eye(), g.cam.body.z, static_cast<float>(now_) / 1000.f);
+	{
+		const FrameTimer::Scope timed(Perf::Pass::Effects);
+		Precipitation::draw(clouds, g.cam.body.x, g.cam.eye(), g.cam.body.z, static_cast<float>(now_) / 1000.f);
+	}
 	// The glare: the view turned to a sun in the open, what the clouds leave of it; none at night.
 	const ViewRay ahead = RayThrough(g.cam, 0.f, 0.f, static_cast<float>(w) / static_cast<float>(h));
 	const float cosine = ahead.dx * day.sunAt[0] + ahead.dy * day.sunAt[1] + ahead.dz * day.sunAt[2];

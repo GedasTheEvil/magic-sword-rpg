@@ -90,6 +90,10 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 			o.sound = false;
 			continue;
 		}
+		if (option == "--fps") {
+			o.fps = true;
+			continue;
+		}
 		if (option == "--party-dump") {
 			o.partyDump = o.playFlag = true;
 			continue;
@@ -161,6 +165,9 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 		else if (option == "--play") {
 			o.script = Paths::fromLaunchDir(value);
 			o.play = true;
+		} else if (option == "--bench") {
+			o.script = Paths::fromLaunchDir(value);
+			o.bench = true;
 		} else if (option == "--ui-skin") {
 			if (!std::filesystem::is_directory(MEDIA_DIR "textures/ui/" + std::string(value))) {
 				std::println(stderr, "No UI skin {}: no directory media/textures/ui/{}", value, value);
@@ -220,7 +227,7 @@ bool ApplyScript(Options& o) {
 		}
 		o.startDate = date;
 	}
-	if (s.size) {
+	if (s.size && !(o.bench && o.sizeGiven)) { // a benchmark at another size: --size wins
 		o.width = s.size->first;
 		o.height = s.size->second;
 		o.sizeGiven = true;

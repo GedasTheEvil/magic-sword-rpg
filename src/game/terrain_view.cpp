@@ -1,4 +1,5 @@
 #include "terrain_view.h"
+#include "../render/frame_timer.h"
 
 #include "../core/paths.h"
 #include "../render/gl/batch.h"
@@ -226,6 +227,7 @@ void TerrainView::draw() {
 			if (p.opaque > 0) {
 				glDisable(GL_BLEND);
 				glDrawElements(GL_TRIANGLES, p.opaque, GL_UNSIGNED_INT, nullptr);
+				FrameTimer::drew(p.opaque);
 			}
 			if (p.blended > 0) {
 				glEnable(GL_BLEND);
@@ -236,6 +238,7 @@ void TerrainView::draw() {
 					GL_UNSIGNED_INT,
 					bufferOffset(static_cast<size_t>(p.opaque) * sizeof(std::uint32_t))
 				);
+				FrameTimer::drew(p.blended);
 				glDepthMask(GL_TRUE);
 			}
 		}

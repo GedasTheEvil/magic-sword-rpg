@@ -354,6 +354,7 @@ constexpr std::array OPTIONS = {
 	),
 	onOff<&Settings::graphics, &Settings::Graphics::vsync>(OptionRow::Vsync, OptionTab::Graphics, "VSync"),
 	OptionDef{OptionRow::TextureFiltering, OptionTab::Graphics, "Texture filtering", filteringText, stepFiltering},
+	onOff<&Settings::graphics, &Settings::Graphics::showFps>(OptionRow::ShowFps, OptionTab::Graphics, "Show FPS"),
 	percent<&Settings::sound, &Settings::Sound::effects, VOLUME_STEP, 0, 100>(
 		OptionRow::EffectsVolume,
 		OptionTab::Sound,

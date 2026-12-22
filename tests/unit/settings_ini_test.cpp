@@ -27,6 +27,7 @@ TEST_CASE("settings: an empty file keeps the defaults") {
 	CHECK(s.display.uiScale == 100); // plan ui-scale
 	CHECK(s.graphics.vsync); // plan graphics-options: a file from before it
 	CHECK(s.graphics.anisotropy == 8);
+	CHECK_FALSE(s.graphics.showFps); // plan perf-tools
 	CHECK(s.sound.effects == 100);
 	CHECK(s.mouse.sensitivity == 100);
 	CHECK_FALSE(s.mouse.invertY);
@@ -68,7 +69,7 @@ TEST_CASE("settings: a bad line warns and keeps the default") {
 TEST_CASE("settings: the written file reads back the same") {
 	Settings s;
 	s.display = {.width = 1600, .height = 900, .fullscreen = true, .brightness = 85, .uiScale = 130};
-	s.graphics = {.vsync = false, .anisotropy = 2};
+	s.graphics = {.vsync = false, .anisotropy = 2, .showFps = true};
 	s.sound = {.effects = 30, .music = 70};
 	s.mouse = {.sensitivity = 140, .invertY = true};
 	s.controls.alwaysRun = true;

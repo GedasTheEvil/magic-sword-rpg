@@ -14,7 +14,7 @@ struct GlWindow {
 	// SDL_WINDOW_OPENGL is added to flags. False: SDL's error is logged under "graphics" and the window closed.
 	bool open(const char* title, int width, int height, SDL_WindowFlags flags);
 	void close();
-	void swap() const { SDL_GL_SwapWindow(window); }
+	void swap() const; // a frame's end for the timers too (render/frame_timer.h)
 	// The drawable's size in pixels (high-DPI aware), the height at least 1.
 	void pixelSize(int& width, int& height) const;
 };

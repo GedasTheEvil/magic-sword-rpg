@@ -91,6 +91,7 @@ class Exploration {
 	bool update(int frame);
 	// The game ended for the main menu's New game (plan main-menu): the party's creation comes next.
 	[[nodiscard]] bool newGame() const { return menu_.ending() == MenuAction::NewGame; }
+	[[nodiscard]] bool menuOpen() const { return menu_.isOpen(); }
 	// A saved game to play on (plan game-state-complete; save-load's Load calls it): the game ends after this frame,
 	// main plays `state` next (GameEnd::Load).
 	void load(std::unique_ptr<GameState> state) { loaded_ = std::move(state); }

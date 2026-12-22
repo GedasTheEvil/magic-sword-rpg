@@ -46,6 +46,8 @@ struct Options {
 	int shotFrames = 3;
 	int width = 1280, height = 720;
 	bool sizeGiven = false; // --size or a script's `size`: it wins over the settings' window (plan main-menu)
+	bool fps = false; // --fps: the FPS overlay on (plan perf-tools)
+	bool bench = false; // --bench: the script is a benchmark's (plan perf-tools, bench.h)
 	std::string script; // a scenario script (plan scenario-runner): run, or with --play its setup only
 	bool play = false;
 	std::optional<int> startMinute; // --time, a script's `time` (plan time-of-day)

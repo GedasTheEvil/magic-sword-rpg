@@ -48,6 +48,7 @@ enum class OptionRow : std::uint8_t {
 	UiScale,
 	Vsync,
 	TextureFiltering,
+	ShowFps,
 	EffectsVolume,
 	MusicVolume,
 	MouseSensitivity,

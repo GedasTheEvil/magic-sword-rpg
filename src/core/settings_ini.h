@@ -24,6 +24,7 @@ struct Settings {
 	struct Graphics {
 		bool vsync = true; // a frame waits for the display
 		int anisotropy = 8; // the ground's and walls' textures seen aslant: 1 (off), 2, 4 or 8 (render/textures.h)
+		bool showFps = false; // the FPS overlay (game/fps_overlay.h; plan perf-tools)
 		bool operator==(const Graphics&) const = default;
 	} graphics;
 	struct Sound {

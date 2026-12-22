@@ -99,7 +99,7 @@ export GATE_STATS:=$(BUILD)/.gate-build
 $(shell rm -f $(GATE_STATS))
 GATE_REPORT=@./tools/load_gate.sh report build
 
-.PHONY: all check clean format format-check format-check-changed layers tidy tidy-push tidy-all complexity tidy-fix model-viewer run-model-viewer unit unit-serial shot test
+.PHONY: all check clean format format-check format-check-changed layers tidy tidy-push tidy-all complexity tidy-fix model-viewer run-model-viewer unit unit-serial shot test bench
 
 # The game and every tool, so a change to shared code cannot break a tool unseen.
 all: $(EXECUTABLE) $(VIEWER) $(UNIT) $(TABLECHECK) $(MAPCHECK)
@@ -240,5 +240,10 @@ test: $(EXECUTABLE) unit
 shot: $(EXECUTABLE)
 	@mkdir -p tests/out
 	xvfb-run -a -s "-screen 0 1280x1024x24" timeout -k 5 30 $(EXECUTABLE) --shot $(or $(OUT),tests/out/shot.png)
+
+# `make bench [SIZE=2560x1440]`: every benchmark spot in a window, VSync off, about two minutes; the summary in
+# tests/out/bench/summary.txt (tools/bench.sh, docs/development.md, Performance). HEADLESS=1 for agents.
+bench: $(EXECUTABLE)
+	@./tools/bench.sh $(if $(SIZE),--size $(SIZE))
 
 -include $(DEPS)

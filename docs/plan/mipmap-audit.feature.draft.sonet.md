@@ -1,12 +1,12 @@
 # Mipmaps: every texture drawn in the 3D world mipmapped, measured
 
-Status: draft 2026-12-21, size S, needs [perf-tools](perf-tools.tooling.draft.opus.md) first.
+Status: draft 2026-12-21, size S, needs [perf-tools](solved/perf-tools.tooling.md) first.
 
 ## Idea
 
 Most world textures already load `TexFilter::Mipmapped` (trilinear + anisotropic, `src/render/textures.h`). Check
 every texture the 3D view draws is mipmapped (model textures from `.glb`/MD3, terrain surfaces, water, sky, decor
-cards, hair cards), fix the ones that are not, and measure with [perf-tools](perf-tools.tooling.draft.opus.md).
+cards, hair cards), fix the ones that are not, and measure with [perf-tools](solved/perf-tools.tooling.md).
 
 ## Plan
 

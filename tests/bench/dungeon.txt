@@ -1,0 +1,12 @@
+# Benchmark spot (plan perf-tools): the test dungeon's hall: a brazier and torches, each light with its shadow map.
+map test-dungeon
+at 6 10
+face 0
+size 1920x1080
+wait 60
+hold Left 376
+hold W 90
+hold Left 376
+hold W 90
+hold Right 376
+wait 132

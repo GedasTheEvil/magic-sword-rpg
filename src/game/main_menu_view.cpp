@@ -1,4 +1,5 @@
 #include "main_menu_view.h"
+#include "fps_overlay.h"
 #include "saves.h"
 #include "scenario.h"
 #include "shot.h"
@@ -86,6 +87,7 @@ void ApplySettings(const GlWindow& window, const Settings& settings, const Setti
 	SDL_GL_SetSwapInterval(settings.graphics.vsync ? 1 : 0);
 	ui::setScale(settings.display.uiScale);
 	setAnisotropy(settings.graphics.anisotropy);
+	FpsOverlay::show(settings.graphics.showFps); // plan perf-tools
 	const Settings::Display& d = settings.display;
 	if (before == nullptr || before->display.fullscreen != d.fullscreen)
 		SDL_SetWindowFullscreen(window.window, d.fullscreen);
@@ -507,6 +509,7 @@ MenuAction RunTitleMenu(
 		int w = 0, h = 0;
 		window.pixelSize(w, h);
 		view.draw(menu, w, h);
+		FpsOverlay::draw(w, h);
 		Brightness::apply(w, h);
 		if (ShotTaken(o.shotPath, o.shotFrames, frame, w, h, status) || Scenario::afterDraw(w, h))
 			return MenuAction::Exit;

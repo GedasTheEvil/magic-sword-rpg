@@ -242,6 +242,32 @@ list's quads (a, b, d / b, c, d). The draft map clips with a scissor box (no use
 The journal's creature photo draws the model's vertex array with the `Lit` default program
 (`AnimatedModel::Show` with a `Style`, plan gl-core-world), its sketch with `Colour`.
 
+## Performance
+
+Measure first, then cut where it pays (plan perf-tools). Two tools over the same timers (`src/render/frame_timer.*`; the
+numbers, texts and layout without GL: `src/core/perf_stats.*`):
+
+* **The FPS overlay** (F3 in the game, Options' Show FPS, `--fps`): frames a second, the average and the worst frame
+  of the last second; F3 again adds a row per pass, the costliest one red; again: off. With VSync on the frame time is
+  the display's (the rest is the row "Wait (swap)"): judge the passes, or turn VSync off.
+* **The benchmark**: `make bench` (`SIZE=2560x1440` for another window) plays every script of `tests/bench/`
+  (`village`, `forest`, `hills`, `dungeon`) in a window, VSync off, and writes `tests/out/bench/summary.txt`: a line a
+  spot, then each spot's passes with min, average, 95th percentile (p95) and max; `<spot>.csv` has the same. At most
+  about two minutes: 1500 frames a spot, the first 60 (5 s at most) not counted, a spot cut after 25 s (marked CUT SHORT: only a part
+  of the path, no fair comparison). One spot: `tools/bench.sh forest`, or `bin/game --bench tests/bench/forest.txt`.
+  The settings are the defaults, not the player's. Every run draws the same frames (the scenario's virtual clock).
+
+Reading them: each moment of a frame belongs to one pass, so the rows add up. CPU and GPU work side by side: the larger
+of the two sums ("All but the wait") is what limits the FPS. "Sun glare" reads the depth back, so its CPU time is the
+wait for the GPU. GPU times are `GL_TIME_ELAPSED` queries read a few frames late.
+
+Before and after a change: `make bench` on both (the old one: `tools/baseline.sh 'make bench'`), the same `SIZE`, an idle
+machine. Agents: `HEADLESS=1 make bench` runs in software (llvmpipe) and says so in the file: good for checking that it
+works and for draw calls and triangles, never as findings; real times come from the user's GPU.
+
+A new pass: `Perf::Pass` and its row in `PASS_NAMES`, then a `FrameTimer::Scope` round its drawing. A new GL draw
+call: `FrameTimer::drew(vertices)` after it. Off, each is one test of a bool.
+
 ## Assets
 
 * `media/models/<category>/<group>/` - Quake 3 MD3 models (`monsters`, `characters`, `items`, `decor`, `villagers`), from dungeon-crawl

@@ -7,15 +7,18 @@
 //                 [--frames N] [--size WxH] [--no-sound] [--party-dump] [--ui-skin NAME] [--character N]
 //                 [--skill N SKILL RANK]... [--points N AMOUNT]... [--hurt N HP]... [--condition N CONDITION]...
 //                 [--create] [--quick] [--menu] [--time HH:MM] [--weather SKY]
-//                 [--without ITEM]... [--play SCRIPT] [SCRIPT.txt]
-// Plain bin/game (with --size, --ui-skin, --no-sound, --frames at most) starts on the main menu (plan main-menu), its
-// New game on the party creation screen (plan party-create); any other flag starts in the game with the default party.
-// Options' choices are kept in ~/.config/magic-sword-rpg/settings.ini (src/core/settings_ini.h); --size and --no-sound
-// win over them, a scenario run and a shot neither read nor write it.
+//                 [--without ITEM]... [--fps] [--play SCRIPT] [--bench SCRIPT] [SCRIPT.txt]
+// Plain bin/game (with --size, --ui-skin, --no-sound, --fps, --frames at most) starts on the main menu (plan
+// main-menu), its New game on the party creation screen (plan party-create); any other flag starts in the game with the
+// default party. Options' choices are kept in ~/.config/magic-sword-rpg/settings.ini (src/core/settings_ini.h); --size
+// and --no-sound win over them, a scenario run and a shot neither read nor write it.
 //   --menu           the main menu first even so (with --shot: a shot of it)
 //   --create         the creation screen first even so (with --shot: a shot of it)
 //   SCRIPT.txt       runs a scenario script headless on the virtual clock, exits with its result; --play SCRIPT runs
 //                    its setup only, then you play (plan scenario-runner, src/game/scenario.h, docs/testing.md)
+//   --bench SCRIPT   runs a benchmark's script (tests/bench/) as a scenario, VSync off, and writes each pass's times
+//                    to tests/out/bench/ (plan perf-tools, src/game/bench.h; every spot: make bench)
+//   --fps            the FPS overlay on, as Options' Show FPS (F3: FPS, the passes' times, off)
 //   --quick          no creation screen: the default party
 //   --map NAME|DIR   the map to show (default pagirys, the first region; plan village-map): its name (found in its
 //                    group of content/maps/, plan media-groups) or its directory: a region (DIR/region.map) or an
@@ -56,15 +59,17 @@
 // unidentified-items; A shows its Awards page, plan awards-page), H hurts the selected character (a debug key, plan
 // portraits), C opens the spellbook (or its button; plan party-ui), Escape closes them, else opens the main menu over
 // the paused game (plan main-menu: Resume, New game, Load, Save, Options, Exit; arrows, Enter, Escape back); F5
-// quick saves, F9 quick loads (plan save-load). Space uses the
+// quick saves, F9 quick loads (plan save-load), F3 steps the FPS overlay (plan perf-tools). Space uses the
 // door in reach (or a click on the view in the fixed camera mode; plan map-links): a corpse's gold (plan
 // monster-combat), a building's screen, another map; else a switch or a door's face (plan map-movers); walking off a
 // region's edge asks to travel on. Q attacks the closest monster in view, a click on a monster attacks it (free look:
 // under the crosshair), a click on a corpse takes its gold (plan monster-combat); K kills the nearest monster and F6
 // brings the map's back (debug keys; the table of keys: key_actions.h).
 
+#include "bench.h"
 #include "character_view.h"
 #include "exploration.h"
+#include "fps_overlay.h"
 #include "options.h"
 #include "party_move.h"
 #include "world_scene.h"
@@ -104,6 +109,7 @@
 #include "../rules/portrait.h"
 #include "../render/fire.h"
 #include "../render/flame_light.h"
+#include "../render/frame_timer.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/mat4.h"
 #include "../render/gl/matrix_stack.h"
@@ -226,6 +232,7 @@ CreateParty(GlWindow& window, const PartyTables& tables, const Options& o, int& 
 		shown.pointer = SDL_GetMouseFocus() == window.window;
 		canvasPoint(mx, my, shown.x, shown.y);
 		view.draw(shown, w, h, GameClock::now());
+		FpsOverlay::draw(w, h);
 		Brightness::apply(w, h);
 		if (ShotTaken(o.shotPath, o.shotFrames, frame, w, h, status) || Scenario::afterDraw(w, h))
 			return std::nullopt;
@@ -429,9 +436,14 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 		int w = 0, h = 0;
 		window.pixelSize(w, h);
 		exploration->draw(w, h);
+		FpsOverlay::draw(w, h, exploration->menuOpen());
 		Brightness::apply(w, h); // plan main-menu: Options' brightness
 		if (ShotTaken(o.shotPath, o.shotFrames, frame, w, h, status) || Scenario::afterDraw(w, h))
 			break;
+		if (Bench::over(mapName(game.mapDir), w, h)) { // plan perf-tools: its time limit
+			Scenario::stop("the time limit");
+			break;
+		}
 		window.swap();
 	}
 	loaded = exploration->takeLoaded();
@@ -485,6 +497,8 @@ int main(int argc, char* argv[]) {
 	// defaults.
 	SettingsFile::setEnabled(o.shotPath.empty() && !Scenario::running());
 	Settings settings = SettingsFile::load();
+	settings.graphics.showFps = settings.graphics.showFps || o.fps;
+	settings.graphics.vsync = settings.graphics.vsync && !o.bench;
 	GlWindow window;
 	const Session session{window, tables, *partyTables, talk, o, settings, errors};
 	FitOut(session, game->party);
@@ -522,6 +536,8 @@ int main(int argc, char* argv[]) {
 		return 1;
 	}
 	ApplySettings(window, settings, &settings); // the brightness, the volumes, the quality
+	if (o.bench)
+		Bench::start(o.script);
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LEQUAL);
 	glClearColor(0.f, 0.f, 0.f, 1.f); // outdoors the sky covers it
@@ -594,6 +610,9 @@ int main(int argc, char* argv[]) {
 			break;
 		}
 		}
+	status = Bench::finish(status);
+	FpsOverlay::release();
+	FrameTimer::release();
 	ui::releaseTextures();
 	window.close();
 	SDL_Quit();

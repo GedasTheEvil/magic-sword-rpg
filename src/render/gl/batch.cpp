@@ -1,4 +1,5 @@
 #include "batch.h"
+#include "../frame_timer.h"
 #include "gl_includes.h"
 #include "matrix_stack.h"
 
@@ -140,6 +141,7 @@ void Batch::end() {
 		GL_STREAM_DRAW
 	);
 	glDrawArrays(glMode(drawn), 0, static_cast<GLsizei>(expanded.size()));
+	FrameTimer::drew(static_cast<int>(expanded.size()));
 }
 
 void drawScreenQuad() {
@@ -159,4 +161,5 @@ void drawScreenQuad() {
 	}
 	glBindVertexArray(vao);
 	glDrawArrays(GL_TRIANGLES, 0, 6);
+	FrameTimer::drew(6);
 }

@@ -1,0 +1,14 @@
+# Benchmark spot (plan perf-tools): Kernave's hill forts, high and open: the whole valley in view, the sun's shadows
+# out to the last cascade.
+map kernave
+at 224 224
+face 180
+time 12:00
+weather clear
+size 1920x1080
+wait 60
+hold Left 376
+hold W 250
+hold Left 376
+hold W 250
+hold Right 188

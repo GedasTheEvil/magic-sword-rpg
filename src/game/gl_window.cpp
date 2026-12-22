@@ -3,6 +3,7 @@
 #include <SDL3/SDL_error.h>
 #include <algorithm>
 #include "../core/logger.h"
+#include "../render/frame_timer.h"
 #include "../render/gl/gl_context.h"
 
 bool GlWindow::open(const char* title, int width, int height, SDL_WindowFlags flags) {
@@ -49,6 +50,12 @@ void GlWindow::close() {
 		SDL_DestroyWindow(window);
 	context = nullptr;
 	window = nullptr;
+}
+
+void GlWindow::swap() const {
+	FrameTimer::beforeSwap();
+	SDL_GL_SwapWindow(window);
+	FrameTimer::afterSwap();
 }
 
 void GlWindow::pixelSize(int& width, int& height) const {

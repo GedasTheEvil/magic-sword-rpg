@@ -3,6 +3,7 @@
 #include "../core/logger.h"
 #include "../core/paths.h"
 #include "../render/flame_light.h"
+#include "../render/frame_timer.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/mat4.h"
 #include "../render/gl/matrix_stack.h"
@@ -194,6 +195,7 @@ void CaptureCasters(
 	const TerrainView* ground,
 	const Body& body
 ) {
+	const FrameTimer::Scope timed(ground != nullptr ? Perf::Pass::SunShadows : Perf::Pass::LightShadows);
 	ShadowMaps::beginCapture();
 	for (const Standing& s : standing) {
 		if (s.hidden || std::hypot(s.x - body.x, s.z - body.z) > CAST_RANGE)
@@ -210,6 +212,28 @@ void CaptureCasters(
 	if (ground != nullptr)
 		ground->castShadows(body.x, body.z, CAST_RANGE);
 	ShadowMaps::endCapture();
+}
+
+// The placed models, the way the party looks (aheadX, aheadZ).
+// Behind the eye's plane by more than the largest model's reach: not drawn (plan village-map: the forest's many
+// trees). Animations still advance.
+void drawStanding(std::vector<Standing>& standing, const Camera& cam, float aheadX, float aheadZ) {
+	const FrameTimer::Scope timed(Perf::Pass::Decor);
+	for (Standing& s : standing) {
+		if (s.hidden)
+			continue;
+		if ((s.x - cam.body.x) * aheadX + (s.z - cam.body.z) * aheadZ < -BEHIND_MARGIN) {
+			s.shared->model->Advance(s.playback);
+			continue;
+		}
+		gMv.push();
+		gMv.translate(s.x, s.y, s.z);
+		gMv.rotate(s.yawDeg, 0.f, 1.f, 0.f);
+		gMv.scale(s.scale, s.scale, s.scale);
+		s.shared->model->Advance(s.playback);
+		s.shared->model->Show(s.playback);
+		gMv.pop();
+	}
 }
 
 } // namespace
@@ -248,38 +272,33 @@ void DrawScene(
 		lightIndoors(indoors->map, flames, lights, cam.body, eye);
 		CaptureCasters(standing, fight, villagers, nullptr, cam.body);
 		Lighting::commit();
+		const FrameTimer::Scope timed(Perf::Pass::Ground);
 		indoors->view->draw();
 	} else if (outdoors != nullptr) {
-		Sky::draw(day, clouds, cam.body.x, eye, cam.body.z);
+		{
+			const FrameTimer::Scope timed(Perf::Pass::Sky);
+			Sky::draw(day, clouds, cam.body.x, eye, cam.body.z);
+		}
 		lightOutdoors(day, flames, lights);
 		CaptureCasters(standing, fight, villagers, outdoors->view.get(), cam.body);
 		Lighting::commit();
+		const FrameTimer::Scope timed(Perf::Pass::Ground);
 		outdoors->view->draw();
 	}
 	Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
-	// Behind the eye's plane by more than the largest model's reach: not drawn (plan village-map: the forest's many
-	// trees). Animations still advance.
 	const float yaw = cam.yawDeg * std::numbers::pi_v<float> / 180.f;
 	const float aheadX = -std::sin(yaw), aheadZ = -std::cos(yaw);
-	for (Standing& s : standing) {
-		if (s.hidden)
-			continue;
-		if ((s.x - cam.body.x) * aheadX + (s.z - cam.body.z) * aheadZ < -BEHIND_MARGIN) {
-			s.shared->model->Advance(s.playback);
-			continue;
-		}
-		gMv.push();
-		gMv.translate(s.x, s.y, s.z);
-		gMv.rotate(s.yawDeg, 0.f, 1.f, 0.f);
-		gMv.scale(s.scale, s.scale, s.scale);
-		s.shared->model->Advance(s.playback);
-		s.shared->model->Show(s.playback);
-		gMv.pop();
+	drawStanding(standing, cam, aheadX, aheadZ);
+	{
+		const FrameTimer::Scope timed(Perf::Pass::Creatures);
+		fight.draw(cam.body.x, cam.body.z, aheadX, aheadZ);
+		villagers.draw(cam.body.x, cam.body.z, aheadX, aheadZ);
 	}
-	fight.draw(cam.body.x, cam.body.z, aheadX, aheadZ);
-	villagers.draw(cam.body.x, cam.body.z, aheadX, aheadZ);
-	if (outdoors != nullptr)
+	if (outdoors != nullptr) {
+		const FrameTimer::Scope timed(Perf::Pass::Water);
 		outdoors->view->drawWater();
+	}
+	const FrameTimer::Scope timed(Perf::Pass::Effects);
 	for (const Flame& f : flames) // after everything opaque: the sprites do not write depth
 		Fire::draw(fireOf(f.kind), f.x, f.y, f.z, f.seed);
 	fight.drawSpells(); // plan magic-normal-spells
@@ -287,6 +306,7 @@ void DrawScene(
 }
 
 float SunOpen(const Camera& cam, const Float3& sunAt, int width, int height) {
+	const FrameTimer::Scope timed(Perf::Pass::Glare); // the read-back waits for the GPU
 	constexpr float AWAY = 100.f; // the sun's point inside the far clip
 	constexpr int SPREAD = 6, STEP = 3; // a 5x5 grid of samples, STEP pixels apart
 	const Vec4 clip = gProj.top() * (gMv.top() * Vec4{

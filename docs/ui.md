@@ -99,6 +99,10 @@ consequence on a field, Yes and No. Credits (plan credits; text `content/credits
 `src/rules/credits_text.*`): a panel, its title on a label, one field of `CREDITS_SHOWN` rows (a heading over a rule; a
 lone text centred; name, author, licence in columns), `^` / `v` when there is more, a Back tile. The keyboard focus and the pointer's hover are one (`MainMenu::focus`).
 
+The FPS overlay (plan perf-tools; `src/game/fps_overlay.*`, texts and layout `src/core/perf_stats.h`) is a field in the
+view's top right corner on the HUD's square canvas (so it follows the UI scale), over every screen: two lines, or (not over
+the main menu) a table of the frame's passes, the costliest in `inkRed`. The Options page's Graphics tab is full with its row (7).
+
 The monster info box (plan [monster-info](plan/solved/monster-info.feature.md); `src/game/monster_info_view.*`,
 layout `ui::monsterInfoLayout`, text `src/rules/monster_info.h`) is a box over the view while the right button is held
 on a monster: the name on a field label, the health bar (`healthColour`), the model drawn live in a dark square (its

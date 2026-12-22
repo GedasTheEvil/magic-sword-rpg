@@ -1,4 +1,5 @@
 #include "shadow_maps.h"
+#include "frame_timer.h"
 #include "gl/gl_context.h"
 #include "gl/gl_includes.h"
 #include "gl/gl_state.h"
@@ -193,6 +194,7 @@ void drawCaster(const ShadowMaps::Caster& c, const Mat4& viewProjection, const U
 			GL_UNSIGNED_INT,
 			std::bit_cast<const void*>(static_cast<size_t>(c.first) * sizeof(std::uint32_t))
 		);
+		FrameTimer::drew(c.indices);
 		glBindVertexArray(0);
 		return;
 	}
@@ -205,6 +207,7 @@ void drawCaster(const ShadowMaps::Caster& c, const Mat4& viewProjection, const U
 		glDisableVertexAttribArray(2);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	glDrawElements(GL_TRIANGLES, c.indices, GL_UNSIGNED_INT, nullptr);
+	FrameTimer::drew(c.indices);
 	glBindVertexArray(0);
 }
 
@@ -331,6 +334,7 @@ void ShadowMaps::capture(const Caster& caster, const float* palette, int joints)
 
 ShadowMaps::SunMaps
 ShadowMaps::renderSun(const Vec3& sunDir, const Mat4& eyeToWorld, float tanX, float tanY, float near) {
+	const FrameTimer::Scope timed(Perf::Pass::SunShadows);
 	SunMaps out;
 	out.strength = SunShadow::strength(sunDir.y);
 	if (out.strength <= 0.f || gCasters.empty() || !glContextCurrent() || !ensureResources()) {
@@ -377,6 +381,7 @@ ShadowMaps::renderSun(const Vec3& sunDir, const Mat4& eyeToWorld, float tanX, fl
 }
 
 int ShadowMaps::render(const float* lights, const float* shadow, int count, Slot* slots) {
+	const FrameTimer::Scope timed(Perf::Pass::LightShadows);
 	if (gCasters.empty() || !glContextCurrent() || !ensureResources()) {
 		gCasters.clear();
 		return 0;
