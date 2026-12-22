@@ -94,7 +94,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"nerve"},		   {"sight"},		{"reach"},		  {"gold"},
 	{"flies"},		   {"wander"},		{"undead"},		  {"shy"},
 	{"break"},		   {"rise"},		{"hover"},		  {"opacity"},
-	{"inflicts"},
+	{"inflicts"},	   {"shot"},		{"shot_range"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -423,6 +423,7 @@ constexpr TsvColumn NPC_COLUMNS[] = {
 	{"facing"},
 	{"speed"},
 	{"speaks"},
+	{"fights"},
 };
 
 } // namespace
@@ -594,6 +595,12 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		if (m.hover > 0.f && !m.flies)
 			r.error("hover", "only a flyer hovers");
 		readInflicts(r, m);
+		m.shot = r.dice("shot");
+		m.shotRange = r.number("shot_range", 0.f, 100.f, 0.f);
+		if (r.has("shot") != (m.shotRange > 0.f))
+			r.error("shot", "a shot needs its dice and its shot_range");
+		if (m.shotRange > 0.f && (m.shotRange <= m.reach || m.shot.min() < 0))
+			r.error("shot_range", "past the reach, its dice not below 0");
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));
 	}
@@ -980,6 +987,7 @@ std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingR
 		std::istringstream tongues{std::string(r.cell("speaks"))};
 		if (std::vector<std::string> words{std::istream_iterator<std::string>(tongues), {}}; !words.empty())
 			n.speaks = std::move(words);
+		n.fights = r.id("fights", "villager");
 		if (!n.building.empty() && findRow(buildings, n.building) == nullptr)
 			r.error("building", "unknown building '" + n.building + "' (not in buildings.tsv)");
 		if (n.building.empty() && n.model.empty())
@@ -1199,6 +1207,8 @@ void checkTableFiles(
 	keep(errors, textures);
 	MapErrors npcs(tablesDir + "/npcs.tsv");
 	for (const NpcRow& n : tables.npcs) {
+		if (tables.monster(n.fights) == nullptr) // plan village-guards
+			npcs.add(n.line, "fights: no monster '" + n.fights + "' in monsters.tsv");
 		needFile(npcs, n.line, "portrait", Paths::find(mediaDir + "textures/npcs", n.portrait + ".png"));
 		if (!n.model.empty()) {
 			needClips(npcs, n.line, Paths::modelStem(mediaDir + "models/villagers", n.model), VILLAGER_CLIPS, true);

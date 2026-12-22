@@ -190,12 +190,13 @@ inline const ClipFiles RISING_CLIPS = {
 };
 // Villagers walking a region (plan village-walkers; tools/blender/models/villager.py): the skinned <name>.glb (plan
 // skeletal-models), its clip "base" the walk, the reference, "idle", standing, and the fight's "att" and "die" (a
-// villager attacked turns monster; die once).
+// villager attacked turns monster; die once); a guard's "att_ranged", a shot with the bow (plan village-guards; once).
 inline const ClipFiles VILLAGER_CLIPS = {
 	{ModelState::Move, "", true, true},
 	{ModelState::Idle, "_idle", true, true},
 	{ModelState::Attack, "_att", true, true},
-	{ModelState::Die, "_die", true, false}
+	{ModelState::Die, "_die", true, false},
+	{ModelState::AttackRanged, "_att_ranged", false, false}
 };
 // Animals (plan village-animals; tools/blender/models/farm_animals.py, birds.py): the skinned <name>.glb, its clip
 // "base" the walk, the reference, "idle" (grazing, pecking), "die" once, and a bird's "fly" (flapping, aloft). They

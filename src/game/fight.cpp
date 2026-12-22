@@ -32,6 +32,8 @@ ModelState clipOf(const Monster& m, const ModelInfo& info) {
 		return ModelState::Rise;
 	case MonsterState::Attack:
 		return ModelState::Attack;
+	case MonsterState::Shoot:
+		return ModelState::AttackRanged;
 	case MonsterState::Dead:
 		return ModelState::Die;
 	case MonsterState::Wander:

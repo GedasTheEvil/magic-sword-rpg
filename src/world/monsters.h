@@ -45,6 +45,8 @@ constexpr float CORPSE_DRAFT = 0.16f; // metres a floating corpse lies under the
 constexpr float FLOAT_SPEED = 0.3f; // metres a second it comes up at
 constexpr float WASTE_SECONDS = 30.f; // a drain's length from the last hit (plan alchemy-elements)...
 constexpr float WASTE_TICK = 3.f; // ...its health lost once every so many seconds
+constexpr float SHOT_SECONDS = 1.2f; // a shot with the bow, drawn to lowered (plan village-guards)...
+constexpr float SHOT_AFTER = 0.4f; // ...the arrow leaves this long before its end
 constexpr float RISE_SECONDS = 2.4f; // from lying in the mud to standing (plan bog-dead)
 } // namespace MonsterTuning
 
@@ -88,7 +90,8 @@ class MonsterGround {
 [[nodiscard]] bool flees(Nerve nerve, int health, int healthMax);
 
 // Lie, Rise (plan bog-dead, MonsterRow::rise): hidden in the mud or under water; standing up.
-enum class MonsterState : std::uint8_t { Idle, Wander, Chase, Attack, Flee, Home, Dead, Lie, Rise };
+// Shoot (plan village-guards, MonsterRow::shotRange): standing, the bow drawn and loosed.
+enum class MonsterState : std::uint8_t { Idle, Wander, Chase, Attack, Flee, Home, Dead, Lie, Rise, Shoot };
 
 // A timed condition on a monster (plan monster-condition-timers), real seconds; Monsters::update counts them down. A
 // new one adds a value, its name and its effect in the queries below (canAct, speedFactor, flees(m)).
@@ -121,7 +124,7 @@ struct Monster {
 	bool hostile = false; // its temper hostile, or a peaceful one attacked
 	float ready = 0.f; // seconds until it can bite again
 	float lost = 0.f; // seconds since it last saw the party, chasing
-	float timer = 0.f; // seconds left of a pause (idle), the death clip (dead)
+	float timer = 0.f; // seconds left of a pause (idle), the death clip (dead), a shot (shoot)
 	float goalX = 0.f, goalZ = 0.f; // where it walks: a wander's goal, home
 	float flyHeight = 0.f; // a flyer: its feet over the ground
 	float risen = 1.f; // 0 lying in the mud, 1 standing (plan bog-dead): the rise clip's place
@@ -183,7 +186,8 @@ struct PartySpot {
 
 // What a monster did in one update, for the game: a bite to roll, a sound to play.
 struct MonsterEvent {
-	enum class Kind : std::uint8_t { Bite, Noticed, Wasted }; // Wasted: a drain killed it (plan alchemy-elements)
+	// Wasted: a drain killed it (plan alchemy-elements); Shot: its arrow leaves (plan village-guards).
+	enum class Kind : std::uint8_t { Bite, Noticed, Wasted, Shot };
 	Kind kind = Kind::Bite;
 	int monster = 0; // its index
 };
@@ -209,6 +213,8 @@ class Monsters {
 	int join(Monster m);
 	// Kills monster i at once (the death clip, then its corpse).
 	void kill(int i);
+	// Whether hostile monster i, after the party, has it in its shot's range: past its reach, in sight.
+	[[nodiscard]] bool mayShoot(const MonsterGround& world, int i, const PartySpot& party) const;
 	// Whether monster i sees the point (fromY: its eye) over the ground, within its sight.
 	[[nodiscard]] bool sees(const MonsterGround& world, int i, float x, float eye, float z) const;
 	// The living monster nearest the party in front of it (within `range` metres of the party, its middle in a cone of

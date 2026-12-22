@@ -166,6 +166,9 @@ struct MonsterRow {
 	float hover =
 		0.f; // metres a flyer floats over the ground or the water, never swooping (a ghost); 0: flies as a bat
 	float opacity = 1.f; // below 1 see-through: drawn blended after the water, with a pale light, no shadow
+	// Plan village-guards: a bow (or another shot): from past its reach to this many metres off, in sight.
+	Dice shot; // its damage
+	float shotRange = 0.f; // metres; 0: it never shoots
 	int breaks = 0; // percent: a hit that lands breaks one of the victim's worn items (plan repair-skill); 0 never
 	// Plan party-conditions: a hit that lands gives the victim this condition by the percent; Good: none.
 	Condition inflicts{};
@@ -500,6 +503,7 @@ struct NpcRow {
 	float size = 1.75f; // a walker's height, metres (the model is drawn unit size, then scaled)
 	float facingDeg = 0.f; // turns the model to look forward (as monsters.tsv's)
 	float speed = 1.2f; // a walker's pace, metres a second
+	std::string fights; // the monsters.tsv row a walker fights as once attacked (plan village-guards)
 	// The tongues they speak (plan languages; knowledge.tsv rows): the party talks with them while a conscious member
 	// knows one. Default: Baltic, the land's.
 	std::vector<std::string> speaks{"baltic"};

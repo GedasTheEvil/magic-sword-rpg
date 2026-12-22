@@ -78,6 +78,20 @@ int bites(const std::vector<MonsterEvent>& events) {
 	return n;
 }
 
+int shots(const std::vector<MonsterEvent>& events) {
+	return static_cast<int>(
+		std::ranges::count_if(events, [](const MonsterEvent& e) { return e.kind == MonsterEvent::Kind::Shot; })
+	);
+}
+
+MonsterRow archerRow() {
+	MonsterRow row = ratRow("archer", Temper::Hostile);
+	row.sight = 40.f;
+	row.shot = {1, 6, 0};
+	row.shotRange = 20.f;
+	return row;
+}
+
 } // namespace
 
 TEST_CASE("monsters: nerve: reckless never flees, wary below a quarter, coward below a half") {
@@ -476,4 +490,33 @@ TEST_CASE("bog-dead: a hovering ghost floats over the ground and over the water,
 	wet.monsters.kill(0);
 	wet.run(partyAt(60.f, 68.f), 2.f);
 	CHECK(wet.monsters.all[0].y == doctest::Approx(0.3f - MonsterTuning::CORPSE_DRAFT));
+}
+
+TEST_CASE("village-guards: an archer shoots from range, comes nearer between its shots and strikes in reach") {
+	World w({archerRow()}, {{.id = "archer", .x = 64.f, .z = 49.f}});
+	const PartySpot party = partyAt(64.f, 64.f); // 15 m
+	const std::vector<MonsterEvent> first = w.run(party, MonsterTuning::SHOT_SECONDS - MonsterTuning::SHOT_AFTER - 0.1f);
+	const Monster& m = w.monsters.all[0];
+	CHECK(m.state == MonsterState::Shoot);
+	CHECK(m.z == doctest::Approx(49.f)); // it stands while it draws
+	CHECK(shots(first) == 0);
+	CHECK(shots(w.run(party, 0.2f)) == 1); // the arrow leaves
+	CHECK(shots(w.run(party, 0.4f)) == 0); // once a draw
+	const std::vector<MonsterEvent> rest = w.run(party, 12.f);
+	CHECK(shots(rest) >= 1); // again after its recovery
+	CHECK(m.state == MonsterState::Attack);
+	CHECK(bites(rest) >= 1); // the axe
+	CHECK(shots(w.run(party, 3.f)) == 0); // no shot in reach
+}
+
+TEST_CASE("village-guards: no shot past the range, out of sight or without a bow") {
+	World far({archerRow()}, {{.id = "archer", .x = 64.f, .z = 34.f}}); // 30 m
+	CHECK(shots(far.run(partyAt(64.f, 64.f), 1.f)) == 0);
+	CHECK(far.monsters.all[0].state == MonsterState::Chase);
+	World rat({ratRow("rat", Temper::Hostile)}, {{.id = "rat", .x = 64.f, .z = 54.f}});
+	CHECK(shots(rat.run(partyAt(64.f, 64.f), 5.f)) == 0);
+	World turned({archerRow()}, {{.id = "archer", .x = 64.f, .z = 49.f}});
+	turned.run(partyAt(64.f, 64.f), 0.2f);
+	turned.monsters.all[0].setCondition(MonsterCondition::Turned, 30.f);
+	CHECK(shots(turned.run(partyAt(64.f, 64.f), 3.f)) == 0);
 }

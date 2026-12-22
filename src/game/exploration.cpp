@@ -859,7 +859,7 @@ float Exploration::turnSeconds(float seconds) {
 		}
 	}
 	if (p_.game.turn.phase() == TurnPhase::MonsterAttack && !p_.game.turn.strikersSet())
-		p_.game.turn.monstersStrike(fight.strikers());
+		p_.game.turn.monstersStrike(fight.strikers(fightParty()));
 	const float world = p_.game.turn.worldSeconds(seconds);
 	if (const int striker = p_.game.turn.pass(seconds); striker >= 0)
 		p_.fight.strike(fightParty(), striker);

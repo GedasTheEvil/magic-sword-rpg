@@ -1221,6 +1221,10 @@ def brass():
     return material("brass", (0.62, 0.42, 0.14, 1), rough=0.3, metal=1.0)
 
 
+def fur(name="fur", colour=(86, 62, 42)):
+    return material(name, srgb(*colour), rough=0.95, noise=0.6, scale=150, bump=0.9, sheen=0.9)
+
+
 def pauldrons(p, grow, layers=3):
     for s in ("r", "l"):
         sh = J[s + "_sh"]
@@ -1259,6 +1263,27 @@ def body_armour(kind):
             for sx in (-1, 1):
                 p.sphere(f + V((sx * 0.04, 0.004, 0)), 0.007, seg=8)
         objs.append(p.obj(kind + "_studs", brass()))
+        return objs
+    if kind == "fur_armour":  # plan village-guards: a wolf's pelt vest, a paler collar, belted, its hem ragged
+        g = 0.034
+        p = Parts()
+        torso(p, grow=g, lo=0.9, hi=1.49)
+        p.loft([flared(0.74, 0.84, g, 0.055), flared(0.86, 0.9, g, 0.018), flared(0.98, 0.98, g, 0.0)])
+        for k in range(26):  # tufts round the hem
+            a = 2 * math.pi * k / 26
+            z, rx, ry, cy = flared(0.75, 0.84, g, 0.055)
+            c = V((rx * math.sin(a), cy + ry * math.cos(a), z))
+            p.limb(c + V((0, 0, 0.03)), c - V((0, 0, 0.02 + 0.02 * ((k * 7) % 5) / 4)), 0.026, 0.006, seg=8)
+        objs.append(solid(p, kind, fur(), smooth=2))
+        p = Parts()
+        for sx in (-1, 1):
+            p.ellipsoid(J["r_sh" if sx < 0 else "l_sh"] + V((sx * -0.01, 0, 0.05)), (0.105, 0.1, 0.05),
+                        rot=Matrix.Rotation(sx * 0.45, 4, "Y"))
+        band(p, 1.475, g + 0.006, 0.032)
+        objs.append(solid(p, kind + "_collar", fur("fur_pale", (150, 122, 88)), smooth=2))
+        p = Parts()
+        band(p, 0.985, g + 0.006, 0.013)
+        objs.append(p.obj(kind + "_belt", leather_dark()))
         return objs
     dark = kind == "knights_plate"
     metal = steel("plate_steel", (0.58, 0.6, 0.63, 1)) if not dark else steel("knight_steel", (0.2, 0.21, 0.24, 1), 0.28)
@@ -1843,6 +1868,7 @@ def on_back(item):
 # Worn pieces are built in the unturned stance and turned with the figure (`pose`); weapons place themselves upright.
 ITEM_LAYERS = {
     "leather_armour": (lambda: pose(body_armour("leather_armour")), True),
+    "fur_armour": (lambda: pose(body_armour("fur_armour")), True),
     "plate_armour": (lambda: pose(body_armour("plate_armour")), True),
     "knights_plate": (lambda: pose(body_armour("knights_plate")), True),
     "iron_helm": (lambda: pose(helm()), True),

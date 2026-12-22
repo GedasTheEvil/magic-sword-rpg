@@ -462,6 +462,14 @@ int Monsters::join(Monster m) {
 	return static_cast<int>(all.size()) - 1;
 }
 
+bool Monsters::mayShoot(const MonsterGround& world, int i, const PartySpot& party) const {
+	const Monster& m = all[static_cast<size_t>(i)];
+	const bool after = m.state == MonsterState::Chase || m.state == MonsterState::Shoot;
+	const float d = distanceTo(party, i);
+	return m.row->shotRange > 0.f && after && canAct(m) && d > m.row->reach && d <= m.row->shotRange &&
+		   sees(world, i, party.x, party.eye, party.z);
+}
+
 void Monsters::kill(int i) {
 	Monster& m = all[static_cast<size_t>(i)];
 	m.health = std::min(m.health, 0);
@@ -535,7 +543,7 @@ void Monsters::think(
 	}
 	const bool calm = m.state == MonsterState::Idle || m.state == MonsterState::Wander || m.state == MonsterState::Home;
 	if (flees(m)) { // Turn Undead (plan magic-normal-spells): it flees while the party is in sight, never bites
-		if (m.state == MonsterState::Chase || m.state == MonsterState::Attack)
+		if (m.state == MonsterState::Chase || m.state == MonsterState::Attack || m.state == MonsterState::Shoot)
 			m.state = MonsterState::Flee;
 		if (calm)
 			return;
@@ -556,6 +564,7 @@ void Monsters::think(
 	}
 	switch (m.state) {
 	case MonsterState::Chase:
+	case MonsterState::Shoot:
 	case MonsterState::Attack: {
 		m.lost = seen ? 0.f : m.lost + seconds;
 		const bool strayed = !m.hostile &&
@@ -565,8 +574,20 @@ void Monsters::think(
 		else if (m.lost > GIVE_UP || strayed) {
 			m.state = MonsterState::Home;
 			m.path.clear();
-		} else
-			m.state = toParty <= row.reach ? MonsterState::Attack : MonsterState::Chase;
+		} else if (toParty <= row.reach)
+			m.state = MonsterState::Attack;
+		else if (m.state == MonsterState::Shoot && m.timer > 0.f)
+			break; // the shot under way
+		else {
+			// Between two shots it comes nearer (plan village-guards): the bow first, then the axe.
+			m.state = MonsterState::Chase;
+			if (m.ready <= 0.f && mayShoot(world, i, party)) {
+				m.state = MonsterState::Shoot;
+				m.timer = SHOT_SECONDS;
+				m.ready = SHOT_SECONDS + m.recovery;
+				m.path.clear();
+			}
+		}
 		break;
 	}
 	case MonsterState::Flee:
@@ -705,6 +726,14 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 				events.push_back({MonsterEvent::Kind::Bite, i});
 				m.ready = m.recovery;
 			}
+			break;
+		}
+		case MonsterState::Shoot: {
+			m.yawDeg = yawToward(m.x, m.z, party.x, party.z);
+			const float before = m.timer;
+			m.timer = std::max(0.f, m.timer - seconds);
+			if (before > SHOT_AFTER && m.timer <= SHOT_AFTER)
+				events.push_back({MonsterEvent::Kind::Shot, i});
 			break;
 		}
 		case MonsterState::Flee: {

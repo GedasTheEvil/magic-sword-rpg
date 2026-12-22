@@ -166,7 +166,7 @@ class FightState {
 	// plan turn-mode: every character ready (a new round's attack phase); the living monsters close enough to strike,
 	// in order; monster i strikes once.
 	void readyAll();
-	[[nodiscard]] std::vector<int> strikers() const;
+	[[nodiscard]] std::vector<int> strikers(const FightParty& p) const;
 	void strike(const FightParty& p, int i);
 	// The selected character, if ready and able to make the blow, else the next one after it in party order (wrapping
 	// round) that is (plan q-skips-archers), acts on monster `target` (-1: the closest in view): a blow in reach, else
@@ -255,6 +255,7 @@ class FightState {
 	std::string breaks(const FightParty& p, Character& c, const MonsterRow& row);
 	void bite(const FightParty& p, int i);
 	void land(const FightParty& p, const Missile& m);
+	void shoot(const FightParty& p, int i); // monster i's arrow at one of the party (plan village-guards)
 	void landOnCharacter(const FightParty& p, const Missile& m); // a monster's missile (plan fight-damage-paths)
 	// A landed blow, shot or spell of the party's (blows and shots physical, a spell its school's): the damage less the
 	// monster's resistance, the message line ("Ana hits Rat for 4", "... for 2 (50 % resisted)", "Ooze is immune to

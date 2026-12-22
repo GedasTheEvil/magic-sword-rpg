@@ -16,6 +16,8 @@
 
 namespace {
 
+constexpr float SHOULDER = 0.8f; // of its height: where a monster's arrow leaves (plan village-guards)...
+constexpr float ARROW_UNDER_EYE = 0.3f; // metres: ...and where it comes, under the view
 constexpr float ARROW_SPEED = 40.f; // metres a second
 constexpr float MISS_SPREAD = 0.15f; // a missing shot flies this far off (a share of the way), sideways and up
 constexpr float BOW_DROP = 0.2f; // metres under the eye an arrow starts
@@ -120,8 +122,8 @@ int FightState::join(const Tables& tables, const std::vector<Joiner>& walkers, i
 	if (world_.region() == nullptr || walkers.empty())
 		return -1;
 	provoked_ = true;
-	const MonsterRow* base = tables.monster("villager");
-	if (base == nullptr) {
+	const MonsterRow* villager = tables.monster("villager");
+	if (villager == nullptr) {
 		LOG_ERROR("fight", "monsters.tsv has no villager row: the villagers cannot fight");
 		return -1;
 	}
@@ -129,7 +131,8 @@ int FightState::join(const Tables& tables, const std::vector<Joiner>& walkers, i
 	std::map<std::string, int> ordinals;
 	for (const Joiner& j : walkers) {
 		MonsterRow& row = people_[j.npc->id];
-		row = *base;
+		const MonsterRow* base = tables.monster(j.npc->fights); // a guard's own (plan village-guards)
+		row = base != nullptr ? *base : *villager;
 		row.id = "villager:" + j.npc->id;
 		row.name = j.npc->name;
 		row.model = j.npc->model;
@@ -212,6 +215,8 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 	for (const MonsterEvent& e : monsters_.update(world_, ground, party, seconds, rng_))
 		if (e.kind == MonsterEvent::Kind::Bite && bites)
 			bite(p, e.monster);
+		else if (e.kind == MonsterEvent::Kind::Shot && bites)
+			shoot(p, e.monster);
 		else if (e.kind == MonsterEvent::Kind::Wasted)
 			died(p, e.monster);
 	flyMissiles(p, seconds);
@@ -219,18 +224,25 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 
 void FightState::readyAll() { ready_ = {}; }
 
-std::vector<int> FightState::strikers() const {
+std::vector<int> FightState::strikers(const FightParty& p) const {
+	const PartySpot party = spot(p);
 	std::vector<int> out;
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
 		const Monster& m = monsters_.all[i];
-		if (m.alive() && !gone_[i] && m.state == MonsterState::Attack && canAct(m))
+		if (!m.alive() || gone_[i])
+			continue;
+		if ((m.state == MonsterState::Attack && canAct(m)) || monsters_.mayShoot(world_, static_cast<int>(i), party))
 			out.push_back(static_cast<int>(i));
 	}
 	return out;
 }
 
 void FightState::strike(const FightParty& p, int i) {
-	if (i >= 0 && static_cast<size_t>(i) < monsters_.all.size() && monsters_.all[static_cast<size_t>(i)].alive())
+	if (i < 0 || static_cast<size_t>(i) >= monsters_.all.size() || !monsters_.all[static_cast<size_t>(i)].alive())
+		return;
+	if (monsters_.mayShoot(world_, i, spot(p)))
+		shoot(p, i);
+	else
 		bite(p, i);
 }
 
@@ -290,6 +302,31 @@ void FightState::bite(const FightParty& p, int i) {
 	LOG_INFO("fight", std::format("{} {} {} for {}: health {}", m.row->name, verb, c.name, damage, c.health));
 	if (::partyDown(*p.partyTables, party))
 		down_ = true;
+}
+
+void FightState::shoot(const FightParty& p, int i) {
+	const Monster& m = monsters_.all[static_cast<size_t>(i)];
+	const int victim = pickVictim(*p.partyTables, *p.party, rng_);
+	if (victim < 0)
+		return;
+	const Character& c = p.party->members[static_cast<size_t>(victim)];
+	Missile arrow;
+	arrow.x = m.x;
+	arrow.y = m.y + m.row->size * SHOULDER;
+	arrow.z = m.z;
+	const PartySpot party = spot(p);
+	const float dx = party.x - arrow.x, dy = party.eye - ARROW_UNDER_EYE - arrow.y, dz = party.z - arrow.z;
+	const float d = std::max(std::hypot(dx, dy, dz), 0.01f);
+	arrow.dx = dx / d;
+	arrow.dy = dy / d;
+	arrow.dz = dz / d;
+	arrow.left = d;
+	arrow.from = {Caster::Kind::Monster, i};
+	arrow.target = victim;
+	arrow.hits = rollHit(m.row->attack, armourClass(*p.tables, *p.partyTables, c).total(), rng_);
+	arrow.damage = std::max(0, rollDice(m.row->shot, rng_));
+	sound(FightEvent::Kind::Release, i);
+	launch(arrow);
 }
 
 void FightState::died(const FightParty& p, int i) {
@@ -769,6 +806,7 @@ bool FightState::enemyNear(float x, float z, float distance) const {
 
 int FightState::hostile() const {
 	return static_cast<int>(std::ranges::count_if(monsters_.all, [](const Monster& m) {
-		return m.state == MonsterState::Rise || m.state == MonsterState::Chase || m.state == MonsterState::Attack;
+		return m.state == MonsterState::Rise || m.state == MonsterState::Chase || m.state == MonsterState::Attack ||
+			   m.state == MonsterState::Shoot;
 	}));
 }

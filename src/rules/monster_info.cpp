@@ -55,6 +55,8 @@ MonsterInfo monsterInfo(const MonsterRow& row, const std::string& name, int heal
 		{"Damage", diceText(row.damage)},
 		{"Spell", "None"}, // plan monster-spells
 	};
+	if (row.shotRange > 0.f) // plan village-guards: under its damage
+		info.numbers.insert(info.numbers.end() - 1, {"Shot", diceText(row.shot)});
 	for (const DamageType t : resistanceOrder())
 		info.resistances.push_back(
 			{capitalised(DAMAGE_TYPE_NAMES[static_cast<size_t>(t)]), resistanceText(row.resist[static_cast<size_t>(t)])}
@@ -63,11 +65,12 @@ MonsterInfo monsterInfo(const MonsterRow& row, const std::string& name, int heal
 }
 
 std::optional<Rank> rankToKnow(const std::string& label) {
-	static const std::array<std::pair<const char*, Rank>, 5> NEEDS = {{
+	static const std::array<std::pair<const char*, Rank>, 6> NEEDS = {{
 		{"Hit points", Rank::Normal},
 		{"Armour class", Rank::Normal},
 		{"Attack", Rank::Expert},
 		{"Damage", Rank::Expert},
+		{"Shot", Rank::Expert},
 		{"Spell", Rank::Expert},
 	}};
 	for (const auto& [name, rank] : NEEDS)

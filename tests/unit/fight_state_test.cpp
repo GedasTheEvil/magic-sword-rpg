@@ -1217,3 +1217,73 @@ TEST_CASE("weak-half-damage: a weak archer's free shot carries half; the conditi
 	const int full = shot(false);
 	CHECK(shot(true) == std::max(1, full / 2));
 }
+
+TEST_CASE("village-guards: an archer's arrow flies to one of the party and takes the shot's damage") {
+	Field f;
+	MonsterRow& archer = f.tables.monsters[0];
+	archer.name = "Guard";
+	archer.temper = Temper::Hostile;
+	archer.sight = 40.f;
+	archer.attack = 1000;
+	archer.damage = {0, 0, 50};
+	archer.shot = {0, 0, 2}; // always 2
+	archer.shotRange = 30.f;
+	f.region.text.monsters = {{.id = "test-rat", .x = 64.f, .z = 50.f}};
+	f.enter("field");
+	int before = 0, after = 0;
+	for (Character& c : f.party.members) {
+		c.resist.fill(0);
+		before += c.health;
+	}
+	const OutdoorGround ground(f.region);
+	const auto run = [&](float seconds) {
+		for (float t = 0.f; t < seconds; t += 0.02f)
+			f.fight.update(ground, f.who(), 0.02f, true);
+	};
+	run(MonsterTuning::SHOT_SECONDS - MonsterTuning::SHOT_AFTER + 0.06f);
+	REQUIRE(f.fight.missiles().size() == 1);
+	CHECK(f.fight.missiles()[0].from.monster());
+	CHECK(f.fight.missiles()[0].dz > 0.9f); // south, at the party
+	CHECK(has(f.fight.takeEvents(), FightEvent::Kind::Release));
+	run(0.6f);
+	CHECK(f.fight.missiles().empty());
+	for (const Character& c : f.party.members)
+		after += c.health;
+	CHECK((before - after) % 2 == 0);
+	CHECK(before - after <= 2); // one arrow, not the axe's 50
+	// In turns it strikes from afar too, by the same rule.
+	const std::vector<int> strikers = f.fight.strikers(f.who());
+	REQUIRE(strikers.size() == 1);
+	f.fight.strike(f.who(), strikers[0]);
+	CHECK(f.fight.missiles().size() == 1);
+}
+
+TEST_CASE("village-guards: a walker joins the fight as its npcs.tsv row says, a guard as the guards' monster") {
+	Field f;
+	MonsterRow villager = ratRow(), guard = ratRow();
+	villager.id = "villager";
+	guard.id = "test-guard";
+	guard.hp = 60;
+	guard.shot = {1, 6, 0};
+	guard.shotRange = 25.f;
+	f.tables.monsters.push_back(villager);
+	f.tables.monsters.push_back(guard);
+	f.enter("field");
+	NpcRow farmer, hunter;
+	farmer.id = "farmer";
+	farmer.name = "Farmer";
+	farmer.fights = "villager";
+	hunter.id = "hunter";
+	hunter.name = "Hunter";
+	hunter.fights = "test-guard";
+	const std::vector<FightState::Joiner> all = {
+		{.npc = &farmer, .walker = 0, .x = 60.f, .y = 0.f, .z = 40.f, .yawDeg = 0.f},
+		{.npc = &hunter, .walker = 1, .x = 68.f, .y = 0.f, .z = 40.f, .yawDeg = 0.f}
+	};
+	f.fight.join(f.tables, all, 0, f.shapes());
+	REQUIRE(f.fight.monsters().size() == 3);
+	CHECK(f.fight.monsters()[1].row->hp == 5);
+	CHECK(f.fight.monsters()[2].row->name == "Hunter");
+	CHECK(f.fight.monsters()[2].health == 60);
+	CHECK(f.fight.monsters()[2].row->shotRange == 25.f);
+}

@@ -29,6 +29,9 @@ Clips (the engine plays about 14 frames a second; a loop's key N is key 0, frame
         about.
   att   ATT_FRAMES (a loop; plan village-walkers: a villager attacked fights back): the left foot forward, the right
         arm raised up and back, then struck down in front, the body turned and leaning into it.
+  att_ranged  SHOT_FRAMES (once; a guard's alone, plan village-guards): the left arm brings the bow up, the right draws
+        to the cheek, holds, and lets go at SHOT_LOOSE of the clip (world/monsters.h: SHOT_SECONDS, SHOT_AFTER).
+        A guard's axe hangs on a bone of its own (AXE_BONE): at the belt, in the right hand in "att".
   die   DIE_FRAMES (once, the last held: the corpse): staggered back, it falls stiff on its back, the arms thrown out.
 The legs are posed by a two-bone solve (hip, knee forward, ankle) on MPFB's upperleg / lowerleg chains; the foot by
 its pitch, pivoting on the heel or the ball; the toes stay flat on the floor.
@@ -73,6 +76,9 @@ WALK_FRAMES = 14
 IDLE_FRAMES = 32
 ATT_FRAMES = 14
 DIE_FRAMES = 20  # Monsters' DIE_SECONDS at 14 frames a second, less the corpse's held last frame
+SHOT_FRAMES = 17  # SHOT_SECONDS (1.2) at 14 frames a second
+SHOT_LOOSE = 0.667  # (SHOT_SECONDS - SHOT_AFTER) / SHOT_SECONDS
+AXE_BONE = "prop_axe"
 STANCE = 0.6  # the share of the cycle a foot stands
 REACH = 0.27  # metres the ankle goes in front of and behind the hip in the stance (at HEIGHT)
 STRIDE = 2 * REACH / STANCE  # metres a cycle carries the body (at HEIGHT)
@@ -449,6 +455,122 @@ def die_pose(rig, gait, t, basket):
         arm(rig, s, math.radians(25) * knees + math.radians(70) * fall, math.radians(25), held=basket and s == "L")
 
 
+def aim_arm(rig, s, upper, fore):
+    for b in ("upperarm01.", "upperarm02."):
+        doll_body.aim(rig, b + s, upper)
+    for b in ("lowerarm01.", "lowerarm02.", "wrist."):
+        doll_body.aim(rig, b + s, fore)
+    thumb = rig.pose.bones["finger1-2." + s]
+    doll_body.twist_for(rig, "lowerarm02." + s, lambda: thumb.head.z)  # a fist round something upright
+    doll_body.curl(rig, s, 0.9)
+
+
+BOW_UP = V((0.1, -1.0, 0.03))  # the left arm with the bow up, at the target
+
+
+def shot_pose(rig, gait, t, basket):
+    reset(rig)
+    up = ease(0.0, 0.22, t) * (1 - ease(0.82, 1.0, t))  # the bow raised
+    draw = ease(0.2, 0.5, t) if t < SHOT_LOOSE else 0.35 * (1 - ease(SHOT_LOOSE, 1.0, t))  # the string's hand back
+    place_root(rig, gait, V((0, 0.0, -0.03)), -math.radians(25) * up)
+    turn_bone(rig, "spine03", (0, 0, 1), -math.radians(28) * up)  # the left shoulder at the target
+    turn_bone(rig, "neck01", (0, 0, 1), math.radians(40) * up)  # the face to it
+    leg(rig, gait, "L", gait.ankle_flat("L", -0.17), 0.0)
+    leg(rig, gait, "R", gait.ankle_flat("R", 0.15), 0.0)
+    down = V((0.13, -0.05, -1.0))
+    aim_arm(rig, "L", down.lerp(BOW_UP, up), V((0.06, -0.25, -1.0)).lerp(BOW_UP, up))
+    near_u, near_f = V((0.2, -0.85, -0.25)), V((0.75, -0.8, 0.2))  # at the string, the bow at rest
+    back_u, back_f = V((-0.75, 0.45, 0.0)), V((0.62, -0.78, 0.12))  # drawn to the cheek
+    rest_u, rest_f = V((-0.13, -0.05, -1.0)), V((-0.06, -0.25, -1.0))
+    aim_arm(rig, "R", rest_u.lerp(near_u.lerp(back_u, draw), up), rest_f.lerp(near_f.lerp(back_f, draw), up))
+
+
+# ---------------------------------------------------------------- a guard's gear (plan village-guards)
+
+
+def add_axe_bone(rig):
+    """AXE_BONE under the root, at the right hip: skin_to_rig weighs the axe wholly to it."""
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    b = rig.data.edit_bones.new(AXE_BONE)
+    b.head, b.tail = V((-0.2, 0, 1.0)), V((-0.2, 0, 1.1))
+    b.parent = rig.data.edit_bones["root"]
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def fur_parts(src, head, objs):
+    """The fur vest over the shirt, its paler collar on the shoulders, a belt, a fur cap; the hair under it."""
+    W = pd.W
+    tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
+    neck = pd.J["neck"]
+
+    def off_neck(co):
+        return co.z < 1.4 or math.hypot(co.x - neck.x, co.y - neck.y) > 0.075
+    # single sheets: the bake would find an inner side, or the shirt below (left out where the vest covers it)
+    trim(objs, "tunic", lambda co: 0.92 < co.z < 1.42 and abs(co.x) < 0.15)
+    objs.append(pd.cloth_region(src, "fur_vest", pd.fur(), lambda i, co: tights[i] > 0.5 and legs[i] < 0.5
+                                and arms[i] < 0.55 and co.z > 0.98 and off_neck(co), 0.036))
+    objs.append(pd.cloth_region(src, "tunic_skirt_fur", pd.fur(), lambda i, co: skirt[i] > 0.5
+                                and co.z > 0.78, 0.042))
+    objs.append(pd.cloth_region(src, "fur_collar", pd.fur("fur_pale", (150, 122, 88)),
+                                lambda i, co: tights[i] > 0.5 and co.z > 1.36 and off_neck(co)
+                                and (arms[i] < 0.75 or co.z > 1.4), 0.058))
+    objs.append(pd.thicken(pd.cloth_region(src, "guard_belt", pd.leather_dark(), lambda i, co: (
+        tights[i] > 0.5 or skirt[i] > 0.5) and arms[i] < 0.3 and 0.96 < co.z < 1.04, 0.056), 0.004))
+    objs.append(pd.scalp(head, "fur_cap", pd.fur("fur_cap", (70, 50, 34)), "short", grow=0.03, thick=0.012))
+
+
+def to_rest(rig, bone, objs):
+    """Objects placed by the bone's pose now, moved so the bone at rest carries them."""
+    pb = rig.pose.bones[bone]
+    back = pb.bone.matrix_local @ pb.matrix.inverted()
+    for o in objs:
+        o.data.transform(back)
+
+
+def guard_gear(rig, gait):
+    """The bow in the left hand, the axe at the belt: the objects by the bone that carries them, and where AXE_BONE
+    goes for the axe to lie in the right hand (relative to the wrist's pose)."""
+    rigid = {}
+    reset(rig)
+    shot_pose(rig, gait, 0.55, False)
+    fist = rig.pose.bones["finger3-1.L"].head.lerp(rig.pose.bones["finger3-2.L"].tail, 0.5)
+    model, length, _ = pd.RANGED["bow"]
+    length *= 1.3
+    bow = pd.weapon_objects(model, length, "bow")
+    turn = Matrix.Rotation(math.radians(float(os.environ.get("BOW_TURN", "0"))), 4, "Z")
+    for o in bow:
+        o.data.transform(Matrix.Translation(fist - V((0, 0, length / 2))) @ turn)
+        rigid[o] = "wrist.L"
+    to_rest(rig, "wrist.L", bow)
+    axe = pd.built_weapon("axe", 0.6)
+    # the belt: the haft down the right hip, the head at the belt, its edge back
+    belt = (Matrix.Translation(V((-0.215, 0.0, 0.5))) @ Matrix.Rotation(math.radians(-8), 4, "Y")
+            @ Matrix.Rotation(math.radians(-90), 4, "Z"))
+    for o in axe:
+        o.data.transform(belt)
+        rigid[o] = AXE_BONE
+    reset(rig)
+    aim_arm(rig, "R", V((-0.1, -0.5, -0.8)), V((0.0, -1.0, 0.0)))
+    fist = rig.pose.bones["finger3-1.R"].head.lerp(rig.pose.bones["finger3-2.R"].tail, 0.5)
+    hand = Matrix.Translation(fist) @ Matrix.Rotation(math.radians(90), 4, "Z") @ Matrix.Translation(V((0, 0, -0.12)))
+    rest = rig.data.bones[AXE_BONE].matrix_local
+    grip = rig.pose.bones["wrist.R"].matrix.inverted() @ hand @ belt.inverted() @ rest
+    reset(rig)
+    return rigid, grip
+
+
+def with_axe(pose_fn, grip, in_hand):
+    """pose_fn, then the axe: in the right hand, or at the belt (it goes with the hips)."""
+    def posed(rig, gait, t, basket):
+        pose_fn(rig, gait, t, basket)
+        pb = rig.pose.bones[AXE_BONE]
+        if in_hand:
+            pb.matrix = rig.pose.bones["wrist.R"].matrix @ grip
+        doll_body._update()
+    return posed
+
+
 def make_clip(rig, gait, name, frames, pose_fn, basket, loop=True):
     """A loop's key `frames` is its key 0 (frames 0..N-1 exported); a one-shot's last key is its last frame."""
     action = bpy.data.actions.new(name)
@@ -642,6 +764,18 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
         trim(objs, "tunic", lambda co: co.z < 0.9)
     measure_shoes(objs, rig.data.bones["foot.L"].head_local)
     rigid = {}
+    guard, grip = v.get("guard"), None
+    if guard:
+        fur_parts(src, head, objs)
+        add_axe_bone(rig)
+        rigid, grip = guard_gear(rig, Gait(rig))
+        objs += rigid
+        for m in {m for o in rigid for m in o.data.materials if m}:  # a metal has no diffuse colour: baked black
+            for n in m.node_tree.nodes:
+                if n.type == "BSDF_PRINCIPLED":
+                    for link in list(n.inputs["Metallic"].links):
+                        m.node_tree.links.remove(link)
+                    n.inputs["Metallic"].default_value = 0.0
     if v.get("basket"):
         reset(rig)
         arm(rig, "L", 0.0, 0.0, held=True)
@@ -694,10 +828,14 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     mod = low.modifiers.new("Armature", "ARMATURE")
     mod.object = rig
     basket = bool(v.get("basket"))
-    walk = make_clip(rig, gait, "walk", WALK_FRAMES, walk_pose, basket)
-    idle = make_clip(rig, gait, "idle", IDLE_FRAMES, idle_pose, basket)
-    att = make_clip(rig, gait, "att", ATT_FRAMES, att_pose, basket)
-    die = make_clip(rig, gait, "die", DIE_FRAMES, die_pose, basket, loop=False)
+
+    def of(pose_fn, in_hand=False):
+        return with_axe(pose_fn, grip, in_hand) if guard else pose_fn
+    walk = make_clip(rig, gait, "walk", WALK_FRAMES, of(walk_pose), basket)
+    idle = make_clip(rig, gait, "idle", IDLE_FRAMES, of(idle_pose), basket)
+    att = make_clip(rig, gait, "att", ATT_FRAMES, of(att_pose, True), basket)
+    die = make_clip(rig, gait, "die", DIE_FRAMES, of(die_pose), basket, loop=False)
+    shot = make_clip(rig, gait, "att_ranged", SHOT_FRAMES, of(shot_pose), basket, loop=False) if guard else None
     # facing +Y (the game's north), at the person's height
     k = v["height"] / HEIGHT
     rig.rotation_euler = (0, 0, math.pi)
@@ -709,7 +847,10 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
 
         clips = [(walk.name, "", WALK_FRAMES), (idle.name, "_idle", IDLE_FRAMES), (att.name, "_att", ATT_FRAMES),
                  (die.name, "_die", DIE_FRAMES)]
-        common.export_glb(low, rig, v["model"], clips, "villagers", keep=KEEP_BONES,
+        if shot:
+            clips.append((shot.name, "_att_ranged", SHOT_FRAMES))
+        common.export_glb(low, rig, v["model"], clips, "villagers",
+                          keep=KEEP_BONES + ([AXE_BONE] if guard else []),
                           alpha_cutoff=CARD_ALPHA if cards else None)
     return low, rig
 

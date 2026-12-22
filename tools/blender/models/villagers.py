@@ -12,6 +12,8 @@ Per id:
   height  the person's real height in metres (a walker's model).
   walker  whether a model walks the village (village-walkers); the others are only portraits (village-npcs).
   basket  a woven basket on the left forearm (the model only).
+  guard   a Baltic guard (plan village-guards): a fur vest and cap, a bow in the left hand, an axe at the belt; the
+          clip "att_ranged", and the axe in hand in "att" (the model only; the portrait takes the headgear).
   model   a walker's model and texture name: generic, what it looks like, not who (`old_man_1`), so other people can
           share it (media/models/villagers/<model>.glb, media/textures/villagers/<model>.png; npcs.tsv's model).
 
@@ -354,6 +356,25 @@ ROSTER = {
         face=dict(skin="#c89672", eye="#4a4a3a", hair="#e4e2dc", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.3,
                   cloth=LINEN, trim="#6a4a2a", bg="#5a6458", female=False),
         height=1.7, walker=False),
+    # ---- Laumkiemis' guards (plan village-guards): hunters in fur
+    "norbutas": dict(  # about 40: a brown full beard, broad
+        macros=dict(gender=1.0, age=0.62, muscle=0.8, weight=0.6,
+                    targets={"head/head-square": 0.5, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#c48e68", eye="#4a5a5a", hair="#5a3e26", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.35,
+                  cloth=LINEN, trim=RED_TRIM, bg="#5a6450", female=False),
+        height=1.84, walker=True, guard=True, model="baltic_guard_1"),
+    "dargis": dict(  # about 27: fair hair, stubble, lean
+        macros=dict(gender=1.0, age=0.53, muscle=0.7, weight=0.42,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#d8a27c", eye="#4a6a86", hair="#a8874e", hair_style="short", beard="stubble", brow=1.1,
+                  cloth=UNDYED, trim=MOSS, bg="#5e5a48", female=False),
+        height=1.79, walker=True, guard=True, model="baltic_guard_2"),
+    "gintaras": dict(  # about 50: a grey-brown beard; walks as Norbutas does (his model)
+        macros=dict(gender=1.0, age=0.7, muscle=0.65, weight=0.5,
+                    targets={"head/head-rectangular": 0.4}),
+        face=dict(skin="#cc9672", eye="#5a5a4a", hair="#7a6c5a", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
+                  cloth=LINEN, trim=MOSS, bg="#645a4a", female=False),
+        height=1.8, walker=False),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]
