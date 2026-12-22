@@ -138,10 +138,12 @@ int haggle(const Character& trader) { return std::min(identifyPower(trader.skill
 
 PriceTerms priceTerms(const Character& trader, Tongue tongue) { return {haggle(trader), tongue}; }
 
-int buyPrice(const ItemRow& row, const PriceTerms& terms) {
-	const int price = std::max(row.value * (100 - terms.haggle) / 100, 1);
+int askingPrice(int gold, const PriceTerms& terms) {
+	const int price = std::max(gold * (100 - terms.haggle) / 100, 1);
 	return terms.tongue == Tongue::Foreign ? price * (100 + FOREIGN_MARKUP) / 100 : price;
 }
+
+int buyPrice(const ItemRow& row, const PriceTerms& terms) { return askingPrice(row.value, terms); }
 
 std::optional<int> salePrice(const Tables& tables, const ShopRow& shop, const Item& item, const PriceTerms& terms) {
 	const ItemRow* row = tables.item(item.id);
@@ -211,6 +213,11 @@ bool admits(const ShopRow& shop, const Party& party) {
 		   std::ranges::any_of(party.members, [&](const Character& c) { return knows(c, shop.guild); });
 }
 
+std::string notMemberText(const PartyTables& tables, const ShopRow& shop, const Character& c) {
+	const AwardRow* guild = tables.award(shop.guild);
+	return std::format("{} is not a member of the {}", c.name, guild != nullptr ? guild->text : shop.guild);
+}
+
 Trade buy(
 	const PartyTables& tables,
 	const ShopRow& shop,
@@ -222,11 +229,7 @@ Trade buy(
 ) {
 	Character& c = party.members[static_cast<size_t>(member)];
 	if (!shop.guild.empty() && !knows(c, shop.guild)) { // plan magic-guilds: members only
-		const AwardRow* guild = tables.award(shop.guild);
-		return {
-			false,
-			std::format("{} is not a member of the {}", c.name, guild != nullptr ? guild->text : shop.guild)
-		};
+		return {false, notMemberText(tables, shop, c)};
 	}
 	if (stockLeft(party, shop, item.id) < 1)
 		return {false, "The " + item.name + " is sold out"};

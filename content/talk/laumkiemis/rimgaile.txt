@@ -9,3 +9,6 @@ And Rimvydas lost half a sack of grain to the rats. That is all the news there i
 
 topic beer The beer
 Brewed from our own barley, with honey from the forest. My mother's recipe, and her mother's before her.
+
+# Plan skill-teachers: what the guests at her tables taught her.
+learn disarm_traps

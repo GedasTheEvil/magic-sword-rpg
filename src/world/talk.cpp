@@ -75,6 +75,10 @@ class Reader {
 			teaches(number, trimmed(s.substr(word.size())));
 			return;
 		}
+		if (word == "learn") {
+			learn(number, trimmed(s.substr(word.size())));
+			return;
+		}
 		if (word == "trains") {
 			trains(number, trimmed(s.substr(word.size())));
 			return;
@@ -177,6 +181,23 @@ class Reader {
 			return;
 		}
 		talk.teaches.push_back({std::string(id), number});
+	}
+
+	// A skill's teacher (plan skill-teachers): a line of its own, as `teaches`.
+	void learn(int number, std::string_view id) {
+		close();
+		block = {};
+		const auto* name = std::ranges::find(SKILL_NAMES, id);
+		if (id.empty() || name == SKILL_NAMES.end()) {
+			errors.add(number, "'learn SKILL': one skill id of skills.tsv");
+			return;
+		}
+		const auto skill = static_cast<Skill>(name - SKILL_NAMES.begin());
+		if (std::ranges::contains(talk.skills, skill, &SkillTeaching::skill)) {
+			errors.add(number, "learn '" + std::string(id) + "' again");
+			return;
+		}
+		talk.skills.push_back({skill, number});
 	}
 
 	void keyword(int number, std::string_view word, std::string_view rest) {

@@ -21,7 +21,7 @@ gods by Kernavė's oak gets the same (both faiths alike).
 * Pagirys's temple (plan [grove-temple](grove-temple.feature.draft.opus.md)) has the same services: one shared code,
   built by whichever of the two plans comes first.
 * Skills taught at the church and the temple: merchant (the user, 2026-12-22), the rest by the table of plan
-  [skill-teachers](skill-teachers.feature.draft.opus.md); no membership.
+  [skill-teachers](skill-teachers.feature.md); no membership.
 * Unit tests: healing (price, too little gold, conditions cleared), a donation (gold taken, too little gold).
 
 ## Play-test

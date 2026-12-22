@@ -19,6 +19,8 @@
 //   topic ID TITLE...      a topic: its tile's title, then its text
 //   teaches ID             alone on its line, no text: they teach knowledge ID for gold (plan knowledge; its row in
 //                          knowledge.tsv, checked by checkTeachers in src/rules/knowledge.h)
+//   learn SKILL            alone on its line: they teach that skill (skills.tsv's id), none to normal, for gold (plan
+//                          skill-teachers; src/rules/skill_teachers.h)
 //   trains MAX             alone on its line: a training hall's master, who trains a character's next level for
 //                          gold up to level MAX (plan training-hall; src/rules/training.h)
 //   needs GATE...          right under a greeting or a topic line, before its text (plan talk-options): it shows
@@ -59,12 +61,18 @@ struct Teaching {
 	int line = 0;
 };
 
+struct SkillTeaching {
+	Skill skill = Skill::None;
+	int line = 0;
+};
+
 struct Talk {
 	std::string greeting;
 	std::vector<GatedGreeting> gated; // the file's order: the first whose gates hold is the greeting
 	std::vector<std::string> lines; // the pool
 	std::vector<Topic> topics;
 	std::vector<Teaching> teaches; // plan knowledge
+	std::vector<SkillTeaching> skills; // plan skill-teachers: the `learn` lines
 	int trains = 0; // plan training-hall: the highest level they train, 0 none
 	std::vector<std::vector<TalkNeed>> admits; // plan kernave-duke: the ways in, any one enough; none: always in
 
@@ -74,8 +82,9 @@ struct Talk {
 };
 
 // One file's text; its errors (a block without text, a topic again or without a title, text before any keyword, no
-// greeting and no line, a `teaches` without an id or again, a `trains` without a level or again, a `needs` not right
-// under a greeting or a topic or with a bad gate, an `admit` without a gate or with a bad one) into `errors`.
+// greeting and no line, a `teaches` without an id or again, a `learn` without a skill or again, a `trains` without a
+// level or again, a `needs` not right under a greeting or a topic or with a bad gate, an `admit` without a gate or with
+// a bad one) into `errors`.
 Talk parseTalk(std::string_view text, MapErrors& errors);
 
 // The talk of every person in the tables, by talk id, from `dir` (TALK_DIR): a missing file is an error on the

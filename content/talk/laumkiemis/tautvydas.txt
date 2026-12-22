@@ -9,3 +9,7 @@ and smelt it in a clay furnace. Hard work, but it makes good iron.
 topic weapons Weapons
 Axes, spears, knives: every man of the village carries one. A sword is a chief's weapon; I have made only two in
 my life.
+
+# Plan skill-teachers: only what he forges for the village most (the user, 2026-12-21).
+learn mace
+learn dagger

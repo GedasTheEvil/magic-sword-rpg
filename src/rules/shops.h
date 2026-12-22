@@ -62,7 +62,10 @@ struct PriceTerms {
 };
 // The terms `trader` deals on: its haggle, the tongue.
 [[nodiscard]] PriceTerms priceTerms(const Character& trader, Tongue tongue = Tongue::Shared);
-// What a shop asks: the value less the haggle, at least 1 gold; a Foreign deal's FOREIGN_MARKUP more.
+// A price of `gold` at the terms, as a ware's and a skill's (plan skill-teachers): less the haggle, at least 1 gold; a
+// Foreign deal's FOREIGN_MARKUP more.
+[[nodiscard]] int askingPrice(int gold, const PriceTerms& terms);
+// What a shop asks for an item: the value less the haggle, at least 1 gold; a Foreign deal's FOREIGN_MARKUP more.
 [[nodiscard]] int buyPrice(const ItemRow& row, const PriceTerms& terms);
 // What the shop pays for an item: SALE_SHARE plus the haggle of its value (itemValue), at least 1 gold; an
 // unidentified one's base row's value alone and half that (design.md Items, MM's "sold cheap"); a Foreign deal's
@@ -101,6 +104,8 @@ struct Ware {
 // Whether the party may deal with the shop's keeper at all: a guild's (plan magic-guilds) only when a member of it is
 // in the party; else its keeper says "Members only." and the party can only leave (no topics, no Learn, no Trade).
 [[nodiscard]] bool admits(const ShopRow& shop, const Party& party);
+// A guild's refusal to a character who is no member: "Egle is not a member of the Guild of Fire".
+[[nodiscard]] std::string notMemberText(const PartyTables& tables, const ShopRow& shop, const Character& c);
 
 // A trade's outcome: done or refused, and the message line's text either way.
 struct Trade {

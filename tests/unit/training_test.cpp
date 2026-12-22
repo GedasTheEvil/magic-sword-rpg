@@ -152,7 +152,7 @@ TEST_CASE("training-hall: Gedgaudas in the elder's house trains to level 10: his
 	Party p = party(experienceFor(2));
 	const std::string greeting = talkGreeting(talker, p, partyTables(), 0);
 	CHECK(greeting.ends_with("\nI train anyone up to level 10, for 50 gold a level they have."));
-	const std::vector<TalkOption> options = talkOptions(talker, p, partyTables());
+	const std::vector<TalkOption> options = talkOptions(talker, p, tables(), partyTables());
 	const auto train = std::ranges::find(options, TalkOption::Kind::Train, &TalkOption::kind);
 	REQUIRE(train != options.end());
 	CHECK(train->title == "Train a level");
@@ -163,7 +163,7 @@ TEST_CASE("training-hall: Gedgaudas in the elder's house trains to level 10: his
 	// The elder's other people train no one.
 	const NpcRow* elder = tables().npc("vaidotas");
 	const Talker vaidotas{elder, &shippedTalk().at(elder->talk), nullptr};
-	CHECK(std::ranges::none_of(talkOptions(vaidotas, p, partyTables()), [](const TalkOption& o) {
+	CHECK(std::ranges::none_of(talkOptions(vaidotas, p, tables(), partyTables()), [](const TalkOption& o) {
 		return o.kind == TalkOption::Kind::Train;
 	}));
 }

@@ -95,6 +95,7 @@ struct SkillRow {
 	SkillGroup group = SkillGroup::Misc;
 	std::string text; // what it does, a sentence (the Skills page's info box, plan character-skills-page)
 	std::string startItem; // an item id a character with the skill starts with (plan skill-starting-items); empty: none
+	int learnPrice = 0; // gold a teacher asks for it, before haggling (plan skill-teachers); 0: no one teaches it
 	int line = 0;
 };
 

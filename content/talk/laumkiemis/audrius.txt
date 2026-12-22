@@ -17,3 +17,7 @@ We write nothing down the way the monks do. We cut it: on a staff, on a stone, o
 sun, the fire, the grass snake, the horse. A man who can read them hears what the old ones said. I can teach you.
 
 teaches rune_lore
+
+# Plan skill-teachers: the air and the quiet to hear it, for members.
+learn air
+learn meditation

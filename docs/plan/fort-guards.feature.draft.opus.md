@@ -24,7 +24,7 @@ for practice.
   palisade stands empty"); region.map's comment ("empty for now"). Glossary: Ąžuolkalnis. A topic each: the patrol the
   road and the village, the archer the fort and the view.
 * A unit test for the patrol's path if walkers need new code (none expected). `bin/mapcheck` clean.
-* Not here: the archer teaching bow (plan [skill-teachers](skill-teachers.feature.draft.opus.md)), night watch.
+* Not here: the archer teaching bow (plan [skill-teachers](skill-teachers.feature.md)), night watch.
 
 Open (the user's; else the implementer's choice):
 * Does the archer shoot at the target now and then (an idle loop with the bow clip and a flying arrow), or only stand?

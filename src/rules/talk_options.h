@@ -46,19 +46,26 @@ enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
 [[nodiscard]] std::string
 talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick);
 
-// A tile under the greeting; `id` the topic's, the quest's or the knowledge's (empty for the others).
+// A tile under the greeting; `id` the topic's, the quest's, the knowledge's or the skill's (empty for the others).
 struct TalkOption {
-	enum class Kind : std::uint8_t { Topic, Quest, Learn, Train, Trade, Food, Leave };
+	enum class Kind : std::uint8_t { Topic, Quest, Learn, Skill, Train, Trade, Food, Leave };
 	Kind kind = Kind::Leave;
 	std::string id;
 	std::string title;
 	bool operator==(const TalkOption&) const = default;
 };
-// The tiles, in order: the topics whose gates hold, the quests they give, the Learn tiles, a training hall master's
-// Train tile (plan training-hall; all four only Open), Trade
+// The tiles, in order: the topics whose gates hold, the quests they give, the Learn tiles (knowledge, then the
+// skills taught that the class of `selected` can learn, at its price: plan skill-teachers), a training hall master's
+// Train tile (plan training-hall; all only Open), Trade
 // (a shop that sells, buys or identifies), Buy food (a shop with a meal price), Leave last. Barred, or no talk file:
 // Leave alone.
-[[nodiscard]] std::vector<TalkOption> talkOptions(const Talker& talker, const Party& party, const PartyTables& tables);
+[[nodiscard]] std::vector<TalkOption> talkOptions(
+	const Talker& talker,
+	const Party& party,
+	const Tables& tables,
+	const PartyTables& partyTables,
+	int selected = 0
+);
 
 // What taking a tile did, for the view: Show (a topic, a quest's step) shows `said` with the tile picked; Trade opens
 // the shop's page; Leave closes; Stay keeps what is shown. `message` for the message line (empty: none).
@@ -69,8 +76,8 @@ struct TalkAct {
 	std::string message;
 };
 // Takes it: a topic says its text, a quest goes a step on (talkQuest, quests.h; `cells` the reward item's cells,
-// `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h), a Train tile has `selected`
-// train a level (trainLevel, training.h), Buy food buys a meal each.
+// `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h; a skill: learnSkill,
+// skill_teachers.h), a Train tile has `selected` train a level (trainLevel, training.h), Buy food buys a meal each.
 TalkAct
 act(const TalkOption& option,
 	const Talker& talker,

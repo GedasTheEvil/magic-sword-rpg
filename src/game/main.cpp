@@ -98,6 +98,7 @@
 #include "../rules/knowledge.h"
 #include "../rules/quests.h"
 #include "../rules/shops.h"
+#include "../rules/skill_teachers.h"
 #include "../world/calendar.h"
 #include "../rules/party_create.h"
 #include "../rules/portrait.h"
@@ -477,6 +478,7 @@ int main(int argc, char* argv[]) {
 	const std::map<std::string, Talk> talk = loadTalk(TALK_DIR, tables, TABLES_DIR, errors); // plan village-npcs
 	if (partyTables) {
 		checkTeachers(*partyTables, talk, TALK_DIR, errors); // plan knowledge
+		checkSkillTeachers(*partyTables, talk, TALK_DIR, errors); // plan skill-teachers
 		checkTalkNeeds(*partyTables, tables, talk, TALK_DIR, errors); // plan talk-options
 		checkQuests(*partyTables, tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
 		checkShops(*partyTables, tables, TABLES_DIR, errors); // plan village-shops

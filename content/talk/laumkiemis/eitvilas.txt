@@ -16,3 +16,7 @@ after dark. Lights dance over the water at night, and they are not fireflies.
 
 # Plan knowledge: he teaches the party to read and keep maps.
 teaches cartography
+
+# Plan skill-teachers: a hunter's eye, and his beasts.
+learn perception
+learn identify_monster

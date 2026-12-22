@@ -146,7 +146,7 @@ void LinkScreens::setOptions() {
 		return;
 	}
 	if (picked_ >= 0 && ready())
-		choices_ = talkOptions(talker(), *party_, *partyTables_);
+		choices_ = talkOptions(talker(), *party_, *tables_, *partyTables_, member());
 	else // nobody picked yet: Leave alone
 		choices_.assign(1, TalkOption{TalkOption::Kind::Leave, {}, "Leave"});
 	options_.clear();
@@ -277,6 +277,7 @@ std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContex
 		const SDL_Scancode key = event.key.scancode;
 		if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4 && kind_ != Kind::Travel && select_) {
 			select_(static_cast<int>(key - SDL_SCANCODE_1)); // who trades (plan village-shops)
+			setOptions(); // or learns: their class's skills, their price (plan skill-teachers)
 			return std::nullopt;
 		}
 		switch (key) {
@@ -316,6 +317,7 @@ std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContex
 		const ui::Point bar = c.barPoint(event.button.x, event.button.y);
 		if (const int slot = ui::portraitAt(c.barLayout(), bar.x, bar.y); slot >= 0) {
 			select_(slot);
+			setOptions();
 			return std::nullopt;
 		}
 	}

@@ -16,3 +16,6 @@ The rats in the granary bring sickness with them. Two children had fever last we
 
 # Plan foraging-knowledge: she teaches which plants are good and how to pick them.
 teaches foraging
+
+# Plan skill-teachers: her trade.
+learn alchemy

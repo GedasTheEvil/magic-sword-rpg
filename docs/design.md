@@ -239,10 +239,18 @@ town teaches the next rank (normal, expert, master, grandmaster) for gold once t
 has a maximum rank per skill (none: cannot learn it). Laumkiemis has three expert teachers: fire, air and alchemy
 (the user, 2026-12-20; plan [rank-trainers](plan/rank-trainers.feature.draft.opus.md)); the rest are in the towns.
 A new skill (none to normal) is learned from its trade's teacher, MM7's way, no skill guild (the user, 2026-12-21;
-plan [skill-teachers](plan/skill-teachers.feature.draft.opus.md)): a magic guild teaches its school, a shop the skills
-of what it sells and no more (a smith selling maces and daggers: mace and dagger; a light armour merchant: light
-armour), a herb woman alchemy, the tavern disarm traps, a church or temple merchant (the user, 2026-12-22). Its price is a default per skill, adjusted as an item's by reputation and the
-merchant skill. In a guild, learning too needs the membership. A skill the character's class cannot learn is not
+plan [skill-teachers](plan/skill-teachers.feature.md)): a person whose talk file has `learn SKILL` lines, a
+"Learn Mace (100 gold)" tile each, for the selected character: level 1, normal rank, no skill points. A shop's keeper
+without such lines teaches the weapon and armour skills of what it sells and no more. The price is a default per skill
+(`skills.tsv`'s `learn_price`, 50 to 400 gold), haggled by the learner's Merchant skill as an item's; reputation will
+adjust it too. In a guild, learning too needs the membership, the learner's own. A skill known already or too dear is
+refused on the message line. By trade: a magic guild its school and meditation; a smith and an armour merchant the
+skills of their stock; a magic shop identify item and repair; a drill yard armsmaster and bodybuilding; a herb woman
+alchemy; a trader identify item, never merchant; a church, a temple or a monastery merchant (the user, 2026-12-22),
+meditation, learning and identify item; a žynys learning and perception; a hunter perception and identify monster; a
+tavern disarm traps. Laumkiemis: Ugnė fire and meditation, Audrius air and meditation, Tautvydas the smith mace and
+dagger only (the user, 2026-12-21), Eitvilas the hunter perception and identify monster, Žieda alchemy, Rimgailė the
+tavern keeper disarm traps. A skill the character's class cannot learn is not
 listed at all. The skills:
 
 * Weapons: dagger, sword, axe, spear, mace, staff, bow, sling. To come: crossbow, a skill apart from bow (the user,

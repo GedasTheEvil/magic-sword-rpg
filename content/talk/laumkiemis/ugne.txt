@@ -10,3 +10,7 @@ remembers that. Learn its sign and the flame comes when you call.
 topic guild The Guild of Fire
 We are few in Laumkiemis: Vaidotas, a few old women, me. Fifty gold to join, paid to the elder; he keeps the hearth
 of the whole village, so he keeps our roll too. Members buy here. Others look.
+
+# Plan skill-teachers: the fire itself, and the quiet a caster needs, for members.
+learn fire
+learn meditation

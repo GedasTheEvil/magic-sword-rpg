@@ -1,0 +1,9 @@
+# Plan skill-teachers: at the Guild of Fire's door in Laumkiemis. Characters 1 (Fighter) and 4 (Sorcerer) are members, 2
+# and 3 are not. F: Ugnė; 1 to 4 or a portrait changes who learns, the tiles follow the class.
+map pagirys
+at 261.2 259.2
+face 303.7
+time 11:00
+gold 1000
+award 1 guild_fire
+award 4 guild_fire

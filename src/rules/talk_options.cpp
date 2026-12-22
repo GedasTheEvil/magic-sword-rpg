@@ -2,6 +2,7 @@
 
 #include "knowledge.h"
 #include "quests.h"
+#include "skill_teachers.h"
 #include "training.h"
 #include "../core/paths.h"
 #include <algorithm>
@@ -63,7 +64,13 @@ bool hasShopPage(const ShopRow& shop) { return trades(shop) || shop.identify > 0
 
 } // namespace
 
-std::vector<TalkOption> talkOptions(const Talker& talker, const Party& party, const PartyTables& tables) {
+std::vector<TalkOption> talkOptions(
+	const Talker& talker,
+	const Party& party,
+	const Tables& tables,
+	const PartyTables& partyTables,
+	int selected
+) {
 	using Kind = TalkOption::Kind;
 	std::vector<TalkOption> options;
 	const TalkAccess access = talkAccess(talker, party);
@@ -72,10 +79,15 @@ std::vector<TalkOption> talkOptions(const Talker& talker, const Party& party, co
 			for (const Topic& t : talker.talk->topics)
 				if (holds(t.needs, party))
 					options.push_back({Kind::Topic, t.id, t.title});
-			for (const QuestRow* q : questsOf(tables, party, talker.person->id))
+			for (const QuestRow* q : questsOf(partyTables, party, talker.person->id))
 				options.push_back({Kind::Quest, q->id, q->title});
 			for (const Teaching& t : talker.talk->teaches)
-				options.push_back({Kind::Learn, t.id, learnTitle(tables, t.id)});
+				options.push_back({Kind::Learn, t.id, learnTitle(partyTables, t.id)});
+			const Character& learner = party.members[static_cast<size_t>(std::clamp(selected, 0, PARTY_SIZE - 1))];
+			for (const Skill s : skillsOffered(partyTables, learner, skillsTaught(tables, talker.talk, talker.shop)))
+				options.push_back(
+					{Kind::Skill, SKILL_NAMES[static_cast<size_t>(s)], learnSkillTitle(partyTables, learner, s)}
+				);
 			if (talker.talk->trains > 0)
 				options.push_back({Kind::Train, {}, TRAIN_TITLE});
 		}
@@ -112,6 +124,10 @@ act(const TalkOption& option,
 	case TalkOption::Kind::Learn: { // plan knowledge-per-person: the selected one learns
 		const LearnCheck check = learn(partyTables, party, selected, option.id);
 		return {Then::Stay, {}, learnText(partyTables, party, selected, option.id, check)};
+	}
+	case TalkOption::Kind::Skill: { // plan skill-teachers: the selected one learns
+		const auto skill = static_cast<Skill>(std::ranges::find(SKILL_NAMES, option.id) - SKILL_NAMES.begin());
+		return {Then::Stay, {}, learnSkill(tables, partyTables, party, selected, skill, talker.shop).message};
 	}
 	case TalkOption::Kind::Train: { // plan training-hall: the selected one trains
 		const int max = talker.talk != nullptr ? talker.talk->trains : 0;
