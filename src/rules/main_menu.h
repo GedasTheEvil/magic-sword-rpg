@@ -120,8 +120,9 @@ enum class MenuKey : std::uint8_t { Up, Down, Left, Right, Enter, Back, NextTab,
 // move between Yes / No, Apply / Back, Save / Back), Enter takes the focused part, Back (Escape) goes back a page:
 // from the main page in the game it resumes. The Credits page: Up / Down scroll, Enter and Back leave it, as does a
 // click anywhere. Load: a slot taken loads (asking first in the game when there is unsaved progress); Save: a slot
-// taken asks its name (the old one, or defaultName), then saves (asking first over a used slot). NextTab / PreviousTab turn the Options page's tab, round the ends, its first row focused. Apply (the page
-// stays): `applied` holds every tab's settings, for the owner to take; Back drops what was not applied, on any tab.
+// taken asks its name (the old one, or defaultName), then saves (asking first over a used slot). NextTab / PreviousTab
+// turn the Options page's tab, round the ends, its first row focused. Apply (the page stays): `applied` holds every
+// tab's settings, for the owner to take; Back drops what was not applied, on any tab.
 MenuAction menuKey(MainMenu& menu, MenuKey key);
 
 struct OptionRowRects {

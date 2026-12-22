@@ -1,5 +1,6 @@
 # magic-normal-spells: Eglė's quick spell Fire Bolt (Z) at the giant rats rushing in: the mana spent, the bolt flies
 # and burns one; Bruno's book (Bless hovered, its info held) and Bless on Darius.
+# Bruno: 21 mana with his Meditation (plan passive-skills), Bless costs 2.
 map test-region
 at 150 262
 face 321
@@ -26,7 +27,7 @@ click 68.2 9.5
 wait 2
 click 20 90
 wait 2
-expect mana 3 == 16
+expect mana 3 == 19
 shot blessed
 key C
 wait 1
