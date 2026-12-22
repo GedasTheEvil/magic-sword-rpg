@@ -9,34 +9,52 @@ Essence of health, yellow the Essence of poison, white, dark; a raw essence drun
 reagent in a bottle, no skill; an essence mixed with **white** protects or cures, with **dark** harms or arms
 (yellow + white: Antidote; yellow + dark: Poison oil, plan weapon-oils). The table `alchemy.tsv` (input1, input2,
 result, rank) says every mix; a failed one explodes by the higher input's tier. This plan: more essences, the
-expert and master rows. Split from the former alchemy-mixes, with [alchemy-grey](alchemy-grey.feature.draft.opus.md)
+expert rows; the master rows: [alchemy-master](alchemy-master.feature.draft.opus.md). Split from the former alchemy-mixes, with [alchemy-grey](alchemy-grey.feature.draft.opus.md)
 and [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md).
+
+## Decided (the user, 2026-12-22)
+
+* Five elements now: fire, air, water, earth, body. The sixth resistance (poison) later.
+* Colours mix as printer ink: sky-blue + yellow = green, rose + sky-blue = violet, green + yellow = yellow-green, and
+  so on. Only the grandmaster's potions are all black or a glowing black (the look still open, not important).
+* Every reagent has a power of its own; the basic ones 1. It adds to the brewer's Alchemy power. Stronger reagents come
+  with later regions: flavour, not a big system.
+* Dark is damage. An essence of health or magic with dark is a sort of poison, a negative regeneration: it adds nothing
+  to the weapon's hit, the hit monster keeps losing health for a while.
+* A timed potion lasts 30 game minutes per power (tuned later).
 
 ## Plan
 
-* **More essences**, one per element the game has (fire, air, water, earth, body; the six resistances and
-  `DamageType`), each from a reagent of a later region: with white its resistance (a timed effect), with dark its
-  weapon oil (plan weapon-oils' rule, a row each). Their colours: the three inks, the element in the name, or new
-  colours (the user's choice).
-* **Dark with the essences of health and magic** (their white mixes, the Healing and Mana potions, are plan
-  alchemy-base's): rose + dark, sky-blue + dark: stronger or stranger potions (candidates: cure disease, a drain,
-  the Potion of might), the rank each needs.
-* **Master rows**: two essences, or a mix with a third input: longer, stronger, two effects.
-* **The path** (candidate): white mixes at master and up only for the Light path, dark ones for the Dark path
-  (as the teachers: the path decides only the top).
-* **Timed effects**: a resistance or buff potion gives a timed effect (Potion of might today drinks without one:
-  `character.cpp`, "a later alchemy plan"), on plan weapon-oils' timer (or a spell plan's, Bless, if one made it
-  first); its icon on the portrait, its save tag.
-* Strength: every effect from the potion's power (plan alchemy-base's).
-* design.md Alchemy: the rows and the tiers; unit tests per row.
+* **The element essences are mixes of the three inks**, so no new reagents (the agent's mapping, open to change), each
+  an `alchemy.tsv` row, its bottle in that colour:
 
-## Open questions (to refine with the user)
+  | Essence | Colour | Mix | Rank |
+  |---|---|---|---|
+  | fire | orange | rose + yellow | normal |
+  | earth | green | sky-blue + yellow | normal |
+  | body | violet | rose + sky-blue | normal |
+  | water | turquoise | green + sky-blue | expert |
+  | air | indigo | violet + sky-blue | expert |
 
-* The elements' reagents, colours and regions; rose + dark and sky-blue + dark; the master rows; the path gate;
-  the timed effects' lengths.
+  Yellow-green (green + yellow) is kept for the poison resistance, later: no row yet, it explodes.
+* **With white**: a potion of that element's resistance, rank expert. **With dark**: that element's weapon oil, rank
+  expert (plan weapon-oils' rule: extra damage a hit, a potions.tsv row each).
+* **Rose + dark**: a wasting oil, rank expert. It coats a weapon; a hit adds no damage but starts a drain on the monster:
+  health lost every few seconds for a while, by the oil's power. A new hit renews it, it does not stack. Needs a drain
+  on a monster (amount, end), saved with it; it does not wait for plan monster-conditions. The Poison oil stays as
+  play-tested (extra damage a hit).
+* **Sky-blue + dark** (a mana drain): no row until monsters have mana (plan monster-spells).
+* **Reagent power**: a `power` column in reagents.tsv (all of today's: 1). A brewed potion's power = the brewer's
+  Alchemy power + the reagent's; a potion carries its reagent power, a mix takes the higher of the two inputs'
+  (the agent's choice: long chains must not add up). Saved with the item, 1 for old saves.
+* **Timed effects**: on `Buff` (character.h, game minutes); its icon on the portrait, saved. The same resistance from a
+  spell and a potion: the stronger counts. The Potion of might gets its effect here too.
+* **The path**: no gate here (the agent's proposal, the user did not object); it is plan alchemy-grandmaster's.
+* design.md Alchemy: the rows, reagent power; unit tests per row, for the drain (ticks, renewal, end, a kill) and saves.
 
 ## Play-test
 
-* `bin/game --play tests/play/alchemy-elements.txt` (an expert alchemist with essences, white and dark): mix an
-  essence with white: its resistance shows on the Stats page with a timer, and runs out; with dark: its oil; a
-  master's mix at expert explodes.
+* `bin/game --play tests/play/alchemy-elements.txt` (an expert alchemist with the inks, white and dark): rose + yellow
+  makes an orange Essence of fire; with white, drunk: fire resistance on the Stats page, gone after its time.
+* The Essence of fire with dark: an oil, fire damage on each hit.
+* Rose + dark on a sword: the hit is no stronger, the monster keeps losing health after it.
