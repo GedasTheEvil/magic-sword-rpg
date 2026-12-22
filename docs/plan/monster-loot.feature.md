@@ -1,6 +1,6 @@
 # Monster loot: items and enchanted items from corpses
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 

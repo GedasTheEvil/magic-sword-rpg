@@ -11,7 +11,7 @@ school's shop, members only, rune stones and books ([design.md](../design.md#par
 is open to all and sells no spells to learn.
 
 Items there already: jewellery.tsv (copper ring, gem ring, amulet), armour.tsv (leather boots, leather belt, wool
-cloak); doll slots for all of them. Enchantment rolling: plan [monster-loot](monster-loot.feature.draft.opus.md).
+cloak); doll slots for all of them. Enchantment rolling: plan [monster-loot](monster-loot.feature.md).
 
 ## Plan
 
