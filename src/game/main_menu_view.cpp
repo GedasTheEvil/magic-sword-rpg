@@ -130,6 +130,9 @@ void MainMenuView::draw(const MainMenu& menu, int resX, int resY) {
 	case MenuPage::Name:
 		namePage(menu, l);
 		break;
+	case MenuPage::Credits:
+		creditsPage(menu, l);
+		break;
 	}
 	ui::endScreen();
 }
@@ -297,6 +300,53 @@ void MainMenuView::namePage(const MainMenu& menu, const MainMenuLayout& l) {
 	button(l.back, "Back", menu.focus == 1, true);
 }
 
+// Plan credits: a heading over a rule; a lone line centred; a row's name, author (from the middle) and licence (at the
+// right).
+void MainMenuView::creditsRow(const CreditsRow& row, const Rect& r) {
+	if (row.cells.empty())
+		return;
+	if (row.heading) {
+		ui::beginText();
+		ui::textMiddle(body_, r.x, r.cy(), row.cells[0].c_str(), ui::palette().inkDim);
+		ui::beginShapes();
+		ui::fillRect({r.x, r.y, r.w, 0.25f}, ui::WOOD_LIGHT, ui::WOOD_LIGHT, 1.f);
+		return;
+	}
+	ui::beginText();
+	if (row.cells.size() == 1)
+		ui::textCenteredIn(small_, r, row.cells[0].c_str(), ui::palette().ink);
+	else {
+		ui::textMiddle(small_, r.x + 1.f, r.cy(), row.cells[0].c_str(), ui::palette().ink);
+		ui::textMiddle(small_, r.x + r.w * 0.55f, r.cy(), row.cells[1].c_str(), ui::palette().ink);
+		if (row.cells.size() > 2) {
+			const float x = r.x + r.w - 1.f - small_.TextWidth(row.cells[2].c_str());
+			ui::textMiddle(small_, x, r.cy(), row.cells[2].c_str(), ui::palette().inkDim);
+		}
+	}
+	ui::beginShapes();
+}
+
+void MainMenuView::creditsPage(const MainMenu& menu, const MainMenuLayout& l) {
+	ui::panel(l.panel, 1.f);
+	pageTitle(l, "Credits");
+	ui::field(l.text, 1.f);
+	ui::strokeRect(l.text, ui::WOOD, 1.f, 1.5f);
+	const float rowH = (l.text.h - 2.f) / CREDITS_SHOWN;
+	const int rows = static_cast<int>(menu.credits.size());
+	for (int i = 0; i < CREDITS_SHOWN && menu.scroll + i < rows; i++)
+		creditsRow(
+			menu.credits[static_cast<size_t>(menu.scroll) + static_cast<size_t>(i)],
+			{l.text.x + 2.f, l.text.y + l.text.h - 1.f - static_cast<float>(i + 1) * rowH, l.text.w - 6.f, rowH}
+		);
+	ui::beginText();
+	if (menu.scroll > 0) // more above, more below: as the Awards page's marks
+		ui::textMiddle(body_, l.text.x + l.text.w - 3.f, l.text.y + l.text.h - 3.f, "^", ui::palette().ink);
+	if (menu.scroll + CREDITS_SHOWN < rows)
+		ui::textMiddle(body_, l.text.x + l.text.w - 3.f, l.text.y + 3.f, "v", ui::palette().ink);
+	ui::beginShapes();
+	button(l.back, "Back", true, true);
+}
+
 MenuAction MenuEvent(MainMenu& menu, const SDL_Event& event, int windowW, int windowH) {
 	if (menu.page == MenuPage::Name) { // the letters are typed, not keys (W, Space, Backspace)
 		if (event.type == SDL_EVENT_TEXT_INPUT) {
@@ -320,6 +370,10 @@ MenuAction MenuEvent(MainMenu& menu, const SDL_Event& event, int windowW, int wi
 				return MenuAction::None;
 			}
 		}
+	}
+	if (event.type == SDL_EVENT_MOUSE_WHEEL && menu.page == MenuPage::Credits) {
+		scrollCredits(menu, -static_cast<int>(event.wheel.y));
+		return MenuAction::None;
 	}
 	if (event.type == SDL_EVENT_KEY_DOWN) {
 		const std::optional<MenuKey> key = keyOf(event.key.scancode, event.key.repeat);

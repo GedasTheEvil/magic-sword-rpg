@@ -56,6 +56,8 @@ int focusCount(const MainMenu& menu) {
 	case MenuPage::Confirm:
 	case MenuPage::Name:
 		return 2;
+	case MenuPage::Credits:
+		return 1; // Back
 	case MenuPage::Slots:
 		return slotsBack(menu) + 1;
 	}
@@ -174,6 +176,10 @@ MenuAction takeEntry(MainMenu& menu) {
 		openSlots(menu, item == MenuItem::Save);
 		return MenuAction::None;
 	case MenuItem::Credits:
+		menu.page = MenuPage::Credits;
+		menu.focus = 0;
+		menu.scroll = 0;
+		menu.credits = loadCredits(menu.creditsPath);
 		return MenuAction::None;
 	}
 	return MenuAction::None;
@@ -203,6 +209,9 @@ MenuAction enter(MainMenu& menu) {
 		return takeSlot(menu);
 	case MenuPage::Name:
 		return takeName(menu);
+	case MenuPage::Credits:
+		backToMain(menu, MenuItem::Credits);
+		return MenuAction::None;
 	}
 	return MenuAction::None;
 }
@@ -224,7 +233,7 @@ std::vector<MenuEntry> menuEntries(bool inGame, bool canSave) {
 			{MenuItem::Load, "Load", true},
 			{MenuItem::Save, "Save", inGame && canSave},
 			{MenuItem::Options, "Options", true},
-			{MenuItem::Credits, "Credits", CREDITS_ENABLED},
+			{MenuItem::Credits, "Credits", true},
 			{MenuItem::Exit, "Exit", true},
 		}
 	);
@@ -356,13 +365,20 @@ void eraseSaveName(MainMenu& menu) {
 		name.pop_back();
 }
 
+void scrollCredits(MainMenu& menu, int rows) {
+	const int last = std::max(static_cast<int>(menu.credits.size()) - CREDITS_SHOWN, 0);
+	menu.scroll = std::clamp(menu.scroll + rows, 0, last);
+}
+
 MenuAction menuKey(MainMenu& menu, MenuKey key) {
 	const int n = focusCount(menu);
 	switch (key) {
 	case MenuKey::Up:
 	case MenuKey::Down: {
 		const int step = key == MenuKey::Down ? 1 : -1;
-		if (menu.page == MenuPage::Main || menu.page == MenuPage::Slots)
+		if (menu.page == MenuPage::Credits)
+			scrollCredits(menu, step);
+		else if (menu.page == MenuPage::Main || menu.page == MenuPage::Slots)
 			menu.focus = nextFocus(menu, menu.focus, step);
 		else if (menu.page == MenuPage::Options && menu.focus >= OPTION_APPLY)
 			menu.focus = step > 0 ? 0 : OPTION_ROWS - 1; // Apply and Back side by side under the last row
@@ -392,6 +408,8 @@ MenuAction menuKey(MainMenu& menu, MenuKey key) {
 			backToMain(menu, menu.saving ? MenuItem::Save : MenuItem::Load);
 		else if (menu.page == MenuPage::Name)
 			backToSlots(menu);
+		else if (menu.page == MenuPage::Credits)
+			backToMain(menu, MenuItem::Credits);
 		else if (menu.inGame)
 			return MenuAction::Resume;
 		return MenuAction::None;
@@ -464,6 +482,12 @@ MainMenuLayout mainMenuLayout(const MainMenu& menu) {
 		l.save = {44.f, 35.f, 32.f, 8.f};
 		l.back = {84.f, 35.f, 32.f, 8.f};
 		break;
+	case MenuPage::Credits:
+		l.panel = {18.f, 3.f, 124.f, 94.f};
+		l.title = {18.f, 86.f, 124.f, 9.f};
+		l.text = {23.f, 14.f, 114.f, 70.f};
+		l.back = {64.f, 4.5f, 32.f, 7.5f};
+		break;
 	}
 	return l;
 }
@@ -509,6 +533,8 @@ MenuHit menuAt(const MainMenu& menu, const MainMenuLayout& layout, float x, floa
 		if (layout.back.contains(x, y))
 			return {1, 0};
 		break;
+	case MenuPage::Credits:
+		return {0, 0}; // a click anywhere goes back
 	}
 	return {};
 }

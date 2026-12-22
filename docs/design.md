@@ -566,7 +566,10 @@ used slots newest first, Save (in the game, not while the party is down) all ten
 chosen one's picture of the view when saved, its map, game day and clock, play time, date saved and the party's
 faces. Save asks the save's name (default the map and the date, or the slot's old name) and asks before overwriting a
 used slot; after it the menu's main page again (Exit asks nothing). A broken file shows "Can't load" and can't be
-chosen. Credits ship greyed (plan [credits](plan/credits.feature.draft.sonet.md)). Options: sound and music volume, mouse sensitivity (free look),
+chosen. Credits (plan [credits](plan/credits.feature.md)): a page of `content/credits.txt` (the team,
+"inspired by Might and Magic", the assets from others with their authors and licences, the tools, the notice that names
+and story are fictional), scrolled with Up, Down or the wheel; Enter, Escape or a click goes back. A plan that adds an
+asset from someone else adds its line there. Options: sound and music volume, mouse sensitivity (free look),
 invert mouse, full screen, resolution, brightness; Apply keeps the page open, Back drops what was not applied; kept in
 `~/.config/magic-sword-rpg/settings.ini`, command-line flags win. A UI scale waits for its own plan
 ([ui-scale](plan/ui-scale.feature.draft.opus.md)).

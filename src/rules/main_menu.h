@@ -7,7 +7,9 @@
 // 160 x 100 canvas (y up) and what a key or a click does. src/game/main_menu_view.h draws it and runs it;
 // tests/unit/main_menu_test.cpp checks it.
 
+#include "credits_text.h"
 #include "save_slots.h"
+#include "../core/paths.h"
 #include "../core/settings_ini.h"
 #include "../core/ui_layout.h"
 #include <array>
@@ -18,8 +20,8 @@
 
 enum class MenuItem : std::uint8_t { Resume, NewGame, Load, Save, Options, Credits, Exit };
 
-// Greyed out (not selectable, skipped by the arrows) until its plan flips it: credits.
-constexpr bool CREDITS_ENABLED = false;
+// The Credits page shows this many rows at a time (plan credits).
+constexpr int CREDITS_SHOWN = 16;
 // A save's name: at most this many letters (the Name page).
 constexpr size_t SAVE_NAME_LETTERS = 30;
 
@@ -52,8 +54,8 @@ constexpr int BRIGHTNESS_STEP = 5;
 // One step up (+1) or down (-1), within its range (a switch flips); the resolution through `sizes`.
 void stepOption(Settings& settings, OptionRow row, int step, const std::vector<WindowSize>& sizes);
 
-// Slots: Load's or Save's list; Name: the save's name typed.
-enum class MenuPage : std::uint8_t { Main, Options, Confirm, Slots, Name };
+// Slots: Load's or Save's list; Name: the save's name typed; Credits: content/credits.txt, scrolled.
+enum class MenuPage : std::uint8_t { Main, Options, Confirm, Slots, Name, Credits };
 // What the menu asks its owner to do. Load: the chosen slot's file (MainMenu::chosenSlot); Save: into it, named
 // MainMenu::typed.
 enum class MenuAction : std::uint8_t { None, Resume, NewGame, Exit, Apply, Load, Save };
@@ -79,6 +81,10 @@ struct MainMenu {
 	int chosen = -1; // the row taken on the Slots page
 	std::string typed; // the Name page's name
 	std::string notice; // a line under the slots ("Can't load: ..."), the owner's
+	// Plan credits: the file, read when its page is opened; the first row shown.
+	std::string creditsPath = CONTENT_DIR "credits.txt";
+	std::vector<CreditsRow> credits;
+	int scroll = 0;
 };
 constexpr int OPTION_APPLY = OPTION_ROWS;
 constexpr int OPTION_BACK = OPTION_ROWS + 1;
@@ -93,13 +99,16 @@ constexpr int OPTION_BACK = OPTION_ROWS + 1;
 void typeSaveName(MainMenu& menu, std::string_view text);
 void eraseSaveName(MainMenu& menu);
 
+// The Credits page `rows` down (up: negative), between its ends.
+void scrollCredits(MainMenu& menu, int rows);
+
 enum class MenuKey : std::uint8_t { Up, Down, Left, Right, Enter, Back };
 // Up / Down move the focus (past the greyed entries and slots, round the ends), Left / Right step an option row (or
 // move between Yes / No, Apply / Back, Save / Back), Enter takes the focused part, Back (Escape) goes back a page:
-// from the main page in the game it resumes. Load: a slot taken loads (asking first in the game when there is unsaved
-// progress); Save: a slot taken asks its name (the old one, or defaultName), then saves (asking first over a used
-// slot). Apply (the page stays): `applied` holds the page's settings, for the owner to take; Back drops what was
-// not applied.
+// from the main page in the game it resumes. The Credits page: Up / Down scroll, Enter and Back leave it, as does a
+// click anywhere. Load: a slot taken loads (asking first in the game when there is unsaved progress); Save: a slot
+// taken asks its name (the old one, or defaultName), then saves (asking first over a used slot). Apply (the page
+// stays): `applied` holds the page's settings, for the owner to take; Back drops what was not applied.
 MenuAction menuKey(MainMenu& menu, MenuKey key);
 
 struct OptionRowRects {
@@ -118,6 +127,7 @@ struct MainMenuLayout {
 	ui::Rect picture, slotName, slotPlace, slotTimes, notice;
 	std::array<ui::Rect, PARTY_SIZE> portraits{};
 	ui::Rect nameField, save; // Name page (and back)
+	ui::Rect text; // Credits page: CREDITS_SHOWN rows (and back)
 };
 [[nodiscard]] MainMenuLayout mainMenuLayout(const MainMenu& menu);
 

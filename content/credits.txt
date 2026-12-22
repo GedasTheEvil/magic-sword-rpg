@@ -1,0 +1,41 @@
+// The Credits page (plan credits, src/rules/credits_text.h; docs/ui.md). `# Heading` starts a part, a line is one row,
+// its cells split at `|`: name | author | licence. An empty line is a gap, `//` a comment. A plan that adds an asset
+// from someone else adds its line here.
+# Magic Sword
+Gediminas Skučas |
+Claude (Anthropic) | AI agent
+Models, textures, sound effects | the project's own scripts
+
+Inspired by Might and Magic
+
+# Characters
+MPFB2: base mesh and targets | MakeHuman | CC0
+MakeHuman system assets | MakeHuman | CC0
+Hair | culturalibre, RehmanPolanski | CC0
+Beards and moustaches | RehmanPolanski, WDG, grinsegold | CC0
+Eyebrows and eyelashes | Mindfront | CC0
+Braided bun (hair, node 2177) | Elvaerwyn | CC-BY
+Braided rows (hair, node 1659) | Elvaerwyn | CC-BY
+
+# Music
+Desert_mystic 2 | PolygonDan | CC0
+
+# Fonts
+DejaVu Sans Condensed Bold | Bitstream, DejaVu | Bitstream Vera
+Parchment MF | Rick W. Mueller, 1995 |
+Courier 10 Pitch | Bitstream Inc. | Bitstream
+Kalam | Indian Type Foundry | SIL OFL 1.1
+
+# Libraries
+SDL 3 |
+stb_image, stb_image_write, stb_vorbis | Sean Barrett | MIT or public domain
+cgltf | Johannes Kuhlmann | MIT
+glad | | CC0, Apache-2.0
+
+# Tools
+Blender |
+
+# Notice
+All names and the story are fictional.
+Any likeness to real people or events
+is a coincidence.

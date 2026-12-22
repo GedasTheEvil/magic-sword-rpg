@@ -52,6 +52,8 @@ class MainMenuView {
 	void slotsPage(const MainMenu& menu, const MainMenuLayout& l);
 	void slotDetails(const MainMenu& menu, const MainMenuLayout& l, const SlotInfo& slot);
 	void namePage(const MainMenu& menu, const MainMenuLayout& l);
+	void creditsPage(const MainMenu& menu, const MainMenuLayout& l);
+	void creditsRow(const CreditsRow& row, const ui::Rect& r);
 	void pageTitle(const MainMenuLayout& l, const char* text);
 	[[nodiscard]] int picture(const std::string& path, std::int64_t savedAt); // its texture, 0: none
 	// A button with its label; focused: the red tile.

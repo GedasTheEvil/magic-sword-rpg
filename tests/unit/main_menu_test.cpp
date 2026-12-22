@@ -41,12 +41,12 @@ TEST_CASE("main menu: the items at the title and in the game") {
 	using enum MenuItem;
 	CHECK(title == std::vector{NewGame, Load, Save, Options, Credits, Exit});
 	CHECK(game == std::vector{Resume, NewGame, Load, Save, Options, Credits, Exit});
-	for (const MenuEntry& e : menuEntries(true)) // greyed until plan credits
-		CHECK(e.enabled == (e.item != Credits));
+	for (const MenuEntry& e : menuEntries(true))
+		CHECK(e.enabled);
 	for (const MenuEntry& e : menuEntries(false)) // nothing to save at the title
-		CHECK(e.enabled == (e.item != Save && e.item != Credits));
+		CHECK(e.enabled == (e.item != Save));
 	for (const MenuEntry& e : menuEntries(true, false)) // the party down
-		CHECK(e.enabled == (e.item != Save && e.item != Credits));
+		CHECK(e.enabled == (e.item != Save));
 	CHECK(focused(openMenu(false, {}, SIZES)) == NewGame);
 	CHECK(focused(openMenu(true, {}, SIZES)) == Resume);
 }
@@ -58,7 +58,9 @@ TEST_CASE("main menu: the arrows skip the greyed items, round the ends") {
 	menuKey(m, MenuKey::Down);
 	CHECK(focused(m) == MenuItem::Options); // past Save
 	menuKey(m, MenuKey::Down);
-	CHECK(focused(m) == MenuItem::Exit); // past Credits
+	CHECK(focused(m) == MenuItem::Credits);
+	menuKey(m, MenuKey::Down);
+	CHECK(focused(m) == MenuItem::Exit);
 	menuKey(m, MenuKey::Down);
 	CHECK(focused(m) == MenuItem::NewGame);
 	menuKey(m, MenuKey::Up);

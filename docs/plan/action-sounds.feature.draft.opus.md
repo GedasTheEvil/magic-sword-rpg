@@ -25,7 +25,7 @@ nothing plays them; `items/food/meat_eat.wav` comes from dungeon-crawl.
     (`meat_eat.wav`), gold received outside the fight, a cast refused (not enough mana), a buff that ends.
 * Source: synthesized in a script as `tools/audio/weather.py` and `footsteps.py` do (no samples, fixed seed; e.g.
   `tools/audio/actions.py` writing to `media/sounds/items/...` and `media/sounds/ui/`), or a free pack with its
-  licence noted (for the [credits](credits.feature.draft.sonet.md) page). Media groups: `tools/media_check.py`.
+  licence noted (for the [credits](credits.feature.md) page). Media groups: `tools/media_check.py`.
 * Code: one place loads them (as `Fight` loads its own), the rules return an event the game layer plays (the rules
   stay free of audio, as `FightEvent`). Unit test: the rule hands out the right event (drink, learn, learn refused,
   brew, explosion).

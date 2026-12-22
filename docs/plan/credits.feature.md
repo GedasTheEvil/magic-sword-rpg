@@ -1,6 +1,6 @@
 # Credits page in the main menu
 
-Status: draft 2026-12-18, size S, needs [main-menu](solved/main-menu.feature.md) first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size S, needs [main-menu](solved/main-menu.feature.md) first.
 
 ## Idea
 
@@ -22,6 +22,15 @@ Port what fits from dungeon-crawl (read-only, say which plan): `credits-second-s
   to real people or events a coincidence.
 * Unit test: the credits file parses (sections, lines), a missing file shows a line, no crash.
 
+## Choices made at implementation
+
+* No auto-scroll: Up, Down or the wheel scroll, `^` / `v` mark more; a Back tile, and a click anywhere goes back.
+* Ported from dungeon-crawl `credits-second-section`: the file's format (`# Heading`, `a | b | c`, `//`).
+* Fonts listed: every font sheet and file that ships with a licence or author file beside it (`media/fonts/`,
+  `media/textures/fonts/`); Parchment MF has no licence, so none is named. `impact.png` has no evidence of its source
+  or licence: not listed.
+* SDL and Blender named without a licence: the repo states none.
+
 ## Play-test
 
-* `bin/game`: Credits; the page scrolls to the fictional-names notice; Escape goes back to the menu.
+* `bin/game --play tests/play/credits.txt` (the main menu; or `bin/game`): Credits; the page scrolls to the fictional-names notice; Escape goes back to the menu.

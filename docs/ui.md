@@ -95,7 +95,9 @@ bar hidden: at the title over the still `media/textures/ui/title.png` (16:9, cut
 field label between two bands, a panel with a column of tiles (the focused one red granite, `TileStyle::Disabled` for
 the greyed ones). Options: a panel, its title on a label, a row per option (a field label, `<` and `>` tiles round the
 value's field; the focused row framed red), Apply and Back tiles. The question: a panel, the question and its
-consequence on a field, Yes and No. The keyboard focus and the pointer's hover are one (`MainMenu::focus`).
+consequence on a field, Yes and No. Credits (plan credits; text `content/credits.txt`, parsed by
+`src/rules/credits_text.*`): a panel, its title on a label, one field of `CREDITS_SHOWN` rows (a heading over a rule; a
+lone text centred; name, author, licence in columns), `^` / `v` when there is more, a Back tile. The keyboard focus and the pointer's hover are one (`MainMenu::focus`).
 
 The monster info box (plan [monster-info](plan/solved/monster-info.feature.md); `src/game/monster_info_view.*`,
 layout `ui::monsterInfoLayout`, text `src/rules/monster_info.h`) is a box over the view while the right button is held
