@@ -378,3 +378,9 @@ Features:
 Bugs:
 
 * `spells-through-walls`: Spell bolts and sparks fly through hills and indoor walls
+
+## 0.48.1 (2026-12-22)
+
+Bugs:
+
+* `identify-no-hint`: An item you cannot identify does not say what it takes

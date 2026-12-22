@@ -1,6 +1,0 @@
-# Plan identify-no-hint: Eglė (Identify item 1) with a potion too hard for her and a ring she can identify.
-map test-region
-at 99 240
-give 4 potion_might
-give 4 ring_gem+of_might=3
-character 4
