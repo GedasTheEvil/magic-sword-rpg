@@ -126,12 +126,12 @@ decor cart_hay 213 337 yaw 300
 decor haystack 198 333 yaw 10
 
 # The Baltic district's yards (tools/map/decor.py place, sets baltic_yard*): two rows round the square's north and
-# west, the houses facing it. No doors yet (plan kernave-shops and later give them uses).
+# west, the houses facing it. Three have a trade and a door (plan kernave-shops): yard_1 the inn (the tavern's model
+# for its house), yard_3 the market house, yard_4 the smithy (its model). The others have no use yet.
 
 # decor.py place --set baltic_yard --at 306.7,278.2 --turn 6 --block yard_1
-decor log_house 306.7 278.2 yaw 6
+decor tavern 309 278.2 yaw 6
 decor granary 299.4 270.92 yaw 6
-decor flower_bed 311.45 281.32 yaw 6
 # end decor.py
 
 # decor.py place --set baltic_yard_shingle --at 297.0,280.8 --turn 24 --block yard_2
@@ -147,9 +147,8 @@ decor cart 281.33 315.48 yaw 130
 # end decor.py
 
 # decor.py place --set baltic_yard --at 284.8,329.7 --turn 128 --block yard_4
-decor log_house 284.8 329.7 yaw 128
+decor smithy 284.8 329.7 yaw 128
 decor granary 282.5 339.75 yaw 128
-decor flower_bed 284.93 324.02 yaw 128
 # end decor.py
 
 # decor.py place --set baltic_yard_small --at 295.1,258.1 --turn 16 --block yard_5
@@ -1034,6 +1033,19 @@ walker zlata 341 338 radius 4
 monster hen 353 273 count 3 radius 2 wander 4
 monster hen 343 330 count 3 radius 2 wander 4
 monster dog 330 330 wander 6
+
+# The Baltic district's trades (plan kernave-shops): the inn, the market house with its wares outside, the smithy.
+door 309.40 281.98 screen town_inn yaw 186
+door 282.20 320.06 screen town_market yaw 290
+door 287.20 327.82 screen town_smithy yaw 308
+decor barrel_stack 282.7 325.0 yaw 110
+decor barrel 283.6 317.9 yaw 110
+
+# The district's townsfolk (npcs.tsv, plan kernave-shops): Ramunė between the inn and the market, the boatman Tauras
+# along the lane west of the square, old Jūratė north of the oak.
+walker ramune 298 290 radius 5
+walker tauras 283 312 path 296,292;318,289
+walker jurate 290 290 radius 3
 
 # The seven guild houses (plan kernave-guilds), one per school, but Light and Dark: Fire west of the temple by the west
 # road, Spirit and Air between the Baltic and the Germanic district, Earth and Mind behind the drill hall, Water south of

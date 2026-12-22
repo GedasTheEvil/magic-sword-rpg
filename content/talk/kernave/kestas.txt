@@ -1,0 +1,15 @@
+# Kęstas, the town's smith (plan kernave-shops).
+greeting
+Speak up over the hammer. You want steel, or you want yours made sound again?
+
+topic guard The guard's order
+Forty spearheads and as many axes before the frost. The duke pays late, but he pays. What is left over hangs on that
+wall, and you may have it.
+
+topic steel Western steel
+The merchant across the square sells plate from over the sea. Good metal. I took one apart to see how it was done,
+and now I can make my own.
+
+# design.md Party, Skills: a smith teaches by his trade; two of them, so that Trade stays on the first page.
+learn sword
+learn axe

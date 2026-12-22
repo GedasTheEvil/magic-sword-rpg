@@ -1,0 +1,9 @@
+# Tauras, a boatman, walking Kernavė's lanes (plan kernave-shops).
+greeting
+Good day. If the river were higher I would not be here to wish you one.
+
+topic river The river
+The Šventupė runs west past the hill forts. Ford the Juodupis on the east road, but never try the big river on foot.
+
+topic smith The smith
+Kęstas made my boat hook. It has pulled out two men and a goat.

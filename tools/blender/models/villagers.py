@@ -267,6 +267,43 @@ ROSTER = {
         face=dict(skin="#d6a482", eye="#4e5a62", hair="#4a3a2a", hair_style="bald", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.1,
                   cloth="#8a8c88", trim="#4a5a72", bg="#5e6468", female=False),
         height=1.79, walker=False),
+    # ---- Kernavė's Baltic trades and townsfolk (plan kernave-shops)
+    "aldona": dict(  # the innkeeper, about 50: grey-blond hair in a bun, round and rosy; a madder dress
+        macros=dict(gender=0.0, age=0.7, muscle=0.46, weight=0.68, cupsize=0.65, firmness=0.35,
+                    targets={"head/head-round": 0.5, "head/head-fat-incr": 0.2}),
+        face=dict(skin="#e8b292", eye="#4a6a8a", hair="#b8a882", hair_style="bun", hair_asset="rehmanpolanski_hair_bun_brown", beard=None, brow=0.8,
+                  cloth=MADDER, trim=LINEN, bg="#7a5640", female=True),
+        height=1.65, walker=False),
+    "saulius": dict(  # the market trader, about 35: sandy hair, a thin face, stubble; a woad coat
+        macros=dict(gender=1.0, age=0.58, muscle=0.45, weight=0.46,
+                    targets={"head/head-oval": 0.4, "chin/chin-width-decr": 0.2}),
+        face=dict(skin="#dcaa84", eye="#5a7a4a", hair="#a88a5a", hair_style="short", hair_asset="short04", beard="stubble", brow=1.0,
+                  cloth=WOAD, trim="#c8a040", bg="#6a7458", female=False),
+        height=1.77, walker=False),
+    "kestas": dict(  # the town's smith, about 55: bald, a grey-black full beard, very strong; dark brown wool
+        macros=dict(gender=1.0, age=0.73, muscle=0.92, weight=0.68,
+                    targets={"head/head-square": 0.5, "chin/chin-width-incr": 0.4}),
+        face=dict(skin="#c48a64", eye="#3a3428", hair="#4a443c", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.4,
+                  cloth="#4a3628", trim=RED_TRIM, bg="#6a3c2c", female=False),
+        height=1.83, walker=False),
+    "ramune": dict(  # a young townswoman in the street, about 20: dark braids, a woad dress
+        macros=dict(gender=0.0, age=0.42, muscle=0.45, weight=0.45, cupsize=0.55, firmness=0.6,
+                    targets={"head/head-oval": 0.5, "chin/chin-width-decr": 0.3}),
+        face=dict(skin="#e8bc9c", eye="#5a4a2a", hair="#4a2e1c", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.75,
+                  cloth=WOAD, trim=LINEN, bg="#8a9a8a", female=True),
+        height=1.64, walker=True, model="townswoman_1"),
+    "tauras": dict(  # a townsman in the street, about 30: dark hair and beard; an undyed tunic, a red band
+        macros=dict(gender=1.0, age=0.55, muscle=0.75, weight=0.55,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#c89470", eye="#4a3a24", hair="#2e2016", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.25,
+                  cloth=UNDYED, trim=RED_TRIM, bg="#6a5a44", female=False),
+        height=1.81, walker=True, model="townsman_1"),
+    "jurate": dict(  # an old townswoman, about 70: a dun headscarf, a moss green dress (dun: a veil's white shows the mesh's gaps)
+        macros=dict(gender=0.0, age=0.84, muscle=0.34, weight=0.54, cupsize=0.5, firmness=0.2,
+                    targets={"head/head-round": 0.3}),
+        face=dict(skin="#d8a684", eye="#6a7a8a", hair="#d0ccc4", hair_style="hidden", beard=None, brow=0.8,
+                  cloth=MOSS, trim=UNDYED, bg="#7a7462", female=True, headgear="scarf", scarf="#6a5844"),
+        height=1.57, walker=True, model="old_woman_1"),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

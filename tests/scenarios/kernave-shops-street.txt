@@ -1,0 +1,15 @@
+# Plan kernave-shops: the trades from the lanes and the townsfolk walking.
+map kernave
+size 1600x900
+time 11:00
+weather clear
+at 312 300
+face 40
+wait 8
+shot inn
+turn left 80
+wait 2
+shot west
+turn left 50
+wait 6
+shot smith

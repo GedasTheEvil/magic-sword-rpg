@@ -1,0 +1,10 @@
+# Ramunė, a young woman of Kernavė's Baltic district (plan kernave-shops).
+greeting
+Mind the buckets! Oh. Strangers. Everyone is a stranger this year.
+
+topic market The market
+Saulius has cloaks and belts and little bottles. Ask him before the boats come in, not after; he is kinder when his
+shelves are full.
+
+topic inn The inn
+Aldona's soup is the best thing inside the palisade. Do not tell my mother I said so.

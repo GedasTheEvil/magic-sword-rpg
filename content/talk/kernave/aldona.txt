@@ -1,0 +1,13 @@
+# Aldona, the innkeeper of Kernavė's Baltic district (plan kernave-shops).
+greeting
+In with you, and shut the door after. There is soup, there is rye bread, and there is beer if you can pay for it.
+
+topic guests The guests
+Carters from the south, boatmen off the river, the duke's guards when their own pot runs thin. Since the letters went
+out I hear more tongues at my table in a week than my mother heard in her life.
+
+topic beds Beds
+The loft is full to the rafters with people who came for the duke's letter. Eat here; sleep where you can.
+
+# design.md Party, Skills: a tavern teaches disarm traps.
+learn disarm_traps

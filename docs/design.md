@@ -317,7 +317,8 @@ alchemy; a trader identify item, never merchant; a church, a temple or a monaste
 meditation, learning and identify item; a žynys learning and perception; a hunter perception and identify monster; a
 tavern disarm traps. Laumkiemis: Ugnė fire and meditation, Audrius air and meditation, Tautvydas the smith mace and
 dagger only (the user, 2026-12-21), Eitvilas the hunter perception and identify monster, Žieda alchemy, Rimgailė the
-tavern keeper disarm traps. Kernavė's districts (plan kernave-districts; the agent's choice, by the trades above):
+tavern keeper disarm traps. Kernavė's Baltic trades (plan kernave-shops): the smith Kęstas sword and axe (two, so
+that Trade stays on the first page), the trader Saulius identify item, the innkeeper Aldona disarm traps. Kernavė's districts (plan kernave-districts; the agent's choice, by the trades above):
 Hartwig armsmaster and bodybuilding, the merchant Wendel and the fur trader Radko identify item, the church and the
 temple of the old gods merchant, meditation, learning and identify item (plan church-temple). A skill the character's class cannot learn is not
 listed at all. The skills:
@@ -1065,6 +1066,9 @@ only when it can be paid now; else it is greyed and does nothing: short of gold 
 red; for any other reason no coin, and the title is the reason ("Egle knows Cartography", "Egle is a member", "Egle is
 not a member", "Egle cannot learn now"). Topics, Trade, Leave, More and a shop page's tiles have no icon.
 
+Kernavė's Baltic district (plan kernave-shops; names the agent's choice): the innkeeper Aldona, the trader Saulius,
+the smith Kęstas; in the lanes Ramunė, the boatman Tauras and old Jūratė.
+
 Kernavė's districts (plan [kernave-districts](plan/solved/kernave-districts.feature.md); names and trades are the
 agent's choice): the Germans Wendel (merchant), Hartwig (master at arms), the cooper Jost and the baker Mechtild; the
 Slavs Radko (fur trader), Milena (interpreter), the miller Zhdan and young Zlata. The townsfolk and the two traders speak
@@ -1138,7 +1142,12 @@ and the Slavic fur trader Radko (sable furs at 80 gold, a gift for plan
 [errand-gifts](plan/errand-gifts.feature.draft.opus.md); leather and wool, a composite bow; buys and identifies armour,
 ranged and misc for 20). The smith and the herb woman mend broken items for 20 % of their value (a
 Repair tile; plan [repair-skill](plan/solved/repair-skill.feature.md)): the smith weapons and armour, the herb
-woman rings and amulets. Not yet: a bed at the tavern, restocking.
+woman rings and amulets. Kernavė's Baltic trades (plan
+[kernave-shops](plan/kernave-shops.feature.md); the agent's choice): the innkeeper Aldona (food, 3 gold a
+meal), the trader Saulius (healing and mana potions, antidotes, bottles, cloaks, boots, belts, rings, an amulet,
+knives and slings; buys and identifies all but books, runes and scrolls for 20) and the smith Kęstas (more of the
+village smith's arms and armour, a composite bow and plate; buys and identifies melee, ranged and armour, repairs at
+20 %). Not yet: a bed at the tavern, restocking.
 
 ## Time
 

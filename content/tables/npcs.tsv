@@ -47,3 +47,9 @@ hedwig	Hedwig	the healer	Hedwig of the Guild of Body, a healer from the west. Th
 morta	Morta	the candle keeper	Morta of the Guild of Spirit. She lights a candle for every name the city has forgotten.		spirit_guild							baltic olden
 lubomir	Lubomir	the silent one	Lubomir of the Guild of Mind, a Slav from beyond the lakes. He listens so well that people tell him more than they meant to.		mind_guild							slavic olden
 skaiste	Skaistė	the charm seller	Skaistė sells spells to people who cannot cast them. The guilds look down on her trade and buy their sealing wax from her.		magic_shop							baltic olden
+aldona	Aldona	the innkeeper	Aldona keeps the inn by the duke's market square. She feeds half the town and knows the other half's debts.		town_inn							
+saulius	Saulius	the trader	Saulius trades in whatever a town runs short of. He came up the river with one sack and stayed for the duke's coin.		town_market							
+kestas	Kęstas	the smith	Kęstas, smith of Kernavė. He forges for the duke's guard and has no patience for a blunt edge.		town_smithy							
+ramune	Ramunė	a young woman	Ramunė, a young woman of the Baltic district, forever on an errand to the well.				townswoman_1		1.64		1.0	
+tauras	Tauras	a boatman	Tauras poles boats up the Šventupė, and walks the lanes when the water is low.				townsman_1		1.81		1.1	
+jurate	Jūratė	an old woman	Jūratė has lived under the hill forts since before there was a duke in them.				old_woman_1		1.57		0.7	

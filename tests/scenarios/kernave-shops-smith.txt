@@ -1,0 +1,20 @@
+# Plan kernave-shops: the town smithy: Kęstas's shelf.
+map kernave
+size 1600x900
+time 11:00
+weather clear
+gold 1500
+at 294.29 322.28
+face 128
+wait 3
+shot outside
+walk forward 7.2
+use
+wait 2
+expect screen == building
+expect npc == kestas
+shot inside
+click 72.8 68.5
+wait 2
+expect topic == buy
+shot shelf

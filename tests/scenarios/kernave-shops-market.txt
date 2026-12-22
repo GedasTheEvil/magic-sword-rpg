@@ -1,0 +1,20 @@
+# Plan kernave-shops: the market house: Saulius's shelf.
+map kernave
+size 1600x900
+time 11:00
+weather clear
+gold 1500
+at 290.66 316.98
+face 110
+wait 3
+shot outside
+walk forward 7.2
+use
+wait 2
+expect screen == building
+expect npc == saulius
+shot inside
+click 46.9 68.4
+wait 2
+expect topic == buy
+shot shelf

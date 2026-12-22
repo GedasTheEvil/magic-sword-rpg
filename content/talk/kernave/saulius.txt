@@ -1,0 +1,13 @@
+# Saulius, the trader at Kernavė's market house (plan kernave-shops).
+greeting
+Look, touch, buy. If I do not have it, the next boat might.
+
+topic boats The boats
+Everything heavy comes by water. Salt, cloth, iron from the west, wax and furs going back. When the Šventupė drops in
+late summer, my prices climb.
+
+topic duke The duke
+He takes a toll at the ford and spends it on walls. I grumble, but I sleep better behind them.
+
+# design.md Party, Skills: a trader teaches identify item, never merchant.
+learn identify_item
