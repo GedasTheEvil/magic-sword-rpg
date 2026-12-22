@@ -17,7 +17,8 @@ and [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md).
 * Five elements now: fire, air, water, earth, body. The sixth resistance (poison) later.
 * Colours mix as printer ink: sky-blue + yellow = green, rose + sky-blue = violet, green + yellow = yellow-green, and
   so on. Only the grandmaster's potions are all black or a glowing black (the look still open, not important).
-* Every reagent has a power of its own; the basic ones 1. It adds to the brewer's Alchemy power. Stronger reagents come
+* Every reagent has a power of its own; the basic ones 1. It adds to the brewer's Alchemy power when brewed in a
+  bottle; two potions mixed: the formula under Plan, Power. Stronger reagents come
   with later regions: flavour, not a big system.
 * Dark is damage. An essence of health or magic with dark is a sort of poison, a negative regeneration: it adds nothing
   to the weapon's hit, the hit monster keeps losing health for a while.
@@ -44,13 +45,13 @@ and [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md).
   on a monster (amount, end), saved with it; it does not wait for plan monster-conditions. The Poison oil stays as
   play-tested (extra damage a hit).
 * **Sky-blue + dark** (a mana drain): no row until monsters have mana (plan monster-spells).
-* **Reagent power**: a `power` column in reagents.tsv (all of today's: 1). A brewed potion's power = the brewer's
-  Alchemy power + the reagent's; a potion carries its reagent power, a mix takes the higher of the two inputs'
-  (the agent's choice: long chains must not add up). Saved with the item, 1 for old saves.
+* **Power**: a `power` column in reagents.tsv (all of today's: 1). Reagent + bottle: the brewer's Alchemy power + the
+  reagent's. Potion + potion (the user, 2026-12-22): `MAX(Alchemy power, (potion1 power + potion2 power) / 2)`, rounded
+  down (the agent's choice). A potion's one power, already saved, is all it carries: no new saved data for it.
 * **Timed effects**: on `Buff` (character.h, game minutes); its icon on the portrait, saved. The same resistance from a
   spell and a potion: the stronger counts. The Potion of might gets its effect here too.
 * **The path**: no gate here (the agent's proposal, the user did not object); it is plan alchemy-grandmaster's.
-* design.md Alchemy: the rows, reagent power; unit tests per row, for the drain (ticks, renewal, end, a kill) and saves.
+* design.md Alchemy: the rows, the power rules; unit tests per row, for both power rules, for the drain (ticks, renewal, end, a kill) and saves.
 
 ## Play-test
 
