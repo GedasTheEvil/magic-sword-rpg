@@ -101,6 +101,29 @@ bool says(const std::vector<FightEvent>& events, const std::string& part) {
 	});
 }
 
+ItemCells oneCell(const ItemRow&) { return {1, 1}; }
+
+// Plan monster-loot: the field's rat carries a Gem ring of Might; it is killed, its corpse's number.
+int fallenWithRing(Field& f) {
+	f.tables.monsters[0].treasurePercent = 100;
+	f.tables.monsters[0].treasureLevel = 3;
+	std::erase_if(f.tables.items, [](const ItemRow& item) { return item.id != "ring_gem"; });
+	std::erase_if(f.tables.enchantments, [](const EnchantmentRow& e) { return e.id != "of_might"; });
+	f.enter("field");
+	f.fight.killNearest(f.who());
+	const OutdoorGround ground(f.region);
+	const ObstacleGround on(ground, f.decor);
+	for (int i = 0; i < 120; i++)
+		f.fight.update(on, f.who(), 1.f / 60.f);
+	static_cast<void>(f.fight.takeEvents());
+	return f.fight.corpseInReach(f.who());
+}
+
+const Item* ringOf(const Character& c) {
+	const auto at = std::ranges::find_if(c.inventory.items(), [](const auto& i) { return i.item.id == "ring_gem"; });
+	return at == c.inventory.items().end() ? nullptr : &at->item;
+}
+
 } // namespace
 
 TEST_CASE("architecture-game-state: FightState places the region's monsters, one per row with a model") {
@@ -157,7 +180,7 @@ TEST_CASE("architecture-game-state: the corpse in reach is looted into the purse
 	const int corpse = f.fight.corpseInReach(f.who());
 	REQUIRE(corpse == 0);
 	const int gold = f.party.gold;
-	f.fight.loot(f.who(), corpse);
+	f.fight.loot(f.who(), corpse, 0, oneCell);
 	const std::vector<FightEvent> events = f.fight.takeEvents();
 	CHECK(f.party.gold == gold + 7);
 	CHECK(has(events, FightEvent::Kind::Coins));
@@ -377,7 +400,7 @@ TEST_CASE("alchemy-elements: a drain's kill is a kill: experience, the message, 
 	const int gold = f.party.gold;
 	f.body.x = f.fight.monsters()[0].x;
 	f.body.z = f.fight.monsters()[0].z;
-	f.fight.loot(f.who(), 0);
+	f.fight.loot(f.who(), 0, 0, oneCell);
 	CHECK(f.party.gold == gold + 7);
 	pass(f, 5.f); // no tick on the dead
 	CHECK_FALSE(says(f.fight.takeEvents(), "dies"));
@@ -1286,4 +1309,42 @@ TEST_CASE("village-guards: a walker joins the fight as its npcs.tsv row says, a 
 	CHECK(f.fight.monsters()[2].row->name == "Hunter");
 	CHECK(f.fight.monsters()[2].health == 60);
 	CHECK(f.fight.monsters()[2].row->shotRange == 25.f);
+}
+
+TEST_CASE("monster-loot: the corpse's item goes to the selected member, unknown when enchanted, once") {
+	Field f;
+	const int corpse = fallenWithRing(f);
+	REQUIRE(corpse == 0);
+	const int gold = f.party.gold;
+	f.fight.loot(f.who(), corpse, 2, oneCell);
+	CHECK(f.party.gold == gold + 7);
+	REQUIRE(ringOf(f.party.members[2]) != nullptr);
+	const Item& item = *ringOf(f.party.members[2]);
+	CHECK(item.enchantment == "of_might");
+	CHECK(item.amount >= 1);
+	CHECK(item.amount <= 5);
+	CHECK_FALSE(item.identified);
+	CHECK(says(f.fight.takeEvents(), "7 gold from the Rat; " + f.party.members[2].name + " takes the Unknown ring"));
+	CHECK(f.fight.corpses() == 0);
+}
+
+TEST_CASE("monster-loot: with no room the item stays on the corpse, its gold taken once, also over a trip") {
+	Field f;
+	const int corpse = fallenWithRing(f);
+	REQUIRE(corpse == 0);
+	const int gold = f.party.gold;
+	const auto huge = [](const ItemRow&) { return ItemCells{99, 99}; };
+	f.fight.loot(f.who(), corpse, 0, huge);
+	CHECK(f.party.gold == gold + 7);
+	CHECK(says(f.fight.takeEvents(), "7 gold from the Rat; no room for the Unknown ring"));
+	CHECK(f.fight.corpses() == 1);
+	f.enter("cellar", MonsterGround());
+	f.enter("field");
+	REQUIRE(f.fight.corpseInReach(f.who()) == corpse);
+	f.fight.loot(f.who(), corpse, 0, huge);
+	CHECK(says(f.fight.takeEvents(), "No room for the Unknown ring"));
+	f.fight.loot(f.who(), corpse, 0, oneCell);
+	CHECK(f.party.gold == gold + 7);
+	CHECK(ringOf(f.party.members[0]) != nullptr);
+	CHECK(f.fight.corpses() == 0);
 }

@@ -1,0 +1,51 @@
+#include "loot.h"
+#include <algorithm>
+#include <array>
+#include <vector>
+
+namespace {
+// The most gold an item of each treasure level is worth; dearer: the highest level.
+constexpr std::array<int, MAX_TREASURE_LEVEL - 1> TREASURE_VALUE = {30, 60, 120, 300, 700};
+constexpr std::array<ItemKind, 5> FOUND =
+	{ItemKind::Melee, ItemKind::Ranged, ItemKind::Armour, ItemKind::Jewellery, ItemKind::Potion};
+constexpr ItemKind SCROLLS = ItemKind::Scroll;
+} // namespace
+
+int treasureLevel(const ItemRow& item) {
+	if (item.kind != SCROLLS && !std::ranges::contains(FOUND, item.kind))
+		return 0;
+	if (item.treasure)
+		return *item.treasure;
+	const auto at = std::ranges::find_if(TREASURE_VALUE, [&](int most) { return item.value <= most; });
+	return static_cast<int>(at - TREASURE_VALUE.begin()) + 1;
+}
+
+std::string rollLoot(const Tables& tables, const MonsterRow& monster, Rng& rng) {
+	const int level = monster.treasureLevel;
+	if (level < 1 || !rng.percent(monster.treasurePercent))
+		return {};
+	std::vector<ItemKind> kinds;
+	std::vector<const ItemRow*> items;
+	for (const ItemRow& item : tables.items)
+		if (const int at = treasureLevel(item); at > 0 && (at == level || at == level - 1)) {
+			items.push_back(&item);
+			if (!std::ranges::contains(kinds, item.kind))
+				kinds.push_back(item.kind);
+		}
+	if (items.empty())
+		return {};
+	const ItemKind kind = kinds[static_cast<size_t>(rng.below(static_cast<int>(kinds.size())))];
+	std::erase_if(items, [&](const ItemRow* item) { return item->kind != kind; });
+	const ItemRow& item = *items[static_cast<size_t>(rng.below(static_cast<int>(items.size())))];
+
+	std::vector<const EnchantmentRow*> enchantments;
+	for (const EnchantmentRow& e : tables.enchantments)
+		if (e.levelMin <= level && level <= e.levelMax && canCarry(item, e))
+			enchantments.push_back(&e);
+	const int chance = kind == ItemKind::Jewellery ? 100 : ENCHANTED_BASE + ENCHANTED_LEVEL * level;
+	if (enchantments.empty() || !rng.percent(chance))
+		return item.id;
+	return itemKey(enchanted(
+		knownItem(item), *enchantments[static_cast<size_t>(rng.below(static_cast<int>(enchantments.size())))], rng
+	));
+}

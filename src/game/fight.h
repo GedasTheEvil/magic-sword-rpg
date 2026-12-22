@@ -53,7 +53,7 @@ class Fight {
 		int now,
 		const ItemRow* scroll = nullptr // plan spell-scrolls
 	);
-	void loot(const FightParty& p, int i);
+	void loot(const FightParty& p, int i, int selected);
 	void killNearest(const FightParty& p);
 
 	// What does not change the fight: the state's.

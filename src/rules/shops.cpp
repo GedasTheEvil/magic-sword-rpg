@@ -166,8 +166,6 @@ int stockLeft(const Party& party, const ShopRow& shop, std::string_view item) {
 	return std::max(in->second - timesBought(party, shop, item), 0);
 }
 
-std::string enchantedKey(const Item& item) { return std::format("{}+{}={}", item.id, item.enchantment, item.amount); }
-
 std::vector<Item> enchantedStock(const Tables& tables, const ShopRow& shop, const Party& party) {
 	std::vector<std::pair<const ItemRow*, const EnchantmentRow*>> pairs;
 	for (const auto& [id, n] : shop.stock)
@@ -189,12 +187,7 @@ std::vector<Item> enchantedStock(const Tables& tables, const ShopRow& shop, cons
 		const auto at = pairs.begin() + rng.below(static_cast<int>(pairs.size()));
 		const auto [row, e] = *at;
 		pairs.erase(at);
-		Item item = knownItem(*row);
-		item.enchantment = e->id;
-		item.amount = e->amount.bonus;
-		for (int d = 0; d < e->amount.count; d++)
-			item.amount += rng.range(1, e->amount.sides);
-		stock.push_back(std::move(item));
+		stock.push_back(enchanted(knownItem(*row), *e, rng));
 	}
 	return stock;
 }
@@ -266,7 +259,7 @@ std::vector<Ware> shelf(
 		if (const ItemRow* row = tables.item(id))
 			lay(knownItem(*row), stockLeft(party, shop, id));
 	for (const Item& item : enchantedStock(tables, shop, party)) // plan magic-shop
-		lay(item, 1 - timesBought(party, shop, enchantedKey(item)));
+		lay(item, 1 - timesBought(party, shop, itemKey(item)));
 	return wares;
 }
 
@@ -348,7 +341,7 @@ Trade buyWare(
 ) {
 	if (ware.item.enchantment.empty())
 		return buy(partyTables, shop, party, member, *ware.row, ware.cells, terms);
-	const std::string name = itemName(tables, ware.item), key = enchantedKey(ware.item);
+	const std::string name = itemName(tables, ware.item), key = itemKey(ware.item);
 	const int left = 1 - timesBought(party, shop, key), price = warePrice(tables, ware, terms);
 	return buyOne(partyTables, shop, party, member, ware.item, name, key, left, price, ware.cells);
 }

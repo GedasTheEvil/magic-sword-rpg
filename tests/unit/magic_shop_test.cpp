@@ -76,7 +76,7 @@ TEST_CASE("magic-shop: the enchanted pieces: known, one of each, the same all ga
 	REQUIRE(stock.size() == static_cast<size_t>(charms().enchanted));
 	std::map<std::string, int> seen;
 	for (const Item& item : stock) {
-		CAPTURE(enchantedKey(item));
+		CAPTURE(itemKey(item));
 		CHECK(item.identified);
 		const EnchantmentRow& e = *T().enchantment(item.enchantment);
 		CHECK(canCarry(*T().item(item.id), e));
@@ -85,7 +85,7 @@ TEST_CASE("magic-shop: the enchanted pieces: known, one of each, the same all ga
 		CHECK(item.amount <= e.amount.max());
 		CHECK(++seen[item.id + item.enchantment] == 1);
 		std::string error;
-		CHECK(parseItem(T(), enchantedKey(item), error)->amount == item.amount);
+		CHECK(parseItem(T(), itemKey(item), error)->amount == item.amount);
 	}
 	CHECK(enchantedStock(T(), charms(), p) == stock);
 	bool differs = false; // some of ten other parties' shelves

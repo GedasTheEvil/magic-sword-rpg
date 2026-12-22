@@ -83,6 +83,25 @@ int identifyDifficulty(const Tables& tables, const Item& item) {
 
 bool canCarry(const ItemRow& row, const EnchantmentRow& enchantment) { return carries(row, enchantment.applies); }
 
+Item enchanted(Item item, const EnchantmentRow& enchantment, Rng& rng) {
+	item.enchantment = enchantment.id;
+	if (weaponOnly(enchantment.effect)) { // its dice roll per hit
+		item.amount = 0;
+		return item;
+	}
+	item.amount = enchantment.amount.bonus;
+	for (int d = 0; d < enchantment.amount.count; d++)
+		item.amount += rng.range(1, enchantment.amount.sides);
+	return item;
+}
+
+std::string itemKey(const Item& item) {
+	if (item.enchantment.empty())
+		return item.id;
+	return item.amount == 0 ? item.id + "+" + item.enchantment
+							: std::format("{}+{}={}", item.id, item.enchantment, item.amount);
+}
+
 Item knownItem(const ItemRow& row) { return Item{.id = row.id, .power = row.power}; }
 
 Item foundItem(const Tables& tables, std::string id, std::string enchantment, int amount) {

@@ -52,8 +52,7 @@ void checkShops(
 // party's another.
 constexpr int SHOP_ENCHANT_LEVEL = 3;
 [[nodiscard]] std::vector<Item> enchantedStock(const Tables& tables, const ShopRow& shop, const Party& party);
-// How an enchanted piece is counted in Party::bought, as parseItem reads it: `ring_gem+of_might=3`.
-[[nodiscard]] std::string enchantedKey(const Item& item);
+// Counted in Party::bought by itemKey (item.h).
 
 // The trader's haggling, a percentage: its Merchant power (its level times its rank's factor, as identifyPower) up to
 // MAX_HAGGLE; the price falls and the sale share rises by it.

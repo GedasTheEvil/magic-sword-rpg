@@ -158,8 +158,8 @@ bool Fight::cast(
 	return cast;
 }
 
-void Fight::loot(const FightParty& p, int i) {
-	state_.loot(p, i);
+void Fight::loot(const FightParty& p, int i, int selected) {
+	state_.loot(p, i, selected, [](const ItemRow& item) { return itemCellsOf(item, MEDIA_DIR); });
 	play();
 }
 

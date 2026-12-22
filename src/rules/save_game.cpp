@@ -158,8 +158,11 @@ std::string runsOf(const std::vector<std::uint8_t>& seen) {
 void putMap(Out& out, const std::string& name, const MapState& s) {
 	out.put("map-state", name);
 	out.put("provoked", s.provoked);
-	for (const auto& [key, d] : s.kills)
+	for (const auto& [key, d] : s.kills) {
 		out.put("kill", key, d.x, d.y, d.z, d.yawDeg, d.looted);
+		if (!d.looted && (d.emptied || !d.item.empty()))
+			out.put("kill-item", key, d.emptied, d.item);
+	}
 	for (const auto& [key, w] : s.wasting)
 		out.put("wasting", key, w.amount, w.seconds);
 	for (const std::string& key : s.picked)
@@ -616,6 +619,21 @@ class Reader {
 				return bad();
 			d.looted = looted != 0;
 			s.kills[std::string(at(1))] = d;
+			return true;
+		}
+		if (tag == "kill-item") { // plan monster-loot; an older save has none: its corpses carry their gold alone
+			int emptied = 0;
+			if (!has(3) || !num(2, emptied))
+				return bad();
+			const auto kill = s.kills.find(std::string(at(1)));
+			if (kill == s.kills.end())
+				return true;
+			std::string error;
+			kill->second.emptied = emptied != 0;
+			if (!at(3).empty() && parseItem(t_.tables, at(3), error))
+				kill->second.item = at(3);
+			else if (!at(3).empty())
+				warn(std::format("a corpse's item dropped: {}", error));
 			return true;
 		}
 		if (tag == "wasting") { // plan alchemy-elements; an older save has none

@@ -95,6 +95,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"flies"},		   {"wander"},		{"undead"},		  {"shy"},
 	{"break"},		   {"rise"},		{"hover"},		  {"opacity"},
 	{"inflicts"},	   {"shot"},		{"shot_range"},
+	{"inflicts"},	   {"treasure"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -128,6 +129,7 @@ constexpr TsvColumn COMMON[] = {
 	{"texture"},
 	{"value"},
 	{"identify"},
+	{"treasure"},
 	{"type"},
 	{"description"}
 };
@@ -540,6 +542,19 @@ void readInflicts(TsvReader& r, MonsterRow& m) {
 		r.error("inflicts", "'" + std::string(r.cell("inflicts")) + "' is not CONDITION PERCENT% (poisoned 20%)");
 }
 
+// A `treasure` cell (plan monster-loot): `PERCENT% LEVEL`.
+void readTreasure(TsvReader& r, MonsterRow& m) {
+	if (!r.has("treasure"))
+		return;
+	std::istringstream words{std::string(r.cell("treasure"))};
+	std::string rest;
+	char sign = 0;
+	words >> m.treasurePercent >> sign >> m.treasureLevel;
+	if (!words || sign != '%' || words >> rest || m.treasurePercent < 1 || m.treasurePercent > 100 ||
+		m.treasureLevel < 1 || m.treasureLevel > MAX_TREASURE_LEVEL)
+		r.error("treasure", "'" + std::string(r.cell("treasure")) + "' is not PERCENT% LEVEL (50% 2, a level 1 to 6)");
+}
+
 } // namespace
 
 std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) {
@@ -601,6 +616,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 			r.error("shot", "a shot needs its dice and its shot_range");
 		if (m.shotRange > 0.f && (m.shotRange <= m.reach || m.shot.min() < 0))
 			r.error("shot_range", "past the reach, its dice not below 0");
+		readTreasure(r, m);
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));
 	}
@@ -756,6 +772,8 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 			r.error("texture", "without a model");
 		item.value = r.integer("value", 0, 1000000, 0);
 		item.identify = r.integer("identify", 0, MAX_TREASURE_LEVEL, 0);
+		if (r.has("treasure"))
+			item.treasure = r.integer("treasure", 0, MAX_TREASURE_LEVEL, 0);
 		item.type = r.text("type");
 		item.description = r.text("description");
 		readWorn(r, item);

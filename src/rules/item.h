@@ -1,6 +1,7 @@
 #ifndef ITEM_H
 #define ITEM_H
 
+#include "../core/rng.h"
 #include "../world/tables.h"
 #include <string>
 #include <string_view>
@@ -57,6 +58,11 @@ constexpr int REPAIR_VALUE_STEP = 30;
 
 // Whether the row can carry the enchantment (its `applies`): weapons (melee, ranged), worn items (armour, jewellery).
 [[nodiscard]] bool canCarry(const ItemRow& row, const EnchantmentRow& enchantment);
+
+// The item with the enchantment on it, its amount rolled (plans magic-shop, monster-loot).
+[[nodiscard]] Item enchanted(Item item, const EnchantmentRow& enchantment, Rng& rng);
+// The item as parseItem reads it: `sword`, `ring_gem+of_might=3`, `sword+of_fire`.
+[[nodiscard]] std::string itemKey(const Item& item);
 
 // Its enchantment while it works: none on an unidentified or a broken item (its magic is off) or one without an
 // enchantment.

@@ -156,6 +156,7 @@ struct MonsterRow {
 	float sight = 15.f; // metres: it notices the party this near, in sight
 	float reach = 1.5f; // metres from its middle to the party's: its bite reaches; a territorial one's trigger too
 	Dice gold; // what its corpse gives
+	int treasurePercent = 0, treasureLevel = 0; // the chance and MM's treasure level of its item (plan monster-loot)
 	bool flies = false; // bats: fly at a height, swoop to bite; a timid one (a bird) walks and takes wing to flee
 	float shy = 0.f; // metres: a timid one flees the party this near, in sight (plan village-animals); 0 never
 	float wander = 0.f; // metres round its place it wanders; 0 stays
@@ -352,6 +353,8 @@ struct ItemRow {
 	// The Identify item power it needs (plan unidentified-items): 0 known when found; above 0 found unidentified
 	// (potions). An enchanted item is found unidentified whatever this says (src/rules/item.h).
 	int identify = 0;
+	// Its treasure level (plan monster-loot), 0: never found; none: by its value (treasureLevel, rules/loot.h).
+	std::optional<int> treasure;
 	// The info box's (plan item-info-box): its Type where the derived one is wrong (itemType, rules/item.h; empty:
 	// derived) and its text, one to three sentences (every shipped item has one: tables_test.cpp).
 	std::string type, description;

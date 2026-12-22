@@ -1,4 +1,5 @@
 #include "fight_state.h"
+#include "loot.h"
 #include "afflictions.h"
 #include "character_stats.h"
 #include "combat.h"
@@ -59,6 +60,7 @@ void FightState::enter(
 	monsters_ = Monsters{};
 	shown_.clear();
 	gone_.clear();
+	carried_.clear();
 	if (world_.empty())
 		return;
 	for (const PlacedMonster& p : world_.placed())
@@ -88,6 +90,7 @@ void FightState::restore(size_t i) {
 	m.z = dead->second.z;
 	m.yawDeg = dead->second.yawDeg;
 	gone_[i] = dead->second.looted;
+	carried_[i] = {dead->second.item, dead->second.emptied};
 	Shown& s = shown_[i];
 	s.state = ModelState::Die;
 	const ModelState die = s.info->Shown(ModelState::Die);
@@ -99,6 +102,7 @@ void FightState::place(const Tables& tables, const std::vector<Obstacle>& decor)
 	monsters_ = Monsters(world_, tables, decor, seed);
 	shown_.assign(monsters_.all.size(), {});
 	gone_.assign(monsters_.all.size(), false);
+	carried_.assign(monsters_.all.size(), {});
 	for (size_t i = 0; i < monsters_.all.size(); i++)
 		setUp(i);
 }
@@ -155,6 +159,7 @@ int FightState::join(const Tables& tables, const std::vector<Joiner>& walkers, i
 		const int i = monsters_.join(m);
 		shown_.emplace_back();
 		gone_.push_back(false);
+		carried_.emplace_back();
 		setUp(static_cast<size_t>(i));
 		restore(static_cast<size_t>(i));
 		if (j.walker == first)
@@ -180,7 +185,7 @@ void FightState::store(MapState& state) const {
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
 		const Monster& m = monsters_.all[i];
 		if (!m.alive() && shown_[i].info != nullptr)
-			state.kills[m.key] = {m.x, m.y, m.z, m.yawDeg, gone_[i]};
+			state.kills[m.key] = {m.x, m.y, m.z, m.yawDeg, gone_[i], carried_[i].item, carried_[i].emptied};
 		else if (m.alive() && hasCondition(m, MonsterCondition::Wasting))
 			state.wasting[m.key] = {m.waste, m.timers[static_cast<size_t>(MonsterCondition::Wasting)]};
 	}
@@ -332,6 +337,7 @@ void FightState::shoot(const FightParty& p, int i) {
 void FightState::died(const FightParty& p, int i) {
 	const Monster& m = monsters_.all[static_cast<size_t>(i)];
 	sound(FightEvent::Kind::Die, i);
+	carried_[static_cast<size_t>(i)] = {rollLoot(*p.tables, *m.row, rng_), false}; // plan monster-loot
 	const std::array<int, PARTY_SIZE> shares = shareExperience(*p.partyTables, *p.party, m.row->xp);
 	const int share = *std::ranges::max_element(shares);
 	say(std::format("{} dies: {} experience each", m.row->name, share));
@@ -735,7 +741,7 @@ bool FightState::cleared(const std::vector<std::string>& ids) const {
 
 bool FightState::isCorpse(int i) const { return monsters_.all[static_cast<size_t>(i)].corpse(); }
 
-void FightState::loot(const FightParty& p, int i) {
+void FightState::loot(const FightParty& p, int i, int selected, const CellsOf& cells) {
 	const Monster& m = monsters_.all[static_cast<size_t>(i)];
 	if (!m.corpse() || gone_[static_cast<size_t>(i)])
 		return;
@@ -744,12 +750,31 @@ void FightState::loot(const FightParty& p, int i) {
 		return;
 	}
 	Party& party = *p.party;
-	const int gold = std::max(0, rollDice(m.row->gold, rng_));
-	party.gold += gold;
-	gone_[static_cast<size_t>(i)] = true;
-	sound(FightEvent::Kind::Coins);
-	say(gold > 0 ? std::format("{} gold from the {}", gold, m.row->name)
-				 : std::format("The {} had nothing", m.row->name));
+	Carried& carried = carried_[static_cast<size_t>(i)];
+	std::string text;
+	if (!carried.emptied) {
+		const int gold = std::max(0, rollDice(m.row->gold, rng_));
+		party.gold += gold;
+		carried.emptied = true;
+		if (gold > 0)
+			text = std::format("{} gold from the {}", gold, m.row->name);
+		sound(FightEvent::Kind::Coins);
+	}
+	bool left = false;
+	std::string error;
+	if (const std::optional<Item> item =
+			carried.item.empty() ? std::nullopt : parseItem(*p.tables, carried.item, error)) {
+		const int who = putInGrids(party, selected, *item, cells(*p.tables->item(item->id)));
+		const std::string name = itemName(*p.tables, *item);
+		left = who < 0;
+		text += text.empty() ? "" : "; ";
+		text += left ? std::format("no room for the {}", name)
+					 : std::format("{} takes the {}", party.members[static_cast<size_t>(who)].name, name);
+	}
+	if (text.starts_with("no room"))
+		text.front() = 'N';
+	gone_[static_cast<size_t>(i)] = !left;
+	say(text.empty() ? std::format("The {} had nothing", m.row->name) : text);
 }
 
 void FightState::killNearest(const FightParty& p) {

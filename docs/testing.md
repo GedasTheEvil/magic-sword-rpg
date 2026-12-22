@@ -102,6 +102,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `coach-medvegalis` | Kernavė's two rides: to Medvėgalis 2 days for 40 gold, and back (plan coach-medvegalis) |
 | `coach-schedules` | Kernavė's one tile of the day: Pagirys, after a night's rest Medvėgalis, and the ride there (plan coach-schedules) |
 | `coach-schedules-none` | Laumkiemis' stable on a day with no coach: no tile, "No coach leaves today." (plan coach-schedules) |
+| `monster-loot` | the bog's dead killed and looted: gold and items (plan monster-loot) |
 | `party-conditions` | Žieda cures the party for 30 gold (plan party-conditions) |
 | `church-temple` | Kernavė's temple heals the party (one dead) and takes a donation, 50 gold each (plan church-temple) |
 | `coach-walk` | on foot to Kernavė short of food: 5 days, the food gone, the party weak (plan coach) |

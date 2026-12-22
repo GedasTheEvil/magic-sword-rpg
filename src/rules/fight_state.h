@@ -198,8 +198,11 @@ class FightState {
 	[[nodiscard]] bool isCorpse(int i) const;
 	// The unlooted corpse nearest the party within LOOT_REACH (the use key loots it); -1: none.
 	[[nodiscard]] int corpseInReach(const FightParty& p) const;
-	// Takes the corpse's gold into the purse and removes it, within LOOT_REACH; farther the message line says so.
-	void loot(const FightParty& p, int i);
+	// An item's grid cells (its picture's size: itemCellsOf).
+	using CellsOf = std::function<ItemCells(const ItemRow&)>;
+	// Takes the corpse's gold into the purse and its item (plan monster-loot) into the grid of member `selected` or the
+	// next with room, and removes it, within LOOT_REACH; farther the message line says so. No room: the item stays on it.
+	void loot(const FightParty& p, int i, int selected, const CellsOf& cells);
 	// Kills the living monster nearest the party (the debug key, the scenario's `kill`): its experience shared.
 	void killNearest(const FightParty& p);
 	// Whether the map's monsters of these ids (none: any; the villagers turned monster left out) are all dead, at least
@@ -309,6 +312,11 @@ class FightState {
 	Monsters monsters_;
 	std::vector<Shown> shown_;
 	std::vector<bool> gone_; // looted: removed
+	struct Carried {
+		std::string item; // DeadMonster::item
+		bool emptied = false;
+	};
+	std::vector<Carried> carried_; // the corpses' (plan monster-loot)
 	std::map<std::string, const ModelInfo*> shapes_; // by row id, from ShapeOf; null: no model
 	std::map<std::string, MonsterRow> people_; // the villagers' rows, by npc id (plan village-walkers)
 	std::vector<Missile> missiles_;

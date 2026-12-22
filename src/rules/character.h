@@ -242,6 +242,7 @@ void takeAway(Party& party, std::string_view item);
 // Puts one `item` as found (its grid `cells`) into the grid of member `selected`, else of the next one after it with
 // room, in turn (plans foraging, village-quests): who got it; -1 when no grid had room.
 int putInGrids(const Tables& tables, Party& party, int selected, const ItemRow& item, ItemCells cells);
+int putInGrids(Party& party, int selected, const Item& item, ItemCells cells); // the item as it is (plan monster-loot)
 
 // --- Equipping ---
 

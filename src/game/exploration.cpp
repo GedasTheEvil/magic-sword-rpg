@@ -206,7 +206,7 @@ void Exploration::talkTo(int walker) { p_.links.openTalk(p_.villagers.talkTo(wal
 bool Exploration::use() {
 	const Camera& cam = p_.game.cam;
 	if (const int corpse = p_.fight.state().corpseInReach(fightParty()); corpse >= 0)
-		p_.fight.loot(fightParty(), corpse); // plan monster-combat: a corpse's gold
+		p_.fight.loot(fightParty(), corpse, p_.game.selected); // plans monster-combat, monster-loot
 	else if (const int walker = p_.villagers.inReach(partySpot(), cam.yawDeg); walker >= 0)
 		talkTo(walker);
 	else if (doorInReach(p_.scene.doors, cam.body, cam.yawDeg) >= 0)
@@ -329,7 +329,7 @@ void Exploration::clickView(float mx, float my) {
 		else
 			ui::message(w.row->name + " is too far to talk to");
 	} else if (i >= 0 && p_.fight.state().isCorpse(i))
-		p_.fight.loot(fightParty(), i);
+		p_.fight.loot(fightParty(), i, p_.game.selected);
 	else if (i >= 0 && p_.game.downFor < 0.f)
 		clickMonster(i);
 	else if (const int plant = i < 0 ? plantAt(ray) : -1; plant >= 0) { // plan foraging

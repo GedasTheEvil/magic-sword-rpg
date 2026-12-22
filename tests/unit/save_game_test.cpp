@@ -396,6 +396,43 @@ TEST_CASE(
 		CHECK(state.wasting.empty());
 }
 
+TEST_CASE("monster-loot: a corpse's item saves and loads; a save before it has none, an unknown one is dropped") {
+	GameState g = playedGame();
+	std::map<std::string, DeadMonster>& kills = g.maps["pagirys"].kills;
+	kills["rat:1#0"] = {1.f, 2.f, 3.f, 4.f, false, "ring_gem+of_might=3", false};
+	kills["rat:1#1"] = {1.f, 2.f, 3.f, 4.f, false, "", true};
+	kills["rat:1#2"] = {1.f, 2.f, 3.f, 4.f, false, "sword", true};
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const std::string text = writeSave(g, headOf(g));
+	const std::unique_ptr<GameState> back = readSave(text, saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	const std::map<std::string, DeadMonster>& read = back->maps["pagirys"].kills;
+	CHECK(read.at("rat:1#0").item == "ring_gem+of_might=3");
+	CHECK_FALSE(read.at("rat:1#0").emptied);
+	CHECK(read.at("rat:1#1").item.empty());
+	CHECK(read.at("rat:1#1").emptied);
+	CHECK(read.at("rat:1#2").item == "sword");
+	CHECK(read.at("rat:1#2").emptied);
+
+	std::string gone = text;
+	gone.replace(gone.find("ring_gem+of_might=3"), 8, "ring_old");
+	const std::unique_ptr<GameState> dropped = readSave(gone, saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(dropped, error);
+	CHECK(warnings.size() == 1);
+	CHECK(dropped->maps["pagirys"].kills.at("rat:1#0").item.empty());
+
+	std::string v1;
+	REQUIRE(readWholeFile("tests/saves/v1.sav", v1));
+	const std::unique_ptr<GameState> old = load(v1, warnings, error);
+	REQUIRE_MESSAGE(old, error);
+	for (const auto& [name, state] : old->maps)
+		for (const auto& [key, dead] : state.kills)
+			CHECK(dead.item.empty());
+}
+
 TEST_CASE("save-load: the slots, newest first for Load, in order for Save; a broken one can't load") {
 	const std::filesystem::path dir = freshDir("msr-save-slots-test");
 	const GameState g = playedGame();

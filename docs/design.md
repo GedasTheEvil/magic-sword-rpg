@@ -509,7 +509,12 @@ rooms blocks sight, walls stop the flyers too (they find their way as walkers do
 
 **Death:** a dead monster plays its death clip, lies as a corpse (blocking nothing) until it is
 looted, MM6's way: it stays when the party leaves the map and comes back (the user, 2026-12-14); a click on it takes
-its gold and removes it (a `gold` dice column; items come with the loot plan). Its `xp` is
+its gold and removes it (a `gold` dice column). **Loot** (plan [monster-loot](plan/monster-loot.feature.md)): people and
+the walking dead may carry an item too, MM's way: monsters.tsv `treasure` is a chance and a treasure level (1 to 6). It is
+rolled at the kill and saved with the corpse: a weapon, an armour, a ring or amulet, a potion or a scroll of that level or
+the one below (by its value, or its own `treasure`; 0 never: the duke's Leitis gear), often enchanted (10 % and 10 % more
+a level; a ring or amulet always), then unidentified. Looting puts it into the selected member's pack, else the next with
+room; no room: the gold is taken and the item stays on the corpse. Animals and vermin carry no item. Its `xp` is
 split evenly among the characters able to act: unconscious, dead, stoned or paralysed ones get none. Killed monsters
 stay dead for the game (their map's state, saved); regions refill with time (time-of-day, open question 2). A character at 0 health or below
 is unconscious, at minus endurance or below dead; monsters still hit the unconscious, not the dead. The whole party
