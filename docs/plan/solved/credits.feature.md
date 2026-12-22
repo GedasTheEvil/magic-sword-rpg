@@ -1,6 +1,6 @@
 # Credits page in the main menu
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size S, needs [main-menu](solved/main-menu.feature.md) first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size S, needs [main-menu](main-menu.feature.md) first.
 
 ## Idea
 
@@ -11,7 +11,7 @@ Port what fits from dungeon-crawl (read-only, say which plan): `credits-second-s
 ## Plan
 
 * Credits in the main menu enabled (at the title and in the game).
-* A scrolling page in the shared look (`ui_draw.h`, [ui.md](../ui.md)); Escape, Enter or a click goes back to the
+* A scrolling page in the shared look (`ui_draw.h`, [ui.md](../../ui.md)); Escape, Enter or a click goes back to the
   menu.
 * Read from a text file (`content/credits.txt`) so the plans that add assets add their lines: the team, "inspired by
   Might and Magic" (design.md's Pillars, the only mention), the tools and their licences (MPFB2 and the MakeHuman CC0

@@ -1,6 +1,0 @@
-# Play-test start (plan free-shot): a bow in Darius's hand, no monster near; a house's wall ahead, trees round it.
-map pagirys
-at 273 121
-face 0
-skill 1 bow normal
-wear 1 bow

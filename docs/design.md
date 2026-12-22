@@ -384,7 +384,7 @@ melees; out of reach it shoots with its ranged slot (a visible missile that can 
 does nothing without a ranged weapon. Z casts the selected (or next ready) character's quick spell ([Magic](#magic)).
 Monster ranged attacks and magic: their own later plans.
 
-**Free shot** (the user, 2026-12-18; plan [free-shot](plan/free-shot.feature.md)): with nothing to attack, a
+**Free shot** (the user, 2026-12-18; plan [free-shot](plan/solved/free-shot.feature.md)): with nothing to attack, a
 character with a ranged weapon still shoots. Q with no monster and no villager in view shoots straight along the view,
 its pitch too (free look: at the crosshair). A click on the view with nothing under it to attack, loot, talk to or pick, and
 nothing in reach that Space would use, shoots along the click's ray (free look: the crosshair's); what is in reach comes first.
@@ -473,7 +473,7 @@ effects are our own.
 
 **Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](plan/solved/self-runes.feature.md))
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
-is used up. Learning plays one generic sound for every school (a chime), no character voice: voices come later as a voice set per character, if ever (the user, 2026-12-21; plan [action-sounds](plan/action-sounds.feature.md)). A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
+is used up. Learning plays one generic sound for every school (a chime), no character voice: voices come later as a voice set per character, if ever (the user, 2026-12-21; plan [action-sounds](plan/solved/action-sounds.feature.md)). A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
 normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every
 rank and every school. A book's or stone's picture never tells its spell (its name and info do). Each school a class starts with brings its first spell's book or stone in the grid. Reading (letters, rune
 lore) is not checked yet (plan letters-runes).
@@ -582,18 +582,18 @@ used slots newest first, Save (in the game, not while the party is down) all ten
 chosen one's picture of the view when saved, its map, game day and clock, play time, date saved and the party's
 faces. Save asks the save's name (default the map and the date, or the slot's old name) and asks before overwriting a
 used slot; after it the menu's main page again (Exit asks nothing). A broken file shows "Can't load" and can't be
-chosen. Credits (plan [credits](plan/credits.feature.md)): a page of `content/credits.txt` (the team,
+chosen. Credits (plan [credits](plan/solved/credits.feature.md)): a page of `content/credits.txt` (the team,
 "inspired by Might and Magic", the assets from others with their authors and licences, the tools, the notice that names
 and story are fictional), scrolled with Up, Down or the wheel; Enter, Escape or a click goes back. A plan that adds an
 asset from someone else adds its line there.
-Options (plan [graphics-options](plan/graphics-options.feature.md)) has three tabs, by a click, Q and E or Tab: Graphics (full
+Options (plan [graphics-options](plan/solved/graphics-options.feature.md)) has three tabs, by a click, Q and E or Tab: Graphics (full
 screen, resolution, brightness, UI scale, VSync, texture filtering off to 8x: the ground and walls seen aslant, Show
 FPS: the frames a second in the view's top right corner, off by default, F3 in the game too), Sound (sound and music
 volume), Controls (mouse sensitivity in free look, invert mouse, always run). Every quality setting to come gets
 its row on Graphics. Apply takes the changes of all tabs, at once, and keeps the page open, Back drops what was not
 applied; kept in
 `~/.config/magic-sword-rpg/settings.ini`, command-line flags win. The UI scale (plan
-[ui-scale](plan/ui-scale.feature.md)), 70% to 130%: the party bar, its messages and the buffs smaller or
+[ui-scale](plan/solved/ui-scale.feature.md)), 70% to 130%: the party bar, its messages and the buffs smaller or
 larger. The screens get smaller with it; at 100% they fill the window's height already, so above that the bar grows and
 they keep what is left over it (a little smaller, never over the bar). The menu, the creation and the loading screen
 are never larger than at 100%.
@@ -1032,7 +1032,7 @@ one. Rain (plan [rain](plan/solved/rain.feature.md)): 60% of the overcast hours 
 (December to February): streaks (rain) or slowly swinging flakes (snow) in a box round the eye, drifting with the day's
 wind, hidden by roofs and walls, none indoors; the haze nearer while they fall. Rain sounds outdoors (a synthesized
 loop, its level by how much falls); snow is silent. No snow on the ground.
-Action sounds (plan [action-sounds](plan/action-sounds.feature.md), `game/action_sounds.*`): the party's own
+Action sounds (plan [action-sounds](plan/solved/action-sounds.feature.md), `game/action_sounds.*`): the party's own
 actions outside the fight are heard, one short sound each, not placed in the world: a potion drunk (one sound for every
 colour), a mix brewed, a mix that explodes (louder by its tier), a spell learned (one chime for every school), an item
 picked up, put down, put on (cloth or metal), the spellbook opened. A drop that is refused (a spell not learned, an item

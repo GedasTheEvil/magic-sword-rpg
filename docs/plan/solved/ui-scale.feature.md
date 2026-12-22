@@ -1,10 +1,10 @@
 # UI scale option: the party bar and the screens larger or smaller
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size M, needs [main-menu](solved/main-menu.feature.md) first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size M, needs [main-menu](main-menu.feature.md) first.
 
 ## Idea
 
-Split from plan [main-menu](solved/main-menu.feature.md), whose Options listed a UI scale: left out there because every
+Split from plan [main-menu](main-menu.feature.md), whose Options listed a UI scale: left out there because every
 UI part sizes itself to the window's height (the HUD's square canvas 100 high, the 160 x 100 screens on
 `ui::visibleArea`), so a scale touches all of them at once.
 

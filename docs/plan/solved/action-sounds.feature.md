@@ -1,6 +1,6 @@
 # In-game action sounds: drinking, learning a spell, mixing a potion and more
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio low, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio low, needs nothing first.
 
 ## Idea
 

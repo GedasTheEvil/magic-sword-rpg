@@ -15,7 +15,7 @@ terrain casters by range in `terrain_view.h`) are likely the most costly pass ou
   Casters: cull small decor from the far cascades (a grass tuft needs no shadow at 80 m).
 * Lights: cube maps only for lights within a range of the party (beyond it the light shines without a shadow), and
   re-render a light's cube map only when something in it moved.
-* A quality setting (shadow distance near/normal/far) on the Graphics tab ([graphics-options](graphics-options.feature.md)). The tab is full (7 rows, perf-tools):
+* A quality setting (shadow distance near/normal/far) on the Graphics tab ([graphics-options](solved/graphics-options.feature.md)). The tab is full (7 rows, perf-tools):
   make room first (`mainMenuLayout` in `src/rules/main_menu.cpp`: lower rows for an eighth, a scrolled list for more).
 
 ## Play-test

@@ -1,6 +1,0 @@
-# Plan ui-scale: old Butrimas by the well (F talks), the elder's house behind; Torch Light (Z) for a buff at the top.
-map pagirys
-at 222 289
-face 180
-quick 4 torchlight
-know cartography

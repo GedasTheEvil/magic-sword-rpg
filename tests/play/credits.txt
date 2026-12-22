@@ -1,2 +1,0 @@
-# Play-test start (plan credits): the main menu; take Credits.
-party menu

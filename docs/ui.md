@@ -139,7 +139,7 @@ Rules carried over from dungeon-crawl's `docs/ui.md` (read it for the details of
 
 * A screen draws on the 160 x 100 canvas (`ui::beginCanvas` over `ui::visibleArea`); a HUD on a square canvas
   `ui::hudCanvasH()` high (100 at UI scale 100) whose width follows the window (`ui::beginSquareCanvas`).
-* The UI scale (plan [ui-scale](plan/ui-scale.feature.md)) is in these mappings alone: never a literal 100
+* The UI scale (plan [ui-scale](plan/solved/ui-scale.feature.md)) is in these mappings alone: never a literal 100
   for the HUD's height, `ui::visibleArea` for what shows with the party bar, `ui::pageArea` for a page over the whole
   window (menu, creation, loading). A dimmed view fills `ui::screenArea`, not the 160 x 100 canvas.
 * A new screen reuses the parts (panel, tile, text, info box) instead of drawing its own.

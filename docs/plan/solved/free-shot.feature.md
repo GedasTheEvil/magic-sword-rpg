@@ -1,10 +1,10 @@
 # Free shot: a bow with no target shoots straight, at the pointer in free look
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size M, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-18, size M, needs nothing first.
 
 ## Idea
 
-The user's ask (2026-12-18): free attacking with a ranged weapon. With a bow (or sling; slings go, plan [crossbow-skill](crossbow-skill.feature.draft.opus.md)) ready and no hostile target, an
+The user's ask (2026-12-18): free attacking with a ranged weapon. With a bow (or sling; slings go, plan [crossbow-skill](../crossbow-skill.feature.draft.opus.md)) ready and no hostile target, an
 attack still shoots: the arrow flies straight ahead and lands where it lands. Best seen in free look (first-person
 mode, crosshair): the arrow flies where the pointer points.
 

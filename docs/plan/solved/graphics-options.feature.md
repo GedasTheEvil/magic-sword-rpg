@@ -1,18 +1,18 @@
 # Options tabs: a Graphics tab for the display and quality settings
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, needs nothing first.
 
 ## Idea
 
 The user's ask (2026-12-21): an options tab for graphics settings. Today Options is one page of 8 rows
 (`rules/main_menu.h` OptionRow: sound, mouse, always run, full screen, resolution, brightness; design.md Main menu).
 Split it into tabs and give graphics its own, the home of every quality setting the performance plans add
-([perf-tools](solved/perf-tools.tooling.md), [draw-distance](draw-distance.feature.draft.opus.md),
-[shadow-distance](shadow-distance.feature.draft.opus.md), [far-lod](far-lod.feature.draft.opus.md)).
+([perf-tools](perf-tools.tooling.md), [draw-distance](../draw-distance.feature.draft.opus.md),
+[shadow-distance](../shadow-distance.feature.draft.opus.md), [far-lod](../far-lod.feature.draft.opus.md)).
 
 ## Plan
 
-* Tabs on the Options page, in the shared UI look ([ui.md](../ui.md)): Graphics, Sound, Controls (names the
+* Tabs on the Options page, in the shared UI look ([ui.md](../../ui.md)): Graphics, Sound, Controls (names the
   implementer's; ask the user if unsure). Left/Right steps a row as now; tabs by click and by a key pair (e.g. Q/E or
   Tab), focus keeps working by keys only. Apply and Back as now, over all tabs (Back drops every unapplied tab).
 * Graphics tab: full screen, resolution, brightness (moved), plus new rows that exist in the engine today:
@@ -36,7 +36,7 @@ Split it into tabs and give graphics its own, the home of every quality setting 
   page has room for 7 rows a tab at today's height (the unit test fails past it: then make the rows lower).
 * `Settings::Graphics` (`[graphics]` vsync, anisotropy). Both apply at once: `setAnisotropy` goes over the loaded
   textures (`render/textures.*`). No command-line flags for them.
-* Show FPS is left to [perf-tools](solved/perf-tools.tooling.md): it has no counter yet.
+* Show FPS is left to [perf-tools](perf-tools.tooling.md): it has no counter yet.
 
 ## Play-test
 
