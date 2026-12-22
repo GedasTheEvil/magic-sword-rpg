@@ -1,0 +1,61 @@
+# Free look (plan free-look-screen-turn): with the inventory or the spellbook open the mouse is only its pointer, the
+# view stays; closed, free look turns it again from where it was. Tab with the spellbook open keeps the pointer.
+map test-region
+at 118 222
+face 90
+look 0
+wait 3
+key Tab
+wait 2
+expect mouse_held == 1
+mouse 0 0
+mouse 200 50
+wait 2
+expect yaw != 90
+expect pitch != 0
+face 90
+look 0
+# The inventory.
+key I
+wait 2
+expect screen == character
+expect mouse_held == 0
+mouse 200 50
+wait 2
+expect yaw == 90
+expect pitch == 0
+key I
+wait 2
+expect screen == game
+expect mouse_held == 1
+expect yaw == 90
+mouse 200 0
+wait 2
+expect yaw != 90
+face 90
+# The spellbook.
+key C
+wait 2
+expect screen == spellbook
+mouse 200 50
+wait 2
+expect yaw == 90
+expect pitch == 0
+# Tab with the book open: off and on again, the pointer stays.
+key Tab
+wait 2
+expect mouse_held == 0
+key Tab
+wait 2
+expect screen == spellbook
+expect mouse_held == 0
+mouse 200 50
+wait 2
+expect yaw == 90
+key C
+wait 2
+expect mouse_held == 1
+expect yaw == 90
+mouse 200 0
+wait 2
+expect yaw != 90

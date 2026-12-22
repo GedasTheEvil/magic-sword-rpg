@@ -190,6 +190,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 	}
 	case Field::Turn:
 		return static_cast<float>(v.turn);
+	case Field::MouseHeld: // plan free-look-screen-turn
+		return SDL_GetWindowRelativeMouseMode(v.window) ? 1.f : 0.f;
 	case Field::TalkPage:
 		return static_cast<float>(v.talkPage);
 	case Field::TalkPages:
@@ -390,6 +392,20 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 		e.wheel.integer_y = static_cast<Sint32>(c.c);
 		e.wheel.mouse_x = at.x;
 		e.wheel.mouse_y = at.y;
+		SDL_PushEvent(&e);
+		report(c, true, "");
+		yield = true;
+		return true;
+	}
+	case Cmd::Mouse: { // the mouse moved by pixels (plan free-look-screen-turn): free look's turn
+		SDL_Event e{};
+		e.type = SDL_EVENT_MOUSE_MOTION;
+		e.motion.timestamp = SDL_GetTicksNS();
+		e.motion.windowID = SDL_GetWindowID(v.window);
+		e.motion.which = SCRIPT_MOUSE;
+		SDL_GetMouseState(&e.motion.x, &e.motion.y);
+		e.motion.xrel = c.a;
+		e.motion.yrel = c.b;
 		SDL_PushEvent(&e);
 		report(c, true, "");
 		yield = true;
@@ -676,7 +692,7 @@ bool ignored(const SDL_Event& event) {
 	case SDL_EVENT_MOUSE_WHEEL:
 		return event.wheel.which != SCRIPT_MOUSE;
 	case SDL_EVENT_MOUSE_MOTION:
-		return true;
+		return event.motion.which != SCRIPT_MOUSE;
 	default:
 		return false;
 	}

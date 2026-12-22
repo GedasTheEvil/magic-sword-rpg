@@ -53,6 +53,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Release, "release", "[right]", false, true},
 	CommandDef{Cmd::Drag, "drag", "X1 Y1 X2 Y2", false, true},
 	CommandDef{Cmd::Wheel, "wheel", "X Y N", false, true},
+	CommandDef{Cmd::Mouse, "mouse", "DX DY", false, true},
 	CommandDef{Cmd::Use, "use", "", false, true},
 	CommandDef{Cmd::Attack, "attack", "", false, true},
 	CommandDef{Cmd::Kill, "kill", "", false, true},
@@ -145,6 +146,7 @@ constexpr std::array FIELDS = {
 		"the width of the GL viewport last set (plan create-screen-resize)"
 	},
 	FieldDef{Field::ViewportH, "viewport_h", false, false, "the height of the GL viewport last set"},
+	FieldDef{Field::MouseHeld, "mouse_held", false, false, "1 while the window holds the mouse for free look"},
 };
 
 constexpr std::array OPS = {
@@ -397,6 +399,10 @@ std::string parseRunArgs(Command& c) {
 		return w.size() == 3 && numbers(w, 0, {&c.a, &c.b, &c.c}) && c.c != 0.f && std::floor(c.c) == c.c
 				   ? ""
 				   : "X Y N: percent of the window, N notches (up above 0, down below)";
+	case Cmd::Mouse:
+		return w.size() == 2 && numbers(w, 0, {&c.a, &c.b})
+				   ? ""
+				   : "DX DY: the mouse moved by pixels (right and down above 0)";
 	case Cmd::Use:
 	case Cmd::Attack:
 	case Cmd::Kill:

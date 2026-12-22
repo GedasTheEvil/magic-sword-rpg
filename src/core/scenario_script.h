@@ -60,6 +60,7 @@ enum class Cmd : std::uint8_t {
 	Release,
 	Drag,
 	Wheel,
+	Mouse,
 	Use,
 	Attack,
 	Kill,
@@ -114,6 +115,7 @@ enum class Field : std::uint8_t {
 	Turn,
 	ViewportW,
 	ViewportH,
+	MouseHeld,
 };
 
 struct CommandDef {
@@ -140,7 +142,8 @@ struct Command {
 	int line = 0; // 1-based, in the file
 	std::string text; // the line as written, without its comment
 	std::vector<std::string> words; // the arguments as written
-	float a = 0.f, b = 0.f, c = 0.f, d = 0.f; // the numbers: at X Z, face DEG, walk's metres, click's and drag's points
+	float a = 0.f, b = 0.f, c = 0.f,
+		  d = 0.f; // the numbers: at X Z, face DEG, walk's metres, click's and drag's points, mouse's pixels
 	int member = -1; // give, skill, character, expect's member field: 0 to 3; time: its minutes of the day
 	int date[3] = {}; // date's day, month and year (plan calendar)
 	int ticks = 0; // wait, hold

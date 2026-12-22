@@ -97,6 +97,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `party-conditions` | Žieda cures the party for 30 gold (plan party-conditions) |
 | `church-temple` | Kernavė's temple heals the party (one dead) and takes a donation, 50 gold each (plan church-temple) |
 | `coach-walk` | on foot to Kernavė short of food: 5 days, the food gone, the party weak (plan coach) |
+| `free-look-screen-turn` | free look: the mouse leaves the view alone under the inventory and the spellbook; Tab with the book open keeps the pointer (plan free-look-screen-turn) |
 
 ### Play scripts
 
@@ -153,6 +154,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `release [right]` | Let go of the left (or right) button at the pointer. |
 | `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
 | `wheel X Y N` | Turn the mouse wheel N notches there (up above 0, down below; plan talk-tiles-fit: the talk's tile pages). The pointer moves there. |
+| `mouse DX DY` | Move the mouse by DX, DY pixels (right and down above 0; plan free-look-screen-turn): in free look it turns the view. |
 | `use` | Use what is in reach: loot a corpse, talk to a walker, use a door, pick a forage plant: `key Space` (F does the same). |
 | `attack` | The next ready character attacks the closest monster in view: `key Q` (plan monster-combat). |
 | `kill` | Kill the living monster nearest the party (its experience shared): the debug `key K`. |
@@ -160,7 +162,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `shot NAME` | Write this frame to `tests/out/<script>/NAME.png`. |
 | `expect FIELD [N] OP VALUE` | Check a field now (below); OP is `<`, `<=`, `==`, `!=`, `>=` or `>`. A failure is reported and the run goes on. |
 
-A key, a click, a press, a release, a drag, a wheel, `type`, `use`, `attack`, `kill`, `respawn` and `shot` end the frame's commands: the game handles the event in that frame,
+A key, a click, a press, a release, a drag, a wheel, `mouse`, `type`, `use`, `attack`, `kill`, `respawn` and `shot` end the frame's commands: the game handles the event in that frame,
 and the next command runs in the next one. `wait 1` after a key that opens a screen or takes a door is safe.
 
 ### Fields
@@ -211,6 +213,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `turn` | the turn mode's phase (plan turn-mode): 0 off, 1 the party's attack phase, 2 its walk phase, 3 the monsters' attack phase, 4 their walk phase |
 | `viewport_w` | the width of the GL viewport last set, in pixels: a screen that skips `glViewport` keeps the old size after `resize` (plan create-screen-resize) |
 | `viewport_h` | its height |
+| `mouse_held` | 1 while the window holds the mouse (free look with no screen open; plan free-look-screen-turn) |
 
 A new command: a row in `commandDefs()` and its parse (`src/core/scenario_script.cpp`), its run in `step()`
 (`src/game/scenario.cpp`), an example line in `tests/unit/scenario_script_test.cpp` and a row above. A new field: a row

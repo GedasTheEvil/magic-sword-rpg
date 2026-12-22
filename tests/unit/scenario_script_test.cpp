@@ -145,6 +145,15 @@ TEST_CASE("Scenario script: resize and the viewport fields (plan create-screen-r
 	CHECK(bad("wait 1\nresize 1600\n").starts_with("line 2: resize WxH"));
 }
 
+TEST_CASE("Scenario script: mouse DX DY and the mouse_held field (plan free-look-screen-turn)") {
+	const script::Script s = good("wait 1\nmouse 200 -50\nexpect mouse_held == 1\n");
+	CHECK(s.commands[1].cmd == Cmd::Mouse);
+	CHECK(s.commands[1].a == 200.f);
+	CHECK(s.commands[1].b == -50.f);
+	CHECK(s.commands[2].field == script::Field::MouseHeld);
+	CHECK(bad("wait 1\nmouse 200\n").starts_with("line 2: mouse DX DY"));
+}
+
 TEST_CASE("Scenario script: wheel X Y N and the talk page fields (plan talk-tiles-fit)") {
 	const script::Script s = good("wait 1\nwheel 60 20 -1\nexpect talk_page == 2\nexpect talk_pages > 1\n");
 	CHECK(s.commands[1].cmd == Cmd::Wheel);

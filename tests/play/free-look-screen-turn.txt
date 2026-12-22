@@ -1,0 +1,2 @@
+# Plan free-look-screen-turn: Tab for free look, then I or C and move the mouse.
+map pagirys

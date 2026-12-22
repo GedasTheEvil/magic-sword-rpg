@@ -503,8 +503,7 @@ void Exploration::toggleFreeLook() {
 	Camera& cam = p_.game.cam;
 	cam.freeLook = !cam.freeLook;
 	look_.clear();
-	character_.close(); // Tab closes the open character screen: the view turns again, the pointer is held
-	SDL_SetWindowRelativeMouseMode(p_.window.window, cam.freeLook);
+	character_.close(); // Tab closes the open character screen: the view turns again (update holds the pointer)
 }
 
 void Exploration::beginEvents() { context_ = screenContext(); }
@@ -724,7 +723,8 @@ void Exploration::mouse(const SDL_Event& event) {
 		ui::releaseInfo();
 		infoMonster_ = infoWalker_ = -1;
 		look_.clear();
-	} else if (event.type == SDL_EVENT_MOUSE_MOTION && g.cam.freeLook) {
+	} else if (event.type == SDL_EVENT_MOUSE_MOTION && g.cam.freeLook && screens_.top() == nullptr) {
+		// Under a screen the mouse is only its pointer (plan free-look-screen-turn).
 		const MouseTurn turn = mouseTurnPerPixel(p_.settings.mouse); // plan main-menu: Options' sensitivity, invert
 		g.cam.yawDeg -= event.motion.xrel * turn.x;
 		g.cam.pitchDeg = std::clamp(
