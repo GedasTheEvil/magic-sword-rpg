@@ -31,7 +31,8 @@ std::vector<std::string> questGoalsMet(
 	const std::function<bool(const std::vector<std::string>&)>& cleared
 );
 
-// plan magic-normal-spells: the buffs ended by the clock; each one's message.
+// plan magic-normal-spells: the buffs ended by the clock, and the weapons' coats (plan weapon-oils); each one's
+// message.
 std::vector<std::string> endBuffs(const Tables& tables, GameState& g);
 
 // plan character-stats-page: each one's maxima follow the worn gear and the buffs at once.

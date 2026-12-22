@@ -96,8 +96,16 @@ void CharacterScreen::leftUp(const SDL_Event& event, const ScreenContext& c, con
 	const ui::Point bar = c.barPoint(event.button.x, event.button.y);
 	const ui::Point p = c.screenPoint(event.button.x, event.button.y);
 	const int portrait = ui::portraitAt(c.barLayout(), bar.x, bar.y);
-	const DropTarget target =
-		dropTarget(layout_, tables_, game_.party.members[static_cast<size_t>(member_)], held, p.x, p.y, portrait);
+	const DropTarget target = dropTarget(
+		layout_,
+		tables_,
+		game_.party.members[static_cast<size_t>(member_)],
+		held,
+		p.x,
+		p.y,
+		portrait,
+		&pictures_
+	);
 	if (const std::string why = drop(
 			tables_,
 			partyTables_,
@@ -119,6 +127,7 @@ void CharacterScreen::draw(const ScreenContext& c) {
 	frame.awardsScroll = awardsScroll_;
 	frame.pointer = c.pointerAt().has_value(); // also in free look: the screen has the pointer
 	frame.pictures = &pictures_;
+	frame.now = game_.time.minutes;
 	const ui::Point p = c.screenPoint(c.mouse.x, c.mouse.y);
 	frame.x = p.x;
 	frame.y = p.y;

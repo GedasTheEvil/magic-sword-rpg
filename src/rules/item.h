@@ -5,6 +5,16 @@
 #include <string>
 #include <string_view>
 
+// An oil on a weapon (plan weapon-oils, weapon_oils.h): extra damage of its type a hit, until a game time.
+struct Coat {
+	DamageType type = DamageType::Poison;
+	int damage = 0; // 0: no coat
+	double until = 0.0; // game minutes (GameTime::minutes): it wears off then
+
+	[[nodiscard]] bool on() const { return damage > 0; }
+	[[nodiscard]] bool operator==(const Coat&) const = default;
+};
+
 // An item the party has (plan unidentified-items, design.md Items), GL-free: its table row, the enchantment on it and
 // whether it is identified. Small and plain, every field a value: a save game stores it as it is.
 //
@@ -23,6 +33,7 @@ struct Item {
 	// Broken by a monster's hit (plan repair-skill): it stays worn but gives nothing (no armour, damage or
 	// enchantment; a broken weapon fights as a fist) until mended (repair, character.h; a shop's repairFor).
 	bool broken = false;
+	Coat coat; // a weapon's oil (plan weapon-oils)
 
 	[[nodiscard]] bool empty() const { return id.empty(); }
 	[[nodiscard]] bool operator==(const Item&) const = default;

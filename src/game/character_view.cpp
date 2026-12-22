@@ -105,6 +105,8 @@ void CharacterView::doll(const CharacterViewFrame& frame, const CharacterScreenL
 		ui::texturedRect(l.rect, id, look);
 		if (!on.identified)
 			ItemIcons::unknownMark(l.rect, small_);
+		if (on.coat.on())
+			ItemIcons::coatMark(l.rect, on.coat.type);
 	}
 	// While an item is dragged over the doll, its frame says whether it would be put on (or swapped in for what is in
 	// the way, or a potion drunk; plan inventory-ux): green, else red.
@@ -164,8 +166,10 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 	// While an item is dragged over the grid, the cells it would take show: green where it fits, red where not.
 	if (frame.held != nullptr && frame.pointer) {
 		const DropTarget t = dropTarget(layout, tables, c, *frame.held, frame.x, frame.y, -1);
-		if (t.on == DropOn::Grid || t.on == DropOn::Mix) { // a brew: the item brewed into (plan alchemy-base)
-			const PlacedItem* under = t.on == DropOn::Mix ? c.inventory.at(t.x, t.y) : nullptr;
+		// A brew: the item brewed into (plan alchemy-base); an oil: its weapon (plan weapon-oils).
+		const bool onItem = t.on == DropOn::Mix || (t.on == DropOn::Oil && t.position < 0);
+		if (t.on == DropOn::Grid || onItem) {
+			const PlacedItem* under = onItem ? c.inventory.at(t.x, t.y) : nullptr;
 			const bool fits = under != nullptr || c.inventory.fits(t.x, t.y, frame.held->cells);
 			const Rect r = under != nullptr ? gridRect(layout, under->x, under->y, under->cells)
 											: gridRect(layout, t.x, t.y, frame.held->cells);
@@ -185,6 +189,8 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 			ui::strokeRect(r, ui::palette().ink, 0.6f, 1.5f);
 		if (!p.item.identified)
 			ItemIcons::unknownMark(r, small_);
+		if (p.item.coat.on())
+			ItemIcons::coatMark(r, p.item.coat.type);
 	}
 	ui::strokeRect(g, ui::WOOD, 1.f, 1.5f);
 }
@@ -370,7 +376,7 @@ void CharacterView::itemInfo(
 	const ItemRow* row = tables.item(item.id);
 	ui::info(
 		r,
-		itemText(tables, *frame.partyTables, item, &c),
+		itemText(tables, *frame.partyTables, item, &c, frame.now),
 		row != nullptr ? icons_.signs(tables, *row) : ui::InfoSigns{}
 	);
 }

@@ -95,11 +95,12 @@ std::vector<DamagePart> rollEnchantmentDamage(const Tables& tables, const Charac
 	auto add = [&](Slot slot, ItemKind kind) {
 		if (worn(tables, c, slot, kind) == nullptr)
 			return;
-		const EnchantmentRow* e = activeEnchantment(tables, c.doll[static_cast<size_t>(slot)]);
-		if (e == nullptr)
-			return;
-		if (const std::optional<DamageType> type = enchantmentDamage(e->effect))
-			parts.push_back({*type, std::max(0, rollDice(e->amount, rng))});
+		const Item& weapon = c.doll[static_cast<size_t>(slot)];
+		if (const EnchantmentRow* e = activeEnchantment(tables, weapon))
+			if (const std::optional<DamageType> type = enchantmentDamage(e->effect))
+				parts.push_back({*type, std::max(0, rollDice(e->amount, rng))});
+		if (weapon.coat.on()) // plan weapon-oils
+			parts.push_back({weapon.coat.type, weapon.coat.damage});
 	};
 	if (blow == Blow::Shot)
 		add(Slot::Ranged, ItemKind::Ranged);

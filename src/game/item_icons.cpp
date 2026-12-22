@@ -45,3 +45,42 @@ void ItemIcons::unknownMark(const ui::Rect& r, Font& small) {
 	ui::textCenteredIn(small, mark, "?", ui::ORNAMENT_RED, 1.f);
 	ui::beginShapes();
 }
+
+void ItemIcons::coatMark(const ui::Rect& r, DamageType type) {
+	ui::Color colour{0.75f, 0.75f, 0.78f};
+	switch (type) {
+	case DamageType::Fire:
+		colour = {0.95f, 0.38f, 0.10f};
+		break;
+	case DamageType::Air:
+		colour = {0.60f, 0.82f, 1.f};
+		break;
+	case DamageType::Water:
+		colour = {0.18f, 0.45f, 0.95f};
+		break;
+	case DamageType::Earth:
+		colour = {0.62f, 0.44f, 0.22f};
+		break;
+	case DamageType::Poison:
+		colour = {0.58f, 0.80f, 0.12f};
+		break;
+	default:
+		break;
+	}
+	const auto drop = [&](float radius, const ui::Color& c) { // y up: its tip on top
+		const float x = r.x + 1.4f, y = r.y + r.h - 2.2f;
+		ui::disc(x, y, radius, radius, c, 1.f);
+		ui::triangle(
+			x - radius * 0.9f,
+			y + radius * 0.4f,
+			x + radius * 0.9f,
+			y + radius * 0.4f,
+			x,
+			y + radius * 2.2f,
+			c,
+			1.f
+		);
+	};
+	drop(1.f, ui::WOOD); // a dark rim: the drop reads on any picture
+	drop(0.72f, colour);
+}

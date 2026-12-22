@@ -317,6 +317,10 @@ struct ItemRow {
 	int potionAmount = 0; // ...by how much (heal: health; mana: mana)...
 	int perPower = 0; // ...+1 per this much of the potion's power (plan alchemy-base); 0: flat
 	int power = 0; // the power of one bought or found (a brewed one: its brewer's, Item::power)
+	// An oil (plan weapon-oils): coatDamage above 0, it coats a weapon with extra damage of the type `coat`, + 1 per
+	// coatPerPower of its power (0: flat).
+	DamageType coat = DamageType::Poison;
+	int coatDamage = 0, coatPerPower = 0;
 	std::string says; // what the drinker notices, after the drink's line ("it tastes of nothing"); empty: nothing
 	std::string plant; // reagents (plan foraging): the decor row a `forage` line draws where it grows; empty: none
 	int line = 0;

@@ -1,4 +1,5 @@
 #include "world_update.h"
+#include "weapon_oils.h"
 #include "character_stats.h"
 #include "combat.h"
 #include "quests.h"
@@ -42,6 +43,8 @@ std::vector<std::string> endBuffs(const Tables& tables, GameState& g) {
 	for (const std::string& id : expireBuffs(g.party, g.time.minutes))
 		if (const SpellRow* spell = tables.spell(id))
 			said.push_back(spell->name + " ends");
+	for (std::string& line : expireCoats(tables, g.party, g.time.minutes)) // plan weapon-oils
+		said.push_back(std::move(line));
 	return said;
 }
 

@@ -246,6 +246,21 @@ TEST_CASE("enchant-weapon-damage: a sword of Fire's hit adds its fire part, cut 
 	}));
 }
 
+TEST_CASE("weapon-oils: a coated sword's hit says its poison part, cut by the poison resistance") {
+	Field f;
+	f.tables.monsters[0].resist[static_cast<size_t>(DamageType::Poison)] = 50;
+	f.tables.monsters[0].hp = 1000;
+	for (Character& c : f.party.members) {
+		c.doll[static_cast<size_t>(Slot::MainHand)] = Item{"sword"};
+		c.doll[static_cast<size_t>(Slot::MainHand)].coat = {DamageType::Poison, 4, 1e9};
+	}
+	f.enter("field");
+	int selected = 0;
+	for (int i = 0; i < PARTY_SIZE; i++)
+		f.fight.attack(f.who(), selected, 0, 0);
+	CHECK(says(f.fight.takeEvents(), " physical, 2 poison (50 % resisted)"));
+}
+
 // --- The damage path to a character (plan fight-damage-paths) ---
 
 TEST_CASE("fight-damage-paths: a bite is physical: the rolled damage in full, whatever the character's resistances") {

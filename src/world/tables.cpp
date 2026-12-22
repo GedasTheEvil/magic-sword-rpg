@@ -126,7 +126,8 @@ constexpr TsvColumn JEWELLERY[] = {{"slot", true}, {"doll_offset"}};
 // One of text and teaches (plan magic-normal-spells); script, tongue, signs: plan letters-runes.
 constexpr TsvColumn BOOK[] = {{"text"}, {"teaches"}, {"script"}, {"tongue"}, {"signs"}};
 constexpr TsvColumn RUNE[] = {{"teaches", true}, {"signs"}}; // a rune stone (plan magic-normal-spells)
-constexpr TsvColumn POTION[] = {{"effect"}, {"amount"}, {"per_power"}, {"power"}, {"says"}};
+constexpr TsvColumn POTION[] =
+	{{"effect"}, {"amount"}, {"per_power"}, {"power"}, {"says"}, {"coat"}, {"coat_damage"}, {"coat_per_power"}};
 constexpr TsvColumn REAGENT[] = {{"plant"}}; // plan foraging
 constexpr TsvColumn QUEST[] = {{"text"}}; // a readable one: the duke's letter (plan invitation-letter)
 
@@ -705,6 +706,13 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 			item.perPower = r.integer("per_power", 0, 100, 0);
 			item.power = r.integer("power", 0, 1000, 0);
 			item.says = r.text("says");
+			const int coat = r.choice("coat", DAMAGE_TYPE_NAMES, -1); // an oil's (plan weapon-oils)
+			item.coatDamage = r.integer("coat_damage", 0, 1000, 0);
+			item.coatPerPower = r.integer("coat_per_power", 0, 100, 0);
+			if (coat >= 0)
+				item.coat = static_cast<DamageType>(coat);
+			if ((coat >= 0) != (item.coatDamage > 0))
+				r.error("coat", "an oil has both a coat (a damage type) and a coat_damage above 0");
 			if ((item.potion == PotionEffect::Heal || item.potion == PotionEffect::Mana) && item.potionAmount == 0)
 				r.error(
 					"amount",

@@ -113,7 +113,7 @@ Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, n
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
 reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/solved/alchemy-base.feature.md),
 [alchemy-elements](plan/alchemy-elements.feature.draft.opus.md), [alchemy-grey](plan/alchemy-grey.feature.draft.opus.md),
-[alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](plan/weapon-oils.feature.draft.opus.md)):
+[alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](plan/weapon-oils.feature.md)):
 five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (the Essence of
 magic), rose (the Essence of health), yellow (the Essence of poison: an element, no use alone), white and dark (the polarity). A raw essence drunk restores 3 mana or health, whatever its power. An
 essence with white protects or cures, with dark harms or arms (health + white: a Healing potion, magic + white: a
@@ -142,6 +142,16 @@ row makes, as the Potion of might) 4d6; expert 6d8; master 10d10; grandmaster 20
 expert keeps goes back where the potion was (else the first free cell; none: lost). The herb woman sells 12 bottles.
 The look (the user, 2026-12-20): the empty bottle is the basic one; every potion is the same bottle with its coloured
 liquid inside.
+
+**Weapon oils** (the user, 2026-12-20; plan [weapon-oils](plan/weapon-oils.feature.md); the numbers the agent's,
+open to change). An essence mixed with the dark potion arms: yellow + dark = Poison oil, Alchemy at normal. Held and
+dropped on a weapon, in the grid or worn, it coats it and is used up; every hit with it, a bow's or a sling's shot
+too, does extra damage of the oil's type, a part of its own beside the physical and an enchantment's, cut by the
+monster's resistance ("Darius hits Giant rat for 9: 5 physical, 4 poison"). Poison oil: 2, + 1 per 5 power
+(`potions.tsv`'s `coat` columns). It lasts 60 game minutes, + 10 a power (a game minute is a real second: 1 to 9 real
+minutes); a new coat replaces the old one. The weapon shows a drop of the oil's colour in its corner, its info box
+the damage and the time left; a message says when it wears off. A broken weapon is not oiled, a worn-off or a broken
+one adds nothing. An oil dropped on the doll beside the weapon is drunk: poisoned. Saved with the weapon.
 
 **Foraging** (plan foraging, 2026-12-15; the agent's choices, open to change). A region's `forage ITEM X Z [count N]
 [radius METRES]` lines put reagents where they grow, spread round the point as a monster group; each spot is drawn

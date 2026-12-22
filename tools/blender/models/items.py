@@ -91,6 +91,8 @@ POTIONS = [
     ("bottle_mana", "potion_bottle", {"liquid": (0.06, 0.14, 0.70), "liquid_dark": (0.02, 0.06, 0.38)}),
     ("bottle_might", "potion_bottle", {"liquid": (0.32, 0.06, 0.50), "liquid_dark": (0.16, 0.03, 0.28)}),
     ("bottle_antidote", "potion_bottle", {"liquid": (0.04, 0.36, 0.15), "liquid_dark": (0.02, 0.20, 0.08)}),
+    # The weapon oils (plan weapon-oils): poison, a murky yellow-green.
+    ("bottle_poison_oil", "potion_bottle", {"liquid": (0.34, 0.42, 0.03), "liquid_dark": (0.12, 0.16, 0.01)}),
     # Meat (plan hunter-onuris): the joint raw, red with white fat, and cooked, browned with golden fat.
     ("meat_raw", "meat", {"meat": (0.60, 0.09, 0.08), "meat_dark": (0.38, 0.04, 0.05), "fat": (0.86, 0.78, 0.70)}),
     ("meat_cooked", "meat", {"meat": (0.42, 0.20, 0.07), "meat_dark": (0.24, 0.10, 0.03), "fat": (0.72, 0.48, 0.18)}),

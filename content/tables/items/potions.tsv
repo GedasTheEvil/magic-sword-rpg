@@ -8,8 +8,10 @@
 # effects); amount: its size. Plan alchemy-base (design.md Alchemy; the mixes: alchemy.tsv): per_power: + 1 to the
 # amount per this much of the potion's power (empty: flat, an essence's 3 whatever its power); power: the power of
 # one bought or found (a brewed one: its brewer's Alchemy power); says: what the drinker notices, after the drink's
-# line. Every potion is the bottle (model potion_bottle: the empty bottle filled), its liquid's colour its texture.
-id	name	picture	model	texture	value	identify	effect	amount	per_power	power	says
+# line. An oil (plan weapon-oils, src/rules/weapon_oils.h), dropped on a weapon: coat: the damage type of its extra
+# damage; coat_damage: how much a hit; coat_per_power: + 1 to it per this much of the oil's power; it lasts 60 game
+# minutes + 10 a power. Drunk, its effect works as any potion's. Every potion is the bottle (model potion_bottle: the empty bottle filled), its liquid's colour its texture.
+id	name	picture	model	texture	value	identify	effect	amount	per_power	power	says	coat	coat_damage	coat_per_power
 potion_healing	Healing potion		potion_bottle	bottle_healing	25		heal	5	2	10
 potion_mana	Mana potion		potion_bottle	bottle_mana	25		mana	5	2	10
 potion_might	Potion of might		potion_bottle	bottle_might	60	2	might	5
@@ -19,3 +21,4 @@ essence_health	Essence of health		potion_bottle	bottle_essence_health	8		heal	3
 essence_poison	Essence of poison		potion_bottle	bottle_essence_poison	8		poison				it is poison
 potion_white	White potion		potion_bottle	bottle_white	8		none				it tastes of nothing
 potion_dark	Dark potion		potion_bottle	bottle_dark	8		none				it burns the throat
+poison_oil	Poison oil		potion_bottle	bottle_poison_oil	30		poison			10	it is poison	poison	2	5

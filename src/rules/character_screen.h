@@ -214,11 +214,12 @@ struct HeldItem {
 	float y
 );
 
-enum class DropOn : std::uint8_t { Nowhere, Grid, Doll, Portrait, Mix };
+enum class DropOn : std::uint8_t { Nowhere, Grid, Doll, Portrait, Mix, Oil };
 struct DropTarget {
 	DropOn on = DropOn::Nowhere;
-	int x = 0, y = 0; // Grid: the cell its top left goes to; Mix: the cell under the pointer (the item brewed into)
-	int position = -1; // Doll: the position it goes to
+	int x = 0, y = 0; // Grid: the cell its top left goes to; Mix: the cell under the pointer (the item brewed into);
+					  // Oil: a weapon's in the grid, when `position` is -1
+	int position = -1; // Doll: the position it goes to; Oil: the worn weapon's
 	int member = -1; // Portrait: the character
 };
 
@@ -227,8 +228,9 @@ struct DropTarget {
 [[nodiscard]] int dollPositionFor(const Tables& tables, const Character& c, const ItemRow& item);
 // Where the held item lands with the pointer at (x, y): the portrait under it (`portrait`, -1 for none: the party
 // bar's ui::portraitAt), else the item under the pointer in the grid when the held one brews into it (Mix, mixable in
-// alchemy.h; plan alchemy-base), else the grid (its top left where the pointer keeps the cell it took), else the
-// doll's panel anywhere (its slot's position), else nowhere.
+// alchemy.h; plan alchemy-base), or a held oil goes on it (Oil, oils in weapon_oils.h; plan weapon-oils; on the doll
+// the worn weapon whose picture is under the pointer, found with `pictures`, null: none), else the grid (its top left
+// where the pointer keeps the cell it took), else the doll's panel anywhere (its slot's position), else nowhere.
 [[nodiscard]] DropTarget dropTarget(
 	const CharacterScreenLayout& layout,
 	const Tables& tables,
@@ -236,15 +238,17 @@ struct DropTarget {
 	const HeldItem& held,
 	float x,
 	float y,
-	int portrait
+	int portrait,
+	ItemPictures* pictures = nullptr
 );
 // Drops it for the character `shown`: into its grid; onto an item there it brews into (plan alchemy-base: brew,
-// alchemy.h; the result in that item's cell, or both lost in an explosion); onto its doll (plan inventory-ux): a potion
-// is drunk (drink, character.h, at game minute `now`; an expert alchemist keeps the empty bottle where the potion
-// was), a worn item goes on (equip), swapping out what is in the way (swapOn); into a portrait's character's grid at
-// the first free cell. Refused (no room, the equip rule), or nowhere, it goes back where it came from. Returns the
-// message line's text: why it was refused, who drank or brewed it, or where it went to another character; empty for
-// none. `pictures` gives the cells of the items a swap takes off; `rng` rolls an explosion.
+// alchemy.h; the result in that item's cell, or both lost in an explosion); an oil onto a weapon (plan weapon-oils:
+// coatWeapon, used up); onto its doll (plan inventory-ux): a potion is drunk (drink, character.h, at game minute `now`;
+// an expert alchemist keeps the empty bottle where the potion was), a worn item goes on (equip), swapping out what is
+// in the way (swapOn); into a portrait's character's grid at the first free cell. Refused (no room, the equip rule), or
+// nowhere, it goes back where it came from. Returns the message line's text: why it was refused, who drank or brewed
+// it, or where it went to another character; empty for none. `pictures` gives the cells of the items a swap takes off;
+// `rng` rolls an explosion.
 std::string drop(
 	const Tables& tables,
 	const PartyTables& partyTables,
@@ -280,8 +284,13 @@ void putBack(Party& party, const HeldItem& held);
 // and how to identify it, no value. A readable one (plan letters-runes): its text and the spell it teaches only if
 // `reader` can read it (canRead, reading.h), else why not ("Eglė cannot read this: it needs Rune lore"); a rune
 // item's signs are the info box's pictures (the views draw them), shown to anyone. No reader: as one who reads all.
-[[nodiscard]] std::string
-itemText(const Tables& tables, const PartyTables& partyTables, const Item& item, const Character* reader = nullptr);
+[[nodiscard]] std::string itemText(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const Item& item,
+	const Character* reader = nullptr,
+	double now = -1.0
+);
 
 // --- Identifying (plan unidentified-items) ---
 

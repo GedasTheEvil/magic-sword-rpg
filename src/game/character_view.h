@@ -27,6 +27,7 @@ struct CharacterViewFrame {
 	bool pointer = false; // the mouse is a pointer: x, y on the 160 x 100 canvas
 	float x = 0.f, y = 0.f;
 	ItemPictures* pictures = nullptr; // the item pictures' cells and shapes
+	double now = 0.0; // game minutes: a coat's time left (plan weapon-oils)
 	int awardsScroll = 0; // the Awards page's lines scrolled (plan awards-page)
 };
 

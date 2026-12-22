@@ -24,6 +24,8 @@ class ItemIcons {
 	[[nodiscard]] ui::InfoSigns signs(const Tables& tables, const ItemRow& item);
 	// The "?" in the top right corner of an unidentified item (plan unidentified-items), in `small`; between shapes.
 	static void unknownMark(const ui::Rect& r, Font& small);
+	// A drop of the oil's colour in the top left corner of a coated weapon (plan weapon-oils); between shapes.
+	static void coatMark(const ui::Rect& r, DamageType type);
 
   private:
 	std::map<std::string, Texture> pictures_; // by item id

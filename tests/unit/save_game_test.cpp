@@ -324,6 +324,32 @@ TEST_CASE("repair-skill: a broken item saves and loads broken; a save before the
 	}
 }
 
+TEST_CASE("weapon-oils: a weapon's coat saves and loads; a save before the fields loads it bare") {
+	GameState g = playedGame();
+	Character& c = g.party.members[0];
+	const auto hand = static_cast<size_t>(Slot::MainHand);
+	c.doll[hand] = Item{"sword"};
+	c.doll[hand].coat = {DamageType::Poison, 4, 1234.5};
+	const PlacedItem first = c.inventory.items().front();
+	c.inventory.at(first.x, first.y)->item.coat = {DamageType::Fire, 2, 99.25};
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const std::unique_ptr<GameState> back = readSave(writeSave(g, headOf(g)), saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	const Character& b = back->party.members[0];
+	CHECK(b.doll[hand] == c.doll[hand]);
+	CHECK(b.inventory.at(first.x, first.y)->item.coat == Coat{DamageType::Fire, 2, 99.25});
+	CHECK_FALSE(back->party.members[1].inventory.items().front().item.coat.on());
+	std::string old; // the first format's fixture has no coat fields
+	REQUIRE(readWholeFile("tests/saves/v1.sav", old));
+	const std::unique_ptr<GameState> v1 = load(old, warnings, error);
+	REQUIRE_MESSAGE(v1, error);
+	for (const Character& m : v1->party.members)
+		CHECK(std::ranges::none_of(m.doll, [](const Item& item) { return item.coat.on(); }));
+}
+
 TEST_CASE("save-load: the slots, newest first for Load, in order for Save; a broken one can't load") {
 	const std::filesystem::path dir = freshDir("msr-save-slots-test");
 	const GameState g = playedGame();

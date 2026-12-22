@@ -55,7 +55,8 @@ struct DamagePart {
 };
 // The blow's weapons' damage enchantments (design.md Items, "Long sword of Fire"), each one's dice rolled, of its type
 // (damage_fire fire, damage_water water ...): a blow the main and off hand weapons', a shot the bow's. An unidentified
-// weapon adds none (its magic is off).
+// weapon adds none (its magic is off). A coated weapon's oil (plan weapon-oils) is a part
+// of its own, after them: Coat::damage, no dice.
 [[nodiscard]] std::vector<DamagePart>
 rollEnchantmentDamage(const Tables& tables, const Character& c, Blow blow, Rng& rng);
 // Seconds the character waits after the blow (MM's): its weapon's recovery (the fist's UNARMED_RECOVERY) less

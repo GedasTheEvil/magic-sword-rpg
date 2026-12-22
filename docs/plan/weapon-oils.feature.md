@@ -1,6 +1,6 @@
 # Weapon oils: a dark mix on a weapon, extra damage of its element for a while
 
-Status: draft 2026-12-20, size M, prio high, needs [alchemy-base](solved/alchemy-base.feature.md) first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio high, needs [alchemy-base](solved/alchemy-base.feature.md) first.
 
 ## Idea
 
@@ -27,8 +27,16 @@ Essence of poison, a basic colour from fly agaric) + dark = Poison oil: for a fe
 * design.md Alchemy and Combat: the rule. Unit tests: applying, replacing, the extra damage resisted and immune,
   the timer running out, the save round trip, an old save.
 
+Built as: `src/rules/weapon_oils.*`; the coat is new fields at the end of the item lines (development.md, Save games), no
+new tag. The time is the game clock's, as the buffs' (`Buff::until`): alchemy-elements and alchemy-grey can use `Buff`
+for a character's timed effect. The message is the damage enchantments' form.
+
 ## Play-test
 
-* `bin/game --play tests/play/weapon-oils.txt` (a fighter with a sword and a Poison oil, rats near): drop the oil
-  on the sword: its info shows the coat and time; hit a rat: the message line names the poison damage; wait: the
-  coat runs out with a message.
+* `bin/game --play tests/play/weapon-oils.txt`: Darius's screen. Drop a Poison oil on the sword in his hand: "Darius
+  coats the Sword with the Poison oil", a green drop on it; the right-click shows the damage and the time left.
+* The other on the bow in the grid: the same. Beside the weapon, on the body: drunk, poisoned.
+* Escape, hit the clay figure in front: "Darius hits Clay figure for 9: 5 physical (50 % resisted), 4 poison" (a blow that
+  kills says the death alone). The ooze to the north: immune to both.
+* Wait or rest (about 3 real minutes): "The poison on Darius's Sword wears off".
+* 2 (Rūta): the Essence of poison dropped on the Dark potion brews a Poison oil.

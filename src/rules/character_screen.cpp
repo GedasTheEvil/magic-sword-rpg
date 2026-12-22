@@ -6,6 +6,7 @@
 #include "awards.h"
 #include "../world/png_grid.h"
 #include "../core/paths.h"
+#include "weapon_oils.h"
 
 #include <algorithm>
 #include <cmath>
@@ -511,7 +512,8 @@ DropTarget dropTarget(
 	const HeldItem& held,
 	float x,
 	float y,
-	int portrait
+	int portrait,
+	ItemPictures* pictures
 ) {
 	if (portrait >= 0)
 		return {.on = DropOn::Portrait, .member = portrait};
@@ -521,10 +523,19 @@ DropTarget dropTarget(
 		const ItemRow* underRow = under != nullptr ? tables.item(under->item.id) : nullptr;
 		if (heldRow != nullptr && underRow != nullptr && mixable(*heldRow, *underRow))
 			return {.on = DropOn::Mix, .x = cell->first, .y = cell->second};
+		if (heldRow != nullptr && underRow != nullptr && oils(*heldRow, *underRow))
+			return {.on = DropOn::Oil, .x = cell->first, .y = cell->second};
 		return {.on = DropOn::Grid, .x = cell->first - held.grabX, .y = cell->second - held.grabY};
 	}
 	if (layout.doll.contains(x, y)) {
 		const ItemRow* item = tables.item(held.item.id);
+		// An oil on a worn weapon's picture (plan weapon-oils); beside it, it is drunk as any potion.
+		if (item != nullptr && pictures != nullptr)
+			if (const int worn = dollItemAt(layout, tables, shown, *pictures, x, y); worn >= 0) {
+				const ItemRow* on = tables.item(shown.doll[static_cast<size_t>(worn)].id);
+				if (on != nullptr && oils(*item, *on))
+					return {.on = DropOn::Oil, .position = worn};
+			}
 		const int position = item != nullptr ? dollPositionFor(tables, shown, *item) : -1;
 		return {.on = DropOn::Doll, .position = position};
 	}
@@ -607,6 +618,18 @@ std::string drop(
 		if (b.outcome == BrewOutcome::Brewed)
 			putNear(c, b.result, pictures.cells(*tables.item(b.result.id)), cell);
 		return b.text;
+	}
+	case DropOn::Oil: { // plan weapon-oils
+		Character& c = party.members[static_cast<size_t>(shown)];
+		PlacedItem* under = target.position < 0 ? c.inventory.at(target.x, target.y) : nullptr;
+		if (target.position < 0 && under == nullptr)
+			break;
+		Item& weapon = under != nullptr ? under->item : c.doll[static_cast<size_t>(target.position)];
+		Coating coating = coatWeapon(tables, c, weapon, held.item, now);
+		if (coating.done)
+			return coating.text;
+		refused = std::move(coating.text);
+		break;
 	}
 	case DropOn::Doll: {
 		Character& c = party.members[static_cast<size_t>(shown)];
@@ -714,7 +737,8 @@ std::string equipRefusal(
 	return {};
 }
 
-std::string itemText(const Tables& tables, const PartyTables& partyTables, const Item& held, const Character* reader) {
+std::string
+itemText(const Tables& tables, const PartyTables& partyTables, const Item& held, const Character* reader, double now) {
 	const ItemRow* row = tables.item(held.id);
 	if (row == nullptr)
 		return held.id;
@@ -733,6 +757,10 @@ std::string itemText(const Tables& tables, const PartyTables& partyTables, const
 		text += "\n" + enchantmentText(*e, held.amount);
 	if (item.kind == ItemKind::Potion && held.identified) // plan alchemy-base
 		text += std::format("\nPower {}", held.power);
+	if (item.coatDamage > 0 && held.identified) // plan weapon-oils
+		text += "\n" + oilText(item, held.power);
+	if (held.coat.on())
+		text += "\n" + coatText(held.coat, now);
 	if (item.slot)
 		text += "\nWorn on the " + slotText(*item.slot);
 	if (item.skill != Skill::None) {
