@@ -1,4 +1,0 @@
-# Play-test start (plan animal-click-no-attack): by the pen's cows and goats; the yard's hens and dog are south-east.
-map pagirys
-at 185 251
-face 90

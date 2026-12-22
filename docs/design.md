@@ -886,7 +886,7 @@ set `animal`: walk, idle, die, a bird's fly). They never fight and never turn ho
 kind that sees it fleeing (a farm animal then goes home, its `monster` line's `wander R` its home area: a yard, a
 meadow, a pen). A click on one (free look's crosshair too) does not attack it: the message line says "Cow can't talk"; Q
 still attacks the closest monster, animals too, and an aimed spell still aims at one, and a free shot ([Combat](#combat)) hits one on its path (the user, 2026-12-18, plan
-[animal-click-no-attack](plan/animal-click-no-attack.feature.md)). Within a row's `shy` metres the hens scatter from the
+[animal-click-no-attack](plan/solved/animal-click-no-attack.feature.md)). Within a row's `shy` metres the hens scatter from the
 party and the birds take wing, then land where they lost it, on open ground. Like all that walks outside they can be
 killed: a little experience, no gold, no reaction of the villagers yet (plan reputation). Dogs neither bark nor follow;
 no animal sounds yet.
