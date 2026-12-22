@@ -1,7 +1,0 @@
-# kernave-guilds: before the Guild of Water, the Sorcerer a member with water at level 4.
-map kernave
-at 368 313.5
-face 180
-gold 3000
-award 4 guild_water
-skill 4 water normal 4

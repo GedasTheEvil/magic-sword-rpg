@@ -384,3 +384,16 @@ Bugs:
 Bugs:
 
 * `identify-no-hint`: An item you cannot identify does not say what it takes
+
+## 0.49.0 (2026-12-22)
+
+Features:
+
+* `church-temple`: Church and temple: healing and donations
+* `kernave-guilds`: Kernavė's seven magic guilds, with a highest rank
+* `party-conditions`: Monsters cause conditions on characters, and what each condition does
+* `spell-scrolls`: Spell scrolls: a spell cast once from an item, by anyone
+
+Bugs:
+
+* `free-look-screen-turn`: Free look: the mouse turns the view under the open inventory or spellbook

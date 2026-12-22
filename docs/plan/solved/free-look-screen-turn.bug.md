@@ -1,6 +1,6 @@
 # Free look: the mouse turns the view under the open inventory or spellbook
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 The user, 2026-12-22: in free look, with the inventory or the spellbook open, moving the mouse turns the minimap (and
 the camera).
@@ -55,4 +55,4 @@ Every mouse movement over the screen turns the camera, yaw and pitch.
 * Tab with the spellbook open did leave the pointer captured; `update` alone sets the mode now.
 * No view jump once a screen closes (a probe under Xvfb, X11: the first motion after the pointer is held again carries
   only its own delta; Wayland not probed), so no motion is dropped.
-* The test: `tests/scenarios/free-look-screen-turn.txt` (new: the `mouse DX DY` command, the `mouse_held` field).
+* The test: `tests/scenarios/solved/free-look-screen-turn.txt` (new: the `mouse DX DY` command, the `mouse_held` field).

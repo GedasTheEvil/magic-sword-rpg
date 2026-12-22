@@ -390,7 +390,7 @@ gets only "Members only." from its keeper and can only leave: no topics, no Lear
 villagers, never at the guild, and never by walkers (they can be killed): in Laumkiemis the elder sells the Guild of
 Fire's, Butvilė the weaver the Guild of Air's; the selected character joins. Each guild has its own house (its own
 model): Laumkiemis has the Guild of Fire and the Guild of Air; Kernavė (plan
-[kernave-guilds](plan/kernave-guilds.feature.md), the user, 2026-12-20) all but Light and Dark, each with a
+[kernave-guilds](plan/solved/kernave-guilds.feature.md), the user, 2026-12-20) all but Light and Dark, each with a
 highest rank (`shops.tsv` `rank`: no spell above it is sold, no rank above it taught): Fire, Air, Water, Body expert,
 Earth, Spirit, Mind normal; its guilds sell rune stones and books (the normal spells until plan
 [magic-expert](plan/magic-expert.feature.draft.opus.md)). Their keepers (names are the agent's choice): Gintarė fire,
@@ -413,7 +413,7 @@ both for the Herbalist, none for the Fighter).
 
 **Conditions**, several at once, the portrait shows the worst: good, weak, afraid, poisoned, diseased, cursed,
 insane, paralysed, unconscious (health at 0 or below), dead (health at minus endurance or below), stoned. Monsters
-give them (plan [party-conditions](plan/party-conditions.feature.md)): a hit that lands, by the row's percent
+give them (plan [party-conditions](plan/solved/party-conditions.feature.md)): a hit that lands, by the row's percent
 (monsters.tsv `inflicts`) less the character's resistance to the condition's type (`conditions.tsv` `resist`: poison;
 body for weak and diseased; mind, spirit: a character has none). The plague rat and the bog walker disease, the vampire
 bat weakens, the bog ghost frightens, scorpion, cobra and spider poison, the mummy priest curses; none paralyses or
@@ -594,7 +594,7 @@ renews, never stacks. The message line says when one ends.
   glowing on the ground for 4 seconds of real time (4 game minutes), like mines: the first monster that comes near
   (0.8 m past its edge) or that one meets in flight takes a spark's damage; unused ones fade.
 
-**Spell scrolls** (the user, 2026-12-20; plan [spell-scrolls](plan/spell-scrolls.feature.md)): a spell
+**Spell scrolls** (the user, 2026-12-20; plan [spell-scrolls](plan/solved/spell-scrolls.feature.md)): a spell
 cast once from an item, by anyone, no mana. The Christian form a scroll (2 x 1 cells), the Baltic one a rune stick (1 x 2,
 read with rune lore), the same otherwise. Dungeons whose puzzles need a spell (the Sorcerer's proving grounds:
 plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md); the first, the fire proving grounds in Pagirys,
@@ -830,7 +830,7 @@ entrance <id>`). Indoor maps have named entrances, and their exits lead back. A 
 and the travel days; walking off the edge asks to travel. Stables and boats are building-screen services (in the
 building data, not the map).
 
-**Church and temple** (the user, 2026-12-20; plan [church-temple](plan/church-temple.feature.md)): both faiths
+**Church and temple** (the user, 2026-12-20; plan [church-temple](plan/solved/church-temple.feature.md)): both faiths
 alike, a building screen with two paid tiles before the keeper's topics, each at the building's fixed price
 (`buildings.tsv` `heal`, `donate`; no haggle, no membership, no shared tongue needed). Heal: the whole party back to full
 health with no condition, the dead and the stoned too (MM's temple; the agent's choice), mana not; greyed when nobody

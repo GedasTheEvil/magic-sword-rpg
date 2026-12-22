@@ -1,6 +1,6 @@
 # Belozersk's market, tavern, smith and church
 
-Status: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.draft.opus.md), [church-temple](church-temple.feature.md) first.
+Status: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.draft.opus.md), [church-temple](solved/church-temple.feature.md) first.
 
 ## Idea
 

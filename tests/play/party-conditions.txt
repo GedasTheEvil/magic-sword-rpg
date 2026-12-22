@@ -1,5 +1,0 @@
-# party-conditions: a plague rat ahead (its bite gives disease), others round it.
-map test-region
-at 164 254
-face 0
-time 10:00

@@ -1,10 +1,10 @@
 # Church and temple: healing and donations
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-districts](solved/kernave-districts.feature.md) first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-districts](kernave-districts.feature.md) first.
 
 ## Idea
 
-Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: the church offers
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: the church offers
 healing and donations; it will also teach some skills, later, once the skills are refined. The temple of the old
 gods by Kernavė's oak gets the same (both faiths alike).
 
@@ -18,10 +18,10 @@ gods by Kernavė's oak gets the same (both faiths alike).
 * Kernavė's church (the Germanic district, plan kernave-districts) with a priest, and a temple of the old gods by the
   oak (the Baltic district; a model of the implementer's choice) with a žynys (who will teach rune lore: plan
   letters-runes). Both `npcs.tsv` rows, talk files.
-* Pagirys's temple (plan [grove-temple](grove-temple.feature.draft.opus.md)) has the same services: one shared code,
+* Pagirys's temple (plan [grove-temple](../grove-temple.feature.draft.opus.md)) has the same services: one shared code,
   built by whichever of the two plans comes first.
 * Skills taught at the church and the temple: merchant (the user, 2026-12-22), the rest by the table of plan
-  [skill-teachers](solved/skill-teachers.feature.md); no membership.
+  [skill-teachers](skill-teachers.feature.md); no membership.
 * Unit tests: healing (price, too little gold, conditions cleared), a donation (gold taken, too little gold).
 
 ## As built

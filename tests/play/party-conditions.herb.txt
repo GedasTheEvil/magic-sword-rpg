@@ -1,8 +1,0 @@
-# party-conditions: at the herb woman's door, one diseased, one poisoned, one cursed (hers do not lift that).
-map pagirys
-at 209.8 271.7
-face 63
-gold 100
-condition 1 diseased
-condition 2 poisoned
-condition 3 cursed

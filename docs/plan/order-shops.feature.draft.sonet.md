@@ -1,6 +1,6 @@
 # Ritterburg's shops: church, bookseller, inn, merchant, armourer
 
-Status: draft 2026-12-20, size M, needs [order-town](order-town.feature.draft.opus.md), [church-temple](church-temple.feature.md) first.
+Status: draft 2026-12-20, size M, needs [order-town](order-town.feature.draft.opus.md), [church-temple](solved/church-temple.feature.md) first.
 
 ## Idea
 

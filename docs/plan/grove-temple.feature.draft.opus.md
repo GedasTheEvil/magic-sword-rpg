@@ -18,7 +18,7 @@ offers the same kind of services as a church: healing for a cost, donations, lea
 * One keeper, a Vaidila or a Vaidilutė (implementer's choice; name, portrait): an `npcs.tsv` row, a talk file. Not the
   player class of that name: a priest of the grove, who keeps its fire.
 * Services, for anyone, no membership:
-  * Heal and Donate as in plan [church-temple](church-temple.feature.md) (heal: the whole party's health and
+  * Heal and Donate as in plan [church-temple](solved/church-temple.feature.md) (heal: the whole party's health and
     conditions for gold; donate: a fixed price, 20 to 100 gold; the prices are `buildings.tsv` columns). One shared
     code for every church and temple: whichever of the two plans comes first builds it, the other reuses it.
   * Learn skills (none to normal), plan skill-teachers' `learn` tiles: merchant (the user, 2026-12-22: taught in

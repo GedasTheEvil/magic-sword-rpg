@@ -1,10 +1,10 @@
 # Kernavė's seven magic guilds, with a highest rank
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-districts](solved/kernave-districts.feature.md), [guild-houses](solved/guild-houses.feature.md), [self-runes](solved/self-runes.feature.md) first.
+Status: solved 2026-12-22 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-districts](kernave-districts.feature.md), [guild-houses](guild-houses.feature.md), [self-runes](self-runes.feature.md) first.
 
 ## Idea
 
-Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: Kernavė has seven
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). The user, 2026-12-20: Kernavė has seven
 guilds, each with a highest rank, and as it serves both faiths, its guilds sell rune stones and books.
 
 ## Plan
