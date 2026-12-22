@@ -1,6 +1,6 @@
 # Leitis gear: the duke's guards' armour, shield, helm and spear
 
-Status: draft 2026-12-20, size M, prio medium, needs nothing first.
+Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs nothing first.
 
 ## Idea
 
@@ -36,10 +36,24 @@ bosses near the corners; a long spear with a narrow leaf head.
   agent draws two or three sketches (a texture each, `tools/textures/`), the user picks one. Our own, not a copy of a
   real coat of arms. The same sign on the guards (plan leitis-guards) and later the duke's banners.
 
+## As built
+
+* Values: armour 20 (knight's plate, heavy, 24), shield 9, helm 6, spear 2d10+3, attack +4, recovery 1.9.
+* The spear is one-handed (the plain spear is two-handed): the set is worn with its shield, as in the pictures.
+* The spear has a model in `media/models/items/`. The armour, shield and helm have only their doll pictures, as every
+  other armour has: nothing in the game draws an item lying in the world yet.
+* No plate on the shins: the boots' slot stays free for boots.
+* The sign: three sketches in `tools/textures/duke_sign.py` (run it: `tests/out/duke_sign.png`), the gate worn for now.
+
 ## Open questions
 
-* The duke's sign: the user picks one of the sketches.
+* The duke's sign: the user picks one of the sketches (gate, standard, column). A change: `CHOSEN` in
+  `tools/textures/duke_sign.py`, then `python3 tools/paper_doll.py --only leitis_armour,leitis_shield`.
 
 ## Play-test
 
-* A play script gives a Fighter with master skills the four pieces: the doll shows them, the Stats page the armour.
+* `bin/game --play tests/play/leitis-gear.txt`: Darius's doll shows the mail and red surcoat, the conical helm, the tall
+  shield and the spear, the duke's sign on chest and shield.
+* His Stats page: the armour class with the set (35 from the items).
+* Drag a piece off and on again; Bruno's spare helm in the grid.
+* The three sketches of the sign: which one?

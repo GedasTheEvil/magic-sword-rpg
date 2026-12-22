@@ -1,0 +1,19 @@
+# leitis-gear: Darius (Fighter, the skills at master) wears the duke's guards' set; Bruno has a spare helm in the pack.
+map test-region
+at 150 262
+face 321
+skill 1 medium_armour master
+skill 1 shield master
+skill 1 spear master
+wear 1 leitis_armour
+wear 1 leitis_helm
+wear 1 leitis_shield
+wear 1 leitis_spear
+give 3 leitis_helm
+character 1
+size 1280x720
+wait 5
+shot doll
+click 26 90
+wait 3
+shot stats

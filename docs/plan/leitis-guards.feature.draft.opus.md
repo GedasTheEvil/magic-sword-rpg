@@ -1,11 +1,11 @@
 # Leitis: the duke's castle guards
 
-Status: draft 2026-12-20, size M, prio medium, needs [duke-castle](solved/duke-castle.feature.md), [leitis-gear](leitis-gear.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, prio medium, needs [duke-castle](solved/duke-castle.feature.md), [leitis-gear](leitis-gear.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-20: the Leitis guard the duke's castle in Kernavė. Their look: the references and the gear of plan
-[leitis-gear](leitis-gear.feature.draft.opus.md) (mail, red surcoat with the duke's yellow sign, conical helm, tall
+[leitis-gear](leitis-gear.feature.md) (mail, red surcoat with the duke's yellow sign, conical helm, tall
 shield, spear).
 
 ## Plan

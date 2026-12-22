@@ -51,7 +51,7 @@ from common import REPO, Builder, cone, ellipsoid, metal, transform, tube  # noq
 from decor import box, place, prism, revolve, rod, rot, stripes  # noqa: E402
 
 COLL = "items_new"
-ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "bow", "composite_bow", "sling", "throwing_stick", "javelin", "was_sceptre", "arrow", "sling_stone", "dung_ball",
+ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "leitis_spear", "bow", "composite_bow", "sling", "throwing_stick", "javelin", "was_sceptre", "arrow", "sling_stone", "dung_ball",
          "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "empty_bottle", "potion_bottle", "meat", "stinger", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
                                                           "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")]
 # Exported with frames, one shape key each on the baked object: the bows' draw, the chest's opening. Item: (keyword of
@@ -133,6 +133,9 @@ COL = {
     "verdigris": (0.16, 0.36, 0.28),
     "blade": metal((0.40, 0.21, 0.07)),
     "blade_edge": metal((0.72, 0.48, 0.20)),
+    "steel": metal((0.56, 0.58, 0.62)),
+    "steel_edge": metal((0.80, 0.82, 0.86)),
+    "steel_dark": metal((0.26, 0.27, 0.30)),
     "gold": metal((0.85, 0.60, 0.16)),
     "gold_dark": metal((0.48, 0.31, 0.08)),
     "ebony": (0.05, 0.035, 0.03),
@@ -206,6 +209,9 @@ def materials(palette=None):
         "bronze_plain": ("solid", "bronze"),
         "bronze_dark": ("solid", "bronze_dark"),
         "blade": stripes("u", 1 / 4, [(1, "blade_edge"), (1, "blade")], "LINEAR"),
+        "steel": ("solid", "steel"),
+        "steel_dark": ("solid", "steel_dark"),
+        "steel_blade": stripes("u", 1 / 4, [(1, "steel_edge"), (1, "steel")], "LINEAR"),
         "gold": ("solid", "gold"),
         "gold_heap": stripes("u", 0.03, [(3, "gold"), (1, "gold_dark")], "LINEAR"),
         "gold_band": stripes("v", 0.006, [(2, "gold"), (1, "gold_dark")]),
@@ -484,6 +490,22 @@ def build_spear(b, M):
     for s in (-1, 1):
         b.add(tube([(V((0, s * 0.004, 1.6)), 0.006, 0.003), (V((0, s * 0.003, 1.72)), 0.004, 0.002), (V((0, s * 0.001, 1.84)), 0.001, 0.001)],
                    sub=2, n=6, ref=V((0, 1, 0))), M["bronze_dark"], "root")
+
+
+def build_leitis_spear(b, M):
+    """The duke's guards' spear (plan leitis-gear): a long ash shaft with a steel butt, a red leather-bound grip, a
+    long socket with two langets and a narrow leaf blade with a midrib; no pennant."""
+    b.add(spindle([(0.0, 0.002), (0.05, 0.010), (0.10, 0.0145)], n=10), M["steel_dark"], "root")
+    b.add(spindle([(0.09, 0.0135), (0.9, 0.0145), (1.62, 0.013)], n=10), M["ash"], "root")
+    wrap(b, M["red"], 0.80, 1.02, 0.0155, 24)
+    for z in (0.79, 1.03):
+        band(b, M["gold"], z, 0.0175, 0.012, n=12)
+    b.add(spindle([(1.52, 0.0175), (1.62, 0.016), (1.70, 0.010)], n=12), M["steel"], "root")
+    band(b, M["gold"], 1.525, 0.0195, 0.012, n=12)
+    for s in (-1, 1):
+        b.add(tube([(V((0, s * 0.0145, 1.36)), 0.005, 0.0025), (V((0, s * 0.0155, 1.53)), 0.006, 0.003)], sub=1, n=6, ref=V((0, 1, 0))), M["steel_dark"], "root")
+    blade = [(1.69, 0.010, 0.007), (1.74, 0.024, 0.0075), (1.80, 0.030, 0.007), (1.90, 0.024, 0.006), (2.00, 0.012, 0.0045), (2.06, 0.0015, 0.0015)]
+    b.add(spindle(blade, n=8, shape=diamond, sub=3), M["steel_blade"], "root")
 
 
 BOW_H, BOW_DEPTH = 0.6, 0.15  # half height, belly depth
@@ -1360,6 +1382,7 @@ BUILDERS = {
     "duckbill_axe": build_duckbill_axe,
     "mace": build_mace,
     "spear": build_spear,
+    "leitis_spear": build_leitis_spear,
     "bow": build_bow,
     "composite_bow": build_composite_bow,
     "sling": build_sling,

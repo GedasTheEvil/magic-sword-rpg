@@ -13,6 +13,7 @@ hunting_knife	Hunting knife				15	dagger		1d3	2	1.1		172 206		One edge, a horn g
 club	Club		club		5	mace		1d4		1.6		172 146		A young oak pulled up with its root, the root left on. The first weapon of all, and it needs no smith.
 mace	Mace		mace		50	mace		1d6+1		1.6		173 146		An iron head on an ash shaft. It asks nothing of an edge, and a mail shirt is little help against it.
 spear	Spear		spear		30	spear		1d10		2	yes	172 -3		Ash wood and a leaf of iron. Every free man of the tribes can hold one, so boars, wolves and knights keep their distance.
+leitis_spear	Leitis spear		leitis_spear		700	spear	master	2d10+3	4	1.9		172 -3		A long ash shaft bound in red and a narrow leaf of steel, made to find the gap in a knight's plate. The duke's guards drill with it until the shaft is dark from their hands.
 sword	Sword		sword		100	sword		3d3		1.8		172 78		A straight blade with two edges and a round pommel. It costs as much as six cows, and it is passed from father to son with its own name.
 axe	Axe				60	axe		1d9		2		109 152		A bearded axe for war, thinner than the one for wood. It hooks a shield aside before it falls.
 staff	Staff				20	staff		2d4		2	yes	173 105		Seasoned hazel, as tall as its bearer and shod with iron. A walking stick to the guard at the gate, and something else to a robber.

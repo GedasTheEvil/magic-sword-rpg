@@ -37,8 +37,10 @@ import media_paths  # noqa: E402  (plan media-groups: files in group folders)
 sys.path.insert(0, os.path.join(REPO, "tools", "blender"))
 sys.path.insert(0, HERE)
 
+sys.path.insert(0, os.path.join(REPO, "tools", "textures"))
 import doll_body  # noqa: E402
 import doll_hair  # noqa: E402
+import duke_sign  # noqa: E402
 
 # The doll's picture: DOLL_W x DOLL_H pixels (DOLL_PICTURE_W, _H in src/rules/character_screen.h), PX_PER_M at the
 # figure's plane, the floor FLOOR_PX above the bottom edge.
@@ -1340,6 +1342,184 @@ def shield():
     return objs
 
 
+# ---------------------------------------------------------------- the Leitis's gear (plan leitis-gear)
+
+LEITIS_RED, LEITIS_YELLOW = (142, 20, 24), (232, 180, 48)
+
+
+def mail_material():
+    """Riveted mail: rows of small rings (a dot pattern, each row half a ring on), steel, dark between them."""
+    if "mail" in _MATS:
+        return _MATS["mail"]
+    m = steel("mail", (0.5, 0.51, 0.53, 1), 0.42)
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    coords = nt.nodes.new("ShaderNodeTexCoord")
+    xyz = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(coords.outputs["Object"], xyz.inputs["Vector"])
+
+    def maths(op, a, b=None):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            elif v is not None:
+                nt.links.new(v, n.inputs[i])
+        return n.outputs[0]
+    k = 2 * math.pi / 0.022
+    across = maths("ADD", xyz.outputs["X"], xyz.outputs["Y"])
+    dots = maths("MULTIPLY", maths("SINE", maths("MULTIPLY", across, k)),
+                 maths("SINE", maths("MULTIPLY", xyz.outputs["Z"], k)))
+    lit = maths("ADD", maths("MULTIPLY", dots, 0.5), 0.5)
+    ramp = nt.nodes.new("ShaderNodeMix")
+    ramp.data_type = "RGBA"
+    nt.links.new(lit, ramp.inputs["Factor"])
+    ramp.inputs["A"].default_value = (0.05, 0.05, 0.055, 1)
+    ramp.inputs["B"].default_value = (0.72, 0.73, 0.76, 1)
+    nt.links.new(ramp.outputs["Result"], bsdf.inputs["Base Color"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.7
+    bump.inputs["Distance"].default_value = 0.004
+    nt.links.new(lit, bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
+def surcoat_red():
+    return material("leitis_red", srgb(*LEITIS_RED), rough=0.85, noise=0.25, scale=35, bump=0.15, sheen=0.2)
+
+
+def leitis_yellow():
+    return material("leitis_yellow", srgb(*LEITIS_YELLOW), rough=0.75, noise=0.12, scale=40)
+
+
+def leitis_armour():
+    """The duke's guard's coat: mail to the elbows and mid-thigh, a red sleeveless surcoat with the duke's sign over
+    it, steel on the shoulders, elbows and forearms, a leather belt."""
+    objs = []
+    g = 0.024
+    p = Parts()
+    torso(p, grow=g, lo=0.9, hi=1.51, arms_to=1)
+    p.loft([flared(0.665, 0.84, g, 0.075), flared(0.76, 0.84, g, 0.05), flared(0.88, 0.88, g, 0.02), flared(0.97, 0.97, g, 0.0)])
+    objs.append(solid(p, "leitis_armour", mail_material(), smooth=5))
+    # the surcoat: open at the sides of the neck and the shoulders, its skirt above the mail's hem
+    g = 0.036
+    p = Parts()
+    torso(p, grow=g, lo=0.9, hi=1.465)
+    p.loft([flared(0.735, 0.84, g, 0.07), flared(0.82, 0.84, g, 0.042), flared(0.9, 0.9, g, 0.014), flared(0.98, 0.98, g, 0.0)])
+    coat = solid(p, "leitis_surcoat", surcoat_red(), voxel=0.005, smooth=5)
+    coat.data.materials.append(leitis_yellow())
+    c, half = V((0, 0, 1.3)), 0.085
+
+    def near(co):
+        return co.y < ring(co.z)[3] and abs(co.x) < half * 1.1 and abs(co.z - c.z) < half * 1.1
+    bm = bmesh.new()
+    bm.from_mesh(coat.data)
+    bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if all(near(v.co) for v in e.verts)], cuts=2, use_grid_fill=True)
+    for f in bm.faces:
+        q = f.calc_center_median()
+        if q.z < 0.757 or (near(q) and duke_sign.on_sign(q.x / half, (q.z - c.z) / half)):
+            f.material_index = 1
+    bm.to_mesh(coat.data)
+    bm.free()
+    for f in coat.data.polygons:
+        f.use_smooth = True
+    objs.append(coat)
+    plate = steel("leitis_plate", (0.62, 0.63, 0.66, 1), 0.26)
+    p = Parts()
+    pauldrons(p, 0.004, 3)
+    for s in ("r", "l"):
+        el, wr = J[s + "_el"], J[s + "_wr"]
+        p.sphere(el, 0.057)
+        p.limb(el.lerp(wr, 0.12), el.lerp(wr, 0.9), 0.054, 0.044)
+    objs.append(solid(p, "leitis_plates", plate, voxel=0.005, smooth=2))
+    p = Parts()
+    p.loft([ring(1.0, g + 0.008), ring(1.035, g + 0.008)], power=2.2)
+    objs.append(thicken(p.obj("leitis_belt", leather_dark()), 0.005))
+    p = Parts()
+    p.box(front_of(1.017, g + 0.015), (0.05, 0.012, 0.05))
+    for s in ("r", "l"):
+        p.torus(J[s + "_el"].lerp(J[s + "_wr"], 0.9), 0.047, 0.006, rot=mat_to(J[s + "_el"], J[s + "_wr"]).to_3x3().to_4x4())
+    objs.append(p.obj("leitis_brass", brass()))
+    return objs
+
+
+def leitis_helm():
+    """A tall conical helm with a brim band, mail hanging from it round the face and the neck."""
+    head = Head(ENV)
+    bright = steel("leitis_helm_steel", (0.64, 0.65, 0.68, 1), 0.24)
+
+    def cone(p):
+        p.limb((0, 0.016, 1.735), (0, 0.016, 1.93), 0.108, 0.006, ends=False, seg=40, flat=1.12)
+    objs = [shell(head, "leitis_helm", bright, 0.024, [((0, 0, 1.70), (0, 0, 1))], extra=cone, smooth=8)]
+
+    def band_parts(p):
+        p.torus((0, 0.016, 1.705), 0.115, 0.012, flat=1.14)
+        for k in range(14):
+            a = 2 * math.pi * k / 14
+            p.sphere((0.126 * math.cos(a), 0.016 + 0.142 * math.sin(a), 1.706), 0.0055, seg=8)
+    objs.append(old_parts(head, band_parts, "leitis_helm_band", brass()))
+    mail = mail_material()
+    objs.append(shell(head, "leitis_aventail_back", mail, 0.026, [((0, 0, 1.70), (0, 0, -1)), ((0, -0.035, 1.7), (0, 1, 0))]))
+    objs.append(shell(head, "leitis_aventail_chin", mail, 0.026, [((0, 0, 1.612), (0, 0, -1))]))
+    p = Parts()
+    n = J["neck_top"]
+    p.loft([(1.475, 0.165, 0.135, n.y + 0.01), (1.505, 0.14, 0.12, n.y + 0.005), (1.545, 0.095, 0.095, n.y), (1.585, 0.085, 0.09, n.y)], power=2.0)
+    objs.append(solid(p, "leitis_aventail", mail, voxel=0.005, smooth=4))
+    return objs
+
+
+SHIELD_W, SHIELD_H = 0.375, 0.72  # the Leitis's pavise: 2 x 4 cells on the doll's picture
+
+
+def leitis_shield():
+    """A tall ridged pavise: brown leather over boards, a red lozenge with the duke's sign, a brass boss near each
+    corner, a stitched dark rim."""
+    c = J["l_fist"] + V((0.02, -0.085, -0.03))
+    turn = Matrix.Translation(c) @ Matrix.Rotation(-0.3 - YAW, 4, "Z")
+    brown = material("leitis_board", srgb(104, 64, 36), rough=0.6, noise=0.45, scale=9, bump=0.25)
+    hw, hh = SHIELD_W / 2, SHIELD_H / 2
+
+    def half_width(z):
+        return hw * (1.0 - 0.10 * max(0.0, -z / hh) ** 2)
+
+    def depth(x):  # the face bends back to its sides, a round ridge runs down its middle
+        return 1.1 * x * x - 0.03 * math.exp(-(x / 0.035) ** 2)
+    nx, nz = 150, 300
+    p = Parts()
+    rows = []
+    for j in range(nz + 1):
+        z = -hh + SHIELD_H * j / nz
+        rows.append([p.bm.verts.new((half_width(z) * (2 * i / nx - 1), depth(half_width(z) * (2 * i / nx - 1)), z)) for i in range(nx + 1)])
+    for r0, r1 in zip(rows, rows[1:]):
+        for i in range(nx):
+            f = p.bm.faces.new((r0[i], r0[i + 1], r1[i + 1], r1[i]))
+            q = f.calc_center_median()
+            edge = min(half_width(q.z) - abs(q.x), hh - abs(q.z))
+            if edge < 0.016:
+                f.material_index = 3
+            elif abs(q.x) / 0.152 + abs(q.z - 0.02) / 0.19 < 1:
+                f.material_index = 2 if duke_sign.on_sign(q.x / 0.075, (q.z - 0.02) / 0.075) else 1
+    ob = p.obj("leitis_shield", brown)
+    for m in (surcoat_red(), leitis_yellow(), leather_dark()):
+        ob.data.materials.append(m)
+    solidify = ob.modifiers.new("solid", "SOLIDIFY")
+    solidify.thickness = 0.014
+    solidify.offset = -1.0
+    apply_mods(ob)
+    p = Parts()
+    for sx in (-1, 1):
+        for z in (0.25, -0.22):
+            at = V((sx * 0.12, depth(0.12) - 0.004, z))
+            p.ellipsoid(at, (0.011, 0.012, 0.011), seg=12)
+            p.torus(at, 0.023, 0.005, rot=Matrix.Rotation(math.pi / 2, 4, "X"), seg=20)
+    bosses = p.obj("leitis_bosses", brass())
+    for o in (ob, bosses):
+        o.data.transform(turn)
+    return [ob, bosses]
+
+
 def leg_section(side, z, src=None):
     """The leg's section at height z on the envelope's tights: its centre and radius."""
     src = src or ENV
@@ -1542,7 +1722,7 @@ def fit_object(ob, size, centre):
 # of that length), where the fist holds it.
 WEAPONS = {
     "dagger": ("dagger", 0.38, 0.14), "hunting_knife": (None, 0.36, 0.14), "club": ("club", 0.58, 0.14),
-    "mace": ("mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "sword": ("sword", 0.78, 0.09),
+    "mace": ("mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "leitis_spear": ("leitis_spear", 1.8, 0.45), "sword": ("sword", 0.78, 0.09),
     "axe": (None, 0.48, 0.18), "staff": (None, 1.5, 0.6),
 }
 # A ranged weapon slung upright on the back: its model, its length and its centre (in the unturned stance).
@@ -1643,6 +1823,9 @@ ITEM_LAYERS = {
     "knights_plate": (lambda: pose(body_armour("knights_plate")), True),
     "iron_helm": (lambda: pose(helm()), True),
     "round_shield": (lambda: pose(shield()), False),
+    "leitis_armour": (lambda: pose(leitis_armour()), True),
+    "leitis_helm": (lambda: pose(leitis_helm()), True),
+    "leitis_shield": (lambda: pose(leitis_shield()), False),
     "leather_boots": (lambda: pose(boots()), True),
     "leather_belt": (lambda: pose(belt()), True),
     "wool_cloak": (lambda: pose(cloak()), False),

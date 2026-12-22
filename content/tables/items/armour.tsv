@@ -14,8 +14,11 @@ id	name	picture	model	texture	value	slot	covers	skill	rank	armour	doll_offset	ty
 leather_armour	Leather armour				40	body		light_armour		6	207 140		Ox hide boiled hard, cut into plates and laced at the sides. Hunters wear it under a shirt, and few wolves have a second bite.
 plate_armour	Plate armour				300	body		heavy_armour		16	170 137		Steel plates riveted on leather straps, forged in the west. It came to these lands on the backs of the Order's men, and not every one of them took it home.
 knights_plate	Knight's plate				900	body		heavy_armour	expert	24	170 136		A knight's full harness, fitted, polished and paid for with a village's yearly tithe. Its joints ask for a man who has trained in it since boyhood.
+leitis_armour	Leitis armour				1200	body		medium_armour	master	20	174 124		Mail to mid-thigh under a red surcoat with the duke's sign, steel on the shoulders and arms. The duke gives it, and a Leitis is buried in it or gives it back.
 iron_helm	Iron helm				60	head				3	235 26		A plain iron cap hammered from four plates, with a felt lining that smells of the last head in it.
+leitis_helm	Leitis helm				300	head				6	239 1		A tall steel cone, so that a blow from a horse slides off, with a curtain of mail for the neck. The brass band is polished every evening, by order.
 round_shield	Round shield				40	off_hand		shield		4	242 182		Linden boards under a rawhide face, with an iron boss for the fist. Linden is light, and it holds the blade that bites into it.
+leitis_shield	Leitis shield				450	off_hand		shield	master	9	276 167		A tall ridged shield of lime boards and ox hide with the duke's sign on it. Set side by side on the ground, forty of them are a wall.
 leather_boots	Leather boots				20	feet				2	224 472		Greased with tallow against the bog water. The left one squeaks.
 leather_belt	Leather belt				10	belt				1	201 294		A broad oxhide belt with a brass buckle. A free man without a belt is only half dressed, the old people say.
 wool_cloak	Wool cloak				30	cloak				1	178 152		Thick wool dyed red with madder root and shut with a trimmed collar. A coat by day, a blanket by night and a tent in the rain.

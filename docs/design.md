@@ -97,10 +97,11 @@ roof down to the grass, stone round the door. Body: herbs drying in rows under a
 steep as a spire, a gold sun, carved roofed poles with ancestors' faces along the way in. Mind: a low quiet house in a yard shut
 off by a wall, the gate its door. Fire (a stone plinth, flames, a sun) and Air (a tower with chimes and a vane) are older.
 
-**The duke's sign** (the user, 2026-12-20; plan [leitis-gear](plan/leitis-gear.feature.draft.opus.md)): yellow on red,
+**The duke's sign** (the user, 2026-12-20; plan [leitis-gear](plan/leitis-gear.feature.md)): yellow on red,
 a mix of Baltic (the duke's people) and Roman (the origin of nobility), as the real Columns of Gediminas are partly
 Roman: a Baltic sign joined with a Roman form. Our own, not a real coat of arms. On the Leitis's surcoats and shields
-and the duke's banners.
+and the duke's banners. Three sketches in `tools/textures/duke_sign.py` (a gate with the sun wheel, a standard, a column); the
+gate is worn until the user picks (its `CHOSEN`).
 
 ## First map
 
@@ -939,6 +940,10 @@ foldable when `<picture>_folded.png` lies beside its picture; its cells come fro
 The pictures are `media/textures/inventory/<id>.png`, 64 pixels a grid cell; the worn items' by `tools/paper_doll.py`,
 the others rendered flat from the item's model by `tools/item_pictures.py` (a placeholder tile where no model exists
 yet).
+
+**Leitis gear** (plan [leitis-gear](plan/leitis-gear.feature.md)): the duke's guards' mail coat with the red surcoat,
+pavise, conical helm and long spear, the best of their kind short of relics, for anyone with the skill at master (the helm
+needs none). The spear is one-handed, so that it goes with the shield. Nobody sells or drops them yet.
 
 **Enchantments**, MM's random bonuses on a base item ("Long sword of Fire"): one table; each applies to weapons, worn
 items (armour and jewellery: the protections) or any.
