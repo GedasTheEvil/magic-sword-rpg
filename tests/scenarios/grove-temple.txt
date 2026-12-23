@@ -1,0 +1,31 @@
+# grove-temple: the temple in Laumkiemis' grove: up onto its floor and in, no membership; heal, donate, learn merchant.
+map pagirys
+at 284.63 278.27
+face 34
+size 960x540
+gold 400
+time 11:00
+weather clear
+condition 1 poisoned
+condition 2 weak
+wait 5
+shot outside
+walk forward 1
+use
+wait 5
+expect screen == building
+expect npc == girdvainis
+shot screen
+click 53 59.4
+wait 2
+expect gold == 360
+click 72.7 59.4
+wait 2
+expect gold == 340
+shot donated
+click 74.2 68.4
+wait 2
+click 79 59.4
+wait 2
+expect gold == 140
+shot learned

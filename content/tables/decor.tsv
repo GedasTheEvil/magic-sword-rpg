@@ -158,3 +158,6 @@ pirtis	Pirtis	pirtis		smoke	-2.6 3.7 0	7.2 4.3 2.3 -1.8 0; 3.3 0.75 0.4 -3.4 2.4
 # The Slavic bathhouse (plan banya, village.py), its front to the south: the house, the porch's floor, its two posts, the
 # bench, the firewood, the barrel. Its fire is the smoke of the stove's chimney.
 banya	Banya	banya		chimney	0.95 5.0 -0.75	4.7 4.7 2.45; 4.6 1.6 0.3 0 3.13; 0.25 0.25 2.3 -2.18 3.79; 0.25 0.25 2.3 2.18 3.79; 1.7 0.36 0.8 0.95 2.59; 0.5 2.1 0.9 2.6 0.95; 0.65 0.65 0.9 2.75 3.58
+# The village's own temple (plan grove-temple, village.py): the round room in three crossed boxes (first: the door is in
+# it), the stone floor in three, a step up, the eight columns. Its fire is the smoke of the lantern on the roof.
+grove_temple	Grove temple	grove_temple		smoke	0 6.0 0	2.3 5.6 2.7; 5.6 2.3 2.7; 4 4 2.7; 3.6 8 0.25; 8 3.6 0.25; 5.8 5.8 0.25; 0.45 0.45 2.6 -1.4 -3.37; 0.45 0.45 2.6 -1.4 3.37; 0.45 0.45 2.6 1.4 -3.37; 0.45 0.45 2.6 1.4 3.37; 0.45 0.45 2.6 -3.37 -1.4; 0.45 0.45 2.6 -3.37 1.4; 0.45 0.45 2.6 3.37 -1.4; 0.45 0.45 2.6 3.37 1.4

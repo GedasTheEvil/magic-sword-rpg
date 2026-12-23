@@ -191,7 +191,10 @@ decor tree_birch 307.06 293.35 yaw 16
 decor tree_linden 313 288 yaw 120
 decor bush_hazel 281 304 yaw 165
 decor bush_hazel 310 309 yaw 182
-decor bush_hazel 288 283 yaw 256
+decor bush_hazel 291.5 279.5 yaw 256
+# The grove's temple (plan grove-temple) on the level ground at its north edge, clear of the ring and of the track to the
+# ford, its door to the old oak; Girdvainis the vaidila inside.
+decor grove_temple 281 273 yaw 34.3
 # The hill fort Ąžuolkalnis: a palisade round its flat top, the gate towards the ramp road; the guards'
 # tent, the archery target against the west wall (plan fort-guards; its two guards: the walkers below).
 decor palisade_gate 120.58 125.18 yaw 34.9
@@ -1492,6 +1495,7 @@ door 262.42 258.39 screen fire_guild yaw 123.7
 door 216.79 238.48 screen air_guild yaw 197.7
 door 276.45 112 screen missionary_house yaw 270
 door 244 320 screen laumkiemis_stable yaw 90
+door 282.66 275.44 screen grove_temple yaw 214.3
 door 382 146 map bog-cave entrance mouth yaw 0
 door 58 119 map bat-cave entrance mouth yaw 90
 door 104 151.5 map fire-proving-grounds entrance mouth yaw 180

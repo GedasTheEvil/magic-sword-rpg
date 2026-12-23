@@ -152,7 +152,10 @@ walk-in interiors. Around the village: a small lake and a river, fields and barn
 larger forest with a small bog inside. The region is Pagirys, the village Laumkiemis. The new game starts in the
 village. The models come first (village-buildings, forest-flora), then the map; its people, trade, foraging, the bat
 cave and the quests are drafts that need it (bat-cave, foraging, village-npcs, village-shops, village-quests; the
-quests also monster-combat).
+quests also monster-combat). At the grove's north edge stands the village's temple of the old gods (the user, 2026-12-22;
+plan [grove-temple](plan/grove-temple.feature.md)), a round room of oak trunks in a ring of columns: Girdvainis the
+vaidila heals the party for 40 gold, takes donations of 20 and teaches what a temple teaches
+(Links, Church and temple); no membership.
 
 ## Alchemy
 
@@ -973,6 +976,7 @@ name in that land ([Reputation](#reputation)).
 Kernavė: the church (Father Dietmar) and, across the square by the oak, the temple of the old gods (Skirgaudas the
 žynys, who also teaches rune lore), 50 gold for either service; both teach merchant, meditation, learning and identify
 item. Belozersk's church (Father Savva) is the same: 50 gold for either, the same four skills.
+Laumkiemis: the grove's temple (Girdvainis the vaidila), the same service and lessons, 40 gold to heal, 20 to donate.
 
 **Bathhouse** (the user, 2026-12-19 and 2026-12-22; plan [pirtis](plan/pirtis.feature.md)): our own service, not
 MM's. A building screen with one paid tile, a steam bath for the whole party at the building's fixed price (`buildings.tsv`

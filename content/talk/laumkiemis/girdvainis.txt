@@ -1,0 +1,29 @@
+# Girdvainis, the vaidila of the temple in Laumkiemis' sacred grove (plan grove-temple). Healing and donations are the
+# building's (buildings.tsv `heal`, `donate`). He speaks Baltic and the Olden tongue.
+greeting
+Wipe your feet and greet the fire, in that order. There. Now, who is bleeding, and who only came in out of the rain?
+
+topic fire The fire
+It eats oak and nothing else. By day I feed it, by night I dream that I forgot to. The one on the altar outside is its
+daughter: when the wind kills her, I carry her a coal and we say no more about it.
+
+topic oak The old oak
+Perkūnas struck it in my grandmother's time. She ran out to see it fall, and it is still standing and she is not. Touch
+the bark if you like. Take no leaf, unless one falls on you. Then it is yours, and so is whatever comes with it.
+
+topic vaidila A vaidila
+The krivis asks the gods great questions, far off in Medvėgalis. I ask them small ones. Will it rain on the hay, whose
+goat was it, why does the child not sleep. They answer the small ones more often.
+
+topic cross The man by the river road
+Brother Anselm? He came to tell me my gods were wood. I showed him the woodpile and asked which one he meant. He
+laughed, and now he comes on Thursdays.
+
+# design.md Party, Skills: what a temple teaches.
+learn merchant
+
+learn meditation
+
+learn learning
+
+learn identify_item

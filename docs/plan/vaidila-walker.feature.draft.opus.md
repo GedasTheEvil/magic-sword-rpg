@@ -31,8 +31,8 @@ can be several. The krivis is the high priest, kept for plans [pagan-chief](solv
 * A `walker` line in Pagirys: the sacred grove, about the altar (295 303), a small radius, clear of altar and oak.
 * The goat: the `goat` monster that exists, one placed near him (`monster goat`, a small wander). It does not follow
   him; no new model.
-* Plan [grove-temple](grove-temple.feature.draft.opus.md) puts a keeper inside a temple there: another person, who may
-  share this look. Whichever comes second makes the two talks agree.
+* Plan [grove-temple](grove-temple.feature.md) puts a keeper inside a temple there (Girdvainis,
+  about 50, an oak wreath; `content/talk/laumkiemis/girdvainis.txt`): another person, who may share this look. Whichever comes second makes the two talks agree.
 * Glossary: vaidila (a priest of the old gods; also the Missionary's dark third-tier class) against krivis (the high
   priest). design.md: the walker, his look.
 

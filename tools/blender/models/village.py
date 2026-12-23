@@ -141,6 +141,12 @@ The temple of the old gods (plan church-temple; by Kernave's oak, and later in P
   8.6 m, a gold sun on a pole on top; a gabled porch on two posts over the wide door, a gold sun in its gable, carved
   roofed poles (`roofed_pole`) either side. Boxes: the hall, the porch's posts, the poles.
 
+* grove_temple (plan grove-temple): the village's own, in Pagirys' grove, small and round where the town's is square: an
+  eight-sided room of upright oak trunks, 5.4 m across, in a ring of eight carved oak columns on a fieldstone floor, one
+  eight-sided shingle roof over both, on it a smoke lantern (decor.tsv's `fire` smoke) with its own cap and a gold sun,
+  7.6 m up. Over the door a gable with horse heads, a gold oak on red in it; bunches of herbs between the columns, faces cut
+  into the four front ones. Boxes: the room (3, the door in the first), the floor (3), the columns.
+
 The chief's hall of Medvegalis (plan pagan-chief), older and rougher than the duke's:
 
 * chief_hall: a log hall 12 x 7 m, 2.9 m to the eaves, under a steep thatch with horse heads, a wide double door under a
@@ -206,16 +212,18 @@ MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder"
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "cart_broken", "bell_broken", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
           "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
-          "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall", "pirtis", "banya"]
+          "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall", "pirtis", "banya",
+          "grove_temple"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "cart_broken": 512, "bell_broken": 512, "barrel": 512, "barrel_stack": 512,
             "cellar_door": 512, "guard_tent": 512, "archery_target": 512,
-            "pirtis": 2048, "banya": 2048}  # default 1024
+            "pirtis": 2048, "banya": 2048, "grove_temple": 2048}  # default 1024
 # Thin parts that would get less than a texel across (glazing bars, hinges): their tag's scale in the unwrap.
 BOOST = {name: {"bar": 1.6, "iron": 1.6} for name in ("timber_frame_house", "izba", "wooden_church")}
 BOOST.update({name: {"pestle": 3.0, "mortar": 1.5, "bloom": 3.0, "leaf": 2.0, "stem": 3.0, "stems": 2.0, "tie": 3.0, "cord": 3.0, "rope": 3.0, "sign": 1.6, "face": 2.5, "sun": 2.0,
                      "iron": 1.6} for name in ("guild_water", "guild_body", "guild_spirit", "guild_mind", "oak_temple")})
 BOOST["chief_hall"] = {"face": 2.5, "sun": 2.0, "shield": 1.6}
+BOOST["grove_temple"] = {"face": 2.0, "sun": 1.6, "sign": 1.6, "tie": 2.0, "cord": 2.5, "bloom": 2.0, "bead": 1.6}
 BOOST["pirtis"] = {"vanta": 1.5, "twig": 2.0, "tie": 1.6, "cord": 2.5, "stalk": 3.0, "seed": 1.6, "cut": 1.3, "rail": 1.6, "hoop": 1.6, "handle": 1.6}
 BOOST["banya"] = {**BOOST["pirtis"], "bar": 1.6, "firewood": 0.8}
 SHARP = {"timber_frame_house": 40, "wooden_church": 40}  # degrees an edge turns to shade hard; default 60 (round logs)
@@ -2749,6 +2757,19 @@ def build_guild_body(b, M):
     b.add(tube([((mx, my, 0.5), 0.07, 0.07), ((mx + 0.2, my + 0.08, 1.05), 0.045, 0.045)], sub=1, n=7, ref=V((0, 1, 0))), M["wood_z"], "root", "pestle")
 
 
+def pole_face(b, M, x, f, z=1.68, place=None):
+    """An ancestor's face cut into a pole's front, the pole's surface at y = f: brows, a nose, eyes, a long beard.
+    place(geo) moves the parts."""
+    place = place or (lambda g: g)
+    b.add(place(ellipsoid((x, f + 0.05, z), (0.15, 0.1, 0.24), n=10, rings=7)), M["carved"], "root", "face")
+    b.add(place(slab((x, f - 0.05, z + 0.09), (0.135, 0, 0), (0, 0.035, 0), (0, 0, 0.022))), M["honey_z"], "root", "face")
+    b.add(place(slab((x, f - 0.06, z + 0.01), (0.026, 0, 0), (0, 0.035, 0), (0, 0, 0.075))), M["carved"], "root", "face")
+    for s in (-1, 1):
+        b.add(place(ellipsoid((x + s * 0.065, f - 0.035, z + 0.045), (0.03, 0.02, 0.018), n=6, rings=4)), M["pane"], "root", "face")
+    b.add(place(extrude([(-0.13, 0.1), (0.13, 0.1), (0.09, -0.16), (0.0, -0.34), (-0.09, -0.16)], (x, f - 0.045, z - 0.18), (1, 0, 0), (0, 0, 1), 0.07)),
+          M["linen"], "root", "face")
+
+
 def roofed_pole(b, M, x, y, h, seed, tiers=2):
     """A stogastulpis: a turned oak pole with little shingled roofs, an ancestor's face cut under the lowest, a sun on
     its top."""
@@ -2757,15 +2778,7 @@ def roofed_pole(b, M, x, y, h, seed, tiers=2):
     b.add(tube([((x, y, zz), r, r) for zz, r in keys], sub=1, n=8, ref=V((1, 0, 0))), M["honey_z"], "root", "post")
     for zz in (0.635, 1.0):
         b.add(tube([((x, y, zz - 0.035), 0.2, 0.2), ((x, y, zz + 0.035), 0.2, 0.2)], sub=1, n=8, ref=V((1, 0, 0))), M["gold"], "root", "band")
-    # The face: brows, a nose, eyes, a long beard, on the pole's front.
-    f = y - 0.17
-    b.add(ellipsoid((x, f + 0.05, 1.68), (0.15, 0.1, 0.24), n=10, rings=7), M["carved"], "root", "face")
-    b.add(slab((x, f - 0.05, 1.77), (0.135, 0, 0), (0, 0.035, 0), (0, 0, 0.022)), M["honey_z"], "root", "face")
-    b.add(slab((x, f - 0.06, 1.69), (0.026, 0, 0), (0, 0.035, 0), (0, 0, 0.075)), M["carved"], "root", "face")
-    for s in (-1, 1):
-        b.add(ellipsoid((x + s * 0.065, f - 0.035, 1.725), (0.03, 0.02, 0.018), n=6, rings=4), M["pane"], "root", "face")
-    b.add(extrude([(-0.13, 0.1), (0.13, 0.1), (0.09, -0.16), (0.0, -0.34), (-0.09, -0.16)], (x, f - 0.045, 1.5), (1, 0, 0), (0, 0, 1), 0.07), M["linen"],
-          "root", "face")
+    pole_face(b, M, x, y - 0.17)
     step = (h - z) / tiers
     for k in range(tiers):
         r = (0.62 - 0.17 * k) * math.sqrt(2)
@@ -2949,6 +2962,105 @@ def build_oak_temple(b, M):
     stone(b, M, (0, yw - 0.75, 0.0), (1.0, 0.55, 0.12), 910, amp=0.06)
     for s in (-1, 1):
         roofed_pole(b, M, s * 2.7, yw - 1.9, 3.6, 920 + s, tiers=2)
+
+
+def oak_sign(b, M, o, size, mat):
+    """An oak with its roots and crown, carved flat on a front facing -y: round o, `size` high."""
+    o, ex, ez = V(o), V((size, 0, 0)), V((0, 0, size))
+    put = lambda pts, lift=0.0: carved(b, pts, o - V((0, lift, 0)), ex, ez, 0.05, mat, "sign")  # noqa: E731
+    put([(-0.05, -0.34), (0.05, -0.34), (0.035, 0.36), (-0.035, 0.36)])
+    put(disc(0.09, 10, 0.0, 0.43))
+    for s in (-1, 1):
+        put(stroke([(s * 0.0, -0.3), (s * 0.12, -0.36), (s * 0.27, -0.45), (s * 0.4, -0.46)], 0.06), 0.004)  # a root
+        for k, (z, reach, up) in enumerate(((-0.1, 0.46, 0.2), (0.08, 0.36, 0.19), (0.23, 0.22, 0.15))):  # the boughs
+            pts = [(0.0, z), (s * reach * 0.45, z + up * 0.3), (s * reach * 0.8, z + up * 0.62), (s * reach, z + up)]
+            put(stroke(pts, 0.055), 0.008 + 0.004 * k)
+            for f, g in ((1.0, 1.0), (0.58, 0.95)):
+                put(disc(0.066, 8, s * reach * f, z + up * g + 0.02), 0.014 + 0.004 * k)
+
+
+def build_grove_temple(b, M):
+    up, q = V((0, 0, 1)), math.cos(math.radians(22.5))  # an octagon's flat side over its corner radius
+    R, RC, RP, floor, zc = 2.6 / q, 3.65, 4.3, 0.25, 2.62  # the room, the columns, the floor's edge; the ceiling
+    # The floor: two rounds of fieldstone, the lower one a step.
+    for rr, z in ((RP + 0.32, 0.12), (RP, floor)):
+        b.add(octagon([(rr, -SINK), (rr, z)]), M["fieldstone"], "root", "plinth")
+    # The room's walls: oak trunks standing side by side, a sill and a head beam; the door's gap in front.
+    side = 2 * 2.6 * math.tan(math.radians(22.5))
+    rnd, n, r = random.Random(131), 9, 0.135
+    for k in range(8):
+        g = lambda geo, k=k: turn_z(geo, 45 * k)  # noqa: E731  (k = 0: the front)
+        for i in range(n):
+            a = -side / 2 + side * (i + 0.5) / n
+            if k == 0 and abs(a) < 0.6:
+                continue
+            rr = r * rnd.uniform(0.95, 1.08)
+            b.add(g(log((a, -2.6, floor - 0.03), (a + rnd.uniform(-0.01, 0.01), -2.6, zc), rr, n=8)), M["honey_z"], "root", "trunk")
+        for z, rr in ((floor + 0.1, 0.09), (zc - 0.12, 0.1)):
+            if k or z > 1:
+                b.add(g(log((-side / 2 - 0.08, -2.6 - 0.1, z), (side / 2 + 0.08, -2.6 - 0.1, z), rr)), M["wood_" + "xxyy"[k % 4]], "root", "beam")
+    dw, dh = 1.12, 2.0
+    for s in (-1, 1):  # two leaves with a carved sun half each
+        b.add(slab((s * dw / 4, -2.6, floor + dh / 2), (dw / 4 - 0.008, 0, 0), (0, 0.04, 0), (0, 0, dh / 2)), M["planks_x"], "root", "door")
+        for z in (0.32, 1.66):
+            b.add(slab((s * dw / 4, -2.655, floor + z), (dw / 4 - 0.04, 0, 0), (0, 0.02, 0), (0, 0, 0.05)), M["iron"], "root", "door")
+    b.add(rect_frame(dw, dh, 0.14, V((0, -2.64, floor + dh / 2)), V((1, 0, 0)), up, 0.3), M["carved"], "root", "frame")
+    for j in range(8):
+        a = math.pi * (j + 0.5) / 4
+        d = V((math.cos(a), 0, math.sin(a)))
+        b.add(slab(V((0, -2.65, floor + 1.02)) + d * 0.27, d * 0.09, V((0, 0.018, 0)), V((-d.z, 0, d.x)) * 0.024), M["gold"], "root", "sun")
+    # The columns: turned oak, bands of red, a face cut into the four at the front; the beams from one to the next.
+    keys = [(floor - 0.03, 0.23), (0.55, 0.23), (0.65, 0.17), (0.78, 0.22), (0.95, 0.22), (1.05, 0.17), (1.17, 0.21), (2.05, 0.21), (2.17, 0.15), (2.27, 0.25), (zc - 0.12, 0.25)]
+    ends = []
+    for k in range(8):
+        a = math.radians(45 * k - 67.5)
+        x, y = RC * math.cos(a), RC * math.sin(a)
+        ends.append(V((x, y, zc - 0.1)))
+        b.add(tube([((x, y, z), rr, rr) for z, rr in keys], sub=1, n=10, ref=V((1, 0, 0))), M["honey_z"], "root", "post")
+        for z, rr in ((0.865, 0.232), (2.22, 0.215)):
+            b.add(tube([((x, y, z - 0.03), rr, rr), ((x, y, z + 0.03), rr, rr)], sub=1, n=10, ref=V((1, 0, 0))), M["paint_red"], "root", "band")
+        if k in (0, 1, 6, 7):
+            pole_face(b, M, 0, -0.19, 1.72, place=lambda g, k=k, x=x, y=y: turn_z(g, 45 * k + 22.5 if k in (1, 6) else 0, (x, y, 0)))
+    for k in range(8):
+        p, p2 = ends[k], ends[(k + 1) % 8]
+        b.add(log(tuple(p), tuple(p2), 0.12), M["wood_" + "xxyy"[(k + 1) % 4]], "root", "beam")
+    # Bunches of herbs drying between the columns, on the two sides the visitor comes by; none before the door.
+    kinds = ("wort", "yarrow", "wormwood", "heather")
+    for k in (0, 6):
+        p, p2 = ends[k], ends[(k + 1) % 8]
+        for j in range(3):
+            c = p.lerp(p2, 0.27 + 0.23 * j)
+            herb_bundle(b, M, c.x, c.y, zc - 0.2, 0.66 + 0.06 * (j % 2), 0.15, kinds[(k + j) % 4], 1310 + k * 7 + j)
+    # The boards of the ceiling, the roof over all, the smoke lantern on it.
+    b.add(octagon([(4.68, zc), (4.68, zc + 0.05)]), M["planks_x"], "root", "ceiling")
+    zr = zc + 0.05
+    b.add(octagon([(4.78, zr - 0.02), (4.82, zr + 0.08), (3.0, zr + 1.36), (1.12, zr + 2.86), (1.0, zr + 2.88)]), M["shingle_wall"], "root", "roof")
+    zl = zr + 2.84
+    b.add(octagon([(0.8, zl), (0.8, zl + 0.62)]), M["pane"], "root", "lantern")
+    for k in range(8):
+        a = math.radians(45 * k + 22.5)
+        x, y = 0.92 * math.cos(a), 0.92 * math.sin(a)
+        b.add(log((x, y, zl - 0.12), (x, y, zl + 0.6), 0.07, n=7), M["honey_z"], "root", "post")
+    b.add(octagon([(1.42, zl + 0.5), (1.45, zl + 0.58), (0.1, zl + 1.62)]), M["shingle_wall"], "root", "roof")
+    zs = zl + 2.2
+    b.add(tube([((0, 0, zl + 1.5), 0.07, 0.07), ((0, 0, zs - 0.18), 0.05, 0.05)], sub=1, n=8, ref=V((1, 0, 0))), M["honey_z"], "root", "post")
+    b.add(extrude(disc(0.22, 16), (0, 0, zs), (1, 0, 0), up, 0.07), M["gold"], "root", "sun")
+    for k in range(8):
+        a = math.pi * k / 4
+        d = V((math.cos(a), 0, math.sin(a)))
+        b.add(slab(V((0, 0, zs)) + d * 0.35, d * 0.13, V((0, 0.025, 0)), V((-d.z, 0, d.x)) * 0.032), M["gold"], "root", "sun")
+    # The gable over the way in: horse heads, a gold oak on a red ground, a tie beam under it.
+    half, pitch, y0, y1 = 1.72, math.radians(47), -4.62, -1.9
+    gable_roof(b, {**M, "shingle_y": M["shingle_wall"]}, y1 - y0, half, zc + 0.02, pitch, "shingle", 0.28, 0.28, ends=(-1,), mat_axis="y",
+               place=lambda g: turn_z(g, 90, (0, (y0 + y1) / 2, 0)))
+    rise = half * math.tan(pitch)
+    yg = y0 + 0.42
+    carved(b, [(-half, 0), (half, 0), (0, rise)], (0, yg, zc + 0.02), (1, 0, 0), up, 0.08, M["paint_red"], "gable")
+    b.add(box((0, yg - 0.03, zc - 0.02), (2 * half + 0.3, 0.2, 0.2)), M["honey_x"], "root", "beam")
+    oak_sign(b, M, (0, yg - 0.06, zc + 0.72), 1.12, M["gold"])
+    # Flat stones on the way to it.
+    stone(b, M, (0.05, -RP * q - 0.75, 0.0), (0.62, 0.4, 0.09), 1320, amp=0.06)
+    stone(b, M, (-0.12, -RP * q - 1.65, -0.02), (0.5, 0.36, 0.08), 1321, amp=0.06)
 
 
 def build_guard_tent(b, M):
@@ -3313,6 +3425,7 @@ BUILDERS = {
     "chief_hall": build_chief_hall,
     "pirtis": build_pirtis,
     "banya": build_banya,
+    "grove_temple": build_grove_temple,
 }
 
 

@@ -367,9 +367,9 @@ TEST_CASE("Pagirys (plan village-map) loads: the start in the village, its doors
 	REQUIRE(region->text.start.has_value());
 	CHECK(region->text.start->x == 230.f);
 	CHECK(region->text.start->z == 316.f);
-	CHECK(region->text.doors.size() == 15); // plan magic-guilds: the two guilds' doors; plan languages: the
-											// missionary's; plan coach: the stable's; plan bog-cave: its mouth;
-											// plan fire-proving-grounds: its mouth
+	// Plan magic-guilds: the two guilds' doors; plan languages: the missionary's; plan coach: the stable's; plan
+	// bog-cave: its mouth; plan fire-proving-grounds: its mouth; plan grove-temple: the temple's.
+	CHECK(region->text.doors.size() == 16);
 	const auto cave = std::ranges::find(region->text.doors, "bat-cave", &RegionDoor::map); // the outcrop's door
 	REQUIRE(cave != region->text.doors.end());
 	CHECK(region->surfaceAt(130.f, 230.f) == SurfaceKind::Field);

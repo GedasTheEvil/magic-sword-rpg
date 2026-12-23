@@ -121,3 +121,5 @@ zavid	Zavid	the trader	Zavid buys from the boats and from the forest, and sells 
 lyubava	Lyubava	the tavern keeper	Lyubava runs the tavern by the square. Nobody is turned away hungry, and nobody leaves without paying.		belozersk_tavern							slavic	
 kuzma	Kuzma	the smith	Kuzma, the smith of Belozersk. He says little at the anvil and a great deal about other people's work.		belozersk_smithy							slavic	
 savva	Father Savva	the priest	Father Savva serves the church in the kremlin. He christened half the town and buried the other half's grandparents.		belozersk_church							slavic	
+# Plan grove-temple: the keeper of the temple in Laumkiemis' grove.
+girdvainis	Girdvainis	the vaidila	Girdvainis, the vaidila of Laumkiemis' grove. He keeps its fire, mends its people, and knows whose goat it was.		grove_temple							baltic olden	

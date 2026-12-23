@@ -21,6 +21,9 @@ topic grove The sacred grove
 East of the village, on the river meadow, stands the old oak. Perkūnas struck it once and it lived. The fire on the
 altar before it must never go out.
 
+Girdvainis the vaidila keeps it, in the round oak temple at the grove's north edge. Go to him when you bleed. He heals for
+a little gold, thanks you for more, and will teach a traveller to bargain, which I call a strange gift from the gods.
+
 # Plan bog-dead: the warning about the bog's dead.
 topic bog Raganų raistas
 Keep out of the bog beyond the river. In the old days men were given to it, a rope round the neck, and others went in

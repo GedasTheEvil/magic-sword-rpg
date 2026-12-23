@@ -1,7 +1,9 @@
 // A church's and a temple's services (plan church-temple): healing the whole party for the building's price, a
-// donation; refused to a short purse; their tiles, also without a shared tongue; Kernavė's church and temple.
+// donation; refused to a short purse; their tiles, also without a shared tongue; Kernavė's church and temple, the
+// temple in Laumkiemis' grove (plan grove-temple).
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/render/flame_light.h"
 #include "../../src/rules/talk_options.h"
 #include "../../src/rules/temple.h"
 #include "../../src/world/region.h"
@@ -121,8 +123,8 @@ TEST_CASE("church-temple: the heal and donate cells of buildings.tsv") {
 	CHECK(errors.all().size() == 1);
 }
 
-TEST_CASE("church-temple: Kernavė's church and temple heal, take donations and teach merchant") {
-	for (const char* building : {"town_church", "town_temple"}) {
+TEST_CASE("church-temple: Kernavė's church and temple and the grove's temple heal, take donations and teach merchant") {
+	for (const char* building : {"town_church", "town_temple", "grove_temple"}) {
 		CAPTURE(building);
 		const Talker who = keeper(building);
 		const int price = who.building->heal;
@@ -183,4 +185,33 @@ TEST_CASE("church-temple: the temple stands by Kernavė's oak, its door and the 
 	REQUIRE(kernave.has_value());
 	for (const char* screen : {"town_church", "town_temple"})
 		CHECK(std::ranges::count(kernave->text.doors, screen, &RegionDoor::screen) == 1);
+}
+
+TEST_CASE("grove-temple: it stands north of the grove's oak, smoking without a light, its door on its screen") {
+	const DecorRow* model = world().tables.decorRow("grove_temple");
+	REQUIRE(model != nullptr);
+	CHECK(model->fire == FlameKind::Smoke);
+	std::vector<std::string> errors;
+	const std::optional<Region> pagirys = loadRegion(
+		Paths::findDir(CONTENT_DIR "maps", "pagirys"),
+		world().tables,
+		errors
+	);
+	REQUIRE(pagirys.has_value());
+	CHECK(std::ranges::count(pagirys->text.decor, "grove_temple", &PlacedDecor::id) == 1);
+	CHECK(std::ranges::count(pagirys->text.doors, "grove_temple", &RegionDoor::screen) == 1);
+}
+
+TEST_CASE("grove-temple: no membership, and cheaper than the town's temple") {
+	const Talker village = keeper("grove_temple"), town = keeper("town_temple");
+	CHECK(village.building->heal < town.building->heal);
+	CHECK(village.building->donate < town.building->donate);
+	Party p = party(village.building->heal);
+	p.members[2].health = 1;
+	const std::vector<TalkOption> tiles = options(village, p);
+	CHECK(tiles[0].kind == Kind::Heal);
+	CHECK(tiles[0].enabled); // nobody in this party belongs to any guild
+	(void)take(tiles[0], village, p);
+	CHECK(p.members[2].health == 20);
+	CHECK(p.gold == 0);
 }

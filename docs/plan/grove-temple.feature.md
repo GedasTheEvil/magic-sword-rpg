@@ -1,6 +1,6 @@
 # Pagirys: the oak temple in the sacred grove, healing, donations, skills
 
-Status: draft 2026-12-22, size M, needs [skill-teachers](solved/skill-teachers.feature.md) first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [skill-teachers](solved/skill-teachers.feature.md) first.
 
 ## Idea
 
@@ -27,7 +27,19 @@ offers the same kind of services as a church: healing for a cost, donations, lea
 * design.md, First map: the temple. Glossary: vaidila / vaidilutė.
 * Unit tests: healing and donation (as in church-temple, if built here). `bin/mapcheck` clean.
 
+## Built (the agent's choices)
+
+* The spot: the level ground at the grove's north edge, 281 273, its door to the old oak; a path to the ring and one to the
+  track to the ford.
+* The form, `grove_temple`: small and round where Kernavė's `oak_temple` is square: a room of upright oak trunks in a ring of
+  eight columns, one shingle roof with a smoke lantern, a gold oak on red over the door.
+* The keeper: Girdvainis, a vaidila of about 50 with an oak wreath; he speaks Baltic and the Olden tongue.
+* Cheaper than the town: 40 gold to heal, 20 to donate (Kernavė: 50 and 50). The code is plan church-temple's, unchanged.
+* He teaches merchant, meditation, learning, identify item, as Kernavė's temple.
+
 ## Play-test
+
+* `bin/game --play tests/play/grove-temple.txt`: before the temple, a hurt party with 400 gold; Space at the door.
 
 * A play script by the grove, the party hurt, with gold: enter the temple, no membership asked. Heal: health full, the
   gold taken. Donate: the gold taken, a thanks. Learn merchant: the skill at level 1, the gold taken.

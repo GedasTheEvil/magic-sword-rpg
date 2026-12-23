@@ -428,6 +428,12 @@ ROSTER = {
         face=dict(skin="#dca284", eye="#5e7a88", hair="#b0a898", hair_style="hidden", beard=None, brow=0.85,
                   cloth=LINEN, trim=RED_TRIM, bg="#4a3c2e", female=True, headgear="scarf", scarf="#b49c74"),
         height=1.62, walker=False),
+    "girdvainis": dict(  # the vaidila of Laumkiemis' grove (plan grove-temple), about 50: brown hair going grey, a full beard, an oak wreath
+        macros=dict(gender=1.0, age=0.7, muscle=0.5, weight=0.55,
+                    targets={"head/head-oval": 0.4, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#d49e7c", eye="#5a7a4e", hair="#7a624a", hair_style="short", hair_asset="short01", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.15,
+                  cloth=LINEN, trim="#b08a3c", bg="#4e6044", female=False, headgear="wreath", wreath="#5a6e2a"),
+        height=1.78, walker=False),
     "gedvyde": dict(  # the old mother of a house, about 75: a madder headscarf, an undyed dress
         macros=dict(gender=0.0, age=0.88, muscle=0.4, weight=0.5, cupsize=0.5, firmness=0.2,
                     targets={"head/head-square": 0.3, "chin/chin-prominent-incr": 0.3}),
