@@ -105,6 +105,7 @@ def diagonal_wood(col, deg):
     out = multiply(nt, out, [blotch.outputs["Color"]])
     nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (grain.outputs["Color"], 0.01))
+    common.detail(mat, "wood")
     return mat
 
 
@@ -127,6 +128,8 @@ def aspen_material():
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (common.joints(nt, brick, 0.025), 0.014), (grain.outputs["Color"], 0.006))
+    C = village.COL
+    common.detail(mat, "shingle", cell=(0.2, 0.24), joint=C["aspen_dark"], body=[(a + b) / 2 for a, b in zip(C["aspen"], C["aspen_pale"])])
     return mat
 
 

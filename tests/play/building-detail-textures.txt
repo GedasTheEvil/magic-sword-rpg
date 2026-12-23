@@ -1,4 +1,4 @@
-# Plan building-detail-textures: before the Order's brick church; walk up to the wall, and back to 20 m. F7 changes the walls: 0 as before, A fine grain, B sharp bricks and joints (the start).
+# Plan building-detail-textures: before the Order's brick church; walk up to the wall, look at brick, joints, tiles and door, and back to 20 m.
 map test-buildings
 at 74 231
 face 0

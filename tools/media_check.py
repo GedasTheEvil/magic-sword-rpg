@@ -7,7 +7,7 @@ A grouped folder holds no file of its own, only group folders of its kind's GROU
 development.md); a name lies only once below it (code finds a file by its name: src/core/paths.h, tools/media_paths.py);
 a model and its texture lie in the same group (media/models/items/weapons/dagger.md3,
 media/textures/items/weapons/dagger.png); a building's texture has its normal map beside it
-(and, with fieldstones, their edges <name>_e.png). A new file lands loose in its folder (the tools write there); move it to
+(and, with fieldstones, their edges <name>_e.png), its model its detail map <name>.detail. A new file lands loose in its folder (the tools write there); move it to
 its group with git mv."""
 import os
 import sys
@@ -42,6 +42,8 @@ TWINS = [("media/models/items", "media/textures/items"), ("media/models/monsters
 # The groups whose every texture has a normal map <name>_n.png beside it (plan building-normal-maps; docs/modeling.md);
 # <name>_e.png: the fieldstones' edges (plan building-detail-textures).
 RELIEF = ["media/textures/decor/buildings"]
+# The groups whose every model has a detail map <name>.detail beside it (plan building-detail-textures).
+DETAILED = ["media/models/decor/buildings"]
 
 
 def stems(folder):
@@ -95,6 +97,15 @@ def check(root):
                 errors.append(f"{rel}/{name}.png: {kind} without its texture {name[:-2]}.png")
             elif not kind and name + "_n" not in names:
                 errors.append(f"{rel}/{name}.png: no normal map: python3 tools/blender/normal_maps.py SCRIPT {name}")
+    for rel in DETAILED:
+        folder = os.path.join(root, rel)
+        names = set(os.listdir(folder)) if os.path.isdir(folder) else set()
+        for name in sorted(names):
+            stem, kind = os.path.splitext(name)
+            if kind == ".md3" and stem + ".detail" not in names:
+                errors.append(f"{rel}/{name}: no detail map: python3 tools/blender/detail_maps.py SCRIPT {stem}")
+            elif kind == ".detail" and stem + ".md3" not in names:
+                errors.append(f"{rel}/{name}: a detail map without its model {stem}.md3")
     return errors
 
 

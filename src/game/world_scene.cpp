@@ -269,14 +269,16 @@ void drawStanding(std::vector<Standing>& standing, const Camera& cam, float ahea
 		const bool relief = s.shared->relief != nullptr && DECOR_RELIEF.covers(nearest);
 		if (relief)
 			Lighting::setNormalMap(static_cast<unsigned>(s.shared->relief->ID()), DECOR_RELIEF);
-		const bool detail = relief && s.shared->detail != nullptr && Detail::mode() != Detail::Mode::Off &&
-							nearest < Detail::GONE;
+		const bool detail = relief && s.shared->detail != nullptr && nearest < Detail::GONE;
 		if (detail)
 			Lighting::setDetail(
 				s.shared->detail.get(),
 				s.shared->edge != nullptr ? static_cast<unsigned>(s.shared->edge->ID()) : 0
 			);
+		if (s.shared->detail != nullptr && s.shared->detail->closed()) // the backs still seen are fronts of their own
+			glEnable(GL_CULL_FACE);
 		s.shared->model->Show(s.playback);
+		glDisable(GL_CULL_FACE);
 		if (detail)
 			Lighting::setDetail(nullptr);
 		if (relief)

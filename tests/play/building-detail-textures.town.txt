@@ -1,0 +1,6 @@
+# Plan building-detail-textures: Kernave's German street: plaster between the timbers, the wooden church; up the street and back.
+map kernave
+at 349 284
+face 0
+time 11:00
+weather clear

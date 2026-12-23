@@ -522,18 +522,21 @@ def bake_normals(obj, out_path, size, prefix="model"):
 
 # The detail layers (plan building-detail-textures): number, the metres (or, for a pattern, the cells) a picture covers
 # along u and v. The same table as src/render/detail.cpp and tools/textures/details.py.
-DETAIL = {"wood": (1, (0.8, 1.6)), "plank": (2, (5, 1.6)), "brick": (3, (4, 8)), "header": (4, (4, 8)), "stone": (5, (0.8, 0.8)),
+DETAIL = {"wood": (1, (0.8, 1.6)), "plank": (2, (5, 1.6)), "brick": (3, (4, 8)), "header": (4, (5, 10)), "stone": (5, (0.8, 0.8)),
           "tile": (6, (4, 4)), "plaster": (7, (1.0, 1.0)), "rock": (8, (0.8, 0.8)),
-          "paint": (9, (0.8, 1.6))}  # paint: on wood, its grain faint through it
+          "paint": (9, (0.8, 1.6)),  # on wood, its grain faint through it
+          "clay": (10, (0.8, 0.8)), "shingle": (11, (4, 4)), "straw": (12, (0.8, 1.2)), "turf": (13, (0.8, 0.8)), "cloth": (14, (0.4, 0.4)),
+          "iron": (15, (0.8, 0.8))}  # iron: clay's picture, fainter
 EDGE_REACH = 0.3  # a fieldstone's distance to its edge where the edge picture is white, in its Voronoi texture's units
 
 
-def detail(mat, layer, axis=None, cell=None, joint=None, body=None):
+def detail(mat, layer, axis=None, cell=None, joint=None, body=None, rows=None):
     """The material's tiling detail from close by (plan building-detail-textures), for detail_maps.py: a layer of DETAIL.
-    cell: the size of a brick or tile (width, height) or a board's width, metres; axis: the grain's (wood), or the one the
+    cell: the size of a brick, shingle or tile (width, height) or a board's width, metres; axis: the grain's (wood), or the one the
     boards' seams step along (plank; None: the "pattern" uv's u); joint, body: the linear colours of the joints and of
-    what lies between them. A material without a call has none (glass, iron)."""
-    mat["detail"] = json.dumps({"layer": layer, "axis": axis, "cell": cell, "joint": joint, "body": body})
+    what lies between them; rows: shingles laid out by the object's x and y, their rows along this axis (None: by the "pattern" uv).
+    A material without a call has none (glass, water)."""
+    mat["detail"] = json.dumps({"layer": layer, "axis": axis, "cell": cell, "joint": joint, "body": body, "rows": rows})
 
 
 def bake_edges(obj, out_path, size, prefix="model"):

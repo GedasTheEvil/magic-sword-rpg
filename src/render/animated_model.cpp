@@ -225,6 +225,15 @@ void AnimatedModel::Compile(bool keepFrames) {
 			STRIDE,
 			bufferOffset(3 * sizeof(float))
 		);
+		glEnableVertexAttribArray(Lighting::DETAIL_REACH_ATTRIB);
+		glVertexAttribPointer(
+			Lighting::DETAIL_REACH_ATTRIB,
+			4,
+			GL_FLOAT,
+			GL_FALSE,
+			STRIDE,
+			bufferOffset(7 * sizeof(float))
+		);
 		detail = {};
 	}
 	glBindVertexArray(0);

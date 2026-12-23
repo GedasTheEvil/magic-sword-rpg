@@ -59,13 +59,17 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   model and texture, then run the tool; 3. place it on `content/maps/test/test-buildings/` and look at it from 2 m in the
   sun: specks or lumps mean less metres. Changed model or UVs: run the tool again.
 * `tools/blender/detail_maps.py` - write a building's detail map `<name>.detail` beside its `.md3` (which tiling picture
-  each face shows from close by, in which direction) and, with fieldstones, `<name>_e.png` beside its texture (the
-  distance to their joints); plan building-detail-textures; mesh and texture untouched, refused when the script no
-  longer makes the committed mesh: `python3 tools/blender/detail_maps.py tools/blender/models/village.py izba`
-  (`--no-bake`: without the edges, quick). Its materials call `common.detail(mat, layer, ...)`: brick, tile and plank give
-  the cell their pattern has, so the sharp joints lie on the baked ones; wood runs along the log or board by itself. A
-  building without the file looks as before. Export the model again: run the tool again. The pictures:
-  `tools/textures/details.py`.
+  each face shows from close by, in which direction; which faces' backs can be seen, the game culls the others) and, with
+  fieldstones, `<name>_e.png` beside its texture (the distance to their joints); plan building-detail-textures; mesh and
+  texture untouched, refused when the script no longer makes the committed mesh:
+  `python3 tools/blender/detail_maps.py tools/blender/models/village.py izba` (`--no-bake`: without the edges, quick).
+  A new building needs its map (`tools/media_check.py` fails without), after the normal map: 1. its materials call
+  `common.detail(mat, layer, ...)`, the layers in `common.DETAIL`: brick, tile, plank and shingle give the cell their
+  pattern has, so the sharp joints lie on the baked ones; wood runs along the log or board by itself; plain colours get
+  theirs by name (`flat_detail` in `village.py`); 2. run the tool; its "no detail" line should name glass, water and
+  gold only; 3. look at it on `content/maps/test/test-buildings/` from 1, 2 and 5 m, in the sun and in the shade.
+  Changed model, UVs or texture: run it again. A new material: a picture in `tools/textures/details.py`, its layer in
+  `common.DETAIL` and `render/detail.cpp`.
 * `tools/blender/md3_stats.py` - frames, triangles, bytes and extents (frame 0, all frames) of exported files; `--diff [REV]`
   compares with the files at a git revision (default `HEAD`): extents change and the largest corner move.
   `python3 tools/blender/md3_stats.py --diff media/models/monsters/bat*.md3` after an `--export`. A `.glb`: bytes,

@@ -32,7 +32,6 @@ enum class Action {
 	FpsOverlay, // F3 (plan perf-tools): FPS, the passes' times, off
 	DebugKill, // the nearest monster killed (plan monster-combat)
 	DebugRespawn, // the map's monsters back, its kills forgotten (plan monster-combat)
-	DebugWalls, // the buildings' detail from close by: 0, A, B (plan building-detail-textures)
 	DebugHurt, // the selected one loses 3 health (plan portraits)
 };
 
@@ -68,7 +67,6 @@ inline constexpr auto KEY_BINDINGS = std::to_array<KeyBinding>({
 	{SDL_SCANCODE_F9, Action::QuickLoad},
 	{SDL_SCANCODE_K, Action::DebugKill, true},
 	{SDL_SCANCODE_F6, Action::DebugRespawn, true},
-	{SDL_SCANCODE_F7, Action::DebugWalls, true},
 	{SDL_SCANCODE_H, Action::DebugHurt, true},
 });
 

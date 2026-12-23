@@ -6,6 +6,7 @@
 #include "../../src/model/detail_map.h"
 #include "../../src/model/md3_mesh.h"
 #include "../../src/render/bc5.h"
+#include <algorithm>
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -40,6 +41,10 @@ TEST_CASE(
 		CHECK(v[4] == doctest::Approx(0.f));
 		CHECK(v[5] == doctest::Approx(0.f));
 		CHECK(v[6] == doctest::Approx(2.f));
+		CHECK(v[7] == 0.f); // the whole square, both triangles
+		CHECK(v[8] == 0.f);
+		CHECK(v[9] == 0.5f);
+		CHECK(v[10] == 0.25f);
 	}
 }
 
@@ -59,6 +64,24 @@ TEST_CASE("building-detail-textures: a vertex two details share is split, its pl
 		);
 		CHECK(out[std::size_t{mesh.indices[i]} * DetailMap::FLOATS + 2] == (i < 3 ? 3.f : 5.f));
 	}
+}
+
+TEST_CASE("building-detail-textures: a triangle whose back can be seen is drawn from both sides, next to its own") {
+	Md3Mesh mesh = square();
+	DetailMap map;
+	map.corners = {0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1};
+	map.backs = {1, 0};
+	REQUIRE_FALSE(splitForDetail(mesh, map).empty());
+	REQUIRE(mesh.indices.size() == 9);
+	CHECK(mesh.indices[3] == mesh.indices[0]);
+	CHECK(mesh.indices[4] == mesh.indices[2]);
+	CHECK(mesh.indices[5] == mesh.indices[1]);
+	CHECK(mesh.indices[6] == mesh.indices[0]);
+	mesh = square();
+	map.backs = {1, 1}; // open: drawn from both sides as a whole
+	CHECK_FALSE(map.closed());
+	REQUIRE_FALSE(splitForDetail(mesh, map).empty());
+	CHECK(mesh.indices.size() == 6);
 }
 
 TEST_CASE("building-detail-textures: a map of another mesh is refused, the mesh left alone") {
@@ -84,7 +107,12 @@ TEST_CASE("building-detail-textures: the shipped maps fit their models") {
 		REQUIRE(map.Load(path.c_str()));
 		const std::size_t corners = mesh.indices.size();
 		CHECK_FALSE(splitForDetail(mesh, map).empty());
-		CHECK(mesh.indices.size() == corners);
+		CHECK(map.backs.size() == corners / 3);
+		CHECK(
+			mesh.indices.size() ==
+			corners + (map.closed() ? 3 * static_cast<std::size_t>(std::ranges::count(map.backs, 1)) : 0)
+		);
+		CHECK(mesh.frameCount == 1); // the seen backs are worked out on the first frame
 		bool known = true;
 		for (std::size_t i = 2; i < map.corners.size(); i += 3)
 			known &= map.corners[i] >= 0.f && map.corners[i] < static_cast<float>(DetailMap::LAYERS);

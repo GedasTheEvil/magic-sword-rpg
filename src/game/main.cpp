@@ -64,7 +64,7 @@
 // monster-combat), a building's screen, another map; else a switch or a door's face (plan map-movers); walking off a
 // region's edge asks to travel on. Q attacks the closest monster in view, a click on a monster attacks it (free look:
 // under the crosshair), a click on a corpse takes its gold (plan monster-combat); K kills the nearest monster and F6
-// brings the map's back, F7 changes the walls' detail from close by (debug keys; the table of keys: key_actions.h).
+// brings the map's back (debug keys; the table of keys: key_actions.h).
 
 #include "bench.h"
 #include "character_view.h"

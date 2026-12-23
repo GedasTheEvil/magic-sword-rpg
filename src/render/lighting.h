@@ -114,6 +114,7 @@ void setOwnNormalMap(unsigned texture);
 void setDetail(const DetailMap* map, unsigned edge = 0);
 constexpr unsigned DETAIL_ATTRIB = 8; // u, v, layer
 constexpr unsigned DETAIL_ALONG_ATTRIB = 9; // the texture's coordinates' change along the detail's u, v
+constexpr unsigned DETAIL_REACH_ATTRIB = 10; // the face's least and most u, v
 // The normal map's coordinates over the plane the next quads lie in (plan decal-normal-maps: the wall behind a decal),
 // along the plane's two axes a, b (a wall's x, y; a floor's or ceiling's x and depth): u = u0 + du a, v = v0 + dv b.
 struct NormalPlane {

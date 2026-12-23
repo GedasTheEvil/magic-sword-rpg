@@ -344,6 +344,7 @@ def shingle_material(axis):
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], moss.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (common.joints(nt, brick, 0.02), 0.012), (grain.outputs["Color"], 0.006))
+    common.detail(mat, "shingle", cell=(0.16, 0.2), joint=COL["shingle_dark"], body=[(a + b) / 2 for a, b in zip(COL["shingle"], COL["shingle_pale"])], rows=axis)
     return mat
 
 
@@ -369,6 +370,7 @@ def straw_material(name, col):
         out = mix.outputs["Result"]
     nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (streak.outputs["Color"], 0.02))
+    common.detail(mat, "straw")
     return mat
 
 
@@ -424,6 +426,7 @@ def shingle_wall_material():
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (common.joints(nt, brick, 0.02), 0.012), (grain.outputs["Color"], 0.006))
+    common.detail(mat, "shingle", cell=(0.14, 0.16), joint=COL["shingle_dark"], body=[(a + b) / 2 for a, b in zip(COL["shingle_old"], COL["shingle_brown"])])
     return mat
 
 
@@ -506,13 +509,18 @@ def turf_material():
     nt.links.new(grass, mix.inputs["B"])
     nt.links.new(mix.outputs["Result"], nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (blades.outputs["Color"], 0.02))
+    common.detail(mat, "turf")
     return mat
 
 
-SMOOTH = ("pane", "glass", "iron", "lead", "water", "gold", "leaf", "ember")  # flat materials without a detail
+# The detail of a flat material by a word in its name (common.detail), the first that fits; None: smooth, it needs none.
+FLAT_DETAIL = (("turf", ("leaf", "rue", "herb", "yarrow", "wort", "heather", "marigold", "peony", "lily", "soil")), (None, ("pane", "glass", "water", "gold", "ember")), ("iron", ("iron", "lead", "mark", "black")),
+               ("paint", ("carved", "paint", "trim", "sign", "board", "linen")), ("wood", ("oak",)), ("clay", ("ridge_tile", "moulded", "glazed")),
+               ("cloth", ("cloth",)))
 
 
-PAINTED = ("carved", "paint", "trim", "sign", "board")  # painted boards: the wood's grain, faint
+def flat_detail(name):
+    return next((layer for layer, words in FLAT_DETAIL if any(word in name for word in words)), "plaster")
 
 
 def flat_material(name, col, speckle=0.15, glow=None):
@@ -528,8 +536,8 @@ def flat_material(name, col, speckle=0.15, glow=None):
         rgb.outputs[0].default_value = (*COL[col], 1)
         out = multiply(nt, rgb.outputs[0], [spot.outputs["Color"]])
     nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
-    if not glow and not any(word in name for word in SMOOTH):
-        common.detail(mat, "paint" if any(word in name for word in PAINTED) else "plaster")
+    if not glow and flat_detail(name):
+        common.detail(mat, flat_detail(name))
     return mat
 
 

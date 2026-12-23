@@ -27,8 +27,6 @@ TEST_CASE("key actions: a key's action, an action's first key, the debug keys be
 	CHECK(actionOf(SDL_SCANCODE_P) == Action::None);
 	CHECK(actionOf(SDL_SCANCODE_F6, true) == Action::DebugRespawn);
 	CHECK(actionOf(SDL_SCANCODE_F6, false) == Action::None);
-	CHECK(actionOf(SDL_SCANCODE_F7, true) == Action::DebugWalls); // plan building-detail-textures
-	CHECK(actionOf(SDL_SCANCODE_F7, false) == Action::None);
 	CHECK(actionOf(SDL_SCANCODE_K, false) == Action::None);
 	CHECK(actionOf(SDL_SCANCODE_Q, false) == Action::Attack);
 	CHECK(memberOf(actionOf(SDL_SCANCODE_3)) == 2);

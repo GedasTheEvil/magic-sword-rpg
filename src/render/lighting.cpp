@@ -50,13 +50,16 @@ out vec2 vUv;
 #ifdef DETAIL
 layout(location = 8) in vec3 aDetail; // Lighting::DETAIL_ATTRIB
 layout(location = 9) in vec4 aAlong; // Lighting::DETAIL_ALONG_ATTRIB
+layout(location = 10) in vec4 aReach; // Lighting::DETAIL_REACH_ATTRIB
 out vec3 vDetail;
 out vec4 vAlong;
+flat out vec4 vReach;
 #endif
 void main() {
 #ifdef DETAIL
 	vDetail = aDetail;
 	vAlong = aAlong;
+	vReach = aReach;
 #endif
 	vec4 pos = aPos;
 	vec3 normal = aNormal;
@@ -207,28 +210,35 @@ float ambientRelief(vec3 m) {
 	return clamp((dot(slope, l.xy) + l.z) / sqrt(dot(slope, slope) + 1.0) / l.z, 0.35, 1.35);
 }
 #ifdef DETAIL
-uniform sampler2DArray uDetailTex; // RGB a factor on the wall's colour (half grey: 1), alpha the joint
+uniform sampler2DArray uDetailTex; // red a factor on the wall's colour (half: 1), green the joint
 uniform sampler2DArray uDetailNormal;
 uniform sampler2D uDetailEdge; // a fieldstone's distance to its joint
-uniform float uDetailMix; // 0: the grain alone; 1: the pictures' joints too
 uniform vec2 uDetailReach; // metres from the eye it is full to, gone from
-uniform vec4 uDetailJoint[10]; // by layer: the joints' colour; w 1: a factor on the wall's
-uniform vec2 uDetailMean[10]; // by layer: the baked picture's mean brightness, what keeps it (a factor)
+uniform vec4 uDetailJoint[DETAIL_LAYERS]; // by layer: the joints' colour; w 1: a factor on the wall's
+uniform vec2 uDetailMean[DETAIL_LAYERS]; // by layer: the baked picture's mean brightness, what keeps it (a factor)
 in vec3 vDetail; // the picture's coordinates, the layer
 in vec4 vAlong; // vUv's change along the picture's u (xy) and v (zw)
-const float SPREAD = 6.0; // texels round an island its colours reach (bake margin)
+flat in vec4 vReach; // the least (xy) and the most (zw) of the picture's coordinates on this face
+const float SPREAD = 12.0; // texels at most from here to a brick's middle
 const vec3 BRIGHTNESS = vec3(0.3, 0.59, 0.11);
 // The baked picture `texels` away from here, a brick's middle, a stone's inside; here where nothing is baked there.
 vec3 bakedAt(vec2 texels, vec2 size, vec3 here) {
-	texels *= min(1.0, SPREAD / max(length(texels), 0.001));
 	vec3 there = textureLod(uTex, vUv + texels / size, 0.0).rgb * vColour.rgb;
 	return mix(here, there, smoothstep(0.02, 0.08, dot(there, BRIGHTNESS)));
+}
+// The baked colour `to` away in the picture's coordinates, never past this face's edge (a texel inside it).
+vec3 cellAt(vec2 to, vec2 size, vec3 here) {
+	vec2 inset = 1.0 / max(vec2(length(vAlong.xy * size), length(vAlong.zw * size)), vec2(0.001));
+	vec2 centre = (vReach.xy + vReach.zw) * 0.5;
+	to = clamp(vDetail.xy + to, min(vReach.xy + inset, centre), max(vReach.zw - inset, centre)) - vDetail.xy;
+	vec2 texels = (vAlong.xy * to.x + vAlong.zw * to.y) * size;
+	return bakedAt(texels * min(1.0, SPREAD / max(length(texels), 0.001)), size, here);
 }
 // The surface from close by: colour (the baked one on entry) and the slopes of its relief, in the frame of the detail
 // picture's u and v; baked: the baked normal map's x and y. The share of the detail is returned.
 float detailed(int layer, float share, inout vec3 colour, vec2 baked, out vec2 slope) {
 	int picture = DETAIL_PICTURE[layer];
-	vec4 d = texture(uDetailTex, vec3(vDetail.xy, picture));
+	vec2 d = texture(uDetailTex, vec3(vDetail.xy, picture)).rg;
 	vec2 dn = texture(uDetailNormal, vec3(vDetail.xy, picture)).xy * 2.0 - 1.0;
 	dn *= DETAIL_STRENGTH[layer] / sqrt(max(1.0 - dot(dn, dn), 0.05));
 	vec2 u = normalize(vAlong.xy), v = normalize(vAlong.zw);
@@ -238,22 +248,28 @@ float detailed(int layer, float share, inout vec3 colour, vec2 baked, out vec2 s
 	vec3 near;
 	vec2 rise;
 	vec2 size = vec2(textureSize(uTex, 0));
-	if (uDetailMix > 0.5 && cells.x > 0.0) { // the picture's bricks, each in the colour of its middle in the baked one
+	if (cells.x > 0.0) { // the picture's bricks, each in the colour of its middle in the baked one
 		vec2 q = vDetail.xy * cells;
 		float shift = mod(floor(q.y), 2.0) < 0.5 ? DETAIL_SHIFT[layer] : 0.0;
 		vec2 to = floor(vec2(q.x + shift, q.y)) + vec2(0.5 - shift, 0.5) - q;
 		to = vec2(to.x / cells.x, cells.y > 0.0 ? to.y / cells.y : 0.0);
-		vec3 cell = bakedAt((vAlong.xy * to.x + vAlong.zw * to.y) * size, size, colour);
-		// The middle may lie behind a pillar or a frame, baked nearly black there: then the same course, straight above.
-		vec3 beside = bakedAt(vAlong.zw * to.y * size, size, colour);
-		cell = mix(beside, cell, smoothstep(0.6, 0.8, dot(cell, BRIGHTNESS) / max(dot(beside, BRIGHTNESS), 0.01)));
+		vec3 cell = cellAt(to, size, colour);
+		// Its middle baked nearly black behind a pillar or a frame: the brighter of its ends. One colour a brick.
+		if (dot(cell, BRIGHTNESS) < 0.7 * uDetailMean[layer].x) {
+			vec3 left = cellAt(to - vec2(0.32 / cells.x, 0.0), size, colour);
+			vec3 right = cellAt(to + vec2(0.32 / cells.x, 0.0), size, colour);
+			vec3 best = dot(left, BRIGHTNESS) > dot(right, BRIGHTNESS) ? left : right;
+			cell = mix(best, cell, smoothstep(0.45, 0.62, dot(cell, BRIGHTNESS) / max(dot(best, BRIGHTNESS), 0.01)));
+		}
+		vec3 around = textureLod(uTex, vUv, 3.0).rgb * vColour.rgb;
+		float lit = dot(around, BRIGHTNESS);
+		if (layer != DETAIL_NET) // a sliver of a brick beside a frame has no bright end: not darker than what is around
+			cell = max(cell, around * 0.72);
 		vec4 j = uDetailJoint[layer];
-		vec3 joint = j.w > 0.5
-			? cell * j.rgb
-			: j.rgb * clamp(dot(textureLod(uTex, vUv, 3.0).rgb, BRIGHTNESS) / uDetailMean[layer].x, 0.3, 1.3);
-		near = mix(cell, joint, d.a) * grain * uDetailMean[layer].y;
+		vec3 joint = j.w > 0.5 ? cell * j.rgb : j.rgb * clamp(lit / uDetailMean[layer].x, 0.3, 1.3);
+		near = mix(cell, joint, d.g) * grain * uDetailMean[layer].y;
 		rise = dn;
-	} else if (uDetailMix > 0.5 && layer == DETAIL_FIELDSTONE) { // the joint from the distance to it: sharp when stretched
+	} else if (layer == DETAIL_FIELDSTONE) { // the joint from the distance to it: sharp when stretched
 		vec2 texel = 1.0 / size;
 		vec4 at = vec4( // four taps half a texel off: smooth joints, no steps along the slanted ones
 			texture(uDetailEdge, vUv + texel * vec2(-0.5, -0.5)).r, texture(uDetailEdge, vUv + texel * vec2(0.5, -0.5)).r,
@@ -262,16 +278,17 @@ float detailed(int layer, float share, inout vec3 colour, vec2 baked, out vec2 s
 		float e = dot(at, vec4(0.25));
 		vec2 g = vec2(at.y + at.w - at.x - at.z, at.z + at.w - at.x - at.y) * 0.5;
 		vec2 away = g / max(dot(g, g), 2e-3); // texels a whole step of the distance takes
-		vec3 inside = max(bakedAt(away * max(0.35 - e, 0.0), size, colour), colour);
+		vec2 inward = away * max(0.35 - e, 0.0);
+		inward *= min(1.0, 6.0 / max(length(inward), 0.001)); // the bake's margin
+		vec3 inside = max(bakedAt(inward, size, colour), colour);
 		float width = max(fwidth(e), 0.015);
 		float joint = 1.0 - smoothstep(0.15 - width, 0.15 + width, e);
 		near = inside * mix(grain, 0.42 * mix(1.0, grain, 0.6), joint) * uDetailMean[layer].y;
 		vec2 out2 = vec2(dot(g, u), dot(g, v)) / max(length(g), 1e-4); // towards the stone's middle
 		rise = was * 0.3 + dn * (1.0 - 0.6 * joint) - out2 * 0.9 * smoothstep(0.08, 0.17, e) * (1.0 - smoothstep(0.17, 0.42, e));
-	} else { // the grain, none in a picture's joints
-		float body = 1.0 - smoothstep(0.02, 0.3, d.a);
-		near = colour * mix(1.0, grain, body);
-		rise = was + dn * body;
+	} else {
+		near = colour * grain;
+		rise = was + dn;
 	}
 	colour = mix(colour, near, share);
 	slope = mix(was, rise, share);
@@ -431,7 +448,8 @@ struct Program {
 	GLint sunCascades = -1, sunMap = -1, sunTexel = -1, sunEnd = -1, sunStrength = -1;
 	GLint mvp = -1, modelView = -1, normalMatrix = -1, tint = -1;
 	WideLines::Uniforms lines;
-	GLint detailMix = -1, detailReach = -1, detailJoint = -1, detailMean = -1;
+	GLint detailReach = -1, detailJoint = -1, detailMean = -1;
+	const DetailMap* detailHeld = nullptr; // whose rows it has, this frame
 	bool fresh = false; // has the frame's atmosphere and lights (begin and commit clear it)
 	Uploaded held;
 };
@@ -446,6 +464,7 @@ struct State {
 	std::array<float, 4> normalUv = SAME_UV; // mapNormalQuad
 	std::array<float, 2> normalReach{}; // setNormalMap
 	const DetailMap* detail = nullptr; // setDetail
+	const DetailMap* detailBound = nullptr; // whose pictures are on the units, this frame
 	bool plane = false; // setNormalPlane
 	Lighting::NormalPlane normalPlane;
 	float blend = 0.f;
@@ -511,7 +530,6 @@ Program build(WideLines::Stage stage, const char* defines) {
 	p.edgeFrame = at("uEdgeFrame");
 	p.edgeFade = at("uEdgeFade");
 	p.edgeDim = at("uEdgeDim");
-	p.detailMix = at("uDetailMix");
 	p.detailReach = at("uDetailReach");
 	p.detailJoint = at("uDetailJoint");
 	p.detailMean = at("uDetailMean");
@@ -642,6 +660,7 @@ void Lighting::begin() {
 	const float length = std::sqrt(sun.x * sun.x + sun.y * sun.y + sun.z * sun.z);
 	if (length > 0.f)
 		gState.sunDir = {sun.x / length, sun.y / length, sun.z / length};
+	gState.detailBound = nullptr;
 	for (Program& p : gPrograms)
 		p.fresh = false;
 }
@@ -743,10 +762,12 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 	if (!core.fresh) {
 		uploadFrame(core);
 		core.fresh = true;
+		core.detailHeld = nullptr;
 	}
 	if (stage != WideLines::Stage::None)
 		core.lines.set(line);
-	if (detail) {
+	if (detail && core.detailHeld != gState.detail) {
+		core.detailHeld = gState.detail;
 		std::array<float, std::size_t{4} * DetailMap::LAYERS> joints{};
 		std::array<float, std::size_t{2} * DetailMap::LAYERS> means{};
 		for (size_t i = 0; i < gState.detail->rows.size(); i++) {
@@ -756,7 +777,6 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 		}
 		glUniform4fv(core.detailJoint, DetailMap::LAYERS, joints.data());
 		glUniform2fv(core.detailMean, DetailMap::LAYERS, means.data());
-		glUniform1f(core.detailMix, Detail::mode() == Detail::Mode::Mix ? 1.f : 0.f);
 		glUniform2f(core.detailReach, Detail::FULL, Detail::GONE);
 	}
 	Uploaded& held = core.held;
@@ -832,8 +852,9 @@ void Lighting::setNormalMap(unsigned texture, const NormalReach& reach) {
 
 void Lighting::setDetail(const DetailMap* map, unsigned edge) {
 	gState.detail = gActive && map != nullptr && Detail::load() ? map : nullptr;
-	if (gState.detail == nullptr)
+	if (gState.detail == nullptr || gState.detail == gState.detailBound)
 		return;
+	gState.detailBound = map;
 	Detail::bind(DETAIL_UNIT, DETAIL_NORMAL_UNIT);
 	glActiveTexture(GL_TEXTURE0 + DETAIL_EDGE_UNIT);
 	glBindTexture(GL_TEXTURE_2D, edge);
