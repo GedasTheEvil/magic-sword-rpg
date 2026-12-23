@@ -1,6 +1,6 @@
 # A vaidila, the Baltic priest, walks the sacred grove
 
-Status: draft 2026-12-22, size M, needs nothing first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs nothing first.
 
 ## Idea
 
@@ -36,8 +36,18 @@ can be several. The krivis is the high priest, kept for plans [pagan-chief](solv
 * Glossary: vaidila (a priest of the old gods; also the Missionary's dark third-tier class) against krivis (the high
   priest). design.md: the walker, his look.
 
+## Built (the agent's choices)
+
+* The place: Medvėgalis' sacred grove, not Pagirys (the coordinator, 2026-12-24): there Girdvainis keeps the temple (plan
+  [grove-temple](grove-temple.feature.md)). Mintautas (`mintautas`, `vaidila_1`) walks round the ring of stones; he names
+  Girdvainis as his friend. Another look: a straw wreath and blue bands against Girdvainis' oak leaves and plain linen.
+* The goat is the shipped `goat`, near him with a small wander; the reference's shaggy dark one would be a new texture.
+* New parts: headgear `straw_wreath`, `front_band`, `hem_band`, `tassels`, `barefoot` (ankle wraps), sleeves `full`, the bowl
+  on a bone of its own (`bowl`), kept level in every clip and let go when he dies.
+
 ## Play-test
 
-* A play script at the grove in Pagirys: the vaidila walks about the altar, a goat near him. Against the reference:
-  wreath, white tunic with blue bands and tassels, bare legs, the bowl level in his hand while he walks and stands.
-* Talk to him: portrait with the wreath, his topics.
+* `bin/game --play tests/play/vaidila-walker.txt`: Medvėgalis' grove. The vaidila walks round the stones, a goat near him.
+  Against the reference: straw wreath, white tunic with blue bands and tassels, bare legs, the bowl level while he walks and
+  stands.
+* Talk to him: portrait with the wreath, four topics.

@@ -462,6 +462,10 @@ Chief Skirmantas sits in his hall on the fort; the krivis Almantas and the vaidi
 temple behind the grove's eternal fire, where the young Rasa keeps the day watch (plan
 [pagan-chief](plan/solved/pagan-chief.feature.md)). They speak Baltic, the krivis the Olden tongue too. The
 sanctuary has no services yet: healing, donations and teaching come with later plans (the agent's choice).
+Round the grove's ring of stones walks the vaidila Mintautas with a bowl, his goat near him (plan
+[vaidila-walker](plan/vaidila-walker.feature.md); the look after an old drawing): a straw wreath, a white knee-long
+tunic with blue woven bands and tassels, bare legs, dark ankle wraps. A vaidila does the daily rites, the krivis the great
+ones.
 
 Belozersk's people (plan [slavic-prince](plan/slavic-prince.feature.md); names the agent's, but Mstislav): the prince
 Mstislav and his boyar Tverdislav in the terem; the groom Ratibor in the kremlin's yard; in the trading quarter the

@@ -1,0 +1,20 @@
+# Mintautas, a vaidila who walks Medvėgalis' sacred grove (plan vaidila-walker), a walker: he heals nobody and teaches
+# nothing. He speaks Baltic and the Olden tongue. The vaidila of Laumkiemis' temple is Girdvainis (plan grove-temple).
+greeting
+Softly here, please, and mind the bowl. It is full, and I have only just stopped spilling it.
+
+topic grove The grove
+Nobody cuts here and nobody hunts here. If a branch falls we thank it, and the fire gets it. A man from the south once
+asked me who owns all this good timber. I said: ask it.
+
+topic bowl The bowl
+Beer today, milk at the new moon. Round the stones once, and then to the fire, a little at a time. The vaidilutės feed
+her. I give her something to drink.
+
+topic goat The goat
+He is meant for Perkūnas. I have been about to hand him over since winter. He has a very steady look, and Perkūnas has not
+asked twice.
+
+topic vaidila A vaidila
+The small daily things: bowl, blessing, goat. The krivis does the great ones. My friend Girdvainis has a temple all to
+himself, in the grove by Laumkiemis, and mends people in it. I would only spill something on them.

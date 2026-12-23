@@ -6,6 +6,7 @@
 #include "../../src/rules/talk_options.h"
 #include "../../src/world/region.h"
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <optional>
 #include <string>
@@ -63,4 +64,12 @@ TEST_CASE("monk-walker: Brother Anno and the novice Kuno walk Ritterburg") {
 TEST_CASE("orthodox-priest-walker: Father Iona walks Belozersk, another than the church's priest") {
 	checkWalker("iona", "belozersk", {"slavic", "olden"});
 	CHECK(shipped().tables.npc("savva")->building == "belozersk_church");
+}
+
+TEST_CASE("vaidila-walker: Mintautas walks Medvėgalis' grove, a goat by the fire") {
+	checkWalker("mintautas", "medvegalis", {"baltic", "olden"});
+	const Region region = regionOf("medvegalis");
+	CHECK(std::ranges::any_of(region.text.monsters, [](const auto& m) {
+		return m.id == "goat" && std::hypot(m.x - 392, m.z - 196) < 20;
+	}));
 }

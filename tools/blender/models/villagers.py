@@ -745,6 +745,16 @@ ROSTER = {
                   cloth="#3a4252", trim="#3a4252", bg="#7a5a40", female=False, robe=True, hem=0.13, sleeve=0.55, sleeves="wide",
                   undersleeve=LINEN, neck_band=RED_TRIM, cross="#9a6a3c", belt="#6a4a34", headgear="cap", cap="#22242c"),
         height=1.78, walker=True, model="slav_priest_1"),
+    "mintautas": dict(  # a vaidila, about 40, after docs/plan/references/baltic-priest.png: brown hair and beard, a straw
+        # wreath, a white tunic with blue woven bands and tassels, bare legs, a bowl
+        macros=dict(gender=1.0, age=0.62, muscle=0.58, weight=0.5,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#d8a480", eye="#5a6a4a", hair="#5e4028", hair_style="short", hair_asset="culturalibre_hair_05",
+                  beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.1,
+                  cloth=LINEN, trim="#34589a", bg="#5e6e58", female=False, hem=0.52, hem_band=0.05, sleeve=0.92, sleeves="full",
+                  neck_band="#34589a", front_band=0.07, belt="#2e2824", tassels=True, barefoot=True,
+                  headgear="straw_wreath", wreath="#d2b060"),
+        height=1.77, walker=True, model="vaidila_1", bowl=True, verts=3000),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

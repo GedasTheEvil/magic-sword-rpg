@@ -1440,6 +1440,9 @@ walker daumantas 340 297 radius 3
 door 185.29 185.67 screen chief_hall yaw 155
 door 392.5 172.9 screen grove_sanctuary yaw 180
 walker rasa 394.3 197.6 yaw 55
+# The vaidila Mintautas (plan vaidila-walker) round the ring of stones with his bowl, his goat under the oaks.
+walker mintautas 398 206 path 391.5,208;385,205.5
+monster goat 393 211 wander 2
 
 # plan promotion-quests: Milda the žiniuonė in the hamlet, Tarvydas the sorcerer in the lone house at his field's end.
 door 265.1 323.15 screen wise_woman_house yaw 12

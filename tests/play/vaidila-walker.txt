@@ -1,0 +1,7 @@
+# Play-test of plan vaidila-walker: in Medvėgalis' sacred grove, south of the ring of stones; Mintautas walks round it with
+# his bowl, his goat near him.
+map medvegalis
+at 391 216
+face 5
+time 10:00
+weather clear
