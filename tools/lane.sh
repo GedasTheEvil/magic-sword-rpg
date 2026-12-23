@@ -13,7 +13,7 @@
 # tests/scenarios/, and the ones named. It never resolves a conflict, amends a commit, removes by force or pushes.
 # Slow steps are jobs (tools/job.sh log lane-NAME-check); finish takes minutes, so start it as one too:
 #   tools/job.sh start finish-NAME -- tools/lane.sh finish NAME
-# One finish or push at a time (a lock). Exits 0 when done, 1 when stopped, 2 on a usage error.
+# One finish or push at a time: the next ones wait in line (a lock). Exits 0 when done, 1 when stopped, 2 on a usage error.
 # LANE_BUILD, LANE_CHECK and LANE_SCENARIOS override make, make check and tools/run_scenarios.sh (tests; push_check.sh,
 # what push runs, has its own).
 set -u
@@ -46,10 +46,14 @@ on_main() {
 	[ "$(git symbolic-ref --short -q HEAD)" = main ] || fail "the main folder is not on main"
 }
 
-# One finish or push at a time: both read and move main. The jobs must not inherit the lock (9>&-).
+# One finish or push at a time: both read and move main. A second one stands in line, before it rebases or checks
+# anything, so that it starts from the main the first one leaves. The jobs must not inherit the lock (9>&-).
 lock() {
 	exec 9>"$common/lane.lock"
-	flock -n 9 || fail "another finish or push is running"
+	flock -n 9 && return
+	say "another finish or push is running, waiting in line"
+	flock 9 || fail "no lock"
+	say "the line is free, going on"
 }
 
 # Jobs still to wait for: stopped when this script is.

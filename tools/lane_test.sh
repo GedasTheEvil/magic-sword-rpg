@@ -144,9 +144,15 @@ has 'busy' 'running job'
 "$(dirname "$tool")/job.sh" stop busy >/dev/null
 exec 8>.git/lane.lock
 flock -n 8
-run 1 finish four
-has 'another finish' 'lock'
+PUSH_TIDY=false "$tool" push >"$work/queued" 2>&1 8>&- &
+queued=$!
+sleep 1
+kill -0 "$queued" 2>/dev/null || fail "a push did not wait for the lock"
+grep -q 'waiting in line' "$work/queued" || fail "a waiting push says nothing"
+grep -q 'push check' "$work/queued" && fail "a waiting push went on without the lock"
 exec 8>&-
+wait "$queued" && fail "the queued push passed a failing check"
+grep -q 'push check failed' "$work/queued" || fail "the queued push did not go on after the lock was free"
 
 # Push: only after its check, with a tag.
 PUSH_TIDY=false run 1 push

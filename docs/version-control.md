@@ -41,4 +41,5 @@ does the steps, from the main folder:
    the main folder comes after the merge. If it says the merge would touch uncommitted changes in the main folder: ask.
 3. Opus and Fable models: `tools/lane.sh push [TAG]` (the checks [before a push](#before-a-push), then the push), once for several finished lanes.
 
-`tools/lane.sh list` shows the lanes: commits ahead, clean or dirty, running jobs. One `finish` or `push` runs at a time.
+`tools/lane.sh list` shows the lanes: commits ahead, clean or dirty, running jobs. One `finish` or `push` runs at a time;
+the next ones wait in line by themselves: start them, no waiting loop of your own.
