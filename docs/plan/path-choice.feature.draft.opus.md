@@ -17,14 +17,17 @@ which the user drafts over time.
 * What it gates, as design.md says: master of a magic school only from a teacher of the party's path (plan
   [rank-trainers](solved/rank-trainers.feature.md) reads it); grandmaster of elemental schools Pagan only, self
   schools Christian only; Light or Dark after the third promotion by the path.
-* Third promotion: a quest reward `promote` reads the path for the tier-3 row (Paladin or Leitis, ...). Its givers
-  come with the story (the Missionary's: plan [fort-temple](fort-temple.feature.draft.opus.md)); the mechanism here (plan [promotion-quests](promotion-quests.feature.draft.opus.md) builds the
+* Third promotion: a quest reward `promote` reads the path for the tier-3 row (Paladin or Leitis, ...). Its givers:
+  below; the mechanism here (plan [promotion-quests](promotion-quests.feature.draft.opus.md) builds the
   `promote` reward).
 * Who gives the third promotion (the user, 2026-12-23): someone on the side of the chosen path, in the Order's town
   (Ritterburg) or in the Baltic town (Medvėgalis), not the main quest's giver. Where the second tier's giver is on that
   side, the same person can give it. The Slavic lands give the second tier only: the Hunter's giver there is neutral, so
-  the Hunter's third is the Order's or the Balts' too. So each class has a giver on each side (the agent's reading;
-  the Missionary's: plan fort-temple). Not now: the second tier first.
+  the Hunter's third is the Order's or the Balts' too. So each class has a giver on each side (the agent's reading).
+  Not now: the second tier first.
+* The Missionary's third (the user, 2026-12-23): on the Pagan path the krivis in Medvėgalis (Almantas, plan
+  [pagan-chief](solved/pagan-chief.feature.md)), to Vaidila / Vaidilutė; on the Christian path the archbishop of
+  Ritterburg (a new person, in its stone church), to Inquisitor.
 * The Awards page shows the path.
 * Unit tests: set once, refused twice; each gate; the tier-3 row by path.
 

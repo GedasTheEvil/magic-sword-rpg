@@ -9,6 +9,11 @@ The Missionary's promotion to Cleric is not in the three regions of the duke's e
 later than the other classes' on purpose: the Order invests in the party's church, which is why it feels betrayed
 on the Pagan path ([game-lore.md](../game-lore.md#the-path-and-betrayal)).
 
+**Changed by the user, 2026-12-23:** the Missionary's second promotion moves to a monk in Kernavė's church (plan
+[promotion-quests](promotion-quests.feature.draft.opus.md)), the third to Medvėgalis' krivis or Ritterburg's archbishop
+(plan [path-choice](path-choice.feature.draft.opus.md)). This plan keeps the church and the Order's investment; its
+reward is open. Where the text below still promotes, this paragraph wins.
+
 ## Plan
 
 * **The giver:** the Order's prior in Ritterburg (a monk, not the commander; plan order-town). Once the party holds

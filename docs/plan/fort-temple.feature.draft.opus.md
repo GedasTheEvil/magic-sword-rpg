@@ -7,6 +7,10 @@ Status: draft 2026-12-20, size M, needs [fort-church](fort-church.feature.draft.
 The user, 2026-12-20 (grill on the Missionary's promotions): after the path choice the party invites someone to serve
 in the fort's church (plan [fort-church](fort-church.feature.draft.opus.md)). One building, adapted by the path.
 
+**Changed by the user, 2026-12-23:** the third promotion is no longer given here: Medvėgalis' krivis or Ritterburg's
+archbishop gives it (plan [path-choice](path-choice.feature.draft.opus.md)). This plan keeps the building dressed by the
+path and its services. Where the text below still promotes, this paragraph wins.
+
 ## Plan
 
 * **Christian path:** the prior sends a priest; crosses on and around the building; the church consecrated. The

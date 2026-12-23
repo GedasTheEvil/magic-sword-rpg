@@ -20,17 +20,23 @@ This plan builds the promotion and the five second-tier quests.
   Medvėgalis (the pagans, plan pagan-town): Sorcerer and Herbalist; Ritterburg (the Order, plan order-town):
   Fighter; Belozersk (the Slavs, plan slavic-town): Hunter. The task itself may lead elsewhere (the Fighter's to the
   bog cave in Pagirys).
-* The Missionary's is the exception, later on purpose (the user, 2026-12-20): the fort's church, plan
-  [fort-church](fort-church.feature.draft.opus.md) (on hold until the fort arc).
+* The Missionary's (the user, 2026-12-23; before, the fort's church): given by a monk in Kernavė's church (building
+  `town_church`; Father Dietmar keeps it already: him, or a monk beside him, the implementer's choice). The task is
+  open; the agent's proposal: a bell for the church, ordered and paid for in Ritterburg and brought back (a `bring`
+  goal).
 * The Hunter's (the user, 2026-12-20): a generic "kill a strong animal" quest, given in Belozersk: an old giant
   bear (confirmed by the user, 2026-12-20), a new model, a single monster row, far stronger than the wolves, in a
   Slavic forest near the town; a `kill` goal on that monster.
 * The Sorcerer's (the user, 2026-12-20, an idea): four "Proofs" of the elements from four dungeons, plan
-  [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md) (on hold).
-* This plan builds the mechanism and the Fighter's, the Hunter's and the Herbalist's quests.
+  [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md) (on hold). For now the quest asks for the Proof of fire alone
+  (the user, 2026-12-23), the quest item at the end of plan
+  [fire-proving-grounds](fire-proving-grounds.feature.draft.opus.md); the other three join as their dungeons are built.
+  Who was promoted before stays promoted.
+* This plan builds the mechanism and all five quests (the user, 2026-12-23).
 * **Tier 2 only** (the user, 2026-12-23): the third tier comes later, not in this plan. These givers promote to the second
   tier; who gives the third: plan [path-choice](path-choice.feature.draft.opus.md). The Hunter's giver in Belozersk is a
-  hunter and neutral, neither for the Order nor for the Balts: his talk takes no side. Write this into design.md, Party.
+  hunter and neutral, neither for the Order nor for the Balts: his talk takes no side. Write this, the
+  Missionary's and the Sorcerer's changes into design.md (Party) and game-lore.md (The path and betrayal).
 * **Honorary promotion** (the user, 2026-12-20, MM7's way): every promotion quest is open to every party; a party
   with no member of the class gets the award "Honorary <the promoted class's name>" (`awards.tsv`, a row per
   promotion).

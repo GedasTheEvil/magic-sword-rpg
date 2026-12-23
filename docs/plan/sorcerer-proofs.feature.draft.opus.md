@@ -26,6 +26,8 @@ the proof of fire holds monsters with 0 fire resistance, and so on.
   shop selling its scrolls (confirmed by the user, 2026-12-20): water at Belozersk (the Slavs' town by its white lake; plan
   slavic-town), earth at Medvėgalis (the pagans' hill fort; plan pagan-town), air at Ritterburg (the Order's tall
   stone towers by the sea wind; plan order-town). A draft per dungeon when refined, as fire-proving-grounds.
+* The quest starts with the Proof of fire alone (the user, 2026-12-23), built by plan
+  [promotion-quests](promotion-quests.feature.draft.opus.md); this plan adds the other three proofs.
 * Too big for one plan: a draft per dungeon once refined; this one holds the quest and the four proofs.
 
 ## Open questions
