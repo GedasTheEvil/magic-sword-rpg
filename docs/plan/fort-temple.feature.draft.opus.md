@@ -9,12 +9,12 @@ in the fort's church (plan [fort-church](fort-church.feature.draft.opus.md)). On
 
 **Changed by the user, 2026-12-23 (a draft story, the details come later); where the text below differs, this wins:**
 
-* This is the Pagan path's third promotion of the Missionary (to Vaidila / Vaidilutė), given by the krivis in Medvėgalis
-  (plan [path-choice](path-choice.feature.draft.opus.md)): the party builds a temple. It needs workers, materials and a
-  vaidila to serve in it. The Christian path's counterpart, a church: plan
-  [fort-church](fort-church.feature.draft.opus.md).
-* The agent's proposal for the bell's counterpart: the eternal fire, carried to the temple from an old altar.
-* Open: two buildings, one per path, or one site with two looks as below.
+* The third promotion's quest: the building of plan [fort-church](fort-church.feature.draft.opus.md), rebuilt but not
+  complete, is completed by the path.
+* **Christian path** (to Inquisitor): given by the archbishop of Ritterburg. He hands over the bell, repaired, as a quest
+  item, to be brought to the church. Also needed: craftsmen, decorations, a monk or a priest to serve in it.
+* **Pagan path** (to Vaidila / Vaidilutė): given by the krivis in Medvėgalis. Similar: workers, materials, a vaidila to
+  serve in the temple. No bell; the agent's proposal: the eternal fire, carried from an old altar.
 
 ## Plan
 

@@ -23,9 +23,11 @@ This plan builds the promotion and the five second-tier quests.
 * The Missionary's (the user, 2026-12-23; before, the fort's church): given by a monk in Kernavė's church (building
   `town_church`; Father Dietmar keeps it already: him, or a monk beside him, the implementer's choice). The task
   (the user, 2026-12-23): bring a broken bell, left beside the road (a `bring` goal).
-  * The bell is not for Kernavė: it is meant for the church the party builds in the third promotion's quest (plan
-    [fort-church](fort-church.feature.draft.opus.md)). The church has it repaired and blessed meanwhile; the monk says
-    only that it waits for a house of its own.
+  * The bell is only the first part of the second promotion (the user, 2026-12-23). The monk takes it for repairs and
+    gives the party an allowance to hire craftsmen, who rebuild the church in the party's own land, at its fort, but do
+    not complete it: plan [fort-church](fort-church.feature.draft.opus.md). The bell stays in repairs until the third
+    promotion's quest, where the archbishop hands it over (plan [fort-temple](fort-temple.feature.draft.opus.md)).
+  * Open: when the Missionary becomes a Cleric, at the bell or once the church stands. The fort is not in the game yet.
   * The story, told by the giver only: a simple merchant carted the bell; wolves attacked the wagon, the
     horses bolted, the bell fell on the rocks and broke. The merchant ran, is too ashamed to come back and hides
     somewhere; the party never meets him.

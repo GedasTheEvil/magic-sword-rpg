@@ -27,8 +27,8 @@ which the user drafts over time.
   Not now: the second tier first.
 * The Missionary's third (the user, 2026-12-23): on the Pagan path the krivis in Medvėgalis (Almantas, plan
   [pagan-chief](solved/pagan-chief.feature.md)), to Vaidila / Vaidilutė; on the Christian path the archbishop of
-  Ritterburg (a new person, in its stone church), to Inquisitor. The quest is a building: a temple or a church (plans
-  [fort-temple](fort-temple.feature.draft.opus.md), [fort-church](fort-church.feature.draft.opus.md)).
+  Ritterburg (a new person, in its stone church), to Inquisitor. The quest completes the church
+  at the party's fort, as a church or a temple: plan [fort-temple](fort-temple.feature.draft.opus.md).
 * The Awards page shows the path.
 * Unit tests: set once, refused twice; each gate; the tier-3 row by path.
 

@@ -11,17 +11,12 @@ on the Pagan path ([game-lore.md](../game-lore.md#the-path-and-betrayal)).
 
 **Changed by the user, 2026-12-23 (a draft story, the details come later); where the text below differs, this wins:**
 
-* The Missionary's second promotion moves to a monk in Kernavė's church: the broken bell (plan
-  [promotion-quests](promotion-quests.feature.draft.opus.md)).
-* Building the church is the third promotion's quest on the Christian path (to Inquisitor), given by the archbishop of
-  Ritterburg (plan [path-choice](path-choice.feature.draft.opus.md)). It needs:
-  * the bell of the second promotion, repaired and blessed by the church by then, brought to the site;
-  * craftsmen; decorations; a monk or a priest to serve in it.
-* So it comes after the path choice, no longer before it. The Pagan path's counterpart, a temple: plan
-  [fort-temple](fort-temple.feature.draft.opus.md).
-* Open: the site (the agent's reading: still the fort's village); which decorations; a party on the Christian path that
-  never did the bell quest; the Order's investment, now paid only to a party on its side, so the betrayal in
-  game-lore.md needs another ground (the agent's proposal: the promotion and the bell it blessed).
+* This is the second part of the Missionary's second promotion. The first: the broken bell brought to a monk in Kernavė's
+  church, who takes it for repairs (plan [promotion-quests](promotion-quests.feature.draft.opus.md)).
+* For the bell the party gets an allowance to hire craftsmen, the Order's investment: they rebuild the church in the
+  party's own land, at its fort. It is not completed: bare, no bell, before the path choice.
+* The giver is Kernavė's monk, not Ritterburg's prior.
+* Completing it is the third promotion's quest: plan [fort-temple](fort-temple.feature.draft.opus.md).
 
 ## Plan
 
