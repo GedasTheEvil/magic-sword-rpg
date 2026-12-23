@@ -213,7 +213,8 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `mummy_priest.py` | mummy priest (mummy boss) | a subclass of `mummy.py`'s `Mummy`: own head, props and poses; staff bone keyed per clip; ranged clip `--measure` |
 | `worm.py` | worm, Rerek | surface of revolution, spine posed from a curve, hinged jaws |
 | `cobra.py` | cobra, giant cobra, Apep | tube along a spine chain posed by heading / elevation / roll, ranged clip |
-| `farm_animals.py` | cow, goat, dog (plan village-animals) | one quadruped build per `SPECS` row: three-segment legs (the cannon upright, two-bone IK above it), the body's back and belly lines, the parts' soft ones voxel-remeshed into one smoothed, decimated skin (`organic`: weights from the parts, materials by nearest face), thin parts (ears, horns, hooves, tail) kept as built, one bake (`finish`, `bake_from`) |
+| `animal_set.py`, `animal_coat.py` | wolf, trial cow, laika, village spitz, donkey (plan animal-models) | from a ready-made set, [Animals from the set](#animals-from-the-set): cage fattened and subdivided, fur cards, the coat painted hair by hair |
+| `farm_animals.py` | cow, goat (plan village-animals) | one quadruped build per `SPECS` row: three-segment legs (the cannon upright, two-bone IK above it), the body's back and belly lines, the parts' soft ones voxel-remeshed into one smoothed, decimated skin (`organic`: weights from the parts, materials by nearest face), thin parts (ears, horns, hooves, tail) kept as built, one bake (`finish`, `bake_from`) |
 | `birds.py` | hen, hooded crow, sparrow (plan village-animals) | `farm_animals.py`'s organic skin and helpers on a bird: folded wing plates that turn level and flap (fly clip), a teardrop body, a hop for the sparrow |
 | `rat.py` | rat, giant rat | quadruped: one loft over bones, trot with two-bone IK, FK tail on the floor, jump, climb |
 | `crocodile.py` | crocodile, Sobek | `rat.py` style, idle floated at the water surface |
@@ -289,3 +290,30 @@ bones between frames. The rat measured (2026-12-14): 6.45 MB of MD3 on disk -> 0
 * Sharing clips between bodies on one rig (the villagers) is the next step: today each `.glb` carries its own clips
   (small: the rat's six are about 0.25 MB).
 
+## Animals from the set
+
+Plan animal-models: four-legged animals are made from Quaternius' **Ultimate Animated Animals**
+(https://quaternius.com/packs/ultimateanimatedanimals.html), as people are from MPFB. Licence: CC0 1.0 by the pack's
+page (seen 2026-12-23); the user downloaded the `.blend` files (its Google Drive refused with "quota exceeded"), the
+pack's own `License.txt` was not among them and has not been read. The files lie in
+`docs/plan/references/animals/` of the main folder, out of git: read them only, open them with `--disable-autoexec`. In
+the pack: alpaca, bull, cow, deer, donkey, fox, two horses, husky, shiba, stag, wolf. No other pack without the user.
+
+`tools/render.sh -b --factory-startup --disable-autoexec --python tools/blender/models/animal_set.py -- --source DIR
+--only wolf --export` writes the `.glb` and the texture (15 to 25 s an animal). Another animal:
+
+1. Look at the `.blend`: its mesh, materials, bones, actions. The set's rigs share their bone names (`Neck1`,
+   `FrontUpperLeg.L`, `Tail1`...), so regions go by bone prefix.
+2. A row in `SPECS`: the height at the withers in metres and in the file's units, the materials' parts, `puff` (volume
+   by region), the fur `cards`, the clips. A coat in `animal_coat.py` (`COATS`): colours by place on the body.
+3. `ANIMAL=wolf ANIMAL_SOURCE=DIR` with `render_sheet.py --bake` (the script's head has the call), then the game:
+   `content/maps/test/test-animals/`.
+4. The monsters.tsv row: `size` is `md3_stats.py`'s largest frame 0 extent, `speed` the spec's: the walk and run clips
+   are timed so that the feet do not slide at it (a wander is 0.4 of the speed). At least 6 frames a round, so a small
+   fast dog still slides a little.
+
+What made them look right: the source's flat colours and big flat eyes go (eyeballs of a natural size); fur is painted
+as strokes along a flow field, not as noise; tufts only where fur is long, their normals the skin's (the `.glb`'s
+material is named `fur`, and the game then does not turn normals to the eye, which drew black specks along the back).
+Both halves share the texture, so a coat is symmetrical: patches as of a pied cow need a texture of the whole animal.
+About 9,000 to 11,500 triangles, a villager's.

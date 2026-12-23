@@ -219,7 +219,7 @@ walker jogaudas 431 276 radius 6
 # village's pasture.
 monster sparrow 296 243 count 4 radius 3 wander 4
 monster dog 280 249 wander 8
-monster dog 419 274 wander 8
+monster dog_laika 419 274 wander 8
 monster hen 262 292 count 3 radius 2 wander 4
 monster hen 318 212 count 4 radius 2 wander 4
 monster hen 430 280 count 4 radius 2 wander 5

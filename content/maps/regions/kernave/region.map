@@ -200,6 +200,8 @@ monster hen 300 276 count 4 radius 2 wander 5
 monster hen 270 330 count 3 radius 2 wander 4
 monster dog 312 322 wander 6
 monster dog 262 300 wander 8
+# A carter's donkey by the cart in the yard (plan animal-models).
+monster donkey 306 259 wander 0
 monster sparrow 314 314 count 4 radius 3 wander 4
 monster cow 170 280 count 3 radius 4 wander 4
 monster goat 182 342 count 2 radius 2 wander 3.5
@@ -1042,7 +1044,7 @@ walker zlata 341 338 radius 4
 # Life in the districts: hens in the yards, a dog on the Slavic lane.
 monster hen 353 273 count 3 radius 2 wander 4
 monster hen 343 330 count 3 radius 2 wander 4
-monster dog 330 330 wander 6
+monster dog_laika 330 330 wander 6
 
 # The Baltic district's trades (plan kernave-shops): the inn, the market house with its wares outside, the smithy.
 door 309.40 281.98 screen town_inn yaw 186

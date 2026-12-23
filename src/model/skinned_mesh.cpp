@@ -231,8 +231,10 @@ bool SkinnedMesh::Load(const char fileName[]) {
 		}
 		if (pos == nullptr || nrm == nullptr || jnt == nullptr || wgt == nullptr)
 			return fail("a primitive without positions, normals, joints or weights");
-		if (prim.material != nullptr && prim.material->alpha_mode == cgltf_alpha_mode_mask)
+		if (prim.material != nullptr && prim.material->alpha_mode == cgltf_alpha_mode_mask) {
 			alphaCutoff = prim.material->alpha_cutoff;
+			furNormals = prim.material->name != nullptr && std::string_view(prim.material->name) == "fur";
+		}
 		const auto first = static_cast<std::uint32_t>(vertexCount);
 		for (size_t v = 0; v < pos->count; v++) {
 			std::array<float, 4> f{};

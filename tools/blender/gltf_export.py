@@ -95,8 +95,9 @@ def fold_bones(mesh_obj, rig, keep, action):
     return [b.name for b in dropped]
 
 
-def mask_material(path, cutoff):
-    """Rewrites the .glb at path with one material, alphaMode MASK at cutoff, on every primitive."""
+def mask_material(path, cutoff, name="cutout"):
+    """Rewrites the .glb at path with one material, alphaMode MASK at cutoff, on every primitive; its name "fur": the
+    game never turns the normals to the eye (SkinnedMesh::furNormals)."""
     import json
     import struct
 
@@ -105,7 +106,7 @@ def mask_material(path, cutoff):
     size, _ = struct.unpack_from("<I4s", data, 12)
     gltf = json.loads(data[20:20 + size])
     rest = data[20 + size:]
-    gltf["materials"] = [{"name": "cutout", "alphaMode": "MASK", "alphaCutoff": cutoff, "doubleSided": True}]
+    gltf["materials"] = [{"name": name, "alphaMode": "MASK", "alphaCutoff": cutoff, "doubleSided": True}]
     for mesh in gltf["meshes"]:
         for prim in mesh["primitives"]:
             prim["material"] = 0
@@ -116,7 +117,7 @@ def mask_material(path, cutoff):
         f.write(struct.pack("<4sII", b"glTF", 2, 12 + len(out)) + out)
 
 
-def export_glb(obj, rig, clips, path, keep=None, alpha_cutoff=None):
+def export_glb(obj, rig, clips, path, keep=None, alpha_cutoff=None, material="cutout"):
     """clips = [(action_name, file_suffix, frame_count)]: each becomes the animation clip_name(suffix), frame_count
     samples from its frame 0. keep: the bones to export as joints (fold_bones folds the others; None: all);
     alpha_cutoff: the texture's alpha cuts the mesh out at it (mask_material). Writes path (into its group folder,
@@ -200,7 +201,7 @@ def export_glb(obj, rig, clips, path, keep=None, alpha_cutoff=None):
         scene.frame_start, scene.frame_end, scene.render.fps = saved[2], saved[3], saved[4]
         scene.frame_set(saved[1])
     if alpha_cutoff is not None:
-        mask_material(path, alpha_cutoff)
+        mask_material(path, alpha_cutoff, material)
     size = os.path.getsize(path)
     print("Exported {} + {} -> {}: {} clips, {} bytes".format(obj.name, rig.name, path, len(clips), size))
     return size

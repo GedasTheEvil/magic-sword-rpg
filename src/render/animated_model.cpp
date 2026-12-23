@@ -78,8 +78,10 @@ void AnimatedModel::Show(const AnimPlayback& p, int textureId) const {
 	style.tint[3] = current.a;
 	const SkinnedMesh* skin = Skin();
 	Lighting::setMetalMask(skin == nullptr || skin->alphaCutoff < 0.f); // a cutout's alpha is not a metal mask
+	Lighting::setFurNormals(skin != nullptr && skin->furNormals);
 	draw(p, textureId, style, Lighting::use);
 	Lighting::setMetalMask(false);
+	Lighting::setFurNormals(false);
 }
 void AnimatedModel::Show(const AnimPlayback& p, int textureId, const DefaultShader::Style& style) const {
 	draw(p, textureId, style, DefaultShader::use);

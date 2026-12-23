@@ -93,6 +93,9 @@ DefaultShader::Fog emissiveFog();
 // Metal shine (plan metallic-shading) while set: the bound texture's alpha is a metal mask (255 matte, lower more
 // metal), not see-through; the draw's alpha is the colour's alone. The models set it (AnimatedModel::Show).
 void setMetalMask(bool on);
+// The model's normals are drawn as they are, never turned to the eye (plan animal-models: a fur card carries the normal
+// of the skin under it, so the tufts on the back's ridge are not lit from below).
+void setFurNormals(bool on);
 
 // Normal mapping (plan wall-normal-maps) while set: the next lit draws take their normals from this GL texture, a
 // tangent-space normal map on the bound texture's coordinates (u right, v up); 0 ends it. Ignored outside begin..end.

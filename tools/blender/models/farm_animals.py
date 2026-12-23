@@ -1,4 +1,4 @@
-"""Farm animals (plan village-animals): the cow, the goat and the dog on one quadruped build, each its own skinned
+"""Farm animals (plan village-animals): the cow and the goat on one quadruped build, each its own skinned
 media/models/monsters/animals/<name>.glb (plan skeletal-models) and texture media/textures/monsters/animals/<name>.png.
 
     CLI:  blender -b --python tools/blender/models/farm_animals.py -- [--export | --export-glb] [--only cow,goat]
@@ -7,7 +7,7 @@ media/models/monsters/animals/<name>.glb (plan skeletal-models) and texture medi
           /tmp/goat "goat_walk@90:0,4,8" "goat_idle@60:0,20,40" "goat_die@90:0,12,23"
 
 Blender space: Z up, real metres (the game scales the model to its row's size), the animal faces +Y (monsters.tsv
-`facing` 0, as the rat), its right side +X, its hooves or paws on the floor at z 0.
+`facing` 0, as the rat), its right side +X, its hooves on the floor at z 0.
 Rig: root, hips, chest, neck, head, a tail chain, and per leg upper, lower and foot. Every frame is posed from numbers:
 the body, neck and head as rigid turns round their pivots, the legs by two-bone IK toward foot targets (planted on
 the floor, or carried in body space), the tail an FK chain swaying. The pose is then lifted so its lowest body or leg
@@ -17,9 +17,10 @@ Clips (the engine plays about 14 frames a second; a loop's key N is key 0, frame
   walk  two cycles of a lateral-sequence walk (hind left, fore left, hind right, fore right), in place: a foot slides
         back STRIDE on the floor in its stance and swings forward lifted; the body bobs and rolls a little, the head
         nods with the steps. A cycle carries the body STRIDE metres in CYCLE frames.
-  idle  the cow and the goat graze: look about, lower the head to the grass, crop and chew, raise it again; the dog
-        stands, pants, looks about and wags. Starts and ends in the walk's frame 0 head.
+  idle  the cow and the goat graze: look about, lower the head to the grass, crop and chew, raise it again. Starts and
+        ends in the walk's frame 0 head.
   die   once, the last frame held (the corpse): the legs buckle, it drops and rolls onto its side, the legs stiff.
+The dogs, the donkey and the wolf are made from a ready-made set (animal_set.py, plan animal-models).
 """
 
 import math
@@ -47,40 +48,30 @@ REVIEW_VIEW = {"target": (0, 0, 0.7), "ortho": 3.0, "res": (560, 340)}
 # The body's lines along it, rump (0) to chest (1): u, back line, belly line (half heights from the middle), half width.
 PROFILE = [(0.0, 0.5, -0.3, 0.3), (0.05, 0.85, -0.65, 0.72), (0.15, 1.0, -0.86, 0.94), (0.3, 0.97, -0.98, 1.0), (0.5, 0.94, -1.08, 1.04),
            (0.7, 1.0, -1.0, 1.0), (0.85, 1.08, -0.92, 0.9), (0.95, 0.98, -0.62, 0.68), (1.0, 0.62, -0.25, 0.32)]
-DOG_PROFILE = [(0.0, 0.5, -0.25, 0.32), (0.05, 0.82, -0.5, 0.72), (0.15, 0.95, -0.6, 0.9), (0.35, 0.95, -0.62, 0.86), (0.55, 0.98, -0.85, 0.92),
-               (0.72, 1.0, -1.12, 1.0), (0.86, 1.04, -1.05, 0.92), (0.95, 0.95, -0.7, 0.66), (1.0, 0.6, -0.3, 0.3)]
 
 
 # Per animal: the body (rump y, chest y, middle height, half width, half height), the legs (hind and fore x, y and
 # joint height; upper, lower and foot radii), the neck base and the head joint, the head's rest pitch, the tail (base,
 # segments, length, root and tip radius, elevation at root and tip in degrees), the walk (stride metres, frames a
-# cycle) and the texture size. Colours: coat back, side and belly, a patch colour (none: no patches), hoof or paw,
+# cycle) and the texture size. Colours: coat back, side and belly, a patch colour (none: no patches), hoof,
 # nose, horn, inner ear.
 SPECS = {
     "cow": dict(
         body=(-0.95, 0.85, 1.0, 0.32, 0.36), hind=(0.2, -0.62, 0.95), fore=(0.2, 0.55, 0.92),
-        legr=(0.13, 0.058, 0.066), hoof=True, neck0=(0, 0.66, 1.1), head0=(0, 1.12, 1.22), hpitch=-40, hscale=1.1, neckr=(0.17, 0.2, 0.13, 0.15),
+        legr=(0.13, 0.058, 0.066), neck0=(0, 0.66, 1.1), head0=(0, 1.12, 1.22), hpitch=-40, hscale=1.1, neckr=(0.17, 0.2, 0.13, 0.15),
         tail=((0, -0.97, 1.26), 10, 0.85, 0.035, 0.018, -55, -88), tuft=0.06, stride=0.7, cycle=16, tex=1024, verts=2600,
-        walk_frames=32, idle_frames=64, die_frames=24, graze=True, view={"target": (0, 0, 0.75), "ortho": 3.2},
+        walk_frames=32, idle_frames=64, die_frames=24, view={"target": (0, 0, 0.75), "ortho": 3.2},
         col=dict(back=(0.36, 0.13, 0.06), side=(0.46, 0.18, 0.08), belly=(0.62, 0.34, 0.2), patch=(0.86, 0.83, 0.78),
                  hoof=(0.08, 0.06, 0.05), nose=(0.62, 0.38, 0.36), horn=(0.82, 0.76, 0.62), ear=(0.6, 0.36, 0.3),
                  eye=(0.02, 0.015, 0.012), udder=(0.78, 0.52, 0.48), tuft=(0.12, 0.06, 0.03))),
     "goat": dict(
         body=(-0.42, 0.38, 0.56, 0.15, 0.17), hind=(0.085, -0.28, 0.53), fore=(0.085, 0.25, 0.51),
-        legr=(0.07, 0.026, 0.03), hoof=True, neck0=(0, 0.28, 0.63), head0=(0, 0.5, 0.8), hpitch=-30, neckr=(0.075, 0.09, 0.055, 0.06),
+        legr=(0.07, 0.026, 0.03), neck0=(0, 0.28, 0.63), head0=(0, 0.5, 0.8), hpitch=-30, neckr=(0.075, 0.09, 0.055, 0.06),
         tail=((0, -0.43, 0.66), 4, 0.12, 0.028, 0.012, 50, 70), tuft=0.0, stride=0.42, cycle=12, tex=512, verts=2000,
-        walk_frames=24, idle_frames=56, die_frames=24, graze=True, view={"target": (0, 0, 0.45), "ortho": 1.7},
+        walk_frames=24, idle_frames=56, die_frames=24, view={"target": (0, 0, 0.45), "ortho": 1.7},
         col=dict(back=(0.72, 0.7, 0.66), side=(0.8, 0.78, 0.74), belly=(0.86, 0.84, 0.8), patch=None,
                  hoof=(0.14, 0.12, 0.1), nose=(0.36, 0.3, 0.28), horn=(0.42, 0.38, 0.32), ear=(0.7, 0.55, 0.5),
                  eye=(0.4, 0.28, 0.05), beard=(0.62, 0.6, 0.56))),
-    "dog": dict(
-        body=(-0.36, 0.33, 0.46, 0.12, 0.145), hind=(0.075, -0.25, 0.45), fore=(0.075, 0.22, 0.42),
-        legr=(0.06, 0.028, 0.034), hoof=False, neck0=(0, 0.25, 0.52), head0=(0, 0.37, 0.63), hpitch=-8, hscale=1.3, neckr=(0.07, 0.08, 0.055, 0.06),
-        tail=((0, -0.37, 0.54), 8, 0.36, 0.034, 0.014, 15, 75), tuft=0.0, stride=0.4, cycle=10, tex=512, verts=2000,
-        walk_frames=20, idle_frames=48, die_frames=24, graze=False, prof=DOG_PROFILE, view={"target": (0, 0, 0.4), "ortho": 1.5},
-        col=dict(back=(0.16, 0.12, 0.09), side=(0.42, 0.3, 0.18), belly=(0.7, 0.58, 0.42), patch=None,
-                 hoof=(0.36, 0.27, 0.17), nose=(0.03, 0.025, 0.02), horn=(0.5, 0.5, 0.5), ear=(0.18, 0.13, 0.1),
-                 eye=(0.1, 0.06, 0.02), tongue=(0.8, 0.36, 0.38))),
 }
 
 
@@ -457,8 +448,8 @@ class Animal:
         y0, y1, zm, rx, rz = self.y0, self.y1, self.zm, self.rx, self.rz
         ln = y1 - y0
         # Along the body from the rump (0) to the chest (1): the back line and the belly line (in half heights from the
-        # middle) and the half width; the dog's chest deep, its belly tucked up.
-        prof = self.s.get("prof", PROFILE)
+        # middle) and the half width.
+        prof = PROFILE
         keys = [((0, y0 + u * ln, zm + (top + bot) / 2 * rz), wx * rx, (top - bot) / 2 * rz) for u, top, bot, wx in prof]
         w = chain_weights([V((0, y0 - 0.1, zm)), self.chest, self.neck0], ["hips", "chest"], blend=0.15 * ln)
         b.add(tube(keys, sub=4, n=28, ref=UP, shape=flank, bulge=(0.02 * ln, 0.02 * ln)), M["coat"], w)
@@ -507,20 +498,9 @@ class Animal:
             hp(b, tube([((0.03 * sd, 0.04, 0.07), 0.018, 0.016), ((0.05 * sd, 0.0, 0.13), 0.015, 0.013), ((0.065 * sd, -0.07, 0.16), 0.011, 0.01),
                         ((0.075 * sd, -0.13, 0.14), 0.004, 0.004)], sub=3, n=8, ref=V((sd, 0, 0))), M["horn"], hard=True)
 
-    def head_dog(self, b, M):
-        hp = self.head_part
-        hp(b, ellipsoid((0, 0.04, 0.02), (0.07, 0.07, 0.085), n=14, rings=7, axis=FWD, ref=UP), M["coat"])
-        hp(b, tube([((0, 0.08, -0.0), 0.05, 0.05), ((0, 0.16, -0.015), 0.035, 0.033), ((0, 0.205, -0.02), 0.027, 0.025)], sub=2, n=12, ref=UP), M["coat"])
-        hp(b, ellipsoid((0, 0.21, -0.012), (0.018, 0.015, 0.012), n=8, rings=4, axis=FWD, ref=UP), M["nose"])
-        hp(b, ellipsoid((0, 0.17, -0.045), (0.016, 0.004, 0.03), n=8, rings=4, axis=FWD, ref=UP), M["tongue"], hard=True)
-        self.eyes(b, M, (0.04, 0.09, 0.045), 0.011)
-        for sd in (1, -1):
-            hp(b, tube([((0.04 * sd, 0.01, 0.07), 0.028, 0.01), ((0.05 * sd, 0.005, 0.11), 0.018, 0.008), ((0.055 * sd, 0.0, 0.14), 0.003, 0.003)],
-                       sub=2, n=8, ref=FWD), M["coat"], hard=True)
-
     def build_legs(self, b, M):
         """One loft per leg from inside the body down the thigh, the knee, the hock and the cannon to the fetlock,
-        blended over its three bones; a hoof (or a paw) under it."""
+        blended over its three bones; a hoof under it."""
         ru, rl, rf = self.s["legr"]
         for leg in self.legs:
             n, hip, ankle, foot = leg["name"], leg["hip"], leg["ankle"], leg["foot"]
@@ -532,12 +512,8 @@ class Animal:
                     (fet, rl * 0.9, rl * 0.95), (foot, rf * 0.8, rf * 0.85)]
             w = chain_weights([top, knee, ankle, foot], ["upper" + n, "lower" + n, "cannon" + n], blend=rl * 1.5)
             b.add(tube(keys, sub=3, n=14, ref=normal), M["coat"], w, tag="leg")
-            if self.s["hoof"]:
-                mark_hard(b, lambda: b.add(tube([(foot + V((0, 0, rf * 0.2)), rf * 0.85, rf * 0.9), (V((foot.x, foot.y + rf * 0.15, 0.003)), rf * 1.05, rf * 1.15)],
-                                                sub=1, n=12, ref=FWD), M["hoof"], "foot" + n, tag="leg"))
-            else:
-                b.add(ellipsoid(V((foot.x, foot.y + rf * 0.45, rf * 0.5)), (rf * 0.95, rf * 0.5, rf * 1.35), n=12, rings=6, axis=FWD, ref=UP),
-                      M["hoof"], "foot" + n, tag="leg")
+            mark_hard(b, lambda: b.add(tube([(foot + V((0, 0, rf * 0.2)), rf * 0.85, rf * 0.9), (V((foot.x, foot.y + rf * 0.15, 0.003)), rf * 1.05, rf * 1.15)],
+                                            sub=1, n=12, ref=FWD), M["hoof"], "foot" + n, tag="leg"))
 
     def build_extras(self, b, M):
         if self.name == "cow":
@@ -639,25 +615,18 @@ class Animal:
         ln = self.y1 - self.y0
         p.update(z=0.012 * ln * math.cos(2 * w), roll=1.5 * math.sin(w), yaw=1.0 * math.cos(w), pitch=0.6 * math.sin(2 * w),
                  flex_y=-2 * math.cos(w), np=2.5 * math.sin(2 * w + 0.8), hp=-1.5 * math.sin(2 * w + 0.8), ny=2 * math.cos(w),
-                 tsway=10 if self.name != "dog" else 22, tphase=cycles * t * (2 if self.name == "dog" else 1))
+                 tsway=10, tphase=cycles * t)
         p["feet"] = {leg["name"]: self.gait(leg, cycles * t) for leg in self.legs}
         return p
 
     def idle_params(self, f, frames):
-        if self.s["graze"]:
-            # Look about, lower the head to the grass, crop and chew, raise it; the head ends where it began.
-            down = smoothstep(0.16, 0.32, f / frames) * (1 - smoothstep(0.8, 0.96, f / frames))
-            look = math.sin(2 * math.pi * f / frames) * (1 - down)
-            crop = math.sin(2 * math.pi * f * 5 / frames) * down
-            reach = 68 if self.name == "cow" else 58
-            p = dict(self.REST, np=-reach * down + 2 * crop, hp=-25 * down + 3 * crop, ny=12 * look + 4 * crop * down, hy=6 * look,
-                     hr=3 * crop, fdrop=0.02 * down, tsway=8, tphase=2 * f / frames)
-        else:
-            w = 2 * math.pi * f / frames
-            pant = math.sin(8 * w)
-            p = dict(self.REST, z=0.002 * pant, np=3 * math.sin(w) + 1.0 * pant, hp=-1.0 * pant, ny=18 * math.sin(w + 0.4), hy=10 * math.sin(w + 0.9),
-                     hr=6 * math.sin(2 * w), tsway=35, tphase=6 * f / frames, tlift=8)
-        return p
+        # Look about, lower the head to the grass, crop and chew, raise it; the head ends where it began.
+        down = smoothstep(0.16, 0.32, f / frames) * (1 - smoothstep(0.8, 0.96, f / frames))
+        look = math.sin(2 * math.pi * f / frames) * (1 - down)
+        crop = math.sin(2 * math.pi * f * 5 / frames) * down
+        reach = 68 if self.name == "cow" else 58
+        return dict(self.REST, np=-reach * down + 2 * crop, hp=-25 * down + 3 * crop, ny=12 * look + 4 * crop * down, hy=6 * look,
+                    hr=3 * crop, fdrop=0.02 * down, tsway=8, tphase=2 * f / frames)
 
     def die_keys(self, frames):
         e = frames - 1

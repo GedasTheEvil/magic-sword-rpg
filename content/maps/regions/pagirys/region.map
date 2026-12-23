@@ -1527,7 +1527,7 @@ monster rat_giant 174 292
 monster hen 221 263 count 4 radius 2 wander 5
 monster hen 241 299 count 3 radius 2 wander 4
 monster dog 233 259 wander 6
-monster dog 182 284 wander 8
+monster dog_laika 182 284 wander 8
 monster crow 148 300 count 3 radius 6 wander 8
 monster crow 140 268 count 2 radius 4 wander 6
 monster sparrow 228 290 count 4 radius 3 wander 4

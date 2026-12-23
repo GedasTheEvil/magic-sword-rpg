@@ -1,0 +1,41 @@
+# test-animals: first draft by tools/map/region_gen.py (plan map-tools):
+#   python3 tools/map/region_gen.py test-animals --out content/maps/test/test-animals --size 128 --seed 12 --hills 4 --flat 64,64,48
+# From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
+region test-animals
+heights heights.png scale 0.01 base -20
+surfaces surfaces.png
+surface 0 grass
+surface 1 dirt
+surface 2 sand
+surface 3 road
+surface 4 rock
+surface 5 lakebed
+surface 6 field
+surface 7 forest
+surface 8 moss
+water 0
+start 64 78 yaw 0
+
+# flat spot (a town): 64 64 radius 48
+
+# edge north|east|south|west REGION DAYS
+# decor ID X Z [yaw DEG]  (forests and house sets: tools/map/decor.py)
+# monster ID X Z [count N] [radius METRES]
+# door X Z screen ID  |  door X Z map NAME entrance ID
+
+# The animals made from the ready-made set (plan animal-models, tools/blender/models/animal_set.py) beside today's cow: a
+# row to walk along, the people for the size; the wolf waits in the north, it attacks who comes near.
+monster cow 52 70 wander 0
+monster cow_set 57 70 wander 0
+walker villager 60.5 70 radius 0
+monster donkey 64 70 wander 0
+monster dog 67.5 70.5 wander 0
+walker linas 70 70 radius 0
+monster dog_laika 72.5 70.5 wander 0
+# The same ones walking about.
+monster cow_set 48 88 count 2 radius 3 wander 5
+monster donkey 64 92 wander 5
+monster dog 76 88 wander 5
+monster dog_laika 82 86 wander 5
+monster wolf 64 36 wander 0
+walker linas 66.5 36 radius 0

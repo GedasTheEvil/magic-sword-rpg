@@ -58,8 +58,12 @@ baltic_guard	Guard	baltic_guard	1	baltic_guard_1		1.84		villager	60	10	12	2d6	3	
 leitis_guard	Leitis	leitis_guard	1	leitis_1		1.88		villager	160	28	24	4d6	3.2	600												hostile	reckless	35	2.2	8d10		0										60% 3
 order_guard	Man-at-arms	order_guard	1	order_guard_1		2.29		villager	140	30	22	3d8	3	500												hostile	reckless	35	2.2	8d10		0										60% 3
 cow	Cow	cow	1	cow		2.8		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1			6											yes
+cow_set	Cow	cow	2	cow_set		2.69		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1			6											yes
+donkey	Donkey	donkey	1	donkey		1.84		animal	30	3	0	1d2	2.2	4												timid	reckless	12	1			6											yes
+wolf	Wolf	wolf	1	wolf		1.68			26	4	8	2d4	4.5	55												hostile	wary	18	2			8											yes
 goat	Goat	goat	1	goat		1.2		animal	16	2	0	1d2	2.8	3												timid	reckless	12	1			6											yes
-dog	Dog	dog	1	dog		1.25		animal	18	2	0	1d2	4.5	4												timid	reckless	15	1			8											yes
+dog	Village spitz	dog	1	dog_spitz		0.92		animal	18	2	0	1d2	4.5	4												timid	reckless	15	1			8											yes
+dog_laika	Laika	dog	2	dog_laika		1.1		animal	18	2	0	1d2	4.5	4												timid	reckless	15	1			8											yes
 hen	Hen	hen	1	hen		0.55		animal	3	0	0	1d2	2.5	1												timid	reckless	8	1			4		2.5									yes
 crow	Hooded crow	crow	1	crow		0.45		animal	4	1	0	1d2	6	1												timid	reckless	14	1		yes	5		7									yes
 sparrow	Sparrow	sparrow	1	sparrow		0.18		animal	1	0	0	1d2	6	0												timid	reckless	10	1		yes	3		4									yes

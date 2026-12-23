@@ -1,0 +1,6 @@
+# Plan animal-models: Belozersk's market square, a trader's donkey by the cart; the dogs are in the streets.
+map belozersk
+at 296 287
+face 40
+time 11:00
+weather clear

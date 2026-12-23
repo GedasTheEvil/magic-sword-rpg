@@ -1,6 +1,6 @@
 # Animal models from a ready-made set: a trial with the wolf and the cow
 
-Status: draft 2026-12-22, size M, needs nothing first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs nothing first.
 
 ## Idea
 
@@ -31,12 +31,26 @@ question: a trial with two animals first, the user judges it.
 * The trial replaces nothing: today's cow stays, the new models get rows of their own on a test map.
 * Shots for the user: the new cow beside today's cow and a villager, the wolf beside a villager, by day, near and at
   10 m, standing and mid-walk.
+* **Added 2026-12-23** (the user: "I have now added a donkey and 2 breeds of dogs to use in the game instead of the
+  current dog"): the set's husky and shiba replace today's dog in every town, mixed, with its behaviour and numbers, in
+  coats of local dogs: a wolf-grey laika and a red-brown village spitz. Old saves keep the id `dog` (the spitz). The
+  donkey is a new farm animal, one in Kernavė and one in Belozersk.
 * The verdict decides the next drafts: good, the [wolves](wolves.feature.draft.opus.md) plan uses this wolf, and a
   draft replaces the farm animals; not good, a better single mesh on a Rigify skeleton. Write it here.
 * modeling.md: how an animal is made from the set.
+
+## Done
+
+`tools/blender/models/animal_set.py` and `animal_coat.py`; [modeling.md](../modeling.md#animals-from-the-set). Rows
+`wolf`, `cow_set` (both on the test map only), `dog`, `dog_laika`, `donkey`. The engine: an optional `run` clip for a
+chase or a flight, and fur cards lit by the skin's normals. The old dog's model and its part of `farm_animals.py` are
+gone. The set's Google Drive was over its quota, the user downloaded the files; the pack's licence file was not seen, its
+page says CC0.
 
 ## Play-test
 
 * `bin/game --play tests/play/animal-models.txt` (a test map): today's cow, the new cow, the wolf and a villager side by
   side. Walk round them: do the new ones fit the people and the world better than today's cow?
-* The wolf attacks: walk, run, bite and death look natural.
+* `bin/game --play tests/play/animal-models.town.txt`: Belozersk, the donkey by the traders' cart, dogs in the streets.
+* Hit a dog, the donkey or the new cow: it gallops away.
+* The wolf (40 m north on the test map) attacks: walk, run, bite and death look natural.

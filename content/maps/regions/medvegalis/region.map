@@ -348,7 +348,7 @@ monster hen 268 326 count 3 radius 2 wander 4
 monster hen 238 244 count 3 radius 2 wander 3
 monster dog 322 312 wander 6
 monster dog 262 312 wander 8
-monster dog 190 196 wander 6
+monster dog_laika 190 196 wander 6
 monster sparrow 316 302 count 4 radius 3 wander 4
 monster cow 235 346 count 3 radius 3 wander 4
 monster goat 236 298 count 3 radius 3 wander 4

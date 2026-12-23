@@ -94,6 +94,7 @@ uniform float uEmissive;
 // 1 = the texture's alpha is the metal mask (plan metallic-shading): 1 matte, 0 all metal; the draw's alpha is
 // vColour's alone.
 uniform float uMetalMask;
+uniform float uFurNormals; // fur cards carry the skin's normals (plan animal-models): not turned to the eye
 // 1 = uNormalTex is a tangent-space normal map (plan wall-normal-maps): u right, v up, read at vUv * uNormalUv.xy +
 // uNormalUv.zw ((1, 1, 0, 0): uTex's coordinates; a decal: the wall's under it, plan decal-normal-maps).
 uniform float uNormalMap;
@@ -333,7 +334,7 @@ void main() {
 	}
 	vec3 n = normalize(vNormal);
 	vec3 view = uOrtho > 0.5 ? vec3(0.0, 0.0, -1.0) : vPos; // from the eye to the fragment
-	if (dot(n, view) > 0.0) // two-sided: the winding in the old models and tiles is not consistent
+	if (uFurNormals < 0.5 && dot(n, view) > 0.0) // two-sided: the winding in the old models and tiles is not consistent
 		n = -n;
 	vec3 surface = n; // before the normal map: the shadows' lookups start off the surface along it
 	vec3 light = uAmbient;
@@ -430,7 +431,8 @@ struct Uploaded {
 	bool valid = false;
 	Mat4 projection, modelView;
 	std::array<float, 4> tint{};
-	float emissive = 0.f, metalMask = 0.f, normalMap = 0.f, ownNormal = 0.f, blend = 0.f, alphaRef = 0.f, edgeDim = 0.f;
+	float emissive = 0.f, metalMask = 0.f, furNormals = 0.f, normalMap = 0.f, ownNormal = 0.f, blend = 0.f,
+		  alphaRef = 0.f, edgeDim = 0.f;
 	float skinned = 0.f;
 	std::array<float, 4> normalUv{};
 	std::array<float, 2> normalReach{};
@@ -441,8 +443,8 @@ struct Program {
 	GLuint id = 0;
 	GLint ambient = -1, fog = -1, fogStart = -1, sunDir = -1, sunColour = -1, emissive = -1, count = -1, pos = -1,
 		  colour = -1;
-	GLint blend = -1, skinned = -1, metalMask = -1, normalMap = -1, normalUv = -1, normalReach = -1, ownNormal = -1,
-		  ortho = -1, alphaRef = -1;
+	GLint blend = -1, skinned = -1, metalMask = -1, furNormals = -1, normalMap = -1, normalUv = -1, normalReach = -1,
+		  ownNormal = -1, ortho = -1, alphaRef = -1;
 	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;
 	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
 	GLint sunCascades = -1, sunMap = -1, sunTexel = -1, sunEnd = -1, sunStrength = -1;
@@ -459,6 +461,7 @@ struct State {
 	float ortho = 0.f;
 	float emissive = 0.f;
 	float metalMask = 0.f;
+	float furNormals = 0.f;
 	float normalMap = 0.f; // setNormalMap
 	float ownNormal = 0.f; // setOwnNormalMap
 	std::array<float, 4> normalUv = SAME_UV; // mapNormalQuad
@@ -521,6 +524,7 @@ Program build(WideLines::Stage stage, const char* defines) {
 	p.blend = at("uBlend");
 	p.skinned = at("uSkinned");
 	p.metalMask = at("uMetalMask");
+	p.furNormals = at("uFurNormals");
 	p.normalMap = at("uNormalMap");
 	p.normalUv = at("uNormalUv");
 	p.normalReach = at("uNormalReach");
@@ -782,6 +786,7 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 	Uploaded& held = core.held;
 	setFloat(held.valid, core.emissive, held.emissive, gState.emissive);
 	setFloat(held.valid, core.metalMask, held.metalMask, gState.metalMask);
+	setFloat(held.valid, core.furNormals, held.furNormals, gState.furNormals);
 	setFloat(held.valid, core.normalMap, held.normalMap, gState.normalMap);
 	setFloat(held.valid, core.ownNormal, held.ownNormal, gState.ownNormal);
 	if (!held.valid || held.normalUv != gState.normalUv) {
@@ -836,6 +841,7 @@ DefaultShader::Fog Lighting::emissiveFog() {
 }
 
 void Lighting::setMetalMask(bool on) { gState.metalMask = on ? 1.f : 0.f; }
+void Lighting::setFurNormals(bool on) { gState.furNormals = on ? 1.f : 0.f; }
 
 void Lighting::setNormalMap(unsigned texture, const NormalReach& reach) {
 	const float on = texture != 0 && gActive ? 1.f : 0.f;

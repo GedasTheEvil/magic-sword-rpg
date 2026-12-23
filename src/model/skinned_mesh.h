@@ -56,6 +56,8 @@ class SkinnedMesh {
 	// A material of alphaMode MASK on a primitive (plan mpfb-brows-walkers: card hair): its alphaCutoff, the texture's
 	// alpha at or below it cut out (DefaultShader::Kind::AlphaTest); -1: opaque, the alpha a metal mask as an MD3's.
 	float alphaCutoff = -1.f;
+	// Its material is named "fur" (plan animal-models): cards with the skin's normals, drawn as they are.
+	bool furNormals = false;
 	// Applied after the skinning: the model's scale and offset (Centrify / Normalize), as an Md3Mesh's vertices.
 	ModelNormalization normalization;
 

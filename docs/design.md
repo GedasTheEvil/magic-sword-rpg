@@ -1116,8 +1116,8 @@ rest (Anubis, ushabti, mummies, crocodile, hippo, scarab, mimic jar) go (plan
 [dungeon-crawl-cleanup](plan/dungeon-crawl-cleanup.tooling.draft.opus.md)).
 
 **Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, goats, dogs and
-hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; models `farm_animals.py`, `birds.py`, clip
-set `animal`: walk, idle, die, a bird's fly). They never fight and never turn hostile: a hit sends the animal and its
+hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; models `farm_animals.py`, `birds.py`,
+`animal_set.py`, clip set `animal`: walk, idle, die, a bird's fly, `run` when it flees). They never fight and never turn hostile: a hit sends the animal and its
 kind that sees it fleeing (a farm animal then goes home, its `monster` line's `wander R` its home area: a yard, a
 meadow, a pen). A click on one (free look's crosshair too) does not attack it: the message line says "Cow can't talk"; Q
 still attacks the closest monster, animals too, and an aimed spell still aims at one, and a free shot ([Combat](#combat)) hits one on its path (the user, 2026-12-18, plan
@@ -1126,6 +1126,10 @@ party and the birds take wing, then land where they lost it, on open ground. Lik
 killed: a little experience, no gold, no reaction of the villagers, but in a sacred
 forest ([Reputation](#reputation)). Dogs neither bark nor follow;
 no animal sounds yet.
+Two kinds of dog (plan animal-models, the user 2026-12-23), alike but for looks: the red-brown **village spitz** (`dog`)
+and the bigger wolf-grey **laika** (`dog_laika`), a northern hunting dog; mixed in every town, more laikas in the Slavic
+north. No husky masks, no Shiba white: dogs of this land. **Donkeys** are rare here: one by a carter's cart in Kernavė,
+one by the traders' carts in Belozersk.
 
 **The bog cave** (plan bog-cave, 2026-12-23; the agent's choices, open to change): the dead's lair,
 `content/maps/dungeons/bog-cave/`, its plank door in a hummock at the south shore of Raganų raistas' deepest pool. A dry

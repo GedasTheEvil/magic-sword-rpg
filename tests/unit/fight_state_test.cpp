@@ -783,9 +783,29 @@ TEST_CASE("magic-normal-spells: a party spell through the fight: Torchlight's bu
 	CHECK(says(f.fight.takeEvents(), "Eglė casts Torchlight"));
 }
 
+TEST_CASE(
+	"animal-models: the two dogs differ in name and model alone; a save's killed dog that is a laika now is let be"
+) {
+	const Tables& tables = shipped().tables;
+	const MonsterRow* spitz = tables.monster("dog"); // the id old saves and maps know
+	const MonsterRow* laika = tables.monster("dog_laika");
+	REQUIRE(spitz != nullptr);
+	REQUIRE(laika != nullptr);
+	CHECK(spitz->model != laika->model);
+	CHECK(spitz->hp == laika->hp);
+	CHECK(spitz->speed == laika->speed);
+	CHECK(spitz->temper == laika->temper);
+	CHECK(spitz->shy == laika->shy);
+	Field f;
+	f.maps["field"].kills["dog:2#0"] = {.x = 60.f, .z = 40.f};
+	f.enter("field");
+	REQUIRE(f.fight.monsters().size() == 1);
+	CHECK(f.fight.monsters()[0].alive());
+}
+
 TEST_CASE("animal-click-no-attack: a click refuses a timid monster alone, naming it") {
 	const Tables& tables = shipped().tables;
-	for (const char* id : {"cow", "goat", "dog", "hen", "crow", "sparrow"}) {
+	for (const char* id : {"cow", "goat", "dog", "dog_laika", "donkey", "hen", "crow", "sparrow"}) {
 		CAPTURE(id);
 		const MonsterRow* row = tables.monster(id);
 		REQUIRE(row != nullptr);

@@ -69,8 +69,10 @@ monster hen 283 263 count 3 radius 2 wander 4
 monster hen 322 332 count 4 radius 2 wander 4
 monster hen 360 272 count 3 radius 2 wander 4
 monster dog 306 292 wander 7
-monster dog 262 240 wander 8
-monster dog 308 199 wander 5
+monster dog_laika 262 240 wander 8
+monster dog_laika 308 199 wander 5
+# A trader's donkey by the carts on the market square (plan animal-models).
+monster donkey 290.5 279.5 wander 0
 monster sparrow 299 270 count 5 radius 3 wander 4
 monster cow 190 320 count 4 radius 5 wander 5
 monster goat 214 300 count 3 radius 3 wander 4

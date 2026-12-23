@@ -36,9 +36,10 @@ ModelState clipOf(const Monster& m, const ModelInfo& info) {
 		return ModelState::AttackRanged;
 	case MonsterState::Dead:
 		return ModelState::Die;
-	case MonsterState::Wander:
 	case MonsterState::Chase:
-	case MonsterState::Flee:
+	case MonsterState::Flee: // at full speed (plan animal-models)
+		return info.Clip(ModelState::Run).present ? ModelState::Run : ModelState::Move;
+	case MonsterState::Wander:
 	case MonsterState::Home:
 		return ModelState::Move;
 	}

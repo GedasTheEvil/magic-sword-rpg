@@ -655,16 +655,16 @@ def tri_count(obj):
     return sum(len(p.vertices) - 2 for p in obj.data.polygons)
 
 
-def export_glb(obj, rig, base, clips, category, models_dir=None, keep=None, alpha_cutoff=None):
+def export_glb(obj, rig, base, clips, category, models_dir=None, keep=None, alpha_cutoff=None, material="cutout"):
     """The skinned .glb of plan skeletal-models: media/models/<category>/<base>.glb, every clip of clips
     ([(action_name, file_suffix, frame_count)], as export_files) a named animation (tools/blender/gltf_export.py);
     keep: the bones exported as joints, the others folded into them (gltf_export.fold_bones); alpha_cutoff: the
-    texture's alpha cuts the mesh out (card hair, gltf_export.mask_material)."""
+    texture's alpha cuts the mesh out (card hair, gltf_export.mask_material); material: "fur" for fur cards."""
     models_dir = models_dir or os.path.join(REPO, "media", "models", category)
     p = os.path.join(REPO, "tools", "blender", "gltf_export.py")
     g = {"__file__": p, "__name__": "gltf_export"}
     exec(open(p).read(), g)
-    return g["export_glb"](obj, rig, clips, os.path.join(models_dir, base + ".glb"), keep, alpha_cutoff)
+    return g["export_glb"](obj, rig, clips, os.path.join(models_dir, base + ".glb"), keep, alpha_cutoff, material)
 
 
 def export_files(obj, rig, base, clips, category, models_dir=None):

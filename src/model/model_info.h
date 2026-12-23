@@ -25,9 +25,10 @@ enum class ModelState : unsigned char {
 	DragPull = 12, // stepping back, pulling it
 	DragPush = 13, // stepping forward, pushing it
 	DragDown = 14, // standing to bent over; its frame follows Player::crouchPhase
-	Fly = 15 // a bird on the wing (plan village-animals)
+	Fly = 15, // a bird on the wing (plan village-animals)
+	Run = 16 // a chase or a flight at full speed (plan animal-models); without the clip the walk stands in
 };
-constexpr int MODEL_STATE_COUNT = 16;
+constexpr int MODEL_STATE_COUNT = 17;
 
 // The game's update tick (the sim steps every UPDATE_TICK_MS).
 constexpr int UPDATE_TICK_MS = 16;
@@ -77,14 +78,16 @@ struct ClipFile {
 using ClipFiles = std::vector<ClipFile>;
 
 // Monsters: <name>.md3 move, _att attack, _die die, optional _idle (e.g. a bat on the ceiling), _jump (a leap) and
-// _climb (a climber on a ladder, its back to the camera).
+// _climb (a climber on a ladder, its back to the camera), _run (a chase or a flight at full speed; the wolf's, plan
+// animal-models).
 inline const ClipFiles MONSTER_CLIPS = {
 	{ModelState::Move, "", true, true},
 	{ModelState::Attack, "_att", true, true},
 	{ModelState::Die, "_die", true, false},
 	{ModelState::Idle, "_idle", false, true},
 	{ModelState::Jump, "_jump", false, false},
-	{ModelState::Climb, "_climb", false, true}
+	{ModelState::Climb, "_climb", false, true},
+	{ModelState::Run, "_run", false, true}
 };
 // Sand burrowers (the worm, Rerek; MonsterKind::sandBurrow): the MONSTER_CLIPS and an optional _rise, played once as
 // it bursts up out of the sand and backwards as it dives (Monster::showBurrow, plan worm-boss).
@@ -199,13 +202,15 @@ inline const ClipFiles VILLAGER_CLIPS = {
 	{ModelState::AttackRanged, "_att_ranged", false, false}
 };
 // Animals (plan village-animals; tools/blender/models/farm_animals.py, birds.py): the skinned <name>.glb, its clip
-// "base" the walk, the reference, "idle" (grazing, pecking), "die" once, and a bird's "fly" (flapping, aloft). They
-// never fight: no attack clip (the reference stands in).
+// "base" the walk, the reference, "idle" (grazing, pecking), "die" once, a bird's "fly" (flapping, aloft), and "run",
+// the gallop it flees at (plan animal-models, tools/blender/models/animal_set.py). They never fight: no attack clip
+// (the reference stands in).
 inline const ClipFiles ANIMAL_CLIPS = {
 	{ModelState::Move, "", true, true},
 	{ModelState::Idle, "_idle", true, true},
 	{ModelState::Die, "_die", true, false},
-	{ModelState::Fly, "_fly", false, true}
+	{ModelState::Fly, "_fly", false, true},
+	{ModelState::Run, "_run", false, true}
 };
 // The player: <name>.md3 idle (standing), _walk, _die, optional _jump, _climb and the crouch's _crouch (still),
 // _crouch_walk and _crouch_down (standing to crouched), the drag's _drag (still), _drag_pull, _drag_push and _drag_down
