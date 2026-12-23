@@ -57,22 +57,25 @@ using Strings = std::vector<std::string>;
 
 TEST_CASE("order-shops: the church and each shop have a door and one person inside") {
 	std::vector<std::string> errors;
-	const std::optional<Region> region =
-		loadRegion(Paths::findDir(CONTENT_DIR "maps", "ritterburg"), shipped().tables, errors);
+	const std::optional<Region> region = loadRegion(
+		Paths::findDir(CONTENT_DIR "maps", "ritterburg"),
+		shipped().tables,
+		errors
+	);
 	REQUIRE(region.has_value());
 	for (const auto& [building, person] :
-		 {std::pair{"order_church", "gerold"},
-		  std::pair{"order_books", "ambrosius"},
-		  std::pair{"order_inn", "kunigunde"},
-		  std::pair{"order_merchant", "dieter"},
-		  std::pair{"order_armourer", "reinhold"}}) {
+		 {std::pair{"brick_church", "gerold"},
+		  std::pair{"scriptorium", "ambrosius"},
+		  std::pair{"crossed_keys", "kunigunde"},
+		  std::pair{"merchant_store", "dieter"},
+		  std::pair{"armoury", "reinhold"}}) {
 		CAPTURE(building);
 		CHECK(std::ranges::count(region->text.doors, building, &RegionDoor::screen) == 1);
 		const std::vector<const NpcRow*> inside = shipped().tables.peopleIn(building);
 		REQUIRE(inside.size() == 1);
 		CHECK(inside[0]->id == person);
 	}
-	const BuildingRow* church = shipped().tables.building("order_church");
+	const BuildingRow* church = shipped().tables.building("brick_church");
 	REQUIRE(church != nullptr);
 	CHECK(church->heal > 0);
 	CHECK(church->donate > 0);
@@ -90,7 +93,7 @@ TEST_CASE("order-shops: every normal spell of the elemental and self schools as 
 	const ShopRow& books = shop("ambrosius");
 	CHECK(books.guild.empty());
 	size_t n = 0;
-	for (const SpellRow& spell : shipped().party.spells) {
+	for (const SpellRow& spell : shipped().tables.spells) {
 		if (spell.rank != Rank::Normal || spell.school == Skill::Light || spell.school == Skill::Dark)
 			continue;
 		CAPTURE(spell.id);
@@ -132,10 +135,12 @@ TEST_CASE("order-shops: food and a bed at the inn, trade at the other three") {
 		CAPTURE(id);
 		const NpcRow* who = shipped().tables.npc(id);
 		const Talker talker{who, &shipped().talk.at(who->talk), &shop(id)};
-		CHECK(std::ranges::contains(
-			talkOptions(talker, defaultParty(shipped().party), shipped().tables, shipped().party),
-			TalkOption::Kind::Trade,
-			&TalkOption::kind
-		));
+		CHECK(
+			std::ranges::contains(
+				talkOptions(talker, defaultParty(shipped().party), shipped().tables, shipped().party),
+				TalkOption::Kind::Trade,
+				&TalkOption::kind
+			)
+		);
 	}
 }

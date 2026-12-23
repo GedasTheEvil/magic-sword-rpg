@@ -1,12 +1,6 @@
 # Master Reinhold, the armourer of Ritterburg (plan order-shops): the only one who sells crossbows and teaches the
-# skill. He speaks Germanic and the Olden tongue. His lessons follow his stock (no `learn` lines).
+# skill. He speaks Germanic and the Olden tongue. His lessons follow his stock (no `learn` lines, plan
+# skill-teachers); no topics, so that Trade stays on the first page.
 greeting
-Stand up straight. Hm. I can fit you, all of you, though one will take some hammering.
-
-topic crossbows Crossbows
-Outside this town you will not find one for sale, nor anyone to teach it. A week of practice and a farmer can stop a
-knight. That is why the commander counts my bolts.
-
-topic harness The knight's harness
-The best work in this house. It asks for a man who already knows how to carry heavy armour; on anyone else it is a very
-dear bucket.
+Stand up straight. Hm. I can fit you, all of you. Outside this town you will find no crossbow for sale and no one to
+teach it: a week of practice, and a farmer can stop a knight. That is why the commander counts my bolts.

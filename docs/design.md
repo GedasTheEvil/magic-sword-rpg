@@ -118,6 +118,15 @@ without Germanic where to learn it. Five men-at-arms at the castle's gate and ya
 townsfolk in the streets, who speak only Germanic; outside the walls four of the conquered Balts, who speak only Baltic.
 All walkers stand under the town's law: attack one and all fight, the men-at-arms among them.
 
+**Ritterburg's church and trades** (plan [order-shops](plan/order-shops.feature.md); names, stock and prices the agent's):
+the church (Father Gerold, Germanic and Latin; heals 50, donation 50, teaches what a church does), and in the square's and
+the main street's houses four traders who speak Germanic and the Olden tongue: Ambrosius the scrivener (a spell book of
+every normal spell of the elemental and self schools, two of each, to anyone: the Order keeps no guilds; a book still
+needs the school's skill, letters and Latin), Kunigunde's inn the Crossed Keys (meal 3, bed 8, disarm traps), the
+merchant Dieter (potions, clothes, jewellery, prayer books; identify item), the armourer Reinhold (crossbows, plate, the
+knight's plate; repairs and buys armour and bows; teaches crossbow, heavy armour and shield, the only teacher of the
+crossbow). None rests on the seventh day, as no shop does.
+
 **The duke's sign** (the user, 2026-12-20; plan [leitis-gear](plan/solved/leitis-gear.feature.md)): yellow on red,
 a mix of Baltic (the duke's people) and Roman (the origin of nobility), as the real Columns of Gediminas are partly
 Roman: a Baltic sign joined with a Roman form. Our own, not a real coat of arms. On the Leitis's surcoats and shields

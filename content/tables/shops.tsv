@@ -35,7 +35,7 @@ hill_tavern	ringaile				2						5
 trader_house	rimtautas	potion_healing 4 potion_antidote 4 empty_bottle 10 st_johns_wort 4 wormwood 4 linden_blossom 4 wool_cloak 2 leather_boots 2 leather_belt 3 hunting_knife 3 ring_band 1	melee ranged armour jewellery potions reagents misc	20							
 hill_smithy	gailius	dagger 3 spear 4 axe 3 mace 2 sword 1 staff 2 club 3 bow 2 leather_armour 2 iron_helm 1 round_shield 3	melee ranged armour	20			20				
 hill_guild	visvaldas	rune_stone_skin 3 rune_tremor 2 rune_stick_stone_skin 4 rune_stick_tremor 6	runes books scrolls	15		guild_earth			normal		
-order_books	ambrosius	book_torchlight 2 book_fire_resistance 2 book_fire_bolt 2 book_far_sight 2 book_feather_fall 2 book_sparks 2 book_water_resistance 2 book_water_jet 2 book_life_water 2 book_stone_skin 2 book_tremor 2 book_see_life 2 book_bless 2 book_turn_undead 2 book_steady_mind 2 book_mind_blast 2 book_strong_mind 2 book_first_aid 2 book_cure_weakness 2 book_heal 2	books scrolls	15							
-order_inn	kunigunde				3						8
-order_merchant	dieter	potion_healing 6 potion_mana 4 potion_antidote 4 empty_bottle 12 wool_cloak 3 leather_boots 3 leather_belt 4 leather_gloves 3 ring_band 2 ring_gem 1 amulet 1 whetstone 4 prayer_book 2	melee ranged armour jewellery books potions reagents misc	25							
-order_armourer	reinhold	crossbow 4 steel_crossbow 2 knights_plate 1 plate_armour 2 iron_helm 3 round_shield 3 leather_gloves 2 leather_boots 2	armour ranged	20			20				
+scriptorium	ambrosius	book_torchlight 2 book_fire_resistance 2 book_fire_bolt 2 book_far_sight 2 book_feather_fall 2 book_sparks 2 book_water_resistance 2 book_water_jet 2 book_life_water 2 book_stone_skin 2 book_tremor 2 book_see_life 2 book_bless 2 book_turn_undead 2 book_steady_mind 2 book_mind_blast 2 book_strong_mind 2 book_first_aid 2 book_cure_weakness 2 book_heal 2	books scrolls	15							
+crossed_keys	kunigunde				3						8
+merchant_store	dieter	potion_healing 6 potion_mana 4 potion_antidote 4 empty_bottle 12 wool_cloak 3 leather_boots 3 leather_belt 4 leather_gloves 3 ring_band 2 ring_gem 1 amulet 1 whetstone 4 prayer_book 2	melee ranged armour jewellery books potions reagents misc	25							
+armoury	reinhold	crossbow 4 steel_crossbow 2 knights_plate 1 plate_armour 2 iron_helm 3 round_shield 3 leather_gloves 2 leather_boots 2	armour ranged	20			20				

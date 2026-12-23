@@ -190,11 +190,11 @@ door 290 144.2 screen commander_hall yaw 180
 
 # The church and the town's trades (plan order-shops): Father Gerold; on the square's north side the armourer Reinhold
 # and the scrivener Ambrosius, on its south side the merchant Dieter; on the main street Kunigunde's inn.
-door 312.1 243 screen order_church yaw 90
-door 277 229.9 screen order_armourer yaw 180
-door 303 229.9 screen order_books yaw 180
-door 323 262.3 screen order_merchant yaw 0
-door 285.9 274 screen order_inn yaw 270
+door 312.1 243 screen brick_church yaw 90
+door 277 229.9 screen armoury yaw 180
+door 303 229.9 screen scriptorium yaw 180
+door 323 262.3 screen merchant_store yaw 0
+door 285.9 274 screen crossed_keys yaw 270
 decor barrel_stack 320 263 yaw 90
 decor barrel 326.2 263.2
 

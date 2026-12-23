@@ -10,7 +10,7 @@ is a peer of the duke, not his vassal: the letter is diplomacy between rivals. T
 ([game-lore.md](../game-lore.md#tongues-and-letters)); the conquered Baltic villagers outside the walls still speak
 Baltic. This plan makes the region and places the town.
 
-Split on 2026-12-20 (the user: no draft above M) from the first order-town draft into: order-town, [order-castle](solved/order-castle.feature.md), [stone-church](solved/stone-church.feature.md), [order-commander](order-commander.feature.md), [order-shops](order-shops.feature.draft.sonet.md).
+Split on 2026-12-20 (the user: no draft above M) from the first order-town draft into: order-town, [order-castle](solved/order-castle.feature.md), [stone-church](solved/stone-church.feature.md), [order-commander](order-commander.feature.md), [order-shops](order-shops.feature.md).
 
 ## Plan
 
@@ -37,7 +37,7 @@ Split on 2026-12-20 (the user: no draft above M) from the first order-town draft
 * The stable inside the south gate: from Kernavė on weekdays 3 and 6 (one taken from Pagirys, one from Medvėgalis), back on
   2, 4 and 6; 2 days, 40 gold; none on the seventh day.
 * No people and no doors but the stable's: plans [order-commander](order-commander.feature.md),
-  [order-shops](order-shops.feature.draft.sonet.md); the places kept for them stand in region.map's head.
+  [order-shops](order-shops.feature.md); the places kept for them stand in region.map's head.
 * Unit tests `order_town_test.cpp` (the ways there and back, the ford, walks through every gate); scenarios `order-town`,
   `-coach`, `-gate`.
 

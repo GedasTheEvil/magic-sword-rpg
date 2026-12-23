@@ -115,11 +115,14 @@ TEST_CASE("crossbow-skill: each class's ranks, and who picks one at the creation
 
 TEST_CASE("crossbow-skill: no shop of the Baltic lands sells a crossbow; nothing is a sling any more") {
 	CHECK(T().item("sling") == nullptr);
-	for (const ShopRow& shop : P().shops)
+	for (const ShopRow& shop : P().shops) {
+		if (shop.keeper == "reinhold") // the Order town's armourer (plan order-shops)
+			continue;
 		for (const auto& [id, n] : shop.stock) {
 			CAPTURE(shop.id);
 			CHECK(T().item(id)->skill != Skill::Crossbow);
 		}
+	}
 }
 
 TEST_CASE("crossbow-skill: an old save's sling is dropped, in the grid and worn, its skill's points given back") {
