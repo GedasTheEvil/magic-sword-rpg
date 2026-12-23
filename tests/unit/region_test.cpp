@@ -367,9 +367,11 @@ TEST_CASE("Pagirys (plan village-map) loads: the start in the village, its doors
 	REQUIRE(region->text.start.has_value());
 	CHECK(region->text.start->x == 230.f);
 	CHECK(region->text.start->z == 316.f);
-	CHECK(region->text.doors.size() == 14); // plan magic-guilds: the two guilds' doors; plan languages: the
-											// missionary's; plan coach: the stable's; plan bog-cave: its mouth
-	CHECK(region->text.doors.back().map == "bat-cave"); // plan bat-cave: the outcrop's door
+	CHECK(region->text.doors.size() == 15); // plan magic-guilds: the two guilds' doors; plan languages: the
+											// missionary's; plan coach: the stable's; plan bog-cave: its mouth;
+											// plan fire-proving-grounds: its mouth
+	const auto cave = std::ranges::find(region->text.doors, "bat-cave", &RegionDoor::map); // the outcrop's door
+	REQUIRE(cave != region->text.doors.end());
 	CHECK(region->surfaceAt(130.f, 230.f) == SurfaceKind::Field);
 	CHECK(region->surfaceAt(450.f, 300.f) == SurfaceKind::Forest);
 	CHECK(region->surfaceAt(400.f, 168.f) != SurfaceKind::Grass); // the bog: moss or a pool's bed
@@ -385,7 +387,7 @@ TEST_CASE("Pagirys (plan village-map) loads: the start in the village, its doors
 	CHECK(doorInReach(doors, body, 180.f) == -1); // looking away
 	// The bat cave's plank door stands at its door line, facing the way out, and is used from in front of its box
 	// (plan cave-doors).
-	const RegionDoor& mouth = region->text.doors.back();
+	const RegionDoor& mouth = *cave;
 	const auto plank = std::ranges::find(region->text.decor, mouth.x, &PlacedDecor::x);
 	REQUIRE(plank != region->text.decor.end());
 	CHECK(plank->x == mouth.x);
@@ -394,5 +396,5 @@ TEST_CASE("Pagirys (plan village-map) loads: the start in the village, its doors
 	body.x = mouth.x - 1.f;
 	body.z = mouth.z;
 	body.feet = region->heightAt(body.x, body.z);
-	CHECK(doorInReach(doors, body, 270.f) == static_cast<int>(doors.size()) - 1);
+	CHECK(doorInReach(doors, body, 270.f) == static_cast<int>(cave - region->text.doors.begin()));
 }

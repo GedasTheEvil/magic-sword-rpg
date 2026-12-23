@@ -1,0 +1,102 @@
+# The fire proving grounds (plan fire-proving-grounds): the old fire keepers' halls under Ąžuolkalnis in Pagirys, where
+# they proved their young. The Proof of fire lies at the end (the Sorcerer's promotion, plan promotion-quests).
+# From the mouth (south, daylight) a ramp down to the hall of the first fire, which still burns; its way north is grown
+# over with dry roots (a Fire Bolt), its east side too (a keeper's nook, not needed). North the root chamber; west of it
+# the hall of the three bowls: all three lit, the stone door south of it rises and stays open; behind it the sanctum.
+# Nothing here ever shuts: the way back out is always open. A scroll of Fire Bolt (Laumkiemis, the Guild of Fire) serves
+# a party without a Sorcerer; the way through takes four bolts, the nook a fifth.
+# Metres, x east, z south; polygons clockwise seen from above with north up. The top-down map:
+# python3 tools/map/render.py content/maps/dungeons/fire-proving-grounds
+indoor fire-proving-grounds
+title Fire proving grounds
+textures hearth_floor hearth_ceiling hearth_wall
+ambient 0.42
+entrance mouth 44 0 57.5 yaw 0
+
+# The mouth: daylight from the south, where the way out is (its edge 2).
+sector mouth floor 0 ceil 2.9 poly 42,52 46,52 46,60 42,60
+exit mouth 2 map pagirys
+decor cellar_door 44 0 60 yaw 180
+light 44 2 58.4 radius 11 colour 1 1 1
+decor keeper_post 42.6 0 52.8
+decor keeper_post 45.4 0 52.8
+
+# The ramp, 2 m down over 8 m.
+sector ramp floor -2 ceil 1 floor-slope 0,0.25 ceil-slope 0,0.24 poly 42,44 46,44 46,52 42,52
+
+# The hall of the first fire.
+sector first floor -2 ceil 2.2 poly 38,28 42.5,28 45.5,28 50,28 54,32 54,34.5 54,37.5 54,40 50,44 46,44 42,44 38,44 34,40 34,32
+decor fire_bowl_lit 44 -2 36
+light 44 0.4 36 radius 12 colour 0.8 0.42 0.18 flicker 0.2
+decor keeper_post 40.5 -2 32.5 yaw 45
+decor keeper_post 47.5 -2 32.5 yaw 315
+decor keeper_post 40.5 -2 39.5 yaw 315
+decor keeper_post 47.5 -2 39.5 yaw 45
+monster withered 37 -2 34 count 2 radius 1.5
+
+# The way north, shut by dry roots.
+sector north_way floor -2 ceil 0.7 poly 42.5,20 45.5,20 45.5,28 42.5,28
+mark roots_north dry_roots 44 -2 24.5 spell fire_bolt becomes dry_roots_burnt hint Dry roots shut the way, brittle as tinder: a Fire Bolt would burn them says The dry roots flare up and fall to ash
+
+# The nook east, behind more of them.
+sector east_way floor -2 ceil 0.7 poly 54,34.5 60,34.5 60,37.5 54,37.5
+mark roots_east dry_roots 57 -2 36 spell fire_bolt becomes dry_roots_burnt yaw 90 hint Dry roots shut the way, brittle as tinder: a Fire Bolt would burn them says The dry roots flare up and fall to ash
+sector nook floor -2 ceil 1.2 poly 60,33 66,32 68,36 66,40 60,39 60,37.5 60,34.5
+monster withered_keeper 65 -2 36
+decor fire_bowl_lit 65.6 -2 33.8
+
+# The root chamber: the oaks of the hill have come through its ceiling.
+sector roots floor -2 ceil 2.4 poly 36,4 52,4 58,9 58,15 52,20 45.5,20 42.5,20 36,20 32,16 32,13.5 32,10.5 32,8
+monster withered 46 -2 11 count 4 radius 4
+monster withered 54 -2 14
+monster withered_keeper 37 -2 7.5
+decor torch 58 -2 12 yaw 270
+decor torch 42 -2 4
+decor torch 39.5 -2 20 yaw 180
+decor roots_hanging 38 2.35 17
+decor roots_hanging 41.5 2.35 9 yaw 50
+decor roots_hanging 45 2.35 14 yaw 110
+decor roots_hanging 49 2.35 8 yaw 170
+decor roots_hanging 52 2.35 16 yaw 220
+decor roots_hanging 55 2.35 10.5 yaw 290
+decor roots_hanging 35 2.35 12 yaw 330
+decor roots_hanging 47.5 2.35 18 yaw 20
+
+# The way west, a metre down.
+sector west_way floor -3 ceil -0.3 floor-slope 0.125,0 ceil-slope 0.125,0 poly 24,10.5 32,10.5 32,13.5 24,13.5
+
+# The hall of the three bowls: cold, dark until they burn.
+sector bowls floor -3 ceil 1.8 poly 8,2 20,2 24,6 24,10.5 24,13.5 24,18 20,22 15.5,22 12.5,22 8,22 4,18 4,6
+mark bowl_north fire_bowl 14 -3 5 spell fire_bolt becomes fire_bowl_lit moves stone_door hint A cold fire bowl, charcoal laid in it: a Fire Bolt would light it says The charcoal catches
+mark bowl_west fire_bowl 7.5 -3 12 spell fire_bolt becomes fire_bowl_lit moves stone_door hint A cold fire bowl, charcoal laid in it: a Fire Bolt would light it says The charcoal catches
+mark bowl_east fire_bowl 20 -3 17.5 spell fire_bolt becomes fire_bowl_lit moves stone_door hint A cold fire bowl, charcoal laid in it: a Fire Bolt would light it says The charcoal catches
+monster withered 11 -3 9
+monster withered 11 -3 16
+monster withered 18 -3 8
+decor torch 24 -3 8 yaw 270
+
+# The stone door, under its lintel: every bowl lit, it rises and stays.
+sector porch floor -3 ceil -0.2 poly 12.5,22 15.5,22 15.5,24 12.5,24
+sector stone_door floor -3 ceil -0.2 wall-tex wall_granite ceil-tex ceiling_granite poly 12.5,24 15.5,24 15.5,24.6 12.5,24.6
+mover stone_door ceil -3 -0.2 speed 0.7 trigger switch
+wall porch 2 tex hearth_door scale 1.4
+decor torch 11 -3 22 yaw 180
+decor torch 17 -3 22 yaw 180
+
+# The sanctum: the Proof on its stone before the keepers' fire.
+sector sanctum floor -3 ceil 3 poly 9,24.6 12.5,24.6 15.5,24.6 19,24.6 24,30 24,38 18,44 10,44 4,38 4,30
+wall sanctum 1 tex hearth_door scale 1.4
+decor altar 14 -3 41.8
+decor proof_stone 14 -3 38.5
+item proof_of_fire 14 -2.2 38.5 id proof
+decor keeper_post 11 -3 38
+decor keeper_post 17 -3 38
+decor keeper_post 8.5 -3 32 yaw 90
+decor keeper_post 19.5 -3 32 yaw 90
+monster withered_keeper 11 -3 34.5
+monster withered_keeper 17 -3 34.5
+monster withered 7 -3 36
+monster withered 21 -3 36
+decor torch 4 -3 34 yaw 90
+decor torch 24 -3 34 yaw 270
+light 14 -1 37.4 radius 4.5 colour 1 0.7 0.35

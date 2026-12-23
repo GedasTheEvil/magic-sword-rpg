@@ -1,0 +1,16 @@
+# Plan fire-proving-grounds: in from Pagirys and out again.
+map pagirys
+at 104 154
+face 0
+size 480x300
+wait 5
+shot door
+key F
+wait 5
+expect map == fire-proving-grounds
+turn left 180
+wait 2
+key F
+wait 5
+expect map == pagirys
+expect z < 156

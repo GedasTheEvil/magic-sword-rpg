@@ -1,0 +1,24 @@
+# Plan fire-proving-grounds: three characters light the three bowls, one each: the stone door rises.
+map fire-proving-grounds
+at 14 12
+face 0
+size 480x300
+quick 2 fire_bolt
+quick 3 fire_bolt
+quick 4 fire_bolt
+wait 2
+key 2
+key Z
+wait 2
+face 90
+key 3
+key Z
+wait 2
+face 228
+key 4
+key Z
+wait 30
+shot lit
+face 180
+wait 90
+shot door

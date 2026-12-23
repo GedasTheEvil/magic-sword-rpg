@@ -328,6 +328,8 @@ def parse_indoor(text):
                                        "points": points})
             elif k == "light":
                 out["lights"].append((float(w[1]), float(w[2]), float(w[3]), float(w[5])))
+            elif k == "mark":  # plan fire-proving-grounds: drawn as its decor
+                out["decor"].append((w[2], float(w[3]), float(w[4]), float(w[5])))
             elif k == "decor":
                 out["decor"].append((w[1], float(w[2]), float(w[3]), float(w[4])))
             elif k == "monster":  # plan bat-cave

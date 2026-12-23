@@ -122,6 +122,21 @@ struct IndoorSwitch {
 	int line = 0;
 };
 
+// A spell mark (plan fire-proving-grounds, spell_marks.h): `mark ID DECOR X Y Z spell SPELL becomes DECOR|none [yaw
+// DEG] [moves SECTOR...] [hint WORDS...] [says WORDS...]`. The decor stands there until a missile of the spell
+// (spells.tsv, a bolt or sparks) hits it; then the other one, or nothing. `moves`: doors (movers of the ceiling,
+// `trigger switch`, staying) that open once every mark naming them is struck. `hint`: what the message line says as the
+// party comes near; `says`: as it is struck.
+struct IndoorMark {
+	std::string id; // what a save names it by
+	std::string decor, becomes; // decor.tsv rows; becomes empty: nothing left
+	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
+	std::string spell;
+	std::vector<std::string> moves;
+	std::string hint, says;
+	int line = 0;
+};
+
 struct IndoorMap {
 	MapHeader header; // its name, title, faction, music, ambience, wake (plan map-common); loadIndoor inherits
 	// the missing ones from the region its exit leads to
@@ -140,6 +155,7 @@ struct IndoorMap {
 	std::vector<IndoorDoor> doors;
 	std::vector<IndoorMover> movers;
 	std::vector<IndoorSwitch> switches;
+	std::vector<IndoorMark> marks;
 
 	[[nodiscard]] const Sector* sector(std::string_view id) const;
 	[[nodiscard]] const Entrance* entrance(std::string_view id) const;
@@ -160,7 +176,8 @@ IndoorMap parseIndoorText(std::string_view text, MapErrors& errors);
 // floor under its ceiling, unique ids, the `wall` lines' sectors and edges, sector volumes that intersect, the lights,
 // decor and entrances inside a sector, the doors' sectors and edges, the texture and decor ids against the tables, and
 // the movers (plan map-movers: one per sector and part, its ends on the right side of the other surface, no volume
-// intersecting at either end, its key an item) and the switches (their walls, the sectors they move).
+// intersecting at either end, its key an item), the switches (their walls, the sectors they move) and the spell marks
+// (their decor and spell, a scroll that casts it, the doors they open).
 void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors);
 
 // The header lines the map lacks (faction, music, ambience, wake) from the region its first exit leads to, beside

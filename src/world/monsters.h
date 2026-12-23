@@ -5,6 +5,7 @@
 #include "indoor.h"
 #include "movement.h"
 #include "region.h"
+#include "spell_marks.h"
 #include "tables.h"
 #include "../core/rng.h"
 #include <array>
@@ -55,10 +56,12 @@ class MonsterGround {
   public:
 	MonsterGround() = default;
 	explicit MonsterGround(const Region& region) : region_(&region) {}
-	explicit MonsterGround(const IndoorMap& map) : indoor_(&map) {}
+	// `marks`: the map's spell marks (plan fire-proving-grounds), which block sight while they stand; null: none.
+	explicit MonsterGround(const IndoorMap& map, SpellMarks* marks = nullptr) : indoor_(&map), marks_(marks) {}
 	[[nodiscard]] bool empty() const { return region_ == nullptr && indoor_ == nullptr; }
 	[[nodiscard]] const Region* region() const { return region_; }
 	[[nodiscard]] const IndoorMap* indoor() const { return indoor_; }
+	[[nodiscard]] SpellMarks* marks() const { return marks_; }
 	// Outdoors flyers fly straight over everything; indoors the walls stop them, they find their way as walkers.
 	[[nodiscard]] bool openSky() const { return region_ != nullptr; }
 	// Its `monster` lines.
@@ -70,7 +73,9 @@ class MonsterGround {
 	[[nodiscard]] float floorAt(float x, float y, float z) const { return floorUnder(x, y, z).value_or(y); }
 	// The top of the room over the floor at (x, floor, z): outdoors far up.
 	[[nodiscard]] float ceilingAt(float x, float floor, float z) const;
-	// Whether the line from a to b is clear: outdoors over the ground (sampled every metre), indoors inside the rooms.
+	// Whether the line from a to b is clear: outdoors over the ground (sampled every metre), indoors inside the rooms
+	// (openLine) and past the standing spell marks.
+	[[nodiscard]] bool openLine(float ax, float ay, float az, float bx, float by, float bz) const;
 	[[nodiscard]] bool clear(float ax, float ay, float az, float bx, float by, float bz) const;
 	// Whether the point is in the open air: outdoors over the ground, indoors inside a room (plan free-shot).
 	[[nodiscard]] bool openAt(float x, float y, float z) const;
@@ -85,6 +90,7 @@ class MonsterGround {
 	[[nodiscard]] std::optional<float> waterLevel() const; // its height; none: a dry map
 	const Region* region_ = nullptr;
 	const IndoorMap* indoor_ = nullptr;
+	SpellMarks* marks_ = nullptr;
 };
 
 // Whether a monster of this nerve flees at this health (design.md Combat, Nerve).
@@ -204,6 +210,9 @@ class Monsters {
 	Monsters(const MonsterGround& world, const Tables& tables, const std::vector<Obstacle>& decor, std::uint64_t seed);
 
 	std::vector<Monster> all;
+
+	// The ways over the map found anew (plan fire-proving-grounds): a door stands open, roots are burnt away.
+	void findWays(const MonsterGround& world, const std::vector<Obstacle>& decor);
 
 	// One update of `seconds` (at most 0.1 counts) on the ground (the map's, with the decor's boxes): returns the
 	// bites, the monsters that noticed the party and those a drain killed.

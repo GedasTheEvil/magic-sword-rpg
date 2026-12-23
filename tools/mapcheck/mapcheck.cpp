@@ -64,6 +64,7 @@ void addDecor(CheckedMap& map, const Tables& tables, const PlacedDecor& d, float
 std::unique_ptr<CheckedMap> loadMap(const std::string& dir, const Tables& tables, std::vector<std::string>& errors) {
 	auto map = std::make_unique<CheckedMap>();
 	map->dir = dir;
+	map->tables = &tables;
 	map->maxLights = Lighting::MAX_LIGHTS;
 	if (std::filesystem::exists(dir + "/indoor.map")) {
 		map->indoor = loadIndoor(dir, tables, errors);

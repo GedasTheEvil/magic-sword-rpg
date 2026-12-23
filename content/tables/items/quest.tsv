@@ -10,3 +10,4 @@ id	name	picture	model	texture	value	text	lies	type	description
 granary_key	Granary key							Key	Quest item: an iron key as long as a hand, with flour dust in its bow. It opens a granary.
 crypt_key	Crypt key							Key	Quest item: a black key, cold even in a warm hand. It opens a crypt.
 invitation_letter	Letter of invitation					invitation_letter		Letter	Quest item: parchment folded in three, with the Duke's red seal. Bring it to his hall in Kernavė.
+proof_of_fire	Proof of fire						proof_of_fire	Proof	Quest item: a drop of amber with a flame caught in it, warm in the hand. The old fire keepers gave it to those who came through their proving grounds.

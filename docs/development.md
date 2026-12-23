@@ -134,7 +134,7 @@ Saved data names things so that a content change keeps old saves loading (AGENTS
 * things placed on a map by their stable key: a `monster` or `forage` line's `id KEY` when given, else its row id and
   its ordinal among that row's lines (`rat:2`), and `#N` its number in the line's group (`rat:2#0`; `lineKey`,
   `groupKey`, `src/world/map_lines.h`); a villager by its walker line (`walker:villager:2`); a mover by its sector
-  and part (`gate:ceil`, `moverKey`). Never by the place in a vector or the line number.
+  and part (`gate:ceil`, `moverKey`); a struck spell mark by its id (`mark`, plan fire-proving-grounds). Never by the place in a vector or the line number.
 
 ## Save games
 
@@ -312,7 +312,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 |---|---|---|
 | `textures/inventory`, `textures/items`, `models/items`, `sounds/items`, `content/texts` | the item's kind | `weapons` (melee, ranged, ammunition, their sounds), `armour`, `jewellery` (rings, amulets), `alchemy` (reagents, potions), `magic` (spell books, runes), `quest` (keys, notes), `containers` (chests, jars, their lids), `food`, `misc` |
 | `textures/monsters`, `models/monsters`, `sounds/monsters` | the monster's kind | `animals`, `vermin` (insects, spiders, worms, ooze), `undead`, `constructs` (statues, figures), `mimics`, `plants` |
-| `textures/decor`, `models/decor` | what it is | `buildings`, `village` (fences, pier, well, altar, lights), `trees` (trees, bushes, stumps), `plants` (forage plants, ferns, reeds), `rocks` |
+| `textures/decor`, `models/decor` | what it is | `buildings`, `village` (fences, pier, well, altar, lights), `trees` (trees, bushes, stumps), `plants` (forage plants, ferns, reeds), `rocks`, `dungeons` (what stands only indoors: the proving grounds' roots, bowls, posts) |
 | `textures/villagers`, `models/villagers` | the people's culture | `baltic`, `germanic`, `slavic` |
 | `textures/characters`, `models/characters`, `sounds/characters` | the party they came with | `expedition` (dungeon-crawl's) |
 | `textures/npcs`, `content/talk` | the person's village | `laumkiemis`, `kernave`, `medvegalis`, `belozersk` |

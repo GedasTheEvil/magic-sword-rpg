@@ -293,7 +293,60 @@ void drawStanding(std::vector<Standing>& standing, const Camera& cam, float ahea
 	}
 }
 
+// Both decors of each spell mark (plan fire-proving-grounds), after the map's own things.
+void placeMarks(
+	const Indoors& indoors,
+	const Tables& tables,
+	Scene& scene,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors
+) {
+	scene.stillFlames = scene.flames.size();
+	scene.stillObstacles = indoors.common.obstacles.size();
+	scene.stillLooks = indoors.common.looks.size();
+	for (const IndoorMark& m : indoors.map.marks) {
+		Scene::ShownMark shown;
+		const auto place = [&](const std::string& decor, std::optional<Flame>& flame) {
+			const DecorRow* row = tables.decorRow(decor);
+			Shared* s = row != nullptr ? loadShared(models, "decor", row->model, row->texture, errors) : nullptr;
+			if (s == nullptr)
+				return NO_PLANT;
+			flame = flameOf(*row, m.x, m.y, m.z, m.yawDeg, m.line);
+			scene.standing.push_back({s, m.x, m.y, m.z, m.yawDeg});
+			return scene.standing.size() - 1;
+		};
+		shown.before = place(m.decor, shown.beforeFlame);
+		if (!m.becomes.empty())
+			shown.after = place(m.becomes, shown.afterFlame);
+		scene.marks.push_back(shown);
+	}
+}
+
 } // namespace
+
+void ShowMarks(World& world, const Tables& tables, Scene& scene) {
+	auto* indoors = std::get_if<Indoors>(&world);
+	if (indoors == nullptr || scene.marks.empty())
+		return;
+	MapCommon& common = indoors->common;
+	scene.flames.resize(scene.stillFlames);
+	common.obstacles.resize(scene.stillObstacles);
+	common.looks.resize(scene.stillLooks);
+	indoors->marks->addObstacles(common.obstacles);
+	for (size_t i = 0; i < scene.marks.size(); i++) {
+		const SpellMarks::Mark& m = indoors->marks->all()[i];
+		const Scene::ShownMark& shown = scene.marks[i];
+		if (shown.before != NO_PLANT)
+			scene.standing[shown.before].hidden = m.struck;
+		if (shown.after != NO_PLANT)
+			scene.standing[shown.after].hidden = !m.struck;
+		if (const std::optional<Flame>& flame = m.struck ? shown.afterFlame : shown.beforeFlame)
+			scene.flames.push_back(*flame);
+		if (const DecorRow* row = tables.decorRow(m.struck ? m.line->becomes : m.line->decor))
+			for (const Obstacle& box : m.struck ? m.after : m.before)
+				common.looks.push_back({box, row->name});
+	}
+}
 
 void DrawScene(
 	World& world,
@@ -461,9 +514,13 @@ LoadWorld(const Tables& tables, const std::string& dir, std::vector<std::string>
 		auto* indoors = std::get_if<Indoors>(world.get());
 		indoors->ground = std::make_unique<IndoorGround>(indoors->map);
 		indoors->movers = std::make_unique<MapMovers>(indoors->map);
+		indoors->marks = std::make_unique<SpellMarks>(indoors->map, tables);
 		if (maps != nullptr)
-			if (const auto it = maps->find(indoors->common.name); it != maps->end())
+			if (const auto it = maps->find(indoors->common.name); it != maps->end()) {
 				indoors->movers->restore(it->second.movers);
+				indoors->marks->restore(it->second.marks);
+				indoors->movers->open(indoors->marks->open());
+			}
 		return world;
 	}
 	std::optional<Region> region = loadRegion(dir, tables, errors);
@@ -544,9 +601,11 @@ Scene ShowWorld(
 	}
 	for (const PlacedDecor& d : decorOf(world))
 		scene.minimap.decor.push_back({d.x, d.z});
-	if (const auto* indoors = std::get_if<Indoors>(&world))
+	if (const auto* indoors = std::get_if<Indoors>(&world)) {
 		scene.doors = doorSpots(indoors->map);
-	else if (outdoors != nullptr)
+		placeMarks(*indoors, tables, scene, models, errors);
+		ShowMarks(world, tables, scene);
+	} else if (outdoors != nullptr)
 		scene.doors = doorSpots(outdoors->region);
 	for (const ForageSpot& f : ForageSpotsOf(world, tables)) { // plan foraging: drawn until picked
 		Shared* s = loadShared(models, "decor", f.plant->model, f.plant->texture, errors);

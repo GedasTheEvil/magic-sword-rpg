@@ -56,6 +56,10 @@
 # two piers, its open leaves and the footings by them, the way between them free; the terem with the house (first: the
 # door is in it), its tower, the porch floor two steps up, the posts of porch and gallery; the church with the front room
 # (first: the door is in it), the nave, the apse, the porch floor a step up, its posts.
+# The fire proving grounds (plan fire-proving-grounds, tools/blender/models/proving_grounds.py): the dry roots shut a passage 3 m
+# wide until a Fire Bolt leaves their stubs and ash (none); a fire bowl, cold and lit, too high to jump onto; a keeper's
+# post; the stone the Proof of fire lies on, and the Proof as it lies (quest.tsv `lies`). A spell mark's decor (map line
+# `mark`) needs its box here.
 id	name	model	texture	fire	fire_at	box
 tree_oak	Oak	tree_oak				1.2 1.2 4
 tree_pine	Pine	tree_pine				0.7 0.7 5
@@ -139,3 +143,10 @@ kremlin_tower	Tower	kremlin_tower				7 3 2.2; 3 7 2.2; 5.4 5.4 2.2; 5.2 5.2 9
 kremlin_gate	Gate tower	kremlin_gate				1.85 6.8 4 -2.4 0; 1.85 6.8 4 2.4 0; 0.12 1.5 3.4 -1.42 2.1; 0.12 1.5 3.4 1.42 2.1; 0.8 1.1 0.7 -2.97 3.75; 0.8 1.1 0.7 2.97 3.75; 0.8 1.1 0.7 -2.97 -3.75; 0.8 1.1 0.7 2.97 -3.75
 kremlin_terem	The prince's terem	kremlin_terem				12.5 7.5 6; 5 5 9 -5.2 2.4; 2.4 2.1 0.6 0 4.7; 1.7 0.6 0.3 0 6.05; 0.25 0.25 2.8 -1.07 5.6; 0.25 0.25 2.8 1.07 5.6; 0.3 0.3 3 1.65 4.83; 0.3 0.3 3 3.83 4.83; 0.3 0.3 3 6 4.83
 kremlin_church	Church	kremlin_church				5.9 4.5 3.2 0 4.2; 7.5 7.5 6 0 -1.4; 5 2.6 3.8 0 -6.6; 2.3 1.7 0.3 0 7.25; 0.25 0.25 2.7 -1.02 7.9; 0.25 0.25 2.7 1.02 7.9
+dry_roots	Dry roots	dry_roots				3.2 0.7 2.8
+dry_roots_burnt	Burnt roots	dry_roots_burnt				none
+fire_bowl	Cold fire bowl	fire_bowl				0.95 0.95 1.4
+fire_bowl_lit	Fire bowl	fire_bowl		brazier	0 0.93 0	0.95 0.95 1.4
+keeper_post	Fire keeper's post	keeper_post				0.4 0.35 1.9
+proof_stone	Stone	proof_stone				0.65 0.65 0.8
+proof_of_fire	Proof of fire	proof_of_fire				none

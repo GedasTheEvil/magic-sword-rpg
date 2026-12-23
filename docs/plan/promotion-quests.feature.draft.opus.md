@@ -46,7 +46,7 @@ This plan builds the promotion and the five second-tier quests.
   [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md) (on hold). The proofs can be brought all at once
   or one by one (the user, 2026-12-23): each pays a quarter of the experience, the promotion comes with the fourth. The
   first is the Proof of fire, the quest item at the end of plan
-  [fire-proving-grounds](fire-proving-grounds.feature.draft.opus.md); the other three wait for their dungeons, so no
+  [fire-proving-grounds](fire-proving-grounds.feature.md); the other three wait for their dungeons, so no
   Sorcerer is promoted before those are built.
 * **Quests in stages** (the user, 2026-12-23), so that a long quest pays something early, and so that a stage can be
   built and play-tested before the others exist. Two kinds:

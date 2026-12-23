@@ -224,6 +224,13 @@ decor rock_tall 68.5 115 yaw 75
 decor rock_low 66 121 yaw 140
 decor rock_low 62 122 yaw 200
 decor rock_flat 70 120 yaw 10
+# The fire proving grounds' mouth at the hill's south foot (plan fire-proving-grounds): the plank door in its boulders, two
+# fire keepers' posts and a cold fire bowl before it; a trodden path from the foot of the ramp road.
+decor cave_door 104 151.5
+decor keeper_post 101.2 153.6 yaw 20
+decor keeper_post 106.8 153.6 yaw 340
+decor fire_bowl 108.6 155.4
+decor rock_low 100 150.5 yaw 60
 # The bog Raganų raistas: dead trees, bog birches, reeds round its pools.
 # The mouth of the bog cave (plan bog-cave): a hummock at the deepest pool's south shore (raised with terrain.py), the
 # plank door in its boulders to the north, over the water; its `door` line at the leaf. An old dead tree on top.
@@ -1487,6 +1494,7 @@ door 276.45 112 screen missionary_house yaw 270
 door 244 320 screen laumkiemis_stable yaw 90
 door 382 146 map bog-cave entrance mouth yaw 0
 door 58 119 map bat-cave entrance mouth yaw 90
+door 104 151.5 map fire-proving-grounds entrance mouth yaw 180
 
 # The villagers in the street (plan village-walkers; npcs.tsv): the boy Linas about the yard, the farmer Rimvydas
 # along the west road to his fields and back, old Butrimas slowly past the well, Mingailė on the track east towards

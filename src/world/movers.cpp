@@ -108,6 +108,12 @@ Triggered MapMovers::trigger(size_t i, const Carries& carries) {
 	return {Triggered::Result::Moved, m.key, st.phase == MoverPhase::ToTo};
 }
 
+void MapMovers::open(const std::vector<std::string>& sectors) {
+	for (size_t i = 0; i < map.movers.size(); i++)
+		if (std::ranges::contains(sectors, map.movers[i].sector) && states_[i].phase != MoverPhase::AtTo)
+			states_[i].phase = MoverPhase::ToTo;
+}
+
 int MapMovers::switchInReach(const Body& body, float yawDeg) const {
 	const int at = doorInReach(spots, body, yawDeg);
 	return at < 0 ? -1 : actions[static_cast<size_t>(at)].switchIndex;
@@ -191,6 +197,7 @@ MapMovers::Update MapMovers::update(Body& body, float seconds, const Carries& ca
 			body.feet = map.sectors[sectorOf[i]].floorAt(body.x, body.z);
 		out.moved = true;
 		if (height == target) {
+			out.arrived = true;
 			st.phase = st.phase == MoverPhase::ToTo ? MoverPhase::AtTo : MoverPhase::AtFrom;
 			st.waited = 0.f;
 		}

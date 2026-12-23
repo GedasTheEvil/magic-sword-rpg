@@ -31,6 +31,7 @@ namespace MapCheck {
 
 constexpr float INDOOR_GRID = 0.5f; // metres between the places tried indoors
 constexpr float OUTDOOR_GRID = 2.f; // and outdoors: a region's cell
+constexpr float MARK_REACH = 20.f; // a spell mark is struck from a place reached this near, in line
 constexpr float SPAWN_REACH = 3.f; // a monster within this of a place reached is in reach
 constexpr float ARRIVAL_SLACK = 2.f; // an arrival moved farther than this to walkable ground is an error
 constexpr float EDGE_SAMPLE = 8.f; // metres between the arrivals tried along an edge with a neighbour
@@ -52,6 +53,7 @@ struct CheckedMap {
 	std::optional<IndoorMap> indoor;
 	std::vector<Obstacle> obstacles;
 	std::vector<LightSpot> lights;
+	const Tables* tables = nullptr; // for an indoor map's spell marks (plan fire-proving-grounds)
 	int maxLights = 16; // the game draws this many (Lighting::MAX_LIGHTS)
 };
 

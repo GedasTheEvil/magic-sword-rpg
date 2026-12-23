@@ -70,7 +70,7 @@ void EnterMap(
 	const Region* region = outdoors != nullptr ? &outdoors->region : nullptr;
 	const std::vector<Obstacle>& decor = common(world).obstacles;
 	const MonsterGround ground = outdoors != nullptr  ? MonsterGround(outdoors->region)
-								 : indoors != nullptr ? MonsterGround(indoors->map)
+								 : indoors != nullptr ? MonsterGround(indoors->map, indoors->marks.get())
 													  : MonsterGround();
 	fight.enter(ground, tables, decor, state, errors);
 	villagers.enter(region, tables, decor, errors);
@@ -86,8 +86,10 @@ void StoreMap(GameState& game, const World& world) {
 	MapState& state = game.maps[common(world).name];
 	game.fight.store(state);
 	game.forage.store(state);
-	if (const auto* indoors = std::get_if<Indoors>(&world))
+	if (const auto* indoors = std::get_if<Indoors>(&world)) {
 		state.movers = indoors->movers->store();
+		state.marks = indoors->marks->store();
+	}
 }
 
 Exploration::Exploration(const Parts& parts)
@@ -322,6 +324,8 @@ void Exploration::clickView(float mx, float my) {
 	if (aim_ && aim_->spell->target == SpellTarget::Monster) { // plan magic-normal-spells: the aimed spell
 		if (i >= 0 && !p_.fight.state().isCorpse(i))
 			aimAt(i, -1);
+		else if (const int mark = p_.fight.state().pickMark(fightParty(), ray); mark >= 0)
+			aimAt(-1, -1, mark);
 		else
 			ui::message(aim_->spell->name + ": click a monster (Escape: no spell)");
 		return;
@@ -393,10 +397,17 @@ void Exploration::turnHated() {
 
 // --- Magic (plan magic-normal-spells) ---
 
-bool Exploration::castSpell(int member, const SpellRow& spell, int monster, int character, const ItemRow* scroll) {
+bool Exploration::castSpell(
+	int member,
+	const SpellRow& spell,
+	int monster,
+	int character,
+	const ItemRow* scroll,
+	int mark
+) {
 	if (p_.game.downFor >= 0.f || !turnAllowsAction())
 		return false;
-	const bool cast = p_.fight.cast(fightParty(), member, spell, monster, character, GameClock::now(), scroll);
+	const bool cast = p_.fight.cast(fightParty(), member, spell, monster, character, GameClock::now(), scroll, mark);
 	if (!cast)
 		actions_.play({ActionEvent::Kind::CastRefused}); // the fight's message says why
 	return cast;
@@ -442,12 +453,12 @@ void Exploration::startSpell(int member, const SpellRow& spell, Rank rank, const
 		castSpell(member, spell, -1, -1, scroll);
 }
 
-void Exploration::aimAt(int monster, int character) {
+void Exploration::aimAt(int monster, int character, int mark) {
 	if (!aim_)
 		return;
 	const Aim aim = *aim_;
 	aim_.reset();
-	castSpell(aim.caster, *aim.spell, monster, character, aim.scroll);
+	castSpell(aim.caster, *aim.spell, monster, character, aim.scroll, mark);
 }
 
 void Exploration::quickSpell() {
@@ -978,6 +989,7 @@ void Exploration::updateWorld(float seconds, int now) {
 	fallAndWake(seconds);
 	say(questGoalsMet(p_.tables, p_.partyTables, g, [&](const auto& ids) { return p_.fight.state().cleared(ids); }));
 	last_ = now;
+	updateMarks();
 	updateMovers(seconds);
 	updateHints();
 	g.hurtFaces.update(g.party, now);
@@ -1050,6 +1062,34 @@ void Exploration::fallAndWake(float seconds) {
 
 const std::vector<Obstacle>& Exploration::obstaclesHere() const { return common(*p_.world).obstacles; }
 
+// The spell marks a spell struck since the last frame (plan fire-proving-grounds): shown so, their doors opened; one
+// coming near says its hint.
+void Exploration::updateMarks() {
+	Indoors* in = indoors();
+	if (in == nullptr || in->marks->all().empty())
+		return;
+	if (!in->marks->takeStruck().empty()) {
+		ShowMarks(*p_.world, p_.tables, p_.scene);
+		p_.fight.state().changeGround(obstaclesHere());
+		in->movers->open(in->marks->open());
+	}
+	constexpr float HINT_REACH = 5.f;
+	const Body& body = p_.game.cam.body;
+	int near = -1;
+	float nearest = HINT_REACH;
+	for (size_t i = 0; i < in->marks->all().size(); i++) {
+		const SpellMarks::Mark& m = in->marks->all()[i];
+		const float d = std::hypot(m.x - body.x, m.z - body.z);
+		if (!m.struck && !m.line->hint.empty() && d < nearest && std::abs(m.y - body.feet) < HINT_REACH) {
+			near = static_cast<int>(i);
+			nearest = d;
+		}
+	}
+	if (near >= 0 && near != markNear_)
+		ui::message(in->marks->all()[static_cast<size_t>(near)].line->hint);
+	markNear_ = near;
+}
+
 // The doors and lifts (plan map-movers), the party on them.
 void Exploration::updateMovers(float seconds) {
 	Indoors* in = indoors();
@@ -1063,6 +1103,8 @@ void Exploration::updateMovers(float seconds) {
 	);
 	if (moved.moved)
 		in->view->rebuildMoving(in->map, p_.tables);
+	if (moved.arrived)
+		p_.fight.state().changeGround(obstaclesHere()); // the monsters come through an open door
 	if (moved.stepped.result == Triggered::Result::Locked)
 		if (const ItemRow* key = p_.tables.item(moved.stepped.key))
 			ui::message(std::format("Locked: it takes the {}", key->name));

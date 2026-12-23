@@ -39,6 +39,7 @@ struct MapState {
 	std::set<std::string> picked; // its forage spots picked, by ForageSpot::key (plan foraging)
 	std::optional<ExploredGrid> explored; // what the party has seen of it (plans map-screen, cartography)
 	std::map<std::string, MoverState> movers; // its doors and lifts where they stand, by moverKey (plan map-movers)
+	std::set<std::string> marks; // its spell marks struck, by their ids (plan fire-proving-grounds)
 };
 
 using MapStates = std::map<std::string, MapState>; // by map name

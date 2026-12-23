@@ -102,6 +102,7 @@ class FightState {
 		float left = 0.f; // metres to fly
 		Caster from;
 		int target = -1; // a member's missile: the monster; a monster's: the character (-1: none)
+		int mark = -1; // a spell's: the spell mark it flies at (plan fire-proving-grounds), without a target
 		int damage = 0;
 		// What it deals: the party's shots physical, its spells their school's (schoolDamage); a monster's its own, the
 		// character's resistance cuts it (damageCharacter, damage.h). A monster's flies straight as an arrow.
@@ -193,8 +194,9 @@ class FightState {
 	// (-1: the closest in view), a character spell on member `character` (unless it takes the whole party), the
 	// rest round the party. Refused (the message line says why): not known, cannot act, recovering, too little
 	// mana, no monster in view. A cast spends the mana and starts the recovery. True when it was cast.
-	// From a `scroll` in the member's pack (plan spell-scrolls, scrolls.h): at its skill, by its rules of who can; the
-	// scroll is spent instead of the mana.
+	// A bolt at no monster flies at spell mark `mark` (plan fire-proving-grounds); -1: the closest monster in view,
+	// else the closest mark of the spell's. From a `scroll` in the member's pack (plan spell-scrolls, scrolls.h): at
+	// its skill, by its rules of who can; the scroll is spent instead of the mana.
 	bool cast(
 		const FightParty& p,
 		int member,
@@ -202,8 +204,14 @@ class FightState {
 		int monster,
 		int character,
 		int now,
-		const ItemRow* scroll = nullptr
+		const ItemRow* scroll = nullptr,
+		int mark = -1
 	);
+	// The unstruck spell mark the ray hits first, in sight and in a shot's range (plan fire-proving-grounds); -1: none.
+	[[nodiscard]] int pickMark(const FightParty& p, const ViewRay& ray) const;
+	// The map's blocking decor changed, or a door opened: the missiles and the monsters go by it (plan
+	// fire-proving-grounds).
+	void changeGround(const std::vector<Obstacle>& decor);
 	// A missile into the air: the party's shots and spells; a monster's (monster-spells: none casts yet) lands on its
 	// target character through damageCharacter (damage.h).
 	void launch(const Missile& m) { missiles_.push_back(m); }
@@ -311,7 +319,13 @@ class FightState {
 	bool flySpark(const FightParty& p, Missile& m, float seconds);
 	// Whether a short step ending at b is blocked: the ground, a wall, a decor's box (a tree).
 	[[nodiscard]] bool blocked(float bx, float by, float bz) const;
-	void castBolt(const FightParty& p, int member, const SpellRow& spell, SkillLevel known, int monster);
+	void castBolt(const FightParty& p, int member, const SpellRow& spell, SkillLevel known, int monster, int mark);
+	// The spell's missile at the point: a spell mark there is struck by its own spell, stops any other. True: the
+	// missile is spent (plan fire-proving-grounds).
+	bool hitMark(const FightParty& p, const Missile& m, float x, float y, float z);
+	// The closest mark in view that `spell` strikes; -1: none.
+	[[nodiscard]] int markInView(const FightParty& p, const SpellRow& spell) const;
+	[[nodiscard]] bool seesMark(const PartySpot& party, int mark) const;
 	void castSparks(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void castTremor(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void castTurnUndead(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);

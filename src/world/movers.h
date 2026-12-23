@@ -55,12 +55,16 @@ class MapMovers {
 	Triggered use(const Body& body, float yawDeg, const Carries& carries);
 	// The switch in reach (an index into map.switches); -1 for none (its hint on the message line).
 	[[nodiscard]] int switchInReach(const Body& body, float yawDeg) const;
+	// The doors of these sectors opened for good (plan fire-proving-grounds, a map's spell marks): sent to TO, whatever
+	// they do; nothing for one there.
+	void open(const std::vector<std::string>& sectors);
 	// Mover i triggered, its key checked.
 	Triggered trigger(size_t i, const Carries& carries);
 
 	// What one update did.
 	struct Update {
 		bool moved = false; // some surface moved: the mesh's moving part is stale
+		bool arrived = false; // some mover came to its end: the monsters' ways are stale
 		Triggered stepped; // a `step` mover the party stepped onto
 	};
 	// One update of `seconds`: the step triggers (the party entered a sector), the motion, the party riding a floor

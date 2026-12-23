@@ -103,6 +103,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `order-town`, `-coach`, `-gate` | Ritterburg: Kernavė's north road and the travel prompt (7 days), the arrival and back; the coach there and back; the main street (plan order-town) |
 | `coach-schedules-none` | Laumkiemis' stable on a day with no coach: no tile, "No coach leaves today." (plan coach-schedules) |
 | `bog-cave` | through the door in the bog's hummock into the bog cave and out again (plan bog-cave) |
+| `fire-proving-grounds`, `-bowls`, `-door` | Eglė's Fire Bolt burns the dry roots and the party walks through; three characters light the three bowls, the stone door rises; in from Pagirys and out (plan fire-proving-grounds) |
 | `monster-loot` | the bog's dead killed and looted: gold and items (plan monster-loot) |
 | `leitis-guards`, `leitis-guards-talk`, `leitis-guards-fight` | the Leitis at the duke's castle gate; one talks; one shot at comes with his spear (plan leitis-guards) |
 | `crossbow-skill`, `crossbow-skill-create` | a Warden with a crossbow on the doll, crossbow +5 on the Skills page, a shot; the creation's picks (plan crossbow-skill) |

@@ -69,7 +69,7 @@ float MonsterGround::ceilingAt(float x, float floor, float z) const {
 	return std::numeric_limits<float>::max();
 }
 
-bool MonsterGround::clear(float ax, float ay, float az, float bx, float by, float bz) const {
+bool MonsterGround::openLine(float ax, float ay, float az, float bx, float by, float bz) const {
 	const float d = planDistance(ax, az, bx, bz);
 	if (region_ != nullptr) {
 		const int steps = static_cast<int>(d / LOS_STEP);
@@ -89,6 +89,10 @@ bool MonsterGround::clear(float ax, float ay, float az, float bx, float by, floa
 			return false;
 	}
 	return true;
+}
+
+bool MonsterGround::clear(float ax, float ay, float az, float bx, float by, float bz) const {
+	return openLine(ax, ay, az, bx, by, bz) && (marks_ == nullptr || !marks_->between(ax, ay, az, bx, by, bz));
 }
 
 bool MonsterGround::openAt(float x, float y, float z) const {
@@ -303,16 +307,22 @@ std::vector<PlanPoint> WalkGrid::path(float fromX, float fromZ, float toX, float
 
 // --- Monsters ---
 
+void Monsters::findWays(const MonsterGround& world, const std::vector<Obstacle>& decor) {
+	if (world.region() != nullptr)
+		grid = WalkGrid(*world.region(), decor);
+	else if (world.indoor() != nullptr)
+		grid = WalkGrid(*world.indoor(), decor);
+	for (Monster& m : all)
+		m.path.clear();
+}
+
 Monsters::Monsters(
 	const MonsterGround& world,
 	const Tables& tables,
 	const std::vector<Obstacle>& decor,
 	std::uint64_t seed
 ) {
-	if (world.region() != nullptr)
-		grid = WalkGrid(*world.region(), decor);
-	else if (world.indoor() != nullptr)
-		grid = WalkGrid(*world.indoor(), decor);
+	findWays(world, decor);
 	Rng rng(seed);
 	std::map<std::string, int> ordinals;
 	for (const PlacedMonster& p : world.placed()) {

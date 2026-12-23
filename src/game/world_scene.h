@@ -28,6 +28,7 @@
 #include "../world/movement.h"
 #include "../world/movers.h"
 #include "../world/region.h"
+#include "../world/spell_marks.h"
 #include "../world/tables.h"
 #include "fight.h"
 #include "villagers.h"
@@ -95,6 +96,7 @@ struct Indoors {
 	std::unique_ptr<IndoorView> view;
 	std::unique_ptr<IndoorGround> ground;
 	std::unique_ptr<MapMovers> movers; // its doors and lifts (plan map-movers), moving map's sectors
+	std::unique_ptr<SpellMarks> marks; // plan fire-proving-grounds
 };
 using World = std::variant<Outdoors, Indoors>;
 
@@ -112,6 +114,14 @@ struct Scene {
 	std::vector<DoorSpot> doors; // where its doors are used (plan map-links)
 	std::vector<size_t> plants; // a forage spot's plant in `standing` (NO_PLANT: its model did not load), by the spot's
 								// number (plan foraging)
+	// A spell mark (plan fire-proving-grounds), by its number: its decor unstruck and struck in `standing` (NO_PLANT:
+	// none) and their flames; ShowMarks shows the one that is.
+	struct ShownMark {
+		size_t before = NO_PLANT, after = NO_PLANT;
+		std::optional<Flame> beforeFlame, afterFlame;
+	};
+	std::vector<ShownMark> marks;
+	size_t stillFlames = 0, stillObstacles = 0, stillLooks = 0; // the map's own, before the marks'
 };
 
 // The 3D frame: the sky or the map's lights, the shadows, the map, its models, monsters, villagers, water and flames.
@@ -170,6 +180,8 @@ Scene ShowWorld(
 	std::vector<std::string>& errors,
 	LoadingScreen* loading
 );
+// The spell marks as they stand now (plan fire-proving-grounds): their models, flames, boxes and names.
+void ShowMarks(World& world, const Tables& tables, Scene& scene);
 // The door in reach used (plan map-links): its building's screen opens, or the trip to its map comes back.
 std::optional<Trip>
 UseDoor(const World& world, const Scene& scene, const Camera& cam, const std::string& mapDir, LinkScreens& screens);

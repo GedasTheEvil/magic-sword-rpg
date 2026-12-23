@@ -151,9 +151,10 @@ bool Fight::cast(
 	int monster,
 	int character,
 	int now,
-	const ItemRow* scroll
+	const ItemRow* scroll,
+	int mark
 ) {
-	const bool cast = state_.cast(p, member, spell, monster, character, now, scroll);
+	const bool cast = state_.cast(p, member, spell, monster, character, now, scroll, mark);
 	play();
 	return cast;
 }

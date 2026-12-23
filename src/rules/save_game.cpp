@@ -173,6 +173,8 @@ void putMap(Out& out, const std::string& name, const MapState& s) {
 	}
 	for (const auto& [key, m] : s.movers)
 		out.put("mover", key, m.height, static_cast<int>(m.phase), m.waited);
+	for (const std::string& id : s.marks)
+		out.put("mark", id);
 }
 
 // --- Reading ---
@@ -661,6 +663,8 @@ class Reader {
 		}
 		if (tag == "picked")
 			return has(1) ? (s.picked.emplace(at(1)), true) : bad();
+		if (tag == "mark") // plan fire-proving-grounds; an older save has none: nothing struck
+			return has(1) ? (s.marks.emplace(at(1)), true) : bad();
 		if (tag == "explored")
 			return explored(s);
 		if (tag == "mover") {

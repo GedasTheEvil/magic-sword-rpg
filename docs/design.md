@@ -884,6 +884,17 @@ on; a surface that would squeeze it (a door closing on it, a lift lifting it int
 keep where they stand when the party leaves the map: back on it, a door opened is still open, a lift where it was left
 (plan game-state-complete; one on its way moves on from there).
 
+**Spell marks** (plan fire-proving-grounds; for the other elements' proving grounds too). `mark ID DECOR X Y Z spell SPELL
+becomes DECOR|none [yaw DEG] [moves SECTOR...] [hint WORDS...] [says WORDS...]` (the last three, each to the next, at the
+line's end): a decor that a spell's missile changes for good (dry roots a Fire Bolt burns away, a cold bowl it lights).
+Only a bolt or a spark of its own spell strikes it; another's stops there and the message line says it changes nothing.
+A cast at no target flies at the closest monster in view, else at the closest mark of its spell; a click or a scroll's
+drop aims at the mark under it. `moves` doors open once every mark that names them is struck, and stay open. `hint` shows
+within 5 m, `says` when struck. A standing mark blocks its decor's box, monsters neither see nor come through it. Struck
+marks and their doors are saved. So that nobody is ever shut in, load errors: a moved door that could close (not a rising
+ceiling with trigger `switch`, a key, `return`, a switch's too), a spell no scroll casts. The checker strikes every mark a
+place reached has in line within 20 m; one it never does is an error, the spells needed are a note (`-v`).
+
 **Links.** A door's target is a building screen (`screen <building-id>`: a still or animated picture with menu and text
 options; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) or an indoor map (`map <name>
 entrance <id>`). Indoor maps have named entrances, and their exits lead back. A region names its neighbour on each edge
@@ -1105,6 +1116,15 @@ no animal sounds yet.
 mouth, a wet room, a nook, a flooded passage, the root chamber, a narrow way, the last chamber with two ghosts over a
 peat bank: 9 drowned men, 4 bog walkers, 3 ghosts, about 2500 experience, what they carry the only find (chests: later).
 For a party around level 10 that brings fire, healing and Turn Undead.
+
+**The fire proving grounds** (plan fire-proving-grounds, 2026-12-23; the agent's choices, open to change): the old fire
+keepers' halls, where they proved their young, `content/maps/dungeons/fire-proving-grounds/`, a plank door at the south foot
+of Ąžuolkalnis between two keepers' posts. Fieldstone and red clay under smoked beams, sun signs, an eternal fire. The
+hall of the first fire; its way north shut by dry roots; the root chamber; the hall of the three cold bowls, which open
+the stone door; the sanctum, the Proof of fire on its stone. Four Fire Bolts, a fifth for a side nook; rune sticks or
+scrolls do. In it the withered (the bog's dead's models dried out, `withered.py`), who lie as heaps until the party is near:
+12 withered men, 4 withered keepers (their blow may weaken), about 2000 experience. Fire hurts them in full; weapons do half,
+air, water and earth a quarter. For a party around level 10 with a Sorcerer.
 
 **The bog's dead** (plan [bog-dead](plan/solved/bog-dead.feature.md), 2026-12-22; the numbers and looks the agent's, open to
 change): the first undead, a family of three in Raganų raistas (models `bog_dead.py`): the drowned man (rust-red hair,

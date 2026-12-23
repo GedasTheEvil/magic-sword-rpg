@@ -211,6 +211,12 @@ void FightState::respawn(const Tables& tables, const std::vector<Obstacle>& deco
 	say("The monsters are back");
 }
 
+void FightState::changeGround(const std::vector<Obstacle>& decor) {
+	decor_ = decor;
+	if (!world_.empty())
+		monsters_.findWays(world_, decor);
+}
+
 PartySpot FightState::spot(const FightParty& p) const { return {p.body->x, p.body->feet, p.body->z, p.body->eye()}; }
 
 float FightState::recovering(int member) const {

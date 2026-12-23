@@ -1,0 +1,17 @@
+# Plan fire-proving-grounds: through the door under Ąžuolkalnis into the first hall's way north: Eglė's Fire Bolt burns
+# the dry roots, the party walks through where they stood.
+map fire-proving-grounds
+at 44 28.5
+face 0
+size 480x300
+quick 4 fire_bolt
+wait 2
+walk forward 2.4
+shot roots
+key 4
+key Z
+wait 25
+expect mana 4 < 20
+shot burnt
+walk forward 3.5
+expect z < 23.2

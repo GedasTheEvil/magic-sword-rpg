@@ -18,3 +18,7 @@ cave_ceiling		rock
 bog_wall		dirt
 bog_floor		dirt
 bog_ceiling		dirt
+hearth_wall		rock
+hearth_floor		dirt
+hearth_ceiling		rock
+hearth_door		rock

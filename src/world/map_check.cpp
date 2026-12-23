@@ -8,12 +8,15 @@
 #include <format>
 #include <map>
 #include <numbers>
+#include <set>
 #include <unordered_map>
 #include <utility>
 #include "calendar.h"
 #include "links.h"
 #include "movement.h"
+#include "monsters.h"
 #include "movers.h"
+#include "spell_marks.h"
 
 namespace {
 
@@ -83,6 +86,9 @@ class Reach {
 	std::vector<Body> nodes;
 	std::vector<std::vector<Link>> out;
 
+	// The obstacles that stand now (plan fire-proving-grounds: a struck spell mark's change); all of them at first.
+	void setGone(std::vector<char> gone) { gone_ = std::move(gone); }
+
 	// The obstacles within `radius` of (x, z) (and some farther).
 	[[nodiscard]] std::vector<Obstacle> near(float x, float z, float radius = NEAR) const {
 		std::vector<size_t> ids;
@@ -96,7 +102,8 @@ class Reach {
 		std::vector<Obstacle> close;
 		close.reserve(ids.size());
 		for (const size_t i : ids)
-			close.push_back(obstacles[i]);
+			if (i >= gone_.size() || gone_[i] == 0)
+				close.push_back(obstacles[i]);
 		return close;
 	}
 
@@ -147,6 +154,7 @@ class Reach {
 
   private:
 	const std::vector<Obstacle>& obstacles;
+	std::vector<char> gone_; // by obstacle
 	float grid;
 	bool levels;
 	std::unordered_map<std::uint64_t, std::vector<size_t>> buckets;
@@ -610,6 +618,64 @@ std::string keyOf(const IndoorMap& map) {
 	return key;
 }
 
+// The spell marks (plan fire-proving-grounds): what they block after the map's own obstacles, struck as soon as a place
+// reached has one in line: the party has the spell (each mark's scroll is sold, checkIndoor).
+struct CheckedMarks {
+	SpellMarks all;
+	std::vector<Obstacle> obstacles;
+
+	CheckedMarks(const CheckedMap& map, const IndoorMap& indoor)
+		: all(map.tables != nullptr ? SpellMarks(indoor, *map.tables) : SpellMarks()), obstacles(map.obstacles),
+		  still(map.obstacles.size()) {
+		for (const SpellMarks::Mark& m : all.all()) {
+			obstacles.insert(obstacles.end(), m.before.begin(), m.before.end());
+			obstacles.insert(obstacles.end(), m.after.begin(), m.after.end());
+		}
+	}
+	// By obstacle: not there as the marks stand.
+	[[nodiscard]] std::vector<char> gone() const {
+		std::vector<char> out(still);
+		for (const SpellMarks::Mark& m : all.all()) {
+			out.insert(out.end(), m.before.size(), m.struck ? 1 : 0);
+			out.insert(out.end(), m.after.size(), m.struck ? 0 : 1);
+		}
+		return out;
+	}
+	[[nodiscard]] std::string key() const {
+		std::string out;
+		for (const SpellMarks::Mark& m : all.all())
+			out += m.struck ? '1' : '0';
+		return out;
+	}
+	// Strikes the marks in line of a place reached; whether any was.
+	bool strike(const std::vector<Body>& places, const IndoorMap& moved) {
+		const MonsterGround ground(moved);
+		bool any = false;
+		for (size_t i = 0; i < all.all().size(); i++) {
+			const SpellMarks::Mark& m = all.all()[i];
+			if (!m.struck && std::ranges::any_of(places, [&](const Body& b) {
+					return std::hypot(b.x - m.x, b.z - m.z) <= MARK_REACH &&
+						   ground.openLine(b.x, b.eye(), b.z, m.x, m.y, m.z);
+				}))
+				any = all.strike(i) || any;
+		}
+		return any;
+	}
+	void report(MapErrors& errors, std::vector<std::string>& notes, const std::string& dir) const {
+		std::set<std::string> spells;
+		for (const SpellMarks::Mark& m : all.all()) {
+			spells.insert(m.line->spell);
+			if (!m.struck)
+				errors.add(m.line->line, "mark " + m.line->id + " is out of reach: no place reached has it in line");
+		}
+		for (const std::string& spell : spells)
+			notes.push_back(dir + "/indoor.map: the way through needs the spell " + spell);
+	}
+
+  private:
+	size_t still;
+};
+
 // The bodies on a free lift's floor carried to where it stands in `moved` (and back).
 void ride(Reach& reach, const IndoorMap& moved, const Ground& base, std::vector<int>& fresh) {
 	for (const IndoorMover& m : moved.movers) {
@@ -642,7 +708,9 @@ MapReport checkIndoorMap(const CheckedMap& map, const IndoorMap& indoor, const F
 	MapErrors errors(map.dir + "/indoor.map");
 	checkIndoorLinks(indoor, name, find, errors);
 
-	Reach reach(map.obstacles, INDOOR_GRID, true);
+	CheckedMarks marks(map, indoor);
+	Reach reach(marks.obstacles, INDOOR_GRID, true);
+	reach.setGone(marks.gone());
 	MoverStates states{std::vector<char>(indoor.movers.size())};
 	std::vector<int> seeds, fresh;
 	std::vector<std::string> seedNames;
@@ -682,7 +750,7 @@ MapReport checkIndoorMap(const CheckedMap& map, const IndoorMap& indoor, const F
 			std::vector<int> all(reach.nodes.size());
 			for (size_t i = 0; i < all.size(); i++)
 				all[i] = static_cast<int>(i);
-			reach.flood(base, all, expanded[keyOf(moved)]);
+			reach.flood(base, all, expanded[keyOf(moved) + marks.key()]);
 		}
 		more = false;
 		for (size_t i = 0; i < indoor.movers.size(); i++) {
@@ -706,7 +774,18 @@ MapReport checkIndoorMap(const CheckedMap& map, const IndoorMap& indoor, const F
 					more = true;
 				}
 		}
+		if (marks.strike(reach.nodes, states.apply(indoor, 0))) {
+			reach.setGone(marks.gone());
+			more = true;
+		}
+		for (const std::string& door : marks.all.open())
+			for (size_t i = 0; i < indoor.movers.size(); i++)
+				if (states.free[i] == 0 && indoor.movers[i].sector == door) {
+					states.free[i] = 1;
+					more = true;
+				}
 	}
+	marks.report(errors, report.notes, map.dir);
 
 	std::vector<int> ways;
 	const std::vector<DoorSpot> doors = doorSpots(indoor);

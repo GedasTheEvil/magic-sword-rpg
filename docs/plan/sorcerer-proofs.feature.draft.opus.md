@@ -21,7 +21,7 @@ the proof of fire holds monsters with 0 fire resistance, and so on.
   out a light. A magic shop in each dungeon's town sells the spell scrolls they need (plan
   [spell-scrolls](solved/spell-scrolls.feature.md)), so a party without a Sorcerer gets through.
 * The fire dungeon (the user, 2026-12-20): the fire proving grounds in Pagirys, Fire Bolt needed, plan
-  [fire-proving-grounds](fire-proving-grounds.feature.draft.opus.md).
+  [fire-proving-grounds](fire-proving-grounds.feature.md).
 * The other three (the user, 2026-12-20): one in each region the duke's errand sends the party to, each town's magic
   shop selling its scrolls (confirmed by the user, 2026-12-20): water at Belozersk (the Slavs' town by its white lake; plan
   slavic-town), earth at Medvėgalis (the pagans' hill fort; plan pagan-town), air at Ritterburg (the Order's tall

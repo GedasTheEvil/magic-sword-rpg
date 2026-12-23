@@ -215,6 +215,45 @@ void readSwitch(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 	map.switches.push_back(s);
 }
 
+// `mark ID DECOR X Y Z spell SPELL becomes DECOR|none [yaw DEG] [moves SECTOR...] [hint WORDS...]
+// [says WORDS...]` (plan fire-proving-grounds).
+void readMark(const MapLine& line, IndoorMap& map, MapErrors& errors) {
+	IndoorMark m;
+	m.line = line.number;
+	// The parts at the line's end, each a keyword and its words up to the next one.
+	MapLine head = line;
+	std::vector<std::string>* part = nullptr;
+	std::vector<std::string> hint, says;
+	std::erase_if(head.words, [&](const std::string& w) {
+		if (w == "moves" || w == "hint" || w == "says") {
+			part = w == "moves" ? &m.moves : w == "hint" ? &hint : &says;
+			return true;
+		}
+		if (part != nullptr)
+			part->push_back(w);
+		return part != nullptr;
+	});
+	const auto joined = [](const std::vector<std::string>& words) {
+		std::string out;
+		for (const std::string& w : words)
+			out += (out.empty() ? "" : " ") + w;
+		return out;
+	};
+	m.hint = joined(hint);
+	m.says = joined(says);
+	LineReader r(head, errors, "mark ID DECOR X Y Z spell SPELL becomes DECOR [yaw DEG]");
+	m.id = r.word(1);
+	m.decor = r.word(2);
+	m.x = r.number(3, "x");
+	m.y = r.number(4, "y");
+	m.z = r.number(5, "z");
+	m.spell = r.word(7);
+	m.becomes = r.word(9) == "none" ? "" : r.word(9);
+	m.yawDeg = r.optionNumber("yaw", 0.f);
+	if (r.ok())
+		map.marks.push_back(m);
+}
+
 void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors) {
 	const std::string& keyword = line.words[0];
 	if (readHeaderLine(line, "indoor", map.header, errors))
@@ -262,6 +301,8 @@ void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors
 		readMover(line, map, errors);
 	else if (keyword == "switch")
 		readSwitch(line, map, errors);
+	else if (keyword == "mark")
+		readMark(line, map, errors);
 	else
 		errors.add(line.number, "unknown keyword '" + keyword + "'");
 }
@@ -514,6 +555,48 @@ void checkSwitch(const IndoorMap& map, const IndoorSwitch& s, MapErrors& errors)
 			errors.add(s.line, "sector '" + id + "' has no mover");
 }
 
+// A mark's decor: a row whose box the table names (the marks' boxes are read without the models).
+void checkMarkDecor(const Tables& tables, const std::string& id, int line, MapErrors& errors) {
+	const DecorRow* row = tables.decorRow(id);
+	if (row == nullptr)
+		errors.add(line, "unknown decor '" + id + "' (not in decor.tsv)");
+	else if (row->box.solid && row->box.boxes.empty())
+		errors.add(line, "a mark's decor needs its box in decor.tsv: '" + id + "' has none");
+}
+
+// plan fire-proving-grounds: a mark never leaves the party stuck. Its doors only open, and a party without the spell
+// can buy a scroll of it.
+void checkMark(const IndoorMap& map, const Tables& tables, const IndoorMark& m, MapErrors& errors) {
+	checkMarkDecor(tables, m.decor, m.line, errors);
+	if (const DecorRow* row = tables.decorRow(m.decor); row != nullptr && !row->box.solid)
+		errors.add(m.line, "nothing to hit: decor '" + m.decor + "' has no box");
+	if (!m.becomes.empty())
+		checkMarkDecor(tables, m.becomes, m.line, errors);
+	checkInside(map, m.x, m.y, m.z, m.line, "mark " + m.id, errors);
+	const SpellRow* spell = tables.spell(m.spell);
+	if (spell == nullptr)
+		errors.add(m.line, "unknown spell '" + m.spell + "' (not in spells.tsv)");
+	else if (spell->effect != SpellEffect::Bolt && spell->effect != SpellEffect::Sparks)
+		errors.add(m.line, "spell '" + m.spell + "' has no missile to hit a mark with (a bolt or sparks)");
+	else if (std::ranges::none_of(tables.items, [&](const ItemRow& item) { return item.casts == m.spell; }))
+		errors.add(m.line, "no scroll casts '" + m.spell + "': a party without the spell is stuck");
+	for (const std::string& id : m.moves) {
+		const auto mover = std::ranges::find(map.movers, id, &IndoorMover::sector);
+		if (mover == map.movers.end())
+			errors.add(m.line, "sector '" + id + "' has no mover");
+		else if (mover->part != MoverPart::Ceiling || mover->to <= mover->from || mover->returnSeconds ||
+				 mover->trigger != MoverTrigger::Switch || !mover->key.empty())
+			errors.add(
+				m.line,
+				"sector '" + id + "' must be a door that stays open: ceil, rising, trigger switch, no key"
+			);
+		else if (std::ranges::any_of(map.switches, [&](const IndoorSwitch& s) {
+					 return std::ranges::contains(s.moves, id);
+				 }))
+			errors.add(m.line, "sector '" + id + "' is a switch's too: it could shut behind the party");
+	}
+}
+
 } // namespace
 
 bool Sector::contains(float x, float z) const {
@@ -660,8 +743,8 @@ IndoorMap parseIndoorText(std::string_view text, MapErrors& errors) {
 	Seen seen;
 	for (const MapLine& line : splitMapLines(text))
 		readLine(line, map, seen, errors);
-	checkLineIds(map.monsters, errors);
-	checkLineIds(map.items, errors); // plan game-state-complete
+	checkLineIds(map.monsters, errors); // plan game-state-complete
+	checkLineIds(map.items, errors);
 	if (map.header.name.line == 0)
 		errors.addFile("no 'indoor NAME' line");
 	if (seen.textures == 0)
@@ -717,6 +800,9 @@ void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) 
 		checkMover(map, tables, m, errors);
 	for (const IndoorSwitch& s : map.switches)
 		checkSwitch(map, s, errors);
+	checkUnique(map.marks, "mark", errors);
+	for (const IndoorMark& m : map.marks)
+		checkMark(map, tables, m, errors);
 }
 
 void inheritFromExit(IndoorMap& map, const std::string& dir) {

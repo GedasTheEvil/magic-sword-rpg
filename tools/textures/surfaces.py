@@ -1048,6 +1048,110 @@ def bog_ceiling():
     return finish(col * 0.9, h, 4.5, ROUGH_HOLLOWS)
 
 
+# ---------------------------------------------------------------- the fire proving grounds (plan fire-proving-grounds)
+
+ASH = np.array([0.52, 0.49, 0.45])
+CLAY_BAKED = np.array([0.43, 0.285, 0.215])
+CHAR = np.array([0.105, 0.095, 0.09])
+CHAR_WORN = np.array([0.30, 0.25, 0.20])
+
+
+def cells(seed, across):
+    """Rounded cells over the tile, jittered off a grid `across` wide: distance to the nearest border (0 in the joint, in
+    cell sizes), a random number 0 to 1 per cell."""
+    rng = np.random.default_rng(seed)
+    size = N / across
+    wx, wy = X + size * 0.10 * noise(seed + 1, 1.4), Y + size * 0.10 * noise(seed + 2, 1.4)
+    first = np.full((N, N), 1e9, np.float32)
+    second = np.full((N, N), 1e9, np.float32)
+    owner = np.zeros((N, N), np.float32)
+    for j in range(across):
+        for i in range(across):
+            cx = (i + 0.5 * (j % 2) + 0.5 + rng.uniform(-0.27, 0.27)) * size
+            cy = (j + 0.5 + rng.uniform(-0.24, 0.24)) * size
+            dx = (wx - cx + N / 2) % N - N / 2
+            dy = ((wy - cy + N / 2) % N - N / 2) * 1.2  # wider than high, as laid stones
+            d = np.sqrt(dx * dx + dy * dy) / size
+            nearer = d < first
+            second = np.where(nearer, first, np.minimum(second, d))
+            owner = np.where(nearer, rng.random(), owner)
+            first = np.where(nearer, d, first)
+    return second - first, owner
+
+
+def hearth_wall():
+    """Round field stones laid in clay that the fires baked red, sooty in patches."""
+    edge, owner = cells(971, 4)
+    fine, mid = noise(974, 0.5), noise(975, 1.0)
+    stone_in = smoothstep(0.05, 0.17, edge)
+    dome = smoothstep(0.0, 0.62, edge)
+    grey = lerp(np.array([0.36, 0.34, 0.32]), np.array([0.58, 0.53, 0.46]), owner)
+    grey = lerp(grey, np.array([0.55, 0.37, 0.29]), smoothstep(0.78, 0.8, (owner * 7.3) % 1.0) * 0.7)  # a red granite
+    stones = grey * (1 + 0.09 * mid + 0.09 * fine + 0.1 * speckle(976, 0.04))[..., None]
+    clay = CLAY_BAKED * (0.8 + 0.12 * mid + 0.1 * fine)[..., None]
+    col = lerp(clay, stones, stone_in)
+    soot = smoothstep(0.1, 1.6, noise(977, 1.3, sy=2.5))
+    col = lerp(col, col * 0.42, soot * 0.8)
+    h = 1.9 * dome + 0.18 * mid * stone_in + 0.1 * fine
+    return finish(col, h, 4.5, 0.5)
+
+
+def hearth_floor():
+    """Clay baked hard and cracked, grey ash trodden over it, bits of charcoal."""
+    fine, mid = noise(982, 0.45), noise(983, 1.0)
+    crack = cracks(984, 9, 90, 2.2)
+    clay = CLAY_BAKED * (0.78 + 0.1 * mid + 0.08 * fine)[..., None]
+    ash = ASH * (0.8 + 0.09 * mid + 0.1 * fine)[..., None]
+    over = smoothstep(-0.7, 0.7, noise(985, 1.5) + 0.25 * mid)
+    col = lerp(clay, ash, over * 0.88)
+    col = lerp(col, CHAR, crack * 0.75 * (1 - 0.6 * over))
+    coal = smoothstep(0.985, 1.0, 1 - np.abs(noise(986, 0.75) - 1.9) * 0.4) + speckle(987, 0.004) * 0.0
+    col = lerp(col, CHAR, np.clip(coal, 0, 1) * 0.85)
+    h = 0.35 * mid + 0.15 * fine + 0.25 * over - 0.7 * crack * (1 - over) + 0.5 * coal
+    return finish(col, h, 3.5, ROUGH_HOLLOWS)
+
+
+def hearth_ceiling():
+    """Oak logs side by side, charred by the fires under them: the char split into small plates."""
+    logs = 4
+    pitch = N / logs
+    k = np.floor(Y / pitch)
+    across = (Y / pitch - k) * 2 - 1
+    round_ = np.sqrt(np.clip(1 - across * across * 0.96, 0, 1))
+    tint = np.random.default_rng(991).uniform(0.8, 1.25, logs)[k.astype(int) % logs]
+    grain = noise(992, 1.0, sx=9)
+    fine = noise(993, 0.5)
+    # The plates: borders along and across the grain.
+    plate = np.minimum(np.abs(noise(994, 0.9, sx=2.2)), np.abs(noise(995, 0.9, sy=1.6)))
+    split = smoothstep(0.10, 0.0, plate)
+    worn = smoothstep(0.3, 1.5, noise(996, 1.3, sx=3))
+    col = lerp(CHAR * 1.35, CHAR_WORN, worn) * (tint * (1 + 0.14 * grain + 0.1 * fine))[..., None]
+    col = lerp(col, CHAR * 0.5, split * 0.8)
+    col *= (0.35 + 0.65 * smoothstep(0.05, 0.6, round_))[..., None]
+    h = 3.2 * round_ + 0.15 * grain - 0.45 * split
+    return finish(col, h, 4.5, 0.5)
+
+
+def hearth_door():
+    """A granite slab, the hearth fire's sign cut into it and rubbed with ochre: a sun, its rays, a zigzag over and under."""
+    big, mid, fine = noise(1001, 1.7), noise(1002, 1.0), noise(1003, 0.45)
+    dx, dy = X - N / 2, Y - N / 2
+    r = np.sqrt(dx * dx + dy * dy) / N
+    a = np.arctan2(dy, dx)
+    ring = np.maximum(smoothstep(0.014, 0.007, np.abs(r - 0.10)), smoothstep(0.014, 0.007, np.abs(r - 0.17)))
+    ray = np.abs(((a / (2 * math.pi) * 12) % 1) - 0.5) * (2 * math.pi / 12) * r
+    rays = smoothstep(0.012, 0.006, ray) * smoothstep(0.20, 0.21, r) * smoothstep(0.31, 0.30, r)
+    tooth = np.abs(((X / N * 8) % 1) - 0.5) * 0.09
+    zig = np.maximum(smoothstep(0.013, 0.007, np.abs(np.abs(dy) / N - 0.36 - tooth)),
+                     smoothstep(0.013, 0.007, np.abs(np.abs(dy) / N - 0.41 - tooth)))
+    cut = np.clip(np.maximum(np.maximum(ring, rays), zig), 0, 1)
+    col = np.array([0.44, 0.42, 0.40]) * (1 + 0.05 * big + 0.07 * mid + 0.09 * fine + 0.1 * speckle(1004, 0.05))[..., None]
+    col = lerp(col, np.array([0.60, 0.23, 0.10]) * (1 + 0.12 * fine)[..., None], cut * 0.85)
+    col = lerp(col, col * 0.5, smoothstep(0.5, 1.7, noise(1005, 1.4)) * 0.7)
+    h = 0.35 * big + 0.25 * mid + 0.12 * fine - 1.1 * cut
+    return finish(col, h, 4.0, ROUGH_HOLLOWS)
+
+
 # Every generator the fork brought; INDOOR: the ones this game writes (the rows of content/tables/textures.tsv).
 TEXTURES = [
     ("door_wood", door_wood),
@@ -1092,11 +1196,16 @@ TEXTURES = [
     ("bog_wall", bog_wall),
     ("bog_floor", bog_floor),
     ("bog_ceiling", bog_ceiling),
+    ("hearth_wall", hearth_wall),
+    ("hearth_floor", hearth_floor),
+    ("hearth_ceiling", hearth_ceiling),
+    ("hearth_door", hearth_door),
 ]
 INDOOR = ["wall_stone", "wall_granite", "floor_slabs", "floor_granite",
           "ceiling_rough", "ceiling_granite", "door_wood", "door_iron", "switch_granite",
           "cave_wall", "cave_floor", "cave_ceiling",
-          "bog_wall", "bog_floor", "bog_ceiling"]
+          "bog_wall", "bog_floor", "bog_ceiling",
+          "hearth_wall", "hearth_floor", "hearth_ceiling", "hearth_door"]
 
 
 def to_image(a):

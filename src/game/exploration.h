@@ -137,9 +137,16 @@ class Exploration {
 	void readScroll(int member, const ItemRow& scroll); // plan spell-scrolls: cast or aimed as a picked spell
 	// Cast at once, or aimed where the spell at `rank` needs a target.
 	void startSpell(int member, const SpellRow& spell, Rank rank, const ItemRow* scroll);
-	bool castSpell(int member, const SpellRow& spell, int monster, int character, const ItemRow* scroll = nullptr);
+	bool castSpell(
+		int member,
+		const SpellRow& spell,
+		int monster,
+		int character,
+		const ItemRow* scroll = nullptr,
+		int mark = -1
+	);
 	void quickSpell(); // Z: the next ready one's quick spell, as Q attacks
-	void aimAt(int monster, int character); // the aimed spell cast
+	void aimAt(int monster, int character, int mark = -1); // the aimed spell cast
 	// A key's action (plan exploration-split: the table in key_actions.h); actMore: the rest of them.
 	void act(Action action);
 	void actMore(Action action, bool exploring);
@@ -159,6 +166,7 @@ class Exploration {
 	// The frame's systems in turn (plan exploration-split); the GL-free rules in src/rules/world_update.h.
 	void updateWorld(float seconds, int now);
 	void updateObstacles();
+	void updateMarks(); // plan fire-proving-grounds
 	void runWorld(float world); // the world's seconds: the clock, the monsters, the villagers
 	void updateSoundscape();
 	void fallAndWake(float seconds);
@@ -193,7 +201,9 @@ class Exploration {
 	EdgeWatch edgeWatch_;
 	const SacredForest* sacredNear_ = nullptr; // the one the party is in (plan reputation): its name shows on entering
 	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
-	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
+	int switchNear_ = -1;
+	int markNear_ =
+		-1; // plan fire-proving-grounds // the switch in reach last frame: its hint shows once it comes in reach
 	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach
 	int turnActor_ = -1; // the character whose turn waits, this frame
 	bool roundSeen_ = false; // this round's attack phase began (every character made ready)

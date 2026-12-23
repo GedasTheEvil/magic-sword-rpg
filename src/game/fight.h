@@ -51,7 +51,8 @@ class Fight {
 		int monster,
 		int character,
 		int now,
-		const ItemRow* scroll = nullptr // plan spell-scrolls
+		const ItemRow* scroll = nullptr, // plan spell-scrolls
+		int mark = -1 // plan fire-proving-grounds
 	);
 	void loot(const FightParty& p, int i, int selected);
 	void killNearest(const FightParty& p);
