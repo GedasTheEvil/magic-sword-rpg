@@ -1,6 +1,6 @@
 # The plan stage of make check runs its checks at the same time
 
-Status: draft 2026-12-24, size S, needs nothing first.
+Status: solved 2026-12-24. Was: draft 2026-12-24, size S, needs nothing first.
 
 No behaviour of the game changes and tests cover it: may be implemented without the user.
 
@@ -52,3 +52,14 @@ About 40 s per check, so per finish and per commit; more with every new map (for
 
 Low: a tool test with tight timing may turn flaky beside others. Then run that one apart rather than loosen its
 limits.
+
+## Result (2026-12-24)
+
+* `tools/run_checks.sh` runs the commands, at most 12 at once, every one to its end, and names each that failed;
+  `check_stages.sh` keeps the list. The same commands as before run, and `run_checks_test.sh`.
+* `plan=` run in turns, old and new: 56 and 73 s before, 14 and 18 s after (load 7 to 10). In a loop of ten beside five
+  lanes (load 12 to 18): 16 to 56 s, 30 s on average, no failure; the last runs of the old stage there took 46 to 101 s.
+  The long ones waited at the load gate.
+* `mapcheck` in five gated calls of three maps, not one per map: each call pays the gate's 0.5 s sample, and calls take
+  turns there. All 15 maps are still checked.
+* A command made to fail (`baseline_test.sh`): `FAIL:plan` in the log, exit 1, the command named on the last line.

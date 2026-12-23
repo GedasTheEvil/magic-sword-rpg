@@ -337,7 +337,8 @@ match instead of reading it all.
 * `make check`: builds, rewrites markdown links to plans that moved (`tools/plan.py links`), checks the plans' names
   and Status lines (`plan.py lint`) and runs the plan tool's tests, checks the docs' `#anchor` links and backticked
   code names (`tools/docs_check.py`: a name that is only an example goes in its `ALLOWED` list), tests `tools/job.sh`,
-  `tools/baseline.sh`, `tools/commit.sh`, `tools/lane.sh` and the wait-loop hook (`tools/job_test.sh`, `tools/baseline_test.sh`, `tools/commit_test.sh`, `tools/lane_test.sh`, `tools/hooks/test_no_wait_loops.sh`, `tools/hooks/doc_hints_test.py`), then `format`, the stability check of
+  `tools/baseline.sh`, `tools/commit.sh`, `tools/lane.sh` and the wait-loop hook (`tools/job_test.sh`, `tools/baseline_test.sh`, `tools/commit_test.sh`, `tools/lane_test.sh`, `tools/hooks/test_no_wait_loops.sh`, `tools/hooks/doc_hints_test.py`), these all at
+  the same time (`tools/run_checks.sh`, its tests `run_checks_test.sh`; the slow ones first in the list of `check_stages.sh`), then `format`, the stability check of
   `format-check` on the changed files only (`tools/check_format.sh --changed`), then `tidy` and `unit` at the same time
   (output printed after both end, tidy first; a failure of either fails the run). Run it before each commit.
 * `make format` formats the code. Formatting is the tool's job only: never align or wrap by hand, never think about

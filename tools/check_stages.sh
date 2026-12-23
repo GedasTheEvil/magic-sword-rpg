@@ -35,7 +35,26 @@ base=$(git merge-base HEAD main 2>/dev/null || echo HEAD)
 files=$({ git diff --name-only "$base"; git ls-files --others --exclude-standard; } | sort -u | grep -c .)
 
 stage build "$make --no-print-directory all"
-stage plan 'bin/tablecheck; bin/mapcheck content/maps/*/*; python3 -I tools/media_check.py; python3 -I tools/media_check_test.py; ./tools/plan.py links; ./tools/plan.py lint; python3 -I tools/plan_test.py; python3 -I tools/docs_check.py; tools/job_test.sh; tools/load_gate_test.sh; tools/baseline_test.sh; tools/commit_test.sh; tools/lane_test.sh; tools/run_scenarios_test.sh; tools/hooks/test_no_wait_loops.sh; python3 -I tools/hooks/doc_hints_test.py; python3 -I tools/map/render_test.py; python3 -I tools/map/region_gen_test.py; python3 -I tools/map/terrain_test.py; python3 -I tools/map/decor_test.py; python3 -I tools/table_test.py; python3 -I tools/portraits_test.py'
+# The plan stage: plan.py links alone first (it writes files the others read), then all at once, the slow ones first
+# (tools/run_checks.sh). mapcheck is pure CPU time: its maps in five parts, each through the load gate.
+plan_checks=(
+	tools/run_scenarios_test.sh tools/lane_test.sh 'python3 -I tools/plan_test.py' tools/job_test.sh tools/load_gate_test.sh
+	bin/tablecheck
+)
+maps=(content/maps/*/*)
+for ((k = 0; k < 5; k++)); do
+	part=''
+	for ((m = k; m < ${#maps[@]}; m += 5)); do part+=" ${maps[$m]}"; done
+	[ -z "$part" ] || plan_checks+=("tools/load_gate.sh run bin/mapcheck$part")
+done
+plan_checks+=(
+	tools/run_checks_test.sh tools/commit_test.sh tools/baseline_test.sh tools/hooks/test_no_wait_loops.sh
+	'./tools/plan.py lint' 'python3 -I tools/docs_check.py' 'python3 -I tools/media_check.py'
+	'python3 -I tools/media_check_test.py' 'python3 -I tools/hooks/doc_hints_test.py' 'python3 -I tools/map/render_test.py'
+	'python3 -I tools/map/region_gen_test.py' 'python3 -I tools/map/terrain_test.py' 'python3 -I tools/map/decor_test.py'
+	'python3 -I tools/table_test.py' 'python3 -I tools/portraits_test.py'
+)
+stage plan "./tools/plan.py links; tools/run_checks.sh $(printf '%q ' "${plan_checks[@]}")"
 stage format "$make --no-print-directory format; $make --no-print-directory format-check-changed"
 # Tidy and unit (plan check-tidy-unit-parallel) do not depend on each other: run them together (both go through the
 # load gate), each output in its own file, printed afterwards (tidy first) so it does not interleave. A failed earlier
