@@ -48,11 +48,12 @@ This plan builds the promotion and the five second-tier quests.
   first is the Proof of fire, the quest item at the end of plan
   [fire-proving-grounds](fire-proving-grounds.feature.draft.opus.md); the other three wait for their dungeons, so no
   Sorcerer is promoted before those are built.
-* **Quests in stages** (the user, 2026-12-23), so that a long quest pays something early. Two kinds:
+* **Quests in stages** (the user, 2026-12-23), so that a long quest pays something early, and so that a stage can be
+  built and play-tested before the others exist. Two kinds:
   * parts in order (the Missionary's): each part has its own goal, texts and share of the experience; the next opens when
     the one before is done. The `needs` column of `quests.tsv` may carry it already: a row per part.
   * pieces in any order (the Sorcerer's proofs): a `bring` goal whose items are taken one by one, each paying its share;
-    several at once pay together. The pieces given are saved: a new tag, none for old saves.
+    several at once pay together. A piece can be a group of items (the Herbalist's: a whole group in one go). The pieces given are saved: a new tag, none for old saves.
   * The promotion, the award and any gold come with the last stage. The log says what is still missing ("Proofs brought:
     fire. Missing: air, water, earth.").
 * This plan builds the mechanism, the stages, the Fighter's, the Hunter's and the Herbalist's whole quests, the
@@ -77,6 +78,9 @@ This plan builds the promotion and the five second-tier quests.
   master potions (a town's alchemist shop) or finds them (agent's default: the last chamber of the bog cave, plan
   bog-cave, and a town's shop). The goal reads the ranks from `alchemy.tsv`, so new rows change it without code.
   Giver: a herb woman or Žiniuonė of Medvėgalis (agent's default).
+  In stages (the user, 2026-12-23), in any order: the reagents in one go, the normal potions in another, the master
+  potions in another, each paying its share of the experience; the promotion with the last. The expert potions, which
+  the user did not name, are a go of their own (the agent's reading): four shares, a quarter each.
 
 ## Play-test
 
