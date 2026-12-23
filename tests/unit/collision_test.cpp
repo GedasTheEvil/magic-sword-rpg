@@ -358,6 +358,23 @@ TEST_CASE("collision: the village buildings") {
 		hold(ObstacleGround(outdoor, wall), bank, north(true), 2.f);
 		CHECK(bank.z == doctest::Approx(30.f + 3.7f + RADIUS).epsilon(0.001));
 	}
+	SUBCASE(
+		"plan order-castle: the gate's passage is free, the wall stops the party, the hall's step leads to its door"
+	) {
+		const std::vector<Obstacle> gate = placedRow(*tables, "order_gate", 32.f, 30.f);
+		Body through = standing(ObstacleGround(outdoor, gate), 32.f, 38.f);
+		hold(ObstacleGround(outdoor, gate), through, north(), 4.f);
+		CHECK(through.z < 25.f);
+		const std::vector<Obstacle> wall = placedRow(*tables, "order_wall", 32.f, 30.f);
+		Body outside = standing(ObstacleGround(outdoor, wall), 32.f, 34.f);
+		hold(ObstacleGround(outdoor, wall), outside, north(true), 2.f);
+		CHECK(outside.z == doctest::Approx(30.f + 0.95f + RADIUS).epsilon(0.001));
+		const std::vector<Obstacle> hall = placedRow(*tables, "order_convent", 32.f, 30.f);
+		Body door = standing(ObstacleGround(outdoor, hall), 32.f, 40.f);
+		hold(ObstacleGround(outdoor, hall), door, north(), 3.f);
+		CHECK(door.z == doctest::Approx(30.f + 6.2f + RADIUS).epsilon(0.001));
+		CHECK(door.feet == doctest::Approx(0.12f));
+	}
 	SUBCASE("plan guild-houses: the party reaches each guild's door, a guild's front (its first box) stops it") {
 		const std::pair<const char*, float> fronts[] = {
 			{"guild_water", 2.75f},

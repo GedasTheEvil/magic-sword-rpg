@@ -431,3 +431,16 @@ Bugs:
 Features:
 
 * `pagan-chief`: Medvėgalis' chief and sanctuary: Skirmantas, the krivis
+
+## 0.52.0 (2026-12-23)
+
+Features:
+
+* `bog-cave`: The bog cave: the dead's lair under Raganu raistas, the Fighter's proof of bravery
+* `order-castle`: The Order's red-brick castle: the first stone castle model set
+* `slavic-kremlin`: The wooden kremlin: rampart, log wall, towers, terem, onion-domed church
+* `stone-church`: A stone church model for the Order's lands
+
+Bugs:
+
+* `skin-buffer-stall`: Skinned models: the frame waits 4 to 5 ms, maybe on the shared joint buffer

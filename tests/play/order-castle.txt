@@ -1,4 +1,0 @@
-# order-castle: on the road before the Order's castle on the test map.
-map test-castle
-at 142 176
-face 14

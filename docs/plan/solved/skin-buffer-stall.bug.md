@@ -1,6 +1,6 @@
 # Skinned models: the frame waits 4 to 5 ms, maybe on the shared joint buffer
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size S, prio low, needs nothing first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size S, prio low, needs nothing first.
 
 ## Repro
 
