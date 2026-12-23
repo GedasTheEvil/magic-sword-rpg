@@ -1,6 +1,6 @@
 # HUD icons for food and gold, rendered in 3D
 
-Status: draft 2026-12-22, size S, needs nothing first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 ## Idea
 
@@ -31,6 +31,15 @@ rind on top, thick white fat with two thin broken red streaks of meat). Shapes a
   the count rows higher.
 * The larger picture is there for other uses (a shop's food tile, plan coach's price), not part of this plan.
 * Docs: ui.md (the icons), where-is-x (the counts' row), design.md if it names the old icons.
+
+## Done (2026-12-24)
+
+* As planned. All three foods stay. At 720p and 100 % (about 25 px) the apple and the loaf are plain; the slab is the
+  weakest: a white block with a dark top and red marks. At 70 % the marks blur to pink.
+* The agent's choices (the user was away): the crumb lighter and the rind darker than real, so that loaf and slab part on
+  the dark wood skin; flour on the crust gives the loaf its edge there; two streaks one over the other (side by side they
+  looked like a mouth). The gold keeps the talk tile's material, so it is less yellow than the painted one was.
+* Tried: 1280x720 and 1920x1080, UI scale 70, 100 and 130 %, skins wood-iron and birch.
 
 ## Play-test
 

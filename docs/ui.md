@@ -133,7 +133,7 @@ Their icons (plan [talk-tile-icons](plan/solved/talk-tile-icons.feature.md); whi
 at the tile's left (`ui::iconWell`, `TALK_ICON` high, a little over a capital letter), the title centred in the rest; in
 full colour on every skin, a greyed tile's (`TileStyle::Disabled`, its text `inkDim`) in grey; a price the purse is short
 of in `inkRed`. The pictures: `media/textures/ui/icons/<name>.png`, one file an icon (`coin`, `quest`; `food` and `gold` for
-the party bar's counts, plan [hud-icons-rendered](plan/hud-icons-rendered.feature.draft.opus.md)), 128 x 128,
+the party bar's counts, plan [hud-icons-rendered](plan/hud-icons-rendered.feature.md)), 128 x 128,
 shared by the skins, loaded by `IconTextures`; `python3 tools/ui_icons.py [NAME...]` renders them from the models in
 `tools/blender/models/ui_icons.py` (a new icon: a function there). Later icons go there too.
 

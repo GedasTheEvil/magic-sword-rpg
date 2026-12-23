@@ -130,7 +130,7 @@ def floured(name, rgb, flour):
     links.new(normal.outputs["Z"], add.inputs[0])
     links.new(noise.outputs["Fac"], add.inputs[1])
     ramp = nodes.new("ShaderNodeMapRange")
-    ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value = 1.22, 1.34
+    ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value = 1.14, 1.24
     links.new(add.outputs["Value"], ramp.inputs["Value"])
     mix = nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
@@ -142,8 +142,8 @@ def floured(name, rgb, flour):
 
 def loaf(width, height, depth, at, turn):
     """Half a round loaf of black bread: a dark crust floured on top, its cut face to the viewer."""
-    crust = floured("crust", (0.075, 0.028, 0.012), (0.58, 0.43, 0.27))
-    crumb = material("crumb", (0.30, 0.105, 0.030), 0.95)
+    crust = floured("crust", (0.075, 0.028, 0.012), (0.74, 0.57, 0.37))
+    crumb = material("crumb", (0.42, 0.150, 0.042), 0.95)
     # The cut's outline: a flat base with round corners, a high dome.
     outline = []
     for i in range(48):
@@ -167,8 +167,9 @@ def loaf(width, height, depth, at, turn):
 
 
 def lasiniai(width, height, depth, at, turn):
-    """A slab of smoked back fat: white, a thin dark rind on top, two broken red streaks, thicker than real ones."""
-    fat = material("fat", (0.92, 0.84, 0.74), 0.5)
+    """A slab of smoked back fat: white, a thin dark rind on top, two red streaks one over the other, thicker than real
+    ones (side by side they look like a mouth)."""
+    fat = material("fat", (0.95, 0.90, 0.80), 0.5)
     rind = material("rind", (0.10, 0.028, 0.006), 0.6)
     meat = material("meat", (0.55, 0.035, 0.03), 0.6)
     w, d = width / 2, depth / 2
@@ -197,8 +198,8 @@ def lasiniai(width, height, depth, at, turn):
         return strip("meat", x0, x1, lambda x: arch(x) - z * height - half(x), lambda x: arch(x) - z * height + half(x),
                      -d - 0.012, -d + 0.05, meat)
 
-    streaks = [streak(-0.85 * w, 0.30 * w, 0.36, 0.17), streak(-0.35 * w, 0.90 * w, 0.62, 0.15)]
-    turned([slab, top, *streaks], (0, 0, turn)).location = at
+    meats = [streak(-0.92 * w, 0.20 * w, 0.36, 0.14), streak(-0.30 * w, 0.92 * w, 0.64, 0.14)]
+    turned([slab, top, *meats], (0, 0, turn)).location = at
 
 
 def apple(r, at):
@@ -234,7 +235,7 @@ def apple(r, at):
 def food():
     """The party's food: half a loaf of black bread behind, lasiniai (smoked back fat) front left, an apple front right."""
     loaf(2.2, 1.55, 1.5, (0.05, 0.6, 0.22), (22, 0, -14))
-    lasiniai(1.5, 0.92, 0.6, (-0.46, -0.55, 0), 12)
+    lasiniai(1.55, 1.0, 0.6, (-0.46, -0.55, 0), 12)
     apple(0.54, (0.74, -0.95, 0))
 
 
