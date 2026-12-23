@@ -55,6 +55,12 @@ Models are built procedurally in Blender Python scripts, with Blender 5 only (ne
 characters reused from dungeon-crawl are listed in [docs/design.md](docs/design.md#monsters).
 Every new animated model is a skinned `.glb` ([skeletal models](docs/modeling.md#skeletal-models)), never MD3.
 
+## Quests
+Build long quests in stages: each stage has its own goal, pays its share of the experience, and can be played and tested
+before the next one exists; the big reward (a promotion, the award, the gold) comes with the last. A quest that needs something not built
+yet (a place, a person, a system) is cut there: that part is a later stage with its own draft, never a reason to hold back the
+whole quest. Before writing or changing a quest: [docs/design.md](docs/design.md#quests), Stages.
+
 ## Maps
 Outdoor regions: `tools/map/region_gen.py` writes a region's first draft once. From then on its PNGs (`heights.png`,
 `surfaces.png`) are the source, edited in place with `tools/map/terrain.py` (raise, lower, flatten, smooth, paint):

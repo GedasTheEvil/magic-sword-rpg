@@ -1182,6 +1182,20 @@ tile once the quest is given. `needs QUEST...`: the giver shows no tile until al
 needs is an error). `advance N`: that much gold to the purse when the quest is taken, once ("New quest: ... (50 gold in
 advance)").
 
+**Stages** (the user, 2026-12-23; a rule for every long quest, promotion quests included). A quest of several steps is
+built, paid and tested step by step. Not in the game yet: plan
+[promotion-quests](plan/promotion-quests.feature.draft.opus.md) builds it.
+* Why: the player gets something early, not only at the end; and a stage can be built and play-tested before the others
+  exist, which is how this game is built.
+* Parts in order: the next opens when the one before is done (the Missionary's: the broken bell, then the craftsmen and
+  the church).
+* Pieces in any order, one by one or all at once: an item each (the Sorcerer's four proofs) or a group of items each (the
+  Herbalist's: reagents, normal, expert, master potions).
+* Each stage pays its share of the experience; the promotion, the award and the gold come with the last.
+* The log says what is brought and what is missing.
+* A stage whose place, person or system does not exist yet waits as a draft of its own; the stages before it ship.
+  The giver's words must not promise a next step the game cannot give yet.
+
 The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);
 the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every
 bat in the bat cave (200 gold, 500 experience, his bow).
