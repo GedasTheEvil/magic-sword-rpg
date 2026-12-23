@@ -26,7 +26,8 @@ Town town() {
 	REQUIRE(region);
 	std::vector<Obstacle> walls;
 	for (const PlacedDecor& d : region->text.decor) {
-		if (!d.id.starts_with("palisade")) continue;
+		if (!d.id.starts_with("palisade"))
+			continue;
 		for (const CollisionBox& box : tables->decorRow(d.id)->box.boxes)
 			walls.push_back(Obstacle{box, d.x, region->heightAt(d.x, d.z), d.z, d.yawDeg, true, true});
 	}
@@ -55,13 +56,16 @@ std::optional<PlanPoint> wayOut(const Region& region, const std::vector<Obstacle
 		const auto [i, j] = todo.back();
 		todo.pop_back();
 		const PlanPoint here{static_cast<float>(i) * STEP, static_cast<float>(j) * STEP};
-		if (std::hypot(here.x - 310.f, here.z - 310.f) > 90.f && (here.x > 262.f || here.z > 270.f)) return here;
+		if (std::hypot(here.x - 310.f, here.z - 310.f) > 90.f && (here.x > 262.f || here.z > 270.f))
+			return here;
 		for (const auto& [di, dj] : {std::array{1, 0}, std::array{-1, 0}, std::array{0, 1}, std::array{0, -1}}) {
 			const int ni = i + di, nj = j + dj;
-			if (ni < 0 || nj < 0 || ni >= SIDE || nj >= SIDE) continue;
+			if (ni < 0 || nj < 0 || ni >= SIDE || nj >= SIDE)
+				continue;
 			char& known = seen[(static_cast<size_t>(nj) * SIDE) + static_cast<size_t>(ni)];
 			const PlanPoint next{static_cast<float>(ni) * STEP, static_cast<float>(nj) * STEP};
-			if (known || steep(next) || !free(next)) continue;
+			if (known || steep(next) || !free(next))
+				continue;
 			known = 1;
 			todo.push_back({ni, nj});
 		}
@@ -76,7 +80,15 @@ TEST_CASE("kernave-north-wall: with its four gates shut nobody leaves the town, 
 	for (const PlacedDecor& d : t.region.text.decor)
 		if (d.id == "palisade_gate")
 			gates.push_back(
-				Obstacle{CollisionBox{2.f, 1.f, 0.f, 0.f, 4.f}, d.x, t.region.heightAt(d.x, d.z), d.z, d.yawDeg, true, true}
+				Obstacle{
+					CollisionBox{2.f, 1.f, 0.f, 0.f, 4.f},
+					d.x,
+					t.region.heightAt(d.x, d.z),
+					d.z,
+					d.yawDeg,
+					true,
+					true
+				}
 			);
 	REQUIRE(gates.size() == 4);
 	std::vector<Obstacle> shut = t.walls;
@@ -89,14 +101,17 @@ TEST_CASE("kernave-north-wall: with its four gates shut nobody leaves the town, 
 		CAPTURE(open);
 		std::vector<Obstacle> one = t.walls;
 		for (size_t i = 0; i < gates.size(); i++)
-			if (i != open) one.push_back(gates[i]);
+			if (i != open)
+				one.push_back(gates[i]);
 		CHECK(wayOut(t.region, one).has_value());
 	}
 }
 
 TEST_CASE("kernave-north-wall: every gate has its guard, every house its door") {
 	const Town t = town();
-	const auto near = [](float ax, float az, float bx, float bz, float reach) { return std::hypot(ax - bx, az - bz) < reach; };
+	const auto near = [](float ax, float az, float bx, float bz, float reach) {
+		return std::hypot(ax - bx, az - bz) < reach;
+	};
 	int houses = 0;
 	for (const PlacedDecor& d : t.region.text.decor) {
 		CAPTURE(d.id);

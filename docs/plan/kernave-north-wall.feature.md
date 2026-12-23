@@ -1,6 +1,6 @@
 # Kernavė: the palisade closed round the north, a north gate, what it encloses
 
-Status: draft 2026-12-24, size M, needs nothing first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: it finishes what stands, every choice below can be undone.
@@ -47,6 +47,28 @@ What is wrong:
 * The market square stays for plan [town-props](town-props.feature.draft.opus.md).
 
 Check: `mapcheck`; on foot in from the north edge and out again; the ramp to the castle still free; the walkers' paths.
+
+## As built
+
+Choices of the implementer (Opus), all in `region.map`, the tables and the two PNGs, so easy to undo:
+
+* The north arm bows to z 235 in the middle instead of a straight z 240, so that the paddock, a lane and the yards fit. Its two
+  pieces at the hill are stepped up the slope (no gap; the ground there is too steep to climb). The gate stands at 350,240.
+* A lane (surface road) from the north road past the paddock to the ramp road, a branch to the two Baltic yards: the potter's
+  (274,246) and the duke's horsemen's (290,245.5). Two Germanic yards by the gate, west (340,249.5) and east (360,250).
+* The paddock: 304 to 330, 240.5 to 254.5, its gap at 321,254.5. The donkey stands in it.
+* Guards Visgirdas (west), Gedvilas (east), Eimantas (north): own portraits, Budvydas' model, `gate_guards.txt`.
+* 19 doors: ten houses with a text of their own, nine share `baltic_house`, `germanic_house`, `slavic_house`.
+* Thirteen fenced kitchen gardens with a dug bed. The hill forts' sides turf, with small patches of rock and moss.
+* The spots kept free for the later town plans stand at the head of `region.map`.
+* `kernave_north_wall_test.cpp` walks the party's body over the town: with the four gates shut there is no way out.
+
+Measured on the AMD Radeon (renoir), 1920 x 1080, offscreen, old map against new, alternating, other lanes running; the
+least disturbed of three runs, GPU ms a frame: Germanic street 9.4 / 10.7, the new lane 9.3 / 11.3, before the north
+gate 8.2 / 9.6.
+
+Left: an empty house shows the stub picture of a house (as every building without people); creatures and walkers
+use a 2 m walk grid that a 0.45 m palisade or fence does not always close, so a hen or a wolf can pass one (older than this plan).
 
 ## Play-test
 

@@ -33,7 +33,7 @@ The wall, the gates and the castle are complete; it is the best looking of the f
 * **East gate**, outside at 362,263: two market tables with eggs and mushrooms, Mantė's path ends there.
 * **Signs** at the armoury (277,229.9), writing room (303,229.9), Dieter (323,262.3), the Crossed Keys (285.9,274), the stable.
 * **Horses**: a coach and two horses by the stable; a tall dark one in the castle's yard by the cart (279,154).
-* **Doors** at the doorless houses, as plan [kernave-north-wall](kernave-north-wall.feature.draft.opus.md) does it, one text for
+* **Doors** at the doorless houses, as plan [kernave-north-wall](kernave-north-wall.feature.md) does it, one text for
   the town's people and one for the Balts outside.
 * **People**: the main street is already 20 % slower with people: at most two more (a child, a tanner), no more than one of
   them on the main street. Measure before and after.

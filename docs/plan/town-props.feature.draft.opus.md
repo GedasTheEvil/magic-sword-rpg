@@ -32,7 +32,7 @@ Models by `village.py` (512 textures, `.detail` where the others have it), rows 
   mark for "floats" is the one engine change (a unit test for it).
 * `net_rack`, `woodpile`, `trade_scales` (a beam on a post, two pans, stone weights).
 
-Placed by this plan, in **Kernavė** only, after plan [kernave-north-wall](kernave-north-wall.feature.draft.opus.md) is merged:
+Placed by this plan, in **Kernavė** only, after plan [kernave-north-wall](kernave-north-wall.feature.md) is merged:
 
 * five stalls in a loose ring on the square, 12 m round 310,310, the roads and the walkers' paths free;
 * signs at the inn (309.4,282), market house (282.2,320), smithy (287.2,328), Skaistė (298.2,283.6), Wendel (360,303.2),

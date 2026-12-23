@@ -68,16 +68,16 @@ belozersk_tavern	The tavern by the square	A warm room with a tiled stove as big 
 belozersk_smithy	Kuzma's forge	The forge glows at the back of the house. Axes hang by their beards along the logs, a bear spear leans in the corner, and the floor is black with scale.
 belozersk_church	The church of five domes	Candles and the smell of beeswax. Painted saints look down from a screen of boards, their faces dark with a hundred winters of smoke. A priest in black sings under his breath as he tends the lamps.		50	50
 grove_temple	The grove's temple	One round room of oak trunks set side by side. The eternal fire burns in the middle, in a ring of stones worn smooth by hands; its smoke climbs to the lantern in the roof. Bread, wax and a child's first lost tooth lie on a flat stone. A man with oak leaves in his hair looks up, and moves over on the bench.		40	20		
-kernave_house_baltic	A log house	Nobody answers your knock. Through the shutter you smell smoke and rye bread; the people are out at their work.					
-kernave_house_germanic	A timber-framed house	Nobody answers. The step is scrubbed white, and a row of wooden shoes stands beside it, smallest last.					
-kernave_house_slavic	An izba	Nobody answers. Behind the carved shutters a cat looks you over, and goes back to sleep on the stove.					
-kernave_carter	The carter's house	Harness hangs on every peg, and half a wheel lies on the table. The carter lives here with his donkey's collar and, some winters, the donkey.					
-kernave_weaver	The weaver's house	A loom fills the room from wall to wall. The cloth on it is the grey-blue of the river; the weaver nods to you and does not lose her count.					
-kernave_potter	The potter's house	Bowls dry in rows on boards along the wall, and the floor is grey with clay. The kiln is cold today. The potter has gone down to the river to dig.					
-kernave_horsemen	The horsemen's house	Six straw beds, six saddles, one table with a knife game cut into it. The duke's horsemen sleep here, within a whistle of the paddock.					
-kernave_cooper	The cooper's house	Staves lean in every corner, and the whole house smells of cut oak. Jost lives here. By day you find him out on the lane.					
-kernave_bakery	Mechtild's bakery	The oven takes up half the ground floor and is still warm. The shelves are empty: Mechtild bakes before dawn, and by noon it is all eaten.					
-kernave_wheelwright	The wheelwright's house	Spokes, hubs and rims, sorted by size, and a tub to soak them in. Every cart that comes down the north road breaks something, he says, so he built by the gate.					
-kernave_zlata	Zlata's house	Red thread on white linen: a towel for a wedding lies half sewn on the bench. Zlata's grandmother dozes by the stove and does not wake.					
-kernave_miller	The miller's house	A fine white dust lies on the benches, the stove and the icon in the corner. The miller Zhdan is at his mill, or on the way to it.					
-kernave_leitis_house	The guards' house	Shields hang along the wall, each under its owner's peg. A pot of barley stands on the fire for the watch that comes off next.					
+baltic_house	A log house	Nobody answers your knock. Through the shutter you smell smoke and rye bread; the people are out at their work.					
+germanic_house	A timber-framed house	Nobody answers. The step is scrubbed white, and a row of wooden shoes stands beside it, smallest last.					
+slavic_house	An izba	Nobody answers. Behind the carved shutters a cat looks you over, and goes back to sleep on the stove.					
+carter_house	The carter's house	Harness hangs on every peg, and half a wheel lies on the table. The carter lives here with his donkey's collar and, some winters, the donkey.					
+weaver_house	The weaver's house	A loom fills the room from wall to wall. The cloth on it is the grey-blue of the river; the weaver nods to you and does not lose her count.					
+potter_house	The potter's house	Bowls dry in rows on boards along the wall, and the floor is grey with clay. The kiln is cold today. The potter has gone down to the river to dig.					
+horsemen_house	The horsemen's house	Six straw beds, six saddles, one table with a knife game cut into it. The duke's horsemen sleep here, within a whistle of the paddock.					
+cooper_house	The cooper's house	Staves lean in every corner, and the whole house smells of cut oak. Jost lives here. By day you find him out on the lane.					
+town_bakery	Mechtild's bakery	The oven takes up half the ground floor and is still warm. The shelves are empty: Mechtild bakes before dawn, and by noon it is all eaten.					
+wheelwright_house	The wheelwright's house	Spokes, hubs and rims, sorted by size, and a tub to soak them in. Every cart that comes down the north road breaks something, he says, so he built by the gate.					
+zlata_house	Zlata's house	Red thread on white linen: a towel for a wedding lies half sewn on the bench. Zlata's grandmother dozes by the stove and does not wake.					
+miller_house	The miller's house	A fine white dust lies on the benches, the stove and the icon in the corner. The miller Zhdan is at his mill, or on the way to it.					
+guards_house	The guards' house	Shields hang along the wall, each under its owner's peg. A pot of barley stands on the fire for the watch that comes off next.					

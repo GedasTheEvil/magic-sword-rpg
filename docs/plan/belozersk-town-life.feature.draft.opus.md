@@ -31,7 +31,7 @@ The kremlin is complete, the town round it is 28 equal izbas on a lawn:
 * **Swap by id**: the Slavic stable, ambars for the granaries, a third of the izbas in the other colours and the longer shape.
 * **Yards**: board or rail fences from house to house along the west (z 262 and 284), east (z 270 and 291) and south streets,
   a gap for the carts; kitchen gardens behind. The field fences closed round the fields.
-* **Doors** as plan [kernave-north-wall](kernave-north-wall.feature.draft.opus.md) does it; signs at the stores, tavern, forge, stable.
+* **Doors** as plan [kernave-north-wall](kernave-north-wall.feature.md) does it; signs at the stores, tavern, forge, stable.
 * **People**: up to four more (a boy, a fisherman's wife, a trader, a carter) on the west and south streets.
 * The kremlin's yard and the south street are the slowest places of the town already: measure before and after, and take
   things out before the frame rate falls by more than a tenth.

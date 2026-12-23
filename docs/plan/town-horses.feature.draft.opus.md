@@ -29,7 +29,7 @@ of the prince's horses, Putyata of oats for his, Lutz of the horse in the castle
 * The horse is a monster row, so a party can hit it: it gallops off and the wagon stays. Old saves: new monster lines are
   appended (`region.map` order; development.md, Save games).
 * **Placed first on `content/maps/test/test-animals/`**, then in Kernavė once plan
-  [kernave-north-wall](kernave-north-wall.feature.draft.opus.md) is merged: the harnessed horse and coach by the south gate
+  [kernave-north-wall](kernave-north-wall.feature.md) is merged: the harnessed horse and coach by the south gate
   (door 288,363; the coach about 293,357, clear of the road), two horses at the stable's rail, three in the paddock.
   The other four towns' drafts place their own.
 

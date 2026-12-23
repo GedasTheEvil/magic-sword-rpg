@@ -1410,22 +1410,22 @@ walker gedvilas 383.5 313.5 yaw 270
 walker eimantas 346.2 244.5 yaw 0
 
 # The doors of the houses without a trade: a few tell whose they are, the rest share a row per people.
-door 295.78 260.46 screen kernave_carter yaw 196
-door 281.37 267.52 screen kernave_house_baltic yaw 214
-door 264.24 287.64 screen kernave_weaver yaw 244
-door 260.79 324.13 screen kernave_house_baltic yaw 286
-door 267.23 338.83 screen kernave_house_baltic yaw 304
-door 278.68 350.20 screen kernave_house_baltic yaw 322
-door 274.00 248.45 screen kernave_potter yaw 180
-door 290.00 248.55 screen kernave_horsemen yaw 180
-door 353.80 281.00 screen kernave_cooper yaw 90
-door 353.80 265.00 screen kernave_house_germanic yaw 90
-door 343.70 281.00 screen kernave_bakery yaw 270
-door 343.70 265.00 screen kernave_house_germanic yaw 270
-door 344.20 249.50 screen kernave_wheelwright yaw 270
-door 355.80 250.00 screen kernave_house_germanic yaw 90
-door 346.22 336.88 screen kernave_house_slavic yaw 138
-door 340.38 343.32 screen kernave_zlata yaw 318
-door 352.98 354.72 screen kernave_miller yaw 318
-door 306.35 351.00 screen kernave_house_slavic yaw 90
-door 218.67 227.11 screen kernave_leitis_house yaw 315
+door 295.78 260.46 screen carter_house yaw 196
+door 281.37 267.52 screen baltic_house yaw 214
+door 264.24 287.64 screen weaver_house yaw 244
+door 260.79 324.13 screen baltic_house yaw 286
+door 267.23 338.83 screen baltic_house yaw 304
+door 278.68 350.20 screen baltic_house yaw 322
+door 274.00 248.45 screen potter_house yaw 180
+door 290.00 248.55 screen horsemen_house yaw 180
+door 353.80 281.00 screen cooper_house yaw 90
+door 353.80 265.00 screen germanic_house yaw 90
+door 343.70 281.00 screen town_bakery yaw 270
+door 343.70 265.00 screen germanic_house yaw 270
+door 344.20 249.50 screen wheelwright_house yaw 270
+door 355.80 250.00 screen germanic_house yaw 90
+door 346.22 336.88 screen slavic_house yaw 138
+door 340.38 343.32 screen zlata_house yaw 318
+door 352.98 354.72 screen miller_house yaw 318
+door 306.35 351.00 screen slavic_house yaw 90
+door 218.67 227.11 screen guards_house yaw 315
