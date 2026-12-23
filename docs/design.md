@@ -101,7 +101,7 @@ off by a wall, the gate its door. Fire (a stone plinth, flames, a sun) and Air (
 a mix of Baltic (the duke's people) and Roman (the origin of nobility), as the real Columns of Gediminas are partly
 Roman: a Baltic sign joined with a Roman form. Our own, not a real coat of arms. On the Leitis's surcoats and shields
 and the duke's banners. Three sketches in `tools/textures/duke_sign.py` (a gate with the sun wheel, a standard, a column); the
-gate is worn until the user picks (its `CHOSEN`).
+gate is worn (its `CHOSEN`; the user, 2026-12-23).
 
 ## First map
 
