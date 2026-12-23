@@ -107,7 +107,10 @@ note() {
 	text="load_gate: held back for $((SECONDS - waited)) s, not hung. Waits for${why#,}; largest users: $(
 		ps -eo pid=,$by=,comm= --sort=-$by | awk -v by=$by 'NR <= 3 {
 			printf "%s%s (pid %s, %s)", (NR > 1 ? ", " : ""), $3, $1, (by == "rss" ? int($2 / 1024) " MB" : $2 " % CPU") }')"
-	{ [ -n "${GATE_NOTE:-}" ] && echo "$text" >>"$GATE_NOTE"; } 2>/dev/null || echo "$text" >&2
+	{ [ -n "${GATE_NOTE:-}" ] && echo "$text" >>"$GATE_NOTE"; } 2>/dev/null || {
+		# Behind ccache (gate_compiler.sh) stderr would be cached with the object: ccache gives its own on another fd.
+		if [ -n "${UNCACHED_ERR_FD:-}" ]; then echo "$text" >&"$UNCACHED_ERR_FD"; else echo "$text" >&2; fi
+	}
 }
 
 run() {

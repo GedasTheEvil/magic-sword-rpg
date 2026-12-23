@@ -89,9 +89,15 @@ DEPS=$(patsubst %.cpp,$(BUILD)/%.d,$(TIDY_SOURCES) $(UNIT_SOURCES)) $(EXTERNAL_O
 
 CLANG_TIDY?=clang-tidy
 
-# Every compile, link and clang-tidy goes through one load gate (tools/load_gate.sh): a job cap, idle-core, memory and
+# Every real compile, link and clang-tidy goes through one load gate (tools/load_gate.sh): a job cap, idle-core, memory and
 # swap floors, shared by all runs at once.
 GATE=./tools/load_gate.sh run
+# With ccache the gate sits behind it (tools/gate_compiler.sh): a cached object does not wait for a turn.
+ifneq ($(CCACHE),)
+COMPILE=CCACHE_PREFIX=$(CURDIR)/tools/gate_compiler.sh $(CCACHE) $(CXX)
+else
+COMPILE=$(GATE) $(CXX)
+endif
 ifeq ($(filter -j% j%,$(MAKEFLAGS)),)
 MAKEFLAGS+=-j$(shell ./tools/load_gate.sh jobs) --output-sync=line
 endif
@@ -136,16 +142,16 @@ $(RENDER_LIB): $(RENDER_LIB_OBJECTS) makefile
 
 $(BUILD)/%.o: %.cpp
 	@mkdir -p $(@D)
-	$(GATE) $(CCACHE) $(CXX) $(CXXFLAGS) -c $< -o $@
+	$(COMPILE) $(CXXFLAGS) -c $< -o $@
 
 # The doctest runner: doctest's own code, without our warnings.
 $(BUILD)/tests/unit/main.o: tests/unit/main.cpp
 	@mkdir -p $(@D)
-	$(GATE) $(CCACHE) $(CXX) $(CXXFLAGS) -w -c $< -o $@
+	$(COMPILE) $(CXXFLAGS) -w -c $< -o $@
 
 $(BUILD)/external/%.o: external/%.cpp
 	@mkdir -p $(@D)
-	$(GATE) $(CCACHE) $(CXX) $(CXXFLAGS) -w -c $< -o $@
+	$(COMPILE) $(CXXFLAGS) -w -c $< -o $@
 
 # The GL core path's matrices round as Mesa's: no fused multiply-add, or an edge pixel flips between machines.
 $(BUILD)/src/render/gl/mat4.o: CXXFLAGS += -ffp-contract=off

@@ -25,7 +25,9 @@ viewer move there themselves (the parent of `bin/`), so `bin/game` also starts f
 
 * `make` builds the game, the model viewer, `bin/tablecheck`, `bin/mapcheck` and the unit tests, in parallel (as many jobs as the load gate's cap;
   `make -j1` builds serially). Game: `./Play` (or `bin/game` from the repo root).
-* ccache is used in front of the compiler when installed; `make NO_CCACHE=1` opts out.
+* ccache is used in front of the compiler when installed; `make NO_CCACHE=1` opts out. The load gate sits behind it
+  (`tools/gate_compiler.sh`): a cached object does not queue, and the "build load" line counts only real compiles and
+  links.
 * `make shot`: the game's first frames, headless, to `tests/out/shot.png` ([testing.md](testing.md#headless-shots)).
 * `make test [SCENARIO=...]`: the unit tests, then the scenario scripts ([testing.md](testing.md#scenario-tests)).
 * Model viewer: `make model-viewer`, `make run-model-viewer ARGS="media/models/monsters/constructs/anubis.md3"`

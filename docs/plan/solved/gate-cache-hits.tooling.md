@@ -1,6 +1,6 @@
 # A compile ccache already has does not queue at the load gate
 
-Status: draft 2026-12-24, size S, needs nothing first.
+Status: solved 2026-12-24. Was: draft 2026-12-24, size S, needs nothing first.
 
 No behaviour of the game changes and tests cover it: may be implemented without the user.
 
@@ -52,3 +52,15 @@ queue time the other lanes lose to it. It helps every coming plan, so it goes fi
 
 Low. On a miss ccache runs the preprocessor outside the gate: up to 9 short processes per `make`. If five lanes at
 once make that felt, `CCACHE_PREFIX_CPP` can gate it too.
+
+## Result (2026-12-24)
+
+* `make` in a fresh lane of an unchanged main, everything in the cache: 339 s before (load 8 to 13, other lanes
+  building), 4 s after (load 7).
+* Real compiles still queue: 45 sources recompiled with `CCACHE_RECACHE=1` made 50 gate passes (45 compiles, 5 links),
+  at most 9 at once, 105 s.
+* With ccache switched off or failing inside, ccache runs the compiler with the prefix too, so it is gated as well
+  (tested with `CCACHE_DISABLE=1`).
+* A gate note that has to go to stderr takes ccache's own stderr (`UNCACHED_ERR_FD`): else it would be cached with the
+  object and repeated by every hit.
+* The preprocessor outside the gate: 0.15 s for `magic_test.cpp`, so `CCACHE_PREFIX_CPP` stays unused.

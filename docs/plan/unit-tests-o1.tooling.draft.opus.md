@@ -38,7 +38,7 @@ The flags of `src/` and `tools/`, the number of tests and assertions, their resu
 ## Saves
 
 About a third of the tests' compile time, for every plan that changes a header. Works together with
-[gate-cache-hits](gate-cache-hits.tooling.draft.opus.md) (same makefile, do them one after the other).
+[gate-cache-hits](solved/gate-cache-hits.tooling.md) (same makefile, do them one after the other).
 
 ## Risk
 
