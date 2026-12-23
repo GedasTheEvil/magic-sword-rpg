@@ -128,6 +128,8 @@ forage st_johns_wort 230 320 count 3 radius 3
 # The prince and his boyar in the terem, up its porch; Ratibor in the kremlin's yard.
 door 303 185.75 screen prince_terem yaw 180
 walker ratibor 298 200 radius 4
+# Father Iona before the church (plan orthodox-priest-walker), clear of its door.
+walker iona 309 193.5 path 309,203;320,203.5
 # On the square, the streets off it, and at the landing.
 walker dobrava 306 274 radius 4
 walker nekras 303.5 312 radius 4

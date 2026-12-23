@@ -59,3 +59,8 @@ TEST_CASE("monk-walker: Brother Anno and the novice Kuno walk Ritterburg") {
 	checkWalker("anno", "ritterburg", {"germanic", "olden", "latin"});
 	checkWalker("kuno", "ritterburg", {"germanic", "olden"});
 }
+
+TEST_CASE("orthodox-priest-walker: Father Iona walks Belozersk, another than the church's priest") {
+	checkWalker("iona", "belozersk", {"slavic", "olden"});
+	CHECK(shipped().tables.npc("savva")->building == "belozersk_church");
+}

@@ -467,6 +467,9 @@ Belozersk's people (plan [slavic-prince](plan/slavic-prince.feature.md); names t
 Mstislav and his boyar Tverdislav in the terem; the groom Ratibor in the kremlin's yard; in the trading quarter the
 market woman Dobrava, old Nekras, the carter Putyata and young Milava; the fisherman Gostomysl at the landing. They speak
 only Slavic, the boyar the Olden tongue too: he tells a party without Slavic where to learn it.
+In the kremlin's yard walks Father Iona (plan [orthodox-priest-walker](plan/orthodox-priest-walker.feature.md)),
+an Orthodox priest who goes to those who do not come to Father Savva's church: long dark hair and beard under a soft
+cap, a dark blue-grey robe over a red-collared linen shirt, a wooden cross. He speaks Slavic and the Olden tongue.
 
 Belozersk's trades (plan [slavic-shops](plan/slavic-shops.feature.md); names and trades the agent's): in three izbas
 round the square Zavid's stores, the tavern by the square (Lyubava) and Kuzma's forge; in the kremlin the church of five

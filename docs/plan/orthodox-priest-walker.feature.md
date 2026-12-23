@@ -1,6 +1,6 @@
 # An Orthodox priest walks Belozersk, by the cerkvė
 
-Status: draft 2026-12-22, size M, needs [slavic-town](slavic-town.feature.md) first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [slavic-town](slavic-town.feature.md) first.
 
 ## Idea
 
@@ -31,8 +31,16 @@ The place (the user, 2026-12-22): Belozersk, near its church (the cerkvė); not 
   another person, who may share the look.
 * design.md: the walker, his look.
 
+## Built (the agent's choices)
+
+* Father Iona (`iona`, `slav_priest_1`), in the kremlin's yard before the church. Father Savva (plan slavic-shops) serves in it:
+  about 65, grey, bareheaded, in black; Iona is about 55, dark-haired, in a cap and dark blue-grey, and goes to those who do
+  not come to church. He speaks of Savva.
+* New parts: `neck_band` (the shirt's standing collar), `undersleeve` (its sleeves inside the wide ones), `cross`, headgear
+  `cap`. The robe, its sleeves and its walk are plan [monk-walker](monk-walker.feature.md)'s.
+
 ## Play-test
 
-* A play script by Belozersk's cerkvė: the priest walks; robe, cap, cross, hair and beard hold together from
-  all sides.
-* Talk to him: the portrait matches, his topics.
+* `bin/game --play tests/play/orthodox-priest-walker.txt`: in Belozersk's kremlin yard. The priest walks before the church:
+  robe, cap, cross, hair and beard hold together from all sides.
+* Talk to him: the portrait matches, four topics; he speaks of Father Savva, who is inside.

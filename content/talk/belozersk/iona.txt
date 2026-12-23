@@ -1,0 +1,20 @@
+# Father Iona, an Orthodox priest in Belozersk's kremlin yard (plan orthodox-priest-walker), a walker: he heals nobody and
+# teaches nothing, that is Father Savva's in the church. He speaks Slavic and the Olden tongue.
+greeting
+Peace to you, travellers. Keep your caps on, the wind off the lake is cold, and He knows what is under them.
+
+topic flock Your flock
+Savva has those who come to church. I have the others: the boatmen, the widows at the far end of the lane, a man who
+swears he is dying every Lent. I go round. By the time I am home the first ones need me again.
+
+topic church The church
+Father Savva serves there, and he will see to your wounds. I sing the low part. When the frost is hard the domes creak,
+and he looks at me as if I had come in wrong.
+
+topic town Belozersk
+All of wood, and it has burned four times. After every fire people say they will build in stone. Then they smell fresh
+pine, and there goes the stone.
+
+topic cross Your cross
+My grandfather cut it from an oar that saved him on the White Lake. A bishop once offered me a silver one. It would have
+sunk.

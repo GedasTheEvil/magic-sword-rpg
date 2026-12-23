@@ -736,6 +736,15 @@ ROSTER = {
                   cloth="#6e6354", trim="#6e6354", bg="#7a7058", female=False, habit=True, cowl=True, hem=0.13, sleeve=0.9,
                   sleeves="wide", rope="#c2ad82"),
         height=1.72, walker=True, model="monk_2"),
+    "iona": dict(  # an Orthodox priest in the streets, about 55: long dark hair and beard going grey, a soft cap; a dark
+        # blue-grey robe over linen, a wooden cross
+        macros=dict(people="slavic", gender=1.0, age=0.85, muscle=0.45, weight=0.56,
+                    targets={"head/head-oval": 0.3, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#d6a282", eye="#5a4a34", hair="#64564c", hair_style="long", hair_asset="culturalibre_hair_01",
+                  beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.3,
+                  cloth="#3a4252", trim="#3a4252", bg="#7a5a40", female=False, robe=True, hem=0.13, sleeve=0.55, sleeves="wide",
+                  undersleeve=LINEN, neck_band=RED_TRIM, cross="#9a6a3c", belt="#6a4a34", headgear="cap", cap="#22242c"),
+        height=1.78, walker=True, model="slav_priest_1"),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]
