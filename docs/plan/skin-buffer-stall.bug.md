@@ -60,7 +60,11 @@ compare old with new, not with the table above. CPU ms a frame (average), each r
 | hills | off | new | 40.0 | 18.51 | 0.16 | 1.42 | 1.85 |
 
 The rows with the driver thread off come from a trial build with the same GL calls behind a switch. Three shots of the
-village, old and new: the same to the pixel. Not measured: the FPS on an idle machine (`make bench`).
+village, old and new: the same to the pixel.
+
+`make bench`, machine idle, commit eb1915a (2026-12-23): village 94.4 FPS (was 63.4; at 1920x1080, before 1920x1008),
+Effects 0.25 ms (was 5.09), Creatures 0.52, all but the wait 7.86 (was 15.39). Hills 106.4 FPS (was 103.7), all but the
+wait 5.51 ms (was 8.02): the GPU limits it (9.10 ms a frame).
 
 ## Fixed when
 
