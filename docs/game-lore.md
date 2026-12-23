@@ -147,6 +147,15 @@ Laumkiemis' oak altar), the commander gets amber, the prince a falcon or a sable
 Kernavė's river: Šventupė; the duke's steward: Daugirdas. The fort, its monsters and the nykštukai come later (the user,
 2026-12-19).
 
+**The Order's people and their ranks** (the user, 2026-12-22; plan
+[order-commander](plan/order-commander.feature.md)): in Ritterburg the commander (komtur) Konrad von Wolfsee
+rules: a crusader, a knight of the Order and no monk, cold and polite, a stranger from a land far west. The prior heads
+the monks (plan [fort-church](plan/fort-church.feature.draft.opus.md)). The commander's scribe Brother Ludger is a monk
+who serves in his hall; the monks who walk by the church (plan [monk-walker](plan/monk-walker.feature.draft.opus.md)) are
+other people again, each with a name and a rank of his own. Below the knights stand the men-at-arms, paid soldiers. The
+townsfolk came with the first wagons; the Balts outside the walls were beaten a generation ago, keep their houses and
+their tongue and pay a tithe: neither side of the wall is cruel, and neither has forgiven the other.
+
 **The fort's church** (the user, 2026-12-20; plans [fort-church](plan/fort-church.feature.draft.opus.md),
 [fort-temple](plan/fort-temple.feature.draft.opus.md)): while the fort is rebuilt, the Order's prior in Ritterburg
 offers to ordain the party's Missionary if it builds a house of God in the fort's village. The Order sends a

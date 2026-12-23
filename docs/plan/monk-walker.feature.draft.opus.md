@@ -33,7 +33,7 @@ Several monks (the user, 2026-12-22): each with his own name, not all of one ran
   file with a few topics (the Order, Ritterburg, the church, his work). The monk speaks Germanic, Latin and the Olden
   tongue, the novice Germanic and the Olden tongue. No teaching: walkers can be killed.
 * A `walker` line each in Ritterburg's `region.map`: a path or a small radius near the stone church, clear of its door.
-* Plan [order-commander](order-commander.feature.draft.opus.md) has a monk of its own, and plan
+* Plan [order-commander](order-commander.feature.md) has a monk of its own, and plan
   [fort-church](fort-church.feature.draft.opus.md) the prior, the monks' head: other people, other names and ranks;
   they may share the models.
 * design.md: the walkers, their look.

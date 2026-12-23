@@ -32,8 +32,7 @@ start 290 330 yaw 0
 # The road south to Kernavė (its `edge north ritterburg 7`).
 edge south kernave 7
 
-# Room for later plans: the commander's hall in the convent house (plan order-commander: a `door` at 290 144.2); the
-# church's door at 312.1 243 (plan order-shops); the shops in the houses on the square and the main street (their doors
+# Room for later plans: the church's door at 312.1 243 (plan order-shops); the shops in the houses on the square and the main street (their doors
 # 3.9 m before a house's middle).
 
 # ---- placed (plan order-town)
@@ -185,6 +184,36 @@ decor stump 434.5 273.5 yaw 20
 decor tree_birch 447 271
 decor cart 420 281 yaw 110
 door 296.1 294.4 screen ritterburg_stable yaw 90
+
+# The commander's hall in the castle's convent house (plan order-commander): Konrad von Wolfsee and his scribe Brother
+# Ludger.
+door 290 144.2 screen commander_hall yaw 180
+
+# The Order's men-at-arms (plan order-commander): two before the castle gate, looking down to the town, one in the yard,
+# one inside the south gate, one inside the east gate.
+walker wigand 286.9 168 yaw 180
+walker gernot 293.1 168 yaw 180
+walker lothar 284 157 path 295,157;295,149
+walker ruprecht 293.4 299.6 yaw 90
+walker berthold 347.4 260.4 yaw 0
+
+# The townsfolk, who speak only Germanic: on the main street, the square, before the church, the street to the east gate,
+# by the tithe barn, in the lane under the west wall.
+walker volkmar 289 290 path 289,268
+walker lutz 291 296 path 291.4,266;291.4,226;291,204
+walker eckart 284 256 path 283,232
+walker gisela 297.5 244.5 radius 4
+walker trude 299.5 254.5 path 309,258;338,258
+walker walburga 308.5 236.5 radius 2.5
+walker frowin 326 215 path 340,218;341,246
+walker tilman 244 206 path 244,284
+walker ottilie 256.5 267 radius 3
+
+# The conquered Balts of the village outside the east gate, who speak Baltic.
+walker vaisnoras 398 274 path 414,279
+walker girdene 437 280 radius 3
+walker mante 452 289 path 426,279;392,266
+walker jogaudas 431 276 radius 6
 
 # Life: hens and dogs in the yards, sparrows on the square, crows over the castle and the fields, cows and goats on the
 # village's pasture.

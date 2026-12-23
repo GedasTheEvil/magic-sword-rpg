@@ -1,0 +1,19 @@
+# The Order's men-at-arms (plan order-commander): the castle's gate and yard, the town's gates. One of these lines, at
+# random, when talked to.
+line
+Keep to the right, keep your blade in its sheath, and you will find this a pleasant town.
+
+line
+The commander's hall is across the castle yard, straight ahead from the gate. Wipe your boots.
+
+line
+Three gates, all shut at night. If you hear the bell and you are outside, you sleep outside.
+
+line
+In the forest you never see who shoots at you. I like walls.
+
+line
+The hat is heavy, the mail is hot, and the bread is regular. I have had worse masters.
+
+line
+We have no quarrel with travellers. See that it stays so.

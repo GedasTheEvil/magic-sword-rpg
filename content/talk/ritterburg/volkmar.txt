@@ -1,0 +1,11 @@
+# Volkmar, a cloth merchant of Ritterburg (plan order-commander). He speaks only Germanic.
+greeting
+Good day, good day. Mind the puddle: that is the only thing in this street the Order did not put there on purpose.
+
+topic cloth Cloth
+Grey wool for the brothers, white for the knights, and for the rest of us whatever is left. I sell a great deal of
+grey.
+
+topic kernave Kernavė
+Seven days south, or two by the coach. My cousin moved there for the duke's silver. He writes that his neighbours
+worship a tree, and that they are the best neighbours he has ever had.

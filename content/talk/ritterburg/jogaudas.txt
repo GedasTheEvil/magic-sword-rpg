@@ -1,0 +1,10 @@
+# Jogaudas, a boy of the conquered Baltic village outside Ritterburg (plan order-commander). He speaks only Baltic.
+greeting
+Are those real swords? Can I hold one? The guard at the gate says no every day.
+
+topic guard The guard at the gate
+His name is Berthold. He says "no" and "go home". Those are my first two Germanic words.
+
+topic castle The castle
+I have been round all of it, on the outside. There is a place by the lake where you can hear them singing in there. It is
+slow. Ours are better.

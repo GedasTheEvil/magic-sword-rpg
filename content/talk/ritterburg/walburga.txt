@@ -1,0 +1,11 @@
+# Walburga, an old widow of Ritterburg (plan order-commander). She speaks only Germanic.
+greeting
+Come closer, child, I do not see you well. Ah. Yes. That explains the noise.
+
+topic husband Her husband
+He came with the first wagons, when all this was mud and stakes. He is under the third linden. He always said that he
+would have a garden here.
+
+topic old_days The first years
+We were afraid of the forest, and they were afraid of us. Then came a bad winter, and one of their women brought milk
+for my son. Nobody wrote that down. I tell it to everyone.

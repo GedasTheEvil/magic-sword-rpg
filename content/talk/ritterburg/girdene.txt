@@ -1,0 +1,11 @@
+# Girdenė, an old woman of the conquered Baltic village outside Ritterburg (plan order-commander). She speaks only Baltic.
+greeting
+Laima bless your road, children. Say it back to me. It is so long since I heard it from a stranger.
+
+topic stump The oak stump
+Four men could not reach round it. They felled it in one morning, and the bell began to ring the same evening. It still puts
+out leaves in spring. The priest has them cut, and I say nothing, and it puts them out again.
+
+topic tongue The old words
+In the church they pray for us in one tongue and count us in another. At home I tell the little ones the names of things.
+A thing keeps its name as long as somebody calls it.

@@ -14,6 +14,7 @@ Per id:
   basket  a woven basket on the left forearm (the model only).
   guard   a Baltic guard (plan village-guards): a fur vest and cap, a bow in the left hand, an axe at the belt; the
           clip "att_ranged", and the axe in hand in "att" (the model only; the portrait takes the headgear).
+          "leitis", "order", "knight": plans leitis-guards, order-commander (paper_doll.GUARD_DRESS; villager.py's gear).
   model   a walker's model and texture name: generic, what it looks like, not who (`old_man_1`), so other people can
           share it (media/models/villagers/<model>.glb, media/textures/villagers/<model>.png; npcs.tsv's model).
 
@@ -490,6 +491,129 @@ ROSTER = {
         face=dict(skin="#bf8862", eye="#4a3a2a", hair="#35271c", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard"], beard="full", brow=1.3,
                   cloth=LINEN, trim=MADDER, bg="#4a4e46", female=False),
         height=1.86, walker=False, guard="leitis"),
+    # ---- Ritterburg (plan order-commander): the Order's commander and his scribe, the men-at-arms (guard "order"), the
+    # Germanic townsfolk; the conquered Balts outside the walls share Laumkiemis' and Kernavė's models, so their portraits keep
+    # that model's hair and clothes (so do the townsfolk who share one)
+    "konrad": dict(  # the commander, a crusader, about 50: ash-blond hair going grey, a short beard, a hard jaw; mail, a white surcoat
+        macros=dict(people="germanic", gender=1.0, age=0.7, muscle=0.75, weight=0.45,
+                    targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.4, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#dcac8c", eye="#7a96ac", hair="#a09478", hair_style="short", hair_asset="short01", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.2,
+                  cloth="#dedacc", trim="#26262c", bg="#4a4e58", female=False),
+        height=1.86, walker=False, guard="knight"),
+    "ludger": dict(  # the commander's scribe, a monk, about 45: tonsured, brown hair, thin; a dark habit, the white mark
+        macros=dict(people="germanic", gender=1.0, age=0.66, muscle=0.32, weight=0.36,
+                    targets={"head/head-oval": 0.5, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#e6bc9e", eye="#6a7a5a", hair="#6a4a30", hair_style="tonsure", beard=None, brow=0.95,
+                  cloth="#38302c", trim="#241e1a", bg="#6a5c48", female=False, habit=True, mark="#e4e0d6"),
+        height=1.73, walker=False),
+    "wigand": dict(  # at the castle gate, about 32: dark blond, stubble
+        macros=dict(people="germanic", gender=1.0, age=0.56, muscle=0.82, weight=0.5,
+                    targets={"head/head-square": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#d8a684", eye="#5a82a0", hair="#8a6c42", hair_style="short", beard="stubble", brow=1.2,
+                  cloth="#dedacc", trim="#26262c", bg="#565c66", female=False),
+        height=1.87, walker=True, guard="order", model="order_guard_1"),
+    "gernot": dict(  # at the castle gate, about 45: a red-brown beard
+        macros=dict(people="germanic", gender=1.0, age=0.66, muscle=0.8, weight=0.56,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#d09a78", eye="#6a7a6a", hair="#7a4a2c", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.25,
+                  cloth="#dedacc", trim="#26262c", bg="#5a5048", female=False),
+        height=1.84, walker=True, guard="order", model="order_guard_2"),
+    "ruprecht": dict(  # at the south gate, about 50: a grey beard (Gernot's model)
+        macros=dict(people="germanic", gender=1.0, age=0.7, muscle=0.76, weight=0.6,
+                    targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#d4a080", eye="#5a6a7a", hair="#8c8274", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
+                  cloth="#dedacc", trim="#26262c", bg="#4e565a", female=False),
+        height=1.82, walker=False, guard="order"),
+    "lothar": dict(  # in the castle's yard, about 25: fair, clean-shaven (Wigand's model)
+        macros=dict(people="germanic", gender=1.0, age=0.52, muscle=0.78, weight=0.46,
+                    targets={"head/head-oval": 0.5}),
+        face=dict(skin="#e4b698", eye="#5a8ab0", hair="#c0a062", hair_style="short", beard="stubble", brow=1.0,
+                  cloth="#dedacc", trim="#26262c", bg="#5e5a50", female=False),
+        height=1.88, walker=False, guard="order"),
+    "berthold": dict(  # at the east gate, about 38: a dark stubble, a broken nose's look (Wigand's model)
+        macros=dict(people="germanic", gender=1.0, age=0.61, muscle=0.84, weight=0.55,
+                    targets={"head/head-square": 0.6, "chin/chin-width-incr": 0.4}),
+        face=dict(skin="#cc9672", eye="#4a5a5a", hair="#4a3626", hair_style="short", beard="stubble", brow=1.35,
+                  cloth="#dedacc", trim="#26262c", bg="#54504a", female=False),
+        height=1.86, walker=False, guard="order"),
+    "volkmar": dict(  # a cloth merchant, about 58: grey hair, clean-shaven, stout; a madder coat
+        macros=dict(people="germanic", gender=1.0, age=0.75, muscle=0.4, weight=0.68,
+                    targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#e0ae90", eye="#6a86a0", hair="#a29c92", hair_style="short", hair_asset="short04", beard="stubble", brow=1.05,
+                  cloth="#6e3428", trim="#c0a860", bg="#6a5e50", female=False),
+        height=1.74, walker=True, model="german_man_2"),
+    "frowin": dict(  # a carter, about 50: grey-brown hair, stubble (Volkmar's model)
+        macros=dict(people="germanic", gender=1.0, age=0.7, muscle=0.7, weight=0.62,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#cc9874", eye="#5a6a5a", hair="#968e82", hair_style="short", hair_asset="short04", beard="stubble", brow=1.2,
+                  cloth="#6e3428", trim="#c0a860", bg="#7a7e6a", female=False),
+        height=1.78, walker=False),
+    "lutz": dict(  # an apprentice, about 19: straw-blond, thin; an ochre tunic
+        macros=dict(people="germanic", gender=1.0, age=0.38, muscle=0.45, weight=0.4,
+                    targets={"head/head-oval": 0.5, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#ecc0a2", eye="#5a90b8", hair="#cfae6c", hair_style="short", hair_asset="short01", beard=None, brow=0.85,
+                  cloth="#a07a3c", trim="#3a3428", bg="#7c8c96", female=False),
+        height=1.76, walker=True, model="german_man_3"),
+    "eckart": dict(  # a mason, about 40: red-brown hair and beard, broad (Jost's model)
+        macros=dict(people="germanic", gender=1.0, age=0.62, muscle=0.8, weight=0.55,
+                    targets={"head/head-square": 0.4, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#d49e7c", eye="#6a7a86", hair="#7a4a2e", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.2,
+                  cloth="#46583e", trim="#2c2c26", bg="#8a7a66", female=False),
+        height=1.81, walker=False),
+    "tilman": dict(  # a tanner, about 33: red-brown hair and beard, lean (Jost's model)
+        macros=dict(people="germanic", gender=1.0, age=0.57, muscle=0.6, weight=0.42,
+                    targets={"head/head-rectangular": 0.5}),
+        face=dict(skin="#d8a482", eye="#5a8292", hair="#844a28", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.05,
+                  cloth="#46583e", trim="#2c2c26", bg="#6e7a70", female=False),
+        height=1.76, walker=False),
+    "gisela": dict(  # a merchant's daughter, about 20: golden blonde braids, a wine red dress
+        macros=dict(people="germanic", gender=0.0, age=0.41, muscle=0.44, weight=0.45, cupsize=0.52, firmness=0.55,
+                    targets={"head/head-oval": 0.6, "chin/chin-prominent-incr": 0.15}),
+        face=dict(skin="#f0c6aa", eye="#5a8cb4", hair="#d0a860", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.7,
+                  cloth="#6a2836", trim="#d8c890", bg="#7a8a96", female=True),
+        height=1.68, walker=True, model="german_woman_2"),
+    "trude": dict(  # a maid, about 24: blonde braids (Gisela's model)
+        macros=dict(people="germanic", gender=0.0, age=0.48, muscle=0.5, weight=0.52, cupsize=0.52, firmness=0.55,
+                    targets={"head/head-round": 0.4}),
+        face=dict(skin="#e8ba98", eye="#6a8a78", hair="#c49c58", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.8,
+                  cloth="#6a2836", trim="#d8c890", bg="#8a8468", female=True),
+        height=1.64, walker=False),
+    "walburga": dict(  # an old widow, about 70: a black dress, a dun veil
+        macros=dict(people="germanic", gender=0.0, age=0.84, muscle=0.34, weight=0.46, cupsize=0.52, firmness=0.22,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#dcae92", eye="#6a7a8a", hair="#c8c4bc", hair_style="hidden", beard=None, brow=0.8,
+                  cloth="#34323a", trim="#8a8478", bg="#6a6660", female=True, headgear="scarf", scarf="#8c8270", scarf_band=False),
+        height=1.58, walker=True, model="german_woman_3"),
+    "ottilie": dict(  # a weaver, about 35: a white linen veil, a slate blue dress (Mechtild's model)
+        macros=dict(people="germanic", gender=0.0, age=0.58, muscle=0.46, weight=0.48, cupsize=0.52, firmness=0.4,
+                    targets={"head/head-oval": 0.5}),
+        face=dict(skin="#e8bea0", eye="#5a7e9a", hair="#b08a54", hair_style="hidden", beard=None, brow=0.8,
+                  cloth="#50607a", trim="#e2dccc", bg="#8a7e92", female=True, headgear="veil", veil="#e2dccc"),
+        height=1.67, walker=False),
+    "vaisnoras": dict(  # a Baltic farmer on the Order's fields, about 45: a brown beard (the farmer's model)
+        macros=dict(gender=1.0, age=0.66, muscle=0.7, weight=0.46,
+                    targets={"head/head-rectangular": 0.4}),
+        face=dict(skin="#c48c66", eye="#5a5a4a", hair="#54402c", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.25,
+                  cloth="#e9e4d6", trim="#9a2a20", bg="#7a7450", female=False),
+        height=1.77, walker=False),
+    "girdene": dict(  # an old Baltic woman, about 72 (Jūratė's model)
+        macros=dict(gender=0.0, age=0.86, muscle=0.34, weight=0.44, cupsize=0.52, firmness=0.22,
+                    targets={"head/head-oval": 0.4}),
+        face=dict(skin="#d2a07e", eye="#5a6a70", hair="#d0ccc4", hair_style="hidden", beard=None, brow=0.85,
+                  cloth="#5a6a48", trim="#c8b88a", bg="#66705a", female=True, headgear="scarf", scarf="#6a5844"),
+        height=1.56, walker=False),
+    "mante": dict(  # a Baltic woman, about 32, a basket on her arm (Mingailė's model)
+        macros=dict(gender=0.0, age=0.55, muscle=0.5, weight=0.5, cupsize=0.52, firmness=0.4,
+                    targets={"head/head-round": 0.3}),
+        face=dict(skin="#e0b08c", eye="#4e7a92", hair="#a07c4c", hair_style="hidden", beard=None, brow=0.8,
+                  cloth="#7a5a3c", trim="#9a2a20", bg="#7e8a6a", female=True, headgear="scarf", scarf="#b09a6a"),
+        height=1.66, walker=False),
+    "jogaudas": dict(  # a Baltic boy, about 11 (Linas' model)
+        macros=dict(gender=1.0, age=0.18, muscle=0.5, weight=0.42,
+                    targets={"head/head-oval": 0.4}),
+        face=dict(skin="#e0b088", eye="#5a6a4a", hair="#c4a468", hair_style="short", hair_asset="short04", beard=None, brow=0.75,
+                  cloth="#e9e4d6", trim="#9a2a20", bg="#8a8a62", female=False),
+        height=1.38, walker=False),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

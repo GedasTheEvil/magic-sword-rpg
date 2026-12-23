@@ -56,6 +56,7 @@ ushabti	Clay figure	ushabti	1	ushabti		0.9		floating	25	12	10	1d8	2	60	50	15			1
 villager	Villager	villager	1	young_woman_1		1.75		villager	12	1	3	1d4	2.5	15												hostile	wary	15	1.5	1d10		0										10% 1
 baltic_guard	Guard	baltic_guard	1	baltic_guard_1		1.84		villager	60	10	12	2d6	3	150												hostile	reckless	35	1.6	3d6		0								2d4	25	40% 2
 leitis_guard	Leitis	leitis_guard	1	leitis_1		1.88		villager	160	28	24	4d6	3.2	600												hostile	reckless	35	2.2	8d10		0										60% 3
+order_guard	Man-at-arms	order_guard	1	order_guard_1		2.29		villager	140	30	22	3d8	3	500												hostile	reckless	35	2.2	8d10		0										60% 3
 cow	Cow	cow	1	cow		2.8		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1			6											yes
 goat	Goat	goat	1	goat		1.2		animal	16	2	0	1d2	2.8	3												timid	reckless	12	1			6											yes
 dog	Dog	dog	1	dog		1.25		animal	18	2	0	1d2	4.5	4												timid	reckless	15	1			8											yes

@@ -1,0 +1,11 @@
+# Mantė, a woman of the conquered Baltic village outside Ritterburg (plan order-commander). She speaks only Baltic.
+greeting
+Good day. If you are hungry, take a mushroom. If you are from the castle, there are no mushrooms.
+
+topic market The east gate
+I sell eggs and mushrooms there, to a maid with yellow braids. She cheats me by one egg, I cheat her by one egg. We are
+almost friends.
+
+topic brother Her brother
+He went to the hill forts in Medvėgalis, to carry a spear. My son wants to be a mason in the town. I bake bread for
+both of them, and I pray to whoever is listening.

@@ -1,0 +1,11 @@
+# Vaišnoras, a farmer of the conquered Baltic village outside Ritterburg (plan order-commander). He speaks only Baltic.
+greeting
+You speak as people should speak! Quietly, though. The wall has ears, and they are paid.
+
+topic fields The fields
+My grandfather cleared these strips. Now every tenth sheaf goes through that gate. The land has not noticed the
+difference. My back has.
+
+topic order The lords in the castle
+They are not cruel. They write everything down, and what is written they take. I would find it easier to curse them if they
+ever took one sheaf too many.

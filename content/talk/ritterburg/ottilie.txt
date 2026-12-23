@@ -1,0 +1,11 @@
+# Ottilie, a weaver of Ritterburg (plan order-commander). She speaks only Germanic.
+greeting
+A good day to you. Is that a western weave? No. Pity.
+
+topic loom Her loom
+I weave altar linen for the church and shirts for the garrison. The shirts wear out faster. That tells you something
+about both.
+
+topic patterns The Balts' bands
+The women outside the gate weave red bands no wider than a finger, with signs in them. I bought one to learn how it is
+made. I have undone it three times, and I still do not know.

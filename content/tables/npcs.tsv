@@ -5,7 +5,8 @@
 # content/talk/<talk>.txt (default the id; src/world/talk.h). A walker's model: media/models/villagers/<model>.glb,
 # named for its look, not the person (old_man_1: others may share it; its clips: tools/blender/models/villager.py,
 # villagers.py's `model`); texture default the model's; size its height
-# (metres), facing as monsters.tsv's, speed its walking pace (metres a second). speaks: the tongues they speak
+# (metres; a spearman's to his spear's tip: a model is scaled by its largest side), facing as monsters.tsv's, speed its
+# walking pace (metres a second). speaks: the tongues they speak
 # (plan languages; knowledge.tsv rows, apart by spaces; empty: baltic): the party talks with them while a conscious
 # member knows one, else they say only "You don't understand Baltic." and trade costs 30 % more.
 # fights (plan village-guards): the monsters.tsv row a walker fights as once attacked (default villager; a guard's is
@@ -84,3 +85,23 @@ nekras	Nekras	an old man	Nekras has lived in Belozersk since it was four huts an
 gostomysl	Gostomysl	a fisherman	Gostomysl fishes the White Lake and the river, and smells of both.				slav_man_2		1.8		0.9	slavic	
 putyata	Putyata	a carter	Putyata, a carter. He hauls wares from the landing to the square, and complains about the hill.				slav_man_1		1.81		1.1	slavic	
 milava	Milava	a young woman	Milava, a young woman of the trading quarter. Her brother is away on the boats.				slav_woman_1		1.65		1.0	slavic	
+konrad	Konrad von Wolfsee	the Order's commander	Konrad von Wolfsee, commander of Ritterburg, a crusader and a knight of the Order. He rules the castle, the town and the villages round it, and he has never been heard to raise his voice.		commander_hall							germanic	
+ludger	Brother Ludger	the commander's scribe	Brother Ludger, a monk of the Order. He writes the commander's letters in three tongues and keeps his own opinions in a fourth.		commander_hall							olden germanic latin	
+wigand	Wigand	a man-at-arms	Wigand, a man-at-arms of the Order. He stands at the castle gate, and he has counted the bricks opposite twice.			order_guards	order_guard_1		2.29		0.9	germanic	order_guard
+gernot	Gernot	a man-at-arms	Gernot, a man-at-arms of the Order at the castle gate. He came north for one summer, eleven years ago.			order_guards	order_guard_2		2.25		0.9	germanic	order_guard
+ruprecht	Ruprecht	a man-at-arms	Ruprecht keeps the south gate. He has a word for every carter, and none of them is kind.			order_guards	order_guard_2		2.23		0.9	germanic	order_guard
+lothar	Lothar	a man-at-arms	Lothar, the youngest of the garrison, walks the castle yard and hopes that the commander is looking out.			order_guards	order_guard_1		2.30		1.0	germanic	order_guard
+berthold	Berthold	a man-at-arms	Berthold keeps the east gate, on the village's side. He says no a great deal.			order_guards	order_guard_1		2.28		0.9	germanic	order_guard
+volkmar	Volkmar	a cloth merchant	Volkmar, a cloth merchant of Ritterburg. He wears the one bright coat in the street, as an advertisement.				german_man_2		1.74		0.9	germanic	
+frowin	Frowin	a carter	Frowin, a carter. He brings the tithe in to the Order's barn.				german_man_2		1.78		1.0	germanic	
+lutz	Lutz	an apprentice	Lutz, an apprentice, always on somebody's errand from one gate to the other.				german_man_3		1.76		1.2	germanic	
+eckart	Eckart	a mason	Eckart, a mason. Half the gables on the square are his, and he will show you which.				german_man_1		1.81		1.0	germanic	
+tilman	Tilman	a tanner	Tilman, a tanner from the lane under the west wall. You notice him before you see him.				german_man_1		1.76		1.0	germanic	
+gisela	Gisela	a merchant's daughter	Gisela, a merchant's daughter. She has never been further than the mill, and she asks everyone about it.				german_woman_2		1.68		1.0	germanic	
+trude	Trude	a maid	Trude, a maid in one of the big houses, on her way to the well or back.				german_woman_2		1.64		1.0	germanic	
+ottilie	Ottilie	a weaver	Ottilie, a weaver. She looks at your sleeves before she looks at you.				german_woman_1		1.67		0.9	germanic	
+walburga	Walburga	an old widow	Walburga came with the first wagons and has buried most of the people who came with her.				german_woman_3		1.58		0.7	germanic	
+vaisnoras	Vaišnoras	a farmer	Vaišnoras, a farmer of the Baltic village. He tills the strips that his grandfather cleared, for other lords.				farmer_1		1.77		1.0		
+girdene	Girdenė	an old woman	Girdenė, the oldest woman of the Baltic village. She remembers the oak on the green.				old_woman_1		1.56		0.7		
+mante	Mantė	a villager	Mantė, a woman of the Baltic village, with a basket for the market at the east gate.				woman_basket_1		1.66		1.0		
+jogaudas	Jogaudas	a boy	Jogaudas, a boy of the Baltic village. He knows every guard by his boots.				boy_1		1.38		1.1		

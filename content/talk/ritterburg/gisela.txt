@@ -1,0 +1,10 @@
+# Gisela, a merchant's daughter of Ritterburg (plan order-commander). She speaks only Germanic.
+greeting
+Strangers! Real ones? The last strangers we had were two brothers from the next priory, and they brought their own soup.
+
+topic square The square
+On market days you can hardly cross it. Today you could drill an army here. On some days they do.
+
+topic beyond Beyond the walls
+Father says there is nothing out there but forest. Forest, and people singing in it at midsummer. I have heard them
+from the wall. It did not sound like nothing.

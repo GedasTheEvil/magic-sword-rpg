@@ -1,0 +1,9 @@
+# Tilman, a tanner of Ritterburg (plan order-commander). He speaks only Germanic.
+greeting
+Stand on that side of me. The wind is kinder there.
+
+topic trade Tanning
+Oak bark, water, and a year of waiting. The Order wants belts, straps and shield rims, and it wants them all the same.
+
+topic lane The west lane
+They put us under the wall, where the smell stays among friends. On market days the ladies walk round by the square.

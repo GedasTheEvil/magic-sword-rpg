@@ -1,0 +1,10 @@
+# Trude, a maid of Ritterburg (plan order-commander). She speaks only Germanic.
+greeting
+If you want the well, there is a queue. I am the queue.
+
+topic house The house she serves in
+Six rooms, eleven people, one of them pleasant. I carry the water, so I hear everything.
+
+topic village The village outside
+The women there sell me eggs and mushrooms at the east gate. We have no word in common. We have got very good at
+fingers.

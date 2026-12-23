@@ -1,0 +1,11 @@
+# Frowin, a carter of Ritterburg (plan order-commander). He speaks only Germanic.
+greeting
+If it is heavy and it has to be elsewhere, I am your man. If it is light, carry it yourself.
+
+topic barn The tithe barn
+Every tenth sheaf, from every field you see from the wall. I bring them in full and drive back empty. The people
+outside watch me go both ways.
+
+topic road The south road
+Good as far as the woods. After that you get what the rain has left you. The coach takes it in two days, and the
+horses hate the driver for it.

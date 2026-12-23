@@ -1,0 +1,11 @@
+# Eckart, a mason of Ritterburg (plan order-commander). He speaks only Germanic.
+greeting
+Look up. No, higher. That gable is mine.
+
+topic brick Brick
+There is no stone here worth cutting, so we burn our own: clay from the lake, wood from the forest. The dark ones lay
+too near the fire. We set them in a net, and now people think it was planned.
+
+topic church The church
+Nine years, two master builders, one fall. The tower leans by a finger. I will not tell you to which side, or you will
+see nothing else.

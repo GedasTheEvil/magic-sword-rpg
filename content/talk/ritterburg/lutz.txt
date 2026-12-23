@@ -1,0 +1,10 @@
+# Lutz, an apprentice of Ritterburg (plan order-commander). He speaks only Germanic.
+greeting
+Can't stop, can't stop. Well, I can stop a little.
+
+topic errands His errands
+From the south gate to the north gate and back, eleven times yesterday. My master says a straight street was built
+for boys like me.
+
+topic castle The castle
+I was in the yard once, with a basket of nails. The commander crossed it, and everyone stood up straight. Even the horse.

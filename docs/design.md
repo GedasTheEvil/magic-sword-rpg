@@ -47,13 +47,13 @@ party's portraits, the paper doll's figures, the villagers' portraits and the wa
 the same MPFB bodies, so one place sets it for all four: `PEOPLES` in `tools/blender/models/doll_body.py` (a race mix
 and the face targets every face of that people starts from; a face's own targets add to them) and the colouring in
 `tools/portraits.py`'s FACES (`villagers.py`'s ROSTER for the villagers). A body that names no people is Baltic, the
-game's land: every villager is but Brother Anselm (Germanic). `portraits.tsv` says each portrait's people; the creation screen offers a character's
+game's land; townsfolk of the other peoples name theirs. `portraits.tsv` says each portrait's people; the creation screen offers a character's
 homeland's faces first.
 
 | People | Face | Colouring | Dress |
 |---|---|---|---|
 | Baltic | thin lips and a narrow mouth, a straight, fairly narrow nose, a marked brow, broad high cheekbones; heads from round and broad to long and narrow; a touch of the east (Finno-Ugric) in the mix | fair skin, flaxen to light brown hair (red rare), light eyes: blue, grey, green-grey | men white linen shirts with a woven red trim; women linen and wool dresses in undyed, madder, woad and moss colours |
-| Germanic | much like the Balts: a longer, narrower face, a higher, narrower nose with a marked bridge, a stronger chin and jaw, deeper-set eyes, thin lips | fair skin, blonde to red-brown hair, light eyes | the Order's: a white or a dark habit, long for men too, a cowl on the shoulders and the Order's mark on the chest; a churchman tonsured; women a dark veil over a white wimple, or a white linen veil |
+| Germanic | much like the Balts: a longer, narrower face, a higher, narrower nose with a marked bridge, a stronger chin and jaw, deeper-set eyes, thin lips | fair skin, blonde to red-brown hair, light eyes | the Order's: a white or a dark habit, long for men too, a cowl on the shoulders and the Order's mark on the chest; a churchman tonsured; women a dark veil over a white wimple, or a white linen veil; its knights and men-at-arms: mail and a white surcoat with the dark mark, the men a kettle hat, a white heater shield and a spear (plan [order-commander](plan/order-commander.feature.md)) |
 | Slavic | much like the Balts: a broader, rounder face, wide cheekbones, a shorter nose with a softer, wider tip, a fuller lower face; lips thin to medium | fair skin, light to dark brown hair, grey, blue or brown eyes | linen with red embroidery: a standing collar with the slit beside the throat, the cuffs, the hem; a woven red belt; a woman's headscarf red |
 
 **The Order's mark** (plan [germanic-faces](plan/solved/germanic-faces.feature.md), our own sign): an upright
@@ -110,6 +110,13 @@ blue cloth drying, blue wave boards along the eaves (it stands by water where th
 roof down to the grass, stone round the door. Body: herbs drying in rows under a deep eave, herb beds. Spirit: a roof
 steep as a spire, a gold sun, carved roofed poles with ancestors' faces along the way in. Mind: a low quiet house in a yard shut
 off by a wall, the gate its door. Fire (a stone plinth, flames, a sun) and Air (a tower with chimes and a vane) are older.
+
+**Ritterburg's people** (plan [order-commander](plan/order-commander.feature.md); names but Konrad's and all
+characters are the agent's): in the castle's hall (`commander_hall`, the convent house's door) the commander Konrad von
+Wolfsee, who understands Germanic only, and his scribe Brother Ludger, who speaks the Olden tongue and tells a party
+without Germanic where to learn it. Five men-at-arms at the castle's gate and yard and the south and east gates; nine
+townsfolk in the streets, who speak only Germanic; outside the walls four of the conquered Balts, who speak only Baltic.
+All walkers stand under the town's law: attack one and all fight, the men-at-arms among them.
 
 **The duke's sign** (the user, 2026-12-20; plan [leitis-gear](plan/solved/leitis-gear.feature.md)): yellow on red,
 a mix of Baltic (the duke's people) and Roman (the origin of nobility), as the real Columns of Gediminas are partly
@@ -522,7 +529,7 @@ loses the party, then wanders. **Whatever walks outside can be killed, no except
 villagers too. Attacking one (Q with a villager the nearest in view) turns all the region's walkers into monsters
 (the monsters.tsv row their npcs.tsv `fights` names, default `villager`, with each one's name, model and size; a guard
 is a `baltic_guard`, a Leitis at the duke's castle a `leitis_guard`, far above the first levels: plan
-[leitis-guards](plan/solved/leitis-guards.feature.md)), all hostile; the map remembers it, saved
+[leitis-guards](plan/solved/leitis-guards.feature.md); a man-at-arms of the Order an `order_guard`, a little below a Leitis), all hostile; the map remembers it, saved
 (they come back hostile), their corpses as any monster's. A villager is a monster: its right-click shows
 the monster info (plan monster-info), no tooltip of its own.
 

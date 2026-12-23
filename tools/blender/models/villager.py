@@ -549,7 +549,8 @@ def with_axe(pose_fn, grip, in_hand):
     return posed
 
 
-# ---------------------------------------------------------------- a Leitis' gear (plan leitis-guards)
+# ---------------------------------------------------------------- a spearman's gear: a Leitis' (plan leitis-guards), the
+# Order's man-at-arms' (plan order-commander)
 
 SPEAR, SPEAR_GRIP = 2.1, 1.14  # metres: its length, the fist's place from its butt
 
@@ -606,8 +607,8 @@ def leitis_pose(pose_fn):
     return posed
 
 
-def leitis_gear(rig, gait):
-    """The tall shield on the left forearm; the spear on AXE_BONE."""
+def spear_gear(rig, gait, board):
+    """The shield (`board(at, coarse)`: paper_doll's) on the left forearm; the spear on AXE_BONE."""
     rigid = {}
     reset(rig)
     shield_arm(rig)
@@ -618,7 +619,7 @@ def leitis_gear(rig, gait):
     middle = fore.head.lerp(fore.tail, 0.5) + V((0, 0, -0.12))
     reach = max((q - middle).dot(ahead) for f in range(1, 6) for q in [rig.pose.bones[f"finger{f}-2.L"].head])
     at = Matrix.Translation(middle + ahead * (reach + 0.08)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Scale(1.3, 4)
-    fine, coarse = pd.leitis_shield(at), pd.leitis_shield(at, coarse=True)  # collapsing the thin board tears it
+    fine, coarse = board(at), board(at, coarse=True)  # collapsing the thin board tears it
     for o in fine:
         o["high_only"] = True
     for o in coarse:
@@ -635,7 +636,10 @@ def leitis_gear(rig, gait):
     return rigid, None
 
 
-GUARD_GEAR = {"fur": guard_gear, "leitis": leitis_gear}  # a ROSTER row's `guard`
+GUARD_GEAR = {"fur": guard_gear,  # a ROSTER row's `guard`
+              "leitis": lambda rig, gait: spear_gear(rig, gait, pd.leitis_shield),
+              "order": lambda rig, gait: spear_gear(rig, gait, pd.order_shield)}
+SPEARMEN = ("leitis", "order")
 
 
 def make_clip(rig, gait, name, frames, pose_fn, basket, loop=True):
@@ -908,7 +912,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     basket = bool(v.get("basket"))
 
     def of(pose_fn, in_hand=False):
-        if guard == "leitis":
+        if guard in SPEARMEN:
             return leitis_pose(pose_fn)
         return with_axe(pose_fn, grip, in_hand) if guard else pose_fn
     walk = make_clip(rig, gait, "walk", WALK_FRAMES, of(walk_pose), basket)

@@ -1,0 +1,24 @@
+# Brother Ludger, the commander's scribe (plan order-commander), a monk of the Order: he speaks the Olden tongue and Latin
+# beside Germanic, so every party can talk with him. Not the prior (plan fort-church) nor the monks by the church (plan
+# monk-walker).
+greeting
+Peace be with you, travellers. Brother Ludger: I write the commander's letters, and I read him the ones he would rather
+not open. You may speak the Olden tongue with me.
+
+topic commander The commander
+Konrad von Wolfsee rules this house: the castle, the town and the villages that pay to it. Speak Germanic with him. He
+knows no other tongue and will not have one put in his mouth by an interpreter. I have offered.
+
+If none of you has it, there are teachers in Kernavė. He will still be here, and exactly as polite.
+
+topic ranks The brothers and the knights
+Strangers mix us up. The commander is a knight, a crusader: he leads men, and he rules. The prior leads the monks, and
+they pray, teach and tend the sick. The two dine at one table and each believes that he sits at its head.
+
+topic town Ritterburg
+Laid out with a cord in a single summer: one street from gate to gate, the square in the middle, the church on the square.
+A Balt once told me that a town without a crooked lane has nothing to hide, and so nobody should trust it.
+
+topic letters Letters
+Latin for the church, Germanic for the merchants, and the Olden tongue for everyone we do not know how to address. The
+duke's scribe has a beautiful hand. I look forward to our quarrels.

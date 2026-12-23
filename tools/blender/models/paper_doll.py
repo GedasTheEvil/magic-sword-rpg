@@ -1137,9 +1137,10 @@ def fur_parts(src, head, objs):
     objs.append(scalp(head, "fur_cap", fur("fur_cap", (70, 50, 34)), "short", low=head.zcut + 0.07, grow=0.016, thick=0.01))
 
 
-def leitis_parts(src, head, objs):
-    """A Leitis (plan leitis-guards) on his own body, single sheets of it as fur_parts: mail to the elbows and mid-thigh
-    for the tunic, the red surcoat with the duke's sign and a yellow hem, a belt, steel shoulders and forearms, the helm."""
+def mail_and_surcoat(src, objs, cloth, sign, on_sign, half=0.1, hem=True):
+    """Mail to the elbows and mid-thigh for the tunic, a surcoat of `cloth` over it with a sign in the material `sign` on
+    the chest (`on_sign(x, z)`, in `half`s from its middle) and, with `hem`, a hem of it; a belt. Single sheets of the
+    body, as fur_parts."""
     for o in [o for o in objs if o.name.startswith("tunic")]:
         objs.remove(o)
         bpy.data.objects.remove(o)
@@ -1155,17 +1156,15 @@ def leitis_parts(src, head, objs):
     objs.append(cloth_region(src, "mail", mail_material(), lambda i, co: tights[i] > 0.5 and legs[i] < 0.5 and hands[i] < 0.1
                              and (co.z > 1.36 or arms[i] > 0.3) and off_neck(co) and above_elbow(i, co), 0.022))
     objs.append(cloth_region(src, "tunic_skirt_mail", mail_material(), lambda i, co: skirt[i] > 0.5 and 0.6 < co.z < 0.86, 0.026))
-    red, yellow = surcoat_red(), leitis_yellow()
-    coat = cloth_region(src, "surcoat", red, lambda i, co: tights[i] > 0.5 and legs[i] < 0.5 and arms[i] < 0.42 and co.z > 0.98
+    coat = cloth_region(src, "surcoat", cloth, lambda i, co: tights[i] > 0.5 and legs[i] < 0.5 and arms[i] < 0.42 and co.z > 0.98
                         and off_neck(co), 0.04)
-    hem = cloth_region(src, "tunic_skirt_coat", red, lambda i, co: skirt[i] > 0.5 and co.z > 0.7, 0.044)
+    skirts = cloth_region(src, "tunic_skirt_coat", cloth, lambda i, co: skirt[i] > 0.5 and co.z > 0.7, 0.044)
     chest = V((0, min(v.co.y for v in coat.data.vertices if abs(v.co.x) < 0.05 and abs(v.co.z - 1.28) < 0.05), 1.28))
-    half = 0.1
 
     def near(co):
         return co.y < chest.y + 0.1 and abs(co.x) < half * 1.15 and abs(co.z - chest.z) < half * 1.15
-    for ob in (coat, hem):
-        ob.data.materials.append(yellow)
+    for ob in (coat, skirts):
+        ob.data.materials.append(sign)
         bm = bmesh.new()
         bm.from_mesh(ob.data)
         for _ in range(3):
@@ -1174,13 +1173,19 @@ def leitis_parts(src, head, objs):
                 bmesh.ops.subdivide_edges(bm, edges=fine, cuts=1, use_grid_fill=True)
         for f in bm.faces:
             c = f.calc_center_median()
-            if (ob is hem and c.z < 0.728) or (ob is coat and near(c) and duke_sign.on_sign(c.x / half, (c.z - chest.z) / half)):
+            if (ob is skirts and hem and c.z < 0.728) or (ob is coat and near(c) and on_sign(c.x / half, (c.z - chest.z) / half)):
                 f.material_index = 1
         bm.to_mesh(ob.data)
         bm.free()
         objs.append(ob)
     objs.append(thicken(cloth_region(src, "guard_belt", leather_dark(), lambda i, co: (
         tights[i] > 0.5 or skirt[i] > 0.5) and arms[i] < 0.3 and 0.96 < co.z < 1.04, 0.058), 0.004))
+
+
+def leitis_parts(src, head, objs):
+    """A Leitis (plan leitis-guards) on his own body: mail, the red surcoat with the duke's sign and a yellow hem, steel
+    shoulders and forearms, the helm."""
+    mail_and_surcoat(src, objs, surcoat_red(), leitis_yellow(), duke_sign.on_sign)
     p = Parts()
     pauldrons(p, 0.012, 3)
     for s in ("r", "l"):
@@ -1190,14 +1195,53 @@ def leitis_parts(src, head, objs):
     objs += leitis_helm(head)
 
 
-GUARD_DRESS = {"fur": fur_parts, "leitis": leitis_parts}  # a ROSTER row's `guard`
+# ---- the Order's men-at-arms (plan order-commander): a white surcoat with the Order's dark mark
+
+ORDER_WHITE, ORDER_BLACK = (222, 218, 206), (34, 34, 40)
+ORDER_HALF = 0.13  # the surcoat's mark: half the square it lies in
+
+
+def order_white():
+    return material("order_white", srgb(*ORDER_WHITE), rough=0.85, noise=0.16, scale=45, bump=0.15, sheen=0.2)
+
+
+def order_black():
+    return material("order_black", srgb(*ORDER_BLACK), rough=0.75, noise=0.12, scale=40)
+
+
+def on_order_mark(x, z):
+    """order_mark in halves of a square (-1 to 1): the whole mark in it, its foot down to the edge."""
+    k = MARK_ARM * 1.25
+    return order_mark(x * k, z * k - MARK_ARM * 0.25)
+
+
+def knight_parts(src, head, objs):
+    """A knight of the Order, bareheaded: mail and the white surcoat, his mail hood down round the neck."""
+    mail_and_surcoat(src, objs, order_white(), order_black(), on_order_mark, ORDER_HALF, hem=False)
+    tights, neck = W["tights"], J["neck"]
+    objs.append(thicken(cloth_region(src, "knight_hood", mail_material(), lambda i, co: tights[i] > 0.5 and co.z > 1.4
+                                     and 0.062 < math.hypot(co.x - neck.x, co.y - neck.y) < 0.125, 0.056), 0.008))
+
+
+def order_parts(src, head, objs):
+    """A man-at-arms of the Order: mail, the white surcoat, a mail hood and a kettle hat."""
+    mail_and_surcoat(src, objs, order_white(), order_black(), on_order_mark, ORDER_HALF, hem=False)
+    p = Parts()
+    for s in ("r", "l"):
+        el, wr = J[s + "_el"], J[s + "_wr"]
+        p.limb(el.lerp(wr, 0.1), el.lerp(wr, 0.92), 0.054, 0.043)
+    objs.append(solid(p, "order_sleeves", leather_dark(), voxel=0.006, smooth=2))
+    objs += kettle_hat(head) + mail_hood(head, chin=1.596, top=1.74)
+
+
+GUARD_DRESS = {"fur": fur_parts, "leitis": leitis_parts, "order": order_parts, "knight": knight_parts}  # a ROSTER row's `guard`
 
 
 def figure(face, n, extra=None, macros=None, guard=None):
     """Portrait n's figure: its MPFB body in its skin, its eyes, hair, beard and headgear, its clothes (posed, turned
     by YAW), its right fist alone, and its head's frame (turned too). `extra`: more MPFB targets (an expression);
     `macros`: a body of its own instead of portrait n's (a villager, villagers.py; n its id); `guard`: a
-    guard's dress, "fur" or "leitis" (GUARD_DRESS)."""
+    guard's dress (GUARD_DRESS)."""
     src = BODY.body(n if macros is None else macros, "body_%s" % n, extra)
     head, skin = skin_objects(face, n, src, doll_body.people_of(doll_body.MACROS[n] if macros is None else macros))
     objs = [skin]
@@ -1628,13 +1672,34 @@ def leitis_helm(head=None):
             a = 2 * math.pi * k / 14
             p.sphere((0.126 * math.cos(a), 0.016 + 0.142 * math.sin(a), 1.706), 0.0055, seg=8)
     objs.append(old_parts(head, band_parts, "leitis_helm_band", brass()))
+    return objs + mail_hood(head)
+
+
+def mail_hood(head, chin=1.612, top=1.70):
+    """Mail round the face and the neck, below a helm: up to `top`, in front to `chin` (the old head frame's heights)."""
+    objs = []
     mail = mail_material()
-    objs.append(shell(head, "leitis_aventail_back", mail, 0.026, [((0, 0, 1.70), (0, 0, -1)), ((0, -0.035, 1.7), (0, 1, 0))]))
-    objs.append(shell(head, "leitis_aventail_chin", mail, 0.026, [((0, 0, 1.612), (0, 0, -1))]))
+    objs.append(shell(head, "leitis_aventail_back", mail, 0.026, [((0, 0, top), (0, 0, -1)), ((0, -0.035, 1.7), (0, 1, 0))]))
+    objs.append(shell(head, "leitis_aventail_chin", mail, 0.026, [((0, 0, chin), (0, 0, -1))]))
     p = Parts()
     n = J["neck_top"]
     p.loft([(1.475, 0.165, 0.135, n.y + 0.01), (1.505, 0.14, 0.12, n.y + 0.005), (1.545, 0.095, 0.095, n.y), (1.585, 0.085, 0.09, n.y)], power=2.0)
     objs.append(solid(p, "leitis_aventail", mail, voxel=0.005, smooth=4))
+    return objs
+
+
+def kettle_hat(head):
+    """A kettle hat: a round iron crown with a ridge, a wide brim sloping down all round."""
+    iron = steel("kettle_hat", (0.5, 0.51, 0.54, 1), 0.34)
+
+    def ridge(p):
+        p.limb((0, 0.016, 1.75), (0, 0.016, 1.862), 0.114, 0.035, ends=True, seg=40, flat=1.12)
+    objs = [shell(head, "kettle_crown", iron, 0.028, [((0, 0, 1.728), (0, 0, 1))], extra=ridge, smooth=8)]
+
+    def brim(p):
+        for k in range(5):  # a sloping ring, by nested tori
+            p.torus((0, 0.018, 1.738 - 0.006 * k), 0.119 + 0.012 * k, 0.008, flat=1.13)
+    objs.append(old_parts(head, brim, "kettle_brim", iron, solid_voxel=0.005))
     return objs
 
 
@@ -1689,6 +1754,42 @@ def leitis_shield(at=None, coarse=False):
     for o in (ob, bosses):
         o.data.transform(turn)
     return [ob, bosses]
+
+
+def order_shield(at, coarse=False):
+    """A heater shield (plan order-commander): white over boards, the Order's dark mark, a dark leather rim; straight on
+    top, to a point below. `at`, `coarse`: as leitis_shield's."""
+    hw, hh = 0.2, 0.27
+
+    def half_width(z):
+        return hw * math.sqrt(max(0.0, 1.0 - (max(0.0, 0.35 * hh - z) / (1.35 * hh)) ** 2.2))
+
+    def depth(x):
+        return 1.4 * x * x
+    nx, nz = (8, 7) if coarse else (160, 220)
+    p = Parts()
+    rows = []
+    for j in range(nz + 1):
+        z = -hh * 0.995 + hh * 1.995 * j / nz
+        w = half_width(z)
+        rows.append([p.bm.verts.new((w * (2 * i / nx - 1), depth(w * (2 * i / nx - 1)), z)) for i in range(nx + 1)])
+    for r0, r1 in zip(rows, rows[1:]):
+        for i in range(nx):
+            f = p.bm.faces.new((r0[i], r0[i + 1], r1[i + 1], r1[i]))
+            q = f.calc_center_median()
+            if min(half_width(q.z) - abs(q.x), half_width(q.z - 0.014) - abs(q.x) + 0.004, hh - q.z) < 0.014:
+                f.material_index = 2
+            elif on_order_mark(q.x / 0.15, (q.z - 0.05) / 0.15):
+                f.material_index = 1
+    ob = p.obj("order_shield", order_white())
+    for m in (order_black(), leather_dark()):
+        ob.data.materials.append(m)
+    solidify = ob.modifiers.new("solid", "SOLIDIFY")
+    solidify.thickness = 0.014
+    solidify.offset = -1.0
+    apply_mods(ob)
+    ob.data.transform(at)
+    return [ob]
 
 
 def leg_section(side, z, src=None):

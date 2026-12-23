@@ -1,0 +1,23 @@
+# Plan order-commander: the commander's hall in Ritterburg's castle: without Germanic Konrad is not understood, Brother
+# Ludger is, in the Olden tongue.
+map ritterburg
+size 960x540
+time 10:00
+weather clear
+forget germanic
+at 290 145.8
+face 0
+wait 2
+use
+wait 2
+expect screen == building
+click 15.9 31
+wait 2
+expect npc == konrad
+shot refused
+click 31 31
+wait 2
+expect npc == ludger
+click 47 68.5
+wait 2
+shot ludger
