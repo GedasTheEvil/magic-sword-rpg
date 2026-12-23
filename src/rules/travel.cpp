@@ -8,9 +8,12 @@ namespace {
 std::string daysText(int days) { return std::format("{} day{}", days, days == 1 ? "" : "s"); }
 } // namespace
 
+int roadDays(const Party& party, int days) { return std::max(std::min(days, 1), days - party.help.days); }
+
 int roadFood(const Party& party, int days) { return days * restFood(party); }
 
 std::string travelQuestion(const Party& party, const std::string& place, int days) {
+	days = roadDays(party, days);
 	const int food = roadFood(party, days);
 	std::string text = std::format("Travel to {}? It takes {} and {} food.", place, daysText(days), food);
 	if (party.food < food)
@@ -25,18 +28,19 @@ std::string coachTitle(const CoachRoute& route, const std::string& place) {
 std::string makeJourney(Party& party, GameTime& time, const Trip& trip) {
 	if (trip.days <= 0)
 		return {};
-	time.passDays(trip.days);
+	const int days = trip.byCoach() ? trip.days : roadDays(party, trip.days);
+	time.passDays(days);
 	if (trip.byCoach()) {
 		party.gold = std::max(0, party.gold - trip.fare);
 		return daysText(trip.days) + " by coach";
 	}
-	const int food = roadFood(party, trip.days);
+	const int food = roadFood(party, days);
 	const bool hungry = party.food < food;
 	party.food = std::max(0, party.food - food);
 	if (!hungry)
-		return daysText(trip.days) + " on the road";
+		return daysText(days) + " on the road";
 	for (Character& c : party.members)
 		if (eats(c))
 			setCondition(c, Condition::Weak, time.minutes);
-	return daysText(trip.days) + " on the road, the food ran out: the party is weak";
+	return daysText(days) + " on the road, the food ran out: the party is weak";
 }

@@ -179,6 +179,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	updateIdle(frame, now);
 	for (int i = 0; i < ui::PARTY_SLOTS; i++)
 		portrait(frame, layout.slots[i], i, now);
+	hirelings(layout, frame);
 	spellbookButton(layout, frame);
 	compass(layout.compass, frame.game->cam.yawDeg);
 	minimap(layout.minimap, frame);
@@ -261,6 +262,30 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 		ui::strokeRect(f, ui::HEALTH_HALF, 1.f, 3.f);
 	if (member == frame.acted && frame.actedAt >= 0 && now - frame.actedAt < ACTED_FLASH_MS) // it just acted
 		ui::strokeRect(f, ui::ORNAMENT_WHITE, 1.f - static_cast<float>(now - frame.actedAt) / ACTED_FLASH_MS, 3.f);
+}
+
+// Greyed: a healer who has healed today. Above the bar (a narrow window) they would lie on an open screen: not drawn.
+void PartyHud::hirelings(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {
+	const std::vector<Hireling>& hired = frame.game->party.hirelings;
+	if (frame.data == nullptr || (layout.hiredAbove && frame.screenInfo))
+		return;
+	for (size_t i = 0; i < hired.size() && i < ui::HIRED_SLOTS; i++) {
+		const NpcRow* who = frame.data->npc(hired[i].npc);
+		const HirelingRow* work = frame.tables->hireling(hired[i].profession);
+		if (who == nullptr || work == nullptr)
+			continue;
+		const Rect& r = layout.hired[i];
+		const bool spent = hired[i].castDay == frame.game->time.day();
+		const float tint = spent ? RECOVERING_TINT : 1.f;
+		ui::beginShapes();
+		if (const int id = people_.texture(who->portrait); id != 0)
+			ui::texturedRect(r, id, {tint, tint, tint});
+		else
+			ui::field(r, 1.f);
+		const bool hovered = frame.pointer && r.contains(frame.pointerX, frame.pointerY);
+		ui::strokeRect(r, hovered ? ui::ORNAMENT_WHITE : ui::WOOD, 1.f, 1.5f);
+	}
+	ui::beginShapes();
 }
 
 void PartyHud::spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {

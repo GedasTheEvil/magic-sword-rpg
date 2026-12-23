@@ -4,6 +4,7 @@
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
 #include "../rules/awards.h"
+#include "../rules/hirelings.h"
 #include "../rules/quests.h"
 #include <algorithm>
 #include <format>
@@ -347,7 +348,7 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 	ui::strokeRect(page.panel, ui::WOOD, 1.f, 1.5f);
 	const AwardLine* pointed = frame.pointer && frame.held == nullptr ? awardLineAt(page, frame.x, frame.y) : nullptr;
 	for (const AwardLine& line : page.lines) {
-		if (line.award == nullptr && line.quest == nullptr) // a rule under each heading
+		if (line.award == nullptr && line.quest == nullptr && !line.following) // a rule under each heading
 			ui::line(line.rect.x, line.rect.y, line.rect.x + line.rect.w, line.rect.y, ink.rule, 1.f, 1.f);
 		else if (&line == pointed)
 			ui::hoverFill(line.rect);
@@ -365,6 +366,8 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 		const Rect& r = line.rect;
 		if (line.quest != nullptr) // plan village-quests
 			ui::textMiddle(body_, r.x + 2.f, r.cy(), questLogLine(*frame.party, *line.quest).c_str(), ink.ink);
+		else if (line.following) // plan hirelings
+			ui::textMiddle(body_, r.x + 2.f, r.cy(), followersText(*frame.tables, *frame.party).c_str(), ink.ink);
 		else if (line.award == nullptr)
 			ui::textMiddle(
 				body_,

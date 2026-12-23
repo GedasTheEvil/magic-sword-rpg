@@ -13,9 +13,11 @@
 #include "../rules/game_state.h"
 #include "../world/movement.h"
 #include "../world/tables.h"
+#include "../world/talk.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_video.h>
 #include <array>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -57,7 +59,14 @@ void giveItems(const Tables& tables, Party& party, std::vector<std::string>& err
 // knowledge) each knowledge to every member, its `forget ID` lines (plan foraging-knowledge) each from every member,
 // its `gold N` the purse. An unknown award or knowledge is an error. Its `food N`: the party's food (plan calendar).
 // Its `quest ID` lines (plan village-quests): each quest given; an unknown one is an error.
-void grantAwards(const PartyTables& tables, Party& party, std::vector<std::string>& errors);
+// Its `hire NPC` and `follow NPC` (plan hirelings): the person with the party from the start, no fee.
+void grantAwards(
+	const Tables& data,
+	const PartyTables& tables,
+	const std::map<std::string, Talk>& talk,
+	Party& party,
+	std::vector<std::string>& errors
+);
 // The setup's `class N CLASS [LEVEL]` lines (plan tier3-perks): the character at that level (with its experience), then
 // of that classes.tsv row, whole. An unknown row is an error.
 void changeClasses(const PartyTables& tables, Party& party, std::vector<std::string>& errors);

@@ -42,7 +42,8 @@ std::vector<std::string> sacredHunt(const Tables& tables, GameState& g, const Re
 // plan party-conditions: what poison and disease took since the last call, by the clock (rest and journeys too).
 void drainParty(const PartyTables& partyTables, GameState& g);
 
-// plan character-stats-page: each one's maxima follow the worn gear and the buffs at once.
+// plan character-stats-page: each one's maxima follow the worn gear and the buffs at once; the hired help's
+// (plan hirelings) first.
 void followMaxima(const Tables& tables, const PartyTables& partyTables, GameState& g);
 
 #endif

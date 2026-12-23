@@ -24,7 +24,7 @@ enum class RestButton : std::uint8_t { Rest, WaitHour, WaitDawn, Leave };
 
 // Whether the character eats and sleeps: not dead or stoned.
 [[nodiscard]] bool eats(const Character& c);
-// The meals a rest eats: one for each character who eats.
+// The meals a rest eats: one for each character who eats, a hired cook's fewer (plan hirelings), at least one.
 [[nodiscard]] int restFood(const Party& party);
 
 enum class RestCheck : std::uint8_t { Ok, Food, Enemies };

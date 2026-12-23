@@ -29,6 +29,20 @@ struct Block {
 	std::vector<TalkNeed> needs; // plan talk-options
 };
 
+// "ID X Z" (plan hirelings's `stays`): the id, the place.
+struct Stays {
+	std::string id;
+	float x = 0.f, z = 0.f;
+};
+std::optional<Stays> parseStays(std::string_view words) {
+	std::istringstream in{std::string(words)};
+	Stays s;
+	std::string more;
+	if (!(in >> s.id >> s.x >> s.z) || in >> more || !isId(s.id))
+		return std::nullopt;
+	return s;
+}
+
 // One gate of a `needs` line: `quest:ID`, `quest:ID:done`, `item:ID`; none: not one of them.
 std::optional<TalkNeed> parseNeed(std::string_view word, int line) {
 	const size_t colon = word.find(':');
@@ -43,7 +57,9 @@ std::optional<TalkNeed> parseNeed(std::string_view word, int line) {
 			need.kind = TalkNeed::Kind::QuestDone;
 			id.remove_suffix(std::string_view(":done").size());
 		}
-	} else if (kind != "item")
+	} else if (kind == "follower") // plan hirelings
+		need.kind = TalkNeed::Kind::Follower;
+	else if (kind != "item")
 		return std::nullopt;
 	if (!isId(id))
 		return std::nullopt;
@@ -91,6 +107,14 @@ class Reader {
 			admit(number, trimmed(s.substr(word.size())));
 			return;
 		}
+		if (word == "hire") {
+			hire(number, trimmed(s.substr(word.size())));
+			return;
+		}
+		if (word == "follow" || word == "stays") {
+			moves(number, word, trimmed(s.substr(word.size())));
+			return;
+		}
 		if (word == "greeting" || word == "line" || word == "topic") {
 			keyword(number, word, trimmed(s.substr(word.size())));
 			return;
@@ -126,6 +150,41 @@ class Reader {
 		block.needs = gatesOf(number, "needs", gates);
 	}
 
+	// Someone joins the party or leaves it with the topic just opened (plan hirelings), before its text.
+	void moves(int number, std::string_view word, std::string_view rest) {
+		if (block.kind != Block::Kind::Topic || !block.text.empty()) {
+			errors.add(number, "'" + std::string(word) + "' right under a 'topic' line, before its text");
+			return;
+		}
+		if (word == "follow") {
+			if (isId(rest))
+				topic.follow = rest;
+			else
+				errors.add(number, "'follow ID': one person's id");
+			return;
+		}
+		if (const std::optional<Stays> s = parseStays(rest)) {
+			topic.stays = s->id;
+			topic.stayX = s->x;
+			topic.stayZ = s->z;
+		} else
+			errors.add(number, "'stays ID X Z': a person's id and the place");
+	}
+
+	// For hire (plan hirelings): a line of its own, as `teaches`.
+	void hire(int number, std::string_view id) {
+		close();
+		block = {};
+		if (!isId(id))
+			errors.add(number, "'hire PROFESSION': one id of hirelings.tsv");
+		else if (!talk.hire.empty())
+			errors.add(number, "'hire' again");
+		else {
+			talk.hire = id;
+			talk.hireLine = number;
+		}
+	}
+
 	// A way in past a door keeper (plan kernave-duke): a line of its own, as `teaches`.
 	void admit(int number, std::string_view gates) {
 		close();
@@ -138,7 +197,7 @@ class Reader {
 	std::vector<TalkNeed> gatesOf(int number, const std::string& keyword, std::string_view gates) {
 		std::vector<TalkNeed> out;
 		if (gates.empty())
-			errors.add(number, "'" + keyword + " GATE...': quest:ID, quest:ID:done or item:ID");
+			errors.add(number, "'" + keyword + " GATE...': quest:ID, quest:ID:done, item:ID or follower:ID");
 		while (!gates.empty()) {
 			const size_t space = gates.find_first_of(" \t");
 			const std::string_view word = gates.substr(0, space);
@@ -146,7 +205,10 @@ class Reader {
 			if (const std::optional<TalkNeed> need = parseNeed(word, number))
 				out.push_back(*need);
 			else
-				errors.add(number, keyword + " '" + std::string(word) + "': quest:ID, quest:ID:done or item:ID");
+				errors.add(
+					number,
+					keyword + " '" + std::string(word) + "': quest:ID, quest:ID:done, item:ID or follower:ID"
+				);
 		}
 		return out;
 	}
@@ -244,7 +306,7 @@ class Reader {
 				errors.add(number, "topic '" + id + "' again");
 				return;
 			}
-			topic = {id, title, {}, number};
+			topic = Topic{.id = id, .title = title, .line = number};
 			block.kind = Block::Kind::Topic;
 			return;
 		}

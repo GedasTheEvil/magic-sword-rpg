@@ -1,0 +1,13 @@
+# Hired help's professions (plan hirelings, design.md Party): a person whose talk file has `hire ID` works as it. fee:
+# gold, once, when hired; share: percent of the gold the party finds on corpses, the shares of both slots added.
+# What they do, any of: skills: SKILL+N, added to each member's level in it (a skill not known counts as N at normal);
+# spell: SPELL:LEVEL:RANK, cast once a day by a click on the portrait, on the one worst hurt; meals: a rest eats so many
+# fewer (at least one); days: a journey on foot takes so many fewer (at least one). text: what they do, a sentence (the
+# offer, the portrait's box).
+id	name	fee	share	skills	spell	meals	days	text
+cook	Cook	150	2			2		A rest eats 2 meals less.
+guide	Guide	250	3				2	A journey on foot takes 2 days less.
+craftsman	Craftsman	250	3	repair+5				Mends things: Repair +5 for everyone.
+scholar	Scholar	300	4	identify_item+5,learning+1				Reads the old signs: Identify item +5 and Learning +1 for everyone.
+trader	Trader	350	4	merchant+5				Knows every price: Merchant +5 for everyone.
+healer	Healer	400	5		heal:5:expert			Heals the one worst hurt, once a day.

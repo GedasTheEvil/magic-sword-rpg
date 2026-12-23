@@ -207,6 +207,21 @@ TEST_CASE("architecture-game-state: the corpse in reach is looted into the purse
 	CHECK(f.fight.corpseInReach(f.who()) == -1);
 }
 
+TEST_CASE("hirelings: the hired help's cut of a corpse's gold never reaches the purse, the line names it") {
+	Field f;
+	f.enter("field");
+	f.party.hirelings.push_back({"mingaile", "cook"}); // 2%, rounded up: 1 of 7
+	f.fight.killNearest(f.who());
+	const OutdoorGround ground(f.region);
+	const ObstacleGround on(ground, f.decor);
+	for (int i = 0; i < 120; i++)
+		f.fight.update(on, f.who(), 1.f / 60.f);
+	const int gold = f.party.gold;
+	f.fight.loot(f.who(), 0, 0, oneCell);
+	CHECK(f.party.gold == gold + 6);
+	CHECK(says(f.fight.takeEvents(), "7 gold from the Rat, 1 of it to the hired help"));
+}
+
 TEST_CASE("architecture-game-state: the kills are remembered per map: back on it, the corpse lies where it fell") {
 	Field f;
 	f.enter("field");

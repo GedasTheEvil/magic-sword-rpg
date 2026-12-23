@@ -138,6 +138,7 @@ constexpr float CLOCK_W = 14.f, DIAL_GAP = 0.5f; // the right column: the counts
 constexpr float COUNT_H = 3.4f; // a count's row (plan hud-food-gold)
 constexpr float GROUP_W = BAR_PAD + PARTY_SLOTS * SLOT_W + (PARTY_SLOTS - 1) * SLOT_GAP + BAR_PAD + BUTTON_W + BAR_PAD +
 						  MAP_SIDE + BAR_PAD + CLOCK_W + BAR_PAD;
+constexpr float HIRED = 10.f; // a hired helper's portrait (plan hirelings)
 constexpr float MESSAGE_H = 4.f;
 constexpr float MESSAGE_MAX_W = 110.f;
 } // namespace
@@ -172,6 +173,15 @@ PartyBarLayout partyBar(float canvasW) {
 	l.food = at(x, BAR_PAD + colH + COUNT_H + 2 * DIAL_GAP, CLOCK_W, COUNT_H);
 	const float messageW = std::min(MESSAGE_MAX_W, canvasW);
 	l.message = {(canvasW - messageW) / 2, l.bar.h + MESSAGE_GAP, messageW, MESSAGE_H};
+	// The hired help, the first nearest the party.
+	const float side = HIRED * s, gap = BAR_PAD * s;
+	const float room = x0 + gap; // left of the first portrait
+	l.hiredAbove = room < HIRED_SLOTS * (side + gap) + gap;
+	for (int i = 0; i < HIRED_SLOTS; i++) {
+		const float step = static_cast<float>(i) * (side + gap);
+		l.hired[i] = l.hiredAbove ? Rect{gap + step, l.message.y + l.message.h + MESSAGE_GAP, side, side}
+								  : Rect{room - gap - side - step, gap, side, side};
+	}
 	return l;
 }
 
@@ -192,6 +202,13 @@ std::string countText(int n) {
 int portraitAt(const PartyBarLayout& layout, float x, float y) {
 	for (int i = 0; i < PARTY_SLOTS; i++)
 		if (layout.slots[i].slot.contains(x, y))
+			return i;
+	return -1;
+}
+
+int hirelingAt(const PartyBarLayout& layout, float x, float y) {
+	for (int i = 0; i < HIRED_SLOTS; i++)
+		if (layout.hired[i].contains(x, y))
 			return i;
 	return -1;
 }

@@ -8,3 +8,10 @@ On market days you can hardly cross it. Today you could drill an army here. On s
 topic beyond Beyond the walls
 Father says there is nothing out there but forest. Forest, and people singing in it at midsummer. I have heard them
 from the wall. It did not sound like nothing.
+
+# For hire (plan hirelings).
+hire scholar
+
+topic books Books
+I have read every book in the priory that they let me see, and two that they did not. Take me with you! I can tell
+you what the old signs say, and father need not know before supper.

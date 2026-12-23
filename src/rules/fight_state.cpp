@@ -4,6 +4,7 @@
 #include "character_stats.h"
 #include "combat.h"
 #include "damage.h"
+#include "hirelings.h"
 #include "item.h"
 #include "../core/logger.h"
 #include "../world/map_lines.h"
@@ -771,10 +772,13 @@ void FightState::loot(const FightParty& p, int i, int selected, const CellsOf& c
 	std::string text;
 	if (!carried.emptied) {
 		const int gold = std::max(0, rollDice(m.row->gold, rng_));
-		party.gold += gold;
+		const int cut = hirelingsCut(*p.partyTables, party, gold); // plan hirelings
+		party.gold += gold - cut;
 		carried.emptied = true;
 		if (gold > 0)
 			text = std::format("{} gold from the {}", gold, m.row->name);
+		if (cut > 0)
+			text += std::format(", {} of it to the hired help", cut);
 		sound(FightEvent::Kind::Coins);
 	}
 	bool left = false;

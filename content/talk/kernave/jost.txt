@@ -9,3 +9,10 @@ barrels. A good trade in a town with three kinds of thirst.
 topic district The district
 We built it as at home: beams, white walls, a roof that sheds snow. The church is ours too, down on the square.
 Hartwig's drill hall stands by the east gate, Wendel's trading house beside it.
+
+# For hire (plan hirelings).
+hire craftsman
+
+topic mending Mending
+A barrel, a buckle, a blade: it is all wood and iron in the end. For a fair wage I would mend on the road, where
+nobody laughs at how I speak.

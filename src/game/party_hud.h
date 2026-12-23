@@ -100,12 +100,14 @@ class PartyHud {
 	IconTextures potionIcons_{MEDIA_DIR "textures/inventory"}; // a potion's buff (plan alchemy-elements)
 	IconTextures spellIcons_{SPELL_ICONS_DIR}; // the buffs' (plan magic-normal-spells)
 	PortraitPictures portraits_;
+	IconTextures people_{MEDIA_DIR "textures/npcs"}; // the hired help's
 	IdleFaces idle_; // plan living-portraits
 	bool loaded_ = false;
 	void load();
 
 	void updateIdle(const PartyHudFrame& frame, int now);
 	void portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member, int now);
+	void hirelings(const ui::PartyBarLayout& layout, const PartyHudFrame& frame); // plan hirelings
 	void spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void compass(const ui::Rect& r, float yawDeg);
 	void minimap(const ui::Rect& r, const PartyHudFrame& frame);

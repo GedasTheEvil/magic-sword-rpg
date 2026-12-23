@@ -25,12 +25,6 @@ constexpr int DOLL_POSITIONS = static_cast<int>(Slot::Ring) + RING_SLOTS;
 	return position >= static_cast<int>(Slot::Ring) ? Slot::Ring : static_cast<Slot>(position);
 }
 
-// A skill a character knows (level 0: not known) and its rank.
-struct SkillLevel {
-	int level = 0;
-	Rank rank = Rank::Normal;
-};
-
 // A spell's effect that lasts (plan magic-normal-spells, design.md Magic): on a character (Stone Skin, Bless, a
 // resistance, Life Water; a potion's: might, a resistance) or on the whole party (Torchlight, Far Sight, Feather Fall,
 // See Life), until a game time. Casting the same spell again renews it; resting ends none early. Saved once saves exist
@@ -59,6 +53,7 @@ struct Character {
 	int skillPoints = 0;
 	std::array<SkillLevel, SKILLS> skills{}; // by Skill, as learned and raised (saved)
 	std::array<int, SKILLS> skillBonus{}; // by Skill, the class's (plan tier3-perks); set by updateMaxima, not saved
+	std::array<int, SKILLS> aid{}; // by Skill, the hired help's (plan hirelings); set by applyHelp, not saved
 	int health = 0, healthMax = 0, mana = 0, manaMax = 0;
 	std::bitset<CONDITIONS> conditions; // Good is none set
 	std::array<int, RESISTANCES>
@@ -77,11 +72,13 @@ struct Character {
 	std::array<double, CONDITIONS> conditionSince{};
 
 	[[nodiscard]] int attribute(Attribute a) const { return attributes[static_cast<size_t>(a)]; } // the base
-	// What every effect of a skill reads: its level with the class's bonus, which does nothing on one not known.
+	// What every effect of a skill reads: its level with the class's bonus, which does nothing on one not known, and
+	// the hired help's, which does (they work for the party: the helper's level, at normal).
 	[[nodiscard]] SkillLevel skill(Skill s) const {
 		SkillLevel known = skills[static_cast<size_t>(s)];
 		if (known.level > 0)
 			known.level += skillBonus[static_cast<size_t>(s)];
+		known.level += aid[static_cast<size_t>(s)];
 		return known;
 	}
 	// As learned and raised: what the trainers, the skill points and the Skills page's level ask.
@@ -107,6 +104,21 @@ struct FactionStanding {
 	double donatedFrom = 0.0; // ...which began then (game minutes)
 };
 
+// A hired person (plan hirelings, hirelings.h): who, as what (hirelings.tsv), the calendar day they last cast.
+struct Hireling {
+	std::string npc, profession;
+	int castDay = 0; // 0: never
+};
+// Where a follower was left to stay (plan hirelings): a map's folder name, the place on it.
+struct SettledAt {
+	std::string map;
+	float x = 0.f, z = 0.f;
+};
+// What the hired ones save the party (applyHelp): meals a rest, days a journey on foot.
+struct HiredHelp {
+	int meals = 0, days = 0;
+};
+
 struct Party {
 	std::array<Character, PARTY_SIZE> members;
 	int gold = 0; // the purse, one for the party (a new one: START_GOLD)
@@ -116,6 +128,10 @@ struct Party {
 	// less this is what is left (no restock yet). Saved once saves exist (a new tag).
 	std::map<std::string, std::map<std::string, int>> bought;
 	std::map<std::string, FactionStanding> standing; // by factions.tsv id (plan reputation); none: 0
+	std::vector<Hireling> hirelings; // plan hirelings: at most HIRELING_SLOTS
+	std::vector<std::string> followers; // npcs.tsv ids: a quest's people walking with the party
+	std::map<std::string, SettledAt> settled; // by npcs.tsv id: followers who stayed somewhere, not at their old place
+	HiredHelp help; // set by applyHelp, not saved
 	std::vector<Buff> buffs; // the whole party's (plan magic-normal-spells): light, far sight, feather fall, see life
 };
 

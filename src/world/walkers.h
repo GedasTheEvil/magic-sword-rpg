@@ -8,6 +8,7 @@
 #include "tables.h"
 #include "../core/rng.h"
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -46,6 +47,7 @@ struct Walker {
 	float timer = 0.f; // seconds left standing; waited so far
 	float goalX = 0.f, goalZ = 0.f;
 	std::vector<PlanPoint> route; // the cells' middles to the goal, the next last
+	bool settled = false; // a follower who stays here (plan hirelings), not at a `walker` line's place
 };
 
 class Walkers {
@@ -56,6 +58,21 @@ class Walkers {
 	Walkers(const Region& region, const Tables& tables, const std::vector<Obstacle>& decor, std::uint64_t seed);
 
 	std::vector<Walker> all;
+
+	// Who stands where now (plan hirelings): a walker `away` is not in the streets; one no longer away is back at its
+	// place; each of `settled` stands at its point (its own line's walker is away then). True when `all` changed:
+	// indices and pointers into it are stale.
+	struct Settled {
+		const NpcRow* row = nullptr;
+		float x = 0.f, z = 0.f;
+	};
+	bool arrange(
+		const Region& region,
+		const std::function<bool(const std::string&)>& away,
+		const std::vector<Settled>& settled
+	);
+	// All leave for good (a fight): none comes back by arrange.
+	void clear();
 
 	// One update of `seconds` (at most 0.1 counts) on the ground (the region's with the decor's boxes).
 	void update(const Region& region, const Ground& ground, const PartySpot& party, float seconds);
@@ -70,6 +87,8 @@ class Walkers {
 	void addObstacles(std::vector<Obstacle>& out) const;
 
   private:
+	std::vector<Walker> away_; // as they stood at their places
+	bool over_ = false;
 	WalkGrid grid;
 	Rng rng;
 	void pickGoal(Walker& w);

@@ -27,6 +27,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Spell, "spell", "N SPELL", true, false},
 	CommandDef{Cmd::Quick, "quick", "N SPELL", true, false},
 	CommandDef{Cmd::Points, "points", "N AMOUNT", true, false},
+	CommandDef{Cmd::Health, "health", "N AMOUNT", true, false},
 	CommandDef{Cmd::Class, "class", "N CLASS [LEVEL]", true, false},
 	CommandDef{Cmd::Xp, "xp", "N AMOUNT", true, false},
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
@@ -36,6 +37,8 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Reputation, "reputation", "FACTION N", true, false},
 	CommandDef{Cmd::Gold, "gold", "N", true, false},
 	CommandDef{Cmd::Food, "food", "N", true, false},
+	CommandDef{Cmd::Hire, "hire", "NPC", true, false},
+	CommandDef{Cmd::Follow, "follow", "NPC", true, false},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
 	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false},
 	CommandDef{Cmd::Day, "day", "N", true, false},
@@ -136,6 +139,8 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Day, "day", false, false, "the clock's day, 1 a new game's first (plan calendar)"},
 	FieldDef{Field::Weekday, "weekday", false, false, "the clock's weekday, 1 (First Day) to 7 (plan weekdays)"},
 	FieldDef{Field::Food, "food", false, false, "the party's food (plan calendar)"},
+	FieldDef{Field::Hired, "hired", false, false, "the hired help with the party (plan hirelings)"},
+	FieldDef{Field::Following, "following", false, false, "the quest followers with it"},
 	FieldDef{
 		Field::Sunlight,
 		"sunlight",
@@ -265,6 +270,8 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::Without:
 	case Cmd::Know:
 	case Cmd::Forget:
+	case Cmd::Hire:
+	case Cmd::Follow:
 		if (w.size() != 1)
 			return "one word";
 		c.word = w[0];
@@ -333,6 +340,7 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::Spell:
 	case Cmd::Quick:
 	case Cmd::Points:
+	case Cmd::Health:
 	case Cmd::Xp:
 	case Cmd::Award:
 	case Cmd::Character: {
@@ -342,7 +350,7 @@ std::string parseSetupArgs(Command& c) {
 		if ((w.size() != want && !level) || !m)
 			return "a character's number (1 to 4) first";
 		c.member = *m;
-		if (c.cmd == Cmd::Points || c.cmd == Cmd::Xp) {
+		if (c.cmd == Cmd::Points || c.cmd == Cmd::Health || c.cmd == Cmd::Xp) {
 			const std::optional<int> amount = whole<int>(w[1]);
 			if (!amount || *amount < 0)
 				return c.cmd == Cmd::Xp ? "N AMOUNT: experience, 0 or more" : "N AMOUNT: skill points, 0 or more";

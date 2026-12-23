@@ -1,0 +1,37 @@
+# Plan hirelings: Mingailė hired in Laumkiemis for 150 gold leaves the street, her portrait in the bar; saved and
+# loaded she is still hired; a right-click on it sends her home. The healer: hirelings-loot.txt.
+map pagirys
+at 241 280
+face 0
+size 960x540
+gold 1000
+time 10:00
+weather clear
+wait 1
+shot before
+use
+wait 1
+expect npc == mingaile
+shot talk
+click 68 56.5
+wait 2
+expect hired == 1
+expect gold == 850
+expect screen == game
+shot hired
+key F5
+wait 1
+click 11.9 93.3 right
+wait 1
+expect screen == ask
+shot ask
+key Return
+wait 2
+expect hired == 0
+expect screen == game
+shot home
+key F9
+wait 10
+expect hired == 1
+expect gold == 850
+shot loaded

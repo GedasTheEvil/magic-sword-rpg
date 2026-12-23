@@ -251,9 +251,9 @@ Decided in a grill (2026-12-11; plan party-stats). The numbers (bases, gains, th
 1000 x (L - 1) x L / 2 for level L (`experienceFor`), and the training price ([Levels](#party), `TRAINING_PRICE`).
 
 **Four characters, fixed** (MM6's way): made at the start, the party for the whole game, no hiring or dismissing them. Hired
-help beside them, MM's way (the user, 2026-12-20; plan [hirelings](plan/hirelings.feature.draft.opus.md)): two
+help beside them, MM's way (the user, 2026-12-20; plan [hirelings](plan/hirelings.feature.md)): two
 hireling slots, a one-time fee and a share of the gold found, a bonus by profession (a skill, a spell, food, travel);
-quest followers (craftsmen walked to a site) without limit, bonus or share. All human: no races. A character: name, portrait, class and its promotion tier,
+quest followers (craftsmen walked to a site) without limit, bonus or share ([Hired help](#hired-help)). All human: no races. A character: name, portrait, class and its promotion tier,
 sex (the portrait's, read-only: picks the voice and how a class or title reads; no effect on the numbers). A portrait
 step on the creation screen draws a random name of that sex from `names.tsv`, none another member has (the player may
 type over it). Names are not unique (the user, 2026-12-15): a
@@ -470,6 +470,35 @@ and resistances (plan character-stats-page); attack and damage follow MM7's form
 **Inventory per character**, MM's way: each carries a grid of its own (the 64-pixel cells of [Items](#items)); items
 move between characters. Gold is one party purse. The default party starts with its skills' items in its grids
 (party_default.tsv's `items` are empty; see above). Food: a party count a rest uses ([Time](#time)).
+
+### Hired help
+
+Plan hirelings (the slots, the pay and the followers are the user's, 2026-12-20; the numbers and the rest the agent's,
+open to change). `hirelings.tsv`: a profession's fee, share and work; a person works as it when their talk file has a
+`hire PROFESSION` line. Rules: `src/rules/hirelings.h`.
+
+| Profession | Fee | Share | Work |
+| --- | --- | --- | --- |
+| cook | 150 | 2% | a rest eats 2 meals less |
+| guide | 250 | 3% | a journey on foot takes 2 days less |
+| craftsman | 250 | 3% | Repair +5 |
+| scholar | 300 | 4% | Identify item +5, Learning +1 |
+| trader | 350 | 4% | Merchant +5 |
+| healer | 400 | 5% | Heal (level 5, expert) on the one worst hurt, once a day |
+
+* **Hiring:** a tile in their talk, the fee and the share in the greeting. Refused with two hired or too little gold.
+  They leave their place at once. Nobody who gives or ends a quest or keeps a shop is for hire (checked at the start).
+* **Pay:** the fee once, then the share of the gold found on corpses, both slots' added, rounded up, never over half.
+  Quest rewards and sales pay no share. The message line names it: "7 gold from the Rat, 1 of it to the hired help".
+* **Work:** a skill's levels go to all four, also to one who does not know the skill (at normal rank). Two of a
+  profession add up. A rest never eats less than one meal, a journey never takes less than a day; a coach keeps its
+  time.
+* **The bar:** their portraits, smaller, left of the party's; in a 4:3 window above the bar's left end, hidden while a
+  screen is open. A click: the healer heals (greyed until the next day), another says what they do. A right-click asks
+  whether to send them home; then they stand at their old place again. The fee is not paid back.
+* **Quest followers:** in a talk file, right under a topic: `follow ID` makes a person join, `stays ID X Z` leaves them
+  at that place of the map for good, `needs follower:ID` gates on them. "Following: ..." stands in the quest log
+  (Awards page). No content uses them yet.
 
 ## Combat
 
@@ -1166,7 +1195,7 @@ nobody inside: the granary) and `npcs.tsv` (id, name, role, the right-click's in
 and a walker's model, texture, height, facing and pace). What a person says: `content/talk/<talk>.txt`, plain lines:
 `greeting`, `line` (a pool, one at random: the nameless villagers share one file) and `topic ID TITLE`, each followed
 by its text; quests and shops add their tiles there. A `needs` line right under a greeting or a topic gates it (plan
-talk-options): `needs quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a member carries it); a gated greeting
+talk-options): `needs quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a member carries it), `follower:ID` (the person follows the party); a gated greeting
 replaces the plain one while it holds (the first that holds). `admit GATE...` lines (plan kernave-duke) put a person
 behind a door keeper: they show on their building's screen only while every gate of one `admit` line holds (the duke
 Vytenis: `admit item:invitation_letter`, `admit quest:answer_call:done`; his steward Daugirdas, alone on the screen

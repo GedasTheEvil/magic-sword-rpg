@@ -9,12 +9,14 @@
 #include "../model/model_info.h"
 #include "../render/animated_model.h"
 #include "../render/textures.h"
+#include "../rules/character.h"
 #include "../world/collision.h"
 #include "../world/walkers.h"
 #include <array>
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 class Villagers {
@@ -33,6 +35,9 @@ class Villagers {
 		const std::vector<Obstacle>& decor,
 		std::vector<std::string>& errors
 	);
+	// The hired and the followers off the streets of `map` (its folder's name), those back or settled on them (plan
+	// hirelings): called on entering and each frame.
+	void arrange(const Party& party, std::string_view map, const Tables& tables);
 	void update(const Ground& ground, const PartySpot& party, float seconds);
 	// The walker the ray hits first; -1: none.
 	[[nodiscard]] int pick(const ViewRay& ray) const;
@@ -76,6 +81,7 @@ class Villagers {
 	std::vector<Shown> shown_;
 	std::map<std::string, std::unique_ptr<Look>> looks_; // by model and texture
 
+	void dress(std::vector<std::string>& errors); // shown_ anew for walkers_.all
 	void show(size_t i) const;
 };
 

@@ -2,6 +2,7 @@
 
 #include "afflictions.h"
 #include "bathhouse.h"
+#include "hirelings.h"
 #include "knowledge.h"
 #include "quests.h"
 #include "rank_trainers.h"
@@ -29,6 +30,8 @@ Tongue tongueOf(TalkAccess access) { return access == TalkAccess::Foreign ? Tong
 bool holds(const TalkNeed& need, const Party& party) {
 	if (need.kind == TalkNeed::Kind::Item)
 		return carries(party, need.id);
+	if (need.kind == TalkNeed::Kind::Follower) // plan hirelings
+		return follows(party, need.id);
 	const auto it = party.quests.find(need.id);
 	if (it == party.quests.end())
 		return false;
@@ -62,6 +65,8 @@ std::string talkGreeting(const Talker& talker, const Party& party, const PartyTa
 		said += "\n" + learnOffer(tables, t.id);
 	if (talk->trains > 0)
 		said += "\n" + trainOffer(talk->trains);
+	if (const HirelingRow* work = tables.hireling(talk->hire)) // plan hirelings
+		said += "\n" + hireOffer(*work);
 	return said;
 }
 
@@ -160,6 +165,17 @@ TalkOption trainTile(const Party& party, int member, int maxLevel) {
 	);
 }
 
+TalkOption hireTile(const Party& party, const HirelingRow& work) {
+	const HireCheck check = canHire(party, work);
+	return paidTile(
+		TalkOption::Kind::Hire,
+		work.id,
+		hireTitle(work, check),
+		check == HireCheck::Ok,
+		check == HireCheck::Gold
+	);
+}
+
 } // namespace
 
 std::vector<TalkOption> talkOptions(
@@ -191,6 +207,8 @@ std::vector<TalkOption> talkOptions(
 				options.push_back(rankTile(partyTables, party, member, r, talker.shop));
 			if (talker.talk->trains > 0)
 				options.push_back(trainTile(party, member, talker.talk->trains));
+			if (const HirelingRow* work = partyTables.hireling(talker.talk->hire)) // plan hirelings
+				options.push_back(hireTile(party, *work));
 		}
 		if (talker.shop != nullptr && hasShopPage(*talker.shop))
 			options.push_back({Kind::Trade, {}, "Trade"});
@@ -229,7 +247,13 @@ act(const TalkOption& option,
 	switch (option.kind) {
 	case TalkOption::Kind::Topic: {
 		const Topic* topic = talker.talk != nullptr ? talker.talk->topic(option.id) : nullptr;
-		return topic != nullptr ? TalkAct{Then::Show, topic->text, {}} : TalkAct{};
+		if (topic == nullptr)
+			return {};
+		if (!topic->follow.empty()) // plan hirelings
+			follow(party, topic->follow);
+		if (!topic->stays.empty())
+			stay(party, topic->stays, talker.map, topic->stayX, topic->stayZ);
+		return {Then::Show, topic->text, {}};
 	}
 	case TalkOption::Kind::Quest: {
 		const QuestRow* quest = partyTables.quest(option.id);
@@ -292,6 +316,12 @@ act(const TalkOption& option,
 			std::format("The party leaves the steam rested, the bath cost {} gold", talker.building->steam),
 			STEAM_MINUTES
 		};
+	case TalkOption::Kind::Hire: { // plan hirelings: they come along at once
+		const HirelingRow* work = partyTables.hireling(option.id);
+		if (work == nullptr || hire(partyTables, party, talker.person->id, *work) != HireCheck::Ok)
+			return {};
+		return {Then::Leave, {}, std::format("{} joins the party for {} gold", talker.person->name, work->fee)};
+	}
 	case TalkOption::Kind::Trade:
 		return {Then::Trade, {}, {}};
 	case TalkOption::Kind::Food:
@@ -319,6 +349,18 @@ void checkTalkNeeds(
 		const auto check = [&](const std::vector<TalkNeed>& needs) {
 			for (const TalkNeed& n : needs) {
 				const bool item = n.kind == TalkNeed::Kind::Item;
+				if (n.kind == TalkNeed::Kind::Follower) { // plan hirelings
+					if (tables.npc(n.id) == nullptr)
+						errors.push_back(
+							std::format(
+								"{}:{}: needs: no person '{}' in npcs.tsv",
+								Paths::find(talkDir, id + ".txt"),
+								n.line,
+								n.id
+							)
+						);
+					continue;
+				}
 				if (item ? tables.item(n.id) != nullptr : partyTables.quest(n.id) != nullptr)
 					continue;
 				errors.push_back(

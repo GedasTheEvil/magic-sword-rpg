@@ -10,6 +10,7 @@
 #include "../render/ui_draw.h"
 #include "../rules/character_stats.h"
 #include "../rules/combat.h"
+#include "../rules/hirelings.h"
 #include "../rules/inventory.h"
 #include "../rules/knowledge.h"
 #include "../rules/magic.h"
@@ -74,6 +75,7 @@ void EnterMap(
 													  : MonsterGround();
 	fight.enter(ground, tables, decor, state, errors);
 	villagers.enter(region, tables, decor, errors);
+	villagers.arrange(game.party, common(world).name, tables); // plan hirelings
 	game.faction = common(world).header.faction.value; // plan reputation
 	const bool provoked = fight.state().provoked(); // plan village-walkers: attacked once, the villagers stay monsters
 	if (provoked || hated(game.party, game.faction))
@@ -492,7 +494,11 @@ void Exploration::leftClick(const SDL_Event& event) {
 	const ui::PartyBarLayout layout = context_.barLayout();
 	ui::releaseInfo();
 	const int portrait = ui::portraitAt(layout, x, y);
-	if (aim_ && aim_->spell->target == SpellTarget::Character && portrait >= 0)
+	if (const int slot = hirelingAt(x, y); slot >= 0) { // plan hirelings
+		GameState& g = p_.game;
+		if (g.downFor < 0.f)
+			ui::message(askHireling(p_.tables, p_.partyTables, g.party, slot, g.time.day(), g.time.minutes, g.brewRng));
+	} else if (aim_ && aim_->spell->target == SpellTarget::Character && portrait >= 0)
 		aimAt(-1, portrait); // plan magic-normal-spells
 	else if (const int slot = portrait; slot >= 0 && slot == p_.game.selected)
 		character_.open(slot); // the selected one's portrait: its screen
@@ -507,14 +513,27 @@ void Exploration::leftClick(const SDL_Event& event) {
 		clickView(event.button.x, event.button.y);
 }
 
-// The right button on a portrait or the spellbook button: its info box (plan right-click-info); on the view what is
-// under the pointer (plan classic-mouse-mode): a monster's or a villager's box, else the name of a door, a plant or a
-// decor; nothing there, no box. It never turns the view: the fixed mode's view turns by the keys only.
+int Exploration::hirelingAt(float x, float y) const {
+	const int slot = ui::hirelingAt(context_.barLayout(), x, y);
+	return slot < static_cast<int>(p_.game.party.hirelings.size()) ? slot : -1;
+}
+
+// The right button on a hired helper asks whether to send them home (plan hirelings); on a portrait or the spellbook
+// button: its info box (plan right-click-info); on the view what is under the pointer (plan classic-mouse-mode): a
+// monster's or a villager's box, else the name of a door, a plant or a decor; nothing there, no box. It never turns the
+// view: the fixed mode's view turns by the keys only.
 void Exploration::rightClick(const SDL_Event& event) {
 	const auto [x, y] = context_.barPoint(event.button.x, event.button.y);
 	const ui::PartyBarLayout layout = context_.barLayout();
-	if (screens_.top() != nullptr || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y) ||
-		layout.dial.contains(x, y) || layout.food.contains(x, y) || layout.gold.contains(x, y))
+	if (const int slot = screens_.top() == nullptr ? hirelingAt(x, y) : -1; slot >= 0) {
+		const Hireling& h = p_.game.party.hirelings[static_cast<size_t>(slot)]; // plan hirelings
+		p_.links.ask("Hired help", dismissQuestion(p_.tables, p_.partyTables, h), [this, slot] {
+			const std::string who = p_.tables.npc(p_.game.party.hirelings[static_cast<size_t>(slot)].npc)->name;
+			if (dismiss(p_.partyTables, p_.game.party, slot))
+				ui::message(who + " goes home");
+		});
+	} else if (screens_.top() != nullptr || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y) ||
+			   layout.dial.contains(x, y) || layout.food.contains(x, y) || layout.gold.contains(x, y))
 		ui::holdInfo();
 	else if (y > layout.bar.y + layout.bar.h && holdMonsterInfo(event.button.x, event.button.y))
 		return; // the monster's info box while the button is held (plan monster-info)
@@ -1001,6 +1020,7 @@ void Exploration::updateWorld(float seconds, int now) {
 	drainParty(p_.partyTables, g);
 	say(endBuffs(p_.tables, g));
 	followMaxima(p_.tables, p_.partyTables, g);
+	p_.villagers.arrange(g.party, common(*p_.world).name, p_.tables); // plan hirelings: hired or dismissed just now
 }
 
 void Exploration::say(const std::vector<std::string>& messages) {

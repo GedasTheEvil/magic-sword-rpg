@@ -1,6 +1,7 @@
 #include "party_tables.h"
 
 #include "character.h"
+#include "hirelings.h"
 #include "quests.h"
 #include "shops.h"
 #include "../core/utf8.h"
@@ -30,6 +31,11 @@ const KnowledgeRow* PartyTables::knowledgeRow(std::string_view id) const {
 const QuestRow* PartyTables::quest(std::string_view id) const {
 	const auto it = std::ranges::find(quests, id, &QuestRow::id);
 	return it == quests.end() ? nullptr : &*it;
+}
+
+const HirelingRow* PartyTables::hireling(std::string_view id) const {
+	const auto it = std::ranges::find(hirelings, id, &HirelingRow::id);
+	return it == hirelings.end() ? nullptr : &*it;
 }
 
 const ClassRow& PartyTables::baseClass(const ClassRow& row) const {
@@ -722,6 +728,7 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	load("knowledge.tsv", [&](std::string_view t, MapErrors& e) { tables.knowledge = parseKnowledge(t, e); });
 	load("quests.tsv", [&](std::string_view t, MapErrors& e) { tables.quests = parseQuests(t, e); }); // village-quests
 	load("shops.tsv", [&](std::string_view t, MapErrors& e) { tables.shops = parseShops(t, e); }); // village-shops
+	load("hirelings.tsv", [&](std::string_view t, MapErrors& e) { tables.hirelings = parseHirelings(t, e); });
 	if (errors.size() != before)
 		return std::nullopt;
 	for (CreationChoice& choice : tables.defaultParty) // the sex is the portrait's

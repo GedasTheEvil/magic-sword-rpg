@@ -48,6 +48,60 @@ Walkers::Walkers(const Region& region, const Tables& tables, const std::vector<O
 	}
 }
 
+bool Walkers::arrange(
+	const Region& region,
+	const std::function<bool(const std::string&)>& away,
+	const std::vector<Settled>& settled
+) {
+	if (over_)
+		return false;
+	const auto stays = [&](const Walker& w) { return std::ranges::contains(settled, w.row, &Settled::row); };
+	bool changed = std::erase_if(all, [&](const Walker& w) { return w.settled && !stays(w); }) > 0;
+	for (size_t i = all.size(); i-- > 0;) {
+		if (all[i].settled || (!stays(all[i]) && !away(all[i].row->id)))
+			continue;
+		Walker w = all[i]; // home, where it waits to be back
+		w.x = w.goalX = w.homeX;
+		w.z = w.goalZ = w.homeZ;
+		w.y = region.heightAt(w.x, w.z);
+		w.next = 0;
+		w.step = 1;
+		w.route.clear();
+		w.state = WalkerState::Stand;
+		w.timer = PAUSE;
+		away_.push_back(std::move(w));
+		all.erase(all.begin() + static_cast<std::ptrdiff_t>(i));
+		changed = true;
+	}
+	for (size_t i = away_.size(); i-- > 0;) {
+		if (stays(away_[i]) || away(away_[i].row->id))
+			continue;
+		all.push_back(std::move(away_[i]));
+		away_.erase(away_.begin() + static_cast<std::ptrdiff_t>(i));
+		changed = true;
+	}
+	for (const Settled& s : settled) {
+		if (std::ranges::any_of(all, [&](const Walker& w) { return w.settled && w.row == s.row; }))
+			continue;
+		Walker w;
+		w.row = s.row;
+		w.key = s.row->id + "@settled";
+		w.x = w.homeX = w.goalX = s.x;
+		w.z = w.homeZ = w.goalZ = s.z;
+		w.y = region.heightAt(w.x, w.z);
+		w.settled = true;
+		all.push_back(std::move(w));
+		changed = true;
+	}
+	return changed;
+}
+
+void Walkers::clear() {
+	all.clear();
+	away_.clear();
+	over_ = true;
+}
+
 void Walkers::pickGoal(Walker& w) {
 	w.route.clear();
 	if (!w.points.empty()) {

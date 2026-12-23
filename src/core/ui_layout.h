@@ -138,6 +138,8 @@ struct PortraitSlot {
 	Rect icon; // the condition icon, in the face's top right corner
 };
 
+constexpr int HIRED_SLOTS = 2; // HIRELING_SLOTS (hirelings.h)
+
 struct PartyBarLayout {
 	float scale = 1.f; // 1, less in a window too narrow for the parts
 	Rect bar; // the whole width of the canvas, from its bottom
@@ -148,6 +150,10 @@ struct PartyBarLayout {
 	Rect food, gold; // the counts above the clock (plan hud-food-gold): an icon left, the number right of it
 	Rect dial; // the sundial (plan calendar): a stone dial seen aslant, the style's shadow on its hour lines
 	Rect message; // the line above the bar, its text centred
+	// The hired help's portraits (plan hirelings), drawn when there is any: smaller, in the bar left of the party's; in
+	// a window too narrow for that (4:3) above the bar's left end.
+	Rect hired[HIRED_SLOTS];
+	bool hiredAbove = false;
 };
 
 // The bar on a canvas `canvasW` wide (hudCanvasW).
@@ -156,6 +162,8 @@ struct PartyBarLayout {
 [[nodiscard]] std::string countText(int n);
 // The slot under a canvas point; -1 for none.
 [[nodiscard]] int portraitAt(const PartyBarLayout& layout, float x, float y);
+// The hired help's slot under a canvas point, taken or not; -1 for none.
+[[nodiscard]] int hirelingAt(const PartyBarLayout& layout, float x, float y);
 
 // The message line: one line of text above the bar for an event ("Too far to jump", a pickup); a new message replaces
 // the old one, it fades after a few seconds. Any system calls message(); the bar draws messageLine(). GameClock time.

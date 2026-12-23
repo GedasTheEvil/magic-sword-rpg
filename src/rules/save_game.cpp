@@ -424,6 +424,31 @@ class Reader {
 		return true;
 	}
 
+	// Hired help and followers (plan hirelings): missing in an older save, none.
+	bool helper(std::string_view tag) {
+		Party& party = g_.party;
+		Hireling h;
+		SettledAt place;
+		if (!has(1) || (tag == "hireling" && !num(3, h.castDay)) ||
+			(tag == "settled" && (!num(3, place.x) || !num(4, place.z))))
+			return bad();
+		h.npc = at(1);
+		if (t_.tables.npc(h.npc) == nullptr) {
+			warn(std::format("unknown person '{}' dropped", h.npc));
+			return true;
+		}
+		if (tag == "follower")
+			party.followers.push_back(h.npc);
+		else if (tag == "settled") {
+			place.map = at(2);
+			party.settled[h.npc] = place;
+		} else if (h.profession = at(2); t_.partyTables.hireling(h.profession) == nullptr)
+			warn(std::format("unknown profession '{}' dropped", h.profession));
+		else
+			party.hirelings.push_back(h);
+		return true;
+	}
+
 	bool gameLine(std::string_view tag) {
 		Party& party = g_.party;
 		if (tag == "time")
@@ -483,6 +508,8 @@ class Reader {
 			party.bought[std::string(at(1))][std::string(at(2))] = count;
 			return true;
 		}
+		if (tag == "hireling" || tag == "follower" || tag == "settled")
+			return helper(tag);
 		if (tag == "party-buff")
 			return buff(party.buffs);
 		if (tag == "talk-rng") {
@@ -766,6 +793,12 @@ std::string writeSave(const GameState& g, const SaveHead& head) {
 	for (const auto& [shop, items] : g.party.bought)
 		for (const auto& [item, count] : items)
 			out.put("bought", shop, item, count);
+	for (const Hireling& h : g.party.hirelings)
+		out.put("hireling", h.npc, h.profession, h.castDay);
+	for (const std::string& npc : g.party.followers)
+		out.put("follower", npc);
+	for (const auto& [npc, at] : g.party.settled)
+		out.put("settled", npc, at.map, at.x, at.z);
 	for (const Buff& b : g.party.buffs)
 		putBuff(out, "party-buff", b);
 	out.put("talk-rng", g.talkRng.raw());

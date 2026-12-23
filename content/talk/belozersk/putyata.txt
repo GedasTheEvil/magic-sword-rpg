@@ -9,3 +9,10 @@ not stop to pick mushrooms.
 topic loads The loads
 From the landing to the square, from the square to the kremlin, and the hill grows every year. I have told the
 prince so. He laughed and gave me oats for the horse.
+
+# For hire (plan hirelings).
+hire guide
+
+topic guiding The way
+I have driven every track from here to the big river, and got stuck in most of them. Without the cart I am quick. Pay
+me, and you walk only the good ones.

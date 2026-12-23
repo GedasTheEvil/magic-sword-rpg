@@ -11,6 +11,7 @@
 #include "../rules/reputation.h"
 #include "../rules/awards.h"
 #include "../rules/character_screen.h"
+#include "../rules/hirelings.h"
 #include "../rules/inventory.h"
 #include "../rules/item.h"
 #include "../world/calendar.h"
@@ -187,6 +188,10 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.game->time.day());
 	case Field::Weekday:
 		return static_cast<float>(weekdayOf(v.game->time.day()) + 1);
+	case Field::Hired:
+		return static_cast<float>(v.game->party.hirelings.size());
+	case Field::Following:
+		return static_cast<float>(v.game->party.followers.size());
 	case Field::Food:
 		return static_cast<float>(v.game->party.food);
 	case Field::Sunlight: { // plan weather-sunlight
@@ -510,7 +515,8 @@ void foldSetup() {
 			s.startDate = std::array<int, 3>{date.day, date.month, date.year};
 			break;
 		}
-		default: // give, without, wear, spell, quick: giveItems; award, know, forget, quest, gold, food: grantAwards
+		default: // give, without, wear, spell, quick: giveItems; award, know, forget, quest, gold, food, health, hire,
+				 // follow: grantAwards
 			break;
 		}
 	}
@@ -659,13 +665,31 @@ void giveItems(const Tables& tables, Party& party, std::vector<std::string>& err
 	}
 }
 
-void grantAwards(const PartyTables& tables, Party& party, std::vector<std::string>& errors) {
+void grantAwards(
+	const Tables& data,
+	const PartyTables& tables,
+	const std::map<std::string, Talk>& talk,
+	Party& party,
+	std::vector<std::string>& errors
+) {
 	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
 		const Command& c = gRun.script.commands[i];
 		if (c.cmd == Cmd::Gold)
 			party.gold = static_cast<int>(c.a);
+		if (c.cmd == Cmd::Health) // plan hirelings: hurt from the start
+			party.members[static_cast<size_t>(c.member)].health = static_cast<int>(c.a);
 		if (c.cmd == Cmd::Food)
 			party.food = static_cast<int>(c.a);
+		if (c.cmd == Cmd::Hire || c.cmd == Cmd::Follow) { // plan hirelings: with the party, no fee
+			const auto words = talk.find(c.word);
+			const HirelingRow* row = words != talk.end() ? tables.hireling(words->second.hire) : nullptr;
+			if (data.npc(c.word) == nullptr || (c.cmd == Cmd::Hire && row == nullptr))
+				errors.push_back(std::format("{} line {}: {}: nobody to take along", gRun.path, c.line, c.text));
+			else if (c.cmd == Cmd::Follow)
+				follow(party, c.word);
+			else if (party.hirelings.size() < HIRELING_SLOTS)
+				party.hirelings.push_back({c.word, row->id});
+		}
 		if (c.cmd == Cmd::Know) {
 			if (tables.knowledgeRow(c.word) == nullptr)
 				errors.push_back(

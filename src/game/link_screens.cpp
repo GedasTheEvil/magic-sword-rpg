@@ -4,6 +4,7 @@
 
 #include "../render/gl/gl_includes.h"
 #include "../core/paths.h"
+#include "../rules/hirelings.h"
 #include "../rules/inventory.h"
 #include "../rules/travel.h"
 #include "../world/calendar.h"
@@ -85,7 +86,8 @@ Talker LinkScreens::talker() const {
 		shop_.shop(),
 		building_,
 		faction_ != nullptr ? std::string_view(*faction_) : std::string_view{},
-		time_ != nullptr ? time_->minutes : 0.0
+		time_ != nullptr ? time_->minutes : 0.0,
+		mapDir_ != nullptr ? mapName(*mapDir_) : std::string_view{}
 	};
 }
 
@@ -98,7 +100,9 @@ void LinkScreens::openBuilding(const std::string& id) {
 	people_ = tables_ != nullptr ? tables_->peopleIn(id) : std::vector<const NpcRow*>{};
 	// Behind a door keeper (plan kernave-duke): only those who let the party in.
 	if (party_ != nullptr)
-		std::erase_if(people_, [this](const NpcRow* who) { return !admitted(talkOf(*who), *party_); });
+		std::erase_if(people_, [this](const NpcRow* who) { // nor those who left with the party (plan hirelings)
+			return !admitted(talkOf(*who), *party_) || withParty(*party_, who->id) || party_->settled.contains(who->id);
+		});
 	picked_ = -1;
 	page_ = 0;
 	scroll_ = 0;
@@ -124,6 +128,7 @@ void LinkScreens::openTalk(const NpcRow& person) {
 
 void LinkScreens::askTravel(const Trip& trip, const std::string& place) {
 	kind_ = Kind::Travel;
+	yes_ = nullptr;
 	trip_ = trip;
 	title_ = "Travel";
 	text_ = travelQuestion(party_ != nullptr ? *party_ : Party{}, place, trip.days);
@@ -132,6 +137,13 @@ void LinkScreens::askTravel(const Trip& trip, const std::string& place) {
 	shown_.reset();
 	shop_.setShop(nullptr);
 	options_ = {"Yes", "No"};
+}
+
+void LinkScreens::ask(std::string title, std::string question, std::function<void()> yes) {
+	askTravel({}, {});
+	title_ = std::move(title);
+	text_ = std::move(question);
+	yes_ = std::move(yes);
 }
 
 void LinkScreens::pick(int person) {
@@ -196,7 +208,7 @@ const char* LinkScreens::shown() const {
 	case Kind::Talk:
 		return "talk";
 	case Kind::Travel:
-		return "travel";
+		return yes_ ? "ask" : "travel";
 	case Kind::None:
 		break;
 	}
@@ -263,6 +275,11 @@ ui::DialogLayout LinkScreens::promptLayout() const {
 std::optional<Trip> LinkScreens::choose(int option) {
 	if (kind_ == Kind::Travel) {
 		kind_ = Kind::None;
+		if (const std::function<void()> yes = std::exchange(yes_, nullptr)) {
+			if (option == 0)
+				yes();
+			return std::nullopt;
+		}
 		if (option == 0)
 			return trip_;
 		return std::nullopt;

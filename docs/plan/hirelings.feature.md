@@ -1,6 +1,6 @@
 # Hired help: two hirelings with profession bonuses, quest followers
 
-Status: draft 2026-12-20, size M, needs nothing first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
@@ -28,7 +28,28 @@ follow it and help: skill bonuses, a spell they cast, more food, faster travel. 
 * Unit tests: the fee, the share of a loot, two slots full, the bonus applied and gone on dismiss, a follower
   dropped at its place, an old save.
 
+## Decisions
+
+The agent's, each easy to change (design.md, Hired help, has the rules and numbers):
+
+* Six professions; for hire are townspeople who were there: Mingailė (cook, Laumkiemis), Tauras (guide) and Jost
+  (craftsman) in Kernavė, Daumantas (healer, Medvėgalis), Gisela (scholar) and Volkmar (trader) in Ritterburg, Putyata
+  (guide, Belozersk). Jost, Gisela and Volkmar speak only Germanic, Putyata only Slavic. No new portraits.
+* The help is the whole party's: a skill's levels go to all four, known or not.
+* The share: rounded up, at most half. Corpses only: nothing else holds found gold yet.
+* The guide shortens journeys on foot, not the coach's.
+* The healer: the Heal spell at level 5 expert, once a calendar day.
+* Dismissed anywhere: at their old place at once, no walk home. The fee is lost; hiring again costs it again.
+* Followers by talk lines (`follow`, `stays`, `needs follower:ID`), not by columns in quests.tsv. No content yet:
+  fort-church will be the first.
+* In a 4:3 window the bar has no room left of the party: the portraits stand above its left end, hidden under a screen.
+
 ## Play-test
 
-* A play script in Laumkiemis with gold: hire a person with a profession (a test row), their portrait shows; loot a
-  rat: the share is taken; dismiss them: they walk home.
+Laumkiemis with 1000 gold, before Mingailė.
+
+* F at her, "Hire for 150": she leaves the street, her small portrait stands left of the party's.
+* Kill and loot a rat at the village's west end: the line names her share.
+* F5, F9: she is still hired.
+* Right-click her portrait, Yes: she is back in the street.
+* `hirelings.healer`: Daumantas hired and a hurt party: a click on his portrait heals, a second one is refused.

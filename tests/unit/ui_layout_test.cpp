@@ -367,3 +367,27 @@ TEST_CASE("a count's text: the number, from a million M+") {
 	CHECK(ui::countText(2500000) == "2M+");
 	CHECK(ui::countText(-3) == "0");
 }
+
+TEST_CASE("the hired help's portraits: in the canvas, off the bar's other parts, smaller, a click finds them") {
+	atEachScale([](int /*scale*/, const Window& win) {
+		const float canvasW = ui::hudCanvasW(win.w, win.h);
+		const ui::PartyBarLayout l = ui::partyBar(canvasW);
+		std::vector<Rect> parts = {l.spellbook, l.compass, l.minimap, l.food, l.gold, l.dial, l.message};
+		for (const ui::PortraitSlot& p : l.slots)
+			parts.push_back(p.slot);
+		for (const Rect& r : l.hired)
+			for (const Rect& other : parts)
+				CHECK_FALSE(r.overlaps(other));
+		CHECK_FALSE(l.hired[0].overlaps(l.hired[1]));
+		for (int i = 0; i < ui::HIRED_SLOTS; i++) {
+			const Rect& r = l.hired[i];
+			CHECK(r.within({0.f, 0.f, canvasW, ui::hudCanvasH()}));
+			CHECK(r.h < l.slots[0].slot.h);
+			CHECK(ui::hirelingAt(l, r.cx(), r.cy()) == i);
+			CHECK(ui::portraitAt(l, r.cx(), r.cy()) == -1);
+		}
+		CHECK(ui::hirelingAt(l, l.slots[0].face.cx(), l.slots[0].face.cy()) == -1);
+	});
+	CHECK_FALSE(ui::partyBar(ui::hudCanvasW(1280, 720)).hiredAbove);
+	CHECK(ui::partyBar(ui::hudCanvasW(1024, 768)).hiredAbove);
+}

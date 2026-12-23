@@ -3,6 +3,7 @@
 #include "weapon_oils.h"
 #include "character_stats.h"
 #include "combat.h"
+#include "hirelings.h"
 #include "quests.h"
 #include "reputation.h"
 #include "../world/links.h"
@@ -66,6 +67,7 @@ void drainParty(const PartyTables& partyTables, GameState& g) {
 }
 
 void followMaxima(const Tables& tables, const PartyTables& partyTables, GameState& g) {
+	applyHelp(partyTables, g.party); // plan hirelings
 	for (Character& c : g.party.members)
 		updateMaxima(tables, partyTables, c);
 }

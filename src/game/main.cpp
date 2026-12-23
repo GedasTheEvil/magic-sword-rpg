@@ -101,6 +101,7 @@
 #include "../rules/character.h"
 #include "../rules/character_screen.h"
 #include "../rules/combat.h"
+#include "../rules/hirelings.h"
 #include "../rules/knowledge.h"
 #include "../rules/quests.h"
 #include "../rules/shops.h"
@@ -274,7 +275,7 @@ void FitOut(const Session& s, Party& party) {
 			c.skills[static_cast<size_t>(g.skill)].level = g.level;
 	}
 	Scenario::giveItems(s.tables, party, s.errors);
-	Scenario::grantAwards(s.partyTables, party, s.errors);
+	Scenario::grantAwards(s.tables, s.partyTables, s.talk, party, s.errors);
 	for (const std::string& item : o.without)
 		takeAway(party, item);
 	for (const Options::MemberValue& c : o.conditions)
@@ -404,6 +405,7 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 	links->setPeople(&tables, &s.talk);
 	links->setClock(&game.time); // plan coach-schedules
 	links->setFaction(&game.faction); // plan reputation
+	links->setMap(&game.mapDir); // plan hirelings
 	links->setParty(&game.party, &partyTables, &game.selected, &game.talkRng); // a teacher's lessons, the quests
 	loading->step();
 	auto exploration = std::make_unique<Exploration>(Exploration::Parts{
@@ -491,6 +493,7 @@ int main(int argc, char* argv[]) {
 		checkTeachers(*partyTables, talk, TALK_DIR, errors); // plan knowledge
 		checkSkillTeachers(*partyTables, talk, TALK_DIR, errors); // plan skill-teachers
 		checkTalkNeeds(*partyTables, tables, talk, TALK_DIR, errors); // plan talk-options
+		checkHires(*partyTables, tables, talk, TALK_DIR, errors); // plan hirelings
 		checkQuests(*partyTables, tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
 		checkCoachQuests(*partyTables, tables, TABLES_DIR, errors); // plan travel-locks
 		checkShops(*partyTables, tables, TABLES_DIR, errors); // plan village-shops

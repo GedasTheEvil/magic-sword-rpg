@@ -117,6 +117,7 @@ struct AwardLine {
 	AwardKind kind = AwardKind::Quest;
 	ui::Rect rect;
 	const QuestRow* quest = nullptr; // a current quest (plan village-quests)
+	bool following = false; // the quest followers' line (plan hirelings; followersText)
 	bool current = false; // in the quest log: its heading (no quest) or a quest's line
 };
 struct AwardsPageLayout {

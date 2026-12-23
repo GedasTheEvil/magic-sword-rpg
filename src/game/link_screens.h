@@ -59,6 +59,10 @@ class LinkScreens : public Screen {
 	void setClock(const GameTime* time) { time_ = time; }
 	// Whose land the party is in (GameState::faction, plan reputation): its prices, donations, quests.
 	void setFaction(const std::string* faction) { faction_ = faction; }
+	// The folder of the map the party is on (GameState::mapDir): where a follower stays (plan hirelings).
+	void setMap(const std::string* mapDir) { mapDir_ = mapDir; }
+	// A yes or no question over the view (plan hirelings: send a hired helper home?): Yes calls `yes`.
+	void ask(std::string title, std::string question, std::function<void()> yes);
 	// Passes minutes on the clock: a rented room's night (plan tavern-bed), a steam bath (plan pirtis).
 	void setPassTime(std::function<void(double)> passTime) { passTime_ = std::move(passTime); }
 	void openBuilding(const std::string& id);
@@ -69,7 +73,7 @@ class LinkScreens : public Screen {
 	[[nodiscard]] bool travelPrompt() const { return kind_ == Kind::Travel; }
 	// A building's screen: it takes the window above the party bar (plan full-screen-screens).
 	[[nodiscard]] bool fullScreen() const override { return kind_ == Kind::Building; }
-	// What shows, for the scenarios: "building", "talk", "travel", "" closed.
+	// What shows, for the scenarios: "building", "talk", "travel", "ask", "" closed.
 	[[nodiscard]] const char* shown() const;
 	// The person picked (talked to), or null.
 	[[nodiscard]] const NpcRow* person() const;
@@ -112,6 +116,8 @@ class LinkScreens : public Screen {
 	const int* selected_ = nullptr;
 	const GameTime* time_ = nullptr;
 	const std::string* faction_ = nullptr;
+	const std::string* mapDir_ = nullptr;
+	std::function<void()> yes_; // the prompt's Yes when it is no journey (ask)
 	std::string title_, text_;
 	const BuildingRow* building_ = nullptr; // the screen's, for its coaches (plan coach); null: none
 	std::vector<const NpcRow*> people_;

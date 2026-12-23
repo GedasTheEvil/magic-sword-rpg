@@ -10,9 +10,12 @@
 // party short of food is never refused, its food goes to 0 and it arrives weak. A stable's coach takes gold and no
 // food. GL-free; tests/unit/travel_test.cpp.
 
+// The days a journey of `days` takes on foot: a hired guide's fewer (plan hirelings), at least one.
+[[nodiscard]] int roadDays(const Party& party, int days);
 // The meals `days` on foot eat: restFood (rest.h) a day.
 [[nodiscard]] int roadFood(const Party& party, int days);
-// The travel prompt: "Travel to Kernavė? It takes 5 days and 20 food.", and what comes of too little.
+// The travel prompt for a road of `days` (roadDays of it): "Travel to Kernavė? It takes 5 days and 20 food.", and what
+// comes of too little.
 [[nodiscard]] std::string travelQuestion(const Party& party, const std::string& place, int days);
 // A coach's tile: "Coach to Kernavė: 1 day, 30 gold".
 [[nodiscard]] std::string coachTitle(const CoachRoute& route, const std::string& place);

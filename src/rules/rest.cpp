@@ -27,7 +27,10 @@ const char* restButtonName(RestButton button) {
 	return "Leave";
 }
 
-int restFood(const Party& party) { return static_cast<int>(std::ranges::count_if(party.members, eats)); }
+int restFood(const Party& party) {
+	const auto eaters = static_cast<int>(std::ranges::count_if(party.members, eats));
+	return std::max(std::min(eaters, 1), eaters - party.help.meals);
+}
 
 RestCheck canRest(const Party& party, bool enemiesNear) {
 	if (enemiesNear)

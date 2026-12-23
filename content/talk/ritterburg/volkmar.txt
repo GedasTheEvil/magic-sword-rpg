@@ -9,3 +9,10 @@ grey.
 topic kernave Kernavė
 Seven days south, or two by the coach. My cousin moved there for the duke's silver. He writes that his neighbours
 worship a tree, and that they are the best neighbours he has ever had.
+
+# For hire (plan hirelings).
+hire trader
+
+topic prices Prices
+You paid how much for that? Good people, you need somebody beside you who knows what things cost. As it happens, trade
+is slow.

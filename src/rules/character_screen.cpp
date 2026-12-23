@@ -263,6 +263,11 @@ awardsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 			all.push_back({.current = true});
 		all.push_back({.quest = q, .current = true});
 	}
+	if (!party.followers.empty()) { // plan hirelings
+		if (all.empty())
+			all.push_back({.current = true});
+		all.push_back({.following = true, .current = true});
+	}
 	for (const AwardRow* row : awardsOf(tables, party, member)) {
 		if (all.empty() || all.back().current || all.back().kind != row->kind)
 			all.push_back({nullptr, row->kind, {}});

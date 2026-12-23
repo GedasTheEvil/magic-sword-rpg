@@ -4,3 +4,9 @@ Look at these chanterelles! The best in years. Down by the river, under the pine
 
 topic berries Berries
 Bilberries in the forest, lingonberries at the bog's edge. Žieda pays well for them; she makes medicine of them.
+
+# For hire (plan hirelings).
+hire cook
+
+topic work Cooking
+I cook as well as I pick. Out there you eat dry bread, I think? Take me along, and one pot feeds you all twice.

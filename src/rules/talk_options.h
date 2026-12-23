@@ -31,6 +31,7 @@ struct Talker {
 	// nobody's.
 	std::string_view faction = {};
 	double now = 0.0; // the clock's game minutes: a donation's window, how long a night is
+	std::string_view map = {}; // its folder's name: where a follower stays (plan hirelings)
 };
 
 // How far the party gets with them: Foreign, no shared tongue (understands, knowledge.h): no topics, quests or
@@ -41,7 +42,8 @@ enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
 // The deal's tongue: Foreign when the party does not speak the keeper's.
 [[nodiscard]] Tongue tongueOf(TalkAccess access);
 
-// Whether a gate holds: quest:ID given (done or not), quest:ID:done rewarded, item:ID carried by a member (carries).
+// Whether a gate holds: quest:ID given (done or not), quest:ID:done rewarded, item:ID carried by a member (carries),
+// follower:ID with the party (hirelings.h).
 [[nodiscard]] bool holds(const TalkNeed& need, const Party& party);
 [[nodiscard]] bool holds(const std::vector<TalkNeed>& needs, const Party& party);
 // Whether a person shows on their building's screen (plan kernave-duke: the steward lets the party in to the duke):
@@ -50,7 +52,7 @@ enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
 
 // What they say when picked: Foreign, notUnderstood's line; Barred, "Members only."; else the first gated greeting
 // that holds, or the plain one (the pool's line `pick` chooses), "..." without a talk file, and under it a teacher's
-// offers (learnOffer, a line each) and a master's (trainOffer).
+// offers (learnOffer, a line each), a master's (trainOffer) and a hired helper's (hireOffer).
 [[nodiscard]] std::string
 talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick);
 
@@ -71,6 +73,7 @@ struct TalkOption {
 		Skill,
 		Rank,
 		Train,
+		Hire,
 		Trade,
 		Food,
 		Bed,
@@ -91,8 +94,9 @@ struct TalkOption {
 // none needed either: plan pirtis), the topics whose gates hold, the quests they give, the Learn tiles (knowledge, then
 // the skills taught that the class of `selected` can learn, at its price: plan skill-teachers; then their ranks: plan
 // rank-trainers), a training hall master's Train tile (plan training-hall; all only Open; each says whether `selected`
-// can take it, plan talk-tile-icons), Trade (a shop that sells, buys or identifies), Buy food (a shop with a meal
-// price), Rent a room (one with a bed: plan tavern-bed), Leave last. Barred, or no talk file: Leave alone.
+// can take it, plan talk-tile-icons), Hire (someone for hire: plan hirelings), Trade (a shop that sells, buys or
+// identifies), Buy food (a shop with a meal price), Rent a room (one with a bed: plan tavern-bed), Leave last. Barred,
+// or no talk file: Leave alone.
 [[nodiscard]] std::vector<TalkOption> talkOptions(
 	const Talker& talker,
 	const Party& party,

@@ -1,8 +1,10 @@
 #include "villagers.h"
 
 #include "../render/gl/matrix_stack.h"
+#include "../core/logger.h"
 #include "../core/paths.h"
 #include "../rules/combat.h"
+#include "../rules/hirelings.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -21,6 +23,11 @@ void Villagers::enter(
 	if (region_ == nullptr)
 		return;
 	walkers_ = Walkers(*region_, tables, decor, 0x5eedULL);
+	dress(errors);
+}
+
+void Villagers::dress(std::vector<std::string>& errors) {
+	shown_.clear();
 	for (const Walker& w : walkers_.all) {
 		const std::string key = w.row->model + "/" + w.row->texture;
 		Shown s;
@@ -43,6 +50,22 @@ void Villagers::enter(
 		looks_[key] = std::move(look);
 		shown_.push_back(s);
 	}
+}
+
+void Villagers::arrange(const Party& party, std::string_view map, const Tables& tables) {
+	if (region_ == nullptr)
+		return;
+	std::vector<Walkers::Settled> settled;
+	for (const auto& [npc, at] : party.settled)
+		if (const NpcRow* row = tables.npc(npc); row != nullptr && at.map == map)
+			settled.push_back({row, at.x, at.z});
+	const auto away = [&](const std::string& npc) { return withParty(party, npc) || party.settled.contains(npc); };
+	if (!walkers_.arrange(*region_, away, settled))
+		return;
+	std::vector<std::string> errors;
+	dress(errors);
+	for (const std::string& e : errors)
+		LOG_ERROR("villagers", e);
 }
 
 void Villagers::update(const Ground& ground, const PartySpot& party, float seconds) {
@@ -84,7 +107,7 @@ std::vector<FightState::Joiner> Villagers::leave() {
 		const Walker& w = walkers_.all[i];
 		out.push_back({w.row, static_cast<int>(i), w.x, w.y, w.z, w.yawDeg, w.key});
 	}
-	walkers_.all.clear();
+	walkers_.clear();
 	shown_.clear();
 	return out;
 }

@@ -1,0 +1,41 @@
+# Plan hirelings: the hired cook's cut of a rat's gold; the healer heals the one worst hurt, once a day; 4:3: the
+# portraits stand above the bar.
+map test-north
+at 120 383
+face 0
+look -20
+size 640x480
+gold 1000
+time 10:00
+weather clear
+hire mingaile
+hire daumantas
+health 2 8
+health 4 3
+wait 1
+expect hired == 2
+shot hired
+kill
+kill
+kill
+wait 3
+shot loot
+walk forward 2.6
+wait 60
+use
+wait 1
+shot share
+click 13.5 67
+wait 1
+expect corpses == 2
+expect gold > 1000
+expect hp 4 > 3
+expect hp 2 == 8
+shot healed
+click 13.5 67
+wait 1
+expect hp 2 == 8
+shot refused
+click 4.9 67
+wait 1
+shot cook

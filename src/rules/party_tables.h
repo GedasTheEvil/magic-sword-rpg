@@ -224,6 +224,26 @@ struct ShopRow {
 	int line = 0;
 };
 
+// A skill a character knows (level 0: not known) and its rank.
+struct SkillLevel {
+	int level = 0;
+	Rank rank = Rank::Normal;
+};
+
+// A hired helper's profession (plan hirelings, design.md Party): hirelings.tsv's row; a person's talk names it (`hire
+// ID`). What they do: hirelings.h.
+struct HirelingRow {
+	std::string id, name; // name: "Cook"
+	int fee = 0; // gold, once
+	int share = 0; // percent of the gold found
+	std::vector<std::pair<Skill, int>> skills; // levels added to every member's
+	std::string spell; // a healing spell they cast once a day; empty: none
+	SkillLevel casts; // at this
+	int meals = 0, days = 0; // fewer a rest, fewer a journey on foot
+	std::string text; // what they do, a sentence
+	int line = 0;
+};
+
 constexpr size_t NAME_LETTERS =
 	14; // a name's letters (code points): it fits the party bar's info box and the screen's card
 
@@ -262,6 +282,7 @@ struct PartyTables {
 	std::vector<KnowledgeRow> knowledge; // knowledge.tsv's order
 	std::vector<QuestRow> quests; // quests.tsv's order (plan village-quests)
 	std::vector<ShopRow> shops; // shops.tsv's order (plan village-shops)
+	std::vector<HirelingRow> hirelings; // hirelings.tsv's order (plan hirelings)
 
 	[[nodiscard]] const ClassRow* classRow(std::string_view id) const;
 	// The tier 1 row a class row promotes from (itself at tier 1).
@@ -271,6 +292,7 @@ struct PartyTables {
 	[[nodiscard]] const AwardRow* award(std::string_view id) const;
 	[[nodiscard]] const KnowledgeRow* knowledgeRow(std::string_view id) const;
 	[[nodiscard]] const QuestRow* quest(std::string_view id) const;
+	[[nodiscard]] const HirelingRow* hireling(std::string_view id) const;
 };
 
 [[nodiscard]] const std::string& className(const ClassRow& row, Sex sex);

@@ -7,3 +7,10 @@ In my day the ramp was steeper. Or my legs were better. One of the two.
 
 topic house The stone keeper
 Visvaldas lives half under the ground, down the lane past the smithy. Ask Gedvydė by the green before you knock.
+
+# For hire (plan hirelings).
+hire healer
+
+topic wounds Wounds
+Four wars, and I sewed up more men than I cut open. My hands still know it. Pay me and walk slowly, and I will mend the
+worst of you once a day. More than that, and I need my sleep.

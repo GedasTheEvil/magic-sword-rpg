@@ -27,11 +27,18 @@
 //                          rank-trainers; src/rules/rank_trainers.h)
 //   needs GATE...          right under a greeting or a topic line, before its text (plan talk-options): it shows
 //                          only while every gate holds; `quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a
-//                          member carries it). Evaluated and checked in src/rules/talk_options.h.
+//                          member carries it), `follower:ID` (person ID follows the party; plan hirelings). Evaluated
+//                          and checked in src/rules/talk_options.h.
 //   admit GATE...          alone on its line (plan kernave-duke): a person behind a door keeper, shown on their
 //                          building's screen only while every gate of one `admit` line holds (the gates as `needs`');
 //                          none: always shown. The steward lets the party in to the duke: `admit
 //                          item:invitation_letter`, `admit quest:answer_call:done`.
+//
+//   hire PROFESSION        alone on its line: the party can hire them as that (hirelings.tsv; plan hirelings,
+//                          src/rules/hirelings.h)
+//   follow ID              right under a topic line, before its text: taking the topic, person ID (npcs.tsv) joins the
+//                          party as a follower
+//   stays ID X Z           as `follow`: follower ID stays at (X, Z) on the map of this talk
 //
 // A person needs a greeting without gates or a line; gated greetings come before it, the first that holds wins.
 // GL-free; tests/unit/talk_test.cpp.
@@ -40,9 +47,9 @@ constexpr const char* TALK_DIR = CONTENT_DIR "talk";
 
 // A gate on a topic or a greeting (plan talk-options): what the party must have for it to show.
 struct TalkNeed {
-	enum class Kind : std::uint8_t { Quest, QuestDone, Item };
+	enum class Kind : std::uint8_t { Quest, QuestDone, Item, Follower };
 	Kind kind = Kind::Quest;
-	std::string id; // a quests.tsv or an items/ id
+	std::string id; // a quests.tsv, an items/ or an npcs.tsv id
 	int line = 0;
 };
 
@@ -50,6 +57,8 @@ struct Topic {
 	std::string id, title, text;
 	int line = 0;
 	std::vector<TalkNeed> needs; // none: always shown
+	std::string follow, stays; // plan hirelings: who joins the party, who leaves it, taken; empty: nobody
+	float stayX = 0.f, stayZ = 0.f; // where
 };
 
 // A greeting with gates: said instead of the plain one while they hold.
@@ -82,6 +91,8 @@ struct Talk {
 	std::vector<Teaching> teaches; // plan knowledge
 	std::vector<SkillTeaching> skills; // plan skill-teachers: the `learn` lines
 	std::vector<RankTeaching> ranks; // plan rank-trainers: the `trains SKILL RANK` lines
+	std::string hire; // plan hirelings: the profession they can be hired as; empty: not for hire
+	int hireLine = 0;
 	int trains = 0; // plan training-hall: the highest level they train, 0 none
 	std::vector<std::vector<TalkNeed>> admits; // plan kernave-duke: the ways in, any one enough; none: always in
 

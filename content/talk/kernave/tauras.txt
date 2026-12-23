@@ -7,3 +7,10 @@ The Šventupė runs west past the hill forts. Ford the Juodupis on the east road
 
 topic smith The smith
 Kęstas made my boat hook. It has pulled out two men and a goat.
+
+# For hire (plan hirelings).
+hire guide
+
+topic paths The paths
+With the river this low I would sooner walk with you than round the market again. I know where the bog can be
+crossed and where it only looks so. My boat will wait.
