@@ -1,0 +1,56 @@
+# test-castle: first draft by tools/map/region_gen.py (plan map-tools):
+#   python3 tools/map/region_gen.py test-castle --out content/maps/test/test-castle --seed 7 --size 128 --hills 5 --flat 128,118,45 --road '128,250;128,190;128,140'
+# From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
+region test-castle
+heights heights.png scale 0.01 base -20
+surfaces surfaces.png
+surface 0 grass
+surface 1 dirt
+surface 2 sand
+surface 3 road
+surface 4 rock
+surface 5 lakebed
+surface 6 field
+surface 7 forest
+surface 8 moss
+water 0
+start 128 170 yaw 0
+
+# flat spot (a town): 128 118 radius 45
+# The Order's castle (plan order-castle), assembled to look at; the road leads to its gate from the south.
+# road: 128,250 128,190 128,140
+
+# edge north|east|south|west REGION DAYS
+# decor ID X Z [yaw DEG]  (forests and house sets: tools/map/decor.py)
+# monster ID X Z [count N] [radius METRES]
+# door X Z screen ID  |  door X Z map NAME entrance ID
+
+# decor.py place --set order_castle --at 128,118
+decor order_gate 128 136.3
+decor order_wall 136 136.3
+decor order_wall 120 136.3
+decor order_wall_short 142 136.3
+decor order_wall_short 114 136.3
+decor order_wall 140 99.7 yaw 180
+decor order_wall 132 99.7 yaw 180
+decor order_wall 124 99.7 yaw 180
+decor order_wall 116 99.7 yaw 180
+decor order_wall 146.3 130 yaw 90
+decor order_wall 146.3 122 yaw 90
+decor order_wall 146.3 114 yaw 90
+decor order_wall 146.3 106 yaw 90
+decor order_wall 109.7 130 yaw 270
+decor order_wall 109.7 122 yaw 270
+decor order_wall 109.7 114 yaw 270
+decor order_wall 109.7 106 yaw 270
+decor order_tower 146.3 136.3
+decor order_tower 146.3 99.7 yaw 90
+decor order_tower 109.7 99.7 yaw 180
+decor order_tower 109.7 136.3 yaw 270
+decor order_convent 128 111
+decor brazier 125 118.6
+decor brazier 131 118.6
+decor well_sweep 137.5 125
+decor cart 117 127 yaw 60
+decor barrel_stack 113.4 122 yaw 90
+# end decor.py

@@ -1,0 +1,7 @@
+# order-castle: behind the convent house: the north-west tower's door between the two walls it joins, their inner side.
+map test-castle
+at 113.5 111
+face 10
+look 10
+wait 3
+shot view

@@ -1,0 +1,7 @@
+# order-castle: a corner tower where two walls meet, close.
+map test-castle
+at 158 152
+face 42
+look 14
+wait 3
+shot view

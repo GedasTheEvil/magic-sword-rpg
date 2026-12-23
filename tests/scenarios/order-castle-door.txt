@@ -1,0 +1,8 @@
+# order-castle: across the yard onto the step before the commander's hall's door in the convent's porch.
+map test-castle
+at 128 121
+face 0
+wait 2
+walk forward 3
+wait 2
+expect z < 118.2

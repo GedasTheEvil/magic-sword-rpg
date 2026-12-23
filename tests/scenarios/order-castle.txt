@@ -1,0 +1,7 @@
+# order-castle: the Order's brick castle assembled on the test map, from the road before its gate.
+map test-castle
+at 142 176
+face 14
+look 3
+wait 3
+shot view

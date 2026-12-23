@@ -1,0 +1,7 @@
+# order-castle: inside, from the gate: the convent house, its porch and the commander's hall's door.
+map test-castle
+at 126 131
+face 356
+look 12
+wait 3
+shot view

@@ -1,0 +1,7 @@
+# order-castle: the gate house from in front of it.
+map test-castle
+at 128 156
+face 0
+look 14
+wait 3
+shot view

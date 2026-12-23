@@ -96,6 +96,10 @@ A Slavic prince's fortress (plan slavic-kremlin): a kremlin of logs on a turfed 
 gallery, eight-sided towers under tent roofs, one gate with an icon over it; in it the prince's terem (two storeys of
 honey logs, a taller tower, barrel gables) and a church of five shingled onion domes. Placed by `decor.py place`
 (set `slavic_kremlin`).
+The Order builds its castles of dark red brick on a fieldstone foot (plan order-castle; the looks are the agent's default): a net of
+burnt black bricks in the walls, white plaster in blind pointed arches and friezes, steep red tile roofs, stepped gables, the Order's
+mark on a white shield over the gate and the hall's door. Its pieces (`order_wall`, `order_tower`, `order_gate`,
+`order_convent`) build every Order castle; the first as a set for `decor.py place`: `order_castle`.
 Guild houses (the user saw the looks 2026-12-22, no objection; plan guild-houses): Baltic, one model per school in every
 town; the five new ones wear the spellbook's school sign on the front, in the school's colour, and tell the school by their shape. Water: a well and
 blue cloth drying, blue wave boards along the eaves (it stands by water where there is some). Earth: half sunk in the ground, a turf

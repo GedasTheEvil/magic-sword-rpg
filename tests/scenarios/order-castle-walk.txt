@@ -1,0 +1,7 @@
+# order-castle: through the gate's passage into the yard.
+map test-castle
+at 128 141
+face 0
+wait 2
+walk forward 9
+expect z < 132.5

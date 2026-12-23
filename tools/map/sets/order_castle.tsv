@@ -1,0 +1,33 @@
+# The Order's red-brick castle (plan order-castle): a square of walls, 36.6 m between the towers' middles, a tower on
+# each corner, the gate house in the south wall, the convent house in the yard facing it (the commander's hall's door:
+# 0.8 m north of the set's middle at turn 0), two braziers beside its porch, a well, a cart and barrels. Needs flat
+# ground 46 m across. How the pieces join, for a castle of another size: tools/blender/models/order_castle.py.
+# tools/map/decor.py place REGION --set order_castle --at X,Z --turn DEG. Columns as farmstead.tsv.
+id	dx	dz	yaw	flatten
+order_gate	0	18.3	0	0
+order_wall	8	18.3	0	0
+order_wall	-8	18.3	0	0
+order_wall_short	14	18.3	0	0
+order_wall_short	-14	18.3	0	0
+order_wall	12	-18.3	180	0
+order_wall	4	-18.3	180	0
+order_wall	-4	-18.3	180	0
+order_wall	-12	-18.3	180	0
+order_wall	18.3	12	90	0
+order_wall	18.3	4	90	0
+order_wall	18.3	-4	90	0
+order_wall	18.3	-12	90	0
+order_wall	-18.3	12	270	0
+order_wall	-18.3	4	270	0
+order_wall	-18.3	-4	270	0
+order_wall	-18.3	-12	270	0
+order_tower	18.3	18.3	0	0
+order_tower	18.3	-18.3	90	0
+order_tower	-18.3	-18.3	180	0
+order_tower	-18.3	18.3	270	0
+order_convent	0	-7	0	0
+brazier	-3	0.6	0	0
+brazier	3	0.6	0	0
+well_sweep	9.5	7	0	0
+cart	-11	9	60	0
+barrel_stack	-14.6	4	90	0
