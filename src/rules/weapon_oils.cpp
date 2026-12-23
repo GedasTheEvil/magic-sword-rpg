@@ -58,6 +58,27 @@ Coating coatWeapon(const Tables& tables, const Character& who, Item& weapon, con
 	return {true, std::format("{} coats the {} with the {}", who.name, name, itemName(tables, oil))};
 }
 
+bool hardens(const ItemRow& held, const ItemRow& target) {
+	return held.potion == PotionEffect::Harden &&
+		   (isWeapon(target) || target.kind == ItemKind::Armour || target.kind == ItemKind::Jewellery);
+}
+
+Coating hardenItem(const Tables& tables, const Character& who, Item& item, const Item& oil) {
+	const ItemRow* row = tables.item(oil.id);
+	const ItemRow* target = tables.item(item.id);
+	if (row == nullptr || target == nullptr || !hardens(*row, *target))
+		return {};
+	const std::string name = itemName(tables, item);
+	if (!conscious(who))
+		return {false, std::format("{} cannot do that now", who.name)};
+	if (item.broken)
+		return {false, std::format("The {} is broken: mend it first", name)};
+	if (item.hardened)
+		return {false, std::format("The {} is hardened already", name)};
+	item.hardened = true;
+	return {true, std::format("{} hardens the {} with the {}", who.name, name, itemName(tables, oil))};
+}
+
 std::vector<std::string> expireCoats(const Tables& tables, Party& party, double now) {
 	std::vector<std::string> said;
 	for (Character& c : party.members) {
@@ -92,13 +113,29 @@ std::string coatText(const Coat& coat, double now) {
 }
 
 std::string potionText(const ItemRow& potion, int power) {
-	const std::optional<Buff> buff = potionBuff(potion, power, 0.0);
-	if (!buff)
+	const std::vector<Buff> buffs = potionBuffs(potion, power, 0.0);
+	if (buffs.empty())
 		return {};
-	std::string what = "Might";
-	if (buff->effect == SpellEffect::Resist) {
-		what = std::string(DAMAGE_TYPE_NAMES[static_cast<size_t>(potion.resist)]) + " resistance";
-		what[0] = static_cast<char>(what[0] - 'a' + 'A');
+	std::string what;
+	switch (potion.potion) {
+	case PotionEffect::Attack:
+		what = "attack";
+		break;
+	case PotionEffect::Damage:
+		what = "damage";
+		break;
+	case PotionEffect::Armour:
+		what = "armour class";
+		break;
+	case PotionEffect::Resist:
+		what = DAMAGE_TYPE_NAMES[static_cast<size_t>(potion.resist)];
+		if (potion.resistToo)
+			what += std::string(" and ") + DAMAGE_TYPE_NAMES[static_cast<size_t>(*potion.resistToo)];
+		what += " resistance";
+		break;
+	default:
+		what = "might";
 	}
-	return std::format("{} +{} for {}", what, buff->amount, lengthText(buff->until));
+	what[0] = static_cast<char>(what[0] - 'a' + 'A');
+	return std::format("{} +{} for {}", what, buffs.front().amount, lengthText(buffs.front().until));
 }

@@ -1,0 +1,51 @@
+# Plan alchemy-master: a master brews the potion of the falcon and the Tempering oil in the grid, hardens the sword, is
+# refused a second time, drinks; quick save and load keep both. The numbers are the unit tests'.
+map test-region
+at 120 164
+face 0
+skill 2 alchemy master 7
+give 2 essence_fire
+give 2 essence_air
+give 2 essence_fire
+give 2 essence_water
+give 2 tempering_oil
+give 2 sword
+character 2
+wait 2
+shot start
+expect items 2 == 9
+drag 24.20 8.29 27.66 8.29
+wait 1
+drag 31.13 8.29 34.60 8.29
+wait 1
+expect items 2 == 7
+shot brewed
+drag 34.60 8.29 41.53 16
+wait 1
+expect items 2 == 6
+shot hardened
+drag 38.07 8.29 41.53 16
+wait 1
+expect items 2 == 6
+shot refused
+press 27.66 8.29 right
+wait 1
+shot info_falcon
+release right
+drag 27.66 8.29 75.2 41.7
+wait 1
+click 12.9 66
+wait 1
+shot stats
+key Escape
+wait 1
+key F5
+wait 2
+key F9
+wait 10
+expect screen == character
+expect items 2 == 6
+press 41.53 16 right
+wait 1
+shot loaded
+release right

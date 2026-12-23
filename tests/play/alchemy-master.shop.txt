@@ -1,0 +1,7 @@
+# Plan alchemy-master: at Skaistė the charm seller's door in Kernavė: two Potions of the falcon and two of oak bark on her shelf.
+map kernave
+at 299.1 285.6
+face 24
+time 10:00
+weather clear
+gold 900

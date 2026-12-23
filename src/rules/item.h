@@ -17,6 +17,9 @@ struct Coat {
 	[[nodiscard]] bool operator==(const Coat&) const = default;
 };
 
+// Percent of the hits that would break a hardened item that leave it whole (plan alchemy-master; breakWorn, combat.h).
+constexpr int HARDENED_SAVES = 80;
+
 // An item the party has (plan unidentified-items, design.md Items), GL-free: its table row, the enchantment on it and
 // whether it is identified. Small and plain, every field a value: a save game stores it as it is.
 //
@@ -36,6 +39,7 @@ struct Item {
 	// enchantment; a broken weapon fights as a fist) until mended (repair, character.h; a shop's repairFor).
 	bool broken = false;
 	Coat coat; // a weapon's oil (plan weapon-oils)
+	bool hardened = false; // for good (plan alchemy-master): HARDENED_SAVES % of the hits that would break it do not
 
 	[[nodiscard]] bool empty() const { return id.empty(); }
 	[[nodiscard]] bool operator==(const Item&) const = default;

@@ -104,7 +104,7 @@ TEST_CASE("rank-trainers: skill_ranks.tsv prices each rank above the one before"
 	CHECK(errors.all()[0].find("price: not above normal's") != std::string::npos);
 }
 
-TEST_CASE("rank-trainers: fire, air and alchemy to expert in Laumkiemis, four guilds to expert in Kernavė, no more") {
+TEST_CASE("rank-trainers: fire, air and alchemy to expert in Laumkiemis, four guilds in Kernavė, alchemy to master") {
 	std::vector<std::string> all;
 	for (const auto& [id, t] : shipped().talk)
 		for (const RankTeaching& r : t.ranks)
@@ -115,6 +115,7 @@ TEST_CASE("rank-trainers: fire, air and alchemy to expert in Laumkiemis, four gu
 				   "audrius air:expert",
 				   "gintare fire:expert",
 				   "hedwig body:expert",
+				   "milda alchemy:master",
 				   "rusne water:expert",
 				   "ugne fire:expert",
 				   "vejas air:expert",

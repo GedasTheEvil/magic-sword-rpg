@@ -97,8 +97,8 @@ Decided by the agent (all numbers and names in tables, easy to change):
 * A whole quest 8000 experience each, a quarter 2000, the bell 2000; gold 1000 (Fighter, Hunter) and 500 (Herbalist, with
   the last lot).
 * **The master potions**: the draft took them as bought or found, but `alchemy.tsv` has no master mix, so no such potion
-  exists. That lot stays missing; Milda says that nobody in the land teaches that hand; it opens by itself with plan
-  [alchemy-master](alchemy-master.feature.draft.opus.md). The other way, a smaller last lot now, is one word in `quests.tsv`.
+  existed when this plan was built. Since plan [alchemy-master](alchemy-master.feature.md) (the same day) the
+  charm seller in Kernavė sells two: the Herbalist's quest can be finished.
 * The expert lot is one of every expert mix (13 potions).
 * The honorary award goes to all four, only when the party has no member of the class, whatever their tier.
 * The bear: 260 health, 4d8 a blow, faster than a walking party, 20 m sight. For a party of about level 10 with bows.
@@ -110,4 +110,4 @@ Decided by the agent (all numbers and names in tables, easy to change):
 * `bin/game --play tests/play/promotion-quests.fighter.txt`: Sieghard's reward, the bog cave cleared: Champion on the Stats page.
 * `bin/game --play tests/play/promotion-quests.bell.txt`: the bell by the road; clear a pack; to Father Dietmar.
 * `bin/game --play tests/play/promotion-quests.sorcerer.txt`: the Proof of fire to Tarvydas: a quarter, "(1 of 4)" on the Awards page (I, then A).
-* `bin/game --play tests/play/promotion-quests.herbalist.txt`: three lots to Milda, the fourth missing.
+* `bin/game --play tests/play/promotion-quests.herbalist.txt`: three lots to Milda, the fourth (master potions) from Kernavė's charm seller; all four at once: plan alchemy-master.

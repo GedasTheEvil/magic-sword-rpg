@@ -147,6 +147,7 @@ constexpr TsvColumn POTION[] = {
 	{"power"},
 	{"says"},
 	{"resist"},
+	{"resist2"},
 	{"coat"},
 	{"coat_damage"},
 	{"coat_per_power"},
@@ -828,14 +829,29 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 				item.resist = static_cast<DamageType>(resist);
 			if ((resist >= 0) != (item.potion == PotionEffect::Resist))
 				r.error("resist", "a resist potion alone has a damage type it is against");
+			const int resist2 = r.choice("resist2", DAMAGE_TYPE_NAMES, -1); // plan alchemy-master
+			if (resist2 >= 0)
+				item.resistToo = static_cast<DamageType>(resist2);
+			if (resist2 >= 0 && (resist < 0 || resist2 == resist))
+				r.error("resist2", "a second resistance needs a first, another one");
 			constexpr std::array ELEMENTS =
 				{DamageType::Fire, DamageType::Air, DamageType::Water, DamageType::Earth, DamageType::Body};
 			if (resist >= 0 && !std::ranges::contains(ELEMENTS, item.resist)) // poison: a later plan's
 				r.error("resist", "'" + std::string(r.cell("resist")) + "' has no resistance a potion raises");
+			if (item.resistToo && !std::ranges::contains(ELEMENTS, *item.resistToo))
+				r.error("resist2", "'" + std::string(r.cell("resist2")) + "' has no resistance a potion raises");
 			if ((coat >= 0) != (item.coatDamage > 0))
 				r.error("coat", "an oil has both a coat (a damage type) and a coat_damage above 0");
-			const bool sized = item.potion == PotionEffect::Heal || item.potion == PotionEffect::Mana ||
-							   item.potion == PotionEffect::Might || item.potion == PotionEffect::Resist;
+			constexpr std::array SIZED = {
+				PotionEffect::Heal,
+				PotionEffect::Mana,
+				PotionEffect::Might,
+				PotionEffect::Resist,
+				PotionEffect::Attack,
+				PotionEffect::Damage,
+				PotionEffect::Armour
+			};
+			const bool sized = std::ranges::contains(SIZED, item.potion);
 			if (sized && item.potionAmount == 0)
 				r.error(
 					"amount",

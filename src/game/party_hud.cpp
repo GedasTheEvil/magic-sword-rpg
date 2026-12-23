@@ -563,7 +563,8 @@ void PartyHud::memberBuffs(const PartyHudFrame& frame, const ui::PortraitSlot& s
 	for (const Buff& b : c.buffs) {
 		const SpellRow* spell = frame.data->spell(b.spell);
 		const ItemRow* potion = frame.data->item(b.spell); // plan alchemy-elements
-		if ((spell == nullptr && potion == nullptr) || x + side > f.x + f.w)
+		const bool again = &b != &*std::ranges::find(c.buffs, b.spell, &Buff::spell); // two of one potion: one icon
+		if ((spell == nullptr && potion == nullptr) || again || x + side > f.x + f.w)
 			continue;
 		const Rect r = {x, f.y + f.h - side - 0.3f, side, side};
 		if (spell != nullptr) {

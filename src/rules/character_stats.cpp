@@ -154,8 +154,10 @@ Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const C
 		lo += off->damage.min();
 		hi += off->damage.max();
 	}
-	a.damageMin = std::max(1, lo + a.might + a.armsDamage);
-	a.damageMax = std::max(1, hi + a.might + a.armsDamage);
+	a.spellDamage = buffAmount(c, SpellEffect::Damage); // plan alchemy-master
+	const int more = a.might + a.armsDamage + a.spellDamage;
+	a.damageMin = std::max(1, lo + more);
+	a.damageMax = std::max(1, hi + more);
 	return a;
 }
 
@@ -172,8 +174,9 @@ Attack rangedAttack(const Tables& tables, const PartyTables& partyTables, const 
 		a.skill = c.skill(bow->skill).level;
 	a.armsmaster = armsmasterAttack(c, true); // plan passive-skills
 	a.armsDamage = armsmasterDamage(c, true);
-	a.damageMin = std::max(1, bow->damage.min() + a.armsDamage);
-	a.damageMax = std::max(1, bow->damage.max() + a.armsDamage);
+	a.spellDamage = buffAmount(c, SpellEffect::Damage);
+	a.damageMin = std::max(1, bow->damage.min() + a.armsDamage + a.spellDamage);
+	a.damageMax = std::max(1, bow->damage.max() + a.armsDamage + a.spellDamage);
 	return a;
 }
 
@@ -265,9 +268,13 @@ StatLine statLine(
 }
 
 namespace {
-// A stat's line for the buff that adds to it: "\n+7 from the Potion of fire resistance"; empty without one.
+// A stat's line for the buff that adds to it: "\n+7 from the Potion of fire resistance", "\n+4 from Bless"; empty
+// without one.
 std::string buffText(const Tables& tables, const Buff* buff) {
-	return buff == nullptr ? "" : std::format("\n{} from the {}", signedText(buff->amount), buffName(tables, *buff));
+	if (buff == nullptr)
+		return {};
+	const char* the = tables.spell(buff->spell) == nullptr ? "the " : "";
+	return std::format("\n{} from {}{}", signedText(buff->amount), the, buffName(tables, *buff));
 }
 } // namespace
 
@@ -334,7 +341,7 @@ std::string statInfo(
 			signedText(ac.skills),
 			signedText(ac.speed),
 			gearText(tables, c, Effect::Armour),
-			ac.spells != 0 ? "\n" + signedText(ac.spells) + " from Stone Skin" : ""
+			buffText(tables, strongestBuff(c, SpellEffect::StoneSkin))
 		);
 	}
 	case StatRow::Condition:
@@ -380,25 +387,27 @@ std::string statInfo(
 			signedText(a.accuracy),
 			signedText(a.skill),
 			a.armsmaster != 0 ? "\n" + signedText(a.armsmaster) + " from Armsmaster" : "",
-			a.spells != 0 ? "\n" + signedText(a.spells) + " from Bless" : ""
+			buffText(tables, strongestBuff(c, SpellEffect::Bless))
 		);
 	}
 	case StatRow::Damage: {
 		const Attack a = meleeAttack(tables, partyTables, c);
 		return std::format(
-			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might, {} from Armsmaster{}",
+			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might, {} from Armsmaster{}{}",
 			line.value,
 			signedText(a.might),
 			signedText(a.armsDamage),
+			buffText(tables, strongestBuff(c, SpellEffect::Damage)),
 			line.tone == StatTone::Down ? "\nHalved: weak" : ""
 		);
 	}
 	case StatRow::ShootDamage:
 		return rangedAttack(tables, partyTables, c).possible
 				   ? std::format(
-						 "Damage {}: a shot's, the weapon's dice (no might), {} from Armsmaster{}",
+						 "Damage {}: a shot's, the weapon's dice (no might), {} from Armsmaster{}{}",
 						 line.value,
 						 signedText(rangedAttack(tables, partyTables, c).armsDamage),
+						 buffText(tables, strongestBuff(c, SpellEffect::Damage)),
 						 line.tone == StatTone::Down ? "\nHalved: weak" : ""
 					 )
 				   : "Damage: no bow or crossbow worn";

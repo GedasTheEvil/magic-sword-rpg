@@ -371,7 +371,7 @@ TEST_CASE(
 ) {
 	GameState g = playedGame();
 	Character& c = g.party.members[0];
-	c.buffs = {*potionBuff(*saveTables().tables.item("potion_resist_air"), 8, 1000.0)};
+	c.buffs = potionBuffs(*saveTables().tables.item("potion_resist_air"), 8, 1000.0);
 	const auto hand = static_cast<size_t>(Slot::MainHand);
 	c.doll[hand] = Item{"sword"};
 	c.doll[hand].coat = {DamageType::Poison, 2, 1234.5, true};
@@ -410,6 +410,40 @@ TEST_CASE(
 	REQUIRE_MESSAGE(old, error);
 	for (const auto& [name, state] : old->maps)
 		CHECK(state.wasting.empty());
+}
+
+TEST_CASE(
+	"alchemy-master: a hardened item and a potion of two resistances save and load; an old item is not hardened"
+) {
+	GameState g = playedGame();
+	Character& c = g.party.members[0];
+	const auto hand = static_cast<size_t>(Slot::MainHand);
+	c.doll[hand] = Item{"sword"};
+	c.doll[hand].hardened = true;
+	const PlacedItem first = c.inventory.items().front();
+	c.inventory.at(first.x, first.y)->item.hardened = true;
+	c.buffs = potionBuffs(*saveTables().tables.item("potion_resist_fire_water"), 8, 1000.0);
+	c.buffs.append_range(potionBuffs(*saveTables().tables.item("potion_damage"), 8, 1000.0));
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const std::unique_ptr<GameState> back = readSave(writeSave(g, headOf(g)), saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	const Character& b = back->party.members[0];
+	CHECK(b.doll[hand] == c.doll[hand]);
+	CHECK(b.inventory.at(first.x, first.y)->item.hardened);
+	REQUIRE(b.buffs.size() == 3);
+	CHECK(b.buffs[0].school == Skill::Fire);
+	CHECK(b.buffs[1].school == Skill::Water);
+	CHECK(b.buffs[2].effect == SpellEffect::Damage);
+	std::string old; // the first format's fixture has no such field
+	REQUIRE(readWholeFile("tests/saves/v1.sav", old));
+	const std::unique_ptr<GameState> v1 = load(old, warnings, error);
+	REQUIRE_MESSAGE(v1, error);
+	for (const Character& m : v1->party.members)
+		for (const PlacedItem& p : m.inventory.items())
+			CHECK_FALSE(p.item.hardened);
 }
 
 TEST_CASE("monster-loot: a corpse's item saves and loads; a save before it has none, an unknown one is dropped") {

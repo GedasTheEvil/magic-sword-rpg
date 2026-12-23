@@ -1,4 +1,4 @@
-# Plan promotion-quests, Herbalist: before Milda's house in Medvegalis with everything she asks but the master potions: three quarters paid; the promotion waits for plan alchemy-master.
+# Plan promotion-quests, Herbalist: before Milda's house in Medvegalis with everything she asks but the master potions: three quarters paid; the last lot is sold in Kernavė (all four at once: alchemy-master.milda.txt).
 map medvegalis
 at 264 318
 face 192

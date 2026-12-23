@@ -148,6 +148,8 @@ struct Party {
 [[nodiscard]] const Buff* partyBuff(const Party& party, SpellEffect effect);
 // Adds `buff` to `to`, in place of one of the same spell (a cast again renews it).
 void addBuff(std::vector<Buff>& to, Buff buff);
+// Adds one cast's or drink's buffs, all of one name (plan alchemy-master), in place of every one of that name.
+void addBuffs(std::vector<Buff>& to, const std::vector<Buff>& buffs);
 // Ends every buff whose time is up at `now` (game minutes); the ids of the spells ended (once each), for the message
 // line. Maximum health or mana that fell: updateMaxima clamps it.
 std::vector<std::string> expireBuffs(Party& party, double now);
@@ -294,10 +296,10 @@ Item unequip(const Tables& tables, Character& c, int position);
 // The character drinks a potion: its effect (the potions table's effect and amount, plus 1 per `per_power` of the
 // potion's power: plan alchemy-base): heal restores health up to healthMax, mana mana up to manaMax, cure_poison
 // clears poisoned, poison sets it (at `now`, game minutes); might and
-// resist are buffs (plan alchemy-elements): potionBuff's, the same potion drunk again renews it. An unidentified potion
-// works the same (MM's way). Drunk even when it does nothing now (full health). The message line's text ("Egle drinks
-// the Healing potion", then its row's `says`: ": it tastes of nothing"); the caller uses the item up. Refused (the text
-// says why, `drank` false): not a potion, or the character is dead.
+// resist, attack, damage and armour are buffs (plan alchemy-elements): potionBuffs', the same potion drunk again renews
+// it. An unidentified potion works the same (MM's way). Drunk even when it does nothing now (full health). The message
+// line's text ("Egle drinks the Healing potion", then its row's `says`: ": it tastes of nothing"); the caller uses the
+// item up. Refused (the text says why, `drank` false): not a potion, or the character is dead.
 struct Drink {
 	bool drank = false;
 	std::string text;
@@ -305,10 +307,11 @@ struct Drink {
 [[nodiscard]] Drink drink(const Tables& tables, Character& c, const Item& item, double now);
 // What a potion's effect amounts to at its power: the row's amount, + 1 per `per_power` of it.
 [[nodiscard]] int potionAmount(const ItemRow& row, int power);
-// The buff a timed potion (might, resist; plan alchemy-elements) of `power` gives at `now`: POTION_MINUTES_PER_POWER
+// The buffs a timed potion (might, resist, attack, damage, armour; plans alchemy-elements, alchemy-master) of `power`
+// gives at `now`, two when it raises two resistances: POTION_MINUTES_PER_POWER
 // game minutes a power (at least one power's: a Potion of might of an old save has none); none for another potion.
 constexpr int POTION_MINUTES_PER_POWER = 30;
-[[nodiscard]] std::optional<Buff> potionBuff(const ItemRow& row, int power, double now);
+[[nodiscard]] std::vector<Buff> potionBuffs(const ItemRow& row, int power, double now);
 
 // A skill's power (plan alchemy-base; MM7's): its level times its rank's factor, normal 1, expert 2, master 3,
 // grandmaster 5; 0 when not known. A brewed potion's power comes of it (brewPower, alchemy.h).

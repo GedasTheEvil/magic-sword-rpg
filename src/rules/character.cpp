@@ -169,6 +169,13 @@ void addBuff(std::vector<Buff>& to, Buff buff) {
 		to.push_back(std::move(buff));
 }
 
+void addBuffs(std::vector<Buff>& to, const std::vector<Buff>& buffs) {
+	if (buffs.empty())
+		return;
+	std::erase_if(to, [&](const Buff& b) { return b.spell == buffs.front().spell; });
+	to.insert(to.end(), buffs.begin(), buffs.end());
+}
+
 std::vector<std::string> expireBuffs(Party& party, double now) {
 	std::vector<std::string> ended;
 	const auto end = [&](std::vector<Buff>& buffs) {
@@ -561,19 +568,39 @@ int potionAmount(const ItemRow& row, int power) {
 	return row.potionAmount + (row.perPower > 0 ? std::max(power, 0) / row.perPower : 0);
 }
 
-std::optional<Buff> potionBuff(const ItemRow& row, int power, double now) {
-	if (row.potion != PotionEffect::Might && row.potion != PotionEffect::Resist)
-		return std::nullopt;
+std::vector<Buff> potionBuffs(const ItemRow& row, int power, double now) {
 	Buff buff;
 	buff.spell = row.id;
-	if (row.potion == PotionEffect::Resist) {
-		buff.effect = SpellEffect::Resist;
-		buff.school = DAMAGE_KINDS[static_cast<size_t>(row.resist)].school;
-	} else
-		buff.effect = SpellEffect::Might;
 	buff.amount = potionAmount(row, power);
 	buff.until = now + POTION_MINUTES_PER_POWER * std::max(power, 1);
-	return buff;
+	std::vector<Buff> buffs;
+	const auto give = [&](SpellEffect effect, Skill school = Skill::None) {
+		buff.effect = effect;
+		buff.school = school;
+		buffs.push_back(buff);
+	};
+	switch (row.potion) {
+	case PotionEffect::Might:
+		give(SpellEffect::Might);
+		break;
+	case PotionEffect::Attack:
+		give(SpellEffect::Bless);
+		break;
+	case PotionEffect::Damage:
+		give(SpellEffect::Damage);
+		break;
+	case PotionEffect::Armour:
+		give(SpellEffect::StoneSkin);
+		break;
+	case PotionEffect::Resist:
+		give(SpellEffect::Resist, DAMAGE_KINDS[static_cast<size_t>(row.resist)].school);
+		if (row.resistToo)
+			give(SpellEffect::Resist, DAMAGE_KINDS[static_cast<size_t>(*row.resistToo)].school);
+		break;
+	default:
+		break;
+	}
+	return buffs;
 }
 
 Drink drink(const Tables& tables, Character& c, const Item& item, double now) {
@@ -600,9 +627,12 @@ Drink drink(const Tables& tables, Character& c, const Item& item, double now) {
 		break;
 	case PotionEffect::Might:
 	case PotionEffect::Resist:
-		if (std::optional<Buff> buff = potionBuff(*row, item.power, now))
-			addBuff(c.buffs, std::move(*buff));
+	case PotionEffect::Attack:
+	case PotionEffect::Damage:
+	case PotionEffect::Armour:
+		addBuffs(c.buffs, potionBuffs(*row, item.power, now));
 		break;
+	case PotionEffect::Harden: // on an item, not in the drinker (plan alchemy-master)
 	case PotionEffect::None:
 		break;
 	}

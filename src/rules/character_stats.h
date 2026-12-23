@@ -58,7 +58,8 @@ armourClass(const Tables& tables, const PartyTables& partyTables, const Characte
 struct Attack {
 	bool possible = false; // false: no bow (the page shows N/A)
 	int weapon = 0, accuracy = 0, skill = 0; // the weapon's attack bonus, the current accuracy's bonus, its skill level
-	int spells = 0; // Bless's (plan magic-normal-spells)
+	int spells = 0; // Bless's (plan magic-normal-spells) or a potion's
+	int spellDamage = 0; // a potion's on the damage (plan alchemy-master)
 	int armsmaster = 0, armsDamage = 0; // Armsmaster's attack and damage bonus (plan passive-skills)
 	int might = 0; // melee only: the current might's bonus on the damage
 	int damageMin = 0, damageMax = 0; // at least 1

@@ -1,0 +1,55 @@
+# Plan alchemy-master: Milda's last lot, two different master potions: with the other three the Herbalist is promoted.
+map medvegalis
+time 11:00
+weather clear
+class 2 herbalist 9
+give 2 bilberry
+give 2 lingonberry
+give 2 wormwood
+give 2 snowdrop
+give 2 nightshade
+give 1 potion_antidote
+give 1 potion_healing
+give 1 potion_mana
+give 1 poison_oil
+give 1 essence_fire
+give 3 essence_water
+give 3 essence_air
+give 3 potion_resist_fire
+give 3 potion_resist_earth
+give 3 potion_resist_body
+give 3 potion_resist_water
+give 3 potion_resist_air
+give 3 fire_oil
+give 3 earth_oil
+give 3 body_oil
+give 3 water_oil
+give 3 air_oil
+give 3 wasting_oil
+give 1 potion_attack
+give 1 potion_armour
+skill 2 alchemy expert 7
+gold 3000
+at 264.7 321.2
+face 192
+wait 3
+use
+wait 3
+click 53.8 69
+wait 2
+expect quests == 2
+shot offer
+click 53.8 69
+wait 2
+expect quests == 1
+expect quests_done == 1
+shot promoted
+key 2
+wait 2
+shot teaches
+key Escape
+wait 2
+key 2
+key I
+wait 2
+shot stats

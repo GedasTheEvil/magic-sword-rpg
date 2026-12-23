@@ -110,6 +110,13 @@ POTIONS = [
     ("bottle_water_oil", "potion_bottle", {"liquid": (0.01, 0.24, 0.22), "liquid_dark": (0.00, 0.10, 0.09)}),
     ("bottle_air_oil", "potion_bottle", {"liquid": (0.05, 0.03, 0.18), "liquid_dark": (0.02, 0.01, 0.07)}),
     ("bottle_wasting_oil", "potion_bottle", {"liquid": (0.36, 0.07, 0.14), "liquid_dark": (0.14, 0.03, 0.06)}),
+    # The master potions (plan alchemy-master): attack copper, damage a dark red, armour bark brown, two resistances a pale
+    # sky, the tempering oil a dark steel blue.
+    ("bottle_attack", "potion_bottle", {"liquid": (0.80, 0.44, 0.22), "liquid_dark": (0.40, 0.20, 0.09)}),
+    ("bottle_damage", "potion_bottle", {"liquid": (0.42, 0.01, 0.04), "liquid_dark": (0.18, 0.00, 0.02)}),
+    ("bottle_armour", "potion_bottle", {"liquid": (0.30, 0.20, 0.09), "liquid_dark": (0.14, 0.09, 0.04)}),
+    ("bottle_steam", "potion_bottle", {"liquid": (0.52, 0.80, 1.0), "liquid_dark": (0.30, 0.50, 0.66)}),
+    ("bottle_tempering", "potion_bottle", {"liquid": (0.08, 0.15, 0.26), "liquid_dark": (0.03, 0.06, 0.12)}),
     # Meat (plan hunter-onuris): the joint raw, red with white fat, and cooked, browned with golden fat.
     ("meat_raw", "meat", {"meat": (0.60, 0.09, 0.08), "meat_dark": (0.38, 0.04, 0.05), "fat": (0.86, 0.78, 0.70)}),
     ("meat_cooked", "meat", {"meat": (0.42, 0.20, 0.07), "meat_dark": (0.24, 0.10, 0.03), "fat": (0.72, 0.48, 0.18)}),

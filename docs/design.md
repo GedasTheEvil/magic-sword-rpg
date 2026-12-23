@@ -216,6 +216,24 @@ potions will be all black or a glowing black (the look open).
   in the monsters' walk phase. The monster flashes at each tick, its info names it "Wasting" to who sees its states.
   It is kept with the map over a trip and in a save (a monster's wounds are not, as before).
 
+**The master potions** (the user, 2026-12-22; plan [alchemy-master](plan/alchemy-master.feature.md); the names, mixes and
+numbers the agent's, open to change). Each a mix at master; the first four timed as every timed potion:
+
+| Potion | Mix | Does |
+|---|---|---|
+| Potion of the falcon | fire + air | attack + 5, + 1 per 2 power, blows and shots, as Bless |
+| Potion of the bear | fire + body | damage + 2, + 1 per 4 power, blows and shots |
+| Potion of oak bark | earth + body | armour class + 5, + 1 per 2 power, as Stone Skin |
+| Potion of steam | the fire and the water resistance potions | both resistances + 5, + 1 per 2 power |
+| Tempering oil | fire + water | hardens an item for good |
+
+* The same effect from a spell and a potion: the stronger counts, as with the resistances.
+* **Hardening**: the Tempering oil dropped on a weapon, a piece of armour, a ring or an amulet, worn or in the grid, is used
+  up; the info box says "Hardened". When a hit would break it (Broken items, [Items](#items)) it stays whole 80 % of
+  the time. A broken or already hardened item, or an unconscious hand, refuses; nothing is lost. Drunk it does nothing.
+* Skaistė, the charm seller in Kernavė, has two Potions of the falcon and two of oak bark (power 20), for a party with no
+  master yet. Milda in Medvėgalis trains the master's rank; a Herbalist's class allows it once promoted.
+
 **Weapon oils** (the user, 2026-12-20; plan [weapon-oils](plan/solved/weapon-oils.feature.md); the numbers the agent's,
 open to change). An essence mixed with the dark potion arms: yellow + dark = Poison oil, Alchemy at normal. Held and
 dropped on a weapon, in the grid or worn, it coats it and is used up; every hit with it, a bow's or a crossbow's shot
@@ -696,6 +714,7 @@ the plain stock, rolled on its rings, amulets, belts, gloves, boots and cloaks f
 one of each, dearer by the enchantment's price factor. The roll hangs on the party's names: the same all game, until a
 restock plan. It buys and identifies scrolls, jewellery and armour. With none in Pagirys, the sticks of Fire Bolt for the
 fire proving grounds come from Laumkiemis' Guild of Fire (its members), or from Kernavė by coach.
+Skaistė also has two Potions of the falcon and two of oak bark ([The master potions](#alchemy); plan alchemy-master).
 
 ## Movement
 
@@ -1098,7 +1117,8 @@ value); a character's Repair power is the skill's level times its rank's factor,
 best conscious repairer tries; a refusal says what it needs ("The Plate armour needs Repair 10: best is Darius with
 4"). Shops mend for a share of the value (shops.tsv `repair`, 20 % at the smith and the herb woman), haggled as
 prices; the smith mends the kinds he buys (weapons, armour), the herb woman rings and amulets (`mends jewellery`).
-Worn items are mended in a shop once taken off (the shop page shows the pack).
+Worn items are mended in a shop once taken off (the shop page shows the pack). A hardened item breaks at one of five such
+hits only ([Alchemy](#alchemy), The master potions).
 
 **Unidentified items** (plan unidentified-items, 2026-12-11). An item the party has is its row, the enchantment on it
 (with its rolled amount) and whether it is identified (`Item`, `src/rules/item.h`: plain values, saved as they are).
@@ -1297,9 +1317,9 @@ A whole quest pays 8000 experience each, about what a party of level 10 needs fo
 * Sorcerer to Elementalist, "The four proofs", a quarter each: Tarvydas, in the lone house by Medvėgalis. Only the
   Proof of fire can be had so far; the others: plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md).
 * Herbalist to Alchemist, "Spirit of Alchemy", a quarter each: Milda, the žiniuonė of Medvėgalis. A reagent of each of the five
-  colours; five different normal potions; one of every expert potion; two different master potions. No master mix is in
-  the game yet, so the last lot, and the promotion, wait for plan
-  [alchemy-master](plan/alchemy-master.feature.draft.opus.md); the goal reads `alchemy.tsv`, so it opens by itself.
+  colours; five different normal potions; one of every expert potion; two different master potions,
+  bought from Skaistė in Kernavė (plan [alchemy-master](plan/alchemy-master.feature.md)), who is no master
+  yet. Promoted, they learn the master's rank from Milda.
 
 The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);
 the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every

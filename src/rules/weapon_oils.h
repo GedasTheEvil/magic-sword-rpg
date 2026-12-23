@@ -30,13 +30,20 @@ struct Coating {
 };
 Coating coatWeapon(const Tables& tables, const Character& who, Item& weapon, const Item& oil, double now);
 
+// Hardening (plan alchemy-master): the Tempering oil (potions.tsv's effect `harden`) dropped on a weapon, a piece of
+// armour, a ring or an amulet, as an oil is: Item::hardened for good, it breaks far less often (breakWorn, combat.h).
+[[nodiscard]] bool hardens(const ItemRow& held, const ItemRow& target);
+// Refused, nothing changed: `who` is not conscious, the item is broken or hardened already. The caller uses the oil up.
+Coating hardenItem(const Tables& tables, const Character& who, Item& item, const Item& oil);
+
 // Ends every coat whose time is up at `now`, on the dolls and in the grids; a line each for the message line ("The
 // poison on Darius's Sword wears off").
 std::vector<std::string> expireCoats(const Tables& tables, Party& party, double now);
 
 // The info box's lines: an oil's ("Coats a weapon: poison damage +4 for 2 h 40 min"), a coated weapon's ("Coated:
 // poison damage +4, 1 h 5 min left"; `now` below 0, no clock: without the time left).
-// A timed potion's line (potionBuff, plan alchemy-elements): "Fire resistance +7 for 4 h"; empty for another.
+// A timed potion's line (potionBuffs, plan alchemy-elements): "Fire resistance +7 for 4 h", "Fire and water resistance
+// +7 for 4 h", "Attack +7 for 4 h"; empty for another.
 [[nodiscard]] std::string potionText(const ItemRow& potion, int power);
 [[nodiscard]] std::string oilText(const ItemRow& oil, int power);
 [[nodiscard]] std::string coatText(const Coat& coat, double now);

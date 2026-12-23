@@ -68,7 +68,8 @@ void putItem(Out& out, std::string_view tag, const std::string& where, const Ite
 		coatType(item),
 		item.coat.damage,
 		item.coat.until,
-		item.coat.drain
+		item.coat.drain,
+		item.hardened
 	);
 }
 
@@ -125,7 +126,8 @@ void putMember(Out& out, int index, const Character& c) {
 			coatType(placed.item),
 			placed.item.coat.damage,
 			placed.item.coat.until,
-			placed.item.coat.drain
+			placed.item.coat.drain,
+			placed.item.hardened
 		);
 	for (const std::string& award : c.awards)
 		out.put("award", award);
@@ -340,8 +342,8 @@ class Reader {
 	// An item from fields i to i + 3 (id, enchantment, amount, identified), i + 4 (a potion's power, plan
 	// alchemy-base: missing in an older save, the row's fixed power) and i + 5 (broken, plan repair-skill: missing in
 	// an older save, whole), i + 6 to i + 8 (a weapon's coat: type, damage, until, plan weapon-oils: missing in an
-	// older save, none) and i + 9 (whether it drains, plan alchemy-elements: missing, no); none, a warning, when the
-	// tables lack it.
+	// older save, none), i + 9 (whether it drains, plan alchemy-elements: missing, no) and i + 10 (hardened, plan
+	// alchemy-master: missing, no); none, a warning, when the tables lack it.
 	bool item(size_t i, std::optional<Item>& out) {
 		Item it;
 		int identified = 1;
@@ -373,6 +375,10 @@ class Reader {
 				it.coat = coat;
 			}
 		}
+		int hardened = 0;
+		if (has(i + 10) && !num(i + 10, hardened))
+			return bad();
+		it.hardened = hardened != 0;
 		if (!it.enchantment.empty() && t_.tables.enchantment(it.enchantment) == nullptr) {
 			warn(std::format("unknown enchantment '{}' dropped from {}", it.enchantment, it.id));
 			it.enchantment.clear();

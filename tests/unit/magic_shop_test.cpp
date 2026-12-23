@@ -1,6 +1,7 @@
 // The magic shop (plan magic-shop): its stock by kind, the enchanted pieces rolled beside it, their prices, buying one.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/rules/alchemy.h"
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/shops.h"
 #include <algorithm>
@@ -51,19 +52,27 @@ std::vector<Ware> enchantedWares(const Party& p) {
 
 } // namespace
 
-TEST_CASE("magic-shop: open to all; one-time spells in both faiths' form and small worn items, nothing to learn from") {
+TEST_CASE(
+	"magic-shop: open to all; one-time spells in both faiths' form and small worn items, two master potions, no lessons"
+) {
 	CHECK(charms().guild.empty());
-	int scrolls = 0, sticks = 0;
+	int scrolls = 0, sticks = 0, potions = 0;
 	for (const auto& [id, n] : charms().stock) {
 		CAPTURE(id);
 		const ItemRow& row = *T().item(id);
 		CHECK(row.teaches.empty());
+		if (row.kind == ItemKind::Potion) { // plan alchemy-master: a master's, the Herbalist's last lot
+			CHECK(mixTier(T(), id) == Rank::Master);
+			potions++;
+			continue;
+		}
 		CHECK((row.kind == ItemKind::Scroll || row.kind == ItemKind::Jewellery || row.kind == ItemKind::Armour));
 		if (row.kind == ItemKind::Armour)
 			CHECK(row.skill == Skill::None); // boots, belts, gloves, cloaks: no armour, no shield
 		if (row.kind == ItemKind::Scroll)
 			(row.script == Script::Runes ? sticks : scrolls)++;
 	}
+	CHECK(potions >= 2); // two different ones
 	CHECK(scrolls >= 6);
 	CHECK(sticks >= 6);
 	for (const char* id : {"ring_band", "amulet", "leather_belt", "leather_boots", "leather_gloves", "wool_cloak"})

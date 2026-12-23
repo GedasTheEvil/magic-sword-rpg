@@ -344,10 +344,24 @@ constexpr int MAX_ITEM_CELLS = 9; // a side: the grid's height (the spear, plan 
 [[nodiscard]] constexpr int itemCells(int pixels) { return (pixels + ITEM_CELL_PIXELS - 1) / ITEM_CELL_PIXELS; }
 
 // What drinking a potion does (plan inventory-ux): the potions table's `effect`, by its `amount` (plan alchemy-base:
-// mana, poison; plan alchemy-elements: resist, the resistance of its `resist` column, timed as might is).
-enum class PotionEffect : std::uint8_t { None, Heal, CurePoison, Might, Mana, Poison, Resist };
-constexpr std::array<const char*, 7> POTION_EFFECT_NAMES =
-	{"none", "heal", "cure_poison", "might", "mana", "poison", "resist"};
+// mana, poison; plan alchemy-elements: resist, the resistance of its `resist` column (and `resist2`), timed as might
+// is; plan alchemy-master: attack, damage and armour, timed too; harden: no drink, dropped on a weapon, armour or jewel
+// it hardens it, weapon_oils.h).
+enum class PotionEffect : std::uint8_t {
+	None,
+	Heal,
+	CurePoison,
+	Might,
+	Mana,
+	Poison,
+	Resist,
+	Attack,
+	Damage,
+	Armour,
+	Harden
+};
+constexpr std::array<const char*, 11> POTION_EFFECT_NAMES =
+	{"none", "heal", "cure_poison", "might", "mana", "poison", "resist", "attack", "damage", "armour", "harden"};
 
 struct ItemRow {
 	std::string id, name;
@@ -394,6 +408,7 @@ struct ItemRow {
 	PotionEffect potion = PotionEffect::None; // potions: what drinking it does...
 	int potionAmount = 0; // ...by how much (heal: health; mana: mana; might, resist: points)...
 	DamageType resist = DamageType::Physical; // ...a resist's: the damage type it is against (plan alchemy-elements)
+	std::optional<DamageType> resistToo; // ...and a second one, by as much (plan alchemy-master)...
 	int perPower = 0; // ...+1 per this much of the potion's power (plan alchemy-base); 0: flat
 	// The power of one bought or found (a brewed one: Item::power); a reagent's: added to the brewer's (plan
 	// alchemy-elements).
@@ -580,9 +595,10 @@ enum class SpellEffect : std::uint8_t {
 	Cure,
 	MaxMana, // maximum mana up (Strong Mind): amount
 	Heal, // health back: amount (its percent of the maximum too)
-	Might // might up: amount (the Potion of might, plan alchemy-elements; no spell has it yet)
+	Might, // might up: amount (the Potion of might, plan alchemy-elements; no spell has it yet)
+	Damage // a blow's and a shot's damage up: amount (a potion's, plan alchemy-master; no spell has it yet)
 };
-constexpr std::array<const char*, 16> SPELL_EFFECT_NAMES = {
+constexpr std::array<const char*, 17> SPELL_EFFECT_NAMES = {
 	"light",
 	"resist",
 	"bolt",
@@ -598,7 +614,8 @@ constexpr std::array<const char*, 16> SPELL_EFFECT_NAMES = {
 	"cure",
 	"max_mana",
 	"heal",
-	"might"
+	"might",
+	"damage"
 };
 // A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
 // target's maximum health. `set` false: the spell has none at that rank.

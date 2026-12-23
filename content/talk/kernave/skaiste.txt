@@ -10,6 +10,10 @@ topic rings The rings
 Most are only rings. Some have something in them, and I tell you which and I charge you for it. In the west they sell
 you the box shut.
 
+topic bottles The strange bottles
+Falcon and oak bark. A master's work: an old man from beyond the river made them until his hands shook. I have what I have, and
+when it is gone it is gone. No, you may not open one to smell it.
+
 topic guilds The guilds
 They say a spell should be learned, not bought. They say it in warm houses, with fire at their fingertips. A carter
 on a dark road has other opinions.

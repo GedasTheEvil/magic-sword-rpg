@@ -540,7 +540,7 @@ DropTarget dropTarget(
 		const ItemRow* underRow = under != nullptr ? tables.item(under->item.id) : nullptr;
 		if (heldRow != nullptr && underRow != nullptr && mixable(*heldRow, *underRow))
 			return {.on = DropOn::Mix, .x = cell->first, .y = cell->second};
-		if (heldRow != nullptr && underRow != nullptr && oils(*heldRow, *underRow))
+		if (heldRow != nullptr && underRow != nullptr && (oils(*heldRow, *underRow) || hardens(*heldRow, *underRow)))
 			return {.on = DropOn::Oil, .x = cell->first, .y = cell->second};
 		return {.on = DropOn::Grid, .x = cell->first - held.grabX, .y = cell->second - held.grabY};
 	}
@@ -550,7 +550,7 @@ DropTarget dropTarget(
 		if (item != nullptr && pictures != nullptr)
 			if (const int worn = dollItemAt(layout, tables, shown, *pictures, x, y); worn >= 0) {
 				const ItemRow* on = tables.item(shown.doll[static_cast<size_t>(worn)].id);
-				if (on != nullptr && oils(*item, *on))
+				if (on != nullptr && (oils(*item, *on) || hardens(*item, *on)))
 					return {.on = DropOn::Oil, .position = worn};
 			}
 		const int position = item != nullptr ? dollPositionFor(tables, shown, *item) : -1;
@@ -659,7 +659,9 @@ Dropped drop(
 		if (target.position < 0 && under == nullptr)
 			break;
 		Item& weapon = under != nullptr ? under->item : c.doll[static_cast<size_t>(target.position)];
-		Coating coating = coatWeapon(tables, c, weapon, held.item, now);
+		Coating coating = item != nullptr && item->potion == PotionEffect::Harden // plan alchemy-master
+							  ? hardenItem(tables, c, weapon, held.item)
+							  : coatWeapon(tables, c, weapon, held.item, now);
 		if (coating.done)
 			return {std::move(coating.text), {}};
 		refused = std::move(coating.text);
@@ -833,6 +835,10 @@ ItemInfoBox itemInfoBox(
 		box.lines.push_back(oilText(item, held.power));
 	if (held.coat.on())
 		box.lines.push_back(coatText(held.coat, now));
+	if (held.hardened)
+		box.lines.emplace_back("Hardened");
+	if (item.potion == PotionEffect::Harden && held.identified) // plan alchemy-master
+		box.lines.push_back(std::format("Hardens an item for good: {} % of the breaks spared", HARDENED_SAVES));
 	if (item.slot)
 		box.lines.push_back(std::format("Worn on: {}{}", wornText(*item.slot), item.twoHanded ? ", two-handed" : ""));
 	if (item.skill != Skill::None) {

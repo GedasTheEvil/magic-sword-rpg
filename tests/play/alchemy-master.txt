@@ -1,0 +1,20 @@
+# Plan alchemy-master: Rūta, a master alchemist, with the essences, a Tempering oil and a sword, her pack open.
+map pagirys
+at 251.12 290.10
+face 252
+time 11:00
+weather clear
+skill 2 alchemy master 7
+give 2 essence_fire
+give 2 essence_air
+give 2 essence_fire
+give 2 essence_body
+give 2 essence_earth
+give 2 essence_body
+give 2 potion_resist_fire
+give 2 potion_resist_water
+give 2 essence_fire
+give 2 essence_water
+give 2 tempering_oil
+give 2 sword
+character 2

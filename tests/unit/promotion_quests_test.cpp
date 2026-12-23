@@ -127,7 +127,7 @@ TEST_CASE("promotion-quests: the proofs one by one, a quarter each, those not in
 	CHECK(party.members[3].classId == "sorcerer");
 }
 
-TEST_CASE("promotion-quests: the Herbalist's lots, each whole; the master's waits until there are such potions") {
+TEST_CASE("promotion-quests: the Herbalist's lots, each whole; with the master's the promotion") {
 	Party party = emptyParty();
 	const QuestRow& q = quest("spirit_alchemy");
 	talk(party, "spirit_alchemy");
@@ -152,9 +152,19 @@ TEST_CASE("promotion-quests: the Herbalist's lots, each whole; the master's wait
 	give(party, expert[0]);
 	CHECK(talk(party, "spirit_alchemy").said == q.part);
 	CHECK(party.members[1].experience == 6000);
-	CHECK(mixes(Rank::Master).size() < 2); // plan alchemy-master: with them, this quest can be finished; play it then
 	CHECK(questStep(party, q) == QuestStep::Waiting);
 	CHECK(party.members[1].classId == "herbalist");
+	const int gold = party.gold;
+	give(party, "potion_attack"); // plan alchemy-master; two of one are not two different
+	give(party, "potion_attack");
+	CHECK(talk(party, "spirit_alchemy").said == q.waiting);
+	give(party, "potion_armour");
+	CHECK(talk(party, "spirit_alchemy").said == q.done);
+	CHECK(party.gold == gold + 500);
+	CHECK(party.members[1].experience == 8000);
+	CHECK(party.members[1].classId == "herbalist_alchemist");
+	CHECK(countInGrids(party, "potion_attack") == 1);
+	CHECK(countInGrids(party, "potion_armour") == 0);
 }
 
 TEST_CASE("promotion-quests: the last piece does the quest: its share, the gold, the award, the promotion") {

@@ -3,8 +3,8 @@
 # (normal ... grandmaster); none: anyone, no skill (a reagent in an empty bottle: a basic colour). A pair not here, a
 # brewer below the rank or two potions with no Alchemy explode (src/rules/alchemy.h). The element essences (plan
 # alchemy-elements) are mixes of the three inks, sky-blue, rose and yellow; green + yellow (yellow-green) is kept for a
-# later poison resistance, sky-blue + dark for a mana drain: no rows, they explode. Later rows: plans alchemy-master,
-# alchemy-grey, alchemy-grandmaster.
+# later poison resistance, sky-blue + dark for a mana drain: no rows, they explode. The master rows: plan
+# alchemy-master. Later rows: plans alchemy-grey, alchemy-grandmaster.
 input1	input2	result	rank
 bilberry	empty_bottle	essence_magic	none
 linden_blossom	empty_bottle	essence_magic	none
@@ -35,3 +35,8 @@ essence_body	potion_dark	body_oil	expert
 essence_water	potion_dark	water_oil	expert
 essence_air	potion_dark	air_oil	expert
 essence_health	potion_dark	wasting_oil	expert
+essence_fire	essence_air	potion_attack	master
+essence_fire	essence_body	potion_damage	master
+essence_earth	essence_body	potion_armour	master
+potion_resist_fire	potion_resist_water	potion_resist_fire_water	master
+essence_fire	essence_water	tempering_oil	master

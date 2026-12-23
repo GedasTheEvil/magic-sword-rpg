@@ -11,4 +11,8 @@ see them you cannot stop. I have not enjoyed a meadow in thirty years.
 
 topic mixing Mixing
 Two potions poured together make a third, or a hole in the table. Anyone can brew the simple ones. For the next hand you
-need a teacher, and a table you do not love.
+need a teacher, and a table you do not love. The master's hand is mine to teach, to those the craft has taken for its
+own. My own bottles I sell to nobody.
+
+# Plan alchemy-master: she makes a master brewer; a Herbalist is one only once promoted (skills.tsv).
+trains alchemy master

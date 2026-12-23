@@ -172,8 +172,8 @@ TEST_CASE("alchemy-elements: the Potion of might: might up for its time, a bough
 	CHECK(c.buffs.at(0).until == doctest::Approx(NOW + 300.0));
 	CHECK(statInfo(T(), shipped().party, c, StatRow::Might).ends_with("\n+5 from the Potion of might"));
 	// An old save's has no power: it lasts as one of power 1.
-	CHECK(potionBuff(*T().item("potion_might"), 0, NOW)->until == doctest::Approx(NOW + 30.0));
-	CHECK_FALSE(potionBuff(*T().item("potion_healing"), 10, NOW));
+	CHECK(potionBuffs(*T().item("potion_might"), 0, NOW).at(0).until == doctest::Approx(NOW + 30.0));
+	CHECK(potionBuffs(*T().item("potion_healing"), 10, NOW).empty());
 }
 
 TEST_CASE("alchemy-elements: the elements' oils add their damage a hit; the Wasting oil a drain, no damage") {
