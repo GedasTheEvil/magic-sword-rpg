@@ -1,6 +1,6 @@
 # Tiling detail textures on buildings: crisp walls from close by
 
-Status: draft 2026-12-23, size M, needs nothing first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-23, size M, needs nothing first.
 
 ## Idea
 
