@@ -1,4 +1,5 @@
 #include "indoor.h"
+#include "body.h"
 #include "links.h"
 
 #include <algorithm>
@@ -37,7 +38,7 @@ std::string pointText(float x, float z) { return numberText(x) + "," + numberTex
 
 // The once-only lines and where they were.
 struct Seen {
-	int ambient = 0, textures = 0;
+	int ambient = 0, textures = 0, water = 0;
 };
 
 // A slope option `DX,DZ` into `height`; false (with the error) on a bad one.
@@ -226,6 +227,11 @@ void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors
 		if (level < 0.f || level > 1.f)
 			errors.add(line.number, "ambient must be 0 to 1");
 		map.ambient = level;
+	} else if (keyword == "water") {
+		LineReader r(line, errors, "water HEIGHT");
+		const float height = r.number(1, "height");
+		if (r.ok() && firstTime(seen.water, line, errors))
+			map.water = height;
 	} else if (keyword == "textures") {
 		LineReader r(line, errors, "textures FLOOR CEIL WALL");
 		if (!r.ok() || !firstTime(seen.textures, line, errors))
@@ -390,6 +396,20 @@ void needTexture(const Tables& tables, const std::string& id, int line, MapError
 }
 
 // A `wall` or `door` line's sector and edge.
+// The water no deeper than the party wades (plan bog-cave): a floor is lowest at a corner.
+void checkWater(const IndoorMap& map, const Sector& s, MapErrors& errors) {
+	for (const PlanPoint& p : s.points)
+		if (const float deep = map.water.value_or(0.f) - s.floorAt(p.x, p.z);
+			map.water && deep > BodyTuning::WADE_DEPTH + EPS) {
+			errors.add(
+				s.line,
+				"sector " + s.id + " is " + numberText(deep) + " m under water at " + pointText(p.x, p.z) +
+					": too deep to wade"
+			);
+			return;
+		}
+}
+
 void checkEdge(const IndoorMap& map, const std::string& sector, int edge, int line, MapErrors& errors) {
 	const Sector* s = map.sector(sector);
 	if (s == nullptr)
@@ -663,6 +683,9 @@ void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) 
 						") at " + pointText(p->x, p->z)
 				);
 		}
+	for (size_t i = 0; i < map.sectors.size(); i++)
+		if (good[i])
+			checkWater(map, map.sectors[i], errors);
 	checkTextures(map, tables, errors);
 	for (const IndoorLight& l : map.lights)
 		checkInside(map, l.x, l.y, l.z, l.line, "the light", errors);

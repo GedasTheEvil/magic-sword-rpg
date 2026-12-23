@@ -248,7 +248,7 @@ Girinis; Missionary (Germanic, the priest; Spirit, Mind, Body) → Cleric → In
 Sorcerer (Baltic, one name for both sexes; Fire, Air, Water, Earth) → Elementalist → Magus / Raganius (f. Ragana);
 Herbalist (Baltic, druid-like, alchemy and foraging; Body, Earth, a little Water) → Alchemist → Master Alchemist /
 Žiniuonis (f. Žiniuonė). Two promotions each: the second tier by a quest (the Fighter's "Proof of bravery": clear the bog cave, plan
-[bog-cave](plan/bog-cave.feature.draft.opus.md); the Herbalist's "Spirit of Alchemy": a reagent of each of the 5 colours, normal and
+[bog-cave](plan/bog-cave.feature.md); the Herbalist's "Spirit of Alchemy": a reagent of each of the 5 colours, normal and
 expert potions and 2 master ones, bought or found; none given in Laumkiemis: the givers live in the three
 regions of the duke's errand, but the Missionary's, later on purpose: the fort's church, built bare with a stonemason
 from the Order and a hired carpenter, plan [fort-church](plan/fort-church.feature.draft.opus.md); a party without the
@@ -827,7 +827,8 @@ X,Z X,Z ...`: the polygon clockwise seen from above with north up (edge N runs f
 the one at the first point, a slope its rise a metre east and south. `textures FLOOR CEIL WALL` gives the textures a
 sector does not name; `wall SECTOR EDGE tex ID [scale S] [offset U,V]` one edge's. An edge both sectors have (the same
 end points, the other way round) joins them, also two sectors one above the other on the same edge (a hall and its
-gallery). `light X Y Z radius R colour R G B [flicker F]`, `ambient L` (0 to 1), `decor ID X Y Z [yaw DEG]` (y: its
+gallery). `light X Y Z radius R colour R G B [flicker F]`, `ambient L` (0 to 1), `water HEIGHT` (plan bog-cave: black
+standing water over every floor below it, one height for the whole map; a floor over 1 m under it, too deep to wade, is an error), `decor ID X Y Z [yaw DEG]` (y: its
 base, where rooms overlap the floor under a point is not one), `monster ID X Y Z [count N] [radius R]` (plan bat-cave: as a region's, y a height in the room it stands in),
 `entrance ID X Y Z [yaw DEG]` (at least one;
 `bin/game --map` starts at the first, `--entrance ID` at another). Load errors: a polygon under 3 points, crossing
@@ -1070,6 +1071,12 @@ still attacks the closest monster, animals too, and an aimed spell still aims at
 party and the birds take wing, then land where they lost it, on open ground. Like all that walks outside they can be
 killed: a little experience, no gold, no reaction of the villagers yet (plan reputation). Dogs neither bark nor follow;
 no animal sounds yet.
+
+**The bog cave** (plan bog-cave, 2026-12-23; the agent's choices, open to change): the dead's lair,
+`content/maps/dungeons/bog-cave/`, its plank door in a hummock at the south shore of Raganų raistas' deepest pool. A dry
+mouth, a wet room, a nook, a flooded passage, the root chamber, a narrow way, the last chamber with two ghosts over a
+peat bank: 9 drowned men, 4 bog walkers, 3 ghosts, about 2500 experience, what they carry the only find (chests: later).
+For a party around level 10 that brings fire, healing and Turn Undead.
 
 **The bog's dead** (plan [bog-dead](plan/solved/bog-dead.feature.md), 2026-12-22; the numbers and looks the agent's, open to
 change): the first undead, a family of three in Raganų raistas (models `bog_dead.py`): the drowned man (rust-red hair,

@@ -1,6 +1,6 @@
 # Second-tier promotion: a quest per class
 
-Status: draft 2026-12-20, size M, needs, [bog-cave](bog-cave.feature.draft.opus.md), [alchemy-elements](solved/alchemy-elements.feature.md) first. Needs first: [pagan-town](solved/pagan-town.feature.md). Needs first: [order-town](order-town.feature.draft.opus.md). Needs first: [slavic-town](slavic-town.feature.draft.opus.md).
+Status: draft 2026-12-20, size M, needs, [bog-cave](bog-cave.feature.md), [alchemy-elements](solved/alchemy-elements.feature.md) first. Needs first: [pagan-town](solved/pagan-town.feature.md). Needs first: [order-town](order-town.feature.draft.opus.md). Needs first: [slavic-town](slavic-town.feature.draft.opus.md).
 
 ## Idea
 
@@ -36,7 +36,7 @@ This plan builds the promotion and the five second-tier quests.
 * Unit tests: the promotion of the right members only, the counted-back health and mana, the award.
 
 * The Fighter's (the user, 2026-12-20): "Proof of bravery", clear the bog cave (plan
-  [bog-cave](bog-cave.feature.draft.opus.md)), a `kill` goal on its map.
+  [bog-cave](bog-cave.feature.md)), a `kill` goal on its map.
 * The Herbalist's (the user, 2026-12-20), the simplest: "Spirit of Alchemy", tied to the Alchemy skill. A `bring`
   goal: 5 reagents, one of each colour (a reagent that makes sky-blue, rose, yellow, white, dark), 5
   potions of normal rank (default: one of each different normal mix in `alchemy.tsv`), one of every expert-rank mix,

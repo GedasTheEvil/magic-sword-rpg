@@ -1,0 +1,28 @@
+# Plan bog-cave: at the deepest pool's south-west side in Raganų raistas, the hummock with the plank door ahead; a party of
+# level 10. Bruno (3) has Turn Undead (key 3, then Z), Eglė (4) Fire Bolt (they are weak to fire; key 4, then Z).
+map pagirys
+at 375 148
+face 290
+time 14:00
+class 1 fighter_champion 10
+class 2 herbalist 10
+class 3 missionary 10
+class 4 sorcerer 10
+skill 1 sword expert 7
+skill 1 shield normal 4
+skill 1 light_armour normal 4
+skill 1 bodybuilding normal 4
+wear 1 sword
+wear 1 round_shield
+skill 3 mace normal 4
+skill 3 body normal 6
+skill 3 spirit normal 6
+skill 4 fire expert 7
+wear 3 mace
+quick 3 turn_undead
+quick 4 fire_bolt
+give 1 potion_healing
+give 1 potion_healing
+give 2 potion_healing
+give 3 potion_healing
+give 4 potion_healing

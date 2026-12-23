@@ -246,7 +246,8 @@ Tread treadOutdoors(const Region& region, const Body& body) {
 Tread treadIndoors(const IndoorMap& map, const Tables& tables, const Body& body) {
 	if (body.sector < 0 || static_cast<size_t>(body.sector) >= map.sectors.size())
 		return {SurfaceKind::Rock, false};
+	const bool water = map.water && *map.water - body.feet > WADE_TREAD; // plan bog-cave
 	const Sector& s = map.sectors[static_cast<size_t>(body.sector)];
 	const TextureRow* row = tables.texture(s.floorTexture.empty() ? map.floorTexture : s.floorTexture);
-	return {row != nullptr ? row->surface : SurfaceKind::Rock, false};
+	return {row != nullptr ? row->surface : SurfaceKind::Rock, water};
 }

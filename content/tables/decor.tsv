@@ -11,6 +11,7 @@
 # through; the hazel: its stems, low enough to jump over (plan forest-flora, tools/blender/models/flora.py). A wall
 # torch: the wall blocks. Several boxes split by `;`. The forage plants (plan foraging, tools/blender/models/forage.py,
 # `plant_<reagent>`, a reagents.tsv row's plant): none, walked through.
+# The hanging roots (plan bog-cave, flora.py): none; their origin at the ceiling they come through.
 # The village buildings (plan village-buildings, tools/blender/models/village.py) face +z: the door at X 0 on the
 # front (+Z) face of the first box. The smithy's front is open (its walls, forge, anvil and tub block, the party walks
 # in); the elder's porch floor and the tavern's benches are a step high; the altar's box is too high to jump onto
@@ -56,6 +57,7 @@ tree_dead	Dead tree	tree_dead				0.8 0.8 4
 reeds	Reeds	reeds				none
 bush_hazel	Hazel	bush_hazel				1.0 1.0 0.9
 fern	Fern	fern				none
+roots_hanging	Roots	roots_hanging				none
 log_house	Log house	log_house				6.5 5.0 2.4
 log_house_small	Log house	log_house_small				5.1 4.3 2.2
 log_house_shingle	Log house	log_house_shingle				7.5 5.5 2.5

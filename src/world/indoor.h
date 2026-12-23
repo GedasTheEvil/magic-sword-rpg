@@ -126,6 +126,9 @@ struct IndoorMap {
 	MapHeader header; // its name, title, faction, music, ambience, wake (plan map-common); loadIndoor inherits
 	// the missing ones from the region its exit leads to
 	float ambient = 0.1f; // the light where no lamp reaches, 0 to 1
+	std::optional<float>
+		water; // `water HEIGHT` (plan bog-cave): standing water over every floor below it, as a region's;
+	// never deeper than the party wades, so nothing walks or paths otherwise for it
 	std::string floorTexture, ceilingTexture, wallTexture; // the `textures` line: a sector's without its own
 	std::vector<Sector> sectors;
 	std::vector<WallLook> walls;

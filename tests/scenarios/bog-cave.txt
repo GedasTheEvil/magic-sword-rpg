@@ -1,0 +1,19 @@
+# Plan bog-cave: through the door in the hummock into the cave and out again, a level-10 party.
+map pagirys
+at 382 144
+face 180
+time 14:00
+size 640x400
+wait 5
+shot mouth
+key F
+wait 5
+expect map == bog-cave
+expect alive == 16
+shot arrived
+turn left 180
+wait 2
+key F
+wait 5
+expect map == pagirys
+expect z < 146

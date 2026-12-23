@@ -2,6 +2,7 @@
 #include "../render/frame_timer.h"
 
 #include "../core/paths.h"
+#include "../render/gl/batch.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/matrix_stack.h"
 #include "../render/lighting.h"
@@ -83,6 +84,17 @@ void IndoorView::build(const IndoorMap& map, const Tables& tables) {
 		parts.push_back(part);
 	}
 	rebuildMoving(map, tables);
+	if (!map.water)
+		return;
+	const unsigned char pixel[4] = {255, 255, 255, 255};
+	white.LoadPixels(pixel, 1, 1, TexFilter::Flat);
+	waterHeight = *map.water;
+	for (const Sector& s : map.sectors) {
+		const auto wet = [&](const PlanPoint& p) { return s.floorAt(p.x, p.z) < waterHeight; };
+		if (std::ranges::any_of(s.points, wet))
+			for (const int i : triangulate(s.points))
+				pools.push_back(s.points[static_cast<size_t>(i)]);
+	}
 }
 
 void IndoorView::rebuildMoving(const IndoorMap& map, const Tables& tables) {
@@ -118,4 +130,24 @@ void IndoorView::draw() {
 	glBindVertexArray(0);
 	glDisable(GL_CULL_FACE);
 	Lighting::setNormalMap(0);
+}
+
+void IndoorView::drawWater() {
+	if (pools.empty())
+		return;
+	Batch& batch = Lighting::batch();
+	batch.style.kind = DefaultShader::Kind::Texture;
+	white.Bind();
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthMask(GL_FALSE);
+	batch.begin(Primitive::Triangles);
+	batch.normal(0.f, 1.f, 0.f);
+	batch.colour(0.10f, 0.12f, 0.09f, 0.82f); // peat water
+	for (const PlanPoint& p : pools)
+		batch.vertex(p.x, waterHeight, p.z);
+	batch.end();
+	batch.colour(1.f, 1.f, 1.f, 1.f);
+	glDepthMask(GL_TRUE);
+	glDisable(GL_BLEND);
 }

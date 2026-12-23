@@ -74,14 +74,15 @@ class MonsterGround {
 	[[nodiscard]] bool clear(float ax, float ay, float az, float bx, float by, float bz) const;
 	// Whether the point is in the open air: outdoors over the ground, indoors inside a room (plan free-shot).
 	[[nodiscard]] bool openAt(float x, float y, float z) const;
-	// Whether something at height y, over the ground, is under the region's water (plan free-shot).
+	// Whether something at height y, over the ground, is under the map's water (plan free-shot).
 	[[nodiscard]] bool underWater(float y) const;
-	// The water over the ground at height `ground`, metres; 0 where it is dry, and indoors (plan bog-dead).
+	// The water over the ground at height `ground`, metres; 0 where it is dry (plan bog-dead).
 	[[nodiscard]] float waterOver(float ground) const;
 	// (x, z) kept off a region's edge; indoors as is (the walls keep a monster in).
 	void keepIn(float& x, float& z) const;
 
   private:
+	[[nodiscard]] std::optional<float> waterLevel() const; // its height; none: a dry map
 	const Region* region_ = nullptr;
 	const IndoorMap* indoor_ = nullptr;
 };

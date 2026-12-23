@@ -97,14 +97,20 @@ bool MonsterGround::openAt(float x, float y, float z) const {
 	return indoor_ != nullptr && indoor_->sectorHolding(x, y, z) >= 0;
 }
 
+std::optional<float> MonsterGround::waterLevel() const {
+	if (region_ != nullptr)
+		return region_->text.water;
+	return indoor_ != nullptr ? indoor_->water : std::nullopt;
+}
+
 bool MonsterGround::underWater(float y) const {
-	return region_ != nullptr && region_->text.water && y < *region_->text.water;
+	const std::optional<float> water = waterLevel();
+	return water && y < *water;
 }
 
 float MonsterGround::waterOver(float ground) const {
-	if (region_ == nullptr || !region_->text.water)
-		return 0.f;
-	return std::max(0.f, *region_->text.water - ground);
+	const std::optional<float> water = waterLevel();
+	return water ? std::max(0.f, *water - ground) : 0.f;
 }
 
 void MonsterGround::keepIn(float& x, float& z) const {

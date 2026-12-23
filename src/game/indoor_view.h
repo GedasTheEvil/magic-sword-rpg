@@ -26,6 +26,8 @@ class IndoorView {
 	void rebuildMoving(const IndoorMap& map, const Tables& tables);
 	// Lit (between Lighting::begin and end), under gProj and gMv.
 	void draw();
+	// The standing water (plan bog-cave), black, over the floors under it; after everything opaque.
+	void drawWater();
 
   private:
 	struct Pictures {
@@ -39,6 +41,9 @@ class IndoorView {
 	};
 	std::map<std::string, Pictures> pictures; // by texture id
 	std::vector<Part> parts, moving;
+	Texture white; // under the water's colour
+	std::vector<PlanPoint> pools; // the triangles of the sectors with a floor under the water
+	float waterHeight = 0.f;
 
 	const Pictures& picturesOf(const std::string& texture, const Tables& tables);
 	// The mesh into the part's arrays (made on its first fill).

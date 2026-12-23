@@ -15,3 +15,6 @@ switch_granite		rock
 cave_wall		rock
 cave_floor		dirt
 cave_ceiling		rock
+bog_wall		dirt
+bog_floor		dirt
+bog_ceiling		dirt

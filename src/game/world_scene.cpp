@@ -294,9 +294,12 @@ void DrawScene(
 		fight.draw(cam.body.x, cam.body.z, aheadX, aheadZ);
 		villagers.draw(cam.body.x, cam.body.z, aheadX, aheadZ);
 	}
-	if (outdoors != nullptr) {
+	{
 		const FrameTimer::Scope timed(Perf::Pass::Water);
-		outdoors->view->drawWater();
+		if (outdoors != nullptr)
+			outdoors->view->drawWater();
+		else if (const auto* indoors = std::get_if<Indoors>(&world))
+			indoors->view->drawWater(); // plan bog-cave
 	}
 	fight.drawGhosts(cam.body.x, cam.body.z); // plan bog-dead
 	const FrameTimer::Scope timed(Perf::Pass::Effects);

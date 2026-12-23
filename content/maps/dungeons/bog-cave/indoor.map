@@ -1,0 +1,71 @@
+# The bog cave (plan bog-cave): the lair of the bog's dead under Raganų raistas in Pagirys, its mouth in the hummock at
+# the deepest pool's south shore. The Fighter's proof of bravery (plan promotion-quests): `kill bog-cave`.
+# From the mouth (north, daylight) a slope runs down to the first wet room (the drowned), a dry nook west of it (a bog
+# walker); a flooded passage east to the root chamber (its east side dry, a ghost); a low narrow way south to the last
+# chamber: the dead thickest in its black water, two ghosts over the peat bank at its far end.
+# Metres, x east, z south; polygons clockwise seen from above with north up. The top-down map:
+# python3 tools/map/render.py content/maps/dungeons/bog-cave
+indoor bog-cave
+title Bog cave
+textures bog_floor bog_ceiling bog_wall
+ambient 0.34
+water -2.4 # black standing water over every floor below it, wading deep
+entrance mouth 20 0 2 yaw 180
+
+# The mouth: daylight from the north, where the way out is (its edge 0).
+sector mouth floor 0 ceil 2.9 poly 18,0 22,0 22.6,4 22,8 18,8 17.4,4
+exit mouth 0 map pagirys
+decor cellar_door 20 0 0
+light 20 2 1.6 radius 11 colour 1 1 1
+decor roots_hanging 21.3 2.85 6
+
+# The slope, 2 m down over 8 m.
+sector slope floor 0 ceil 2.9 floor-slope 0,-0.25 ceil-slope 0,-0.15 poly 18,8 22,8 22,16 18,16
+
+# The first wet room: its floor falls south under the water.
+sector hall floor -2 ceil 1.4 floor-slope 0,-0.08 ceil-slope 0,-0.03 poly 18,16 22,16 28,17 31,21.5 31,24.5 29,28 23,30 15,29 10,25.5 10,22.5 12,18
+monster drowned 21 -2.2 25.5 count 4 radius 3.5
+light 14 -0.2 20 radius 9 colour 0.65 1 0.6 flicker 0.1
+light 27 0 25 radius 9 colour 0.65 1 0.6 flicker 0.1
+decor roots_hanging 25.5 1.15 20
+decor roots_hanging 17 1.05 25 yaw 120
+
+# The dry nook west: a walker lies in its mud.
+sector nook floor -2.65 ceil -0.2 floor-slope -0.1,0 poly 10,22.5 10,25.5 6,27 3,24.5 5,21.5
+monster drowned_walker 6 -2 24.3
+light 4.5 -1.2 24.3 radius 6 colour 0.65 1 0.6 flicker 0.1
+
+# The flooded passage.
+sector passage floor -2.95 ceil -0.4 poly 31,21.5 38,20 45,22 45,25 38,23 31,24.5
+decor roots_hanging 38 -0.45 21.5 yaw 40
+
+# The root chamber: wet in the west, its floor rising out of the water eastward.
+sector roots floor -3 ceil 1.4 floor-slope 0.06,0 poly 45,22 48,18 55,17 60,20 61,26 58,31 55,32.5 52,32.5 47,30 45,25
+monster drowned_walker 50 -2.2 22
+monster drowned 50.5 -2.2 28 count 2 radius 1.5
+monster drowned_ghost 57 -2.2 24
+light 57.5 -0.5 21 radius 10 colour 0.65 1 0.6 flicker 0.1
+decor roots_hanging 49 1.35 21
+decor roots_hanging 54 1.35 20 yaw 70
+decor roots_hanging 56.5 1.35 27.5 yaw 200
+decor roots_hanging 50.5 1.35 27 yaw 290
+
+# The narrow way south, down into the water again.
+sector narrow floor -2.5 ceil -0.2 floor-slope 0,-0.06 ceil-slope 0,-0.04 poly 52,32.5 55,32.5 55,41 52,41
+
+# The last chamber, and the peat bank at its far end: the dead at their thickest, the ghosts leading them.
+sector lair floor -3.1 ceil 2 poly 52,41 55,41 62,42 67,47 68,54 63,60 45,60 41,54 42,47 46,42
+monster drowned 53 -2.4 51 count 3 radius 4.5
+monster drowned_walker 47.5 -2.4 54
+monster drowned_walker 60 -2.4 54
+light 44.5 -0.8 50 radius 10 colour 0.65 1 0.6 flicker 0.1
+light 64.5 -0.8 50 radius 10 colour 0.65 1 0.6 flicker 0.1
+decor roots_hanging 49 1.95 47
+decor roots_hanging 59 1.95 46 yaw 100
+decor roots_hanging 62 1.95 55 yaw 210
+decor roots_hanging 46 1.95 55 yaw 300
+sector bank floor -2.7 ceil 2 floor-slope 0,0.1 ceil-slope 0,-0.06 poly 45,60 63,60 60,65 54,67 48,65
+monster drowned_ghost 54 -2.2 64 count 2 radius 2.5
+light 54 -0.6 65.5 radius 11 colour 0.7 0.95 1 flicker 0.15
+decor roots_hanging 51 1.6 64 yaw 30
+decor roots_hanging 57.5 1.6 63.5 yaw 160

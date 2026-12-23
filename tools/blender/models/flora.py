@@ -18,6 +18,7 @@ box in decor.tsv (a tree blocks with its trunk only, its crown above the party's
   middle, not only the trunk: the low boughs would brush the camera.
 * tree_linden: the village's linden, ~13 m, a straight grey trunk under a dense, rounded dome of a crown.
 * tree_dead: a bare, bleached grey trunk for the bog, ~7 m, its top broken off; a few crooked branches, some snapped.
+* roots_hanging: tree roots through a cave's ceiling (plan bog-cave), hanging 1.4 m down from z 0, their origin at the ceiling; no box.
 * reeds: a clump of reed blades (thin flat ribbons, the tips arching) and a few cattails, ~2 m tall; no box.
 * bush_hazel: a hazel bush of the forest floor, ~2 m tall and ~2.6 m wide: stems fanning out of the ground under leafy
   clumps; a low box of its stems (jumped over, not stepped onto).
@@ -50,9 +51,9 @@ from common import REPO, Builder, ellipsoid, tube  # noqa: E402
 from trees import ROOT_DEPTH, colour_ramp, flare, fresh, lumpy, multiply, noise_ramp, normal_z, revolve  # noqa: E402
 
 COLL = "flora_new"
-MODELS = ["tree_oak_old", "tree_birch", "tree_spruce", "tree_linden", "tree_dead", "reeds", "bush_hazel", "fern"]
+MODELS = ["tree_oak_old", "tree_birch", "tree_spruce", "tree_linden", "tree_dead", "reeds", "bush_hazel", "fern", "roots_hanging"]
 TEX_SIZE = {"tree_oak_old": 1024}  # default 512
-AO = {"reeds": 0.3, "fern": 0.3, "bush_hazel": 0.5}  # default 1.2 (trees)
+AO = {"reeds": 0.3, "fern": 0.3, "bush_hazel": 0.5, "roots_hanging": 0.3}  # default 1.2 (trees)
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
 SINK = 0.12  # the plants' stems below the ground
 
@@ -419,6 +420,25 @@ def build_reeds(b, M):
         b.add(ellipsoid(top + V((0, 0, 0.12)), (0.035, 0.035, 0.13), n=8, rings=5), M["cattail"], "root", "head")
 
 
+def build_roots_hanging(b, M):
+    rnd = random.Random(103)
+    for k in range(11):  # each out of the ceiling, wandering down, a thinner one forking off
+        a = math.radians(k * 137.5)
+        d = 0.75 * math.sqrt(rnd.random())
+        thick = 0.055 if k < 4 else rnd.uniform(0.015, 0.03)
+        p = V((d * math.cos(a), d * math.sin(a), SINK))
+        long = rnd.uniform(1.0, 1.4) if k < 4 else rnd.uniform(0.4, 1.1)
+        pts = [p]
+        for s in range(4):
+            p = p + V((rnd.uniform(-0.16, 0.16), rnd.uniform(-0.16, 0.16), -(long + SINK) / 4))
+            pts.append(p)
+        limb(b, M["hazel_bark"], pts, thick, 0.006, n=6 if k < 4 else 5)
+        for s in (1, 2):
+            side = out_dir(rnd.uniform(0, 360))
+            limb(b, M["hazel_bark"], [pts[s], pts[s] + side * 0.12 - V((0, 0, 0.15)), pts[s] + side * 0.2 - V((0, 0, 0.4))],
+                 thick * 0.45, 0.004, n=4)
+
+
 def build_hazel(b, M):
     rnd = random.Random(83)
     blobs = []
@@ -460,6 +480,7 @@ BUILDERS = {
     "tree_linden": build_linden,
     "tree_dead": build_dead,
     "reeds": build_reeds,
+    "roots_hanging": build_roots_hanging,
     "bush_hazel": build_hazel,
     "fern": build_fern,
 }

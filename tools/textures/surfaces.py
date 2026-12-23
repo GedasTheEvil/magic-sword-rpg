@@ -1010,6 +1010,44 @@ def cave_floor():
     return finish(col, h, 4.0, ROUGH_HOLLOWS)
 
 
+# ---------------------------------------------------------------- the bog cave (plan bog-cave)
+
+PEAT_DARK = np.array([0.21, 0.16, 0.115])
+PEAT_LIGHT = np.array([0.44, 0.345, 0.24])
+PEAT_ROOT = np.array([0.56, 0.46, 0.33])
+
+
+def peat(seed, layers, strands):
+    """Cut peat, dark brown: soft lumps, `layers` how strongly it lies in beds, `strands` how thick the pale root hairs."""
+    big = noise(seed, 1.7)
+    mid = noise(seed + 1, 0.9)
+    fine = noise(seed + 2, 0.4)
+    beds = noise(seed + 3, 1.2, sx=8)
+    root = smoothstep(0.93, 0.99, 1 - np.abs(noise(seed + 4, 1.3, sy=4))) * smoothstep(-0.2, 0.8, noise(seed + 5, 1.1)) * strands
+    h = 0.9 * big + 0.5 * mid + 0.2 * fine + 0.45 * beds * layers + 0.35 * root
+    col = lerp(PEAT_DARK, PEAT_LIGHT, np.clip(0.42 + 0.16 * mid + 0.2 * beds * layers + 0.08 * fine, 0, 1))
+    col = col * (1 + 0.08 * speckle(seed + 6, 0.03))[..., None]
+    return lerp(col, PEAT_ROOT, root * 0.7), h
+
+
+def bog_wall():
+    col, h = peat(941, 1.0, 1.0)
+    return finish(col, h, 4.0, ROUGH_HOLLOWS)
+
+
+def bog_floor():
+    """Trodden mud, wet in its hollows, a little moss."""
+    col, h = peat(951, 0.0, 0.3)
+    moss = smoothstep(0.7, 1.5, noise(958, 1.2))
+    col = lerp(col, np.array([0.17, 0.20, 0.08]), moss * 0.6)
+    return finish(col, h * 0.7, 3.5, ROUGH_HOLLOWS)
+
+
+def bog_ceiling():
+    col, h = peat(961, 0.0, 1.6)
+    return finish(col * 0.9, h, 4.5, ROUGH_HOLLOWS)
+
+
 # Every generator the fork brought; INDOOR: the ones this game writes (the rows of content/tables/textures.tsv).
 TEXTURES = [
     ("door_wood", door_wood),
@@ -1051,10 +1089,14 @@ TEXTURES = [
     ("cave_wall", cave_wall),
     ("cave_floor", cave_floor),
     ("cave_ceiling", cave_ceiling),
+    ("bog_wall", bog_wall),
+    ("bog_floor", bog_floor),
+    ("bog_ceiling", bog_ceiling),
 ]
 INDOOR = ["wall_stone", "wall_granite", "floor_slabs", "floor_granite",
           "ceiling_rough", "ceiling_granite", "door_wood", "door_iron", "switch_granite",
-          "cave_wall", "cave_floor", "cave_ceiling"]
+          "cave_wall", "cave_floor", "cave_ceiling",
+          "bog_wall", "bog_floor", "bog_ceiling"]
 
 
 def to_image(a):

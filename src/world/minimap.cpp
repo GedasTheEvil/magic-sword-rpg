@@ -46,6 +46,10 @@ std::vector<MapTone> minimapTones(const IndoorMap& map, const Tables& tables, co
 				tones.push_back(MapTone::None);
 				continue;
 			}
+			if (map.water && shown->floorAt(x, z) < *map.water) { // plan bog-cave
+				tones.push_back(MapTone::Water);
+				continue;
+			}
 			const TextureRow* texture = tables.texture(
 				shown->floorTexture.empty() ? map.floorTexture : shown->floorTexture
 			);

@@ -224,6 +224,12 @@ decor rock_low 66 121 yaw 140
 decor rock_low 62 122 yaw 200
 decor rock_flat 70 120 yaw 10
 # The bog Raganų raistas: dead trees, bog birches, reeds round its pools.
+# The mouth of the bog cave (plan bog-cave): a hummock at the deepest pool's south shore (raised with terrain.py), the
+# plank door in its boulders to the north, over the water; its `door` line at the leaf. An old dead tree on top.
+decor cave_door 382 146 yaw 180
+decor tree_dead 384.5 154 yaw 140
+decor rock_low 378.6 147 yaw 60
+decor reeds 386 146.5 yaw 75
 decor reeds 402.69 189.46 yaw 242.5
 decor reeds 410.57 134.55 yaw 35.1
 decor reeds 408.76 188.37 yaw 28.2
@@ -246,7 +252,7 @@ decor reeds 386.1 155.19 yaw 160.8
 decor reeds 374.22 199.47 yaw 309.5
 decor reeds 367.74 150.99 yaw 240
 decor reeds 420.69 158.46 yaw 124.6
-decor reeds 380.16 151.49 yaw 359.6
+decor reeds 373.5 149.5 yaw 359.6
 decor reeds 389.4 184.34 yaw 268.2
 decor reeds 365.48 155.12 yaw 201.9
 decor reeds 387.93 164.62 yaw 31.1
@@ -1478,6 +1484,7 @@ door 262.42 258.39 screen fire_guild yaw 123.7
 door 216.79 238.48 screen air_guild yaw 197.7
 door 276.45 112 screen missionary_house yaw 270
 door 244 320 screen laumkiemis_stable yaw 90
+door 382 146 map bog-cave entrance mouth yaw 0
 door 58 119 map bat-cave entrance mouth yaw 90
 
 # The villagers in the street (plan village-walkers; npcs.tsv): the boy Linas about the yard, the farmer Rimvydas
