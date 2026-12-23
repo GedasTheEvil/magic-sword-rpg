@@ -131,7 +131,7 @@ Saved data names things so that a content change keeps old saves loading (AGENTS
 * enums by their names (`SKILL_NAMES`, `CONDITION_NAMES`, `RANK_NAMES`), never by their number: `Character::skills`
   and `conditions` are indexed by the enum, and a value added mid-enum (a new skill) moves the ones after it;
 * table rows by their ids (`items/*.tsv`, `monsters.tsv`, `npcs.tsv`), never by their row's index;
-* things placed on a map by their stable key: a `monster` or `forage` line's `id KEY` when given, else its row id and
+* things placed on a map by their stable key: a `monster`, `forage` or `item` line's `id KEY` when given, else its row id and
   its ordinal among that row's lines (`rat:2`), and `#N` its number in the line's group (`rat:2#0`; `lineKey`,
   `groupKey`, `src/world/map_lines.h`); a villager by its walker line (`walker:villager:2`); a mover by its sector
   and part (`gate:ceil`, `moverKey`); a struck spell mark by its id (`mark`, plan fire-proving-grounds). Never by the place in a vector or the line number.

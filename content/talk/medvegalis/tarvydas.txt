@@ -1,0 +1,15 @@
+# Tarvydas, the old sorcerer who lives apart from Medvėgalis (plan promotion-quests: the Sorcerer's second promotion).
+greeting
+Wipe your feet, or don't. The floor has seen worse than mud. It has seen me at forty, with a new spell.
+
+topic house The house
+They asked me to live a little further off. Then, after the hay barn, a little further again. It is quiet here, and I
+have a good view of the weather.
+
+topic proofs The proofs
+The four guilds teach you to use an element. That is a trade, like a smith's. The proofs ask something else: whether you
+can stand in a place that belongs to it, and still be let out.
+
+topic fire Fire keepers
+There were always people in Pagirys who kept the fire. The ones who built the proving grounds were stricter than
+Zygaudas ever was. Whatever they locked, they locked with fire. Go in without a fire spell and you will see one room.

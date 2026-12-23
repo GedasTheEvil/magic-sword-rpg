@@ -1,6 +1,6 @@
 # Second-tier promotion: a quest per class
 
-Status: draft 2026-12-20, size M, needs, [bog-cave](solved/bog-cave.feature.md), [alchemy-elements](solved/alchemy-elements.feature.md) first. Needs first: [pagan-town](solved/pagan-town.feature.md). Needs first: [order-town](order-town.feature.md). Needs first: [slavic-town](slavic-town.feature.md).
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs, [bog-cave](solved/bog-cave.feature.md), [alchemy-elements](solved/alchemy-elements.feature.md) first. Needs first: [pagan-town](solved/pagan-town.feature.md). Needs first: [order-town](order-town.feature.md). Needs first: [slavic-town](slavic-town.feature.md).
 
 ## Idea
 
@@ -82,6 +82,32 @@ This plan builds the promotion and the five second-tier quests.
   potions in another, each paying its share of the experience; the promotion with the last. The expert potions, which
   the user did not name, are a go of their own (the agent's reading): four shares, a quarter each.
 
+## Built
+
+* A quest row gained `promote CLASS_ROW` and `part`, a goal gained `pieces` ([design.md](../design.md#quests), Stages and
+  Promotions). Saved: `quest-piece ID NAME`, none in an old save. A map line `item` lays a quest item on the ground
+  ([design.md](../design.md#maps)).
+* Whole now: the Fighter's and the Hunter's. In part: the Herbalist's three lots of four, the Sorcerer's one proof of
+  four, the Missionary's bell.
+
+Decided by the agent (all numbers and names in tables, easy to change):
+
+* The people: Sieghard, the master of arms, in the commander's hall in Ritterburg; Tikhon, in an izba over the ford from
+  Belozersk; Milda, the žiniuonė, and Tarvydas, an old sorcerer, in Medvėgalis; Father Dietmar himself for the bell.
+* A whole quest 8000 experience each, a quarter 2000, the bell 2000; gold 1000 (Fighter, Hunter) and 500 (Herbalist, with
+  the last lot).
+* **The master potions**: the draft took them as bought or found, but `alchemy.tsv` has no master mix, so no such potion
+  exists. That lot stays missing; Milda says that nobody in the land teaches that hand; it opens by itself with plan
+  [alchemy-master](alchemy-master.feature.draft.opus.md). The other way, a smaller last lot now, is one word in `quests.tsv`.
+* The expert lot is one of every expert mix (13 potions).
+* The honorary award goes to all four, only when the party has no member of the class, whatever their tier.
+* The bear: 260 health, 4d8 a blow, faster than a walking party, 20 m sight. For a party of about level 10 with bows.
+* The scenario command `quest ID met`, for the play-tests of a kill quest's reward.
+
 ## Play-test
 
-* A play script with a Fighter at the quest's end: the reward promotes him to Champion, the Stats page shows it.
+* `bin/game --play tests/play/promotion-quests.txt`: the Hunter's, start to end: Tikhon, the bear in the west, back.
+* `bin/game --play tests/play/promotion-quests.fighter.txt`: Sieghard's reward, the bog cave cleared: Champion on the Stats page.
+* `bin/game --play tests/play/promotion-quests.bell.txt`: the bell by the road; clear a pack; to Father Dietmar.
+* `bin/game --play tests/play/promotion-quests.sorcerer.txt`: the Proof of fire to Tarvydas: a quarter, "(1 of 4)" on the Awards page (I, then A).
+* `bin/game --play tests/play/promotion-quests.herbalist.txt`: three lots to Milda, the fourth missing.

@@ -157,10 +157,10 @@ townsfolk came with the first wagons; the Balts outside the walls were beaten a 
 their tongue and pay a tithe: neither side of the wall is cruel, and neither has forgiven the other.
 
 **The fort's church** (the user, 2026-12-20; plans [fort-church](plan/fort-church.feature.draft.opus.md),
-[fort-temple](plan/fort-temple.feature.draft.opus.md)): while the fort is rebuilt, the Order's prior in Ritterburg
-offers to ordain the party's Missionary if it builds a house of God in the fort's village. The Order sends a
-stonemason and the stone; the party hires a carpenter (a worker from a town's street, or the Baltic town's master
-carpenter, dear). The church stands bare until the path is chosen. On the Christian path a priest comes and crosses
+[fort-temple](plan/fort-temple.feature.draft.opus.md); changed by the user, 2026-12-23): it is the second part of the Missionary's second
+promotion. The first: Father Dietmar in Kernavė asks for a church bell that broke on the north road (a merchant's cart,
+wolves, the horses bolted; the merchant hides for shame and is never met). The bell goes to be mended. Then, once the
+fort is the party's, he gives an allowance to hire craftsmen, who raise a church in its village. The church stands bare until the path is chosen. On the Christian path a priest comes and crosses
 go up. On the Pagan path a Krivis takes it: Baltic signs, an eternal fire, sacred plants round it.
 
 Open: what the restored fort gives in play beyond taxes (a home base: rest, storage?).
@@ -185,8 +185,8 @@ gods' people see a party gone to the Order the same way. After the choice, in th
 hostile but guards are. This is not the bitter enmity both sides feel for the devil worshippers: it is betrayal (plan
 [path-hostility](plan/path-hostility.feature.draft.opus.md)).
 
-The Order's betrayal is also a lost investment (the user, 2026-12-20): it promoted the party's Missionary and paid
-for the fort's church, hoping for a church of its own in the pagan lands. A party that then turns Pagan gives that
+The Order's betrayal is also a lost investment (the user, 2026-12-20): it promoted the party's Missionary (through Father Dietmar
+in Kernavė) and paid for the craftsmen of the fort's church, hoping for a church of its own in the pagan lands. A party that then turns Pagan gives that
 church to a Krivis, and the Cleric it ordained becomes a Vaidila: the Order trusted the party, and the party chose
 someone else.
 

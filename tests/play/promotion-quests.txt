@@ -1,0 +1,17 @@
+# Plan promotion-quests, Hunter: at Tikhon's izba north of Belozersk with two level 10 hunters: take his quest, then west over the rise to the old bear, and back.
+map belozersk
+at 449 92
+face 0
+time 11:00
+weather clear
+class 1 hunter 10
+class 2 hunter 10
+class 3 missionary 10
+class 4 sorcerer 10
+skill 1 bow expert 8
+skill 2 bow expert 8
+wear 1 composite_bow
+wear 2 bow
+give 3 potion_healing
+give 3 potion_healing
+give 3 potion_healing

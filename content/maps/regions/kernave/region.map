@@ -489,7 +489,6 @@ decor tree_oak 493.79 343.32 yaw 176
 decor tree_pine 485.47 330.76 yaw 230
 decor tree_pine 1.07 61.98 yaw 136
 decor tree_pine 355.01 87.27 yaw 141
-decor tree_spruce 345.73 63.1 yaw 334
 decor bush_hazel 350.76 463.62 yaw 158
 decor tree_birch 486.27 361.99 yaw 144
 decor fern 108.76 388.37 yaw 85
@@ -1094,3 +1093,12 @@ decor barrel 308 347 yaw 270
 # The stable inside the south gate, west of the river road, its door to it (plan coach): the coach to Laumkiemis.
 decor stable 285.5 363 yaw 81.3
 door 287.97 363.38 screen kernave_stable yaw 261.3
+
+# plan promotion-quests: the merchant's broken cart and the church bell among the rocks, twelve metres east of the north
+# road beyond the ford. The bell lies there from the first day, whether the quest is given or not.
+decor cart_broken 348 57 yaw 125
+item broken_bell 352 60 yaw 205 id north_road_bell
+decor rock_low 353.6 58.7 yaw 30
+decor rock_flat 351.5 62.4 yaw 80
+decor rock_low 354.4 62.9 yaw 170
+decor rock_tall 357 59.6 yaw 300

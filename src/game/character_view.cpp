@@ -4,6 +4,7 @@
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
 #include "../rules/awards.h"
+#include "../rules/quests.h"
 #include <algorithm>
 #include <format>
 #include <optional>
@@ -363,7 +364,7 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 	for (const AwardLine& line : page.lines) {
 		const Rect& r = line.rect;
 		if (line.quest != nullptr) // plan village-quests
-			ui::textMiddle(body_, r.x + 2.f, r.cy(), line.quest->log.c_str(), ink.ink);
+			ui::textMiddle(body_, r.x + 2.f, r.cy(), questLogLine(*frame.party, *line.quest).c_str(), ink.ink);
 		else if (line.award == nullptr)
 			ui::textMiddle(
 				body_,
@@ -403,13 +404,17 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 		if (const AwardLine* line = awardLineAt(page, frame.x, frame.y)) {
 			// Its row, then the longer text (a current quest: what its giver asked) wrapped to a readable width.
 			const bool quest = line->quest != nullptr;
-			std::string text = quest ? line->quest->log : awardText(*frame.partyTables, c, *line->award);
+			std::string text = quest ? questLogLine(*frame.party, *line->quest)
+									 : awardText(*frame.partyTables, c, *line->award);
 			for (const std::string& part : ui::wrap(
 					 small_,
 					 quest ? line->quest->offer : awardText(*frame.partyTables, c, *line->award, true),
 					 60.f
 				 ))
 				text += "\n" + part;
+			if (quest) // plan promotion-quests: a quest in pieces, what is brought and missing
+				for (const std::string& part : ui::wrap(small_, piecesText(*frame.party, *line->quest), 60.f))
+					text += "\n" + part;
 			ui::info(line->rect, text);
 			return;
 		}

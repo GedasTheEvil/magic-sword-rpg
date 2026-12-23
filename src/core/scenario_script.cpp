@@ -32,7 +32,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
 	CommandDef{Cmd::Know, "know", "ID", true, false},
 	CommandDef{Cmd::Forget, "forget", "ID", true, false},
-	CommandDef{Cmd::Quest, "quest", "ID [done]", true, false},
+	CommandDef{Cmd::Quest, "quest", "ID [met|done]", true, false},
 	CommandDef{Cmd::Reputation, "reputation", "FACTION N", true, false},
 	CommandDef{Cmd::Gold, "gold", "N", true, false},
 	CommandDef{Cmd::Food, "food", "N", true, false},
@@ -269,11 +269,11 @@ std::string parseSetupArgs(Command& c) {
 			return "one word";
 		c.word = w[0];
 		return {};
-	case Cmd::Quest: // member 1: done (plan travel-locks)
-		if (w.empty() || w.size() > 2 || (w.size() == 2 && w[1] != "done"))
-			return "ID [done]";
+	case Cmd::Quest: // member 1: done (plan travel-locks), 2: met (plan promotion-quests)
+		if (w.empty() || w.size() > 2 || (w.size() == 2 && w[1] != "done" && w[1] != "met"))
+			return "ID [met|done]";
 		c.word = w[0];
-		c.member = w.size() == 2 ? 1 : 0;
+		c.member = w.size() < 2 ? 0 : w[1] == "done" ? 1 : 2;
 		return {};
 	case Cmd::Reputation: { // plan reputation
 		const std::optional<int> n = w.size() == 2 ? whole<int>(w[1]) : std::nullopt;

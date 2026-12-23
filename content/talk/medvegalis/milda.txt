@@ -1,0 +1,14 @@
+# Milda, the žiniuonė (wise woman) of Medvėgalis (plan promotion-quests: the Herbalist's second promotion).
+greeting
+Come in, mind your head, touch nothing that is hanging. If somebody is bleeding, say so now and sit down later.
+
+topic knowing What a žiniuonė knows
+Which root, which moon, which words. Mostly which root. The words are so that people hold still.
+
+topic colours The colours
+Every plant has one of five colours in it, whatever its flower looks like. Yellow, red, blue, white, black. Once you
+see them you cannot stop. I have not enjoyed a meadow in thirty years.
+
+topic mixing Mixing
+Two potions poured together make a third, or a hole in the table. Anyone can brew the simple ones. For the next hand you
+need a teacher, and a table you do not love.

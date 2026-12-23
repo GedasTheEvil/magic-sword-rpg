@@ -1,0 +1,14 @@
+# Tikhon, the old hunter in the glade north of Belozersk (plan promotion-quests: the Hunter's second promotion). He holds
+# with neither the Order nor the Balts.
+greeting
+Heard you at the ford. And at the fallen birch. And when you talked about lunch. Well, come in, you are here now.
+
+topic forest The forest
+It is not mine. I only live in it, and I try not to be a nuisance. That is more than a town ever managed.
+
+topic sides Knights and Balts
+Both come by. One wants to sell me a god, the other wants to know if the first one was here. I give them tea. My furs go
+to whoever pays, and the bears do not ask who won.
+
+topic tracks Reading a track
+Do not look at the print. Look at what is next to it. A bear that is only walking leaves the ants alone.

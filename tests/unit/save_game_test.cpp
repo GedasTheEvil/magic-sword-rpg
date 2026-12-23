@@ -60,6 +60,7 @@ GameState playedGame() {
 	g.party.gold = 1234;
 	g.party.food = 5;
 	g.party.quests["granary_rats"] = {.given = true, .met = true, .done = false};
+	g.party.quests["four_proofs"] = {.given = true, .met = false, .done = false, .faction = "", .pieces = {"fire"}};
 	g.party.bought["smith"]["dagger"] = 2;
 	g.party.buffs.push_back(
 		{.spell = "torchlight",
@@ -157,6 +158,7 @@ TEST_CASE("save-load: a save loads back the same party and world, and writes the
 	CHECK(back->selected == 2);
 	CHECK(back->party.gold == 1234);
 	CHECK(back->party.quests.at("granary_rats").met);
+	CHECK(back->party.quests.at("four_proofs").pieces == std::set<std::string>{"fire"});
 	CHECK(back->party.bought.at("smith").at("dagger") == 2);
 	const Character& c = back->party.members[1];
 	CHECK(c.conditions.test(static_cast<size_t>(Condition::Weak)));
@@ -203,6 +205,20 @@ TEST_CASE("save-load: an older save lacking a tag loads with its default; a newe
 	CHECK(old->party.food == START_FOOD);
 	CHECK(old->talkRng.raw() == Rng{7}.raw());
 	CHECK(warnings.empty());
+
+	// A save before the quests in pieces: none brought; a piece the quest does not have (plan promotion-quests).
+	const std::unique_ptr<GameState> noPieces = load(without(text, "quest-piece"), warnings, error);
+	REQUIRE_MESSAGE(noPieces, error);
+	CHECK(noPieces->party.quests.at("four_proofs").given);
+	CHECK(noPieces->party.quests.at("four_proofs").pieces.empty());
+	CHECK(warnings.empty());
+	std::string odd = text;
+	odd.insert(odd.find("quest-piece\tfour_proofs"), "quest-piece\tfour_proofs\tcheese\n");
+	const std::unique_ptr<GameState> oddOne = load(odd, warnings, error);
+	REQUIRE_MESSAGE(oddOne, error);
+	CHECK(oddOne->party.quests.at("four_proofs").pieces == std::set<std::string>{"fire"});
+	CHECK(warnings.size() == 1);
+	warnings.clear();
 
 	std::string newer = text;
 	newer.insert(newer.find("\ngold\t") + 1, "weather-memory\train\t3\n");

@@ -1,5 +1,6 @@
 #include "save_game.h"
 #include "inventory.h"
+#include <algorithm>
 #include <charconv>
 #include <format>
 #include <optional>
@@ -453,7 +454,16 @@ class Reader {
 				return true;
 			}
 			// Whose land it was given in (plan reputation): missing in an older save, nobody's.
-			party.quests[std::string(at(1))] = {given != 0, met != 0, done != 0, has(5) ? std::string(at(5)) : ""};
+			party.quests[std::string(at(1))] = {given != 0, met != 0, done != 0, has(5) ? std::string(at(5)) : "", {}};
+			return true;
+		}
+		if (tag == "quest-piece") { // plan promotion-quests: missing in an older save, none brought
+			const QuestRow* quest = t_.partyTables.quest(at(1));
+			if (quest == nullptr ||
+				std::ranges::find(quest->goal.pieces, at(2), &QuestPiece::name) == quest->goal.pieces.end())
+				warn(std::format("unknown piece '{}' of quest '{}' dropped", at(2), at(1)));
+			else
+				party.quests[std::string(at(1))].pieces.emplace(at(2));
 			return true;
 		}
 		if (tag == "reputation") { // plan reputation: missing in an older save, 0 with everyone
@@ -748,6 +758,9 @@ std::string writeSave(const GameState& g, const SaveHead& head) {
 	out.put("food", g.party.food);
 	for (const auto& [id, q] : g.party.quests)
 		out.put("quest", id, q.given, q.met, q.done, q.faction);
+	for (const auto& [id, q] : g.party.quests)
+		for (const std::string& piece : q.pieces)
+			out.put("quest-piece", id, piece);
 	for (const auto& [id, s] : g.party.standing)
 		out.put("reputation", id, s.points, s.donations, s.donatedFrom);
 	for (const auto& [shop, items] : g.party.bought)

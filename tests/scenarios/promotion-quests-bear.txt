@@ -1,0 +1,16 @@
+# Plan promotion-quests: the old bear north of Belozersk sees two hunters from 6 m, comes, strikes, and dies; the quest
+# met.
+map belozersk
+time 11:00
+weather clear
+size 640x360
+class 1 hunter 10
+class 2 hunter 10
+quest old_bear
+at 391 45
+face 90
+wait 55
+shot blow
+kill
+wait 80
+shot dead

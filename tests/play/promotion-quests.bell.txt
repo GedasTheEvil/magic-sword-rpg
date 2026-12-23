@@ -1,0 +1,6 @@
+# Plan promotion-quests, Missionary: on Kernave's north road beyond the ford; the bell lies east among rocks by the broken cart; bring it to Father Dietmar in the church on the square.
+map kernave
+at 340 72
+face 330
+time 11:00
+weather clear

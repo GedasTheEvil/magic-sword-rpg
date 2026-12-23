@@ -1,0 +1,30 @@
+# Plan promotion-quests: Milda's house in Medvėgalis: the reagents and the normal potions brought, two lots at once.
+map medvegalis
+time 11:00
+weather clear
+class 2 herbalist 9
+give 2 bilberry
+give 2 lingonberry
+give 2 wormwood
+give 2 snowdrop
+give 2 nightshade
+give 2 potion_antidote
+give 2 potion_healing
+give 2 potion_mana
+give 2 essence_body
+give 2 essence_fire
+at 264.7 321.2
+face 192
+wait 3
+shot house
+use
+wait 3
+shot talk
+click 53.8 69
+wait 2
+expect quests == 2
+click 53.8 69
+wait 2
+expect quests_done == 0
+expect items 2 <= 4
+shot part

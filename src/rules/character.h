@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -96,6 +97,7 @@ constexpr int START_GOLD = 200;
 struct QuestProgress {
 	bool given = false, met = false, done = false;
 	std::string faction; // whose land it was given in (plan reputation); empty: nobody's, or an old save's
+	std::set<std::string> pieces; // of a quest in stages, the pieces brought, by name (plan promotion-quests)
 };
 
 // How the party stands with a faction (plan reputation, reputation.h).

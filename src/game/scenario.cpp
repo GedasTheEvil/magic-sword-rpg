@@ -691,6 +691,8 @@ void grantAwards(const PartyTables& tables, Party& party, std::vector<std::strin
 				);
 			else {
 				party.quests[c.word].given = true;
+				if (c.member == 2) // plan promotion-quests: a kill goal met, its reward to fetch
+					party.quests[c.word].met = true;
 				if (c.member == 1) // plan travel-locks
 					party.quests[c.word].met = party.quests[c.word].done = true;
 			}

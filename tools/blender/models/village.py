@@ -64,6 +64,8 @@ The village props (plan village-props):
   peonies, marigolds, lilies and rue. Boxes: the bed, 0.6 m high (jumped over, not walked through).
 * cart, cart_hay: a two-wheeled farm cart, ladder sides, its shafts forward (+z) resting on the ground (the cart tips
   forward on its axle); cart_hay loaded with hay. Boxes: the bed and wheels, the shafts low.
+* cart_broken, bell_broken (plan promotion-quests): the cart with a wheel off, down on that side; a cracked bronze church
+  bell on its side, 0.8 m across the mouth.
 * barrel, barrel_stack: a stave beer barrel with four iron hoops, 0.9 m high, standing; three on their sides on two
   chocks, two below and one on top. Box: the one round its model.
 
@@ -193,11 +195,11 @@ from trees import colour_ramp, fresh, lumpy, multiply, noise_ramp, normal_z, rev
 COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
-          "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
+          "flower_bed_long", "cart", "cart_hay", "cart_broken", "bell_broken", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
           "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
           "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall", "pirtis"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
-            "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512,
+            "cart": 512, "cart_hay": 512, "cart_broken": 512, "bell_broken": 512, "barrel": 512, "barrel_stack": 512,
             "cellar_door": 512, "guard_tent": 512, "archery_target": 512,
             "pirtis": 2048}  # default 1024
 # Thin parts that would get less than a texel across (glazing bars, hinges): their tag's scale in the unwrap.
@@ -279,6 +281,8 @@ COL = {
     "wort": (0.80, 0.56, 0.06),
     "heather": (0.44, 0.20, 0.42),
     "gold": (0.72, 0.50, 0.14),
+    "bronze": (0.25, 0.165, 0.065),
+    "verdigris": (0.13, 0.24, 0.17),
     "paint_violet": (0.20, 0.09, 0.33),
     "tarred": (0.135, 0.080, 0.045),
     "tarred_dark": (0.05, 0.030, 0.018),
@@ -565,6 +569,18 @@ def flat_material(name, col, speckle=0.15, glow=None):
     return mat
 
 
+def bronze_material():
+    """An old bell's bronze: brown metal, verdigris in blotches and where the rain runs down."""
+    mat, nt = fresh("village_bronze")
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    green = noise_ramp(nt, coord, 3.5, 6.0, (0.45, 0.0), (0.7, 1.0), stretch=(1.6, 1.6, 0.7), rough=0.7)
+    out = colour_ramp(nt, green.outputs["Color"], [(0.0, COL["bronze"]), (0.5, tuple(c * 0.8 for c in COL["bronze"])), (1.0, COL["verdigris"])])
+    grain = noise_ramp(nt, coord, 18.0, 4.0, (0.35, 0.75), (0.65, 1.15))
+    out = multiply(nt, out, [grain.outputs["Color"]])
+    nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
 def materials():
     M = {"wood_" + a: wood_material(a) for a in "xyz"}
     M.update({"planks_" + a: planks_material(a) for a in "xyz"})
@@ -576,6 +592,7 @@ def materials():
         "trim": flat_material("trim", "trim", 0.1),
         "pane": flat_material("pane", "pane", 0.3),
         "iron": flat_material("iron", "iron", 0.25),
+        "bronze": bronze_material(),
         "leather": flat_material("leather", "leather", 0.25),
         "ember": flat_material("ember", "ember", glow="ember_glow"),
         "water": flat_material("water", "water", 0.2),
@@ -1480,11 +1497,11 @@ def build_flower_bed_long(b, M):
         flower(b, M, ("marigold", "lily", "peony", "rue")[i % 4], x, 0.12 * (1 if i % 2 else -1), h, rnd)
 
 
-def cart(b, M, hay):
+def cart(b, M, hay, broken=False):
     before = len(b.verts)
     zc, rim, track = 0.62, 0.52, 0.78
     # The wheels: a rim, an iron tyre, a hub, ten spokes.
-    for s in (-1, 1):
+    for s in (-1,) if broken else (-1, 1):
         x = s * track
         for rr, rx, ry, mat in ((rim, 0.05, 0.035, M["wood_x"]), (rim + 0.057, 0.012, 0.04, M["iron"])):
             ring = [((x, rr * math.cos(t), zc + rr * math.sin(t)), rx, ry) for t in (2 * math.pi * i / 20 for i in range(20))]
@@ -1500,7 +1517,8 @@ def cart(b, M, hay):
     zf, y0, y1 = zc + 0.2, -1.0, 1.25
     for s in (-1, 1):
         b.add(log((s * 0.45, y1, zf - 0.08), (s * 0.45, y0, zf - 0.08), 0.06), M["wood_y"], "root", "beam")
-        b.add(log((s * 0.45, y0, zf - 0.08), (s * 0.33, -3.1, zf - 0.08), 0.05), M["wood_y"], "root", "shaft")
+        end = V((s * 0.45, y0, zf - 0.08)).lerp(V((s * 0.33, -3.1, zf - 0.08)), 0.42 if broken and s > 0 else 1.0)
+        b.add(log((s * 0.45, y0, zf - 0.08), tuple(end), 0.05), M["wood_y"], "root", "shaft")
         for z, r in ((zf + 0.04, 0.03), (zf + 0.47, 0.035)):
             b.add(log((s * 0.56, y1, z), (s * 0.56, y0, z), r), M["wood_y"], "root", "side")
         for i in range(8):
@@ -1517,6 +1535,63 @@ def cart(b, M, hay):
     tilt = math.atan2(tip.y, -tip.x) + math.asin((zc - 0.05) / tip.length)
     rot, pivot = Matrix.Rotation(tilt, 3, "X"), V((0, 0, zc))
     b.verts[before:] = [pivot + rot @ (p - pivot) for p in b.verts[before:]]
+
+
+def build_cart_broken(b, M):
+    """The cart with its right wheel off: down on that side, one shaft snapped short; the wheel flat on the ground beside
+    it, a spoke or two gone (plan promotion-quests: the bell's cart)."""
+    cart(b, M, False, broken=True)
+    low = lambda a: min((Matrix.Rotation(a, 3, "Y") @ (p - V((-0.78, 0, 0)))).z for p in b.verts if p.x > 0)  # noqa: E731
+    angle = 0.0
+    while low(angle) > 0.0 and angle < 0.9:
+        angle += 0.01
+    rot, pivot = Matrix.Rotation(angle, 3, "Y"), V((-0.78, 0, 0))
+    b.verts[:] = [pivot + rot @ (p - pivot) for p in b.verts]
+    c, rim = V((1.75, -1.1, 0.07)), 0.52
+    ring = [(tuple(c + V((rim * math.cos(t), rim * math.sin(t), 0.05 * math.sin(t)))), 0.035, 0.05) for t in (2 * math.pi * i / 20 for i in range(20))]
+    b.add(tube(ring, sub=1, n=6, ref=V((0, 0, 1)), closed=True, caps=(False, False)), M["wood_x"], "root", "wheel")
+    b.add(tube([(tuple(c + V((0, 0, -0.1))), 0.1, 0.1), (tuple(c + V((0, 0, 0.1))), 0.08, 0.08)], sub=1, n=10, ref=V((1, 0, 0))), M["wood_z"], "root", "hub")
+    for i in range(10):
+        if i in (2, 3, 7):
+            continue
+        t = 2 * math.pi * (i + 0.5) / 10
+        d = V((math.cos(t), math.sin(t), 0.1 * math.sin(t)))
+        b.add(log(tuple(c + d * 0.08), tuple(c + d * (rim - 0.03)), 0.022, n=5), M["wood_x"], "root", "spoke")
+
+
+def build_bell_broken(b, M):
+    """A church bell 0.8 m across the mouth, on its side, sunk a little into the ground: a crack from the lip up to the
+    shoulder, a piece of the rim gone. Bronze; four loops at its crown, the clapper hanging out of it."""
+    n = 40
+    outer = [(0.0, 0.7), (0.15, 0.7), (0.2, 0.67), (0.225, 0.6), (0.24, 0.48), (0.262, 0.34), (0.3, 0.2), (0.36, 0.08), (0.4, 0.0)]
+    inner = [(0.375, 0.0), (0.32, 0.09), (0.262, 0.21), (0.225, 0.35), (0.2, 0.5), (0.16, 0.62), (0.0, 0.64)]
+    verts, faces, fuv = revolve(outer + inner, n)
+
+    def gone(f):
+        mid = sum((verts[i] for i in f), V()) / len(f)
+        if mid.xy.length < 0.17:
+            return False
+        a, top = math.degrees(math.atan2(mid.y, mid.x)), 0.5
+        width = 4.6 + 5.0 * max(0.0, 1 - mid.z / 0.5)  # the crack, widest at the lip
+        return (abs(a - 4.5) < width and mid.z < top) or (4 < a < 48 and mid.z < 0.1)
+
+    kept = [k for k, f in enumerate(faces) if not gone(f)]
+    faces, fuv = [faces[k] for k in kept], [fuv[k] for k in kept]
+    # On its side, the mouth to the front and a little down, the break upwards.
+    rot = Matrix.Rotation(math.radians(98), 3, "X") @ Matrix.Rotation(math.radians(62), 3, "Z")
+    raw = [rot @ p for p in verts]
+    shift = V((0, 0.35, -min(p.z for p in raw) - 0.06))
+    place = lambda geo: transform(geo, lambda p: rot @ p + shift)  # noqa: E731
+    b.add(([p + shift for p in raw], faces, fuv), M["bronze"], "root", "bell")
+    for z, r, w in ((0.045, 0.383, 0.013), (0.53, 0.236, 0.008), (0.57, 0.231, 0.008)):  # raised bands, open at the break
+        arc = [math.radians(a) for a in range(52, 351, 13)]
+        b.add(place(tube([((r * math.cos(t), r * math.sin(t), z), w, w) for t in arc], sub=1, n=6, ref=V((0, 0, 1)))), M["bronze"], "root", "band")
+    for a in (0, 90, 180, 270):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        b.add(place(tube([((0.13 * c, 0.13 * s, 0.68), 0.022, 0.022), ((0.12 * c, 0.12 * s, 0.78), 0.022, 0.022), ((0.02 * c, 0.02 * s, 0.81), 0.024, 0.024)],
+                         sub=2, n=7, ref=V((-s, c, 0)))), M["bronze"], "root", "crown")
+    b.add(place(tube([((0.02, 0, 0.62), 0.014, 0.014), ((0.1, -0.12, 0.2), 0.016, 0.016), ((0.13, -0.19, 0.03), 0.045, 0.045), ((0.14, -0.21, -0.03), 0.025, 0.025)],
+                     sub=2, n=8, ref=V((1, 0, 0)))), M["iron"], "root", "clapper")
 
 
 def build_cart(b, M):
@@ -3118,6 +3193,8 @@ BUILDERS = {
     "flower_bed_long": build_flower_bed_long,
     "cart": build_cart,
     "cart_hay": build_cart_hay,
+    "cart_broken": build_cart_broken,
+    "bell_broken": build_bell_broken,
     "barrel": build_barrel,
     "barrel_stack": build_barrel_stack,
     "guild_fire": build_guild_fire,

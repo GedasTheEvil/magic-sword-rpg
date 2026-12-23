@@ -1,6 +1,6 @@
 # Awards (plan awards-page, design.md UI): the rows of a character's Awards page, MM's. kind: knowledge (the
 # character's own: plan knowledge-per-person), promotion (the one promoted; class: the class row it promotes
-# to), guild (the character's own membership of a magic guild: plan magic-guilds, a knowledge.tsv row too), quest (all four who did it: plan village-quests). A knowledge's price and start: knowledge.tsv. text: the row;
+# to; `promotion_<row>`, and `honorary_<row>`, all four's in a party with no member of the class: plan promotion-quests), guild (the character's own membership of a magic guild: plan magic-guilds, a knowledge.tsv row too), quest (all four who did it: plan village-quests). A knowledge's price and start: knowledge.tsv. text: the row;
 # info: the right-click's text (default the row's). `{class}` in either: the class's name for the character's sex. The
 # quest and promotion code grants them once it exists; until then the scenario command `award N ID`.
 id	kind	text	info	class
@@ -21,12 +21,22 @@ guild_earth	guild	Guild of Earth	A member of the Guild of Earth: may buy its run
 guild_body	guild	Guild of Body	A member of the Guild of Body: may buy its rune stones and books.	
 guild_spirit	guild	Guild of Spirit	A member of the Guild of Spirit: may buy its rune stones and books.	
 guild_mind	guild	Guild of Mind	A member of the Guild of Mind: may buy its rune stones and books.	
-promotion_fighter_champion	promotion	Promoted to {class}	Made {class} for a deed of arms.	fighter_champion
-promotion_hunter_tracker	promotion	Promoted to {class}	Made {class} for reading the forest's trails.	hunter_tracker
-promotion_missionary_cleric	promotion	Promoted to {class}	Made {class} for a soul won for the faith.	missionary_cleric
-promotion_sorcerer_elementalist	promotion	Promoted to {class}	Made {class} for calling down the storm.	sorcerer_elementalist
-promotion_herbalist_alchemist	promotion	Promoted to {class}	Made {class} for a cure that worked.	herbalist_alchemist
+promotion_fighter_champion	promotion	Promoted to {class}	Proved in the bog cave and made {class} in Ritterburg.	fighter_champion
+promotion_hunter_tracker	promotion	Promoted to {class}	Killed the old bear in the forest of Belozersk and was made {class}.	hunter_tracker
+promotion_missionary_cleric	promotion	Promoted to {class}	Made {class} for a church built in a heathen land.	missionary_cleric
+promotion_sorcerer_elementalist	promotion	Promoted to {class}	Made {class} for the four proofs of the elements.	sorcerer_elementalist
+promotion_herbalist_alchemist	promotion	Promoted to {class}	Made {class} for the work of every colour and every rank.	herbalist_alchemist
+honorary_fighter_champion	promotion	Honorary {class}	Did the deed that makes a Fighter {class}; none of the party was a Fighter.	fighter_champion
+honorary_hunter_tracker	promotion	Honorary {class}	Killed the bear that makes a Hunter {class}; none of the party was a Hunter.	hunter_tracker
+honorary_missionary_cleric	promotion	Honorary {class}	Did the work that makes a Missionary {class}; none of the party was a Missionary.	missionary_cleric
+honorary_sorcerer_elementalist	promotion	Honorary {class}	Brought the proofs that make a Sorcerer {class}; none of the party was a Sorcerer.	sorcerer_elementalist
+honorary_herbalist_alchemist	promotion	Honorary {class}	Brought the work that makes a Herbalist {class}; none of the party was a Herbalist.	herbalist_alchemist
 quest_granary_rats	quest	Cleared the granary of rats	Killed every rat round the granary of Pagirys for the elder.	
 quest_herb_woman	quest	Brought the herb woman her forage	Brought the herb woman of Pagirys chanterelles and bilberries.	
 quest_bat_cave	quest	Cleared the bat cave	Drove the bats out of the cave near Pagirys.	
 quest_answer_call	quest	Answered the duke's call	Brought Duke Vytenis his letter of invitation in Kernavė.	
+quest_proof_bravery	quest	Proved their bravery	Cleared the bog cave of its dead for the master of arms in Ritterburg.	
+quest_old_bear	quest	Killed the old bear	Killed the giant bear in the forest by Belozersk.	
+quest_broken_bell	quest	Brought back the broken bell	Carried the broken church bell from the north road to Father Dietmar in Kernavė.	
+quest_four_proofs	quest	Brought the four proofs	Brought the proofs of fire, air, water and earth to Medvėgalis.	
+quest_spirit_alchemy	quest	The spirit of alchemy	Brought the žiniuonė of Medvėgalis every colour and every rank of the craft.	

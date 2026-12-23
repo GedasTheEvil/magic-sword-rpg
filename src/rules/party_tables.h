@@ -159,10 +159,24 @@ struct KnowledgeRow {
 
 // A quest (plan village-quests, design.md Quests): quests.tsv's row. The person who gives it (an npcs.tsv row) shows
 // its title as a tile beside their topics; its goal, its rewards and what is said at each step (src/rules/quests.h).
+//
+// A piece of a quest in stages (plan promotion-quests; design.md, Stages), brought whole in one go, the pieces in any
+// order: so many of each item; `colours`: reagents of so many different basic colours, one each; `mixes`: so many
+// different mixes of a rank (0: every one), one each, both by alchemy.tsv; `later`: something the game does not have
+// yet.
+struct QuestPiece {
+	enum class Kind : std::uint8_t { Items, Colours, Mixes, Later };
+	std::string name; // saved, and shown with its `_` as spaces ("normal potions")
+	Kind kind = Kind::Items;
+	std::vector<std::pair<std::string, int>> items;
+	int count = 0;
+	Rank rank = Rank::Normal;
+};
 struct QuestGoal {
-	enum class Kind : std::uint8_t { Bring, Kill };
+	enum class Kind : std::uint8_t { Bring, Kill, Pieces };
 	Kind kind = Kind::Bring;
 	std::vector<std::pair<std::string, int>> items; // bring: each item id and how many, taken from the grids
+	std::vector<QuestPiece> pieces; // pieces: the parts, each paying its share of the experience
 	std::string map; // kill: the map (its folder's name) whose monsters...
 	std::vector<std::string> monsters; // ...of these monsters.tsv ids (none: every one) are all dead
 };
@@ -179,11 +193,13 @@ struct QuestRow {
 	QuestGoal goal;
 	int advance = 0; // gold to the purse when it is taken, once (plan quest-deliver)
 	int gold = 0, experience = 0; // the reward: gold to the purse, experience to each member not dead
+	std::string promote; // the tier 2 class row it promotes the party's members of the class to (plan promotion-quests)
 	std::string item; // the reward's item (an items/ row), to the selected one's grid or the next one's; empty: none
 	// How it moves the reputations (plan reputation), each faction id and by how much; empty: REPUTATION_QUEST up with
 	// the faction of the land it was given in.
 	std::vector<std::pair<std::string, int>> reputation;
 	std::string offer, waiting, done; // said when it is given, asked about before the goal is met, rewarded
+	std::string part; // said when a piece is taken and more are missing
 	std::string log; // its line in the quest log (the Awards page's Current quests)
 	int line = 0;
 };

@@ -85,7 +85,7 @@ TEST_CASE("awards: the page's order: knowledge, guilds, promotions, quests, each
 	Character c = party.members[0];
 	const AwardRow& healer = *t.award("promotion_herbalist_alchemist");
 	CHECK(awardText(t, c, healer) == "Promoted to Alchemist");
-	CHECK(awardText(t, c, healer, true) == "Made Alchemist for a cure that worked.");
+	CHECK(awardText(t, c, healer, true) == "Made Alchemist for the work of every colour and every rank.");
 	c.classId = "missionary_dark";
 	const AwardRow named = {"x", AwardKind::Promotion, "Now {class}", "", "missionary_dark", 0};
 	c.sex = Sex::Female;

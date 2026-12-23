@@ -1,0 +1,13 @@
+# Sieghard, Ritterburg's master of arms, in the commander's hall (plan promotion-quests: the Fighter's second promotion).
+greeting
+Stand straight. No, do not salute, you are not mine. Straight is for your own back.
+
+topic arms Master of arms
+The commander decides where the men go. I decide whether they come back. We do not always agree on the numbers.
+
+topic champion A Champion
+Not the strongest one. The one the others look at when it goes wrong. You cannot teach it. You can only send somebody
+into a bad place and see who walks out last.
+
+topic faith The dead
+I have buried men of the Order and I have buried Balts. The spade does not ask. Do not repeat that to the chaplain.

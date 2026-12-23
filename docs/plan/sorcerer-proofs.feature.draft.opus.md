@@ -1,6 +1,6 @@
 # The Sorcerer's promotion: four proofs of the elements from four dungeons
 
-Status: draft 2026-12-20, size M, needs [promotion-quests](promotion-quests.feature.draft.opus.md) first. On hold: an idea for now, the dungeons to refine with the user (2026-12-20).
+Status: draft 2026-12-20, size M, needs [promotion-quests](promotion-quests.feature.md) first. On hold: an idea for now, the dungeons to refine with the user (2026-12-20).
 
 ## Idea
 
@@ -12,7 +12,7 @@ the proof of fire holds monsters with 0 fire resistance, and so on.
 ## Plan
 
 * The quest: a `bring` goal of the four proofs (quest items), given in Medvėgalis (plan pagan-town; plan
-  [promotion-quests](promotion-quests.feature.draft.opus.md): the `promote` reward, the honorary award).
+  [promotion-quests](promotion-quests.feature.md): the `promote` reward, the honorary award).
 * Four dungeons, one per element, each its own map (the bat cave's way), with monsters weak to that element and
   strong against others. Agent's first ideas, to refine with the user: fire, creatures of the cold and the dark
   (the dead, plan bog-dead's rows; or ice); water, something of fire (an aitvaras's nest?); air, things of the earth
@@ -27,7 +27,7 @@ the proof of fire holds monsters with 0 fire resistance, and so on.
   slavic-town), earth at Medvėgalis (the pagans' hill fort; plan pagan-town), air at Ritterburg (the Order's tall
   stone towers by the sea wind; plan order-town). A draft per dungeon when refined, as fire-proving-grounds.
 * The proofs are brought one by one or all at once, a quarter of the experience each, the promotion with the fourth
-  (the user, 2026-12-23). Plan [promotion-quests](promotion-quests.feature.draft.opus.md) builds the quest, with the Proof
+  (the user, 2026-12-23). Plan [promotion-quests](promotion-quests.feature.md) builds the quest, with the Proof
   of fire; this plan adds the other three.
 * Too big for one plan: a draft per dungeon once refined; this one holds the quest and the four proofs.
 

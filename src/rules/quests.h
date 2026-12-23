@@ -9,8 +9,10 @@
 #include "../world/tables.h"
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 // Quests (plan village-quests, design.md Quests): quests.tsv's rows (QuestRow, party_tables.h), the party's progress
@@ -22,8 +24,9 @@
 
 // quests.tsv's columns: id, giver, to, title, award, goal, gold, experience, item, offer, waiting, done, log, needs
 // (quests done before it is offered) advance (gold when it is taken) and
-// reputation (`FACTION:+N[,FACTION:-N]...`, plan reputation). The goal
-// is `bring ITEM N [ITEM N]...` or `kill MAP [MONSTER]...`. Its own errors (a bad goal, an id again) into `errors`.
+// reputation (`FACTION:+N[,FACTION:-N]...`, plan reputation), promote and part (plan promotion-quests). The goal
+// is `bring ITEM N [ITEM N]...`, `kill MAP [MONSTER]...` or `pieces NAME WHAT | NAME WHAT...` (QuestPiece). Its own
+// errors (a bad goal, an id again) into `errors`.
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
 
 // The quests against the other tables: a giver in npcs.tsv, `needs` naming other quests with no circle, a goal's items
@@ -60,6 +63,7 @@ void checkCoachQuests(
 
 enum class QuestStep : std::uint8_t { Offer, Waiting, Ready, Done };
 // Where the party is with a quest: not given yet, given and its goal not met, met (ready for the reward), rewarded.
+// One in pieces waits until its last piece is brought.
 [[nodiscard]] QuestStep questStep(const Party& party, const QuestRow& quest);
 
 // How many of the item (its id) the party's grids hold (the dolls left out).
@@ -75,6 +79,19 @@ questsOf(const PartyTables& tables, const Party& party, std::string_view npc);
 // The quests given and not done (the log's Current quests), in the table's order.
 [[nodiscard]] std::vector<const QuestRow*> currentQuests(const PartyTables& tables, const Party& party);
 [[nodiscard]] int questsDone(const Party& party);
+
+// The items a piece takes out of the grids when the party holds all of it; none when it does not.
+[[nodiscard]] std::optional<std::vector<std::pair<std::string, int>>>
+pieceHeld(const Tables& tables, const Party& party, const QuestPiece& piece);
+// "Brought: fire. Missing: air, water, earth."; empty for a quest not in pieces.
+[[nodiscard]] std::string piecesText(const Party& party, const QuestRow& quest);
+// The quest's line in the log: its `log`, with "(1 of 4)" for one in pieces.
+[[nodiscard]] std::string questLogLine(const Party& party, const QuestRow& quest);
+
+// The promotion to the tier 2 row `to` (MM's: every member of the class at once): each member of the row it promotes
+// from, changed (changeClass) and given the award `promotion_<row>`; a party with no member of the class: all four
+// the award `honorary_<row>`. The message line's text; empty when its members of the class were promoted before.
+std::string promoteParty(const PartyTables& tables, Party& party, const ClassRow& to);
 
 // The quest's tile clicked: a step on (questStep). What the giver says, and the message line's text (empty: none).
 struct QuestTalk {

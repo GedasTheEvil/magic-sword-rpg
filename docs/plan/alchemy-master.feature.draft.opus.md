@@ -23,3 +23,10 @@ at expert or master hardens an item: 80 % protection from being broken compared 
 
 * A play script with a master alchemist: brew and drink an attack potion: the bonus on the Stats page, gone after its time.
 * Drop the hardening potion on a sword: its info box says "Hardened"; the ooze breaks it far less often.
+
+## Waiting for it
+
+* Plan [promotion-quests](promotion-quests.feature.md): the Herbalist's last lot, two different master potions,
+  counts the `master` rows of `alchemy.tsv`: with two or more the quest can be finished. Take the sentence "nobody in
+  this land teaches that hand today" out of Milda's offer (`quests.tsv`) then, and the test's check in
+  `promotion_quests_test.cpp`.

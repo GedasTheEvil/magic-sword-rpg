@@ -1,0 +1,31 @@
+# Plan promotion-quests: Tarvydas' lone house by Medvėgalis: the four proofs offered, the Proof of fire given for a
+# quarter, the log's "(1 of 4)".
+map medvegalis
+time 11:00
+weather clear
+class 4 sorcerer 9
+give 4 proof_of_fire
+at 330 416.3
+face 180
+wait 3
+shot house
+use
+wait 3
+shot talk
+click 53.8 69
+wait 2
+expect quests == 2
+shot offer
+click 53.8 69
+wait 2
+expect xp 1 == 2000
+expect quests == 2
+expect quests_done == 0
+shot part
+key Escape
+wait 2
+key I
+wait 2
+key A
+wait 2
+shot log

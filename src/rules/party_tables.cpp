@@ -756,6 +756,16 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	for (const QuestRow& q : tables.quests)
 		if (const AwardRow* a = tables.award(q.award); a == nullptr || a->kind != AwardKind::Quest)
 			questErrors.add(q.line, "award: no quest award '" + q.award + "' in awards.tsv");
+	for (const QuestRow& q : tables.quests) { // plan promotion-quests
+		if (q.promote.empty())
+			continue;
+		if (const ClassRow* to = tables.classRow(q.promote); to == nullptr || to->tier != 2)
+			questErrors.add(q.line, "promote: '" + q.promote + "' is not a tier 2 class in classes.tsv");
+		for (const std::string& id : {"promotion_" + q.promote, "honorary_" + q.promote})
+			if (const AwardRow* a = tables.award(id);
+				a == nullptr || a->kind != AwardKind::Promotion || a->classId != q.promote)
+				questErrors.add(q.line, "promote: no promotion award '" + id + "' in awards.tsv");
+	}
 	keep(errors, questErrors);
 	MapErrors partyErrors(dir + "/party_default.tsv");
 	for (const CreationChoice& choice : tables.defaultParty)

@@ -1,0 +1,28 @@
+# Plan promotion-quests: Sieghard in the commander's hall in Ritterburg, the bog cave cleared: Darius a Champion.
+map ritterburg
+time 11:00
+weather clear
+size 960x540
+class 1 fighter 10
+quest proof_bravery met
+at 290 146
+face 0
+wait 3
+use
+wait 3
+shot hall
+click 14.2 56.5
+wait 2
+expect npc == sieghard
+click 53.8 69
+wait 2
+expect quests_done == 1
+expect xp 2 == 8000
+shot done
+key Escape
+wait 2
+key I
+wait 2
+click 12.7 66
+wait 2
+shot stats

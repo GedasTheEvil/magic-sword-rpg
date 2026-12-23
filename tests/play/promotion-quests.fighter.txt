@@ -1,0 +1,11 @@
+# Plan promotion-quests, Fighter: before the commander's hall in Ritterburg, the bog cave already cleared: talk to Sieghard, the master of arms; Darius becomes a Champion.
+map ritterburg
+at 290 150
+face 0
+time 11:00
+weather clear
+class 1 fighter 10
+class 2 herbalist 10
+class 3 missionary 10
+class 4 sorcerer 10
+quest proof_bravery met

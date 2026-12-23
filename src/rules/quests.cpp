@@ -7,6 +7,7 @@
 #include <charconv>
 #include <filesystem>
 #include <format>
+#include <map>
 #include <sstream>
 #include <utility>
 
@@ -21,10 +22,88 @@ std::vector<std::string> wordsOf(std::string_view text) {
 	return out;
 }
 
-// `bring ITEM N [ITEM N]...` or `kill MAP [MONSTER]...`; none with the reason in `why`.
+// A count of 1 or more; none with the reason in `why`.
+std::optional<int> parseCount(const std::string& word, std::string& why) {
+	int n = 0;
+	const auto [end, ec] = std::from_chars(word.data(), word.data() + word.size(), n);
+	if (ec != std::errc{} || end != word.data() + word.size() || n < 1) {
+		why = "'" + word + "' is not a count of 1 or more";
+		return std::nullopt;
+	}
+	return n;
+}
+
+// `NAME later`, `NAME colours N`, `NAME mixes RANK N|all` or `NAME ITEM N [ITEM N]...`.
+std::optional<QuestPiece> parsePiece(const std::vector<std::string>& words, std::string& why) {
+	why = "a piece is NAME ITEM N..., NAME colours N, NAME mixes RANK N|all or NAME later";
+	if (words.size() < 2)
+		return std::nullopt;
+	QuestPiece piece;
+	piece.name = words[0];
+	if (words[1] == "later" && words.size() == 2) {
+		piece.kind = QuestPiece::Kind::Later;
+		return piece;
+	}
+	if (words[1] == "colours" && words.size() == 3) {
+		piece.kind = QuestPiece::Kind::Colours;
+		const std::optional<int> n = parseCount(words[2], why);
+		piece.count = n.value_or(0);
+		return n ? std::optional(piece) : std::nullopt;
+	}
+	if (words[1] == "mixes" && words.size() == 4) {
+		piece.kind = QuestPiece::Kind::Mixes;
+		const auto rank = std::ranges::find(RANK_NAMES, words[2]);
+		if (rank == RANK_NAMES.end()) {
+			why = "'" + words[2] + "' is not a rank";
+			return std::nullopt;
+		}
+		piece.rank = static_cast<Rank>(rank - RANK_NAMES.begin());
+		if (words[3] == "all")
+			return piece;
+		const std::optional<int> n = parseCount(words[3], why);
+		piece.count = n.value_or(0);
+		return n ? std::optional(piece) : std::nullopt;
+	}
+	if (words.size() % 2 == 0)
+		return std::nullopt;
+	for (size_t i = 1; i + 1 < words.size(); i += 2) {
+		const std::optional<int> n = parseCount(words[i + 1], why);
+		if (!n)
+			return std::nullopt;
+		piece.items.emplace_back(words[i], *n);
+	}
+	return piece;
+}
+
+// The words after `pieces`, the pieces apart by `|`.
+std::optional<QuestGoal> parsePieces(const std::vector<std::string>& words, std::string& why) {
+	QuestGoal goal;
+	goal.kind = QuestGoal::Kind::Pieces;
+	std::vector<std::string> one;
+	for (size_t i = 1; i <= words.size(); i++) {
+		if (i < words.size() && words[i] != "|") {
+			one.push_back(words[i]);
+			continue;
+		}
+		const std::optional<QuestPiece> piece = parsePiece(one, why);
+		if (!piece)
+			return std::nullopt;
+		if (std::ranges::contains(goal.pieces, piece->name, &QuestPiece::name)) {
+			why = "piece '" + piece->name + "' again";
+			return std::nullopt;
+		}
+		goal.pieces.push_back(*piece);
+		one.clear();
+	}
+	return goal;
+}
+
+// `bring ITEM N [ITEM N]...`, `kill MAP [MONSTER]...` or `pieces ...`; none with the reason in `why`.
 std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 	const std::vector<std::string> words = wordsOf(text);
 	QuestGoal goal;
+	if (!words.empty() && words[0] == "pieces")
+		return parsePieces(words, why);
 	if (!words.empty() && words[0] == "bring") {
 		goal.kind = QuestGoal::Kind::Bring;
 		if (words.size() < 3 || words.size() % 2 == 0) {
@@ -32,14 +111,10 @@ std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 			return std::nullopt;
 		}
 		for (size_t i = 1; i + 1 < words.size(); i += 2) {
-			int n = 0;
-			const std::string& count = words[i + 1];
-			const auto [end, ec] = std::from_chars(count.data(), count.data() + count.size(), n);
-			if (ec != std::errc{} || end != count.data() + count.size() || n < 1) {
-				why = "'" + count + "' is not a count of 1 or more";
+			const std::optional<int> n = parseCount(words[i + 1], why);
+			if (!n)
 				return std::nullopt;
-			}
-			goal.items.emplace_back(words[i], n);
+			goal.items.emplace_back(words[i], *n);
 		}
 		return goal;
 	}
@@ -53,7 +128,7 @@ std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 		goal.monsters.assign(words.begin() + 2, words.end());
 		return goal;
 	}
-	why = "a goal is `bring ITEM N...` or `kill MAP [MONSTER]...`";
+	why = "a goal is `bring ITEM N...`, `kill MAP [MONSTER]...` or `pieces NAME WHAT | NAME WHAT...`";
 	return std::nullopt;
 }
 
@@ -99,18 +174,113 @@ void takeFromGrids(Party& party, std::string_view item, int n) {
 }
 
 // What a done quest gave, for the message line: "Quest done: 150 gold, 300 experience each, a Spear".
-std::string rewardText(const Tables& tables, const QuestRow& quest) {
+std::string rewardText(const Tables& tables, const QuestRow& quest, int experience) {
 	std::vector<std::string> parts;
 	if (quest.gold > 0)
 		parts.push_back(std::format("{} gold", quest.gold));
-	if (quest.experience > 0)
-		parts.push_back(std::format("{} experience each", quest.experience));
+	if (experience > 0)
+		parts.push_back(std::format("{} experience each", experience));
 	if (const ItemRow* item = tables.item(quest.item))
 		parts.push_back(item->name);
 	std::string text = "Quest done";
 	for (size_t i = 0; i < parts.size(); i++)
 		text += (i == 0 ? ": " : ", ") + parts[i];
 	return text;
+}
+
+// One each of the ids in `wanted` the party holds, the first `count` of them; none when it holds fewer.
+std::optional<std::vector<std::pair<std::string, int>>>
+oneOfEach(const Party& party, const std::vector<std::vector<std::string>>& wanted, size_t count) {
+	std::vector<std::pair<std::string, int>> out;
+	for (const std::vector<std::string>& any : wanted) {
+		if (out.size() == count)
+			break;
+		const auto held = std::ranges::find_if(any, [&](const std::string& id) { return countInGrids(party, id) > 0; });
+		if (held != any.end())
+			out.emplace_back(*held, 1);
+	}
+	return out.size() == count ? std::optional(out) : std::nullopt;
+}
+
+void giveAll(const PartyTables& tables, Party& party, int experience) {
+	for (Character& c : party.members)
+		if (!dead(tables, c))
+			giveExperience(c, experience);
+}
+
+// "fire, water"
+std::string pieceNames(const Party& party, const QuestRow& quest, bool brought) {
+	const auto it = party.quests.find(quest.id);
+	std::string text;
+	for (const QuestPiece& p : quest.goal.pieces) {
+		if ((it != party.quests.end() && it->second.pieces.contains(p.name)) != brought)
+			continue;
+		std::string name = p.name;
+		std::ranges::replace(name, '_', ' ');
+		text += (text.empty() ? "" : ", ") + name;
+	}
+	return text;
+}
+
+// The quest is done: the gold, `experience` (all of it, or the last piece's share), the award to all four, the
+// promotion, the reputation; the message line's text.
+std::string reward(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	Party& party,
+	const QuestRow& quest,
+	int experience,
+	std::string_view faction
+) {
+	QuestProgress& done = party.quests[quest.id];
+	done.done = true;
+	party.gold += quest.gold;
+	giveAll(partyTables, party, experience);
+	for (int m = 0; m < PARTY_SIZE; m++)
+		grant(partyTables, party, m, quest.award);
+	std::string message = rewardText(tables, quest, experience);
+	if (const ClassRow* to = partyTables.classRow(quest.promote))
+		if (const std::string text = promoteParty(partyTables, party, *to); !text.empty())
+			message += ". " + text;
+	std::vector<std::pair<std::string, int>> moved = quest.reputation; // plan reputation
+	if (moved.empty())
+		moved.emplace_back(done.faction.empty() ? std::string(faction) : done.faction, REPUTATION_QUEST);
+	for (const auto& [whose, by] : moved)
+		if (const std::string text = changeReputation(tables, party, whose, by); !text.empty())
+			message += ". " + text;
+	return message;
+}
+
+// A quest in pieces asked about: every missing piece the party holds whole is taken and pays its share; the last one
+// does the quest.
+QuestTalk talkPieces(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	Party& party,
+	const QuestRow& quest,
+	std::string_view faction
+) {
+	QuestProgress& progress = party.quests[quest.id];
+	int taken = 0;
+	for (const QuestPiece& piece : quest.goal.pieces) {
+		if (progress.pieces.contains(piece.name))
+			continue;
+		const auto items = pieceHeld(tables, party, piece);
+		if (!items)
+			continue;
+		for (const auto& [id, n] : *items)
+			takeFromGrids(party, id, n);
+		progress.pieces.insert(piece.name);
+		taken++;
+	}
+	if (taken == 0)
+		return {quest.waiting, piecesText(party, quest)};
+	const auto pieces = static_cast<int>(quest.goal.pieces.size());
+	const int experience = quest.experience / pieces * taken;
+	if (static_cast<int>(progress.pieces.size()) >= pieces)
+		return {quest.done, reward(tables, partyTables, party, quest, experience, faction)};
+	giveAll(partyTables, party, experience);
+	return {quest.part, std::format("{} experience each. {}", experience, piecesText(party, quest))};
 }
 
 // Whether a chain of `needs` leads from the quest back to it: it could never be given.
@@ -149,7 +319,9 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 		{"log", true},
 		{"needs"}, // plan quest-deliver
 		{"advance"},
-		{"reputation"} // plan reputation
+		{"reputation"}, // plan reputation
+		{"promote"}, // plan promotion-quests
+		{"part"}
 	};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
@@ -183,6 +355,16 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 			q.reputation = *moved;
 		else
 			r.error("reputation", why);
+		q.promote = r.id("promote");
+		q.part = r.text("part");
+		if (const auto pieces = static_cast<int>(q.goal.pieces.size()); pieces > 0) {
+			if (q.part.empty())
+				r.error("part", "what is said when a piece is taken");
+			if (q.experience % pieces != 0)
+				r.error("experience", std::format("does not divide into {} pieces", pieces));
+			if (!q.item.empty())
+				r.error("item", "a quest in pieces gives none");
+		}
 		if (r.rowOk() && std::ranges::contains(rows, q.id, &QuestRow::id))
 			r.error("id", "'" + q.id + "' again");
 		if (r.rowOk())
@@ -207,6 +389,10 @@ void checkQuests(
 		for (const auto& [item, n] : q.goal.items)
 			if (tables.item(item) == nullptr)
 				e.add(q.line, "goal: no item '" + item + "' in items/");
+		for (const QuestPiece& p : q.goal.pieces)
+			for (const auto& [item, n] : p.items)
+				if (tables.item(item) == nullptr)
+					e.add(q.line, "goal: no item '" + item + "' in items/");
 		if (q.goal.kind == QuestGoal::Kind::Kill && !std::filesystem::is_directory(Paths::findDir(mapsDir, q.goal.map)))
 			e.add(q.line, "goal: no map '" + q.goal.map + "' in " + mapsDir);
 		for (const std::string& m : q.goal.monsters)
@@ -311,6 +497,85 @@ int questsDone(const Party& party) {
 	return static_cast<int>(std::ranges::count_if(party.quests, [](const auto& q) { return q.second.done; }));
 }
 
+std::optional<std::vector<std::pair<std::string, int>>>
+pieceHeld(const Tables& tables, const Party& party, const QuestPiece& piece) {
+	switch (piece.kind) {
+	case QuestPiece::Kind::Later:
+		return std::nullopt;
+	case QuestPiece::Kind::Items:
+		for (const auto& [id, n] : piece.items)
+			if (countInGrids(party, id) < n)
+				return std::nullopt;
+		return piece.items;
+	case QuestPiece::Kind::Colours: {
+		std::map<std::string, std::vector<std::string>> colours; // the basic potion: the reagents that make it
+		for (const AlchemyRow& m : tables.alchemy)
+			if (!m.rank)
+				colours[m.result].push_back(m.input1);
+		std::vector<std::vector<std::string>> wanted;
+		wanted.reserve(colours.size());
+		for (auto& [result, reagents] : colours)
+			wanted.push_back(std::move(reagents));
+		return oneOfEach(party, wanted, static_cast<size_t>(piece.count));
+	}
+	case QuestPiece::Kind::Mixes: {
+		std::vector<std::vector<std::string>> wanted;
+		for (const AlchemyRow& m : tables.alchemy)
+			if (m.rank == piece.rank && !std::ranges::contains(wanted, std::vector{m.result}))
+				wanted.push_back({m.result});
+		if (wanted.empty()) // no such mix in the game yet
+			return std::nullopt;
+		return oneOfEach(party, wanted, piece.count > 0 ? static_cast<size_t>(piece.count) : wanted.size());
+	}
+	}
+	return std::nullopt;
+}
+
+std::string piecesText(const Party& party, const QuestRow& quest) {
+	if (quest.goal.pieces.empty())
+		return {};
+	const std::string brought = pieceNames(party, quest, true), missing = pieceNames(party, quest, false);
+	return (brought.empty() ? "" : "Brought: " + brought + ". ") + (missing.empty() ? "" : "Missing: " + missing + ".");
+}
+
+std::string questLogLine(const Party& party, const QuestRow& quest) {
+	if (quest.goal.pieces.empty())
+		return quest.log;
+	const auto it = party.quests.find(quest.id);
+	return std::format(
+		"{} ({} of {})",
+		quest.log,
+		it == party.quests.end() ? 0 : it->second.pieces.size(),
+		quest.goal.pieces.size()
+	);
+}
+
+std::string promoteParty(const PartyTables& tables, Party& party, const ClassRow& to) {
+	const ClassRow& base = tables.baseClass(to);
+	std::string names;
+	int promoted = 0;
+	bool ofClass = false;
+	for (int m = 0; m < PARTY_SIZE; m++) {
+		Character& c = party.members[static_cast<size_t>(m)];
+		const ClassRow* row = tables.classRow(c.classId);
+		if (row == nullptr || tables.baseClass(*row).id != base.id)
+			continue;
+		ofClass = true;
+		if (c.classId != to.from) // promoted before
+			continue;
+		changeClass(tables, c, to);
+		grant(tables, party, m, "promotion_" + to.id);
+		names += (promoted++ == 0 ? "" : ", ") + c.name;
+	}
+	if (promoted > 0)
+		return "Promoted to " + to.name + ": " + names;
+	if (ofClass)
+		return {};
+	for (int m = 0; m < PARTY_SIZE; m++)
+		grant(tables, party, m, "honorary_" + to.id);
+	return "The party is now Honorary " + to.name;
+}
+
 QuestTalk talkQuest(
 	const Tables& tables,
 	const PartyTables& partyTables,
@@ -331,6 +596,8 @@ QuestTalk talkQuest(
 			"New quest: " + quest.log + (quest.advance > 0 ? std::format(" ({} gold in advance)", quest.advance) : "")
 		};
 	case QuestStep::Waiting:
+		if (quest.goal.kind == QuestGoal::Kind::Pieces)
+			return talkPieces(tables, partyTables, party, quest, faction);
 		return {quest.waiting, {}};
 	case QuestStep::Done:
 		return {quest.done, {}};
@@ -349,23 +616,7 @@ QuestTalk talkQuest(
 	} else
 		for (const auto& [id, n] : quest.goal.items)
 			takeFromGrids(party, id, n);
-	QuestProgress& done = party.quests[quest.id];
-	done.done = true;
-	party.gold += quest.gold;
-	for (int m = 0; m < PARTY_SIZE; m++) {
-		Character& c = party.members[static_cast<size_t>(m)];
-		if (!dead(partyTables, c))
-			giveExperience(c, quest.experience);
-		grant(partyTables, party, m, quest.award);
-	}
-	std::string message = rewardText(tables, quest);
-	std::vector<std::pair<std::string, int>> moved = quest.reputation; // plan reputation
-	if (moved.empty())
-		moved.emplace_back(done.faction.empty() ? std::string(faction) : done.faction, REPUTATION_QUEST);
-	for (const auto& [whose, by] : moved)
-		if (const std::string text = changeReputation(tables, party, whose, by); !text.empty())
-			message += ". " + text;
-	return {quest.done, message};
+	return {quest.done, reward(tables, partyTables, party, quest, quest.experience, faction)};
 }
 
 std::vector<const QuestRow*> markKills(

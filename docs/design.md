@@ -266,14 +266,8 @@ Paladin / Leitis; Hunter (Slavic; bow, light armour, a little Air and Earth) →
 Girinis; Missionary (Germanic, the priest; Spirit, Mind, Body) → Cleric → Inquisitor / Vaidila (f. Vaidilutė);
 Sorcerer (Baltic, one name for both sexes; Fire, Air, Water, Earth) → Elementalist → Magus / Raganius (f. Ragana);
 Herbalist (Baltic, druid-like, alchemy and foraging; Body, Earth, a little Water) → Alchemist → Master Alchemist /
-Žiniuonis (f. Žiniuonė). Two promotions each: the second tier by a quest (the Fighter's "Proof of bravery": clear the bog cave, plan
-[bog-cave](plan/solved/bog-cave.feature.md); the Herbalist's "Spirit of Alchemy": a reagent of each of the 5 colours, normal and
-expert potions and 2 master ones, bought or found; none given in Laumkiemis: the givers live in the three
-regions of the duke's errand, but the Missionary's, later on purpose: the fort's church, built bare with a stonemason
-from the Order and a hired carpenter, plan [fort-church](plan/fort-church.feature.draft.opus.md); a party without the
-class gets "Honorary <class>"; the Hunter's: kill an old giant bear near Belozersk; the Sorcerer's: four Proofs of the elements, each
-from a dungeon where that element wins, plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md); the
-user, 2026-12-20), the third follows the party's path, its
+Žiniuonis (f. Žiniuonė). Two promotions each: the second tier by a quest ([Quests](#quests), Promotions; the givers live in the three regions of the duke's errand,
+the Missionary's in Kernavė's church), the third follows the party's path, its
 Christian name the Order's word, its Pagan name a Baltic one. The Missionary's third: the
 fort's church dressed by the path, crosses and a priest or Baltic signs, an eternal fire and a Krivis (plan
 [fort-temple](plan/fort-temple.feature.draft.opus.md)). The Fighter's third is more than a name (the user, 2026-12-17; plan
@@ -774,7 +768,7 @@ a portrait it goes into that character's pack. The dead cannot drink. Stats and 
 character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](plan/solved/awards-page.feature.md), MM's; the fourth button, key A): the character's
 own knowledge (plan knowledge-per-person), promotions and quests done, a heading per kind, each in the order earned; a
 right-click on a row its longer text; a long list scrolls with the wheel. A quest done is awarded to all four, a
-promotion to the one promoted (`content/tables/awards.tsv`; granted by the quest and promotion code once it exists).
+promotion to the one promoted (`content/tables/awards.tsv`; granted by the quest and promotion code; `honorary_*` to all four of a party without the class).
 
 The Skills page (plan character-skills-page, MM6's look; user 2026-12-13): "Skills for Name" and the skill points in
 a header, two panels: Weapons then Magic left, Armour then Misc right; each group a heading with "Level", then only the
@@ -1242,8 +1236,9 @@ needs is an error). `advance N`: that much gold to the purse when the quest is t
 advance)").
 
 **Stages** (the user, 2026-12-23; a rule for every long quest, promotion quests included). A quest of several steps is
-built, paid and tested step by step. Not in the game yet: plan
-[promotion-quests](plan/promotion-quests.feature.draft.opus.md) builds it.
+built, paid and tested step by step (plan [promotion-quests](plan/promotion-quests.feature.md)). In `quests.tsv`:
+parts are rows tied by `needs`; pieces are one row with a goal `pieces NAME WHAT | NAME WHAT...` (the forms in the
+table's header; `later` for a piece the game does not have), its `part` text said when one is taken.
 * Why: the player gets something early, not only at the end; and a stage can be built and play-tested before the others
   exist, which is how this game is built.
 * Parts in order: the next opens when the one before is done (the Missionary's: the broken bell, then the craftsmen and
@@ -1254,6 +1249,25 @@ built, paid and tested step by step. Not in the game yet: plan
 * The log says what is brought and what is missing.
 * A stage whose place, person or system does not exist yet waits as a draft of its own; the stages before it ship.
   The giver's words must not promise a next step the game cannot give yet.
+* Asked again, the giver takes every missing piece the party holds whole, and nothing of one it holds in part.
+
+**Promotions** to the second tier (the user, 2026-12-20 and 2026-12-23; plan promotion-quests): the reward `promote
+CLASS_ROW` moves every party member of the class at once (MM's), counts health and mana back over the levels and gives
+the award "Promoted to ..."; a party with no member of the class can do the quest too and gets "Honorary ..." (all four).
+A whole quest pays 8000 experience each, about what a party of level 10 needs for its next.
+* Fighter to Champion, "Proof of bravery": Sieghard, the master of arms in the commander's hall in Ritterburg; every dead of
+  the bog cave in Pagirys; 1000 gold.
+* Hunter to Tracker, "The old bear": Tikhon, a hunter in the forest over the ford from Belozersk, neutral: for neither
+  the Order nor the Balts; one old giant bear (`bear_old`) among the rocks west of his glade; 1000 gold. Best with arrows.
+* Missionary to Cleric, in parts: Father Dietmar in Kernavė. Part one, "The broken bell": a church bell of 7 x 8 cells
+  by the north road, beside a broken cart, picked up once, there from the first day; 2000 experience. The church in the party's
+  fort and the promotion are part two, plan [fort-church](plan/fort-church.feature.draft.opus.md); Dietmar does not speak of it.
+* Sorcerer to Elementalist, "The four proofs", a quarter each: Tarvydas, in the lone house by Medvėgalis. Only the
+  Proof of fire can be had so far; the others: plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md).
+* Herbalist to Alchemist, "Spirit of Alchemy", a quarter each: Milda, the žiniuonė of Medvėgalis. A reagent of each of the five
+  colours; five different normal potions; one of every expert potion; two different master potions. No master mix is in
+  the game yet, so the last lot, and the promotion, wait for plan
+  [alchemy-master](plan/alchemy-master.feature.draft.opus.md); the goal reads `alchemy.tsv`, so it opens by itself.
 
 The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);
 the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every

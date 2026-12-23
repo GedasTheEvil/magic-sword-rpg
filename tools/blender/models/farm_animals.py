@@ -1,4 +1,5 @@
-"""Farm animals (plan village-animals): the cow and the goat on one quadruped build, each its own skinned
+"""Farm animals (plan village-animals): the cow and the goat on one quadruped build, and the old giant bear
+(plan promotion-quests), each its own skinned
 media/models/monsters/animals/<name>.glb (plan skeletal-models) and texture media/textures/monsters/animals/<name>.png.
 
     CLI:  blender -b --python tools/blender/models/farm_animals.py -- [--export | --export-glb] [--only cow,goat]
@@ -17,8 +18,10 @@ Clips (the engine plays about 14 frames a second; a loop's key N is key 0, frame
   walk  two cycles of a lateral-sequence walk (hind left, fore left, hind right, fore right), in place: a foot slides
         back STRIDE on the floor in its stance and swings forward lifted; the body bobs and rolls a little, the head
         nods with the steps. A cycle carries the body STRIDE metres in CYCLE frames.
-  idle  the cow and the goat graze: look about, lower the head to the grass, crop and chew, raise it again. Starts and
-        ends in the walk's frame 0 head.
+  idle  the cow and the goat graze: look about, lower the head to the grass, crop and chew, raise it again; the bear breathes,
+        swings its head and sniffs the wind. Starts and ends in the walk's frame 0 head.
+  att   the bear alone (the clip set of a fighting monster): it rears on its hind legs, strikes down with its right
+        forepaw, then its left, and comes down.
   die   once, the last frame held (the corpse): the legs buckle, it drops and rolls onto its side, the legs stiff.
 The dogs, the donkey and the wolf are made from a ready-made set (animal_set.py, plan animal-models).
 """
@@ -49,6 +52,9 @@ REVIEW_VIEW = {"target": (0, 0, 0.7), "ortho": 3.0, "res": (560, 340)}
 PROFILE = [(0.0, 0.5, -0.3, 0.3), (0.05, 0.85, -0.65, 0.72), (0.15, 1.0, -0.86, 0.94), (0.3, 0.97, -0.98, 1.0), (0.5, 0.94, -1.08, 1.04),
            (0.7, 1.0, -1.0, 1.0), (0.85, 1.08, -0.92, 0.9), (0.95, 0.98, -0.62, 0.68), (1.0, 0.62, -0.25, 0.32)]
 
+BEAR_PROFILE = [(0.0, 0.42, -0.35, 0.4), (0.05, 0.78, -0.7, 0.76), (0.15, 0.98, -0.88, 0.98), (0.3, 1.0, -1.0, 1.04), (0.5, 0.95, -1.08, 1.05),
+                (0.7, 1.1, -1.02, 1.0), (0.82, 1.3, -0.95, 0.94), (0.92, 1.12, -0.75, 0.78), (1.0, 0.7, -0.4, 0.45)]
+
 
 # Per animal: the body (rump y, chest y, middle height, half width, half height), the legs (hind and fore x, y and
 # joint height; upper, lower and foot radii), the neck base and the head joint, the head's rest pitch, the tail (base,
@@ -72,6 +78,14 @@ SPECS = {
         col=dict(back=(0.72, 0.7, 0.66), side=(0.8, 0.78, 0.74), belly=(0.86, 0.84, 0.8), patch=None,
                  hoof=(0.14, 0.12, 0.1), nose=(0.36, 0.3, 0.28), horn=(0.42, 0.38, 0.32), ear=(0.7, 0.55, 0.5),
                  eye=(0.4, 0.28, 0.05), beard=(0.62, 0.6, 0.56))),
+    "bear": dict(
+        body=(-0.95, 0.72, 0.84, 0.4, 0.4), hind=(0.24, -0.66, 0.76), fore=(0.25, 0.46, 0.8),
+        legr=(0.23, 0.115, 0.125), hoof=False, claws=True, neck0=(0, 0.58, 0.98), head0=(0, 0.98, 0.98), hpitch=-14, hscale=1.5,
+        neckr=(0.29, 0.33, 0.2, 0.21), tail=((0, -0.96, 1.0), 3, 0.12, 0.05, 0.03, -40, -70), tuft=0.0, stride=0.9, cycle=20, tex=1024,
+        verts=3000, walk_frames=40, idle_frames=64, att_frames=28, die_frames=28, graze=False, prof=BEAR_PROFILE, view={"target": (0, 0, 1.0), "ortho": 3.8},
+        col=dict(back=(0.1, 0.056, 0.03), side=(0.125, 0.068, 0.036), belly=(0.06, 0.034, 0.02), patch=None, hoof=(0.07, 0.045, 0.03),
+                 nose=(0.02, 0.016, 0.014), muzzle=(0.21, 0.135, 0.08), ear=(0.1, 0.06, 0.035), eye=(0.02, 0.012, 0.008),
+                 claw=(0.3, 0.25, 0.18), shag=None)),
 }
 
 
@@ -384,7 +398,11 @@ def coat_material(name, col):
         link(out, next(s for s in mix.inputs if s.identifier == "A_Color"))
         next(s for s in mix.inputs if s.identifier == "B_Color").default_value = (*col["patch"], 1)
         out = next(s for s in mix.outputs if s.identifier == "Result_Color")
-    for f in (noise(4.0, 6.0, (0.3, 0.75), (0.7, 1.2), stretch=(12, 2.5, 12), rough=0.7), noise(6.0, 3.0, (0.35, 0.85), (0.65, 1.1))):
+    if "shag" in col:  # a bear's long fur: coarse streaks and a grizzled tip here and there
+        furs = (noise(5.0, 8.0, (0.32, 0.35), (0.68, 1.75), stretch=(14, 3.0, 9), rough=0.8), noise(2.5, 4.0, (0.35, 0.7), (0.7, 1.35)))
+    else:
+        furs = ()
+    for f in furs or (noise(4.0, 6.0, (0.3, 0.75), (0.7, 1.2), stretch=(12, 2.5, 12), rough=0.7), noise(6.0, 3.0, (0.35, 0.85), (0.65, 1.1))):
         m = new("ShaderNodeVectorMath")
         m.operation = "MULTIPLY"
         link(out, m.inputs[0])
@@ -498,6 +516,19 @@ class Animal:
             hp(b, tube([((0.03 * sd, 0.04, 0.07), 0.018, 0.016), ((0.05 * sd, 0.0, 0.13), 0.015, 0.013), ((0.065 * sd, -0.07, 0.16), 0.011, 0.01),
                         ((0.075 * sd, -0.13, 0.14), 0.004, 0.004)], sub=3, n=8, ref=V((sd, 0, 0))), M["horn"], hard=True)
 
+    def head_bear(self, b, M):
+        hp = self.head_part
+        hp(b, ellipsoid((0, 0.04, 0.02), (0.125, 0.12, 0.125), n=18, rings=9, axis=FWD, ref=UP), M["coat"])
+        for sd in (1, -1):  # the broad cheeks
+            hp(b, ellipsoid((0.075 * sd, 0.05, -0.03), (0.07, 0.085, 0.085), n=12, rings=6, axis=FWD, ref=UP), M["coat"])
+        hp(b, tube([((0, 0.05, -0.015), 0.1, 0.1), ((0, 0.13, -0.03), 0.078, 0.072)], sub=3, n=14, ref=UP), M["coat"])
+        hp(b, tube([((0, 0.12, -0.03), 0.076, 0.07), ((0, 0.19, -0.04), 0.063, 0.056), ((0, 0.225, -0.044), 0.054, 0.05), ((0, 0.25, -0.047), 0.038, 0.036), ((0, 0.26, -0.048), 0.016, 0.016)], sub=3, n=14, ref=UP), M["muzzle"])
+        hp(b, ellipsoid((0, 0.25, -0.018), (0.032, 0.024, 0.022), n=10, rings=5, axis=FWD, ref=UP), M["nose"], hard=True)
+        self.eyes(b, M, (0.062, 0.128, 0.035), 0.0115)
+        for sd in (1, -1):  # round ears, set wide
+            hp(b, ellipsoid((0.095 * sd, 0.0, 0.115), (0.043, 0.02, 0.045), n=12, rings=6, axis=UP, ref=FWD), M["coat"])
+            hp(b, ellipsoid((0.096 * sd, 0.014, 0.117), (0.028, 0.012, 0.03), n=10, rings=5, axis=UP, ref=FWD), M["ear"], hard=True)
+
     def build_legs(self, b, M):
         """One loft per leg from inside the body down the thigh, the knee, the hock and the cannon to the fetlock,
         blended over its three bones; a hoof under it."""
@@ -512,10 +543,26 @@ class Animal:
                     (fet, rl * 0.9, rl * 0.95), (foot, rf * 0.8, rf * 0.85)]
             w = chain_weights([top, knee, ankle, foot], ["upper" + n, "lower" + n, "cannon" + n], blend=rl * 1.5)
             b.add(tube(keys, sub=3, n=14, ref=normal), M["coat"], w, tag="leg")
-            mark_hard(b, lambda: b.add(tube([(foot + V((0, 0, rf * 0.2)), rf * 0.85, rf * 0.9), (V((foot.x, foot.y + rf * 0.15, 0.003)), rf * 1.05, rf * 1.15)],
-                                            sub=1, n=12, ref=FWD), M["hoof"], "foot" + n, tag="leg"))
+            if self.s.get("hoof", True):
+                mark_hard(b, lambda: b.add(tube([(foot + V((0, 0, rf * 0.2)), rf * 0.85, rf * 0.9), (V((foot.x, foot.y + rf * 0.15, 0.003)), rf * 1.05, rf * 1.15)],
+                                                sub=1, n=12, ref=FWD), M["hoof"], "foot" + n, tag="leg"))
+            else:
+                b.add(ellipsoid(V((foot.x, foot.y + rf * 0.45, rf * 0.5)), (rf * 0.95, rf * 0.5, rf * 1.35), n=12, rings=6, axis=FWD, ref=UP),
+                      M["hoof"], "foot" + n, tag="leg")
+                if self.s.get("claws"):
+                    for k in range(5):
+                        x = foot.x + (k - 2) * rf * 0.36
+                        y = foot.y + rf * (1.62 - 0.09 * (k - 2) ** 2)
+                        mark_hard(b, lambda x=x, y=y: b.add(tube([((x, y, rf * 0.42), 0.014, 0.014), ((x, y + 0.045, rf * 0.34), 0.01, 0.011), ((x, y + 0.075, rf * 0.1), 0.003, 0.003)],
+                                                                 sub=2, n=6, ref=UP), M["claw"], "foot" + n, tag="leg"))
 
     def build_extras(self, b, M):
+        if self.name == "bear":
+            # Shoulder and haunch muscles on the body's bones: the legs' folds lie under them.
+            for leg in self.legs:
+                front, h = leg["front"], leg["hip"]
+                b.add(ellipsoid(h + V((-0.03 * leg["s"], 0.02 if front else -0.03, 0.02 if front else 0.0)), (0.2, 0.27, 0.33) if front else (0.2, 0.3, 0.31), n=18, rings=10),
+                      M["coat"], "chest" if front else "hips")
         if self.name == "cow":
             b.add(ellipsoid((0, -0.42, self.zm - self.rz * 0.92), (0.12, 0.12, 0.13), n=12, rings=6), M["udder"], "hips")
             for sx in (1, -1):
@@ -620,13 +667,45 @@ class Animal:
         return p
 
     def idle_params(self, f, frames):
-        # Look about, lower the head to the grass, crop and chew, raise it; the head ends where it began.
-        down = smoothstep(0.16, 0.32, f / frames) * (1 - smoothstep(0.8, 0.96, f / frames))
-        look = math.sin(2 * math.pi * f / frames) * (1 - down)
-        crop = math.sin(2 * math.pi * f * 5 / frames) * down
-        reach = 68 if self.name == "cow" else 58
-        return dict(self.REST, np=-reach * down + 2 * crop, hp=-25 * down + 3 * crop, ny=12 * look + 4 * crop * down, hy=6 * look,
-                    hr=3 * crop, fdrop=0.02 * down, tsway=8, tphase=2 * f / frames)
+        if self.s.get("graze", True):
+            # Look about, lower the head to the grass, crop and chew, raise it; the head ends where it began.
+            down = smoothstep(0.16, 0.32, f / frames) * (1 - smoothstep(0.8, 0.96, f / frames))
+            look = math.sin(2 * math.pi * f / frames) * (1 - down)
+            crop = math.sin(2 * math.pi * f * 5 / frames) * down
+            reach = 68 if self.name == "cow" else 58
+            p = dict(self.REST, np=-reach * down + 2 * crop, hp=-25 * down + 3 * crop, ny=12 * look + 4 * crop * down, hy=6 * look,
+                     hr=3 * crop, fdrop=0.02 * down, tsway=8, tphase=2 * f / frames)
+        else:  # the bear breathes, swings its low head from side to side and lifts the nose to the wind.
+            w = 2 * math.pi * f / frames
+            sniff = max(0.0, math.sin(w - 0.6)) ** 2
+            p = dict(self.REST, z=0.008 * math.sin(3 * w), flex_y=2 * math.sin(w), np=-10 + 22 * sniff + 1.5 * math.sin(6 * w) * sniff, hp=-4 + 10 * sniff,
+                     ny=16 * math.sin(w + 0.4), hy=8 * math.sin(w + 0.9), hr=4 * math.sin(w), tsway=4, tphase=f / frames)
+        return p
+
+    def att_params(self, f, frames):
+        """The bear's blows: up on the hind legs, the right forepaw down and across, the left one, down on all fours."""
+        u = f / frames
+        up = smoothstep(0.0, 0.28, u) * (1 - smoothstep(0.72, 0.98, u))
+        p = dict(self.REST, pitch=44 * up, y=0.12 * up, z=0.06 * up, np=-20 * up, hp=-14 * up, tlift=20 * up)
+        blows = {"F.R": 0.36, "F.L": 0.58}
+        side = sum((1 if n == "F.R" else -1) * math.exp(-(((u - at) / 0.09) ** 2)) for n, at in blows.items())
+        p.update(flex_y=14 * side, hr=8 * side, ny=-6 * side)
+        T, C, _, _ = self.body_mats(p)
+        p["feet"] = {}
+        for leg in self.legs:
+            if not leg["front"]:
+                p["feet"][leg["name"]] = (leg["foot"], 0.0)
+                continue
+            at = blows[leg["name"]]
+            lift = smoothstep(at - 0.2, at - 0.06, u) * (1 - smoothstep(at - 0.03, at + 0.07, u))
+            hit = smoothstep(at - 0.03, at + 0.05, u) * (1 - smoothstep(at + 0.08, at + 0.2, u))
+            reach = leg["a"] + leg["b"] + leg["c"]
+            hang = leg["foot"] + V((0, 0.35 * reach, 0.3 * reach))
+            raised = leg["foot"] + V((0.12 * leg["s"], 0.62 * reach, 0.85 * reach))
+            struck = leg["foot"] + V((-0.2 * leg["s"], 0.75 * reach, 0.18 * reach))
+            air = C @ hang.lerp(raised, lift).lerp(struck, hit)
+            p["feet"][leg["name"]] = (leg["foot"].lerp(air, smoothstep(0.0, 0.5, up)), -35.0 * up)
+        return p
 
     def die_keys(self, frames):
         e = frames - 1
@@ -693,7 +772,8 @@ class Animal:
 
     def clips(self):
         n, s = self.name, self.s
-        return [(n + "_walk", "", s["walk_frames"]), (n + "_idle", "_idle", s["idle_frames"]), (n + "_die", "_die", s["die_frames"])]
+        att = [(n + "_att", "_att", s["att_frames"])] if "att_frames" in s else []
+        return [(n + "_walk", "", s["walk_frames"]), (n + "_idle", "_idle", s["idle_frames"])] + att + [(n + "_die", "_die", s["die_frames"])]
 
     def make_actions(self, rig, b):
         rest = {bn.name: bn.matrix_local.copy() for bn in rig.data.bones}
@@ -716,6 +796,8 @@ class Animal:
                     p = self.walk_params(f / frames)
                 elif suffix == "_idle":
                     p = self.idle_params(f, frames)
+                elif suffix == "_att":
+                    p = self.att_params(f, frames)
                 else:
                     p = interpolate(keys, f, self.REST)
                     p["tphase"] = 0.0

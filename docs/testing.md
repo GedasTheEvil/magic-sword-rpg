@@ -101,6 +101,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `coach-medvegalis` | Kernavė's two rides: to Medvėgalis 2 days for 40 gold, and back (plan coach-medvegalis) |
 | `coach-schedules` | Kernavė's one tile of the day: Ritterburg, after a night's rest Medvėgalis, and the ride there (plan coach-schedules) |
 | `order-town`, `-coach`, `-gate` | Ritterburg: Kernavė's north road and the travel prompt (7 days), the arrival and back; the coach there and back; the main street (plan order-town) |
+| `promotion-quests-fighter`, `-hunter`, `-sorcerer`, `-herbalist`, `-bell`, `-bear` | Sieghard makes a Champion, Tikhon two Trackers; Tarvydas takes the Proof of fire for a quarter, "(1 of 4)" in the log; Milda takes two lots at once; the broken bell picked up into a pack; the old bear comes, strikes and dies (plan promotion-quests) |
 | `coach-schedules-none` | Laumkiemis' stable on a day with no coach: no tile, "No coach leaves today." (plan coach-schedules) |
 | `bog-cave` | through the door in the bog's hummock into the bog cave and out again (plan bog-cave) |
 | `fire-proving-grounds`, `-bowls`, `-door` | Eglė's Fire Bolt burns the dry roots and the party walks through; three characters light the three bowls, the stone door rises; in from Pagirys and out (plan fire-proving-grounds) |
@@ -153,7 +154,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `know ID` | Setup. Every member knows ID (`knowledge.tsv`; plan knowledge; `know cartography`); one member: `award N ID`. |
 | `forget ID` | Setup. No member knows ID (`knowledge.tsv`; plan foraging-knowledge; `forget foraging`: a party without a herbalist's). |
 | `reputation FACTION N` | Setup. The party's reputation with the faction (`factions.tsv`), below 0 too (plan reputation; `reputation duke -30`: Hated). |
-| `quest ID [done]` | Setup. The party has quest ID (`quests.tsv`) given, its goal not met (plan village-quests; `quest bat_cave`); with `done`, done, without its rewards (plan travel-locks). |
+| `quest ID [met\|done]` | Setup. The party has quest ID (`quests.tsv`) given, its goal not met (plan village-quests; `quest bat_cave`); with `met`, a kill goal met, the reward to fetch (plan promotion-quests); with `done`, done, without its rewards (plan travel-locks). |
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
 | `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |
 | `date DAY MONTH YEAR` | Setup. The clock's date (plan calendar; `date 14 9 1251`), its hour kept. Without it day 1, 25 May 1250. |

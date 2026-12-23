@@ -1,0 +1,20 @@
+# Plan promotion-quests: the broken bell by Kernavė's north road beside the broken cart; picked up by Rūta, who has room
+# for it, it fills half her pack and is gone from the ground.
+map kernave
+time 11:00
+weather clear
+size 960x540
+at 350.3 61.7
+face 315
+look -25
+wait 3
+shot close
+use
+wait 3
+expect items 2 >= 2
+shot gone
+key I
+wait 2
+key 2
+wait 2
+shot pack

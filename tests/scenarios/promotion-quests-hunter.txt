@@ -1,0 +1,29 @@
+# Plan promotion-quests: Tikhon's izba over the ford from Belozersk, the bear killed: two Hunters become Trackers.
+map belozersk
+time 11:00
+weather clear
+size 960x540
+class 1 hunter 10
+class 2 hunter 10
+quest old_bear met
+at 449 90.5
+face 0
+wait 3
+shot izba
+walk forward 2.5
+use
+wait 3
+expect npc == tikhon
+click 85.7 59.4
+wait 2
+expect quests_done == 1
+expect xp 3 == 8000
+expect gold == 1200
+shot done
+key Escape
+wait 2
+key I
+wait 2
+click 12.7 66
+wait 2
+shot stats

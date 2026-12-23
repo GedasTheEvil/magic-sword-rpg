@@ -1,6 +1,6 @@
 # The fort's church: the Order's investment, the Missionary's promotion to Cleric
 
-Status: draft 2026-12-20, size M, needs [hirelings](hirelings.feature.draft.opus.md), [promotion-quests](promotion-quests.feature.draft.opus.md) first. On hold: waits for the Vilkakalnis fort arc (the region, the burnt village, the ruin), not drafted yet; the user, 2026-12-20.
+Status: draft 2026-12-20, size M, needs [hirelings](hirelings.feature.draft.opus.md), [promotion-quests](promotion-quests.feature.md) first. On hold: waits for the Vilkakalnis fort arc (the region, the burnt village, the ruin), not drafted yet; the user, 2026-12-20.
 
 ## Idea
 
@@ -12,7 +12,7 @@ on the Pagan path ([game-lore.md](../game-lore.md#the-path-and-betrayal)).
 **Changed by the user, 2026-12-23 (a draft story, the details come later); where the text below differs, this wins:**
 
 * This is the second part of the Missionary's second promotion. The first: the broken bell brought to a monk in Kernavė's
-  church, who takes it for repairs (plan [promotion-quests](promotion-quests.feature.draft.opus.md)).
+  church, who takes it for repairs (plan [promotion-quests](promotion-quests.feature.md)).
 * For the bell the party gets an allowance to hire craftsmen, the Order's investment: they rebuild the church in the
   party's own land, at its fort. It is not completed: bare, no bell, before the path choice.
 * The promotion to Cleric comes here, when the church stands, not at the bell. The party can return the bell long before
@@ -33,7 +33,7 @@ on the Pagan path ([game-lore.md](../game-lore.md#the-path-and-betrayal)).
 * **The site:** the ruin of the burnt village's holy building at Vilkakalnis. Both craftsmen there: the building
   stands, bare, no signs of either faith (one model, three looks: this bare one here, the two of plan
   [fort-temple](fort-temple.feature.draft.opus.md) later). The prior or a monk comes to see it.
-* **The reward:** the party's Missionaries become Clerics (plan [promotion-quests](promotion-quests.feature.draft.opus.md),
+* **The reward:** the party's Missionaries become Clerics (plan [promotion-quests](promotion-quests.feature.md),
   `promote`); a party without one gets the award "Honorary Cleric". Open to every party.
 * Terms: walkers' roles say their trade ("a carpenter"); "a townsman" in towns, "a villager" in villages, "a peasant"
   for the Order's rural Balts (the user, 2026-12-20; glossary).

@@ -626,6 +626,31 @@ ROSTER = {
         face=dict(skin="#e0b088", eye="#5a6a4a", hair="#c4a468", hair_style="short", hair_asset="short04", beard=None, brow=0.75,
                   cloth="#e9e4d6", trim="#9a2a20", bg="#8a8a62", female=False),
         height=1.38, walker=False),
+    # ---- the givers of the second promotions (plan promotion-quests)
+    "tarvydas": dict(  # the sorcerer apart from Medvėgalis, about 65: long face, wild grey hair, a dark violet coat
+        macros=dict(gender=1.0, age=0.82, muscle=0.35, weight=0.38,
+                    targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.5}),
+        face=dict(skin="#d0a080", eye="#7a9ab0", hair="#8e8a88", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.5,
+                  cloth="#3a2e4e", trim="#a8763a", bg="#4a4258", female=False),
+        height=1.82, walker=False),
+    "milda": dict(  # the žiniuonė, about 55: grey-blond braids, a moss green dress with a rust trim
+        macros=dict(gender=0.0, age=0.74, muscle=0.46, weight=0.5, cupsize=0.5, firmness=0.3,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#d8a680", eye="#4e6e4a", hair="#b0a486", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.95,
+                  cloth="#4e5c3a", trim="#b0602a", bg="#5e5a3e", female=True),
+        height=1.67, walker=False),
+    "sieghard": dict(  # Ritterburg's master of arms, about 50: cropped iron-grey hair, a scarred hard face; the Order's mark
+        macros=dict(people="germanic", gender=1.0, age=0.7, muscle=0.88, weight=0.5,
+                    targets={"head/head-square": 0.6, "chin/chin-width-incr": 0.3, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#d2a082", eye="#6e8494", hair="#77736e", hair_style="short", hair_asset="short04", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.4,
+                  cloth="#d8d2c2", trim="#26241f", bg="#5c4238", female=False),
+        height=1.86, walker=False, guard="knight"),
+    "tikhon": dict(  # the hunter by Belozersk, about 65: a long grey beard, weathered; a dark hood, brown wool
+        macros=dict(people="slavic", gender=1.0, age=0.81, muscle=0.55, weight=0.42,
+                    targets={"head/head-round": 0.3, "head/head-scale-horiz-incr": 0.1}),
+        face=dict(skin="#c08a66", eye="#5a6a5a", hair="#9a948a", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.4,
+                  cloth="#5a4a34", trim="#8a2a1e", bg="#3e4e3c", female=False, headgear="hood", hood="#3c3a2c"),
+        height=1.73, walker=False),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

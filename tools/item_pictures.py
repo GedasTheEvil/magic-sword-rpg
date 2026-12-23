@@ -33,13 +33,15 @@ SHOT = 512  # the viewer's square shot
 
 # The cells (wide, tall) of an item drawn flat here, MM's sizes; an item not here gets its kind's. (The worn items'
 # pictures are tools/paper_doll.py's.)
-CELLS = {"empty_bottle": (1, 2)}  # plan alchemy-base: a bottle as tall as a potion
+CELLS = {"empty_bottle": (1, 2),  # plan alchemy-base: a bottle as tall as a potion
+         "broken_bell": (7, 8)}  # plan promotion-quests: half a pack
 KIND_CELLS = {"melee": (1, 3), "ranged": (2, 5), "armour": (2, 2), "potions": (1, 2), "reagents": (1, 1)}
 # The viewer's turn (yaw, pitch) of an item whose default view is not its side; default (0, 0).
 # The reagents (plan foraging, tools/blender/models/forage.py) lie on the ground: heaps and bunches read best from above.
 VIEWS = {
     "chanterelle": (20, 20), "fly_agaric": (20, 15), "bilberry": (0, 55), "lingonberry": (0, 55),
     "st_johns_wort": (0, 75), "wormwood": (0, 75), "linden_blossom": (0, 75), "snowdrop": (0, 75), "nightshade": (0, 60),
+    "broken_bell": (215, 15),
 }
 # A placeholder's colour by kind.
 KIND_COLOURS = {
@@ -72,24 +74,24 @@ def items():
                 yield name[:-4], row
 
 
-def shot(model, texture, view, background, tmp):
+def shot(model, texture, view, background, tmp, folder="items"):
     """The model's frame 0 as the viewer draws it on a background colour (0 to 1 each)."""
     yaw, pitch = view
     out = os.path.join(tmp, "white" if background[0] else "black")
     os.makedirs(out, exist_ok=True)
     cmd = ["xvfb-run", "-a", "-s", "-screen 0 1280x1024x24", "timeout", "-k", "5", "30",
-           os.path.join(ROOT, "bin", "model-viewer"), os.path.relpath(media_paths.find(os.path.join(ROOT, "media", "models", "items"), model + ".md3"), ROOT),
+           os.path.join(ROOT, "bin", "model-viewer"), os.path.relpath(media_paths.find(os.path.join(ROOT, "media", "models", folder), model + ".md3"), ROOT),
            "--shot", out, "--frames", "0", "--size", f"{SHOT}x{SHOT}", "--yaw", str(yaw), "--pitch", str(pitch),
            "--texture", texture, "--background", ",".join(str(c) for c in background)]
     subprocess.run(cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return np.asarray(Image.open(os.path.join(out, model + "_00.png")).convert("RGB"), np.float32)
 
 
-def render(model, texture, view, tmp):
+def render(model, texture, view, tmp, folder="items"):
     """The model flat, its background transparent: matted from a shot on black and one on white, so glass keeps
     its see-through."""
-    black = shot(model, texture, view, (0, 0, 0), tmp)
-    white = shot(model, texture, view, (1, 1, 1), tmp)
+    black = shot(model, texture, view, (0, 0, 0), tmp, folder)
+    white = shot(model, texture, view, (1, 1, 1), tmp, folder)
     alpha = np.clip(1.0 - (white - black).mean(axis=2) / 255.0, 0.0, 1.0)
     colour = np.where(alpha[..., None] > 0.004, black / np.maximum(alpha[..., None], 0.004), 0.0)
     rgba = np.dstack([np.clip(colour, 0, 255), alpha * 255]).astype(np.uint8)
@@ -137,12 +139,15 @@ def main(argv):
                 continue
             cells = CELLS.get(row["id"], KIND_CELLS.get(kind, (1, 1)))
             model = row.get("model", "")
-            if model:
+            lies = row.get("lies", "")
+            if not model and lies:  # plan promotion-quests: a quest item drawn by a decor model
+                image = fit(render(lies, lies, VIEWS.get(row["id"], (0, 0)), tmp, "decor"), cells)
+            elif model:
                 image = fit(render(model, row.get("texture") or model, VIEWS.get(row["id"], (0, 0)), tmp), cells)
             else:
                 image = placeholder(kind, row["name"], cells)
             image.save(path)
-            print(f"wrote {os.path.relpath(path, ROOT)} ({cells[0]} x {cells[1]} cells{'' if model else ', placeholder'})")
+            print(f"wrote {os.path.relpath(path, ROOT)} ({cells[0]} x {cells[1]} cells{'' if model or lies else ', placeholder'})")
     return 0
 
 

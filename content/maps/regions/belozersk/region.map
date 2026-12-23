@@ -1067,3 +1067,15 @@ decor reeds 185.37 186.29 yaw 172
 decor reeds 369.24 162.26 yaw 84
 decor reeds 323.79 120.93 yaw 264
 # end decor.py
+
+# plan promotion-quests: the old hunter Tikhon's izba in the glade over the ford, and west of it, on the rise in the
+# thick of the spruces, the old bear among his rocks.
+decor izba 449 82 yaw 0
+door 449 86.15 screen hunter_house yaw 180
+decor barrel 452.9 85.2 yaw 20
+decor rock_tall 380.2 40.6 yaw 40
+decor rock_low 379.4 45.8 yaw 110
+decor rock_flat 388.6 39.9 yaw 15
+decor rock_low 391.2 47.6 yaw 250
+decor rock_tall 383.9 52.3 yaw 200
+monster bear_old 385 45

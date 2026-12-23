@@ -1,0 +1,8 @@
+# Plan promotion-quests, Sorcerer: before Tarvydas' lone house by Medvegalis, the Proof of fire in Egle's pack: take the quest, then the title again: a quarter paid; the Awards page (I, then A) shows "(1 of 4)", a right-click what is missing.
+map medvegalis
+at 330 412
+face 180
+time 11:00
+weather clear
+class 4 sorcerer 9
+give 4 proof_of_fire
