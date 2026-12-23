@@ -1,0 +1,7 @@
+# Play-test of plan slavic-prince: at the terem's porch, the party knows Slavic.
+map belozersk
+know slavic
+at 303 196
+face 0
+time 11:00
+weather clear

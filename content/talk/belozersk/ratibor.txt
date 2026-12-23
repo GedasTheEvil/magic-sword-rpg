@@ -1,0 +1,11 @@
+# Ratibor, the prince's groom in the kremlin's yard (plan slavic-prince; the shared model slav_man_1). Only Slavic.
+greeting
+If you came for the prince, he is up the steps, where the painted porch is. If you came for the horses, now we can
+talk.
+
+topic horses The prince's horses
+Eleven, and each has a name and a temper. The grey bites. The prince says she is only greeting you. She greeted me
+twice on the same hand.
+
+topic boyar The boyar
+Tverdislav counts everything: logs, buckets, oats. When he smiles, a bucket has been found.

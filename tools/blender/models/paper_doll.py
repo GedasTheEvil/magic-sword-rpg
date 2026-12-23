@@ -796,6 +796,8 @@ def hair_parts(face, head, objs, cards=None):
                                   "scarf_band", trim))
     if gear == "wreath":
         wreath_parts(face, head, objs)
+    if gear == "fur_cap":
+        fur_cap_parts(face, head, objs)
     if face.get("earrings"):
         p = Parts()
         for side in (-1, 1):
@@ -817,6 +819,39 @@ def hair_parts(face, head, objs, cards=None):
             p.loft([(1.33, 0.25, 0.15, 0.02), (1.40, 0.22, 0.13, 0.02), (1.48, 0.13, 0.1, 0.02),
                     (1.56, 0.08, 0.075, 0.02)])
         objs.append(shell(head, "hood", cloth, 0.032, [((0, -0.07, 1.66), (0, 1, -0.3))], extra=cape, voxel=0.004))
+
+
+# The fur cap's band (the old head frame): its middle and its tilt, the brow higher than the nape.
+CAP_AT, CAP_TILT = V((0, 0.014, 1.744)), Matrix.Rotation(-0.3, 4, "X")
+
+
+def under_cap(head):
+    """A function of a point (the body's frame): whether the fur cap covers it (asset hair there is cut away)."""
+    inv = (head.old @ Matrix.Translation(CAP_AT) @ CAP_TILT).inverted()
+    return lambda co: (inv @ co).z > 0.004
+
+
+def fur_cap_parts(face, head, objs):
+    """A Slavic noble's cap (plan slavic-prince): a soft round crown in the `cap` colour under a broad band of dark fur
+    (`fur`), a small metal boss in the trim's colour over the brow when the face has `cap_boss`."""
+    cloth = material("cap_" + face["cap"], hexc(face["cap"]), rough=0.85, noise=0.3, scale=60, bump=0.3)
+    fur = material("fur_" + face["fur"], hexc(face["fur"]), rough=0.95, noise=0.6, scale=170, bump=1.0)
+    turn = Matrix.Translation(CAP_AT) @ CAP_TILT
+
+    def crown(p):
+        p.ellipsoid(turn @ V((0, 0.004, 0.012)), (0.099, 0.119, 0.088), rot=CAP_TILT, seg=32)
+
+    def band(p):
+        for k in range(96):
+            a = 2 * math.pi * k / 96
+            r = 1.0 + 0.006 * math.sin(k * 2.39996)
+            at = turn @ V((0.1 * r * math.sin(a), 0.003 - 0.12 * r * math.cos(a), 0.002 * math.cos(k * 1.7)))
+            p.ellipsoid(at, (0.012, 0.01, 0.022), rot=CAP_TILT @ Matrix.Rotation(a, 4, "Z"), seg=10)
+    objs.append(old_parts(head, crown, "fur_cap", cloth))
+    objs.append(old_parts(head, band, "fur_cap_band", fur, 0.0018, smooth=1))
+    if face.get("cap_boss"):
+        objs.append(old_parts(head, lambda p: p.ellipsoid(turn @ V((0, -0.103, 0.047)), (0.011, 0.008, 0.011), seg=16),
+                              "fur_cap_boss", gold()))
 
 
 def wreath_parts(face, head, objs):
@@ -878,9 +913,10 @@ def asset_hair(face, head, objs):
     posed = [v.co.copy() for v in head.src.data.vertices]
     colour = hexc(face["hair"])[:3]
     crown = tonsure(head) if face["hair_style"] == "tonsure" else None
+    bare = under_cap(head) if face.get("headgear") == "fur_cap" else (lambda co: crown(co) > 0.5) if crown else None
     for key in ("hair_asset", "beard_asset"):
         names = face.get(key) or ()
-        drop = (lambda co: crown(co) > 0.5) if crown and key == "hair_asset" else None
+        drop = bare if key == "hair_asset" else None
         for name in [names] if isinstance(names, str) else names:
             objs.append(doll_hair.fitted(name, BODY.last_rest, posed, turn, colour, name, drop))
 

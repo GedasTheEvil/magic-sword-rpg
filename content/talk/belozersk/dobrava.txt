@@ -1,0 +1,15 @@
+# Dobrava, a market woman on Belozersk's square (plan slavic-prince). She speaks only Slavic. No shop yet: slavic-shops.
+greeting
+Health to you, dears! Sold out since morning, all of it, so today you get only the talk, and the talk is free.
+
+topic market The market
+At first light the boats unload, and by the time the bread is out of the ovens the best of it is gone. Late risers buy
+turnips.
+
+topic scales The prince's scales
+He had them made by a master and swore on them before the whole square. My sister's man put his thumb on them once.
+He sells fish in another town now.
+
+topic izbas The houses
+See the horse's head on the roof? It keeps the house from harm. The shutters we paint blue because the neighbour did,
+and she because hers did.

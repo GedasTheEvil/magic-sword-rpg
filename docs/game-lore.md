@@ -140,8 +140,9 @@ right messenger. The lords speak only their own tongue, so the party needs it, o
 places and people (the user, 2026-12-19): the pagan hill-fort town Medvėgalis west of Kernavė, chief Skirmantas (plans
 [pagan-town](plan/solved/pagan-town.feature.md), [pagan-chief](plan/solved/pagan-chief.feature.md); the krivis
 Almantas keeps the grove below his fort); the Order town Ritterburg north, commander Konrad von Wolfsee
-(plan [order-town](plan/order-town.feature.md)); the Slavic town Belozersk east, prince Mstislav (plan
-[slavic-town](plan/slavic-town.feature.md)). The gifts: the chief asks a favour first (fire from
+(plan [order-town](plan/order-town.feature.md)); the Slavic town Belozersk east, prince Mstislav (plans
+[slavic-town](plan/slavic-town.feature.md), [slavic-prince](plan/slavic-prince.feature.md); his boyar Tverdislav
+served his father before him). The gifts: the chief asks a favour first (fire from
 Laumkiemis' oak altar), the commander gets amber, the prince a falcon or a sable fur. The reward's land: Vilkakalnis.
 Kernavė's river: Šventupė; the duke's steward: Daugirdas. The fort, its monsters and the nykštukai come later (the user,
 2026-12-19).

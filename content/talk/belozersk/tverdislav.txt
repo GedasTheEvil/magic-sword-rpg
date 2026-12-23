@@ -1,0 +1,21 @@
+# Tverdislav, Mstislav's boyar (plan slavic-prince): he speaks the Olden tongue, so a party without Slavic learns here
+# what it needs to be heard by the prince.
+greeting
+Wipe your boots. I am Tverdislav, the prince's boyar, as I was his father's. I speak the Olden tongue, since somebody
+in this house must.
+
+topic prince The prince
+Mstislav Yaroslavich greets every guest, laughs with every guest, and speaks Slavic with every guest. He knows no
+other tongue, and he will not talk through my mouth: he says I leave out the jokes. I do.
+
+topic tongue Slavic
+Milena in Kernavė teaches it, for gold, in the Slavic lane there. Learn it before you come to him with anything
+that matters.
+
+topic kremlin The kremlin
+Spruce logs on a bank of earth, every one of them counted by me. Towers dry, gate oiled, sand and water on every
+floor. Wood burns, traveller. That is the whole art of keeping a kremlin.
+
+topic forest The forest
+Over the ford, in the north-east glade, lives an old hunter. He takes no one's silver and no one's side. If it is
+beasts you want to know about, ask him, not a boyar.

@@ -1,0 +1,7 @@
+# Play-test of plan slavic-prince: at the terem's door, nobody in the party knows Slavic.
+map belozersk
+forget slavic
+at 303 188.2
+face 0
+time 11:00
+weather clear

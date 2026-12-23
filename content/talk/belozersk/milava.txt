@@ -1,0 +1,11 @@
+# Milava, a young woman on Belozersk's east lane (plan slavic-prince; the shared model slav_woman_1). Only Slavic.
+greeting
+You came by the west road? Did you see any sledges, or is it too early for them? I always ask.
+
+topic brother Her brother
+Boyan went down the river with the wax boats in spring. He promised me a comb from Kernavė, so I am sure he is well:
+he would not dare come home without it.
+
+topic mill The mill
+At the end of this lane, on its one leg. When the wind turns, the whole house turns after it, and the miller's wife
+has to look for her door.

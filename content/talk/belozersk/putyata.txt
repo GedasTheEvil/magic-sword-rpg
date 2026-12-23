@@ -1,0 +1,11 @@
+# Putyata, a carter on Belozersk's west road (plan slavic-prince; the shared model slav_man_1). He speaks only Slavic.
+greeting
+Room for the cart! Oh, no cart today. Habit.
+
+topic road The road west
+Seven days on foot to Kernavė, and the road is honest most of the way. The coach does it in two, but the coach does
+not stop to pick mushrooms.
+
+topic loads The loads
+From the landing to the square, from the square to the kremlin, and the hill grows every year. I have told the
+prince so. He laughed and gave me oats for the horse.

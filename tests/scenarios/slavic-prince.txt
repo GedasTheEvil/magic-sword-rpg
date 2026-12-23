@@ -1,0 +1,25 @@
+# Plan slavic-prince: into the terem without Slavic: Mstislav is not understood, his boyar talks in the Olden tongue.
+map belozersk
+time 11:00
+weather clear
+forget slavic
+at 303 188.2
+face 0
+wait 2
+use
+wait 2
+expect screen == building
+click 15.6 31
+wait 2
+expect npc == mstislav
+shot refused
+click 47.2 59.4
+wait 2
+expect topic == none
+click 31.4 31
+wait 2
+expect npc == tverdislav
+click 47.2 59.4
+wait 2
+expect topic != none
+shot boyar

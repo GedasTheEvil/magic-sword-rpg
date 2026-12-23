@@ -1,6 +1,6 @@
 # The duke's errand: letters to three lords, the land grant as the reward
 
-Status: draft 2026-12-19, size M, needs [quest-deliver](solved/quest-deliver.feature.md), [pagan-chief](solved/pagan-chief.feature.md), [order-commander](order-commander.feature.draft.opus.md), [slavic-prince](slavic-prince.feature.draft.opus.md), [kernave-duke](solved/kernave-duke.feature.md) first.
+Status: draft 2026-12-19, size M, needs [quest-deliver](solved/quest-deliver.feature.md), [pagan-chief](solved/pagan-chief.feature.md), [order-commander](order-commander.feature.draft.opus.md), [slavic-prince](slavic-prince.feature.md), [kernave-duke](solved/kernave-duke.feature.md) first.
 
 ## Idea
 

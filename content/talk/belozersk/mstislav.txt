@@ -1,0 +1,24 @@
+# Prince Mstislav of Belozersk (plan slavic-prince; game-lore.md, The duke's errand): friendly, trading-minded, and he
+# speaks only Slavic. The duke's letter comes with plan dukes-errand; the sable or falcon with plan errand-gifts.
+greeting
+Come in, come in, out of the wind! Guests who speak our tongue sit near the stove. Bread and salt first, then your
+road, then business. There is always business.
+
+topic town Belozersk
+My grandfather had a landing, a net and four huts. My father built the walls. I built the scales on the square, and
+the scales brought more people than the walls ever kept out.
+
+topic trade Trade
+Furs, wax, honey and dried fish go down the river; salt, iron and cloth come up. Weigh honestly, pay before you
+drink, and nobody in Belozersk will ask what you believe in.
+
+topic duke Duke Vytenis
+A good neighbour: he buys my wax and I buy his salt. He is no lord of mine and I am none of his, and so we have
+never had a quarrel worth a horse.
+
+topic order The Order
+Their commander writes me long letters about my soul and short ones about the price of wax. I answer the short
+ones.
+
+topic hunting Hunting
+Give me one clear winter morning, a falcon on the glove, and you may keep the whole treasury. Well. Half of it.

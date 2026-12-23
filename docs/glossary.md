@@ -150,6 +150,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | nalichnik | | the pale carved surround of an izba's window: a crown over it, an apron under it | `village.py` `carved_window` |
 | kremlin | Rampart, Gate tower, Tower | a Slavic town's fortress (plan slavic-kremlin): a turfed rampart under a roofed log wall, towers, a gate (decor `kremlin_wall`, `kremlin_tower`, `kremlin_gate`, set `slavic_kremlin`) | `kremlin.py` |
 | terem | The prince's terem | a Slavic prince's hall (plan slavic-kremlin; decor `kremlin_terem`) | `kremlin.py` `build_terem` |
+| boyar | the boyar | a Slavic prince's noble and counsellor (plan slavic-prince): Tverdislav in Belozersk's terem | `tverdislav` (npcs.tsv) |
 | bochka | | a barrel roof ending in a pointed ogee gable: over the terem's gallery and porch, crossed on the kremlin's church (plan slavic-kremlin) | `kremlin.py` `barrel` |
 | oblam | | the jutting top storey of a log wall or tower, with its arrow slits (plan slavic-kremlin) | `kremlin.py` `build_wall`, `build_tower`, `build_gate` |
 | wooden church | Wooden church | the Christian church of tarred planks (plan peoples-houses): a bell tower with the door, the nave, the chancel (decor `wooden_church`) | `village.py` `build_wooden_church` |

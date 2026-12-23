@@ -220,6 +220,58 @@ ROSTER = {
         face=dict(skin="#eabe9c", eye="#5a7aa0", hair="#9a7448", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.75,
                   cloth="#e6dfcc", trim="#b0281e", bg="#8a9a7a", female=True, collar=True, belt="#b0281e"),
         height=1.67, walker=True, model="slav_woman_1"),
+    # ---- Belozersk (plan slavic-prince): the prince and his boyar in the terem, the townsfolk in the streets
+    "mstislav": dict(  # the prince, about 45: chestnut hair, a full beard, a ready smile; a red coat, a sable-edged cap
+        macros=dict(people="slavic", gender=1.0, age=0.64, muscle=0.7, weight=0.62,
+                    targets={"head/head-round": 0.3, "head/head-scale-horiz-incr": 0.2, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#daa684", eye="#5a7a92", hair="#6e4a2c", hair_style="short", hair_asset="short02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.25,
+                  cloth="#8e2a22", trim="#d8b048", bg="#5c4a34", female=False, collar=True, belt="#c8a040",
+                  headgear="fur_cap", cap="#a83228", fur="#33251c", cap_boss=True),
+        height=1.83, walker=False),
+    "tverdislav": dict(  # the boyar, about 65: a long grey beard, a lean face; a dark green coat, a tall sable cap
+        macros=dict(people="slavic", gender=1.0, age=0.82, muscle=0.42, weight=0.45,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#d6a688", eye="#6a7478", hair="#b4aea4", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.35,
+                  cloth="#34482f", trim="#c8a860", bg="#4c4a58", female=False, collar=True, belt="#8a6a30",
+                  headgear="fur_cap", cap="#3e4a34", fur="#4a3626"),
+        height=1.77, walker=False),
+    "gostomysl": dict(  # a fisherman at the landing, about 50: brown hair going grey, a scruffy beard; an undyed shirt
+        macros=dict(people="slavic", gender=1.0, age=0.7, muscle=0.75, weight=0.55,
+                    targets={"head/head-square": 0.3, "head/head-scale-horiz-incr": 0.2}),
+        face=dict(skin="#c88e6a", eye="#5a7a8a", hair="#7a6a58", hair_style="short", hair_asset="short04", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
+                  cloth="#8a7c62", trim="#9a2a20", bg="#5a7078", female=False, collar=True, belt="#5a3a24"),
+        height=1.8, walker=True, model="slav_man_2"),
+    "dobrava": dict(  # a market woman, about 45: a red headscarf, a woad dress over the linen's red cuffs
+        macros=dict(people="slavic", gender=0.0, age=0.66, muscle=0.5, weight=0.62, cupsize=0.6, firmness=0.4,
+                    targets={"head/head-round": 0.5, "head/head-fat-incr": 0.2}),
+        face=dict(skin="#e2ae8c", eye="#6a7a5a", hair="#7a5a3a", hair_style="hidden", beard=None, brow=0.85,
+                  cloth="#3e4e6e", trim="#b0281e", bg="#7a7a5e", female=True, headgear="scarf", scarf="#a8281e",
+                  scarf_band=False, collar=True, belt="#b0281e"),
+        height=1.64, walker=True, model="slav_woman_2"),
+    "nekras": dict(  # an old man on the square, about 75: white hair, a long white beard; a linen shirt, red embroidery
+        macros=dict(people="slavic", gender=1.0, age=0.9, muscle=0.35, weight=0.45,
+                    targets={"head/head-round": 0.3}),
+        face=dict(skin="#d8a686", eye="#7a8a94", hair="#d6d2c8", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.2,
+                  cloth="#d8ceb4", trim="#b0281e", bg="#6e6a5a", female=False, collar=True, belt="#8a2a1e"),
+        height=1.69, walker=True, model="slav_old_man_1"),
+    "putyata": dict(  # a carter, about 35: light brown hair, a full beard; the miller Zhdan's model
+        macros=dict(people="slavic", gender=1.0, age=0.58, muscle=0.7, weight=0.52,
+                    targets={"head/head-oval": 0.3, "head/head-scale-horiz-incr": 0.15}),
+        face=dict(skin="#d6a07a", eye="#4e6a5a", hair="#8a6a44", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.15,
+                  cloth="#e6dfcc", trim="#b0281e", bg="#6a6e58", female=False, collar=True, belt="#b0281e"),
+        height=1.81, walker=False),
+    "ratibor": dict(  # the prince's groom in the kremlin's yard, about 28: brown hair, a short beard; Zhdan's model
+        macros=dict(people="slavic", gender=1.0, age=0.53, muscle=0.78, weight=0.5,
+                    targets={"head/head-square": 0.3, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#dcac88", eye="#5a4a34", hair="#7e5e3c", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.2,
+                  cloth="#e6dfcc", trim="#b0281e", bg="#7a5c40", female=False, collar=True, belt="#b0281e"),
+        height=1.84, walker=False),
+    "milava": dict(  # a young woman with a brother on the boats, about 20: light braids; Zlata's model
+        macros=dict(people="slavic", gender=0.0, age=0.46, muscle=0.42, weight=0.45, cupsize=0.5, firmness=0.6,
+                    targets={"head/head-oval": 0.3, "head/head-fat-incr": 0.1}),
+        face=dict(skin="#ecc2a2", eye="#6a8a6a", hair="#a8804e", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.75,
+                  cloth="#e6dfcc", trim="#b0281e", bg="#6a8494", female=True, collar=True, belt="#b0281e"),
+        height=1.65, walker=False),
     "skaiste": dict(  # the charm seller (plan magic-shop), about 45: black hair in braids, a plum dress
         macros=dict(gender=0.0, age=0.66, muscle=0.42, weight=0.5, cupsize=0.5, firmness=0.4,
                     targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.3}),

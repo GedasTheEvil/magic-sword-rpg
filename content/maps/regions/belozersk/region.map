@@ -4,8 +4,7 @@
 # market square, streets to all sides (the west road is the way from Kernavė), izbas with their porches to the street;
 # the landing on the river west of the kremlin; the post mill on a rise at the east lane's end; fields south; spruce
 # forest north of the river, east and south. A track fords the river east of the town to a glade in the north-east forest.
-# Room left for later plans: the prince and his boyar in the terem (its door 303,185.75; plan slavic-prince); the church's door
-# (315.8,198.95), a market, a tavern and a smith in the izbas round the square, none has a door yet (plan
+# Room left for later plans: the church's door (315.8,198.95), a market, a tavern and a smith in the izbas round the square, none has a door yet (plan
 # slavic-shops); the bathhouse on the bank between the landing and the lake, about 213,190 (plan banya); the Hunter's
 # master in the glade, 450,90, or by the square (plan promotion-quests).
 # Its first draft by tools/map/region_gen.py (plan map-tools):
@@ -122,6 +121,17 @@ forage chanterelle 360 460 count 3 radius 3
 forage fly_agaric 480 330 count 2 radius 2
 forage wormwood 150 300 count 3 radius 2.5
 forage st_johns_wort 230 320 count 3 radius 3
+
+# ---- the people (plan slavic-prince)
+# The prince and his boyar in the terem, up its porch; Ratibor in the kremlin's yard.
+door 303 185.75 screen prince_terem yaw 180
+walker ratibor 298 200 radius 4
+# On the square, the streets off it, and at the landing.
+walker dobrava 306 274 radius 4
+walker nekras 303.5 312 radius 4
+walker putyata 285 273 path 262,273.5;240,274
+walker milava 335 280 path 356,281
+walker gostomysl 238 176 radius 4
 
 # decor.py place --set slavic_kremlin --at 303.0,190.0 --turn 0 --block kremlin --height 9
 decor kremlin_gate 303 209.2

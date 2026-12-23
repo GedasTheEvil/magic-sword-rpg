@@ -428,6 +428,11 @@ temple behind the grove's eternal fire, where the young Rasa keeps the day watch
 [pagan-chief](plan/solved/pagan-chief.feature.md)). They speak Baltic, the krivis the Olden tongue too. The
 sanctuary has no services yet: healing, donations and teaching come with later plans (the agent's choice).
 
+Belozersk's people (plan [slavic-prince](plan/slavic-prince.feature.md); names the agent's, but Mstislav): the prince
+Mstislav and his boyar Tverdislav in the terem; the groom Ratibor in the kremlin's yard; in the trading quarter the
+market woman Dobrava, old Nekras, the carter Putyata and young Milava; the fisherman Gostomysl at the landing. They speak
+only Slavic, the boyar the Olden tongue too: he tells a party without Slavic where to learn it.
+
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
 has a highest level it trains). A level brings skill points (5 + the new level / 10, MM6's; the user,
 2026-12-20) and more health and mana (the current ones rise with the maxima). A hall is a master, a person whose talk

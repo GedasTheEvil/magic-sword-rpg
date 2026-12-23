@@ -1,0 +1,15 @@
+# Gostomysl, a fisherman at Belozersk's landing (plan slavic-prince). He speaks only Slavic.
+greeting
+Mind the nets. You speak like people, so mind them twice.
+
+topic fish The catch
+Whitefish from the lake, pike from the river. The lake gives in the morning and the river at dusk; at noon a clever
+man sleeps in his boat.
+
+topic boats The boats
+Up from the south they come with salt and go home with wax. They pole up along this bank, under the kremlin, where
+the water is slow. The far bank looks shorter. Everyone tries it once.
+
+topic lake The White Lake
+White in the morning, when the mist lies on it, and white all winter. In between it is as grey as any other, but who
+would name a town after that?
