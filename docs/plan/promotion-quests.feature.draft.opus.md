@@ -21,9 +21,17 @@ This plan builds the promotion and the five second-tier quests.
   Fighter; Belozersk (the Slavs, plan slavic-town): Hunter. The task itself may lead elsewhere (the Fighter's to the
   bog cave in Pagirys).
 * The Missionary's (the user, 2026-12-23; before, the fort's church): given by a monk in Kernavė's church (building
-  `town_church`; Father Dietmar keeps it already: him, or a monk beside him, the implementer's choice). The task is
-  open; the agent's proposal: a bell for the church, ordered and paid for in Ritterburg and brought back (a `bring`
-  goal).
+  `town_church`; Father Dietmar keeps it already: him, or a monk beside him, the implementer's choice). The task
+  (the user, 2026-12-23): bring the church's broken bell, left beside the road (a `bring` goal).
+  * The story, told by the giver only: a simple merchant carted the bell to Kernavė; wolves attacked the wagon, the
+    horses bolted, the bell fell on the rocks and broke. The merchant ran, is too ashamed to come back and hides
+    somewhere; the party never meets him.
+  * The bell is one big item, about half of a character's grid (14 x 9 cells): 7 x 8 cells (the agent's number). No
+    weight, the grid is the limit. The offer warns that one of the party must clear their pack for it. Not for sale.
+  * The agent's proposals, open to change: it was cast in Ritterburg, so it lies by Kernavė's north road, off the way to
+    Ritterburg, among rocks, with a broken cart (decor) beside it; the monk wants it since the bronze can be cast again.
+    Picked up once, never back (saved); there before the quest is given too. No wolves needed: plan
+    [wolves](wolves.feature.draft.opus.md) may put a pack there later.
 * The Hunter's (the user, 2026-12-20): a generic "kill a strong animal" quest, given in Belozersk: an old giant
   bear (confirmed by the user, 2026-12-20), a new model, a single monster row, far stronger than the wolves, in a
   Slavic forest near the town; a `kill` goal on that monster.
