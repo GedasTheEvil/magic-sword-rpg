@@ -219,7 +219,7 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 	const Tables& tables = *frame.tables;
 	const PartyTables& partyTables = *frame.partyTables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
-	const StatsPageLayout page = statsPage(layout);
+	const StatsPageLayout page = statsPage(layout, hasFlatResistance(c));
 	// The header: the name and the class left, the skill points right (green above 0).
 	ui::field(page.header, 1.f);
 	ui::strokeRect(page.header, ui::WOOD, 1.f, 1.5f);
@@ -242,6 +242,8 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 	// The rows: the label left; the current number right-aligned at a column, its base after a "/".
 	for (int r = 0; r < STAT_ROWS; r++) {
 		const Rect& at = rows[static_cast<size_t>(r)];
+		if (at.w <= 0.f)
+			continue; // a flat resistance the character has not
 		const StatLine line = statLine(tables, partyTables, c, static_cast<StatRow>(r), frame.reputation);
 		const ui::Color colour = line.colour ? ui::mix({line.colour->r, line.colour->g, line.colour->b}, ink.ink, 0.35f)
 								 : line.tone == StatTone::Up   ? ink.inkGreen
@@ -249,11 +251,12 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 															   : ink.ink;
 		ui::textMiddle(body_, at.x, at.cy(), line.label.c_str(), ink.ink);
 		if (const auto row = static_cast<StatRow>(r); row == StatRow::Condition || row == StatRow::QuickSpell ||
-													  row == StatRow::Homeland || row == StatRow::Reputation) {
+													  row == StatRow::Homeland || row == StatRow::Reputation ||
+													  row >= FIRST_FLAT) {
 			// right after its label, MM's
 			ui::textMiddle(
 				body_,
-				at.x + body_.TextWidth(line.label.c_str()) + 1.5f,
+				at.x + body_.TextWidth(line.label.c_str()) + (row >= FIRST_FLAT ? 0.7f : 1.5f),
 				at.cy(),
 				line.value.c_str(),
 				colour
@@ -440,7 +443,7 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 			}
 	}
 	if (frame.page == CharacterPage::Stats) {
-		const StatsPageLayout page = statsPage(layout);
+		const StatsPageLayout page = statsPage(layout, hasFlatResistance(c));
 		if (const std::optional<StatRow> row = statRowAt(page, frame.x, frame.y)) {
 			ui::info(
 				page.rows[static_cast<size_t>(*row)],

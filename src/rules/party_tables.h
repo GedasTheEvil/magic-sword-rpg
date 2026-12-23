@@ -28,7 +28,8 @@ constexpr int ATTRIBUTES = static_cast<int>(ATTRIBUTE_NAMES.size());
 constexpr int MAX_ATTRIBUTE = 500;
 
 // A character's resistances (plan character-stats-page, design.md Party): six. Spirit, mind, light and dark have none
-// (the Light path's: plan light-path-resistances); monsters keep one per school (monsters.tsv).
+// but the Light path's flat ones (ClassRow::flatResist, plan light-path-resistances); monsters keep one per school
+// (monsters.tsv).
 enum class Resistance : std::uint8_t { Fire, Air, Water, Earth, Poison, Body };
 constexpr std::array<const char*, 6> RESISTANCE_NAMES = {"fire", "air", "water", "earth", "poison", "body"};
 constexpr int RESISTANCES = static_cast<int>(RESISTANCE_NAMES.size());
@@ -83,6 +84,8 @@ struct ClassRow {
 	int health = 0, healthGain = 0, mana = 0, manaGain = 0;
 	Casting casting = Casting::None;
 	std::array<int, RESISTANCES> resist{}; // by Resistance
+	// By DamageType, percent, mind, spirit and dark alone: no gear or spell adds to them (plan light-path-resistances).
+	std::array<int, DAMAGE_TYPES> flatResist{};
 	std::array<int, SKILLS> skillBonus{}; // by Skill: added to the level of one it knows (plan tier3-perks)
 	int age = 0; // a new character's (plan character-stats-page); a promoted row keeps its from row's
 	// From skills.tsv: by Skill, none where the class cannot learn it.

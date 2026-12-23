@@ -76,6 +76,12 @@ constexpr std::array<const char*, RESISTANCES> RESIST_COLUMNS = {
 	"resist_poison",
 	"resist_body",
 };
+// The flat ones (ClassRow::flatResist).
+constexpr std::array<std::pair<const char*, DamageType>, 3> FLAT_RESIST_COLUMNS = {{
+	{"resist_mind", DamageType::Mind},
+	{"resist_spirit", DamageType::Spirit},
+	{"resist_dark", DamageType::Dark},
+}};
 
 // A skill by its id; none (with the error) for an unknown one.
 std::optional<Skill> readSkill(TsvReader& r, const char* column, const std::string& id) {
@@ -134,6 +140,8 @@ std::vector<TsvColumn> classColumns() {
 	for (const char* a : ATTRIBUTE_NAMES)
 		columns.push_back({a});
 	for (const char* name : RESIST_COLUMNS)
+		columns.push_back({name});
+	for (const auto& [name, type] : FLAT_RESIST_COLUMNS)
 		columns.push_back({name});
 	return columns;
 }
@@ -214,6 +222,11 @@ void readGains(TsvReader& r, ClassRow& c, const ClassRow* from) {
 		c.resist[static_cast<size_t>(s)] = from != nullptr && !r.has(column) ? from->resist[static_cast<size_t>(s)]
 																			 : r.integer(column, 0, MAX_RESIST, 0);
 	}
+	if (from != nullptr)
+		c.flatResist = from->flatResist;
+	for (const auto& [column, type] : FLAT_RESIST_COLUMNS)
+		if (r.has(column))
+			c.flatResist[static_cast<size_t>(type)] = r.integer(column, 0, 100, 0);
 	if (from != nullptr)
 		c.skillBonus = from->skillBonus;
 	if (r.has("skill_bonus"))

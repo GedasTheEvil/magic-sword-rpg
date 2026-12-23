@@ -87,6 +87,7 @@ void updateMaxima(const PartyTables& tables, Character& c) {
 	if (row == nullptr)
 		return;
 	c.skillBonus = row->skillBonus;
+	c.flatResist = row->flatResist;
 	c.healthMax = maxHealth(tables, *row, c.level, c.attribute(Attribute::Endurance)) + bodybuildingBonus(*row, c);
 	c.manaMax = maxMana(tables, *row, c.level, c.attribute(Attribute::Intellect), c.attribute(Attribute::Personality)) +
 				meditationBonus(*row, c);

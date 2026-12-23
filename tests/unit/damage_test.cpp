@@ -96,3 +96,29 @@ TEST_CASE("fight-damage-paths: damageCharacter cuts the damage by the resistance
 	CHECK(damageCharacter(t, c, DamageType::Physical, 80) == 80);
 	CHECK(c.conditions.test(static_cast<size_t>(Condition::Unconscious))); // the conditions follow
 }
+
+TEST_CASE("light-path-resistances: a Light tier 3 class's flat 50, 20 and 15 % of mind, spirit and dark; no other's") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	for (const ClassRow& row : pt.classes) {
+		CAPTURE(row.id);
+		Character c = darius(0);
+		changeClass(pt, c, row);
+		const bool light = row.path == Path::Light;
+		CHECK(hasFlatResistance(c) == light);
+		CHECK(characterResistance(t, c, DamageType::Mind) == (light ? 50 : 0));
+		CHECK(characterResistance(t, c, DamageType::Spirit) == (light ? 20 : 0));
+		CHECK(characterResistance(t, c, DamageType::Dark) == (light ? 15 : 0));
+		CHECK(characterResistance(t, c, DamageType::Light) == 0);
+		CHECK(characterResistance(t, c, DamageType::Physical) == 0);
+	}
+	Character c = darius(0);
+	changeClass(pt, c, *pt.classRow("fighter_light"));
+	CHECK(damageCharacter(t, c, DamageType::Mind, 10) == 5);
+	CHECK(damageCharacter(t, c, DamageType::Spirit, 10) == 8);
+	CHECK(damageCharacter(t, c, DamageType::Dark, 20) == 17);
+	// Not saved: the class gives them again after a load (followMaxima).
+	c.flatResist = {};
+	updateMaxima(t, pt, c);
+	CHECK(hasFlatResistance(c));
+}

@@ -110,9 +110,15 @@ enum class StatRow : std::uint8_t {
 	Water,
 	Earth,
 	Poison,
-	Body
+	Body,
+	Mind, // the flat ones (plan light-path-resistances): on the page only for a character who has them
+	Spirit,
+	Dark
 };
-constexpr int STAT_ROWS = static_cast<int>(StatRow::Body) + 1;
+constexpr int STAT_ROWS = static_cast<int>(StatRow::Dark) + 1;
+constexpr StatRow FIRST_FLAT = StatRow::Mind;
+// Whether the character has flat resistances (the Light third tier's: ClassRow::flatResist).
+[[nodiscard]] bool hasFlatResistance(const Character& c);
 
 // How the row's current number shows: green above the base (or experience enough to train), red below, plain.
 enum class StatTone : std::uint8_t { Plain, Up, Down };

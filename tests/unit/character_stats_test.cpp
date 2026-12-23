@@ -8,6 +8,7 @@
 #include "../../src/rules/character_stats.h"
 #include "../../src/rules/item.h"
 #include "../../src/rules/party_tables.h"
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -180,25 +181,45 @@ TEST_CASE("the page's rows: current over base green above, red below; the info b
 
 TEST_CASE("the Stats page: in the grid's place, two columns of three panels, a row each; no grid under it") {
 	const CharacterScreenLayout l = characterScreen(CharacterPage::Stats);
-	const StatsPageLayout page = statsPage(l);
-	CHECK(page.header.within(l.grid));
-	for (size_t p = 0; p < page.panels.size(); p++) {
-		CAPTURE(p);
-		CHECK(page.panels[p].within(l.grid));
-		CHECK_FALSE(page.panels[p].overlaps(page.header));
-		for (size_t q = 0; q < p; q++)
-			CHECK_FALSE(page.panels[p].overlaps(page.panels[q]));
+	for (const bool flat : {false, true}) { // plan light-path-resistances: three rows more
+		CAPTURE(flat);
+		const StatsPageLayout page = statsPage(l, flat);
+		CHECK(page.header.within(l.grid));
+		for (size_t p = 0; p < page.panels.size(); p++) {
+			CAPTURE(p);
+			CHECK(page.panels[p].within(l.grid));
+			CHECK_FALSE(page.panels[p].overlaps(page.header));
+			for (size_t q = 0; q < p; q++)
+				CHECK_FALSE(page.panels[p].overlaps(page.panels[q]));
+		}
+		for (int r = 0; r < STAT_ROWS; r++) {
+			CAPTURE(r);
+			const ui::Rect& row = page.rows[static_cast<size_t>(r)];
+			if (!flat && static_cast<StatRow>(r) >= FIRST_FLAT) {
+				CHECK(row.w == 0.f);
+				continue;
+			}
+			CHECK(std::ranges::any_of(page.panels, [&](const ui::Rect& p) { return row.within(p); }));
+			CHECK(row.w > 0.f);
+			CHECK(statRowAt(page, row.cx(), row.cy()) == static_cast<StatRow>(r));
+		}
+		CHECK(statRowAt(page, page.header.cx(), page.header.cy()) == std::nullopt);
 	}
-	for (int r = 0; r < STAT_ROWS; r++) {
-		CAPTURE(r);
-		const ui::Rect& row = page.rows[static_cast<size_t>(r)];
-		CHECK(row.w > 0.f);
-		CHECK(statRowAt(page, row.cx(), row.cy()) == static_cast<StatRow>(r));
-	}
-	CHECK(statRowAt(page, page.header.cx(), page.header.cy()) == std::nullopt);
 	// The grid is not there: nothing is picked up or dropped on it.
 	CHECK(gridCellAt(l, l.grid.cx(), l.grid.cy()) == std::nullopt);
 	CHECK(gridCellAt(characterScreen(), l.grid.cx(), l.grid.cy()).has_value());
+}
+
+TEST_CASE("light-path-resistances: a flat resistance's line and info box") {
+	Character c = darius();
+	changeClass(P(), c, *P().classRow("fighter_light"));
+	const StatLine mind = statLine(T(), P(), c, StatRow::Mind);
+	CHECK(mind.label == "Mind");
+	CHECK(mind.value == "50%");
+	CHECK(mind.base.empty());
+	CHECK(statLine(T(), P(), c, StatRow::Spirit).value == "20%");
+	CHECK(statLine(T(), P(), c, StatRow::Dark).value == "15%");
+	CHECK(statInfo(T(), P(), c, StatRow::Dark).starts_with("Dark resistance 15%: less dark damage taken"));
 }
 
 TEST_CASE("the tables: six resistances a class, an age per tier 1 class kept by its promotions") {

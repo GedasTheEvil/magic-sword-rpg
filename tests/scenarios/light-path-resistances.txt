@@ -1,0 +1,32 @@
+# Plan light-path-resistances: a Paladin's Stats page shows Mind, Spirit and Dark, a Vaidila's does not; kept by a save.
+map test-region
+at 150 262
+face 321
+class 1 fighter_light 10
+class 3 missionary_dark 10
+character 1
+size 1280x720
+wait 5
+click 13 66
+wait 2
+shot light
+press 34 58.5 right
+wait 2
+shot info
+release right
+key 3
+wait 2
+shot dark
+key Escape
+wait 2
+key F5
+wait 5
+key F9
+wait 10
+key 1
+wait 2
+key 1
+wait 2
+click 13 66
+wait 2
+shot loaded

@@ -14,7 +14,7 @@
 // tests/unit/damage_test.cpp.
 
 // A damage type's row: the school whose spells deal it (Skill::None: no school's) and the character resistance
-// against it (none: a character has none, design.md Party).
+// against it (none: a character has none but the Light path's flat percentages, Character::flatResist).
 struct DamageKind {
 	DamageType type = DamageType::Physical;
 	Skill school = Skill::None;
@@ -50,8 +50,8 @@ constexpr std::array<DamageKind, DAMAGE_TYPES> DAMAGE_KINDS = {{
 	return Skill::None;
 }
 
-// The character's current resistance to the damage type (currentResistance, character_stats.h); 0 for a type it has
-// none against (physical, mind, spirit, light, dark).
+// The character's current resistance to the damage type (currentResistance, character_stats.h); for mind, spirit
+// and dark its class's flat percentage (plan light-path-resistances); 0 for a type it has none against.
 [[nodiscard]] int characterResistance(const Tables& tables, const Character& c, DamageType type);
 // The one way damage reaches a character: the amount less its resistance to the type, as a monster's (combat.h
 // resistedDamage: the points are the percent ignored, always, no roll; physical: none), taken off its health with

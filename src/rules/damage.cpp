@@ -16,7 +16,7 @@ static_assert(rowsInOrder(), "DAMAGE_KINDS follows DamageType's order");
 
 int characterResistance(const Tables& tables, const Character& c, DamageType type) {
 	const std::optional<Resistance> r = DAMAGE_KINDS[static_cast<size_t>(type)].resistance;
-	return r ? currentResistance(tables, c, *r) : 0;
+	return r ? currentResistance(tables, c, *r) : c.flatResist[static_cast<size_t>(type)];
 }
 
 int damageCharacter(const Tables& tables, Character& c, DamageType type, int amount) {

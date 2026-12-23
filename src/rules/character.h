@@ -53,6 +53,8 @@ struct Character {
 	int skillPoints = 0;
 	std::array<SkillLevel, SKILLS> skills{}; // by Skill, as learned and raised (saved)
 	std::array<int, SKILLS> skillBonus{}; // by Skill, the class's (plan tier3-perks); set by updateMaxima, not saved
+	// By DamageType, the class's flat percentages (plan light-path-resistances); set by updateMaxima, not saved.
+	std::array<int, DAMAGE_TYPES> flatResist{};
 	std::array<int, SKILLS> aid{}; // by Skill, the hired help's (plan hirelings); set by applyHelp, not saved
 	int health = 0, healthMax = 0, mana = 0, manaMax = 0;
 	std::bitset<CONDITIONS> conditions; // Good is none set

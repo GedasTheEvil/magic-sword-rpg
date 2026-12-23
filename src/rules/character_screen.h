@@ -69,9 +69,11 @@ constexpr int STAT_PANELS = 6;
 struct StatsPageLayout {
 	ui::Rect header;
 	std::array<ui::Rect, STAT_PANELS> panels{}; // left column top down, then the right one
-	std::array<ui::Rect, STAT_ROWS> rows{}; // by StatRow, inside their panels
+	std::array<ui::Rect, STAT_ROWS> rows{}; // by StatRow, inside their panels; empty: not on the page
 };
-[[nodiscard]] StatsPageLayout statsPage(const CharacterScreenLayout& layout);
+// `flat`: with the flat resistances (hasFlatResistance), three side by side on a line under the six, every line a
+// little lower for it.
+[[nodiscard]] StatsPageLayout statsPage(const CharacterScreenLayout& layout, bool flat = false);
 // The row under a canvas point; none off them.
 [[nodiscard]] std::optional<StatRow> statRowAt(const StatsPageLayout& page, float x, float y);
 

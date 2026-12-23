@@ -92,6 +92,7 @@ void updateMaxima(const Tables& tables, const PartyTables& partyTables, Characte
 	if (row == nullptr)
 		return;
 	c.skillBonus = row->skillBonus; // plan tier3-perks
+	c.flatResist = row->flatResist; // plan light-path-resistances
 	const auto current = [&](Attribute a) { return currentAttribute(tables, c, a); };
 	c.healthMax = maxHealth(partyTables, *row, c.level, current(Attribute::Endurance)) + bodybuildingBonus(*row, c) +
 				  gearBonus(tables, c, Effect::HitPoints) + buffAmount(c, SpellEffect::MaxHealth);
@@ -191,6 +192,19 @@ bool canTrain(const Character& c) { return c.experience >= experienceFor(c.level
 
 // --- The Stats page's rows ---
 
+namespace {
+
+// The damage type of a flat resistance's row (FIRST_FLAT on).
+DamageType flatType(StatRow row) {
+	return row == StatRow::Mind ? DamageType::Mind : row == StatRow::Spirit ? DamageType::Spirit : DamageType::Dark;
+}
+
+} // namespace
+
+bool hasFlatResistance(const Character& c) {
+	return std::ranges::any_of(c.flatResist, [](int percent) { return percent > 0; });
+}
+
 StatLine statLine(
 	const Tables& tables,
 	const PartyTables& partyTables,
@@ -207,6 +221,16 @@ StatLine statLine(
 			std::to_string(now),
 			std::to_string(c.attribute(a)),
 			toneOf(now, c.attribute(a)),
+			{}
+		};
+	}
+	if (row >= FIRST_FLAT) {
+		const DamageType type = flatType(row);
+		return {
+			capitalised(DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]),
+			std::format("{}%", c.flatResist[static_cast<size_t>(type)]),
+			{},
+			StatTone::Plain,
 			{}
 		};
 	}
@@ -300,6 +324,13 @@ std::string statInfo(
 				(a == Attribute::Might ? buffText(tables, strongestBuff(c, SpellEffect::Might)) : "")
 		);
 	}
+	if (row >= FIRST_FLAT)
+		return std::format(
+			"{} resistance {}: less {} damage taken\nFrom the class; gear and spells add nothing",
+			line.label,
+			line.value,
+			DAMAGE_TYPE_NAMES[static_cast<size_t>(flatType(row))]
+		);
 	if (row >= StatRow::Fire) {
 		const auto res = static_cast<Resistance>(r - static_cast<int>(StatRow::Fire));
 		const Skill school = resistanceSchool(res);

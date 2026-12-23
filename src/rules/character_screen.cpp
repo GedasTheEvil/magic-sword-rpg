@@ -121,14 +121,17 @@ constexpr std::array<std::pair<StatRow, StatRow>, STAT_PANELS> PANEL_ROWS = {{
 	{StatRow::Fire, StatRow::Body},
 }};
 constexpr float STAT_HEADER_H = 5.f, STAT_GAP = 1.4f, STAT_LINE = 3.15f, STAT_PAD = 0.9f;
+constexpr float STAT_LINE_FLAT = 2.94f; // one line more in the right column (plan light-path-resistances)
+constexpr int FLAT_ROWS = STAT_ROWS - static_cast<int>(FIRST_FLAT);
 
 } // namespace
 
-StatsPageLayout statsPage(const CharacterScreenLayout& layout) {
+StatsPageLayout statsPage(const CharacterScreenLayout& layout, bool flat) {
 	StatsPageLayout p;
 	const Rect& area = layout.grid;
 	const float top = area.y + area.h;
 	p.header = {area.x, top - STAT_HEADER_H, area.w, STAT_HEADER_H};
+	const float line = flat ? STAT_LINE_FLAT : STAT_LINE;
 	const float columnW = (area.w - STAT_GAP) / 2;
 	for (size_t column = 0; column < 2; column++) {
 		const float x = area.x + static_cast<float>(column) * (columnW + STAT_GAP);
@@ -136,15 +139,18 @@ StatsPageLayout statsPage(const CharacterScreenLayout& layout) {
 		for (size_t i = column * 3; i < column * 3 + 3; i++) {
 			const auto [first, last] = PANEL_ROWS[i];
 			const int count = static_cast<int>(last) - static_cast<int>(first) + 1;
-			const float h = static_cast<float>(count) * STAT_LINE + 2 * STAT_PAD;
+			const bool more = flat && last == StatRow::Body;
+			const float h = static_cast<float>(count + (more ? 1 : 0)) * line + 2 * STAT_PAD;
 			p.panels[i] = {x, y - h, columnW, h};
 			for (int r = 0; r < count; r++)
-				p.rows[static_cast<size_t>(first) + static_cast<size_t>(r)] = {
-					x + STAT_PAD,
-					y - STAT_PAD - static_cast<float>(r + 1) * STAT_LINE,
-					columnW - 2 * STAT_PAD,
-					STAT_LINE
-				};
+				p.rows[static_cast<size_t>(first) + static_cast<size_t>(r)] =
+					{x + STAT_PAD, y - STAT_PAD - static_cast<float>(r + 1) * line, columnW - 2 * STAT_PAD, line};
+			if (more)
+				for (int k = 0; k < FLAT_ROWS; k++) {
+					const float w = (columnW - 2 * STAT_PAD) / static_cast<float>(FLAT_ROWS);
+					p.rows[static_cast<size_t>(FIRST_FLAT) + static_cast<size_t>(k)] =
+						{x + STAT_PAD + static_cast<float>(k) * w, y - h + STAT_PAD, w, line};
+				}
 			y -= h + STAT_GAP;
 		}
 	}

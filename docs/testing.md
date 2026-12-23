@@ -105,6 +105,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `alchemy-master`, `alchemy-master-promotion` | a master brews the Potion of the falcon and the Tempering oil, hardens a sword once, not twice; saved and loaded; Milda's four lots make the Herbalist an Alchemist |
 | `order-shops` | Ritterburg's armoury: the crossbow lesson tile and a crossbow bought (plan order-shops) |
 | `mail-armour-item` | a mail hauberk refused without the skill, then worn; Kuzma's Medium armour lesson tile (plan mail-armour-item) |
+| `light-path-resistances` | a Paladin's Stats page with Mind, Spirit and Dark, a Vaidila's without, the same after a load (plan light-path-resistances) |
 | `coach-schedules-none` | Laumkiemis' stable on a day with no coach: no tile, "No coach leaves today." (plan coach-schedules) |
 | `bog-cave` | through the door in the bog's hummock into the bog cave and out again (plan bog-cave) |
 | `dukes-errand`, `-lord`, `-deed` | the duke's one tile gives three letters and 300 gold, kept by a save; Konrad takes his letter and answers; the three answers for the deed (plan dukes-errand) |
