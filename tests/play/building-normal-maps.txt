@@ -1,0 +1,6 @@
+# Plan building-normal-maps: before the izba's front logs, the Order's brick church 41 m to the left, in the sun.
+map test-region
+at 378.6 241
+face 0
+time 15:00
+weather clear

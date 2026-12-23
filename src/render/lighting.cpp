@@ -79,6 +79,8 @@ uniform float uMetalMask;
 // 1 = uNormalTex is a tangent-space normal map (plan wall-normal-maps): u right, v up, read at vUv * uNormalUv.xy +
 // uNormalUv.zw ((1, 1, 0, 0): uTex's coordinates; a decal: the wall's under it, plan decal-normal-maps).
 uniform float uNormalMap;
+// The map's relief fades from x to nothing at y metres from the eye (plan building-normal-maps); y 0: everywhere.
+uniform vec2 uNormalReach;
 uniform sampler2D uNormalTex;
 uniform vec4 uNormalUv;
 // 1 = uOwnNormalTex is a tangent-space normal map on uTex's coordinates (plan decal-normal-maps): a decal's own
@@ -177,14 +179,16 @@ vec3 mappedNormal(vec3 n, vec3 m, vec3 dp1, vec3 dp2, vec2 duv1, vec2 duv2) {
 // baked in before (so the dark stays carved where no lamp reaches). m: the map's normal, its slopes NORMAL_SCALE times
 // the baked ones (tools/textures/surfaces.py).
 const float NORMAL_SCALE = 3.2;
+const float FLAT_SLOPE = 0.03; // under four steps of an 8 bit map: a turn of less than 2 degrees
 const vec3 AMBIENT_FROM = vec3(-0.42, 0.58, 0.70); // tangent space: up and to the left, out of the surface
 // Under the sun the ambient is the sky's, from every side: the relief darkens the steep facets only, the same on every
 // surface orientation (the tangent frame's "up and left" would differ per orientation outdoors; the sun term draws
 // the relief's light side).
 const vec3 SKY_FROM = vec3(0.0, 0.0, 1.0);
 float ambientRelief(vec3 m) {
-	vec2 slope = m.xy / max(m.z, 0.05) / NORMAL_SCALE;
-	vec3 l = normalize(dot(uSunColour, uSunColour) > 0.0 ? SKY_FROM : AMBIENT_FROM);
+	// A map with a reach (a building's) holds its true slopes.
+	vec2 slope = m.xy / max(m.z, 0.05) / (uNormalReach.y > 0.0 ? 1.0 : NORMAL_SCALE);
+	vec3 l = normalize(dot(uSunColour, uSunColour) > 0.0 || uNormalReach.y > 0.0 ? SKY_FROM : AMBIENT_FROM);
 	return clamp((dot(slope, l.xy) + l.z) / sqrt(dot(slope, slope) + 1.0) / l.z, 0.35, 1.35);
 }
 float edgeLight() {
@@ -220,13 +224,18 @@ void main() {
 	if (uNormalMap > 0.5 || uOwnNormal > 0.5) {
 		vec3 m = uNormalMap > 0.5 ? texture(uNormalTex, vUv * uNormalUv.xy + uNormalUv.zw).xyz * 2.0 - 1.0
 								  : vec3(0.0, 0.0, 1.0);
+		if (uNormalReach.y > 0.0)
+			m = normalize(mix(m, vec3(0.0, 0.0, 1.0), smoothstep(uNormalReach.x, uNormalReach.y, length(vPos))));
 		if (uOwnNormal > 0.5) { // whiteout blend, in the frame of uNormalTex's coordinates (a mirrored decal flips)
 			vec3 o = texture(uOwnNormalTex, vUv).xyz * 2.0 - 1.0;
 			o.xy *= sign(uNormalUv.xy);
 			m = normalize(vec3(m.xy + o.xy, m.z * o.z));
 		}
-		light *= ambientRelief(m);
-		n = mappedNormal(n, m, dp1, dp2, duv1 * uNormalUv.xy, duv2 * uNormalUv.xy);
+		// A building's map is flat over most of a face (plan building-normal-maps): no frame to work out there.
+		if (uNormalReach.y <= 0.0 || dot(m.xy, m.xy) > FLAT_SLOPE * FLAT_SLOPE) {
+			light *= ambientRelief(m);
+			n = mappedNormal(n, m, dp1, dp2, duv1 * uNormalUv.xy, duv2 * uNormalUv.xy);
+		}
 	}
 	vec3 eye = normalize(-view);
 	vec3 shine = vec3(0.0);
@@ -296,6 +305,7 @@ struct Uploaded {
 	float emissive = 0.f, metalMask = 0.f, normalMap = 0.f, ownNormal = 0.f, blend = 0.f, alphaRef = 0.f, edgeDim = 0.f;
 	float skinned = 0.f;
 	std::array<float, 4> normalUv{};
+	std::array<float, 2> normalReach{};
 };
 
 // A build of the lighting program (one per WideLines::Stage) and its uniforms' locations.
@@ -303,8 +313,8 @@ struct Program {
 	GLuint id = 0;
 	GLint ambient = -1, fog = -1, fogStart = -1, sunDir = -1, sunColour = -1, emissive = -1, count = -1, pos = -1,
 		  colour = -1;
-	GLint blend = -1, skinned = -1, metalMask = -1, normalMap = -1, normalUv = -1, ownNormal = -1, ortho = -1,
-		  alphaRef = -1;
+	GLint blend = -1, skinned = -1, metalMask = -1, normalMap = -1, normalUv = -1, normalReach = -1, ownNormal = -1,
+		  ortho = -1, alphaRef = -1;
 	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;
 	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
 	GLint sunCascades = -1, sunMap = -1, sunTexel = -1, sunEnd = -1, sunStrength = -1;
@@ -322,6 +332,7 @@ struct State {
 	float normalMap = 0.f; // setNormalMap
 	float ownNormal = 0.f; // setOwnNormalMap
 	std::array<float, 4> normalUv = SAME_UV; // mapNormalQuad
+	std::array<float, 2> normalReach{}; // setNormalMap
 	bool plane = false; // setNormalPlane
 	Lighting::NormalPlane normalPlane;
 	float blend = 0.f;
@@ -374,6 +385,7 @@ Program build(WideLines::Stage stage) {
 	p.metalMask = at("uMetalMask");
 	p.normalMap = at("uNormalMap");
 	p.normalUv = at("uNormalUv");
+	p.normalReach = at("uNormalReach");
 	p.ownNormal = at("uOwnNormal");
 	p.ortho = at("uOrtho");
 	p.alphaRef = at("uAlphaRef");
@@ -608,6 +620,10 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 		held.normalUv = gState.normalUv;
 		glUniform4fv(core.normalUv, 1, held.normalUv.data());
 	}
+	if (!held.valid || held.normalReach != gState.normalReach) {
+		held.normalReach = gState.normalReach;
+		glUniform2fv(core.normalReach, 1, held.normalReach.data());
+	}
 	setFloat(held.valid, core.blend, held.blend, gState.blend);
 	setFloat(held.valid, core.skinned, held.skinned, Skin::on());
 	setFloat(held.valid, core.edgeDim, held.edgeDim, gState.edgeExempt ? 0.f : gEdge.dim);
@@ -653,8 +669,9 @@ DefaultShader::Fog Lighting::emissiveFog() {
 
 void Lighting::setMetalMask(bool on) { gState.metalMask = on ? 1.f : 0.f; }
 
-void Lighting::setNormalMap(unsigned texture) {
+void Lighting::setNormalMap(unsigned texture, const NormalReach& reach) {
 	const float on = texture != 0 && gActive ? 1.f : 0.f;
+	gState.normalReach = on != 0.f ? std::array<float, 2>{reach.from, reach.to} : std::array<float, 2>{};
 	if (on == 0.f && gState.normalMap == 0.f)
 		return;
 	gState.normalMap = on;

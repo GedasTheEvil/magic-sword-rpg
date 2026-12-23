@@ -50,6 +50,9 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   (the metal mask, `--rgb` the colours; changed UVs need `--with-models`), never an `.md3` whose geometry moved.
   `python3 tools/blender/rebake.py tools/blender/models/items.py --only khopesh --apply`, a boss texture
   `--palette COL_SOBEK --stem crocodile_sobek`, a monster's own `--tex-path mummy_priest`.
+* `tools/blender/normal_maps.py` - bake a building's normal map `<name>_n.png` beside its texture, from its materials'
+  `relief()` (`common.py`; plan building-normal-maps); texture and `.md3` untouched:
+  `python3 tools/blender/normal_maps.py tools/blender/models/village.py izba`
 * `tools/blender/md3_stats.py` - frames, triangles, bytes and extents (frame 0, all frames) of exported files; `--diff [REV]`
   compares with the files at a git revision (default `HEAD`): extents change and the largest corner move.
   `python3 tools/blender/md3_stats.py --diff media/models/monsters/bat*.md3` after an `--export`. A `.glb`: bytes,

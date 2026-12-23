@@ -289,6 +289,7 @@ def wood_material(axis, col="wood"):
     blotch = noise_ramp(nt, coord, 1.1, 3.0, (0.35, 0.78), (0.65, 1.12))
     out = multiply(nt, out, [blotch.outputs["Color"]])
     nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (grain.outputs["Color"], 0.02))
     return mat
 
 
@@ -312,6 +313,7 @@ def planks_material(axis, col="plank"):
     board = noise_ramp(nt, coord, 1.0, 1.0, (0.3, 0.82), (0.7, 1.15), stretch=tuple(6.0 if a == axis else 0.05 for a in "xyz"))
     out = multiply(nt, out, [seam, board.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (seam, 0.012), (grain.outputs["Color"], 0.004))
     return mat
 
 
@@ -388,6 +390,8 @@ def fieldstone_material():
     grain = noise_ramp(nt, coord, 14.0, 4.0, (0.3, 0.8), (0.7, 1.1))
     out = multiply(nt, stone, [mortar, grain.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    round_ = colour_ramp(nt, edge.outputs["Distance"], [(0.0, (0.0,) * 3), (0.05, (0.55,) * 3), (0.12, (0.85,) * 3), (0.3, (1.0,) * 3)])
+    common.relief(nt, (round_, 0.05), (grain.outputs["Color"], 0.008))
     return mat
 
 
@@ -438,6 +442,7 @@ def roof_tile_material():
     stain = noise_ramp(nt, coord, 0.6, 3.0, (0.35, 0.72), (0.7, 1.08))
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (common.row_steps(nt, uv.outputs["UV"], 0.24), 0.03), (common.joints(nt, brick, 0.03), 0.012))
     return mat
 
 
@@ -471,6 +476,7 @@ def roof_board_material():
     board = streaks(1.0, 5.0, 0.05, (0.35, (0.65,) * 3), (0.65, (1.3,) * 3))
     out = multiply(nt, out, [seam, board])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (seam, 0.02), (grain, 0.012))
     return mat
 
 

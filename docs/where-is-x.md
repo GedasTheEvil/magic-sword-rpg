@@ -103,6 +103,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Fire particles of torches, braziers, lamps; a decor model's flame and its light | `render/fire.*`, `world/flames.*` (`flameOf`), `game/world_scene.cpp`, `content/tables/decor.tsv` |
 | Indoor drawing (a vertex array per texture, normal maps, back faces culled; the moving part refilled, `rebuildMoving`) | `game/indoor_view.*` |
 | Indoor textures and normal maps (walls, floors, ceilings; textures.tsv) | `tools/textures/surfaces.py`, `media/textures/indoor/`, `content/tables/textures.tsv` |
+| Buildings' normal maps (plan building-normal-maps: `<texture>_n.png` beside a decor texture; the fade by distance) | `tools/blender/normal_maps.py`, `relief`, `bake_normals` in `tools/blender/models/common.py`; `Lighting::NormalReach`, `loadShared` and `drawStanding` in `game/world_scene.cpp` |
 | Test dungeon (rooms, corridor, stairs, ramp, gallery over a hall, torches) | `content/maps/test/test-dungeon/` |
 | Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |
 | Surface kinds (`SurfaceKind`, `SURFACE_NAMES`, `surfaceKindNamed`): what the ground is under the party, its terrain texture | `world/surface.h` |

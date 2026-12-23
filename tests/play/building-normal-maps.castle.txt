@@ -1,0 +1,6 @@
+# Plan building-normal-maps: two metres from the castle's wall, the morning sun raking it from the right; walk away to 50 m and back.
+map test-castle
+at 136 139.5
+face 0
+time 11:00
+weather clear

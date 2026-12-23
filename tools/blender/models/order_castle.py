@@ -121,6 +121,7 @@ def brick_material(net):
     grain = noise_ramp(nt, coord, 5.0, 5.0, (0.3, 0.72), (0.72, 1.14), rough=0.6)
     stain = noise_ramp(nt, coord, 0.45, 3.0, (0.35, 0.68), (0.74, 1.08))
     link(multiply(nt, out, [grain.outputs["Color"], stain.outputs["Color"]]), nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (common.joints(nt, brick, 0.03), 0.014), (grain.outputs["Color"], 0.008))
     return mat
 
 

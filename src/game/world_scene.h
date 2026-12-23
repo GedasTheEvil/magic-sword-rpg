@@ -47,6 +47,8 @@ constexpr double Z_FAR = 1000.0;
 struct Shared {
 	std::unique_ptr<AnimatedModel> model;
 	Texture texture;
+	std::unique_ptr<Texture> relief; // its normal map, null without one (plan building-normal-maps)
+	float reach = 0.f; // metres from its middle to its farthest corner along the ground, at scale 1
 };
 
 constexpr size_t NO_PLANT = SIZE_MAX;

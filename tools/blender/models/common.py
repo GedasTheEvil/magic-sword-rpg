@@ -410,6 +410,97 @@ def bake_texture(obj, out_path, size=1024, prefix="model", ao_distance=0.15):
     return tex
 
 
+def relief(nt, *parts):
+    """The material's relief for bake_normals (plan building-normal-maps): the sum of (height socket, metres) in a bump
+    node that is not linked to the shader, so the colour bake stays as it was. Without a call the surface bakes smooth."""
+    height = None
+    for socket, metres in parts:
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = "MULTIPLY_ADD"
+        nt.links.new(socket, n.inputs[0])
+        n.inputs[1].default_value = metres
+        n.inputs[2].default_value = 0.0
+        if height is not None:
+            nt.links.new(height, n.inputs[2])
+        height = n.outputs[0]
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.name = "relief"
+    bump.inputs["Strength"].default_value = 1.0
+    bump.inputs["Distance"].default_value = 1.0
+    nt.links.new(height, bump.inputs["Height"])
+
+
+def joints(nt, brick, width):
+    """A height for relief() from a brick texture node: 1 on its bricks, 0 in the joints, their edges rounded over `width`
+    metres (a joint as thin as the painted one is lost between two texels)."""
+    n = nt.nodes.new("ShaderNodeTexBrick")
+    n.offset = brick.offset
+    for key in ("Scale", "Brick Width", "Row Height"):
+        n.inputs[key].default_value = brick.inputs[key].default_value
+    n.inputs["Mortar Size"].default_value = width
+    n.inputs["Mortar Smooth"].default_value = 1.0
+    nt.links.new(brick.inputs["Vector"].links[0].from_socket, n.inputs["Vector"])
+    inv = nt.nodes.new("ShaderNodeMath")
+    inv.operation = "SUBTRACT"
+    inv.inputs[0].default_value = 1.0
+    nt.links.new(n.outputs["Fac"], inv.inputs[1])
+    return inv.outputs[0]
+
+
+def row_steps(nt, uv, row):
+    """A height for relief(): each row of `row` metres rises along v from 0 to 1, then drops (tiles lapped down a slope)."""
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uv, sep.inputs[0])
+    div = nt.nodes.new("ShaderNodeMath")
+    div.operation = "DIVIDE"
+    div.inputs[1].default_value = row
+    nt.links.new(sep.outputs["Y"], div.inputs[0])
+    fract = nt.nodes.new("ShaderNodeMath")
+    fract.operation = "FRACT"
+    nt.links.new(div.outputs[0], fract.inputs[0])
+    return fract.outputs[0]
+
+
+def bake_normals(obj, out_path, size, prefix="model"):
+    """The materials' relief() as a tangent-space normal map on obj's UVMap (u right, v up: the game's mappedNormal), an
+    RGB PNG. The geometry's own shape is not in it: the mesh has that."""
+    import numpy as np
+
+    scene = bpy.context.scene
+    engine = scene.render.engine
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 64
+    img = bpy.data.images.new(prefix + "_bake_normal", size, size, alpha=False)
+    img.colorspace_settings.name = "Non-Color"
+    for m in obj.data.materials:
+        nt = m.node_tree
+        node = nt.nodes.new("ShaderNodeTexImage")
+        node.name = "bake_target"
+        node.image = img
+        nt.nodes.active = node
+        if "relief" in nt.nodes:
+            nt.links.new(nt.nodes["relief"].outputs["Normal"], nt.nodes["Principled BSDF"].inputs["Normal"])
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.bake(type="NORMAL", normal_space="TANGENT", margin=6, use_clear=True)
+    flat = np.array(img.pixels[:]).reshape(-1, 4)
+    flat[flat[:, 2] < 0.05, :3] = (0.5, 0.5, 1.0)  # what no face covers
+    img.pixels = flat.ravel().tolist()
+    img.filepath_raw = out_path
+    img.file_format = "PNG"
+    img.save()
+    for m in obj.data.materials:
+        nt = m.node_tree
+        nt.nodes.remove(nt.nodes["bake_target"])
+        for link in list(nt.nodes["Principled BSDF"].inputs["Normal"].links):
+            nt.links.remove(link)
+    bpy.data.images.remove(img)
+    scene.render.engine = engine
+
+
 def bake_metal_mask(obj, size, prefix):
     """The metal strength per pixel (0..1, flat) of obj, the active and only selected object, baked with Cycles in a
     second pass over its materials in grey (_metal_mask_material); None when no material has metal."""

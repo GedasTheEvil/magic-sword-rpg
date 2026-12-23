@@ -78,6 +78,7 @@ def brick_material():
     foot = colour_ramp(nt, damp.outputs["Result"], [(0.0, (0.0,) * 3), (1.0, (1.0,) * 3)])
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"], foot])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (common.joints(nt, brick, 0.03), 0.014), (grain.outputs["Color"], 0.008))
     return mat
 
 

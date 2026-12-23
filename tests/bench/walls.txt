@@ -1,0 +1,13 @@
+# Benchmark spot (plan building-normal-maps), by name only: the Order's castle wall and its gate filling the view, then
+# along the wall and off to 50 m: what a building's normal map costs from close by.
+map test-castle
+at 136 139.5
+face 0
+time 11:00
+weather clear
+size 1920x1080
+wait 780
+hold A 120
+hold D 120
+hold S 420
+wait 60

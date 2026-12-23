@@ -28,6 +28,9 @@ constexpr float BEHIND_MARGIN = 12.f; // metres: a model this far behind the eye
 // Metres from the party a model or the ground casts the shadows from (plan realistic-shadows): past the sun's last
 // cascade (SunShadow::SPLITS) and its reach.
 constexpr float CAST_RANGE = 160.f;
+// Metres from the eye a decor's normal map fades out over (plan building-normal-maps): past it a wall's relief is
+// smaller than a pixel.
+constexpr Lighting::NormalReach DECOR_RELIEF = {25.f, 40.f};
 constexpr float MAP_LIGHT_SHADOW = 1.f; // how dark the shadows from an indoor map's own lights are (LightDef::shadow)
 constexpr float VIEW_FOV_DEG = 70.f; // the view's height
 
@@ -36,8 +39,8 @@ const FireStyle& fireOf(FlameKind kind) {
 	return kind == FlameKind::Brazier ? Fire::BRAZIER : kind == FlameKind::Lamp ? Fire::OIL_LAMP : Fire::TORCH;
 }
 
-// Loads media/models/<dir>/<model>.md3 with media/textures/<dir>/<texture>.png once per pair. Null, with the error
-// added, without the model file.
+// Loads media/models/<dir>/<model>.md3 with media/textures/<dir>/<texture>.png once per pair, and the texture's normal
+// map where there is one (<texture>_n.png beside it). Null, with the error added, without the model file.
 Shared* loadShared(
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
 	const std::string& dir,
@@ -58,6 +61,13 @@ Shared* loadShared(
 	}
 	shared->texture.LoadPNG(Paths::find(MEDIA_DIR "textures/" + dir, texture + ".png").c_str());
 	shared->model->BindTexture(shared->texture.ID());
+	const std::string relief = Paths::find(MEDIA_DIR "textures/" + dir, texture + "_n.png");
+	if (std::filesystem::exists(relief)) {
+		shared->relief = std::make_unique<Texture>();
+		shared->relief->LoadPNG(relief.c_str());
+		const XZBox foot = shared->model->Footprint(0);
+		shared->reach = std::hypot(std::max(-foot.minX, foot.maxX), std::max(-foot.minZ, foot.maxZ));
+	}
 	if (dir == "monsters")
 		shared->model->Centrify();
 	shared->model->Compile();
@@ -231,7 +241,15 @@ void drawStanding(std::vector<Standing>& standing, const Camera& cam, float ahea
 		gMv.rotate(s.yawDeg, 0.f, 1.f, 0.f);
 		gMv.scale(s.scale, s.scale, s.scale);
 		s.shared->model->Advance(s.playback);
+		const bool relief = s.shared->relief != nullptr &&
+							DECOR_RELIEF.covers(
+								std::hypot(s.x - cam.body.x, s.z - cam.body.z) - s.shared->reach * s.scale
+							);
+		if (relief)
+			Lighting::setNormalMap(static_cast<unsigned>(s.shared->relief->ID()), DECOR_RELIEF);
 		s.shared->model->Show(s.playback);
+		if (relief)
+			Lighting::setNormalMap(0);
 		gMv.pop();
 	}
 }

@@ -95,7 +95,15 @@ void setMetalMask(bool on);
 
 // Normal mapping (plan wall-normal-maps) while set: the next lit draws take their normals from this GL texture, a
 // tangent-space normal map on the bound texture's coordinates (u right, v up); 0 ends it. Ignored outside begin..end.
-void setNormalMap(unsigned texture);
+// A reach (plan building-normal-maps) fades the relief from `from` to nothing at `to` metres from the eye; the default
+// has no end. A map with a reach is an atlas whose pieces lie any way round: its ambient light never comes from one
+// side.
+struct NormalReach {
+	float from = 0.f, to = 0.f;
+	// Whether a thing whose nearest point is this far shows any relief: past it, draw without the map.
+	[[nodiscard]] bool covers(float nearest) const { return to <= 0.f || nearest < to; }
+};
+void setNormalMap(unsigned texture, const NormalReach& reach = {});
 // A decal's own relief (plan decal-normal-maps) while set: a tangent-space normal map on the bound texture's
 // coordinates, blended over setNormalMap's (or alone without one); 0 ends it. Ignored outside begin..end.
 void setOwnNormalMap(unsigned texture);
