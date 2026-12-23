@@ -57,9 +57,9 @@ limits.
 
 * `tools/run_checks.sh` runs the commands, at most 12 at once, every one to its end, and names each that failed;
   `check_stages.sh` keeps the list. The same commands as before run, and `run_checks_test.sh`.
-* `plan=` run in turns, old and new: 56 and 73 s before, 14 and 18 s after (load 7 to 10). In a loop of ten beside five
-  lanes (load 12 to 18): 16 to 56 s, 30 s on average, no failure; the last runs of the old stage there took 46 to 101 s.
-  The long ones waited at the load gate.
-* `mapcheck` in five gated calls of three maps, not one per map: each call pays the gate's 0.5 s sample, and calls take
-  turns there. All 15 maps are still checked.
+* `plan=` run in turns, old and new: 77 and 84 s before, 20 and 19 s after (load 13 to 17, five lanes at work).
+* The tool tests ten times beside each other at load 12 to 18: no failure.
+* `mapcheck` in three niced calls of five maps, not gated (it was not before either). Gated, as the plan said, was tried
+  first: with another lane's scenarios holding all nine slots the stage took 112 s. A call takes 26 MB and one core for
+  7 to 12 s and gives way to everything not niced. All 15 maps are still checked.
 * A command made to fail (`baseline_test.sh`): `FAIL:plan` in the log, exit 1, the command named on the last line.

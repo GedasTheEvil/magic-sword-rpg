@@ -36,16 +36,17 @@ files=$({ git diff --name-only "$base"; git ls-files --others --exclude-standard
 
 stage build "$make --no-print-directory all"
 # The plan stage: plan.py links alone first (it writes files the others read), then all at once, the slow ones first
-# (tools/run_checks.sh). mapcheck is pure CPU time: its maps in five parts, each through the load gate.
+# (tools/run_checks.sh). mapcheck is pure CPU time (11 s a part, 26 MB): its maps in three niced parts, not
+# through the load gate, where they would stand behind another lane's scenarios for minutes.
 plan_checks=(
 	tools/run_scenarios_test.sh tools/lane_test.sh 'python3 -I tools/plan_test.py' tools/job_test.sh tools/load_gate_test.sh
 	bin/tablecheck
 )
 maps=(content/maps/*/*)
-for ((k = 0; k < 5; k++)); do
+for ((k = 0; k < 3; k++)); do
 	part=''
-	for ((m = k; m < ${#maps[@]}; m += 5)); do part+=" ${maps[$m]}"; done
-	[ -z "$part" ] || plan_checks+=("tools/load_gate.sh run bin/mapcheck$part")
+	for ((m = k; m < ${#maps[@]}; m += 3)); do part+=" ${maps[$m]}"; done
+	[ -z "$part" ] || plan_checks+=("nice -n 10 bin/mapcheck$part")
 done
 plan_checks+=(
 	tools/run_checks_test.sh tools/commit_test.sh tools/baseline_test.sh tools/hooks/test_no_wait_loops.sh
