@@ -1,6 +1,6 @@
 # The pirtis: the Baltic bathhouse in Kernavė and Medvėgalis
 
-Status: draft 2026-12-22, size M, needs nothing first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs nothing first.
 
 ## Idea
 
@@ -43,9 +43,25 @@ The user's pictures: `docs/plan/references/pirtis/` (not in git, only in the mai
 * Unit tests: the service (gold, time, health, weakness, too little gold). design.md: the service, both bathhouses.
   Glossary: pirtis, vanta, banya.
 
+## Built
+
+* The model `pirtis` (`village.py`, `build_pirtis`): a steam room of dark smoked logs, a front room of upright boards with
+  the low plank door, one thatch, no chimney; the low window with its carved frame and gable, the stones, the firewood, a
+  towel, a tub. The vantos (birch, oak; twig handles up, two bands) with flax and oats on a pole under the front eave and on
+  the left gable.
+* Smoke along the ridge: decor.tsv's `fire` has a new kind `smoke`, no flame and no light, dim at night.
+* Two places: Kernavė's on the river's bank by the north road (north of the Baltic district, a pier beside it), Medvėgalis'
+  by the bog track west of the village.
+* The steam bath (`rules/bathhouse.h`, `buildings.tsv` `steam`): 15 gold in Kernavė, 10 in Medvėgalis; two hours; health back,
+  weakness gone; mana stays. The diseased only wake (as from a rest); greyed when nobody needs it. The prices and the two
+  hours are the agent's.
+* The keepers Žygintas (Baltic and the Olden tongue) and Daugailė (Baltic only), four topics each.
+* The banya adds its `buildings.tsv` row with a `steam` price, its model and its keeper: no code.
+
 ## Play-test
 
-* A play script in Kernavė with a hurt, weak party before the pirtis: the hut against the references (logs, no chimney,
-  vantos, stones, firewood).
-* Take a steam bath: gold taken, time passed, health back, weakness gone.
-* The same in Medvėgalis: its own keeper and text.
+* `bin/game --play tests/play/pirtis.txt`: Kernavė's pirtis, two weak and one poisoned in the party. The hut against the
+  references: logs, no chimney, vantos, stones, firewood.
+* Space at the door, take the steam bath: 15 gold taken, two hours passed, weakness gone, the poison still there. The tile
+  is grey after it.
+* `bin/game --play tests/play/pirtis.medvegalis.txt`: the same for 10 gold, Daugailė and her own text.

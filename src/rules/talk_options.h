@@ -30,7 +30,7 @@ struct Talker {
 	// Whose land they are in (plan reputation): a donation's and a quest's faction, a new skill's price; empty:
 	// nobody's.
 	std::string_view faction = {};
-	double now = 0.0; // the clock's game minutes: a donation's window
+	double now = 0.0; // the clock's game minutes: a donation's window, how long a night is
 };
 
 // How far the party gets with them: Foreign, no shared tongue (understands, knowledge.h): no topics, quests or
@@ -64,6 +64,7 @@ struct TalkOption {
 		Cure,
 		Heal,
 		Donate,
+		Steam,
 		Topic,
 		Quest,
 		Learn,
@@ -86,12 +87,12 @@ struct TalkOption {
 	bool operator==(const TalkOption&) const = default;
 };
 // The tiles, in order: a herb woman's Cure (afflictions.h), a church's or temple's Heal and Donate (the building's
-// prices, temple.h; as trade they need no shared tongue: plan church-temple), the topics whose gates hold, the quests
-// they give, the Learn tiles (knowledge, then the skills taught that the class of `selected` can learn, at its price:
-// plan skill-teachers; then their ranks: plan rank-trainers), a training hall master's Train tile (plan training-hall;
-// all only Open; each says whether `selected` can take it, plan talk-tile-icons), Trade (a shop that sells, buys or
-// identifies), Buy food (a shop with a meal price), Rent a room (one with a bed: plan tavern-bed), Leave last. Barred,
-// or no talk file: Leave alone.
+// prices, temple.h; as trade they need no shared tongue: plan church-temple), a bathhouse's steam bath (bathhouse.h;
+// none needed either: plan pirtis), the topics whose gates hold, the quests they give, the Learn tiles (knowledge, then
+// the skills taught that the class of `selected` can learn, at its price: plan skill-teachers; then their ranks: plan
+// rank-trainers), a training hall master's Train tile (plan training-hall; all only Open; each says whether `selected`
+// can take it, plan talk-tile-icons), Trade (a shop that sells, buys or identifies), Buy food (a shop with a meal
+// price), Rent a room (one with a bed: plan tavern-bed), Leave last. Barred, or no talk file: Leave alone.
 [[nodiscard]] std::vector<TalkOption> talkOptions(
 	const Talker& talker,
 	const Party& party,
@@ -111,13 +112,14 @@ struct TalkAct {
 	Then then = Then::Stay;
 	std::string said;
 	std::string message;
-	bool slept = false; // a night in a rented room: the caller passes bedMinutes (rest.h) on the clock
+	double minutes = 0.0; // what it took: a rented room's night (bedMinutes, rest.h), a steam bath; the caller passes
+						  // it on the clock
 };
 // Takes it: a topic says its text, a quest goes a step on (talkQuest, quests.h; `cells` the reward item's cells,
 // `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h; a skill: learnSkill,
 // skill_teachers.h; a rank: learnRank, rank_trainers.h), a Train tile has `selected` train a level (trainLevel,
 // training.h), Buy food buys a meal each, Rent a room rests the party, Cure cures it, Heal heals the party, Donate
-// gives the gold (temple.h). A tile not `enabled` does nothing.
+// gives the gold (temple.h), Steam bathes the party (bathhouse.h). A tile not `enabled` does nothing.
 TalkAct
 act(const TalkOption& option,
 	const Talker& talker,

@@ -1076,6 +1076,12 @@ door 327.00 286.90 screen spirit_guild yaw 180
 decor guild_mind 372 266 yaw 270
 door 366.60 266.00 screen mind_guild yaw 90
 
+# The pirtis (plan pirtis) on the river's bank by the north road, far from the houses for the fire's sake: Žygintas the
+# pirtininkas, a pier to jump off from. Flattened under it, a path from the road painted.
+decor pirtis 334 177 yaw 30
+door 335.08 178.86 screen kernave_pirtis yaw 210
+decor pier 325 162.5 yaw 180
+
 # decor.py place --set slavic_yard --at 310.5,351 --turn 270 --block slav_yard_6
 decor izba 310.5 351 yaw 270
 decor haystack 318.5 348.5 yaw 270

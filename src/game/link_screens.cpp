@@ -296,8 +296,8 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 	});
 	if (!done.message.empty())
 		ui::message(done.message);
-	if (done.slept && sleep_)
-		sleep_(); // plan tavern-bed
+	if (done.minutes > 0.0 && passTime_)
+		passTime_(done.minutes);
 	switch (done.then) {
 	case TalkAct::Then::Show:
 		shown_ = picked;

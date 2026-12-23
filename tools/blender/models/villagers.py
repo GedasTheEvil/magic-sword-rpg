@@ -341,6 +341,12 @@ ROSTER = {
         face=dict(skin="#c48a64", eye="#3a3428", hair="#4a443c", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.4,
                   cloth="#4a3628", trim=RED_TRIM, bg="#6a3c2c", female=False),
         height=1.83, walker=False),
+    "zygintas": dict(  # the pirtininkas of Kernavė (plan pirtis), about 55: a big man, ash-brown hair and beard, a linen shirt
+        macros=dict(gender=1.0, age=0.72, muscle=0.74, weight=0.66,
+                    targets={"head/head-round": 0.4, "head/head-scale-horiz-incr": 0.2}),
+        face=dict(skin="#d49c7a", eye="#5e7e92", hair="#7c6246", hair_style="short", hair_asset="short02", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="full", brow=1.2,
+                  cloth=LINEN, trim="#5a7040", bg="#4e3e2e", female=False),
+        height=1.84, walker=False),
     "ramune": dict(  # a young townswoman in the street, about 20: dark braids, a woad dress
         macros=dict(gender=0.0, age=0.42, muscle=0.45, weight=0.45, cupsize=0.55, firmness=0.6,
                     targets={"head/head-oval": 0.5, "chin/chin-width-decr": 0.3}),
@@ -385,6 +391,12 @@ ROSTER = {
         face=dict(skin="#b88a66", eye="#4a5a3a", hair="#d8d4c8", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.4,
                   cloth=BROWN_WOOL, trim=MOSS, bg="#3e3a2c", female=False),
         height=1.72, walker=False),
+    "daugaile": dict(  # the pirtininkė (plan pirtis), about 60: a straw-coloured headscarf, a linen dress
+        macros=dict(gender=0.0, age=0.84, muscle=0.5, weight=0.66, cupsize=0.6, firmness=0.3,
+                    targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#dca284", eye="#5e7a88", hair="#b0a898", hair_style="hidden", beard=None, brow=0.85,
+                  cloth=LINEN, trim=RED_TRIM, bg="#4a3c2e", female=True, headgear="scarf", scarf="#b49c74"),
+        height=1.62, walker=False),
     "gedvyde": dict(  # the old mother of a house, about 75: a madder headscarf, an undyed dress
         macros=dict(gender=0.0, age=0.88, muscle=0.4, weight=0.5, cupsize=0.5, firmness=0.2,
                     targets={"head/head-square": 0.3, "chin/chin-prominent-incr": 0.3}),

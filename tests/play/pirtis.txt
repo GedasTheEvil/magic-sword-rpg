@@ -1,0 +1,11 @@
+# Plan pirtis: Kernavė's pirtis on the river bank by the north road, a hurt and weak party before it. Space at the door.
+map kernave
+at 337.5 186
+face 25
+look 2
+time 11:00
+weather clear
+gold 60
+condition 1 weak
+condition 3 weak
+condition 4 poisoned

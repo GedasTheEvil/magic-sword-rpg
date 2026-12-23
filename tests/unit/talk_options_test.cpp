@@ -191,13 +191,13 @@ TEST_CASE("act: a topic says its text, a quest goes a step on, Learn teaches, Tr
 	CHECK(meal.then == TalkAct::Then::Stay);
 	CHECK(p.food > food);
 	CHECK(meal.message.starts_with("Bought "));
-	CHECK_FALSE(meal.slept);
+	CHECK(meal.minutes == 0.0);
 
 	const int fed = p.food, gold = p.gold; // plan tavern-bed
 	p.members[0].health = 1;
 	const TalkAct night = take(talkOptions(tavern, p, tables(), partyTables()).end()[-2], tavern, p);
 	CHECK(night.then == TalkAct::Then::Stay);
-	CHECK(night.slept); // the caller moves the clock
+	CHECK(night.minutes >= 8 * 60); // the caller moves the clock
 	CHECK(p.members[0].health > 1);
 	CHECK(p.gold == gold - 5);
 	CHECK(p.food == fed);

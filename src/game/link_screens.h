@@ -59,8 +59,8 @@ class LinkScreens : public Screen {
 	void setClock(const GameTime* time) { time_ = time; }
 	// Whose land the party is in (GameState::faction, plan reputation): its prices, donations, quests.
 	void setFaction(const std::string* faction) { faction_ = faction; }
-	// Passes a rented room's night on the clock (plan tavern-bed).
-	void setSleep(std::function<void()> sleep) { sleep_ = std::move(sleep); }
+	// Passes minutes on the clock: a rented room's night (plan tavern-bed), a steam bath (plan pirtis).
+	void setPassTime(std::function<void(double)> passTime) { passTime_ = std::move(passTime); }
 	void openBuilding(const std::string& id);
 	// A walker's talk box (plan village-walkers).
 	void openTalk(const NpcRow& person);
@@ -124,7 +124,7 @@ class LinkScreens : public Screen {
 	int page_ = 0, pages_ = 1; // the talk's tile page and how many (plan talk-tiles-fit), as last laid out
 	int scroll_ = 0; // the text's lines scrolled by (plan house-text-overflow); another text starts at the top
 	Trip trip_;
-	std::function<void()> sleep_;
+	std::function<void(double)> passTime_;
 	Rng* rng_ = nullptr; // a pool line's pick (GameState::talkRng)
 	Font titleFont_, heading_, body_, small_;
 	int fontGeneration_ = -1;

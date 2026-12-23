@@ -7,7 +7,8 @@
 # heal, donate (plan church-temple): a church's or temple's prices in gold, to heal the whole party (health, every
 # condition) and of one donation (20 to 100); empty: not offered.
 # cure (plan party-conditions): the herb woman's price to cure the whole party of weakness, poison and disease.
-id	name	text	coach	heal	donate	cure
+# steam (plan pirtis): a bathhouse's price for the whole party's steam bath (health, weakness; two hours).
+id	name	text	coach	heal	donate	cure	steam
 elder	The elder's house	A long log house; smoke rises from the hearth in the middle of the floor. The elder of Laumkiemis sits on a bench by the fire. His brother Gedgaudas trains the village's young men in the yard.
 tavern	The tavern	The karčema: low beams, a long table, a barrel of beer by the wall. A hunter warms his hands at the fire.
 smith	The smithy	Coals glow in the forge; hammers and tongs hang on the wall. The smith looks up from the anvil.
@@ -51,3 +52,5 @@ chief_hall	The chief's hall	A long smoky hall under thatch. Spears stand in the 
 grove_sanctuary	The sanctuary	Oak logs black with old smoke. Bundles of rue and rye hang under the roof, bread and honey stand on a flat stone. A very old man sits so still that you see the woman beside him first.				
 prince_terem	The prince's terem	A bright upper room of honey-coloured logs. A tiled stove takes up a corner; red cloths hang on the benches, a brass scale stands on the table among the cups. By the window a falcon's perch stands empty.				
 commander_hall	The commander's hall	A long vaulted hall of brick, whitewashed, cold and very clean. White cloaks hang on numbered pegs; above the high table a black cross in its ring is painted on the wall. A knight with grey in his beard stands behind the table. At its end a monk is writing, and does not stop.				
+kernave_pirtis	The pirtis	Dark and hot, and it smells of birch. There is no chimney: smoke hangs under the roof and finds its own way out. Bundles of leaves and herbs cover the wall; stones glow on the stove, a cauldron beside them. The benches are strewn with fern.					15
+medvegalis_pirtis	The pirtis	You stoop through the door into the dark. Heat comes off a heap of stones as off a sleeping beast. Oak and birch whisks hang along the logs, oats and flax between them; a tub of black bog water stands ready, a candle on its rim.					10

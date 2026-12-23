@@ -409,7 +409,7 @@ constexpr TsvColumn WEEKDAY_COLUMNS[] = {{"id", true}, {"lithuanian", true}, {"n
 constexpr TsvColumn FACTION_COLUMNS[] = {{"id", true}, {"name", true}}; // plan reputation
 constexpr const char* WEEKDAY_IDS[] = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
 constexpr TsvColumn BUILDING_COLUMNS[] =
-	{{"id", true}, {"name", true}, {"text", true}, {"coach"}, {"heal"}, {"donate"}, {"cure"}};
+	{{"id", true}, {"name", true}, {"text", true}, {"coach"}, {"heal"}, {"donate"}, {"cure"}, {"steam"}};
 constexpr TsvColumn NPC_COLUMNS[] = {
 	{"id", true},
 	{"name", true},
@@ -947,6 +947,7 @@ std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors
 		b.cure = r.integer("cure", 0, 10000, 0);
 		b.heal = r.integer("heal", 0, 10000, 0);
 		b.donate = r.integer("donate", 0, 10000, 0);
+		b.steam = r.integer("steam", 0, 10000, 0);
 		if (r.rowOk() && ids.add(r, b.id))
 			rows.push_back(std::move(b));
 	}

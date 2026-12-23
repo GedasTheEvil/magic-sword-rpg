@@ -181,8 +181,14 @@ struct MonsterRow {
 // --- Decor ---
 
 // A flame a decor model carries (plan map-indoor): its fire and its light (render/fire.h, Lighting).
-enum class FlameKind : std::uint8_t { None, Torch, Brazier, Lamp };
-constexpr std::array<const char*, 4> FLAME_NAMES = {"", "torch", "brazier", "lamp"};
+enum class FlameKind : std::uint8_t {
+	None,
+	Torch,
+	Brazier,
+	Lamp,
+	Smoke
+}; // Smoke: a fire inside, no light (plan pirtis)
+constexpr std::array<const char*, 5> FLAME_NAMES = {"", "torch", "brazier", "lamp", "smoke"};
 
 struct DecorRow {
 	std::string id, name; // name: what a look shows ("Oak")
@@ -493,6 +499,7 @@ struct BuildingRow {
 	std::vector<CoachRoute> coaches; // `coach`: REGION STABLE DAYS GOLD WEEKDAYS, several apart by `;`
 	int cure = 0; // the herb woman's price to cure the party's ills (plan party-conditions); 0: not offered
 	int heal = 0, donate = 0; // a church's or temple's prices in gold (plan church-temple); 0: not offered
+	int steam = 0; // a bathhouse's price for the party's steam bath (plan pirtis); 0: not offered
 	int line = 0;
 };
 

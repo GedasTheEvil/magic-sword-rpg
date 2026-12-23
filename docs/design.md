@@ -918,6 +918,15 @@ Kernavė: the church (Father Dietmar) and, across the square by the oak, the tem
 žynys, who also teaches rune lore), 50 gold for either service; both teach merchant, meditation, learning and identify
 item.
 
+**Bathhouse** (the user, 2026-12-19 and 2026-12-22; plan [pirtis](plan/pirtis.feature.md)): our own service, not
+MM's. A building screen with one paid tile, a steam bath for the whole party at the building's fixed price (`buildings.tsv`
+`steam`; no haggle, no shared tongue needed): two hours pass, everyone gets their health back and is no longer weak (the
+agent's choices). Mana stays a rest's, poison and disease the herb woman's, the rest the church's; no help for the dead or
+the stoned, the diseased only wake. Greyed when nobody needs it. The Baltic one is the pirtis, a smoke bath without a
+chimney, its bath whisks (vantos) drying under the eave: Kernavė's on the river bank by the north road (Žygintas, 15 gold),
+Medvėgalis' by the bog track (Daugailė, who speaks only Baltic, 10 gold). The Slavic one is the banya (plan
+[banya](plan/banya.feature.draft.opus.md), later): the same rule, its own model, keeper and price.
+
 **Walking and the coach** (the user, 2026-12-20 and 2026-12-22, plan [coach](plan/solved/coach.feature.md)). The
 nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's appeal. Pagirys - Kernavė 5 on foot, 1 by
 coach; Kernavė - Medvėgalis 7 on foot, 2 by coach (the user, 2026-12-22; plan

@@ -1,0 +1,21 @@
+# Daugailė, the pirtininkė of Medvėgalis' bathhouse by the bog track (plan pirtis). The steam bath is the building's
+# (buildings.tsv `steam`). She speaks only Baltic.
+greeting
+Come in low, the heat is high. You are grey as ash, all of you. Sit on the bottom bench, and leave the top one to those
+who were born here.
+
+topic vantos The vantos
+Oak from the grove's edge, never from the grove. Birch from the bog. Nettle for old bones, and for young men who boast.
+Tie nine twigs and the tenth for Laumė, or it falls apart in your hand.
+
+topic steam The steam
+Bog water, black as beer. Thrown on the stones it smells of the whole summer. You go out light, you sleep well, and your
+arms are yours again.
+
+topic births Born in the pirtis
+Where else? It is warm, it is clean, and nobody comes in shouting. I washed the chief when he was as long as my arm.
+He shouted then too.
+
+topic spirits The spirits of the bath
+Laumės come to wash when we have gone. Leave them warm water and they will rock your child. Leave them none, and they
+may take another turn at it.

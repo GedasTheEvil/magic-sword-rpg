@@ -1423,6 +1423,12 @@ door 424 328.1 screen medvegalis_stable yaw 0
 decor barrel_stack 349.4 294.4 yaw 153
 decor barrel 353.4 285.4 yaw 153
 
+# The pirtis (plan pirtis) by the bog track west of the pasture, away from the houses: Daugailė the pirtininkė. Flattened
+# under it, a path from the track painted.
+decor pirtis 209 345 yaw 315
+door 207.48 346.52 screen medvegalis_pirtis yaw 135
+decor barrel 212.4 351.3 yaw 40
+
 # The village's people (npcs.tsv, plan pagan-shops): Nomeda on the green, the farmer Kantautas along the road east,
 # old Daumantas by the trader's.
 walker nomeda 320 303 radius 5

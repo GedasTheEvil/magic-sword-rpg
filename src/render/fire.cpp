@@ -10,6 +10,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <span>
 
 namespace {
 
@@ -30,6 +31,14 @@ constexpr std::array<FireKey, 7> FLAME_KEYS = {{
 	{0.62f, 0.28f, 0.14f, 0.10f, 0.50f, 0.3f}, // embers turning to smoke
 	{0.80f, 0.16f, 0.15f, 0.15f, 0.35f, 0.f}, // dark grey
 	{1.00f, 0.12f, 0.12f, 0.12f, 0.00f, 0.f}, // gone
+}};
+
+// Smoke alone (FireStyle::flames false): pale, thin, blended over from birth on.
+constexpr std::array<FireKey, 4> SMOKE_KEYS = {{
+	{0.00f, 0.80f, 0.81f, 0.83f, 0.00f, 0.f},
+	{0.15f, 0.80f, 0.81f, 0.83f, 0.50f, 0.f},
+	{0.55f, 0.84f, 0.85f, 0.87f, 0.30f, 0.f},
+	{1.00f, 0.88f, 0.89f, 0.91f, 0.00f, 0.f},
 }};
 
 Texture gSprite; // mipmapped: a far flame's sprite is a few pixels (plan mipmap-audit)
@@ -67,12 +76,12 @@ void ensureSprite() {
 	gSpriteMade = true;
 }
 
-void colourAt(float p, float smoke, Particle& out) {
+void colourAt(std::span<const FireKey> keys, float p, float smoke, Particle& out) {
 	size_t k = 1;
-	while (k < FLAME_KEYS.size() - 1 && FLAME_KEYS[k].p < p)
+	while (k < keys.size() - 1 && keys[k].p < p)
 		k++;
-	const FireKey& lo = FLAME_KEYS[k - 1];
-	const FireKey& hi = FLAME_KEYS[k];
+	const FireKey& lo = keys[k - 1];
+	const FireKey& hi = keys[k];
 	const float f = std::clamp((p - lo.p) / (hi.p - lo.p), 0.f, 1.f);
 	const float add = lo.add + (hi.add - lo.add) * f;
 	const float a = (lo.a + (hi.a - lo.a) * f) * (smoke + (1.f - smoke) * add);
@@ -85,6 +94,7 @@ void colourAt(float p, float smoke, Particle& out) {
 int simulate(const FireStyle& style, std::uint32_t seed, std::array<Particle, MAX_PARTICLES>& out) {
 	const auto t = static_cast<float>(GameClock::now());
 	const int n = std::min(style.count, MAX_PARTICLES);
+	const std::span<const FireKey> keys = style.flames ? std::span<const FireKey>(FLAME_KEYS) : SMOKE_KEYS;
 	for (int i = 0; i < n; i++) {
 		// Life and phase are fixed per particle, so its age advances smoothly; the rest re-rolls every cycle.
 		const std::uint32_t base = mix(seed ^ mix(static_cast<std::uint32_t>(i) + 0x9e3779b9U));
@@ -97,7 +107,8 @@ int simulate(const FireStyle& style, std::uint32_t seed, std::array<Particle, MA
 		const float ang = unit01(h) * 6.2831853f;
 		const float rad = style.spawnRadius * std::sqrt(unit01(h >> 16));
 		h = mix(h);
-		const float converge = 1.f - 0.6f * std::fmin(1.f, p / 0.45f); // flame tongues narrow as they rise
+		// Flame tongues narrow as they rise.
+		const float converge = style.flames ? 1.f - 0.6f * std::fmin(1.f, p / 0.45f) : 1.f;
 		const float drift = style.sway * p * p;
 		const float swayPhase = unit01(h) * 6.2831853f;
 
@@ -106,9 +117,10 @@ int simulate(const FireStyle& style, std::uint32_t seed, std::array<Particle, MA
 		q.x = std::cos(ang) * rad * converge + drift * std::sin(t * 0.0021f + swayPhase);
 		q.y = style.height * p * (0.7f + 0.3f * p);
 		q.z = std::sin(ang) * rad * converge * 0.6f + drift * 0.5f * std::cos(t * 0.0017f + swayPhase);
-		const float grow = p < 0.5f ? 1.f - 0.5f * p : 0.75f + 1.6f * (p - 0.5f); // flame shrinks, smoke spreads
+		// Flame shrinks, smoke spreads.
+		const float grow = !style.flames ? 0.5f + p : p < 0.5f ? 1.f - 0.5f * p : 0.75f + 1.6f * (p - 0.5f);
 		q.size = style.size * grow * (0.75f + 0.5f * unit01(h >> 16));
-		colourAt(p, style.smoke, q);
+		colourAt(keys, p, style.smoke, q);
 	}
 	return n;
 }
@@ -150,7 +162,7 @@ void Fire::glow(float x, float y, float z, float size, float r, float g, float b
 	Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
 }
 
-void Fire::draw(const FireStyle& style, float x, float y, float z, std::uint32_t seed, float fade) {
+void Fire::draw(const FireStyle& style, float x, float y, float z, std::uint32_t seed, float fade, float light) {
 	std::array<Particle, MAX_PARTICLES> parts{};
 	const int n = simulate(style, seed, parts);
 	ensureSprite();
@@ -175,7 +187,8 @@ void Fire::draw(const FireStyle& style, float x, float y, float z, std::uint32_t
 				continue;
 			const float h = q.size / 2.f;
 			const float cx = x + q.x, cy = y + q.y, cz = z + q.z;
-			gBatch.colour(q.r * fade, q.g * fade, q.b * fade, q.a * fade); // premultiplied: all four
+			const float lit = style.flames ? fade : fade * light;
+			gBatch.colour(q.r * lit, q.g * lit, q.b * lit, q.a * fade); // premultiplied: all four
 			gBatch.texCoord(0, 0);
 			gBatch.vertex(cx - (rx + ux) * h, cy - (ry + uy) * h, cz - (rz + uz) * h);
 			gBatch.texCoord(1, 0);

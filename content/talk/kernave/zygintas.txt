@@ -1,0 +1,21 @@
+# Žygintas, the pirtininkas of Kernavė's bathhouse by the river (plan pirtis). The steam bath is the building's
+# (buildings.tsv `steam`). He speaks Baltic and the Olden tongue.
+greeting
+Door shut, you are letting the heat out! Good. Boots there, iron there, quarrels outside. The stones have been in the
+fire since dawn, and the river is ten steps away for when you have had enough.
+
+topic vantos The vantos
+Birch for the skin, oak for the back, linden for a cough. Cut before midsummer, tied while green, dried under the eave.
+I do not beat you with it. I bring you the heat with it. The beating is for those who complain.
+
+topic steam The steam
+Water on the stones, a little, and wait. The first steam takes the road off you, the second the ache, the third
+whatever you did not want to talk about. It gives strength back. Poison and curses it leaves alone, and it does not
+wake the dead, though some have come out looking like it.
+
+topic spirits The spirits of the bath
+The last steam of the evening is not for us. We leave water in the tub, a vanta on the bench, and go. What washes there
+at night is old and wants no company. Knock before you enter, even by day.
+
+topic river The river
+Smoke and thatch: a pirtis burns down once in a lifetime. So it stands here, far from the houses and close to the water.

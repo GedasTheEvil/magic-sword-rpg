@@ -39,7 +39,18 @@ constexpr float VIEW_FOV_DEG = 70.f; // the view's height
 
 // The fire of each flame kind (its light: render/flame_light.h).
 const FireStyle& fireOf(FlameKind kind) {
-	return kind == FlameKind::Brazier ? Fire::BRAZIER : kind == FlameKind::Lamp ? Fire::OIL_LAMP : Fire::TORCH;
+	switch (kind) {
+	case FlameKind::Brazier:
+		return Fire::BRAZIER;
+	case FlameKind::Lamp:
+		return Fire::OIL_LAMP;
+	case FlameKind::Smoke:
+		return Fire::ROOF_SMOKE;
+	case FlameKind::None:
+	case FlameKind::Torch:
+		break;
+	}
+	return Fire::TORCH;
 }
 
 // Loads media/models/<dir>/<model>.md3 with media/textures/<dir>/<texture>.png once per pair, and the texture's normal
@@ -159,7 +170,8 @@ std::vector<Standing> placeDecor(
 // The flames' lights, a little above and in front of each.
 void addFlameLights(const std::vector<Flame>& flames) {
 	for (const Flame& f : flames)
-		Lighting::add(f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed);
+		if (givesLight(f.kind))
+			Lighting::add(f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed);
 }
 
 // The day's light (plan outdoor-lighting): the sun, the sky's ambient, the haze into the horizon; the flames' lights.
@@ -211,7 +223,8 @@ void lightIndoors(
 			{l.x, l.y, l.z, {l.r, l.g, l.b, l.radius, l.flicker, MAP_LIGHT_SHADOW}, static_cast<std::uint32_t>(l.line)}
 		);
 	for (const Flame& f : flames)
-		near.push_back({f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed});
+		if (givesLight(f.kind))
+			near.push_back({f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed});
 	auto distance2 = [&](const Source& l) {
 		const float dx = l.x - body.x, dy = l.y - eye, dz = l.z - body.z;
 		return dx * dx + dy * dy + dz * dz;
@@ -413,8 +426,9 @@ void DrawScene(
 	}
 	fight.drawGhosts(cam.body.x, cam.body.z); // plan bog-dead
 	const FrameTimer::Scope timed(Perf::Pass::Effects);
+	const float daylight = std::min(1.f, day.ambient[1] + 0.6f * day.sun[1]); // on smoke (plan pirtis)
 	for (const Flame& f : flames) // after everything opaque: the sprites do not write depth
-		Fire::draw(fireOf(f.kind), f.x, f.y, f.z, f.seed);
+		Fire::draw(fireOf(f.kind), f.x, f.y, f.z, f.seed, 1.f, daylight);
 	fight.drawSpells(); // plan magic-normal-spells
 	Lighting::end();
 }

@@ -116,7 +116,7 @@ Exploration::Exploration(const Parts& parts)
 	// travel prompt; the rest screen; the map screen (plan map-screen); the character's screen (plan inventory-screen);
 	// the spellbook.
 	p_.links.setSelect([this](int wanted) { select(wanted); }); // who trades (plan village-shops)
-	p_.links.setSleep([this] { p_.game.time.minutes += bedMinutes(p_.game.time.minutes); }); // plan tavern-bed
+	p_.links.setPassTime([this](double minutes) { p_.game.time.minutes += minutes; }); // plans tavern-bed, pirtis
 	screens_.add(menu_);
 	screens_.add(p_.links);
 	screens_.add(p_.rest);

@@ -1,10 +1,12 @@
 #include "talk_options.h"
 
 #include "afflictions.h"
+#include "bathhouse.h"
 #include "knowledge.h"
 #include "quests.h"
 #include "rank_trainers.h"
 #include "reputation.h"
+#include "rest.h"
 #include "skill_teachers.h"
 #include "temple.h"
 #include "training.h"
@@ -78,7 +80,8 @@ TalkOption paidTile(TalkOption::Kind kind, std::string id, std::string title, bo
 	return tile;
 }
 
-// A herb woman's Cure (plan party-conditions), a church's and a temple's Heal and Donate (plan church-temple).
+// A herb woman's Cure (plan party-conditions), a church's and a temple's Heal and Donate (plan church-temple), a
+// bathhouse's steam bath (plan pirtis).
 void addServices(std::vector<TalkOption>& options, const BuildingRow& building, const Party& party) {
 	if (building.cure > 0 && needsCure(party)) {
 		const bool payable = party.gold >= building.cure;
@@ -98,6 +101,16 @@ void addServices(std::vector<TalkOption>& options, const BuildingRow& building, 
 	if (building.donate > 0) {
 		const bool payable = party.gold >= building.donate;
 		options.push_back(paidTile(TalkOption::Kind::Donate, {}, donateTitle(building.donate), payable, !payable));
+	}
+	if (building.steam > 0) {
+		const SteamCheck check = canSteam(party, building.steam);
+		options.push_back(paidTile(
+			TalkOption::Kind::Steam,
+			{},
+			steamTitle(building.steam, check),
+			check == SteamCheck::Ok,
+			check == SteamCheck::Gold
+		));
 	}
 }
 
@@ -270,13 +283,22 @@ act(const TalkOption& option,
 						   : better
 		};
 	}
+	case TalkOption::Kind::Steam: // plan pirtis
+		if (talker.building == nullptr || steamParty(party, talker.building->steam) != SteamCheck::Ok)
+			return {};
+		return {
+			Then::Stay,
+			{},
+			std::format("The party leaves the steam rested, the bath cost {} gold", talker.building->steam),
+			STEAM_MINUTES
+		};
 	case TalkOption::Kind::Trade:
 		return {Then::Trade, {}, {}};
 	case TalkOption::Kind::Food:
 		return talker.shop != nullptr ? TalkAct{Then::Stay, {}, buyFood(*talker.shop, party).message} : TalkAct{};
 	case TalkOption::Kind::Bed: { // plan tavern-bed
 		const Trade night = talker.shop != nullptr ? rentBed(*talker.shop, party) : Trade{};
-		return {Then::Stay, {}, night.message, night.done};
+		return {Then::Stay, {}, night.message, night.done ? bedMinutes(talker.now) : 0.0};
 	}
 	case TalkOption::Kind::Coach: // the building's (coachOption), no person's
 		return {};

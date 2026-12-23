@@ -21,6 +21,7 @@ struct FireStyle {
 	float size; // sprite side at birth, metres
 	float sway; // sideways drift of the smoke, metres
 	float smoke; // smoke opacity, 0..1
+	bool flames = true; // false: pale smoke alone, from birth on
 };
 
 namespace Fire {
@@ -32,10 +33,13 @@ constexpr FireStyle BRAZIER =
 	{72, 1100.f, 3.5f * METRES_PER_UNIT, 20.f * METRES_PER_UNIT, 4.4f * METRES_PER_UNIT, 3.5f * METRES_PER_UNIT, 0.9f};
 constexpr FireStyle OIL_LAMP =
 	{14, 600.f, 0.4f * METRES_PER_UNIT, 5.f * METRES_PER_UNIT, 1.6f * METRES_PER_UNIT, 0.8f * METRES_PER_UNIT, 0.3f};
+// Smoke seeping through a roof (plan pirtis: a smoke bath has no chimney), in metres: along its ridge, slow, thin.
+constexpr FireStyle ROOF_SMOKE = {44, 6500.f, 2.f, 3.6f, 1.1f, 0.9f, 0.55f, false};
 
 // Draws one fire at (x, y, z) in the current modelview's space. Call after the opaque scene, inside Lighting's
 // begin..end (for its haze): the sprites test depth but do not write it. fade 0..1 dims it (1: full).
-void draw(const FireStyle& style, float x, float y, float z, std::uint32_t seed, float fade = 1.f);
+// light 0..1: the daylight on smoke without flames, which does not glow.
+void draw(const FireStyle& style, float x, float y, float z, std::uint32_t seed, float fade = 1.f, float light = 1.f);
 // A glowing ball at (x, y, z) (plan magic-normal-spells: a spell's missile), `size` metres across, in a colour,
 // flickering by `seed`; as draw, after the opaque scene.
 void glow(float x, float y, float z, float size, float r, float g, float b, std::uint32_t seed);

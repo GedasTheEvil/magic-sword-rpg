@@ -56,7 +56,7 @@ void addDecor(CheckedMap& map, const Tables& tables, const PlacedDecor& d, float
 		return; // the loader reported it
 	for (const Obstacle& o : obstaclesOf(*row, d.x, y, d.z, d.yawDeg))
 		map.obstacles.push_back(o);
-	if (const std::optional<Flame> f = flameOf(*row, d.x, y, d.z, d.yawDeg, d.line))
+	if (const std::optional<Flame> f = flameOf(*row, d.x, y, d.z, d.yawDeg, d.line); f && givesLight(f->kind))
 		map.lights.push_back({f->x, f->y + FLAME_LIGHT_LIFT, f->z, lightOf(f->kind).radius});
 }
 

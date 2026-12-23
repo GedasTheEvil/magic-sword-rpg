@@ -145,6 +145,14 @@ The chief's hall of Medvegalis (plan pagan-chief), older and rougher than the du
   porch, three round painted shields hung each side of it, two carved roofed poles (`roofed_pole`) before it. Boxes: the
   house, the porch floor (a step), its posts, the poles.
 
+The Baltic bathhouse (plan pirtis; the user's pictures of a smoke bath, a `dumine pirtis`):
+
+* pirtis: a low long hut, a steam room of dark smoked logs 4.4 x 3.8 m (left), a front room of upright boards with a low
+  plank door of honey-coloured boards (right), one thatch over both, no chimney (decor.tsv's `fire` smoke seeps out along
+  the ridge). One small low window with a carved frame. Under the eave a pole with its bath whisks (`vanta`: birch, oak,
+  twig handles up), flax and oats (`seed_bunch`), a linen towel; another pole on the left gable. Field stones heaped along
+  the logs, firewood by the door, a stave tub. Boxes: the hut, the stones, the firewood, the tub.
+
 The guards' things in the hill fort (plan fort-guards), the front to -Y:
 
 * guard_tent: a ridge tent of undyed linen for two, 2.6 m across, 3.4 m deep, 2 m high, on two crossed pairs of poles and
@@ -187,15 +195,17 @@ MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder"
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
           "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
-          "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall"]
+          "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall", "pirtis"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512,
-            "cellar_door": 512, "guard_tent": 512, "archery_target": 512}  # default 1024
+            "cellar_door": 512, "guard_tent": 512, "archery_target": 512,
+            "pirtis": 2048}  # default 1024
 # Thin parts that would get less than a texel across (glazing bars, hinges): their tag's scale in the unwrap.
 BOOST = {name: {"bar": 1.6, "iron": 1.6} for name in ("timber_frame_house", "izba", "wooden_church")}
 BOOST.update({name: {"pestle": 3.0, "mortar": 1.5, "bloom": 3.0, "leaf": 2.0, "stem": 3.0, "stems": 2.0, "tie": 3.0, "cord": 3.0, "rope": 3.0, "sign": 1.6, "face": 2.5, "sun": 2.0,
                      "iron": 1.6} for name in ("guild_water", "guild_body", "guild_spirit", "guild_mind", "oak_temple")})
 BOOST["chief_hall"] = {"face": 2.5, "sun": 2.0, "shield": 1.6}
+BOOST["pirtis"] = {"vanta": 1.5, "twig": 2.0, "tie": 1.6, "cord": 2.5, "stalk": 3.0, "seed": 1.6, "cut": 1.3, "rail": 1.6, "hoop": 1.6, "handle": 1.6}
 SHARP = {"timber_frame_house": 40, "wooden_church": 40}  # degrees an edge turns to shade hard; default 60 (round logs)
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
 SINK = 0.2  # posts and stones below the ground
@@ -273,6 +283,20 @@ COL = {
     "tarred": (0.135, 0.080, 0.045),
     "tarred_dark": (0.05, 0.030, 0.018),
     "tarred_pale": (0.21, 0.135, 0.08),
+    "smoked": (0.185, 0.135, 0.095),
+    "smoked_dark": (0.07, 0.05, 0.035),
+    "smoked_pale": (0.30, 0.235, 0.175),
+    "carved_old": (0.27, 0.20, 0.14),
+    "cut_wood": (0.55, 0.38, 0.21),
+    "vanta_birch": (0.40, 0.25, 0.13),
+    "vanta_oak": (0.30, 0.16, 0.09),
+    "vanta_pale": (0.52, 0.40, 0.25),
+    "vanta_green": (0.27, 0.28, 0.13),
+    "vanta_dark": (0.10, 0.06, 0.035),
+    "flax": (0.50, 0.29, 0.09),
+    "cobble_red": (0.36, 0.20, 0.145),
+    "cobble_grey": (0.27, 0.26, 0.25),
+    "cobble_pale": (0.46, 0.40, 0.34),
 }
 
 
@@ -294,10 +318,10 @@ def wood_material(axis, col="wood"):
     return mat
 
 
-def planks_material(axis, col="plank"):
+def planks_material(axis, col="plank", name=None):
     """Boards side by side, their seams at steps of `axis` (x: boards on a wall along x, or a deck's along y), the grain
-    up the boards; each board a little lighter or darker; `col`: other boards' colours."""
-    mat, nt = fresh("village_%s_%s" % (col if col != "plank" else "planks", axis))
+    up the boards; each board a little lighter or darker; `col`: other boards' colours; `name`: when a wood has the colour's."""
+    mat, nt = fresh("village_%s_%s" % (name or (col if col != "plank" else "planks"), axis))
     new, link = nt.nodes.new, nt.links.new
     coord = new("ShaderNodeTexCoord")
     wave = new("ShaderNodeTexWave")
@@ -582,6 +606,18 @@ def materials():
     M["turf"] = turf_material()
     M.update({col: flat_material(col, col, 0.15) for col in ("cloth_blue", "cloth_deep", "linen", "herb_green", "herb_grey", "herb_brown", "yarrow",
                                                              "wort", "heather", "gold", "paint_violet")})
+    # The pirtis (plan pirtis): logs dark from smoke, dried leaves, field stones.
+    M.update({"smoked_" + a: wood_material(a, "smoked") for a in "xyz"})
+    M.update({"smoked_planks_" + a: planks_material(a, "smoked", "smoked_planks") for a in "xy"})
+    M["honey_planks_x"] = planks_material("x", "honey", "honey_planks")
+    M["wood_dark"] = flat_material("oak_twig", "timber_pale", 0.3)
+    M.update({col: flat_material(col, col, 0.35) for col in ("vanta_birch", "vanta_oak", "vanta_pale", "vanta_green", "vanta_dark", "flax", "carved_old", "cut_wood")})
+    for col in ("cobble_red", "cobble_grey", "cobble_pale"):
+        M[col] = flat_material(col, col, 0.3)
+        common.detail(M[col], "rock")
+    for col, layer in (("cut_wood", "wood"), ("vanta_birch", "turf"), ("vanta_oak", "turf"), ("vanta_pale", "turf"), ("vanta_green", "turf"),
+                       ("vanta_dark", "turf")):
+        common.detail(M[col], layer)
     return M
 
 
@@ -2890,6 +2926,174 @@ def build_archery_target(b, M):
             b.add(box(tuple(tail + V((0, 0.07, 0)) + o * 0.022), (0.03 if k == 0 else 0.018, 0.12, 0.018 if k == 0 else 0.03)), M["bone"], "root", "feather")
 
 
+# ---------------------------------------------------------------- the pirtis (plan pirtis)
+
+
+def leaf(b, mat, p, down, out, length, width):
+    """A dry leaf at p: a kite of four triangles, `length` along `down`, its keel raised towards `out`."""
+    p, down, out = V(p), V(down).normalized(), V(out).normalized()
+    side = down.cross(out).normalized()
+    m = p + down * (length * 0.42)
+    verts = [p, m + side * (width / 2), p + down * length, m - side * (width / 2), m + out * (width * 0.3)]
+    faces, fuv = [], []
+    uv = [(0.5, 0), (1, 0.42), (0.5, 1), (0, 0.42), (0.5, 0.42)]
+    for f, n in (([0, 1, 4], out), ([1, 2, 4], out), ([2, 3, 4], out), ([3, 0, 4], out), ([0, 1, 2, 3], -out)):
+        _face(faces, fuv, verts, f, [uv[k] for k in f], n)
+    b.add((verts, faces, fuv), mat, "root", "vanta")
+
+
+def vanta(b, M, x, y, z, mat, seed, length=0.78, r=0.18, out=(0, -1, 0), leaves=70, big=1.0):
+    """A bath whisk hanging head down from a pole at (x, y, z): the twig handle with two pale bands, then the leaves, a
+    broad brush, flatter towards the wall (`out`: away from it)."""
+    rnd = random.Random(seed)
+    out = V(out)
+    side = V((0, 0, 1)).cross(out).normalized()
+    top = V((x, y, z))
+    lean = side * rnd.uniform(-0.05, 0.05)
+    at = lambda f: top + V((0, 0, -length * f)) + lean * f  # noqa: E731
+    b.add(log(top + V((0, 0, 0.04)), at(0.08), 0.01, n=4), M["hay"], "root", "cord")
+    for k in range(4):  # the twigs, a finger thick each
+        a = 2 * math.pi * k / 4 + 0.4
+        o = (side * math.cos(a) + out * math.sin(a)) * 0.02
+        b.add(log(at(0.04) + o * rnd.uniform(0.6, 1.6), at(0.36) + o, 0.017, n=5), M["wood_dark"], "root", "twig")
+    for f in (0.17, 0.29):
+        b.add(tube([(at(f - 0.018), 0.045, 0.045), (at(f + 0.018), 0.045, 0.045)], sub=1, n=7, ref=out), M["hay"], "root", "tie")
+    rings = [(0.31, 0.04), (0.42, 0.45), (0.6, 0.8), (0.78, 0.86), (0.9, 0.6), (0.97, 0.2)]
+    core = tube([(at(f), r * k * 0.88, r * k * 0.53) for f, k in rings], sub=1, n=8, ref=side)
+    b.add(core, M["vanta_dark"], "root", "vanta_core")  # what shows between the leaves: dark
+    others = [m for m in ("vanta_birch", "vanta_oak", "vanta_pale", "vanta_green") if m != mat and (m != "vanta_green" or mat == "vanta_pale")]
+    for k in range(leaves):
+        f = 0.325 + 0.6 * (k + rnd.random()) / leaves
+        wide = next(k0 + (k1 - k0) * (f - f0) / (f1 - f0) for (f0, k0), (f1, k1) in zip(rings, rings[1:]) if f <= f1)
+        a = math.pi * ((k * 0.618) % 1.0) * 1.12 - 0.19  # the front and the sides; the wall hides the back
+        n = side * math.cos(a) + out * math.sin(a) * 0.6
+        p = at(f) + n * (r * wide * 1.03)
+        down = V((0, 0, -1)) + n.normalized() * rnd.uniform(0.0, 0.65) + side * rnd.uniform(-0.7, 0.7)
+        s = rnd.uniform(0.75, 1.2) * big
+        turn = V((rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), 0.35))  # dry leaves curl every way
+        leaf(b, M[mat if rnd.random() < 0.68 else rnd.choice(others)], p, down, n.normalized() + turn, 0.1 * s, 0.078 * s)
+
+
+def seed_bunch(b, M, x, y, z, kind, seed, out=(0, -1, 0), length=0.6):
+    """A bunch of flax (thin stems, round seed heads) or of oats (a pale sheaf, its ears drooping), head down."""
+    rnd = random.Random(seed)
+    out = V(out)
+    side = V((0, 0, 1)).cross(out).normalized()
+    top = V((x, y, z))
+    b.add(log(top + V((0, 0, 0.04)), top + V((0, 0, -0.1)), 0.01, n=4), M["hay"], "root", "cord")
+    b.add(tube([(top + V((0, 0, -0.08)), 0.03, 0.03), (top + V((0, 0, -0.14)), 0.03, 0.03)], sub=1, n=6, ref=out), M["paint_red"], "root", "tie")
+    spread = 0.16 if kind == "flax" else 0.11
+    if kind == "oats":
+        c = [(0.06, 0.035), (0.13, 0.024), (0.45, 0.05), (0.72, 0.075), (0.9, 0.04)]
+        b.add(tube([(top + V((0, 0, -length * f)), w, w * 0.8) for f, w in c], sub=1, n=8, ref=side), M["hay"], "root", "sheaf")
+    for k in range(16 if kind == "flax" else 12):
+        a = rnd.uniform(0, math.pi)
+        d = (side * math.cos(a) + out * math.sin(a) * 0.6) * spread * rnd.uniform(0.35, 1.0)
+        tip = top + V((0, 0, -length * rnd.uniform(0.62, 1.0))) + d
+        if kind == "flax":
+            b.add(log(top + V((0, 0, -0.1)) + d * 0.08, tip, 0.0085, n=3), M["hay"], "root", "stalk")
+            b.add(ellipsoid(tip, (0.026, 0.026, 0.03), n=6, rings=4), M["flax"], "root", "seed")
+        else:
+            leaf(b, M["hay"], tip + V((0, 0, 0.12)), V((0, 0, -1)) + d * 1.5, d.normalized(), 0.17, 0.045)
+
+
+def build_pirtis(b, M):
+    D, h, z0, pitch = 3.8, 2.3, 0.1, math.radians(30)
+    S = dict(M, wood_x=M["smoked_x"], wood_y=M["smoked_y"], wood_z=M["smoked_z"])
+    x0, x1, x2 = -5.15, -0.75, 1.7  # the steam room of logs, the front room of boards
+    cx, W = (x0 + x1) / 2, x1 - x0
+    yw = -D / 2 - LOG_R  # the log wall's face
+    win = (-1.4, -0.85, 0.86, 1.14)  # along the log wall from its middle
+    v0 = len(b.verts)
+    top = log_walls(b, S, W, D, h, z0=z0, holes={"front": [win]}, gable=(pitch, h), seed=91)
+    sill_stones(b, S, W, D, 91)
+    # The one small window, low and wide: a carved frame, a gable of its own.
+    a0, a1, w0, w1 = win
+    am = (a0 + a1) / 2
+    b.add(slab((am, -D / 2 - 0.02, (w0 + w1) / 2), ((a1 - a0) / 2, 0, 0), (0, 0.03, 0), (0, 0, (w1 - w0) / 2)), M["pane"], "root", "pane")
+    frame(b, S, "front", W, D, a0, a1, w0, w1, LOG_R, M["carved_old"], trim=M["carved_old"])
+    for s in (-1, 1):
+        b.add(slab((am + s * 0.21, yw - 0.07, w1 + 0.22), (0.24, 0, -s * 0.105), (0, 0.035, 0), (0.01 * s, 0, 0.028)), M["carved_old"], "root", "frame")
+    b.add(extrude([(-0.36, 0.0), (0.36, 0.0), (0.0, 0.2)], (am, yw - 0.05, w1 + 0.12), (1, 0, 0), (0, 0, 1), 0.05), M["carved_old"], "root", "frame")
+    for i in range(v0, len(b.verts)):
+        b.verts[i] = V(b.verts[i]) + V((cx, 0, 0))
+    # The front room: upright boards, a plank door low enough to stoop through.
+    ybd = -D / 2 - 0.04
+    d0, d1, dz = -0.42, 0.42, 1.72
+    for u0, u1, bz in ((x1 + 0.1, d0 - 0.08, z0 - SINK), (d1 + 0.08, x2, z0 - SINK), (d0 - 0.08, d1 + 0.08, dz + 0.1)):
+        b.add(box(((u0 + u1) / 2, ybd, (bz + top) / 2), (u1 - u0, 0.07, top - bz)), M["smoked_planks_x"], "root", "boards")
+        if bz < 0:
+            b.add(box(((u0 + u1) / 2, D / 2 + 0.04, (bz + top) / 2), (u1 - u0, 0.07, top - bz)), M["smoked_planks_x"], "root", "boards")
+    b.add(box(((d0 + d1) / 2, D / 2 + 0.04, (z0 - SINK + top) / 2), (d1 - d0 + 0.16, 0.07, top - z0 + SINK)), M["smoked_planks_x"], "root", "boards")
+    hd = D / 2 + 0.07
+    rise = (hd + 0.06) * math.tan(pitch)
+    b.add(extrude([(-hd, z0 - SINK), (hd, z0 - SINK), (hd, top + 0.02), (0, top + rise), (-hd, top + 0.02)], (x2, 0, 0), (0, 1, 0), (0, 0, 1), 0.07),
+          M["smoked_planks_y"], "root", "boards")
+    for y in (-hd, hd):
+        b.add(log((x2, y, -SINK), (x2, y, top), 0.085), S["wood_z"], "root", "post")
+    door(b, dict(S, planks_x=M["honey_planks_x"], wood_x=M["honey_x"]), "front", W, D, d0, d1, z0, dz)
+    b.add(box((d1 - 0.1, yw + 0.02, 0.95), (0.05, 0.12, 0.2)), S["wood_z"], "root", "handle")
+    stone(b, M, (0, yw - 0.35, -0.03), (0.5, 0.3, 0.1), 911, amp=0.06)  # the step
+    ridge_x = (x0 - EXT - 0.45, x2 + 0.5)
+    gable_roof(b, S, ridge_x[1] - ridge_x[0], D / 2 + LOG_R, top, pitch, "thatch", 0.6, 0.6, heads=False,
+               place=lambda geo: transform(geo, lambda p: p + V(((ridge_x[0] + ridge_x[1]) / 2, 0, 0))))
+    # The vantos and the bunches on their pole, along the logs under the eave, and on another round the gable's side.
+    yp, zp = yw - 0.3, top - 0.42
+    b.add(log((x0 - 0.2, yp, zp), (x1 + 0.15, yp, zp), 0.032, n=6), S["wood_x"], "root", "rail")
+    for x in (x0 + 0.05, cx, x1 - 0.05):
+        b.add(log((x, yp - 0.05, zp - 0.02), (x, yw + 0.12, zp + 0.05), 0.028, n=6), S["wood_y"], "root", "rail")
+    row = ["birch", "oak", None, None, "flax", "birch", "oats", "oak", "green", "flax", "pale", "oak"]  # none before the window
+    for k, kind in enumerate(row):
+        x = x0 + 0.24 + k * (W - 0.95) / (len(row) - 1)
+        if kind is None:
+            continue
+        if kind in ("flax", "oats"):
+            seed_bunch(b, M, x, yp, zp - 0.02, kind, 920 + k)
+        else:
+            vanta(b, M, x, yp, zp - 0.02, "vanta_" + kind, 920 + k, length=0.74 + 0.05 * (k % 3), big=1.35 if kind == "oak" else 1.0)
+    hanging_cloth(b, M["linen"], x1 - 0.13, yp, zp, 0.36, 0.72, 0.5, 5)
+    xl = x0 - LOG_R - 0.3
+    b.add(log((xl, -1.35, zp), (xl, 1.35, zp), 0.032, n=6), S["wood_y"], "root", "rail")
+    for y in (-1.1, 1.1):
+        b.add(log((xl - 0.05, y, zp - 0.02), (x0 - 0.05, y, zp + 0.05), 0.028, n=6), S["wood_x"], "root", "rail")
+    for k, kind in enumerate(("oak", "birch", "oats", "green", "birch")):
+        y = -0.95 + k * 0.475
+        if kind == "oats":
+            seed_bunch(b, M, xl, y, zp - 0.02, kind, 940 + k, out=(-1, 0, 0))
+        else:
+            vanta(b, M, xl, y, zp - 0.02, "vanta_" + kind, 940 + k, out=(-1, 0, 0), big=1.35 if kind == "oak" else 1.0)
+    # Round field stones heaped along the wall: the stove's, waiting their turn.
+    rnd = random.Random(93)
+    kinds = ["cobble_red", "cobble_grey", "cobble_pale", "cobble_red", "cobble_grey"]
+    for layer, (n, y_out, z) in enumerate(((11, 0.52, 0.08), (11, 0.2, 0.1), (9, 0.34, 0.27), (6, 0.22, 0.42))):
+        for k in range(n):
+            x = x0 + 0.35 + layer * 0.12 + (k + rnd.uniform(0.3, 0.7)) * (3.1 - layer * 0.3) / n
+            s = rnd.uniform(0.13, 0.19)
+            c = V((x, yw - y_out + rnd.uniform(-0.05, 0.05), z))
+            geo = ellipsoid(c, (s * rnd.uniform(1.0, 1.25), s, s * rnd.uniform(0.75, 0.9)), n=8, rings=5)
+            b.add(lumpy(geo, c, 0.09, 1.8, 950 + layer * 20 + k, flat=0.9), M[kinds[(k * 3 + layer) % 5]], "root", "rock")
+    # Split firewood stacked by the door, its pale ends to the front.
+    r = 0.077
+    for j, n in enumerate((6, 6, 5, 5, 3)):
+        for k in range(n):
+            x = d1 + 0.24 + r + (k + (j % 2) * 0.5) * 2 * r
+            z = r + j * r * 1.75
+            y = ybd - 0.09 + rnd.uniform(-0.03, 0.0)
+            rr = r * rnd.uniform(0.86, 1.0)
+            b.add(log((x, y, z), (x, y - 0.42, z), rr, n=7), S["wood_y"], "root", "firewood")
+            b.add(tube([((x, y - 0.415, z), rr * 0.88, rr * 0.88), ((x, y - 0.428, z), rr * 0.88, rr * 0.88)], sub=1, n=7, ref=V((0, 0, 1))),
+                  M["cut_wood"], "root", "cut")
+    # A stave tub with two handles.
+    tx, ty = x1 - 0.12, yw - 0.42
+    b.add(tube([((tx, ty, -0.05), 0.25, 0.25), ((tx, ty, 0.34), 0.29, 0.29)], sub=1, n=14, ref=V((1, 0, 0))), M["honey_planks_x"], "root", "tub")
+    b.add(ellipsoid((tx, ty, 0.342), (0.255, 0.255, 0.008), n=14, rings=3), M["water"], "root", "tub")
+    for z in (0.08, 0.26):
+        b.add(tube([((tx, ty, z), 0.262 + z * 0.1, 0.262 + z * 0.1), ((tx, ty, z + 0.035), 0.268 + z * 0.1, 0.268 + z * 0.1)], sub=1, n=14, ref=V((1, 0, 0))),
+              S["wood_x"], "root", "hoop")
+    for s in (-1, 1):
+        b.add(box((tx + s * 0.285, ty, 0.4), (0.035, 0.13, 0.2)), M["honey_z"], "root", "tub")
+
+
 BUILDERS = {
     "guard_tent": build_guard_tent,
     "archery_target": build_archery_target,
@@ -2933,6 +3137,7 @@ BUILDERS = {
     "guild_mind": build_guild_mind,
     "oak_temple": build_oak_temple,
     "chief_hall": build_chief_hall,
+    "pirtis": build_pirtis,
 }
 
 
