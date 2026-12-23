@@ -35,16 +35,28 @@ jobs_dir() {
 
 JOBS=$(jobs_dir)
 
-# "1m05s" from seconds.
-human() {
+# "1m05s" from seconds, in $age. This and set_state start no process: status and reap call them for every kept job.
+set_age() {
 	local s=$1
 	if [ "$s" -ge 3600 ]; then
-		printf '%dh%02dm' $((s / 3600)) $((s % 3600 / 60))
+		printf -v age '%dh%02dm' $((s / 3600)) $((s % 3600 / 60))
 	elif [ "$s" -ge 60 ]; then
-		printf '%dm%02ds' $((s / 60)) $((s % 60))
+		printf -v age '%dm%02ds' $((s / 60)) $((s % 60))
 	else
-		printf '%ds' "$s"
+		age=${s}s
 	fi
+}
+human() {
+	local age
+	set_age "$1"
+	echo "$age"
+}
+
+# The first line of file $1 in $line, empty when it is not there.
+set_line() {
+	line=''
+	{ read -r line <"$1"; } 2>/dev/null
+	return 0
 }
 
 job_dir() {
@@ -52,20 +64,29 @@ job_dir() {
 	echo "$JOBS/$1"
 }
 
-# running, done, died or none.
-state() {
-	local d=$1
+# running, done, died or none, in $state.
+set_state() {
+	local d=$1 line
 	if [ -f "$d/exit" ]; then
-		echo 'done'
+		state='done'
+		return
 	elif [ ! -f "$d/pid" ]; then
-		echo none
-	elif kill -0 "$(cat "$d/pid")" 2>/dev/null; then
-		echo running
-	elif [ -f "$d/exit" ]; then # it ended between the two tests
-		echo 'done'
-	else
-		echo died
+		state=none
+		return
 	fi
+	set_line "$d/pid"
+	if [ -n "$line" ] && kill -0 "$line" 2>/dev/null; then
+		state=running
+	elif [ -f "$d/exit" ]; then # it ended between the two tests
+		state='done'
+	else
+		state=died
+	fi
+}
+state() {
+	local state
+	set_state "$1"
+	echo "$state"
 }
 
 age_of() {
@@ -184,20 +205,35 @@ cmd_wait() {
 }
 
 cmd_status() {
-	local d name s
+	local d name s n path now start line state age
 	if [ $# -ge 1 ]; then
 		set -- "$(job_dir "$1")"
 		[ -d "$1" ] || die "no job ${1##*/}"
 	else
 		set -- "$JOBS"/*/
 	fi
+	# Read for all jobs at once, not with a few processes per job: a thousand kept ones took 54 s.
+	local -A ended=() lines=()
+	set -- "${@%/}"
+	while read -r n path; do ended[$path]=$n; done < <(printf '%s/exit\0' "$@" | xargs -0 stat -c '%Y %n' 2>/dev/null)
+	while read -r n path; do lines[$path]=$n; done < <(printf '%s/log\0' "$@" | xargs -0 wc -l 2>/dev/null)
+	now=$(date +%s)
 	for d in "$@"; do
-		d=${d%/}
 		[ -d "$d" ] || continue
 		name=${d##*/}
-		s=$(state "$d")
-		[ "$s" = "done" ] && s="exit $(cat "$d/exit")"
-		printf '%-24s %-9s %8s %6s lines  %s\n' "$name" "$s" "$(age_of "$d")" "$(log_lines "$d")" "$(cat "$d/cwd" 2>/dev/null)"
+		set_state "$d"
+		s=$state
+		if [ "$s" = 'done' ]; then
+			set_line "$d/exit"
+			s="exit $line"
+			# A job that ended after the times were read.
+			[ -n "${ended[$d/exit]:-}" ] || ended[$d/exit]=$now
+		fi
+		set_line "$d/start"
+		start=${line:-$(stat -c %Y "$d" 2>/dev/null || echo "$now")}
+		set_age $((${ended[$d/exit]:-$now} - start))
+		set_line "$d/cwd"
+		printf '%-24s %-9s %8s %6s lines  %s\n' "$name" "$s" "$age" "${lines[$d/log]:-0}" "$line"
 	done
 }
 
@@ -271,10 +307,10 @@ cmd_reap() {
 		found=1
 		[ $kill = 1 ] && kill -TERM "$pid" 2>/dev/null
 	done < <(ps -u "$(id -u)" -o pid=,ppid=,etimes=,comm=,args=)
-	local d
+	local d state
 	for d in "$JOBS"/*/; do
 		d=${d%/}
-		[ -d "$d" ] && [ "$(state "$d")" = running ] || continue
+		[ -d "$d" ] && set_state "$d" && [ "$state" = running ] || continue
 		cwd=$(cat "$d/cwd" 2>/dev/null)
 		[ -d "$cwd" ] && continue
 		echo "job      ${d##*/}, pid $(cat "$d/pid"), $(age_of "$d"), folder gone: $cwd"
@@ -289,12 +325,12 @@ cmd_reap() {
 }
 
 cmd_clean() {
-	local d s n=0
+	local d state n=0
 	for d in "$JOBS"/*/; do
 		d=${d%/}
 		[ -d "$d" ] || continue
-		s=$(state "$d")
-		[ "$s" = running ] && continue
+		set_state "$d"
+		[ "$state" = running ] && continue
 		# The folder's time is its last new file: the exit file, or the start of a job that died.
 		[ -n "$(find "$d" -maxdepth 0 -mmin +1440)" ] || continue
 		rm -rf "$d"

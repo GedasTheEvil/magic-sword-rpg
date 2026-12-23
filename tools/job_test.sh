@@ -74,6 +74,30 @@ run 125 wait hard 5
 
 run 0 status
 [[ $out == *"exit 3"* && $out == *died* ]] || fail "status: $out"
+
+# status with many kept jobs starts no process per job: 500 in a few seconds (a thousand took 54 s). Its fields.
+many=$(mktemp -d)
+mkdir "$many"/j{1..500}
+for i in {1..500}; do
+	echo 100 >"$many/j$i/start"
+	echo "/some dir/$i" >"$many/j$i/cwd"
+	echo 999999999 >"$many/j$i/pid"
+	echo "$((i % 3))" >"$many/j$i/exit"
+	printf 'a\nb\n' >"$many/j$i/log"
+done
+touch -d @165 "$many"/*/exit
+rm "$many/j7/exit" "$many/j8/exit" "$many/j8/pid" "$many/j8/log"
+echo $$ >"$many/j9/pid"
+rm "$many/j9/exit"
+out=$(JOB_DIR=$many timeout 5 "$job" status) || fail "status of 500 jobs failed or took over 5 s"
+[ "$(wc -l <<<"$out")" = 500 ] || fail "status of 500 jobs: $(wc -l <<<"$out") lines"
+[ "$(grep '^j5 ' <<<"$out" | tr -s ' ')" = 'j5 exit 2 1m05s 2 lines /some dir/5' ] || fail "status fields: $(grep '^j5 ' <<<"$out")"
+[[ $(grep '^j7 ' <<<"$out") == *' died '*' 2 lines '* ]] || fail "status died: $(grep '^j7 ' <<<"$out")"
+[[ $(grep '^j8 ' <<<"$out") == *' none '*' 0 lines '* ]] || fail "status none: $(grep '^j8 ' <<<"$out")"
+[[ $(grep '^j9 ' <<<"$out") == *' running '* ]] || fail "status running: $(grep '^j9 ' <<<"$out")"
+[ "$(JOB_DIR=$many "$job" status j5)" = "$(grep '^j5 ' <<<"$out")" ] || fail "status of one job differs"
+rm -rf "$many"
+[ -z "$(JOB_DIR=$many "$job" status)" ] || fail "status without a job folder: $(JOB_DIR=$many "$job" status 2>&1)"
 run 0 log bad 5
 [[ $out == oops ]] || fail "log: $out"
 
