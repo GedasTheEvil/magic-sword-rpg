@@ -46,9 +46,15 @@ bool CharacterScreen::handle(const SDL_Event& event, ScreenContext& c) {
 	} else if (keyDown && key == SDL_SCANCODE_A)
 		show(CharacterPage::Awards); // plan awards-page: A while the screen is open
 	else if (page_ == CharacterPage::Awards && event.type == SDL_EVENT_MOUSE_WHEEL)
-		awardsScroll_ =
-			awardsPage(layout_, partyTables_, game_.party, member_, awardsScroll_ - static_cast<int>(event.wheel.y))
-				.scroll;
+		awardsScroll_ = awardsPage(
+							layout_,
+							partyTables_,
+							game_.party,
+							member_,
+							awardsScroll_ - static_cast<int>(event.wheel.y),
+							view_.awardSplit()
+		)
+							.scroll;
 	else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && left)
 		leftDown(event, c);
 	else if (held_ && event.type == SDL_EVENT_MOUSE_BUTTON_UP && left)

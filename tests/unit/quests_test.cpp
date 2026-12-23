@@ -318,6 +318,21 @@ TEST_CASE("quests of a person, the quest log on the Awards page") {
 	CHECK(awardLineAt(page, page.lines[1].rect.cx(), page.lines[1].rect.cy()) == &page.lines[1]);
 	CHECK(awardAt(page, page.lines[1].rect.cx(), page.lines[1].rect.cy()) == nullptr);
 	CHECK_FALSE(page.empty);
+
+	// A text too long for its line goes on in the next one (plan errand-gifts), every part a hit; scrolling counts it.
+	const auto halves = [](const std::string& text, float width) {
+		CHECK(width > 40.f);
+		const size_t cutAt = std::min<size_t>(10, text.size());
+		return std::vector<std::string>{text.substr(0, cutAt), text.substr(cutAt)};
+	};
+	const AwardsPageLayout cut = awardsPage(layout, partyTables(), party, 0, 0, halves);
+	REQUIRE(cut.lines.size() >= 3);
+	CHECK(cut.lines[1].text + cut.lines[2].text == partyTables().quest("granary_rats")->log);
+	CHECK_FALSE(cut.lines[1].more);
+	CHECK(cut.lines[2].more);
+	CHECK(cut.lines[2].quest == cut.lines[1].quest);
+	CHECK(awardLineAt(cut, cut.lines[2].rect.cx(), cut.lines[2].rect.cy()) == &cut.lines[2]);
+	CHECK(cut.lines[2].rect.y < cut.lines[1].rect.y);
 }
 
 TEST_CASE("the main line's opening (plan invitation-letter): a new party holds the duke's letter, its quest current") {

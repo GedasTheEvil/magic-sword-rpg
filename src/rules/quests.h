@@ -25,9 +25,10 @@
 // quests.tsv's columns: id, giver, to, title, award, goal, gold, experience, item, offer, waiting, done, log, needs
 // (quests done before it is offered) advance (gold when it is taken) and
 // reputation (`FACTION:+N[,FACTION:-N]...`, plan reputation), promote and part (plan promotion-quests), with (taken
-// together with that quest) and gives (items handed over when it is taken; both plan dukes-errand). The goal
-// is `bring ITEM N [ITEM N]...`, `kill MAP [MONSTER]...` or `pieces NAME WHAT | NAME WHAT...` (QuestPiece). Its own
-// errors (a bad goal, an id again) into `errors`.
+// together with that quest) and gives (items handed over when it is taken; both plan dukes-errand), during (offered
+// while that quest is given and not done, plan errand-gifts). The goal is `bring ITEM N [ITEM N]...`, `kill MAP
+// [MONSTER]...` or `pieces NAME WHAT | NAME WHAT...` (QuestPiece). Its own errors (a bad goal, an id again) into
+// `errors`.
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
 
 // The quests against the other tables: a giver in npcs.tsv, `needs` naming other quests with no circle, a goal's items
@@ -44,7 +45,7 @@ void checkQuests(
 // Whether the quest is done (rewarded): what a quest's `needs`, a region's locked edge and a locked coach ask (plan
 // travel-locks).
 [[nodiscard]] bool questDone(const Party& party, std::string_view quest);
-// Whether its `needs` are all done (plan quest-deliver).
+// Whether its `needs` are all done (plan quest-deliver), and its `during` quest given and not done (plan errand-gifts).
 [[nodiscard]] bool questOpen(const Party& party, const QuestRow& quest);
 
 // The ways a quest opens (plan travel-locks) name one of quests.tsv: a region's `edge ... needs QUEST` lines (errors as

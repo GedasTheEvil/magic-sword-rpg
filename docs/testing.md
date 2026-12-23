@@ -107,6 +107,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `coach-schedules-none` | Laumkiemis' stable on a day with no coach: no tile, "No coach leaves today." (plan coach-schedules) |
 | `bog-cave` | through the door in the bog's hummock into the bog cave and out again (plan bog-cave) |
 | `dukes-errand`, `-lord`, `-deed` | the duke's one tile gives three letters and 300 gold, kept by a save; Konrad takes his letter and answers; the three answers for the deed (plan dukes-errand) |
+| `errand-gifts`, `-fire` | Skirmantas keeps his answer back and gives his pot, kept by a save; Vaidotas fills it with embers (plan errand-gifts) |
 | `fire-proving-grounds`, `-bowls`, `-save`, `-door` | Eglė's Fire Bolt burns the dry roots and the party walks through; three characters light the three bowls, the stone door rises; saved and loaded meanwhile, it opens all the same; in from Pagirys and out (plan fire-proving-grounds) |
 | `monster-loot` | the bog's dead killed and looted: gold and items (plan monster-loot) |
 | `leitis-guards`, `leitis-guards-talk`, `leitis-guards-fight` | the Leitis at the duke's castle gate; one talks; one shot at comes with his spear (plan leitis-guards) |

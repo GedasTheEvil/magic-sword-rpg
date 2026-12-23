@@ -7,6 +7,7 @@
 #include "../../src/rules/party_create.h"
 #include "../../src/rules/quests.h"
 #include "../../src/rules/reputation.h"
+#include "../../src/rules/shops.h"
 #include "../../src/rules/talk_options.h"
 #include <algorithm>
 #include <array>
@@ -39,12 +40,12 @@ const PartyTables& partyTables() {
 }
 
 struct Lord {
-	std::string quest, person, letter, answer, faction;
+	std::string quest, person, letter, answer, faction, gift;
 };
 const std::array<Lord, 3> LORDS{
-	{{"letter_medvegalis", "skirmantas", "duke_letter_medvegalis", "answer_medvegalis", "baltic"},
-	 {"letter_ritterburg", "konrad", "duke_letter_ritterburg", "answer_ritterburg", "germanic"},
-	 {"letter_belozersk", "mstislav", "duke_letter_belozersk", "answer_belozersk", "slavic"}}
+	{{"letter_medvegalis", "skirmantas", "duke_letter_medvegalis", "answer_medvegalis", "baltic", "fire_pot"},
+	 {"letter_ritterburg", "konrad", "duke_letter_ritterburg", "answer_ritterburg", "germanic", "amber_gift"},
+	 {"letter_belozersk", "mstislav", "duke_letter_belozersk", "answer_belozersk", "slavic", "sable_fur"}}
 };
 
 const QuestRow& quest(const std::string& id) {
@@ -67,6 +68,12 @@ ItemCells letterCells(const ItemRow& /*item*/) { return {.w = 1, .h = 2}; }
 
 QuestTalk talk(Party& party, const std::string& id, const std::string& faction = "duke") {
 	return talkQuest(tables(), partyTables(), party, 0, quest(id), letterCells, faction);
+}
+
+void hold(Party& party, const std::string& id) {
+	const ItemRow* row = tables().item(id);
+	REQUIRE(row != nullptr);
+	REQUIRE(putInGrids(tables(), party, 0, *row, letterCells(*row)) >= 0);
 }
 
 std::vector<std::string> tiles(const Party& party, const std::string& person) {
@@ -94,7 +101,7 @@ TEST_CASE("dukes-errand: offered after the call only, by one tile; it gives thre
 	CHECK(currentQuests(partyTables(), party).size() == 4); // the three letters, and the answers to the duke
 	for (const Lord& l : LORDS) {
 		CHECK(countInGrids(party, l.letter) == 1);
-		CHECK(tiles(party, l.person) == std::vector<std::string>{l.quest});
+		CHECK(tiles(party, l.person).front() == l.quest); // the chief's favour after it (plan errand-gifts)
 	}
 	CHECK(talk(party, "dukes_errand").said == quest("dukes_errand").waiting);
 	CHECK(party.gold == 300); // once
@@ -126,8 +133,13 @@ TEST_CASE("dukes-errand: in any order each lord takes his letter, answers and pa
 			const Lord& l = LORDS[i];
 			CHECK(talk(party, "dukes_errand").said == quest("dukes_errand").waiting);
 			const int name = reputation(party, l.faction);
+			// Plan errand-gifts: without his gift he asks for it, and keeps nothing.
+			CHECK(talk(party, l.quest, l.faction).said == quest(l.quest).waiting);
+			CHECK(countInGrids(party, l.letter) == 1);
+			hold(party, l.gift);
 			CHECK(talk(party, l.quest, l.faction).said == quest(l.quest).done);
 			CHECK(countInGrids(party, l.letter) == 0);
+			CHECK(countInGrids(party, l.gift) == 0);
 			CHECK(countInGrids(party, l.answer) == 1);
 			CHECK(party.members[0].experience == before + 1500 * ++done);
 			CHECK(reputation(party, l.faction) == name + 3);
@@ -169,4 +181,55 @@ TEST_CASE("quests table: with and gives: the head's giver, no needs of its own, 
 	CHECK(found[1].starts_with("tables/quests.tsv:4: with: 'a' is taken from this one's giver"));
 	CHECK(found[2] == "tables/quests.tsv:5: with: no quest 'nowhere' in quests.tsv");
 	CHECK(found[3].starts_with("tables/quests.tsv:6: needs:"));
+}
+
+TEST_CASE(
+	"errand-gifts: the chief's favour, only while the party has his letter: a pot, the elder's embers, the answer"
+) {
+	Party party = answered();
+	CHECK(tiles(party, "skirmantas").empty());
+	talk(party, "dukes_errand");
+	CHECK(tiles(party, "skirmantas") == std::vector<std::string>{"letter_medvegalis", "favour_medvegalis"});
+	CHECK(tiles(party, "vaidotas") == std::vector<std::string>{"granary_rats"});
+	CHECK(talk(party, "favour_medvegalis", "baltic").said == quest("favour_medvegalis").offer);
+	CHECK(countInGrids(party, "clay_pot") == 1);
+	CHECK(tiles(party, "vaidotas") == std::vector<std::string>{"granary_rats", "favour_medvegalis"});
+	CHECK(talk(party, "letter_medvegalis", "baltic").said == quest("letter_medvegalis").waiting);
+
+	const std::int64_t before = party.members[0].experience;
+	CHECK(talk(party, "favour_medvegalis", "baltic").said == quest("favour_medvegalis").done);
+	CHECK(countInGrids(party, "clay_pot") == 0);
+	CHECK(countInGrids(party, "fire_pot") == 1);
+	CHECK(party.members[0].experience == before + 500);
+	CHECK(talk(party, "letter_medvegalis", "baltic").said == quest("letter_medvegalis").done);
+	CHECK(countInGrids(party, "fire_pot") == 0);
+	CHECK(countInGrids(party, "answer_medvegalis") == 1);
+
+	// A save from before the gifts, the chief's answer given: no favour is asked for any more.
+	Party old = answered();
+	old.quests["dukes_errand"] = {.given = true, .met = false, .done = false};
+	old.quests["letter_medvegalis"] = {.given = true, .met = false, .done = true};
+	CHECK(tiles(old, "skirmantas") == std::vector<std::string>{"letter_medvegalis"});
+}
+
+TEST_CASE("errand-gifts: each gift is for sale, more than one, and not at the lord's door only") {
+	for (const auto& [shop, item] : {std::pair{"trader_house", "amber_gift"}, {"fur_trader", "sable_fur"}}) {
+		const auto row = std::ranges::find(partyTables().shops, std::string(shop), &ShopRow::id);
+		REQUIRE(row != partyTables().shops.end());
+		CHECK(stockLeft(answered(), *row, item) >= 2);
+	}
+}
+
+TEST_CASE("quests table: during names another quest") {
+	const std::string head = "id\tgiver\ttitle\taward\tgoal\toffer\twaiting\tdone\tlog\tduring\n";
+	const std::string row = "\tzieda\tT\tquest_bat_cave\tkill bat-cave\to\tw\td\tl\t";
+	PartyTables t = partyTables();
+	MapErrors errors("q");
+	t.quests = parseQuests(head + "a" + row + "\nb" + row + "a\nc" + row + "c\nd" + row + "nowhere\n", errors);
+	REQUIRE(errors.empty());
+	std::vector<std::string> found;
+	checkQuests(t, tables(), "tables", CONTENT_DIR "maps", found);
+	REQUIRE(found.size() == 2);
+	CHECK(found[0] == "tables/quests.tsv:4: during: no other quest 'c' in quests.tsv");
+	CHECK(found[1] == "tables/quests.tsv:5: during: no other quest 'nowhere' in quests.tsv");
 }

@@ -1347,7 +1347,12 @@ Skirmantas in Medvėgalis, to Konrad in Ritterburg and to Mstislav in Belozersk,
 duke. Each lord understands only his own tongue; he takes his letter, gives a sealed answer, 1500 experience each and
 +3 reputation with his people. The three answers bring 1500 more and the deed of Vilkakalnis (a quest item to read), no
 gold: the land is the reward. The way there is not in the game yet, and the duke says so (the forest has closed the
-road). The gifts some lords want: plan [errand-gifts](plan/errand-gifts.feature.draft.opus.md). In `quests.tsv`: `with
+road). With each letter goes something the lord wants (plan [errand-gifts](plan/errand-gifts.feature.md)); without it he
+asks for it and answers nothing, and the letter stays with the party: Konrad a piece of amber (60 gold at Rimtautas', the trader
+of Medvėgalis), Mstislav a sable fur (Radko in Kernavė); the log and the duke say so before the party leaves. Skirmantas
+wants no gift but a favour, asked on the spot: his clay pot to Vaidotas in Laumkiemis for embers from the oak's altar and
+back (a stage of its own, 500 experience, +1 with the Balts). In `quests.tsv`: `during QUEST`: offered only while that quest is
+given and not done; `with
 QUEST`: taken together with that quest, no tile of its own before; `gives ITEM...`: handed over when it is taken (no
 room for all of it: not taken, "No room for the Letter to Skirmantas: make room first").
 
@@ -1418,7 +1423,7 @@ potions, antidotes and three herbs; buys and identifies potions and reagents for
 [languages](plan/solved/languages.feature.md)); the party's [reputation](#reputation) moves them up to 25 % either way. Kernavė's (plan kernave-districts; the agent's choice): the Germanic
 merchant Wendel (swords, maces, helmets, shields, plate, jewellery, prayer books; buys and identifies those kinds for 25 gold)
 and the Slavic fur trader Radko (sable furs at 80 gold, a gift for plan
-[errand-gifts](plan/errand-gifts.feature.draft.opus.md); leather and wool, a composite bow; buys and identifies armour,
+[errand-gifts](plan/errand-gifts.feature.md); leather and wool, a composite bow; buys and identifies armour,
 ranged and misc for 20). The smith and the herb woman mend broken items for 20 % of their value (a
 Repair tile; plan [repair-skill](plan/solved/repair-skill.feature.md)): the smith weapons and armour, the herb
 woman rings and amulets. Kernavė's Baltic trades (plan

@@ -1,4 +1,4 @@
-# Plan dukes-errand: the commander Konrad von Wolfsee takes the duke's letter and gives his answer, 1500 experience each.
+# Plan dukes-errand: the commander Konrad von Wolfsee takes the duke's letter, with the amber (plan errand-gifts), and gives his answer, 1500 experience each.
 map ritterburg
 size 960x540
 time 10:00
@@ -8,6 +8,7 @@ quest dukes_errand
 quest letter_ritterburg
 without invitation_letter
 give 1 duke_letter_ritterburg
+give 1 amber_gift
 at 290 146.5
 face 0
 wait 2

@@ -2,6 +2,10 @@
 greeting
 Amber from the coast, bottles from the south, belts from my sister's loom. Name it, and I will tell you what it is worth.
 
+topic amber Amber
+The sea throws it up after a storm, and the children gather it in their aprons. The Order says that all of it belongs to
+the Order. So I buy it at night. A clear piece opens doors that a sword does not, even the commander's in Ritterburg.
+
 topic coast The coast
 Seven days west the sand begins, and past the sand stand the Order's stone houses. I trade there when I must. Olden
 tongue, short words, count the coins twice.

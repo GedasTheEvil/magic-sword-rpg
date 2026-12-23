@@ -38,6 +38,8 @@ class CharacterView {
 	// The 160 x 100 canvas over a resX x resY window; draw it after ui::screenGround and the party bar. Its textures go
 	// with it: destroy it before the GL context.
 	void draw(const CharacterViewFrame& frame, int resX, int resY);
+	// How the Awards page cuts a long line (plan errand-gifts), in the font of the last draw.
+	[[nodiscard]] AwardSplit awardSplit() const;
 
   private:
 	Font title_, heading_, body_, small_;

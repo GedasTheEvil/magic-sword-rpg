@@ -337,11 +337,16 @@ void CharacterView::skills(const CharacterViewFrame& frame, const CharacterScree
 	ui::beginShapes();
 }
 
+AwardSplit CharacterView::awardSplit() const {
+	return [this](const std::string& text, float width) { return ui::wrap(body_, text, width); };
+}
+
 void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScreenLayout& layout) {
 	const ui::Palette& ink = ui::palette();
 	const PartyTables& partyTables = *frame.partyTables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
-	const AwardsPageLayout page = awardsPage(layout, partyTables, *frame.party, frame.shown, frame.awardsScroll);
+	const AwardsPageLayout page =
+		awardsPage(layout, partyTables, *frame.party, frame.shown, frame.awardsScroll, awardSplit());
 	ui::field(page.header, 1.f);
 	ui::strokeRect(page.header, ui::WOOD, 1.f, 1.5f);
 	ui::field(page.panel, 1.f);
@@ -350,8 +355,8 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 	for (const AwardLine& line : page.lines) {
 		if (line.award == nullptr && line.quest == nullptr && !line.following) // a rule under each heading
 			ui::line(line.rect.x, line.rect.y, line.rect.x + line.rect.w, line.rect.y, ink.rule, 1.f, 1.f);
-		else if (&line == pointed)
-			ui::hoverFill(line.rect);
+		else if (pointed != nullptr && line.award == pointed->award && line.quest == pointed->quest)
+			ui::hoverFill(line.rect); // every line of the text
 	}
 	ui::beginText();
 	const ClassRow* row = partyTables.classRow(c.classId);
@@ -364,11 +369,17 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 		ui::textCenteredIn(heading_, page.panel, "No awards yet", ink.inkDim);
 	for (const AwardLine& line : page.lines) {
 		const Rect& r = line.rect;
-		if (line.quest != nullptr) // plan village-quests
-			ui::textMiddle(body_, r.x + 2.f, r.cy(), questLogLine(*frame.party, *line.quest).c_str(), ink.ink);
+		if (line.quest != nullptr || line.award != nullptr)
+			ui::textMiddle(
+				body_,
+				r.x + AWARD_INDENT + (line.more ? AWARD_MORE_INDENT : 0.f),
+				r.cy(),
+				line.text.c_str(),
+				ink.ink
+			);
 		else if (line.following) // plan hirelings
 			ui::textMiddle(body_, r.x + 2.f, r.cy(), followersText(*frame.tables, *frame.party).c_str(), ink.ink);
-		else if (line.award == nullptr)
+		else
 			ui::textMiddle(
 				body_,
 				r.x,
@@ -376,8 +387,6 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 				line.current ? CURRENT_QUESTS_TITLE : AWARD_KIND_TITLES[std::to_underlying(line.kind)],
 				ink.inkDim
 			);
-		else
-			ui::textMiddle(body_, r.x + 2.f, r.cy(), awardText(partyTables, c, *line.award).c_str(), ink.ink);
 	}
 	// More lines above or below: a mark at the panel's right edge (the wheel scrolls).
 	if (page.scroll > 0)
@@ -403,7 +412,7 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
 	if (frame.page == CharacterPage::Awards) {
 		const AwardsPageLayout page =
-			awardsPage(layout, *frame.partyTables, *frame.party, frame.shown, frame.awardsScroll);
+			awardsPage(layout, *frame.partyTables, *frame.party, frame.shown, frame.awardsScroll, awardSplit());
 		if (const AwardLine* line = awardLineAt(page, frame.x, frame.y)) {
 			// Its row, then the longer text (a current quest: what its giver asked) wrapped to a readable width.
 			const bool quest = line->quest != nullptr;

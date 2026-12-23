@@ -8,6 +8,9 @@ parchment, its seal; a prayer book.
                                                             the duke's sign, a mounted rider (our own drawing)
     media/textures/inventory/quest/order_letter.png        64 x 128 RGBA (1 x 2): a commander's letter in Germanic
                                                             (plan letters-runes), under a black seal with a cross
+    media/textures/inventory/quest/duke_letter_*.png       64 x 128 RGBA (1 x 2): the duke's letters to three lords (plan
+                                                            errand-gifts), a band and a sign each: a green oak leaf,
+                                                            a black cross, a blue boat
     media/textures/inventory/quest/answer_medvegalis.png   64 x 128 RGBA (1 x 2): the chief's answer (plan dukes-errand),
                                                             a roll of birch bark, brown wax with an oak leaf
     media/textures/inventory/quest/answer_belozersk.png    64 x 128 RGBA (1 x 2): the prince's answer, a letter under a
@@ -40,7 +43,8 @@ WAX_DARK = (96, 14, 12)
 WAX_LIGHT = (214, 82, 64)
 
 
-def letter(name="invitation_letter", wax=(WAX, WAX_DARK, WAX_LIGHT), seal=None):
+def letter(name="invitation_letter", wax=(WAX, WAX_DARK, WAX_LIGHT), seal=None, sign=None):
+    """sign: (colour, drawing), a band round the sheet and a sign in ink on the top fold in the writing's place."""
     w, h = W * SS, H * SS
     pic = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(pic)
@@ -63,7 +67,11 @@ def letter(name="invitation_letter", wax=(WAX, WAX_DARK, WAX_LIGHT), seal=None):
         y = int(y0 + k * third)
         d.line((x0, y, x1, y), fill=PARCHMENT_DARK, width=2 * s)
         d.line((x0, y + 2 * s, x1, y + 2 * s), fill=(240, 226, 190), width=s)
-    for k in range(5):  # a few lines of writing showing on the top fold
+    if sign is not None:
+        sign[1](d, (x0 + x1) // 2, int(y0 + third / 2), 1.5 * s, INK)
+        for x in (x0 + 7 * s, x1 - 7 * s):
+            d.line((x, y0, x, y1), fill=sign[0], width=4 * s)
+    for k in range(5 if sign is None else 0):  # a few lines of writing showing on the top fold
         y = int(y0 + 8 * s + k * 6 * s)
         d.line((x0 + 6 * s, y, x1 - 6 * s - rng.randrange(0, 14) * s, y), fill=INK + (150,), width=s)
     WAX, WAX_DARK, WAX_LIGHT = wax  # noqa: N806  (the seal's colours)
@@ -112,6 +120,17 @@ def boat_seal(d, cx, cy, u, colour):
     d.polygon([(cx + x * u, cy + y * u) for x, y in ((-9, 2), (9, 2), (5, 7), (-5, 7))], fill=colour)
     d.line((cx, cy + 2 * u, cx, cy - 9 * u), fill=colour, width=int(1.5 * u))
     d.polygon([(cx + x * u, cy + y * u) for x, y in ((1, -8), (7, -1), (1, -1))], fill=colour)
+
+
+def leaf_sign(d, cx, cy, u, colour):
+    """An oak leaf (plan errand-gifts: the duke's letter to the chief)."""
+    half = []
+    for k in range(41):
+        a = k / 40 * math.pi
+        half.append(((4.6 + 1.6 * math.cos(a * 6)) * math.sin(a) ** 0.6, -9 + k / 40 * 14))
+    half += [(-x, y) for x, y in reversed(half)]
+    d.polygon([(cx + x * u, cy + y * u) for x, y in half], fill=colour)
+    d.line((cx, cy, cx, cy + 9 * u), fill=colour, width=int(1.5 * u))
 
 
 def seal_disc(d, cx, cy, r, wax, rng):
@@ -228,5 +247,8 @@ if __name__ == "__main__":
     letter("order_letter", ((40, 36, 34), (14, 12, 12), (96, 90, 86)), cross_seal)
     letter("answer_belozersk", ((44, 74, 120), (20, 34, 62), (150, 180, 214)), boat_seal)
     birch_letter("answer_medvegalis")
+    letter("duke_letter_medvegalis", sign=((74, 104, 48), leaf_sign))
+    letter("duke_letter_ritterburg", sign=((44, 40, 40), cross_seal))
+    letter("duke_letter_belozersk", sign=((46, 82, 136), boat_seal))
     deed("deed_vilkakalnis")
     prayer_book()

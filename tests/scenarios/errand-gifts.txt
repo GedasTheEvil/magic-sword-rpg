@@ -1,0 +1,45 @@
+# Plan errand-gifts: Skirmantas with the duke's letter but without the favour: no answer; his favour's tile gives the pot, kept
+# by a save; the log's long lines wrapped.
+map medvegalis
+size 960x540
+time 10:00
+weather clear
+quest answer_call done
+quest dukes_errand
+quest letter_medvegalis
+quest letter_ritterburg
+quest letter_belozersk
+without invitation_letter
+give 1 duke_letter_medvegalis
+give 2 duke_letter_ritterburg
+give 3 duke_letter_belozersk
+know baltic
+at 184.45 187.5
+face 335
+wait 2
+use
+wait 2
+shot hall
+click 53.3 68.5
+wait 1
+shot asks
+click 72.8 68.5
+wait 1
+shot favour
+expect npc == skirmantas
+expect quests == 5
+expect items 1 >= 2
+key Escape
+wait 1
+key F5
+wait 2
+key F9
+wait 10
+expect screen == game
+expect quests == 5
+key I
+wait 2
+shot packs
+key A
+wait 1
+shot log

@@ -188,6 +188,9 @@ struct QuestRow {
 	std::string to;
 	// The quests that must be done before the giver offers it (plan quest-deliver); empty: from the start.
 	std::vector<std::string> needs;
+	// The quest during which alone it is offered: that one given and not done (plan errand-gifts: the chief's favour
+	// while the party has his letter); empty: at any time.
+	std::string during;
 	std::string title; // the giver's tile
 	std::string award; // an awards.tsv quest row: all four get it when it is done
 	QuestGoal goal;

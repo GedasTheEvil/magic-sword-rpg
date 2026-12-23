@@ -1,0 +1,35 @@
+# Plan errand-gifts: the elder Vaidotas fills the chief's pot with embers: 500 experience each.
+map pagirys
+size 960x540
+time 10:00
+weather clear
+quest answer_call done
+quest dukes_errand
+quest letter_medvegalis
+quest favour_medvegalis
+without invitation_letter
+give 1 duke_letter_medvegalis
+give 2 clay_pot
+at 230 253
+face 0
+wait 2
+use
+wait 2
+click 15.5 30
+wait 1
+click 72.8 68.5
+wait 1
+expect npc == vaidotas
+click 59.8 59.4
+wait 1
+expect quests == 2
+expect quests_done == 2
+expect xp 4 == 500
+shot embers
+key Escape
+wait 1
+key 2
+wait 1
+key I
+wait 2
+shot packs

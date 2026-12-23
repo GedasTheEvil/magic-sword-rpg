@@ -249,8 +249,14 @@ std::optional<Skill> skillRowAt(const SkillsPageLayout& page, float x, float y) 
 
 // --- The Awards page ---
 
-AwardsPageLayout
-awardsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const Party& party, int member, int scroll) {
+AwardsPageLayout awardsPage(
+	const CharacterScreenLayout& layout,
+	const PartyTables& tables,
+	const Party& party,
+	int member,
+	int scroll,
+	const AwardSplit& split
+) {
 	AwardsPageLayout p;
 	const Rect& area = layout.grid;
 	const float top = area.y + area.h;
@@ -258,10 +264,22 @@ awardsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 	p.panel = {area.x, area.y, area.w, p.header.y - STAT_GAP - area.y};
 	// Every line: the quest log, then a heading where the kind changes, then the rows.
 	std::vector<AwardLine> all;
+	// The line, with one more for each part its text does not fit in; the right edge is the scroll marks'.
+	const float width = p.panel.w - 2 * STAT_PAD - AWARD_INDENT - AWARD_MORE_INDENT - 3.f;
+	const auto add = [&](AwardLine line, const std::string& text) {
+		std::vector<std::string> parts = split ? split(text, width) : std::vector{text};
+		if (parts.empty())
+			parts.push_back(text);
+		for (std::string& part : parts) {
+			line.text = std::move(part);
+			all.push_back(line);
+			line.more = true;
+		}
+	};
 	for (const QuestRow* q : currentQuests(tables, party)) {
 		if (all.empty())
 			all.push_back({.current = true});
-		all.push_back({.quest = q, .current = true});
+		add({.quest = q, .current = true}, questLogLine(party, *q));
 	}
 	if (!party.followers.empty()) { // plan hirelings
 		if (all.empty())
@@ -271,7 +289,7 @@ awardsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 	for (const AwardRow* row : awardsOf(tables, party, member)) {
 		if (all.empty() || all.back().current || all.back().kind != row->kind)
 			all.push_back({nullptr, row->kind, {}});
-		all.push_back({row, row->kind, {}});
+		add({row, row->kind, {}}, awardText(tables, party.members[static_cast<size_t>(member)], *row));
 	}
 	p.empty = all.empty();
 	const int fits = std::max(1, static_cast<int>((p.panel.h - 2 * STAT_PAD) / STAT_LINE));

@@ -10,6 +10,7 @@
 #include "party_tables.h"
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -119,7 +120,12 @@ struct AwardLine {
 	const QuestRow* quest = nullptr; // a current quest (plan village-quests)
 	bool following = false; // the quest followers' line (plan hirelings; followersText)
 	bool current = false; // in the quest log: its heading (no quest) or a quest's line
+	std::string text; // what it says (an award's or a quest's), or its part of a text too long for one line
+	bool more = false; // the text goes on from the line above (plan errand-gifts)
 };
+// A text's parts no wider than a width (canvas units), a line each: the font's ui::wrap; none: never cut.
+using AwardSplit = std::function<std::vector<std::string>(const std::string&, float)>;
+constexpr float AWARD_INDENT = 2.f, AWARD_MORE_INDENT = 2.f; // a text under its heading; what goes on, further in
 struct AwardsPageLayout {
 	ui::Rect header;
 	ui::Rect panel;
@@ -133,7 +139,8 @@ struct AwardsPageLayout {
 	const PartyTables& tables,
 	const Party& party,
 	int member,
-	int scroll = 0
+	int scroll = 0,
+	const AwardSplit& split = {}
 );
 // The award of the row under a canvas point; none off them (and on a heading, and on a current quest).
 [[nodiscard]] const AwardRow* awardAt(const AwardsPageLayout& page, float x, float y);

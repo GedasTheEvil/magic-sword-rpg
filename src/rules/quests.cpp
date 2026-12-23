@@ -342,7 +342,7 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 									 {"advance"},	  {"reputation"}, // plan reputation
 									 {"promote"}, // plan promotion-quests
 									 {"part"},		  {"with"}, // plan dukes-errand
-									 {"gives"}};
+									 {"gives"},		  {"during"}}; // plan errand-gifts
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<QuestRow> rows;
@@ -387,6 +387,7 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 		}
 		q.with = r.id("with");
 		q.gives = r.ids("gives");
+		q.during = r.id("during");
 		if (r.rowOk() && std::ranges::contains(rows, q.id, &QuestRow::id))
 			r.error("id", "'" + q.id + "' again");
 		if (r.rowOk())
@@ -438,6 +439,8 @@ void checkQuests(
 			if (!q.needs.empty())
 				e.add(q.line, "needs: a quest taken with another asks what that one needs");
 		}
+		if (!q.during.empty() && (q.during == q.id || partyTables.quest(q.during) == nullptr))
+			e.add(q.line, "during: no other quest '" + q.during + "' in quests.tsv");
 		if (needsItself(partyTables, q))
 			e.add(q.line, "needs: '" + q.id + "' needs itself, by way of its needs");
 		if (!q.item.empty() && tables.item(q.item) == nullptr)
@@ -488,6 +491,11 @@ bool questDone(const Party& party, std::string_view quest) {
 }
 
 bool questOpen(const Party& party, const QuestRow& quest) {
+	if (!quest.during.empty()) {
+		const auto it = party.quests.find(quest.during);
+		if (it == party.quests.end() || !it->second.given || it->second.done)
+			return false;
+	}
 	return std::ranges::all_of(quest.needs, [&](const std::string& need) { return questDone(party, need); });
 }
 

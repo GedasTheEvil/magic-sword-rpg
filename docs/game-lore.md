@@ -143,7 +143,8 @@ Almantas keeps the grove below his fort); the Order town Ritterburg north, comma
 (plan [order-town](plan/order-town.feature.md)); the Slavic town Belozersk east, prince Mstislav (plans
 [slavic-town](plan/slavic-town.feature.md), [slavic-prince](plan/slavic-prince.feature.md); his boyar Tverdislav
 served his father before him). The gifts: the chief asks a favour first (fire from
-Laumkiemis' oak altar), the commander gets amber, the prince a falcon or a sable fur. The reward's land: Vilkakalnis.
+Laumkiemis' oak altar; the elder Vaidotas gives the embers), the commander gets amber, for the brothers' prayer beads, the
+prince a sable fur (plan [errand-gifts](plan/errand-gifts.feature.md)). The reward's land: Vilkakalnis.
 Kernavė's river: Šventupė; the duke's steward: Daugirdas. The fort, its monsters and the nykštukai come later (the user,
 2026-12-19).
 
