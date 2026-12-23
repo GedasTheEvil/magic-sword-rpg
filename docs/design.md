@@ -328,7 +328,7 @@ temple of the old gods merchant, meditation, learning and identify item (plan ch
 listed at all. The skills:
 
 * Weapons: dagger, sword, axe, spear, mace, staff, bow, crossbow. **Bow and crossbow** are two skills (the user,
-  2026-12-22; plan [crossbow-skill](plan/crossbow-skill.feature.md)); there are no slings. A crossbow hits harder and
+  2026-12-22; plan [crossbow-skill](plan/solved/crossbow-skill.feature.md)); there are no slings. A crossbow hits harder and
   recovers slower (the crossbow 2d6 in 3.4 s, the bow 1d6 in 2 s; the steel crossbow 3d6 +2 in 3.2 s, the composite bow
   2d4 +2 in 1.8 s). Every class learns both: the Hunter to grandmaster, the Fighter to master, the Missionary crossbow to
   expert, the Sorcerer and Herbalist bow to expert, the rest normal. The Hunter's path favours one: the Warden of the
@@ -406,7 +406,7 @@ the expert guilds the expert rank. The memberships, 50 gold: the steward Daugird
 Skirgaudas Earth and Spirit, Father Dietmar Body; one bought in Laumkiemis counts here too. Self schools (spirit, mind, body) have guilds on both
 sides, Baltic ones only in larger Baltic towns. Whether the other path's guild refuses after the path choice: plan
 [path-hostility](plan/path-hostility.feature.draft.opus.md). Membership shows on the Awards page, under Guilds.
-Medvėgalis (plan [pagan-shops](plan/pagan-shops.feature.md); the agent's choice) has the Guild of Earth, the school of
+Medvėgalis (plan [pagan-shops](plan/solved/pagan-shops.feature.md); the agent's choice) has the Guild of Earth, the school of
 its proving grounds: Visvaldas sells the Stone Skin and Tremor rune stones and rune sticks, no books; Gedvydė, in her
 house by the green, sells the membership (the same one as Kernavė's).
 
@@ -474,7 +474,7 @@ that can miss, about 30 m, no ammo, MM's); one without a ranged weapon is passed
 can: nothing is spent, and the message line says the selected (else the first ready) one cannot reach it. Z casts the selected (or next ready) character's quick spell ([Magic](#magic)).
 Monster magic: its own later plan.
 
-**Monsters that shoot** (plan [village-guards](plan/village-guards.feature.md); monsters.tsv `shot`, its dice, and
+**Monsters that shoot** (plan [village-guards](plan/solved/village-guards.feature.md); monsters.tsv `shot`, its dice, and
 `shot_range`, metres): an archer hostile to the party and with a clear view of it shoots an arrow at one character while
 the party is within the range and out of its reach, on its own recovery. Between shots it comes nearer; in reach it strikes
 with its `damage`. The arrow flies as the party's do and rolls to hit when it lands. In turn mode it shoots in its turn.
@@ -499,7 +499,7 @@ loses the party, then wanders. **Whatever walks outside can be killed, no except
 villagers too. Attacking one (Q with a villager the nearest in view) turns all the region's walkers into monsters
 (the monsters.tsv row their npcs.tsv `fights` names, default `villager`, with each one's name, model and size; a guard
 is a `baltic_guard`, a Leitis at the duke's castle a `leitis_guard`, far above the first levels: plan
-[leitis-guards](plan/leitis-guards.feature.md)), all hostile; the map remembers it, saved
+[leitis-guards](plan/solved/leitis-guards.feature.md)), all hostile; the map remembers it, saved
 (they come back hostile), their corpses as any monster's. A villager is a monster: its right-click shows
 the monster info (plan monster-info), no tooltip of its own.
 
@@ -634,7 +634,7 @@ As built (the implementer's choices, open to change):
 * The Guild of Fire in Laumkiemis sells sticks of Fire Bolt and Torchlight, the Guild of Air all three air ones, to
   members as their other wares. Every guild buys scrolls. Kernavė's guilds sell none yet (the magic shop's plan).
 
-**Magic shop** (the user, 2026-12-21; plan [magic-shop](plan/magic-shop.feature.md)): open to all, not a
+**Magic shop** (the user, 2026-12-21; plan [magic-shop](plan/solved/magic-shop.feature.md)): open to all, not a
 guild; sells scrolls or rune sticks, rings, amulets, belts, boots, gloves and cloaks, some enchanted, some plain. Shops
 never sell unidentified items. It teaches identify item and repair. Most towns have one; Pagirys does not.
 As built (the implementer's choices, open to change): the first is Kernavė's, Skaistė's charm house in the Baltic
@@ -1133,11 +1133,11 @@ its talk box over the view (its portrait, name, greeting, topics); it turns to t
 monster (Combat, Monsters' temper); clips `att` and `die` for it. Not yet: day and night (plan time-of-day), walkers
 fleeing monsters, hiring.
 
-**Village guards** (plan [village-guards](plan/village-guards.feature.md); the user, 2026-12-20: a Baltic village's are
+**Village guards** (plan [village-guards](plan/solved/village-guards.feature.md); the user, 2026-12-20: a Baltic village's are
 hunters with a bow, an axe and fur armour): in Laumkiemis Norbutas stands on the west road, Dargis on the track east,
 Gintaras walks the street. Walkers like the others, one talk file for the three. Attacked, they shoot, come nearer and strike
 with the axe: stronger than the party at the start. They do not help against monsters yet.
-Two more keep the hill fort Ąžuolkalnis (plan [fort-guards](plan/fort-guards.feature.md)): Skomantas walks from the fort to
+Two more keep the hill fort Ąžuolkalnis (plan [fort-guards](plan/solved/fort-guards.feature.md)): Skomantas walks from the fort to
 the village well and back, the archer Vykintas stands in the fort by his target; a tent there is theirs.
 
 ## Quests
@@ -1154,7 +1154,7 @@ one's grid or the next one's with room (none anywhere: refused, nothing taken: "
 first"), the award to all four. The log: "Current quests" on top of the Awards page, the quests given and not done,
 their log line; a right-click its offer. Done ones move to the page's Quests group (their award).
 
-Quest rules for a longer errand (plan [quest-deliver](plan/quest-deliver.feature.md); the agent's choices): a
+Quest rules for a longer errand (plan [quest-deliver](plan/solved/quest-deliver.feature.md); the agent's choices): a
 delivery is `bring ITEM N` with a `to` person, no goal kind of its own: the item is handed to `to`, who shows the
 tile once the quest is given. `needs QUEST...`: the giver shows no tile until all of those are done (a circle of
 needs is an error). `advance N`: that much gold to the purse when the quest is taken, once ("New quest: ... (50 gold in
@@ -1201,11 +1201,11 @@ and the Slavic fur trader Radko (sable furs at 80 gold, a gift for plan
 ranged and misc for 20). The smith and the herb woman mend broken items for 20 % of their value (a
 Repair tile; plan [repair-skill](plan/solved/repair-skill.feature.md)): the smith weapons and armour, the herb
 woman rings and amulets. Kernavė's Baltic trades (plan
-[kernave-shops](plan/kernave-shops.feature.md); the agent's choice): the innkeeper Aldona (food, 3 gold a
+[kernave-shops](plan/solved/kernave-shops.feature.md); the agent's choice): the innkeeper Aldona (food, 3 gold a
 meal), the trader Saulius (healing and mana potions, antidotes, bottles, cloaks, boots, belts, rings, an amulet,
 knives; buys and identifies all but books, runes and scrolls for 20) and the smith Kęstas (more of the
 village smith's arms and armour, a composite bow and plate; buys and identifies melee, ranged and armour, repairs at
-20 %). Medvėgalis' (plan [pagan-shops](plan/pagan-shops.feature.md); the agent's choice),
+20 %). Medvėgalis' (plan [pagan-shops](plan/solved/pagan-shops.feature.md); the agent's choice),
 a village's: the tavern keeper Ringailė (food, 2 gold a meal; a bed, 5), the trader Rimtautas, who speaks the Olden tongue too
 (healing potions, antidotes, bottles, herbs, cloaks, boots, belts, knives, a ring; buys and identifies all but
 books, runes and scrolls for 20), the smith Gailius (the village smith's kind of arms and leather, no plate; repairs at

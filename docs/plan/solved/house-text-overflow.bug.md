@@ -1,6 +1,6 @@
 # A long talk text runs out of its box over the tiles in houses
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 The user, 2026-12-22: text overlaps in houses, Anselm's for example; "the text should scroll, and perhaps the font can
 be smaller". Their screenshot (local, not tracked): `docs/plan/screenshots/anselm-text-overlap.png`.
@@ -39,7 +39,7 @@ in the building screen and in the walker's talk box (`Kind::Talk`).
 * Which lines show (line count, room, scroll: the first line, how many, more above or below) is a GL-free function in
   `src/core/dialog_layout.*`, so a unit test can check it.
 * A scenario field for the first line shown (such as `talk_scroll`), beside `talk_page` in
-  [testing.md](../testing.md#scenario-tests).
+  [testing.md](../../testing.md#scenario-tests).
 * Not in this plan: the shop page and the travel prompt (`drawPrompt` has its own text).
 
 ## Fixed when

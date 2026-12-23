@@ -1,10 +1,10 @@
 # Kernavė's shops and townsfolk: tavern and inn, market, smith
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-city](solved/kernave-city.feature.md) first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [kernave-city](kernave-city.feature.md) first.
 
 ## Idea
 
-Split from [kernave-city](solved/kernave-city.feature.md) (2026-12-20). The everyday trades of the Baltic
+Split from [kernave-city](kernave-city.feature.md) (2026-12-20). The everyday trades of the Baltic
 district, as in Laumkiemis (plan village-shops), a town's worth.
 
 ## Plan
@@ -22,9 +22,9 @@ district, as in Laumkiemis (plan village-shops), a town's worth.
 * The inn (`town_inn`, Aldona) is the tavern model in the place of yard_1's house north of the square; the market
   house (`town_market`, Saulius) yard_3's house with barrels outside; the smithy (`town_smithy`, Kęstas) the smithy
   model in the place of yard_4's house. Two flower beds that stood in the new walls are gone.
-* Stock and teaching: [design.md](../design.md#trade). Meals 3 gold.
+* Stock and teaching: [design.md](../../design.md#trade). Meals 3 gold.
 * Townsfolk: Ramunė, the boatman Tauras and old Jūratė, three new walker models and six portraits.
-* Not here: beds (plan [tavern-bed](tavern-bed.feature.md)).
+* Not here: beds (plan [tavern-bed](../tavern-bed.feature.md)).
 
 ## Play-test
 

@@ -17,7 +17,7 @@ Split from [order-town](order-town.feature.draft.opus.md) (2026-12-20): the town
 * `bin/mapcheck` clean.
 
 * The armourer sells crossbows and teaches the skill, the only place that does (the user, 2026-12-22), once plan
-  [crossbow-skill](crossbow-skill.feature.md) is in.
+  [crossbow-skill](solved/crossbow-skill.feature.md) is in.
 
 ## Play-test
 

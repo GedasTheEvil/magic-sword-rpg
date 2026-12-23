@@ -1,6 +1,0 @@
-# mipmap-audit: Laumkiemis at night, facing west to the fire altar 30 m off (its flame is a few pixels).
-map pagirys
-at 290 262.7
-face 90
-time 23:00
-weather clear

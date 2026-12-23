@@ -1,6 +1,6 @@
 # Ąžuolkalnis: a guard on patrol, an archer, a tent, an archery target
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [village-guards](village-guards.feature.md) first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [village-guards](village-guards.feature.md) first.
 
 ## Idea
 
@@ -24,7 +24,7 @@ for practice.
   palisade stands empty"); region.map's comment ("empty for now"). Glossary: Ąžuolkalnis. A topic each: the patrol the
   road and the village, the archer the fort and the view.
 * A unit test for the patrol's path if walkers need new code (none expected). `bin/mapcheck` clean.
-* Not here: the archer teaching bow (plan [skill-teachers](solved/skill-teachers.feature.md)), night watch.
+* Not here: the archer teaching bow (plan [skill-teachers](skill-teachers.feature.md)), night watch.
 
 Open (the user's; else the implementer's choice):
 * Does the archer shoot at the target now and then (an idle loop with the bow clip and a flying arrow), or only stand?

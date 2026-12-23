@@ -1,6 +1,0 @@
-# Plan kernave-shops: the market house and the smithy ahead on the west side of the square, the inn to the north.
-map kernave
-at 297 317
-face 118
-time 11:00
-gold 1500

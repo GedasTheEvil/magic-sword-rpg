@@ -1,8 +1,8 @@
 # A save made in free look loads without the mouse captured
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
-Found in the code while fixing [free-look-screen-turn](solved/free-look-screen-turn.bug.md), not yet reproduced in the game.
+Found in the code while fixing [free-look-screen-turn](free-look-screen-turn.bug.md), not yet reproduced in the game.
 
 ## Repro
 

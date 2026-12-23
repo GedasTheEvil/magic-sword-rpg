@@ -1,11 +1,11 @@
 # Leitis: the duke's castle guards
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [duke-castle](solved/duke-castle.feature.md), [leitis-gear](leitis-gear.feature.md) first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs [duke-castle](duke-castle.feature.md), [leitis-gear](../leitis-gear.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-20: the Leitis guard the duke's castle in Kernavė. Their look: the references and the gear of plan
-[leitis-gear](leitis-gear.feature.md) (mail, red surcoat with the duke's yellow sign, conical helm, tall
+[leitis-gear](../leitis-gear.feature.md) (mail, red surcoat with the duke's yellow sign, conical helm, tall
 shield, spear).
 
 ## Plan
@@ -18,7 +18,7 @@ shield, spear).
   (plan kernave-duke).
 * In a fight: as every walker attacked (Combat, the temper), but strong: monster numbers well above the party's early
   levels, so attacking them early is a mistake. A `monsters.tsv` row `leitis_guard`.
-* Later, not here: they turn hostile on the other path (plan [path-hostility](path-hostility.feature.draft.opus.md)),
+* Later, not here: they turn hostile on the other path (plan [path-hostility](../path-hostility.feature.draft.opus.md)),
   the Leitis on horseback.
 
 ## As built (2026-12-22)

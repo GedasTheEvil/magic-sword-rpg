@@ -1,7 +1,0 @@
-# Plan pagan-shops: Medvėgalis' green: the Guild of Earth ahead to the north-west, the trader's to the east, the smithy
-# to the west, the tavern to the south-east, Gedvydė's house to the south-west.
-map medvegalis
-at 320 306
-face 35
-time 11:00
-gold 1000

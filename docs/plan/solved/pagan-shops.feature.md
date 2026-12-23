@@ -1,10 +1,10 @@
 # Medvėgalis' shops and villagers
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [pagan-town](solved/pagan-town.feature.md) first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [pagan-town](pagan-town.feature.md) first.
 
 ## Idea
 
-Split from [pagan-town](solved/pagan-town.feature.md) (2026-12-20): the everyday trades, as in Laumkiemis (plan village-shops).
+Split from [pagan-town](pagan-town.feature.md) (2026-12-20): the everyday trades, as in Laumkiemis (plan village-shops).
 
 ## Plan
 
@@ -22,7 +22,7 @@ Split from [pagan-town](solved/pagan-town.feature.md) (2026-12-20): the everyday
   (`old_mother`, Gedvydė). The building ids leave out the town's name: the door hint is made from the id.
 * The agent's choices: the school is Earth (design.md puts the earth proving grounds at Medvėgalis), so the guild
   model `guild_earth` took the western shingled house's place (one flower bed removed); rank normal; rune stones and
-  rune sticks, no books; Gedvydė sells the membership. Stock and teaching: [design.md](../design.md#trade). Meals 2
+  rune sticks, no books; Gedvydė sells the membership. Stock and teaching: [design.md](../../design.md#trade). Meals 2
   gold, a bed 5 (the village tavern's; plan tavern-bed landed meanwhile). The smith teaches spear and mace.
 * Walkers: Nomeda, Kantautas, Daumantas on Laumkiemis' models (`woman_basket_1`, `farmer_1`, `old_man_1`), no new
   model. Eight new portraits (`media/textures/npcs/medvegalis/`, villagers.py).

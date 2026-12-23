@@ -1,10 +1,10 @@
 # Quests: a deliver goal, a needs chain and an advance
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
-Split from [dukes-errand](dukes-errand.feature.draft.opus.md) (2026-12-20): the quest rules the errand needs, as quests.tsv columns and goal
+Split from [dukes-errand](../dukes-errand.feature.draft.opus.md) (2026-12-20): the quest rules the errand needs, as quests.tsv columns and goal
 kinds, usable by any later quest.
 
 ## Plan
@@ -29,7 +29,7 @@ kinds, usable by any later quest.
 
 ## Play-test
 
-Little to see until the first errand uses it (plan [dukes-errand](dukes-errand.feature.draft.opus.md)); the rules are
+Little to see until the first errand uses it (plan [dukes-errand](../dukes-errand.feature.draft.opus.md)); the rules are
 covered by unit tests on a test table.
 
 * `bin/game --play tests/play/quest-deliver.txt`: enter, talk to the duke: he takes the letter as before, the quest is done.

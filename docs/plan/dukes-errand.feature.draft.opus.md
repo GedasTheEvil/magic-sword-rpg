@@ -1,6 +1,6 @@
 # The duke's errand: letters to three lords, the land grant as the reward
 
-Status: draft 2026-12-19, size M, needs [quest-deliver](quest-deliver.feature.md), [pagan-chief](pagan-chief.feature.draft.opus.md), [order-commander](order-commander.feature.draft.opus.md), [slavic-prince](slavic-prince.feature.draft.opus.md), [kernave-duke](solved/kernave-duke.feature.md) first.
+Status: draft 2026-12-19, size M, needs [quest-deliver](solved/quest-deliver.feature.md), [pagan-chief](pagan-chief.feature.draft.opus.md), [order-commander](order-commander.feature.draft.opus.md), [slavic-prince](slavic-prince.feature.draft.opus.md), [kernave-duke](solved/kernave-duke.feature.md) first.
 
 ## Idea
 
@@ -12,7 +12,7 @@ The tongues matter (the user, 2026-12-19): the Order's commander speaks Germanic
 member who speaks it, or learns it first (plan languages). The hill fort itself, its monsters and the nykštukai come
 later (the user, 2026-12-19: postponed).
 
-Split on 2026-12-20 (the user: no draft above M) from the first dukes-errand draft into: dukes-errand, [quest-deliver](quest-deliver.feature.md), [errand-gifts](errand-gifts.feature.draft.opus.md).
+Split on 2026-12-20 (the user: no draft above M) from the first dukes-errand draft into: dukes-errand, [quest-deliver](solved/quest-deliver.feature.md), [errand-gifts](errand-gifts.feature.draft.opus.md).
 
 ## Plan
 

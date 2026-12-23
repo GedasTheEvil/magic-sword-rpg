@@ -1,5 +1,0 @@
-# Plan leitis-guards: on the ramp before Kernavė's castle gate, two Leitis on watch, two more in the yard.
-map kernave
-at 236 238
-face 45
-time 10:00

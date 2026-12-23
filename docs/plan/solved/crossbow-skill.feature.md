@@ -1,6 +1,6 @@
 # Crossbow: a skill of its own, crossbows, the Hunter's path bonus, no more slings
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [tier3-perks](tier3-perks.feature.md) first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [tier3-perks](../tier3-perks.feature.md) first.
 
 ## Idea
 
@@ -15,7 +15,7 @@ Today: `bow` covers "bows and crossbows" (ranged.tsv's head comment), and no cro
 * A new weapon skill `crossbow` (the `Skill` enum and `SKILL_NAMES`, the ranged skills in `src/world/tables.cpp`, a
   skills.tsv row); `bow` is bows only (ranged.tsv's comment). Every read of the bow skill checked: attack, Armsmaster,
   the starting item, the Skills page.
-* The path bonus, by plan [tier3-perks](tier3-perks.feature.md)'s `skill_bonus` column: Warden of the Order
+* The path bonus, by plan [tier3-perks](../tier3-perks.feature.md)'s `skill_bonus` column: Warden of the Order
   (`hunter_light`) `crossbow+5`, Girinis (`hunter_dark`) `bow+5` (+5 is the Fighter's number; the user gave none).
 * Ranks per class (the user, 2026-12-22): every class learns both skills, few get far.
 
@@ -35,8 +35,8 @@ Today: `bow` covers "bows and crossbows" (ranged.tsv's head comment), and no cro
   (`tools/paper_doll.py`). Against a bow: a harder hit, a longer recovery, so the skills play differently (the numbers
   balanced in the table). `crossbow` is the skill's `start_item`.
 * Sold and taught (the user, 2026-12-22): crossbows only in the Order's town, by its armourer (plan
-  [order-shops](order-shops.feature.draft.sonet.md)); the smith in Laumkiemis sells bows, no crossbow. A shop teaches
-  what it sells (plan [skill-teachers](solved/skill-teachers.feature.md)): bow in Laumkiemis, crossbow in the
+  [order-shops](../order-shops.feature.draft.sonet.md)); the smith in Laumkiemis sells bows, no crossbow. A shop teaches
+  what it sells (plan [skill-teachers](skill-teachers.feature.md)): bow in Laumkiemis, crossbow in the
   Order's town.
 * Slings go: the skill (enum, `SKILL_NAMES`, `src/world/tables.cpp`, skills.tsv), the item (ranged.tsv), the smith's
   stock (shops.tsv), the "bow or sling" texts (`src/rules/character_stats.cpp`: "bow or crossbow"), the tests, and the
@@ -56,7 +56,7 @@ Today: `bow` covers "bows and crossbows" (ranged.tsv's head comment), and no cro
   3.2 s, 350 gold (the composite bow 2d4, +2, 1.8 s, 150). Both have a model, a grid picture and the doll layer.
 * A character who picks crossbow at the creation starts with one in the pack, as with every weapon skill.
 * No shop sells or teaches it yet: that comes with the Order's town (plan
-  [order-shops](order-shops.feature.draft.sonet.md)). Corpses may carry one (plan [monster-loot](monster-loot.feature.md)).
+  [order-shops](../order-shops.feature.draft.sonet.md)). Corpses may carry one (plan [monster-loot](../monster-loot.feature.md)).
 * Slings are gone: skill, item, stock, models, pictures, sounds, builders. An old save drops a sling and gives the points
   spent on its skill back.
 * The creation screen: the Fighter now has twelve picks, so a long list's rows stand closer together.

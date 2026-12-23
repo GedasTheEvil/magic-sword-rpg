@@ -1,17 +1,17 @@
 # Magic shop: scrolls and rune sticks, rings, amulets, belts, boots, cloaks, some enchanted
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio medium. Needs first: [spell-scrolls](solved/spell-scrolls.feature.md).
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-21, size M, prio medium. Needs first: [spell-scrolls](spell-scrolls.feature.md).
 
 ## Idea
 
 The user, 2026-12-21: a magic shop sells one-time spells (scrolls, rune sticks: plan
-[spell-scrolls](solved/spell-scrolls.feature.md), whose proving-ground towns already need one) and worn small
+[spell-scrolls](spell-scrolls.feature.md), whose proving-ground towns already need one) and worn small
 items: rings, belts, boots, cloaks; some enchanted (`enchantments.tsv`), some plain. Not the guild: the guild is its
-school's shop, members only, rune stones and books ([design.md](../design.md#party), Magic guilds); the magic shop
+school's shop, members only, rune stones and books ([design.md](../../design.md#party), Magic guilds); the magic shop
 is open to all and sells no spells to learn.
 
 Items there already: jewellery.tsv (copper ring, gem ring, amulet), armour.tsv (leather boots, leather belt, wool
-cloak); doll slots for all of them. Enchantment rolling: plan [monster-loot](monster-loot.feature.md).
+cloak); doll slots for all of them. Enchantment rolling: plan [monster-loot](../monster-loot.feature.md).
 
 ## Plan
 
@@ -21,7 +21,7 @@ cloak); doll slots for all of them. Enchantment rolling: plan [monster-loot](mon
   per shop visit or restock (with the restock plan, if any).
 * Decided (the user, 2026-12-21): it sells amulets and gloves too (gloves: no item yet, a plain pair and its model
   come here). Shops never sell unidentified items: enchanted stock is known. It teaches identify item and repair
-  (plan [skill-teachers](solved/skill-teachers.feature.md)). Most towns have one; Pagirys (Laumkiemis) does not.
+  (plan [skill-teachers](skill-teachers.feature.md)). Most towns have one; Pagirys (Laumkiemis) does not.
 * Open: the fire proving grounds are in Pagirys, and design.md says the proving-ground towns have a magic shop that
   sells the scrolls; with none in Pagirys, where does the party get Fire Bolt there (the Sorcerer's own spell only?).
 * design.md, Items or Towns: the magic shop and what it sells.
