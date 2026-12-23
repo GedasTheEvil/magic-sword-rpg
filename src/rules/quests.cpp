@@ -1,6 +1,7 @@
 #include "quests.h"
 #include "../core/paths.h"
 #include "awards.h"
+#include "reputation.h"
 #include "../world/tsv.h"
 #include <algorithm>
 #include <charconv>
@@ -54,6 +55,29 @@ std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 	}
 	why = "a goal is `bring ITEM N...` or `kill MAP [MONSTER]...`";
 	return std::nullopt;
+}
+
+// `FACTION:+N[,FACTION:-N]...` (plan reputation); none with the reason in `why`.
+std::optional<std::vector<std::pair<std::string, int>>> parseReputation(std::string_view text, std::string& why) {
+	std::vector<std::pair<std::string, int>> out;
+	while (!text.empty()) {
+		const size_t comma = text.find(',');
+		const std::string_view part = text.substr(0, comma);
+		text = comma == std::string_view::npos ? std::string_view{} : text.substr(comma + 1);
+		const size_t colon = part.find(':');
+		std::string_view by = colon == std::string_view::npos ? std::string_view{} : part.substr(colon + 1);
+		const bool sign = by.size() > 1 && (by[0] == '+' || by[0] == '-') && by[1] != '-';
+		if (by.starts_with('+'))
+			by.remove_prefix(1);
+		int n = 0;
+		const auto [end, ec] = std::from_chars(by.data(), by.data() + by.size(), n);
+		if (!sign || ec != std::errc{} || end != by.data() + by.size() || n == 0) {
+			why = "'" + std::string(part) + "' is not FACTION:+N or FACTION:-N (baltic:+3,germanic:-5)";
+			return std::nullopt;
+		}
+		out.emplace_back(part.substr(0, colon), n);
+	}
+	return out;
 }
 
 bool dead(const PartyTables& tables, const Character& c) {
@@ -124,7 +148,8 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 		{"done", true},
 		{"log", true},
 		{"needs"}, // plan quest-deliver
-		{"advance"}
+		{"advance"},
+		{"reputation"} // plan reputation
 	};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
@@ -154,6 +179,10 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 		q.log = r.text("log");
 		q.needs = r.ids("needs");
 		q.advance = r.integer("advance", 0, 1'000'000, 0);
+		if (const auto moved = parseReputation(r.cell("reputation"), why))
+			q.reputation = *moved;
+		else
+			r.error("reputation", why);
 		if (r.rowOk() && std::ranges::contains(rows, q.id, &QuestRow::id))
 			r.error("id", "'" + q.id + "' again");
 		if (r.rowOk())
@@ -186,6 +215,9 @@ void checkQuests(
 		for (const std::string& need : q.needs)
 			if (partyTables.quest(need) == nullptr)
 				e.add(q.line, "needs: no quest '" + need + "' in quests.tsv");
+		for (const auto& [faction, by] : q.reputation)
+			if (tables.faction(faction) == nullptr)
+				e.add(q.line, "reputation: no faction '" + faction + "' in factions.tsv");
 		if (needsItself(partyTables, q))
 			e.add(q.line, "needs: '" + q.id + "' needs itself, by way of its needs");
 		if (!q.item.empty() && tables.item(q.item) == nullptr)
@@ -285,12 +317,14 @@ QuestTalk talkQuest(
 	Party& party,
 	int selected,
 	const QuestRow& quest,
-	const std::function<ItemCells(const ItemRow&)>& cells
+	const std::function<ItemCells(const ItemRow&)>& cells,
+	std::string_view faction
 ) {
 	QuestProgress& progress = party.quests[quest.id];
 	switch (questStep(party, quest)) {
 	case QuestStep::Offer:
 		progress.given = true;
+		progress.faction = faction;
 		party.gold += quest.advance;
 		return {
 			quest.offer,
@@ -324,7 +358,14 @@ QuestTalk talkQuest(
 			giveExperience(c, quest.experience);
 		grant(partyTables, party, m, quest.award);
 	}
-	return {quest.done, rewardText(tables, quest)};
+	std::string message = rewardText(tables, quest);
+	std::vector<std::pair<std::string, int>> moved = quest.reputation; // plan reputation
+	if (moved.empty())
+		moved.emplace_back(done.faction.empty() ? std::string(faction) : done.faction, REPUTATION_QUEST);
+	for (const auto& [whose, by] : moved)
+		if (const std::string text = changeReputation(tables, party, whose, by); !text.empty())
+			message += ". " + text;
+	return {quest.done, message};
 }
 
 std::vector<const QuestRow*> markKills(

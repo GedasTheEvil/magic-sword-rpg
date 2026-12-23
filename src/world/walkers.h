@@ -9,6 +9,7 @@
 #include "../core/rng.h"
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <vector>
 
 // The villagers walking a region (plan village-walkers, design.md Maps): each walks to a random point within its
@@ -32,6 +33,7 @@ enum class WalkerState : std::uint8_t { Stand, Walk, Wait };
 
 struct Walker {
 	const NpcRow* row = nullptr;
+	std::string key; // its walker line's (lineKey on the npc id): "villager:2"; its kill is remembered by it
 	float x = 0.f, y = 0.f, z = 0.f; // its feet's middle
 	float yawDeg = 0.f; // 0 north, anticlockwise from above (as the model is drawn, less its facing)
 	float homeX = 0.f, homeZ = 0.f;

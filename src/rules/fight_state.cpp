@@ -56,6 +56,7 @@ void FightState::enter(
 	wasting_ = state.wasting;
 	provoked_ = state.provoked;
 	missiles_.clear();
+	prey_.clear();
 	decor_ = decor;
 	monsters_ = Monsters{};
 	shown_.clear();
@@ -122,10 +123,18 @@ void FightState::setUp(size_t i) {
 	m.recovery = monsterRecovery(*m.row);
 }
 
-int FightState::join(const Tables& tables, const std::vector<Joiner>& walkers, int first, const ShapeOf& shapeOf) {
+std::vector<FightState::Prey> FightState::takePrey() { return std::exchange(prey_, {}); }
+
+int FightState::join(
+	const Tables& tables,
+	const std::vector<Joiner>& walkers,
+	int first,
+	const ShapeOf& shapeOf,
+	bool attacked
+) {
 	if (world_.region() == nullptr || walkers.empty())
 		return -1;
-	provoked_ = true;
+	provoked_ = provoked_ || attacked;
 	const MonsterRow* villager = tables.monster("villager");
 	if (villager == nullptr) {
 		LOG_ERROR("fight", "monsters.tsv has no villager row: the villagers cannot fight");
@@ -150,7 +159,7 @@ int FightState::join(const Tables& tables, const std::vector<Joiner>& walkers, i
 			LOG_ERROR("fight", e);
 		Monster m;
 		m.row = &row;
-		m.key = std::string(VILLAGER_KEY) + lineKey(ordinals, j.npc->id, "");
+		m.key = std::string(VILLAGER_KEY) + (j.key.empty() ? lineKey(ordinals, j.npc->id, "") : j.key);
 		m.x = m.homeX = j.x;
 		m.y = j.y;
 		m.z = m.homeZ = j.z;
@@ -337,6 +346,8 @@ void FightState::shoot(const FightParty& p, int i) {
 void FightState::died(const FightParty& p, int i) {
 	const Monster& m = monsters_.all[static_cast<size_t>(i)];
 	sound(FightEvent::Kind::Die, i);
+	if (m.row->animal && m.prey)
+		prey_.push_back({m.x, m.z});
 	carried_[static_cast<size_t>(i)] = {rollLoot(*p.tables, *m.row, rng_), false}; // plan monster-loot
 	const std::array<int, PARTY_SIZE> shares = shareExperience(*p.partyTables, *p.party, m.row->xp);
 	const int share = *std::ranges::max_element(shares);

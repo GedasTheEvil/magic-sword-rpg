@@ -106,8 +106,8 @@ void Fight::enter(
 	play();
 }
 
-int Fight::join(const Tables& tables, const std::vector<Joiner>& walkers, int first) {
-	const int i = state_.join(tables, walkers, first, shapeOf());
+int Fight::join(const Tables& tables, const std::vector<Joiner>& walkers, int first, bool attacked) {
+	const int i = state_.join(tables, walkers, first, shapeOf(), attacked);
 	play();
 	return i;
 }

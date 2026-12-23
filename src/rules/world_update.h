@@ -35,6 +35,10 @@ std::vector<std::string> questGoalsMet(
 // message.
 std::vector<std::string> endBuffs(const Tables& tables, GameState& g);
 
+// plan reputation: an animal the party killed in a sacred forest of the region (FightState::takePrey) costs it its name
+// with the Balts; each one's message.
+std::vector<std::string> sacredHunt(const Tables& tables, GameState& g, const RegionText& region);
+
 // plan party-conditions: what poison and disease took since the last call, by the clock (rest and journeys too).
 void drainParty(const PartyTables& partyTables, GameState& g);
 

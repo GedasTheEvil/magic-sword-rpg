@@ -402,6 +402,7 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
 	links->setPeople(&tables, &s.talk);
 	links->setClock(&game.time); // plan coach-schedules
+	links->setFaction(&game.faction); // plan reputation
 	links->setParty(&game.party, &partyTables, &game.selected, &game.talkRng); // a teacher's lessons, the quests
 	loading->step();
 	auto exploration = std::make_unique<Exploration>(Exploration::Parts{

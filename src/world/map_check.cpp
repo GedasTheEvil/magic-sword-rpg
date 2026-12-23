@@ -739,8 +739,8 @@ MapReport checkIndoorMap(const CheckedMap& map, const IndoorMap& indoor, const F
 }
 
 // The header (plan map-common), the same for both kinds: the map its `wake` names (its own or inherited) is there and
-// has a start. Its faction, music and ambience: checked by the plans that use them (reputation, map-music,
-// nature-ambience).
+// has a start. Its faction: checked as it loads (checkFaction, tables.h); music and ambience: by the plans that use
+// them (map-music, nature-ambience).
 void checkHeader(const CheckedMap& map, const FindMap& find, MapReport& report) {
 	const IndoorMap* indoor = indoorIn(&map);
 	const Region* region = regionIn(&map);

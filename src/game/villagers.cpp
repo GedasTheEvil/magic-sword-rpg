@@ -82,10 +82,23 @@ std::vector<FightState::Joiner> Villagers::leave() {
 	std::vector<FightState::Joiner> out;
 	for (size_t i = 0; i < walkers_.all.size(); i++) {
 		const Walker& w = walkers_.all[i];
-		out.push_back({w.row, static_cast<int>(i), w.x, w.y, w.z, w.yawDeg});
+		out.push_back({w.row, static_cast<int>(i), w.x, w.y, w.z, w.yawDeg, w.key});
 	}
 	walkers_.all.clear();
 	shown_.clear();
+	return out;
+}
+
+std::vector<FightState::Joiner> Villagers::leaveDead(const std::map<std::string, DeadMonster>& kills) {
+	std::vector<FightState::Joiner> out;
+	for (size_t i = walkers_.all.size(); i-- > 0;) {
+		const Walker& w = walkers_.all[i];
+		if (!kills.contains(std::string(FightState::VILLAGER_KEY) + w.key))
+			continue;
+		out.push_back({w.row, static_cast<int>(i), w.x, w.y, w.z, w.yawDeg, w.key});
+		walkers_.all.erase(walkers_.all.begin() + static_cast<std::ptrdiff_t>(i));
+		shown_.erase(shown_.begin() + static_cast<std::ptrdiff_t>(i));
+	}
 	return out;
 }
 

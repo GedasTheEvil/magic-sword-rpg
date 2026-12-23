@@ -1,0 +1,8 @@
+# The factions (plan reputation, design.md Reputation; src/rules/reputation.h): whom a region belongs to, its region.map's
+# `faction ID` line. The party has one reputation with each, shared by all its regions. name: as the message line and
+# the Stats page say it ("Reputation with the Balts rises: Friendly"). The devil worshippers are none: always hostile.
+id	name
+baltic	the Balts
+slavic	the Slavs
+germanic	the Order
+duke	the duke

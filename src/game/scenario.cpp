@@ -8,6 +8,7 @@
 #include "../core/timer.h"
 #include "../render/ui_draw.h"
 #include "../render/gl/gl_includes.h"
+#include "../rules/reputation.h"
 #include "../rules/awards.h"
 #include "../rules/character_screen.h"
 #include "../rules/inventory.h"
@@ -146,6 +147,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		);
 	case Field::Gold:
 		return static_cast<float>(v.game->party.gold);
+	case Field::Reputation: // plan reputation
+		return static_cast<float>(reputation(v.game->party, v.game->faction));
 	case Field::Points:
 		return static_cast<float>(who.skillPoints);
 	case Field::Skills: {
@@ -605,6 +608,15 @@ void giveItems(const Tables& tables, Party& party, std::vector<std::string>& err
 				who.spells.push_back(c.words[1]);
 			if (c.cmd == Cmd::Quick)
 				who.quickSpell = c.words[1];
+			continue;
+		}
+		if (c.cmd == Cmd::Reputation) { // plan reputation
+			if (tables.faction(c.word) == nullptr)
+				errors.push_back(
+					std::format("{} line {}: {}: no faction '{}' in factions.tsv", gRun.path, c.line, c.text, c.word)
+				);
+			else
+				party.standing[c.word].points = static_cast<int>(c.a);
 			continue;
 		}
 		if (c.cmd == Cmd::Without) { // as --without (plan kernave-duke: the steward without the duke's letter)

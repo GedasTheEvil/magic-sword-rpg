@@ -79,7 +79,11 @@ bool ShopPage::click(const ui::TalkLayout& l, float x, float y, const ShopDeal& 
 	if (shop_ == nullptr || deal.party == nullptr || deal.tables == nullptr)
 		return true;
 	const auto [cx, cy] = *cell;
-	const PriceTerms terms = priceTerms(deal.party->members[static_cast<size_t>(deal.member)], deal.tongue);
+	const PriceTerms terms = priceTerms(
+		deal.party->members[static_cast<size_t>(deal.member)],
+		deal.tongue,
+		deal.reputation
+	);
 	Trade done;
 	if (page_ == Page::Buy) {
 		const std::vector<Ware> shelved = wares(deal);
@@ -146,7 +150,7 @@ void ShopPage::draw(
 	// The items: the wares, or the pack's (dim: what this shop does not buy, or cannot identify).
 	std::string heading;
 	std::vector<std::pair<ui::Rect, std::string>> counts; // a ware's "x3"
-	const PriceTerms terms = priceTerms(c, deal.tongue);
+	const PriceTerms terms = priceTerms(c, deal.tongue, deal.reputation);
 	std::optional<Item> pointed; // its info box, drawn last
 	const auto item = [&](const Item& it, const ItemRow& row, const ui::Rect& r, bool dim, const std::string& about) {
 		const bool hovered = r.contains(x, y);

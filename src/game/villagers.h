@@ -44,6 +44,9 @@ class Villagers {
 	// All the walkers leave the streets to join the fight (plan village-walkers: one attacked turns them all): who
 	// they are and where they stand. None walk on.
 	std::vector<FightState::Joiner> leave();
+	// Only those among the map's kills (plan reputation: killed while the party was Hated): they are its corpses, and
+	// walk no more once the others are at peace again.
+	std::vector<FightState::Joiner> leaveDead(const std::map<std::string, DeadMonster>& kills);
 	// Walker i turns to the party for a talk; its row.
 	const NpcRow& talkTo(int i, const PartySpot& party);
 	[[nodiscard]] int count() const { return static_cast<int>(walkers_.all.size()); }

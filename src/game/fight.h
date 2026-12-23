@@ -36,7 +36,7 @@ class Fight {
 		const MapState& state,
 		std::vector<std::string>& errors
 	);
-	int join(const Tables& tables, const std::vector<Joiner>& walkers, int first);
+	int join(const Tables& tables, const std::vector<Joiner>& walkers, int first, bool attacked = true);
 	void respawn(const Tables& tables, const std::vector<Obstacle>& decor);
 	void update(const Ground& ground, const FightParty& p, float seconds, bool bites = true);
 	// plan turn-mode: only the missiles fly; monster i strikes once (FightState's, with their sounds and messages).

@@ -1,6 +1,6 @@
 # Reputation with the faction a region belongs to
 
-Status: draft 2026-12-17, size L, needs [talk-options](solved/talk-options.tooling.md) first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-17, size L, needs [talk-options](solved/talk-options.tooling.md) first.
 
 ## Idea
 
@@ -71,4 +71,12 @@ matter.
 
 ## Play-test
 
-* To write once implemented.
+`bin/game --play tests/play/reputation.txt` (Pagirys, Neutral, before Žieda's door with her herbs and a sword to sell),
+`bin/game --play tests/play/reputation.hated.txt` (Kernavė, hated by the duke, before the temple, 300 gold)
+
+* Žieda's forage quest done: "Reputation with the Balts rises"; a second quest makes it Friendly. The Stats page's
+  Reputation line says the same; prices in the shops get a little better.
+* Attack a villager (Q): "Reputation with the Balts falls", once, and they all attack; the shops still trade, dearer.
+* Kernavė: the people attack at once. The temple still serves: two donations take the party from Hated to Unfriendly;
+  a third and fourth change nothing yet. They calm when the party leaves and comes back.
+* Medvėgalis' grove names itself on entering; a crow killed there costs reputation with the Balts.

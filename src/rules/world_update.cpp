@@ -4,6 +4,7 @@
 #include "character_stats.h"
 #include "combat.h"
 #include "quests.h"
+#include "reputation.h"
 #include "../world/links.h"
 #include <format>
 
@@ -46,6 +47,15 @@ std::vector<std::string> endBuffs(const Tables& tables, GameState& g) {
 			said.push_back(name + " ends");
 	for (std::string& line : expireCoats(tables, g.party, g.time.minutes)) // plan weapon-oils
 		said.push_back(std::move(line));
+	return said;
+}
+
+std::vector<std::string> sacredHunt(const Tables& tables, GameState& g, const RegionText& region) {
+	std::vector<std::string> said;
+	for (const FightState::Prey& p : g.fight.takePrey())
+		if (sacredForestAt(region, p.x, p.z) != nullptr)
+			if (std::string text = changeReputation(tables, g.party, BALTIC, REPUTATION_SACRED); !text.empty())
+				said.push_back("A kill in a sacred forest. " + text);
 	return said;
 }
 

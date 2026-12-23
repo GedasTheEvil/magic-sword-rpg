@@ -64,22 +64,25 @@ constexpr int SALE_SHARE = 30; // the percentage of its value a shop pays for an
 // less, on top of the Merchant skill's haggle (a grandmaster's too; the user, 2026-12-14).
 enum class Tongue : std::uint8_t { Shared, Foreign };
 constexpr int FOREIGN_MARKUP = 30;
-// What a deal's prices hang on (plan talk-options): the trader's haggle, the tongue; a new term (reputation) is a
+// What a deal's prices hang on (plan talk-options): the trader's haggle, the tongue, the reputation with the shop's
+// faction (reputationPrice, reputation.h: percent better, below 0 worse; on top of the other two); a new term is a
 // field here, not a parameter of every price function.
 struct PriceTerms {
 	int haggle = 0;
 	Tongue tongue = Tongue::Shared;
+	int reputation = 0;
 };
-// The terms `trader` deals on: its haggle, the tongue.
-[[nodiscard]] PriceTerms priceTerms(const Character& trader, Tongue tongue = Tongue::Shared);
-// A price of `gold` at the terms, as a ware's and a skill's (plan skill-teachers): less the haggle, at least 1 gold; a
-// Foreign deal's FOREIGN_MARKUP more.
+// The terms `trader` deals on: its haggle, the tongue, the reputation's percent.
+[[nodiscard]] PriceTerms priceTerms(const Character& trader, Tongue tongue = Tongue::Shared, int reputation = 0);
+// A price of `gold` at the terms, as a ware's and a skill's (plan skill-teachers): less the haggle, a Foreign deal's
+// FOREIGN_MARKUP more, the reputation's percent off (or on); at least 1 gold.
 [[nodiscard]] int askingPrice(int gold, const PriceTerms& terms);
 // What a shop asks for an item: the value less the haggle, at least 1 gold; a Foreign deal's FOREIGN_MARKUP more.
 [[nodiscard]] int buyPrice(const ItemRow& row, const PriceTerms& terms);
 // What the shop pays for an item: SALE_SHARE plus the haggle of its value (itemValue), at least 1 gold; an
 // unidentified one's base row's value alone and half that (design.md Items, MM's "sold cheap"); a Foreign deal's
-// FOREIGN_MARKUP percent less. None: the shop does not buy its kind, or it is worth nothing.
+// FOREIGN_MARKUP percent less; the reputation's percent more, but never above what it would ask for the item (no gold
+// from buying and selling again). None: the shop does not buy its kind, or it is worth nothing.
 [[nodiscard]] std::optional<int>
 salePrice(const Tables& tables, const ShopRow& shop, const Item& item, const PriceTerms& terms);
 // A broken item sells for a BROKEN_SALE_DIVISOR-th of its price (plan repair-skill).

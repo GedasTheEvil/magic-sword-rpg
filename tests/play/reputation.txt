@@ -1,0 +1,17 @@
+# Plan reputation: Neutral, before the herb woman's door with what her quest asks for.
+map pagirys
+at 210.2 271.9
+face 63
+time 12:00
+gold 300
+give 3 chanterelle
+give 3 chanterelle
+give 3 chanterelle
+give 3 chanterelle
+give 3 chanterelle
+give 3 bilberry
+give 3 bilberry
+give 3 bilberry
+give 3 bilberry
+give 3 bilberry
+give 1 sword

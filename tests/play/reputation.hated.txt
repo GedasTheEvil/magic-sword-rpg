@@ -1,0 +1,7 @@
+# Plan reputation: hated by the duke, before Kernave's temple with gold to donate.
+map kernave
+at 287.6 301
+face 90
+time 12:00
+gold 300
+reputation duke -25

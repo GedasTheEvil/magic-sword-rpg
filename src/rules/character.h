@@ -95,6 +95,14 @@ constexpr int START_GOLD = 200;
 // A quest's progress (plan village-quests): given by its giver, a kill goal met (it stays met), rewarded.
 struct QuestProgress {
 	bool given = false, met = false, done = false;
+	std::string faction; // whose land it was given in (plan reputation); empty: nobody's, or an old save's
+};
+
+// How the party stands with a faction (plan reputation, reputation.h).
+struct FactionStanding {
+	int points = 0;
+	int donations = 0; // in the donations' window...
+	double donatedFrom = 0.0; // ...which began then (game minutes)
 };
 
 struct Party {
@@ -105,6 +113,7 @@ struct Party {
 	// What the party bought from each shop (plan village-shops): by shops.tsv id, then item id, how many; the stock
 	// less this is what is left (no restock yet). Saved once saves exist (a new tag).
 	std::map<std::string, std::map<std::string, int>> bought;
+	std::map<std::string, FactionStanding> standing; // by factions.tsv id (plan reputation); none: 0
 	std::vector<Buff> buffs; // the whole party's (plan magic-normal-spells): light, far sight, feather fall, see life
 };
 

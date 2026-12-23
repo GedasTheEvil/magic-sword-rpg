@@ -57,6 +57,8 @@ class LinkScreens : public Screen {
 	void setSelect(std::function<void(int)> select) { select_ = std::move(select); }
 	// The clock whose weekday picks a stable's coach (plan coach-schedules).
 	void setClock(const GameTime* time) { time_ = time; }
+	// Whose land the party is in (GameState::faction, plan reputation): its prices, donations, quests.
+	void setFaction(const std::string* faction) { faction_ = faction; }
 	// Passes a rented room's night on the clock (plan tavern-bed).
 	void setSleep(std::function<void()> sleep) { sleep_ = std::move(sleep); }
 	void openBuilding(const std::string& id);
@@ -109,6 +111,7 @@ class LinkScreens : public Screen {
 	const PartyTables* partyTables_ = nullptr;
 	const int* selected_ = nullptr;
 	const GameTime* time_ = nullptr;
+	const std::string* faction_ = nullptr;
 	std::string title_, text_;
 	const BuildingRow* building_ = nullptr; // the screen's, for its coaches (plan coach); null: none
 	std::vector<const NpcRow*> people_;

@@ -31,12 +31,18 @@ std::vector<Skill> skillsOffered(const PartyTables& tables, const Character& c, 
 	return offered;
 }
 
-int learnerPrice(const PartyTables& tables, const Character& c, Skill skill) {
-	return askingPrice(tables.skill(skill).learnPrice, priceTerms(c));
+int learnerPrice(const PartyTables& tables, const Character& c, Skill skill, int reputation) {
+	return askingPrice(tables.skill(skill).learnPrice, priceTerms(c, Tongue::Shared, reputation));
 }
 
-SkillLearnCheck
-canLearnSkill(const PartyTables& tables, const Party& party, int member, Skill skill, const ShopRow* shop) {
+SkillLearnCheck canLearnSkill(
+	const PartyTables& tables,
+	const Party& party,
+	int member,
+	Skill skill,
+	const ShopRow* shop,
+	int reputation
+) {
 	if (member < 0 || member >= PARTY_SIZE)
 		return SkillLearnCheck::NoOne;
 	const Character& c = party.members[static_cast<size_t>(member)];
@@ -48,7 +54,7 @@ canLearnSkill(const PartyTables& tables, const Party& party, int member, Skill s
 		return SkillLearnCheck::Known;
 	if (shop != nullptr && !shop->guild.empty() && !knows(c, shop->guild))
 		return SkillLearnCheck::NotMember;
-	if (party.gold < learnerPrice(tables, c, skill))
+	if (party.gold < learnerPrice(tables, c, skill, reputation))
 		return SkillLearnCheck::Gold;
 	return SkillLearnCheck::Ok;
 }
@@ -59,14 +65,15 @@ SkillLesson learnSkill(
 	Party& party,
 	int member,
 	Skill skill,
-	const ShopRow* shop
+	const ShopRow* shop,
+	int reputation
 ) {
-	const SkillLearnCheck check = canLearnSkill(partyTables, party, member, skill, shop);
+	const SkillLearnCheck check = canLearnSkill(partyTables, party, member, skill, shop, reputation);
 	if (check == SkillLearnCheck::NoOne)
 		return {check, "No one to teach"};
 	Character& c = party.members[static_cast<size_t>(member)];
 	const std::string& name = partyTables.skill(skill).name;
-	const int price = learnerPrice(partyTables, c, skill);
+	const int price = learnerPrice(partyTables, c, skill, reputation);
 	switch (check) {
 	case SkillLearnCheck::Ok:
 		party.gold -= price;
@@ -89,12 +96,13 @@ SkillLesson learnSkill(
 	return {};
 }
 
-std::string learnSkillTitle(const PartyTables& tables, const Character& c, Skill skill, SkillLearnCheck check) {
+std::string
+learnSkillTitle(const PartyTables& tables, const Character& c, Skill skill, SkillLearnCheck check, int reputation) {
 	const std::string& name = tables.skill(skill).name;
 	switch (check) {
 	case SkillLearnCheck::Ok:
 	case SkillLearnCheck::Gold:
-		return std::format("Learn {} for {}", name, learnerPrice(tables, c, skill));
+		return std::format("Learn {} for {}", name, learnerPrice(tables, c, skill, reputation));
 	case SkillLearnCheck::Known:
 		return std::format("{} knows {}", c.name, name);
 	case SkillLearnCheck::NotMember:

@@ -29,6 +29,7 @@ struct CharacterViewFrame {
 	float x = 0.f, y = 0.f;
 	ItemPictures* pictures = nullptr; // the item pictures' cells and shapes
 	double now = 0.0; // game minutes: a coat's time left (plan weapon-oils)
+	std::string reputation; // the Stats page's row (reputationText, plan reputation)
 	int awardsScroll = 0; // the Awards page's lines scrolled (plan awards-page)
 };
 

@@ -75,6 +75,14 @@ struct RegionDoor {
 	int line = 0;
 };
 
+// A sacred forest (plan reputation; game-lore.md, Sacred forests): `sacred X Z RADIUS NAME...`, a circle where killing
+// an animal costs the party its good name with the Balts; the name shows on entering it.
+struct SacredForest {
+	float x = 0.f, z = 0.f, radius = 0.f;
+	std::string name;
+	int line = 0;
+};
+
 struct RegionStart {
 	float x = 0.f, z = 0.f, yawDeg = 0.f; // yaw 0 looks north
 	int line = 0;
@@ -95,13 +103,18 @@ struct RegionText {
 	std::vector<PlacedWalker> walkers;
 	std::vector<PlacedForage> forage;
 	std::vector<RegionDoor> doors;
+	std::vector<SacredForest> sacred;
 };
+
+// The first sacred forest the point lies in; null: none.
+[[nodiscard]] const SacredForest* sacredForestAt(const RegionText& text, float x, float z);
 
 // Reads region.map's text; its errors go to `errors`.
 RegionText parseRegionText(std::string_view text, MapErrors& errors);
 
 // The decor, monster, walker and forage ids the text names, against the tables: an unknown one (a walker: a person
-// without a model; a forage item: not a reagent with a plant) is an error on its line.
+// without a model; a forage item: not a reagent with a plant) is an error on its line;
+// so is an unknown faction.
 void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& errors);
 
 struct Region {

@@ -142,7 +142,32 @@ void readDoor(const MapLine& line, RegionText& text, MapErrors& errors) {
 	text.doors.push_back(door);
 }
 
+void readSacred(const MapLine& line, RegionText& text, MapErrors& errors) {
+	if (line.words.size() < 5) {
+		errors.add(line.number, "too few words (usage: sacred X Z RADIUS NAME...)");
+		return;
+	}
+	const MapLine numbers{line.number, {line.words.begin(), line.words.begin() + 4}}; // the name's words are free
+	LineReader r(numbers, errors, "sacred X Z RADIUS");
+	SacredForest s{r.number(1, "x"), r.number(2, "z"), r.number(3, "radius"), line.words[4], line.number};
+	for (size_t i = 5; i < line.words.size(); i++)
+		s.name += " " + line.words[i];
+	if (!r.ok())
+		return;
+	if (s.radius <= 0.f)
+		errors.add(line.number, "radius must be above 0");
+	else
+		text.sacred.push_back(std::move(s));
+}
+
 } // namespace
+
+const SacredForest* sacredForestAt(const RegionText& text, float x, float z) {
+	const auto it = std::ranges::find_if(text.sacred, [&](const SacredForest& s) {
+		return std::hypot(x - s.x, z - s.z) <= s.radius;
+	});
+	return it == text.sacred.end() ? nullptr : &*it;
+}
 
 RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 	RegionText text;
@@ -191,6 +216,8 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 			readForage(line, text, errors);
 		else if (keyword == "door")
 			readDoor(line, text, errors);
+		else if (keyword == "sacred")
+			readSacred(line, text, errors);
 		else
 			errors.add(line.number, "unknown keyword '" + keyword + "'");
 	}
@@ -206,6 +233,7 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 }
 
 void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& errors) {
+	checkFaction(text.header, tables, errors);
 	for (const PlacedDecor& d : text.decor)
 		if (tables.decorRow(d.id) == nullptr)
 			errors.add(d.line, "unknown decor '" + d.id + "' (not in decor.tsv)");

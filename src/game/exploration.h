@@ -166,6 +166,7 @@ class Exploration {
 	[[nodiscard]] const std::vector<Obstacle>& obstaclesHere() const; // the map's decor
 	void updateMovers(float seconds);
 	void updateHints();
+	void turnHated(); // plan reputation: its people attack a party their faction hates
 	[[nodiscard]] std::vector<SceneLight> ownLights() const; // plan magic-normal-spells
 	// The frame drawn (plan exploration-split): the view, the glare, the minimap, the party bar's frame.
 	float drawView(int w, int h, const Daylight& day, const Clouds& clouds);
@@ -190,6 +191,7 @@ class Exploration {
 	ScreenContext context_; // this frame's, for the events
 	std::optional<Trip> trip_; // a door's or the travel prompt's, taken before the next move (plan map-links)
 	EdgeWatch edgeWatch_;
+	const SacredForest* sacredNear_ = nullptr; // the one the party is in (plan reputation): its name shows on entering
 	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
 	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
 	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach

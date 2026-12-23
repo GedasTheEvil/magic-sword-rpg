@@ -17,6 +17,7 @@
 #include "../rules/monster_info.h"
 #include "../rules/portrait.h"
 #include "../rules/quests.h"
+#include "../rules/reputation.h"
 #include "../rules/save_slots.h"
 #include "../rules/travel.h"
 #include "../rules/turn_mode.h"
@@ -73,8 +74,12 @@ void EnterMap(
 													  : MonsterGround();
 	fight.enter(ground, tables, decor, state, errors);
 	villagers.enter(region, tables, decor, errors);
-	if (fight.state().provoked()) // plan village-walkers: attacked once, the villagers stay monsters
-		fight.join(tables, villagers.leave(), -1);
+	game.faction = common(world).header.faction.value; // plan reputation
+	const bool provoked = fight.state().provoked(); // plan village-walkers: attacked once, the villagers stay monsters
+	if (provoked || hated(game.party, game.faction))
+		fight.join(tables, villagers.leave(), -1, provoked);
+	else if (const auto dead = villagers.leaveDead(state.kills); !dead.empty())
+		fight.join(tables, dead, -1, false);
 }
 
 void StoreMap(GameState& game, const World& world) {
@@ -365,14 +370,25 @@ void Exploration::attackKey() {
 		return;
 	int target = -1;
 	float distance = 0.f;
+	std::string worse; // plan reputation: one incident, all of them turn at once
 	if (const int walker = p_.villagers.inView(partySpot(), p_.game.cam.yawDeg, distance);
-		walker >= 0 && distance < p_.fight.state().targetDistance(fightParty()))
+		walker >= 0 && distance < p_.fight.state().targetDistance(fightParty())) {
 		target = p_.fight.join(p_.tables, p_.villagers.leave(), walker);
-	else if (std::isinf(p_.fight.state().targetDistance(fightParty()))) { // plan free-shot: ahead, as the view looks
+		worse = changeReputation(p_.tables, p_.game.party, p_.game.faction, REPUTATION_ATTACK);
+	} else if (std::isinf(p_.fight.state().targetDistance(fightParty()))) { // plan free-shot: ahead, as the view looks
 		p_.fight.shootFree(fightParty(), p_.game.selected, RayThrough(p_.game.cam, 0.f, 0.f, 1.f), GameClock::now());
 		return;
 	}
 	p_.fight.attack(fightParty(), p_.game.selected, target, GameClock::now());
+	if (!worse.empty())
+		ui::message(worse);
+}
+
+void Exploration::turnHated() {
+	if (p_.villagers.count() == 0 || !hated(p_.game.party, p_.game.faction))
+		return;
+	p_.fight.join(p_.tables, p_.villagers.leave(), -1, false);
+	ui::message("The people here hate the party: they attack");
 }
 
 // --- Magic (plan magic-normal-spells) ---
@@ -780,8 +796,10 @@ bool Exploration::takeTrip(const Trip& trip) {
 		doorNear_ = -1;
 		switchNear_ = -1;
 		plantNear_ = -1;
+		sacredNear_ = nullptr;
 		const std::string place = mapTitle(g.mapDir);
-		ui::message(way.empty() ? place : place + ": " + way);
+		const std::string hate = hated(g.party, g.faction) ? ". The people here hate the party" : "";
+		ui::message((way.empty() ? place : place + ": " + way) + hate);
 		if (g.waking)
 			ui::message("The party wakes in " + place + ", half its gold gone");
 	} else {
@@ -952,6 +970,10 @@ void Exploration::updateWorld(float seconds, int now) {
 		grid->see(g.cam.body.x, g.cam.body.z);
 	if (world > 0.f) // a screen holds the world and the clock (plan time-of-day), a turn's wait too (plan turn-mode)
 		runWorld(world);
+	if (const Outdoors* out = outdoors()) // plan reputation
+		say(sacredHunt(p_.tables, g, out->region.text));
+	if (!still)
+		turnHated();
 	updateSoundscape();
 	fallAndWake(seconds);
 	say(questGoalsMet(p_.tables, p_.partyTables, g, [&](const auto& ids) { return p_.fight.state().cleared(ids); }));
@@ -1059,6 +1081,12 @@ void Exploration::updateHints() {
 		if (const std::optional<Side> side = edgeWatch_.update(out->region, cam.body.x, cam.body.z, done))
 			if (const std::optional<Trip> over = tripOver(out->region, *side, cam.body.x, cam.body.z, cam.yawDeg, done))
 				p_.links.askTravel(*over, mapTitle(siblingMap(p_.game.mapDir, over->map)));
+	if (const Outdoors* out = outdoors()) { // plan reputation
+		const SacredForest* sacred = sacredForestAt(out->region.text, cam.body.x, cam.body.z);
+		if (sacred != nullptr && sacred != sacredNear_)
+			ui::message(sacred->name + ": a sacred forest, no hunting here");
+		sacredNear_ = sacred;
+	}
 	if (const int near = doorInReach(p_.scene.doors, cam.body, cam.yawDeg); near != doorNear_) {
 		doorNear_ = near;
 		if (near >= 0)

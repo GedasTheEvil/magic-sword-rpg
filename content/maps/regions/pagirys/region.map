@@ -13,6 +13,7 @@
 # slope, then the forest floor, the bog's moss, the field strips (10 m ploughed, 2 m balks) and the village lanes.
 region pagirys
 title Pagirys
+faction baltic # the hill fort too, until it is the party's (plan reputation)
 wake pagirys # where the party wakes after it went down: at its start (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png

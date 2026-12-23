@@ -4,6 +4,7 @@
 #include "knowledge.h"
 #include "quests.h"
 #include "rank_trainers.h"
+#include "reputation.h"
 #include "skill_teachers.h"
 #include "temple.h"
 #include "training.h"
@@ -111,12 +112,13 @@ TalkOption learnTile(const PartyTables& tables, const Party& party, int member, 
 	);
 }
 
-TalkOption skillTile(const PartyTables& tables, const Party& party, int member, Skill skill, const ShopRow* shop) {
-	const SkillLearnCheck check = canLearnSkill(tables, party, member, skill, shop);
+TalkOption skillTile(const PartyTables& tables, const Party& party, int member, Skill skill, const Talker& talker) {
+	const int price = reputationPrice(party, talker.faction);
+	const SkillLearnCheck check = canLearnSkill(tables, party, member, skill, talker.shop, price);
 	return paidTile(
 		TalkOption::Kind::Skill,
 		SKILL_NAMES[static_cast<size_t>(skill)],
-		learnSkillTitle(tables, party.members[static_cast<size_t>(member)], skill, check),
+		learnSkillTitle(tables, party.members[static_cast<size_t>(member)], skill, check, price),
 		check == SkillLearnCheck::Ok,
 		check == SkillLearnCheck::Gold
 	);
@@ -171,7 +173,7 @@ std::vector<TalkOption> talkOptions(
 				options.push_back(learnTile(partyTables, party, member, t.id));
 			const Character& learner = party.members[static_cast<size_t>(member)];
 			for (const Skill s : skillsOffered(partyTables, learner, skillsTaught(tables, talker.talk, talker.shop)))
-				options.push_back(skillTile(partyTables, party, member, s, talker.shop));
+				options.push_back(skillTile(partyTables, party, member, s, talker));
 			for (const RankTeaching& r : ranksOffered(partyTables, learner, talker.talk))
 				options.push_back(rankTile(partyTables, party, member, r, talker.shop));
 			if (talker.talk->trains > 0)
@@ -220,7 +222,7 @@ act(const TalkOption& option,
 		const QuestRow* quest = partyTables.quest(option.id);
 		if (quest == nullptr)
 			return {};
-		const QuestTalk q = talkQuest(tables, partyTables, party, selected, *quest, cells); // plan village-quests
+		const QuestTalk q = talkQuest(tables, partyTables, party, selected, *quest, cells, talker.faction);
 		return {Then::Show, q.said, q.message};
 	}
 	case TalkOption::Kind::Learn: { // plan knowledge-per-person: the selected one learns
@@ -229,7 +231,8 @@ act(const TalkOption& option,
 	}
 	case TalkOption::Kind::Skill: { // plan skill-teachers: the selected one learns
 		const auto skill = static_cast<Skill>(std::ranges::find(SKILL_NAMES, option.id) - SKILL_NAMES.begin());
-		return {Then::Stay, {}, learnSkill(tables, partyTables, party, selected, skill, talker.shop).message};
+		const int price = reputationPrice(party, talker.faction);
+		return {Then::Stay, {}, learnSkill(tables, partyTables, party, selected, skill, talker.shop, price).message};
 	}
 	case TalkOption::Kind::Rank: { // plan rank-trainers: the selected one learns
 		if (talker.talk == nullptr)
@@ -256,14 +259,17 @@ act(const TalkOption& option,
 		if (talker.building == nullptr || healParty(party, talker.building->heal) != HealCheck::Ok)
 			return {};
 		return {Then::Stay, {}, std::format("The party is healed for {} gold", talker.building->heal)};
-	case TalkOption::Kind::Donate:
+	case TalkOption::Kind::Donate: {
 		if (talker.building == nullptr || !donate(party, talker.building->donate))
 			return {};
+		const std::string better = donated(tables, party, talker.faction, talker.now); // plan reputation
 		return {
 			Then::Stay,
 			{},
-			std::format("{} thanks you for the {} gold", talker.person->name, talker.building->donate)
+			better.empty() ? std::format("{} thanks you for the {} gold", talker.person->name, talker.building->donate)
+						   : better
 		};
+	}
 	case TalkOption::Kind::Trade:
 		return {Then::Trade, {}, {}};
 	case TalkOption::Kind::Food:

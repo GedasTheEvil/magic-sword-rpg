@@ -20,7 +20,8 @@ HealCheck healParty(Party& party, int price);
 // The tile's title: "Heal the party for 50"; "Nobody needs healing".
 [[nodiscard]] std::string healTitle(int price, HealCheck check);
 
-// Takes the donation from the purse; false when it is short. Nothing more yet: plan reputation gives it its effect.
+// Takes the donation from the purse; false when it is short. What it does for the party's
+// name: donated (reputation.h).
 bool donate(Party& party, int price);
 [[nodiscard]] std::string donateTitle(int price); // "Donate 50"
 

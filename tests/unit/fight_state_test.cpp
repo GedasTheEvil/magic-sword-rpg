@@ -6,6 +6,8 @@
 #include "../../src/core/paths.h"
 #include "../../src/rules/character.h"
 #include "../../src/rules/fight_state.h"
+#include "../../src/rules/reputation.h"
+#include "../../src/rules/world_update.h"
 #include "../../src/rules/item.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/world/collision.h"
@@ -122,6 +124,22 @@ int fallenWithRing(Field& f) {
 const Item* ringOf(const Character& c) {
 	const auto at = std::ranges::find_if(c.inventory.items(), [](const auto& i) { return i.item.id == "ring_gem"; });
 	return at == c.inventory.items().end() ? nullptr : &at->item;
+}
+
+// Plan reputation: `fight`'s first monster struck by the party until it dies, the rat let act `wait` updates before.
+void slay(Field& f, FightState& fight, int wait) {
+	const OutdoorGround ground(f.region);
+	const ObstacleGround on(ground, f.decor);
+	for (int i = 0; i < wait; i++)
+		fight.update(on, f.who(), 1.f / 60.f);
+	int selected = 0;
+	for (int i = 0; i < 2000 && fight.alive() > 0; i++) {
+		for (Character& c : f.party.members)
+			c.health = c.healthMax;
+		fight.attack(f.who(), selected, 0, 0);
+		fight.update(on, f.who(), 1.f / 10.f);
+	}
+	REQUIRE(fight.alive() == 0);
 }
 
 } // namespace
@@ -1347,4 +1365,72 @@ TEST_CASE("monster-loot: with no room the item stays on the corpse, its gold tak
 	CHECK(f.party.gold == gold + 7);
 	CHECK(ringOf(f.party.members[0]) != nullptr);
 	CHECK(f.fight.corpses() == 0);
+}
+
+TEST_CASE("reputation: people who come because they hate the party are not provoked; their dead stay dead in peace") {
+	Field f;
+	MonsterRow villager = ratRow();
+	villager.id = "villager";
+	f.tables.monsters.push_back(villager);
+	f.enter("field");
+	NpcRow farmer;
+	farmer.id = "farmer";
+	farmer.name = "Farmer";
+	const std::vector<FightState::Joiner> both = {
+		{.npc = &farmer, .walker = 0, .x = 60.f, .z = 40.f, .key = "farmer:1"},
+		{.npc = &farmer, .walker = 1, .x = 68.f, .z = 40.f, .key = "farmer:2"}
+	};
+	f.fight.join(f.tables, both, -1, f.shapes(), false);
+	REQUIRE(f.fight.monsters().size() == 3);
+	CHECK(f.fight.monsters()[1].hostile);
+	CHECK_FALSE(f.fight.provoked());
+	f.maps["field"].kills["walker:farmer:2"] = {.x = 68.f, .z = 40.f}; // the second one was killed
+	f.here.clear();
+	f.enter("field");
+	f.fight.join(f.tables, {both[1]}, -1, f.shapes(), false); // at peace: the dead one alone joins, a corpse
+	REQUIRE(f.fight.monsters().size() == 2);
+	CHECK_FALSE(f.fight.monsters()[1].alive());
+	CHECK_FALSE(f.fight.provoked());
+	f.fight.join(f.tables, {both[0]}, 0, f.shapes()); // attacked
+	CHECK(f.fight.provoked());
+	f.fight.join(f.tables, {}, 0, f.shapes(), false);
+	CHECK(f.fight.provoked()); // it stays so
+}
+
+TEST_CASE("reputation: an animal the party struck first is prey, one that went for the party or is no animal is not") {
+	const auto preys = [](bool animal, Temper temper, int wait) {
+		Field f;
+		f.tables.monsters[0].animal = animal;
+		f.tables.monsters[0].temper = temper;
+		f.enter("field");
+		slay(f, f.fight, wait);
+		return f.fight.takePrey().size();
+	};
+	CHECK(preys(true, Temper::Peaceful, 0) == 1);
+	CHECK(preys(true, Temper::Timid, 0) == 1);
+	CHECK(preys(true, Temper::Hostile, 30) == 0); // it was after the party
+	CHECK(preys(true, Temper::Hostile, 0) == 1); // it had not noticed it yet
+	CHECK(preys(false, Temper::Peaceful, 0) == 0);
+}
+
+TEST_CASE("reputation: a kill in a sacred forest drops the Balts' good name, a hit alone or a kill outside does not") {
+	for (const bool inside : {true, false}) {
+		CAPTURE(inside);
+		Field f;
+		f.tables.monsters[0].animal = true;
+		f.region.text.sacred = {{.x = 64.f, .z = inside ? 62.f : 20.f, .radius = 10.f, .name = "Grove"}};
+		GameState g;
+		g.party = f.party;
+		MapState state;
+		g.fight.enter(MonsterGround(f.region), f.tables, f.decor, state, f.shapes(), f.errors);
+		int selected = 0;
+		g.fight.attack(f.who(), selected, 0, 0);
+		if (g.fight.alive() > 0)
+			CHECK(sacredHunt(f.tables, g, f.region.text).empty()); // hit, not killed
+		slay(f, g.fight, 0);
+		const std::vector<std::string> said = sacredHunt(f.tables, g, f.region.text);
+		CHECK(said.size() == (inside ? 1 : 0));
+		CHECK(reputation(g.party, BALTIC) == (inside ? REPUTATION_SACRED : 0));
+		CHECK(sacredHunt(f.tables, g, f.region.text).empty()); // once
+	}
 }

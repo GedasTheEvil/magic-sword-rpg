@@ -23,6 +23,7 @@
 # under Water (368 320 7), Earth (373 281 7), Body (322 361 6.5) and Mind (372 266 7.5).
 region kernave
 title Kernavė
+faction duke
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png

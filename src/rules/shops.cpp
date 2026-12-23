@@ -194,11 +194,15 @@ std::vector<Item> enchantedStock(const Tables& tables, const ShopRow& shop, cons
 
 int haggle(const Character& trader) { return std::min(identifyPower(trader.skill(Skill::Merchant)), MAX_HAGGLE); }
 
-PriceTerms priceTerms(const Character& trader, Tongue tongue) { return {haggle(trader), tongue}; }
+PriceTerms priceTerms(const Character& trader, Tongue tongue, int reputation) {
+	return {haggle(trader), tongue, reputation};
+}
 
 int askingPrice(int gold, const PriceTerms& terms) {
-	const int price = std::max(gold * (100 - terms.haggle) / 100, 1);
-	return terms.tongue == Tongue::Foreign ? price * (100 + FOREIGN_MARKUP) / 100 : price;
+	int price = std::max(gold * (100 - terms.haggle) / 100, 1);
+	if (terms.tongue == Tongue::Foreign)
+		price = price * (100 + FOREIGN_MARKUP) / 100;
+	return std::max(price * (100 - terms.reputation) / 100, 1); // plan reputation
 }
 
 int buyPrice(const ItemRow& row, const PriceTerms& terms) { return askingPrice(row.value, terms); }
@@ -209,9 +213,13 @@ std::optional<int> salePrice(const Tables& tables, const ShopRow& shop, const It
 		return std::nullopt;
 	const int share = SALE_SHARE + terms.haggle;
 	// An unidentified one: the base row's sale price alone, halved; a broken one a BROKEN_SALE_DIVISOR-th of it.
-	const int whole = item.identified ? itemValue(tables, item) * share / 100 : row->value * share / 200;
-	const int price = item.broken ? whole / BROKEN_SALE_DIVISOR : whole;
-	return std::max(terms.tongue == Tongue::Foreign ? price * (100 - FOREIGN_MARKUP) / 100 : price, 1);
+	const int value = item.identified ? itemValue(tables, item) : row->value;
+	const int whole = item.identified ? value * share / 100 : value * share / 200;
+	int price = item.broken ? whole / BROKEN_SALE_DIVISOR : whole;
+	if (terms.tongue == Tongue::Foreign)
+		price = price * (100 - FOREIGN_MARKUP) / 100;
+	price = price * (100 + terms.reputation) / 100; // plan reputation
+	return std::clamp(price, 1, askingPrice(value, terms));
 }
 
 bool identifies(const Tables& tables, const ShopRow& shop, const Item& item) {
@@ -228,8 +236,7 @@ bool mends(const Tables& tables, const ShopRow& shop, const Item& item) {
 }
 
 int repairFee(const Tables& tables, const ShopRow& shop, const Item& item, const PriceTerms& terms) {
-	const int fee = std::max(itemValue(tables, item) * shop.repair / 100 * (100 - terms.haggle) / 100, 1);
-	return terms.tongue == Tongue::Foreign ? fee * (100 + FOREIGN_MARKUP) / 100 : fee;
+	return askingPrice(itemValue(tables, item) * shop.repair / 100, terms);
 }
 
 std::vector<Ware> shelf(

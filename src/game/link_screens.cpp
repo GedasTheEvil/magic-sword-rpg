@@ -1,3 +1,4 @@
+#include "../rules/reputation.h"
 #include "../rules/quests.h"
 #include "link_screens.h"
 
@@ -78,7 +79,14 @@ bool LinkScreens::ready() const { return party_ != nullptr && partyTables_ != nu
 
 Talker LinkScreens::talker() const {
 	const NpcRow* who = people_[static_cast<size_t>(picked_)];
-	return {who, talkOf(*who), shop_.shop(), building_};
+	return {
+		who,
+		talkOf(*who),
+		shop_.shop(),
+		building_,
+		faction_ != nullptr ? std::string_view(*faction_) : std::string_view{},
+		time_ != nullptr ? time_->minutes : 0.0
+	};
 }
 
 void LinkScreens::openBuilding(const std::string& id) {
@@ -314,7 +322,8 @@ int LinkScreens::member() const { return selected_ != nullptr ? std::max(*select
 ShopDeal LinkScreens::deal() const {
 	const NpcRow* keeper = picked_ >= 0 ? people_[static_cast<size_t>(picked_)] : nullptr;
 	const Tongue tongue = keeper != nullptr && ready() ? tongueOf(talkAccess(talker(), *party_)) : Tongue::Shared;
-	return {tables_, partyTables_, party_, member(), keeper, tongue};
+	const int reputation = party_ != nullptr && faction_ != nullptr ? reputationPrice(*party_, *faction_) : 0;
+	return {tables_, partyTables_, party_, member(), keeper, tongue, reputation};
 }
 
 std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContext& c) {

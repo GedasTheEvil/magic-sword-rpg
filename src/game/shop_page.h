@@ -30,6 +30,7 @@ struct ShopDeal {
 	int member = 0;
 	const NpcRow* keeper = nullptr;
 	Tongue tongue = Tongue::Shared;
+	int reputation = 0; // its faction's percent (reputationPrice, plan reputation)
 };
 
 // What the page is drawn with: the screen's fonts, its title and the keeper's portrait (a texture; 0: none).

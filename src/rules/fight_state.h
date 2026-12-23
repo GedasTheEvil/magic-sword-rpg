@@ -78,6 +78,7 @@ class FightState {
 		const NpcRow* npc = nullptr;
 		int walker = 0; // its index among the region's walkers
 		float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
+		std::string key; // Walker::key; empty: counted among the joiners
 	};
 	// The model of a monster row (its clips' sizes), loaded once by the game; null (the error added): none, the monster
 	// is gone.
@@ -150,7 +151,20 @@ class FightState {
 	// outside can be killed): each a monster of the monsters.tsv `villager` row with its own name, model, texture and
 	// size, its kill remembered as the monsters'. The map's state keeps it (provoked: they join at once when the party
 	// comes back). Returns walker `first`'s monster (-1: none).
-	int join(const Tables& tables, const std::vector<Joiner>& walkers, int first, const ShapeOf& shapeOf);
+	// `attacked` false (plan reputation): they come of themselves, the party Hated, or only as the corpses they are:
+	// the map does not remember it as provoked.
+	int join(
+		const Tables& tables,
+		const std::vector<Joiner>& walkers,
+		int first,
+		const ShapeOf& shapeOf,
+		bool attacked = true
+	);
+	// Where the party killed an animal that had not gone for it first (plan reputation), since the last call.
+	struct Prey {
+		float x = 0.f, z = 0.f;
+	};
+	[[nodiscard]] std::vector<Prey> takePrey();
 	// The map's villagers were attacked: they are monsters.
 	[[nodiscard]] bool provoked() const;
 	// Metres to the edge of the monster Q attacks (attack's target -1); infinity: none.
@@ -327,6 +341,7 @@ class FightState {
 	int acted_ = -1, actedAt_ = -1;
 	bool down_ = false;
 	std::vector<FightEvent> events_;
+	std::vector<Prey> prey_;
 };
 
 #endif

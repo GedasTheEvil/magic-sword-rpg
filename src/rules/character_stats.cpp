@@ -188,7 +188,13 @@ bool canTrain(const Character& c) { return c.experience >= experienceFor(c.level
 
 // --- The Stats page's rows ---
 
-StatLine statLine(const Tables& tables, const PartyTables& partyTables, const Character& c, StatRow row) {
+StatLine statLine(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const Character& c,
+	StatRow row,
+	const std::string& reputation
+) {
 	const int r = static_cast<int>(row);
 	if (row <= StatRow::Speed) {
 		const auto a = static_cast<Attribute>(r);
@@ -233,6 +239,8 @@ StatLine statLine(const Tables& tables, const PartyTables& partyTables, const Ch
 	}
 	case StatRow::Homeland:
 		return {"Homeland:", homelandName(c.homeland), {}, StatTone::Plain, {}};
+	case StatRow::Reputation:
+		return {"Reputation:", reputation, {}, StatTone::Plain, {}};
 	case StatRow::Age:
 		return {"Age", std::to_string(c.age), {}, StatTone::Plain, {}};
 	case StatRow::Level:
@@ -263,9 +271,15 @@ std::string buffText(const Tables& tables, const Buff* buff) {
 }
 } // namespace
 
-std::string statInfo(const Tables& tables, const PartyTables& partyTables, const Character& c, StatRow row) {
+std::string statInfo(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const Character& c,
+	StatRow row,
+	const std::string& reputation
+) {
 	const int r = static_cast<int>(row);
-	const StatLine line = statLine(tables, partyTables, c, row);
+	const StatLine line = statLine(tables, partyTables, c, row, reputation);
 	if (row <= StatRow::Speed) {
 		const auto a = static_cast<Attribute>(r);
 		return std::format(
@@ -331,6 +345,13 @@ std::string statInfo(const Tables& tables, const PartyTables& partyTables, const
 		return std::format(
 			"Homeland: {}\nWhere the character comes from: its tongue and what it knows from birth (the "
 			"Awards page)",
+			line.value
+		);
+	case StatRow::Reputation:
+		return std::format(
+			"Reputation: {}\nThe whole party's name with the lords of this land, in all their regions: quests and "
+			"donations "
+			"raise it, attacks on their people lower it. It moves the prices; the hated are attacked",
 			line.value
 		);
 	case StatRow::Age:

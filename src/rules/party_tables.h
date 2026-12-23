@@ -180,6 +180,9 @@ struct QuestRow {
 	int advance = 0; // gold to the purse when it is taken, once (plan quest-deliver)
 	int gold = 0, experience = 0; // the reward: gold to the purse, experience to each member not dead
 	std::string item; // the reward's item (an items/ row), to the selected one's grid or the next one's; empty: none
+	// How it moves the reputations (plan reputation), each faction id and by how much; empty: REPUTATION_QUEST up with
+	// the faction of the land it was given in.
+	std::vector<std::pair<std::string, int>> reputation;
 	std::string offer, waiting, done; // said when it is given, asked about before the goal is met, rewarded
 	std::string log; // its line in the quest log (the Awards page's Current quests)
 	int line = 0;

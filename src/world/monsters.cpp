@@ -445,6 +445,13 @@ bool Monsters::hit(const MonsterGround& world, int i, int damage) {
 	Monster& m = all[static_cast<size_t>(i)];
 	if (!m.alive())
 		return false;
+	const auto after = [](const Monster& o) {
+		return o.state == MonsterState::Chase || o.state == MonsterState::Attack || o.state == MonsterState::Shoot;
+	};
+	if (!m.struck) { // plan reputation: who began
+		m.struck = true;
+		m.prey = !after(m);
+	}
 	m.health -= std::max(damage, 0);
 	if (damage > 0) {
 		m.hurt = HURT_SECONDS;
@@ -459,8 +466,13 @@ bool Monsters::hit(const MonsterGround& world, int i, int damage) {
 		Monster& o = all[j];
 		if (static_cast<int>(j) == i || !o.alive() || !sees(world, static_cast<int>(j), m.x, m.y + 0.5f, m.z))
 			continue;
-		if (o.row->family == m.row->family || o.hostile)
+		if (o.row->family == m.row->family || o.hostile) {
+			if (!o.struck && !after(o)) { // it comes because the party struck the other one
+				o.struck = true;
+				o.prey = m.prey;
+			}
 			turnOn(o);
+		}
 	}
 	return !m.alive();
 }

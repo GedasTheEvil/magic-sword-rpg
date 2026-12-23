@@ -3,6 +3,8 @@
 #include "body.h"
 #include <algorithm>
 #include <cmath>
+#include <map>
+#include <string>
 #include <numbers>
 
 using namespace WalkerTuning;
@@ -22,12 +24,14 @@ float angleTo(float a, float b) { return std::remainder(b - a, 360.f); }
 
 Walkers::Walkers(const Region& region, const Tables& tables, const std::vector<Obstacle>& decor, std::uint64_t seed)
 	: grid(region, decor), rng(seed) {
+	std::map<std::string, int> ordinals;
 	for (const PlacedWalker& p : region.text.walkers) {
 		const NpcRow* row = tables.npc(p.id);
 		if (row == nullptr || row->model.empty())
 			continue;
 		Walker w;
 		w.row = row;
+		w.key = lineKey(ordinals, row->id, "");
 		w.x = w.homeX = w.goalX = p.x;
 		w.z = w.homeZ = w.goalZ = p.z;
 		w.y = region.heightAt(w.x, w.z);

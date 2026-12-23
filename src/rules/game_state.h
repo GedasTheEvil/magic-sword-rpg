@@ -34,6 +34,7 @@ struct GameState {
 	Party party;
 	int selected = 0; // the one who acts (plan party-ui)
 	std::string mapDir; // where the party is (plan map-links: a trip changes it)
+	std::string faction; // whose land that map is (its header's; plan reputation), set as it is entered; not saved
 	Camera cam;
 	GameTime time; // the game's clock (plan time-of-day)
 	std::optional<SkyKind> sky; // the sky state forced all day (plan weather-sunlight: --weather, runs and shots clear)

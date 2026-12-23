@@ -666,6 +666,7 @@ IndoorMap parseIndoorText(std::string_view text, MapErrors& errors) {
 }
 
 void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) {
+	checkFaction(map.header, tables, errors);
 	checkUnique(map.sectors, "sector", errors);
 	checkUnique(map.entrances, "entrance", errors);
 	std::vector<bool> good(map.sectors.size());

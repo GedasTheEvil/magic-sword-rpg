@@ -33,6 +33,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Know, "know", "ID", true, false},
 	CommandDef{Cmd::Forget, "forget", "ID", true, false},
 	CommandDef{Cmd::Quest, "quest", "ID [done]", true, false},
+	CommandDef{Cmd::Reputation, "reputation", "FACTION N", true, false},
 	CommandDef{Cmd::Gold, "gold", "N", true, false},
 	CommandDef{Cmd::Food, "food", "N", true, false},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
@@ -101,6 +102,13 @@ constexpr std::array FIELDS = {
 		"character N's broken items, worn and in the grid (plan repair-skill)"
 	},
 	FieldDef{Field::Gold, "gold", false, false, "the party's gold"},
+	FieldDef{
+		Field::Reputation,
+		"reputation",
+		false,
+		false,
+		"the party's reputation with the faction of the land it is in (plan reputation)"
+	},
 	FieldDef{Field::Points, "points", true, false, "character N's skill points"},
 	FieldDef{Field::Skills, "skills", true, false, "the sum of character N's skill levels"},
 	FieldDef{Field::Xp, "xp", true, false, "character N's experience"},
@@ -267,6 +275,14 @@ std::string parseSetupArgs(Command& c) {
 		c.word = w[0];
 		c.member = w.size() == 2 ? 1 : 0;
 		return {};
+	case Cmd::Reputation: { // plan reputation
+		const std::optional<int> n = w.size() == 2 ? whole<int>(w[1]) : std::nullopt;
+		if (!n)
+			return "FACTION N: factions.tsv's id, the points (below 0 too)";
+		c.word = w[0];
+		c.a = static_cast<float>(*n);
+		return {};
+	}
 	case Cmd::Time: {
 		const std::optional<int> minute = w.size() == 1 ? parseClock(w[0]) : std::nullopt;
 		if (!minute)

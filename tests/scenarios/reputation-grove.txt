@@ -1,0 +1,19 @@
+# Plan reputation: the grove of Medvegalis named on entering; the Balts Friendly on the Stats page.
+map medvegalis
+at 392 224
+face 0
+time 12:00
+reputation baltic 8
+character 1
+size 1280x720
+wait 5
+click 14 69
+wait 2
+shot stats-friendly
+key ESCAPE
+wait 2
+walk forward 6
+wait 2
+shot grove
+expect reputation == 8
+expect walkers > 0

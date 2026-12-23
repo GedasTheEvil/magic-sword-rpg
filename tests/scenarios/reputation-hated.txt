@@ -1,0 +1,13 @@
+# Plan reputation: a party the duke hates comes to Kernave: his people attack at once, nobody walks the streets.
+map kernave
+at 298 330
+face 0
+time 12:00
+reputation duke -30
+size 1280x720
+wait 20
+wait 40
+shot hated
+expect reputation == -30
+expect walkers == 0
+expect hostile > 0

@@ -12,6 +12,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 // A person's talk as a rules model (plan talk-options): their greeting, the tiles under it (topics, quests, Learn
@@ -26,6 +27,10 @@ struct Talker {
 	const Talk* talk = nullptr;
 	const ShopRow* shop = nullptr;
 	const BuildingRow* building = nullptr; // whose screen they are on (plan church-temple: its services); null: none
+	// Whose land they are in (plan reputation): a donation's and a quest's faction, a new skill's price; empty:
+	// nobody's.
+	std::string_view faction = {};
+	double now = 0.0; // the clock's game minutes: a donation's window
 };
 
 // How far the party gets with them: Foreign, no shared tongue (understands, knowledge.h): no topics, quests or

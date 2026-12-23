@@ -21,12 +21,14 @@
 // GL-free; tests/unit/quests_test.cpp.
 
 // quests.tsv's columns: id, giver, to, title, award, goal, gold, experience, item, offer, waiting, done, log, needs
-// (quests done before it is offered) and advance (gold when it is taken). The goal
+// (quests done before it is offered) advance (gold when it is taken) and
+// reputation (`FACTION:+N[,FACTION:-N]...`, plan reputation). The goal
 // is `bring ITEM N [ITEM N]...` or `kill MAP [MONSTER]...`. Its own errors (a bad goal, an id again) into `errors`.
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
 
 // The quests against the other tables: a giver in npcs.tsv, `needs` naming other quests with no circle, a goal's items
-// and monsters, a kill goal's map in `mapsDir`, the reward's item. Errors as `<tablesDir>/quests.tsv:4: giver: ...`.
+// and monsters, a kill goal's map in `mapsDir`, the reward's item and factions. Errors as `<tablesDir>/quests.tsv:4:
+// giver: ...`.
 void checkQuests(
 	const PartyTables& partyTables,
 	const Tables& tables,
@@ -86,7 +88,8 @@ QuestTalk talkQuest(
 	Party& party,
 	int selected,
 	const QuestRow& quest,
-	const std::function<ItemCells(const ItemRow&)>& cells
+	const std::function<ItemCells(const ItemRow&)>& cells,
+	std::string_view faction = {} // whose land the talk is in (plan reputation)
 );
 
 // On map `map` (its folder's name): each kill goal there that `cleared(monsters)` says is done is met from now on.

@@ -1,0 +1,23 @@
+# Plan reputation: Rimvydas' village Neutral; a villager attacked: Unfriendly, once, the Stats page says so.
+map pagirys
+at 230 318
+face 0
+time 12:00
+size 1280x720
+wait 5
+expect reputation == 0
+key Q
+wait 2
+shot attacked
+expect reputation == -20
+expect walkers == 0
+key I
+wait 2
+click 14 69
+wait 2
+shot stats-unfriendly
+key ESCAPE
+wait 2
+key Q
+wait 2
+expect reputation == -20

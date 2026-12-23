@@ -96,6 +96,7 @@ enum class StatRow : std::uint8_t {
 	Condition,
 	QuickSpell, // plan magic-normal-spells: the spell Z casts
 	Homeland, // plan class-homelands
+	Reputation, // plan reputation: the party's, with whose land it is in
 	Age,
 	Level,
 	Experience,
@@ -121,10 +122,21 @@ struct StatLine {
 	StatTone tone = StatTone::Plain;
 	std::optional<Rgb> colour; // the condition's colour (conditions.tsv), over the tone
 };
-[[nodiscard]] StatLine statLine(const Tables& tables, const PartyTables& partyTables, const Character& c, StatRow row);
+[[nodiscard]] StatLine statLine(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const Character& c,
+	StatRow row,
+	const std::string& reputation = {}
+);
 // Its info box (plan right-click-info): what the number does and where it comes from ("Might 25 / 22: +3 from the
 // Gem ring of Might"), the attribute's bonus, the parts of a sum.
-[[nodiscard]] std::string
-statInfo(const Tables& tables, const PartyTables& partyTables, const Character& c, StatRow row);
+[[nodiscard]] std::string statInfo(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const Character& c,
+	StatRow row,
+	const std::string& reputation = {}
+);
 
 #endif

@@ -450,7 +450,18 @@ class Reader {
 				warn(std::format("unknown quest '{}' dropped", at(1)));
 				return true;
 			}
-			party.quests[std::string(at(1))] = {given != 0, met != 0, done != 0};
+			// Whose land it was given in (plan reputation): missing in an older save, nobody's.
+			party.quests[std::string(at(1))] = {given != 0, met != 0, done != 0, has(5) ? std::string(at(5)) : ""};
+			return true;
+		}
+		if (tag == "reputation") { // plan reputation: missing in an older save, 0 with everyone
+			FactionStanding s;
+			if (!num(2, s.points) || !num(3, s.donations) || !num(4, s.donatedFrom))
+				return bad();
+			if (t_.tables.faction(at(1)) == nullptr)
+				warn(std::format("unknown faction '{}' dropped", at(1)));
+			else
+				party.standing[std::string(at(1))] = s;
 			return true;
 		}
 		if (tag == "bought") {
@@ -732,7 +743,9 @@ std::string writeSave(const GameState& g, const SaveHead& head) {
 	out.put("gold", g.party.gold);
 	out.put("food", g.party.food);
 	for (const auto& [id, q] : g.party.quests)
-		out.put("quest", id, q.given, q.met, q.done);
+		out.put("quest", id, q.given, q.met, q.done, q.faction);
+	for (const auto& [id, s] : g.party.standing)
+		out.put("reputation", id, s.points, s.donations, s.donatedFrom);
 	for (const auto& [shop, items] : g.party.bought)
 		for (const auto& [item, count] : items)
 			out.put("bought", shop, item, count);

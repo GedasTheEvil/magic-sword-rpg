@@ -110,6 +110,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `church-temple` | Kernavė's temple heals the party (one dead) and takes a donation, 50 gold each (plan church-temple) |
 | `pagan-chief`, `-talk`, `-foreign`, `-grove`, `-rasa`, `-sanctuary` | Medvėgalis' chief in his hall, understood with Baltic only; the grove, its fire keeper and the krivis (plan pagan-chief) |
 | `slavic-kremlin`, `-corner`, `-yard`, `-walk`, `-door`, `-bank` | the kremlin on its test map: from the road, a corner, the yard; through the gate, up to the terem's door; the bank keeps the party out (plan slavic-kremlin) |
+| `reputation`, `-hated`, `-grove` | a villager attacked: Unfriendly, on the Stats page; Kernavė's people attack a party the duke hates; a sacred grove named on entering (plan reputation) |
 | `coach-walk` | on foot to Kernavė short of food: 5 days, the food gone, the party weak (plan coach) |
 | `free-look-screen-turn` | free look: the mouse leaves the view alone under the inventory and the spellbook; Tab with the book open keeps the pointer (plan free-look-screen-turn) |
 | `free-look-load-pointer` | a save made in free look loaded from the fixed camera captures the mouse, and the other way lets it go (plan free-look-load-pointer) |
@@ -149,6 +150,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `award N ID` | Setup. Grants award ID (`awards.tsv`) to character N, a knowledge too (plan awards-page; `award 1 quest_bat_cave`). |
 | `know ID` | Setup. Every member knows ID (`knowledge.tsv`; plan knowledge; `know cartography`); one member: `award N ID`. |
 | `forget ID` | Setup. No member knows ID (`knowledge.tsv`; plan foraging-knowledge; `forget foraging`: a party without a herbalist's). |
+| `reputation FACTION N` | Setup. The party's reputation with the faction (`factions.tsv`), below 0 too (plan reputation; `reputation duke -30`: Hated). |
 | `quest ID [done]` | Setup. The party has quest ID (`quests.tsv`) given, its goal not met (plan village-quests; `quest bat_cave`); with `done`, done, without its rewards (plan travel-locks). |
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
 | `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |
@@ -218,6 +220,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `arrows` | the arrows in the air, or stuck where a free shot ended (plan free-shot) |
 | `walkers` | the villagers walking the streets; 0 once attacked (they turn monster, plan village-walkers) |
 | `plants` | the forage plants on the map not yet picked (plan foraging) |
+| `reputation` | the party's reputation with the faction of the land it is in, 0 in nobody's (plan reputation) |
 | `quests` | the quests given and not done (plan village-quests) |
 | `quests_done` | the quests done |
 | `npc` | text: the person talked to (npcs.tsv's id; plans village-npcs, village-walkers), `none` |

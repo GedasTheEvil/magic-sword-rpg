@@ -161,6 +161,7 @@ struct MonsterRow {
 	float shy = 0.f; // metres: a timid one flees the party this near, in sight (plan village-animals); 0 never
 	float wander = 0.f; // metres round its place it wanders; 0 stays
 	bool undead = false; // the walking dead (plan magic-normal-spells: Turn Undead)
+	bool animal = false; // a beast: not hunted in a sacred forest (plan reputation)
 	// Plan bog-dead: lies hidden (clips `rising`: in the mud, under water) until the party is this near, in sight, or
 	// hits it: then it stands up and fights; 0: it stands from the start.
 	float rise = 0.f; // metres
@@ -536,6 +537,15 @@ struct WeekdayRow {
 	int line = 0;
 };
 
+// --- Factions (plan reputation, design.md Reputation) ---
+
+// Whom a region belongs to (its `faction` line): the party has a reputation with each (src/rules/reputation.h).
+struct FactionRow {
+	std::string id; // "baltic"
+	std::string name; // "the Balts"
+	int line = 0;
+};
+
 // --- Spells (plan magic-normal-spells, design.md Magic) ---
 
 // Whom a spell is cast on: one monster (aimed as an attack), the whole party, one character (a portrait's click), or
@@ -653,6 +663,7 @@ struct Tables {
 	std::vector<NpcRow> npcs;
 	std::vector<MonthRow> months; // the year's twelve, in order (plan calendar)
 	std::vector<WeekdayRow> weekdays; // the week's seven, Monday first (plan weekdays)
+	std::vector<FactionRow> factions; // plan reputation
 	std::vector<SpellRow> spells; // plan magic-normal-spells
 	std::vector<AlchemyRow> alchemy; // plan alchemy-base
 	std::vector<RuneSignRow> runeSigns; // plan letters-runes
@@ -667,6 +678,7 @@ struct Tables {
 	[[nodiscard]] const BuildingRow* building(std::string_view id) const;
 	[[nodiscard]] const NpcRow* npc(std::string_view id) const;
 	[[nodiscard]] const SpellRow* spell(std::string_view id) const;
+	[[nodiscard]] const FactionRow* faction(std::string_view id) const;
 	// A rune sign's row index, its atlas cell; -1: none.
 	[[nodiscard]] int runeSign(std::string_view id) const;
 	// The mix of the two (either order); null: none (it explodes, alchemy.h).
@@ -699,6 +711,10 @@ std::optional<std::vector<RuneMark>> parseRuneMarks(std::string_view text);
 std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors);
 // The weekdays (plan weekdays): seven rows, Monday first (their ids `monday` to `sunday`, in order).
 std::vector<WeekdayRow> parseWeekdays(std::string_view text, MapErrors& errors);
+std::vector<FactionRow> parseFactions(std::string_view text, MapErrors& errors);
+// The `faction` line of a map's header (plan reputation) names a row of factions.tsv; one inherited is checked where it
+// is written.
+void checkFaction(const MapHeader& header, const Tables& tables, MapErrors& errors);
 // The spells (plan magic-normal-spells): a magic school, a rank, the per-rank cells (four values apart by spaces, one
 // value for every rank, `-` none at a rank): amount `BASE:PER_LEVEL[:PERCENT]` (dice), size a number, length
 // `MINUTES:PER_LEVEL`. src/world/spell_table.cpp.

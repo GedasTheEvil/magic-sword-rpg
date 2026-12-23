@@ -23,13 +23,20 @@
 [[nodiscard]] std::vector<Skill>
 skillsOffered(const PartyTables& tables, const Character& c, const std::vector<Skill>& taught);
 // What the skill costs the character: its learn_price at the character's own terms (priceTerms, shops.h).
-[[nodiscard]] int learnerPrice(const PartyTables& tables, const Character& c, Skill skill);
+// `reputation` here and below: the teacher's faction's percent (reputationPrice, plan reputation).
+[[nodiscard]] int learnerPrice(const PartyTables& tables, const Character& c, Skill skill, int reputation = 0);
 
 // Why member `member` can or cannot learn the skill: NoOne (no such member), Unable (not conscious), ClassCannot,
 // Known, NotMember (`shop` is a guild's and the member not in it), Gold. Checked in that order.
 enum class SkillLearnCheck : std::uint8_t { Ok, NoOne, Unable, ClassCannot, Known, NotMember, Gold };
-[[nodiscard]] SkillLearnCheck
-canLearnSkill(const PartyTables& tables, const Party& party, int member, Skill skill, const ShopRow* shop);
+[[nodiscard]] SkillLearnCheck canLearnSkill(
+	const PartyTables& tables,
+	const Party& party,
+	int member,
+	Skill skill,
+	const ShopRow* shop,
+	int reputation = 0
+);
 // Learns it if canLearnSkill allows it: the price leaves the purse, the skill is known at level 1, normal rank, the
 // maxima follow (Bodybuilding, Meditation; the current health and mana stay). What it did, for the message line:
 // "Egle learns Meditation for 200 gold", "Egle knows Meditation already", "Learning Meditation costs 200 gold: the
@@ -44,12 +51,13 @@ SkillLesson learnSkill(
 	Party& party,
 	int member,
 	Skill skill,
-	const ShopRow* shop
+	const ShopRow* shop,
+	int reputation = 0
 );
 // The character's tile (plan talk-tile-icons), after canLearnSkill: "Learn Mace for 100", its own price (Ok, Gold);
 // "Egle knows Mace", "Egle is not a member", "Egle cannot learn now".
 [[nodiscard]] std::string
-learnSkillTitle(const PartyTables& tables, const Character& c, Skill skill, SkillLearnCheck check);
+learnSkillTitle(const PartyTables& tables, const Character& c, Skill skill, SkillLearnCheck check, int reputation = 0);
 
 // Every skill a `learn` line names has a learn_price: errors as `<talkDir>/ugne.txt:12: learn: ...`.
 void checkSkillTeachers(

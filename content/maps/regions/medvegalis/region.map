@@ -16,7 +16,7 @@
 # the kitchen gardens.
 region medvegalis
 title Medvėgalis
-faction baltic # not used yet (plan reputation)
+faction baltic
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png
@@ -230,6 +230,9 @@ decor fence 410.1 318.43 yaw 171.7
 # The sacred grove on its knoll north-east of the village: the eternal fire on its altar in a ring of standing
 # stones, old oaks round them. In the glade behind it the sanctuary, an oak temple, its door to the fire (plan pagan-chief).
 decor oak_temple 392.5 169 yaw 0
+# No hunting in it (plan reputation); the crows in its oaks.
+sacred 392 185 36 The grove of Medvėgalis
+monster crow 379 206 count 3 radius 4 wander 6
 decor altar 392 196
 decor rock_tall 399.24 197.94 yaw 75
 decor rock_tall 396.3 202.14 yaw 45

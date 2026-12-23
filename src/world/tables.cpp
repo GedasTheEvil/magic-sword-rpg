@@ -84,17 +84,15 @@ class IdSet {
 // --- Monsters ---
 
 constexpr TsvColumn MONSTER_COLUMNS[] = {
-	{"id", true},	   {"name", true},	{"family", true}, {"tier", true},
-	{"model", true},   {"texture"},		{"size", true},	  {"facing"},
-	{"clips"},		   {"hp", true},	{"armour"},		  {"attack"},
-	{"damage", true},  {"speed"},		{"xp"},			  {"resist_physical"},
-	{"resist_fire"},   {"resist_air"},	{"resist_water"}, {"resist_earth"},
-	{"resist_poison"}, {"resist_body"}, {"resist_mind"},  {"resist_spirit"},
-	{"resist_light"},  {"resist_dark"}, {"box"},		  {"temper"},
-	{"nerve"},		   {"sight"},		{"reach"},		  {"gold"},
-	{"flies"},		   {"wander"},		{"undead"},		  {"shy"},
-	{"break"},		   {"rise"},		{"hover"},		  {"opacity"},
-	{"inflicts"},	   {"shot"},		{"shot_range"},	  {"inflicts"},
+	{"id", true},		 {"name", true},  {"family", true}, {"tier", true},	   {"model", true},
+	{"texture"},		 {"size", true},  {"facing"},		{"clips"},		   {"hp", true},
+	{"armour"},			 {"attack"},	  {"damage", true}, {"speed"},		   {"xp"},
+	{"resist_physical"}, {"resist_fire"}, {"resist_air"},	{"resist_water"},  {"resist_earth"},
+	{"resist_poison"},	 {"resist_body"}, {"resist_mind"},	{"resist_spirit"}, {"resist_light"},
+	{"resist_dark"},	 {"box"},		  {"temper"},		{"nerve"},		   {"sight"},
+	{"reach"},			 {"gold"},		  {"flies"},		{"wander"},		   {"undead"},
+	{"animal"},			 {"shy"},		  {"break"},		{"rise"},		   {"hover"},
+	{"opacity"},		 {"inflicts"},	  {"shot"},			{"shot_range"},	   {"inflicts"},
 	{"treasure"},
 };
 
@@ -408,6 +406,7 @@ constexpr const char* MONTH_IDS[] = {
 	"december",
 };
 constexpr TsvColumn WEEKDAY_COLUMNS[] = {{"id", true}, {"lithuanian", true}, {"name", true}}; // plan weekdays
+constexpr TsvColumn FACTION_COLUMNS[] = {{"id", true}, {"name", true}}; // plan reputation
 constexpr const char* WEEKDAY_IDS[] = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
 constexpr TsvColumn BUILDING_COLUMNS[] =
 	{{"id", true}, {"name", true}, {"text", true}, {"coach"}, {"heal"}, {"donate"}, {"cure"}};
@@ -437,6 +436,17 @@ const ItemRow* Tables::item(std::string_view id) const { return findRow(items, i
 const EnchantmentRow* Tables::enchantment(std::string_view id) const { return findRow(enchantments, id); }
 const BuildingRow* Tables::building(std::string_view id) const { return findRow(buildings, id); }
 const NpcRow* Tables::npc(std::string_view id) const { return findRow(npcs, id); }
+void checkFaction(const MapHeader& header, const Tables& tables, MapErrors& errors) {
+	const HeaderValue& f = header.faction;
+	if (f.line != 0 && !f.value.empty() && tables.faction(f.value) == nullptr)
+		errors.add(f.line, "unknown faction '" + f.value + "' (not in factions.tsv)");
+}
+
+const FactionRow* Tables::faction(std::string_view id) const {
+	const auto it = std::ranges::find(factions, id, &FactionRow::id);
+	return it == factions.end() ? nullptr : &*it;
+}
+
 const SpellRow* Tables::spell(std::string_view id) const { return findRow(spells, id); }
 
 int Tables::runeSign(std::string_view id) const {
@@ -598,6 +608,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.flies = r.flag("flies");
 		m.wander = r.number("wander", 0.f, 200.f, 0.f);
 		m.undead = r.flag("undead");
+		m.animal = r.flag("animal"); // plan reputation
 		m.shy = r.number("shy", 0.f, 50.f, 0.f);
 		m.breaks = r.integer("break", 0, 100, 0);
 		if (m.shy > 0.f && m.temper != Temper::Timid)
@@ -975,6 +986,23 @@ std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors) {
 	return rows;
 }
 
+std::vector<FactionRow> parseFactions(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, FACTION_COLUMNS, errors);
+	std::vector<FactionRow> rows;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		FactionRow f{r.id("id"), r.text("name"), row.line};
+		if (r.rowOk() && std::ranges::contains(rows, f.id, &FactionRow::id))
+			r.error("id", "'" + f.id + "' again");
+		if (r.rowOk())
+			rows.push_back(std::move(f));
+	}
+	return rows;
+}
+
 std::vector<WeekdayRow> parseWeekdays(std::string_view text, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, WEEKDAY_COLUMNS, errors);
@@ -1130,6 +1158,7 @@ loadTables(const std::string& dir, std::vector<std::string>& errors, const std::
 	);
 	tables.months = loadFile(dir + "/months.tsv", parseMonths, errors); // plan calendar
 	tables.weekdays = loadFile(dir + "/weekdays.tsv", parseWeekdays, errors); // plan weekdays
+	tables.factions = loadFile(dir + "/factions.tsv", parseFactions, errors); // plan reputation
 	tables.spells = loadFile(dir + "/spells.tsv", parseSpells, errors); // plan magic-normal-spells, before the items
 	tables.runeSigns = loadFile(dir + "/rune_signs.tsv", parseRuneSigns, errors); // plan letters-runes, too
 	for (int k = 0; k < ITEM_KINDS; k++) {

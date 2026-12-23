@@ -240,14 +240,14 @@ void CharacterView::stats(const CharacterViewFrame& frame, const CharacterScreen
 	// The rows: the label left; the current number right-aligned at a column, its base after a "/".
 	for (int r = 0; r < STAT_ROWS; r++) {
 		const Rect& at = rows[static_cast<size_t>(r)];
-		const StatLine line = statLine(tables, partyTables, c, static_cast<StatRow>(r));
+		const StatLine line = statLine(tables, partyTables, c, static_cast<StatRow>(r), frame.reputation);
 		const ui::Color colour = line.colour ? ui::mix({line.colour->r, line.colour->g, line.colour->b}, ink.ink, 0.35f)
 								 : line.tone == StatTone::Up   ? ink.inkGreen
 								 : line.tone == StatTone::Down ? ink.inkRed
 															   : ink.ink;
 		ui::textMiddle(body_, at.x, at.cy(), line.label.c_str(), ink.ink);
-		if (const auto row = static_cast<StatRow>(r);
-			row == StatRow::Condition || row == StatRow::QuickSpell || row == StatRow::Homeland) {
+		if (const auto row = static_cast<StatRow>(r); row == StatRow::Condition || row == StatRow::QuickSpell ||
+													  row == StatRow::Homeland || row == StatRow::Reputation) {
 			// right after its label, MM's
 			ui::textMiddle(
 				body_,
@@ -425,7 +425,10 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 	if (frame.page == CharacterPage::Stats) {
 		const StatsPageLayout page = statsPage(layout);
 		if (const std::optional<StatRow> row = statRowAt(page, frame.x, frame.y)) {
-			ui::info(page.rows[static_cast<size_t>(*row)], statInfo(tables, *frame.partyTables, c, *row));
+			ui::info(
+				page.rows[static_cast<size_t>(*row)],
+				statInfo(tables, *frame.partyTables, c, *row, frame.reputation)
+			);
 			return;
 		}
 	}

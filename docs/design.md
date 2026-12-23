@@ -323,8 +323,8 @@ A new skill (none to normal) is learned from its trade's teacher, MM7's way, no 
 plan [skill-teachers](plan/solved/skill-teachers.feature.md)): a person whose talk file has `learn SKILL` lines, a
 "Learn Mace for 100" tile each, for the selected character: level 1, normal rank, no skill points. A shop's keeper
 without such lines teaches the weapon and armour skills of what it sells and no more. The price is a default per skill
-(`skills.tsv`'s `learn_price`, 50 to 400 gold), haggled by the learner's Merchant skill as an item's; reputation will
-adjust it too. In a guild, learning too needs the membership, the learner's own. A skill known already or too dear is
+(`skills.tsv`'s `learn_price`, 50 to 400 gold), haggled by the learner's Merchant skill as an item's; reputation
+adjusts it too ([Reputation](#reputation)). In a guild, learning too needs the membership, the learner's own. A skill known already or too dear is
 refused on its tile ([paid tiles](#people)). By trade: a magic guild its school and meditation; a smith and an armour merchant the
 skills of their stock; a magic shop identify item and repair; a drill yard armsmaster and bodybuilding; a herb woman
 alchemy; a trader identify item, never merchant; a church, a temple or a monastery merchant (the user, 2026-12-22),
@@ -801,8 +801,8 @@ screen, arrival, map screen; plan kernave-city); `faction ID` (plan reputation);
 where the whole party wakes after it went down, at that map's start (a region's `start`, an indoor map's first
 entrance); without one, at this map's own start. An indoor map without a `faction`, `music`, `ambience` or `wake` line
 takes the one of the region its first `exit` leads to; `none` as the value says none and stops that (a house with no
-birdsong). The checker wants a `wake` map that is there; faction, music and ambience are checked by the plans that use
-them. In the game every map has a `MapCommon` (`src/game/world_scene.h`: its name, header, decor boxes and looks),
+birdsong). The checker wants a `wake` map that is there; the faction must be a factions.tsv id; music and
+ambience are checked by the plans that use them. In the game every map has a `MapCommon` (`src/game/world_scene.h`: its name, header, decor boxes and looks),
 `common(world)`.
 
 **Outdoor regions.** A heightmap (16-bit grey PNG) and a surface map (indexed PNG, one surface kind per cell, its
@@ -880,7 +880,8 @@ building data, not the map).
 alike, a building screen with two paid tiles before the keeper's topics, each at the building's fixed price
 (`buildings.tsv` `heal`, `donate`; no haggle, no membership, no shared tongue needed). Heal: the whole party back to full
 health with no condition, the dead and the stoned too (MM's temple; the agent's choice), mana not; greyed when nobody
-needs it. Donate: 20 to 100 gold, a thanks; its effect comes with plan [reputation](plan/reputation.feature.draft.opus.md).
+needs it. Donate: 20 to 100 gold, a thanks; it raises the party's
+name in that land ([Reputation](#reputation)).
 Kernavė: the church (Father Dietmar) and, across the square by the oak, the temple of the old gods (Skirgaudas the
 žynys, who also teaches rune lore), 50 gold for either service; both teach merchant, meditation, learning and identify
 item.
@@ -910,8 +911,7 @@ today." The party gets out in front of the other stable's door. The days (the ag
 | Medvėgalis | Kernavė | 2, 4, 6, 7 |
 
 The seventh day is a day off for the coaches of Slavic and Germanic towns (the user, 2026-12-22); the three stables are
-Baltic and run. Nothing checks it yet: it comes with those towns and the regions' factions (plan
-[reputation](plan/reputation.feature.draft.opus.md)). The routes are building data: buildings.tsv's `coach`, `REGION
+Baltic and run. Nothing checks it yet: it comes with those towns. The routes are building data: buildings.tsv's `coach`, `REGION
 STABLE DAYS GOLD WEEKDAYS` (digits 1 to 7), several apart by `;`; the checker wants each region there, its door to that
 stable and a coach back on some day. The agent's choices: no stable keeper to talk to (no tongue is needed), the coach
 leaves at any hour.
@@ -1077,7 +1077,8 @@ meadow, a pen). A click on one (free look's crosshair too) does not attack it: t
 still attacks the closest monster, animals too, and an aimed spell still aims at one, and a free shot ([Combat](#combat)) hits one on its path (the user, 2026-12-18, plan
 [animal-click-no-attack](plan/solved/animal-click-no-attack.feature.md)). Within a row's `shy` metres the hens scatter from the
 party and the birds take wing, then land where they lost it, on open ground. Like all that walks outside they can be
-killed: a little experience, no gold, no reaction of the villagers yet (plan reputation). Dogs neither bark nor follow;
+killed: a little experience, no gold, no reaction of the villagers, but in a sacred
+forest ([Reputation](#reputation)). Dogs neither bark nor follow;
 no animal sounds yet.
 
 **The bog cave** (plan bog-cave, 2026-12-23; the agent's choices, open to change): the dead's lair,
@@ -1192,6 +1193,47 @@ duke's letter) in the first character's grid; it stays current until the duke ta
 his hall in Kernavė's castle shows "Answer the duke's call", takes the letter (1000 experience each, no gold) and thanks
 the party with a hint of a task to come (his errand: plan [dukes-errand](plan/dukes-errand.feature.draft.opus.md)).
 
+## Reputation
+
+Plan [reputation](plan/reputation.feature.md) (the user, 2026-12-17 and 2026-12-22; what is marked so is the agent's choice, open to
+change). The party has one number per faction, from -50 to 50 (the limit: the agent's choice), 0 at the start, shared by
+all lands of that faction; it is the whole party's, a character's homeland does not matter. The factions
+(`content/tables/factions.tsv`): the Balts, the Slavs, the Order (`germanic`) and the duke. The devil worshippers are none.
+
+| Band | Reputation |
+|---|---|
+| Liked | 25 or above |
+| Friendly | 6 to 24 |
+| Neutral | -5 to 5 |
+| Unfriendly | -24 to -6 |
+| Hated | -25 or below |
+
+**Whose land.** A region's `faction` line; an indoor map has its exit region's unless it names its own. The agent's
+choice: Pagirys and Medvėgalis the Balts', Kernavė the duke's (his city). The fort Ąžuolkalnis lies on Pagirys' map and is
+the Balts' until it is the party's.
+
+**What moves it** (the sizes: the agent's choices):
+
+* A quest: its row's `reputation` (quests.tsv, `baltic:+3,germanic:-5`); an empty cell is +3 with the faction of the land
+  it was given in. A quest that lowers one hints at it in its offer, without the number.
+* Donations at a temple or church, for the faction of the land it stands in: at most +10 per 91 days, which start with
+  the first donation; point N costs 2^N donations more (2, 6, 14, 30 ... 2046 in all). A Hated party donates as any other.
+* An attack on a villager or a guard: -20, once per incident (they all turn at once).
+* An animal killed in a sacred forest: -10 with the Balts. Only a kill, and never of a beast that attacked first. A
+  forest is a `sacred X Z RADIUS NAME...` line of region.map, its name shown on entering; `animal` in monsters.tsv says what
+  counts as one. So far: the grove of Medvėgalis, with three crows (the agent's choice).
+* The path (`pathChosen`, called by nothing until plan [path-choice](plan/path-choice.feature.draft.opus.md)): Christian +20
+  with the Order and -20 with the Balts, pagan the other way round.
+
+**What it does.** Prices: 1 % a point, at most 25 %, on buying, selling, repairs and a new skill's fee, on top of the
+haggle and the tongue's 30 %; a shop never buys for more than it asks. Everything with a fixed price stays (a rank
+trainer, healing, donations, identifying, meals, beds, a guild's fee). At Hated the faction's walkers and guards attack on
+sight; keepers behind a door still serve. They calm on the party's next arrival once it is Hated no more, but a
+village the party attacked stays hostile (Combat, Monsters' temper).
+
+**Where it shows.** The Stats page's Reputation line (band and faction, of the land the party is in), and a message
+when it moves: "Reputation with the Balts falls: Unfriendly".
+
 ## Trade
 
 Plan [village-shops](plan/solved/village-shops.feature.md) (2026-12-17; the agent's choices, open to change).
@@ -1215,7 +1257,7 @@ many to the share; grandmaster the full 30 (buys at 70 %, sells at 60 %: never a
 Tautvydas (weapons and armour; buys and identifies melee, ranged and armour for 20 gold), the herb woman Žieda (healing
 potions, antidotes and three herbs; buys and identifies potions and reagents for 10), the tavern keeper Rimgailė (food,
 2 gold a meal). Without a shared tongue with the keeper the prices are 30 % worse ([Party](#party), Knowledge; plan
-[languages](plan/solved/languages.feature.md)). Kernavė's (plan kernave-districts; the agent's choice): the Germanic
+[languages](plan/solved/languages.feature.md)); the party's [reputation](#reputation) moves them up to 25 % either way. Kernavė's (plan kernave-districts; the agent's choice): the Germanic
 merchant Wendel (swords, maces, helmets, shields, plate, jewellery, prayer books; buys and identifies those kinds for 25 gold)
 and the Slavic fur trader Radko (sable furs at 80 gold, a gift for plan
 [errand-gifts](plan/errand-gifts.feature.draft.opus.md); leather and wool, a composite bow; buys and identifies armour,

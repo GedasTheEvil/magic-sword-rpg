@@ -123,6 +123,9 @@ struct Monster {
 	int health = 1;
 	MonsterState state = MonsterState::Idle;
 	bool hostile = false; // its temper hostile, or a peaceful one attacked
+	// Plan reputation (a sacred forest's animals): whether the party struck it or its kind (`struck`), and did so
+	// before it went for the party (`prey`).
+	bool struck = false, prey = false;
 	float ready = 0.f; // seconds until it can bite again
 	float lost = 0.f; // seconds since it last saw the party, chasing
 	float timer = 0.f; // seconds left of a pause (idle), the death clip (dead), a shot (shoot)

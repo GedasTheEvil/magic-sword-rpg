@@ -1,4 +1,5 @@
 #include "party_screens.h"
+#include "../rules/reputation.h"
 #include "../rules/magic.h"
 #include "../rules/spellbook_page.h"
 #include <format>
@@ -134,6 +135,7 @@ void CharacterScreen::draw(const ScreenContext& c) {
 	frame.pointer = c.pointerAt().has_value(); // also in free look: the screen has the pointer
 	frame.pictures = &pictures_;
 	frame.now = game_.time.minutes;
+	frame.reputation = reputationText(tables_, game_.party, game_.faction); // plan reputation
 	const ui::Point p = c.screenPoint(c.mouse.x, c.mouse.y);
 	frame.x = p.x;
 	frame.y = p.y;
