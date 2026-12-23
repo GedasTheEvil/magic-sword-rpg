@@ -95,20 +95,57 @@ Talk parsed(const std::string& text, std::vector<std::string>& errors) {
 
 using Kind = TalkOption::Kind;
 
+// Their first tile of the kind.
+TalkOption tileOf(const Talker& who, const Party& p, Kind kind) {
+	const std::vector<TalkOption> options = talkOptions(who, p, tables(), partyTables());
+	const auto it = std::ranges::find(options, kind, &TalkOption::kind);
+	REQUIRE(it != options.end());
+	return *it;
+}
+
 } // namespace
 
-TEST_CASE("talk options: topics, quests, Learn tiles, Trade and Leave in that order (Žieda at her shop)") {
+TEST_CASE("talk-tiles-order: everyone's quests first, then the services, then the topics, Leave last") {
+	const auto group = [](const TalkOption& o) {
+		return o.kind == Kind::Quest ? 0 : o.kind == Kind::Leave ? 3 : o.kind == Kind::Topic ? 2 : 1;
+	};
+	Party p = party(1000);
+	for (Character& c : p.members) // a member of every guild, who speaks every tongue
+		for (const AwardRow& a : partyTables().awards)
+			if (a.kind == AwardKind::Guild || a.kind == AwardKind::Knowledge)
+				c.awards.push_back(a.id);
+	int mixed = 0; // people with all three
+	for (const NpcRow& row : tables().npcs) {
+		CAPTURE(row.id);
+		if (!shippedTalk().contains(row.talk))
+			continue;
+		Talker who = talker(row.id.c_str());
+		who.building = tables().building(row.building);
+		std::vector<TalkOption> options = talkOptions(who, p, tables(), partyTables());
+		CHECK(std::ranges::is_sorted(options, {}, group));
+		CHECK(options.back().kind == Kind::Leave);
+		mixed += std::ranges::contains(options, 0, group) && std::ranges::contains(options, 1, group) &&
+						 std::ranges::contains(options, 2, group)
+					 ? 1
+					 : 0;
+		addCoach(options, {Kind::Coach, "stable", "A coach"});
+		CHECK(std::ranges::is_sorted(options, {}, group));
+	}
+	CHECK(mixed > 0);
+}
+
+TEST_CASE("talk options: quests, Trade, Learn tiles, topics and Leave in that order (Žieda at her shop)") {
 	const Party p = party(0);
 	const std::vector<TalkOption> options = talkOptions(talker("zieda"), p, tables(), partyTables());
 	CHECK(
 		kinds(options) ==
-		std::vector<Kind>{Kind::Topic, Kind::Topic, Kind::Topic, Kind::Quest, Kind::Learn, Kind::Trade, Kind::Leave}
+		std::vector<Kind>{Kind::Quest, Kind::Trade, Kind::Learn, Kind::Topic, Kind::Topic, Kind::Topic, Kind::Leave}
 	);
-	CHECK(ids(options) == std::vector<std::string>{"herbs", "mushrooms", "sickness", "herb_woman", "foraging", "", ""});
-	CHECK(options[0].title == "Herbs");
-	CHECK(options[3].title == partyTables().quest("herb_woman")->title);
-	CHECK(options[4].title == learnTitle(partyTables(), p, 0, "foraging", LearnCheck::Gold));
-	CHECK(options[5].title == "Trade");
+	CHECK(ids(options) == std::vector<std::string>{"herb_woman", "", "foraging", "herbs", "mushrooms", "sickness", ""});
+	CHECK(options[3].title == "Herbs");
+	CHECK(options[0].title == partyTables().quest("herb_woman")->title);
+	CHECK(options[2].title == learnTitle(partyTables(), p, 0, "foraging", LearnCheck::Gold));
+	CHECK(options[1].title == "Trade");
 	CHECK(options.back().title == "Leave");
 	// Met in the street: no shop, no Trade.
 	CHECK(kinds(talkOptions(talker("zieda", false), p, tables(), partyTables())).back() == Kind::Leave);
@@ -122,12 +159,12 @@ TEST_CASE("talk options: a tavern's Buy food tile; no talk file, nobody to talk 
 	const ShopRow* tavern = shopOf(partyTables(), "rimgaile");
 	REQUIRE(tavern != nullptr);
 	const std::vector<TalkOption> options = talkOptions(talker("rimgaile"), p, tables(), partyTables());
-	REQUIRE(options.size() >= 2);
-	CHECK(options[options.size() - 3].kind == Kind::Food);
-	CHECK(options[options.size() - 3].title == foodTitle(*tavern, p));
-	CHECK(options[options.size() - 2].kind == Kind::Bed); // plan tavern-bed
-	CHECK(options[options.size() - 2].title == "Rent a room for 5");
-	CHECK_FALSE(options[options.size() - 2].enabled); // an empty purse
+	const auto food = std::ranges::find(options, Kind::Food, &TalkOption::kind);
+	REQUIRE(options.end() - food >= 2);
+	CHECK(food->title == foodTitle(*tavern, p));
+	CHECK(food[1].kind == Kind::Bed); // plan tavern-bed
+	CHECK(food[1].title == "Rent a room for 5");
+	CHECK_FALSE(food[1].enabled); // an empty purse
 	CHECK_FALSE(std::ranges::contains(kinds(options), Kind::Trade)); // she sells nothing but meals
 
 	const Talker silent{&npc("zieda"), nullptr, shopOf(partyTables(), "zieda")};
@@ -167,27 +204,27 @@ TEST_CASE("act: a topic says its text, a quest goes a step on, Learn teaches, Tr
 	const Talker zieda = talker("zieda");
 	const std::vector<TalkOption> options = talkOptions(zieda, p, tables(), partyTables());
 
-	const TalkAct topic = take(options[0], zieda, p);
+	const TalkAct topic = take(options[3], zieda, p);
 	CHECK(topic.then == TalkAct::Then::Show);
 	CHECK(topic.said == shippedTalk().at("zieda").topics[0].text);
 	CHECK(topic.message.empty());
 
-	const TalkAct quest = take(options[3], zieda, p);
+	const TalkAct quest = take(options[0], zieda, p);
 	CHECK(quest.then == TalkAct::Then::Show);
 	CHECK(quest.said == partyTables().quest("herb_woman")->offer);
 	CHECK(questStep(p, *partyTables().quest("herb_woman")) == QuestStep::Waiting);
 
-	const TalkAct learned = take(options[4], zieda, p, 2);
+	const TalkAct learned = take(options[2], zieda, p, 2);
 	CHECK(learned.then == TalkAct::Then::Stay);
 	CHECK(knows(p.members[2], "foraging"));
 	CHECK(learned.message == learnText(partyTables(), p, 2, "foraging", LearnCheck::Ok));
 
-	CHECK(take(options[5], zieda, p).then == TalkAct::Then::Trade);
+	CHECK(take(options[1], zieda, p).then == TalkAct::Then::Trade);
 	CHECK(take(options.back(), zieda, p).then == TalkAct::Then::Leave);
 
 	const Talker tavern = talker("rimgaile");
 	const int food = p.food;
-	const TalkAct meal = take(talkOptions(tavern, p, tables(), partyTables()).end()[-3], tavern, p);
+	const TalkAct meal = take(tileOf(tavern, p, Kind::Food), tavern, p);
 	CHECK(meal.then == TalkAct::Then::Stay);
 	CHECK(p.food > food);
 	CHECK(meal.message.starts_with("Bought "));
@@ -195,7 +232,7 @@ TEST_CASE("act: a topic says its text, a quest goes a step on, Learn teaches, Tr
 
 	const int fed = p.food, gold = p.gold; // plan tavern-bed
 	p.members[0].health = 1;
-	const TalkAct night = take(talkOptions(tavern, p, tables(), partyTables()).end()[-2], tavern, p);
+	const TalkAct night = take(tileOf(tavern, p, Kind::Bed), tavern, p);
 	CHECK(night.then == TalkAct::Then::Stay);
 	CHECK(night.minutes >= 8 * 60); // the caller moves the clock
 	CHECK(p.members[0].health > 1);

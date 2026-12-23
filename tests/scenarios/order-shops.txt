@@ -14,7 +14,7 @@ expect npc == reinhold
 click 30 68.4
 wait 2
 shot screen
-click 72.8 68.4
+click 48 59.4
 wait 2
 expect topic == buy
 click 48.7 37.5

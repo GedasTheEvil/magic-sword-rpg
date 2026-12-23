@@ -14,7 +14,7 @@ walk forward 2.5
 use
 wait 3
 expect npc == tikhon
-click 85.7 59.4
+click 48 59.4
 wait 2
 expect quests_done == 1
 expect xp 3 == 8000

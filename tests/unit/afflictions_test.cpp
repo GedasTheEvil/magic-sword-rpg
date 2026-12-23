@@ -218,15 +218,20 @@ TEST_CASE("party-conditions: Žieda cures weakness, poison and disease for her p
 	const Talker who{zieda, &world().talk.at(zieda->talk), nullptr, house};
 	Party p = party();
 	p.gold = house->cure;
-	const auto first = [&] { return talkOptions(who, p, world().tables, world().party)[0]; };
-	CHECK(first().kind != TalkOption::Kind::Cure);
+	// Her tile, after her quest's (plan talk-tiles-order); none: Leave.
+	const auto cure = [&] {
+		const std::vector<TalkOption> tiles = talkOptions(who, p, world().tables, world().party);
+		const auto it = std::ranges::find(tiles, TalkOption::Kind::Cure, &TalkOption::kind);
+		return it != tiles.end() ? *it : tiles.back();
+	};
+	CHECK(cure().kind != TalkOption::Kind::Cure);
 	setCondition(p.members[0], Condition::Diseased, 0.0);
 	setCondition(p.members[0], Condition::Cursed, 0.0);
 	setCondition(p.members[2], Condition::Poisoned, 0.0);
 	p.members[0].health = 5;
-	REQUIRE(first().kind == TalkOption::Kind::Cure);
-	CHECK(first().enabled);
-	const TalkAct done = act(first(), who, p, world().tables, world().party, 0, [](const ItemRow&) {
+	REQUIRE(cure().kind == TalkOption::Kind::Cure);
+	CHECK(cure().enabled);
+	const TalkAct done = act(cure(), who, p, world().tables, world().party, 0, [](const ItemRow&) {
 		return ItemCells{};
 	});
 	CHECK_FALSE(done.message.empty());
@@ -236,7 +241,7 @@ TEST_CASE("party-conditions: Žieda cures weakness, poison and disease for her p
 	CHECK_FALSE(has(p.members[2], Condition::Poisoned));
 	CHECK(p.members[0].health == 5);
 	setCondition(p.members[1], Condition::Weak, 0.0);
-	CHECK_FALSE(first().enabled); // the purse is empty
+	CHECK_FALSE(cure().enabled); // the purse is empty
 	CHECK_FALSE(cureParty(p, house->cure));
 }
 

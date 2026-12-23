@@ -20,10 +20,10 @@ shot house
 use
 wait 3
 shot talk
-click 53.8 69
+click 48 59.4
 wait 2
 expect quests == 2
-click 53.8 69
+click 48 59.4
 wait 2
 expect quests_done == 0
 expect items 2 <= 4

@@ -1258,8 +1258,9 @@ otherwise, turns the party away).
 
 **The building screen** (full screen, MM's): the building's name; its people's portraits two to a row on the left,
 their names under them; the text field right, the option tiles under it. One person inside greets the party at once;
-with more, a click on a portrait picks who talks. A person's text: their name and role, then the greeting; their
-topics are tiles (the shown one red), then Leave. Escape, Space, Enter or F leave. A right-click on a portrait: who
+with more, a click on a portrait picks who talks. A person's text: their name and role, then the greeting. Their tiles
+(the shown one red) are in one order for everyone (plan [talk-tiles-order](plan/talk-tiles-order.bug.md)): quests, then services
+(trade, food, a room, cure, heal, donate, a steam bath, lessons, training, hire, a coach), then topics, then Leave. Escape, Space, Enter or F leave. A right-click on a portrait: who
 they are. The tiles fit (plan talk-tiles-fit): four slots to a row, a title too long for one takes two (to the next
 row when its row has one left); at most two rows. When a person has more, they go on pages: Leave stays in the last
 slot, "More (1/2)" before it turns the page (the last back to the first), the mouse wheel over the tiles too. The page
@@ -1304,7 +1305,7 @@ the village well and back, the archer Vykintas stands in the fort by his target;
 
 Plan village-quests (2026-12-15; the agent's choices, open to change). `content/tables/quests.tsv`: a row per quest,
 its giver (an npcs.tsv person), its tile's title, its award, its goal, its rewards and what is said. The giver shows a
-tile per quest after their topics (MM's); a click goes it a step on: not given, it is given (the offer; the message
+tile per quest before all others (plan talk-tiles-order); a click goes it a step on: not given, it is given (the offer; the message
 line "New quest: ..."); given, its goal not met: the waiting text; met: the reward (the done text, "Quest done: 60
 gold, 150 experience each, Healing potion"); done: the done text again, nothing more. Goals: `bring ITEM N...` (the
 grids hold them; taken at the reward) or `kill MAP [MONSTER...]` (no monster of those ids, none named: any, lives on
@@ -1426,7 +1427,7 @@ when it moves: "Reputation with the Balts falls: Unfriendly".
 Plan [village-shops](plan/solved/village-shops.feature.md) (2026-12-17; the agent's choices, open to change).
 `content/tables/shops.tsv`: a row per shop, its keeper (an npcs.tsv person, one shop each), its stock (`ITEM N...`, whole
 again each First Day: Restocking, below), the item kinds it buys and identifies (the files of items/), its identify fee and
-its meal price. On the building screen the keeper shows a **Trade** tile after their topics, quests and lessons; it
+its meal price. On the building screen the keeper shows a **Trade** tile after their quests; it
 opens the shop's page (MM's): the keeper's portrait and the tiles Buy, Sell, Identify (with a fee), Back left; the field
 right holds a grid in the inventory's cells. Buy: the wares on the shelf (16 x 9 cells), one picture per item with its
 count, the pointed one's price and stock in the heading; a click buys one into the selected character's grid

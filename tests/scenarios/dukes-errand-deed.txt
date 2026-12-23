@@ -20,7 +20,7 @@ wait 2
 click 15.5 30
 wait 1
 expect npc == vytenis
-click 72.5 68.9
+click 72.6 59.4
 wait 1
 expect quests == 0
 expect quests_done == 5

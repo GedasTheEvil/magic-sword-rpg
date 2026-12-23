@@ -15,8 +15,8 @@
 #include <string_view>
 #include <vector>
 
-// A person's talk as a rules model (plan talk-options): their greeting, the tiles under it (topics, quests, Learn
-// tiles, Trade, Buy food, Leave) and what taking one does. The view (src/game/link_screens.h) draws the list and
+// A person's talk as a rules model (plan talk-options): their greeting, the tiles under it (quests, Trade, Learn
+// tiles, topics, Leave) and what taking one does. The view (src/game/link_screens.h) draws the list and
 // passes the picked option on. The gates: the tongue (plan languages), a guild's door (plan magic-guilds) and the talk
 // files' `needs` lines (talk.h). GL-free; tests/unit/talk_options_test.cpp.
 
@@ -89,14 +89,17 @@ struct TalkOption {
 	std::size_t redFrom = std::string::npos;
 	bool operator==(const TalkOption&) const = default;
 };
-// The tiles, in order: a herb woman's Cure (afflictions.h), a church's or temple's Heal and Donate (the building's
-// prices, temple.h; as trade they need no shared tongue: plan church-temple), a bathhouse's steam bath (bathhouse.h;
-// none needed either: plan pirtis), the topics whose gates hold, the quests they give, the Learn tiles (knowledge, then
-// the skills taught that the class of `selected` can learn, at its price: plan skill-teachers; then their ranks: plan
-// rank-trainers), a training hall master's Train tile (plan training-hall; all only Open; each says whether `selected`
-// can take it, plan talk-tile-icons), Hire (someone for hire: plan hirelings), Trade (a shop that sells, buys or
-// identifies), Buy food (a shop with a meal price), Rent a room (one with a bed: plan tavern-bed), Leave last. Barred,
-// or no talk file: Leave alone.
+// The tiles, in one order for everyone (plan talk-tiles-order), what the party came for on the first page:
+// 1. the quests they give;
+// 2. the services: Trade (a shop that sells, buys or identifies), Buy food (a shop with a meal price), Rent a room (one
+//    with a bed: plan tavern-bed), a herb woman's Cure (afflictions.h), a church's or temple's Heal and Donate (the
+//    building's prices, temple.h), a bathhouse's steam bath (bathhouse.h), the Learn tiles (knowledge, then the skills
+//    taught that the class of `selected` can learn, at its price: plan skill-teachers; then their ranks: plan
+//    rank-trainers), a training hall master's Train tile (plan training-hall), Hire (plan hirelings); a stable's coach
+//    after them (addCoach);
+// 3. the topics whose gates hold, in the talk file's order; Leave last.
+// Without a shared tongue: Trade to steam bath only. Barred, or no talk file: Leave alone. A lesson says whether
+// `selected` can take it (plan talk-tile-icons).
 [[nodiscard]] std::vector<TalkOption> talkOptions(
 	const Talker& talker,
 	const Party& party,
@@ -108,6 +111,9 @@ struct TalkOption {
 // A stable's tile for a coach to `place` (the region's shown name; plan coach): greyed, its price red, when the purse
 // is short. The building's, not a person's: taking it is the view's (coachTrip, links.h).
 [[nodiscard]] TalkOption coachOption(const CoachRoute& route, const std::string& place, const Party& party);
+
+// Puts a stable's coach among the tiles: the last service, before the topics.
+void addCoach(std::vector<TalkOption>& options, TalkOption coach);
 
 // What taking a tile did, for the view: Show (a topic, a quest's step) shows `said` with the tile picked; Trade opens
 // the shop's page; Leave closes; Stay keeps what is shown. `message` for the message line (empty: none).

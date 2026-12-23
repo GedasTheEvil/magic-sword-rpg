@@ -1,0 +1,8 @@
+# Plan talk-tiles-order: before Lyubava's tavern in Belozersk: food and a room first, then her topics.
+map belozersk
+know slavic
+at 312.91 261.32
+face 322
+time 11:00
+weather clear
+gold 500

@@ -13,7 +13,7 @@ use
 wait 1
 expect npc == mingaile
 shot talk
-click 68 56.5
+click 48 59.4
 wait 2
 expect hired == 1
 expect gold == 850

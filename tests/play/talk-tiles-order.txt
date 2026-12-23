@@ -1,0 +1,13 @@
+# Plan talk-tiles-order: before Vaidotas' house with Skirmantas' pot: "A favour" is on his first page.
+map pagirys
+quest answer_call done
+quest dukes_errand
+quest letter_medvegalis
+quest favour_medvegalis
+without invitation_letter
+give 1 duke_letter_medvegalis
+give 2 clay_pot
+at 230 253
+face 0
+time 10:00
+weather clear

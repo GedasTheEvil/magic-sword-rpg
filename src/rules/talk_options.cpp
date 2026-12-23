@@ -176,6 +176,43 @@ TalkOption hireTile(const Party& party, const HirelingRow& work) {
 	);
 }
 
+// The shop's: Trade, Buy food, a room (plan tavern-bed).
+void addTrade(std::vector<TalkOption>& options, const ShopRow& shop, const Party& party) {
+	if (hasShopPage(shop))
+		options.push_back({TalkOption::Kind::Trade, {}, "Trade"});
+	if (shop.meal > 0) {
+		const bool payable = party.gold >= foodPrice(shop, party);
+		options.push_back(paidTile(TalkOption::Kind::Food, {}, foodTitle(shop, party), payable, !payable));
+	}
+	if (shop.bed > 0) {
+		const bool payable = party.gold >= shop.bed;
+		options.push_back(paidTile(TalkOption::Kind::Bed, {}, bedTitle(shop), payable, !payable));
+	}
+}
+
+// What the talk file teaches `member`: knowledge, skills, ranks, a level; then Hire (plan hirelings).
+void addLessons(
+	std::vector<TalkOption>& options,
+	const Talker& talker,
+	const Party& party,
+	const Tables& tables,
+	const PartyTables& partyTables,
+	int member
+) {
+	const Talk& talk = *talker.talk;
+	for (const Teaching& t : talk.teaches)
+		options.push_back(learnTile(partyTables, party, member, t.id));
+	const Character& learner = party.members[static_cast<size_t>(member)];
+	for (const Skill s : skillsOffered(partyTables, learner, skillsTaught(tables, &talk, talker.shop)))
+		options.push_back(skillTile(partyTables, party, member, s, talker));
+	for (const RankTeaching& r : ranksOffered(partyTables, learner, &talk))
+		options.push_back(rankTile(partyTables, party, member, r, talker.shop));
+	if (talk.trains > 0)
+		options.push_back(trainTile(party, member, talk.trains));
+	if (const HirelingRow* work = partyTables.hireling(talk.hire))
+		options.push_back(hireTile(party, *work));
+}
+
 } // namespace
 
 std::vector<TalkOption> talkOptions(
@@ -189,40 +226,31 @@ std::vector<TalkOption> talkOptions(
 	std::vector<TalkOption> options;
 	const TalkAccess access = talkAccess(talker, party);
 	if (talker.talk != nullptr && access != TalkAccess::Barred) {
+		// What the party came for first (plan talk-tiles-order): the quests, the services, then the topics.
+		const bool open = access == TalkAccess::Open;
+		if (open)
+			for (const QuestRow* q : questsOf(partyTables, party, talker.person->id))
+				options.push_back({Kind::Quest, q->id, q->title, TalkOption::Icon::Quest});
+		if (talker.shop != nullptr)
+			addTrade(options, *talker.shop, party);
 		if (talker.building != nullptr)
 			addServices(options, *talker.building, party);
-		if (access == TalkAccess::Open) {
+		if (open) {
+			addLessons(options, talker, party, tables, partyTables, std::clamp(selected, 0, PARTY_SIZE - 1));
 			for (const Topic& t : talker.talk->topics)
 				if (holds(t.needs, party))
 					options.push_back({Kind::Topic, t.id, t.title});
-			for (const QuestRow* q : questsOf(partyTables, party, talker.person->id))
-				options.push_back({Kind::Quest, q->id, q->title, TalkOption::Icon::Quest});
-			const int member = std::clamp(selected, 0, PARTY_SIZE - 1);
-			for (const Teaching& t : talker.talk->teaches)
-				options.push_back(learnTile(partyTables, party, member, t.id));
-			const Character& learner = party.members[static_cast<size_t>(member)];
-			for (const Skill s : skillsOffered(partyTables, learner, skillsTaught(tables, talker.talk, talker.shop)))
-				options.push_back(skillTile(partyTables, party, member, s, talker));
-			for (const RankTeaching& r : ranksOffered(partyTables, learner, talker.talk))
-				options.push_back(rankTile(partyTables, party, member, r, talker.shop));
-			if (talker.talk->trains > 0)
-				options.push_back(trainTile(party, member, talker.talk->trains));
-			if (const HirelingRow* work = partyTables.hireling(talker.talk->hire)) // plan hirelings
-				options.push_back(hireTile(party, *work));
-		}
-		if (talker.shop != nullptr && hasShopPage(*talker.shop))
-			options.push_back({Kind::Trade, {}, "Trade"});
-		if (talker.shop != nullptr && talker.shop->meal > 0) {
-			const bool payable = party.gold >= foodPrice(*talker.shop, party);
-			options.push_back(paidTile(Kind::Food, {}, foodTitle(*talker.shop, party), payable, !payable));
-		}
-		if (talker.shop != nullptr && talker.shop->bed > 0) { // plan tavern-bed
-			const bool payable = party.gold >= talker.shop->bed;
-			options.push_back(paidTile(Kind::Bed, {}, bedTitle(*talker.shop), payable, !payable));
 		}
 	}
 	options.push_back({Kind::Leave, {}, "Leave"});
 	return options;
+}
+
+void addCoach(std::vector<TalkOption>& options, TalkOption coach) {
+	const auto after = std::ranges::find_if(options, [](const TalkOption& o) {
+		return o.kind == TalkOption::Kind::Topic || o.kind == TalkOption::Kind::Leave;
+	});
+	options.insert(after, std::move(coach));
 }
 
 TalkOption coachOption(const CoachRoute& route, const std::string& place, const Party& party) {

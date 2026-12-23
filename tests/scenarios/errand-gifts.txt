@@ -20,10 +20,10 @@ wait 2
 use
 wait 2
 shot hall
-click 53.3 68.5
+click 48 59.4
 wait 1
 shot asks
-click 72.8 68.5
+click 72.8 59.4
 wait 1
 shot favour
 expect npc == skirmantas

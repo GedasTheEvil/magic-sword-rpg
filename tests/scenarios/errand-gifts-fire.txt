@@ -17,9 +17,10 @@ use
 wait 2
 click 15.5 30
 wait 1
-click 72.8 68.5
+shot tiles
 wait 1
 expect npc == vaidotas
+expect talk_page == 1
 click 59.8 59.4
 wait 1
 expect quests == 2
