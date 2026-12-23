@@ -1,10 +1,10 @@
 # The bathhouse: rest and healing for gold
 
-Status: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.draft.opus.md), [pirtis](pirtis.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.md), [pirtis](pirtis.feature.draft.opus.md) first.
 
 ## Idea
 
-Split from [slavic-town](slavic-town.feature.draft.opus.md) (2026-12-20). The user, 2026-12-19: a bathhouse (banya) in Belozersk: rest and
+Split from [slavic-town](slavic-town.feature.md) (2026-12-20). The user, 2026-12-19: a bathhouse (banya) in Belozersk: rest and
 healing for gold, our own service.
 
 The user, 2026-12-22: the banya is the Slavic bathhouse; the Baltic one is the pirtis (Lithuanian; Latvian: pirts). So

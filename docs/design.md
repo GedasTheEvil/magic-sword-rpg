@@ -894,7 +894,8 @@ item.
 nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's appeal. Pagirys - Kernavė 5 on foot, 1 by
 coach; Kernavė - Medvėgalis 7 on foot, 2 by coach (the user, 2026-12-22; plan
 [coach-medvegalis](plan/solved/coach-medvegalis.feature.md)). Every coach from Kernavė costs 20 gold a day (the user, the same day and
-plan: Pagirys 20, Medvėgalis 40); Kernavė - Ritterburg 7 on foot, 2 by coach, 40 gold (plan order-town). Walking costs food: each day eats what a rest eats (a meal
+plan: Pagirys 20, Medvėgalis 40); Kernavė - Ritterburg 7 on foot, 2 by coach, 40 gold (plan order-town); Kernavė - Belozersk
+the same (plan [slavic-town](plan/slavic-town.feature.md)). Walking costs food: each day eats what a rest eats (a meal
 a character not dead or stoned), the prompt says so ("Travel to Kernavė? It takes 5 days and 20 food."). Short of
 it (the agent's choice): never refused; the prompt warns, the food goes to 0 and everyone who eats arrives weak. A
 stable's coach rides from stable to stable, for gold (from Laumkiemis 30 the party, from Medvėgalis 40), with no food
@@ -909,15 +910,17 @@ today." The party gets out in front of the other stable's door. The days (the ag
 
 | Stable | To | Weekdays |
 |---|---|---|
-| Kernavė | Pagirys | 1, 5, 7 |
+| Kernavė | Pagirys | 1, 5 |
 | Kernavė | Medvėgalis | 2, 4 |
 | Kernavė | Ritterburg | 3, 6 |
+| Kernavė | Belozersk | 7 |
 | Laumkiemis | Kernavė | 1, 3, 5, 7 |
 | Medvėgalis | Kernavė | 2, 4, 6, 7 |
 | Ritterburg | Kernavė | 2, 4, 6 |
+| Belozersk | Kernavė | 2, 4, 6 |
 
-The seventh day is a day off for the coaches of Slavic and Germanic towns (the user, 2026-12-22); the three stables are
-Baltic and run. Nothing checks it yet: it comes with those towns. The routes are building data: buildings.tsv's `coach`, `REGION
+The seventh day is a day off for the coaches of Slavic and Germanic towns (the user, 2026-12-22); the Baltic
+stables, Kernavė's among them, run. `bin/mapcheck` refuses such a ride out of a `slavic` or `germanic` region. The routes are building data: buildings.tsv's `coach`, `REGION
 STABLE DAYS GOLD WEEKDAYS` (digits 1 to 7), several apart by `;`; the checker wants each region there, its door to that
 stable and a coach back on some day. The agent's choices: no stable keeper to talk to (no tongue is needed), the coach
 leaves at any hour.

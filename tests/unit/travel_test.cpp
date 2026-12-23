@@ -185,11 +185,12 @@ TEST_CASE("coach-schedules: a stable's one ride of each weekday, Medvėgalis' no
 	using Week = std::vector<std::string>;
 	CHECK(
 		rides("kernave_stable") ==
-		Week{"pagirys", "medvegalis", "ritterburg", "medvegalis", "pagirys", "ritterburg", "pagirys"}
+		Week{"pagirys", "medvegalis", "ritterburg", "medvegalis", "pagirys", "ritterburg", "belozersk"}
 	);
 	CHECK(rides("laumkiemis_stable") == Week{"kernave", "-", "kernave", "-", "kernave", "-", "kernave"});
 	CHECK(rides("ritterburg_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "-"}); // plan order-town
 	CHECK(rides("medvegalis_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "kernave"});
+	CHECK(rides("belozersk_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "-"}); // Sunday off
 }
 
 TEST_CASE(
@@ -207,12 +208,13 @@ TEST_CASE(
 		return map;
 	};
 	const CheckedMap pagirys = load("pagirys"), kernave = load("kernave"), medvegalis = load("medvegalis"),
-					 ritterburg = load("ritterburg");
+					 ritterburg = load("ritterburg"), belozersk = load("belozersk");
 	const FindMap find = [&](const std::string& name) {
 		return name == "pagirys"	  ? &pagirys
 			   : name == "kernave"	  ? &kernave
 			   : name == "medvegalis" ? &medvegalis
 			   : name == "ritterburg" ? &ritterburg
+			   : name == "belozersk"  ? &belozersk
 									  : nullptr;
 	};
 
@@ -238,17 +240,30 @@ TEST_CASE(
 		CHECK(to.region->text.doors[static_cast<size_t>(door)].screen == trip.stable);
 	};
 	ride("laumkiemis_stable", 0, 1, kernave, 1, 30);
-	ride("kernave_stable", 0, 3, pagirys, 1, 20);
-	ride("kernave_stable", 1, 3, medvegalis, 2, 40);
-	ride("kernave_stable", 2, 3, ritterburg, 2, 40);
+	ride("kernave_stable", 0, 4, pagirys, 1, 20);
+	ride("kernave_stable", 1, 4, medvegalis, 2, 40);
+	ride("kernave_stable", 2, 4, ritterburg, 2, 40);
 	ride("ritterburg_stable", 0, 1, kernave, 2, 40);
+	ride("kernave_stable", 3, 4, belozersk, 2, 40);
+	ride("belozersk_stable", 0, 1, kernave, 2, 40);
 	ride("medvegalis_stable", 0, 1, kernave, 2, 40);
 
 	checkCoaches(pagirys, *tables, find, errors);
 	checkCoaches(kernave, *tables, find, errors);
 	checkCoaches(medvegalis, *tables, find, errors);
 	checkCoaches(ritterburg, *tables, find, errors);
+	checkCoaches(belozersk, *tables, find, errors);
 	CHECK(errors.empty());
+
+	// A Slavic or Germanic town's coaches rest on the seventh day (plan slavic-town).
+	const auto sunday = std::ranges::find(tables->buildings, std::string("belozersk_stable"), &BuildingRow::id);
+	const std::uint8_t days = sunday->coaches[0].weekdays;
+	sunday->coaches[0].weekdays = 1U << 6U;
+	checkCoaches(belozersk, *tables, find, errors);
+	REQUIRE(errors.size() == 1);
+	CHECK(errors[0].find("on the seventh day, a day off in slavic towns") != std::string::npos);
+	errors.clear();
+	sunday->coaches[0].weekdays = days;
 
 	const auto stable = std::ranges::find(tables->buildings, std::string("kernave_stable"), &BuildingRow::id);
 	stable->coaches.clear();

@@ -18,7 +18,7 @@
 # only by the water, the forest north of the Šventupė, east of the Juodupis and in the south-west, the lanes, the
 # square (dirt, radius 15). The mill's rise: terrain.py raise 205 345 18 1.5, flatten 205 345 6. The Šventupė's bed
 # raised to 0.75 m under the water within 6 m of the west edge, so that an arrival from Medvėgalis there can wade out
-# (plan pagan-town). Plan kernave-districts: flattened under the church (341 299 7.5) and the post mill (367 344 5),
+# (plan pagan-town), and within 6 m of the east edge, for one from Belozersk (plan slavic-town). Plan kernave-districts: flattened under the church (341 299 7.5) and the post mill (367 344 5),
 # the lanes painted road, 349,308 to 349,258 and 320,319 to 359,354, the church's forecourt dirt. Plan kernave-guilds: flattened
 # under Water (368 320 7), Earth (373 281 7), Body (322 361 6.5) and Mind (372 266 7.5).
 # Plan order-town: the road north to Ritterburg from the Germanic lane's end (349 258) over a ford in the Šventupė (its
@@ -55,6 +55,8 @@ edge south pagirys 5
 edge west medvegalis 7
 # The road north to Ritterburg (its `edge south kernave 7`; plan order-town).
 edge north ritterburg 7
+# The east road to Belozersk (its `edge west kernave 7`; plan slavic-town).
+edge east belozersk 7
 
 # ---- placed (plan kernave-city)
 # The palisade arc round the town's south half (radius 78 round the square), its gates on the west road, the river

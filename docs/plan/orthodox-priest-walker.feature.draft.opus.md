@@ -1,6 +1,6 @@
 # An Orthodox priest walks Belozersk, by the cerkvė
 
-Status: draft 2026-12-22, size M, needs [slavic-town](slavic-town.feature.draft.opus.md) first.
+Status: draft 2026-12-22, size M, needs [slavic-town](slavic-town.feature.md) first.
 
 ## Idea
 

@@ -1,0 +1,24 @@
+# slavic-town: Kernavė's east road to its edge, the travel prompt to Belozersk (7 days), the arrival on its west road,
+# then back.
+map kernave
+at 508 285
+face 270
+time 10:00
+wait 2
+hold W 1s
+wait 2
+expect screen == travel
+key Space
+wait 30
+expect map == belozersk
+expect day == 8
+expect x < 12
+turn right 180
+hold W 1s
+wait 2
+expect screen == travel
+key Space
+wait 30
+expect map == kernave
+expect day == 15
+expect x > 500

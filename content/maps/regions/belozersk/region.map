@@ -1,0 +1,1057 @@
+# Belozersk (plan slavic-town; game-lore.md, The duke's errand): a Slavic prince's town, seven days east of Kernavė. The
+# White Lake west, the river out of the north-east into it; in the river's bend, on a bluff 9 m over the water, the
+# wooden kremlin (its gate south, water north and east). Under its gate the trading quarter, open, without a wall: the
+# market square, streets to all sides (the west road is the way from Kernavė), izbas with their porches to the street;
+# the landing on the river west of the kremlin; the post mill on a rise at the east lane's end; fields south; spruce
+# forest north of the river, east and south. A track fords the river east of the town to a glade in the north-east forest.
+# Room left for later plans: the prince and his boyar in the terem (its door 303,185.75; plan slavic-prince); the church's door
+# (315.8,198.95), a market, a tavern and a smith in the izbas round the square, none has a door yet (plan
+# slavic-shops); the bathhouse on the bank between the landing and the lake, about 213,190 (plan banya); the Hunter's
+# master in the glade, 450,90, or by the square (plan promotion-quests).
+# Its first draft by tools/map/region_gen.py (plan map-tools):
+#   tools/map/region_gen.py belozersk --seed 41 --hills 14 --flat 303,274,60 --lake 104,176,60 --river 514,150;475,168;430,206;392,236;367,222;362,185;350,150;316,134;276,135;230,150;180,164 --road 0,286;60,291;120,289;180,277;235,273;303,274
+# From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
+# After it (terrain.py's grids, by a one-off script not kept): the hills again, 14 m at most; the town's ground evened out
+# at 3.6 m, the bluff level at 9 m with a ramp of 40 m to the gate; the lake 4 m and the river 2.6 m deep, 26 m wide,
+# ragged shores, the ford (-0.35 m); the bed 0.75 m under the water along the map's edge, so that an arrival there can
+# wade out; surfaces by height and slope, the forests, the fields' strips (10 m ploughed, 2 m balks), the lanes.
+region belozersk
+title Belozersk
+faction slavic
+wake pagirys # the party down wakes in Laumkiemis (plan map-common)
+heights heights.png scale 0.01 base -20
+surfaces surfaces.png
+surface 0 grass
+surface 1 dirt
+surface 2 sand
+surface 3 road
+surface 4 rock
+surface 5 lakebed
+surface 6 field
+surface 7 forest
+surface 8 moss
+water 0
+# The start: on the square, looking up at the kremlin.
+start 303 285 yaw 0
+
+# The west road to Kernavė (its `edge east belozersk 7`).
+edge west kernave 7
+
+# ---- placed (plan slavic-town)
+# The market square: the sweep well, carts and barrels of the traders.
+decor well_sweep 309.5 266.5 yaw 30
+decor cart_hay 294.5 265 yaw 40
+decor cart 311.5 282.5 yaw 200
+decor cart 295.5 281 yaw 320
+decor barrel_stack 293 278.8 yaw 60
+decor barrel 298.2 283.6
+decor barrel_stack 314.5 272 yaw 95
+decor barrel 313.4 280
+# The post mill on a rise at the east lane's end, open to the wind.
+decor windmill_post 428 296 yaw 160
+decor cart_hay 420 290 yaw 300
+# The stable on the west road where it comes into the town, its door on the road: the coach to Kernavė.
+decor stable 197 264 yaw 0
+door 197 266.5 screen belozersk_stable yaw 180
+decor haystack 187 262
+# The landing on the river below the kremlin: three piers, wares off the boats.
+decor pier 226 171.2 yaw 197
+decor pier 241 167.2 yaw 197
+decor pier 257 161.2 yaw 202
+decor barrel_stack 234 172 yaw 20
+decor barrel_stack 247.5 173 yaw 100
+decor barrel 236.4 173
+decor cart 229 176 yaw 250
+decor cart 262 170 yaw 80
+# The lake's fishing pier.
+decor pier 160 238 yaw 150
+# Life: hens in the yards, dogs, sparrows on the square, cows and goats on the meadow west, crows over the fields.
+monster hen 283 263 count 3 radius 2 wander 4
+monster hen 322 332 count 4 radius 2 wander 4
+monster hen 360 272 count 3 radius 2 wander 4
+monster dog 306 292 wander 7
+monster dog 262 240 wander 8
+monster dog 308 199 wander 5
+monster sparrow 299 270 count 5 radius 3 wander 4
+monster cow 190 320 count 4 radius 5 wander 5
+monster goat 214 300 count 3 radius 3 wander 4
+monster crow 360 380 count 4 radius 7 wander 8
+monster crow 250 376 count 3 radius 6 wander 8
+# Fences between the south lane and the fields.
+decor fence 288 375 yaw 90
+decor fence 288 377 yaw 90
+decor fence 288 379 yaw 90
+decor fence 288 381 yaw 90
+decor fence 288 383 yaw 90
+decor fence 288 385 yaw 90
+decor fence 288 387 yaw 90
+decor fence 288 389 yaw 90
+decor fence 288 391 yaw 90
+decor fence 288 393 yaw 90
+decor fence 288 395 yaw 90
+decor fence 288 397 yaw 90
+decor fence 288 399 yaw 90
+decor fence 288 401 yaw 90
+decor fence 288 403 yaw 90
+decor fence 288 405 yaw 90
+decor fence 328 375 yaw 90
+decor fence 328 377 yaw 90
+decor fence 328 379 yaw 90
+decor fence 328 381 yaw 90
+decor fence 328 383 yaw 90
+decor fence 328 385 yaw 90
+decor fence 328 387 yaw 90
+decor fence 328 389 yaw 90
+decor fence 328 391 yaw 90
+decor fence 328 393 yaw 90
+decor fence 328 395 yaw 90
+decor fence 328 397 yaw 90
+decor fence 328 399 yaw 90
+decor fence 328 401 yaw 90
+decor fence 328 403 yaw 90
+decor fence 328 405 yaw 90
+decor fence 328 407 yaw 90
+decor fence 328 409 yaw 90
+decor fence 328 411 yaw 90
+# Herbs and berries (plan foraging).
+forage bilberry 400 90 count 4 radius 4
+forage bilberry 470 100 count 3 radius 3
+forage lingonberry 436 120 count 3 radius 3
+forage chanterelle 210 452 count 4 radius 4
+forage chanterelle 360 460 count 3 radius 3
+forage fly_agaric 480 330 count 2 radius 2
+forage wormwood 150 300 count 3 radius 2.5
+forage st_johns_wort 230 320 count 3 radius 3
+
+# decor.py place --set slavic_kremlin --at 303.0,190.0 --turn 0 --block kremlin --height 9
+decor kremlin_gate 303 209.2
+decor kremlin_wall 309.4 209.2
+decor kremlin_wall 296.6 209.2
+decor kremlin_wall 315.8 209.2
+decor kremlin_wall 290.2 209.2
+decor kremlin_wall 322.2 209.2
+decor kremlin_wall 283.8 209.2
+decor kremlin_wall 325.4 206 yaw 90
+decor kremlin_wall 325.4 199.6 yaw 90
+decor kremlin_wall 325.4 193.2 yaw 90
+decor kremlin_wall 325.4 186.8 yaw 90
+decor kremlin_wall 325.4 180.4 yaw 90
+decor kremlin_wall 325.4 174 yaw 90
+decor kremlin_wall 322.2 170.8 yaw 180
+decor kremlin_wall 315.8 170.8 yaw 180
+decor kremlin_wall 309.4 170.8 yaw 180
+decor kremlin_wall 303 170.8 yaw 180
+decor kremlin_wall 296.6 170.8 yaw 180
+decor kremlin_wall 290.2 170.8 yaw 180
+decor kremlin_wall 283.8 170.8 yaw 180
+decor kremlin_wall 280.6 174 yaw 270
+decor kremlin_wall 280.6 180.4 yaw 270
+decor kremlin_wall 280.6 186.8 yaw 270
+decor kremlin_wall 280.6 193.2 yaw 270
+decor kremlin_wall 280.6 199.6 yaw 270
+decor kremlin_wall 280.6 206 yaw 270
+decor kremlin_tower 325.4 209.2 yaw 45
+decor kremlin_tower 325.4 190 yaw 90
+decor kremlin_tower 325.4 170.8 yaw 135
+decor kremlin_tower 280.6 170.8 yaw 225
+decor kremlin_tower 280.6 190 yaw 270
+decor kremlin_tower 280.6 209.2 yaw 315
+decor kremlin_terem 303 182
+decor kremlin_church 315.8 192.5
+decor izba 290.5 188
+decor granary 289.5 199.5 yaw 90
+decor well_sweep 298 196
+decor cart_hay 294 203 yaw 60
+decor barrel_stack 293.2 195.4
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 316.2,257.1 --turn 322 --block yard_1
+decor izba 316.2 257.1 yaw 322
+decor granary 324.1 251.85 yaw 322
+decor barrel_stack 311.96 255.06 yaw 52
+decor cart 319.84 261.21 yaw 337
+decor flower_bed 315.64 263.01 yaw 322
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 320.2,286.9 --turn 233 --block yard_2
+decor izba 320.2 286.9 yaw 233
+decor granary 325.58 294.71 yaw 233
+decor barrel_stack 322.17 282.62 yaw 323
+decor cart 316.15 290.61 yaw 248
+decor flower_bed 314.28 286.45 yaw 233
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 287.5,288.9 --turn 134 --block yard_3
+decor izba 287.5 288.9 yaw 134
+decor granary 278.94 292.99 yaw 134
+decor barrel_stack 291.41 291.51 yaw 224
+decor cart 284.47 284.32 yaw 149
+decor flower_bed 288.87 283.12 yaw 134
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 269.2,263.0 --turn 359 --block yard_4
+decor izba 269.2 263 yaw 359
+decor granary 272.36 254.05 yaw 359
+decor barrel_stack 264.58 263.92 yaw 89
+decor cart 274.58 264.09 yaw 14
+decor flower_bed 272.31 268.06 yaw 359
+# end decor.py
+
+# decor.py place --set slavic_yard --at 250.0,262.9 --turn 0 --block yard_5
+decor izba 250 262.9
+decor haystack 247.5 254.9
+decor cart_hay 256 261.9 yaw 350
+decor barrel 246 265.4
+# end decor.py
+
+# decor.py place --set slavic_yard --at 230.6,263.3 --turn 2 --block yard_6
+decor izba 230.6 263.3 yaw 2
+decor haystack 227.82 255.39 yaw 2
+decor cart_hay 236.56 262.09 yaw 352
+decor barrel 226.69 265.94 yaw 2
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 211.4,264.2 --turn 3 --block yard_7
+decor izba 211.4 264.2 yaw 3
+decor granary 213.92 255.06 yaw 3
+decor barrel_stack 206.86 265.44 yaw 93
+decor cart 216.84 264.92 yaw 18
+decor flower_bed 214.86 269.03 yaw 3
+# end decor.py
+
+# decor.py place --set slavic_yard --at 256.0,283.9 --turn 180 --block yard_8
+decor izba 256 283.9 yaw 180
+decor haystack 258.5 291.9 yaw 180
+decor cart_hay 250 284.9 yaw 170
+decor barrel 260 281.4 yaw 180
+# end decor.py
+
+# decor.py place --set slavic_yard --at 237.3,284.1 --turn 181 --block yard_9
+decor izba 237.3 284.1 yaw 181
+decor haystack 239.94 292.06 yaw 181
+decor cart_hay 231.32 285.2 yaw 171
+decor barrel 241.26 281.53 yaw 181
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 218.5,284.8 --turn 183 --block yard_10
+decor izba 218.5 284.8 yaw 183
+decor granary 215.98 293.94 yaw 183
+decor barrel_stack 223.04 283.56 yaw 273
+decor cart 213.06 284.08 yaw 198
+decor flower_bed 215.04 279.97 yaw 183
+# end decor.py
+
+# decor.py place --set slavic_yard --at 343.5,289.6 --turn 174 --block yard_11
+decor izba 343.5 289.6 yaw 174
+decor haystack 345.15 297.82 yaw 174
+decor cart_hay 337.43 289.97 yaw 164
+decor barrel 347.74 287.53 yaw 174
+# end decor.py
+
+# decor.py place --set slavic_yard --at 362.5,291.6 --turn 174 --block yard_12
+decor izba 362.5 291.6 yaw 174
+decor haystack 364.15 299.82 yaw 174
+decor cart_hay 356.43 291.97 yaw 164
+decor barrel 366.74 289.53 yaw 174
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 381.9,293.2 --turn 177 --block yard_13
+decor izba 381.9 293.2 yaw 177
+decor granary 378.43 302.03 yaw 177
+decor barrel_stack 386.55 292.44 yaw 267
+decor cart 376.56 291.92 yaw 192
+decor flower_bed 378.97 288.04 yaw 177
+# end decor.py
+
+# decor.py place --set slavic_yard --at 350.8,269.3 --turn 354 --block yard_14
+decor izba 350.8 269.3 yaw 354
+decor haystack 349.15 261.08 yaw 354
+decor cart_hay 356.87 268.93 yaw 344
+decor barrel 346.56 271.37 yaw 354
+# end decor.py
+
+# decor.py place --set slavic_yard --at 369.5,271.2 --turn 355 --block yard_15
+decor izba 369.5 271.2 yaw 355
+decor haystack 367.71 263.01 yaw 355
+decor cart_hay 375.56 270.73 yaw 345
+decor barrel 365.3 273.34 yaw 355
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 292.2,321.0 --turn 96 --block yard_16
+decor izba 292.2 321 yaw 96
+decor granary 282.94 318.96 yaw 96
+decor barrel_stack 293.68 325.47 yaw 186
+decor cart 292.63 315.53 yaw 111
+decor flower_bed 296.84 317.29 yaw 96
+# end decor.py
+
+# decor.py place --set slavic_yard --at 313.4,321.6 --turn 277 --block yard_17
+decor izba 313.4 321.6 yaw 277
+decor haystack 321.04 318.14 yaw 277
+decor cart_hay 315.12 327.43 yaw 267
+decor barrel 310.43 317.93 yaw 277
+# end decor.py
+
+# decor.py place --set slavic_yard --at 295.2,340.3 --turn 99 --block yard_18
+decor izba 295.2 340.3 yaw 99
+decor haystack 287.69 344.02 yaw 99
+decor cart_hay 293.27 334.53 yaw 89
+decor barrel 298.29 343.86 yaw 99
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 316.3,340.5 --turn 276 --block yard_19
+decor izba 316.3 340.5 yaw 276
+decor granary 325.56 342.54 yaw 276
+decor barrel_stack 314.82 336.03 yaw 6
+decor cart 315.87 345.97 yaw 291
+decor flower_bed 311.66 344.21 yaw 276
+# end decor.py
+
+# decor.py place --set slavic_yard --at 296.0,357.5 --turn 89 --block yard_20
+decor izba 296 357.5 yaw 89
+decor haystack 287.96 359.86 yaw 89
+decor cart_hay 295.1 351.48 yaw 79
+decor barrel 298.43 361.54 yaw 89
+# end decor.py
+
+# decor.py place --set slavic_yard --at 316.8,361.2 --turn 267 --block yard_21
+decor izba 316.8 361.2 yaw 267
+decor haystack 324.92 359.12 yaw 267
+decor cart_hay 317.48 367.24 yaw 257
+decor barrel 314.51 357.07 yaw 267
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 251.3,235.9 --turn 127 --block yard_22
+decor izba 251.3 235.9 yaw 127
+decor granary 242.31 238.92 yaw 127
+decor barrel_stack 254.87 238.97 yaw 217
+decor cart 248.85 230.99 yaw 142
+decor flower_bed 253.37 230.34 yaw 127
+# end decor.py
+
+# decor.py place --set slavic_yard --at 240.7,217.7 --turn 115 --block yard_23
+decor izba 240.7 217.7 yaw 115
+decor haystack 234.51 223.35 yaw 115
+decor cart_hay 237.26 212.68 yaw 105
+decor barrel 244.66 220.27 yaw 115
+# end decor.py
+
+# decor.py place --set slavic_yard --at 282.0,237.9 --turn 317 --block yard_24
+decor izba 282 237.9 yaw 317
+decor haystack 285.63 230.34 yaw 317
+decor cart_hay 287.07 241.26 yaw 307
+decor barrel 277.37 237 yaw 317
+# end decor.py
+
+# decor.py place --set slavic_yard_granary --at 270.4,226.1 --turn 309 --block yard_25
+decor izba 270.4 226.1 yaw 309
+decor granary 279.28 222.77 yaw 309
+decor barrel_stack 266.73 223.15 yaw 39
+decor cart 273.02 230.93 yaw 324
+decor flower_bed 268.53 231.73 yaw 309
+# end decor.py
+
+# decor.py place --set slavic_yard --at 260.1,212.0 --turn 295 --block yard_26
+decor izba 260.1 212 yaw 295
+decor haystack 266.29 206.35 yaw 295
+decor cart_hay 263.54 217.02 yaw 285
+decor barrel 256.14 209.43 yaw 295
+# end decor.py
+
+# decor.py scatter --kind tree_spruce:4,tree_pine:3,tree_birch:3,bush_hazel,fern --surface forest --density 52 --seed 3 --block woods
+decor tree_spruce 377.77 489.61 yaw 115
+decor tree_pine 15.54 361.97 yaw 91
+decor tree_spruce 338.18 476.91 yaw 32
+decor bush_hazel 449.78 52.39 yaw 273
+decor tree_spruce 149.49 446.02 yaw 251
+decor tree_spruce 290.29 471.59 yaw 90
+decor tree_birch 86.52 493.75 yaw 306
+decor tree_birch 310.72 496.93 yaw 122
+decor tree_spruce 494.2 362.57 yaw 269
+decor tree_birch 361.45 26.56 yaw 196
+decor tree_pine 253.54 64.21 yaw 348
+decor tree_pine 194.8 465.64 yaw 139
+decor tree_pine 279.93 471.77 yaw 33
+decor bush_hazel 380.88 484.94 yaw 299
+decor tree_spruce 416.34 419.91 yaw 267
+decor tree_pine 45.12 86.51 yaw 254
+decor tree_spruce 477.1 124.88 yaw 70
+decor tree_pine 479.71 64.52 yaw 193
+decor fern 342.1 452.97 yaw 21
+decor tree_spruce 275.1 451.17 yaw 51
+decor tree_birch 301.21 89.04 yaw 312
+decor tree_spruce 275.6 4.59 yaw 337
+decor tree_spruce 212.84 433.82 yaw 45
+decor tree_pine 227.17 446.86 yaw 53
+decor tree_birch 274.9 439.14 yaw 140
+decor bush_hazel 39.82 443.62 yaw 42
+decor bush_hazel 69.47 59.07 yaw 346
+decor tree_birch 369.04 6.28 yaw 129
+decor bush_hazel 315.45 461.78 yaw 60
+decor tree_spruce 96.03 75.93 yaw 332
+decor tree_spruce 436.3 506.19 yaw 2
+decor bush_hazel 420.13 107.37 yaw 201
+decor bush_hazel 256.78 474.43 yaw 68
+decor tree_spruce 11.01 339.64 yaw 310
+decor fern 71.39 407.02 yaw 48
+decor tree_spruce 382.33 32.83 yaw 298
+decor fern 117.42 95.79 yaw 255
+decor tree_spruce 353.75 450.89 yaw 3
+decor tree_spruce 218.84 482.32 yaw 166
+decor fern 483.34 23.42 yaw 184
+decor tree_pine 372.27 1.58 yaw 119
+decor tree_spruce 333.27 24.49 yaw 80
+decor tree_spruce 166.01 63.1 yaw 16
+decor tree_spruce 411.08 490.74 yaw 278
+decor tree_pine 490.53 213.33 yaw 346
+decor tree_spruce 91.75 452.36 yaw 291
+decor tree_spruce 44.44 406.17 yaw 117
+decor tree_pine 484.11 400.46 yaw 20
+decor tree_birch 98.5 444 yaw 61
+decor tree_spruce 267.41 43.02 yaw 348
+decor tree_spruce 136.51 427.08 yaw 134
+decor tree_spruce 498.92 457.63 yaw 122
+decor tree_birch 28.34 59.58 yaw 23
+decor bush_hazel 23.44 93.1 yaw 74
+decor tree_spruce 461.61 486.53 yaw 207
+decor tree_pine 194.43 20.66 yaw 37
+decor tree_birch 20 96.02 yaw 282
+decor tree_pine 23.5 67.66 yaw 27
+decor tree_spruce 301.7 18.91 yaw 255
+decor tree_spruce 134.51 476.56
+decor tree_birch 283.21 465.75 yaw 58
+decor tree_pine 332.07 61.13 yaw 101
+decor bush_hazel 134.77 448.34 yaw 280
+decor tree_birch 368.71 30.86 yaw 38
+decor tree_birch 28.28 120.27 yaw 116
+decor tree_spruce 479.65 501.93 yaw 254
+decor tree_spruce 400.57 442.54 yaw 243
+decor tree_pine 75.37 92.27 yaw 186
+decor tree_spruce 511.54 94.34 yaw 122
+decor tree_spruce 2.03 404.14 yaw 173
+decor tree_pine 20.25 494.61 yaw 37
+decor tree_spruce 329.61 33.31 yaw 65
+decor tree_birch 110.96 54.45 yaw 42
+decor tree_pine 29.66 450.93 yaw 174
+decor tree_spruce 61.99 381.83 yaw 247
+decor tree_spruce 32.38 13.2 yaw 149
+decor tree_pine 507.61 372.25 yaw 339
+decor tree_spruce 290.85 37.79 yaw 175
+decor tree_spruce 448.6 69.44 yaw 109
+decor tree_spruce 424.26 464.09 yaw 53
+decor tree_spruce 511.02 440.47 yaw 89
+decor tree_birch 472.3 230.02 yaw 13
+decor tree_spruce 262.11 484.04 yaw 159
+decor tree_pine 156.32 45.64 yaw 257
+decor tree_spruce 473.4 52.88 yaw 133
+decor tree_spruce 477.7 299.16 yaw 260
+decor tree_pine 484.39 36.52 yaw 69
+decor tree_spruce 408.05 28.31 yaw 105
+decor fern 446.57 40.03 yaw 350
+decor tree_spruce 13.62 451.63 yaw 286
+decor tree_spruce 493.38 204.48 yaw 8
+decor tree_birch 333.48 472.59 yaw 207
+decor tree_birch 51.97 29.42 yaw 96
+decor tree_pine 384.92 478.59 yaw 202
+decor tree_pine 507.87 177.02 yaw 181
+decor tree_spruce 503.25 2 yaw 243
+decor tree_spruce 45.45 105.63 yaw 324
+decor fern 41.66 447.54 yaw 200
+decor tree_pine 48.35 465.33 yaw 202
+decor tree_spruce 434.14 434.81 yaw 15
+decor tree_birch 500.84 448.56 yaw 243
+decor tree_pine 30.09 391.1 yaw 327
+decor tree_pine 177.97 53.07 yaw 79
+decor tree_spruce 7.95 511.19 yaw 350
+decor tree_birch 426.72 81.13 yaw 138
+decor tree_pine 444.97 437.88 yaw 339
+decor fern 411.32 79.38 yaw 203
+decor tree_birch 442.25 119.71 yaw 189
+decor tree_spruce 331.62 36.96 yaw 263
+decor tree_pine 294.96 463.83 yaw 265
+decor fern 230.02 65.23 yaw 186
+decor tree_spruce 501.96 478.57 yaw 242
+decor tree_pine 398.88 497.49 yaw 152
+decor tree_birch 319.95 440.09 yaw 138
+decor tree_spruce 221.51 460.04 yaw 211
+decor bush_hazel 111.18 447.99 yaw 303
+decor tree_spruce 472.29 234.47 yaw 28
+decor tree_spruce 201.69 487.12 yaw 167
+decor tree_spruce 455.49 13.12 yaw 194
+decor tree_spruce 219.9 99.69 yaw 180
+decor fern 198.18 489.79 yaw 305
+decor tree_spruce 26.94 10.12 yaw 72
+decor tree_pine 372.26 16.05 yaw 114
+decor tree_pine 305.11 433.44 yaw 100
+decor tree_spruce 291.67 454.01 yaw 172
+decor tree_spruce 302.8 510.72 yaw 335
+decor fern 227.95 467.26 yaw 303
+decor fern 183.19 461.1 yaw 159
+decor fern 395.79 463.03 yaw 171
+decor tree_pine 184.15 29.3 yaw 174
+decor tree_spruce 386.45 70.4 yaw 343
+decor tree_birch 353.41 498.93 yaw 311
+decor tree_birch 482.65 220.31 yaw 58
+decor tree_pine 20.91 129.26 yaw 345
+decor tree_spruce 156.61 39.31 yaw 68
+decor fern 304.72 26.54 yaw 41
+decor tree_spruce 264.68 109.77 yaw 80
+decor tree_spruce 452.74 43.01 yaw 191
+decor tree_pine 248.54 489.2 yaw 196
+decor tree_spruce 510.05 36.41 yaw 188
+decor tree_pine 293.36 477.17 yaw 350
+decor tree_spruce 163.18 507.67 yaw 346
+decor tree_birch 159.89 473.03 yaw 12
+decor tree_birch 97.83 31.42 yaw 70
+decor tree_birch 468.12 66.4 yaw 212
+decor tree_spruce 28.73 483.88 yaw 211
+decor tree_pine 329.9 48.64 yaw 269
+decor bush_hazel 156.97 93.81 yaw 352
+decor tree_pine 67.84 44.37 yaw 309
+decor tree_birch 16.33 0.82 yaw 241
+decor tree_spruce 365.18 12.28 yaw 292
+decor tree_pine 485.92 286 yaw 333
+decor tree_birch 495.99 128.2 yaw 349
+decor bush_hazel 418.28 436.24 yaw 36
+decor tree_spruce 64.39 15.45 yaw 85
+decor fern 501.71 115.79 yaw 292
+decor tree_spruce 342.4 76.02 yaw 112
+decor bush_hazel 429.36 471.17 yaw 88
+decor tree_spruce 503.47 383.79 yaw 313
+decor bush_hazel 87.79 470.45 yaw 68
+decor tree_pine 450.66 58.44 yaw 62
+decor fern 424.48 430.17 yaw 20
+decor tree_pine 216.86 491.74 yaw 237
+decor tree_spruce 234.6 499.29 yaw 338
+decor tree_pine 39.27 474.45 yaw 118
+decor bush_hazel 227.75 456.58 yaw 197
+decor fern 64.04 450.88 yaw 74
+decor tree_spruce 41 67.34 yaw 176
+decor tree_spruce 179.41 101.68 yaw 324
+decor tree_pine 392.89 3.91 yaw 190
+decor tree_pine 78.13 492.64 yaw 137
+decor bush_hazel 488.49 308.35 yaw 331
+decor tree_birch 490.55 460.3 yaw 281
+decor tree_spruce 305.32 12.51 yaw 201
+decor tree_birch 0.4 485.41 yaw 164
+decor bush_hazel 155.2 72.98 yaw 340
+decor tree_spruce 155.6 66.44 yaw 348
+decor tree_spruce 339.49 444.5 yaw 273
+decor fern 431.63 54.71 yaw 79
+decor tree_birch 493.41 224.38 yaw 198
+decor tree_birch 28.54 401.07 yaw 336
+decor tree_birch 479.35 7.68 yaw 250
+decor tree_pine 414.99 12.34 yaw 88
+decor tree_spruce 144.29 88.38 yaw 320
+decor tree_birch 67.36 385.81 yaw 157
+decor tree_pine 8.53 420.68 yaw 120
+decor tree_pine 252.04 79.49 yaw 249
+decor tree_spruce 462.63 13.36 yaw 194
+decor tree_spruce 288.45 76.28 yaw 116
+decor tree_pine 283.13 435.63 yaw 314
+decor tree_pine 1.73 389.62 yaw 6
+decor tree_spruce 70.75 92.46 yaw 172
+decor tree_pine 484.8 233.7 yaw 206
+decor tree_pine 139.95 73.16 yaw 116
+decor tree_pine 351.37 90.11 yaw 116
+decor tree_pine 374.91 501.7 yaw 106
+decor tree_birch 274.96 10.75 yaw 204
+decor tree_birch 312.11 105.13 yaw 134
+decor fern 255.07 508.39 yaw 151
+decor bush_hazel 410.24 456.25 yaw 62
+decor tree_pine 47.46 336.09 yaw 13
+decor tree_spruce 113.98 495.75 yaw 286
+decor bush_hazel 431.92 0.16 yaw 337
+decor tree_birch 367.16 112.75 yaw 158
+decor tree_spruce 445.5 64.58 yaw 72
+decor fern 428.41 101.97 yaw 33
+decor tree_birch 174.44 441.67 yaw 24
+decor tree_pine 47.21 52.26 yaw 139
+decor tree_spruce 155.37 450.41 yaw 209
+decor tree_spruce 402.68 114.05 yaw 76
+decor tree_birch 490.43 340.49 yaw 7
+decor tree_spruce 46.01 427.09 yaw 315
+decor tree_spruce 499.29 22.27 yaw 63
+decor tree_spruce 323.72 97.07 yaw 221
+decor fern 206.14 500.63 yaw 40
+decor tree_birch 223.86 27.59 yaw 73
+decor tree_birch 126.99 16.01 yaw 252
+decor fern 500.89 66.91 yaw 212
+decor tree_birch 22.31 124.97 yaw 89
+decor tree_birch 111.49 501.45 yaw 355
+decor tree_birch 488.69 30.8 yaw 215
+decor bush_hazel 256.65 57.36 yaw 222
+decor tree_spruce 197.16 17.28 yaw 42
+decor tree_birch 511.18 195.4 yaw 9
+decor tree_spruce 276.41 425.51 yaw 310
+decor tree_spruce 39.15 104.92 yaw 244
+decor tree_spruce 24.03 36.77 yaw 35
+decor bush_hazel 479.43 375.29 yaw 226
+decor fern 493.78 122.39 yaw 29
+decor tree_spruce 42.34 414.16 yaw 328
+decor tree_pine 89.12 57.17 yaw 162
+decor tree_pine 320.18 478.15 yaw 192
+decor tree_birch 53.02 426.52 yaw 210
+decor fern 110.62 71.04 yaw 311
+decor tree_birch 377.59 92.76 yaw 296
+decor tree_birch 409.48 449.37 yaw 155
+decor tree_spruce 29.02 105.04 yaw 127
+decor tree_spruce 319.04 484.27 yaw 285
+decor fern 61.48 459.9 yaw 348
+decor tree_spruce 504.38 357.4 yaw 227
+decor tree_pine 279.28 40.34 yaw 251
+decor tree_spruce 179.5 32.45 yaw 120
+decor tree_pine 237.5 62.71 yaw 177
+decor tree_birch 281.02 62.22 yaw 272
+decor tree_spruce 443.51 60.6 yaw 265
+decor tree_pine 498 238.94 yaw 120
+decor tree_birch 60.51 18.98 yaw 206
+decor fern 137.27 38.09 yaw 72
+decor bush_hazel 36.84 65.72 yaw 48
+decor tree_pine 500.53 266.59 yaw 140
+decor tree_spruce 184.2 421.1 yaw 339
+decor tree_spruce 108.07 46.45 yaw 133
+decor tree_spruce 220.33 448.01 yaw 117
+decor tree_spruce 197.28 484.09 yaw 21
+decor tree_birch 471.47 441.95 yaw 127
+decor tree_spruce 431.89 500.41 yaw 58
+decor tree_spruce 71.16 81.75 yaw 185
+decor tree_pine 38.79 110.45 yaw 91
+decor tree_spruce 384 508.29 yaw 218
+decor tree_pine 458.63 500.81 yaw 328
+decor tree_spruce 498.79 403.96 yaw 33
+decor tree_pine 367.28 432.23 yaw 219
+decor bush_hazel 491.99 17.72 yaw 18
+decor bush_hazel 26.38 25.29 yaw 161
+decor bush_hazel 21.45 370.44 yaw 141
+decor tree_birch 109.98 469.65 yaw 175
+decor tree_birch 510.96 130.47 yaw 131
+decor tree_spruce 8.73 361.37 yaw 106
+decor tree_spruce 382.02 19.52 yaw 153
+decor fern 41.16 24.05 yaw 157
+decor tree_birch 482.72 336.76 yaw 199
+decor tree_pine 277.61 495.79 yaw 344
+decor tree_pine 296.87 504.55 yaw 80
+decor tree_pine 397.89 119.9 yaw 256
+decor tree_spruce 187.67 64 yaw 288
+decor tree_spruce 407.67 498.04 yaw 104
+decor tree_spruce 204.3 39.14 yaw 294
+decor tree_pine 348.64 496.22 yaw 15
+decor tree_spruce 506.91 252.48 yaw 346
+decor tree_spruce 72.01 10.79 yaw 61
+decor bush_hazel 19.85 442.71 yaw 64
+decor tree_pine 168.71 67.89 yaw 258
+decor tree_pine 491.49 411.57 yaw 290
+decor tree_spruce 28.97 407.44 yaw 332
+decor tree_spruce 482.91 103.72 yaw 311
+decor tree_birch 140.13 34.68 yaw 217
+decor tree_birch 451.15 116.05 yaw 136
+decor tree_pine 438.69 473.94 yaw 223
+decor fern 289.92 448.17 yaw 9
+decor tree_spruce 36.01 40.98 yaw 42
+decor tree_pine 76.83 445.19 yaw 62
+decor tree_pine 154.43 7.43 yaw 225
+decor tree_spruce 274.49 105.75 yaw 99
+decor tree_spruce 415.61 64.46 yaw 69
+decor tree_spruce 39.08 32.37 yaw 130
+decor fern 50.55 42.97 yaw 62
+decor tree_birch 493.79 343.32 yaw 176
+decor tree_spruce 485.47 330.76 yaw 230
+decor tree_spruce 1.07 61.98 yaw 136
+decor tree_spruce 355.01 87.27 yaw 141
+decor tree_spruce 345.73 63.1 yaw 334
+decor bush_hazel 350.76 463.62 yaw 158
+decor tree_birch 486.27 361.99 yaw 144
+decor tree_spruce 446.79 164.2 yaw 143
+decor tree_spruce 161.72 6.74 yaw 160
+decor tree_spruce 454.78 491.12 yaw 255
+decor tree_spruce 128.14 509.59 yaw 120
+decor tree_spruce 364.34 8.29 yaw 307
+decor tree_spruce 5.09 121.15 yaw 32
+decor tree_pine 103.6 469.44 yaw 106
+decor tree_birch 364.5 109.26 yaw 261
+decor tree_pine 435.44 79.21 yaw 276
+decor tree_spruce 511.07 347.64 yaw 136
+decor tree_pine 18.75 28.98 yaw 87
+decor bush_hazel 503.39 216.87 yaw 6
+decor fern 157.2 27.24 yaw 135
+decor tree_spruce 45.87 444.19 yaw 54
+decor fern 268.25 47.75 yaw 335
+decor tree_spruce 482.66 438.69 yaw 249
+decor tree_birch 498.91 16.7 yaw 207
+decor tree_pine 23.84 76.59 yaw 71
+decor tree_pine 247.25 28.71 yaw 300
+decor tree_spruce 184.83 429.69 yaw 250
+decor tree_birch 155.97 54.43 yaw 358
+decor tree_birch 135.04 17.11 yaw 336
+decor fern 4.4 71.74 yaw 191
+decor tree_birch 429.44 62.44 yaw 238
+decor tree_spruce 50.95 341.14 yaw 270
+decor tree_spruce 403.47 448.8 yaw 124
+decor tree_pine 289.97 60.17 yaw 209
+decor tree_spruce 489.43 453.61 yaw 238
+decor tree_spruce 218.3 28.18 yaw 13
+decor tree_spruce 173.9 84.95 yaw 286
+decor tree_pine 184.45 498.92 yaw 24
+decor tree_pine 117.92 100.63 yaw 9
+decor tree_spruce 80.27 95.45 yaw 324
+decor tree_spruce 234.13 459.88 yaw 77
+decor tree_spruce 436.73 489.89 yaw 22
+decor tree_birch 200.69 13.01 yaw 269
+decor tree_pine 46.58 371.71 yaw 295
+decor bush_hazel 275.53 29.22 yaw 74
+decor tree_birch 222.73 419.32 yaw 287
+decor tree_pine 268.59 463.06 yaw 3
+decor tree_spruce 314.59 16.18 yaw 269
+decor tree_birch 373.06 463.68 yaw 110
+decor tree_birch 54.58 348.19 yaw 266
+decor tree_spruce 178.84 8.43 yaw 337
+decor tree_birch 502.08 305.82 yaw 302
+decor tree_pine 31.77 340.88 yaw 38
+decor bush_hazel 34.99 407.78 yaw 240
+decor tree_pine 187.38 481.06 yaw 275
+decor tree_spruce 11.96 459.61 yaw 5
+decor tree_pine 3.41 408 yaw 339
+decor bush_hazel 397.51 432.65 yaw 206
+decor tree_spruce 366.14 75.49 yaw 68
+decor tree_birch 101.78 63.82 yaw 269
+decor tree_spruce 409.27 111.46 yaw 91
+decor tree_pine 189.26 13.89 yaw 162
+decor bush_hazel 490.64 433.34 yaw 87
+decor tree_pine 336.36 46.44 yaw 291
+decor tree_spruce 60.18 485.52 yaw 227
+decor tree_birch 145.76 26.52 yaw 89
+decor tree_spruce 64.22 432.49 yaw 316
+decor bush_hazel 356.64 102.98 yaw 298
+decor tree_pine 467.77 47.36 yaw 308
+decor tree_birch 485.54 228.84 yaw 215
+decor tree_pine 31.42 63.46 yaw 208
+decor tree_pine 494.51 474.14 yaw 115
+decor tree_spruce 252.94 35.1 yaw 312
+decor tree_pine 149.65 55.62 yaw 281
+decor tree_pine 104 508.2 yaw 334
+decor tree_pine 227.69 428.2 yaw 279
+decor tree_spruce 239.95 434.44 yaw 170
+decor tree_birch 484.73 309.72 yaw 197
+decor tree_birch 387.85 15.39 yaw 359
+decor tree_spruce 403.56 482.69 yaw 77
+decor tree_pine 293.46 70.86 yaw 247
+decor tree_spruce 377.53 38.91 yaw 297
+decor tree_pine 261.45 427.31 yaw 170
+decor tree_spruce 285.03 17.56 yaw 321
+decor tree_birch 416.06 508.7 yaw 293
+decor tree_pine 511.99 452.21 yaw 137
+decor tree_pine 488.71 504.01 yaw 244
+decor tree_pine 307.78 442.13 yaw 34
+decor tree_pine 477.73 345.67 yaw 283
+decor tree_pine 430.91 460.14 yaw 41
+decor tree_pine 141.23 500.77 yaw 269
+decor tree_pine 249.12 501.57 yaw 159
+decor tree_spruce 172.92 5.77 yaw 44
+decor tree_pine 147.12 504.19 yaw 48
+decor tree_birch 505.82 277.99 yaw 317
+decor tree_birch 181.1 97.08 yaw 109
+decor tree_birch 372.13 113.79 yaw 341
+decor tree_birch 321.27 38.61 yaw 13
+decor tree_spruce 54.36 405.99 yaw 66
+decor fern 100.47 435.83 yaw 118
+decor tree_birch 420.7 21.31 yaw 80
+decor tree_pine 51.79 378.36 yaw 266
+decor tree_birch 68.45 469.97 yaw 231
+decor fern 223.21 56.88 yaw 178
+decor tree_birch 471.52 503.03 yaw 171
+decor tree_birch 65.18 97.73 yaw 147
+decor tree_spruce 393.4 504.72 yaw 82
+decor tree_spruce 413.58 45.7 yaw 307
+decor tree_birch 232.12 468.8 yaw 294
+decor tree_spruce 401.67 462.68 yaw 267
+decor tree_spruce 34.99 83.19 yaw 71
+decor tree_spruce 37.87 53.74 yaw 28
+decor tree_spruce 426.88 50.28 yaw 142
+decor tree_spruce 443.3 50.52 yaw 29
+decor tree_pine 53.76 362.39 yaw 11
+decor tree_birch 19.73 73.67 yaw 303
+decor fern 327.34 461.19 yaw 128
+decor fern 431.49 248.43 yaw 332
+decor bush_hazel 98.72 469.69 yaw 148
+decor tree_birch 59.26 96.72 yaw 307
+decor tree_spruce 440.99 139.89 yaw 197
+decor tree_pine 255.07 441.4 yaw 148
+decor tree_birch 502.73 71.32 yaw 56
+decor tree_spruce 295.48 510.58 yaw 135
+decor tree_pine 70.8 487.17 yaw 178
+decor bush_hazel 467.34 437.1 yaw 236
+decor tree_birch 135.13 97.69 yaw 354
+decor fern 499.56 89.98 yaw 179
+decor tree_spruce 484.17 5.97 yaw 102
+decor bush_hazel 290.13 91.48 yaw 272
+decor tree_birch 128.4 106.29 yaw 147
+decor tree_birch 141.14 27.16 yaw 276
+decor tree_spruce 25.44 469.64 yaw 287
+decor tree_pine 250.38 435.4 yaw 197
+decor tree_pine 245.59 425.18 yaw 42
+decor bush_hazel 368.97 48.98 yaw 233
+decor tree_birch 98.88 53.21 yaw 251
+decor tree_spruce 234.62 2.2 yaw 102
+decor tree_birch 217.06 68.24 yaw 190
+decor tree_pine 74.17 474.46 yaw 60
+decor tree_birch 485.01 93.54 yaw 339
+decor tree_birch 416.9 111.44 yaw 255
+decor tree_spruce 40.77 496.02 yaw 132
+decor tree_spruce 445 2.73 yaw 89
+decor tree_birch 11.76 120.52 yaw 122
+decor tree_pine 447.18 451.16 yaw 294
+decor tree_spruce 44.6 360.19 yaw 187
+decor tree_birch 302.46 506.05 yaw 220
+decor bush_hazel 109.15 25.8 yaw 70
+decor tree_birch 465.77 89.01 yaw 27
+decor tree_birch 78.49 482.56 yaw 225
+decor tree_pine 65.12 89.12 yaw 85
+decor tree_birch 481.55 353.32 yaw 215
+decor tree_spruce 95.47 458.8 yaw 213
+decor tree_spruce 73.35 455.67 yaw 139
+decor tree_birch 274.48 112.6 yaw 270
+decor fern 9.8 28.07 yaw 219
+decor tree_birch 377.82 471.6 yaw 309
+decor tree_birch 507.41 491.93 yaw 238
+decor tree_pine 121.64 470.72 yaw 329
+decor fern 445.66 447.37 yaw 323
+decor tree_spruce 231.52 15.71 yaw 19
+decor tree_spruce 215.23 94.24 yaw 250
+decor tree_pine 494.87 67.69 yaw 196
+decor tree_birch 312.31 434.69 yaw 249
+decor tree_spruce 152.13 503.6 yaw 253
+decor tree_birch 126.29 45.57 yaw 286
+decor bush_hazel 442.05 465.48 yaw 320
+decor bush_hazel 369.3 96.46 yaw 99
+decor tree_birch 66.18 19.63 yaw 352
+decor bush_hazel 209 74.89 yaw 274
+decor tree_birch 307.68 429.48 yaw 238
+decor tree_pine 205.85 35.44 yaw 102
+decor tree_pine 12.28 484.35 yaw 314
+decor tree_spruce 502.08 349.01 yaw 250
+decor tree_birch 504.62 41.72 yaw 226
+decor tree_pine 322.54 502.84 yaw 234
+decor tree_birch 148.52 1.53 yaw 309
+decor tree_pine 58.92 394.53 yaw 280
+decor tree_pine 433.12 14.19 yaw 139
+decor fern 190.43 34.83 yaw 147
+decor tree_spruce 486.8 444.47 yaw 349
+decor tree_birch 53.87 353.93 yaw 48
+decor tree_birch 325.06 50.7
+decor tree_birch 181.67 85.75 yaw 358
+decor tree_spruce 292.77 7.79 yaw 295
+decor tree_pine 56.4 66.91 yaw 15
+decor tree_birch 104.22 450.79 yaw 16
+decor fern 402.27 16.53 yaw 314
+decor tree_pine 346.59 449.54 yaw 314
+decor tree_spruce 261.89 3.86 yaw 246
+decor bush_hazel 192.82 486.8 yaw 139
+decor tree_spruce 347.54 41.94 yaw 222
+decor tree_spruce 149.03 98.8 yaw 165
+decor tree_pine 405.82 61.38 yaw 229
+decor fern 352.88 117.46 yaw 98
+decor fern 508.94 83.64 yaw 41
+decor tree_spruce 1.55 36.02 yaw 295
+decor tree_spruce 109.31 14.32 yaw 251
+decor tree_spruce 3 90.4 yaw 22
+decor fern 500.23 367.25 yaw 222
+decor tree_pine 182.1 467.99 yaw 137
+decor tree_pine 397.24 72.16 yaw 233
+decor tree_spruce 318.48 497.68 yaw 268
+decor tree_birch 106.44 460.82 yaw 83
+decor tree_birch 262.23 489.33 yaw 327
+decor tree_birch 142.67 477.69 yaw 49
+decor tree_birch 213.83 458.39 yaw 272
+decor tree_spruce 374.87 62.21 yaw 17
+decor bush_hazel 161.07 81.75 yaw 334
+decor tree_pine 392.5 79.43 yaw 306
+decor tree_pine 42.4 398.01 yaw 109
+decor tree_birch 4.77 484.73 yaw 208
+decor tree_spruce 510.18 316.22 yaw 214
+decor bush_hazel 468.89 469.06 yaw 47
+decor tree_birch 62.77 397.08 yaw 179
+decor bush_hazel 181.31 37.4 yaw 38
+decor tree_pine 17.47 436.92 yaw 249
+decor tree_spruce 60.67 401.41 yaw 139
+decor fern 383.9 496.89 yaw 306
+decor tree_spruce 494.2 336.35 yaw 270
+decor tree_pine 18.5 118.45 yaw 103
+decor fern 227.7 72.07 yaw 267
+decor tree_spruce 360.41 483.96 yaw 149
+decor tree_birch 144.66 99.46 yaw 85
+decor tree_birch 120.99 68.85 yaw 80
+decor fern 396 509.93 yaw 45
+decor tree_spruce 87.71 26.69 yaw 80
+decor bush_hazel 491.32 350.2 yaw 165
+decor fern 169.8 465.23 yaw 161
+decor tree_spruce 338.72 458.53 yaw 53
+decor tree_spruce 44.38 463.77 yaw 33
+decor bush_hazel 492.56 263.72 yaw 190
+decor tree_spruce 478.5 116.15 yaw 143
+decor tree_spruce 373.06 23.92 yaw 61
+decor tree_birch 257.1 102.12 yaw 80
+decor bush_hazel 109.08 61.64 yaw 59
+decor fern 487.65 88.73 yaw 162
+decor tree_pine 19.34 21.67 yaw 200
+decor tree_birch 365.64 452.35 yaw 108
+decor fern 29.62 433.37 yaw 131
+decor tree_spruce 281.19 429.03 yaw 298
+decor tree_pine 174.49 39.83 yaw 152
+decor tree_spruce 119.7 443.64 yaw 87
+decor tree_pine 55.41 422.26 yaw 9
+decor tree_pine 238.83 11.21 yaw 289
+decor bush_hazel 28.4 77.02 yaw 201
+decor tree_pine 303.49 66.71 yaw 10
+decor tree_birch 224.87 505.26 yaw 132
+decor tree_spruce 476.58 234.65 yaw 35
+decor bush_hazel 80.03 29.6 yaw 140
+decor tree_birch 27.46 16.56 yaw 210
+decor tree_birch 198.05 29.89 yaw 160
+decor tree_spruce 413.05 503 yaw 153
+decor fern 75.11 29.48 yaw 3
+decor tree_pine 17 482.6 yaw 200
+decor tree_spruce 436.46 510.41 yaw 285
+decor tree_birch 293.5 12.25 yaw 236
+decor tree_spruce 29.67 456.5 yaw 187
+decor tree_birch 1.64 124.01 yaw 309
+decor bush_hazel 176.05 12.31 yaw 98
+decor tree_pine 215.54 496.7 yaw 252
+decor tree_spruce 505.74 426.04 yaw 113
+decor tree_spruce 476.15 73.06 yaw 21
+decor tree_birch 289.73 500.08 yaw 257
+decor tree_pine 272.53 442.8 yaw 222
+decor tree_spruce 22.06 484.94 yaw 172
+decor tree_pine 213.2 26.27 yaw 328
+decor tree_spruce 302.93 459.64 yaw 62
+decor tree_spruce 203.91 471.96 yaw 260
+decor tree_pine 134.08 443.37 yaw 95
+decor tree_birch 461.54 460.01 yaw 190
+decor tree_pine 415.08 84.28 yaw 99
+decor tree_birch 474.04 480.56 yaw 215
+decor bush_hazel 278.63 485.22
+decor tree_spruce 16.16 90.23 yaw 60
+decor tree_pine 278.67 95.05 yaw 116
+decor tree_spruce 485.88 50.91 yaw 255
+decor tree_birch 468.21 243.74 yaw 241
+decor tree_birch 498.92 79.51 yaw 228
+decor tree_spruce 34.75 71.31 yaw 43
+decor tree_spruce 13.28 427.33 yaw 316
+decor tree_spruce 258.22 445.34 yaw 325
+decor tree_spruce 191.86 61.74 yaw 179
+decor tree_spruce 96.46 19.14 yaw 246
+decor tree_spruce 343.48 502.09 yaw 35
+decor tree_spruce 348.92 27.5 yaw 83
+decor tree_pine 477.67 286.48 yaw 303
+decor tree_birch 450.56 20.32 yaw 80
+decor tree_spruce 6.41 388.02 yaw 210
+decor tree_pine 354.13 38.82 yaw 87
+decor tree_spruce 497.65 430.16 yaw 172
+decor tree_pine 103.96 497.93 yaw 213
+decor bush_hazel 485.96 493.55 yaw 101
+decor tree_pine 248.51 18.83 yaw 241
+decor tree_pine 85.94 64.77 yaw 50
+decor tree_spruce 434.21 442.24 yaw 184
+decor tree_birch 421.71 507.13 yaw 124
+decor tree_pine 260.61 450.55 yaw 116
+decor tree_pine 110.19 487.5 yaw 4
+decor tree_spruce 504.05 273.19 yaw 226
+decor tree_birch 344.75 482.37 yaw 198
+decor tree_spruce 234 24.47 yaw 346
+decor fern 217.4 86.53 yaw 217
+decor bush_hazel 481.22 367.41 yaw 90
+decor tree_birch 508.47 432.27 yaw 132
+decor tree_spruce 488.55 295.73 yaw 286
+decor tree_spruce 481.49 494.76 yaw 259
+decor tree_birch 146.63 103.01 yaw 2
+decor tree_spruce 170.4 456.21 yaw 252
+decor tree_pine 474.41 10.61 yaw 332
+decor fern 298.61 69.87 yaw 125
+# end decor.py
+
+# decor.py scatter --kind tree_birch:4,tree_pine,bush_hazel:2,tree_linden --surface grass --area 0,215,215,420 --density 7 --seed 4 --block meadow_west --max-slope 18
+decor tree_linden 202.76 319.82 yaw 349
+decor bush_hazel 130.58 292.18 yaw 29
+decor bush_hazel 102.59 303.25 yaw 324
+decor tree_birch 202.7 351.46 yaw 187
+decor tree_linden 106.13 317.55 yaw 179
+decor tree_pine 75.24 260.87 yaw 207
+decor tree_birch 201.91 334.31 yaw 230
+decor bush_hazel 199.9 315.8 yaw 41
+decor tree_birch 41.02 309.28 yaw 350
+decor tree_birch 82.19 366.59 yaw 106
+decor tree_birch 115.49 383.15 yaw 329
+decor tree_linden 107.43 410.98 yaw 154
+decor bush_hazel 84.93 278.01 yaw 265
+decor tree_linden 84.32 394.67 yaw 38
+decor bush_hazel 50.2 231.14 yaw 88
+decor tree_birch 51.06 318.71 yaw 223
+decor bush_hazel 150.52 322.98 yaw 210
+decor tree_birch 138.64 290.92 yaw 31
+decor tree_pine 72.13 344.99 yaw 210
+decor tree_birch 13.63 261.15 yaw 222
+decor tree_birch 82.41 313.61 yaw 281
+decor tree_birch 61.23 274.85 yaw 65
+decor bush_hazel 195.03 381.57 yaw 251
+decor tree_pine 1.77 273.66 yaw 227
+# end decor.py
+
+# decor.py scatter --kind tree_birch:3,tree_linden,bush_hazel:2 --surface grass --area 215,120,470,440 --density 4 --seed 5 --block meadow_town --max-slope 18
+decor tree_linden 420.28 378.54 yaw 226
+decor tree_birch 228.75 242.68 yaw 102
+decor tree_birch 443.91 390.15 yaw 226
+decor tree_linden 387.56 139.46 yaw 177
+decor tree_birch 343.36 259.73
+decor tree_birch 297.86 377.99 yaw 42
+decor bush_hazel 393.12 263.53 yaw 53
+decor bush_hazel 457.51 247.82 yaw 132
+decor tree_birch 389.47 268.42 yaw 242
+decor tree_birch 311.01 375.53 yaw 228
+decor bush_hazel 371.19 421.12 yaw 256
+decor tree_birch 453.42 415.58 yaw 116
+decor tree_birch 340.4 297.03 yaw 353
+decor tree_birch 215.7 182.45 yaw 85
+decor tree_birch 441.88 273.76 yaw 334
+decor bush_hazel 316.74 310.1 yaw 285
+decor bush_hazel 342.85 341.05 yaw 148
+decor tree_birch 399.96 291.2 yaw 181
+# end decor.py
+
+# decor.py scatter --kind reeds --surface sand --area 20,95,225,250 --density 150 --seed 6 --block lake_reeds --spacing 1.6
+decor reeds 105.7 232.48 yaw 114
+decor reeds 169.89 136.74 yaw 104
+decor reeds 119.77 108.68 yaw 206
+decor reeds 32.84 197.22 yaw 355
+decor reeds 26.54 185.97 yaw 79
+decor reeds 130.21 110.26 yaw 152
+decor reeds 95.03 234.85 yaw 146
+decor reeds 90.9 235.89 yaw 150
+decor reeds 71.53 114.07 yaw 172
+decor reeds 97.24 234.16 yaw 298
+decor reeds 42.83 211.75 yaw 131
+decor reeds 68.72 227.98 yaw 12
+decor reeds 175.57 196.27 yaw 291
+decor reeds 159.56 125.25 yaw 255
+decor reeds 211.06 175.65 yaw 221
+decor reeds 75.2 229.4 yaw 59
+decor reeds 29.85 169.54 yaw 157
+decor reeds 24.53 184.28 yaw 213
+decor reeds 179.57 190.37 yaw 82
+decor reeds 169.48 212.12 yaw 118
+decor reeds 121.67 109.92 yaw 35
+decor reeds 51.14 220.98 yaw 301
+decor reeds 121.14 229.74 yaw 9
+decor reeds 140.57 227.9 yaw 114
+decor reeds 72.37 228.83 yaw 300
+decor reeds 36.54 202.78 yaw 300
+decor reeds 187.09 183.15 yaw 345
+decor reeds 171.38 139.89 yaw 199
+decor reeds 124.74 228.81 yaw 234
+decor reeds 36.41 155.74 yaw 355
+decor reeds 185.37 186.29 yaw 172
+# end decor.py
+
+# decor.py scatter --kind reeds:3,tree_birch --surface sand --area 260,100,512,250 --density 60 --seed 7 --block river_reeds --spacing 2
+decor reeds 369.24 162.26 yaw 84
+decor reeds 323.79 120.93 yaw 264
+# end decor.py

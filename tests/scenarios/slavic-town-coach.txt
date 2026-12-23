@@ -1,0 +1,16 @@
+# slavic-town: Belozersk's stable on a Second Day: the coach to Kernavė, 2 days, 40 gold.
+map belozersk
+day 2
+at 197 268
+face 0
+gold 45
+wait 5
+key Space
+wait 5
+expect screen == building
+shot stable
+click 53 68.4
+wait 5
+expect map == kernave
+expect day == 4
+expect gold == 5

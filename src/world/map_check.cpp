@@ -10,6 +10,7 @@
 #include <numbers>
 #include <unordered_map>
 #include <utility>
+#include "calendar.h"
 #include "links.h"
 #include "movement.h"
 #include "movers.h"
@@ -792,6 +793,10 @@ void checkCoaches(const CheckedMap& map, const Tables& tables, const FindMap& fi
 	if (region == nullptr)
 		return;
 	const std::string name = mapName(map.dir);
+	// The day off of the Slavic and Germanic towns' coaches (plan coach-schedules; design.md, Coach schedules).
+	constexpr std::uint8_t SEVENTH_DAY = 1U << (WEEKDAYS - 1);
+	const std::string& faction = region->text.header.faction.value;
+	const bool coachesRest = faction == "slavic" || faction == "germanic";
 	MapErrors found(map.dir + "/region.map");
 	const auto doorTo = [](const Region& r, const std::string& building) {
 		return std::ranges::contains(r.text.doors, building, &RegionDoor::screen);
@@ -802,6 +807,8 @@ void checkCoaches(const CheckedMap& map, const Tables& tables, const FindMap& fi
 			continue;
 		for (const CoachRoute& c : here->coaches) {
 			const std::string way = "the coach of " + here->id + " leads to " + c.region;
+			if (coachesRest && (c.weekdays & SEVENTH_DAY) != 0)
+				found.add(d.line, way + " on the seventh day, a day off in " + faction + " towns");
 			const Region* there = regionIn(find(c.region));
 			const BuildingRow* stable = tables.building(c.stable);
 			if (there == nullptr)

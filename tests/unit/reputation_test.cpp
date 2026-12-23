@@ -295,6 +295,7 @@ TEST_CASE("reputation: the regions' factions; an unknown one is an error; a cave
 	CHECK(region("pagirys").text.header.faction.value == "baltic");
 	CHECK(region("medvegalis").text.header.faction.value == "baltic");
 	CHECK(region("kernave").text.header.faction.value == "duke");
+	CHECK(region("belozersk").text.header.faction.value == "slavic");
 	MapErrors errors("m");
 	const RegionText text = parseRegionText(
 		"region r\nfaction devils\nheights h.png scale 1 base 0\nsurfaces s.png\n",

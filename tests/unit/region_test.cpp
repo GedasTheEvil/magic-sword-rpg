@@ -314,6 +314,39 @@ TEST_CASE("Medvėgalis lies seven days west of Kernavė, its fort high over the 
 	CHECK(town->heightAt(234.f, 238.f) > town->heightAt(318.f, 306.f) + 15.f);
 }
 
+TEST_CASE("Belozersk lies seven days east of Kernavė, its kremlin on a bluff in the river's bend (plan slavic-town)") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	const std::optional<Region> kernave = loadRegion(Paths::findDir(CONTENT_DIR "maps", "kernave"), *tables, errors);
+	const std::optional<Region> town = loadRegion(Paths::findDir(CONTENT_DIR "maps", "belozersk"), *tables, errors);
+	CHECK(errors.empty());
+	REQUIRE(kernave.has_value());
+	REQUIRE(town.has_value());
+	CHECK(town->text.header.title.value == "Belozersk");
+	const std::optional<Trip> east = tripOver(*kernave, Side::East, 511.7f, 285.f, 270.f);
+	REQUIRE(east.has_value());
+	CHECK(east->map == "belozersk");
+	CHECK(east->days == 7);
+	std::string error;
+	CHECK(arrivalIn(*town, *east, error).has_value());
+	CHECK(error.empty());
+	CHECK(kernave->surfaceAt(509.f, 285.f) == SurfaceKind::Road); // the road goes on
+	CHECK(town->surfaceAt(3.f, 285.f) == SurfaceKind::Road);
+	const std::optional<Trip> west = tripOver(*town, Side::West, 0.3f, 285.f, 90.f);
+	REQUIRE(west.has_value());
+	CHECK(west->map == "kernave");
+	CHECK(west->days == 7);
+	CHECK(arrivalIn(*kernave, *west, error).has_value());
+	// The rampart's ground is level (its pieces join), over the square; water north and east of it.
+	for (const float x : {278.f, 303.f, 328.f})
+		for (const float z : {169.f, 190.f, 211.f})
+			CHECK(town->heightAt(x, z) == doctest::Approx(9.f).epsilon(0.003));
+	CHECK(town->heightAt(303.f, 274.f) < 4.5f);
+	CHECK(town->heightAt(303.f, 134.f) < -1.f);
+	CHECK(town->heightAt(362.f, 185.f) < -1.f);
+}
+
 TEST_CASE("the surface kinds of plan village-map: field, forest, moss by name, each with its own minimap tone") {
 	CHECK(surfaceKindNamed("field") == SurfaceKind::Field);
 	CHECK(surfaceKindNamed("forest") == SurfaceKind::Forest);

@@ -1,0 +1,6 @@
+# Play-test of plan slavic-town: on Belozersk's market square, the street up to the kremlin's gate ahead.
+map belozersk
+at 303 285
+face 0
+time 10:00
+weather clear
