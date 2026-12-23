@@ -32,6 +32,8 @@ which the user drafts over time.
 * The Awards page shows the path.
 * Unit tests: set once, refused twice; each gate; the tier-3 row by path.
 
+* The teachers of magic from master on: plan [magic-master-teachers](magic-master-teachers.feature.draft.opus.md).
+
 ## Open questions
 
 * The choice event (who, where, when): the main quest's, the user's.

@@ -1,18 +1,67 @@
-# Traps and secret doors
+# Traps and secret doors: perception and disarm traps get their use
 
-Status: draft 2026-12-15, size M, needs nothing first. On hold: unrefined: only a note from the magic talk, to refine with the user.
+Status: draft 2026-12-15, size M, needs [dungeon-chests](dungeon-chests.feature.draft.opus.md) first.
 
 ## Idea
 
-Unrefined. From the magic talk (2026-12-15): Far Sight at grandmaster
-([magic-normal-spells](solved/magic-normal-spells.feature.md)) also shows hidden things on the minimap: traps and
-secret doors, once they exist. The skills disarm traps and perception (design.md Party) belong here too.
+Two skills taught by six people do nothing at any rank: no code reads `Skill::Perception` or `Skill::DisarmTraps`. From
+the magic talk (2026-12-15): Far Sight at grandmaster also shows traps and secret doors on the minimap. Refined 2026-12-24
+by the skill audit ([skills-audit.md](../skills-audit.md)). May be implemented without the user (2026-12-23: "drafts AND
+the implementation"); numbers open to change.
 
 ## Plan
 
-* To refine with the user: trap kinds (chests, floors, doors), what they do, finding them (perception), disarming
-  them; secret doors in indoor maps and how they are found; the map format and the checker.
+* **Power** as Identify item's (`identifyPower`): level x 1, 2, 3 by rank, a grandmaster anything. A difficulty of 1 to 20
+  on the thing. Enough power or not: no roll, no hidden luck (MM rolls).
+* **Perception** is the party's best conscious member's; it works by itself. **Disarm traps**: the selected character's.
+* **Traps**: a table `content/tables/traps.tsv`:
+
+| id | Name | Type | Damage | Hits | Condition |
+|---|---|---|---|---|---|
+| needle | Poisoned needle | poison | 2d6 | the one who opens | poisoned |
+| flame | Flame trap | fire | 4d6 | the party | |
+| frost | Frost trap | water | 4d6 | the party | |
+| stones | Falling stones | earth | 3d8 | the party | |
+| foul_air | Foul air | body | 2d6 | the party | weak |
+
+  Through `damageCharacter`, so the resistances count. One whose own perception power reaches the difficulty takes half.
+* **On a chest**: `trap KIND DIFFICULTY` at the chest's line. Perceived within 4 m: the hint says "Chest: a poisoned needle
+  in the lock (Space to disarm)". Space then: enough power disarms it for good, "Darius disarms the poisoned needle", and
+  the next opens; too little sets it off. Shift + Space opens without trying. Not perceived: the hint says nothing, opening
+  sets it off, then the chest opens all the same. The selected one is who opens.
+* **On the floor**: `trap ID SECTOR KIND DIFFICULTY` in indoor.map; a step onto the sector's floor sets it off, once.
+  Perceived within 5 m and in sight: it shows (a decor `trap_plate`, a stone set lower, with a faint glint), the hint names
+  it; Space within 2 m disarms or sets it off. Monsters never set one off. No trap kills outright: a full health party of
+  the dungeon's level loses at most a third.
+* **Secret doors**: `mover ... secret DIFFICULTY` on a mover with `trigger use` whose faces keep the wall's texture.
+  Perceived within 5 m, in sight: the hint "A hollow wall: Space to open" and a thin dark line round it. Unperceived it opens
+  too for who presses Space at it (a careful player needs no skill), but nothing tells of it. It stays open (`stay`).
+* **Far Sight at grandmaster**: traps red and secret doors white on the minimap within its radius.
+* **Saved**: `MapState::traps`: sprung or disarmed by id, a chest's by the chest's id; seen ones too. A new tag, an old
+  save: all armed. The map checker: a trap's sector exists, a secret door leads somewhere reachable, nothing a quest
+  needs lies behind one.
+* **Placed**:
+
+| Map | What |
+|---|---|
+| bat-cave | the chest: needle 2 |
+| bog-cave | the nook's chest: needle 4; the bank's chest: foul_air 8; a floor trap in the narrow way: stones 6 |
+| fire-proving-grounds | the nook's chest: flame 8; a floor trap in the way east: flame 5 |
+| bog-cave | a secret door off the root chamber's dry east side, difficulty 6, a small room of peat, a chest of level 3 |
+| fire-proving-grounds | a secret door in the west side of the hall of the first fire, difficulty 8, a keeper's cell, a chest of level 3 |
+
+* `skills.tsv` texts of both skills; design.md Party and Maps; docs of the map format.
+
+## Unit tests
+
+`tests/unit/traps_test.cpp`: power against difficulty at each rank; perceived or not; disarmed, failed, sprung once; half for
+the perceptive; the resistance cuts; the damage at most a third for the dungeon's level; the secret door both ways; save round
+trip, an old save; every shipped trap and secret door by the checker.
 
 ## Play-test
 
-* To write once refined.
+* `tests/play/traps-secret-doors.txt`: a party with a Hunter, perception 4 and disarm traps 4 at expert, before the bog
+  cave's nook.
+* The chest's needle is seen and disarmed. In the narrow way a stone plate shows; stepped on, stones fall. In the root
+  chamber a hollow wall opens.
+* `traps-secret-doors.blind.txt`: the same without the skills: nothing is told, the needle stings.

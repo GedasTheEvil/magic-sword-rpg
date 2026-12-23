@@ -385,7 +385,8 @@ listed at all. The skills:
 * Misc: alchemy, identify item, identify monster, repair, merchant, perception, disarm traps, bodybuilding (health), meditation (mana),
   learning (experience), armsmaster (all weapons). (Foraging is a knowledge: [Alchemy](#alchemy).)
 
-A skill's effect comes with the plan that uses it; the table lists them all.
+A skill's effect comes with the plan that uses it; the table lists them all. What each skill, rank, spell, condition and
+resistance does today, who teaches it and which plan fills the gap: [skills-audit.md](skills-audit.md).
 
 Misc skill rules (the user, 2026-12-20), MM7's with its rank factor (normal 1, expert 2, master 3, grandmaster 5;
 power = level x factor): Bodybuilding + power x the class's health gain, Meditation + power x its mana gain (maxima

@@ -1,18 +1,47 @@
 # Magic: the Light and Dark schools
 
-Status: draft 2026-12-15, size L, prio low, needs nothing first. On hold: unrefined: only a note from the magic talk, to refine with the user.
+Status: draft 2026-12-15, size L, prio low, needs [path-choice](path-choice.feature.draft.opus.md) first. On hold: learned only after the third promotion (path-choice); the spells below are a proposal, to be split in two plans of size M once off hold.
 
 ## Idea
 
-Unrefined, incomplete. The user, 2026-12-15: Light and Dark come late in the game and are not refined now. Learned only
-after the third promotion: Light on the Christian path, Dark (Velnias) on the Pagan path, never both (design.md The
-path). Casting and the spell table come from [magic-normal-spells](solved/magic-normal-spells.feature.md); the
-Light path's flat resistances: [light-path-resistances](light-path-resistances.feature.md).
+The user, 2026-12-15: Light and Dark come late in the game. Learned only after the third promotion: Light on the Christian
+path, Dark on the Pagan path, never both (design.md The path). Dark is the old gods' school, not Velnias's (the user,
+2026-12-17); both names are placeholders. Light targets the undead and the demons above all (the user, 2026-12-20): massive
+damage to every undead in sight, or one destroyed outright. The flat resistances are in: plan
+[light-path-resistances](light-path-resistances.feature.md). Neither school has a spell, a teacher or a book today.
 
-## Plan
+## Plan (a proposal, 2026-12-24, after MM7)
 
-* To refine with the user: the spells of each school, their ranks and numbers.
+| Light | Rank | Mana | Does |
+|---|---|---|---|
+| Shaft of Light | normal | 5 | 1d4 a level light, double on undead and demons |
+| Undoing | normal | 15 | ends every magic on the monsters in sight |
+| Lay to Rest | normal | 10 | one undead or demon: 16 + 1d16 a level |
+| Stand Still | normal | 20 | one monster held 3 seconds a level |
+| Day of Grace | expert | 30 | all six attributes + 3 a level (master 4, grandmaster 5) |
+| Dawn | master | 35 | every undead and demon in sight: 25 + 3 a level; others 25 + 1 |
+| Armour of Faith | master | 40 | all resistances, Stone Skin, Bless and Battle Song at once |
+| Last Judgement | grandmaster | 55 | destroys one undead or demon outright; once a day |
+
+| Dark (the old gods') | Rank | Mana | Does |
+|---|---|---|---|
+| Bog Mist | normal | 15 | 25 + 1d10 a level dark on one |
+| Thirsty Blade | normal | 20 | a weapon's hits give a fifth of their damage back as health |
+| Withering | normal | 25 | a monster's damage halved for a minute a level |
+| Thunder's Answer | expert | 30 | who strikes the party takes as much |
+| Splinters | expert | 30 | a fan of 5, 7, 9 splinters, 6 + 1d6 a level each |
+| Storm of the Old Gods | master | 50 | 1d25 a level on a target and all within 6 m |
+| End of Summer | master | 55 | outdoors: 50 + 1 a level on every hostile monster of the map; once a day |
+| Drinker of Souls | grandmaster | 60 | every living monster in sight: 25 + 1d8 a level, shared out as health |
+
+* A `demon` column beside `undead` in monsters.tsv with the first demon. Undead of today resist light 0: good.
+* Characters have no light resistance; that stays.
+* Sources: teachers and books or stones by path, with the third promotion.
+
+## Open questions (the user's)
+
+* The names of the two schools; the teachers; whether raising the dead as a servant fits the old gods (left out here).
 
 ## Play-test
 
-* To write once refined.
+* To write when it comes off hold.

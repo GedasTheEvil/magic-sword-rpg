@@ -1,33 +1,81 @@
-# Magic: the expert-rank spells
+# Magic: the expert-rank spells, those on effects the game has
 
-Status: draft 2026-12-15, size L, prio high, needs first: [magic-normal-spells](solved/magic-normal-spells.feature.md). On hold: unrefined: the expert spell list is incomplete.
-
-Unrefined, incomplete: only a few spells are decided; the rest of the expert list, per school, is still to be refined
-with the user, school by school as in magic-normal-spells. Do not implement before that.
+Status: draft 2026-12-15, size M, prio high, needs [skill-trainers](skill-trainers.feature.draft.opus.md) first.
 
 ## Idea
 
-The expert-rank spells of the elemental and self schools (learned with the school's skill at expert rank, from
-books and rune stones: design.md open question 1). Casting, mana, recovery, `spells.tsv` and the per-rank numbers come
-from magic-normal-spells. Light and Dark: later, not here.
+The expert-rank spells of the elemental and self schools. Refined 2026-12-24 by the skill audit
+([skills-audit.md](../skills-audit.md)) after MM6/7 and split by the work in it: here the rows on effects the code has,
+and the items, pictures and shops of the expert rank. The others:
+[monster-conditions](monster-conditions.feature.draft.opus.md) (slow, stun, fear, calm),
+[magic-expert-effects](magic-expert-effects.feature.draft.opus.md) (the ring of fire, haste, ...) and
+[water-walk](water-walk.feature.draft.opus.md). May be implemented without the user (2026-12-23: "drafts AND the
+implementation"); names and numbers open to change.
+
+Decided by the user (2026-12-15): Air and Earth Resistance (numbers as Fire Resistance's), Cure Poison, for which rune
+stones exist too; rune stones for fire, air, water and earth at expert; spirit, mind and body from expert on only from
+the Christian books.
 
 ## Plan
 
-* Decided so far (the user, 2026-12-15):
-  * **Water Walk** (water): the party walks over deep water. It answers design.md's water walking "if ever": yes.
-    Cost, length and rank effects: to refine.
-  * **Air Resistance** (air): as Fire Resistance (magic-normal-spells), for air: 2 mana, the whole party, per air
-    skill level 2 at expert, 3 at master, 5 at grandmaster (no normal rank); lasts 1 game hour per level. Cost and
-    numbers: to confirm.
-  * **Earth Resistance** (earth): as Air Resistance, for earth.
-  * **Cure Poison** (body): cures poisoned. Rune stones teach it too (design.md open question 1). Cost and rank
-    effects: to refine.
-  * **A ring of fire round the party** (fire; the user, 2026-12-22; as MM6's Ring of Fire, the name to be our own):
-    every monster within the spell's radius takes fire damage, flyers too, through all walls (design.md Magic,
-    Walls); the party is not hurt. As Tremor's code (`castTremor`), without its flyer exception. Name, cost, radius
-    and damage per rank: to refine.
-* To refine: the rest of the expert spells of fire, air, water, earth, spirit, mind and body.
+### Rows of spells.tsv
+
+Rank expert; the per-rank cells are expert, master, grandmaster (the normal one is `-`; `recovery` needs four numbers:
+repeat the expert one).
+
+| id | Name | School | Mana | Recovery | Target | Effect | Amount | Size | Length |
+|---|---|---|---|---|---|---|---|---|---|
+| air_resistance | Air Resistance | air | 2 | 2 | party | resist | 0:2 0:3 0:5 | - | 0:60 |
+| earth_resistance | Earth Resistance | earth | 2 | 2 | party | resist | 0:2 0:3 0:5 | - | 0:60 |
+| body_resistance | Body Resistance | body | 2 | 2 | party | resist | 0:2 0:3 0:5 | - | 0:60 |
+| thunderbolt | Thunderbolt | air | 10 | 3 2.5 1.5 | monster | bolt | 0:1d8 | - | - |
+| flying_stone | Flying Stone | earth | 9 | 3 2.5 1.5 | monster | bolt | 0:1d9 | - | - |
+| ice_spear | Ice Spear | water | 8 | 3 2.5 1.5 | monster | bolt | 4:1d6 | - | - |
+| blight | Blight | body | 7 | 3 2.5 1.5 | monster | bolt | 6:1d5 | - | - |
+| cure_poison | Cure Poison | body | 6 | 2 | character | cure poisoned | - | 60 1440 - | - |
+| lift_curse | Lift Curse | spirit | 6 | 2 | character | cure cursed | - | 60 1440 - | - |
+| free_limbs | Free Limbs | mind | 8 | 2 | character | cure paralysed | - | 60 1440 - | - |
+| battle_song | Battle Song | spirit | 8 | 2 | party | damage | 2:1 | - | 60:5 60:15 1440:60 |
+
+* The effect `damage` exists (a potion's): Battle Song's is the first spell with it; the stronger of the two counts.
+* An expert does not get back the choice between ranks: a spell is cast at the caster's own rank, as now.
+* Body Resistance stands in MM7 at normal; here at expert beside the other two, since potions already give it early.
+
+### Items
+
+* Books for all eleven (`books.tsv`, letters and Latin), rune stones for air, earth and water rows and Cure Poison
+  (`runes.tsv`, signs round the school's), a scroll each and a rune stick for those with a stone (`scrolls.tsv`, level 5,
+  rank **expert**). Price: a book 40 x mana, at least 160; a stone 15 % less; a scroll or stick a third of the book.
+* Pictures by `tools/textures/spells.py --only items` and `icons`: `book_<school>_expert`, `rune_<school>_expert`, an
+  icon a spell. Look at each at the grid's size.
+
+### Sold
+
+| Who | What |
+|---|---|
+| Audrius (L), Vėjas (K) | Air Resistance, Thunderbolt: stones; Vėjas books too |
+| Rusnė (K) | Ice Spear: stone, book |
+| Visvaldas (M) | Earth Resistance, Flying Stone: stones |
+| Hedwig (K) | Cure Poison: stone, book; Body Resistance, Blight: books |
+| Ambrosius (R) | every expert book, 1 each: the only place for spirit and mind |
+| Skaistė (K) | scrolls of Cure Poison, Lift Curse, Free Limbs, Thunderbolt, 2 each |
+
+Kernavė's Earth, Spirit and Mind guilds stay at normal (the user, design.md, Magic guilds).
+
+* The causes: poisoned and cursed come from drinks and later monsters, paralysed from plan
+  [monster-spells](monster-spells.feature.draft.opus.md). Until it is in, Free Limbs has nothing to free: keep the row,
+  sell its book and scroll only once monster-spells is implemented (whichever plan is later adds them).
+* design.md Magic: an expert table; open question 1.
+
+## Unit tests
+
+`tests/unit/magic_test.cpp`: each row loads and does its number at expert, master, grandmaster; a normal caster cannot
+learn one, an expert can; the resistance adds to the right one and the stronger of spell and potion counts; a poison too
+old stays; every spell has a teacher item that is sold somewhere (Free Limbs aside until its cause exists).
 
 ## Play-test
 
-* To write once the spell list is refined.
+* `tests/play/magic-expert.txt`: Eglė an expert of air, water and earth, Bruno of spirit and body, all with the books in
+  their packs and the reading; east of the bog's edge, wolves near.
+* Learn from the books, look at the spellbook's pages, throw Thunderbolt, Flying Stone and Ice Spear at the wolves.
+* Drink an Essence of poison, cast Cure Poison.
