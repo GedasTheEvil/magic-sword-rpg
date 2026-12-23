@@ -1578,6 +1578,15 @@ monster drowned_walker 386 134
 monster drowned_walker 374 141
 monster drowned_ghost 381 141
 
+# The forest's wolves (plan wolves), far from the village, the tracks and the forage spots: a pair in the east, a pack
+# north-east of the bog, the big pack with its leader in the south-east corner.
+monster wolf 440 325 count 2 radius 3 wander 10
+monster wolf 474 78 count 3 radius 4 wander 8
+monster wolf_grey 477 74 wander 8
+monster wolf 462 440 count 3 radius 5 wander 8
+monster wolf_grey 466 446 count 2 radius 3 wander 8
+monster wolf_leader 470 440 wander 6
+
 # Forage (plan foraging; reagents.tsv's plants): chanterelles under the pines east of the river and in the north, fly
 # agarics among them; bilberries and lingonberries at the bog's edge; St John's wort and wormwood on the grass by the
 # fields west of the village; linden blossom under the lindens nearest the village. The herb woman's quest (plan

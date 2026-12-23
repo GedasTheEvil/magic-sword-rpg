@@ -54,11 +54,12 @@ struct FightEvent {
 		Coins, // a corpse looted
 		Bite, // monster bites (or strikes)
 		Die, // monster dies
+		Notice, // monster notices the party, the first of its kind to (plan wolves: a pack howls once)
 		Cast, // a spell cast (plan magic-normal-spells)
 		SpellHit, // a spell's missile or blast hit a monster
 	};
 	Kind kind = Kind::Message;
-	int monster = -1; // Bite, Die
+	int monster = -1; // Bite, Die, Notice
 	std::string text; // Message
 };
 

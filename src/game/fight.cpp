@@ -57,7 +57,7 @@ struct Fight::Shape {
 struct Fight::Look {
 	std::shared_ptr<Shape> shape;
 	Texture texture;
-	Sound bite, die;
+	Sound bite, die, notice;
 };
 
 Fight::Fight(FightState& state, bool sound) : state_(state), sound_(sound) {
@@ -206,6 +206,10 @@ void Fight::play() {
 			if (look != nullptr)
 				look->die.Play(0.8f);
 			break;
+		case FightEvent::Kind::Notice:
+			if (look != nullptr)
+				look->notice.Play(0.7f);
+			break;
 		}
 	}
 }
@@ -237,6 +241,9 @@ Fight::Look* Fight::lookFor(const MonsterRow& row, std::vector<std::string>& err
 		const std::string die = Paths::find(MEDIA_DIR "sounds/monsters", row.model + "_die.wav");
 		if (std::filesystem::exists(die))
 			look->die.Load(die.c_str());
+		const std::string notice = Paths::find(MEDIA_DIR "sounds/monsters", row.model + "_wake.wav"); // plan wolves
+		if (std::filesystem::exists(notice))
+			look->notice.Load(notice.c_str());
 	}
 	return (looks_[row.id] = std::move(look)).get();
 }

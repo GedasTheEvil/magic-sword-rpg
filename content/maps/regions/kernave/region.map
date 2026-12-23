@@ -1102,3 +1102,8 @@ decor rock_low 353.6 58.7 yaw 30
 decor rock_flat 351.5 62.4 yaw 80
 decor rock_low 354.4 62.9 yaw 170
 decor rock_tall 357 59.6 yaw 300
+
+# plan wolves: the pack that came upon the merchant still hunts the forest east of the bell, out of sight of it and of
+# the road.
+monster wolf 428 46 count 3 radius 4 wander 10
+monster wolf_grey 432 42 wander 10

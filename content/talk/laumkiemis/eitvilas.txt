@@ -14,6 +14,10 @@ topic bog Raganų raistas
 The witches' bog, in the forest beyond the river. The pools are shallow, you can wade them, but I would not go there
 after dark. Lights dance over the water at night, and they are not fireflies.
 
+topic wolves The wolves
+They keep to the deep forest, past the bog and south-east where no track goes. Two you can face. If you hear one howl and
+another answer, that is a pack: stand with your backs to a tree, and keep together. A man at a walk does not outrun them.
+
 # Plan knowledge: he teaches the party to read and keep maps.
 teaches cartography
 

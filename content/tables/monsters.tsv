@@ -61,6 +61,8 @@ cow	Cow	cow	1	cow		2.8		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1		
 cow_set	Cow	cow	2	cow_set		2.69		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1			6											yes
 donkey	Donkey	donkey	1	donkey		1.84		animal	30	3	0	1d2	2.2	4												timid	reckless	12	1			6											yes
 wolf	Wolf	wolf	1	wolf		1.68			26	4	8	2d4	4.5	55												hostile	wary	18	2			8											yes
+wolf_grey	Grey wolf	wolf	2	wolf	wolf_grey	1.9			40	6	10	2d6	4.5	100												hostile	wary	18	2			8											yes
+wolf_leader	Pack leader	wolf	3	wolf	wolf_leader	2.15			64	10	13	3d6	4.8	200												hostile	reckless	22	2			8											yes
 goat	Goat	goat	1	goat		1.2		animal	16	2	0	1d2	2.8	3												timid	reckless	12	1			6											yes
 dog	Village spitz	dog	1	dog_spitz		0.92		animal	18	2	0	1d2	4.5	4												timid	reckless	15	1			8											yes
 dog_laika	Laika	dog	2	dog_laika		1.1		animal	18	2	0	1d2	4.5	4												timid	reckless	15	1			8											yes

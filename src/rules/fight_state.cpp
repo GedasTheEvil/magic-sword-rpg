@@ -13,6 +13,7 @@
 #include <format>
 #include <limits>
 #include <map>
+#include <set>
 #include <string>
 #include <utility>
 
@@ -233,12 +234,24 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 		return;
 	}
 	const PartySpot party = spot(p);
+	const auto after = [](const Monster& m) {
+		return m.alive() &&
+			(m.state == MonsterState::Chase || m.state == MonsterState::Attack || m.state == MonsterState::Shoot);
+	};
+	// Families already on the party before this update: they called when the first of them noticed it.
+	std::set<std::string> called;
+	for (const Monster& m : monsters_.all)
+		if (after(m))
+			called.insert(m.row->family);
 	for (const MonsterEvent& e : monsters_.update(world_, ground, party, seconds, rng_))
 		if (e.kind == MonsterEvent::Kind::Bite && bites)
 			bite(p, e.monster);
 		else if (e.kind == MonsterEvent::Kind::Shot && bites)
 			shoot(p, e.monster);
-		else if (e.kind == MonsterEvent::Kind::Wasted)
+		else if (e.kind == MonsterEvent::Kind::Noticed) {
+			if (called.insert(monsters_.all[static_cast<size_t>(e.monster)].row->family).second)
+				sound(FightEvent::Kind::Notice, e.monster);
+		} else if (e.kind == MonsterEvent::Kind::Wasted)
 			died(p, e.monster);
 	flyMissiles(p, seconds);
 }
