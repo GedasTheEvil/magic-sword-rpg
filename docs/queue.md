@@ -25,22 +25,27 @@ mechanics (is every skill implemented and useful: drafts, after Might and Magic 
    * Known: Ritterburg's stable, barn and granary are Baltic log models and its houses share one shape; the terem's
      small black triangles; Dobrava's headscarf looks like a helmet (all portraits with that scarf).
 7. [ ] Mechanics: every skill, at every rank: is it in the game, does it do something, can it be learned and used? Drafts
-   for the gaps, rules after Might and Magic 6 or 7, never their names, text or art. This also proposes the content of the
-   unrefined drafts (magic-expert, magic-master, monster-spells, monster-conditions, traps-secret-doors).
-8. [ ] Implement the drafts of steps 6 and 7 that need no decision of the user, in batches of five.
+   for the gaps, rules after Might and Magic 6 or 7, never their names, text or art. Then build them: the user, 2026-12-23,
+   asked whether the missing skills and spells may be built without a review: "drafts AND the implementation". This also
+   refines and builds the held drafts that are missing skills or spells: magic-expert first, then magic-master,
+   magic-grandmaster, magic-light-dark; monster-spells, monster-conditions and traps-secret-doors as far as a skill or
+   spell needs them. Split what is above size M. Each choice taken is noted in its plan.
+8. [ ] Implement the drafts of steps 6 and 7, in batches of five; of step 6 only those that need no decision of the user.
 9. [ ] Low priority, if time is left: windmill-sails, night-lights, morning-mist, draw-distance, shadow-distance, far-lod,
-   nature-ambience and animal-sounds.
+   nature-ambience, animal-sounds, map-music.
 
 ## Waits for the user
 
-* On hold or with open questions: magic-*, monster-spells, monster-conditions, monster-time-of-day, traps-secret-doors,
-  path-choice, path-hostility, fort-church, fort-temple, sorcerer-proofs, sacred-forest-hunt, alchemy-grey,
-  alchemy-grandmaster. Write a proposal into the draft, do not implement.
-* map-music: which tracks, and leave to download them. No download of any media without the user's leave.
+* On hold or with open questions: monster-time-of-day, path-choice, path-hostility, fort-church, fort-temple,
+  sorcerer-proofs, sacred-forest-hunt, and alchemy-grey and alchemy-grandmaster unless the skill audit counts them as
+  missing ranks of the alchemy skill. Write a proposal into the draft, do not implement.
 * Every verdict, so no release: the version stays 0.54.0-dev.
 
 ## Rules while the user is away
 
+* Downloads: CC0 sounds and music are allowed (the user, 2026-12-23: "YES!"). Only CC0, checked on the file's own page, with
+  source and author noted as `media/sounds/music/CREDITS.md` does; no login, no account. Other licences (CC-BY too) and
+  other media (models, pictures) wait for the user.
 * A design question that comes up: the smallest choice that can be undone, noted in the plan; if there is none, skip the
   plan and note why.
 * `main` is pushed after every batch at least, with the normal checks. A lane that fails twice for the same reason is parked
