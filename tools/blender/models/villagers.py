@@ -356,6 +356,31 @@ ROSTER = {
         face=dict(skin="#c89672", eye="#4a4a3a", hair="#e4e2dc", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.3,
                   cloth=LINEN, trim="#6a4a2a", bg="#5a6458", female=False),
         height=1.7, walker=False),
+    # ---- Medvėgalis' chief and sanctuary (plan pagan-chief)
+    "skirmantas": dict(  # the chief, about 55: iron-grey hair, a long grey-brown beard, broad; dark moss wool, a red band
+        macros=dict(gender=1.0, age=0.74, muscle=0.8, weight=0.6,
+                    targets={"head/head-square": 0.6, "chin/chin-width-incr": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#c48e6a", eye="#5a7080", hair="#7c7468", hair_style="short", hair_asset="short04", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.5,
+                  cloth="#3a4430", trim=RED_TRIM, bg="#4a3a30", female=False),
+        height=1.86, walker=False),
+    "almantas": dict(  # the krivis, about 80: white hair and beard, gaunt; white linen, a woad band
+        macros=dict(gender=1.0, age=0.92, muscle=0.36, weight=0.36,
+                    targets={"head/head-oval": 0.5, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#cea082", eye="#7090a0", hair="#eeebe4", hair_style="short", hair_asset="short02", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.4,
+                  cloth=LINEN, trim=WOAD, bg="#5a4632", female=False),
+        height=1.77, walker=False),
+    "austeja": dict(  # the elder vaidilutė, about 45: brown hair in a bun, a rue wreath; white linen
+        macros=dict(gender=0.0, age=0.66, muscle=0.45, weight=0.46, cupsize=0.5, firmness=0.4,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#dcac8a", eye="#4a6a5a", hair="#6e5034", hair_style="bun", hair_asset="rehmanpolanski_hair_bun_brown", beard=None, brow=0.85,
+                  cloth=LINEN, trim="#d8b048", bg="#6a5038", female=True, headgear="wreath", wreath="#4c6a34"),
+        height=1.67, walker=False),
+    "rasa": dict(  # the young vaidilutė at the fire, about 22: flaxen braids, a rue wreath, a white linen dress
+        macros=dict(gender=0.0, age=0.48, muscle=0.45, weight=0.45, cupsize=0.5, firmness=0.55,
+                    targets={"head/head-invertedtriangular": 0.3}),
+        face=dict(skin="#ecc09e", eye="#4e82a0", hair="#c4a060", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.7,
+                  cloth=LINEN, trim="#d8b048", bg="#6c7c54", female=True, headgear="wreath", wreath="#4c6a34"),
+        height=1.66, walker=True, model="vaidilute_1"),
     # ---- Laumkiemis' guards (plan village-guards): hunters in fur
     "norbutas": dict(  # about 40: a brown full beard, broad
         macros=dict(gender=1.0, age=0.62, muscle=0.8, weight=0.6,

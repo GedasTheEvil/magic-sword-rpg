@@ -1,0 +1,6 @@
+# Plan pagan-chief: on Medvėgalis' fort, the chief's hall ahead; the grove is north-east, down the ramp. All know Baltic.
+map medvegalis
+know baltic
+at 170 197
+face 310
+time 11:00

@@ -1,0 +1,21 @@
+# Almantas, the krivis of Medvėgalis' grove (plan pagan-chief): the high priest of the old gods, he speaks Baltic and the
+# Olden tongue. Later the pagan path's teacher; no services yet.
+greeting
+Sit. The fire has already told me you are tired; you may tell me the rest, or not. I am in no hurry. At my age one is
+either in no hurry or a fool.
+
+topic krivis The krivis
+A vaidila keeps one fire. A krivis listens to all of them. When I send my crooked staff to a village, the village
+comes. I have sent it four times. I pray there is no fifth.
+
+topic fire The eternal fire
+Older than the fort. Older than the name of the hill. Perkūnas lit the oak, and somebody's grandmother had the sense
+to carry a branch home and feed it. Everything we know began with that woman.
+
+topic gods The old gods
+Perkūnas in the thunder, Žemyna under the plough, Gabija on your own hearth. They do not ask you to believe in them.
+Does the rain ask?
+
+topic cross The cross
+A god who died and rose: every field of rye does it. I would have made room for him by the fire. It is his servants who
+will not sit beside anyone.

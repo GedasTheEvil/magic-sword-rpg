@@ -794,6 +794,8 @@ def hair_parts(face, head, objs, cards=None):
             objs.append(old_parts(head, lambda p: p.torus((0, 0.012, 1.722), 0.112, 0.006,
                                                           rot=Matrix.Rotation(-0.42, 4, "X"), flat=1.12),
                                   "scarf_band", trim))
+    if gear == "wreath":
+        wreath_parts(face, head, objs)
     if face.get("earrings"):
         p = Parts()
         for side in (-1, 1):
@@ -815,6 +817,31 @@ def hair_parts(face, head, objs, cards=None):
             p.loft([(1.33, 0.25, 0.15, 0.02), (1.40, 0.22, 0.13, 0.02), (1.48, 0.13, 0.1, 0.02),
                     (1.56, 0.08, 0.075, 0.02)])
         objs.append(shell(head, "hood", cloth, 0.032, [((0, -0.07, 1.66), (0, 1, -0.3))], extra=cape, voxel=0.004))
+
+
+def wreath_parts(face, head, objs):
+    """A wreath on the hair (plan pagan-chief, a vaidilute's): leaves in the `wreath` colour round a twisted ring, small
+    flowers in the trim's colour among them."""
+    leaf = material("wreath_" + face["wreath"], hexc(face["wreath"]), rough=0.8, noise=0.35, scale=60, bump=0.3)
+    bloom = material("bloom_" + face["trim"], hexc(face["trim"]), rough=0.7)
+    centre, tilt = V((0, 0.014, 1.742)), Matrix.Rotation(-0.3, 4, "X")
+    rx, ry = 0.099, 0.121
+
+    def at(a, out=0.0, up=0.0):
+        return centre + tilt @ V(((rx + out) * math.sin(a), -(ry + out) * math.cos(a), up))
+
+    def leaves(p):
+        for k in range(64):
+            a = 2 * math.pi * k / 64
+            side = (-1, 0, 1)[k % 3]
+            rot = tilt @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(side * 0.6, 4, "Y")
+            p.ellipsoid(at(a, 0.003 * (k % 2), side * 0.008), (0.017, 0.007, 0.009), rot=rot, seg=8)
+
+    def blooms(p):
+        for k in range(11):
+            p.sphere(at(2 * math.pi * k / 11, 0.011, 0.007 * (-1) ** k), 0.0075, seg=8)
+    objs.append(old_parts(head, leaves, "wreath", leaf))
+    objs.append(old_parts(head, blooms, "wreath_blooms", bloom))
 
 
 def veil_parts(face, head, objs):

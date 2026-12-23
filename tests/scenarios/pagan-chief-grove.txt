@@ -1,0 +1,9 @@
+# Plan pagan-chief: the sacred grove: Rasa on watch at the eternal fire, the sanctuary behind it.
+map medvegalis
+time 11:00
+weather clear
+know baltic
+at 389 210
+face 345
+wait 3
+shot grove

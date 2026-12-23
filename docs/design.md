@@ -409,6 +409,10 @@ sides, Baltic ones only in larger Baltic towns. Whether the other path's guild r
 Medvėgalis (plan [pagan-shops](plan/solved/pagan-shops.feature.md); the agent's choice) has the Guild of Earth, the school of
 its proving grounds: Visvaldas sells the Stone Skin and Tremor rune stones and rune sticks, no books; Gedvydė, in her
 house by the green, sells the membership (the same one as Kernavė's).
+Chief Skirmantas sits in his hall on the fort; the krivis Almantas and the vaidilutė Austėja in the sanctuary, an oak
+temple behind the grove's eternal fire, where the young Rasa keeps the day watch (plan
+[pagan-chief](plan/pagan-chief.feature.md)). They speak Baltic, the krivis the Olden tongue too. The
+sanctuary has no services yet: healing, donations and teaching come with later plans (the agent's choice).
 
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
 has a highest level it trains). A level brings skill points (5 + the new level / 10, MM6's; the user,

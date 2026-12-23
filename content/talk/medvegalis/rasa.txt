@@ -1,0 +1,14 @@
+# Rasa, a young vaidilutė on watch at Medvėgalis' eternal fire (plan pagan-chief), a walker.
+greeting
+Come round this side, the smoke likes strangers. And please do not spit. You would not believe how many people spit.
+
+topic fire The fire
+It has burned longer than anyone can count back. On my first night watch it sank to one red coal, and so did my heart. I
+have never told Austėja. You will not either.
+
+topic wreath Your wreath
+Rue. It stays green under snow, so we wear it. It also keeps moths off, Austėja says, but she says that about
+everything.
+
+topic temple The sanctuary
+Behind me, under the oaks. The krivis sits there with Austėja. Knock, or do not: he will know.

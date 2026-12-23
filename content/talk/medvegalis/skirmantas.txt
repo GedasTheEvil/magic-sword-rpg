@@ -1,0 +1,22 @@
+# Skirmantas, the chief of Medvėgalis (plan pagan-chief; game-lore.md The duke's errand): proud, the duke's equal, wary
+# of his Christian guests. He speaks Baltic only. The duke's letter to him comes with plan dukes-errand.
+greeting
+So. You came up my road, through my gate, and nobody stopped you: I told them not to. Stand where I can see your
+hands, and say what you want.
+
+topic duke The duke
+Vytenis is a duke in Kernavė. Here he is a neighbour. His grandfather and mine held one shield wall, and neither
+of them knelt to the other. I have not forgotten it. I hope he has not.
+
+topic guests The duke's guests
+He asks the whole world to his table, and the whole world comes with crosses round its neck. First one priest and a
+bell. Then a wall round the bell. Then men in white cloaks to guard the wall. I have seen how that story ends, on the
+coast.
+
+topic fort Medvėgalis
+Three sieges in my lifetime, and the gate has never been opened from outside. The Order builds in brick because it is
+afraid. We build in oak because it grows back.
+
+topic grove The grove
+I rule the hill. The krivis rules what is under it and over it. If you go down to the fire, leave your voice at
+the oaks, and break nothing. For a branch I would be angry. He would be sad, and that is worse.

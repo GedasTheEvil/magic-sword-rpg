@@ -1,0 +1,6 @@
+# Plan pagan-chief: at the chief's door, nobody in the party knows Baltic.
+map medvegalis
+forget baltic
+at 184.61 187.12
+face 335
+time 11:00

@@ -38,6 +38,8 @@
 # mortar; the Guild of Spirit with the house and its four poles; the Guild of Mind with its whole closed yard, the door
 # being the gate in its wall.
 # The temple of the old gods (plan church-temple, same script): the hall, the posts of its porch, the two carved poles.
+# The chief's hall of Medvėgalis (plan pagan-chief, same script): the house, its porch floor a step up, the porch posts,
+# the two carved poles.
 # The plank door in the rock (plan cave-doors, same script): the cave door blocks with the rock round and behind it, too
 # high to jump onto, a slope buries its back; the cellar door, for a flat wall indoors (its origin on the wall, facing
 # out of it), with its frame. The map's `door` or `exit` line does the opening: the models stand still.
@@ -109,3 +111,4 @@ guild_body	Guild of Body	guild_body				7.9 5.3 3.2; 0.25 0.25 2.2 -3.7 4.0; 0.25
 guild_spirit	Guild of Spirit	guild_spirit				5.5 7.5 3; 0.5 0.5 3.3 -2 5.4; 0.5 0.5 3.3 2 5.4; 0.5 0.5 3.3 -2 7.5; 0.5 0.5 3.3 2 7.5
 guild_mind	Guild of Mind	guild_mind				9.5 10.5 3
 oak_temple	Oak temple	oak_temple				7.5 7.5 3; 0.25 0.25 2.5 -1.35 5.2; 0.25 0.25 2.5 1.35 5.2; 0.45 0.45 3 -2.7 5.53; 0.45 0.45 3 2.7 5.53
+chief_hall	The chief's hall	chief_hall				12.5 7.5 2.9; 3.2 2.2 0.3 0 4.73; 0.25 0.25 2.4 -1.5 5.71; 0.25 0.25 2.4 1.5 5.71; 0.45 0.45 3 -3.1 6.4; 0.45 0.45 3 3.1 6.4

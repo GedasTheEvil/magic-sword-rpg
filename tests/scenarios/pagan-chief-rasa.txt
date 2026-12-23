@@ -1,0 +1,14 @@
+# Plan pagan-chief: Rasa, the young vaidilutė, seen from the fire; she talks.
+map medvegalis
+time 11:00
+weather clear
+know baltic
+at 392.6 198.9
+face 295
+wait 3
+shot rasa
+use
+wait 2
+expect screen == talk
+expect npc == rasa
+shot talk

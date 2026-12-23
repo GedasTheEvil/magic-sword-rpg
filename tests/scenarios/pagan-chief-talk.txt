@@ -1,0 +1,17 @@
+# Plan pagan-chief: through the hall's door to Skirmantas; with Baltic he talks.
+map medvegalis
+time 11:00
+weather clear
+know baltic
+at 184.61 187.12
+face 335
+wait 2
+use
+wait 2
+expect screen == building
+expect npc == skirmantas
+shot inside
+click 47.2 59.4
+wait 2
+expect topic != none
+shot topic

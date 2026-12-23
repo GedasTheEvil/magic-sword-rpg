@@ -1,0 +1,16 @@
+# Plan pagan-chief: the sanctuary: the krivis Almantas and Austėja; without Baltic the krivis still speaks the Olden tongue.
+map medvegalis
+time 11:00
+weather clear
+forget baltic
+at 392.5 174.4
+face 0
+wait 2
+use
+wait 2
+expect screen == building
+shot inside
+click 15.5 30
+wait 2
+expect npc == almantas
+shot krivis

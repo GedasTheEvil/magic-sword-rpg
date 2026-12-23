@@ -1,0 +1,9 @@
+# Plan pagan-chief: the chief's hall on Medvėgalis' fort; a party that knows Baltic talks with Skirmantas.
+map medvegalis
+time 11:00
+weather clear
+know baltic
+at 170 197
+face 310
+wait 3
+shot hall

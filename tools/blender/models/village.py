@@ -139,6 +139,12 @@ The temple of the old gods (plan church-temple; by Kernave's oak, and later in P
   8.6 m, a gold sun on a pole on top; a gabled porch on two posts over the wide door, a gold sun in its gable, carved
   roofed poles (`roofed_pole`) either side. Boxes: the hall, the porch's posts, the poles.
 
+The chief's hall of Medvegalis (plan pagan-chief), older and rougher than the duke's:
+
+* chief_hall: a log hall 12 x 7 m, 2.9 m to the eaves, under a steep thatch with horse heads, a wide double door under a
+  porch, three round painted shields hung each side of it, two carved roofed poles (`roofed_pole`) before it. Boxes: the
+  house, the porch floor (a step), its posts, the poles.
+
 The guards' things in the hill fort (plan fort-guards), the front to -Y:
 
 * guard_tent: a ridge tent of undyed linen for two, 2.6 m across, 3.4 m deep, 2 m high, on two crossed pairs of poles and
@@ -181,7 +187,7 @@ MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder"
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
           "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
-          "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target"]
+          "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "barrel": 512, "barrel_stack": 512,
             "cellar_door": 512, "guard_tent": 512, "archery_target": 512}  # default 1024
@@ -189,6 +195,7 @@ TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "hays
 BOOST = {name: {"bar": 1.6, "iron": 1.6} for name in ("timber_frame_house", "izba", "wooden_church")}
 BOOST.update({name: {"pestle": 3.0, "mortar": 1.5, "bloom": 3.0, "leaf": 2.0, "stem": 3.0, "stems": 2.0, "tie": 3.0, "cord": 3.0, "rope": 3.0, "sign": 1.6, "face": 2.5, "sun": 2.0,
                      "iron": 1.6} for name in ("guild_water", "guild_body", "guild_spirit", "guild_mind", "oak_temple")})
+BOOST["chief_hall"] = {"face": 2.5, "sun": 2.0, "shield": 1.6}
 SHARP = {"timber_frame_house": 40, "wooden_church": 40}  # degrees an edge turns to shade hard; default 60 (round logs)
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
 SINK = 0.2  # posts and stones below the ground
@@ -1694,6 +1701,24 @@ def build_duke_hall(b, M):
         b.add(extrude([(0.0, 0.0), (0.06, -0.02), (0.0, 0.16), (-0.06, -0.02)], tip, (math.cos(a), 0, -math.sin(a)), d, 0.02), M["bone"],
               "root", "sign")
 
+
+def build_chief_hall(b, M):
+    W, D = 12.0, 7.0
+    log_house(b, M, W, D, 2.9, math.radians(48), "thatch", doors=((0.0, 1.5, 2.0),),
+              windows=(("back", -3.0, 1.2), ("back", 3.0, 1.2), ("left", 0.0, 1.2), ("right", 0.0, 1.2)), seed=101, ov=(0.7, 0.7, 0.6))
+    porch(b, M, D, 3.0, 2.2, 2.4)
+    # The household's round shields, hung on the front logs: a painted board, a rim, an iron boss.
+    yf = -D / 2 - LOG_R - 0.03
+    for s in (-1, 1):
+        for k, (x, col) in enumerate(((2.5, "paint_red"), (3.75, "linen"), (5.0, "paint_blue"))):
+            at = (s * x, yf, 1.4)
+            b.add(extrude(disc(0.44, 20), at, (1, 0, 0), (0, 0, 1), 0.05), M["wood_x"], "root", "shield")
+            b.add(extrude(disc(0.38, 20), (at[0], yf - 0.02, at[2]), (1, 0, 0), (0, 0, 1), 0.05), M[col], "root", "shield")
+            b.add(ellipsoid((at[0], yf - 0.05, at[2]), (0.1, 0.07, 0.1), n=10, rings=6), M["iron"], "root", "shield")
+    for s in (-1, 1):
+        roofed_pole(b, M, s * 3.1, -D / 2 - 2.9, 3.7, 1010 + s, tiers=2)
+
+
 def plank_door(b, M, y=0.0, hinge=-1):
     """A leaf of rough planks, its face at y, in a frame of round logs; the hinges on the side `hinge` (-1 or 1)."""
     rnd = random.Random(12)
@@ -2875,6 +2900,7 @@ BUILDERS = {
     "guild_spirit": build_guild_spirit,
     "guild_mind": build_guild_mind,
     "oak_temple": build_oak_temple,
+    "chief_hall": build_chief_hall,
 }
 
 
