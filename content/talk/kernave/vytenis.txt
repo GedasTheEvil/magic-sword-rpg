@@ -1,9 +1,17 @@
-# Duke Vytenis of Kernavė (plan kernave-duke; game-lore.md The invitation). His errand comes with plan dukes-errand;
-# until then a greeting and his topics. The devil worshippers are not his to speak of yet (game-lore.md).
+# Duke Vytenis of Kernavė (plan kernave-duke; game-lore.md The invitation). His errand, three
+# letters to three lords for the hill fort's land: plan dukes-errand (quests.tsv). The devil worshippers are not his to speak of yet (game-lore.md).
 
 # The steward lets the party in to him (daugirdas.txt): with his letter, or once it gave it.
 admit item:invitation_letter
 admit quest:answer_call:done
+
+greeting
+needs quest:dukes_errand:done
+Lords of Vilkakalnis! It sounds well, no? Sit down with an old neighbour.
+
+greeting
+needs quest:dukes_errand
+My messengers. You have mud from a new road on you every time. Sit, and tell me.
 
 greeting
 needs quest:answer_call:done
@@ -19,6 +27,13 @@ smiths, builders, men of arms, wanderers: a city grows only with people, and the
 
 So I promised what I can keep: no toll for a year and a day, land to hold, silver for swords, and no one asked
 which god he prays to.
+
+topic answers The answers
+needs quest:dukes_errand:done
+Skirmantas says that he has forgotten nothing. Konrad says that he has noted everything. Mstislav sends four pages, and
+three of them are prices.
+
+Nobody promised me anything, and nobody threatened me either. That is a good year, for a duke with three such neighbours.
 
 topic lands The hill fort
 Up and down the rivers stand the hill forts of the old days. Many lie empty since the wars; the forests have

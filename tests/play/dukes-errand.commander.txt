@@ -1,0 +1,12 @@
+# Plan dukes-errand: before the commander's hall in Ritterburg with the duke's letter: the tile "The duke's letter".
+map ritterburg
+quest answer_call done
+quest dukes_errand
+quest letter_ritterburg
+without invitation_letter
+give 1 duke_letter_ritterburg
+know germanic
+at 290 146.5
+face 0
+time 10:00
+weather clear

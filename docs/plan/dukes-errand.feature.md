@@ -1,6 +1,6 @@
 # The duke's errand: letters to three lords, the land grant as the reward
 
-Status: draft 2026-12-19, size M, needs [quest-deliver](solved/quest-deliver.feature.md), [pagan-chief](solved/pagan-chief.feature.md), [order-commander](order-commander.feature.md), [slavic-prince](slavic-prince.feature.md), [kernave-duke](solved/kernave-duke.feature.md) first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs [quest-deliver](solved/quest-deliver.feature.md), [pagan-chief](solved/pagan-chief.feature.md), [order-commander](order-commander.feature.md), [slavic-prince](slavic-prince.feature.md), [kernave-duke](solved/kernave-duke.feature.md) first.
 
 ## Idea
 
@@ -39,8 +39,22 @@ Split on 2026-12-20 (the user: no draft above M) from the first dukes-errand dra
   (game-lore.md).
 * A scenario: the errand from the duke to the deed (gifts given by the script).
 
+## As built (2026-12-23; the agent's choices)
+
+* One tile, "The errand", gives all three letters at once: new columns in quests.tsv, `with QUEST` (taken together
+  with that quest) and `gives ITEM...` (handed over when taken; no room, not taken).
+* The log shows four lines, not three: a letter to each lord and "Bring Duke Vytenis the answers of the three lords".
+* 1500 experience for each lord and 1500 with the deed (6000 in all; a promotion quest pays 8000), +3 reputation with
+  each lord's people. No gold at the end.
+* No gift is asked for yet: plan errand-gifts adds them.
+* The answers are sealed as the letters are; what they say, the duke tells afterwards (topic "The answers").
+* The deed and the duke say that the old road to Vilkakalnis is under the forest and nobody goes there now, so nothing
+  promises a trip the game does not have. The award row says it too, the page's last word on the errand.
+
 ## Play-test
 
-* A play script at Kernavė's hall with `answer_call` done and a party that speaks Germanic and Slavic: the duke gives
-  the errand; the purse gains 300 gold; the log shows three quests.
-* A play script per lord with his letter: deliver, get the answer; then back at the duke: the deed.
+* `bin/game --play tests/play/dukes-errand.txt`: the duke's tile "The errand": three letters in the packs, 300 gold
+  more, the Awards page (I, then Awards) lists the errand. Save, load: the same.
+* `bin/game --play tests/play/dukes-errand.chief.txt`, `.commander.txt`, `.prince.txt`: each lord takes his letter and gives his
+  answer.
+* `bin/game --play tests/play/dukes-errand.deed.txt`: the three answers to the duke: the deed; right-click it to read it.

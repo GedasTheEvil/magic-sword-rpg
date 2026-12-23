@@ -1,0 +1,24 @@
+# Plan dukes-errand: the commander Konrad von Wolfsee takes the duke's letter and gives his answer, 1500 experience each.
+map ritterburg
+size 960x540
+time 10:00
+weather clear
+quest answer_call done
+quest dukes_errand
+quest letter_ritterburg
+without invitation_letter
+give 1 duke_letter_ritterburg
+at 290 146.5
+face 0
+wait 2
+use
+wait 2
+click 14.5 25
+wait 1
+expect npc == konrad
+click 47.2 68.9
+wait 1
+expect quests == 1
+expect quests_done == 2
+expect xp 1 == 1500
+shot answer

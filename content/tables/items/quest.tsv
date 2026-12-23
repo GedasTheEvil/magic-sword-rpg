@@ -12,3 +12,10 @@ crypt_key	Crypt key							Key	Quest item: a black key, cold even in a warm hand.
 invitation_letter	Letter of invitation					invitation_letter		Letter	Quest item: parchment folded in three, with the Duke's red seal. Bring it to his hall in Kernavė.
 proof_of_fire	Proof of fire						proof_of_fire	Proof	Quest item: a drop of amber with a flame caught in it, warm in the hand. The old fire keepers gave it to those who came through their proving grounds.
 broken_bell	Broken bell						bell_broken	Bell	Quest item: a church bell of bronze, cracked from the lip to the shoulder, a piece gone from its rim. It takes up half a pack. Father Dietmar in Kernavė wants it back.
+duke_letter_medvegalis	Letter to Skirmantas	invitation_letter						Letter	Quest item: parchment folded in three, sealed with the Duke's seal, not to be opened. For chief Skirmantas in Medvėgalis.
+duke_letter_ritterburg	Letter to the commander	invitation_letter						Letter	Quest item: parchment folded in three, sealed with the Duke's seal, not to be opened. For Konrad von Wolfsee in Ritterburg.
+duke_letter_belozersk	Letter to the prince	invitation_letter						Letter	Quest item: parchment folded in three, sealed with the Duke's seal, not to be opened. For Prince Mstislav in Belozersk.
+answer_medvegalis	Skirmantas' answer							Letter	Quest item: a roll of birch bark in a cord, sealed with brown wax and an oak leaf. The chief's answer to Duke Vytenis.
+answer_ritterburg	The commander's answer	order_letter						Letter	Quest item: a letter folded with great care, under a black seal with a cross. Konrad von Wolfsee's answer to Duke Vytenis.
+answer_belozersk	The prince's answer							Letter	Quest item: a thick letter under a blue seal with a boat; it smells of wax and fish. Prince Mstislav's answer to Duke Vytenis.
+deed_vilkakalnis	Deed of Vilkakalnis					deed_vilkakalnis		Deed	Quest item: a sheet of parchment under the Duke's red seal. The land of the hill fort Vilkakalnis is yours.

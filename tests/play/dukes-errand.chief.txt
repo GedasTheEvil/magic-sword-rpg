@@ -1,0 +1,12 @@
+# Plan dukes-errand: before Skirmantas' hall in Medvėgalis with the duke's letter: the tile "The duke's letter".
+map medvegalis
+quest answer_call done
+quest dukes_errand
+quest letter_medvegalis
+without invitation_letter
+give 1 duke_letter_medvegalis
+know baltic
+at 184.45 187.5
+face 335
+time 10:00
+weather clear

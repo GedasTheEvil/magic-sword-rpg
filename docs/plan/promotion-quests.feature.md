@@ -16,7 +16,7 @@ This plan builds the promotion and the five second-tier quests.
 * Five quests (`quests.tsv`), one per class: Fighter to Champion, Hunter to Tracker, Missionary to Cleric, Sorcerer
   to Elementalist, Herbalist to Alchemist. A level the party reaches around 10 (agent's default); the texts our own.
 * Where (the user, 2026-12-20): none in Laumkiemis; the givers live in the three regions the duke's errand sends the
-  party to (plan [dukes-errand](dukes-errand.feature.draft.opus.md)). By homeland (confirmed by the user, 2026-12-23):
+  party to (plan [dukes-errand](dukes-errand.feature.md)). By homeland (confirmed by the user, 2026-12-23):
   Medvėgalis (the pagans, plan pagan-town): Sorcerer and Herbalist; Ritterburg (the Order, plan order-town):
   Fighter; Belozersk (the Slavs, plan slavic-town): Hunter. The task itself may lead elsewhere (the Fighter's to the
   bog cave in Pagirys).

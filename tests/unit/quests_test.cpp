@@ -398,7 +398,7 @@ TEST_CASE("kernave-duke: the duke takes his letter: answer_call done, 1000 exper
 		before.push_back(c.experience);
 	const QuestTalk said = talk(party, "answer_call");
 	CHECK(said.said == call.done);
-	CHECK(said.said.find("I will have a task") != std::string::npos);
+	CHECK(said.said.find("I have a task") != std::string::npos);
 	CHECK(questStep(party, call) == QuestStep::Done);
 	CHECK(countInGrids(party, "invitation_letter") == 0);
 	CHECK(party.gold == gold);

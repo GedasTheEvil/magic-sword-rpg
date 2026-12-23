@@ -4,7 +4,7 @@ Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 202
 
 ## Idea
 
-The user, 2026-12-19: the Christian stop of the duke's errand (plan [dukes-errand](dukes-errand.feature.draft.opus.md)). The Order's commander
+The user, 2026-12-19: the Christian stop of the duke's errand (plan [dukes-errand](dukes-errand.feature.md)). The Order's commander
 is a peer of the duke, not his vassal: the letter is diplomacy between rivals. The tongue matters here (the user,
 2026-12-19): knights, monks and townsfolk speak Germanic, the clergy Latin
 ([game-lore.md](../game-lore.md#tongues-and-letters)); the conquered Baltic villagers outside the walls still speak

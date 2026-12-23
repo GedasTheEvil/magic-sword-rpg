@@ -1,6 +1,10 @@
 # Konrad von Wolfsee, the Order's commander in Ritterburg (plan order-commander; game-lore.md The duke's errand): a
 # crusader, not a monk; cold and polite; the duke's peer, not his vassal. He speaks Germanic only. The duke's letter to
-# him comes with plan dukes-errand.
+# him: quest letter_ritterburg (plan dukes-errand).
+greeting
+needs quest:letter_ritterburg:done
+The duke's messengers. You kept the seal whole; it was noticed. What do you wish?
+
 greeting
 You were announced. Konrad von Wolfsee, commander of this house. You may speak; I shall be brief, and I advise the same.
 
@@ -8,18 +12,18 @@ topic order The Order
 We hold what we took, and we build on it. Brick, law, grain in the barn before winter. You came through three gates
 today and nobody robbed you. Ask in the forests how often that happens.
 
-topic knight A knight of the Order
+topic knight A knight
 You take me for a monk. No. The brothers pray, and I am grateful for it. I took the cross and the sword on the same
 day, and swore to put neither down before the other.
 
 My own land is far from here. It has a lake, and wolves, and by now, I expect, another lord.
 
-topic duke The duke of Kernavė
+topic duke The duke
 Duke Vytenis is a courteous man and an able one. He invites the whole world to his city and lets every guest
 pray as he likes. I do not say he is wrong to be kind. I say that a house with four doors is hard to keep.
 
 He is not my lord, and I am not his. We write to each other with great care.
 
-topic villagers The people outside the walls
+topic villagers The villagers
 They were beaten in a fair war, before my time. They keep their houses and their tongue, and they pay a tithe as
 everyone does. Nobody burns their farms any more. I am told that they do not thank us. I have not asked them to.

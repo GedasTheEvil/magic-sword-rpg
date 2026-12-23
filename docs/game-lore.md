@@ -132,7 +132,7 @@ districts round its square (plan [kernave-districts](plan/solved/kernave-distric
 agent's proposal): the Germans raised the church opposite the sacred oak, and the two sides have grown used to each
 other; the interpreter Milena, of a Slavic mother and a Germanic father, settles the quarrels between the districts.
 
-**The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/dukes-errand.feature.draft.opus.md)): the
+**The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/dukes-errand.feature.md)): the
 quest that wins the fort's land (step 2) is no great deed but an errand across every faction. The duke sends the party
 with his letters, some with a gift fetched first, to three lords who are his peers, not his vassals: a pagan chief, the
 Order's commander and a Slavic prince. A party of mixed homelands speaking the Olden tongue is no side's man: the

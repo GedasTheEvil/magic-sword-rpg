@@ -192,6 +192,8 @@ struct QuestRow {
 	std::string award; // an awards.tsv quest row: all four get it when it is done
 	QuestGoal goal;
 	int advance = 0; // gold to the purse when it is taken, once (plan quest-deliver)
+	std::string with; // the quest it is taken with, no tile of its own before (plan dukes-errand); empty: on its own
+	std::vector<std::string> gives; // items/ ids handed to the party when it is taken (plan dukes-errand)
 	int gold = 0, experience = 0; // the reward: gold to the purse, experience to each member not dead
 	std::string promote; // the tier 2 class row it promotes the party's members of the class to (plan promotion-quests)
 	std::string item; // the reward's item (an items/ row), to the selected one's grid or the next one's; empty: none

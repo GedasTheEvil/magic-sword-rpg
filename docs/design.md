@@ -1279,7 +1279,17 @@ A quest with no giver is the party's from a new game, with no tile (plan
 duke's letter) in the first character's grid; it stays current until the duke takes the letter. A quest's `to` person
 (plan kernave-duke) shows its tile once it is given, its giver before (none: the giver throughout): the duke Vytenis in
 his hall in Kernavė's castle shows "Answer the duke's call", takes the letter (1000 experience each, no gold) and thanks
-the party with a hint of a task to come (his errand: plan [dukes-errand](plan/dukes-errand.feature.draft.opus.md)).
+the party with a hint of a task: his errand.
+
+**The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/dukes-errand.feature.md)): after the call the
+duke's one tile, "The errand", gives three letters and 300 gold for the road, and four quests: a letter to
+Skirmantas in Medvėgalis, to Konrad in Ritterburg and to Mstislav in Belozersk, in any order, and their answers to the
+duke. Each lord understands only his own tongue; he takes his letter, gives a sealed answer, 1500 experience each and
++3 reputation with his people. The three answers bring 1500 more and the deed of Vilkakalnis (a quest item to read), no
+gold: the land is the reward. The way there is not in the game yet, and the duke says so (the forest has closed the
+road). The gifts some lords want: plan [errand-gifts](plan/errand-gifts.feature.draft.opus.md). In `quests.tsv`: `with
+QUEST`: taken together with that quest, no tile of its own before; `gives ITEM...`: handed over when it is taken (no
+room for all of it: not taken, "No room for the Letter to Skirmantas: make room first").
 
 ## Reputation
 

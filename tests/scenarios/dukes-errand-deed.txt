@@ -1,0 +1,42 @@
+# Plan dukes-errand: the three answers to the duke: the deed of Vilkakalnis, 1500 experience each, no gold.
+map kernave
+size 960x540
+time 10:00
+weather clear
+quest answer_call done
+quest dukes_errand
+quest letter_medvegalis done
+quest letter_ritterburg done
+quest letter_belozersk done
+without invitation_letter
+give 1 answer_medvegalis
+give 1 answer_ritterburg
+give 2 answer_belozersk
+at 220.3 222.3
+face 45
+wait 2
+use
+wait 2
+click 15.5 30
+wait 1
+expect npc == vytenis
+click 72.5 68.9
+wait 1
+expect quests == 0
+expect quests_done == 5
+expect xp 4 == 1500
+expect gold == 200
+shot deed
+key Escape
+wait 1
+key I
+wait 2
+shot packs
+press 36.3 11 right
+wait 1
+shot read
+release right
+wait 1
+key A
+wait 1
+shot awards

@@ -1,5 +1,10 @@
 # Skirmantas, the chief of Medvėgalis (plan pagan-chief; game-lore.md The duke's errand): proud, the duke's equal, wary
-# of his Christian guests. He speaks Baltic only. The duke's letter to him comes with plan dukes-errand.
+# of his Christian guests. He speaks Baltic only. The duke's letter to him: quest
+# letter_medvegalis (plan dukes-errand).
+greeting
+needs quest:letter_medvegalis:done
+The duke's messengers. Nobody asked for your hands this time, you notice.
+
 greeting
 So. You came up my road, through my gate, and nobody stopped you: I told them not to. Stand where I can see your
 hands, and say what you want.

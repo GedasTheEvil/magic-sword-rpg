@@ -1,10 +1,10 @@
 # The errand's gifts: the chief's favour, amber, the sable fur
 
-Status: draft 2026-12-20, size M, needs [dukes-errand](dukes-errand.feature.draft.opus.md), [kernave-districts](solved/kernave-districts.feature.md) first.
+Status: draft 2026-12-20, size M, needs [dukes-errand](dukes-errand.feature.md), [kernave-districts](solved/kernave-districts.feature.md) first.
 
 ## Idea
 
-Split from [dukes-errand](dukes-errand.feature.draft.opus.md) (2026-12-20). The user, 2026-12-19: some letters need a gift fetched first, to go
+Split from [dukes-errand](dukes-errand.feature.md) (2026-12-20). The user, 2026-12-19: some letters need a gift fetched first, to go
 with the letter.
 
 ## Plan

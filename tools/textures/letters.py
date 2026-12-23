@@ -8,6 +8,12 @@ parchment, its seal; a prayer book.
                                                             the duke's sign, a mounted rider (our own drawing)
     media/textures/inventory/quest/order_letter.png        64 x 128 RGBA (1 x 2): a commander's letter in Germanic
                                                             (plan letters-runes), under a black seal with a cross
+    media/textures/inventory/quest/answer_medvegalis.png   64 x 128 RGBA (1 x 2): the chief's answer (plan dukes-errand),
+                                                            a roll of birch bark, brown wax with an oak leaf
+    media/textures/inventory/quest/answer_belozersk.png    64 x 128 RGBA (1 x 2): the prince's answer, a letter under a
+                                                            blue seal with a boat
+    media/textures/inventory/quest/deed_vilkakalnis.png    128 x 128 RGBA (2 x 2): the deed of the hill fort's land, an
+                                                            open sheet, the hill drawn on it, the duke's red seal
     media/textures/inventory/quest/prayer_book.png         128 x 128 RGBA (2 x 2): a small Latin prayer book, dark
                                                             leather, a gilt cross, a brass clasp
 
@@ -101,6 +107,99 @@ def cross_seal(d, cx, cy, u, colour):
     d.line((cx - 7 * u, cy - 2 * u, cx + 7 * u, cy - 2 * u), fill=colour, width=int(3 * u))
 
 
+def boat_seal(d, cx, cy, u, colour):
+    """A river boat under sail pressed in the wax (plan dukes-errand: the prince of Belozersk)."""
+    d.polygon([(cx + x * u, cy + y * u) for x, y in ((-9, 2), (9, 2), (5, 7), (-5, 7))], fill=colour)
+    d.line((cx, cy + 2 * u, cx, cy - 9 * u), fill=colour, width=int(1.5 * u))
+    d.polygon([(cx + x * u, cy + y * u) for x, y in ((1, -8), (7, -1), (1, -1))], fill=colour)
+
+
+def seal_disc(d, cx, cy, r, wax, rng):
+    blob = []
+    for a in range(24):
+        rr = r + rng.uniform(-1.2, 1.2) * SS
+        blob.append((cx + rr * math.cos(a / 24 * math.tau), cy + rr * math.sin(a / 24 * math.tau)))
+    d.polygon(blob, fill=wax[0], outline=wax[1])
+    d.ellipse((cx - r + 4 * SS, cy - r + 4 * SS, cx + r - 4 * SS, cy + r - 4 * SS), outline=wax[1], width=SS)
+
+
+def shadowed(w, h, box):
+    shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    x0, y0, x1, y1 = (v + 3 * SS for v in box)
+    ImageDraw.Draw(shadow).rectangle((x0, y0, x1, y1), fill=(0, 0, 0, 110))
+    return shadow.filter(ImageFilter.GaussianBlur(3 * SS))
+
+
+def birch_letter(name):
+    """A roll of birch bark in a cord, sealed: the pagan chief's."""
+    s, rng = SS, random.Random(11)
+    w, h = W * s, H * s
+    x0, y0, x1, y1 = 14 * s, 8 * s, 50 * s, 120 * s
+    pic = shadowed(w, h, (x0, y0, x1, y1))
+    d = ImageDraw.Draw(pic)
+    for x in range(x0, x1):  # the roll's round: light in the middle, dark to the edges
+        t = (x - x0) / (x1 - x0)
+        k = 0.55 + 0.45 * math.sin(math.pi * (0.12 + 0.8 * t))
+        d.line((x, y0, x, y1), fill=tuple(int(v * k) for v in (238, 226, 204)))
+    for _ in range(70):  # the bark's dark dashes, across the roll
+        x, y, n = rng.randrange(x0, x1 - 4 * s), rng.randrange(y0 + 4 * s, y1 - 4 * s), rng.randrange(3, 14) * s
+        d.line((x, y, min(x + n, x1), y), fill=(96, 72, 56), width=rng.choice((s // 2, s, s + s // 2)))
+    for y in (y0, y1):  # the roll's ends, the inner bark
+        d.ellipse((x0, y - 4 * s, x1, y + 4 * s), fill=(198, 150, 104), outline=(104, 70, 44), width=s)
+        d.arc((x0 + 8 * s, y - 2 * s, x1 - 8 * s, y + 2 * s), 0, 300, fill=(104, 70, 44), width=s)
+    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    for y in (cy - 3 * s, cy + 3 * s):  # the linen cord
+        d.line((x0, y, x1, y), fill=(150, 124, 84), width=3 * s)
+        d.line((x0, y - s, x1, y - s), fill=(196, 172, 128), width=s)
+    seal_disc(d, cx, cy, 14 * s, ((116, 70, 36), (62, 34, 16)), rng)
+    leaf = []
+    for k in range(41):  # an oak leaf, its lobes
+        a = k / 40 * math.pi
+        r = (4.2 + 1.3 * math.cos(a * 6)) * math.sin(a) ** 0.6
+        leaf.append((r, -8 + k / 40 * 14))
+    leaf += [(-x, y) for x, y in reversed(leaf)]
+    d.polygon([(cx + x * s, cy + y * s) for x, y in leaf], fill=(186, 128, 76))
+    d.line((cx, cy - 7 * s, cx, cy + 9 * s), fill=(62, 34, 16), width=s)
+    finish(pic, name)
+
+
+def deed(name):
+    """An open sheet: the hill with its fort drawn over the writing, the duke's red seal hanging at its foot."""
+    s, rng, n = SS, random.Random(5), 128 * SS
+    x0, y0, x1, y1 = 12 * s, 8 * s, 116 * s, 108 * s
+    pic = shadowed(n, n, (x0, y0, x1, y1))
+    d = ImageDraw.Draw(pic)
+    edge = [(x, y0 + rng.uniform(-1, 1) * s) for x in range(x0, x1, 6 * s)]
+    edge += [(x1 + rng.uniform(-1, 1) * s, y) for y in range(y0, y1, 6 * s)]
+    edge += [(x, y1 + rng.uniform(-1, 1) * s) for x in range(x1, x0, -6 * s)]
+    edge += [(x0 + rng.uniform(-1, 1) * s, y) for y in range(y1, y0, -6 * s)]
+    d.polygon(edge, fill=PARCHMENT, outline=PARCHMENT_DARK)
+    for _ in range(2600):  # the grain
+        x, y, t = rng.randrange(x0 + 2 * s, x1 - 2 * s), rng.randrange(y0 + 2 * s, y1 - 2 * s), rng.uniform(-18, 10)
+        d.ellipse((x, y, x + s, y + s), fill=tuple(max(0, min(255, int(v + t))) for v in PARCHMENT))
+    ink = INK
+    hill = [(24 * s + k * 2 * s, 46 * s - 20 * s * math.exp(-(((k - 20) / 9) ** 2))) for k in range(41)]
+    d.line(hill, fill=ink, width=2 * s, joint="curve")
+    for k in range(-4, 5):  # the palisade on its top
+        x = 64 * s + k * 3 * s
+        d.line((x, 27 * s + abs(k) * s // 2, x, 20 * s + abs(k) * s // 2), fill=ink, width=2 * s)
+    for x, y in ((26, 47), (33, 49), (96, 47), (103, 49), (89, 50)):  # firs round it
+        d.polygon([(x * s, (y - 9) * s), ((x - 3) * s, y * s), ((x + 3) * s, y * s)], fill=(74, 84, 48))
+    for k in range(6):  # the writing
+        y = (58 + 6 * k) * s
+        d.line((22 * s, y, (106 - rng.randrange(0, 12)) * s if k < 5 else 60 * s, y), fill=ink, width=s)
+    cx, cy = 82 * s, 104 * s
+    d.polygon([(cx - 5 * s, cy - 14 * s), (cx + 5 * s, cy - 14 * s), (cx + 8 * s, cy), (cx - 8 * s, cy)], fill=WAX_DARK)
+    seal_disc(d, cx, cy, 15 * s, (WAX, WAX_DARK), rng)
+    u = 0.9 * s
+    horse = [(-8, 2), (-6, -1), (4, -1), (7, -4), (9, -3), (7, 0), (6, 2), (6, 7), (4, 7), (4, 3), (-4, 3), (-4, 7),
+             (-6, 7), (-6, 3)]
+    d.polygon([(cx + x * u, cy + y * u) for x, y in horse], fill=WAX_DARK)
+    d.ellipse((cx - 2 * u, cy - 7 * u, cx + 1 * u, cy - 4 * u), fill=WAX_DARK)
+    d.line((cx, cy - 4 * u, cx + 4 * u, cy - 10 * u), fill=WAX_DARK, width=int(u))
+    finish(pic, name)
+
+
 def prayer_book():
     s = SS
     n = 128 * s
@@ -127,4 +226,7 @@ def prayer_book():
 if __name__ == "__main__":
     letter()
     letter("order_letter", ((40, 36, 34), (14, 12, 12), (96, 90, 86)), cross_seal)
+    letter("answer_belozersk", ((44, 74, 120), (20, 34, 62), (150, 180, 214)), boat_seal)
+    birch_letter("answer_medvegalis")
+    deed("deed_vilkakalnis")
     prayer_book()

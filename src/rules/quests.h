@@ -24,7 +24,8 @@
 
 // quests.tsv's columns: id, giver, to, title, award, goal, gold, experience, item, offer, waiting, done, log, needs
 // (quests done before it is offered) advance (gold when it is taken) and
-// reputation (`FACTION:+N[,FACTION:-N]...`, plan reputation), promote and part (plan promotion-quests). The goal
+// reputation (`FACTION:+N[,FACTION:-N]...`, plan reputation), promote and part (plan promotion-quests), with (taken
+// together with that quest) and gives (items handed over when it is taken; both plan dukes-errand). The goal
 // is `bring ITEM N [ITEM N]...`, `kill MAP [MONSTER]...` or `pieces NAME WHAT | NAME WHAT...` (QuestPiece). Its own
 // errors (a bad goal, an id again) into `errors`.
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
@@ -76,6 +77,8 @@ enum class QuestStep : std::uint8_t { Offer, Waiting, Ready, Done };
 // the table's order.
 [[nodiscard]] std::vector<const QuestRow*>
 questsOf(const PartyTables& tables, const Party& party, std::string_view npc);
+// The quest and the ones taken with it (their `with`, plan dukes-errand), it first, in the table's order.
+[[nodiscard]] std::vector<const QuestRow*> takenTogether(const PartyTables& tables, const QuestRow& quest);
 // The quests given and not done (the log's Current quests), in the table's order.
 [[nodiscard]] std::vector<const QuestRow*> currentQuests(const PartyTables& tables, const Party& party);
 [[nodiscard]] int questsDone(const Party& party);
@@ -98,7 +101,8 @@ struct QuestTalk {
 	std::string said, message;
 };
 // `cells` gives the reward item's grid cells; `selected` who gets it first. A reward item with no room anywhere
-// keeps the quest ready: the message says so and nothing is taken or given.
+// keeps the quest ready: the message says so and nothing is taken or given; the same with what a quest `gives` when it
+// is taken: not taken then.
 QuestTalk talkQuest(
 	const Tables& tables,
 	const PartyTables& partyTables,

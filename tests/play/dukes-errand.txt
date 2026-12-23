@@ -1,0 +1,10 @@
+# Plan dukes-errand: before the duke's hall in Kernavė, his call answered; the party speaks Germanic and Slavic. His tile
+# "The errand": the letters, 300 gold; the Awards page (I, then Awards) lists the errand.
+map kernave
+quest answer_call done
+without invitation_letter
+know slavic
+at 220.3 222.3
+face 45
+time 10:00
+weather clear

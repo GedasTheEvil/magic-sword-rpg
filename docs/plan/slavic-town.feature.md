@@ -4,7 +4,7 @@ Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 202
 
 ## Idea
 
-The user, 2026-12-19: the Slavic stop of the duke's errand (plan [dukes-errand](dukes-errand.feature.draft.opus.md)). A Slavic prince, a peer
+The user, 2026-12-19: the Slavic stop of the duke's errand (plan [dukes-errand](dukes-errand.feature.md)). A Slavic prince, a peer
 and trading partner of the duke, east of the free Baltic lands ([game-lore.md](../game-lore.md#the-world)). This
 plan makes the region and places the town.
 

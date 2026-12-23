@@ -283,6 +283,37 @@ QuestTalk talkPieces(
 	return {quest.part, std::format("{} experience each. {}", experience, piecesText(party, quest))};
 }
 
+// The quest is taken, with those that go with it (takenTogether): what they give into the grids, their advance to the
+// purse. No room for all they give: not taken.
+QuestTalk takeQuest(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	Party& party,
+	int selected,
+	const QuestRow& quest,
+	const std::function<ItemCells(const ItemRow&)>& cells,
+	std::string_view faction
+) {
+	Party after = party;
+	int advance = 0;
+	for (const QuestRow* q : takenTogether(partyTables, quest)) {
+		for (const std::string& id : q->gives)
+			if (const ItemRow* item = tables.item(id);
+				item != nullptr && putInGrids(tables, after, selected, *item, cells(*item)) < 0)
+				return {quest.offer, "No room for the " + item->name + ": make room first"};
+		QuestProgress& progress = after.quests[q->id];
+		progress.given = true;
+		progress.faction = faction;
+		advance += q->advance;
+	}
+	after.gold += advance;
+	party = std::move(after);
+	return {
+		quest.offer,
+		"New quest: " + quest.log + (advance > 0 ? std::format(" ({} gold in advance)", advance) : "")
+	};
+}
+
 // Whether a chain of `needs` leads from the quest back to it: it could never be given.
 bool needsItself(const PartyTables& tables, const QuestRow& quest) {
 	std::vector<std::string> open = quest.needs, seen;
@@ -303,26 +334,15 @@ bool needsItself(const PartyTables& tables, const QuestRow& quest) {
 } // namespace
 
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
-	constexpr TsvColumn COLUMNS[] = {
-		{"id", true},
-		{"giver"}, // none: given at a new game (plan invitation-letter)
-		{"to"}, // none: the giver (plan kernave-duke)
-		{"title", true},
-		{"award", true},
-		{"goal", true},
-		{"gold"},
-		{"experience"},
-		{"item"},
-		{"offer", true},
-		{"waiting", true},
-		{"done", true},
-		{"log", true},
-		{"needs"}, // plan quest-deliver
-		{"advance"},
-		{"reputation"}, // plan reputation
-		{"promote"}, // plan promotion-quests
-		{"part"}
-	};
+	constexpr TsvColumn COLUMNS[] = {{"id", true},	  {"giver"}, // none: given at a new game (plan invitation-letter)
+									 {"to"}, // none: the giver (plan kernave-duke)
+									 {"title", true}, {"award", true}, {"goal", true},	{"gold"},
+									 {"experience"},  {"item"},		   {"offer", true}, {"waiting", true},
+									 {"done", true},  {"log", true},   {"needs"}, // plan quest-deliver
+									 {"advance"},	  {"reputation"}, // plan reputation
+									 {"promote"}, // plan promotion-quests
+									 {"part"},		  {"with"}, // plan dukes-errand
+									 {"gives"}};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<QuestRow> rows;
@@ -365,6 +385,8 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 			if (!q.item.empty())
 				r.error("item", "a quest in pieces gives none");
 		}
+		q.with = r.id("with");
+		q.gives = r.ids("gives");
 		if (r.rowOk() && std::ranges::contains(rows, q.id, &QuestRow::id))
 			r.error("id", "'" + q.id + "' again");
 		if (r.rowOk())
@@ -404,6 +426,18 @@ void checkQuests(
 		for (const auto& [faction, by] : q.reputation)
 			if (tables.faction(faction) == nullptr)
 				e.add(q.line, "reputation: no faction '" + faction + "' in factions.tsv");
+		for (const std::string& item : q.gives)
+			if (tables.item(item) == nullptr)
+				e.add(q.line, "gives: no item '" + item + "' in items/");
+		if (!q.with.empty()) {
+			const QuestRow* head = partyTables.quest(q.with);
+			if (head == nullptr)
+				e.add(q.line, "with: no quest '" + q.with + "' in quests.tsv");
+			else if (!head->with.empty() || head->giver.empty() || head->giver != q.giver)
+				e.add(q.line, "with: '" + q.with + "' is taken from this one's giver, on its own");
+			if (!q.needs.empty())
+				e.add(q.line, "needs: a quest taken with another asks what that one needs");
+		}
 		if (needsItself(partyTables, q))
 			e.add(q.line, "needs: '" + q.id + "' needs itself, by way of its needs");
 		if (!q.item.empty() && tables.item(q.item) == nullptr)
@@ -480,7 +514,16 @@ std::vector<const QuestRow*> questsOf(const PartyTables& tables, const Party& pa
 	for (const QuestRow& q : tables.quests)
 		// None: the party's from the start (plan invitation-letter), its tile only at its `to` person.
 		if (const std::string& at = questHolder(party, q);
-			!at.empty() && at == npc && (questStep(party, q) != QuestStep::Offer || questOpen(party, q)))
+			!at.empty() && at == npc &&
+			(questStep(party, q) != QuestStep::Offer || (q.with.empty() && questOpen(party, q))))
+			out.push_back(&q);
+	return out;
+}
+
+std::vector<const QuestRow*> takenTogether(const PartyTables& tables, const QuestRow& quest) {
+	std::vector<const QuestRow*> out{&quest};
+	for (const QuestRow& q : tables.quests)
+		if (q.with == quest.id)
 			out.push_back(&q);
 	return out;
 }
@@ -585,16 +628,9 @@ QuestTalk talkQuest(
 	const std::function<ItemCells(const ItemRow&)>& cells,
 	std::string_view faction
 ) {
-	QuestProgress& progress = party.quests[quest.id];
 	switch (questStep(party, quest)) {
 	case QuestStep::Offer:
-		progress.given = true;
-		progress.faction = faction;
-		party.gold += quest.advance;
-		return {
-			quest.offer,
-			"New quest: " + quest.log + (quest.advance > 0 ? std::format(" ({} gold in advance)", quest.advance) : "")
-		};
+		return takeQuest(tables, partyTables, party, selected, quest, cells, faction);
 	case QuestStep::Waiting:
 		if (quest.goal.kind == QuestGoal::Kind::Pieces)
 			return talkPieces(tables, partyTables, party, quest, faction);

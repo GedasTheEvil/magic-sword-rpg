@@ -1,0 +1,12 @@
+# Plan dukes-errand: before the prince's terem in Belozersk with the duke's letter: the tile "The duke's letter".
+map belozersk
+quest answer_call done
+quest dukes_errand
+quest letter_belozersk
+without invitation_letter
+give 1 duke_letter_belozersk
+know slavic
+at 303 188
+face 0
+time 10:00
+weather clear

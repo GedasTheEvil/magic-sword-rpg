@@ -1,5 +1,9 @@
 # Prince Mstislav of Belozersk (plan slavic-prince; game-lore.md, The duke's errand): friendly, trading-minded, and he
-# speaks only Slavic. The duke's letter comes with plan dukes-errand; the sable or falcon with plan errand-gifts.
+# speaks only Slavic. The duke's letter: quest letter_belozersk (plan dukes-errand); the sable or falcon with plan errand-gifts.
+greeting
+needs quest:letter_belozersk:done
+My letter-carriers! In, in, the stove is hot. Did he like the prices?
+
 greeting
 Come in, come in, out of the wind! Guests who speak our tongue sit near the stove. Bread and salt first, then your
 road, then business. There is always business.
