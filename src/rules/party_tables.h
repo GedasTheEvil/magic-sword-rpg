@@ -217,7 +217,8 @@ struct QuestRow {
 struct ShopRow {
 	std::string id;
 	std::string keeper; // an npcs.tsv row
-	std::vector<std::pair<std::string, int>> stock; // each item id it sells and how many (no restock yet)
+	std::vector<std::pair<std::string, int>>
+		stock; // each item id it sells and how many, anew each week (restock, shops.h)
 	std::array<bool, ITEM_KINDS> buys{}; // by ItemKind: the kinds it buys and identifies
 	int identify = 0; // gold an item to identify; 0: it does not
 	int repair = 0; // percent of an item's value to mend it (plan repair-skill); 0: it does not

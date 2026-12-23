@@ -62,6 +62,7 @@ GameState playedGame() {
 	g.party.quests["granary_rats"] = {.given = true, .met = true, .done = false};
 	g.party.quests["four_proofs"] = {.given = true, .met = false, .done = false, .faction = "", .pieces = {"fire"}};
 	g.party.bought["smith"]["dagger"] = 2;
+	g.party.stockWeeks["smith"] = 3;
 	g.party.buffs.push_back(
 		{.spell = "torchlight",
 		 .effect = SpellEffect::Light,
@@ -160,6 +161,7 @@ TEST_CASE("save-load: a save loads back the same party and world, and writes the
 	CHECK(back->party.quests.at("granary_rats").met);
 	CHECK(back->party.quests.at("four_proofs").pieces == std::set<std::string>{"fire"});
 	CHECK(back->party.bought.at("smith").at("dagger") == 2);
+	CHECK(back->party.stockWeeks.at("smith") == 3);
 	const Character& c = back->party.members[1];
 	CHECK(c.conditions.test(static_cast<size_t>(Condition::Weak)));
 	CHECK(c.conditionSince[static_cast<size_t>(Condition::Weak)] == g.time.minutes - 30.0);
@@ -204,6 +206,13 @@ TEST_CASE("save-load: an older save lacking a tag loads with its default; a newe
 	REQUIRE_MESSAGE(old, error);
 	CHECK(old->party.food == START_FOOD);
 	CHECK(old->talkRng.raw() == Rng{7}.raw());
+	CHECK(warnings.empty());
+
+	// A save before the shops restocked (plan quest-goods-sold-out): what it bought counts in the first week's stock.
+	const std::unique_ptr<GameState> noWeeks = load(without(text, "stock-week"), warnings, error);
+	REQUIRE_MESSAGE(noWeeks, error);
+	CHECK(noWeeks->party.stockWeeks.empty());
+	CHECK(noWeeks->party.bought.at("smith").at("dagger") == 2);
 	CHECK(warnings.empty());
 
 	// A save before the quests in pieces: none brought; a piece the quest does not have (plan promotion-quests).

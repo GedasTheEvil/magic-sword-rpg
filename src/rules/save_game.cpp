@@ -514,6 +514,13 @@ class Reader {
 			party.bought[std::string(at(1))][std::string(at(2))] = count;
 			return true;
 		}
+		if (tag == "stock-week") { // plan quest-goods-sold-out: missing in an older save, the first week's stock
+			int week = 0;
+			if (!num(2, week))
+				return bad();
+			party.stockWeeks[std::string(at(1))] = week;
+			return true;
+		}
 		if (tag == "hireling" || tag == "follower" || tag == "settled")
 			return helper(tag);
 		if (tag == "party-buff")
@@ -799,6 +806,8 @@ std::string writeSave(const GameState& g, const SaveHead& head) {
 	for (const auto& [shop, items] : g.party.bought)
 		for (const auto& [item, count] : items)
 			out.put("bought", shop, item, count);
+	for (const auto& [shop, week] : g.party.stockWeeks)
+		out.put("stock-week", shop, week);
 	for (const Hireling& h : g.party.hirelings)
 		out.put("hireling", h.npc, h.profession, h.castDay);
 	for (const std::string& npc : g.party.followers)

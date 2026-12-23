@@ -43,13 +43,19 @@ void checkShops(
 [[nodiscard]] const ShopRow* shopOf(const PartyTables& tables, std::string_view npc);
 // Whether its Trade tile shows: it sells or buys something.
 [[nodiscard]] bool trades(const ShopRow& shop);
-// How many of the item the shop has left: its stock less what the party bought.
+// Shops restock (plan quest-goods-sold-out): each First Day every shop has its whole stock again and other enchanted
+// pieces. The week of the clock's `minutes`, 0 the game's first.
+[[nodiscard]] int restockWeek(double minutes);
+// The shop's lot of the week of `now`: in a later week than the one the party last saw there, what it bought is back.
+// Called before its page opens (act's Trade, talk_options.h).
+void restock(Party& party, const ShopRow& shop, double now);
+// How many of the item the shop has left: its stock less what the party bought of this lot (restock).
 [[nodiscard]] int stockLeft(const Party& party, const ShopRow& shop, std::string_view item);
 
 // The enchanted pieces of the shop (plan magic-shop), known, one of each, the bought ones too: `enchanted` rolls of a
 // worn item (armour, jewellery) of its stock and an enchantment of a treasure level up to SHOP_ENCHANT_LEVEL it can
-// carry, no pair twice. The roll hangs on the shop and the party's names: the same all game (no restock yet), another
-// party's another.
+// carry, no pair twice. The roll hangs on the shop, the party's names and the lot's week (restock): the same all week,
+// another party's another.
 constexpr int SHOP_ENCHANT_LEVEL = 3;
 [[nodiscard]] std::vector<Item> enchantedStock(const Tables& tables, const ShopRow& shop, const Party& party);
 // Counted in Party::bought by itemKey (item.h).

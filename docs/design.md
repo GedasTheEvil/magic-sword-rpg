@@ -731,8 +731,8 @@ never sell unidentified items. It teaches identify item and repair. Most towns h
 As built (the implementer's choices, open to change): the first is Kernavė's, Skaistė's charm house in the Baltic
 district by the square. The town serves both faiths, so it sells scrolls and rune sticks. Six enchanted pieces lie beside
 the plain stock, rolled on its rings, amulets, belts, gloves, boots and cloaks from `enchantments.tsv` (treasure level 1 to 3),
-one of each, dearer by the enchantment's price factor. The roll hangs on the party's names: the same all game, until a
-restock plan. It buys and identifies scrolls, jewellery and armour. With none in Pagirys, the sticks of Fire Bolt for the
+one of each, dearer by the enchantment's price factor. The roll hangs on the party's names and the week: other pieces
+each First Day ([Trade](#trade), Restocking). It buys and identifies scrolls, jewellery and armour. With none in Pagirys, the sticks of Fire Bolt for the
 fire proving grounds come from Laumkiemis' Guild of Fire (its members), or from Kernavė by coach.
 Skaistė also has two Potions of the falcon and two of oak bark ([The master potions](#alchemy); plan alchemy-master).
 
@@ -1424,8 +1424,8 @@ when it moves: "Reputation with the Balts falls: Unfriendly".
 ## Trade
 
 Plan [village-shops](plan/solved/village-shops.feature.md) (2026-12-17; the agent's choices, open to change).
-`content/tables/shops.tsv`: a row per shop, its keeper (an npcs.tsv person, one shop each), its stock (`ITEM N...`, no
-restock yet: a later plan with time), the item kinds it buys and identifies (the files of items/), its identify fee and
+`content/tables/shops.tsv`: a row per shop, its keeper (an npcs.tsv person, one shop each), its stock (`ITEM N...`, whole
+again each First Day: Restocking, below), the item kinds it buys and identifies (the files of items/), its identify fee and
 its meal price. On the building screen the keeper shows a **Trade** tile after their topics, quests and lessons; it
 opens the shop's page (MM's): the keeper's portrait and the tiles Buy, Sell, Identify (with a fee), Back left; the field
 right holds a grid in the inventory's cells. Buy: the wares on the shelf (16 x 9 cells), one picture per item with its
@@ -1459,11 +1459,15 @@ village smith's arms and armour, a composite bow and plate; buys and identifies 
 a village's: the tavern keeper Ringailė (food, 2 gold a meal; a bed, 5), the trader Rimtautas, who speaks the Olden tongue too
 (healing potions, antidotes, bottles, herbs, cloaks, boots, belts, knives, a ring; buys and identifies all but
 books, runes and scrolls for 20), the smith Gailius (the village smith's kind of arms and leather, no plate; repairs at
-20 %) and Visvaldas of the Guild of Earth (below). Not yet: restocking. Belozersk's (plan
+20 %) and Visvaldas of the Guild of Earth (below). Belozersk's (plan
 [slavic-shops](plan/slavic-shops.feature.md); the agent's choice): the trader Zavid (sable furs 80 gold, fox furs 30,
 beeswax 12, honey 8, potions, antidotes, bottles, cloaks, boots, belts, knives; buys and identifies all but books,
 runes and scrolls for 20), the smith Kuzma (Kernavė's kind of arms, a composite bow, leather and fur armour, a mail
 hauberk, no plate or crossbow; repairs at 20 %) and the tavern keeper Lyubava (food, 3 gold a meal; a bed, 8).
+
+Restocking (plan [quest-goods-sold-out](plan/quest-goods-sold-out.bug.md), 2026-12-24; the agent's choice, after MM's): on each First Day every shop has
+its whole stock again, and other enchanted pieces. The shelf changes when Trade is taken; what the party sold is not put
+on it. So nothing a quest needs from a shop runs out for longer than a week.
 
 A keeper with a `bed` price has a **Rent a room for N** tile after Buy food (plan
 [tavern-bed](plan/solved/tavern-bed.feature.md); the agent's choices): the gold, then a night as a rest gives it

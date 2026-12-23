@@ -9,10 +9,12 @@
 #include "../../src/rules/reputation.h"
 #include "../../src/rules/shops.h"
 #include "../../src/rules/talk_options.h"
+#include "../../src/world/game_time.h"
 #include <algorithm>
 #include <array>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -217,6 +219,38 @@ TEST_CASE("errand-gifts: each gift is for sale, more than one, and not at the lo
 		const auto row = std::ranges::find(partyTables().shops, std::string(shop), &ShopRow::id);
 		REQUIRE(row != partyTables().shops.end());
 		CHECK(stockLeft(answered(), *row, item) >= 2);
+	}
+}
+
+TEST_CASE("quest-goods-sold-out: a gift sold out is on the shelf again the next First Day, an old save's too") {
+	const auto days = [](int n) { return static_cast<double>(n) * MINUTES_PER_DAY; };
+	CHECK(restockWeek(days(0)) == 0); // day 1, Third Day
+	CHECK(restockWeek(days(5) - 1) == 0); // Seventh Day's last minute
+	CHECK(restockWeek(days(5)) == 1); // First Day
+	CHECK(restockWeek(days(12)) == 2);
+	for (const auto& [keeper, item, stock] : {std::tuple{"rimtautas", "amber_gift", 4}, {"radko", "sable_fur", 2}}) {
+		CAPTURE(keeper);
+		const ShopRow& shop = *shopOf(partyTables(), keeper);
+		Talker who{.person = tables().npc(keeper), .shop = &shop};
+		const TalkOption trade{TalkOption::Kind::Trade, {}, "Trade"};
+		const auto open = [&](Party& party, double now) {
+			who.now = now;
+			const TalkAct done = act(trade, who, party, tables(), partyTables(), 0, [](const ItemRow&) {
+				return ItemCells{};
+			});
+			CHECK(done.then == TalkAct::Then::Trade);
+			return stockLeft(party, shop, item);
+		};
+		Party party = answered();
+		CHECK(open(party, days(0)) == stock);
+		party.bought[shop.id][item] = stock;
+		CHECK(open(party, days(5) - 1) == 0);
+		CHECK(open(party, days(5)) == stock);
+		party.bought[shop.id][item] = 1;
+		CHECK(open(party, days(6)) == stock - 1); // the same week: no second lot
+		Party old = answered(); // no week saved
+		old.bought[shop.id][item] = stock;
+		CHECK(open(old, days(40)) == stock);
 	}
 }
 

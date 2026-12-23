@@ -323,6 +323,8 @@ act(const TalkOption& option,
 		return {Then::Leave, {}, std::format("{} joins the party for {} gold", talker.person->name, work->fee)};
 	}
 	case TalkOption::Kind::Trade:
+		if (talker.shop != nullptr)
+			restock(party, *talker.shop, talker.now);
 		return {Then::Trade, {}, {}};
 	case TalkOption::Kind::Food:
 		return talker.shop != nullptr ? TalkAct{Then::Stay, {}, buyFood(*talker.shop, party).message} : TalkAct{};

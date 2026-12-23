@@ -127,8 +127,11 @@ struct Party {
 	int food = START_FOOD; // meals, one store for the party (plan calendar): a rest eats them
 	std::map<std::string, QuestProgress> quests; // by quests.tsv id: the ones given or with a goal met
 	// What the party bought from each shop (plan village-shops): by shops.tsv id, then item id, how many; the stock
-	// less this is what is left (no restock yet). Saved once saves exist (a new tag).
+	// less this is what is left, until the shop's next lot (restock, shops.h).
 	std::map<std::string, std::map<std::string, int>> bought;
+	// The week (restockWeek, shops.h) of the lot the party last saw at each shop, by shops.tsv id (plan
+	// quest-goods-sold-out): `bought` counts in it. None: week 0.
+	std::map<std::string, int> stockWeeks;
 	std::map<std::string, FactionStanding> standing; // by factions.tsv id (plan reputation); none: 0
 	std::vector<Hireling> hirelings; // plan hirelings: at most HIRELING_SLOTS
 	std::vector<std::string> followers; // npcs.tsv ids: a quest's people walking with the party

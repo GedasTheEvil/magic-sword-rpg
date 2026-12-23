@@ -1,0 +1,43 @@
+# Plan quest-goods-sold-out: Rimtautas' amber all bought on a Seventh Day, past midnight it is back.
+map medvegalis
+day 5
+size 960x540
+time 23:59
+weather clear
+gold 1000
+at 349.25 289.12
+face 243.4
+wait 2
+use
+wait 2
+expect npc == rimtautas
+click 72.8 68.4
+wait 2
+expect topic == buy
+shot full
+click 46.2 30.6
+wait 1
+click 46.2 30.6
+wait 1
+click 46.2 30.6
+wait 1
+click 46.2 30.6
+wait 2
+shot none
+expect gold == 760
+key Escape
+wait 1
+key Escape
+wait 1
+expect screen == game
+wait 65
+expect day == 6
+use
+wait 2
+click 72.8 68.4
+wait 2
+expect topic == buy
+shot restocked
+click 46.2 30.6
+wait 2
+expect gold == 700

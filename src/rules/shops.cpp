@@ -2,6 +2,7 @@
 #include "knowledge.h"
 #include "rest.h"
 #include "../core/rng.h"
+#include "../world/calendar.h"
 #include "../world/tsv.h"
 #include <algorithm>
 #include <charconv>
@@ -159,6 +160,16 @@ const ShopRow* shopOf(const PartyTables& tables, std::string_view npc) {
 
 bool trades(const ShopRow& shop) { return !shop.stock.empty() || std::ranges::contains(shop.buys, true); }
 
+int restockWeek(double minutes) { return (GameTime{minutes}.day() - 1 + START_WEEKDAY) / WEEKDAYS; }
+
+void restock(Party& party, const ShopRow& shop, double now) {
+	int& lot = party.stockWeeks[shop.id]; // none yet, or a save from before it: the first week's
+	if (const int week = restockWeek(now); lot != week) {
+		party.bought.erase(shop.id);
+		lot = week;
+	}
+}
+
 int stockLeft(const Party& party, const ShopRow& shop, std::string_view item) {
 	const auto in = std::ranges::find(shop.stock, item, &std::pair<std::string, int>::first);
 	if (in == shop.stock.end())
@@ -181,6 +192,8 @@ std::vector<Item> enchantedStock(const Tables& tables, const ShopRow& shop, cons
 	mix(shop.id);
 	for (const Character& c : party.members)
 		mix(c.name);
+	if (const auto lot = party.stockWeeks.find(shop.id); lot != party.stockWeeks.end() && lot->second > 0)
+		mix(std::to_string(lot->second)); // the first week's roll as before the restocking
 	Rng rng(seed);
 	std::vector<Item> stock;
 	for (int i = 0; i < shop.enchanted && !pairs.empty(); i++) {

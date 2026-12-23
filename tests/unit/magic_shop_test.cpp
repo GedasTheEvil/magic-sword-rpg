@@ -4,6 +4,7 @@
 #include "../../src/rules/alchemy.h"
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/shops.h"
+#include "../../src/world/game_time.h"
 #include <algorithm>
 #include <map>
 #include <optional>
@@ -79,7 +80,7 @@ TEST_CASE(
 		CHECK(stockLeft(party(0), charms(), id) > 0);
 }
 
-TEST_CASE("magic-shop: the enchanted pieces: known, one of each, the same all game, another party's differ") {
+TEST_CASE("magic-shop: the enchanted pieces: known, one of each, the same all week, another party's differ") {
 	const Party p = party(0);
 	const std::vector<Item> stock = enchantedStock(T(), charms(), p);
 	REQUIRE(stock.size() == static_cast<size_t>(charms().enchanted));
@@ -105,6 +106,17 @@ TEST_CASE("magic-shop: the enchanted pieces: known, one of each, the same all ga
 	}
 	CHECK(differs);
 	CHECK(enchantedStock(T(), *shopOf(world().party, "tautvydas"), p).empty()); // the smith's column is empty
+}
+
+TEST_CASE("quest-goods-sold-out: the next week's enchanted pieces are others, a bought one's place filled") {
+	Party p = party(5000);
+	const std::vector<Item> first = enchantedStock(T(), charms(), p);
+	restock(p, charms(), 0.0);
+	CHECK(enchantedStock(T(), charms(), p) == first);
+	REQUIRE(buyWare(world().party, T(), charms(), p, 1, enchantedWares(p).front(), {}).done);
+	restock(p, charms(), 7.0 * MINUTES_PER_DAY);
+	CHECK(enchantedStock(T(), charms(), p) != first);
+	CHECK(enchantedWares(p).size() == static_cast<size_t>(charms().enchanted));
 }
 
 TEST_CASE("magic-shop: an enchanted piece costs its enchanted value, is bought once and stays gone") {

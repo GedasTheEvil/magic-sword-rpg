@@ -1,0 +1,9 @@
+# Plan quest-goods-sold-out: before Rimtautas' door on a Seventh Day, ten seconds before midnight: buy all the amber, then
+# come again on First Day.
+map medvegalis
+day 5
+time 23:50
+weather clear
+gold 1000
+at 349.25 289.12
+face 243.4
