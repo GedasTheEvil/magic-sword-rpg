@@ -10,12 +10,13 @@
 # finish stops, with main untouched, on: a dirty worktree, a rebase conflict (fix the files, git add them, then finish
 # again: it goes on), a failed build, check or scenario, files make check changed, uncommitted changes in the main folder
 # that the merge would touch. Run it again once that is fixed. The scenarios: those the lane adds or changes in
-# tests/scenarios/, and the ones named. It never resolves a conflict, amends a commit, removes by force or pushes.
+# tests/scenarios/, and the ones named. A lane that changes only docs/plan/ .md files (and names no scenario) needs no
+# build and no make check, only the plan checks, as in tools/commit.sh. It never resolves a conflict, amends a commit, removes by force or pushes.
 # Slow steps are jobs (tools/job.sh log lane-NAME-check); finish takes minutes, so start it as one too:
 #   tools/job.sh start finish-NAME -- tools/lane.sh finish NAME
 # One finish or push at a time: the next ones wait in line (a lock). Exits 0 when done, 1 when stopped, 2 on a usage error.
-# LANE_BUILD, LANE_CHECK and LANE_SCENARIOS override make, make check and tools/run_scenarios.sh (tests; push_check.sh,
-# what push runs, has its own).
+# LANE_BUILD, LANE_CHECK, LANE_PLAN_CHECK and LANE_SCENARIOS override make, make check, the plan checks and
+# tools/run_scenarios.sh (tests; push_check.sh, what push runs, has its own).
 set -u
 
 die() {
@@ -134,6 +135,16 @@ jobs_in() {
 	"$job" status 9>&- | awk -v d="$1" '$2 == "running" && ($NF == d || index($NF, d "/") == 1) {print $1}'
 }
 
+PLAN_CHECK='tools/plan.py lint && tools/plan.py links'
+# Every path of the list $1 a plan file, and at least one.
+plans_only() {
+	local p
+	[ -n "$1" ] || return 1
+	while IFS= read -r p; do
+		[[ $p == docs/plan/*.md ]] || return 1
+	done <<<"$1"
+}
+
 cmd_finish() {
 	[ $# -ge 1 ] || die "finish NAME [SCENARIO...]"
 	check_name "$1"
@@ -158,7 +169,7 @@ cmd_finish() {
 	rebase_lane "$dir"
 	refuse_dirty "$dir" "uncommitted changes in the lane after the rebase"
 
-	local ahead base
+	local ahead base plans=0
 	base=$(git rev-parse main)
 	ahead=$(git rev-list --count "main..$name")
 	if [ "$ahead" = 0 ]; then
@@ -180,12 +191,17 @@ cmd_finish() {
 				[ $# = 0 ] || printf '%s\n' "$@"
 			} | sort -u
 		)
-		say "$name: $ahead commits on main $(git rev-parse --short main), build"
-		start_job "lane-$name-build" "$dir" bash -c "${LANE_BUILD:-make}"
-		wait_job "lane-$name-build" || fail "build failed in $dir: main untouched"
-		local bad=''
-		say "$name: make check, ${#scenarios[@]} scenarios"
-		start_job "lane-$name-check" "$dir" bash -c "${LANE_CHECK:-make check}"
+		local bad='' check=${LANE_CHECK:-make check}
+		if [ $# = 0 ] && plans_only "$theirs"; then
+			plans=1 check=${LANE_PLAN_CHECK:-$PLAN_CHECK}
+			say "$name: $ahead commits on main $(git rev-parse --short main), plans only: no build, no make check, $check"
+		else
+			say "$name: $ahead commits on main $(git rev-parse --short main), build"
+			start_job "lane-$name-build" "$dir" bash -c "${LANE_BUILD:-make}"
+			wait_job "lane-$name-build" || fail "build failed in $dir: main untouched"
+			say "$name: make check, ${#scenarios[@]} scenarios"
+		fi
+		start_job "lane-$name-check" "$dir" bash -c "$check"
 		if [ ${#scenarios[@]} -gt 0 ]; then
 			start_job "lane-$name-scenarios" "$dir" bash -c "${LANE_SCENARIOS:-tools/run_scenarios.sh} \"\$@\"" scenarios "${scenarios[@]}"
 			wait_job "lane-$name-scenarios" || bad=' scenarios'
@@ -197,8 +213,10 @@ cmd_finish() {
 		git merge -q --ff-only "$name" || fail "main cannot fast-forward to $name"
 	fi
 
-	start_job "lane-$name-main" "$main_dir" bash -c "${LANE_BUILD:-make}"
-	wait_job "lane-$name-main" || fail "merged, but the build in the main folder failed; the lane is kept"
+	if [ $plans = 0 ]; then
+		start_job "lane-$name-main" "$main_dir" bash -c "${LANE_BUILD:-make}"
+		wait_job "lane-$name-main" || fail "merged, but the build in the main folder failed; the lane is kept"
+	fi
 	git worktree remove "$dir" || fail "merged, but the worktree is kept: see above"
 	git branch -q -d "$name" || fail "merged, worktree removed, but branch $name is kept"
 	say "$name: finished, main is $(git log --oneline -1 | cut -c1-80); not pushed (tools/lane.sh push)"

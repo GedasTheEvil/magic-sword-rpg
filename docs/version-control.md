@@ -39,7 +39,8 @@ does the steps, from the main folder:
    rebases on `main`, runs `make`, `make check` and the lane's scenarios in the worktree, fast-forwards `main`, builds in
    the main folder (the user play-tests there), removes the worktree and the branch. On a conflict it stops and lists the
    files: fix and `git add` them, then `finish` again. Any other stop leaves `main` as it was too; only a failed build in
-   the main folder comes after the merge. If it says the merge would touch uncommitted changes in the main folder: ask.
+   the main folder comes after the merge. A lane that changes only `docs/plan/` `.md` files runs just the plan checks
+   (`plan.py lint` and `links`), no build and no `make check`, as `commit.sh` does. If it says the merge would touch uncommitted changes in the main folder: ask.
 3. Opus and Fable models: `tools/lane.sh push [TAG]` (the checks [before a push](#before-a-push), then the push), once for several finished lanes.
 
 `tools/lane.sh list` shows the lanes: commits ahead, clean or dirty, running jobs. One `finish` or `push` runs at a time;

@@ -132,6 +132,34 @@ LANE_BUILD='[ "$(basename "$PWD")" != repo ]' run 1 finish three
 run 0 finish three
 [ ! -e "$lane" ] || fail "lane three kept"
 
+# A lane of plans only: the plan checks, no build, no make check (as tools/commit.sh); any other file: all of it.
+run 0 start plans
+lane=$work/msr-plans
+mkdir -p "$lane/docs/plan/solved"
+echo plan >"$lane/docs/plan/x.bug.md"
+echo plan >"$lane/docs/plan/solved/y.bug.md"
+git -C "$lane" add . && git -C "$lane" commit -q -m 'plans'
+before=$(git rev-parse main)
+LANE_BUILD=false LANE_CHECK=false LANE_PLAN_CHECK='echo badplan; false' run 1 finish plans
+has 'badplan' 'a failing plan check'
+LANE_BUILD=false LANE_PLAN_CHECK=true run 1 finish plans tests/scenarios/old.txt
+has 'build failed' 'plans with a named scenario'
+main_at "$before" 'a failed plan lane'
+LANE_BUILD=false LANE_CHECK=false LANE_PLAN_CHECK=true run 0 finish plans
+has 'plans only' 'plans only'
+[ "$(cat docs/plan/solved/y.bug.md)" = plan ] || fail "plans not merged"
+[ ! -e "$lane" ] || fail "plan lane kept"
+run 0 start mixed
+lane=$work/msr-mixed
+git -C "$lane" mv c.txt docs/plan/c.md && git -C "$lane" commit -q -m 'a file moved into the plans'
+LANE_CHECK=false LANE_PLAN_CHECK=true run 1 finish mixed
+has 'failed in' 'a move from outside the plans'
+git -C "$lane" mv docs/plan/c.md c.txt && echo png >"$lane/docs/plan/p.png"
+git -C "$lane" add . && git -C "$lane" commit -q -m 'a picture beside the plans'
+LANE_CHECK=false LANE_PLAN_CHECK=true run 1 finish mixed
+has 'failed in' 'a picture beside the plans'
+run 0 finish mixed
+
 # Refused: from inside the lane, a second finish at a time, a job still running there.
 run 0 start four
 lane=$work/msr-four
