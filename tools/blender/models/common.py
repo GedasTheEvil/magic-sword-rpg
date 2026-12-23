@@ -461,6 +461,25 @@ def row_steps(nt, uv, row):
     return fract.outputs[0]
 
 
+def along(nt, height, axis):
+    """height for relief(), faded to nothing where the surface faces along `axis` ("x", "y", "z")."""
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(coord.outputs["Normal"], sep.inputs[0])
+    size = nt.nodes.new("ShaderNodeMath")
+    size.operation = "ABSOLUTE"
+    nt.links.new(sep.outputs[axis.upper()], size.inputs[0])
+    fade = nt.nodes.new("ShaderNodeMapRange")
+    for key, value in (("From Min", 0.5), ("From Max", 0.8), ("To Min", 1.0), ("To Max", 0.0)):
+        fade.inputs[key].default_value = value
+    nt.links.new(size.outputs[0], fade.inputs["Value"])
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    nt.links.new(height, mul.inputs[0])
+    nt.links.new(fade.outputs["Result"], mul.inputs[1])
+    return mul.outputs[0]
+
+
 def bake_normals(obj, out_path, size, prefix="model"):
     """The materials' relief() as a tangent-space normal map on obj's UVMap (u right, v up: the game's mappedNormal), an
     RGB PNG. The geometry's own shape is not in it: the mesh has that."""
@@ -470,7 +489,7 @@ def bake_normals(obj, out_path, size, prefix="model"):
     engine = scene.render.engine
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 64
+    scene.cycles.samples = 32
     img = bpy.data.images.new(prefix + "_bake_normal", size, size, alpha=False)
     img.colorspace_settings.name = "Non-Color"
     for m in obj.data.materials:

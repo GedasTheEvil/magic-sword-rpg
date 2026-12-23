@@ -289,7 +289,7 @@ def wood_material(axis, col="wood"):
     blotch = noise_ramp(nt, coord, 1.1, 3.0, (0.35, 0.78), (0.65, 1.12))
     out = multiply(nt, out, [blotch.outputs["Color"]])
     nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
-    common.relief(nt, (grain.outputs["Color"], 0.02))
+    common.relief(nt, (common.along(nt, grain.outputs["Color"], axis), 0.01))  # a log's sawn end stays flat
     return mat
 
 
@@ -341,6 +341,7 @@ def shingle_material(axis):
     moss = noise_ramp(nt, coord, 0.7, 3.0, (0.5, 1.0), (0.7, 0.75))
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], moss.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (common.joints(nt, brick, 0.02), 0.012), (grain.outputs["Color"], 0.006))
     return mat
 
 
@@ -365,6 +366,7 @@ def straw_material(name, col):
         mix.inputs["B"].default_value = (*COL["thatch_moss"], 1)
         out = mix.outputs["Result"]
     nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (streak.outputs["Color"], 0.02))
     return mat
 
 
@@ -417,6 +419,7 @@ def shingle_wall_material():
     stain = noise_ramp(nt, coord, 0.5, 3.0, (0.35, 0.8), (0.7, 1.05))
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (common.joints(nt, brick, 0.02), 0.012), (grain.outputs["Color"], 0.006))
     return mat
 
 
@@ -496,6 +499,7 @@ def turf_material():
     mix.inputs["A"].default_value = (*COL["earth"], 1)
     nt.links.new(grass, mix.inputs["B"])
     nt.links.new(mix.outputs["Result"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (blades.outputs["Color"], 0.02))
     return mat
 
 

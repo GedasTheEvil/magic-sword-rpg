@@ -2,6 +2,7 @@
 #include "gl_window.h"
 #include "../core/logger.h"
 #include "../core/paths.h"
+#include "../core/worker_pool.h"
 #include "../render/flame_light.h"
 #include "../render/frame_timer.h"
 #include "../render/gl/gl_includes.h"
@@ -10,6 +11,7 @@
 #include "../render/lighting.h"
 #include "../render/shadow_maps.h"
 #include "../render/sky.h"
+#include "../render/textures.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -64,10 +66,10 @@ Shared* loadShared(
 	const std::string relief = Paths::find(MEDIA_DIR "textures/" + dir, texture + "_n.png");
 	if (std::filesystem::exists(relief)) {
 		shared->relief = std::make_unique<Texture>();
-		shared->relief->LoadPNG(relief.c_str());
-		const XZBox foot = shared->model->Footprint(0);
-		shared->reach = std::hypot(std::max(-foot.minX, foot.maxX), std::max(-foot.minZ, foot.maxZ));
+		shared->relief->LoadPNG(relief.c_str(), TexFilter::Relief);
 	}
+	const XZBox foot = shared->model->Footprint(0);
+	shared->reach = std::hypot(std::max(-foot.minX, foot.maxX), std::max(-foot.minZ, foot.maxZ));
 	if (dir == "monsters")
 		shared->model->Centrify();
 	shared->model->Compile();
@@ -224,27 +226,30 @@ void CaptureCasters(
 	ShadowMaps::endCapture();
 }
 
-// The placed models, the way the party looks (aheadX, aheadZ).
+// The placed models, the way the party looks (aheadX, aheadZ), the nearest first: what they hide is not shaded (plan
+// building-normal-maps).
 // Behind the eye's plane by more than the largest model's reach: not drawn (plan village-map: the forest's many
 // trees). Animations still advance.
 void drawStanding(std::vector<Standing>& standing, const Camera& cam, float aheadX, float aheadZ) {
 	const FrameTimer::Scope timed(Perf::Pass::Decor);
+	std::vector<std::pair<float, Standing*>> order;
+	order.reserve(standing.size());
 	for (Standing& s : standing) {
 		if (s.hidden)
 			continue;
-		if ((s.x - cam.body.x) * aheadX + (s.z - cam.body.z) * aheadZ < -BEHIND_MARGIN) {
-			s.shared->model->Advance(s.playback);
-			continue;
-		}
+		s.shared->model->Advance(s.playback);
+		const float x = s.x - cam.body.x, z = s.z - cam.body.z;
+		if (x * aheadX + z * aheadZ >= -BEHIND_MARGIN)
+			order.emplace_back(std::hypot(x, z) - s.shared->reach * s.scale, &s);
+	}
+	std::ranges::stable_sort(order, {}, &std::pair<float, Standing*>::first);
+	for (const auto& [nearest, at] : order) {
+		const Standing& s = *at;
 		gMv.push();
 		gMv.translate(s.x, s.y, s.z);
 		gMv.rotate(s.yawDeg, 0.f, 1.f, 0.f);
 		gMv.scale(s.scale, s.scale, s.scale);
-		s.shared->model->Advance(s.playback);
-		const bool relief = s.shared->relief != nullptr &&
-							DECOR_RELIEF.covers(
-								std::hypot(s.x - cam.body.x, s.z - cam.body.z) - s.shared->reach * s.scale
-							);
+		const bool relief = s.shared->relief != nullptr && DECOR_RELIEF.covers(nearest);
 		if (relief)
 			Lighting::setNormalMap(static_cast<unsigned>(s.shared->relief->ID()), DECOR_RELIEF);
 		s.shared->model->Show(s.playback);
@@ -491,6 +496,8 @@ Scene ShowWorld(
 	const auto* outdoors = std::get_if<Outdoors>(&world);
 	{
 		const LoadPhase phase("place decor");
+		WorkerPool pool; // the models' pictures decoded side by side, the normal maps compressed there too
+		TextureBatch batch(pool);
 		const auto heightOf = [&](const PlacedDecor& d) {
 			return outdoors != nullptr ? outdoors->region.heightAt(d.x, d.z) : d.y;
 		};

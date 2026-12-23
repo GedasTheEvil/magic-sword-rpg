@@ -1,0 +1,68 @@
+# Every building that has a normal map (plan building-normal-maps), in rows facing south, the sun on their fronts: a new
+# building joins it (docs/modeling.md, Normal maps of buildings).
+# test-buildings: first draft by tools/map/region_gen.py (plan map-tools):
+#   python3 tools/map/region_gen.py test-buildings --out content/maps/test/test-buildings --size 160 --seed 9 --hills 4 --flat 160,160,150
+# From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
+region test-buildings
+heights heights.png scale 0.01 base -20
+surfaces surfaces.png
+surface 0 grass
+surface 1 dirt
+surface 2 sand
+surface 3 road
+surface 4 rock
+surface 5 lakebed
+surface 6 field
+surface 7 forest
+surface 8 moss
+water 0
+start 160 160 yaw 0
+
+# flat spot (a town): 160 160 radius 150
+
+# edge north|east|south|west REGION DAYS
+# decor ID X Z [yaw DEG]  (forests and house sets: tools/map/decor.py)
+# monster ID X Z [count N] [radius METRES]
+# door X Z screen ID  |  door X Z map NAME entrance ID
+
+decor barn 40 60
+decor castle_gate 74 60
+decor castle_tower 108 60
+decor cave_door 142 60
+decor cellar_door 176 60
+decor chief_hall 210 60
+decor duke_hall 244 60
+decor granary 278 60
+decor guild_air 40 98
+decor guild_body 74 98
+decor guild_earth 108 98
+decor guild_fire 142 98
+decor guild_mind 176 98
+decor guild_spirit 210 98
+decor guild_water 244 98
+decor izba 278 98
+decor kremlin_church 40 136
+decor kremlin_gate 74 136
+decor kremlin_terem 108 136
+decor kremlin_tower 142 136
+decor kremlin_wall 176 136
+decor log_house 210 136
+decor log_house_elder 244 136
+decor log_house_shingle 278 136
+decor log_house_small 40 174
+decor oak_temple 74 174
+decor order_convent 108 174
+decor order_gate 142 174
+decor order_tower 176 174
+decor order_wall 210 174
+decor order_wall_short 244 174
+decor smithy 278 174
+decor stable 40 212
+decor stone_church 74 212
+decor tavern 108 212
+decor timber_frame_house 142 212
+decor windmill 176 212
+decor windmill_post 210 212
+decor wooden_church 244 212
+decor palisade 278 212
+decor palisade_gate 40 250

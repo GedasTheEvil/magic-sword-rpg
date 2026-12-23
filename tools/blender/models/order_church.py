@@ -10,7 +10,7 @@ Blender space: Z up, metres, the front (the door, at x = 0) to -Y; the game's Z 
 
 * stone_church: North German brick Gothic, 22 m long, 21 m to the tower's cross. Dark red brick on a fieldstone foot:
   a massive square west tower (5.4 m) with a saddle roof between two stepped gables, tall whitewashed blind niches in
-  them and up the tower, pairs of sound holes, the Order's shield (a black cross on white) over a pointed door in three
+  them and up the tower, pairs of sound holes, the Order's shield (its mark, a cross in a ring) over a pointed door in three
   stepped arches; the nave (8.4 m wide, the ridge at 13 m) with buttresses between tall pointed windows, stepped gables
   at both ends, a whitewashed band under the eaves; a lower chancel with a stepped gable of its own; red tile roofs.
   Boxes: the tower with the door's arches (first), the nave and the chancel, both with their buttresses.
@@ -27,6 +27,7 @@ from mathutils import Vector as V
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import common  # noqa: E402
+import order_castle  # noqa: E402
 import village  # noqa: E402
 
 importlib.reload(village)
@@ -269,17 +270,6 @@ def portal(b, M, y):
         b.add(box(o + V((x * 0.13, -0.07, 1.1)), (0.05, 0.08, 0.2)), M["iron"], "root", "bar")
 
 
-def shield(b, M, o, size):
-    """The Order's shield on the front: white, a black cross to its edges, a dark rim."""
-    pts = [(-0.5, 0.6), (-0.5, 0.0), (-0.42, -0.25), (-0.24, -0.47), (0.0, -0.65), (0.24, -0.47), (0.42, -0.25), (0.5, 0.0), (0.5, 0.6)]
-    pts = [(u * size, v * size) for u, v in pts]
-    o = V(o)
-    village.carved(b, [(u * 1.12, v * 1.1) for u, v in pts], o + V((0, -0.05, 0)), (1, 0, 0), UP, 0.1, M["black"], "shield")
-    village.carved(b, pts, o + V((0, -0.08, 0)), (1, 0, 0), UP, 0.1, M["white"], "shield")
-    raised(b, o + V((0, -0.13, -0.02 * size)), (0, 0, 0.58 * size), (0.09 * size, 0, 0), (0, -0.02, 0), M["black"], "shield")
-    raised(b, o + V((0, -0.13, 0.17 * size)), (0.47 * size, 0, 0), (0, 0, 0.09 * size), (0, -0.025, 0), M["black"], "shield")
-
-
 # ---------------------------------------------------------------- the church
 
 
@@ -324,7 +314,8 @@ def build_stone_church(b, M):
         band(b, M, -T, T, y0, y1, z, z + 0.16, "glazed", 0.08)
     # The tower: the door, the shield, a window over it, blind niches either side; the sound holes on four sides.
     portal(b, M, y0)
-    shield(b, M, (0, y0, 4.62), 0.85)
+    # The Order's shield with its mark, as on the castle.
+    order_castle.shield(b, {"moulded": M["glazed"], "plaster": M["white"], "mark": M["black"]}, (0, y0, 4.62), 1.1)
     window(b, M, (0, y0, 6.0), (1, 0, 0), 1.1, 3.1, 1.0)
     ym = (y0 + y1) / 2
     sides = ((V((0, y0, 0)), V((1, 0, 0))), (V((T, ym, 0)), V((0, 1, 0))), (V((0, y1, 0)), V((-1, 0, 0))), (V((-T, ym, 0)), V((0, -1, 0))))
@@ -366,7 +357,7 @@ def build(bake=True, tex_dir=None):
     obj = common.finish_mesh(b, coll, NAME)
     obj.data.set_sharp_from_angle(angle=math.radians(35))
     placed = village.press_flat(obj, b)
-    common.uv_unwrap(obj, b.tags, {"bar": ((0, 0, 0), 1.5), "shield": ((0, 0, 0), 1.8), "door": ((0, 0, 0), 1.6)})
+    common.uv_unwrap(obj, b.tags, {"bar": ((0, 0, 0), 1.5), "mark": ((0, 0, 0), 1.8), "door": ((0, 0, 0), 1.6)})
     for v, co in zip(obj.data.vertices, placed):
         v.co = co
     if bake:

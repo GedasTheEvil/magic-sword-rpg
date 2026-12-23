@@ -42,6 +42,14 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(media_check.check(self.root),
                          ["media/textures/items/misc/dagger.png: in group misc, its model in weapons"])
 
+    def test_a_building_without_its_normal_map(self):
+        folder = "media/textures/decor/buildings/"
+        touch(self.root, folder + "barn.png", folder + "izba.png", folder + "izba_n.png", folder + "inn_n.png",
+              "media/textures/decor/trees/oak.png")
+        self.assertEqual(media_check.check(self.root), [
+            folder + "barn.png: no normal map: python3 tools/blender/normal_maps.py SCRIPT barn",
+            folder + "inn_n.png: a normal map without its texture inn.png"])
+
     def test_a_map_loose_in_the_maps_folder(self):
         touch(self.root, "content/maps/pagirys/region.map")
         self.assertIn("no group 'pagirys' for maps", "\n".join(media_check.check(self.root)))

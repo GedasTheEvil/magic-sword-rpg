@@ -53,6 +53,11 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
 * `tools/blender/normal_maps.py` - bake a building's normal map `<name>_n.png` beside its texture, from its materials'
   `relief()` (`common.py`; plan building-normal-maps); texture and `.md3` untouched:
   `python3 tools/blender/normal_maps.py tools/blender/models/village.py izba`
+  A new building needs its map (`tools/media_check.py` fails without): 1. its materials call `common.relief(nt, (height
+  output, metres), ...)`, for what the paint shows and the mesh does not (joints, courses, grain; `joints`, `row_steps`,
+  `along` help; logs 0.01, brick joints 0.014; `village.py`'s and `order_castle.py`'s materials have it); 2. export
+  model and texture, then run the tool; 3. place it on `content/maps/test/test-buildings/` and look at it from 2 m in the
+  sun: specks or lumps mean less metres. Changed model or UVs: run the tool again.
 * `tools/blender/md3_stats.py` - frames, triangles, bytes and extents (frame 0, all frames) of exported files; `--diff [REV]`
   compares with the files at a git revision (default `HEAD`): extents change and the largest corner move.
   `python3 tools/blender/md3_stats.py --diff media/models/monsters/bat*.md3` after an `--export`. A `.glb`: bytes,

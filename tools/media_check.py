@@ -6,7 +6,7 @@
 A grouped folder holds no file of its own, only group folders of its kind's GROUPS (a new group: add it here and to
 development.md); a name lies only once below it (code finds a file by its name: src/core/paths.h, tools/media_paths.py);
 a model and its texture lie in the same group (media/models/items/weapons/dagger.md3,
-media/textures/items/weapons/dagger.png). A new file lands loose in its folder (the tools write there); move it to
+media/textures/items/weapons/dagger.png); a building's texture has its normal map beside it. A new file lands loose in its folder (the tools write there); move it to
 its group with git mv."""
 import os
 import sys
@@ -37,6 +37,9 @@ FOLDERS = {
 TWINS = [("media/models/items", "media/textures/items"), ("media/models/monsters", "media/textures/monsters"),
          ("media/models/decor", "media/textures/decor"), ("media/models/villagers", "media/textures/villagers"),
          ("media/models/characters", "media/textures/characters")]
+
+# The groups whose every texture has a normal map <name>_n.png beside it (plan building-normal-maps; docs/modeling.md).
+RELIEF = ["media/textures/decor/buildings"]
 
 
 def stems(folder):
@@ -81,6 +84,14 @@ def check(root):
             other = texture_groups.get(stem)
             if other is not None and other != group:
                 errors.append(f"{textures}/{other}/{stem}.png: in group {other}, its model in {group}")
+    for rel in RELIEF:
+        folder = os.path.join(root, rel)
+        names = {os.path.splitext(n)[0] for n in os.listdir(folder)} if os.path.isdir(folder) else set()
+        for name in sorted(names):
+            if name.endswith("_n") and name[:-2] not in names:
+                errors.append(f"{rel}/{name}.png: a normal map without its texture {name[:-2]}.png")
+            elif not name.endswith("_n") and name + "_n" not in names:
+                errors.append(f"{rel}/{name}.png: no normal map: python3 tools/blender/normal_maps.py SCRIPT {name}")
     return errors
 
 

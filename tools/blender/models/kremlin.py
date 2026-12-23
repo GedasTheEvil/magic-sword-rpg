@@ -48,6 +48,7 @@ from mathutils import noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import common  # noqa: E402
 import village  # noqa: E402
 
 importlib.reload(village)
@@ -103,6 +104,7 @@ def diagonal_wood(col, deg):
     blotch = noise_ramp(nt, coord, 1.1, 3.0, (0.35, 0.78), (0.65, 1.12))
     out = multiply(nt, out, [blotch.outputs["Color"]])
     nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (grain.outputs["Color"], 0.01))
     return mat
 
 
@@ -124,6 +126,7 @@ def aspen_material():
     stain = noise_ramp(nt, coord, 0.5, 3.0, (0.35, 0.72), (0.7, 1.05))
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    common.relief(nt, (common.joints(nt, brick, 0.025), 0.014), (grain.outputs["Color"], 0.006))
     return mat
 
 

@@ -1,5 +1,6 @@
 #ifndef TEXTURES_H
 #define TEXTURES_H
+#include "bc5.h"
 #include "gl/gl_includes.h"
 #include <cstdint>
 #include <future>
@@ -18,7 +19,9 @@ struct TextureImage // Create A Structure
 
 // Mipmapped = trilinear + anisotropic, for anything drawn in the 3D world.
 // Flat = plain linear, for screen-space UI and glyph atlases whose cells would bleed into each other in the mips.
-enum class TexFilter : std::uint8_t { Mipmapped, Flat };
+// Relief = Mipmapped, a normal map's x and y alone, block-compressed (bc5.h; plan building-normal-maps): for
+// Lighting::setNormalMap with a reach.
+enum class TexFilter : std::uint8_t { Mipmapped, Flat, Relief };
 
 // The Mipmapped textures' anisotropic filtering, 1 (off) to 8, capped at what the driver allows: those loaded and those
 // to come (plan graphics-options). Main thread.
@@ -28,6 +31,7 @@ void setAnisotropy(int level);
 struct DecodedImage {
 	std::unique_ptr<unsigned char, void (*)(void*)> pixels{nullptr, nullptr}; // null: error says why
 	int width = 0, height = 0, components = 0;
+	std::vector<Bc5::Level> relief; // TexFilter::Relief: what is uploaded instead of the pixels
 	std::string error;
 };
 
@@ -50,7 +54,8 @@ class Texture {
 	// Replaces what it held. While a TextureBatch is open, the pixels come later: 1 then only says the GL texture is
 	// reserved.
 	int LoadPNG(const char* filename, TexFilter filter = TexFilter::Mipmapped, PixelFilter change = nullptr);
-	static DecodedImage Decode(const char* filename, PixelFilter change = nullptr);
+	static DecodedImage
+	Decode(const char* filename, PixelFilter change = nullptr, TexFilter filter = TexFilter::Mipmapped);
 	// Replaces what it held with `width` x `height` RGBA pixels, row 0 at t = 0 (a glyph atlas, plan sharp-text-ttf).
 	void LoadPixels(const unsigned char* rgba, int width, int height, TexFilter filter);
 	void Bind() const;

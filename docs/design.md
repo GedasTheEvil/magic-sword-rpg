@@ -91,7 +91,7 @@ gable boards and window surrounds, blue shutters, a carved porch, one horse's he
 of a town outside the Order's lands (`wooden_church`) is of tarred planks: a bell tower with a spire and a cross over
 its door, the nave, a chancel. In the Order's lands it is of dark red brick (`stone_church`, plan stone-church; the look is
 the agent's default): a massive tower and high stepped gables with whitewashed blind niches, buttresses, tall pointed
-windows, red tiles, the Order's shield (a black cross on white) over the door. Yards for `decor.py place`: `germanic_yard`, `slavic_yard`.
+windows, red tiles, the Order's shield (its mark, dark on white) over the door. Yards for `decor.py place`: `germanic_yard`, `slavic_yard`.
 A Slavic prince's fortress (plan slavic-kremlin): a kremlin of logs on a turfed earth rampart, its wall roofed over a
 gallery, eight-sided towers under tent roofs, one gate with an icon over it; in it the prince's terem (two storeys of
 honey logs, a taller tower, barrel gables) and a church of five shingled onion domes. Placed by `decor.py place`

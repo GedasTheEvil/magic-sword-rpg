@@ -209,8 +209,10 @@ void main() {
 		base.a = vColour.a;
 	}
 	float haze = 1.0 - exp(-uFog.w * max(length(vPos) - uFogStart, 0.0));
+#ifdef CUTOUT // a shader that may drop a fragment shades every hidden one too: the depth test comes after it
 	if (base.a <= uAlphaRef)
 		discard;
+#endif
 	if (uEmissive > 0.5) { // the fog by alpha: a premultiplied sprite's clear corners stay clear (sandstorm-halls)
 		fragColour = vec4(mix(base.rgb * edgeLight(), uFog.rgb * base.a, haze), base.a * lineCoverage());
 		return;
@@ -224,8 +226,10 @@ void main() {
 	if (uNormalMap > 0.5 || uOwnNormal > 0.5) {
 		vec3 m = uNormalMap > 0.5 ? texture(uNormalTex, vUv * uNormalUv.xy + uNormalUv.zw).xyz * 2.0 - 1.0
 								  : vec3(0.0, 0.0, 1.0);
-		if (uNormalReach.y > 0.0)
-			m = normalize(mix(m, vec3(0.0, 0.0, 1.0), smoothstep(uNormalReach.x, uNormalReach.y, length(vPos))));
+		if (uNormalReach.y > 0.0) {
+			m.xy *= 1.0 - smoothstep(uNormalReach.x, uNormalReach.y, length(vPos));
+			m.z = sqrt(max(1.0 - dot(m.xy, m.xy), 0.0));
+		}
 		if (uOwnNormal > 0.5) { // whiteout blend, in the frame of uNormalTex's coordinates (a mirrored decal flips)
 			vec3 o = texture(uOwnNormalTex, vUv).xyz * 2.0 - 1.0;
 			o.xy *= sign(uNormalUv.xy);
@@ -349,7 +353,10 @@ struct State {
 	WideLines::LineStyle outline; // setOutline
 };
 
-std::array<Program, WideLines::STAGES> gPrograms; // Lighting::use, by WideLines::Stage
+// Lighting::use: by WideLines::Stage, then the plain one again for the draws with an alpha reference (CUTOUT; plan
+// building-normal-maps).
+constexpr size_t CUTOUT_PROGRAM = WideLines::STAGES;
+std::array<Program, CUTOUT_PROGRAM + 1> gPrograms;
 bool gFailed = false;
 bool gActive = false;
 Lighting::Atmosphere gAir;
@@ -359,12 +366,12 @@ Light gLights[64];
 int gLightCount = 0;
 bool gFlicker = true;
 
-Program build(WideLines::Stage stage) {
+Program build(WideLines::Stage stage, bool cutout) {
 	Program p;
 	const char* const version = "#version 330 core\n";
 	const std::string vertex = version + WideLines::vertexDefines(stage, VARYINGS) + Skin::GLSL + VERTEX_SRC;
 	const std::string fragment = version + std::string(WideLines::fragmentDefines(stage)) +
-								 WideLines::FRAGMENT_COVERAGE + fragmentSource();
+								 (cutout ? "#define CUTOUT\n" : "") + WideLines::FRAGMENT_COVERAGE + fragmentSource();
 	const std::string geometry = WideLines::geometrySource(stage, VARYINGS, version);
 	p.id = linkProgram("Lighting", vertex.c_str(), fragment.c_str(), geometry.empty() ? nullptr : geometry.c_str());
 	if (p.id == 0)
@@ -423,8 +430,9 @@ bool ensureProgram() {
 	if (gFailed)
 		return false;
 	gFailed = true;
-	for (size_t i = 0; i < WideLines::STAGES; i++) {
-		gPrograms[i] = build(static_cast<WideLines::Stage>(i));
+	for (size_t i = 0; i < gPrograms.size(); i++) {
+		const bool plain = i == static_cast<size_t>(WideLines::Stage::None);
+		gPrograms[i] = build(i == CUTOUT_PROGRAM ? WideLines::Stage::None : static_cast<WideLines::Stage>(i), !plain);
 		if (gPrograms[i].id == 0)
 			return false;
 	}
@@ -603,7 +611,8 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 		return DefaultShader::use(style, projection, modelView); // unlit: texture times colour
 	const WideLines::LineStyle& line = gState.outline.backEdges ? gState.outline : style.line;
 	const WideLines::Stage stage = WideLines::stageOf(line);
-	Program& core = gPrograms[static_cast<size_t>(stage)];
+	const bool cutout = stage == WideLines::Stage::None && style.kind == DefaultShader::Kind::AlphaTest;
+	Program& core = gPrograms[cutout ? CUTOUT_PROGRAM : static_cast<size_t>(stage)];
 	glUseProgram(core.id);
 	if (!core.fresh) {
 		uploadFrame(core);

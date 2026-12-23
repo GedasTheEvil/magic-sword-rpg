@@ -60,14 +60,18 @@ def main(args):
         )
         if run.returncode != 0 or "Traceback" in run.stderr + run.stdout:
             sys.exit(run.stdout[-3000:] + run.stderr[-3000:] + "\nnormal_maps: the Blender run failed")
+        failed = False
         for n in names:
             c = rebake.compare_md3(os.path.join(tmp, n + ".md3"), rebake.committed("models", n + ".md3"))
             if c["moved"] or c["uv"]:
-                sys.exit("%s: the script's model is not the committed .md3 (%s): export it first" % (n, c["why"]))
-        for n in names:
+                print("%s: the script's model is not the committed .md3 (%s): export it first" % (n, c["why"]))
+                failed = True
+                continue
             to = os.path.join(out or os.path.dirname(textures[n]), n + "_n.png")
             shutil.copy(os.path.join(tmp, n + "_n.png"), to)
             print("%s: %d px" % (to, opts["sizes"][n]))
+        if failed:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

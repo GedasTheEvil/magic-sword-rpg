@@ -41,7 +41,7 @@ TextureBatch* openBatch = nullptr;
 void upload(GLuint id, const unsigned char* pixels, int width, int height, int components, TexFilter filter) {
 	const GLenum format = components == 4 ? GL_RGBA : GL_RGB;
 	glBindTexture(GL_TEXTURE_2D, id);
-	bool mipmaps = filter == TexFilter::Mipmapped;
+	const bool mipmaps = filter == TexFilter::Mipmapped;
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
 	if (mipmaps) {
@@ -58,6 +58,26 @@ void upload(GLuint id, const unsigned char* pixels, int width, int height, int c
 }
 
 void upload(GLuint id, const DecodedImage& image, TexFilter filter) {
+	if (!image.relief.empty()) {
+		glBindTexture(GL_TEXTURE_2D, id);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+		filterAslant();
+		mipmapped.insert(id);
+		GLint at = 0;
+		for (const Bc5::Level& level : image.relief)
+			glCompressedTexImage2D(
+				GL_TEXTURE_2D,
+				at++,
+				GL_COMPRESSED_RG_RGTC2,
+				level.width,
+				level.height,
+				0,
+				static_cast<GLsizei>(level.blocks.size()),
+				level.blocks.data()
+			);
+		return;
+	}
 	upload(id, image.pixels.get(), image.width, image.height, image.components, filter);
 }
 } // namespace
@@ -98,7 +118,7 @@ void Texture::free() {
 	}
 	loaded = false;
 }
-DecodedImage Texture::Decode(const char* filename, PixelFilter change) {
+DecodedImage Texture::Decode(const char* filename, PixelFilter change, TexFilter filter) {
 	DecodedImage image;
 	int channels = 0;
 	if (stbi_info(filename, &image.width, &image.height, &channels) == 0) {
@@ -118,6 +138,8 @@ DecodedImage Texture::Decode(const char* filename, PixelFilter change) {
 	}
 	if (change != nullptr)
 		change(image.pixels.get(), image.width * image.height, image.components);
+	if (filter == TexFilter::Relief)
+		image.relief = Bc5::encode(image.pixels.get(), image.width, image.height, image.components);
 	return image;
 }
 int Texture::LoadPNG(const char* filename, TexFilter filter, PixelFilter change) {
@@ -133,7 +155,7 @@ int Texture::LoadPNG(const char* filename, TexFilter filter, PixelFilter change)
 		return 1;
 	}
 
-	const DecodedImage image = Decode(filename, change);
+	const DecodedImage image = Decode(filename, change, filter);
 	if (image.pixels == nullptr) {
 		LOG_WARNINGF("texture", "%s", image.error.c_str());
 		return 0;
@@ -179,7 +201,7 @@ TextureBatch* TextureBatch::Open() { return openBatch; }
 //----------------------------------------------------------------------------------
 void TextureBatch::Add(GLuint id, const char* filename, TexFilter filter, Texture::PixelFilter change) {
 	std::string name = filename;
-	auto image = pool.Run([name, change] { return Texture::Decode(name.c_str(), change); });
+	auto image = pool.Run([name, change, filter] { return Texture::Decode(name.c_str(), change, filter); });
 	pending.push_back({id, filter, std::move(name), std::move(image)});
 	UploadReady();
 }
