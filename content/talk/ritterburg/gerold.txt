@@ -1,0 +1,21 @@
+# Father Gerold, the priest of Ritterburg's church (plan order-shops). Healing and donations are the building's
+# (buildings.tsv `heal`, `donate`). He speaks Germanic and Latin. Not the Order's prior (plan fort-church).
+greeting
+God keep you. Sit on the bench, and if something bleeds, say so before it reaches the floor.
+
+topic church The church
+Brick, every one of them fired by the lake. The commander wanted it finished before his own hall was roofed. I have
+never liked him better.
+
+topic balts The village
+Some of them come at the great feasts and stand by the door. I do not ask what they pray to on the way home. I ask
+whether their children have eaten.
+
+topic donations Donations
+Candles, bread for the poor, a roof that leaks over the font. What you give goes where the rain comes in.
+
+# design.md Party, Skills: what a church teaches.
+learn merchant
+learn meditation
+learn learning
+learn identify_item

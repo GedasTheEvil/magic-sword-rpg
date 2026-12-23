@@ -32,8 +32,7 @@ start 290 330 yaw 0
 # The road south to Kernavė (its `edge north ritterburg 7`).
 edge south kernave 7
 
-# Room for later plans: the church's door at 312.1 243 (plan order-shops); the shops in the houses on the square and the main street (their doors
-# 3.9 m before a house's middle).
+# The church's door and the shops' (plan order-shops) are below; a house's door is 3.9 m before its middle.
 
 # ---- placed (plan order-town)
 # The town wall: the castle's pieces (tools/blender/models/order_castle.py: how they join), a rectangle of 125 x 109 m
@@ -110,7 +109,7 @@ decor barrel_stack 274.5 259 yaw 90
 decor barrel 275.2 256.4
 decor cart_hay 283 261.5 yaw 80
 # The townspeople's houses, their gables to the streets, in three colours: the main street from gate to gate, the square, the
-# street to the east gate, the lane under the west wall. No doors yet (plan order-shops).
+# street to the east gate, the lane under the west wall.
 decor timber_frame_house 282 274 yaw 90
 decor timber_frame_house_ochre 282 283 yaw 90
 decor timber_frame_house 282 292.4 yaw 90
@@ -188,6 +187,16 @@ door 296.1 294.4 screen ritterburg_stable yaw 90
 # The commander's hall in the castle's convent house (plan order-commander): Konrad von Wolfsee and his scribe Brother
 # Ludger.
 door 290 144.2 screen commander_hall yaw 180
+
+# The church and the town's trades (plan order-shops): Father Gerold; on the square's north side the armourer Reinhold
+# and the scrivener Ambrosius, on its south side the merchant Dieter; on the main street Kunigunde's inn.
+door 312.1 243 screen order_church yaw 90
+door 277 229.9 screen order_armourer yaw 180
+door 303 229.9 screen order_books yaw 180
+door 323 262.3 screen order_merchant yaw 0
+door 285.9 274 screen order_inn yaw 270
+decor barrel_stack 320 263 yaw 90
+decor barrel 326.2 263.2
 
 # The Order's men-at-arms (plan order-commander): two before the castle gate, looking down to the town, one in the yard,
 # one inside the south gate, one inside the east gate.

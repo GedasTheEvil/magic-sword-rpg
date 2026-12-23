@@ -1,0 +1,14 @@
+# Dieter, the merchant of Ritterburg (plan order-shops). He speaks Germanic and the Olden tongue.
+greeting
+Welcome, welcome. Everything has a tag, and the tag is the price. I did not choose the rule, but I have come to love it.
+
+topic wares His wares
+Phials and draughts, cloaks, belts and boots, a ring or two that a widow parted with. Stones to keep an edge. Prayer
+books for those who can read them.
+
+topic roads The roads
+South to Kernavė is seven days on foot, two by the coach. Everything I sell came up that road or over the sea, and both
+have their price.
+
+# design.md Party, Skills: a trader teaches identify item, never merchant.
+learn identify_item

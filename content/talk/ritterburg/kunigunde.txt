@@ -1,0 +1,13 @@
+# Kunigunde, the innkeeper of Ritterburg (plan order-shops). She speaks Germanic and the Olden tongue.
+greeting
+Boots on the mat, blades where I can see them. There is pea soup, black bread and a bed with most of its straw.
+
+topic guests Her guests
+Carters, masons, a pilgrim now and then, and the garrison when the brothers' table has been too thin. Everyone pays.
+The garrison pays on Fridays.
+
+topic beds Beds
+Upstairs, in a row, aired once a week. I bar the door at the bell, so come in before it or sleep with the watch.
+
+# design.md Party, Skills: a tavern teaches disarm traps.
+learn disarm_traps

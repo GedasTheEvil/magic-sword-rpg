@@ -1,0 +1,16 @@
+# Ambrosius, the scrivener who sells Ritterburg's spell books (plan order-shops). He speaks Germanic and the Olden
+# tongue.
+greeting
+Clean hands, please. Look as long as you like, and turn nothing over that you have not paid for.
+
+topic books The books
+Each one is in Latin, copied letter by letter. To learn from it you must read letters and that tongue yourself. I sell
+the book, not the wit to use it.
+
+topic schools The schools
+Fire, air, water, earth, and the three that work on a living man: spirit, mind and body. The brothers frowned at the
+first four until the commander asked who would light his hall.
+
+topic guilds Guilds
+In the free towns a guild looks at your face before it looks at your coin. Here the Order allows no guilds. I look at
+the coin.

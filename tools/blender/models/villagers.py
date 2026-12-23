@@ -657,6 +657,37 @@ ROSTER = {
         face=dict(skin="#c08a66", eye="#5a6a5a", hair="#9a948a", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.4,
                   cloth="#5a4a34", trim="#8a2a1e", bg="#3e4e3c", female=False, headgear="hood", hood="#3c3a2c"),
         height=1.73, walker=False),
+    # ---- Ritterburg's trades (plan order-shops): the priest, the scrivener, the innkeeper, the merchant, the armourer
+    "gerold": dict(  # the priest, about 60: tonsured, grey, full in the face; a brown habit, the white mark
+        macros=dict(people="germanic", gender=1.0, age=0.78, muscle=0.4, weight=0.62,
+                    targets={"head/head-round": 0.5, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#e2b094", eye="#5a7486", hair="#a8a29a", hair_style="tonsure", beard=None, brow=0.9,
+                  cloth="#4a3a2c", trim="#2a211a", bg="#64584c", female=False, habit=True, mark="#e4e0d6"),
+        height=1.74, walker=False),
+    "ambrosius": dict(  # a scrivener, about 50: thin, a bald crown's brown fringe, a grey-green coat
+        macros=dict(people="germanic", gender=1.0, age=0.7, muscle=0.3, weight=0.3,
+                    targets={"head/head-oval": 0.6, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#e8c2a4", eye="#6a6a4a", hair="#7a6450", hair_style="tonsure", beard=None, brow=1.1,
+                  cloth="#4e5a50", trim="#c8bc98", bg="#7a6e58", female=False),
+        height=1.72, walker=False),
+    "kunigunde": dict(  # an innkeeper, about 45: stout, a white linen veil, a brick-red dress
+        macros=dict(people="germanic", gender=0.0, age=0.66, muscle=0.55, weight=0.72, cupsize=0.6, firmness=0.3,
+                    targets={"head/head-round": 0.5}),
+        face=dict(skin="#e6b092", eye="#5a80a0", hair="#9a7448", hair_style="hidden", beard=None, brow=0.95,
+                  cloth="#7a3c2c", trim="#e2dccc", bg="#8a7458", female=True, headgear="veil", veil="#e6e0d0"),
+        height=1.66, walker=False),
+    "dieter": dict(  # a merchant, about 40: dark blond, a trimmed beard, a deep blue coat
+        macros=dict(people="germanic", gender=1.0, age=0.62, muscle=0.5, weight=0.56,
+                    targets={"head/head-rectangular": 0.3}),
+        face=dict(skin="#dcaa8a", eye="#4a6a8a", hair="#96743e", hair_style="short", hair_asset="short01", beard_asset=["wdg_scruffy_beard"], beard="full", brow=1.0,
+                  cloth="#2e4460", trim="#c0a860", bg="#6a6e72", female=False),
+        height=1.79, walker=False),
+    "reinhold": dict(  # the armourer, about 55: broad, grey beard, a leather-brown coat
+        macros=dict(people="germanic", gender=1.0, age=0.72, muscle=0.92, weight=0.66,
+                    targets={"head/head-square": 0.6, "chin/chin-width-incr": 0.4}),
+        face=dict(skin="#cc9270", eye="#5a6670", hair="#8a8278", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.35,
+                  cloth="#5a4430", trim="#2a2420", bg="#4e4a48", female=False),
+        height=1.83, walker=False),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]
