@@ -1,6 +1,6 @@
 # The hunt in the sacred forest: the Hunter's third promotion for the Order
 
-Status: draft 2026-12-22, size M, needs [path-choice](path-choice.feature.draft.opus.md), [reputation](reputation.feature.md), [order-town](order-town.feature.draft.opus.md), [tier3-perks](solved/tier3-perks.feature.md) first. On hold: an idea for now, to refine with the user (2026-12-22).
+Status: draft 2026-12-22, size M, needs [path-choice](path-choice.feature.draft.opus.md), [reputation](solved/reputation.feature.md), [order-town](order-town.feature.draft.opus.md), [tier3-perks](solved/tier3-perks.feature.md) first. On hold: an idea for now, to refine with the user (2026-12-22).
 
 ## Idea
 
@@ -13,7 +13,7 @@ Order) is a hunt in one of them. The Balts' hostility grows with it. The quest i
 * The quest: from the Order (Ritterburg, plan [order-town](order-town.feature.draft.opus.md)), for a party on the
   Christian path (plan [path-choice](path-choice.feature.draft.opus.md)): kill a named animal in a sacred forest in the
   Baltic lands. Its reward promotes the Hunter to Warden of the Order.
-* The cost: the sacred forest's penalty with the Balts (plan [reputation](reputation.feature.md)), on top
+* The cost: the sacred forest's penalty with the Balts (plan [reputation](solved/reputation.feature.md)), on top
   of what the path choice took. The talk warns of it, without numbers, so it is a knowing choice.
 * Refused or not taken: the Hunter stays a Tracker; nothing else is lost.
 

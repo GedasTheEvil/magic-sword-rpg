@@ -1,11 +1,11 @@
 # Reputation with the faction a region belongs to
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-17, size L, needs [talk-options](solved/talk-options.tooling.md) first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-17, size L, needs [talk-options](talk-options.tooling.md) first.
 
 ## Idea
 
 The user, 2026-12-17: the party has a reputation per faction, and each region belongs to one faction. Examples:
-Baltic, Slavic, Germanic (the homelands of [class-homelands](solved/class-homelands.feature.md)). What the party does
+Baltic, Slavic, Germanic (the homelands of [class-homelands](class-homelands.feature.md)). What the party does
 in a region moves its reputation with that region's faction.
 
 The user, 2026-12-17: reputation is per faction, shared by every region of it: attack villagers or guards in one
@@ -52,7 +52,7 @@ matter.
   in every region of that faction. The path choice: Christian `germanic` +, `baltic` -; pagan `baltic` +,
   `germanic` - (large steps; `slavic` and `duke` unchanged unless the user says otherwise). The path choice is not
   in the game yet: give the rule a function and a unit test now, the quest line calls it later. Open to more later.
-* Sacred forests (the user, 2026-12-22; [game-lore.md](../game-lore.md#sacred-forests)): killing an animal in one
+* Sacred forests (the user, 2026-12-22; [game-lore.md](../../game-lore.md#sacred-forests)): killing an animal in one
   drops the reputation with the Balts a lot. The forest is an area of the region's map (a line in `region.map`), its
   name shown on entering, so the party knows. Proposal: only a kill counts, not a hit, and never a beast that attacked
   the party first.
@@ -63,7 +63,7 @@ matter.
     a new skill's fee; never a rank trainer's price, that is fixed: the user, 2026-12-22). The scale is the implementer's choice (say 1 % a point, capped near the band ends); it stacks
     with the tongue rule's 30 % (design.md, Knowledge).
   * Hostile at Hated: the faction's people in its regions (walkers, guards) attack the party, as after an attacked
-    villager (design.md, Monsters). [path-hostility](path-hostility.feature.draft.opus.md) can then be a large
+    villager (design.md, Monsters). [path-hostility](../path-hostility.feature.draft.opus.md) can then be a large
     reputation drop instead of a flag of its own.
   * Later drafts may add greetings or refusals per band.
 * Saved with the party once save games exist (no save format yet).

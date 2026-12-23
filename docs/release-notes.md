@@ -444,3 +444,9 @@ Features:
 Bugs:
 
 * `skin-buffer-stall`: Skinned models: the frame waits 4 to 5 ms, maybe on the shared joint buffer
+
+## 0.53.0 (2026-12-23)
+
+Features:
+
+* `reputation`: Reputation with the faction a region belongs to

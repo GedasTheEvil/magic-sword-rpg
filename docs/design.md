@@ -1195,7 +1195,7 @@ the party with a hint of a task to come (his errand: plan [dukes-errand](plan/du
 
 ## Reputation
 
-Plan [reputation](plan/reputation.feature.md) (the user, 2026-12-17 and 2026-12-22; what is marked so is the agent's choice, open to
+Plan [reputation](plan/solved/reputation.feature.md) (the user, 2026-12-17 and 2026-12-22; what is marked so is the agent's choice, open to
 change). The party has one number per faction, from -50 to 50 (the limit: the agent's choice), 0 at the start, shared by
 all lands of that faction; it is the whole party's, a character's homeland does not matter. The factions
 (`content/tables/factions.tsv`): the Balts, the Slavs, the Order (`germanic`) and the duke. The devil worshippers are none.
