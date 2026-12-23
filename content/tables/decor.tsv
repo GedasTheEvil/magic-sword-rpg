@@ -31,6 +31,8 @@
 # floor (the upper storey juts out over the party's head); the Slavic izba with the house, its porch floor two steps up
 # (0.3 m each, the step in front) and the porch posts; the wooden church with its bell tower (first: the door is in it),
 # the nave and the chancel.
+# The Order's brick church (plan stone-church, tools/blender/models/order_church.py): the tower with the door's arches
+# (first: the door is in it) and its side buttresses, the nave with its buttresses, the chancel and its buttresses.
 # The guilds of water, earth, body, spirit and mind (plan guild-houses, same script): the Guild of Water with its house,
 # its well, the posts of its door roof (the banners on them) and the rail of drying cloth; the Guild of Earth with the
 # house up to its turf roof's edges (too high to climb), the hill behind it, the banks and standing stones either side of
@@ -105,6 +107,7 @@ cellar_door	Door	cellar_door				1.8 0.25 2.4 0 0.12
 timber_frame_house	Timber-framed house	timber_frame_house				6.4 7.8 5
 izba	Izba	izba				6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19
 wooden_church	Wooden church	wooden_church				3.8 3.5 9 0 5.75; 7.1 8.7 4 0 -0.35; 4.7 2.8 3.3 0 -6.1
+stone_church	Stone church	stone_church				5.7 5.8 14 0 8.52; 7.2 1.1 5 0 10.6; 10.4 12.1 7 0 -0.3; 6.1 5.8 5.4 0 -9.05; 7.6 1.1 4.4 0 -10.6
 guild_water	Guild of Water	guild_water				7.5 5.5 3; 2.1 2.1 2.2 -3.1 4.9; 0.75 0.25 2.4 -1.45 4.0; 0.75 0.25 2.4 1.45 4.0; 4.4 0.3 2.2 4.35 4.9
 guild_earth	Guild of Earth	guild_earth				8.8 7.8 3; 6.4 2.2 2.5 0 -4.9; 2.8 2.4 1.9 -2.6 5.0; 2.8 2.4 1.9 2.6 5.0; 0.8 0.7 2 -2.1 6.5; 0.8 0.7 2 2.1 6.5
 guild_body	Guild of Body	guild_body				7.9 5.3 3.2; 0.25 0.25 2.2 -3.7 4.0; 0.25 0.25 2.2 -1.25 4.0; 0.25 0.25 2.2 1.25 4.0; 0.25 0.25 2.2 3.7 4.0; 2.2 0.7 0.4 -2.48 4.35; 2.2 0.7 0.4 2.48 4.35; 0.6 0.6 0.8 1.05 3.13

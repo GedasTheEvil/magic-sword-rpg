@@ -131,6 +131,8 @@ decor pier 361 290 yaw 270
 decor izba 376 234.2
 decor timber_frame_house 364.5 234.2
 decor wooden_church 353 230.5
+# The Order's brick church (plan stone-church) west of the wooden one, on ground flattened for it.
+decor stone_church 337 229
 
 # The seven magic guilds' houses (plan guild-houses) in a row in the south, facing south: fire, air, water, earth,
 # body, spirit, mind. The five of the plan open their screens (nobody inside yet: plan kernave-guilds).

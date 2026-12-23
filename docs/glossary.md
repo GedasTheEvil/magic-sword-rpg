@@ -143,6 +143,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | izba | Izba | the Slavic log house (plan peoples-houses): its gable and a carved porch to the lane, a board roof, one horse's head on the ridge (decor `izba`, set `slavic_yard`) | `village.py` `build_izba` |
 | nalichnik | | the pale carved surround of an izba's window: a crown over it, an apron under it | `village.py` `carved_window` |
 | wooden church | Wooden church | the Christian church of tarred planks (plan peoples-houses): a bell tower with the door, the nave, the chancel (decor `wooden_church`) | `village.py` `build_wooden_church` |
+| stone church | Stone church | the Order's brick Gothic church (plan stone-church): a square tower with the door, stepped gables with whitewashed blind niches, a buttressed nave, a chancel (decor `stone_church`) | `order_church.py` `build_stone_church` |
+| stepped gable | | a gable wall climbing in steps above its roof (German: Staffelgiebel), on the Order's brick buildings | `order_church.py` `stepped_gable` |
 | oak temple | Oak temple, The temple | the temple of the old gods (plan church-temple): a square oak log hall under two hipped roofs, a smoke storey between them, a porch with a gold sun, two carved poles (decor `oak_temple`) | `village.py` `build_oak_temple` |
 | žynys | the žynys | a priest and seer of the old gods, who keeps a temple's eternal fire (Skirgaudas in Kernavė) | `content/talk/kernave/skirgaudas.txt` |
 | guild house | Guild of Water, ... | a magic school's own house, one model per school (decor `guild_<school>`, screen `<school>_guild`): fire, air (plan magic-guilds), water, earth, body, spirit, mind (plan guild-houses) | `village.py` `build_guild_water`, ... |

@@ -326,6 +326,12 @@ TEST_CASE("the shipped tables load, and every file they name exists") {
 		REQUIRE_FALSE(row->box.boxes.empty());
 		CHECK(row->box.boxes[0].height > BodyTuning::JUMP_UP);
 	}
+	// Plan stone-church: the Order's church blocks with its tower (the door in it), its nave and its chancel.
+	const DecorRow* stoneChurch = tables->decorRow("stone_church");
+	REQUIRE(stoneChurch != nullptr);
+	REQUIRE(stoneChurch->box.boxes.size() == 5);
+	for (const CollisionBox& b : stoneChurch->box.boxes)
+		CHECK(b.height > BodyTuning::JUMP_UP);
 	const std::vector<CollisionBox>& izba = tables->decorRow("izba")->box.boxes;
 	CHECK(izba.at(2).height <= BodyTuning::STEP);
 	CHECK(izba.at(1).height - izba.at(2).height <= BodyTuning::STEP);

@@ -1,0 +1,9 @@
+# Plan stone-church: up to the brick church's door (shot; that it stops the party: collision_test.cpp).
+map test-region
+at 337 247
+face 0
+time 11:00
+size 1600x900
+look 12
+wait 3
+shot door

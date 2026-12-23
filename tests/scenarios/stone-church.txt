@@ -1,0 +1,9 @@
+# Plan stone-church: the Order's brick church on the test region's street: the wooden one beside it (shot).
+map test-region
+at 347 266
+face 0
+time 11:00
+size 1600x900
+look 10
+wait 3
+shot both

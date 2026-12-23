@@ -1,0 +1,9 @@
+# Plan stone-church: the brick church's chancel and nave from the north-west (shot).
+map test-region
+at 318 202
+face 215
+time 11:00
+size 1600x900
+look 10
+wait 3
+shot back

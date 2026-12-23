@@ -89,7 +89,9 @@ shingles, crossed horse heads at both gable ends. The others turn their gable to
 out, a steep red tile roof, a stone chimney; a Slavic one (`izba`) is of honey-coloured logs, a board roof, white carved
 gable boards and window surrounds, blue shutters, a carved porch, one horse's head on the ridge. The Christian church
 of a town outside the Order's lands (`wooden_church`) is of tarred planks: a bell tower with a spire and a cross over
-its door, the nave, a chancel. Yards for `decor.py place`: `germanic_yard`, `slavic_yard`.
+its door, the nave, a chancel. In the Order's lands it is of dark red brick (`stone_church`, plan stone-church; the look is
+the agent's default): a massive tower and high stepped gables with whitewashed blind niches, buttresses, tall pointed
+windows, red tiles, the Order's shield (a black cross on white) over the door. Yards for `decor.py place`: `germanic_yard`, `slavic_yard`.
 Guild houses (the user saw the looks 2026-12-22, no objection; plan guild-houses): Baltic, one model per school in every
 town; the five new ones wear the spellbook's school sign on the front, in the school's colour, and tell the school by their shape. Water: a well and
 blue cloth drying, blue wave boards along the eaves (it stands by water where there is some). Earth: half sunk in the ground, a turf

@@ -332,6 +332,16 @@ TEST_CASE("collision: the village buildings") {
 		hold(ground, beside, north(), 3.f);
 		CHECK(beside.z == doctest::Approx(30.f + 4.f + RADIUS).epsilon(0.001));
 	}
+	SUBCASE("plan stone-church: the brick church stops the party at its door, beside the tower at the nave") {
+		const std::vector<Obstacle> church = placedRow(*tables, "stone_church", 32.f, 30.f);
+		const ObstacleGround ground(outdoor, church);
+		Body door = standing(ground, 32.f, 44.f);
+		hold(ground, door, north(), 3.f);
+		CHECK(door.z == doctest::Approx(30.f + 11.42f + RADIUS).epsilon(0.001));
+		Body beside = standing(ground, 36.4f, 44.f);
+		hold(ground, beside, north(), 4.f);
+		CHECK(beside.z == doctest::Approx(30.f + 5.75f + RADIUS).epsilon(0.001));
+	}
 	SUBCASE("plan guild-houses: the party reaches each guild's door, a guild's front (its first box) stops it") {
 		const std::pair<const char*, float> fronts[] = {
 			{"guild_water", 2.75f},
