@@ -1,8 +1,0 @@
-# Plan monster-loot: at the bog's edge by night's dead with a strong party; K kills the nearest.
-map pagirys
-at 366 128
-face 250
-time 12:00
-class 1 fighter_dark 15
-class 2 hunter_dark 15
-skill 3 identify_item master 7

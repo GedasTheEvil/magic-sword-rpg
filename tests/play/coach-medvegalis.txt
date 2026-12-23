@@ -1,8 +1,0 @@
-# Plan coach-medvegalis: at Kernavė's stable on a Fourth Day, the ride to Medvėgalis (plan coach-schedules).
-map kernave
-day 2
-at 289 363.6
-face 81.3
-time 11:00
-gold 100
-food 12

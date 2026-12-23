@@ -97,7 +97,7 @@ roof down to the grass, stone round the door. Body: herbs drying in rows under a
 steep as a spire, a gold sun, carved roofed poles with ancestors' faces along the way in. Mind: a low quiet house in a yard shut
 off by a wall, the gate its door. Fire (a stone plinth, flames, a sun) and Air (a tower with chimes and a vane) are older.
 
-**The duke's sign** (the user, 2026-12-20; plan [leitis-gear](plan/leitis-gear.feature.md)): yellow on red,
+**The duke's sign** (the user, 2026-12-20; plan [leitis-gear](plan/solved/leitis-gear.feature.md)): yellow on red,
 a mix of Baltic (the duke's people) and Roman (the origin of nobility), as the real Columns of Gediminas are partly
 Roman: a Baltic sign joined with a Roman form. Our own, not a real coat of arms. On the Leitis's surcoats and shields
 and the duke's banners. Three sketches in `tools/textures/duke_sign.py` (a gate with the sun wheel, a standard, a column); the
@@ -256,7 +256,7 @@ user, 2026-12-20), the third follows the party's path, its
 Christian name the Order's word, its Pagan name a Baltic one. The Missionary's third: the
 fort's church dressed by the path, crosses and a priest or Baltic signs, an eternal fire and a Krivis (plan
 [fort-temple](plan/fort-temple.feature.draft.opus.md)). The Fighter's third is more than a name (the user, 2026-12-17; plan
-[tier3-perks](plan/tier3-perks.feature.md)): the Paladin gains mana (by personality), Spirit, Mind, Body and Light to
+[tier3-perks](plan/solved/tier3-perks.feature.md)): the Paladin gains mana (by personality), Spirit, Mind, Body and Light to
 expert and +5 heavy armour; the Leitis no magic, more health a level (8, the Paladin 6), +5 spear, medium armour and shield. A **skill
 bonus** (`classes.tsv` `skill_bonus`) raises the level every effect reads, shown as "4 +5" on the Skills page; it does
 nothing on a skill not known, and the trainers' level checks and the price of the next level do not count it. A change of class
@@ -437,7 +437,7 @@ when needed); a church or temple everything. Weak: half damage, spells included 
 shot, weapon enchantment, oil (the Wasting oil's drain too) and damage spell is halved, rounded down, at least 1, each
 part by itself and before the monster's resistance, by the condition as it leaves; healing, buffs, the hit chance,
 recovery and mana are not; the Stats page shows the halved range in red (plan
-[weak-half-damage](plan/weak-half-damage.feature.md)). **Resistances**, six for a character: fire, air, water, earth,
+[weak-half-damage](plan/solved/weak-half-damage.feature.md)). **Resistances**, six for a character: fire, air, water, earth,
 poison, body (a class base, gear and spells add); mind, spirit, light and dark have none (the Light path's flat
 percentages: plan light-path-resistances). Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (the bites) none. Provisional: no monster deals another type yet, and [monster-spells](plan/monster-spells.feature.draft.opus.md) settles the rule (MM's roll or this percent). **Age**: a starting age per character, shown
 only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour
@@ -511,7 +511,7 @@ rooms blocks sight, walls stop the flyers too (they find their way as walkers do
 
 **Death:** a dead monster plays its death clip, lies as a corpse (blocking nothing) until it is
 looted, MM6's way: it stays when the party leaves the map and comes back (the user, 2026-12-14); a click on it takes
-its gold and removes it (a `gold` dice column). **Loot** (plan [monster-loot](plan/monster-loot.feature.md)): people and
+its gold and removes it (a `gold` dice column). **Loot** (plan [monster-loot](plan/solved/monster-loot.feature.md)): people and
 the walking dead may carry an item too, MM's way: monsters.tsv `treasure` is a chance and a treasure level (1 to 6). It is
 rolled at the kill and saved with the corpse: a weapon, an armour, a ring or amulet, a potion or a scroll of that level or
 the one below (by its value, or its own `treasure`; 0 never: the duke's Leitis gear), often enchanted (10 % and 10 % more
@@ -873,14 +873,14 @@ item.
 **Walking and the coach** (the user, 2026-12-20 and 2026-12-22, plan [coach](plan/solved/coach.feature.md)). The
 nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's appeal. Pagirys - Kernavė 5 on foot, 1 by
 coach; Kernavė - Medvėgalis 7 on foot, 2 by coach (the user, 2026-12-22; plan
-[coach-medvegalis](plan/coach-medvegalis.feature.md)). Every coach from Kernavė costs 20 gold a day (the user, the same day and
+[coach-medvegalis](plan/solved/coach-medvegalis.feature.md)). Every coach from Kernavė costs 20 gold a day (the user, the same day and
 plan: Pagirys 20, Medvėgalis 40). Walking costs food: each day eats what a rest eats (a meal
 a character not dead or stoned), the prompt says so ("Travel to Kernavė? It takes 5 days and 20 food."). Short of
 it (the agent's choice): never refused; the prompt warns, the food goes to 0 and everyone who eats arrives weak. A
 stable's coach rides from stable to stable, for gold (from Laumkiemis 30 the party, from Medvėgalis 40), with no food
 and no danger on the road (once there is any).
 
-**Coach schedules** (the user, 2026-12-22; plan [coach-schedules](plan/coach-schedules.feature.md)). One
+**Coach schedules** (the user, 2026-12-22; plan [coach-schedules](plan/solved/coach-schedules.feature.md)). One
 stable a town, its destination changing with the day of the week, one a day at most. **The schedule is listed nowhere**:
 no text, tile or note names the days or another destination; the player finds it out by coming back (Items,
 Unidentified items: the game keeps small secrets). The building screen has one tile, today's ("Coach to Kernavė: 1 day,
@@ -901,7 +901,7 @@ STABLE DAYS GOLD WEEKDAYS` (digits 1 to 7), several apart by `;`; the checker wa
 stable and a coach back on some day. The agent's choices: no stable keeper to talk to (no tongue is needed), the coach
 leaves at any hour.
 
-**Locked ways** (the user, 2026-12-22; plan [travel-locks](plan/travel-locks.feature.md)): travel that is not
+**Locked ways** (the user, 2026-12-22; plan [travel-locks](plan/solved/travel-locks.feature.md)): travel that is not
 granted yet is not offered. An edge (`edge SIDE REGION DAYS needs QUEST`) or a coach route (`REGION STABLE DAYS GOLD
 WEEKDAYS needs QUEST`) names the quest that opens it: until that quest is done there is no prompt, no name on the map, no tile
 and no message, as if there were no neighbour. Opened, it stays open (the quests done are saved). First use: the way to
@@ -993,7 +993,7 @@ The pictures are `media/textures/inventory/<id>.png`, 64 pixels a grid cell; the
 the others rendered flat from the item's model by `tools/item_pictures.py` (a placeholder tile where no model exists
 yet).
 
-**Leitis gear** (plan [leitis-gear](plan/leitis-gear.feature.md)): the duke's guards' mail coat with the red surcoat,
+**Leitis gear** (plan [leitis-gear](plan/solved/leitis-gear.feature.md)): the duke's guards' mail coat with the red surcoat,
 pavise, conical helm and long spear, the best of their kind short of relics, for anyone with the skill at master (the helm
 needs none). The spear is one-handed, so that it goes with the shield. Nobody sells or drops them yet.
 
@@ -1212,7 +1212,7 @@ books, runes and scrolls for 20), the smith Gailius (the village smith's kind of
 20 %) and Visvaldas of the Guild of Earth (below). Not yet: restocking.
 
 A keeper with a `bed` price has a **Rent a room for N** tile after Buy food (plan
-[tavern-bed](plan/tavern-bed.feature.md); the agent's choices): the gold, then a night as a rest gives it
+[tavern-bed](plan/solved/tavern-bed.feature.md); the agent's choices): the gold, then a night as a rest gives it
 (health, mana, the conditions a rest cures) with no meal eaten and no look for enemies. It takes 8 hours, or on until dawn
 when that is 8 to 12 hours off: gone to bed in the evening, the party wakes at dawn. Rimgailė asks 5 gold for the
 whole party, less than its meals (8); Aldona in Kernavė 8.

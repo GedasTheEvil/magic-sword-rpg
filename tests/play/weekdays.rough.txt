@@ -1,6 +1,0 @@
-# Plan weekdays: the same start without the calendar: the rough date, no weekday.
-map pagirys
-at 230 262
-face 90
-time 23:00
-forget calendar

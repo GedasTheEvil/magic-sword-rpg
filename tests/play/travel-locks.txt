@@ -1,4 +1,0 @@
-# travel-locks: the test region, 6 m from its east edge, the elder's quest not done: the edge asks nothing.
-map test-region
-at 505 150
-face 270

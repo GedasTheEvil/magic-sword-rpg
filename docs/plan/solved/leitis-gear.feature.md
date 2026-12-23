@@ -1,12 +1,12 @@
 # Leitis gear: the duke's guards' armour, shield, helm and spear
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs nothing first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio medium, needs nothing first.
 
 ## Idea
 
-The user, 2026-12-20: the Leitis is a warrior serving the duke ([game-lore.md](../game-lore.md#classes-and-homelands)):
-the duke's castle guards (plan [leitis-guards](solved/leitis-guards.feature.md)), the Fighter's Pagan third tier
-(plan [tier3-perks](tier3-perks.feature.md)), and a set of gear: armour, shield, helm and spear, the top tier
+The user, 2026-12-20: the Leitis is a warrior serving the duke ([game-lore.md](../../game-lore.md#classes-and-homelands)):
+the duke's castle guards (plan [leitis-guards](leitis-guards.feature.md)), the Fighter's Pagan third tier
+(plan [tier3-perks](../tier3-perks.feature.md)), and a set of gear: armour, shield, helm and spear, the top tier
 short of relics.
 
 References (local only, `docs/plan/references/` is not tracked): `Lithuanian_soldiers_LEITIS.jpg`, `leitis-rider.jpg`,
@@ -26,7 +26,7 @@ bosses near the corners; a long spear with a narrow leaf head.
   * Anyone may wear them (the user, 2026-12-20: not only a Leitis), with the skill and the rank: master (agent's
     default) so it is late gear; values to balance in the tables.
 * Models (Blender 5, docs/modeling.md) for the world and `tools/item_pictures.py`, doll layers by
-  `tools/paper_doll.py` ([Items](../design.md#items)); the shield tall in the grid.
+  `tools/paper_doll.py` ([Items](../../design.md#items)); the shield tall in the grid.
 * Where found: none yet. A row is enough: later plans place them (the duke's reward, a guard's loot, a Kernavė shop).
   A play script gives them.
 * The duke's sign (the user, 2026-12-20), yellow on red: a mix of Baltic (the duke's people) and Roman (the origin

@@ -1,11 +1,11 @@
 # Weekdays: seven named days
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 ## Idea
 
 The calendar (plan calendar) has days, months and years, no weekdays. The user, 2026-12-22: seven weekdays. First use:
-[coach-schedules](coach-schedules.feature.md).
+[coach-schedules](../coach-schedules.feature.md).
 
 ## Plan
 

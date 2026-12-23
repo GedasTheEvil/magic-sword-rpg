@@ -1,6 +1,6 @@
 # A weak character does half damage, spells too
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 ## Idea
 
@@ -23,7 +23,7 @@ only half damage, spells included.
 * Unit tests: the rule (odd, 1, 0), a weak character's blow, shot, enchantment, bolt, sparks and tremor against the same
   rolls (same `Rng` seed) when fit; a heal unchanged; cured (Cure Weakness, a rest) back to full.
 
-Afraid, poisoned and the rest stay with [party-conditions](solved/party-conditions.feature.md).
+Afraid, poisoned and the rest stay with [party-conditions](party-conditions.feature.md).
 
 ## As built
 

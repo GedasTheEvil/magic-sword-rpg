@@ -397,3 +397,31 @@ Features:
 Bugs:
 
 * `free-look-screen-turn`: Free look: the mouse turns the view under the open inventory or spellbook
+
+## 0.50.0 (2026-12-23)
+
+Features:
+
+* `coach-medvegalis`: The coach between Kernavė and Medvėgalis; Kernavė's fares 20 gold a day
+* `coach-schedules`: Coach schedules: the day of the week decides where the coach goes
+* `crossbow-skill`: Crossbow: a skill of its own, crossbows, the Hunter's path bonus, no more slings
+* `fort-guards`: Ąžuolkalnis: a guard on patrol, an archer, a tent, an archery target
+* `kernave-shops`: Kernavė's shops and townsfolk: tavern and inn, market, smith
+* `leitis-gear`: Leitis gear: the duke's guards' armour, shield, helm and spear
+* `leitis-guards`: Leitis: the duke's castle guards
+* `magic-shop`: Magic shop: scrolls and rune sticks, rings, amulets, belts, boots, cloaks, some enchanted
+* `mipmap-audit`: Mipmaps: every texture drawn in the 3D world mipmapped, measured
+* `monster-loot`: Monster loot: items and enchanted items from corpses
+* `pagan-shops`: Medvėgalis' shops and villagers
+* `quest-deliver`: Quests: a deliver goal, a needs chain and an advance
+* `tavern-bed`: A bed at the tavern: rest the night for gold, no food
+* `tier3-perks`: Third tier perks: Paladin magic, skill bonuses
+* `travel-locks`: Travel not offered until it is granted: the way to the fort
+* `village-guards`: Village guards: Baltic hunters with bow, axe and fur
+* `weak-half-damage`: A weak character does half damage, spells too
+* `weekdays`: Weekdays: seven named days
+
+Bugs:
+
+* `free-look-load-pointer`: A save made in free look loads without the mouse captured
+* `house-text-overflow`: A long talk text runs out of its box over the tiles in houses

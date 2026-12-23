@@ -1,6 +1,6 @@
 # A bed at the tavern: rest the night for gold, no food
 
-Status: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-17, size S, needs [talk-options](solved/talk-options.tooling.md) first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-22, waiting for the user's play-test. Was: draft 2026-12-17, size S, needs [talk-options](talk-options.tooling.md) first.
 
 ## Idea
 

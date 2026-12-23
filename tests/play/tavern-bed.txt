@@ -1,8 +1,0 @@
-# tavern-bed: at the tavern's door in Laumkiemis, Darius weak, the party hurt by nothing else; 30 gold, 7 food, 19:00.
-map pagirys
-at 242.96 263.49
-face 325
-gold 30
-food 7
-time 19:00
-condition 1 weak
