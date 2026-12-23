@@ -406,8 +406,8 @@ int Monsters::nearestInView(
 
 void Monsters::callPack(const Monster& caller) {
 	for (Monster& o : all) {
-		const bool calm =
-			o.state == MonsterState::Idle || o.state == MonsterState::Wander || o.state == MonsterState::Home;
+		const bool calm = o.state == MonsterState::Idle || o.state == MonsterState::Wander ||
+						  o.state == MonsterState::Home;
 		if (!o.alive() || !calm || o.row->family != caller.row->family)
 			continue;
 		if (length(o.x - caller.x, o.z - caller.z) > PACK_CALL)

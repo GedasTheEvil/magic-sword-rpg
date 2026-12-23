@@ -138,7 +138,8 @@ TEST_CASE("wolves: a pack that notices the party howls once") {
 	region.heights.assign(64 * 64, 0.f);
 	region.surfaces.assign(64 * 64, SurfaceKind::Grass);
 	region.text.monsters = {
-		{.id = "wolf", .x = 64.f, .z = 54.f, .count = 3, .radius = 3.f}, {.id = "wolf_leader", .x = 66.f, .z = 52.f}
+		{.id = "wolf", .x = 64.f, .z = 54.f, .count = 3, .radius = 3.f},
+		{.id = "wolf_leader", .x = 66.f, .z = 52.f}
 	};
 	static const PartyTables partyTables = [] {
 		std::vector<std::string> errors;
@@ -153,8 +154,12 @@ TEST_CASE("wolves: a pack that notices the party howls once") {
 	std::vector<std::string> errors;
 	FightState fight{1};
 	fight.enter(
-		MonsterGround(region), tables(), decor, MapState{},
-		[&](const MonsterRow&, std::vector<std::string>&) { return &info; }, errors
+		MonsterGround(region),
+		tables(),
+		decor,
+		MapState{},
+		[&](const MonsterRow&, std::vector<std::string>&) { return &info; },
+		errors
 	);
 	const OutdoorGround ground(region);
 	const ObstacleGround on(ground, decor);

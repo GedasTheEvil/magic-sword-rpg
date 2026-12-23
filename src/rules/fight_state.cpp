@@ -236,7 +236,7 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 	const PartySpot party = spot(p);
 	const auto after = [](const Monster& m) {
 		return m.alive() &&
-			(m.state == MonsterState::Chase || m.state == MonsterState::Attack || m.state == MonsterState::Shoot);
+			   (m.state == MonsterState::Chase || m.state == MonsterState::Attack || m.state == MonsterState::Shoot);
 	};
 	// Families already on the party before this update: they called when the first of them noticed it.
 	std::set<std::string> called;
