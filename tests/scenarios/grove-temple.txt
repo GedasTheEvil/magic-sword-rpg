@@ -23,9 +23,8 @@ click 72.7 59.4
 wait 2
 expect gold == 340
 shot donated
-click 74.2 68.4
-wait 2
-click 79 59.4
+expect talk_page == 1
+click 53 68.4
 wait 2
 expect gold == 140
 shot learned
