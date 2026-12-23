@@ -1,0 +1,13 @@
+# Kuzma, the smith (plan slavic-shops). He speaks only Slavic.
+greeting
+Stand clear of the sparks. Buy what hangs there or show me what you broke.
+
+topic iron Bog iron
+We dig it from the fens east of the lake, roast it, and beat the dross out. Ugly stuff at first, like everyone.
+
+topic bears Bears
+A bear spear needs a crossbar, or the bear walks up the shaft to shake your hand. I learned that from a man with one.
+
+# design.md Party, Skills: a smith teaches by his trade; two of them, so that Trade stays on the first page.
+learn axe
+learn spear

@@ -1,21 +1,28 @@
-"""Paint the sable fur's inventory picture (plan kernave-districts): a dark winter pelt laid flat, hair by hair.
+"""Paint the furs' inventory pictures (plans kernave-districts, slavic-shops): a winter pelt laid flat, hair by hair.
 
-    python3 tools/textures/fur.py
+    python3 tools/textures/fur.py [sable_fur|fox_fur]...
 
     media/textures/inventory/misc/sable_fur.png   128 x 192 RGBA (2 x 3 grid cells)
+    media/textures/inventory/misc/fox_fur.png     the same, red with a white-tipped tail
 
 Once written the PNG is the source: repaint it by hand and the game shows it without a rebuild; run this again only to
-start it over (it overwrites it).
+start it over (it overwrites it: all of them, or the ones named).
 """
 
 import math
 import os
 import random
+import sys
 
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OUT = os.path.join(ROOT, "media", "textures", "inventory", "misc", "sable_fur.png")
+OUT = os.path.join(ROOT, "media", "textures", "inventory", "misc", "%s.png")
+# Per fur: the skin under the hair, the hair's colour, the colour of the tail's last part (None: the hair's).
+FURS = {
+    "sable_fur": ((38, 26, 20), (92, 68, 54), None),
+    "fox_fur": ((110, 48, 18), (188, 92, 36), (236, 226, 208)),
+}
 SS = 4  # supersampling
 W, H = 128 * SS, 192 * SS
 
@@ -33,7 +40,8 @@ def outline(half):
     return pts + [(2 * cx - x, y) for x, y in reversed(pts)]
 
 
-def main():
+def paint(name):
+    skin, hair, tip = FURS[name]
     rng = random.Random(7)
     mask = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(mask)
@@ -44,7 +52,7 @@ def main():
     deep = mask.filter(ImageFilter.GaussianBlur(7 * SS)).load()
     inside = mask.load()
     pic = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    pic.paste((38, 26, 20, 255), mask=mask)
+    pic.paste(skin + (255,), mask=mask)
     d = ImageDraw.Draw(pic)
     hairs = []
     while len(hairs) < 26000:
@@ -60,15 +68,22 @@ def main():
         light = 0.55 + 0.75 * (1 - deep[int(x), int(y)] / 255) - 0.3 * spine + rng.gauss(0, 0.2)
         light += 0.45 * math.exp(-(((side + 0.2) / 0.09) ** 2))  # the sheen along the left of the back
         light = max(0.25, min(1.7, light))
-        colour = tuple(int(min(255, c * light)) for c in (92, 68, 54)) + (255,)
+        base = tip if tip and y > 164 * SS else hair
+        colour = tuple(int(min(255, c * light)) for c in base) + (255,)
         d.line([(x, y), (x + math.sin(lean) * length, y + math.cos(lean) * length)], fill=colour, width=SS // 2 + 1)
     for s in (-1, 1):  # the ears' pale edge
         d.arc([W / 2 + (s * 12 - 4) * SS, 11 * SS, W / 2 + (s * 12 + 4) * SS, 20 * SS], 180, 360,
               fill=(168, 134, 96, 255), width=SS)
     pic = pic.resize((W // SS, H // SS), Image.LANCZOS)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    pic.save(OUT)
-    print("wrote %s" % os.path.relpath(OUT, ROOT))
+    out = OUT % name
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    pic.save(out)
+    print("wrote %s" % os.path.relpath(out, ROOT))
+
+
+def main():
+    for name in sys.argv[1:] or FURS:
+        paint(name)
 
 
 if __name__ == "__main__":

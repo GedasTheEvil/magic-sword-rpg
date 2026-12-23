@@ -80,7 +80,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   edits (`map/region_gen.py`, `map/terrain.py`), its decor scattered by surface and area or placed as a set
   (`map/decor.py`, the sets in `map/sets/`; their tests `map/*_test.py`), the terrain textures
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
-  (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the sable fur (`textures/fur.py`), the rune signs (`textures/runes.py`), the duke's sign (`textures/duke_sign.py`),
+  (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the furs (`textures/fur.py`), the wax and honey (`textures/wares.py`), the rune signs (`textures/runes.py`), the duke's sign (`textures/duke_sign.py`),
   the title still (`textures/title.sh`), the world map (`textures/world_map.py`), the sounds (`audio/footsteps.py`, `audio/weather.py`, `audio/actions.py`, `audio/bog_dead.py`), the portraits and the
   paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the UI's icons (`ui_icons.py`), the scenario runs (`run_scenarios.sh`),
   the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`, its tests `load_gate_test.sh`), headless Blender (`render.sh`: one at a time, niced), `friction_report.py` (what the

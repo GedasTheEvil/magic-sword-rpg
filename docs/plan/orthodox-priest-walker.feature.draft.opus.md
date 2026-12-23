@@ -27,7 +27,7 @@ The place (the user, 2026-12-22): Belozersk, near its church (the cerkvė); not 
 * An `npcs.tsv` row: a Slavic name of our own, role "the Orthodox priest", speaks Slavic and the Olden tongue;
   portrait; a talk file with a few topics (his flock, the cerkvė, Belozersk). No services and no teaching: walkers can be killed.
 * A `walker` line in Belozersk's `region.map`: a path or a small radius near the cerkvė, clear of its door.
-* The priest inside the church, with its services, is plan [slavic-shops](slavic-shops.feature.draft.sonet.md)'s:
+* The priest inside the church, with its services, is plan [slavic-shops](slavic-shops.feature.md)'s:
   another person, who may share the look.
 * design.md: the walker, his look.
 

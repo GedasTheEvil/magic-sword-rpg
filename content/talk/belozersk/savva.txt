@@ -1,0 +1,25 @@
+# Father Savva, the priest of Belozersk's church (plan slavic-shops). Healing and donations are the building's
+# (buildings.tsv `heal`, `donate`). He speaks Slavic.
+greeting
+The Lord be with you, travellers. Light a candle if you have one to light. If you are hurt, come nearer, I am not a
+man who asks first where you were hurt.
+
+topic church The church
+Five domes for Christ and the four who wrote of Him. The prince's father paid for four. The fifth is mine: I begged
+for it three winters.
+
+topic latins The western church
+They sing in a tongue nobody's mother speaks and shave the crowns of their heads. We pray to the same God, and
+quarrel about the bread.
+
+topic donations Donations
+Oil for the lamps and soup at the door on fast days. Give what you can spare, and the saints will not count it twice.
+
+# design.md Party, Skills: what a church teaches.
+learn merchant
+
+learn meditation
+
+learn learning
+
+learn identify_item

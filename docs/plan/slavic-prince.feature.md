@@ -22,7 +22,7 @@ Split from [slavic-town](slavic-town.feature.md) (2026-12-20): the prince who re
   the carter Putyata on the west road, Milava on the east lane, the fisherman Gostomysl at the landing. Three new
   shared models (`slav_man_2`, `slav_woman_2`, `slav_old_man_1`); the others wear Kernavė's two.
 * A new headgear for portraits, `fur_cap` (paper_doll.py `fur_cap_parts`): the prince's and the boyar's.
-* No shops, no letter: plans [slavic-shops](slavic-shops.feature.draft.sonet.md), [dukes-errand](dukes-errand.feature.md).
+* No shops, no letter: plans [slavic-shops](slavic-shops.feature.md), [dukes-errand](dukes-errand.feature.md).
 * Unit tests `slavic_prince_test.cpp`; scenarios `slavic-prince`, `slavic-prince-talk`.
 
 ## Play-test

@@ -1,0 +1,13 @@
+# Lyubava, the tavern keeper (plan slavic-shops). She speaks only Slavic.
+greeting
+Sit, sit, there is cabbage soup and black bread, and kvass for those who behave. Beds are by the stove.
+
+topic guests The guests
+Boatmen in summer, sledge drivers in winter, and the prince's men all year round, on his account.
+
+topic kvass The kvass
+Rye bread, water, a little honey and patience. My mother put mint in it. I put in mint and do not tell her ghost how
+much.
+
+# design.md Party, Skills: a tavern teaches disarm traps.
+learn disarm_traps

@@ -1,0 +1,22 @@
+# Plan slavic-shops: Kuzma's forge.
+map belozersk
+know slavic
+at 291.35 285.19
+face 134
+time 11:00
+weather clear
+gold 500
+wait 2
+use
+wait 2
+expect screen == building
+expect npc == kuzma
+shot inside
+click 72.7 68.3
+wait 2
+expect topic == buy
+shot shelf
+click 48 41.7
+wait 2
+expect gold < 500
+shot bought

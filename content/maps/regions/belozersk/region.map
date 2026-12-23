@@ -4,8 +4,8 @@
 # market square, streets to all sides (the west road is the way from Kernavė), izbas with their porches to the street;
 # the landing on the river west of the kremlin; the post mill on a rise at the east lane's end; fields south; spruce
 # forest north of the river, east and south. A track fords the river east of the town to a glade in the north-east forest.
-# Room left for later plans: the church's door (315.8,198.95), a market, a tavern and a smith in the izbas round the square, none has a door yet (plan
-# slavic-shops); the Hunter's
+# The market, the tavern and the smith in three izbas round the square, the church in the kremlin (plan slavic-shops).
+# Room left for later plans: the Hunter's
 # master in the glade, 450,90, or by the square (plan promotion-quests).
 # Its first draft by tools/map/region_gen.py (plan map-tools):
 #   tools/map/region_gen.py belozersk --seed 41 --hills 14 --flat 303,274,60 --lake 104,176,60 --river 514,150;475,168;430,206;392,236;367,222;362,185;350,150;316,134;276,135;230,150;180,164 --road 0,286;60,291;120,289;180,277;235,273;303,274
@@ -1085,3 +1085,10 @@ decor rock_flat 388.6 39.9 yaw 15
 decor rock_low 391.2 47.6 yaw 250
 decor rock_tall 383.9 52.3 yaw 200
 monster bear_old 385 45
+
+# ---- the trades (plan slavic-shops): the church in the kremlin; the tavern, the market and the smith in the izbas
+# north-east, south-east and south-west of the square.
+door 315.8 198.95 screen belozersk_church yaw 180
+door 313.65 260.37 screen belozersk_tavern yaw 142
+door 316.89 284.40 screen belozersk_market yaw 53
+door 290.49 286.02 screen belozersk_smithy yaw 314

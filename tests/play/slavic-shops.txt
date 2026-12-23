@@ -1,0 +1,10 @@
+# Play-test of plan slavic-shops: a weak and poisoned party with a purse at the door of Zavid's stores, on Belozersk's square.
+map belozersk
+know slavic
+gold 500
+condition 1 weak
+condition 4 poisoned
+at 315.93 283.68
+face 233
+time 10:00
+weather clear

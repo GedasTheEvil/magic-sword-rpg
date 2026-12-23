@@ -461,6 +461,11 @@ Mstislav and his boyar Tverdislav in the terem; the groom Ratibor in the kremlin
 market woman Dobrava, old Nekras, the carter Putyata and young Milava; the fisherman Gostomysl at the landing. They speak
 only Slavic, the boyar the Olden tongue too: he tells a party without Slavic where to learn it.
 
+Belozersk's trades (plan [slavic-shops](plan/slavic-shops.feature.md); names and trades the agent's): in three izbas
+round the square Zavid's stores, the tavern by the square (Lyubava) and Kuzma's forge; in the kremlin the church of five
+domes, Orthodox, its priest Father Savva (bare-headed, a long beard, a black robe: no Latin monk). All speak Slavic,
+the trader Zavid the Olden tongue too. No Sunday rest: no shop of any town has one yet (only the coaches).
+
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
 has a highest level it trains). A level brings skill points (5 + the new level / 10, MM6's; the user,
 2026-12-20) and more health and mana (the current ones rise with the maxima). A hall is a master, a person whose talk
@@ -967,7 +972,7 @@ needs it. Donate: 20 to 100 gold, a thanks; it raises the party's
 name in that land ([Reputation](#reputation)).
 Kernavė: the church (Father Dietmar) and, across the square by the oak, the temple of the old gods (Skirgaudas the
 žynys, who also teaches rune lore), 50 gold for either service; both teach merchant, meditation, learning and identify
-item.
+item. Belozersk's church (Father Savva) is the same: 50 gold for either, the same four skills.
 
 **Bathhouse** (the user, 2026-12-19 and 2026-12-22; plan [pirtis](plan/pirtis.feature.md)): our own service, not
 MM's. A building screen with one paid tile, a steam bath for the whole party at the building's fixed price (`buildings.tsv`
@@ -1435,7 +1440,11 @@ village smith's arms and armour, a composite bow and plate; buys and identifies 
 a village's: the tavern keeper Ringailė (food, 2 gold a meal; a bed, 5), the trader Rimtautas, who speaks the Olden tongue too
 (healing potions, antidotes, bottles, herbs, cloaks, boots, belts, knives, a ring; buys and identifies all but
 books, runes and scrolls for 20), the smith Gailius (the village smith's kind of arms and leather, no plate; repairs at
-20 %) and Visvaldas of the Guild of Earth (below). Not yet: restocking.
+20 %) and Visvaldas of the Guild of Earth (below). Not yet: restocking. Belozersk's (plan
+[slavic-shops](plan/slavic-shops.feature.md); the agent's choice): the trader Zavid (sable furs 80 gold, fox furs 30,
+beeswax 12, honey 8, potions, antidotes, bottles, cloaks, boots, belts, knives; buys and identifies all but books,
+runes and scrolls for 20), the smith Kuzma (Kernavė's kind of arms, a composite bow, leather and fur armour, no plate
+or crossbow; repairs at 20 %) and the tavern keeper Lyubava (food, 3 gold a meal; a bed, 8).
 
 A keeper with a `bed` price has a **Rent a room for N** tile after Buy food (plan
 [tavern-bed](plan/solved/tavern-bed.feature.md); the agent's choices): the gold, then a night as a rest gives it

@@ -273,6 +273,31 @@ ROSTER = {
         face=dict(skin="#ecc2a2", eye="#6a8a6a", hair="#a8804e", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.75,
                   cloth="#e6dfcc", trim="#b0281e", bg="#6a8494", female=True, collar=True, belt="#b0281e"),
         height=1.65, walker=False),
+    # ---- Belozersk's trades (plan slavic-shops): portraits only
+    "zavid": dict(  # the trader, about 55: a balding crown, a short grey-brown beard, round; a brown coat
+        macros=dict(people="slavic", gender=1.0, age=0.74, muscle=0.4, weight=0.72,
+                    targets={"head/head-round": 0.5, "head/head-fat-incr": 0.3}),
+        face=dict(skin="#e0ac8a", eye="#5a5030", hair="#6e5c4a", hair_style="short", hair_asset="short01", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.1,
+                  cloth="#6a3e2e", trim="#c8a050", bg="#8a7048", female=False, collar=True, belt="#c8a040"),
+        height=1.72, walker=False),
+    "lyubava": dict(  # the tavern keeper, about 38: auburn braids, bare-headed, a linen dress with red embroidery
+        macros=dict(people="slavic", gender=0.0, age=0.6, muscle=0.5, weight=0.6, cupsize=0.6, firmness=0.45,
+                    targets={"head/head-round": 0.4}),
+        face=dict(skin="#eab894", eye="#4e7a6a", hair="#8a4a2a", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.85,
+                  cloth="#e6dfcc", trim="#b0281e", bg="#8a5a40", female=True, collar=True, belt="#b0281e"),
+        height=1.66, walker=False),
+    "kuzma": dict(  # the smith, about 45: black hair, a full black beard, very strong; a dun shirt
+        macros=dict(people="slavic", gender=1.0, age=0.65, muscle=0.92, weight=0.66,
+                    targets={"head/head-square": 0.5, "chin/chin-width-incr": 0.4}),
+        face=dict(skin="#c8906c", eye="#3a3428", hair="#2a2420", hair_style="short", hair_asset="short04", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.4,
+                  cloth="#8a7c62", trim="#9a2a20", bg="#6a3a2a", female=False, collar=True, belt="#4a2e1e"),
+        height=1.84, walker=False),
+    "savva": dict(  # the church's Orthodox priest, about 65: long grey beard, black robe, bare-headed
+        macros=dict(people="slavic", gender=1.0, age=0.82, muscle=0.35, weight=0.5,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#dcae90", eye="#5a6a78", hair="#a8a49c", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.15,
+                  cloth="#1c1a1c", trim="#1c1a1c", bg="#6a4a30", female=False, belt="#2a2628"),
+        height=1.74, walker=False),
     "skaiste": dict(  # the charm seller (plan magic-shop), about 45: black hair in braids, a plum dress
         macros=dict(gender=0.0, age=0.66, muscle=0.42, weight=0.5, cupsize=0.5, firmness=0.4,
                     targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.3}),

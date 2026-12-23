@@ -1,0 +1,30 @@
+# Plan slavic-shops: Belozersk's stores: Zavid's shelf.
+map belozersk
+know slavic
+at 315.93 283.68
+face 233
+time 11:00
+weather clear
+gold 500
+wait 2
+use
+wait 2
+expect screen == building
+expect npc == zavid
+shot inside
+click 72.7 68.3
+wait 2
+expect topic == buy
+shot shelf
+click 52.8 33.3
+wait 2
+expect gold == 470
+shot bought
+click 31.4 59.2
+wait 2
+expect topic == sell
+shot pack
+click 71.6 34.4
+wait 2
+expect gold == 479
+shot sold
