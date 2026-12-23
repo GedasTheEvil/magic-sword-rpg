@@ -1,6 +1,6 @@
 # Ritterburg, an Order town: the Christian stop of the duke's errand
 
-Status: draft 2026-12-19, size M, needs [order-castle](order-castle.feature.md), [stone-church](stone-church.feature.md), [kernave-city](solved/kernave-city.feature.md), [peoples-houses](solved/peoples-houses.feature.md) first.
+Status: draft 2026-12-19, size M, needs [order-castle](order-castle.feature.md), [stone-church](solved/stone-church.feature.md), [kernave-city](solved/kernave-city.feature.md), [peoples-houses](solved/peoples-houses.feature.md) first.
 
 ## Idea
 
@@ -10,7 +10,7 @@ is a peer of the duke, not his vassal: the letter is diplomacy between rivals. T
 ([game-lore.md](../game-lore.md#tongues-and-letters)); the conquered Baltic villagers outside the walls still speak
 Baltic. This plan makes the region and places the town.
 
-Split on 2026-12-20 (the user: no draft above M) from the first order-town draft into: order-town, [order-castle](order-castle.feature.md), [stone-church](stone-church.feature.md), [order-commander](order-commander.feature.draft.opus.md), [order-shops](order-shops.feature.draft.sonet.md).
+Split on 2026-12-20 (the user: no draft above M) from the first order-town draft into: order-town, [order-castle](order-castle.feature.md), [stone-church](solved/stone-church.feature.md), [order-commander](order-commander.feature.draft.opus.md), [order-shops](order-shops.feature.draft.sonet.md).
 
 ## Plan
 

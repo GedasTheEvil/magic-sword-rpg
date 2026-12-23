@@ -1,10 +1,10 @@
 # The wooden kremlin: rampart, log wall, towers, terem, onion-domed church
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
-Split from [slavic-town](slavic-town.feature.draft.opus.md) (2026-12-20): Belozersk's fortress and its buildings.
+Split from [slavic-town](../slavic-town.feature.draft.opus.md) (2026-12-20): Belozersk's fortress and its buildings.
 
 ## Plan
 

@@ -256,7 +256,7 @@ Girinis; Missionary (Germanic, the priest; Spirit, Mind, Body) → Cleric → In
 Sorcerer (Baltic, one name for both sexes; Fire, Air, Water, Earth) → Elementalist → Magus / Raganius (f. Ragana);
 Herbalist (Baltic, druid-like, alchemy and foraging; Body, Earth, a little Water) → Alchemist → Master Alchemist /
 Žiniuonis (f. Žiniuonė). Two promotions each: the second tier by a quest (the Fighter's "Proof of bravery": clear the bog cave, plan
-[bog-cave](plan/bog-cave.feature.md); the Herbalist's "Spirit of Alchemy": a reagent of each of the 5 colours, normal and
+[bog-cave](plan/solved/bog-cave.feature.md); the Herbalist's "Spirit of Alchemy": a reagent of each of the 5 colours, normal and
 expert potions and 2 master ones, bought or found; none given in Laumkiemis: the givers live in the three
 regions of the duke's errand, but the Missionary's, later on purpose: the fort's church, built bare with a stonemason
 from the Order and a hired carpenter, plan [fort-church](plan/fort-church.feature.draft.opus.md); a party without the

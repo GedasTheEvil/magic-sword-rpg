@@ -1,10 +1,10 @@
 # A stone church model for the Order's lands
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size S, needs nothing first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size S, needs nothing first.
 
 ## Idea
 
-Split from [order-town](order-town.feature.draft.opus.md) (2026-12-20): Ritterburg's church is of stone (Kernavė's is wooden, plan
+Split from [order-town](../order-town.feature.draft.opus.md) (2026-12-20): Ritterburg's church is of stone (Kernavė's is wooden, plan
 peoples-houses).
 
 ## Plan

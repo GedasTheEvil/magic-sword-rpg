@@ -1,6 +1,0 @@
-# Plan stone-church: before the Order's brick church (left) and the wooden one (right), on the test region.
-map test-region
-at 347 266
-face 0
-look 10
-time 11:00

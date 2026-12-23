@@ -1,6 +1,6 @@
 # Belozersk, a Slavic prince's town: the Slavic stop of the duke's errand
 
-Status: draft 2026-12-19, size M, needs [slavic-kremlin](slavic-kremlin.feature.md), [kernave-city](solved/kernave-city.feature.md), [peoples-houses](solved/peoples-houses.feature.md) first.
+Status: draft 2026-12-19, size M, needs [slavic-kremlin](solved/slavic-kremlin.feature.md), [kernave-city](solved/kernave-city.feature.md), [peoples-houses](solved/peoples-houses.feature.md) first.
 
 ## Idea
 
@@ -8,7 +8,7 @@ The user, 2026-12-19: the Slavic stop of the duke's errand (plan [dukes-errand](
 and trading partner of the duke, east of the free Baltic lands ([game-lore.md](../game-lore.md#the-world)). This
 plan makes the region and places the town.
 
-Split on 2026-12-20 (the user: no draft above M) from the first slavic-town draft into: slavic-town, [slavic-kremlin](slavic-kremlin.feature.md), [slavic-prince](slavic-prince.feature.draft.opus.md), [slavic-shops](slavic-shops.feature.draft.sonet.md), [banya](banya.feature.draft.opus.md).
+Split on 2026-12-20 (the user: no draft above M) from the first slavic-town draft into: slavic-town, [slavic-kremlin](solved/slavic-kremlin.feature.md), [slavic-prince](slavic-prince.feature.draft.opus.md), [slavic-shops](slavic-shops.feature.draft.sonet.md), [banya](banya.feature.draft.opus.md).
 
 ## Plan
 
