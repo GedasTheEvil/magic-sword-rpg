@@ -209,6 +209,9 @@ class FightState {
 	);
 	// The unstruck spell mark the ray hits first, in sight and in a shot's range (plan fire-proving-grounds); -1: none.
 	[[nodiscard]] int pickMark(const FightParty& p, const ViewRay& ray) const;
+	// The closest unstruck mark within `range` metres, in line and in view (VIEW_HALF_DEG) that `spell` strikes (null:
+	// any spell's); -1: none.
+	[[nodiscard]] int markInView(const FightParty& p, const SpellRow* spell, float range) const;
 	// The map's blocking decor changed, or a door opened: the missiles and the monsters go by it (plan
 	// fire-proving-grounds).
 	void changeGround(const std::vector<Obstacle>& decor);
@@ -323,8 +326,6 @@ class FightState {
 	// The spell's missile at the point: a spell mark there is struck by its own spell, stops any other. True: the
 	// missile is spent (plan fire-proving-grounds).
 	bool hitMark(const FightParty& p, const Missile& m, float x, float y, float z);
-	// The closest mark in view that `spell` strikes; -1: none.
-	[[nodiscard]] int markInView(const FightParty& p, const SpellRow& spell) const;
 	[[nodiscard]] bool seesMark(const PartySpot& party, int mark) const;
 	void castSparks(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void castTremor(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);

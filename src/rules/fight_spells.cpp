@@ -65,7 +65,7 @@ bool FightState::cast(
 		if (monster < 0 && mark < 0 && !world_.empty()) {
 			monster = monsters_.nearestInView(world_, party, p.yawDeg, VIEW_HALF_DEG, CombatTuning::SHOT_RANGE);
 			if (monster < 0)
-				mark = markInView(p, spell);
+				mark = markInView(p, &spell, CombatTuning::SHOT_RANGE);
 		}
 		if (mark < 0 && (monster < 0 || !monsters_.all[static_cast<size_t>(monster)].alive())) {
 			say(std::format("{}: no monster in view", spell.name));
@@ -132,18 +132,18 @@ int FightState::pickMark(const FightParty& p, const ViewRay& ray) const {
 	return i >= 0 && seesMark(spot(p), i) ? i : -1;
 }
 
-int FightState::markInView(const FightParty& p, const SpellRow& spell) const {
+int FightState::markInView(const FightParty& p, const SpellRow* spell, float range) const {
 	if (world_.marks() == nullptr)
 		return -1;
 	const PartySpot party = spot(p);
 	const float yaw = p.yawDeg * std::numbers::pi_v<float> / 180.f;
 	const float cosHalf = std::cos(VIEW_HALF_DEG * std::numbers::pi_v<float> / 180.f);
 	int best = -1;
-	float nearest = CombatTuning::SHOT_RANGE;
+	float nearest = range;
 	for (size_t i = 0; i < world_.marks()->all().size(); i++) {
 		const SpellMarks::Mark& m = world_.marks()->all()[i];
 		const float dx = m.x - party.x, dz = m.z - party.z, d = std::hypot(dx, dz);
-		if (m.struck || m.line->spell != spell.id || d >= nearest ||
+		if (m.struck || (spell != nullptr && m.line->spell != spell->id) || d >= nearest ||
 			-std::sin(yaw) * dx - std::cos(yaw) * dz < cosHalf * d || !seesMark(party, static_cast<int>(i)))
 			continue;
 		nearest = d;

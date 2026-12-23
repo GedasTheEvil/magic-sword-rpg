@@ -891,7 +891,7 @@ line's end): a decor that a spell's missile changes for good (dry roots a Fire B
 Only a bolt or a spark of its own spell strikes it; another's stops there and the message line says it changes nothing.
 A cast at no target flies at the closest monster in view, else at the closest mark of its spell; a click or a scroll's
 drop aims at the mark under it. `moves` doors open once every mark that names them is struck, and stay open. `hint` shows
-within 5 m, `says` when struck. A standing mark blocks its decor's box, monsters neither see nor come through it. Struck
+once the party looks at the mark, in line and within 5 m, `says` when struck. A standing mark blocks its decor's box, monsters neither see nor come through it. Struck
 marks and their doors are saved. So that nobody is ever shut in, load errors: a moved door that could close (not a rising
 ceiling with trigger `switch`, a key, `return`, a switch's too), a spell no scroll casts. The checker strikes every mark a
 place reached has in line within 20 m; one it never does is an error, the spells needed are a note (`-v`).
@@ -1137,8 +1137,9 @@ of Ąžuolkalnis between two keepers' posts. Fieldstone and red clay under smoke
 hall of the first fire; its way north shut by dry roots; the root chamber; the hall of the three cold bowls, which open
 the stone door; the sanctum, the Proof of fire on its stone. Four Fire Bolts, a fifth for a side nook; rune sticks or
 scrolls do. In it the withered (the bog's dead's models dried out, `withered.py`), who lie as heaps until the party is near:
-12 withered men, 4 withered keepers (their blow may weaken), about 2000 experience. Fire hurts them in full; weapons do half,
-air, water and earth a quarter. For a party around level 10 with a Sorcerer.
+12 withered men, 4 withered keepers (their blow may weaken), about 2000 experience. Fire hurts them in full; weapons do two
+thirds, air, water and earth a quarter. For a party around level 10: with a Sorcerer a rest or two; without one they have to
+be shot while falling back (they are slow), for in the root chamber five come at once.
 
 **The bog's dead** (plan [bog-dead](plan/solved/bog-dead.feature.md), 2026-12-22; the numbers and looks the agent's, open to
 change): the first undead, a family of three in Raganų raistas (models `bog_dead.py`): the drowned man (rust-red hair,

@@ -201,9 +201,8 @@ class Exploration {
 	EdgeWatch edgeWatch_;
 	const SacredForest* sacredNear_ = nullptr; // the one the party is in (plan reputation): its name shows on entering
 	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
-	int switchNear_ = -1;
-	int markNear_ =
-		-1; // plan fire-proving-grounds // the switch in reach last frame: its hint shows once it comes in reach
+	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
+	int markNear_ = -1; // the spell mark whose hint was shown, until the party walks away (plan fire-proving-grounds)
 	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach
 	int turnActor_ = -1; // the character whose turn waits, this frame
 	bool roundSeen_ = false; // this round's attack phase began (every character made ready)

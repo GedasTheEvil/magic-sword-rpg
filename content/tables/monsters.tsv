@@ -70,6 +70,6 @@ sparrow	Sparrow	sparrow	1	sparrow		0.18		animal	1	0	0	1d2	6	0												timid	r
 drowned	Drowned man	drowned	1	drowned		1.65		rising	32	4	9	2d4	0.95	90		-50				75		75				hostile	reckless	15	1.5	1d8			yes			9						30% 1
 drowned_walker	Bog walker	drowned	2	bog_walker		1.9		rising	58	8	13	3d4	1.1	180		-50				90		90				hostile	reckless	15	1.7	2d8			yes			10			diseased 15%			40% 2
 drowned_ghost	Bog ghost	drowned	3	bog_ghost		1.7		monster	70	12	17	3d6	2.2	320	50	-50				100		100				hostile	reckless	16	1.5	3d10	yes	5	yes				0.35	0.68	afraid 25%			60% 3
-withered	Withered man	withered	1	drowned	withered	1.65		rising	36	5	10	2d4	0.95	100	50		75	75	75	75		75				hostile	reckless	15	1.5	1d8			yes			9						30% 1
-withered_keeper	Withered keeper	withered	2	bog_walker	withered_keeper	1.9		rising	64	9	14	3d4	1.1	200	50		75	75	75	90		90				hostile	reckless	15	1.7	2d8			yes			10			weak 15%			40% 2
+withered	Withered man	withered	1	drowned	withered	1.65		rising	36	5	10	2d4	0.95	100	35		75	75	75	75		75				hostile	reckless	15	1.5	1d8			yes			9						30% 1
+withered_keeper	Withered keeper	withered	2	bog_walker	withered_keeper	1.9		rising	64	9	14	3d4	1.1	200	35		75	75	75	90		90				hostile	reckless	15	1.7	2d8			yes			10			weak 15%			40% 2
 bear_old	Old giant bear	bear_old	1	bear		3			260	14	22	4d8	4.2	1500												hostile	reckless	20	2.4			7											yes

@@ -194,6 +194,12 @@ TEST_CASE("fire-proving-grounds: a Fire Bolt burns the roots away; another spell
 	CHECK_FALSE(hall.read("rune_stick_water_jet"));
 
 	CHECK_FALSE(hall.fight.takeEvents().empty());
+	const auto hinted = [&] { return hall.fight.markInView(hall.who(), nullptr, 5.f); }; // whose hint shows
+	CHECK(hinted() == -1); // too far
+	hall.stand(3.f, 2.f, 270.f);
+	CHECK(hinted() == 0);
+	hall.stand(3.f, 2.f, 90.f);
+	CHECK(hinted() == -1);
 	hall.stand(1.f, 2.f, 90.f); // its back to them
 	CHECK_FALSE(hall.read("rune_stick_fire_bolt"));
 	hall.stand(1.f, 2.f, 270.f);
@@ -204,6 +210,9 @@ TEST_CASE("fire-proving-grounds: a Fire Bolt burns the roots away; another spell
 	CHECK(hall.marks.takeStruck().empty());
 	CHECK_FALSE(blocks());
 	CHECK(seen());
+	hall.stand(3.f, 2.f, 270.f);
+	CHECK(hinted() == -1); // burnt
+	hall.stand(1.f, 2.f, 270.f);
 	CHECK_FALSE(hall.read("rune_stick_fire_bolt")); // nothing left to burn: the scroll is kept
 	CHECK(hall.party.members[0].inventory.items().size() == 1);
 }
@@ -314,7 +323,8 @@ TEST_CASE("fire-proving-grounds: the shipped dungeon: its door in Pagirys, the P
 		count[m.row->id]++;
 		CHECK(map.sectorHolding(m.x, m.y, m.z) >= 0);
 		CHECK(m.row->resist[static_cast<size_t>(DamageType::Fire)] == 0);
-		for (const DamageType type : {DamageType::Physical, DamageType::Air, DamageType::Water, DamageType::Earth})
+		CHECK(m.row->resist[static_cast<size_t>(DamageType::Physical)] > 0);
+		for (const DamageType type : {DamageType::Air, DamageType::Water, DamageType::Earth})
 			CHECK(m.row->resist[static_cast<size_t>(type)] >= 50);
 	}
 	CHECK(count["withered"] == 12);

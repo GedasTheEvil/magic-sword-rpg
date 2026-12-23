@@ -33,8 +33,12 @@ have no fire resistance, so fire wins here.
   water, earth and air dungeons need no new code. Struck marks are saved (tag `mark`; an older save: none).
 * `bin/mapcheck` walks through the marks, notes the spell needed, fails on a mark out of reach or a door that could shut.
 * Monsters: withered man (36 health) and withered keeper (64), the bog's dead's models with dried-out textures: fire 0,
-  weapons 50 %, air, water, earth 75 % resisted. 12 and 4, about 2000 experience.
+  weapons 35 % (first 50; tuned by a simulation of the whole way), air, water, earth 75 % resisted. 12 and 4, about 2000 experience.
 * Hint lines name the spell ("a Fire Bolt would burn them"), so nobody is lost at the roots.
+
+* How hard (2026-12-23, a level-10 party; the rules played over 24 and 12 seeds, standing and fighting in the open, resting between
+  rooms): with a Sorcerer about 30 Fire Bolts and one or two rests, 1 run in 24 lost; without one two rests, 2 in 12 lost.
+  Without any rest nobody gets through standing in the open. The play parties now wear armour and carry bows.
 
 ## Play-test
 
@@ -42,6 +46,6 @@ have no fire resistance, so fire wins here.
   Z). In, past the burning bowl north to the dry roots: Fire Bolt burns them away.
 * West of the root chamber the three cold bowls: a Fire Bolt at each; with the third the sun-sign door rises. Behind it the
   Proof of fire on its stone (Space).
-* The withered get up as you come near: Fire Bolt hurts them, swords half as much, other elements hardly.
+* The withered get up as you come near: Fire Bolt hurts them, swords two thirds as much, other elements hardly.
 * Leave and come back, save and load: the roots stay burnt, the bowls lit, the door open.
 * `bin/game --play tests/play/fire-proving-grounds.scrolls.txt`: no Sorcerer, Darius with five Fire Bolt rune sticks gets through.

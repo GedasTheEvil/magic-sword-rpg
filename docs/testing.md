@@ -104,7 +104,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `promotion-quests-fighter`, `-hunter`, `-sorcerer`, `-herbalist`, `-bell`, `-bear` | Sieghard makes a Champion, Tikhon two Trackers; Tarvydas takes the Proof of fire for a quarter, "(1 of 4)" in the log; Milda takes two lots at once; the broken bell picked up into a pack; the old bear comes, strikes and dies (plan promotion-quests) |
 | `coach-schedules-none` | Laumkiemis' stable on a day with no coach: no tile, "No coach leaves today." (plan coach-schedules) |
 | `bog-cave` | through the door in the bog's hummock into the bog cave and out again (plan bog-cave) |
-| `fire-proving-grounds`, `-bowls`, `-door` | Eglė's Fire Bolt burns the dry roots and the party walks through; three characters light the three bowls, the stone door rises; in from Pagirys and out (plan fire-proving-grounds) |
+| `fire-proving-grounds`, `-bowls`, `-save`, `-door` | Eglė's Fire Bolt burns the dry roots and the party walks through; three characters light the three bowls, the stone door rises; saved and loaded meanwhile, it opens all the same; in from Pagirys and out (plan fire-proving-grounds) |
 | `monster-loot` | the bog's dead killed and looted: gold and items (plan monster-loot) |
 | `leitis-guards`, `leitis-guards-talk`, `leitis-guards-fight` | the Leitis at the duke's castle gate; one talks; one shot at comes with his spear (plan leitis-guards) |
 | `crossbow-skill`, `crossbow-skill-create` | a Warden with a crossbow on the doll, crossbow +5 on the Skills page, a shot; the creation's picks (plan crossbow-skill) |

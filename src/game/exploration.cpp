@@ -806,6 +806,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 		edgeWatch_ = EdgeWatch{};
 		doorNear_ = -1;
 		switchNear_ = -1;
+		markNear_ = -1;
 		plantNear_ = -1;
 		sacredNear_ = nullptr;
 		const std::string place = mapTitle(g.mapDir);
@@ -1073,21 +1074,21 @@ void Exploration::updateMarks() {
 		p_.fight.state().changeGround(obstaclesHere());
 		in->movers->open(in->marks->open());
 	}
+	// The hint of the one the party looks at from near, once until it walks away.
 	constexpr float HINT_REACH = 5.f;
-	const Body& body = p_.game.cam.body;
-	int near = -1;
-	float nearest = HINT_REACH;
-	for (size_t i = 0; i < in->marks->all().size(); i++) {
-		const SpellMarks::Mark& m = in->marks->all()[i];
-		const float d = std::hypot(m.x - body.x, m.z - body.z);
-		if (!m.struck && !m.line->hint.empty() && d < nearest && std::abs(m.y - body.feet) < HINT_REACH) {
-			near = static_cast<int>(i);
-			nearest = d;
-		}
+	const std::vector<SpellMarks::Mark>& marks = in->marks->all();
+	if (markNear_ >= 0) {
+		const SpellMarks::Mark& m = marks[static_cast<size_t>(markNear_)];
+		const Body& body = p_.game.cam.body;
+		if (m.struck || std::hypot(m.x - body.x, m.z - body.z) > HINT_REACH)
+			markNear_ = -1;
 	}
-	if (near >= 0 && near != markNear_)
-		ui::message(in->marks->all()[static_cast<size_t>(near)].line->hint);
-	markNear_ = near;
+	const int seen = p_.fight.state().markInView(fightParty(), nullptr, HINT_REACH);
+	if (seen < 0 || seen == markNear_)
+		return;
+	markNear_ = seen;
+	if (const std::string& hint = marks[static_cast<size_t>(seen)].line->hint; !hint.empty())
+		ui::message(hint);
 }
 
 // The doors and lifts (plan map-movers), the party on them.

@@ -12,10 +12,29 @@ skill 4 sword expert 7
 wear 4 sword
 skill 1 sword expert 7
 skill 1 shield normal 4
-skill 1 light_armour normal 4
 skill 1 bodybuilding normal 4
 wear 1 sword
 wear 1 round_shield
+skill 1 heavy_armour normal 4
+skill 1 bow normal 4
+wear 1 plate_armour
+wear 1 iron_helm
+wear 1 leather_boots
+wear 1 leather_gloves
+wear 1 bow
+skill 2 light_armour normal 4
+wear 2 leather_armour
+wear 2 leather_boots
+skill 3 light_armour normal 4
+wear 3 leather_armour
+wear 3 leather_boots
+skill 4 heavy_armour normal 4
+skill 4 bow normal 4
+wear 4 plate_armour
+wear 4 iron_helm
+wear 4 leather_boots
+wear 4 leather_gloves
+wear 4 bow
 skill 3 mace normal 4
 skill 3 body normal 6
 skill 3 spirit normal 6
