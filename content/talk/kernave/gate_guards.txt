@@ -1,0 +1,25 @@
+# The guards of Kernavė's west, east and north gate (plan kernave-north-wall). One of these lines, at random, when talked
+# to.
+line
+The gate stands open by day. Go in, go out, keep to the road.
+
+line
+The wall runs from the duke's hill right round to the duke's hill again. I have walked it. Twice, when I was late.
+
+line
+Four roads, four gates, one duke. That is the town.
+
+line
+The market square is in the middle. Every road in Kernavė ends there sooner or later.
+
+line
+Blades in their sheaths inside the wall. The duke's Leitis are less patient than I am.
+
+line
+You want a roof for the night? The inn is on the square's north side. Aldona keeps it.
+
+line
+Look at those posts. Oak, every one, and each of them had to be dragged here by somebody. Some of them by me.
+
+line
+If you leave on foot, take food. It is days to anywhere.

@@ -158,6 +158,25 @@ ROSTER = {
         face=dict(skin="#cf9a74", eye="#4a3a2a", hair="#5a3e26", hair_style="short", beard="stubble", brow=1.3,
                   cloth=BROWN_WOOL, trim="#3a2c1e", bg="#6a6050", female=False, headgear="hood", hood="#3e3428"),
         height=1.84, walker=True, model="guard_1"),
+    # The other three gates' guards (plan kernave-north-wall): they walk as Budvydas does (his model), so his hood and wool
+    "visgirdas": dict(  # the west gate, about 45: greying brown hair, stubble, a round heavy face
+        macros=dict(gender=1.0, age=0.67, muscle=0.62, weight=0.64,
+                    targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#c89470", eye="#5a6a7a", hair="#6e5a46", hair_style="short", beard="stubble", brow=1.2,
+                  cloth=BROWN_WOOL, trim="#3a2c1e", bg="#5e5a4a", female=False, headgear="hood", hood="#3e3428"),
+        height=1.83, walker=False),
+    "gedvilas": dict(  # the east gate, about 35: dark hair, stubble, a long lean face
+        macros=dict(gender=1.0, age=0.58, muscle=0.6, weight=0.42,
+                    targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#c48c68", eye="#3e4a3a", hair="#33261c", hair_style="short", beard="stubble", brow=1.3,
+                  cloth=BROWN_WOOL, trim="#3a2c1e", bg="#4e5a5e", female=False, headgear="hood", hood="#3e3428"),
+        height=1.8, walker=False),
+    "eimantas": dict(  # the north gate, about 20: fair, clean shaven
+        macros=dict(gender=1.0, age=0.5, muscle=0.62, weight=0.48,
+                    targets={"head/head-oval": 0.4}),
+        face=dict(skin="#dcae8a", eye="#5e86a8", hair="#a8844c", hair_style="short", brow=1.0,
+                  cloth=BROWN_WOOL, trim="#3a2c1e", bg="#5a6656", female=False, headgear="hood", hood="#3e3428"),
+        height=1.86, walker=False),
     # ---- Kernavė's Germanic district (plan kernave-districts): undyed and dark wool, no Order's mark (townsfolk)
     "wendel": dict(  # the Germanic merchant, about 45: blond hair, a trimmed beard, well fed; a dark blue coat
         macros=dict(people="germanic", gender=1.0, age=0.66, muscle=0.45, weight=0.62,

@@ -2,8 +2,9 @@
 # river road, neutral ground on both paths. The wide valley of the Šventupė (west to east across the north); on its
 # south bank a row of four steep hill forts, the highest (east) the duke's hill with a ramp road from the town's side
 # (its castle: plan duke-castle); the Juodupis from the south edge (from Pagirys) round the town's east into the
-# Šventupė. The town on the valley's flat at the forts' foot: the market square in the middle, a palisade arc round
-# its south half with three gates (west road, the river road from the south, the east road over the Juodupis' ford).
+# Šventupė. The town on the valley's flat at the forts' foot: the market square in the middle, a palisade round
+# it from the duke's hill to the duke's hill, with four gates (west road, the river road from the south, the east road
+# over the Juodupis' ford, the north road to Ritterburg: plan kernave-north-wall).
 # The Baltic district north and west of the square, under the hill forts; the Germanic one north of the east road, the
 # church facing the oak across the square; the Slavic one south-east, its lane to the post mill (plan
 # kernave-districts). The temple of the old gods by the oak (plan church-temple). Room left for the stable by the south
@@ -23,6 +24,14 @@
 # under Water (368 320 7), Earth (373 281 7), Body (322 361 6.5) and Mind (372 266 7.5).
 # Plan order-town: the road north to Ritterburg from the Germanic lane's end (349 258) over a ford in the Šventupė (its
 # bed raised to 0.35 m under the water, x 351 z 150) through the wood to 300 0, its trees cut.
+# Plan kernave-north-wall: the hill forts' sides turf, rock and moss only in patches; the lane of the new quarter painted
+# road, 349,257 to the ramp road at 287,284 and a branch to 273,251; the kitchen gardens' beds painted field; flattened
+# under the four new houses.
+# Kept free for later plans (town-horses, town-props, peoples-outbuildings): the paddock (304 to 330, 241 to 254, its gap
+# at 321,254.5) for the duke's horses; the grass by the stable, 289 to 293, 354 to 372 (a harnessed coach) and south of it
+# to the wall (274 to 288, 369 to 377); the market square (296 to 324, 296 to 324) for stalls; the lane's north side at
+# 332 to 335, 243 to 255 (a hay barn, a trough); by the gates' inner sides, a sign: 353,247 (north), 238,314 (west),
+# 382,307 (east), 299,374 (south). The roads, the lanes, the gates and the fences' gaps stay free.
 region kernave
 title Kernavė
 faction duke
@@ -59,8 +68,8 @@ edge north ritterburg 7
 edge east belozersk 7
 
 # ---- placed (plan kernave-city)
-# The palisade arc round the town's south half (radius 78 round the square), its gates on the west road, the river
-# road and the east road; the north half lies open under the hill forts and the river.
+# The palisade round the town's south half (radius 78 round the square), its gates on the west road, the river road and
+# the east road.
 decor palisade_gate 232.00 310.00 yaw 270.0
 decor palisade_gate 293.52 386.24 yaw 347.8
 decor palisade_gate 388.00 310.00 yaw 90.0
@@ -118,6 +127,36 @@ decor palisade 386.21 293.38 yaw 102.3
 decor palisade 385.00 288.59 yaw 105.9
 decor palisade 383.50 283.89 yaw 109.6
 decor palisade 381.70 279.29 yaw 113.2
+# The north arm (plan kernave-north-wall): from the duke's hill, its first two pieces stepped up the slope, to the
+# north gate on the Ritterburg road and round to the east arm.
+decor palisade_gate 350.00 240.00 yaw 180.0
+decor palisade 256.30 240.30 yaw 180.0
+decor palisade 259.40 240.12 yaw 183.0
+decor palisade 263.32 239.50 yaw 190.0
+decor palisade 268.95 238.49 yaw 190.2
+decor palisade 274.59 237.55 yaw 188.7
+decor palisade 280.26 236.79 yaw 186.6
+decor palisade 285.95 236.16 yaw 185.9
+decor palisade 291.65 235.63 yaw 184.8
+decor palisade 297.36 235.24 yaw 183.1
+decor palisade 303.07 235.05 yaw 180.8
+decor palisade 308.79 235.11 yaw 177.9
+decor palisade 314.50 235.43 yaw 175.8
+decor palisade 320.20 235.91 yaw 174.4
+decor palisade 325.89 236.52 yaw 173.4
+decor palisade 331.57 237.25 yaw 171.9
+decor palisade 337.20 238.22 yaw 168.5
+decor palisade 342.80 239.40 yaw 167.9
+decor palisade 356.99 240.39 yaw 171.4
+decor palisade 362.10 241.49 yaw 164.4
+decor palisade 366.98 243.34 yaw 154.0
+decor palisade 371.40 246.08 yaw 142.3
+decor palisade 375.14 249.69 yaw 129.7
+decor palisade 377.98 254.05 yaw 116.5
+decor palisade 379.92 258.90 yaw 107.2
+decor palisade 381.02 264.00 yaw 97.2
+decor palisade 381.31 269.21 yaw 89.3
+decor palisade 380.84 274.42 yaw 80.3
 # The square: the sweep well; the sacred oak with its fire altar on the west side (the church comes opposite it,
 # plan kernave-districts: freedom of faith, seen); the temple of the old gods west of the oak, its
 # door to it (plan church-temple).
@@ -134,11 +173,12 @@ decor haystack 198 333 yaw 10
 
 # The Baltic district's yards (tools/map/decor.py place, sets baltic_yard*): two rows round the square's north and
 # west, the houses facing it. Three have a trade and a door (plan kernave-shops): yard_1 the inn (the tavern's model
-# for its house), yard_3 the market house, yard_4 the smithy (its model). The others have no use yet.
+# for its house), yard_3 the market house, yard_4 the smithy (its model). The others have a door that tells
+# whose they are (plan kernave-north-wall).
 
 # decor.py place --set baltic_yard --at 306.7,278.2 --turn 6 --block yard_1
 decor tavern 309 278.2 yaw 6
-decor granary 299.4 270.92 yaw 6
+decor granary 312 266.5 yaw 6
 # end decor.py
 
 # decor.py place --set baltic_yard_shingle --at 297.0,280.8 --turn 24 --block yard_2
@@ -200,8 +240,8 @@ monster hen 300 276 count 4 radius 2 wander 5
 monster hen 270 330 count 3 radius 2 wander 4
 monster dog 312 322 wander 6
 monster dog 262 300 wander 8
-# A carter's donkey by the cart in the yard (plan animal-models).
-monster donkey 306 259 wander 0
+# A carter's donkey (plan animal-models), in the duke's paddock until his horses come (plan town-horses).
+monster donkey 313 249 wander 3
 monster sparrow 314 314 count 4 radius 3 wander 4
 monster cow 170 280 count 3 radius 4 wander 4
 monster goat 182 342 count 2 radius 2 wander 3.5
@@ -1022,7 +1062,8 @@ decor windmill_post 367 344 yaw 318
 
 # The districts' doors (plan kernave-districts): the church (Father Dietmar: plan church-temple); on the east road the
 # Germanic merchant Wendel and Hartwig's drill hall (trains to level 20); on the Slavic lane the fur trader Radko and
-# the interpreter Milena, who teaches Germanic and Slavic. The other houses have no use yet, so no door.
+# the interpreter Milena, who teaches Germanic and Slavic. The other houses' doors:
+# plan kernave-north-wall, below.
 door 328.70 299.00 screen town_church yaw 90
 # The temple of the old gods (plan church-temple): Skirgaudas the žynys.
 door 285.40 301.00 screen town_temple yaw 270
@@ -1107,3 +1148,284 @@ decor rock_tall 357 59.6 yaw 300
 # the road.
 monster wolf 428 46 count 3 radius 4 wander 10
 monster wolf_grey 432 42 wander 10
+
+# decor.py place --set baltic_yard_small --at 274,246 --turn 0 --block yard_11
+decor log_house_small 274 246
+decor haystack 279.5 240
+decor cart 278.6 249.2 yaw 20
+# end decor.py
+
+# decor.py place --set baltic_yard_shingle --at 290,245.5 --turn 0 --block yard_12
+decor log_house_shingle 290 245.5
+decor granary 298.3 243.6 yaw 0
+decor barrel 294.8 248.9
+# end decor.py
+
+# decor.py place --set germanic_yard --at 340,249.5 --turn 90 --block german_yard_7
+decor timber_frame_house 340 249.5 yaw 90
+decor barrel_stack 341.5 254.1 yaw 180
+decor cart 339 244.5 yaw 100
+decor flower_bed_long 344.9 247.3 yaw 90
+# end decor.py
+
+# decor.py place --set germanic_yard --at 360,250 --turn 270 --block german_yard_8
+decor timber_frame_house_ochre 360 250 yaw 270
+decor barrel_stack 358.5 245.4
+decor cart 361 255 yaw 280
+decor flower_bed_long 355.1 252.2 yaw 270
+# end decor.py
+
+# ---- placed (plan kernave-north-wall)
+# The new quarter inside the north gate: a lane from the north road west past the paddock to the ramp road, a branch to
+# the potter's yard_11 and yard_12, where the duke's horsemen live; two more Germanic yards by the gate. The gate, the
+# road and the lane are kept free.
+
+# The duke's paddock, its gap to the lane; plan town-horses puts the horses in.
+decor fence 305.00 254.50 yaw 0.0
+decor fence 307.00 254.50 yaw 0.0
+decor fence 309.00 254.50 yaw 0.0
+decor fence 311.00 254.50 yaw 0.0
+decor fence 313.00 254.50 yaw 0.0
+decor fence 315.00 254.50 yaw 0.0
+decor fence 317.00 254.50 yaw 0.0
+decor fence 319.00 254.50 yaw 0.0
+decor fence 323.00 254.50 yaw 0.0
+decor fence 325.00 254.50 yaw 0.0
+decor fence 327.00 254.50 yaw 0.0
+decor fence 329.00 254.50 yaw 0.0
+decor fence 305.00 240.50 yaw 180.0
+decor fence 307.00 240.50 yaw 180.0
+decor fence 309.00 240.50 yaw 180.0
+decor fence 311.00 240.50 yaw 180.0
+decor fence 313.00 240.50 yaw 180.0
+decor fence 315.00 240.50 yaw 180.0
+decor fence 317.00 240.50 yaw 180.0
+decor fence 319.00 240.50 yaw 180.0
+decor fence 321.00 240.50 yaw 180.0
+decor fence 323.00 240.50 yaw 180.0
+decor fence 325.00 240.50 yaw 180.0
+decor fence 327.00 240.50 yaw 180.0
+decor fence 329.00 240.50 yaw 180.0
+decor fence 330.00 241.50 yaw 90.0
+decor fence 330.00 243.50 yaw 90.0
+decor fence 330.00 245.50 yaw 90.0
+decor fence 330.00 247.50 yaw 90.0
+decor fence 330.00 249.50 yaw 90.0
+decor fence 330.00 251.50 yaw 90.0
+decor fence 330.00 253.50 yaw 90.0
+decor fence 304.00 241.50 yaw 270.0
+decor fence 304.00 243.50 yaw 270.0
+decor fence 304.00 245.50 yaw 270.0
+decor fence 304.00 247.50 yaw 270.0
+decor fence 304.00 249.50 yaw 270.0
+decor fence 304.00 251.50 yaw 270.0
+decor fence 304.00 253.50 yaw 270.0
+decor haystack 327 243.5 yaw 40
+decor haystack 323.6 242.8 yaw 100
+decor barrel 306.2 252.6 yaw 20
+decor barrel 306.1 251.4 yaw 70
+
+# Hens at the potter's.
+monster hen 281 249 count 3 radius 2 wander 4
+
+# The kitchen gardens of the yards: 2 m fence pieces round a dug bed (surface `field`), one piece left out as the way in.
+# yard_6
+decor fence 281.02 278.11 yaw 34.0
+decor fence 282.68 276.99 yaw 34.0
+decor fence 284.34 275.87 yaw 34.0
+decor fence 277.66 273.13 yaw 214.0
+decor fence 279.32 272.01 yaw 214.0
+decor fence 280.98 270.89 yaw 214.0
+decor fence 282.37 271.16 yaw 124.0
+decor fence 284.61 274.48 yaw 124.0
+decor fence 277.39 274.52 yaw 304.0
+decor fence 278.51 276.18 yaw 304.0
+decor fence 279.63 277.84 yaw 304.0
+# yard_7
+decor fence 256.50 298.50 yaw 0.0
+decor fence 258.50 298.50 yaw 0.0
+decor fence 260.50 298.50 yaw 0.0
+decor fence 262.50 298.50 yaw 0.0
+decor fence 256.50 292.50 yaw 180.0
+decor fence 260.50 292.50 yaw 180.0
+decor fence 262.50 292.50 yaw 180.0
+decor fence 263.50 293.50 yaw 90.0
+decor fence 263.50 295.50 yaw 90.0
+decor fence 263.50 297.50 yaw 90.0
+decor fence 255.50 293.50 yaw 270.0
+decor fence 255.50 295.50 yaw 270.0
+decor fence 255.50 297.50 yaw 270.0
+# yard_8
+decor fence 246.18 325.40 yaw 16.0
+decor fence 248.10 324.85 yaw 16.0
+decor fence 250.03 324.29 yaw 16.0
+decor fence 243.97 317.71 yaw 196.0
+decor fence 245.90 317.15 yaw 196.0
+decor fence 247.82 316.60 yaw 196.0
+decor fence 249.06 317.29 yaw 106.0
+decor fence 249.61 319.21 yaw 106.0
+decor fence 250.71 323.06 yaw 106.0
+decor fence 243.29 318.94 yaw 286.0
+decor fence 243.84 320.87 yaw 286.0
+decor fence 244.39 322.79 yaw 286.0
+decor fence 244.94 324.71 yaw 286.0
+# yard_9
+decor fence 256.69 351.16 yaw 34.0
+decor fence 258.35 350.05 yaw 34.0
+decor fence 260.01 348.93 yaw 34.0
+decor fence 261.66 347.81 yaw 34.0
+decor fence 253.34 346.19 yaw 214.0
+decor fence 254.99 345.07 yaw 214.0
+decor fence 256.65 343.95 yaw 214.0
+decor fence 258.31 342.84 yaw 214.0
+decor fence 259.70 343.11 yaw 124.0
+decor fence 261.93 346.42 yaw 124.0
+decor fence 253.07 347.58 yaw 304.0
+decor fence 254.18 349.24 yaw 304.0
+decor fence 255.30 350.89 yaw 304.0
+# yard_10
+decor fence 267.79 362.52 yaw 322.0
+decor fence 269.37 363.75 yaw 322.0
+decor fence 270.94 364.98 yaw 322.0
+decor fence 272.52 366.21 yaw 322.0
+decor fence 271.48 357.79 yaw 142.0
+decor fence 273.06 359.02 yaw 142.0
+decor fence 276.21 361.48 yaw 142.0
+decor fence 276.38 362.89 yaw 52.0
+decor fence 275.15 364.46 yaw 52.0
+decor fence 273.92 366.04 yaw 52.0
+decor fence 270.08 357.96 yaw 232.0
+decor fence 268.85 359.54 yaw 232.0
+decor fence 267.62 361.11 yaw 232.0
+# german_yard_1 and 2
+decor fence 364.50 294.50 yaw 0.0
+decor fence 368.50 294.50 yaw 0.0
+decor fence 370.50 294.50 yaw 0.0
+decor fence 364.50 288.50 yaw 180.0
+decor fence 366.50 288.50 yaw 180.0
+decor fence 368.50 288.50 yaw 180.0
+decor fence 370.50 288.50 yaw 180.0
+decor fence 371.50 289.50 yaw 90.0
+decor fence 371.50 291.50 yaw 90.0
+decor fence 371.50 293.50 yaw 90.0
+decor fence 363.50 289.50 yaw 270.0
+decor fence 363.50 291.50 yaw 270.0
+decor fence 363.50 293.50 yaw 270.0
+# german_yard_5 and 6
+decor fence 331.50 276.00 yaw 0.0
+decor fence 333.50 276.00 yaw 0.0
+decor fence 335.50 276.00 yaw 0.0
+decor fence 331.50 270.00 yaw 180.0
+decor fence 333.50 270.00 yaw 180.0
+decor fence 335.50 270.00 yaw 180.0
+decor fence 336.50 271.00 yaw 90.0
+decor fence 336.50 275.00 yaw 90.0
+decor fence 330.50 271.00 yaw 270.0
+decor fence 330.50 273.00 yaw 270.0
+decor fence 330.50 275.00 yaw 270.0
+# german_yard_8
+decor fence 368.50 257.00 yaw 0.0
+decor fence 370.50 257.00 yaw 0.0
+decor fence 372.50 257.00 yaw 0.0
+decor fence 368.50 249.00 yaw 180.0
+decor fence 370.50 249.00 yaw 180.0
+decor fence 372.50 249.00 yaw 180.0
+decor fence 373.50 250.00 yaw 90.0
+decor fence 373.50 252.00 yaw 90.0
+decor fence 373.50 254.00 yaw 90.0
+decor fence 373.50 256.00 yaw 90.0
+decor fence 367.50 250.00 yaw 270.0
+decor fence 367.50 254.00 yaw 270.0
+decor fence 367.50 256.00 yaw 270.0
+# slav_yard_1
+decor fence 342.51 319.89 yaw 318.0
+decor fence 343.99 321.23 yaw 318.0
+decor fence 345.48 322.57 yaw 318.0
+decor fence 346.52 315.43 yaw 138.0
+decor fence 348.01 316.77 yaw 138.0
+decor fence 349.49 318.11 yaw 138.0
+decor fence 349.57 319.52 yaw 48.0
+decor fence 348.23 321.01 yaw 48.0
+decor fence 346.89 322.49 yaw 48.0
+decor fence 345.11 315.51 yaw 228.0
+decor fence 342.43 318.48 yaw 228.0
+# slav_yard_2
+decor fence 355.34 333.13 yaw 318.0
+decor fence 356.82 334.47 yaw 318.0
+decor fence 358.31 335.81 yaw 318.0
+decor fence 360.69 327.19 yaw 138.0
+decor fence 362.18 328.53 yaw 138.0
+decor fence 363.66 329.87 yaw 138.0
+decor fence 363.74 331.28 yaw 48.0
+decor fence 362.40 332.76 yaw 48.0
+decor fence 361.06 334.25 yaw 48.0
+decor fence 359.72 335.74 yaw 48.0
+decor fence 359.28 327.26 yaw 228.0
+decor fence 357.94 328.75 yaw 228.0
+decor fence 355.26 331.72 yaw 228.0
+# slav_yard_4
+decor fence 324.51 351.89 yaw 318.0
+decor fence 325.99 353.23 yaw 318.0
+decor fence 327.48 354.57 yaw 318.0
+decor fence 328.52 347.43 yaw 138.0
+decor fence 330.01 348.77 yaw 138.0
+decor fence 331.49 350.11 yaw 138.0
+decor fence 331.57 351.52 yaw 48.0
+decor fence 328.89 354.49 yaw 48.0
+decor fence 327.11 347.51 yaw 228.0
+decor fence 325.77 348.99 yaw 228.0
+decor fence 324.43 350.48 yaw 228.0
+# slav_yard_5
+decor fence 333.76 363.22 yaw 318.0
+decor fence 335.25 364.56 yaw 318.0
+decor fence 336.74 365.90 yaw 318.0
+decor fence 338.22 367.24 yaw 318.0
+decor fence 337.78 358.76 yaw 138.0
+decor fence 339.26 360.10 yaw 138.0
+decor fence 340.75 361.44 yaw 138.0
+decor fence 342.24 362.78 yaw 138.0
+decor fence 340.97 365.68 yaw 48.0
+decor fence 339.63 367.16 yaw 48.0
+decor fence 336.37 358.84 yaw 228.0
+decor fence 335.03 360.32 yaw 228.0
+decor fence 333.69 361.81 yaw 228.0
+# slav_yard_6
+decor fence 307.00 342.00 yaw 0.0
+decor fence 311.00 342.00 yaw 0.0
+decor fence 307.00 334.00 yaw 180.0
+decor fence 309.00 334.00 yaw 180.0
+decor fence 311.00 334.00 yaw 180.0
+decor fence 312.00 335.00 yaw 90.0
+decor fence 312.00 337.00 yaw 90.0
+decor fence 312.00 339.00 yaw 90.0
+decor fence 312.00 341.00 yaw 90.0
+decor fence 306.00 335.00 yaw 270.0
+decor fence 306.00 337.00 yaw 270.0
+decor fence 306.00 339.00 yaw 270.0
+decor fence 306.00 341.00 yaw 270.0
+
+# The gates' guards, one shared talk (gate_guards.txt), each looking out along his road.
+walker visgirdas 236.5 306.5 yaw 90
+walker gedvilas 383.5 313.5 yaw 270
+walker eimantas 346.2 244.5 yaw 0
+
+# The doors of the houses without a trade: a few tell whose they are, the rest share a row per people.
+door 295.78 260.46 screen kernave_carter yaw 196
+door 281.37 267.52 screen kernave_house_baltic yaw 214
+door 264.24 287.64 screen kernave_weaver yaw 244
+door 260.79 324.13 screen kernave_house_baltic yaw 286
+door 267.23 338.83 screen kernave_house_baltic yaw 304
+door 278.68 350.20 screen kernave_house_baltic yaw 322
+door 274.00 248.45 screen kernave_potter yaw 180
+door 290.00 248.55 screen kernave_horsemen yaw 180
+door 353.80 281.00 screen kernave_cooper yaw 90
+door 353.80 265.00 screen kernave_house_germanic yaw 90
+door 343.70 281.00 screen kernave_bakery yaw 270
+door 343.70 265.00 screen kernave_house_germanic yaw 270
+door 344.20 249.50 screen kernave_wheelwright yaw 270
+door 355.80 250.00 screen kernave_house_germanic yaw 90
+door 346.22 336.88 screen kernave_house_slavic yaw 138
+door 340.38 343.32 screen kernave_zlata yaw 318
+door 352.98 354.72 screen kernave_miller yaw 318
+door 306.35 351.00 screen kernave_house_slavic yaw 90
+door 218.67 227.11 screen kernave_leitis_house yaw 315

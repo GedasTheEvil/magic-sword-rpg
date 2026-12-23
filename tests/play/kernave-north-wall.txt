@@ -1,0 +1,6 @@
+# kernave-north-wall: on the north road before the new gate, late morning.
+map kernave
+at 350 205
+face 180
+time 10:00
+weather clear

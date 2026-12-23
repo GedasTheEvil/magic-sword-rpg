@@ -100,6 +100,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `coach` | the coach from Laumkiemis' stable to Kernavė's: 30 gold, a day, no food; the next day's to Medvėgalis refused to a short purse (plan coach) |
 | `coach-medvegalis` | Kernavė's two rides: to Medvėgalis 2 days for 40 gold, and back (plan coach-medvegalis) |
 | `coach-schedules` | Kernavė's one tile of the day: Ritterburg, after a night's rest Medvėgalis, and the ride there (plan coach-schedules) |
+| `kernave-north-wall` | Kernavė's north gate: in on foot, its guard answers, down the Germanic street (plan kernave-north-wall) |
 | `order-town`, `-coach`, `-gate` | Ritterburg: Kernavė's north road and the travel prompt (7 days), the arrival and back; the coach there and back; the main street (plan order-town) |
 | `promotion-quests-fighter`, `-hunter`, `-sorcerer`, `-herbalist`, `-bell`, `-bear` | Sieghard makes a Champion, Tikhon two Trackers; Tarvydas takes the Proof of fire for a quarter, "(1 of 4)" in the log; Milda takes two lots at once; the broken bell picked up into a pack; the old bear comes, strikes and dies (plan promotion-quests) |
 | `alchemy-master`, `alchemy-master-promotion` | a master brews the Potion of the falcon and the Tempering oil, hardens a sword once, not twice; saved and loaded; Milda's four lots make the Herbalist an Alchemist |

@@ -37,6 +37,9 @@ anselm	Anselm	a missionary	Brother Anselm, a monk of the Order who left its wall
 vytenis	Vytenis	the Duke of Kernavė	Vytenis, Duke of the Baltic lands and lord of Kernavė. His letters went out to every land; the peoples who answered them fill his city.		duke_hall							baltic olden	
 daugirdas	Daugirdas	the duke's steward	Daugirdas, the duke's steward. He keeps the hall's door and the castle's stores, and he remembers every face that came up the ramp.		duke_hall							baltic olden	
 budvydas	Budvydas	a gate guard	Budvydas, a guard of Kernavė's south gate. He watches the river road for the duke.				guard_1		1.84		0.8	baltic olden	
+visgirdas	Visgirdas	a gate guard	Visgirdas, the guard of Kernavė's west gate. He leans on nothing and complains about his knees.			gate_guards	guard_1		1.83		0.8	baltic olden	
+gedvilas	Gedvilas	a gate guard	Gedvilas watches the east gate and the ford below it. He knows every merchant's wagon by its squeak.			gate_guards	guard_1		1.8		0.8	baltic olden	
+eimantas	Eimantas	a gate guard	Eimantas stands at the north gate, on the road to the Order's land. He is the youngest of the guards, and got the newest gate.			gate_guards	guard_1		1.86		0.8	baltic olden	
 mantvydas	Mantvydas	a Leitis	Mantvydas stands his watch at the castle gate. He has carried the duke's sign for fifteen years, and nobody has walked past him unasked.			leitis	leitis_1		1.88		1.0	baltic olden	leitis_guard
 tautginas	Tautginas	a Leitis	Tautginas, the youngest Leitis at the gate. His mail is new and he polishes it every evening.			leitis	leitis_2		1.9		1.0	baltic olden	leitis_guard
 vilgaudas	Vilgaudas	a Leitis	Vilgaudas, the oldest of the duke's Leitis. He walks the palisade and counts the posts, and he knows when one is loose.			leitis	leitis_3		1.85		0.9	baltic olden	leitis_guard

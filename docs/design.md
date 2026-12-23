@@ -83,6 +83,10 @@ decor `windmill_post`) belongs to Slavic or Germanic villages; the first stands 
 2026-12-20, plan [kernave-districts](plan/solved/kernave-districts.feature.md)), each built in its people's way:
 the Baltic one north and west of the market square with the sacred oak, the Germanic one north of the east road, its
 church facing the oak across the square, the Slavic one south-east, on both sides of a lane to its post mill.
+A palisade closes round the whole town, from the duke's hill to the duke's hill, with four gates, each with its guard (plan
+[kernave-north-wall](plan/kernave-north-wall.feature.md)): west, south, east, and north on the road to Ritterburg. Inside the
+north gate lie the duke's paddock, two Baltic yards (a potter, the duke's horsemen) and two Germanic ones; the hill forts' sides are
+turf. Every house has a door: some tell whose it is, the others share a text per people.
 Houses (plan peoples-houses; the looks are the agent's default): a Baltic one lies low and long, its eaves to the lane, grey logs under thatch or
 shingles, crossed horse heads at both gable ends. The others turn their gable to the lane: a Germanic one
 (`timber_frame_house`) is a tall two-storey timber frame, dark beams with lime-white infill, the upper storey jutting

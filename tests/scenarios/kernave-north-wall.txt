@@ -1,0 +1,23 @@
+# kernave-north-wall: in by the north gate, its guard answers, on down the Germanic street; a house's door tells whose
+# it is.
+map kernave
+at 350 228
+face 180
+time 10:00
+wait 2
+shot gate
+walk forward 17
+expect z > 244
+expect map == kernave
+turn right 90
+shot guard
+key Space
+wait 5
+expect screen == talk
+shot talk
+key Escape
+wait 2
+turn left 90
+walk forward 40
+expect z > 284
+shot street
