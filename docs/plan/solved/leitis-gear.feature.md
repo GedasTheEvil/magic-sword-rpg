@@ -43,11 +43,11 @@ bosses near the corners; a long spear with a narrow leaf head.
 * The spear has a model in `media/models/items/`. The armour, shield and helm have only their doll pictures, as every
   other armour has: nothing in the game draws an item lying in the world yet.
 * No plate on the shins: the boots' slot stays free for boots.
-* The sign: three sketches in `tools/textures/duke_sign.py` (run it: `tests/out/duke_sign.png`), the gate worn for now.
+* The sign: three sketches in `tools/textures/duke_sign.py` (run it: `tests/out/duke_sign.png`), the gate worn (the user's pick, 2026-12-23).
 
-## Open questions
+## Decided
 
-* The duke's sign: the user picks one of the sketches (gate, standard, column). A change: `CHOSEN` in
+* The duke's sign: the gate (the user, 2026-12-23), not the standard or the column. A change: `CHOSEN` in
   `tools/textures/duke_sign.py`, then `python3 tools/paper_doll.py --only leitis_armour,leitis_shield`.
 
 ## Play-test
