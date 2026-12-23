@@ -1,0 +1,5 @@
+# Play-test of plan slavic-kremlin: the wooden kremlin on its test map; the party on the road before the gate.
+map test-kremlin
+at 128 172
+face 0
+time 10:00

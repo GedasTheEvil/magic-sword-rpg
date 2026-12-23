@@ -1,0 +1,12 @@
+# slavic-kremlin: across the yard and up the porch's two steps to the terem's door.
+map test-kremlin
+at 128 121
+face 0
+look -70
+wait 3
+walk forward 4
+wait 2
+expect z < 117.1
+hold W 500ms
+expect z > 115.7
+expect grounded == 1

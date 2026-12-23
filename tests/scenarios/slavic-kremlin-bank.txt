@@ -1,0 +1,11 @@
+# slavic-kremlin: the rampart keeps the party out, a jump at its foot does not climb it.
+map test-kremlin
+at 140 144.5
+face 0
+look -70
+wait 3
+hold W 700ms
+expect z > 142.8
+hold X 60ms
+hold W 700ms
+expect z > 142.8

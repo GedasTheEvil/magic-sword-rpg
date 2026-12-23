@@ -1,0 +1,10 @@
+# slavic-kremlin: up the road through the gate tower's way, between its open leaves (looking down: fast to draw).
+map test-kremlin
+at 128 145
+face 0
+look -70
+wait 3
+walk forward 11
+expect z < 134.5
+expect x > 127.5
+expect x < 128.5

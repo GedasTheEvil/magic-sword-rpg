@@ -46,6 +46,11 @@
 # The plank door in the rock (plan cave-doors, same script): the cave door blocks with the rock round and behind it, too
 # high to jump onto, a slope buries its back; the cellar door, for a flat wall indoors (its origin on the wall, facing
 # out of it), with its frame. The map's `door` or `exit` line does the opening: the models stand still.
+# The wooden kremlin (plan slavic-kremlin, tools/blender/models/kremlin.py): a wall stretch blocks with its bank (too high
+# to jump onto) and the log wall on it; a tower with three crossed boxes round its mound and its own; the gate with its
+# two piers, its open leaves and the footings by them, the way between them free; the terem with the house (first: the
+# door is in it), its tower, the porch floor two steps up, the posts of porch and gallery; the church with the front room
+# (first: the door is in it), the nave, the apse, the porch floor a step up, its posts.
 id	name	model	texture	fire	fire_at	box
 tree_oak	Oak	tree_oak				1.2 1.2 4
 tree_pine	Pine	tree_pine				0.7 0.7 5
@@ -117,3 +122,8 @@ guild_spirit	Guild of Spirit	guild_spirit				5.5 7.5 3; 0.5 0.5 3.3 -2 5.4; 0.5 
 guild_mind	Guild of Mind	guild_mind				9.5 10.5 3
 oak_temple	Oak temple	oak_temple				7.5 7.5 3; 0.25 0.25 2.5 -1.35 5.2; 0.25 0.25 2.5 1.35 5.2; 0.45 0.45 3 -2.7 5.53; 0.45 0.45 3 2.7 5.53
 chief_hall	The chief's hall	chief_hall				12.5 7.5 2.9; 3.2 2.2 0.3 0 4.73; 0.25 0.25 2.4 -1.5 5.71; 0.25 0.25 2.4 1.5 5.71; 0.45 0.45 3 -3.1 6.4; 0.45 0.45 3 3.1 6.4
+kremlin_wall	Rampart	kremlin_wall				6.4 7.4 2.2; 6.4 3 7
+kremlin_tower	Tower	kremlin_tower				7 3 2.2; 3 7 2.2; 5.4 5.4 2.2; 5.2 5.2 9
+kremlin_gate	Gate tower	kremlin_gate				1.85 6.8 4 -2.4 0; 1.85 6.8 4 2.4 0; 0.12 1.5 3.4 -1.42 2.1; 0.12 1.5 3.4 1.42 2.1; 0.8 1.1 0.7 -2.97 3.75; 0.8 1.1 0.7 2.97 3.75; 0.8 1.1 0.7 -2.97 -3.75; 0.8 1.1 0.7 2.97 -3.75
+kremlin_terem	The prince's terem	kremlin_terem				12.5 7.5 6; 5 5 9 -5.2 2.4; 2.4 2.1 0.6 0 4.7; 1.7 0.6 0.3 0 6.05; 0.25 0.25 2.8 -1.07 5.6; 0.25 0.25 2.8 1.07 5.6; 0.3 0.3 3 1.65 4.83; 0.3 0.3 3 3.83 4.83; 0.3 0.3 3 6 4.83
+kremlin_church	Church	kremlin_church				5.9 4.5 3.2 0 4.2; 7.5 7.5 6 0 -1.4; 5 2.6 3.8 0 -6.6; 2.3 1.7 0.3 0 7.25; 0.25 0.25 2.7 -1.02 7.9; 0.25 0.25 2.7 1.02 7.9

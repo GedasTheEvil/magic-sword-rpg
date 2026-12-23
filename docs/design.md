@@ -92,6 +92,10 @@ of a town outside the Order's lands (`wooden_church`) is of tarred planks: a bel
 its door, the nave, a chancel. In the Order's lands it is of dark red brick (`stone_church`, plan stone-church; the look is
 the agent's default): a massive tower and high stepped gables with whitewashed blind niches, buttresses, tall pointed
 windows, red tiles, the Order's shield (a black cross on white) over the door. Yards for `decor.py place`: `germanic_yard`, `slavic_yard`.
+A Slavic prince's fortress (plan slavic-kremlin): a kremlin of logs on a turfed earth rampart, its wall roofed over a
+gallery, eight-sided towers under tent roofs, one gate with an icon over it; in it the prince's terem (two storeys of
+honey logs, a taller tower, barrel gables) and a church of five shingled onion domes. Placed by `decor.py place`
+(set `slavic_kremlin`).
 Guild houses (the user saw the looks 2026-12-22, no objection; plan guild-houses): Baltic, one model per school in every
 town; the five new ones wear the spellbook's school sign on the front, in the school's colour, and tell the school by their shape. Water: a well and
 blue cloth drying, blue wave boards along the eaves (it stands by water where there is some). Earth: half sunk in the ground, a turf

@@ -1,0 +1,62 @@
+# The wooden kremlin (plan slavic-kremlin) assembled on level ground, for its scenarios and the play-test: the set
+# slavic_kremlin, the road through its gate. The real one stands in Belozersk (plan slavic-town).
+# First draft by tools/map/region_gen.py (plan map-tools):
+#   python3 tools/map/region_gen.py test-kremlin --out content/maps/test/test-kremlin --size 128 --seed 5 --hills 8 --flat 128,120,44 --road '128,255;128,142;128,125'
+# From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
+region test-kremlin
+wake pagirys # the party down wakes in the first village (plan map-common)
+heights heights.png scale 0.01 base -20
+surfaces surfaces.png
+surface 0 grass
+surface 1 dirt
+surface 2 sand
+surface 3 road
+surface 4 rock
+surface 5 lakebed
+surface 6 field
+surface 7 forest
+surface 8 moss
+water 0
+start 128 172 yaw 0
+
+# decor.py place --set slavic_kremlin --at 128,120
+decor kremlin_gate 128 139.2
+decor kremlin_wall 134.4 139.2
+decor kremlin_wall 121.6 139.2
+decor kremlin_wall 140.8 139.2
+decor kremlin_wall 115.2 139.2
+decor kremlin_wall 147.2 139.2
+decor kremlin_wall 108.8 139.2
+decor kremlin_wall 150.4 136 yaw 90
+decor kremlin_wall 150.4 129.6 yaw 90
+decor kremlin_wall 150.4 123.2 yaw 90
+decor kremlin_wall 150.4 116.8 yaw 90
+decor kremlin_wall 150.4 110.4 yaw 90
+decor kremlin_wall 150.4 104 yaw 90
+decor kremlin_wall 147.2 100.8 yaw 180
+decor kremlin_wall 140.8 100.8 yaw 180
+decor kremlin_wall 134.4 100.8 yaw 180
+decor kremlin_wall 128 100.8 yaw 180
+decor kremlin_wall 121.6 100.8 yaw 180
+decor kremlin_wall 115.2 100.8 yaw 180
+decor kremlin_wall 108.8 100.8 yaw 180
+decor kremlin_wall 105.6 104 yaw 270
+decor kremlin_wall 105.6 110.4 yaw 270
+decor kremlin_wall 105.6 116.8 yaw 270
+decor kremlin_wall 105.6 123.2 yaw 270
+decor kremlin_wall 105.6 129.6 yaw 270
+decor kremlin_wall 105.6 136 yaw 270
+decor kremlin_tower 150.4 139.2 yaw 45
+decor kremlin_tower 150.4 120 yaw 90
+decor kremlin_tower 150.4 100.8 yaw 135
+decor kremlin_tower 105.6 100.8 yaw 225
+decor kremlin_tower 105.6 120 yaw 270
+decor kremlin_tower 105.6 139.2 yaw 315
+decor kremlin_terem 128 112
+decor kremlin_church 140.8 122.5
+decor izba 115.5 118
+decor granary 114.5 129.5 yaw 90
+decor well_sweep 123 126
+decor cart_hay 119 133 yaw 60
+decor barrel_stack 118.2 125.4
+# end decor.py

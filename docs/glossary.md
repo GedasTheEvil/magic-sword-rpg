@@ -143,6 +143,10 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | timber-framed house | Timber-framed house | the Germanic house (Fachwerk; plan peoples-houses): two storeys of dark beams with lime-white infill, the upper one jutting out (the jetty), a steep red tile roof (decor `timber_frame_house`, set `germanic_yard`) | `village.py` `build_timber_frame_house` |
 | izba | Izba | the Slavic log house (plan peoples-houses): its gable and a carved porch to the lane, a board roof, one horse's head on the ridge (decor `izba`, set `slavic_yard`) | `village.py` `build_izba` |
 | nalichnik | | the pale carved surround of an izba's window: a crown over it, an apron under it | `village.py` `carved_window` |
+| kremlin | Rampart, Gate tower, Tower | a Slavic town's fortress (plan slavic-kremlin): a turfed rampart under a roofed log wall, towers, a gate (decor `kremlin_wall`, `kremlin_tower`, `kremlin_gate`, set `slavic_kremlin`) | `kremlin.py` |
+| terem | The prince's terem | a Slavic prince's hall (plan slavic-kremlin; decor `kremlin_terem`) | `kremlin.py` `build_terem` |
+| bochka | | a barrel roof ending in a pointed ogee gable: over the terem's gallery and porch, crossed on the kremlin's church (plan slavic-kremlin) | `kremlin.py` `barrel` |
+| oblam | | the jutting top storey of a log wall or tower, with its arrow slits (plan slavic-kremlin) | `kremlin.py` `build_wall`, `build_tower`, `build_gate` |
 | wooden church | Wooden church | the Christian church of tarred planks (plan peoples-houses): a bell tower with the door, the nave, the chancel (decor `wooden_church`) | `village.py` `build_wooden_church` |
 | stone church | Stone church | the Order's brick Gothic church (plan stone-church): a square tower with the door, stepped gables with whitewashed blind niches, a buttressed nave, a chancel (decor `stone_church`) | `order_church.py` `build_stone_church` |
 | stepped gable | | a gable wall climbing in steps above its roof (German: Staffelgiebel), on the Order's brick buildings | `order_church.py` `stepped_gable` |

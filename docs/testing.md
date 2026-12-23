@@ -109,6 +109,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `party-conditions` | Žieda cures the party for 30 gold (plan party-conditions) |
 | `church-temple` | Kernavė's temple heals the party (one dead) and takes a donation, 50 gold each (plan church-temple) |
 | `pagan-chief`, `-talk`, `-foreign`, `-grove`, `-rasa`, `-sanctuary` | Medvėgalis' chief in his hall, understood with Baltic only; the grove, its fire keeper and the krivis (plan pagan-chief) |
+| `slavic-kremlin`, `-corner`, `-yard`, `-walk`, `-door`, `-bank` | the kremlin on its test map: from the road, a corner, the yard; through the gate, up to the terem's door; the bank keeps the party out (plan slavic-kremlin) |
 | `coach-walk` | on foot to Kernavė short of food: 5 days, the food gone, the party weak (plan coach) |
 | `free-look-screen-turn` | free look: the mouse leaves the view alone under the inventory and the spellbook; Tab with the book open keeps the pointer (plan free-look-screen-turn) |
 | `free-look-load-pointer` | a save made in free look loaded from the fixed camera captures the mouse, and the other way lets it go (plan free-look-load-pointer) |

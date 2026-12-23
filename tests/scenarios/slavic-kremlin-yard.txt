@@ -1,0 +1,15 @@
+# slavic-kremlin: the yard from inside the gate: the terem, the church, the wall from its back with its gallery.
+map test-kremlin
+at 126 134
+face 0
+look 8
+wait 3
+shot terem
+face 325
+look 14
+wait 2
+shot church
+face 60
+look 6
+wait 2
+shot wall

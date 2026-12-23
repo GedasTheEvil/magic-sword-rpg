@@ -1,0 +1,7 @@
+# slavic-kremlin: the kremlin from the road before its gate: rampart, log wall, towers, domes and tent roofs over them.
+map test-kremlin
+at 128 172
+face 0
+look 6
+wait 3
+shot view

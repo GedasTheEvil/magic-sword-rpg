@@ -1,0 +1,11 @@
+# slavic-kremlin: the south-east corner tower from outside, the two walls running into it; then along the foot of the bank.
+map test-kremlin
+at 166 154
+face 45
+look 8
+wait 3
+shot view
+face 80
+look 4
+wait 2
+shot along
