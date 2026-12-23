@@ -20,6 +20,7 @@ from mathutils import Vector as V
 
 COLL = "ui_icons"
 ELEVATION = math.radians(20)  # the camera's look down
+COIN_HALF = 0.15  # half a coin's thickness, its radius 1
 
 
 # ---------------------------------------------------------------- parts
@@ -91,17 +92,111 @@ def turned(objects, rotation):
 # ---------------------------------------------------------------- the icons
 
 
-def coin():
-    """One gold coin turned so its rim shows, an equal-armed cross stamped on its face, a raised edge."""
+def coin_at(rotation, location=(0, 0, 0)):
+    """A gold coin, an equal-armed cross stamped on its face (up, before the rotation), a raised edge."""
     gold = material("gold", (0.95, 0.56, 0.09), 0.34, 0.85)
     dark = material("gold_field", (0.62, 0.30, 0.03), 0.5, 0.7)  # the sunk field, so the stamp reads when small
-    h = 0.15
+    h = COIN_HALF
     body = lathe("coin", [(0, -h), (0.95, -h), (1.0, -h + 0.05), (1.0, h - 0.05), (0.96, h), (0.80, h),
                           (0.76, h - 0.07)], gold)
     field = lathe("field", [(0.78, h - 0.07), (0, h - 0.07)], dark)
     stamp = cross("stamp", 0.52, 0.30, h - 0.08, h + 0.02, gold, 0.03)
+    turned([body, field, stamp], rotation).location = location
+
+
+def coin():
+    """One gold coin turned so its rim shows."""
     # Its face to the camera, then turned to the side: the thickness shows on the left.
-    turned([body, field, stamp], (68, 0, 34))
+    coin_at((68, 0, 34))
+
+
+def gold():
+    """The party's gold: a low stack of three coins, a fourth leaning on it with its face to the viewer."""
+    for i, (x, y) in enumerate(((0, 0), (0.09, 0.03), (-0.05, 0))):
+        coin_at((0, 0, 20 + 25 * i), (x, y, COIN_HALF + i * (2 * COIN_HALF + 0.015)))
+    coin_at((66, 0, 16), (0.62, -1.35, 0.95))
+
+
+def loaf(width, height, depth, at):
+    """Half a round loaf of black bread: a dark crust floured on top, its cut face to the viewer."""
+    crust = material("crust", (0.085, 0.030, 0.012), 0.9)
+    crumb = material("crumb", (0.36, 0.145, 0.045), 0.95)
+    # The cut's outline: a flat base with round corners, a high dome.
+    outline = []
+    for i in range(48):
+        a = 2 * math.pi * i / 48
+        c, z = math.cos(a), math.sin(a)
+        outline.append((width / 2 * math.copysign(abs(c) ** 0.8, c), height * (0.3 + (0.7 * z if z > 0 else 0.3 * z))))
+    n, rings = len(outline), 10
+    verts, faces = [], [tuple(range(n))]
+    for j in range(rings):
+        t = j / (rings - 0.5)
+        k = math.sqrt(1 - t * t)
+        verts += [(x * k, depth * t, z * k) for x, z in outline]
+    for j in range(rings - 1):
+        faces += [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for i in range(n)]
+    faces.append(tuple(range((rings - 1) * n, rings * n))[::-1])
+    body = mesh_object("loaf", verts, faces, crust)
+    mid = 0.45 * height
+    face = [(x * 0.87, -0.01, mid + (z - mid) * 0.85) for x, z in outline]
+    cut = mesh_object("crumb", face, [tuple(range(n))], crumb)
+    for o in (body, cut):
+        o.location = at
+
+
+def box(name, x0, x1, y0, y1, z0, z1, mat, bevel):
+    verts = [(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    return mesh_object(name, verts, faces, mat, bevel)
+
+
+def lasiniai(width, height, depth, at, turn):
+    """A slab of smoked back fat: white, a brown rind on top, one red streak of meat, thicker than a real one."""
+    fat = material("fat", (0.90, 0.80, 0.68), 0.5)
+    rind = material("rind", (0.30, 0.105, 0.025), 0.6)
+    meat = material("meat", (0.55, 0.035, 0.03), 0.6)
+    w, d = width / 2, depth / 2
+    slab = box("fat", -w, w, -d, d, 0, height * 0.8, fat, 0.06)
+    top = box("rind", -w - 0.02, w + 0.02, -d - 0.02, d + 0.02, height * 0.74, height, rind, 0.06)
+    streak = box("meat", -w - 0.01, w + 0.01, -d - 0.01, d, height * 0.34, height * 0.50, meat, 0.0)
+    turned([slab, top, streak], (0, 0, turn)).location = at
+
+
+def apple(r, at):
+    """A red apple, a short stem and one green leaf."""
+    red = material("apple", (0.68, 0.018, 0.012), 0.3)
+    brown = material("stem", (0.10, 0.045, 0.015), 0.8)
+    green = material("leaf", (0.13, 0.42, 0.03), 0.5)
+    profile = []
+    for i in range(33):
+        a = math.pi * i / 32  # from the base to the top, a dent at both ends
+        rad = math.sin(a) * (1 + 0.10 * -math.cos(a))
+        profile.append((r * rad, r * (0.92 - 0.95 * math.cos(a) - 0.30 * math.exp(-((rad / 0.28) ** 2)) * -math.cos(a))))
+    body = lathe("apple", profile, red)
+    stem = lathe("stem", [(0, 0), (0.09 * r, 0), (0.11 * r, 0.6 * r), (0, 0.6 * r)], brown, n=16)
+    stem.location, stem.rotation_euler = (0, 0, 1.5 * r), (0, math.radians(-12), 0)
+    # The leaf: a pointed oval, folded a little along its middle, held to the viewer.
+    n = 12
+    verts, faces = [], []
+    for i in range(n + 1):
+        t = i / n
+        half = 0.30 * r * math.sin(math.pi * t) ** 0.8
+        for side in (-1, 0, 1):
+            verts.append((1.0 * r * t, -0.12 * r * abs(side), side * half + 0.25 * r * math.sin(math.pi * t * 0.6)))
+    for i in range(n):
+        for k in (0, 1):
+            faces.append((3 * i + k, 3 * i + 3 + k, 3 * i + 4 + k, 3 * i + 1 + k))
+    leaf = mesh_object("leaf", verts, faces, green)
+    leaf.modifiers.new("solid", "SOLIDIFY").thickness = 0.05 * r
+    leaf.location = (-0.02 * r, -0.05 * r, 1.85 * r)
+    turned([body, stem, leaf], (8, 0, 0)).location = at
+
+
+def food():
+    """The party's food: half a loaf of black bread behind, lasiniai (smoked back fat) front left, an apple front right."""
+    loaf(2.35, 1.75, 0.9, (0, 0.5, 0.1))
+    lasiniai(1.25, 0.86, 0.6, (-0.52, -0.55, 0), 14)
+    apple(0.52, (0.66, -0.75, 0))
 
 
 def quest():
@@ -135,7 +230,7 @@ def quest():
     turned([sheet, core, band, seal], (0, -38, 34))
 
 
-ICONS = {"coin": coin, "quest": quest}
+ICONS = {"coin": coin, "quest": quest, "food": food, "gold": gold}
 
 
 # ---------------------------------------------------------------- the picture
