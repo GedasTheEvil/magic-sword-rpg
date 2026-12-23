@@ -6,11 +6,13 @@
 #include "../../src/rules/party_tables.h"
 #include "../../src/world/collision.h"
 #include "../../src/world/map_state.h"
+#include "../../src/world/monsters.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -26,7 +28,7 @@ const Tables& tables() {
 	return t;
 }
 
-const MonsterRow& rowOf(const std::string& id) {
+const MonsterRow& rowOf(std::string_view id) {
 	const auto at = std::ranges::find(tables().monsters, id, &MonsterRow::id);
 	REQUIRE(at != tables().monsters.end());
 	return *at;
@@ -101,6 +103,33 @@ TEST_CASE("wolves: Kernavė's pack sees neither the bell nor the north road") {
 					CHECK(slack(m, static_cast<float>(x), static_cast<float>(z)) > 20.f);
 	}
 	CHECK(groups == 2);
+}
+
+TEST_CASE("wolves: the one that notices the party brings its pack along, not a far one, not another kind") {
+	Region region;
+	region.width = region.depth = 64;
+	region.heights.assign(64 * 64, 0.f);
+	region.surfaces.assign(64 * 64, SurfaceKind::Grass);
+	region.text.monsters = {
+		{.id = "wolf", .x = 64.f, .z = 48.f, .wander = 0.f}, // 16 m from the party: sees it
+		{.id = "wolf_grey", .x = 64.f, .z = 40.f, .wander = 0.f}, // 24 m: does not
+		{.id = "rat_giant", .x = 66.f, .z = 40.f, .wander = 0.f},
+		{.id = "wolf", .x = 64.f, .z = 16.f, .wander = 0.f}, // 32 m from the first: out of its call
+	};
+	const std::vector<Obstacle> decor;
+	const MonsterGround world(region);
+	Monsters monsters(world, tables(), decor, 1);
+	const OutdoorGround ground(region);
+	PartySpot party;
+	party.x = party.z = 64.f;
+	party.eye = 1.7f;
+	Rng rng{1};
+	monsters.update(world, ground, party, 0.05f, rng);
+	REQUIRE(monsters.all.size() == 4);
+	CHECK(monsters.all[0].state == MonsterState::Chase);
+	CHECK(monsters.all[1].state == MonsterState::Chase);
+	CHECK(monsters.all[2].state != MonsterState::Chase);
+	CHECK(monsters.all[3].state != MonsterState::Chase);
 }
 
 TEST_CASE("wolves: a pack that notices the party howls once") {

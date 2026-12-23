@@ -404,6 +404,19 @@ int Monsters::nearestInView(
 	return best;
 }
 
+void Monsters::callPack(const Monster& caller) {
+	for (Monster& o : all) {
+		const bool calm =
+			o.state == MonsterState::Idle || o.state == MonsterState::Wander || o.state == MonsterState::Home;
+		if (!o.alive() || !calm || o.row->family != caller.row->family)
+			continue;
+		if (length(o.x - caller.x, o.z - caller.z) > PACK_CALL)
+			continue;
+		o.path.clear();
+		turnOn(o);
+	}
+}
+
 void Monsters::turnOn(Monster& m) {
 	m.lost = 0.f;
 	if (m.state == MonsterState::Dead)
@@ -709,7 +722,10 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			continue;
 		}
 		m.ready = std::max(0.f, m.ready - seconds);
+		const size_t before = events.size();
 		think(world, m, party, seconds, rng, i, events);
+		if (events.size() > before && m.row->pack)
+			callPack(m);
 		const MonsterRow& row = *m.row;
 		const bool bird = row.flies && row.temper == Temper::Timid;
 		if (bird) // on the wing while it flees, until it lands

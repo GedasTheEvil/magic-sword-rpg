@@ -66,6 +66,7 @@ constexpr std::array<const char*, 14> CLIP_SET_NAMES = {
 	"floating",
 	"villager",
 	"animal",
+	"pack",
 	"rising"
 };
 const ClipFiles& clipFiles(ClipSet set);
@@ -162,6 +163,7 @@ struct MonsterRow {
 	float wander = 0.f; // metres round its place it wanders; 0 stays
 	bool undead = false; // the walking dead (plan magic-normal-spells: Turn Undead)
 	bool animal = false; // a beast: not hunted in a sacred forest (plan reputation)
+	bool pack = false; // noticing the party, it brings its kin near it along (plan wolves)
 	// Plan bog-dead: lies hidden (clips `rising`: in the mud, under water) until the party is this near, in sight, or
 	// hits it: then it stands up and fights; 0: it stands from the start.
 	float rise = 0.f; // metres

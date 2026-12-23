@@ -1,8 +1,8 @@
-# Plan wolves: in Pagirys' south-east forest, the big pack (three wolves, two grey wolves, the pale leader) 45 m
+# Plan wolves: in Pagirys' south-east forest, the big pack (three wolves, a grey one, the pale leader) 45 m
 # ahead; a party of level 6. Walk on: they howl, come fast. Quick spells: Eglė (4) Fire Bolt, Bruno (3) Heal.
 map pagirys
 at 420 425
-face 110
+face 250
 time 11:00
 weather clear
 class 1 fighter 6

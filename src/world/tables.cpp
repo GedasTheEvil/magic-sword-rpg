@@ -91,7 +91,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"resist_poison"},	 {"resist_body"}, {"resist_mind"},	{"resist_spirit"}, {"resist_light"},
 	{"resist_dark"},	 {"box"},		  {"temper"},		{"nerve"},		   {"sight"},
 	{"reach"},			 {"gold"},		  {"flies"},		{"wander"},		   {"undead"},
-	{"animal"},			 {"shy"},		  {"break"},		{"rise"},		   {"hover"},
+	{"animal"},			 {"pack"},		  {"shy"},		  {"break"},		{"rise"},		   {"hover"},
 	{"opacity"},		 {"inflicts"},	  {"shot"},			{"shot_range"},	   {"inflicts"},
 	{"treasure"},
 };
@@ -610,6 +610,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.wander = r.number("wander", 0.f, 200.f, 0.f);
 		m.undead = r.flag("undead");
 		m.animal = r.flag("animal"); // plan reputation
+		m.pack = r.flag("pack"); // plan wolves
 		m.shy = r.number("shy", 0.f, 50.f, 0.f);
 		m.breaks = r.integer("break", 0, 100, 0);
 		if (m.shy > 0.f && m.temper != Temper::Timid)

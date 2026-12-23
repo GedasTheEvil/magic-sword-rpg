@@ -1584,7 +1584,7 @@ monster wolf 440 325 count 2 radius 3 wander 10
 monster wolf 474 78 count 3 radius 4 wander 8
 monster wolf_grey 477 74 wander 8
 monster wolf 462 440 count 3 radius 5 wander 8
-monster wolf_grey 466 446 count 2 radius 3 wander 8
+monster wolf_grey 466 446 wander 8
 monster wolf_leader 470 440 wander 6
 
 # Forage (plan foraging; reagents.tsv's plants): chanterelles under the pines east of the river and in the north, fly

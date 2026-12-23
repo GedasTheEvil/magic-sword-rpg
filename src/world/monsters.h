@@ -48,6 +48,7 @@ constexpr float WASTE_SECONDS = 30.f; // a drain's length from the last hit (pla
 constexpr float WASTE_TICK = 3.f; // ...its health lost once every so many seconds
 constexpr float SHOT_SECONDS = 1.2f; // a shot with the bow, drawn to lowered (plan village-guards)...
 constexpr float SHOT_AFTER = 0.4f; // ...the arrow leaves this long before its end
+constexpr float PACK_CALL = 25.f; // metres round a pack's one that notices the party its kin come along (plan wolves)
 constexpr float RISE_SECONDS = 2.4f; // from lying in the mud to standing (plan bog-dead)
 } // namespace MonsterTuning
 
@@ -258,6 +259,8 @@ class Monsters {
 		float seconds
 	) const;
 	static void turnOn(Monster& m);
+	// The calm ones of its family near the pack monster that just noticed the party come along (plan wolves).
+	void callPack(const Monster& caller);
 };
 
 // Turns the world point (x, z) seen from (fromX, fromZ) into a yaw: 0 north, anticlockwise from above.
