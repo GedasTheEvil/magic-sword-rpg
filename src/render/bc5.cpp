@@ -57,10 +57,10 @@ Channel halved(const Channel& in, int width, int height) {
 	return out;
 }
 
-Bc5::Level encodeLevel(const std::array<Channel, 2>& channels, int width, int height) {
+Bc5::Level encodeLevel(const std::vector<Channel>& channels, int width, int height) {
 	Bc5::Level level{width, height, {}};
 	const int across = (width + 3) / 4, down = (height + 3) / 4;
-	level.blocks.resize(static_cast<size_t>(across) * static_cast<size_t>(down) * 16);
+	level.blocks.resize(static_cast<size_t>(across) * static_cast<size_t>(down) * 8 * channels.size());
 	std::uint8_t* out = level.blocks.data();
 	std::array<std::uint8_t, 16> v{};
 	for (int by = 0; by < down; by++)
@@ -79,15 +79,15 @@ Bc5::Level encodeLevel(const std::array<Channel, 2>& channels, int width, int he
 
 } // namespace
 
-std::vector<Bc5::Level> Bc5::encode(const std::uint8_t* pixels, int width, int height, int components) {
+std::vector<Bc5::Level> Bc5::encode(const std::uint8_t* pixels, int width, int height, int components, int kept) {
 	std::vector<Level> levels;
 	if (width <= 0 || height <= 0 || !std::has_single_bit(static_cast<unsigned>(width)) ||
 		!std::has_single_bit(static_cast<unsigned>(height)))
 		return levels;
 	const size_t count = static_cast<size_t>(width) * static_cast<size_t>(height);
-	std::array<Channel, 2> channels{Channel(count), Channel(count)};
+	std::vector<Channel> channels(static_cast<size_t>(kept), Channel(count));
 	for (size_t i = 0; i < count; i++)
-		for (size_t c = 0; c < 2; c++)
+		for (size_t c = 0; c < channels.size(); c++)
 			channels[c][i] = pixels[i * static_cast<size_t>(components) + c];
 	for (;;) {
 		levels.push_back(encodeLevel(channels, width, height));

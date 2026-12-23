@@ -559,7 +559,8 @@ characters able to fight: the unconscious are spared, and with none left the par
 "a random conscious character" and "still hit the unconscious"). A corpse is looted by a click or Space within 3 m.
 A hit monster flashes red (no hurt clip yet). The party wakes at the start of the map its map's `wake` line names
 (every region: Pagirys, so at Pagirys's `start`; plan map-common). Indoor maps place monsters too (the bat
-cave). Debug keys: K kills the nearest monster, F6 brings the map's back, H hurts the party.
+cave). Debug keys: K kills the nearest monster, F6 brings the map's back, H hurts the party,
+F7 changes how walls look from close by (0, A, B; the trial of plan building-detail-textures).
 
 **Turn mode** (Enter, anywhere: no limits; MM7's phases, the user 2026-12-16; plan
 [turn-mode](plan/solved/turn-mode.feature.md)): a round has four phases. The party's attack phase: each character able to act

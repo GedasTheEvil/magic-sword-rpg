@@ -3,6 +3,7 @@
 #include "../core/logger.h"
 #include "../core/paths.h"
 #include "../core/worker_pool.h"
+#include "../render/detail.h"
 #include "../render/flame_light.h"
 #include "../render/frame_timer.h"
 #include "../render/gl/gl_includes.h"
@@ -67,6 +68,22 @@ Shared* loadShared(
 	if (std::filesystem::exists(relief)) {
 		shared->relief = std::make_unique<Texture>();
 		shared->relief->LoadPNG(relief.c_str(), TexFilter::Relief);
+	}
+	if (const std::string detail = Paths::find(MEDIA_DIR "models/" + dir, model + ".detail");
+		std::filesystem::exists(detail)) {
+		shared->detail = std::make_unique<DetailMap>();
+		if (!shared->detail->Load(detail.c_str()) || !shared->model->SetDetail(*shared->detail)) {
+			errors.push_back("not the model's detail map: " + detail);
+			shared->detail.reset();
+		} else {
+			shared->detail->corners = {}; // the model has them
+			Detail::load();
+		}
+		const std::string edge = Paths::find(MEDIA_DIR "textures/" + dir, texture + "_e.png");
+		if (std::filesystem::exists(edge)) {
+			shared->edge = std::make_unique<Texture>();
+			shared->edge->LoadPNG(edge.c_str(), TexFilter::Edge);
+		}
 	}
 	const XZBox foot = shared->model->Footprint(0);
 	shared->reach = std::hypot(std::max(-foot.minX, foot.maxX), std::max(-foot.minZ, foot.maxZ));
@@ -252,7 +269,16 @@ void drawStanding(std::vector<Standing>& standing, const Camera& cam, float ahea
 		const bool relief = s.shared->relief != nullptr && DECOR_RELIEF.covers(nearest);
 		if (relief)
 			Lighting::setNormalMap(static_cast<unsigned>(s.shared->relief->ID()), DECOR_RELIEF);
+		const bool detail = relief && s.shared->detail != nullptr && Detail::mode() != Detail::Mode::Off &&
+							nearest < Detail::GONE;
+		if (detail)
+			Lighting::setDetail(
+				s.shared->detail.get(),
+				s.shared->edge != nullptr ? static_cast<unsigned>(s.shared->edge->ID()) : 0
+			);
 		s.shared->model->Show(s.playback);
+		if (detail)
+			Lighting::setDetail(nullptr);
 		if (relief)
 			Lighting::setNormalMap(0);
 		gMv.pop();

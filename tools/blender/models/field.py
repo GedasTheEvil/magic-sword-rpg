@@ -77,6 +77,7 @@ def rock_material():
     mix.inputs["B"].default_value = (*COL["lichen"], 1)
     nt.links.new(mix.outputs["Result"], nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (grain.outputs["Color"], 0.03))
+    common.detail(mat, "rock")
     return mat
 
 

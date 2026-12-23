@@ -4,6 +4,7 @@
 #include "saves.h"
 #include "../core/logger.h"
 #include "../core/timer.h"
+#include "../render/detail.h"
 #include "../render/frame_timer.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/precipitation.h"
@@ -674,6 +675,10 @@ void Exploration::actMore(Action action, bool exploring) {
 	case Action::DebugRespawn:
 		if (exploring)
 			p_.fight.respawn(p_.tables, obstaclesHere());
+		break;
+	case Action::DebugWalls:
+		if (exploring)
+			ui::message(Detail::next());
 		break;
 	case Action::DebugHurt:
 		if (g.selected >= 0)

@@ -1,4 +1,5 @@
 #include "lighting.h"
+#include "detail.h"
 #include "gl/shader.h"
 #include "gl/skin.h"
 
@@ -21,6 +22,10 @@ using Lighting::MAX_LIGHTS;
 // decal-normal-maps).
 constexpr int NORMAL_UNIT = ShadowMaps::SUN_UNIT + 1;
 constexpr int OWN_NORMAL_UNIT = NORMAL_UNIT + 1;
+// The detail pictures', their normals' and the fieldstone edges' (plan building-detail-textures).
+constexpr int DETAIL_UNIT = OWN_NORMAL_UNIT + 1;
+constexpr int DETAIL_NORMAL_UNIT = DETAIL_UNIT + 1;
+constexpr int DETAIL_EDGE_UNIT = DETAIL_NORMAL_UNIT + 1;
 constexpr std::array<float, 4> SAME_UV = {1.f, 1.f, 0.f, 0.f}; // uNormalUv: the normal map on the texture's coordinates
 
 // The world shader (plan gl-core-world), GLSL 330 core: Batch's vertices (DefaultShader's attribute locations) or a
@@ -42,7 +47,17 @@ out vec3 vPos;
 out vec3 vNormal;
 out vec4 vColour;
 out vec2 vUv;
+#ifdef DETAIL
+layout(location = 8) in vec3 aDetail; // Lighting::DETAIL_ATTRIB
+layout(location = 9) in vec4 aAlong; // Lighting::DETAIL_ALONG_ATTRIB
+out vec3 vDetail;
+out vec4 vAlong;
+#endif
 void main() {
+#ifdef DETAIL
+	vDetail = aDetail;
+	vAlong = aAlong;
+#endif
 	vec4 pos = aPos;
 	vec3 normal = aNormal;
 	if (uBlend > 0.0) {
@@ -191,6 +206,85 @@ float ambientRelief(vec3 m) {
 	vec3 l = normalize(dot(uSunColour, uSunColour) > 0.0 || uNormalReach.y > 0.0 ? SKY_FROM : AMBIENT_FROM);
 	return clamp((dot(slope, l.xy) + l.z) / sqrt(dot(slope, slope) + 1.0) / l.z, 0.35, 1.35);
 }
+#ifdef DETAIL
+uniform sampler2DArray uDetailTex; // RGB a factor on the wall's colour (half grey: 1), alpha the joint
+uniform sampler2DArray uDetailNormal;
+uniform sampler2D uDetailEdge; // a fieldstone's distance to its joint
+uniform float uDetailMix; // 0: the grain alone; 1: the pictures' joints too
+uniform vec2 uDetailReach; // metres from the eye it is full to, gone from
+uniform vec4 uDetailJoint[10]; // by layer: the joints' colour; w 1: a factor on the wall's
+uniform vec2 uDetailMean[10]; // by layer: the baked picture's mean brightness, what keeps it (a factor)
+in vec3 vDetail; // the picture's coordinates, the layer
+in vec4 vAlong; // vUv's change along the picture's u (xy) and v (zw)
+const float SPREAD = 6.0; // texels round an island its colours reach (bake margin)
+const vec3 BRIGHTNESS = vec3(0.3, 0.59, 0.11);
+// The baked picture `texels` away from here, a brick's middle, a stone's inside; here where nothing is baked there.
+vec3 bakedAt(vec2 texels, vec2 size, vec3 here) {
+	texels *= min(1.0, SPREAD / max(length(texels), 0.001));
+	vec3 there = textureLod(uTex, vUv + texels / size, 0.0).rgb * vColour.rgb;
+	return mix(here, there, smoothstep(0.02, 0.08, dot(there, BRIGHTNESS)));
+}
+// The surface from close by: colour (the baked one on entry) and the slopes of its relief, in the frame of the detail
+// picture's u and v; baked: the baked normal map's x and y. The share of the detail is returned.
+float detailed(int layer, float share, inout vec3 colour, vec2 baked, out vec2 slope) {
+	int picture = DETAIL_PICTURE[layer];
+	vec4 d = texture(uDetailTex, vec3(vDetail.xy, picture));
+	vec2 dn = texture(uDetailNormal, vec3(vDetail.xy, picture)).xy * 2.0 - 1.0;
+	dn *= DETAIL_STRENGTH[layer] / sqrt(max(1.0 - dot(dn, dn), 0.05));
+	vec2 u = normalize(vAlong.xy), v = normalize(vAlong.zw);
+	vec2 was = vec2(dot(baked, u), dot(baked, v)) / sqrt(max(1.0 - dot(baked, baked), 0.05));
+	vec2 cells = DETAIL_CELLS[layer];
+	float grain = mix(1.0, d.r * 2.0, DETAIL_STRENGTH[layer]);
+	vec3 near;
+	vec2 rise;
+	vec2 size = vec2(textureSize(uTex, 0));
+	if (uDetailMix > 0.5 && cells.x > 0.0) { // the picture's bricks, each in the colour of its middle in the baked one
+		vec2 q = vDetail.xy * cells;
+		float shift = mod(floor(q.y), 2.0) < 0.5 ? DETAIL_SHIFT[layer] : 0.0;
+		vec2 to = floor(vec2(q.x + shift, q.y)) + vec2(0.5 - shift, 0.5) - q;
+		to = vec2(to.x / cells.x, cells.y > 0.0 ? to.y / cells.y : 0.0);
+		vec3 cell = bakedAt((vAlong.xy * to.x + vAlong.zw * to.y) * size, size, colour);
+		// The middle may lie behind a pillar or a frame, baked nearly black there: then the same course, straight above.
+		vec3 beside = bakedAt(vAlong.zw * to.y * size, size, colour);
+		cell = mix(beside, cell, smoothstep(0.6, 0.8, dot(cell, BRIGHTNESS) / max(dot(beside, BRIGHTNESS), 0.01)));
+		vec4 j = uDetailJoint[layer];
+		vec3 joint = j.w > 0.5
+			? cell * j.rgb
+			: j.rgb * clamp(dot(textureLod(uTex, vUv, 3.0).rgb, BRIGHTNESS) / uDetailMean[layer].x, 0.3, 1.3);
+		near = mix(cell, joint, d.a) * grain * uDetailMean[layer].y;
+		rise = dn;
+	} else if (uDetailMix > 0.5 && layer == DETAIL_FIELDSTONE) { // the joint from the distance to it: sharp when stretched
+		vec2 texel = 1.0 / size;
+		vec4 at = vec4( // four taps half a texel off: smooth joints, no steps along the slanted ones
+			texture(uDetailEdge, vUv + texel * vec2(-0.5, -0.5)).r, texture(uDetailEdge, vUv + texel * vec2(0.5, -0.5)).r,
+			texture(uDetailEdge, vUv + texel * vec2(-0.5, 0.5)).r, texture(uDetailEdge, vUv + texel * vec2(0.5, 0.5)).r
+		);
+		float e = dot(at, vec4(0.25));
+		vec2 g = vec2(at.y + at.w - at.x - at.z, at.z + at.w - at.x - at.y) * 0.5;
+		vec2 away = g / max(dot(g, g), 2e-3); // texels a whole step of the distance takes
+		vec3 inside = max(bakedAt(away * max(0.35 - e, 0.0), size, colour), colour);
+		float width = max(fwidth(e), 0.015);
+		float joint = 1.0 - smoothstep(0.15 - width, 0.15 + width, e);
+		near = inside * mix(grain, 0.42 * mix(1.0, grain, 0.6), joint) * uDetailMean[layer].y;
+		vec2 out2 = vec2(dot(g, u), dot(g, v)) / max(length(g), 1e-4); // towards the stone's middle
+		rise = was * 0.3 + dn * (1.0 - 0.6 * joint) - out2 * 0.9 * smoothstep(0.08, 0.17, e) * (1.0 - smoothstep(0.17, 0.42, e));
+	} else { // the grain, none in a picture's joints
+		float body = 1.0 - smoothstep(0.02, 0.3, d.a);
+		near = colour * mix(1.0, grain, body);
+		rise = was + dn * body;
+	}
+	colour = mix(colour, near, share);
+	slope = mix(was, rise, share);
+	return share;
+}
+// mappedNormal for the detail's frame: its u and v each of their own length.
+vec3 detailNormal(vec3 n, vec2 slope, vec3 dp1, vec3 dp2, vec2 d1, vec2 d2) {
+	vec3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
+	vec3 t = dp2perp * d1.x + dp1perp * d2.x;
+	vec3 b = dp2perp * d1.y + dp1perp * d2.y;
+	return normalize(n + normalize(t) * slope.x + normalize(b) * slope.y);
+}
+#endif
 float edgeLight() {
 	if (uEdgeDim <= 0.0)
 		return 1.0;
@@ -201,6 +295,9 @@ float edgeLight() {
 void main() {
 	vec3 dp1 = dFdx(vPos), dp2 = dFdy(vPos);
 	vec2 duv1 = dFdx(vUv), duv2 = dFdy(vUv);
+#ifdef DETAIL
+	vec2 dd1 = dFdx(vDetail.xy), dd2 = dFdy(vDetail.xy);
+#endif
 	vec4 tex = texture(uTex, vUv);
 	vec4 base = tex * vColour;
 	float metal = 0.0;
@@ -235,6 +332,16 @@ void main() {
 			o.xy *= sign(uNormalUv.xy);
 			m = normalize(vec3(m.xy + o.xy, m.z * o.z));
 		}
+#ifdef DETAIL
+		int layer = int(vDetail.z + 0.5);
+		float share = 1.0 - smoothstep(uDetailReach.x, uDetailReach.y, length(vPos));
+		if (layer > 0 && share > 0.0) {
+			vec2 slope;
+			detailed(layer, share, base.rgb, m.xy, slope);
+			light *= ambientRelief(normalize(vec3(slope, 1.0)));
+			n = detailNormal(n, slope, dp1, dp2, dd1, dd2);
+		} else
+#endif
 		// A building's map is flat over most of a face (plan building-normal-maps): no frame to work out there.
 		if (uNormalReach.y <= 0.0 || dot(m.xy, m.xy) > FLAT_SLOPE * FLAT_SLOPE) {
 			light *= ambientRelief(m);
@@ -291,7 +398,7 @@ std::string fragmentSource() {
 	std::string src = std::string("const int MAX_SHADOWS = ") + std::to_string(ShadowMaps::MAX_SHADOWS) + ";\n" +
 					  "const int SUN_CASCADES = " + std::to_string(SunShadow::CASCADES) + ";\n" +
 					  "const int SUN_MAP_SIZE = " + std::to_string(SunShadow::MAP_SIZE) + ";\n" +
-					  "const float SUN_FADE = " + std::to_string(SunShadow::FADE) + ";\n" + FRAGMENT_SRC;
+					  "const float SUN_FADE = " + std::to_string(SunShadow::FADE) + ";\n" + Detail::GLSL + FRAGMENT_SRC;
 	src.replace(src.find("SHADOW_SAMPLERS"), std::string("SHADOW_SAMPLERS").size(), samplers);
 	src.replace(src.find("SHADOW_LOOKUPS"), std::string("SHADOW_LOOKUPS").size(), lookups);
 	return src;
@@ -324,6 +431,7 @@ struct Program {
 	GLint sunCascades = -1, sunMap = -1, sunTexel = -1, sunEnd = -1, sunStrength = -1;
 	GLint mvp = -1, modelView = -1, normalMatrix = -1, tint = -1;
 	WideLines::Uniforms lines;
+	GLint detailMix = -1, detailReach = -1, detailJoint = -1, detailMean = -1;
 	bool fresh = false; // has the frame's atmosphere and lights (begin and commit clear it)
 	Uploaded held;
 };
@@ -337,6 +445,7 @@ struct State {
 	float ownNormal = 0.f; // setOwnNormalMap
 	std::array<float, 4> normalUv = SAME_UV; // mapNormalQuad
 	std::array<float, 2> normalReach{}; // setNormalMap
+	const DetailMap* detail = nullptr; // setDetail
 	bool plane = false; // setNormalPlane
 	Lighting::NormalPlane normalPlane;
 	float blend = 0.f;
@@ -356,7 +465,9 @@ struct State {
 // Lighting::use: by WideLines::Stage, then the plain one again for the draws with an alpha reference (CUTOUT; plan
 // building-normal-maps).
 constexpr size_t CUTOUT_PROGRAM = WideLines::STAGES;
-std::array<Program, CUTOUT_PROGRAM + 1> gPrograms;
+// Then the plain one with a building's detail (plan building-detail-textures).
+constexpr size_t DETAIL_PROGRAM = CUTOUT_PROGRAM + 1;
+std::array<Program, DETAIL_PROGRAM + 1> gPrograms;
 bool gFailed = false;
 bool gActive = false;
 Lighting::Atmosphere gAir;
@@ -366,12 +477,13 @@ Light gLights[64];
 int gLightCount = 0;
 bool gFlicker = true;
 
-Program build(WideLines::Stage stage, bool cutout) {
+Program build(WideLines::Stage stage, const char* defines) {
 	Program p;
 	const char* const version = "#version 330 core\n";
-	const std::string vertex = version + WideLines::vertexDefines(stage, VARYINGS) + Skin::GLSL + VERTEX_SRC;
-	const std::string fragment = version + std::string(WideLines::fragmentDefines(stage)) +
-								 (cutout ? "#define CUTOUT\n" : "") + WideLines::FRAGMENT_COVERAGE + fragmentSource();
+	const std::string vertex = version + std::string(defines) + WideLines::vertexDefines(stage, VARYINGS) + Skin::GLSL +
+							   VERTEX_SRC;
+	const std::string fragment = version + std::string(WideLines::fragmentDefines(stage)) + defines +
+								 WideLines::FRAGMENT_COVERAGE + fragmentSource();
 	const std::string geometry = WideLines::geometrySource(stage, VARYINGS, version);
 	p.id = linkProgram("Lighting", vertex.c_str(), fragment.c_str(), geometry.empty() ? nullptr : geometry.c_str());
 	if (p.id == 0)
@@ -399,6 +511,10 @@ Program build(WideLines::Stage stage, bool cutout) {
 	p.edgeFrame = at("uEdgeFrame");
 	p.edgeFade = at("uEdgeFade");
 	p.edgeDim = at("uEdgeDim");
+	p.detailMix = at("uDetailMix");
+	p.detailReach = at("uDetailReach");
+	p.detailJoint = at("uDetailJoint");
+	p.detailMean = at("uDetailMean");
 	p.mvp = at("uMvp");
 	p.modelView = at("uModelView");
 	p.normalMatrix = at("uNormalMatrix");
@@ -415,6 +531,9 @@ Program build(WideLines::Stage stage, bool cutout) {
 	glUniform1i(at("uTex"), 0);
 	glUniform1i(at("uNormalTex"), NORMAL_UNIT);
 	glUniform1i(at("uOwnNormalTex"), OWN_NORMAL_UNIT);
+	glUniform1i(at("uDetailTex"), DETAIL_UNIT);
+	glUniform1i(at("uDetailNormal"), DETAIL_NORMAL_UNIT);
+	glUniform1i(at("uDetailEdge"), DETAIL_EDGE_UNIT);
 	for (int s = 0; s < ShadowMaps::MAX_SHADOWS; s++)
 		glUniform1i(at(("uShadow" + std::to_string(s)).c_str()), ShadowMaps::FIRST_UNIT + s);
 	glUniform1i(at("uSunShadow"), ShadowMaps::SUN_UNIT);
@@ -432,7 +551,13 @@ bool ensureProgram() {
 	gFailed = true;
 	for (size_t i = 0; i < gPrograms.size(); i++) {
 		const bool plain = i == static_cast<size_t>(WideLines::Stage::None);
-		gPrograms[i] = build(i == CUTOUT_PROGRAM ? WideLines::Stage::None : static_cast<WideLines::Stage>(i), !plain);
+		if (i == DETAIL_PROGRAM)
+			gPrograms[i] = build(WideLines::Stage::None, "#define DETAIL\n");
+		else
+			gPrograms[i] = build(
+				i == CUTOUT_PROGRAM ? WideLines::Stage::None : static_cast<WideLines::Stage>(i),
+				plain ? "" : "#define CUTOUT\n"
+			);
 		if (gPrograms[i].id == 0)
 			return false;
 	}
@@ -612,7 +737,8 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 	const WideLines::LineStyle& line = gState.outline.backEdges ? gState.outline : style.line;
 	const WideLines::Stage stage = WideLines::stageOf(line);
 	const bool cutout = stage == WideLines::Stage::None && style.kind == DefaultShader::Kind::AlphaTest;
-	Program& core = gPrograms[cutout ? CUTOUT_PROGRAM : static_cast<size_t>(stage)];
+	const bool detail = stage == WideLines::Stage::None && !cutout && gState.detail != nullptr;
+	Program& core = gPrograms[cutout ? CUTOUT_PROGRAM : detail ? DETAIL_PROGRAM : static_cast<size_t>(stage)];
 	glUseProgram(core.id);
 	if (!core.fresh) {
 		uploadFrame(core);
@@ -620,6 +746,19 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 	}
 	if (stage != WideLines::Stage::None)
 		core.lines.set(line);
+	if (detail) {
+		std::array<float, std::size_t{4} * DetailMap::LAYERS> joints{};
+		std::array<float, std::size_t{2} * DetailMap::LAYERS> means{};
+		for (size_t i = 0; i < gState.detail->rows.size(); i++) {
+			std::ranges::copy(gState.detail->rows[i].joint, joints.begin() + static_cast<std::ptrdiff_t>(4 * i));
+			means[2 * i] = gState.detail->rows[i].mean;
+			means[2 * i + 1] = gState.detail->rows[i].gain;
+		}
+		glUniform4fv(core.detailJoint, DetailMap::LAYERS, joints.data());
+		glUniform2fv(core.detailMean, DetailMap::LAYERS, means.data());
+		glUniform1f(core.detailMix, Detail::mode() == Detail::Mode::Mix ? 1.f : 0.f);
+		glUniform2f(core.detailReach, Detail::FULL, Detail::GONE);
+	}
 	Uploaded& held = core.held;
 	setFloat(held.valid, core.emissive, held.emissive, gState.emissive);
 	setFloat(held.valid, core.metalMask, held.metalMask, gState.metalMask);
@@ -688,6 +827,16 @@ void Lighting::setNormalMap(unsigned texture, const NormalReach& reach) {
 		return;
 	glActiveTexture(GL_TEXTURE0 + NORMAL_UNIT);
 	glBindTexture(GL_TEXTURE_2D, texture);
+	glActiveTexture(GL_TEXTURE0);
+}
+
+void Lighting::setDetail(const DetailMap* map, unsigned edge) {
+	gState.detail = gActive && map != nullptr && Detail::load() ? map : nullptr;
+	if (gState.detail == nullptr)
+		return;
+	Detail::bind(DETAIL_UNIT, DETAIL_NORMAL_UNIT);
+	glActiveTexture(GL_TEXTURE0 + DETAIL_EDGE_UNIT);
+	glBindTexture(GL_TEXTURE_2D, edge);
 	glActiveTexture(GL_TEXTURE0);
 }
 

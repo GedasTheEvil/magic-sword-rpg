@@ -80,6 +80,7 @@ def brick_material():
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"], foot])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (common.joints(nt, brick, 0.03), 0.014), (grain.outputs["Color"], 0.008))
+    common.detail(mat, "brick", cell=(0.36, 0.14), joint=(0.27, 0.19, 0.14), body=(0.259, 0.072, 0.038))
     return mat
 
 

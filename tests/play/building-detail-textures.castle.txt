@@ -1,0 +1,6 @@
+# Plan building-detail-textures: two metres from the castle's wall, the sun raking it; its shaded side and its fieldstones too. F7 changes the walls: 0 as before, A fine grain, B sharp bricks and joints (the start).
+map test-castle
+at 136 139.5
+face 0
+time 11:00
+weather clear

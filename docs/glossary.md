@@ -84,6 +84,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | travel prompt | Travel to X? It takes N days and F food. | the question at a region's edge with a neighbour, with a warning when the food is short (plan coach); asked once, again after leaving the edge (`EDGE_REARM`) | `EdgeWatch`, `LinkScreens::askTravel` |
 | dialog page | | a framed page with a title, an optional picture, a text field and a row of option tiles on the 160 x 100 canvas: the building screen and the travel prompt | `ui::dialogLayout`, `core/dialog_layout.h` |
 | texture table | | `content/tables/textures.tsv`: the indoor textures by id, their picture (and `_n` normal map) and surface kind | `TextureRow`, `Tables::texture` |
+| detail map | | what a building's walls show from close by: per face a detail layer (brick, fieldstone, wood, ...) and where on its tiling picture (plan building-detail-textures) | `DetailMap`, `Detail`, `<name>.detail` |
 | coverage | | the share of a cut-out texture's card region the alpha test keeps; if it fell down the mip levels, hair and leaves would thin out in the distance (plan mipmap-audit) | `tests/unit/mipmap_audit_test.cpp` |
 | flame | | the fire a decor model carries (decor.tsv `fire`: torch, brazier, lamp, at `fire_at`): fire particles and a light where it stands | `FlameKind`, `DecorRow::fire`, `Flame` (game/main.cpp) |
 | fire particles | | camera-facing sprites rising from a flame, yellow to red to smoke, stateless (dungeon-crawl's) | `Fire::draw`, `render/fire.h` |

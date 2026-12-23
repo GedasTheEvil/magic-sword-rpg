@@ -520,6 +520,55 @@ def bake_normals(obj, out_path, size, prefix="model"):
     scene.render.engine = engine
 
 
+# The detail layers (plan building-detail-textures): number, the metres (or, for a pattern, the cells) a picture covers
+# along u and v. The same table as src/render/detail.cpp and tools/textures/details.py.
+DETAIL = {"wood": (1, (0.8, 1.6)), "plank": (2, (5, 1.6)), "brick": (3, (4, 8)), "header": (4, (4, 8)), "stone": (5, (0.8, 0.8)),
+          "tile": (6, (4, 4)), "plaster": (7, (1.0, 1.0)), "rock": (8, (0.8, 0.8)),
+          "paint": (9, (0.8, 1.6))}  # paint: on wood, its grain faint through it
+EDGE_REACH = 0.3  # a fieldstone's distance to its edge where the edge picture is white, in its Voronoi texture's units
+
+
+def detail(mat, layer, axis=None, cell=None, joint=None, body=None):
+    """The material's tiling detail from close by (plan building-detail-textures), for detail_maps.py: a layer of DETAIL.
+    cell: the size of a brick or tile (width, height) or a board's width, metres; axis: the grain's (wood), or the one the
+    boards' seams step along (plank; None: the "pattern" uv's u); joint, body: the linear colours of the joints and of
+    what lies between them. A material without a call has none (glass, iron)."""
+    mat["detail"] = json.dumps({"layer": layer, "axis": axis, "cell": cell, "joint": joint, "body": body})
+
+
+def bake_edges(obj, out_path, size, prefix="model"):
+    """The fieldstones' distance to their edges (the node named "edge" of their material) on obj's UVMap, a grey PNG: 0
+    in the joint, white from EDGE_REACH on and on every other material. A distance stays sharp when it is stretched,
+    a painted joint does not."""
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 16
+    img = bpy.data.images.new(prefix + "_bake_edge", size, size, alpha=False)
+    img.colorspace_settings.name = "Non-Color"
+    for m in obj.data.materials:
+        nt = m.node_tree
+        node = nt.nodes.new("ShaderNodeTexImage")
+        node.image = img
+        nt.nodes.active = node
+        glow = nt.nodes.new("ShaderNodeEmission")
+        if "edge" in nt.nodes:
+            div = nt.nodes.new("ShaderNodeMath")
+            div.operation = "DIVIDE"
+            div.inputs[1].default_value = EDGE_REACH
+            nt.links.new(nt.nodes["edge"].outputs["Distance"], div.inputs[0])
+            nt.links.new(div.outputs[0], glow.inputs["Color"])
+        nt.links.new(glow.outputs[0], next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.bake(type="EMIT", margin=6, use_clear=True)
+    img.filepath_raw = out_path
+    img.file_format = "PNG"
+    img.save()
+
+
 def bake_metal_mask(obj, size, prefix):
     """The metal strength per pixel (0..1, flat) of obj, the active and only selected object, baked with Cycles in a
     second pass over its materials in grey (_metal_mask_material); None when no material has metal."""

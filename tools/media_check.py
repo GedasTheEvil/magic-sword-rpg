@@ -6,7 +6,8 @@
 A grouped folder holds no file of its own, only group folders of its kind's GROUPS (a new group: add it here and to
 development.md); a name lies only once below it (code finds a file by its name: src/core/paths.h, tools/media_paths.py);
 a model and its texture lie in the same group (media/models/items/weapons/dagger.md3,
-media/textures/items/weapons/dagger.png); a building's texture has its normal map beside it. A new file lands loose in its folder (the tools write there); move it to
+media/textures/items/weapons/dagger.png); a building's texture has its normal map beside it
+(and, with fieldstones, their edges <name>_e.png). A new file lands loose in its folder (the tools write there); move it to
 its group with git mv."""
 import os
 import sys
@@ -38,7 +39,8 @@ TWINS = [("media/models/items", "media/textures/items"), ("media/models/monsters
          ("media/models/decor", "media/textures/decor"), ("media/models/villagers", "media/textures/villagers"),
          ("media/models/characters", "media/textures/characters")]
 
-# The groups whose every texture has a normal map <name>_n.png beside it (plan building-normal-maps; docs/modeling.md).
+# The groups whose every texture has a normal map <name>_n.png beside it (plan building-normal-maps; docs/modeling.md);
+# <name>_e.png: the fieldstones' edges (plan building-detail-textures).
 RELIEF = ["media/textures/decor/buildings"]
 
 
@@ -88,9 +90,10 @@ def check(root):
         folder = os.path.join(root, rel)
         names = {os.path.splitext(n)[0] for n in os.listdir(folder)} if os.path.isdir(folder) else set()
         for name in sorted(names):
-            if name.endswith("_n") and name[:-2] not in names:
-                errors.append(f"{rel}/{name}.png: a normal map without its texture {name[:-2]}.png")
-            elif not name.endswith("_n") and name + "_n" not in names:
+            kind = {"_n": "a normal map", "_e": "an edge picture"}.get(name[-2:])
+            if kind and name[:-2] not in names:
+                errors.append(f"{rel}/{name}.png: {kind} without its texture {name[:-2]}.png")
+            elif not kind and name + "_n" not in names:
                 errors.append(f"{rel}/{name}.png: no normal map: python3 tools/blender/normal_maps.py SCRIPT {name}")
     return errors
 

@@ -12,7 +12,8 @@ struct Level {
 };
 // Level 0 and its mipmaps down to 1 x 1 of `components` (3 or 4) bytes a pixel, the first two of them kept. Empty when
 // a side is not a power of two.
-std::vector<Level> encode(const std::uint8_t* pixels, int width, int height, int components);
+// kept 1 (BC4, GL's RGTC1): the first alone, 8 bytes a block.
+std::vector<Level> encode(const std::uint8_t* pixels, int width, int height, int components, int kept = 2);
 // Texel (x, y) of a level: x and y of its normal, 0 to 255 (the tests').
 struct Texel {
 	float x = 0.f, y = 0.f;

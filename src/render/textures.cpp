@@ -69,7 +69,7 @@ void upload(GLuint id, const DecodedImage& image, TexFilter filter) {
 			glCompressedTexImage2D(
 				GL_TEXTURE_2D,
 				at++,
-				GL_COMPRESSED_RG_RGTC2,
+				filter == TexFilter::Edge ? GL_COMPRESSED_RED_RGTC1 : GL_COMPRESSED_RG_RGTC2,
 				level.width,
 				level.height,
 				0,
@@ -81,6 +81,8 @@ void upload(GLuint id, const DecodedImage& image, TexFilter filter) {
 	upload(id, image.pixels.get(), image.width, image.height, image.components, filter);
 }
 } // namespace
+
+float anisotropy() { return std::clamp(static_cast<float>(wantedAnisotropy), 1.f, driverAnisotropy()); }
 
 void setAnisotropy(int level) {
 	if (level == wantedAnisotropy)
@@ -138,8 +140,14 @@ DecodedImage Texture::Decode(const char* filename, PixelFilter change, TexFilter
 	}
 	if (change != nullptr)
 		change(image.pixels.get(), image.width * image.height, image.components);
-	if (filter == TexFilter::Relief)
-		image.relief = Bc5::encode(image.pixels.get(), image.width, image.height, image.components);
+	if (filter == TexFilter::Relief || filter == TexFilter::Edge)
+		image.relief = Bc5::encode(
+			image.pixels.get(),
+			image.width,
+			image.height,
+			image.components,
+			filter == TexFilter::Edge ? 1 : 2
+		);
 	return image;
 }
 int Texture::LoadPNG(const char* filename, TexFilter filter, PixelFilter change) {

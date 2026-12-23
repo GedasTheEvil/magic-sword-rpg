@@ -48,6 +48,9 @@ struct Shared {
 	std::unique_ptr<AnimatedModel> model;
 	Texture texture;
 	std::unique_ptr<Texture> relief; // its normal map, null without one (plan building-normal-maps)
+	std::unique_ptr<DetailMap>
+		detail; // its tiling detail from close by, null without one (plan building-detail-textures)
+	std::unique_ptr<Texture> edge; // its fieldstones' distance to their joints
 	float reach = 0.f; // metres from its middle to its farthest corner along the ground, at scale 1
 };
 

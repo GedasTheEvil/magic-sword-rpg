@@ -37,6 +37,7 @@ AnimatedModel::~AnimatedModel() {
 	if (glContextCurrent() && compiled) {
 		glDeleteBuffers(1, &vbo);
 		glDeleteBuffers(1, &ibo);
+		glDeleteBuffers(1, &detailVbo); // 0: ignored
 		glDeleteVertexArrays(1, &vao);
 	}
 }
@@ -203,6 +204,29 @@ void AnimatedModel::Compile(bool keepFrames) {
 	glEnableVertexAttribArray(DefaultShader::NORMAL);
 	glEnableVertexAttribArray(DefaultShader::TEX_COORD);
 	glVertexAttribPointer(DefaultShader::TEX_COORD, 2, GL_FLOAT, GL_FALSE, 0, bufferOffset(0));
+	if (!detail.empty()) {
+		glGenBuffers(1, &detailVbo);
+		glBindBuffer(GL_ARRAY_BUFFER, detailVbo);
+		glBufferData(
+			GL_ARRAY_BUFFER,
+			static_cast<GLsizeiptr>(detail.size() * sizeof(float)),
+			detail.data(),
+			GL_STATIC_DRAW
+		);
+		constexpr GLsizei STRIDE = DetailMap::FLOATS * sizeof(float);
+		glEnableVertexAttribArray(Lighting::DETAIL_ATTRIB);
+		glEnableVertexAttribArray(Lighting::DETAIL_ALONG_ATTRIB);
+		glVertexAttribPointer(Lighting::DETAIL_ATTRIB, 3, GL_FLOAT, GL_FALSE, STRIDE, bufferOffset(0));
+		glVertexAttribPointer(
+			Lighting::DETAIL_ALONG_ATTRIB,
+			4,
+			GL_FLOAT,
+			GL_FALSE,
+			STRIDE,
+			bufferOffset(3 * sizeof(float))
+		);
+		detail = {};
+	}
 	glBindVertexArray(0);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
@@ -228,6 +252,12 @@ void AnimatedModel::Compile(bool keepFrames) {
 		mesh.frames.resize(1);
 		mesh.frames.shrink_to_fit();
 	}
+}
+bool AnimatedModel::SetDetail(const DetailMap& map) {
+	if (compiled || skinLoaded)
+		return false;
+	detail = splitForDetail(mesh, map);
+	return !detail.empty();
 }
 void AnimatedModel::BindTexture(int t) { texture = t; }
 void AnimatedModel::Reset() { playback.frame = 0.0; }

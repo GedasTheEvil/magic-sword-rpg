@@ -290,6 +290,7 @@ def wood_material(axis, col="wood"):
     out = multiply(nt, out, [blotch.outputs["Color"]])
     nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (common.along(nt, grain.outputs["Color"], axis), 0.01))  # a log's sawn end stays flat
+    common.detail(mat, "wood", axis=axis)
     return mat
 
 
@@ -314,6 +315,7 @@ def planks_material(axis, col="plank"):
     out = multiply(nt, out, [seam, board.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (seam, 0.012), (grain.outputs["Color"], 0.004))
+    common.detail(mat, "plank", axis=axis, cell=2 * math.pi / 20 / 1.6, joint=(0.3,) * 3, body=(1.0,) * 3)
     return mat
 
 
@@ -380,6 +382,7 @@ def fieldstone_material():
     cells.inputs["Randomness"].default_value = 0.9
     link(coord.outputs["Object"], cells.inputs["Vector"])
     edge = new("ShaderNodeTexVoronoi")
+    edge.name = "edge"  # common.bake_edges
     edge.feature = "DISTANCE_TO_EDGE"
     edge.inputs["Scale"].default_value = 2.4
     edge.inputs["Randomness"].default_value = 0.9
@@ -394,6 +397,7 @@ def fieldstone_material():
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     round_ = colour_ramp(nt, edge.outputs["Distance"], [(0.0, (0.0,) * 3), (0.05, (0.55,) * 3), (0.12, (0.85,) * 3), (0.3, (1.0,) * 3)])
     common.relief(nt, (round_, 0.05), (grain.outputs["Color"], 0.008))
+    common.detail(mat, "stone")
     return mat
 
 
@@ -446,6 +450,7 @@ def roof_tile_material():
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (common.row_steps(nt, uv.outputs["UV"], 0.24), 0.03), (common.joints(nt, brick, 0.03), 0.012))
+    common.detail(mat, "tile", cell=(0.22, 0.24), joint=COL["tile_dark"], body=[(a + b) / 2 for a, b in zip(COL["tile"], COL["tile_pale"])])
     return mat
 
 
@@ -480,6 +485,7 @@ def roof_board_material():
     out = multiply(nt, out, [seam, board])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (seam, 0.02), (grain, 0.012))
+    common.detail(mat, "plank", cell=2 * math.pi / 20 / 1.2, joint=(0.12,) * 3, body=(1.0,) * 3)
     return mat
 
 
@@ -503,6 +509,12 @@ def turf_material():
     return mat
 
 
+SMOOTH = ("pane", "glass", "iron", "lead", "water", "gold", "leaf", "ember")  # flat materials without a detail
+
+
+PAINTED = ("carved", "paint", "trim", "sign", "board")  # painted boards: the wood's grain, faint
+
+
 def flat_material(name, col, speckle=0.15, glow=None):
     """One colour with a faint noise; `glow`: a second colour in patches (the embers)."""
     mat, nt = fresh("village_" + name)
@@ -516,6 +528,8 @@ def flat_material(name, col, speckle=0.15, glow=None):
         rgb.outputs[0].default_value = (*COL[col], 1)
         out = multiply(nt, rgb.outputs[0], [spot.outputs["Color"]])
     nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    if not glow and not any(word in name for word in SMOOTH):
+        common.detail(mat, "paint" if any(word in name for word in PAINTED) else "plaster")
     return mat
 
 

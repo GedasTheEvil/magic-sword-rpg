@@ -1,0 +1,6 @@
+# Plan building-detail-textures: before an izba, logs, shutters and boards; walk round it. F7 changes the walls: 0 as before, A fine grain, B sharp bricks and joints (the start).
+map test-region
+at 378.6 243
+face 0
+time 11:00
+weather clear

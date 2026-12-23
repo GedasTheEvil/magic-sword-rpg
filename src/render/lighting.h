@@ -2,6 +2,7 @@
 #define LIGHTING_H
 
 #include <cstdint>
+#include "../model/detail_map.h"
 #include "gl/batch.h"
 #include "gl/default_shaders.h"
 
@@ -107,6 +108,12 @@ void setNormalMap(unsigned texture, const NormalReach& reach = {});
 // A decal's own relief (plan decal-normal-maps) while set: a tangent-space normal map on the bound texture's
 // coordinates, blended over setNormalMap's (or alone without one); 0 ends it. Ignored outside begin..end.
 void setOwnNormalMap(unsigned texture);
+// A building's tiling detail from close by (plan building-detail-textures) while set, over its texture and its
+// setNormalMap: rows its detail map's, edge the GL texture of its fieldstones' distance to their joints (0: none); a
+// model with the detail's vertex attributes (AnimatedModel::SetDetail) alone. Null ends it.
+void setDetail(const DetailMap* map, unsigned edge = 0);
+constexpr unsigned DETAIL_ATTRIB = 8; // u, v, layer
+constexpr unsigned DETAIL_ALONG_ATTRIB = 9; // the texture's coordinates' change along the detail's u, v
 // The normal map's coordinates over the plane the next quads lie in (plan decal-normal-maps: the wall behind a decal),
 // along the plane's two axes a, b (a wall's x, y; a floor's or ceiling's x and depth): u = u0 + du a, v = v0 + dv b.
 struct NormalPlane {

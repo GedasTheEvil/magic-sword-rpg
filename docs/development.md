@@ -245,7 +245,8 @@ The journal's creature photo draws the model's vertex array with the `Lit` defau
 
 **Mipmaps** (plan mipmap-audit): every texture the 3D view samples is `TexFilter::Mipmapped` (trilinear and the
 anisotropy of Options): models' PNGs, terrain and indoor surfaces with their normal maps, the flames' sprite; buildings' normal maps are `Relief`, compressed (BC5) with
-their own mipmaps. `Flat` is
+their own mipmaps; the fieldstones' edges are `Edge` (one channel, BC4); the buildings' tiling detail pictures are two texture arrays
+(`render/detail.cpp`). `Flat` is
 for the UI and the glyph atlases (and the water's one white texel). No texture: the sky, the water's colour, rain and
 snow. The cut-out textures (`alphaMode` MASK: card hair) need no scaled alpha per mip: with the cutoff at 0.3 their
 coverage grows a little down the levels; `tests/unit/mipmap_audit_test.cpp` fails on a new one that thins out.

@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 #include "../core/timer.h"
+#include "../model/detail_map.h"
 #include "../model/md3_mesh.h"
 #include "../model/model_info.h"
 #include "skinned_model.h"
@@ -23,6 +24,8 @@ class AnimatedModel {
 	Md3Mesh mesh;
 	unsigned vbo = 0; // the frames' vertices, after Compile
 	unsigned ibo = 0; // the triangles' indices
+	unsigned detailVbo = 0; // SetDetail's attributes
+	std::vector<float> detail; // until Compile
 	unsigned vao = 0; // the vertex array over them (plan gl-core-world)
 	// Frame 0's bounding sphere (Compile), grown for the poses that reach past it: a shadow map's culling.
 	std::array<float, 4> bound{0.f, 0.f, 0.f, 0.f};
@@ -65,6 +68,9 @@ class AnimatedModel {
 	void Compile(bool keepFrames = false);
 	// A mesh already loaded (loadClips): its frames are taken over.
 	void Adopt(Md3Mesh&& loaded) { mesh = std::move(loaded); }
+	// A building's detail (plan building-detail-textures), before Compile: its vertices split and their attributes for
+	// Lighting::setDetail. False: not this mesh's map.
+	bool SetDetail(const DetailMap& map);
 	// Shows clip of a skinned model (plan skeletal-models) from now on, the measures below of its posed frames.
 	void AdoptSkinned(std::shared_ptr<const SkinnedModel> model, int clip);
 	// The skinned mesh (null: an MD3 model) and the clip shown of it.

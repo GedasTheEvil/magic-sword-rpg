@@ -122,6 +122,7 @@ def brick_material(net):
     stain = noise_ramp(nt, coord, 0.45, 3.0, (0.35, 0.68), (0.74, 1.08))
     link(multiply(nt, out, [grain.outputs["Color"], stain.outputs["Color"]]), nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (common.joints(nt, brick, 0.03), 0.014), (grain.outputs["Color"], 0.008))
+    common.detail(mat, "header" if net else "brick", cell=(2 * HALF, COURSE), joint=COL["joint"], body=[(a + c) / 2 for a, c in zip(COL["brick"], COL["brick_pale"])])
     return mat
 
 
