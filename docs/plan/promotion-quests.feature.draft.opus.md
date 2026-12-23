@@ -16,7 +16,7 @@ This plan builds the promotion and the five second-tier quests.
 * Five quests (`quests.tsv`), one per class: Fighter to Champion, Hunter to Tracker, Missionary to Cleric, Sorcerer
   to Elementalist, Herbalist to Alchemist. A level the party reaches around 10 (agent's default); the texts our own.
 * Where (the user, 2026-12-20): none in Laumkiemis; the givers live in the three regions the duke's errand sends the
-  party to (plan [dukes-errand](dukes-errand.feature.draft.opus.md)). Agent's default by homeland, to confirm:
+  party to (plan [dukes-errand](dukes-errand.feature.draft.opus.md)). By homeland (confirmed by the user, 2026-12-23):
   Medvėgalis (the pagans, plan pagan-town): Sorcerer and Herbalist; Ritterburg (the Order, plan order-town):
   Fighter; Belozersk (the Slavs, plan slavic-town): Hunter. The task itself may lead elsewhere (the Fighter's to the
   bog cave in Pagirys).
@@ -28,6 +28,9 @@ This plan builds the promotion and the five second-tier quests.
 * The Sorcerer's (the user, 2026-12-20, an idea): four "Proofs" of the elements from four dungeons, plan
   [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md) (on hold).
 * This plan builds the mechanism and the Fighter's, the Hunter's and the Herbalist's quests.
+* **Tier 2 only** (the user, 2026-12-23): the third tier comes later, not in this plan. These givers promote to the second
+  tier; who gives the third: plan [path-choice](path-choice.feature.draft.opus.md). The Hunter's giver in Belozersk is a
+  hunter and neutral, neither for the Order nor for the Balts: his talk takes no side. Write this into design.md, Party.
 * **Honorary promotion** (the user, 2026-12-20, MM7's way): every promotion quest is open to every party; a party
   with no member of the class gets the award "Honorary <the promoted class's name>" (`awards.tsv`, a row per
   promotion).
