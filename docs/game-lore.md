@@ -58,7 +58,7 @@ force whose traces lie under the myths. To decide with the story.
 | Creature | Source | In the game |
 |---|---|---|
 | rats, bats | everyday | the first enemies (dungeon-crawl models) |
-| wolves | everyday | the forest's hunters; later |
+| wolves | everyday | the forest's hunters, in packs with a leader (plan wolves) |
 | vilkolakis | Baltic | werewolf; after the wolves |
 | kaukai | Baltic | small house and field spirits; help or mischief |
 | laumės | Baltic | forest and water women; gifts and tricks |

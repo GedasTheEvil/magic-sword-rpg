@@ -1,0 +1,20 @@
+# Plan wolves: by Kernavė's north forest one wolf sees the party; the whole pack comes, and bites.
+map kernave
+at 410 52
+face 275
+time 11:00
+weather clear
+size 640x360
+expect alive > 4
+wait 40
+shot pack
+expect hostile >= 4
+wait 140
+expect hostile >= 4
+shot near
+kill
+kill
+kill
+kill
+wait 2
+expect hostile == 0

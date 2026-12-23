@@ -1,33 +1,33 @@
 # Plan wolves: in Pagirys' south-east forest, the big pack (three wolves, a grey one, the pale leader) 45 m
-# ahead; a party of level 6. Walk on: they howl, come fast. Quick spells: Eglė (4) Fire Bolt, Bruno (3) Heal.
+# ahead; a party of level 10. Walk on: they howl, come fast. Quick spells: Eglė (4) Fire Bolt, Bruno (3) Heal.
 map pagirys
 at 420 425
 face 250
 time 11:00
 weather clear
-class 1 fighter 6
-class 2 herbalist 6
-class 3 missionary 6
-class 4 sorcerer 6
-skill 1 sword normal 4
-skill 1 shield normal 3
-skill 1 bow normal 3
-skill 1 heavy_armour normal 3
-skill 1 bodybuilding normal 3
+class 1 fighter 10
+class 2 herbalist 10
+class 3 missionary 10
+class 4 sorcerer 10
+skill 1 sword normal 6
+skill 1 shield normal 6
+skill 1 bow normal 6
+skill 1 heavy_armour normal 6
+skill 1 bodybuilding normal 6
 wear 1 sword
 wear 1 round_shield
 wear 1 plate_armour
 wear 1 iron_helm
 wear 1 bow
-skill 2 light_armour normal 3
+skill 2 light_armour normal 6
 wear 2 leather_armour
-skill 3 light_armour normal 3
+skill 3 light_armour normal 6
 wear 3 leather_armour
-skill 3 mace normal 3
+skill 3 mace normal 6
 wear 3 mace
-skill 3 body normal 4
+skill 3 body normal 6
 quick 3 heal
-skill 4 fire normal 4
+skill 4 fire normal 6
 quick 4 fire_bolt
 give 1 potion_healing
 give 2 potion_healing

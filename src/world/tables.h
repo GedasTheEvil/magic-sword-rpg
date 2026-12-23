@@ -66,7 +66,6 @@ constexpr std::array<const char*, 14> CLIP_SET_NAMES = {
 	"floating",
 	"villager",
 	"animal",
-	"pack",
 	"rising"
 };
 const ClipFiles& clipFiles(ClipSet set);

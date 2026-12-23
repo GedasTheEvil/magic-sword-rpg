@@ -1,0 +1,9 @@
+# Plan wolves: in Pagirys' forest east of the river, a pair of wolves 30 m ahead; a new party. Eglė (4) has Fire Bolt.
+map pagirys
+at 408 325
+face 270
+time 11:00
+weather clear
+quick 4 fire_bolt
+give 1 potion_healing
+give 2 potion_healing

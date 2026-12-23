@@ -140,8 +140,8 @@ name):
 
 * A small village at a forest's edge, where people forage, pick mushrooms and berries, and hunt.
 * Easy quests: gather mushrooms, berries and herbs; clear the rats from a barn or granary.
-* Enemies: rats and bats, the dungeon-crawl models (`rat`, `bat` and their stronger textures). Wolves and more come
-  later.
+* Enemies: rats and bats, the dungeon-crawl models (`rat`, `bat` and their stronger textures). Wolves deep in the forest,
+  off every early path (plan wolves).
 * A small indoor map (a cellar or a cave) for the bats: the bat cave (plan bat-cave, `content/maps/dungeons/bat-cave/`), its
   mouth in the rock outcrop at the hill fort's west foot, a plank door in the rock that shows inside too (plan
   cave-doors; a still model, no opening clip: the user, 2026-12-15); a passage down into a chamber of bats, a low crawl to a
@@ -1189,6 +1189,15 @@ Two kinds of dog (plan animal-models, the user 2026-12-23), alike but for looks:
 and the bigger wolf-grey **laika** (`dog_laika`), a northern hunting dog; mixed in every town, more laikas in the Slavic
 north. No husky masks, no Shiba white: dogs of this land. **Donkeys** are rare here: one by a carter's cart in Kernavė,
 one by the traders' carts in Belozersk.
+
+**Wolves** (plan wolves, 2026-12-23; the agent's choices, open to change): the first wild monster of this world's forests, a
+family of three on one model (`animal_set.py`; the coats `tools/textures/wolves.py`): the **wolf**, the bigger, darker
+**grey wolf**, the frost-pale **pack leader**, who never flees. They hunt as a pack (`pack` in monsters.tsv): the first to
+notice the party howls, once, and all its kin within 25 m come along. Faster than a walk, slower than a run. They carry
+nothing (a pelt: later). In Pagirys deep in the forest only, out of sight of every road, door, forage spot and walker: a
+pair in the east (a new party's match), three and a grey one north-east of the bog (level 6), three, a grey one and the
+leader in the south-east corner (level 10). By Kernavė, three and a grey one in the forest east of the broken bell: the pack
+that scattered the merchant's horses. Eitvilas in Laumkiemis' tavern tells of them.
 
 **The bog cave** (plan bog-cave, 2026-12-23; the agent's choices, open to change): the dead's lair,
 `content/maps/dungeons/bog-cave/`, its plank door in a hummock at the south shore of Raganų raistas' deepest pool. A dry
