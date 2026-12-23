@@ -10,6 +10,24 @@ in the devil worshippers' land far to the south-east ([game-lore.md](../game-lor
 party reaches later in the game. No shipped map uses any of this (only `content/maps/test/test-region` places a
 scorpion, a crocodile, a mummy and a clay figure).
 
+## Checked again 2026-12-24 (architecture check)
+
+Still right and still ready: the list of what goes matches the tree, no shipped map or quest has begun to use any of it. The files to
+remove are 144 MB of `media/`. Corrections to the text below:
+
+* **The jump and landing sounds are in use**: `src/game/party_move.cpp:60-62` loads `archeologist_jump.wav`, `_land_soft` and
+  `_land_hard`. Move these three to a new name and group first (`sounds/characters/<group>/party_jump.wav`, ...; the group also in
+  `tools/media_check.py`), then remove the rest of `expedition`.
+* `tests/unit/md3_mesh_test.cpp` also loads `archeologist.md3` (line 63), and `model_info_test.cpp` names Anubis.
+* The mummies are no longer the only undead: the bog's dead and the withered dead are (their models are `drowned` and `bog_walker`), so
+  Turn Undead keeps its targets.
+* `test-region` places mummy, ushabti, crocodile and scorpion (lines 27 to 32): put kept monsters there, at the same spots.
+* The withered dead, wolves and bears came after this plan: keep all of them.
+
+It changes no behaviour of a shipped map and the decision is the user's already (below): may be implemented without asking again. It
+touches `tables.h`, `tables.cpp` and `monsters.tsv`: not beside
+[tables-header-split](tables-header-split.tooling.draft.opus.md); before it is best, there is less to move then.
+
 ## Decisions (the user, 2026-12-20)
 
 Keep (as animals of the south-east land, new names of our own, no Egyptian ones):
