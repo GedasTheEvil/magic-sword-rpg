@@ -9,10 +9,19 @@ The Missionary's promotion to Cleric is not in the three regions of the duke's e
 later than the other classes' on purpose: the Order invests in the party's church, which is why it feels betrayed
 on the Pagan path ([game-lore.md](../game-lore.md#the-path-and-betrayal)).
 
-**Changed by the user, 2026-12-23:** the Missionary's second promotion moves to a monk in Kernavė's church (plan
-[promotion-quests](promotion-quests.feature.draft.opus.md)), the third to Medvėgalis' krivis or Ritterburg's archbishop
-(plan [path-choice](path-choice.feature.draft.opus.md)). This plan keeps the church and the Order's investment; its
-reward is open. Where the text below still promotes, this paragraph wins.
+**Changed by the user, 2026-12-23 (a draft story, the details come later); where the text below differs, this wins:**
+
+* The Missionary's second promotion moves to a monk in Kernavė's church: the broken bell (plan
+  [promotion-quests](promotion-quests.feature.draft.opus.md)).
+* Building the church is the third promotion's quest on the Christian path (to Inquisitor), given by the archbishop of
+  Ritterburg (plan [path-choice](path-choice.feature.draft.opus.md)). It needs:
+  * the bell of the second promotion, repaired and blessed by the church by then, brought to the site;
+  * craftsmen; decorations; a monk or a priest to serve in it.
+* So it comes after the path choice, no longer before it. The Pagan path's counterpart, a temple: plan
+  [fort-temple](fort-temple.feature.draft.opus.md).
+* Open: the site (the agent's reading: still the fort's village); which decorations; a party on the Christian path that
+  never did the bell quest; the Order's investment, now paid only to a party on its side, so the betrayal in
+  game-lore.md needs another ground (the agent's proposal: the promotion and the bell it blessed).
 
 ## Plan
 

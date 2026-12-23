@@ -22,8 +22,11 @@ This plan builds the promotion and the five second-tier quests.
   bog cave in Pagirys).
 * The Missionary's (the user, 2026-12-23; before, the fort's church): given by a monk in Kernavė's church (building
   `town_church`; Father Dietmar keeps it already: him, or a monk beside him, the implementer's choice). The task
-  (the user, 2026-12-23): bring the church's broken bell, left beside the road (a `bring` goal).
-  * The story, told by the giver only: a simple merchant carted the bell to Kernavė; wolves attacked the wagon, the
+  (the user, 2026-12-23): bring a broken bell, left beside the road (a `bring` goal).
+  * The bell is not for Kernavė: it is meant for the church the party builds in the third promotion's quest (plan
+    [fort-church](fort-church.feature.draft.opus.md)). The church has it repaired and blessed meanwhile; the monk says
+    only that it waits for a house of its own.
+  * The story, told by the giver only: a simple merchant carted the bell; wolves attacked the wagon, the
     horses bolted, the bell fell on the rocks and broke. The merchant ran, is too ashamed to come back and hides
     somewhere; the party never meets him.
   * The bell is one big item, about half of a character's grid (14 x 9 cells): 7 x 8 cells (the agent's number). No
