@@ -5,7 +5,7 @@
 # the landing on the river west of the kremlin; the post mill on a rise at the east lane's end; fields south; spruce
 # forest north of the river, east and south. A track fords the river east of the town to a glade in the north-east forest.
 # Room left for later plans: the church's door (315.8,198.95), a market, a tavern and a smith in the izbas round the square, none has a door yet (plan
-# slavic-shops); the bathhouse on the bank between the landing and the lake, about 213,190 (plan banya); the Hunter's
+# slavic-shops); the Hunter's
 # master in the glade, 450,90, or by the square (plan promotion-quests).
 # Its first draft by tools/map/region_gen.py (plan map-tools):
 #   tools/map/region_gen.py belozersk --seed 41 --hills 14 --flat 303,274,60 --lake 104,176,60 --river 514,150;475,168;430,206;392,236;367,222;362,185;350,150;316,134;276,135;230,150;180,164 --road 0,286;60,291;120,289;180,277;235,273;303,274
@@ -1067,6 +1067,12 @@ decor reeds 185.37 186.29 yaw 172
 decor reeds 369.24 162.26 yaw 84
 decor reeds 323.79 120.93 yaw 264
 # end decor.py
+
+# The banya (plan banya) on the bank between the landing and the lake, away from the houses for the fire's sake: Bratila
+# the banshchik, a pier to jump off from. Flattened under it, a path from the landing's road painted.
+decor banya 212 187 yaw 60
+door 213.80 189.14 screen belozersk_banya yaw 240
+decor pier 207.5 173.5 yaw 197
 
 # plan promotion-quests: the old hunter Tikhon's izba in the glade over the ford, and west of it, on the rise in the
 # thick of the spruces, the old bear among his rocks.

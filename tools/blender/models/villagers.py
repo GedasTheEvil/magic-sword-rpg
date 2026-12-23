@@ -391,6 +391,12 @@ ROSTER = {
         face=dict(skin="#b88a66", eye="#4a5a3a", hair="#d8d4c8", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.4,
                   cloth=BROWN_WOOL, trim=MOSS, bg="#3e3a2c", female=False),
         height=1.72, walker=False),
+    "bratila": dict(  # the banshchik of Belozersk (plan banya), about 50: broad, red from the steam, a ginger beard; a linen shirt
+        macros=dict(people="slavic", gender=1.0, age=0.7, muscle=0.72, weight=0.72,
+                    targets={"head/head-round": 0.5, "head/head-fat-incr": 0.3}),
+        face=dict(skin="#dc8e70", eye="#4e7a86", hair="#a0522a", hair_style="short", hair_asset="short01", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.2,
+                  cloth=LINEN, trim="#b0281e", bg="#5e6a5a", female=False, collar=True),
+        height=1.82, walker=False),
     "daugaile": dict(  # the pirtininkė (plan pirtis), about 60: a straw-coloured headscarf, a linen dress
         macros=dict(gender=0.0, age=0.84, muscle=0.5, weight=0.66, cupsize=0.6, firmness=0.3,
                     targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.2}),

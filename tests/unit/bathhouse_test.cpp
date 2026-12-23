@@ -1,7 +1,8 @@
 // A bathhouse's steam bath (plan pirtis): health and weakness for the building's price and two hours, for nobody dead
-// or stoned; its tile, also without a shared tongue; the pirtys of Kernavė and Medvėgalis.
+// or stoned; its tile, also without a shared tongue; the pirtys of Kernavė and Medvėgalis, the banya of Belozersk.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/render/flame_light.h"
 #include "../../src/rules/bathhouse.h"
 #include "../../src/rules/talk_options.h"
 #include "../../src/world/region.h"
@@ -118,8 +119,8 @@ TEST_CASE("pirtis: no bath for a short purse") {
 	CHECK(p.members[0].health == 3);
 }
 
-TEST_CASE("pirtis: the bathhouses of Kernavė and Medvėgalis: the tile, the gold, two hours") {
-	for (const char* building : {"kernave_pirtis", "medvegalis_pirtis"}) {
+TEST_CASE("pirtis: the bathhouses of Kernavė, Medvėgalis and Belozersk: the tile, the gold, two hours") {
+	for (const char* building : {"kernave_pirtis", "medvegalis_pirtis", "belozersk_banya"}) {
 		CAPTURE(building);
 		const Talker who = keeper(building);
 		const int price = who.building->steam;
@@ -168,4 +169,22 @@ TEST_CASE("pirtis: each town has one pirtis, smoking, its door on its screen") {
 		CHECK(std::ranges::count(region->text.decor, "pirtis", &PlacedDecor::id) == 1);
 		CHECK(std::ranges::count(region->text.doors, std::string(town) + "_pirtis", &RegionDoor::screen) == 1);
 	}
+}
+
+TEST_CASE("banya: Belozersk has the one banya, its chimney smoking without a light, its door on its screen") {
+	const DecorRow* house = world().tables.decorRow("banya");
+	REQUIRE(house != nullptr);
+	CHECK(house->fire == FlameKind::Chimney);
+	CHECK_FALSE(givesLight(house->fire));
+	std::vector<std::string> errors;
+	const std::optional<Region> region = loadRegion(
+		Paths::findDir(CONTENT_DIR "maps", "belozersk"),
+		world().tables,
+		errors
+	);
+	REQUIRE(region.has_value());
+	CHECK(std::ranges::count(region->text.decor, "banya", &PlacedDecor::id) == 1);
+	CHECK(std::ranges::count(region->text.decor, "pirtis", &PlacedDecor::id) == 0);
+	CHECK(std::ranges::count(region->text.doors, "belozersk_banya", &RegionDoor::screen) == 1);
+	CHECK(keeper("belozersk_banya").person->speaks == std::vector<std::string>{"slavic"});
 }

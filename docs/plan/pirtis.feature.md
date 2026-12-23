@@ -5,7 +5,7 @@ Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 202
 ## Idea
 
 The user, 2026-12-22: the Baltic towns get their own bathhouse, the pirtis (Lithuanian; Latvian: pirts), beside
-the Slavic banya (plan [banya](banya.feature.draft.opus.md)): one in Kernavė and one in Medvėgalis, the Baltic town the drafts build on
+the Slavic banya (plan [banya](banya.feature.md)): one in Kernavė and one in Medvėgalis, the Baltic town the drafts build on
 (the user named "Kernavė and the one in drafts"; Medvėgalis is the agent's reading, its map exists since plan
 [pagan-town](solved/pagan-town.feature.md)). The service is the banya's idea (the user, 2026-12-19): rest and healing for gold, our own service. This
 plan comes first and builds the rules for both.

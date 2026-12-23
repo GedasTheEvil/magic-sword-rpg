@@ -155,6 +155,15 @@ The Baltic bathhouse (plan pirtis; the user's pictures of a smoke bath, a `dumin
   twig handles up), flax and oats (`seed_bunch`), a linen towel; another pole on the left gable. Field stones heaped along
   the logs, firewood by the door, a stave tub. Boxes: the hut, the stones, the firewood, the tub.
 
+The Slavic bathhouse (plan banya), told from the pirtis by its bright logs, its carved white boards and its chimney:
+
+* banya: a small log house 4.4 m square, honey-coloured, its gable to the front, a board roof running out over an open
+  porch 1.6 m deep: turned posts, a blue gable board with a white sun, scalloped white boards with a "towel", a horse's
+  head on the ridge log. A tarred plank door (left), a small carved window (right) over a bench with two pails, green
+  bath whisks (`vanta`) on the porch's beam. A whitewashed stove chimney behind the ridge (decor.tsv's `fire` chimney
+  smoke). Firewood along the right wall, a water barrel at the porch's corner. Boxes: the house, the porch floor, its
+  posts, the bench, the firewood, the barrel.
+
 The guards' things in the hill fort (plan fort-guards), the front to -Y:
 
 * guard_tent: a ridge tent of undyed linen for two, 2.6 m across, 3.4 m deep, 2 m high, on two crossed pairs of poles and
@@ -197,17 +206,18 @@ MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder"
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "cart_broken", "bell_broken", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
           "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
-          "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall", "pirtis"]
+          "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall", "pirtis", "banya"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "cart_broken": 512, "bell_broken": 512, "barrel": 512, "barrel_stack": 512,
             "cellar_door": 512, "guard_tent": 512, "archery_target": 512,
-            "pirtis": 2048}  # default 1024
+            "pirtis": 2048, "banya": 2048}  # default 1024
 # Thin parts that would get less than a texel across (glazing bars, hinges): their tag's scale in the unwrap.
 BOOST = {name: {"bar": 1.6, "iron": 1.6} for name in ("timber_frame_house", "izba", "wooden_church")}
 BOOST.update({name: {"pestle": 3.0, "mortar": 1.5, "bloom": 3.0, "leaf": 2.0, "stem": 3.0, "stems": 2.0, "tie": 3.0, "cord": 3.0, "rope": 3.0, "sign": 1.6, "face": 2.5, "sun": 2.0,
                      "iron": 1.6} for name in ("guild_water", "guild_body", "guild_spirit", "guild_mind", "oak_temple")})
 BOOST["chief_hall"] = {"face": 2.5, "sun": 2.0, "shield": 1.6}
 BOOST["pirtis"] = {"vanta": 1.5, "twig": 2.0, "tie": 1.6, "cord": 2.5, "stalk": 3.0, "seed": 1.6, "cut": 1.3, "rail": 1.6, "hoop": 1.6, "handle": 1.6}
+BOOST["banya"] = {**BOOST["pirtis"], "bar": 1.6, "firewood": 0.8}
 SHARP = {"timber_frame_house": 40, "wooden_church": 40}  # degrees an edge turns to shade hard; default 60 (round logs)
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
 SINK = 0.2  # posts and stones below the ground
@@ -3169,6 +3179,93 @@ def build_pirtis(b, M):
         b.add(box((tx + s * 0.285, ty, 0.4), (0.035, 0.13, 0.2)), M["honey_z"], "root", "tub")
 
 
+def build_banya(b, M):
+    # As the izba: its ridge along x and its door in the left wall, then turned so the left wall is the front (-y).
+    v0, f0 = len(b.verts), len(b.faces)
+    H = {**M, **{"wood_" + a: M["honey_" + a] for a in "xyz"}}
+    L, F, h, floor = 4.4, 4.4, 2.45, 0.3
+    pitch = math.radians(38)
+    xd, ww = -0.95, 0.5  # the door's middle, the windows' size
+    wins = [("left", 0.95, 1.2), ("front", 1.1, 1.2)]  # beside the door; on the right side's back half
+    holes = {"left": [(xd - 0.5, xd + 0.5, floor, floor + 1.72)]}
+    for wall, a, z in wins:
+        holes.setdefault(wall, []).append((a - ww / 2 - 0.06, a + ww / 2 + 0.06, z, z + ww))
+    top = log_walls(b, H, L, F, h, z0=0.12, holes=holes, gable=(pitch, h), seed=71)
+    door(b, {**H, "planks_y": M["tarred_planks_y"]}, "left", L, F, xd - 0.44, xd + 0.44, floor, floor + 1.72)
+    b.add(rect_frame(0.85, 1.68, 0.13, wall_point("left", L, F, xd, 0, floor + 0.86), wall_axes("left")[0], V((0, 0, 1)), 0.4), M["carved"],
+          "root", "frame")
+    for wall, a, z in wins:
+        carved_window(b, M, wall, L, F, a, z, ww, ww, shutters=False)
+    sill_stones(b, M, L, F, 72)
+    turn_part(b, H, v0, f0, 90)
+
+    up = V((0, 0, 1))
+    wall = -L / 2 - LOG_R  # the front logs' face
+    y1 = wall - 1.6  # the porch's front
+    # The roof of long boards, out over the porch.
+    RM = {**H, "shingle_y": M["roof_board"]}
+    half = F / 2 + LOG_R
+    yf, yb = y1 - 0.4, L / 2 + EXT + 0.45
+    ym, length = (yf + yb) / 2, yb - yf
+    gable_roof(b, RM, length, half, top, pitch, "shingle", 0.6, 0.6, heads=False, mat_axis="y", place=lambda g: turn_z(g, 90, (0, ym, 0)))
+    z_r = top + half * math.tan(pitch)
+    for y in (yf - 0.03, yb + 0.03):
+        for s in (-1, 1):
+            barge(b, M["carved"], s, y, z_r, pitch, (half + 0.6) / math.cos(pitch), 0.14, -0.1, tooth=0.11, step=0.25)
+    towel = [(-0.14, 0.1), (0.14, 0.1), (0.14, -0.36), (0.2, -0.46), (0.14, -0.56), (0.0, -0.76), (-0.14, -0.56), (-0.2, -0.46), (-0.14, -0.36)]
+    sun = [(math.cos(math.radians(t)), math.sin(math.radians(t))) for t in range(0, 360, 30)]
+    carved(b, towel, (0, yf - 0.08, z_r - 0.04), (1, 0, 0), up, 0.05, M["carved"])
+    carved(b, [(u * 0.11, v * 0.11) for u, v in sun], (0, yf - 0.115, z_r - 0.22), (1, 0, 0), up, 0.03, M["paint_red"])
+    zl = z_r + 0.19
+    b.add(log((0, yf - 0.2, zl), (0, yb + 0.12, zl), 0.14, n=10), M["honey_y"], "root", "ridge")
+    carved(b, [(u * 0.75, v * 0.75) for u, v in RIDGE_HORSE], (0, yf - 0.2, zl), (0, -1, 0), up, 0.13, M["honey_z"], "horse")
+    # The porch: a plank floor a step up, turned posts under the beams, the gable over them boarded blue with a white sun.
+    b.add(box((0, (wall + y1) / 2 + 0.05, (floor - 0.05 - SINK) / 2), (F + 0.06, wall - y1 + 0.02, floor - 0.05 + SINK)), M["planks_x"], "root", "deck")
+    n = 16
+    for k in range(n):
+        w = (F + 0.16) / n
+        b.add(box((-(F + 0.16) / 2 + w * (k + 0.5), (wall + y1) / 2, floor - 0.025), (w - 0.012, wall - y1 + 0.12 + 0.02 * (k % 3), 0.05)), M["wood_y"], "root", "board")
+    xp, yp, zb = F / 2 - 0.02, y1 + 0.14, top - 0.09
+    for x in (-xp, xp):
+        keys = [(floor, 0.1), (0.75, 0.1), (0.85, 0.065), (1.0, 0.125), (1.2, 0.135), (1.38, 0.07), (1.46, 0.11), (1.56, 0.07), (1.85, 0.115), (zb, 0.1)]
+        b.add(tube([((x, yp, z), r, r) for z, r in keys], sub=1, n=8, ref=V((1, 0, 0))), M["honey_z"], "root", "post")
+        b.add(log((x, wall + 0.05, zb), (x, y1 - 0.12, zb), 0.1), M["honey_y"], "root", "beam")
+    b.add(log((-half - 0.12, yp, zb), (half + 0.12, yp, zb), 0.1), M["honey_x"], "root", "beam")
+    rise = half * math.tan(pitch) - 0.02
+    carved(b, [(-half, 0), (half, 0), (0, rise)], (0, yp, top), (1, 0, 0), up, 0.06, M["paint_blue"], "gable")
+    carved(b, [(u * 0.3, v * 0.3) for u, v in sun], (0, yp - 0.05, top + 0.62), (1, 0, 0), up, 0.05, M["carved"])
+    carved(b, [(u * 0.13, v * 0.13) for u, v in sun], (0, yp - 0.09, top + 0.62), (1, 0, 0), up, 0.03, M["paint_red"])
+    # Bath whisks drying on a rail under the beam, on the window's side: the banya's sign.
+    rail, zr = yp + 0.02, zb - 0.16
+    b.add(log((-0.25, rail, zr), (xp, rail, zr), 0.026, n=6), M["honey_x"], "root", "rail")
+    for k, kind in enumerate(("green", "birch", "green", "oak", "green")):
+        vanta(b, M, 0.0 + k * 0.42, rail, zr, "vanta_" + kind, 970 + k, length=0.7 + 0.05 * (k % 2), r=0.18, leaves=50, big=1.5 if kind == "oak" else 1.25)
+    # A bench under the window, two pails on it.
+    b.add(box((0.95, wall - 0.26, floor + 0.42), (1.7, 0.36, 0.06)), M["planks_x"], "root", "bench")
+    for x in (0.22, 1.68):
+        b.add(box((x, wall - 0.26, floor + 0.195), (0.07, 0.3, 0.39)), M["wood_z"], "root", "bench")
+    for x in (0.55, 0.98):
+        z = floor + 0.45
+        b.add(tube([((x, wall - 0.26, z), 0.11, 0.11), ((x, wall - 0.26, z + 0.22), 0.135, 0.135)], sub=1, n=10, ref=V((1, 0, 0))), M["honey_planks_x"], "root", "tub")
+        b.add(ellipsoid((x, wall - 0.26, z + 0.222), (0.115, 0.115, 0.006), n=10, rings=3), M["water"], "root", "tub")
+    # The stove's chimney, whitewashed, a cap of stone on it.
+    cx, cy, ct = 0.95, 0.75, z_r + 0.5
+    b.add(box((cx, cy, ct - 0.9), (0.56, 0.56, 1.8)), M["lime"], "root", "chimney")
+    b.add(box((cx, cy, ct - 0.12), (0.66, 0.66, 0.1)), M["lime"], "root", "chimney")
+    b.add(box((cx, cy, ct + 0.04), (0.7, 0.7, 0.08)), M["rock"], "root", "chimney")
+    b.add(box((cx, cy, ct + 0.09), (0.36, 0.36, 0.05)), M["pane"], "root", "chimney")
+    # Split birch stacked along the right wall under the eave, its pale ends out.
+    rnd, r = random.Random(73), 0.085
+    for j, n in enumerate((12, 11, 12, 10, 7)):
+        for k in range(n):
+            y = -1.95 + (k + (j % 2) * 0.5) * 2 * r
+            z, x = r + j * r * 1.75, F / 2 + LOG_R + 0.03 + rnd.uniform(0.0, 0.03)
+            rr = r * rnd.uniform(0.86, 1.0)
+            b.add(log((x, y, z), (x + 0.42, y, z), rr, n=6), M["wood_x"], "root", "firewood")
+            b.add(tube([((x + 0.415, y, z), rr * 0.88, rr * 0.88), ((x + 0.428, y, z), rr * 0.88, rr * 0.88)], sub=1, n=6, ref=up), M["cut_wood"], "root", "cut")
+    barrel(b, M, lambda g: transform(g, lambda p: p + V((F / 2 + 0.55, y1 + 0.35, -0.02))))
+
+
 BUILDERS = {
     "guard_tent": build_guard_tent,
     "archery_target": build_archery_target,
@@ -3215,6 +3312,7 @@ BUILDERS = {
     "oak_temple": build_oak_temple,
     "chief_hall": build_chief_hall,
     "pirtis": build_pirtis,
+    "banya": build_banya,
 }
 
 

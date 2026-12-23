@@ -1,0 +1,25 @@
+# Plan banya: Belozersk's banya, up onto its porch: a steam bath for a weak party that knows no Slavic: 15 gold, two hours.
+map belozersk
+at 217.5 191.3
+face 60
+size 1280x720
+gold 32
+time 11:00
+weather clear
+condition 1 weak
+walk forward 2
+wait 5
+key Space
+wait 5
+expect screen == building
+expect npc == bratila
+shot screen
+click 53 68.5
+wait 2
+expect gold == 17
+expect clock >= 780
+expect clock < 785
+shot bathed
+click 53 68.5
+wait 2
+expect gold == 17

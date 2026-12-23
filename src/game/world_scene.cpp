@@ -46,6 +46,8 @@ const FireStyle& fireOf(FlameKind kind) {
 		return Fire::OIL_LAMP;
 	case FlameKind::Smoke:
 		return Fire::ROOF_SMOKE;
+	case FlameKind::Chimney:
+		return Fire::CHIMNEY_SMOKE;
 	case FlameKind::None:
 	case FlameKind::Torch:
 		break;

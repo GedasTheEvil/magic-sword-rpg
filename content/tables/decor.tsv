@@ -1,6 +1,6 @@
 # Decor (plan data-tables): the models placed in maps (`decor ID X Z` in region.map). model:
 # media/models/decor/<model>.md3, in real metres (no size); texture: default the model's. name: what a look shows.
-# fire: the flame it carries (torch, brazier, lamp; smoke: no flame, no light), drawn and lit wherever it stands; fire_at: where, X Y Z metres in
+# fire: the flame it carries (torch, brazier, lamp; smoke, chimney: no flame, no light), drawn and lit wherever it stands; fire_at: where, X Y Z metres in
 # the model's frame (y up, z out of the wall for a wall torch). The torch is dungeon-crawl's decor_torch at 2.5 m a
 # tile: its origin on the floor against the wall, the flame on its head at 1.7 m. The brazier is its decor_brazier
 # at the same scale: a bowl 0.6 m wide and high, its middle 0.4 m off the origin, the fire on the charcoal.
@@ -155,3 +155,6 @@ keeper_post	Fire keeper's post	keeper_post				0.4 0.35 1.9
 proof_stone	Stone	proof_stone				0.65 0.65 0.8
 proof_of_fire	Proof of fire	proof_of_fire				none
 pirtis	Pirtis	pirtis		smoke	-2.6 3.7 0	7.2 4.3 2.3 -1.8 0; 3.3 0.75 0.4 -3.4 2.4; 1.1 0.5 0.7 1.2 2.2; 0.6 0.6 0.45 -0.87 2.45
+# The Slavic bathhouse (plan banya, village.py), its front to the south: the house, the porch's floor, its two posts, the
+# bench, the firewood, the barrel. Its fire is the smoke of the stove's chimney.
+banya	Banya	banya		chimney	0.95 5.0 -0.75	4.7 4.7 2.45; 4.6 1.6 0.3 0 3.13; 0.25 0.25 2.3 -2.18 3.79; 0.25 0.25 2.3 2.18 3.79; 1.7 0.36 0.8 0.95 2.59; 0.5 2.1 0.9 2.6 0.95; 0.65 0.65 0.9 2.75 3.58

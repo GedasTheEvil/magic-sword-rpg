@@ -1,6 +1,6 @@
 # The bathhouse: rest and healing for gold
 
-Status: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.md), [pirtis](pirtis.feature.md) first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.md), [pirtis](pirtis.feature.md) first.
 
 ## Idea
 
@@ -20,6 +20,15 @@ data.
   conditions: as the pirtis), a price in `buildings.tsv`; the rules are plan pirtis's.
 * A keeper (`npcs.tsv`, talk file). Unit tests: the service (gold, time, healing).
 
+## Built (the agent's choices)
+
+* On the bank between the landing and the lake, its porch to the town, a path from the landing's road, a pier behind it.
+* 15 gold, as Kernavė's pirtis; the same two hours, health and weakness (`buildings.tsv` `steam`, no new rule).
+* The keeper: Bratila, the banshchik, a red-faced man of about 50, who speaks only Slavic; the bath needs no shared tongue.
+* The house: bright logs, a white carved gable on blue, green whisks on the porch's beam, a whitewashed chimney with smoke
+  (a new `fire` kind, `chimney`: a narrow plume, no light).
+
 ## Play-test
 
+* `bin/game --play tests/play/banya.txt`: the banya before the river, a hurt party that knows Slavic; Space at the door.
 * Belozersk: hurt, take a steam bath: gold taken, time passed, health back.

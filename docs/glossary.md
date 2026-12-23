@@ -391,4 +391,4 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | crossbow | | a ranged weapon with a skill of its own beside the bow: a harder hit, a longer recovery; the Order's (plan crossbow-skill) | `Skill::Crossbow`, `ranged.tsv` |
 | pirtis | Pirtis | the Baltic bathhouse, a smoke bath without a chimney; its keeper the pirtininkas (a man) or pirtininkė (a woman); the steam bath is its service ([design.md](design.md#links), Bathhouse) | `rules/bathhouse.h`, decor `pirtis` |
 | vanta | vanta, vantos | a bath whisk of dried birch or oak twigs, hung in rows under the pirtis' eave | `vanta` in `tools/blender/models/village.py` |
-| banya | Banya | the Slavic bathhouse (plan banya, a draft): the pirtis' service, its own house | |
+| banya | Banya | the Slavic bathhouse, a log house with a stove and a chimney; its keeper the banshchik; the pirtis' service ([design.md](design.md#links), Bathhouse) | decor `banya`, `build_banya` in `tools/blender/models/village.py` |

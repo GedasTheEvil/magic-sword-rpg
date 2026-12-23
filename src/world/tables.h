@@ -186,9 +186,10 @@ enum class FlameKind : std::uint8_t {
 	Torch,
 	Brazier,
 	Lamp,
-	Smoke
-}; // Smoke: a fire inside, no light (plan pirtis)
-constexpr std::array<const char*, 5> FLAME_NAMES = {"", "torch", "brazier", "lamp", "smoke"};
+	Smoke,
+	Chimney
+}; // Smoke: a fire inside, no light, through the roof (plan pirtis); Chimney: the same, out of a chimney (plan banya)
+constexpr std::array<const char*, 6> FLAME_NAMES = {"", "torch", "brazier", "lamp", "smoke", "chimney"};
 
 struct DecorRow {
 	std::string id, name; // name: what a look shows ("Oak")

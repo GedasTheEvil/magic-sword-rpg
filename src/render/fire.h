@@ -35,6 +35,8 @@ constexpr FireStyle OIL_LAMP =
 	{14, 600.f, 0.4f * METRES_PER_UNIT, 5.f * METRES_PER_UNIT, 1.6f * METRES_PER_UNIT, 0.8f * METRES_PER_UNIT, 0.3f};
 // Smoke seeping through a roof (plan pirtis: a smoke bath has no chimney), in metres: along its ridge, slow, thin.
 constexpr FireStyle ROOF_SMOKE = {44, 6500.f, 2.f, 3.6f, 1.1f, 0.9f, 0.55f, false};
+// Smoke out of a chimney (plan banya), in metres: a narrow plume.
+constexpr FireStyle CHIMNEY_SMOKE = {44, 6000.f, 0.14f, 4.6f, 0.75f, 1.1f, 0.6f, false};
 
 // Draws one fire at (x, y, z) in the current modelview's space. Call after the opaque scene, inside Lighting's
 // begin..end (for its haze): the sprites test depth but do not write it. fade 0..1 dims it (1: full).

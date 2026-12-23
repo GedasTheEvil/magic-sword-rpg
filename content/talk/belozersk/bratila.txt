@@ -1,0 +1,25 @@
+# Bratila, the banshchik of Belozersk's bathhouse between the landing and the lake (plan banya). The steam bath is the
+# building's (buildings.tsv `steam`). He speaks only Slavic.
+greeting
+In or out, but shut the door! There. Hang your iron on the peg, it burns the skin in here. Bottom bench for guests, top
+bench for those who want to boast about it.
+
+topic steam The steam
+A dipper of water on the stones, a dipper of kvass for the smell. Sit until you cannot, then sit a little longer. Aches
+go, bruises go, tired arms come back to work. Poison I cannot sweat out of you, and curses are the priest's trade.
+
+topic whisks The whisks
+Birch, cut in the week before midsummer. Soak it, shake it, and lay on from the heels up. If it does not sting, it is
+an old one. If it does, you should have come sooner.
+
+topic stove The stove
+A proper stove, with a chimney. In the west they sit in the smoke and come out like hams. I say nothing against it. They
+are clean, under the soot.
+
+topic bannik The bannik
+The old man behind the stove. The fourth steam is his, so nobody goes in for the fourth. My brother did, on a bet. He
+came out with the marks of a hand on his back, and he has never bet again.
+
+topic river The river
+Out of the door, down the bank and off the pier, all in one shout. In winter I cut you a hole in the ice. That costs
+nothing. Getting out of it again is your own affair.

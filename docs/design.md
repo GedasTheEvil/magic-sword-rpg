@@ -948,7 +948,9 @@ agent's choices). Mana stays a rest's, poison and disease the herb woman's, the 
 the stoned, the diseased only wake. Greyed when nobody needs it. The Baltic one is the pirtis, a smoke bath without a
 chimney, its bath whisks (vantos) drying under the eave: Kernavė's on the river bank by the north road (Žygintas, 15 gold),
 Medvėgalis' by the bog track (Daugailė, who speaks only Baltic, 10 gold). The Slavic one is the banya (plan
-[banya](plan/banya.feature.draft.opus.md), later): the same rule, its own model, keeper and price.
+[banya](plan/banya.feature.md)): the same rule, a bright log house with a whitewashed stove chimney, a blue and white carved
+gable and green whisks on its porch: Belozersk's on the bank between the landing and the lake (Bratila, who speaks only
+Slavic, 15 gold).
 
 **Walking and the coach** (the user, 2026-12-20 and 2026-12-22, plan [coach](plan/solved/coach.feature.md)). The
 nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's appeal. Pagirys - Kernavė 5 on foot, 1 by
