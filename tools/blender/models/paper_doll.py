@@ -1558,11 +1558,11 @@ def shield():
 LEITIS_RED, LEITIS_YELLOW = (142, 20, 24), (232, 180, 48)
 
 
-def mail_material():
-    """Riveted mail: rows of small rings (a dot pattern, each row half a ring on), steel, dark between them."""
-    if "mail" in _MATS:
-        return _MATS["mail"]
-    m = steel("mail", (0.5, 0.51, 0.53, 1), 0.42)
+def mail_material(name="mail", ring=(0.72, 0.73, 0.76, 1), rough=0.42):
+    """Riveted mail: rows of small rings (a dot pattern, each row half a ring on) of the colour `ring`, dark between them."""
+    if name in _MATS:
+        return _MATS[name]
+    m = steel(name, (0.5, 0.51, 0.53, 1), rough)
     nt = m.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
     coords = nt.nodes.new("ShaderNodeTexCoord")
@@ -1587,7 +1587,7 @@ def mail_material():
     ramp.data_type = "RGBA"
     nt.links.new(lit, ramp.inputs["Factor"])
     ramp.inputs["A"].default_value = (0.05, 0.05, 0.055, 1)
-    ramp.inputs["B"].default_value = (0.72, 0.73, 0.76, 1)
+    ramp.inputs["B"].default_value = ring
     nt.links.new(ramp.outputs["Result"], bsdf.inputs["Base Color"])
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.7
@@ -1653,6 +1653,36 @@ def leitis_armour():
     for s in ("r", "l"):
         p.torus(J[s + "_el"].lerp(J[s + "_wr"], 0.9), 0.047, 0.006, rot=mat_to(J[s + "_el"], J[s + "_wr"]).to_3x3().to_4x4())
     objs.append(p.obj("leitis_brass", brass()))
+    return objs
+
+
+def mail_hauberk():
+    """A plain mail hauberk (plan mail-armour-item): riveted mail to the elbows and the knees, over a padded collar,
+    sleeve ends and hem of linen, a narrow leather belt."""
+    objs = []
+    g = 0.026
+    p = Parts()
+    torso(p, grow=g, lo=0.9, hi=1.51, arms_to=1)
+    p.loft([flared(0.6, 0.84, g, 0.058), flared(0.7, 0.84, g, 0.046), flared(0.82, 0.84, g, 0.028), flared(0.9, 0.9, g, 0.012),
+            flared(0.98, 0.98, g, 0.0)])
+    _, rx, ry, cy = ring(1.49, g)
+    p.loft([(1.48, rx, ry, cy), (1.515, rx * 0.8, ry * 0.95, cy), (1.55, 0.085, 0.085, cy)])  # the shoulders' slope to the neck
+    for s in ("r", "l"):  # wide sleeves, a little past the elbow
+        p.limb(J[s + "_sh"].lerp(J[s + "_el"], 0.3), J[s + "_el"].lerp(J[s + "_wr"], 0.1), 0.088, 0.084)
+    objs.append(solid(p, "mail_hauberk", mail_material("mail_iron", (0.4, 0.41, 0.44, 1), 0.5), smooth=5))
+    linen = material("hauberk_padding", srgb(150, 128, 92), rough=0.95, noise=0.3, scale=60, bump=0.4)
+    p = Parts()
+    p.torus((0, cy, 1.55), 0.082, 0.012)
+    p.loft([flared(0.58, 0.84, g, 0.055), flared(0.62, 0.84, g, 0.05)])
+    for s in ("r", "l"):
+        p.limb(J[s + "_el"], J[s + "_el"].lerp(J[s + "_wr"], 0.16), 0.074, 0.072)
+    objs.append(solid(p, "hauberk_padding", linen, smooth=3))
+    p = Parts()
+    p.loft([ring(1.0, g + 0.007), ring(1.03, g + 0.007)], power=2.2)
+    objs.append(thicken(p.obj("hauberk_belt", leather_dark()), 0.005))
+    p = Parts()
+    p.box(front_of(1.015, g + 0.014), (0.04, 0.012, 0.042))
+    objs.append(p.obj("hauberk_buckle", brass()))
     return objs
 
 
@@ -2117,6 +2147,7 @@ ITEM_LAYERS = {
     "leather_armour": (lambda: pose(body_armour("leather_armour")), True),
     "fur_armour": (lambda: pose(body_armour("fur_armour")), True),
     "plate_armour": (lambda: pose(body_armour("plate_armour")), True),
+    "mail_hauberk": (lambda: pose(mail_hauberk()), True),
     "knights_plate": (lambda: pose(body_armour("knights_plate")), True),
     "iron_helm": (lambda: pose(helm()), True),
     "round_shield": (lambda: pose(shield()), False),

@@ -215,7 +215,6 @@ TEST_CASE("spell-scrolls: a buff lasts by the scroll's level, not the caster's")
 TEST_CASE("spell-scrolls: dropped on the doll it is handed to the game and stays packed; unread it says why") {
 	const Tables& t = shipped().tables;
 	const PartyTables& pt = shipped().party;
-	const CharacterScreenLayout l = characterScreen();
 	ItemPictures pictures{MEDIA_DIR};
 	Party p = defaultParty(pt);
 	Rng rng{1};

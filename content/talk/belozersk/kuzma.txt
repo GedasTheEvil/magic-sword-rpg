@@ -9,5 +9,6 @@ topic bears Bears
 A bear spear needs a crossbar, or the bear walks up the shaft to shake your hand. I learned that from a man with one.
 
 # design.md Party, Skills: a smith teaches by his trade; two of them, so that Trade stays on the first page.
-learn axe
+# Medium armour: he alone teaches it (plan mail-armour-item).
+learn medium_armour
 learn spear

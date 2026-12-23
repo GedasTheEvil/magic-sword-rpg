@@ -4,7 +4,7 @@
 # magic: the third tier's Light or Dark row alone. A skill's effect comes with the plan that uses it; text: what it
 # does, a sentence (the Skills page's info box, plan character-skills-page). start_item (optional, plan
 # skill-starting-items): an item id a character with the skill starts with, in the grid (never worn; empty:
-# none; medium armour waits for plan mail-armour-item, the schools for their rows). learn_price: the gold a
+# none, as the schools wait for their rows). learn_price: the gold a
 # teacher asks for the skill (none to normal, plan skill-teachers), before the learner's Merchant haggle.
 id	name	group	text	start_item	learn_price	fighter	fighter_champion	fighter_light	fighter_dark	hunter	hunter_tracker	hunter_light	hunter_dark	missionary	missionary_cleric	missionary_light	missionary_dark	sorcerer	sorcerer_elementalist	sorcerer_light	sorcerer_dark	herbalist	herbalist_alchemist	herbalist_light	herbalist_dark
 sword	Sword	weapon	Fighting with swords: each level adds to the attack with a sword.	sword	150	expert	master	grandmaster	grandmaster	expert	expert	master	master												
@@ -16,7 +16,7 @@ staff	Staff	weapon	Fighting with a staff: each level adds to the attack and the 
 bow	Bow	weapon	Shooting with a bow: each level adds to the attack of its arrows.	bow	150	normal	expert	master	master	expert	master	grandmaster	grandmaster	normal	normal	normal	normal	normal	normal	expert	expert	normal	normal	expert	expert
 crossbow	Crossbow	weapon	Shooting with a crossbow: each level adds to the attack of its bolts, slow to span and hard to stop.	crossbow	150	normal	expert	master	master	expert	master	grandmaster	grandmaster	normal	expert	expert	expert	normal	normal	normal	normal	normal	normal	normal	normal
 light_armour	Light armour	armour	Wearing light armour (gambeson, padded linen, fur, leather): each level adds to its armour value.	leather_armour	100	expert	master	master	master	expert	master	grandmaster	grandmaster	expert	master	master	master	expert	expert	master	master	expert	master	master	master
-medium_armour	Medium armour	armour	Wearing medium armour (mail, lamellar, scale): each level adds to its armour value.		200	expert	master	grandmaster	grandmaster	expert	master	master	master	expert	master	grandmaster	grandmaster								
+medium_armour	Medium armour	armour	Wearing medium armour (mail, lamellar, scale): each level adds to its armour value.	mail_hauberk	200	expert	master	grandmaster	grandmaster	expert	master	master	master	expert	master	grandmaster	grandmaster								
 heavy_armour	Heavy armour	armour	Wearing heavy armour (mail with plates, coat of plates, the Order's harness): each level adds to its armour value.		400	expert	master	grandmaster	grandmaster																
 shield	Shield	armour	Fighting with a shield: each level adds to the armour value a shield gives.	round_shield	100	expert	master	grandmaster	grandmaster	normal	expert	expert	expert	expert	master	master	master					normal	expert	expert	expert
 fire	Fire magic	magic	The spells of fire: each level makes them stronger and opens new ones.		200													expert	master	grandmaster	grandmaster				

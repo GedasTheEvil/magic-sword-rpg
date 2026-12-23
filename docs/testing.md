@@ -104,6 +104,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `promotion-quests-fighter`, `-hunter`, `-sorcerer`, `-herbalist`, `-bell`, `-bear` | Sieghard makes a Champion, Tikhon two Trackers; Tarvydas takes the Proof of fire for a quarter, "(1 of 4)" in the log; Milda takes two lots at once; the broken bell picked up into a pack; the old bear comes, strikes and dies (plan promotion-quests) |
 | `alchemy-master`, `alchemy-master-promotion` | a master brews the Potion of the falcon and the Tempering oil, hardens a sword once, not twice; saved and loaded; Milda's four lots make the Herbalist an Alchemist |
 | `order-shops` | Ritterburg's armoury: the crossbow lesson tile and a crossbow bought (plan order-shops) |
+| `mail-armour-item` | a mail hauberk refused without the skill, then worn; Kuzma's Medium armour lesson tile (plan mail-armour-item) |
 | `coach-schedules-none` | Laumkiemis' stable on a day with no coach: no tile, "No coach leaves today." (plan coach-schedules) |
 | `bog-cave` | through the door in the bog's hummock into the bog cave and out again (plan bog-cave) |
 | `dukes-errand`, `-lord`, `-deed` | the duke's one tile gives three letters and 300 gold, kept by a save; Konrad takes his letter and answers; the three answers for the deed (plan dukes-errand) |

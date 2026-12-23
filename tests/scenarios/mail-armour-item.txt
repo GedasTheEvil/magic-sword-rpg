@@ -1,0 +1,40 @@
+# Plan mail-armour-item: Bruno, who knows medium armour, puts the mail hauberk on, Eglė, who does not, cannot; Kuzma
+# in Belozersk teaches Darius the skill.
+map belozersk
+know slavic
+size 1280x720
+time 11:00
+weather clear
+gold 3000
+at 291.35 285.19
+face 134
+skill 3 medium_armour normal
+give 3 mail_hauberk
+give 4 mail_hauberk
+character 4
+wait 3
+drag 33 21 75 35
+wait 2
+expect worn 4 == 0
+shot refused
+key 3
+wait 2
+drag 33 21 75 35
+wait 2
+expect worn 3 == 1
+shot doll
+key 1
+wait 1
+key Escape
+wait 2
+use
+wait 2
+expect npc == kuzma
+click 79 59.5
+wait 2
+expect gold < 3000
+shot lesson
+click 72.7 68.3
+wait 2
+expect topic == buy
+shot shelf

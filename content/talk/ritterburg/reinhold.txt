@@ -1,6 +1,10 @@
 # Master Reinhold, the armourer of Ritterburg (plan order-shops): the only one who sells crossbows and teaches the
-# skill. He speaks Germanic and the Olden tongue. His lessons follow his stock (no `learn` lines, plan
-# skill-teachers); no topics, so that Trade stays on the first page.
+# skill. He speaks Germanic and the Olden tongue. Three lessons and no topics, so that Trade stays on
+# the first page: medium armour, which he sells too, is Kuzma's to teach (plan mail-armour-item).
 greeting
 Stand up straight. Hm. I can fit you, all of you. Outside this town you will find no crossbow for sale and no one to
 teach it: a week of practice, and a farmer can stop a knight. That is why the commander counts my bolts.
+
+learn crossbow
+learn heavy_armour
+learn shield

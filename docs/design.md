@@ -124,8 +124,8 @@ the main street's houses four traders who speak Germanic and the Olden tongue: A
 every normal spell of the elemental and self schools, two of each, to anyone: the Order keeps no guilds; a book still
 needs the school's skill, letters and Latin), Kunigunde's inn the Crossed Keys (meal 3, bed 8, disarm traps), the
 merchant Dieter (potions, clothes, jewellery, prayer books; identify item), the armourer Reinhold (crossbows, plate, the
-knight's plate; repairs and buys armour and bows; teaches crossbow, heavy armour and shield, the only teacher of the
-crossbow). None rests on the seventh day, as no shop does.
+knight's plate, mail hauberks; repairs and buys armour and bows; teaches crossbow, heavy armour and shield, the
+only teacher of the three). None rests on the seventh day, as no shop does.
 
 **The duke's sign** (the user, 2026-12-20; plan [leitis-gear](plan/solved/leitis-gear.feature.md)): yellow on red,
 a mix of Baltic (the duke's people) and Roman (the origin of nobility), as the real Columns of Gediminas are partly
@@ -1085,7 +1085,10 @@ and their type ("Unknown sword"); their magic (bonuses, effects) does not work u
 unidentified-items). Combat numbers as MM's:
 a weapon's skill, damage dice, attack bonus, two-handed; armour's skill (light_armour, medium_armour, heavy_armour,
 shield; plan character-skills-page) and armour value; any rank of the skill uses an item, unless its table gives an
-optional rank requirement (user, 2026-12-11; plan item-skill-ranks).
+optional rank requirement (user, 2026-12-11; plan item-skill-ranks). Every weapon and armour skill has at least one item
+of the normal rank (the user, 2026-12-13; plan [mail-armour-item](plan/mail-armour-item.feature.md)):
+medium armour's is the mail hauberk (armour 10, 120 gold), its starting item too, sold by the smiths Reinhold and
+Kuzma; Kuzma alone teaches the skill (with spear; Reinhold's three lessons fill his tiles).
 
 **Readable items** (plan [invitation-letter](plan/solved/invitation-letter.feature.md)): a book or quest item names a
 `text`, `content/texts/<group>/<id>.txt` (plain lines, a blank line between paragraphs, `#` comments); its right-click
@@ -1456,8 +1459,8 @@ books, runes and scrolls for 20), the smith Gailius (the village smith's kind of
 20 %) and Visvaldas of the Guild of Earth (below). Not yet: restocking. Belozersk's (plan
 [slavic-shops](plan/slavic-shops.feature.md); the agent's choice): the trader Zavid (sable furs 80 gold, fox furs 30,
 beeswax 12, honey 8, potions, antidotes, bottles, cloaks, boots, belts, knives; buys and identifies all but books,
-runes and scrolls for 20), the smith Kuzma (Kernavė's kind of arms, a composite bow, leather and fur armour, no plate
-or crossbow; repairs at 20 %) and the tavern keeper Lyubava (food, 3 gold a meal; a bed, 8).
+runes and scrolls for 20), the smith Kuzma (Kernavė's kind of arms, a composite bow, leather and fur armour, a mail
+hauberk, no plate or crossbow; repairs at 20 %) and the tavern keeper Lyubava (food, 3 gold a meal; a bed, 8).
 
 A keeper with a `bed` price has a **Rent a room for N** tile after Buy food (plan
 [tavern-bed](plan/solved/tavern-bed.feature.md); the agent's choices): the gold, then a night as a rest gives it
