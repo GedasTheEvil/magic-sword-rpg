@@ -27,7 +27,9 @@ This plan builds the promotion and the five second-tier quests.
     gives the party an allowance to hire craftsmen, who rebuild the church in the party's own land, at its fort, but do
     not complete it: plan [fort-church](fort-church.feature.draft.opus.md). The bell stays in repairs until the third
     promotion's quest, where the archbishop hands it over (plan [fort-temple](fort-temple.feature.draft.opus.md)).
-  * Open: when the Missionary becomes a Cleric, at the bell or once the church stands. The fort is not in the game yet.
+  * Two parts (the user, 2026-12-23): the bell can be returned before the fort is the party's, and pays a part of the
+    experience; the promotion comes only with the second part, the craftsmen brought and the church rebuilt. This plan
+    builds the first part; the second waits for plan fort-church.
   * The story, told by the giver only: a simple merchant carted the bell; wolves attacked the wagon, the
     horses bolted, the bell fell on the rocks and broke. The merchant ran, is too ashamed to come back and hides
     somewhere; the party never meets him.
@@ -41,11 +43,20 @@ This plan builds the promotion and the five second-tier quests.
   bear (confirmed by the user, 2026-12-20), a new model, a single monster row, far stronger than the wolves, in a
   Slavic forest near the town; a `kill` goal on that monster.
 * The Sorcerer's (the user, 2026-12-20, an idea): four "Proofs" of the elements from four dungeons, plan
-  [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md) (on hold). For now the quest asks for the Proof of fire alone
-  (the user, 2026-12-23), the quest item at the end of plan
-  [fire-proving-grounds](fire-proving-grounds.feature.draft.opus.md); the other three join as their dungeons are built.
-  Who was promoted before stays promoted.
-* This plan builds the mechanism and all five quests (the user, 2026-12-23).
+  [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md) (on hold). The proofs can be brought all at once
+  or one by one (the user, 2026-12-23): each pays a quarter of the experience, the promotion comes with the fourth. The
+  first is the Proof of fire, the quest item at the end of plan
+  [fire-proving-grounds](fire-proving-grounds.feature.draft.opus.md); the other three wait for their dungeons, so no
+  Sorcerer is promoted before those are built.
+* **Quests in stages** (the user, 2026-12-23), so that a long quest pays something early. Two kinds:
+  * parts in order (the Missionary's): each part has its own goal, texts and share of the experience; the next opens when
+    the one before is done. The `needs` column of `quests.tsv` may carry it already: a row per part.
+  * pieces in any order (the Sorcerer's proofs): a `bring` goal whose items are taken one by one, each paying its share;
+    several at once pay together. The pieces given are saved: a new tag, none for old saves.
+  * The promotion, the award and any gold come with the last stage. The log says what is still missing ("Proofs brought:
+    fire. Missing: air, water, earth.").
+* This plan builds the mechanism, the stages, the Fighter's, the Hunter's and the Herbalist's whole quests, the
+  Missionary's first part and the Sorcerer's quest with the pieces that exist.
 * **Tier 2 only** (the user, 2026-12-23): the third tier comes later, not in this plan. These givers promote to the second
   tier; who gives the third: plan [path-choice](path-choice.feature.draft.opus.md). The Hunter's giver in Belozersk is a
   hunter and neutral, neither for the Order nor for the Balts: his talk takes no side. Write this, the

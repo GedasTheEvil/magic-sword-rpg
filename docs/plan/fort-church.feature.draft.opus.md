@@ -15,6 +15,8 @@ on the Pagan path ([game-lore.md](../game-lore.md#the-path-and-betrayal)).
   church, who takes it for repairs (plan [promotion-quests](promotion-quests.feature.draft.opus.md)).
 * For the bell the party gets an allowance to hire craftsmen, the Order's investment: they rebuild the church in the
   party's own land, at its fort. It is not completed: bare, no bell, before the path choice.
+* The promotion to Cleric comes here, when the church stands, not at the bell. The party can return the bell long before
+  it holds the fort; the monk's second part then waits for the party's own land.
 * The giver is Kernavė's monk, not Ritterburg's prior.
 * Completing it is the third promotion's quest: plan [fort-temple](fort-temple.feature.draft.opus.md).
 
