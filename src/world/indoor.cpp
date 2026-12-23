@@ -248,6 +248,9 @@ void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors
 	else if (keyword == "decor") {
 		if (const std::optional<PlacedDecor> d = readPlacedDecor(line, true, errors))
 			map.decor.push_back(*d);
+	} else if (keyword == "item") {
+		if (std::optional<LyingItem> item = readLyingItem(line, true, errors))
+			map.items.push_back(std::move(*item));
 	} else if (keyword == "monster") {
 		if (const std::optional<PlacedMonster> m = readPlacedMonster(line, true, errors))
 			map.monsters.push_back(*m);
@@ -657,7 +660,8 @@ IndoorMap parseIndoorText(std::string_view text, MapErrors& errors) {
 	Seen seen;
 	for (const MapLine& line : splitMapLines(text))
 		readLine(line, map, seen, errors);
-	checkLineIds(map.monsters, errors); // plan game-state-complete
+	checkLineIds(map.monsters, errors);
+	checkLineIds(map.items, errors); // plan game-state-complete
 	if (map.header.name.line == 0)
 		errors.addFile("no 'indoor NAME' line");
 	if (seen.textures == 0)
@@ -695,6 +699,9 @@ void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) 
 			errors.add(d.line, "unknown decor '" + d.id + "' (not in decor.tsv)");
 		checkInside(map, d.x, d.y, d.z, d.line, "decor " + d.id, errors);
 	}
+	checkLyingItems(map.items, tables, errors); // plan promotion-quests
+	for (const LyingItem& i : map.items)
+		checkInside(map, i.x, i.y, i.z, i.line, "item " + i.item, errors);
 	for (const PlacedMonster& m : map.monsters) {
 		if (tables.monster(m.id) == nullptr)
 			errors.add(m.line, "unknown monster '" + m.id + "' (not in monsters.tsv)");

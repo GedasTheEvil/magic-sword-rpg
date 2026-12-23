@@ -231,7 +231,7 @@ void Exploration::pickPlant(int spot) {
 	const ItemRow& item = *g.forage.spots()[static_cast<size_t>(spot)].item;
 	const int who = g.forage
 						.pick(static_cast<size_t>(spot), p_.tables, g.party, g.selected, itemCellsOf(item, MEDIA_DIR));
-	ui::message(pickText(g.party, item, who));
+	ui::message(pickText(g.party, g.forage.spots()[static_cast<size_t>(spot)], who));
 }
 
 int Exploration::plantAt(const ViewRay& ray) const {
@@ -243,7 +243,7 @@ int Exploration::plantAt(const ViewRay& ray) const {
 			continue;
 		const ForageSpot& f = forage.spots()[i];
 		// A ball round the plant: low and wide.
-		constexpr float LIFT = 0.25f, R = 0.45f;
+		constexpr float LIFT = 0.25f, R = 0.45f; // (a lying item too)
 		const float cx = f.x - ray.x, cy = f.y + LIFT - ray.y, cz = f.z - ray.z;
 		const float t = cx * ray.dx + cy * ray.dy + cz * ray.dz;
 		if (t <= 0.f || t >= bestT)
@@ -1099,7 +1099,7 @@ void Exploration::updateHints() {
 			p_.scene.standing[p_.scene.plants[i]].hidden = forage.picked(i);
 	const int plant = forage.inReach(cam.body.x, cam.body.z, cam.yawDeg);
 	if (plant >= 0 && plantNear_ < 0)
-		ui::message(plantHint(p_.game.party, *forage.spots()[static_cast<size_t>(plant)].plant));
+		ui::message(plantHint(p_.game.party, forage.spots()[static_cast<size_t>(plant)]));
 	plantNear_ = plant;
 }
 

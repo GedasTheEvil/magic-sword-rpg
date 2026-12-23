@@ -214,7 +214,10 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 			readWalker(line, text, errors);
 		else if (keyword == "forage")
 			readForage(line, text, errors);
-		else if (keyword == "door")
+		else if (keyword == "item") {
+			if (std::optional<LyingItem> item = readLyingItem(line, false, errors))
+				text.items.push_back(std::move(*item));
+		} else if (keyword == "door")
 			readDoor(line, text, errors);
 		else if (keyword == "sacred")
 			readSacred(line, text, errors);
@@ -223,6 +226,7 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 	}
 	checkLineIds(text.monsters, errors); // plan game-state-complete
 	checkLineIds(text.forage, errors);
+	checkLineIds(text.items, errors);
 	if (text.header.name.line == 0)
 		errors.addFile("no 'region NAME' line");
 	if (seen.heights == 0)
@@ -254,6 +258,7 @@ void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& err
 		else if (row->plant.empty())
 			errors.add(f.line, "'" + f.item + "' has no plant in reagents.tsv: not foraged");
 	}
+	checkLyingItems(text.items, tables, errors);
 }
 
 std::vector<std::pair<float, float>> forageSpread(const PlacedForage& f) {
@@ -367,6 +372,8 @@ void buildRegion(
 	}
 	for (const PlacedForage& f : text.forage)
 		checkInside(region, f.x, f.z, f.line, ("forage " + f.item + " is").c_str(), errors);
+	for (const LyingItem& i : text.items)
+		checkInside(region, i.x, i.z, i.line, ("item " + i.item + " is").c_str(), errors);
 	for (const RegionDoor& d : text.doors)
 		checkInside(region, d.x, d.z, d.line, "the door is", errors);
 }

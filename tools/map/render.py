@@ -93,6 +93,8 @@ def parse(text):
             elif k == "forage":
                 out["forage"].append((w[1], float(w[2]), float(w[3]), int(opts.get("count", 1)),
                                       float(opts.get("radius", 0))))
+            elif k == "item":  # plan promotion-quests: drawn as a forage spot
+                out["forage"].append((w[1], float(w[2]), float(w[3]), 1, 0.0))
             elif k == "door":
                 out["doors"].append((float(w[1]), float(w[2]), " ".join(w[3:])))
         except (IndexError, ValueError):

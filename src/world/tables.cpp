@@ -153,7 +153,7 @@ constexpr TsvColumn POTION[] = {
 	{"coat_drain"}
 };
 constexpr TsvColumn REAGENT[] = {{"plant"}, {"power"}}; // plans foraging, alchemy-elements
-constexpr TsvColumn QUEST[] = {{"text"}}; // a readable one: the duke's letter (plan invitation-letter)
+constexpr TsvColumn QUEST[] = {{"text"}, {"lies"}}; // a readable one: the duke's letter (plan invitation-letter)
 
 std::vector<TsvColumn> itemColumns(ItemKind kind) {
 	std::vector<TsvColumn> columns(std::begin(COMMON), std::end(COMMON));
@@ -803,8 +803,10 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 			if (item.script == Script::None)
 				r.error("script", "a scroll is in letters or runes");
 		}
-		if (kind == ItemKind::Quest)
+		if (kind == ItemKind::Quest) {
 			item.text = r.id("text");
+			item.lies = r.id("lies");
+		}
 		if (kind == ItemKind::Reagent) {
 			item.plant = r.id("plant");
 			item.power = r.integer("power", 0, 1000, 1);
@@ -1083,6 +1085,10 @@ void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors) {
 		}
 		if (!item.plant.empty() && tables.decorRow(item.plant) == nullptr) {
 			errors.add(item.line, "plant: '" + item.plant + "' is not in decor.tsv");
+			continue;
+		}
+		if (!item.lies.empty() && tables.decorRow(item.lies) == nullptr) {
+			errors.add(item.line, "lies: '" + item.lies + "' is not in decor.tsv");
 			continue;
 		}
 		if (!item.teaches.empty() && tables.spell(item.teaches) == nullptr) { // plan magic-normal-spells

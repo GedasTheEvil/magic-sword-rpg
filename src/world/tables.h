@@ -398,6 +398,7 @@ struct ItemRow {
 	bool coatDrain = false; // plan alchemy-elements: no damage on the hit, a drain of so much health a tick after it
 	std::string says; // what the drinker notices, after the drink's line ("it tastes of nothing"); empty: nothing
 	std::string plant; // reagents (plan foraging): the decor row a `forage` line draws where it grows; empty: none
+	std::string lies; // a quest item (plan promotion-quests): the decor row an `item` line of a map draws; empty: none
 	int line = 0;
 };
 

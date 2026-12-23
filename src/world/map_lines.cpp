@@ -1,4 +1,5 @@
 #include "map_lines.h"
+#include "tables.h"
 
 #include <algorithm>
 #include <array>
@@ -225,6 +226,29 @@ std::optional<PlacedDecor> readPlacedDecor(const MapLine& line, bool withY, MapE
 	if (!r.ok())
 		return std::nullopt;
 	return d;
+}
+
+std::optional<LyingItem> readLyingItem(const MapLine& line, bool withY, MapErrors& errors) {
+	LineReader r(line, errors, withY ? "item ID X Y Z [yaw DEG] [id KEY]" : "item ID X Z [yaw DEG] [id KEY]");
+	const size_t zAt = withY ? 4 : 3;
+	LyingItem i{r.word(1), r.number(2, "x"), r.number(zAt, "z"), r.optionNumber("yaw", 0.f), line.number, 0.f, {}};
+	if (withY)
+		i.y = r.number(3, "y");
+	const std::optional<std::string> key = readLineId(r, line.number, errors);
+	if (!r.ok() || !key)
+		return std::nullopt;
+	i.key = *key;
+	return i;
+}
+
+void checkLyingItems(const std::vector<LyingItem>& items, const Tables& tables, MapErrors& errors) {
+	for (const LyingItem& i : items) {
+		const ItemRow* row = tables.item(i.item);
+		if (row == nullptr)
+			errors.add(i.line, "unknown item '" + i.item + "' (not in items/)");
+		else if (row->lies.empty())
+			errors.add(i.line, "'" + i.item + "' has no `lies` decor in its items/ file: nothing to draw");
+	}
 }
 
 std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, MapErrors& errors) {

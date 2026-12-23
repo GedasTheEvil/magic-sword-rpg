@@ -148,6 +148,7 @@ TEST_CASE("forage pick: into the selected one's grid, else the next one's; a ful
 	ForageState f;
 	const ItemRow* item = tables().item("chanterelle");
 	const DecorRow* plant = tables().decorRow("plant_chanterelle");
+	const ForageSpot spot{item, plant};
 	f.enter(MapState{}, keyed({{item, plant, 0.f, 0.f}, {item, plant, 1.f, 0.f}, {item, plant, 2.f, 0.f}}));
 	Party party = emptyParty();
 	CHECK(f.left() == 3);
@@ -157,7 +158,7 @@ TEST_CASE("forage pick: into the selected one's grid, else the next one's; a ful
 	CHECK(f.picked(0));
 	CHECK(f.left() == 2);
 	CHECK(f.pick(0, tables(), party, 2, {}) == -1); // once
-	CHECK(pickText(party, *item, 2) == party.members[2].name + " picks Chanterelle");
+	CHECK(pickText(party, spot, 2) == party.members[2].name + " picks Chanterelle");
 
 	fill(party, 3); // the selected one full: the next, round to the first
 	CHECK(f.pick(1, tables(), party, 3, {}) == 0);
@@ -165,24 +166,25 @@ TEST_CASE("forage pick: into the selected one's grid, else the next one's; a ful
 		fill(party, m);
 	CHECK(f.pick(2, tables(), party, 0, {}) == -1);
 	CHECK_FALSE(f.picked(2));
-	CHECK(pickText(party, *item, -1) == "No room for the Chanterelle");
+	CHECK(pickText(party, spot, -1) == "No room for the Chanterelle");
 }
 
 TEST_CASE("forage knowledge (plan foraging-knowledge): no conscious member knows foraging, nothing is picked") {
 	ForageState f;
 	const ItemRow* item = tables().item("chanterelle");
 	const DecorRow* plant = tables().decorRow("plant_chanterelle");
+	const ForageSpot spot{item, plant};
 	f.enter(MapState{}, keyed({{item, plant, 0.f, 0.f}}));
 	Party party = emptyParty();
 	REQUIRE(canForage(party)); // Rūta, the herbalist
-	CHECK(plantHint(party, *plant) == plant->name + ": Space to pick");
+	CHECK(plantHint(party, spot) == plant->name + ": Space to pick");
 	std::erase(party.members[1].awards, std::string(FORAGING));
 	CHECK_FALSE(canForage(party));
-	CHECK(plantHint(party, *plant) == plant->name + ": nobody in the party knows how to pick it");
+	CHECK(plantHint(party, spot) == plant->name + ": nobody in the party knows how to pick it");
 	CHECK(f.pick(0, tables(), party, 0, {}) == -1);
 	CHECK_FALSE(f.picked(0));
 	CHECK(party.members[0].inventory.items().empty());
-	CHECK(pickText(party, *item, -1) == "Nobody in the party knows how to forage the Chanterelle");
+	CHECK(pickText(party, spot, -1) == "Nobody in the party knows how to forage the Chanterelle");
 	party.members[3].awards.emplace_back(FORAGING); // learned from Žieda
 	CHECK(f.pick(0, tables(), party, 0, {}) == 0);
 	party.members[3].health = 0; // unconscious: the party no longer knows it
@@ -219,4 +221,56 @@ TEST_CASE("forage: the shipped Pagirys grows every reagent, enough for the herb 
 		CHECK_MESSAGE(std::ranges::any_of(spots, [&](const ForageSpot& s) { return s.item->id == id; }), id);
 	CHECK(std::ranges::count_if(spots, [](const ForageSpot& s) { return s.item->id == "chanterelle"; }) >= 5);
 	CHECK(std::ranges::count_if(spots, [](const ForageSpot& s) { return s.item->id == "bilberry"; }) >= 5);
+}
+
+// plan promotion-quests: `item` lines, an item lying on a map (a quest's bell by the road).
+TEST_CASE("lying items: read outdoors and indoors, taken once by anyone, saved by their key") {
+	MapErrors errors("m");
+	const std::vector<MapLine> lines = splitMapLines("item bell 3 4 yaw 90 id bell_road\nitem bell 1 0.5 2");
+	REQUIRE(lines.size() == 2);
+	const std::optional<LyingItem> out = readLyingItem(lines[0], false, errors);
+	const std::optional<LyingItem> in = readLyingItem(lines[1], true, errors);
+	REQUIRE(out);
+	REQUIRE(in);
+	CHECK(out->yawDeg == 90.f);
+	CHECK(out->key == "bell_road");
+	CHECK(in->y == 0.5f);
+	CHECK(in->z == 2.f);
+
+	ItemRow row;
+	row.id = "bell";
+	row.name = "Bell";
+	row.kind = ItemKind::Quest;
+	Tables t = tables();
+	t.items.push_back(row);
+	checkLyingItems({*out}, t, errors); // nothing to draw
+	CHECK(errors.all().size() == 1);
+	t.items.back().lies = "plant_chanterelle";
+	checkLyingItems({*out, *in}, t, errors);
+	CHECK(errors.all().size() == 1);
+
+	const std::vector<ForageSpot> spots = lyingSpots({*out, *in}, t);
+	REQUIRE(spots.size() == 2);
+	CHECK(spots[0].key != spots[1].key);
+	Party party = emptyParty();
+	for (Character& c : party.members)
+		std::erase(c.awards, std::string(FORAGING));
+	ForageState f;
+	f.enter(MapState{}, spots);
+	CHECK(f.left() == 0); // no plants
+	CHECK(plantHint(party, spots[0]) == "Bell: Space to pick up");
+	CHECK(f.inReach(3.f, 5.f, 0.f) == 0);
+	CHECK(f.pick(0, t, party, 1, {}) == 1);
+	CHECK(pickText(party, spots[0], 1) == party.members[1].name + " picks up the Bell");
+	CHECK(f.pick(0, t, party, 1, {}) == -1);
+	MapState state;
+	f.store(state);
+	ForageState again; // back on the map
+	again.enter(state, spots);
+	CHECK(again.picked(0));
+	CHECK_FALSE(again.picked(1));
+	for (int m = 0; m < PARTY_SIZE; m++)
+		fill(party, m);
+	CHECK(again.pick(1, t, party, 0, {}) == -1);
+	CHECK(pickText(party, spots[1], -1) == "No room for the Bell");
 }

@@ -157,7 +157,8 @@ std::unique_ptr<World> LoadWorld(
 	std::vector<std::string>& errors,
 	const MapStates* maps = nullptr
 );
-// The region's forage spots on its ground (plan foraging): forageSpots with their heights; none indoors.
+// The map's forage spots on its ground (plan foraging: forageSpots with their heights; none indoors) and its lying
+// items (plan promotion-quests: lyingSpots).
 std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables);
 // The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
 int ShowWorldSteps(const World& world);

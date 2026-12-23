@@ -827,10 +827,15 @@ one cell's centre to the next. `start X Z [yaw DEG]` is where `bin/game --map` p
 looks north, 90 west). `decor ID` is a row of `content/tables/decor.tsv` (its model in metres), `monster ID` a row of
 `monsters.tsv` (its model, texture and size); an unknown id is a load error with its line. A size over 256 cells, a
 surface index without its legend line and a placed thing outside the region are load errors. A `monster` line (indoors
-too) or a `forage` line may end in `id KEY` (lower-case letters, digits, `_`; once per map and kind): the stable key a save
+too), an `item` or a `forage` line may end in `id KEY` (lower-case letters, digits, `_`; once per map and kind): the stable key a save
 names its kills and picks by (plan game-state-complete; development.md, Saved data). Without one the key is the row id
 and its ordinal among that row's lines (`rat:2`), so a line added before another of the same row moves the later
 ones' keys: give the lines an `id` once saves exist and lines get added.
+
+`item ID X Z [yaw DEG] [id KEY]` (indoors `X Y Z`; plan promotion-quests) lays a quest item on the ground, drawn as
+the decor row its `lies` cell names (`items/quest.tsv`): picked up once, by anyone, with the use key or a click within
+2.5 m, into the selected one's grid or the next one's with room; with room nowhere it stays ("No room for the ...").
+It lies there whether its quest is given or not.
 
 **Indoor maps.** Sectors, as Doom and Build: 2D polygons with a floor and a ceiling height (slopes allowed), walls
 between them. Sectors may overlap in plan view when their height ranges do not (a gallery over a hall, a bridge over a

@@ -494,10 +494,14 @@ const std::vector<PlacedDecor>& decorOf(const World& world) {
 }
 
 std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables) {
+	if (const auto* indoors = std::get_if<Indoors>(&world))
+		return lyingSpots(indoors->map.items, tables);
 	const auto* outdoors = std::get_if<Outdoors>(&world);
 	if (outdoors == nullptr)
 		return {};
 	std::vector<ForageSpot> spots = forageSpots(outdoors->region.text, tables);
+	const std::vector<ForageSpot> items = lyingSpots(outdoors->region.text.items, tables); // plan promotion-quests
+	spots.insert(spots.end(), items.begin(), items.end());
 	for (ForageSpot& f : spots)
 		f.y = outdoors->region.heightAt(f.x, f.z);
 	return spots;
@@ -542,14 +546,13 @@ Scene ShowWorld(
 		scene.minimap.decor.push_back({d.x, d.z});
 	if (const auto* indoors = std::get_if<Indoors>(&world))
 		scene.doors = doorSpots(indoors->map);
-	else if (outdoors != nullptr) {
+	else if (outdoors != nullptr)
 		scene.doors = doorSpots(outdoors->region);
-		for (const ForageSpot& f : ForageSpotsOf(world, tables)) { // plan foraging: drawn until picked
-			Shared* s = loadShared(models, "decor", f.plant->model, f.plant->texture, errors);
-			scene.plants.push_back(s != nullptr ? scene.standing.size() : NO_PLANT);
-			if (s != nullptr)
-				scene.standing.push_back({s, f.x, f.y, f.z, f.yawDeg});
-		}
+	for (const ForageSpot& f : ForageSpotsOf(world, tables)) { // plan foraging: drawn until picked
+		Shared* s = loadShared(models, "decor", f.plant->model, f.plant->texture, errors);
+		scene.plants.push_back(s != nullptr ? scene.standing.size() : NO_PLANT);
+		if (s != nullptr)
+			scene.standing.push_back({s, f.x, f.y, f.z, f.yawDeg});
 	}
 	return scene;
 }

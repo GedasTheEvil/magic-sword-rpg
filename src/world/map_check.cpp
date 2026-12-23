@@ -527,6 +527,11 @@ MapReport checkRegionMap(const CheckedMap& map, const Region& region, const Find
 					return std::hypot(b.x - x, b.z - z) <= FORAGE_REACH;
 				}))
 				errors.add(f.line, "forage " + f.item + " at " + at(x, z) + " is out of reach");
+	for (const LyingItem& i : region.text.items)
+		if (std::ranges::none_of(reach.nodes, [&](const Body& b) {
+				return std::hypot(b.x - i.x, b.z - i.z) <= FORAGE_REACH;
+			}))
+			errors.add(i.line, "item " + i.item + " at " + at(i.x, i.z) + " is out of reach");
 	if (ways.empty())
 		ways = seeds; // a region with no way out at all: its arrivals are where it is left
 	reportTraps(reach, seeds, seedNames, ways, errors);

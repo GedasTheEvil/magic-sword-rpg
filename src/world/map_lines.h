@@ -40,7 +40,19 @@ struct PlacedDecor {
 	float y = 0.f; // indoors the model's base; outdoors unused (the ground's height)
 };
 
+// An item lying on a map (plan promotion-quests: a quest's, the broken bell by the road): `item ID X Z [yaw DEG] [id
+// KEY]` outdoors (on the ground), `item ID X Y Z ...` indoors. Drawn as its row's `lies` decor row, taken once
+// (src/rules/forage.h). `id`: its stable key (lineKey).
+struct LyingItem {
+	std::string item; // an items/ row with a `lies`
+	float x = 0.f, z = 0.f, yawDeg = 0.f;
+	int line = 0;
+	float y = 0.f; // indoors its base; outdoors unused (the ground's height)
+	std::string key; // its `id` option; empty: none given
+};
+
 class MapErrors;
+struct Tables;
 
 // One map line of the header (plan map-common): its value and its line; line 0: not in the file (none, or inherited).
 struct HeaderValue {
@@ -118,6 +130,9 @@ class LineReader {
 // monster's `wander`. None after an error (added).
 std::optional<PlacedDecor> readPlacedDecor(const MapLine& line, bool withY, MapErrors& errors);
 std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, MapErrors& errors);
+std::optional<LyingItem> readLyingItem(const MapLine& line, bool withY, MapErrors& errors);
+// Each one's item in items/ with a `lies` decor row; else an error on its line.
+void checkLyingItems(const std::vector<LyingItem>& items, const Tables& tables, MapErrors& errors);
 
 // Stable keys (plan game-state-complete, development.md Saved data): what a save names a placed line's things by
 // (a monster's kill, a forage spot's pick), kept when a line is added or moved. A line's key is its `id KEY` option
