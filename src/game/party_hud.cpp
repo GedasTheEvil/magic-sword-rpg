@@ -124,8 +124,6 @@ void PartyHud::load() {
 	spellbookIcon_.ClampToEdge();
 	conditionIcons_.LoadPNG(MEDIA_DIR "textures/ui/conditions.png", TexFilter::Flat);
 	conditionIcons_.ClampToEdge();
-	hudIcons_.LoadPNG(MEDIA_DIR "textures/ui/hud_icons.png", TexFilter::Flat);
-	hudIcons_.ClampToEdge();
 }
 
 void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
@@ -398,12 +396,13 @@ void drawSky(const Rect& r, int dayOfYear, double minuteOfDay) {
 // The food and gold counts (plan hud-food-gold): an icon, the number right of it.
 void PartyHud::counts(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {
 	const Rect rows[2] = {layout.food, layout.gold};
+	const char* const icons[2] = {"food", "gold"};
 	const std::string texts[2] = {ui::countText(frame.game->party.food), ui::countText(frame.game->party.gold)};
 	for (int i = 0; i < 2; i++) {
 		const Rect& r = rows[i];
 		ui::field(r, 1.f);
 		ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
-		ui::atlasIcon({r.x + 0.2f, r.y, r.h, r.h}, hudIcons_.ID(), i, 2, 1, {1.f, 1.f, 1.f});
+		ui::texturedRect({r.x + 0.2f, r.y, r.h, r.h}, countIcons_.texture(icons[i]), {1.f, 1.f, 1.f});
 	}
 	ui::beginText();
 	for (int i = 0; i < 2; i++) {

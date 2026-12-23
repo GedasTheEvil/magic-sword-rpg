@@ -1,5 +1,5 @@
-"""The UI's icons as small models (plan talk-tile-icons): a gold coin and a sealed scroll, rendered to pictures by
-tools/ui_icons.py. Not game models: nothing is exported (no .glb, no .md3).
+"""The UI's icons as small models (plan talk-tile-icons): a gold coin and a sealed scroll, the party bar's
+food and gold (plan hud-icons-rendered), rendered to pictures by tools/ui_icons.py. Not game models: nothing is exported (no .glb, no .md3).
 
     CLI:  blender -b --python tools/blender/models/ui_icons.py -- OUT_DIR [--only coin,quest] [--size 512]
           writes OUT_DIR/<icon>.png, transparent background (tools/ui_icons.py runs it, crops and scales)
@@ -117,10 +117,33 @@ def gold():
     coin_at((66, 0, 16), (0.62, -1.35, 0.95))
 
 
-def loaf(width, height, depth, at):
+def floured(name, rgb, flour):
+    """A crust: `rgb`, flour in patches where it faces up."""
+    m = material(name, rgb, 0.95)
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 3.2, 1.5
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["Object"], noise.inputs["Vector"])
+    normal = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(nodes.new("ShaderNodeNewGeometry").outputs["Normal"], normal.inputs["Vector"])
+    add = nodes.new("ShaderNodeMath")  # up-facing + noise, cut sharply
+    links.new(normal.outputs["Z"], add.inputs[0])
+    links.new(noise.outputs["Fac"], add.inputs[1])
+    ramp = nodes.new("ShaderNodeMapRange")
+    ramp.inputs["From Min"].default_value, ramp.inputs["From Max"].default_value = 1.22, 1.34
+    links.new(add.outputs["Value"], ramp.inputs["Value"])
+    mix = nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs["A"].default_value, mix.inputs["B"].default_value = (*rgb, 1), (*flour, 1)
+    links.new(ramp.outputs["Result"], mix.inputs["Factor"])
+    links.new(mix.outputs["Result"], nodes["Principled BSDF"].inputs["Base Color"])
+    return m
+
+
+def loaf(width, height, depth, at, turn):
     """Half a round loaf of black bread: a dark crust floured on top, its cut face to the viewer."""
-    crust = material("crust", (0.085, 0.030, 0.012), 0.9)
-    crumb = material("crumb", (0.36, 0.145, 0.045), 0.95)
+    crust = floured("crust", (0.075, 0.028, 0.012), (0.58, 0.43, 0.27))
+    crumb = material("crumb", (0.30, 0.105, 0.030), 0.95)
     # The cut's outline: a flat base with round corners, a high dome.
     outline = []
     for i in range(48):
@@ -140,26 +163,42 @@ def loaf(width, height, depth, at):
     mid = 0.45 * height
     face = [(x * 0.87, -0.01, mid + (z - mid) * 0.85) for x, z in outline]
     cut = mesh_object("crumb", face, [tuple(range(n))], crumb)
-    for o in (body, cut):
-        o.location = at
-
-
-def box(name, x0, x1, y0, y1, z0, z1, mat, bevel):
-    verts = [(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
-    faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
-    return mesh_object(name, verts, faces, mat, bevel)
+    turned([body, cut], turn).location = at
 
 
 def lasiniai(width, height, depth, at, turn):
-    """A slab of smoked back fat: white, a brown rind on top, one red streak of meat, thicker than a real one."""
-    fat = material("fat", (0.90, 0.80, 0.68), 0.5)
-    rind = material("rind", (0.30, 0.105, 0.025), 0.6)
+    """A slab of smoked back fat: white, a thin dark rind on top, two broken red streaks, thicker than real ones."""
+    fat = material("fat", (0.92, 0.84, 0.74), 0.5)
+    rind = material("rind", (0.10, 0.028, 0.006), 0.6)
     meat = material("meat", (0.55, 0.035, 0.03), 0.6)
     w, d = width / 2, depth / 2
-    slab = box("fat", -w, w, -d, d, 0, height * 0.8, fat, 0.06)
-    top = box("rind", -w - 0.02, w + 0.02, -d - 0.02, d + 0.02, height * 0.74, height, rind, 0.06)
-    streak = box("meat", -w - 0.01, w + 0.01, -d - 0.01, d, height * 0.34, height * 0.50, meat, 0.0)
-    turned([slab, top, streak], (0, 0, turn)).location = at
+    n = 24
+
+    def arch(x):  # the back's curve: the slab is lower at its ends
+        return height * (1 - 0.16 * (x / w) ** 2 + 0.02 * math.sin(9 * x))
+
+    def strip(name, x0, x1, low, high, y0, y1, mat, bevel=0.0):
+        """A band between two curves of x, from y0 back to y1."""
+        xs = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
+        outline = [(x, low(x)) for x in xs] + [(x, high(x)) for x in reversed(xs)]
+        m = len(outline)
+        verts = [(x, y, z) for y in (y0, y1) for x, z in outline]
+        faces = [tuple(range(m)), tuple(range(m, 2 * m))[::-1]]
+        faces += [(i, m + i, m + (i + 1) % m, (i + 1) % m) for i in range(m)]
+        return mesh_object(name, verts, faces, mat, bevel)
+
+    slab = strip("fat", -w, w, lambda x: 0, lambda x: arch(x) - 0.08 * height, -d, d, fat, 0.05)
+    top = strip("rind", -w - 0.02, w + 0.02, lambda x: arch(x) - 0.16 * height, arch, -d - 0.02, d, rind, 0.03)
+
+    def streak(x0, x1, z, thick):
+        """Pointed at both ends, along the back's curve."""
+        def half(x):
+            return thick * height / 2 * math.sqrt(max(0.02, 1 - ((2 * x - x0 - x1) / (x1 - x0)) ** 2))
+        return strip("meat", x0, x1, lambda x: arch(x) - z * height - half(x), lambda x: arch(x) - z * height + half(x),
+                     -d - 0.012, -d + 0.05, meat)
+
+    streaks = [streak(-0.85 * w, 0.30 * w, 0.36, 0.17), streak(-0.35 * w, 0.90 * w, 0.62, 0.15)]
+    turned([slab, top, *streaks], (0, 0, turn)).location = at
 
 
 def apple(r, at):
@@ -194,9 +233,9 @@ def apple(r, at):
 
 def food():
     """The party's food: half a loaf of black bread behind, lasiniai (smoked back fat) front left, an apple front right."""
-    loaf(2.35, 1.75, 0.9, (0, 0.5, 0.1))
-    lasiniai(1.25, 0.86, 0.6, (-0.52, -0.55, 0), 14)
-    apple(0.52, (0.66, -0.75, 0))
+    loaf(2.2, 1.55, 1.5, (0.05, 0.6, 0.22), (22, 0, -14))
+    lasiniai(1.5, 0.92, 0.6, (-0.46, -0.55, 0), 12)
+    apple(0.54, (0.74, -0.95, 0))
 
 
 def quest():
@@ -259,7 +298,7 @@ def render(path, size):
     scene = bpy.context.scene
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     bpy.data.collections[COLL].objects.link(cam)
-    cam.data.type, cam.data.ortho_scale = "ORTHO", 3.0
+    cam.data.type, cam.data.ortho_scale = "ORTHO", 4.0  # room for the groups: tools/ui_icons.py crops
     cam.location = (0, -10 * math.cos(ELEVATION), 10 * math.sin(ELEVATION))
     cam.rotation_euler = (math.pi / 2 - ELEVATION, 0, 0)
     scene.camera = cam

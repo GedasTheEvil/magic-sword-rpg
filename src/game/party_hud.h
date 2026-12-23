@@ -96,7 +96,8 @@ class PartyHud {
 	int fontGeneration_ = -1;
 	// Its pictures (tools/textures/ui.py painted the first ones), loaded at the first draw: the button's book, the
 	// condition icons (a row in CONDITION_NAMES' order); the portraits by portrait and expression at their first use.
-	Texture spellbookIcon_, conditionIcons_, hudIcons_; // hudIcons_: food, gold (plan hud-food-gold)
+	Texture spellbookIcon_, conditionIcons_;
+	IconTextures countIcons_{MEDIA_DIR "textures/ui/icons"}; // food, gold (plan hud-icons-rendered)
 	IconTextures potionIcons_{MEDIA_DIR "textures/inventory"}; // a potion's buff (plan alchemy-elements)
 	IconTextures spellIcons_{SPELL_ICONS_DIR}; // the buffs' (plan magic-normal-spells)
 	PortraitPictures portraits_;
