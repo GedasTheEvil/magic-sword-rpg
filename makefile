@@ -153,6 +153,10 @@ $(BUILD)/external/%.o: external/%.cpp
 	@mkdir -p $(@D)
 	$(COMPILE) $(CXXFLAGS) -w -c $< -o $@
 
+# The test sources themselves with -O1 (plan unit-tests-o1): a third less compile time. The libraries they test are the
+# game's own objects.
+$(BUILD)/tests/unit/%.o: CXXFLAGS := $(patsubst -O3,-O1,$(CXXFLAGS))
+
 # The GL core path's matrices round as Mesa's: no fused multiply-add, or an edge pixel flips between machines.
 $(BUILD)/src/render/gl/mat4.o: CXXFLAGS += -ffp-contract=off
 
