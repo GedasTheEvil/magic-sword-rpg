@@ -1,0 +1,61 @@
+// The walkers of the three faiths (plans monk-walker, orthodox-priest-walker, vaidila-walker): placed on their maps,
+// the tongues they speak, something to say, no services and no lessons (whoever walks outside can be killed).
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
+#include "../../src/rules/knowledge.h"
+#include "../../src/rules/talk_options.h"
+#include "../../src/world/region.h"
+#include <algorithm>
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace {
+
+struct Shipped {
+	Tables tables;
+	PartyTables party;
+	std::map<std::string, Talk> talk;
+};
+const Shipped& shipped() {
+	static const Shipped s = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		std::optional<Tables> t = loadTables(TABLES_DIR, errors);
+		std::optional<PartyTables> p = loadPartyTables(TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		std::map<std::string, Talk> talk = loadTalk(TALK_DIR, *t, TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		return Shipped{*t, *p, talk};
+	}();
+	return s;
+}
+
+Region regionOf(const std::string& map) {
+	std::vector<std::string> errors;
+	std::optional<Region> region = loadRegion(Paths::findDir(CONTENT_DIR "maps", map), shipped().tables, errors);
+	REQUIRE(region.has_value());
+	return *region;
+}
+
+// `id` walks `map` once, speaks `tongues`, has topics and teaches nothing; a new party (the Olden tongue) understands.
+void checkWalker(const std::string& id, const std::string& map, const std::vector<std::string>& tongues) {
+	CAPTURE(id);
+	CHECK(std::ranges::count(regionOf(map).text.walkers, id, &PlacedWalker::id) == 1);
+	const NpcRow& row = *shipped().tables.npc(id);
+	CHECK(row.building.empty());
+	CHECK(row.speaks == tongues);
+	CHECK(understands(defaultParty(shipped().party), row));
+	const Talk& talk = shipped().talk.at(id);
+	CHECK(talk.topics.size() >= 4);
+	CHECK(talk.skills.empty());
+	CHECK(talk.ranks.empty());
+}
+
+} // namespace
+
+TEST_CASE("monk-walker: Brother Anno and the novice Kuno walk Ritterburg") {
+	checkWalker("anno", "ritterburg", {"germanic", "olden", "latin"});
+	checkWalker("kuno", "ritterburg", {"germanic", "olden"});
+}

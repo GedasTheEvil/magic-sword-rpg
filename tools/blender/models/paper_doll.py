@@ -796,8 +796,12 @@ def hair_parts(face, head, objs, cards=None):
                                   "scarf_band", trim))
     if gear == "wreath":
         wreath_parts(face, head, objs)
+    if gear == "straw_wreath":
+        objs.append(straw_wreath(face, head))
     if gear == "fur_cap":
         fur_cap_parts(face, head, objs)
+    if gear == "cap":
+        cap_parts(face, head, objs)
     if face.get("earrings"):
         p = Parts()
         for side in (-1, 1):
@@ -852,6 +856,54 @@ def fur_cap_parts(face, head, objs):
     if face.get("cap_boss"):
         objs.append(old_parts(head, lambda p: p.ellipsoid(turn @ V((0, -0.103, 0.047)), (0.011, 0.008, 0.011), seg=16),
                               "fur_cap_boss", gold()))
+
+
+def cap_parts(face, head, objs):
+    """A low, soft cloth cap without a brim, in the `cap` colour (plan orthodox-priest-walker, a skufia)."""
+    cloth = material("cap_" + face["cap"], hexc(face["cap"]), rough=0.95, noise=0.3, scale=90, bump=0.3)
+    p = Parts()
+    p.loft([(z, 0.106 * k, 0.126 * k, 0.003) for z, k in ((-0.006, 0.97), (0.004, 1.0), (0.028, 0.99),
+                                                         (0.045, 0.93), (0.057, 0.8), (0.066, 0.58), (0.07, 0.28))], power=2.1)
+    ob = solid(p, "cap", cloth, voxel=0.004, smooth=5)
+    ob.data.transform(head.old @ Matrix.Translation(CAP_AT) @ CAP_TILT)
+    objs.append(ob)
+
+
+def straw_wreath(face, head, coarse=False):
+    """A wreath of straw and ears of grain in the `wreath` colour (plan vaidila-walker, after the reference); `coarse`: few
+    faces, a walker's."""
+    straw = material("straw_" + face["wreath"], hexc(face["wreath"]), rough=0.75, noise=0.45, scale=140, bump=0.4)
+    centre, tilt = V((0, 0.014, 1.742)), Matrix.Rotation(-0.3, 4, "X")
+    rx, ry = 0.1, 0.122
+
+    def at(a, out=0.0, up=0.0):
+        return centre + tilt @ V(((rx + out) * math.sin(a), -(ry + out) * math.cos(a), up))
+
+    def rough(p):
+        for k in range(20):
+            p.limb(at(2 * math.pi * k / 20), at(2 * math.pi * (k + 1) / 20), 0.013, 0.013, ends=False, seg=5)
+        for k in range(30):
+            a = 2 * math.pi * k / 30
+            up = 0.012 * math.sin(k * 2.4)
+            q0, q1 = at(a, 0.006, up * 0.4), at(a + 0.24, 0.017 + 0.006 * math.cos(k * 1.7), up * 1.7)
+            p.limb(q0, q1 + (q1 - q0) * 0.2, 0.0075, 0.004, ends=False, seg=4)
+
+    def build(p):
+        for strand in range(4):  # the twisted straw
+            for k in range(60):
+                a0, a1 = 2 * math.pi * k / 60, 2 * math.pi * (k + 1) / 60
+                t0, t1 = 9 * a0 + strand * math.pi / 2, 9 * a1 + strand * math.pi / 2
+                p.limb(at(a0, 0.006 * math.cos(t0), 0.008 * math.sin(t0)), at(a1, 0.006 * math.cos(t1), 0.008 * math.sin(t1)),
+                       0.0055, 0.0055, ends=False, seg=6)
+        for k in range(30):  # the ears, their tips out of the ring
+            a = 2 * math.pi * k / 30
+            up = 0.012 * math.sin(k * 2.4)
+            q0, q1 = at(a, 0.006, up * 0.4), at(a + 0.24, 0.017 + 0.006 * math.cos(k * 1.7), up * 1.7)
+            for j in range(5):
+                q = q0.lerp(q1, j / 4)
+                p.ellipsoid(q, (0.0062, 0.0062, 0.0062), seg=6)
+            p.limb(q1, q1 + (q1 - q0) * 0.45, 0.002, 0.0008, ends=False, seg=4)
+    return old_parts(head, rough if coarse else build, "straw_wreath", straw)
 
 
 def wreath_parts(face, head, objs):
@@ -913,7 +965,7 @@ def asset_hair(face, head, objs):
     posed = [v.co.copy() for v in head.src.data.vertices]
     colour = hexc(face["hair"])[:3]
     crown = tonsure(head) if face["hair_style"] == "tonsure" else None
-    bare = under_cap(head) if face.get("headgear") == "fur_cap" else (lambda co: crown(co) > 0.5) if crown else None
+    bare = under_cap(head) if face.get("headgear") in ("fur_cap", "cap") else (lambda co: crown(co) > 0.5) if crown else None
     for key in ("hair_asset", "beard_asset"):
         names = face.get(key) or ()
         drop = bare if key == "hair_asset" else None
@@ -991,8 +1043,8 @@ def forearm_t(i, co, s):
 
 
 SLEEVE = 0.5  # the tunic's sleeves end half way down the forearm
-BELT_Z = (0.985, 1.025)
-COLLAR_H = 0.012  # a standing collar's height above the neckline's back (plan slavic-faces)  # a woven belt's band (plan slavic-faces)
+BELT_Z = (0.985, 1.025)  # a woven belt's band (plan slavic-faces)
+COLLAR_H = 0.012  # a standing collar's height above the neckline's back (plan slavic-faces)
 # The Order's mark (plan germanic-faces, design.md Looks of the peoples; our own sign): an upright cross, its arms
 # MARK_W wide, MARK_ARM long from the centre (the foot longer), in a ring of radius MARK_RING, at MARK_Z on the chest.
 MARK_Z, MARK_W, MARK_ARM, MARK_RING = 1.36, 0.009, 0.045, 0.032
@@ -1004,27 +1056,308 @@ def order_mark(x, z):
     return cross or abs(math.hypot(x, z) - MARK_RING) < MARK_W * 0.55
 
 
-def mark_on(ob, mat):
-    """The Order's mark painted on the garment `ob` (unposed): its chest's faces cut finer (the body's mesh is too
-    coarse for the mark's lines), those on the mark given `mat`."""
+def mark_on(ob, mat, z=MARK_Z, k=1.0):
+    """The Order's mark painted on the garment `ob` (unposed) at height `z`, `k` times its size: its chest's faces cut
+    finer (the body's mesh is too coarse for the mark's lines), those on the mark given `mat`."""
     ob.data.materials.append(mat)
     a = J["neck"]
 
     def near(co):
-        return co.y < a.y - 0.04 and abs(co.x - a.x) < MARK_ARM + 0.04 and abs(co.z - MARK_Z) < MARK_ARM * 1.5 + 0.04
+        return co.y < a.y - 0.04 and abs(co.x - a.x) < MARK_ARM * k + 0.04 and abs(co.z - z) < MARK_ARM * 1.5 * k + 0.04
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     edges = [e for e in bm.edges if all(near(v.co) for v in e.verts)]
     bmesh.ops.subdivide_edges(bm, edges=edges, cuts=5, use_grid_fill=True)
     for f in bm.faces:
         c = f.calc_center_median()
-        if near(c) and order_mark(c.x - a.x, c.z - MARK_Z):
+        if near(c) and order_mark((c.x - a.x) / k, (c.z - z) / k):
             f.material_index = 1
     bm.to_mesh(ob.data)
     bm.free()
     for p in ob.data.polygons:
         p.use_smooth = True
+
+
 NECK_Z, NECK_DROP = 1.515, 0.035  # the tunic's neckline: its height at the back, how much lower in front
+
+
+HANG_OUT = 0.05  # metres
+LINEN_YOKE = "#e9e4d6"  # the white linen shirts' (villagers.LINEN)
+
+
+def hang_out(ob, hem):
+    """A long tunic's or robe's skirt hung wider towards its hem (HANG_OUT there), room for the walk's knees and heels."""
+    for v in ob.data.vertices:
+        k = HANG_OUT * smoothstep(0.95, hem, v.co.z)
+        d = V((v.co.x, v.co.y - J["l_hip"].y, 0))
+        if hem < 0.3 and d.y > 0:  # a robe's back: the heels come up behind
+            k *= 1.0 + d.y / 0.12
+        if d.length > 1e-4:
+            v.co += V((d.x * 0.6, d.y, 0)).normalized() * k
+
+
+def collar_line(co):
+    """The height of a standing collar's foot over the point: higher at the nape than at the throat."""
+    a = J["neck"]
+    dx, dy = co.x - a.x, co.y - a.y
+    return NECK_Z + 0.03 - 0.034 * (0.5 - 0.5 * dy / max(math.hypot(dx, dy), 1e-6))
+
+
+def yoke(src, mat):
+    """The shirt where a garment's wide neckline leaves the skin bare, up to the collar's foot."""
+    a = J["neck"]
+
+    def bare(i, co):
+        r = math.hypot(co.x - a.x, co.y - a.y)
+        edge = NECK_Z + NECK_DROP * min(0.0, (co.y - a.y) / max(r, 1e-6))  # `clothes`' neckline
+        return (W["tights"][i] > 0.5 and W["arms"][i] < 0.5 and r < 0.16 and edge - 0.022 < co.z < collar_line(co) + 0.01)
+    return cloth_region(src, "yoke", mat, bare, 0.006)
+
+
+def neck_band(src, woven):
+    """A standing collar close round the throat in `woven` (plans orthodox-priest-walker, vaidila-walker)."""
+    a = J["neck"]
+    n = 36
+    body = [v.co for i, v in enumerate(src.data.vertices) if W["body"][i] > 0.5 and NECK_Z - 0.06 < v.co.z < NECK_Z + 0.11
+            and math.hypot(v.co.x - a.x, v.co.y - a.y) < 0.1]
+    bm = bmesh.new()
+    rows = []
+    for lift, grow in ((-0.02, 0.016), (0.0, 0.013), (0.022, 0.011), (0.022, 0.006), (0.0, 0.006)):
+        row = []
+        for k in range(n):
+            t = -math.pi + 2 * math.pi * k / n  # 0 at the throat
+            d = V((math.sin(t), -math.cos(t), 0))
+            z = collar_line(a + d) + lift
+            near = [(q - a).to_2d().dot(d.to_2d()) for q in body if abs(q.z - z) < 0.016
+                    and d.to_2d().dot((q - a).to_2d().normalized()) > 0.95]
+            row.append((d, z, max(near) if near else None))
+        rs = [q[2] for q in row]
+        rs = [q if q is not None else sum(x for x in rs if x) / max(1, sum(1 for x in rs if x)) for q in rs]
+        rs = [(rs[k - 1] + 2 * rs[k] + rs[(k + 1) % n]) / 4 for k in range(n)]
+        rows.append([bm.verts.new(V((a.x, a.y, z)) + d * (q + grow)) for (d, z, _), q in zip(row, rs)])
+    for r0, r1 in zip(rows, rows[1:]):
+        for k in range(n):
+            bm.faces.new((r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k]))
+    me = bpy.data.meshes.new("neck_band")
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    ob = bpy.data.objects.new("neck_band", me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(woven)
+    return ob
+
+
+def front_band(ob, mat, half):
+    """A band of `mat` down the front of the garment `ob` (unposed), `half` metres to each side of the middle: its
+    faces cut along the band's edges."""
+    ob.data.materials.append(mat)
+    a = J["neck"]
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for x in (a.x - half, a.x + half):
+        faces = [f for f in bm.faces if f.calc_center_median().y < a.y - 0.04]
+        geom = {e for f in faces for e in (*f.verts, *f.edges, f)}
+        bmesh.ops.bisect_plane(bm, geom=list(geom), plane_co=V((x, 0, 0)), plane_no=V((1, 0, 0)))
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if c.y < a.y - 0.04 and abs(c.x - a.x) < half:
+            f.material_index = 1
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def weigh_at(ob, points, skirt=False):
+    """Where each vertex of `ob` takes its bone weights (villager.py, skin_to_rig): the body's vertex nearest to its
+    point, a `skirt`'s of the skirt."""
+    attr = ob.data.attributes.new("weigh_at", "FLOAT_VECTOR", "POINT")
+    for d, p in zip(attr.data, points):
+        d.vector = p
+    ob["on_skirt"] = skirt
+    return ob
+
+
+# A robe's sleeves, tubes round the arm: (0 the shoulder, 1 the elbow, 2 the wrist; radius in metres).
+SLEEVES = {
+    "wide": ((0.25, 0.052), (0.6, 0.064), (1.0, 0.07), (1.4, 0.082), (1.92, 0.108)),  # open at the wrist
+    "full": ((0.25, 0.052), (0.6, 0.068), (1.0, 0.082), (1.45, 0.088), (1.75, 0.068), (1.86, 0.04)),  # gathered there
+}
+
+
+def sleeve_tubes(kind, mat, seg=20):
+    """Both sleeves of SLEEVES[kind], turned in at the wrist."""
+    bm = bmesh.new()
+    at = []
+    prof = SLEEVES[kind]
+    steps = [0.25 + (prof[-1][0] - 0.25) * k / 16 for k in range(17)]
+
+    def radius(t):
+        for (t0, r0), (t1, r1) in zip(prof, prof[1:]):
+            if t <= t1:
+                return r0 + (r1 - r0) * smoothstep(t0, t1, t)
+        return prof[-1][1]
+    for s in "rl":
+        sh, el, wr = J[s + "_sh"], J[s + "_el"], J[s + "_wr"]
+        rows = []
+        for t, inside in [(t, 0.0) for t in steps] + [(t, 0.006) for t in reversed(steps[13:])]:
+            c = sh.lerp(el, t) if t <= 1 else el.lerp(wr, t - 1)
+            up, down = (el - sh).normalized(), (wr - el).normalized()
+            d = up.lerp(down, smoothstep(0.7, 1.3, t)).normalized()
+            u = d.cross(V((0, 1, 0))).normalized()
+            w = d.cross(u)
+            row = []
+            for k in range(seg):
+                a = 2 * math.pi * k / seg
+                out = u * math.cos(a) + w * math.sin(a)
+                fold = 1.0 + 0.05 * math.sin(5 * a + 3 * t) * smoothstep(0.6, 1.2, t)
+                row.append(bm.verts.new(c + out * (radius(t) * fold - inside)))
+                at.append(c + out * 0.04)
+            rows.append(row)
+        for r0, r1 in zip(rows, rows[1:]):
+            for k in range(seg):
+                bm.faces.new((r0[k], r0[(k + 1) % seg], r1[(k + 1) % seg], r1[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("sleeves")
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    ob = bpy.data.objects.new("sleeves", me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat)
+    return weigh_at(ob, at)
+
+
+def cowl_down(mat):
+    """A habit's hood lying down: a soft roll of cloth round the neck, lower in front, its bag on the back."""
+    a = J["neck"]
+    p = Parts()
+    n = 40
+    for ring_, (rx, ry, z, drop, r) in enumerate(((0.098, 0.088, 0.022, 0.06, 0.024), (0.132, 0.11, -0.002, 0.066, 0.028))):
+        pts = []
+        for k in range(n):
+            t = 2 * math.pi * k / n
+            front = 0.5 + 0.5 * math.cos(t)  # 1 at the throat
+            pts.append(V((a.x + rx * math.sin(t), a.y + 0.012 - ry * math.cos(t) - 0.012 * front,
+                          NECK_Z + z - drop * front ** 1.5 + 0.004 * math.sin(5 * t + ring_))))
+        for k in range(n):
+            p.limb(pts[k], pts[(k + 1) % n], r, r, seg=10)
+    p.ellipsoid((a.x, a.y + 0.13, NECK_Z - 0.075), (0.088, 0.042, 0.1), rot=Matrix.Rotation(0.25, 4, "X"))
+    p.ellipsoid((a.x, a.y + 0.145, NECK_Z - 0.17), (0.042, 0.03, 0.065), rot=Matrix.Rotation(0.2, 4, "X"))
+    return solid(p, "cowl", mat, voxel=0.005, smooth=5)
+
+
+def front_surface(objs):
+    """A function (x, z): the y of the garments' (`objs`) front there."""
+    from mathutils.bvhtree import BVHTree  # noqa: PLC0415
+
+    dg = bpy.context.evaluated_depsgraph_get()
+    trees = [BVHTree.FromObject(o, dg) for o in objs]
+
+    def at(x, z):
+        hits = [t.ray_cast(V((x, -2.0, z)), V((0, 1, 0)))[0] for t in trees]
+        return min([h.y for h in hits if h] or [J["neck"].y - 0.1])
+    return at
+
+
+CROSS_Z = 1.27  # the cross's middle on the chest
+
+
+def neck_cross(face, objs, coarse=False):
+    """A plain wooden cross on a cord round the neck (plan orthodox-priest-walker); `coarse`: few faces, a walker's."""
+    front = front_surface([o for o in objs if o.name.startswith(("tunic", "collar"))])
+    a = J["neck"]
+    wood = material("cross_" + face["cross"], hexc(face["cross"]), rough=0.55, noise=0.3, scale=60, bump=0.2)
+    cord = material("cross_cord", srgb(40, 30, 24), rough=0.8)
+    z, half = CROSS_Z, 0.062
+    y = min(front(a.x + dx, z + dz) for dx in (-0.03, 0, 0.03) for dz in (-half, 0, half * 0.8)) - 0.008
+    p = Parts()
+    p.box((a.x, y, z), (0.019, 0.012, 2 * half))
+    p.box((a.x, y, z + 0.018), (0.078, 0.0118, 0.019))
+    out = [weigh_at(p.obj("cross", wood, smooth=False), [V((a.x, y, z))] * 16)]
+    p = Parts()
+    n = 6 if coarse else 14
+    for s in (-1, 1):
+        pts = []
+        for k in range(n + 1):
+            t = k / n
+            x = a.x + s * 0.085 * t ** 0.8
+            zz = z + half + (NECK_Z - 0.02 - z - half) * t
+            pts.append(V((x, front(x, zz) - 0.005, zz)))
+        for q0, q1 in zip(pts, pts[1:]):
+            p.limb(q0, q1, 0.0045, 0.0045, ends=not coarse, seg=4 if coarse else 8)
+    out.append(p.obj("cross_cord", cord))
+    return out
+
+
+def rope_belt(face, src, objs, coarse=False):
+    """A rope round the waist, tied before the left hip, its two ends hanging down the habit (plan monk-walker);
+    `coarse`: few faces, a walker's."""
+    mat = material("rope_" + face["rope"], hexc(face["rope"]), rough=0.85, noise=0.3, scale=150, bump=0.4,
+                   stripes=("Z", 160.0, 0.4))
+    dress = [o for o in objs if o.name.startswith("tunic")]
+    front = front_surface(dress)
+    pts = [v.co for o in dress for v in o.data.vertices if W["arms"][o.data.attributes["orig"].data[v.index].value] < 0.3
+           and abs(v.co.z - 1.0) < 0.02]
+    lo, hi = min(q.y for q in pts), max(q.y for q in pts)
+    rx, ry, cy = max(abs(q.x) for q in pts) + 0.004, (hi - lo) / 2 + 0.006, (hi + lo) / 2
+    seg, side = (20, 4) if coarse else (48, 8)
+    p = Parts()
+    for z in (0.99, 1.007):
+        ring_ = []
+        for k in range(seg):
+            c, s = math.cos(2 * math.pi * k / seg), math.sin(2 * math.pi * k / seg)
+            f = (abs(c) ** 2.2 + abs(s) ** 2.2) ** (-1 / 2.2)
+            ring_.append(V((rx * c * f, cy + ry * s * f, z)))
+        for k in range(seg):
+            p.limb(ring_[k], ring_[(k + 1) % seg], 0.01, 0.01, ends=not coarse, seg=side)
+    waist = p.obj("rope", mat)
+    p = Parts()
+    points = []
+
+    def add(build, at):
+        n = len(p.bm.verts)
+        build()
+        points.extend([at] * (len(p.bm.verts) - n))
+    x0 = 0.055
+    knot = V((x0, front(x0, 1.0) - 0.012, 0.998))
+    add(lambda: p.ellipsoid(knot, (0.02, 0.016, 0.024), seg=6 if coarse else 12), knot)
+    for dx, end in ((-0.012, 0.52), (0.022, 0.62)):
+        zs = [0.985 + (end - 0.985) * k / 5 for k in range(6)]
+        line = [V((x0 + dx * min(1.0, 2 * k / 5), front(x0 + dx, z) - 0.012, z)) for k, z in enumerate(zs)]
+        for q0, q1 in zip(line, line[1:]):
+            add(lambda q0=q0, q1=q1: p.limb(q0, q1, 0.0085, 0.0085, ends=not coarse, seg=side), (q0 + q1) / 2)
+        for z in (end + 0.03, end + 0.11):
+            q = V((line[-1].x, front(line[-1].x, z) - 0.012, z))
+            add(lambda q=q: p.ellipsoid(q, (0.015, 0.014, 0.017), seg=5 if coarse else 10), q)
+    return [waist, weigh_at(p.obj("rope_ends", mat), points, skirt=True)]
+
+
+def tassels(face, src, coarse=False):
+    """Tassels under a tunic's hem, in the trim's and the cloth's colours by turns (plan vaidila-walker); `coarse`: few
+    faces, a walker's."""
+    hem = face["hem"]
+    skirt = W["skirt"]
+    pts = [v.co for v in src.data.vertices if skirt[v.index] > 0.5 and abs(v.co.z - hem) < 0.04]
+    cy = (min(q.y for q in pts) + max(q.y for q in pts)) / 2
+    by_angle = sorted((math.atan2(q.y - cy, q.x), math.hypot(q.x, q.y - cy)) for q in pts)
+    out = []
+    count = 28
+    for turn, key in ((0, "trim"), (1, "cloth")):
+        mat = material("tassel_" + face[key], hexc(face[key]), rough=0.85, noise=0.3, scale=200)
+        p, points = Parts(), []
+        for k in range(turn, count, 2):
+            a = -math.pi + 2 * math.pi * (k + 0.5) / count
+            r = sum(q[1] for q in sorted(by_angle, key=lambda q: abs(math.remainder(q[0] - a, 2 * math.pi)))[:4]) / 4 + 0.014 + HANG_OUT * 0.85
+            top = V((r * math.cos(a), cy + r * math.sin(a), hem + 0.008))
+            n = len(p.bm.verts)
+            p.limb(top, top - V((0, 0, 0.034)), 0.008, 0.011, ends=False, seg=4 if coarse else 10)
+            p.limb(top - V((0, 0, 0.034)), top - V((0, 0, 0.085)), 0.013, 0.017, ends=False, seg=4 if coarse else 10)
+            points += [top] * (len(p.bm.verts) - n)
+        out.append(weigh_at(p.obj("tassels", mat), points, skirt=True))
+    return out
 
 
 def clothes(face, n, src, objs):
@@ -1035,7 +1368,8 @@ def clothes(face, n, src, objs):
     shoes = material("shoes", srgb(52, 34, 22), rough=0.55, noise=0.2, scale=60, bump=0.2)
     tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
     hands = [a + b for a, b in zip(W["handR"], W["handL"])]
-    hem = 0.3 if face.get("female") or face.get("habit") else 0.7
+    hem = face.get("hem", 0.3 if face.get("female") or face.get("habit") else 0.7)
+    sleeve = face.get("sleeve", SLEEVE)
 
     def neckline(co):
         """The neckline's height over the point (none: far from the neck): lower at the front (a round neck), close
@@ -1056,18 +1390,41 @@ def clothes(face, n, src, objs):
             return False
         s = "r" if co.x < 0 else "l"
         if W["fore" + ("R" if s == "r" else "L")][i] > 0.2:
-            return forearm_t(i, co, s) < SLEEVE
+            return forearm_t(i, co, s) < (0.1 if face.get("sleeves") else sleeve)  # under loose sleeves: hidden
         return True
 
     def top(i, co):
         return tights[i] > 0.5 and legs[i] < 0.5 and neck_ok(co) and sleeve_ok(i, co)
     objs.append(cloth_region(src, "tunic", cloth, top, 0.01))
     if face.get("mark"):  # the Order's mark (plan germanic-faces): a cross in a ring on the chest
-        mark_on(objs[-1], material("mark_" + face["mark"], hexc(face["mark"]), rough=0.7, noise=0.1, scale=200))
-    objs.append(cloth_region(src, "tunic_skirt", cloth, lambda i, co: skirt[i] > 0.5 and co.z > hem, 0.016))
-    objs.append(cloth_region(src, "hem", trim, lambda i, co: skirt[i] > 0.5 and hem < co.z < hem + 0.03, 0.019))
+        mark_on(objs[-1], material("mark_" + face["mark"], hexc(face["mark"]), rough=0.7, noise=0.1, scale=200),
+                face.get("mark_z", MARK_Z), face.get("mark_size", 1.0))
+    low = hem - 0.12 if "hem" in face else hem  # a face's own hem: cut there, not at the helper's coarse rows
+    objs.append(cloth_region(src, "tunic_skirt", cloth, lambda i, co: skirt[i] > 0.5 and co.z > low, 0.016))
+    objs.append(cloth_region(src, "hem", trim, lambda i, co: skirt[i] > 0.5 and low < co.z < 2 * hem + 0.03 - low, 0.024))
+    if "hem" in face:
+        for ob in objs[-2:]:
+            cut(ob, (0, 0, hem), (0, 0, 1))
+            hang_out(ob, hem)
+        cut(objs[-1], (0, 0, hem + face.get("hem_band", 0.03)), (0, 0, -1))
     objs.append(cloth_region(src, "cuffs", trim, lambda i, co: tights[i] > 0.5 and arms[i] > 0.5 and hands[i] < 0.3
-                             and (SLEEVE - 0.12 < forearm_t(i, co, "r" if co.x < 0 else "l") < SLEEVE), 0.013))
+                             and (sleeve - 0.12 < forearm_t(i, co, "r" if co.x < 0 else "l") < sleeve), 0.013))
+    if face.get("front_band"):  # a woven band down the front, collar to hem (plan vaidila-walker)
+        for ob in objs[-4:]:
+            if ob.name.startswith(("tunic", "tunic_skirt")):
+                front_band(ob, trim, face["front_band"] / 2)
+    if face.get("sleeves"):
+        objs.append(sleeve_tubes(face["sleeves"], cloth))
+    if face.get("undersleeve"):  # a shirt's sleeves in the robe's wide ones (plan orthodox-priest-walker)
+        linen = material("linen_" + face["undersleeve"], hexc(face["undersleeve"]), rough=0.85, noise=0.2, scale=120, bump=0.15)
+        objs.append(cloth_region(src, "undersleeve", linen, lambda i, co: tights[i] > 0.5 and arms[i] > 0.5 and hands[i] < 0.3
+                                 and sleeve - 0.2 < forearm_t(i, co, "r" if co.x < 0 else "l") < 0.97, 0.007))
+    if face.get("neck_band"):
+        objs.append(yoke(src, material("linen_" + LINEN_YOKE, hexc(LINEN_YOKE), rough=0.85, noise=0.2, scale=120, bump=0.15)))
+        if face.get("front_band"):
+            front_band(objs[-1], trim, face["front_band"] / 2)
+        objs.append(neck_band(src, material("collar_" + face["neck_band"], hexc(face["neck_band"]), rough=0.6, noise=0.35,
+                                            scale=260, bump=0.2)))
     if face.get("collar"):  # embroidered: a standing collar, a band round the neckline, the slit beside the throat
         # (plan slavic-faces)
         a = J["neck"]
@@ -1084,22 +1441,34 @@ def clothes(face, n, src, objs):
             dx = co.x - J["neck"].x
             return co.y < J["neck"].y - 0.04 and 0.022 < dx < 0.042 and NECK_Z - NECK_DROP - 0.13 < co.z
         objs.append(cloth_region(src, "collar", trim, collar, 0.013))
-    if face.get("habit"):  # the habit's cowl on the shoulders (plan germanic-faces)
+    if face.get("cowl"):  # the hood down on the shoulders, in folds (plan monk-walker)
+        objs += [yoke(src, cloth), cowl_down(cloth)]
+    elif face.get("habit"):  # the habit's cowl on the shoulders (plan germanic-faces)
         objs.append(thicken(cloth_region(src, "cowl", cloth, lambda i, co: tights[i] > 0.5 and co.z > 1.39
                                          and arms[i] < 0.5 and neck_ok(co), 0.026), 0.008))
     if face.get("belt"):  # a woven belt at the waist, over a dress too: lofted round this body's own waist
         belt_mat = material("belt_" + face["belt"], hexc(face["belt"]), rough=0.7, noise=0.2, scale=200,
                             stripes=("Z", 300.0, 0.2))
         rings = []
-        for z in BELT_Z:
+        fit = 0.022 if face.get("hem") else 0.024  # a robe's lies closer
+        for z in (0.99, 1.018) if face.get("hem") else BELT_Z:
             pts = [v.co for v in src.data.vertices if (tights[v.index] > 0.5 or skirt[v.index] > 0.5)
                    and arms[v.index] < 0.3 and hands[v.index] < 0.3 and abs(v.co.z - z) < 0.015]
             front, back = min(q.y for q in pts), max(q.y for q in pts)
-            rings.append((z, max(abs(q.x) for q in pts) + 0.024, (back - front) / 2 + 0.024, (back + front) / 2))
+            rings.append((z, max(abs(q.x) for q in pts) + fit, (back - front) / 2 + fit, (back + front) / 2))
         p = Parts()
         p.loft(rings, power=2.2)
         objs.append(thicken(p.obj("sash", belt_mat), 0.005))
+    if face.get("cross"):
+        objs += neck_cross(face, objs)
     ankle = max(J["r_an"].z, J["l_an"].z) + 0.05
+    if face.get("barefoot"):  # bare legs, dark wraps round the ankles, the toes free (plan vaidila-walker)
+        wrap = material("ankle_wraps", srgb(52, 44, 40), rough=0.85, noise=0.35, scale=90, bump=0.3,
+                        stripes=("Z", 110.0, 0.35))
+        toes = J["l_an"].y - 0.075
+        objs.append(cloth_region(src, "ankle_wraps", wrap, lambda i, co: tights[i] > 0.5 and arms[i] < 0.3
+                                 and 0.02 < co.z < ankle + 0.05 and co.y > toes, 0.009))
+        return
     objs.append(cloth_region(src, "trousers", trousers, lambda i, co: tights[i] > 0.5 and arms[i] < 0.3
                              and ankle - 0.01 < co.z < 1.1, 0.006))
     sh = doll_body.region(src, lambda i, co: tights[i] > 0.5 and co.z < ankle + 0.01, 0, "shoes", grow=0.01)

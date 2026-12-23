@@ -152,7 +152,7 @@ Kernavė's river: Šventupė; the duke's steward: Daugirdas. The fort, its monst
 [order-commander](plan/order-commander.feature.md)): in Ritterburg the commander (komtur) Konrad von Wolfsee
 rules: a crusader, a knight of the Order and no monk, cold and polite, a stranger from a land far west. The prior heads
 the monks (plan [fort-church](plan/fort-church.feature.draft.opus.md)). The commander's scribe Brother Ludger is a monk
-who serves in his hall; the monks who walk by the church (plan [monk-walker](plan/monk-walker.feature.draft.opus.md)) are
+who serves in his hall; the monks who walk by the church (plan [monk-walker](plan/monk-walker.feature.md)) are
 other people again, each with a name and a rank of his own. Below the knights stand the men-at-arms, paid soldiers. The
 townsfolk came with the first wagons; the Balts outside the walls were beaten a generation ago, keep their houses and
 their tongue and pay a tithe: neither side of the wall is cruel, and neither has forgiven the other.

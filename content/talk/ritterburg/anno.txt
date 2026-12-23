@@ -1,0 +1,19 @@
+# Brother Anno, a monk of the Order by Ritterburg's church (plan monk-walker), a walker: he teaches nothing. He speaks
+# Germanic, Latin and the Olden tongue. Not the prior (plan fort-church), not the commander's scribe.
+greeting
+Peace be with you. Walk along with me, if you like. I am allowed to talk between the bells, and I mean to use all of it.
+
+topic order The Order
+We knights and monks wear one mark. The knights carry it to people who have not asked for it. We come after, with soup.
+Between us we have made this country very quiet and rather well fed.
+
+topic town Ritterburg
+I was here when it was forty pegs and a cord. I held the other end of the cord. Whenever a stranger praises the straight
+street, I look at the ground and am proud, and then I confess it.
+
+topic church The church
+Father Gerold has the church, and we have its hours. We sing before light, when the bricks are so cold that you can see
+the psalm come out of your mouth.
+
+topic work Your work
+Beans, mostly. Also the graves, the gutters and Kuno. The beans are the least trouble.

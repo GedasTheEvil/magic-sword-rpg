@@ -12,6 +12,8 @@ Per id:
   height  the person's real height in metres (a walker's model).
   walker  whether a model walks the village (village-walkers); the others are only portraits (village-npcs).
   basket  a woven basket on the left forearm (the model only).
+  bowl    a wooden bowl carried level in the left hand (the model only; plan vaidila-walker).
+  verts   the model's vertices after the decimate (none: villager.TARGET_VERTS); more for bare legs and feet.
   guard   a Baltic guard (plan village-guards): a fur vest and cap, a bow in the left hand, an axe at the belt; the
           clip "att_ranged", and the axe in hand in "att" (the model only; the portrait takes the headgear).
           "leitis", "order", "knight": plans leitis-guards, order-commander (paper_doll.GUARD_DRESS; villager.py's gear).
@@ -719,6 +721,21 @@ ROSTER = {
         face=dict(skin="#cc9270", eye="#5a6670", hair="#8a8278", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.35,
                   cloth="#5a4430", trim="#2a2420", bg="#4e4a48", female=False),
         height=1.83, walker=False),
+    # ---- walkers with a trade of the soul (plans monk-walker, orthodox-priest-walker, vaidila-walker)
+    "anno": dict(  # a monk of the Order, about 35: lean, tonsured, red-brown hair; a grey-brown habit, the white mark, a rope
+        macros=dict(people="germanic", gender=1.0, age=0.58, muscle=0.42, weight=0.36,
+                    targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.3, "chin/chin-width-decr": 0.2}),
+        face=dict(skin="#e0ae90", eye="#6a7a88", hair="#633c2a", hair_style="tonsure", hair_asset="short02", beard=None, brow=1.1,
+                  cloth="#63584c", trim="#63584c", bg="#6c6456", female=False, habit=True, cowl=True, hem=0.13, sleeve=0.9,
+                  sleeves="wide", mark="#e8e4da", mark_z=1.29, mark_size=1.35, rope="#c2ad82"),
+        height=1.8, walker=True, model="monk_1"),
+    "kuno": dict(  # a novice, about 20: blonde, not tonsured; the same habit without the mark
+        macros=dict(people="germanic", gender=1.0, age=0.34, muscle=0.44, weight=0.48,
+                    targets={"head/head-round": 0.4}),
+        face=dict(skin="#ecc0a2", eye="#5a8ab0", hair="#cfa85e", hair_style="short", hair_asset="short01", beard=None, brow=0.8,
+                  cloth="#6e6354", trim="#6e6354", bg="#7a7058", female=False, habit=True, cowl=True, hem=0.13, sleeve=0.9,
+                  sleeves="wide", rope="#c2ad82"),
+        height=1.72, walker=True, model="monk_2"),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

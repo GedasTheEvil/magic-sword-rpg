@@ -85,6 +85,8 @@ TEST_CASE(
 		CAPTURE(w.id);
 		const NpcRow& row = person(w.id);
 		const bool inside = w.x < 352.f;
+		if (row.id == "anno" || row.id == "kuno")
+			continue; // the monks (plan monk-walker) know the Olden tongue too: priest_walkers_test.cpp
 		CHECK(row.speaks == (inside ? Strings{"germanic"} : Strings{"baltic"}));
 		const bool guard = row.fights == "order_guard";
 		(guard ? guards : inside ? townsfolk : balts)++;

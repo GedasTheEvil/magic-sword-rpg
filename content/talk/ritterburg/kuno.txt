@@ -1,0 +1,16 @@
+# Kuno, a novice by Ritterburg's church (plan monk-walker), a walker. He speaks Germanic and the Olden tongue.
+greeting
+Oh! Good day. I am sweeping. That is, I was sweeping, and in a moment I will be again.
+
+topic novice A novice
+One year of trying before the vows. No mark on the habit yet, and I keep my hair until then. My mother asked for a lock
+of it. Brother Anno says to send her all of it, it will save the barber the trouble.
+
+topic order The Order
+My brother wanted to be a knight, and I wanted to learn to read. He has a horse now. I have got as far as the letter M.
+
+topic church The church
+There are swallows under the roof. Nobody has told Father Gerold, and if you would be so kind, neither have you.
+
+topic work Your work
+Sweeping, water, candle ends, water. At night I hold the lamp for the ones who sing. I may hum.

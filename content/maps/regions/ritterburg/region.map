@@ -217,6 +217,9 @@ walker walburga 308.5 236.5 radius 2.5
 walker frowin 326 215 path 340,218;341,246
 walker tilman 244 206 path 244,284
 walker ottilie 256.5 267 radius 3
+# By the church (plan monk-walker): Brother Anno along its south side, the novice Kuno sweeping before it.
+walker anno 313 253.5 path 338,253.5
+walker kuno 308.5 247.5 radius 2
 
 # The conquered Balts of the village outside the east gate, who speak Baltic.
 walker vaisnoras 398 274 path 414,279

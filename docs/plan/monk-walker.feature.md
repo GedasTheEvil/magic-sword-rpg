@@ -1,6 +1,6 @@
 # Monks of the Order walk Ritterburg, by the church
 
-Status: draft 2026-12-22, size M, needs [order-town](order-town.feature.md) first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [order-town](order-town.feature.md) first.
 
 ## Idea
 
@@ -38,8 +38,17 @@ Several monks (the user, 2026-12-22): each with his own name, not all of one ran
   they may share the models.
 * design.md: the walkers, their look.
 
+## Built (the agent's choices)
+
+* Brother Anno, a monk (`anno`, `monk_1`), along the church's south side; Kuno, a novice (`kuno`, `monk_2`), sweeps before its door.
+  Healing stays Father Gerold's, the letters Brother Ludger's: neither walker offers a service.
+* New parts, for others too (villagers.py face options): loose sleeves (`sleeves`), the hood lying down in folds (`cowl`), the
+  rope belt with knotted ends (`rope`), a hem of the face's own height (`hem`), the mark's place and size.
+* A robe to the ankles takes short steps (`villager.ROBE_REACH`), so that no leg comes through it; they walk 0.6 m/s.
+* The hair is an MPFB asset (short02) with the crown cut out, a fuller tonsure than Gerold's and Ludger's fringe.
+
 ## Play-test
 
-* A play script by Ritterburg's church: both monks walk, the robes move with the legs; the mark and the tonsure on
-  the first, neither on the novice.
-* Talk to each: his own name, rank, portrait and topics.
+* `bin/game --play tests/play/monk-walker.txt`: before Ritterburg's church. Kuno stands or walks before it, Brother Anno
+  walks along its south side (right): the robes move with the legs; the white mark and the tonsure on Anno, neither on Kuno.
+* Talk to each (Space): his own name, rank, portrait and four topics. The Olden tongue is enough.

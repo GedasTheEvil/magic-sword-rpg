@@ -22,8 +22,8 @@ Clips (the engine plays about 14 frames a second; a loop's key N is key 0, frame
   walk  WALK_FRAMES, in place: the feet move back on the floor at an even speed in their stance (STANCE of the
         cycle; the heel strikes with the toes up, the heel rises off the ball at its end), swing forward lifted;
         the pelvis bobs (lowest in the double support) and sways over the standing foot, its yaw follows the legs;
-        the arms swing against the legs (a basket's arm held still). A cycle carries the body STRIDE metres at
-        HEIGHT (times height / HEIGHT at the person's): speed = stride * 14 / WALK_FRAMES. Frame 0 is the left
+        the arms swing against the legs (a basket's arm held still). A cycle carries the body 2 * REACH / STANCE metres
+        (ROBE_REACH in a long robe) at HEIGHT (times height / HEIGHT at the person's): speed = stride * 14 / WALK_FRAMES. Frame 0 is the left
         foot's mid-stance, so the model's box is centred on the body.
   idle  IDLE_FRAMES: the feet planted, the weight shifting slowly from foot to foot, breathing, the head looking
         about.
@@ -81,7 +81,7 @@ SHOT_LOOSE = 0.667  # (SHOT_SECONDS - SHOT_AFTER) / SHOT_SECONDS
 AXE_BONE = "prop_axe"
 STANCE = 0.6  # the share of the cycle a foot stands
 REACH = 0.27  # metres the ankle goes in front of and behind the hip in the stance (at HEIGHT)
-STRIDE = 2 * REACH / STANCE  # metres a cycle carries the body (at HEIGHT)
+ROBE_REACH = 0.175  # in a robe to the ankles: short steps, the heels stay under its hem
 STRIKE_PITCH = math.radians(-14)  # the foot's toes up at the heel strike
 OFF_PITCH = math.radians(32)  # the heel up at the toe-off
 LIFT = 0.06  # the ankle's lift in the swing, over the straight line
@@ -167,8 +167,10 @@ def skin_part(face, vid, src, people):
             return False
         if co.z > J["neck"].z - 0.09 or hands[i] > 0.2:
             return True
+        if face.get("barefoot") and co.z < face["hem"] + 0.05:
+            return True
         for side in "RL":
-            if W["fore" + side][i] > 0.2 and pd.forearm_t(i, co, side.lower()) > pd.SLEEVE - 0.12:
+            if W["fore" + side][i] > 0.2 and pd.forearm_t(i, co, side.lower()) > face.get("sleeve", pd.SLEEVE) - 0.12:
                 return True
         return False
     head = pd.Head(src)
@@ -192,8 +194,17 @@ def bone_weights(body):
 SKIRT_OTHER = 0.35  # a skirt's share of a leg's weight that goes to the other leg: the dress does not tear apart
 
 
-def shared_legs(pairs):
-    """A skirt vertex's weights with SKIRT_OTHER of each leg bone's moved to the other side's bone."""
+# A long robe's share of a shin's weight that goes to its thigh, before and behind the legs: the front hangs from the
+# knee, the back gives way to the heel.
+LONG_SKIRT = (0.6, 0.15)
+
+
+def shared_legs(pairs, long=0.0):
+    """A skirt vertex's weights with SKIRT_OTHER of each leg bone's moved to the other side's bone; `long` of each
+    shin's to its thigh (LONG_SKIRT)."""
+    if long:
+        pairs = [q for name, w in pairs for q in (((name, w * (1 - long)), ("upperleg02" + name[-2:], w * long))
+                                                  if name.startswith("lowerleg") else ((name, w),))]
     out = {}
     for name, w in pairs:
         if name.startswith(("upperleg", "lowerleg")):
@@ -205,16 +216,20 @@ def shared_legs(pairs):
     return list(out.items())
 
 
-def skin_to_rig(objs, body, rigid=None):
+def skin_to_rig(objs, body, rigid=None, long=False):
     """Vertex groups on each object: a region's vertices take their MPFB vertex's weights (its "orig"), the others
-    (hair, eyes, remeshed parts) the nearest body vertex's. `rigid`: {object: bone} weighed wholly to one bone."""
+    (hair, eyes, remeshed parts) the nearest body vertex's. `rigid`: {object: bone} weighed wholly to one bone;
+    `long`: the skirt is a robe's, to the ankles."""
     weights = bone_weights(body)
-    body_w = pd.W["body"]
-    tree = KDTree(len(body.ref_coords))
-    for i, co in enumerate(body.ref_coords):
-        if weights[i] and body_w[i] > 0.5:
-            tree.insert(co, i)
-    tree.balance()
+
+    def tree_of(group):
+        tree = KDTree(len(body.ref_coords))
+        for i, co in enumerate(body.ref_coords):
+            if weights[i] and group[i] > 0.5:
+                tree.insert(co, i)
+        tree.balance()
+        return tree
+    trees = {False: tree_of(pd.W["body"]), True: tree_of(pd.W["skirt"])}
     for ob in objs:
         me = ob.data
         bm = bmesh.new()  # a region keeps the body's deform data, its group numbers stale: dropped
@@ -234,14 +249,25 @@ def skin_to_rig(objs, body, rigid=None):
             group(rigid[ob]).add(list(range(len(me.vertices))), 1.0, "REPLACE")
             continue
         orig = me.attributes.get("orig")
-        skirt = ob.name.startswith(("tunic_skirt", "hem"))
+        at = me.attributes.get("weigh_at")  # paper_doll.weigh_at
+        on_skirt = bool(ob.get("on_skirt"))
+        skirt = on_skirt or ob.name.startswith(("tunic_skirt", "hem"))
         for v in me.vertices:
-            pairs = weights[orig.data[v.index].value] if orig is not None else []
+            pairs = []
+            if orig is not None:
+                i = orig.data[v.index].value
+                if 0 <= i < len(weights) and (body.ref_coords[i] - v.co).length < 0.09:
+                    pairs = weights[i]
+                else:  # a vertex a cut made: its index is none, or a mix of its edge's two
+                    near = trees[skirt].find_n(v.co, 3)
+                    total = sum(1 / (d + 1e-3) for _, _, d in near)
+                    pairs = [(name, w / (d + 1e-3) / total) for _, i, d in near for name, w in weights[i]]
             if not pairs:
-                _, i, _ = tree.find(v.co)
+                _, i, _ = trees[on_skirt].find(at.data[v.index].vector if at is not None else v.co)
                 pairs = weights[i]
             if skirt:
-                pairs = shared_legs(pairs)
+                pairs = shared_legs(pairs, LONG_SKIRT[0] + (LONG_SKIRT[1] - LONG_SKIRT[0])
+                                    * pd.smoothstep(-0.06, 0.1, v.co.y - pd.J["l_hip"].y) if long else 0.0)
             for name, w in pairs:
                 group(name).add([v.index], w, "ADD")
 
@@ -265,8 +291,10 @@ def rot_x(a):
 class Gait:
     """The rig's measures at rest: the hips, ankles, the feet's vectors, the legs' lengths."""
 
-    def __init__(self, rig):
+    def __init__(self, rig, robe=False):
         self.rig = rig
+        self.reach = ROBE_REACH if robe else REACH
+        self.off_pitch = OFF_PITCH * self.reach / REACH
         bones = rig.data.bones
         self.hip = {s: bones["upperleg01." + s].head_local.copy() for s in "LR"}
         self.ankle = {s: bones["foot." + s].head_local.copy() for s in "LR"}
@@ -279,7 +307,7 @@ class Gait:
         s = "L"
         self.leg = self.thigh[s] + self.shin[s]
         self.drop_high = max(0.0, (self.hip[s].z - self.ankle[s].z) - 0.985 * self.leg)
-        reach = math.hypot(REACH, 0.0)
+        reach = self.reach
         self.drop_low = (self.hip[s].z - self.ankle[s].z) - math.sqrt((0.975 * self.leg) ** 2 - reach ** 2)
 
     def ankle_flat(self, s, y):
@@ -301,11 +329,11 @@ class Gait:
 
     def stance(self, s, u):
         """The ankle and the foot's pitch at u (0 to 1) of the stance."""
-        y = -REACH + 2 * REACH * u
+        y = -self.reach + 2 * self.reach * u
         if u < 0.14:
             pitch = STRIKE_PITCH * (1 - pd.smoothstep(0.0, 0.14, u))
         elif u > 0.62:
-            pitch = OFF_PITCH * pd.smoothstep(0.62, 1.0, u)
+            pitch = self.off_pitch * pd.smoothstep(0.62, 1.0, u)
         else:
             pitch = 0.0
         return self.placed(s, y, pitch), pitch
@@ -357,9 +385,12 @@ def turn_bone(rig, name, axis, angle):
 
 def arm(rig, s, swing, bend, held=False):
     """The arm down by the side swung forward by `swing` (radians), the elbow bent `bend` more; `held`: the
-    forearm forward under a basket."""
+    forearm forward under a basket, "bowl": the open hand before the chest, its palm up."""
     sx = 1 if s == "L" else -1
-    if held:
+    if held == "bowl":
+        upper = V((sx * 0.2, -0.3, -1.0))
+        fore = V((-sx * 0.55, -1.0, 0.35))
+    elif held:
         upper = V((sx * 0.12, -0.12, -1.0))
         fore = V((-sx * 0.25, -1.0, 0.22))
     else:
@@ -372,6 +403,10 @@ def arm(rig, s, swing, bend, held=False):
         doll_body.aim(rig, b + s, fore)
     # the palm towards the thigh: the thumb forward (a held arm's palm up, under the basket)
     thumb = rig.pose.bones["finger1-2." + s]
+    if held == "bowl":
+        doll_body.twist_for(rig, "lowerarm02." + s, lambda: sx * thumb.head.x)
+        doll_body.curl(rig, s, 0.3)
+        return
     doll_body.twist_for(rig, "lowerarm02." + s, (lambda: thumb.head.z) if held else (lambda: -thumb.head.y))
     doll_body.curl(rig, s, 0.45)
 
@@ -397,7 +432,7 @@ def walk_pose(rig, gait, t, basket):
         leg(rig, gait, s, ankle, pitch)
     for s, peak in (("L", 0.2), ("R", 0.7)):  # each arm forward with the other side's leg
         c = math.cos(2 * math.pi * (t - peak))
-        arm(rig, s, ARM_SWING * c, math.radians(10) * max(0.0, c), held=basket and s == "L")
+        arm(rig, s, ARM_SWING * c, math.radians(10) * max(0.0, c), held=s == "L" and basket)
 
 
 def idle_pose(rig, gait, t, basket):
@@ -413,7 +448,7 @@ def idle_pose(rig, gait, t, basket):
         leg(rig, gait, s, gait.ankle_flat(s, 0.0) + V((0.03 if s == "L" else -0.03, 0, 0)), 0.0)
     for s in "LR":
         arm(rig, s, math.radians(3) * math.sin(2 * math.pi * t + (0 if s == "L" else 2.0)), 0.0,
-            held=basket and s == "L")
+            held=s == "L" and basket)
 
 
 def ease(a, b, t):
@@ -452,7 +487,7 @@ def die_pose(rig, gait, t, basket):
     turn_bone(rig, "spine04", (1, 0, 0), -math.radians(12) * (knees + fall * 0.5))
     turn_bone(rig, "head", (1, 0, 0), -math.radians(20) * fall)
     for s in "LR":
-        arm(rig, s, math.radians(25) * knees + math.radians(70) * fall, math.radians(25), held=basket and s == "L")
+        arm(rig, s, math.radians(25) * knees + math.radians(70) * fall, math.radians(25), held=s == "L" and basket)
 
 
 def aim_arm(rig, s, upper, fore):
@@ -691,6 +726,60 @@ def basket_part(rig):
     return [ob, handle]
 
 
+BOWL_R = 0.088  # metres: the bowl's radius at its rim
+
+
+def bowl_part(rig):
+    """A shallow wooden bowl standing on AXE_BONE's rest (plan vaidila-walker): `with_bowl` carries it, level."""
+    wood = pd.material("bowl_wood", pd.srgb(140, 92, 50), rough=0.6, noise=0.35, scale=45, bump=0.2,
+                       stripes=("Z", 90.0, 0.2))
+    inside = pd.material("bowl_milk", pd.srgb(150, 62, 34), rough=0.35, noise=0.1, scale=60)
+    rest = rig.data.bones[AXE_BONE].matrix_local.translation
+    out = []
+    for name, mat, prof in (
+            ("bowl", wood, ((0.035, 0.0), (0.045, 0.002), (0.074, 0.018), (BOWL_R, 0.045), (BOWL_R - 0.004, 0.05),
+                            (BOWL_R - 0.012, 0.047), (BOWL_R - 0.02, 0.032))),
+            ("bowl_filling", inside, ((BOWL_R - 0.017, 0.034), (0.03, 0.035)))):
+        bm = bmesh.new()
+        n = 18
+        rows = [[bm.verts.new(rest + V((r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), z)))
+                 for k in range(n)] for r, z in prof]
+        for r0, r1 in zip(rows, rows[1:]):
+            for k in range(n):
+                bm.faces.new((r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k]))
+        bm.faces.new(rows[0][::-1] if name == "bowl" else rows[-1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        if name == "bowl_filling" and sum(p.normal.z for p in me.polygons) < 0:
+            me.flip_normals()
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        me.materials.append(mat)
+        out.append(ob)
+    return out
+
+
+def with_bowl(pose_fn):
+    """pose_fn, then the bowl level on the left palm; let go in "die", it lies by the body."""
+    def posed(rig, gait, t, basket):
+        pose_fn(rig, gait, t, basket)
+        b = rig.pose.bones
+        knuckles = sum((b["finger%d-1.L" % f].head for f in (2, 3, 4, 5)), V()) / 4
+        at = b["wrist.L"].head.lerp(knuckles, 0.85) + V((0, 0, 0.034))
+        turn = Matrix.Identity(4)
+        if pose_fn is die_pose:
+            drop = ease(0.1, 0.45, t)
+            at = at.lerp(V((0.42, -0.35, 0.06)), drop)
+            turn = Matrix.Rotation(math.radians(140) * drop, 4, "X")
+        pb = b[AXE_BONE]
+        rest = pb.bone.matrix_local
+        pb.matrix = Matrix.Translation(at) @ turn @ Matrix.Translation(-rest.translation) @ rest
+        doll_body._update()
+    return posed
+
+
 # ---------------------------------------------------------------- build
 
 
@@ -718,8 +807,8 @@ def trim(objs, name, drop):
 
 def measure_shoes(objs, ankle):
     """SHOE from the left shoe (x > 0): its lowest point, and how far its heel and toe reach from the ankle."""
-    shoes = next(o for o in objs if o.name.startswith("shoes"))
-    pts = [v.co for v in shoes.data.vertices if v.co.x > 0]
+    shoes = next((o for o in objs if o.name.startswith("shoes")), None) or next(o for o in objs if o.name.startswith("skin"))
+    pts = [v.co for v in shoes.data.vertices if v.co.x > 0 and v.co.z < 0.14]
     SHOE["sole"] = min(p.z for p in pts)
     SHOE["back"] = max(p.y for p in pts) - ankle.y
     SHOE["front"] = ankle.y - min(p.y for p in pts)
@@ -815,6 +904,7 @@ KEEP_BONES = ["root", "spine01", "spine02", "spine03", "spine04", "spine05", "ne
 def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=True):
     v = villagers.ROSTER[vid]
     face = v["face"]
+    robe = face.get("hem", 1.0) < 0.3
     pd.setup_scene(samples)
     pd._MATS.clear()  # the last villager's materials went with the scene
     body = WalkerBody(v["macros"])
@@ -830,9 +920,25 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     cards = []  # the asset hair: cards with their own tiles of the texture
     pd.hair_parts(face, head, objs, cards)
     pd.clothes(face, vid, src, objs)
-    if face.get("female"):  # what the dress hides: no faces to bake through, no vertices to spend
-        trim(objs, "trousers", lambda co: co.z > 0.36)
+    if face.get("female") or face.get("habit") or face.get("robe"):  # what the dress hides: no faces to bake through, no vertices to spend
+        trim(objs, "trousers", lambda co: co.z > (0.28 if "hem" in face else 0.36))
         trim(objs, "tunic", lambda co: co.z < 0.9)
+    # thin things: the fine ones only baked, coarse ones in the model (collapsing them tears them)
+    fine = [o for o in objs if o.name.startswith(("cross", "straw_wreath"))]
+    coarse = pd.neck_cross(face, objs, coarse=True) if face.get("cross") else []
+    if face.get("headgear") == "straw_wreath":
+        coarse.append(pd.straw_wreath(face, head, coarse=True))
+    if face.get("rope"):
+        fine += pd.rope_belt(face, src, objs)
+        coarse += pd.rope_belt(face, src, objs, coarse=True)
+    if face.get("tassels"):
+        fine += pd.tassels(face, src)
+        coarse += pd.tassels(face, src, coarse=True)
+    for o in fine:
+        o["high_only"] = True
+    for o in coarse:
+        o["low_only"] = True
+    objs = [o for o in objs if o not in fine] + fine + coarse
     measure_shoes(objs, rig.data.bones["foot.L"].head_local)
     rigid = {}
     guard, grip = v.get("guard"), None
@@ -857,8 +963,15 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
             objs.append(o)
             rigid[o] = "lowerarm02.L"
         reset(rig)
+    if v.get("bowl"):
+        add_axe_bone(rig)
+        for key in ("high_only", "low_only"):  # as it is: few faces
+            for o in bowl_part(rig):
+                o[key] = True
+                objs.append(o)
+                rigid[o] = AXE_BONE
     bpy.data.objects.remove(src)
-    skin_to_rig(objs + cards, body, rigid)
+    skin_to_rig(objs + cards, body, rigid, long=robe)
     # the face decimated less: a group on the head's front
     eyes = head.frame.translation
     for o in objs:
@@ -876,7 +989,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
             parts.append(c)
     high = join_all(objs, "high")
     low = join_all(parts, "villager")
-    decimate(low, TARGET_VERTS, os.environ.get("FACE_GROUP", "face_detail"))
+    decimate(low, v.get("verts", TARGET_VERTS), os.environ.get("FACE_GROUP", "face_detail"))
     if ready:
         low = join_all([low] + ready, "villager")
     if marks:
@@ -884,7 +997,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     print("VERTS high", len(high.data.vertices), "low", len(low.data.vertices), "tris",
           sum(len(p.vertices) - 2 for p in low.data.polygons))
     body.ref.hide_viewport = True
-    gait = Gait(rig)
+    gait = Gait(rig, robe)
     if not check:
         import common  # noqa: PLC0415
 
@@ -909,11 +1022,13 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     low.parent = rig
     mod = low.modifiers.new("Armature", "ARMATURE")
     mod.object = rig
-    basket = bool(v.get("basket"))
+    basket = "bowl" if v.get("bowl") else bool(v.get("basket"))
 
     def of(pose_fn, in_hand=False):
         if guard in SPEARMEN:
             return leitis_pose(pose_fn)
+        if v.get("bowl"):
+            return with_bowl(pose_fn)
         return with_axe(pose_fn, grip, in_hand) if guard else pose_fn
     walk = make_clip(rig, gait, "walk", WALK_FRAMES, of(walk_pose), basket)
     idle = make_clip(rig, gait, "idle", IDLE_FRAMES, of(idle_pose), basket)
@@ -925,7 +1040,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     rig.rotation_euler = (0, 0, math.pi)
     rig.scale = (k, k, k)
     doll_body._update()
-    report(low, rig, walk, vid, k)
+    report(low, rig, walk, vid, k, 2 * gait.reach / STANCE)
     if export:
         import common  # noqa: PLC0415
 
@@ -934,12 +1049,12 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
         if shot:
             clips.append((shot.name, "_att_ranged", SHOT_FRAMES))
         common.export_glb(low, rig, v["model"], clips, "villagers",
-                          keep=KEEP_BONES + ([AXE_BONE] if guard else []),
+                          keep=KEEP_BONES + ([AXE_BONE] if guard or v.get("bowl") else []),
                           alpha_cutoff=CARD_ALPHA if cards else None)
     return low, rig
 
 
-def report(low, rig, walk, vid, k):
+def report(low, rig, walk, vid, k, stride):
     """The walk's numbers: per frame the lowest point, and the floor contact's step (an even step: no sliding)."""
     rig.animation_data.action = walk
     sc = bpy.context.scene
@@ -961,7 +1076,7 @@ def report(low, rig, walk, vid, k):
             print("FRAME0 %s height %.3f largest %.3f" % (vid, top - zmin, max(top - zmin, span)))
     print("MINZ", " ".join("%.3f" % z for z in lows))
     print("STRIDE %s %.3f m a cycle (%.3f m/s at %d frames, 14 fps)" % (
-        vid, STRIDE * k, STRIDE * k * 14 / WALK_FRAMES, WALK_FRAMES))
+        vid, stride * k, stride * k * 14 / WALK_FRAMES, WALK_FRAMES))
 
 
 def main():

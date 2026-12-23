@@ -1,0 +1,14 @@
+# Plan monk-walker: Brother Anno before Ritterburg's church talks to a party with the Olden tongue.
+map ritterburg
+size 960x540
+time 10:00
+weather clear
+at 313 255.8
+face 0
+wait 2
+shot monks
+key Space
+wait 2
+expect screen == talk
+expect npc == anno
+shot talk

@@ -122,4 +122,8 @@ lyubava	Lyubava	the tavern keeper	Lyubava runs the tavern by the square. Nobody 
 kuzma	Kuzma	the smith	Kuzma, the smith of Belozersk. He says little at the anvil and a great deal about other people's work.		belozersk_smithy							slavic	
 savva	Father Savva	the priest	Father Savva serves the church in the kremlin. He christened half the town and buried the other half's grandparents.		belozersk_church							slavic	
 # Plan grove-temple: the keeper of the temple in Laumkiemis' grove.
-girdvainis	Girdvainis	the vaidila	Girdvainis, the vaidila of Laumkiemis' grove. He keeps its fire, mends its people, and knows whose goat it was.		grove_temple							baltic olden	
+girdvainis	Girdvainis	the vaidila	Girdvainis, the vaidila of Medvėgalis' grove. He keeps its fire, mends its people, and knows whose goat it was.		grove_temple							baltic olden	
+# Walkers (plans monk-walker, orthodox-priest-walker, vaidila-walker): Ritterburg's monks, Belozersk's priest in the yard,
+# the vaidila of Medvėgalis' grove.
+anno	Brother Anno	a monk	Brother Anno, a monk of the Order. He held one end of the cord when Ritterburg was laid out, and has kept to straight lines since.				monk_1		1.8		0.58	germanic olden latin	
+kuno	Kuno	a novice	Kuno, a novice of the Order in his first year. He sweeps before the church and looks up at every bird.				monk_2		1.72		0.6	germanic olden	

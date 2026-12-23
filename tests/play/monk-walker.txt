@@ -1,0 +1,7 @@
+# Play-test of plan monk-walker: before Ritterburg's church; the novice Kuno sweeps before it, Brother Anno walks along its
+# south side (right).
+map ritterburg
+at 303 254
+face 80
+time 10:00
+weather clear

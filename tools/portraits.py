@@ -57,7 +57,10 @@ def c(hexcode):
 # Each: skin, eye (iris) and hair colours, its hair style, beard, the brows' thickness (brow), clothes (cloth, trim),
 # the backdrop (bg), headgear (a scarf has a band of the trim's colour round it unless scarf_band=False; a veil, over a
 # `wimple` when it names one) and earrings; `habit` (a long robe for a man too), the Order's `mark` on the chest (its
-# colour), an embroidered `collar` in the trim's colour, a `belt` (its colour). The bodies' build (sex, age, race, head
+# colour), an embroidered `collar` in the trim's colour, a `belt` (its colour). The walkers' robes (villagers.py;
+# plans monk-walker, orthodox-priest-walker, vaidila-walker): `hem` its height, `hem_band` its band's, `sleeve` where the
+# fitted sleeve ends, `sleeves` (paper_doll.SLEEVES) loose ones over it, `undersleeve`, `cowl`, `rope`, `neck_band`,
+# `cross`, `front_band`, `tassels`, `barefoot`, `mark_z`, `mark_size`, headgear `cap` and `straw_wreath`. The bodies' build (sex, age, race, head
 # shape): tools/blender/models/doll_body.py's MACROS, the same order. (age, width, jaw, scar, freckles: the painted
 # faces' before the rendered ones, plan portraits; unused.) `female` is added below from portraits.tsv.
 FACES = [

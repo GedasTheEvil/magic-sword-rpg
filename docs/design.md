@@ -117,6 +117,9 @@ Wolfsee, who understands Germanic only, and his scribe Brother Ludger, who speak
 without Germanic where to learn it. Five men-at-arms at the castle's gate and yard and the south and east gates; nine
 townsfolk in the streets, who speak only Germanic; outside the walls four of the conquered Balts, who speak only Baltic.
 All walkers stand under the town's law: attack one and all fight, the men-at-arms among them.
+By the church walk two of the Order's monks (plan [monk-walker](plan/monk-walker.feature.md)): Brother Anno,
+tonsured, a grey-brown habit with the white mark and a rope belt, and the novice Kuno, blonde, the same habit without the
+mark. Both speak the Olden tongue.
 
 **Ritterburg's church and trades** (plan [order-shops](plan/order-shops.feature.md); names, stock and prices the agent's):
 the church (Father Gerold, Germanic and Latin; heals 50, donation 50, teaches what a church does), and in the square's and
