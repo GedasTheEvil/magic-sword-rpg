@@ -1,0 +1,6 @@
+# Plan skin-buffer-stall: Laumkiemis' square at noon, villagers and animals about (the benchmark's village spot).
+map pagirys
+at 230 300
+face 0
+time 12:00
+weather clear

@@ -8,7 +8,7 @@ a spot stays under 60 FPS, or measure again after the first new town.
 Baseline 2026-12-22 (`make bench`, commit 9c95172, 1920x1008, AMD Renoir; FPS, CPU ms, GPU ms): village 63.4, 15.39, 9.12;
 forest 74.8, 12.94, 8.48; hills 103.7, 8.02, 7.15; dungeon 183.1, 1.75, 5.23.
 Decor 841 draws, 3.75 ms CPU, 3.21 ms GPU in the village; 844 draws, 3.79 and 2.78 ms in the forest.
-About 4 to 5 ms of the CPU time in village and hills is a wait: [skin-buffer-stall](skin-buffer-stall.bug.draft.opus.md).
+About 4 to 5 ms of the CPU time in village and hills is a wait: [skin-buffer-stall](skin-buffer-stall.bug.md).
 
 ## Idea
 

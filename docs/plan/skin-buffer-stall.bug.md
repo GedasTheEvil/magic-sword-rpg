@@ -1,6 +1,6 @@
 # Skinned models: the frame waits 4 to 5 ms, maybe on the shared joint buffer
 
-Status: draft 2026-12-22, size S, prio low, needs nothing first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size S, prio low, needs nothing first.
 
 ## Repro
 
@@ -26,10 +26,10 @@ Measured 2026-12-22, commit 9c95172, 1920x1008, CPU ms a frame (average):
 "Effects" is only where the game thread catches up with the driver thread; the time belongs to Creatures (GPU 0.2 to
 0.4 ms). A `perf` profile of the village shows no hot code for it: a wait, not work.
 
-## Suspected cause (not proven)
+## Cause (proven 2026-12-23)
 
 `Skin::set` (`src/render/gl/skin.cpp`) writes each skinned model's joints with `glBufferSubData` into the start of one
-shared uniform buffer that earlier draws, still queued, read: the driver may wait for the GPU.
+shared uniform buffer that earlier draws, still queued, read: the driver waits for the GPU.
 
 ## Plan
 
@@ -39,6 +39,29 @@ shared uniform buffer that earlier draws, still queued, read: the driver may wai
   `GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT`). The shadow maps (`src/render/shadow_maps.cpp`) use the same `Skin::set`.
 * Benchmark after, driver thread on and off; write the numbers here.
 
+## Done
+
+The new store per write (`newStore`, `src/render/gl/skin.cpp`), as `Batch::end` does, always as large as the shader's
+block. The shadow maps draw through the same `Skin::set`. Test: `tests/unit/skin_test.cpp` (failed before the fix).
+
+Measured 2026-12-23, the same GPU without a window (`SDL_VIDEO_DRIVER=offscreen`), 1920x1080, the first part of each
+spot's path, old and new builds in turn. The machine was **busy** (other builds), so the waits are longer than above:
+compare old with new, not with the table above. CPU ms a frame (average), each run:
+
+| Spot | Driver thread | Build | FPS | All but the wait | Effects | Creatures | Sun shadows |
+|---|---|---|---|---|---|---|---|
+| village | on | old | 28.6, 29.2 | 34.78, 34.10 | 18.43, 17.58 | 0.48, 0.49 | 5.68, 5.74 |
+| village | on | new | 67.6, 37.2 | 11.85, 21.09 | 0.42, 0.69 | 1.24, 2.25 | 1.64, 2.69 |
+| village | off | old | 33.8, 30.6, 19.7 | 29.50, 32.53, 50.14 | 0.09, 0.10, 0.13 | 15.41, 16.65, 20.33 | 8.75, 9.75, 16.10 |
+| village | off | new | 74.5, 63.5, 63.7 | 10.81, 12.67, 12.46 | 0.11, 0.12, 0.12 | 0.56, 0.70, 0.66 | 1.57, 1.83, 1.68 |
+| hills | on | old | 26.4, 35.9 | 37.55, 27.69 | 18.27, 15.50 | 1.25, 0.58 | 4.49, 2.83 |
+| hills | on | new | 63.2, 63.0 | 11.46, 12.20 | 0.96, 0.86 | 2.37, 2.57 | 1.07, 1.14 |
+| hills | off | old | 28.4 | 34.92 | 0.09 | 17.68 | 9.71 |
+| hills | off | new | 40.0 | 18.51 | 0.16 | 1.42 | 1.85 |
+
+The rows with the driver thread off come from a trial build with the same GL calls behind a switch. Three shots of the
+village, old and new: the same to the pixel. Not measured: the FPS on an idle machine (`make bench`).
+
 ## Fixed when
 
 * Village and hills: the 4 to 5 ms are gone from Effects (driver thread on) and from Creatures (off). If the whole wait
@@ -46,6 +69,8 @@ shared uniform buffer that earlier draws, still queued, read: the driver may wai
 * The skinned models and their shadows look the same.
 
 ## Play-test
+
+`bin/game --play tests/play/skin-buffer-stall.txt`
 
 * Pagirys village, F3 twice: Effects no longer the red row, higher FPS than before (62 to 80).
 * Walkers and skinned monsters move as before, no torn or swapped poses, their shadows match.
