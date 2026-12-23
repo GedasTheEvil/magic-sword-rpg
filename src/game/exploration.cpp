@@ -567,8 +567,9 @@ std::string Exploration::lookAt(const ViewRay& ray) const {
 		if (const std::optional<float> t = rayHitsDoor(doors[i], ray.x, ray.y, ray.z, ray.dx, ray.dy, ray.dz);
 			t && *t < best + DOOR_SLACK) {
 			best = *t;
-			const DoorWay way = DoorWayOf(*p_.world, static_cast<int>(i));
-			text = (way.exit ? "Exit to " : "Door to ") + way.to;
+			const DoorWay way = DoorWayOf(*p_.world, p_.tables, static_cast<int>(i));
+			const std::string to = way.to.starts_with("The ") ? "the " + way.to.substr(4) : way.to; // mid-sentence
+			text = (way.exit ? "Exit to " : "Door to ") + to;
 		}
 	return text;
 }
@@ -1153,7 +1154,7 @@ void Exploration::updateHints() {
 	if (const int near = doorInReach(p_.scene.doors, cam.body, cam.yawDeg); near != doorNear_) {
 		doorNear_ = near;
 		if (near >= 0)
-			ui::message(DoorHint(*p_.world, near));
+			ui::message(DoorHint(*p_.world, p_.tables, near));
 	}
 	// plan foraging: the picked plants hidden; one coming in reach says what it is
 	ForageState& forage = p_.game.forage;

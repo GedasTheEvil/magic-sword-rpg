@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cmath>
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <numbers>
 #include <sstream>
@@ -339,6 +340,15 @@ std::string displayName(std::string_view id) {
 	if (!name.empty())
 		name[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(name[0])));
 	return name;
+}
+
+std::string buildingName(const Tables& tables, std::string_view id) {
+	const BuildingRow* row = tables.building(id);
+	return row != nullptr ? row->name : displayName(id);
+}
+
+std::string doorPrompt(std::string_view to, bool exit) {
+	return std::format("{}: Space to {}", to, exit ? "go out" : "enter");
 }
 
 namespace {

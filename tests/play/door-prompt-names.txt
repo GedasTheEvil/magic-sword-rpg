@@ -1,0 +1,6 @@
+# Plan door-prompt-names: before the prince's door in Belozersk: "The prince's terem: Space to enter".
+map belozersk
+at 303 188.2
+face 0
+time 11:00
+weather clear

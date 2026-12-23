@@ -95,7 +95,7 @@ void LinkScreens::openBuilding(const std::string& id) {
 	kind_ = Kind::Building;
 	const BuildingRow* row = tables_ != nullptr ? tables_->building(id) : nullptr;
 	building_ = row;
-	title_ = row != nullptr ? row->name : displayName(id);
+	title_ = tables_ != nullptr ? buildingName(*tables_, id) : displayName(id);
 	text_ = row != nullptr ? row->text : "Nobody answers the door.";
 	people_ = tables_ != nullptr ? tables_->peopleIn(id) : std::vector<const NpcRow*>{};
 	// Behind a door keeper (plan kernave-duke): only those who let the party in.

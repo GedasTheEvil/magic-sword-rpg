@@ -1256,6 +1256,9 @@ behind a door keeper: they show on their building's screen only while every gate
 Vytenis: `admit item:invitation_letter`, `admit quest:answer_call:done`; his steward Daugirdas, alone on the screen
 otherwise, turns the party away).
 
+A door in reach names its building on the message line: "The prince's terem: Space to enter" (plan
+[door-prompt-names](plan/door-prompt-names.bug.md)); the held right-click too: "Door to the prince's terem".
+
 **The building screen** (full screen, MM's): the building's name; its people's portraits two to a row on the left,
 their names under them; the text field right, the option tiles under it. One person inside greets the party at once;
 with more, a click on a portrait picks who talks. A person's text: their name and role, then the greeting. Their tiles

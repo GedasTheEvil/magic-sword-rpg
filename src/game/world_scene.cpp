@@ -669,7 +669,7 @@ bool UseMover(Indoors& indoors, const Tables& tables, const Party& party, const 
 }
 
 // Where a door leads, and whether it is an exit (plan classic-mouse-mode's info box, DoorHint).
-DoorWay DoorWayOf(const World& world, int door) {
+DoorWay DoorWayOf(const World& world, const Tables& tables, int door) {
 	const auto at = static_cast<size_t>(door);
 	std::string screen, map;
 	bool exit = false;
@@ -683,13 +683,13 @@ DoorWay DoorWayOf(const World& world, int door) {
 		screen = d.screen;
 		map = d.map;
 	}
-	return {displayName(screen.empty() ? map : screen), exit};
+	return {screen.empty() ? displayName(map) : buildingName(tables, screen), exit};
 }
 
 // What a door in reach says on the message line.
-std::string DoorHint(const World& world, int door) {
-	const DoorWay way = DoorWayOf(world, door);
-	return std::format("{}: Space to {}", way.to, way.exit ? "go out" : "enter");
+std::string DoorHint(const World& world, const Tables& tables, int door) {
+	const DoorWay way = DoorWayOf(world, tables, door);
+	return doorPrompt(way.to, way.exit);
 }
 
 // The trip taken (plan map-links): its map loaded beside `mapDir` and shown, the party at its arrival on the walkable

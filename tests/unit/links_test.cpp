@@ -4,11 +4,15 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/core/dialog_layout.h"
+#include "../../src/core/ui_layout.h"
+#include "../../src/render/font.h"
+#include "../../src/render/ui_draw.h"
 #include "../../src/world/collision.h"
 #include "../../src/world/links.h"
 #include "../../src/world/tables.h"
 #include <cmath>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -255,6 +259,25 @@ TEST_CASE("travel-locks: a locked edge asks nothing and goes nowhere until its q
 	const std::optional<Trip> trip = tripOver(region, Side::North, 30.f, 0.4f, 0.f, granted);
 	REQUIRE(trip);
 	CHECK(trip->map == "up");
+}
+
+TEST_CASE("door-prompt-names: a door says its building's name, on one message line on the narrowest window") {
+	Paths::enterRootDir();
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	CHECK(doorPrompt(buildingName(*tables, "prince_terem"), false) == "The prince's terem: Space to enter");
+	CHECK(buildingName(*tables, "kernave_pirtis") == "The pirtis");
+	CHECK(buildingName(*tables, "no_row_yet") == "No row yet"); // the id's words
+	CHECK(doorPrompt("Bat cave", true) == "Bat cave: Space to go out");
+	Font title, heading, font, small;
+	int generation = -1;
+	ui::ensureScreenFonts(title, heading, font, small, 8.f, generation);
+	const float room = ui::partyBar(400.f / 3.f).message.w; // 4:3
+	for (const BuildingRow& b : tables->buildings) {
+		CAPTURE(b.id);
+		CHECK(font.TextWidth(doorPrompt(b.name, false).c_str()) + 6.f < room);
+	}
 }
 
 TEST_CASE("links: names and map directories") {

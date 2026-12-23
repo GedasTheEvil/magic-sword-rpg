@@ -190,12 +190,12 @@ UseDoor(const World& world, const Scene& scene, const Camera& cam, const std::st
 bool UseMover(Indoors& indoors, const Tables& tables, const Party& party, const Camera& cam);
 // Where a door leads (plan classic-mouse-mode: its info box).
 struct DoorWay {
-	std::string to; // the place's name
+	std::string to; // the building's name (buildingName), the map's
 	bool exit = false; // an indoor map's way out
 };
-DoorWay DoorWayOf(const World& world, int door);
+DoorWay DoorWayOf(const World& world, const Tables& tables, int door);
 // What a door in reach says on the message line.
-std::string DoorHint(const World& world, int door);
+std::string DoorHint(const World& world, const Tables& tables, int door);
 // The trip taken (plan map-links): its map loaded beside `mapDir` and shown (its movers as `maps` says), the party at
 // its arrival on the walkable ground nearest it. False, with the errors, when the map does not load or has no such
 // arrival: the party stays.

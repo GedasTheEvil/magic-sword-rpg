@@ -130,9 +130,14 @@ std::optional<ArrivalSpot> arrivalIn(const IndoorMap& map, const Trip& trip, std
 // there is none in reach.
 std::optional<Body> standNear(const Ground& ground, const Region* region, float x, float z, float feet);
 
-// "smithy_riverdale" -> "Smithy riverdale", "test-dungeon" -> "Test dungeon": a stand-in name until the building and
-// map names have their table.
+// "smithy_riverdale" -> "Smithy riverdale", "test-dungeon" -> "Test dungeon": the name of a thing without one of its
+// own: a map without a `title`, a building without a row.
 std::string displayName(std::string_view id);
+// A building's shown name (plan door-prompt-names), at its door and over its screen: its buildings.tsv row's.
+std::string buildingName(const Tables& tables, std::string_view id);
+// What a door in reach says on the message line: "The prince's terem: Space to enter", an indoor map's way out "...:
+// Space to go out".
+std::string doorPrompt(std::string_view to, bool exit);
 // The map directory's name ("content/maps/test/test-region/" -> "test-region"), and a sibling map's directory beside
 // it.
 std::string mapName(const std::string& dir);

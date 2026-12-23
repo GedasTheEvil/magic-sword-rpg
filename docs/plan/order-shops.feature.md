@@ -38,7 +38,7 @@ Choices (the agent's, each a table row, easy to change):
   shields, gloves, boots; buys armour and bows; identify and repair 20. His lessons follow his stock: crossbow, heavy
   armour, shield. No talk topics, so that Trade stays on the first page. The leitis gear is not sold (the duke's gift).
 * Keepers who trade speak Germanic and the Olden tongue. No shop rests on the seventh day (none does anywhere).
-* The doors are named after the building ids on the message line ("Armoury: Space to enter").
+* The doors were named after the building ids on the message line; since plan [door-prompt-names](door-prompt-names.bug.md) by their names.
 
 ## Play-test
 
