@@ -1,10 +1,10 @@
 # Ritterburg's shops: church, bookseller, inn, merchant, armourer
 
-Status: draft 2026-12-20, size M, needs [order-town](order-town.feature.draft.opus.md), [church-temple](solved/church-temple.feature.md) first.
+Status: draft 2026-12-20, size M, needs [order-town](order-town.feature.md), [church-temple](solved/church-temple.feature.md) first.
 
 ## Idea
 
-Split from [order-town](order-town.feature.draft.opus.md) (2026-12-20): the town's trades; spell books, the Christian way to learn spells
+Split from [order-town](order-town.feature.md) (2026-12-20): the town's trades; spell books, the Christian way to learn spells
 (design.md Magic).
 
 ## Plan
@@ -18,6 +18,9 @@ Split from [order-town](order-town.feature.draft.opus.md) (2026-12-20): the town
 
 * The armourer sells crossbows and teaches the skill, the only place that does (the user, 2026-12-22), once plan
   [crossbow-skill](solved/crossbow-skill.feature.md) is in.
+
+* Their places: the church's door at 312.1 243; the houses on the square and the main street (a `door` line 3.9 m in front of a
+  house's middle; region.map's head).
 
 ## Play-test
 

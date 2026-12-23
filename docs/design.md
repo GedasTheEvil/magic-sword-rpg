@@ -100,6 +100,10 @@ The Order builds its castles of dark red brick on a fieldstone foot (plan order-
 burnt black bricks in the walls, white plaster in blind pointed arches and friezes, steep red tile roofs, stepped gables, the Order's
 mark on a white shield over the gate and the hall's door. Its pieces (`order_wall`, `order_tower`, `order_gate`,
 `order_convent`) build every Order castle; the first as a set for `decor.py place`: `order_castle`.
+The Order's town Ritterburg (plan order-town; the layout is the agent's choice) is laid out by the cord: a rectangle of the same
+brick wall with corner towers and three gates, one street from the south gate over the market square to the north gate and the
+castle's rise, the church on the square with its chancel to the east; timber-framed houses in three limewashes (white, ochre,
+red: `timber_frame_house`, `_ochre`, `_red`). Its Baltic village lies outside the wall, the oak on its green felled.
 Guild houses (the user saw the looks 2026-12-22, no objection; plan guild-houses): Baltic, one model per school in every
 town; the five new ones wear the spellbook's school sign on the front, in the school's colour, and tell the school by their shape. Water: a well and
 blue cloth drying, blue wave boards along the eaves (it stands by water where there is some). Earth: half sunk in the ground, a turf
@@ -890,7 +894,7 @@ item.
 nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's appeal. Pagirys - Kernavė 5 on foot, 1 by
 coach; Kernavė - Medvėgalis 7 on foot, 2 by coach (the user, 2026-12-22; plan
 [coach-medvegalis](plan/solved/coach-medvegalis.feature.md)). Every coach from Kernavė costs 20 gold a day (the user, the same day and
-plan: Pagirys 20, Medvėgalis 40). Walking costs food: each day eats what a rest eats (a meal
+plan: Pagirys 20, Medvėgalis 40); Kernavė - Ritterburg 7 on foot, 2 by coach, 40 gold (plan order-town). Walking costs food: each day eats what a rest eats (a meal
 a character not dead or stoned), the prompt says so ("Travel to Kernavė? It takes 5 days and 20 food."). Short of
 it (the agent's choice): never refused; the prompt warns, the food goes to 0 and everyone who eats arrives weak. A
 stable's coach rides from stable to stable, for gold (from Laumkiemis 30 the party, from Medvėgalis 40), with no food
@@ -905,10 +909,12 @@ today." The party gets out in front of the other stable's door. The days (the ag
 
 | Stable | To | Weekdays |
 |---|---|---|
-| Kernavė | Pagirys | 1, 3, 5, 7 |
-| Kernavė | Medvėgalis | 2, 4, 6 |
+| Kernavė | Pagirys | 1, 5, 7 |
+| Kernavė | Medvėgalis | 2, 4 |
+| Kernavė | Ritterburg | 3, 6 |
 | Laumkiemis | Kernavė | 1, 3, 5, 7 |
 | Medvėgalis | Kernavė | 2, 4, 6, 7 |
+| Ritterburg | Kernavė | 2, 4, 6 |
 
 The seventh day is a day off for the coaches of Slavic and Germanic towns (the user, 2026-12-22); the three stables are
 Baltic and run. Nothing checks it yet: it comes with those towns. The routes are building data: buildings.tsv's `coach`, `REGION

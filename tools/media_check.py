@@ -57,6 +57,12 @@ def stems(folder):
     return out
 
 
+def recoloured(name, names):
+    """A model's texture in another colour, `<model>_<colour>` (tools/textures/house_colours.py): it shares the model's."""
+    model = name.rpartition("_")[0]
+    return model in names and model + "_n" in names
+
+
 def check(root):
     errors = []
     for rel, kind in FOLDERS.items():
@@ -95,7 +101,7 @@ def check(root):
             kind = {"_n": "a normal map", "_e": "an edge picture"}.get(name[-2:])
             if kind and name[:-2] not in names:
                 errors.append(f"{rel}/{name}.png: {kind} without its texture {name[:-2]}.png")
-            elif not kind and name + "_n" not in names:
+            elif not kind and name + "_n" not in names and not recoloured(name, names):
                 errors.append(f"{rel}/{name}.png: no normal map: python3 tools/blender/normal_maps.py SCRIPT {name}")
     for rel in DETAILED:
         folder = os.path.join(root, rel)

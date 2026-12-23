@@ -1,0 +1,10 @@
+# order-town: Ritterburg's main street from inside the south gate, over the square to the north gate and the castle
+# (the walk through the gates: tests/unit/order_town_test.cpp).
+map ritterburg
+at 290 296
+face 0
+look 4
+time 10:00
+wait 3
+expect map == ritterburg
+shot street

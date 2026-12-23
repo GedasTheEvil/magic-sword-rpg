@@ -1,4 +1,4 @@
-# coach-schedules: Kernavė's stable has today's tile alone: Pagirys on a Third Day, Medvėgalis after a night's rest.
+# coach-schedules: Kernavė's stable has today's tile alone: Ritterburg on a Third Day (plan order-town), Medvėgalis after a night's rest.
 map kernave
 size 1280x720
 at 289 363.6

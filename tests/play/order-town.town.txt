@@ -1,0 +1,6 @@
+# Plan order-town: inside Ritterburg's south gate, looking up the main street; the square, the church, the north gate, the castle.
+map ritterburg
+at 290 300
+face 0
+time 10:00
+weather clear

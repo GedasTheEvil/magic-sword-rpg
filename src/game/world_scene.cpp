@@ -43,7 +43,8 @@ const FireStyle& fireOf(FlameKind kind) {
 }
 
 // Loads media/models/<dir>/<model>.md3 with media/textures/<dir>/<texture>.png once per pair, and the texture's normal
-// map where there is one (<texture>_n.png beside it). Null, with the error added, without the model file.
+// map where there is one (<texture>_n.png beside it, else the model's). Null, with the error added, without the model
+// file.
 Shared* loadShared(
 	std::map<std::string, std::unique_ptr<Shared>>& cache,
 	const std::string& dir,
@@ -64,7 +65,12 @@ Shared* loadShared(
 	}
 	shared->texture.LoadPNG(Paths::find(MEDIA_DIR "textures/" + dir, texture + ".png").c_str());
 	shared->model->BindTexture(shared->texture.ID());
-	const std::string relief = Paths::find(MEDIA_DIR "textures/" + dir, texture + "_n.png");
+	// A texture in another colour (decor.tsv's `texture`) without a picture of its own shares the model's.
+	const auto beside = [&](const char* suffix) {
+		const std::string own = Paths::find(MEDIA_DIR "textures/" + dir, texture + suffix);
+		return std::filesystem::exists(own) ? own : Paths::find(MEDIA_DIR "textures/" + dir, model + suffix);
+	};
+	const std::string relief = beside("_n.png");
 	if (std::filesystem::exists(relief)) {
 		shared->relief = std::make_unique<Texture>();
 		shared->relief->LoadPNG(relief.c_str(), TexFilter::Relief);
@@ -79,7 +85,7 @@ Shared* loadShared(
 			shared->detail->corners = {}; // the model has them
 			Detail::load();
 		}
-		const std::string edge = Paths::find(MEDIA_DIR "textures/" + dir, texture + "_e.png");
+		const std::string edge = beside("_e.png");
 		if (std::filesystem::exists(edge)) {
 			shared->edge = std::make_unique<Texture>();
 			shared->edge->LoadPNG(edge.c_str(), TexFilter::Edge);

@@ -1,0 +1,26 @@
+# order-town: Kernavė's north road to its edge, the travel prompt to Ritterburg (7 days), the arrival on its south
+# road, then back to Kernavė.
+map kernave
+at 300 4
+face 0
+time 10:00
+wait 2
+hold W 1s
+wait 2
+expect screen == travel
+shot prompt
+key Space
+wait 30
+expect map == ritterburg
+expect day == 8
+expect z > 500
+shot arrival
+turn right 180
+hold W 1s
+wait 2
+expect screen == travel
+key Space
+wait 30
+expect map == kernave
+expect day == 15
+expect z < 12

@@ -1,6 +1,6 @@
 # Monks of the Order walk Ritterburg, by the church
 
-Status: draft 2026-12-22, size M, needs [order-town](order-town.feature.draft.opus.md) first.
+Status: draft 2026-12-22, size M, needs [order-town](order-town.feature.md) first.
 
 ## Idea
 

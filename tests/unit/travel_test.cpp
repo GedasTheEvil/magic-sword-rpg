@@ -185,9 +185,10 @@ TEST_CASE("coach-schedules: a stable's one ride of each weekday, Medvėgalis' no
 	using Week = std::vector<std::string>;
 	CHECK(
 		rides("kernave_stable") ==
-		Week{"pagirys", "medvegalis", "pagirys", "medvegalis", "pagirys", "medvegalis", "pagirys"}
+		Week{"pagirys", "medvegalis", "ritterburg", "medvegalis", "pagirys", "ritterburg", "pagirys"}
 	);
 	CHECK(rides("laumkiemis_stable") == Week{"kernave", "-", "kernave", "-", "kernave", "-", "kernave"});
+	CHECK(rides("ritterburg_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "-"}); // plan order-town
 	CHECK(rides("medvegalis_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "kernave"});
 }
 
@@ -205,11 +206,13 @@ TEST_CASE(
 		REQUIRE(map.region);
 		return map;
 	};
-	const CheckedMap pagirys = load("pagirys"), kernave = load("kernave"), medvegalis = load("medvegalis");
+	const CheckedMap pagirys = load("pagirys"), kernave = load("kernave"), medvegalis = load("medvegalis"),
+					 ritterburg = load("ritterburg");
 	const FindMap find = [&](const std::string& name) {
 		return name == "pagirys"	  ? &pagirys
 			   : name == "kernave"	  ? &kernave
 			   : name == "medvegalis" ? &medvegalis
+			   : name == "ritterburg" ? &ritterburg
 									  : nullptr;
 	};
 
@@ -235,13 +238,16 @@ TEST_CASE(
 		CHECK(to.region->text.doors[static_cast<size_t>(door)].screen == trip.stable);
 	};
 	ride("laumkiemis_stable", 0, 1, kernave, 1, 30);
-	ride("kernave_stable", 0, 2, pagirys, 1, 20);
-	ride("kernave_stable", 1, 2, medvegalis, 2, 40);
+	ride("kernave_stable", 0, 3, pagirys, 1, 20);
+	ride("kernave_stable", 1, 3, medvegalis, 2, 40);
+	ride("kernave_stable", 2, 3, ritterburg, 2, 40);
+	ride("ritterburg_stable", 0, 1, kernave, 2, 40);
 	ride("medvegalis_stable", 0, 1, kernave, 2, 40);
 
 	checkCoaches(pagirys, *tables, find, errors);
 	checkCoaches(kernave, *tables, find, errors);
 	checkCoaches(medvegalis, *tables, find, errors);
+	checkCoaches(ritterburg, *tables, find, errors);
 	CHECK(errors.empty());
 
 	const auto stable = std::ranges::find(tables->buildings, std::string("kernave_stable"), &BuildingRow::id);

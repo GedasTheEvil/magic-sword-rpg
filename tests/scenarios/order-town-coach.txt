@@ -1,0 +1,31 @@
+# order-town: from Kernavė's stable to Ritterburg's on a Third Day: 2 days, 40 gold; on the Fifth Day no coach goes back.
+map kernave
+day 1
+size 1280x720
+at 289 363.6
+face 81.3
+gold 100
+food 12
+wait 5
+key Space
+wait 3
+expect screen == building
+expect weekday == 3
+shot screen
+click 53 68.4
+wait 3
+expect map == ritterburg
+expect day == 3
+expect gold == 60
+expect food == 12
+shot arrival
+turn right 180
+wait 2
+key Space
+wait 3
+expect screen == building
+shot none
+key Escape
+wait 1
+expect screen == game
+expect map == ritterburg

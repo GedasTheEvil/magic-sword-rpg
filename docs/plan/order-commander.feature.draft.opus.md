@@ -1,10 +1,10 @@
 # Ritterburg's commander and people: Konrad von Wolfsee, a crusader; a monk
 
-Status: draft 2026-12-20, size M, needs [order-town](order-town.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, needs [order-town](order-town.feature.md) first.
 
 ## Idea
 
-Split from [order-town](order-town.feature.draft.opus.md) (2026-12-20): the commander who receives the duke's letter, and the town's
+Split from [order-town](order-town.feature.md) (2026-12-20): the commander who receives the duke's letter, and the town's
 people.
 
 ## Plan
@@ -20,6 +20,8 @@ people.
 * The Order's people have ranks and names of their own (the user, 2026-12-22): the commander, a crusader, rules; the
   prior (plan [fort-church](fort-church.feature.draft.opus.md)) heads the monks; this plan's monk and the walkers of
   plan [monk-walker](monk-walker.feature.draft.opus.md) are different people. Write it into game-lore.md.
+
+* Its place: the convent house's door at 290 144.2 in `content/maps/regions/ritterburg/region.map` (no `door` line yet).
 
 ## Play-test
 

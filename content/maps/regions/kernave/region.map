@@ -21,6 +21,8 @@
 # (plan pagan-town). Plan kernave-districts: flattened under the church (341 299 7.5) and the post mill (367 344 5),
 # the lanes painted road, 349,308 to 349,258 and 320,319 to 359,354, the church's forecourt dirt. Plan kernave-guilds: flattened
 # under Water (368 320 7), Earth (373 281 7), Body (322 361 6.5) and Mind (372 266 7.5).
+# Plan order-town: the road north to Ritterburg from the Germanic lane's end (349 258) over a ford in the Šventupė (its
+# bed raised to 0.35 m under the water, x 351 z 150) through the wood to 300 0, its trees cut.
 region kernave
 title Kernavė
 faction duke
@@ -51,6 +53,8 @@ start 296 370 yaw 0
 edge south pagirys 5
 # The west road to Medvėgalis (its `edge east kernave 7`; plan pagan-town).
 edge west medvegalis 7
+# The road north to Ritterburg (its `edge south kernave 7`; plan order-town).
+edge north ritterburg 7
 
 # ---- placed (plan kernave-city)
 # The palisade arc round the town's south half (radius 78 round the square), its gates on the west road, the river
@@ -252,7 +256,6 @@ decor tree_pine 461.61 486.53 yaw 207
 decor tree_spruce 194.43 20.66 yaw 37
 decor tree_oak 20 96.02 yaw 282
 decor tree_birch 23.5 67.66 yaw 27
-decor tree_pine 301.7 18.91 yaw 255
 decor tree_pine 134.51 476.56
 decor tree_spruce 332.07 61.13 yaw 101
 decor bush_hazel 134.77 448.34 yaw 280
@@ -331,7 +334,6 @@ decor tree_birch 353.41 498.93 yaw 311
 decor bush_hazel 449.19 230.16 yaw 226
 decor tree_oak 482.65 220.31 yaw 58
 decor tree_pine 156.61 39.31 yaw 68
-decor fern 304.72 26.54 yaw 41
 decor tree_pine 264.68 109.77 yaw 80
 decor tree_pine 452.74 43.01 yaw 191
 decor tree_pine 510.05 36.41 yaw 188
@@ -360,7 +362,6 @@ decor tree_spruce 392.89 3.91 yaw 190
 decor tree_birch 78.13 492.64 yaw 137
 decor fern 488.49 308.35 yaw 331
 decor tree_oak 490.55 460.3 yaw 281
-decor tree_pine 305.32 12.51 yaw 201
 decor tree_spruce 453.83 340.85 yaw 4
 decor tree_oak 0.4 485.41 yaw 164
 decor bush_hazel 155.2 72.98 yaw 340
@@ -562,7 +563,6 @@ decor tree_birch 293.46 70.86 yaw 247
 decor tree_pine 450.16 330.21 yaw 150
 decor tree_pine 377.53 38.91 yaw 297
 decor tree_pine 142.02 380.25 yaw 206
-decor bush_hazel 344.5 123.78 yaw 111
 decor tree_pine 285.03 17.56 yaw 321
 decor tree_birch 416.06 508.7 yaw 293
 decor tree_spruce 511.99 452.21 yaw 137

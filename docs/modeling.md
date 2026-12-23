@@ -251,6 +251,9 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `ladder.py` | ladder pieces | stackable pieces in tile units |
 | `mechanism.py` | key, gate, lever, rock, crack, dart trap (pressure plate, dart holes), wall spikes and their slots, fire vent, sun disc, mirror (stand, mirror, pointer), ring platform, its housing and ring | static, one texture per lock colour |
 
+A building in another colour (plan order-town): a decor row with the same model and a `texture` `<model>_<colour>`; it shares the
+model's normal map, edges and detail map. `tools/textures/house_colours.py` tints the timber-framed house's plaster and tiles.
+
 Generated textures (no model), in `tools/textures/`: `surfaces.py` (also the surfaces' normal maps `<name>_n.png`,
 plan surface-normal-maps), `terrain.py` (the regions' surface kinds), `ui.py` (the UI skins' panels, fields, bands,
 condition icons; plan party-ui), `spells.py` (spell icons, school pictures, the spellbook page, the spell items),
