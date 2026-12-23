@@ -38,7 +38,7 @@ This plan builds the promotion and the five second-tier quests.
   * The agent's proposals, open to change: it was cast in Ritterburg, so it lies by Kernavė's north road, off the way to
     Ritterburg, among rocks, with a broken cart (decor) beside it; the monk wants it since the bronze can be cast again.
     Picked up once, never back (saved); there before the quest is given too. No wolves needed: plan
-    [wolves](wolves.feature.draft.opus.md) may put a pack there later.
+    [wolves](wolves.feature.md) may put a pack there later.
 * The Hunter's (the user, 2026-12-20): a generic "kill a strong animal" quest, given in Belozersk: an old giant
   bear (confirmed by the user, 2026-12-20), a new model, a single monster row, far stronger than the wolves, in a
   Slavic forest near the town; a `kill` goal on that monster.

@@ -1,6 +1,6 @@
 # Wolves: the first monster of this world's forests
 
-Status: draft 2026-12-20, size M, needs [animal-models](animal-models.feature.md) first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [animal-models](animal-models.feature.md) first.
 
 ## Idea
 

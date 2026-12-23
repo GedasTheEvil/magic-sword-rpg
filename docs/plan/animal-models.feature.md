@@ -35,7 +35,7 @@ question: a trial with two animals first, the user judges it.
   current dog"): the set's husky and shiba replace today's dog in every town, mixed, with its behaviour and numbers, in
   coats of local dogs: a wolf-grey laika and a red-brown village spitz. Old saves keep the id `dog` (the spitz). The
   donkey is a new farm animal, one in Kernavė and one in Belozersk.
-* The verdict decides the next drafts: good, the [wolves](wolves.feature.draft.opus.md) plan uses this wolf, and a
+* The verdict decides the next drafts: good, the [wolves](wolves.feature.md) plan uses this wolf, and a
   draft replaces the farm animals; not good, a better single mesh on a Rigify skeleton. Write it here.
 * modeling.md: how an animal is made from the set.
 
