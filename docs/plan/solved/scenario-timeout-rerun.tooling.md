@@ -1,6 +1,6 @@
 # A timed-out scenario runs again alone before it fails a push
 
-Status: draft 2026-12-24, size S, needs nothing first.
+Status: solved 2026-12-24. Was: draft 2026-12-24, size S, needs nothing first.
 
 No behaviour of the game changes and tests cover it: may be implemented without the user.
 
@@ -45,3 +45,14 @@ towns come: each adds a scenario of this length.
 ## Risk
 
 Low. A scenario that really hangs costs up to 4 minutes more before the push fails.
+
+## Result (2026-12-24)
+
+* As planned, but the second run has the same limit, not twice (the task's brief): alone every kept scenario ends well
+  inside it, and a real hang costs less.
+* A game that timed out after a failed command (`-> FAIL` in its `result.txt`, written at once) is not run again.
+* Once one times out alone too, the others that timed out are not tried again (`(not run again)`): the run has failed,
+  and a game that always hangs would cost its limit once per scenario.
+* Tried with the real game, six scenarios, limit 60 s, load 13: `banya` timed out beside the others and ran again alone;
+  the other five ran once.
+* The seconds in "slowest" are the game's own, without the wait at the load gate.

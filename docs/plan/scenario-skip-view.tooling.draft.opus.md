@@ -12,7 +12,7 @@ scenarios run 1,911 frames for 119 shots. In a town a frame is dear: order-town 
 usual lanes) took 14 s for 63 frames at Kernavė's edge and 36 s for the load of Ritterburg with 31 frames, and was not
 through after 100 s; it is 26 lines long. This is why the scenarios are the longest part of a push (455 s of the last
 logged one) and why the town ones hit the 120 s limit
-([scenario-timeout-rerun](scenario-timeout-rerun.tooling.draft.opus.md) treats the symptom).
+([scenario-timeout-rerun](solved/scenario-timeout-rerun.tooling.md) treats the symptom).
 
 ## Plan
 

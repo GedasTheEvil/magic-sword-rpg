@@ -76,8 +76,9 @@ bin/game --play tests/play/<slug>.txt         # its setup, then you play (sound 
 
 `tools/run_scenarios.sh` runs them in parallel through the load gate (`tools/load_gate.sh`, as the build), each under
 its own `xvfb-run`, niced, with one llvmpipe thread; `HEADLESS=0` runs real windows one at a time, `SCENARIO_TIMEOUT`
-(seconds, default 120) kills a stuck one. It prints `== PATH` per script, the game's lines (`PASS n/m`, or `FAIL n/m`
-and a `FAIL line N: ...` per failure, `   exit N` when not 0), then `== k/n scenarios passed`; it fails when one did.
+(seconds, default 120) kills a stuck one. One that timed out runs again at the end, alone, with the same limit
+(`== PATH (again, alone)`), and that result counts; one with a failed command never does. It prints `== PATH` per script, the game's lines (`PASS n/m`, or `FAIL n/m`
+and a `FAIL line N: ...` per failure, `   exit N` when not 0), then the five slowest and `== k/n scenarios passed`; it fails when one did.
 A named script that does not exist is an error (exit 2, nothing run): give the path, not the bare name.
 Exit codes: 0 passed, 1 failed (an `expect`, a blocked `walk`, the game ended early, a setup error such as an unknown
 item), 2 a bad script (every bad line printed with its number, nothing run).

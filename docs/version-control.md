@@ -26,7 +26,8 @@ and, beside it, `make` and every kept scenario (`tests/scenarios/*.txt`; `make c
 when a commit not yet on `origin/main` touches `src/`, `content/`, `media/` or `tests/scenarios/`; a pass is remembered
 by the tree (`.git/push-scenarios.pass`), so a push that failed for another reason does not run them again. A failure
 stops the push and names the scenario. Keep a kept scenario well inside `SCENARIO_TIMEOUT` (start at the door, few
-walking frames): here it runs beside tidy, on a shared machine.
+walking frames; the run names the five slowest): here it runs beside tidy, on a shared machine. One that times out runs
+again alone before it fails the push ([testing.md](testing.md#scenario-tests)).
 
 ## Worktrees
 
