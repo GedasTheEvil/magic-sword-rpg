@@ -34,8 +34,8 @@ Town town() {
 }
 
 // The way out of the town for the party's body: from the square over every half metre it can walk to (no slope steeper
-// than it climbs, round the palisade), till one lies past the wall (none: shut in). The hill forts' slopes count both
-// ways: a jump down from the duke's ramp is no gap in the wall.
+// than it climbs, round the palisade), till one lies past the wall (none: shut in). A jump down from the duke's
+// ramp is not looked at: it leads out, never in.
 constexpr float STEP = 0.5f;
 constexpr int SIDE = 1024; // the region, in steps
 std::optional<PlanPoint> wayOut(const Region& region, const std::vector<Obstacle>& walls) {
@@ -45,19 +45,23 @@ std::optional<PlanPoint> wayOut(const Region& region, const std::vector<Obstacle
 			return std::abs(o.x - p.x) < 8.f && std::abs(o.z - p.z) < 8.f && o.pushCircle(p.x, p.z, BodyTuning::RADIUS);
 		});
 	};
+	const auto steep = [&region](PlanPoint p) {
+		const float alongX = region.heightAt(p.x + STEP, p.z) - region.heightAt(p.x - STEP, p.z);
+		const float alongZ = region.heightAt(p.x, p.z + STEP) - region.heightAt(p.x, p.z - STEP);
+		return std::hypot(alongX, alongZ) > BodyTuning::maxGradient() * 2.f * STEP;
+	};
 	std::vector<std::array<int, 2>> todo{{620, 640}};
 	while (!todo.empty()) {
 		const auto [i, j] = todo.back();
 		todo.pop_back();
 		const PlanPoint here{static_cast<float>(i) * STEP, static_cast<float>(j) * STEP};
 		if (std::hypot(here.x - 310.f, here.z - 310.f) > 90.f && (here.x > 262.f || here.z > 270.f)) return here;
-		const float height = region.heightAt(here.x, here.z);
 		for (const auto& [di, dj] : {std::array{1, 0}, std::array{-1, 0}, std::array{0, 1}, std::array{0, -1}}) {
 			const int ni = i + di, nj = j + dj;
 			if (ni < 0 || nj < 0 || ni >= SIDE || nj >= SIDE) continue;
 			char& known = seen[(static_cast<size_t>(nj) * SIDE) + static_cast<size_t>(ni)];
 			const PlanPoint next{static_cast<float>(ni) * STEP, static_cast<float>(nj) * STEP};
-			if (known || std::abs(region.heightAt(next.x, next.z) - height) > BodyTuning::maxGradient() * STEP || !free(next)) continue;
+			if (known || steep(next) || !free(next)) continue;
 			known = 1;
 			todo.push_back({ni, nj});
 		}
@@ -72,7 +76,7 @@ TEST_CASE("kernave-north-wall: with its four gates shut nobody leaves the town, 
 	for (const PlacedDecor& d : t.region.text.decor)
 		if (d.id == "palisade_gate")
 			gates.push_back(
-				Obstacle{CollisionBox{4.f, 2.f, 4.f}, d.x, t.region.heightAt(d.x, d.z), d.z, d.yawDeg, true, true}
+				Obstacle{CollisionBox{2.f, 1.f, 0.f, 0.f, 4.f}, d.x, t.region.heightAt(d.x, d.z), d.z, d.yawDeg, true, true}
 			);
 	REQUIRE(gates.size() == 4);
 	std::vector<Obstacle> shut = t.walls;
