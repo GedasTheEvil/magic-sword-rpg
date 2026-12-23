@@ -1,10 +1,10 @@
 # Medvėgalis' chief and sanctuary: Skirmantas, the krivis
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [pagan-town](solved/pagan-town.feature.md) first.
+Status: solved 2026-12-23 (play-tested by the user). Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [pagan-town](pagan-town.feature.md) first.
 
 ## Idea
 
-Split from [pagan-town](solved/pagan-town.feature.md) (2026-12-20): the chief who receives the duke's letter, and the sanctuary.
+Split from [pagan-town](pagan-town.feature.md) (2026-12-20): the chief who receives the duke's letter, and the sanctuary.
 
 ## Plan
 
@@ -26,7 +26,7 @@ Split from [pagan-town](solved/pagan-town.feature.md) (2026-12-20): the chief wh
   sanctuary, the young vaidilutė **Rasa** a walker standing watch at the fire (a new model, `vaidilute_1`). All speak
   Baltic, the krivis the Olden tongue too. Talk in `content/talk/medvegalis/`; the duke's letter: plan dukes-errand.
 * A new headgear, `wreath` (paper_doll.py `wreath_parts`), portraits and walkers; plan
-  [vaidila-walker](vaidila-walker.feature.draft.opus.md) can use it.
+  [vaidila-walker](../vaidila-walker.feature.draft.opus.md) can use it.
 * Unit tests `pagan_chief_test.cpp`; scenarios `pagan-chief`, `-talk`, `-foreign`, `-grove`, `-rasa`, `-sanctuary`.
 
 ## Play-test

@@ -9,7 +9,7 @@ The user, 2026-12-22: a new walker, a Baltic priest, by a visual reference: `doc
 out below).
 
 Name: the user asked "Vaidila or Krivis?". Vaidila (the agent's pick, open to change): the ordinary priest, so there
-can be several. The krivis is the high priest, kept for plans [pagan-chief](pagan-chief.feature.md) and
+can be several. The krivis is the high priest, kept for plans [pagan-chief](solved/pagan-chief.feature.md) and
 [fort-temple](fort-temple.feature.draft.opus.md).
 
 ## Look (the reference)

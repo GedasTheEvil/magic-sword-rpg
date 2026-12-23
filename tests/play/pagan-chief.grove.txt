@@ -1,6 +1,0 @@
-# Plan pagan-chief: at the sacred grove, Rasa at the fire, the sanctuary behind it. All know Baltic.
-map medvegalis
-know baltic
-at 389 210
-face 345
-time 11:00

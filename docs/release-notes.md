@@ -425,3 +425,9 @@ Bugs:
 
 * `free-look-load-pointer`: A save made in free look loads without the mouse captured
 * `house-text-overflow`: A long talk text runs out of its box over the tiles in houses
+
+## 0.51.0 (2026-12-23)
+
+Features:
+
+* `pagan-chief`: Medvėgalis' chief and sanctuary: Skirmantas, the krivis

@@ -411,7 +411,7 @@ its proving grounds: Visvaldas sells the Stone Skin and Tremor rune stones and r
 house by the green, sells the membership (the same one as Kernavė's).
 Chief Skirmantas sits in his hall on the fort; the krivis Almantas and the vaidilutė Austėja in the sanctuary, an oak
 temple behind the grove's eternal fire, where the young Rasa keeps the day watch (plan
-[pagan-chief](plan/pagan-chief.feature.md)). They speak Baltic, the krivis the Olden tongue too. The
+[pagan-chief](plan/solved/pagan-chief.feature.md)). They speak Baltic, the krivis the Olden tongue too. The
 sanctuary has no services yet: healing, donations and teaching come with later plans (the agent's choice).
 
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall
