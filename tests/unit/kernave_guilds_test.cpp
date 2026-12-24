@@ -152,7 +152,7 @@ TEST_CASE("kernave-guilds: the rank column: normal when empty, only a guild's, n
 	CHECK(bad.all().size() == 2);
 
 	Tables tables = world().tables;
-	std::ranges::find(tables.spells, "heal", &SpellRow::id)->rank = Rank::Expert; // no expert spell ships yet
+	std::ranges::find(tables.spells, "heal", &SpellRow::id)->rank = Rank::Expert;
 	std::vector<std::string> found;
 	PartyTables party = world().party;
 	checkShops(party, tables, "t", found);

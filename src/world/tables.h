@@ -597,7 +597,7 @@ enum class SpellEffect : std::uint8_t {
 	MaxMana, // maximum mana up (Strong Mind): amount
 	Heal, // health back: amount (its percent of the maximum too)
 	Might, // might up: amount (the Potion of might, plan alchemy-elements; no spell has it yet)
-	Damage // a blow's and a shot's damage up: amount (a potion's, plan alchemy-master; no spell has it yet)
+	Damage // a blow's and a shot's damage up: amount (a potion's, plan alchemy-master; Battle Song, plan magic-expert)
 };
 constexpr std::array<const char*, 17> SPELL_EFFECT_NAMES = {
 	"light",

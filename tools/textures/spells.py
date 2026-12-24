@@ -174,6 +174,51 @@ def sign(d, effect, x0, y0, size, colour, width, hole=INK, shine=WHITE):
         disc(0.44, 0.58, 0.06, fill=shine)
     elif effect == "cure_weak":  # an arrow up
         poly([(0.5, 0.1), (0.82, 0.45), (0.62, 0.45), (0.62, 0.88), (0.38, 0.88), (0.38, 0.45), (0.18, 0.45)])
+    elif effect == "thunderbolt":  # a jagged stroke from the sky
+        poly([(0.58, 0.04), (0.2, 0.54), (0.44, 0.54), (0.28, 0.96), (0.8, 0.4), (0.54, 0.4), (0.78, 0.04)])
+    elif effect == "ice_spear":  # a spear of ice, leaf-shaped head at the top right, splinters beside it
+        line([(0.1, 0.9), (0.56, 0.44)], width * 1.1)
+        poly([(0.94, 0.06), (0.74, 0.5), (0.6, 0.56), (0.44, 0.4), (0.5, 0.26)])
+        for u, v in ((0.2, 0.42), (0.62, 0.84)):
+            poly([(u, v - 0.12), (u + 0.07, v), (u, v + 0.12), (u - 0.07, v)])
+    elif effect == "flying_stone":  # a rock in the air, the wind of its flight behind it
+        poly([(0.5, 0.18), (0.76, 0.08), (0.94, 0.3), (0.88, 0.56), (0.62, 0.64), (0.42, 0.44)])
+        d.line([p(0.6, 0.3), p(0.74, 0.36), p(0.7, 0.52)], fill=hole, width=int(width * 0.5))
+        for u, v, n in ((0.32, 0.44, 0.22), (0.42, 0.6, 0.3), (0.58, 0.74, 0.22)):
+            line([(u, v), (u - n, v + n)], width * 0.7)
+    elif effect == "blight":  # a cloud of spores with a rotten middle
+        for k in range(7):
+            a = k * 2 * math.pi / 7
+            disc(0.5 + 0.3 * math.cos(a), 0.5 + 0.3 * math.sin(a), 0.1 + 0.035 * (k % 3))
+        disc(0.5, 0.5, 0.22)
+        for u, v, r in ((0.42, 0.44, 0.07), (0.58, 0.5, 0.05), (0.48, 0.62, 0.05)):
+            disc(u, v, r, fill=hole)
+    elif effect == "damage":  # a sword upright, a song sounding on both sides of it
+        poly([(0.5, 0.03), (0.6, 0.16), (0.58, 0.64), (0.42, 0.64), (0.4, 0.16)])
+        poly([(0.27, 0.63), (0.73, 0.63), (0.73, 0.73), (0.27, 0.73)])
+        line([(0.5, 0.7), (0.5, 0.92)], width * 1.2)
+        for r in (0.27, 0.43):
+            d.arc([*p(0.5 - r, 0.36 - r), *p(0.5 + r, 0.36 + r)], 325, 395, fill=colour, width=int(width * 0.9))
+            d.arc([*p(0.5 - r, 0.36 - r), *p(0.5 + r, 0.36 + r)], 145, 215, fill=colour, width=int(width * 0.9))
+    elif effect == "cure_poisoned":  # a drop struck through
+        poly([(0.5, 0.06), (0.74, 0.5), (0.26, 0.5)])
+        disc(0.5, 0.62, 0.27)
+        d.line([p(0.3, 0.8), p(0.7, 0.42)], fill=hole, width=int(width * 0.9))
+    elif effect == "cure_cursed":  # a horned face struck through
+        disc(0.5, 0.56, 0.3)
+        poly([(0.24, 0.48), (0.08, 0.06), (0.44, 0.3)])
+        poly([(0.76, 0.48), (0.92, 0.06), (0.56, 0.3)])
+        d.polygon([p(0.3, 0.44), p(0.46, 0.54), p(0.34, 0.58)], fill=hole)
+        d.polygon([p(0.7, 0.44), p(0.54, 0.54), p(0.66, 0.58)], fill=hole)
+        d.line([p(0.12, 0.92), p(0.9, 0.34)], fill=hole, width=int(width * 2.6))
+        line([(0.14, 0.92), (0.9, 0.36)], width)
+    elif effect == "cure_paralysed":  # a chain's link broken open
+        for a, b in ((0.06, 0.44), (0.56, 0.94)):
+            d.rounded_rectangle([*p(a, 0.36), *p(b, 0.64)], radius=size * 0.13, outline=colour, width=int(width * 1.1))
+        d.rectangle([*p(0.36, 0.3), *p(0.64, 0.7)], fill=0 if hole == 0 else hole)
+        for u in (0.38, 0.5, 0.62):
+            line([(u, 0.26), (0.5 + (u - 0.5) * 1.6, 0.08)], width * 0.7)
+            line([(u, 0.74), (0.5 + (u - 0.5) * 1.6, 0.92)], width * 0.7)
     else:  # a burst (mind_blast and anything new)
         pts = []
         for k in range(14):
@@ -231,8 +276,14 @@ def school_sign(d, school, x0, y0, size, colour, width, hole=INK):
                0.5 + (0.45 if k % 2 == 0 else 0.15) * math.sin(k * math.pi / 4 - math.pi / 2)) for k in range(8)])
 
 
+OWN_SIGN = {"thunderbolt", "ice_spear", "flying_stone", "blight"}  # not their effect's: a school has two bolts
+
+
 def effect_of(spell):
-    """The effect's sign to draw: the bolt of Mind Blast is a burst; a cure's by its condition (fear, weak)."""
+    """The effect's sign to draw: a spell's own (OWN_SIGN), the bolt of Mind Blast a burst; a cure's by its condition
+    (fear, weak, poisoned)."""
+    if spell["id"] in OWN_SIGN:
+        return spell["id"]
     if spell["effect"] == "bolt" and spell["school"] == "mind":
         return "burst"
     if spell["effect"] == "cure":
@@ -370,6 +421,11 @@ def book(school, rank):
     for k in range(RANK_MARKS[rank]):  # the rank: gilt bands on the spine
         y = (10 + k * 6) * SS
         d.rectangle([8 * SS, y, 14 * SS, y + 2 * SS], fill=(214, 178, 90))
+    if rank != "normal":  # plan magic-expert: a gilt line round the cover and gilt corners, seen in the grid
+        gold, dark = ((232, 196, 104), (110, 78, 26)) if school != "spirit" else ((150, 96, 34), (84, 50, 14))
+        d.rectangle([17 * SS, 7 * SS, 48 * SS, 55 * SS], outline=gold, width=int(1.5 * SS))
+        for x, y, u, v in ((50, 5, -1, 1), (50, 57, -1, -1), (15, 5, 1, 1), (15, 57, 1, -1)):
+            d.polygon([(x * SS, y * SS), ((x + 10 * u) * SS, y * SS), (x * SS, (y + 10 * v) * SS)], fill=gold, outline=dark)
     school_sign(d, school, 18 * SS, 16 * SS, 28 * SS, WHITE, 3 * SS)
     return pic
 
@@ -382,6 +438,11 @@ def rune(school, rank):
     stone = [(10, 20), (22, 6), (46, 5), (58, 22), (56, 50), (40, 60), (16, 57), (6, 40)]
     d.polygon([(x * SS, y * SS) for x, y in stone], fill=(118, 116, 110), outline=(60, 58, 54))
     d.polygon([(x * SS, y * SS) for x, y in [(14, 22), (24, 10), (44, 9), (52, 22), (34, 20)]], fill=(140, 138, 132))
+    if rank != "normal":  # plan magic-expert: a darker stone, the sign in a ring of silver, seen in the grid
+        d.polygon([(x * SS, y * SS) for x, y in stone], fill=(88, 91, 99), outline=(34, 34, 38))
+        d.polygon([(x * SS, y * SS) for x, y in [(14, 22), (24, 10), (44, 9), (52, 22), (34, 20)]], fill=(112, 116, 125))
+        d.ellipse([9 * SS, 8 * SS, 55 * SS, 54 * SS], outline=(40, 40, 46), width=5 * SS)
+        d.ellipse([10 * SS, 9 * SS, 54 * SS, 53 * SS], outline=(214, 220, 228), width=int(2.5 * SS))
     school_sign(d, school, 16 * SS, 14 * SS, 32 * SS, rim, 4 * SS)
     school_sign(d, school, 17 * SS, 15 * SS, 30 * SS, fill, 3 * SS)
     for k in range(RANK_MARKS[rank]):  # the rank: notches along the bottom

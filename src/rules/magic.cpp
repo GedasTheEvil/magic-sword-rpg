@@ -457,8 +457,11 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 		parts.push_back("lasts " + lengthPhrase(l));
 	if (s.target == SpellTarget::Character)
 		parts.emplace_back(wholeParty(s, static_cast<Rank>(k)) ? "the whole party" : "one character");
-	if (s.recovery[k] < s.recovery[0])
-		parts.push_back(std::format("{} times faster", static_cast<int>(std::lround(s.recovery[0] / s.recovery[k]))));
+	const float slowest = s.recovery[rankIndex(s.rank)];
+	if (const auto times = static_cast<int>(std::lround(slowest / s.recovery[k])); times > 1)
+		parts.push_back(std::format("{} times faster", times));
+	else if (s.recovery[k] < slowest) // plan magic-expert: a master's bolts, a little sooner
+		parts.push_back(std::format("ready again after {:g} seconds", s.recovery[k]));
 	std::string text;
 	for (const std::string& p : parts)
 		text += (text.empty() ? "" : ", ") + p;
@@ -470,7 +473,7 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 SpellInfoBox spellInfoBox(const PartyTables& partyTables, const SpellRow& spell) {
 	SpellInfoBox box{spell.name, partyTables.skill(spell.school).name, std::format("Mana {}", spell.mana), spell.text};
 	for (size_t k = 0; k < RANKS; k++)
-		box.ranks[k] = partyTables.rankName[k] + ": " + rankPhrase(spell, k);
+		box.ranks[k] = partyTables.rankName[k] + ": " + (k < rankIndex(spell.rank) ? "-" : rankPhrase(spell, k));
 	return box;
 }
 

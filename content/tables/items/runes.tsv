@@ -1,6 +1,6 @@
 # Rune stones (plan magic-normal-spells, design.md Magic): the Baltic way to learn a spell, sold in the Baltic magic
-# shops: fire, air, water and earth at normal and expert rank, and the normal spells of spirit, mind and body (plan
-# self-runes, for Kernavė's guilds). One id space over every file in items/. id, name, picture, model, texture, value: as books.tsv's; teaches: the spell (spells.tsv) it teaches, read
+# shops: fire, air, water and earth at normal and expert rank, the normal spells of spirit, mind and body (plan
+# self-runes, for Kernavė's guilds) and Cure Poison (plan magic-expert). One id space over every file in items/. id, name, picture, model, texture, value: as books.tsv's; teaches: the spell (spells.tsv) it teaches, read
 # from the inventory: dropped on the paper doll. Read with rune lore (plan letters-runes): signs, a line of
 # rune_signs.tsv ids around its school's sign, the dominant one (`+`, centred, larger): fire, wind for air, water,
 # earth, the bird (the soul) for spirit, the moon for mind, the grass snake for body.
@@ -27,3 +27,9 @@ rune_mind_blast	Mind Blast rune stone	rune_mind_normal			115	mind_blast	spear +m
 rune_strong_mind	Strong Mind rune stone	rune_mind_normal			140	strong_mind	horse +moon star		A dark stone cut with the moon. The seers sleep with such a stone under the head and ask it nothing aloud. (Drop it on the figure of one who can read it to learn the spell.)
 rune_cure_weakness	Cure Weakness rune stone	rune_body_normal			65	cure_weakness	water +snake grain		A smooth stone cut with the grass snake, the good spirit of the house. The herb women carry it in the apron. (Drop it on the figure of one who can read it to learn the spell.)
 rune_heal	Heal rune stone	rune_body_normal			115	heal	sun +snake grass		A smooth stone cut with the grass snake, the good spirit of the house. The herb women carry it in the apron. (Drop it on the figure of one who can read it to learn the spell.)
+rune_air_resistance	Air Resistance rune stone	rune_air_expert			135	air_resistance	earth +wind house		A light grey stone, the sign of the wind in a ring of silver. The hair on the arm stands up beside it. (Drop it on the figure of one who can read it to learn the spell.)
+rune_thunderbolt	Thunderbolt rune stone	rune_air_expert			340	thunderbolt	axe +wind spear		A light grey stone, the sign of the wind in a ring of silver. The hair on the arm stands up beside it. (Drop it on the figure of one who can read it to learn the spell.)
+rune_ice_spear	Ice Spear rune stone	rune_water_expert			270	ice_spear	spear +water star		A stone from the deep of the river, the sign of water in a ring of silver. Rime gathers in the cuts. (Drop it on the figure of one who can read it to learn the spell.)
+rune_earth_resistance	Earth Resistance rune stone	rune_earth_expert			135	earth_resistance	wind +earth house		A dark field stone, the sign of earth in a ring of silver. Žemyna gave it from far below the plough. (Drop it on the figure of one who can read it to learn the spell.)
+rune_flying_stone	Flying Stone rune stone	rune_earth_expert			305	flying_stone	bird +earth spear		A dark field stone, the sign of earth in a ring of silver. Žemyna gave it from far below the plough. (Drop it on the figure of one who can read it to learn the spell.)
+rune_cure_poison	Cure Poison rune stone	rune_body_expert			205	cure_poison	water +snake tree		A smooth stone, the grass snake in a ring of silver. The herb women lend it to each other and always ask for it back. (Drop it on the figure of one who can read it to learn the spell.)

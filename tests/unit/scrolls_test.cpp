@@ -132,6 +132,23 @@ TEST_CASE("spell-scrolls: a scroll and a rune stick for every spell, 2 x 1 and 1
 	}
 }
 
+TEST_CASE("magic-expert: a scroll casts an expert spell at expert; every trader of magic's wares fit on the shelf") {
+	Field f;
+	pack(f.party, DARIUS, "rune_stick_thunderbolt");
+	REQUIRE(f.read(DARIUS, "rune_stick_thunderbolt"));
+	REQUIRE(f.fight.missiles().size() == 1);
+	CHECK(f.fight.missiles()[0].damage >= 5); // 1d8 a level, level 5
+	CHECK(f.fight.missiles()[0].type == DamageType::Air);
+	ItemPictures pictures{MEDIA_DIR};
+	const auto cells = [&](const ItemRow& row) { return pictures.cells(row); };
+	for (const ShopRow& s : shipped().party.shops) {
+		CAPTURE(s.keeper);
+		const auto magic = [](const auto& ware) { return !item(ware.first).teaches.empty() || !item(ware.first).casts.empty(); };
+		if (std::ranges::any_of(s.stock, magic))
+			CHECK(shelf(shipped().tables, s, f.party, cells).size() == s.stock.size() + static_cast<size_t>(s.enchanted));
+	}
+}
+
 TEST_CASE("spell-scrolls: the table's errors") {
 	MapErrors e("scrolls.tsv");
 	const std::string head = "id\tname\tspell\tlevel\tscript\ttongue\tsigns\n";

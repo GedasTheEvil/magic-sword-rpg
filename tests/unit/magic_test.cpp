@@ -123,8 +123,7 @@ TEST_CASE("the cure rows (plan fight-damage-paths): one cure effect, its conditi
 
 TEST_CASE("the shipped spells: the normal rank of seven schools, each with a book and a rune stone") {
 	const Tables& t = shipped().tables;
-	CHECK(t.spells.size() == 20);
-	CHECK(std::ranges::all_of(t.spells, [](const SpellRow& s) { return s.rank == Rank::Normal; }));
+	CHECK(std::ranges::count(t.spells, Rank::Normal, &SpellRow::rank) == 20);
 	// One picture per school and rank, not per spell (the user, 2026-12-16; design.md Magic).
 	CHECK(t.item("book_torchlight")->picture == "book_fire_normal");
 	CHECK(t.item("book_fire_bolt")->picture == "book_fire_normal");
@@ -148,6 +147,8 @@ TEST_CASE("the shipped spells: the normal rank of seven schools, each with a boo
 	CHECK(firstSpell(t, Skill::Light) == nullptr);
 	// A rune stone for every normal spell, spirit, mind and body too (plan self-runes), looking as its school's others.
 	for (const SpellRow& s : t.spells) {
+		if (s.rank != Rank::Normal)
+			continue;
 		const ItemRow* stone = teacherOf(t, s.id);
 		REQUIRE_MESSAGE(stone != nullptr, s.id);
 		CHECK_MESSAGE(stone->kind == ItemKind::Rune, s.id);
@@ -386,6 +387,165 @@ TEST_CASE("Cure Weakness: only a weakness younger than its limit; Steady Mind cu
 	CHECK(setCondition(darius, Condition::Afraid, NOW + 300));
 }
 
+// --- The expert rank (plan magic-expert) ---
+
+TEST_CASE("magic-expert: each spell has a book, a scroll and, elemental or Cure Poison, a stone and a stick, all sold") {
+	const Tables& t = shipped().tables;
+	const auto sold = [](const std::string& item) {
+		return std::ranges::any_of(shipped().party.shops, [&](const ShopRow& s) {
+			return std::ranges::any_of(s.stock, [&](const auto& ware) { return ware.first == item; });
+		});
+	};
+	int expert = 0;
+	for (const SpellRow& s : t.spells) {
+		if (s.rank != Rank::Expert)
+			continue;
+		CAPTURE(s.id);
+		expert++;
+		const std::string school = SKILL_NAMES[static_cast<size_t>(s.school)];
+		const ItemRow* book = t.item("book_" + s.id);
+		REQUIRE(book != nullptr);
+		CHECK(book->teaches == s.id);
+		CHECK(book->picture == "book_" + school + "_expert"); // another look than the normal rank's
+		CHECK(book->value == std::max(160, 40 * s.mana));
+		const ItemRow* scroll = t.item("scroll_" + s.id);
+		REQUIRE(scroll != nullptr);
+		CHECK(scroll->castRank == Rank::Expert);
+		const bool elemental = s.school == Skill::Fire || s.school == Skill::Air || s.school == Skill::Water ||
+							   s.school == Skill::Earth;
+		const ItemRow* stone = t.item("rune_" + s.id);
+		const ItemRow* stick = t.item("rune_stick_" + s.id);
+		REQUIRE((stone != nullptr) == (elemental || s.id == "cure_poison")); // the user, 2026-12-15
+		REQUIRE((stick != nullptr) == (stone != nullptr));
+		if (stone != nullptr) {
+			CHECK(stone->picture == "rune_" + school + "_expert");
+			CHECK(stone->value < book->value);
+			CHECK(stone->signs == stick->signs);
+			CHECK(sold(stone->id));
+			CHECK(sold(stick->id));
+		}
+		// Nothing paralyses until plan monster-spells: then Free Limbs' book and scroll go on sale.
+		CHECK(sold(book->id) == (s.id != "free_limbs"));
+	}
+	CHECK(expert >= 11);
+}
+
+TEST_CASE("magic-expert: a normal caster cannot learn one, an expert can; the info box begins at expert") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Character& egle = p.members[3];
+	const ItemRow& stone = *t.item("rune_thunderbolt");
+	const Learn no = learnSpell(t, pt, egle, stone);
+	CHECK_FALSE(no.learned);
+	CHECK(no.text == "Thunderbolt needs Air magic at Expert: Eglė is at Normal");
+	egle.skills[static_cast<size_t>(Skill::Air)] = {4, Rank::Expert};
+	CHECK(learnSpell(t, pt, egle, stone).learned);
+	const SpellInfoBox box = spellInfoBox(pt, spell("thunderbolt"));
+	CHECK(box.ranks[0] == "Normal: -");
+	CHECK(box.ranks[1] == "Expert: 1d8 a level damage");
+	CHECK(box.ranks[2] == "Master: 1d8+1 a level damage, ready again after 2 seconds");
+	CHECK(box.ranks[3] == "Grandmaster: 1d8+1 a level damage, 4 times faster");
+}
+
+TEST_CASE("magic-expert: the bolts beat their school's normal one a second, and cost more mana a point") {
+	const std::vector<std::pair<const char*, const char*>> bolts =
+		{{"ice_spear", "water_jet"}, {"thunderbolt", "fire_bolt"}, {"flying_stone", "fire_bolt"}, {"blight", "fire_bolt"}};
+	const auto average = [](const SpellRow& s, size_t rank, int level) {
+		const auto [low, high] = amountRange(s.amount[rank], level);
+		return static_cast<float>(low + high) / 2.f;
+	};
+	for (const auto& [expert, normal] : bolts) {
+		CAPTURE(expert);
+		const SpellRow& e = spell(expert);
+		const SpellRow& n = spell(normal);
+		CHECK(e.rank == Rank::Expert);
+		CHECK_FALSE(e.amount[0].set);
+		for (const auto& [rank, level] : std::vector<std::pair<size_t, int>>{{1, 4}, {1, 5}, {1, 10}, {2, 7}, {2, 10}}) {
+			CAPTURE(rank);
+			CAPTURE(level);
+			CHECK(average(e, rank, level) / e.recovery[rank] > average(n, rank, level) / n.recovery[rank]);
+			CHECK(average(e, rank, level) / static_cast<float>(e.mana) <
+				  average(n, rank, level) / static_cast<float>(n.mana));
+		}
+	}
+}
+
+TEST_CASE("magic-expert: the resistances add to their own, 2, 3 and 5 a level; a stronger potion counts instead") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Rng rng(1);
+	const std::vector<std::tuple<const char*, Skill, Resistance>> all = {
+		{"air_resistance", Skill::Air, Resistance::Air},
+		{"earth_resistance", Skill::Earth, Resistance::Earth},
+		{"body_resistance", Skill::Body, Resistance::Body},
+	};
+	for (const auto& [id, school, resistance] : all) {
+		CAPTURE(id);
+		for (const auto& [rank, a] :
+			 std::vector<std::pair<Rank, int>>{{Rank::Expert, 2}, {Rank::Master, 3}, {Rank::Grandmaster, 5}}) {
+			Party p = party();
+			p.members[3].skills[static_cast<size_t>(school)] = {4, rank};
+			const int before = currentResistance(t, p.members[0], resistance);
+			CHECK(castOnParty(t, pt, p, 3, -1, spell(id), NOW, rng).worked);
+			CHECK(currentResistance(t, p.members[0], resistance) == before + 4 * a);
+			CHECK(buffAmount(p.members[0], SpellEffect::Resist, Skill::Fire) == 0);
+			Buff potion{"potion_x", SpellEffect::Resist, school, Rank::Normal, 4 * a + 1, NOW + 60};
+			addBuff(p.members[0].buffs, potion);
+			CHECK(currentResistance(t, p.members[0], resistance) == before + 4 * a + 1); // the stronger, not the sum
+		}
+	}
+}
+
+TEST_CASE("magic-expert: Battle Song: blows and shots do 2 + 1 a level more; not beside a stronger potion") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	p.members[2].skills[static_cast<size_t>(Skill::Spirit)] = {4, Rank::Expert};
+	const PartyCast song = castOnParty(t, pt, p, 2, -1, spell("battle_song"), NOW, rng);
+	CHECK(song.worked);
+	CHECK(song.text == "Bruno casts Battle Song on the party: +6 for 1 hour 20 minutes");
+	for (const Character& c : p.members) {
+		CHECK(meleeAttack(t, pt, c).spellDamage == 6);
+		CHECK(rangedAttack(t, pt, c).spellDamage == 6);
+	}
+	addBuff(p.members[0].buffs, Buff{"potion_x", SpellEffect::Damage, Skill::None, Rank::Normal, 5, NOW + 30});
+	CHECK(meleeAttack(t, pt, p.members[0]).spellDamage == 6);
+	expireBuffs(p, NOW + 81);
+	CHECK(meleeAttack(t, pt, p.members[1]).spellDamage == 0);
+}
+
+TEST_CASE("magic-expert: the cures: an hour a level at expert, a day at master, any age at grandmaster") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Rng rng(1);
+	const std::vector<std::tuple<const char*, Skill, Condition>> all = {
+		{"cure_poison", Skill::Body, Condition::Poisoned},
+		{"lift_curse", Skill::Spirit, Condition::Cursed},
+		{"free_limbs", Skill::Mind, Condition::Paralysed},
+	};
+	for (const auto& [id, school, condition] : all) {
+		CAPTURE(id);
+		Party p = party();
+		Character& darius = p.members[0];
+		SkillLevel& skill = p.members[1].skills[static_cast<size_t>(school)];
+		const auto cures = [&, &spellId = id, &ill = condition](Rank rank, double minutes) {
+			skill = {4, rank};
+			darius.conditions.reset();
+			setCondition(darius, ill, NOW);
+			const bool worked = castOnParty(t, pt, p, 1, 0, spell(spellId), NOW + minutes, rng).worked;
+			CHECK(worked != darius.conditions.test(static_cast<size_t>(ill)));
+			return worked;
+		};
+		CHECK(cures(Rank::Expert, 240));
+		CHECK_FALSE(cures(Rank::Expert, 241)); // too old: it stays
+		CHECK(cures(Rank::Master, 4 * 1440));
+		CHECK_FALSE(cures(Rank::Master, 4 * 1440 + 1));
+		CHECK(cures(Rank::Grandmaster, 100000));
+	}
+}
+
 TEST_CASE("the spellbook's schools and slots; the quick spell on the Stats page") {
 	const Tables& t = shipped().tables;
 	const PartyTables& pt = shipped().party;
@@ -395,7 +555,7 @@ TEST_CASE("the spellbook's schools and slots; the quick spell on the Stats page"
 	CHECK(knownSchools(pt, p.members[0]).empty());
 	// A school's slots: its rows in the table's order, known or not.
 	const std::vector<const SpellRow*> spirit = schoolSpells(t, Skill::Spirit);
-	REQUIRE(spirit.size() == 3);
+	REQUIRE(spirit.size() >= 3);
 	CHECK(spirit[0]->id == "see_life");
 	CHECK(spirit[1]->id == "bless");
 	CHECK(spirit[2]->id == "turn_undead");

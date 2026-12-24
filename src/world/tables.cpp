@@ -1117,6 +1117,10 @@ void addItems(Tables& tables, std::vector<ItemRow> rows, MapErrors& errors) {
 			errors.add(item.line, "spell: '" + item.casts + "' is not in spells.tsv");
 			continue;
 		}
+		if (!item.casts.empty() && item.castRank < tables.spell(item.casts)->rank) { // plan magic-expert
+			errors.add(item.line, "rank: '" + item.casts + "' is a spell of a higher rank");
+			continue;
+		}
 		const auto unknown = std::ranges::find_if(item.signs, [&tables](const RuneMark& m) {
 			return tables.runeSign(m.id) < 0;
 		});
