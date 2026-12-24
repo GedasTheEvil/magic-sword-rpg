@@ -120,16 +120,15 @@ a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state
 
 * The party deals fire, air, water, earth, spirit (Turn Undead at master), mind; poison and body by oils and blades. Body has
   no attack spell. Light and dark: nothing deals them.
-* The party **takes physical damage alone**: `bite` and `shoot` in `fight_state.cpp`. So fire, air, water and earth
-  resistance, their spells, potions and ward do nothing; poison and body only lower the chance of a condition; the Light
-  path's mind, spirit and dark only that of fear and curses. Plan monster-spells.
+* The party takes physical damage of bites and arrows and, since plan monster-spells, fire, air, water, earth, body and
+  poison of six monsters' spells: all six resistances, their spells, potions and wards count. The Light path's mind, spirit
+  and dark still only lower the chance of fear, paralysis and curses, until the devils come.
 * Attributes: all six have a use. Enchantments: 6 rows for 19 effects; no row for intellect, personality, endurance,
   accuracy, speed, mana, five resistances, air and earth damage (plan repair-identify-in-use).
 
 ## Items without a use
 
-* Tempering oil: hardens against a break that no placed monster causes. The same for the smiths' mending.
-* Potions of fire, air, water, earth resistance and of steam; Fire Resistance and Water Resistance scrolls and sticks.
+* Tempering oil: hardens against a break; only the oozes of Medvėgalis' bog cause one. The same for the smiths' mending.
 * Feather Fall's stone, book, scroll and stick.
 
 ## The plans, in the order to build

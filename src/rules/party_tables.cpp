@@ -453,6 +453,7 @@ std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& erro
 		{"drain"},
 		{"every"},
 		{"fumble"},
+		{"wears"},
 	};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
@@ -490,6 +491,7 @@ std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& erro
 		c.drain = r.integer("drain", 0, 100, 0);
 		c.every = r.integer("every", 1, 100000, 0);
 		c.fumble = r.integer("fumble", 0, 100, 0);
+		c.wears = r.integer("wears", 1, 100000, 0);
 		if ((c.drain > 0) != (c.every > 0))
 			r.error("drain", "a drain needs its `every` minutes, and only it");
 	}

@@ -134,6 +134,12 @@ constexpr std::array<const char*, 11> CONDITION_NAMES = {
 };
 constexpr int CONDITIONS = static_cast<int>(CONDITION_NAMES.size());
 
+// A condition a monster's hit gives, by a percent chance (plan party-conditions); Good: none.
+struct Inflicts {
+	Condition condition = Condition::Good;
+	int percent = 0;
+};
+
 struct MonsterRow {
 	std::string id, name;
 	std::string family; // the base tier's id; the others start with it and `_`
@@ -172,10 +178,15 @@ struct MonsterRow {
 	// Plan village-guards: a bow (or another shot): from past its reach to this many metres off, in sight.
 	Dice shot; // its damage
 	float shotRange = 0.f; // metres; 0: it never shoots
+	// Plan monster-spells: a shot of any type but physical is a spell: a glowing ball that always lands, its damage cut
+	// by the character's resistance to the type.
+	DamageType shotType = DamageType::Physical;
+	std::string shotName; // a spell's: "Cold breath"
+	Inflicts shotInflicts; // the shot's own condition and break percent, not the bite's
+	int shotBreaks = 0;
+	[[nodiscard]] bool casts() const { return shotRange > 0.f && shotType != DamageType::Physical; }
 	int breaks = 0; // percent: a hit that lands breaks one of the victim's worn items (plan repair-skill); 0 never
-	// Plan party-conditions: a hit that lands gives the victim this condition by the percent; Good: none.
-	Condition inflicts{};
-	int inflictPercent = 0;
+	Inflicts inflicts; // plan party-conditions: a hit that lands gives the victim this condition by the percent
 	int line = 0;
 };
 

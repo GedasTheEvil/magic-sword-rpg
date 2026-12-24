@@ -93,7 +93,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"reach"},			 {"gold"},		  {"flies"},		{"wander"},		   {"undead"},
 	{"animal"},			 {"pack"},		  {"shy"},			{"break"},		   {"rise"},
 	{"hover"},			 {"opacity"},	  {"inflicts"},		{"shot"},		   {"shot_range"},
-	{"inflicts"},		 {"treasure"},
+	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},   {"treasure"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -536,21 +536,42 @@ std::vector<const NpcRow*> Tables::peopleIn(std::string_view id) const {
 
 namespace {
 
-// An `inflicts` cell (plan party-conditions): `CONDITION PERCENT%`.
-void readInflicts(TsvReader& r, MonsterRow& m) {
-	if (!r.has("inflicts"))
-		return;
-	std::istringstream words{std::string(r.cell("inflicts"))};
+// An `inflicts` or `shot_inflicts` cell (plan party-conditions): `CONDITION PERCENT%`; empty: none.
+Inflicts readInflicts(TsvReader& r, const char* column) {
+	Inflicts out;
+	if (!r.has(column))
+		return out;
+	std::istringstream words{std::string(r.cell(column))};
 	std::string condition, rest;
 	char sign = 0;
-	words >> condition >> m.inflictPercent >> sign;
+	words >> condition >> out.percent >> sign;
 	const auto name = std::ranges::find(CONDITION_NAMES, condition);
-	m.inflicts = name == CONDITION_NAMES.end() ? Condition::Good
-											   : static_cast<Condition>(name - CONDITION_NAMES.begin());
-	const bool given = m.inflicts != Condition::Good && m.inflicts != Condition::Unconscious &&
-					   m.inflicts != Condition::Dead; // those are the health's
-	if (!words || sign != '%' || words >> rest || !given || m.inflictPercent < 1 || m.inflictPercent > 100)
-		r.error("inflicts", "'" + std::string(r.cell("inflicts")) + "' is not CONDITION PERCENT% (poisoned 20%)");
+	out.condition = name == CONDITION_NAMES.end() ? Condition::Good
+												  : static_cast<Condition>(name - CONDITION_NAMES.begin());
+	const bool given = out.condition != Condition::Good && out.condition != Condition::Unconscious &&
+					   out.condition != Condition::Dead; // those are the health's
+	if (!words || sign != '%' || words >> rest || !given || out.percent < 1 || out.percent > 100)
+		r.error(column, "'" + std::string(r.cell(column)) + "' is not CONDITION PERCENT% (poisoned 20%)");
+	return out;
+}
+
+// The `shot` columns: an archer's arrow (plan village-guards) or, with a type, a spell (plan monster-spells).
+void readShot(TsvReader& r, MonsterRow& m) {
+	m.shot = r.dice("shot");
+	m.shotRange = r.number("shot_range", 0.f, 100.f, 0.f);
+	if (r.has("shot") != (m.shotRange > 0.f))
+		r.error("shot", "a shot needs its dice and its shot_range");
+	if (m.shotRange > 0.f && (m.shotRange <= m.reach || m.shot.min() < 0))
+		r.error("shot_range", "past the reach, its dice not below 0");
+	m.shotType = static_cast<DamageType>(r.choice("shot_type", DAMAGE_TYPE_NAMES, 0));
+	m.shotName = r.text("shot_name");
+	m.shotInflicts = readInflicts(r, "shot_inflicts");
+	m.shotBreaks = r.integer("shot_break", 0, 100, 0);
+	if ((m.shotType != DamageType::Physical) != !m.shotName.empty())
+		r.error("shot_name", "a shot with a type (a spell) needs its name, and only it");
+	for (const char* column : {"shot_type", "shot_inflicts", "shot_break"})
+		if (r.has(column) && m.shotRange <= 0.f)
+			r.error(column, "only with a shot");
 }
 
 // A `treasure` cell (plan monster-loot): `PERCENT% LEVEL`.
@@ -622,13 +643,8 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 			r.error("rise", "a monster that rises has the clips `rising`, and only it");
 		if (m.hover > 0.f && !m.flies)
 			r.error("hover", "only a flyer hovers");
-		readInflicts(r, m);
-		m.shot = r.dice("shot");
-		m.shotRange = r.number("shot_range", 0.f, 100.f, 0.f);
-		if (r.has("shot") != (m.shotRange > 0.f))
-			r.error("shot", "a shot needs its dice and its shot_range");
-		if (m.shotRange > 0.f && (m.shotRange <= m.reach || m.shot.min() < 0))
-			r.error("shot_range", "past the reach, its dice not below 0");
+		m.inflicts = readInflicts(r, "inflicts");
+		readShot(r, m);
 		readTreasure(r, m);
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));

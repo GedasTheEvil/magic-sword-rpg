@@ -32,8 +32,8 @@ ModelState clipOf(const Monster& m, const ModelInfo& info) {
 		return ModelState::Rise;
 	case MonsterState::Attack:
 		return ModelState::Attack;
-	case MonsterState::Shoot:
-		return ModelState::AttackRanged;
+	case MonsterState::Shoot: // a caster's model without a ranged clip bites (plan monster-spells)
+		return info.Clip(ModelState::AttackRanged).present ? ModelState::AttackRanged : ModelState::Attack;
 	case MonsterState::Dead:
 		return ModelState::Die;
 	case MonsterState::Chase:
@@ -327,7 +327,7 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) const {
 	if (!arrow_)
 		return;
 	for (const FightState::Missile& m : state_.missiles()) {
-		if (m.spell != nullptr)
+		if (m.glows())
 			continue; // drawSpells
 		gMv.push();
 		gMv.translate(m.x, m.y, m.z);
@@ -365,9 +365,9 @@ void Fight::drawGhosts(float eyeX, float eyeZ) const {
 void Fight::drawSpells() const {
 	std::uint32_t seed = 1;
 	for (const FightState::Missile& m : state_.missiles()) {
-		if (m.spell == nullptr)
+		if (!m.glows())
 			continue;
-		const Rgb c = spellColour(m.spell->school);
+		const Rgb c = damageColour(m.type);
 		Fire::glow(m.x, m.y, m.z, 0.6f, c.r, c.g, c.b, seed++);
 	}
 }

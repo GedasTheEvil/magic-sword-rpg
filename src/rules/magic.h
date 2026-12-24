@@ -19,6 +19,8 @@
 
 // A school's colour: its missiles' glow and light (as its icons', tools/textures/spells.py).
 [[nodiscard]] Rgb spellColour(Skill school);
+// A flying spell's, by what it deals: its school's; poison green (a monster's, plan monster-spells).
+[[nodiscard]] Rgb damageColour(DamageType type);
 // The caster's skill in a spell's school (level 0: not known).
 [[nodiscard]] SkillLevel schoolSkill(const Character& c, Skill school);
 [[nodiscard]] bool knowsSpell(const Character& c, std::string_view spell);

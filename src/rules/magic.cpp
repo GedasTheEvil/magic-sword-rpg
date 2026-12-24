@@ -1,6 +1,7 @@
 #include "magic.h"
 #include "character_stats.h"
 #include "combat.h"
+#include "damage.h"
 #include "reading.h"
 #include "../world/game_time.h"
 #include <algorithm>
@@ -56,6 +57,12 @@ Rgb spellColour(Skill school) {
 	default:
 		return {1.f, 1.f, 1.f};
 	}
+}
+
+Rgb damageColour(DamageType type) {
+	if (type == DamageType::Poison)
+		return {0.45f, 0.95f, 0.15f};
+	return spellColour(DAMAGE_KINDS[static_cast<size_t>(type)].school);
 }
 
 SkillLevel schoolSkill(const Character& c, Skill school) { return c.skill(school); }

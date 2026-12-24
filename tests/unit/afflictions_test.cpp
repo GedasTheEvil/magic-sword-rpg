@@ -53,12 +53,11 @@ Party party() {
 MonsterRow biter(Condition condition, int percent) {
 	MonsterRow row;
 	row.name = "Biter";
-	row.inflicts = condition;
-	row.inflictPercent = percent;
+	row.inflicts = {condition, percent};
 	return row;
 }
 
-int chance(const Character& c, const MonsterRow& row) { return inflictChance(world().tables, world().party, c, row); }
+int chance(const Character& c, const MonsterRow& row) { return inflictChance(world().tables, world().party, c, row.inflicts); }
 
 } // namespace
 
@@ -86,7 +85,7 @@ TEST_CASE("party-conditions: a sure hit sets it once, with its minute; the dead 
 	Rng rng(3);
 	const MonsterRow ghost = biter(Condition::Afraid, 100);
 	const auto hit = [&](Character& who, double now) {
-		return inflict(world().tables, world().party, who, ghost, now, rng);
+		return inflict(world().tables, world().party, who, ghost.inflicts, now, rng);
 	};
 	CHECK(hit(c, 100.0) == "; " + c.name + " is afraid");
 	CHECK(has(c, Condition::Afraid));
@@ -248,12 +247,12 @@ TEST_CASE("party-conditions: Žieda cures weakness, poison and disease for her p
 TEST_CASE("party-conditions: the `inflicts` cell and its errors; the plague rat's disease; no early paralysis") {
 	const MonsterRow* rat = world().tables.monster("rat_plague");
 	REQUIRE(rat != nullptr);
-	CHECK(rat->inflicts == Condition::Diseased);
-	CHECK(rat->inflictPercent > 0);
+	CHECK(rat->inflicts.condition == Condition::Diseased);
+	CHECK(rat->inflicts.percent > 0);
 	for (const MonsterRow& m : world().tables.monsters) {
 		CAPTURE(m.id);
-		CHECK(m.inflicts != Condition::Paralysed);
-		CHECK(m.inflicts != Condition::Stoned);
+		CHECK(m.inflicts.condition != Condition::Paralysed);
+		CHECK(m.inflicts.condition != Condition::Stoned);
 	}
 	for (const char* cell : {"poisoned", "poisoned 20", "sleepy 20%", "dead 5%", "poisoned 0%", "poisoned 20% x"}) {
 		CAPTURE(cell);
@@ -267,4 +266,23 @@ TEST_CASE("party-conditions: the `inflicts` cell and its errors; the plague rat'
 		);
 		CHECK(errors.all().size() == 1);
 	}
+}
+
+TEST_CASE("monster-spells: paralysis wears off after 120 minutes, or with a rest; the others stay") {
+	CHECK(world().party.condition(Condition::Paralysed).wears == 120);
+	for (const ConditionRow& row : world().party.conditions)
+		CHECK((row.condition == Condition::Paralysed || row.wears == 0));
+	Party p = party();
+	setCondition(p.members[0], Condition::Paralysed, 100.0);
+	setCondition(p.members[0], Condition::Cursed, 100.0);
+	setCondition(p.members[1], Condition::Paralysed, 150.0);
+	drainConditions(world().party, p, 100.0, 219.0);
+	CHECK(has(p.members[0], Condition::Paralysed));
+	drainConditions(world().party, p, 219.0, 220.0);
+	CHECK_FALSE(has(p.members[0], Condition::Paralysed));
+	CHECK(has(p.members[0], Condition::Cursed));
+	CHECK(has(p.members[1], Condition::Paralysed));
+	rested(p);
+	CHECK_FALSE(has(p.members[1], Condition::Paralysed));
+	CHECK(has(p.members[0], Condition::Cursed));
 }

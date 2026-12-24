@@ -292,6 +292,11 @@ void FightState::flyMissiles(const FightParty& p, float seconds) {
 				m.left = 0.f;
 			continue;
 		}
+		if (m.from.monster() && m.glows()) { // plan monster-spells
+			if (!flyMonsterSpell(p, m, seconds))
+				m.left = 0.f;
+			continue;
+		}
 		if (m.free) { // plan free-shot
 			if (!flyFree(p, m, seconds))
 				m.left = 0.f;
@@ -313,8 +318,8 @@ void FightState::flyMissiles(const FightParty& p, float seconds) {
 	std::erase_if(missiles_, [](const Missile& m) { return m.left <= 0.f; });
 }
 
-std::string FightState::breaks(const FightParty& p, Character& c, const MonsterRow& row) {
-	const int broken = breakWorn(c, row.breaks, rng_); // plan repair-skill
+std::string FightState::breaks(const FightParty& p, Character& c, int percent) {
+	const int broken = breakWorn(c, percent, rng_); // plan repair-skill
 	if (broken < 0)
 		return {};
 	const std::string what = itemName(*p.tables, c.doll[static_cast<size_t>(broken)]);
@@ -336,8 +341,8 @@ void FightState::bite(const FightParty& p, int i) {
 	}
 	const int damage = damageCharacter(*p.tables, c, DamageType::Physical, std::max(0, rollDice(m.row->damage, rng_)));
 	const char* verb = m.row->clips == ClipSet::Villager ? "hits" : "bites"; // a person strikes
-	const std::string ill = inflict(*p.tables, *p.partyTables, c, *m.row, p.minutes, rng_); // plan party-conditions
-	say(std::format("{} {} {} for {}{}{}", m.row->name, verb, c.name, damage, ill, breaks(p, c, *m.row)));
+	const std::string ill = inflict(*p.tables, *p.partyTables, c, m.row->inflicts, p.minutes, rng_); // plan party-conditions
+	say(std::format("{} {} {} for {}{}{}", m.row->name, verb, c.name, damage, ill, breaks(p, c, m.row->breaks)));
 	LOG_INFO("fight", std::format("{} {} {} for {}: health {}", m.row->name, verb, c.name, damage, c.health));
 	if (::partyDown(*p.partyTables, party))
 		down_ = true;
@@ -362,9 +367,12 @@ void FightState::shoot(const FightParty& p, int i) {
 	arrow.left = d;
 	arrow.from = {Caster::Kind::Monster, i};
 	arrow.target = victim;
-	arrow.hits = rollHit(m.row->attack, armourClass(*p.tables, *p.partyTables, c).total(), rng_);
+	arrow.type = m.row->shotType;
+	// A spell always lands: armour class does not count, the resistance to its type does (plan monster-spells).
+	arrow.hits =
+		m.row->casts() || rollHit(m.row->attack, armourClass(*p.tables, *p.partyTables, c).total(), rng_);
 	arrow.damage = std::max(0, rollDice(m.row->shot, rng_));
-	sound(FightEvent::Kind::Release, i);
+	sound(m.row->casts() ? FightEvent::Kind::Cast : FightEvent::Kind::Release, i);
 	launch(arrow);
 }
 
@@ -403,11 +411,18 @@ void FightState::landOnCharacter(const FightParty& p, const Missile& shot) {
 		say(std::format("{} misses {}", row.name, c.name));
 		return;
 	}
-	// A grandmaster's shield first (plan weapon-armour-ranks), then the resistance.
-	const int past = resistedDamage(shot.damage, missileCut(*p.tables, c));
+	// A grandmaster's shield first, against what is no spell (plan weapon-armour-ranks), then the resistance.
+	const bool spell = shot.type != DamageType::Physical; // plan monster-spells
+	const int past = spell ? shot.damage : resistedDamage(shot.damage, missileCut(*p.tables, c));
+	const int resisted = std::clamp(characterResistance(*p.tables, c, shot.type), 0, IMMUNE);
 	const int taken = damageCharacter(*p.tables, c, shot.type, past);
-	const std::string ill = inflict(*p.tables, *p.partyTables, c, row, p.minutes, rng_);
-	say(std::format("{} hits {} for {}{}{}", row.name, c.name, taken, ill, breaks(p, c, row)));
+	// The shot's own condition and break, not the bite's.
+	const std::string ill = inflict(*p.tables, *p.partyTables, c, row.shotInflicts, p.minutes, rng_);
+	const std::string who = row.casts() ? row.name + "'s " + row.shotName : row.name;
+	const std::string cut = spell && resisted > 0 ? std::format(" ({} % resisted)", resisted) : "";
+	if (spell)
+		sound(FightEvent::Kind::SpellHit);
+	say(std::format("{} hits {} for {}{}{}{}", who, c.name, taken, cut, ill, breaks(p, c, row.shotBreaks)));
 	LOG_INFO("fight", std::format("{} hits {} for {}: health {}", row.name, c.name, taken, c.health));
 	if (::partyDown(*p.partyTables, *p.party))
 		down_ = true;

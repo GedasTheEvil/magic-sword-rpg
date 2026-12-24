@@ -356,6 +356,14 @@ monster cow 160 298 count 3 radius 5 wander 5
 monster crow 398 372 count 3 radius 6 wander 8
 monster crow 130 392 count 2 radius 5 wander 8
 monster sparrow 440 284 count 4 radius 3 wander 4
+# The bog's own (plan monster-spells), 40 m and more from the track's end, the bathhouse and the crows: thorn bushes that
+# fling thorns, oozes that spit, a pair of vampire bats over the southern pools.
+monster plant 156 436
+monster plant 93 445
+monster plant 82 378
+monster ooze 146 419
+monster ooze 100 410
+monster bat_vampire 112 440 count 2 radius 3
 # The kitchen gardens beside the houses (the yards: decor.py's blocks below), split rails to the lane.
 decor fence 369.83 307.79 yaw 348.8
 decor fence 367.86 307.41 yaw 348.8

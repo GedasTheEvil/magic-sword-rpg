@@ -4,18 +4,25 @@
 // keeps loading: AGENTS.md, Save games.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/model/model_info.h"
 #include "../../src/rules/character.h"
+#include "../../src/rules/fight_state.h"
 #include "../../src/rules/game_state.h"
 #include "../../src/rules/new_game.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/rules/save_game.h"
 #include "../../src/rules/save_slots.h"
+#include "../../src/rules/world_update.h"
+#include "../../src/world/monsters.h"
+#include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -380,7 +387,7 @@ TEST_CASE(
 ) {
 	GameState g = playedGame();
 	Character& c = g.party.members[0];
-	c.buffs = potionBuffs(*saveTables().tables.item("potion_resist_air"), 8, 1000.0);
+	c.buffs = potionBuffs(*shipped().tables.item("potion_resist_air"), 8, 1000.0);
 	const auto hand = static_cast<size_t>(Slot::MainHand);
 	c.doll[hand] = Item{"sword"};
 	c.doll[hand].coat = {DamageType::Poison, 2, 1234.5, true};
@@ -431,8 +438,8 @@ TEST_CASE(
 	c.doll[hand].hardened = true;
 	const PlacedItem first = c.inventory.items().front();
 	c.inventory.at(first.x, first.y)->item.hardened = true;
-	c.buffs = potionBuffs(*saveTables().tables.item("potion_resist_fire_water"), 8, 1000.0);
-	c.buffs.append_range(potionBuffs(*saveTables().tables.item("potion_damage"), 8, 1000.0));
+	c.buffs = potionBuffs(*shipped().tables.item("potion_resist_fire_water"), 8, 1000.0);
+	c.buffs.append_range(potionBuffs(*shipped().tables.item("potion_damage"), 8, 1000.0));
 	std::vector<std::string> warnings;
 	std::string error;
 	SaveHead head;
@@ -540,4 +547,54 @@ TEST_CASE("save-load: unsaved progress only after some play since the last save 
 	CHECK_FALSE(unsavedProgress(0.0, 0.0));
 	CHECK_FALSE(unsavedProgress(102.0, 100.0));
 	CHECK(unsavedProgress(104.0, 100.0));
+}
+
+TEST_CASE("monster-spells: an old save of a paralysed character wears off; its visited map takes the new monsters") {
+	std::string old;
+	REQUIRE(readWholeFile("tests/saves/v1.sav", old));
+	const std::string weak = "condition\tweak\t3390\n";
+	const size_t at = old.find(weak);
+	REQUIRE(at != std::string::npos);
+	old.insert(at + weak.size(), "condition\tparalysed\t3390\n");
+	std::vector<std::string> warnings;
+	std::string error;
+	const std::unique_ptr<GameState> g = load(old, warnings, error);
+	REQUIRE_MESSAGE(g, error);
+	CHECK(warnings.empty());
+	const auto paralysed = [&] {
+		return std::ranges::count_if(g->party.members, [](const Character& c) {
+			return c.conditions.test(static_cast<size_t>(Condition::Paralysed));
+		});
+	};
+	CHECK(paralysed() == 1);
+	drainParty(shipped().party, *g); // the first update only sets the clock's mark
+	g->time.minutes = std::max(g->time.minutes, 3390.0 + 120.0);
+	drainParty(shipped().party, *g);
+	CHECK(paralysed() == 0);
+
+	std::vector<std::string> errors;
+	const std::optional<Region> pagirys = loadRegion("content/maps/regions/pagirys", shipped().tables, errors);
+	REQUIRE(pagirys);
+	const ModelInfo info;
+	FightState fight{1};
+	fight.enter(
+		MonsterGround(*pagirys),
+		shipped().tables,
+		{},
+		g->maps.at("pagirys"),
+		[&](const MonsterRow&, std::vector<std::string>&) { return &info; },
+		errors
+	);
+	CHECK(errors.empty());
+	int bushes = 0;
+	for (const Monster& m : fight.monsters()) {
+		if (m.row->id == "plant") {
+			bushes++;
+			CHECK(m.alive());
+		}
+		if (!m.alive())
+			CHECK(m.key == "rat:2#0"); // the save's one kill, still the same rat
+	}
+	CHECK(bushes == 2);
+	CHECK(fight.corpses() <= 1);
 }

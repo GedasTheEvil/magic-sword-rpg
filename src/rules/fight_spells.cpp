@@ -18,6 +18,7 @@
 
 namespace {
 
+constexpr float SPELL_UNDER_EYE = 0.3f; // metres: where a monster's spell comes, under the view
 constexpr float SPELL_STEP = 0.25f; // metres: a spell's missile tests its way in steps this long
 constexpr float GRAVITY = 14.f; // metres a second a second, on a spark
 constexpr float SPARK_RADIUS = 0.35f; // a spark hovers this high over the floor (its glow clear of the ground)
@@ -338,6 +339,34 @@ bool FightState::flySpell(const FightParty& p, Missile& m, float seconds) {
 		}
 		if (m.left <= 0.f)
 			return false;
+	}
+	return true;
+}
+
+bool FightState::flyMonsterSpell(const FightParty& p, Missile& m, float seconds) {
+	const PartySpot party = spot(p);
+	const float step = SPELL_SPEED * seconds;
+	const int steps = std::max(1, static_cast<int>(std::ceil(step / SPELL_STEP)));
+	const float sub = step / static_cast<float>(steps);
+	for (int k = 0; k < steps; k++) {
+		const float tx = party.x - m.x, ty = party.eye - SPELL_UNDER_EYE - m.y, tz = party.z - m.z;
+		const float d = std::hypot(tx, ty, tz);
+		if (d <= std::max(sub, SPELL_STEP)) {
+			landOnCharacter(p, m);
+			return false;
+		}
+		m.dx = tx / d;
+		m.dy = ty / d;
+		m.dz = tz / d;
+		const float nx = m.x + m.dx * sub, ny = m.y + m.dy * sub, nz = m.z + m.dz * sub;
+		if (blocked(nx, ny, nz)) {
+			const MonsterRow& row = *monsters_.all[static_cast<size_t>(m.from.index)].row;
+			say(std::format("Something stops {}'s {}", row.name, row.shotName));
+			return false;
+		}
+		m.x = nx;
+		m.y = ny;
+		m.z = nz;
 	}
 	return true;
 }

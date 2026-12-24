@@ -65,6 +65,7 @@ void rested(Party& party) {
 		c.mana = c.manaMax;
 		c.conditions.reset(static_cast<size_t>(Condition::Weak));
 		c.conditions.reset(static_cast<size_t>(Condition::Afraid));
+		c.conditions.reset(static_cast<size_t>(Condition::Paralysed)); // plan monster-spells
 		updateHealthConditions(c);
 	}
 }

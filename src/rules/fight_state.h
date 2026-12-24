@@ -106,7 +106,8 @@ class FightState {
 		int mark = -1; // a spell's: the spell mark it flies at (plan fire-proving-grounds), without a target
 		int damage = 0;
 		// What it deals: the party's shots physical, its spells their school's (schoolDamage); a monster's its own, the
-		// character's resistance cuts it (damageCharacter, damage.h). A monster's flies straight as an arrow.
+		// character's resistance cuts it (damageCharacter, damage.h). A monster's arrow flies straight, its spell (any
+		// type but physical, plan monster-spells) follows the party and is stopped by what is in the way.
 		DamageType type = DamageType::Physical;
 		std::vector<DamagePart> extra; // a shot's bow enchantment's damage (plan enchant-weapon-damage)
 		bool hits = false;
@@ -125,6 +126,8 @@ class FightState {
 		int attack = 0;
 		int pierce = 0; // percent of the monster's armour class that does not count (plan weapon-armour-ranks)
 		float speed = 0.f; // metres a second
+		// A spell, the party's or a monster's (plan monster-spells): drawn as a glowing ball of its type's colour.
+		[[nodiscard]] bool glows() const { return spell != nullptr || type != DamageType::Physical; }
 	};
 	// A spell's missiles fly this fast, metres a second.
 	static constexpr float SPELL_SPEED = 25.f;
@@ -217,7 +220,7 @@ class FightState {
 	// The map's blocking decor changed, or a door opened: the missiles and the monsters go by it (plan
 	// fire-proving-grounds).
 	void changeGround(const std::vector<Obstacle>& decor);
-	// A missile into the air: the party's shots and spells; a monster's (monster-spells: none casts yet) lands on its
+	// A missile into the air: the party's shots and spells; a monster's lands on its
 	// target character through damageCharacter (damage.h).
 	void launch(const Missile& m) { missiles_.push_back(m); }
 	// The living monster or the corpse the ray hits first; -1: none.
@@ -283,10 +286,10 @@ class FightState {
 	void restore(size_t i);
 	void died(const FightParty& p, int i);
 	// A landed hit's break roll (plan repair-skill): "; Darius's Spear breaks!" for the message line, empty for none.
-	std::string breaks(const FightParty& p, Character& c, const MonsterRow& row);
+	std::string breaks(const FightParty& p, Character& c, int percent);
 	void bite(const FightParty& p, int i);
 	void land(const FightParty& p, const Missile& m);
-	void shoot(const FightParty& p, int i); // monster i's arrow at one of the party (plan village-guards)
+	void shoot(const FightParty& p, int i); // monster i's arrow or spell at one of the party (plan village-guards)
 	void landOnCharacter(const FightParty& p, const Missile& m); // a monster's missile (plan fight-damage-paths)
 	// A landed blow, shot or spell of the party's (blows and shots physical, a spell its school's): the damage less the
 	// monster's resistance, the message line ("Ana hits Rat for 4", "... for 2 (50 % resisted)", "Ooze is immune to
@@ -325,6 +328,8 @@ class FightState {
 	// A spell's missile one step on: false once it is spent.
 	bool flySpell(const FightParty& p, Missile& m, float seconds);
 	bool flySpark(const FightParty& p, Missile& m, float seconds);
+	// A monster's (plan monster-spells): it follows the party until it lands.
+	bool flyMonsterSpell(const FightParty& p, Missile& m, float seconds);
 	// Whether a short step ending at b is blocked: the ground, a wall, a decor's box (a tree).
 	[[nodiscard]] bool blocked(float bx, float by, float bz) const;
 	void castBolt(const FightParty& p, int member, const SpellRow& spell, SkillLevel known, int monster, int mark);

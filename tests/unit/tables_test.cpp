@@ -6,6 +6,10 @@
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -457,4 +461,51 @@ TEST_CASE("bog-dead: rise only with the rising clips, hover only on a flyer, a w
 	CHECK(anyHas(errorsOf("a\tA\ta\t1\ta\t1\trising\t5\t1\t\t\t\t\t\n"), "rises"));
 	CHECK(anyHas(errorsOf("a\tA\ta\t1\ta\t1\t\t5\t1\t\t\t0.4\t\t\n"), "flyer"));
 	CHECK(!errorsOf("a\tA\ta\t1\ta\t1\t\t5\t1\t\t\t\t\t-101\n").empty());
+}
+
+TEST_CASE("monster-spells: the shot's type, name, condition and break, and their errors") {
+	const auto errorsOf = [](const std::string& cells) {
+		MapErrors errors("m.tsv");
+		const std::vector<MonsterRow> rows = parseMonsters(
+			"id\tname\tfamily\ttier\tmodel\tsize\thp\tdamage\tshot\tshot_range\tshot_type\tshot_name\t"
+			"shot_inflicts\tshot_break\nghost\tGhost\tghost\t1\tghost\t1\t5\t1d3\t" +
+				cells + "\n",
+			errors
+		);
+		if (errors.empty()) {
+			CHECK(rows.at(0).casts() == (rows.at(0).shotType != DamageType::Physical));
+			CHECK(rows.at(0).shotInflicts.condition == Condition::Paralysed);
+			CHECK(rows.at(0).shotInflicts.percent == 10);
+			CHECK(rows.at(0).shotBreaks == 5);
+		}
+		return errors.all();
+	};
+	CHECK(errorsOf("3d4\t12\twater\tCold breath\tparalysed 10%\t5").empty());
+	CHECK(errorsOf("3d4\t12\t\t\tparalysed 10%\t5").empty()); // an arrow may give a condition too
+	CHECK(anyHas(errorsOf("3d4\t12\twater\t\t\t"), "needs its name"));
+	CHECK(anyHas(errorsOf("3d4\t12\t\tCold breath\t\t"), "needs its name"));
+	CHECK(anyHas(errorsOf("\t\twater\tCold breath\t\t"), "only with a shot"));
+	CHECK(anyHas(errorsOf("3d4\t12\twater\tCold breath\tparalysed\t"), "shot_inflicts"));
+	CHECK(anyHas(errorsOf("3d4\t12\tcold\tCold breath\t\t"), "shot_type"));
+}
+
+TEST_CASE("monster-spells: each type a character resists has a caster on a shipped map") {
+	Paths::enterRootDir();
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	std::string maps;
+	for (const char* group : {"content/maps/regions", "content/maps/dungeons"})
+		for (const auto& entry : std::filesystem::recursive_directory_iterator(group))
+			if (entry.path().extension() == ".map") {
+				std::ifstream in(entry.path());
+				maps += "\n" + std::string(std::istreambuf_iterator<char>(in), {});
+			}
+	for (const DamageType type :
+		 {DamageType::Fire, DamageType::Air, DamageType::Water, DamageType::Earth, DamageType::Poison, DamageType::Body}) {
+		CAPTURE(DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]);
+		CHECK(std::ranges::any_of(tables->monsters, [&](const MonsterRow& m) {
+			return m.casts() && m.shotType == type && maps.find("\nmonster " + m.id + " ") != std::string::npos;
+		}));
+	}
 }

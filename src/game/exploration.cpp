@@ -181,7 +181,7 @@ Scenario::View Exploration::scenarioView() const {
 	};
 	view.walkers = p_.villagers.count();
 	view.arrows = static_cast<int>(std::ranges::count_if(fight.missiles(), [](const FightState::Missile& m) {
-		return m.spell == nullptr;
+		return !m.glows();
 	}));
 	view.turn = p_.game.turn.on() ? 1 + static_cast<int>(p_.game.turn.phase()) : 0;
 	if (top == nullptr && (infoMonster_ >= 0 || infoWalker_ >= 0))
@@ -1191,8 +1191,8 @@ std::vector<SceneLight> Exploration::ownLights() const {
 	}
 	std::uint32_t seed = 11;
 	for (const FightState::Missile& m : p_.fight.state().missiles())
-		if (m.spell != nullptr) {
-			const Rgb c = spellColour(m.spell->school);
+		if (m.glows()) {
+			const Rgb c = damageColour(m.type);
 			lights.push_back({m.x, m.y, m.z, {c.r, c.g, c.b, 4.f, 0.4f, 0.f}, seed++});
 		}
 	// A ghost's pale light (plan bog-dead): the lights over the bog at night.

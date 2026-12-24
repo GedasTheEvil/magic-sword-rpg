@@ -2,9 +2,12 @@
 // character's Identify monster rank hides (plan identify-monster), and its layout on the 160 x 100 canvas.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/dialog_layout.h"
+#include "../../src/core/paths.h"
 #include "../../src/rules/monster_info.h"
 #include <algorithm>
+#include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -174,4 +177,39 @@ TEST_CASE("identify-monster: the active character's rank counts, not the party's
 	CHECK_FALSE(identifyMonsterRank(party, -1).has_value());
 	for (const char* label : {"Hit points", "Armour class", "Attack", "Damage", "Spell"})
 		CHECK(rankToKnow(label).has_value());
+}
+
+TEST_CASE("monster-spells: a caster's spell, its damage and its type, from expert; an archer's shot is none") {
+	MonsterRow ghost = oozeRow();
+	ghost.shot = {3, 4, 0};
+	ghost.shotRange = 12.f;
+	CHECK(valueOf(monsterInfo(ghost, "Guard", 30, {}).numbers, "Spell") == "None");
+	CHECK(valueOf(monsterInfo(ghost, "Guard", 30, {}).numbers, "Shot") == "3d4");
+	ghost.shotType = DamageType::Water;
+	ghost.shotName = "Cold breath";
+	const MonsterInfo info = monsterInfo(ghost, "Bog ghost", 30, {});
+	CHECK(valueOf(info.numbers, "Spell") == "Cold breath");
+	CHECK(valueOf(info.numbers, "Spell damage") == "3d4 water");
+	CHECK(std::ranges::none_of(info.numbers, [](const MonsterInfoLine& l) { return l.label == "Shot"; }));
+	for (const auto& [rank, spell, damage] :
+		 {std::tuple{Rank::Normal, "?", "?"}, {Rank::Expert, "Cold breath", "3d4 water"}}) {
+		MonsterInfo told = info;
+		hideUnknown(told, rank, false);
+		CHECK(valueOf(told.numbers, "Spell") == spell);
+		CHECK(valueOf(told.numbers, "Spell damage") == damage);
+	}
+	// The longest shipped name fits the box's column.
+	Paths::enterRootDir();
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	for (const MonsterRow& m : tables->monsters) {
+		CAPTURE(m.id);
+		const MonsterInfo shown = monsterInfo(m, m.name, m.hp, {});
+		const ui::MonsterInfoLayout l = ui::monsterInfoLayout(
+			static_cast<int>(shown.numbers.size()),
+			static_cast<int>(shown.resistances.size())
+		);
+		CHECK(widthOf(shown.numbers) + 3.f <= l.numbers.w);
+	}
 }

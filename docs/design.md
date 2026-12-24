@@ -564,12 +564,14 @@ insane, paralysed, unconscious (health at 0 or below), dead (health at minus end
 give them (plan [party-conditions](plan/solved/party-conditions.feature.md)): a hit that lands, by the row's percent
 (monsters.tsv `inflicts`) less the character's resistance to the condition's type (`conditions.tsv` `resist`: poison;
 body for weak and diseased; mind, spirit: a character has none). The plague rat and the bog walker disease, the vampire
-bat weakens, the bog ghost frightens, scorpion, cobra and spider poison, the mummy priest curses; none paralyses or
-stones yet (too harsh early; the agent's default). What they do (numbers in `conditions.tsv`; the agent's defaults):
+bat weakens, the bog ghost frightens, scorpion, cobra and spider poison, the mummy priest curses. A monster's spell
+has its own (`shot_inflicts`, [Combat](#combat)): the bog ghost's breath paralyses, the withered keeper's embers curse, the
+thorn bush's thorns poison; no bite paralyses, nothing stones (too harsh; the agent's default). What they do (numbers in `conditions.tsv`; the agent's defaults):
 poisoned loses 1 health every 10 game minutes, diseased 1 every 30, never the last point, so no rest or journey kills;
 diseased gets no health from a rest; afraid strikes no blow (it still shoots and casts); cursed: 30 % of its blows,
 shots and spells come to nothing, the recovery and mana gone; insane casts nothing and its blows land on any monster in
-reach; paralysed, stoned: no action. Cures: a rest for weak and afraid, Cure Weakness, Steady Mind, the Antidote; the herb
+reach; paralysed, stoned: no action. Paralysis wears off by itself 120 game minutes (2 real ones) after it set in (`wears`,
+plan [monster-spells](plan/monster-spells.feature.draft.opus.md)). Cures: a rest for weak, afraid and paralysed, Cure Weakness, Steady Mind, the Antidote; the herb
 woman Žieda weak, poisoned and diseased for the whole party for 30 gold (`buildings.tsv` `cure`; her tile shows only
 when needed); a church or temple everything. Weak: half damage, spells included (the user, 2026-12-22): every blow,
 shot, weapon enchantment, oil (the Wasting oil's drain too) and damage spell is halved, rounded down, at least 1, each
@@ -580,7 +582,7 @@ poison, body (a class base, gear and spells add); mind, spirit, light and dark h
 Light tier 3 class (Paladin, Magus, ...) has flat percentages: 50 mind, 20 spirit, 15 dark (the user, 2026-12-13; plan
 [light-path-resistances](plan/light-path-resistances.feature.md); classes.tsv), to which no gear or spell adds.
 They cut that damage and, as the six do, the chance to catch a condition of the type (mind: afraid, insane, paralysed;
-spirit: cursed); the Stats page shows them under the six for those who have them. Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (the bites) none. Provisional: no monster deals another type yet, and [monster-spells](plan/monster-spells.feature.draft.opus.md) settles the rule (MM's roll or this percent). **Age**: a starting age per character, shown
+spirit: cursed); the Stats page shows them under the six for those who have them. Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (bites, arrows) meets only what the worn armour's rank cuts. A point is one percent, always, no roll (MM rolls instead; ours stays without hidden luck: plan [monster-spells](plan/monster-spells.feature.draft.opus.md)). **Age**: a starting age per character, shown
 only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour
 and resistances (plan character-stats-page); attack and damage follow MM7's formulas ([Combat](#combat)).
 
@@ -649,6 +651,26 @@ Monster magic: its own later plan.
 the party is within the range and out of its reach, on its own recovery. Between shots it comes nearer; in reach it strikes
 with its `damage`. The arrow flies as the party's do and rolls to hit when it lands. In turn mode it shoots in its turn.
 
+**Monsters that cast** (plan [monster-spells](plan/monster-spells.feature.draft.opus.md); numbers the agent's, open to
+change): a shot with a damage type (`shot_type`, `shot_name`) is a spell, by the archers' rules but for: it always lands,
+armour class and a grandmaster's shield do not count, the resistance to its type does ("Bog ghost's Cold breath hits Eglė
+for 7 (20 % resisted)"); it flies as a glowing ball of the type's colour (poison green), after the party when that walks on,
+and a wall, a tree or a closed door stops it. Its condition and its chance to break gear are its own (`shot_inflicts`,
+`shot_break`), not the bite's. A model without a ranged clip plays its bite's. Mind, spirit, light and dark come with the
+devils.
+
+| Monster | Spell | Type | Damage | Metres | Gives |
+|---|---|---|---|---|---|
+| bog walker | Lump of peat | earth | 2d4 | 9 | |
+| bog ghost | Cold breath | water | 3d4 | 12 | paralysed 10 % |
+| withered keeper | Handful of embers | fire | 3d4 | 12 | cursed 15 % |
+| vampire bat | Shriek | air | 2d6 | 10 | |
+| ooze | Spittle | body | 1d8 | 6 | breaks gear 10 % |
+| thorn bush | Volley of thorns | poison | 1d8 | 8 | poisoned 25 % |
+
+The ooze and the thorn bush are hostile and see 9 m; the bush is rooted: from afar it only casts. They and a pair of
+vampire bats live in Medvėgalis' bog, two thorn bushes in Pagirys' forest north of its bog, all well off the tracks.
+
 **Free shot** (the user, 2026-12-18; plan [free-shot](plan/solved/free-shot.feature.md)): with nothing to attack, a
 character with a ranged weapon still shoots. Q with no monster and no villager in view shoots straight along the view,
 its pitch too (free look: at the crosshair). A click on the view with nothing under it to attack, loot, talk to or pick, and
@@ -702,7 +724,7 @@ Afraid), its numbers (hit points now / max, armour class, attack, damage, spell)
 tells what the **active character's Identify monster rank** knows (plan
 [identify-monster](plan/solved/identify-monster.feature.md), MM's; the user, 2026-12-21: the selected one's rank,
 not the party's best), the rest "?": none the name and the health bar only; normal the hit points and the armour
-class; expert the attack, the damage and the spell; master the resistances; grandmaster the effects too (See Life from
+class; expert the attack, the damage and the spell (its name, dice and type); master the resistances; grandmaster the effects too (See Life from
 expert shows them as well; Dead always shows). Ranks by class (tier 1 / tier 2 / Light / Dark): Hunter expert / master
 / grandmaster / grandmaster, Herbalist expert / master / master / grandmaster, Sorcerer expert / master / master /
 master, Fighter and Missionary normal / expert / expert / expert; the Hunter and the Herbalist may pick it at creation. The hurt face on damage; monster sounds from

@@ -16,25 +16,25 @@ bool beyondCure(const Character& c) { return has(c, Condition::Dead) || has(c, C
 
 } // namespace
 
-int inflictChance(const Tables& tables, const PartyTables& partyTables, const Character& c, const MonsterRow& row) {
-	if (row.inflicts == Condition::Good || has(c, row.inflicts) || beyondCure(c))
+int inflictChance(const Tables& tables, const PartyTables& partyTables, const Character& c, const Inflicts& gives) {
+	if (gives.condition == Condition::Good || has(c, gives.condition) || beyondCure(c))
 		return 0;
-	const int resist = characterResistance(tables, c, partyTables.condition(row.inflicts).resist);
-	return row.inflictPercent * (100 - std::clamp(resist, 0, 100)) / 100;
+	const int resist = characterResistance(tables, c, partyTables.condition(gives.condition).resist);
+	return gives.percent * (100 - std::clamp(resist, 0, 100)) / 100;
 }
 
 std::string inflict(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	Character& c,
-	const MonsterRow& row,
+	const Inflicts& gives,
 	double now,
 	Rng& rng
 ) {
-	const int chance = inflictChance(tables, partyTables, c, row);
-	if (chance <= 0 || rng.below(100) >= chance || !setCondition(c, row.inflicts, now))
+	const int chance = inflictChance(tables, partyTables, c, gives);
+	if (chance <= 0 || rng.below(100) >= chance || !setCondition(c, gives.condition, now))
 		return {};
-	return std::format("; {} is {}", c.name, CONDITION_NAMES[static_cast<size_t>(row.inflicts)]);
+	return std::format("; {} is {}", c.name, CONDITION_NAMES[static_cast<size_t>(gives.condition)]);
 }
 
 bool fumbles(const PartyTables& partyTables, const Character& c, Rng& rng) {
@@ -52,9 +52,13 @@ void drainConditions(const PartyTables& partyTables, Party& party, double from, 
 		if (beyondCure(c))
 			continue;
 		for (const ConditionRow& row : partyTables.conditions) {
-			if (row.drain <= 0 || !has(c, row.condition))
+			if (!has(c, row.condition))
 				continue;
 			const double since = c.conditionSince[static_cast<size_t>(row.condition)];
+			if (row.wears > 0 && to - since >= row.wears) // plan monster-spells
+				c.conditions.reset(static_cast<size_t>(row.condition));
+			if (row.drain <= 0)
+				continue;
 			const auto ticks = [&](double at) { return std::floor(std::max(0.0, at - since) / row.every); };
 			const double lost = (ticks(to) - ticks(from)) * row.drain;
 			if (lost > 0.0 && c.health > 1)

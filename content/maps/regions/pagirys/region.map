@@ -1581,6 +1581,9 @@ monster drowned 380 138 count 4 radius 6
 monster drowned_walker 386 134
 monster drowned_walker 374 141
 monster drowned_ghost 381 141
+# Thorn bushes (plan monster-spells) in the forest north of the bog, 40 m from the road.
+monster plant 362 92
+monster plant 347 97
 
 # The forest's wolves (plan wolves), far from the village, the tracks and the forage spots: a pair in the east, a pack
 # north-east of the bog, the big pack with its leader in the south-east corner.

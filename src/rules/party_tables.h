@@ -112,6 +112,7 @@ struct ConditionRow {
 	DamageType resist = DamageType::Physical; // the resistance against catching it; physical: none
 	int drain = 0, every = 0; // health lost every so many game minutes
 	int fumble = 0; // percent: an action comes to nothing
+	int wears = 0; // game minutes after which it is gone by itself (plan monster-spells); 0: never
 	int line = 0;
 };
 

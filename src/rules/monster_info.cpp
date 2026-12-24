@@ -53,9 +53,14 @@ MonsterInfo monsterInfo(const MonsterRow& row, const std::string& name, int heal
 		{"Armour class", std::to_string(row.armour)},
 		{"Attack", std::to_string(row.attack)},
 		{"Damage", diceText(row.damage)},
-		{"Spell", "None"}, // plan monster-spells
+		{"Spell", row.casts() ? row.shotName : "None"},
 	};
-	if (row.shotRange > 0.f) // plan village-guards: under its damage
+	if (row.casts()) // plan monster-spells
+		info.numbers.push_back(
+			{"Spell damage",
+			 std::format("{} {}", diceText(row.shot), DAMAGE_TYPE_NAMES[static_cast<size_t>(row.shotType)])}
+		);
+	else if (row.shotRange > 0.f) // plan village-guards: under its damage
 		info.numbers.insert(info.numbers.end() - 1, {"Shot", diceText(row.shot)});
 	for (const DamageType t : resistanceOrder())
 		info.resistances.push_back(
@@ -65,13 +70,14 @@ MonsterInfo monsterInfo(const MonsterRow& row, const std::string& name, int heal
 }
 
 std::optional<Rank> rankToKnow(const std::string& label) {
-	static const std::array<std::pair<const char*, Rank>, 6> NEEDS = {{
+	static const std::array<std::pair<const char*, Rank>, 7> NEEDS = {{
 		{"Hit points", Rank::Normal},
 		{"Armour class", Rank::Normal},
 		{"Attack", Rank::Expert},
 		{"Damage", Rank::Expert},
 		{"Shot", Rank::Expert},
 		{"Spell", Rank::Expert},
+		{"Spell damage", Rank::Expert},
 	}};
 	for (const auto& [name, rank] : NEEDS)
 		if (label == name)

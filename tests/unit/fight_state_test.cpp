@@ -5,6 +5,7 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/rules/character.h"
+#include "../../src/rules/character_stats.h"
 #include "../../src/rules/fight_state.h"
 #include "../../src/rules/reputation.h"
 #include "../../src/rules/world_update.h"
@@ -1215,8 +1216,7 @@ TEST_CASE("bog-dead: a killed one stays dead when the map is entered again, the 
 TEST_CASE("party-conditions: a landed bite gives the condition, the message line says so") {
 	Field f;
 	f.tables.monsters[0].attack = 500;
-	f.tables.monsters[0].inflicts = Condition::Diseased;
-	f.tables.monsters[0].inflictPercent = 100;
+	f.tables.monsters[0].inflicts = {Condition::Diseased, 100};
 	for (Character& c : f.party.members)
 		c.resist = {};
 	f.enter("field");
@@ -1530,4 +1530,177 @@ TEST_CASE("weapon-armour-ranks: a grandmaster's shield halves a missile, a maste
 	f.fight.launch(m);
 	f.fight.flyMissiles(f.who(), 1.f);
 	CHECK(darius.health == 79); // 24, 12, 9
+}
+
+// --- Plan monster-spells: a shot with a type is a spell ---
+
+namespace {
+
+// The field's monster 10 m north of the party casts: always 10 damage of the type; it is not hit by armour class.
+Field casterField(DamageType type) {
+	Field f;
+	MonsterRow& row = f.tables.monsters[0];
+	row.name = "Bog ghost";
+	row.temper = Temper::Hostile;
+	row.sight = 40.f;
+	row.attack = -1000; // a roll to hit would always miss
+	row.damage = {0, 0, 50};
+	row.shot = {0, 0, 10};
+	row.shotRange = 30.f;
+	row.shotType = type;
+	row.shotName = "Cold breath";
+	row.inflicts = {Condition::Diseased, 100}; // the bite's, never the shot's
+	row.breaks = 100;
+	f.region.text.monsters = {{.id = "test-rat", .x = 64.f, .z = 54.f}};
+	for (Character& c : f.party.members) {
+		c.resist.fill(0);
+		c.flatResist.fill(0);
+		c.doll = {};
+		c.health = c.healthMax = 100;
+	}
+	return f;
+}
+
+int lost(const Field& f) {
+	int n = 0;
+	for (const Character& c : f.party.members)
+		n += 100 - c.health;
+	return n;
+}
+
+bool anyOne(const Field& f, Condition condition) {
+	return std::ranges::any_of(f.party.members, [&](const Character& c) {
+		return c.conditions.test(static_cast<size_t>(condition));
+	});
+}
+
+// Monster 0 casts once, its spell flies to its end.
+void castOnce(Field& f) {
+	f.fight.strike(f.who(), 0);
+	for (int i = 0; i < 120 && !f.fight.missiles().empty(); i++)
+		f.fight.flyMissiles(f.who(), 1.f / 60.f);
+}
+
+// The monster has noticed the party: it may shoot.
+void notice(Field& f) {
+	f.enter("field");
+	const OutdoorGround ground(f.region);
+	f.fight.update(ground, f.who(), 0.001f, false);
+	static_cast<void>(f.fight.takeEvents());
+}
+
+} // namespace
+
+TEST_CASE("monster-spells: a typed shot always lands, cut by the resistance to its type; not the bite's condition") {
+	for (const auto& [resistance, taken] : {std::pair{0, 10}, {50, 5}, {100, 0}, {150, 0}}) {
+		CAPTURE(resistance);
+		Field f = casterField(DamageType::Water);
+		for (Character& c : f.party.members)
+			c.resist[static_cast<size_t>(Resistance::Water)] = resistance;
+		notice(f);
+		for (int k = 1; k <= 4; k++) {
+			castOnce(f);
+			CHECK(lost(f) == k * taken);
+		}
+		const std::vector<FightEvent> events = f.fight.takeEvents();
+		CHECK(has(events, FightEvent::Kind::Cast));
+		CHECK(has(events, FightEvent::Kind::SpellHit));
+		CHECK(says(events, "Bog ghost's Cold breath hits "));
+		CHECK(says(events, std::format(" for {}", taken)));
+		CHECK(says(events, "% resisted") == (resistance > 0));
+		CHECK_FALSE(says(events, "breaks"));
+		CHECK_FALSE(anyOne(f, Condition::Diseased));
+	}
+}
+
+TEST_CASE("monster-spells: a shot without a type stays an arrow: it rolls to hit, no resistance cuts it") {
+	Field f = casterField(DamageType::Physical);
+	for (Character& c : f.party.members)
+		c.resist.fill(100);
+	notice(f);
+	for (int k = 0; k < 10; k++)
+		castOnce(f);
+	CHECK(lost(f) == 0);
+	CHECK(says(f.fight.takeEvents(), "Bog ghost misses "));
+	f.tables.monsters[0].attack = 100000;
+	Field sure = casterField(DamageType::Physical);
+	sure.tables.monsters[0].attack = 100000;
+	for (Character& c : sure.party.members)
+		c.resist.fill(100);
+	notice(sure);
+	castOnce(sure);
+	CHECK(lost(sure) == 10);
+}
+
+TEST_CASE("monster-spells: the shot's own condition, by its chance less the resistance to it, and its own break") {
+	const auto cursed = [](int percent, int spirit) {
+		Field f = casterField(DamageType::Fire);
+		f.tables.monsters[0].shotInflicts = {Condition::Cursed, percent};
+		f.tables.monsters[0].shot = {0, 0, 0};
+		for (Character& c : f.party.members)
+			c.flatResist[static_cast<size_t>(DamageType::Spirit)] = spirit;
+		notice(f);
+		int hits = 0;
+		for (int k = 0; k < 400; k++) {
+			castOnce(f);
+			hits += anyOne(f, Condition::Cursed) ? 1 : 0;
+			for (Character& c : f.party.members)
+				c.conditions.reset(static_cast<size_t>(Condition::Cursed));
+		}
+		return hits;
+	};
+	CHECK(cursed(100, 0) == 400);
+	CHECK(cursed(100, 100) == 0);
+	CHECK(cursed(50, 0) == doctest::Approx(200).epsilon(0.2));
+	CHECK(cursed(50, 50) == doctest::Approx(100).epsilon(0.3));
+
+	Field f = casterField(DamageType::Body);
+	f.tables.monsters[0].shotBreaks = 100;
+	for (Character& c : f.party.members)
+		c.doll[static_cast<size_t>(Slot::MainHand)] = Item{"sword"};
+	notice(f);
+	castOnce(f);
+	CHECK(says(f.fight.takeEvents(), "Sword breaks!"));
+}
+
+TEST_CASE("monster-spells: the ball follows the party; what stands in the way stops it") {
+	Field f = casterField(DamageType::Air);
+	notice(f);
+	f.fight.strike(f.who(), 0);
+	REQUIRE(f.fight.missiles().size() == 1);
+	CHECK(f.fight.missiles()[0].glows());
+	f.body.x += 6.f; // out of its line
+	for (int i = 0; i < 120 && !f.fight.missiles().empty(); i++)
+		f.fight.flyMissiles(f.who(), 1.f / 60.f);
+	CHECK(lost(f) == 10);
+
+	Field walled = casterField(DamageType::Air);
+	Obstacle wall;
+	wall.box = {.halfX = 5.f, .halfZ = 0.5f, .height = 4.f};
+	wall.x = 64.f;
+	wall.z = 59.f;
+	walled.decor.push_back(wall);
+	notice(walled);
+	castOnce(walled);
+	CHECK(lost(walled) == 0);
+	CHECK(says(walled.fight.takeEvents(), "Something stops Bog ghost's Cold breath"));
+}
+
+TEST_CASE("monster-spells: no shipped spell fells a healthy character of level 9 alone, whatever it rolls") {
+	Party party = defaultParty(shipped().party);
+	int weakest = 1000;
+	for (Character& c : party.members) {
+		while (c.level < 9)
+			c.level++;
+		updateMaxima(shipped().tables, shipped().party, c);
+		weakest = std::min(weakest, c.healthMax);
+	}
+	int casters = 0;
+	for (const MonsterRow& m : shipped().tables.monsters)
+		if (m.casts()) {
+			CAPTURE(m.id);
+			casters++;
+			CHECK(m.shot.count * m.shot.sides + m.shot.bonus < weakest);
+		}
+	CHECK(casters == 6);
 }

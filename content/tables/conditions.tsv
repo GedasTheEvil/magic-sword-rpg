@@ -4,7 +4,8 @@
 # give it (monsters.tsv `inflicts`); drain: health lost every `every` game minutes, never the last point; fumble:
 # percent, an action (blow, shot, spell) comes to nothing. In code: afraid strikes no blow, insane casts nothing and
 # hits a random monster in reach, diseased gets no health from a rest.
-id	name	severity	colour	resist	drain	every	fumble
+# wears (plan monster-spells): game minutes after which it is gone by itself; empty: never.
+id	name	severity	colour	resist	drain	every	fumble	wears
 good	Good	0	#40c040
 weak	Weak	10	#c0c040	body			
 afraid	Afraid	20	#c0a040	mind			
@@ -12,7 +13,7 @@ poisoned	Poisoned	30	#60c000	poison	1	10
 diseased	Diseased	40	#a08040	body	1	30	
 cursed	Cursed	50	#a040c0	spirit			30
 insane	Insane	60	#c04080	mind			
-paralysed	Paralysed	70	#8080c0	mind			
+paralysed	Paralysed	70	#8080c0	mind				120
 unconscious	Unconscious	80	#c08000
 stoned	Stoned	90	#808080	earth			
 dead	Dead	100	#c00000
