@@ -1,9 +1,9 @@
-# A Slavic trader's yard (plan slavic-town): an izba, its porch to the lane (south), a granary for the wares behind it,
+# A Slavic trader's yard (plan slavic-town): an izba, its porch to the lane (south), an ambar (raised storehouse) for the wares behind it,
 # barrels and a cart beside it, flowers by the porch. tools/map/decor.py place REGION --set slavic_yard_granary --at X,Z
 # [--turn DEG]. Columns as farmstead.tsv.
 id	dx	dz	yaw	flatten
 izba	0	0	0	7
-granary	3	-9	0	0
+ambar	3	-9	0	0
 barrel_stack	-4.6	1	90	0
 cart	5.4	1	15	0
 flower_bed	3.2	5	0	0

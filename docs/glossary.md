@@ -155,6 +155,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | timber-framed house | Timber-framed house | the Germanic house (Fachwerk; plan peoples-houses): two storeys of dark beams with lime-white infill, the upper one jutting out (the jetty), a steep red tile roof (decor `timber_frame_house`, set `germanic_yard`) | `village.py` `build_timber_frame_house` |
 | izba | Izba | the Slavic log house (plan peoples-houses): its gable and a carved porch to the lane, a board roof, one horse's head on the ridge (decor `izba`, set `slavic_yard`) | `village.py` `build_izba` |
 | nalichnik | | the pale carved surround of an izba's window: a crown over it, an apron under it | `village.py` `carved_window` |
+| ambar | Storehouse | a Slavic storehouse on posts, a gallery along its front (plan peoples-outbuildings; decor `ambar`, set `slavic_yard_granary`) | `outbuildings.py` `build_ambar` |
+| tithe barn | Tithe barn | the Order's barn for the grain its people owe it (plan peoples-outbuildings; decor `barn_germanic`) | `outbuildings.py` `build_barn_germanic` |
 | kremlin | Rampart, Gate tower, Tower | a Slavic town's fortress (plan slavic-kremlin): a turfed rampart under a roofed log wall, towers, a gate (decor `kremlin_wall`, `kremlin_tower`, `kremlin_gate`, set `slavic_kremlin`) | `kremlin.py` |
 | terem | The prince's terem | a Slavic prince's hall (plan slavic-kremlin; decor `kremlin_terem`) | `kremlin.py` `build_terem` |
 | boyar | the boyar | a Slavic prince's noble and counsellor (plan slavic-prince): Tverdislav in Belozersk's terem | `tverdislav` (npcs.tsv) |

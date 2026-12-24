@@ -1431,7 +1431,7 @@ def build_stable(b, M):
               windows=(("front", -4.0, 1.3), ("front", 4.0, 1.3), ("back", -2.5, 1.3), ("back", 2.5, 1.3)), seed=21, ajar=True)
     wall = -D / 2 - LOG_R
     # Behind the open leaf a dark stall: board walls, straw, a bar across it, hay in the corner.
-    x0, x1, y0, y1, z0, z1 = -0.04, 1.2, wall + 0.12, D / 2 - LOG_R, 0.15, 2.25
+    x0, x1, y0, y1, z0, z1 = -0.04, 1.2, wall + 0.12, D / 2 - LOG_R - 0.15, 0.15, 2.25
     up = V((0, 0, 1))
     for corners, mat, out in (([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], "smoked_planks_x", (0, -1, 0)),
                               ([(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)], "smoked_planks_y", (1, 0, 0)),

@@ -56,7 +56,7 @@ X = V((1, 0, 0))
 SINK = village.SINK
 SUN = [(math.cos(math.radians(t)) * (1.0 if k % 2 else 0.72), math.sin(math.radians(t)) * (1.0 if k % 2 else 0.72)) for k, t in enumerate(range(0, 360, 20))]
 
-village.COL["paint_green"] = (0.085, 0.16, 0.075)
+village.COL.update({"paint_green": (0.085, 0.16, 0.075), "cloth_sack": (0.40, 0.31, 0.19)})
 
 village_materials = village.materials
 
@@ -65,6 +65,7 @@ def materials():
     M = village_materials()
     flat = village.flat_material
     M.update({
+        "cloth_sack": flat("cloth_sack", "cloth_sack", 0.2),
         "paint_green": flat("paint_green", "paint_green", 0.2),
         "brick": order_church.brick_material(),
         "tile": M["roof_tile"],
@@ -168,12 +169,14 @@ def stalls(b, M, wood, hw, y0, y1, top, seed):
         x, w = s * hw / 2, hw - 0.5
         for z in (0.62, 1.12):
             b.add(log((s * 0.05, y0 + 0.13, z), (s * hw, y0 + 0.13, z), 0.05, n=6), wood["wood_x"], "root", "bar_across")
-        b.add(log((x - w / 2, y1 - 0.42, 1.62), (x + w / 2, y1 - 0.42, 1.62), 0.035, n=6), wood["wood_x"], "root", "rack")
+        for yr, z in ((y1 - 0.45, 1.65), (y1 - 0.06, 0.92)):
+            b.add(log((x - w / 2, yr, z), (x + w / 2, yr, z), 0.04, n=6), wood["wood_x"], "root", "rack")
         for k in range(8):
             xk = x - w / 2 + 0.05 + (w - 0.1) * k / 7
-            b.add(log((xk, y1 - 0.05, 0.95), (xk, y1 - 0.42, 1.62), 0.016, n=4), wood["wood_z"], "root", "rack")
-        c = V((x, y1 - 0.2, 1.42))
-        b.add(lumpy(ellipsoid(c, (w / 2, 0.2, 0.33), n=10, rings=5), c, 0.12, 3.0, seed + s), M["hay"], "root", "hay")
+            b.add(log((xk, y1 - 0.08, 0.92), (xk, y1 - 0.45, 1.65), 0.024, n=5), wood["wood_z"], "root", "rack")
+        pile = [(-w / 2 + 0.03, 1.5, 0.12), (-w / 4, 1.58, 0.21), (0.0, 1.6, 0.17), (w / 4, 1.56, 0.22), (w / 2 - 0.03, 1.48, 0.12)]
+        geo = tube([((x + d, y1 - 0.17, z), q, q * 1.45) for d, z, q in pile], sub=1, n=8, ref=UP)
+        b.add(lumpy(geo, V((x, y1 - 0.17, 1.55)), 0.12, 3.0, seed + s), M["hay"], "root", "hay")
     c = V((-hw + 0.55, y1 - 0.75, 0.05))
     b.add(lumpy(ellipsoid(c, (0.55, 0.6, 0.5), n=10, rings=5), c, 0.12, 2.5, seed + 5), M["hay"], "root", "hay")
     b.add(tube([((hw - 0.4, y0 + 0.65, 0.04), 0.13, 0.13), ((hw - 0.4, y0 + 0.65, 0.34), 0.16, 0.16)], sub=1, n=10, ref=X), M["planks_x"], "root", "tub")
@@ -216,8 +219,10 @@ def hoist(b, M, y, z, reach, drop, load=None):
     b.add(village.extrude(wheel, (0, yr, z - 0.17), (0, 1, 0), UP, 0.06), M["timber_y"], "root", "hoist")
     b.add(log((0, yr - 0.12, z - 0.17), (0, yr - 0.12, z - drop), 0.022, n=5), M["linen"], "root", "rope")
     if load:
-        c = V((0, yr - 0.12, z - drop - 0.33))
-        b.add(lumpy(ellipsoid(c, (0.26, 0.24, 0.38), n=10, rings=6), c, 0.1, 2.5, load), M["linen"], "root", "sack")
+        keys = [(-0.02, 0.05), (0.07, 0.11), (0.13, 0.05), (0.24, 0.16), (0.45, 0.25), (0.66, 0.26), (0.78, 0.17)]  # tied at the neck, sagging
+        c = V((0, yr - 0.12, z - drop - 0.4))
+        geo = tube([((0, yr - 0.12, z - drop - d), q, q * 0.9) for d, q in keys], sub=1, n=10, ref=X)
+        b.add(lumpy(geo, c, 0.1, 2.5, load), M["cloth_sack"], "root", "sack")
     else:
         b.add(box((0, yr - 0.12, z - drop - 0.05), (0.06, 0.1, 0.12)), M["iron"], "root", "iron")
 

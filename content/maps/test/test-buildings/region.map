@@ -94,3 +94,21 @@ decor sign_helm 216 262
 decor sign_sword 220 262
 decor sign_book 224 262
 decor sign_scales 228 262
+# The outbuildings and second house shapes of the Germanic and Slavic towns (plan peoples-outbuildings), each people's
+# beside the house it goes with; the Baltic ones for comparison.
+decor timber_frame_house_red 30 288
+decor timber_frame_cottage 46 288
+decor timber_frame_cottage_ochre 60 288
+decor merchant_house 74 288
+decor stable_germanic 92 288
+decor barn_germanic 112 288
+decor storehouse_germanic 128 288
+decor stable 150 288
+decor barn 170 288
+decor granary 188 288
+decor izba 204 288
+decor izba_green 217 288
+decor izba_red 230 288
+decor izba_long 243 288
+decor stable_slavic 264 288
+decor ambar 281 288

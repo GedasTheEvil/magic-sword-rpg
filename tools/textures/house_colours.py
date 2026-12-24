@@ -1,11 +1,12 @@
-"""The Germanic timber-framed house in other limewash colours (plan order-town): its baked colour picture with the
-plaster between the beams tinted, so that a street of one model is not a row of twins. The variants share the model, its
-detail map, its normal map and its edge picture (src/game/world_scene.cpp loadShared: a texture without its own takes the
-model's).
+"""Houses in other colours, so that a street of one model is not a row of twins: the baked colour picture of a model with
+some of its paint changed. The Germanic timber-framed ones in other limewashes (plan order-town; the cottage: plan
+peoples-outbuildings), the plaster between the beams tinted; the izba (plan peoples-outbuildings) with its blue
+shutters and porch gable painted anew. The variants share the model, its detail map, its normal map and its edge picture
+(src/game/world_scene.cpp loadShared: a texture without its own takes the model's).
 
-    python3 tools/textures/house_colours.py      # writes media/textures/decor/buildings/timber_frame_house_<colour>.png
+    python3 tools/textures/house_colours.py      # writes media/textures/decor/buildings/<model>_<colour>.png
 
-Run it again after a new bake of timber_frame_house (tools/blender/models/village.py).
+Run it again after a new bake of one of the models (tools/blender/models/village.py, outbuildings.py).
 """
 
 import os
@@ -14,12 +15,15 @@ import numpy as np
 from PIL import Image
 
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "media", "textures", "decor", "buildings")
-MODEL = "timber_frame_house"
 # colour: what the lime white and the roof tiles are multiplied by.
-COLOURS = {
+WASHES = {
     "ochre": ((1.0, 0.80, 0.48), (0.88, 0.84, 0.84)),
     "red": ((0.70, 0.47, 0.40), (0.72, 0.70, 0.74)),
 }
+FRAMED = {"timber_frame_house": ("ochre", "red"), "timber_frame_cottage": ("ochre",)}
+# The izba's paint instead of its blue, sRGB, at the brightness the blue has where it is BLUE strong.
+PAINTS = {"green": (0.36, 0.50, 0.30), "red": (0.62, 0.27, 0.19)}
+BLUE = 0.68
 
 
 def masks(rgb):
@@ -32,14 +36,25 @@ def masks(rgb):
     return warm * pale, tiles
 
 
-def main():
-    rgb = np.asarray(Image.open(os.path.join(DIR, MODEL + ".png")).convert("RGB"), np.float64) / 255
+def limewashed(rgb, colour):
     plaster, tiles = masks(rgb)
-    for name, (wash, roof) in COLOURS.items():
-        out = rgb * (1 + plaster[..., None] * (np.array(wash) - 1)) * (1 + tiles[..., None] * (np.array(roof) - 1))
-        Image.fromarray(np.round(np.clip(out, 0, 1) * 255).astype(np.uint8)).save(
-            os.path.join(DIR, f"{MODEL}_{name}.png"), optimize=True
-        )
+    wash, roof = WASHES[colour]
+    return rgb * (1 + plaster[..., None] * (np.array(wash) - 1)) * (1 + tiles[..., None] * (np.array(roof) - 1))
+
+
+def repainted(rgb, colour):
+    """The blue paint (the only blue on it) in another colour, its grain and shade kept."""
+    r, b = rgb[..., 0], rgb[..., 2]
+    blue = np.clip(((b - r) / np.maximum(b, 1e-3) - 0.2) / 0.12, 0, 1)[..., None]
+    return rgb * (1 - blue) + np.array(PAINTS[colour]) * (b / BLUE)[..., None] * blue
+
+
+def main():
+    jobs = [(model, colour, limewashed) for model, colours in FRAMED.items() for colour in colours]
+    for model, colour, paint in jobs + [("izba", colour, repainted) for colour in PAINTS]:
+        rgb = np.asarray(Image.open(os.path.join(DIR, model + ".png")).convert("RGB"), np.float64) / 255
+        out = np.round(np.clip(paint(rgb, colour), 0, 1) * 255).astype(np.uint8)
+        Image.fromarray(out).save(os.path.join(DIR, f"{model}_{colour}.png"), optimize=True)
 
 
 if __name__ == "__main__":

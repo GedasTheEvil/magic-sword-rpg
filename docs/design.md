@@ -100,6 +100,11 @@ of a town outside the Order's lands (`wooden_church`) is of tarred planks: a bel
 its door, the nave, a chancel. In the Order's lands it is of dark red brick (`stone_church`, plan stone-church; the look is
 the agent's default): a massive tower and high stepped gables with whitewashed blind niches, buttresses, tall pointed
 windows, red tiles, the Order's shield (its mark, dark on white) over the door. Yards for `decor.py place`: `germanic_yard`, `slavic_yard`.
+Each has a second shape and outbuildings of its own (plan peoples-outbuildings; the looks are the agent's default): Germanic a low
+`timber_frame_cottage`, its eaves to the street (craftsmen), a `merchant_house` of three storeys with a hoist in its gable (the
+square), a stable, a tithe barn on a brick foot (`barn_germanic`), a brick `storehouse_germanic` with stepped gables; Slavic a longer izba with a yard gate (`izba_long`),
+the izba's paint also green or red, a stable under a blue gable, the storehouse on posts (`ambar`). Each stands with its front where
+the building it takes the place of has it, so a map swaps the id. Baltic towns keep `stable`, `barn`, `granary`.
 A Slavic prince's fortress (plan slavic-kremlin): a kremlin of logs on a turfed earth rampart, its wall roofed over a
 gallery, eight-sided towers under tent roofs, one gate with an icon over it; in it the prince's terem (two storeys of
 honey logs, a taller tower, barrel gables) and a church of five shingled onion domes. Placed by `decor.py place`

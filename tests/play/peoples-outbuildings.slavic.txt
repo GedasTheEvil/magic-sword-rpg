@@ -1,0 +1,8 @@
+# Plan peoples-outbuildings: the test map's Slavic row, west to east: izbas in three colours, the long one with its yard
+# gate, the stable, the ambar.
+map test-buildings
+at 243 308
+face 0
+look 4
+time 11:00
+weather clear

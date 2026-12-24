@@ -1,0 +1,8 @@
+# Plan peoples-outbuildings: the test map's Germanic row, west to east: house, cottages, merchant's house, stable, barn,
+# storehouse, then the Baltic stable, barn and granary. The Slavic ones go on east of them.
+map test-buildings
+at 74 308
+face 0
+look 4
+time 11:00
+weather clear
