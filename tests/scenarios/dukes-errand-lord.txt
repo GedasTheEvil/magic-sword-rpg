@@ -14,10 +14,10 @@ face 0
 wait 2
 use
 wait 2
-click 14.5 25
+tile konrad
 wait 1
 expect npc == konrad
-click 48 59.4
+tile letter_ritterburg
 wait 1
 expect quests == 1
 expect quests_done == 2

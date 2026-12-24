@@ -242,6 +242,42 @@ TEST_CASE("Scenario script: award N ID, a setup line (plan awards-page)") {
 	CHECK(bad("award 5 quest_bat_cave\n").find("a character's number") != std::string::npos);
 }
 
+TEST_CASE("scenario-click-tile: tile NAME, blanks in it, none refused") {
+	const script::Script s = good("tile Answer the  duke's call # the first\ntile steam\n");
+	REQUIRE(s.commands.size() == 2);
+	CHECK(s.setupEnd == 0);
+	CHECK(s.commands[0].cmd == Cmd::Tile);
+	CHECK(s.commands[0].word == "Answer the duke's call");
+	CHECK(bad("tile\n") == "line 1: tile NAME: the tile's title or id");
+	CHECK(bad("tile herbs\nmap test-region\n").starts_with("line 2: map is a setup command"));
+}
+
+TEST_CASE("scenario-click-tile: a tile by its title or a name; a wrong or an ambiguous one lists the tiles") {
+	const std::vector<script::Tile> tiles = {
+		{"Steam bath for 15", {"steam", "service:steam"}, true, 20.f, 60.f, 10.f, 6.f},
+		{"The steam", {"steam", "topic:steam"}, true, 40.f, 60.f, 10.f, 6.f},
+		{"More (1/2)", {"more"}, true, 60.f, 60.f, 10.f, 6.f},
+		{"Herbs", {"herbs", "topic:herbs"}, false},
+	};
+	std::string why;
+	CHECK(script::findTile(tiles, "steam bath FOR 15", why) == &tiles[0]);
+	CHECK(script::findTile(tiles, "topic:steam", why) == &tiles[1]);
+	CHECK(script::findTile(tiles, "herbs", why) == &tiles[3]); // on the other page
+	CHECK(script::findTile(tiles, "Steam bath", why) == nullptr); // the whole title
+	CHECK(
+		why == "no tile 'Steam bath'; shown: Steam bath for 15 (steam), The steam (steam), More (1/2) (more); on other "
+			   "pages: Herbs (herbs)"
+	);
+	CHECK(script::findTile(tiles, "steam", why) == nullptr);
+	CHECK(why == "2 tiles are 'steam': Steam bath for 15 (service:steam) The steam (topic:steam)");
+	CHECK(script::findTile({}, "steam", why) == nullptr);
+	CHECK(why == "no tile 'steam'; shown: none");
+
+	CHECK(script::tileAt(tiles, 24.f, 62.f) == &tiles[0]);
+	CHECK(script::tileAt(tiles, 26.f, 62.f) == nullptr);
+	CHECK(script::tileAt(tiles, 0.f, 0.f) == nullptr); // a tile not shown has no place
+}
+
 TEST_CASE("Scenario script: docs/testing.md lists every command and every field") {
 	std::ifstream in("docs/testing.md");
 	REQUIRE(in.good());

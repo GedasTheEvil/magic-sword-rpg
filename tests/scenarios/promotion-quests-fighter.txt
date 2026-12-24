@@ -11,10 +11,10 @@ wait 3
 use
 wait 3
 shot hall
-click 14.2 56.5
+tile sieghard
 wait 2
 expect npc == sieghard
-click 48 59.4
+tile proof_bravery
 wait 2
 expect quests_done == 1
 expect xp 2 == 8000

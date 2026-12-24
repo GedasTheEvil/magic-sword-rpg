@@ -55,6 +55,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Type, "type", "TEXT", false, true},
 	CommandDef{Cmd::Resize, "resize", "WxH", false, true},
 	CommandDef{Cmd::Click, "click", "X Y [right]", false, true},
+	CommandDef{Cmd::Tile, "tile", "NAME", false, true},
 	CommandDef{Cmd::Press, "press", "X Y [right]", false, true},
 	CommandDef{Cmd::Release, "release", "[right]", false, true},
 	CommandDef{Cmd::Drag, "drag", "X1 Y1 X2 Y2", false, true},
@@ -434,6 +435,11 @@ std::string parseRunArgs(Command& c) {
 		c.word = c.text.substr(at + 1);
 		return {};
 	}
+	case Cmd::Tile: {
+		for (const std::string& word : w)
+			c.word += (c.word.empty() ? "" : " ") + word;
+		return w.empty() ? "the tile's title or id" : "";
+	}
 	case Cmd::Resize:
 		return parseSetupArgs(c);
 	case Cmd::Click:
@@ -557,6 +563,54 @@ std::optional<Script> parse(std::string_view text, std::vector<std::string>& err
 	if (errors.size() > before)
 		return std::nullopt;
 	return s;
+}
+
+namespace {
+
+// Case ignored for ASCII letters; others (Baltic ones) as written.
+bool sameText(std::string_view a, std::string_view b) {
+	return std::ranges::equal(a, b, [](char x, char y) {
+		return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+	});
+}
+
+// "Trade (trade), Herbs (herbs)": the tiles on the page that shows, or the others.
+std::string tileList(std::span<const Tile> tiles, bool shown) {
+	std::string out;
+	for (const Tile& t : tiles)
+		if (t.shown == shown)
+			out += std::format("{}{} ({})", out.empty() ? "" : ", ", t.title, t.names.empty() ? "" : t.names.front());
+	return out;
+}
+
+} // namespace
+
+const Tile* findTile(std::span<const Tile> tiles, std::string_view name, std::string& why) {
+	std::vector<const Tile*> found;
+	for (const Tile& t : tiles)
+		if (sameText(t.title, name) ||
+			std::ranges::any_of(t.names, [name](const std::string& n) { return sameText(n, name); }))
+			found.push_back(&t);
+	if (found.size() == 1)
+		return found.front();
+	if (found.empty()) {
+		const std::string here = tileList(tiles, true), elsewhere = tileList(tiles, false);
+		why = std::format("no tile '{}'; shown: {}", name, here.empty() ? "none" : here);
+		if (!elsewhere.empty())
+			why += "; on other pages: " + elsewhere;
+		return nullptr;
+	}
+	why = std::format("{} tiles are '{}':", found.size(), name);
+	for (const Tile* t : found)
+		why += std::format(" {} ({})", t->title, t->names.empty() ? "" : t->names.back());
+	return nullptr;
+}
+
+const Tile* tileAt(std::span<const Tile> tiles, float x, float y) {
+	const auto it = std::ranges::find_if(tiles, [x, y](const Tile& t) {
+		return t.shown && std::abs(x - t.x) <= t.w / 2 && std::abs(y - t.y) <= t.h / 2;
+	});
+	return it == tiles.end() ? nullptr : &*it;
 }
 
 } // namespace script

@@ -12,12 +12,12 @@ wait 2
 expect screen == building
 expect npc == lyubava
 shot inside
-click 48 59.4
+tile food
 wait 2
 expect gold == 488
 shot fed
 expect talk_page == 1
-click 72.7 59.4
+tile bed
 wait 2
 expect gold == 480
 wait 30

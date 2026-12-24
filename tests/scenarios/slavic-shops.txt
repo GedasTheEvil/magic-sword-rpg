@@ -12,7 +12,7 @@ wait 2
 expect screen == building
 expect npc == zavid
 shot inside
-click 48 59.4
+tile trade
 wait 2
 expect topic == buy
 shot shelf
@@ -20,7 +20,7 @@ click 52.8 33.3
 wait 2
 expect gold == 470
 shot bought
-click 31.4 59.2
+tile sell
 wait 2
 expect topic == sell
 shot pack

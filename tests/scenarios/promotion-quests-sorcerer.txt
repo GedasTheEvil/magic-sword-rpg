@@ -12,11 +12,11 @@ shot house
 use
 wait 3
 shot talk
-click 48 59.4
+tile four_proofs
 wait 2
 expect quests == 2
 shot offer
-click 48 59.4
+tile four_proofs
 wait 2
 expect xp 1 == 2000
 expect quests == 2

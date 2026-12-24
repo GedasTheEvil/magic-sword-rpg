@@ -61,6 +61,8 @@ struct Runner {
 	Walk walk;
 	std::array<bool, SDL_SCANCODE_COUNT> keys{};
 	std::deque<std::string> typed; // a pushed text event points into these
+	int tilePages = 0; // the pages `tile` has turned for its command
+	std::vector<std::string> notes; // printed at the end, no failure
 	std::string pendingShot;
 	int executed = 0;
 	std::vector<std::string> failures;
@@ -334,6 +336,60 @@ bool stepTimed(const Command& c, const Scenario::View& v) {
 	return false;
 }
 
+void pushWheel(SDL_FPoint at, float notches, const Scenario::View& v) {
+	SDL_Event e{};
+	e.type = SDL_EVENT_MOUSE_WHEEL;
+	e.wheel.timestamp = SDL_GetTicksNS();
+	e.wheel.windowID = SDL_GetWindowID(v.window);
+	e.wheel.which = SCRIPT_MOUSE;
+	e.wheel.y = notches;
+	e.wheel.integer_y = static_cast<Sint32>(notches);
+	e.wheel.mouse_x = at.x;
+	e.wheel.mouse_y = at.y;
+	SDL_PushEvent(&e);
+}
+
+// tile NAME (plan scenario-click-tile): a real click on its middle; one on another page after the wheel has turned to
+// it, a page a frame. True when it is over.
+bool stepTile(const Command& c, const Scenario::View& v) {
+	std::string why;
+	const script::Tile* tile = script::findTile(v.tiles, c.word, why);
+	if (tile != nullptr && !tile->shown) {
+		std::string noMore;
+		const script::Tile* more = script::findTile(v.tiles, script::TILE_MORE, noMore);
+		if (more != nullptr && gRun.tilePages < v.talkPages) {
+			gRun.tilePages++;
+			pushWheel(pointAt(more->x, more->y, v), -1.f, v);
+			return false;
+		}
+		why = "its page does not come up";
+		tile = nullptr;
+	}
+	gRun.tilePages = 0;
+	if (tile == nullptr) {
+		report(c, false, why);
+		return true;
+	}
+	const SDL_FPoint at = pointAt(tile->x, tile->y, v);
+	pushButton(at, SDL_BUTTON_LEFT, true, v);
+	pushButton(at, SDL_BUTTON_LEFT, false, v);
+	report(c, true, tile->title);
+	return true;
+}
+
+// A click on a tile by its place breaks with the next tile more (plan scenario-click-tile): says what to write instead.
+void noteTileClick(const Command& c, const Scenario::View& v) {
+	const script::Tile* tile = script::tileAt(v.tiles, c.a, c.b);
+	if (tile == nullptr)
+		return;
+	std::string two;
+	const std::string& name = script::findTile(v.tiles, tile->names.front(), two) != nullptr ? tile->names.front()
+																							 : tile->names.back();
+	gRun.notes.push_back(
+		std::format("line {}: {}: on the tile '{}': write `tile {}`", c.line, c.text, tile->title, name)
+	);
+}
+
 // Runs one command this frame. True when it is over; `yield` set when the frame must handle it before the next one
 // (a pushed event, a shot).
 bool step(const Command& c, const Scenario::View& v, bool& yield) {
@@ -386,6 +442,8 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 	case Cmd::Click:
 	case Cmd::Drag: {
 		const Uint8 button = c.right ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT;
+		if (c.cmd == Cmd::Click && !c.right)
+			noteTileClick(c, v);
 		const SDL_FPoint from = pointAt(c.a, c.b, v);
 		pushButton(from, button, true, v);
 		pushButton(c.cmd == Cmd::Drag ? pointAt(c.c, c.d, v) : from, button, false, v);
@@ -393,22 +451,14 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 		yield = true;
 		return true;
 	}
-	case Cmd::Wheel: { // notches over a point (plan talk-tiles-fit: the talk's tile pages)
-		const SDL_FPoint at = pointAt(c.a, c.b, v);
-		SDL_Event e{};
-		e.type = SDL_EVENT_MOUSE_WHEEL;
-		e.wheel.timestamp = SDL_GetTicksNS();
-		e.wheel.windowID = SDL_GetWindowID(v.window);
-		e.wheel.which = SCRIPT_MOUSE;
-		e.wheel.y = c.c;
-		e.wheel.integer_y = static_cast<Sint32>(c.c);
-		e.wheel.mouse_x = at.x;
-		e.wheel.mouse_y = at.y;
-		SDL_PushEvent(&e);
+	case Cmd::Wheel: // notches over a point (plan talk-tiles-fit: the talk's tile pages)
+		pushWheel(pointAt(c.a, c.b, v), c.c, v);
 		report(c, true, "");
 		yield = true;
 		return true;
-	}
+	case Cmd::Tile:
+		yield = true;
+		return stepTile(c, v);
 	case Cmd::Mouse: { // the mouse moved by pixels (plan free-look-screen-turn): free look's turn
 		SDL_Event e{};
 		e.type = SDL_EVENT_MOUSE_MOTION;
@@ -806,6 +856,8 @@ int finish(int status) {
 	std::println("{} {}/{}", passed ? "PASS" : "FAIL", gRun.executed, total);
 	for (const std::string& f : gRun.failures)
 		std::println("FAIL {}", f);
+	for (const std::string& n : gRun.notes)
+		std::println("WARN {}", n);
 	gRun.result << (passed ? "PASS" : "FAIL") << ' ' << gRun.executed << '/' << total << '\n';
 	gRun.result.close();
 	gRun.mode = Mode::Off;

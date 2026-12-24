@@ -11,12 +11,11 @@ wait 2
 use
 wait 2
 expect screen == building
-click 15.5 30
+tile vytenis
 wait 1
 expect npc == vytenis
 shot duke
-# The tile "The errand", on the first page.
-click 72.6 59.4
+tile dukes_errand
 wait 1
 expect quests == 4
 expect gold == 500

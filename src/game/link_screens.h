@@ -25,6 +25,7 @@
 #include "../core/dialog_layout.h"
 #include "../core/paths.h"
 #include "../core/rng.h"
+#include "../core/scenario_script.h"
 #include "../render/font.h"
 #include "../render/icon_textures.h"
 #include "../render/textures.h"
@@ -89,6 +90,9 @@ class LinkScreens : public Screen {
 	[[nodiscard]] int talkPages() const;
 	// The lines the talk's text is scrolled by (plan house-text-overflow), 0 at its top and on the other screens.
 	[[nodiscard]] int talkScroll() const;
+	// What a script can click by its name (plan scenario-click-tile): the talk's tiles, those on its other pages too, a
+	// building's people, a shop page's tiles, the prompt's Yes and No; empty when closed.
+	[[nodiscard]] std::vector<script::Tile> tiles(int windowW, int windowH);
 
 	// As a Screen (src/game/screen.h): it takes every event, a trip chosen goes to the context.
 	[[nodiscard]] bool isOpen() const override { return open(); }

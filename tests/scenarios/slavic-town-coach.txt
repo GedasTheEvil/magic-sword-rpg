@@ -9,7 +9,7 @@ key Space
 wait 5
 expect screen == building
 shot stable
-click 53 68.4
+tile coach
 wait 5
 expect map == kernave
 expect day == 4

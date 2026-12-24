@@ -12,7 +12,7 @@ wait 3
 expect screen == building
 expect weekday == 3
 shot screen
-click 53 68.4
+tile coach
 wait 3
 expect map == ritterburg
 expect day == 3

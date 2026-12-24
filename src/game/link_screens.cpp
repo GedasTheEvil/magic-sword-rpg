@@ -265,6 +265,100 @@ const TalkOption* LinkScreens::tileOption(const ui::TalkLayout& l, size_t tile) 
 	return option == ui::TALK_MORE ? nullptr : &choices_[static_cast<size_t>(option)];
 }
 
+namespace {
+
+// A talk option's names for a script (plan scenario-click-tile): its id, or for a service its kind, and with what it is
+// before them (`topic:steam`, `service:steam`), where two have the same.
+std::vector<std::string> tileNames(const TalkOption& option) {
+	using Kind = TalkOption::Kind;
+	const auto known = [&option](const char* kind) {
+		return std::vector<std::string>{option.id, std::string(kind) + ":" + option.id};
+	};
+	const auto service = [](const char* name) {
+		return std::vector<std::string>{name, std::string("service:") + name};
+	};
+	switch (option.kind) {
+	case Kind::Topic:
+		return known("topic");
+	case Kind::Quest:
+		return known("quest");
+	case Kind::Learn:
+		return known("learn");
+	case Kind::Skill:
+		return known("skill");
+	case Kind::Rank:
+		return known("rank");
+	case Kind::Cure:
+		return service("cure");
+	case Kind::Heal:
+		return service("heal");
+	case Kind::Donate:
+		return service("donate");
+	case Kind::Steam:
+		return service("steam");
+	case Kind::Train:
+		return service("train");
+	case Kind::Hire:
+		return service("hire");
+	case Kind::Trade:
+		return service("trade");
+	case Kind::Food:
+		return service("food");
+	case Kind::Bed:
+		return service("bed");
+	case Kind::Coach:
+		return service("coach");
+	case Kind::Leave:
+		return {"leave"};
+	}
+	return {};
+}
+
+} // namespace
+
+std::vector<script::Tile> LinkScreens::tiles(int windowW, int windowH) {
+	std::vector<script::Tile> out;
+	if (!open())
+		return out;
+	const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, windowW, windowH);
+	const auto add = [&](std::string title, std::vector<std::string> names, const Rect& r) { // its place in percent
+		out.push_back(
+			{std::move(title),
+			 std::move(names),
+			 true,
+			 (r.cx() - area.x) / area.w * 100.f,
+			 (area.y + area.h - r.y - r.h / 2) / area.h * 100.f,
+			 r.w / area.w * 100.f,
+			 r.h / area.h * 100.f}
+		);
+	};
+	if (kind_ == Kind::Travel) {
+		const ui::DialogLayout l = promptLayout();
+		for (size_t i = 0; i < options_.size(); i++)
+			add(options_[i], {i == 0 ? "yes" : "no"}, l.options[i]);
+		return out;
+	}
+	const ui::TalkLayout l = talkLayout();
+	if (shop_.isOpen()) {
+		for (size_t i = 0; i < options_.size(); i++)
+			add(options_[i], {options_[i], "page:" + options_[i]}, l.options[i]);
+		return out;
+	}
+	if (kind_ == Kind::Building)
+		for (size_t i = 0; i < people_.size(); i++)
+			add(people_[i]->name, {people_[i]->id, "person:" + people_[i]->id}, l.people[i].face);
+	for (size_t tile = 0; tile < l.taken.size(); tile++) {
+		const TalkOption* option = tileOption(l, tile);
+		add(tileTitle(l, tile),
+			option != nullptr ? tileNames(*option) : std::vector<std::string>{script::TILE_MORE},
+			l.options[tile]);
+	}
+	for (size_t i = 0; i < choices_.size(); i++)
+		if (!std::ranges::contains(l.taken, static_cast<int>(i)))
+			out.push_back({choices_[i].title, tileNames(choices_[i]), false});
+	return out;
+}
+
 ui::DialogLayout LinkScreens::promptLayout() const {
 	return ui::dialogLayout(false, static_cast<int>(options_.size()));
 }

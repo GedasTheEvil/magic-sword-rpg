@@ -62,6 +62,7 @@ enum class Cmd : std::uint8_t {
 	Type,
 	Resize,
 	Click,
+	Tile,
 	Press,
 	Release,
 	Drag,
@@ -158,7 +159,8 @@ struct Command {
 	int member = -1; // give, skill, character, expect's member field: 0 to 3; time: its minutes of the day
 	int date[3] = {}; // date's day, month and year (plan calendar)
 	int ticks = 0; // wait, hold
-	std::string word; // map's, entrance's, party's, walk's and turn's way, a key's name, type's text, shot's name
+	std::string
+		word; // map's, entrance's, party's, walk's and turn's way, a key's name, type's text, tile's name, shot's
 	Field field = Field::X;
 	Op op = Op::Eq;
 	std::string value; // a text field's value
@@ -176,6 +178,21 @@ struct Script {
 [[nodiscard]] std::optional<int> parseDuration(std::string_view text);
 [[nodiscard]] bool compare(float actual, Op op, float expected);
 [[nodiscard]] const char* opName(Op op);
+
+// A tile a script can click by name (plan scenario-click-tile): a talk's, a person's card, a shop page's, the travel
+// prompt's. The names are matched whole, their case ignored, and so is the title.
+struct Tile {
+	std::string title; // as shown
+	std::vector<std::string>
+		names; // the short one first (`trade`, `herbs`), the last one says its kind (`topic:herbs`)
+	bool shown = true; // on the page that shows; else its place is unknown
+	float x = 0.f, y = 0.f, w = 0.f, h = 0.f; // its middle and size, percent of the window
+};
+constexpr const char* TILE_MORE = "more"; // the name of the tile that turns the page
+// The tile a name means; none with the reason (no such tile, or several) and the tiles there in `why`.
+[[nodiscard]] const Tile* findTile(std::span<const Tile> tiles, std::string_view name, std::string& why);
+// The shown tile at a point in percent of the window; null: none.
+[[nodiscard]] const Tile* tileAt(std::span<const Tile> tiles, float x, float y);
 
 } // namespace script
 

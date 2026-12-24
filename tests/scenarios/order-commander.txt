@@ -11,13 +11,13 @@ wait 2
 use
 wait 2
 expect screen == building
-click 15.9 31
+tile konrad
 wait 2
 expect npc == konrad
 shot refused
-click 31 31
+tile ludger
 wait 2
 expect npc == ludger
-click 47 68.5
+tile letters
 wait 2
 shot ludger

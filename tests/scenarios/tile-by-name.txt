@@ -1,0 +1,20 @@
+# The `tile` command: Vaidotas picked by his name, a topic on his second page by its id, the wheel turning there.
+map pagirys
+size 960x540
+time 10:00
+weather clear
+at 230 253
+face 0
+wait 2
+use
+wait 2
+tile vaidotas
+wait 1
+expect npc == vaidotas
+expect talk_pages >= 2
+expect talk_page == 1
+tile guilds
+wait 1
+expect topic == guilds
+expect talk_page > 1
+shot second-page

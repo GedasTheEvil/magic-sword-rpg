@@ -20,10 +20,10 @@ wait 2
 use
 wait 2
 shot hall
-click 48 59.4
+tile letter_medvegalis
 wait 1
 shot asks
-click 72.8 59.4
+tile favour_medvegalis
 wait 1
 shot favour
 expect npc == skirmantas

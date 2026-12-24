@@ -9,6 +9,7 @@
 // beforeEvents (the due commands), ignored (the user's own input in a run), keyboard (the keys a run holds) and
 // afterDraw (a shot; true once the script is over); finish at the end.
 
+#include "../core/scenario_script.h"
 #include "../rules/character.h"
 #include "../rules/game_state.h"
 #include "../world/movement.h"
@@ -87,6 +88,7 @@ struct View {
 	std::string npc = "none", topic = "none"; // who is talked to and the topic shown (plan village-npcs)
 	int talkPage = 0, talkPages = 0; // the talk's tile page, 1 to talkPages; 0 none (plan talk-tiles-fit)
 	int talkScroll = 0; // the talk text's lines scrolled by (plan house-text-overflow)
+	std::vector<script::Tile> tiles; // the top screen's, to click by name (plan scenario-click-tile)
 };
 
 // Before the frame's events: the clock a tick on, then the due commands (a key or a click is pushed as an event).

@@ -35,11 +35,11 @@ face 192
 wait 3
 use
 wait 3
-click 48 59.4
+tile spirit_alchemy
 wait 2
 expect quests == 2
 shot offer
-click 48 59.4
+tile spirit_alchemy
 wait 2
 expect quests == 1
 expect quests_done == 1

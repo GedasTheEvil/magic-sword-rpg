@@ -195,6 +195,10 @@ Scenario::View Exploration::scenarioView() const {
 	view.talkPage = p_.links.talkPage();
 	view.talkPages = p_.links.talkPages();
 	view.talkScroll = p_.links.talkScroll();
+	if (Scenario::running() && top == &p_.links) {
+		const ScreenContext c = screenContext();
+		view.tiles = p_.links.tiles(c.windowW, c.windowH);
+	}
 	return view;
 }
 

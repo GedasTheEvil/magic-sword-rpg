@@ -9,17 +9,17 @@ wait 2
 use
 wait 2
 expect screen == building
-click 15.6 31
+tile mstislav
 wait 2
 expect npc == mstislav
 shot refused
 click 47.2 59.4
 wait 2
 expect topic == none
-click 31.4 31
+tile tverdislav
 wait 2
 expect npc == tverdislav
-click 47.2 59.4
+tile prince
 wait 2
 expect topic != none
 shot boyar

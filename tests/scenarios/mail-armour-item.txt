@@ -30,11 +30,11 @@ wait 2
 use
 wait 2
 expect npc == kuzma
-click 66 59.4
+tile medium_armour
 wait 2
 expect gold < 3000
 shot lesson
-click 47 59.4
+tile trade
 wait 2
 expect topic == buy
 shot shelf

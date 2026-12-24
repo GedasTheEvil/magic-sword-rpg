@@ -1,6 +1,6 @@
 # Scenarios click a talk tile by its name
 
-Status: draft 2026-12-24, size S, needs nothing first.
+Status: solved 2026-12-24. Was: draft 2026-12-24, size S, needs nothing first.
 
 The game does not change and the scenario parser's unit tests cover the new command: may be implemented without the
 user.
@@ -45,3 +45,12 @@ guild ranks and towns. Do it before the new tile order, or right after it.
 ## Risk
 
 Low. A title that changes breaks the line, with a clear message: use the id where there is one.
+
+## Done
+
+* As planned, and: a person on a building's screen is a tile too (by id or name), a service has a name of its own
+  (`trade`, `steam`, `heal`: its title holds the price), a kind before the id where two are alike (`topic:steam`,
+  `service:steam`, Kernavė's pirtis).
+* A `click` that lands on a tile prints `WARN` at the run's end with the `tile` line to write; no failure.
+* 51 clicks in 27 kept scenarios moved with that list; `tests/scenarios/tile-by-name.txt` picks a tile on a second page. All
+  shots as before, but where the pointer's place shows (a ware under it).

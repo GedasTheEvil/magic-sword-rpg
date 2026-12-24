@@ -17,10 +17,10 @@ face 45
 wait 2
 use
 wait 2
-click 15.5 30
+tile vytenis
 wait 1
 expect npc == vytenis
-click 72.6 59.4
+tile dukes_errand
 wait 1
 expect quests == 0
 expect quests_done == 5

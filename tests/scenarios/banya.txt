@@ -14,12 +14,12 @@ wait 5
 expect screen == building
 expect npc == bratila
 shot screen
-click 53 68.5
+tile steam
 wait 2
 expect gold == 17
 expect clock >= 780
 expect clock < 785
 shot bathed
-click 53 68.5
+tile steam
 wait 2
 expect gold == 17

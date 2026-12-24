@@ -12,7 +12,7 @@ key Space
 wait 5
 expect screen == building
 shot screen
-click 53 68.4
+tile coach
 wait 5
 expect map == kernave
 expect day == 2
@@ -27,7 +27,7 @@ key Space
 wait 5
 expect screen == building
 shot back
-click 53 68.4
+tile coach
 wait 5
 expect screen == building
 expect map == kernave

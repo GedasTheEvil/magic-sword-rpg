@@ -186,6 +186,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `type TEXT` | Type the rest of the line (a name on the creation screen). |
 | `resize WxH` | The window's size now, as a drag of its edge (plan create-screen-resize; `resize 1600x900`). |
 | `click X Y [right]` | Click the left (or right) mouse button there. The pointer moves there. |
+| `tile NAME` | Click a tile of the talk, the shop page or the travel prompt, or a person on a building's screen, by its name (plan scenario-click-tile; [below](#tiles)). |
 | `press X Y [right]` | Press the left (or right) button there and keep it down until `release`: a right press shows the info box (`shot` it). |
 | `release [right]` | Let go of the left (or right) button at the pointer. |
 | `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
@@ -198,8 +199,23 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `shot NAME` | Write this frame to `tests/out/<script>/NAME.png`. |
 | `expect FIELD [N] OP VALUE` | Check a field now (below); OP is `<`, `<=`, `==`, `!=`, `>=` or `>`. A failure is reported and the run goes on. |
 
-A key, a click, a press, a release, a drag, a wheel, `mouse`, `type`, `use`, `attack`, `kill`, `respawn` and `shot` end the frame's commands: the game handles the event in that frame,
+A key, a click, a tile, a press, a release, a drag, a wheel, `mouse`, `type`, `use`, `attack`, `kill`, `respawn` and `shot` end the frame's commands: the game handles the event in that frame,
 and the next command runs in the next one. `wait 1` after a key that opens a screen or takes a door is safe.
+
+### Tiles
+
+Pick a tile by `tile`, never by its place: the next quest, lesson or person moves the places. NAME is the whole title
+(`tile Buy`, `tile The errand`; ASCII case ignored) or, better where the title has a price, the id:
+
+* a topic's, a quest's, a knowledge's, a skill's or a rank lesson's id: `tile herb_woman`, `tile medium_armour`;
+* a service: `trade`, `food`, `bed`, `cure`, `heal`, `donate`, `steam`, `train`, `hire`, `coach`; `leave`, `more`;
+* a person: their npcs.tsv id: `tile konrad`; the travel prompt: `yes`, `no`.
+
+A tile on another page is reached with the wheel first, a frame a page. No such tile: the line fails and lists the
+tiles shown and those on the other pages. Two of one name: it fails with their full names, `topic:steam` and
+`service:steam`, which `tile` takes too (`quest:`, `learn:`, `skill:`, `rank:`, `person:`, `page:` a shop page's). A `click`
+that lands on a tile still works, but the run's end prints `WARN` with the `tile` line to write instead. Items, the paper
+doll, the party bar and the character's buttons stay with `click`.
 
 ### Fields
 

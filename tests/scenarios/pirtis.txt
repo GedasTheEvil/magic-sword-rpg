@@ -13,12 +13,12 @@ wait 5
 expect screen == building
 expect npc == zygintas
 shot screen
-click 53 59.4
+tile service:steam
 wait 2
 expect gold == 17
 expect clock >= 780
 expect clock < 785
 shot bathed
-click 53 59.4
+tile service:steam
 wait 2
 expect gold == 17

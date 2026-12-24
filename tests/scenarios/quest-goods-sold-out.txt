@@ -11,7 +11,7 @@ wait 2
 use
 wait 2
 expect npc == rimtautas
-click 48 59.4
+tile trade
 wait 2
 expect topic == buy
 shot full
@@ -34,7 +34,7 @@ wait 65
 expect day == 6
 use
 wait 2
-click 48 59.4
+tile trade
 wait 2
 expect topic == buy
 shot restocked

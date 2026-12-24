@@ -15,13 +15,13 @@ face 0
 wait 2
 use
 wait 2
-click 15.5 30
+tile vaidotas
 wait 1
 shot tiles
 wait 1
 expect npc == vaidotas
 expect talk_page == 1
-click 59.8 59.4
+tile favour_medvegalis
 wait 1
 expect quests == 2
 expect quests_done == 2
