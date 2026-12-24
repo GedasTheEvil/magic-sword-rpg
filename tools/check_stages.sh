@@ -51,7 +51,7 @@ done
 plan_checks+=(
 	tools/run_checks_test.sh tools/commit_test.sh tools/baseline_test.sh tools/hooks/test_no_wait_loops.sh
 	'./tools/plan.py lint' 'python3 -I tools/docs_check.py' 'python3 -I tools/media_check.py'
-	'python3 -I tools/media_check_test.py' 'python3 -I tools/hooks/doc_hints_test.py' 'python3 -I tools/map/render_test.py'
+	'python3 -I tools/media_check_test.py' 'python3 -I tools/black_texels.py' 'python3 -I tools/black_texels_test.py' 'python3 -I tools/hooks/doc_hints_test.py' 'python3 -I tools/map/render_test.py'
 	'python3 -I tools/map/region_gen_test.py' 'python3 -I tools/map/terrain_test.py' 'python3 -I tools/map/decor_test.py'
 	'python3 -I tools/table_test.py' 'python3 -I tools/portraits_test.py'
 )

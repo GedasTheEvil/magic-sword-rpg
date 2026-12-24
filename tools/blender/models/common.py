@@ -369,6 +369,54 @@ def _metal_mask_material(mat):
     return make_material(mat.name + "_metal_mask", spec, {c: (s, s, s) for c, s in strengths.items()})
 
 
+def fill_black(obj, out, size, reach=6):
+    """The bake paints a texel only where a face covers its middle: a UV island under a texel wide stays pure black, and
+    its face shows so in the game (plan building-black-faces). Gives every such texel of a face the mean colour of its
+    material's painted ones, and spreads it `reach` texels into the black round it, as the bake's margin. `out`: the bake,
+    size x size x RGBA floats, any shape, no lit colour in it pure black. Changed in place; returns the texels filled."""
+    import numpy as np
+
+    px = np.asarray(out).reshape(size, size, -1)
+    mesh = obj.data
+    mesh.calc_loop_triangles()
+    uv = np.array([d.uv for d in mesh.uv_layers.active.data])
+    painted, holes = {}, {}
+    for tri in mesh.loop_triangles:
+        a, b, c = uv[list(tri.loops)] * size
+        steps = min(4096, int(2 * max(np.abs(b - a).max(), np.abs(c - a).max(), np.abs(c - b).max())) + 2)
+        across = min(steps, int(2 * abs((b - a)[0] * (c - a)[1] - (b - a)[1] * (c - a)[0]) / max(1e-6, max(
+            np.linalg.norm(b - a), np.linalg.norm(c - a), np.linalg.norm(c - b)))) + 2)  # two points a texel of its height
+        corner = [a, b, c]
+        sides = [np.linalg.norm(corner[(k + 2) % 3] - corner[(k + 1) % 3]) for k in range(3)]
+        k = int(np.argmax(sides))  # the corner over the longest side
+        top, left, right = corner[k], corner[(k + 1) % 3], corner[(k + 2) % 3]
+        t = np.linspace(0, 1, steps)[:, None, None]
+        s = np.linspace(0, 1, across)[None, :, None]
+        spots = ((left + (right - left) * t) * (1 - s) + top * s).reshape(-1, 2)
+        at = np.unique(np.floor(np.clip(spots, 0, size - 1)).astype(int), axis=0)
+        black = (px[at[:, 1], at[:, 0], :3] == 0).all(axis=1)
+        if black.any():
+            holes.setdefault(tri.material_index, []).append(at[black])
+        if not black.all():
+            painted.setdefault(tri.material_index, []).append(px[at[~black, 1], at[~black, 0], :3])
+    done = np.zeros((size, size), bool)
+    empty = (px[..., :3] == 0).all(axis=2)
+    for index, spots in holes.items():
+        if index not in painted:
+            print("fill_black: no painted texel of", mesh.materials[index].name)
+            continue
+        for at in spots:
+            px[at[:, 1], at[:, 0], :3] = np.concatenate(painted[index]).mean(axis=0)
+            done[at[:, 1], at[:, 0]] = True
+    filled = int(done.sum())
+    for _ in range(reach):
+        for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            grown = np.roll(done, step, axis) & empty & ~done
+            px[grown, :3] = np.roll(px[..., :3], step, axis)[grown]
+            done |= grown
+    return filled
+
+
 def bake_texture(obj, out_path, size=1024, prefix="model", ao_distance=0.15):
     """Albedo x ambient occlusion to a PNG, RGB; RGBA when a material has metal (metal()): alpha 1 - metal strength."""
     import numpy as np
@@ -401,6 +449,7 @@ def bake_texture(obj, out_path, size=1024, prefix="model", ao_distance=0.15):
     a = np.array(ao.pixels[:]).reshape(-1, 4)[:, :1]
     out = c.copy()
     out[:, :3] = c[:, :3] * (0.45 + 0.55 * a)
+    fill_black(obj, out, size)
     for m in obj.data.materials:
         m.node_tree.nodes.remove(m.node_tree.nodes["bake_target"])
     bpy.data.images.remove(col)

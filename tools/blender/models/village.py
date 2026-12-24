@@ -632,7 +632,7 @@ def materials():
     # The other peoples' (plan peoples-houses).
     for col in ("timber", "honey", "tarred"):
         M.update({col + "_" + a: wood_material(a, col) for a in "xyz"})
-    M.update({"tarred_planks_" + a: planks_material(a, "tarred") for a in "xy"})
+    M.update({"tarred_planks_" + a: planks_material(a, "tarred", "tarred_planks") for a in "xy"})
     M.update({
         "lime": flat_material("lime", "lime", 0.14),
         "roof_tile": roof_tile_material(),
