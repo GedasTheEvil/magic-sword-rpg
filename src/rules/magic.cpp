@@ -1,5 +1,6 @@
 #include "magic.h"
 #include "character_stats.h"
+#include "afflictions.h"
 #include "combat.h"
 #include "damage.h"
 #include "reading.h"
@@ -223,7 +224,8 @@ float spellRecovery(
 	Rank rank
 ) {
 	const float base = spell.recovery[rankIndex(rank)];
-	const int speed = attributeBonus(partyTables, currentAttribute(tables, c, Attribute::Speed));
+	const int speed = attributeBonus(partyTables, currentAttribute(tables, c, Attribute::Speed)) +
+					  buffAmount(c, SpellEffect::Haste); // plan magic-expert-effects
 	return base * std::max(CombatTuning::MIN_RECOVERY, 1.f - CombatTuning::SPEED_POINT * static_cast<float>(speed));
 }
 
@@ -259,14 +261,75 @@ PartyCast castPartyBuff(const PartySpell& s) {
 	return {true, std::format("{} casts {} on the party, for {}", s.caster.name, s.spell.name, s.lasting())};
 }
 
-// Resist, Life Water, Stone Skin, Bless, Strong Mind: the amount on each one reached.
+// What a buff of `amount` does, for the message line: "+3", "missiles do 50 % less".
+std::string buffPhrase(SpellEffect effect, int amount) {
+	switch (effect) { // plan magic-expert-effects
+	case SpellEffect::Haste:
+		return std::format("{} speed points off every recovery", amount);
+	case SpellEffect::MissileGuard:
+		return std::format("missiles do {} % less", amount);
+	case SpellEffect::HoldSoul:
+		return "no blow kills";
+	case SpellEffect::Regen:
+		return std::format("+{} health every {} minutes", amount, REGEN_MINUTES);
+	default:
+		return std::format("+{}", amount);
+	}
+}
+
+// Resist, Life Water, Stone Skin, Bless, Strong Mind, ...: the amount on each one reached.
 PartyCast castCharacterBuff(const PartySpell& s) {
 	const int amount = rollAmount(s.spell, s.known, 0, s.rng);
 	for (const int i : s.whom)
 		addBuff(s.member(i).buffs, s.buff(amount));
 	return {
 		!s.whom.empty(),
-		std::format("{} casts {} on {}: +{} for {}", s.caster.name, s.spell.name, s.on, amount, s.lasting())
+		std::format(
+			"{} casts {} on {}: {} for {}",
+			s.caster.name,
+			s.spell.name,
+			s.on,
+			buffPhrase(s.spell.effect, amount),
+			s.lasting()
+		)
+	};
+}
+
+// The worn, whole weapons of `c` that take a coat (plan magic-expert-effects): both hands' and the bow.
+std::vector<Item*> coatable(const Tables& tables, Character& c) {
+	std::vector<Item*> out;
+	for (const Slot slot : {Slot::MainHand, Slot::OffHand, Slot::Ranged}) {
+		Item& item = c.doll[static_cast<size_t>(slot)];
+		const ItemRow* row = tables.item(item.id);
+		if (row != nullptr && !item.broken && (row->kind == ItemKind::Melee || row->kind == ItemKind::Ranged))
+			out.push_back(&item);
+	}
+	return out;
+}
+
+// Burning Blade (plan magic-expert-effects): the school's damage on every weapon worn, as an oil coats one.
+PartyCast castCoat(const Tables& tables, const PartySpell& s) {
+	const int amount = rollAmount(s.spell, s.known, 0, s.rng);
+	int coated = 0;
+	for (const int i : s.whom)
+		for (Item* weapon : coatable(tables, s.member(i))) {
+			weapon->coat = {schoolDamage(s.spell.school), amount, s.until};
+			coated++;
+		}
+	if (coated == 0)
+		return {false, std::format("{}: {} holds no weapon", s.spell.name, s.on)};
+	return {
+		true,
+		std::format(
+			"{} casts {}: {}'s {} {} damage +{} for {}",
+			s.caster.name,
+			s.spell.name,
+			s.on,
+			coated > 1 ? "weapons do" : "weapon does",
+			DAMAGE_TYPE_NAMES[static_cast<size_t>(schoolDamage(s.spell.school))],
+			amount,
+			s.lasting()
+		)
 	};
 }
 
@@ -329,8 +392,19 @@ PartyCast castCure(const PartySpell& s) {
 
 } // namespace
 
+std::string targetRefusal(const Tables& tables, const Party& party, const SpellRow& spell, int target) {
+	if (spell.target != SpellTarget::Character || target < 0 || target >= PARTY_SIZE)
+		return {};
+	Character c = party.members[static_cast<size_t>(target)];
+	if (spell.effect == SpellEffect::Coat && coatable(tables, c).empty())
+		return std::format("{}: {} holds no weapon", spell.name, c.name);
+	if (spell.effect == SpellEffect::HoldSoul && c.conditions.test(static_cast<size_t>(Condition::Dead)))
+		return std::format("{}: {} is dead already", spell.name, c.name);
+	return {};
+}
+
 PartyCast castOnParty(
-	const Tables& /*tables*/,
+	const Tables& tables,
 	const PartyTables& /*partyTables*/,
 	Party& party,
 	int caster,
@@ -362,7 +436,13 @@ PartyCast castOnParty(
 	case SpellEffect::MaxMana:
 	case SpellEffect::Might:
 	case SpellEffect::Damage:
+	case SpellEffect::Haste:
+	case SpellEffect::MissileGuard:
+	case SpellEffect::HoldSoul:
+	case SpellEffect::Regen:
 		return castCharacterBuff(s);
+	case SpellEffect::Coat:
+		return castCoat(tables, s);
 	case SpellEffect::Heal:
 		return castHeal(s);
 	case SpellEffect::Cure:
@@ -371,6 +451,9 @@ PartyCast castOnParty(
 	case SpellEffect::Sparks:
 	case SpellEffect::Tremor:
 	case SpellEffect::TurnUndead:
+	case SpellEffect::Ring:
+	case SpellEffect::Burst:
+	case SpellEffect::Cone:
 		break; // the fight's (fight_spells.cpp)
 	}
 	return {false, {}};
@@ -409,7 +492,24 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 		case SpellEffect::Sparks:
 		case SpellEffect::Tremor:
 		case SpellEffect::TurnUndead:
+		case SpellEffect::Ring:
+		case SpellEffect::Burst:
+		case SpellEffect::Cone:
 			parts.push_back(what + " damage");
+			break;
+		case SpellEffect::Coat:
+			parts.push_back(
+				std::format("{} damage +{}", DAMAGE_TYPE_NAMES[static_cast<size_t>(schoolDamage(s.school))], what)
+			);
+			break;
+		case SpellEffect::Haste:
+			parts.push_back(what + " speed points off every recovery");
+			break;
+		case SpellEffect::MissileGuard:
+			parts.push_back(what + " % off a missile's damage");
+			break;
+		case SpellEffect::Regen:
+			parts.push_back(std::format("{} health every {} minutes", what, REGEN_MINUTES));
 			break;
 		case SpellEffect::Heal:
 			parts.push_back(what + " health");
@@ -444,6 +544,9 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 		switch (s.effect) {
 		case SpellEffect::Sparks:
 			parts.push_back(std::format("{} sparks", n));
+			break;
+		case SpellEffect::Cone:
+			parts.push_back(std::format("reach {} m", n));
 			break;
 		case SpellEffect::Cure:
 			parts.push_back(

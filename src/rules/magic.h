@@ -80,6 +80,9 @@ struct PartyCast {
 	bool worked = true; // false: a cure that found nothing to cure in time (the mana is spent all the same)
 	std::string text;
 };
+// Why `spell` does nothing for the character it is cast on, known before the mana is spent (plan magic-expert-effects):
+// no weapon for a coat, a soul already gone; empty: cast it.
+[[nodiscard]] std::string targetRefusal(const Tables& tables, const Party& party, const SpellRow& spell, int target);
 [[nodiscard]] PartyCast castOnParty(
 	const Tables& tables,
 	const PartyTables& partyTables,

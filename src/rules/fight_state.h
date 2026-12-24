@@ -116,6 +116,7 @@ class FightState {
 		// ground and the walls, then lies glowing like a mine: the first monster that comes near takes its damage;
 		// unused it fades after SPARK_LIFE. Its dx, dy, dz: its speed, metres a second.
 		const SpellRow* spell = nullptr;
+		SkillLevel known; // the skill it was cast at: a burst rolls each monster's damage where it goes off
 		float life = 0.f; // a spark's seconds left
 		bool resting = false; // a spark lying on the ground; a free arrow stuck where it stopped
 		// A free shot's (plan free-shot): an arrow at no target. It flies on its own as a spell's missile, straight for
@@ -129,6 +130,14 @@ class FightState {
 		// A spell, the party's or a monster's (plan monster-spells): drawn as a glowing ball of its type's colour.
 		[[nodiscard]] bool glows() const { return spell != nullptr || type != DamageType::Physical; }
 	};
+	// A glow of a spell that works round or before the party, for the eye alone (plan magic-expert-effects): it flies
+	// `left` seconds at its speed over the ground, gone at a wall.
+	struct Flare {
+		float x = 0.f, y = 0.f, z = 0.f;
+		float dx = 0.f, dy = 0.f, dz = 0.f; // metres a second
+		float left = 0.f; // seconds
+		Skill school = Skill::Fire;
+	};
 	// A spell's missiles fly this fast, metres a second.
 	static constexpr float SPELL_SPEED = 25.f;
 	static constexpr float SPARK_SPEED = 11.f, SPARK_UP = 2.f; // a spark's throw: ahead, up
@@ -136,6 +145,7 @@ class FightState {
 	static constexpr float SPARK_REACH = 0.8f; // metres past a monster's radius a spark goes off
 	static constexpr float SPARK_FAN_DEG = 40.f; // the fan's width
 	static constexpr float STUCK_SECONDS = 5.f; // a free arrow sticks in a wall or the ground this long
+	static constexpr float CONE_HALF_DEG = 30.f; // Icy Breath: the monsters within this of the look (and in sight)
 	static constexpr float TURN_HALF_DEG = 60.f; // Turn Undead: the undead within this of the look (and in sight)
 
 	explicit FightState(std::uint64_t seed = 1) : rng_(seed) {}
@@ -271,6 +281,7 @@ class FightState {
 	[[nodiscard]] const std::vector<Shown>& shown() const { return shown_; }
 	[[nodiscard]] bool gone(size_t i) const { return gone_[i]; }
 	[[nodiscard]] const std::vector<Missile>& missiles() const { return missiles_; }
+	[[nodiscard]] const std::vector<Flare>& flares() const { return flares_; }
 	// The events since the last call, in order.
 	[[nodiscard]] std::vector<FightEvent> takeEvents();
 
@@ -339,7 +350,35 @@ class FightState {
 	bool hitMark(const FightParty& p, const Missile& m, float x, float y, float z);
 	[[nodiscard]] bool seesMark(const PartySpot& party, int mark) const;
 	void castSparks(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
+	// Each living monster `reaches` takes the spell's damage, rolled for each; how many.
+	int strikeEach(
+		const FightParty& p,
+		int member,
+		const SpellRow& spell,
+		SkillLevel known,
+		const char* verb,
+		const std::function<bool(int)>& reaches
+	);
 	void castTremor(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
+	// Plan magic-expert-effects: the ring (through walls, flyers too), the cone ahead (in sight), a burst going off at
+	// the point: `struck` (-1: none) and every monster near with a clear line from there.
+	void castRing(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
+	void castCone(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
+	void burst(const FightParty& p, const Missile& m, int struck);
+	[[nodiscard]] bool wayOpen(float ax, float ay, float az, float bx, float by, float bz) const;
+	void flyFlares(float seconds);
+	// `count` flares from the point over an arc of `arcDeg` round `yawDeg`, `reach` metres in `seconds`.
+	void flare(
+		float x,
+		float y,
+		float z,
+		float yawDeg,
+		float arcDeg,
+		float reach,
+		float seconds,
+		int count,
+		Skill school
+	);
 	void castTurnUndead(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void say(std::string text);
 	void sound(FightEvent::Kind kind, int monster = -1);
@@ -361,6 +400,7 @@ class FightState {
 	std::map<std::string, const ModelInfo*> shapes_; // by row id, from ShapeOf; null: no model
 	std::map<std::string, MonsterRow> people_; // the villagers' rows, by npc id (plan village-walkers)
 	std::vector<Missile> missiles_;
+	std::vector<Flare> flares_;
 	std::vector<Obstacle> decor_; // the map's decor boxes: a spell's missile stops at one (plan magic-normal-spells)
 	std::array<float, PARTY_SIZE> ready_{}; // seconds each still recovers
 	std::array<float, PARTY_SIZE> recovery_{}; // its last recovery's length

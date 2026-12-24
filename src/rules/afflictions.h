@@ -37,6 +37,14 @@ bool fumbles(const PartyTables& partyTables, const Character& c, Rng& rng);
 // gone that many minutes after it set in (paralysed; plan monster-spells).
 void drainConditions(const PartyTables& partyTables, Party& party, double from, double to);
 
+// Plan magic-expert-effects. Slow Mending (SpellEffect::Regen): from `from` to `to`, at every full REGEN_MINUTES of the
+// clock while the buff lasts, its amount of health back, never past the maximum; not on the dead or stoned.
+constexpr int REGEN_MINUTES = 10;
+void regenerate(Party& party, double from, double to);
+// A haste (SpellEffect::Haste) over at `now`, before expireBuffs takes it off: each who had it is weak from its end,
+// unless a rest's length ago (on the road: slept off). The message line's text; empty: nobody.
+std::string tireHasted(Party& party, double now);
+
 // The herb woman's cure (buildings.tsv `cure`): weak, poisoned and diseased off every member not dead or stoned; the
 // health stays. The temple's healing: temple.h.
 [[nodiscard]] bool needsCure(const Party& party);

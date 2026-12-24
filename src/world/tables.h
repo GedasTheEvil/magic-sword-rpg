@@ -609,9 +609,18 @@ enum class SpellEffect : std::uint8_t {
 	MaxMana, // maximum mana up (Strong Mind): amount
 	Heal, // health back: amount (its percent of the maximum too)
 	Might, // might up: amount (the Potion of might, plan alchemy-elements; no spell has it yet)
-	Damage // a blow's and a shot's damage up: amount (a potion's, plan alchemy-master; Battle Song, plan magic-expert)
+	Damage, // a blow's and a shot's damage up: amount (a potion's, plan alchemy-master; Battle Song, plan magic-expert)
+	// Plan magic-expert-effects:
+	Ring, // every monster near, flyers too: amount the damage, size the radius
+	Burst, // a bolt that goes off where it hits: amount the damage, size the radius, metres
+	Coat, // the school's damage on the target's worn weapons (Item::coat): amount
+	Haste, // speed points off every recovery: amount; each is weak when it ends
+	MissileGuard, // percent off what a monster's missile does: amount
+	Cone, // every monster in sight ahead: amount the damage, size the reach, metres
+	HoldSoul, // no blow kills: health stops above the death
+	Regen // health back every REGEN_MINUTES (afflictions.h): amount
 };
-constexpr std::array<const char*, 17> SPELL_EFFECT_NAMES = {
+constexpr std::array<const char*, 25> SPELL_EFFECT_NAMES = {
 	"light",
 	"resist",
 	"bolt",
@@ -628,7 +637,15 @@ constexpr std::array<const char*, 17> SPELL_EFFECT_NAMES = {
 	"max_mana",
 	"heal",
 	"might",
-	"damage"
+	"damage",
+	"ring",
+	"burst",
+	"coat",
+	"haste",
+	"missile_guard",
+	"cone",
+	"hold_soul",
+	"regen"
 };
 // A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
 // target's maximum health. `set` false: the spell has none at that rank.

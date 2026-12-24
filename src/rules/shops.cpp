@@ -259,9 +259,9 @@ std::vector<Ware> shelf(
 	const std::function<ItemCells(const ItemRow&)>& cells
 ) {
 	std::vector<Ware> wares;
-	const auto free = [&](int x, int y, ItemCells c) {
+	const auto free = [&](int page, int x, int y, ItemCells c) {
 		return x + c.w <= SHELF_WIDTH && y + c.h <= SHELF_HEIGHT && std::ranges::none_of(wares, [&](const Ware& w) {
-				   return x < w.x + w.cells.w && w.x < x + c.w && y < w.y + w.cells.h && w.y < y + c.h;
+				   return w.page == page && x < w.x + w.cells.w && w.x < x + c.w && y < w.y + w.cells.h && w.y < y + c.h;
 			   });
 	};
 	const auto lay = [&](const Item& item, int left) {
@@ -269,9 +269,12 @@ std::vector<Ware> shelf(
 		if (row == nullptr || left < 1)
 			return;
 		const ItemCells c = cells(*row);
-		for (int at = 0; at < SHELF_WIDTH * SHELF_HEIGHT; at++) // row by row from the top left, as freeCell
-			if (const int x = at % SHELF_WIDTH, y = at / SHELF_WIDTH; free(x, y, c)) {
-				wares.push_back({row, item, left, x, y, c});
+		if (c.w > SHELF_WIDTH || c.h > SHELF_HEIGHT)
+			return;
+		constexpr int CELLS = SHELF_WIDTH * SHELF_HEIGHT;
+		for (int at = 0;; at++) // shelf by shelf, row by row from the top left, as freeCell
+			if (const int page = at / CELLS, x = at % SHELF_WIDTH, y = at % CELLS / SHELF_WIDTH; free(page, x, y, c)) {
+				wares.push_back({row, item, left, x, y, page, c});
 				break;
 			}
 	};

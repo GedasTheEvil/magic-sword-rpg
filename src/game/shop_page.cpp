@@ -53,7 +53,9 @@ std::vector<std::string> ShopPage::options() const {
 }
 
 void ShopPage::choose(int option) {
+	const Page before = page_;
 	page_ = option >= static_cast<int>(tiles_.size()) ? Page::None : tiles_[static_cast<size_t>(option)];
+	shelf_ = page_ == Page::Buy && before == Page::Buy ? shelf_ + 1 : 0; // Buy again: the next shelf
 }
 
 std::string ShopPage::topic() const {
@@ -68,8 +70,22 @@ ui::FieldGrid ShopPage::grid(const ui::TalkLayout& l) const {
 							  : ui::fieldGrid(l.text, GRID_WIDTH, GRID_HEIGHT, SHELF_WIDTH);
 }
 
-std::vector<Ware> ShopPage::wares(const ShopDeal& deal) {
-	return shelf(*deal.tables, *shop_, *deal.party, [this](const ItemRow& row) { return cells_.cells(row); });
+ShopPage::Shelf ShopPage::shelfShown(const ShopDeal& deal) {
+	Shelf s;
+	s.wares = shelf(*deal.tables, *shop_, *deal.party, [this](const ItemRow& row) { return cells_.cells(row); });
+	for (const Ware& w : s.wares)
+		s.of = std::max(s.of, w.page + 1);
+	s.shown = shelf_ = (shelf_ % s.of + s.of) % s.of;
+	std::erase_if(s.wares, [&](const Ware& w) { return w.page != s.shown; });
+	return s;
+}
+
+bool ShopPage::wheel(const ui::TalkLayout& l, float x, float y, float notches, const ShopDeal& deal) {
+	if (page_ != Page::Buy || notches == 0.f || !grid(l).grid.contains(x, y))
+		return false;
+	shelf_ += notches < 0.f ? 1 : -1;
+	static_cast<void>(shelfShown(deal)); // wrapped round
+	return true;
 }
 
 bool ShopPage::click(const ui::TalkLayout& l, float x, float y, const ShopDeal& deal) {
@@ -86,8 +102,8 @@ bool ShopPage::click(const ui::TalkLayout& l, float x, float y, const ShopDeal& 
 	);
 	Trade done;
 	if (page_ == Page::Buy) {
-		const std::vector<Ware> shelved = wares(deal);
-		if (const Ware* w = wareAt(shelved, cx, cy))
+		const Shelf shelved = shelfShown(deal);
+		if (const Ware* w = wareAt(shelved.wares, cx, cy))
 			done = buyWare(*deal.partyTables, *deal.tables, *shop_, *deal.party, deal.member, *w, terms);
 	} else if (page_ == Page::Sell)
 		done = sell(*deal.tables, *shop_, *deal.party, deal.member, cx, cy, terms);
@@ -166,7 +182,8 @@ void ShopPage::draw(
 			ItemIcons::unknownMark(r, *look.small);
 	};
 	if (page_ == Page::Buy) {
-		for (const Ware& w : wares(deal)) {
+		const Shelf shelved = shelfShown(deal);
+		for (const Ware& w : shelved.wares) {
 			const ui::Rect r = ui::fieldCells(g, w.x, w.y, w.cells.w, w.cells.h);
 			item(
 				w.item,
@@ -182,6 +199,8 @@ void ShopPage::draw(
 			heading = understood
 						  ? std::format("{}'s wares: a click buys one for {}", keeper.name, c.name)
 						  : std::format("{}'s wares: {} % dearer, no shared tongue", keeper.name, FOREIGN_MARKUP);
+		if (shelved.of > 1)
+			heading = std::format("Shelf {} of {} (Buy or the wheel: the next). ", shelved.shown + 1, shelved.of) + heading;
 	} else {
 		for (const PlacedItem& placed : c.inventory.items()) {
 			const ItemRow* row = tables.item(placed.item.id);

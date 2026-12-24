@@ -77,9 +77,12 @@ std::vector<std::string> questGoalsMet(
 
 std::vector<std::string> endBuffs(const Tables& tables, GameState& g) {
 	std::vector<std::string> said;
+	std::string tired = tireHasted(g.party, g.time.minutes); // plan magic-expert-effects
 	for (const std::string& id : expireBuffs(g.party, g.time.minutes))
 		if (const std::string name = buffName(tables, Buff{.spell = id}); !name.empty())
 			said.push_back(name + " ends");
+	if (!tired.empty())
+		said.push_back(std::move(tired));
 	for (std::string& line : expireCoats(tables, g.party, g.time.minutes)) // plan weapon-oils
 		said.push_back(std::move(line));
 	return said;
@@ -95,8 +98,10 @@ std::vector<std::string> sacredHunt(const Tables& tables, GameState& g, const Re
 }
 
 void drainParty(const PartyTables& partyTables, GameState& g) {
-	if (g.drainedTo >= 0.0)
+	if (g.drainedTo >= 0.0) {
 		drainConditions(partyTables, g.party, g.drainedTo, g.time.minutes);
+		regenerate(g.party, g.drainedTo, g.time.minutes); // plan magic-expert-effects
+	}
 	g.drainedTo = g.time.minutes;
 }
 

@@ -7,6 +7,7 @@
 #include "../../src/rules/character.h"
 #include "../../src/rules/character_stats.h"
 #include "../../src/rules/fight_state.h"
+#include "../../src/rules/magic.h"
 #include "../../src/rules/reputation.h"
 #include "../../src/rules/world_update.h"
 #include "../../src/rules/item.h"
@@ -17,10 +18,12 @@
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <format>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -1703,4 +1706,159 @@ TEST_CASE("monster-spells: no shipped spell fells a healthy character of level 9
 			CHECK(m.shot.count * m.shot.sides + m.shot.bonus < weakest);
 		}
 	CHECK(casters == 6);
+}
+
+// --- The expert spells with a new effect (plan magic-expert-effects) ---
+
+namespace {
+
+const SpellRow& shippedSpell(std::string_view id) {
+	const SpellRow* s = shipped().tables.spell(id);
+	REQUIRE(s != nullptr);
+	return *s;
+}
+
+// Eglė knows `spell` in its school at `known`, ready with mana.
+Character& teach(Field& f, const char* spell, SkillLevel known) {
+	Character& egle = f.party.members[3];
+	egle.spells.emplace_back(spell);
+	egle.skills[static_cast<size_t>(shippedSpell(spell).school)] = known;
+	egle.mana = egle.manaMax = 200;
+	return egle;
+}
+
+// Sturdy rats at the places (x, z) from the party's, which stands at (64, 64) looking north.
+void rats(Field& f, const std::vector<std::pair<float, float>>& places) {
+	f.tables.monsters[0].hp = 1000;
+	f.region.text.monsters.clear();
+	for (const auto& [x, z] : places)
+		f.region.text.monsters.push_back({.id = "test-rat", .x = 64.f + x, .z = 64.f + z});
+}
+
+// A box of decor 4 m high.
+void wall(Field& f, float x, float z, float halfX, float halfZ) {
+	Obstacle o;
+	o.box = {.halfX = halfX, .halfZ = halfZ, .height = 4.f};
+	o.x = x;
+	o.z = z;
+	f.decor.push_back(o);
+}
+
+bool hurt(const Field& f, size_t monster) {
+	return f.fight.monsters()[monster].health < f.fight.monsters()[monster].row->hp;
+}
+
+} // namespace
+
+TEST_CASE("magic-expert-effects: the ring burns all round, behind a wall and in the air; the party is not hurt") {
+	Field f;
+	teach(f, "circle_of_flames", {5, Rank::Expert});
+	wall(f, 64.f, 61.5f, 3.f, 0.2f);
+	rats(f, {{0.f, -5.f}, {0.f, 5.f}, {0.f, 9.f}});
+	f.tables.monsters[0].flies = true;
+	f.enter("field");
+	std::array<int, PARTY_SIZE> before{};
+	for (size_t i = 0; i < before.size(); i++)
+		before[i] = f.party.members[i].health;
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("circle_of_flames"), -1, -1, 0));
+	CHECK(hurt(f, 0)); // behind the wall
+	CHECK(hurt(f, 1)); // behind the party
+	CHECK_FALSE(hurt(f, 2)); // past 6 m
+	const int lost = 1000 - f.fight.monsters()[0].health;
+	CHECK(lost >= 4 + 5);
+	CHECK(lost <= 4 + 20);
+	for (size_t i = 0; i < before.size(); i++)
+		CHECK(f.party.members[i].health == before[i]);
+	CHECK_FALSE(f.fight.flares().empty());
+	for (int i = 0; i < 60; i++)
+		f.fight.flyMissiles(f.who(), 1.f / 60.f);
+	CHECK(f.fight.flares().empty()); // a moment only
+}
+
+TEST_CASE("magic-expert-effects: a burst burns those near where it hits, not one behind a pillar") {
+	Field f;
+	teach(f, "bursting_flame", {5, Rank::Expert});
+	rats(f, {{0.f, -10.f}, {2.f, -10.f}, {-2.5f, -10.f}, {0.f, -16.f}});
+	// A pillar between the first and the third.
+	wall(f, 62.6f, 54.f, 0.3f, 1.5f);
+	f.enter("field");
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("bursting_flame"), 0, -1, 0));
+	for (int i = 0; i < 60; i++)
+		f.fight.flyMissiles(f.who(), 1.f / 60.f);
+	CHECK(hurt(f, 0));
+	CHECK(hurt(f, 1));
+	CHECK_FALSE(hurt(f, 2)); // behind the pillar
+	CHECK_FALSE(hurt(f, 3)); // too far
+	CHECK(f.fight.missiles().empty());
+}
+
+TEST_CASE("magic-expert-effects: a burst stopped by a wall goes off there") {
+	Field f;
+	teach(f, "bursting_flame", {5, Rank::Expert});
+	rats(f, {{0.f, -10.f}, {1.f, -5.f}});
+	wall(f, 64.f, 57.f, 3.f, 0.3f);
+	f.enter("field");
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("bursting_flame"), 0, -1, 0));
+	for (int i = 0; i < 60; i++)
+		f.fight.flyMissiles(f.who(), 1.f / 60.f);
+	CHECK_FALSE(hurt(f, 0)); // the wall is between
+	CHECK(hurt(f, 1)); // on the party's side of it
+}
+
+TEST_CASE("magic-expert-effects: Icy Breath: ahead within 30 degrees and 8 metres, in sight") {
+	Field f;
+	teach(f, "icy_breath", {5, Rank::Expert});
+	const auto at = [](float degrees, float metres) {
+		const float a = degrees * 3.14159265f / 180.f;
+		return std::pair{metres * std::sin(a), -metres * std::cos(a)};
+	};
+	rats(f, {at(0.f, 6.f), at(27.f, 6.f), at(33.f, 6.f), at(-33.f, 6.f), at(180.f, 4.f), at(0.f, 12.f), at(-20.f, 7.f)});
+	const auto [x, z] = at(-20.f, 5.f);
+	wall(f, 64.f + x, 64.f + z, 0.4f, 0.4f);
+	f.enter("field");
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("icy_breath"), -1, -1, 0));
+	const std::array<bool, 7> expected = {true, true, false, false, false, false, false};
+	for (size_t i = 0; i < expected.size(); i++) {
+		CAPTURE(i);
+		CHECK(hurt(f, i) == expected[i]);
+	}
+}
+
+TEST_CASE("magic-expert-effects: Burning Blade refused without a weapon, no mana spent") {
+	Field f;
+	const Character& egle = teach(f, "burning_blade", {4, Rank::Expert});
+	f.enter("field");
+	for (Item& worn : f.party.members[1].doll)
+		worn = {};
+	CHECK_FALSE(f.fight.cast(f.who(), 3, shippedSpell("burning_blade"), -1, 1, 0));
+	CHECK(egle.mana == 200);
+	CHECK(f.fight.recovering(3) == 0.f);
+	CHECK(says(f.fight.takeEvents(), "holds no weapon"));
+}
+
+TEST_CASE("magic-expert-effects: Wind Wall takes half an arrow; beside a grandmaster's shield not a quarter") {
+	Field f;
+	f.enter("field");
+	Character& darius = f.party.members[0];
+	darius.healthMax = darius.health = 500;
+	const auto shot = [&] {
+		const int before = darius.health;
+		FightState::Missile arrow;
+		arrow.left = 0.01f;
+		arrow.from = {FightState::Caster::Kind::Monster, 0};
+		arrow.target = 0;
+		arrow.damage = 40;
+		arrow.hits = true;
+		f.fight.launch(arrow);
+		f.fight.flyMissiles(f.who(), 0.1f);
+		return before - darius.health;
+	};
+	const int bare = shot();
+	Rng rng(1);
+	f.party.members[3].skills[static_cast<size_t>(Skill::Air)] = {4, Rank::Expert};
+	CHECK(castOnParty(f.tables, shipped().party, f.party, 3, -1, shippedSpell("wind_wall"), 0.0, rng).worked);
+	CHECK(shot() == bare / 2);
+	darius.skills[static_cast<size_t>(Skill::Shield)] = {10, Rank::Grandmaster};
+	darius.doll[static_cast<size_t>(Slot::OffHand)] = Item{"round_shield"};
+	CHECK(shot() == bare / 2);
 }

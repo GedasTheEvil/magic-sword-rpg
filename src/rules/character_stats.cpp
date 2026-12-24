@@ -332,6 +332,8 @@ std::string cutText(const Tables& tables, const Character& c) {
 		text += std::format("\nThe body armour takes {}% off physical damage", cut);
 	if (const int cut = missileCut(tables, c); cut > 0)
 		text += std::format("\nThe shield takes {}% off a missile's damage", cut);
+	if (const Buff* guard = strongestBuff(c, SpellEffect::MissileGuard); guard != nullptr) // plan magic-expert-effects
+		text += std::format("\n{} takes {}% off a missile's damage", buffName(tables, *guard), guard->amount);
 	return text;
 }
 

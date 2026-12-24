@@ -4,11 +4,14 @@
 // caster. The spells on monsters: fight_state_test.cpp.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/rules/afflictions.h"
 #include "../../src/rules/character.h"
 #include "../../src/rules/character_stats.h"
+#include "../../src/rules/combat.h"
 #include "../../src/rules/magic.h"
 #include "../../src/rules/spellbook_page.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/rules/weapon_oils.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
 #include <format>
@@ -231,7 +234,7 @@ TEST_CASE("the numbers: rolled once per level, by the caster's rank") {
 	CHECK(rollAmount(bolt, {3, Rank::Normal}, 0, rng) == 7); // 4 + 1 a level
 	for (int i = 0; i < 50; i++) {
 		const int expert = rollAmount(bolt, {5, Rank::Expert}, 0, rng); // 6 + 1d3 a level
-		CHECK(expert >= 11);
+		CHECK(expert >= 19);
 		CHECK(expert <= 21);
 		const int master = rollAmount(bolt, {7, Rank::Master}, 0, rng); // 8 + 1d3+1 a level
 		CHECK(master >= 8 + 14);
@@ -429,7 +432,7 @@ TEST_CASE(
 		CHECK(sold(book->id));
 	}
 	CHECK(sold("scroll_free_limbs")); // since the bog ghost paralyses (plan monster-spells)
-	CHECK(expert >= 11);
+	CHECK(expert >= 19);
 }
 
 TEST_CASE("magic-expert: a normal caster cannot learn one, an expert can; the info box begins at expert") {
@@ -553,6 +556,130 @@ TEST_CASE("magic-expert: the cures: an hour a level at expert, a day at master, 
 		CHECK_FALSE(cures(Rank::Master, 4 * 1440 + 1));
 		CHECK(cures(Rank::Grandmaster, 100000));
 	}
+}
+
+// --- Its new effects (plan magic-expert-effects) ---
+
+TEST_CASE("magic-expert-effects: Burning Blade coats every weapon worn, takes an oil's place, ends by the clock") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	p.members[3].skills[static_cast<size_t>(Skill::Fire)] = {4, Rank::Expert};
+	Character& darius = p.members[0];
+	darius.doll = {};
+	Item& sword = darius.doll[static_cast<size_t>(Slot::MainHand)] = Item{"sword"};
+	Item& bow = darius.doll[static_cast<size_t>(Slot::Ranged)] = Item{"bow"};
+	sword.coat = {DamageType::Poison, 9, NOW + 1000};
+	const PartyCast cast = castOnParty(t, pt, p, 3, 0, spell("burning_blade"), NOW, rng);
+	CHECK(cast.worked);
+	CHECK(cast.text == "Eglė casts Burning Blade: Darius's weapons do fire damage +3 for 4 hours");
+	for (const Item* weapon : {&sword, &bow}) {
+		CHECK(weapon->coat.type == DamageType::Fire);
+		CHECK(weapon->coat.damage == 3);
+	}
+	const std::vector<DamagePart> parts = rollEnchantmentDamage(t, darius, Blow::Melee, rng);
+	REQUIRE(parts.size() == 1);
+	CHECK(parts[0].type == DamageType::Fire);
+	CHECK(parts[0].amount == 3);
+	CHECK(expireCoats(t, p, NOW + 239).empty());
+	CHECK(expireCoats(t, p, NOW + 240).size() == 2);
+	CHECK_FALSE(sword.coat.on());
+	darius.doll = {};
+	CHECK_FALSE(castOnParty(t, pt, p, 3, 0, spell("burning_blade"), NOW, rng).worked);
+	CHECK(targetRefusal(t, p, spell("burning_blade"), 0) == "Burning Blade: Darius holds no weapon");
+}
+
+TEST_CASE("magic-expert-effects: Quickening: blows, shots and spells sooner; at its end weak, but not after a night") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	Character& egle = p.members[3];
+	egle.skills[static_cast<size_t>(Skill::Fire)] = {4, Rank::Expert};
+	const float blow = recoverySeconds(t, pt, egle, Blow::Melee);
+	const float bolt = spellRecovery(t, pt, egle, spell("fire_bolt"), Rank::Expert);
+	CHECK(castOnParty(t, pt, p, 3, -1, spell("quickening"), NOW, rng).worked);
+	CHECK(recoverySeconds(t, pt, egle, Blow::Melee) < blow);
+	CHECK(spellRecovery(t, pt, egle, spell("fire_bolt"), Rank::Expert) == doctest::Approx(bolt - 2.5f * 0.2f));
+	egle.buffs[0].amount = 1000;
+	CHECK(spellRecovery(t, pt, egle, spell("fire_bolt"), Rank::Expert) == doctest::Approx(2.5f * 0.3f)); // the floor
+	const double end = NOW + 64;
+	CHECK(tireHasted(p, end - 1).empty());
+	setCondition(p.members[1], Condition::Dead, NOW);
+	Party slept = p;
+	CHECK(tireHasted(p, end) == "The haste leaves them weak");
+	CHECK(egle.conditions.test(static_cast<size_t>(Condition::Weak)));
+	CHECK(egle.conditionSince[static_cast<size_t>(Condition::Weak)] == end);
+	CHECK_FALSE(p.members[1].conditions.test(static_cast<size_t>(Condition::Weak))); // the dead are not
+	CHECK(tireHasted(slept, end + 8 * 60).empty()); // it ended on the road, a night ago
+}
+
+TEST_CASE("magic-expert-effects: Held Soul: a blow that kills leaves the character unconscious while it lasts") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	p.members[2].skills[static_cast<size_t>(Skill::Spirit)] = {4, Rank::Expert};
+	Character& darius = p.members[0];
+	Character& egle = p.members[3];
+	CHECK(castOnParty(t, pt, p, 2, 0, spell("held_soul"), NOW, rng).worked);
+	CHECK(egle.buffs.empty()); // one character until master
+	loseHealth(darius, 10000);
+	CHECK(darius.health == 1 - darius.attribute(Attribute::Endurance));
+	CHECK(darius.conditions.test(static_cast<size_t>(Condition::Unconscious)));
+	CHECK_FALSE(darius.conditions.test(static_cast<size_t>(Condition::Dead)));
+	expireBuffs(p, NOW + 1000);
+	updateHealthConditions(darius);
+	CHECK_FALSE(darius.conditions.test(static_cast<size_t>(Condition::Dead))); // its end kills no one
+	loseHealth(darius, 1);
+	CHECK(darius.conditions.test(static_cast<size_t>(Condition::Dead)));
+	CHECK(targetRefusal(t, p, spell("held_soul"), 0) == "Held Soul: Darius is dead already");
+}
+
+TEST_CASE("magic-expert-effects: Slow Mending: 2 health every 10 minutes, no more than the maximum, wakes one") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	p.members[1].skills[static_cast<size_t>(Skill::Body)] = {4, Rank::Expert};
+	Character& darius = p.members[0];
+	darius.healthMax = 1000;
+	darius.health = -1;
+	updateHealthConditions(darius);
+	CHECK(castOnParty(t, pt, p, 1, 0, spell("slow_mending"), NOW, rng).worked);
+	regenerate(p, NOW, NOW + 9.9);
+	CHECK(darius.health == -1);
+	regenerate(p, NOW + 9.9, NOW + 10);
+	CHECK(darius.health == 1);
+	CHECK_FALSE(darius.conditions.test(static_cast<size_t>(Condition::Unconscious)));
+	// Minute by minute or in one step over a rest, the same; it ends with the buff, after 4 hours of the 8.
+	Party leap = p;
+	for (int m = 10; m < 480; m++)
+		regenerate(p, NOW + m, NOW + m + 1);
+	regenerate(leap, NOW + 10, NOW + 480);
+	CHECK(darius.health == 1 + 23 * 2);
+	CHECK(leap.members[0].health == darius.health);
+	darius.healthMax = 48;
+	regenerate(p, NOW + 60, NOW + 120);
+	CHECK(darius.health == 48);
+	setCondition(darius, Condition::Dead, NOW);
+	darius.health = 1;
+	regenerate(p, NOW + 60, NOW + 120);
+	CHECK(darius.health == 1);
+}
+
+TEST_CASE("magic-expert-effects: the info box's words for the new effects") {
+	const PartyTables& pt = shipped().party;
+	const auto expert = [&](const char* id) { return spellInfoBox(pt, spell(id)).ranks[1]; };
+	CHECK(expert("circle_of_flames") == "Expert: 4 + 1d4 a level damage, radius 6 m");
+	CHECK(expert("bursting_flame") == "Expert: 1d6 a level damage, radius 3 m");
+	CHECK(expert("icy_breath") == "Expert: 2 + 1d3 a level damage, reach 8 m");
+	CHECK(expert("burning_blade") == "Expert: fire damage +3, lasts 1 hour a level, one character");
+	CHECK(expert("quickening") == "Expert: 10 speed points off every recovery, lasts 1 hour + 1 minute a level");
+	CHECK(expert("wind_wall") == "Expert: 50 % off a missile's damage, lasts 1 hour + 5 minutes a level");
+	CHECK(expert("held_soul") == "Expert: lasts 1 hour + 5 minutes a level, one character");
+	CHECK(expert("slow_mending") == "Expert: 2 health every 10 minutes, lasts 1 hour a level, one character");
 }
 
 TEST_CASE("the spellbook's schools and slots; the quick spell on the Stats page") {

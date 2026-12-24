@@ -772,22 +772,34 @@ effects are our own.
 | Mind | Steady Mind (guards against fear), Mind Blast, Strong Mind (maximum mana up) |
 | Body | First Aid, Cure Weakness (a recent one), Heal |
 
-The expert rank (plan [magic-expert](plan/magic-expert.feature.md); names and numbers the agent's, open to
+The expert rank (plans [magic-expert](plan/magic-expert.feature.md) and
+[magic-expert-effects](plan/magic-expert-effects.feature.draft.opus.md); names and numbers the agent's, open to
 change): learned and cast by an expert of the school and above.
 
 | School | Spells |
 |---|---|
-| Air | Air Resistance, Thunderbolt (the soonest ready again, the dearest) |
-| Water | Ice Spear |
+| Fire | Bursting Flame (a bolt that burns everyone near where it hits), Circle of Flames (the ring), Burning Blade (fire on one's weapons), Quickening (haste) |
+| Air | Air Resistance, Thunderbolt (the soonest ready again, the dearest), Wind Wall (half of every arrow) |
+| Water | Ice Spear, Icy Breath (every monster ahead) |
 | Earth | Earth Resistance, Flying Stone (the hardest; hits flyers, as Tremor does not) |
-| Spirit | Lift Curse, Battle Song (the damage of every blow and shot) |
+| Spirit | Lift Curse, Battle Song (the damage of every blow and shot), Held Soul (no blow kills) |
 | Mind | Free Limbs (paralysis, the bog ghost's) |
-| Body | Body Resistance, Cure Poison, Blight |
+| Body | Body Resistance, Cure Poison, Blight, Slow Mending (health back every 10 minutes) |
 
 * An expert bolt does more damage a second than its school's normal one, at every rank, and less a point of mana: the
   normal one stays the choice of a long day.
 * The cures take off a condition set in at most an hour a level ago (a day at master, any age at grandmaster).
-* Rune stones: air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A book costs 40
+* Bursting Flame: 3 m round where it hits (4 at grandmaster), a wall too; whoever has something between is spared. No spell
+  of the party's ever hurts the party (the ring: the user, 2026-12-22; the burst: the agent's choice).
+* Circle of Flames: 6, 8, 10 m, flyers too, through every wall. Icy Breath: 8, 10, 12 m, 30 degrees to each side of the
+  look, only what is in sight.
+* Burning Blade is a weapon's coat, as an oil's ([Alchemy](#alchemy)): one takes the other's place.
+* Quickening takes speed points off every recovery (blows, shots, spells). When it ends each one is weak, MM's price: a rest
+  or Cure Weakness helps; one that ended a night ago on the road is slept off.
+* Held Soul: health stops a point above the death; its end kills no one. Slow Mending works on the unconscious (they can
+  wake), over a rest and a journey.
+* Left out of MM's list on purpose: the great leap (a dungeon's way must stay the checker's) and recharging wands (none).
+* Rune stones: fire, air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A book costs 40
   gold a mana, at least 160; a stone 15 % less; a scroll or a stick a third of the book or the stone.
 
 **Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](plan/solved/self-runes.feature.md))
@@ -813,8 +825,7 @@ school's colour, light round them; a wall, a tree or a building stops them. Dama
 the monster's resistance.
 
 **Walls** (the user, 2026-12-22): a spell that flies (the bolts, Sparks) is stopped by walls and the ground, or bounces
-off them. A spell that hits all round the party (Tremor; later the expert fire ring, plan
-[magic-expert](plan/magic-expert.feature.md)) works through every wall: each monster in its radius is hit,
+off them. A spell that hits all round the party (Tremor; the expert fire ring Circle of Flames) works through every wall: each monster in its radius is hit,
 seen or not, and the party is not hurt.
 
 **Buffs:** a spell that lasts is a buff with an end time in game minutes, on the party (Torchlight, Far Sight,
@@ -1579,7 +1590,7 @@ Plan [village-shops](plan/solved/village-shops.feature.md) (2026-12-17; the agen
 again each First Day: Restocking, below), the item kinds it buys and identifies (the files of items/), its identify fee and
 its meal price. On the building screen the keeper shows a **Trade** tile after their quests; it
 opens the shop's page (MM's): the keeper's portrait and the tiles Buy, Sell, Identify (with a fee), Back left; the field
-right holds a grid in the inventory's cells. Buy: the wares on the shelf (16 x 9 cells), one picture per item with its
+right holds a grid in the inventory's cells. Buy: the wares on the shelf (16 x 9 cells; more than fit lie on a next shelf: Buy again or the wheel, the heading says so), one picture per item with its
 count, the pointed one's price and stock in the heading; a click buys one into the selected character's grid
 (identified: the keeper says what it is), refused without the gold, the room or the stock. Sell and Identify: the
 selected character's pack (14 x 9, the doll's items stay on); what the shop does not buy (or cannot identify) is dim; a

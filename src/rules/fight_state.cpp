@@ -64,6 +64,7 @@ void FightState::enter(
 	wasting_ = state.wasting;
 	provoked_ = state.provoked;
 	missiles_.clear();
+	flares_.clear();
 	prey_.clear();
 	decor_ = decor;
 	monsters_ = Monsters{};
@@ -287,6 +288,7 @@ void FightState::strike(const FightParty& p, int i) {
 }
 
 void FightState::flyMissiles(const FightParty& p, float seconds) {
+	flyFlares(seconds);
 	for (Missile& m : missiles_) {
 		if (m.spell != nullptr && !m.from.monster()) { // plan magic-normal-spells
 			if (!flySpell(p, m, seconds))
@@ -416,9 +418,10 @@ void FightState::landOnCharacter(const FightParty& p, const Missile& shot) {
 		say(std::format("{} misses {}", row.name, c.name));
 		return;
 	}
-	// A grandmaster's shield first, against what is no spell (plan weapon-armour-ranks), then the resistance.
+	// A grandmaster's shield or Wind Wall first, against what is no spell (plans weapon-armour-ranks,
+	// magic-expert-effects), then the resistance.
 	const bool spell = shot.type != DamageType::Physical; // plan monster-spells
-	const int past = spell ? shot.damage : resistedDamage(shot.damage, missileCut(*p.tables, c));
+	const int past = spell ? shot.damage : resistedDamage(shot.damage, missileShare(*p.tables, c));
 	const int resisted = std::clamp(characterResistance(*p.tables, c, shot.type), 0, IMMUNE);
 	const int taken = damageCharacter(*p.tables, c, shot.type, past);
 	// The shot's own condition and break, not the bite's.

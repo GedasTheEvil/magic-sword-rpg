@@ -1,0 +1,40 @@
+# magic-expert-effects: at the giant rats rushing in, Eglė's Bursting Flame goes off among them, Rūta's Circle of Flames
+# runs out from the party, Bruno's Icy Breath goes ahead; Burning Blade on Darius from the spellbook, the fire page.
+map test-region
+at 150 262
+face 321
+class 2 sorcerer 8
+class 3 sorcerer 8
+class 4 sorcerer 8
+skill 2 fire expert 6
+skill 3 water expert 6
+skill 4 fire expert 6
+quick 2 circle_of_flames
+quick 3 icy_breath
+spell 4 torchlight
+spell 4 fire_bolt
+spell 4 burning_blade
+spell 4 circle_of_flames
+quick 4 bursting_flame
+wear 1 sword
+wait 1
+key 4
+key Z
+wait 24
+shot burst
+key 2
+key Z
+wait 14
+shot ring
+key 3
+key Z
+wait 10
+shot cone
+expect mana 2 > 0
+wait 120
+key 4
+key C
+wait 2
+shot fire
+key C
+wait 1

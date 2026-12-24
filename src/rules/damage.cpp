@@ -2,6 +2,7 @@
 #include "character_stats.h"
 #include "combat.h"
 #include "weapon_ranks.h"
+#include <algorithm>
 
 namespace {
 
@@ -26,4 +27,8 @@ int damageCharacter(const Tables& tables, Character& c, DamageType type, int amo
 	const int taken = resistedDamage(amount, characterResistance(tables, c, type));
 	loseHealth(c, taken);
 	return taken;
+}
+
+int missileShare(const Tables& tables, const Character& c) {
+	return std::max(missileCut(tables, c), buffAmount(c, SpellEffect::MissileGuard));
 }

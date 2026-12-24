@@ -219,6 +219,59 @@ def sign(d, effect, x0, y0, size, colour, width, hole=INK, shine=WHITE):
         for u in (0.38, 0.5, 0.62):
             line([(u, 0.26), (0.5 + (u - 0.5) * 1.6, 0.08)], width * 0.7)
             line([(u, 0.74), (0.5 + (u - 0.5) * 1.6, 0.92)], width * 0.7)
+    elif effect == "ring":  # a hollow ring, its flames all blown one way round
+        ring(0.5, 0.5, 0.31, width)
+        for k in range(7):
+            a = k * 2 * math.pi / 7
+
+            def at(r, turn, a=a):
+                return (0.5 + r * math.cos(a + turn), 0.5 + r * math.sin(a + turn))
+            poly([at(0.27, -0.3), at(0.4, 0.05), at(0.5, 0.62), at(0.36, 0.42), at(0.27, 0.35)])
+        disc(0.5, 0.5, 0.2, fill=hole)
+        disc(0.5, 0.5, 0.06)
+    elif effect == "burst":  # a streak ending in a jagged blast
+        line([(0.05, 0.95), (0.4, 0.6)], width * 1.4)
+        pts = []
+        for k in range(18):
+            a = k * math.pi / 9
+            r = (0.4 if k % 4 == 0 else 0.32) if k % 2 == 0 else 0.19
+            pts.append((0.6 + r * math.cos(a), 0.4 + r * math.sin(a)))
+        poly(pts)
+        disc(0.6, 0.4, 0.1, fill=hole)
+    elif effect == "coat":  # a blade in a flame
+        poly([(0.5, 0.0), (0.66, 0.2), (0.72, 0.36), (0.82, 0.26), (0.92, 0.56), (0.82, 0.84), (0.62, 0.97), (0.38, 0.97),
+              (0.18, 0.84), (0.08, 0.56), (0.2, 0.3), (0.3, 0.42), (0.36, 0.2)])
+        for shape in ([(0.5, 0.2), (0.58, 0.32), (0.58, 0.68), (0.42, 0.68), (0.42, 0.32)],
+                      [(0.3, 0.68), (0.7, 0.68), (0.7, 0.76), (0.3, 0.76)], [(0.45, 0.76), (0.55, 0.76), (0.55, 0.92), (0.45, 0.92)]):
+            d.polygon([p(u, v) for u, v in shape], fill=hole)
+    elif effect == "haste":  # an hourglass between speed lines
+        poly([(0.4, 0.1), (0.94, 0.1), (0.94, 0.2), (0.72, 0.5), (0.94, 0.8), (0.94, 0.9), (0.4, 0.9), (0.4, 0.8), (0.62, 0.5), (0.4, 0.2)])
+        for v, n in ((0.28, 0.26), (0.5, 0.4), (0.72, 0.26)):
+            line([(0.36 + (0.1 if v == 0.5 else 0), v), (0.36 - n + (0.1 if v == 0.5 else 0), v)], width * 0.9)
+        d.polygon([p(0.52, 0.2), p(0.82, 0.2), p(0.67, 0.42)], fill=hole)
+    elif effect == "missile_guard":  # an arrow stopped by a curl of wind
+        line([(0.03, 0.5), (0.36, 0.5)], width * 0.8)
+        poly([(0.3, 0.36), (0.5, 0.5), (0.3, 0.64)])
+        line([(0.03, 0.4), (0.12, 0.5), (0.03, 0.6)], width * 0.7)
+        for r in (0.3, 0.44):
+            d.arc([*p(0.48 - r, 0.5 - r), *p(0.48 + r, 0.5 + r)], 290, 430, fill=colour, width=int(width * 1.1))
+    elif effect == "cone":  # a breath widening ahead, flakes in it
+        for a in (-26, 0, 26):
+            t = math.radians(a - 45)
+            line([(0.12 + 0.12 * math.cos(t), 0.88 + 0.12 * math.sin(t)), (0.12 + 0.62 * math.cos(t), 0.88 + 0.62 * math.sin(t))], width * 0.8)
+        for u, v, r in ((0.42, 0.14, 0.11), (0.8, 0.2, 0.15), (0.86, 0.58, 0.11)):
+            for k in range(3):
+                t = k * math.pi / 3
+                line([(u - r * math.cos(t), v - r * math.sin(t)), (u + r * math.cos(t), v + r * math.sin(t))], width * 0.5)
+    elif effect == "hold_soul":  # a bird held by a ring
+        ring(0.5, 0.5, 0.45, width * 0.9)
+        poly([(0.16, 0.36), (0.4, 0.42), (0.5, 0.3), (0.6, 0.42), (0.84, 0.36), (0.66, 0.6), (0.56, 0.6), (0.62, 0.8), (0.38, 0.8), (0.44, 0.6), (0.34, 0.6)])
+    elif effect == "regen":  # a heart, a turning arrow round it
+        disc(0.41, 0.44, 0.12)
+        disc(0.59, 0.44, 0.12)
+        poly([(0.3, 0.49), (0.7, 0.49), (0.5, 0.74)])
+        d.arc([*p(0.07, 0.07), *p(0.93, 0.93)], 300, 210, fill=colour, width=int(width))
+        poly([(0.58, 0.02), (0.84, 0.1), (0.66, 0.3)])
     else:  # a burst (mind_blast and anything new)
         pts = []
         for k in range(14):

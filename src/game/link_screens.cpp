@@ -465,7 +465,12 @@ std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContex
 		ui::releaseInfo();
 		return std::nullopt;
 	}
-	if (event.type == SDL_EVENT_MOUSE_WHEEL && kind_ != Kind::Travel && !shop_.isOpen()) {
+	if (event.type == SDL_EVENT_MOUSE_WHEEL && shop_.isOpen()) { // plan magic-expert-effects: the next shelf
+		const ui::Point p = c.screenPoint(event.wheel.mouse_x, event.wheel.mouse_y);
+		static_cast<void>(shop_.wheel(talkLayout(), p.x, p.y, event.wheel.y, deal()));
+		return std::nullopt;
+	}
+	if (event.type == SDL_EVENT_MOUSE_WHEEL && kind_ != Kind::Travel) {
 		const ui::TalkLayout l = talkLayout();
 		const ui::Point p = c.screenPoint(event.wheel.mouse_x, event.wheel.mouse_y);
 		if (event.wheel.y == 0.f)

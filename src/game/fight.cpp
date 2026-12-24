@@ -370,6 +370,10 @@ void Fight::drawSpells() const {
 		const Rgb c = damageColour(m.type);
 		Fire::glow(m.x, m.y, m.z, 0.6f, c.r, c.g, c.b, seed++);
 	}
+	for (const FightState::Flare& f : state_.flares()) { // plan magic-expert-effects
+		const Rgb c = spellColour(f.school);
+		Fire::glow(f.x, f.y, f.z, 0.9f, c.r, c.g, c.b, seed++);
+	}
 }
 
 void Fight::minimapDots(

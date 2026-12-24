@@ -60,6 +60,8 @@ class ShopPage {
 	// A click at (x, y) on the canvas: a ware bought, an item sold or identified (the message line says so). False: it
 	// is not on the grid.
 	bool click(const ui::TalkLayout& l, float x, float y, const ShopDeal& deal);
+	// The wheel over the grid (plan magic-expert-effects): the next shelf of wares (down below 0). False: not over it.
+	bool wheel(const ui::TalkLayout& l, float x, float y, float notches, const ShopDeal& deal);
 	// The page, the pointer at (x, y) on the canvas.
 	void draw(const ui::TalkLayout& l, int hoveredOption, float x, float y, const ShopDeal& deal, const ShopLook& look);
 
@@ -68,12 +70,18 @@ class ShopPage {
 	Page page_ = Page::None;
 	const ShopRow* shop_ = nullptr;
 	std::vector<Page> tiles_; // before Back
+	int shelf_ = 0; // the shelf of wares shown (Ware::page); past the last: wraps round
 	ItemPictures cells_{MEDIA_DIR}; // the items' cells
 	ItemIcons icons_;
 	ItemInfoFonts infoFonts_;
 
 	[[nodiscard]] ui::FieldGrid grid(const ui::TalkLayout& l) const;
-	[[nodiscard]] std::vector<Ware> wares(const ShopDeal& deal);
+	// The wares of the shelf shown, how many shelves there are.
+	struct Shelf {
+		std::vector<Ware> wares;
+		int shown = 0, of = 1;
+	};
+	[[nodiscard]] Shelf shelfShown(const ShopDeal& deal);
 };
 
 #endif

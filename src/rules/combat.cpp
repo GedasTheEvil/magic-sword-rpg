@@ -150,7 +150,7 @@ float recoverySeconds(const Tables& tables, const PartyTables& partyTables, cons
 	if (const ItemRow* off = worn(tables, c, Slot::OffHand, ItemKind::Melee); off != nullptr && blow != Blow::Shot)
 		base = std::max(base, off->recovery);
 	const int speed = attributeBonus(partyTables, currentAttribute(tables, c, Attribute::Speed)) +
-					  armsmasterSpeed(c, armed) + rank;
+					  armsmasterSpeed(c, armed) + rank + buffAmount(c, SpellEffect::Haste); // plan magic-expert-effects
 	const float share = std::max(
 		CombatTuning::MIN_RECOVERY,
 		1.f - CombatTuning::SPEED_POINT * static_cast<float>(speed)

@@ -109,10 +109,11 @@ struct Ware {
 	Item item;
 	int left = 0;
 	int x = 0, y = 0; // the top left cell on the shelf
+	int page = 0; // which shelf (plan magic-expert-effects): a full one is followed by the next
 	ItemCells cells;
 };
 // The wares left, in the stock's order, the enchanted pieces after them, each at the first free cell of the shelf
-// (SHELF_WIDTH x SHELF_HEIGHT); one that does not fit is left off.
+// (SHELF_WIDTH x SHELF_HEIGHT) with room, on another shelf once the first is full (Ware::page).
 [[nodiscard]] std::vector<Ware> shelf(
 	const Tables& tables,
 	const ShopRow& shop,

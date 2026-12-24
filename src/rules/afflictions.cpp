@@ -1,6 +1,7 @@
 #include "afflictions.h"
 
 #include "damage.h"
+#include "rest.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -64,6 +65,37 @@ void drainConditions(const PartyTables& partyTables, Party& party, double from, 
 			if (lost > 0.0 && c.health > 1)
 				loseHealth(c, static_cast<int>(std::min(lost, static_cast<double>(c.health - 1))));
 		}
+	}
+}
+
+std::string tireHasted(Party& party, double now) {
+	int tired = 0;
+	const Character* last = nullptr;
+	for (Character& c : party.members) {
+		const Buff* haste = strongestBuff(c, SpellEffect::Haste);
+		if (haste == nullptr || haste->until > now || now - haste->until >= REST_MINUTES || beyondCure(c) ||
+			!setCondition(c, Condition::Weak, haste->until))
+			continue;
+		tired++;
+		last = &c;
+	}
+	if (tired == 0)
+		return {};
+	return tired == PARTY_SIZE ? "The haste leaves the party weak"
+							   : std::format("The haste leaves {} weak", tired == 1 ? last->name : "them");
+}
+
+void regenerate(Party& party, double from, double to) {
+	for (Character& c : party.members) {
+		const Buff* mending = strongestBuff(c, SpellEffect::Regen);
+		if (mending == nullptr || beyondCure(c))
+			continue;
+		const double ticks = std::floor(std::min(to, mending->until) / REGEN_MINUTES) - std::floor(from / REGEN_MINUTES);
+		if (ticks <= 0.0 || c.health >= c.healthMax)
+			continue;
+		const double health = c.health + ticks * mending->amount;
+		c.health = static_cast<int>(std::min(health, static_cast<double>(c.healthMax)));
+		updateHealthConditions(c); // an unconscious one can wake
 	}
 }
 

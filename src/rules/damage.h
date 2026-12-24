@@ -58,5 +58,8 @@ constexpr std::array<DamageKind, DAMAGE_TYPES> DAMAGE_KINDS = {{
 // resistedDamage: the points are the percent ignored, always, no roll), taken off its health with
 // its conditions updated (unconscious, dead). Returns the damage taken.
 int damageCharacter(const Tables& tables, Character& c, DamageType type, int amount);
+// Percent off a monster's missile before the resistance: a grandmaster's shield (missileCut, weapon_ranks.h) or Wind
+// Wall (plan magic-expert-effects), the larger, never both.
+[[nodiscard]] int missileShare(const Tables& tables, const Character& c);
 
 #endif
