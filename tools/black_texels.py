@@ -48,6 +48,13 @@ def share(model, texture):
     return metres / float(area.sum()), metres
 
 
+def worn(decor):
+    """{model: texture} of the decor.tsv lines `decor` whose row names a texture (models sharing one, plan town-props)."""
+    rows = [line.rstrip("\n").split("\t") for line in decor if line.strip() and not line.startswith("#")]
+    model, texture = rows[0].index("model"), rows[0].index("texture")
+    return {r[model]: r[texture] for r in rows[1:] if len(r) > texture and r[texture]}
+
+
 def main(args):
     verbose = "-v" in args
     args = [a for a in args if a != "-v"]
@@ -55,11 +62,15 @@ def main(args):
         pairs = [(args[0], args[1])]
     else:
         pairs = []
+        with open(os.path.join(ROOT, "content/tables/decor.tsv"), encoding="utf-8") as f:
+            shared = worn(f)
         for group in GROUPS:
             models, textures = os.path.join(ROOT, "media/models", group), os.path.join(ROOT, "media/textures", group)
             names = sorted(n[:-4] for n in os.listdir(models) if n.endswith(".md3"))
-            pairs += [(os.path.join(models, n + ".md3"), os.path.join(textures, n + ".png")) for n in names
-                      if n in args or not args and n not in DARK]
+            for n in names:
+                if n in args or not args and n not in DARK:
+                    own = os.path.join(textures, n + ".png")
+                    pairs.append((os.path.join(models, n + ".md3"), own if os.path.exists(own) else os.path.join(textures, shared.get(n, n) + ".png")))
     errors = 0
     for model, texture in pairs:
         part, metres = share(model, texture)

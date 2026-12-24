@@ -43,6 +43,10 @@ class BlackFacesTest(unittest.TestCase):
         self.pixels[32:, 48] = (90, 60, 30)  # the lower half: not where the edge's island lies
         self.assertAlmostEqual(self.black(), 0.2, places=6)
 
+    def test_a_shared_texture_is_the_rows(self):
+        table = ["# decor\n", "id\tname\tmodel\ttexture\tbox\n", "boat\tBoat\tboat\ttown_boats\t\n", "cart\tCart\tcart\t\t\n", "fern\tFern\tfern\n"]
+        self.assertEqual(black_texels.worn(table), {"boat": "town_boats"})
+
 
 if __name__ == "__main__":
     unittest.main()
