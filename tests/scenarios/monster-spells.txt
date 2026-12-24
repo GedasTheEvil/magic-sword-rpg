@@ -36,7 +36,7 @@ give 3 potion_healing
 give 4 potion_healing
 key 2
 wait 1
-press 50 40 right
+press 52 48 right
 wait 2
 shot info
 release right

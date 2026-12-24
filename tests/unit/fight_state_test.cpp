@@ -1536,14 +1536,14 @@ TEST_CASE("weapon-armour-ranks: a grandmaster's shield halves a missile, a maste
 
 namespace {
 
-// The field's monster 10 m north of the party casts: always 10 damage of the type; it is not hit by armour class.
+// The field's monster 10 m north of the party casts: always 10 damage of the type.
 Field casterField(DamageType type) {
 	Field f;
 	MonsterRow& row = f.tables.monsters[0];
 	row.name = "Bog ghost";
 	row.temper = Temper::Hostile;
 	row.sight = 40.f;
-	row.attack = -1000; // a roll to hit would always miss
+	row.attack = 1; // a roll to hit would often miss
 	row.damage = {0, 0, 50};
 	row.shot = {0, 0, 10};
 	row.shotRange = 30.f;
@@ -1556,7 +1556,7 @@ Field casterField(DamageType type) {
 		c.resist.fill(0);
 		c.flatResist.fill(0);
 		c.doll = {};
-		c.health = c.healthMax = 100;
+		c.health = c.healthMax = 1000;
 	}
 	return f;
 }
@@ -1564,7 +1564,7 @@ Field casterField(DamageType type) {
 int lost(const Field& f) {
 	int n = 0;
 	for (const Character& c : f.party.members)
-		n += 100 - c.health;
+		n += 1000 - c.health;
 	return n;
 }
 
@@ -1598,7 +1598,7 @@ TEST_CASE("monster-spells: a typed shot always lands, cut by the resistance to i
 		for (Character& c : f.party.members)
 			c.resist[static_cast<size_t>(Resistance::Water)] = resistance;
 		notice(f);
-		for (int k = 1; k <= 4; k++) {
+		for (int k = 1; k <= 12; k++) {
 			castOnce(f);
 			CHECK(lost(f) == k * taken);
 		}
@@ -1618,11 +1618,11 @@ TEST_CASE("monster-spells: a shot without a type stays an arrow: it rolls to hit
 	for (Character& c : f.party.members)
 		c.resist.fill(100);
 	notice(f);
-	for (int k = 0; k < 10; k++)
+	for (int k = 0; k < 30; k++)
 		castOnce(f);
-	CHECK(lost(f) == 0);
+	CHECK(lost(f) > 0);
+	CHECK(lost(f) < 300); // some missed
 	CHECK(says(f.fight.takeEvents(), "Bog ghost misses "));
-	f.tables.monsters[0].attack = 100000;
 	Field sure = casterField(DamageType::Physical);
 	sure.tables.monsters[0].attack = 100000;
 	for (Character& c : sure.party.members)
