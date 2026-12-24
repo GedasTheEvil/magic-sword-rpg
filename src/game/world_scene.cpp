@@ -307,6 +307,32 @@ void drawStanding(const std::vector<Standing>& standing, const Camera& cam, floa
 	}
 }
 
+// Both models of each chest, one of them shown (ShowChests), and its box (plan dungeon-chests).
+void placeChests(
+	World& world,
+	const Tables& tables,
+	Scene& scene,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors
+) {
+	for (const PlacedChest& c : ChestsOf(world)) {
+		const auto place = [&](const char* id) {
+			const DecorRow* row = tables.decorRow(id);
+			Shared* s = row != nullptr ? loadShared(models, "decor", row->model, row->texture, errors) : nullptr;
+			if (s == nullptr)
+				return NO_PLANT;
+			scene.standing.push_back({s, c.x, c.y, c.z, c.yawDeg});
+			return scene.standing.size() - 1;
+		};
+		const Scene::ShownChest shown{place(CHEST_SHUT), place(CHEST_OPEN)};
+		if (shown.shut != NO_PLANT) {
+			MapCommon& map = common(world);
+			addObstacle(map.obstacles, map.looks, *tables.decorRow(CHEST_SHUT), scene.standing[shown.shut]);
+		}
+		scene.chests.push_back(shown);
+	}
+}
+
 // Both decors of each spell mark (plan fire-proving-grounds), after the map's own things.
 void placeMarks(
 	const Indoors& indoors,
@@ -589,6 +615,27 @@ std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables) 
 	return spots;
 }
 
+std::vector<PlacedChest> ChestsOf(const World& world) {
+	if (const auto* indoors = std::get_if<Indoors>(&world))
+		return indoors->map.chests;
+	const Region& region = std::get<Outdoors>(world).region;
+	std::vector<PlacedChest> chests = region.text.chests;
+	for (PlacedChest& c : chests)
+		c.y = region.heightAt(c.x, c.z);
+	return chests;
+}
+
+void ShowChests(const ChestState& chests, Scene& scene) {
+	for (size_t i = 0; i < scene.chests.size() && i < chests.chests().size(); i++) {
+		const Scene::ShownChest& shown = scene.chests[i];
+		const bool opened = chests.opened(i);
+		if (shown.shut != NO_PLANT)
+			scene.standing[shown.shut].hidden = opened;
+		if (shown.open != NO_PLANT)
+			scene.standing[shown.open].hidden = !opened;
+	}
+}
+
 // The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
 int ShowWorldSteps(const World& world) { return 1 + static_cast<int>(decorOf(world).size()); }
 
@@ -626,6 +673,7 @@ Scene ShowWorld(
 	}
 	for (const PlacedDecor& d : decorOf(world))
 		scene.minimap.decor.push_back({d.x, d.z});
+	placeChests(world, tables, scene, models, errors); // before the marks: theirs come and go after the map's own
 	if (const auto* indoors = std::get_if<Indoors>(&world)) {
 		scene.doors = doorSpots(indoors->map);
 		placeMarks(*indoors, tables, scene, models, errors);

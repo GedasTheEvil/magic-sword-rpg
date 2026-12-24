@@ -16,6 +16,7 @@
 #include "../render/lighting.h"
 #include "../render/textures.h"
 #include "../rules/character.h"
+#include "../rules/chests.h"
 #include "../rules/forage.h"
 #include "../rules/game_state.h"
 #include "../world/collision.h"
@@ -121,6 +122,11 @@ struct Scene {
 		std::optional<Flame> beforeFlame, afterFlame;
 	};
 	std::vector<ShownMark> marks;
+	// A chest (plan dungeon-chests), by its number: its two models in `standing` (NO_PLANT: did not load).
+	struct ShownChest {
+		size_t shut = NO_PLANT, open = NO_PLANT;
+	};
+	std::vector<ShownChest> chests;
 	size_t stillFlames = 0, stillObstacles = 0, stillLooks = 0; // the map's own, before the marks'
 };
 
@@ -173,6 +179,10 @@ std::unique_ptr<World> LoadWorld(
 // The map's forage spots on its ground (plan foraging: forageSpots with their heights; none indoors) and its lying
 // items (plan promotion-quests: lyingSpots).
 std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables);
+// The map's chests, each on its floor (plan dungeon-chests).
+std::vector<PlacedChest> ChestsOf(const World& world);
+// Each chest shown shut or open, as `chests` has it.
+void ShowChests(const ChestState& chests, Scene& scene);
 // The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
 int ShowWorldSteps(const World& world);
 // `loading` (plan loading-screen, may be null) steps once per ShowWorldSteps.

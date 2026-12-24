@@ -58,6 +58,7 @@ void EnterMap(
 ) {
 	MapState& state = game.maps[common(world).name];
 	game.forage.enter(state, ForageSpotsOf(world, tables));
+	game.chests.enter(state, ChestsOf(world), tables);
 	std::visit(
 		[&](const auto& w) { // plan map-screen: its explored grid, kept from an earlier visit
 			if constexpr (std::is_same_v<std::decay_t<decltype(w)>, Outdoors>)
@@ -89,6 +90,7 @@ void StoreMap(GameState& game, const World& world) {
 	MapState& state = game.maps[common(world).name];
 	game.fight.store(state);
 	game.forage.store(state);
+	game.chests.store(state);
 	if (const auto* indoors = std::get_if<Indoors>(&world)) {
 		state.movers = indoors->movers->store();
 		state.marks = indoors->marks->store();
@@ -225,6 +227,8 @@ bool Exploration::use() {
 		talkTo(walker);
 	else if (doorInReach(p_.scene.doors, cam.body, cam.yawDeg) >= 0)
 		trip_ = UseDoor(*p_.world, p_.scene, cam, p_.game.mapDir, p_.links);
+	else if (const int chest = p_.game.chests.inReach(cam.body, cam.yawDeg, sight()); chest >= 0)
+		openChest(chest);
 	else if (const int plant = p_.game.forage.inReach(cam.body.x, cam.body.z, cam.yawDeg); plant >= 0)
 		pickPlant(plant);
 	else if (Indoors* in = indoors(); in != nullptr)
@@ -241,6 +245,24 @@ void Exploration::pickPlant(int spot) {
 	const int who = g.forage
 						.pick(static_cast<size_t>(spot), p_.tables, g.party, g.selected, itemCellsOf(item, MEDIA_DIR));
 	ui::message(pickText(g.party, g.forage.spots()[static_cast<size_t>(spot)], who));
+}
+
+ChestState::Sees Exploration::sight() const {
+	return [this](float x, float y, float z) { return p_.fight.state().sees(fightParty(), x, y, z); };
+}
+
+// plan dungeon-chests
+void Exploration::openChest(int chest) {
+	GameState& g = p_.game;
+	const ChestState::Opened done = g.chests.open(
+		static_cast<size_t>(chest),
+		{p_.tables, p_.partyTables, g.party, g.selected, g.fight.rng(), [](const ItemRow& item) {
+			 return itemCellsOf(item, MEDIA_DIR);
+		 }}
+	);
+	if (done.took)
+		p_.fight.playCoins();
+	ui::message(done.text);
 }
 
 int Exploration::plantAt(const ViewRay& ray) const {
@@ -348,7 +370,18 @@ void Exploration::clickView(float mx, float my) {
 		p_.fight.loot(fightParty(), i, p_.game.selected);
 	else if (i >= 0 && p_.game.downFor < 0.f)
 		clickMonster(i);
-	else if (const int plant = i < 0 ? plantAt(ray) : -1; plant >= 0) { // plan foraging
+	else if (const std::optional<ChestState::Hit> chest = i < 0 ? p_.game.chests.pick(ray) : std::nullopt;
+			 chest && p_.fight.state().sees(
+						  fightParty(),
+						  ray.x + ray.dx * chest->distance,
+						  ray.y + ray.dy * chest->distance,
+						  ray.z + ray.dz * chest->distance
+					  )) { // plan dungeon-chests
+		if (p_.game.chests.reaches(static_cast<size_t>(chest->chest), cam.body, sight()))
+			openChest(chest->chest);
+		else
+			ui::message("The chest is too far");
+	} else if (const int plant = i < 0 ? plantAt(ray) : -1; plant >= 0) { // plan foraging
 		if (p_.game.forage.reaches(static_cast<size_t>(plant), cam.body.x, cam.body.z))
 			pickPlant(plant);
 		else
@@ -1180,6 +1213,13 @@ void Exploration::updateHints() {
 	if (plant >= 0 && plantNear_ < 0)
 		ui::message(plantHint(p_.game.party, forage.spots()[static_cast<size_t>(plant)]));
 	plantNear_ = plant;
+	// plan dungeon-chests: shown shut or open; one coming in reach says what it is
+	const ChestState& chests = p_.game.chests;
+	ShowChests(chests, p_.scene);
+	const int chest = chests.inReach(cam.body, cam.yawDeg, sight());
+	if (chest >= 0 && chestNear_ < 0)
+		ui::message(chests.hint(static_cast<size_t>(chest)));
+	chestNear_ = chest;
 }
 
 // The party's own lights (plan magic-normal-spells): Torchlight's a little above and ahead of the eye, brighter by

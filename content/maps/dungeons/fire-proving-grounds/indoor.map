@@ -44,6 +44,7 @@ mark roots_east dry_roots 57 -2 36 spell fire_bolt becomes dry_roots_burnt yaw 9
 sector nook floor -2 ceil 1.2 poly 60,33 66,32 68,36 66,40 60,39 60,37.5 60,34.5
 monster withered_keeper 65 -2 36
 decor fire_bowl_lit 65.6 -2 33.8
+chest nook 65.5 -2 38 level 3 yaw 270 items 2 holds potion_resist_fire # plan dungeon-chests
 
 # The root chamber: the oaks of the hill have come through its ceiling.
 sector roots floor -2 ceil 2.4 poly 36,4 52,4 58,9 58,15 52,20 45.5,20 42.5,20 36,20 32,16 32,13.5 32,10.5 32,8
@@ -74,6 +75,7 @@ monster withered 11 -3 9
 monster withered 11 -3 16
 monster withered 18 -3 8
 decor torch 24 -3 8 yaw 270
+chest bowls 5.2 -3 16 level 2 yaw 90
 
 # The stone door, under its lintel: every bowl lit, it rises and stays.
 sector porch floor -3 ceil -0.2 poly 12.5,22 15.5,22 15.5,24 12.5,24

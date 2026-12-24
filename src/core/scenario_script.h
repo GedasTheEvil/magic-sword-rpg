@@ -110,6 +110,7 @@ enum class Field : std::uint8_t {
 	Arrows,
 	Walkers,
 	Plants,
+	Chests,
 	Quests,
 	QuestsDone,
 	Npc,

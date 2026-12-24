@@ -54,6 +54,22 @@ struct LyingItem {
 	std::string key; // its `id` option; empty: none given
 };
 
+// A treasure chest (plan dungeon-chests, src/rules/chests.h): `chest ID X Z level N [yaw DEG] [gold DICE] [items N]
+// [key ITEM] [holds ITEM...]` outdoors (on the ground), `chest ID X Y Z level N ...` indoors. Opened once: gold, N
+// rolled items of the treasure level (1 to 6) and those it `holds`.
+constexpr float CHEST_REACH = 2.f; // metres from the party's middle to a chest's: it opens it
+struct PlacedChest {
+	std::string id; // what a save names it by
+	float x = 0.f, z = 0.f, yawDeg = 0.f; // its front to the south at 0
+	int line = 0;
+	float y = 0.f; // indoors its base; outdoors unused until the game sets it (the ground's height)
+	int level = 1;
+	std::string gold; // dice (parseDice); empty: the level's (chestGold)
+	int items = 1;
+	std::string key; // an item some member must carry; empty: none
+	std::vector<std::string> holds; // items/ rows
+};
+
 class MapErrors;
 struct Tables;
 
@@ -134,6 +150,9 @@ class LineReader {
 std::optional<PlacedDecor> readPlacedDecor(const MapLine& line, bool withY, MapErrors& errors);
 std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, MapErrors& errors);
 std::optional<LyingItem> readLyingItem(const MapLine& line, bool withY, MapErrors& errors);
+std::optional<PlacedChest> readPlacedChest(const MapLine& line, bool withY, MapErrors& errors);
+// Each one's id its own, its items (`holds`, `key`) in items/.
+void checkChests(const std::vector<PlacedChest>& chests, const Tables& tables, MapErrors& errors);
 // Each one's item in items/ with a `lies` decor row; else an error on its line.
 void checkLyingItems(const std::vector<LyingItem>& items, const Tables& tables, MapErrors& errors);
 

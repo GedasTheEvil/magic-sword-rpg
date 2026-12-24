@@ -451,6 +451,15 @@ void checkRegionLinks(const Region& region, const std::string& name, const FindM
 	}
 }
 
+// plan dungeon-chests: a place the party reaches from which it opens the chest standing at height y.
+void checkChestReach(const Reach& reach, const PlacedChest& c, float y, MapErrors& errors) {
+	constexpr float STEP_APART = 1.5f;
+	if (std::ranges::none_of(reach.nodes, [&](const Body& b) {
+			return std::hypot(b.x - c.x, b.z - c.z) <= CHEST_REACH && std::abs(b.feet - y) <= STEP_APART;
+		}))
+		errors.add(c.line, "chest " + c.id + " at " + at(c.x, c.z) + " is out of reach");
+}
+
 MapReport checkRegionMap(const CheckedMap& map, const Region& region, const FindMap& find) {
 	MapReport report;
 	const std::string name = mapName(map.dir);
@@ -566,6 +575,8 @@ MapReport checkRegionMap(const CheckedMap& map, const Region& region, const Find
 				return std::hypot(b.x - i.x, b.z - i.z) <= FORAGE_REACH;
 			}))
 			errors.add(i.line, "item " + i.item + " at " + at(i.x, i.z) + " is out of reach");
+	for (const PlacedChest& c : region.text.chests)
+		checkChestReach(reach, c, region.heightAt(c.x, c.z), errors);
 	if (ways.empty())
 		ways = seeds; // a region with no way out at all: its arrivals are where it is left
 	reportTraps(reach, seeds, seedNames, ways, errors);
@@ -835,6 +846,8 @@ MapReport checkIndoorMap(const CheckedMap& map, const IndoorMap& indoor, const F
 				return std::hypot(b.x - m.x, b.z - m.z) <= SPAWN_REACH && std::abs(b.feet - m.y) <= SPAWN_REACH;
 			}))
 			errors.add(m.line, "monster " + m.id + " at " + at(m.x, m.z) + " is out of reach");
+	for (const PlacedChest& c : indoor.chests)
+		checkChestReach(reach, c, c.y, errors);
 	if (ways.empty())
 		ways = seeds; // a map with no way out at all (a test's): its entrances are where it is left
 	reportTraps(reach, seeds, seedNames, ways, errors);

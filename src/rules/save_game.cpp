@@ -178,6 +178,11 @@ void putMap(Out& out, const std::string& name, const MapState& s) {
 		out.put("mover", key, m.height, static_cast<int>(m.phase), m.waited);
 	for (const std::string& id : s.marks)
 		out.put("mark", id);
+	for (const auto& [id, items] : s.chests) {
+		out.put("chest", id);
+		for (const std::string& item : items)
+			out.put("chest-item", id, item);
+	}
 }
 
 // --- Reading ---
@@ -715,6 +720,18 @@ class Reader {
 			return has(1) ? (s.picked.emplace(at(1)), true) : bad();
 		if (tag == "mark") // plan fire-proving-grounds; an older save has none: nothing struck
 			return has(1) ? (s.marks.emplace(at(1)), true) : bad();
+		if (tag == "chest") // plan dungeon-chests; an older save has none: all shut
+			return has(1) ? (s.chests.try_emplace(std::string(at(1))), true) : bad();
+		if (tag == "chest-item") {
+			std::string error;
+			if (!has(2))
+				return bad();
+			if (parseItem(t_.tables, at(2), error))
+				s.chests[std::string(at(1))].emplace_back(at(2));
+			else
+				warn(std::format("a chest's item dropped: {}", error));
+			return true;
+		}
 		if (tag == "explored")
 			return explored(s);
 		if (tag == "mover") {

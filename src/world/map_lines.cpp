@@ -1,5 +1,6 @@
 #include "map_lines.h"
 #include "tables.h"
+#include "tsv.h"
 
 #include <algorithm>
 #include <array>
@@ -239,6 +240,59 @@ std::optional<LyingItem> readLyingItem(const MapLine& line, bool withY, MapError
 		return std::nullopt;
 	i.key = *key;
 	return i;
+}
+
+std::optional<PlacedChest> readPlacedChest(const MapLine& line, bool withY, MapErrors& errors) {
+	MapLine head = line; // `holds` takes words up to the line's end
+	PlacedChest c;
+	if (const auto holds = std::ranges::find(head.words, "holds"); holds != head.words.end()) {
+		c.holds.assign(holds + 1, head.words.end());
+		head.words.erase(holds, head.words.end());
+		if (c.holds.empty())
+			errors.add(line.number, "option 'holds' without its value (last on the line: holds ITEM...)");
+	}
+	LineReader r(
+		head,
+		errors,
+		withY ? "chest ID X Y Z level N [yaw DEG] [gold DICE] [items N] [key ITEM]"
+			  : "chest ID X Z level N [yaw DEG] [gold DICE] [items N] [key ITEM]"
+	);
+	const size_t zAt = withY ? 4 : 3;
+	c.id = r.word(1);
+	c.x = r.number(2, "x");
+	c.y = withY ? r.number(3, "y") : 0.f;
+	c.z = r.number(zAt, "z");
+	c.level = r.integer(zAt + 2, "level");
+	c.yawDeg = r.optionNumber("yaw", 0.f);
+	c.gold = r.optionWord("gold", "");
+	c.items = r.optionInteger("items", 1);
+	c.key = r.optionWord("key", "");
+	c.line = line.number;
+	if (!r.ok())
+		return std::nullopt;
+	if (c.level < 1 || c.level > MAX_TREASURE_LEVEL || c.items < 0) {
+		errors.add(line.number, "level must be 1 to " + std::to_string(MAX_TREASURE_LEVEL) + ", items 0 or more");
+		return std::nullopt;
+	}
+	if (!c.gold.empty() && !parseDice(c.gold)) {
+		errors.add(line.number, "gold '" + c.gold + "' is no dice (6d10, or a number)");
+		return std::nullopt;
+	}
+	return c;
+}
+
+void checkChests(const std::vector<PlacedChest>& chests, const Tables& tables, MapErrors& errors) {
+	std::map<std::string, int> first;
+	for (const PlacedChest& c : chests) {
+		if (!first.try_emplace(c.id, c.line).second)
+			errors.add(c.line, "chest '" + c.id + "' again (first on line " + std::to_string(first[c.id]) + ")");
+		std::vector<std::string> named = c.holds;
+		if (!c.key.empty())
+			named.push_back(c.key);
+		for (const std::string& id : named)
+			if (tables.item(id) == nullptr)
+				errors.add(c.line, "unknown item '" + id + "' (not in items/)");
+	}
 }
 
 void checkLyingItems(const std::vector<LyingItem>& items, const Tables& tables, MapErrors& errors) {

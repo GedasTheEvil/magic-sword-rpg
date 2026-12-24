@@ -217,6 +217,9 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 		else if (keyword == "item") {
 			if (std::optional<LyingItem> item = readLyingItem(line, false, errors))
 				text.items.push_back(std::move(*item));
+		} else if (keyword == "chest") {
+			if (std::optional<PlacedChest> chest = readPlacedChest(line, false, errors))
+				text.chests.push_back(std::move(*chest));
 		} else if (keyword == "door")
 			readDoor(line, text, errors);
 		else if (keyword == "sacred")
@@ -259,6 +262,7 @@ void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& err
 			errors.add(f.line, "'" + f.item + "' has no plant in reagents.tsv: not foraged");
 	}
 	checkLyingItems(text.items, tables, errors);
+	checkChests(text.chests, tables, errors);
 }
 
 std::vector<std::pair<float, float>> forageSpread(const PlacedForage& f) {
@@ -379,6 +383,11 @@ void buildRegion(
 		checkInside(region, f.x, f.z, f.line, ("forage " + f.item + " is").c_str(), errors);
 	for (const LyingItem& i : text.items)
 		checkInside(region, i.x, i.z, i.line, ("item " + i.item + " is").c_str(), errors);
+	for (const PlacedChest& c : text.chests) { // plan dungeon-chests: on dry ground
+		checkInside(region, c.x, c.z, c.line, ("chest " + c.id + " is").c_str(), errors);
+		if (text.water && region.contains(c.x, c.z) && region.heightAt(c.x, c.z) < *text.water)
+			errors.add(c.line, "chest " + c.id + " stands in the water");
+	}
 	for (const RegionDoor& d : text.doors)
 		checkInside(region, d.x, d.z, d.line, "the door is", errors);
 }

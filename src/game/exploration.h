@@ -113,6 +113,8 @@ class Exploration {
 	// forage plant (plan foraging), else a switch or a mover. False: none in reach.
 	bool use();
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
+	void openChest(int chest); // plan dungeon-chests: its gold and items taken, what finds no room stays
+	[[nodiscard]] ChestState::Sees sight() const; // what the party's eye sees past the walls
 	[[nodiscard]] int plantAt(const ViewRay& ray) const; // the unpicked plant under a ray; -1 none
 	[[nodiscard]] std::string lookAt(const ViewRay& ray) const;
 	float turnSeconds(float seconds); // plan turn-mode
@@ -205,6 +207,7 @@ class Exploration {
 	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
 	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
 	int markNear_ = -1; // the spell mark whose hint was shown, until the party walks away (plan fire-proving-grounds)
+	int chestNear_ = -1; // the chest in reach last frame (plan dungeon-chests)
 	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach
 	int turnActor_ = -1; // the character whose turn waits, this frame
 	bool roundSeen_ = false; // this round's attack phase began (every character made ready)

@@ -85,6 +85,9 @@ def parse(text):
                 out["start"] = (float(w[1]), float(w[2]), float(w[4]) if len(w) > 4 else 0.0)
             elif k == "edge":
                 out["edges"][w[1]] = (w[2], w[3])
+            elif k == "chest":  # plan dungeon-chests
+                yaw = float(w[w.index("yaw") + 1]) if "yaw" in w else 0.0
+                out["decor"].append(("chest_shut", float(w[2]), float(w[3]), yaw))
             elif k == "decor":
                 out["decor"].append((w[1], float(w[2]), float(w[3]), float(opts.get("yaw", 0))))
             elif k == "monster":
@@ -328,6 +331,8 @@ def parse_indoor(text):
                                        "points": points})
             elif k == "light":
                 out["lights"].append((float(w[1]), float(w[2]), float(w[3]), float(w[5])))
+            elif k == "chest":  # plan dungeon-chests: drawn as its decor
+                out["decor"].append(("chest_shut", float(w[2]), float(w[3]), float(w[4])))
             elif k == "mark":  # plan fire-proving-grounds: drawn as its decor
                 out["decor"].append((w[2], float(w[3]), float(w[4]), float(w[5])))
             elif k == "decor":

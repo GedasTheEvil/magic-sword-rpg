@@ -165,6 +165,8 @@ void Fight::loot(const FightParty& p, int i, int selected) {
 	play();
 }
 
+void Fight::playCoins() { coins_.Play(0.6f); }
+
 void Fight::killNearest(const FightParty& p) {
 	state_.killNearest(p);
 	play();

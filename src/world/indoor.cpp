@@ -290,6 +290,9 @@ void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors
 	} else if (keyword == "item") {
 		if (std::optional<LyingItem> item = readLyingItem(line, true, errors))
 			map.items.push_back(std::move(*item));
+	} else if (keyword == "chest") {
+		if (std::optional<PlacedChest> chest = readPlacedChest(line, true, errors))
+			map.chests.push_back(std::move(*chest));
 	} else if (keyword == "monster") {
 		if (const std::optional<PlacedMonster> m = readPlacedMonster(line, true, errors))
 			map.monsters.push_back(*m);
@@ -555,6 +558,21 @@ void checkSwitch(const IndoorMap& map, const IndoorSwitch& s, MapErrors& errors)
 			errors.add(s.line, "sector '" + id + "' has no mover");
 }
 
+// plan dungeon-chests: a chest stands on a dry floor.
+void checkChest(const IndoorMap& map, const PlacedChest& c, MapErrors& errors) {
+	constexpr float OFF_FLOOR = 0.1f; // its feet go under a sloping floor (chests.py)
+	const int at = map.sectorUnder(c.x, c.y, c.z, OFF_FLOOR);
+	if (at < 0) {
+		errors.add(c.line, "chest " + c.id + " is in no sector");
+		return;
+	}
+	const float floor = map.sectors[static_cast<size_t>(at)].floorAt(c.x, c.z);
+	if (std::abs(floor - c.y) > OFF_FLOOR)
+		errors.add(c.line, "chest " + c.id + " does not stand on the floor (at " + std::to_string(floor) + " there)");
+	if (map.water && floor < *map.water)
+		errors.add(c.line, "chest " + c.id + " stands in the water");
+}
+
 // A mark's decor: a row whose box the table names (the marks' boxes are read without the models).
 void checkMarkDecor(const Tables& tables, const std::string& id, int line, MapErrors& errors) {
 	const DecorRow* row = tables.decorRow(id);
@@ -785,6 +803,9 @@ void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) 
 	checkLyingItems(map.items, tables, errors); // plan promotion-quests
 	for (const LyingItem& i : map.items)
 		checkInside(map, i.x, i.y, i.z, i.line, "item " + i.item, errors);
+	checkChests(map.chests, tables, errors); // plan dungeon-chests
+	for (const PlacedChest& c : map.chests)
+		checkChest(map, c, errors);
 	for (const PlacedMonster& m : map.monsters) {
 		if (tables.monster(m.id) == nullptr)
 			errors.add(m.line, "unknown monster '" + m.id + "' (not in monsters.tsv)");

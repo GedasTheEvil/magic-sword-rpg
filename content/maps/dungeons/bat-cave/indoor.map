@@ -2,7 +2,7 @@
 # outcrop at the hill fort's west foot in Pagirys. The bats of the village quests live here.
 # From the mouth (west, daylight) a passage runs east and down a slope into the first chamber (bats, a glowing fungus);
 # a low crawl leaves its south side, falling into the second chamber, a metre lower (giant bats, the torch an earlier
-# visitor left); a step up from it east, a nook: the dead end where the quest's reward will lie (the chest: later).
+# visitor left); a step up from it east, a nook: the dead end where a chest stands (plan dungeon-chests).
 # Metres, x east, z south; polygons clockwise seen from above with north up. The top-down map:
 # python3 tools/map/render.py content/maps/bat-cave
 indoor bat-cave
@@ -33,8 +33,9 @@ sector hall floor -2.5 ceil 1.5 ceil-slope 0.03,-0.04 poly 23,17 25,17 30,19 32,
 decor torch 17.3 -2.5 24 yaw 90
 monster bat_giant 25 -2.5 25 count 2 radius 2
 
-# The step up east and the nook behind it: the dead end, the chest's spot at its far wall (38.5, 25.5).
+# The step up east and the nook behind it: the dead end, the chest at its far wall.
 sector step floor -2.1 ceil 0.6 poly 32,24 34,23.5 34,27.5 32,27
 sector nook floor -1.7 ceil 0.8 ceil-slope -0.05,0 poly 34,23.5 37,22.5 40,24 40,27 37,28.5 34,27.5
 light 39 -1 25.5 radius 6 colour 0.35 0.75 0.4 flicker 0.1
 monster bat 37 -1.7 25.5
+chest nook 39.2 -1.7 25.5 level 1 yaw 270 gold 6d10

@@ -123,6 +123,7 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Arrows, "arrows", false, false, "the arrows in the air or stuck (plan free-shot)"},
 	FieldDef{Field::Walkers, "walkers", false, false, "the villagers walking the streets (plan village-walkers)"},
 	FieldDef{Field::Plants, "plants", false, false, "the forage plants on the map not yet picked (plan foraging)"},
+	FieldDef{Field::Chests, "chests", false, false, "the chests on the map not yet opened (plan dungeon-chests)"},
 	FieldDef{Field::Quests, "quests", false, false, "the quests given and not done (plan village-quests)"},
 	FieldDef{Field::QuestsDone, "quests_done", false, false, "the quests done"},
 	FieldDef{Field::Npc, "npc", false, true, "the person talked to (npcs.tsv's id), `none` (plan village-npcs)"},

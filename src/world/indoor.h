@@ -150,6 +150,7 @@ struct IndoorMap {
 	std::vector<IndoorLight> lights;
 	std::vector<PlacedDecor> decor; // `decor ID X Y Z [yaw DEG]`
 	std::vector<LyingItem> items; // `item ID X Y Z [yaw DEG] [id KEY]` (plan promotion-quests)
+	std::vector<PlacedChest> chests; // `chest ID X Y Z level N ...` (plan dungeon-chests)
 	std::vector<PlacedMonster> monsters; // `monster ID X Y Z [count N] [radius METRES]` (plan bat-cave)
 	std::vector<Entrance> entrances;
 	std::vector<IndoorDoor> doors;

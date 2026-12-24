@@ -5,7 +5,7 @@
 // party has been to, by the map's name; a save game will write them. The parts that play on a map read its state on
 // entering it and write it back on leaving (FightState, ForageState, MapMovers: store); they keep no memory of other
 // maps. Everything in it is named by stable keys (lineKey, map_lines.h; development.md, Saved data), never by index.
-// Room for chests, found traps and secret doors later.
+// Room for found traps and secret doors later.
 
 #include "explored.h"
 #include "indoor.h"
@@ -15,6 +15,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 // Where a monster fell and whether its corpse was looted (plan monster-combat: the kills kept, MM6's way).
 struct DeadMonster {
@@ -39,6 +40,9 @@ struct MapState {
 	std::set<std::string> picked; // its forage spots picked, by ForageSpot::key (plan foraging)
 	std::optional<ExploredGrid> explored; // what the party has seen of it (plans map-screen, cartography)
 	std::map<std::string, MoverState> movers; // its doors and lifts where they stand, by moverKey (plan map-movers)
+	// Its chests opened, by their ids, with what was left in them for want of room, as parseItem reads it (plan
+	// dungeon-chests).
+	std::map<std::string, std::vector<std::string>> chests;
 	std::set<std::string> marks; // its spell marks struck, by their ids (plan fire-proving-grounds)
 };
 

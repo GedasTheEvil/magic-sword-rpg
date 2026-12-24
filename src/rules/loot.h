@@ -21,4 +21,8 @@ constexpr int ENCHANTED_BASE = 10, ENCHANTED_LEVEL = 10;
 // level.
 [[nodiscard]] std::string rollLoot(const Tables& tables, const MonsterRow& monster, Rng& rng);
 
+// The same without the chance (plan dungeon-chests): an item of treasure level `level`; empty only when the tables have
+// none of it.
+[[nodiscard]] std::string rollTreasure(const Tables& tables, int level, Rng& rng);
+
 #endif

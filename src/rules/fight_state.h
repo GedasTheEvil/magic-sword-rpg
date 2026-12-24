@@ -266,6 +266,10 @@ class FightState {
 	[[nodiscard]] bool partyDown() const { return down_; }
 	void clearDown() { down_ = false; }
 	void markDown() { down_ = true; } // a fall took the last of them (plan fall-damage)
+	// The fight's stream: a chest's content rolls on it as a corpse's (plan dungeon-chests).
+	[[nodiscard]] Rng& rng() { return rng_; }
+	// Whether nothing of the map stands between the party's eye and the point (walls, spell marks, a hill).
+	[[nodiscard]] bool sees(const FightParty& p, float x, float y, float z) const;
 
 	[[nodiscard]] int alive() const;
 	[[nodiscard]] int corpses() const;

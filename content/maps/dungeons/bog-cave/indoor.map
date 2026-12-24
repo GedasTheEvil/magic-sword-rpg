@@ -33,6 +33,7 @@ decor roots_hanging 17 1.05 25 yaw 120
 # The dry nook west: a walker lies in its mud.
 sector nook floor -2.65 ceil -0.2 floor-slope -0.1,0 poly 10,22.5 10,25.5 6,27 3,24.5 5,21.5
 monster drowned_walker 6 -2 24.3
+chest nook 4.5 -2.1 24.5 level 2 yaw 90 # plan dungeon-chests
 light 4.5 -1.2 24.3 radius 6 colour 0.65 1 0.6 flicker 0.1
 
 # The flooded passage.
@@ -66,6 +67,7 @@ decor roots_hanging 62 1.95 55 yaw 210
 decor roots_hanging 46 1.95 55 yaw 300
 sector bank floor -2.7 ceil 2 floor-slope 0,0.1 ceil-slope 0,-0.06 poly 45,60 63,60 60,65 54,67 48,65
 monster drowned_ghost 54 -2.2 64 count 2 radius 2.5
+chest bank 51 -2.2 65 level 3 yaw 180 items 2 holds potion_healing
 light 54 -0.6 65.5 radius 11 colour 0.7 0.95 1 flicker 0.15
 decor roots_hanging 51 1.6 64 yaw 30
 decor roots_hanging 57.5 1.6 63.5 yaw 160

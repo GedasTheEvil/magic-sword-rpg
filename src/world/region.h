@@ -103,6 +103,7 @@ struct RegionText {
 	std::vector<PlacedWalker> walkers;
 	std::vector<PlacedForage> forage;
 	std::vector<LyingItem> items; // plan promotion-quests
+	std::vector<PlacedChest> chests; // plan dungeon-chests
 	std::vector<RegionDoor> doors;
 	std::vector<SacredForest> sacred;
 };

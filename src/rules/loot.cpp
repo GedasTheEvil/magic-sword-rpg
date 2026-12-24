@@ -21,9 +21,12 @@ int treasureLevel(const ItemRow& item) {
 }
 
 std::string rollLoot(const Tables& tables, const MonsterRow& monster, Rng& rng) {
-	const int level = monster.treasureLevel;
-	if (level < 1 || !rng.percent(monster.treasurePercent))
+	if (monster.treasureLevel < 1 || !rng.percent(monster.treasurePercent))
 		return {};
+	return rollTreasure(tables, monster.treasureLevel, rng);
+}
+
+std::string rollTreasure(const Tables& tables, int level, Rng& rng) {
 	std::vector<ItemKind> kinds;
 	std::vector<const ItemRow*> items;
 	for (const ItemRow& item : tables.items)

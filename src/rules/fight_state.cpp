@@ -226,6 +226,11 @@ void FightState::changeGround(const std::vector<Obstacle>& decor) {
 		monsters_.findWays(world_, decor);
 }
 
+bool FightState::sees(const FightParty& p, float x, float y, float z) const {
+	const PartySpot party = spot(p);
+	return world_.empty() || world_.clear(party.x, party.eye, party.z, x, y, z);
+}
+
 PartySpot FightState::spot(const FightParty& p) const { return {p.body->x, p.body->feet, p.body->z, p.body->eye()}; }
 
 float FightState::recovering(int member) const {

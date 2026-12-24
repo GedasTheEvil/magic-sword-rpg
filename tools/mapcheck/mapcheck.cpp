@@ -26,6 +26,8 @@
 
 namespace {
 
+constexpr const char* CHEST = "chest_shut"; // its box, shut or open (src/rules/chests.h)
+
 // What blocks the party: the decor row's boxes, else the box round its model's frame 0 (as the game's addObstacle).
 std::vector<Obstacle> obstaclesOf(const DecorRow& row, float x, float y, float z, float yawDeg) {
 	std::vector<Obstacle> out;
@@ -74,6 +76,8 @@ std::unique_ptr<CheckedMap> loadMap(const std::string& dir, const Tables& tables
 			map->lights.push_back({l.x, l.y, l.z, l.radius});
 		for (const PlacedDecor& d : map->indoor->decor)
 			addDecor(*map, tables, d, d.y);
+		for (const PlacedChest& c : map->indoor->chests) // plan dungeon-chests
+			addDecor(*map, tables, {CHEST, c.x, c.z, c.yawDeg, c.line}, c.y);
 		return map;
 	}
 	map->region = loadRegion(dir, tables, errors);
@@ -82,6 +86,8 @@ std::unique_ptr<CheckedMap> loadMap(const std::string& dir, const Tables& tables
 	for (const PlacedDecor& d : map->region->text.decor)
 		if (const DecorRow* row = tables.decorRow(d.id)) // the loader reported a missing one
 			addDecor(*map, tables, d, decorHeight(*map->region, *row, d.x, d.z));
+	for (const PlacedChest& c : map->region->text.chests)
+		addDecor(*map, tables, {CHEST, c.x, c.z, c.yawDeg, c.line}, map->region->heightAt(c.x, c.z));
 	return map;
 }
 
