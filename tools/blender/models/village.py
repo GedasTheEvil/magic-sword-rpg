@@ -656,6 +656,9 @@ def materials():
     for col, layer in (("cut_wood", "wood"), ("vanta_birch", "turf"), ("vanta_oak", "turf"), ("vanta_pale", "turf"), ("vanta_green", "turf"),
                        ("vanta_dark", "turf")):
         common.detail(M[col], layer)
+    names = [m.name for m in M.values()]
+    twice = {n for n in names if names.count(n) > 1}  # the second would have overwritten the first (plan building-black-faces)
+    assert not twice, "materials of one name: %s" % twice
     return M
 
 
@@ -2962,6 +2965,7 @@ def build_guild_mind(b, M):
     x1, y0, y1 = W / 2, -D / 2, D / 2
     HW, HD = 7.6, 3.8
     v0 = len(b.verts)
+    M = {**M, "tarred_x": M["tarred_planks_x"], "tarred_y": M["tarred_planks_y"]}  # its level beams were baked so, and approved
     P = {**M, **{"wood_" + a: M["tarred_" + a] for a in "xyz"}}
     log_house(b, P, HW, HD, 2.755, math.radians(40), "shingle", doors=((0.0, 0.9, 1.8),),
               windows=(("front", -2.2, 1.15), ("front", 2.2, 1.15)), seed=91, ov=(0.7, 0.45, 0.35), heads=False)
