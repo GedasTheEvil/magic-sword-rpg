@@ -27,6 +27,8 @@
 # animal (plan reputation): yes for a beast; killing one in a sacred forest (region.map `sacred`) costs the party its
 # good name with the Balts, unless it went for the party first.
 # pack (plan wolves): yes: one that notices the party brings those of its family within PACK_CALL metres along.
+# Horses (plan town-horses): horse the small dun, horse_bay, horse_dark the Order's, taller (its speed with its size: the feet do
+# not slide); horse_harnessed* wear a collar and a bridle, to stand before a `coach` (a `yaw` on the map line; design.md, Animals).
 id	name	family	tier	model	texture	size	facing	clips	hp	armour	attack	damage	speed	xp	resist_physical	resist_fire	resist_air	resist_water	resist_earth	resist_poison	resist_body	resist_mind	resist_spirit	resist_light	resist_dark	temper	nerve	sight	reach	gold	flies	wander	undead	shy	break	rise	hover	opacity	inflicts	shot	shot_range	treasure	animal	pack
 rat	Rat	rat	1	rat		1.2			6	2	3	1d3	3	10												peaceful	wary	12	2.4	1d3		4											yes	
 rat_giant	Giant rat	rat	2	rat	rat_giant	1.8			16	4	6	1d6	3.5	30												hostile	wary	15	2.6	1d6		5											yes	
@@ -61,6 +63,12 @@ order_guard	Man-at-arms	order_guard	1	order_guard_1		2.29		villager	140	30	22	3d
 cow	Cow	cow	1	cow		2.8		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1			6											yes	
 cow_set	Cow	cow	2	cow_set		2.69		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1			6											yes	
 donkey	Donkey	donkey	1	donkey		1.84		animal	30	3	0	1d2	2.2	4												timid	reckless	12	1			6											yes	
+horse	Horse	horse	1	horse		2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6											yes	
+horse_bay	Horse	horse	2	horse	horse_bay	2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6											yes	
+horse_dark	Horse	horse	3	horse	horse_dark	2.92		animal	60	3	0	1d2	4.0	4												timid	reckless	12	1			6											yes	
+horse_harnessed	Harnessed horse	horse_harnessed	1	horse_harnessed	horse_bay	2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6											yes	
+horse_harnessed_dun	Harnessed horse	horse_harnessed	2	horse_harnessed	horse	2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6											yes	
+horse_harnessed_dark	Harnessed horse	horse_harnessed	3	horse_harnessed	horse_dark	2.92		animal	60	3	0	1d2	4.0	4												timid	reckless	12	1			6											yes	
 wolf	Wolf	wolf	1	wolf		1.68			26	4	8	2d4	4.5	55												hostile	wary	18	2			8											yes	yes
 wolf_grey	Grey wolf	wolf	2	wolf	wolf_grey	1.9			40	6	10	2d6	4.5	100												hostile	wary	18	2			8											yes	yes
 wolf_leader	Pack leader	wolf	3	wolf	wolf_leader	2.15			64	10	13	2d8	4.8	200												hostile	reckless	22	2			8											yes	yes

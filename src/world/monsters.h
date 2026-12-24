@@ -27,6 +27,8 @@
 namespace MonsterTuning {
 constexpr float GIVE_UP = 10.f; // seconds a chaser keeps on after losing sight of the party, then goes home
 constexpr float HOME_SLACK = 1.5f; // metres from its place it counts as home
+constexpr float SETTLE_SPEED = 0.8f; // metres a second one with a `yaw` steps the rest of the way to its exact place
+constexpr float SETTLE_TURN = 90.f; // ...degrees a second it turns to look its way
 constexpr float WANDER_PAUSE = 3.f; // seconds it stands between two wanders (a random part of it more)
 constexpr float WANDER_PACE = 0.4f; // a wander walks at this share of its speed
 constexpr float PATH_AGE = 0.5f; // seconds between two path searches while it chases
@@ -125,6 +127,9 @@ struct Monster {
 	float yawDeg = 0.f; // the way it looks: 0 north, anticlockwise from above (as the model is drawn, less facing)
 	float homeX = 0.f, homeZ = 0.f;
 	float wander = 0.f; // metres round its place it wanders: its map line's, else its row's (plan village-animals)
+	// Plan town-horses: its map line's yaw. It stands at its place looking that way: nothing pushes it off, and after a
+	// flight it steps back to it.
+	std::optional<float> standYaw;
 	float radius = 0.5f; // metres: its footprint round its middle (the game sets it from the model)
 	float recovery = 2.f; // seconds between its bites (combat.h's monsterRecovery)
 	int health = 1;

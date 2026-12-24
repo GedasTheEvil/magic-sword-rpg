@@ -360,6 +360,26 @@ TEST_CASE("village-animals: a farm animal wanders its home area, a hit sends it 
 	CHECK(std::hypot(m.x - m.homeX, m.z - m.homeZ) < 3.f + MonsterTuning::HOME_SLACK);
 }
 
+TEST_CASE("town-horses: one with a yaw stands in its place, not pushed off it, and comes back to it after a flight") {
+	World w({animalRow("horse", false, 0.f)}, {{"horse", 60.f, 60.f}});
+	w.region.text.monsters[0].wander = 0.f;
+	w.region.text.monsters[0].yaw = 90.f;
+	w.monsters = Monsters(MonsterGround(w.region), w.tables, w.decor, 1);
+	const Monster& m = w.monsters.all[0];
+	CHECK(m.yawDeg == doctest::Approx(90.f));
+	w.run(partyAt(60.f, 60.4f), 3.f); // the party against its flank
+	CHECK(m.x == doctest::Approx(60.f));
+	CHECK(m.z == doctest::Approx(60.f));
+	CHECK(m.yawDeg == doctest::Approx(90.f));
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	w.run(partyAt(60.f, 63.f), 2.f);
+	CHECK(std::hypot(m.x - 60.f, m.z - 60.f) > 3.f); // it bolts
+	w.run(partyAt(120.f, 120.f), 40.f);
+	CHECK(m.state == MonsterState::Idle);
+	CHECK(std::hypot(m.x - 60.f, m.z - 60.f) < 0.05f);
+	CHECK(std::abs(std::remainder(m.yawDeg - 90.f, 360.f)) < 1.f);
+}
+
 TEST_CASE("village-animals: a bird pecks on the ground, takes wing when the party comes near and lands farther off") {
 	World w({animalRow("crow", true, 6.f)}, {{"crow", 60.f, 60.f}});
 	const Monster& m = w.monsters.all[0];

@@ -91,6 +91,8 @@ TEST_CASE("mipmap-audit: the cut-out textures do not thin out down their mip lev
 		// media/textures/<the model's folders>/<name>.png
 		fs::path png = "media/textures" / entry.path().lexically_relative("media/models");
 		png.replace_extension(".png");
+		if (!fs::exists(png)) // it wears another model's (horse_harnessed the horse's, plan town-horses): checked there
+			continue;
 		INFO(png.string());
 		Level level = firstLevel(png.string(), mesh.alphaCutoff);
 		const float full = coverage(level, mesh.alphaCutoff);

@@ -1,0 +1,7 @@
+# Plan town-horses: a donkey, the dun, the bay and the Order's dark horse, a villager in a row; behind you the two
+# coaches with their horses, more horses walk about to the east.
+map test-animals
+at 88 75
+face 0
+time 11:00
+weather clear

@@ -66,6 +66,9 @@ The village props (plan village-props):
   forward on its axle); cart_hay loaded with hay. Boxes: the bed and wheels, the shafts low.
 * cart_broken, bell_broken (plan promotion-quests): the cart with a wheel off, down on that side; a cracked bronze church
   bell on its side, 0.8 m across the mouth.
+* coach, coach_bow (plan town-horses): the coaches' covered wagon, 3.4 m long, its level shafts 4.15 m out of its middle
+  on props; the horse (`horse_harnessed`) stands 3.15 m out of the front. coach_bow with the Slavic shaft bow and its
+  bells. Boxes: the wagon alone, the horse must get out of the shafts.
 * barrel, barrel_stack: a stave beer barrel with four iron hoops, 0.9 m high, standing; three on their sides on two
   chocks, two below and one on top. Box: the one round its model.
 
@@ -210,7 +213,7 @@ from trees import colour_ramp, fresh, lumpy, multiply, noise_ramp, normal_z, rev
 COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
-          "flower_bed_long", "cart", "cart_hay", "cart_broken", "bell_broken", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
+          "flower_bed_long", "cart", "cart_hay", "cart_broken", "coach", "coach_bow", "bell_broken", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
           "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
           "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall", "pirtis", "banya",
           "grove_temple"]
@@ -1515,21 +1518,24 @@ def build_flower_bed_long(b, M):
         flower(b, M, ("marigold", "lily", "peony", "rue")[i % 4], x, 0.12 * (1 if i % 2 else -1), h, rnd)
 
 
+def wheel(b, M, x, y, zc, rim):
+    """A wheel standing at (x, y), its axle's height zc: a rim, an iron tyre, a hub, ten spokes."""
+    for rr, rx, ry, mat in ((rim, 0.05, 0.035, M["wood_x"]), (rim + 0.057, 0.012, 0.04, M["iron"])):
+        ring = [((x, y + rr * math.cos(t), zc + rr * math.sin(t)), rx, ry) for t in (2 * math.pi * i / 20 for i in range(20))]
+        b.add(tube(ring, sub=1, n=6, ref=V((1, 0, 0)), closed=True, caps=(False, False)), mat, "root", "wheel")
+    b.add(tube([((x - 0.13, y, zc), 0.07, 0.07), ((x - 0.08, y, zc), 0.1, 0.1), ((x + 0.08, y, zc), 0.1, 0.1), ((x + 0.13, y, zc), 0.07, 0.07)],
+               sub=1, n=10, ref=V((0, 0, 1))), M["wood_x"], "root", "hub")
+    for i in range(10):
+        t = 2 * math.pi * (i + 0.5) / 10
+        c, sn = math.cos(t), math.sin(t)
+        b.add(log((x, y + 0.08 * c, zc + 0.08 * sn), (x, y + (rim - 0.03) * c, zc + (rim - 0.03) * sn), 0.022, n=5), M["wood_z"], "root", "spoke")
+
+
 def cart(b, M, hay, broken=False):
     before = len(b.verts)
     zc, rim, track = 0.62, 0.52, 0.78
-    # The wheels: a rim, an iron tyre, a hub, ten spokes.
     for s in (-1,) if broken else (-1, 1):
-        x = s * track
-        for rr, rx, ry, mat in ((rim, 0.05, 0.035, M["wood_x"]), (rim + 0.057, 0.012, 0.04, M["iron"])):
-            ring = [((x, rr * math.cos(t), zc + rr * math.sin(t)), rx, ry) for t in (2 * math.pi * i / 20 for i in range(20))]
-            b.add(tube(ring, sub=1, n=6, ref=V((1, 0, 0)), closed=True, caps=(False, False)), mat, "root", "wheel")
-        b.add(tube([((x - 0.13, 0, zc), 0.07, 0.07), ((x - 0.08, 0, zc), 0.1, 0.1), ((x + 0.08, 0, zc), 0.1, 0.1), ((x + 0.13, 0, zc), 0.07, 0.07)],
-                   sub=1, n=10, ref=V((0, 0, 1))), M["wood_x"], "root", "hub")
-        for i in range(10):
-            t = 2 * math.pi * (i + 0.5) / 10
-            c, sn = math.cos(t), math.sin(t)
-            b.add(log((x, 0.08 * c, zc + 0.08 * sn), (x, (rim - 0.03) * c, zc + (rim - 0.03) * sn), 0.022, n=5), M["wood_z"], "root", "spoke")
+        wheel(b, M, s * track, 0, zc, rim)
     b.add(log((-track - 0.15, 0, zc), (track + 0.15, 0, zc), 0.05), M["wood_x"], "root", "axle")
     # The bed: two beams going on forward as the shafts, a plank floor, ladder sides, end boards.
     zf, y0, y1 = zc + 0.2, -1.0, 1.25
@@ -1553,6 +1559,108 @@ def cart(b, M, hay, broken=False):
     tilt = math.atan2(tip.y, -tip.x) + math.asin((zc - 0.05) / tip.length)
     rot, pivot = Matrix.Rotation(tilt, 3, "X"), V((0, 0, zc))
     b.verts[before:] = [pivot + rot @ (p - pivot) for p in b.verts[before:]]
+
+
+def coach(b, M, bow):
+    """A covered wagon: four wheels, plank sides leaning out, a linen cover sagging between five hoops, the driver's seat
+    before it, a box behind; the shafts level, each on a prop near its end, so they stay when the horse has bolted (it
+    stands 3.15 m out of the front, plan town-horses). bow: the Slavic shaft bow with its bells between the shafts' ends."""
+    track, floor, y0, y1 = 0.78, 0.92, -1.45, 1.5
+    for y, rim in ((-0.95, 0.42), (1.0, 0.5)):
+        for s in (-1, 1):
+            wheel(b, M, s * track, y, rim + 0.07, rim)
+        b.add(log((-track - 0.15, y, rim + 0.07), (track + 0.15, y, rim + 0.07), 0.05), M["wood_x"], "root", "axle")
+        b.add(box((0, y, (rim + 0.12 + floor - 0.09) / 2), (0.95, 0.13, floor - 0.09 - rim - 0.12)), M["wood_x"], "root", "bolster")
+    b.add(log((0, -1.0, 0.6), (0, 1.05, 0.62), 0.045), M["wood_y"], "root", "beam")
+    for s in (-1, 1):
+        b.add(log((s * 0.42, y0, floor - 0.08), (s * 0.42, y1, floor - 0.08), 0.055), M["wood_y"], "root", "beam")
+    b.add(box((0, (y0 + y1) / 2, floor), (1.12, y1 - y0, 0.05)), M["planks_y"], "root", "floor")
+    # The sides: three boards each, leaning out, with stakes; the end boards.
+    wide = lambda z: 0.56 + (z - floor) * 0.2  # noqa: E731
+    top = floor + 0.5
+    for s in (-1, 1):
+        for k in range(3):
+            z = floor + 0.1 + 0.165 * k
+            out = V((s * 0.2, 0, 1)).normalized()
+            b.add(slab((s * wide(z), (y0 + y1) / 2 + 0.01 * (k - 1), z), out * 0.076, (0, (y1 - y0) / 2 + 0.03, 0), V((s * out.z, 0, -s * out.x)) * 0.017), M["planks_y"], "root", "side")
+        for y in (y0 + 0.12, -0.45, 0.5, y1 - 0.12):
+            b.add(log((s * (wide(floor - 0.1) + 0.035), y, floor - 0.1), (s * (wide(top + 0.03) + 0.035), y, top + 0.03), 0.026, n=6), M["wood_z"], "root", "stake")
+    for y, h in ((y0, 0.34), (y1, 0.5)):
+        b.add(slab((0, y, floor + h / 2), (0.6, 0, 0), (0, 0, h / 2), (0, 0.018, 0)), M["planks_x"], "root", "board")
+    # The cover on its hoops: up from the sides, nearly round; between two hoops it sags, its ends drawn in a little.
+    c0, c1, rise, half = y0 + 0.2, y1 + 0.12, 1.02, wide(top) + 0.045
+    arch = lambda t, r=0.0: (-(half + r) * math.copysign(abs(math.cos(t)) ** 0.8, math.cos(t)), top - 0.14 + (rise + r) * math.sin(t) ** 0.85)  # noqa: E731
+    hoops = 5
+
+    def cover(u, v):
+        t = math.pi * min(1.0, max(0.0, u))
+        x, z = arch(t)
+        k = v * (hoops - 1)
+        sag = 0.045 * abs(math.sin(math.pi * k)) ** 0.7 * math.sin(t) ** 0.5
+        end = 0.05 * max(0.0, abs(2 * v - 1) - 0.82) / 0.18
+        f = 1 - sag - end * math.sin(t)
+        return V((x * f, c0 + (c1 - c0) * v + 0.02 * math.sin(9 * t) * (abs(2 * v - 1) > 0.95), top - 0.14 + (z - top + 0.14) * f))
+
+    b.add(sheet(cover, 16, 16, thick=0.02), M["linen"], "root", "cover")
+    for k in range(hoops):
+        y = c0 + (c1 - c0) * k / (hoops - 1)
+        y = min(max(y, c0 + 0.05), c1 - 0.05)
+        ring = [((arch(math.pi * i / 14, -0.045)[0], y, arch(math.pi * i / 14, -0.045)[1]), 0.016, 0.02) for i in range(15)]
+        b.add(tube(ring, sub=1, n=6, ref=V((0, 1, 0))), M["wood_x"], "root", "hoop")
+    for s in (-1, 1):  # the cords that tie it down
+        for y in (-0.8, 0.05, 0.9):
+            b.add(log((s * (half + 0.012), y, top - 0.02), (s * (wide(floor + 0.06) + 0.03), y + 0.06, floor + 0.06), 0.007, n=4), M["leather"], "root", "cord")
+    # Within: two benches along the sides, a sack and a bundle; the driver's seat; the box behind on its brackets.
+    for s in (-1, 1):
+        b.add(box((s * 0.36, 0.2, floor + 0.36), (0.3, 2.1, 0.04)), M["planks_y"], "root", "bench")
+    for c, r, mat, seed in (((0.1, 1.05, floor + 0.2), (0.26, 0.22, 0.24), "herb_brown", 3), ((-0.12, 0.65, floor + 0.15), (0.2, 0.3, 0.18), "hay", 5)):
+        b.add(lumpy(ellipsoid(c, r, n=10, rings=6), c, 0.15, 3.0, seed), M[mat], "root", "sack")
+    b.add(box((0, y0 + 0.06, floor + 0.44), (1.2, 0.34, 0.045)), M["planks_x"], "root", "seat")
+    for s in (-1, 1):
+        b.add(box((s * 0.52, y0 + 0.06, floor + 0.22), (0.05, 0.28, 0.4)), M["wood_z"], "root", "seat")
+    b.add(slab((0, y0 - 0.2, floor - 0.02), (0.55, 0, 0), (0, 0.18, 0.09), (0, -0.012, 0.024)), M["planks_x"], "root", "footboard")
+    b.add(box((0, y1 + 0.26, floor + 0.13), (0.95, 0.42, 0.36)), M["planks_x"], "root", "chest")
+    b.add(slab((0, y1 + 0.27, floor + 0.335), (0.505, 0, 0), (0, 0.235, 0), (0, 0, 0.02)), M["planks_x"], "root", "lid")
+    for s in (-1, 1):
+        b.add(box((s * 0.32, y1 + 0.265, floor + 0.14), (0.045, 0.438, 0.375)), M["iron"], "root", "band")
+        b.add(log((s * 0.42, y1 - 0.1, floor - 0.08), (s * 0.42, y1 + 0.46, floor - 0.08), 0.03), M["wood_y"], "root", "bracket")
+    # The shafts: from the front axle, up to the horse's flank, level; their ends drawn in a little.
+    zs, end = 0.86, -4.15
+    for s in (-1, 1):
+        way = [(s * 0.46, -0.95, 0.56), (s * 0.47, -1.5, 0.66), (s * 0.465, -2.05, 0.82), (s * 0.455, -2.6, zs), (s * 0.45, -3.5, zs), (s * 0.41, end, zs + 0.02)]
+        b.add(tube([(p, r, r) for p, r in zip(way, (0.045, 0.045, 0.042, 0.038, 0.036, 0.028))], sub=3, n=8, ref=V((0, 0, 1))), M["wood_y"], "root", "shaft")
+        b.add(log((s * 0.475, -4.0, -0.03), (s * 0.425, -3.95, zs - 0.02), 0.02, n=6), M["wood_z"], "root", "prop")
+        b.add(log((s * 0.40, -3.95, zs - 0.05), (s * 0.50, -3.95, zs - 0.045), 0.016, n=5), M["wood_x"], "root", "prop")
+    b.add(log((-0.5, -1.35, 0.63), (0.5, -1.35, 0.63), 0.04), M["wood_x"], "root", "crossbar")
+    if not bow:
+        return
+    y, foot, high = -3.8, zs + 0.0, 2.12
+    arc = []
+    for i in range(17):
+        t = math.pi * i / 16
+        arc.append(((-0.475 * math.copysign(abs(math.cos(t)) ** 0.62, math.cos(t)), y, foot + (high - foot) * math.sin(t) ** 0.72), 0.028, 0.045 + 0.012 * math.sin(t)))
+    b.add(tube(arc, sub=2, n=8, ref=V((0, 1, 0))), M["paint_red"], "root", "bow")
+    for i in (4, 6, 10, 12):  # carved bands
+        p, q = V(arc[i][0]), V(arc[i + 1][0])
+        b.add(tube([(p, 0.033, 0.06), (p.lerp(q, 0.35), 0.033, 0.06)], sub=1, n=8, ref=V((0, 1, 0))), M["carved"], "root", "band")
+    for s in (-1, 1):
+        ring = [((s * 0.452 + 0.062 * math.cos(t), y + 0.05 * math.cos(t), zs + 0.02 + 0.062 * math.sin(t)), 0.012, 0.03) for t in (2 * math.pi * i / 10 for i in range(10))]
+        b.add(tube(ring, sub=1, n=4, ref=V((0, 1, 0)), closed=True, caps=(False, False)), M["leather"], "root", "loop")
+    b.add(log((0, y, high - 0.02), (0, y, high - 0.1), 0.008, n=5), M["leather"], "root", "strap")
+    b.add(log((-0.13, y, high - 0.1), (0.13, y, high - 0.1), 0.012, n=6), M["iron"], "root", "bar")
+    for x, r in ((-0.105, 0.036), (0.0, 0.046), (0.105, 0.036)):
+        prof = [(0.0, 0.0), (r * 0.45, -0.005), (r * 0.62, -r * 0.5), (r * 0.75, -r * 1.2), (r, -r * 1.8), (r * 0.85, -r * 1.78), (0.0, -r * 0.9)]
+        geo = revolve(prof[::-1], 12)
+        b.add(transform(geo, lambda p, x=x: p + V((x, y, high - 0.115))), M["bronze"], "root", "bell")
+        b.add(ellipsoid((x, y, high - 0.115 - r * 1.8), (0.011, 0.011, 0.014), n=6, rings=4), M["iron"], "root", "clapper")
+
+
+def build_coach(b, M):
+    coach(b, M, False)
+
+
+def build_coach_bow(b, M):
+    coach(b, M, True)
 
 
 def build_cart_broken(b, M):
@@ -3403,6 +3511,8 @@ BUILDERS = {
     "cart": build_cart,
     "cart_hay": build_cart_hay,
     "cart_broken": build_cart_broken,
+    "coach": build_coach,
+    "coach_bow": build_coach_bow,
     "bell_broken": build_bell_broken,
     "barrel": build_barrel,
     "barrel_stack": build_barrel_stack,

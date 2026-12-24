@@ -165,6 +165,8 @@ TEST_CASE("region.map: the errors name the line") {
 	CHECK(anyHas(errorsOf(HEAD + "edge east x 0\n"), "travel days must be 1 or more"));
 	CHECK(anyHas(errorsOf(HEAD + "edge east x 1\nedge east y 1\n"), "6: edge east again"));
 	CHECK(anyHas(errorsOf(HEAD + "monster rat 1 1 count 0\n"), "count must be 1 or more"));
+	CHECK(anyHas(errorsOf(HEAD + "monster rat 1 1 count 2 yaw 90\n"), "no count, no wander")); // plan town-horses
+	CHECK(anyHas(errorsOf(HEAD + "monster rat 1 1 wander 3 yaw 90\n"), "no count, no wander"));
 	CHECK(anyHas(errorsOf(HEAD + "door 1 1 shop x\n"), "expected 'screen', not 'shop'"));
 	CHECK(anyHas(errorsOf(HEAD + "door 1 1 map mine gate x\n"), "expected 'entrance', not 'gate'"));
 	CHECK(anyHas(errorsOf("region r\nheights h.png scale 0 base 0\nsurfaces s.png\n"), "2: scale must be above 0"));

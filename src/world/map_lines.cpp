@@ -256,7 +256,7 @@ std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, 
 		line,
 		errors,
 		withY ? "monster ID X Y Z [count N] [radius METRES] [id KEY]"
-			  : "monster ID X Z [count N] [radius METRES] [wander METRES] [id KEY]"
+			  : "monster ID X Z [count N] [radius METRES] [wander METRES] [yaw DEG] [id KEY]"
 	);
 	const size_t zAt = withY ? 4 : 3;
 	PlacedMonster m{r.word(1), r.number(2, "x"), r.number(zAt, "z"), 1, 0.f, line.number};
@@ -266,6 +266,9 @@ std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, 
 	m.radius = r.optionNumber("radius", 0.f);
 	if (r.has("wander"))
 		m.wander = r.optionNumber("wander", 0.f);
+	const bool stands = r.has("yaw"); // plan town-horses
+	if (stands)
+		m.yaw = r.optionNumber("yaw", 0.f);
 	const std::optional<std::string> key = readLineId(r, line.number, errors);
 	if (!r.ok() || !key)
 		return std::nullopt;
@@ -277,6 +280,12 @@ std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, 
 		);
 		return std::nullopt;
 	}
+	if (stands && (m.count > 1 || m.wander.value_or(0.f) > 0.f)) {
+		errors.add(line.number, "a yaw is for one that stands: no count, no wander");
+		return std::nullopt;
+	}
+	if (stands)
+		m.wander = 0.f;
 	return m;
 }
 

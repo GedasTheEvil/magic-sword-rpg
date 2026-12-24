@@ -351,6 +351,8 @@ Monsters::Monsters(
 			m.health = row->hp;
 			m.hostile = row->temper == Temper::Hostile;
 			m.wander = p.wander.value_or(row->wander);
+			m.standYaw = p.yaw;
+			m.yawDeg = p.yaw.value_or(m.yawDeg);
 			m.aloft = row->flies && row->temper != Temper::Timid;
 			m.flyHeight = m.aloft ? cruiseHeight(world, *row, m.y) : 0.f;
 			if (row->rise > 0.f) {
@@ -692,6 +694,23 @@ void Monsters::think(
 	}
 }
 
+namespace {
+
+// One with a `yaw` in its place, not on its way (plan town-horses): it is not pushed about.
+bool standsFast(const Monster& m) { return m.standYaw && m.state == MonsterState::Idle; }
+
+// The last steps back to its exact place, and the turn to look its way.
+void settle(Monster& m, float standYaw, float seconds) {
+	const float dx = m.homeX - m.x, dz = m.homeZ - m.z;
+	const float share = std::min(1.f, SETTLE_SPEED * seconds / std::max(length(dx, dz), 0.001f));
+	m.x += dx * share;
+	m.z += dz * share;
+	const float turn = SETTLE_TURN * seconds;
+	m.yawDeg += std::clamp(std::remainder(standYaw - m.yawDeg, 360.f), -turn, turn);
+}
+
+} // namespace
+
 std::vector<MonsterEvent>
 Monsters::update(const MonsterGround& world, const Ground& ground, const PartySpot& party, float seconds, Rng& rng) {
 	seconds = std::clamp(seconds, 0.f, MAX_SECONDS);
@@ -800,7 +819,10 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 				m.state = MonsterState::Idle;
 			break;
 		}
-		case MonsterState::Home:
+		case MonsterState::Home: {
+			// An animal at the wander's pace, which its walk clip is timed for: its feet do not slide (plan
+			// town-horses).
+			const float homePace = row.speed * WANDER_PACE * (row.temper == Temper::Timid ? 1.f : 1.5f);
 			m.pathAge -= seconds;
 			if (m.path.empty() && !free && !grid.straight(m.x, m.z, m.homeX, m.homeZ) && m.pathAge <= 0.f) {
 				m.path = grid.path(m.x, m.z, m.homeX, m.homeZ);
@@ -809,10 +831,11 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			if (!m.path.empty() && planDistance(m.x, m.z, m.path.back().x, m.path.back().z) < 0.5f)
 				m.path.pop_back();
 			if (!m.path.empty())
-				walk(world, ground, m, m.path.back().x, m.path.back().z, row.speed * WANDER_PACE * 1.5f, seconds);
+				walk(world, ground, m, m.path.back().x, m.path.back().z, homePace, seconds);
 			else
-				walk(world, ground, m, m.homeX, m.homeZ, row.speed * WANDER_PACE * 1.5f, seconds);
+				walk(world, ground, m, m.homeX, m.homeZ, homePace, seconds);
 			break;
+		}
 		case MonsterState::Lie:
 			break;
 		case MonsterState::Rise:
@@ -822,6 +845,9 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 							std::min(1.f, seconds / left);
 			break;
 		case MonsterState::Idle:
+			if (m.standYaw)
+				settle(m, *m.standYaw, seconds);
+			break;
 		case MonsterState::Dead:
 			break;
 		}
@@ -842,7 +868,8 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			continue;
 		const float dx = m.x - party.x, dz = m.z - party.z, d = length(dx, dz);
 		const float apart = m.radius + BodyTuning::RADIUS;
-		if (d < apart && d > 0.001f) {
+		const bool stands = standsFast(m);
+		if (d < apart && d > 0.001f && !stands) { // one that stands blocks with its box alone
 			m.x = party.x + dx / d * apart;
 			m.z = party.z + dz / d * apart;
 		}
@@ -852,11 +879,13 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 				continue;
 			const float ex = o.x - m.x, ez = o.z - m.z, e = length(ex, ez), want = (m.radius + o.radius) * 0.8f;
 			if (e < want && e > 0.001f) {
-				const float push = (want - e) / 2.f;
-				m.x -= ex / e * push;
-				m.z -= ez / e * push;
-				o.x += ex / e * push;
-				o.z += ez / e * push;
+				// One that stands stays, the other goes all the way; two that stand were placed so.
+				const float mine = stands ? 0.f : (want - e) * (standsFast(o) ? 1.f : 0.5f);
+				const float theirs = standsFast(o) ? 0.f : (want - e) * (stands ? 1.f : 0.5f);
+				m.x -= ex / e * mine;
+				m.z -= ez / e * mine;
+				o.x += ex / e * theirs;
+				o.z += ez / e * theirs;
 			}
 		}
 	}

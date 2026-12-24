@@ -820,7 +820,7 @@ TEST_CASE(
 
 TEST_CASE("animal-click-no-attack: a click refuses a timid monster alone, naming it") {
 	const Tables& tables = shipped().tables;
-	for (const char* id : {"cow", "goat", "dog", "dog_laika", "donkey", "hen", "crow", "sparrow"}) {
+	for (const char* id : {"cow", "goat", "dog", "dog_laika", "donkey", "horse", "hen", "crow", "sparrow"}) {
 		CAPTURE(id);
 		const MonsterRow* row = tables.monster(id);
 		REQUIRE(row != nullptr);

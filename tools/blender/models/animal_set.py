@@ -32,6 +32,7 @@ import numpy as np
 from mathutils import Matrix
 from mathutils import Vector as V
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -90,11 +91,24 @@ SPECS = {
         puff=[("Torso", -1, 0.02)], forelock=True,
         cards=[("mane", 90, 0.09, 0.06, 0.9, 0), ("Tail5", 20, 0.16, 0.05, 0.12, 0), ("Tail6", 24, 0.17, 0.055, 0.15, 0), ("Tail7", 24, 0.17, 0.055, 0.15, 0)],
         clips={"": ("Walk", None), "_run": ("Gallop", None), "_die": ("Death", 1.8), "_idle": (("Idle", "Eating"), 10.0)}),
+    # The small sturdy horse of the medieval Baltic (plan town-horses); a taller one is its row's `size`. coats: more
+    # textures on the same UVs, <name><suffix>.png. Its harness is built and unwrapped with it, so horse_harnessed
+    # shares every coat; the plain one leaves its faces out.
+    "horse": dict(
+        blend="Horse", height=(1.35, 3.3), size=1024, speed=3.5, eye=0.022, coats={"": "horse", "_bay": "horse_bay", "_dark": "horse_dark"},
+        mats={"Main_Light": "light", "Main_Dark": "light", "Hair": "dark", "Hooves": "hoof", "Muzzle": "nose", "Eye_Black": "eye", "Eye_White": "eye"},
+        puff=[("Torso", -1, 0.05), ("Torso", 0, 0.012), ("Neck", 0, 0.02), ("FrontUpperLeg", 0, 0.01), ("BackUpperLeg", 0, 0.008), ("FrontLowerLeg", 0, 0.007),
+              ("BackLowerLeg", 0, 0.007), ("IK", 0, 0.006), ("Tail", 0, 0.012), ("Tail5", 0, 0.014), ("Tail6", 0, 0.02)],
+        tail=1.12, forelock=True, mane=dict(length=0.24, out=0.016), harness=True, wears=False,
+        cards=[("manes", 210, 0.13, 0.075, 0.05, 0), ("forelock", 40, 0.09, 0.045, 0.02, 0), ("Tail4", 30, 0.2, 0.07, 0.08, 0), ("Tail5", 50, 0.22, 0.075, 0.08, 0),
+               ("Tail6", 60, 0.24, 0.075, 0.08, 0), ("Tail7", 60, 0.24, 0.07, 0.1, 0), ("IKFront", 26, 0.05, 0.035, 0.12, 0), ("IKBack", 26, 0.05, 0.035, 0.12, 0)],
+        clips={"": ("Walk", None), "_run": ("Gallop", None), "_die": ("Death", 1.9), "_idle": (("Idle", "Eating"), 11.0)}),
 }
+SPECS["horse_harnessed"] = dict(SPECS["horse"], wears=True, clips=dict(SPECS["horse"]["clips"], _idle=(("Idle", "Idle_2"), 8.0)))
 
 
 def spec_coat(name):
-    return SPECS[name].get("coat", name)
+    return SPECS[name].get("coat", "horse" if name == "horse_harnessed" else name)
 
 
 def source_dir():
@@ -412,7 +426,8 @@ def cut_mouth(s, ob, rest, parts):
 
 
 class Extras:
-    """Parts added as built (eyeballs, fangs, the tongue, the udder), of the half: vertices, faces, bone, part."""
+    """Parts added as built (eyeballs, fangs, the tongue, the udder, a mane, a harness), of the half: vertices, faces,
+    bone (None: it moves with the skin nearest to it), part."""
 
     def __init__(self):
         self.v, self.f, self.bone, self.part, self.extra = [], [], [], [], {}
@@ -438,14 +453,200 @@ def eyeball(ex, eye, enor, r, head):
     ex.add(geo, head, "eye", gaze=[math.acos(max(-1, min(1, x.dot(axis)))) for x in d], glint=[math.acos(max(-1, min(1, x.dot(light)))) for x in d])
 
 
+# ---------------------------------------------------------------- the horse's mane and harness (plan town-horses)
+
+
+class Skin:
+    """The sculpted animal without its tail, both halves, to lay things on."""
+
+    def __init__(self, ob):
+        p = coords(ob.data)
+        tail = [region(g, "Tail") > 0.3 for g in vert_groups(ob)]
+        m, faces = len(p), [tuple(f.vertices) for f in ob.data.polygons if not all(tail[i] for i in f.vertices)]
+        self.tree = BVHTree.FromPolygons([V(x) for x in np.concatenate([p, p * (-1, 1, 1)])], faces + [tuple(i + m for i in reversed(f)) for f in faces])
+
+    def outer(self, c, d):
+        """The outermost point of the skin from c along d, and its normal."""
+        d = d.normalized()
+        h = self.tree.ray_cast(c + d * 1.5, -d, 1.5)
+        return (h[0], h[1]) if h[0] is not None else (c.copy(), d)
+
+    def near(self, q):
+        """The nearest point of the skin and its normal, turned outward to q's side when q is outside."""
+        h = self.tree.find_nearest(q)
+        return h[0], h[1]
+
+    def loop(self, top, bottom, a0=0.0, a1=180.0, n=20, at=0.5):
+        """A path on the skin in the plane through x and the points top and bottom (y, z), from top (0 degrees) over the
+        animal's left side to bottom (180), seen from the point `at` of the way between them."""
+        t, b = V((0, *top)), V((0, *bottom))
+        c, up = t.lerp(b, at), (t - b).normalized()
+        out = []
+        for i in range(n + 1):
+            a = math.radians(a0 + (a1 - a0) * i / n)
+            q, nn = self.outer(c, up * math.cos(a) + V((1, 0, 0)) * math.sin(a))
+            out.append((V((max(q.x, 0.0) if i not in (0, n) or 0 < a < math.pi - 1e-6 else 0.0, q.y, q.z)), nn))
+        return out
+
+
+def strap(skin, path, width, thick, lay=True):
+    """A flat band along the path [(point, normal)]: its top and its two edges down to the skin; lay: every edge's point
+    laid on the skin."""
+    vs, fs = [], []
+    for i, (p, n) in enumerate(path):
+        t = (path[min(i + 1, len(path) - 1)][0] - path[max(i - 1, 0)][0]).normalized()
+        side = n.cross(t).normalized()
+        for k in (-0.5, 0.5):
+            q = p + side * width * k
+            nn = n
+            if lay:
+                q, nn = skin.near(q + n * 0.01)
+                nn = (nn + n).normalized()
+            if abs(p.x) < 1e-6:
+                q, nn = V((0, q.y, q.z)), V((0, nn.y, nn.z)).normalized()
+            vs += [q - nn * 0.004, q + nn * thick]
+    for i in range(len(path) - 1):
+        a, b = 4 * i, 4 * i + 4
+        fs += [(a + 1, b + 1, b + 3, a + 3), (a, b, b + 1, a + 1), (a + 3, b + 3, b + 2, a + 2)]
+    # Turned outward: the first top face's normal along the path's.
+    f = fs[0]
+    nor = (vs[f[1]] - vs[f[0]]).cross(vs[f[2]] - vs[f[0]])
+    if nor.dot(path[0][1]) < 0:
+        fs = [x[::-1] for x in fs]
+    return vs, fs
+
+
+def ring(c, r, thick, axis, n=12):
+    ref = axis.orthogonal().normalized()
+    o = axis.cross(ref)
+    return tube([(c + ref * r * math.cos(a) + o * r * math.sin(a), thick, thick) for a in (2 * math.pi * k / n for k in range(n))], sub=1, n=5,
+                ref=axis, closed=True, caps=(False, False))
+
+
+def hang_mane(ex, skin, s, rest, seed=4):
+    """The mane falling on both sides of the neck: a sheet from the crest, each hair's way down the skin traced, its lower
+    edge uneven; the cards break it up."""
+    R = np.random.default_rng(seed)
+    a, b = rest.bones["Neck1"].translation, rest.bones["Head"].translation
+    along = (b - a).normalized()
+    up = V((1, 0, 0)).cross(along)
+    up = up if up.z > 0 else -up
+    n, rows = 22, 9
+    vs, fs, low = [], [], []
+    for i in range(n + 1):
+        u = 0.2 + 0.88 * i / n
+        p, nn = skin.outer(a.lerp(b, u) - up * 0.02, up)
+        ln = s["mane"]["length"] * (0.55 + 0.45 * min(1.0, 4 * (1.05 - abs(2 * u - 0.95)))) * R.uniform(0.82, 1.12)
+        q, d = V((0, p.y, p.z)), V((1, 0, 0))
+        for k in range(rows + 1):
+            off = s["mane"]["out"] * (0.5 + 0.5 * min(1.0, k / 2)) + 0.006 * math.sin(i * 1.9 + k * 0.6)
+            vs.append(q + nn * off if k else V((0, q.y, q.z)) + V((0, nn.y, nn.z)) * 0.012)
+            low.append(0.15 + 0.85 * (k / rows) ** 2)
+            fall = V((0.55 if k < 2 else 0.0, 0.18, -1.0))
+            d = fall - nn * fall.dot(nn)
+            h, nn = skin.near(q + d.normalized() * ln / rows + nn * 0.02)
+            q = V((max(h.x, 0.004), h.y, h.z))
+            if nn.x < 0:
+                nn = V((-nn.x, nn.y, nn.z))
+    w = rows + 1
+    for i in range(n):
+        for k in range(rows):
+            f = (i * w + k, (i + 1) * w + k, (i + 1) * w + k + 1, i * w + k + 1)
+            m = (vs[f[1]] - vs[f[0]]).cross(vs[f[3]] - vs[f[0]])
+            fs.append(f if m.x + 0.3 * m.z > 0 else f[::-1])
+    ex.add((vs, fs), None, "dark", manes=low)
+
+
+def put_harness(ex, skin, s, rest):
+    """A collar with wooden hames, a back pad with its girth, traces to a breeching round the haunches, a bridle with a
+    snaffle bit and reins; places in the source's (y, z), measured on its picture."""
+    k = s["height"][0] / s["height"][1]
+    at = lambda y, z: (-y * k, z * k)  # noqa: E731
+    top, bottom = at(-1.32, 3.35), at(-1.84, 2.22)
+    path = skin.loop(top, bottom, n=26)
+    fwd = V((0, 1, 0.35)).normalized()
+    pad = [(p + n * 0.02, 0.036 + 0.012 * math.sin(math.pi * i / 26), 0.042) for i, (p, n) in enumerate(path)]
+    for i in (0, -1):
+        pad[i] = (V((0, pad[i][0].y, pad[i][0].z)), *pad[i][1:])
+    ex.add(tube(pad, sub=1, n=9, ref=fwd, caps=(False, False)), None, "leather")
+    hames = [(p + n * 0.05 + fwd * 0.012, 0.012, 0.016) for p, n in path[1:-2]]
+    ex.add(tube(hames, sub=1, n=6, ref=fwd), None, "wood")
+    tug = path[15]
+    ex.add(ring(tug[0] + tug[1] * 0.07, 0.022, 0.006, tug[1]), None, "metal")
+    girth = skin.loop(at(-0.72, 3.2), at(-0.72, 1.9), n=24)
+    ex.add(strap(skin, girth, 0.05, 0.008), None, "leather")
+    ex.add(strap(skin, girth[:8], 0.13, 0.022), None, "leather")
+    # The trace from the collar's ring along the flank, on round the haunches as the breeching.
+    c = V((0, *at(0.5, 2.3)))
+    flank = []
+    for i in range(31):
+        g = math.radians(-58 + 148 * i / 30)
+        p, n = skin.outer(c, V((math.cos(g), -math.sin(g), 0)))
+        flank.append((V((0, p.y, p.z)) if i == 30 else p, V((0, -1, 0)) if i == 30 else n))
+    ex.add(strap(skin, flank, 0.045, 0.01), None, "leather")
+    ex.add(strap(skin, [(tug[0], tug[1])] + [(q, m) for q, m in (skin.near(tug[0].lerp(flank[0][0], x / 5) + V((0.05, 0, 0))) for x in range(1, 6))], 0.04, 0.01),
+           None, "leather")
+    hip = skin.loop(at(1.0, 3.2), at(1.0, 1.9), 0, 108, n=14)
+    ex.add(strap(skin, hip, 0.035, 0.008), None, "leather")
+    # The strap down the back from the pad to the croup.
+    back = [skin.outer(V((0, *at(-0.72 + 1.72 * i / 10, 2.6))), V((0, 0, 1))) for i in range(11)]
+    ex.add(half_strap(back, 0.018, 0.008), None, "leather")
+    # The bridle, stiff on the head.
+    poll, mouth, nose = at(-2.45, 4.45), at(-3.2, 3.5), at(-2.98, 4.05)
+    cheek = skin.loop(poll, mouth, 0, 142, n=16)
+    ex.add(strap(skin, cheek, 0.02, 0.006), "Head", "leather")
+    ex.add(strap(skin, skin.loop(nose, at(-2.85, 3.42), n=16), 0.022, 0.006), "Head", "leather")
+    ex.add(strap(skin, skin.loop(at(-2.72, 4.45), at(-2.55, 3.6), 0, 62, n=8), 0.02, 0.006), "Head", "leather")
+    bit = cheek[-1][0] + cheek[-1][1] * 0.012
+    ex.add(ring(bit, 0.026, 0.005, cheek[-1][1]), "Head", "metal")
+    to, way = girth[5][0] + girth[5][1] * 0.03, []
+    for i in range(13):
+        q = bit.lerp(to, i / 12)
+        h, n = skin.near(q)
+        n = n if n.x > 0 else V((-n.x, n.y, n.z))
+        if (q - h).dot(n) < 0.03:
+            q = h + n * 0.03
+        way.append((q, 0.007, 0.005))
+    ex.add(tube(way, sub=1, n=5, ref=V((0, 0, 1))), None, "leather")
+
+
+def half_strap(path, half, thick):
+    """The half (x >= 0) of a band along the back's middle."""
+    vs, fs = [], []
+    for p, n in path:
+        up = V((0, n.y, n.z)).normalized()
+        p = V((0, p.y, p.z))
+        vs += [p + up * thick, p + up * (thick - 0.001) + V((half, 0, 0)), p - up * 0.006 + V((half, 0, 0))]
+    for i in range(len(path) - 1):
+        a, b = 3 * i, 3 * i + 3
+        for f in ((a, a + 1, b + 1, b), (a + 1, a + 2, b + 2, b + 1)):
+            nn = (vs[f[1]] - vs[f[0]]).cross(vs[f[2]] - vs[f[0]])
+            fs.append(f if nn.z + nn.x > 0 else f[::-1])
+    return vs, fs
+
+
 def join_extras(ob, parts, ex, extra_names):
     me = ob.data
     n0 = len(me.vertices)
     bm = bmesh.new()
     bm.from_mesh(me)
     dl = bm.verts.layers.deform.verify()
+    tree = KDTree(n0)
+    skin = vert_groups(ob)
+    for i, v in enumerate(me.vertices):
+        if region(skin[i], "Tail") < 0.05:  # nothing hangs on the tail: the breeching passes near it
+            tree.insert(v.co, i)
+    tree.balance()
     vs = [bm.verts.new(c) for c in ex.v]
     for v, b in zip(vs, ex.bone):
+        if b is None:
+            near = tree.find_n(v.co, 6)
+            tot = sum(1 / (d + 0.01) for _, _, d in near)
+            for _, i, d in near:
+                for n, w in skin[i].items():
+                    gi = ob.vertex_groups[n].index
+                    v[dl][gi] = v[dl].get(gi, 0.0) + w / (d + 0.01) / tot
+            continue
         g = ob.vertex_groups.get(b) or ob.vertex_groups.new(name=b)
         v[dl][g.index] = 1.0
     for f in ex.f:
@@ -460,7 +661,7 @@ def join_extras(ob, parts, ex, extra_names):
     for i, p in enumerate(ex.part):
         out.setdefault(p, np.zeros(n))[n0 + i] = 1.0
     for k in extra_names:
-        a = np.full(n, 9.0)
+        a = np.full(n, 0.0 if k == "manes" else 9.0)
         for i, x in ex.extra.get(k, {}).items():
             a[n0 + i] = x
         out[k] = a
@@ -559,9 +760,25 @@ def attributes(s, ob, parts, rest, mouth, n0, extra_names):
     for k in extra_names:
         a[k] = parts[k]
     a["flow"] = flow_field(rest, g, n, blur)
+    a["worn"] = sum(a[k] for k in animal_coat.HARNESS)
     me.calc_loop_triangles()
-    a["ao"] = blur(occlusion(p, n, [tuple(f.vertices) for f in me.polygons], 0.28 * s["height"][0]), 1)
+    faces = [tuple(f.vertices) for f in me.polygons]
+    if s.get("mane"):
+        a["dark"] = np.maximum(a["dark"], animal_coat.step(0.3, 0.8, reg("Tail2", "Tail3", "Tail4", "Tail5", "Tail6", "Tail7")))
+        # The crest's and the mane's hair falls to the side; the forelock is what of it lies on the head.
+        w = ((a["dark"] > 0.3) & (a["tail"] < 0.1))[:, None]
+        f = np.array([0.5, 0.18, -1.0]) - n * (n @ np.array([0.5, 0.18, -1.0]))[:, None]
+        f /= np.linalg.norm(f, axis=1, keepdims=True) + 1e-9
+        a["flow"] = np.where(w, f, a["flow"])
+        a["forelock"] = a["dark"] * (a["manes"] <= 0) * (a["tail"] < 0.1) * (p[:, 1] > hb.translation.y - 0.03)
+        fore = np.array([0.15, 1.0, -0.5]) - n * (n @ np.array([0.15, 1.0, -0.5]))[:, None]  # down the forehead
+        a["flow"] = np.where(a["forelock"][:, None] > 0.3, fore / (np.linalg.norm(fore, axis=1, keepdims=True) + 1e-9), a["flow"])
+    # The harness throws no shadow into the coat: the plain horse wears the same texture.
+    bare = [f for f in faces if a["worn"][list(f)].max() < 0.5]
+    a["ao"] = blur(occlusion(p, n, bare, 0.28 * s["height"][0]), 1)
     a["ao"] = np.clip(a["ao"] * 1.12, 0, 1)
+    if s.get("mane"):  # the fold before the haunch is a slit in the cage: no black line in it
+        a["ao"] = np.maximum(a["ao"], 0.62 * (a["leg"] + (1 - a["head"]) > 0.5))
     a["eye"] = (parts["eye"] > 0.5).astype(float) * (np.arange(len(p)) >= n0)
     return a, g
 
@@ -577,7 +794,9 @@ def fur_cards(s, name, a, g, me, R):
     area = np.linalg.norm(np.cross(p[tris[:, 1]] - p[tris[:, 0]], p[tris[:, 2]] - p[tris[:, 0]]), axis=1)
     roots = []
     for prefix, count, ln, wd, lift, side in s["cards"]:
-        if prefix in a:
+        if prefix == "manes" or prefix == "forelock":
+            w = a[prefix]
+        elif prefix in a:
             w = a[prefix] * (a["snout"] < 0.01) * (p[:, 1] < a["eyey"][0] - 0.035)
         elif prefix == "mane":  # upright along the crest
             w = a["dark"] * (a["tail"] < 0.1) * (a["ear"] < 0.1) * (p[:, 2] > 0.8 * s["height"][0]) * (np.abs(p[:, 0]) < 0.03)
@@ -588,7 +807,7 @@ def fur_cards(s, name, a, g, me, R):
             if prefix == "Torso":
                 w *= animal_coat.step(-0.2, -0.75, a["nor"][:, 2]) + animal_coat.step(0.45, 0.85, a["nor"][:, 2]) * 0.8
         w = w * by_side(a["nor"], side) * (skin < 0.05) * (a["ear"] < 0.3)
-        if prefix not in ("cheek", "poll", "mane"):
+        if prefix not in ("cheek", "poll", "mane", "manes", "forelock"):
             w *= a["head"] < 0.35
         pw = area * w[tris].mean(1) * (w[tris].min(1) > 0.02)
         if pw.sum() <= 0:
@@ -610,6 +829,11 @@ def fur_cards(s, name, a, g, me, R):
     for _ in range(12):
         own = np.argmin(((col[:, None] - cen[None]) ** 2).sum(2), 1)
         cen = np.array([col[own == k].mean(0) if (own == k).any() else cen[k] for k in range(K)])
+    # The other coats on the same cards: each tile's colour as that coat has it there.
+    cen = {"": cen}
+    for suffix, coat in s.get("coats", {}).items():
+        c2 = animal_coat.colours(coat, at) * (0.8 + 0.2 * at["ao"])[:, None]
+        cen[suffix] = np.array([c2[own == k].mean(0) if (own == k).any() else c2.mean(0) for k in range(K)])
     vs, fs, uvs, ns, ws = [], [], [], [], []
     for i, (t, w, ln, wd, lift) in enumerate(roots):
         n, f = V(at["nor"][i]), V(at["flow"][i])
@@ -669,13 +893,16 @@ def whole(s, name, half, a, g, R, coll):
                     w[b2] = w.get(b2, 0) + x
             ws.append(w)
     fs, uvs = [], []
+    bare = s.get("harness") and not s["wears"]
     for sd in (0, 1):
         for f in me.polygons:
+            if bare and a["worn"][list(f.vertices)].min() > 0.5:
+                continue
             loop = [(idx[sd, me.loops[l].vertex_index], tuple(uvl[l].uv)) for l in f.loop_indices]
             loop = loop[::-1] if sd else loop
             fs.append([x[0] for x in loop])
             uvs += [x[1] for x in loop]
-    tiles = []
+    tiles = {}
     if s.get("cards"):
         first = fur_cards(s, name, a, g, me, R)
         for sd in (0, 1):
@@ -689,6 +916,12 @@ def whole(s, name, half, a, g, R, coll):
                 f = f[::-1] if sd else f
                 fs.append([i + k0 for i in f])
                 uvs += [cu[i] for i in f]
+    if bare:  # the harness' corners, now loose, go
+        used = np.zeros(len(vs), bool)
+        used[[i for f in fs for i in f]] = True
+        new = np.cumsum(used) - 1
+        vs, ns, ws = ([x for x, u in zip(xs, used) if u] for xs in (vs, ns, ws))
+        fs = [[int(new[i]) for i in f] for f in fs]
     out = bpy.data.meshes.new(name)
     out.from_pydata(vs, [], fs)
     layer = out.uv_layers.new(name="UVMap")
@@ -876,7 +1109,7 @@ def build(bake=True, name=None, tex_path=None):
     s = SPECS[name]
     R = np.random.default_rng(5)
     H = s["height"][0]
-    REVIEW_VIEW = {"target": (0, 0.05 * H, 0.55 * H), "ortho": 2.7 * H, "res": (640, 430)}
+    REVIEW_VIEW = {"target": (0, 0.05 * H, 0.55 * H), "ortho": 2.7 * H, "res": (900, 620)}
     coll = common.clear_collection(name + "_new")
     src, src_rig, acts, objs = load_source(s)
     rest = Rest(s, src_rig)
@@ -908,11 +1141,20 @@ def build(bake=True, name=None, tex_path=None):
         for dy in (-0.055, 0.055):
             q = c + V((0.05, dy, -0.09))
             ex.add(tube([(q, 0.015, 0.015), (q - V((0, 0, 0.045)), 0.011, 0.011), (q - V((0, 0, 0.055)), 0.004, 0.004)], sub=1, n=7, ref=V((0, 1, 0))), "Back", "udder")
-    parts, n0 = join_extras(half, parts, ex, ("gaze", "glint"))
+    extra_names = ("gaze", "glint")
+    if s.get("mane"):
+        skin = Skin(half)
+        hang_mane(ex, skin, s, rest)
+        put_harness(ex, skin, s, rest)
+        extra_names += ("manes",)
+    parts, n0 = join_extras(half, parts, ex, extra_names)
     unwrap(half)
-    a, g = attributes(s, half, parts, rest, mouth, n0, ("gaze", "glint"))
+    a, g = attributes(s, half, parts, rest, mouth, n0, extra_names)
     obj, tiles = whole(s, name, half, a, g, R, coll)
     skin_count = 2 * len(half.data.vertices) - int((np.abs(a["pos"][:, 0]) < 1e-6).sum())
+    if s.get("harness") and not s["wears"]:
+        worn = a["worn"] > 0.5
+        skin_count -= 2 * int(worn.sum()) - int((worn & (np.abs(a["pos"][:, 0]) < 1e-6)).sum())
     rig = make_rig(name, rest, [v.name for v in obj.vertex_groups], coll)
     common.rig_object(obj, rig)
     CLIPS[name] = make_clips(s, name, rest, src_rig, acts, obj, skin_count, rig)
@@ -924,10 +1166,23 @@ def build(bake=True, name=None, tex_path=None):
         uv = np.zeros(len(me.loops) * 2)
         me.uv_layers.active.data.foreach_get("uv", uv)
         npz = os.path.join(bpy.app.tempdir, name + ".npz")
-        np.savez(npz, name=spec_coat(name), size=s["size"], tri=np.array([t.vertices[:] for t in me.loop_triangles]),
-                 uv=uv.reshape(-1, 2)[np.array([t.loops[:] for t in me.loop_triangles])], tiles=np.array(tiles), **{"a_" + k: v for k, v in a.items()})
-        tex_path = common.placed(tex_path) if tex_path else os.path.join(bpy.app.tempdir, name + "_preview.png")
-        subprocess.run(["/usr/bin/python3", "-I", os.path.join(HERE, "animal_coat.py"), npz, tex_path], check=True)
+        tris = me.loop_triangles
+        corner_uv = uv.reshape(-1, 2)[np.array([t.loops[:] for t in tris])]
+
+        def paint(coat, tile_colours, path):
+            np.savez(npz, name=coat, size=s["size"], tri=np.array([t.vertices[:] for t in tris]), uv=corner_uv, tiles=np.array(tile_colours), **{"a_" + k: v for k, v in a.items()})
+            subprocess.run(["/usr/bin/python3", "-I", os.path.join(HERE, "animal_coat.py"), npz, path], check=True)
+
+        shown = os.environ.get("ANIMAL_COAT", "")  # a review's coat: a suffix of the spec's `coats`
+        if tex_path:  # every coat; horse_harnessed has none of its own, it wears the horse's
+            stem = os.path.splitext(tex_path)[0]
+            for suffix, coat in ({} if s.get("wears") else s.get("coats", {"": spec_coat(name)})).items():
+                paint(coat, tiles.get(suffix, []), common.placed(stem + suffix + ".png"))
+            tex_path = common.placed(os.path.join(TEX_DIR, "horse.png") if s.get("wears") else tex_path)
+        else:
+            tex_path = os.path.join(bpy.app.tempdir, name + "_preview.png")
+            coat = SPECS[spec_coat(name)]["coats"][shown] if shown else spec_coat(name)
+            paint(coat, tiles.get(shown, []), tex_path)
         mat = bpy.data.materials.new(name + "_baked")
         nt = mat.node_tree
         node = nt.nodes.new("ShaderNodeTexImage")

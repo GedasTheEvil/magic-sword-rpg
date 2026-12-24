@@ -1,6 +1,6 @@
 # Laumkiemis: roads that arrive, whole fences, boats and horses
 
-Status: draft 2026-12-24, size S, needs [town-props](town-props.feature.draft.opus.md), [town-horses](town-horses.feature.draft.opus.md) first.
+Status: draft 2026-12-24, size S, needs [town-props](town-props.feature.draft.opus.md), [town-horses](town-horses.feature.md) first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: small fixes on the first map a player sees.

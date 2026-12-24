@@ -27,9 +27,9 @@
 # Plan kernave-north-wall: the hill forts' sides turf, rock and moss only in patches; the lane of the new quarter painted
 # road, 349,257 to the ramp road at 287,284 and a branch to 273,251; the kitchen gardens' beds painted field; flattened
 # under the four new houses.
-# Kept free for later plans (town-horses, town-props, peoples-outbuildings): the paddock (304 to 330, 241 to 254, its gap
-# at 321,254.5) for the duke's horses; the grass by the stable, 289 to 293, 354 to 372 (a harnessed coach) and south of it
-# to the wall (274 to 288, 369 to 377); the market square (296 to 324, 296 to 324) for stalls; the lane's north side at
+# The duke's horses graze in the paddock (304 to 330, 241 to 254, its gap at 321,254.5), the coach stands on the grass by
+# the stable, 289 to 293, 358 to 372 (plan town-horses). Kept free for later plans (town-props, peoples-outbuildings): the
+# grass south of the stable to the wall (274 to 288, 369 to 377); the market square (296 to 324, 296 to 324) for stalls; the lane's north side at
 # 332 to 335, 243 to 255 (a hay barn, a trough); by the gates' inner sides, a sign: 353,247 (north), 238,314 (west),
 # 382,307 (east), 299,374 (south). The roads, the lanes, the gates and the fences' gaps stay free.
 region kernave
@@ -240,8 +240,8 @@ monster hen 300 276 count 4 radius 2 wander 5
 monster hen 270 330 count 3 radius 2 wander 4
 monster dog 312 322 wander 6
 monster dog 262 300 wander 8
-# A carter's donkey (plan animal-models), in the duke's paddock until his horses come (plan town-horses).
-monster donkey 313 249 wander 3
+# A carter's donkey (plan animal-models) by his cart; the paddock is the duke's horses' (plan town-horses, below).
+monster donkey 302.2 258.6 yaw 216
 monster sparrow 314 314 count 4 radius 3 wander 4
 monster cow 170 280 count 3 radius 4 wander 4
 monster goat 182 342 count 2 radius 2 wander 3.5
@@ -1429,3 +1429,13 @@ door 340.38 343.32 screen zlata_house yaw 318
 door 352.98 354.72 screen miller_house yaw 318
 door 306.35 351.00 screen slavic_house yaw 90
 door 218.67 227.11 screen guards_house yaw 315
+
+# Plan town-horses: the coach by the stable, ready to leave by the south gate, its horse in the shafts (3.15 m out of the
+# wagon's front, the wagon's yaw + 180); two horses at the stable's rail, the door and the road clear; the duke's three in
+# the paddock behind the north gate.
+decor coach 291.6 366.9 yaw 351.3
+monster horse_harnessed 291.12 370.01 yaw 171.3
+monster horse 292 359.9 yaw 81.3
+monster horse_bay 291.75 361.6 yaw 81.3
+monster horse_bay 311 247 count 2 radius 2.5 wander 4
+monster horse 320 248.5 wander 5

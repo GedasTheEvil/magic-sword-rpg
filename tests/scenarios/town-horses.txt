@@ -1,0 +1,26 @@
+# town-horses: a horse in the shafts of its coach blocks the way and is not pushed out of them; hit, it bolts, the wagon
+# stays, and the party walks through where the horse stood.
+map test-animals
+size 640x360
+at 87.15 75.8
+face 180
+time 11:00
+weather clear
+wait 5
+hold W 800ms
+wait 2
+expect z < 77.6
+shot coach
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+expect hostile == 0
+shot bolted
+hold W 1s
+wait 2
+expect z > 78

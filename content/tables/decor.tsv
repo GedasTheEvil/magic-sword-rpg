@@ -22,6 +22,8 @@
 # (windmill_post, placed nowhere yet) with its trestle up to the body and its ladder and tail pole behind; the stable with the house, the hay rack and the
 # hitching rail; the flower beds with a box low enough to jump over; the carts with their bed and wheels, the shafts
 # low in front (+Z); the barrels with the box round their model.
+# The coaches (plan town-horses): the covered wagon alone blocks, not its shafts (the horse must get out of them); the horse
+# stands 3.15 m out of its front, at the wagon's yaw + 180. coach_bow: the Slavic one, a shaft bow with bells.
 # The magic guilds (plan magic-guilds, same script): the Guild of Fire blocks with its house on the plinth and its two
 # door posts (the steps before them a step high, walked up); its flame is an `altar` placed in front of it. The Guild
 # of Air with its tower (the gallery above the party's head).
@@ -98,6 +100,8 @@ flower_bed_long	Flower bed	flower_bed_long				2.5 0.9 0.6
 cart	Cart	cart				1.9 2.3 1.6 0 -0.12; 0.9 2.1 0.6 0 2.05
 cart_hay	Hay cart	cart_hay				1.9 2.3 1.9 0 -0.12; 0.9 2.1 0.6 0 2.05
 cart_broken	Broken cart	cart_broken				1.9 2.3 1.4 0 -0.12; 0.9 1.0 0.5 0 1.5
+coach	Coach	coach				1.8 3.6 2.3 0 -0.2
+coach_bow	Coach	coach_bow				1.8 3.6 2.3 0 -0.2
 bell_broken	Broken bell	bell_broken
 barrel	Beer barrel	barrel				
 barrel_stack	Beer barrels	barrel_stack				

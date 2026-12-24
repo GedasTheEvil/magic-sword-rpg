@@ -910,7 +910,9 @@ ground under water), field, forest, moss (plan village-map: ploughed earth, the 
 one cell's centre to the next. `start X Z [yaw DEG]` is where `bin/game --map` puts the party without `--at` (yaw 0
 looks north, 90 west). `decor ID` is a row of `content/tables/decor.tsv` (its model in metres), `monster ID` a row of
 `monsters.tsv` (its model, texture and size); an unknown id is a load error with its line. A size over 256 cells, a
-surface index without its legend line and a placed thing outside the region are load errors. A `monster` line (indoors
+surface index without its legend line and a placed thing outside the region are load errors. `monster ID X Z ... yaw DEG` (plan
+town-horses): one that stands, no `count`, no `wander`: it looks that way (0 north, 90 west), is not pushed off its place
+and comes back to it after a flight. A `monster` line (indoors
 too), an `item` or a `forage` line may end in `id KEY` (lower-case letters, digits, `_`; once per map and kind): the stable key a save
 names its kills and picks by (plan game-state-complete; development.md, Saved data). Without one the key is the row id
 and its ordinal among that row's lines (`rat:2`), so a line added before another of the same row moves the later
@@ -1214,6 +1216,14 @@ Two kinds of dog (plan animal-models, the user 2026-12-23), alike but for looks:
 and the bigger wolf-grey **laika** (`dog_laika`), a northern hunting dog; mixed in every town, more laikas in the Slavic
 north. No husky masks, no Shiba white: dogs of this land. **Donkeys** are rare here: one by a carter's cart in Kernavė,
 one by the traders' carts in Belozersk.
+
+**Horses and coaches** (plan town-horses, the user 2026-12-23; the agent's choices, open to change): the forest horse of
+these lands, small (1.35 m at the withers), sturdy, full of mane, a dun (`horse`) or a bay (`horse_bay`); the Order's is
+dark and taller (`horse_dark`, 1.55 m). `horse_harnessed` (a bay; `_dun`, `_dark`) wears a collar, traces and a bridle and
+stands before a covered wagon, decor `coach` or the Slavic `coach_bow` with its shaft bow and bells: 3.15 m out of the
+wagon's front, its yaw the wagon's + 180. All are timid animals: nobody rides or buys one. A hit horse bolts, the wagon
+stays with its shafts on their props, and once the party is gone the horse walks back between them. A stable has one
+coach ready and a horse or two at its rail, clear of its door and of the road. The coach does not drive on the roads.
 
 **Wolves** (plan wolves, 2026-12-23; the agent's choices, open to change): the first wild monster of this world's forests, a
 family of three on one model (`animal_set.py`; the coats `tools/textures/wolves.py`): the **wolf**, the bigger, darker

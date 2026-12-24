@@ -30,7 +30,7 @@ What is wrong:
   3 m), so the pieces need no terrain work. The pirtis (334,177) and the river stay outside.
 * **What it encloses**:
   * the duke's horse paddock, fenced, a gap for its gate, about 306 to 330, 243 to 256: the stable's text gives the
-    duke horses of his own. Plan [town-horses](town-horses.feature.draft.opus.md) puts the horses in; until then the
+    duke horses of his own. Plan [town-horses](town-horses.feature.md) puts the horses in; until then the
     donkey of 306,259 and hay stand there;
   * two Baltic yards of craftsmen by it (`baltic_yard_small`, about 283,250 and 335,250, moved so that nothing crosses);
   * one more Germanic yard by the road's west side inside the gate, about 339.5,250 if it fits beside them, else leave it out.

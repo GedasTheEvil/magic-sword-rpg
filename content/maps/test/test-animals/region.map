@@ -39,3 +39,18 @@ monster dog 76 88 wander 5
 monster dog_laika 82 86 wander 5
 monster wolf 64 36 wander 0
 walker linas 66.5 36 radius 0
+
+# The horses (plan town-horses): the dun, the bay and the Order's dark one side by side, a donkey and a villager for the
+# size; the covered wagon with its horse before it (3.15 m out of its front, the wagon's yaw + 180), the Slavic one with
+# its shaft bow; three horses walking about.
+monster horse 84 70 yaw 90
+monster horse_bay 88 70 yaw 90
+monster horse_dark 92 70 yaw 90
+monster donkey 80.5 70 yaw 90
+walker villager 95 70 radius 0
+decor coach 84 78 yaw 90
+monster horse_harnessed 87.15 78 yaw 270
+decor coach_bow 84 83 yaw 90
+monster horse_harnessed_dark 87.15 83 yaw 270
+monster horse 100 86 count 2 radius 3 wander 6
+monster horse_dark 104 80 wander 6

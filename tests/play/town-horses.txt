@@ -1,0 +1,7 @@
+# Plan town-horses: Kernavė's stable inside the south gate: the coach ready to leave, two horses at the rail; the duke's
+# three in the paddock behind the north gate (321, 257).
+map kernave
+at 298 374
+face 40
+time 11:00
+weather clear

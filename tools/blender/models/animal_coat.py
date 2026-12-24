@@ -16,8 +16,9 @@ import sys
 import numpy as np
 
 # The parts a vertex belongs to: the set's own materials (animal_set.py `mats` names them) and regions by bone.
-PARTS = ("light", "dark", "nose", "hoof", "horn", "eye", "mouth", "tooth", "head", "ear", "earin", "leg", "tail", "neck")
-SKIN = ("nose", "hoof", "horn", "eye", "mouth", "tooth")
+PARTS = ("light", "dark", "nose", "hoof", "horn", "eye", "mouth", "tooth", "head", "ear", "earin", "leg", "tail", "neck", "leather", "wood", "metal")
+HARNESS = ("leather", "wood", "metal")  # plan town-horses
+SKIN = ("nose", "hoof", "horn", "eye", "mouth", "tooth", *HARNESS)
 BODY_V = 0.8  # the body's UVs take the texture up to here, the cards' tiles the band above
 TILES = 6
 
@@ -134,8 +135,46 @@ def coat_donkey(S):
     return mix(c, rgb(54, 46, 41), S["dark"])
 
 
+def horse(S, body, back, belly, legs, points, mane, streak, muzzle, bars=0.0, stripe=0.0):
+    """A horse: the body's colour, darker along the back, paler below, the legs to `points` from the knee down, the
+    mane and tail `mane` with lighter strands `streak`; bars: dun's stripes over the upper legs, stripe: its eel stripe."""
+    p, n = S["pos"], noise(S["pos"], 0.16, 7)
+    c = base(S, body)
+    c = mix(c, back, step(0.2, 0.95, up(S) + 0.5 * (n - 0.5)) * (1 - S["leg"]) * 0.75)
+    c = mix(c, back, step(0.4, 0.75, n) * 0.35)
+    c = mix(c, belly, np.clip(step(0.3, 0.95, -up(S)) * (1 - S["leg"]) * 0.8 + S["cheek"] * 0.35, 0, 1))
+    c = mix(c, legs, S["leg"] * step(0.75, 0.5, p[:, 2]) * 0.6)
+    bar = step(0.25, 0.75, np.sin(p[:, 2] * 105 + 5 * noise(p, 0.09, 14))) * step(0.36, 0.42, p[:, 2]) * step(0.68, 0.56, p[:, 2])
+    c = mix(c, points, S["leg"] * bar * bars)
+    c = mix(c, points, S["leg"] * step(0.47, 0.33, p[:, 2] + 0.07 * (n - 0.5)))
+    c = mix(c, points, step(0.034, 0.016, np.abs(p[:, 0])) * step(0.4, 0.8, up(S)) * (1 - S["head"]) * stripe)
+    c = mix(c, muzzle, S["snout"] * 0.8)
+    c = mix(c, points, S["ear"] * S["eartip"] * 0.7)
+    c = mix(c, belly, S["earin"] * 0.6)
+    lock = mix(base(S, mane), streak, step(0.55, 0.8, noise(p * (1, 1, 0.15), 0.022, 15)))
+    return c * (1 - S["dark"][:, None]) + lock * S["dark"][:, None]
+
+
+def coat_horse(S):
+    """The forest horse's dun: a yellowish grey, the eel stripe, barred black legs, a dark mane with pale outer hair."""
+    return horse(S, rgb(158, 131, 98), rgb(134, 108, 79), rgb(190, 168, 136), rgb(118, 96, 73), rgb(50, 42, 37), rgb(50, 42, 36), rgb(86, 71, 56), rgb(74, 63, 56), 0.55, 0.9)
+
+
+def coat_horse_bay(S):
+    """A bay: red-brown, black legs, mane and tail, a mealy muzzle."""
+    return horse(S, rgb(101, 65, 44), rgb(76, 47, 33), rgb(132, 95, 68), rgb(80, 51, 36), rgb(36, 29, 27), rgb(35, 29, 27), rgb(56, 41, 33), rgb(66, 46, 38))
+
+
+def coat_horse_dark(S):
+    """The Order's: a dark brown, near black, a small star on the forehead."""
+    c = horse(S, rgb(62, 47, 39), rgb(44, 34, 30), rgb(84, 62, 48), rgb(48, 37, 32), rgb(29, 25, 24), rgb(28, 24, 23), rgb(44, 35, 31), rgb(76, 58, 47))
+    star = S["head"] * step(0.032, 0.016, np.abs(S["pos"][:, 0]) + 0.018 * noise(S["pos"], 0.02, 5)) * step(0.3, 0.6, S["nor"][:, 1]) * S["star"]
+    return mix(c, rgb(206, 198, 186), star * (1 - S["dark"]))
+
+
 # hair: length on the body, head and legs (metres), thickness of the paint strokes (texels), how much single hairs and
 # clumps differ in light, the share of black-tipped guard hairs; iris: the eye's colour; skin: nose, hoof, horn.
+# mane: the length of the strokes on the mane and tail (the part `dark`), when longer than the body's.
 COATS = {
     "wolf": dict(coat=coat_wolf, hair=(0.055, 0.016, 0.018), vary=0.2, clump=0.16, guard=0.22, iris=rgb(178, 128, 48), pupil=0.4, nose=rgb(30, 27, 27), hoof=rgb(52, 47, 42)),
     "cow": dict(coat=coat_cow, hair=(0.028, 0.018, 0.018), vary=0.13, clump=0.1, guard=0.0, iris=rgb(42, 26, 18), pupil=0.6, nose=rgb(132, 96, 86), hoof=rgb(58, 48, 40)),
@@ -143,6 +182,10 @@ COATS = {
     "dog_spitz": dict(coat=coat_spitz, hair=(0.045, 0.01, 0.012), vary=0.17, clump=0.13, guard=0.06, iris=rgb(62, 36, 20), pupil=0.55, nose=rgb(34, 27, 25), hoof=rgb(50, 40, 34)),
     "donkey": dict(coat=coat_donkey, hair=(0.032, 0.016, 0.018), vary=0.13, clump=0.12, guard=0.0, iris=rgb(40, 28, 20), pupil=0.6, nose=rgb(70, 62, 58), hoof=rgb(56, 50, 45)),
 }
+HORSE = dict(hair=(0.026, 0.014, 0.016), mane=0.13, vary=0.12, clump=0.1, guard=0.0, iris=rgb(38, 25, 18), pupil=0.6, nose=rgb(58, 48, 44), hoof=rgb(60, 53, 46))
+COATS["horse"] = dict(HORSE, coat=coat_horse, vary=0.14)
+COATS["horse_bay"] = dict(HORSE, coat=coat_horse_bay)
+COATS["horse_dark"] = dict(HORSE, coat=coat_horse_dark, nose=rgb(44, 37, 35), hoof=rgb(46, 41, 38))
 
 
 def colours(name, S):
@@ -154,6 +197,9 @@ def colours(name, S):
         out = out * (1 - S[part][:, None]) + col * S[part][:, None]
     horn = mix(rgb(168, 154, 126), rgb(54, 47, 41), S["horntip"]) * (0.88 + 0.24 * noise(S["pos"], 0.012, 8)[:, None]) if "horntip" in S else rgb(180, 168, 140)
     out = out * (1 - S["horn"][:, None]) + horn * S["horn"][:, None]
+    worn = noise(S["pos"], 0.05, 16)[:, None]
+    for part, col in (("leather", rgb(74, 46, 29)), ("wood", rgb(122, 92, 60)), ("metal", rgb(92, 88, 84))):
+        out = out * (1 - S[part][:, None]) + col * (0.68 + 0.4 * worn + 0.24 * n[:, None]) * S[part][:, None]
     if "lip" in S:
         out = mix(out, rgb(44, 37, 36), step(0.35, 0.9, S["lip"]))
     out = mix(out, rgb(112, 48, 46), S["mouth"])
@@ -241,11 +287,13 @@ def paint(npz, out_path):
     body, head, leg = co["hair"]
     ln = body + (head - body) * np.clip(H["head"] + H["ear"], 0, 1)
     ln = ln + (leg - ln) * np.clip(H["leg"], 0, 1)
+    if "mane" in co:
+        ln = ln + (co["mane"] - ln) * step(0.4, 0.8, H["dark"])
     ln = ln * (0.6 + 0.8 * R.random(len(t)))
     root = (px[t] * w[..., None]).sum(1)
     tip = root + dirpx * ln[:, None]
     far = np.linalg.norm(tip - root, axis=1)
-    tip = root + (tip - root) * np.minimum(1, 70 / np.maximum(far, 1e-6))[:, None]
+    tip = root + (tip - root) * np.minimum(1, (70 if "mane" not in co else 110) / np.maximum(far, 1e-6))[:, None]
     light = 1 + co["vary"] * R.normal(0, 1, len(t)) + co["clump"] * 2 * (noise(H["pos"], 0.03, 12) - 0.5) + co["clump"] * (noise(H["pos"], 0.14, 13) - 0.5)
     light = np.clip(light, 0.45, 1.5)
     guard = (R.random(len(t)) < co["guard"] * (1 - 0.8 * np.clip(H["leg"] + H["head"], 0, 1)) * step(-0.5, 0.4, H["nor"][:, 2]))
