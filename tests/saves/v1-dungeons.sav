@@ -1,0 +1,183 @@
+MAGIC-SWORD-SAVE	1
+name	Before the granary
+map	pagirys
+title	Pagirys
+saved	1766250000
+played	3723.5
+minutes	3420
+portraits	9	13	2	12
+head-end
+time	3420
+selected	2
+camera	120.5	88.25	3.125	-1	1	47	-10	0
+gold	1234
+food	5
+quest	answer_call	1	0	0
+quest	granary_rats	1	1	0
+bought	smith	dagger	2
+party-buff	torchlight	light	fire	normal	8	3480	good
+talk-rng	17518770696649653462
+member	0
+name	Darius
+portrait	9
+sex	male
+class	fighter
+homeland	baltic
+attribute	might	25
+attribute	intellect	7
+attribute	personality	7
+attribute	endurance	22
+attribute	accuracy	17
+attribute	speed	12
+age	26
+level	1
+experience	0
+skill-points	0
+skill	sword	1	normal
+skill	light_armour	1	normal
+skill	shield	1	normal
+skill	bodybuilding	1	normal
+health	38	38
+mana	0	0
+resist	fire	0
+resist	air	0
+resist	water	0
+resist	earth	0
+resist	poison	0
+resist	body	0
+item	0	0	sword		0	1
+item	1	0	leather_armour		0	1
+item	4	0	round_shield		0	1
+item	7	0	invitation_letter		0	1
+award	olden
+award	baltic
+award	rune_lore
+member	1
+name	Rūta
+portrait	13
+sex	female
+class	herbalist
+homeland	baltic
+attribute	might	9
+attribute	intellect	17
+attribute	personality	17
+attribute	endurance	15
+attribute	accuracy	13
+attribute	speed	15
+age	31
+level	3
+experience	4321
+skill-points	7
+skill	staff	1	normal
+skill	body	1	normal
+skill	alchemy	1	normal
+skill	identify_item	1	normal
+health	5	19
+mana	15	15
+condition	weak	3390
+resist	fire	0
+resist	air	0
+resist	water	0
+resist	earth	10
+resist	poison	0
+resist	body	10
+worn	ring3	ring_gem	of_might	3	0
+item	0	0	staff		0	1
+item	1	0	potion_healing		0	1
+item	2	0	rune_first_aid		0	1
+award	olden
+award	baltic
+award	rune_lore
+award	foraging
+award	baltic
+spell	torchlight
+quick-spell	torchlight
+buff	fire_resistance	resist	fire	expert	6	3510	good
+member	2
+name	Bruno
+portrait	2
+sex	male
+class	missionary
+homeland	germanic
+attribute	might	9
+attribute	intellect	9
+attribute	personality	25
+attribute	endurance	15
+attribute	accuracy	11
+attribute	speed	15
+age	44
+level	1
+experience	0
+skill-points	0
+skill	mace	1	normal
+skill	spirit	1	normal
+skill	mind	1	normal
+skill	meditation	1	normal
+health	21	21
+mana	18	18
+resist	fire	0
+resist	air	0
+resist	water	0
+resist	earth	0
+resist	poison	0
+resist	body	0
+item	0	0	mace		0	1
+item	1	0	book_see_life		0	1
+item	3	0	book_steady_mind		0	1
+award	olden
+award	germanic
+award	letters
+member	3
+name	Eglė
+portrait	12
+sex	female
+class	sorcerer
+homeland	baltic
+attribute	might	7
+attribute	intellect	25
+attribute	personality	12
+attribute	endurance	13
+attribute	accuracy	10
+attribute	speed	17
+age	20
+level	1
+experience	0
+skill-points	0
+skill	dagger	1	normal
+skill	fire	1	normal
+skill	air	1	normal
+skill	identify_item	1	normal
+health	16	16
+mana	23	23
+resist	fire	10
+resist	air	5
+resist	water	5
+resist	earth	5
+resist	poison	0
+resist	body	0
+item	0	0	dagger		0	1
+item	1	0	rune_torchlight		0	1
+item	3	0	rune_far_sight		0	1
+award	olden
+award	baltic
+award	rune_lore
+map-state	pagirys
+provoked	1
+kill	rat:2#0	10.5	1	20	90	1
+picked	chanterelle:1#0
+explored	256	256	512	4	30	2 3 10 1
+map-state	bog-cave
+provoked	0
+kill	drowned:1#0	21	-2.4	25.5	90	1
+kill	drowned_walker:1#0	6	-2.2	24.3	10	0
+map-state	fire-proving-grounds
+provoked	0
+kill	withered:1#0	37	-2	34	0	1
+mover	stone_door:ceil	-0.2	2	0
+mark	bowl_east
+mark	bowl_north
+mark	bowl_west
+map-state	test-dungeon
+provoked	0
+mover	gate:ceil	2.5	2	1.25
+END

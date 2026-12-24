@@ -1098,6 +1098,16 @@ on; a surface that would squeeze it (a door closing on it, a lift lifting it int
 keep where they stand when the party leaves the map: back on it, a door opened is still open, a lift where it was left
 (plan game-state-complete; one on its way moves on from there).
 
+**Chests** (plan dungeon-chests, 2026-12-24; the agent's choices, open to change; after MM). `chest ID X Z level N [yaw DEG]
+[gold DICE] [items N] [key ITEM] [holds ITEM...]` (indoors `X Y Z`; `holds` last), its front to the south at yaw 0.
+Opened once with the use key or a click, from 2 m and in sight: gold into the purse (LEVEL d20 x 5 without its own dice; hired
+help takes its share), then N items (1) of the treasure level N (1 to 6, or the one below, as a corpse's; always so many)
+and those it `holds` into the selected one's pack, else the next one's with room. What finds no room stays, and is tried
+again. `key`: some member must carry it. Rolled at the opening, not before. The save keeps what is opened and what was
+left; no new screen, nothing on the map screen. Placed: the bat cave's nook (level 1); the bog cave's dry nook (2) and peat
+bank (3, a healing potion); the fire proving grounds' east nook (3, a potion of fire resistance) and the hall of the
+bowls (2). The checker: on a dry floor or ground, in reach.
+
 **Spell marks** (plan fire-proving-grounds; for the other elements' proving grounds too). `mark ID DECOR X Y Z spell SPELL
 becomes DECOR|none [yaw DEG] [moves SECTOR...] [hint WORDS...] [says WORDS...]` (the last three, each to the next, at the
 line's end): a decor that a spell's missile changes for good (dry roots a Fire Bolt burns away, a cold bowl it lights).
@@ -1370,7 +1380,7 @@ that scattered the merchant's horses. Eitvilas in Laumkiemis' tavern tells of th
 **The bog cave** (plan bog-cave, 2026-12-23; the agent's choices, open to change): the dead's lair,
 `content/maps/dungeons/bog-cave/`, its plank door in a hummock at the south shore of Raganų raistas' deepest pool. A dry
 mouth, a wet room, a nook, a flooded passage, the root chamber, a narrow way, the last chamber with two ghosts over a
-peat bank: 9 drowned men, 4 bog walkers, 3 ghosts, about 2500 experience, what they carry the only find (chests: later).
+peat bank: 9 drowned men, 4 bog walkers, 3 ghosts, about 2500 experience, what they carry and two chests the find.
 For a party around level 10 that brings fire, healing and Turn Undead.
 
 **The fire proving grounds** (plan fire-proving-grounds, 2026-12-23; the agent's choices, open to change): the old fire

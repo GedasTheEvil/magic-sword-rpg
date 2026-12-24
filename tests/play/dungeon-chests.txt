@@ -1,0 +1,7 @@
+# Plan dungeon-chests: the bat cave, on the step before its nook, one bat round the chest. Eglė (4) has Torchlight (key 4, then Z).
+map bat-cave
+at 32.8 25.7
+face 270
+time 11:00
+skill 4 fire normal 4
+quick 4 torchlight
