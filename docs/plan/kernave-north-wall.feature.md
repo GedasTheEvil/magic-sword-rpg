@@ -30,7 +30,7 @@ What is wrong:
   3 m), so the pieces need no terrain work. The pirtis (334,177) and the river stay outside.
 * **What it encloses**:
   * the duke's horse paddock, fenced, a gap for its gate, about 306 to 330, 243 to 256: the stable's text gives the
-    duke horses of his own. Plan [town-horses](town-horses.feature.md) puts the horses in; until then the
+    duke horses of his own. Plan [town-horses](solved/town-horses.feature.md) puts the horses in; until then the
     donkey of 306,259 and hay stand there;
   * two Baltic yards of craftsmen by it (`baltic_yard_small`, about 283,250 and 335,250, moved so that nothing crosses);
   * one more Germanic yard by the road's west side inside the gate, about 339.5,250 if it fits beside them, else leave it out.
@@ -44,7 +44,7 @@ What is wrong:
 * Move the inn's granary to about 312,266. The hill forts' slopes (35,207; 95,203; 152,210; 218,222) painted `grass`
   with `terrain.py paint`, rock only where it is steepest and ragged.
 * The head comment of `region.map` and design.md: the wall closed, four gates.
-* The market square stays for plan [town-props](town-props.feature.md).
+* The market square stays for plan [town-props](solved/town-props.feature.md).
 
 Check: `mapcheck`; on foot in from the north edge and out again; the ramp to the castle still free; the walkers' paths.
 

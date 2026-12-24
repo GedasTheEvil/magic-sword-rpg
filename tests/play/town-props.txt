@@ -1,6 +1,0 @@
-# Play-test town-props: Kernavė's market square by day: five stalls, and the shops by their signs.
-map kernave
-at 310 316
-face 0
-time 11:00
-weather clear

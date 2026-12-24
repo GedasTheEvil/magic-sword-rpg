@@ -1,6 +1,6 @@
 # Horses and a covered wagon at the stables
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: the user asked for horses and donkeys for the coaches (2026-12-23) and has the files.
@@ -29,7 +29,7 @@ of the prince's horses, Putyata of oats for his, Lutz of the horse in the castle
 * The horse is a monster row, so a party can hit it: it gallops off and the wagon stays. Old saves: new monster lines are
   appended (`region.map` order; development.md, Save games).
 * **Placed first on `content/maps/test/test-animals/`**, then in Kernavė once plan
-  [kernave-north-wall](kernave-north-wall.feature.md) is merged: the harnessed horse and coach by the south gate
+  [kernave-north-wall](../kernave-north-wall.feature.md) is merged: the harnessed horse and coach by the south gate
   (door 288,363; the coach about 293,357, clear of the road), two horses at the stable's rail, three in the paddock.
   The other four towns' drafts place their own.
 
@@ -38,7 +38,7 @@ Check: triangles and FPS with four horses in view; feet do not slide; the collis
 ## Done
 
 `animal_set.py` (`horse`, `horse_harnessed`: `hang_mane`, `put_harness`), `animal_coat.py`, `village.py` (`coach`,
-`coach_bow`); [modeling.md](../modeling.md#animals-from-the-set), [design.md](../design.md#monsters), Horses and coaches.
+`coach_bow`); [modeling.md](../../modeling.md#animals-from-the-set), [design.md](../../design.md#monsters), Horses and coaches.
 Rows `horse`, `horse_bay`, `horse_dark`, `horse_harnessed` (`_dun`, `_dark`). 12,060 and 15,832 triangles, a coach 6,560
 or 7,888. Walk and gallop are timed to the row's speed (1.4 and 3.5 m/s: whole frames, no slide).
 

@@ -1,6 +1,6 @@
 # Market stalls, hanging signs, boats and the prince's scales
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: all of it is named by the towns' own talk; no new trade and no new rule.
@@ -32,7 +32,7 @@ Models by `village.py` (512 textures, `.detail` where the others have it), rows 
   mark for "floats" is the one engine change (a unit test for it).
 * `net_rack`, `woodpile`, `trade_scales` (a beam on a post, two pans, stone weights).
 
-Placed by this plan, in **Kernavė** only, after plan [kernave-north-wall](kernave-north-wall.feature.md) is merged:
+Placed by this plan, in **Kernavė** only, after plan [kernave-north-wall](../kernave-north-wall.feature.md) is merged:
 
 * five stalls in a loose ring on the square, 12 m round 310,310, the roads and the walkers' paths free;
 * signs at the inn (309.4,282), market house (282.2,320), smithy (287.2,328), Skaistė (298.2,283.6), Wendel (360,303.2),

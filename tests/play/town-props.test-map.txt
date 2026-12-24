@@ -1,6 +1,0 @@
-# Play-test town-props: every new model side by side: stalls, table, scales, net, woodpile, both boats, the fourteen signs.
-map test-buildings
-at 200 275
-face 0
-time 11:00
-weather clear

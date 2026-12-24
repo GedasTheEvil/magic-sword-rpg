@@ -1,10 +1,10 @@
 # What the ranks of the weapon and armour skills do
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
 
 ## Idea
 
-Found by the skill audit ([skills-audit.md](../skills-audit.md)): the rank of the twelve weapon and armour skills does
+Found by the skill audit ([skills-audit.md](../../skills-audit.md)): the rank of the twelve weapon and armour skills does
 nothing. `meleeAttack`, `rangedAttack` and `armourClass` (`src/rules/character_stats.cpp`) read the level alone; an
 expert pays 500 gold for nothing but the right to a knight's plate. MM7 gives each rank an effect of its own. May be
 implemented without the user (2026-12-23: "drafts AND the implementation"); all numbers open to change.
@@ -40,7 +40,7 @@ Level L is the one the effects read (`Character::skill`, the class's bonus count
 * **One-handed spear**: `covers` of a two-handed item is read through one helper `coversFor(tables, c, item)` in
   `coveredBy`, `inTheWay` and `canEquip`; with master in spear it leaves out the off hand. The staff stays two-handed.
 * **Mace and staff** (decided while building): no monster can be stunned yet, and a master pays 2000 gold, so the ranks do
-  something now; plan [monster-conditions](monster-conditions.feature.draft.opus.md) adds its stun and hold on top.
+  something now; plan [monster-conditions](../monster-conditions.feature.draft.opus.md) adds its stun and hold on top.
 * The hand (decided while building): dropped on the doll, a second weapon goes to the hand the pointer is nearer to.
 * A rank cannot fall, but `class` in a script can lower it: an item no longer allowed stays worn (nothing falls off).
 * **Two arrows**: one action, two missiles, each its own roll to hit and damage; at a free shot too, 3 degrees apart.

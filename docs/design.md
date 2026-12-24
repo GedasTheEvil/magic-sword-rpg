@@ -87,7 +87,7 @@ A palisade closes round the whole town, from the duke's hill to the duke's hill,
 [kernave-north-wall](plan/kernave-north-wall.feature.md)): west, south, east, and north on the road to Ritterburg. Inside the
 north gate lie the duke's paddock, two Baltic yards (a potter, the duke's horsemen) and two Germanic ones; the hill forts' sides are
 turf. Every house has a door: some tell whose it is, the others share a text per people.
-A shop is found by its **sign** (plan [town-props](plan/town-props.feature.md)): a post by the door with the trade's
+A shop is found by its **sign** (plan [town-props](plan/solved/town-props.feature.md)): a post by the door with the trade's
 picture hanging from its arm, never letters, for few can read; Balts and Slavs hang the thing itself, the Germanic towns a painted
 board. Every open trade, inn and house of worship has one; a house that sells nothing has none. The magic guilds wear their school's sign
 on the front instead. On the market squares stand stalls with striped awnings; nobody trades behind them, the trade stays behind the doors.
@@ -440,7 +440,7 @@ Master of a magic school waits for the path, grandmaster of any skill for the th
 teacher in a house (`skill_trainers_test.cpp`): no walker, no one for hire.
 
 **What the ranks of the weapon and armour skills do** (plan
-[weapon-armour-ranks](plan/weapon-armour-ranks.feature.md), after MM7; numbers open to change). L is the level
+[weapon-armour-ranks](plan/solved/weapon-armour-ranks.feature.md), after MM7; numbers open to change). L is the level
 with the class's bonus. Normal: attack + L with the weapon, armour class + L with the armour worn. Each rank adds to the
 ones before:
 
@@ -536,7 +536,7 @@ temple behind the grove's eternal fire, where the young Rasa keeps the day watch
 [pagan-chief](plan/solved/pagan-chief.feature.md)). They speak Baltic, the krivis the Olden tongue too. The
 sanctuary has no services yet: healing, donations and teaching come with later plans (the agent's choice).
 Round the grove's ring of stones walks the vaidila Mintautas with a bowl, his goat near him (plan
-[vaidila-walker](plan/vaidila-walker.feature.md); the look after an old drawing): a straw wreath, a white knee-long
+[vaidila-walker](plan/solved/vaidila-walker.feature.md); the look after an old drawing): a straw wreath, a white knee-long
 tunic with blue woven bands and tassels, bare legs, dark ankle wraps. A vaidila does the daily rites, the krivis the great
 ones.
 
