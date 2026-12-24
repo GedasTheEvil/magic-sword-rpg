@@ -1,6 +1,6 @@
 # Ritterburg: a market, a craftsmen's lane, gardens and a tithe yard
 
-Status: draft 2026-12-24, size M, needs [peoples-outbuildings](peoples-outbuildings.feature.draft.opus.md), [town-props](town-props.feature.md), [town-horses](town-horses.feature.md) first.
+Status: draft 2026-12-24, size M, needs [peoples-outbuildings](peoples-outbuildings.feature.md), [town-props](town-props.feature.md), [town-horses](town-horses.feature.md) first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: the layout by the cord stays, the new things fit the people's own talk.

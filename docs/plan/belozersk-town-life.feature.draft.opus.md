@@ -1,6 +1,6 @@
 # Belozersk: boats, the scales, guards at the kremlin, yards with fences
 
-Status: draft 2026-12-24, size M, needs [peoples-outbuildings](peoples-outbuildings.feature.draft.opus.md), [town-props](town-props.feature.md), [town-horses](town-horses.feature.md) first.
+Status: draft 2026-12-24, size M, needs [peoples-outbuildings](peoples-outbuildings.feature.md), [town-props](town-props.feature.md), [town-horses](town-horses.feature.md) first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: the trading quarter stays open, without a wall (plan slavic-town says so).

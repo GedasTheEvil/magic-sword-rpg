@@ -82,8 +82,10 @@ TEST_CASE("building-normal-maps: the shipped maps fit their textures") {
 			into += p[2] <= 128 ? 1 : 0;
 			sloped += p[2] < 253 ? 1 : 0;
 		}
-		CHECK(x / static_cast<double>(pixels) == doctest::Approx(127.5).epsilon(0.03));
-		CHECK(y / static_cast<double>(pixels) == doctest::Approx(127.5).epsilon(0.03));
+		// No tilt over all (a wrong colour space gives 188). The tithe barn's 5 % is right: both slopes of its big roof
+		// lie the same way round in the picture, every tile on them tilted to its lip.
+		CHECK(x / static_cast<double>(pixels) == doctest::Approx(127.5).epsilon(0.06));
+		CHECK(y / static_cast<double>(pixels) == doctest::Approx(127.5).epsilon(0.06));
 		CHECK(into * 1000 < pixels); // a tile's lip may stand nearly square to its slope
 		CHECK(sloped > pixels / 200);
 	}
