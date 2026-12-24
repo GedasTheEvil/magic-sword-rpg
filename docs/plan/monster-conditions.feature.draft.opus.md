@@ -41,7 +41,7 @@ Spells and blows that change a monster's state (MM's slow, stun, charm, fear), o
 
 * They fly as a bolt without damage and set the condition where it lands; angering as a hit does, Calm aside.
 * Ice Spear slows its target for 5 seconds by half; Icy Breath too, once plan
-  [magic-expert-effects](magic-expert-effects.feature.draft.opus.md) is in (the later of the two plans adds it).
+  [magic-expert-effects](magic-expert-effects.feature.md) is in (the later of the two plans adds it).
 * Books, stones (earth), scrolls and sticks as plan magic-expert's rules. Sold: earth Visvaldas (M, stones); all four
   books Ambrosius (R); scrolls of Knock Down and Calm, 2 each, Skaistė (K).
 

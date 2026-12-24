@@ -5,6 +5,7 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/model/model_info.h"
+#include "../../src/rules/afflictions.h"
 #include "../../src/rules/character.h"
 #include "../../src/rules/fight_state.h"
 #include "../../src/rules/game_state.h"
@@ -610,4 +611,34 @@ TEST_CASE("monster-spells: an old save of a paralysed character wears off; its v
 	}
 	CHECK(bushes == 2);
 	CHECK(fight.corpses() <= 1);
+}
+
+TEST_CASE("magic-expert-effects: its buffs and a spell's coat save and load, the mending goes on where it was") {
+	GameState g = playedGame();
+	g.time.minutes = 1005.0;
+	Character& c = g.party.members[0];
+	c.healthMax = 100;
+	c.health = 10;
+	c.buffs = {
+		{"slow_mending", SpellEffect::Regen, Skill::Body, Rank::Expert, 2, 1300.0},
+		{"quickening", SpellEffect::Haste, Skill::Fire, Rank::Expert, 10, 1010.0},
+		{"held_soul", SpellEffect::HoldSoul, Skill::Spirit, Rank::Expert, 0, 1300.0},
+	};
+	c.doll[static_cast<size_t>(Slot::MainHand)] = Item{"sword"};
+	c.doll[static_cast<size_t>(Slot::MainHand)].coat = {DamageType::Fire, 3, 1300.0};
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const std::unique_ptr<GameState> back = readSave(writeSave(g, headOf(g)), saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	Character& b = back->party.members[0];
+	REQUIRE(b.buffs.size() == 3);
+	CHECK(b.buffs[0].effect == SpellEffect::Regen);
+	CHECK(b.buffs[1].effect == SpellEffect::Haste);
+	CHECK(b.buffs[2].effect == SpellEffect::HoldSoul);
+	CHECK(b.doll[static_cast<size_t>(Slot::MainHand)].coat == Coat{DamageType::Fire, 3, 1300.0});
+	regenerate(back->party, back->time.minutes, 1030.0); // 1010, 1020, 1030
+	CHECK(b.health == 16);
+	CHECK_FALSE(tireHasted(back->party, 1010.0).empty());
 }

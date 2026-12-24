@@ -1812,7 +1812,10 @@ TEST_CASE("magic-expert-effects: Icy Breath: ahead within 30 degrees and 8 metre
 		const float a = degrees * 3.14159265f / 180.f;
 		return std::pair{metres * std::sin(a), -metres * std::cos(a)};
 	};
-	rats(f, {at(0.f, 6.f), at(27.f, 6.f), at(33.f, 6.f), at(-33.f, 6.f), at(180.f, 4.f), at(0.f, 12.f), at(-20.f, 7.f)});
+	rats(
+		f,
+		{at(0.f, 6.f), at(27.f, 6.f), at(33.f, 6.f), at(-33.f, 6.f), at(180.f, 4.f), at(0.f, 12.f), at(-20.f, 7.f)}
+	);
 	const auto [x, z] = at(-20.f, 5.f);
 	wall(f, 64.f + x, 64.f + z, 0.4f, 0.4f);
 	f.enter("field");

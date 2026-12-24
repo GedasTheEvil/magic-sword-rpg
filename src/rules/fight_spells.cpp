@@ -297,7 +297,7 @@ void FightState::castTremor(const FightParty& p, int member, const SpellRow& spe
 void FightState::castRing(const FightParty& p, int member, const SpellRow& spell, SkillLevel known) {
 	const PartySpot party = spot(p);
 	const float radius = spell.size[static_cast<size_t>(known.rank)].value_or(6.f);
-	flare(party.x, p.body->feet + 0.7f, party.z, p.yawDeg, 360.f, radius, 0.5f, 20, spell.school);
+	flare(party.x, p.body->feet + 0.7f, party.z, p.yawDeg, 360.f, radius, 0.5f, 40, spell.school);
 	const int burnt = strikeEach(p, member, spell, known, "burns", [&](int i) {
 		return monsters_.distanceTo(party, i) <= radius;
 	});
@@ -315,7 +315,7 @@ void FightState::castCone(const FightParty& p, int member, const SpellRow& spell
 	const float reach = spell.size[static_cast<size_t>(known.rank)].value_or(8.f);
 	const float yaw = p.yawDeg * std::numbers::pi_v<float> / 180.f;
 	const float cosHalf = std::cos(CONE_HALF_DEG * std::numbers::pi_v<float> / 180.f);
-	flare(party.x, party.eye - 0.4f, party.z, p.yawDeg, 2.f * CONE_HALF_DEG, reach, 0.4f, 11, spell.school);
+	flare(party.x, party.eye - 0.4f, party.z, p.yawDeg, 2.f * CONE_HALF_DEG, reach, 0.4f, 19, spell.school);
 	const int chilled = strikeEach(p, member, spell, known, "freezes", [&](int i) {
 		const Monster& m = monsters_.all[static_cast<size_t>(i)];
 		const float dx = m.x - party.x, dz = m.z - party.z, d = std::hypot(dx, dz);
@@ -356,22 +356,15 @@ void FightState::burst(const FightParty& p, const Missile& m, int struck) {
 	});
 }
 
-void FightState::flare(
-	float x,
-	float y,
-	float z,
-	float yawDeg,
-	float arcDeg,
-	float reach,
-	float seconds,
-	int count,
-	Skill school
-) {
+void FightState::
+	flare(float x, float y, float z, float yawDeg, float arcDeg, float reach, float seconds, int count, Skill school) {
 	const bool round = arcDeg >= 360.f;
 	for (int i = 0; i < count; i++) {
 		const float share = static_cast<float>(i) / static_cast<float>(round ? count : count - 1) - 0.5f;
 		const float a = (yawDeg + share * arcDeg) * std::numbers::pi_v<float> / 180.f;
-		flares_.push_back({x, y, z, -std::sin(a) * reach / seconds, 0.f, -std::cos(a) * reach / seconds, seconds, school});
+		flares_.push_back(
+			{x, y, z, -std::sin(a) * reach / seconds, 0.f, -std::cos(a) * reach / seconds, seconds, school}
+		);
 	}
 }
 

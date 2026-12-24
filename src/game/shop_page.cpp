@@ -195,12 +195,17 @@ void ShopPage::draw(
 			if (w.left > 1)
 				counts.emplace_back(r, std::format("x{}", w.left));
 		}
+		if (heading.empty() && shelved.of > 1) // plan magic-expert-effects
+			heading = std::format(
+				"Shelf {} of {}: Buy shows the next{}",
+				shelved.shown + 1,
+				shelved.of,
+				understood ? "" : std::format(" ({} % dearer)", FOREIGN_MARKUP)
+			);
 		if (heading.empty()) // no shared tongue (plan languages): the heading says why the prices are worse
 			heading = understood
 						  ? std::format("{}'s wares: a click buys one for {}", keeper.name, c.name)
 						  : std::format("{}'s wares: {} % dearer, no shared tongue", keeper.name, FOREIGN_MARKUP);
-		if (shelved.of > 1)
-			heading = std::format("Shelf {} of {} (Buy or the wheel: the next). ", shelved.shown + 1, shelved.of) + heading;
 	} else {
 		for (const PlacedItem& placed : c.inventory.items()) {
 			const ItemRow* row = tables.item(placed.item.id);

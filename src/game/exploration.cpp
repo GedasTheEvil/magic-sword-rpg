@@ -1206,7 +1206,7 @@ std::vector<SceneLight> Exploration::ownLights() const {
 			lights.push_back({m.x, m.y, m.z, {c.r, c.g, c.b, 4.f, 0.4f, 0.f}, seed++});
 		}
 	const std::vector<FightState::Flare>& flares = p_.fight.state().flares();
-	for (size_t i = 0; i < flares.size(); i += 5) { // plan magic-expert-effects: a few lights for the whole ring
+	for (size_t i = 0; i < flares.size(); i += 8) { // plan magic-expert-effects: a few lights for the whole ring
 		const Rgb c = spellColour(flares[i].school);
 		lights.push_back({flares[i].x, flares[i].y, flares[i].z, {c.r, c.g, c.b, 6.f, 0.4f, 0.f}, seed++});
 	}

@@ -368,17 +368,8 @@ class FightState {
 	[[nodiscard]] bool wayOpen(float ax, float ay, float az, float bx, float by, float bz) const;
 	void flyFlares(float seconds);
 	// `count` flares from the point over an arc of `arcDeg` round `yawDeg`, `reach` metres in `seconds`.
-	void flare(
-		float x,
-		float y,
-		float z,
-		float yawDeg,
-		float arcDeg,
-		float reach,
-		float seconds,
-		int count,
-		Skill school
-	);
+	void
+	flare(float x, float y, float z, float yawDeg, float arcDeg, float reach, float seconds, int count, Skill school);
 	void castTurnUndead(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void say(std::string text);
 	void sound(FightEvent::Kind kind, int monster = -1);

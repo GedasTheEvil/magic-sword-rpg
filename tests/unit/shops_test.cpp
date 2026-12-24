@@ -311,3 +311,14 @@ TEST_CASE("prices without a shared tongue (plan languages): 30 % more to buy, 30
 	REQUIRE(sell(tables(), smith(), p, 0, at.x, at.y, priceTerms(p.members[0], Tongue::Foreign)).done);
 	CHECK(p.gold == 91);
 }
+
+TEST_CASE("magic-expert-effects: what does not fit on the shelf lies on the next one") {
+	const auto big = [](const ItemRow&) { return ItemCells{8, 5}; }; // two on a shelf of 16 x 9
+	const std::vector<Ware> wares = shelf(tables(), smith(), Party{}, big);
+	REQUIRE(wares.size() == smith().stock.size());
+	for (size_t i = 0; i < wares.size(); i++) {
+		CHECK(wares[i].page == static_cast<int>(i) / 2);
+		CHECK(wares[i].x == static_cast<int>(i) % 2 * 8);
+		CHECK(wares[i].y == 0);
+	}
+}

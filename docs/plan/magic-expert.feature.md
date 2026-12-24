@@ -8,7 +8,7 @@ The expert-rank spells of the elemental and self schools. Refined 2026-12-24 by 
 ([skills-audit.md](../skills-audit.md)) after MM6/7 and split by the work in it: here the rows on effects the code has,
 and the items, pictures and shops of the expert rank. The others:
 [monster-conditions](monster-conditions.feature.draft.opus.md) (slow, stun, fear, calm),
-[magic-expert-effects](magic-expert-effects.feature.draft.opus.md) (the ring of fire, haste, ...) and
+[magic-expert-effects](magic-expert-effects.feature.md) (the ring of fire, haste, ...) and
 [water-walk](water-walk.feature.draft.opus.md). May be implemented without the user (2026-12-23: "drafts AND the
 implementation"); names and numbers open to change.
 

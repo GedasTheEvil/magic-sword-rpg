@@ -1,6 +1,6 @@
 # Magic: the expert spells that bring a new effect
 
-Status: draft 2026-12-24, size M, needs [magic-expert](magic-expert.feature.md) first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [magic-expert](magic-expert.feature.md) first.
 
 ## Idea
 
@@ -53,8 +53,22 @@ Cells: expert, master, grandmaster.
 behind a pillar; coat on two weapons, ended by the clock; haste's recovery and its weakness; the guard halves an arrow;
 cone's edges; Held Soul keeps a character unconscious under a blow that kills; regen's ticks over 8 hours, a save between.
 
+## As built (the implementer's choices, open to change)
+
+* Bursting Flame: + 1 a level from master, ready after 3, 2.5, 0.75 s (as the bolts of plan magic-expert). Icy Breath's die
+  grows with the rank as the ring's: 1d3, 1d4, 1d5 a level.
+* A burst whose target dies in flight fades, as a bolt does.
+* The ring, the breath and the burst are seen: glows flying out for half a second (`FightState::Flare`).
+* The weakness after Quickening counts from its end; one that ended eight hours ago or more (on a journey) is slept off.
+* Held Soul on the dead and Burning Blade on someone without a whole weapon are refused before the mana is spent.
+* The scrivener's 38 books do not fit on one shelf: a shop's wares now go on to a next shelf (Buy again, or the wheel).
+* Rune sticks: Burning Blade and Bursting Flame at Ugnė, Wind Wall at Audrius, the others at Skaistė.
+
 ## Play-test
 
-* `tests/play/magic-expert-effects.txt`: Eglė an expert of fire, air and water at level 6, Bruno of spirit and body, by
-  the wolves in Pagirys' south-east.
-* Circle of Flames and Bursting Flame with the pack close; Burning Blade on Darius; Quickening, then its end.
+* `bin/game --play tests/play/magic-expert-effects.txt`: Eglė an expert of fire, air and water at level 6, Bruno of spirit and
+  body, by the wolves in Pagirys' south-east, the spells known.
+* Walk on until the pack comes: Z throws Bursting Flame among them; Circle of Flames with them round the party; Icy Breath ahead.
+* Burning Blade on Darius: his hits name a fire part. Quickening: everyone is ready sooner; wait 1 hour and 6 minutes (R):
+  all four are weak.
+* Held Soul on Darius: he falls unconscious, not dead. Slow Mending, then wait an hour: 12 health back.

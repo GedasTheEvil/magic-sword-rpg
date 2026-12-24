@@ -22,6 +22,7 @@ key 4
 key Z
 wait 24
 shot burst
+walk forward 5
 key 2
 key Z
 wait 14

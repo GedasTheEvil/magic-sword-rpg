@@ -1,6 +1,6 @@
 # Alchemy: the grey potion and regeneration over time
 
-Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md), [weapon-oils](solved/weapon-oils.feature.md), [magic-expert-effects](magic-expert-effects.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md), [weapon-oils](solved/weapon-oils.feature.md), [magic-expert-effects](magic-expert-effects.feature.md) first.
 
 ## Idea
 

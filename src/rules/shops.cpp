@@ -261,7 +261,8 @@ std::vector<Ware> shelf(
 	std::vector<Ware> wares;
 	const auto free = [&](int page, int x, int y, ItemCells c) {
 		return x + c.w <= SHELF_WIDTH && y + c.h <= SHELF_HEIGHT && std::ranges::none_of(wares, [&](const Ware& w) {
-				   return w.page == page && x < w.x + w.cells.w && w.x < x + c.w && y < w.y + w.cells.h && w.y < y + c.h;
+				   return w.page == page && x < w.x + w.cells.w && w.x < x + c.w && y < w.y + w.cells.h &&
+						  w.y < y + c.h;
 			   });
 	};
 	const auto lay = [&](const Item& item, int left) {

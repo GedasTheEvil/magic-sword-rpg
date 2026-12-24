@@ -90,7 +90,8 @@ void regenerate(Party& party, double from, double to) {
 		const Buff* mending = strongestBuff(c, SpellEffect::Regen);
 		if (mending == nullptr || beyondCure(c))
 			continue;
-		const double ticks = std::floor(std::min(to, mending->until) / REGEN_MINUTES) - std::floor(from / REGEN_MINUTES);
+		const double ticks = std::floor(std::min(to, mending->until) / REGEN_MINUTES) -
+							 std::floor(from / REGEN_MINUTES);
 		if (ticks <= 0.0 || c.health >= c.healthMax)
 			continue;
 		const double health = c.health + ticks * mending->amount;

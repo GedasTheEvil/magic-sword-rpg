@@ -234,7 +234,7 @@ TEST_CASE("the numbers: rolled once per level, by the caster's rank") {
 	CHECK(rollAmount(bolt, {3, Rank::Normal}, 0, rng) == 7); // 4 + 1 a level
 	for (int i = 0; i < 50; i++) {
 		const int expert = rollAmount(bolt, {5, Rank::Expert}, 0, rng); // 6 + 1d3 a level
-		CHECK(expert >= 19);
+		CHECK(expert >= 11);
 		CHECK(expert <= 21);
 		const int master = rollAmount(bolt, {7, Rank::Master}, 0, rng); // 8 + 1d3+1 a level
 		CHECK(master >= 8 + 14);
