@@ -28,10 +28,12 @@
 # road, 349,257 to the ramp road at 287,284 and a branch to 273,251; the kitchen gardens' beds painted field; flattened
 # under the four new houses.
 # The duke's horses graze in the paddock (304 to 330, 241 to 254, its gap at 321,254.5), the coach stands on the grass by
-# the stable, 289 to 293, 358 to 372 (plan town-horses). Kept free for later plans (town-props, peoples-outbuildings): the
-# grass south of the stable to the wall (274 to 288, 369 to 377); the market square (296 to 324, 296 to 324) for stalls; the lane's north side at
+# the stable, 289 to 293, 358 to 372 (plan town-horses). Kept free for later plans (peoples-outbuildings): the grass south
+# of the stable to the wall (274 to 288, 371 to 377, the stable's sign north of it); the lane's north side at
 # 332 to 335, 243 to 255 (a hay barn, a trough); by the gates' inner sides, a sign: 353,247 (north), 238,314 (west),
 # 382,307 (east), 299,374 (south). The roads, the lanes, the gates and the fences' gaps stay free.
+# Plan town-props: five stalls round the market square, a sign by every open trade's door, two boats and a net at the pier
+# (placed at the end of the file); the track to the pier painted dirt, 327 to 347, 165 to 167.
 region kernave
 title Kernavė
 faction duke

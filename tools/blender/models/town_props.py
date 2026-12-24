@@ -9,9 +9,9 @@ A sheet (SHEETS) is built as one mesh, its parts 5 m apart, unwrapped and baked 
 back together at the origin. A new sign: a part in build_signs and its line in MODELS; the sheet's other models get new UVs,
 so export the whole sheet.
 
-* town_signs: a post 3.3 m high with an arm to its +x side and a small roof; under the arm hangs the picture, 0.9 m
-  across, its middle 0.72 m from the post and 2.45 m up, the same from both sides. Pictures, never letters. Balts and
-  Slavs hang the thing itself (mug, boot, loaf, horseshoe, pelt, star, flame, cross), the Germanic towns a painted board (anvil,
+* town_signs: a post 3.5 m high with an arm to its +x side and a small roof; under the arm hangs the picture, 1.2 m
+  across, its middle 0.86 m from the post and 2.6 m up, the same from both sides. Pictures, never letters. Balts and
+  Slavs hang the thing itself (mug, boot, loaf, horseshoe, star, flame, cross) or the skin on a pale board (pelt), the Germanic towns a painted board (anvil,
   keys, helm, sword, book, scales). Box: the post.
 * town_market: market_stall_{cloth,food,wares}: a counter 2.6 m wide under a striped awning (blue, linen, red) on four
   poles, the customers in front (-Y), 2 m free height under the front edge; market_table: a trestle table with cabbages, turnips
@@ -50,16 +50,16 @@ SPREAD = 5.0  # metres between a sheet's parts while it is baked: none shades an
 SINK = 0.2
 
 village.COL.update({
-    "sign_cream": (0.80, 0.74, 0.58), "sign_steel": (0.52, 0.55, 0.58), "sign_black": (0.035, 0.035, 0.04), "sign_blue": (0.045, 0.13, 0.36),
-    "sign_red": (0.42, 0.045, 0.03), "sign_gold": (0.85, 0.52, 0.09), "sign_green": (0.06, 0.20, 0.08), "sign_boot": (0.50, 0.13, 0.05),
-    "sign_beer": (0.62, 0.34, 0.09), "crust": (0.52, 0.27, 0.09), "crust_pale": (0.74, 0.52, 0.26), "fox": (0.60, 0.22, 0.05),
+    "sign_cream": (0.88, 0.83, 0.68), "sign_steel": (0.52, 0.55, 0.58), "sign_black": (0.035, 0.035, 0.04), "sign_blue": (0.045, 0.13, 0.36),
+    "sign_red": (0.42, 0.045, 0.03), "sign_gold": (0.85, 0.52, 0.09), "sign_green": (0.06, 0.20, 0.08), "sign_flame": (0.66, 0.10, 0.015), "sign_boot": (0.50, 0.055, 0.015),
+    "sign_beer": (0.40, 0.13, 0.02), "crust": (0.52, 0.27, 0.09), "crust_pale": (0.74, 0.52, 0.26), "fox": (0.60, 0.22, 0.05),
     "cloth_red": (0.48, 0.06, 0.04), "cloth_ochre": (0.62, 0.40, 0.12), "cloth_green": (0.10, 0.22, 0.09), "wicker": (0.42, 0.29, 0.14),
     "egg": (0.82, 0.71, 0.55), "cap_brown": (0.38, 0.19, 0.08), "cap_yellow": (0.80, 0.47, 0.08), "clay_red": (0.44, 0.18, 0.09),
     "clay_dark": (0.10, 0.085, 0.075), "clay_glaze": (0.17, 0.25, 0.10), "fish": (0.36, 0.40, 0.41), "fish_smoked": (0.42, 0.25, 0.09),
     "cabbage": (0.30, 0.42, 0.17), "turnip": (0.66, 0.50, 0.52), "onion": (0.62, 0.32, 0.10), "hide": (0.25, 0.155, 0.09), "hide_pale": (0.44, 0.33, 0.22),
     "rope": (0.46, 0.37, 0.23), "net": (0.33, 0.27, 0.18), "bark": (0.17, 0.125, 0.09),
 })
-OWN = ["sign_cream", "sign_steel", "sign_black", "sign_blue", "sign_red", "sign_gold", "sign_green", "sign_boot", "sign_beer", "crust", "crust_pale", "fox",
+OWN = ["sign_cream", "sign_steel", "sign_black", "sign_blue", "sign_red", "sign_gold", "sign_green", "sign_flame", "sign_boot", "sign_beer", "crust", "crust_pale", "fox",
        "cloth_red", "cloth_ochre", "cloth_green", "wicker", "egg", "cap_brown", "cap_yellow", "clay_red", "clay_dark", "clay_glaze", "fish", "fish_smoked",
        "cabbage", "turnip", "onion", "hide", "hide_pale", "rope", "net", "bark"]
 
@@ -90,26 +90,27 @@ class Sheet:
 
 # ---------------------------------------------------------------- the signs
 
-SX, SZ = 0.72, 2.45  # the picture's middle
+SX, SZ = 0.86, 2.62  # the picture's middle
+BIG = 1.3  # the pictures below are drawn 0.9 across: hung this much bigger, to be read over the square
 
 
 def build_signs(s, M):
     b = s.b
     s.part("post")
-    b.add(tube([((0, 0, -SINK), 0.085, 0.085), ((0, 0, 1.6), 0.075, 0.075), ((0, 0, 3.3), 0.07, 0.07)], sub=1, n=8, ref=V((1, 0, 0))), M["wood_z"], "root", "post")
-    b.add(log((-0.14, 0, 3.08), (1.32, 0, 3.08), 0.048, n=7), M["wood_x"], "root", "arm")
-    b.add(log((0.03, 0, 2.62), (0.34, 0, 3.05), 0.034, n=6), M["wood_z"], "root", "brace")
+    b.add(tube([((0, 0, -SINK), 0.085, 0.085), ((0, 0, 1.6), 0.075, 0.075), ((0, 0, 3.52), 0.07, 0.07)], sub=1, n=8, ref=V((1, 0, 0))), M["wood_z"], "root", "post")
+    b.add(log((-0.14, 0, 3.33), (1.56, 0, 3.33), 0.05, n=7), M["wood_x"], "root", "arm")
+    b.add(log((0.03, 0, 2.98), (0.27, 0, 3.3), 0.034, n=6), M["wood_z"], "root", "brace")
     for side in (-1, 1):  # two boards over the arm, against the rain
-        b.add(slab((0.58, side * 0.115, 3.235), (0.82, 0, 0), (0, 0.14, -side * 0.085), (0, side * 0.007, 0.012)), M["planks_y"], "root", "roof")
-    for x in (SX - 0.24, SX + 0.24):
-        b.add(log((x, 0, 3.05), (x, 0, 2.80), 0.011, n=5), M["iron"], "root", "hook")
+        b.add(slab((0.71, side * 0.115, 3.485), (0.94, 0, 0), (0, 0.14, -side * 0.085), (0, side * 0.007, 0.012)), M["planks_y"], "root", "roof")
+    for x in (SX - 0.3, SX + 0.3):
+        b.add(log((x, 0, 3.3), (x, 0, 3.05), 0.012, n=5), M["iron"], "root", "hook")
     for a, r in ((20, 0.13), (150, 0.15), (265, 0.12)):
         stone(b, M, (0.15 * math.cos(math.radians(a)), 0.15 * math.sin(math.radians(a)), 0.02), (r, r * 0.8, 0.1), a)
 
     ex, ez, o = V((1, 0, 0)), V((0, 0, 1)), V((SX, 0, SZ))
 
     def put(points, col, thick=0.07):
-        b.add(extrude(points, o, ex, ez, thick), M[col], "root", "sign")
+        b.add(extrude([(u * BIG, v * BIG) for u, v in points], o, ex, ez, thick), M[col], "root", "sign")
 
     def board(col, w=0.46, h=0.42):
         """A painted board with its corners cut, in a dark frame."""
@@ -140,13 +141,15 @@ def build_signs(s, M):
     for k in (1, 3, 5, 7, 9, 11):
         put(disc(0.028, 6, *arc[k]), "sign_black", 0.085)
 
-    s.part("pelt")  # a fox's skin, stretched
-    put([(0.0, 0.42), (0.10, 0.38), (0.13, 0.27), (0.36, 0.33), (0.42, 0.25), (0.23, 0.12), (0.20, -0.06), (0.36, -0.24), (0.30, -0.33), (0.10, -0.20), (0.06, -0.24),
-         (0.09, -0.36), (0.0, -0.47), (-0.09, -0.36), (-0.06, -0.24), (-0.10, -0.20), (-0.30, -0.33), (-0.36, -0.24), (-0.20, -0.06), (-0.23, 0.12), (-0.42, 0.25), (-0.36, 0.33), (-0.13, 0.27), (-0.10, 0.38)], "fox", 0.05)
-    put([(0.0, 0.2), (0.08, 0.1), (0.07, -0.1), (0.0, -0.17), (-0.07, -0.1), (-0.08, 0.1)], "sign_cream", 0.065)
-    put([(0.075, -0.385), (0.0, -0.475), (-0.075, -0.385), (0.0, -0.34)], "sign_cream", 0.065)
+    s.part("pelt")  # a fox's skin, stretched on a pale board: on bare logs its red is lost
+    board("sign_cream")
+    small = lambda points: [(u * 0.88, v * 0.8 + 0.02) for u, v in points]  # noqa: E731
+    put(small([(0.0, 0.42), (0.10, 0.38), (0.13, 0.27), (0.36, 0.33), (0.42, 0.25), (0.23, 0.12), (0.20, -0.06), (0.36, -0.24), (0.30, -0.33), (0.10, -0.20), (0.06, -0.24),
+         (0.09, -0.36), (0.0, -0.47), (-0.09, -0.36), (-0.06, -0.24), (-0.10, -0.20), (-0.30, -0.33), (-0.36, -0.24), (-0.20, -0.06), (-0.23, 0.12), (-0.42, 0.25), (-0.36, 0.33), (-0.13, 0.27), (-0.10, 0.38)]), "fox", 0.085)
+    put(small([(0.0, 0.2), (0.08, 0.1), (0.07, -0.1), (0.0, -0.17), (-0.07, -0.1), (-0.08, 0.1)]), "sign_cream", 0.1)
+    put(small([(0.075, -0.385), (0.0, -0.475), (-0.075, -0.385), (0.0, -0.34)]), "sign_black", 0.1)
     for side in (-1, 1):
-        put(disc(0.022, 6, side * 0.04, 0.36), "sign_black", 0.07)
+        put(small(disc(0.024, 6, side * 0.04, 0.36)), "sign_black", 0.1)
 
     s.part("star")
     put([((0.45 if k % 4 == 0 else 0.34 if k % 2 == 0 else 0.15) * math.sin(k * math.pi / 8), (0.45 if k % 4 == 0 else 0.34 if k % 2 == 0 else 0.15) * math.cos(k * math.pi / 8)) for k in range(16)], "sign_gold", 0.07)
@@ -154,7 +157,7 @@ def build_signs(s, M):
     put(disc(0.05, 8), "sign_cream", 0.12)
 
     s.part("flame")
-    put([(-0.02, -0.40), (0.20, -0.33), (0.31, -0.15), (0.28, 0.04), (0.18, 0.18), (0.17, 0.02), (0.08, 0.16), (0.06, 0.44), (-0.10, 0.24), (-0.14, 0.06), (-0.22, 0.17), (-0.31, -0.06), (-0.28, -0.26), (-0.18, -0.37)], "sign_red", 0.07)
+    put([(-0.02, -0.40), (0.20, -0.33), (0.31, -0.15), (0.28, 0.04), (0.18, 0.18), (0.17, 0.02), (0.08, 0.16), (0.06, 0.44), (-0.10, 0.24), (-0.14, 0.06), (-0.22, 0.17), (-0.31, -0.06), (-0.28, -0.26), (-0.18, -0.37)], "sign_flame", 0.07)
     put([(0.0, -0.34), (0.12, -0.28), (0.16, -0.14), (0.08, -0.04), (0.0, 0.14), (-0.07, -0.05), (-0.16, -0.12), (-0.12, -0.28)], "sign_gold", 0.09)
     put([(-0.36, -0.48), (0.36, -0.48), (0.30, -0.38), (-0.30, -0.38)], "sign_black", 0.12)
 

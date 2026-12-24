@@ -65,7 +65,7 @@
 # post; the stone the Proof of fire lies on, and the Proof as it lies (quest.tsv `lies`). A spell mark's decor (map line
 # `mark`) needs its box here.
 # The town's props (plan town-props, tools/blender/models/town_props.py), models of a sheet sharing one texture: a sign blocks with
-# its post (the picture hangs over the party's head, 0.72 m to the post's +X, seen from both sides); a market stall with its
+# its post (the picture hangs over the party's head, 0.86 m to the post's +X, seen from both sides); a market stall with its
 # counter (customers at +Z, too high to jump onto), its poles, the crate and the sack behind it.
 # floats (plan town-props): `yes` for a boat: outdoors its origin lies on the water where the bed is below it. Its bow is +Z.
 id	name	model	texture	fire	fire_at	box	floats
@@ -169,20 +169,20 @@ banya	Banya	banya		chimney	0.95 5.0 -0.75	4.7 4.7 2.45; 4.6 1.6 0.3 0 3.13; 0.25
 # The village's own temple (plan grove-temple, village.py): the round room in three crossed boxes (first: the door is in
 # it), the stone floor in three, a step up, the eight columns. Its fire is the smoke of the lantern on the roof.
 grove_temple	Grove temple	grove_temple		smoke	0 6.0 0	2.3 5.6 2.7; 5.6 2.3 2.7; 4 4 2.7; 3.6 8 0.25; 8 3.6 0.25; 5.8 5.8 0.25; 0.45 0.45 2.6 -1.4 -3.37; 0.45 0.45 2.6 -1.4 3.37; 0.45 0.45 2.6 1.4 -3.37; 0.45 0.45 2.6 1.4 3.37; 0.45 0.45 2.6 -3.37 -1.4; 0.45 0.45 2.6 -3.37 1.4; 0.45 0.45 2.6 3.37 -1.4; 0.45 0.45 2.6 3.37 1.4
-sign_mug	Inn sign	sign_mug	town_signs			0.3 0.3 3.2
-sign_boot	Market sign	sign_boot	town_signs			0.3 0.3 3.2
-sign_loaf	Baker's sign	sign_loaf	town_signs			0.3 0.3 3.2
-sign_horseshoe	Stable sign	sign_horseshoe	town_signs			0.3 0.3 3.2
-sign_pelt	Furrier's sign	sign_pelt	town_signs			0.3 0.3 3.2
-sign_star	Charm seller's sign	sign_star	town_signs			0.3 0.3 3.2
-sign_flame	Temple sign	sign_flame	town_signs			0.3 0.3 3.2
-sign_cross	Church sign	sign_cross	town_signs			0.3 0.3 3.2
-sign_anvil	Smith's sign	sign_anvil	town_signs			0.3 0.3 3.2
-sign_keys	Sign of the crossed keys	sign_keys	town_signs			0.3 0.3 3.2
-sign_helm	Armourer's sign	sign_helm	town_signs			0.3 0.3 3.2
-sign_sword	Drill hall sign	sign_sword	town_signs			0.3 0.3 3.2
-sign_book	Scribe's sign	sign_book	town_signs			0.3 0.3 3.2
-sign_scales	Merchant's sign	sign_scales	town_signs			0.3 0.3 3.2
+sign_mug	Inn sign	sign_mug	town_signs			0.3 0.3 3.4
+sign_boot	Market sign	sign_boot	town_signs			0.3 0.3 3.4
+sign_loaf	Baker's sign	sign_loaf	town_signs			0.3 0.3 3.4
+sign_horseshoe	Stable sign	sign_horseshoe	town_signs			0.3 0.3 3.4
+sign_pelt	Furrier's sign	sign_pelt	town_signs			0.3 0.3 3.4
+sign_star	Charm seller's sign	sign_star	town_signs			0.3 0.3 3.4
+sign_flame	Temple sign	sign_flame	town_signs			0.3 0.3 3.4
+sign_cross	Church sign	sign_cross	town_signs			0.3 0.3 3.4
+sign_anvil	Smith's sign	sign_anvil	town_signs			0.3 0.3 3.4
+sign_keys	Sign of the crossed keys	sign_keys	town_signs			0.3 0.3 3.4
+sign_helm	Armourer's sign	sign_helm	town_signs			0.3 0.3 3.4
+sign_sword	Drill hall sign	sign_sword	town_signs			0.3 0.3 3.4
+sign_book	Scribe's sign	sign_book	town_signs			0.3 0.3 3.4
+sign_scales	Merchant's sign	sign_scales	town_signs			0.3 0.3 3.4
 market_stall_cloth	Cloth stall	market_stall_cloth	town_market			2.75 0.85 1.6 0 0.3; 0.12 0.12 2.2 -1.42 0.8; 0.12 0.12 2.2 1.42 0.8; 0.12 0.12 2.2 -1.42 -1; 0.12 0.12 2.2 1.42 -1; 0.65 0.45 0.45 0.85 -0.72; 0.5 0.5 0.6 -0.85 -0.72
 market_stall_food	Food stall	market_stall_food	town_market			2.75 0.85 1.6 0 0.3; 0.12 0.12 2.2 -1.42 0.8; 0.12 0.12 2.2 1.42 0.8; 0.12 0.12 2.2 -1.42 -1; 0.12 0.12 2.2 1.42 -1; 0.65 0.45 0.45 0.85 -0.72; 0.5 0.5 0.6 -0.85 -0.72
 market_stall_wares	Pots and fish	market_stall_wares	town_market			2.75 0.85 1.6 0 0.3; 0.12 0.12 2.2 -1.42 0.8; 0.12 0.12 2.2 1.42 0.8; 0.12 0.12 2.2 -1.42 -1; 0.12 0.12 2.2 1.42 -1; 0.65 0.45 0.45 0.85 -0.72; 0.5 0.5 0.6 -0.85 -0.72

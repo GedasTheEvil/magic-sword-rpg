@@ -41,6 +41,23 @@ Placed by this plan, in **Kernavė** only, after plan [kernave-north-wall](kerna
 
 The other towns' drafts place theirs. Behind the stalls nobody trades: a tile stays with its door.
 
+## As built
+
+* Script `tools/blender/models/town_props.py`, not `village.py`: 23 models on four shared 1024 textures (one per sheet). A sign has 500 to
+  750 triangles, a stall 1600 to 2700, the river boat 3600. The village props have no normal map and no `.detail`, so these have none.
+* The three loads are three models, `market_stall_cloth` (blue), `_food` (linen), `_wares` (red: pots and fish).
+* A sign is a shape of its own, 1.2 m across, not one board with a picture per row: it must be read from over the square.
+  Fourteen: mug, boot, loaf, horseshoe, pelt, star, flame, cross, anvil, keys, helm, sword, book, scales.
+* Kernavė: the market house has the boot (it sells cloaks, boots, belts), Wendel the scales, Hartwig's drill hall the sword; the temple a flame, the
+  church a cross. No sign: the bakery (nothing to buy there), Milena (a teacher), the pirtis, the guilds (their school's sign is on the front).
+  The loaf, keys, helm and book wait for the other towns, as do the table, the scales, the woodpile and the river boat.
+* `floats` in `decor.tsv`: the boat lies at the water's height, on dry land on the ground (`decorHeight`; `mapcheck` uses it too).
+
+Measured on the AMD Radeon (renoir), 1920 x 1080, offscreen, old map against new, alternating, other lanes running, GPU ms a frame:
+turning round on the square, median of five runs 13.7 / 13.3 (runs from 12.2 to 19.4: the difference is under the noise); walking the
+Germanic street, two runs with the machine less busy 12.0 / 11.6 and 12.3. Counted: 13 more draw calls for the decor and 37 for the sun's shadows
+on the square (604 and 886 before), 1 to 2.5 % more triangles.
+
 ## Play-test
 
 * Kernavė's square by day: a market, room to walk, the frame rate as before or close to it.
