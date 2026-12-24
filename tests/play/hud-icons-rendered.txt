@@ -1,8 +1,0 @@
-# Plan hud-icons-rendered: the party bar's food and gold icons, above the sundial.
-map pagirys
-at 230 262
-face 90
-time 12:30
-weather clear
-food 12
-gold 1250

@@ -1,5 +1,0 @@
-# fall-damage: on a ledge 8 m up; walk forward off it. Back: south along the pit, west, north up the ramp.
-# Eglė (4) has Feather Fall as her quick spell (4, then Z).
-map test-fall
-entrance south
-quick 4 feather_fall

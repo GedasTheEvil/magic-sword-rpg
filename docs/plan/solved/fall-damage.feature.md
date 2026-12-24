@@ -1,10 +1,10 @@
 # A long fall hurts
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs nothing first.
 
 ## Idea
 
-Found by the skill audit ([skills-audit.md](../skills-audit.md)): Feather Fall (a spell, its stone, book, scroll and
+Found by the skill audit ([skills-audit.md](../../skills-audit.md)): Feather Fall (a spell, its stone, book, scroll and
 stick, sold in two guilds) guards against damage that does not exist. `Move` in `src/game/party_move.cpp` only says "The
 party fell 8 m". design.md, The body, sets the height: 6 m. May be implemented without the user.
 

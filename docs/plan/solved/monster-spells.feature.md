@@ -1,16 +1,16 @@
 # Monster spells, against the party's resistances
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio high, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio high, needs nothing first.
 
 ## Idea
 
 Every hit on the party is physical. So the six resistances, five resistance spells, six resistance potions, the wards'
 enchantments and the Light path's flat resistances cut nothing but a chance to fall ill. Refined 2026-12-24 by the skill
-audit ([skills-audit.md](../skills-audit.md)). May be implemented without the user (2026-12-23: "drafts AND the
+audit ([skills-audit.md](../../skills-audit.md)). May be implemented without the user (2026-12-23: "drafts AND the
 implementation"); numbers open to change.
 
 Kept from the user: spells may break gear (2026-12-20), a chance per spell, plan
-[repair-skill](solved/repair-skill.feature.md)'s rule.
+[repair-skill](repair-skill.feature.md)'s rule.
 
 ## Plan
 

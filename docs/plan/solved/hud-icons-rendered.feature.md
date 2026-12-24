@@ -1,6 +1,6 @@
 # HUD icons for food and gold, rendered in 3D
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size S, needs nothing first.
 
 ## Idea
 

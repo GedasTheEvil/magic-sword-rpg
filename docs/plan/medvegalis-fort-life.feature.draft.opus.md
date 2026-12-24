@@ -32,7 +32,7 @@ The second wall that ends in nothing, and a fort without a soul:
 * **Green**: benches round the tree, a table of amber by Rimtautas' door (350,290), a heap of bog iron and a charcoal pile
   by the smithy (288,298), signs at the smithy, tavern and trader, two children (`boy_1`, one new girl model `girl_1`).
 * **Horses**: three small shaggy ones in the bailey by its stable, the coach and two at the road's stable, clear of the fence.
-* **Doors** as plan [kernave-north-wall](kernave-north-wall.feature.md) does it. The kitchen gardens' fences (13 of
+* **Doors** as plan [kernave-north-wall](solved/kernave-north-wall.feature.md) does it. The kitchen gardens' fences (13 of
   them, two sides only) closed to the house's wall.
 
 ## Play-test

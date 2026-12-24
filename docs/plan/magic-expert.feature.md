@@ -63,7 +63,7 @@ repeat the expert one).
 Kernavė's Earth, Spirit and Mind guilds stay at normal (the user, design.md, Magic guilds).
 
 * The causes: poisoned and cursed come from drinks and later monsters, paralysed from plan
-  [monster-spells](monster-spells.feature.md). Until it is in, Free Limbs has nothing to free: keep the row,
+  [monster-spells](solved/monster-spells.feature.md). Until it is in, Free Limbs has nothing to free: keep the row,
   sell its book and scroll only once monster-spells is implemented (whichever plan is later adds them).
 * design.md Magic: an expert table; open question 1.
 

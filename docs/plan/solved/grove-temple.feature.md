@@ -1,6 +1,6 @@
 # Pagirys: the oak temple in the sacred grove, healing, donations, skills
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [skill-teachers](solved/skill-teachers.feature.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [skill-teachers](skill-teachers.feature.md) first.
 
 ## Idea
 
@@ -9,7 +9,7 @@ offers the same kind of services as a church: healing for a cost, donations, lea
 
 ## Plan
 
-* The place is there already (plan [village-map](solved/village-map.feature.md)): the grove on the river meadow east of
+* The place is there already (plan [village-map](village-map.feature.md)): the grove on the river meadow east of
   Laumkiemis, the old oak at 296 295, the altar (aukuras) at 295 303, a ring of birches, the forest across the river.
   The temple stands at its edge, clear of the ring, the oak and the track to the ford; its spot flattened with
   `tools/map/terrain.py`.
@@ -18,7 +18,7 @@ offers the same kind of services as a church: healing for a cost, donations, lea
 * One keeper, a Vaidila or a Vaidilutė (implementer's choice; name, portrait): an `npcs.tsv` row, a talk file. Not the
   player class of that name: a priest of the grove, who keeps its fire.
 * Services, for anyone, no membership:
-  * Heal and Donate as in plan [church-temple](solved/church-temple.feature.md) (heal: the whole party's health and
+  * Heal and Donate as in plan [church-temple](church-temple.feature.md) (heal: the whole party's health and
     conditions for gold; donate: a fixed price, 20 to 100 gold; the prices are `buildings.tsv` columns). One shared
     code for every church and temple: whichever of the two plans comes first builds it, the other reuses it.
   * Learn skills (none to normal), plan skill-teachers' `learn` tiles: merchant (the user, 2026-12-22: taught in

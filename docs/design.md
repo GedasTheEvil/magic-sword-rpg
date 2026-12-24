@@ -84,7 +84,7 @@ decor `windmill_post`) belongs to Slavic or Germanic villages; the first stands 
 the Baltic one north and west of the market square with the sacred oak, the Germanic one north of the east road, its
 church facing the oak across the square, the Slavic one south-east, on both sides of a lane to its post mill.
 A palisade closes round the whole town, from the duke's hill to the duke's hill, with four gates, each with its guard (plan
-[kernave-north-wall](plan/kernave-north-wall.feature.md)): west, south, east, and north on the road to Ritterburg. Inside the
+[kernave-north-wall](plan/solved/kernave-north-wall.feature.md)): west, south, east, and north on the road to Ritterburg. Inside the
 north gate lie the duke's paddock, two Baltic yards (a potter, the duke's horsemen) and two Germanic ones; the hill forts' sides are
 turf. Every house has a door: some tell whose it is, the others share a text per people.
 A shop is found by its **sign** (plan [town-props](plan/solved/town-props.feature.md)): a post by the door with the trade's
@@ -130,7 +130,7 @@ Wolfsee, who understands Germanic only, and his scribe Brother Ludger, who speak
 without Germanic where to learn it. Five men-at-arms at the castle's gate and yard and the south and east gates; nine
 townsfolk in the streets, who speak only Germanic; outside the walls four of the conquered Balts, who speak only Baltic.
 All walkers stand under the town's law: attack one and all fight, the men-at-arms among them.
-By the church walk two of the Order's monks (plan [monk-walker](plan/monk-walker.feature.md)): Brother Anno,
+By the church walk two of the Order's monks (plan [monk-walker](plan/solved/monk-walker.feature.md)): Brother Anno,
 tonsured, a grey-brown habit with the white mark and a rope belt, and the novice Kuno, blonde, the same habit without the
 mark. Both speak the Olden tongue.
 
@@ -169,7 +169,7 @@ larger forest with a small bog inside. The region is Pagirys, the village Laumki
 village. The models come first (village-buildings, forest-flora), then the map; its people, trade, foraging, the bat
 cave and the quests are drafts that need it (bat-cave, foraging, village-npcs, village-shops, village-quests; the
 quests also monster-combat). At the grove's north edge stands the village's temple of the old gods (the user, 2026-12-22;
-plan [grove-temple](plan/grove-temple.feature.md)), a round room of oak trunks in a ring of columns: Girdvainis the
+plan [grove-temple](plan/solved/grove-temple.feature.md)), a round room of oak trunks in a ring of columns: Girdvainis the
 vaidila heals the party for 40 gold, takes donations of 20 and teaches what a temple teaches
 (Links, Church and temple); no membership.
 
@@ -576,7 +576,7 @@ poisoned loses 1 health every 10 game minutes, diseased 1 every 30, never the la
 diseased gets no health from a rest; afraid strikes no blow (it still shoots and casts); cursed: 30 % of its blows,
 shots and spells come to nothing, the recovery and mana gone; insane casts nothing and its blows land on any monster in
 reach; paralysed, stoned: no action. Paralysis wears off by itself 120 game minutes (2 real ones) after it set in (`wears`,
-plan [monster-spells](plan/monster-spells.feature.md)). Cures: a rest for weak, afraid and paralysed, Free Limbs, Cure Weakness, Steady Mind, the Antidote; the herb
+plan [monster-spells](plan/solved/monster-spells.feature.md)). Cures: a rest for weak, afraid and paralysed, Free Limbs, Cure Weakness, Steady Mind, the Antidote; the herb
 woman Žieda weak, poisoned and diseased for the whole party for 30 gold (`buildings.tsv` `cure`; her tile shows only
 when needed); a church or temple everything. Weak: half damage, spells included (the user, 2026-12-22): every blow,
 shot, weapon enchantment, oil (the Wasting oil's drain too) and damage spell is halved, rounded down, at least 1, each
@@ -587,7 +587,7 @@ poison, body (a class base, gear and spells add); mind, spirit, light and dark h
 Light tier 3 class (Paladin, Magus, ...) has flat percentages: 50 mind, 20 spirit, 15 dark (the user, 2026-12-13; plan
 [light-path-resistances](plan/light-path-resistances.feature.md); classes.tsv), to which no gear or spell adds.
 They cut that damage and, as the six do, the chance to catch a condition of the type (mind: afraid, insane, paralysed;
-spirit: cursed); the Stats page shows them under the six for those who have them. Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (bites, arrows) meets only what the worn armour's rank cuts. A point is one percent, always, no roll (MM rolls instead; ours stays without hidden luck: plan [monster-spells](plan/monster-spells.feature.md)). **Age**: a starting age per character, shown
+spirit: cursed); the Stats page shows them under the six for those who have them. Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (bites, arrows) meets only what the worn armour's rank cuts. A point is one percent, always, no roll (MM rolls instead; ours stays without hidden luck: plan [monster-spells](plan/solved/monster-spells.feature.md)). **Age**: a starting age per character, shown
 only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour
 and resistances (plan character-stats-page); attack and damage follow MM7's formulas ([Combat](#combat)).
 
@@ -656,7 +656,7 @@ Monster magic: its own later plan.
 the party is within the range and out of its reach, on its own recovery. Between shots it comes nearer; in reach it strikes
 with its `damage`. The arrow flies as the party's do and rolls to hit when it lands. In turn mode it shoots in its turn.
 
-**Monsters that cast** (plan [monster-spells](plan/monster-spells.feature.md); numbers the agent's, open to
+**Monsters that cast** (plan [monster-spells](plan/solved/monster-spells.feature.md); numbers the agent's, open to
 change): a shot with a damage type (`shot_type`, `shot_name`) is a spell, by the archers' rules but for: it always lands,
 armour class and a grandmaster's shield do not count, the resistance to its type does ("Bog ghost's Cold breath hits Eglė
 for 7 (20 % resisted)"); it flies as a glowing ball of the type's colour (poison green), after the party when that walks on,
@@ -1223,7 +1223,7 @@ unidentified-items). Combat numbers as MM's:
 a weapon's skill, damage dice, attack bonus, two-handed; armour's skill (light_armour, medium_armour, heavy_armour,
 shield; plan character-skills-page) and armour value; any rank of the skill uses an item, unless its table gives an
 optional rank requirement (user, 2026-12-11; plan item-skill-ranks). Every weapon and armour skill has at least one item
-of the normal rank (the user, 2026-12-13; plan [mail-armour-item](plan/mail-armour-item.feature.md)):
+of the normal rank (the user, 2026-12-13; plan [mail-armour-item](plan/solved/mail-armour-item.feature.md)):
 medium armour's is the mail hauberk (armour 10, 120 gold), its starting item too, sold by the smiths Reinhold and
 Kuzma; Kuzma alone teaches the skill (with spear; Reinhold's three lessons fill his tiles).
 

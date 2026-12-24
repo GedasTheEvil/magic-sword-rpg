@@ -1,6 +1,6 @@
 # A mail hauberk: one armour item per armour skill
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-13, size S, prio low, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-13, size S, prio low, needs nothing first.
 
 ## Idea
 

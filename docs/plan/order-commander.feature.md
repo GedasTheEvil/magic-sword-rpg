@@ -19,7 +19,7 @@ people.
 
 * The Order's people have ranks and names of their own (the user, 2026-12-22): the commander, a crusader, rules; the
   prior (plan [fort-church](fort-church.feature.draft.opus.md)) heads the monks; this plan's monk and the walkers of
-  plan [monk-walker](monk-walker.feature.md) are different people. Write it into game-lore.md.
+  plan [monk-walker](solved/monk-walker.feature.md) are different people. Write it into game-lore.md.
 
 * Its place: the convent house's door at 290 144.2 in `content/maps/regions/ritterburg/region.map` (no `door` line yet).
 
