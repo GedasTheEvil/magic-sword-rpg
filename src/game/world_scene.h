@@ -131,6 +131,9 @@ struct SceneLight {
 	Lighting::LightDef def{};
 	std::uint32_t seed = 0;
 };
+// The models', the monsters' and the villagers' clips a frame on: part of DrawScene, alone for a frame that is not
+// drawn (plan scenario-skip-view), so that the next one drawn looks the same.
+void PoseScene(std::vector<Standing>& standing, Fight& fight, Villagers& villagers);
 // `lights`: the party's own, added first (the first is the one the nearest lights gather round).
 void DrawScene(
 	World& world,

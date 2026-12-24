@@ -278,6 +278,35 @@ TEST_CASE("scenario-click-tile: a tile by its title or a name; a wrong or an amb
 	CHECK(script::tileAt(tiles, 0.f, 0.f) == nullptr); // a tile not shown has no place
 }
 
+TEST_CASE("scenario-skip-view: the frames a run draws") {
+	const script::ViewFrame idle{.drawnHere = script::VIEW_FIRST_FRAMES, .sinceDrawn = 1};
+	CHECK_FALSE(script::viewNeeded(idle));
+	const auto with = [&idle](auto change) {
+		script::ViewFrame f = idle;
+		change(f);
+		return script::viewNeeded(f);
+	};
+	CHECK(with([](script::ViewFrame& f) { f.shot = true; }));
+	CHECK(with([](script::ViewFrame& f) { f.picture = true; }));
+	CHECK(with([](script::ViewFrame& f) { f.drawnHere = 0; })); // a map just entered
+	CHECK(with([](script::ViewFrame& f) { f.sinceDrawn = script::VIEW_EVERY_TICKS; }));
+	CHECK_FALSE(with([](script::ViewFrame& f) { f.sun = true; })); // no shot comes
+	CHECK_FALSE(with([](script::ViewFrame& f) { f.toShot = 1; })); // no sun in view
+	CHECK(with([](script::ViewFrame& f) {
+		f.sun = true;
+		f.toShot = script::VIEW_GLARE_TICKS;
+	}));
+}
+
+TEST_CASE("scenario-skip-view: the ticks to the next shot") {
+	const script::Script s = good("wait 30\nwalk forward 2\nhold W 10\nshot a\nwait 5\n");
+	CHECK(script::ticksToShot(s, 0, -1) == 40);
+	CHECK(script::ticksToShot(s, 0, 7) == 17); // under way
+	CHECK(script::ticksToShot(s, 1, -1) == 10); // a walk may end at once
+	CHECK(script::ticksToShot(s, 3, -1) == 0);
+	CHECK(script::ticksToShot(s, 4, -1) == script::NO_SHOT);
+}
+
 TEST_CASE("Scenario script: docs/testing.md lists every command and every field") {
 	std::ifstream in("docs/testing.md");
 	REQUIRE(in.good());

@@ -202,6 +202,14 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 A key, a click, a tile, a press, a release, a drag, a wheel, `mouse`, `type`, `use`, `attack`, `kill`, `respawn` and `shot` end the frame's commands: the game handles the event in that frame,
 and the next command runs in the next one. `wait 1` after a key that opens a screen or takes a door is safe.
 
+### The frames drawn
+
+A run draws the 3D view only where it is looked at (plan scenario-skip-view): on the frame of a `shot` or a save's
+picture, on the first three frames on a map, once a second of game time, and in the last two seconds before a shot
+with the sun in view (its glare eases in). The other frames advance the animations, clear the view and draw the
+interface. The game, `--play`, `--shot` and `--bench` draw every frame. A fault in the drawing that needs many drawn
+frames can slip through: `SCENARIO_DRAW=all make test SCENARIO=...` draws them all.
+
 ### Tiles
 
 Pick a tile by `tile`, never by its place: the next quest, lesson or person moves the places. NAME is the whole title

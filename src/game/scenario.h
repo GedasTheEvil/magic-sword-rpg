@@ -97,6 +97,10 @@ void beforeEvents(const View& view);
 [[nodiscard]] bool ignored(const SDL_Event& event);
 // The keys held: the script's in a run, else `real`.
 [[nodiscard]] const bool* keyboard(const bool* real);
+// Whether this frame's 3D view is drawn (script::viewNeeded; plan scenario-skip-view): always outside a run and with
+// SCENARIO_DRAW=all in the environment. `drawnHere`: the views drawn on this map so far; `picture`: a save's picture
+// is taken of it; `sun`: it is in view.
+[[nodiscard]] bool wantsView(int drawnHere, bool picture, bool sun);
 // After the frame is drawn, before the swap: a pending shot written. True once the run is over: end the game.
 bool afterDraw(int width, int height);
 // Ends a run early without failing it, the commands left not run (a benchmark's time limit, plan perf-tools).

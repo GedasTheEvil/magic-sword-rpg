@@ -170,18 +170,22 @@ void Villagers::castShadows(float eyeX, float eyeZ, float range) const {
 	}
 }
 
-void Villagers::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
-	constexpr float BEHIND = 12.f;
+void Villagers::pose() {
 	for (size_t i = 0; i < walkers_.all.size(); i++) {
-		const Walker& w = walkers_.all[i];
 		Shown& s = shown_[i];
 		if (s.look == nullptr)
 			continue;
-		const ModelState want = w.state == WalkerState::Walk ? ModelState::Move : ModelState::Idle;
-		s.look->info.Enter(s.state, want, s.playback);
+		const bool walks = walkers_.all[i].state == WalkerState::Walk;
+		s.look->info.Enter(s.state, walks ? ModelState::Move : ModelState::Idle, s.playback);
 		s.look->info.Advance(s.state, s.playback);
-		if ((w.x - eyeX) * aheadX + (w.z - eyeZ) * aheadZ < -BEHIND)
-			continue;
-		show(i);
+	}
+}
+
+void Villagers::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) const {
+	constexpr float BEHIND = 12.f;
+	for (size_t i = 0; i < walkers_.all.size(); i++) {
+		const Walker& w = walkers_.all[i];
+		if (shown_[i].look != nullptr && (w.x - eyeX) * aheadX + (w.z - eyeZ) * aheadZ >= -BEHIND)
+			show(i);
 	}
 }

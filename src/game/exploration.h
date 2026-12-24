@@ -223,6 +223,8 @@ class Exploration {
 	// next save, grabbed from the next frame drawn (the menu opened, F5), a quick save waiting for it.
 	double savedPlay_ = 0.0;
 	SavePicture picture_;
+	std::string viewMap_; // the map the 3D view was last asked for, and how often it was drawn there (plan
+	int viewsHere_ = 0; // scenario-skip-view)
 	bool grabPicture_ = false;
 	bool quickSave_ = false;
 };

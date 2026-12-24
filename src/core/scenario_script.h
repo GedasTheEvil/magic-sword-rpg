@@ -194,6 +194,27 @@ constexpr const char* TILE_MORE = "more"; // the name of the tile that turns the
 // The shown tile at a point in percent of the window; null: none.
 [[nodiscard]] const Tile* tileAt(std::span<const Tile> tiles, float x, float y);
 
+// Whether a run draws the 3D view this frame (plan scenario-skip-view): software drawing is most of a run's time, and
+// only a shot looks at it. Drawn all the same: the first frames on a map and one a second, so a missing model, a GL
+// error or a crash in the drawing still shows; the frames before a shot with the sun in view, whose glare eases in
+// over what the drawn ones measure.
+constexpr int VIEW_FIRST_FRAMES = 3; // on each map entered
+constexpr int VIEW_EVERY_TICKS = 1000 / TICK_MS;
+constexpr int VIEW_GLARE_TICKS = 2 * VIEW_EVERY_TICKS; // twenty times the glare's time constant (easeGlare)
+constexpr int NO_SHOT = 1 << 30;
+struct ViewFrame {
+	bool shot = false; // written after this frame
+	bool picture = false; // a save's picture is taken of it
+	bool sun = false; // in view, in the open or not: its glare is asked
+	int drawnHere = 0; // the views drawn on this map before it
+	int sinceDrawn = 0; // ticks since the last one
+	int toShot = NO_SHOT; // ticksToShot
+};
+[[nodiscard]] bool viewNeeded(const ViewFrame& frame);
+// The fewest ticks until the next shot, from command `next` on, `waitLeft` of its ticks to go (below 0: not begun);
+// NO_SHOT: none comes. Only waits and holds are counted, a walk may end at once.
+[[nodiscard]] int ticksToShot(const Script& script, size_t next, int waitLeft);
+
 } // namespace script
 
 #endif

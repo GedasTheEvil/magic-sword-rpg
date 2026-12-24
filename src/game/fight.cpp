@@ -297,8 +297,7 @@ void Fight::castShadows(float eyeX, float eyeZ, float range) const {
 	}
 }
 
-void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
-	constexpr float BEHIND = 12.f;
+void Fight::pose() {
 	for (size_t i = 0; i < state_.monsters().size(); i++) {
 		const Monster& m = state_.monsters()[i];
 		FightState::Shown& s = state_.shown()[i];
@@ -312,8 +311,15 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) {
 			rise.step = 0.f;
 		} else if (!frozen_)
 			info.Advance(s.state, s.playback);
-		if (m.row->opacity < 1.f)
-			continue; // drawGhosts
+	}
+}
+
+void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) const {
+	constexpr float BEHIND = 12.f;
+	for (size_t i = 0; i < state_.monsters().size(); i++) {
+		const Monster& m = state_.monsters()[i];
+		if (state_.gone(i) || state_.shown()[i].info == nullptr || m.row->opacity < 1.f) // drawGhosts
+			continue;
 		if ((m.x - eyeX) * aheadX + (m.z - eyeZ) * aheadZ < -BEHIND)
 			continue;
 		show(i);

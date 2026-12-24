@@ -24,6 +24,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <deque>
 #include <filesystem>
 #include <format>
@@ -61,6 +62,8 @@ struct Runner {
 	Walk walk;
 	std::array<bool, SDL_SCANCODE_COUNT> keys{};
 	std::deque<std::string> typed; // a pushed text event points into these
+	int viewTick = 0; // when the 3D view was last drawn
+	bool drawAll = false; // SCENARIO_DRAW=all
 	int tilePages = 0; // the pages `tile` has turned for its command
 	std::vector<std::string> notes; // printed at the end, no failure
 	std::string pendingShot;
@@ -617,6 +620,8 @@ bool load(const std::string& path, Mode mode) {
 	std::filesystem::create_directories(gRun.outDir);
 	gRun.result.open(gRun.outDir + "/result.txt", std::ios::trunc);
 	gRun.next = 0;
+	const char* draw = std::getenv("SCENARIO_DRAW");
+	gRun.drawAll = draw != nullptr && std::string_view(draw) == "all";
 	GameClock::resetVirtual(0);
 	LOG_INFO("scenario", "running " + path);
 	return true;
@@ -823,6 +828,22 @@ bool ignored(const SDL_Event& event) {
 }
 
 const bool* keyboard(const bool* real) { return gRun.mode == Mode::Run ? gRun.keys.data() : real; }
+
+bool wantsView(int drawnHere, bool picture, bool sun) {
+	if (gRun.mode != Mode::Run || gRun.drawAll)
+		return true;
+	const bool wanted = script::viewNeeded(
+		{!gRun.pendingShot.empty(),
+		 picture,
+		 sun,
+		 drawnHere,
+		 gRun.tick - gRun.viewTick,
+		 script::ticksToShot(gRun.script, gRun.next, gRun.waitLeft)}
+	);
+	if (wanted)
+		gRun.viewTick = gRun.tick;
+	return wanted;
+}
 
 bool afterDraw(int width, int height) {
 	if (gRun.mode != Mode::Run)

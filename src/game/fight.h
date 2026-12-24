@@ -69,8 +69,10 @@ class Fight {
 		std::vector<ui::Point>& peaceful,
 		std::vector<ui::Point>& corpses
 	) const;
-	// Draws the monsters and the arrows (between the opaque world and its water).
-	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ);
+	// The monsters' clips a frame on: each frame, drawn or not (plan scenario-skip-view), before draw.
+	void pose();
+	// Draws the monsters and the arrows (between the opaque world and its water), as pose left them.
+	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ) const;
 	// The see-through ones (monsters.tsv `opacity`, plan bog-dead), blended: after the opaque scene and the water.
 	void drawGhosts(float eyeX, float eyeZ) const;
 	// The world stopped (plan turn-mode: a character's turn): the monsters' clips hold their frame.
@@ -79,9 +81,9 @@ class Fight {
 	// scene and the water, as the flames.
 	void drawSpells() const;
 	// The monsters within range metres of the eye shown as shadow casters (plan realistic-shadows: between
-	// ShadowMaps::beginCapture and endCapture), as draw last posed them; nothing advances.
+	// ShadowMaps::beginCapture and endCapture), as pose last posed them; nothing advances.
 	void castShadows(float eyeX, float eyeZ, float range) const;
-	// Monster i at unit size at the origin, turned yawDeg from facing the viewer, as draw last posed it (plan
+	// Monster i at unit size at the origin, turned yawDeg from facing the viewer, as pose last posed it (plan
 	// monster-info's picture); false when it has no model.
 	bool showPortrait(size_t i, float yawDeg) const;
 

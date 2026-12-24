@@ -267,20 +267,19 @@ void CaptureCasters(
 // The placed models, the way the party looks (aheadX, aheadZ), the nearest first: what they hide is not shaded (plan
 // building-normal-maps).
 // Behind the eye's plane by more than the largest model's reach: not drawn (plan village-map: the forest's many
-// trees). Animations still advance.
-void drawStanding(std::vector<Standing>& standing, const Camera& cam, float aheadX, float aheadZ) {
+// trees).
+void drawStanding(const std::vector<Standing>& standing, const Camera& cam, float aheadX, float aheadZ) {
 	const FrameTimer::Scope timed(Perf::Pass::Decor);
-	std::vector<std::pair<float, Standing*>> order;
+	std::vector<std::pair<float, const Standing*>> order;
 	order.reserve(standing.size());
-	for (Standing& s : standing) {
+	for (const Standing& s : standing) {
 		if (s.hidden)
 			continue;
-		s.shared->model->Advance(s.playback);
 		const float x = s.x - cam.body.x, z = s.z - cam.body.z;
 		if (x * aheadX + z * aheadZ >= -BEHIND_MARGIN)
 			order.emplace_back(std::hypot(x, z) - s.shared->reach * s.scale, &s);
 	}
-	std::ranges::stable_sort(order, {}, &std::pair<float, Standing*>::first);
+	std::ranges::stable_sort(order, {}, &std::pair<float, const Standing*>::first);
 	for (const auto& [nearest, at] : order) {
 		const Standing& s = *at;
 		gMv.push();
@@ -363,6 +362,15 @@ void ShowMarks(World& world, const Tables& tables, Scene& scene) {
 	}
 }
 
+void PoseScene(std::vector<Standing>& standing, Fight& fight, Villagers& villagers) {
+	const FrameTimer::Scope timed(Perf::Pass::Creatures);
+	for (Standing& s : standing)
+		if (!s.hidden)
+			s.shared->model->Advance(s.playback);
+	fight.pose();
+	villagers.pose();
+}
+
 void DrawScene(
 	World& world,
 	const Camera& cam,
@@ -413,6 +421,7 @@ void DrawScene(
 	Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);
 	const float yaw = cam.yawDeg * std::numbers::pi_v<float> / 180.f;
 	const float aheadX = -std::sin(yaw), aheadZ = -std::cos(yaw);
+	PoseScene(standing, fight, villagers); // after the shadows: they are the last frame's
 	drawStanding(standing, cam, aheadX, aheadZ);
 	{
 		const FrameTimer::Scope timed(Perf::Pass::Creatures);

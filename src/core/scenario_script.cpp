@@ -613,4 +613,21 @@ const Tile* tileAt(std::span<const Tile> tiles, float x, float y) {
 	return it == tiles.end() ? nullptr : &*it;
 }
 
+bool viewNeeded(const ViewFrame& frame) {
+	return frame.shot || frame.picture || frame.drawnHere < VIEW_FIRST_FRAMES || frame.sinceDrawn >= VIEW_EVERY_TICKS ||
+		   (frame.sun && frame.toShot <= VIEW_GLARE_TICKS);
+}
+
+int ticksToShot(const Script& script, size_t next, int waitLeft) {
+	int ticks = 0;
+	for (size_t i = next; i < script.commands.size(); i++) {
+		const Command& c = script.commands[i];
+		if (c.cmd == Cmd::Shot)
+			return ticks;
+		if (c.cmd == Cmd::Wait || c.cmd == Cmd::Hold)
+			ticks += i == next && waitLeft >= 0 ? waitLeft : c.ticks;
+	}
+	return NO_SHOT;
+}
+
 } // namespace script

@@ -58,8 +58,10 @@ class Villagers {
 	[[nodiscard]] const Walker& walker(int i) const { return walkers_.all[static_cast<size_t>(i)]; }
 	void addObstacles(std::vector<Obstacle>& out) const;
 
-	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ);
-	// The walkers within range metres of the eye as shadow casters, as draw last posed them.
+	// Their clips a frame on: each frame, drawn or not (plan scenario-skip-view), before draw.
+	void pose();
+	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ) const;
+	// The walkers within range metres of the eye as shadow casters, as pose last posed them.
 	void castShadows(float eyeX, float eyeZ, float range) const;
 	// Walker i at unit size at the origin, turned yawDeg from facing the viewer (plan monster-info's picture); false
 	// when it has no model.

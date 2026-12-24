@@ -1,4 +1,5 @@
 #include "exploration.h"
+#include "bench.h"
 #include "fps_overlay.h"
 #include "gl_window.h"
 #include "saves.h"
@@ -1239,6 +1240,22 @@ float Exploration::drawView(int w, int h, const Daylight& day, const Clouds& clo
 		ui::screenGround(w, h);
 		return 0.f;
 	}
+	// The glare: the view turned to a sun in the open, what the clouds leave of it; none at night, none indoors.
+	const ViewRay ahead = RayThrough(g.cam, 0.f, 0.f, static_cast<float>(w) / static_cast<float>(h));
+	const float cosine = ahead.dx * day.sunAt[0] + ahead.dy * day.sunAt[1] + ahead.dz * day.sunAt[2];
+	const float off = std::acos(std::clamp(cosine, -1.f, 1.f)) * 180.f / std::numbers::pi_v<float>;
+	const float glare = indoors() != nullptr ? 0.f : glareOf(off, day.sunAt[1]) * glareLeft(clouds);
+	if (viewMap_ != g.mapDir) {
+		viewMap_ = g.mapDir;
+		viewsHere_ = 0;
+	}
+	if (!Bench::running() && !Scenario::wantsView(viewsHere_, grabPicture_ || quickSave_, glare > 0.f)) {
+		glViewport(0, 0, w, h); // a script's frame nobody looks at (plan scenario-skip-view)
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		PoseScene(p_.scene.standing, p_.fight, p_.villagers);
+		return glare;
+	}
+	viewsHere_++;
 	DrawScene(
 		*p_.world,
 		g.cam,
@@ -1252,18 +1269,13 @@ float Exploration::drawView(int w, int h, const Daylight& day, const Clouds& clo
 		w,
 		h
 	);
-	if (indoors() != nullptr)
-		return 0.f; // no rain, no glare indoors
+	if (indoors() != nullptr) // no rain
+		return glare;
 	// plan rain
 	{
 		const FrameTimer::Scope timed(Perf::Pass::Effects);
 		Precipitation::draw(clouds, g.cam.body.x, g.cam.eye(), g.cam.body.z, static_cast<float>(now_) / 1000.f);
 	}
-	// The glare: the view turned to a sun in the open, what the clouds leave of it; none at night.
-	const ViewRay ahead = RayThrough(g.cam, 0.f, 0.f, static_cast<float>(w) / static_cast<float>(h));
-	const float cosine = ahead.dx * day.sunAt[0] + ahead.dy * day.sunAt[1] + ahead.dz * day.sunAt[2];
-	const float off = std::acos(std::clamp(cosine, -1.f, 1.f)) * 180.f / std::numbers::pi_v<float>;
-	const float glare = glareOf(off, day.sunAt[1]) * glareLeft(clouds);
 	return glare > 0.f ? glare * SunOpen(g.cam, day.sunAt, w, h) : glare;
 }
 
