@@ -255,6 +255,7 @@ class FightState {
 	// The whole party is down: main fades out and wakes it at the village.
 	[[nodiscard]] bool partyDown() const { return down_; }
 	void clearDown() { down_ = false; }
+	void markDown() { down_ = true; } // a fall took the last of them (plan fall-damage)
 
 	[[nodiscard]] int alive() const;
 	[[nodiscard]] int corpses() const;

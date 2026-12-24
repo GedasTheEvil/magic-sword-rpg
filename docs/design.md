@@ -826,7 +826,8 @@ renews, never stacks. The message line says when one ends.
 * Without See Life a monster's info hides its health ("? / max", an empty bar) and, below expert, its states.
 * The minimap shows monsters only under Far Sight: every living one as a red dot; the corpses (their loot) from
   expert; the peaceful ones in yellow from master.
-* Torchlight's radius by rank: 15, 20, 25, 30 m. Feather Fall softens the landing (no fall damage exists yet).
+* Torchlight's radius by rank: 15, 20, 25, 30 m. Feather Fall prevents a fall's damage (Movement,
+  Falling).
 * Turn Undead (the `undead` column of monsters.tsv): the undead in sight within 30 m flee for its length; at normal
   only the unhurt; any hit ends it.
 * Steady Mind refuses a new fear while it lasts (nothing frightens yet).
@@ -877,6 +878,13 @@ End looks ahead, Tab switches the camera mode, I opens the character screen, R r
 click on the view too), Q attacks, M opens the map screen (the area with cartography, else the world map; plans [map-screen](plan/solved/map-screen.feature.md), [cartography](plan/solved/cartography.feature.md)), Enter switches the turn mode ([Combat](#combat)); F does what Space does (plans village-npcs,
 village-walkers: "F at the door"), B lets a character's turn pass in the turn mode, E is free. Walking 4 m
 a second, running 7 (Options' Always run, off by default, swaps it: the party runs and Shift walks; plan always-run); a jump takes off at most at walking speed, so the longest is 3 m (The body).
+
+Falling (plan fall-damage, the implementer's choices, open to change): a landing from 6 m or more (from the top of the
+jump or the edge walked off) without Feather Fall takes 10 % of each one's maximum health, rounded up, for every full
+metre above 5 (6 m: 10 %, 10 m: 50 %, 15 m: all), from all but the dead and stoned. No armour or resistance cuts it.
+It leaves at least minus endurance + 1: unconscious, never dead; the whole party down fades and wakes as after a fight.
+Landing in water at least 0.5 m deep halves it. A save made in the air falls only from where it was made. Monsters
+and villagers take none.
 
 Water (plan first-person-movement, the implementer's choice, open to change): the party wades in water up to 1 m deep
 (its footsteps splash); deeper water stops it as a shore does. No swimming yet; drowning, if ever, is its own plan.

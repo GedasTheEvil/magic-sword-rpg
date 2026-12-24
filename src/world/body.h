@@ -16,7 +16,8 @@ constexpr float AIR_STEP = 0.1f; // the highest step up in the air: a jump reach
 constexpr float MAX_SLOPE_DEG = 40.f; // the steepest ground it walks up
 constexpr float JUMP_UP = 1.f; // the top of a jump, feet over the ground
 constexpr float JUMP_ACROSS = 3.f; // the length of a jump on flat ground, the fastest one
-constexpr float FALL_DAMAGE_FROM = 6.f; // a fall this high hurts (the damage: plan party-stats)
+constexpr float FALL_DAMAGE_FROM = 6.f; // a fall this high hurts (the damage: fallDamage, plan fall-damage)
+constexpr float FALL_WATER_DEPTH = 0.5f; // water this deep halves a fall's damage
 constexpr float WADE_DEPTH = 1.f; // the deepest water it walks into; deeper stops it as the shore (design.md, Movement)
 
 constexpr float WALK_SPEED = 4.f; // metres a second

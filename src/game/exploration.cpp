@@ -967,7 +967,7 @@ void Exploration::moveParty(const bool* keys, float seconds) {
 		for (const SDL_Scancode k : WALK_KEYS)
 			held[static_cast<size_t>(k)] = false;
 	const float x0 = g.cam.body.x, z0 = g.cam.body.z;
-	Move(
+	const std::optional<HardLanding> hard = Move(
 		*p_.world,
 		p_.tables,
 		g.cam,
@@ -977,6 +977,8 @@ void Exploration::moveParty(const bool* keys, float seconds) {
 		partyBuff(g.party, SpellEffect::FeatherFall) != nullptr,
 		p_.settings.controls.alwaysRun // plan always-run
 	);
+	if (hard)
+		landHard(*hard);
 	if (!p_.game.turn.on())
 		return;
 	const float dx = g.cam.body.x - x0, dz = g.cam.body.z - z0, d = std::hypot(dx, dz);
@@ -987,6 +989,14 @@ void Exploration::moveParty(const bool* keys, float seconds) {
 		g.cam.body.x = x0 + dx * allowed / d;
 		g.cam.body.z = z0 + dz * allowed / d;
 	}
+}
+
+// plan fall-damage: the landing's damage; the whole party down fades and wakes as after a fight.
+void Exploration::landHard(const HardLanding& landing) {
+	say({hurtByFall(p_.game.party, landing.metres, landing.water)});
+	LOG_INFO("move", std::format("The party fell {:.1f} m", landing.metres));
+	if (::partyDown(p_.partyTables, p_.game.party))
+		p_.fight.state().markDown();
 }
 
 // The frame's update: the party, the world's seconds, then each system in turn. A new per-frame rule is a small

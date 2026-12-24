@@ -272,6 +272,19 @@ TEST_CASE("movement: walking off a ledge falls; the landing tells the height") {
 	CHECK(body.x == doctest::Approx(4.f + RADIUS).epsilon(0.01));
 }
 
+TEST_CASE("fall-damage: a jump on flat ground or down a metre step lands far under the fall that hurts") {
+	const IndoorMap map = indoorOf(
+		"sector ledge floor 1 ceil 12 poly 0,0 4,0 4,10 0,10\nsector pit floor 0 ceil 12 poly 4,0 12,0 12,10 4,10\n"
+	);
+	const IndoorGround ground(map);
+	Body body = at(ground, 2.f, 5.f, 1.f);
+	MoveInput in = forward(270.f, true);
+	in.jump = true;
+	const Run run = hold(ground, body, in, 2.f);
+	CHECK(run.landings >= 1);
+	CHECK(run.highestFall == doctest::Approx(2.f).epsilon(0.05));
+}
+
 TEST_CASE("movement: a jump crosses a 2.6 m gap, not a 3.4 m one") {
 	for (const float gap : {2.6f, 3.4f}) {
 		CAPTURE(gap);

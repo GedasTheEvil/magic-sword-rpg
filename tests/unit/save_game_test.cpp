@@ -193,6 +193,19 @@ TEST_CASE("save-load: a save loads back the same party and world, and writes the
 	CHECK(back->talkRng.next() == talk.next());
 }
 
+TEST_CASE("fall-damage: a save in the air falls only from where it was saved") {
+	GameState g = playedGame();
+	g.cam.body.grounded = false;
+	g.cam.body.feet = 3.f;
+	g.cam.body.fallTop = 40.f;
+	std::vector<std::string> warnings;
+	std::string error;
+	const std::unique_ptr<GameState> back = load(writeSave(g, headOf(g)), warnings, error);
+	REQUIRE(back);
+	CHECK_FALSE(back->cam.body.grounded);
+	CHECK(back->cam.body.fallTop == back->cam.body.feet);
+}
+
 TEST_CASE("save-load: the head alone, and what is no save game") {
 	const GameState g = playedGame();
 	SaveHead head;

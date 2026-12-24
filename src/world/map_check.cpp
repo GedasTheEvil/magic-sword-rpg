@@ -107,6 +107,18 @@ class Reach {
 		return close;
 	}
 
+	// The longest fall a walk or a jump lands from, and its ends (plan fall-damage).
+	float longestFall = 0.f;
+	Body fallFrom, fallTo;
+
+	void noteFall(float fall, const Body& from, const Body& to) {
+		if (fall <= longestFall)
+			return;
+		longestFall = fall;
+		fallFrom = from;
+		fallTo = to;
+	}
+
 	// The node of the body's place, a new one (appended to `fresh`) if it has none.
 	int add(const Body& body, const Ground& base, std::vector<int>& fresh) {
 		const std::optional<Footing> floor = base.footing(body.x, body.z, body.feet, STEP);
@@ -182,12 +194,16 @@ class Reach {
 			const bool landed = travel(ground, walk, yaw, metres, false, fall);
 			if (landed)
 				link(id, add(walk, base, fresh), fall > 0.f ? Way::Drop : Way::Walk);
+			if (landed)
+				noteFall(fall, from, walk);
 			const bool stopped = !landed || std::hypot(walk.x - from.x, walk.z - from.z) < metres / 2.f;
 			if (!stopped && fall == 0.f)
 				continue;
 			Body jump = from;
-			if (travel(ground, jump, yaw, 0.f, true, fall))
+			if (travel(ground, jump, yaw, 0.f, true, fall)) {
 				link(id, add(jump, base, fresh), Way::Jump);
+				noteFall(fall, from, jump);
+			}
 		}
 	}
 };
@@ -330,6 +346,16 @@ void reportReach(const CheckedMap& map, const Reach& reach, const std::vector<in
 							  placeText(reach.nodes[u]) + ")";
 	}
 	report.notes.push_back(file + ": " + std::to_string(reach.nodes.size()) + " places reached");
+	if (reach.longestFall >= BodyTuning::FALL_DAMAGE_FROM) // plan fall-damage: falls that hurt
+		report.notes.push_back(
+			std::format(
+				"{}: the longest fall is {:.1f} m, from {} to {}",
+				file,
+				reach.longestFall,
+				placeText(reach.fallFrom),
+				placeText(reach.fallTo)
+			)
+		);
 	if (byJump > 0)
 		report.notes.push_back(file + ": " + std::to_string(byJump) + " places only by a jump" + example);
 

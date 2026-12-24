@@ -23,6 +23,15 @@ struct DownStep {
 // `down`: the fight says the whole party is down. The fade's seconds counted in `downFor`.
 DownStep updateDown(GameState& g, bool down, float seconds);
 
+// plan fall-damage: the percent of its maximum health a fall of `metres` takes from each: none under
+// BodyTuning::FALL_DAMAGE_FROM, else 10 for each full metre above 5, at most 100.
+[[nodiscard]] int fallPercent(float metres);
+// That percent of `healthMax`, rounded up.
+[[nodiscard]] int fallDamage(float metres, int healthMax);
+// A landing from `metres`: every one not dead or stoned is hurt (half into water), no armour or resistance, down to
+// unconscious at worst. Feather Fall: nothing. What to say; empty when nothing happened.
+std::string hurtByFall(Party& party, float metres, bool water);
+
 // plan village-quests: the kill goals met on the map now (`cleared`: as markKills); a given quest's message.
 std::vector<std::string> questGoalsMet(
 	const Tables& tables,

@@ -119,6 +119,7 @@ class Exploration {
 	bool turnAllowsAction();
 	[[nodiscard]] std::string turnBanner() const;
 	void moveParty(const bool* keys, float seconds);
+	void landHard(const HardLanding& landing);
 	[[nodiscard]] const std::vector<Look>& looksHere() const;
 	// A click on the view (plan monster-combat): a monster under it attacked, a corpse looted, else the use key's;
 	// nothing in reach: a free shot (plan free-shot).

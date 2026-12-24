@@ -1,0 +1,28 @@
+# fall-damage: off the ledge of 8 m everybody is hurt, up the ramp and off it again with Feather Fall nobody is; then
+# hurt and off once more the whole party goes down and wakes.
+map test-fall
+entrance south
+quick 4 feather_fall
+health 1 100
+wait 2
+walk forward 4
+wait 90
+expect hp 1 < 100
+expect x > 4
+shot fell
+expect y < 0.1
+face 180
+walk forward 15.5
+face 90
+walk forward 6
+face 0
+walk forward 15
+expect y > 7.9
+key 4
+key Z
+face 270
+wait 2
+walk forward 4
+wait 90
+expect y < 0.1
+shot floated

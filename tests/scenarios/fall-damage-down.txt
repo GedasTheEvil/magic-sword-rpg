@@ -1,0 +1,21 @@
+# fall-damage: hurt already, off the edge of 8 m the whole party goes down, fades and wakes unhurt by the waking.
+map test-fall
+entrance south
+health 1 5
+health 2 5
+health 3 5
+health 4 5
+wait 2
+walk forward 4
+wait 90
+expect hp 1 <= 0
+expect hp 4 <= 0
+wait 200
+expect screen == game
+expect map == test-fall
+expect y > 7.9
+expect grounded == 1
+wait 60
+expect hp 1 == 1
+expect hp 4 == 1
+shot woke

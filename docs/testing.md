@@ -130,6 +130,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `free-look-screen-turn` | free look: the mouse leaves the view alone under the inventory and the spellbook; Tab with the book open keeps the pointer (plan free-look-screen-turn) |
 | `free-look-load-pointer` | a save made in free look loaded from the fixed camera captures the mouse, and the other way lets it go (plan free-look-load-pointer) |
 | `house-text-overflow` | Anselm's long greeting stays in its field; the wheel over it scrolls, clamped, over the tiles pages them, a topic starts at the top (plan house-text-overflow) |
+| `fall-damage`, `-down`, `-load` | off the 8 m edge of test-fall: everyone hurt, nobody with Feather Fall; the whole party down and woken; saves on a slope and in the air (plan fall-damage) |
 
 ### Play scripts
 

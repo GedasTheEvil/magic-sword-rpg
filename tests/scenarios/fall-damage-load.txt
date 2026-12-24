@@ -1,0 +1,28 @@
+# fall-damage: a save on the ramp's slope loads without a fall; a save made just off the edge loads falling and hurts
+# once, from where it was saved.
+map test-fall
+at 2 10
+health 1 20
+wait 2
+key F5
+wait 2
+key F9
+wait 60
+expect hp 1 == 20
+expect grounded == 1
+face 0
+walk forward 8
+expect y > 7.9
+face 270
+walk forward 2.6
+expect grounded == 0
+key F5
+wait 90
+expect hp 1 < 20
+key F9
+wait 2
+expect hp 1 == 20
+wait 90
+expect grounded == 1
+expect hp 1 < 20
+shot loaded

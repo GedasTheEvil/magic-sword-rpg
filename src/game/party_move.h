@@ -9,6 +9,7 @@
 #include "../world/region.h"
 #include <SDL3/SDL_scancode.h>
 #include <array>
+#include <optional>
 
 // The sounds of the party's movement; none load with --no-sound (or a shot).
 struct MoveSounds {
@@ -17,6 +18,12 @@ struct MoveSounds {
 	std::array<std::array<Sound, 2>, SURFACE_KINDS + 1> steps;
 	Sound jump, landSoft, landHard;
 	int foot = 0; // the left and the right in turn
+};
+
+// A landing from high enough to hurt (plan fall-damage): the caller applies the damage (hurtByFall).
+struct HardLanding {
+	float metres = 0.f;
+	bool water = false; // into water that breaks the fall
 };
 
 void LoadMoveSounds(MoveSounds& sounds);
@@ -33,8 +40,8 @@ constexpr std::array<SDL_Scancode, 7> WALK_KEYS = {
 };
 // One update of the party: the keys, the body's move, the eye after a step, the sounds.
 // `alwaysRun`: the Options' Always run (plan always-run): Shift walks instead.
-// `featherFall`: Feather Fall holds (plan magic-normal-spells): a fall that would hurt lands softly.
-void Move(
+// `featherFall`: Feather Fall holds (plan magic-normal-spells): a fall that would hurt lands softly, none returned.
+[[nodiscard]] std::optional<HardLanding> Move(
 	const World& world,
 	const Tables& tables,
 	Camera& cam,

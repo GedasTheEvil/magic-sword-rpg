@@ -6,7 +6,9 @@
 #include "hirelings.h"
 #include "quests.h"
 #include "reputation.h"
+#include "../world/body.h"
 #include "../world/links.h"
+#include <algorithm>
 #include <format>
 
 DownStep updateDown(GameState& g, bool down, float seconds) {
@@ -25,6 +27,38 @@ DownStep updateDown(GameState& g, bool down, float seconds) {
 		}
 	}
 	return step;
+}
+
+namespace {
+constexpr float METRE_SLACK = 0.001f; // a 6 m edge measured as 5.9999 is 6
+}
+
+int fallPercent(float metres) {
+	if (metres < BodyTuning::FALL_DAMAGE_FROM - METRE_SLACK)
+		return 0;
+	return std::min(100, 10 * (static_cast<int>(metres + METRE_SLACK) - 5));
+}
+
+int fallDamage(float metres, int healthMax) { return (healthMax * fallPercent(metres) + 99) / 100; }
+
+std::string hurtByFall(Party& party, float metres, bool water) {
+	const int percent = fallPercent(metres) / (water ? 2 : 1);
+	if (percent == 0 || partyBuff(party, SpellEffect::FeatherFall) != nullptr)
+		return {};
+	for (Character& c : party.members) {
+		if (c.conditions.test(static_cast<size_t>(Condition::Dead)) ||
+			c.conditions.test(static_cast<size_t>(Condition::Stoned)))
+			continue;
+		const int damage = fallDamage(metres, c.healthMax) / (water ? 2 : 1);
+		// Down to unconscious, never dead: dead is at minus endurance.
+		loseHealth(c, std::min(damage, c.health - (1 - c.attribute(Attribute::Endurance))));
+	}
+	return std::format(
+		"The party fell {} m{}: {} % of their health",
+		static_cast<int>(metres + METRE_SLACK),
+		water ? " into water" : "",
+		percent
+	);
 }
 
 std::vector<std::string> questGoalsMet(

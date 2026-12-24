@@ -63,7 +63,7 @@ void LoadMoveSounds(MoveSounds& sounds) {
 }
 
 // One update of the party: the keys, the body's move, the eye after a step, the sounds.
-void Move(
+std::optional<HardLanding> Move(
 	const World& world,
 	const Tables& tables,
 	Camera& cam,
@@ -89,13 +89,18 @@ void Move(
 
 	if (events.jumped)
 		sounds.jump.Play(0.6f);
+	std::optional<HardLanding> hard;
 	if (events.landed && *events.landed >= BodyTuning::FALL_DAMAGE_FROM && featherFall) {
 		sounds.landSoft.Play(0.6f); // plan magic-normal-spells
 		ui::message(std::format("The party floats down {:.0f} m (Feather Fall)", *events.landed));
 	} else if (events.landed && *events.landed >= BodyTuning::FALL_DAMAGE_FROM) {
 		sounds.landHard.Play();
-		ui::message(std::format("The party fell {:.0f} m", *events.landed));
-		LOG_INFO("move", std::format("The party fell {:.1f} m (fall damage: plan party-stats)", *events.landed));
+		std::optional<float> water;
+		if (indoors != nullptr)
+			water = indoors->map.water;
+		else if (outdoors != nullptr)
+			water = outdoors->region.text.water;
+		hard = HardLanding{*events.landed, water && *water - cam.body.feet >= BodyTuning::FALL_WATER_DEPTH};
 	} else if (events.landed && *events.landed >= SOFT_LANDING)
 		sounds.landSoft.Play(0.6f);
 	if (events.footsteps > 0) {
@@ -105,4 +110,5 @@ void Move(
 		sounds.steps[kind][static_cast<size_t>(sounds.foot)].Play(0.7f);
 		sounds.foot = 1 - sounds.foot;
 	}
+	return hard;
 }
