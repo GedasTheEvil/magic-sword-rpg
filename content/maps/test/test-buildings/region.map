@@ -69,3 +69,28 @@ decor palisade_gate 40 250
 decor pirtis 74 250
 decor banya 108 250
 decor grove_temple 142 250
+
+# The town props (plan town-props): the market, the yard and the boats (dry here), then the signs, 4 m apart.
+decor market_stall_cloth 176 250
+decor market_stall_food 188 250
+decor market_stall_wares 200 250
+decor market_table 212 250
+decor trade_scales 224 250
+decor net_rack 236 250
+decor woodpile 248 250
+decor boat 260 250
+decor river_boat 272 250
+decor sign_mug 176 262
+decor sign_boot 180 262
+decor sign_loaf 184 262
+decor sign_horseshoe 188 262
+decor sign_pelt 192 262
+decor sign_star 196 262
+decor sign_flame 200 262
+decor sign_cross 204 262
+decor sign_anvil 208 262
+decor sign_keys 212 262
+decor sign_helm 216 262
+decor sign_sword 220 262
+decor sign_book 224 262
+decor sign_scales 228 262

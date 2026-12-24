@@ -136,6 +136,9 @@ struct Region {
 	[[nodiscard]] SurfaceKind surfaceAt(float x, float z) const;
 };
 
+// The height a decor row stands at: the ground's, a boat's (its `floats`, plan town-props) the water's over a bed below it.
+float decorHeight(const Region& region, const DecorRow& row, float x, float z);
+
 // The grids from the pictures' numbers into `region` (its text already parsed): the heights from the greys, the
 // surfaces from the palette indices through the legend; then the placed things are checked against the area. A size
 // over MAX_REGION_CELLS, two sizes that differ, an index without a legend line and a thing outside are errors.

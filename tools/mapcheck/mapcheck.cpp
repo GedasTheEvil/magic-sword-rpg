@@ -80,7 +80,8 @@ std::unique_ptr<CheckedMap> loadMap(const std::string& dir, const Tables& tables
 	if (!map->region)
 		return nullptr;
 	for (const PlacedDecor& d : map->region->text.decor)
-		addDecor(*map, tables, d, map->region->heightAt(d.x, d.z));
+		if (const DecorRow* row = tables.decorRow(d.id)) // the loader reported a missing one
+			addDecor(*map, tables, d, decorHeight(*map->region, *row, d.x, d.z));
 	return map;
 }
 

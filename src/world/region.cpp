@@ -295,6 +295,11 @@ float Region::heightAt(float x, float z) const {
 	return north + (south - north) * fz;
 }
 
+float decorHeight(const Region& region, const DecorRow& row, float x, float z) {
+	const float ground = region.heightAt(x, z);
+	return row.floats && region.text.water ? std::max(ground, *region.text.water) : ground;
+}
+
 SurfaceKind Region::surfaceAt(float x, float z) const {
 	return surface(static_cast<int>(std::floor(x / CELL_METRES)), static_cast<int>(std::floor(z / CELL_METRES)));
 }

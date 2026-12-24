@@ -619,7 +619,7 @@ Scene ShowWorld(
 		WorkerPool pool; // the models' pictures decoded side by side, the normal maps compressed there too
 		TextureBatch batch(pool);
 		const auto heightOf = [&](const PlacedDecor& d) {
-			return outdoors != nullptr ? outdoors->region.heightAt(d.x, d.z) : d.y;
+			return outdoors != nullptr ? decorHeight(outdoors->region, *tables.decorRow(d.id), d.x, d.z) : d.y;
 		};
 		scene.standing =
 			placeDecor(decorOf(world), heightOf, common(world), tables, models, scene.flames, errors, loading);

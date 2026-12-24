@@ -1439,3 +1439,27 @@ monster horse 292 359.9 yaw 81.3
 monster horse_bay 291.75 361.6 yaw 81.3
 monster horse_bay 311 247 count 2 radius 2.5 wander 4
 monster horse 320 248.5 wander 5
+
+# ---- plan town-props: the market on the square, a ring of five stalls 12 m round 310,310, their counters to its middle; the
+# roads and the walkers' paths between them stay free.
+decor market_stall_cloth 305.00 299.00 yaw 24.4
+decor market_stall_wares 314.00 298.70 yaw 340.5
+decor market_stall_food 322.00 315.00 yaw 247.4
+decor market_stall_cloth 314.60 321.60 yaw 201.6
+decor market_stall_wares 299.50 317.50 yaw 125.5
+# A sign by the door of every open trade, inn and house of worship, turned to the side people come from: the inn, the charm
+# house, the market house, the smithy, the fur trader, the temple, the church, Wendel, the drill hall, the stable.
+decor sign_mug 312.40 283.10 yaw 6
+decor sign_star 300.10 284.20 yaw 24
+decor sign_boot 284.00 321.00 yaw 110
+decor sign_anvil 289.60 330.60 yaw 128
+decor sign_pelt 331.46 324.80 yaw 270
+decor sign_flame 288.00 297.00 yaw 90
+decor sign_cross 327.40 301.80 yaw 270
+decor sign_scales 358.00 304.60 yaw 315
+decor sign_sword 373.00 304.60 yaw 315
+decor sign_horseshoe 287.40 369.00 yaw 351.3
+# Tauras' two log boats at the pier by the pirtis, a net drying on the sand, a track to it from the north road.
+decor boat 323.50 156.20 yaw 183
+decor boat 326.55 157.00 yaw 356
+decor net_rack 319.50 165.20 yaw 170

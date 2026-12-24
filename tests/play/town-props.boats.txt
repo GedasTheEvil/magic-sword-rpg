@@ -1,0 +1,6 @@
+# Play-test town-props: the pier by the pirtis: Tauras' two log boats, a net rack, the track from the north road.
+map kernave
+at 333 168
+face 40
+time 11:00
+weather clear
