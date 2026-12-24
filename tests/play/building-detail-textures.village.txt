@@ -1,6 +1,0 @@
-# Plan building-detail-textures: Laumkiemis, between the houses: thatch, shingles, logs and log ends; walk along them.
-map pagirys
-at 215 293
-face 180
-time 11:00
-weather clear

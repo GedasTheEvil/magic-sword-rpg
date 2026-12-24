@@ -1,10 +1,10 @@
 # Belozersk's prince and people: Mstislav, the boyar
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [slavic-town](solved/slavic-town.feature.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.md) first.
 
 ## Idea
 
-Split from [slavic-town](solved/slavic-town.feature.md) (2026-12-20): the prince who receives the duke's letter, and the town's people.
+Split from [slavic-town](slavic-town.feature.md) (2026-12-20): the prince who receives the duke's letter, and the town's people.
 
 ## Plan
 
@@ -12,7 +12,7 @@ Split from [slavic-town](solved/slavic-town.feature.md) (2026-12-20): the prince
 * People (`npcs.tsv`, talk files): the prince (knyaz) **Mstislav** (the user, 2026-12-19; friendly and
   trading-minded; Slavic only: plan languages), a boyar who speaks the Olden tongue, townsfolk walkers (Slavic).
   Receiving the letter: plan dukes-errand.
-* Slavic faces: plan [slavic-faces](solved/slavic-faces.feature.md) helps, not a must.
+* Slavic faces: plan [slavic-faces](slavic-faces.feature.md) helps, not a must.
 
 ## As built
 
@@ -22,7 +22,7 @@ Split from [slavic-town](solved/slavic-town.feature.md) (2026-12-20): the prince
   the carter Putyata on the west road, Milava on the east lane, the fisherman Gostomysl at the landing. Three new
   shared models (`slav_man_2`, `slav_woman_2`, `slav_old_man_1`); the others wear Kernavė's two.
 * A new headgear for portraits, `fur_cap` (paper_doll.py `fur_cap_parts`): the prince's and the boyar's.
-* No shops, no letter: plans [slavic-shops](slavic-shops.feature.md), [dukes-errand](dukes-errand.feature.md).
+* No shops, no letter: plans [slavic-shops](slavic-shops.feature.md), [dukes-errand](../dukes-errand.feature.md).
 * Unit tests `slavic_prince_test.cpp`; scenarios `slavic-prince`, `slavic-prince-talk`.
 
 ## Play-test

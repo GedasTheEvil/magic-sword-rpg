@@ -1,6 +1,0 @@
-# Plan building-detail-textures: before an izba: logs, shutters and boards; walk round it.
-map test-region
-at 378.6 243
-face 0
-time 11:00
-weather clear

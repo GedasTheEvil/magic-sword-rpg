@@ -1,7 +1,0 @@
-# Play-test of plan slavic-prince: on Belozersk's square, the party knows Slavic; the townsfolk in the streets.
-map belozersk
-know slavic
-at 303 283
-face 340
-time 11:00
-weather clear

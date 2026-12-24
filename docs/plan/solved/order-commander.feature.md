@@ -1,10 +1,10 @@
 # Ritterburg's commander and people: Konrad von Wolfsee, a crusader; a monk
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [order-town](solved/order-town.feature.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [order-town](order-town.feature.md) first.
 
 ## Idea
 
-Split from [order-town](solved/order-town.feature.md) (2026-12-20): the commander who receives the duke's letter, and the town's
+Split from [order-town](order-town.feature.md) (2026-12-20): the commander who receives the duke's letter, and the town's
 people.
 
 ## Plan
@@ -15,11 +15,11 @@ people.
   a knight of the Order, shown so in his portrait and talk (mail, a white surcoat with the Order's mark), a monk who speaks Latin and the Olden tongue,
   guards, townsfolk walkers (Germanic); the Baltic villagers outside the walls (Baltic). Receiving the letter: plan
   dukes-errand.
-* Germanic faces and looks: plan [germanic-faces](solved/germanic-faces.feature.md) helps, not a must.
+* Germanic faces and looks: plan [germanic-faces](germanic-faces.feature.md) helps, not a must.
 
 * The Order's people have ranks and names of their own (the user, 2026-12-22): the commander, a crusader, rules; the
-  prior (plan [fort-church](fort-church.feature.draft.opus.md)) heads the monks; this plan's monk and the walkers of
-  plan [monk-walker](solved/monk-walker.feature.md) are different people. Write it into game-lore.md.
+  prior (plan [fort-church](../fort-church.feature.draft.opus.md)) heads the monks; this plan's monk and the walkers of
+  plan [monk-walker](monk-walker.feature.md) are different people. Write it into game-lore.md.
 
 * Its place: the convent house's door at 290 144.2 in `content/maps/regions/ritterburg/region.map` (no `door` line yet).
 

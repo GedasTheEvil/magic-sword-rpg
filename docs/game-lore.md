@@ -141,7 +141,7 @@ places and people (the user, 2026-12-19): the pagan hill-fort town Medvėgalis w
 [pagan-town](plan/solved/pagan-town.feature.md), [pagan-chief](plan/solved/pagan-chief.feature.md); the krivis
 Almantas keeps the grove below his fort); the Order town Ritterburg north, commander Konrad von Wolfsee
 (plan [order-town](plan/solved/order-town.feature.md)); the Slavic town Belozersk east, prince Mstislav (plans
-[slavic-town](plan/solved/slavic-town.feature.md), [slavic-prince](plan/slavic-prince.feature.md); his boyar Tverdislav
+[slavic-town](plan/solved/slavic-town.feature.md), [slavic-prince](plan/solved/slavic-prince.feature.md); his boyar Tverdislav
 served his father before him). The gifts: the chief asks a favour first (fire from
 Laumkiemis' oak altar; the elder Vaidotas gives the embers), the commander gets amber, for the brothers' prayer beads, the
 prince a sable fur (plan [errand-gifts](plan/errand-gifts.feature.md)). The reward's land: Vilkakalnis.
@@ -149,7 +149,7 @@ Kernavė's river: Šventupė; the duke's steward: Daugirdas. The fort, its monst
 2026-12-19).
 
 **The Order's people and their ranks** (the user, 2026-12-22; plan
-[order-commander](plan/order-commander.feature.md)): in Ritterburg the commander (komtur) Konrad von Wolfsee
+[order-commander](plan/solved/order-commander.feature.md)): in Ritterburg the commander (komtur) Konrad von Wolfsee
 rules: a crusader, a knight of the Order and no monk, cold and polite, a stranger from a land far west. The prior heads
 the monks (plan [fort-church](plan/fort-church.feature.draft.opus.md)). The commander's scribe Brother Ludger is a monk
 who serves in his hall; the monks who walk by the church (plan [monk-walker](plan/solved/monk-walker.feature.md)) are

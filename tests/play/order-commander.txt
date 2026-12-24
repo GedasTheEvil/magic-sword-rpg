@@ -1,7 +1,0 @@
-# Plan order-commander: before the commander's hall in Ritterburg's castle. Space opens the door: Konrad (Germanic) and
-# Brother Ludger. The default party has the Missionary, who speaks Germanic. Behind you the yard and the gate's guards.
-map ritterburg
-at 290 150
-face 0
-time 10:00
-weather clear

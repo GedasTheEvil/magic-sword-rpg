@@ -1,8 +1,0 @@
-# Plan hirelings: Laumkiemis with gold, before Mingailė, a cook for hire (F, "Hire for 150"); the rats are at the
-# village's west end. A right-click on her portrait in the bar sends her home.
-map pagirys
-at 241 281
-face 0
-time 10:00
-weather clear
-gold 1000

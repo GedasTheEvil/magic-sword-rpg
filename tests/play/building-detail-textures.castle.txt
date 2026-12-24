@@ -1,6 +1,0 @@
-# Plan building-detail-textures: two metres from the castle's wall, the sun raking it: the black net's bricks, its shaded side and its fieldstones too.
-map test-castle
-at 136 139.5
-face 0
-time 11:00
-weather clear

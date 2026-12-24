@@ -1,12 +1,12 @@
 # Hired help: two hirelings with profession bonuses, quest followers
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-20 (grill on the Missionary's promotions): hired help, Might and Magic's way. People the party hires
 follow it and help: skill bonuses, a spell they cast, more food, faster travel. The fort's church (plan
-[fort-church](fort-church.feature.draft.opus.md)) needs craftsmen walked to its site, so quest followers come here too.
+[fort-church](../fort-church.feature.draft.opus.md)) needs craftsmen walked to its site, so quest followers come here too.
 
 ## Plan
 

@@ -1,6 +1,0 @@
-# Plan building-detail-textures: before the Order's brick church; walk up to the wall, look at brick, joints, tiles and door, and back to 20 m.
-map test-buildings
-at 74 231
-face 0
-time 11:00
-weather clear

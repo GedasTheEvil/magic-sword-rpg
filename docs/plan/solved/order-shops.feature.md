@@ -1,10 +1,10 @@
 # Ritterburg's shops: church, bookseller, inn, merchant, armourer
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [order-town](solved/order-town.feature.md), [church-temple](solved/church-temple.feature.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [order-town](order-town.feature.md), [church-temple](church-temple.feature.md) first.
 
 ## Idea
 
-Split from [order-town](solved/order-town.feature.md) (2026-12-20): the town's trades; spell books, the Christian way to learn spells
+Split from [order-town](order-town.feature.md) (2026-12-20): the town's trades; spell books, the Christian way to learn spells
 (design.md Magic).
 
 ## Plan
@@ -17,7 +17,7 @@ Split from [order-town](solved/order-town.feature.md) (2026-12-20): the town's t
 * `bin/mapcheck` clean.
 
 * The armourer sells crossbows and teaches the skill, the only place that does (the user, 2026-12-22), once plan
-  [crossbow-skill](solved/crossbow-skill.feature.md) is in.
+  [crossbow-skill](crossbow-skill.feature.md) is in.
 
 * Their places: the church's door at 312.1 243; the houses on the square and the main street (a `door` line 3.9 m in front of a
   house's middle; region.map's head).
@@ -38,7 +38,7 @@ Choices (the agent's, each a table row, easy to change):
   shields, gloves, boots; buys armour and bows; identify and repair 20. His lessons follow his stock: crossbow, heavy
   armour, shield. No talk topics, so that Trade stays on the first page. The leitis gear is not sold (the duke's gift).
 * Keepers who trade speak Germanic and the Olden tongue. No shop rests on the seventh day (none does anywhere).
-* The doors were named after the building ids on the message line; since plan [door-prompt-names](solved/door-prompt-names.bug.md) by their names.
+* The doors were named after the building ids on the message line; since plan [door-prompt-names](door-prompt-names.bug.md) by their names.
 
 ## Play-test
 

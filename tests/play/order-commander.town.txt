@@ -1,7 +1,0 @@
-# Plan order-commander: Ritterburg's square on a clear morning, the townsfolk about; the Baltic village is out of the east
-# gate (right, down the street).
-map ritterburg
-at 290 262
-face 0
-time 10:00
-weather clear

@@ -1,6 +1,0 @@
-# Plan building-normal-maps: before the Order's brick church, its shield with the Order's mark over the door.
-map test-buildings
-at 74 231
-face 0
-time 11:00
-weather clear

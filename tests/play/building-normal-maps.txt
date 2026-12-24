@@ -1,6 +1,0 @@
-# Plan building-normal-maps: every building in rows, the morning sun on their fronts; the first row's west end, looking along it.
-map test-buildings
-at 40 73
-face 310
-time 11:00
-weather clear

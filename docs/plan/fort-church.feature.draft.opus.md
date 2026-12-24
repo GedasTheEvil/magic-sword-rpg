@@ -1,6 +1,6 @@
 # The fort's church: the Order's investment, the Missionary's promotion to Cleric
 
-Status: draft 2026-12-20, size M, needs [hirelings](hirelings.feature.md), [promotion-quests](promotion-quests.feature.md) first. On hold: waits for the Vilkakalnis fort arc (the region, the burnt village, the ruin), not drafted yet; the user, 2026-12-20.
+Status: draft 2026-12-20, size M, needs [hirelings](solved/hirelings.feature.md), [promotion-quests](promotion-quests.feature.md) first. On hold: waits for the Vilkakalnis fort arc (the region, the burnt village, the ruin), not drafted yet; the user, 2026-12-20.
 
 ## Idea
 
@@ -25,7 +25,7 @@ on the Pagan path ([game-lore.md](../game-lore.md#the-path-and-betrayal)).
 * **The giver:** the Order's prior in Ritterburg (a monk, not the commander; plan order-town). Once the party holds
   Vilkakalnis's deed, he offers: build a house of God in the fort's village, and your brother will be ordained.
 * **The Order's part:** a Germanic stonemason (and the stone, or its cost) follows the party as a quest follower
-  (plan [hirelings](hirelings.feature.md)): the Order's investment.
+  (plan [hirelings](solved/hirelings.feature.md)): the Order's investment.
 * **The party's part:** a carpenter, hired and walked to the site:
   * a carpenter walker in a town street (Kernavė, Belozersk, ...), 200 gold, a plain worker;
   * or the master carpenter, in his house in the Baltic town (agent's default: Medvėgalis; plan pagan-town), at least

@@ -1,6 +1,6 @@
 # Tiling detail textures on buildings: crisp walls from close by
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-23, size M, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-23, size M, needs nothing first.
 
 ## Idea
 
@@ -52,7 +52,7 @@ All 41 buildings (38 more than the trial, with `palisade` and `palisade_gate`). 
 * Fieldstones have no regular cell: `<name>_e.png` holds their distance to the joint, sharp when stretched.
 * Full to 6 m, gone at 14 m (`Detail::FULL`, `GONE`). A program of its own (`DETAIL`), only for buildings nearer than that.
 * `tools/media_check.py` fails on a building without its `.detail`. The steps for a new one:
-  [modeling.md](../modeling.md).
+  [modeling.md](../../modeling.md).
 
 **The trial's flaws.** The castle's net: its picture now holds the whole diaper, every burnt header a brick of its own
 with joints around it. Bricks in the door arches run in whole courses along the reveal. No dark strips at the ends of niche

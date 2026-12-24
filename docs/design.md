@@ -53,7 +53,7 @@ homeland's faces first.
 | People | Face | Colouring | Dress |
 |---|---|---|---|
 | Baltic | thin lips and a narrow mouth, a straight, fairly narrow nose, a marked brow, broad high cheekbones; heads from round and broad to long and narrow; a touch of the east (Finno-Ugric) in the mix | fair skin, flaxen to light brown hair (red rare), light eyes: blue, grey, green-grey | men white linen shirts with a woven red trim; women linen and wool dresses in undyed, madder, woad and moss colours |
-| Germanic | much like the Balts: a longer, narrower face, a higher, narrower nose with a marked bridge, a stronger chin and jaw, deeper-set eyes, thin lips | fair skin, blonde to red-brown hair, light eyes | the Order's: a white or a dark habit, long for men too, a cowl on the shoulders and the Order's mark on the chest; a churchman tonsured; women a dark veil over a white wimple, or a white linen veil; its knights and men-at-arms: mail and a white surcoat with the dark mark, the men a kettle hat, a white heater shield and a spear (plan [order-commander](plan/order-commander.feature.md)) |
+| Germanic | much like the Balts: a longer, narrower face, a higher, narrower nose with a marked bridge, a stronger chin and jaw, deeper-set eyes, thin lips | fair skin, blonde to red-brown hair, light eyes | the Order's: a white or a dark habit, long for men too, a cowl on the shoulders and the Order's mark on the chest; a churchman tonsured; women a dark veil over a white wimple, or a white linen veil; its knights and men-at-arms: mail and a white surcoat with the dark mark, the men a kettle hat, a white heater shield and a spear (plan [order-commander](plan/solved/order-commander.feature.md)) |
 | Slavic | much like the Balts: a broader, rounder face, wide cheekbones, a shorter nose with a softer, wider tip, a fuller lower face; lips thin to medium | fair skin, light to dark brown hair, grey, blue or brown eyes | linen with red embroidery: a standing collar with the slit beside the throat, the cuffs, the hem; a woven red belt; a woman's headscarf red |
 
 **The Order's mark** (plan [germanic-faces](plan/solved/germanic-faces.feature.md), our own sign): an upright
@@ -124,7 +124,7 @@ roof down to the grass, stone round the door. Body: herbs drying in rows under a
 steep as a spire, a gold sun, carved roofed poles with ancestors' faces along the way in. Mind: a low quiet house in a yard shut
 off by a wall, the gate its door. Fire (a stone plinth, flames, a sun) and Air (a tower with chimes and a vane) are older.
 
-**Ritterburg's people** (plan [order-commander](plan/order-commander.feature.md); names but Konrad's and all
+**Ritterburg's people** (plan [order-commander](plan/solved/order-commander.feature.md); names but Konrad's and all
 characters are the agent's): in the castle's hall (`commander_hall`, the convent house's door) the commander Konrad von
 Wolfsee, who understands Germanic only, and his scribe Brother Ludger, who speaks the Olden tongue and tells a party
 without Germanic where to learn it. Five men-at-arms at the castle's gate and yard and the south and east gates; nine
@@ -134,7 +134,7 @@ By the church walk two of the Order's monks (plan [monk-walker](plan/solved/monk
 tonsured, a grey-brown habit with the white mark and a rope belt, and the novice Kuno, blonde, the same habit without the
 mark. Both speak the Olden tongue.
 
-**Ritterburg's church and trades** (plan [order-shops](plan/order-shops.feature.md); names, stock and prices the agent's):
+**Ritterburg's church and trades** (plan [order-shops](plan/solved/order-shops.feature.md); names, stock and prices the agent's):
 the church (Father Gerold, Germanic and Latin; heals 50, donation 50, teaches what a church does), and in the square's and
 the main street's houses four traders who speak Germanic and the Olden tongue: Ambrosius the scrivener (a spell book of
 every normal spell of the elemental and self schools, two of each, and of every expert one, one of each, to anyone: the Order keeps no guilds; a book still
@@ -297,7 +297,7 @@ Decided in a grill (2026-12-11; plan party-stats). The numbers (bases, gains, th
 1000 x (L - 1) x L / 2 for level L (`experienceFor`), and the training price ([Levels](#party), `TRAINING_PRICE`).
 
 **Four characters, fixed** (MM6's way): made at the start, the party for the whole game, no hiring or dismissing them. Hired
-help beside them, MM's way (the user, 2026-12-20; plan [hirelings](plan/hirelings.feature.md)): two
+help beside them, MM's way (the user, 2026-12-20; plan [hirelings](plan/solved/hirelings.feature.md)): two
 hireling slots, a one-time fee and a share of the gold found, a bonus by profession (a skill, a spell, food, travel);
 quest followers (craftsmen walked to a site) without limit, bonus or share ([Hired help](#hired-help)). All human: no races. A character: name, portrait, class and its promotion tier,
 sex (the portrait's, read-only: picks the voice and how a class or title reads; no effect on the numbers). A portrait
@@ -540,7 +540,7 @@ Round the grove's ring of stones walks the vaidila Mintautas with a bowl, his go
 tunic with blue woven bands and tassels, bare legs, dark ankle wraps. A vaidila does the daily rites, the krivis the great
 ones.
 
-Belozersk's people (plan [slavic-prince](plan/slavic-prince.feature.md); names the agent's, but Mstislav): the prince
+Belozersk's people (plan [slavic-prince](plan/solved/slavic-prince.feature.md); names the agent's, but Mstislav): the prince
 Mstislav and his boyar Tverdislav in the terem; the groom Ratibor in the kremlin's yard; in the trading quarter the
 market woman Dobrava, old Nekras, the carter Putyata and young Milava; the fisherman Gostomysl at the landing. They speak
 only Slavic, the boyar the Olden tongue too: he tells a party without Slavic where to learn it.
@@ -548,7 +548,7 @@ In the kremlin's yard walks Father Iona (plan [orthodox-priest-walker](plan/solv
 an Orthodox priest who goes to those who do not come to Father Savva's church: long dark hair and beard under a soft
 cap, a dark blue-grey robe over a red-collared linen shirt, a wooden cross. He speaks Slavic and the Olden tongue.
 
-Belozersk's trades (plan [slavic-shops](plan/slavic-shops.feature.md); names and trades the agent's): in three izbas
+Belozersk's trades (plan [slavic-shops](plan/solved/slavic-shops.feature.md); names and trades the agent's): in three izbas
 round the square Zavid's stores, the tavern by the square (Lyubava) and Kuzma's forge; in the kremlin the church of five
 domes, Orthodox, its priest Father Savva (bare-headed, a long beard, a black robe: no Latin monk). All speak Slavic,
 the trader Zavid the Olden tongue too. No Sunday rest: no shop of any town has one yet (only the coaches).
@@ -1122,7 +1122,7 @@ agent's choices). Mana stays a rest's, poison and disease the herb woman's, the 
 the stoned, the diseased only wake. Greyed when nobody needs it. The Baltic one is the pirtis, a smoke bath without a
 chimney, its bath whisks (vantos) drying under the eave: Kernavė's on the river bank by the north road (Žygintas, 15 gold),
 Medvėgalis' by the bog track (Daugailė, who speaks only Baltic, 10 gold). The Slavic one is the banya (plan
-[banya](plan/banya.feature.md)): the same rule, a bright log house with a whitewashed stove chimney, a blue and white carved
+[banya](plan/solved/banya.feature.md)): the same rule, a bright log house with a whitewashed stove chimney, a blue and white carved
 gable and green whisks on its porch: Belozersk's on the bank between the landing and the lake (Bratila, who speaks only
 Slavic, 15 gold).
 
@@ -1611,7 +1611,7 @@ a village's: the tavern keeper Ringailė (food, 2 gold a meal; a bed, 5), the tr
 (healing potions, antidotes, bottles, herbs, cloaks, boots, belts, knives, a ring; buys and identifies all but
 books, runes and scrolls for 20), the smith Gailius (the village smith's kind of arms and leather, no plate; repairs at
 20 %) and Visvaldas of the Guild of Earth (below). Belozersk's (plan
-[slavic-shops](plan/slavic-shops.feature.md); the agent's choice): the trader Zavid (sable furs 80 gold, fox furs 30,
+[slavic-shops](plan/solved/slavic-shops.feature.md); the agent's choice): the trader Zavid (sable furs 80 gold, fox furs 30,
 beeswax 12, honey 8, potions, antidotes, bottles, cloaks, boots, belts, knives; buys and identifies all but books,
 runes and scrolls for 20), the smith Kuzma (Kernavė's kind of arms, a composite bow, leather and fur armour, a mail
 hauberk, no plate or crossbow; repairs at 20 %) and the tavern keeper Lyubava (food, 3 gold a meal; a bed, 8).

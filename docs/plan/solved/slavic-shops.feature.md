@@ -1,10 +1,10 @@
 # Belozersk's market, tavern, smith and church
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [slavic-town](solved/slavic-town.feature.md), [church-temple](solved/church-temple.feature.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.md), [church-temple](church-temple.feature.md) first.
 
 ## Idea
 
-Split from [slavic-town](solved/slavic-town.feature.md) (2026-12-20): the town's trades.
+Split from [slavic-town](slavic-town.feature.md) (2026-12-20): the town's trades.
 
 ## Plan
 

@@ -1,10 +1,10 @@
 # The fire proving grounds: a dungeon in Pagirys, the Proof of fire
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [spell-scrolls](solved/spell-scrolls.feature.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [spell-scrolls](spell-scrolls.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-20: the first of the Sorcerer's four dungeons (plan [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md)),
+The user, 2026-12-20: the first of the Sorcerer's four dungeons (plan [sorcerer-proofs](../sorcerer-proofs.feature.draft.opus.md)),
 in Pagirys: the fire proving grounds. The Proof of fire lies at its end. Its puzzles need Fire Bolt; its monsters
 have no fire resistance, so fire wins here.
 
@@ -16,7 +16,7 @@ have no fire resistance, so fire wins here.
   Agent's first set: a wall of dry roots or a thick web across a passage that burns away when hit by a Fire Bolt; cold
   braziers that, all lit by bolts, open a door (the `use` triggers' and movers' way, map syntax in `bin/mapcheck`).
   `bin/mapcheck` checks every needed spell is named so the route is known; a scroll (plan
-  [spell-scrolls](solved/spell-scrolls.feature.md)) from the Guild of Fire in Laumkiemis serves a party with no
+  [spell-scrolls](spell-scrolls.feature.md)) from the Guild of Fire in Laumkiemis serves a party with no
   Sorcerer.
 * **Monsters:** fire resistance 0, strong against the other schools and weapons (a resistance to physical, air,
   water, earth): agent's choice of rows, the bog-dead or reused models renamed, a tier above the bat cave.
