@@ -58,7 +58,8 @@ The village props (plan village-props):
   post over a trestle (two crossed sill beams on stones, four quarter bars), its floor 3.9 m up, a shingled gable roof (ridge front to back), four lattice
   sails in an X on the front (+z in the game: the breast), their hub 7.4 m up, the tips 11.8 m; at the back the door,
   a landing, the ladder down and the tail pole. Boxes: the trestle up to the body, the ladder and the tail.
-* stable: a long low log house 10 x 4.5 m, 2.6 m to the eaves, thatched, a wide double door, a hay rack against the front wall left of
+* stable: a long low log house 10 x 4.5 m, 2.6 m to the eaves, thatched, a wide double door, its right leaf open on a dark
+  stall with straw (plan peoples-outbuildings; the other peoples' stables: outbuildings.py), a hay rack against the front wall left of
   it, a hitching rail 2 m out on the right. Boxes: the house, the rack, the rail.
 * flower_bed, flower_bed_long: a round bed 1.5 m across edged with stones, a long one 2.4 x 0.8 m in a wattle;
   peonies, marigolds, lilies and rue. Boxes: the bed, 0.6 m high (jumped over, not walked through).
@@ -826,19 +827,22 @@ def sill_stones(b, M, W, D, seed, z=0.05, size=0.22):
                 stone(b, M, (p[0], p[1], z), (s * 1.3, s * 1.2, s), seed * 31 + k)
 
 
-def door(b, M, wall, W, D, a0, a1, z0, z1, r=LOG_R, leaves=1):
-    """A plank door filling the opening (a0..a1, z0..z1) of a log wall, framed by boards."""
+def door(b, M, wall, W, D, a0, a1, z0, z1, r=LOG_R, leaves=1, ajar=False):
+    """A plank door filling the opening (a0..a1, z0..z1) of a log wall, framed by boards. ajar: its last leaf stands wide
+    open, flat on the wall beside it; what shows behind is the caller's."""
     along, out, axis = wall_axes(wall)
     pk = M["planks_" + axis]
     wood = M["wood_z"]
     mid = (a0 + a1) / 2
     width = (a1 - a0) / leaves
     for k in range(leaves):
-        c = wall_point(wall, W, D, a0 + width * (k + 0.5), -0.02, (z0 + z1) / 2)
+        turned = ajar and k == leaves - 1
+        a, off = a0 + width * (k + (1.5 if turned else 0.5)) + (0.12 if turned else 0.0), r + 0.09 if turned else 0.0
+        c = wall_point(wall, W, D, a, off - 0.02, (z0 + z1) / 2)
         b.add(slab(c, along * (width / 2 - 0.01), out * 0.03, V((0, 0, (z1 - z0) / 2))), pk, "root", "door")
         # A brace across the leaf, outside.
         for zz in (z0 + 0.3, z1 - 0.3):
-            cb = wall_point(wall, W, D, a0 + width * (k + 0.5), 0.03, zz)
+            cb = wall_point(wall, W, D, a, off + 0.03, zz)
             b.add(slab(cb, along * (width / 2 - 0.05), out * 0.025, V((0, 0, 0.06))), M["wood_" + axis], "root", "door")
     frame(b, M, wall, W, D, a0, a1, z0, z1, r, wood, sill=False)
     return mid
@@ -939,9 +943,9 @@ def gable_roof(b, M, length, half_d, z_eave, pitch, kind, ov_front=0.5, ov_back=
 
 
 def log_house(b, M, W, D, h, pitch, kind, doors=((0.0, 0.9, 1.75),), windows=(), seed=1, ov=(0.6, 0.6, 0.5),
-              z0=0.15, heads=True):
+              z0=0.15, heads=True, ajar=False):
     """A log house: walls W x D up to h, a gable roof (ridge along x), doors (a, width, height) and windows
-    ((wall, a, z0)) in its walls. Returns (wall top, ridge top)."""
+    ((wall, a, z0)) in its walls; ajar: a wide door's right leaf open. Returns (wall top, ridge top)."""
     holes = {}
     for a, w, hg in doors:
         holes.setdefault("front", []).append((a - w / 2, a + w / 2, z0 - 0.1, z0 + hg))
@@ -949,7 +953,7 @@ def log_house(b, M, W, D, h, pitch, kind, doors=((0.0, 0.9, 1.75),), windows=(),
         holes.setdefault(wall, []).append((a - 0.3, a + 0.3, wz, wz + 0.6))
     top = log_walls(b, M, W, D, h, z0=z0, holes=holes, gable=(pitch, h), seed=seed)
     for a, w, hg in doors:
-        door(b, M, "front", W, D, a - w / 2, a + w / 2, z0, z0 + hg, leaves=2 if w > 1.3 else 1)
+        door(b, M, "front", W, D, a - w / 2, a + w / 2, z0, z0 + hg, leaves=2 if w > 1.3 else 1, ajar=ajar)
     for wall, a, wz in windows:
         window(b, M, wall, W, D, a, wz)
     sill_stones(b, M, W, D, seed)
@@ -1424,8 +1428,24 @@ def build_windmill_post(b, M):
 def build_stable(b, M):
     W, D = 10.0, 4.5
     log_house(b, M, W, D, 2.6, math.radians(45), "thatch", doors=((0.0, 2.4, 2.1),),
-              windows=(("front", -4.0, 1.3), ("front", 4.0, 1.3), ("back", -2.5, 1.3), ("back", 2.5, 1.3)), seed=21)
+              windows=(("front", -4.0, 1.3), ("front", 4.0, 1.3), ("back", -2.5, 1.3), ("back", 2.5, 1.3)), seed=21, ajar=True)
     wall = -D / 2 - LOG_R
+    # Behind the open leaf a dark stall: board walls, straw, a bar across it, hay in the corner.
+    x0, x1, y0, y1, z0, z1 = -0.04, 1.2, wall + 0.12, D / 2 - LOG_R, 0.15, 2.25
+    up = V((0, 0, 1))
+    for corners, mat, out in (([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], "smoked_planks_x", (0, -1, 0)),
+                              ([(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)], "smoked_planks_y", (1, 0, 0)),
+                              ([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], "smoked_planks_y", (-1, 0, 0)),
+                              ([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], "smoked_planks_x", (0, 0, -1))):
+        verts, faces, fuv = [V(c) for c in corners], [], []
+        size = (verts[1] - verts[0]).length, (verts[3] - verts[0]).length
+        _face(faces, fuv, verts, [0, 1, 2, 3], [(0, 0), (size[0], 0), size, (0, size[1])], V(out))
+        b.add((verts, faces, fuv), M[mat], "root", "inside")
+    b.add(slab(((x0 + x1) / 2, (y0 + y1) / 2, z0), ((x1 - x0) / 2, 0, 0), (0, (y1 - y0) / 2, 0), up * 0.05, 3, 6,
+               lambda u, v: 0.05 * noise.noise(V((u * 1.7, v * 4.1, 3.3)))), M["hay"], "root", "straw")
+    c = V((0.75, y1 - 0.5, 0.2))
+    b.add(lumpy(ellipsoid(c, (0.45, 0.5, 0.7), n=10, rings=5), c, 0.12, 2.5, 23), M["hay"], "root", "hay")
+    b.add(log((x0, y0 + 0.75, 1.05), (x1, y0 + 0.75, 1.05), 0.05, n=6), M["wood_x"], "root", "bar_across")
     # The hay rack: a plank trough on legs against the wall, slats leaning out above it, hay in it.
     rx = -2.6
     b.add(box((rx, wall - 0.3, 0.62), (1.8, 0.5, 0.3)), M["planks_x"], "root", "rack")
@@ -2175,14 +2195,16 @@ def timber(b, M, wall, W, D, p0, p1, width, proud, mat=None):
     raised(b, c, d / 2, side * (width / 2), out * proud, mat or M["timber_" + grain], "timber")
 
 
-def frame_wall(b, M, wall, W, D, z0, z1, cells, mid, window_z):
+def frame_wall(b, M, wall, W, D, z0, z1, cells, mid, window_z, span=None):
     """The timbers of one storey's wall from z0 to z1: a sill and a top beam, a post between the cells and what each cell
     (a0, a1, kind) holds: "" a rail at `mid`, "/" and "\\" a brace across it, "x" a cross under the rail, "w" a window
-    window_z = (z0, z1) high between its rails, "wx" with a cross under it, "door" nothing."""
+    window_z = (z0, z1) high between its rails, "wx" with a cross under it, "door" nothing. span: the part of the wall the
+    beams run over (default all of it)."""
     along, out, axis = wall_axes(wall)
     L = W if axis == "x" else D
+    s0, s1 = span or (-L / 2, L / 2)
     for z in (z0 + 0.1, z1 - 0.1):
-        timber(b, M, wall, W, D, (-L / 2, z), (L / 2, z), 0.2, 0.055)
+        timber(b, M, wall, W, D, (s0, z), (s1, z), 0.2, 0.055)
     lo, hi = z0 + 0.2, z1 - 0.2
     for k, (a0, a1, kind) in enumerate(cells):
         if k:
@@ -2351,14 +2373,15 @@ def carved_window(b, M, wall, W, D, a, z0, w, h, shutters=True):
             carved(b, [(0, -0.15), (0.06, 0), (0, 0.15), (-0.06, 0)], c + out * 0.03 + up * dz, along, up, 0.02, M["carved"], "shutter")
 
 
-def build_izba(b, M):
+def build_izba(b, M, L=7.4, wins=None, shutters=("left", "front", "back", "right")):
+    """L: its depth; wins: other windows, (wall, along, foot) before the quarter turn (left: the front); shutters: whose have some."""
     # Built with its ridge along x and its door in the left wall (-x), then turned so the left wall is the front (-y).
     v0, f0 = len(b.verts), len(b.faces)
     H = {**M, **{"wood_" + a: M["honey_" + a] for a in "xyz"}}
-    L, F, h, floor = 7.4, 6.2, 3.3, 0.6  # its depth, its front, the walls' height, the raised floor
+    F, h, floor = 6.2, 3.3, 0.6  # its front, the walls' height, the raised floor
     pitch = math.radians(43)
     ww, wh = 0.62, 0.85
-    wins = [("left", -2.05, 1.55), ("left", 2.05, 1.55), ("front", -2.1, 1.55), ("front", 0.2, 1.55), ("back", -0.2, 1.55),
+    wins = wins or [("left", -2.05, 1.55), ("left", 2.05, 1.55), ("front", -2.1, 1.55), ("front", 0.2, 1.55), ("back", -0.2, 1.55),
             ("back", 2.1, 1.55), ("right", 0.0, 1.55)]
     holes = {"left": [(-0.56, 0.56, floor, floor + 1.85)]}  # cut wider than the frames' insides; the gable's logs run whole behind the attic window
     for wall, a, z in wins:
@@ -2368,7 +2391,7 @@ def build_izba(b, M):
     b.add(rect_frame(0.97, 1.81, 0.16, wall_point("left", L, F, 0, 0, floor + 0.925), wall_axes("left")[0], V((0, 0, 1)), 0.42), M["carved"],
           "root", "frame")
     for wall, a, z in wins:
-        carved_window(b, M, wall, L, F, a, z, ww, wh)
+        carved_window(b, M, wall, L, F, a, z, ww, wh, shutters=wall in shutters)
     sill_stones(b, M, L, F, 52)
     b.add(sides_only(box((0, 0, 0.3), (L, F, 0.4))), M["pane"], "root", "dark")  # no light through under the floor
     turn_part(b, H, v0, f0, 90)
