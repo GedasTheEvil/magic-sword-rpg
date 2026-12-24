@@ -84,16 +84,16 @@ class IdSet {
 // --- Monsters ---
 
 constexpr TsvColumn MONSTER_COLUMNS[] = {
-	{"id", true},		 {"name", true},  {"family", true}, {"tier", true},	   {"model", true},
-	{"texture"},		 {"size", true},  {"facing"},		{"clips"},		   {"hp", true},
-	{"armour"},			 {"attack"},	  {"damage", true}, {"speed"},		   {"xp"},
-	{"resist_physical"}, {"resist_fire"}, {"resist_air"},	{"resist_water"},  {"resist_earth"},
-	{"resist_poison"},	 {"resist_body"}, {"resist_mind"},	{"resist_spirit"}, {"resist_light"},
-	{"resist_dark"},	 {"box"},		  {"temper"},		{"nerve"},		   {"sight"},
-	{"reach"},			 {"gold"},		  {"flies"},		{"wander"},		   {"undead"},
-	{"animal"},			 {"pack"},		  {"shy"},			{"break"},		   {"rise"},
-	{"hover"},			 {"opacity"},	  {"inflicts"},		{"shot"},		   {"shot_range"},
-	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},   {"treasure"},
+	{"id", true},		 {"name", true},  {"family", true},	 {"tier", true},	{"model", true},
+	{"texture"},		 {"size", true},  {"facing"},		 {"clips"},			{"hp", true},
+	{"armour"},			 {"attack"},	  {"damage", true},	 {"speed"},			{"xp"},
+	{"resist_physical"}, {"resist_fire"}, {"resist_air"},	 {"resist_water"},	{"resist_earth"},
+	{"resist_poison"},	 {"resist_body"}, {"resist_mind"},	 {"resist_spirit"}, {"resist_light"},
+	{"resist_dark"},	 {"box"},		  {"temper"},		 {"nerve"},			{"sight"},
+	{"reach"},			 {"gold"},		  {"flies"},		 {"wander"},		{"undead"},
+	{"animal"},			 {"pack"},		  {"shy"},			 {"break"},			{"rise"},
+	{"hover"},			 {"opacity"},	  {"inflicts"},		 {"shot"},			{"shot_range"},
+	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},	{"treasure"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.

@@ -502,7 +502,12 @@ TEST_CASE("monster-spells: each type a character resists has a caster on a shipp
 				maps += "\n" + std::string(std::istreambuf_iterator<char>(in), {});
 			}
 	for (const DamageType type :
-		 {DamageType::Fire, DamageType::Air, DamageType::Water, DamageType::Earth, DamageType::Poison, DamageType::Body}) {
+		 {DamageType::Fire,
+		  DamageType::Air,
+		  DamageType::Water,
+		  DamageType::Earth,
+		  DamageType::Poison,
+		  DamageType::Body}) {
 		CAPTURE(DAMAGE_TYPE_NAMES[static_cast<size_t>(type)]);
 		CHECK(std::ranges::any_of(tables->monsters, [&](const MonsterRow& m) {
 			return m.casts() && m.shotType == type && maps.find("\nmonster " + m.id + " ") != std::string::npos;

@@ -571,7 +571,7 @@ poisoned loses 1 health every 10 game minutes, diseased 1 every 30, never the la
 diseased gets no health from a rest; afraid strikes no blow (it still shoots and casts); cursed: 30 % of its blows,
 shots and spells come to nothing, the recovery and mana gone; insane casts nothing and its blows land on any monster in
 reach; paralysed, stoned: no action. Paralysis wears off by itself 120 game minutes (2 real ones) after it set in (`wears`,
-plan [monster-spells](plan/monster-spells.feature.draft.opus.md)). Cures: a rest for weak, afraid and paralysed, Free Limbs, Cure Weakness, Steady Mind, the Antidote; the herb
+plan [monster-spells](plan/monster-spells.feature.md)). Cures: a rest for weak, afraid and paralysed, Free Limbs, Cure Weakness, Steady Mind, the Antidote; the herb
 woman Žieda weak, poisoned and diseased for the whole party for 30 gold (`buildings.tsv` `cure`; her tile shows only
 when needed); a church or temple everything. Weak: half damage, spells included (the user, 2026-12-22): every blow,
 shot, weapon enchantment, oil (the Wasting oil's drain too) and damage spell is halved, rounded down, at least 1, each
@@ -582,7 +582,7 @@ poison, body (a class base, gear and spells add); mind, spirit, light and dark h
 Light tier 3 class (Paladin, Magus, ...) has flat percentages: 50 mind, 20 spirit, 15 dark (the user, 2026-12-13; plan
 [light-path-resistances](plan/light-path-resistances.feature.md); classes.tsv), to which no gear or spell adds.
 They cut that damage and, as the six do, the chance to catch a condition of the type (mind: afraid, insane, paralysed;
-spirit: cursed); the Stats page shows them under the six for those who have them. Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (bites, arrows) meets only what the worn armour's rank cuts. A point is one percent, always, no roll (MM rolls instead; ours stays without hidden luck: plan [monster-spells](plan/monster-spells.feature.draft.opus.md)). **Age**: a starting age per character, shown
+spirit: cursed); the Stats page shows them under the six for those who have them. Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (bites, arrows) meets only what the worn armour's rank cuts. A point is one percent, always, no roll (MM rolls instead; ours stays without hidden luck: plan [monster-spells](plan/monster-spells.feature.md)). **Age**: a starting age per character, shown
 only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour
 and resistances (plan character-stats-page); attack and damage follow MM7's formulas ([Combat](#combat)).
 
@@ -651,7 +651,7 @@ Monster magic: its own later plan.
 the party is within the range and out of its reach, on its own recovery. Between shots it comes nearer; in reach it strikes
 with its `damage`. The arrow flies as the party's do and rolls to hit when it lands. In turn mode it shoots in its turn.
 
-**Monsters that cast** (plan [monster-spells](plan/monster-spells.feature.draft.opus.md); numbers the agent's, open to
+**Monsters that cast** (plan [monster-spells](plan/monster-spells.feature.md); numbers the agent's, open to
 change): a shot with a damage type (`shot_type`, `shot_name`) is a spell, by the archers' rules but for: it always lands,
 armour class and a grandmaster's shield do not count, the resistance to its type does ("Bog ghost's Cold breath hits Eglė
 for 7 (20 % resisted)"); it flies as a glowing ball of the type's colour (poison green), after the party when that walks on,

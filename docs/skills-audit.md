@@ -141,7 +141,7 @@ a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state
 | [magic-expert-effects](plan/magic-expert-effects.feature.draft.opus.md) | 8 expert spells, fire's among them |
 | [monster-conditions](plan/monster-conditions.feature.draft.opus.md) | 4 expert spells, mace and staff at master |
 | [water-walk](plan/water-walk.feature.draft.opus.md) | 1 expert spell |
-| [monster-spells](plan/monster-spells.feature.draft.opus.md) | unused: resistances; poisoned, cursed, paralysed |
+| [monster-spells](plan/monster-spells.feature.md) (done) | unused: resistances; poisoned, cursed, paralysed |
 | [dungeon-chests](plan/dungeon-chests.feature.draft.opus.md) | nothing to find, nothing to trap |
 | [traps-secret-doors](plan/traps-secret-doors.feature.draft.opus.md) | dead: perception, disarm traps |
 | [alchemy-grey](plan/alchemy-grey.feature.draft.opus.md) | the rest of alchemy at master |

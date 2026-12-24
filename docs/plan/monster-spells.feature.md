@@ -1,6 +1,6 @@
 # Monster spells, against the party's resistances
 
-Status: draft 2026-12-15, size M, prio high, needs nothing first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio high, needs nothing first.
 
 ## Idea
 

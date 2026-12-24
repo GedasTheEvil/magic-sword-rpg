@@ -57,7 +57,9 @@ MonsterRow biter(Condition condition, int percent) {
 	return row;
 }
 
-int chance(const Character& c, const MonsterRow& row) { return inflictChance(world().tables, world().party, c, row.inflicts); }
+int chance(const Character& c, const MonsterRow& row) {
+	return inflictChance(world().tables, world().party, c, row.inflicts);
+}
 
 } // namespace
 

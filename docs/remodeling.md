@@ -349,7 +349,7 @@ The table covers the original remodel only; newer models are in the [modeling.md
 | Hippo (monster) | `monsters/hippo{,_att,_die,_idle}.md3` | `monsters/hippo.png`, `monsters/hippo_seth.png` | new (hippopotamus; Seth, the boss, has its own texture; idle = lying low, lurks with only eyes, ears and nostrils above the water) |
 | Baboon (monster) | `monsters/baboon{,_att,_att_ranged,_die,_idle,_climb}.md3` | `monsters/baboon.png` | new (hamadryas baboon; throws a burning coal; idle = sitting, greeting the sun) |
 | Scorpion (monster) | `monsters/scorpion{,_att,_die,_climb,_idle}.md3` | `monsters/scorpion.png` | new (Egyptian deathstalker; the sting is the hit) |
-| Plant (monster) | `monsters/plant{,_att,_die,_idle}.md3` | `monsters/plant.png` | remodelled (tomb lotus in a painted jar; walk file = the awake loop, idle = dormant) |
+| Plant (monster) | `monsters/plant{,_att,_die,_idle}.md3` | `monsters/plant.png` | remodelled (a tomb lotus in a painted jar; since plan monster-spells a red bloom among brambles on a peat hummock; walk file = the awake loop, idle = dormant) |
 | Player | `characters/archeologist{,_walk,_die,_jump,_climb,_crouch,_crouch_walk,_crouch_down}.md3` | `characters/archeologist.png` | remodelled (archaeologist with fedora) |
 | Gateway ("sphinx"), ankh, question mark | `props/{sphinx,ankh,questionmark}.md3` | `props/{sphinx,ankh,questionmark}.png` | remodelled (static, `props.py`) |
 | Teleporter gate ("columns") | `props/columns.md3` | `props/columns.png` | remodelled (static, `props.py`; Door, gate type 5, plasma quad between the columns) |

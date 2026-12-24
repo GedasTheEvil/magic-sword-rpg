@@ -9,12 +9,13 @@
 #include <vector>
 
 // How monsters give a character a condition and what the conditions do (plan party-conditions, design.md Party,
-// Conditions). The numbers: conditions.tsv (`resist`, `drain`, `every`, `fumble`, `wears`) and monsters.tsv's `inflicts`. Rest:
-// rest.h; the attacks and casts they stop: combat.h's chooseBlow, magic.h's canCast, fight_state.cpp. GL-free;
-// tests/unit/afflictions_test.cpp.
+// Conditions). The numbers: conditions.tsv (`resist`, `drain`, `every`, `fumble`, `wears`) and monsters.tsv's
+// `inflicts`. Rest: rest.h; the attacks and casts they stop: combat.h's chooseBlow, magic.h's canCast, fight_state.cpp.
+// GL-free; tests/unit/afflictions_test.cpp.
 
-// The percent chance a monster's landed hit gives `c` its condition (its row's `inflicts`, a spell's `shotInflicts`), less the character's
-// resistance to the condition's type (that percent of it); 0 when `c` has it already, is dead or stoned.
+// The percent chance a monster's landed hit gives `c` its condition (its row's `inflicts`, a spell's `shotInflicts`),
+// less the character's resistance to the condition's type (that percent of it); 0 when `c` has it already, is dead or
+// stoned.
 [[nodiscard]] int
 inflictChance(const Tables& tables, const PartyTables& partyTables, const Character& c, const Inflicts& gives);
 // The roll after a landed hit: the condition set at `now`; the message line's end ("; Eglė is diseased"), empty: none.

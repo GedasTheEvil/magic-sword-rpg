@@ -342,7 +342,8 @@ void FightState::bite(const FightParty& p, int i) {
 	}
 	const int damage = damageCharacter(*p.tables, c, DamageType::Physical, std::max(0, rollDice(m.row->damage, rng_)));
 	const char* verb = m.row->clips == ClipSet::Villager ? "hits" : "bites"; // a person strikes
-	const std::string ill = inflict(*p.tables, *p.partyTables, c, m.row->inflicts, p.minutes, rng_); // plan party-conditions
+	const std::string ill =
+		inflict(*p.tables, *p.partyTables, c, m.row->inflicts, p.minutes, rng_); // plan party-conditions
 	say(std::format("{} {} {} for {}{}{}", m.row->name, verb, c.name, damage, ill, breaks(p, c, m.row->breaks)));
 	LOG_INFO("fight", std::format("{} {} {} for {}: health {}", m.row->name, verb, c.name, damage, c.health));
 	if (::partyDown(*p.partyTables, party))
@@ -359,8 +360,9 @@ void FightState::shoot(const FightParty& p, int i) {
 	arrow.x = m.x;
 	const ModelInfo* model = shown_[static_cast<size_t>(i)].info;
 	// A caster can be wider than tall (a bat, an ooze): from the middle of its model, not of its size.
-	arrow.y = m.y + m.row->size * (m.row->casts() && model != nullptr ? (model->idleTop - model->idleBottom) * SPELL_FROM
-																	  : SHOULDER);
+	arrow.y = m.y +
+			  m.row->size *
+				  (m.row->casts() && model != nullptr ? (model->idleTop - model->idleBottom) * SPELL_FROM : SHOULDER);
 	arrow.z = m.z;
 	const PartySpot party = spot(p);
 	const float dx = party.x - arrow.x, dy = party.eye - ARROW_UNDER_EYE - arrow.y, dz = party.z - arrow.z;
@@ -373,8 +375,7 @@ void FightState::shoot(const FightParty& p, int i) {
 	arrow.target = victim;
 	arrow.type = m.row->shotType;
 	// A spell always lands: armour class does not count, the resistance to its type does (plan monster-spells).
-	arrow.hits =
-		m.row->casts() || rollHit(m.row->attack, armourClass(*p.tables, *p.partyTables, c).total(), rng_);
+	arrow.hits = m.row->casts() || rollHit(m.row->attack, armourClass(*p.tables, *p.partyTables, c).total(), rng_);
 	arrow.damage = std::max(0, rollDice(m.row->shot, rng_));
 	sound(m.row->casts() ? FightEvent::Kind::Cast : FightEvent::Kind::Release, i);
 	launch(arrow);
