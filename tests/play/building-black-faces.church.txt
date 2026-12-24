@@ -1,0 +1,7 @@
+# Plan building-black-faces: Kernavė, south of the wooden church: its beams run along, its planks upright.
+map kernave
+at 329 311
+face 335
+look 12
+time 11:00
+weather clear

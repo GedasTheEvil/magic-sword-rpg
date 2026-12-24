@@ -89,7 +89,7 @@ After a grill or a refine with the user, write every decision into the draft bef
 Once a draft plan is implemented: `tools/plan.py move <slug> implemented`. It runs `done-check` first and refuses on a
 FAIL line (`--force` moves anyway; say why in the commit):
 
-* a bug: a unit test or scenario that names the plan;
+* a bug: a unit test, a scenario or a tool's test that names the plan;
 * a bug or a feature: a play command (`tests/play/<slug>.txt`, or a `bin/game ...` command in the plan) and a
   `## Play-test` section: 2 to 5 lines, what the user does and what they should see;
 * warnings: no code or test names the plan;

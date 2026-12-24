@@ -458,11 +458,11 @@ def done_check(plan, quiet=False):
     if status_text(plan.path) is None:
         fails.append("no Status line")
     code = files_naming(plan.slug)
-    tests = [f for f in code if f.startswith(("tests/unit/", "tests/scenarios/"))]
+    tests = [f for f in code if f.startswith(("tests/unit/", "tests/scenarios/")) or re.fullmatch(r"tools/.*_test\.(py|sh)", f)]
     if not code:
         warns.append(f"no code, level or test names it (a comment \"(plan {plan.slug})\" where it is built)")
     if plan.kind_or_default == "bug" and not tests:
-        fails.append("a bug fix comes with a test that names the plan (tests/unit or tests/scenarios), "
+        fails.append("a bug fix comes with a test that names the plan (tests/unit, tests/scenarios or tools/*_test.*), "
                      "the one that failed before the fix")
     elif not tests and plan.kind_or_default != "tooling":
         warns.append("no unit test or scenario names it")

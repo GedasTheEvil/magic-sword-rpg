@@ -1,0 +1,7 @@
+# Plan building-black-faces: Belozersk, in the kremlin's yard before the terem: no black patches on its gables.
+map belozersk
+at 298 192
+face 340
+look 15
+time 11:00
+weather clear
