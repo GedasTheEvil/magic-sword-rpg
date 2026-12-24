@@ -1,4 +1,5 @@
-"""Procedural tomb lotus: a man-eating blue lotus growing out of a cracked, painted Egyptian jar.
+"""Procedural thorn bush: a man-eating bloom on a thorny stalk out of a peat hummock, brambles round it (plan monster-spells:
+a tomb lotus in a painted jar before).
 
     MCP:  p = ".../tools/blender/models/plant.py"; g = {"__file__": p, "__name__": "plant"}
           exec(open(p).read(), g); g["build"]()          # then g["export"]()
@@ -7,7 +8,7 @@
 Blender space: Z up, the bloom faces -Y (game uses rotA = 0). The plant never moves: the walk
 file is its awake loop (once it has bitten or been hit), the idle file (40, loops) the dormant one: the bloom half closed and
 nodding, a slower, smaller sway. A cobra-like stalk carries the bloom (petals hinge open around a fanged maw),
-thorny vines spill over the jar rim onto the floor. Everything is FK: per-bone Euler angles from
+thorny vines spill over the hummock onto the ground. Everything is FK: per-bone Euler angles from
 pose parameters, every frame keyed; poses that would push the bloom through the floor are eased
 off by bisection (lunge in the attack, droop while dying).
 """
@@ -38,11 +39,9 @@ NV = 8  # bones per vine
 PETALS = 8  # per ring (inner + outer)
 
 COL = {
-    "terracotta": (0.42, 0.14, 0.06),
-    "terracotta_dark": (0.22, 0.07, 0.03),
-    "ochre": (0.62, 0.40, 0.12),
-    "blue": (0.04, 0.16, 0.45),
-    "red": (0.42, 0.05, 0.03),
+    "peat": (0.075, 0.045, 0.022),
+    "moss": (0.09, 0.13, 0.03),
+    "cane": (0.13, 0.055, 0.035),
     "black": (0.015, 0.01, 0.008),
     "soil": (0.05, 0.03, 0.015),
     "stalk": (0.035, 0.13, 0.06),
@@ -51,10 +50,10 @@ COL = {
     "leaf": (0.05, 0.20, 0.06),
     "leaf_vein": (0.13, 0.32, 0.10),
     "thorn": (0.16, 0.06, 0.04),
-    "cream": (0.80, 0.78, 0.64),
-    "sky": (0.32, 0.46, 0.85),
-    "lotus": (0.07, 0.16, 0.68),
-    "violet": (0.17, 0.04, 0.38),
+    "cream": (0.62, 0.50, 0.36),
+    "rose": (0.50, 0.13, 0.12),
+    "crimson": (0.30, 0.03, 0.05),
+    "wine": (0.12, 0.015, 0.04),
     "gum": (0.55, 0.12, 0.20),
     "throat": (0.30, 0.02, 0.05),
     "ivory": (0.80, 0.74, 0.58),
@@ -97,18 +96,15 @@ def stripes(axis, period, bands, interp="CONSTANT"):
 
 def materials():
     specs = {
-        "jar": ("solid", "terracotta"),
-        "jar_in": ("solid", "terracotta_dark"),
-        "frieze": stripes("u", 1 / 18, [(2, "blue"), (1, "ochre"), (2, "red"), (1, "ochre")]),
-        "band": stripes("v", 0.07, [(1, "black"), (3, "ochre"), (1, "black"), (3, "blue")]),
-        "lip": stripes("v", 0.5, [(1, "ochre")]),
+        "moss": stripes("u", 1 / 5, [(5, "moss"), (2, "peat"), (3, "moss"), (1, "peat")], "LINEAR"),
+        "cane": ("solid", "cane"),
         "soil": ("solid", "soil"),
         "stalk": stripes("u", 1 / 8, [(3, "stalk"), (1, "stalk_hi")], "LINEAR"),
         "vine": ("solid", "vine"),
         "leaf": stripes("u", 1 / 14, [(5, "leaf"), (1, "leaf_vein")], "LINEAR"),
         "thorn": ("solid", "thorn"),
-        "petal": stripes("v", 1.0, [(2, "cream"), (2, "sky"), (4, "lotus"), (2, "violet")], "LINEAR"),
-        "sepal": stripes("v", 1.0, [(3, "stalk"), (2, "lotus"), (3, "lotus"), (2, "violet")], "LINEAR"),
+        "petal": stripes("v", 1.0, [(2, "cream"), (2, "rose"), (4, "crimson"), (2, "wine")], "LINEAR"),
+        "sepal": stripes("v", 1.0, [(5, "stalk"), (3, "crimson"), (2, "wine")], "LINEAR"),
         "throat": stripes("v", 0.34, [(1, "gum"), (2, "throat"), (2, "black")], "LINEAR"),
         "green": ("solid", "stalk"),
         "tooth": ("solid", "ivory"),
@@ -117,88 +113,53 @@ def materials():
     return {name: common.make_material("plant_" + name, spec, COL) for name, spec in specs.items()}
 
 
-# ---------------------------------------------------------------- jar and floor
+# ---------------------------------------------------------------- hummock and brambles
 
-NOTCH = math.radians(-50)  # broken rim at the front right
-
-
-def notch_depth(th):
-    d = math.atan2(math.sin(th - NOTCH), math.cos(th - NOTCH))
-    f = max(0.0, 1 - abs(d) / math.radians(28))
-    return 0.2 * f * (0.65 + 0.35 * abs(math.sin(9 * th)))
+def lump(th, z):
+    return 1 + 0.13 * math.sin(3 * th + 0.7 + 2 * z) + 0.08 * math.sin(7 * th + 9 * z)
 
 
-def build_jar(b, M):
-    prof = [(0.0, 0.0), (0.40, 0.0), (0.47, 0.05), (0.56, 0.2), (0.60, 0.36), (0.58, 0.52), (0.52, 0.68), (0.44, 0.8), (0.39, 0.87),
-            (0.40, 0.93), (0.45, 0.97), (0.46, 1.0), (0.42, 1.02), (0.37, 1.0), (0.34, 0.92), (0.33, 0.82), (0.30, 0.76), (0.0, 0.76)]
-    mats = ["jar", "jar", "jar", "jar", "frieze", "band", "jar", "jar", "band", "lip", "lip", "lip", "lip", "jar_in", "jar_in", "jar_in", "soil"]
+def build_mound(b, M):
+    """The hummock the bush roots in: moss with the peat showing through, its edge ragged."""
+    prof = [(0.0, 0.0), (1.0, 0.0), (0.84, 0.07), (0.66, 0.17), (0.52, 0.32), (0.42, 0.49), (0.31, 0.63), (0.17, 0.72), (0.0, 0.75)]
+    n = 36
     vs = [0.0]
     for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
         vs.append(vs[-1] + math.hypot(r1 - r0, z1 - z0))
-
-    def z_mod(th, r, z):
-        return z - notch_depth(th) * smoothstep(0.78, 1.0, z) * (z - 0.78) / 0.24 if z > 0.78 else z
-
-    for mat, geo in lathe(prof, vs, 44, mats, z_mod).items():
-        b.add(geo, M[mat], "root")
-    # Shards of the broken rim lying on the floor.
-    for pos, rot, size in (((0.55, -0.62, 0.0), 20, 0.16), ((0.78, -0.35, 0.0), 75, 0.11), ((0.30, -0.80, 0.0), 140, 0.09)):
-        c = V(pos)
-        pts = [c + V((size * math.cos(math.radians(rot + a)), size * 0.7 * math.sin(math.radians(rot + a)), 0.0)) for a in (0, 110, 200, 290)]
-        verts = pts + [p + V((0, 0, 0.035)) for p in pts]
-        faces = [[0, 1, 2, 3], [4, 5, 6, 7]] + [[i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i] for i in range(4)]
-        ctr = c + V((0, 0, 0.017))
-        faces = [orient(verts, f, (sum((verts[i] for i in f), V()) / len(f)) - ctr) for f in faces]
-        uv = [[(0.1, 0.1)] * len(f) for f in faces]
-        b.add((verts, faces, uv), M["jar"], "root")
+    for mat, (verts, faces, uv) in lathe(prof, vs, n, ["soil"] + ["moss"] * 7).items():
+        pts = [V((v.x * lump(math.atan2(v.y, v.x), v.z), v.y * lump(math.atan2(v.y, v.x), v.z), v.z)) for v in verts]
+        b.add((pts, faces, uv), M[mat], "root")
 
 
-def lily_pad(b, M, centre, radius, notch):
-    """Flat round leaf with a notch, veins radiating from the stem."""
-    nphi, rings = 28, [0.0, 0.35, 0.7, 1.0]
-    c = V(centre)
-    verts, faces, fuv, idx = [], [], [], {}
-    gap = math.radians(14)
-    for side, dz in (("top", 0.024), ("bot", 0.004)):
-        idx[side, 0] = len(verts)
-        verts.append(c + V((0, 0, dz + (0.004 if side == "top" else 0))))
-        for i, p in enumerate(rings[1:], 1):
-            for j in range(nphi + 1):
-                phi = notch + gap + (2 * math.pi - 2 * gap) * j / nphi
-                r = radius * p * (1 + 0.04 * math.sin(5 * phi))
-                idx[side, i, j] = len(verts)
-                verts.append(c + V((r * math.cos(phi), r * math.sin(phi), dz + 0.03 * p ** 4)))
-
-    def add(face, expected, uv):
-        f = orient(verts, face, expected)
-        faces.append(f)
-        fuv.append(uv if f is face else uv[::-1])
-
-    last = len(rings) - 1
-    for side, e in (("top", V((0, 0, 1))), ("bot", V((0, 0, -1)))):
-        for j in range(nphi):
-            u0, u1 = j / nphi, (j + 1) / nphi
-            add([idx[side, 0], idx[side, 1, j], idx[side, 1, j + 1]], e, [(u0, 0), (u0, 0.1), (u1, 0.1)])
-            for i in range(1, last):
-                add([idx[side, i, j], idx[side, i, j + 1], idx[side, i + 1, j + 1], idx[side, i + 1, j]], e, [(u0, i), (u1, i), (u1, i + 1), (u0, i + 1)])
-    for j in range(nphi):
-        phi = notch + gap + (2 * math.pi - 2 * gap) * (j + 0.5) / nphi
-        add([idx["top", last, j], idx["top", last, j + 1], idx["bot", last, j + 1], idx["bot", last, j]], V((math.cos(phi), math.sin(phi), 0)),
-            [(0, 0), (0.01, 0), (0.01, 0.01), (0, 0.01)])
-    for j, sgn in ((0, -1), (nphi, 1)):
-        phi = notch + gap + (2 * math.pi - 2 * gap) * j / nphi
-        side_n = V((-math.sin(phi), math.cos(phi), 0)) * -sgn
-        for i in range(1, last):
-            add([idx["top", i, j], idx["top", i + 1, j], idx["bot", i + 1, j], idx["bot", i, j]], side_n, [(0, 0), (0.01, 0), (0.01, 0.01), (0, 0.01)])
-        add([idx["top", 0], idx["top", 1, j], idx["bot", 1, j], idx["bot", 0]], side_n, [(0, 0), (0.01, 0), (0.01, 0.01), (0, 0.01)])
-    b.add((verts, faces, fuv), M["leaf"], "root")
+def build_brambles(b, M):
+    """Stiff arching canes with thorns and leaves round the stalk: the bush."""
+    for i in range(11):
+        az = math.radians(i * 360 / 11 + 13 * math.sin(5 * i))
+        reach, top = 0.62 + 0.22 * math.sin(2.3 * i), 1.15 + 0.3 * math.sin(3.7 * i + 1)
+        c, s = math.cos(az), math.sin(az)
+        ctrl = [(0.16, 0.6), (0.24, 0.9), (0.45 * reach + 0.1, top), (reach, top - 0.12), (reach + 0.28, top - 0.55)]
+        P = resample([(r * c, r * s, z) for r, z in ctrl], 14)
+        b.add(tube([(q, 0.034 - 0.0017 * k, 0.034 - 0.0017 * k) for k, q in enumerate(P)], sub=1, n=6, ref=V((-s, c, 0)), caps=(True, True), bulge=(0.01, 0.02)), M["cane"], "root")
+        for k in range(1, 14):
+            t = (P[k + 1] - P[k]).normalized()
+            radial = (Matrix.Rotation(2.4 * k + i, 3, t) @ perp(t)).normalized()
+            b.add(cone(P[k] + radial * 0.02, radial - t * 0.4, 0.085, 0.014), M["thorn"], "root")
+            if k > 3 and k % 2:  # a pointed leaf across the cane, both sides
+                side = (Matrix.Rotation(2.4 * k + i + 2.0, 3, t) @ perp(t)).normalized()
+                w = t * 0.055
+                tip = P[k] + side * 0.21 + V((0, 0, -0.03))
+                mid = P[k] + side * 0.1
+                verts = [P[k], mid + w, tip, mid - w]
+                nrm = side.cross(t)
+                quads = [orient(verts, [0, 1, 2, 3], nrm), orient(verts, [0, 1, 2, 3], -nrm)]
+                b.add((verts, quads, [[(0.0, 0.0), (0.1, 0.0), (0.1, 0.1), (0.0, 0.1)]] * 2), M["leaf"], "root")
 
 
 # ---------------------------------------------------------------- stalk and bloom
 
 
 def stalk_joints():
-    """Rest curve: rises out of the jar, arches over like a rearing cobra, bloom facing forward and down."""
+    """Rest curve: rises out of the hummock, arches over like a rearing cobra, bloom facing forward and down."""
     ctrl = [(0, 0.05, 0.55), (0, 0.08, 1.0), (0, 0.15, 1.5), (0, 0.14, 1.95), (0, 0.02, 2.35), (0, -0.2, 2.58), (0, -0.44, 2.47)]
     return resample(ctrl, N)
 
@@ -286,7 +247,7 @@ def build_stalk(b, M):
     keys = [(J[0] - V((0, 0, 0.1)), stalk_radius(0) * 1.1, stalk_radius(0) * 1.1)]
     keys += [(J[k], stalk_radius(k / N), stalk_radius(k / N)) for k in range(N + 1)]
     b.add(tube(keys, sub=3, n=14, ref=V((1, 0, 0)), shape=ribs, caps=(False, False)), M["stalk"], weights)
-    # Thorns spiralling up the stalk, pointing back down towards the jar.
+    # Thorns spiralling up the stalk, pointing back down.
     for k in range(1, N):
         for off in (0.0, 0.5):
             u = (k + off) / N
@@ -631,9 +592,8 @@ def build(bake=True, tex_path=None):
     M = materials()
     rig = build_rig(coll)
     b = Builder()
-    build_jar(b, M)
-    for centre, radius, notch in (((-0.95, -0.45, 0), 0.34, 2.2), ((0.85, 0.55, 0), 0.3, -2.4), ((-0.55, 0.85, 0), 0.24, -0.9)):
-        lily_pad(b, M, centre, radius, notch)
+    build_mound(b, M)
+    build_brambles(b, M)
     build_stalk(b, M)
     build_vines(b, M)
     first = len(b.verts)

@@ -22,6 +22,7 @@
 namespace {
 
 constexpr float SHOULDER = 0.8f; // of its height: where a monster's arrow leaves (plan village-guards)...
+constexpr float SPELL_FROM = 0.6f; // of its model's height: where its spell leaves it (plan monster-spells)
 constexpr float ARROW_UNDER_EYE = 0.3f; // metres: ...and where it comes, under the view
 constexpr float ARROW_SPEED = 40.f; // metres a second
 constexpr float MISS_SPREAD = 0.15f; // a missing shot flies this far off (a share of the way), sideways and up
@@ -356,7 +357,10 @@ void FightState::shoot(const FightParty& p, int i) {
 	const Character& c = p.party->members[static_cast<size_t>(victim)];
 	Missile arrow;
 	arrow.x = m.x;
-	arrow.y = m.y + m.row->size * SHOULDER;
+	const ModelInfo* model = shown_[static_cast<size_t>(i)].info;
+	// A caster can be wider than tall (a bat, an ooze): from the middle of its model, not of its size.
+	arrow.y = m.y + m.row->size * (m.row->casts() && model != nullptr ? (model->idleTop - model->idleBottom) * SPELL_FROM
+																	  : SHOULDER);
 	arrow.z = m.z;
 	const PartySpot party = spot(p);
 	const float dx = party.x - arrow.x, dy = party.eye - ARROW_UNDER_EYE - arrow.y, dz = party.z - arrow.z;

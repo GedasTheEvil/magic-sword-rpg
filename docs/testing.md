@@ -115,6 +115,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `errand-gifts`, `-fire` | Skirmantas keeps his answer back and gives his pot, kept by a save; Vaidotas fills it with embers (plan errand-gifts) |
 | `fire-proving-grounds`, `-bowls`, `-save`, `-door` | Eglė's Fire Bolt burns the dry roots and the party walks through; three characters light the three bowls, the stone door rises; saved and loaded meanwhile, it opens all the same; in from Pagirys and out (plan fire-proving-grounds) |
 | `wolves` | by Kernavė's north forest one wolf sees the party, the whole pack comes and bites, then dies (plan wolves) |
+| `monster-spells` | the bog ghost's spell in the info box, its breath flying and landing; saved and loaded (plan monster-spells) |
 | `monster-loot` | the bog's dead killed and looted: gold and items (plan monster-loot) |
 | `leitis-guards`, `leitis-guards-talk`, `leitis-guards-fight` | the Leitis at the duke's castle gate; one talks; one shot at comes with his spear (plan leitis-guards) |
 | `crossbow-skill`, `crossbow-skill-create` | a Warden with a crossbow on the doll, crossbow +5 on the Skills page, a shot; the creation's picks (plan crossbow-skill) |

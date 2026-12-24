@@ -47,14 +47,7 @@ wait 60
 shot a
 wait 20
 shot b
-wait 20
-shot c
-wait 20
-shot d
-wait 20
-shot e
-wait 60
-shot f
+wait 120
 expect hp 1 > 0
 expect hostile > 0
 key F5

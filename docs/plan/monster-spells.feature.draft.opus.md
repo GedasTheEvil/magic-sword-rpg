@@ -31,7 +31,7 @@ Kept from the user: spells may break gear (2026-12-20), a chance per spell, plan
 | withered_keeper | Handful of embers | fire | 3d4 | 12 | cursed 15% | |
 | bat_vampire | Shriek | air | 2d6 | 10 | | |
 | ooze | Spittle | body | 1d8 | 6 | | 10 |
-| plant (thorn bush) | Thorns | poison | 1d8 | 8 | poisoned 25% | |
+| plant (thorn bush) | Volley of thorns | poison | 1d8 | 8 | poisoned 25% | |
 
 * The ooze and the thorn bush see 6 and 3 m and are territorial: they would never come to cast. Both become hostile, sight 9.
 * A shot needs a clip only when the model has `att_ranged`; the others play their bite's clip. Look at each in a shot.
@@ -45,6 +45,26 @@ Kept from the user: spells may break gear (2026-12-20), a chance per spell, plan
 * Mind, spirit, light and dark damage come with the devils (game-lore.md); no monster of today fits.
 * design.md Combat (Monsters that shoot), Party (Conditions, Resistances), Monsters.
 
+## As built (the implementer's choices, open to change)
+
+* The ball follows the party when it walks on; a wall, a tree, a closed door stops it ("Something stops Bog ghost's Cold
+  breath"). Its line tells the resistance: "(13 % resisted)".
+* A grandmaster's shield (plan weapon-armour-ranks) halves arrows, not spells: only the resistance counts.
+* "Volley of thorns", not "Thorns": the line needs a singular. The bush bites in reach as before; from afar it only casts.
+* The spell gives its condition and breaks gear also when the resistance takes all its damage: those have their own chances.
+* `wears` needs nothing new in a save: when a condition set in was saved from the first format on, so an old save's
+  paralysis ends too. The game's hint is the portrait alone, no line.
+* The info box has two rows, "Spell" (the name) and "Spell damage" ("3d4 water"): one is too wide.
+* The thorn bush was a blue lotus in a painted Egyptian jar, seen from behind: now a red bloom among brambles on a peat
+  hummock (`plant.py`), facing 180.
+* Free Limbs' book is sold at Ambrosius', its scroll at Skaistė's (plan magic-expert waited for this).
+
+Balance, a passive party of the play-test (level 9: Darius 118 health, Rūta 43, Bruno 45, Eglė 32). Attacks a character
+survives on average, bites with their misses / spells: ghost Darius 21 / 16, Rūta 6 / 6, Eglė 4 / 5; keeper 31 / 16, 8 / 6,
+5 / 5; walker 32 / 24, 8 / 9, 5 / 7; bat 33 / 17, 9 / 7, 5 / 5. The plate wearer loses most: armour does not help. The
+party's loss in the root chamber, before / after: 15 / 20 in 5 s, 56 / 54 in 10, 164 / 166 in 30 (a cast takes a bite's
+time); in the fire nook 0 / 8, 11 / 19, 49 / 50. No spell's best roll fells a healthy character of level 9 (unit test).
+
 ## Unit tests
 
 `tests/unit/fight_state_test.cpp`: a typed shot always lands and is cut by the resistance (0, 50, 100); an arrow still
@@ -57,4 +77,5 @@ a shipped map. Maps: `bin/mapcheck` without a word.
 * `tests/play/monster-spells.txt`: the bog cave's root chamber, level 9 party, Eglė with Water Resistance.
 * The ghost breathes on somebody from afar; with the spell on it hurts less. `monster-spells.fire.txt`: the keeper in
   the fire proving grounds' nook throws embers, a Potion of fire resistance helps.
-* The right button on a ghost shows its spell at expert.
+* The right button on a ghost shows its spell at expert (select Rūta).
+* `monster-spells.bog.txt`: Medvėgalis' bog: the thorn bush ahead flings thorns; the ooze and the bats are further south.

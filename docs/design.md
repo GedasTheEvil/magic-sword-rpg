@@ -571,7 +571,7 @@ poisoned loses 1 health every 10 game minutes, diseased 1 every 30, never the la
 diseased gets no health from a rest; afraid strikes no blow (it still shoots and casts); cursed: 30 % of its blows,
 shots and spells come to nothing, the recovery and mana gone; insane casts nothing and its blows land on any monster in
 reach; paralysed, stoned: no action. Paralysis wears off by itself 120 game minutes (2 real ones) after it set in (`wears`,
-plan [monster-spells](plan/monster-spells.feature.draft.opus.md)). Cures: a rest for weak, afraid and paralysed, Cure Weakness, Steady Mind, the Antidote; the herb
+plan [monster-spells](plan/monster-spells.feature.draft.opus.md)). Cures: a rest for weak, afraid and paralysed, Free Limbs, Cure Weakness, Steady Mind, the Antidote; the herb
 woman Žieda weak, poisoned and diseased for the whole party for 30 gold (`buildings.tsv` `cure`; her tile shows only
 when needed); a church or temple everything. Weak: half damage, spells included (the user, 2026-12-22): every blow,
 shot, weapon enchantment, oil (the Wasting oil's drain too) and damage spell is halved, rounded down, at least 1, each
@@ -776,7 +776,7 @@ change): learned and cast by an expert of the school and above.
 | Water | Ice Spear |
 | Earth | Earth Resistance, Flying Stone (the hardest; hits flyers, as Tremor does not) |
 | Spirit | Lift Curse, Battle Song (the damage of every blow and shot) |
-| Mind | Free Limbs (paralysis; its book and scroll go on sale once a monster paralyses) |
+| Mind | Free Limbs (paralysis, the bog ghost's) |
 | Body | Body Resistance, Cure Poison, Blight |
 
 * An expert bolt does more damage a second than its school's normal one, at every rank, and less a point of mana: the

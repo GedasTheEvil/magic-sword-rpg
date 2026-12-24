@@ -426,9 +426,9 @@ TEST_CASE(
 			CHECK(sold(stone->id));
 			CHECK(sold(stick->id));
 		}
-		// Nothing paralyses until plan monster-spells: then Free Limbs' book and scroll go on sale.
-		CHECK(sold(book->id) == (s.id != "free_limbs"));
+		CHECK(sold(book->id));
 	}
+	CHECK(sold("scroll_free_limbs")); // since the bog ghost paralyses (plan monster-spells)
 	CHECK(expert >= 11);
 }
 

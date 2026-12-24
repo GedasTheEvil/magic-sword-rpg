@@ -54,7 +54,7 @@ baboon	Baboon	baboon	1	baboon		1.4		thrower	30	6	12	1d10	4	90		5										territ
 babi	Baboon king	babi	1	babi		2.2		thrower	150	18	25	4d6	4.5	700		15										hostile	reckless	20	2	10d10		4															yes	
 egg_cluster	Egg cluster	egg_cluster	1	egg_cluster		0.8			10	0	0	0	0	5												peaceful	reckless	5	0.8																			
 ooze	Ooze	ooze	1	egg_cluster	ooze	1.2			30	0	8	1d6	0	70	100					100						hostile	reckless	9	1.8	1d10					10					1d8	6	body	Spittle		10			
-plant	Thorn bush	plant	1	plant		1.5			25	6	10	1d8	0	50				5								hostile	reckless	9	1.8											1d8	8	poison	Volley of thorns	poisoned 25%				
+plant	Thorn bush	plant	1	plant		1.5	180		25	6	10	1d8	0	50				5								hostile	reckless	9	1.8											1d8	8	poison	Volley of thorns	poisoned 25%				
 lotus	Water lily	lotus	1	lotus		1.2		floating	20	4	10	1d6	0	45		5		15								territorial	reckless	4	1.6																			
 mimic	Mimic chest	mimic	1	mimic		1		ambush	35	10	14	2d6	2	120												territorial	reckless	2	1.4	4d10																		
 mimic_cursed	Cursed mimic chest	mimic	2	mimic_cursed		1.2		ambush_hop	60	14	20	3d6	2.5	250												territorial	reckless	3	1.6	8d10																		
