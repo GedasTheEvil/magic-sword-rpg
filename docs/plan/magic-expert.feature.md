@@ -1,6 +1,6 @@
 # Magic: the expert-rank spells, those on effects the game has
 
-Status: draft 2026-12-15, size M, prio high, needs [skill-trainers](skill-trainers.feature.md) first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio high, needs [skill-trainers](skill-trainers.feature.md) first.
 
 ## Idea
 
@@ -73,9 +73,22 @@ Kernavė's Earth, Spirit and Mind guilds stay at normal (the user, design.md, Ma
 learn one, an expert can; the resistance adds to the right one and the stronger of spell and potion counts; a poison too
 old stays; every spell has a teacher item that is sold somewhere (Free Limbs aside until its cause exists).
 
+## As built (the implementer's choices, open to change)
+
+* The bolts, against the table above. The normal bolts are ready four times sooner at grandmaster and grow by a die + 1 a
+  level from master, so with the draft's numbers they would have beaten the new ones there. Now each new bolt gets + 1 a
+  level from master, and recovers 3, 2.5, 0.75 s (Thunderbolt 2.5, 2, 0.625: lightning is quick, else Flying Stone beats it
+  in everything).
+* An expert bolt does more a second than the normal one at every rank and less a point of mana (a unit test holds it).
+* Rune sticks are sold too: air at Audrius, earth at Visvaldas, Ice Spear and Cure Poison at Skaistė.
+* A scroll below its spell's rank is an error of the table. The info box says "Normal: -" for an expert spell.
+* Pictures: an expert book has a gilt line and corners, an expert stone is darker with a ring of silver.
+* Free Limbs: its row, book and scroll exist; no shop sells them until plan monster-spells is in.
+
 ## Play-test
 
-* `tests/play/magic-expert.txt`: Eglė an expert of air, water and earth, Bruno of spirit and body, all with the books in
-  their packs and the reading; east of the bog's edge, wolves near.
-* Learn from the books, look at the spellbook's pages, throw Thunderbolt, Flying Stone and Ice Spear at the wolves.
-* Drink an Essence of poison, cast Cure Poison.
+* `bin/game --play tests/play/magic-expert.txt`: Eglė an expert of air, water and earth, Bruno of spirit and body, all with
+  the books in their packs and the reading; east of the bog's edge, wolves 45 m ahead.
+* I: drop the books and the stone on the figure; C: the pages show the new spells, a right-click their numbers.
+* Throw Thunderbolt, Flying Stone and Ice Spear at the wolves; Battle Song: Darius hits harder.
+* Rūta drinks an Essence of poison (a green P on her portrait), Bruno casts Cure Poison on her: it goes.

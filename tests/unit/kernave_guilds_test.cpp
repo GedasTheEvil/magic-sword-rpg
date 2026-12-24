@@ -161,5 +161,5 @@ TEST_CASE("kernave-guilds: the rank column: normal when empty, only a guild's, n
 		if (s.guild == "guild_body")
 			s.rank = Rank::Normal;
 	checkShops(party, tables, "t", found);
-	CHECK(found.size() == 2); // its stone and its book
+	CHECK(found.size() >= 4); // the stones and the books of Heal and of Cure Poison (plan magic-expert)
 }

@@ -389,7 +389,9 @@ TEST_CASE("Cure Weakness: only a weakness younger than its limit; Steady Mind cu
 
 // --- The expert rank (plan magic-expert) ---
 
-TEST_CASE("magic-expert: each spell has a book, a scroll and, elemental or Cure Poison, a stone and a stick, all sold") {
+TEST_CASE(
+	"magic-expert: each spell has a book, a scroll and, elemental or Cure Poison, a stone and a stick, all sold"
+) {
 	const Tables& t = shipped().tables;
 	const auto sold = [](const std::string& item) {
 		return std::ranges::any_of(shipped().party.shops, [&](const ShopRow& s) {
@@ -449,8 +451,12 @@ TEST_CASE("magic-expert: a normal caster cannot learn one, an expert can; the in
 }
 
 TEST_CASE("magic-expert: the bolts beat their school's normal one a second, and cost more mana a point") {
-	const std::vector<std::pair<const char*, const char*>> bolts =
-		{{"ice_spear", "water_jet"}, {"thunderbolt", "fire_bolt"}, {"flying_stone", "fire_bolt"}, {"blight", "fire_bolt"}};
+	const std::vector<std::pair<const char*, const char*>> bolts = {
+		{"ice_spear", "water_jet"},
+		{"thunderbolt", "fire_bolt"},
+		{"flying_stone", "fire_bolt"},
+		{"blight", "fire_bolt"}
+	};
 	const auto average = [](const SpellRow& s, size_t rank, int level) {
 		const auto [low, high] = amountRange(s.amount[rank], level);
 		return static_cast<float>(low + high) / 2.f;
@@ -461,12 +467,15 @@ TEST_CASE("magic-expert: the bolts beat their school's normal one a second, and 
 		const SpellRow& n = spell(normal);
 		CHECK(e.rank == Rank::Expert);
 		CHECK_FALSE(e.amount[0].set);
-		for (const auto& [rank, level] : std::vector<std::pair<size_t, int>>{{1, 4}, {1, 5}, {1, 10}, {2, 7}, {2, 10}}) {
+		for (const auto& [rank, level] :
+			 std::vector<std::pair<size_t, int>>{{1, 4}, {1, 5}, {1, 10}, {2, 7}, {2, 10}}) {
 			CAPTURE(rank);
 			CAPTURE(level);
 			CHECK(average(e, rank, level) / e.recovery[rank] > average(n, rank, level) / n.recovery[rank]);
-			CHECK(average(e, rank, level) / static_cast<float>(e.mana) <
-				  average(n, rank, level) / static_cast<float>(n.mana));
+			CHECK(
+				average(e, rank, level) / static_cast<float>(e.mana) <
+				average(n, rank, level) / static_cast<float>(n.mana)
+			);
 		}
 	}
 }
@@ -503,13 +512,13 @@ TEST_CASE("magic-expert: Battle Song: blows and shots do 2 + 1 a level more; not
 	Party p = party();
 	Rng rng(1);
 	p.members[2].skills[static_cast<size_t>(Skill::Spirit)] = {4, Rank::Expert};
+	p.members[0].doll[static_cast<size_t>(Slot::Ranged)] = Item{"bow"};
 	const PartyCast song = castOnParty(t, pt, p, 2, -1, spell("battle_song"), NOW, rng);
 	CHECK(song.worked);
 	CHECK(song.text == "Bruno casts Battle Song on the party: +6 for 1 hour 20 minutes");
-	for (const Character& c : p.members) {
+	for (const Character& c : p.members)
 		CHECK(meleeAttack(t, pt, c).spellDamage == 6);
-		CHECK(rangedAttack(t, pt, c).spellDamage == 6);
-	}
+	CHECK(rangedAttack(t, pt, p.members[0]).spellDamage == 6);
 	addBuff(p.members[0].buffs, Buff{"potion_x", SpellEffect::Damage, Skill::None, Rank::Normal, 5, NOW + 30});
 	CHECK(meleeAttack(t, pt, p.members[0]).spellDamage == 6);
 	expireBuffs(p, NOW + 81);

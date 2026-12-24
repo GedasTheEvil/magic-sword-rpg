@@ -1,10 +1,10 @@
 # Magic: the expert spells that bring a new effect
 
-Status: draft 2026-12-24, size M, needs [magic-expert](magic-expert.feature.draft.opus.md) first.
+Status: draft 2026-12-24, size M, needs [magic-expert](magic-expert.feature.md) first.
 
 ## Idea
 
-The rest of the expert rank ([magic-expert](magic-expert.feature.draft.opus.md)), each with a new `SpellEffect`
+The rest of the expert rank ([magic-expert](magic-expert.feature.md)), each with a new `SpellEffect`
 (`src/world/tables.h`). Fire has no expert spell without this plan. May be implemented without the user (2026-12-23:
 "drafts AND the implementation"); names and numbers open to change.
 

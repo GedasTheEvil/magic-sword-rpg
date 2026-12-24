@@ -1,6 +1,6 @@
 # Monster conditions: slowed, stunned, held, frightened, calmed
 
-Status: draft 2026-12-15, size M, needs [magic-expert](magic-expert.feature.draft.opus.md), [weapon-armour-ranks](weapon-armour-ranks.feature.md) first.
+Status: draft 2026-12-15, size M, needs [magic-expert](magic-expert.feature.md), [weapon-armour-ranks](weapon-armour-ranks.feature.md) first.
 
 ## Idea
 

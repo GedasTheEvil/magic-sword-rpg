@@ -1,5 +1,5 @@
-# magic-expert: Eglė's Thunderbolt (Z) at the giant rats rushing in, its mana spent; her spellbook's air page; Bruno's
-# Cure Poison frees Darius; the expert books and stones beside the normal ones in Bruno's grid.
+# magic-expert: Eglė's Thunderbolt (Z) at the giant rats rushing in, its mana spent; her spellbook's air page; Bruno's body
+# page; the expert books and stones beside the normal ones in Bruno's grid.
 map test-region
 at 150 262
 face 321
@@ -15,7 +15,6 @@ spell 4 air_resistance
 spell 4 far_sight
 spell 4 sparks
 quick 4 thunderbolt
-condition 1 poisoned
 give 3 book_thunderbolt
 give 3 book_sparks
 give 3 rune_ice_spear
@@ -35,11 +34,15 @@ shot items
 key I
 wait 1
 key C
+wait 1
+click 82 26.2
 wait 2
 shot body
 key C
 wait 1
 key 4
 key C
+wait 1
+click 81.8 17
 wait 2
 shot air

@@ -143,9 +143,13 @@ TEST_CASE("magic-expert: a scroll casts an expert spell at expert; every trader 
 	const auto cells = [&](const ItemRow& row) { return pictures.cells(row); };
 	for (const ShopRow& s : shipped().party.shops) {
 		CAPTURE(s.keeper);
-		const auto magic = [](const auto& ware) { return !item(ware.first).teaches.empty() || !item(ware.first).casts.empty(); };
+		const auto magic = [](const auto& ware) {
+			return !item(ware.first).teaches.empty() || !item(ware.first).casts.empty();
+		};
 		if (std::ranges::any_of(s.stock, magic))
-			CHECK(shelf(shipped().tables, s, f.party, cells).size() == s.stock.size() + static_cast<size_t>(s.enchanted));
+			CHECK(
+				shelf(shipped().tables, s, f.party, cells).size() == s.stock.size() + static_cast<size_t>(s.enchanted)
+			);
 	}
 }
 

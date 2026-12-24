@@ -128,7 +128,7 @@ mark. Both speak the Olden tongue.
 **Ritterburg's church and trades** (plan [order-shops](plan/order-shops.feature.md); names, stock and prices the agent's):
 the church (Father Gerold, Germanic and Latin; heals 50, donation 50, teaches what a church does), and in the square's and
 the main street's houses four traders who speak Germanic and the Olden tongue: Ambrosius the scrivener (a spell book of
-every normal spell of the elemental and self schools, two of each, to anyone: the Order keeps no guilds; a book still
+every normal spell of the elemental and self schools, two of each, and of every expert one, one of each, to anyone: the Order keeps no guilds; a book still
 needs the school's skill, letters and Latin), Kunigunde's inn the Crossed Keys (meal 3, bed 8, disarm traps), the
 merchant Dieter (potions, clothes, jewellery, prayer books; identify item), the armourer Reinhold (crossbows, plate, the
 knight's plate, mail hauberks; repairs and buys armour and bows; teaches crossbow, heavy armour and shield, the
@@ -512,8 +512,8 @@ Fire's, Butvilė the weaver the Guild of Air's; the selected character joins. Ea
 model): Laumkiemis has the Guild of Fire and the Guild of Air; Kernavė (plan
 [kernave-guilds](plan/solved/kernave-guilds.feature.md), the user, 2026-12-20) all but Light and Dark, each with a
 highest rank (`shops.tsv` `rank`: no spell above it is sold, no rank above it taught): Fire, Air, Water, Body expert,
-Earth, Spirit, Mind normal; its guilds sell rune stones and books (the normal spells until plan
-[magic-expert](plan/magic-expert.feature.draft.opus.md)). Their keepers (names are the agent's choice): Gintarė fire,
+Earth, Spirit, Mind normal; its guilds sell rune stones and books, the expert spells too where the rank allows (spirit
+and mind at expert only from Ambrosius's books, plan [magic-expert](plan/magic-expert.feature.md)). Their keepers (names are the agent's choice): Gintarė fire,
 Vėjas air, Rusnė water, Žygaudas earth, Hedwig body, Morta spirit, Lubomir mind; each teaches its school and meditation,
 the expert guilds the expert rank. The memberships, 50 gold: the steward Daugirdas Fire and Air, Milena Water and Mind,
 Skirgaudas Earth and Spirit, Father Dietmar Body; one bought in Laumkiemis counts here too. Self schools (spirit, mind, body) have guilds on both
@@ -726,8 +726,8 @@ it.
 
 ## Magic
 
-The normal-rank spells of the elemental (fire, air, water, earth) and self (spirit, mind, body) schools (plan
-[magic-normal-spells](plan/solved/magic-normal-spells.feature.md); open question 1). One row per spell in
+The spells of the elemental (fire, air, water, earth) and self (spirit, mind, body) schools: the normal rank (plan
+[magic-normal-spells](plan/solved/magic-normal-spells.feature.md); open question 1), then the expert one (below). One row per spell in
 `content/tables/spells.tsv`: school, rank, mana, recovery, target and the per-rank amount, size and length. Names and
 effects are our own.
 
@@ -740,6 +740,24 @@ effects are our own.
 | Spirit | See Life (the monsters' health and states in their info), Bless (attack), Turn Undead |
 | Mind | Steady Mind (guards against fear), Mind Blast, Strong Mind (maximum mana up) |
 | Body | First Aid, Cure Weakness (a recent one), Heal |
+
+The expert rank (plan [magic-expert](plan/magic-expert.feature.md); names and numbers the agent's, open to
+change): learned and cast by an expert of the school and above.
+
+| School | Spells |
+|---|---|
+| Air | Air Resistance, Thunderbolt (the soonest ready again, the dearest) |
+| Water | Ice Spear |
+| Earth | Earth Resistance, Flying Stone (the hardest; hits flyers, as Tremor does not) |
+| Spirit | Lift Curse, Battle Song (the damage of every blow and shot) |
+| Mind | Free Limbs (paralysis; its book and scroll go on sale once a monster paralyses) |
+| Body | Body Resistance, Cure Poison, Blight |
+
+* An expert bolt does more damage a second than its school's normal one, at every rank, and less a point of mana: the
+  normal one stays the choice of a long day.
+* The cures take off a condition set in at most an hour a level ago (a day at master, any age at grandmaster).
+* Rune stones: air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A book costs 40
+  gold a mana, at least 160; a stone 15 % less; a scroll or a stick a third of the book or the stone.
 
 **Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](plan/solved/self-runes.feature.md))
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
@@ -765,7 +783,7 @@ the monster's resistance.
 
 **Walls** (the user, 2026-12-22): a spell that flies (the bolts, Sparks) is stopped by walls and the ground, or bounces
 off them. A spell that hits all round the party (Tremor; later the expert fire ring, plan
-[magic-expert](plan/magic-expert.feature.draft.opus.md)) works through every wall: each monster in its radius is hit,
+[magic-expert](plan/magic-expert.feature.md)) works through every wall: each monster in its radius is hit,
 seen or not, and the party is not hurt.
 
 **Buffs:** a spell that lasts is a buff with an end time in game minutes, on the party (Torchlight, Far Sight,
@@ -792,7 +810,7 @@ plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md); the first, t
 needs Fire Bolt; the other three in the three regions of the duke's errand: water Belozersk, earth Medvėgalis, air Ritterburg) have a magic shop in their town that sells the scrolls.
 As built (the implementer's choices, open to change):
 * Every normal spell has both, `scroll_<spell>` and `rune_stick_<spell>` (`items/scrolls.tsv`), cast at level 5,
-  normal rank; one look per school. The price: about a third of the book's or the stone's.
+  normal rank (an expert spell at expert, a stick only where it has a stone); one look per school. The price: about a third of the book's or the stone's.
 * Cast by dropping it on the paper doll of who reads it (as a potion is drunk): the screen closes, an aimed spell is
   aimed as from the spellbook. It is gone only once cast: Escape, or no monster in view, keeps it.
 * A scroll needs Letters and Latin (as the spell books), a rune stick rune lore: a Baltic Fighter reads sticks, not
@@ -1628,7 +1646,7 @@ nature-ambience and animal-sounds bring the tracks, loops and callers.
    Decided so far (the user, 2026-12-15): spells are learned from two sources. The Christian towns sell spell books
    (letters and a tongue to read them). The Baltic magic shops sell **rune stones** (rune lore to read them) for
    fire, air, water and earth at normal and expert rank, for the normal spells of spirit, mind and body (the user,
-   2026-12-20) and for Cure Poison (an expert spell, the user 2026-12-15).
+   2026-12-20) and for Cure Poison (an expert spell, the user 2026-12-15). Done: plan magic-expert.
    Mind, spirit and body from expert rank up (Cure Poison aside) come only from the Christian books. Grandmaster ranks and Light / Dark follow the
    party's path ([The path](#party)). Magic starts with the normal-rank spells of the elemental and self schools
    (the user, 2026-12-15; plan [magic-normal-spells](plan/solved/magic-normal-spells.feature.md)); Light and Dark come
