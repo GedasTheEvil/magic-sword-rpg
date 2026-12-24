@@ -1,22 +1,22 @@
 # Ritterburg, an Order town: the Christian stop of the duke's errand
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs [order-castle](solved/order-castle.feature.md), [stone-church](solved/stone-church.feature.md), [kernave-city](solved/kernave-city.feature.md), [peoples-houses](solved/peoples-houses.feature.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs [order-castle](order-castle.feature.md), [stone-church](stone-church.feature.md), [kernave-city](kernave-city.feature.md), [peoples-houses](peoples-houses.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-19: the Christian stop of the duke's errand (plan [dukes-errand](dukes-errand.feature.md)). The Order's commander
+The user, 2026-12-19: the Christian stop of the duke's errand (plan [dukes-errand](../dukes-errand.feature.md)). The Order's commander
 is a peer of the duke, not his vassal: the letter is diplomacy between rivals. The tongue matters here (the user,
 2026-12-19): knights, monks and townsfolk speak Germanic, the clergy Latin
-([game-lore.md](../game-lore.md#tongues-and-letters)); the conquered Baltic villagers outside the walls still speak
+([game-lore.md](../../game-lore.md#tongues-and-letters)); the conquered Baltic villagers outside the walls still speak
 Baltic. This plan makes the region and places the town.
 
-Split on 2026-12-20 (the user: no draft above M) from the first order-town draft into: order-town, [order-castle](solved/order-castle.feature.md), [stone-church](solved/stone-church.feature.md), [order-commander](order-commander.feature.md), [order-shops](order-shops.feature.md).
+Split on 2026-12-20 (the user: no draft above M) from the first order-town draft into: order-town, [order-castle](order-castle.feature.md), [stone-church](stone-church.feature.md), [order-commander](../order-commander.feature.md), [order-shops](../order-shops.feature.md).
 
 ## Plan
 
 * Name (the user, 2026-12-19): **Ritterburg** (Kreuzwald was the other choice). North of Kernavė
   (`edge north ritterburg 7` there, `edge south kernave 7` here; the Order holds lands north and west, game-lore.md
-  The world). A stable with a coach: from Kernavė 20 gold a day (design.md, Walking and the coach), 2 days (the agent's); its own coach rests on Sunday (the user, 2026-12-22; plan [coach-schedules](solved/coach-schedules.feature.md)).
+  The world). A stable with a coach: from Kernavė 20 gold a day (design.md, Walking and the coach), 2 days (the agent's); its own coach rests on Sunday (the user, 2026-12-22; plan [coach-schedules](coach-schedules.feature.md)).
 * The region (`tools/map/region_gen.py` once, then terrain.py): the Order's castle (plan order-castle), a walled
   town beside it (Germanic houses from plan peoples-houses; a post mill outside), the stone church (plan
   stone-church), a Baltic village outside the walls (existing Baltic models). Faction `germanic` (plan reputation).
@@ -36,8 +36,8 @@ Split on 2026-12-20 (the user: no draft above M) from the first order-town draft
   gate: seven yards, a well, on the green the stump of its felled oak. The post mill south-west; field strips, woods.
 * The stable inside the south gate: from Kernavė on weekdays 3 and 6 (one taken from Pagirys, one from Medvėgalis), back on
   2, 4 and 6; 2 days, 40 gold; none on the seventh day.
-* No people and no doors but the stable's: plans [order-commander](order-commander.feature.md),
-  [order-shops](order-shops.feature.md); the places kept for them stand in region.map's head.
+* No people and no doors but the stable's: plans [order-commander](../order-commander.feature.md),
+  [order-shops](../order-shops.feature.md); the places kept for them stand in region.map's head.
 * Unit tests `order_town_test.cpp` (the ways there and back, the ford, walks through every gate); scenarios `order-town`,
   `-coach`, `-gate`.
 
@@ -45,7 +45,7 @@ Split on 2026-12-20 (the user: no draft above M) from the first order-town draft
 
 `bin/game --play tests/play/order-town.txt`
 
-* Walk north from Kernavė over the edge: the prompt says Ritterburg, 7 days (plan [coach](solved/coach.feature.md)); the
+* Walk north from Kernavė over the edge: the prompt says Ritterburg, 7 days (plan [coach](coach.feature.md)); the
   loading screen names it; the road leads to the town's south gate.
 * `bin/game --play tests/play/order-town.town.txt`: up the main street, the square and the church, through the north gate up
   to the castle's yard; out of the east gate to the Baltic village; the post mill south-west.

@@ -1,10 +1,10 @@
 # Ritterburg's commander and people: Konrad von Wolfsee, a crusader; a monk
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [order-town](order-town.feature.md) first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [order-town](solved/order-town.feature.md) first.
 
 ## Idea
 
-Split from [order-town](order-town.feature.md) (2026-12-20): the commander who receives the duke's letter, and the town's
+Split from [order-town](solved/order-town.feature.md) (2026-12-20): the commander who receives the duke's letter, and the town's
 people.
 
 ## Plan

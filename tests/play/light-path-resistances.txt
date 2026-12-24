@@ -1,6 +1,0 @@
-# Plan light-path-resistances: Darius a Paladin (Light), Bruno a Vaidila (Dark), Eglė a Magus (Light), level 10.
-map pagirys
-class 1 fighter_light 10
-class 3 missionary_dark 10
-class 4 sorcerer_light 10
-character 1

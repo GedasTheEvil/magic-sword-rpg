@@ -585,7 +585,7 @@ recovery and mana are not; the Stats page shows the halved range in red (plan
 [weak-half-damage](plan/solved/weak-half-damage.feature.md)). **Resistances**, six for a character: fire, air, water, earth,
 poison, body (a class base, gear and spells add); mind, spirit, light and dark have none, but a
 Light tier 3 class (Paladin, Magus, ...) has flat percentages: 50 mind, 20 spirit, 15 dark (the user, 2026-12-13; plan
-[light-path-resistances](plan/light-path-resistances.feature.md); classes.tsv), to which no gear or spell adds.
+[light-path-resistances](plan/solved/light-path-resistances.feature.md); classes.tsv), to which no gear or spell adds.
 They cut that damage and, as the six do, the chance to catch a condition of the type (mind: afraid, insane, paralysed;
 spirit: cursed); the Stats page shows them under the six for those who have them. Monsters keep one per damage type, in percent ([Combat](#combat)). Every hit on a character goes one way (plan fight-damage-paths): its resistance to the hit's damage type cuts it as a monster's percent does, 100 and up none; physical (bites, arrows) meets only what the worn armour's rank cuts. A point is one percent, always, no roll (MM rolls instead; ours stays without hidden luck: plan [monster-spells](plan/solved/monster-spells.feature.md)). **Age**: a starting age per character, shown
 only, no ageing yet. **Current / base**: worn, identified items' enchantments raise attributes, health, mana, armour
@@ -1115,7 +1115,7 @@ Kernavė: the church (Father Dietmar) and, across the square by the oak, the tem
 item. Belozersk's church (Father Savva) is the same: 50 gold for either, the same four skills.
 Laumkiemis: the grove's temple (Girdvainis the vaidila), the same service and lessons, 40 gold to heal, 20 to donate.
 
-**Bathhouse** (the user, 2026-12-19 and 2026-12-22; plan [pirtis](plan/pirtis.feature.md)): our own service, not
+**Bathhouse** (the user, 2026-12-19 and 2026-12-22; plan [pirtis](plan/solved/pirtis.feature.md)): our own service, not
 MM's. A building screen with one paid tile, a steam bath for the whole party at the building's fixed price (`buildings.tsv`
 `steam`; no haggle, no shared tongue needed): two hours pass, everyone gets their health back and is no longer weak (the
 agent's choices). Mana stays a rest's, poison and disease the herb woman's, the rest the church's; no help for the dead or
@@ -1131,7 +1131,7 @@ nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's 
 coach; Kernavė - Medvėgalis 7 on foot, 2 by coach (the user, 2026-12-22; plan
 [coach-medvegalis](plan/solved/coach-medvegalis.feature.md)). Every coach from Kernavė costs 20 gold a day (the user, the same day and
 plan: Pagirys 20, Medvėgalis 40); Kernavė - Ritterburg 7 on foot, 2 by coach, 40 gold (plan order-town); Kernavė - Belozersk
-the same (plan [slavic-town](plan/slavic-town.feature.md)). Walking costs food: each day eats what a rest eats (a meal
+the same (plan [slavic-town](plan/solved/slavic-town.feature.md)). Walking costs food: each day eats what a rest eats (a meal
 a character not dead or stoned), the prompt says so ("Travel to Kernavė? It takes 5 days and 20 food."). Short of
 it (the agent's choice): never refused; the prompt warns, the food goes to 0 and everyone who eats arrives weak. A
 stable's coach rides from stable to stable, for gold (from Laumkiemis 30 the party, from Medvėgalis 40), with no food
@@ -1404,7 +1404,7 @@ Vytenis: `admit item:invitation_letter`, `admit quest:answer_call:done`; his ste
 otherwise, turns the party away).
 
 A door in reach names its building on the message line: "The prince's terem: Space to enter" (plan
-[door-prompt-names](plan/door-prompt-names.bug.md)); the held right-click too: "Door to the prince's terem".
+[door-prompt-names](plan/solved/door-prompt-names.bug.md)); the held right-click too: "Door to the prince's terem".
 
 **The building screen** (full screen, MM's): the building's name; its people's portraits two to a row on the left,
 their names under them; the text field right, the option tiles under it. One person inside greets the party at once;
@@ -1616,7 +1616,7 @@ beeswax 12, honey 8, potions, antidotes, bottles, cloaks, boots, belts, knives; 
 runes and scrolls for 20), the smith Kuzma (Kernavė's kind of arms, a composite bow, leather and fur armour, a mail
 hauberk, no plate or crossbow; repairs at 20 %) and the tavern keeper Lyubava (food, 3 gold a meal; a bed, 8).
 
-Restocking (plan [quest-goods-sold-out](plan/quest-goods-sold-out.bug.md), 2026-12-24; the agent's choice, after MM's): on each First Day every shop has
+Restocking (plan [quest-goods-sold-out](plan/solved/quest-goods-sold-out.bug.md), 2026-12-24; the agent's choice, after MM's): on each First Day every shop has
 its whole stock again, and other enchanted pieces. The shelf changes when Trade is taken; what the party sold is not put
 on it. So nothing a quest needs from a shop runs out for longer than a week.
 

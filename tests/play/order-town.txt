@@ -1,7 +1,0 @@
-# Plan order-town: on Kernavė's north road, a few steps from the edge: walk on, the prompt says Ritterburg, 7 days.
-map kernave
-at 301 14
-face 0
-time 9:00
-weather clear
-food 60

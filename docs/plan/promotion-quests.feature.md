@@ -1,6 +1,6 @@
 # Second-tier promotion: a quest per class
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs, [bog-cave](solved/bog-cave.feature.md), [alchemy-elements](solved/alchemy-elements.feature.md) first. Needs first: [pagan-town](solved/pagan-town.feature.md). Needs first: [order-town](order-town.feature.md). Needs first: [slavic-town](slavic-town.feature.md).
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs, [bog-cave](solved/bog-cave.feature.md), [alchemy-elements](solved/alchemy-elements.feature.md) first. Needs first: [pagan-town](solved/pagan-town.feature.md). Needs first: [order-town](solved/order-town.feature.md). Needs first: [slavic-town](solved/slavic-town.feature.md).
 
 ## Idea
 
@@ -38,7 +38,7 @@ This plan builds the promotion and the five second-tier quests.
   * The agent's proposals, open to change: it was cast in Ritterburg, so it lies by Kernavė's north road, off the way to
     Ritterburg, among rocks, with a broken cart (decor) beside it; the monk wants it since the bronze can be cast again.
     Picked up once, never back (saved); there before the quest is given too. No wolves needed: plan
-    [wolves](wolves.feature.md) may put a pack there later.
+    [wolves](solved/wolves.feature.md) may put a pack there later.
 * The Hunter's (the user, 2026-12-20): a generic "kill a strong animal" quest, given in Belozersk: an old giant
   bear (confirmed by the user, 2026-12-20), a new model, a single monster row, far stronger than the wolves, in a
   Slavic forest near the town; a `kill` goal on that monster.

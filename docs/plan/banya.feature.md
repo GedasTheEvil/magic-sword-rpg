@@ -1,15 +1,15 @@
 # The bathhouse: rest and healing for gold
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.md), [pirtis](pirtis.feature.md) first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [slavic-town](solved/slavic-town.feature.md), [pirtis](solved/pirtis.feature.md) first.
 
 ## Idea
 
-Split from [slavic-town](slavic-town.feature.md) (2026-12-20). The user, 2026-12-19: a bathhouse (banya) in Belozersk: rest and
+Split from [slavic-town](solved/slavic-town.feature.md) (2026-12-20). The user, 2026-12-19: a bathhouse (banya) in Belozersk: rest and
 healing for gold, our own service.
 
 The user, 2026-12-22: the banya is the Slavic bathhouse; the Baltic one is the pirtis (Lithuanian; Latvian: pirts). So
 "banya" is the name in Belozersk only. Kernavė and Medvėgalis get a pirtis each (the user, the same day): plan
-[pirtis](pirtis.feature.md), which comes first and builds the service's rules; this plan adds the banya's model, keeper and
+[pirtis](solved/pirtis.feature.md), which comes first and builds the service's rules; this plan adds the banya's model, keeper and
 data.
 
 ## Plan

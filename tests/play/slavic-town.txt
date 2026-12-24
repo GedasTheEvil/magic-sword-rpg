@@ -1,5 +1,0 @@
-# Play-test of plan slavic-town: on Kernavė's east road, at its edge; walk east (W) to travel to Belozersk.
-map kernave
-at 499 286
-face 270
-time 09:00

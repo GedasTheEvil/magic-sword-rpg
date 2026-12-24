@@ -1,20 +1,20 @@
 # Belozersk, a Slavic prince's town: the Slavic stop of the duke's errand
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs [slavic-kremlin](solved/slavic-kremlin.feature.md), [kernave-city](solved/kernave-city.feature.md), [peoples-houses](solved/peoples-houses.feature.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs [slavic-kremlin](slavic-kremlin.feature.md), [kernave-city](kernave-city.feature.md), [peoples-houses](peoples-houses.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-19: the Slavic stop of the duke's errand (plan [dukes-errand](dukes-errand.feature.md)). A Slavic prince, a peer
-and trading partner of the duke, east of the free Baltic lands ([game-lore.md](../game-lore.md#the-world)). This
+The user, 2026-12-19: the Slavic stop of the duke's errand (plan [dukes-errand](../dukes-errand.feature.md)). A Slavic prince, a peer
+and trading partner of the duke, east of the free Baltic lands ([game-lore.md](../../game-lore.md#the-world)). This
 plan makes the region and places the town.
 
-Split on 2026-12-20 (the user: no draft above M) from the first slavic-town draft into: slavic-town, [slavic-kremlin](solved/slavic-kremlin.feature.md), [slavic-prince](slavic-prince.feature.md), [slavic-shops](slavic-shops.feature.md), [banya](banya.feature.md).
+Split on 2026-12-20 (the user: no draft above M) from the first slavic-town draft into: slavic-town, [slavic-kremlin](slavic-kremlin.feature.md), [slavic-prince](../slavic-prince.feature.md), [slavic-shops](../slavic-shops.feature.md), [banya](../banya.feature.md).
 
 ## Plan
 
 * Name (the user, 2026-12-19): **Belozersk** (Gorodets was the other choice). East or south-east of Pagirys or
-  Kernavė (`edge east ...`; 7 days, plan [coach](solved/coach.feature.md), were 3; the user, 2026-12-19; which region: the implementer's choice, with the world
-  map's sense). A stable with a coach: from Kernavė 20 gold a day (design.md, Walking and the coach), 2 days (the agent's); its own coach rests on Sunday (the user, 2026-12-22; plan [coach-schedules](solved/coach-schedules.feature.md)).
+  Kernavė (`edge east ...`; 7 days, plan [coach](coach.feature.md), were 3; the user, 2026-12-19; which region: the implementer's choice, with the world
+  map's sense). A stable with a coach: from Kernavė 20 gold a day (design.md, Walking and the coach), 2 days (the agent's); its own coach rests on Sunday (the user, 2026-12-22; plan [coach-schedules](coach-schedules.feature.md)).
 * The region (`tools/map/region_gen.py` once, then terrain.py): a river bend, the wooden kremlin on it (plan
   slavic-kremlin), a trading quarter outside its walls (Slavic houses from plan peoples-houses), a post mill
   (design.md Buildings of the peoples). Faction `slavic` (plan reputation).

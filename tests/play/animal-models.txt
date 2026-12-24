@@ -1,7 +1,0 @@
-# Plan animal-models: today's cow, the new cow, a villager, the donkey, the two dogs in a row; more walk about behind you.
-# The wolf waits 40 m north and attacks.
-map test-animals
-at 62 77
-face 0
-time 11:00
-weather clear

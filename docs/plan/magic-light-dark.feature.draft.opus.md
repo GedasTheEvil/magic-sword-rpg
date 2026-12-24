@@ -8,7 +8,7 @@ The user, 2026-12-15: Light and Dark come late in the game. Learned only after t
 path, Dark on the Pagan path, never both (design.md The path). Dark is the old gods' school, not Velnias's (the user,
 2026-12-17); both names are placeholders. Light targets the undead and the demons above all (the user, 2026-12-20): massive
 damage to every undead in sight, or one destroyed outright. The flat resistances are in: plan
-[light-path-resistances](light-path-resistances.feature.md). Neither school has a spell, a teacher or a book today.
+[light-path-resistances](solved/light-path-resistances.feature.md). Neither school has a spell, a teacher or a book today.
 
 ## Plan (a proposal, 2026-12-24, after MM7)
 

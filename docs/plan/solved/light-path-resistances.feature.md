@@ -1,6 +1,6 @@
 # Flat resistances of the Light path
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-13, size S, prio low, needs [character-stats-page](solved/character-stats-page.feature.md), [fight-damage-paths](solved/fight-damage-paths.tooling.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-13, size S, prio low, needs [character-stats-page](character-stats-page.feature.md), [fight-damage-paths](fight-damage-paths.tooling.md) first.
 
 ## Idea
 
@@ -23,7 +23,7 @@ Light third tier, design.md Party) gets flat percentage resistances instead: 50%
 * Gear and spells add nothing. They also lower the chance to catch a condition of the type (afraid, insane, paralysed:
   mind; cursed: spirit), as the six resistances do: the same function answers both.
 * The Stats page is full: the three share one line under the six, and its lines are a little closer for such a character.
-* No monster deals mind, spirit or dark damage yet ([monster-spells](solved/monster-spells.feature.md)): that part
+* No monster deals mind, spirit or dark damage yet ([monster-spells](monster-spells.feature.md)): that part
   is only unit-tested.
 
 ## Play-test

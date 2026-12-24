@@ -1,6 +1,6 @@
 # Animal models from a ready-made set: a trial with the wolf and the cow
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs nothing first.
 
 ## Idea
 
@@ -26,7 +26,7 @@ question: a trial with two animals first, the user judges it.
 * The wolf and the cow from the set: smoothed and reshaped to natural proportions, our own fur texture (procedural,
   baked, as our other models), the look of the MPFB people beside them, not flat colours. A script does it
   (`tools/blender/models/`), repeatable from the downloaded files.
-* Exported as skinned `.glb` with our clip names ([skeletal models](../modeling.md#skeletal-models)); timing and size as
+* Exported as skinned `.glb` with our clip names ([skeletal models](../../modeling.md#skeletal-models)); timing and size as
   `monsters.tsv` wants. Triangles: about what a villager has, or fewer.
 * The trial replaces nothing: today's cow stays, the new models get rows of their own on a test map.
 * Shots for the user: the new cow beside today's cow and a villager, the wolf beside a villager, by day, near and at
@@ -41,7 +41,7 @@ question: a trial with two animals first, the user judges it.
 
 ## Done
 
-`tools/blender/models/animal_set.py` and `animal_coat.py`; [modeling.md](../modeling.md#animals-from-the-set). Rows
+`tools/blender/models/animal_set.py` and `animal_coat.py`; [modeling.md](../../modeling.md#animals-from-the-set). Rows
 `wolf`, `cow_set` (both on the test map only), `dog`, `dog_laika`, `donkey`. The engine: an optional `run` clip for a
 chase or a flight, and fur cards lit by the skin's normals. The old dog's model and its part of `farm_animals.py` are
 gone. The set's Google Drive was over its quota, the user downloaded the files; the pack's licence file was not seen, its

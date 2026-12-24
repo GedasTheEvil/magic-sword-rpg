@@ -1,10 +1,10 @@
 # Belozersk's prince and people: Mstislav, the boyar
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [slavic-town](slavic-town.feature.md) first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [slavic-town](solved/slavic-town.feature.md) first.
 
 ## Idea
 
-Split from [slavic-town](slavic-town.feature.md) (2026-12-20): the prince who receives the duke's letter, and the town's people.
+Split from [slavic-town](solved/slavic-town.feature.md) (2026-12-20): the prince who receives the duke's letter, and the town's people.
 
 ## Plan
 

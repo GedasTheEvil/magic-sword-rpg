@@ -1,13 +1,13 @@
 # The pirtis: the Baltic bathhouse in Kernavė and Medvėgalis
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-22: the Baltic towns get their own bathhouse, the pirtis (Lithuanian; Latvian: pirts), beside
-the Slavic banya (plan [banya](banya.feature.md)): one in Kernavė and one in Medvėgalis, the Baltic town the drafts build on
+the Slavic banya (plan [banya](../banya.feature.md)): one in Kernavė and one in Medvėgalis, the Baltic town the drafts build on
 (the user named "Kernavė and the one in drafts"; Medvėgalis is the agent's reading, its map exists since plan
-[pagan-town](solved/pagan-town.feature.md)). The service is the banya's idea (the user, 2026-12-19): rest and healing for gold, our own service. This
+[pagan-town](pagan-town.feature.md)). The service is the banya's idea (the user, 2026-12-19): rest and healing for gold, our own service. This
 plan comes first and builds the rules for both.
 
 ## Look (the references)
@@ -33,7 +33,7 @@ The user's pictures: `docs/plan/references/pirtis/` (not in git, only in the mai
   firewood as parts of it or as decor. Smoke at the eaves if an existing effect does it cheaply.
 * Two places, one model: Kernavė's Baltic district and Medvėgalis, each at the edge, near water if there is any, apart
   from the houses (fire). Each has a `door` to a building screen of its own (its own text, `buildings.tsv`).
-* The service, a tile as the church's (plan [church-temple](solved/church-temple.feature.md)): a steam bath for a price in `buildings.tsv`. The
+* The service, a tile as the church's (plan [church-temple](church-temple.feature.md)): a steam bath for a price in `buildings.tsv`. The
   party rests (time passes as a short rest) and gets its health back; of the conditions only weakness (the agent's
   choice: less than the herb woman's cure, far less than a church's heal). No help for the dead or the stoned.
 * The rules take any building with the price, so that the banya adds only its data, model and keeper.
