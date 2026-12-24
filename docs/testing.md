@@ -131,6 +131,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `free-look-load-pointer` | a save made in free look loaded from the fixed camera captures the mouse, and the other way lets it go (plan free-look-load-pointer) |
 | `house-text-overflow` | Anselm's long greeting stays in its field; the wheel over it scrolls, clamped, over the tiles pages them, a topic starts at the top (plan house-text-overflow) |
 | `fall-damage`, `-down`, `-load` | off the 8 m edge of test-fall: everyone hurt, nobody with Feather Fall; the whole party down and woken; saves on a slope and in the air (plan fall-damage) |
+| `repair-identify-in-use` | in the bog cave Rūta names three rings of new kinds, Darius mends his broken sword, one ring worn, saved and loaded (plan repair-identify-in-use) |
 
 ### Play scripts
 

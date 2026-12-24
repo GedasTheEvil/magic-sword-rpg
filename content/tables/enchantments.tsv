@@ -9,3 +9,21 @@ of_fire	of Fire	weapon	damage_fire	1d6	2-6	2
 of_frost	of Frost	weapon	damage_water	1d6	2-6	2
 of_protection	of Protection	worn	armour	1d4+1	1-4	1.5
 of_fire_ward	of the Fire Ward	worn	resist_fire	2d5+5	2-6	1.5
+of_wit	of Wit	any	intellect	1d5	1-4	1.5
+of_heart	of the Heart	any	personality	1d5	1-4	1.5
+of_oak	of Oak	any	endurance	1d5	1-4	1.5
+of_the_eye	of the Eye	any	accuracy	1d5	1-4	1.5
+of_the_hare	of the Hare	any	speed	1d5	1-4	1.5
+of_the_well	of the Well	any	spell_points	2d5	1-5	1.5
+of_the_bull	of the Bull	any	might	2d5+5	3-6	3
+of_the_owl	of the Owl	any	intellect	2d5+5	3-6	3
+of_the_elder	of the Elder	any	personality	2d5+5	3-6	3
+of_the_lynx	of the Lynx	any	accuracy	2d5+5	3-6	3
+of_stone_walls	of Stone Walls	worn	armour	2d4+5	4-6	4
+of_wind_ward	of the Wind Ward	worn	resist_air	2d5+5	2-6	1.5
+of_water_ward	of the Water Ward	worn	resist_water	2d5+5	2-6	1.5
+of_earth_ward	of the Earth Ward	worn	resist_earth	2d5+5	2-6	1.5
+of_adder_ward	of the Adder Ward	worn	resist_poison	2d5+5	2-6	1.5
+of_flesh_ward	of the Flesh Ward	worn	resist_body	2d5+5	2-6	1.5
+of_storm	of the Storm	weapon	damage_air	1d6	2-6	2
+of_the_stone	of the Stone	weapon	damage_earth	1d6	2-6	2

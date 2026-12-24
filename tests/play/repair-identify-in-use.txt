@@ -1,0 +1,11 @@
+# repair-identify-in-use: the bog cave's west nook, a walker in its mud. Darius has a broken sword and Repair; Rūta has
+# three unidentified rings and Identify item (key 2, I; right-click a ring).
+map bog-cave
+at 9 24
+face 90
+skill 1 repair normal 4
+skill 2 identify_item normal 4
+give 1 sword!
+give 2 ring_gem+of_wit=3
+give 2 ring_gem+of_oak=4
+give 2 ring_gem+of_the_bull=11

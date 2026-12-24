@@ -1,0 +1,53 @@
+# repair-identify-in-use: Rūta names rings of the new kinds with a right-click, Darius mends his broken sword.
+map bog-cave
+at 9 24
+face 90
+skill 1 repair normal 4
+skill 2 identify_item normal 4
+give 1 sword!
+give 2 ring_gem+of_wit=3
+give 2 ring_gem+of_oak=4
+give 2 ring_gem+of_the_bull=11
+kill
+wait 2
+key 2
+key I
+wait 3
+shot rings
+click 24.2 7.6 right
+wait 2
+click 27.6 7.6 right
+wait 2
+click 31.1 7.6 right
+wait 2
+shot named
+press 31.1 7.6 right
+wait 2
+shot info
+release right
+key 1
+wait 3
+shot broken
+expect broken 1 == 1
+click 38 17 right
+wait 2
+expect broken 1 == 0
+shot mended
+key 2
+wait 2
+drag 31.1 7.6 73 45
+wait 2
+expect worn 2 >= 1
+key Escape
+wait 2
+key F5
+wait 2
+key F9
+wait 60
+key 2
+key I
+wait 3
+shot loaded
+press 31.1 7.6 right
+wait 2
+release right

@@ -855,7 +855,7 @@ guild; sells scrolls or rune sticks, rings, amulets, belts, boots, gloves and cl
 never sell unidentified items. It teaches identify item and repair. Most towns have one; Pagirys does not.
 As built (the implementer's choices, open to change): the first is Kernavė's, Skaistė's charm house in the Baltic
 district by the square. The town serves both faiths, so it sells scrolls and rune sticks. Six enchanted pieces lie beside
-the plain stock, rolled on its rings, amulets, belts, gloves, boots and cloaks from `enchantments.tsv` (treasure level 1 to 3),
+the plain stock, rolled on its rings, amulets, belts, gloves, boots and cloaks from `enchantments.tsv` (treasure level 1 to 3, the great Might, Intellect, Personality and Accuracy among them),
 one of each, dearer by the enchantment's price factor. The roll hangs on the party's names and the week: other pieces
 each First Day ([Trade](#trade), Restocking). It buys and identifies scrolls, jewellery and armour. With none in Pagirys, the sticks of Fire Bolt for the
 fire proving grounds come from Laumkiemis' Guild of Fire (its members), or from Kernavė by coach.
@@ -1260,11 +1260,16 @@ yet).
 pavise, conical helm and long spear, the best of their kind short of relics, for anyone with the skill at master (the helm
 needs none). The spear is one-handed, so that it goes with the shield. Nobody sells or drops them yet.
 
-**Enchantments**, MM's random bonuses on a base item ("Long sword of Fire"): one table; each applies to weapons, worn
-items (armour and jewellery: the protections) or any.
+**Enchantments**, MM's random bonuses on a base item ("Long sword of Fire"): one table (`enchantments.tsv`); each
+applies to weapons, worn items (armour and jewellery: the protections) or any, and every effect has at least one row
+(plan repair-identify-in-use, numbers open to change). The attributes, hit points, spell points and armour come small at
+treasure levels 1 to 4 or 5 (1d5, ×1.5 price); Might, Intellect, Personality and Accuracy have a great form at levels 3 to
+6 (2d5+5, ×3), armour at 4 to 6 ("of Stone Walls", 2d4+5, ×4); the six resistances and the four weapon damages (fire,
+frost, air, earth) start at level 2. The lowest level is the Identify item power needed, so the great ones need more.
 
 **Broken items** (plan [repair-skill](plan/solved/repair-skill.feature.md), MM's). A monster's `break` column
-(monsters.tsv, a percent; the ooze 10, rats and beasts none) is the chance that a hit of it that lands breaks one of
+(monsters.tsv, a percent: the ooze 10, the old bear 8, the withered keeper 6, the Order's
+and the Leitis guards 5, the drowned walker 4; other beasts none) is the chance that a hit of it that lands breaks one of
 the victim's worn items, picked at random among the unbroken ones (weapons, armour, rings, amulets): "Ooze bites
 Darius for 4; Darius's Sword breaks!". A broken item (`Item::broken`, saved) stays worn but gives nothing: no armour,
 no damage (a broken weapon fights as the fist), no enchantment; it is drawn red in the grid, on the doll and in a

@@ -3,8 +3,13 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/rules/loot.h"
 #include "../../src/core/paths.h"
+#include "../../src/rules/item.h"
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
 #include <optional>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -81,4 +86,68 @@ TEST_CASE("monster-loot: the chance is the row's; the same seed gives the same i
 	CHECK(rollLoot(T(), *T().monster("rat"), a).empty());
 	CHECK(T().monster("drowned_walker")->treasureLevel == 2);
 	CHECK(T().monster("drowned_walker")->treasurePercent == 40);
+}
+
+TEST_CASE("repair-identify-in-use: every effect has an enchantment row; the old six keep their ids") {
+	for (size_t e = 0; e < EFFECT_NAMES.size(); e++) {
+		CAPTURE(EFFECT_NAMES[e]);
+		CHECK(std::ranges::any_of(T().enchantments, [&](const EnchantmentRow& row) {
+			return static_cast<size_t>(row.effect) == e;
+		}));
+	}
+	for (const char* key : {
+			 "ring_gem+of_might=3",
+			 "amulet+of_health=7",
+			 "sword+of_fire",
+			 "bow+of_frost",
+			 "iron_helm+of_protection=2",
+			 "leather_armour+of_fire_ward=12",
+		 }) {
+		CAPTURE(key);
+		std::string error;
+		const std::optional<Item> item = parseItem(T(), key, error);
+		REQUIRE_MESSAGE(item, error);
+		CHECK(itemKey(*item) == key);
+	}
+}
+
+TEST_CASE("repair-identify-in-use: loot of treasure levels 1 to 4 brings up the new enchantments") {
+	Rng rng(3);
+	std::set<std::string> seen;
+	for (int level = 1; level <= 4; level++)
+		for (int i = 0; i < 4000; i++) {
+			std::string error;
+			const std::optional<Item> item = parseItem(T(), rollLoot(T(), carrier(100, level), rng), error);
+			if (item)
+				seen.insert(item->enchantment);
+		}
+	for (const EnchantmentRow& e : T().enchantments)
+		if (e.levelMin <= 4) {
+			CAPTURE(e.id);
+			CHECK(seen.contains(e.id));
+		}
+}
+
+TEST_CASE("repair-identify-in-use: whoever breaks gear stands on a shipped map or guards a town") {
+	std::set<std::string> placed;
+	for (const auto& file : std::filesystem::recursive_directory_iterator(CONTENT_DIR "maps")) {
+		if (file.path().extension() != ".map" || file.path().string().contains("/test/"))
+			continue;
+		std::ifstream in(file.path());
+		std::string word, id;
+		for (std::string line; std::getline(in, line);)
+			if (std::istringstream words(line); words >> word >> id && word == "monster")
+				placed.insert(id);
+	}
+	for (const NpcRow& npc : T().npcs)
+		placed.insert(npc.fights);
+	for (const MonsterRow& m : T().monsters)
+		if (m.breaks > 0) {
+			CAPTURE(m.id);
+			CHECK(placed.contains(m.id));
+		}
+	for (const char* id : {"ooze", "drowned_walker", "withered_keeper", "bear_old", "order_guard", "leitis_guard"}) {
+		CAPTURE(id);
+		CHECK(T().monster(id)->breaks > 0);
+	}
 }

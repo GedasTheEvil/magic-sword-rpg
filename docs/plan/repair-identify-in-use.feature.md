@@ -1,6 +1,6 @@
 # Work for Repair and Identify item
 
-Status: draft 2026-12-24, size S, needs nothing first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs nothing first.
 
 ## Idea
 
@@ -46,9 +46,18 @@ implemented without the user; numbers open to change.
 `tests/unit/tables_test.cpp` (or item_test): every `Effect` has at least one row; every one of `break`'s monsters but the
 ooze stands on a shipped map or guards a town; `rollLoot` at levels 1 to 4 finds the new ones; an old item key reads back.
 
+## As built
+
+* The table and the `break` values as above. `break` is the blow's alone: since monster-spells a shot or a spell has
+  its own `shot_break`, left as it was (only the ooze's). So stand close to a walker or a keeper.
+* Skaistė's six enchanted pieces are rolled from the grown table (levels 1 to 3, the great forms of level 3 among
+  them): in an old save her stock changes once; nothing bought is lost.
+* The ooze now stands in Medvėgalis' bog (plan monster-spells), so the test asks it of every breaker, no exception.
+* Not scripted: a piece breaking in the bog fight (a 4 % roll per hit; the rule's own tests cover breaking).
+
 ## Play-test
 
-* `tests/play/repair-identify-in-use.txt`: the bog cave's nook, Darius with repair, Rūta with identify item, a broken
-  sword and three unidentified rings of new kinds in the packs.
-* Right-click the rings: Rūta names them, the numbers count once worn. Fight the bog walker for a while: a piece breaks;
-  a right-click mends it.
+* `bin/game --play tests/play/repair-identify-in-use.txt`: key 2, I, right-click the three rings: Rūta names them; wear
+  one, its bonus counts.
+* Key 1, right-click the red sword: Darius mends it. Stand close to the bog walker and let it strike for a while: a piece breaks; a right-click
+  mends it.
