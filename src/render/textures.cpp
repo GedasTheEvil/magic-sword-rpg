@@ -11,7 +11,13 @@
 
 namespace {
 int wantedAnisotropy = 8; // setAnisotropy
-std::unordered_set<GLuint> mipmapped; // the live Mipmapped textures: a new level goes to each
+
+// The live Mipmapped textures: a new level goes to each. Never destroyed: a texture that is a static of another file
+// may be freed after this file's statics are gone (plan viewer-exit-crash).
+std::unordered_set<GLuint>& mipmapped() {
+	static auto& set = *new std::unordered_set<GLuint>;
+	return set;
+}
 
 // The most the driver allows; 1 (off) without the extension.
 float driverAnisotropy() {
@@ -46,7 +52,7 @@ void upload(GLuint id, const unsigned char* pixels, int width, int height, int c
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
 	if (mipmaps) {
 		filterAslant();
-		mipmapped.insert(id);
+		mipmapped().insert(id);
 	}
 
 	// stb_image packs rows tightly, so RGB rows need not be 4-byte aligned.
@@ -63,7 +69,7 @@ void upload(GLuint id, const DecodedImage& image, TexFilter filter) {
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 		filterAslant();
-		mipmapped.insert(id);
+		mipmapped().insert(id);
 		GLint at = 0;
 		for (const Bc5::Level& level : image.relief)
 			glCompressedTexImage2D(
@@ -90,7 +96,7 @@ void setAnisotropy(int level) {
 	wantedAnisotropy = level;
 	GLint bound = 0;
 	glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
-	for (const GLuint id : mipmapped) {
+	for (const GLuint id : mipmapped()) {
 		glBindTexture(GL_TEXTURE_2D, id);
 		filterAslant();
 	}
@@ -115,7 +121,7 @@ Texture& Texture::operator=(Texture&& other) noexcept {
 
 void Texture::free() {
 	if (loaded && glContextCurrent()) {
-		mipmapped.erase(texture.texID);
+		mipmapped().erase(texture.texID);
 		glDeleteTextures(1, &texture.texID);
 	}
 	loaded = false;

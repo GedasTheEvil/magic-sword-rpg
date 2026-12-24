@@ -1,6 +1,6 @@
 # The model viewer no longer crashes on exit after a shot
 
-Status: draft 2026-12-24, size S, needs nothing first.
+Status: solved 2026-12-24. Was: draft 2026-12-24, size S, needs nothing first.
 
 The game does not change; the check below covers it: may be implemented without the user.
 
@@ -48,3 +48,8 @@ monsters), and `tools/item_pictures.py` runs that stop halfway.
 ## Risk
 
 None known; the set lives until the process ends.
+
+## Done
+
+As planned (2026-12-24). The command 30 times each with `wolf.glb`, `farmer_1.glb` and `banya.md3`: exit 0 in all 90. Once
+under `valgrind` with `wolf.glb`: exit 0, no errors at all. No unit test: it needs a GL context.
