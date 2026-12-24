@@ -1,0 +1,25 @@
+# Plan skill-trainers: Kęstas in Kernavė makes Darius an expert in the sword for 500 gold; the tile says what it does.
+map kernave
+at 288.6 326.7
+face 128
+time 10:00
+weather clear
+gold 5000
+skill 1 sword normal 4
+skill 1 light_armour normal 2
+size 960x540
+wait 2
+use
+wait 2
+expect npc == kestas
+click 72.8 68.5
+wait 2
+press 53 59.4 right
+wait 2
+shot info
+release right
+wait 1
+tile sword:expert
+wait 2
+expect gold == 4500
+shot expert

@@ -11,3 +11,13 @@ into a bad place and see who walks out last.
 
 topic faith The dead
 I have buried men of the Order and I have buried Balts. The spade does not ask. Do not repeat that to the chaplain.
+
+topic lessons His lessons
+I do not take beginners. Sword, spear, shield, or whatever is in your hand: bring me someone a commander would
+already trust. What is left to teach is small, and it is the part that keeps him alive.
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains sword master
+trains spear master
+trains shield master
+trains armsmaster master

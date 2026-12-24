@@ -91,8 +91,10 @@ TEST_CASE("kernave-guilds: a keeper trains its school to the guild's rank and no
 		const Talk& talk = world().talk.at(world().tables.peopleIn(g.building)[0]->talk);
 		CHECK(talk.teaches.empty());
 		CHECK(std::ranges::contains(talk.skills, g.school, &SkillTeaching::skill));
-		CHECK(talk.ranks.size() == (g.rank == Rank::Normal ? 0U : 1U));
-		for (const RankTeaching& r : talk.ranks) {
+		std::vector<RankTeaching> ranks = talk.ranks; // Morta's meditation is no school's (plan skill-trainers)
+		std::erase_if(ranks, [](const RankTeaching& r) { return r.skill == Skill::Meditation; });
+		CHECK(ranks.size() == (g.rank == Rank::Normal ? 0U : 1U));
+		for (const RankTeaching& r : ranks) {
 			CHECK(r.skill == g.school);
 			CHECK(r.rank == g.rank);
 		}

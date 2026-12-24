@@ -9,5 +9,13 @@ topic kvass The kvass
 Rye bread, water, a little honey and patience. My mother put mint in it. I put in mint and do not tell her ghost how
 much.
 
+topic knives Boatmen's knives
+Boatmen settle things quickly and with short blades. I have taken away enough of those to know every way they are
+held. Low, and never where he is looking.
+
 # design.md Party, Skills: a tavern teaches disarm traps.
 learn disarm_traps
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains dagger master
+trains disarm_traps expert

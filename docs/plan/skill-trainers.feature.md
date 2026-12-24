@@ -1,6 +1,6 @@
 # Teachers for every rank a class can reach
 
-Status: draft 2026-12-24, size M, needs [weapon-armour-ranks](weapon-armour-ranks.feature.md) first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [weapon-armour-ranks](weapon-armour-ranks.feature.md) first.
 
 ## Idea
 
@@ -53,12 +53,15 @@ New lessons at normal: bow Eitvilas (L), staff Tarvydas (M), light armour Radko 
   [magic-master-teachers](magic-master-teachers.feature.draft.opus.md). Grandmaster of any skill is a third tier class's
   alone (skills.tsv), so its teachers wait for [path-choice](path-choice.feature.draft.opus.md) too.
 * A master's lesson asks a second tier class; the tile says so already ("No Fighter is a master in Sword").
+* Decided while building: the texts of the misc skills and the schools in `skills.tsv` say what each rank does too, so a
+  tile's right-click tells what the gold buys. Perception and disarm traps are taught, though nothing in the world needs
+  them before plan [traps-secret-doors](traps-secret-doors.feature.draft.opus.md).
 * No teacher of this list is for hire or a walker: a hired or killed one could not teach. Check it with npcs.tsv.
 * design.md Party, Skills: the table; its sentence on trades.
 
 ## Unit tests
 
-In `tests/unit/rank_trainers_test.cpp` on the shipped files: for every skill but light and dark, each rank up to master
+In `tests/unit/skill_trainers_test.cpp` on the shipped files: for every skill but light and dark, each rank up to master
 that some first or second tier class reaches has a teacher (master of a magic school excepted); every skill but light and
 dark has a `learn` teacher; no teacher of a rank is in the hire list or walks. The test then guards later skills.
 

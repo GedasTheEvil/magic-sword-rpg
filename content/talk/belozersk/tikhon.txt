@@ -12,3 +12,13 @@ to whoever pays, and the bears do not ask who won.
 
 topic tracks Reading a track
 Do not look at the print. Look at what is next to it. A bear that is only walking leaves the ants alone.
+
+topic teach What he teaches
+Two arrows on the string. Leather that does not creak. Who is behind the tree, how old, and what it had for dinner.
+It takes a lifetime, but you have brought some of yours along.
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains bow master
+trains light_armour master
+trains identify_monster master
+trains perception master

@@ -10,5 +10,12 @@ topic roads The roads
 South to Kernavė is seven days on foot, two by the coach. Everything I sell came up that road or over the sea, and both
 have their price.
 
+topic false False goods
+A widow's ring, a saint's tooth, the sword of some king. I have been sold all three, and I kept them to remember.
+Whoever already knows good work can learn from me how the bad kind hides.
+
 # design.md Party, Skills: a trader teaches identify item, never merchant.
 learn identify_item
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains identify_item master

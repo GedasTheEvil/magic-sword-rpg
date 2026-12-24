@@ -1,0 +1,12 @@
+# Plan skill-trainers: Kernavė, at the smithy's door (F). Kęstas teaches the expert rank of the sword and of light armour
+# for 500 each, the master rank of medium armour. Darius (1) has sword at 4, light armour at 2. A right-click on a lesson's
+# tile says what its ranks do.
+map kernave
+at 288.6 326.7
+face 128
+time 10:00
+weather clear
+gold 5000
+know baltic
+skill 1 sword normal 4
+skill 1 light_armour normal 2

@@ -19,3 +19,11 @@ Does the rain ask?
 topic cross The cross
 A god who died and rose: every field of rye does it. I would have made room for him by the fire. It is his servants who
 will not sit beside anyone.
+
+topic staff The crooked staff
+It is bent because the branch was bent. I have walked with it for sixty years and struck with it perhaps nine times.
+Sit still long enough, and you will see a blow before it is meant.
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains staff master
+trains meditation master

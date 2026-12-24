@@ -49,37 +49,38 @@ today. Master takes a second tier class. Master of a magic school is always refu
 
 ## What a skill does, and who teaches it
 
-Learning costs `learn_price` (75 to 400 gold), the ranks 500 and 2000. "Ranks" says what expert and above add in code.
+Learning costs `learn_price` (75 to 400 gold), the ranks 500 and 2000. "Ranks" says what expert and above add in code;
+"Rank teachers" expert / master (plan skill-trainers; one name alone: expert).
 
 | Skill | Effect (level) | Ranks | Learn | Rank teachers | State |
 |---|---|---|---|---|---|
-| sword, axe | attack + level, `character_stats.cpp` | each its own, `weapon_ranks.cpp` (design.md Party) | Kęstas K | none | works; ranks **unreachable**: plan skill-trainers |
-| dagger | same | same | Tautvydas L | none | same |
-| mace | same | same | Tautvydas L, Gailius M | none | same |
-| spear | same | same | Gailius M, Kuzma B | none | same |
-| staff | same | same | **nobody** | none | same; only from the start |
-| bow | same | same | **nobody** | none | same; only from the start |
-| crossbow | same | same | Reinhold R | none | same |
-| light armour | armour class + level | same | **nobody** | none | same; only from the start |
-| medium armour | same | same (allows Leitis armour, master) | Kuzma B | none | same |
-| heavy armour | same | same (allows the knight's plate, expert) | Reinhold R | none | the plate R sells cannot be worn |
-| shield | same | same (allows the Leitis shield, master) | Reinhold R | none | same plans |
+| sword, axe | attack + level, `character_stats.cpp` | each its own, `weapon_ranks.cpp` (design.md Party) | Kęstas K | sword Kęstas K / Sieghard R; axe Kuzma B / Tverdislav B | works |
+| dagger | same | same | Tautvydas L | Tautvydas L / Lyubava B (boatmen's knives) | works |
+| mace | same | same | Tautvydas L, Gailius M | Gailius M / Hartwig K | works |
+| spear | same | same | Gailius M, Kuzma B | Gailius M / Sieghard R | works |
+| staff | same | same | Tarvydas M | Tarvydas M / Almantas M | works |
+| bow | same | same | Eitvilas L | Radko K / Tikhon B | works |
+| crossbow | same | same | Reinhold R | Reinhold R / Reinhold R | works |
+| light armour | armour class + level | same | Radko K | Kęstas K / Tikhon B | works |
+| medium armour | same | same (allows Leitis armour, master) | Kuzma B | Kuzma B / Kęstas K | works |
+| heavy armour | same | same (allows the knight's plate, expert) | Reinhold R | Reinhold R / Reinhold R | works |
+| shield | same | same (allows the Leitis shield, master) | Reinhold R | Kuzma B / Sieghard R | works |
 | fire, air | spells | each spell's cells | Ugnė, Audrius L; Gintarė, Vėjas K | expert: the same four | no expert spell |
 | water, body | spells | same | Rusnė, Hedwig K | expert: the same two | no expert spell |
-| earth | spells | same | Žygaudas K, Visvaldas M | none | expert **unreachable** |
-| spirit, mind | spells | same | Morta, Lubomir K | none | expert **unreachable** |
+| earth | spells | same | Žygaudas K, Visvaldas M | expert: Visvaldas M | no expert spell |
+| spirit, mind | spells | same | Morta, Lubomir K | expert: spirit Father Gerold R, Austėja M; mind Brother Ludger R | no expert spell |
 | light, dark | no spell exists | **dead** | nobody | none | on hold: the path |
 | alchemy | `alchemy.cpp:31` | power x 1, 2, 3, 5; the mixes; the kept bottle | Žieda L | expert Žieda, master Milda M | whole but grey (master) and grandmaster |
-| identify item | `character.cpp:659` | power x 1, 2, 3, all | 12 people | none | level 5 at normal knows every item: **unused** above |
-| identify monster | `monster_info.cpp:85` | the info's rows | Eitvilas L | none | ranks **unreachable** |
-| repair | `character.cpp:701` | power x 1, 2, 3, all | Skaistė K | none | **unused**: only the ooze breaks gear, no map has one |
-| merchant | `shops.cpp:195`, at most 30 % | percent x 1, 2, 3; the most | 5 churches and temples | none | works |
-| perception | none | **dead** | Eitvilas L | none | plan traps-secret-doors |
-| disarm traps | none | **dead** | 5 taverns | none | same; no trap, no chest |
-| bodybuilding | `character.cpp:46` | x 1, 2, 3, 5 | Hartwig K | none | works |
-| meditation | `character.cpp:50` | x 1, 2, 3, 5 | 15 people | none | works |
-| learning | `character.cpp:54` | 9 + level x 1, 2, 3, 5 % | 5 churches and temples | none | works |
-| armsmaster | `character.cpp:67` | speed, damage, doubled | Hartwig K | none | works |
+| identify item | `character.cpp:659` | power x 1, 2, 3, all | 12 people | Saulius K / Dieter R | level 5 at normal knows every item: **unused** above |
+| identify monster | `monster_info.cpp:85` | the info's rows | Eitvilas L | Radko K / Tikhon B | works |
+| repair | `character.cpp:701` | power x 1, 2, 3, all | Skaistė K | Skaistė K / Gailius M | **unused**: only the ooze breaks gear, no map has one |
+| merchant | `shops.cpp:195`, at most 30 % | percent x 1, 2, 3; the most | 5 churches and temples | Father Savva B / Brother Ludger R | works |
+| perception | none | **dead** | Eitvilas L | Radko K / Tikhon B | plan traps-secret-doors |
+| disarm traps | none | **dead** | 5 taverns | Lyubava B / Kunigunde R | same; no trap, no chest |
+| bodybuilding | `character.cpp:46` | x 1, 2, 3, 5 | Hartwig K | Hartwig K / Tverdislav B | works |
+| meditation | `character.cpp:50` | x 1, 2, 3, 5 | 15 people | Morta K (members) / Almantas M | works |
+| learning | `character.cpp:54` | 9 + level x 1, 2, 3, 5 % | 5 churches and temples | Ambrosius R / Austėja M | works |
+| armsmaster | `character.cpp:67` | speed, damage, doubled | Hartwig K | Hartwig K / Sieghard R | works |
 
 Every weapon and armour rank has an effect of its own since plan weapon-armour-ranks, as MM7's; the stun of mace and staff
 waits for plan monster-conditions. Not taken over: unarmed, dodging, stealing, blaster (no skill of this game, by design.md's list).
@@ -99,9 +100,9 @@ MM7 has 11 a school (4, 3, 3, 1 by rank); the spellbook has 11 places.
 | mind | Steady Mind, Mind Blast (the undead are immune or nearly), Strong Mind | none | none |
 | body | First Aid, Cure Weakness, Heal | none | none |
 
-The master and grandmaster cells of these rows are filled but nobody can reach the rank; for earth, spirit and mind the
-expert ones too. The rules lack: an area burst, a speed-up, a missile guard, regeneration (plan magic-expert-effects), any
-state on a monster but fleeing and wasting (plan monster-conditions).
+The master and grandmaster cells of these rows are filled but nobody can reach the rank. The rules lack: an area burst,
+a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state on a monster but fleeing and wasting
+(plan monster-conditions).
 
 ## Conditions
 
@@ -127,7 +128,6 @@ state on a monster but fleeing and wasting (plan monster-conditions).
 
 ## Items without a use
 
-* Knight's plate (sold), Leitis armour, shield and spear: their rank cannot be learned.
 * Tempering oil: hardens against a break that no placed monster causes. The same for the smiths' mending.
 * Potions of fire, air, water, earth resistance and of steam; Fire Resistance and Water Resistance scrolls and sticks.
 * Feather Fall's stone, book, scroll and stick.
@@ -136,7 +136,6 @@ state on a monster but fleeing and wasting (plan monster-conditions).
 
 | Plan | Fills |
 |---|---|
-| [skill-trainers](plan/skill-trainers.feature.draft.opus.md) | unreachable: 25 skills above normal, 3 skills to learn |
 | [fall-damage](plan/fall-damage.feature.draft.sonet.md) | dead: Feather Fall |
 | [repair-identify-in-use](plan/repair-identify-in-use.feature.draft.sonet.md) | unused: Repair, Identify item, 13 effects |
 | [magic-expert](plan/magic-expert.feature.draft.opus.md) | 11 expert spells |

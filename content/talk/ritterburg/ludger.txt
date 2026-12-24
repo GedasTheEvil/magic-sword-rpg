@@ -22,3 +22,11 @@ A Balt once told me that a town without a crooked lane has nothing to hide, and 
 topic letters Letters
 Latin for the church, Germanic for the merchants, and the Olden tongue for everyone we do not know how to address. The
 duke's scribe has a beautiful hand. I look forward to our quarrels.
+
+topic mind The mind
+A man who copies letters all day learns to keep his thoughts on a short rein, and to notice where other men let
+theirs run. That is most of mind magic. What is left over is useful for prices.
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains mind expert
+trains merchant master

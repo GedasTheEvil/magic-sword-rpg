@@ -1,0 +1,13 @@
+# Plan skill-trainers: Ritterburg, at the door of the commander's hall (F); a champion with sword at 7: Sieghard, the master
+# of arms, makes him a master for 2000.
+map ritterburg
+at 290 145.8
+face 0
+time 10:00
+weather clear
+gold 5000
+class 1 fighter_champion 10
+skill 1 sword expert 7
+skill 1 spear normal 3
+wear 1 sword
+give 1 sword

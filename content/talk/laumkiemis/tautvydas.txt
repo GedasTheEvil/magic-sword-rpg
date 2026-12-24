@@ -10,6 +10,13 @@ topic weapons Weapons
 Axes, spears, knives: every man of the village carries one. A sword is a chief's weapon; I have made only two in
 my life.
 
+topic knives Knives
+Everybody owns a knife and nobody learns it. Hold a second one in the other hand, and half of them run before you
+have done anything. I can show that to someone who already knows the first.
+
 # Plan skill-teachers: only what he forges for the village most (the user, 2026-12-21).
 learn mace
 learn dagger
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains dagger expert

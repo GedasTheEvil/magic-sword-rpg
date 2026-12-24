@@ -1,6 +1,6 @@
 # Magic: the expert-rank spells, those on effects the game has
 
-Status: draft 2026-12-15, size M, prio high, needs [skill-trainers](skill-trainers.feature.draft.opus.md) first.
+Status: draft 2026-12-15, size M, prio high, needs [skill-trainers](skill-trainers.feature.md) first.
 
 ## Idea
 

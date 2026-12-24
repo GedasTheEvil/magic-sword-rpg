@@ -10,6 +10,16 @@ topic steel Western steel
 The merchant across the square sells plate from over the sea. Good metal. I took one apart to see how it was done,
 and now I can make my own.
 
+topic wearing Wearing it
+Men buy a shirt of rings and stand in it like a post. Armour is worn with the knees. Whoever has practised with the
+sword, with leather or with mail can stay an hour in the yard, and I show him what the smith knows and the soldier
+does not.
+
 # design.md Party, Skills: a smith teaches by his trade; two of them, so that Trade stays on the first page.
 learn sword
 learn axe
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains sword expert
+trains light_armour expert
+trains medium_armour master

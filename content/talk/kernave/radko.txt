@@ -16,5 +16,15 @@ topic haggling Haggling
 Wendel across the road writes his price on the shelf in chalk. In chalk! What is there to talk about then? I pity
 him.
 
+topic alone Alone on the road
+On that road you see the wolf before he sees you, you know if he is hungry, and you shoot from the sledge. The coat
+matters too: thick enough for teeth, light enough to run! All this I teach, and I talk while I teach.
+
 # design.md Party, Skills: a trader teaches identify item, never merchant.
 learn identify_item
+learn light_armour
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains bow expert
+trains identify_monster expert
+trains perception expert

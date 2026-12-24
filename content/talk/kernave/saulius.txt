@@ -9,5 +9,12 @@ late summer, my prices climb.
 topic duke The duke
 He takes a toll at the ford and spends it on walls. I grumble, but I sleep better behind them.
 
+topic eye The eye
+Turn it over. Everybody looks at the side that shines. The other side tells you who made it, and whether he was in a
+hurry.
+
 # design.md Party, Skills: a trader teaches identify item, never merchant.
 learn identify_item
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains identify_item expert

@@ -15,6 +15,10 @@ quarrel about the bread.
 topic donations Donations
 Oil for the lamps and soup at the door on fast days. Give what you can spare, and the saints will not count it twice.
 
+topic fifth The fifth dome
+How do you think I got it? Three winters of asking men who count their nails. I know what a thing costs, and what
+its owner says it costs, and I can teach you the way from one to the other.
+
 # design.md Party, Skills: what a church teaches.
 learn merchant
 
@@ -23,3 +27,6 @@ learn meditation
 learn learning
 
 learn identify_item
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains merchant expert

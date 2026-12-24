@@ -14,3 +14,10 @@ first four until the commander asked who would light his hall.
 topic guilds Guilds
 In the free towns a guild looks at your face before it looks at your coin. Here the Order allows no guilds. I look at
 the coin.
+
+topic learning How to learn
+Most people read a page and think they have it. Close the book, say it aloud, then open it and be ashamed. I can
+teach that, once you have made a habit of learning.
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains learning expert

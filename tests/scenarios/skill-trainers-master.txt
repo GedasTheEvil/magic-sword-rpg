@@ -1,0 +1,31 @@
+# Plan skill-trainers: Sieghard in Ritterburg makes a champion a master of the sword for 2000 gold.
+map ritterburg
+at 290 145.8
+face 0
+time 10:00
+weather clear
+gold 5000
+class 1 fighter_champion 10
+skill 1 sword expert 7
+skill 1 spear normal 3
+wear 1 sword
+give 1 sword
+size 960x540
+wait 2
+use
+wait 3
+tile sieghard
+wait 2
+expect npc == sieghard
+shot tiles
+tile sword:master
+wait 2
+expect gold == 3000
+key Escape
+wait 2
+key I
+wait 2
+drag 38 18 78 28
+wait 2
+expect worn 1 == 2
+shot two-swords

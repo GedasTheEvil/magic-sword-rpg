@@ -18,6 +18,13 @@ topic guilds The guilds
 They say a spell should be learned, not bought. They say it in warm houses, with fire at their fingertips. A carter
 on a dark road has other opinions.
 
+topic mending Mending
+Glue, wire, and a word that is not quite a spell. The smith beats a thing until it is whole. I ask it where it
+hurts.
+
 # design.md Party, Skills: a magic shop teaches identify item and repair.
 learn identify_item
 learn repair
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains repair expert

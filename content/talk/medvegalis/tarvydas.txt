@@ -13,3 +13,12 @@ can stand in a place that belongs to it, and still be let out.
 topic fire Fire keepers
 There were always people in Pagirys who kept the fire. The ones who built the proving grounds were stricter than
 Zygaudas ever was. Whatever they locked, they locked with fire. Go in without a fire spell and you will see one room.
+
+topic staff His staff
+Hazel, as tall as I am, or as I was. People think it is for magic. It is for dogs. Keep it between yourself and the
+teeth, and you have learned most of what I can teach about it.
+
+learn staff
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains staff expert

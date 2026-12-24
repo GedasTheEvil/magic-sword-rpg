@@ -115,7 +115,7 @@ TEST_CASE("skill teachers: Laumkiemis's, a tile per skill the selected one's cla
 	CHECK(tiles("tautvydas", p, 3) == Strings{"dagger"}); // a Sorcerer learns no mace
 	CHECK(tiles("zieda", p, 0).empty()); // a Fighter brews nothing
 	CHECK(tiles("zieda", p, 3) == Strings{"alchemy"});
-	CHECK(tiles("eitvilas", p, 0) == Strings{"perception", "identify_monster"});
+	CHECK(tiles("eitvilas", p, 0) == Strings{"perception", "identify_monster", "bow"});
 	CHECK(tiles("rimgaile", p, 0) == Strings{"disarm_traps"});
 	CHECK(tiles("rimgaile", p, 1).empty());
 

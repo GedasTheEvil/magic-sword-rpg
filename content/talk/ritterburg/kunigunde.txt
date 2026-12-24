@@ -9,5 +9,12 @@ The garrison pays on Fridays.
 topic beds Beds
 Upstairs, in a row, aired once a week. I bar the door at the bell, so come in before it or sleep with the watch.
 
+topic locks Locks
+Guests lose keys, and some lock a box out of spite with a needle in it. In thirty years I have opened them all, and
+I still have ten fingers.
+
 # design.md Party, Skills: a tavern teaches disarm traps.
 learn disarm_traps
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains disarm_traps master

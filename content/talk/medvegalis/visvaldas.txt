@@ -8,6 +8,13 @@ The hill over our heads was raised by hands, basket by basket. Ask a stone to mo
 topic stones The stones
 I cut what the field gives up each spring. A stick for those who need it once, a stone for those who mean to keep it.
 
+topic deeper Deeper
+At first you ask the stone to hold. Later you may ask more of it, but it has to know your voice by then. I teach
+that too, to a member who has practised until it bored him.
+
 # Plan skill-teachers: the school, and the quiet a caster needs, for members.
 learn earth
 learn meditation
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains earth expert

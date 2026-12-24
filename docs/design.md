@@ -395,6 +395,41 @@ listed at all. The skills:
 A skill's effect comes with the plan that uses it; the table lists them all. What each skill, rank, spell, condition and
 resistance does today, who teaches it and which plan fills the gap: [skills-audit.md](skills-audit.md).
 
+**Who teaches which rank** (plan [skill-trainers](plan/skill-trainers.feature.md); by trade, open to change). L
+Laumkiemis, K Kernavė, M Medvėgalis, R Ritterburg, B Belozersk. New at normal: bow Eitvilas (L), staff Tarvydas (M), light
+armour Radko (K). Fire, air, water and body at expert: their guilds; alchemy: Žieda (L), at master Milda (M).
+
+| Skill | Expert | Master |
+|---|---|---|
+| sword | Kęstas K | Sieghard R |
+| dagger | Tautvydas L | Lyubava B (boatmen's knives) |
+| axe | Kuzma B | Tverdislav B |
+| spear | Gailius M | Sieghard R |
+| mace | Gailius M | Hartwig K |
+| staff | Tarvydas M | Almantas M |
+| bow | Radko K | Tikhon B |
+| crossbow | Reinhold R | Reinhold R |
+| light armour | Kęstas K | Tikhon B |
+| medium armour | Kuzma B | Kęstas K |
+| heavy armour | Reinhold R | Reinhold R |
+| shield | Kuzma B | Sieghard R |
+| earth | Visvaldas M | path |
+| spirit | Father Gerold R, Austėja M | path |
+| mind | Brother Ludger R | path |
+| identify item | Saulius K | Dieter R |
+| identify monster | Radko K | Tikhon B |
+| repair | Skaistė K | Gailius M |
+| merchant | Father Savva B | Brother Ludger R |
+| perception | Radko K | Tikhon B |
+| disarm traps | Lyubava B | Kunigunde R |
+| bodybuilding | Hartwig K | Tverdislav B |
+| meditation | Morta K (members) | Almantas M |
+| learning | Ambrosius R | Austėja M |
+| armsmaster | Hartwig K | Sieghard R |
+
+Master of a magic school waits for the path, grandmaster of any skill for the third tier. Every rank up to there has a
+teacher in a house (`skill_trainers_test.cpp`): no walker, no one for hire.
+
 **What the ranks of the weapon and armour skills do** (plan
 [weapon-armour-ranks](plan/weapon-armour-ranks.feature.md), after MM7; numbers open to change). L is the level
 with the class's bonus. Normal: attack + L with the weapon, armour class + L with the armour worn. Each rank adds to the

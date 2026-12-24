@@ -8,6 +8,15 @@ We dig it out of the raistas south of here. It is slow work, and no one has to b
 topic fort The fort
 Every man of the town has a spear from this forge. Ask me how many, and I will ask you who wants to know.
 
+topic testing Testing the iron
+A spear goes through a wet hide, or it goes back in the fire. A mace goes through a pot. I try every one myself, so
+my arm knows them as well as my eye does. And what broke, I have mended, twice if it had to be.
+
 # design.md Party, Skills: a smith teaches by his trade; two of them, so that Trade stays on the first page.
 learn spear
 learn mace
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains spear expert
+trains mace expert
+trains repair master

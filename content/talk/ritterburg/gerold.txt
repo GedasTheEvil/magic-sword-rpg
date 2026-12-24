@@ -14,8 +14,15 @@ whether their children have eaten.
 topic donations Donations
 Candles, bread for the poor, a roof that leaks over the font. What you give goes where the rain comes in.
 
+topic spirit Blessings
+People think a priest only buries. But a blessing is work, and whoever gives one must mean it. If you have learned
+the first of it, in whatever house, I can take you further.
+
 # design.md Party, Skills: what a church teaches.
 learn merchant
 learn meditation
 learn learning
 learn identify_item
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains spirit expert

@@ -19,3 +19,11 @@ floor. Wood burns, traveller. That is the whole art of keeping a kremlin.
 topic forest The forest
 Over the ford, in the north-east glade, lives an old hunter. He takes no one's silver and no one's side. If it is
 beasts you want to know about, ask him, not a boyar.
+
+topic youth His youth
+I was not born with keys on my belt. I carried an axe for the old prince through eleven winters, and after that I
+carried logs for this wall. What these hands know I still teach, to anyone who will not waste it.
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains axe master
+trains bodybuilding master

@@ -12,3 +12,11 @@ Almantas was old when I came here. He speaks the Olden tongue as well as ours, s
 
 topic rasa Rasa
 The girl at the fire outside. She talks to it when she thinks we are asleep. I did too.
+
+topic songs The songs
+There are three hundred, and none is written down. First a girl learns to remember them, and then they begin to help
+her. Whoever has called the ancestors already, or learns quickly, may sit with us.
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains spirit expert
+trains learning master

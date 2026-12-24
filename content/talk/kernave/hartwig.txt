@@ -18,6 +18,15 @@ topic pupils His pupils
 Balts, Slavs, my own people. For the first week they pick partners from their own street. By the second they pick
 whoever hits the least.
 
+topic drill The drill
+First the legs, then the breath, then the arms. Weapons come last. The mace is the honest one: it does not care how
+good the armour is. I fought men in plate with it, and they were better dressed than I was.
+
 # design.md Party, Skills: a drill yard teaches armsmaster and bodybuilding.
 learn armsmaster
 learn bodybuilding
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains armsmaster expert
+trains bodybuilding expert
+trains mace master

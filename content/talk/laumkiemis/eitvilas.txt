@@ -21,6 +21,11 @@ another answer, that is a pack: stand with your backs to a tree, and keep togeth
 # Plan knowledge: he teaches the party to read and keep maps.
 teaches cartography
 
+topic bow The bow
+Yew, if you can get it, and a flax string kept dry under your hat. Anyone can loose an arrow. I can teach you to
+loose one where you are looking.
+
 # Plan skill-teachers: a hunter's eye, and his beasts.
 learn perception
 learn identify_monster
+learn bow

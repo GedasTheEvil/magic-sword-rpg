@@ -104,21 +104,26 @@ TEST_CASE("rank-trainers: skill_ranks.tsv prices each rank above the one before"
 	CHECK(errors.all()[0].find("price: not above normal's") != std::string::npos);
 }
 
-TEST_CASE("rank-trainers: fire, air and alchemy to expert in Laumkiemis, four guilds in Kernavė, alchemy to master") {
+TEST_CASE("rank-trainers: who teaches the ranks of the schools and of alchemy, no school above expert") {
 	std::vector<std::string> all;
 	for (const auto& [id, t] : shipped().talk)
 		for (const RankTeaching& r : t.ranks)
-			all.push_back(id + " " + rankId(r));
+			if (r.skill == Skill::Alchemy || shipped().party.skill(r.skill).group == SkillGroup::Magic)
+				all.push_back(id + " " + rankId(r));
 	std::ranges::sort(all);
 	CHECK(
 		all == std::vector<std::string>{
 				   "audrius air:expert",
+				   "austeja spirit:expert",
+				   "gerold spirit:expert",
 				   "gintare fire:expert",
 				   "hedwig body:expert",
+				   "ludger mind:expert",
 				   "milda alchemy:master",
 				   "rusne water:expert",
 				   "ugne fire:expert",
 				   "vejas air:expert",
+				   "visvaldas earth:expert",
 				   "zieda alchemy:expert"
 			   }
 	);

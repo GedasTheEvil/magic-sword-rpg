@@ -8,6 +8,13 @@ Each post has a face, each face had a name. When the last one who knows it dies,
 topic oak The oak and the cross
 The žynys calls them ancestors, the priest calls them souls. They come to both of them, and neither has told the other.
 
+topic quiet The quiet
+Sit, count the candles, and when you lose count, begin again. A member who has done it long enough can learn from me
+to lose count on purpose.
+
 # Plan skill-teachers: the school, and the quiet a caster needs, for members.
 learn spirit
 learn meditation
+
+# Plan skill-trainers (design.md Party, Skills: who teaches which rank).
+trains meditation expert
