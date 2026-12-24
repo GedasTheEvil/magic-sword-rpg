@@ -1,7 +1,0 @@
-# Play-test of plan orthodox-priest-walker: in Belozersk's kremlin yard, inside the gate; Father Iona walks before the
-# church (right). The Olden tongue is enough.
-map belozersk
-at 304 204.5
-face 40
-time 11:00
-weather clear

@@ -1,6 +1,6 @@
 # Magic: the expert-rank spells, those on effects the game has
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio high, needs [skill-trainers](skill-trainers.feature.md) first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio high, needs [skill-trainers](solved/skill-trainers.feature.md) first.
 
 ## Idea
 

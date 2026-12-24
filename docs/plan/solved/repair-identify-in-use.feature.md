@@ -1,10 +1,10 @@
 # Work for Repair and Identify item
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs nothing first.
 
 ## Idea
 
-Found by the skill audit ([skills-audit.md](../skills-audit.md)). Only the ooze breaks gear, and no map of the game has
+Found by the skill audit ([skills-audit.md](../../skills-audit.md)). Only the ooze breaks gear, and no map of the game has
 an ooze: Repair, the smiths' mending and the Tempering oil have nothing to do. Enchantments are six rows, all of
 treasure level 1 or 2: 13 of the 19 effects have no row, and Identify item at level 2 knows every one. May be
 implemented without the user; numbers open to change.

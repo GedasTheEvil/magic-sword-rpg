@@ -1,10 +1,10 @@
 # Teachers for every rank a class can reach
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [weapon-armour-ranks](solved/weapon-armour-ranks.feature.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [weapon-armour-ranks](weapon-armour-ranks.feature.md) first.
 
 ## Idea
 
-Found by the skill audit ([skills-audit.md](../skills-audit.md)). Only six rank lessons exist: fire, air, water, body
+Found by the skill audit ([skills-audit.md](../../skills-audit.md)). Only six rank lessons exist: fire, air, water, body
 and alchemy at expert, alchemy at master. Every other skill ends at normal for good: 25 skills, among them earth, spirit
 and mind magic. Nobody teaches bow, staff or light armour at all. The knight's plate Reinhold sells for 900 gold needs
 heavy armour at expert, which nobody can reach. Needs the ranks first, so that no lesson sells a rank that does nothing.
@@ -50,12 +50,12 @@ New lessons at normal: bow Eitvilas (L), staff Tarvydas (M), light armour Radko 
   skill but mace and dagger (his expert lesson is a rank); a trader never teaches merchant; the price is the rank's.
 * `shops.tsv`: `hill_guild` gets rank expert (Visvaldas' lesson; the comment on the column holds).
 * Master of a magic school waits for the path: plan
-  [magic-master-teachers](magic-master-teachers.feature.draft.opus.md). Grandmaster of any skill is a third tier class's
-  alone (skills.tsv), so its teachers wait for [path-choice](path-choice.feature.draft.opus.md) too.
+  [magic-master-teachers](../magic-master-teachers.feature.draft.opus.md). Grandmaster of any skill is a third tier class's
+  alone (skills.tsv), so its teachers wait for [path-choice](../path-choice.feature.draft.opus.md) too.
 * A master's lesson asks a second tier class; the tile says so already ("No Fighter is a master in Sword").
 * Decided while building: the texts of the misc skills and the schools in `skills.tsv` say what each rank does too, so a
   tile's right-click tells what the gold buys. Perception and disarm traps are taught, though nothing in the world needs
-  them before plan [traps-secret-doors](traps-secret-doors.feature.draft.opus.md).
+  them before plan [traps-secret-doors](../traps-secret-doors.feature.draft.opus.md).
 * No teacher of this list is for hire or a walker: a hired or killed one could not teach. Check it with npcs.tsv.
 * design.md Party, Skills: the table; its sentence on trades.
 

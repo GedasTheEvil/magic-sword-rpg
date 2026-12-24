@@ -404,7 +404,7 @@ listed at all. The skills:
 A skill's effect comes with the plan that uses it; the table lists them all. What each skill, rank, spell, condition and
 resistance does today, who teaches it and which plan fills the gap: [skills-audit.md](skills-audit.md).
 
-**Who teaches which rank** (plan [skill-trainers](plan/skill-trainers.feature.md); by trade, open to change). L
+**Who teaches which rank** (plan [skill-trainers](plan/solved/skill-trainers.feature.md); by trade, open to change). L
 Laumkiemis, K Kernavė, M Medvėgalis, R Ritterburg, B Belozersk. New at normal: bow Eitvilas (L), staff Tarvydas (M), light
 armour Radko (K). Fire, air, water and body at expert: their guilds; alchemy: Žieda (L), at master Milda (M).
 
@@ -544,7 +544,7 @@ Belozersk's people (plan [slavic-prince](plan/slavic-prince.feature.md); names t
 Mstislav and his boyar Tverdislav in the terem; the groom Ratibor in the kremlin's yard; in the trading quarter the
 market woman Dobrava, old Nekras, the carter Putyata and young Milava; the fisherman Gostomysl at the landing. They speak
 only Slavic, the boyar the Olden tongue too: he tells a party without Slavic where to learn it.
-In the kremlin's yard walks Father Iona (plan [orthodox-priest-walker](plan/orthodox-priest-walker.feature.md)),
+In the kremlin's yard walks Father Iona (plan [orthodox-priest-walker](plan/solved/orthodox-priest-walker.feature.md)),
 an Orthodox priest who goes to those who do not come to Father Savva's church: long dark hair and beard under a soft
 cap, a dark blue-grey robe over a red-collared linen shirt, a wooden cross. He speaks Slavic and the Olden tongue.
 
@@ -1409,7 +1409,7 @@ A door in reach names its building on the message line: "The prince's terem: Spa
 **The building screen** (full screen, MM's): the building's name; its people's portraits two to a row on the left,
 their names under them; the text field right, the option tiles under it. One person inside greets the party at once;
 with more, a click on a portrait picks who talks. A person's text: their name and role, then the greeting. Their tiles
-(the shown one red) are in one order for everyone (plan [talk-tiles-order](plan/talk-tiles-order.bug.md)): quests, then services
+(the shown one red) are in one order for everyone (plan [talk-tiles-order](plan/solved/talk-tiles-order.bug.md)): quests, then services
 (trade, food, a room, cure, heal, donate, a steam bath, lessons, training, hire, a coach), then topics, then the finished quests, then Leave. Escape, Space, Enter or F leave. A right-click on a portrait: who
 they are. The tiles fit (plan talk-tiles-fit): four slots to a row, a title too long for one takes two (to the next
 row when its row has one left); at most two rows. When a person has more, they go on pages: Leave stays in the last

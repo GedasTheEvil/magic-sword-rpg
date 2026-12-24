@@ -1,6 +1,6 @@
 # Stables, barns and storehouses of the Germanic and Slavic towns, a second house shape
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: design.md already says each people builds its own way; the looks are the implementer's, as before.
@@ -30,8 +30,8 @@ Models in `tools/blender/models/village.py`, each with its normal map and `.deta
 * The front wall and the door stay where the old models have them, so a town swaps an id and keeps its `door` line.
 * Sets in `tools/map/sets/`: `slavic_yard_granary` takes the ambar.
 
-The towns take them in their own drafts ([ritterburg-quarters](ritterburg-quarters.feature.draft.opus.md),
-[belozersk-town-life](belozersk-town-life.feature.draft.opus.md)): this plan edits no region map.
+The towns take them in their own drafts ([ritterburg-quarters](../ritterburg-quarters.feature.draft.opus.md),
+[belozersk-town-life](../belozersk-town-life.feature.draft.opus.md)): this plan edits no region map.
 
 ## As built
 

@@ -1,10 +1,10 @@
 # Talk tiles: quests first, then services, then topics
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs nothing first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs nothing first.
 
 ## Repro
 
-1. Talk to Vaidotas with Skirmantas' pot (plan [errand-gifts](errand-gifts.feature.md)): "A favour" is behind "More".
+1. Talk to Vaidotas with Skirmantas' pot (plan [errand-gifts](../errand-gifts.feature.md)): "A favour" is behind "More".
 2. The same: "Rent a room" at the inns, a rank's tile at Milda's, the duke's quests.
 
 ## Expected

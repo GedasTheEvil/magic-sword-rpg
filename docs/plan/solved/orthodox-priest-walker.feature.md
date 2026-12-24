@@ -1,6 +1,6 @@
 # An Orthodox priest walks Belozersk, by the cerkvė
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [slavic-town](slavic-town.feature.md) first.
+Status: solved 2026-12-24. Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [slavic-town](../slavic-town.feature.md) first.
 
 ## Idea
 
@@ -14,7 +14,7 @@ The place (the user, 2026-12-22): Belozersk, near its church (the cerkvė); not 
 * A man of about 55, a Slavic face, long dark brown hair going grey, parted and down to the shoulders, a long full
   beard. A low, soft, dark cloth cap.
 * A long dark robe to the ankles, narrow at the waist, wide sleeves, over a linen shirt whose red embroidered collar
-  shows at the throat (the Slavic look, [design.md](../design.md#looks-of-the-peoples)). A plain woven belt.
+  shows at the throat (the Slavic look, [design.md](../../design.md#looks-of-the-peoples)). A plain woven belt.
 * A wooden cross on a cord on the chest: a plain upright one, never the Order's ringed mark.
 * Street clothes, not the church vestments. No staff in this plan.
 
@@ -27,7 +27,7 @@ The place (the user, 2026-12-22): Belozersk, near its church (the cerkvė); not 
 * An `npcs.tsv` row: a Slavic name of our own, role "the Orthodox priest", speaks Slavic and the Olden tongue;
   portrait; a talk file with a few topics (his flock, the cerkvė, Belozersk). No services and no teaching: walkers can be killed.
 * A `walker` line in Belozersk's `region.map`: a path or a small radius near the cerkvė, clear of its door.
-* The priest inside the church, with its services, is plan [slavic-shops](slavic-shops.feature.md)'s:
+* The priest inside the church, with its services, is plan [slavic-shops](../slavic-shops.feature.md)'s:
   another person, who may share the look.
 * design.md: the walker, his look.
 
@@ -37,7 +37,7 @@ The place (the user, 2026-12-22): Belozersk, near its church (the cerkvė); not 
   about 65, grey, bareheaded, in black; Iona is about 55, dark-haired, in a cap and dark blue-grey, and goes to those who do
   not come to church. He speaks of Savva.
 * New parts: `neck_band` (the shirt's standing collar), `undersleeve` (its sleeves inside the wide ones), `cross`, headgear
-  `cap`. The robe, its sleeves and its walk are plan [monk-walker](monk-walker.feature.md)'s.
+  `cap`. The robe, its sleeves and its walk are plan [monk-walker](../monk-walker.feature.md)'s.
 
 ## Play-test
 
