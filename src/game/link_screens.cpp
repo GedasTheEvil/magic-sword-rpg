@@ -195,7 +195,7 @@ const CoachRoute* LinkScreens::todaysCoach() const {
 
 void LinkScreens::addCoaches() {
 	if (const CoachRoute* c = todaysCoach())
-		addCoach(choices_, coachOption(*c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c->region)), *party_));
+		addCoach(choices_, coachOption(*c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c->region)), *party_), *party_);
 }
 
 const char* LinkScreens::shown() const {

@@ -18,7 +18,8 @@ The topics come first and fill the page; quests and services land on the second 
 ## Fix
 
 One rule in the code (`talkOptions`, talk_options.h): quests, then services, then topics, then "Leave" ("More" before it
-as ever). Services in this order: trade, food, bed, cure, heal, donate, steam, the lessons (knowledge, skills, ranks), train,
+as ever). A finished quest's tile, nothing left to do there, comes after the topics (corrected 2026-12-24). Services in
+this order: trade, food, bed, cure, heal, donate, steam, the lessons (knowledge, skills, ranks), train,
 hire; a stable's coach is one too, after its keeper's others. The talk files keep their order.
 
 ## Fixed when

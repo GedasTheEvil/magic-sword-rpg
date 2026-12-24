@@ -90,14 +90,15 @@ struct TalkOption {
 	bool operator==(const TalkOption&) const = default;
 };
 // The tiles, in one order for everyone (plan talk-tiles-order), what the party came for on the first page:
-// 1. the quests they give;
+// 1. the quests they give, the finished ones aside;
 // 2. the services: Trade (a shop that sells, buys or identifies), Buy food (a shop with a meal price), Rent a room (one
 //    with a bed: plan tavern-bed), a herb woman's Cure (afflictions.h), a church's or temple's Heal and Donate (the
 //    building's prices, temple.h), a bathhouse's steam bath (bathhouse.h), the Learn tiles (knowledge, then the skills
 //    taught that the class of `selected` can learn, at its price: plan skill-teachers; then their ranks: plan
 //    rank-trainers), a training hall master's Train tile (plan training-hall), Hire (plan hirelings); a stable's coach
 //    after them (addCoach);
-// 3. the topics whose gates hold, in the talk file's order; Leave last.
+// 3. the topics whose gates hold, in the talk file's order;
+// 4. the finished quests; Leave last.
 // Without a shared tongue: Trade to steam bath only. Barred, or no talk file: Leave alone. A lesson says whether
 // `selected` can take it (plan talk-tile-icons).
 [[nodiscard]] std::vector<TalkOption> talkOptions(
@@ -113,7 +114,7 @@ struct TalkOption {
 [[nodiscard]] TalkOption coachOption(const CoachRoute& route, const std::string& place, const Party& party);
 
 // Puts a stable's coach among the tiles: the last service, before the topics.
-void addCoach(std::vector<TalkOption>& options, TalkOption coach);
+void addCoach(std::vector<TalkOption>& options, TalkOption coach, const Party& party);
 
 // What taking a tile did, for the view: Show (a topic, a quest's step) shows `said` with the tile picked; Trade opens
 // the shop's page; Leave closes; Stay keeps what is shown. `message` for the message line (empty: none).

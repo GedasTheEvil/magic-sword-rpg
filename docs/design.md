@@ -1278,7 +1278,7 @@ A door in reach names its building on the message line: "The prince's terem: Spa
 their names under them; the text field right, the option tiles under it. One person inside greets the party at once;
 with more, a click on a portrait picks who talks. A person's text: their name and role, then the greeting. Their tiles
 (the shown one red) are in one order for everyone (plan [talk-tiles-order](plan/talk-tiles-order.bug.md)): quests, then services
-(trade, food, a room, cure, heal, donate, a steam bath, lessons, training, hire, a coach), then topics, then Leave. Escape, Space, Enter or F leave. A right-click on a portrait: who
+(trade, food, a room, cure, heal, donate, a steam bath, lessons, training, hire, a coach), then topics, then the finished quests, then Leave. Escape, Space, Enter or F leave. A right-click on a portrait: who
 they are. The tiles fit (plan talk-tiles-fit): four slots to a row, a title too long for one takes two (to the next
 row when its row has one left); at most two rows. When a person has more, they go on pages: Leave stays in the last
 slot, "More (1/2)" before it turns the page (the last back to the first), the mouse wheel over the tiles too. The page
@@ -1323,7 +1323,7 @@ the village well and back, the archer Vykintas stands in the fort by his target;
 
 Plan village-quests (2026-12-15; the agent's choices, open to change). `content/tables/quests.tsv`: a row per quest,
 its giver (an npcs.tsv person), its tile's title, its award, its goal, its rewards and what is said. The giver shows a
-tile per quest before all others (plan talk-tiles-order); a click goes it a step on: not given, it is given (the offer; the message
+tile per quest before all others, a finished one after the topics (plan talk-tiles-order); a click goes it a step on: not given, it is given (the offer; the message
 line "New quest: ..."); given, its goal not met: the waiting text; met: the reward (the done text, "Quest done: 60
 gold, 150 experience each, Healing potion"); done: the done text again, nothing more. Goals: `bring ITEM N...` (the
 grids hold them; taken at the reward) or `kill MAP [MONSTER...]` (no monster of those ids, none named: any, lives on

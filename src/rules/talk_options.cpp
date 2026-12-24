@@ -176,6 +176,19 @@ TalkOption hireTile(const Party& party, const HirelingRow& work) {
 	);
 }
 
+// Their quests, the finished ones or the others.
+void addQuests(
+	std::vector<TalkOption>& options,
+	const Talker& talker,
+	const Party& party,
+	const PartyTables& partyTables,
+	bool done
+) {
+	for (const QuestRow* q : questsOf(partyTables, party, talker.person->id))
+		if (questDone(party, q->id) == done)
+			options.push_back({TalkOption::Kind::Quest, q->id, q->title, TalkOption::Icon::Quest});
+}
+
 // The shop's: Trade, Buy food, a room (plan tavern-bed).
 void addTrade(std::vector<TalkOption>& options, const ShopRow& shop, const Party& party) {
 	if (hasShopPage(shop))
@@ -229,8 +242,7 @@ std::vector<TalkOption> talkOptions(
 		// What the party came for first (plan talk-tiles-order): the quests, the services, then the topics.
 		const bool open = access == TalkAccess::Open;
 		if (open)
-			for (const QuestRow* q : questsOf(partyTables, party, talker.person->id))
-				options.push_back({Kind::Quest, q->id, q->title, TalkOption::Icon::Quest});
+			addQuests(options, talker, party, partyTables, false);
 		if (talker.shop != nullptr)
 			addTrade(options, *talker.shop, party);
 		if (talker.building != nullptr)
@@ -240,15 +252,17 @@ std::vector<TalkOption> talkOptions(
 			for (const Topic& t : talker.talk->topics)
 				if (holds(t.needs, party))
 					options.push_back({Kind::Topic, t.id, t.title});
+			addQuests(options, talker, party, partyTables, true); // nothing left to do there
 		}
 	}
 	options.push_back({Kind::Leave, {}, "Leave"});
 	return options;
 }
 
-void addCoach(std::vector<TalkOption>& options, TalkOption coach) {
-	const auto after = std::ranges::find_if(options, [](const TalkOption& o) {
-		return o.kind == TalkOption::Kind::Topic || o.kind == TalkOption::Kind::Leave;
+void addCoach(std::vector<TalkOption>& options, TalkOption coach, const Party& party) {
+	const auto after = std::ranges::find_if(options, [&party](const TalkOption& o) {
+		return o.kind == TalkOption::Kind::Topic || o.kind == TalkOption::Kind::Leave ||
+			   (o.kind == TalkOption::Kind::Quest && questDone(party, o.id));
 	});
 	options.insert(after, std::move(coach));
 }

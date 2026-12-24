@@ -105,16 +105,21 @@ TalkOption tileOf(const Talker& who, const Party& p, Kind kind) {
 
 } // namespace
 
-TEST_CASE("talk-tiles-order: everyone's quests first, then the services, then the topics, Leave last") {
-	const auto group = [](const TalkOption& o) {
-		return o.kind == Kind::Quest ? 0 : o.kind == Kind::Leave ? 3 : o.kind == Kind::Topic ? 2 : 1;
-	};
+TEST_CASE("talk-tiles-order: everyone's quests, the services, the topics, the finished quests, Leave last") {
 	Party p = party(1000);
+	for (size_t i = 0; i < partyTables().quests.size(); i += 2) // every other quest is finished
+		p.quests[partyTables().quests[i].id] = {.given = true, .met = true, .done = true};
+	const auto group = [&p](const TalkOption& o) {
+		return o.kind == Kind::Quest   ? (questDone(p, o.id) ? 3 : 0)
+			   : o.kind == Kind::Leave ? 4
+			   : o.kind == Kind::Topic ? 2
+									   : 1;
+	};
 	for (Character& c : p.members) // a member of every guild, who speaks every tongue
 		for (const AwardRow& a : partyTables().awards)
 			if (a.kind == AwardKind::Guild || a.kind == AwardKind::Knowledge)
 				c.awards.push_back(a.id);
-	int mixed = 0; // people with all three
+	int mixed = 0, finished = 0; // people with all of the first three; with topics and a finished quest
 	for (const NpcRow& row : tables().npcs) {
 		CAPTURE(row.id);
 		if (!shippedTalk().contains(row.talk))
@@ -128,10 +133,22 @@ TEST_CASE("talk-tiles-order: everyone's quests first, then the services, then th
 						 std::ranges::contains(options, 2, group)
 					 ? 1
 					 : 0;
-		addCoach(options, {Kind::Coach, "stable", "A coach"});
+		finished += std::ranges::contains(options, 2, group) && std::ranges::contains(options, 3, group) ? 1 : 0;
+		addCoach(options, {Kind::Coach, "stable", "A coach"}, p);
 		CHECK(std::ranges::is_sorted(options, {}, group));
 	}
 	CHECK(mixed > 0);
+	CHECK(finished > 0);
+}
+
+TEST_CASE("talk-tiles-order: the duke's errand comes before his answered call") {
+	Party p = party(200);
+	p.quests["answer_call"] = {.given = true, .met = true, .done = true};
+	const std::vector<TalkOption> options = talkOptions(talker("vytenis"), p, tables(), partyTables());
+	REQUIRE(options.size() >= 3);
+	CHECK(options.front().id == "dukes_errand");
+	CHECK(options[options.size() - 2].id == "answer_call");
+	CHECK(options.back().kind == Kind::Leave);
 }
 
 TEST_CASE("talk options: quests, Trade, Learn tiles, topics and Leave in that order (Žieda at her shop)") {
