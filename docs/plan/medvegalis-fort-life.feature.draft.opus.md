@@ -1,6 +1,6 @@
 # Medvėgalis: the bailey's wall closed with a gate, warriors on the fort, a lived-in green
 
-Status: draft 2026-12-24, size M, needs [town-props](town-props.feature.draft.opus.md), [town-horses](town-horses.feature.md) first.
+Status: draft 2026-12-24, size M, needs [town-props](town-props.feature.md), [town-horses](town-horses.feature.md) first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: the chief's own words ask for it.

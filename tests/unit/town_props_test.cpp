@@ -1,4 +1,5 @@
-// The towns' props (plan town-props): what floats stands on the water; Kernavė's stalls, signs and boats on the shipped map.
+// The towns' props (plan town-props): what floats stands on the water; Kernavė's stalls, signs and boats on the shipped
+// map.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/world/region.h"

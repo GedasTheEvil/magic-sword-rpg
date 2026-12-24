@@ -87,7 +87,7 @@ A palisade closes round the whole town, from the duke's hill to the duke's hill,
 [kernave-north-wall](plan/kernave-north-wall.feature.md)): west, south, east, and north on the road to Ritterburg. Inside the
 north gate lie the duke's paddock, two Baltic yards (a potter, the duke's horsemen) and two Germanic ones; the hill forts' sides are
 turf. Every house has a door: some tell whose it is, the others share a text per people.
-A shop is found by its **sign** (plan [town-props](plan/town-props.feature.draft.opus.md)): a post by the door with the trade's
+A shop is found by its **sign** (plan [town-props](plan/town-props.feature.md)): a post by the door with the trade's
 picture hanging from its arm, never letters, for few can read; Balts and Slavs hang the thing itself, the Germanic towns a painted
 board. Every open trade, inn and house of worship has one; a house that sells nothing has none. The magic guilds wear their school's sign
 on the front instead. On the market squares stand stalls with striped awnings; nobody trades behind them, the trade stays behind the doors.

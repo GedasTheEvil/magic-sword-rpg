@@ -44,7 +44,7 @@ What is wrong:
 * Move the inn's granary to about 312,266. The hill forts' slopes (35,207; 95,203; 152,210; 218,222) painted `grass`
   with `terrain.py paint`, rock only where it is steepest and ragged.
 * The head comment of `region.map` and design.md: the wall closed, four gates.
-* The market square stays for plan [town-props](town-props.feature.draft.opus.md).
+* The market square stays for plan [town-props](town-props.feature.md).
 
 Check: `mapcheck`; on foot in from the north edge and out again; the ramp to the castle still free; the walkers' paths.
 

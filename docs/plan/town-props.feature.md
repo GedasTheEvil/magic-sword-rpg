@@ -1,6 +1,6 @@
 # Market stalls, hanging signs, boats and the prince's scales
 
-Status: draft 2026-12-24, size M, needs nothing first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: all of it is named by the towns' own talk; no new trade and no new rule.
