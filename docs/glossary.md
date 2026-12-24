@@ -406,3 +406,4 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | pirtis | Pirtis | the Baltic bathhouse, a smoke bath without a chimney; its keeper the pirtininkas (a man) or pirtininkė (a woman); the steam bath is its service ([design.md](design.md#links), Bathhouse) | `rules/bathhouse.h`, decor `pirtis` |
 | vanta | vanta, vantos | a bath whisk of dried birch or oak twigs, hung in rows under the pirtis' eave | `vanta` in `tools/blender/models/village.py` |
 | banya | Banya | the Slavic bathhouse, a log house with a stove and a chimney; its keeper the banshchik; the pirtis' service ([design.md](design.md#links), Bathhouse) | decor `banya`, `build_banya` in `tools/blender/models/village.py` |
+| off hand | | the hand of the shield; from expert in dagger and master in sword it can hold a second weapon, from master in spear a shield beside the spear (plan weapon-armour-ranks) | `Slot::OffHand`, `offHandWeapon`, `takesSlot` |

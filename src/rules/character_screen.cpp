@@ -8,6 +8,7 @@
 #include "../world/png_grid.h"
 #include "../core/paths.h"
 #include "weapon_oils.h"
+#include "weapon_ranks.h"
 
 #include <algorithm>
 #include <cmath>
@@ -29,6 +30,11 @@ constexpr float TITLE_H = 4.2f;
 
 // The positions a ring can go to.
 constexpr int FIRST_RING = static_cast<int>(Slot::Ring);
+
+// A weapon's way from the right fist to the left (plan weapon-armour-ranks), and the line between the hands a dropped
+// one is told by.
+constexpr int OFF_HAND_X = 150, OFF_HAND_Y = -39;
+constexpr float HANDS_MIDDLE = 285.f;
 
 // The doll positions back to front (dollLayers); the figure goes after the ones on its back, its fist after the main
 // hand's.
@@ -343,12 +349,19 @@ std::string clickSkill(Character& c, Skill skill) {
 	return std::format("Needs {} skill point{}", cost, cost == 1 ? "" : "s");
 }
 
+std::string skillText(const SkillRow& row) {
+	std::string text = row.name + "\n" + row.text;
+	for (const std::string_view rank : {" Expert: ", " Master: ", " Grandmaster: "})
+		if (const size_t at = text.find(rank); at != std::string::npos)
+			text[at] = '\n';
+	return text;
+}
+
 std::string skillInfo(const PartyTables& tables, const Character& c, Skill skill) {
 	const SkillRow& row = tables.skill(skill);
 	const SkillLevel& known = c.baseSkill(skill);
 	const auto rankName = [&](Rank r) { return tables.rankName[static_cast<size_t>(r)]; };
-	std::string text =
-		std::format("{}\n{}\nLevel {}, {}", row.name, row.text, skillLevelText(c, skill), rankName(known.rank));
+	std::string text = std::format("{}\nLevel {}, {}", skillText(row), skillLevelText(c, skill), rankName(known.rank));
 	const ClassRow* classRow = tables.classRow(c.classId);
 	const std::optional<Rank> max = classRow != nullptr ? classRow->maxRank[static_cast<size_t>(skill)]
 														: std::optional<Rank>{};
@@ -436,9 +449,10 @@ dollLayers(const CharacterScreenLayout& layout, const Tables& tables, const Char
 			return;
 		const ItemCells cells = pictures.dollCells(*row);
 		DollLayer l{.position = position, .w = cells.w * ITEM_CELL_PIXELS, .h = cells.h * ITEM_CELL_PIXELS};
+		const bool offHand = position == static_cast<int>(Slot::OffHand) && row->slot != Slot::OffHand;
 		if (row->dollPlaced) {
-			l.x = row->dollX;
-			l.y = row->dollY;
+			l.x = row->dollX + (offHand ? OFF_HAND_X : 0); // a second weapon: its grip from the right fist to the left
+			l.y = row->dollY + (offHand ? OFF_HAND_Y : 0);
 		} else {
 			const auto [ax, ay] = dollAnchor(position);
 			l.x = ax - l.w / 2;
@@ -535,9 +549,16 @@ std::optional<HeldItem> pickUp(
 	};
 }
 
+bool offHandFree(const Tables& tables, const Character& c, const ItemRow& item) {
+	const ItemRow* main = tables.item(c.doll[static_cast<size_t>(Slot::MainHand)].id);
+	return main != nullptr && !takesSlot(c, *main, Slot::OffHand) && offHandWeapon(c, item);
+}
+
 int dollPositionFor(const Tables& tables, const Character& c, const ItemRow& item) {
 	if (!item.slot)
 		return -1;
+	if (offHandFree(tables, c, item) && c.doll[static_cast<size_t>(Slot::OffHand)].empty())
+		return static_cast<int>(Slot::OffHand);
 	if (*item.slot != Slot::Ring)
 		return static_cast<int>(*item.slot);
 	for (int p = FIRST_RING; p < DOLL_POSITIONS; p++)
@@ -577,7 +598,11 @@ DropTarget dropTarget(
 				if (on != nullptr && (oils(*item, *on) || hardens(*item, *on)))
 					return {.on = DropOn::Oil, .position = worn};
 			}
-		const int position = item != nullptr ? dollPositionFor(tables, shown, *item) : -1;
+		int position = item != nullptr ? dollPositionFor(tables, shown, *item) : -1;
+		if (item != nullptr && offHandFree(tables, shown, *item)) // the hand it is dropped nearer to
+			position = static_cast<int>(
+				x < layout.doll.x + HANDS_MIDDLE * layout.pixel() ? Slot::MainHand : Slot::OffHand
+			);
 		return {.on = DropOn::Doll, .position = position};
 	}
 	return {};

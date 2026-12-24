@@ -2,6 +2,7 @@
 
 #include "afflictions.h"
 #include "bathhouse.h"
+#include "character_screen.h"
 #include "hirelings.h"
 #include "knowledge.h"
 #include "quests.h"
@@ -15,6 +16,7 @@
 #include "../core/paths.h"
 #include <algorithm>
 #include <format>
+#include <string_view>
 #include <utility>
 
 TalkAccess talkAccess(const Talker& talker, const Party& party) {
@@ -265,6 +267,25 @@ void addCoach(std::vector<TalkOption>& options, TalkOption coach, const Party& p
 			   (o.kind == TalkOption::Kind::Quest && questDone(party, o.id));
 	});
 	options.insert(after, std::move(coach));
+}
+
+std::string lessonInfo(const PartyTables& tables, const Character& c, const TalkOption& option) {
+	if (option.kind != TalkOption::Kind::Skill && option.kind != TalkOption::Kind::Rank)
+		return {};
+	const std::string_view id = std::string_view(option.id).substr(0, option.id.find(':')); // a rank's: "fire:expert"
+	const auto at = std::ranges::find(SKILL_NAMES, id);
+	if (at == SKILL_NAMES.end())
+		return {};
+	const auto skill = static_cast<Skill>(at - SKILL_NAMES.begin());
+	const SkillLevel known = c.baseSkill(skill);
+	return std::format(
+		"{}\n{}: {}",
+		skillText(tables.skill(skill)),
+		c.name,
+		known.level > 0
+			? std::format("level {}, {}", skillLevelText(c, skill), tables.rankName[static_cast<size_t>(known.rank)])
+			: std::string("does not know it")
+	);
 }
 
 TalkOption coachOption(const CoachRoute& route, const std::string& place, const Party& party) {

@@ -3,6 +3,7 @@
 #include "combat.h"
 #include "damage.h"
 #include "item.h"
+#include "weapon_ranks.h"
 #include <algorithm>
 #include <array>
 #include <format>
@@ -84,6 +85,7 @@ int currentResistance(const Tables& tables, const Character& c, Resistance r) {
 	// alchemy-elements) adds to its resistance, the stronger of them.
 	const Skill school = resistanceSchool(r);
 	return c.resist[static_cast<size_t>(r)] + gearBonus(tables, c, resistanceEffect(r)) +
+		   armourResistance(tables, c, r) + // plan weapon-armour-ranks
 		   (school != Skill::None ? buffAmount(c, SpellEffect::Resist, school) : 0);
 }
 
@@ -116,8 +118,10 @@ ArmourClass armourClass(const Tables& tables, const PartyTables& partyTables, co
 			continue;
 		ac.items += row->armour;
 		if (row->skill != Skill::None)
-			ac.skills += c.skill(row->skill).level;
+			ac.skills += armourSkillBonus(row->skill, c.skill(row->skill));
 	}
+	if (const ItemRow* main = wornRow(tables, c, Slot::MainHand); main != nullptr)
+		ac.weapon = weaponRanks(main->skill, c.skill(main->skill)).armour; // plan weapon-armour-ranks
 	if (gear) {
 		ac.enchantments = gearBonus(tables, c, Effect::Armour);
 		ac.spells = buffAmount(c, SpellEffect::StoneSkin); // plan magic-normal-spells
@@ -126,6 +130,21 @@ ArmourClass armourClass(const Tables& tables, const PartyTables& partyTables, co
 	ac.speed = bonusOf(partyTables, speed);
 	return ac;
 }
+
+namespace {
+
+// The weapon's skill on the attack: its level, and what its rank adds (weapon_ranks.h).
+void addSkill(Attack& a, Skill skill, const Character& c) {
+	const SkillLevel known = c.skill(skill);
+	const WeaponRanks ranks = weaponRanks(skill, known);
+	a.skill = known.level;
+	a.rankDamage = ranks.damage;
+	a.rankSpeed = ranks.speed;
+	a.pierce = ranks.pierce;
+	a.arrows = ranks.arrows;
+}
+
+} // namespace
 
 Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const Character& c) {
 	Attack a;
@@ -141,7 +160,7 @@ Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const C
 	if (main != nullptr && main->kind == ItemKind::Melee) {
 		a.weapon = main->attack;
 		if (main->skill != Skill::None)
-			a.skill = c.skill(main->skill).level;
+			addSkill(a, main->skill, c);
 		lo += main->damage.min();
 		hi += main->damage.max();
 	} else {
@@ -152,13 +171,13 @@ Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const C
 	a.armsmaster = armsmasterAttack(c, armed);
 	a.armsDamage = armsmasterDamage(c, armed); // plan passive-skills
 	if (off != nullptr) {
+		a.weapon += off->attack; // plan weapon-armour-ranks
 		lo += off->damage.min();
 		hi += off->damage.max();
 	}
 	a.spellDamage = buffAmount(c, SpellEffect::Damage); // plan alchemy-master
-	const int more = a.might + a.armsDamage + a.spellDamage;
-	a.damageMin = std::max(1, lo + more);
-	a.damageMax = std::max(1, hi + more);
+	a.damageMin = std::max(1, lo + a.damageBonus());
+	a.damageMax = std::max(1, hi + a.damageBonus());
 	return a;
 }
 
@@ -172,12 +191,12 @@ Attack rangedAttack(const Tables& tables, const PartyTables& partyTables, const 
 	a.accuracy = bonusOf(partyTables, currentAttribute(tables, c, Attribute::Accuracy));
 	a.spells = buffAmount(c, SpellEffect::Bless);
 	if (bow->skill != Skill::None)
-		a.skill = c.skill(bow->skill).level;
+		addSkill(a, bow->skill, c);
 	a.armsmaster = armsmasterAttack(c, true); // plan passive-skills
 	a.armsDamage = armsmasterDamage(c, true);
 	a.spellDamage = buffAmount(c, SpellEffect::Damage);
-	a.damageMin = std::max(1, bow->damage.min() + a.armsDamage + a.spellDamage);
-	a.damageMax = std::max(1, bow->damage.max() + a.armsDamage + a.spellDamage);
+	a.damageMin = std::max(1, bow->damage.min() + a.damageBonus());
+	a.damageMax = std::max(1, bow->damage.max() + a.damageBonus());
 	return a;
 }
 
@@ -300,6 +319,41 @@ std::string buffText(const Tables& tables, const Buff* buff) {
 	const char* the = tables.spell(buff->spell) == nullptr ? "the " : "";
 	return std::format("\n{} from {}{}", signedText(buff->amount), the, buffName(tables, *buff));
 }
+
+// "\n+4 from the skill's rank"; empty for 0.
+std::string partText(int amount, const char* from) {
+	return amount != 0 ? std::format("\n{} from {}", signedText(amount), from) : std::string();
+}
+
+// What the ranks of the armour worn take off the damage (plan weapon-armour-ranks); empty without.
+std::string cutText(const Tables& tables, const Character& c) {
+	std::string text;
+	if (const int cut = physicalCut(tables, c); cut > 0)
+		text += std::format("\nThe body armour takes {}% off physical damage", cut);
+	if (const int cut = missileCut(tables, c); cut > 0)
+		text += std::format("\nThe shield takes {}% off a missile's damage", cut);
+	return text;
+}
+
+// What the weapon skill's rank does beside the damage.
+std::string rankText(const Attack& a) {
+	std::string text;
+	if (a.rankSpeed > 0)
+		text += std::format("\nThe skill's rank: {} speed points off the recovery", a.rankSpeed);
+	if (a.pierce > 0)
+		text += std::format("\nThe skill's rank: {}% of the target's armour does not count", a.pierce);
+	if (a.arrows > 1)
+		text += std::format("\nThe skill's rank: {} arrows a shot", a.arrows);
+	return text;
+}
+
+// "\nWith the Sword's dice in the off hand"; empty without a weapon there.
+std::string offHandText(const Tables& tables, const Character& c) {
+	const ItemRow* off = wornRow(tables, c, Slot::OffHand);
+	return off != nullptr && off->kind == ItemKind::Melee
+			   ? std::format("\nWith the dice of the {} in the off hand", off->name)
+			   : std::string();
+}
 } // namespace
 
 std::string statInfo(
@@ -342,6 +396,7 @@ std::string statInfo(
 			RESISTANCE_NAMES[static_cast<size_t>(res)],
 			line.base,
 			gearText(tables, c, resistanceEffect(res)) +
+				partText(armourResistance(tables, c, res), "the light armour") +
 				(school != Skill::None ? buffText(tables, strongestBuff(c, SpellEffect::Resist, school)) : "")
 		);
 	}
@@ -365,14 +420,16 @@ std::string statInfo(
 	case StatRow::ArmourClass: {
 		const ArmourClass ac = armourClass(tables, partyTables, c);
 		return std::format(
-			"Armour class {} / {}: harder to hit\n{} from the armour worn\n{} from its skills\n{} from speed{}{}",
+			"Armour class {} / {}: harder to hit\n{} from the armour worn\n{} from its skills\n{} from speed{}{}{}{}",
 			line.value,
 			line.base,
 			signedText(ac.items),
 			signedText(ac.skills),
 			signedText(ac.speed),
+			partText(ac.weapon, "the weapon's rank"),
 			gearText(tables, c, Effect::Armour),
-			buffText(tables, strongestBuff(c, SpellEffect::StoneSkin))
+			buffText(tables, strongestBuff(c, SpellEffect::StoneSkin)),
+			cutText(tables, c)
 		);
 	}
 	case StatRow::Condition:
@@ -411,23 +468,26 @@ std::string statInfo(
 		if (!a.possible)
 			return "Shoot: no bow or crossbow worn";
 		return std::format(
-			"{} {}: the chance to hit\n{} from the weapon\n{} from accuracy\n{} from the skill{}{}",
+			"{} {}: the chance to hit\n{} from the weapon\n{} from accuracy\n{} from the skill{}{}{}",
 			line.label,
 			line.value,
 			signedText(a.weapon),
 			signedText(a.accuracy),
 			signedText(a.skill),
 			a.armsmaster != 0 ? "\n" + signedText(a.armsmaster) + " from Armsmaster" : "",
-			buffText(tables, strongestBuff(c, SpellEffect::Bless))
+			buffText(tables, strongestBuff(c, SpellEffect::Bless)),
+			rankText(a)
 		);
 	}
 	case StatRow::Damage: {
 		const Attack a = meleeAttack(tables, partyTables, c);
 		return std::format(
-			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might, {} from Armsmaster{}{}",
+			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might, {} from Armsmaster{}{}{}{}",
 			line.value,
 			signedText(a.might),
 			signedText(a.armsDamage),
+			partText(a.rankDamage, "the skill's rank"),
+			offHandText(tables, c),
 			buffText(tables, strongestBuff(c, SpellEffect::Damage)),
 			line.tone == StatTone::Down ? "\nHalved: weak" : ""
 		);
@@ -435,9 +495,10 @@ std::string statInfo(
 	case StatRow::ShootDamage:
 		return rangedAttack(tables, partyTables, c).possible
 				   ? std::format(
-						 "Damage {}: a shot's, the weapon's dice (no might), {} from Armsmaster{}{}",
+						 "Damage {}: a shot's, the weapon's dice (no might), {} from Armsmaster{}{}{}",
 						 line.value,
 						 signedText(rangedAttack(tables, partyTables, c).armsDamage),
+						 partText(rangedAttack(tables, partyTables, c).rankDamage, "the skill's rank"),
 						 buffText(tables, strongestBuff(c, SpellEffect::Damage)),
 						 line.tone == StatTone::Down ? "\nHalved: weak" : ""
 					 )

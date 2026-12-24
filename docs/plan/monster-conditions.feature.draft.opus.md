@@ -1,6 +1,6 @@
 # Monster conditions: slowed, stunned, held, frightened, calmed
 
-Status: draft 2026-12-15, size M, needs [magic-expert](magic-expert.feature.draft.opus.md), [weapon-armour-ranks](weapon-armour-ranks.feature.draft.opus.md) first.
+Status: draft 2026-12-15, size M, needs [magic-expert](magic-expert.feature.draft.opus.md), [weapon-armour-ranks](weapon-armour-ranks.feature.md) first.
 
 ## Idea
 
@@ -45,9 +45,10 @@ Spells and blows that change a monster's state (MM's slow, stun, charm, fear), o
 * Books, stones (earth), scrolls and sticks as plan magic-expert's rules. Sold: earth Visvaldas (M, stones); all four
   books Ambrosius (R); scrolls of Knock Down and Calm, 2 each, Skaistė (K).
 
-### The weapons (plan [weapon-armour-ranks](weapon-armour-ranks.feature.draft.opus.md) left them for here)
+### The weapons (plan [weapon-armour-ranks](weapon-armour-ranks.feature.md) left them for here)
 
-* Mace at master, staff at master: a hit that lands stuns for 2 seconds by a chance of the skill's level in percent, at
+* Mace at master, staff at master (on top of what their ranks do since weapon-armour-ranks; say it in `skills.tsv`'s
+  text too): a hit that lands stuns for 2 seconds by a chance of the skill's level in percent, at
   most 30. Mace at grandmaster: by the same chance holds for 5 seconds instead. Physical immune: never.
 * The chance stands in the skill's text and in the Stats page's damage box: a visible number, no hidden luck.
 

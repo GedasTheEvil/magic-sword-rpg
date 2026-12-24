@@ -53,17 +53,17 @@ Learning costs `learn_price` (75 to 400 gold), the ranks 500 and 2000. "Ranks" s
 
 | Skill | Effect (level) | Ranks | Learn | Rank teachers | State |
 |---|---|---|---|---|---|
-| sword, axe | attack + level, `character_stats.cpp:144` | **dead** | Kęstas K | none | plans weapon-armour-ranks, skill-trainers |
-| dagger | same | **dead** | Tautvydas L | none | same |
-| mace | same | **dead** | Tautvydas L, Gailius M | none | same |
-| spear | same | **dead** | Gailius M, Kuzma B | none | same |
-| staff | same | **dead** | **nobody** | none | same; only from the start |
-| bow | same, `:175` | **dead** | **nobody** | none | same; only from the start |
-| crossbow | same, `:175` | **dead** | Reinhold R | none | same |
-| light armour | armour class + level, `:119` | **dead** | **nobody** | none | same; only from the start |
-| medium armour | same | **dead** (allows Leitis armour, master) | Kuzma B | none | same |
-| heavy armour | same | **dead** (allows the knight's plate, expert) | Reinhold R | none | the plate R sells cannot be worn |
-| shield | same | **dead** (allows the Leitis shield, master) | Reinhold R | none | same plans |
+| sword, axe | attack + level, `character_stats.cpp` | each its own, `weapon_ranks.cpp` (design.md Party) | Kęstas K | none | works; ranks **unreachable**: plan skill-trainers |
+| dagger | same | same | Tautvydas L | none | same |
+| mace | same | same | Tautvydas L, Gailius M | none | same |
+| spear | same | same | Gailius M, Kuzma B | none | same |
+| staff | same | same | **nobody** | none | same; only from the start |
+| bow | same | same | **nobody** | none | same; only from the start |
+| crossbow | same | same | Reinhold R | none | same |
+| light armour | armour class + level | same | **nobody** | none | same; only from the start |
+| medium armour | same | same (allows Leitis armour, master) | Kuzma B | none | same |
+| heavy armour | same | same (allows the knight's plate, expert) | Reinhold R | none | the plate R sells cannot be worn |
+| shield | same | same (allows the Leitis shield, master) | Reinhold R | none | same plans |
 | fire, air | spells | each spell's cells | Ugnė, Audrius L; Gintarė, Vėjas K | expert: the same four | no expert spell |
 | water, body | spells | same | Rusnė, Hedwig K | expert: the same two | no expert spell |
 | earth | spells | same | Žygaudas K, Visvaldas M | none | expert **unreachable** |
@@ -81,8 +81,8 @@ Learning costs `learn_price` (75 to 400 gold), the ranks 500 and 2000. "Ranks" s
 | learning | `character.cpp:54` | 9 + level x 1, 2, 3, 5 % | 5 churches and temples | none | works |
 | armsmaster | `character.cpp:67` | speed, damage, doubled | Hartwig K | none | works |
 
-MM7 beside it: every weapon and armour rank has an effect of its own (speed, damage, off hand, two arrows, stun, a cut in
-physical damage). Not taken over: unarmed, dodging, stealing, blaster (no skill of this game, by design.md's list).
+Every weapon and armour rank has an effect of its own since plan weapon-armour-ranks, as MM7's; the stun of mace and staff
+waits for plan monster-conditions. Not taken over: unarmed, dodging, stealing, blaster (no skill of this game, by design.md's list).
 
 ## Spells
 
@@ -136,7 +136,6 @@ state on a monster but fleeing and wasting (plan monster-conditions).
 
 | Plan | Fills |
 |---|---|
-| [weapon-armour-ranks](plan/weapon-armour-ranks.feature.draft.opus.md) | dead: 12 skills' ranks |
 | [skill-trainers](plan/skill-trainers.feature.draft.opus.md) | unreachable: 25 skills above normal, 3 skills to learn |
 | [fall-damage](plan/fall-damage.feature.draft.sonet.md) | dead: Feather Fall |
 | [repair-identify-in-use](plan/repair-identify-in-use.feature.draft.sonet.md) | unused: Repair, Identify item, 13 effects |

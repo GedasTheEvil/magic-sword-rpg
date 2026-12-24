@@ -282,7 +282,8 @@ int putInGrids(Party& party, int selected, const Item& item, ItemCells cells); /
 
 enum class EquipCheck : std::uint8_t { Ok, NotWorn, WrongSlot, SkillMissing, RankTooLow, SlotTaken };
 // Whether `item` goes on the doll at `position`: a worn item, its slot that position's, its skill known at the item's
-// rank or above (plan item-skill-ranks), every slot it covers free (a two-handed weapon takes the off hand too).
+// rank or above (plan item-skill-ranks), every slot it covers free (a two-handed weapon takes the off hand too, but not
+// a spear master's spear). A second weapon goes to the off hand by its skill's rank (offHandWeapon, weapon_ranks.h).
 [[nodiscard]] EquipCheck canEquip(const Tables& tables, const Character& c, const ItemRow& item, int position);
 // Puts it on if canEquip allows it (for its row).
 EquipCheck equip(const Tables& tables, Character& c, const Item& item, int position);

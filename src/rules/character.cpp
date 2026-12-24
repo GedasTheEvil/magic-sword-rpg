@@ -1,10 +1,12 @@
 #include "character.h"
 #include "damage.h"
 #include "magic.h"
+#include "weapon_ranks.h"
 
 #include <algorithm>
 #include <array>
 #include <format>
+#include <iterator>
 #include <limits>
 #include <utility>
 
@@ -499,6 +501,16 @@ const ItemRow* itemAt(const Tables& tables, const Character& c, int position) {
 // The doll position of a covered slot (not a ring's: an item covers no ring).
 int positionOf(Slot slot) { return static_cast<int>(slot); }
 
+// The slots the item takes worn at `to`: its own and the others it covers for this character; a weapon in the off
+// hand (plan weapon-armour-ranks) that one alone.
+std::vector<Slot> takenSlots(const Character& c, const ItemRow& item, Slot to) {
+	if (item.slot != to)
+		return {to};
+	std::vector<Slot> slots;
+	std::ranges::copy_if(item.covers, std::back_inserter(slots), [&](Slot s) { return takesSlot(c, item, s); });
+	return slots;
+}
+
 } // namespace
 
 int coveredBy(const Tables& tables, const Character& c, int position) {
@@ -510,7 +522,7 @@ int coveredBy(const Tables& tables, const Character& c, int position) {
 		return -1;
 	for (int p = 0; p < static_cast<int>(Slot::Ring); p++) {
 		const ItemRow* item = itemAt(tables, c, p);
-		if (item != nullptr && std::ranges::contains(item->covers, slotOf(position)))
+		if (item != nullptr && takesSlot(c, *item, slotOf(position)))
 			return p;
 	}
 	return -1;
@@ -519,7 +531,10 @@ int coveredBy(const Tables& tables, const Character& c, int position) {
 EquipCheck canEquip(const Tables& tables, const Character& c, const ItemRow& item, int position) {
 	if (!item.slot)
 		return EquipCheck::NotWorn;
-	if (position < 0 || position >= DOLL_POSITIONS || slotOf(position) != *item.slot)
+	if (position < 0 || position >= DOLL_POSITIONS)
+		return EquipCheck::WrongSlot;
+	const Slot to = slotOf(position);
+	if (to != *item.slot && (to != Slot::OffHand || !offHandWeapon(c, item))) // plan weapon-armour-ranks
 		return EquipCheck::WrongSlot;
 	if (item.skill != Skill::None && c.skill(item.skill).level < 1)
 		return EquipCheck::SkillMissing;
@@ -527,7 +542,7 @@ EquipCheck canEquip(const Tables& tables, const Character& c, const ItemRow& ite
 		return EquipCheck::RankTooLow;
 	if (coveredBy(tables, c, position) >= 0)
 		return EquipCheck::SlotTaken;
-	for (Slot s : item.covers)
+	for (Slot s : takenSlots(c, item, to))
 		if (s != Slot::Ring && coveredBy(tables, c, positionOf(s)) >= 0)
 			return EquipCheck::SlotTaken;
 	return EquipCheck::Ok;
@@ -552,12 +567,15 @@ Item unequip(const Tables& tables, Character& c, int position) {
 
 std::vector<int> inTheWay(const Tables& tables, const Character& c, const ItemRow& item, int position) {
 	std::vector<int> out;
+	if (position < 0 || position >= DOLL_POSITIONS)
+		return out;
+	const Slot to = slotOf(position);
 	const auto add = [&](int p) {
 		if (const int at = coveredBy(tables, c, p); at >= 0 && !std::ranges::contains(out, at))
 			out.push_back(at);
 	};
 	add(position);
-	for (Slot s : item.covers)
+	for (Slot s : takenSlots(c, item, to))
 		if (s != Slot::Ring)
 			add(positionOf(s));
 	return out;

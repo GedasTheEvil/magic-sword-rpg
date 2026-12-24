@@ -1,6 +1,6 @@
 # Teachers for every rank a class can reach
 
-Status: draft 2026-12-24, size M, needs [weapon-armour-ranks](weapon-armour-ranks.feature.draft.opus.md) first.
+Status: draft 2026-12-24, size M, needs [weapon-armour-ranks](weapon-armour-ranks.feature.md) first.
 
 ## Idea
 

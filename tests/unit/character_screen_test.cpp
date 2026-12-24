@@ -900,7 +900,7 @@ TEST_CASE("the Skills page: a click raises a skill the points allow, else says w
 	CHECK(darius.skill(Skill::Sword).level == 2);
 	CHECK(darius.skillPoints == 2);
 	const std::string info = skillInfo(pt, darius, Skill::Sword);
-	CHECK(info.starts_with("Sword\n" + pt.skill(Skill::Sword).text + "\nLevel 2, Normal\n"));
+	CHECK(info.starts_with(skillText(pt.skill(Skill::Sword)) + "\nLevel 2, Normal\n"));
 	CHECK(info.find("Next rank: Expert at level 4") != std::string::npos);
 	CHECK(info.find("Fighter's highest rank: Expert") != std::string::npos);
 	CHECK(info.find("Next level: 3 skill points") != std::string::npos);

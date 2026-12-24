@@ -1,0 +1,36 @@
+# Plan weapon-armour-ranks: in Pagirys' south-east forest, the big wolf pack 45 m ahead; a party of level 10. Darius (1) a
+# champion, master in sword and heavy armour, a second sword in his pack; Rūta (2) a tracker, master of the bow; Bruno (3)
+# a cleric, expert mace; Eglė (4) an elementalist, expert staff. I: the pack and the Skills page.
+map pagirys
+at 420 425
+face 250
+time 11:00
+weather clear
+class 1 fighter_champion 10
+class 2 hunter_tracker 10
+class 3 missionary_cleric 10
+class 4 sorcerer_elementalist 10
+skill 1 sword master 7
+skill 1 heavy_armour master 7
+skill 1 bodybuilding normal 4
+wear 1 sword
+give 1 sword
+wear 1 plate_armour
+wear 1 iron_helm
+skill 2 bow master 7
+skill 2 dagger expert 4
+skill 2 light_armour expert 4
+wear 2 bow
+wear 2 dagger
+wear 2 dagger
+wear 2 leather_armour
+skill 3 mace expert 6
+skill 3 medium_armour expert 4
+skill 3 body normal 6
+wear 3 mace
+wear 3 mail_hauberk
+quick 3 heal
+skill 4 staff expert 5
+skill 4 fire normal 6
+wear 4 staff
+quick 4 fire_bolt

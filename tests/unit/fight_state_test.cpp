@@ -1469,3 +1469,65 @@ TEST_CASE("reputation: a kill in a sacred forest drops the Balts' good name, a h
 		CHECK(sacredHunt(f.tables, g, f.region.text).empty()); // once
 	}
 }
+
+// --- The bow master's two arrows, the grandmaster's shield (plan weapon-armour-ranks) ---
+
+TEST_CASE("weapon-armour-ranks: a bow master looses two arrows at one action, each its own roll") {
+	Range f(50.f); // the rat 14 m ahead
+	f.party.members[0].skills[static_cast<size_t>(Skill::Bow)] = {7, Rank::Master};
+	int selected = 0;
+	REQUIRE(f.fight.attack(f.who(), selected, 0, 0));
+	REQUIRE(f.fight.missiles().size() == 2);
+	CHECK(f.fight.missiles()[0].x != doctest::Approx(f.fight.missiles()[1].x)); // side by side
+	int hits = 0, differ = 0;
+	for (int i = 0; i < 40; i++) {
+		Range g(50.f);
+		g.fight = FightState(static_cast<std::uint64_t>(i) + 1);
+		g.enter("field");
+		g.party.members[0].skills[static_cast<size_t>(Skill::Bow)] = {7, Rank::Master};
+		REQUIRE(g.fight.attack(g.who(), selected, 0, 0));
+		const std::vector<FightState::Missile>& m = g.fight.missiles();
+		REQUIRE(m.size() == 2);
+		differ += m[0].hits != m[1].hits || m[0].damage != m[1].damage ? 1 : 0;
+		const int dealt = (m[0].hits ? m[0].damage : 0) + (m[1].hits ? m[1].damage : 0);
+		if (m[0].hits && m[1].hits) {
+			hits++;
+			g.fight.flyMissiles(g.who(), 2.f);
+			CHECK(g.fight.monsters()[0].health == 100 - dealt); // both land
+		}
+	}
+	CHECK(hits > 0);
+	CHECK(differ > 0);
+}
+
+TEST_CASE("weapon-armour-ranks: a master's free shot: the first arrow on the line, the second 3 degrees off") {
+	Range f;
+	f.party.members[0].skills[static_cast<size_t>(Skill::Bow)] = {7, Rank::Master};
+	REQUIRE(f.fight.shootFree(f.who(), 0, f.ahead(), 0));
+	REQUIRE(f.fight.missiles().size() == 2);
+	CHECK(f.fight.missiles()[0].dx == doctest::Approx(0.f));
+	CHECK(f.fight.missiles()[1].dx == doctest::Approx(std::sin(3.f * 3.14159f / 180.f)).epsilon(0.01));
+}
+
+TEST_CASE("weapon-armour-ranks: a grandmaster's shield halves a missile, a master's harness a quarter of the rest") {
+	Field f;
+	f.enter("field");
+	Character& darius = f.party.members[0];
+	darius.health = darius.healthMax = 100;
+	darius.skills[static_cast<size_t>(Skill::Shield)] = {10, Rank::Grandmaster};
+	darius.doll[static_cast<size_t>(Slot::OffHand)] = foundItem(f.tables, "round_shield");
+	FightState::Missile m;
+	m.left = 1.f;
+	m.from = {FightState::Caster::Kind::Monster, 0};
+	m.target = 0;
+	m.damage = 24;
+	m.hits = true;
+	f.fight.launch(m);
+	f.fight.flyMissiles(f.who(), 1.f);
+	CHECK(darius.health == 88);
+	darius.skills[static_cast<size_t>(Skill::HeavyArmour)] = {7, Rank::Master};
+	darius.doll[static_cast<size_t>(Slot::Body)] = foundItem(f.tables, "plate_armour");
+	f.fight.launch(m);
+	f.fight.flyMissiles(f.who(), 1.f);
+	CHECK(darius.health == 79); // 24, 12, 9
+}

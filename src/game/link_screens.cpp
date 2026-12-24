@@ -674,6 +674,11 @@ void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hov
 		tiles.push_back(ui::tile(l.options[i], style, static_cast<int>(i) == hoveredOption, false));
 		if (option != nullptr)
 			drawTileIcon(tiles.back(), *option);
+		if (option != nullptr && static_cast<int>(i) == hoveredOption && party_ != nullptr)
+			if (const std::string info =
+					lessonInfo(*partyTables_, party_->members[static_cast<size_t>(member())], *option);
+				!info.empty())
+				ui::info(l.options[i], info);
 	}
 	ui::beginText();
 	ui::textCenteredIn(titleFont_, label, title_.c_str(), ui::palette().ink);

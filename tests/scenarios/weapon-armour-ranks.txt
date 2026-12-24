@@ -1,0 +1,48 @@
+# Plan weapon-armour-ranks: a master of the sword drags a second one onto the doll's other hand; a master of the bow looses
+# two arrows at a wolf; the Stats and Skills pages say what the ranks do.
+map kernave
+size 960x540
+at 410 52
+face 275
+time 11:00
+weather clear
+class 1 fighter_champion 10
+skill 1 sword master 7
+skill 1 heavy_armour master 7
+skill 1 bow master 7
+wear 1 sword
+wear 1 plate_armour
+wear 1 bow
+give 1 sword
+wait 3
+expect worn 1 == 3
+key I
+wait 2
+shot pack
+drag 38 18 78 28
+wait 2
+expect worn 1 == 4
+shot two-swords
+click 13 66
+wait 2
+press 34.5 30 right
+wait 2
+shot stats
+release right
+click 23 66
+wait 2
+press 10 17 right
+wait 2
+shot skills
+release right
+key Escape
+wait 1
+key F5
+wait 2
+key F9
+wait 5
+expect worn 1 == 4
+wait 40
+attack
+wait 6
+shot arrows

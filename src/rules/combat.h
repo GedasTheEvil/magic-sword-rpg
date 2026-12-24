@@ -53,6 +53,10 @@ enum class Blow : std::uint8_t { None, Melee, Shot };
 [[nodiscard]] int blowAttack(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow);
 [[nodiscard]] int
 rollBlowDamage(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow, Rng& rng);
+// The armour class the blow meets: the target's `armour` less what the weapon skill's rank pierces (piercedArmour,
+// weapon_ranks.h).
+[[nodiscard]] int
+blowArmour(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow, int armour);
 // One typed part of a hit beside its physical damage (plan enchant-weapon-damage).
 struct DamagePart {
 	DamageType type = DamageType::Physical;
@@ -66,7 +70,8 @@ struct DamagePart {
 [[nodiscard]] std::vector<DamagePart>
 rollEnchantmentDamage(const Tables& tables, const Character& c, Blow blow, Rng& rng);
 // Seconds the character waits after the blow (MM's): its weapon's recovery (the fist's UNARMED_RECOVERY) less
-// SPEED_POINT of it a speed bonus point, at least MIN_RECOVERY of it.
+// SPEED_POINT of it a speed bonus point (Armsmaster's and the weapon skill's rank's too), at least MIN_RECOVERY of it.
+// Two weapons: the slower one's.
 [[nodiscard]] float
 recoverySeconds(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow);
 // The damage a monster takes of a hit (plan monster-resistances): its resistance to the type is the share it ignores,

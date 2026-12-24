@@ -106,6 +106,8 @@ skillsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 [[nodiscard]] std::string clickSkill(Character& c, Skill skill);
 // The right-click info of a skill's row: its name, what it does, its level and rank, the next rank and the level it
 // needs, the class's highest rank in it and the next level's cost.
+// Its name and what it does, each rank's part ("Expert: ...") on a line of its own.
+[[nodiscard]] std::string skillText(const SkillRow& row);
 [[nodiscard]] std::string skillInfo(const PartyTables& tables, const Character& c, Skill skill);
 
 // The Awards page in the grid's place (plan awards-page, MM's): the header (name and class) and one field panel of
@@ -239,9 +241,13 @@ struct DropTarget {
 	int member = -1; // Portrait: the character
 };
 
-// The doll position an item dropped on the doll goes to: its slot's; a ring the first free ring, else the first. -1
-// for an item that is not worn.
+// The doll position an item dropped on the doll goes to: its slot's; a ring the first free ring, else the first; a
+// second weapon the character may hold in the off hand (offHandFree) there while it is empty. -1 for an item that is
+// not worn.
 [[nodiscard]] int dollPositionFor(const Tables& tables, const Character& c, const ItemRow& item);
+// Whether the weapon could go to the off hand now (plan weapon-armour-ranks): the main hand's leaves it, the rank
+// allows it (offHandWeapon, weapon_ranks.h). dropTarget then takes the hand the pointer is nearer to.
+[[nodiscard]] bool offHandFree(const Tables& tables, const Character& c, const ItemRow& item);
 // Where the held item lands with the pointer at (x, y): the portrait under it (`portrait`, -1 for none: the party
 // bar's ui::portraitAt), else the item under the pointer in the grid when the held one brews into it (Mix, mixable in
 // alchemy.h; plan alchemy-base), or a held oil goes on it (Oil, oils in weapon_oils.h; plan weapon-oils; on the doll

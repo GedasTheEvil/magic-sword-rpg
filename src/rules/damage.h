@@ -51,10 +51,11 @@ constexpr std::array<DamageKind, DAMAGE_TYPES> DAMAGE_KINDS = {{
 }
 
 // The character's current resistance to the damage type (currentResistance, character_stats.h); for mind, spirit
-// and dark its class's flat percentage (plan light-path-resistances); 0 for a type it has none against.
+// and dark its class's flat percentage (plan light-path-resistances); for physical
+// what the worn body armour's rank cuts (physicalCut, weapon_ranks.h); 0 for a type it has none against.
 [[nodiscard]] int characterResistance(const Tables& tables, const Character& c, DamageType type);
 // The one way damage reaches a character: the amount less its resistance to the type, as a monster's (combat.h
-// resistedDamage: the points are the percent ignored, always, no roll; physical: none), taken off its health with
+// resistedDamage: the points are the percent ignored, always, no roll), taken off its health with
 // its conditions updated (unconscious, dead). Returns the damage taken.
 int damageCharacter(const Tables& tables, Character& c, DamageType type, int amount);
 

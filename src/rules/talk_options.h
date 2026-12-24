@@ -109,6 +109,10 @@ struct TalkOption {
 	int selected = 0
 );
 
+// A Learn or rank tile's info box (a right-click; plan weapon-armour-ranks): the skill and what its ranks do
+// (skillText), then where `c` stands in it ("Darius: level 4, Normal"). Empty for another tile.
+[[nodiscard]] std::string lessonInfo(const PartyTables& tables, const Character& c, const TalkOption& option);
+
 // A stable's tile for a coach to `place` (the region's shown name; plan coach): greyed, its price red, when the purse
 // is short. The building's, not a person's: taking it is the view's (coachTrip, links.h).
 [[nodiscard]] TalkOption coachOption(const CoachRoute& route, const std::string& place, const Party& party);

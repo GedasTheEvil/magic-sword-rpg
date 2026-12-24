@@ -241,3 +241,19 @@ TEST_CASE("rank-trainers: the price is fixed, Merchant or not; Meditation's rank
 	CHECK(egle.manaMax > manaMax);
 	CHECK(egle.mana == mana);
 }
+
+TEST_CASE("weapon-armour-ranks: a lesson's info box says what the ranks do and where the learner stands") {
+	Party p = party(0);
+	Character& c = p.members[0];
+	setSkill(c, Skill::Sword, 4, Rank::Normal);
+	setSkill(c, Skill::Axe, 0, Rank::Normal);
+	const auto info = [&](TalkOption::Kind kind, const char* id) {
+		return lessonInfo(shipped().party, c, {kind, id, "a tile"});
+	};
+	const std::string sword = info(TalkOption::Kind::Rank, "sword:expert");
+	CHECK(sword.starts_with("Sword\n"));
+	CHECK(sword.contains("\nExpert: each level takes 2% off the recovery."));
+	CHECK(sword.ends_with(": level 4, Normal"));
+	CHECK(info(TalkOption::Kind::Skill, "axe").ends_with(" does not know it"));
+	CHECK(info(TalkOption::Kind::Topic, "sword").empty());
+}

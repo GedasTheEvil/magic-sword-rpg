@@ -42,12 +42,14 @@ void updateMaxima(const Tables& tables, const PartyTables& partyTables, Characte
 // --- Armour class, attack, damage ---
 
 // Armour class, its parts: the worn items' armour values, their `armour` enchantments, the speed's bonus, and each
-// worn piece's armour skill level (light, medium, heavy, shield; MM7's normal rank: +1 a level).
+// worn piece's armour skill (light, medium, heavy, shield: armourSkillBonus, weapon_ranks.h) and what the rank of
+// the weapon in hand's guards (staff, sword, spear: weaponRanks).
 // With the gear, Stone Skin's too (plan magic-normal-spells).
 struct ArmourClass {
 	int items = 0, enchantments = 0, speed = 0, skills = 0, spells = 0;
+	int weapon = 0; // the weapon skill's rank (plan weapon-armour-ranks)
 	[[nodiscard]] int total() const {
-		return std::max(0, items + enchantments + speed + skills + spells);
+		return std::max(0, items + enchantments + speed + skills + spells + weapon);
 	} // never below 0
 };
 // With `gear` the current one; without, the base: no enchantment and the base speed's bonus.
@@ -61,11 +63,17 @@ struct Attack {
 	int spells = 0; // Bless's (plan magic-normal-spells) or a potion's
 	int spellDamage = 0; // a potion's on the damage (plan alchemy-master)
 	int armsmaster = 0, armsDamage = 0; // Armsmaster's attack and damage bonus (plan passive-skills)
+	int rankDamage = 0; // the weapon skill's rank on the damage (weaponRanks, plan weapon-armour-ranks)
+	int rankSpeed = 0; // ...in speed points off the recovery
+	int pierce = 0; // ...the percent of the target's armour class that does not count
+	int arrows = 1; // ...a shot's
 	int might = 0; // melee only: the current might's bonus on the damage
 	int damageMin = 0, damageMax = 0; // at least 1
+	// What the damage has on top of the dice.
+	[[nodiscard]] int damageBonus() const { return might + armsDamage + spellDamage + rankDamage; }
 	[[nodiscard]] int bonus() const { return weapon + accuracy + skill + spells + armsmaster; }
 };
-// Melee: the main-hand weapon's (and an off-hand weapon's dice too); the fist (1 to 3) without one.
+// Melee: the main-hand weapon's (and an off-hand weapon's dice and attack bonus too); the fist (1 to 3) without one.
 [[nodiscard]] Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const Character& c);
 // The ranged weapon's (bow, crossbow): its dice alone, no might (MM7's).
 [[nodiscard]] Attack rangedAttack(const Tables& tables, const PartyTables& partyTables, const Character& c);

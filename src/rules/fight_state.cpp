@@ -6,6 +6,7 @@
 #include "damage.h"
 #include "hirelings.h"
 #include "item.h"
+#include "weapon_ranks.h"
 #include "../core/logger.h"
 #include "../world/map_lines.h"
 #include <algorithm>
@@ -13,6 +14,7 @@
 #include <format>
 #include <limits>
 #include <map>
+#include <numbers>
 #include <set>
 #include <string>
 #include <utility>
@@ -23,6 +25,9 @@ constexpr float SHOULDER = 0.8f; // of its height: where a monster's arrow leave
 constexpr float ARROW_UNDER_EYE = 0.3f; // metres: ...and where it comes, under the view
 constexpr float ARROW_SPEED = 40.f; // metres a second
 constexpr float MISS_SPREAD = 0.15f; // a missing shot flies this far off (a share of the way), sideways and up
+constexpr float SECOND_ARROW =
+	0.15f; // metres beside the first, a bow master's second arrow (plan weapon-armour-ranks)...
+constexpr float SECOND_ARROW_DEG = 3.f; // ...and how far it turns off a free shot's line
 constexpr float BOW_DROP = 0.2f; // metres under the eye an arrow starts
 // A free shot (plan free-shot).
 constexpr float FREE_STEP = 0.1f; // metres: it tests its way for the ground and the monsters in steps this long
@@ -398,7 +403,9 @@ void FightState::landOnCharacter(const FightParty& p, const Missile& shot) {
 		say(std::format("{} misses {}", row.name, c.name));
 		return;
 	}
-	const int taken = damageCharacter(*p.tables, c, shot.type, shot.damage);
+	// A grandmaster's shield first (plan weapon-armour-ranks), then the resistance.
+	const int past = resistedDamage(shot.damage, missileCut(*p.tables, c));
+	const int taken = damageCharacter(*p.tables, c, shot.type, past);
 	const std::string ill = inflict(*p.tables, *p.partyTables, c, row, p.minutes, rng_);
 	say(std::format("{} hits {} for {}{}{}", row.name, c.name, taken, ill, breaks(p, c, row)));
 	LOG_INFO("fight", std::format("{} hits {} for {}: health {}", row.name, c.name, taken, c.health));
@@ -528,45 +535,58 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 		return true;
 	if (blow == Blow::Melee && c.conditions.test(static_cast<size_t>(Condition::Insane)))
 		target = anyInReach(p, target);
-	const Monster& m = monsters_.all[static_cast<size_t>(target)];
-	const bool hits = rollHit(blowAttack(*p.tables, pt, c, blow), m.row->armour, rng_);
-	const int damage = hits ? rollBlowDamage(*p.tables, pt, c, blow, rng_) : 0;
-	std::vector<DamagePart> extra = hits ? rollEnchantmentDamage(*p.tables, c, blow, rng_) : std::vector<DamagePart>{};
 	spend(p, actor, blow, now);
 	if (blow == Blow::Shot) {
 		sound(FightEvent::Kind::Release);
-		Missile shot;
-		shot.x = party0.x;
-		shot.y = party0.eye - BOW_DROP;
-		shot.z = party0.z;
-		float tx = m.x - shot.x, ty = m.y + m.row->size * 0.3f - shot.y, tz = m.z - shot.z;
-		const float d = std::sqrt(tx * tx + ty * ty + tz * tz);
-		if (!hits) { // it flies past
-			tx += -tz * MISS_SPREAD * (rng_.chance(0.5f) ? 1.f : -1.f);
-			ty += d * MISS_SPREAD * 0.5f;
-		}
-		const float len = std::sqrt(tx * tx + ty * ty + tz * tz);
-		shot.dx = tx / len;
-		shot.dy = ty / len;
-		shot.dz = tz / len;
-		shot.left = hits ? d : std::min(d * 1.5f, CombatTuning::SHOT_RANGE);
-		shot.target = target;
-		shot.from = {Caster::Kind::Member, actor};
-		shot.damage = damage;
-		shot.extra = std::move(extra);
-		shot.hits = hits;
-		launch(shot);
+		const int arrows = rangedAttack(*p.tables, pt, c).arrows; // plan weapon-armour-ranks
+		for (int k = 0; k < arrows; k++)
+			shootAt(p, actor, target, k);
 		return true;
 	}
+	const Monster& m = monsters_.all[static_cast<size_t>(target)];
 	sound(FightEvent::Kind::Swing);
-	if (!hits) {
+	if (!rollHit(blowAttack(*p.tables, pt, c, blow), blowArmour(*p.tables, pt, c, blow, m.row->armour), rng_)) {
 		say(std::format("{} misses {}", c.name, m.row->name));
 		monsters_.hit(world_, target, 0);
 		return true;
 	}
+	const int damage = rollBlowDamage(*p.tables, pt, c, blow, rng_);
+	const std::vector<DamagePart> extra = rollEnchantmentDamage(*p.tables, c, blow, rng_);
 	sound(FightEvent::Kind::Hit);
 	strike(p, target, c.name, "hits", damage, DamageType::Physical, extra);
 	return true;
+}
+
+void FightState::shootAt(const FightParty& p, int actor, int target, int nth) {
+	const Character& c = p.party->members[static_cast<size_t>(actor)];
+	const Monster& m = monsters_.all[static_cast<size_t>(target)];
+	const int armour = blowArmour(*p.tables, *p.partyTables, c, Blow::Shot, m.row->armour);
+	Missile shot;
+	shot.hits = rollHit(blowAttack(*p.tables, *p.partyTables, c, Blow::Shot), armour, rng_);
+	if (shot.hits) {
+		shot.damage = rollBlowDamage(*p.tables, *p.partyTables, c, Blow::Shot, rng_);
+		shot.extra = rollEnchantmentDamage(*p.tables, c, Blow::Shot, rng_);
+	}
+	const PartySpot party = spot(p);
+	const float aside = std::max(std::hypot(m.x - party.x, m.z - party.z), 0.01f);
+	const float shift = SECOND_ARROW * static_cast<float>(nth) / aside;
+	shot.x = party.x - (m.z - party.z) * shift;
+	shot.y = party.eye - BOW_DROP;
+	shot.z = party.z + (m.x - party.x) * shift;
+	float tx = m.x - shot.x, ty = m.y + m.row->size * 0.3f - shot.y, tz = m.z - shot.z;
+	const float d = std::sqrt(tx * tx + ty * ty + tz * tz);
+	if (!shot.hits) { // it flies past
+		tx += -tz * MISS_SPREAD * (rng_.chance(0.5f) ? 1.f : -1.f);
+		ty += d * MISS_SPREAD * 0.5f;
+	}
+	const float len = std::sqrt(tx * tx + ty * ty + tz * tz);
+	shot.dx = tx / len;
+	shot.dy = ty / len;
+	shot.dz = tz / len;
+	shot.left = shot.hits ? d : std::min(d * 1.5f, CombatTuning::SHOT_RANGE);
+	shot.target = target;
+	shot.from = {Caster::Kind::Member, actor};
+	launch(shot);
 }
 
 bool FightState::fumbled(const FightParty& p, int actor, Blow blow, int now) {
@@ -630,14 +650,22 @@ bool FightState::shootFree(const FightParty& p, int selected, const ViewRay& ray
 	shot.dz = tz / d;
 	shot.left = CombatTuning::SHOT_RANGE;
 	shot.from = {Caster::Kind::Member, actor};
-	// The damage is rolled with the bow it leaves, whatever the hand holds when it lands.
-	shot.damage = rollBlowDamage(*p.tables, *p.partyTables, c, Blow::Shot, rng_);
-	shot.extra = rollEnchantmentDamage(*p.tables, c, Blow::Shot, rng_);
-	shot.attack = blowAttack(*p.tables, *p.partyTables, c, Blow::Shot);
+	const Attack bow = rangedAttack(*p.tables, *p.partyTables, c);
+	shot.attack = bow.bonus();
+	shot.pierce = bow.pierce;
 	shot.hits = true;
 	shot.free = true;
 	shot.speed = ARROW_SPEED;
-	launch(shot);
+	const Missile first = shot;
+	for (int k = 0; k < bow.arrows; k++) { // two by a master (plan weapon-armour-ranks), the first on the line
+		const float turn = SECOND_ARROW_DEG * static_cast<float>(k) * std::numbers::pi_v<float> / 180.f;
+		shot.dx = first.dx * std::cos(turn) - first.dz * std::sin(turn);
+		shot.dz = first.dx * std::sin(turn) + first.dz * std::cos(turn);
+		// The damage is rolled with the bow it leaves, whatever the hand holds when it lands.
+		shot.damage = rollBlowDamage(*p.tables, *p.partyTables, c, Blow::Shot, rng_);
+		shot.extra = rollEnchantmentDamage(*p.tables, c, Blow::Shot, rng_);
+		launch(shot);
+	}
 	return true;
 }
 
@@ -654,7 +682,7 @@ int FightState::monsterAt(float x, float y, float z) const {
 bool FightState::hitFree(const FightParty& p, Missile& m, int i) {
 	const MonsterRow& row = *monsters_.all[static_cast<size_t>(i)].row;
 	const std::string& who = p.party->members[static_cast<size_t>(m.from.index)].name;
-	if (!rollHit(m.attack, row.armour, rng_)) {
+	if (!rollHit(m.attack, piercedArmour(row.armour, m.pierce), rng_)) {
 		m.hits = false;
 		say(std::format("{} misses {}", who, row.name));
 		monsters_.hit(world_, i, 0);

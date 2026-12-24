@@ -395,6 +395,31 @@ listed at all. The skills:
 A skill's effect comes with the plan that uses it; the table lists them all. What each skill, rank, spell, condition and
 resistance does today, who teaches it and which plan fills the gap: [skills-audit.md](skills-audit.md).
 
+**What the ranks of the weapon and armour skills do** (plan
+[weapon-armour-ranks](plan/weapon-armour-ranks.feature.md), after MM7; numbers open to change). L is the level
+with the class's bonus. Normal: attack + L with the weapon, armour class + L with the armour worn. Each rank adds to the
+ones before:
+
+| Skill | Expert | Master | Grandmaster |
+|---|---|---|---|
+| sword | L speed points off the recovery | a second sword in the off hand | armour class + L |
+| dagger | a dagger in the off hand | damage + L | damage + L again |
+| axe | L speed points off | damage + L | pierces armour |
+| spear | damage + L | the two-handed spear in one hand | armour class + L |
+| mace | damage + L | pierces armour | damage + L again |
+| staff | armour class + L | damage + L | damage + L again |
+| bow | L speed points off | two arrows a shot | damage + L |
+| crossbow | L speed points off | damage + L | pierces armour |
+| light armour | its L x 1.5 | x 2 | fire, air, water, earth resistance + L |
+| medium armour | x 1.5 | x 2 | a third off physical damage |
+| heavy armour | x 1.5 | x 1.5, a quarter off physical damage | half off physical damage |
+| shield | x 1.5 | x 2 | half off a missile's damage |
+
+A speed point is 2% (as Armsmaster's), all of them never below 30% of the recovery. Piercing: 2% of the target's armour
+class a level does not count, at most half. A weapon in the off hand adds its dice and its attack bonus, the recovery is
+the slower weapon's; dropped on the paper doll it goes to the hand it is nearer to. The skill's text (Skills page, and a
+right-click on a teacher's tile) says what each rank does.
+
 Misc skill rules (the user, 2026-12-20), MM7's with its rank factor (normal 1, expert 2, master 3, grandmaster 5;
 power = level x factor): Bodybuilding + power x the class's health gain, Meditation + power x its mana gain (maxima
 only); Learning + (9 + power) % experience; Armsmaster, any weapon: normal attack + level, expert also shorter

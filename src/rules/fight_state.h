@@ -123,6 +123,7 @@ class FightState {
 		bool free = false;
 		bool falling = false;
 		int attack = 0;
+		int pierce = 0; // percent of the monster's armour class that does not count (plan weapon-armour-ranks)
 		float speed = 0.f; // metres a second
 	};
 	// A spell's missiles fly this fast, metres a second.
@@ -308,6 +309,9 @@ class FightState {
 	// Member `actor` acted: its recovery starts, its portrait flashes.
 	void spend(const FightParty& p, int actor, Blow blow, int now);
 	// The cursed one's action came to nothing (fumbles, afflictions.h): its recovery starts all the same.
+	// The actor's arrow at `target`, rolled now, landing later: the `nth` of the shot (a bow master's second flies
+	// beside).
+	void shootAt(const FightParty& p, int actor, int target, int nth);
 	bool fumbled(const FightParty& p, int actor, Blow blow, int now);
 	// An insane one's blow: a random living monster it can reach, whichever way it looks; none: `fallback`.
 	int anyInReach(const FightParty& p, int fallback);
