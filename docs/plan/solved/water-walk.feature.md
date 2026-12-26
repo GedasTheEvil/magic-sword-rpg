@@ -1,11 +1,11 @@
 # Water Walk: the party walks over deep water
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [magic-expert](magic-expert.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [magic-expert](../magic-expert.feature.md) first.
 
 ## Idea
 
 Decided by the user (2026-12-15): Water Walk (water, expert): the party walks over deep water. Split from
-[magic-expert](magic-expert.feature.md): it changes the movement, not only a table. May be implemented without
+[magic-expert](../magic-expert.feature.md): it changes the movement, not only a table. May be implemented without
 the user (2026-12-23: "drafts AND the implementation").
 
 ## Plan

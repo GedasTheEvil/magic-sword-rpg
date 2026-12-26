@@ -1,10 +1,10 @@
 # Lights of the night: the party's light, lit windows, the fire altar
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio low, needs nothing first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio low, needs nothing first.
 
 ## Idea
 
-Left out of plan [time-of-day](solved/time-of-day.feature.md) ("welcome if cheap; else a follow-up draft"). Since that plan
+Left out of plan [time-of-day](time-of-day.feature.md) ("welcome if cheap; else a follow-up draft"). Since that plan
 the outdoor night is dark blue under the moon (`dayAt` in `world/daylight.*`), the flames' point lights already shine
 (`addFlameLights` in `game/main.cpp`), but nothing else lights the village after dusk.
 

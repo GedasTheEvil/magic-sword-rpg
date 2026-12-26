@@ -1,13 +1,13 @@
 # Alchemy: the grey potion and regeneration over time
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md), [weapon-oils](solved/weapon-oils.feature.md), [magic-expert-effects](magic-expert-effects.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-20, size M, prio low, needs [alchemy-base](alchemy-base.feature.md), [weapon-oils](weapon-oils.feature.md), [magic-expert-effects](../magic-expert-effects.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-20: white + dark makes a grey potion, at master (below: the explosion, plan alchemy-base). Grey is
 neither side: its mixes give effects other than white's or dark's, over time. Grey + sky-blue is mana, grey + rose health,
 back over a while. A part of the master rank a Herbalist can reach today. Refined 2026-12-24 by the skill audit
-([skills-audit.md](../skills-audit.md)); may be implemented without the user, numbers open to change.
+([skills-audit.md](../../skills-audit.md)); may be implemented without the user, numbers open to change.
 
 ## Plan
 

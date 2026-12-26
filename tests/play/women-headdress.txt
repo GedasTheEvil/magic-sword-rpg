@@ -1,6 +1,0 @@
-# Play-test of plan women-headdress: Ritterburg's street, beside Ottilie (veil); Walburga walks further east.
-map ritterburg
-at 258 268
-face 80
-time 11:00
-weather clear

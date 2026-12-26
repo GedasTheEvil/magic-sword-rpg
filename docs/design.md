@@ -191,7 +191,7 @@ little sister, Eivilė. The hill fort's sides are turf, rock shows at the bat ca
 Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, not only quest items: alchemy turns them
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
 reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/solved/alchemy-base.feature.md),
-[alchemy-elements](plan/solved/alchemy-elements.feature.md), [alchemy-grey](plan/alchemy-grey.feature.md),
+[alchemy-elements](plan/solved/alchemy-elements.feature.md), [alchemy-grey](plan/solved/alchemy-grey.feature.md),
 [alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](plan/solved/weapon-oils.feature.md)):
 five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (the Essence of
 magic), rose (the Essence of health), yellow (the Essence of poison: an element, no use alone), white and dark (the polarity). A raw essence drunk restores 3 mana or health, whatever its power. An
@@ -275,7 +275,7 @@ numbers the agent's, open to change). Each a mix at master; the first four timed
 * Skaistė, the charm seller in Kernavė, has two Potions of the falcon and two of oak bark (power 20), for a party with no
   master yet. Milda in Medvėgalis trains the master's rank; a Herbalist's class allows it once promoted.
 
-**Grey potions** (the user, 2026-12-20; plan [alchemy-grey](plan/alchemy-grey.feature.md); the names and numbers the
+**Grey potions** (the user, 2026-12-20; plan [alchemy-grey](plan/solved/alchemy-grey.feature.md); the names and numbers the
 agent's, open to change). White + dark = the Grey potion, at master; alone it only tastes of ash. Its mixes, at master too:
 
 | Potion | Mix | Does |
@@ -990,7 +990,7 @@ and villagers take none.
 
 Water (plan first-person-movement, the implementer's choice, open to change): the party wades in water up to 1 m deep
 (its footsteps splash); deeper water stops it as a shore does. No swimming yet; drowning, if ever, is its own plan.
-Under Water Walk (plan [water-walk](plan/water-walk.feature.md)) the party walks on the water, its soles 0.15 m under the
+Under Water Walk (plan [water-walk](plan/solved/water-walk.feature.md)) the party walks on the water, its soles 0.15 m under the
 surface, from where it is that deep; monsters still stop at the shore. 10 game minutes before the end, out over deep water, the
 message line warns. When it ends there the water carries the party back to where it last stood on the ground of this map
 (saved; else the nearest shore), also from the foot of a bank too steep to climb: a short fade, a tenth of everyone's maximum health lost, never the last point.

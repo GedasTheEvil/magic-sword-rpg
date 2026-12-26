@@ -140,11 +140,11 @@ a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state
 | [magic-expert](plan/magic-expert.feature.md) | 11 expert spells |
 | [magic-expert-effects](plan/magic-expert-effects.feature.md) | 8 expert spells, fire's among them |
 | [monster-conditions](plan/monster-conditions.feature.md) | 4 expert spells, mace and staff at master (done) |
-| [water-walk](plan/water-walk.feature.md) | 1 expert spell |
+| [water-walk](plan/solved/water-walk.feature.md) | 1 expert spell |
 | [monster-spells](plan/solved/monster-spells.feature.md) (done) | unused: resistances; poisoned, cursed, paralysed |
 | [dungeon-chests](plan/dungeon-chests.feature.md) | nothing to find, nothing to trap |
 | [traps-secret-doors](plan/traps-secret-doors.feature.md) | dead: perception, disarm traps |
-| [alchemy-grey](plan/alchemy-grey.feature.md) | the rest of alchemy at master |
+| [alchemy-grey](plan/solved/alchemy-grey.feature.md) | the rest of alchemy at master |
 | [magic-master](plan/magic-master.feature.md), [magic-master-self](plan/magic-master-self.feature.md) | 18 master spells, from scrolls until the path |
 
 On hold, tied to the path or the third tier: [magic-master-teachers](plan/magic-master-teachers.feature.draft.opus.md),

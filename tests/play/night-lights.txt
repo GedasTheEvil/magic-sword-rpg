@@ -1,9 +1,0 @@
-# Plan night-lights: Laumkiemis at 22:00 in September, dark already: the lantern on the ground, the lit windows, the
-# Guild of Fire's altar to the north-east. Z: Egle's Torchlight, brighter and farther than the lantern.
-map pagirys
-at 243 282
-face 320
-date 14 9 1250
-time 22:00
-weather clear
-quick 4 torchlight

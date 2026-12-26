@@ -1,7 +1,0 @@
-# Plan night-lights: Ritterburg's main street at 22:00: every storey's windows lit; past midnight only the Order's burn.
-map ritterburg
-at 290 301
-face 0
-date 14 9 1250
-time 22:00
-weather clear

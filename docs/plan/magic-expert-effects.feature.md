@@ -39,7 +39,7 @@ Cells: expert, master, grandmaster.
 * **hold_soul**: `updateHealthConditions` does not set dead: health stops at minus endurance + 1.
 * **regen**: the amount of health every 10 game minutes while not dead or stoned, never past the maximum; an unconscious
   one can wake. Counted in `world_update` as `drainConditions` counts, over a rest and a journey too. Plan
-  [alchemy-grey](alchemy-grey.feature.md) uses it; `SpellEffect::Regen`, the buff's amount the health.
+  [alchemy-grey](solved/alchemy-grey.feature.md) uses it; `SpellEffect::Regen`, the buff's amount the health.
 * Buffs are saved as they are (`Buff`): check an old build's save still loads (unknown spell ids skipped).
 * Items, prices, pictures as plan magic-expert says. Sold: fire at Ugnė (L, stones) and Gintarė (K, stones and books);
   Wind Wall Audrius, Vėjas; Icy Breath Rusnė; Slow Mending Hedwig (book); all books Ambrosius (R); scrolls of Bursting

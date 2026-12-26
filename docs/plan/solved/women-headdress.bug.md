@@ -1,6 +1,6 @@
 # Headscarves look like helmets, the Germanic veil has holes, the Slavic collar is a blob
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6). No decision of the user is needed.
 

@@ -1,2 +1,0 @@
-# Plan map-music: the main menu first (its track); New game, Enter: Pagirys fades to its own.
-party menu

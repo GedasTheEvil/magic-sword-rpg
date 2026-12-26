@@ -1,6 +1,6 @@
 # Music: one soundtrack per map, free medieval, Baltic, Slavic and dungeon tracks
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-19, size M, prio high, needs [soundscape](solved/soundscape.tooling.md), [map-common](solved/map-common.tooling.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-19, size M, prio high, needs [soundscape](soundscape.tooling.md), [map-common](map-common.tooling.md) first.
 
 ## Idea
 
@@ -29,7 +29,7 @@ Wanted: semi-ambient, calm, looping well, not tavern jigs. Two tracks of each ty
 * Files: `media/sounds/music/<type>_<n>.ogg` (`medieval_1`, `baltic_1`, `slavic_1`, `dungeon_1`, ...), fetched and
   converted by a `tools/audio/map_music.py` with a table (url, author, licence), which writes
   `media/sounds/music/CREDITS.md` (the dungeon-crawl pattern). Drop the dungeon-crawl tracks not used.
-* Credits: CC-BY tracks need their line in the credits page (plan [credits](solved/credits.feature.md)).
+* Credits: CC-BY tracks need their line in the credits page (plan [credits](credits.feature.md)).
 * docs/development.md (media/sounds line), design.md: a Music line (one track per map, the types).
 
 ## Decisions (2026-12-26)
