@@ -286,7 +286,7 @@ TEST_CASE("magic-master: Way Home's towns: the coach stops of the regions the pa
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables);
 	MapStates maps;
-	const std::string cave = Paths::findDir(MAPS_DIR, "bog-cave");
+	const std::string cave = Paths::findDir(CONTENT_DIR "maps", "bog-cave");
 	CHECK(homeTowns(*tables, maps, cave).empty());
 	for (const char* region : {"pagirys", "kernave"}) {
 		const std::optional<Region> r = loadRegion(siblingMap(cave, region), *tables, errors);

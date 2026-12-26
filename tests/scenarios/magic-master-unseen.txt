@@ -1,0 +1,19 @@
+# magic-master: Unseen: the party walks up to the old bear and it stays where it is; an arrow, and it comes.
+map belozersk
+at 385 76
+face 0
+quick 4 unseen
+skill 4 air master 7
+wait 1
+key 4
+key Z
+wait 1
+expect mana 4 >= 0
+walk forward 16
+wait 2s
+shot near
+expect hostile == 0
+attack
+wait 30
+shot seen
+expect hostile == 1

@@ -52,6 +52,38 @@ Cells: master, grandmaster (`-` at normal and expert).
 `tests/unit/magic_test.cpp`, `fight_state_test.cpp`: each effect's numbers and refusals; the scroll casts at master level 7;
 Unseen ends at a blow; Way Home only to a visited town; no spell above 11 slots; saves with each buff on.
 
+## As built (the implementer's choices, open to change)
+
+* Burning Cloak lasts 3 minutes a level at master, not 1: 21 s of play from a scroll, eight burns of 11. It burns enemies
+  alone: no guard, villager or beast that means no harm, no calmed one.
+* Falling Fire: the balls lie denser towards the target, about a third of them strike it. A roof takes a ball.
+* Sea of Flames: ahead only, 60 degrees to each side of the look, as Turn Undead.
+* Ice Burst's slow is a `condition` cell. Crushing Air reaches 30 m or as far as a bow, in line of sight; no trees stop it.
+* Unseen: also one after the party (a map entered while it lasts) forgets it. A chest's lid ends it, a corpse's loot not.
+* Way Home offers the regions the party has been to, not only those whose town it saw; the one it is in too.
+* Prices: Crushing Air and Stone Rain 20 x mana (400, 500; sticks 340, 425), the others 13 x: at 13 a hoard of five Crushing
+  Airs would have felled the old bear for about the quest's own reward.
+* Soften Stone: neither sold nor found (`treasure` 0).
+* The signs on the sticks are the implementer's.
+
+| Cast | Damage | Every | A second | Mana | Gold a cast (value) |
+|---|---|---|---|---|---|
+| Thunderbolt, expert 10 | 45 | 2.5 s | 18 | 10 | - |
+| Flying Stone, expert 10 | 50 | 3 s | 16.7 | 9 | - |
+| Ice Spear, expert 10 | 39 | 3 s | 13 | 8 | - |
+| Blight, expert 10 | 36 | 3 s | 12 | 7 | - |
+| Bursting Flame, expert 10 | 35, all in 3 m | 3 s | 11.7 | 9 | - |
+| Crushing Air, scroll at 7 | 50 | 3 s | 16.8 | - | 400 (stick 340) |
+| Stone Rain, scroll at 7 | 27, all in 5 m | 3 s | 9 | - | 500 (stick 425) |
+| Ice Burst, scroll at 7 | 29, all in 5 m, slowed | 3 s | 9.8 | - | 285 (stick 245), found only |
+| Falling Fire, scroll at 7 | FFX | 3 s | FFY | - | 260 (stick 220), found only |
+| Sea of Flames, scroll at 7 | 19, all in sight | 3 s | 6.3 | - | 325 (stick 275) |
+| Burning Cloak, scroll at 7 | 11 a burn, 88 in all, all in 3 m | 3 s | 3.7 | - | 195 (stick 165), found only |
+| for comparison: Thunderbolt scroll at 5 | 22 | 2.5 s | 9 | - | 135 |
+
+The pack leader has 64 health, the wolves 26, the old bear 260: one bought scroll fells no leader (50, at most 82), a Stone Rain
+fells the plain wolves within 5 m of where it hits.
+
 ## Play-test
 
 * `tests/play/magic-master.txt`: all nine scrolls and sticks in the packs, letters, Latin and rune lore known, wolves near.

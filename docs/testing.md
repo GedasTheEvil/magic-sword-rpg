@@ -99,6 +99,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `alchemy-grey` | a master brews the grey potion and its two, drinks both; health and mana come back over a rest, a save between (plan alchemy-grey) |
 | `water-walk` | Out over Belozersk's white lake under Water Walk, saved and loaded there; its end puts the party back on the shore (plan water-walk) |
 | `magic-expert-effects` | Bursting Flame, Circle of Flames and Icy Breath at the rats, the fire page (plan magic-expert-effects) |
+| `magic-master`, `-unseen`, `-home` | Falling Fire, Burning Cloak and Crushing Air at the wolves; Unseen up to the old bear, an arrow ends it; Way Home out of the fire proving grounds with a cook, a follower and a quest, and on (plan magic-master) |
 | `monster-conditions` | the old bear stunned, frightened off and back, calmed home, killed (plan monster-conditions) |
 | `spell-scrolls` | Darius, no magic: a Fire Bolt scroll refused (no letters), a rune stick aimed, dropped with Escape, aimed again and cast with Q (plan spell-scrolls) |
 | `training-hall` | Gedgaudas trains the selected character's next level for gold, up to 10; refuses without the experience (plan training-hall) |

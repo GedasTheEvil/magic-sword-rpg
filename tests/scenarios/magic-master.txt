@@ -1,0 +1,38 @@
+# magic-master: Falling Fire on the wolves in Pagirys' south-east (they come), Burning Cloak with them round the party, Stone Rain
+# from a rune stick, dropped on Darius' figure; the scrolls and sticks in the grid.
+map pagirys
+at 438 436
+face 266
+class 1 fighter 9
+class 2 sorcerer 9
+class 3 sorcerer 9
+class 4 sorcerer 9
+skill 2 fire master 7
+skill 3 fire master 7
+skill 4 air master 7
+quick 2 falling_fire
+quick 3 burning_cloak
+quick 4 crushing_air
+give 1 rune_stick_stone_rain
+give 1 scroll_way_home
+give 1 rune_stick_falling_fire
+give 1 scroll_crushing_air
+wait 1
+expect alive > 8
+key 2
+key Z
+wait 90
+shot rain
+key 3
+key Z
+wait 2s
+shot cloak
+expect corpses > 0
+key 4
+key Z
+wait 10
+shot strike
+key 1
+key I
+wait 2
+shot grid

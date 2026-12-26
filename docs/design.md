@@ -832,8 +832,9 @@ change): learned and cast by an expert of the school and above.
 | Mind | Free Limbs (paralysis, the bog ghost's), Dread (frightens), Calm |
 | Body | Body Resistance, Cure Poison, Blight, Slow Mending (health back every 10 minutes) |
 
-* An expert bolt does more damage a second than its school's normal one, at every rank, and less a point of mana: the
-  normal one stays the choice of a long day.
+* An expert bolt (Thunderbolt, Ice Spear, Flying Stone, Blight) does more damage a second than its school's normal one, at
+  every rank, and less a point of mana: the normal one stays the choice of a long day. Not so Bursting Flame on one
+  target: at skill 5 it does 6.1 a second against Fire Bolt's 6.7 and passes it from skill 7; its worth is the others near.
 * The cures take off a condition set in at most an hour a level ago (a day at master, any age at grandmaster).
 * Bursting Flame: 3 m round where it hits (4 at grandmaster), a wall too; whoever has something between is spared. No spell
   of the party's ever hurts the party (the ring: the user, 2026-12-22; the burst: the agent's choice).
@@ -854,9 +855,31 @@ change): learned and cast by an expert of the school and above.
   forgotten once it has been free of that kind for 60 seconds: no boss is held without end (a stun 3 + 1.5 seconds a
   minute). A slow does not wear off so: it still fights.
 * Ice Spear and Icy Breath slow whom they hurt by half for 5 seconds.
+* The master rank (plan [magic-master](plan/magic-master.feature.md); names and numbers the agent's, open to change): no
+  one can learn one yet (plan [magic-master-teachers](plan/magic-master-teachers.feature.draft.opus.md)), they are cast from
+  scrolls and rune sticks at level 7, master.
+
+| School | Spells |
+|---|---|
+| Fire | Falling Fire (12 balls out of the open sky round a target), Sea of Flames (every monster in sight, inside alone), Burning Cloak (burns every enemy within 3 m, every 3 seconds) |
+| Air | Crushing Air (one in sight, at once, past any tree), Unseen (no monster notices the party) |
+| Water | Ice Burst (a burst that slows), Way Home (to a town's coach stop) |
+| Earth | Stone Rain (a burst), Soften Stone (one turned to stone; nothing does that yet, nobody sells it) |
+
+* Falling Fire's balls fall within 8 m of the target, denser in the middle, one after another for 4 seconds; each burns all
+  within 2 m of where it lands. A roof takes a ball: whoever is under it is spared. Never the party.
+* Burning Cloak leaves alone whatever means no harm (beasts, guards, villagers) and the calmed. In turn mode once a round.
+* Unseen: no monster comes, one that hid keeps hiding, a shy beast stays; the hated party is let be. A blow, a shot, a spell at
+  a monster, a burn of the cloak or a chest opened ends it; refused while one is after the party. It hides from no trap, and
+  a rest near enemies stays refused.
+* Way Home asks which town: those of the regions the party has been to that have a coach stop, the one it is in too. No
+  day, no food, no gold; out of a cave as well; helpers and followers come along. Refused with an enemy within 30 m (the
+  rest's rule). No quest shuts the party in a place today; one that does must refuse this spell too.
 * Left out of MM's list on purpose: the great leap (a dungeon's way must stay the checker's) and recharging wands (none).
 * Rune stones: fire, air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A book costs 40
-  gold a mana, at least 160; a stone 15 % less; a scroll or a stick a third of the book or the stone.
+  gold a mana, at least 160; a stone 15 % less; a scroll or a stick a third of the book or the stone. A master's scroll
+  costs 13 gold a mana (Crushing Air and Stone Rain, bought as they can be, 20: a week's one must not fell the old bear
+  cheaply), its stick 15 % less, and has a look of its own (gilt); a shop has one of a kind.
 
 **Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](plan/solved/self-runes.feature.md))
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
