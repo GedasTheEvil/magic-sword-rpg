@@ -136,7 +136,7 @@ Saved data names things so that a content change keeps old saves loading (AGENTS
 * things placed on a map by their stable key: a `monster`, `forage` or `item` line's `id KEY` when given, else its row id and
   its ordinal among that row's lines (`rat:2`), and `#N` its number in the line's group (`rat:2#0`; `lineKey`,
   `groupKey`, `src/world/map_lines.h`); a villager by its walker line (`walker:villager:2`); a mover by its sector
-  and part (`gate:ceil`, `moverKey`); a struck spell mark by its id (`mark`, plan fire-proving-grounds); an opened chest by its id (`chest`, `chest-item` what is left in it, plan dungeon-chests). Never by the place in a vector or the line number.
+  and part (`gate:ceil`, `moverKey`); a struck spell mark by its id (`mark`, plan fire-proving-grounds); an opened chest by its id (`chest`, `chest-item` what is left in it, plan dungeon-chests); a trap or a secret door seen or spent by `chest:ID`, `floor:ID` or `door:SECTOR` (`trap`, plan traps-secret-doors). Never by the place in a vector or the line number.
 
 ## Save games
 

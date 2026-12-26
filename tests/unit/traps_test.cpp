@@ -3,7 +3,6 @@
 // the save, an old save, the checker, the shipped ones.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
-#include "../../src/rules/character_stats.h"
 #include "../../src/rules/chests.h"
 #include "../../src/rules/new_game.h"
 #include "../../src/rules/save_game.h"
@@ -236,7 +235,7 @@ TEST_CASE("traps-secret-doors: the needle stings who opens, the others hit all; 
 		Party sharp = plainParty();
 		for (Character& c : sharp.members) {
 			c.health = c.healthMax = 100;
-			c.resistance = {};
+			c.resist = {};
 			c.flatResist = {};
 		}
 		teach(sharp.members[3], Skill::Perception, Rank::Normal, 6);
@@ -294,7 +293,8 @@ TEST_CASE("traps-secret-doors: the worst roll takes at most a third of a full pa
 		int sum = 0;
 		for (Character c : defaultParty(shipped().party).members) {
 			c.level = level;
-			sum += maxHealth(shipped().tables, shipped().party, c);
+			updateMaxima(shipped().party, c);
+			sum += c.healthMax;
 		}
 		return sum;
 	};

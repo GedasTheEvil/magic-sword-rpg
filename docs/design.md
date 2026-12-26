@@ -851,7 +851,7 @@ renews, never stacks. The message line says when one ends.
 **As built** (plan magic-normal-spells, the implementer's choices, open to change):
 * Without See Life a monster's info hides its health ("? / max", an empty bar) and, below expert, its states.
 * The minimap shows monsters only under Far Sight: every living one as a red dot; the corpses (their loot) from
-  expert; the peaceful ones in yellow from master.
+  expert; the peaceful ones in yellow from master; at grandmaster armed traps (red) and shut secret doors (white) too.
 * Torchlight's radius by rank: 15, 20, 25, 30 m. Feather Fall prevents a fall's damage (Movement,
   Falling).
 * Turn Undead (the `undead` column of monsters.tsv): the undead in sight within 30 m flee for its length; at normal
@@ -1118,7 +1118,7 @@ keep where they stand when the party leaves the map: back on it, a door opened i
 (plan game-state-complete; one on its way moves on from there).
 
 **Chests** (plan dungeon-chests, 2026-12-24; the agent's choices, open to change; after MM). `chest ID X Z level N [yaw DEG]
-[gold DICE] [items N] [key ITEM] [holds ITEM...]` (indoors `X Y Z`; `holds` last), its front to the south at yaw 0.
+[gold DICE] [items N] [key ITEM] [trap KIND DIFFICULTY] [holds ITEM...]` (indoors `X Y Z`; `holds` last), its front to the south at yaw 0.
 Opened once with the use key or a click, from 2 m and in sight: gold into the purse (LEVEL d20 x 5 without its own dice; hired
 help takes its share), then N items (1) of the treasure level N (1 to 6, or the one below, as a corpse's; always so many)
 and those it `holds` into the selected one's pack, else the next one's with room. What finds no room stays, and is tried
@@ -1126,6 +1126,30 @@ again. `key`: some member must carry it. Rolled at the opening, not before. The 
 left; no new screen, nothing on the map screen. Placed: the bat cave's nook (level 1); the bog cave's dry nook (2) and peat
 bank (3, a healing potion); the fire proving grounds' east nook (3, a potion of fire resistance) and the hall of the
 bowls (2). The checker: on a dry floor or ground, in reach.
+
+**Traps and secret doors** (plan traps-secret-doors, 2026-12-26; the agent's choices, open to change). A thing has a
+difficulty, 1 to 20; a skill's power is its level x 1, 2, 3 by rank, a grandmaster's enough for anything (as Identify
+item). Enough or not: no roll. **Perception** is the party's best conscious member's and works by itself, in sight, from
+4 m (a chest) or 5 m; **disarm traps** is the selected character's.
+* The traps ([traps.tsv](../content/tables/traps.tsv)): poisoned needle (2d6 poison and poisoned, who opens only), flame
+  and frost (4d6), falling stones (3d8), foul air (2d6 body and weak), these the whole party. Resistances count; who
+  could perceive it alone takes half; it never does worse than unconscious. The worst roll is at most a third of a
+  party's health at the dungeon's level.
+* A chest's `trap KIND DIFFICULTY`: perceived, the hint names it and Space disarms it (the next Space opens), or sets it
+  off with too little power, the chest still shut; Shift + Space opens without trying. Not perceived: nothing tells of it,
+  it goes off and the chest opens.
+* A floor's `trap ID SECTOR KIND DIFFICULTY` (indoors, a sector at most 1.6 m wide, dry, no mover; no needle): a step on it
+  sets it off, once. Perceived: a plate shows (`trap_plate`), Space within 2 m disarms it or sets it off. Monsters never
+  set one off. Make it so the party can walk round it.
+* A secret door: `mover SECTOR ceil ... trigger use secret DIFFICULTY`, 1.6 m wide, 2.1 m high, no key, no `return`. Shut,
+  the wall's texture runs on over it. Perceived: a thin crack round it (`secret_line`) and a hint. Space opens it seen or
+  not; it never shuts again.
+* Far Sight at grandmaster: armed traps red, shut secret doors white on the minimap, in its radius, perceived or not.
+* The save keeps what is seen and spent. The checker: a trap's sector and kind, what a secret door hides is reachable, and
+  no monster, lying item, mark or exit (what a quest may need) only behind one.
+* Placed: the bat cave's chest (needle 2); the bog cave's nook (needle 4), peat bank (foul air 8), narrow way (stones 6),
+  a small peat room off the root chamber's east side (door 6, a chest of level 3); the fire proving grounds' east nook
+  (flame 8), way east (flame 5), a keeper's cell west of the hall of the first fire (door 8, a chest of level 3).
 
 **Spell marks** (plan fire-proving-grounds; for the other elements' proving grounds too). `mark ID DECOR X Y Z spell SPELL
 becomes DECOR|none [yaw DEG] [moves SECTOR...] [hint WORDS...] [says WORDS...]` (the last three, each to the next, at the

@@ -75,8 +75,8 @@ Learning costs `learn_price` (75 to 400 gold), the ranks 500 and 2000. "Ranks" s
 | identify monster | `monster_info.cpp:85` | the info's rows | Eitvilas L | Radko K / Tikhon B | works |
 | repair | `character.cpp:701` | power x 1, 2, 3, all | Skaistė K | Skaistė K / Gailius M | **unused**: only the ooze breaks gear, no map has one |
 | merchant | `shops.cpp:195`, at most 30 % | percent x 1, 2, 3; the most | 5 churches and temples | Father Savva B / Brother Ludger R | works |
-| perception | none | **dead** | Eitvilas L | Radko K / Tikhon B | plan traps-secret-doors |
-| disarm traps | none | **dead** | 5 taverns | Lyubava B / Kunigunde R | same; no trap, no chest |
+| perception | `traps.cpp` | power x 1, 2, 3, all | Eitvilas L | Radko K / Tikhon B | works (traps-secret-doors): difficulties 2 to 8 so far |
+| disarm traps | `traps.cpp` | power x 1, 2, 3, all | 5 taverns | Lyubava B / Kunigunde R | works; same |
 | bodybuilding | `character.cpp:46` | x 1, 2, 3, 5 | Hartwig K | Hartwig K / Tverdislav B | works |
 | meditation | `character.cpp:50` | x 1, 2, 3, 5 | 15 people | Morta K (members) / Almantas M | works |
 | learning | `character.cpp:54` | 9 + level x 1, 2, 3, 5 % | 5 churches and temples | Ambrosius R / Austėja M | works |

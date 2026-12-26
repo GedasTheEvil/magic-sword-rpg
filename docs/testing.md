@@ -119,6 +119,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `errand-gifts`, `-fire` | Skirmantas keeps his answer back and gives his pot, kept by a save; Vaidotas fills it with embers (plan errand-gifts) |
 | `fire-proving-grounds`, `-bowls`, `-save`, `-door` | Eglė's Fire Bolt burns the dry roots and the party walks through; three characters light the three bowls, the stone door rises; saved and loaded meanwhile, it opens all the same; in from Pagirys and out (plan fire-proving-grounds) |
 | `dungeon-chests` | the bat cave's chest opened: gold and an item, its lid up, the same after a load (plan dungeon-chests) |
+| `traps-secret-doors`, `-blind`, `-plate`, `-hollow`, `-cell` | a chest's needle disarmed, and not told of without the skills; a floor plate walked round and stepped on; two secret doors, perceived and not; saved and loaded (plan traps-secret-doors) |
 | `wolves` | by Kernavė's north forest one wolf sees the party, the whole pack comes and bites, then dies (plan wolves) |
 | `monster-spells` | the bog ghost's spell in the info box, its breath flying and landing; saved and loaded (plan monster-spells) |
 | `monster-loot` | the bog's dead killed and looted: gold and items (plan monster-loot) |
@@ -201,7 +202,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
 | `wheel X Y N` | Turn the mouse wheel N notches there (up above 0, down below; plan talk-tiles-fit: the talk's tile pages). The pointer moves there. |
 | `mouse DX DY` | Move the mouse by DX, DY pixels (right and down above 0; plan free-look-screen-turn): in free look it turns the view. |
-| `use` | Use what is in reach: loot a corpse, talk to a walker, use a door, open a chest, pick a forage plant: `key Space` (F does the same). |
+| `use` | Use what is in reach: loot a corpse, talk to a walker, use a door, open or disarm a chest, disarm a floor trap, pick a forage plant: `key Space` (F does the same). |
 | `attack` | The next ready character attacks the closest monster in view: `key Q` (plan monster-combat). |
 | `kill` | Kill the living monster nearest the party (its experience shared): the debug `key K`. |
 | `respawn` | The map's monsters back, its kills forgotten: the debug `key F6`. |
@@ -270,6 +271,8 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `walkers` | the villagers walking the streets; 0 once attacked (they turn monster, plan village-walkers) |
 | `plants` | the forage plants on the map not yet picked (plan foraging) |
 | `chests` | the chests on the map not yet opened (plan dungeon-chests) |
+| `traps` | the traps on the map still armed (plan traps-secret-doors) |
+| `found` | the traps and secret doors on the map the party has perceived or used (plan traps-secret-doors) |
 | `reputation` | the party's reputation with the faction of the land it is in, 0 in nobody's (plan reputation) |
 | `quests` | the quests given and not done (plan village-quests) |
 | `quests_done` | the quests done |
