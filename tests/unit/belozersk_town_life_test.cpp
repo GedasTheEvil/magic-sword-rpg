@@ -1,5 +1,5 @@
-// Belozersk's life (plan belozersk-town-life) on the shipped map: the fences close, every izba has its door, the prince's
-// guards, the boats on the water.
+// Belozersk's life (plan belozersk-town-life) on the shipped map: the fences close, every izba has its door, the
+// prince's guards, the boats on the water.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/world/collision.h"
@@ -57,7 +57,7 @@ TEST_CASE("belozersk-town-life: each fence ends at another or a house, or leaves
 	const auto hit = [&walls](const PlacedDecor& self, PlanPoint p, float reach) {
 		return std::ranges::any_of(walls, [&](const Wall& w) {
 			return w.of != &self && std::abs(w.box.x - p.x) < 9.f && std::abs(w.box.z - p.z) < 9.f &&
-				w.box.pushCircle(p.x, p.z, reach);
+				   w.box.pushCircle(p.x, p.z, reach);
 		});
 	};
 	int fences = 0, gaps = 0;

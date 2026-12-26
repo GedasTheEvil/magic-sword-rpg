@@ -550,7 +550,7 @@ only Slavic, the boyar the Olden tongue too: he tells a party without Slavic whe
 In the kremlin's yard walks Father Iona (plan [orthodox-priest-walker](plan/solved/orthodox-priest-walker.feature.md)),
 an Orthodox priest who goes to those who do not come to Father Savva's church: long dark hair and beard under a soft
 cap, a dark blue-grey robe over a red-collared linen shirt, a wooden cross. He speaks Slavic and the Olden tongue.
-Plan [belozersk-town-life](plan/belozersk-town-life.feature.draft.opus.md) (the agent's choices, open to change) adds the
+Plan [belozersk-town-life](plan/belozersk-town-life.feature.md) (the agent's choices, open to change) adds the
 prince's **druzhina**: Vyshata and Radim at the kremlin's gate, Stanil before the terem (a pointed helm, mail over a red
 kaftan, a long red shield with a pale sun, a spear; once attacked a `slav_guard`, as strong as a man-at-arms of the Order;
 they stop nobody); Gostomysl's wife Nezhdana, the salt trader Gleb (the Olden tongue too), the carter Khoten, the boy Tretyak.
