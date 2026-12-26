@@ -62,12 +62,8 @@ class TrapState {
 
 	// The party is on a map with these chests (their y the floor's) and, indoors, `map`: the ones seen, sprung or
 	// disarmed there before stay so.
-	void enter(
-		const MapState& state,
-		const std::vector<PlacedChest>& chests,
-		const IndoorMap* map,
-		const Tables& tables
-	);
+	void
+	enter(const MapState& state, const std::vector<PlacedChest>& chests, const IndoorMap* map, const Tables& tables);
 	void store(MapState& state) const { state.traps = marks_; }
 	// Every trap, and every face of every secret door.
 	[[nodiscard]] const std::vector<Thing>& all() const { return things_; }

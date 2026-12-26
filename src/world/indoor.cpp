@@ -171,7 +171,11 @@ void readMover(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 	const bool stay = rest.words.back() == "stay";
 	if (stay)
 		rest.words.pop_back();
-	LineReader r(rest, errors, "mover SECTOR PART FROM TO speed SPEED trigger TRIGGER [key ITEM] [secret DIFFICULTY] [return SECONDS]");
+	LineReader r(
+		rest,
+		errors,
+		"mover SECTOR PART FROM TO speed SPEED trigger TRIGGER [key ITEM] [secret DIFFICULTY] [return SECONDS]"
+	);
 	IndoorMover m;
 	m.line = line.number;
 	m.sector = r.word(1);
@@ -596,7 +600,7 @@ void checkFloorTrap(const IndoorMap& map, const Tables& tables, const IndoorTrap
 // plan traps-secret-doors: a plain door that only opens, its faces the size of the crack drawn round them.
 void checkSecretDoor(const IndoorMap& map, const IndoorMover& m, MapErrors& errors) {
 	constexpr float SLACK = 0.02f;
-	if (*m.secret < 1 || *m.secret > MAX_DIFFICULTY)
+	if (const int difficulty = m.secret.value_or(0); difficulty < 1 || difficulty > MAX_DIFFICULTY)
 		errors.add(m.line, "a difficulty is 1 to " + std::to_string(MAX_DIFFICULTY));
 	if (m.part != MoverPart::Ceiling || m.trigger != MoverTrigger::Use || !m.key.empty() || m.returnSeconds)
 		errors.add(m.line, "a secret door is a ceiling with trigger use, without a key and return");
@@ -607,7 +611,10 @@ void checkSecretDoor(const IndoorMap& map, const IndoorMover& m, MapErrors& erro
 		for (size_t e = 0; own != nullptr && &s != own && e < s.points.size(); e++)
 			if (const PlanPoint a = s.points[e], b = s.edgeEnd(e);
 				s.joinsAt(e, *own) && std::abs(std::hypot(b.x - a.x, b.z - a.z) - SECRET_WIDTH) > SLACK)
-				errors.add(m.line, "a secret door is 1.6 m wide (sector " + s.id + "'s edge " + std::to_string(e) + ")");
+				errors.add(
+					m.line,
+					"a secret door is 1.6 m wide (sector " + s.id + "'s edge " + std::to_string(e) + ")"
+				);
 }
 
 // plan dungeon-chests: a chest stands on a dry floor.

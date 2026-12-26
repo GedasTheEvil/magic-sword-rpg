@@ -265,7 +265,10 @@ std::optional<PlacedChest> readPlacedChest(const MapLine& line, bool withY, MapE
 			c.trap = trap[1];
 			c.trapDifficulty = difficulty;
 		} else
-			errors.add(line.number, "option 'trap' needs KIND DIFFICULTY (1 to " + std::to_string(MAX_DIFFICULTY) + ")");
+			errors.add(
+				line.number,
+				"option 'trap' needs KIND DIFFICULTY (1 to " + std::to_string(MAX_DIFFICULTY) + ")"
+			);
 		head.words.erase(trap, trap + std::min<std::ptrdiff_t>(left, 3));
 	}
 	LineReader r(

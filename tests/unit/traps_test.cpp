@@ -1,6 +1,6 @@
-// Traps and secret doors (plan traps-secret-doors; src/rules/traps.h): the lines and their errors, the power against the
-// difficulty, what is perceived, disarmed, set off once, the damage and its limits, a secret door, its face in the mesh,
-// the save, an old save, the checker, the shipped ones.
+// Traps and secret doors (plan traps-secret-doors; src/rules/traps.h): the lines and their errors, the power against
+// the difficulty, what is perceived, disarmed, set off once, the damage and its limits, a secret door, its face in the
+// mesh, the save, an old save, the checker, the shipped ones.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/rules/chests.h"
@@ -10,6 +10,7 @@
 #include "../../src/rules/traps.h"
 #include "../../src/world/indoor_mesh.h"
 #include "../../src/world/map_check.h"
+#include "../../src/world/minimap.h"
 #include "../../src/world/movers.h"
 #include <algorithm>
 #include <cmath>
@@ -39,13 +40,12 @@ const Carries NO_KEYS = [](std::string_view) { return false; };
 
 // Two rooms: a door in the straight wall between them (x 4 to 4.6, z 2 to 3.6), a plate in the first (x 1 to 2, z 5 to
 // 6) under `lines`.
-const std::string ROOMS =
-	"indoor rooms\ntextures hearth_floor hearth_ceiling hearth_wall\nentrance in 1 0 1\n"
-	"sector room floor 0 ceil 3 poly 0,0 4,0 4,2 4,3.6 4,8 0,8 0,6 1,6 2,6 2,5 1,5 0,5\n"
-	"sector plate floor 0 ceil 3 poly 1,5 2,5 2,6 1,6\n"
-	"sector strip floor 0 ceil 3 poly 0,5 1,5 1,6 0,6\n"
-	"sector door floor 0 ceil 2.1 poly 4,2 4.6,2 4.6,3.6 4,3.6\n"
-	"sector cell floor 0 ceil 2.5 poly 4.6,0 9,0 9,5 4.6,5 4.6,3.6 4.6,2\n";
+const std::string ROOMS = "indoor rooms\ntextures hearth_floor hearth_ceiling hearth_wall\nentrance in 1 0 1\n"
+						  "sector room floor 0 ceil 3 poly 0,0 4,0 4,2 4,3.6 4,8 0,8 0,6 1,6 2,6 2,5 1,5 0,5\n"
+						  "sector plate floor 0 ceil 3 poly 1,5 2,5 2,6 1,6\n"
+						  "sector strip floor 0 ceil 3 poly 0,5 1,5 1,6 0,6\n"
+						  "sector door floor 0 ceil 2.1 poly 4,2 4.6,2 4.6,3.6 4,3.6\n"
+						  "sector cell floor 0 ceil 2.5 poly 4.6,0 9,0 9,5 4.6,5 4.6,3.6 4.6,2\n";
 const std::string DOOR = "mover door ceil 0 2.1 speed 1 trigger use secret 6\n";
 const std::string PLATE = "trap stones plate stones 6\n";
 
@@ -149,7 +149,9 @@ TEST_CASE("traps-secret-doors: the lines: a chest's trap, a floor's, a secret do
 	CHECK(complains("mover door ceil 0 1.9 speed 1 trigger use secret 6\n", "opens 2.1 m high"));
 }
 
-TEST_CASE("traps-secret-doors: the power at each rank against the difficulty; the party's best conscious one perceives") {
+TEST_CASE(
+	"traps-secret-doors: the power at each rank against the difficulty; the party's best conscious one perceives"
+) {
 	Party party = plainParty();
 	CHECK(perceptionPower(party) == 0);
 	teach(party.members[1], Skill::Perception, Rank::Normal, 3);
@@ -346,6 +348,24 @@ TEST_CASE("traps-secret-doors: a secret door: seen it says so, unseen it opens t
 	}
 }
 
+TEST_CASE("traps-secret-doors: the minimap leaves out what lies behind a secret door until it opens") {
+	IndoorMap map = goodRooms(DOOR);
+	const auto toneAt = [&](float x, float z) { // one cell
+		return minimapTones(map, shipped().tables, {x, z, 1.f, 1}, 0.f).at(0);
+	};
+	const auto door = static_cast<size_t>(map.sectorIndex("door"));
+	map.sectors[door].ceiling.height = 0.f;
+	CHECK(toneAt(2.f, 2.f) != MapTone::None);
+	CHECK(toneAt(4.3f, 2.8f) == MapTone::None);
+	CHECK(toneAt(7.f, 2.f) == MapTone::None);
+	map.sectors[door].ceiling.height = 2.1f;
+	CHECK(toneAt(4.3f, 2.8f) != MapTone::None);
+	CHECK(toneAt(7.f, 2.f) != MapTone::None);
+	map.sectors[door].ceiling.height = 0.f;
+	map.movers[0].secret.reset(); // a door as any other hides nothing
+	CHECK(toneAt(7.f, 2.f) != MapTone::None);
+}
+
 TEST_CASE("traps-secret-doors: a door's face is turned into its room") {
 	const IndoorMap map = goodRooms(DOOR);
 	TrapState traps;
@@ -356,7 +376,8 @@ TEST_CASE("traps-secret-doors: a door's face is turned into its room") {
 
 TEST_CASE("traps-secret-doors: shut, its face runs on in the wall's texture; open, the texture has gone up with it") {
 	IndoorMap map = goodRooms(DOOR);
-	// By vertex of the first room's east wall (x 4) at height y: its u less z over the texture's metres, its v less y's.
+	// By vertex of the first room's east wall (x 4) at height y: its u less z over the texture's metres, its v less
+	// y's.
 	const auto checkWall = [&](float raised) {
 		int found = 0;
 		for (const SurfaceMesh& m : buildIndoorMesh(map))
@@ -368,8 +389,10 @@ TEST_CASE("traps-secret-doors: shut, its face runs on in the wall's texture; ope
 				found++;
 				CHECK(v[6] == doctest::Approx(v[2] / TEXTURE_METRES));
 				if (raised == 0.f || face)
-					CHECK((v[7] == doctest::Approx((v[1] - raised) / TEXTURE_METRES) ||
-						   v[7] == doctest::Approx(v[1] / TEXTURE_METRES)));
+					CHECK(
+						(v[7] == doctest::Approx((v[1] - raised) / TEXTURE_METRES) ||
+						 v[7] == doctest::Approx(v[1] / TEXTURE_METRES))
+					);
 			}
 		CHECK(found >= 12);
 	};

@@ -35,9 +35,13 @@ struct MinimapArea {
 // Outside the region: None.
 [[nodiscard]] std::vector<MapTone> minimapTones(const Region& region, const MinimapArea& area);
 // Indoors: the floor of the highest sector there whose floor is at most a storey (STOREY metres) above `feet`, so a
-// gallery overhead stays hidden; None where there is none.
+// gallery overhead stays hidden; None where there is none, and behind a secret door still shut (hiddenSectors).
 [[nodiscard]] std::vector<MapTone>
 minimapTones(const IndoorMap& map, const Tables& tables, const MinimapArea& area, float feet);
+
+// By sector: whether it is a shut secret door or lies behind one, no other way in from the entrances (plan
+// traps-secret-doors). Any other door counts as a way in. None are without a secret door.
+[[nodiscard]] std::vector<bool> hiddenSectors(const IndoorMap& map);
 
 constexpr float MINIMAP_STOREY = 2.5f;
 

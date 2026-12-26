@@ -1,4 +1,5 @@
 #include "minimap.h"
+#include <algorithm>
 #include <optional>
 
 float MinimapArea::cellX(int col) const {
@@ -25,7 +26,41 @@ std::vector<MapTone> minimapTones(const Region& region, const MinimapArea& area)
 	return tones;
 }
 
+std::vector<bool> hiddenSectors(const IndoorMap& map) {
+	const size_t n = map.sectors.size();
+	std::vector<bool> shut(n, false);
+	bool any = false;
+	for (const IndoorMover& m : map.movers) {
+		const int s = map.sectorIndex(m.sector);
+		if (m.secret && s >= 0 && map.sectors[static_cast<size_t>(s)].ceiling.height <= m.from)
+			any = shut[static_cast<size_t>(s)] = true;
+	}
+	if (!any)
+		return shut;
+	std::vector<bool> hidden(n, true);
+	std::vector<size_t> open;
+	const auto reach = [&](size_t s) {
+		if (!hidden[s] || shut[s])
+			return;
+		hidden[s] = false;
+		open.push_back(s);
+	};
+	for (size_t s = 0; s < n; s++)
+		if (std::ranges::any_of(map.entrances, [&](const Entrance& e) { return map.sectors[s].contains(e.x, e.z); }))
+			reach(s);
+	while (!open.empty()) {
+		const Sector& from = map.sectors[open.back()];
+		open.pop_back();
+		for (size_t s = 0; s < n; s++)
+			for (size_t e = 0; e < from.points.size() && hidden[s]; e++)
+				if (from.joinsAt(e, map.sectors[s]))
+					reach(s);
+	}
+	return hidden;
+}
+
 std::vector<MapTone> minimapTones(const IndoorMap& map, const Tables& tables, const MinimapArea& area, float feet) {
+	const std::vector<bool> hidden = hiddenSectors(map);
 	std::vector<MapTone> tones;
 	tones.reserve(static_cast<size_t>(area.cells) * static_cast<size_t>(area.cells));
 	for (int row = 0; row < area.cells; row++)
@@ -33,8 +68,9 @@ std::vector<MapTone> minimapTones(const IndoorMap& map, const Tables& tables, co
 			const float x = area.cellX(col), z = area.cellZ(row);
 			const Sector* shown = nullptr;
 			std::optional<float> top;
-			for (const Sector& s : map.sectors) {
-				if (s.points.size() < 3 || !s.contains(x, z))
+			for (size_t i = 0; i < map.sectors.size(); i++) {
+				const Sector& s = map.sectors[i];
+				if (hidden[i] || s.points.size() < 3 || !s.contains(x, z))
 					continue;
 				const float floor = s.floorAt(x, z);
 				if (floor <= feet + MINIMAP_STOREY && (!top || floor > *top)) {

@@ -1,6 +1,6 @@
 # Traps and secret doors: perception and disarm traps get their use
 
-Status: draft 2026-12-15, size M, needs [dungeon-chests](dungeon-chests.feature.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs [dungeon-chests](dungeon-chests.feature.md) first.
 
 ## Idea
 
@@ -65,7 +65,8 @@ the implementation"); numbers open to change.
 * The needle is for chests only. In a chest the foul air is a "jar of foul air".
 * The checker also asks, indoors, that lying items are in reach, and that no monster, item, mark or exit is behind a
   secret door only.
-* Far Sight at grandmaster shows them perceived or not.
+* Far Sight at grandmaster shows them perceived or not. The minimap and the map screen leave out a room behind a shut
+  secret door.
 * Scenario fields `traps` (armed) and `found`.
 
 ## Unit tests

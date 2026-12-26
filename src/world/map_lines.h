@@ -58,8 +58,8 @@ struct LyingItem {
 };
 
 // A treasure chest (plan dungeon-chests, src/rules/chests.h): `chest ID X Z level N [yaw DEG] [gold DICE] [items N]
-// [key ITEM] [trap KIND DIFFICULTY] [holds ITEM...]` outdoors (on the ground), `chest ID X Y Z level N ...` indoors. Opened once: gold, N
-// rolled items of the treasure level (1 to 6) and those it `holds`.
+// [key ITEM] [trap KIND DIFFICULTY] [holds ITEM...]` outdoors (on the ground), `chest ID X Y Z level N ...` indoors.
+// Opened once: gold, N rolled items of the treasure level (1 to 6) and those it `holds`.
 constexpr float CHEST_REACH = 2.f; // metres from the party's middle to a chest's: it opens it
 struct PlacedChest {
 	std::string id; // what a save names it by

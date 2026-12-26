@@ -84,7 +84,8 @@ void addWall(
 	const float length = std::hypot(dx, dz);
 	const float n[3] = {-dz / length, 0.f, dx / length}; // inwards: the polygon runs clockwise
 	const float tile = TEXTURE_METRES * (look != nullptr ? look->scale : 1.f);
-	const float shiftU = along + (look != nullptr ? look->offsetU : 0.f), shiftV = look != nullptr ? look->offsetV : 0.f;
+	const float shiftU = along + (look != nullptr ? look->offsetU : 0.f),
+				shiftV = look != nullptr ? look->offsetV : 0.f;
 	const float u0 = shiftU / tile, u1 = (length + shiftU) / tile;
 	const float base = raised ? *raised : hang ? std::min(piece.lo0, piece.lo1) : 0.f;
 	auto v = [&](float y) { return (y - base + shiftV) / tile; };

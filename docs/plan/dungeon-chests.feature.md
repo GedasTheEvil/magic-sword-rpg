@@ -6,7 +6,7 @@ Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 202
 
 The three dungeons hold nothing to find but what corpses carry and the Proof of fire; both caves' maps and design.md say "the chest: later".
 Traps and the skills perception and disarm traps need them first (plan
-[traps-secret-doors](traps-secret-doors.feature.draft.opus.md)). May be implemented without the user (2026-12-23: "drafts
+[traps-secret-doors](traps-secret-doors.feature.md)). May be implemented without the user (2026-12-23: "drafts
 AND the implementation"). After MM: a chest holds rolled treasure of a level, once.
 
 ## Plan

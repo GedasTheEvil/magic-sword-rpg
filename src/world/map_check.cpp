@@ -924,8 +924,7 @@ MapReport checkMap(const CheckedMap& map, const FindMap& find) {
 	MapReport report;
 	if (const Region* region = regionIn(&map))
 		report = checkRegionMap(map, *region, find);
-	else if (const IndoorMap* indoor = indoorIn(&map))
-	{
+	else if (const IndoorMap* indoor = indoorIn(&map)) {
 		report = checkIndoorMap(map, *indoor, find);
 		checkBehindSecrets(map, *indoor, find, report);
 	} else

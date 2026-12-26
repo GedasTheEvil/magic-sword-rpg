@@ -44,9 +44,7 @@ int perceptionPower(const Party& party) {
 	return best;
 }
 
-bool canDisarm(const Character& c, int difficulty) {
-	return identifyPower(c.skill(Skill::DisarmTraps)) >= difficulty;
-}
+bool canDisarm(const Character& c, int difficulty) { return identifyPower(c.skill(Skill::DisarmTraps)) >= difficulty; }
 
 std::string springTrap(
 	const Tables& tables,

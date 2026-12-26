@@ -129,8 +129,8 @@ struct Scene {
 		size_t shut = NO_PLANT, open = NO_PLANT;
 	};
 	std::vector<ShownChest> chests;
-	// What shows of a trap or a secret door once it is seen (plan traps-secret-doors), by its number in TrapState::all():
-	// its model in `standing`; NO_PLANT: a chest's, or it did not load.
+	// What shows of a trap or a secret door once it is seen (plan traps-secret-doors), by its number in
+	// TrapState::all(): its model in `standing`; NO_PLANT: a chest's, or it did not load.
 	std::vector<size_t> traps;
 	size_t stillFlames = 0, stillObstacles = 0, stillLooks = 0; // the map's own, before the marks'
 };
