@@ -17,8 +17,8 @@
 // in a character's grid is brewed by that character. alchemy.tsv's row for the pair (Tables::mix) says the result and
 // the rank it needs: a reagent in a bottle needs no skill (a basic colour), two potions Alchemy at the row's rank. The
 // result carries its power (brewPower). A pair with no row, a brewer below the row's rank, or
-// two potions with no Alchemy explode, MM's way: both inputs lost, the brewer hurt by the higher input's tier.
-// tests/unit/alchemy_test.cpp.
+// two different potions with no Alchemy explode, MM's way: both inputs lost, the brewer hurt by the higher input's
+// tier. tests/unit/alchemy_test.cpp.
 
 constexpr std::string_view EMPTY_BOTTLE = "empty_bottle"; // misc.tsv: shops sell it, an alchemist keeps it
 
@@ -44,7 +44,8 @@ struct Brew {
 	std::optional<Rank> tier; // Exploded: the higher input's (mixTier), for its sound too (plan action-sounds)
 };
 // The brewer mixes `held` into `target` (mixable): brewed, or exploded (the damage taken, damageCharacter's, physical,
-// rolled with `rng`). Refused, nothing changed, when the brewer is not conscious.
+// rolled with `rng`). Refused, nothing changed, when the brewer is not conscious or both
+// are the same potion.
 [[nodiscard]] Brew brew(const Tables& tables, Character& brewer, const Item& held, const Item& target, Rng& rng);
 
 // The power of what the brewer makes (plan alchemy-elements, the user 2026-12-22). A reagent in a bottle: the brewer's

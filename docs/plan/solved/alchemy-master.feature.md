@@ -1,10 +1,10 @@
 # Alchemy: master potions (attack, damage, armour) and hardening an item
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [alchemy-elements](solved/alchemy-elements.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-22, size M, needs [alchemy-elements](alchemy-elements.feature.md) first.
 
 ## Idea
 
-Split from [alchemy-elements](solved/alchemy-elements.feature.md) (2026-12-22). The user, 2026-12-22: master potions
+Split from [alchemy-elements](alchemy-elements.feature.md) (2026-12-22). The user, 2026-12-22: master potions
 give resistances, an attack bonus or a damage bonus, as spells such as bless, heroism and shield do. A permanent potion
 at expert or master hardens an item: 80 % protection from being broken compared with one not hardened.
 
@@ -30,6 +30,8 @@ Chosen by the agent, all in tables unless said, easy to change:
   Kernavė, two of the falcon and two of oak bark, 250 gold each before the haggle. None lies in the bog cave (that plan's
   other default). They come to old saves too.
 * Milda says where to look, and trains Alchemy's master rank (2000 gold, level 7), which had no teacher in the game.
+* From the play-test (the user, 2026-12-26): a potion on the same potion no longer explodes, it is refused with a message
+  and both are kept.
 
 ## Play-test
 

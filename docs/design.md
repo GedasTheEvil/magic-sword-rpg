@@ -202,6 +202,8 @@ input2, result, rank) says every mix. The empty bottle: a glass bottle sold only
 expert or above keeps it, careful with potions, anyone else breaks it. Held item dropped on another in the grid. A
 potion's power comes from the brewer's Alchemy power, their level x its rank's factor (1, 2, 3, 5): e.g. a Healing potion +5
 health, +1 per 2 power; the two power rules: The elements, below.
+The same potion on itself does nothing, it is one potion in two bottles: refused with a message, both kept (the user,
+2026-12-26).
 A wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier. White + dark makes grey, at master alone
 (below, it explodes): grey with an essence gives effects over time, grey + sky-blue mana regeneration, grey + rose
 health regeneration, for a while (Grey potions, below). A grandmaster alchemist remembers each pair that exploded in their hands
@@ -257,7 +259,7 @@ potions will be all black or a glowing black (the look open).
   in the monsters' walk phase. The monster flashes at each tick, its info names it "Wasting" to who sees its states.
   It is kept with the map over a trip and in a save (a monster's wounds are not, as before).
 
-**The master potions** (the user, 2026-12-22; plan [alchemy-master](plan/alchemy-master.feature.md); the names, mixes and
+**The master potions** (the user, 2026-12-22; plan [alchemy-master](plan/solved/alchemy-master.feature.md); the names, mixes and
 numbers the agent's, open to change). Each a mix at master; the first four timed as every timed potion:
 
 | Potion | Mix | Does |
@@ -1642,7 +1644,7 @@ A whole quest pays 8000 experience each, about what a party of level 10 needs fo
   Proof of fire can be had so far; the others: plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md).
 * Herbalist to Alchemist, "Spirit of Alchemy", a quarter each: Milda, the žiniuonė of Medvėgalis. A reagent of each of the five
   colours; five different normal potions; one of every expert potion; two different master potions,
-  bought from Skaistė in Kernavė (plan [alchemy-master](plan/alchemy-master.feature.md)), who is no master
+  bought from Skaistė in Kernavė (plan [alchemy-master](plan/solved/alchemy-master.feature.md)), who is no master
   yet. Promoted, they learn the master's rank from Milda.
 
 The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);

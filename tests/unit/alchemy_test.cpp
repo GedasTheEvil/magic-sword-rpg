@@ -133,6 +133,24 @@ TEST_CASE("alchemy: explosions: two potions with no skill, a pair not in the tab
 	CHECK(brewOf(c, "bilberry", "empty_bottle", rng).outcome == BrewOutcome::Refused);
 }
 
+TEST_CASE("alchemy: the same potion on itself is refused, every one at any skill: nothing lost, no damage") {
+	Rng rng;
+	int potions = 0;
+	for (const ItemRow& row : shipped().tables.items) {
+		if (row.kind != ItemKind::Potion)
+			continue;
+		CAPTURE(row.id);
+		potions++;
+		for (Character c : {brewer(0), brewer(10, Rank::Grandmaster)}) {
+			const Brew b = brewOf(c, row.id.c_str(), row.id.c_str(), rng);
+			CHECK(b.outcome == BrewOutcome::Refused);
+			CHECK(b.text == "Both are the " + row.name + ": nothing to brew");
+			CHECK(c.health == c.healthMax);
+		}
+	}
+	CHECK(potions > 10);
+}
+
 TEST_CASE("alchemy: a rank too low explodes; the tiers by the rows that make an input") {
 	Tables tables = shipped().tables;
 	tables.alchemy.push_back({"potion_healing", "potion_mana", "potion_might", Rank::Master, 99});
@@ -233,6 +251,21 @@ TEST_CASE("alchemy: in the grid: a reagent dropped on a bottle brews in its cell
 	held = pickUp(tables, party, 1, l, pictures, px, py);
 	CHECK(dropTarget(l, tables, ruta, *held, bx, by, -1).on == DropOn::Grid);
 	putBack(party, *held);
+	// The same potion on it: refused, both stay where they were.
+	const Item second{.id = "essence_magic", .power = 7};
+	REQUIRE(ruta.inventory.take(0, 0));
+	REQUIRE(ruta.inventory.place(second, 0, 0, cells("essence_magic")));
+	held = pickUp(tables, party, 1, l, pictures, px, py);
+	REQUIRE(held);
+	t = dropTarget(l, tables, ruta, *held, bx, by, -1);
+	CHECK(
+		drop(tables, pt, party, 1, *held, t, pictures, rng, 0.0).text ==
+		"Both are the Essence of magic: nothing to brew"
+	);
+	REQUIRE(ruta.inventory.at(0, 0) != nullptr);
+	CHECK(ruta.inventory.at(0, 0)->item == second);
+	CHECK(ruta.inventory.at(4, 2)->item == Item{.id = "essence_magic", .power = 4});
+	ruta.inventory.take(0, 0);
 	// Drunk on the doll: a normal alchemist breaks the bottle, an expert keeps it where the potion was.
 	ruta.mana = 0;
 	std::tie(px, py) = cell(4, 2);

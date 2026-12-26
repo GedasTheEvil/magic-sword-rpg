@@ -97,7 +97,7 @@ Decided by the agent (all numbers and names in tables, easy to change):
 * A whole quest 8000 experience each, a quarter 2000, the bell 2000; gold 1000 (Fighter, Hunter) and 500 (Herbalist, with
   the last lot).
 * **The master potions**: the draft took them as bought or found, but `alchemy.tsv` has no master mix, so no such potion
-  existed when this plan was built. Since plan [alchemy-master](alchemy-master.feature.md) (the same day) the
+  existed when this plan was built. Since plan [alchemy-master](solved/alchemy-master.feature.md) (the same day) the
   charm seller in Kernavė sells two: the Herbalist's quest can be finished.
 * The expert lot is one of every expert mix (13 potions).
 * The honorary award goes to all four, only when the party has no member of the class, whatever their tier.

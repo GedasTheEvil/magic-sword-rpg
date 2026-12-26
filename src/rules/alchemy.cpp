@@ -41,6 +41,10 @@ int brewPower(const Tables& tables, const Character& brewer, const Item& held, c
 Brew brew(const Tables& tables, Character& brewer, const Item& held, const Item& target, Rng& rng) {
 	if (!conscious(brewer))
 		return {.text = std::format("{} cannot brew now", brewer.name)};
+	if (held.id == target.id) { // the same potion in two bottles (the user, 2026-12-26)
+		const ItemRow* row = tables.item(held.id);
+		return {.text = std::format("Both are the {}: nothing to brew", row != nullptr ? row->name : held.id)};
+	}
 	const SkillLevel alchemy = brewer.skill(Skill::Alchemy);
 	const AlchemyRow* mix = tables.mix(held.id, target.id);
 	const bool ranked = mix != nullptr && (!mix->rank || (alchemy.level > 0 && alchemy.rank >= *mix->rank));

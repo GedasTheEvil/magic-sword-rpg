@@ -191,7 +191,9 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 		const bool onItem = t.on == DropOn::Mix || (t.on == DropOn::Oil && t.position < 0);
 		if (t.on == DropOn::Grid || onItem) {
 			const PlacedItem* under = onItem ? c.inventory.at(t.x, t.y) : nullptr;
-			const bool fits = under != nullptr || c.inventory.fits(t.x, t.y, frame.held->cells);
+			// Red on the same potion: nothing to brew.
+			const bool fits = under != nullptr ? under->item.id != frame.held->item.id
+											   : c.inventory.fits(t.x, t.y, frame.held->cells);
 			const Rect r = under != nullptr ? gridRect(layout, under->x, under->y, under->cells)
 											: gridRect(layout, t.x, t.y, frame.held->cells);
 			const ui::Color colour = fits ? ui::HEALTH_FULL : ui::ORNAMENT_RED;
