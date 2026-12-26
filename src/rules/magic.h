@@ -86,8 +86,8 @@ struct PartyCast {
 };
 // Why `spell` does nothing for the character it is cast on, known before the mana is spent (plan magic-expert-effects):
 // no weapon for a coat, a soul already gone; empty: cast it.
-// Plan magic-master-self: one who is not dead, or dead too long, for a Raise at `known`, `now` minutes; too little health
-// for a Share.
+// Plan magic-master-self: one who is not dead, or dead too long, for a Raise at `known`, `now` minutes; too little
+// health for a Share.
 [[nodiscard]] std::string targetRefusal(
 	const Tables& tables,
 	const Party& party,

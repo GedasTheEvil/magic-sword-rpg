@@ -1,6 +1,6 @@
 # Magic: the master-rank spells of spirit, mind and body
 
-Status: draft 2026-12-24, size M, prio low, needs [magic-expert-effects](magic-expert-effects.feature.md), [monster-conditions](monster-conditions.feature.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, prio low, needs [magic-expert-effects](magic-expert-effects.feature.md), [monster-conditions](monster-conditions.feature.md) first.
 
 ## Idea
 

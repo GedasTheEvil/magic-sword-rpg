@@ -130,7 +130,8 @@ bool FightState::cast(
 		return false;
 	}
 	const int on = wholeParty(spell, known.rank) ? -1 : character;
-	if (std::string why = targetRefusal(*p.tables, *p.party, spell, on, known, p.minutes); !why.empty()) { // plan magic-expert-effects
+	if (std::string why = targetRefusal(*p.tables, *p.party, spell, on, known, p.minutes);
+		!why.empty()) { // plan magic-expert-effects
 		say(std::move(why));
 		return false;
 	}

@@ -293,9 +293,7 @@ TEST_CASE("magic-master-self: Ward of the Flesh keeps off five ills, one less ea
 	Party p = party();
 	Character& c = p.members[0];
 	Rng rng(1);
-	const auto bitten = [&](Condition k) {
-		return inflict(world().tables, world().party, c, {k, 100}, 1000.0, rng);
-	};
+	const auto bitten = [&](Condition k) { return inflict(world().tables, world().party, c, {k, 100}, 1000.0, rng); };
 	addBuff(c.buffs, {"ward_of_flesh", SpellEffect::Ward, Skill::Body, Rank::Master, 2, 2000.0});
 	CHECK(bitten(Condition::Afraid).contains("afraid")); // no ill of the flesh
 	CHECK(bitten(Condition::Poisoned) == "; Darius is warded from being poisoned");

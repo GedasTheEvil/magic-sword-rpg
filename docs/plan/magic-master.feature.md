@@ -8,7 +8,7 @@ Spells come by rank, each its own plan (the user, 2026-12-15). Master is taught 
 (design.md, The path), so no character can learn one of these yet: until then they are cast from scrolls and rune sticks,
 which anyone who reads them can (plan [spell-scrolls](solved/spell-scrolls.feature.md)). The teachers and the books wait:
 [magic-master-teachers](magic-master-teachers.feature.draft.opus.md). Spirit, mind and body:
-[magic-master-self](magic-master-self.feature.draft.opus.md). Refined 2026-12-24 by the skill audit after MM6/7; may be
+[magic-master-self](magic-master-self.feature.md). Refined 2026-12-24 by the skill audit after MM6/7; may be
 implemented without the user (2026-12-23: "drafts AND the implementation"), numbers open to change.
 
 ## Plan

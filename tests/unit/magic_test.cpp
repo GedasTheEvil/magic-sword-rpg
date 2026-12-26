@@ -588,7 +588,10 @@ TEST_CASE("magic-expert-effects: Burning Blade coats every weapon worn, takes an
 	CHECK_FALSE(sword.coat.on());
 	darius.doll = {};
 	CHECK_FALSE(castOnParty(t, pt, p, 3, 0, spell("burning_blade"), NOW, rng).worked);
-	CHECK(targetRefusal(t, p, spell("burning_blade"), 0, {4, Rank::Expert}, 1000.0) == "Burning Blade: Darius holds no weapon");
+	CHECK(
+		targetRefusal(t, p, spell("burning_blade"), 0, {4, Rank::Expert}, 1000.0) ==
+		"Burning Blade: Darius holds no weapon"
+	);
 }
 
 TEST_CASE("magic-expert-effects: Quickening: blows, shots and spells sooner; at its end weak, but not after a night") {
@@ -713,7 +716,8 @@ TEST_CASE("monster-conditions: the info box's words; which spells may bring a co
 }
 
 TEST_CASE(
-	"magic-master: each spell has a scroll at level 7, the four elements a stick too, no book yet; the two without use sold "
+	"magic-master: each spell has a scroll at level 7, the four elements a stick too, no book yet; the two without use "
+	"sold "
 	"and found nowhere"
 ) {
 	const Tables& t = shipped().tables;
@@ -850,8 +854,8 @@ TEST_CASE("magic-master-self: Cure Disease and Clear Mind: an hour a level; the 
 	const auto cure = [&](const char* id, Condition k, double ago) {
 		p.members[0].conditions.set(static_cast<size_t>(k));
 		p.members[0].conditionSince[static_cast<size_t>(k)] = 5000.0 - ago;
-		castOnParty(t, pt, p, 3, 0, spell(id), 5000.0, rng, SkillLevel{7, Rank::Master});
-		return !p.members[0].conditions.test(static_cast<size_t>(k));
+		const bool worked = castOnParty(t, pt, p, 3, 0, spell(id), 5000.0, rng, SkillLevel{7, Rank::Master}).worked;
+		return worked && !p.members[0].conditions.test(static_cast<size_t>(k));
 	};
 	CHECK(cure("cure_disease", Condition::Diseased, 419));
 	CHECK_FALSE(cure("cure_disease", Condition::Diseased, 421));

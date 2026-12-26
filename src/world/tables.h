@@ -683,11 +683,11 @@ enum class SpellEffect : std::uint8_t {
 	Ward // keeps off the conditions monsters and traps give: amount how many
 };
 constexpr std::array<const char*, 38> SPELL_EFFECT_NAMES = {
-	"light",		 "resist", "bolt",		"far_sight", "feather_fall", "sparks",	"max_health",
-	"stone_skin",	 "tremor", "see_life",	"bless",	 "turn_undead",	 "cure",	"max_mana",
-	"heal",			 "might",  "damage",	"ring",		 "burst",		 "coat",	"haste",
-	"missile_guard", "cone",   "hold_soul", "regen",	 "water_walk",	 "afflict", "regen_mana",
-	"rain",			 "sight",  "cloak",		"strike",	 "unseen",		 "way_home", "raise", "share", "afflict_all", "ward"
+	"light",  "resist",		"bolt",	   "far_sight",	  "feather_fall", "sparks",		   "max_health", "stone_skin",
+	"tremor", "see_life",	"bless",   "turn_undead", "cure",		  "max_mana",	   "heal",		 "might",
+	"damage", "ring",		"burst",   "coat",		  "haste",		  "missile_guard", "cone",		 "hold_soul",
+	"regen",  "water_walk", "afflict", "regen_mana",  "rain",		  "sight",		   "cloak",		 "strike",
+	"unseen", "way_home",	"raise",   "share",		  "afflict_all",  "ward"
 };
 // A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
 // target's maximum health. `set` false: the spell has none at that rank.

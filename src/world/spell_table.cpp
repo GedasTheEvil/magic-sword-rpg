@@ -73,8 +73,9 @@ std::optional<float> real(std::string_view text) {
 // Whether a spell of this effect may bring a monster condition beside its damage (plan monster-conditions): those that
 // roll their damage monster by monster, or fly at one.
 bool mayAfflict(SpellEffect effect) {
-	return effect == SpellEffect::Afflict || effect == SpellEffect::AfflictAll || effect == SpellEffect::Bolt || effect == SpellEffect::Burst ||
-		   effect == SpellEffect::Ring || effect == SpellEffect::Cone || effect == SpellEffect::Tremor;
+	return effect == SpellEffect::Afflict || effect == SpellEffect::AfflictAll || effect == SpellEffect::Bolt ||
+		   effect == SpellEffect::Burst || effect == SpellEffect::Ring || effect == SpellEffect::Cone ||
+		   effect == SpellEffect::Tremor;
 }
 
 // The cell `condition`: a cure's the character's condition it cures (plan fight-damage-paths); an affliction's or a

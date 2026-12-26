@@ -460,7 +460,10 @@ PartyCast castShare(const PartySpell& s) {
 		t.health = shares[k];
 		updateHealthConditions(t); // an unconscious one wakes
 	}
-	return {true, std::format("{} casts {}: the party's health and {} more, dealt out evenly", s.caster.name, s.spell.name, more)};
+	return {
+		true,
+		std::format("{} casts {}: the party's health and {} more, dealt out evenly", s.caster.name, s.spell.name, more)
+	};
 }
 
 } // namespace
@@ -491,7 +494,8 @@ std::string targetRefusal(
 	double now
 ) {
 	if (spell.effect == SpellEffect::Share && pooled(party) + spell.amount[rankIndex(known.rank)].base.min() +
-			known.level * spell.amount[rankIndex(known.rank)].perLevel.min() < static_cast<int>(sharers(party).size()))
+													  known.level * spell.amount[rankIndex(known.rank)].perLevel.min() <
+												  static_cast<int>(sharers(party).size()))
 		return spell.name + ": there is too little health left to share";
 	if (spell.target != SpellTarget::Character || target < 0 || target >= PARTY_SIZE)
 		return {};

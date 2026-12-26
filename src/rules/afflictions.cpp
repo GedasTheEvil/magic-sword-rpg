@@ -18,7 +18,8 @@ bool beyondCure(const Character& c) { return has(c, Condition::Dead) || has(c, C
 constexpr std::array WARDED =
 	{Condition::Weak, Condition::Poisoned, Condition::Diseased, Condition::Paralysed, Condition::Stoned};
 
-// Ward of the Flesh (plan magic-master-self) keeps `condition` off, one less to come; the message's end, empty: no ward.
+// Ward of the Flesh (plan magic-master-self) keeps `condition` off, one less to come; the message's end, empty: no
+// ward.
 std::string wardOff(Character& c, Condition condition) {
 	const auto ward = std::ranges::find(c.buffs, SpellEffect::Ward, &Buff::effect);
 	if (ward == c.buffs.end() || !std::ranges::contains(WARDED, condition))
