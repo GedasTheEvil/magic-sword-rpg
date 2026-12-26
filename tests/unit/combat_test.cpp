@@ -1,5 +1,5 @@
 // The fight's rules (plan monster-combat, design.md Combat): MM7's hit chance and its clamp, the dice, a blow or a shot
-// by the distance, the damage with the might bonus, recovery and the speed bonus, the experience split among those
+// by the distance, the damage with the might bonus, recovery and the speed bonus, a kill's experience to each
 // able to fight, who a monster bites, the whole party down and its waking. On the shipped tables.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
@@ -181,15 +181,17 @@ TEST_CASE("combat: a monster's recovery comes from its speed") {
 	CHECK(monsterRecovery(still) == CombatTuning::MONSTER_RECOVERY_MAX);
 }
 
-TEST_CASE("combat: experience goes to those able to fight, evenly") {
+TEST_CASE("kill-experience-minimum: each one able to fight gets the whole xp, never divided") {
 	Party party = fitted();
 	party.members[1].conditions.set(static_cast<size_t>(Condition::Unconscious));
 	party.members[2].conditions.set(static_cast<size_t>(Condition::Paralysed));
 	const std::int64_t before0 = party.members[0].experience, before1 = party.members[1].experience;
-	const std::array<int, PARTY_SIZE> shares = shareExperience(P(), party, 31);
-	CHECK(shares == std::array<int, PARTY_SIZE>{15, 0, 0, 15});
-	CHECK(party.members[0].experience == before0 + 15);
+	const std::array<int, PARTY_SIZE> got = giveKillExperience(P(), party, 31);
+	CHECK(got == std::array<int, PARTY_SIZE>{31, 0, 0, 31});
+	CHECK(party.members[0].experience == before0 + 31);
 	CHECK(party.members[1].experience == before1);
+	CHECK(giveKillExperience(P(), party, 1) == std::array<int, PARTY_SIZE>{1, 0, 0, 1});
+	CHECK(party.members[0].experience == before0 + 32);
 }
 
 TEST_CASE("combat: a monster bites only those able to fight; none: the party is down") {

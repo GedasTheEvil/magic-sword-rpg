@@ -181,7 +181,7 @@ bool setCondition(Character& c, Condition condition, double now);
 [[nodiscard]] int learningPercent(const Character& c);
 // `xp` with the Learning bonus, rounded down.
 [[nodiscard]] int learnedExperience(const Character& c, int xp);
-// Gives the character `xp` (its Learning bonus on top, after any split); returns what it got.
+// Gives the character `xp` (its Learning bonus on top); returns what it got.
 int giveExperience(Character& c, int xp);
 // Armsmaster (a weapon in hand: `armed`; unarmed gets nothing): the attack bonus (normal and up: level), the damage
 // bonus (master: level, grandmaster: twice that, and the attack twice), the extra speed points off the recovery (expert

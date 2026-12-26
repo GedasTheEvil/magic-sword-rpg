@@ -261,7 +261,7 @@ class FightState {
 	// next with room, and removes it, within LOOT_REACH; farther the message line says so. No room: the item stays on
 	// it.
 	void loot(const FightParty& p, int i, int selected, const CellsOf& cells);
-	// Kills the living monster nearest the party (the debug key, the scenario's `kill`): its experience shared.
+	// Kills the living monster nearest the party (the debug key, the scenario's `kill`): its experience to each.
 	void killNearest(const FightParty& p);
 	// Whether the map's monsters of these ids (none: any; the villagers turned monster left out) are all dead, at least
 	// one placed (plan village-quests: a kill goal).

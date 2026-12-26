@@ -66,6 +66,16 @@ TEST_CASE("monsters: a row's cells, the texture defaulting to the model's") {
 	CHECK(rows[0].resist[std::to_underlying(DamageType::Fire)] == 0);
 }
 
+TEST_CASE("kill-experience-minimum: a monster row with xp below 1 is an error") {
+	MapErrors errors("m.tsv");
+	parseMonsters(
+		"id\tname\tfamily\ttier\tmodel\ttexture\tsize\tclips\thp\tdamage\tresist_fire\txp\n"
+		"rat\tRat\trat\t1\trat\t\t1.2\t\t6\t1d3\t\t0\n",
+		errors
+	);
+	CHECK(anyHas(errors.all(), "xp: '0' is not 1 to"));
+}
+
 TEST_CASE("monsters: families of three, the base tier named as the family") {
 	CHECK(anyHas(
 		monsterErrors("rat_big\tRat\trat\t1\trat\t\t1\t\t1\t1\t\n"),

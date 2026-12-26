@@ -11,7 +11,7 @@
 #include <vector>
 
 // The party's and the monsters' fight (plan monster-combat, design.md Combat), GL-free: MM7's hit chance, the damage
-// rolls, recovery, the experience split, who a monster bites, the whole party down. Each a
+// rolls, recovery, a kill's experience, who a monster bites, the whole party down. Each a
 // pure function of the tables, the character or the row and the random stream; tests/unit/combat_test.cpp checks
 // them. The monsters' movement is src/world/monsters.h; main.cpp joins the two.
 
@@ -87,8 +87,8 @@ recoverySeconds(const Tables& tables, const PartyTables& partyTables, const Char
 
 // Able to act in a fight: not unconscious, dead, stoned or paralysed (they get no experience).
 [[nodiscard]] bool ableToFight(const PartyTables& tables, const Character& c);
-// The monster's xp split evenly among those able to fight (the rest of the division lost); each one's share.
-std::array<int, PARTY_SIZE> shareExperience(const PartyTables& tables, Party& party, int xp);
+// The monster's whole xp to each one able to fight, never divided (plan kill-experience-minimum); what each got.
+std::array<int, PARTY_SIZE> giveKillExperience(const PartyTables& tables, Party& party, int xp);
 // Who a monster bites: a random one of those able to fight; -1 when none is.
 [[nodiscard]] int pickVictim(const PartyTables& tables, const Party& party, Rng& rng);
 // The whole party down: no one able to fight.

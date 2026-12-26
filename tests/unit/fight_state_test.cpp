@@ -1,5 +1,5 @@
 // The fight's rules without the game (plan architecture-game-state: FightState, src/rules/fight_state.h; plan
-// monster-combat): a kill shares experience and leaves a corpse, the corpse's gold goes to the purse, the kills are
+// monster-combat): a kill gives experience and leaves a corpse, the corpse's gold goes to the purse, the kills are
 // remembered per map, a blow acts and recovers, a row without a model leaves its monster gone; every sound and message
 // comes back as an event.
 #include "../../external/doctest/doctest.h"
@@ -182,7 +182,7 @@ TEST_CASE("architecture-game-state: a monster whose row has no model is gone, th
 	CHECK(f.fight.gone(0));
 }
 
-TEST_CASE("architecture-game-state: a kill leaves a corpse, its death an event, the experience shared") {
+TEST_CASE("architecture-game-state: a kill leaves a corpse, its death an event, experience to each") {
 	Field f;
 	f.enter("field");
 	const int before = f.party.members[0].experience;
@@ -441,11 +441,11 @@ TEST_CASE("alchemy-elements: a drain's kill is a kill: experience, the message, 
 	CHECK_FALSE(f.fight.monsters()[0].alive());
 	const std::vector<FightEvent> events = f.fight.takeEvents();
 	CHECK(has(events, FightEvent::Kind::Die));
-	CHECK(says(events, "Rat dies: 10 experience each"));
+	CHECK(says(events, "Rat dies: 40 experience each"));
 	std::int64_t after = 0;
 	for (const Character& c : f.party.members)
 		after += c.experience;
-	CHECK(after - before == 40);
+	CHECK(after - before == 160); // to each of the four (plan kill-experience-minimum)
 	CHECK(f.fight.corpses() == 1);
 	CHECK(f.fight.cleared({}));
 	pass(f, 2.f);

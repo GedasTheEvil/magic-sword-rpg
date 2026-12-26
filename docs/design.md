@@ -783,8 +783,10 @@ the walking dead may carry an item too, MM's way: monsters.tsv `treasure` is a c
 rolled at the kill and saved with the corpse: a weapon, an armour, a ring or amulet, a potion or a scroll of that level or
 the one below (by its value, or its own `treasure`; 0 never: the duke's Leitis gear), often enchanted (10 % and 10 % more
 a level; a ring or amulet always), then unidentified. Looting puts it into the selected member's pack, else the next with
-room; no room: the gold is taken and the item stays on the corpse. Animals and vermin carry no item. Its `xp` is
-split evenly among the characters able to act: unconscious, dead, stoned or paralysed ones get none. Killed monsters
+room; no room: the gold is taken and the item stays on the corpse. Animals and vermin carry no item. **Experience**
+(the user, 2026-12-26: "XP is NEVER divided"; plan kill-experience-minimum): each character able to act gets the monster's
+whole `xp`, the Learning bonus on top; unconscious, dead, stoned or paralysed ones get none. Every living thing gives at
+least 1. Killed monsters
 stay dead for the game (their map's state, saved); regions refill with time (time-of-day, open question 2). A character at 0 health or below
 is unconscious, at minus endurance or below dead; monsters still hit the unconscious, not the dead. The whole party
 down: fade out, all wake at the first village with 1 health each (the dead too), half the gold lost; healing and
@@ -1533,7 +1535,7 @@ that scattered the merchant's horses. Eitvilas in Laumkiemis' tavern tells of th
 **The bog cave** (plan bog-cave, 2026-12-23; the agent's choices, open to change): the dead's lair,
 `content/maps/dungeons/bog-cave/`, its plank door in a hummock at the south shore of Raganų raistas' deepest pool. A dry
 mouth, a wet room, a nook, a flooded passage, the root chamber, a narrow way, the last chamber with two ghosts over a
-peat bank: 9 drowned men, 4 bog walkers, 3 ghosts, about 2500 experience, what they carry and two chests the find.
+peat bank: 9 drowned men, 4 bog walkers, 3 ghosts, about 2500 experience for each, what they carry and two chests the find.
 For a party around level 10 that brings fire, healing and Turn Undead.
 
 **The fire proving grounds** (plan fire-proving-grounds, 2026-12-23; the agent's choices, open to change): the old fire
@@ -1542,7 +1544,7 @@ of Ąžuolkalnis between two keepers' posts. Fieldstone and red clay under smoke
 hall of the first fire; its way north shut by dry roots; the root chamber; the hall of the three cold bowls, which open
 the stone door; the sanctum, the Proof of fire on its stone. Four Fire Bolts, a fifth for a side nook; rune sticks or
 scrolls do. In it the withered (the bog's dead's models dried out, `withered.py`), who lie as heaps until the party is near:
-12 withered men, 4 withered keepers (their blow may weaken), about 2000 experience. Fire hurts them in full; weapons do two
+12 withered men, 4 withered keepers (their blow may weaken), about 2000 experience for each. Fire hurts them in full; weapons do two
 thirds, air, water and earth a quarter. For a party around level 10: with a Sorcerer a rest or two; without one they have to
 be shot while falling back (they are slow), for in the root chamber five come at once.
 

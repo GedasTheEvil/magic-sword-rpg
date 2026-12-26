@@ -468,10 +468,10 @@ void FightState::died(const FightParty& p, int i) {
 	if (m.row->animal && m.prey)
 		prey_.push_back({m.x, m.z});
 	carried_[static_cast<size_t>(i)] = {rollLoot(*p.tables, *m.row, rng_), false}; // plan monster-loot
-	const std::array<int, PARTY_SIZE> shares = shareExperience(*p.partyTables, *p.party, m.row->xp);
-	const int share = *std::ranges::max_element(shares);
-	say(std::format("{} dies: {} experience each", m.row->name, share));
-	LOG_INFO("fight", std::format("{} dies: {} experience each", m.row->name, share));
+	const std::array<int, PARTY_SIZE> got = giveKillExperience(*p.partyTables, *p.party, m.row->xp);
+	const int most = *std::ranges::max_element(got); // the Learning bonus in it
+	say(std::format("{} dies: {} experience each", m.row->name, most));
+	LOG_INFO("fight", std::format("{} dies: {} experience each", m.row->name, most));
 }
 
 void FightState::land(const FightParty& p, const Missile& shot) {

@@ -230,7 +230,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `mouse DX DY` | Move the mouse by DX, DY pixels (right and down above 0; plan free-look-screen-turn): in free look it turns the view. |
 | `use` | Use what is in reach: loot a corpse, talk to a walker, use a door, open or disarm a chest, disarm a floor trap, pick a forage plant: `key Space` (F does the same). |
 | `attack` | The next ready character attacks the closest monster in view: `key Q` (plan monster-combat). |
-| `kill` | Kill the living monster nearest the party (its experience shared): the debug `key K`. |
+| `kill` | Kill the living monster nearest the party (its experience to each member able to fight): the debug `key K`. |
 | `respawn` | The map's monsters back, its kills forgotten: the debug `key F6`. |
 | `shot NAME` | Write this frame to `tests/out/<script>/NAME.png`. |
 | `expect FIELD [N] OP VALUE` | Check a field now (below); OP is `<`, `<=`, `==`, `!=`, `>=` or `>`. A failure is reported and the run goes on. |

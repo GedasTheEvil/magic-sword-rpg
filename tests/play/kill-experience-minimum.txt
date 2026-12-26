@@ -1,0 +1,6 @@
+# Play-test of plan kill-experience-minimum: the yard in Pagirys, the hens ahead (east), the goats 40 m behind (west).
+map pagirys
+at 215 263
+face 270
+time 11:00
+weather clear

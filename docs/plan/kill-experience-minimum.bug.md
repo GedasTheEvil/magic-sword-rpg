@@ -1,6 +1,6 @@
 # A kill gives everyone its full experience, never divided, at least 1
 
-Status: draft 2026-12-26, size S, needs nothing first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size S, needs nothing first.
 
 The user, 2026-12-26: all living things give experience when killed, the minimum is 1. "XP is NEVER divided. This was not
 my decision." The split came with plan [monster-combat](solved/monster-combat.feature.md), an agent's choice.
@@ -38,5 +38,5 @@ fight 0; a row with `xp` 0 is a table error.
 
 ## Play-test
 
-* `bin/game --play tests/play/kill-experience-minimum.txt`: the yard in Pagirys. Kill a hen: "Hen dies: 1 experience
-  each"; a goat: 3 each. The Stats page of all four went up by it.
+* `bin/game --play tests/play/kill-experience-minimum.txt`: the yard in Pagirys. Kill a hen (ahead): "Hen dies: 1
+  experience each"; a goat (40 m behind, in its pen): 3 each. The Stats page of all four went up by it.

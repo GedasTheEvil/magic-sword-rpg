@@ -187,17 +187,12 @@ bool ableToFight(const PartyTables& tables, const Character& c) {
 	return canAct(tables, c) && !c.conditions.test(static_cast<size_t>(Condition::Paralysed));
 }
 
-std::array<int, PARTY_SIZE> shareExperience(const PartyTables& tables, Party& party, int xp) {
-	std::array<int, PARTY_SIZE> shares{};
-	const auto able = std::ranges::count_if(party.members, [&](const Character& c) { return ableToFight(tables, c); });
-	if (able == 0 || xp <= 0)
-		return shares;
-	const int share = xp / static_cast<int>(able);
+std::array<int, PARTY_SIZE> giveKillExperience(const PartyTables& tables, Party& party, int xp) {
+	std::array<int, PARTY_SIZE> got{};
 	for (size_t i = 0; i < party.members.size(); i++)
-		if (ableToFight(tables, party.members[i])) {
-			shares[i] = giveExperience(party.members[i], share); // plan passive-skills: Learning, after the split
-		}
-	return shares;
+		if (ableToFight(tables, party.members[i]))
+			got[i] = giveExperience(party.members[i], xp); // never divided (plan kill-experience-minimum)
+	return got;
 }
 
 int pickVictim(const PartyTables& tables, const Party& party, Rng& rng) {

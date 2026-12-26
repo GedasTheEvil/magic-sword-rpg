@@ -113,7 +113,7 @@ TEST_CASE("passive-skills: Learning adds (9 + power) percent, rounded down; unkn
 	CHECK(learningPercent(c) == 19);
 }
 
-TEST_CASE("passive-skills: Learning applies per character after the split, and to a quest reward") {
+TEST_CASE("passive-skills: Learning applies per character to a kill and to a quest reward") {
 	Party party = defaultParty(P());
 	for (Character& m : party.members) {
 		m.conditions.reset();
@@ -121,7 +121,7 @@ TEST_CASE("passive-skills: Learning applies per character after the split, and t
 		know(m, Skill::Learning, 0, Rank::Normal);
 	}
 	know(party.members[3], Skill::Learning, 1, Rank::Normal); // +10 %
-	const std::array<int, PARTY_SIZE> shares = shareExperience(P(), party, 400); // 100 each
+	const std::array<int, PARTY_SIZE> shares = giveKillExperience(P(), party, 100);
 	CHECK(shares == std::array<int, PARTY_SIZE>{100, 100, 100, 110});
 	CHECK(party.members[0].experience == 100);
 	CHECK(party.members[3].experience == 110);

@@ -672,7 +672,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		if (m.damage.min() < 0)
 			r.error("damage", "can be below 0");
 		m.speed = r.number("speed", 0.f, 30.f, 0.f);
-		m.xp = r.integer("xp", 0, 1000000, 0);
+		m.xp = r.integer("xp", 1, 1000000, 1); // all that lives gives experience (plan kill-experience-minimum)
 		for (size_t t = 0; t < DAMAGE_TYPE_NAMES.size(); t++)
 			m.resist[t] = r.integer(("resist_" + std::string(DAMAGE_TYPE_NAMES[t])).c_str(), WEAKEST, IMMUNE, 0);
 		m.temper = static_cast<Temper>(r.choice("temper", TEMPER_NAMES, static_cast<int>(Temper::Hostile)));
