@@ -75,7 +75,8 @@ The picture first: show it to the user and wait for an OK on the style, it sets 
   is built there. Warm light from a lamp, fire or window, dark corners, much detail near the eye.
 * **Files**: `media/textures/interiors/<name>.png`, 1920 x 1080 (the area is 16:9 in a 16:9 window). Keep what matters inside
   the middle 65 % of the width (4:3) and 70 % of the height (21:9), and nothing important at the bottom left (the text).
-* One picture only: `home_baltic`, the inside of a Baltic log house, the placeholder of every building (the user, 2026-12-26). The
+* One picture only: `home_baltic`, the inside of a Baltic log house, the placeholder of every building (the user, 2026-12-26). Warm brown wood, not grey:
+  it stands for houses new and old (plan [house-looks](house-looks.feature.draft.opus.md)). The
   others: plan [building-pictures](building-pictures.feature.draft.opus.md).
 * **Table**: `buildings.tsv` gets a required `picture`, `home_baltic` on every row for now; `text` becomes optional and stays filled for the granary alone. An unknown or
   missing picture is a load error, so `make check` fails.
