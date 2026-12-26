@@ -29,9 +29,9 @@ spirit_guild	The Guild of Spirit	home_baltic
 mind_guild	The Guild of Mind	home_baltic
 town_church	The church	church_planks			50	50
 town_temple	The temple	home_baltic			50	50
-germanic_merchant	Wendel's trading house	home_baltic
+germanic_merchant	Wendel's trading house	store_germanic
 drill_hall	The drill hall	home_baltic
-fur_trader	Radko's fur store	home_baltic
+fur_trader	Radko's fur store	store_slavic
 interpreter_house	Milena's house	home_slavic
 laumkiemis_stable	The stable	stable_baltic		kernave kernave_stable 1 30 1357
 kernave_stable	The stable	stable_baltic		pagirys laumkiemis_stable 1 20 15; medvegalis medvegalis_stable 2 40 24; ritterburg ritterburg_stable 2 40 36; belozersk belozersk_stable 2 40 7
@@ -42,10 +42,10 @@ kernave_fire_guild	The Guild of Fire	home_baltic
 kernave_air_guild	The Guild of Air	home_baltic
 magic_shop	The charm house	home_baltic
 town_inn	The inn by the square	tavern_baltic
-town_market	The market house	home_baltic
+town_market	The market house	store_baltic
 town_smithy	The town smithy	smithy_baltic
 hill_tavern	The tavern	tavern_baltic
-trader_house	Rimtautas's house	home_baltic
+trader_house	Rimtautas's house	store_baltic
 hill_smithy	The smithy	smithy_baltic
 hill_guild	The Guild of Earth	home_baltic
 old_mother	Gedvydė's house	home_baltic
@@ -62,9 +62,9 @@ hunter_house	Tikhon's izba	home_slavic
 brick_church	The church	church_brick			50	50
 scriptorium	Ambrosius' writing room	home_baltic
 crossed_keys	The Crossed Keys	tavern_germanic
-merchant_store	Dieter's store	home_baltic
+merchant_store	Dieter's store	store_germanic
 armoury	Reinhold's armoury	smithy_germanic
-belozersk_market	Zavid's stores	home_baltic
+belozersk_market	Zavid's stores	store_slavic
 belozersk_tavern	The tavern by the square	tavern_slavic
 belozersk_smithy	Kuzma's forge	smithy_slavic
 belozersk_church	The church of five domes	church_domes			50	50
