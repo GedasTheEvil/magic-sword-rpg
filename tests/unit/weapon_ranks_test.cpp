@@ -272,3 +272,22 @@ TEST_CASE("weapon-armour-ranks: the skill's text says each rank's part on a line
 		CHECK(text.contains("\nGrandmaster: "));
 	}
 }
+
+TEST_CASE("monster-conditions: the mace's and the staff's stun: a percent a level from master, 30 at most, told") {
+	const auto with = [](Skill skill, int level, Rank rank, const char* weapon) {
+		return melee(wearing(fighter(skill, level, rank), weapon, Slot::MainHand));
+	};
+	CHECK(with(Skill::Mace, 12, Rank::Expert, "mace").stun == 0);
+	CHECK(with(Skill::Mace, 12, Rank::Master, "mace").stun == 12);
+	CHECK(with(Skill::Mace, 40, Rank::Master, "mace").stun == STUN_MOST);
+	CHECK_FALSE(with(Skill::Mace, 12, Rank::Master, "mace").holds);
+	CHECK(with(Skill::Mace, 12, Rank::Grandmaster, "mace").holds);
+	CHECK(with(Skill::Staff, 9, Rank::Master, "staff").stun == 9);
+	CHECK_FALSE(with(Skill::Staff, 9, Rank::Grandmaster, "staff").holds);
+	CHECK(with(Skill::Sword, 12, Rank::Grandmaster, "sword").stun == 0);
+	const auto box = [](Rank rank) {
+		return statInfo(T(), P(), wearing(fighter(Skill::Mace, 12, rank), "mace", Slot::MainHand), StatRow::Damage);
+	};
+	CHECK(box(Rank::Master).find("12% of the hits stun for 2 seconds") != std::string::npos);
+	CHECK(box(Rank::Grandmaster).find("12% of the hits hold the target for 5 seconds") != std::string::npos);
+}

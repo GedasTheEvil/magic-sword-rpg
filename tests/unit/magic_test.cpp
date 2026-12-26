@@ -674,12 +674,39 @@ TEST_CASE("magic-expert-effects: the info box's words for the new effects") {
 	const auto expert = [&](const char* id) { return spellInfoBox(pt, spell(id)).ranks[1]; };
 	CHECK(expert("circle_of_flames") == "Expert: 4 + 1d4 a level damage, radius 6 m");
 	CHECK(expert("bursting_flame") == "Expert: 1d6 a level damage, radius 3 m");
-	CHECK(expert("icy_breath") == "Expert: 2 + 1d3 a level damage, reach 8 m");
+	CHECK(expert("icy_breath") == "Expert: 2 + 1d3 a level damage, reach 8 m, slowed to 1/2 of its speed for 5 minutes");
 	CHECK(expert("burning_blade") == "Expert: fire damage +3, lasts 1 hour a level, one character");
 	CHECK(expert("quickening") == "Expert: 10 speed points off every recovery, lasts 1 hour + 1 minute a level");
 	CHECK(expert("wind_wall") == "Expert: 50 % off a missile's damage, lasts 1 hour + 5 minutes a level");
 	CHECK(expert("held_soul") == "Expert: lasts 1 hour + 5 minutes a level, one character");
 	CHECK(expert("slow_mending") == "Expert: 2 health every 10 minutes, lasts 1 hour a level, one character");
+}
+
+TEST_CASE("monster-conditions: the info box's words; which spells may bring a condition") {
+	const PartyTables& pt = shipped().party;
+	const auto line = [&](const char* id, size_t rank) { return spellInfoBox(pt, spell(id)).ranks[rank]; };
+	CHECK(line("heavy_feet", 1) == "Expert: slowed to 1/2 of its speed for 10 minutes a level");
+	CHECK(line("heavy_feet", 3) == "Grandmaster: slowed to 1/8 of its speed for 20 minutes a level");
+	CHECK(line("knock_down", 2) == "Master: stunned for 4 minutes");
+	CHECK(line("dread", 1) == "Expert: frightened for 5 minutes + 1 minute a level");
+	CHECK(line("calm", 1) == "Expert: calmed for 30 minutes + 5 minutes a level");
+	CHECK(line("calm", 0) == "Normal: -");
+	const auto errors = [](const std::string& cells) {
+		MapErrors out("s.tsv");
+		parseSpells(
+			"id\tname\tschool\tmana\trecovery\ttarget\teffect\tcondition\tlength\ttext\nx\tX\tmind\t1\t1\tmonster\t" + cells +
+				"\tWhat it does.\n",
+			out
+		);
+		return out.all().size();
+	};
+	CHECK(errors("afflict\tfrightened\t5:1") == 0);
+	CHECK(errors("bolt\tslowed\t5:0") == 0);
+	CHECK(errors("bolt\t\t-") == 0);
+	CHECK(errors("afflict\t\t5:1") > 0); // which?
+	CHECK(errors("afflict\tturned\t5:1") > 0); // Turn Undead's own
+	CHECK(errors("afflict\tstunned\t-") > 0); // how long?
+	CHECK(errors("light\tslowed\t5:0") > 0);
 }
 
 TEST_CASE("the spellbook's schools and slots; the quick spell on the Stats page") {

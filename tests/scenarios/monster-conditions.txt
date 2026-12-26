@@ -1,0 +1,49 @@
+# Plan monster-conditions: the old bear north of Belozersk, from 6 m: Eglė's Knock Down stuns it, Bruno's Dread sends it
+# off and it comes back, Calm sends it home; a blow brings it on again, and killed it still counts for the quest.
+map belozersk
+time 11:00
+weather clear
+size 640x360
+class 1 fighter 10
+class 3 missionary 10
+class 4 sorcerer 10
+quest old_bear
+skill 3 mind expert 6
+skill 4 earth expert 6
+spell 3 calm
+spell 4 heavy_feet
+quick 3 dread
+quick 4 knock_down
+skill 1 mace expert 6
+wear 1 mace
+at 391 45
+face 90
+wait 20
+key 4
+key Z
+wait 40
+shot stunned
+expect hostile == 1
+key 3
+key Z
+wait 5s
+shot frightened
+expect hostile == 0
+wait 13s
+expect hostile == 1
+shot back
+key 3
+key C
+wait 5
+shot mind
+tile Calm
+wait 5
+key Q
+wait 6s
+shot calmed
+expect hostile == 0
+expect alive == 1
+kill
+wait 80
+expect alive == 0
+expect corpses == 1

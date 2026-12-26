@@ -98,6 +98,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `magic-expert` | an expert's Thunderbolt at the rats, the expert spells in the spellbook, expert books and stones in the grid (plan magic-expert) |
 | `water-walk` | Out over Belozersk's white lake under Water Walk, saved and loaded there; its end puts the party back on the shore (plan water-walk) |
 | `magic-expert-effects` | Bursting Flame, Circle of Flames and Icy Breath at the rats, the fire page (plan magic-expert-effects) |
+| `monster-conditions` | the old bear stunned, frightened off and back, calmed home, killed (plan monster-conditions) |
 | `spell-scrolls` | Darius, no magic: a Fire Bolt scroll refused (no letters), a rune stick aimed, dropped with Escape, aimed again and cast with Q (plan spell-scrolls) |
 | `training-hall` | Gedgaudas trains the selected character's next level for gold, up to 10; refuses without the experience (plan training-hall) |
 | `village-guards` | a guard of Laumkiemis shot at: he shoots back, then comes nearer (plan village-guards) |

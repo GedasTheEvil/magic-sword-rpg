@@ -83,7 +83,7 @@ Learning costs `learn_price` (75 to 400 gold), the ranks 500 and 2000. "Ranks" s
 | armsmaster | `character.cpp:67` | speed, damage, doubled | Hartwig K | Hartwig K / Sieghard R | works |
 
 Every weapon and armour rank has an effect of its own since plan weapon-armour-ranks, as MM7's; the stun of mace and staff
-waits for plan monster-conditions. Not taken over: unarmed, dodging, stealing, blaster (no skill of this game, by design.md's list).
+came with plan monster-conditions. Not taken over: unarmed, dodging, stealing, blaster (no skill of this game, by design.md's list).
 
 ## Spells
 
@@ -102,7 +102,7 @@ MM7 has 11 a school (4, 3, 3, 1 by rank); the spellbook has 11 places.
 
 The master and grandmaster cells of these rows are filled but nobody can reach the rank. The rules lack: an area burst,
 a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state on a monster but fleeing and wasting
-(plan monster-conditions).
+(plan monster-conditions, since done).
 
 ## Conditions
 
@@ -139,7 +139,7 @@ a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state
 | [repair-identify-in-use](plan/solved/repair-identify-in-use.feature.md) | unused: Repair, Identify item, 13 effects |
 | [magic-expert](plan/magic-expert.feature.md) | 11 expert spells |
 | [magic-expert-effects](plan/magic-expert-effects.feature.md) | 8 expert spells, fire's among them |
-| [monster-conditions](plan/monster-conditions.feature.draft.opus.md) | 4 expert spells, mace and staff at master |
+| [monster-conditions](plan/monster-conditions.feature.draft.opus.md) | 4 expert spells, mace and staff at master (done) |
 | [water-walk](plan/water-walk.feature.md) | 1 expert spell |
 | [monster-spells](plan/solved/monster-spells.feature.md) (done) | unused: resistances; poisoned, cursed, paralysed |
 | [dungeon-chests](plan/dungeon-chests.feature.md) | nothing to find, nothing to trap |

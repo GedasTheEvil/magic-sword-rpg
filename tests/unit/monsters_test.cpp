@@ -553,3 +553,155 @@ TEST_CASE("village-guards: no shot past the range, out of sight or without a bow
 	turned.monsters.all[0].setCondition(MonsterCondition::Turned, 30.f);
 	CHECK(shots(turned.run(partyAt(64.f, 64.f), 3.f)) == 0);
 }
+
+namespace {
+
+// Plan monster-conditions: a hostile rat 10 m north of the party, already after it.
+struct Chaser : World {
+	Chaser() : World({ratRow("rat", Temper::Hostile)}, {{.id = "rat", .x = 64.f, .z = 54.f}}) {
+		run(partyAt(64.f, 64.f), 0.1f);
+		REQUIRE(monsters.all[0].state == MonsterState::Chase);
+	}
+};
+float fromHome(const Monster& m) { return std::hypot(m.x - m.homeX, m.z - m.homeZ); }
+float timeLeft(const Monster& m, MonsterCondition c) { return m.timers[static_cast<size_t>(c)]; }
+
+} // namespace
+
+TEST_CASE("monster-conditions: what each condition does, by the queries") {
+	const auto under = [](MonsterCondition c) {
+		Monster m;
+		CHECK(m.suffer(c, 10.f, 4.f));
+		CHECK(hasCondition(m, c));
+		return m;
+	};
+	const Monster slowed = under(MonsterCondition::Slowed), stunned = under(MonsterCondition::Stunned);
+	const Monster held = under(MonsterCondition::Held), afraid = under(MonsterCondition::Frightened);
+	const Monster calm = under(MonsterCondition::Calmed);
+	CHECK(canAct(slowed));
+	CHECK(speedFactor(slowed) == doctest::Approx(0.25f));
+	CHECK(recoveryFactor(slowed) == doctest::Approx(2.f));
+	for (const Monster* m : {&stunned, &held}) {
+		CHECK(helpless(*m));
+		CHECK_FALSE(canAct(*m));
+		CHECK(speedFactor(*m) == 0.f);
+	}
+	CHECK(flees(afraid));
+	CHECK_FALSE(canAct(afraid));
+	CHECK(calmed(calm));
+	CHECK_FALSE(canAct(calm));
+	CHECK_FALSE(flees(calm));
+	CHECK(speedFactor(calm) == 1.f);
+}
+
+TEST_CASE("monster-conditions: a slow divides the way walked and doubles the wait between two bites") {
+	Chaser free, slow;
+	slow.monsters.all[0].suffer(MonsterCondition::Slowed, 60.f, 2.f);
+	const float from = slow.monsters.all[0].z;
+	free.run(partyAt(64.f, 64.f), 1.f);
+	slow.run(partyAt(64.f, 64.f), 1.f);
+	CHECK(slow.monsters.all[0].z - from == doctest::Approx((free.monsters.all[0].z - from) / 2.f).epsilon(0.05));
+	const int quick = bites(free.run(partyAt(64.f, 64.f), 20.f));
+	slow.run(partyAt(64.f, 64.f), 6.f); // it is there
+	const int lame = bites(slow.run(partyAt(64.f, 64.f), 20.f));
+	CHECK(quick >= 17);
+	CHECK(lame >= 9);
+	CHECK(lame <= 11);
+}
+
+TEST_CASE("monster-conditions: a stunned one stands and bites no one, then goes on; its shot is spoilt") {
+	Chaser w;
+	Monster& m = w.monsters.all[0];
+	const float z = m.z;
+	m.suffer(MonsterCondition::Stunned, 3.f);
+	CHECK(bites(w.run(partyAt(64.f, 64.f), 2.9f)) == 0);
+	CHECK(m.z == z);
+	CHECK(bites(w.run(partyAt(64.f, 64.f), 5.f)) > 0);
+
+	World archer({archerRow()}, {{.id = "archer", .x = 64.f, .z = 49.f}});
+	archer.run(partyAt(64.f, 64.f), 0.3f);
+	REQUIRE(archer.monsters.all[0].state == MonsterState::Shoot);
+	archer.monsters.all[0].suffer(MonsterCondition::Held, 2.f);
+	CHECK(shots(archer.run(partyAt(64.f, 64.f), 1.9f)) == 0);
+}
+
+TEST_CASE("monster-conditions: a frightened one flees, keeps its place and comes back; a hit ends the fright") {
+	Chaser w;
+	Monster& m = w.monsters.all[0];
+	m.suffer(MonsterCondition::Frightened, 6.f);
+	CHECK(bites(w.run(partyAt(64.f, 64.f), 5.9f)) == 0);
+	CHECK(std::hypot(m.x - 64.f, m.z - 64.f) > 13.f);
+	CHECK(m.homeZ == doctest::Approx(54.f)); // its place is still its place
+	w.run(partyAt(110.f, 110.f), 30.f); // the party is gone: home
+	CHECK(fromHome(m) < MonsterTuning::HOME_SLACK + 6.f);
+
+	Chaser again;
+	Monster& o = again.monsters.all[0];
+	o.suffer(MonsterCondition::Frightened, 2.f);
+	CHECK(bites(again.run(partyAt(64.f, 64.f), 12.f)) > 0); // over and the party in sight: it comes again
+
+	o.suffer(MonsterCondition::Frightened, 20.f);
+	again.monsters.hit(MonsterGround(again.region), 0, 0); // a miss does not end it
+	CHECK(hasCondition(o, MonsterCondition::Frightened));
+	again.monsters.hit(MonsterGround(again.region), 0, 1);
+	CHECK_FALSE(hasCondition(o, MonsterCondition::Frightened));
+	CHECK(bites(again.run(partyAt(o.x, o.z + 1.f), 3.f)) > 0);
+}
+
+TEST_CASE("monster-conditions: a calmed one goes home before the party's eyes until a hit on it, not on its kin") {
+	World w(
+		{ratRow("rat", Temper::Hostile)},
+		{{.id = "rat", .x = 64.f, .z = 50.f}, {.id = "rat", .x = 60.f, .z = 50.f}}
+	);
+	const PartySpot party = partyAt(64.f, 60.f);
+	w.run(party, 2.f);
+	Monster& m = w.monsters.all[0];
+	REQUIRE(fromHome(m) > 3.f);
+	m.suffer(MonsterCondition::Calmed, 60.f);
+	w.monsters.all[1].suffer(MonsterCondition::Held, 60.f);
+	CHECK(bites(w.run(party, 10.f)) == 0);
+	CHECK(fromHome(m) < MonsterTuning::HOME_SLACK + 0.1f);
+	w.monsters.hit(MonsterGround(w.region), 1, 1);
+	CHECK(bites(w.run(party, 5.f)) == 0); // its kin struck: it does not care
+	CHECK(calmed(m));
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	CHECK_FALSE(calmed(m));
+	CHECK(bites(w.run(party, 8.f)) > 0);
+
+	Chaser over; // and when it ends by itself, it sees the party again
+	over.monsters.all[0].suffer(MonsterCondition::Calmed, 3.f);
+	CHECK(bites(over.run(partyAt(64.f, 64.f), 2.9f)) == 0);
+	CHECK(bites(over.run(partyAt(64.f, 64.f), 10.f)) > 0);
+}
+
+TEST_CASE("monster-conditions: renewed, never added to; each further one half as long, forgotten after a while") {
+	Monster m;
+	CHECK(m.suffer(MonsterCondition::Slowed, 10.f, 4.f));
+	CHECK(m.suffer(MonsterCondition::Slowed, 5.f, 2.f));
+	CHECK(timeLeft(m, MonsterCondition::Slowed) == 10.f);
+	CHECK(m.slow == 4.f);
+	CHECK_FALSE(m.suffer(MonsterCondition::Stunned, 0.9f));
+	CHECK_FALSE(hasCondition(m, MonsterCondition::Stunned));
+
+	Chaser w;
+	Monster& rat = w.monsters.all[0];
+	float stood = 0.f;
+	for (int i = 0; i < 20; i++) { // stunned again whenever it can move: 3 + 1.5 seconds, no more
+		if (!helpless(rat) && rat.suffer(MonsterCondition::Stunned, 3.f))
+			stood += timeLeft(rat, MonsterCondition::Stunned);
+		w.run(partyAt(64.f, 64.f), 0.5f);
+	}
+	CHECK(stood == doctest::Approx(4.5f));
+	CHECK(rat.suffer(MonsterCondition::Frightened, 5.f)); // each condition by itself
+	CHECK(timeLeft(rat, MonsterCondition::Frightened) == doctest::Approx(5.f));
+	w.run(partyAt(64.f, 64.f), MonsterTuning::HARDENED_SECONDS);
+	CHECK(rat.suffer(MonsterCondition::Stunned, 3.f));
+	CHECK(timeLeft(rat, MonsterCondition::Stunned) == doctest::Approx(3.f));
+
+	Monster both; // a calm takes a fright away, a fright a calm
+	both.suffer(MonsterCondition::Frightened, 9.f);
+	both.suffer(MonsterCondition::Calmed, 9.f);
+	CHECK_FALSE(flees(both));
+	both.suffer(MonsterCondition::Frightened, 9.f);
+	CHECK_FALSE(calmed(both));
+}

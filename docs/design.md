@@ -463,14 +463,17 @@ ones before:
 | dagger | a dagger in the off hand | damage + L | damage + L again |
 | axe | L speed points off | damage + L | pierces armour |
 | spear | damage + L | the two-handed spear in one hand | armour class + L |
-| mace | damage + L | pierces armour | damage + L again |
-| staff | armour class + L | damage + L | damage + L again |
+| mace | damage + L | pierces armour, stuns | damage + L again, holds |
+| staff | armour class + L | damage + L, stuns | damage + L again |
 | bow | L speed points off | two arrows a shot | damage + L |
 | crossbow | L speed points off | damage + L | pierces armour |
 | light armour | its L x 1.5 | x 2 | fire, air, water, earth resistance + L |
 | medium armour | x 1.5 | x 2 | a third off physical damage |
 | heavy armour | x 1.5 | x 1.5, a quarter off physical damage | half off physical damage |
 | shield | x 1.5 | x 2 | half off a missile's damage |
+
+A mace's and a staff's stun (plan [monster-conditions](plan/monster-conditions.feature.draft.opus.md)): L % of the hits,
+at most 30, for 2 seconds; a grandmaster's mace holds for 5 instead. The Stats page's damage box says the chance.
 
 A speed point is 2% (as Armsmaster's), all of them never below 30% of the recovery. Piercing: 2% of the target's armour
 class a level does not count, at most half. A weapon in the off hand adds its dice and its attack bonus, the recovery is
@@ -800,9 +803,9 @@ change): learned and cast by an expert of the school and above.
 | Fire | Bursting Flame (a bolt that burns everyone near where it hits), Circle of Flames (the ring), Burning Blade (fire on one's weapons), Quickening (haste) |
 | Air | Air Resistance, Thunderbolt (the soonest ready again, the dearest), Wind Wall (half of every arrow) |
 | Water | Ice Spear, Icy Breath (every monster ahead), Water Walk (over deep water, [Movement](#movement)) |
-| Earth | Earth Resistance, Flying Stone (the hardest; hits flyers, as Tremor does not) |
+| Earth | Earth Resistance, Flying Stone (the hardest; hits flyers, as Tremor does not), Heavy Feet (slows), Knock Down (stuns) |
 | Spirit | Lift Curse, Battle Song (the damage of every blow and shot), Held Soul (no blow kills) |
-| Mind | Free Limbs (paralysis, the bog ghost's) |
+| Mind | Free Limbs (paralysis, the bog ghost's), Dread (frightens), Calm |
 | Body | Body Resistance, Cure Poison, Blight, Slow Mending (health back every 10 minutes) |
 
 * An expert bolt does more damage a second than its school's normal one, at every rank, and less a point of mana: the
@@ -817,6 +820,16 @@ change): learned and cast by an expert of the school and above.
   or Cure Weakness helps; one that ended a night ago on the road is slept off.
 * Held Soul: health stops a point above the death; its end kills no one. Slow Mending works on the unconscious (they can
   wake), over a rest and a journey.
+* **Conditions on a monster** (plan [monster-conditions](plan/monster-conditions.feature.draft.opus.md); real seconds, not
+  saved): slowed (a half, a quarter, an eighth of its speed by rank, twice as long between two blows; in turns it strikes
+  every second round), stunned and held (it stands, no blow, no shot, no spell), frightened (it flees, then comes back or
+  goes home; a hit ends it), calmed (it goes home and does not notice the party; a hit on it ends it, one on its kin does
+  not). Calm alone does not anger. The resistance to the spell's type cuts the length, under a second it does not take;
+  the undead resist mind. Calmed people stay provoked: when the calm ends they fight on.
+* Each further stun, hold, fright or calm on the same monster lasts half the one before, each kind counted by itself,
+  forgotten once it has been free of that kind for 60 seconds: no boss is held without end (a stun 3 + 1.5 seconds a
+  minute). A slow does not wear off so: it still fights.
+* Ice Spear and Icy Breath slow whom they hurt by half for 5 seconds.
 * Left out of MM's list on purpose: the great leap (a dungeon's way must stay the checker's) and recharging wands (none).
 * Rune stones: fire, air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A book costs 40
   gold a mana, at least 160; a stone 15 % less; a scroll or a stick a third of the book or the stone.

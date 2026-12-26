@@ -6,6 +6,7 @@
 #include "../../src/core/paths.h"
 #include "../../src/rules/character.h"
 #include "../../src/rules/character_stats.h"
+#include "../../src/rules/damage.h"
 #include "../../src/rules/fight_state.h"
 #include "../../src/rules/magic.h"
 #include "../../src/rules/reputation.h"
@@ -1864,4 +1865,240 @@ TEST_CASE("magic-expert-effects: Wind Wall takes half an arrow; beside a grandma
 	darius.skills[static_cast<size_t>(Skill::Shield)] = {10, Rank::Grandmaster};
 	darius.doll[static_cast<size_t>(Slot::OffHand)] = Item{"round_shield"};
 	CHECK(shot() == bare / 2);
+}
+
+// --- Plan monster-conditions ---
+
+namespace {
+
+// Eglė casts the shipped spell at monster 0, level 6 expert, and it lands.
+std::vector<FightEvent> afflicted(Field& f, const char* id) {
+	teach(f, id, {6, Rank::Expert});
+	f.fight.readyAll();
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell(id), 0, -1, 0));
+	for (int i = 0; i < 100 && !f.fight.missiles().empty(); i++)
+		f.fight.flyMissiles(f.who(), 0.02f);
+	return f.fight.takeEvents();
+}
+float secondsOf(const Field& f, MonsterCondition c, size_t i = 0) {
+	return f.fight.monsters()[i].timers[static_cast<size_t>(c)];
+}
+
+} // namespace
+
+TEST_CASE("monster-conditions: the spells bring their condition for their length, cut by the resistance") {
+	struct Case {
+		const char* spell;
+		MonsterCondition condition;
+		float seconds;
+		const char* word;
+		bool angers;
+	};
+	for (const Case& c :
+		 {Case{"heavy_feet", MonsterCondition::Slowed, 60.f, "slowed", true},
+		  Case{"knock_down", MonsterCondition::Stunned, 3.f, "stunned", true},
+		  Case{"dread", MonsterCondition::Frightened, 11.f, "frightened", true},
+		  Case{"calm", MonsterCondition::Calmed, 60.f, "calmed", false}}) {
+		CAPTURE(c.spell);
+		const auto type = static_cast<size_t>(schoolDamage(shippedSpell(c.spell).school));
+		Field f;
+		f.enter("field");
+		CHECK(says(afflicted(f, c.spell), std::format("{}: Rat is {}", shippedSpell(c.spell).name, c.word)));
+		CHECK(secondsOf(f, c.condition) == doctest::Approx(c.seconds));
+		CHECK(f.fight.monsters()[0].health == 5); // no damage
+		CHECK(f.fight.monsters()[0].hostile == c.angers); // the rat was peaceful
+
+		Field half;
+		half.tables.monsters[0].resist[type] = 50;
+		half.enter("field");
+		afflicted(half, c.spell);
+		CHECK(secondsOf(half, c.condition) == doctest::Approx(c.seconds / 2.f));
+
+		Field proof;
+		proof.tables.monsters[0].resist[type] = 100;
+		proof.enter("field");
+		CHECK(says(afflicted(proof, c.spell), "Rat is immune to"));
+		CHECK(secondsOf(proof, c.condition) == 0.f);
+	}
+}
+
+TEST_CASE("monster-conditions: Ice Spear and Icy Breath slow whom they hurt by half for 5 seconds") {
+	for (const char* id : {"ice_spear", "icy_breath"}) {
+		CAPTURE(id);
+		Field f;
+		f.tables.monsters[0].hp = 500;
+		f.enter("field");
+		CHECK(says(afflicted(f, id), "; it is slowed"));
+		CHECK(f.fight.monsters()[0].health < 500);
+		CHECK(secondsOf(f, MonsterCondition::Slowed) == doctest::Approx(5.f));
+		CHECK(speedFactor(f.fight.monsters()[0]) == doctest::Approx(0.5f));
+	}
+}
+
+TEST_CASE("monster-conditions: in turns a stunned one misses the attack phase, a slowed one every second") {
+	Field f;
+	f.tables.monsters[0].temper = Temper::Hostile;
+	f.tables.monsters[0].hp = 500;
+	f.enter("field");
+	run(f, 0.5f);
+	REQUIRE(f.fight.strikers(f.who()).size() == 1);
+	afflicted(f, "knock_down");
+	CHECK(f.fight.strikers(f.who()).empty());
+	static_cast<void>(f.fight.takeEvents());
+	f.fight.strike(f.who(), 0); // stunned after the strikers were named: nothing either
+	CHECK(f.fight.takeEvents().empty());
+
+	Field slow;
+	slow.tables.monsters[0].temper = Temper::Hostile;
+	slow.enter("field");
+	run(slow, 0.5f);
+	afflicted(slow, "heavy_feet");
+	std::string rounds;
+	for (int i = 0; i < 4; i++) {
+		const std::vector<int> up = slow.fight.strikers(slow.who());
+		rounds += up.empty() ? '-' : 'x';
+		for (const int m : up)
+			slow.fight.strike(slow.who(), m);
+	}
+	CHECK(rounds == "x-x-");
+}
+
+TEST_CASE("monster-conditions: a master's mace stuns by its chance, a grandmaster's holds; never what is immune") {
+	const auto blows = [](const char* weapon, Skill skill, Rank rank, int resist) {
+		Field f;
+		f.tables.monsters[0].hp = 1000000;
+		f.tables.monsters[0].armour = 0;
+		f.tables.monsters[0].resist[static_cast<size_t>(DamageType::Physical)] = resist;
+		f.enter("field");
+		Character& darius = f.party.members[0];
+		darius.doll = {};
+		darius.doll[static_cast<size_t>(Slot::MainHand)] = Item{weapon};
+		darius.skills[static_cast<size_t>(skill)] = {50, rank}; // 30 at most
+		int stunned = 0, held = 0, hits = 0;
+		for (int i = 0; i < 1000; i++) {
+			// A fresh monster each time: no hardening.
+			f.fight.enter(MonsterGround(f.region), f.tables, f.decor, MapState{}, f.shapes(), f.errors);
+			f.fight.readyAll();
+			int who = 0;
+			static_cast<void>(f.fight.takeEvents());
+			REQUIRE(f.fight.attack(f.who(), who, 0, 0));
+			hits += has(f.fight.takeEvents(), FightEvent::Kind::Hit) ? 1 : 0;
+			stunned += secondsOf(f, MonsterCondition::Stunned) == doctest::Approx(2.f) ? 1 : 0;
+			held += secondsOf(f, MonsterCondition::Held) == doctest::Approx(5.f) ? 1 : 0;
+		}
+		REQUIRE(hits > 800);
+		return std::array<int, 2>{stunned * 100 / hits, held * 100 / hits};
+	};
+	const auto about30 = [](int percent) { return percent >= 25 && percent <= 35; };
+	const auto master = blows("mace", Skill::Mace, Rank::Master, 0);
+	CHECK(about30(master[0]));
+	CHECK(master[1] == 0);
+	const auto grandmaster = blows("mace", Skill::Mace, Rank::Grandmaster, 0);
+	CHECK(grandmaster[0] == 0);
+	CHECK(about30(grandmaster[1]));
+	CHECK(about30(blows("staff", Skill::Staff, Rank::Master, 0)[0]));
+	CHECK(blows("mace", Skill::Mace, Rank::Expert, 0) == std::array<int, 2>{0, 0});
+	CHECK(blows("mace", Skill::Mace, Rank::Master, 100) == std::array<int, 2>{0, 0});
+}
+
+TEST_CASE("monster-conditions: a calmed guard leaves the party alone, the map's people stay provoked") {
+	Field f;
+	MonsterRow villager = ratRow(), guard = ratRow();
+	villager.id = "villager";
+	guard.id = "test-guard";
+	guard.hp = 60;
+	guard.xp = 150;
+	guard.temper = Temper::Hostile;
+	f.tables.monsters = {villager, guard};
+	f.region.text.monsters.clear();
+	NpcRow npc;
+	npc.id = "watch";
+	npc.name = "Guard";
+	npc.fights = "test-guard";
+	f.enter("town");
+	const std::vector<FightState::Joiner> walkers = {{.npc = &npc, .walker = 0, .x = 64.f, .z = 60.f}};
+	REQUIRE(f.fight.join(f.tables, walkers, 0, f.shapes()) == 0);
+	run(f, 1.f);
+	REQUIRE(f.fight.hostile() == 1);
+	afflicted(f, "calm");
+	run(f, 4.f);
+	CHECK(f.fight.hostile() == 0);
+	CHECK(f.fight.monsters()[0].z < 62.f); // back where it stood
+	CHECK(f.fight.provoked());
+	const std::int64_t before = f.party.members[0].experience;
+	f.fight.killNearest(f.who());
+	CHECK(f.party.members[0].experience > before);
+	MapState left;
+	f.fight.store(left);
+	CHECK(left.provoked);
+	CHECK(left.kills.size() == 1);
+}
+
+TEST_CASE("monster-conditions: a quest's monster frightened off comes home, and killed later it still counts") {
+	for (const char* id : {"wolf_leader", "bear_old"}) {
+		CAPTURE(id);
+		Field f;
+		f.tables.monsters = shipped().tables.monsters;
+		f.region.text.monsters = {{.id = id, .x = 64.f, .z = 54.f}};
+		f.enter("den");
+		run(f, 1.f);
+		afflicted(f, "dread");
+		for (Character& c : f.party.members)
+			c.health = c.healthMax = 100000;
+		run(f, 10.f);
+		const Monster& m = f.fight.monsters()[0];
+		CHECK(m.z < 50.f); // it ran, past its place
+		CHECK(f.party.members[0].health == 100000);
+		f.body.x = f.body.z = 118.f; // the party goes away
+		run(f, 40.f);
+		CHECK(std::hypot(m.x - 64.f, m.z - 54.f) <= m.wander + 2.f);
+		CHECK_FALSE(f.fight.cleared({id}));
+		f.fight.killNearest(f.who());
+		CHECK(f.fight.cleared({id}));
+	}
+}
+
+TEST_CASE("BALANCE") {
+	const auto keep = [](const char* id, int count, const char* spell, Skill school, int level, int mana) {
+		Field f;
+		f.tables.monsters = shipped().tables.monsters;
+		for (int i = 0; i < count; i++)
+			f.region.text.monsters.resize(static_cast<size_t>(count));
+		for (int i = 0; i < count; i++)
+			f.region.text.monsters[static_cast<size_t>(i)] = {.id = id, .x = 60.f + 2.f * static_cast<float>(i), .z = 54.f};
+		f.enter("den");
+		Character& c = f.party.members[3];
+		c.skills[static_cast<size_t>(school)] = {level, Rank::Expert};
+		c.spells = {spell};
+		for (Character& o : f.party.members)
+			o.health = o.healthMax = 1000000;
+		c.mana = c.manaMax = mana;
+		const SpellRow& row = shippedSpell(spell);
+		float t = 0.f, lastFree = 0.f, clean = -1.f, monsterFree = 0.f;
+		int casts = 0;
+		for (; t < 300.f; t += 0.1f) {
+			int target = -1;
+			for (int i = 0; i < count; i++) {
+				const Monster& m = f.fight.monsters()[static_cast<size_t>(i)];
+				if (canAct(m)) {
+					monsterFree += 0.1f;
+					if (m.hardened[static_cast<size_t>(*row.afflicts)].times < 4 && target < 0) target = i;
+				}
+			}
+			if (target >= 0 && f.fight.recovering(3) <= 0.f && c.mana >= row.mana)
+				casts += f.fight.cast(f.who(), 3, row, target, -1, 0) ? 1 : 0;
+			run(f, 0.1f);
+			long health = 0;
+			for (const Character& o : f.party.members) health += o.health;
+			if (clean < 0.f && health < 4000000) clean = t;
+		}
+		(void)lastFree;
+		MESSAGE(id << " x" << count << " " << spell << " L" << level << " mana " << mana << ": first bite at " << clean << " s, casts " << casts << ", share out of the fight " << 1.f - monsterFree / 300.f / static_cast<float>(count));
+	};
+	for (const char* s : {"knock_down", "dread", "calm"}) {
+		const Skill k = shippedSpell(s).school;
+		keep("bear_old", 1, s, k, 6, 60);
+		keep("wolf", 5, s, k, 6, 60);
+	}
+	for (const char* cls : {"sorcerer", "herbalist", "missionary"}) (void)cls;
 }
