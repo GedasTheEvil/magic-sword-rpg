@@ -30,9 +30,11 @@ The party is the only enemy, all through the code: `Monsters::update` and `think
 * Arrows and spells of a monster at a monster: they fly at it and hurt it alone.
 * Turn mode: a monster on another strikes in the same round order.
 
-Open (the agent's proposal, the user decides): **who gets experience for a kill by a monster.** Proposal: the party gets
-the full experience if it hurt the victim itself or the killer fights for it by a spell; else none. The corpse and its loot are
-there either way. Reputation (a sacred forest) falls only for the party's own kill.
+**Experience: the last hit decides** (the user, 2026-12-26). The party gets a monster's experience only when the party lands the
+killing blow, whoever hurt it before: then all of it. A monster's kill gives none, also when the party hurt the
+victim, and also when the killer fights for the party by a spell (Bound Will). The agent's choices: a drain, a spark or an
+arrow of the party's is the party's hit; the corpse and its loot are there either way; reputation (a sacred forest) falls
+only for the party's own kill.
 
 ## Plan
 

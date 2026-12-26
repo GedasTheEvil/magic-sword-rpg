@@ -15,7 +15,7 @@ attack the deer, and it must not happen outside the party's vision.
 * It ends when the wolf catches one, after about 15 s, when the deer is out of its sight, or when the party has not
   seen either for 3 s: then the wolves go home and the deer calms down. So nothing dies unseen.
 * The party comes first: a hunting wolf that is hit, or has the party within 8 m, turns on it, as wolves do now.
-* A deer killed by wolves gives the party no experience and costs no reputation, a sacred grove included.
+* A deer killed by wolves gives the party no experience, even one the party hurt before (the last hit decides), and costs no reputation, a sacred grove included.
 
 The agent's choices, open to change: the numbers; most hunts fail. A deer (speed 6) outruns a wolf (4.5), so only one
 caught close or cornered dies; tune to about one hunt in four. After a hunt the pack rests a few minutes. Prey: `deer`

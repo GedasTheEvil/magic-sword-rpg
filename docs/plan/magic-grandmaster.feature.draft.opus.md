@@ -20,7 +20,8 @@ skill audit; not to be implemented before the path exists: nobody could cast the
 | Bound Will | mind | 30 | one living monster fights for the party, 10 seconds a level |
 | Whole Flesh | body | 30 | the whole party healed for 10 + 5 a level |
 
-* Bound Will needs monsters that fight monsters: a plan of its own first.
+* Bound Will needs plan [monsters-fight-monsters](monsters-fight-monsters.feature.draft.opus.md). What the bound monster
+  kills gives the party no experience: only the party's own last hit does (the user, 2026-12-26).
 * Books and stones, teachers: plan [magic-master-teachers](magic-master-teachers.feature.draft.opus.md).
 
 ## Play-test
