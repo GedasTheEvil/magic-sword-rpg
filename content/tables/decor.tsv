@@ -218,3 +218,9 @@ bench	Bench	bench	hill_fort			2.1 0.45 0.48
 amber_table	Amber	amber_table	hill_fort			1.9 0.85 1.05
 iron_heap	Bog iron	iron_heap	hill_fort			1.6 1.6 0.6 -0.25 0; 0.75 1.1 0.35 1.05 0
 charcoal_pile	Charcoal	charcoal_pile	hill_fort			2.2 1.75 0.65; 0.5 0.5 0.35 1.32 0.2
+# Fences of the Slavic town (plan belozersk-town-life, town_props.py too): one piece of 4 m (the short one 2 m), laid end to
+# end; the boards block a jump, the fields' rails do not. A rail with a trough to tie horses to.
+board_fence	Board fence	board_fence	town_fences			4 0.2 1.3
+board_fence_short	Board fence	board_fence_short	town_fences			2 0.2 1.3
+rail_fence	Rail fence	rail_fence	town_fences			4 0.2 1.0
+horse_rail	Horse rail	horse_rail	town_fences			3.4 0.3 1.2; 2.5 0.6 0.65 0 -0.37

@@ -1,0 +1,12 @@
+# Khoten, a carter on Belozersk's south street (plan belozersk-town-life; the shared model slav_man_1). Only Slavic.
+greeting
+If it is about the late barrels, talk to Putyata. If it is about anything else, talk to me.
+
+topic fields The fields
+Rye on both sides of the lane, and rails round it since the prince's cows found out how good it tastes.
+
+topic putyata Putyata
+We share the loads. He takes the light ones, I take the hill, and at the tavern he tells how steep it was.
+
+topic fences The fences
+Every yard has a gap a cart fits through. I measured them all, with the cart. Two of them are a little wider now.

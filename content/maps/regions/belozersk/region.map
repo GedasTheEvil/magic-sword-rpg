@@ -59,8 +59,8 @@ decor barrel 236.4 173
 decor cart 262 170 yaw 80
 # Life: hens in the yards, dogs, sparrows on the square, cows and goats on the meadow west, crows over the fields.
 monster hen 283 263 count 3 radius 2 wander 4
-monster hen 322 332 count 4 radius 2 wander 4
-monster hen 360 272 count 3 radius 2 wander 4
+monster hen 323 336 count 4 radius 2 wander 4
+monster hen 356 263.5 count 3 radius 2 wander 4
 monster dog 306 292 wander 7
 monster dog_laika 262 240 wander 8
 monster dog_laika 308 199 wander 5
@@ -68,7 +68,7 @@ monster dog_laika 308 199 wander 5
 monster donkey 290.5 279.5 wander 0
 monster sparrow 299 270 count 5 radius 3 wander 4
 monster cow 190 320 count 4 radius 5 wander 5
-monster goat 214 300 count 3 radius 3 wander 4
+monster goat 214 304 count 3 radius 3 wander 4
 monster crow 360 380 count 4 radius 7 wander 8
 monster crow 250 376 count 3 radius 6 wander 8
 # Herbs and berries (plan foraging).
@@ -894,13 +894,13 @@ decor board_fence 206 266.3
 decor board_fence_short 209 266.3
 decor board_fence_short 220 266.3
 decor ambar 213.92 255.06 yaw 3
-decor barrel_stack 206.82 262.84 yaw 93
+decor barrel_stack 207.1 262.6 yaw 93
 # yard_6: the longer izba, its yard gate shut
 decor izba_long 230.6 263.3 yaw 2
 decor board_fence_short 222 266.3
 decor board_fence_short 238.45 266.3
 decor haystack 227.82 255.39 yaw 2
-decor barrel 226.63 261.44 yaw 2
+decor barrel 226.4 261.7 yaw 2
 # yard_5: 
 decor izba 250 262.9
 decor board_fence_short 240.45 266.3
@@ -908,15 +908,15 @@ decor board_fence_short 246 266.3
 decor board_fence 256 266.3
 decor board_fence_short 253 266.3
 decor haystack 247.5 254.9
-decor barrel 246.1 260.9
-decor woodpile 253.75 261.4 yaw 90
+decor barrel 254.1 261.3
+decor woodpile 251.2 258.5 yaw 180
 # yard_4: green shutters
 decor izba_green 269.2 263 yaw 359
 decor board_fence_short 259 266.3
 decor board_fence_short 265.2 266.3
 decor board_fence_short 273 266.3
 decor ambar 270.9 254.05 yaw 359
-decor barrel_stack 264.73 261.32 yaw 89
+decor barrel_stack 264.9 261.4 yaw 89
 # the fences between the yards and behind them
 decor board_fence 204 264.3 yaw 90
 decor board_fence 204 260.3 yaw 90
@@ -963,22 +963,22 @@ decor board_fence 262 281.2 yaw 180
 decor board_fence_short 259 281.2 yaw 180
 decor board_fence_short 247.5 281.2 yaw 180
 decor haystack 258.5 291.9 yaw 180
-decor barrel 259.9 285.9 yaw 180
+decor barrel 260.2 285.5 yaw 180
 # yard_9: 
 decor izba 237.3 284.1 yaw 181
 decor board_fence 244.5 281.2 yaw 180
 decor board_fence 240.5 281.2 yaw 180
 decor board_fence_short 229 281.2 yaw 180
 decor haystack 239.94 292.06 yaw 181
-decor barrel 241.23 286.03 yaw 181
-decor woodpile 233.58 285.67 yaw 271
+decor barrel 241.5 285.7 yaw 181
+decor woodpile 236.18 288.52 yaw 1
 # yard_10: the candle maker's
 decor izba_green 218.5 284.8 yaw 183
 decor board_fence_short 227 281.2 yaw 180
 decor board_fence 210 281.2 yaw 180
 decor board_fence 214 281.2 yaw 180
 decor ambar 215.98 293.94 yaw 183
-decor barrel_stack 223.08 286.16 yaw 273
+decor barrel_stack 214.2 286.4 yaw 273
 # the fences between the yards and behind them
 decor board_fence 264 283.2 yaw 270
 decor board_fence 264 287.2 yaw 270
@@ -1017,14 +1017,14 @@ decor board_fence 389.83 290.97 yaw 174.6
 decor board_fence 385.85 290.59 yaw 174.6
 decor board_fence_short 373.35 289.41 yaw 174.6
 decor ambar 378.43 302.03 yaw 177
-decor barrel_stack 386.31 295.03 yaw 267
+decor barrel_stack 386.03 295.2 yaw 267
 # yard_12: the longer izba
 decor izba_long 362.5 291.6 yaw 174
 decor board_fence_short 371.36 289.22 yaw 174.6
 decor board_fence_short 354.99 287.68 yaw 174.6
 decor haystack 364.15 299.82 yaw 174
-decor barrel 366.17 294 yaw 174
-decor woodpile 358.61 292.7 yaw 264
+decor barrel 366.53 293.59 yaw 174
+decor woodpile 360.64 297.84 yaw 354
 # yard_11: red shutters
 decor izba_red 343.5 289.6 yaw 174
 decor board_fence_short 352.99 287.49 yaw 174.6
@@ -1032,7 +1032,7 @@ decor board_fence_short 347.76 286.99 yaw 174.6
 decor board_fence 338.06 286.08 yaw 174.6
 decor board_fence_short 341.05 286.36 yaw 174.6
 decor haystack 345.15 297.82 yaw 174
-decor barrel 347.17 292 yaw 174
+decor barrel 339.27 290.81 yaw 174
 # the fences between the yards and behind them
 decor board_fence 391.63 293.15 yaw 264.6
 decor board_fence 391.26 297.13 yaw 264.6
@@ -1070,8 +1070,8 @@ decor izba_green 350.8 269.3 yaw 354
 decor board_fence 345.5 271.98 yaw 354.2
 decor board_fence_short 358.83 273.33 yaw 354.2
 decor haystack 349.15 261.08 yaw 354
-decor barrel 347.13 266.9 yaw 354
-decor woodpile 354.69 268.2 yaw 84
+decor barrel 346.78 267.28 yaw 354
+decor woodpile 352.45 265.05 yaw 174
 # yard_15: 
 decor izba 369.5 271.2 yaw 355
 decor board_fence 361.82 273.64 yaw 354.2
@@ -1079,7 +1079,7 @@ decor board_fence 365.8 274.04 yaw 354.2
 decor board_fence_short 378.33 275.31 yaw 354.2
 decor board_fence_short 373.16 274.79 yaw 354.2
 decor haystack 367.71 263.01 yaw 355
-decor barrel 365.79 268.87 yaw 355
+decor barrel 365.48 269.18 yaw 355
 # the fences between the yards and behind them
 decor board_fence 343.71 269.79 yaw 84.2
 decor board_fence 344.12 265.81 yaw 84.2
@@ -1109,21 +1109,21 @@ decor board_fence 295 365 yaw 90
 decor board_fence 295 361 yaw 90
 decor board_fence_short 295 350.5 yaw 90
 decor haystack 287.96 359.86 yaw 89
-decor barrel 293.93 361.36 yaw 89
+decor barrel 292.6 361.7 yaw 89
 # yard_18: Nekras'
 decor izba_red 295.2 340.3 yaw 99
 decor board_fence 295 347.5 yaw 90
 decor board_fence 295 343.5 yaw 90
 decor board_fence_short 295 332.5 yaw 90
 decor haystack 287.69 344.02 yaw 99
-decor barrel 293.83 344.46 yaw 99
+decor barrel 292.6 344.5 yaw 99
 # yard_16: 
 decor izba 292.2 321 yaw 96
 decor board_fence 295 329.5 yaw 90
 decor board_fence 295 325.5 yaw 90
 decor board_fence_short 295 314 yaw 90
 decor ambar 283.4 318.96 yaw 96
-decor barrel_stack 291.08 325.64 yaw 186
+decor barrel_stack 290.6 325.3 yaw 186
 # the fences between the yards and behind them
 decor board_fence 293 367 yaw 180
 decor board_fence 289 367 yaw 180
@@ -1162,8 +1162,8 @@ decor board_fence_short 315 314 yaw 270
 decor board_fence 315 329 yaw 270
 decor board_fence 315 325 yaw 270
 decor haystack 321.04 318.14 yaw 277
-decor barrel 314.91 317.49 yaw 277
-decor woodpile 315.35 325.14 yaw 7
+decor barrel 317.4 325.7 yaw 277
+decor woodpile 317.91 322.25 yaw 97
 # yard_19: the boat builder's
 decor izba 316.3 340.5 yaw 276
 decor board_fence_short 315 332 yaw 270
@@ -1171,14 +1171,14 @@ decor board_fence 315 350.5 yaw 270
 decor board_fence 315 346.5 yaw 270
 decor board_fence_short 315 343.5 yaw 270
 decor ambar 325.56 342.54 yaw 276
-decor barrel_stack 317.42 335.86 yaw 6
+decor barrel_stack 318 344.8 yaw 6
 # yard_21: red shutters
 decor izba_red 316.8 361.2 yaw 267
 decor board_fence_short 315 353.5 yaw 270
 decor board_fence 315 369 yaw 270
 decor board_fence 315 365 yaw 270
 decor haystack 324.92 359.12 yaw 267
-decor barrel 319 357.41 yaw 267
+decor barrel 318.4 365.3 yaw 267
 # the fences between the yards and behind them
 decor board_fence 317 313
 decor board_fence 321 313
@@ -1376,8 +1376,8 @@ decor market_stall_cloth 309.2 281.4 yaw 221
 decor market_stall_wares 296.4 280.6 yaw 134
 # The kremlin's yard: a rail for the prince's horses by the storehouse.
 decor horse_rail 295.2 204.5 yaw 180
-# Putyata's cart, his horse between its shafts (cart_harness: they do not block).
-decor cart_harness 284 279 yaw 270
+# Putyata's cart, his horse in its harness beside it.
+decor cart 284.6 279.4 yaw 285
 # The stable: a horse at the rail, the coach on the grass by the road.
 decor horse_rail 186.5 262.8
 decor coach_bow 187.5 269.6 yaw 270
@@ -1390,7 +1390,6 @@ decor net_rack 231.5 175.6 yaw 15
 decor net_rack 220.6 176 yaw 350
 decor ambar 249 182.5 yaw 270
 decor barrel_stack 244.6 178.6 yaw 20
-decor barrel 233.8 172.6
 # The lake's fishing pier, a log boat at it.
 decor pier 168.6 212 yaw 270
 decor boat 161.6 213.7 yaw 268
@@ -1432,4 +1431,4 @@ monster horse_bay 294.4 202.9 yaw 180
 monster horse 296.1 202.9 yaw 180
 monster horse 186.9 264.5 yaw 0
 monster horse_harnessed 184.35 269.6 yaw 90
-monster horse_harnessed_dun 281.6 279 yaw 90
+monster horse_harnessed_dun 282.6 277 yaw 80

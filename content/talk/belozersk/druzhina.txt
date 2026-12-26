@@ -1,0 +1,25 @@
+# The prince's guards at the gate and in the yard of Belozersk's kremlin (plan belozersk-town-life). One of these lines, at
+# random, when talked to. They speak only Slavic.
+line
+The gate is open. The prince likes guests. I like guests who walk slowly and keep their hands in sight.
+
+line
+The terem is straight ahead. Wipe your feet: the boyar counts the muddy steps.
+
+line
+From up here you see every boat on the river. That is why the old prince built here, and why my ears are always cold.
+
+line
+The prince's horses are in the yard. You may look. Ratibor lets nobody do more than that.
+
+line
+Is the helm heavy? Only from the second hour.
+
+line
+The church has five domes. Father Savva counts them every morning, in case the wind took one.
+
+line
+We guard the gate, the river guards the rest. So far the river has never fallen asleep.
+
+line
+Furs, an axe, a good meal? Down on the square. Up here there is only duty.

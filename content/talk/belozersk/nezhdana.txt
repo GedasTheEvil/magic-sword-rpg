@@ -1,0 +1,12 @@
+# Nezhdana, Gostomysl's wife at Belozersk's landing (plan belozersk-town-life). She speaks only Slavic.
+greeting
+Not on the nets! Good. Now you may say good day.
+
+topic husband Gostomysl
+He says he sleeps at noon because a clever man does. The nets have holes at noon too, and I notice who sews them.
+
+topic salt The salt
+It comes up the river in the big boats. Without salt a whitefish is a guest for one day; with salt it stays till spring.
+
+topic storehouse The storehouse
+Salt on the left, wax on the right, and it stands on legs because of the mice. The mice have not given up. You must respect that.

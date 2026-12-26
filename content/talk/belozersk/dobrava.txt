@@ -1,7 +1,7 @@
 # Dobrava, a market woman on Belozersk's square (plan slavic-prince). She speaks only Slavic. The shops are behind doors (plan slavic-shops).
 greeting
-Health to you, dears! Sold out since morning, all of it, so today you get only the talk, and the talk is free. For
-wares, knock at Zavid's, the izba south-east of here: he never runs out, he only raises the price.
+Health to you, dears! All of this is spoken for since morning, the prince's cook buys early, so today you get only the
+talk, and the talk is free. For wares, knock at Zavid's, the izba south-east of here: he never runs out, he only raises the price.
 
 topic market The market
 At first light the boats unload, and by the time the bread is out of the ovens the best of it is gone. Late risers buy

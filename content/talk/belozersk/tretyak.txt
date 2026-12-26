@@ -1,0 +1,12 @@
+# Tretyak, a boy on Belozersk's west street (plan belozersk-town-life; the shared model boy_1). Only Slavic.
+greeting
+I am minding the hens! They are... somewhere.
+
+topic hens The hens
+They go under the fence. I go over it. They are faster.
+
+topic guards The prince's guards
+I am going to be one. I have a stick already, and a pot for the helm. Mother wants the pot back.
+
+topic bells The coach
+You can hear the bells on it before you see it. When I hear them I run to the stable, and I am always first.
