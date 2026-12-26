@@ -470,8 +470,8 @@ struct Uploaded {
 // A build of the lighting program (one per WideLines::Stage) and its uniforms' locations.
 struct Program {
 	GLuint id = 0;
-	GLint ambient = -1, fog = -1, fogStart = -1, mist = -1, mistColour = -1, up = -1, sunDir = -1, sunColour = -1, emissive = -1, count = -1, pos = -1,
-		  colour = -1;
+	GLint ambient = -1, fog = -1, fogStart = -1, mist = -1, mistColour = -1, up = -1, sunDir = -1, sunColour = -1,
+		  emissive = -1, count = -1, pos = -1, colour = -1;
 	GLint blend = -1, skinned = -1, metalMask = -1, furNormals = -1, normalMap = -1, normalUv = -1, normalReach = -1,
 		  ownNormal = -1, ortho = -1, alphaRef = -1;
 	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;

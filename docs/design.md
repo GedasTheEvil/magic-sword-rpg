@@ -1808,7 +1808,12 @@ Lights of the night (plan night-lights, the implementer's choices, open to chang
 Weather (the user, 2026-12-17; plan [weather-sunlight](plan/solved/weather-sunlight.feature.md)): visual only, no
 effect on play; the simplest calculations. Looking at the sun fills the view with white glare. Clouds drift and dim the
 sun as they cross it, no cloud shadows. Skies: clear, few clouds, cloudy, and overcast (a full grey sky, common in the
-Baltics, but not the default: a fantasy world wants blue sky most days). Rain: plan rain (below); morning mist: a later plan.
+Baltics, but not the default: a fantasy world wants blue sky most days). Rain: plan rain, morning mist: plan morning-mist (both below).
+Morning mist (plan morning-mist): half the autumn mornings, two in five in spring, one in five in summer, one in seven in
+winter, picked by the date's hash; it gathers over the hour before sunrise, is full till an hour after it and gone two
+hours after it; rain and snow wash it out. A white layer over the water and the low ground (every region's water lies at
+0 m), its density falling by e every 6 m of height: a lake sits in it, a village 8 m higher has a thin veil, a hilltop is
+clear. Nothing within 12 m of the eye is misty, and at 30 m, where monsters notice the party, it hides less than half.
 Built: a sky state per 3 game hours, hashed from the date and hour (clear 35%, few 35%, cloudy 20%, overcast 10%),
 faded into the next over 10 game minutes. Clouds: soft puffs on a flat field over the eye, drifting with one wind per
 day, lit by the day (orange at dusk, dark at night); one over the sun leaves `1 - 0.7 * cover` of its light, shadows

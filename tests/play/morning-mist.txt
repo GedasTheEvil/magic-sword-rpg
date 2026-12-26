@@ -1,0 +1,8 @@
+# Plan morning-mist: the lake south of Laumkiemis at sunrise on a misty September morning; the village lies behind,
+# higher and clearer. R, wait two hours: the mist is gone.
+map pagirys
+at 200 330
+face 170
+date 14 9 1250
+time 06:40
+weather mist

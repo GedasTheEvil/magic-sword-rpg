@@ -33,7 +33,7 @@ constexpr float RAIN_SHARE = 0.6f;
 // before sunrise, full until an hour after it, gone two hours after it.
 [[nodiscard]] bool mistyMorning(int day);
 [[nodiscard]] float mistByHour(int dayOfYear, double minuteOfDay);
-constexpr float MIST_DENSITY = 0.03f; // per metre at the water, at full strength
+constexpr float MIST_DENSITY = 0.034f; // per metre at the water, at full strength
 
 // The sky now: how many cloud sprites show (the last one fading in or out), the overcast's share, the day's wind.
 struct Weather {
@@ -81,7 +81,8 @@ struct Clouds {
 // The weather over the clear `day`: the puffs, their colour, the cover and the sunlight.
 [[nodiscard]] Clouds cloudsOver(const Weather& weather, const Daylight& day);
 // The day as the weather leaves it: the sun dimmed by the sunlight; under overcast the sky a flat grey of the day's
-// light, no stars, the haze greyer and nearer; nearer still while rain or snow falls (plan rain); the morning mist, white in the sky's light. The ambient stays.
+// light, no stars, the haze greyer and nearer; nearer still while rain or snow falls (plan rain); the morning mist,
+// white in the sky's light. The ambient stays.
 void dimDay(Daylight& day, const Clouds& clouds);
 
 // The glare's strength, 0 to GLARE_MAX: steep as the view turns to the sun (0 beyond GLARE_ANGLE_DEG off the view's

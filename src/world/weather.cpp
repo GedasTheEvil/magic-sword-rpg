@@ -218,9 +218,9 @@ void dimDay(Daylight& day, const Clouds& clouds) {
 	}
 	day.sun = scaled(day.sun, clouds.sunlight);
 	if (clouds.mist > 0.f) { // lit by the sky at the horizon, most of its red drained
-		const float lum = (day.horizon[0] + day.horizon[1] + day.horizon[2]) / 3.f;
+		const float lum = std::min((day.horizon[0] + day.horizon[1] + day.horizon[2]) / 3.f * 1.15f, 0.9f);
 		day.mist = MIST_DENSITY * clouds.mist;
-		day.mistColour = blend(day.horizon, {lum, lum * 1.01f, lum * 1.04f}, 0.65f);
+		day.mistColour = blend(day.horizon, {lum, lum * 1.01f, lum * 1.04f}, 0.78f);
 	}
 }
 

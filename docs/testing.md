@@ -40,7 +40,7 @@ party-create; Accept or Enter starts with the party made), then the first region
 `--no-sound`, `--fps` and `--frames` skips the menu and the screen (the default party), as `--quick` does; `--create` shows the screen and `--menu` the menu
 even so (with `--shot`: a shot of it). `--map DIR` another region,
 `--at X Z`, `--yaw DEG` and `--pitch DEG` a place in it, `--entrance ID` indoors an entrance,
-`--time HH:MM` the clock's start, `--weather SKY` the sky all day (clear, few, cloudy, overcast, rain, snow),
+`--time HH:MM` the clock's start, `--weather SKY` the sky all day (clear, few, cloudy, overcast, rain, snow; mist: clear, its morning misty by the hour),
 `--party-dump` prints the default party and exits (also with `--shot`), `--use` uses the door in reach or takes a dialog's
 first option after the first frame (with `--shot --frames 6`: the building screen, the map behind a door, the
 neighbour after the travel prompt), `--no-sound` silent (`--shot` is too). Keys: W S or up and
@@ -191,7 +191,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `date DAY MONTH YEAR` | Setup. The clock's date (plan calendar; `date 14 9 1251`), its hour kept. Without it day 1, 25 May 1250. |
 | `day N` | Setup. The clock's day, 1 a new game's first (plan weekdays; `day 3`), its hour kept: the date of that day (the later of `day` and `date` wins). |
 | `time HH:MM` | Setup. The clock's start (plan time-of-day; `time 17:30`). Without it a run starts at 14:20, the fixed day's sun (outdoor-lighting's), a play script at 09:00 as the game does. |
-| `weather clear\|few\|cloudy\|overcast\|rain\|snow` | Setup. The sky all day (plans weather-sunlight, rain; as `--weather`). Without it a run is clear, a play script has the date's hashed weather as the game does. |
+| `weather clear\|few\|cloudy\|overcast\|rain\|snow\|mist` | Setup. The sky all day (plans weather-sunlight, rain; as `--weather`); `mist`: clear, with the morning mist at its hours (plan morning-mist; set `date` and `time` near sunrise). Without it a run is clear, a play script has the date's hashed weather as the game does. |
 | `character N` | Setup. Character N's screen open at the start (as `--character`). |
 | `size WxH` | Setup. The window's size (default 1280x720). |
 | `face DEG` | Setup or run. The way to look, 0 north, 90 west. |

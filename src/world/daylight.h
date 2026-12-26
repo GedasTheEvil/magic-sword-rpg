@@ -29,7 +29,7 @@ struct Daylight {
 
 // Morning mist (plan morning-mist): a layer over the low ground and the water, its density falling by e every MIST_FALL
 // metres of height; none within MIST_START metres of the eye, so that what comes near the party always shows.
-constexpr float MIST_FALL = 5.f, MIST_START = 12.f;
+constexpr float MIST_FALL = 6.f, MIST_START = 12.f;
 // The mist's share (0 clear, towards 1) between the eye and a point `distance` away, both heights over the layer's foot
 // (the water); density: Daylight::mist. As the lit shader has it.
 float mistAt(float distance, float eyeHeight, float pointHeight, float density);
