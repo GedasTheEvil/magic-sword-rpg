@@ -857,7 +857,7 @@ change): learned and cast by an expert of the school and above.
   forgotten once it has been free of that kind for 60 seconds: no boss is held without end (a stun 3 + 1.5 seconds a
   minute). A slow does not wear off so: it still fights.
 * Ice Spear and Icy Breath slow whom they hurt by half for 5 seconds.
-* The master rank (plan [magic-master](plan/magic-master.feature.md); names and numbers the agent's, open to change): no
+* The master rank (plan [magic-master](plan/solved/magic-master.feature.md); names and numbers the agent's, open to change): no
   one can learn one yet (plan [magic-master-teachers](plan/magic-master-teachers.feature.draft.opus.md)), they are cast from
   scrolls and rune sticks at level 7, master.
 

@@ -1,6 +1,6 @@
 # The master and grandmaster teachers of magic, one on each path
 
-Status: draft 2026-12-24, size S, needs [path-choice](path-choice.feature.draft.opus.md), [magic-master](magic-master.feature.md), [magic-master-self](magic-master-self.feature.md) first. On hold: the path choice is the user's story event; the teachers below are a proposal.
+Status: draft 2026-12-24, size S, needs [path-choice](path-choice.feature.draft.opus.md), [magic-master](solved/magic-master.feature.md), [magic-master-self](magic-master-self.feature.md) first. On hold: the path choice is the user's story event; the teachers below are a proposal.
 
 ## Idea
 

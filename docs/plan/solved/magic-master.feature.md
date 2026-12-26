@@ -1,14 +1,14 @@
 # Magic: the master-rank spells of fire, air, water and earth
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio low, needs [magic-expert-effects](magic-expert-effects.feature.md), [monster-conditions](monster-conditions.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio low, needs [magic-expert-effects](../magic-expert-effects.feature.md), [monster-conditions](../monster-conditions.feature.md) first.
 
 ## Idea
 
 Spells come by rank, each its own plan (the user, 2026-12-15). Master is taught only on a path, never before the choice
 (design.md, The path), so no character can learn one of these yet: until then they are cast from scrolls and rune sticks,
-which anyone who reads them can (plan [spell-scrolls](solved/spell-scrolls.feature.md)). The teachers and the books wait:
-[magic-master-teachers](magic-master-teachers.feature.draft.opus.md). Spirit, mind and body:
-[magic-master-self](magic-master-self.feature.md). Refined 2026-12-24 by the skill audit after MM6/7; may be
+which anyone who reads them can (plan [spell-scrolls](spell-scrolls.feature.md)). The teachers and the books wait:
+[magic-master-teachers](../magic-master-teachers.feature.draft.opus.md). Spirit, mind and body:
+[magic-master-self](../magic-master-self.feature.md). Refined 2026-12-24 by the skill audit after MM6/7; may be
 implemented without the user (2026-12-23: "drafts AND the implementation"), numbers open to change.
 
 ## Plan
