@@ -132,7 +132,7 @@ def church_domes():
         log_wall(M, (s * X, -1.5, 0.12), (s * X, Y + 0.3, 0.12), Z, (), 0.14, "log_honey", "flax")
     flat_ceiling(M, X, Y + 0.3, Z, "board_honey", "board_honey", 1.6)
     # the screen: rows of saints between gilded posts
-    robes = ("red", "blue", "green", "ochre", "cloth_purple")
+    robes = ("red", "blue", "green", "chalk", "cloth_purple")
     y = Y - 0.35
     block(M["red"], (-X, y, 0.0), (X, y + 0.08, 4.1), 0.006)
     n = 9
@@ -285,7 +285,7 @@ def pirtis():
     light("POINT", (0.2, 3.0, 0.95), 12, WARM, 0.05)
     day(win, Y, 5000, 8)
     fill(130, (-1.2, -1.2, 2.0), (-0.6, 4.2, 0.8), (1.0, 0.80, 0.60))
-    haze(0.035)
+    haze(0.022)
     camera((-0.1, -0.45, 1.45), (0.05, 3.9, 1.06), 23.5)
 
 
@@ -307,9 +307,9 @@ def banya():
     fern_on(M, -2.9, -2.0, 4.65, 5.1, 1.26, 40)
     # the stove, its door ajar on glowing stones, a tank of hot stones on top
     pech(M, 0.75, 2.75, 3.95, Y - 0.1, 1.55, 2.45, False, False, False, 1.75, power=60)
-    for _ in range(46):
+    for _ in range(64):
         s = random.uniform(0.045, 0.075)
-        stone((1.75 + random.uniform(-0.26, 0.26), 3.95 + random.uniform(0.02, 0.5), 0.95 + abs(random.gauss(0, 0.12))), (s, s, s * 0.8), M["light_fire" if random.random() < 0.55 else "stone"])
+        stone((1.75 + random.uniform(-0.26, 0.26), 3.95 + random.uniform(0.02, 0.5), 0.95 + 0.17 * random.random() ** 2), (s, s, s * 0.8), M["light_fire" if random.random() < 0.55 else "stone"])
     fire_light((1.75, 3.72, 1.15), 45, 0.12)
     with placed((1.41, 3.92, 0.92), -118):
         block(M["iron"], (0, -0.012, 0), (0.62, 0.012, 0.54), 0.004)

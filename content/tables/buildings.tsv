@@ -17,7 +17,7 @@ house_1	Butvilė's house	home_baltic
 house_2	Gaudrimas's house	home_baltic
 house_3	Vaiva's house	home_baltic
 herb_woman	The herb woman's house	home_baltic					30
-granary	The granary	home_baltic	The door is barred from outside. Behind it something scratches and squeaks in the dark: rats.
+granary	The granary	granary	The door is barred from outside. Behind it something scratches and squeaks in the dark: rats.
 fire_guild	The Guild of Fire	home_baltic
 air_guild	The Guild of Air	home_baltic
 missionary_house	Brother Anselm's house	home_baltic
@@ -27,7 +27,7 @@ earth_guild	The Guild of Earth	home_baltic
 body_guild	The Guild of Body	home_baltic
 spirit_guild	The Guild of Spirit	home_baltic
 mind_guild	The Guild of Mind	home_baltic
-town_church	The church	home_baltic			50	50
+town_church	The church	church_planks			50	50
 town_temple	The temple	home_baltic			50	50
 germanic_merchant	Wendel's trading house	home_baltic
 drill_hall	The drill hall	home_baltic
@@ -59,7 +59,7 @@ belozersk_banya	The banya	home_baltic						15
 sorcerer_house	Tarvydas's house	home_baltic
 wise_woman_house	Milda's house	home_baltic
 hunter_house	Tikhon's izba	home_slavic
-brick_church	The church	home_baltic			50	50
+brick_church	The church	church_brick			50	50
 scriptorium	Ambrosius' writing room	home_baltic
 crossed_keys	The Crossed Keys	tavern_germanic
 merchant_store	Dieter's store	home_baltic
@@ -67,7 +67,7 @@ armoury	Reinhold's armoury	home_baltic
 belozersk_market	Zavid's stores	home_baltic
 belozersk_tavern	The tavern by the square	tavern_slavic
 belozersk_smithy	Kuzma's forge	home_baltic
-belozersk_church	The church of five domes	home_baltic			50	50
+belozersk_church	The church of five domes	church_domes			50	50
 grove_temple	The grove's temple	home_baltic			40	20
 baltic_house	A log house	home_baltic
 germanic_house	A timber-framed house	home_germanic

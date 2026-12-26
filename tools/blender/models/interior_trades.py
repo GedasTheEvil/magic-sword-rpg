@@ -517,8 +517,13 @@ def store_baltic():
     crate(M, (0.2, 3.1, 0), 0.5, 0.4, 0.34, 12)
     for i in range(3):
         sausage(M, 0.5 + 0.32 * i, 3.24, Z - 0.05, 0.1)
-    for i, x in enumerate((1.6, 1.95, 2.3)):  # belts from the beam
-        rope([(x, 3.23, Z), (x + 0.02, 3.22, Z - 0.35), (x, 3.22, Z - 0.65)], 0.017, M[("cloth_red", "leather", "cloth_white")[i]])
+    for i, x in enumerate((1.62, 1.95, 2.28)):  # woven belts over the beam, both ends hanging
+        m, n = (("cloth_red", "chalk"), ("cloth_green", "ochre"), ("cloth_white", "red"))[i]
+        for dx, ln in ((-0.035, 0.62), (0.035, 0.50)):
+            flat([(-0.03, 0), (0.03, 0), (0.03, ln), (-0.03, ln)], (x + dx, 3.215, Z - ln + 0.05), 1.0, M[m], 0.006)
+            for k in range(int(ln / 0.07)):
+                flat([(-0.018, 0.0), (0, -0.02), (0.018, 0.0), (0, 0.02)], (x + dx, 3.211, Z - ln + 0.10 + 0.07 * k), 1.0, M[n], 0.003)
+            strands("fringe", [(V((x + dx + 0.006 * q, 3.215, Z - ln + 0.05)), V((x + dx + 0.007 * q, 3.21, Z - ln - 0.01))) for q in range(-4, 5)], M[m], 0.0018)
     bundle((-0.35, 3.24, Z - 0.05), 0.4, 0.11, M["herb_dry"], M["yarrow"], M["wool"])
     lantern(M, (0.75, 3.5, 1.82), Z, 40)
     day(win, Y, 9000, 26)

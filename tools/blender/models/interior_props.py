@@ -131,7 +131,7 @@ MATERIALS.update({
     "ochre": lambda: paint("ochre", (0.58, 0.36, 0.085)),
     "chalk": lambda: paint("chalk", (0.70, 0.68, 0.62)),
     "slate": lambda: paint("slate", (0.040, 0.044, 0.048)),
-    "skin": lambda: paint("skin", (0.20, 0.105, 0.055)),
+    "skin": lambda: paint("skin", (0.40, 0.23, 0.125)),
     "fish": lambda: shiny("fish", (0.20, 0.17, 0.125), (0.46, 0.40, 0.30), 0.35, 12),
     "cheese": lambda: rough_stuff("cheese", (0.60, 0.42, 0.15), (0.74, 0.57, 0.27), 6, 0.002, 0.6),
     "grain": lambda: rough_stuff("grain", (0.52, 0.32, 0.085), (0.82, 0.58, 0.21), 90, 0.012, 0.9, 160),
@@ -365,8 +365,10 @@ def log_room(M, X, Y, Z, wins=(), wood="log", gap="moss", r=0.135, frame="beam",
     log_wall(M, (left, Y, 0), (-left, Y, 0), Z + 0.1, holes_of([*wins, *holes], left), r, wood, gap)
     for s in (-1, 1):
         log_wall(M, (s * X, -1.5, 0.12), (s * X, Y + 0.3, 0.12), Z, (), r, wood, gap)
-    for w in wins:
-        window(M, w[:2], w[2], w[3], Y, frame, bars)
+    for x, z, w, h in wins:
+        window(M, (x, z), w, h, Y, frame, bars)
+        for z0, z1 in ((z - h / 2 - 0.06 - r * 2, z - h / 2 - 0.02), (z + h / 2 + 0.02, z + h / 2 + 0.06 + r * 2)):  # a whole log is cut: boards fill the rest
+            block(M[wood], (x - w / 2 - 0.12, Y, z0), (x + w / 2 + 0.12, Y + 0.06, z1), 0.004)
     open_roof(M, X, Y, Z, beams_at, rise, wood, roof, beams, r)
 
 
@@ -1184,6 +1186,8 @@ def forge(M, x, y, w=1.3, d=0.95, top=0.82, wall="stone", hood="clay", ceiling=2
             stone((x - 0.15 + 0.06 * i, y - d * 0.15, 0.1), (0.07, 0.07, 0.05), M["clay_dark"])
     solid(M[wall], (x - w / 2 - 0.03, y - d / 2 - 0.03, top), (x + w / 2 + 0.03, y - d / 2 + 0.1, top + 0.07))
     coals(M, x, y + 0.03, top + 0.01, min(w, d) * 0.36)
+    if wall != "brick":  # the logs behind it daubed with clay
+        solid(M[wall], (x - w / 2 - 0.05, y + d / 2 - 0.02, top - 0.05), (x + w / 2 + 0.05, y + d / 2 + 0.05, top + 1.0))
     # the hood: a pyramid cut off, on two posts, its flue to the roof
     z0, z1 = top + 0.95, top + 1.55
     a, b = w / 2 + 0.05, 0.2
@@ -1457,17 +1461,17 @@ def saint(M, at, w, h, robe="red", mantle="blue", frame="gold", seed=0, ground="
     f(disc(r * 1.75, 28, 0, hz), "gold", 1)
     low = 0.04
     f([(-sh, low), (sh, low), (sh * 1.0, hz - r * 2.2), (r * 0.9, hz - r * 1.25), (-r * 0.9, hz - r * 1.25), (-sh * 1.0, hz - r * 2.2)], robe, 2)
-    f([(sh * 0.1, low), (sh, low), (sh * 1.0, hz - r * 2.2), (r * 0.9, hz - r * 1.25), (r * 0.2, hz - r * 1.5), (sh * 0.35, h * 0.35)], mantle, 3)
+    f([(sh * 0.1, low), (sh, low), (sh * 1.0, hz - r * 2.2), (r * 0.9, hz - r * 1.25), (r * 0.2, hz - r * 1.5), (sh * 0.35, hz - r * 2.4 if bust else h * 0.35)], mantle, 3)
     f(disc(r, 20, 0, hz + r * 0.05, 1.22), "ink" if rnd.random() < 0.5 else "leather_dark", 3)  # hair
     f(disc(r * 0.72, 20, 0, hz - r * 0.05, 1.3), "skin", 4)
     if rnd.random() < 0.65:
         f([(-r * 0.62, hz - r * 0.35), (r * 0.62, hz - r * 0.35), (r * 0.35, hz - r * 1.35), (0, hz - r * 1.6), (-r * 0.35, hz - r * 1.35)], "chalk" if rnd.random() < 0.4 else "ink", 5)
     for s in (-1, 1):
         f(disc(r * 0.13, 8, s * r * 0.28, hz + r * 0.1, 0.7), "ink", 6)
-    hand = hz - r * 3.2
+    hand = hz - r * (2.45 if bust else 3.2)
     f(disc(r * 0.36, 10, -r * 0.7, hand, 1.4), "skin", 6)
     if rnd.random() < 0.6:
-        f([(r * 0.2, hand - r * 0.9), (r * 1.3, hand - r * 0.8), (r * 1.3, hand + r * 0.6), (r * 0.2, hand + r * 0.5)], "red" if robe != "red" else "green", 6)
+        f([(r * 0.3, hand - r * 0.45), (r * 1.3, hand - r * 0.4), (r * 1.3, hand + r * 0.7), (r * 0.3, hand + r * 0.6)], "red" if robe != "red" else "green", 6)
 
 
 def oil_lamp(M, at, top, col="red", power=6, r=0.05):
