@@ -1,6 +1,6 @@
 # Wolves hunt deer, where the party can see it
 
-Status: draft 2026-12-26, size M, prio low, needs [forest-wildlife](forest-wildlife.feature.draft.opus.md), [monsters-fight-monsters](monsters-fight-monsters.feature.md) first.
+Status: draft 2026-12-26, size M, prio low, needs [forest-wildlife](forest-wildlife.feature.draft.opus.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md) first.
 
 ## Idea
 
@@ -24,7 +24,7 @@ only, not the stag, not farm animals (a village would lose its cows).
 ## Plan
 
 * The fight itself (a monster as target, blows, flight, no experience, turn mode, cost) comes from
-  [monsters-fight-monsters](monsters-fight-monsters.feature.md): `enemies` on the wolf rows is `deer`.
+  [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md): `enemies` on the wolf rows is `deer`.
 * New here, in `src/world/monsters.*`: a hunt is an enmity with conditions: it starts and lasts only in the party's
   sight, ends after its time, and the pack rests. A flag or a column (`hunts` beside `enemies`): the implementer's choice.
 * Saves: a hunt is not saved; loaded, both are calm. A killed deer is a dead monster like any other.

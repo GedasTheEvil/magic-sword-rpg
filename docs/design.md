@@ -103,7 +103,7 @@ of a town outside the Order's lands (`wooden_church`) is of tarred planks: a bel
 its door, the nave, a chancel. In the Order's lands it is of dark red brick (`stone_church`, plan stone-church; the look is
 the agent's default): a massive tower and high stepped gables with whitewashed blind niches, buttresses, tall pointed
 windows, red tiles, the Order's shield (its mark, dark on white) over the door. Yards for `decor.py place`: `germanic_yard`, `slavic_yard`.
-**New and old** (the user, 2026-12-26; plan [house-looks](plan/house-looks.feature.md)): not every townsman keeps his house well. Every
+**New and old** (the user, 2026-12-26; plan [house-looks](plan/solved/house-looks.feature.md)): not every townsman keeps his house well. Every
 people has houses of fresh honey-coloured wood under a new roof and of grey weathered wood under a mossy one, painted and bare, in every
 town: 40 % new and painted, 20 % new and bare, 20 % old and never painted, 20 % old with the paint of long ago, pale, cracked
 and flaked. Fresh paint is on new houses only. So the wood no longer tells the people, the shape and the paint do: the Balts paint shutters and
@@ -1579,7 +1579,7 @@ otherwise, turns the party away).
 A door in reach names its building on the message line: "The prince's terem: Space to enter" (plan
 [door-prompt-names](plan/solved/door-prompt-names.bug.md)); the held right-click too: "Door to the prince's terem".
 
-**The building screen** (full screen; the user, 2026-12-26; plan [building-screen](plan/building-screen.feature.md)). Left a rendered
+**The building screen** (full screen; the user, 2026-12-26; plan [building-screen](plan/solved/building-screen.feature.md)). Left a rendered
 picture of the building's inside (`buildings.tsv` `picture`), from the window's edge to the action bar and down to the
 party bar; nobody is in it, the portraits say who is there. Right the action bar behind an iron band: the building's name, its people's
 portraits side by side, their names under them, the buttons one below the other, Leave always at the bottom.

@@ -1,21 +1,21 @@
 # The fort archer shoots at his target
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, prio low, needs nothing first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, prio low, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-26: in Pagirys the guard with the bow by the archery target should shoot at it, "sometimes attacks it,
 sometimes stops". The user's thought was a target that is a monster immune to everything. Plan
-[fort-guards](solved/fort-guards.feature.md) left the archer (Vykintas) standing.
+[fort-guards](fort-guards.feature.md) left the archer (Vykintas) standing.
 
 ## Approach
 
 No monster: Vykintas is a walker, no monster until the party attacks him, so plan
-[monsters-fight-monsters](monsters-fight-monsters.feature.md) does not help him either. A target that is one would also need keeping out of Q, clicks, the monster info, area spells and kill counts. Instead the walker gets
+[monsters-fight-monsters](../monsters-fight-monsters.feature.md) does not help him either. A target that is one would also need keeping out of Q, clicks, the monster info, area spells and kill counts. Instead the walker gets
 something to do at his place, for the eye alone. Most of it is there:
 
 * The clip: `VILLAGER_CLIPS` (`src/model/model_info.h`) has the optional `_att_ranged`; the guards' models carry it.
-* The arrow's model and how a loose arrow sticks (`FightState::Missile`, `free`, plan [free-shot](solved/free-shot.feature.md)).
+* The arrow's model and how a loose arrow sticks (`FightState::Missile`, `free`, plan [free-shot](free-shot.feature.md)).
 * Missing: `Villagers::pose` (`src/game/villagers.cpp`) plays only walk and idle, `WalkerState` has only stand, walk, wait.
 
 ## Plan

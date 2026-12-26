@@ -1,6 +1,6 @@
 # Pictures of the insides: every trade, church, guild and hall its own
 
-Status: draft 2026-12-26, size L, needs [building-screen](building-screen.feature.md) first.
+Status: draft 2026-12-26, size L, needs [building-screen](solved/building-screen.feature.md) first.
 
 ## Idea
 

@@ -1,6 +1,0 @@
-# Plan house-looks: Ritterburg's main street from the south gate to the market, clean and stained limewash.
-map ritterburg
-at 290 289
-face 0
-time 11:00
-weather clear

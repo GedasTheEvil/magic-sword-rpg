@@ -1,7 +1,0 @@
-# Plan building-screen: Laumkiemis by the stable, its door ahead; the elder's house, the smithy and the granary north.
-map pagirys
-at 241.8 320
-face 270
-time 10:00
-weather clear
-gold 1000

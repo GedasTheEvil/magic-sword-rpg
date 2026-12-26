@@ -1,6 +1,0 @@
-# Plan monsters-fight-monsters: a test map; three wolves against nine rats, each other's enemies. Watch from afar, then walk in.
-map test-foes
-at 78 63
-face 90
-time 11:00
-weather clear

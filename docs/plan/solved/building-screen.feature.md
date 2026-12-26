@@ -1,6 +1,6 @@
 # The building screen: a picture of the inside, an action bar on the right
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size L, needs nothing first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size L, needs nothing first.
 
 ## Idea
 
@@ -51,7 +51,7 @@ Buttons, from the top:
 4. Information: the topics.
 5. Leave.
 
-* This replaces plan [talk-tiles-order](solved/talk-tiles-order.bug.md) (quests first): the user's new order.
+* This replaces plan [talk-tiles-order](talk-tiles-order.bug.md) (quests first): the user's new order.
 * A submenu (Learn skills, Trade) shows only its own buttons, then Back right above Leave. Escape, Space, Enter and F: Back in
   a submenu, else Leave.
 * Too many buttons: first slimmer ones (7 units high down to 5), then pages: "More (1/2)" as the list's last button, the
@@ -76,8 +76,8 @@ The picture first: show it to the user and wait for an OK on the style, it sets 
 * **Files**: `media/textures/interiors/<name>.png`, 1920 x 1080 (the area is 16:9 in a 16:9 window). Keep what matters inside
   the middle 65 % of the width (4:3) and 70 % of the height (21:9), and nothing important at the bottom left (the text).
 * One picture only: `home_baltic`, the inside of a Baltic log house, the placeholder of every building (the user, 2026-12-26). Warm brown wood, not grey:
-  it stands for houses new and old (plan [house-looks](house-looks.feature.md)). The
-  others: plan [building-pictures](building-pictures.feature.draft.opus.md).
+  it stands for houses new and old (plan [house-looks](../house-looks.feature.md)). The
+  others: plan [building-pictures](../building-pictures.feature.draft.opus.md).
 * **Table**: `buildings.tsv` gets a required `picture`, `home_baltic` on every row for now; `text` becomes optional and stays filled for the granary alone. An unknown or
   missing picture is a load error, so `make check` fails.
 * **Rules** (`src/rules/talk_options.*`): the new order; a group per option; a `LearnMenu` option; `Learn` is a lesson or a

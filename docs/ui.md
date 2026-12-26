@@ -119,7 +119,7 @@ state word after it. The width is fixed (`ITEM_INFO_W`, at most 2.4 times the he
 that makes it taller than `ITEM_INFO_TALL` takes `ITEM_INFO_WIDE`. The box has its own fonts (`ItemInfoFonts`), smaller than
 the screens' body and small text, so that it hides little of the inventory. The other info boxes stay `ui::info`'s small labels.
 
-The building screen (plan [building-screen](plan/building-screen.feature.md); `src/game/building_view.cpp`, layout `ui::buildingLayout`,
+The building screen (plan [building-screen](plan/solved/building-screen.feature.md); `src/game/building_view.cpp`, layout `ui::buildingLayout`,
 tests `tests/unit/building_screen_test.cpp`) fills `ui::screenArea`. Right the action bar, `ACTION_BAR_W` wide: a
 panel, `ui::ornamentBandUp` at its left edge, the name on a field label (the title font, smaller or on two lines when long),
 the portraits, tiles as buttons (a long title on two lines), Back and Leave narrower at the foot (`fixed`). Buttons shrink from `BUTTON_H` to `BUTTON_MIN_H`

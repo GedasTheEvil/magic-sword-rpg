@@ -1,6 +1,0 @@
-# Plan house-looks: Belozersk's west street, the izbas on both sides, some grey with flaked paint.
-map belozersk
-at 262 273
-face 90
-time 11:00
-weather clear

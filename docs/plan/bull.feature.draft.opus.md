@@ -1,6 +1,6 @@
 # A bull beside the cows
 
-Status: draft 2026-12-26, size S, prio low, needs [animals-fight-back](animals-fight-back.feature.md), [cows-from-set](cows-from-set.feature.md) first.
+Status: draft 2026-12-26, size S, prio low, needs [animals-fight-back](animals-fight-back.feature.md), [cows-from-set](solved/cows-from-set.feature.md) first.
 
 ## Idea
 
@@ -32,7 +32,7 @@ the donkey, already in `content/credits.txt` (add "bull" to its row). Seen in th
   `speed` from the model.
 * Maps: a `monster bull` line at one herd in Pagirys (in the pen, inside the fence), Kernavė, Ritterburg and Belozersk,
   and at one of the two in Medvėgalis; count 1, the herd's `wander`. One on `content/maps/test/test-animals/` beside
-  the cow. The herds have the new cow by then ([cows-from-set](cows-from-set.feature.md)).
+  the cow. The herds have the new cow by then ([cows-from-set](solved/cows-from-set.feature.md)).
 * Tests: `bull` in the list of `animal-click-no-attack` (`tests/unit/fight_state_test.cpp`); `bin/mapcheck` clean.
 * Docs: the animal lists in design.md (Monsters, Animals), glossary.md, modeling.md, where-is-x.md.
 * Sound: none here. If [animal-sounds](solved/animal-sounds.feature.md) is done by then, the bull lows as the cows.

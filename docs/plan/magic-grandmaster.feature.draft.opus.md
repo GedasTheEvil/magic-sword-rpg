@@ -1,6 +1,6 @@
 # Magic: the grandmaster-rank spells
 
-Status: draft 2026-12-15, size M, prio low, needs [magic-master-teachers](magic-master-teachers.feature.draft.opus.md), [monsters-fight-monsters](monsters-fight-monsters.feature.md) first. On hold: grandmaster is a third tier class's and hangs on the path, the user's choice event; the spells below are a proposal.
+Status: draft 2026-12-15, size M, prio low, needs [magic-master-teachers](magic-master-teachers.feature.draft.opus.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md) first. On hold: grandmaster is a third tier class's and hangs on the path, the user's choice event; the spells below are a proposal.
 
 ## Idea
 
@@ -20,7 +20,7 @@ skill audit; not to be implemented before the path exists: nobody could cast the
 | Bound Will | mind | 30 | one living monster fights for the party, 10 seconds a level |
 | Whole Flesh | body | 30 | the whole party healed for 10 + 5 a level |
 
-* Bound Will needs plan [monsters-fight-monsters](monsters-fight-monsters.feature.md). What the bound monster
+* Bound Will needs plan [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md). What the bound monster
   kills gives the party no experience: only the party's own last hit does (the user, 2026-12-26).
 * Books and stones, teachers: plan [magic-master-teachers](magic-master-teachers.feature.draft.opus.md).
 
