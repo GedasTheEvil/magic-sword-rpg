@@ -22,6 +22,10 @@ so export the whole sheet.
 * hill_fort (plan medvegalis-fort-life): spear_rack (seven spears and two shields), horn_post (the war horn under a small
   roof), bench (a split log), amber_table (pieces, bowls and strings of amber on a dark cloth), iron_heap (bog iron, a
   basket, the smelted blooms), charcoal_pile (a heap between logs, a basket).
+* town_fences (plan belozersk-town-life): board_fence, 4 m of pointed boards 1.25 m high, board_fence_short, 2 m of it; rail_fence, 4 m of
+  three rough rails, for fields; horse_rail, a rail to tie horses to with a trough of hay under it (the horses in front, -Y). Few
+  triangles and one draw call for 4 m: a town has hundreds of metres of them. The posts stand 1 m inside the ends, so that pieces
+  join end to end.
 """
 
 import importlib
@@ -670,7 +674,41 @@ def build_hill_fort(s, M):
     s.close()
 
 
-SHEETS = {"town_signs": build_signs, "town_market": build_market, "town_boats": build_boats, "town_yard": build_yard, "hill_fort": build_hill_fort}
+def build_fences(s, M):
+    b, rnd = s.b, random.Random(5)
+    for name, half, posts in (("board_fence", 2.0, (-1.0, 1.0)), ("board_fence_short", 1.0, (0.0,))):
+        s.part(name)
+        n = round(half * 2 / 0.25)
+        for i in range(n):
+            x, w = -half + 0.25 * (i + 0.5), rnd.uniform(0.108, 0.117)
+            low, top = -0.12, 1.12 + rnd.uniform(-0.035, 0.035)
+            b.add(extrude([(-w, low), (w, low), (w, top), (0, top + 0.12), (-w, top)], (x, -0.045 + rnd.uniform(-0.006, 0.006), 0), (1, 0, 0), (0, 0, 1), 0.03),
+                  M["honey_z" if i % 5 != 3 else "wood_z"], "root", "board")
+        for z in (0.32, 0.92):
+            b.add(box((0, 0.0, z), (half * 2, 0.05, 0.09)), M["honey_x"], "root", "rail")
+        for x in posts:
+            b.add(log((x, 0.09, -SINK), (x, 0.09, 1.3), 0.075, n=6), M["wood_z"], "root", "post")
+    s.part("rail_fence")
+    for x in (-1.0, 1.0):
+        b.add(log((x, 0.07, -SINK), (x + rnd.uniform(-0.03, 0.03), 0.07, 1.15), 0.07, n=6), M["wood_z"], "root", "post")
+    for z in (0.34, 0.68, 1.0):
+        b.add(log((-2.03, -0.02, z + rnd.uniform(-0.03, 0.03)), (2.03, -0.02, z + rnd.uniform(-0.03, 0.03)), 0.05, n=5), M["wood_x"], "root", "rail")
+    s.part("horse_rail")
+    for x in (-1.45, 1.45):
+        b.add(log((x, 0, -SINK), (x, 0, 1.2), 0.085, n=7), M["honey_z"], "root", "post")
+    b.add(log((-1.8, 0, 1.08), (1.8, 0, 1.08), 0.06, n=7), M["honey_x"], "root", "rail")
+    for y in (0.17, 0.57):
+        b.add(slab((0, y, 0.47), (1.25, 0, 0), (0, (0.06 if y > 0.3 else -0.06), 0.15), (0, 0.015, 0)), M["planks_x"], "root", "trough")
+    b.add(box((0, 0.37, 0.33), (2.4, 0.34, 0.04)), M["planks_x"], "root", "trough")
+    for x in (-1.24, 1.24):
+        b.add(box((x, 0.37, 0.32), (0.05, 0.52, 0.62)), M["planks_y"], "root", "trough")
+    c = V((0, 0.37, 0.5))
+    b.add(lumpy(ellipsoid(c, (1.17, 0.21, 0.17), n=9, rings=5, axis=V((0, 0, 1)), ref=V((1, 0, 0))), c, 0.12, 5.0, 3), M["hay"], "root", "hay")
+    s.close()
+
+
+SHEETS = {"town_signs": build_signs, "town_market": build_market, "town_boats": build_boats, "town_yard": build_yard, "hill_fort": build_hill_fort,
+          "town_fences": build_fences}
 SIGNS = ["mug", "boot", "loaf", "horseshoe", "pelt", "star", "flame", "cross", "anvil", "keys", "helm", "sword", "book", "scales"]
 MODELS = {  # model: (its sheet, its parts)
     **{"sign_" + n: ("town_signs", ["post", n]) for n in SIGNS},
@@ -678,12 +716,13 @@ MODELS = {  # model: (its sheet, its parts)
     "market_table": ("town_market", ["table"]),
     "boat": ("town_boats", ["boat"]), "river_boat": ("town_boats", ["river_boat"]),
     "trade_scales": ("town_yard", ["trade_scales"]), "net_rack": ("town_yard", ["net_rack"]), "woodpile": ("town_yard", ["woodpile"]),
+    **{n: ("town_fences", [n]) for n in ("board_fence", "board_fence_short", "rail_fence", "horse_rail")},
     **{n: ("hill_fort", [n]) for n in ("spear_rack", "horn_post", "bench", "amber_table", "iron_heap", "charcoal_pile")},
 }
 # Parts that would get too few texels, or need none: their scale in the unwrap.
 BOOST = {"town_signs": {"sign": 1.5, "post": 0.7, "rock": 0.6}, "town_market": {"fish": 1.5, "pot": 1.3, "egg": 1.3, "mushroom": 1.3, "awning": 0.7},
          "town_boats": {"hull": 0.8}, "town_yard": {"net": 1.6, "log": 0.7},
-         "hill_fort": {"amber": 2.0, "bead": 1.6, "horn": 1.6, "bell": 1.5, "head": 1.4, "shield": 1.2, "log": 0.7, "foot": 0.6}}
+         "hill_fort": {"amber": 2.0, "bead": 1.6, "horn": 1.6, "bell": 1.5, "head": 1.4, "shield": 1.2, "log": 0.7, "foot": 0.6}, "town_fences": {"post": 0.7}}
 
 
 def pick(whole, s, name, parts, coll):

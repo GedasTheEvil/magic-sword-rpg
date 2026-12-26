@@ -673,8 +673,9 @@ def spear_gear(rig, gait, board):
 
 GUARD_GEAR = {"fur": guard_gear,  # a ROSTER row's `guard`
               "leitis": lambda rig, gait: spear_gear(rig, gait, pd.leitis_shield),
-              "order": lambda rig, gait: spear_gear(rig, gait, pd.order_shield)}
-SPEARMEN = ("leitis", "order")
+              "order": lambda rig, gait: spear_gear(rig, gait, pd.order_shield),
+              "druzhina": lambda rig, gait: spear_gear(rig, gait, pd.druzhina_shield)}
+SPEARMEN = ("leitis", "order", "druzhina")
 
 
 def make_clip(rig, gait, name, frames, pose_fn, basket, loop=True):

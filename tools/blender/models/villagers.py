@@ -16,7 +16,7 @@ Per id:
   verts   the model's vertices after the decimate (none: villager.TARGET_VERTS); more for bare legs and feet.
   guard   a Baltic guard (plan village-guards): a fur vest and cap, a bow in the left hand, an axe at the belt; the
           clip "att_ranged", and the axe in hand in "att" (the model only; the portrait takes the headgear).
-          "leitis", "order", "knight": plans leitis-guards, order-commander (paper_doll.GUARD_DRESS; villager.py's gear).
+          "leitis", "order", "knight", "druzhina": plans leitis-guards, order-commander, belozersk-town-life (paper_doll.GUARD_DRESS; villager.py's gear).
   model   a walker's model and texture name: generic, what it looks like, not who (`old_man_1`), so other people can
           share it (media/models/villagers/<model>.glb, media/textures/villagers/<model>.png; npcs.tsv's model).
 
@@ -830,6 +830,50 @@ ROSTER = {
                   neck_band="#34589a", front_band=0.07, belt="#2e2824", tassels=True, barefoot=True,
                   headgear="straw_wreath", wreath="#d2b060"),
         height=1.77, walker=True, model="vaidila_1", bowl=True, verts=3000),
+    # ---- Belozersk's guards and more of its people (plan belozersk-town-life)
+    "vyshata": dict(  # the prince's druzhina, at the kremlin's gate, about 40: a brown beard; mail over a red kaftan
+        macros=dict(people="slavic", gender=1.0, age=0.62, muscle=0.82, weight=0.56,
+                    targets={"head/head-square": 0.3, "head/head-scale-horiz-incr": 0.2}),
+        face=dict(skin="#d4a07c", eye="#6a7a86", hair="#6e4c2e", hair_style="short", hair_asset="short02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.25,
+                  cloth="#8e2a20", trim="#c8a860", bg="#5c5a54", female=False),
+        height=1.86, walker=True, guard="druzhina", model="slav_guard_1"),
+    "radim": dict(  # at the kremlin's gate, about 27: fair stubble (Vyshata's model)
+        macros=dict(people="slavic", gender=1.0, age=0.53, muscle=0.78, weight=0.48,
+                    targets={"head/head-oval": 0.4}),
+        face=dict(skin="#e2b494", eye="#5a86a4", hair="#b4925c", hair_style="short", beard="stubble", brow=1.05,
+                  cloth="#8e2a20", trim="#c8a860", bg="#665a4a", female=False),
+        height=1.84, walker=False, guard="druzhina"),
+    "stanil": dict(  # in the kremlin's yard, about 58: a grey beard, stout (Vyshata's model)
+        macros=dict(people="slavic", gender=1.0, age=0.76, muscle=0.74, weight=0.64,
+                    targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#cc9672", eye="#5a6a7a", hair="#a49c8e", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.35,
+                  cloth="#8e2a20", trim="#c8a860", bg="#50585e", female=False),
+        height=1.83, walker=False, guard="druzhina"),
+    "tretyak": dict(  # a boy on the west street, about 10: a round face, straw hair (Linas' model)
+        macros=dict(people="slavic", gender=1.0, age=0.17, muscle=0.45, weight=0.5,
+                    targets={"head/head-round": 0.5}),
+        face=dict(skin="#eabd9c", eye="#6a8a96", hair="#c8a870", hair_style="short", hair_asset="short04", beard=None, brow=0.7,
+                  cloth="#e6dfcc", trim="#b0281e", bg="#7a8c74", female=False, collar=True),
+        height=1.36, walker=False),
+    "nezhdana": dict(  # Gostomysl's wife at the landing, about 48: a green headscarf (Dobrava's model)
+        macros=dict(people="slavic", gender=0.0, age=0.68, muscle=0.5, weight=0.56, cupsize=0.55, firmness=0.35,
+                    targets={"head/head-square": 0.2, "head/head-round": 0.2}),
+        face=dict(skin="#d49c78", eye="#5a7a8a", hair="#7a6248", hair_style="hidden", beard=None, brow=0.9,
+                  cloth="#4a5a74", trim="#b0281e", bg="#5e7276", female=True, headgear="scarf", scarf="#5c7252",
+                  collar=True, belt="#8a2a1e"),
+        height=1.63, walker=False),
+    "gleb": dict(  # a trader down with the salt boats, about 44: a dark beard, a plum kaftan (Gostomysl's model)
+        macros=dict(people="slavic", gender=1.0, age=0.65, muscle=0.5, weight=0.64,
+                    targets={"head/head-round": 0.3, "head/head-fat-incr": 0.2}),
+        face=dict(skin="#cc9470", eye="#4a3a2a", hair="#3e2c20", hair_style="short", hair_asset="short01", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.2,
+                  cloth="#5a3a4a", trim="#c8a860", bg="#78684c", female=False, collar=True, belt="#8a6a30"),
+        height=1.77, walker=False),
+    "khoten": dict(  # a carter on the south street, about 30: a red-blond beard (Zhdan's model)
+        macros=dict(people="slavic", gender=1.0, age=0.56, muscle=0.76, weight=0.52,
+                    targets={"head/head-rectangular": 0.3}),
+        face=dict(skin="#deaa88", eye="#6a8a6a", hair="#a8683a", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.1,
+                  cloth="#e6dfcc", trim="#b0281e", bg="#6a6e58", female=False, collar=True, belt="#b0281e"),
+        height=1.82, walker=False),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

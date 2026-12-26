@@ -1603,7 +1603,57 @@ def order_parts(src, head, objs):
     objs += kettle_hat(head) + mail_hood(head, chin=1.596, top=1.74)
 
 
-GUARD_DRESS = {"fur": fur_parts, "leitis": leitis_parts, "order": order_parts, "knight": knight_parts}  # a ROSTER row's `guard`
+# ---- a Slavic prince's druzhina (plan belozersk-town-life): a mail shirt over a red kaftan, a pointed helm, a long shield
+
+DRUZHINA_PALE = (214, 178, 96)
+
+
+def druzhina_parts(src, head, objs):
+    """A guard of the prince's: a mail shirt to the elbows and the hips over his kaftan (the ROSTER row's `cloth`), whose
+    skirt and sleeves show, a belt, dark bracers, the pointed helm."""
+    tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
+    neck = J["neck"]
+
+    def off_neck(co):
+        return co.z < 1.4 or math.hypot(co.x - neck.x, co.y - neck.y) > 0.07
+
+    def above_elbow(i, co):
+        return all(W["fore" + s][i] < 0.3 or forearm_t(i, co, s.lower()) < 0.08 for s in "RL")
+    hands = [a + b for a, b in zip(W["handR"], W["handL"])]
+    objs.append(cloth_region(src, "mail", mail_material(), lambda i, co: tights[i] > 0.5 and legs[i] < 0.5 and hands[i] < 0.1
+                             and co.z > 0.98 and off_neck(co) and above_elbow(i, co), 0.036))
+    objs.append(cloth_region(src, "tunic_skirt_mail", mail_material(), lambda i, co: skirt[i] > 0.5 and co.z > 0.8, 0.042))
+    objs.append(thicken(cloth_region(src, "guard_belt", leather_dark(), lambda i, co: (
+        tights[i] > 0.5 or skirt[i] > 0.5) and arms[i] < 0.3 and 0.96 < co.z < 1.04, 0.056), 0.004))
+    p = Parts()
+    for s in ("r", "l"):
+        el, wr = J[s + "_el"], J[s + "_wr"]
+        p.limb(el.lerp(wr, 0.4), el.lerp(wr, 0.92), 0.052, 0.043)
+    objs.append(solid(p, "druzhina_bracers", leather_dark(), voxel=0.006, smooth=2))
+    objs += druzhina_helm(head) + mail_hood(head, chin=1.596, top=1.74)
+
+
+def druzhina_helm(head):
+    """A pointed helm: a round bowl drawn in to a spire with a knob, a gilt band and a nose guard."""
+    bright = steel("druzhina_helm_steel", (0.6, 0.61, 0.64, 1), 0.27)
+
+    def spire(p):
+        rings = [(1.745, 0.118), (1.79, 0.109), (1.83, 0.088), (1.862, 0.058), (1.89, 0.032), (1.93, 0.016), (1.985, 0.009)]
+        for (z0, r0), (z1, r1) in zip(rings, rings[1:]):
+            p.limb((0, 0.016, z0), (0, 0.016, z1), r0, r1, ends=False, seg=40, flat=1.12)
+    objs = [shell(head, "druzhina_helm", bright, 0.026, [((0, 0, 1.715), (0, 0, 1))], extra=spire, smooth=4)]
+
+    def gilt(p):
+        for k in range(3):
+            p.torus((0, 0.016, 1.712 + 0.011 * k), 0.119, 0.008, flat=1.14)
+        p.sphere((0, 0.016, 1.988), 0.014, seg=12)
+        p.torus((0, 0.016, 1.888), 0.034, 0.006, flat=1.05)
+        p.box((0, -0.128, 1.685), (0.02, 0.012, 0.085))
+    objs.append(old_parts(head, gilt, "druzhina_helm_gilt", brass()))
+    return objs
+
+
+GUARD_DRESS = {"fur": fur_parts, "leitis": leitis_parts, "order": order_parts, "knight": knight_parts, "druzhina": druzhina_parts}  # a ROSTER row's `guard`
 
 
 def figure(face, n, extra=None, macros=None, guard=None):
@@ -2182,6 +2232,50 @@ def order_shield(at, coarse=False):
                 f.material_index = 1
     ob = p.obj("order_shield", order_white())
     for m in (order_black(), leather_dark()):
+        ob.data.materials.append(m)
+    solidify = ob.modifiers.new("solid", "SOLIDIFY")
+    solidify.thickness = 0.014
+    solidify.offset = -1.0
+    apply_mods(ob)
+    ob.data.transform(at)
+    return [ob]
+
+
+def druzhina_shield(at, coarse=False):
+    """A long shield (plan belozersk-town-life): round on top, down to a point; red over boards, a pale border, a pale sun
+    of eight rays round an iron boss, a dark leather rim. `at`, `coarse`: as leitis_shield's."""
+    hw, hh, top = 0.21, 0.4, 0.17  # its widest line lies `top` above the middle
+
+    def half_width(z):
+        if z > top:
+            return hw * math.sqrt(max(0.0, 1.0 - ((z - top) / (hh - top)) ** 2))
+        return hw * max(0.0, 1.0 - ((top - z) / (hh + top)) ** 1.7)
+
+    def depth(x):
+        return 1.5 * x * x
+    nx, nz = (8, 9) if coarse else (160, 300)
+    p = Parts()
+    rows = []
+    for j in range(nz + 1):
+        z = -hh * 0.99 + hh * 1.98 * j / nz
+        w = half_width(z)
+        rows.append([p.bm.verts.new((w * (2 * i / nx - 1), depth(w * (2 * i / nx - 1)), z)) for i in range(nx + 1)])
+    for r0, r1 in zip(rows, rows[1:]):
+        for i in range(nx):
+            f = p.bm.faces.new((r0[i], r0[i + 1], r1[i + 1], r1[i]))
+            q = f.calc_center_median()
+            edge = min(half_width(q.z) - abs(q.x), half_width(q.z + 0.012) - abs(q.x) + 0.004, hh - q.z)
+            r, a = math.hypot(q.x, q.z - top), math.atan2(q.z - top, q.x)
+            ray = 0.062 + 0.055 * abs(math.cos(4 * a)) ** 3
+            if edge < 0.013:
+                f.material_index = 2
+            elif 0.024 < edge < 0.036 or 0.05 < r < ray:
+                f.material_index = 1
+            elif r < 0.042:
+                f.material_index = 3
+    ob = p.obj("druzhina_shield", surcoat_red())
+    for m in (material("druzhina_pale", srgb(*DRUZHINA_PALE), rough=0.7, noise=0.15, scale=40), leather_dark(),
+              steel("druzhina_boss", (0.5, 0.51, 0.54, 1), 0.34)):
         ob.data.materials.append(m)
     solidify = ob.modifiers.new("solid", "SOLIDIFY")
     solidify.thickness = 0.014
