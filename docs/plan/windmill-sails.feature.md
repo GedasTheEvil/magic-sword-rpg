@@ -1,6 +1,6 @@
 # Windmill sails turn
 
-Status: draft 2026-12-18, size S, prio low, needs nothing first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-18, size S, prio low, needs nothing first.
 
 ## Idea
 
@@ -31,9 +31,34 @@ Decided (2026-12-18): the sails are their own model, baked as MD3 frames; no ski
   would reach 1.2 m (hub 7.4 m, sails 6.2 m), under the party's 1.8 m; split it the same way when it is first placed,
   its trestle raised or its sails shortened.
 
+## As built
+
+* `tools/blender/turn_sails.py` cuts the committed whole mill (`windmill`, `windmill_post`, now placed nowhere) into
+  `<name>_still` and `<name>_sails`: no new bake, so texture, normal map and detail stay the approved ones. The decor
+  ids `windmill` and `windmill_post` draw the still part; `windmill_sails` and `windmill_post_sails` are lines of their
+  own at the same place on all five regions with a mill and on test-buildings.
+* The four sails are one sail four times (same texels), else each quarter turn would jump. The hub stays with the mill:
+  its ten sides do not repeat every quarter turn.
+* Smock mill: the sails' axis rises 5 degrees to the front. Upright, a sail pointing down cut into the tower, wider at
+  its foot. Lowest point 2.6 m.
+* Post mill: its sails 16 % shorter and narrower, lowest point 2.02 m (it was 1.0 m), over the party's 1.8 m; the ground
+  before the three placed ones is level (2.04 m left).
+* They turn clockwise seen from the front, the lattice behind its stock; 6.7 frames a second, 8.4 turns a minute.
+* The sun's shadow maps have no cache, every caster is drawn each frame: a turning one costs what a still one does.
+
+| | before | after (still + sails) |
+|---|---|---|
+| smock mill, triangles | 1856 | 848 + 1008 |
+| post mill, triangles | 2336 | 1568 + 768 |
+| draw calls a mill, a pass | 1 | 2 |
+| `tests/bench/mill.txt`, draw calls a frame | 1208 | 1212 |
+| texture | 1024, one | the same picture, loaded once per part |
+| frames in memory (positions, normals) | 1 | 12: about 0.6 MB (smock), 0.4 MB (post) |
+
 ## Play-test
 
 * `bin/game --play tests/play/windmill-sails.txt`: start on the hill fort road facing the mill (as village-props's).
 * The sails turn slowly and evenly, about 8 turns a minute, the hub fixed on the cap; no jump or stutter where the loop
   starts over; tower and cap stay still.
 * Their shadow on the ground turns with them.
+* Kernavė's post mill (Slavic quarter): walk under its turning sails, they pass over the party's head.

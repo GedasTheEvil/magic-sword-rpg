@@ -5,9 +5,9 @@ at 197.5 219
 face 25
 time 11:00
 weather clear
-wait 1
+wait 1s
 shot smock_a
-wait 0.45
+wait 450ms
 shot smock_b
-wait 0.45
+wait 450ms
 shot smock_c

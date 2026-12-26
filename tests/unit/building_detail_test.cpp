@@ -112,7 +112,9 @@ TEST_CASE("building-detail-textures: the shipped maps fit their models") {
 			mesh.indices.size() ==
 			corners + (map.closed() ? 3 * static_cast<std::size_t>(std::ranges::count(map.backs, 1)) : 0)
 		);
-		CHECK(mesh.frameCount == 1); // the seen backs are worked out on the first frame
+		// The seen backs are worked out on one frame: more of them (a mill's sails) only for closed bodies, no back
+		// seen.
+		CHECK((mesh.frameCount == 1 || std::ranges::count(map.backs, 1) == 0));
 		bool known = true;
 		for (std::size_t i = 2; i < map.corners.size(); i += 3)
 			known &= map.corners[i] >= 0.f && map.corners[i] < static_cast<float>(DetailMap::LAYERS);

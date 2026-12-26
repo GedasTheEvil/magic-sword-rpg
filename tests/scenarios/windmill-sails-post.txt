@@ -1,14 +1,14 @@
 # Plan windmill-sails: Kernavė's post mill turns its sails; the party walks on under them up to the trestle's box.
 map kernave
-at 354 358.5
-face 318
+at 357.5 357
+face 324
 time 11:00
 weather clear
-wait 1
+wait 1s
 shot post_a
-wait 0.9
+wait 900ms
 shot post_b
 hold W 8s
 shot under
-expect x > 361
-expect z < 351
+expect x > 363
+expect z < 349

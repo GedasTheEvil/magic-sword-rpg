@@ -5,4 +5,4 @@ face 25
 time 11:00
 weather clear
 size 1920x1080
-wait 200
+wait 1500
