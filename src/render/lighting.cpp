@@ -47,8 +47,11 @@ out vec3 vPos;
 out vec3 vNormal;
 out vec4 vColour;
 out vec2 vUv;
-#ifdef DETAIL
+#ifdef PANES
 layout(location = 8) in vec3 aDetail; // Lighting::DETAIL_ATTRIB
+out float vPane; // a window pane's share of the glow (plan night-lights)
+#endif
+#ifdef DETAIL
 layout(location = 9) in vec4 aAlong; // Lighting::DETAIL_ALONG_ATTRIB
 layout(location = 10) in vec4 aReach; // Lighting::DETAIL_REACH_ATTRIB
 out vec3 vDetail;
@@ -56,6 +59,9 @@ out vec4 vAlong;
 flat out vec4 vReach;
 #endif
 void main() {
+#ifdef PANES
+	vPane = aDetail.z < 0.5 ? aDetail.x : 0.0;
+#endif
 #ifdef DETAIL
 	vDetail = aDetail;
 	vAlong = aAlong;
@@ -134,6 +140,10 @@ in vec3 vNormal;
 in vec4 vColour;
 in vec2 vUv;
 out vec4 fragColour;
+#ifdef PANES
+in float vPane;
+uniform vec3 uWindowGlow; // the light behind the panes (plan night-lights)
+#endif
 const float METAL_DIFFUSE = 0.7; // what is left of the diffuse light on full metal: it mostly reflects
 const float METAL_SHININESS = 10.0; // Blinn-Phong exponent: broad, so small items catch it
 const float METAL_SHINE = 2.2; // the highlight's strength, tinted by the metal's colour
@@ -393,6 +403,9 @@ void main() {
 	}
 	light *= 1.0 - (1.0 - METAL_DIFFUSE) * metal;
 	vec3 lit = base.rgb * (light + shine * (METAL_SHINE * metal)) * edgeLight();
+#ifdef PANES
+	lit += uWindowGlow * (vPane * edgeLight());
+#endif
 	fragColour = vec4(mix(lit, uFog.rgb, haze), base.a * lineCoverage());
 }
 )";
@@ -436,6 +449,7 @@ struct Uploaded {
 	float skinned = 0.f;
 	std::array<float, 4> normalUv{};
 	std::array<float, 2> normalReach{};
+	std::array<float, 3> windowGlow{};
 };
 
 // A build of the lighting program (one per WideLines::Stage) and its uniforms' locations.
@@ -450,6 +464,7 @@ struct Program {
 	GLint sunCascades = -1, sunMap = -1, sunTexel = -1, sunEnd = -1, sunStrength = -1;
 	GLint mvp = -1, modelView = -1, normalMatrix = -1, tint = -1;
 	WideLines::Uniforms lines;
+	GLint windowGlow = -1;
 	GLint detailReach = -1, detailJoint = -1, detailMean = -1;
 	const DetailMap* detailHeld = nullptr; // whose rows it has, this frame
 	bool fresh = false; // has the frame's atmosphere and lights (begin and commit clear it)
@@ -466,6 +481,7 @@ struct State {
 	float ownNormal = 0.f; // setOwnNormalMap
 	std::array<float, 4> normalUv = SAME_UV; // mapNormalQuad
 	std::array<float, 2> normalReach{}; // setNormalMap
+	std::array<float, 3> windowGlow{}; // setWindowGlow
 	const DetailMap* detail = nullptr; // setDetail
 	const DetailMap* detailBound = nullptr; // whose pictures are on the units, this frame
 	bool plane = false; // setNormalPlane
@@ -489,7 +505,9 @@ struct State {
 constexpr size_t CUTOUT_PROGRAM = WideLines::STAGES;
 // Then the plain one with a building's detail (plan building-detail-textures).
 constexpr size_t DETAIL_PROGRAM = CUTOUT_PROGRAM + 1;
-std::array<Program, DETAIL_PROGRAM + 1> gPrograms;
+// Then the plain one with lit window panes (plan night-lights); the one with the detail has them too.
+constexpr size_t PANES_PROGRAM = DETAIL_PROGRAM + 1;
+std::array<Program, PANES_PROGRAM + 1> gPrograms;
 bool gFailed = false;
 bool gActive = false;
 Lighting::Atmosphere gAir;
@@ -534,6 +552,7 @@ Program build(WideLines::Stage stage, const char* defines) {
 	p.edgeFrame = at("uEdgeFrame");
 	p.edgeFade = at("uEdgeFade");
 	p.edgeDim = at("uEdgeDim");
+	p.windowGlow = at("uWindowGlow");
 	p.detailReach = at("uDetailReach");
 	p.detailJoint = at("uDetailJoint");
 	p.detailMean = at("uDetailMean");
@@ -574,7 +593,9 @@ bool ensureProgram() {
 	for (size_t i = 0; i < gPrograms.size(); i++) {
 		const bool plain = i == static_cast<size_t>(WideLines::Stage::None);
 		if (i == DETAIL_PROGRAM)
-			gPrograms[i] = build(WideLines::Stage::None, "#define DETAIL\n");
+			gPrograms[i] = build(WideLines::Stage::None, "#define DETAIL\n#define PANES\n");
+		else if (i == PANES_PROGRAM)
+			gPrograms[i] = build(WideLines::Stage::None, "#define PANES\n");
 		else
 			gPrograms[i] = build(
 				i == CUTOUT_PROGRAM ? WideLines::Stage::None : static_cast<WideLines::Stage>(i),
@@ -761,7 +782,12 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 	const WideLines::Stage stage = WideLines::stageOf(line);
 	const bool cutout = stage == WideLines::Stage::None && style.kind == DefaultShader::Kind::AlphaTest;
 	const bool detail = stage == WideLines::Stage::None && !cutout && gState.detail != nullptr;
-	Program& core = gPrograms[cutout ? CUTOUT_PROGRAM : detail ? DETAIL_PROGRAM : static_cast<size_t>(stage)];
+	const bool panes = stage == WideLines::Stage::None && !cutout && gState.windowGlow != std::array<float, 3>{};
+	Program& core = gPrograms
+		[cutout	  ? CUTOUT_PROGRAM
+		 : detail ? DETAIL_PROGRAM
+		 : panes  ? PANES_PROGRAM
+				  : static_cast<size_t>(stage)];
 	glUseProgram(core.id);
 	if (!core.fresh) {
 		uploadFrame(core);
@@ -796,6 +822,10 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 	if (!held.valid || held.normalReach != gState.normalReach) {
 		held.normalReach = gState.normalReach;
 		glUniform2fv(core.normalReach, 1, held.normalReach.data());
+	}
+	if ((detail || panes) && (!held.valid || held.windowGlow != gState.windowGlow)) {
+		held.windowGlow = gState.windowGlow;
+		glUniform3fv(core.windowGlow, 1, held.windowGlow.data());
 	}
 	setFloat(held.valid, core.blend, held.blend, gState.blend);
 	setFloat(held.valid, core.skinned, held.skinned, Skin::on());
@@ -855,6 +885,8 @@ void Lighting::setNormalMap(unsigned texture, const NormalReach& reach) {
 	glBindTexture(GL_TEXTURE_2D, texture);
 	glActiveTexture(GL_TEXTURE0);
 }
+
+void Lighting::setWindowGlow(float r, float g, float b) { gState.windowGlow = {r, g, b}; }
 
 void Lighting::setDetail(const DetailMap* map, unsigned edge) {
 	gState.detail = gActive && map != nullptr && Detail::load() ? map : nullptr;

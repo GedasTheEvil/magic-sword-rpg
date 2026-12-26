@@ -336,7 +336,7 @@ constexpr TsvColumn ENCHANTMENT_COLUMNS[] = {
 };
 
 constexpr TsvColumn DECOR_COLUMNS[] =
-	{{"id", true}, {"name", true}, {"model", true}, {"texture"}, {"fire"}, {"fire_at"}, {"box"}, {"floats"}, {"speed"}};
+	{{"id", true}, {"name", true}, {"model", true}, {"texture"}, {"fire"}, {"fire_at"}, {"box"}, {"floats"}, {"speed"}, {"windows"}};
 
 // `X Y Z` metres into the row's fire position; an error without three numbers, or with fire_at but no fire.
 void readFireAt(TsvReader& r, DecorRow& d) {
@@ -686,6 +686,7 @@ std::vector<DecorRow> parseDecor(std::string_view text, MapErrors& errors) {
 		else if (!floats.empty())
 			r.error("floats", "'" + floats + "' is not yes (or empty)");
 		d.speed = r.number("speed", 0.4f, 60.f, 0.f);
+		d.windows = static_cast<WindowLight>(r.choice("windows", WINDOW_LIGHT_NAMES, 0));
 		if (r.rowOk() && ids.add(r, d.id))
 			rows.push_back(std::move(d));
 	}

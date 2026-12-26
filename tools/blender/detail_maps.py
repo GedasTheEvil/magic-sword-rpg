@@ -8,7 +8,8 @@ they are: refuses when the script's mesh or UVs no longer match the committed .m
 The file (little endian; src/model/detail_map.cpp reads it): "DTL1", the corners' count, 16 rows (layer 0 to 15) of 6
 floats: the joint's colour, 1 when it is a factor on the wall's colour, the layer's mean brightness in this building's
 texture, the factor that keeps it with the picture's joints; then per triangle corner, in the .md3's order: u, v (float,
-in pictures), the layer (float); then a byte a triangle, 1 where its back can be seen: the game draws the others' fronts
+in pictures), the layer (float); a window's pane has no layer (0) and in u how strongly it glows at night (panes(); plan
+night-lights); then a byte a triangle, 1 where its back can be seen: the game draws the others' fronts
 only (all 1: the whole building from both sides).
 Blender: tools/render.sh. Needs numpy and PIL.
 """
@@ -114,6 +115,26 @@ def fitted(mesh, tri, pattern, cell):
     return out
 
 
+PANE_FOOT, PANE_HEAD = 1.0, 0.55  # a lit pane's glow at its foot and its head: the hearth and the candles are below
+
+
+def panes(mesh, part):
+    """Per triangle of a window's pane (a dark material: "pane", "glass"; upright, on a part as high as a window) its corners'
+    glow at night (plan night-lights); not a chimney's mouth nor the dark strip under a floor."""
+    z = {}
+    for v in mesh.vertices:
+        lo, hi = z.get(part[v.index], (v.co.z, v.co.z))
+        z[part[v.index]] = min(lo, v.co.z), max(hi, v.co.z)
+    out = {}
+    for tri in mesh.loop_triangles:
+        lo, hi = z[part[tri.vertices[0]]]
+        if (not mesh.materials[tri.material_index].name.split(".")[0].endswith(("pane", "glass"))
+                or abs(mesh.polygons[tri.polygon_index].normal.z) > 0.7 or hi - lo < 0.15 or hi < 0.8):
+            continue
+        out[tri.index] = [PANE_FOOT + (PANE_HEAD - PANE_FOOT) * (mesh.vertices[v].co.z - lo) / (hi - lo) for v in tri.vertices]
+    return out
+
+
 def corners(obj, C):
     """[(u, v, layer number)] per triangle corner, each layer's settings, the square metres a material without one covers."""
     from mathutils import Vector as V
@@ -123,7 +144,7 @@ def corners(obj, C):
     pattern = mesh.uv_layers["pattern"].data
     specs = [json.loads(m["detail"]) if "detail" in m else None for m in mesh.materials]
     part = parts(mesh)
-    grain, plane = grain_axes(mesh, part), sides(mesh, part)
+    grain, plane, glow = grain_axes(mesh, part), sides(mesh, part), panes(mesh, part)
     out, used, bare = [], {}, {}
     unit = {a: V([float(a == k) for k in "xyz"]) for a in "xyz"}
     for tri in mesh.loop_triangles:
@@ -133,7 +154,7 @@ def corners(obj, C):
         if spec is None:
             name = mesh.materials[tri.material_index].name
             bare[name] = bare.get(name, 0.0) + tri.area
-            out += [(0.0, 0.0, 0)] * 3
+            out += [(g, 0.0, 0) for g in glow.get(tri.index, (0.0, 0.0, 0.0))]
             continue
         layer, axis, cell, uv = spec["layer"], spec["axis"], spec["cell"], None
         if layer in ("brick", "header", "tile", "shingle") or (layer == "plank" and axis is None):
@@ -409,6 +430,8 @@ def main(args):
                 os.path.basename(to), len(uvs), os.path.getsize(to) // 1024, sorted(used), sum(backs), len(backs)))
             for k in sorted(used):
                 print("  %d %s" % (k, " ".join("%.2f" % x for x in table[k])))
+            lit = sum(1 for corner in made["corners"][::3] if corner[2] == 0 and corner[0] > 0)
+            print("  panes: %d triangles" % lit)
             if made["bare"]:
                 print("  no detail: " + ", ".join("%s %.1f m2" % x for x in sorted(made["bare"].items())))
         if failed:

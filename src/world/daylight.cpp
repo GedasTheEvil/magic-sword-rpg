@@ -63,6 +63,7 @@ Float3 skyColour(const Daylight& day, float up) {
 Daylight dayAt(int dayOfYear, double minuteOfDay, float farClip) {
 	const float e = sunElevation(dayOfYear, minuteOfDay), az = sunAzimuth(dayOfYear, minuteOfDay);
 	Daylight d;
+	d.minute = minuteOfDay;
 	d.sunAt = sunDirection(az, e);
 	d.moonAt = sunDirection(az + 180.f, -e); // across the sky from the sun: up all night, highest at midnight
 	const Look* lo = &LOOKS[0];

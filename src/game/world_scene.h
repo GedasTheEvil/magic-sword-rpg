@@ -22,6 +22,7 @@
 #include "../rules/game_state.h"
 #include "../world/collision.h"
 #include "../world/daylight.h"
+#include "../world/decor_row.h"
 #include "../world/weather.h"
 #include "../world/flames.h"
 #include "../world/indoor.h"
@@ -66,6 +67,8 @@ struct Standing {
 	float x = 0.f, y = 0.f, z = 0.f, yawDeg = 0.f;
 	float scale = 1.f; // a monster's size (its model is unit size); a decor model is in metres
 	AnimPlayback playback{};
+	WindowLight windows = WindowLight::Dark; // its panes lit at night (plan night-lights)
+	std::uint32_t seed = 0; // houseSeed
 	bool hidden = false; // not drawn: a forage plant picked (plan foraging)
 };
 

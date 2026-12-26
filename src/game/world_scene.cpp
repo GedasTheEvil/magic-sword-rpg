@@ -16,6 +16,7 @@
 #include "../world/decor_row.h"
 #include "../world/item_row.h"
 #include "../world/monster_row.h"
+#include "../world/night_lights.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -44,6 +45,7 @@ constexpr float LOW_CAST_RANGE = 60.f;
 // smaller than a pixel.
 constexpr Lighting::NormalReach DECOR_RELIEF = {25.f, 40.f};
 constexpr float MAP_LIGHT_SHADOW = 1.f; // how dark the shadows from an indoor map's own lights are (LightDef::shadow)
+constexpr Float3 WINDOW_LIGHT = {1.f, 0.6f, 0.22f}; // fire and candles behind the panes (plan night-lights)
 constexpr float VIEW_FOV_DEG = 70.f; // the view's height
 
 // The fire of each flame kind (its light: render/flame_light.h).
@@ -171,6 +173,9 @@ std::vector<Standing> placeDecor(
 			if (row.speed > 0.f)
 				s->model->setSpeed(SpeedOf(row.speed));
 			all.push_back({s, d.x, y, d.z, d.yawDeg});
+			if (s->detail != nullptr) // it marks the panes
+				all.back().windows = row.windows;
+			all.back().seed = houseSeed(d.x, d.z);
 			addObstacle(common.obstacles, common.looks, row, all.back());
 		}
 		if (const std::optional<Flame> f = flameOf(row, d.x, y, d.z, d.yawDeg, d.line))
@@ -181,11 +186,18 @@ std::vector<Standing> placeDecor(
 	return all;
 }
 
-// The flames' lights, a little above and in front of each.
-void addFlameLights(const std::vector<Flame>& flames) {
-	for (const Flame& f : flames)
-		if (givesLight(f.kind))
-			Lighting::add(f.x, f.y + FLAME_LIGHT_LIFT, f.z, lightOf(f.kind), f.seed);
+// The flames' lights, a little above and in front of each, stronger in the dark (plan night-lights).
+void addFlameLights(const std::vector<Flame>& flames, const FireAtNight& night) {
+	for (const Flame& f : flames) {
+		if (!givesLight(f.kind))
+			continue;
+		Lighting::LightDef def = lightOf(f.kind);
+		def.r *= night.strength;
+		def.g *= night.strength;
+		def.b *= night.strength;
+		def.radius *= night.reach;
+		Lighting::add(f.x, f.y + FLAME_LIGHT_LIFT, f.z, def, f.seed);
+	}
 }
 
 // The day's light (plan outdoor-lighting): the sun, the sky's ambient, the haze into the horizon; the flames' lights.
@@ -208,7 +220,7 @@ void lightOutdoors(const Daylight& day, const std::vector<Flame>& flames, const 
 	Lighting::setAtmosphere(air);
 	Lighting::begin();
 	addOwnLights(own);
-	addFlameLights(flames);
+	addFlameLights(flames, fireAtNight(day));
 }
 
 // The map's ambient, its lights and its flames', the nearest to the eye first (Lighting keeps MAX_LIGHTS of them).
@@ -281,7 +293,14 @@ void CaptureCasters(
 // building-normal-maps).
 // Behind the eye's plane by more than the largest model's reach: not drawn (plan village-map: the forest's many
 // trees); nor beside the view (plan ritterburg-quarters: a town's many fences), by the model's bounding sphere.
-void drawStanding(const std::vector<Standing>& standing, const Camera& cam, float aheadX, float aheadZ) {
+// day: null indoors; at night the houses' windows glow (plan night-lights).
+void drawStanding(
+	const std::vector<Standing>& standing,
+	const Camera& cam,
+	float aheadX,
+	float aheadZ,
+	const Daylight* day
+) {
 	const FrameTimer::Scope timed(Perf::Pass::Decor);
 	std::vector<std::pair<float, const Standing*>> order;
 	order.reserve(standing.size());
@@ -320,7 +339,12 @@ void drawStanding(const std::vector<Standing>& standing, const Camera& cam, floa
 			);
 		if (s.shared->detail != nullptr && s.shared->detail->closed()) // the backs still seen are fronts of their own
 			glEnable(GL_CULL_FACE);
+		const float glow = day != nullptr ? windowGlow(s.windows, s.seed, *day) : 0.f;
+		if (glow > 0.f)
+			Lighting::setWindowGlow(WINDOW_LIGHT[0] * glow, WINDOW_LIGHT[1] * glow, WINDOW_LIGHT[2] * glow);
 		s.shared->model->Show(s.playback);
+		if (glow > 0.f)
+			Lighting::setWindowGlow(0.f, 0.f, 0.f);
 		glDisable(GL_CULL_FACE);
 		if (detail)
 			Lighting::setDetail(nullptr);
@@ -492,7 +516,7 @@ void DrawScene(
 	const float yaw = cam.yawDeg * std::numbers::pi_v<float> / 180.f;
 	const float aheadX = -std::sin(yaw), aheadZ = -std::cos(yaw);
 	PoseScene(standing, fight, villagers); // after the shadows: they are the last frame's
-	drawStanding(standing, cam, aheadX, aheadZ);
+	drawStanding(standing, cam, aheadX, aheadZ, outdoors != nullptr ? &day : nullptr);
 	{
 		const FrameTimer::Scope timed(Perf::Pass::Creatures);
 		fight.draw(cam.body.x, cam.body.z, aheadX, aheadZ);

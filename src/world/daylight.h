@@ -22,6 +22,7 @@ struct Daylight {
 	// darkest night).
 	Float3 sunAt{}, moonAt{};
 	float stars = 0.f;
+	double minute = 0.; // of the day (dayAt), for what goes by the clock (plan night-lights)
 };
 
 // The unit vector towards a sun at this compass bearing (0 north, 90 east) and height over the horizon.

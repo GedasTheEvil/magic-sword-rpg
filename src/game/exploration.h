@@ -187,7 +187,7 @@ class Exploration {
 	void updateMovers(float seconds);
 	void updateHints();
 	void turnHated(); // plan reputation: its people attack a party their faction hates
-	[[nodiscard]] std::vector<SceneLight> ownLights() const; // plan magic-normal-spells
+	[[nodiscard]] std::vector<SceneLight> ownLights(const Daylight& day) const; // plan magic-normal-spells
 	// The frame drawn (plan exploration-split): the view, the glare, the minimap, the party bar's frame.
 	float drawView(int w, int h, const Daylight& day, const Clouds& clouds);
 	void easeGlare(float glare);

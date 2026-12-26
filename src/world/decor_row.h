@@ -20,6 +20,11 @@ enum class FlameKind : std::uint8_t {
 }; // Smoke: a fire inside, no light, through the roof (plan pirtis); Chimney: the same, out of a chimney (plan banya)
 constexpr std::array<const char*, 6> FLAME_NAMES = {"", "torch", "brazier", "lamp", "smoke", "chimney"};
 
+// When a building's windows are lit at night (plan night-lights; night_lights.h): a home till bedtime, late all night (a
+// tavern, a watch), dim all night (a church's candles).
+enum class WindowLight : std::uint8_t { Dark, Home, Late, Dim };
+constexpr std::array<const char*, 4> WINDOW_LIGHT_NAMES = {"", "home", "late", "dim"};
+
 struct DecorRow {
 	std::string id, name; // name: what a look shows ("Oak")
 	std::string model; // media/models/decor/<model>.md3, in metres
@@ -28,6 +33,7 @@ struct DecorRow {
 	float fireX = 0.f, fireY = 0.f, fireZ = 0.f; // where, metres in the model's frame (y up, before its yaw)
 	BoxColumn box; // what blocks the party (plan object-collision)
 	float speed = 0.f; // frames a second of a model that moves by itself (plan windmill-sails); 0: the model's default
+	WindowLight windows = WindowLight::Dark; // its panes (its .detail marks them) glow at night
 	bool floats = false; // a boat (plan town-props): outdoors its origin lies on the water, not on the bed
 	int line = 0;
 };

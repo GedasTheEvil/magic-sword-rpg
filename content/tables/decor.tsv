@@ -76,7 +76,9 @@
 # its post (the picture hangs over the party's head, 0.86 m to the post's +X, seen from both sides); a market stall with its
 # counter (customers at +Z, too high to jump onto), its poles, the crate and the sack behind it.
 # floats (plan town-props): `yes` for a boat: outdoors its origin lies on the water where the bed is below it. Its bow is +Z.
-id	name	model	texture	fire	fire_at	box	floats	speed
+# windows (plan night-lights): when its panes glow at night: `home` till bedtime, `late` all night (a tavern, a hall, a guild, a watch),
+# `dim` all night (candles in a church or a temple); empty: dark (a barn). The panes: its .detail (tools/blender/detail_maps.py).
+id	name	model	texture	fire	fire_at	box	floats	speed	windows
 tree_oak	Oak	tree_oak				1.2 1.2 4
 tree_pine	Pine	tree_pine				0.7 0.7 5
 tree_oak_old	Old oak	tree_oak_old				2.4 2.4 4
@@ -88,12 +90,12 @@ reeds	Reeds	reeds				none
 bush_hazel	Hazel	bush_hazel				1.0 1.0 0.9
 fern	Fern	fern				none
 roots_hanging	Roots	roots_hanging				none
-log_house	Log house	log_house				6.5 5.0 2.4
-log_house_small	Log house	log_house_small				5.1 4.3 2.2
-log_house_shingle	Log house	log_house_shingle				7.5 5.5 2.5
-log_house_elder	Elder's house	log_house_elder				9.5 6.5 2.7; 2.8 2.0 0.3 0 4.13; 0.25 0.25 2.3 -1.3 5.0; 0.25 0.25 2.3 1.3 5.0
+log_house	Log house	log_house				6.5 5.0 2.4			home
+log_house_small	Log house	log_house_small				5.1 4.3 2.2			home
+log_house_shingle	Log house	log_house_shingle				7.5 5.5 2.5			home
+log_house_elder	Elder's house	log_house_elder				9.5 6.5 2.7; 2.8 2.0 0.3 0 4.13; 0.25 0.25 2.3 -1.3 5.0; 0.25 0.25 2.3 1.3 5.0			home
 smithy	Smithy	smithy		brazier	-1.2 0.88 -1.65	6.5 0.4 2.5 0 -2.5; 0.4 5.5 2.5 -3 0; 0.4 5.5 2.5 3 0; 1.4 1.1 0.95 -1.2 -1.65; 0.6 0.9 0.9 -2.35 -1.65; 0.8 0.4 0.8 0.94 -0.2; 0.8 0.8 0.55 2.0 -0.9
-tavern	Tavern	tavern				12.5 7.0 2.7; 1.1 0.3 0.47 -1.5 3.68; 1.1 0.3 0.47 1.5 3.68
+tavern	Tavern	tavern				12.5 7.0 2.7; 1.1 0.3 0.47 -1.5 3.68; 1.1 0.3 0.47 1.5 3.68			late
 granary	Granary	granary				5.5 5.45 2.8 0 0.67
 barn	Barn	barn				10.4 7.4 3.2
 well_sweep	Sweep well	well_sweep				1.4 1.4 0.75; 0.4 0.4 3 -2.2 0
@@ -119,8 +121,8 @@ coach_bow	Coach	coach_bow				1.8 3.6 2.3 0 -0.2
 bell_broken	Broken bell	bell_broken
 barrel	Beer barrel	barrel				
 barrel_stack	Beer barrels	barrel_stack				
-guild_fire	Guild of Fire	guild_fire				6.1 8.6 2.8; 0.25 0.25 2.8 -0.95 4.35; 0.25 0.25 2.8 0.95 4.35
-guild_air	Guild of Air	guild_air				5.2 5.2 4
+guild_fire	Guild of Fire	guild_fire				6.1 8.6 2.8; 0.25 0.25 2.8 -0.95 4.35; 0.25 0.25 2.8 0.95 4.35			late
+guild_air	Guild of Air	guild_air				5.2 5.2 4			late
 torch	Torch	torch		torch	0 1.7 0.245	none
 brazier	Brazier	brazier		brazier	0 0.55 0.4	
 stump	Stump	stump				
@@ -139,43 +141,43 @@ plant_snowdrop	Snowdrops	plant_snowdrop				none
 plant_nightshade	Nightshade	plant_nightshade				none
 castle_gate	Gate tower	castle_gate				1.8 4.3 3.4 -2.25 0; 1.8 4.3 3.4 2.25 0; 0.12 1.45 3 -1.4 1.18; 0.12 1.45 3 1.4 1.18
 castle_tower	Tower	castle_tower				3.9 3.9 6
-duke_hall	The duke's hall	duke_hall				16.5 8.5 3.2; 3.6 2.4 0.3 0 5.33; 0.25 0.25 2.6 -1.7 6.41; 0.25 0.25 2.6 1.7 6.41
+duke_hall	The duke's hall	duke_hall				16.5 8.5 3.2; 3.6 2.4 0.3 0 5.33; 0.25 0.25 2.6 -1.7 6.41; 0.25 0.25 2.6 1.7 6.41			late
 order_wall	Castle wall	order_wall				8 1.9 7
 order_wall_short	Castle wall	order_wall_short				4 1.9 7
-order_tower	Castle tower	order_tower				6.1 6.1 9
-order_gate	Gate house	order_gate				2.95 6.7 9 -3.18 0; 2.95 6.7 9 3.18 0; 2.14 1.1 9 -3.55 3.7; 2.14 1.1 9 3.55 3.7; 0.17 1.65 2.8 -1.61 0.375; 0.17 1.65 2.8 1.61 0.375
-order_convent	Convent house	order_convent				4.4 1.3 5 0 5.55; 20.4 10.4 9; 2.7 2.7 9 -10 5; 2.7 2.7 9 10 5; 2.7 2.7 9 -10 -5; 2.7 2.7 9 10 -5; 3.4 0.9 0.12 0 6.65
+order_tower	Castle tower	order_tower				6.1 6.1 9			late
+order_gate	Gate house	order_gate				2.95 6.7 9 -3.18 0; 2.95 6.7 9 3.18 0; 2.14 1.1 9 -3.55 3.7; 2.14 1.1 9 3.55 3.7; 0.17 1.65 2.8 -1.61 0.375; 0.17 1.65 2.8 1.61 0.375			late
+order_convent	Convent house	order_convent				4.4 1.3 5 0 5.55; 20.4 10.4 9; 2.7 2.7 9 -10 5; 2.7 2.7 9 10 5; 2.7 2.7 9 -10 -5; 2.7 2.7 9 10 -5; 3.4 0.9 0.12 0 6.65			late
 cave_door	Cave door	cave_door				3.4 3.0 3.1 0 -1.3
 cellar_door	Door	cellar_door				1.8 0.25 2.4 0 0.12
-timber_frame_house	Timber-framed house	timber_frame_house				6.4 7.8 5
-timber_frame_house_ochre	Timber-framed house	timber_frame_house	timber_frame_house_ochre			6.4 7.8 5
-timber_frame_house_red	Timber-framed house	timber_frame_house	timber_frame_house_red			6.4 7.8 5
-timber_frame_cottage	Timber-framed cottage	timber_frame_cottage				7.8 5.8 3 0 1
-timber_frame_cottage_ochre	Timber-framed cottage	timber_frame_cottage	timber_frame_cottage_ochre			7.8 5.8 3 0 1
-merchant_house	Merchant's house	merchant_house				5.8 7.8 5; 1.3 0.6 1.3 -1.8 4.2; 1.3 0.6 1.3 1.8 4.2
+timber_frame_house	Timber-framed house	timber_frame_house				6.4 7.8 5			home
+timber_frame_house_ochre	Timber-framed house	timber_frame_house	timber_frame_house_ochre			6.4 7.8 5			home
+timber_frame_house_red	Timber-framed house	timber_frame_house	timber_frame_house_red			6.4 7.8 5			home
+timber_frame_cottage	Timber-framed cottage	timber_frame_cottage				7.8 5.8 3 0 1			home
+timber_frame_cottage_ochre	Timber-framed cottage	timber_frame_cottage	timber_frame_cottage_ochre			7.8 5.8 3 0 1			home
+merchant_house	Merchant's house	merchant_house				5.8 7.8 5; 1.3 0.6 1.3 -1.8 4.2; 1.3 0.6 1.3 1.8 4.2			home
 stable_germanic	Stable	stable_germanic				10.4 5.0 2.8; 3.2 0.3 1.1 3.2 4.38
 barn_germanic	Tithe barn	barn_germanic				10.6 7.4 3.7
 storehouse_germanic	Storehouse	storehouse_germanic				5.4 4.1 3.5
-izba	Izba	izba				6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19
-izba_green	Izba	izba	izba_green			6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19
-izba_red	Izba	izba	izba_red			6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19
-izba_long	Izba	izba_long				6.5 9.7 3.3 0 -1; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19; 3.4 0.5 2.6 5.16 3.2
+izba	Izba	izba				6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19			home
+izba_green	Izba	izba	izba_green			6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19			home
+izba_red	Izba	izba	izba_red			6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19			home
+izba_long	Izba	izba_long				6.5 9.7 3.3 0 -1; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19; 3.4 0.5 2.6 5.16 3.2			home
 stable_slavic	Stable	stable_slavic				10.5 5.0 2.9; 3.2 0.3 1.1 3.2 4.38
 ambar	Storehouse	ambar				5.5 5.45 3 0 0.67
-wooden_church	Wooden church	wooden_church				3.8 3.5 9 0 5.75; 7.1 8.7 4 0 -0.35; 4.7 2.8 3.3 0 -6.1
-stone_church	Stone church	stone_church				5.7 5.8 14 0 8.52; 7.2 1.1 5 0 10.6; 10.4 12.1 7 0 -0.3; 6.1 5.8 5.4 0 -9.05; 7.6 1.1 4.4 0 -10.6
-guild_water	Guild of Water	guild_water				7.5 5.5 3; 2.1 2.1 2.2 -3.1 4.9; 0.75 0.25 2.4 -1.45 4.0; 0.75 0.25 2.4 1.45 4.0; 4.4 0.3 2.2 4.35 4.9
+wooden_church	Wooden church	wooden_church				3.8 3.5 9 0 5.75; 7.1 8.7 4 0 -0.35; 4.7 2.8 3.3 0 -6.1			dim
+stone_church	Stone church	stone_church				5.7 5.8 14 0 8.52; 7.2 1.1 5 0 10.6; 10.4 12.1 7 0 -0.3; 6.1 5.8 5.4 0 -9.05; 7.6 1.1 4.4 0 -10.6			dim
+guild_water	Guild of Water	guild_water				7.5 5.5 3; 2.1 2.1 2.2 -3.1 4.9; 0.75 0.25 2.4 -1.45 4.0; 0.75 0.25 2.4 1.45 4.0; 4.4 0.3 2.2 4.35 4.9			late
 guild_earth	Guild of Earth	guild_earth				8.8 7.8 3; 6.4 2.2 2.5 0 -4.9; 2.8 2.4 1.9 -2.6 5.0; 2.8 2.4 1.9 2.6 5.0; 0.8 0.7 2 -2.1 6.5; 0.8 0.7 2 2.1 6.5
-guild_body	Guild of Body	guild_body				7.9 5.3 3.2; 0.25 0.25 2.2 -3.7 4.0; 0.25 0.25 2.2 -1.25 4.0; 0.25 0.25 2.2 1.25 4.0; 0.25 0.25 2.2 3.7 4.0; 2.2 0.7 0.4 -2.48 4.35; 2.2 0.7 0.4 2.48 4.35; 0.6 0.6 0.8 1.05 3.13
-guild_spirit	Guild of Spirit	guild_spirit				5.5 7.5 3; 0.5 0.5 3.3 -2 5.4; 0.5 0.5 3.3 2 5.4; 0.5 0.5 3.3 -2 7.5; 0.5 0.5 3.3 2 7.5
-guild_mind	Guild of Mind	guild_mind				9.5 10.5 3
-oak_temple	Oak temple	oak_temple				7.5 7.5 3; 0.25 0.25 2.5 -1.35 5.2; 0.25 0.25 2.5 1.35 5.2; 0.45 0.45 3 -2.7 5.53; 0.45 0.45 3 2.7 5.53
-chief_hall	The chief's hall	chief_hall				12.5 7.5 2.9; 3.2 2.2 0.3 0 4.73; 0.25 0.25 2.4 -1.5 5.71; 0.25 0.25 2.4 1.5 5.71; 0.45 0.45 3 -3.1 6.4; 0.45 0.45 3 3.1 6.4
+guild_body	Guild of Body	guild_body				7.9 5.3 3.2; 0.25 0.25 2.2 -3.7 4.0; 0.25 0.25 2.2 -1.25 4.0; 0.25 0.25 2.2 1.25 4.0; 0.25 0.25 2.2 3.7 4.0; 2.2 0.7 0.4 -2.48 4.35; 2.2 0.7 0.4 2.48 4.35; 0.6 0.6 0.8 1.05 3.13			late
+guild_spirit	Guild of Spirit	guild_spirit				5.5 7.5 3; 0.5 0.5 3.3 -2 5.4; 0.5 0.5 3.3 2 5.4; 0.5 0.5 3.3 -2 7.5; 0.5 0.5 3.3 2 7.5			late
+guild_mind	Guild of Mind	guild_mind				9.5 10.5 3			late
+oak_temple	Oak temple	oak_temple				7.5 7.5 3; 0.25 0.25 2.5 -1.35 5.2; 0.25 0.25 2.5 1.35 5.2; 0.45 0.45 3 -2.7 5.53; 0.45 0.45 3 2.7 5.53			dim
+chief_hall	The chief's hall	chief_hall				12.5 7.5 2.9; 3.2 2.2 0.3 0 4.73; 0.25 0.25 2.4 -1.5 5.71; 0.25 0.25 2.4 1.5 5.71; 0.45 0.45 3 -3.1 6.4; 0.45 0.45 3 3.1 6.4			late
 kremlin_wall	Rampart	kremlin_wall				6.4 7.4 2.2; 6.4 3 7
-kremlin_tower	Tower	kremlin_tower				7 3 2.2; 3 7 2.2; 5.4 5.4 2.2; 5.2 5.2 9
-kremlin_gate	Gate tower	kremlin_gate				1.85 6.8 4 -2.4 0; 1.85 6.8 4 2.4 0; 0.12 1.5 3.4 -1.42 2.1; 0.12 1.5 3.4 1.42 2.1; 0.8 1.1 0.7 -2.97 3.75; 0.8 1.1 0.7 2.97 3.75; 0.8 1.1 0.7 -2.97 -3.75; 0.8 1.1 0.7 2.97 -3.75
-kremlin_terem	The prince's terem	kremlin_terem				12.5 7.5 6; 5 5 9 -5.2 2.4; 2.4 2.1 0.6 0 4.7; 1.7 0.6 0.3 0 6.05; 0.25 0.25 2.8 -1.07 5.6; 0.25 0.25 2.8 1.07 5.6; 0.3 0.3 3 1.65 4.83; 0.3 0.3 3 3.83 4.83; 0.3 0.3 3 6 4.83
-kremlin_church	Church	kremlin_church				5.9 4.5 3.2 0 4.2; 7.5 7.5 6 0 -1.4; 5 2.6 3.8 0 -6.6; 2.3 1.7 0.3 0 7.25; 0.25 0.25 2.7 -1.02 7.9; 0.25 0.25 2.7 1.02 7.9
+kremlin_tower	Tower	kremlin_tower				7 3 2.2; 3 7 2.2; 5.4 5.4 2.2; 5.2 5.2 9			late
+kremlin_gate	Gate tower	kremlin_gate				1.85 6.8 4 -2.4 0; 1.85 6.8 4 2.4 0; 0.12 1.5 3.4 -1.42 2.1; 0.12 1.5 3.4 1.42 2.1; 0.8 1.1 0.7 -2.97 3.75; 0.8 1.1 0.7 2.97 3.75; 0.8 1.1 0.7 -2.97 -3.75; 0.8 1.1 0.7 2.97 -3.75			late
+kremlin_terem	The prince's terem	kremlin_terem				12.5 7.5 6; 5 5 9 -5.2 2.4; 2.4 2.1 0.6 0 4.7; 1.7 0.6 0.3 0 6.05; 0.25 0.25 2.8 -1.07 5.6; 0.25 0.25 2.8 1.07 5.6; 0.3 0.3 3 1.65 4.83; 0.3 0.3 3 3.83 4.83; 0.3 0.3 3 6 4.83			late
+kremlin_church	Church	kremlin_church				5.9 4.5 3.2 0 4.2; 7.5 7.5 6 0 -1.4; 5 2.6 3.8 0 -6.6; 2.3 1.7 0.3 0 7.25; 0.25 0.25 2.7 -1.02 7.9; 0.25 0.25 2.7 1.02 7.9			dim
 dry_roots	Dry roots	dry_roots				3.2 0.7 2.8
 dry_roots_burnt	Burnt roots	dry_roots_burnt				none
 fire_bowl	Cold fire bowl	fire_bowl				0.95 0.95 1.4
@@ -193,7 +195,7 @@ pirtis	Pirtis	pirtis		smoke	-2.6 3.7 0	7.2 4.3 2.3 -1.8 0; 3.3 0.75 0.4 -3.4 2.4
 banya	Banya	banya		chimney	0.95 5.0 -0.75	4.7 4.7 2.45; 4.6 1.6 0.3 0 3.13; 0.25 0.25 2.3 -2.18 3.79; 0.25 0.25 2.3 2.18 3.79; 1.7 0.36 0.8 0.95 2.59; 0.5 2.1 0.9 2.6 0.95; 0.65 0.65 0.9 2.75 3.58
 # The village's own temple (plan grove-temple, village.py): the round room in three crossed boxes (first: the door is in
 # it), the stone floor in three, a step up, the eight columns. Its fire is the smoke of the lantern on the roof.
-grove_temple	Grove temple	grove_temple		smoke	0 6.0 0	2.3 5.6 2.7; 5.6 2.3 2.7; 4 4 2.7; 3.6 8 0.25; 8 3.6 0.25; 5.8 5.8 0.25; 0.45 0.45 2.6 -1.4 -3.37; 0.45 0.45 2.6 -1.4 3.37; 0.45 0.45 2.6 1.4 -3.37; 0.45 0.45 2.6 1.4 3.37; 0.45 0.45 2.6 -3.37 -1.4; 0.45 0.45 2.6 -3.37 1.4; 0.45 0.45 2.6 3.37 -1.4; 0.45 0.45 2.6 3.37 1.4
+grove_temple	Grove temple	grove_temple		smoke	0 6.0 0	2.3 5.6 2.7; 5.6 2.3 2.7; 4 4 2.7; 3.6 8 0.25; 8 3.6 0.25; 5.8 5.8 0.25; 0.45 0.45 2.6 -1.4 -3.37; 0.45 0.45 2.6 -1.4 3.37; 0.45 0.45 2.6 1.4 -3.37; 0.45 0.45 2.6 1.4 3.37; 0.45 0.45 2.6 -3.37 -1.4; 0.45 0.45 2.6 -3.37 1.4; 0.45 0.45 2.6 3.37 -1.4; 0.45 0.45 2.6 3.37 1.4			dim
 sign_mug	Inn sign	sign_mug	town_signs			0.3 0.3 3.4
 sign_boot	Market sign	sign_boot	town_signs			0.3 0.3 3.4
 sign_loaf	Baker's sign	sign_loaf	town_signs			0.3 0.3 3.4

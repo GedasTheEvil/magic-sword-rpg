@@ -30,6 +30,7 @@
 #include "../world/decor_row.h"
 #include "../world/item_row.h"
 #include "../world/monster_row.h"
+#include "../world/night_lights.h"
 #include "../world/people_row.h"
 #include "../world/rule_names.h"
 #include "../world/spell_row.h"
@@ -1376,21 +1377,28 @@ void Exploration::updateHints() {
 
 // The party's own lights (plan magic-normal-spells): Torchlight's a little above and ahead of the eye, brighter by
 // its rank, its radius the spell's; a glow round each spell's missile in its school's colour.
-std::vector<SceneLight> Exploration::ownLights() const {
+// Without it, outdoors at night, the lantern every party carries (plan night-lights): small and weak, no shadows.
+std::vector<SceneLight> Exploration::ownLights(const Daylight& day) const {
 	const GameState& g = p_.game;
 	std::vector<SceneLight> lights;
-	if (const Buff* torch = partyBuff(g.party, SpellEffect::Light)) {
-		constexpr float STRENGTH[RANKS] = {1.6f, 1.9f, 2.2f, 2.5f};
-		const float k = STRENGTH[static_cast<size_t>(torch->rank)];
+	const auto carried = [&](float strength, float radius, float shadow) {
 		const float yaw = g.cam.yawDeg * std::numbers::pi_v<float> / 180.f;
 		SceneLight l;
 		l.x = g.cam.body.x - std::sin(yaw) * 0.5f;
 		l.y = g.cam.eye() + 0.3f;
 		l.z = g.cam.body.z - std::cos(yaw) * 0.5f;
-		l.def = {1.f * k, 0.72f * k, 0.42f * k, static_cast<float>(torch->amount), 0.25f, 0.5f};
+		l.def = {1.f * strength, 0.72f * strength, 0.42f * strength, radius, 0.25f, shadow};
 		l.seed = 7;
 		lights.push_back(l);
+	};
+	const Buff* torch = partyBuff(g.party, SpellEffect::Light);
+	if (torch != nullptr) {
+		constexpr float STRENGTH[RANKS] = {1.6f, 1.9f, 2.2f, 2.5f};
+		carried(STRENGTH[static_cast<size_t>(torch->rank)], static_cast<float>(torch->amount), 0.5f);
 	}
+	constexpr float LANTERN = 0.8f;
+	if (const float k = indoors() == nullptr ? lanternOf(day, torch != nullptr) : 0.f; k > 0.f)
+		carried(LANTERN * k, LANTERN_RADIUS, 0.f);
 	std::uint32_t seed = 11;
 	for (const FightState::Missile& m : p_.fight.state().missiles())
 		if (m.glows()) {
@@ -1472,7 +1480,7 @@ float Exploration::drawView(int w, int h, const Daylight& day, const Clouds& clo
 		p_.villagers,
 		day,
 		clouds,
-		ownLights(),
+		ownLights(day),
 		w,
 		h
 	);
