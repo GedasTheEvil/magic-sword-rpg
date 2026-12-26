@@ -751,7 +751,7 @@ TEST_CASE("magic-master: the info box's words; Soften Stone: a day a level at ma
 	CHECK(line("falling_fire", 2) == "Master: 8 + 1 a level damage each, 12 balls");
 	CHECK(line("sea_of_flames", 2) == "Master: 12 + 1 a level damage, reach 30 m");
 	CHECK(line("burning_cloak", 2) == "Master: 4 + 1 a level damage every 3 seconds, radius 3 m, lasts 3 minutes a level");
-	CHECK(line("crushing_air", 3) == "Grandmaster: 12 + 1d10 a level damage, ready again after 2 seconds");
+	CHECK(line("crushing_air", 3) == "Grandmaster: 12 + 1d10 a level damage, 2 times faster");
 	CHECK(line("unseen", 2) == "Master: lasts 10 minutes a level");
 	CHECK(line("way_home", 2) == "Master: -");
 	Party p = party();

@@ -2128,7 +2128,7 @@ namespace {
 constexpr SkillLevel MASTER = {7, Rank::Master}; // a scroll's
 
 // The world's seconds pass, the party standing.
-void pass(Field& f, float seconds) {
+void passTime(Field& f, float seconds) {
 	const OutdoorGround ground(f.region);
 	const ObstacleGround on(ground, f.decor);
 	for (float t = 0.f; t < seconds; t += 1.f / 30.f)
@@ -2209,15 +2209,15 @@ TEST_CASE("magic-master: Burning Cloak: every 3 seconds each enemy within 3 m; n
 	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("burning_cloak"), -1, -1, 0));
 	REQUIRE(partyBuff(f.party, SpellEffect::Cloak) != nullptr);
 	CHECK(partyBuff(f.party, SpellEffect::Cloak)->until - f.who().minutes == doctest::Approx(21.0));
-	pass(f, 0.1f);
+	passTime(f, 0.1f);
 	CHECK(lost(f, 0) == 11); // 4 + 1 a level
-	pass(f, 6.2f);
+	passTime(f, 6.2f);
 	CHECK(lost(f, 0) == 33);
 	CHECK(lost(f, 1) == 0);
 	f.fight.burnNear(f.who()); // a round of the turn mode
 	CHECK(lost(f, 0) == 44);
 	f.party.buffs.clear();
-	pass(f, 4.f);
+	passTime(f, 4.f);
 	CHECK(lost(f, 0) == 44);
 
 	Field calm;
@@ -2225,7 +2225,7 @@ TEST_CASE("magic-master: Burning Cloak: every 3 seconds each enemy within 3 m; n
 	rats(calm, {{0.f, -2.f}});
 	calm.enter("field"); // a peaceful rat
 	REQUIRE(calm.fight.cast(calm.who(), 3, shippedSpell("burning_cloak"), -1, -1, 0));
-	pass(calm, 1.f);
+	passTime(calm, 1.f);
 	CHECK(lost(calm, 0) == 0);
 	CHECK_FALSE(calm.fight.monsters()[0].hostile);
 }
@@ -2278,15 +2278,15 @@ TEST_CASE("magic-master: Unseen: a hostile one does not come; a blow, a shot, a 
 		f.fight.readyAll();
 	};
 	Field f;
-	rats(f, {{0.f, -6.f}});
+	rats(f, {{0.f, -2.f}});
 	unseen(f);
-	pass(f, 5.f);
+	passTime(f, 5.f);
 	CHECK(f.fight.hostile() == 0);
 	int selected = 0;
-	REQUIRE(f.fight.attack(f.who(), selected, 0, 0)); // whoever has a bow, or can reach
+	REQUIRE(f.fight.attack(f.who(), selected, 0, 0)); // whoever can reach
 	CHECK(partyBuff(f.party, SpellEffect::Unseen) == nullptr);
 	CHECK(says(f.fight.takeEvents(), "gives itself away"));
-	pass(f, 1.f);
+	passTime(f, 1.f);
 	CHECK(f.fight.hostile() == 1);
 
 	// One after the party: refused; were it on all the same (a map entered), that one forgets the party.
@@ -2296,7 +2296,7 @@ TEST_CASE("magic-master: Unseen: a hostile one does not come; a blow, a shot, a 
 	CHECK(says(f.fight.takeEvents(), "they have seen the party"));
 	CHECK(f.party.members[3].mana == 200);
 	addBuff(f.party.buffs, {"unseen", SpellEffect::Unseen, Skill::Air, Rank::Master, 0, 1000.0});
-	pass(f, 0.5f);
+	passTime(f, 0.5f);
 	CHECK(f.fight.hostile() == 0);
 
 	Field spell;

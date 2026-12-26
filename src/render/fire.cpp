@@ -127,7 +127,7 @@ int simulate(const FireStyle& style, std::uint32_t seed, std::array<Particle, MA
 
 } // namespace
 
-void Fire::glow(float x, float y, float z, float size, float r, float g, float b, std::uint32_t seed) {
+void Fire::glow(float x, float y, float z, float size, float r, float g, float b, std::uint32_t seed, float cover) {
 	ensureSprite();
 	gBatch.style.fog = Lighting::emissiveFog();
 	const float* m = gMv.top().data();
@@ -146,7 +146,7 @@ void Fire::glow(float x, float y, float z, float size, float r, float g, float b
 	const float layers[2][4] = {{size * flicker, r, g, b}, {size * 0.4f, 1.f, 1.f, 1.f}};
 	for (const auto& l : layers) {
 		const float h = l[0] / 2.f;
-		gBatch.colour(l[1], l[2], l[3], 0.f); // additive
+		gBatch.colour(l[1], l[2], l[3], cover); // 0: additive
 		gBatch.texCoord(0, 0);
 		gBatch.vertex(x - (rx + ux) * h, y - (ry + uy) * h, z - (rz + uz) * h);
 		gBatch.texCoord(1, 0);

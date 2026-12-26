@@ -43,8 +43,9 @@ constexpr FireStyle CHIMNEY_SMOKE = {44, 6000.f, 0.14f, 4.6f, 0.75f, 1.1f, 0.6f,
 // light 0..1: the daylight on smoke without flames, which does not glow.
 void draw(const FireStyle& style, float x, float y, float z, std::uint32_t seed, float fade = 1.f, float light = 1.f);
 // A glowing ball at (x, y, z) (plan magic-normal-spells: a spell's missile), `size` metres across, in a colour,
-// flickering by `seed`; as draw, after the opaque scene.
-void glow(float x, float y, float z, float size, float r, float g, float b, std::uint32_t seed);
+// flickering by `seed`; as draw, after the opaque scene. cover: how much it hides what is behind (0: only light added, which
+// is white before a bright sky).
+void glow(float x, float y, float z, float size, float r, float g, float b, std::uint32_t seed, float cover = 0.f);
 } // namespace Fire
 
 #endif

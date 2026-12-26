@@ -2,6 +2,8 @@
 map belozersk
 at 385 76
 face 0
+skill 1 bow normal
+wear 1 bow
 quick 4 unseen
 skill 4 air master 7
 wait 1
@@ -13,6 +15,7 @@ walk forward 16
 wait 2s
 shot near
 expect hostile == 0
+key 1
 attack
 wait 30
 shot seen

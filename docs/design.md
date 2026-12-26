@@ -879,7 +879,8 @@ change): learned and cast by an expert of the school and above.
 * Rune stones: fire, air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A book costs 40
   gold a mana, at least 160; a stone 15 % less; a scroll or a stick a third of the book or the stone. A master's scroll
   costs 13 gold a mana (Crushing Air and Stone Rain, bought as they can be, 20: a week's one must not fell the old bear
-  cheaply), its stick 15 % less, and has a look of its own (gilt); a shop has one of a kind.
+  cheaply), its stick 15 % less, and has a look of its own (gilt). The charm house in Kernavė has one each of Way Home, Sea of Flames, Crushing Air and the Stone Rain stick; the
+  rest are found.
 
 **Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](plan/solved/self-runes.feature.md))
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item

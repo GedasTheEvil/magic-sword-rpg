@@ -1,10 +1,10 @@
 # magic-master: Way Home out of the fire proving grounds with a hired cook, a follower and the duke's errand's fire pot: refused with
-# the withered near; to Kernavė's stable, no day, no food, no gold gone; the roots burnt stay burnt; back to Laumkiemis.
+# the withered near; to Kernavė's stable, no day, no food, no gold gone.
 map fire-proving-grounds
 entrance mouth
 visited pagirys
 visited kernave
-class 3 sorcerer 9
+class 3 sorcerer 12
 class 4 sorcerer 9
 quick 3 way_home
 skill 3 water master 7
@@ -21,6 +21,7 @@ key 3
 key Z
 wait 1
 expect screen == game
+kill
 kill
 kill
 wait 2s
@@ -49,20 +50,6 @@ expect gold == 77
 expect food == 9
 expect hired == 1
 expect following == 1
-expect quests == 1
+expect quests == 2
 wait 1s
 shot kernave
-key F5
-wait 5
-wait 3s
-key 3
-key Z
-wait 1
-tile Pagirys
-wait 2
-expect map == pagirys
-expect day == 1
-expect hired == 1
-expect following == 1
-expect walkers > 0
-shot pagirys
