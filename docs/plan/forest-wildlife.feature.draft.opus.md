@@ -43,8 +43,8 @@ user agreed to the draft; numbers, places and coats below are the agent's choice
 * Loot: a fox carries a Fox fur (`fox_fur`, 30 gold) now and then. `treasure` only rolls a level, no fixed item: a small new
   column (`ITEM PERCENT%`) in monsters.tsv, rolled in `rollLoot`. Deer carry nothing: a hide or meat would be a new item.
 * The test map `test-animals` gets the three beside a villager.
-* Not here: sounds ([animal-sounds](animal-sounds.feature.draft.opus.md)), wolves hunting deer, a hunting quest
-  ([sacred-forest-hunt](sacred-forest-hunt.feature.draft.opus.md) may use the stag).
+* Not here: sounds ([animal-sounds](animal-sounds.feature.draft.opus.md)), wolves hunting deer, the hunting quest
+  ([sacred-forest-hunt](sacred-forest-hunt.feature.draft.opus.md): a giant white stag, this stag with another coat).
 * Tests: the fixed loot, the herd rule if made, the rows in `animal-click-no-attack`'s list; `bin/mapcheck` clean.
 * Docs: design.md (Animals, the loot column), glossary.md, modeling.md, where-is-x.md, `content/credits.txt`.
 
