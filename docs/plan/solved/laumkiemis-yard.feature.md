@@ -1,6 +1,6 @@
 # Laumkiemis: roads that arrive, whole fences, boats and horses
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs [town-props](solved/town-props.feature.md), [town-horses](solved/town-horses.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs [town-props](town-props.feature.md), [town-horses](town-horses.feature.md) first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: small fixes on the first map a player sees.
@@ -27,7 +27,7 @@ The first village is the fullest one: every house has its people. What looks unf
 * Two log boats and a net rack by the pier.
 * Two small horses at the stable's rail and the covered wagon beside the door, clear of the start's view up the road; a
   horseshoe sign; signs at the tavern and the smithy.
-* A girl beside Linas once plan [medvegalis-fort-life](medvegalis-fort-life.feature.md) has made `girl_1`; not needed for this plan.
+* A girl beside Linas once plan [medvegalis-fort-life](../medvegalis-fort-life.feature.md) has made `girl_1`; not needed for this plan.
 * The hill fort Ąžuolkalnis: turf on its sides, rock only at the outcrop with the bat cave.
 * Butrimas says the fort is empty and its palisade rotting; guards stand there since plan fort-guards. One line changed.
 
