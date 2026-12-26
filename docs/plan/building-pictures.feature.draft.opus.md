@@ -5,12 +5,12 @@ Status: draft 2026-12-26, size L, needs [building-screen](building-screen.featur
 ## Idea
 
 The user, 2026-12-26: the building screen's pictures are rendered by us in Blender, one per type of building, separate for
-Baltic, Slavic and Germanic. Plan building-screen makes the tool, the first six and the style the user approves; this one makes
-the other 31. The list and the grouping are the agent's, open to change.
+Baltic, Slavic and Germanic. Plan building-screen makes the layout, the tool and one picture, `home_baltic`, the
+placeholder of every building and the style the user approves; this one makes the other 36. The list and the grouping are the agent's, open to change.
 
 ## Rule
 
-* The same style, light, size and safe area as the first six (`tools/interiors.py`, `tools/blender/models/interiors.py`). No
+* The same style, light, size and safe area as `home_baltic` (`tools/interiors.py`, `tools/blender/models/interiors.py`). No
   people in them. Our own scenes: nothing copied from MM.
 * The peoples' looks as in [design.md](../design.md#buildings-of-the-peoples): Baltic grey logs, open hearth, low; Germanic timber frame,
   lime white, straight rows; Slavic yellow logs, a tiled or whitewashed stove, carved and painted wood.
@@ -21,8 +21,10 @@ the other 31. The list and the grouping are the agent's, open to change.
 
 | Kind | Pictures (buildings) |
 |---|---|
-| Stables | `stable_germanic` (Ritterburg), `stable_slavic` (Belozersk) |
-| Taverns | `tavern_baltic` (tavern, town_inn, hill_tavern), `tavern_slavic` (belozersk_tavern) |
+| Homes | `home_germanic`, `home_slavic` (every building not in this table shows its people's) |
+| Granary | `granary` (Laumkiemis: bins, sacks, gnawed holes) |
+| Stables | `stable_baltic` (Laumkiemis, Kernavė, Medvėgalis: horses in their stalls, the covered wagon), `stable_germanic` (Ritterburg), `stable_slavic` (Belozersk) |
+| Taverns | `tavern_baltic` (tavern, town_inn, hill_tavern), `tavern_germanic` (crossed_keys), `tavern_slavic` (belozersk_tavern) |
 | Smithies | `smithy_baltic` (smith, town_smithy, hill_smithy), `smithy_germanic` (armoury), `smithy_slavic` (belozersk_smithy) |
 | Stores | `store_baltic` (town_market, trader_house), `store_germanic` (germanic_merchant, merchant_store), `store_slavic` (fur_trader, belozersk_market) |
 | Churches | `church_planks` (town_church), `church_brick` (brick_church), `church_domes` (belozersk_church) |
@@ -32,11 +34,9 @@ the other 31. The list and the grouping are the agent's, open to change.
 | Halls | `hall_duke`, `hall_chief`, `terem` (prince_terem), `hall_commander` |
 | Others | `herb_house` (herb_woman, wise_woman_house), `charm_house` (magic_shop), `scriptorium`, `drill_hall` |
 
-Every other building keeps its people's home.
-
 ## Plan
 
-* Render kind by kind, shared parts first; a contact sheet (`--sheet`) per kind for the user. Each kind can be committed alone.
+* Render kind by kind, the stables first (the screen the user disliked most), then the taverns and homes, shared parts before each; a contact sheet (`--sheet`) per kind for the user. Each kind can be committed alone.
 * Set `picture` in `buildings.tsv`. A unit test: no trade, church, bath, guild or hall shows a home.
 * Look at each in the game at 4:3, 16:9 and 21:9 with the text box open.
 * Docs: the list in design.md; the tool in ui.md is there already.
