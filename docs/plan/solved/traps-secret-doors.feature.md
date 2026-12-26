@@ -1,12 +1,12 @@
 # Traps and secret doors: perception and disarm traps get their use
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs [dungeon-chests](dungeon-chests.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs [dungeon-chests](../dungeon-chests.feature.md) first.
 
 ## Idea
 
 Two skills taught by six people do nothing at any rank: no code reads `Skill::Perception` or `Skill::DisarmTraps`. From
 the magic talk (2026-12-15): Far Sight at grandmaster also shows traps and secret doors on the minimap. Refined 2026-12-24
-by the skill audit ([skills-audit.md](../skills-audit.md)). May be implemented without the user (2026-12-23: "drafts AND
+by the skill audit ([skills-audit.md](../../skills-audit.md)). May be implemented without the user (2026-12-23: "drafts AND
 the implementation"); numbers open to change.
 
 ## Plan
