@@ -1,17 +1,17 @@
 # Animal sounds: the farm, the birds, the forest
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-19, size M, prio low, needs [soundscape](solved/soundscape.tooling.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-19, size M, prio low, needs [soundscape](soundscape.tooling.md) first.
 
 ## Idea
 
-The village animals (plan [village-animals](solved/village-animals.feature.md)) are silent: design.md Monsters says
+The village animals (plan [village-animals](village-animals.feature.md)) are silent: design.md Monsters says
 "no animal sounds yet". Each kind should now and then make its sound while idle, heard by distance, so the yard and the
 meadow sound alive: a cow lows, a goat bleats, a dog barks, hens cluck, crows caw, sparrows chirp.
 
 The user, 2026-12-26, wants it kept as a plan with the newer animals in it. On maps today and silent too: horses (a snort,
 a whinny), donkeys (a bray). Still drafts; each gets its sounds here if it exists by then, else its own plan adds them:
-the bull (plan [bull](bull.feature.draft.opus.md): a deep bellow), deer, stag and fox
-([forest-wildlife](forest-wildlife.feature.draft.opus.md): a hind's alarm bark, a stag's roar in autumn, a fox's bark).
+the bull (plan [bull](../bull.feature.draft.opus.md): a deep bellow), deer, stag and fox
+([forest-wildlife](../forest-wildlife.feature.draft.opus.md): a hind's alarm bark, a stag's roar in autumn, a fox's bark).
 Wolves have attack, death and notice sounds; idle they howl far off, rarely, at night.
 
 ## Plan
@@ -29,7 +29,7 @@ Wolves have attack, death and notice sounds; idle they howl far off, rarely, at 
   outdoor animals are silent. Left/right panning by bearing if the mixer has it cheaply (`Mix_SetPanning`), else
   mono.
 * Flee: a timid animal that starts fleeing plays its flee sound once; a bird that takes wing its flutter.
-* Fighting back (plan [animals-fight-back](animals-fight-back.feature.draft.opus.md)): an attack and a death sound per kind, if
+* Fighting back (plan [animals-fight-back](../animals-fight-back.feature.draft.opus.md)): an attack and a death sound per kind, if
   that plan is in: a dog's growl, a cow's angry low.
 * Dogs: the user decided they neither bark at nor follow the party (village-animals); an idle bark now and then
   stays within that. A dog barking at the party is a later question for the user, not this plan.

@@ -1,6 +1,0 @@
-# Plan animal-sounds: the night east of Laumkiemis: the wolves howl from the forest now and then (a few minutes apart).
-map pagirys
-at 330 316
-face 270
-time 23:00
-weather clear
