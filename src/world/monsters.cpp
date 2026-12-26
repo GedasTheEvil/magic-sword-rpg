@@ -18,6 +18,7 @@ constexpr float EDGE = 2.f; // metres a monster keeps from the region's edge
 constexpr float LOS_STEP = 1.f; // metres between the samples of a line of sight
 constexpr float INDOOR_LOS_STEP = 0.25f; // indoors (plan bat-cave): finer, a corner's wall is thin
 constexpr float WAY_REACHED = 0.5f; // metres from a point of its way it goes on to the next
+constexpr float WAY_GAIN = 0.05f; // metres nearer to it count as coming on
 constexpr int FLEE_WAYS = 16; // the directions a cornered one tries
 constexpr float SHOVE_SECONDS = 0.1f; // a push apart is one update of the movement
 constexpr float STANDOFF = 0.9f; // a chaser stops at this share of its reach from the party
@@ -163,6 +164,12 @@ Monsters::Monsters(
 			if (!floor) { // indoors spread into the rock: at the group's middle
 				m.x = m.homeX = p.x;
 				m.z = m.homeZ = p.z;
+				floor = world.floorAt(m.x, p.y, m.z);
+			}
+			// Outdoors none is spread into a wall or behind it (plan creatures-fences): nearer to the group's middle.
+			for (float in = r / 2.f; in > 0.1f && world.openSky() && !grid.clearLine(p.x, p.z, m.x, m.z); in /= 2.f) {
+				m.x = m.homeX = p.x + in * std::cos(a);
+				m.z = m.homeZ = p.z + in * std::sin(a);
 				floor = world.floorAt(m.x, p.y, m.z);
 			}
 			m.y = *floor;
@@ -427,9 +434,20 @@ void Monsters::walkRound(
 	if (m.path.empty() && m.pathAge <= 0.f) {
 		m.path = grid.path(m.x, m.z, to.x, to.z);
 		m.pathAge = WalkGrid::reaches(m.path, to) ? PATH_AGE : NO_WAY_AGE;
+		m.toNext = std::numeric_limits<float>::max();
 	}
-	if (!m.path.empty() && planDistance(m.x, m.z, m.path.back().x, m.path.back().z) < WAY_REACHED)
-		m.path.pop_back();
+	if (!m.path.empty()) {
+		const float left = planDistance(m.x, m.z, m.path.back().x, m.path.back().z);
+		if (left < m.toNext - WAY_GAIN) {
+			m.toNext = left;
+			m.held = 0.f;
+		} else
+			m.held += seconds;
+		if (left < WAY_REACHED || m.held > HELD_LIMIT) {
+			m.path.pop_back();
+			m.toNext = std::numeric_limits<float>::max();
+		}
+	}
 	m.halted = m.path.empty();
 	if (!m.halted)
 		walk(world, ground, m, m.path.back().x, m.path.back().z, speed, seconds);
@@ -515,18 +533,18 @@ void Monsters::think(
 	if (flees(m)) { // turned, frightened: it flees while the party is in sight, never bites
 		if (after() || (seen && m.state != MonsterState::Flee)) {
 			m.state = MonsterState::Flee;
-			m.path.clear();
+			m.forgetWay();
 		}
 		m.strayed = true;
 	} else if (calmed(m)) { // plan monster-conditions: home, the party forgotten
 		if (after() || m.state == MonsterState::Flee) {
 			m.state = MonsterState::Home;
-			m.path.clear();
+			m.forgetWay();
 		}
 	} else if (m.strayed) { // no longer afraid: back to its place, or at the party again where it sees it (below)
 		if (!after()) {
 			m.state = MonsterState::Home;
-			m.path.clear();
+			m.forgetWay();
 		}
 		m.strayed = false;
 	}

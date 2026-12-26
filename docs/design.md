@@ -741,6 +741,11 @@ is a `baltic_guard`, a Leitis at the duke's castle a `leitis_guard`, far above t
 (they come back hostile), their corpses as any monster's. A villager is a monster: its right-click shows
 the monster info (plan monster-info), no tooltip of its own.
 
+**Fences and walls** (plan creatures-fences): what stops the party stops every creature on foot: monster, animal, walker;
+none is pushed through either. They go round by a gap (2 m is enough) or a gate; where there is none they come as near
+as they can and stand: a hunter looks at the party and can be shot, an animal going home waits at the fence. One that
+flees runs straight away while it can, else the way that gets it farthest; cornered it stands. Birds fly over.
+
 **Monster behaviour:** it wanders near its place (a radius, 0 stays), notices the party within its `sight` (metres, line
 of sight) or when hit (monsters near it join), chases over the walkable grid (water and steep slopes block), attacks in
 reach on its own recovery, goes home after losing the party for about 10 s. It hits a random conscious character (no
@@ -1286,7 +1291,8 @@ up to 40 degrees, jumps about 1 m up and 3 m across, takes fall damage from 6 m.
 library holds these (`src/world/body.h`); the movement and the checker both read it.
 
 **Checks.** `bin/mapcheck`: no warnings on any shipped map. Errors: an unreachable door, entrance, spawn, forage spot or treasure; a
-link without its way back; an arrival on unwalkable ground; intersecting sector volumes; a key behind its own door.
+link without its way back; an arrival on unwalkable ground; intersecting sector volumes; a key behind its own door;
+a walker's path that a fence shuts with no gap, a walker or a monster placed in a wall (plan creatures-fences).
 A path that needs a jump is reported, not failed; a one-way drop needs another way back or an `intended` mark. A bare
 unreachable area is fine.
 

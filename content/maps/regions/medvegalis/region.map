@@ -234,7 +234,7 @@ decor fence 410.1 318.43 yaw 171.7
 decor oak_temple 392.5 169 yaw 0
 # No hunting in it (plan reputation); the crows in its oaks.
 sacred 392 185 36 The grove of Medvėgalis
-monster crow 379 206 count 3 radius 4 wander 6
+monster crow 383 208 count 3 radius 4 wander 6
 decor altar 392 196
 decor rock_tall 399.24 197.94 yaw 75
 decor rock_tall 396.3 202.14 yaw 45
@@ -346,7 +346,7 @@ decor reeds 82.12 412.72 yaw 331
 # Life: hens in the yards, dogs, sparrows on the green, cows and a goat in the pen and on the meadow, crows over the
 # fields and the hill.
 monster hen 330 292 count 4 radius 2 wander 5
-monster hen 268 326 count 3 radius 2 wander 4
+monster hen 268 330 count 3 radius 2 wander 4
 monster hen 238 244 count 3 radius 2 wander 3
 monster dog 322 312 wander 6
 monster dog 262 312 wander 8

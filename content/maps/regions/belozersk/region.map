@@ -1317,7 +1317,7 @@ walker stanil 307.2 189.6 yaw 180
 walker nezhdana 234 178.5 radius 2.5
 walker gleb 243.5 188 path 248,206;262,229;274,244
 walker khoten 303 330 path 303,318;304,352
-walker tretyak 246 273.5 path 226,274.5;262,273.5
+walker tretyak 246 271.5 path 226,272.5;262,271.5
 # Horses (new monster lines go last: old saves keep theirs).
 monster horse_bay 294.4 202.9 yaw 180
 monster horse 296.1 202.9 yaw 180

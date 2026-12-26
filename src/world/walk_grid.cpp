@@ -14,6 +14,9 @@ namespace {
 using namespace WalkGridTuning;
 
 constexpr float BUCKET = 4.f; // metres: the walls kept by area
+constexpr int ANY_AREA = -2;
+constexpr int LEDGE = 100; // cells: a smaller patch on a slope leads nowhere
+constexpr float OFF_SLOPE = 25.f; // metres one on ground too steep to walk looks for a way off it
 constexpr float LINE_SLACK = 0.5f; // metres a wall reaches past its bucket: a line's samples may cut a bucket's corner
 
 struct Direction {
@@ -219,11 +222,13 @@ void WalkGrid::addWall(const Wall& w) {
 
 void WalkGrid::findAreas() {
 	areas.assign(open.size(), -1);
-	int count = 0;
+	areaSizes.clear();
 	std::vector<int> todo;
 	for (size_t c = 0; c < open.size(); c++) {
 		if (open[c] != Cell::Open || areas[c] >= 0)
 			continue;
+		const int count = static_cast<int>(areaSizes.size());
+		int size = 1;
 		areas[c] = count;
 		todo.assign(1, static_cast<int>(c));
 		while (!todo.empty()) {
@@ -238,10 +243,11 @@ void WalkGrid::findAreas() {
 					if (areas[n] >= 0 || !stepOpen(i, j, di, dj))
 						continue;
 					areas[n] = count;
+					size++;
 					todo.push_back(static_cast<int>(n));
 				}
 		}
-		count++;
+		areaSizes.push_back(size);
 	}
 }
 
@@ -269,6 +275,14 @@ bool WalkGrid::walkable(float x, float z) const {
 			   const PlanPoint p = w.local(x, z);
 			   return w.distance(p) < BODY;
 		   });
+}
+
+bool WalkGrid::inWall(float x, float z) const {
+	const std::vector<int>* near = wallsNear(x, z);
+	return near != nullptr && std::ranges::any_of(*near, [&](int id) {
+		const Wall& w = walls[static_cast<size_t>(id)];
+		return w.distance(w.local(x, z)) <= 0.f;
+	});
 }
 
 bool WalkGrid::slopeOpen(size_t a, size_t b) const {
@@ -347,13 +361,19 @@ std::optional<PlanPoint> WalkGrid::shutAt(float ax, float az, float bx, float bz
 int WalkGrid::nearestIn(int area, float x, float z, float within) const {
 	const int ci = static_cast<int>(std::floor((x - originX) / cell)), cj = static_cast<int>(std::floor((z - originZ) / cell));
 	const int most = static_cast<int>(std::ceil(within / cell));
+	const int own = cellAt(x, z);
+	const auto fits = [&](size_t c) {
+		if (area != ANY_AREA)
+			return areas[c] == area;
+		return areas[c] >= 0 && areaSizes[static_cast<size_t>(areas[c])] >= LEDGE && (own < 0 || heights[c] <= heights[static_cast<size_t>(own)] + stepUp);
+	};
 	int best = -1;
 	float nearest = within;
 	for (int ring = 0; ring <= most && (static_cast<float>(ring) - 1.f) * cell <= nearest; ring++)
 		for (int j = std::max(0, cj - ring); j <= std::min(depth - 1, cj + ring); j++) {
 			const bool whole = std::abs(j - cj) == ring; // the ring's top and bottom rows, else its two ends
 			for (int i = ci - ring; i <= ci + ring; i += whole || ring == 0 ? 1 : 2 * ring) {
-				if (i < 0 || i >= width || areas[index(i, j)] != area)
+				if (i < 0 || i >= width || !fits(index(i, j)))
 					continue;
 				const PlanPoint p = middle(i, j);
 				if (const float d = planDistance(p.x, p.z, x, z); d < nearest) {
@@ -367,7 +387,8 @@ int WalkGrid::nearestIn(int area, float x, float z, float within) const {
 
 int WalkGrid::cellBeside(float x, float z, int area) const {
 	const auto fits = [&](int c) {
-		return c >= 0 && open[static_cast<size_t>(c)] == Cell::Open && (area < 0 || areas[static_cast<size_t>(c)] == area);
+		return c >= 0 && open[static_cast<size_t>(c)] == Cell::Open &&
+			   (area == ANY_AREA || areas[static_cast<size_t>(c)] == area);
 	};
 	if (const int own = cellAt(x, z); fits(own))
 		return own;
@@ -394,7 +415,10 @@ bool WalkGrid::reaches(const std::vector<PlanPoint>& way, PlanPoint goal) {
 }
 
 std::vector<PlanPoint> WalkGrid::path(float fromX, float fromZ, float toX, float toZ) const {
-	const int start = cellBeside(fromX, fromZ, -1);
+	int start = cellBeside(fromX, fromZ, ANY_AREA);
+	const bool slid = start < 0; // onto a steep slope: down it first
+	if (slid)
+		start = nearestIn(ANY_AREA, fromX, fromZ, OFF_SLOPE);
 	if (start < 0)
 		return {};
 	const int area = areas[static_cast<size_t>(start)];
@@ -403,7 +427,7 @@ std::vector<PlanPoint> WalkGrid::path(float fromX, float fromZ, float toX, float
 	if (!joined)
 		goal = nearestIn(area, toX, toZ, NEAREST);
 	if (goal < 0)
-		return {};
+		return slid ? std::vector<PlanPoint>{middleOf(start)} : std::vector<PlanPoint>{};
 	const PlanPoint aim = middleOf(goal);
 	const auto guess = [&](int c) {
 		const PlanPoint p = middleOf(c);

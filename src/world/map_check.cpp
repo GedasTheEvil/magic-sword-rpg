@@ -17,6 +17,7 @@
 #include "monsters.h"
 #include "movers.h"
 #include "spell_marks.h"
+#include "walk_grid.h"
 
 namespace {
 
@@ -460,6 +461,35 @@ void checkChestReach(const Reach& reach, const PlacedChest& c, float y, MapError
 		errors.add(c.line, "chest " + c.id + " at " + at(c.x, c.z) + " is out of reach");
 }
 
+// The creatures and the walls (plan creatures-fences), on the walk grid they go by in the game: a walker's way from
+// each point of its path to the next with no gap in what stands between, a creature placed in a wall.
+void checkCreatures(const Region& region, const std::vector<Obstacle>& obstacles, MapErrors& errors) {
+	if (region.text.walkers.empty() && region.text.monsters.empty())
+		return;
+	const WalkGrid grid(region, obstacles);
+	for (const PlacedWalker& w : region.text.walkers) {
+		PlanPoint from{w.x, w.z};
+		for (const auto& [x, z] : w.path) {
+			const PlanPoint to{x, z};
+			if (!grid.straight(from.x, from.z, to.x, to.z) &&
+				!WalkGrid::reaches(grid.path(from.x, from.z, to.x, to.z), to)) {
+				const PlanPoint shut = grid.shutAt(from.x, from.z, to.x, to.z).value_or(to);
+				errors.add(
+					w.line,
+					"walker " + w.id + "'s way from " + at(from.x, from.z) + " to " + at(to.x, to.z) +
+						" is shut at " + at(shut.x, shut.z) + ", with no gap to go round by"
+				);
+			}
+			from = to;
+		}
+		if (grid.inWall(w.x, w.z))
+			errors.add(w.line, "walker " + w.id + " at " + at(w.x, w.z) + " stands in a wall");
+	}
+	for (const PlacedMonster& m : region.text.monsters)
+		if (grid.inWall(m.x, m.z))
+			errors.add(m.line, "monster " + m.id + " at " + at(m.x, m.z) + " stands in a wall");
+}
+
 MapReport checkRegionMap(const CheckedMap& map, const Region& region, const FindMap& find) {
 	MapReport report;
 	const std::string name = mapName(map.dir);
@@ -563,6 +593,7 @@ MapReport checkRegionMap(const CheckedMap& map, const Region& region, const Find
 				}))
 				errors.add(w.line, "walker " + w.id + "'s point " + at(x, z) + " is out of reach");
 	}
+	checkCreatures(region, map.obstacles, errors);
 	// A forage spot (plan foraging): within the party's reach of where it walks, so it can be picked.
 	for (const PlacedForage& f : region.text.forage)
 		for (const auto& [x, z] : forageSpread(f))

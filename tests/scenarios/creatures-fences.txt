@@ -1,0 +1,26 @@
+# creatures-fences: a horse in the duke's paddock at Kernavė, hit and run after to the west fence, stays inside it, the
+# party pressing it. (Few frames, a small window: software draws the town slowly.)
+map kernave
+size 320x180
+at 315 249
+face 90
+time 11:00
+weather clear
+wait 2
+key Q
+wait 2
+key Q
+wait 2
+key Q
+wait 2
+key Q
+hold W 3s
+expect monster_x > 304
+expect monster_x < 330
+expect monster_z > 240.5
+expect monster_z < 254.5
+shot fence
+hold W 2s
+expect monster_x > 304
+expect monster_z > 240.5
+expect x > 304

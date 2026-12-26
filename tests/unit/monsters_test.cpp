@@ -231,30 +231,6 @@ TEST_CASE("monsters: the closest living one in view") {
 
 namespace {
 
-struct GridCells {
-	std::vector<std::uint8_t> open;
-	std::vector<float> heights;
-};
-
-// The walk grid as it was before plan fast-loading: every cell against every blocking obstacle.
-GridCells bruteForceGrid(const Region& region, const std::vector<Obstacle>& decor) {
-	GridCells g;
-	for (int j = 0; j < region.depth; j++)
-		for (int i = 0; i < region.width; i++) {
-			const float x = (static_cast<float>(i) + 0.5f) * CELL_METRES;
-			const float z = (static_cast<float>(j) + 0.5f) * CELL_METRES;
-			const float h = region.heightAt(x, z);
-			g.heights.push_back(h);
-			const bool dry = !region.text.water || *region.text.water - h <= BodyTuning::WADE_DEPTH;
-			const bool inside = i > 0 && j > 0 && i < region.width - 1 && j < region.depth - 1;
-			const bool free = std::ranges::none_of(decor, [&](const Obstacle& o) {
-				return o.blocks && o.contains(x, z);
-			});
-			g.open.push_back(dry && inside && free ? 1 : 0);
-		}
-	return g;
-}
-
 // The map's decor as obstacles: the row's boxes, or (a box from the model's frame, not loaded here) a stand-in,
 // turned as the decor is, and one in every third kept off the grid's axes.
 std::vector<Obstacle> decorObstacles(const Region& region, const Tables& tables) {
@@ -282,20 +258,47 @@ void checkGridMatchesBruteForce(const std::string& dir) {
 	REQUIRE(region);
 	const std::vector<Obstacle> decor = decorObstacles(*region, *tables);
 	REQUIRE_FALSE(decor.empty());
-	const WalkGrid fast(*region, decor);
-	const GridCells slow = bruteForceGrid(*region, decor);
-	CHECK(fast.cellsOpen() == slow.open);
-	CHECK(fast.cellHeights() == slow.heights);
-	CHECK(std::ranges::count(slow.open, 0) > 0);
+	const WalkGrid grid(*region, decor);
+	const OutdoorGround ground(*region);
+	const int width = static_cast<int>(region->sizeX()), depth = static_cast<int>(region->sizeZ()); // 1 m cells
+	REQUIRE(grid.cells().size() == static_cast<size_t>(width) * static_cast<size_t>(depth));
+	int wrong = 0, open = 0, byWall = 0;
+	for (int j = 0; j < depth; j++)
+		for (int i = 0; i < width; i++) {
+			const size_t at = static_cast<size_t>(j) * static_cast<size_t>(width) + static_cast<size_t>(i);
+			const float x = static_cast<float>(i) + 0.5f, z = static_cast<float>(j) + 0.5f;
+			const float h = region->heightAt(x, z);
+			wrong += std::abs(grid.cellHeights()[at] - h) > 0.001f ? 1 : 0;
+			const WalkGrid::Cell cell = grid.cells()[at];
+			const PlanPoint slope = ground.gradient(x, z);
+			const float steep = std::hypot(slope.x, slope.z) - BodyTuning::maxGradient();
+			const float deep = region->text.water ? *region->text.water - h - BodyTuning::WADE_DEPTH : -1.f;
+			const bool inside = i > 1 && j > 1 && i < width - 2 && j < depth - 2;
+			const auto near = [&](const Obstacle& o) {
+				return o.blocks && o.pushCircle(x, z, WalkGridTuning::BODY).has_value();
+			};
+			const auto in = [&](const Obstacle& o) { return o.blocks && o.contains(x, z); };
+			if (!inside || steep > 0.001f || deep > 0.001f)
+				wrong += cell != WalkGrid::Cell::Shut ? 1 : 0;
+			else if (std::ranges::any_of(decor, in))
+				wrong += cell == WalkGrid::Cell::Open ? 1 : 0;
+			else if (steep < -0.001f && deep < -0.001f && std::ranges::none_of(decor, near))
+				wrong += cell != WalkGrid::Cell::Open ? 1 : 0;
+			open += cell == WalkGrid::Cell::Open ? 1 : 0;
+			byWall += cell == WalkGrid::Cell::ByWall ? 1 : 0;
+		}
+	CHECK(wrong == 0);
+	CHECK(open > 0);
+	CHECK(byWall > 0);
 }
 
 } // namespace
 
-TEST_CASE("fast-loading: the walk grid by obstacle equals the cell-by-cell loop on test-region") {
+TEST_CASE("fast-loading: the walk grid built by obstacle is what a cell-by-cell loop finds on test-region") {
 	checkGridMatchesBruteForce(Paths::findDir(CONTENT_DIR "maps", "test-region"));
 }
 
-TEST_CASE("fast-loading: the walk grid by obstacle equals the cell-by-cell loop on pagirys") {
+TEST_CASE("fast-loading: the walk grid built by obstacle is what a cell-by-cell loop finds on pagirys") {
 	checkGridMatchesBruteForce(Paths::findDir(CONTENT_DIR "maps", "pagirys"));
 }
 

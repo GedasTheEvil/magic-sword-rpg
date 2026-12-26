@@ -173,6 +173,10 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.corpses);
 	case Field::Hostile:
 		return static_cast<float>(v.hostile);
+	case Field::MonsterX:
+		return v.monsterX;
+	case Field::MonsterZ:
+		return v.monsterZ;
 	case Field::Walkers:
 		return static_cast<float>(v.walkers);
 	case Field::Arrows:

@@ -123,6 +123,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `fire-proving-grounds`, `-bowls`, `-save`, `-door` | Eglė's Fire Bolt burns the dry roots and the party walks through; three characters light the three bowls, the stone door rises; saved and loaded meanwhile, it opens all the same; in from Pagirys and out (plan fire-proving-grounds) |
 | `dungeon-chests` | the bat cave's chest opened: gold and an item, its lid up, the same after a load (plan dungeon-chests) |
 | `traps-secret-doors`, `-blind`, `-plate`, `-hollow`, `-cell` | a chest's needle disarmed, and not told of without the skills; a floor plate walked round and stepped on; two secret doors, perceived and not; saved and loaded (plan traps-secret-doors) |
+| `creatures-fences` | a horse in Kernavė's paddock hit, chased to the fence and pressed there stays inside (plan creatures-fences) |
 | `wolves` | by Kernavė's north forest one wolf sees the party, the whole pack comes and bites, then dies (plan wolves) |
 | `monster-spells` | the bog ghost's spell in the info box, its breath flying and landing; saved and loaded (plan monster-spells) |
 | `monster-loot` | the bog's dead killed and looted: gold and items (plan monster-loot) |
@@ -271,6 +272,8 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `alive` | the living monsters on the map (plan monster-combat) |
 | `corpses` | the corpses on the map not yet looted |
 | `hostile` | the monsters chasing or biting the party |
+| `monster_x` | the x of the living monster nearest the party (plan creatures-fences) |
+| `monster_z` | its z |
 | `arrows` | the arrows in the air, or stuck where a free shot ended (plan free-shot) |
 | `walkers` | the villagers walking the streets; 0 once attacked (they turn monster, plan village-walkers) |
 | `plants` | the forage plants on the map not yet picked (plan foraging) |

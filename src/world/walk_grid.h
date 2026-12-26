@@ -21,7 +21,7 @@ namespace WalkGridTuning {
 constexpr float OUTDOOR_CELL = 1.f; // metres: a 2 m gap in a fence always has a way through it
 constexpr float INDOOR_CELL = 0.5f; // as the map checker's grid
 constexpr float INDOOR_ROOM = 1.f; // the least room over an indoor floor a monster walks
-constexpr float BODY = 0.35f; // metres a way keeps from the walls: a body's radius, less a slack it is pushed by
+constexpr float BODY = 0.39f; // metres a way keeps from the walls: a body's radius, less a hair
 constexpr int PATH_NODES = 16000; // a path search gives up after this many cells
 constexpr float NEAREST = 40.f; // metres round a goal out of reach the nearest place in reach is looked for
 constexpr float BESIDE = 2.f; // metres round one that stands by a wall its way starts or ends in
@@ -34,6 +34,8 @@ class WalkGrid {
 	WalkGrid(const IndoorMap& map, const std::vector<Obstacle>& decor);
 	// Whether a body can stand there: on an open cell, clear of the walls.
 	[[nodiscard]] bool walkable(float x, float z) const;
+	// Whether the point lies in a wall itself (a place on the map that is wrong).
+	[[nodiscard]] bool inWall(float x, float z) const;
 	// The cells' middles from (fromX, fromZ) to (toX, toZ), the goal itself first, the next one last. No way there: to
 	// the nearest place there is a way to (`reaches` tells); none when that is where it stands.
 	[[nodiscard]] std::vector<PlanPoint> path(float fromX, float fromZ, float toX, float toZ) const;
@@ -77,6 +79,7 @@ class WalkGrid {
 	[[nodiscard]] const std::vector<int>* wallsNear(float x, float z) const;
 	// The open cell beside the point a way starts in: its own, else the nearest a body gets to from it; -1: none.
 	[[nodiscard]] int cellBeside(float x, float z, int area) const;
+	// The nearest open cell of the area; of any (ANY_AREA): none higher than the point.
 	[[nodiscard]] int nearestIn(int area, float x, float z, float within) const;
 
 	int width = 0, depth = 0;
@@ -87,6 +90,7 @@ class WalkGrid {
 	std::vector<float> heights;
 	std::vector<std::uint8_t> shut; // by cell: the steps east, south, south-east, south-west a wall shuts (a bit each)
 	std::vector<int> areas; // by cell: the cells that hang together share a number; -1 where not Open
+	std::vector<int> areaSizes; // cells, by area
 	std::vector<Wall> walls;
 	int bucketsWide = 0, bucketsDeep = 0; // the walls by area
 	std::vector<std::vector<int>> buckets;

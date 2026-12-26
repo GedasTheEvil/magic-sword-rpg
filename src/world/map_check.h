@@ -23,9 +23,10 @@
 // Errors: a link without its way back or to a map that is not there; an arrival with no walkable ground near (or
 // moved more than ARRIVAL_SLACK to it); a door, exit, switch, mover's trigger or monster out of reach; a place reached
 // with no way back to a way out (an exit, a map door, an edge with a neighbour, the start), reported where the one-way
-// drop, slope or jump into it starts. Warnings: more lights than the game draws reaching one place. Notes (`-v`): the
-// places reached only by a jump, the size of what was reached. The load errors (intersecting volumes and the rest) are
-// the loaders'.
+// drop, slope or jump into it starts; a walker's path a wall or a fence shuts with no gap to go round by, a walker or a
+// monster placed in a wall (plan creatures-fences). Warnings: more lights than the game draws reaching one place. Notes
+// (`-v`): the places reached only by a jump, the size of what was reached. The load errors (intersecting volumes and
+// the rest) are the loaders'.
 
 namespace MapCheck {
 

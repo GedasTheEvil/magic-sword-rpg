@@ -287,3 +287,25 @@ TEST_CASE("map check: region edges and doors lead back, or are errors") {
 	CHECK(has(r.errors, "the east edge leads to a, whose west edge does not lead back here"));
 	CHECK(has(r.errors, "maps/c/region.map:8: the door leads to cave, which is no indoor map"));
 }
+
+TEST_CASE("creatures-fences: a walker's path a fence shuts is an error with its place; a gap in it is none") {
+	const std::string lines = "start 10 10\nwalker linas 20 20 path 20,40\n";
+	const auto fenced = [&](float gap) { // 0.2 m thin pieces of 2 m across the region at z 30, one left out at x `gap`
+		CheckedMap map = regionOf("isle", lines, FLAT);
+		for (float x = 1.f; x < 64.f; x += 2.f)
+			if (x != gap)
+				map.obstacles.push_back({{1.f, 0.1f, 0.f, 0.f, 1.2f}, x, 1.f, 30.f, 0.f, true, true});
+		return map;
+	};
+	const auto none = [](const std::string&) { return nullptr; };
+	MapReport r = checkMap(fenced(-1.f), none);
+	show(r);
+	CHECK(has(r.errors, "maps/isle/region.map:7: walker linas's way from 20,20 to 20,40 is shut at 20,30"));
+	r = checkMap(fenced(41.f), none);
+	show(r);
+	CHECK(r.errors.empty());
+	// Its place in a wall.
+	CheckedMap walled = regionOf("isle", "start 10 10\nwalker linas 20 20\n", FLAT);
+	walled.obstacles.push_back({{1.f, 1.f, 0.f, 0.f, 2.f}, 20.5f, 1.f, 20.f, 0.f, true, true});
+	CHECK(has(checkMap(walled, none).errors, "walker linas at 20,20 stands in a wall"));
+}

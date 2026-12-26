@@ -82,6 +82,7 @@ struct View {
 	std::string screen; // title, create, game, menu, character, spellbook, building, talk, travel, rest
 	std::string map;
 	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
+	float monsterX = 0.f, monsterZ = 0.f; // the living one nearest the party (plan creatures-fences); 0: none
 	int walkers = 0; // the villagers walking its streets (plan village-walkers)
 	int arrows = 0; // the arrows in the air or stuck (plan free-shot)
 	int turn = 0; // the turn mode's phase (plan turn-mode): 0 off, 1 party attack, 2 party walk, 3 and 4 the monsters'

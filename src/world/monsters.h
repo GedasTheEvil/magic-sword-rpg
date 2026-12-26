@@ -33,6 +33,7 @@ constexpr float SETTLE_TURN = 90.f; // ...degrees a second it turns to look its 
 constexpr float WANDER_PAUSE = 3.f; // seconds it stands between two wanders (a random part of it more)
 constexpr float WANDER_PACE = 0.4f; // a wander walks at this share of its speed
 constexpr float PATH_AGE = 0.5f; // seconds between two path searches while it chases
+constexpr float HELD_LIMIT = 1.f; // seconds it is held off a point of its way (another stands there), then the next one
 constexpr float NO_WAY_AGE = 1.5f; // ...where there was no way to the goal (plan creatures-fences)
 constexpr float FLY_HEIGHT = 2.5f; // metres a flyer cruises over the ground...
 constexpr float SWOOP_HEIGHT = 1.2f; // ...and swoops down to, its feet over the party's, to bite
@@ -163,6 +164,7 @@ struct Monster {
 	int waste = 0; // the health a tick of its drain takes (MonsterCondition::Wasting; plan alchemy-elements)
 	std::vector<PlanPoint> path; // the cells' middles to the goal, the next last
 	float pathAge = 0.f; // seconds until it searches its way anew
+	float toNext = 0.f, held = 0.f; // the nearest it came to its way's next point; seconds since it came nearer
 	bool halted = false; // no way on (a fence, a corner; plan creatures-fences): it stands, whatever its state
 
 	// Its way found anew at the next step.

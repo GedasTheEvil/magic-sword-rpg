@@ -895,8 +895,7 @@ void FightState::loot(const FightParty& p, int i, int selected, const CellsOf& c
 	say(text.empty() ? std::format("The {} had nothing", m.row->name) : text);
 }
 
-void FightState::killNearest(const FightParty& p) {
-	const PartySpot party = spot(p);
+int FightState::nearestIndex(const PartySpot& party) const {
 	int best = -1;
 	float bestD = std::numeric_limits<float>::max();
 	for (size_t i = 0; i < monsters_.all.size(); i++)
@@ -904,6 +903,16 @@ void FightState::killNearest(const FightParty& p) {
 			best = static_cast<int>(i);
 			bestD = monsters_.distanceTo(party, best);
 		}
+	return best;
+}
+
+const Monster* FightState::nearest(const PartySpot& party) const {
+	const int i = nearestIndex(party);
+	return i < 0 ? nullptr : &monsters_.all[static_cast<size_t>(i)];
+}
+
+void FightState::killNearest(const FightParty& p) {
+	const int best = nearestIndex(spot(p));
 	if (best < 0)
 		return;
 	monsters_.kill(best);

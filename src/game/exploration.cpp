@@ -183,6 +183,10 @@ Scenario::View Exploration::scenarioView() const {
 		fight.corpses(),
 		fight.hostile()
 	};
+	if (const Monster* m = fight.nearest(partySpot()); m != nullptr) {
+		view.monsterX = m->x;
+		view.monsterZ = m->z;
+	}
 	view.walkers = p_.villagers.count();
 	view.arrows = static_cast<int>(std::ranges::count_if(fight.missiles(), [](const FightState::Missile& m) {
 		return !m.glows();

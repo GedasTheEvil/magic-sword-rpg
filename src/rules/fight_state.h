@@ -273,6 +273,8 @@ class FightState {
 	[[nodiscard]] bool sees(const FightParty& p, float x, float y, float z) const;
 
 	[[nodiscard]] int alive() const;
+	// The living monster nearest the party; null: none.
+	[[nodiscard]] const Monster* nearest(const PartySpot& party) const;
 	[[nodiscard]] int corpses() const;
 	[[nodiscard]] int hostile() const; // living monsters chasing or biting the party
 	// A hostile living monster within `distance` metres of (x, z), or one chasing or biting the party: no rest (plan
@@ -291,6 +293,7 @@ class FightState {
 	[[nodiscard]] std::vector<FightEvent> takeEvents();
 
   private:
+	[[nodiscard]] int nearestIndex(const PartySpot& party) const; // the living monster; -1: none
 	void place(const Tables& tables, const std::vector<Obstacle>& decor);
 	// Member `i` is ready, able to fight and not `done`.
 	[[nodiscard]] bool mayAct(const FightParty& p, int i) const;
