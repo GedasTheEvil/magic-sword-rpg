@@ -1,11 +1,11 @@
 # A bull beside the cows
 
-Status: draft 2026-12-26, size S, prio low, needs [animals-fight-back](animals-fight-back.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size S, prio low, needs [animals-fight-back](animals-fight-back.feature.draft.opus.md), [cows-from-set](cows-from-set.feature.draft.sonet.md) first.
 
 ## Idea
 
 The user, 2026-12-26: a bull next to the cows, just a flavour. An addition to plan
-[animal-models](solved/animal-models.feature.md); it replaces nothing, today's cows stay as they are.
+[animal-models](solved/animal-models.feature.md); it replaces nothing.
 The user, same day: the bull attacks back.
 
 ## Source
@@ -20,7 +20,7 @@ the donkey, already in `content/credits.txt` (add "bull" to its row). Seen in th
 
 ## Plan
 
-* `animal_set.py`: a `SPECS` row `bull`, from `cow_set`'s: no `udder`, `puff` for a thick neck, a crest over the
+* `animal_set.py`: a `SPECS` row `bull`, from the cow's (`cow_set` today): no `udder`, `puff` for a thick neck, a crest over the
   shoulders and a deep chest. About 1.4 m at the withers, a little over the cow. Clips as the cow's (walk, run, die, idle) and `_att`
   from `Attack_Headbutt`.
   Steps: [modeling.md](../modeling.md#animals-from-the-set).
@@ -32,7 +32,7 @@ the donkey, already in `content/credits.txt` (add "bull" to its row). Seen in th
   `speed` from the model.
 * Maps: a `monster bull` line at one herd in Pagirys (in the pen, inside the fence), Kernavė, Ritterburg and Belozersk,
   and at one of the two in Medvėgalis; count 1, the herd's `wander`. One on `content/maps/test/test-animals/` beside
-  both cows. The herds are today's `cow` (`farm_animals.py`), not `cow_set`: check that the two styles go together there.
+  the cow. The herds have the new cow by then ([cows-from-set](cows-from-set.feature.draft.sonet.md)).
 * Tests: `bull` in the list of `animal-click-no-attack` (`tests/unit/fight_state_test.cpp`); `bin/mapcheck` clean.
 * Docs: the animal lists in design.md (Monsters, Animals), glossary.md, modeling.md, where-is-x.md.
 * Sound: none here. If [animal-sounds](animal-sounds.feature.draft.opus.md) is done by then, the bull lows as the cows.
