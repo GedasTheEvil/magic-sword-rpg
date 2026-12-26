@@ -874,7 +874,9 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 				PotionEffect::Resist,
 				PotionEffect::Attack,
 				PotionEffect::Damage,
-				PotionEffect::Armour
+				PotionEffect::Armour,
+				PotionEffect::Regen,
+				PotionEffect::RegenMana
 			};
 			const bool sized = std::ranges::contains(SIZED, item.potion);
 			if (sized && item.potionAmount == 0)

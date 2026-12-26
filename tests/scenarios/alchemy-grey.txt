@@ -1,0 +1,76 @@
+# Plan alchemy-grey: a master mixes white and dark to grey, grey with rose and sky-blue to the two slow potions, drinks
+# both hurt and out of mana; both come back, 3 every ten minutes, over an hour's
+# wait, a quick save and load, an hour more.
+map test-region
+at 200 120
+face 0
+know calendar
+class 2 herbalist_alchemist 12
+skill 2 alchemy master 7
+health 2 15
+mana 2 0
+give 2 potion_white
+give 2 potion_dark
+give 2 essence_health
+give 2 potion_white
+give 2 potion_dark
+give 2 essence_magic
+character 2
+wait 2
+shot start
+expect items 2 == 9
+drag 24.20 8.29 27.66 8.29
+wait 1
+drag 34.60 8.29 38.07 8.29
+wait 1
+expect items 2 == 7
+expect hp 2 == 15
+shot grey
+drag 27.66 8.29 31.13 8.29
+wait 1
+drag 38.07 8.29 41.53 8.29
+wait 1
+expect items 2 == 5
+shot brewed
+press 31.13 8.29 right
+wait 1
+shot info_health
+release right
+press 41.53 8.29 right
+wait 1
+shot info_mana
+release right
+drag 31.13 8.29 75.2 41.7
+wait 1
+drag 41.53 8.29 75.2 41.7
+wait 1
+expect items 2 == 5
+key Escape
+wait 1
+key R
+wait 1
+expect screen == rest
+click 43.2 65.5
+wait 2s
+expect hp 2 >= 33
+expect hp 2 <= 36
+expect mana 2 >= 18
+expect mana 2 <= 21
+key Escape
+wait 1
+shot drunk
+key F5
+wait 2
+key F9
+wait 10
+expect screen == character
+key Escape
+wait 1
+key R
+wait 1
+click 43.2 65.5
+wait 2s
+expect hp 2 >= 51
+expect hp 2 <= 57
+expect mana 2 >= 36
+expect mana 2 <= 42

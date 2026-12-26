@@ -1,0 +1,17 @@
+# Plan alchemy-grey: Rūta, a master alchemist, hurt and out of mana, with white, dark and both essences, her pack open.
+map pagirys
+at 251.12 290.10
+face 252
+time 11:00
+weather clear
+class 2 herbalist_alchemist 12
+skill 2 alchemy master 7
+health 2 15
+mana 2 0
+give 2 potion_white
+give 2 potion_dark
+give 2 essence_health
+give 2 potion_white
+give 2 potion_dark
+give 2 essence_magic
+character 2

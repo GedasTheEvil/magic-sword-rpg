@@ -28,6 +28,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Quick, "quick", "N SPELL", true, false},
 	CommandDef{Cmd::Points, "points", "N AMOUNT", true, false},
 	CommandDef{Cmd::Health, "health", "N AMOUNT", true, false},
+	CommandDef{Cmd::Mana, "mana", "N AMOUNT", true, false},
 	CommandDef{Cmd::Class, "class", "N CLASS [LEVEL]", true, false},
 	CommandDef{Cmd::Xp, "xp", "N AMOUNT", true, false},
 	CommandDef{Cmd::Award, "award", "N ID", true, false},
@@ -351,6 +352,7 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::Quick:
 	case Cmd::Points:
 	case Cmd::Health:
+	case Cmd::Mana:
 	case Cmd::Xp:
 	case Cmd::Award:
 	case Cmd::Character: {
@@ -360,7 +362,7 @@ std::string parseSetupArgs(Command& c) {
 		if ((w.size() != want && !level) || !m)
 			return "a character's number (1 to 4) first";
 		c.member = *m;
-		if (c.cmd == Cmd::Points || c.cmd == Cmd::Health || c.cmd == Cmd::Xp) {
+		if (c.cmd == Cmd::Points || c.cmd == Cmd::Health || c.cmd == Cmd::Mana || c.cmd == Cmd::Xp) {
 			const std::optional<int> amount = whole<int>(w[1]);
 			if (!amount || *amount < 0)
 				return c.cmd == Cmd::Xp ? "N AMOUNT: experience, 0 or more" : "N AMOUNT: skill points, 0 or more";

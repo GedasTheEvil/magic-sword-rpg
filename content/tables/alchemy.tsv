@@ -4,7 +4,8 @@
 # brewer below the rank or two potions with no Alchemy explode (src/rules/alchemy.h). The element essences (plan
 # alchemy-elements) are mixes of the three inks, sky-blue, rose and yellow; green + yellow (yellow-green) is kept for a
 # later poison resistance, sky-blue + dark for a mana drain: no rows, they explode. The master rows: plan
-# alchemy-master. Later rows: plans alchemy-grey, alchemy-grandmaster.
+# alchemy-master. White + dark is grey, at master, and grey with an essence works over time (plan alchemy-grey); grey with
+# yellow or an element: no rows, they explode. Later rows: plan alchemy-grandmaster.
 input1	input2	result	rank
 bilberry	empty_bottle	essence_magic	none
 linden_blossom	empty_bottle	essence_magic	none
@@ -40,3 +41,6 @@ essence_fire	essence_body	potion_damage	master
 essence_earth	essence_body	potion_armour	master
 potion_resist_fire	potion_resist_water	potion_resist_fire_water	master
 essence_fire	essence_water	tempering_oil	master
+potion_white	potion_dark	potion_grey	master
+potion_grey	essence_health	potion_health_regen	master
+potion_grey	essence_magic	potion_mana_regen	master

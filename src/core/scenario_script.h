@@ -33,6 +33,7 @@ enum class Cmd : std::uint8_t {
 	Quick,
 	Points,
 	Health,
+	Mana,
 	Class,
 	Xp,
 	Award,

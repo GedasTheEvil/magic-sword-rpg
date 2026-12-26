@@ -96,6 +96,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `smoke` | the test region loads and draws, the party walks and turns, a key opens a screen |
 | `magic-normal-spells` | Eglė's quick spell Fire Bolt at the rushing rats (mana spent, the bolt burns one); Bruno's book and Bless |
 | `magic-expert` | an expert's Thunderbolt at the rats, the expert spells in the spellbook, expert books and stones in the grid (plan magic-expert) |
+| `alchemy-grey` | a master brews the grey potion and its two, drinks both; health and mana come back over a rest, a save between (plan alchemy-grey) |
 | `water-walk` | Out over Belozersk's white lake under Water Walk, saved and loaded there; its end puts the party back on the shore (plan water-walk) |
 | `magic-expert-effects` | Bursting Flame, Circle of Flames and Icy Breath at the rats, the fire page (plan magic-expert-effects) |
 | `monster-conditions` | the old bear stunned, frightened off and back, calmed home, killed (plan monster-conditions) |
@@ -180,6 +181,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
 | `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |
 | `health N AMOUNT` | Setup. Character N starts with that health (plan hirelings; `health 2 5`: hurt). |
+| `mana N AMOUNT` | Setup. The same for mana (plan alchemy-grey; `mana 2 0`: spent). |
 | `hire NPC` | Setup. The person (npcs.tsv, a talk file with a `hire` line) is hired from the start, for no fee (plan hirelings; `hire mingaile`). |
 | `follow NPC` | Setup. The person follows the party (a quest follower; plan hirelings). |
 | `date DAY MONTH YEAR` | Setup. The clock's date (plan calendar; `date 14 9 1251`), its hour kept. Without it day 1, 25 May 1250. |

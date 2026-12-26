@@ -191,7 +191,7 @@ little sister, Eivilė. The hill fort's sides are turf, rock shows at the bat ca
 Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, not only quest items: alchemy turns them
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
 reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](plan/solved/alchemy-base.feature.md),
-[alchemy-elements](plan/solved/alchemy-elements.feature.md), [alchemy-grey](plan/alchemy-grey.feature.draft.opus.md),
+[alchemy-elements](plan/solved/alchemy-elements.feature.md), [alchemy-grey](plan/alchemy-grey.feature.md),
 [alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](plan/solved/weapon-oils.feature.md)):
 five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (the Essence of
 magic), rose (the Essence of health), yellow (the Essence of poison: an element, no use alone), white and dark (the polarity). A raw essence drunk restores 3 mana or health, whatever its power. An
@@ -204,7 +204,7 @@ potion's power comes from the brewer's Alchemy power, their level x its rank's f
 health, +1 per 2 power; the two power rules: The elements, below.
 A wrong mix explodes, MM's way: inputs lost, the brewer hurt by the tier. White + dark makes grey, at master alone
 (below, it explodes): grey with an essence gives effects over time, grey + sky-blue mana regeneration, grey + rose
-health regeneration, for a while. A grandmaster alchemist remembers each pair that exploded in their hands
+health regeneration, for a while (Grey potions, below). A grandmaster alchemist remembers each pair that exploded in their hands
 since reaching grandmaster and refuses it after (the first try still explodes).
 
 **The base rules as built** (plan alchemy-base, the agent's choices, open to change). The reagents per colour:
@@ -274,6 +274,25 @@ numbers the agent's, open to change). Each a mix at master; the first four timed
   the time. A broken or already hardened item, or an unconscious hand, refuses; nothing is lost. Drunk it does nothing.
 * Skaistė, the charm seller in Kernavė, has two Potions of the falcon and two of oak bark (power 20), for a party with no
   master yet. Milda in Medvėgalis trains the master's rank; a Herbalist's class allows it once promoted.
+
+**Grey potions** (the user, 2026-12-20; plan [alchemy-grey](plan/alchemy-grey.feature.md); the names and numbers the
+agent's, open to change). White + dark = the Grey potion, at master; alone it only tastes of ash. Its mixes, at master too:
+
+| Potion | Mix | Does |
+|---|---|---|
+| Potion of slow healing | grey + rose | health back over time |
+| Potion of the deep well | grey + sky-blue | mana back over time |
+
+* 1 health or mana, + 1 per 10 power, every 10 game minutes, for 10 game minutes a power (not a timed potion's 30): 3 a time and
+  60 in all at power 20. Also over a rest and on the road; it can wake an unconscious one; nothing past the maximum.
+* Slow Mending and the slow healing do not add up: at every tick the stronger counts, and the one that lasts longer goes on
+  alone. The same potion again replaces the first.
+* Grey + yellow and grey + an element explode until the user wants them (open question 4).
+* The Grey potion is never found or sold (only a master can use it, and it must not pass for a master's potion in Milda's
+  quest); the two others are found as the other master potions are, no shop has them.
+
+The bottles' necks tell the kinds apart beside the liquid's colour (plan alchemy-grey): milky glass on the resistances, black
+on the oils, ash grey on the grey three, indigo on the falcon, leaf green on the oak bark, plain green glass on the others.
 
 **Weapon oils** (the user, 2026-12-20; plan [weapon-oils](plan/solved/weapon-oils.feature.md); the numbers the agent's,
 open to change). An essence mixed with the dark potion arms: yellow + dark = Poison oil, Alchemy at normal. Held and
@@ -1793,5 +1812,6 @@ nature-ambience and animal-sounds bring the tracks, loops and callers.
    side's guards turn hostile, its villagers do not: betrayal, not enmity
    ([game-lore.md](game-lore.md#the-path-and-betrayal)).
 4. Alchemy: the mixing rules. Decided so far (the user, 2026-12-20): [Alchemy](#alchemy) (five basic colours, white
-   and dark, the elements, grey, the table). Open: the master and grey mixes, the grandmaster's rare rows (plans
-   alchemy-master, alchemy-grey, alchemy-grandmaster).
+   and dark, the elements, grey, the table). Built since: the master and the grey
+   mixes. Open: what grey + yellow and grey + the elements make (they explode now), the grandmaster's rare rows (plan
+   alchemy-grandmaster).

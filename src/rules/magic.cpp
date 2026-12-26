@@ -279,6 +279,8 @@ std::string buffPhrase(SpellEffect effect, int amount) {
 		return "no blow kills";
 	case SpellEffect::Regen:
 		return std::format("+{} health every {} minutes", amount, REGEN_MINUTES);
+	case SpellEffect::RegenMana:
+		return std::format("+{} mana every {} minutes", amount, REGEN_MINUTES);
 	default:
 		return std::format("+{}", amount);
 	}
@@ -448,6 +450,7 @@ PartyCast castOnParty(
 	case SpellEffect::MissileGuard:
 	case SpellEffect::HoldSoul:
 	case SpellEffect::Regen:
+	case SpellEffect::RegenMana:
 		return castCharacterBuff(s);
 	case SpellEffect::Coat:
 		return castCoat(tables, s);
@@ -519,6 +522,9 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 			break;
 		case SpellEffect::Regen:
 			parts.push_back(std::format("{} health every {} minutes", what, REGEN_MINUTES));
+			break;
+		case SpellEffect::RegenMana:
+			parts.push_back(std::format("{} mana every {} minutes", what, REGEN_MINUTES));
 			break;
 		case SpellEffect::Heal:
 			parts.push_back(what + " health");

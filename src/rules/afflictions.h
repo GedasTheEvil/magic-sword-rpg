@@ -38,7 +38,9 @@ bool fumbles(const PartyTables& partyTables, const Character& c, Rng& rng);
 void drainConditions(const PartyTables& partyTables, Party& party, double from, double to);
 
 // Plan magic-expert-effects. Slow Mending (SpellEffect::Regen): from `from` to `to`, at every full REGEN_MINUTES of the
-// clock while the buff lasts, its amount of health back, never past the maximum; not on the dead or stoned.
+// clock while the buff lasts, its amount of health back, never past the maximum; not on the dead or stoned. Mana the
+// same (SpellEffect::RegenMana, plan alchemy-grey). Of several buffs (the spell, a Potion of slow healing) the
+// strongest.
 constexpr int REGEN_MINUTES = 10;
 void regenerate(Party& party, double from, double to);
 // A haste (SpellEffect::Haste) over at `now`, before expireBuffs takes it off: each who had it is weak from its end,

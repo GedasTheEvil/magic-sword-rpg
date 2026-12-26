@@ -593,7 +593,8 @@ std::vector<Buff> potionBuffs(const ItemRow& row, int power, double now) {
 	Buff buff;
 	buff.spell = row.id;
 	buff.amount = potionAmount(row, power);
-	buff.until = now + POTION_MINUTES_PER_POWER * std::max(power, 1);
+	const bool slow = row.potion == PotionEffect::Regen || row.potion == PotionEffect::RegenMana;
+	buff.until = now + (slow ? REGEN_POTION_MINUTES_PER_POWER : POTION_MINUTES_PER_POWER) * std::max(power, 1);
 	std::vector<Buff> buffs;
 	const auto give = [&](SpellEffect effect, Skill school = Skill::None) {
 		buff.effect = effect;
@@ -612,6 +613,12 @@ std::vector<Buff> potionBuffs(const ItemRow& row, int power, double now) {
 		break;
 	case PotionEffect::Armour:
 		give(SpellEffect::StoneSkin);
+		break;
+	case PotionEffect::Regen:
+		give(SpellEffect::Regen);
+		break;
+	case PotionEffect::RegenMana:
+		give(SpellEffect::RegenMana);
 		break;
 	case PotionEffect::Resist:
 		give(SpellEffect::Resist, DAMAGE_KINDS[static_cast<size_t>(row.resist)].school);
@@ -651,6 +658,8 @@ Drink drink(const Tables& tables, Character& c, const Item& item, double now) {
 	case PotionEffect::Attack:
 	case PotionEffect::Damage:
 	case PotionEffect::Armour:
+	case PotionEffect::Regen:
+	case PotionEffect::RegenMana:
 		addBuffs(c.buffs, potionBuffs(*row, item.power, now));
 		break;
 	case PotionEffect::Harden: // on an item, not in the drinker (plan alchemy-master)

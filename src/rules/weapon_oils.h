@@ -43,7 +43,7 @@ std::vector<std::string> expireCoats(const Tables& tables, Party& party, double 
 // The info box's lines: an oil's ("Coats a weapon: poison damage +4 for 2 h 40 min"), a coated weapon's ("Coated:
 // poison damage +4, 1 h 5 min left"; `now` below 0, no clock: without the time left).
 // A timed potion's line (potionBuffs, plan alchemy-elements): "Fire resistance +7 for 4 h", "Fire and water resistance
-// +7 for 4 h", "Attack +7 for 4 h"; empty for another.
+// +7 for 4 h", "Attack +7 for 4 h", "+3 health every 10 minutes for 3 h 20 min" (plan alchemy-grey); empty for another.
 [[nodiscard]] std::string potionText(const ItemRow& potion, int power);
 [[nodiscard]] std::string oilText(const ItemRow& oil, int power);
 [[nodiscard]] std::string coatText(const Coat& coat, double now);

@@ -739,6 +739,8 @@ void grantAwards(
 			party.gold = static_cast<int>(c.a);
 		if (c.cmd == Cmd::Health) // plan hirelings: hurt from the start
 			party.members[static_cast<size_t>(c.member)].health = static_cast<int>(c.a);
+		if (c.cmd == Cmd::Mana) // plan alchemy-grey
+			party.members[static_cast<size_t>(c.member)].mana = static_cast<int>(c.a);
 		if (c.cmd == Cmd::Food)
 			party.food = static_cast<int>(c.a);
 		if (c.cmd == Cmd::Hire || c.cmd == Cmd::Follow) { // plan hirelings: with the party, no fee

@@ -1,4 +1,5 @@
 #include "weapon_oils.h"
+#include "afflictions.h"
 
 #include "../world/monsters.h"
 #include <algorithm>
@@ -116,8 +117,18 @@ std::string potionText(const ItemRow& potion, int power) {
 	const std::vector<Buff> buffs = potionBuffs(potion, power, 0.0);
 	if (buffs.empty())
 		return {};
+	const Buff& buff = buffs.front();
 	std::string what;
 	switch (potion.potion) {
+	case PotionEffect::Regen:
+	case PotionEffect::RegenMana: // plan alchemy-grey
+		return std::format(
+			"+{} {} every {} minutes for {}",
+			buff.amount,
+			potion.potion == PotionEffect::Regen ? "health" : "mana",
+			REGEN_MINUTES,
+			lengthText(buff.until)
+		);
 	case PotionEffect::Attack:
 		what = "attack";
 		break;
@@ -137,5 +148,5 @@ std::string potionText(const ItemRow& potion, int power) {
 		what = "might";
 	}
 	what[0] = static_cast<char>(what[0] - 'a' + 'A');
-	return std::format("{} +{} for {}", what, buffs.front().amount, lengthText(buffs.front().until));
+	return std::format("{} +{} for {}", what, buff.amount, lengthText(buff.until));
 }

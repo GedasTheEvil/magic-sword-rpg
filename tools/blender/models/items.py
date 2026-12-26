@@ -62,6 +62,12 @@ FILES = {"chest": "treasure_chest"}
 GLASS_VESSELS = ("potion_flask", "potion_lotus", "potion_cobra")  # each with a glass shell <vessel>_glass (glass_vessel)  # model / texture stem when it differs from the item name
 TEX_SIZE = 512
 GLASS_TEX_SIZE = 128  # the glass shells' textures: one tint
+# The bottles' necks, a hint what is in them beside the liquid's colour (plan alchemy-grey): milky glass on what the white
+# potion made (the resistances), near black on what the dark one did (the oils), ash on the grey potion and its two, indigo and
+# green on the falcon and the oak bark. The others keep the plain green glass.
+MILKY = {"bottle_glass": (0.86, 0.88, 0.92), "bottle_glass_dark": (0.74, 0.77, 0.82)}
+SOOTY = {"bottle_glass": (0.05, 0.05, 0.06), "bottle_glass_dark": (0.02, 0.02, 0.03)}
+ASHEN = {"bottle_glass": (0.27, 0.40, 0.60), "bottle_glass_dark": (0.20, 0.30, 0.46)}  # the lamp's warm light greys it
 # The potions, in ItemKind order: texture stem (media/textures/items/<stem>.png, PotionDef::texture in src/level/rules/items.cpp),
 # vessel model (POTION_MODELS there) and the palette keys its texture overrides.
 POTIONS = [
@@ -91,7 +97,7 @@ POTIONS = [
     ("bottle_might", "potion_bottle", {"liquid": (0.32, 0.06, 0.50), "liquid_dark": (0.16, 0.03, 0.28)}),
     ("bottle_antidote", "potion_bottle", {"liquid": (0.04, 0.36, 0.15), "liquid_dark": (0.02, 0.20, 0.08)}),
     # The weapon oils (plan weapon-oils): poison, a murky yellow-green.
-    ("bottle_poison_oil", "potion_bottle", {"liquid": (0.34, 0.42, 0.03), "liquid_dark": (0.12, 0.16, 0.01)}),
+    ("bottle_poison_oil", "potion_bottle", {**SOOTY, "liquid": (0.34, 0.42, 0.03), "liquid_dark": (0.12, 0.16, 0.01)}),
     # The elements (plan alchemy-elements), the three inks mixed: fire orange, earth green, body violet, water turquoise,
     # air indigo; with white (a resistance) the same pale, with dark (an oil) the same dark; the wasting oil a dark rose.
     ("bottle_essence_fire", "potion_bottle", {"liquid": (0.98, 0.38, 0.03), "liquid_dark": (0.49, 0.19, 0.01)}),
@@ -99,24 +105,30 @@ POTIONS = [
     ("bottle_essence_body", "potion_bottle", {"liquid": (0.42, 0.18, 0.98), "liquid_dark": (0.21, 0.09, 0.49)}),
     ("bottle_essence_water", "potion_bottle", {"liquid": (0.02, 0.66, 0.62), "liquid_dark": (0.01, 0.33, 0.31)}),
     ("bottle_essence_air", "potion_bottle", {"liquid": (0.13, 0.07, 0.50), "liquid_dark": (0.07, 0.04, 0.25)}),
-    ("bottle_resist_fire", "potion_bottle", {"liquid": (0.98, 0.52, 0.24), "liquid_dark": (0.59, 0.31, 0.15)}),
-    ("bottle_resist_earth", "potion_bottle", {"liquid": (0.38, 0.70, 0.33), "liquid_dark": (0.23, 0.42, 0.20)}),
-    ("bottle_resist_body", "potion_bottle", {"liquid": (0.55, 0.36, 0.98), "liquid_dark": (0.33, 0.22, 0.59)}),
-    ("bottle_resist_water", "potion_bottle", {"liquid": (0.24, 0.73, 0.70), "liquid_dark": (0.14, 0.44, 0.42)}),
-    ("bottle_resist_air", "potion_bottle", {"liquid": (0.32, 0.27, 0.61), "liquid_dark": (0.19, 0.16, 0.37)}),
-    ("bottle_fire_oil", "potion_bottle", {"liquid": (0.35, 0.14, 0.01), "liquid_dark": (0.14, 0.05, 0.00)}),
-    ("bottle_earth_oil", "potion_bottle", {"liquid": (0.07, 0.22, 0.05), "liquid_dark": (0.03, 0.09, 0.02)}),
-    ("bottle_body_oil", "potion_bottle", {"liquid": (0.15, 0.06, 0.35), "liquid_dark": (0.06, 0.03, 0.14)}),
-    ("bottle_water_oil", "potion_bottle", {"liquid": (0.01, 0.24, 0.22), "liquid_dark": (0.00, 0.10, 0.09)}),
-    ("bottle_air_oil", "potion_bottle", {"liquid": (0.05, 0.03, 0.18), "liquid_dark": (0.02, 0.01, 0.07)}),
-    ("bottle_wasting_oil", "potion_bottle", {"liquid": (0.36, 0.07, 0.14), "liquid_dark": (0.14, 0.03, 0.06)}),
-    # The master potions (plan alchemy-master): attack copper, damage a dark red, armour bark brown, two resistances a pale
-    # sky, the tempering oil a dark steel blue.
-    ("bottle_attack", "potion_bottle", {"liquid": (0.80, 0.44, 0.22), "liquid_dark": (0.40, 0.20, 0.09)}),
+    ("bottle_resist_fire", "potion_bottle", {**MILKY, "liquid": (0.98, 0.52, 0.24), "liquid_dark": (0.59, 0.31, 0.15)}),
+    ("bottle_resist_earth", "potion_bottle", {**MILKY, "liquid": (0.38, 0.70, 0.33), "liquid_dark": (0.23, 0.42, 0.20)}),
+    ("bottle_resist_body", "potion_bottle", {**MILKY, "liquid": (0.55, 0.36, 0.98), "liquid_dark": (0.33, 0.22, 0.59)}),
+    ("bottle_resist_water", "potion_bottle", {**MILKY, "liquid": (0.24, 0.73, 0.70), "liquid_dark": (0.14, 0.44, 0.42)}),
+    ("bottle_resist_air", "potion_bottle", {**MILKY, "liquid": (0.32, 0.27, 0.61), "liquid_dark": (0.19, 0.16, 0.37)}),
+    ("bottle_fire_oil", "potion_bottle", {**SOOTY, "liquid": (0.35, 0.14, 0.01), "liquid_dark": (0.14, 0.05, 0.00)}),
+    ("bottle_earth_oil", "potion_bottle", {**SOOTY, "liquid": (0.07, 0.22, 0.05), "liquid_dark": (0.03, 0.09, 0.02)}),
+    ("bottle_body_oil", "potion_bottle", {**SOOTY, "liquid": (0.15, 0.06, 0.35), "liquid_dark": (0.06, 0.03, 0.14)}),
+    ("bottle_water_oil", "potion_bottle", {**SOOTY, "liquid": (0.01, 0.24, 0.22), "liquid_dark": (0.00, 0.10, 0.09)}),
+    ("bottle_air_oil", "potion_bottle", {**SOOTY, "liquid": (0.05, 0.03, 0.18), "liquid_dark": (0.02, 0.01, 0.07)}),
+    ("bottle_wasting_oil", "potion_bottle", {**SOOTY, "liquid": (0.36, 0.07, 0.14), "liquid_dark": (0.14, 0.03, 0.06)}),
+    # The master potions (plan alchemy-master): attack fire's orange red under air's indigo glass, damage a dark red, armour
+    # bark brown under leaf-green glass, two resistances a pale sky, the tempering oil a dark steel blue.
+    ("bottle_attack", "potion_bottle", {"liquid": (0.95, 0.24, 0.06), "liquid_dark": (0.48, 0.11, 0.03),
+                                        "bottle_glass": (0.10, 0.08, 0.55), "bottle_glass_dark": (0.06, 0.05, 0.36)}),
     ("bottle_damage", "potion_bottle", {"liquid": (0.42, 0.01, 0.04), "liquid_dark": (0.18, 0.00, 0.02)}),
-    ("bottle_armour", "potion_bottle", {"liquid": (0.30, 0.20, 0.09), "liquid_dark": (0.14, 0.09, 0.04)}),
+    ("bottle_armour", "potion_bottle", {"liquid": (0.24, 0.13, 0.05), "liquid_dark": (0.12, 0.06, 0.02),
+                                        "bottle_glass": (0.16, 0.42, 0.07), "bottle_glass_dark": (0.10, 0.28, 0.04)}),
     ("bottle_steam", "potion_bottle", {"liquid": (0.52, 0.80, 1.0), "liquid_dark": (0.30, 0.50, 0.66)}),
     ("bottle_tempering", "potion_bottle", {"liquid": (0.08, 0.15, 0.26), "liquid_dark": (0.03, 0.06, 0.12)}),
+    # The grey ones (plan alchemy-grey): ash, and the rose and the sky-blue essence under it.
+    ("bottle_grey", "potion_bottle", {**ASHEN, "liquid": (0.37, 0.55, 0.82), "liquid_dark": (0.15, 0.23, 0.35)}),
+    ("bottle_health_regen", "potion_bottle", {**ASHEN, "liquid": (0.95, 0.36, 0.52), "liquid_dark": (0.52, 0.19, 0.29)}),
+    ("bottle_mana_regen", "potion_bottle", {**ASHEN, "liquid": (0.12, 0.38, 1.0), "liquid_dark": (0.06, 0.19, 0.60)}),
     # Meat (plan hunter-onuris): the joint raw, red with white fat, and cooked, browned with golden fat.
     ("meat_raw", "meat", {"meat": (0.60, 0.09, 0.08), "meat_dark": (0.38, 0.04, 0.05), "fat": (0.86, 0.78, 0.70)}),
     ("meat_cooked", "meat", {"meat": (0.42, 0.20, 0.07), "meat_dark": (0.24, 0.10, 0.03), "fat": (0.72, 0.48, 0.18)}),

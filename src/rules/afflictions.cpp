@@ -85,18 +85,38 @@ std::string tireHasted(Party& party, double now) {
 							   : std::format("The haste leaves {} weak", tired == 1 ? last->name : "them");
 }
 
+namespace {
+// What the buffs of `effect` give over the full REGEN_MINUTES after `from` up to `to`: at each the strongest that still
+// lasts, so when it ends inside a long step (a rest) the weaker one goes on.
+int regenerated(const Character& c, SpellEffect effect, double from, double to) {
+	double last = from;
+	for (const Buff& b : c.buffs)
+		if (b.effect == effect)
+			last = std::max(last, std::min(to, b.until));
+	int sum = 0;
+	const auto tick = [](double minutes) { return static_cast<int>(std::floor(minutes / REGEN_MINUTES)); };
+	for (int i = tick(from) + 1; i <= tick(last); i++) {
+		const double at = i * REGEN_MINUTES;
+		int most = 0;
+		for (const Buff& b : c.buffs)
+			if (b.effect == effect && b.until >= at)
+				most = std::max(most, b.amount);
+		sum += most;
+	}
+	return sum;
+}
+} // namespace
+
 void regenerate(Party& party, double from, double to) {
 	for (Character& c : party.members) {
-		const Buff* mending = strongestBuff(c, SpellEffect::Regen);
-		if (mending == nullptr || beyondCure(c))
+		if (beyondCure(c))
 			continue;
-		const double ticks = std::floor(std::min(to, mending->until) / REGEN_MINUTES) -
-							 std::floor(from / REGEN_MINUTES);
-		if (ticks <= 0.0 || c.health >= c.healthMax)
-			continue;
-		const double health = c.health + ticks * mending->amount;
-		c.health = static_cast<int>(std::min(health, static_cast<double>(c.healthMax)));
-		updateHealthConditions(c); // an unconscious one can wake
+		if (const int health = regenerated(c, SpellEffect::Regen, from, to); health > 0 && c.health < c.healthMax) {
+			c.health = std::min(c.health + health, c.healthMax);
+			updateHealthConditions(c); // an unconscious one can wake
+		}
+		if (const int mana = regenerated(c, SpellEffect::RegenMana, from, to); mana > 0 && c.mana < c.manaMax)
+			c.mana = std::min(c.mana + mana, c.manaMax);
 	}
 }
 

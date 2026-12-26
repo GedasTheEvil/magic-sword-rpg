@@ -18,7 +18,9 @@
 # Every potion is the bottle (model potion_bottle: the empty bottle filled), its liquid's colour its texture.
 # type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
 # description: the info box's text, one to three sentences in our own world's voice; every item has one.
-id	name	picture	model	texture	value	identify	effect	amount	per_power	power	says	resist	resist2	coat	coat_damage	coat_per_power	coat_drain	type	description
+# Plan alchemy-grey: effect regen and regen_mana: amount of health or mana back every 10 game minutes, for 10 a power.
+# treasure: 0, never found on a monster or in a chest (the grey potion: only a master can use it); empty: by its value.
+id	name	picture	model	texture	value	identify	effect	amount	per_power	power	says	resist	resist2	coat	coat_damage	coat_per_power	coat_drain	type	description	treasure
 potion_healing	Healing potion		potion_bottle	bottle_healing	25		heal	5	2	10									Rose essence calmed with snowdrop white. It closes wounds and leaves a taste of cranberries. (Drop it on a character's figure to drink it.)
 potion_mana	Mana potion		potion_bottle	bottle_mana	25		mana	5	2	10									Sky-blue essence cleared with snowdrop white. The head grows light, and the forgotten words come back. (Drop it on a character's figure to drink it.)
 potion_might	Potion of might		potion_bottle	bottle_might	60	2	might	5		10									Thick, brown and warm without a fire. The arms feel strong for a while; the head does not notice the difference. (Drop it on a character's figure to drink it.)
@@ -50,3 +52,6 @@ potion_damage	Potion of the bear		potion_bottle	bottle_damage	250	5	damage	2	4	2
 potion_armour	Potion of oak bark		potion_bottle	bottle_armour	250	5	armour	5	2	20									Earth and body, thick as sap. The skin does not harden, but blades slide off it as off an old oak. (Drop it on a character's figure to drink it.)
 potion_resist_fire_water	Potion of steam		potion_bottle	bottle_steam	250	5	resist	5	2	20		fire	water						Two resistances that hate each other, held in one bottle by a steady hand. Neither the fire nor the river knows what to do with whoever drank it. (Drop it on a character's figure to drink it.)
 tempering_oil	Tempering oil		potion_bottle	bottle_tempering	300	5	harden			20	it tastes of a smithy							Hardening oil	Fire and water, the smith's two hands. What it is rubbed into stays harder for good. (Drop it on a weapon, a piece of armour, a ring or an amulet; do not drink it.)
+potion_grey	Grey potion		potion_bottle	bottle_grey	20		none				it tastes of ash								The white and the dark in one bottle, neither for nor against anyone. It does nothing in a hurry, and teaches the same patience to an essence of health or of magic.	0
+potion_health_regen	Potion of slow healing		potion_bottle	bottle_health_regen	250	5	regen	1	10	20									Rose under a grey haze. It closes no wound at once and forgets none: the health comes back drop by drop, on the road and in sleep. (Drop it on a character's figure to drink it.)
+potion_mana_regen	Potion of the deep well		potion_bottle	bottle_mana_regen	250	5	regen_mana	1	10	20									Sky-blue under a grey haze, like water seen far down a shaft. Whoever drinks it draws a little mana at a time, and the well takes long to run dry. (Drop it on a character's figure to drink it.)

@@ -643,6 +643,30 @@ TEST_CASE("magic-expert-effects: its buffs and a spell's coat save and load, the
 	CHECK_FALSE(tireHasted(back->party, 1010.0).empty());
 }
 
+TEST_CASE("alchemy-grey: a slow healing and a deep well save and load, and go on where they were") {
+	GameState g = playedGame();
+	g.time.minutes = 1005.0;
+	Character& c = g.party.members[0];
+	c.healthMax = c.manaMax = 100;
+	c.health = 10;
+	c.mana = 0;
+	c.buffs = potionBuffs(*shipped().tables.item("potion_health_regen"), 20, 1000.0);
+	c.buffs.append_range(potionBuffs(*shipped().tables.item("potion_mana_regen"), 10, 1000.0));
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const std::unique_ptr<GameState> back = readSave(writeSave(g, headOf(g)), saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	const Character& b = back->party.members[0];
+	REQUIRE(b.buffs.size() == 2);
+	CHECK(b.buffs[0].effect == SpellEffect::Regen);
+	CHECK(b.buffs[1].effect == SpellEffect::RegenMana);
+	regenerate(back->party, back->time.minutes, 1500.0);
+	CHECK(b.health == 10 + 20 * 3);
+	CHECK(b.mana == 10 * 2);
+}
+
 TEST_CASE("water-walk: the shore kept saves and loads; an older save has none") {
 	GameState g = playedGame();
 	g.shore = GameState::Shore{"belozersk", 100.25f, 210.5f};

@@ -359,7 +359,7 @@ constexpr int MAX_ITEM_CELLS = 9; // a side: the grid's height (the spear, plan 
 // What drinking a potion does (plan inventory-ux): the potions table's `effect`, by its `amount` (plan alchemy-base:
 // mana, poison; plan alchemy-elements: resist, the resistance of its `resist` column (and `resist2`), timed as might
 // is; plan alchemy-master: attack, damage and armour, timed too; harden: no drink, dropped on a weapon, armour or jewel
-// it hardens it, weapon_oils.h).
+// it hardens it, weapon_oils.h; plan alchemy-grey: regen and regen_mana, health or mana back every ten minutes).
 enum class PotionEffect : std::uint8_t {
 	None,
 	Heal,
@@ -371,10 +371,25 @@ enum class PotionEffect : std::uint8_t {
 	Attack,
 	Damage,
 	Armour,
-	Harden
+	Harden,
+	Regen,
+	RegenMana
 };
-constexpr std::array<const char*, 11> POTION_EFFECT_NAMES =
-	{"none", "heal", "cure_poison", "might", "mana", "poison", "resist", "attack", "damage", "armour", "harden"};
+constexpr std::array<const char*, 13> POTION_EFFECT_NAMES = {
+	"none",
+	"heal",
+	"cure_poison",
+	"might",
+	"mana",
+	"poison",
+	"resist",
+	"attack",
+	"damage",
+	"armour",
+	"harden",
+	"regen",
+	"regen_mana"
+};
 
 struct ItemRow {
 	std::string id, name;
@@ -651,13 +666,14 @@ enum class SpellEffect : std::uint8_t {
 	WaterWalk, // the party walks over deep water (OutdoorGround, movement.h; plan water-walk)
 	// Plan monster-conditions: a bolt without damage that brings its `condition` (SpellRow::afflicts) for its length; a
 	// slow's divisor is the size.
-	Afflict
+	Afflict,
+	RegenMana // mana back every REGEN_MINUTES: amount (a potion's, plan alchemy-grey; no spell has it yet)
 };
-constexpr std::array<const char*, 27> SPELL_EFFECT_NAMES = {
-	"light",		 "resist", "bolt",		"far_sight", "feather_fall", "sparks", "max_health",
-	"stone_skin",	 "tremor", "see_life",	"bless",	 "turn_undead",	 "cure",   "max_mana",
-	"heal",			 "might",  "damage",	"ring",		 "burst",		 "coat",   "haste",
-	"missile_guard", "cone",   "hold_soul", "regen",	 "water_walk",	 "afflict"
+constexpr std::array<const char*, 28> SPELL_EFFECT_NAMES = {
+	"light",		 "resist", "bolt",		"far_sight", "feather_fall", "sparks",	"max_health",
+	"stone_skin",	 "tremor", "see_life",	"bless",	 "turn_undead",	 "cure",	"max_mana",
+	"heal",			 "might",  "damage",	"ring",		 "burst",		 "coat",	"haste",
+	"missile_guard", "cone",   "hold_soul", "regen",	 "water_walk",	 "afflict", "regen_mana"
 };
 // A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
 // target's maximum health. `set` false: the spell has none at that rank.
