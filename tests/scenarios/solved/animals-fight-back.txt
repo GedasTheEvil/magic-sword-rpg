@@ -28,5 +28,23 @@ key Q
 wait 700ms
 key Q
 wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
 expect hostile == 0
 shot flees

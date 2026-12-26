@@ -85,6 +85,7 @@ struct View {
 	std::string screen; // title, create, game, menu, character, spellbook, building, talk, travel, rest
 	std::string map;
 	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
+	int hunting = 0; // those after their prey (plan wolves-hunt-deer)
 	float monsterX = 0.f, monsterZ = 0.f; // the living one nearest the party (plan creatures-fences); 0: none
 	int walkers = 0; // the villagers walking its streets (plan village-walkers)
 	int arrows = 0; // the arrows in the air or stuck (plan free-shot)

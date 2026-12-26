@@ -66,6 +66,18 @@ constexpr float FOE_LOOK = 0.4f; // seconds between two looks for an enemy among
 constexpr float FOE_NEAR = 80.f; // ...while the party is this near, metres
 constexpr float FOE_PARTY =
 	3.f; // metres nearer an enemy has to be than the party it noticed too, to be taken before it
+// Plan wolves-hunt-deer.
+constexpr float HUNT_SEEN = 60.f; // metres from the party's eye it sees the hunter and the prey within
+constexpr float HUNT_SECONDS = 15.f; // a hunt's length...
+constexpr float HUNT_HOLD = 4.f; // ...and at least this much more from a bite that landed
+constexpr float HUNT_UNSEEN = 3.f; // seconds the party sees neither of them until it ends
+constexpr float HUNT_LOST = 1.f; // seconds the prey is out of the whole pack's sight until it ends
+constexpr float HUNT_REST = 180.f; // seconds a pack rests after a hunt
+constexpr float HUNT_PARTY = 8.f; // metres: the party this near is taken before the prey
+constexpr float HUNT_BOLT = 7.f; // metres from the hunter the prey notices it and runs...
+constexpr int HUNT_LATE = 25; // ...but in so many hunts of a hundred too late, at the first bite
+constexpr float LAMED_SECONDS = 6.f; // a hunter's bite slows its prey for so long...
+constexpr float LAMED = 2.f; // ...by this divisor: outrun, it is pulled down
 constexpr float RISE_SECONDS = 2.4f; // from lying in the mud to standing (plan bog-dead)
 // Plan monster-conditions.
 constexpr float SLOWED_RECOVERY = 2.f; // a slowed one waits this many times longer between two bites
@@ -136,6 +148,7 @@ struct Monster;
 [[nodiscard]] float speedFactor(const Monster& m); // the share of its speed it walks at
 [[nodiscard]] float recoveryFactor(const Monster& m); // how much longer it waits between two bites
 [[nodiscard]] bool flees(const Monster& m); // turned or frightened: it flees while the party is in sight
+[[nodiscard]] bool hunting(const Monster& m); // after its prey (plan wolves-hunt-deer)
 [[nodiscard]] bool calmed(const Monster& m); // it leaves the party alone and does not notice it
 
 constexpr int THE_PARTY = -1; // a monster's foe, or who struck it: the party, not a monster's index
@@ -170,6 +183,13 @@ struct Monster {
 	// Seconds it still fights for the party: it leaves the party alone and goes for those that threaten it. No spell
 	// casts it yet (Bound Will, plan magic-grandmaster).
 	float fightsFor = 0.f;
+	// Plan wolves-hunt-deer: its hunt after `foe`, never saved. `left` above 0: it hunts.
+	struct Hunt {
+		float left = 0.f; // seconds
+		float rest = 0.f; // seconds until it hunts again
+		float unseen = 0.f; // seconds since the party saw it or its prey
+		float bolt = 0.f; // metres from it the prey notices it
+	} hunt;
 	float ready = 0.f; // seconds until it can bite again
 	float lost = 0.f; // seconds since it last saw the party, chasing
 	float timer = 0.f; // seconds left of a pause (idle), the death clip (dead), a shot (shoot)
@@ -224,6 +244,7 @@ struct Spot {
 	float radius = BodyTuning::RADIUS; // metres: its footprint
 };
 using PartySpot = Spot; // the party's
+[[nodiscard]] Spot spotOf(const Monster& m); // a monster's
 
 // What a monster did in one update, for the game: a bite to roll (`foe`: at whom), a sound to play.
 struct MonsterEvent {
@@ -323,6 +344,17 @@ class Monsters {
 	void dropFoe(Monster& m) const; // its foe is dead, or its fight for the party over: it goes home
 	// The calm ones of its family near the pack monster that just noticed the party come along (plan wolves).
 	void callPack(const Monster& caller);
+	// Plan wolves-hunt-deer (monsters_hunt.cpp): calm monster i with its calm kin near goes for the nearest prey it
+	// sees, if the party sees both. False: no hunt.
+	bool startHunt(const MonsterGround& world, int i, const PartySpot& party, Rng& rng);
+	// One step of its hunt: the prey startled, the end, or the party taken first.
+	void followHunt(
+		const MonsterGround& world,
+		int i,
+		const PartySpot& party,
+		float seconds,
+		std::vector<MonsterEvent>& events
+	);
 	// The calm ones of its herd near one that takes flight run along, from the same `foe` (plan forest-wildlife).
 	void callHerd(const Monster& caller, int foe);
 };

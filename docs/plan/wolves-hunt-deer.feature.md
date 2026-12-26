@@ -1,6 +1,6 @@
 # Wolves hunt deer, where the party can see it
 
-Status: draft 2026-12-26, size M, prio low, needs [forest-wildlife](forest-wildlife.feature.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, prio low, needs [forest-wildlife](forest-wildlife.feature.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md) first.
 
 ## Idea
 

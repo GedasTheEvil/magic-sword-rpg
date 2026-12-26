@@ -1,0 +1,9 @@
+# Plan wolves-hunt-deer: a rise in Pagirys' north-eastern forest, three hinds below to the right, the wolves' pack behind them.
+# Stand and watch: within a minute or two the wolves run at them.
+map pagirys
+at 463 121
+face 325
+time 15:00
+weather clear
+skill 1 bow normal 4
+wear 1 bow

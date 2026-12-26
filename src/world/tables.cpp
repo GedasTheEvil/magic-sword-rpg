@@ -101,6 +101,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"hover"},			 {"opacity"},	  {"inflicts"},		 {"shot"},			{"shot_range"},
 	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},	{"treasure"},
 	{"voice"},			 {"verb"},		  {"enemies"},		 {"walk"},			{"carries"},
+	{"hunts"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -648,12 +649,26 @@ void checkVoices(const std::vector<MonsterRow>& rows, MapErrors& errors) {
 	}
 }
 
-// Plan monsters-fight-monsters: `enemies` names families of the table, not its own.
+// Plans monsters-fight-monsters, wolves-hunt-deer: `enemies` and `hunts` name families of the table, not its own.
 void checkEnemies(const std::vector<MonsterRow>& rows, MapErrors& errors) {
-	for (const MonsterRow& m : rows)
-		for (const std::string& family : m.enemies)
+	const auto check = [&](const MonsterRow& m, const char* column, const std::vector<std::string>& families) {
+		for (const std::string& family : families)
 			if (family == m.family || !std::ranges::contains(rows, family, &MonsterRow::family))
-				errors.add(m.line, "enemies: '" + family + "' is not another family");
+				errors.add(m.line, std::string(column) + ": '" + family + "' is not another family");
+	};
+	for (const MonsterRow& m : rows) {
+		check(m, "enemies", m.enemies);
+		check(m, "hunts", m.hunts);
+	}
+}
+
+// A cell of families, by spaces.
+std::vector<std::string> readFamilies(const TsvReader& r, const char* column) {
+	std::vector<std::string> out;
+	std::istringstream families{std::string(r.cell(column))};
+	for (std::string family; families >> family;)
+		out.push_back(family);
+	return out;
 }
 
 } // namespace
@@ -718,11 +733,8 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		readTreasure(r, m);
 		readCarries(r, m);
 		readVoice(r, m.voice);
-		if (r.has("enemies")) {
-			std::istringstream families{std::string(r.cell("enemies"))};
-			for (std::string family; families >> family;)
-				m.enemies.push_back(family);
-		}
+		m.enemies = readFamilies(r, "enemies");
+		m.hunts = readFamilies(r, "hunts");
 		if (r.has("verb"))
 			m.verb = r.cell("verb");
 		if (m.verb.empty())

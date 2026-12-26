@@ -1,0 +1,23 @@
+# wolves-hunt-deer: on the rise in Pagirys' north-eastern forest the pack runs at the hinds while the party looks on, gives
+# up, rests; the party is left alone (plan wolves-hunt-deer).
+map pagirys
+size 960x540
+at 463 121
+face 325
+time 15:00
+weather clear
+wait 5s
+expect hunting == 0
+wait 6s
+expect hunting >= 3
+expect hostile == 0
+shot starts
+wait 2s
+shot chase
+wait 2s
+shot chase2
+wait 13s
+expect hunting == 0
+expect hostile == 0
+expect hp 1 >= 1
+shot over

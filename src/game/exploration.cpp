@@ -194,6 +194,7 @@ Scenario::View Exploration::scenarioView() const {
 		fight.corpses(),
 		fight.hostile()
 	};
+	view.hunting = static_cast<int>(std::ranges::count_if(fight.monsters(), hunting));
 	if (const Monster* m = fight.nearest(partySpot()); m != nullptr) {
 		view.monsterX = m->x;
 		view.monsterZ = m->z;

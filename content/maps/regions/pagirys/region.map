@@ -1681,3 +1681,5 @@ monster stag 481 217
 monster deer 485 220 count 2 radius 4
 monster fox 367 315
 monster fox 411 31
+# Hinds just out of sight of the north-east pack (plan wolves-hunt-deer): wandering brings them together.
+monster deer 481 101 count 3 radius 3 wander 7

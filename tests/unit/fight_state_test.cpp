@@ -2523,6 +2523,27 @@ TEST_CASE("monsters-fight-monsters: the last hit decides: the party's gives all 
 	}
 }
 
+TEST_CASE("wolves-hunt-deer: a deer the party hurt, then killed in a hunt: no experience, no lost standing") {
+	Feud f(35);
+	for (MonsterRow& row : f.tables.monsters) {
+		if (row.id == "wolf")
+			row.hunts = std::exchange(row.enemies, {});
+		else
+			row.temper = Temper::Timid, row.speed = 0.5f; // too slow to get away
+	}
+	f.enter("field");
+	const std::int64_t before = f.experience();
+	f.party.members[0].doll[static_cast<size_t>(Slot::Ranged)].id = "bow";
+	int selected = 0;
+	static_cast<void>(f.fight.attack(f.who(), selected, 1, 0));
+	const std::vector<FightEvent> seen = f.watch(20.f);
+	REQUIRE_FALSE(f.deer().alive());
+	CHECK(f.deer().struck);
+	CHECK(f.experience() == before);
+	CHECK(f.fight.takePrey().empty());
+	CHECK(says(seen, "wolf kills deer"));
+}
+
 TEST_CASE("monsters-fight-monsters: armour and resistance count between monsters") {
 	Feud f(30);
 	f.tables.monsters[1].resist[static_cast<size_t>(DamageType::Physical)] = IMMUNE;

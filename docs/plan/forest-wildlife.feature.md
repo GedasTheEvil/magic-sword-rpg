@@ -44,7 +44,7 @@ user agreed to the draft; numbers, places and coats below are the agent's choice
   column (`ITEM PERCENT%`) in monsters.tsv, rolled in `rollLoot`. Deer carry nothing: a hide or meat would be a new item.
 * The test map `test-animals` gets the three beside a villager.
 * Not here: sounds ([animal-sounds](solved/animal-sounds.feature.md)), wolves hunting deer
-  ([wolves-hunt-deer](wolves-hunt-deer.feature.draft.opus.md)), the hunting quest
+  ([wolves-hunt-deer](wolves-hunt-deer.feature.md)), the hunting quest
   ([sacred-forest-hunt](sacred-forest-hunt.feature.draft.opus.md): a giant white stag, this stag with another coat).
 * Tests: the fixed loot, the herd rule if made, the rows in `animal-click-no-attack`'s list; `bin/mapcheck` clean.
 * Docs: design.md (Animals, the loot column), glossary.md, modeling.md, where-is-x.md, `content/credits.txt`.

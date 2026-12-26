@@ -104,6 +104,7 @@ struct MonsterRow {
 	bool animal = false; // a beast: not hunted in a sacred forest (plan reputation)
 	AnimalVoice voice;
 	std::vector<std::string> enemies; // the families it attacks where it sees them (plan monsters-fight-monsters)
+	std::vector<std::string> hunts; // the families it hunts, only while the party sees it (plan wolves-hunt-deer)
 	std::string verb = "bites"; // what its blow does in the message line: "Cow butts Darius for 2"
 	// Noticing the party, it brings its kin near it along (plan wolves); a timid one that runs takes the herd with it:
 	// all timid ones near with `pack`, of any family (plan forest-wildlife).

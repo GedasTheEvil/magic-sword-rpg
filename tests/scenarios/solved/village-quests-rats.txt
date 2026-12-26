@@ -34,13 +34,14 @@ key Escape
 wait 2
 expect screen == game
 # Out of the elder's and across the village to the granary: kill takes the nearest, and since the animals, the bog
-# and the wolves (plans village-animals, bog-dead, wolves) the map has many more than the nine rats (58 alive).
+# and the wolves (plans village-animals, bog-dead, wolves), the bull and the forest's game (bull, forest-wildlife,
+# wolves-hunt-deer) the map has many more than the nine rats (71 alive).
 face 150
 walk forward 28
 face 90
 walk forward 45
 wait 10s
-expect alive == 58
+expect alive == 71
 kill
 kill
 kill
@@ -50,12 +51,12 @@ kill
 kill
 kill
 wait 2
-expect alive == 50
+expect alive == 63
 # One of the eight is not a rat (the plain rats are wary and keep off, a farm animal stands nearer): two more.
 kill
 kill
 wait 3
-expect alive == 48
+expect alive == 61
 shot met
 face 270
 walk forward 57.7

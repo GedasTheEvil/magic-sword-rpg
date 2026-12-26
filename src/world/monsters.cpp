@@ -50,11 +50,11 @@ bool after(const Monster& m) {
 // Metres a second it wanders at: its row's `walk` (plan forest-wildlife), else a share of its speed.
 float wanderPace(const MonsterRow& row) { return row.walk > 0.f ? row.walk : row.speed * WANDER_PACE; }
 
+} // namespace
+
 Spot spotOf(const Monster& m) {
 	return {.x = m.x, .feet = m.y, .z = m.z, .eye = m.y + m.row->size * 0.5f, .unseen = false, .radius = m.radius};
 }
-
-} // namespace
 
 bool flees(Nerve nerve, int health, int healthMax) {
 	if (nerve == Nerve::Reckless || healthMax <= 0)
@@ -258,7 +258,7 @@ void Monsters::callPack(const Monster& caller) {
 	for (Monster& o : all) {
 		const bool calm = o.state == MonsterState::Idle || o.state == MonsterState::Wander ||
 						  o.state == MonsterState::Home;
-		if (!o.alive() || !calm || o.row->family != caller.row->family)
+		if (!o.alive() || (!calm && !hunting(o)) || o.row->family != caller.row->family)
 			continue;
 		if (length(o.x - caller.x, o.z - caller.z) > PACK_CALL)
 			continue;
@@ -399,6 +399,8 @@ bool flees(const Monster& m) {
 	return hasCondition(m, MonsterCondition::Turned) || hasCondition(m, MonsterCondition::Frightened);
 }
 
+bool hunting(const Monster& m) { return m.hunt.left > 0.f; }
+
 bool calmed(const Monster& m) { return hasCondition(m, MonsterCondition::Calmed); }
 
 bool Monster::suffer(MonsterCondition c, float seconds, float divisor) {
@@ -460,8 +462,14 @@ bool Monsters::hit(const MonsterGround& world, int i, int damage, int by) {
 		kill(i);
 	} else if (byParty)
 		fightBack(m);
-	else
-		turnAt(m, by, true);
+	else {
+		Monster& hunter = all[static_cast<size_t>(by)];
+		if (hunting(hunter) && damage > 0) { // its bite holds the prey back (plan wolves-hunt-deer)
+			m.suffer(MonsterCondition::Slowed, LAMED_SECONDS, LAMED);
+			hunter.hunt.left = std::max(hunter.hunt.left, HUNT_HOLD);
+		}
+		turnAt(m, by, !hunting(hunter)); // prey runs, unwounded too
+	}
 	// Those near that see it join: its kind turns hostile (a peaceful one's too), the hostile ones come; an animal's
 	// kind runs, but for those already fighting for themselves (plan animals-fight-back).
 	for (size_t j = 0; j < all.size(); j++) {
@@ -482,7 +490,7 @@ bool Monsters::hit(const MonsterGround& world, int i, int damage, int by) {
 				o.struck = true;
 				o.prey = m.prey;
 			}
-			if (after(o) && o.foe != THE_PARTY) { // it ends its own fight first
+			if (after(o) && o.foe != THE_PARTY && !hunting(o)) { // it ends its own fight first
 				o.hostile = true;
 				continue;
 			}
@@ -725,6 +733,14 @@ void Monsters::think(
 			return; // its way there from the next step on
 		}
 	}
+	if (calm && !notices && !row.hunts.empty() && !flinches(m) && m.hunt.rest <= 0.f && toParty <= HUNT_SEEN) {
+		m.foeLook -= seconds;
+		if (m.foeLook <= 0.f) {
+			m.foeLook = FOE_LOOK;
+			if (startHunt(world, i, party, rng))
+				return;
+		}
+	}
 	if (calm && row.temper == Temper::Timid) {
 		if (row.shy > 0.f && seen && toParty <= row.shy) {
 			m.state = MonsterState::Flee;
@@ -774,7 +790,9 @@ void Monsters::think(
 	}
 	case MonsterState::Flee:
 		if (row.temper == Temper::Timid && !row.flies) {
-			if (planDistance(m.x, m.z, target.x, target.z) > std::max(row.sight, row.shy * 2.f)) {
+			// From a hunter that gave up it need not run as far (plan wolves-hunt-deer).
+			const bool chased = m.foe == THE_PARTY || after(all[static_cast<size_t>(m.foe)]);
+			if (planDistance(m.x, m.z, target.x, target.z) > (chased ? std::max(row.sight, row.shy * 2.f) : row.shy)) {
 				m.state = MonsterState::Home; // a farm animal goes back to its yard
 				m.forgetWay();
 			}
@@ -903,8 +921,14 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			dropFoe(m);
 		else if (!engaged)
 			m.foe = THE_PARTY;
-		Spot target = targetOf(i, party);
+		if (hunting(m) && (m.foe == THE_PARTY || !after(m))) // caught, or turned on the party, or afraid
+			m.hunt.left = 0.f;
 		const size_t before = events.size();
+		if (hunting(m))
+			followHunt(world, i, party, seconds, events);
+		else
+			m.hunt.rest = std::max(0.f, m.hunt.rest - seconds);
+		Spot target = targetOf(i, party);
 		think(world, m, party, target, seconds, rng, i, events);
 		target = targetOf(i, party); // it may have picked another
 		if (events.size() > before && m.row->pack)

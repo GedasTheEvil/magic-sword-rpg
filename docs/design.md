@@ -755,7 +755,7 @@ the monster info (plan monster-info), no tooltip of its own.
 **Monsters against monsters** (plan monsters-fight-monsters; the user, 2026-12-26: different kinds can attack each other): a
 monster has one target at a time, the party or another monster, and chases, bites, shoots and flees by the same rules. Whom it
 goes for of itself: the families in its row's `enemies` (monsters.tsv; empty on every kind of the shipped maps so far, only the
-test map test-foes has some), the nearest it sees; the party it noticed too goes first unless the enemy is 3 m nearer. It
+test map test-foes has some; `hunts`, the prey a pack runs at only while the party looks on: Wolves), the nearest it sees; the party it noticed too goes first unless the enemy is 3 m nearer. It
 keeps its target until that is dead or lost, or somebody else hits it: whoever does becomes the target. Its calm kin that see
 the hit go for the attacker too (animals run). A blow rolls against the victim's `armour`, less its resistance. None of it turns
 anybody on the party. **Experience: the last hit decides** (the user): the party's killing blow (a drain, a spark, an arrow too)
@@ -1543,6 +1543,16 @@ nothing (a pelt: later). In Pagirys deep in the forest only, out of sight of eve
 pair in the east (a new party's match), three and a grey one north-east of the bog (level 6), three, a grey one and the
 leader in the south-east corner (level 10). By Kernavė, three and a grey one in the forest east of the broken bell: the pack
 that scattered the merchant's horses. Eitvilas in Laumkiemis' tavern tells of them.
+
+**Wolves hunt deer** (plan wolves-hunt-deer; the user, 2026-12-26: a small flavour, never outside the party's sight; the
+numbers the agent's, open to change). A calm wolf that sees a deer (`hunts` in monsters.tsv: `deer` only, no stag, no farm
+animal) runs at it with its calm kin within 25 m, if the party can see both: within 60 m, a clear line from its eye,
+whichever way it looks. The herd flees when a wolf is 7 m off; in a quarter of the hunts it notices only the first bite. A bite
+halves the deer's speed for 6 s, else it outruns the wolves: about one hunt in four kills. A hunt ends with the kill,
+after 15 s (a bite adds up to 4), once the deer is out of sight for 1 s, or once the party has seen neither for 3 s: nothing dies
+unseen. The pack goes home and rests 3 minutes. The party comes first: within 8 m, or when it hits one, the wolves turn on
+it. A deer they kill brings no experience and costs no standing. A hunt is not saved. One herd stands near the north-eastern
+pack in Pagirys, one near the pack by Kernavė; the other herds keep away from wolves.
 
 **The bog cave** (plan bog-cave, 2026-12-23; the agent's choices, open to change): the dead's lair,
 `content/maps/dungeons/bog-cave/`, its plank door in a hummock at the south shore of Raganų raistas' deepest pool. A dry
