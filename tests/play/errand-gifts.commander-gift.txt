@@ -1,4 +1,4 @@
-# Plan dukes-errand: before the commander's hall in Ritterburg with the duke's letter and what the lord wants with it (plan errand-gifts): the tile "The duke's letter".
+# plan errand-gifts: before the commander's hall in Ritterburg with the duke's letter and what the lord wants with it (plan errand-gifts): the tile "The duke's letter".
 map ritterburg
 quest answer_call done
 quest dukes_errand

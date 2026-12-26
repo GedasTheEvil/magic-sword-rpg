@@ -1,10 +1,10 @@
 # The errand's gifts: the chief's favour, amber, the sable fur
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [dukes-errand](dukes-errand.feature.md), [kernave-districts](solved/kernave-districts.feature.md) first.
+Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [dukes-errand](solved/dukes-errand.feature.md), [kernave-districts](solved/kernave-districts.feature.md) first.
 
 ## Idea
 
-Split from [dukes-errand](dukes-errand.feature.md) (2026-12-20). The user, 2026-12-19: some letters need a gift fetched first, to go
+Split from [dukes-errand](solved/dukes-errand.feature.md) (2026-12-20). The user, 2026-12-19: some letters need a gift fetched first, to go
 with the letter.
 
 ## Plan
@@ -36,4 +36,4 @@ with the letter.
   gives his pot. The Awards page (I, then Awards): the long lines go on in the next one. Then Vaidotas in Laumkiemis.
 * `bin/game --play tests/play/errand-gifts.elder.txt`: before Vaidotas' house with the pot: he fills it.
 * `bin/game --play tests/play/errand-gifts.commander.txt`, `.prince.txt`: no gift, no answer. With it:
-  `tests/play/dukes-errand.commander.txt`, `.prince.txt`, `.chief.txt`.
+  `bin/game --play tests/play/errand-gifts.commander-gift.txt`, `.prince-gift.txt`, `.chief-gift.txt`.

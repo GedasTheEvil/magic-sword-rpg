@@ -1,18 +1,18 @@
 # The duke's errand: letters to three lords, the land grant as the reward
 
-Status: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs [quest-deliver](solved/quest-deliver.feature.md), [pagan-chief](solved/pagan-chief.feature.md), [order-commander](solved/order-commander.feature.md), [slavic-prince](solved/slavic-prince.feature.md), [kernave-duke](solved/kernave-duke.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-23, waiting for the user's play-test. Was: draft 2026-12-19, size M, needs [quest-deliver](quest-deliver.feature.md), [pagan-chief](pagan-chief.feature.md), [order-commander](order-commander.feature.md), [slavic-prince](slavic-prince.feature.md), [kernave-duke](kernave-duke.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-19: the duke's quest that wins the party the hill fort's land (main line step 2,
-[game-lore.md](../game-lore.md#the-invitation)) is not a big deed: an errand across every faction. The duke sends the
+[game-lore.md](../../game-lore.md#the-invitation)) is not a big deed: an errand across every faction. The duke sends the
 party with his letters to three lords (peers, not vassals: the user, 2026-12-19): a pagan chief, the Order's commander
 and a Slavic prince. A party of mixed homelands that speaks the Olden tongue is the right messenger: no side's man.
 The tongues matter (the user, 2026-12-19): the Order's commander speaks Germanic, the prince Slavic; the party needs a
 member who speaks it, or learns it first (plan languages). The hill fort itself, its monsters and the nykštukai come
 later (the user, 2026-12-19: postponed).
 
-Split on 2026-12-20 (the user: no draft above M) from the first dukes-errand draft into: dukes-errand, [quest-deliver](solved/quest-deliver.feature.md), [errand-gifts](errand-gifts.feature.md).
+Split on 2026-12-20 (the user: no draft above M) from the first dukes-errand draft into: dukes-errand, [quest-deliver](quest-deliver.feature.md), [errand-gifts](../errand-gifts.feature.md).
 
 ## Plan
 
@@ -32,7 +32,7 @@ Split on 2026-12-20 (the user: no draft above M) from the first dukes-errand dra
 * The reward (main line step 2): the duke grants the party the land of the hill fort: a deed (quest item, readable:
   the land's name **Vilkakalnis**, the user, 2026-12-19) and an award; the fort's place and what follows (the burnt
   village, the fort's dungeon, the nykštukai, rebuilding) are later plans. The quest log's last line points there.
-  The grant opens the way there: until then no travel to it is offered (plan [travel-locks](solved/travel-locks.feature.md)).
+  The grant opens the way there: until then no travel to it is offered (plan [travel-locks](travel-locks.feature.md)).
 * Texts: the letters (sealed, not readable: "Sealed with the duke's seal"), the lords' answers, the deed, the talk.
   The lords' reactions (the user, 2026-12-19): the chief is proud and wary of the duke's Christian guests; the
   commander cold and polite; the prince friendly and trading-minded. No word of the devil worshippers yet

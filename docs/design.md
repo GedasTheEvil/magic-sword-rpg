@@ -1663,7 +1663,7 @@ duke's letter) in the first character's grid; it stays current until the duke ta
 his hall in Kernavė's castle shows "Answer the duke's call", takes the letter (1000 experience each, no gold) and thanks
 the party with a hint of a task: his errand.
 
-**The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/dukes-errand.feature.md)): after the call the
+**The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/solved/dukes-errand.feature.md)): after the call the
 duke's one tile, "The errand", gives three letters and 300 gold for the road, and four quests: a letter to
 Skirmantas in Medvėgalis, to Konrad in Ritterburg and to Mstislav in Belozersk, in any order, and their answers to the
 duke. Each lord understands only his own tongue; he takes his letter, gives a sealed answer, 1500 experience each and
