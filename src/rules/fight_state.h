@@ -104,7 +104,8 @@ class FightState {
 		float dx = 0.f, dy = 0.f, dz = 0.f; // unit
 		float left = 0.f; // metres to fly
 		Caster from;
-		int target = -1; // a member's missile: the monster; a monster's: the character (-1: none)
+		int target = -1; // a member's missile: the monster; a monster's: the character (-1: none, or `foe`)
+		int foe = -1; // a monster's at a monster (plan monsters-fight-monsters): that one, no character
 		int mark = -1; // a spell's: the spell mark it flies at (plan fire-proving-grounds), without a target
 		int damage = 0;
 		// What it deals: the party's shots physical, its spells their school's (schoolDamage); a monster's its own, the
@@ -323,6 +324,12 @@ class FightState {
 	// A landed hit's break roll (plan repair-skill): "; Darius's Spear breaks!" for the message line, empty for none.
 	std::string breaks(const FightParty& p, Character& c, int percent);
 	void bite(const FightParty& p, int i);
+	// Plan monsters-fight-monsters: monster i's blow at monster `foe`; its hit there (`damage` of `type`); its
+	// kill, without experience.
+	void maul(const FightParty& p, int i, int foe);
+	void wound(const FightParty& p, int i, int foe, DamageType type, int damage);
+	void landOnMonster(const FightParty& p, const Missile& m);
+	[[nodiscard]] bool near(const FightParty& p, const Monster& m) const; // heard and told of
 	void land(const FightParty& p, const Missile& m);
 	void shoot(const FightParty& p, int i); // monster i's arrow or spell at one of the party (plan village-guards)
 	void landOnCharacter(const FightParty& p, const Missile& m); // a monster's missile (plan fight-damage-paths)

@@ -29,6 +29,7 @@ constexpr float SHOULDER = 0.8f; // of its height: where a monster's arrow leave
 constexpr float SPELL_FROM = 0.6f; // of its model's height: where its spell leaves it (plan monster-spells)
 constexpr float ARROW_UNDER_EYE = 0.3f; // metres: ...and where it comes, under the view
 constexpr float ARROW_SPEED = 40.f; // metres a second
+constexpr float FIGHT_NEAR = 40.f; // metres from the party a fight of monsters is heard, told of and has its turns
 constexpr float MISS_SPREAD = 0.15f; // a missing shot flies this far off (a share of the way), sideways and up
 constexpr float SECOND_ARROW =
 	0.15f; // metres beside the first, a bow master's second arrow (plan weapon-armour-ranks)...
@@ -258,17 +259,15 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 		return;
 	}
 	const PartySpot party = spot(p);
-	const auto after = [](const Monster& m) {
-		return m.alive() &&
-			   (m.state == MonsterState::Chase || m.state == MonsterState::Attack || m.state == MonsterState::Shoot);
-	};
 	// Families already on the party before this update: they called when the first of them noticed it.
 	std::set<std::string> called;
 	for (const Monster& m : monsters_.all)
-		if (after(m))
+		if (onParty(m))
 			called.insert(m.row->family);
 	for (const MonsterEvent& e : monsters_.update(world_, ground, party, seconds, rng_))
-		if (e.kind == MonsterEvent::Kind::Bite && bites)
+		if (e.kind == MonsterEvent::Kind::Bite && bites && e.foe != THE_PARTY)
+			maul(p, e.monster, e.foe);
+		else if (e.kind == MonsterEvent::Kind::Bite && bites)
 			bite(p, e.monster);
 		else if (e.kind == MonsterEvent::Kind::Shot && bites)
 			shoot(p, e.monster);
@@ -294,7 +293,10 @@ std::vector<int> FightState::strikers(const FightParty& p) {
 		Monster& m = monsters_.all[i];
 		if (!m.alive() || gone_[i] || std::exchange(m.skipsRound, false))
 			continue;
-		if ((m.state == MonsterState::Attack && canAct(m)) || monsters_.mayShoot(world_, static_cast<int>(i), party))
+		const Spot target = monsters_.targetOf(static_cast<int>(i), party);
+		if (m.foe != THE_PARTY && !near(p, m)) // a fight far off holds up no round
+			continue;
+		if ((m.state == MonsterState::Attack && canAct(m)) || monsters_.mayShoot(world_, static_cast<int>(i), target))
 			out.push_back(static_cast<int>(i));
 	}
 	return out;
@@ -307,8 +309,10 @@ void FightState::strike(const FightParty& p, int i) {
 	if (!canAct(m)) // a stun landed after the round's strikers were named
 		return;
 	m.skipsRound = hasCondition(m, MonsterCondition::Slowed);
-	if (monsters_.mayShoot(world_, i, spot(p)))
+	if (monsters_.mayShoot(world_, i, monsters_.targetOf(i, spot(p))))
 		shoot(p, i);
+	else if (m.foe != THE_PARTY)
+		maul(p, i, m.foe);
 	else
 		bite(p, i);
 }
@@ -336,7 +340,9 @@ void FightState::flyMissiles(const FightParty& p, float seconds) {
 		m.y += m.dy * step;
 		m.z += m.dz * step;
 		m.left -= step;
-		if (m.left <= 0.f && m.target >= 0) {
+		if (m.left <= 0.f && m.foe != THE_PARTY)
+			landOnMonster(p, m);
+		else if (m.left <= 0.f && m.target >= 0) {
 			if (m.from.monster())
 				landOnCharacter(p, m);
 			else
@@ -379,10 +385,10 @@ void FightState::bite(const FightParty& p, int i) {
 
 void FightState::shoot(const FightParty& p, int i) {
 	const Monster& m = monsters_.all[static_cast<size_t>(i)];
-	const int victim = pickVictim(*p.partyTables, *p.party, rng_);
-	if (victim < 0)
+	const bool atParty = m.foe == THE_PARTY;
+	const int victim = atParty ? pickVictim(*p.partyTables, *p.party, rng_) : -1;
+	if (atParty && victim < 0)
 		return;
-	const Character& c = p.party->members[static_cast<size_t>(victim)];
 	Missile arrow;
 	arrow.x = m.x;
 	const ModelInfo* model = shown_[static_cast<size_t>(i)].info;
@@ -391,8 +397,8 @@ void FightState::shoot(const FightParty& p, int i) {
 			  m.row->size *
 				  (m.row->casts() && model != nullptr ? (model->idleTop - model->idleBottom) * SPELL_FROM : SHOULDER);
 	arrow.z = m.z;
-	const PartySpot party = spot(p);
-	const float dx = party.x - arrow.x, dy = party.eye - ARROW_UNDER_EYE - arrow.y, dz = party.z - arrow.z;
+	const Spot at = monsters_.targetOf(i, spot(p));
+	const float dx = at.x - arrow.x, dy = at.eye - (atParty ? ARROW_UNDER_EYE : 0.f) - arrow.y, dz = at.z - arrow.z;
 	const float d = std::max(std::hypot(dx, dy, dz), 0.01f);
 	arrow.dx = dx / d;
 	arrow.dy = dy / d;
@@ -400,12 +406,60 @@ void FightState::shoot(const FightParty& p, int i) {
 	arrow.left = d;
 	arrow.from = {Caster::Kind::Monster, i};
 	arrow.target = victim;
+	arrow.foe = m.foe;
 	arrow.type = m.row->shotType;
 	// A spell always lands: armour class does not count, the resistance to its type does (plan monster-spells).
-	arrow.hits = m.row->casts() || rollHit(m.row->attack, armourClass(*p.tables, *p.partyTables, c).total(), rng_);
+	const int armour = atParty ? armourClass(*p.tables, *p.partyTables, p.party->members[static_cast<size_t>(victim)])
+									 .total()
+							   : monsters_.all[static_cast<size_t>(m.foe)].row->armour;
+	arrow.hits = m.row->casts() || rollHit(m.row->attack, armour, rng_);
 	arrow.damage = std::max(0, rollDice(m.row->shot, rng_));
-	sound(m.row->casts() ? FightEvent::Kind::Cast : FightEvent::Kind::Release, i);
+	if (atParty || near(p, m))
+		sound(m.row->casts() ? FightEvent::Kind::Cast : FightEvent::Kind::Release, i);
 	launch(arrow);
+}
+
+bool FightState::near(const FightParty& p, const Monster& m) const {
+	return std::hypot(m.x - p.body->x, m.z - p.body->z) <= FIGHT_NEAR;
+}
+
+void FightState::maul(const FightParty& p, int i, int foe) {
+	const Monster& m = monsters_.all[static_cast<size_t>(i)];
+	const Monster& o = monsters_.all[static_cast<size_t>(foe)];
+	if (!m.alive() || !o.alive()) // killed a moment ago, in the same update
+		return;
+	if (near(p, m))
+		sound(FightEvent::Kind::Bite, i);
+	if (!rollHit(m.row->attack, o.row->armour, rng_)) {
+		monsters_.hit(world_, foe, 0, i);
+		return;
+	}
+	wound(p, i, foe, DamageType::Physical, std::max(0, rollDice(m.row->damage, rng_)));
+}
+
+void FightState::landOnMonster(const FightParty& p, const Missile& shot) {
+	if (!monsters_.all[static_cast<size_t>(shot.foe)].alive())
+		return;
+	if (shot.hits)
+		wound(p, shot.from.index, shot.foe, shot.type, shot.damage);
+	else
+		monsters_.hit(world_, shot.foe, 0, shot.from.index);
+}
+
+void FightState::wound(const FightParty& p, int i, int foe, DamageType type, int damage) {
+	const Monster& o = monsters_.all[static_cast<size_t>(foe)];
+	const std::string& killer = monsters_.all[static_cast<size_t>(i)].row->name;
+	if (!monsters_.hit(world_, foe, resistedDamage(*o.row, type, damage), i))
+		return;
+	// The last hit decides (the user, 2026-12-26): a monster's kill brings the party no experience, its corpse lies all
+	// the same.
+	carried_[static_cast<size_t>(foe)] = {rollLoot(*p.tables, *o.row, rng_), false};
+	LOG_INFO("fight", std::format("{} kills {}", killer, o.row->name));
+	if (!near(p, o))
+		return;
+	sound(FightEvent::Kind::Die, foe);
+	if (sees(p, o.x, o.y + o.row->size * 0.5f, o.z))
+		say(std::format("{} kills {}", killer, o.row->name));
 }
 
 void FightState::died(const FightParty& p, int i) {
@@ -970,13 +1024,12 @@ int FightState::corpses() const {
 
 bool FightState::enemyNear(float x, float z, float distance) const {
 	return hostile() > 0 || std::ranges::any_of(monsters_.all, [&](const Monster& m) {
-			   return m.alive() && m.hostile && std::hypot(m.x - x, m.z - z) <= distance;
+			   return threatens(m) && std::hypot(m.x - x, m.z - z) <= distance;
 		   });
 }
 
 int FightState::hostile() const {
 	return static_cast<int>(std::ranges::count_if(monsters_.all, [](const Monster& m) {
-		return m.state == MonsterState::Rise || m.state == MonsterState::Chase || m.state == MonsterState::Attack ||
-			   m.state == MonsterState::Shoot;
+		return onParty(m) || (m.state == MonsterState::Rise && m.foe == THE_PARTY);
 	}));
 }

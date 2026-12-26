@@ -100,7 +100,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"animal"},			 {"pack"},		  {"shy"},			 {"break"},			{"rise"},
 	{"hover"},			 {"opacity"},	  {"inflicts"},		 {"shot"},			{"shot_range"},
 	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},	{"treasure"},
-	{"voice"},			 {"verb"},
+	{"voice"},			 {"verb"},		  {"enemies"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -634,6 +634,14 @@ void checkVoices(const std::vector<MonsterRow>& rows, MapErrors& errors) {
 	}
 }
 
+// Plan monsters-fight-monsters: `enemies` names families of the table, not its own.
+void checkEnemies(const std::vector<MonsterRow>& rows, MapErrors& errors) {
+	for (const MonsterRow& m : rows)
+		for (const std::string& family : m.enemies)
+			if (family == m.family || !std::ranges::contains(rows, family, &MonsterRow::family))
+				errors.add(m.line, "enemies: '" + family + "' is not another family");
+}
+
 } // namespace
 
 std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) {
@@ -694,6 +702,11 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		readShot(r, m);
 		readTreasure(r, m);
 		readVoice(r, m.voice);
+		if (r.has("enemies")) {
+			std::istringstream families{std::string(r.cell("enemies"))};
+			for (std::string family; families >> family;)
+				m.enemies.push_back(family);
+		}
 		if (r.has("verb"))
 			m.verb = r.cell("verb");
 		if (m.verb.empty())
@@ -703,6 +716,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 	}
 	checkFamilies(rows, errors);
 	checkVoices(rows, errors);
+	checkEnemies(rows, errors);
 	return rows;
 }
 

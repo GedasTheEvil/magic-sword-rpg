@@ -100,6 +100,7 @@ struct MonsterRow {
 	bool undead = false; // the walking dead (plan magic-normal-spells: Turn Undead)
 	bool animal = false; // a beast: not hunted in a sacred forest (plan reputation)
 	AnimalVoice voice;
+	std::vector<std::string> enemies; // the families it attacks where it sees them (plan monsters-fight-monsters)
 	std::string verb = "bites"; // what its blow does in the message line: "Cow butts Darius for 2"
 	bool pack = false; // noticing the party, it brings its kin near it along (plan wolves)
 	// Plan bog-dead: lies hidden (clips `rising`: in the mud, under water) until the party is this near, in sight, or

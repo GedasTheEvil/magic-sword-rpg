@@ -742,15 +742,24 @@ bool FightState::flySpell(const FightParty& p, Missile& m, float seconds) {
 }
 
 bool FightState::flyMonsterSpell(const FightParty& p, Missile& m, float seconds) {
-	const PartySpot party = spot(p);
+	const bool atParty = m.foe == THE_PARTY; // else at a monster, where it is now (plan monsters-fight-monsters)
+	Spot at = spot(p);
+	at.eye -= SPELL_UNDER_EYE;
+	if (!atParty) {
+		const Monster& foe = monsters_.all[static_cast<size_t>(m.foe)];
+		at = {.x = foe.x, .feet = foe.y, .z = foe.z, .eye = foe.y + foe.row->size * 0.5f};
+	}
 	const float step = SPELL_SPEED * seconds;
 	const int steps = std::max(1, static_cast<int>(std::ceil(step / SPELL_STEP)));
 	const float sub = step / static_cast<float>(steps);
 	for (int k = 0; k < steps; k++) {
-		const float tx = party.x - m.x, ty = party.eye - SPELL_UNDER_EYE - m.y, tz = party.z - m.z;
+		const float tx = at.x - m.x, ty = at.eye - m.y, tz = at.z - m.z;
 		const float d = std::hypot(tx, ty, tz);
 		if (d <= std::max(sub, SPELL_STEP)) {
-			landOnCharacter(p, m);
+			if (atParty)
+				landOnCharacter(p, m);
+			else
+				landOnMonster(p, m);
 			return false;
 		}
 		m.dx = tx / d;
@@ -759,7 +768,8 @@ bool FightState::flyMonsterSpell(const FightParty& p, Missile& m, float seconds)
 		const float nx = m.x + m.dx * sub, ny = m.y + m.dy * sub, nz = m.z + m.dz * sub;
 		if (blocked(nx, ny, nz)) {
 			const MonsterRow& row = *monsters_.all[static_cast<size_t>(m.from.index)].row;
-			say(std::format("Something stops {}'s {}", row.name, row.shotName));
+			if (atParty)
+				say(std::format("Something stops {}'s {}", row.name, row.shotName));
 			return false;
 		}
 		m.x = nx;

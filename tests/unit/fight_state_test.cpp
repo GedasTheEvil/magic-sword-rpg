@@ -2409,3 +2409,131 @@ TEST_CASE("magic-master-self: Call Back in a fight: the dead one stands up, a li
 	CHECK(f.party.members[0].health == 1);
 	CHECK(egle.mana == mana - 20);
 }
+
+// --- Monsters against monsters (plan monsters-fight-monsters) ---
+
+namespace {
+
+// A wolf (1000 health, a sure hit of 10) north of the party, its enemy the deer beside it.
+struct Feud : Field {
+	explicit Feud(int deerHealth = 30, float z = 50.f) {
+		MonsterRow wolf = ratRow();
+		wolf.id = wolf.name = wolf.family = "wolf";
+		wolf.temper = Temper::Peaceful;
+		wolf.hp = 1000;
+		wolf.attack = 500;
+		wolf.damage = {0, 0, 10};
+		wolf.enemies = {"deer"};
+		MonsterRow deer = ratRow();
+		deer.id = deer.name = deer.family = "deer";
+		deer.temper = Temper::Peaceful;
+		deer.animal = true;
+		deer.hp = deerHealth;
+		deer.attack = 0;
+		deer.damage = {0, 0, 1};
+		deer.xp = 400;
+		tables.monsters = {wolf, deer};
+		region.text.monsters = {{.id = "wolf", .x = 64.f, .z = z}, {.id = "deer", .x = 64.f, .z = z - 4.f}};
+		enter("field");
+	}
+	std::vector<FightEvent> watch(float seconds, bool blows = true) {
+		const OutdoorGround ground(region);
+		const ObstacleGround on(ground, decor);
+		std::vector<FightEvent> seen;
+		for (float t = 0.f; t < seconds; t += 1.f / 60.f) {
+			fight.update(on, who(), 1.f / 60.f, blows);
+			std::ranges::move(fight.takeEvents(), std::back_inserter(seen));
+		}
+		return seen;
+	}
+	[[nodiscard]] const Monster& deer() const { return fight.monsters()[1]; }
+	[[nodiscard]] std::int64_t experience() const {
+		std::int64_t sum = 0;
+		for (const Character& c : party.members)
+			sum += c.experience;
+		return sum;
+	}
+};
+
+} // namespace
+
+TEST_CASE("monsters-fight-monsters: a monster's kill: no experience, no lost standing, a corpse to loot, one message") {
+	Feud f;
+	const std::int64_t before = f.experience();
+	const std::vector<FightEvent> seen = f.watch(12.f);
+	REQUIRE_FALSE(f.deer().alive());
+	CHECK(f.experience() == before);
+	CHECK(f.fight.takePrey().empty());
+	CHECK(says(seen, "wolf kills deer"));
+	CHECK_FALSE(says(seen, "experience"));
+	CHECK(f.fight.corpses() == 1);
+	CHECK(f.fight.hostile() == 0);
+	CHECK_FALSE(f.fight.enemyNear(64.f, 64.f, 60.f)); // the party may rest beside it
+	for (const Character& c : f.party.members)
+		CHECK(c.health > 0);
+}
+
+TEST_CASE("monsters-fight-monsters: the last hit decides: the party's gives all the experience, the wolf's none") {
+	Feud f(35);
+	const std::int64_t before = f.experience();
+	SUBCASE("the wolf hurt it, the party kills it") {
+		f.watch(3.f);
+		REQUIRE(f.deer().alive());
+		REQUIRE(f.deer().health < 35);
+		f.body.z = f.deer().z - 1.5f; // beside it, the wolf behind it
+		f.body.x = f.deer().x;
+		f.fight.killNearest(f.who());
+		REQUIRE_FALSE(f.deer().alive());
+		CHECK(f.experience() > before);
+	}
+	SUBCASE("the party hurt it, the wolf kills it") {
+		f.party.members[0].doll[static_cast<size_t>(Slot::Ranged)].id = "bow";
+		int selected = 0;
+		static_cast<void>(f.fight.attack(f.who(), selected, 1, 0));
+		f.watch(15.f);
+		REQUIRE_FALSE(f.deer().alive());
+		CHECK(f.experience() == before);
+	}
+}
+
+TEST_CASE("monsters-fight-monsters: armour and resistance count between monsters") {
+	Feud f(30);
+	f.tables.monsters[1].resist[static_cast<size_t>(DamageType::Physical)] = IMMUNE;
+	f.watch(8.f);
+	CHECK(f.deer().alive());
+	CHECK(f.deer().health == 30);
+}
+
+TEST_CASE("monsters-fight-monsters: an archer's arrow and a caster's spell hit the monster they fly at") {
+	Feud f(500);
+	f.tables.monsters[0].shot = {0, 0, 7};
+	f.tables.monsters[0].shotRange = 20.f;
+	f.region.text.monsters[1].z = 36.f; // 14 m
+	SUBCASE("an arrow") {}
+	SUBCASE("a spell") {
+		f.tables.monsters[0].shotType = DamageType::Fire;
+		f.tables.monsters[0].shotName = "Fire breath";
+	}
+	f.here.clear();
+	f.enter("field");
+	const std::array<int, 4> before =
+		{f.party.members[0].health, f.party.members[1].health, f.party.members[2].health, f.party.members[3].health};
+	f.watch(2.5f);
+	CHECK(f.deer().health == 493);
+	for (size_t i = 0; i < before.size(); i++)
+		CHECK(f.party.members[i].health == before[i]);
+}
+
+TEST_CASE("monsters-fight-monsters: in turn mode a monster on another strikes in the round, one far off does not") {
+	const auto strikes = [](float z) {
+		Feud f(500, z);
+		f.watch(4.f, false); // the monsters' walk phase: no blows
+		REQUIRE(f.deer().health == 500);
+		const std::vector<int> strikers = f.fight.strikers(f.who());
+		for (const int i : strikers)
+			f.fight.strike(f.who(), i);
+		return std::pair{std::ranges::contains(strikers, 0), 500 - f.deer().health};
+	};
+	CHECK(strikes(50.f) == std::pair{true, 10});
+	CHECK(strikes(10.f) == std::pair{false, 0});
+}

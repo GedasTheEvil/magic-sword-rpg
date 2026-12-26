@@ -752,6 +752,19 @@ is a `baltic_guard`, a Leitis at the duke's castle a `leitis_guard`, far above t
 (they come back hostile), their corpses as any monster's. A villager is a monster: its right-click shows
 the monster info (plan monster-info), no tooltip of its own.
 
+**Monsters against monsters** (plan monsters-fight-monsters; the user, 2026-12-26: different kinds can attack each other): a
+monster has one target at a time, the party or another monster, and chases, bites, shoots and flees by the same rules. Whom it
+goes for of itself: the families in its row's `enemies` (monsters.tsv; empty on every kind of the shipped maps so far, only the
+test map test-foes has some), the nearest it sees; the party it noticed too goes first unless the enemy is 3 m nearer. It
+keeps its target until that is dead or lost, or somebody else hits it: whoever does becomes the target. Its calm kin that see
+the hit go for the attacker too (animals run). A blow rolls against the victim's `armour`, less its resistance. None of it turns
+anybody on the party. **Experience: the last hit decides** (the user): the party's killing blow (a drain, a spark, an arrow too)
+brings all of it, a monster's none, whoever hurt the victim before; the corpse and its loot are there either way, and only the
+party's own kill costs it standing in a sacred forest. A fight within 40 m is heard, its deaths told when seen ("Wolf kills
+Rat"); in turn mode those of them strike in the monsters' phase like the others, a fight farther off stands still. Monsters look for enemies
+only within 80 m of the party. One can fight for the party for some seconds (`Monster::fightsFor`): it leaves the party alone and goes for
+those that threaten it; no spell does it yet (Bound Will, plan [magic-grandmaster](plan/magic-grandmaster.feature.draft.opus.md)).
+
 **Fences and walls** (plan creatures-fences): what stops the party stops every creature on foot: monster, animal, walker;
 none is pushed through either. They go round by a gap (2 m is enough) or a gate; where there is none they come as near
 as they can and stand: a hunter looks at the party and can be shot, an animal going home waits at the fence. One that

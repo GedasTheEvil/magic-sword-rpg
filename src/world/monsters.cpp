@@ -39,9 +39,16 @@ bool flinches(const Monster& m) {
 	return flees(m.row->temper == Temper::Timid ? Nerve::Coward : m.row->nerve, m.health, m.row->hp);
 }
 
-// After the party, or at it.
+// Whether it looks for enemies among the monsters (plan monsters-fight-monsters).
+bool hunts(const Monster& m) { return m.fightsFor > 0.f || !m.row->enemies.empty(); }
+
+// After its foe, the party or a monster, or at it.
 bool after(const Monster& m) {
 	return m.state == MonsterState::Chase || m.state == MonsterState::Attack || m.state == MonsterState::Shoot;
+}
+
+Spot spotOf(const Monster& m) {
+	return {.x = m.x, .feet = m.y, .z = m.z, .eye = m.y + m.row->size * 0.5f, .unseen = false, .radius = m.radius};
 }
 
 } // namespace
@@ -259,8 +266,10 @@ void Monsters::callPack(const Monster& caller) {
 
 void Monsters::turnOn(Monster& m) {
 	m.lost = 0.f;
-	if (m.state == MonsterState::Dead)
+	if (m.state == MonsterState::Dead || m.fightsFor > 0.f)
 		return;
+	const bool shooting = m.state == MonsterState::Shoot && m.foe == THE_PARTY;
+	m.foe = THE_PARTY;
 	if (m.state == MonsterState::Lie || m.state == MonsterState::Rise) { // it stands up first (plan bog-dead)
 		m.hostile = true;
 		m.state = MonsterState::Rise;
@@ -274,7 +283,7 @@ void Monsters::turnOn(Monster& m) {
 	m.hostile = true;
 	if (flinches(m))
 		m.state = MonsterState::Flee;
-	else if (m.state != MonsterState::Shoot) // a hit does not spoil a shot under way (plan village-guards)
+	else if (!shooting) // a hit does not spoil a shot under way (plan village-guards)
 		m.state = MonsterState::Chase;
 }
 
@@ -285,13 +294,71 @@ void Monsters::fightBack(Monster& m) {
 		return;
 	}
 	m.lost = 0.f;
-	if (!after(m)) {
+	if (m.fightsFor <= 0.f && !onParty(m)) {
 		m.state = MonsterState::Chase;
+		m.foe = THE_PARTY;
 		m.forgetWay();
 	}
 }
 
-bool threatens(const Monster& m) { return m.alive() && (m.hostile || after(m)); }
+void Monsters::turnAt(Monster& m, int foe, bool struck) {
+	if (!m.alive())
+		return;
+	m.lost = 0.f;
+	if (m.state == MonsterState::Lie || m.state == MonsterState::Rise) { // it stands up first
+		m.state = MonsterState::Rise;
+		m.foe = foe;
+		return;
+	}
+	const bool scared = !struck || m.scared || m.state == MonsterState::Flee;
+	const bool runs = flinches(m) || (m.row->temper == Temper::Timid && scared);
+	if (!runs && after(m) && m.foe == foe)
+		return;
+	m.foe = foe;
+	m.state = runs ? MonsterState::Flee : MonsterState::Chase;
+	m.forgetWay();
+}
+
+bool Monsters::isEnemy(const Monster& a, const Monster& b) {
+	if (&a == &b || !b.alive() || b.state == MonsterState::Lie || b.state == MonsterState::Rise)
+		return false;
+	if (a.fightsFor > 0.f && b.fightsFor <= 0.f && threatens(b))
+		return true;
+	return std::ranges::contains(a.row->enemies, b.row->family);
+}
+
+int Monsters::nearestFoe(const MonsterGround& world, int i, float& away) const {
+	int best = THE_PARTY;
+	away = all[static_cast<size_t>(i)].row->sight;
+	for (size_t k = 0; k < all.size(); k++) {
+		const Monster& o = all[k];
+		if (!isEnemy(all[static_cast<size_t>(i)], o))
+			continue;
+		const Spot at = spotOf(o);
+		if (const float d = distanceTo(at, i); d < away && sees(world, i, at.x, at.eye, at.z)) {
+			best = static_cast<int>(k);
+			away = d;
+		}
+	}
+	return best;
+}
+
+Spot Monsters::targetOf(int i, const PartySpot& party) const {
+	const int foe = all[static_cast<size_t>(i)].foe;
+	return foe == THE_PARTY ? party : spotOf(all[static_cast<size_t>(foe)]);
+}
+
+void Monsters::dropFoe(Monster& m) const {
+	m.foe = THE_PARTY;
+	if (after(m) || m.state == MonsterState::Flee) {
+		m.state = MonsterState::Home;
+		m.forgetWay();
+	}
+}
+
+bool onParty(const Monster& m) { return after(m) && m.foe == THE_PARTY; }
+
+bool threatens(const Monster& m) { return m.alive() && m.fightsFor <= 0.f && (m.hostile || onParty(m)); }
 
 bool hasCondition(const Monster& m, MonsterCondition c) { return m.timers[static_cast<size_t>(c)] > 0.f; }
 
@@ -353,13 +420,14 @@ int wasteTicks(float left, float seconds) {
 }
 } // namespace
 
-bool Monsters::hit(const MonsterGround& world, int i, int damage) {
+bool Monsters::hit(const MonsterGround& world, int i, int damage, int by) {
 	Monster& m = all[static_cast<size_t>(i)];
 	if (!m.alive())
 		return false;
-	if (!m.struck) { // plan reputation: who began
+	const bool byParty = by == THE_PARTY;
+	if (byParty && !m.struck) { // plan reputation: who began
 		m.struck = true;
-		m.prey = !after(m);
+		m.prey = !onParty(m);
 	}
 	m.health -= std::max(damage, 0);
 	if (damage > 0) {
@@ -371,20 +439,33 @@ bool Monsters::hit(const MonsterGround& world, int i, int damage) {
 	}
 	if (m.health <= 0) {
 		kill(i);
-	} else
+	} else if (byParty)
 		fightBack(m);
+	else
+		turnAt(m, by, true);
 	// Those near that see it join: its kind turns hostile (a peaceful one's too), the hostile ones come; an animal's
 	// kind runs, but for those already fighting for themselves (plan animals-fight-back).
 	for (size_t j = 0; j < all.size(); j++) {
 		Monster& o = all[j];
-		if (static_cast<int>(j) == i || !o.alive() || !sees(world, static_cast<int>(j), m.x, m.y + 0.5f, m.z))
+		if (static_cast<int>(j) == i || static_cast<int>(j) == by || !o.alive() || o.fightsFor > 0.f ||
+			!sees(world, static_cast<int>(j), m.x, m.y + 0.5f, m.z))
 			continue;
+		const bool fights = after(o) || o.state == MonsterState::Flee;
+		if (!byParty) { // its calm kin go for the one that struck, the others have their own fight
+			if (o.row->family == m.row->family && !fights)
+				turnAt(o, by, false);
+			continue;
+		}
 		if (o.row->temper == Temper::Timid && after(o))
 			continue;
 		if (o.row->family == m.row->family || o.hostile) {
-			if (!o.struck && !after(o)) { // it comes because the party struck the other one
+			if (!o.struck && !onParty(o)) { // it comes because the party struck the other one
 				o.struck = true;
 				o.prey = m.prey;
+			}
+			if (after(o) && o.foe != THE_PARTY) { // it ends its own fight first
+				o.hostile = true;
+				continue;
 			}
 			turnOn(o);
 		}
@@ -566,6 +647,7 @@ void Monsters::think(
 	std::vector<MonsterEvent>& events
 ) {
 	const MonsterRow& row = *m.row;
+	const bool forParty = m.fightsFor > 0.f; // plan monsters-fight-monsters
 	const float toParty = distanceTo(party, i);
 	const bool seen = !party.unseen && sees(world, i, party.x, party.eye, party.z);
 	if (m.state == MonsterState::Flee)
@@ -573,7 +655,7 @@ void Monsters::think(
 	else if (m.state == MonsterState::Idle || m.state == MonsterState::Wander)
 		m.scared = false;
 	if (m.state == MonsterState::Lie) { // hidden until the party comes near (plan bog-dead)
-		if (m.hostile && seen && toParty <= row.rise && !flees(m)) {
+		if (m.hostile && !forParty && seen && toParty <= row.rise && !flees(m)) {
 			m.state = MonsterState::Rise;
 			events.push_back({MonsterEvent::Kind::Noticed, i});
 		}
@@ -592,9 +674,10 @@ void Monsters::think(
 			m.state = MonsterState::Flee;
 			m.forgetWay();
 		}
+		m.foe = THE_PARTY; // the party's spells are what it fears
 		m.strayed = true;
 	} else if (calmed(m) ||
-			   (party.unseen && after(m))) { // home, the party forgotten (plans monster-conditions, magic-master)
+			   (party.unseen && onParty(m))) { // home, the party forgotten (plans monster-conditions, magic-master)
 		if (after(m) || m.state == MonsterState::Flee) {
 			m.state = MonsterState::Home;
 			m.forgetWay();
@@ -609,14 +692,27 @@ void Monsters::think(
 	const bool calm = !flees(m) && !calmed(m) &&
 					  (m.state == MonsterState::Idle || m.state == MonsterState::Wander ||
 					   m.state == MonsterState::Home);
+	const bool territorial = row.temper == Temper::Territorial && toParty <= row.reach * 2.f && !party.unseen;
+	const bool notices = !forParty && row.temper != Temper::Timid && ((m.hostile && seen) || territorial);
+	const bool looks = calm && hunts(m) && !flinches(m) && toParty <= FOE_NEAR;
+	if (looks)
+		m.foeLook -= seconds;
+	if (looks && m.foeLook <= 0.f) {
+		m.foeLook = FOE_LOOK;
+		float away = 0.f;
+		if (const int foe = nearestFoe(world, i, away); foe != THE_PARTY && (!notices || toParty > away + FOE_PARTY)) {
+			turnAt(m, foe, true);
+			return; // its way there from the next step on
+		}
+	}
 	if (calm && row.temper == Temper::Timid) {
 		if (row.shy > 0.f && seen && toParty <= row.shy) {
 			m.state = MonsterState::Flee;
 			m.forgetWay();
 		}
 	} else if (calm) {
-		const bool territorial = row.temper == Temper::Territorial && toParty <= row.reach * 2.f && !party.unseen;
-		if ((m.hostile && seen) || territorial) {
+		if (notices) {
+			m.foe = THE_PARTY;
 			m.state = flinches(m) ? MonsterState::Flee : MonsterState::Chase;
 			m.lost = 0.f;
 			m.forgetWay();
@@ -630,8 +726,9 @@ void Monsters::think(
 		const bool inSight = !target.unseen && sees(world, i, target.x, target.eye, target.z);
 		const float away = distanceTo(target, i);
 		m.lost = inSight ? 0.f : m.lost + seconds;
-		const bool strayed = !m.hostile && row.temper != Temper::Timid &&
-							 planDistance(m.homeX, m.homeZ, target.x, target.z) > m.wander + TERRITORY + row.reach * 2.f;
+		const bool holds = !m.hostile && row.temper != Temper::Timid && (m.foe == THE_PARTY || !hunts(m));
+		const bool strayed = holds && planDistance(m.homeX, m.homeZ, target.x, target.z) >
+										  m.wander + TERRITORY + row.reach * 2.f;
 		if (flinches(m)) {
 			m.state = MonsterState::Flee;
 			m.forgetWay();
@@ -777,9 +874,18 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 				m.state = MonsterState::Chase;
 			continue;
 		}
-		const Spot& target = party;
+		const bool engaged = after(m) || m.state == MonsterState::Flee || m.state == MonsterState::Rise;
+		const bool spell = m.fightsFor > 0.f; // it leaves the party alone; once it is over it goes home first
+		m.fightsFor = std::max(0.f, m.fightsFor - seconds);
+		const bool foeDead = m.foe != THE_PARTY && !all[static_cast<size_t>(m.foe)].alive();
+		if (foeDead || (spell && (m.fightsFor <= 0.f || onParty(m))))
+			dropFoe(m);
+		else if (!engaged)
+			m.foe = THE_PARTY;
+		Spot target = targetOf(i, party);
 		const size_t before = events.size();
 		think(world, m, party, target, seconds, rng, i, events);
+		target = targetOf(i, party); // it may have picked another
 		if (events.size() > before && m.row->pack)
 			callPack(m);
 		const MonsterRow& row = *m.row;
@@ -824,7 +930,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 				aimHeight = swoop - ground0;
 			const bool down = !m.aloft || row.hover > 0.f || std::abs(m.y - swoop) < 0.5f;
 			if (m.ready <= 0.f && down) {
-				events.push_back({MonsterEvent::Kind::Bite, i});
+				events.push_back({MonsterEvent::Kind::Bite, i, m.foe});
 				m.ready = m.recovery * recoveryFactor(m);
 			}
 			break;
@@ -834,7 +940,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			const float before = m.timer;
 			m.timer = std::max(0.f, m.timer - seconds);
 			if (before > SHOT_AFTER && m.timer <= SHOT_AFTER)
-				events.push_back({MonsterEvent::Kind::Shot, i});
+				events.push_back({MonsterEvent::Kind::Shot, i, m.foe});
 			break;
 		}
 		case MonsterState::Flee:

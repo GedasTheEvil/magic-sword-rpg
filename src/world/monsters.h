@@ -59,6 +59,11 @@ constexpr float WASTE_TICK = 3.f; // ...its health lost once every so many secon
 constexpr float SHOT_SECONDS = 1.2f; // a shot with the bow, drawn to lowered (plan village-guards)...
 constexpr float SHOT_AFTER = 0.4f; // ...the arrow leaves this long before its end
 constexpr float PACK_CALL = 25.f; // metres round a pack's one that notices the party its kin come along (plan wolves)
+// Plan monsters-fight-monsters.
+constexpr float FOE_LOOK = 0.4f; // seconds between two looks for an enemy among the monsters...
+constexpr float FOE_NEAR = 80.f; // ...while the party is this near, metres
+constexpr float FOE_PARTY =
+	3.f; // metres nearer an enemy has to be than the party it noticed too, to be taken before it
 constexpr float RISE_SECONDS = 2.4f; // from lying in the mud to standing (plan bog-dead)
 // Plan monster-conditions.
 constexpr float SLOWED_RECOVERY = 2.f; // a slowed one waits this many times longer between two bites
@@ -122,13 +127,16 @@ enum class MonsterState : std::uint8_t { Idle, Wander, Chase, Attack, Flee, Home
 struct Monster;
 // The queries the AI, the fight and the info screen use, never the timers themselves.
 [[nodiscard]] bool hasCondition(const Monster& m, MonsterCondition c);
-[[nodiscard]] bool threatens(const Monster& m); // hostile, or after the party just now (an animal that fights back)
+[[nodiscard]] bool onParty(const Monster& m); // chasing, attacking or shooting at the party
+[[nodiscard]] bool threatens(const Monster& m); // hostile, or on the party just now (an animal that fights back)
 [[nodiscard]] bool canAct(const Monster& m); // it may bite or shoot (turned, stunned, calmed ...: it does not)
 [[nodiscard]] bool helpless(const Monster& m); // stunned or held: it stands where it is
 [[nodiscard]] float speedFactor(const Monster& m); // the share of its speed it walks at
 [[nodiscard]] float recoveryFactor(const Monster& m); // how much longer it waits between two bites
 [[nodiscard]] bool flees(const Monster& m); // turned or frightened: it flees while the party is in sight
 [[nodiscard]] bool calmed(const Monster& m); // it leaves the party alone and does not notice it
+
+constexpr int THE_PARTY = -1; // a monster's foe, or who struck it: the party, not a monster's index
 
 struct Monster {
 	const MonsterRow* row = nullptr;
@@ -153,6 +161,13 @@ struct Monster {
 	// Plan reputation (a sacred forest's animals): whether the party struck it or its kind (`struck`), and did so
 	// before it went for the party (`prey`).
 	bool struck = false, prey = false;
+	// Plan monsters-fight-monsters: whom it chases, attacks, shoots at or flees (its state): a monster's index or
+	// THE_PARTY.
+	int foe = THE_PARTY;
+	float foeLook = 0.f; // seconds until it looks for an enemy again
+	// Seconds it still fights for the party: it leaves the party alone and goes for those that threaten it. No spell
+	// casts it yet (Bound Will, plan magic-grandmaster).
+	float fightsFor = 0.f;
 	float ready = 0.f; // seconds until it can bite again
 	float lost = 0.f; // seconds since it last saw the party, chasing
 	float timer = 0.f; // seconds left of a pause (idle), the death clip (dead), a shot (shoot)
@@ -208,12 +223,13 @@ struct Spot {
 };
 using PartySpot = Spot; // the party's
 
-// What a monster did in one update, for the game: a bite to roll, a sound to play.
+// What a monster did in one update, for the game: a bite to roll (`foe`: at whom), a sound to play.
 struct MonsterEvent {
 	// Wasted: a drain killed it (plan alchemy-elements); Shot: its arrow leaves (plan village-guards).
 	enum class Kind : std::uint8_t { Bite, Noticed, Wasted, Shot };
 	Kind kind = Kind::Bite;
 	int monster = 0; // its index
+	int foe = THE_PARTY;
 };
 
 class Monsters {
@@ -234,7 +250,13 @@ class Monsters {
 	update(const MonsterGround& world, const Ground& ground, const PartySpot& party, float seconds, Rng& rng);
 	// A blow of `damage` on monster i: its health down, the hurt flash; it and those near that see it turn on the party
 	// (a peaceful one's kind turns hostile; an animal fights back or flees, its kind flees). True when it died.
-	bool hit(const MonsterGround& world, int i, int damage);
+	// `by` a monster (plan monsters-fight-monsters): it and its calm kin near go for that one, or flee it; nobody turns
+	// on the party for it.
+	bool hit(const MonsterGround& world, int i, int damage, int by = THE_PARTY);
+	// Where the one monster i is after stands: a monster, else the party.
+	[[nodiscard]] Spot targetOf(int i, const PartySpot& party) const;
+	// Whether monster `a` attacks monster `b` where it sees it: its row's `enemies`, or `a` fights for the party.
+	[[nodiscard]] static bool isEnemy(const Monster& a, const Monster& b);
 	// Monster m joins the fight hostile, on the party at once (a villager attacked, plan village-walkers); its key as
 	// given. Returns its index.
 	int join(Monster m);
@@ -286,13 +308,17 @@ class Monsters {
 		float speed,
 		float seconds
 	);
-	void
-	flee(const MonsterGround& world, const Ground& ground, Monster& m, const Spot& from, float seconds) const;
+	void flee(const MonsterGround& world, const Ground& ground, Monster& m, const Spot& from, float seconds) const;
 	// Where it flees to when straight away is shut: the way that brings it farthest; none: cornered.
 	[[nodiscard]] std::optional<PlanPoint> wayOut(const Monster& m, const Spot& from) const;
 	static void turnOn(Monster& m);
 	// The one struck: turnOn, but an animal with half its health or more left goes for the party.
 	static void fightBack(Monster& m);
+	// Goes for monster `foe`, or runs from it (its nerve; an animal: a mere witness, not `struck`, always).
+	static void turnAt(Monster& m, int foe, bool struck);
+	// The nearest enemy monster i sees, its distance to `away`; THE_PARTY: none.
+	[[nodiscard]] int nearestFoe(const MonsterGround& world, int i, float& away) const;
+	void dropFoe(Monster& m) const; // its foe is dead, or its fight for the party over: it goes home
 	// The calm ones of its family near the pack monster that just noticed the party come along (plan wolves).
 	void callPack(const Monster& caller);
 };

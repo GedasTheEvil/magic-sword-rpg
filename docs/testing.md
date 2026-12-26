@@ -106,6 +106,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `training-hall` | Gedgaudas trains the selected character's next level for gold, up to 10; refuses without the experience (plan training-hall) |
 | `archer-practice` | the hill fort's archer shoots at his target, the arrows stick in it (plan archer-practice) |
 | `animals-fight-back` | a cow in Pagirys' pen struck lightly butts the party, below half its health it runs (plan animals-fight-back) |
+| `monsters-fight-monsters` | wolves and rats on test-foes fight each other, the party is left alone (plan monsters-fight-monsters) |
 | `village-guards` | a guard of Laumkiemis shot at: he shoots back, then comes nearer (plan village-guards) |
 | `coach` | the coach from Laumkiemis' stable to Kernavė's: 30 gold, a day, no food; the next day's to Medvėgalis refused to a short purse (plan coach) |
 | `coach-medvegalis` | Kernavė's two rides: to Medvėgalis 2 days for 40 gold, and back (plan coach-medvegalis) |

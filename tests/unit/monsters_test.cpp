@@ -819,3 +819,156 @@ TEST_CASE("monster-conditions: renewed, never added to; each further one half as
 	both.suffer(MonsterCondition::Frightened, 9.f);
 	CHECK_FALSE(calmed(both));
 }
+
+// --- Monsters against monsters (plan monsters-fight-monsters) ---
+
+namespace {
+
+MonsterRow foeRow(const char* family, const char* enemy, Temper temper = Temper::Peaceful) {
+	MonsterRow row = ratRow(family, temper);
+	row.family = family;
+	if (enemy != nullptr)
+		row.enemies = {enemy};
+	return row;
+}
+
+const PartySpot FAR_OFF = partyAt(60.f, 100.f); // out of every one's sight, near enough for them to look about
+
+// A wolf and a deer 8 m apart.
+struct Hunt : World {
+	explicit Hunt(MonsterRow deer = foeRow("deer", nullptr), Temper wolf = Temper::Peaceful)
+		: World({foeRow("wolf", "deer", wolf), std::move(deer)}, {{"wolf", 60.f, 60.f}, {"deer", 60.f, 52.f}}) {}
+	Monster& wolf() { return monsters.all[0]; }
+	Monster& deer() { return monsters.all[1]; }
+	void hit(int i, int damage, int by) { monsters.hit(MonsterGround(region), i, damage, by); }
+};
+
+int bitesAt(const std::vector<MonsterEvent>& events, int monster, int foe) {
+	return static_cast<int>(std::ranges::count_if(events, [&](const MonsterEvent& e) {
+		return e.kind == MonsterEvent::Kind::Bite && e.monster == monster && e.foe == foe;
+	}));
+}
+
+} // namespace
+
+TEST_CASE("monsters-fight-monsters: one goes for the enemy it sees and bites it; the party is left out of it") {
+	Hunt w;
+	const std::vector<MonsterEvent> seen = w.run(FAR_OFF, 6.f);
+	CHECK(bitesAt(seen, 0, 1) > 0);
+	CHECK(bitesAt(seen, 0, THE_PARTY) == 0);
+	CHECK(w.wolf().foe == 1);
+	CHECK_FALSE(onParty(w.wolf()));
+	CHECK_FALSE(threatens(w.wolf()));
+	CHECK(w.monsters.distanceTo({w.deer().x, 0.f, w.deer().z}, 0) > 0.2f); // it stops short of it
+}
+
+TEST_CASE("monsters-fight-monsters: without enemies, or with the party far away, nobody fights") {
+	Hunt w;
+	SUBCASE("no enemies") { w.tables.monsters[0].enemies.clear(); }
+	SUBCASE("the party far away") {}
+	const PartySpot party = w.tables.monsters[0].enemies.empty() ? FAR_OFF : partyAt(125.f, 125.f);
+	CHECK(w.run(party, 5.f).empty());
+	CHECK(w.wolf().foe == THE_PARTY);
+}
+
+TEST_CASE(
+	"monsters-fight-monsters: the one bitten turns on the biter, its calm kin too; an animal runs, its kin first"
+) {
+	SUBCASE("a peaceful one") {
+		Hunt w;
+		w.hit(1, 1, 0);
+		CHECK(w.deer().state == MonsterState::Chase);
+		CHECK(w.deer().foe == 0);
+		CHECK_FALSE(w.deer().hostile);
+		CHECK_FALSE(w.deer().struck); // not by the party: no prey of its (plan reputation)
+	}
+	SUBCASE("a timid one: fights at half its health or more, below that it runs from the biter") {
+		Hunt w(foeRow("deer", nullptr, Temper::Timid));
+		w.hit(1, 1, 0);
+		CHECK(w.deer().state == MonsterState::Chase);
+		w.hit(1, 12, 0);
+		CHECK(w.deer().state == MonsterState::Flee);
+		CHECK(w.deer().foe == 0);
+		const float before = w.deer().z;
+		w.wolf().state = MonsterState::Idle;
+		w.run(FAR_OFF, 0.5f);
+		CHECK(w.deer().z < before); // the wolf is south of it
+	}
+	SUBCASE("its kin") {
+		World w(
+			{foeRow("wolf", nullptr), foeRow("deer", nullptr), foeRow("hare", nullptr, Temper::Timid)},
+			{{"wolf", 60.f, 60.f}, {"deer", 60.f, 56.f, 2, 2.f}, {"hare", 56.f, 60.f, 2, 2.f}}
+		);
+		w.monsters.hit(MonsterGround(w.region), 1, 1, 0);
+		CHECK(w.monsters.all[2].state == MonsterState::Chase);
+		CHECK(w.monsters.all[2].foe == 0);
+		CHECK(w.monsters.all[3].state == MonsterState::Idle); // no kin of the deer's
+		w.monsters.hit(MonsterGround(w.region), 3, 1, 0);
+		CHECK(w.monsters.all[4].state == MonsterState::Flee);
+	}
+}
+
+TEST_CASE("monsters-fight-monsters: the party goes before an enemy as near, a much nearer enemy before the party") {
+	const auto takes = [](float partyZ) {
+		Hunt w(foeRow("deer", nullptr), Temper::Hostile);
+		w.run(partyAt(60.f, partyZ), 0.1f);
+		REQUIRE(w.wolf().state == MonsterState::Chase);
+		return w.wolf().foe;
+	};
+	CHECK(takes(68.f) == THE_PARTY); // 8 m, as the deer
+	CHECK(takes(74.f) == 1); // 14 m
+}
+
+TEST_CASE("monsters-fight-monsters: a hit by the party turns it from its fight, its kin finish theirs") {
+	World w(
+		{foeRow("wolf", "deer"), foeRow("deer", nullptr)},
+		{{"wolf", 60.f, 60.f, 2, 2.f}, {"deer", 60.f, 54.f, 2, 2.f}}
+	);
+	w.run(FAR_OFF, 1.f);
+	REQUIRE(w.monsters.all[0].foe >= 2);
+	REQUIRE(w.monsters.all[1].foe >= 2);
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	CHECK(onParty(w.monsters.all[0]));
+	CHECK(w.monsters.all[1].foe >= 2);
+	CHECK(w.monsters.all[1].hostile); // it comes once its own fight is over
+}
+
+TEST_CASE("monsters-fight-monsters: its foe dead or out of sight for long, it goes home") {
+	Hunt w;
+	w.run(FAR_OFF, 1.f);
+	REQUIRE(w.wolf().foe == 1);
+	SUBCASE("dead") { w.monsters.kill(1); }
+	SUBCASE("lost") {
+		w.deer().x = 120.f;
+		w.deer().z = 5.f;
+	}
+	w.run(FAR_OFF, MonsterTuning::GIVE_UP + 30.f);
+	CHECK(w.wolf().foe == THE_PARTY);
+	CHECK((w.wolf().state == MonsterState::Idle || w.wolf().state == MonsterState::Wander));
+}
+
+TEST_CASE("monsters-fight-monsters: an archer shoots at its foe") {
+	MonsterRow archer = archerRow();
+	archer.temper = Temper::Peaceful;
+	archer.family = "archer";
+	archer.enemies = {"rat"};
+	World w({archer, ratRow("rat", Temper::Peaceful)}, {{"archer", 60.f, 60.f}, {"rat", 60.f, 48.f}});
+	const std::vector<MonsterEvent> seen = w.run(FAR_OFF, 2.f);
+	CHECK(shots(seen) == 1);
+	CHECK(std::ranges::any_of(seen, [](const MonsterEvent& e) {
+		return e.kind == MonsterEvent::Kind::Shot && e.foe == 1;
+	}));
+}
+
+TEST_CASE("monsters-fight-monsters: one that fights for the party leaves it alone, goes for its enemies, for a time") {
+	World w({ratRow("rat", Temper::Hostile)}, {{"rat", 60.f, 60.f}, {"rat", 60.f, 54.f}});
+	const PartySpot party = partyAt(60.f, 64.f);
+	Monster& ours = w.monsters.all[0];
+	ours.fightsFor = 3.f;
+	CHECK_FALSE(threatens(ours));
+	const std::vector<MonsterEvent> seen = w.run(party, 2.9f);
+	CHECK(bitesAt(seen, 0, THE_PARTY) == 0);
+	CHECK(ours.foe == 1);
+	w.monsters.kill(1);
+	CHECK(bitesAt(w.run(party, 5.f), 0, THE_PARTY) > 0); // over: the party's enemy again
+}

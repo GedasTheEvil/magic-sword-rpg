@@ -1,0 +1,15 @@
+# monsters-fight-monsters: wolves and rats, each other's enemies on test-foes, fight; nobody touches the party. (A small window.)
+map test-foes
+size 960x540
+at 78 63
+face 90
+time 11:00
+weather clear
+wait 5s
+shot fight
+expect alive < 12
+expect hostile == 0
+expect hp 1 >= 1
+wait 5s
+shot after
+expect hostile == 0

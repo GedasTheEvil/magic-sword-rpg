@@ -1,0 +1,27 @@
+# test-foes: wolves and rats that are each other's enemies (plan monsters-fight-monsters; the ground is test-animals').
+region test-foes
+music none # plan map-music
+heights heights.png scale 0.01 base -20
+surfaces surfaces.png
+surface 0 grass
+surface 1 dirt
+surface 2 sand
+surface 3 road
+surface 4 rock
+surface 5 lakebed
+surface 6 field
+surface 7 forest
+surface 8 moss
+water 0
+start 64 92 yaw 0
+
+# flat spot (a town): 64 64 radius 48
+
+# edge north|east|south|west REGION DAYS
+# decor ID X Z [yaw DEG]  (forests and house sets: tools/map/decor.py)
+# monster ID X Z [count N] [radius METRES]
+# door X Z screen ID  |  door X Z map NAME entrance ID
+
+# Three wolves in the north, nine rats 14 m south of them: they see each other at once.
+monster test_wolf 64 56 count 3 radius 4 wander 3
+monster test_rat 64 70 count 9 radius 4 wander 3
