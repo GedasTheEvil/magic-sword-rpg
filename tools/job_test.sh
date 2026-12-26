@@ -51,19 +51,20 @@ for secs in 100 110; do
 done
 
 # A deadline: 124 in time, the job runs on, no waiter left behind.
-run 0 start slow -- sleep 30
+slow=slow-$$ # its own name: another make check may run this test at the same time
+run 0 start "$slow" -- sleep 30
 t0=$SECONDS
-run 124 wait slow 1
-[ $((SECONDS - t0)) -le 3 ] || fail "wait slow 1 took $((SECONDS - t0)) s"
-[[ $out == running:* ]] || fail "wait slow: $out"
-pgrep -f "job.sh wait slow" >/dev/null && fail "a waiter was left behind"
+run 124 wait "$slow" 1
+[ $((SECONDS - t0)) -le 3 ] || fail "wait $slow 1 took $((SECONDS - t0)) s"
+[[ $out == running:* ]] || fail "wait $slow: $out"
+pgrep -f "job.sh wait $slow" >/dev/null && fail "a waiter was left behind"
 
 # start refuses a running name; a finished one moves to NAME.prev.
-run 2 start slow -- true
+run 2 start "$slow" -- true
 run 0 start ok -- true
 [ -f "$JOB_DIR/ok.prev/exit" ] || fail "ok.prev missing"
-run 0 stop slow
-[ "$(cat "$JOB_DIR/slow/exit")" = 143 ] || fail "stop: exit $(cat "$JOB_DIR/slow/exit")"
+run 0 stop "$slow"
+[ "$(cat "$JOB_DIR/$slow/exit")" = 143 ] || fail "stop: exit $(cat "$JOB_DIR/$slow/exit")"
 
 # kill -9 leaves no exit file: died.
 run 0 start hard -- sleep 30

@@ -1,5 +1,5 @@
-# town-horses: a horse in the shafts of its coach blocks the way; hit, it bolts, the wagon stays, and the party walks
-# through where the horse stood. (Few frames, a small window: the fur is dear to draw in software.)
+# town-horses: a horse in the shafts of its coach blocks the way; hit, it butts back (plan animals-fight-back),
+# below half its health it bolts, the wagon stays, and the party walks through where the horse stood. (Few frames, a small window: the fur is dear to draw in software.)
 map test-animals
 size 320x180
 at 87.15 77
@@ -8,12 +8,28 @@ time 11:00
 weather clear
 wait 2
 key Q
-wait 2
+wait 500ms
+expect hostile == 1
 key Q
-wait 2
+wait 700ms
 key Q
-wait 2
+wait 700ms
 key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
 wait 300ms
 expect hostile == 0
 shot bolted
