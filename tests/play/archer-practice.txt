@@ -1,0 +1,6 @@
+# Plan archer-practice: in the hill fort Ąžuolkalnis; Vykintas shoots at his target, west of him.
+map pagirys
+at 104 113
+face 40
+time 11:00
+weather clear

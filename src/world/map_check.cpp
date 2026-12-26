@@ -20,6 +20,7 @@
 #include "spell_marks.h"
 #include "walk_grid.h"
 #include "people_row.h"
+#include "walkers.h"
 
 namespace {
 
@@ -463,6 +464,29 @@ void checkChestReach(const Reach& reach, const PlacedChest& c, float y, MapError
 		errors.add(c.line, "chest " + c.id + " at " + at(c.x, c.z) + " is out of reach");
 }
 
+// A practising archer's line of flight (plan archer-practice): over the ground, past every box but the target's.
+void checkFlight(
+	const Region& region,
+	const std::vector<Obstacle>& obstacles,
+	const PlacedWalker& w,
+	const std::pair<float, float>& target,
+	MapErrors& errors
+) {
+	const auto [tx, tz] = target;
+	const float y = region.heightAt(w.x, w.z) + WalkerTuning::FACE_HEIGHT;
+	const float ty = region.heightAt(tx, tz) + WalkerTuning::FACE_HEIGHT;
+	const float d = std::max(std::hypot(tx - w.x, ty - y, tz - w.z), 0.01f);
+	bool clear = MonsterGround(region).clear(w.x, y, w.z, tx, ty, tz);
+	for (const Obstacle& o : obstacles) {
+		if (std::hypot(o.x - tx, o.z - tz) < 0.5f)
+			continue;
+		const std::optional<float> hit = o.rayHit(w.x, y, w.z, (tx - w.x) / d, (ty - y) / d, (tz - w.z) / d);
+		clear = clear && (!hit || *hit > d);
+	}
+	if (!clear)
+		errors.add(w.line, "walker " + w.id + "'s practice: something stands in the line of flight to " + at(tx, tz));
+}
+
 // The creatures and the walls (plan creatures-fences), on the walk grid they go by in the game: a walker's way from
 // each point of its path to the next with no gap in what stands between, a creature placed in a wall.
 void checkCreatures(const Region& region, const std::vector<Obstacle>& obstacles, MapErrors& errors) {
@@ -487,6 +511,9 @@ void checkCreatures(const Region& region, const std::vector<Obstacle>& obstacles
 		if (grid.inWall(w.x, w.z))
 			errors.add(w.line, "walker " + w.id + " at " + at(w.x, w.z) + " stands in a wall");
 	}
+	for (const PlacedWalker& w : region.text.walkers) // plan archer-practice
+		if (w.practice)
+			checkFlight(region, obstacles, w, *w.practice, errors);
 	for (const PlacedMonster& m : region.text.monsters)
 		if (grid.inWall(m.x, m.z))
 			errors.add(m.line, "monster " + m.id + " at " + at(m.x, m.z) + " stands in a wall");

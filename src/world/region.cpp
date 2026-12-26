@@ -4,6 +4,7 @@
 #include "decor_row.h"
 #include "item_row.h"
 #include "people_row.h"
+#include "monster_row.h"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -112,11 +113,13 @@ bool readPath(std::string_view word, std::vector<std::pair<float, float>>& out) 
 }
 
 void readWalker(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "walker ID X Z [radius METRES] [path X,Z;X,Z...] [yaw DEG]");
+	LineReader r(line, errors, "walker ID X Z [radius METRES] [path X,Z;X,Z...] [yaw DEG] [practice X,Z]");
 	PlacedWalker w{r.word(1), r.number(2, "x"), r.number(3, "z"), r.optionNumber("radius", 0.f), {}, line.number};
 	const std::string path = r.optionWord("path", "");
 	if (!r.optionWord("yaw", "").empty())
 		w.yaw = r.optionNumber("yaw", 0.f);
+	const std::string practice = r.optionWord("practice", "");
+	std::vector<std::pair<float, float>> target;
 	if (!r.ok())
 		return;
 	if (w.radius < 0.f)
@@ -127,8 +130,15 @@ void readWalker(const MapLine& line, RegionText& text, MapErrors& errors) {
 		errors.add(line.number, "a walker has a radius or a path, not both");
 	else if (w.yaw && (!w.path.empty() || w.radius > 0.f))
 		errors.add(line.number, "a yaw is for a walker that stands (no radius, no path)");
-	else
+	else if (!practice.empty() && (!readPath(practice, target) || target.size() != 1))
+		errors.add(line.number, "practice must be the target's point X,Z (practice 10,20)");
+	else if (!practice.empty() && (!w.path.empty() || w.radius > 0.f || w.yaw))
+		errors.add(line.number, "practice is for a walker that stands (no radius, no path, no yaw)");
+	else {
+		if (!target.empty())
+			w.practice = target.front();
 		text.walkers.push_back(w);
+	}
 }
 
 void readDoor(const MapLine& line, RegionText& text, MapErrors& errors) {
@@ -264,6 +274,27 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 	return text;
 }
 
+namespace {
+
+// Plan archer-practice: a decor stands at the target's point; the walker fights as an archer, whose model has the
+// shot's clip (monsters.tsv, shot_range).
+void checkPractice(
+	const RegionText& text,
+	const PlacedWalker& w,
+	const std::pair<float, float>& target,
+	const NpcRow& row,
+	const Tables& tables,
+	MapErrors& errors
+) {
+	const auto [x, z] = target;
+	if (std::ranges::none_of(text.decor, [&](const PlacedDecor& d) { return std::hypot(d.x - x, d.z - z) < 0.5f; }))
+		errors.add(w.line, "walker " + w.id + "'s practice: no decor stands there");
+	if (const MonsterRow* fights = tables.monster(row.fights); fights == nullptr || fights->shotRange <= 0.f)
+		errors.add(w.line, "walker " + w.id + "'s practice: '" + row.fights + "' (npcs.tsv fights) is no archer");
+}
+
+} // namespace
+
 void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& errors) {
 	checkFaction(text.header, tables, errors);
 	for (const PlacedDecor& d : text.decor)
@@ -278,6 +309,8 @@ void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& err
 			errors.add(w.line, "unknown walker '" + w.id + "' (not in npcs.tsv)");
 		else if (row->model.empty())
 			errors.add(w.line, "'" + w.id + "' has no model in npcs.tsv: not a walker");
+		else if (w.practice)
+			checkPractice(text, w, *w.practice, *row, tables, errors);
 	}
 	for (const PlacedForage& f : text.forage) {
 		const ItemRow* row = tables.item(f.item);

@@ -336,20 +336,22 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) const {
 			continue;
 		show(i);
 	}
+	for (const FightState::Missile& m : state_.missiles())
+		if (!m.glows()) // drawSpells
+			drawArrow({m.x, m.y, m.z}, {m.dx, m.dy, m.dz});
+}
+
+void Fight::drawArrow(const std::array<float, 3>& at, const std::array<float, 3>& way) const {
 	if (!arrow_)
 		return;
-	for (const FightState::Missile& m : state_.missiles()) {
-		if (m.glows())
-			continue; // drawSpells
-		gMv.push();
-		gMv.translate(m.x, m.y, m.z);
-		gMv.rotate(degrees(std::atan2(m.dx, m.dz)), 0.f, 1.f, 0.f);
-		// The model lies along its y: turned onto the flight, up or down by its slope.
-		gMv.rotate(90.f - degrees(std::asin(std::clamp(m.dy, -1.f, 1.f))), 1.f, 0.f, 0.f);
-		gMv.scale(ARROW_LENGTH, ARROW_LENGTH, ARROW_LENGTH);
-		arrow_->Show(AnimPlayback{}, arrowTexture_.ID());
-		gMv.pop();
-	}
+	gMv.push();
+	gMv.translate(at[0], at[1], at[2]);
+	gMv.rotate(degrees(std::atan2(way[0], way[2])), 0.f, 1.f, 0.f);
+	// The model lies along its y: turned onto the flight, up or down by its slope.
+	gMv.rotate(90.f - degrees(std::asin(std::clamp(way[1], -1.f, 1.f))), 1.f, 0.f, 0.f);
+	gMv.scale(ARROW_LENGTH, ARROW_LENGTH, ARROW_LENGTH);
+	arrow_->Show(AnimPlayback{}, arrowTexture_.ID());
+	gMv.pop();
 }
 
 void Fight::drawGhosts(float eyeX, float eyeZ) const {

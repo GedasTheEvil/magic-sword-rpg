@@ -531,6 +531,8 @@ void DrawScene(
 		const FrameTimer::Scope timed(Perf::Pass::Creatures);
 		fight.draw(cam.body.x, cam.body.z, aheadX, aheadZ);
 		villagers.draw(cam.body.x, cam.body.z, aheadX, aheadZ);
+		for (const PracticeArrow& arrow : villagers.arrows()) // plan archer-practice
+			fight.drawArrow(arrow.at, arrow.way);
 	}
 	{
 		const FrameTimer::Scope timed(Perf::Pass::Water);

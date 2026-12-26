@@ -1,0 +1,14 @@
+# archer-practice: Vykintas in the hill fort shoots a round at his target, the arrows stick in it; the party in his line, he
+# holds. (Few frames, a small window.)
+map pagirys
+size 960x540
+at 101 111.5
+face 62
+time 11:00
+weather clear
+wait 14s
+expect practice_arrows >= 2
+expect hostile == 0
+shot target
+turn right 130
+shot archer

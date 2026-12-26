@@ -185,6 +185,8 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.walkers);
 	case Field::Arrows:
 		return static_cast<float>(v.arrows);
+	case Field::PracticeArrows:
+		return static_cast<float>(v.practiceArrows);
 	case Field::Plants:
 		return static_cast<float>(v.game->forage.left());
 	case Field::Chests:

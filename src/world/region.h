@@ -36,8 +36,9 @@ struct RegionEdge {
 };
 
 // A villager walking the region (plan village-walkers): `walker ID X Z [radius METRES] [path X,Z;X,Z...]
-// [yaw DEG]`, an npcs.tsv row with a model. It wanders round (x, z) within the radius, or walks the path's points in
-// turn (from (x, z), back and forth), or stands there, looking along `yaw` (plan leitis-guards; else any way).
+// [yaw DEG] [practice X,Z]`, an npcs.tsv row with a model. It wanders round (x, z) within the radius, or walks the
+// path's points in turn (from (x, z), back and forth), or stands there, looking along `yaw` (plan leitis-guards; else
+// any way), or shoots now and then at the target standing at `practice` (plan archer-practice).
 struct PlacedWalker {
 	std::string id;
 	float x = 0.f, z = 0.f;
@@ -45,6 +46,7 @@ struct PlacedWalker {
 	std::vector<std::pair<float, float>> path; // (x, z) each
 	int line = 0;
 	std::optional<float> yaw;
+	std::optional<std::pair<float, float>> practice;
 };
 
 // Reagents growing in the region (plan foraging): `forage ITEM X Z [count N] [radius METRES] [id KEY]`, a

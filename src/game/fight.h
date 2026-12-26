@@ -76,6 +76,10 @@ class Fight {
 	void pose();
 	// Draws the monsters and the arrows (between the opaque world and its water), as pose left them.
 	void draw(float eyeX, float eyeZ, float aheadX, float aheadZ) const;
+	// An arrow with its middle at `at`, flying along `way` (length 1): the archers' practice (plan archer-practice).
+	void drawArrow(const std::array<float, 3>& at, const std::array<float, 3>& way) const;
+	// The sounds of a shot leaving the bow and of an arrow that struck.
+	[[nodiscard]] const Sound& shotSound(bool struck) const { return struck ? arrowHit_ : release_; }
 	// The see-through ones (monsters.tsv `opacity`, plan bog-dead), blended: after the opaque scene and the water.
 	void drawGhosts(float eyeX, float eyeZ) const;
 	// The world stopped (plan turn-mode: a character's turn): the monsters' clips hold their frame.

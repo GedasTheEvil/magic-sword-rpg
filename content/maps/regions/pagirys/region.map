@@ -1567,7 +1567,7 @@ walker gintaras 214 286 path 236,289
 # The hill fort's (plan fort-guards): Skomantas from the fort through the gate, down the ramp road to the well and back;
 # Vykintas in the fort, twelve paces from the target.
 walker skomantas 112 112 path 118.5,122.5;123.5,129;127,141;133,155;139,167;143.5,177;165,200;205,248;226,280
-walker vykintas 106 109 radius 0
+walker vykintas 106 109 practice 95.6,108
 
 # Rats outside the granary and the barns (plan village-map); the bats: plan bat-cave.
 monster rat 190 275 count 3 radius 3

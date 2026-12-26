@@ -112,6 +112,7 @@ enum class Field : std::uint8_t {
 	MonsterX,
 	MonsterZ,
 	Arrows,
+	PracticeArrows,
 	Walkers,
 	Plants,
 	Chests,

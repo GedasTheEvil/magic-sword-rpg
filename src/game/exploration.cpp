@@ -204,6 +204,7 @@ Scenario::View Exploration::scenarioView() const {
 	view.arrows = static_cast<int>(std::ranges::count_if(fight.missiles(), [](const FightState::Missile& m) {
 		return !m.glows();
 	}));
+	view.practiceArrows = static_cast<int>(p_.villagers.arrows().size());
 	view.turn = p_.game.turn.on() ? 1 + static_cast<int>(p_.game.turn.phase()) : 0;
 	if (top == nullptr && (infoMonster_ >= 0 || infoWalker_ >= 0))
 		view.screen = "monster"; // the monster info box (plan monster-info)
@@ -1247,6 +1248,9 @@ void Exploration::runWorld(float world) {
 	const ObstacleGround ground(groundOf(*p_.world), obstaclesHere());
 	p_.fight.update(ground, fightParty(), world, !p_.game.turn.on()); // the monsters' walk phase: no blows
 	p_.villagers.update(ground, partySpot(), world);
+	constexpr float HEARD = 40.f; // metres: an archer's practice (plan archer-practice)
+	for (const PracticeSound& s : p_.villagers.takeSounds())
+		soundscape_.playAt(p_.fight.shotSound(s.struck), s.x, s.z, 0.7f, HEARD);
 }
 
 // plan soundscape: the map's music, the ambience layers' gains (nature outdoors by the place, the date and the hour,

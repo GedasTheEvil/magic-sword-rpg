@@ -104,6 +104,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 | `monster-conditions` | the old bear stunned, frightened off and back, calmed home, killed (plan monster-conditions) |
 | `spell-scrolls` | Darius, no magic: a Fire Bolt scroll refused (no letters), a rune stick aimed, dropped with Escape, aimed again and cast with Q (plan spell-scrolls) |
 | `training-hall` | Gedgaudas trains the selected character's next level for gold, up to 10; refuses without the experience (plan training-hall) |
+| `archer-practice` | the hill fort's archer shoots at his target, the arrows stick in it (plan archer-practice) |
 | `village-guards` | a guard of Laumkiemis shot at: he shoots back, then comes nearer (plan village-guards) |
 | `coach` | the coach from Laumkiemis' stable to Kernavė's: 30 gold, a day, no food; the next day's to Medvėgalis refused to a short purse (plan coach) |
 | `coach-medvegalis` | Kernavė's two rides: to Medvėgalis 2 days for 40 gold, and back (plan coach-medvegalis) |
@@ -282,6 +283,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `monster_x` | the x of the living monster nearest the party (plan creatures-fences) |
 | `monster_z` | its z |
 | `arrows` | the arrows in the air, or stuck where a free shot ended (plan free-shot) |
+| `practice_arrows` | the arrows of an archer's practice, flying or stuck in his target (plan archer-practice) |
 | `walkers` | the villagers walking the streets; 0 once attacked (they turn monster, plan village-walkers) |
 | `plants` | the forage plants on the map not yet picked (plan foraging) |
 | `chests` | the chests on the map not yet opened (plan dungeon-chests) |

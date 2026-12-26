@@ -125,6 +125,13 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::MonsterX, "monster_x", false, false, "the x of the living monster nearest the party"},
 	FieldDef{Field::MonsterZ, "monster_z", false, false, "its z"},
 	FieldDef{Field::Arrows, "arrows", false, false, "the arrows in the air or stuck (plan free-shot)"},
+	FieldDef{
+		Field::PracticeArrows,
+		"practice_arrows",
+		false,
+		false,
+		"the arrows of an archer's practice, flying or stuck"
+	},
 	FieldDef{Field::Walkers, "walkers", false, false, "the villagers walking the streets (plan village-walkers)"},
 	FieldDef{Field::Plants, "plants", false, false, "the forage plants on the map not yet picked (plan foraging)"},
 	FieldDef{Field::Chests, "chests", false, false, "the chests on the map not yet opened (plan dungeon-chests)"},

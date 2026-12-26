@@ -1331,7 +1331,7 @@ the message line when it comes in reach. Walking to within 0.6 m of an edge with
 asks again once the party went 3 m from it. Yes arrives 2 m inside the neighbour's opposite edge, as far along it,
 looking the same way. Every arrival moves to the nearest walkable ground (a footing, no wall or box, no water deeper
 than it wades). The travel days pass on the clock ([Time](#time)); on foot they eat food. The building screen shows the building's people ([People](#people)).
-A `walker ID X Z [radius R] [path X,Z;X,Z...] [yaw D]` line places a villager in a region's street (plan village-walkers;
+A `walker ID X Z [radius R] [path X,Z;X,Z...] [yaw D] [practice X,Z]` line places a villager in a region's street (plan village-walkers;
 `yaw`: the way one that only stands looks, plan leitis-guards):
 an npcs.tsv row with a model; the checker wants its place and path points within reach of the party.
 
@@ -1625,7 +1625,12 @@ hunters with a bow, an axe and fur armour): in Laumkiemis Norbutas stands on the
 Gintaras walks the street. Walkers like the others, one talk file for the three. Attacked, they shoot, come nearer and strike
 with the axe: stronger than the party at the start. They do not help against monsters yet.
 Two more keep the hill fort Ąžuolkalnis (plan [fort-guards](plan/solved/fort-guards.feature.md)): Skomantas walks from the fort to
-the village well and back, the archer Vykintas stands in the fort by his target; a tent there is theirs.
+the village well and back, the archer Vykintas stands in the fort by his target; a tent there is theirs. **Practice** (plan archer-practice, the user 2026-12-26: "sometimes attacks it,
+sometimes stops"; numbers the agent's): his `walker` line names the target (`practice X,Z`: a decor there, a clear line of flight, an archer
+by his npcs.tsv `fights`; the checker looks). He shoots 3 to 6 arrows, 1.5 to 4 s apart, stands easy 20 to 40 s, and again. The arrows stick in
+the face for 20 s; they are for the eye and the ear alone, harm nobody and are not saved. He holds his shot while the party or a
+walker is within 1.2 m of the line, lowers the bow when talked to, and attacked fights as the other guards do. Other work at one's place
+(a smith at the anvil, a wood chopper, guards sparring) can follow with the same state (`WalkerState::Act`); each needs its clip.
 Medvėgalis has seven, the chief's warriors (plan [medvegalis-fort-life](plan/solved/medvegalis-fort-life.feature.md)): two at the
 fort's gate, one walking along its wall, two before the hall, one at each gate of the bailey. They speak Baltic, let everybody pass as the
 chief told them, and fight as Laumkiemis' guards do.

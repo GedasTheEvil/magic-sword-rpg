@@ -88,6 +88,7 @@ struct View {
 	float monsterX = 0.f, monsterZ = 0.f; // the living one nearest the party (plan creatures-fences); 0: none
 	int walkers = 0; // the villagers walking its streets (plan village-walkers)
 	int arrows = 0; // the arrows in the air or stuck (plan free-shot)
+	int practiceArrows = 0; // the same of an archer's practice (plan archer-practice)
 	int turn = 0; // the turn mode's phase (plan turn-mode): 0 off, 1 party attack, 2 party walk, 3 and 4 the monsters'
 	std::string npc = "none", topic = "none"; // who is talked to and the topic shown (plan village-npcs)
 	int talkPage = 0, talkPages = 0; // the talk's tile page, 1 to talkPages; 0 none (plan talk-tiles-fit)

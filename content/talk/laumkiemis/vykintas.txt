@@ -6,6 +6,10 @@ topic fort Ąžuolkalnis
 Fifty warriors slept here once, the elder says. Now it is a tent, a straw target and me. But the wall is sound and the
 gate still shuts, and that is what a fort is for.
 
+topic practice The target
+A few arrows, then a rest, then a few more. The arm forgets faster than the head. Stay out of the line and I shoot; step
+into it and I wait. Nobody has bled at my target yet.
+
 topic view The view
 Below lies the village, and the lake behind it. On a clear morning I see dust on the road that goes north to Kernavė,
 and I count the wagons. When one is missing in the evening, I tell the elder.

@@ -44,8 +44,14 @@ Walkers::Walkers(const Region& region, const Tables& tables, const std::vector<O
 				w.points.push_back({x, z});
 		}
 		w.watch = p.yaw;
-		w.yawDeg = p.yaw.value_or(static_cast<float>((p.line * 97) % 360));
-		w.timer = static_cast<float>(rng.range(0, 30)) / 10.f;
+		w.practises = p.practice.has_value();
+		if (w.practises) {
+			const auto [x, z] = p.practice.value_or(std::pair{0.f, 0.f});
+			w.target = {x, z};
+			w.watch = yawToward(w.x, w.z, x, z);
+		}
+		w.yawDeg = w.watch.value_or(static_cast<float>((p.line * 97) % 360));
+		w.timer = static_cast<float>(rng.range(0, 30)) / 10.f; // an archer's first round soon after the party comes
 		all.push_back(w);
 	}
 }
@@ -71,6 +77,7 @@ bool Walkers::arrange(
 		w.route.clear();
 		w.state = WalkerState::Stand;
 		w.timer = PAUSE;
+		w.shot = 0.f;
 		away_.push_back(std::move(w));
 		all.erase(all.begin() + static_cast<std::ptrdiff_t>(i));
 		changed = true;
@@ -161,16 +168,106 @@ bool Walkers::blocked(size_t i, float aheadX, float aheadZ, const PartySpot& par
 	return false;
 }
 
+float Walkers::between(float least, float most) {
+	return least + (most - least) * static_cast<float>(rng.range(0, 1000)) / 1000.f;
+}
+
+bool Walkers::lineClear(size_t i, const PartySpot& party) const {
+	const Walker& w = all[i];
+	const float dx = w.target.x - w.x, dz = w.target.z - w.z, length = std::max(std::hypot(dx, dz), 0.01f);
+	const auto near = [&](float x, float z) {
+		const float along = ((x - w.x) * dx + (z - w.z) * dz) / length;
+		const float aside = std::abs((x - w.x) * dz - (z - w.z) * dx) / length;
+		return along > 0.f && along < length + LINE_PAST && aside < LINE_CLEAR;
+	};
+	if (near(party.x, party.z))
+		return false;
+	for (size_t o = 0; o < all.size(); o++)
+		if (o != i && near(all[o].x, all[o].z))
+			return false;
+	return true;
+}
+
+void Walkers::act(const Region& region, size_t i, const PartySpot& party, float seconds) {
+	Walker& w = all[i];
+	const float turn = angleTo(w.yawDeg, yawToward(w.x, w.z, w.target.x, w.target.z)), most = TURN_SPEED * seconds;
+	w.yawDeg += std::clamp(turn, -most, most);
+	if (w.shot > 0.f) {
+		const float before = w.shot;
+		w.shot = std::max(0.f, w.shot - seconds);
+		if (before > MonsterTuning::SHOT_AFTER && !lineClear(i, party)) { // drawn: he lowers it again
+			w.shot = 0.f;
+			w.timer = NEXT_MIN;
+		} else if (before > MonsterTuning::SHOT_AFTER && w.shot <= MonsterTuning::SHOT_AFTER) {
+			loose(region, w);
+			w.arrows--;
+			w.timer = between(NEXT_MIN, NEXT_MAX);
+		}
+		return;
+	}
+	w.timer -= seconds;
+	if (w.arrows <= 0) {
+		w.state = WalkerState::Stand;
+		w.timer = between(EASY_MIN, EASY_MAX);
+	} else if (w.timer <= 0.f && std::abs(turn) < 1.f && lineClear(i, party))
+		w.shot = MonsterTuning::SHOT_SECONDS;
+}
+
+void Walkers::loose(const Region& region, const Walker& w) {
+	const float dx = w.target.x - w.x, dz = w.target.z - w.z, flat = std::max(std::hypot(dx, dz), 0.01f);
+	// Its place on the face: round the middle, more often near it.
+	const float a = between(0.f, 360.f) * DEG, r = between(0.f, FACE_SCATTER);
+	const float side = r * std::cos(a), up = r * std::sin(a);
+	const std::array<float, 3> to = {
+		w.target.x - dz / flat * side,
+		region.heightAt(w.target.x, w.target.z) + FACE_HEIGHT + up,
+		w.target.z + dx / flat * side
+	};
+	PracticeArrow arrow;
+	arrow.at = {w.x, w.y + w.row->size * BOW_HEIGHT, w.z};
+	const float d = std::max(std::hypot(to[0] - arrow.at[0], to[1] - arrow.at[1], to[2] - arrow.at[2]), 0.01f);
+	for (size_t k = 0; k < 3; k++)
+		arrow.way[k] = (to[k] - arrow.at[k]) / d;
+	arrow.left = std::max(d - ARROW_OUT, 0.01f);
+	arrows_.push_back(arrow);
+	sounds_.push_back({false, w.x, w.z});
+}
+
+void Walkers::flyArrows(float seconds) {
+	for (PracticeArrow& arrow : arrows_) {
+		if (arrow.left <= 0.f) {
+			arrow.stays -= seconds;
+			continue;
+		}
+		const float step = std::min(arrow.left, PRACTICE_SPEED * seconds);
+		for (size_t k = 0; k < 3; k++)
+			arrow.at[k] += arrow.way[k] * step;
+		arrow.left -= step;
+		if (arrow.left <= 0.f)
+			sounds_.push_back({true, arrow.at[0], arrow.at[2]});
+	}
+	std::erase_if(arrows_, [](const PracticeArrow& arrow) { return arrow.stays <= 0.f; });
+}
+
 void Walkers::update(const Region& region, const Ground& ground, const PartySpot& party, float seconds) {
 	seconds = std::clamp(seconds, 0.f, MAX_SECONDS);
+	flyArrows(seconds);
 	for (size_t i = 0; i < all.size(); i++) {
 		Walker& w = all[i];
+		if (w.state == WalkerState::Act) {
+			act(region, i, party, seconds);
+			continue;
+		}
 		if (w.state == WalkerState::Stand) {
 			// Its watch again once the party it talked to has gone.
 			if (w.watch && planDistance(w.x, w.z, party.x, party.z) > TALK_REACH * 2.f)
 				w.yawDeg += std::clamp(angleTo(w.yawDeg, *w.watch), -TURN_SPEED * seconds, TURN_SPEED * seconds);
 			w.timer -= seconds;
-			if (w.timer <= 0.f) {
+			if (w.timer <= 0.f && w.practises) {
+				w.state = WalkerState::Act;
+				w.timer = 0.f;
+				w.arrows = rng.range(ROUND_MIN, ROUND_MAX);
+			} else if (w.timer <= 0.f) {
 				w.timer = PAUSE * (1.f + static_cast<float>(rng.range(0, 100)) / 100.f);
 				pickGoal(w);
 			}
@@ -232,7 +329,11 @@ void Walkers::update(const Region& region, const Ground& ground, const PartySpot
 void Walkers::talkTo(int i, const PartySpot& party) {
 	Walker& w = all[static_cast<size_t>(i)];
 	w.yawDeg = yawToward(w.x, w.z, party.x, party.z);
-	if (w.state != WalkerState::Stand) { // it goes on to its goal once the talk ends
+	if (w.practises) { // he lowers the bow
+		w.state = WalkerState::Stand;
+		w.timer = AFTER_TALK;
+		w.shot = 0.f;
+	} else if (w.state != WalkerState::Stand) { // it goes on to its goal once the talk ends
 		w.state = WalkerState::Wait;
 		w.timer = 0.f;
 	}

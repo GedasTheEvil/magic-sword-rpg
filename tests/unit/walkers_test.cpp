@@ -3,6 +3,8 @@
 // there and back, waiting for the party in its way, turning to the party when talked to, the reach for talking.
 #include "../../external/doctest/doctest.h"
 #include "../../src/world/collision.h"
+#include "../../src/world/decor_row.h"
+#include "../../src/world/monster_row.h"
 #include "../../src/world/region.h"
 #include "../../src/world/walkers.h"
 #include "../../src/world/people_row.h"
@@ -227,4 +229,137 @@ TEST_CASE("village-walkers: Q's target: the nearest walker in view, within the r
 	CHECK(distance == doctest::Approx(10.f - WalkerTuning::RADIUS - BodyTuning::RADIUS));
 	CHECK(w.walkers.inView(party, 180.f, 30.f, 35.f, &distance) == -1); // looking away
 	CHECK(w.walkers.inView(party, 0.f, 5.f, 35.f, &distance) == -1); // out of reach
+}
+
+// --- An archer's practice (plan archer-practice) ---
+
+namespace {
+
+PlacedWalker archer() {
+	PlacedWalker w{.id = "linas", .x = 60.f, .z = 60.f};
+	w.practice = {50.f, 60.f};
+	return w;
+}
+
+} // namespace
+
+TEST_CASE("archer-practice: the walker line's target; not for one that wanders") {
+	MapErrors errors("r.map");
+	const RegionText t = parse("walker linas 60 60 practice 50.5,60\n", errors);
+	REQUIRE(errors.empty());
+	REQUIRE(t.walkers.size() == 1);
+	REQUIRE(t.walkers[0].practice.has_value());
+	CHECK(t.walkers[0].practice->first == doctest::Approx(50.5f));
+	for (const char* bad :
+		 {"radius 3 practice 50,60", "yaw 90 practice 50,60", "practice 50", "practice 50,60;40,60"}) {
+		CAPTURE(bad);
+		MapErrors wrong("r.map");
+		parse(std::string("walker linas 60 60 ") + bad + "\n", wrong);
+		CHECK_FALSE(wrong.empty());
+	}
+}
+
+TEST_CASE("archer-practice: needs a decor at the target and an archer") {
+	Tables tables;
+	tables.npcs = {walkerRow("linas")};
+	tables.npcs[0].fights = "guard";
+	MonsterRow guard;
+	guard.id = "guard";
+	guard.shotRange = 20.f;
+	tables.monsters = {guard};
+	DecorRow target;
+	target.id = "butt";
+	tables.decor = {target};
+	MapErrors errors("r.map");
+	const RegionText good = parse("decor butt 50 60\nwalker linas 60 60 practice 50,60\n", errors);
+	checkRegionIds(good, tables, errors);
+	CHECK(errors.empty());
+	SUBCASE("no decor") {
+		checkRegionIds(parse("walker linas 60 60 practice 50,60\n", errors), tables, errors);
+		CHECK_FALSE(errors.empty());
+	}
+	SUBCASE("no archer") {
+		tables.monsters[0].shotRange = 0.f;
+		checkRegionIds(good, tables, errors);
+		CHECK_FALSE(errors.empty());
+	}
+}
+
+TEST_CASE("archer-practice: he shoots a round, rests, shoots again; the arrows stick in the target and go") {
+	World w({archer()});
+	std::vector<int> rounds;
+	float rest = 0.f, longest = 0.f;
+	bool acting = false;
+	int shots = 0, struck = 0;
+	w.run(partyAt(100.f, 100.f), 180.f, [&] {
+		for (const PracticeSound& s : w.walkers.takeSounds()) {
+			(s.struck ? struck : shots)++;
+			if (!s.struck)
+				rounds.back()++;
+		}
+		const bool acts = w.walkers.all[0].state == WalkerState::Act;
+		if (acts && !acting)
+			rounds.push_back(0);
+		acting = acts;
+		rest = acts ? 0.f : rest + TICK;
+		longest = std::max(longest, rest);
+		for (const PracticeArrow& a : w.walkers.arrows())
+			if (a.left <= 0.f) {
+				CHECK(
+					std::hypot(a.at[2] - 60.f, a.at[1] - WalkerTuning::FACE_HEIGHT) <=
+					WalkerTuning::FACE_SCATTER + 0.02f
+				);
+				CHECK(a.at[0] == doctest::Approx(50.f + WalkerTuning::ARROW_OUT).epsilon(0.02));
+			}
+	});
+	REQUIRE(rounds.size() >= 3);
+	for (size_t k = 0; k + 1 < rounds.size(); k++) { // the last may be under way
+		CHECK(rounds[k] >= WalkerTuning::ROUND_MIN);
+		CHECK(rounds[k] <= WalkerTuning::ROUND_MAX);
+	}
+	CHECK(longest >= WalkerTuning::EASY_MIN - 0.1f);
+	CHECK(shots - struck <= 1);
+	CHECK(w.walkers.arrows().size() <= 7);
+	CHECK(w.walkers.all[0].x == doctest::Approx(60.f));
+}
+
+TEST_CASE("archer-practice: nobody shot at: he holds while the party or a walker is in the line, and goes on after") {
+	PlacedWalker other{.id = "butrimas", .x = 55.f, .z = 60.5f};
+	const bool walker = [] {
+		bool in = false;
+		SUBCASE("the party") { in = false; }
+		SUBCASE("a walker") { in = true; }
+		return in;
+	}();
+	World w(walker ? std::vector{archer(), other} : std::vector{archer()});
+	const PartySpot in = walker ? partyAt(100.f, 100.f) : partyAt(55.f, 60.8f);
+	w.run(in, 20.f);
+	CHECK(w.walkers.all[0].state == WalkerState::Act);
+	CHECK(w.walkers.takeSounds().empty());
+	if (walker)
+		w.walkers.all[1].z = 70.f;
+	w.run(partyAt(55.f, 70.f), 5.f);
+	CHECK_FALSE(w.walkers.takeSounds().empty());
+}
+
+TEST_CASE("archer-practice: stepping into the line stops a drawn shot; a talk lowers the bow and turns him") {
+	World w({archer()});
+	const Walker& m = w.walkers.all[0];
+	const PartySpot beside = partyAt(61.f, 62.f);
+	for (int k = 0; k < 2000 && m.shot <= 0.f; k++)
+		w.run(beside, TICK / 2.f);
+	REQUIRE(m.shot > MonsterTuning::SHOT_AFTER);
+	SUBCASE("the line") {
+		w.run(partyAt(55.f, 60.f), 0.1f);
+		CHECK(m.shot == 0.f);
+		w.run(partyAt(55.f, 60.f), 3.f);
+	}
+	SUBCASE("a talk") {
+		w.walkers.talkTo(0, beside);
+		CHECK(m.shot == 0.f);
+		CHECK(m.state == WalkerState::Stand);
+		CHECK(m.yawDeg == doctest::Approx(yawToward(60.f, 60.f, 61.f, 62.f)));
+		w.run(beside, WalkerTuning::AFTER_TALK - 1.f);
+	}
+	CHECK(w.walkers.takeSounds().empty());
 }

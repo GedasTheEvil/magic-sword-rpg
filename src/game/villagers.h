@@ -2,8 +2,8 @@
 #define VILLAGERS_H
 
 // The villagers walking a region in the game (plan village-walkers, design.md Maps): the walkers' rules
-// (src/world/walkers.h) drawn with their walk and idle clips (media/models/villagers/), picked by a click, talked to
-// by the use key. main.cpp calls it per frame; indoors it holds none.
+// (src/world/walkers.h) drawn with their walk and idle clips, an archer's shot (media/models/villagers/), picked by a
+// click, talked to by the use key. main.cpp calls it per frame; indoors it holds none.
 
 #include "fight.h"
 #include "../model/model_info.h"
@@ -56,6 +56,9 @@ class Villagers {
 	const NpcRow& talkTo(int i, const PartySpot& party);
 	[[nodiscard]] int count() const { return static_cast<int>(walkers_.all.size()); }
 	[[nodiscard]] const Walker& walker(int i) const { return walkers_.all[static_cast<size_t>(i)]; }
+	// The archers' practice (plan archer-practice): their arrows, and the sounds since the last call.
+	[[nodiscard]] const std::vector<PracticeArrow>& arrows() const { return walkers_.arrows(); }
+	std::vector<PracticeSound> takeSounds() { return walkers_.takeSounds(); }
 	void addObstacles(std::vector<Obstacle>& out) const;
 
 	// Their clips a frame on: each frame, drawn or not (plan scenario-skip-view), before draw.

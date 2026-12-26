@@ -177,8 +177,9 @@ void Villagers::pose() {
 		Shown& s = shown_[i];
 		if (s.look == nullptr)
 			continue;
-		const bool walks = walkers_.all[i].state == WalkerState::Walk;
-		s.look->info.Enter(s.state, walks ? ModelState::Move : ModelState::Idle, s.playback);
+		const Walker& w = walkers_.all[i];
+		const ModelState stands = w.shot > 0.f ? ModelState::AttackRanged : ModelState::Idle;
+		s.look->info.Enter(s.state, w.state == WalkerState::Walk ? ModelState::Move : stands, s.playback);
 		s.look->info.Advance(s.state, s.playback);
 	}
 }

@@ -7,17 +7,20 @@
 #include "region.h"
 #include "tables.h"
 #include "../core/rng.h"
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 // The villagers walking a region (plan village-walkers, design.md Maps): each walks to a random point within its
 // radius of its place, or along its path's points in turn (there and back), over the walkable grid (no water, no steep
 // slopes, round the houses: the monsters' WalkGrid), stops and stands a while; it waits while the party or another
-// walker is in its way. Talked to, it turns to the party. GL-free; tests/unit/walkers_test.cpp. The game draws them
-// (src/game/villagers.h).
+// walker is in its way. Talked to, it turns to the party. One
+// with a target (plan archer-practice) shoots at it for a while, then stands easy, for the eye alone. GL-free;
+// tests/unit/walkers_test.cpp. The game draws them (src/game/villagers.h).
 
 namespace WalkerTuning {
 constexpr float PAUSE = 4.f; // seconds it stands at a goal (a random part of it more)
@@ -29,9 +32,23 @@ constexpr float TURN_SPEED = 360.f; // degrees a second it turns towards where i
 constexpr float ARRIVED = 0.3f; // metres from a point it counts as there
 constexpr float TALK_REACH = 2.5f; // metres from the party to a walker's edge for talking (as a door's reach)
 constexpr float TALK_HALF_DEG = 60.f; // within this of the way the party looks
+// Plan archer-practice: arrows in a round, seconds between two, seconds he stands easy after it.
+constexpr int ROUND_MIN = 3, ROUND_MAX = 6;
+constexpr float NEXT_MIN = 1.5f, NEXT_MAX = 4.f;
+constexpr float EASY_MIN = 20.f, EASY_MAX = 40.f;
+constexpr float AFTER_TALK = 8.f; // seconds he stands after a talk
+constexpr float LINE_CLEAR = 1.2f; // metres: nobody this near the line of flight, or he holds his shot
+constexpr float LINE_PAST = 2.f; // metres past the target the line goes on
+constexpr float BOW_HEIGHT = 0.8f; // of his height: where the arrow leaves
+constexpr float FACE_HEIGHT = 1.12f; // metres: the middle of the archery_target's face (village.py)...
+constexpr float FACE_SCATTER = 0.3f; // ...and how far from it he hits at most
+constexpr float PRACTICE_SPEED = 40.f; // metres a second, as the fight's arrows
+constexpr float ARROW_OUT = 0.3f; // metres a stuck arrow's middle stays before the face
+constexpr float ARROW_STAYS = 20.f; // seconds it sticks there
 } // namespace WalkerTuning
 
-enum class WalkerState : std::uint8_t { Stand, Walk, Wait };
+// Act: it does its work where it stands; now the archer's practice alone (plan archer-practice).
+enum class WalkerState : std::uint8_t { Stand, Walk, Wait, Act };
 
 struct Walker {
 	const NpcRow* row = nullptr;
@@ -49,7 +66,26 @@ struct Walker {
 	float stuck = 0.f; // seconds it has walked without coming on
 	float goalX = 0.f, goalZ = 0.f;
 	std::vector<PlanPoint> route; // the cells' middles to the goal, the next last
+	// Plan archer-practice: the target he shoots at; the arrows left of the round (Act), and the seconds left of the
+	// shot under way (MonsterTuning::SHOT_SECONDS at its start, 0: none).
+	bool practises = false;
+	PlanPoint target{};
+	int arrows = 0;
+	float shot = 0.f;
 	bool settled = false; // a follower who stays here (plan hirelings), not at a `walker` line's place
+};
+
+// An arrow shot at a practice target (plan archer-practice): it harms nobody, the fight knows nothing of it.
+struct PracticeArrow {
+	std::array<float, 3> at{}, way{}; // its middle; the way it flies, of length 1
+	float left = 0.f; // metres to the target; 0: it sticks
+	float stays = WalkerTuning::ARROW_STAYS; // seconds it sticks there still
+};
+
+// For the game's sounds: an arrow left the bow, or struck the target, at (x, z).
+struct PracticeSound {
+	bool struck = false;
+	float x = 0.f, z = 0.f;
 };
 
 class Walkers {
@@ -78,6 +114,9 @@ class Walkers {
 
 	// One update of `seconds` (at most 0.1 counts) on the ground (the region's with the decor's boxes).
 	void update(const Region& region, const Ground& ground, const PartySpot& party, float seconds);
+	[[nodiscard]] const std::vector<PracticeArrow>& arrows() const { return arrows_; }
+	// The practice's sounds since the last call.
+	std::vector<PracticeSound> takeSounds() { return std::exchange(sounds_, {}); }
 	// Walker i turns to the party, stops and stands (the talk box opens: the world holds still).
 	void talkTo(int i, const PartySpot& party);
 	// The walker nearest the party within TALK_REACH of its body, within TALK_HALF_DEG of yawDeg; -1: none.
@@ -93,6 +132,15 @@ class Walkers {
 	bool over_ = false;
 	WalkGrid grid;
 	Rng rng;
+	std::vector<PracticeArrow> arrows_;
+	std::vector<PracticeSound> sounds_;
+	void flyArrows(float seconds);
+	// Walker i's practice a step on: a round of arrows, then it stands easy.
+	void act(const Region& region, size_t i, const PartySpot& party, float seconds);
+	void loose(const Region& region, const Walker& w);
+	// Whether nobody, the party or another walker, is near the line from walker i to its target.
+	[[nodiscard]] bool lineClear(size_t i, const PartySpot& party) const;
+	[[nodiscard]] float between(float least, float most); // random
 	void pickGoal(Walker& w);
 	[[nodiscard]] bool blocked(size_t i, float aheadX, float aheadZ, const PartySpot& party) const;
 };
