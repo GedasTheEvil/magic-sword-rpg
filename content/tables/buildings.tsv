@@ -18,15 +18,15 @@ house_2	Gaudrimas's house	home_baltic
 house_3	Vaiva's house	home_baltic
 herb_woman	The herb woman's house	home_baltic					30
 granary	The granary	granary	The door is barred from outside. Behind it something scratches and squeaks in the dark: rats.
-fire_guild	The Guild of Fire	home_baltic
-air_guild	The Guild of Air	home_baltic
+fire_guild	The Guild of Fire	guild_fire
+air_guild	The Guild of Air	guild_air
 missionary_house	Brother Anselm's house	home_baltic
 duke_hall	The duke's hall	home_baltic
-water_guild	The Guild of Water	home_baltic
-earth_guild	The Guild of Earth	home_baltic
-body_guild	The Guild of Body	home_baltic
-spirit_guild	The Guild of Spirit	home_baltic
-mind_guild	The Guild of Mind	home_baltic
+water_guild	The Guild of Water	guild_water
+earth_guild	The Guild of Earth	guild_earth
+body_guild	The Guild of Body	guild_body
+spirit_guild	The Guild of Spirit	guild_spirit
+mind_guild	The Guild of Mind	guild_mind
 town_church	The church	church_planks			50	50
 town_temple	The temple	temple_baltic			50	50
 germanic_merchant	Wendel's trading house	store_germanic
@@ -38,8 +38,8 @@ kernave_stable	The stable	stable_baltic		pagirys laumkiemis_stable 1 20 15; medv
 medvegalis_stable	The stable	stable_baltic		kernave kernave_stable 2 40 2467
 ritterburg_stable	The stable	stable_germanic		kernave kernave_stable 2 40 246
 belozersk_stable	The stable	stable_slavic		kernave kernave_stable 2 40 246
-kernave_fire_guild	The Guild of Fire	home_baltic
-kernave_air_guild	The Guild of Air	home_baltic
+kernave_fire_guild	The Guild of Fire	guild_fire
+kernave_air_guild	The Guild of Air	guild_air
 magic_shop	The charm house	home_baltic
 town_inn	The inn by the square	tavern_baltic
 town_market	The market house	store_baltic
@@ -47,7 +47,7 @@ town_smithy	The town smithy	smithy_baltic
 hill_tavern	The tavern	tavern_baltic
 trader_house	Rimtautas's house	store_baltic
 hill_smithy	The smithy	smithy_baltic
-hill_guild	The Guild of Earth	home_baltic
+hill_guild	The Guild of Earth	guild_earth
 old_mother	Gedvydė's house	home_baltic
 chief_hall	The chief's hall	home_baltic
 grove_sanctuary	The sanctuary	temple_baltic

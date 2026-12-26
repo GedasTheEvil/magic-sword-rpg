@@ -188,7 +188,7 @@ def temple_baltic():
     X, Y, Z = 4.2, 7.2, 2.9
     floor(M, "earth")
     log_room(M, X, Y, Z, (), "log_black", r=0.17, roof="tarred", beams="tarred", beams_at=(5.6,), rise=3.0)
-    hx, hy = 0.0, 4.35
+    hx, hy = 1.5, 4.3  # right of the middle: the text's box covers the left
     hearth(M, (hx, hy), 0.72)
     for i in range(10):
         a = 0.3 + 0.63 * i
@@ -197,7 +197,7 @@ def temple_baltic():
         a = 2 * math.pi * i / 14
         s = random.uniform(0.09, 0.13)
         stone((hx + 1.32 * math.cos(a), hy + 1.2 * math.sin(a), 0.05), (s * 1.3, s, s * 0.8), M["stone"])
-    for i, (x, y) in enumerate(((-2.35, 5.0), (2.35, 5.0), (-1.55, 6.55), (1.55, 6.55))):
+    for i, (x, y) in enumerate(((-2.35, 5.0), (2.95, 5.3), (-1.55, 6.55), (1.55, 6.55))):
         carved_post(M, x, y, 3.2, 0.19, "beam", i, 1.72)
     # the flat stone with bread, honey, wax; an oak's bough and rye over it
     stone((0, 6.5, 0.42), (0.8, 0.36, 0.42), M["stone"], 0.12)
@@ -219,13 +219,13 @@ def temple_baltic():
     for i, x in enumerate((-1.75, -1.15, 1.15, 1.75)):
         bundle((x, 5.48, Z - 0.05), 0.55, 0.12, M["straw"] if i % 2 else M["herb_dry"], M["grain"] if i % 2 else M["herb"], M["wool"], 110, 1)
     bench(M, 4.3, 6.2, -3.55, 0.36, 0.45, "board", "y")
-    bench(M, 4.3, 6.2, 3.55, 0.36, 0.45, "board", "y")
+    bench(M, 4.9, 6.6, 3.7, 0.36, 0.45, "board", "y")
     for i in range(12):  # split oak for the fire
-        x, zz = 2.35 + 0.15 * (i % 4) + 0.07 * (i // 4), 0.07 + 0.12 * (i // 4)
+        x, zz = -2.75 + 0.15 * (i % 4) + 0.07 * (i // 4), 0.07 + 0.12 * (i // 4)
         log((x, 3.35, zz), (x + 0.02, 3.95, zz), 0.062, M["log"])
     fire_light((hx, hy - 0.05, 0.85), 170, 0.18)
     fire_light((hx, hy - 0.8, 0.9), 70, 0.25)
-    light("SPOT", (0.6, 4.9, 6.6), 9000, (0.80, 0.88, 1.0), 0.25, (0.0, 4.35, 0.2), 0.42)  # through the smoke hole
+    light("SPOT", (hx + 0.5, 4.9, 6.6), 9000, (0.80, 0.88, 1.0), 0.25, (hx, hy, 0.2), 0.42)  # through the smoke hole
     fill(100, (-1.6, -1.3, 2.6), (0, 5, 1.0), (0.90, 0.93, 1.0))
     haze(0.013, (-6, -2.4, -0.1), (6, 8.5, 6.4))
     camera((0.0, -0.7, 1.6), (0.0, 4.4, 1.38), 23.5)
@@ -583,7 +583,7 @@ def guild_earth():
     # a flat stone with cut sticks, the mountain's sign, mushrooms
     stone((-0.75, 3.85, 0.27), (0.72, 0.42, 0.30), M["stone"], 0.1)
     stone((-0.75, 3.85, 0.58), (0.86, 0.50, 0.09), M["stone"], 0.07)
-    school_sign(M, "earth", (-0.75, 3.40, 0.36), 0.42, "light_earth", 0.03)
+    school_sign(M, "earth", (-0.75, 3.27, 0.34), 0.42, "light_earth", 0.03)
     for i in range(7):
         log((-1.25 + 0.05 * i, 3.72, 0.685 + 0.02 * (i % 2)), (-1.2 + 0.05 * i, 4.05, 0.685 + 0.02 * (i % 2)), 0.018, M["pale"])
     bowl((-0.45, 3.8, 0.665), 0.14, 0.09, M["clay"], M["earth"])
