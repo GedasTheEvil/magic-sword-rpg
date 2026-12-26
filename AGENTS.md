@@ -118,6 +118,8 @@ user's alone: never change it (0 until the first release they are proud of).
 A version without `-dev` that changed gets a git tag named as it (`git tag -a 0.2.0 -m 0.2.0`, no `v`; `solve`
 prints the command) on the `main` commit that carries it (for a worktree task: after the merge), pushed with
 `main` (`git push origin main 0.2.0`). No tags for `-dev` versions.
+Before the tag, `tools/release_scenarios.sh` must pass (every solved scenario, about 45 minutes, as a job:
+[testing.md](docs/testing.md#release-run)).
 Its section in [docs/release-notes.md](docs/release-notes.md) comes with it, written by `plan.py`: never edit that file by hand.
 
 ## Save games
