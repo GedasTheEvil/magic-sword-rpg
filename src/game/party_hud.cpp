@@ -108,6 +108,7 @@ void MinimapView::follow(const Region& region, float x, float z) {
 		return;
 	area = areaAround(x, z);
 	tones = minimapTones(region, area);
+	shownDecor = decor;
 }
 
 void MinimapView::follow(const IndoorMap& map, const Tables& tables, float x, float z, float feet) {
@@ -115,6 +116,15 @@ void MinimapView::follow(const IndoorMap& map, const Tables& tables, float x, fl
 		return;
 	area = areaAround(x, z);
 	tones = minimapTones(map, tables, area, feet);
+	const std::vector<bool> hidden = hiddenSectors(map);
+	shownDecor.clear();
+	for (const ui::Point& p : decor) {
+		bool shown = true;
+		for (size_t i = 0; i < map.sectors.size() && shown; i++)
+			shown = !hidden[i] || !map.sectors[i].contains(p.x, p.y);
+		if (shown)
+			shownDecor.push_back(p);
+	}
 }
 
 // ---- the bar ----
@@ -345,7 +355,7 @@ void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
 		}
 		return out;
 	};
-	ui::diamonds(inside(view.decor), dot, DECOR_DOT, 1.f);
+	ui::diamonds(inside(view.shownDecor), dot, DECOR_DOT, 1.f);
 	ui::diamonds(inside(view.corpses), dot, CORPSE_DOT, 1.f);
 	ui::diamonds(inside(view.peaceful), dot * 1.2f, PEACEFUL_DOT, 1.f);
 	ui::diamonds(inside(view.monsters), dot * 1.2f, MONSTER_DOT, 1.f);

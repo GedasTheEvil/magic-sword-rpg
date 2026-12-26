@@ -31,6 +31,7 @@ struct MinimapView {
 	MinimapArea area;
 	std::vector<MapTone> tones;
 	std::vector<ui::Point> decor, monsters; // world x, z
+	std::vector<ui::Point> shownDecor; // of decor, not what stands behind a shut secret door (plan traps-secret-doors)
 	std::vector<ui::Point> peaceful, corpses; // Far Sight's (plan magic-normal-spells): from master, from expert
 	std::vector<ui::Point> traps, secrets; // a grandmaster's (plan traps-secret-doors)
 	// Samples the region (or the indoor map) again when (x, z) left the sampled square's middle cell.
