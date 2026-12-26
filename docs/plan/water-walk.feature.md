@@ -1,6 +1,6 @@
 # Water Walk: the party walks over deep water
 
-Status: draft 2026-12-24, size M, needs [magic-expert](magic-expert.feature.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [magic-expert](magic-expert.feature.md) first.
 
 ## Idea
 
@@ -35,7 +35,23 @@ the user (2026-12-23: "drafts AND the implementation").
 unchanged; the checker's body never has it. `save_game_test`: the shore place round trip, an old save.
 `world_update_test`: the end over water puts the party back and takes the tenth, on land nothing.
 
+## As built
+
+The agent's choices, open to change:
+
+* With the spell the party stands on the water, 0.15 m under its surface, from where it is that deep, not only where it is
+  too deep to wade: else a step of a metre would stop it between the bed and the surface.
+* The warning comes 10 game minutes before the end, not 1 (one game minute is a second of play), and only over deep water.
+* The shore kept is the ground last walked on; washed back also when the spell ends at the foot of a bank too steep to
+  climb (Kernavė's river has such places), not when it ends in shallows with a way out.
+* The spell opens no new land: a walk over all five regions (Medvėgalis has no deep water) with and without it found no
+  island and no dry ground without a way back; no decor was needed.
+* A landing on the water from 6 m or more hurts as on the ground.
+* Book 200 gold, stone 170, scroll 65, stick 55. Sold also by Skaistė (R): the scroll and the stick.
+
 ## Play-test
 
 * `tests/play/water-walk.txt`: the landing at Belozersk's white lake, Eglė an expert of water knowing it.
-* Cast it, walk out over the lake; wait until it ends: the party is back on the shore, a little hurt.
+* `bin/game --play tests/play/water-walk.txt`: Z, walk out over the lake (a warning 10 seconds before the end); wait until it ends:
+  the party is back on the shore, a tenth of the health lost.
+* Save (F5) and load (F9) out on the lake: still on the water.

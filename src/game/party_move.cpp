@@ -71,6 +71,7 @@ std::optional<HardLanding> Move(
 	const bool* keys,
 	float seconds,
 	bool featherFall,
+	bool waterWalk,
 	bool alwaysRun
 ) {
 	const MoveInput in = ReadKeys(cam, keys, seconds, alwaysRun);
@@ -78,8 +79,11 @@ std::optional<HardLanding> Move(
 	const bool wasGrounded = cam.body.grounded;
 	const auto* indoors = std::get_if<Indoors>(&world);
 	const auto* outdoors = std::get_if<Outdoors>(&world);
+	std::optional<OutdoorGround> overWater; // plan water-walk
+	if (waterWalk && outdoors != nullptr)
+		overWater.emplace(outdoors->region, true);
 	const ObstacleGround ground(
-		groundOf(world),
+		overWater ? static_cast<const Ground&>(*overWater) : groundOf(world),
 		outdoors != nullptr ? outdoors->withMonsters : common(world).obstacles
 	);
 	const MoveEvents events = moveBody(ground, cam.body, in, seconds);

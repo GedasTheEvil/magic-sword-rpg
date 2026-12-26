@@ -263,6 +263,12 @@ def sign(d, effect, x0, y0, size, colour, width, hole=INK, shine=WHITE):
             for k in range(3):
                 t = k * math.pi / 3
                 line([(u - r * math.cos(t), v - r * math.sin(t)), (u + r * math.cos(t), v + r * math.sin(t))], width * 0.5)
+    elif effect == "water_walk":  # a bare foot on the waves
+        poly([(0.36, 0.3), (0.5, 0.24), (0.66, 0.28), (0.68, 0.42), (0.6, 0.52), (0.62, 0.62), (0.56, 0.7), (0.44, 0.7), (0.38, 0.6), (0.4, 0.48)])
+        for u, v, r in ((0.33, 0.19, 0.05), (0.42, 0.13, 0.05), (0.52, 0.1, 0.055), (0.65, 0.12, 0.08)):
+            disc(u, v, r)
+        for v in (0.8, 0.94):
+            line([(0.04 + 0.92 * k / 24, v - 0.045 * math.sin(k * math.pi / 4)) for k in range(25)], width * 0.9)
     elif effect == "hold_soul":  # a bird held by a ring
         ring(0.5, 0.5, 0.45, width * 0.9)
         poly([(0.16, 0.36), (0.4, 0.42), (0.5, 0.3), (0.6, 0.42), (0.84, 0.36), (0.66, 0.6), (0.56, 0.6), (0.62, 0.8), (0.38, 0.8), (0.44, 0.6), (0.34, 0.6)])

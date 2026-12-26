@@ -530,6 +530,13 @@ class Reader {
 			return helper(tag);
 		if (tag == "party-buff")
 			return buff(party.buffs);
+		if (tag == "shore") { // plan water-walk: missing in an older save, nowhere yet
+			GameState::Shore shore{std::string(at(1))};
+			if (!num(2, shore.x) || !num(3, shore.z))
+				return bad();
+			g_.shore = shore;
+			return true;
+		}
 		if (tag == "talk-rng") {
 			std::uint64_t raw = 0;
 			if (!num(1, raw))
@@ -833,6 +840,8 @@ std::string writeSave(const GameState& g, const SaveHead& head) {
 		out.put("settled", npc, at.map, at.x, at.z);
 	for (const Buff& b : g.party.buffs)
 		putBuff(out, "party-buff", b);
+	if (g.shore)
+		out.put("shore", g.shore->map, g.shore->x, g.shore->z);
 	out.put("talk-rng", g.talkRng.raw());
 	for (int i = 0; i < PARTY_SIZE; i++)
 		putMember(out, i, g.party.members[static_cast<size_t>(i)]);

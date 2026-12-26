@@ -174,6 +174,7 @@ class Exploration {
 	void runWorld(float world); // the world's seconds: the clock, the monsters, the villagers
 	void updateSoundscape();
 	void fallAndWake(float seconds);
+	void washAshore(float seconds); // Water Walk (plan water-walk)
 	static void say(const std::vector<std::string>& messages); // on the message line
 	[[nodiscard]] const std::vector<Obstacle>& obstaclesHere() const; // the map's decor
 	void updateMovers(float seconds);
@@ -206,6 +207,7 @@ class Exploration {
 	const SacredForest* sacredNear_ = nullptr; // the one the party is in (plan reputation): its name shows on entering
 	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
 	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
+	float washFade_ = 0.f; // 1 to 0: the view black, then clear, after the water washed the party ashore
 	int markNear_ = -1; // the spell mark whose hint was shown, until the party walks away (plan fire-proving-grounds)
 	int chestNear_ = -1; // the chest in reach last frame (plan dungeon-chests)
 	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach

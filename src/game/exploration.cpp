@@ -1008,6 +1008,7 @@ void Exploration::moveParty(const bool* keys, float seconds) {
 		held.data(),
 		seconds, // turning and looking round are free in the turn mode
 		partyBuff(g.party, SpellEffect::FeatherFall) != nullptr,
+		partyBuff(g.party, SpellEffect::WaterWalk) != nullptr,
 		p_.settings.controls.alwaysRun // plan always-run
 	);
 	if (hard)
@@ -1068,8 +1069,23 @@ void Exploration::updateWorld(float seconds, int now) {
 	g.selected = keepSelection(p_.partyTables, g.party, g.selected);
 	drainParty(p_.partyTables, g);
 	say(endBuffs(p_.tables, g));
+	washAshore(seconds);
 	followMaxima(p_.tables, p_.partyTables, g);
 	p_.villagers.arrange(g.party, common(*p_.world).name, p_.tables); // plan hirelings: hired or dismissed just now
+}
+
+// Water Walk's lift, its warning and its end over deep water (plan water-walk): the view black, clear again in a
+// second.
+void Exploration::washAshore(float seconds) {
+	washFade_ = std::max(0.f, washFade_ - seconds);
+	const Outdoors* out = outdoors();
+	if (out == nullptr || p_.game.downFor >= 0.f)
+		return;
+	const WaterStep step = updateWater(p_.game, out->region, out->common.obstacles);
+	if (step.washed)
+		washFade_ = 1.f;
+	if (!step.text.empty())
+		ui::message(step.text);
 }
 
 void Exploration::say(const std::vector<std::string>& messages) {
@@ -1375,7 +1391,7 @@ PartyHudFrame Exploration::hudFrame(const Float3& sunColour, const ScreenContext
 		hud.glareColour =
 			{0.5f + 0.5f * sunColour[0] / top, 0.5f + 0.5f * sunColour[1] / top, 0.5f + 0.5f * sunColour[2] / top};
 	}
-	hud.fade = g.downFor >= 0.f ? std::min(1.f, g.downFor / DOWN_FADE_SECONDS) : 0.f;
+	hud.fade = g.downFor >= 0.f ? std::min(1.f, g.downFor / DOWN_FADE_SECONDS) : washFade_;
 	hud.crosshair = g.cam.freeLook && !character_.isOpen() && !spellbook_.isOpen();
 	hud.look = look_; // plan classic-mouse-mode
 	if (p_.game.turn.on()) { // plan turn-mode

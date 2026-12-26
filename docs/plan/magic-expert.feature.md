@@ -9,7 +9,7 @@ The expert-rank spells of the elemental and self schools. Refined 2026-12-24 by 
 and the items, pictures and shops of the expert rank. The others:
 [monster-conditions](monster-conditions.feature.draft.opus.md) (slow, stun, fear, calm),
 [magic-expert-effects](magic-expert-effects.feature.md) (the ring of fire, haste, ...) and
-[water-walk](water-walk.feature.draft.opus.md). May be implemented without the user (2026-12-23: "drafts AND the
+[water-walk](water-walk.feature.md). May be implemented without the user (2026-12-23: "drafts AND the
 implementation"); names and numbers open to change.
 
 Decided by the user (2026-12-15): Air and Earth Resistance (numbers as Fire Resistance's), Cure Poison, for which rune

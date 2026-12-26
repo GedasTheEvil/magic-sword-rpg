@@ -618,13 +618,14 @@ enum class SpellEffect : std::uint8_t {
 	MissileGuard, // percent off what a monster's missile does: amount
 	Cone, // every monster in sight ahead: amount the damage, size the reach, metres
 	HoldSoul, // no blow kills: health stops above the death
-	Regen // health back every REGEN_MINUTES (afflictions.h): amount
+	Regen, // health back every REGEN_MINUTES (afflictions.h): amount
+	WaterWalk // the party walks over deep water (OutdoorGround, movement.h; plan water-walk)
 };
-constexpr std::array<const char*, 25> SPELL_EFFECT_NAMES = {
+constexpr std::array<const char*, 26> SPELL_EFFECT_NAMES = {
 	"light",		 "resist", "bolt",		"far_sight", "feather_fall", "sparks", "max_health",
 	"stone_skin",	 "tremor", "see_life",	"bless",	 "turn_undead",	 "cure",   "max_mana",
 	"heal",			 "might",  "damage",	"ring",		 "burst",		 "coat",   "haste",
-	"missile_guard", "cone",   "hold_soul", "regen"
+	"missile_guard", "cone",   "hold_soul", "regen",	 "water_walk"
 };
 // A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
 // target's maximum health. `set` false: the spell has none at that rank.

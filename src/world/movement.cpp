@@ -107,6 +107,11 @@ std::optional<Footing> OutdoorGround::footing(float x, float z, float feet, floa
 	if (x < RADIUS - EPS || z < RADIUS - EPS || x > region.sizeX() - RADIUS + EPS || z > region.sizeZ() - RADIUS + EPS)
 		return std::nullopt;
 	const float floor = region.heightAt(x, z);
+	if (waterWalk && region.text.water && *region.text.water - WATER_SINK > floor) { // plan water-walk
+		const float surface = *region.text.water - WATER_SINK;
+		return surface > feet + reach ? std::nullopt
+									  : std::optional(Footing{surface, std::numeric_limits<float>::max(), -1});
+	}
 	if (floor > feet + reach)
 		return std::nullopt;
 	if (floor > feet + EPS) {

@@ -54,6 +54,14 @@ struct GameState {
 	// The clock's minutes up to which the conditions' drains are taken (plan party-conditions, drainParty); -1: from
 	// now. Not saved: a load starts at its clock.
 	double drainedTo = -1.0;
+	// Where the party last stood on the ground of a region, or waded (plan water-walk): the water washes it back there
+	// when Water Walk ends over deep water. None indoors, on another map, in an older save.
+	struct Shore {
+		std::string map;
+		float x = 0.f, z = 0.f;
+	};
+	std::optional<Shore> shore;
+	double waterWarned = -1.0; // the end (Buff::until) of the Water Walk whose nearness was said; not saved
 	double played = 0.0; // real seconds played (plan save-load): the menu held no time; a save's slot shows it
 };
 

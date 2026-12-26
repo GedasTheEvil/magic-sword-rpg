@@ -49,6 +49,7 @@ constexpr std::array<SDL_Scancode, 7> WALK_KEYS = {
 	const bool* keys,
 	float seconds,
 	bool featherFall = false,
+	bool waterWalk = false, // the spell carries the party over deep water (plan water-walk)
 	bool alwaysRun = false
 );
 

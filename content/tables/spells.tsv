@@ -29,6 +29,7 @@ water_jet	Water Jet	water	normal	4	2.5 2.5 2.5 0.625	monster		bolt		4:1 6:1d3 8:
 life_water	Life Water	water	normal	5	2	character	expert	max_health		0:1 0:1 0:4 0:8	-	0:60	Maximum health up for a while; the whole party from expert.
 ice_spear	Ice Spear	water	expert	8	3 3 2.5 0.75	monster		bolt		- 4:1d6 4:1d6+1 4:1d6+1	-	-	A spear of ice that never misses: harder than a Water Jet, and slower; only a wall or a tree in the way stops it.
 icy_breath	Icy Breath	water	expert	7	3	none		cone		- 2:1d3 2:1d4 2:1d5	- 8 10 12	-	A breath of frost ahead of the party: every monster in sight in front takes the cold.
+water_walk	Water Walk	water	expert	5	2	party		water_walk		-	-	- 0:10 0:60 0:60	The party walks over deep water as over land. If it ends out there, the water carries everyone back to the shore, a little hurt.
 stone_skin	Stone Skin	earth	normal	3	2	character	expert	stone_skin		0:1 0:1 0:2 0:3	-	0:60	Armour class up for a while; the whole party from expert.
 tremor	Tremor	earth	normal	5	2.5	none		tremor		2:1	4 6 8 10	-	The ground shakes round the party: every monster on it near takes earth damage; flyers do not.
 earth_resistance	Earth Resistance	earth	expert	2	2	party		resist		- 0:2 0:3 0:5	-	0:60	Earth resistance for every character, by level and rank; lasts an hour a level.

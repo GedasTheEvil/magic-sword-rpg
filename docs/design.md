@@ -783,7 +783,7 @@ change): learned and cast by an expert of the school and above.
 |---|---|
 | Fire | Bursting Flame (a bolt that burns everyone near where it hits), Circle of Flames (the ring), Burning Blade (fire on one's weapons), Quickening (haste) |
 | Air | Air Resistance, Thunderbolt (the soonest ready again, the dearest), Wind Wall (half of every arrow) |
-| Water | Ice Spear, Icy Breath (every monster ahead) |
+| Water | Ice Spear, Icy Breath (every monster ahead), Water Walk (over deep water, [Movement](#movement)) |
 | Earth | Earth Resistance, Flying Stone (the hardest; hits flyers, as Tremor does not) |
 | Spirit | Lift Curse, Battle Song (the damage of every blow and shot), Held Soul (no blow kills) |
 | Mind | Free Limbs (paralysis, the bog ghost's) |
@@ -902,6 +902,10 @@ and villagers take none.
 
 Water (plan first-person-movement, the implementer's choice, open to change): the party wades in water up to 1 m deep
 (its footsteps splash); deeper water stops it as a shore does. No swimming yet; drowning, if ever, is its own plan.
+Under Water Walk (plan [water-walk](plan/water-walk.feature.md)) the party walks on the water, its soles 0.15 m under the
+surface, from where it is that deep; monsters still stop at the shore. 10 game minutes before the end, out over deep water, the
+message line warns. When it ends there the water carries the party back to where it last stood on the ground of this map
+(saved; else the nearest shore), also from the foot of a bank too steep to climb: a short fade, a tenth of everyone's maximum health lost, never the last point.
 Water walking comes as the expert water spell Water Walk (the user, 2026-12-15).
 
 Blocking (the user, 2026-12-11): trees, decor and living monsters block the party, which goes around them. Each has

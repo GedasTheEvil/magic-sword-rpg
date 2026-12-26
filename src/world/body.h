@@ -18,6 +18,7 @@ constexpr float JUMP_UP = 1.f; // the top of a jump, feet over the ground
 constexpr float JUMP_ACROSS = 3.f; // the length of a jump on flat ground, the fastest one
 constexpr float FALL_DAMAGE_FROM = 6.f; // a fall this high hurts (the damage: fallDamage, plan fall-damage)
 constexpr float FALL_WATER_DEPTH = 0.5f; // water this deep halves a fall's damage
+constexpr float WATER_SINK = 0.15f; // Water Walk (plan water-walk): the soles go this deep into the surface
 constexpr float WADE_DEPTH = 1.f; // the deepest water it walks into; deeper stops it as the shore (design.md, Movement)
 
 constexpr float WALK_SPEED = 4.f; // metres a second

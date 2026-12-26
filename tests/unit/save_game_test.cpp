@@ -642,3 +642,21 @@ TEST_CASE("magic-expert-effects: its buffs and a spell's coat save and load, the
 	CHECK(b.health == 16);
 	CHECK_FALSE(tireHasted(back->party, 1010.0).empty());
 }
+
+TEST_CASE("water-walk: the shore kept saves and loads; an older save has none") {
+	GameState g = playedGame();
+	g.shore = GameState::Shore{"belozersk", 100.25f, 210.5f};
+	const std::string text = writeSave(g, headOf(g));
+	std::vector<std::string> warnings;
+	std::string error;
+	const std::unique_ptr<GameState> back = load(text, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	REQUIRE(back->shore);
+	CHECK(back->shore->map == "belozersk");
+	CHECK(back->shore->x == 100.25f);
+	CHECK(back->shore->z == 210.5f);
+	const std::unique_ptr<GameState> old = load(without(text, "shore"), warnings, error);
+	REQUIRE_MESSAGE(old, error);
+	CHECK_FALSE(old->shore);
+	CHECK(warnings.empty());
+}

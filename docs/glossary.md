@@ -177,7 +177,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | stogastulpis | | a carved pole with little shingled roofs, an ancestor's face and a sun on top (the Guild of Spirit's) | `village.py` `roofed_pole` |
 | žirgeliai | | the carved horse heads where a roof's wind boards cross above the gable | `village.py` `HORSE`, `gable_roof` |
 | field decor | | the low and tall things of the outdoor region to walk round, step onto or jump over: stump, flat rock, boulder, standing stone, fence | `tools/blender/models/field.py` |
-| wade | | walk in water up to 1 m deep (`WADE_DEPTH`); deeper water stops the party as a shore does | `OutdoorGround::footing` |
+| wade | | walk in water up to 1 m deep (`WADE_DEPTH`); deeper water stops the party as a shore does | `OutdoorGround::footing`; over it with Water Walk: `updateWater` (world_update.h) |
 | tread | | what the feet are on, for the footstep sound: a surface kind, or water when wading | `Tread`, `treadOutdoors`, `treadIndoors` |
 | soundscape | | what the party hears around it: the map's music, the ambience layers and the placed one-shots, driven once a frame (plan soundscape) | `Soundscape`, `game/soundscape.*`, `rules/soundscape_mix.*` |
 | ambience layer | | one looped background sound on a reserved mixer channel: bed (the map's `ambience`), water, rain; each its own gain, so they layer (plan soundscape) | `AmbienceLayer`, `layerGains`, `Mixer::RESERVED`, `Ambience` |

@@ -7,6 +7,8 @@
 
 #include "game_state.h"
 #include "party_tables.h"
+#include "../world/movement.h"
+#include "../world/region.h"
 #include "../world/tables.h"
 #include <functional>
 #include <string>
@@ -54,5 +56,17 @@ void drainParty(const PartyTables& partyTables, GameState& g);
 // plan character-stats-page: each one's maxima follow the worn gear and the buffs at once; the hired help's
 // (plan hirelings) first.
 void followMaxima(const Tables& tables, const PartyTables& partyTables, GameState& g);
+
+// Water Walk (plan water-walk), each frame on a region, after endBuffs. `obstacles`: what blocks the party there.
+constexpr double WATER_WARNING = 10.0; // game minutes before its end the message line warns, over deep water
+constexpr int WASHED_PERCENT = 10; // of the maximum health lost, never the last point
+struct WaterStep {
+	bool washed = false; // it ended over deep water: the party is back on the shore, the view fades in again
+	std::string text; // the message line's
+};
+// On the ground (wading, without the spell): the place is kept (GameState::shore). In the water with the spell: lifted
+// onto the surface. The spell over: washed back to the shore kept (else the nearest) from deep water, or from the foot
+// of a bank too steep to climb.
+WaterStep updateWater(GameState& g, const Region& region, const std::vector<Obstacle>& obstacles);
 
 #endif

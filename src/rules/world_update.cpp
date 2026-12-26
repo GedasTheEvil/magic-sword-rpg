@@ -9,7 +9,9 @@
 #include "../world/body.h"
 #include "../world/links.h"
 #include <algorithm>
+#include <cmath>
 #include <format>
+#include <numbers>
 
 DownStep updateDown(GameState& g, bool down, float seconds) {
 	DownStep step;
@@ -109,4 +111,112 @@ void followMaxima(const Tables& tables, const PartyTables& partyTables, GameStat
 	applyHelp(partyTables, g.party); // plan hirelings
 	for (Character& c : g.party.members)
 		updateMaxima(tables, partyTables, c);
+}
+
+namespace {
+
+// Can a party wading at (x, z) walk to ground out of the water within SPAN metres? No: the foot of a bank too steep to
+// climb, deep water before it (plan water-walk). A flood over a grid of PACE metres.
+bool leadsOut(const Ground& ground, const Region& region, float water, float x, float z) {
+	constexpr float PACE = 0.5f, SPAN = 20.f;
+	constexpr int HALF = static_cast<int>(SPAN / PACE), SIDE = 2 * HALF + 1;
+	const auto index = [](int i, int j) { return static_cast<size_t>(j) * SIDE + static_cast<size_t>(i); };
+	struct Spot {
+		int i, j;
+		float feet;
+	};
+	std::vector<char> seen(index(0, SIDE));
+	std::vector<Spot> queue = {{HALF, HALF, region.heightAt(x, z)}};
+	seen[index(HALF, HALF)] = 1;
+	for (size_t next = 0; next < queue.size(); next++) {
+		const Spot at = queue[next];
+		if (water - at.feet <= BodyTuning::WATER_SINK)
+			return true;
+		for (const auto& [di, dj] : {std::pair{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+			const int i = at.i + di, j = at.j + dj;
+			if (i < 0 || j < 0 || i >= SIDE || j >= SIDE || seen[index(i, j)] != 0)
+				continue;
+			const float px = x + static_cast<float>(i - HALF) * PACE, pz = z + static_cast<float>(j - HALF) * PACE;
+			if (!region.contains(px, pz))
+				continue;
+			if (const std::optional<Footing> under = ground.footing(px, pz, at.feet, BodyTuning::STEP)) {
+				seen[index(i, j)] = 1;
+				queue.push_back({i, j, under->floor});
+			}
+		}
+	}
+	return false;
+}
+
+// The ground nearest (x, z) that `ground` lets the party stand on, in rings a metre apart; none on the whole region.
+std::optional<PlanPoint> nearestShore(const Ground& ground, const Region& region, float water, float x, float z) {
+	const int far = static_cast<int>(std::hypot(region.sizeX(), region.sizeZ()));
+	for (int ring = 0; ring < far; ring++) {
+		const auto r = static_cast<float>(ring);
+		const int spots = std::max(1, ring * 6);
+		for (int i = 0; i < spots; i++) {
+			const float a = 2.f * std::numbers::pi_v<float> * static_cast<float>(i) / static_cast<float>(spots);
+			const PlanPoint p{x + r * std::cos(a), z + r * std::sin(a)};
+			if (p.x < 0.f || p.z < 0.f || p.x > region.sizeX() || p.z > region.sizeZ())
+				continue;
+			const float height = region.heightAt(p.x, p.z);
+			if (water - height <= BodyTuning::WADE_DEPTH && placeBody(ground, p.x, p.z, height) &&
+				leadsOut(ground, region, water, p.x, p.z))
+				return p;
+		}
+	}
+	return std::nullopt;
+}
+
+} // namespace
+
+WaterStep updateWater(GameState& g, const Region& region, const std::vector<Obstacle>& obstacles) {
+	if (!region.text.water)
+		return {};
+	const float water = *region.text.water;
+	Body& body = g.cam.body;
+	const std::string map = mapName(g.mapDir);
+	const float height = region.heightAt(body.x, body.z);
+	const float depth = water - height;
+	const Buff* walk = partyBuff(g.party, SpellEffect::WaterWalk);
+	if (walk != nullptr && depth > BodyTuning::WATER_SINK) { // cast while wading: up onto the surface
+		const float lift = water - BodyTuning::WATER_SINK - body.feet;
+		if (lift > 0.f) {
+			body.feet += lift;
+			g.cam.eyeLag -= lift; // the eye follows smoothly
+		}
+	}
+	const OutdoorGround plain(region);
+	const ObstacleGround ground(plain, obstacles);
+	const bool carried = depth > BodyTuning::WATER_SINK &&
+						 std::abs(water - BodyTuning::WATER_SINK - body.feet) < 0.01f && body.feet - height > 0.05f;
+	if (depth <= BodyTuning::WADE_DEPTH &&
+		(!carried || walk != nullptr || leadsOut(ground, region, water, body.x, body.z))) {
+		if (body.grounded && !carried && ground.footing(body.x, body.z, body.feet, BodyTuning::STEP))
+			g.shore = GameState::Shore{map, body.x, body.z};
+		return {};
+	}
+	if (walk != nullptr) {
+		if (walk->until - g.time.minutes > WATER_WARNING || g.waterWarned == walk->until)
+			return {};
+		g.waterWarned = walk->until;
+		return {false, "Water Walk is ending"};
+	}
+	if (!carried && ground.footing(body.x, body.z, body.feet, BodyTuning::STEP))
+		return {}; // on something that stands in the water, or on its bed
+	std::optional<PlanPoint> to;
+	if (g.shore && g.shore->map == map &&
+		placeBody(ground, g.shore->x, g.shore->z, region.heightAt(g.shore->x, g.shore->z)))
+		to = PlanPoint{g.shore->x, g.shore->z};
+	else
+		to = nearestShore(ground, region, water, body.x, body.z);
+	if (!to)
+		return {};
+	if (const std::optional<Body> placed = placeBody(ground, to->x, to->z, region.heightAt(to->x, to->z)))
+		body = *placed;
+	g.cam.eyeLag = 0.f;
+	for (Character& c : g.party.members)
+		if (c.health > 1)
+			loseHealth(c, std::min(c.healthMax * WASHED_PERCENT / 100, c.health - 1));
+	return {true, "The water carries the party back to the shore"};
 }

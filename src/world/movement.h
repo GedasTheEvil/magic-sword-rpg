@@ -75,7 +75,9 @@ class Ground {
 
 class OutdoorGround final : public Ground {
   public:
-	explicit OutdoorGround(const Region& region) : region(region) {}
+	// `waterWalk` (plan water-walk): the water carries the body, its soles WATER_SINK under the surface, wherever the
+	// ground lies deeper. The party's own ground alone: the monsters and the map checker keep the shore.
+	explicit OutdoorGround(const Region& region, bool waterWalk = false) : region(region), waterWalk(waterWalk) {}
 	[[nodiscard]] std::optional<Footing> footing(float x, float z, float feet, float reach) const override;
 	void pushOut(float& x, float& z, float feet, float reach) const override; // the region's edges
 	[[nodiscard]] std::optional<PlanPoint> slideAgainst(float x, float z) const override;
@@ -84,6 +86,7 @@ class OutdoorGround final : public Ground {
 
   private:
 	const Region& region;
+	bool waterWalk;
 };
 
 class IndoorGround final : public Ground {

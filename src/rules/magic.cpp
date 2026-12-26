@@ -428,6 +428,7 @@ PartyCast castOnParty(
 	case SpellEffect::FarSight:
 	case SpellEffect::FeatherFall:
 	case SpellEffect::SeeLife:
+	case SpellEffect::WaterWalk:
 		return castPartyBuff(s);
 	case SpellEffect::Resist:
 	case SpellEffect::MaxHealth:

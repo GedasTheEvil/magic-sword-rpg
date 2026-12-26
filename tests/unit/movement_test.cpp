@@ -158,6 +158,36 @@ TEST_CASE("movement: it wades into shallow water and stops where it gets too dee
 	CHECK(!treadOutdoors(region, body).water);
 }
 
+TEST_CASE("water-walk: the spell carries it over deep water, at one height, and up the other shore") {
+	// A lake from x 20 to 60, 3 m deep in the middle; the water stands at 0.
+	const Region region = regionOf(
+		[](float x, float) { return x < 20.f ? 1.f : std::abs(x - 40.f) * 0.2f - 3.f; },
+		0.f
+	);
+	const OutdoorGround without(region), with(region, true);
+	Body blocked = at(without, 18.f, 32.f);
+	hold(without, blocked, forward(270.f), 15.f);
+	CHECK(blocked.x < 31.f); // 1 m deep at 30
+	Body body = at(with, 18.f, 32.f);
+	hold(with, body, forward(270.f), 5.f); // 20 m
+	CHECK(body.x > 36.f);
+	CHECK(body.grounded);
+	CHECK(body.feet == doctest::Approx(-WATER_SINK));
+	CHECK(treadOutdoors(region, body).water); // it splashes
+	CHECK_FALSE(without.footing(body.x, body.z, body.feet, STEP)); // the same place without the spell: none
+	MoveInput jump;
+	jump.jump = true;
+	moveBody(with, body, jump, 0.1f);
+	CHECK_FALSE(body.grounded);
+	hold(with, body, MoveInput{}, 2.f);
+	CHECK(body.grounded); // a jump lands on it
+	CHECK(body.feet == doctest::Approx(-WATER_SINK));
+	hold(with, body, forward(270.f), 5.f);
+	CHECK(body.x > 54.f);
+	hold(with, body, forward(270.f), 1.f);
+	CHECK(body.feet > -WATER_SINK); // out on the far side
+}
+
 TEST_CASE("movement: the region's edge holds it") {
 	const Region region = regionOf([](float, float) { return 0.f; });
 	const OutdoorGround ground(region);
