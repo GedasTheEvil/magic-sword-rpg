@@ -5,9 +5,11 @@ map test-region
 at 150 262
 face 321
 wait 1
-wait 4s
+# Longer than it took once: since plan passive-skills a later bite is the first to reach Darius; his full health is 42
+# now (Bodybuilding, 4 more).
+wait 9s
 expect hostile > 0
-expect hp 1 < 38
+expect hp 1 < 42
 shot bitten
 attack
 attack
@@ -26,12 +28,20 @@ attack
 wait 2s
 attack
 attack
+# A seventh round: the first kill comes later than it did.
+wait 2s
+attack
+attack
+wait 2s
 expect xp 1 > 0
-expect xp 4 > 0
+# The longer fight knocks Eglė out: the three standing share.
+expect hp 4 < 1
+expect xp 3 > 0
 expect corpses == 1
-expect gold == 0
+# A new party has 200 gold (plan knowledge-per-person).
+expect gold == 200
 shot killed
 use
 wait 1
 expect corpses == 0
-expect gold > 0
+expect gold > 200

@@ -14,10 +14,8 @@ wait 2
 expect screen == building
 expect npc == skaiste
 shot house
-click 72.8 68.5
-wait 2
 shot more
-click 46.9 68.5
+tile trade
 wait 2
 expect topic == buy
 shot shelf

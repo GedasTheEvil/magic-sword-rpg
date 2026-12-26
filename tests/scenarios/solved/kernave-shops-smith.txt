@@ -14,7 +14,7 @@ wait 2
 expect screen == building
 expect npc == kestas
 shot inside
-click 72.8 68.5
+tile trade
 wait 2
 expect topic == buy
 shot shelf

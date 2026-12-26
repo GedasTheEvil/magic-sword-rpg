@@ -10,7 +10,7 @@ use
 wait 2
 expect npc == gedvyde
 shot inside
-click 79.2 59.2
+tile guild_earth
 wait 2
 expect gold == 450
 shot joined

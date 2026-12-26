@@ -5,11 +5,12 @@ at 386.4 238.2
 face 0
 look -20
 wait 10
-expect plants == 47
+# 47 forage plants, and 9 more since plan alchemy-base (snowdrops, nightshade).
+expect plants == 56
 expect items 1 == 4
 shot before
 use
 wait 3
-expect plants == 46
+expect plants == 55
 expect items 1 == 5
 shot picked

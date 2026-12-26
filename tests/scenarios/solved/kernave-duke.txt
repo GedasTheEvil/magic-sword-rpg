@@ -11,12 +11,12 @@ use
 wait 2
 expect screen == building
 shot hall
-click 15.5 30
+tile vytenis
 wait 1
 expect npc == vytenis
 shot duke
 # The quest's tile: the duke takes the letter.
-click 47.2 68.9
+tile answer_call
 wait 1
 expect quests == 0
 expect quests_done == 1

@@ -58,7 +58,8 @@ expect hp 2 == 4
 shot explode
 drag 38.08 8.29 75.2 41.7
 wait 1
-expect hp 2 == 10
+# Healing is 5 + half the power; a mix's power grew from 3 to 4 (plan alchemy-elements: a reagent adds its own).
+expect hp 2 == 11
 expect items 2 == 9
 drag 24.20 8.29 75.2 41.7
 wait 1

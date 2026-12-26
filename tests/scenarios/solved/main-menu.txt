@@ -4,20 +4,25 @@
 map test-region
 at 118 222
 face 0
-wait 3
+# Over 3 s of play: unsaved progress, so Exit asks first (plan save-load).
+wait 4s
 key Escape
 wait 1
 expect screen == menu
 hold W 60
 expect z > 221.9
 shot menu
+# Resume, New game, Load, Save (plan save-load), Options.
+key Down
+key Down
 key Down
 key Down
 key Return
 wait 1
 shot options
-key Up
-key Up
+# The Graphics tab (plan graphics-options): brightness is its third row, Apply five below.
+key Down
+key Down
 key Right
 key Right
 key Right
@@ -25,10 +30,16 @@ key Right
 key Right
 key Right
 key Down
+key Down
+key Down
+key Down
+key Down
 key Return
 wait 1
 shot bright
 key Escape
+# Options, Credits, Exit.
+key Down
 key Down
 key Return
 wait 1

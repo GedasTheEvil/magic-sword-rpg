@@ -11,7 +11,7 @@ use
 wait 2
 expect npc == visvaldas
 shot inside
-click 72.7 68.4
+tile trade
 wait 2
 expect topic == buy
 shot shelf

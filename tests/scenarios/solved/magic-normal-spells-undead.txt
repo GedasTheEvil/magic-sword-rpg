@@ -10,6 +10,7 @@ key C
 wait 1
 click 28.7 24.5
 wait 1
-expect mana 3 == 14
+# Turn Undead takes 4 of 21 (plan passive-skills: Meditation raised his maximum from 18).
+expect mana 3 == 17
 wait 3s
 shot fled

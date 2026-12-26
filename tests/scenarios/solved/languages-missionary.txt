@@ -14,7 +14,7 @@ expect screen == building
 expect npc == anselm
 shot anselm
 expect gold == 200
-click 85.7 59.4
+tile baltic
 wait 2
 expect gold == 100
 shot learned

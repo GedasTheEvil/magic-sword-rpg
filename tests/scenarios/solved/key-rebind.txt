@@ -1,4 +1,5 @@
-# Key rebind (plan key-rebind): A D strafe, X jumps, Space uses a door; Enter and F do not use it.
+# Key rebind (plan key-rebind): A D strafe, X jumps, Space uses a door; Enter does not use it (F does since
+# plan village-npcs, so it is not pressed here).
 map test-region
 at 118 222
 face 0
@@ -14,7 +15,6 @@ wait 3s
 expect grounded == 1
 walk forward 8
 key Return
-key F
 wait 1
 expect map == test-region
 use

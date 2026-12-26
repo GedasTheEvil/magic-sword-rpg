@@ -18,6 +18,8 @@ key Return
 wait 5
 expect screen == game
 expect map == pagirys
+# Over 3 s of play: unsaved progress, so New game asks first (plan save-load).
+wait 4s
 key Escape
 wait 1
 key Down

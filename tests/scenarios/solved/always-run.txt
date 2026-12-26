@@ -5,20 +5,21 @@ face 0
 wait 3
 key Escape
 wait 1
+# Resume, New game, Load, Save (plan save-load), then Options.
+key Down
+key Down
 key Down
 key Down
 key Return
 wait 1
-key Down
-key Down
+# Always run is in the Controls tab (plan graphics-options: three tabs, E the next): its third row.
+key E
+key E
 key Down
 key Down
 key Return
 wait 1
 shot options
-key Down
-key Down
-key Down
 key Down
 key Return
 wait 1

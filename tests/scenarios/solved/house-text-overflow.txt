@@ -41,8 +41,10 @@ expect talk_scroll == 1
 wheel 66 64 -1
 wait 1
 expect talk_page == 1
-# A topic's text starts at the top.
-click 41.5 59.4
+# A topic's text starts at the top. The topics are on the tiles' second page (plan talk-tiles-order: lessons first).
+wheel 66 64 -1
+wait 1
+tile tongues
 wait 2
 expect topic != none
 expect talk_scroll == 0

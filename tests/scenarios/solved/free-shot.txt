@@ -1,5 +1,6 @@
 # Plan free-shot: with nothing to attack, Q shoots straight ahead and a click along its ray (free look: the
-# crosshair's); the arrow sticks in the house's wall; the melee-only Rūta shoots nothing.
+# crosshair's); the arrow sticks in the house's wall. With the melee-only Rūta selected, the next with a bow shoots
+# (plan q-skips-archers): her Q and her click are the two archers' shots, so none is left to Darius until he recovers.
 map pagirys
 at 273 121
 face 0
@@ -13,19 +14,21 @@ key 2
 key Q
 click 60 45
 wait 2
-expect arrows == 0
+expect arrows == 2
 key 1
 key Q
 wait 3
-expect arrows == 1
+expect arrows == 2
 shot flight
 wait 12
-expect arrows == 1
+expect arrows == 2
 shot wall
 key Tab
+# Eglė's recovery from the shot above.
+wait 3s
 key 4
 look 40
 click 50 50
 wait 5
-expect arrows == 2
+expect arrows == 3
 shot sky

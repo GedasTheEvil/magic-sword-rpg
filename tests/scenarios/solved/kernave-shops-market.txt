@@ -14,7 +14,7 @@ wait 2
 expect screen == building
 expect npc == saulius
 shot inside
-click 46.9 68.4
+tile trade
 wait 2
 expect topic == buy
 shot shelf

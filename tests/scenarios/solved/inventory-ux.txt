@@ -13,6 +13,9 @@ wait 2
 shot swapped
 expect worn 1 == 1
 expect items 1 == 6
+# Four hurts of 3: two left Darius above 33 since plan passive-skills (Bodybuilding raised his maximum).
+key H
+key H
 key H
 key H
 wait 1

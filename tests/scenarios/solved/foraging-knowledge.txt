@@ -6,11 +6,12 @@ face 0
 look -20
 forget foraging
 wait 10
-expect plants == 47
-expect items 1 == 3
+# 9 plants more since plan alchemy-base; Darius also carries the letter since plan invitation-letter.
+expect plants == 56
+expect items 1 == 4
 shot unknown
 use
 wait 3
-expect plants == 47
-expect items 1 == 3
+expect plants == 56
+expect items 1 == 4
 shot refused
