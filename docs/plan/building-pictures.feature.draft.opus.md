@@ -6,7 +6,8 @@ Status: draft 2026-12-26, size L. Plan [building-screen](solved/building-screen.
 
 The user, 2026-12-26: the building screen's pictures are rendered by us in Blender, one per type of building, separate for
 Baltic, Slavic and Germanic. Plan building-screen makes the layout, the tool and one picture, `home_baltic`, the
-placeholder of every building; this one makes the other 36. The user, 2026-12-26: the style of `home_baltic` is OK for all 36, for now. The list and the grouping are the agent's, open to change.
+placeholder of every building; this one makes the other 36, a separate one
+for each kind below. The user, 2026-12-26: `home_baltic` is OK as everyone's picture until then, and so is its style. The list and the grouping are the agent's, open to change.
 
 ## Rule
 
