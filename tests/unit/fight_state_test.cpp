@@ -1943,6 +1943,7 @@ TEST_CASE("monster-conditions: in turns a stunned one misses the attack phase, a
 	run(f, 0.5f);
 	REQUIRE(f.fight.strikers(f.who()).size() == 1);
 	afflicted(f, "knock_down");
+	f.fight.update(OutdoorGround(f.region), f.who(), 0.f, false);
 	CHECK(f.fight.strikers(f.who()).empty());
 	static_cast<void>(f.fight.takeEvents());
 	f.fight.strike(f.who(), 0); // stunned after the strikers were named: nothing either
@@ -1954,7 +1955,9 @@ TEST_CASE("monster-conditions: in turns a stunned one misses the attack phase, a
 	run(slow, 0.5f);
 	afflicted(slow, "heavy_feet");
 	std::string rounds;
+	const OutdoorGround ground(slow.region);
 	for (int i = 0; i < 4; i++) {
+		slow.fight.update(ground, slow.who(), 0.f, false); // the world stands still between the phases
 		const std::vector<int> up = slow.fight.strikers(slow.who());
 		rounds += up.empty() ? '-' : 'x';
 		for (const int m : up)
@@ -2058,47 +2061,62 @@ TEST_CASE("monster-conditions: a quest's monster frightened off comes home, and 
 	}
 }
 
-TEST_CASE("BALANCE") {
-	const auto keep = [](const char* id, int count, const char* spell, Skill school, int level, int mana) {
+TEST_CASE("monster-conditions: no one is kept out of a fight without end, whatever the mana") {
+	// An expert of level 6 casts the spells at whichever monster is free; how long until the first bite, and
+	// the share of five minutes the monsters could not act.
+	struct Kept {
+		float firstBite = 300.f, share = 0.f;
+		int mana = 0;
+	};
+	const auto keep = [](const char* id, int count, const std::vector<std::string>& spells, int mana) {
 		Field f;
 		f.tables.monsters = shipped().tables.monsters;
+		f.region.text.monsters.clear();
 		for (int i = 0; i < count; i++)
-			f.region.text.monsters.resize(static_cast<size_t>(count));
-		for (int i = 0; i < count; i++)
-			f.region.text.monsters[static_cast<size_t>(i)] = {.id = id, .x = 60.f + 2.f * static_cast<float>(i), .z = 54.f};
+			f.region.text.monsters.push_back({.id = id, .x = 60.f + 2.f * static_cast<float>(i), .z = 54.f});
 		f.enter("den");
 		Character& c = f.party.members[3];
-		c.skills[static_cast<size_t>(school)] = {level, Rank::Expert};
-		c.spells = {spell};
+		c.skills[static_cast<size_t>(Skill::Earth)] = c.skills[static_cast<size_t>(Skill::Mind)] = {6, Rank::Expert};
+		c.spells = spells;
+		c.mana = c.manaMax = mana;
+		const auto health = [&] {
+			int sum = 0;
+			for (const Character& o : f.party.members)
+				sum += o.health;
+			return sum;
+		};
 		for (Character& o : f.party.members)
 			o.health = o.healthMax = 1000000;
-		c.mana = c.manaMax = mana;
-		const SpellRow& row = shippedSpell(spell);
-		float t = 0.f, lastFree = 0.f, clean = -1.f, monsterFree = 0.f;
-		int casts = 0;
-		for (; t < 300.f; t += 0.1f) {
-			int target = -1;
+		Kept out;
+		const int whole = health();
+		float idle = 0.f;
+		for (float t = 0.f; t < 300.f; t += 0.1f) {
 			for (int i = 0; i < count; i++) {
 				const Monster& m = f.fight.monsters()[static_cast<size_t>(i)];
-				if (canAct(m)) {
-					monsterFree += 0.1f;
-					if (m.hardened[static_cast<size_t>(*row.afflicts)].times < 4 && target < 0) target = i;
+				if (!canAct(m)) {
+					idle += 0.1f;
+					continue;
+				}
+				for (const std::string& id2 : spells) {
+					const SpellRow& row = shippedSpell(id2);
+					const Monster::Hardened& h = m.hardened[static_cast<size_t>(*row.afflicts)];
+					const float seconds = static_cast<float>(lengthMinutes(row, {6, Rank::Expert}));
+					if (f.fight.recovering(3) <= 0.f && c.mana >= row.mana &&
+						std::ldexp(seconds, -h.times) >= MonsterTuning::CONDITION_LEAST)
+						f.fight.cast(f.who(), 3, row, i, -1, 0);
 				}
 			}
-			if (target >= 0 && f.fight.recovering(3) <= 0.f && c.mana >= row.mana)
-				casts += f.fight.cast(f.who(), 3, row, target, -1, 0) ? 1 : 0;
 			run(f, 0.1f);
-			long health = 0;
-			for (const Character& o : f.party.members) health += o.health;
-			if (clean < 0.f && health < 4000000) clean = t;
+			if (out.firstBite >= 300.f && health() < whole)
+				out.firstBite = t;
 		}
-		(void)lastFree;
-		MESSAGE(id << " x" << count << " " << spell << " L" << level << " mana " << mana << ": first bite at " << clean << " s, casts " << casts << ", share out of the fight " << 1.f - monsterFree / 300.f / static_cast<float>(count));
+		out.share = idle / 300.f / static_cast<float>(count);
+		out.mana = mana - c.mana;
+		return out;
 	};
-	for (const char* s : {"knock_down", "dread", "calm"}) {
-		const Skill k = shippedSpell(s).school;
-		keep("bear_old", 1, s, k, 6, 60);
-		keep("wolf", 5, s, k, 6, 60);
-	}
-	for (const char* cls : {"sorcerer", "herbalist", "missionary"}) (void)cls;
+	const Kept bear = keep("bear_old", 1, {"calm", "dread", "knock_down"}, 100000);
+	CHECK(bear.firstBite < 180.f);
+	CHECK(bear.share < 0.9f);
+	CHECK(keep("bear_old", 1, {"knock_down"}, 100000).share < 0.1f);
+	CHECK(keep("wolf", 5, {"calm", "dread", "knock_down"}, 84).firstBite < 10.f);
 }

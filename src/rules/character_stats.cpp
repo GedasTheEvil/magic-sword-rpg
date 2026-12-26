@@ -348,14 +348,19 @@ std::string rankText(const Attack& a) {
 		text += std::format("\nThe skill's rank: {}% of the target's armour does not count", a.pierce);
 	if (a.arrows > 1)
 		text += std::format("\nThe skill's rank: {} arrows a shot", a.arrows);
-	if (a.stun > 0)
-		text += std::format(
-			"\nThe skill's rank: {}% of the hits {} for {:g} seconds",
-			a.stun,
-			a.holds ? "hold the target" : "stun",
-			a.holds ? HOLD_SECONDS : STUN_SECONDS
-		);
 	return text;
+}
+
+// The mace's and the staff's stun (plan monster-conditions); empty without.
+std::string stunText(const Attack& a) {
+	if (a.stun <= 0)
+		return {};
+	return std::format(
+		"\nThe skill's rank: {}% of the hits {} for {:g} seconds",
+		a.stun,
+		a.holds ? "hold the target" : "stun",
+		a.holds ? HOLD_SECONDS : STUN_SECONDS
+	);
 }
 
 // "\nWith the Sword's dice in the off hand"; empty without a weapon there.
@@ -493,11 +498,12 @@ std::string statInfo(
 	case StatRow::Damage: {
 		const Attack a = meleeAttack(tables, partyTables, c);
 		return std::format(
-			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might, {} from Armsmaster{}{}{}{}",
+			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might, {} from Armsmaster{}{}{}{}{}",
 			line.value,
 			signedText(a.might),
 			signedText(a.armsDamage),
 			partText(a.rankDamage, "the skill's rank"),
+			stunText(a),
 			offHandText(tables, c),
 			buffText(tables, strongestBuff(c, SpellEffect::Damage)),
 			line.tone == StatTone::Down ? "\nHalved: weak" : ""

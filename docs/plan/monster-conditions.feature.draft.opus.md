@@ -58,7 +58,29 @@ Spells and blows that change a monster's state (MM's slow, stun, charm, fear), o
 and calm; resisted lengths, an immune one; a stunned monster misses its attack phase in turn mode; the mace's roll with a
 fixed seed; the info's names.
 
+## As built (the implementer's choices, open to change)
+
+* **No endless hold**: each further stun, hold, fright or calm on the same monster lasts half the one before, each kind by
+  itself; under a second it does not take ("shakes it off"); forgotten after 60 seconds free of that kind
+  (`Monster::suffer`, `HARDENED_SECONDS`). It holds for every monster, no list of bosses. A slow does not wear off so.
+* Measured, one expert of level 6 (Bruno 70 mana, Eglė 84, Meditation 4) who does nothing else, nobody striking. The old
+  bear's first bite: Knock Down alone 6 s, Dread 27 s, Calm 122 s, all three in a row 152 s. Of the next five minutes it is
+  out 8 %, 27 %, 79 %, 83 %; a hit ends the fright and the calm, so a party that fights has only the stuns: 4.5 s a minute.
+  Five wolves from 10 m: the first bite after 1.4 s whatever is cast; out 3 %, 6 %, 34 % of the time, the mana gone.
+* A frightened one keeps its place: over, it comes again if it sees the party, else goes home. Turn Undead goes by the same
+  rule now (before, the turned one made its new home where it had fled to).
+* A miss ends neither fright nor calm. A calmed one does not mind its kin being struck. Calm ends a fright, Dread a calm.
+* In turns a slowed one strikes every second round. Its legs move slower too. A shot under way is spoilt by a stun.
+* spells.tsv's `condition` cell names what an `afflict` spell or a damage spell brings, `length` how long: no new column;
+  Great Dread, Ice Burst and the like need a row only.
+* A calmed beast of a sacred grove struck counts as prey, as any that had not come for the party.
+* Pictures: a snail, a stunned head under stars, a screaming and a sleeping face.
+* Prices by plan magic-expert's rule: books 160, 200, 200, 240; stones 135, 170; scrolls 55 to 80; sticks 45, 55.
+
 ## Play-test
 
-* `tests/play/monster-conditions.txt`: Eglė an expert of earth, Bruno of mind, Darius a master with a mace; wolves near.
-* Heavy Feet on the leader: it limps. Dread: a wolf runs. Calm: it goes home until hit. Darius' mace stuns at times.
+* `bin/game --play tests/play/monster-conditions.txt`: Eglė an expert of earth and water, Bruno of mind, Darius a master
+  with a mace; the wolves 45 m ahead, walk on.
+* 4 and Z, Heavy Feet: the wolf limps. 3 and Z, Dread: a wolf runs, and comes back.
+* Calm from Bruno's book (C): it goes home until hit. Knock Down from Eglė's: it stands. A second one lasts half as long.
+* Darius' mace stuns at times ("; it is stunned"); his Stats page's melee Damage says 12 %.
