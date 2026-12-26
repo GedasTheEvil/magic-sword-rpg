@@ -14,14 +14,16 @@ Once the place is cleared the tent is put up, and the steward gives the next que
   built and unused: this is their first use. He takes no share and no hireling's slot.
 * **Quest one, "A roof for the steward"** (the title and the shop are the agent's): `bring folded_tent 1`, offered once the errand is done, with the line above. The tent is
   sold in Kernavė by the trader Saulius, about 200 gold, some every week, so it never runs out. With it in the party's packs the steward joins (`follow`); the party keeps it.
-* The way to Vilkakalnis is open without the steward: a party that goes alone can fight there, but has no quests, no tent and no building.
+* **The road is forbidden without the steward and without the tent** (the user, 2026-12-26). The edge from Pagirys `needs` quest one (Locked ways, [design.md](../design.md#maps)): until it is done
+  there is no prompt and no name on the map. After it, until the tent stands, the steward must follow and the tent be in the packs, else the steward's line says
+  what is missing. The tent cannot be sold or thrown away. Once it stands the road is open for good.
 * `folded_tent`: an item of its own picture, several cells large. Used on the tent's plot once the **village** is cleared (the agent's reading of "once cleaned"), no days: the
   steward stays there. Rest at the tent without a look for enemies.
 * An old save whose errand is done already: the steward stands in the hall and asks for the tent.
 * His quests: clear the fort; hire the engineers (Kernavė, gold alone; the fort cleared first); hire guards; then the dwelling and the
   tavern (plan [fort-buildings](fort-buildings.feature.draft.opus.md)).
 * The deed's talk with the duke says so; the texts of `vytenis.txt` are changed with it.
-* Tests: follow, stay, the old save, no tent before the village is clear. Docs: design.md (Quests, Hired help), game-lore.md.
+* Tests: no road without the steward, none without the tent, open once it stands; follow, stay, the old save, no tent before the village is clear. Docs: design.md (Quests, Hired help), game-lore.md.
 
 ## Play-test
 

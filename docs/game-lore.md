@@ -177,7 +177,7 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
   clues of the last visit, without a name for whom they belong to.
 * **The nykštukai** hold the village, the fort and the mine: enemies through the whole arc.
 * **The order of things:**
-  1. The duke gives the deed and a steward, whose first quest is a tent: without one they refuse to go ("I'm not a wildling").
+  1. The duke gives the deed and a steward, whose first quest is a tent: without one they refuse to go ("I'm not a wildling"). No road leads there without the steward and the tent.
   2. The village is cleared, the tent put up; the steward gives the next quests. Then the fort, then the old mine under the hill.
   3. Engineers, the dwelling, the tavern: the basic fort. About then the link to Saturn opens, and the devil worshippers grow bold.
   4. More buildings, each with a craftsman to win; travellers go missing, bands show themselves, a black cube lies at the fort.

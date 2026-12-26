@@ -10,7 +10,8 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 
 * The region ([design.md](../design.md#maps); `region_gen.py` once, then `terrain.py`): the wolf hill with its rampart, the village at its foot, a
   stream, old fields under young birches. Drawn for every stage of its plots: 7 free ones, and fixed the tent's, the dwelling's (hilltop) and the
-  church's (the ruin of the burnt holy building). Edge from Pagirys `needs dukes_errand` (Locked ways); days: the agent's, 5 as the nearest towns.
+  church's (the ruin of the burnt holy building). Edge from Pagirys `needs dukes_errand` (Locked ways) until plan [fort-steward](fort-steward.feature.draft.opus.md) makes it the steward's
+  first quest: no road without the steward and the tent (the user); days: the agent's, 5 as the nearest towns.
   Laumkiemis' woodcutters say they have cut the old road free.
 * Burnt **35 years ago**: black beams, overgrown, no fresh ash. Nobody knows who did it; old people blame the Order, or lightning.
 * **The village**: rats, bats, a few nykštukai. Quest one, from the steward (plan [fort-steward](fort-steward.feature.draft.opus.md)): `kill` of these.
