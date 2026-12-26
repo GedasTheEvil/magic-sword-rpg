@@ -1459,7 +1459,7 @@ worshippers' south-east land ([game-lore.md](game-lore.md#the-south-east-land)),
 scorpion (giant, queen), camel spider (small, grown, mother) and its egg cluster, cobra (giant, red), sand worm (ringed),
 baboon (its king), the water lily. A family's boss texture is its third tier. The rest of that game (its gods, tomb dead, tomb
 furniture and expedition people) went (the user, 2026-12-20; plan
-[dungeon-crawl-cleanup](plan/dungeon-crawl-cleanup.tooling.draft.opus.md)).
+[dungeon-crawl-cleanup](plan/solved/dungeon-crawl-cleanup.tooling.md)).
 
 **Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, goats, dogs and
 hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; models `farm_animals.py`, `birds.py`,

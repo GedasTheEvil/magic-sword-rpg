@@ -34,8 +34,9 @@ attack
 attack
 wait 2s
 expect xp 1 > 0
-# The longer fight knocks Eglė out: the three standing share.
-expect hp 4 < 1
+# The longer fight nearly knocks Eglė out (out cold until plan dungeon-crawl-cleanup put other monsters on the map: their
+# wandering draws from the same dice).
+expect hp 4 < 10
 expect xp 3 > 0
 expect corpses == 1
 # A new party has 200 gold (plan knowledge-per-person).

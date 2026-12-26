@@ -42,7 +42,7 @@ import decor  # noqa: E402
 importlib.reload(common)
 importlib.reload(decor)
 from common import REPO, Builder, ellipsoid, metal, transform, tube  # noqa: E402
-from decor import blob, box, ground, place, prism, revolve, rod, rot  # noqa: E402
+from decor import blob, box, place, prism, revolve, rod, rot  # noqa: E402
 
 COLL = "mechanism_new"
 MODELS = ["gate", "lever_base", "lever_handle", "rock", "ceiling_crack", "pressure_plate", "dart_holes", "spike_slots",
