@@ -559,7 +559,7 @@ model): Laumkiemis has the Guild of Fire and the Guild of Air; Kernavė (plan
 [kernave-guilds](plan/solved/kernave-guilds.feature.md), the user, 2026-12-20) all but Light and Dark, each with a
 highest rank (`shops.tsv` `rank`: no spell above it is sold, no rank above it taught): Fire, Air, Water, Body expert,
 Earth, Spirit, Mind normal; its guilds sell rune stones and books, the expert spells too where the rank allows (spirit
-and mind at expert only from Ambrosius's books, plan [magic-expert](plan/magic-expert.feature.md)). Their keepers (names are the agent's choice): Gintarė fire,
+and mind at expert only from Ambrosius's books, plan [magic-expert](plan/solved/magic-expert.feature.md)). Their keepers (names are the agent's choice): Gintarė fire,
 Vėjas air, Rusnė water, Žygaudas earth, Hedwig body, Morta spirit, Lubomir mind; each teaches its school and meditation,
 the expert guilds the expert rank. The memberships, 50 gold: the steward Daugirdas Fire and Air, Milena Water and Mind,
 Skirgaudas Earth and Spirit, Father Dietmar Body; one bought in Laumkiemis counts here too. Self schools (spirit, mind, body) have guilds on both
@@ -820,7 +820,7 @@ effects are our own.
 | Mind | Steady Mind (guards against fear), Mind Blast, Strong Mind (maximum mana up) |
 | Body | First Aid, Cure Weakness (a recent one), Heal |
 
-The expert rank (plans [magic-expert](plan/magic-expert.feature.md) and
+The expert rank (plans [magic-expert](plan/solved/magic-expert.feature.md) and
 [magic-expert-effects](plan/solved/magic-expert-effects.feature.md); names and numbers the agent's, open to
 change): learned and cast by an expert of the school and above.
 

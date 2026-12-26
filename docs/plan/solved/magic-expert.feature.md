@@ -1,15 +1,15 @@
 # Magic: the expert-rank spells, those on effects the game has
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio high, needs [skill-trainers](solved/skill-trainers.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio high, needs [skill-trainers](skill-trainers.feature.md) first.
 
 ## Idea
 
 The expert-rank spells of the elemental and self schools. Refined 2026-12-24 by the skill audit
-([skills-audit.md](../skills-audit.md)) after MM6/7 and split by the work in it: here the rows on effects the code has,
+([skills-audit.md](../../skills-audit.md)) after MM6/7 and split by the work in it: here the rows on effects the code has,
 and the items, pictures and shops of the expert rank. The others:
-[monster-conditions](solved/monster-conditions.feature.md) (slow, stun, fear, calm),
-[magic-expert-effects](solved/magic-expert-effects.feature.md) (the ring of fire, haste, ...) and
-[water-walk](solved/water-walk.feature.md). May be implemented without the user (2026-12-23: "drafts AND the
+[monster-conditions](monster-conditions.feature.md) (slow, stun, fear, calm),
+[magic-expert-effects](magic-expert-effects.feature.md) (the ring of fire, haste, ...) and
+[water-walk](water-walk.feature.md). May be implemented without the user (2026-12-23: "drafts AND the
 implementation"); names and numbers open to change.
 
 Decided by the user (2026-12-15): Air and Earth Resistance (numbers as Fire Resistance's), Cure Poison, for which rune
@@ -63,7 +63,7 @@ repeat the expert one).
 Kernavė's Earth, Spirit and Mind guilds stay at normal (the user, design.md, Magic guilds).
 
 * The causes: poisoned and cursed come from drinks and later monsters, paralysed from plan
-  [monster-spells](solved/monster-spells.feature.md). Until it is in, Free Limbs has nothing to free: keep the row,
+  [monster-spells](monster-spells.feature.md). Until it is in, Free Limbs has nothing to free: keep the row,
   sell its book and scroll only once monster-spells is implemented (whichever plan is later adds them).
 * design.md Magic: an expert table; open question 1.
 

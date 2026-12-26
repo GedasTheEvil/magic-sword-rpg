@@ -137,7 +137,7 @@ a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state
 |---|---|
 | [fall-damage](plan/solved/fall-damage.feature.md) | dead: Feather Fall |
 | [repair-identify-in-use](plan/solved/repair-identify-in-use.feature.md) | unused: Repair, Identify item, 13 effects |
-| [magic-expert](plan/magic-expert.feature.md) | 11 expert spells |
+| [magic-expert](plan/solved/magic-expert.feature.md) | 11 expert spells |
 | [magic-expert-effects](plan/solved/magic-expert-effects.feature.md) | 8 expert spells, fire's among them |
 | [monster-conditions](plan/solved/monster-conditions.feature.md) | 4 expert spells, mace and staff at master (done) |
 | [water-walk](plan/solved/water-walk.feature.md) | 1 expert spell |
