@@ -1,0 +1,22 @@
+# The nykštukai's city: peace or extermination
+
+Status: draft 2026-12-26, size L, needs [path-envoys](path-envoys.feature.draft.opus.md), [vilkakalnis-mine](vilkakalnis-mine.feature.draft.opus.md) first. On hold: the city, its people and the peace quest to refine with the user, once the path choice is built.
+
+## Idea
+
+The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](../game-lore.md#vilkakalnis)). The shut gate at the bottom of the mine opens after the oath, in two ways:
+
+* **Pagan path**: the chief (Skirmantas, the agent's reading) offers to send the nykštukai an offer of peace. After a quest they are neutral everywhere, and the
+  party goes to their underground city as a delegation: people, shops, quests, and the smith who works sky-iron.
+* **Christian path**: the Order breaks the gate. **Complete extermination.** Loot and gold alone: no smith, no wares, no helpers (kills pay their
+  experience as every kill does). Told as it is, not softened.
+
+## Plan
+
+* One indoor map with two uses: its people as persons with talk, or as monsters.
+* Both paths learn here what the black wire was for, so the main story stays whole (the agent's).
+* The nykštukai's tongue, their king and the texts: to refine with the user.
+
+## Play-test
+
+* Two scripts, one a path, at the gate.

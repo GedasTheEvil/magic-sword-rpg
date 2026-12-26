@@ -164,7 +164,36 @@ wolves, the horses bolted; the merchant hides for shame and is never met). The b
 fort is the party's, he gives an allowance to hire craftsmen, who raise a church in its village. The church stands bare until the path is chosen. On the Christian path a priest comes and crosses
 go up. On the Pagan path a Krivis takes it: Baltic signs, an eternal fire, sacred plants round it.
 
-Open: what the restored fort gives in play beyond taxes (a home base: rest, storage?).
+## Vilkakalnis
+
+The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's land is, and how it moves the story. Where it differs from
+[The invitation](#the-invitation), this wins.
+
+* **What it is for:** a home base to build and manage, and the place where the main story goes on.
+* **The past:** burnt 35 years ago by the devil worshippers. A black stone had fallen from the sky on the hill, the villagers dug for its
+  **sky-iron**; that is what the strangers came for. Nobody in the land knows it. So the duke's deed is right: no people for many years.
+* **The scouts:** devil worshippers come through every few years, few and in stealth, gathering what they need to reach Saturn: sky-iron, things
+  from many places, and what the **nykštukai** make of the metal (black wire: the agent's name for it), who trade with them. The party finds the
+  clues of the last visit, without a name for whom they belong to.
+* **The nykštukai** hold the village, the fort and the mine: enemies through the whole arc.
+* **The order of things:**
+  1. The duke gives the deed, a steward who comes along, and a folded tent.
+  2. The village is cleared, the tent put up; the steward gives the next quests. Then the fort, then the old mine under the hill.
+  3. Engineers, the dwelling, the tavern: the basic fort. About then the link to Saturn opens, and the devil worshippers grow bold.
+  4. More buildings, each with a craftsman to win; travellers go missing, bands show themselves, a black cube lies at the fort.
+  5. The raid. What the party saves stays, what falls burns.
+  6. Envoys of the Order and of the Balts come to the tavern (not from a side whose reputation is below -8). The party visits the lord who
+     invited it; the oath before him is the path choice. The Slavs stay neutral: theirs is the weakest army.
+  7. The oath brings a few soldiers, the taxes, and the path's own building quests.
+* **The nykštukai after the oath:** on the Pagan path the chief offers them peace; after a quest they are neutral and their underground city receives the
+  party as a delegation. On the Christian path the Order breaks its gate: complete extermination, for loot and gold alone.
+
+Plans, in order: [map-stages](plan/map-stages.feature.draft.opus.md), [nykstukai](plan/nykstukai.feature.draft.opus.md),
+[vilkakalnis-region](plan/vilkakalnis-region.feature.draft.opus.md), [fort-steward](plan/fort-steward.feature.draft.opus.md),
+[vilkakalnis-mine](plan/vilkakalnis-mine.feature.draft.opus.md), [fort-buildings](plan/fort-buildings.feature.draft.opus.md),
+[fort-masters](plan/fort-masters.feature.draft.opus.md), [saturn-signs](plan/saturn-signs.feature.draft.opus.md),
+[fort-raid](plan/fort-raid.feature.draft.opus.md), [path-envoys](plan/path-envoys.feature.draft.opus.md),
+[nykstukai-city](plan/nykstukai-city.feature.draft.opus.md).
 
 ## The world
 

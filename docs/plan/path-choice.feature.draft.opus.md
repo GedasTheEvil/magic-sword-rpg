@@ -34,9 +34,10 @@ which the user drafts over time.
 
 * The teachers of magic from master on: plan [magic-master-teachers](magic-master-teachers.feature.draft.opus.md).
 
-## Open questions
+## The event
 
-* The choice event (who, where, when): the main quest's, the user's.
+Decided by the user, 2026-12-26: after the raid on the party's fort, two envoys, two lords, an oath: plan
+[path-envoys](path-envoys.feature.draft.opus.md). This plan can be built before it, with the play-script command.
 
 ## Play-test
 

@@ -367,7 +367,8 @@ counts its health and mana over all the levels at once (MM's). A character's hom
 shows on its Stats page; a portrait step draws a name of its sex and homeland.
 
 **The path** (the user, 2026-12-15; MM7's way): midgame the whole party makes one story choice, the Christian path or
-the Pagan path. It cannot be changed. The Christian path leans on the self schools (spirit, mind, body) and Light. The
+the Pagan path. It is made by an oath before one of two lords, after the raid on the party's fort (the user, 2026-12-26;
+[game-lore.md](game-lore.md#vilkakalnis), plan [path-envoys](plan/path-envoys.feature.draft.opus.md)), and cannot be changed. The Christian path leans on the self schools (spirit, mind, body) and Light. The
 Pagan path leans on the elemental schools (fire, air, water, earth) and Dark, the old gods' school (not Velnias's: the
 pagans worship Perkūnas). Light and Dark are MM's names here; the placeholders are "holy" and "dark elemental", real
 names later (the user, 2026-12-17). Every character's third
@@ -1773,7 +1774,7 @@ all lands of that faction; it is the whole party's, a character's homeland does 
 
 **Whose land.** A region's `faction` line; an indoor map has its exit region's unless it names its own. The agent's
 choice: Pagirys and Medvėgalis the Balts', Kernavė the duke's (his city). The fort Ąžuolkalnis lies on Pagirys' map and is
-the Balts' until it is the party's.
+the Balts' (the party's own is Vilkakalnis).
 
 **What moves it** (the sizes: the agent's choices):
 
@@ -1841,7 +1842,7 @@ beeswax 12, honey 8, potions, antidotes, bottles, cloaks, boots, belts, knives; 
 runes and scrolls for 20), the smith Kuzma (Kernavė's kind of arms, a composite bow, leather and fur armour, a mail
 hauberk, no plate or crossbow; repairs at 20 %) and the tavern keeper Lyubava (food, 3 gold a meal; a bed, 8).
 
-Restocking (plan [quest-goods-sold-out](plan/solved/quest-goods-sold-out.bug.md), 2026-12-24; the agent's choice, after MM's): on each First Day every shop has
+Restocking (plan [quest-goods-sold-out](plan/solved/quest-goods-sold-out.bug.md), 2026-12-24; after MM's, confirmed by the user, 2026-12-26): on each First Day every shop has
 its whole stock again, and other enchanted pieces. The shelf changes when Trade is taken; what the party sold is not put
 on it. So nothing a quest needs from a shop runs out for longer than a week.
 
@@ -1956,7 +1957,8 @@ menu over a game keeps the map's track, a house its region's. Tracks fade into e
    ([game-lore.md](game-lore.md#the-invitation)); the world roughly the Baltic map, travel between areas taking days
    ([game-lore.md](game-lore.md#the-world)). The devil worshippers of Saturn, enemies of both sides, not mentioned at the
    beginning, met later, fought midgame, their devils the late game's focus ([game-lore.md](game-lore.md#the-devil-worshippers)). Classes take
-   names by their homeland ([game-lore.md](game-lore.md#classes-and-homelands)). After the path choice the other
+   names by their homeland ([game-lore.md](game-lore.md#classes-and-homelands)). The fort's arc up to the path choice is decided
+   (the user, 2026-12-26; [game-lore.md](game-lore.md#vilkakalnis)); open: what follows it. After the path choice the other
    side's guards turn hostile, its villagers do not: betrayal, not enmity
    ([game-lore.md](game-lore.md#the-path-and-betrayal)).
 4. Alchemy: the mixing rules. Decided so far (the user, 2026-12-20): [Alchemy](#alchemy) (five basic colours, white
