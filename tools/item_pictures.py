@@ -1,5 +1,5 @@
 """Inventory pictures of the items (plan data-tables, design.md Items): one flat picture per item, the same in the
-inventory grid and on the paper doll, its grid cells from its pixel size (ITEM_CELL_PIXELS in src/world/tables.h).
+inventory grid and on the paper doll, its grid cells from its pixel size (ITEM_CELL_PIXELS in src/world/item_row.h).
 
     python3 tools/item_pictures.py [--force] [ID...]
 

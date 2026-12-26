@@ -1,6 +1,6 @@
 # tables.h split by table, so a new column rebuilds its users only
 
-Status: draft 2026-12-24, size M, needs nothing first.
+Status: solved 2026-12-26. Was: draft 2026-12-24, size M, needs nothing first.
 
 No behaviour of the game changes and tests cover it: may be implemented without the user. Do it while no other lane is
 open, or as the first merge after a batch: it moves lines that many plans touch.
@@ -57,6 +57,28 @@ special members.
 A new monster column recompiles about 72 files instead of 179, a new flame or decor column 52. Eight of the last
 fourteen changes to `tables.h` were of that kind. For monster-spells, monster-conditions, monster-time-of-day
 (monsters), night-lights and windmill-sails (decor), more towns (people). Spell and item plans gain little.
+
+## As built (2026-12-26)
+
+Forward declarations were enough, no umbrella header: `Tables`' special members are in `tables.cpp`. Compiled files (of 281,
+game, tools and tests) that a change of the header rebuilds, from the build's `.d` files; before, each was one of `tables.h`'s 198:
+
+| Header | Rebuilds |
+|---|---|
+| `monster_row.h` (monsters, clips) | 61 |
+| `decor_row.h` (decor, flames, textures) | 42 |
+| `item_row.h` (items, enchantments, mixes, rune signs) | 81 |
+| `people_row.h` (people, buildings, coaches) | 56 |
+| `spell_row.h` | 37 |
+| `calendar_row.h` (months, weekdays, factions), `trap_row.h` | 4 each |
+| `rule_names.h` (skills, ranks, slots, damage types, conditions, item kinds, effects) | 160 |
+| `tables.h` (`Tables`, loaders) | 198 |
+| `model_info.h` | 68 (204 before) |
+
+* Unlike the plan: the names `ItemKind`, `Effect` and `SpellEffect` are in `rule_names.h`, so `character.h`, `party_tables.h`
+  and `character_stats.h` need no row header; a new spell effect or skill still rebuilds 160. Factions lie with the calendar, traps
+  have a header of their own, `BoxColumn` is in `collision_box.h`.
+* A header names a row by the forward declaration in `tables.h`; the `.cpp` that reads it includes the row's header.
 
 ## Risk
 

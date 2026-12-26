@@ -291,7 +291,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 
 | Term | In game | Meaning | Code |
 |---|---|---|---|
-| data table | | a TSV file in `content/tables/`: a header row names the columns, `#` comments, empty cells the defaults; checked at load and by `bin/tablecheck` (plan data-tables) | `world/tsv.h`, `world/tables.h` |
+| data table | | a TSV file in `content/tables/`: a header row names the columns, `#` comments, empty cells the defaults; checked at load and by `bin/tablecheck` (plan data-tables) | `world/tsv.h`, `world/tables.h`, `world/*_row.h` |
 | forage spot | | where a reagent grows in a region (`forage ITEM X Z [count N] [radius R]`), drawn as its plant, picked once into the selected one's grid or the next one's with room, remembered per map and saved (plan foraging) | `PlacedForage`, `forageSpread`, `ForageSpot`, `ForageState`, `putInGrids`, `rules/forage.h` |
 | foraging | Foraging | a knowledge (plan foraging-knowledge), no longer a skill: the party picks forage spots while a conscious member knows it; every herbalist from birth (knowledge.tsv `start herbalist`), Žieda teaches it | `FORAGING`, `canForage`, `plantHint`, `KnowledgeRow::startClasses`, `rules/forage.h` |
 | plant | | the decor row a reagent's forage spots are drawn with (reagents.tsv `plant`, `plant_<id>`) (plan foraging) | `ItemRow::plant`, `Scene::plants`, `tools/blender/models/forage.py` |
