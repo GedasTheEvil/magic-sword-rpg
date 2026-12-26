@@ -11,18 +11,17 @@ gameplay, model, collision or save change.
 
 ## Decisions
 
-A house has one of four looks, about a quarter each in every people:
+A house has one of four looks; the shares (the user) hold for every people:
 
-| Look | Wood | Roof | Paint |
-|---|---|---|---|
-| `new_plain` | fresh | new | none |
-| `new_painted` | fresh | new | bright, whole |
-| `old_plain` | weathered (the Baltic one of today) | old, mossy or grey | none, never had any |
-| `old_faded` | weathered | old | painted long ago: pale, cracked, flaked off to the grey wood |
+| Look | Share | Wood | Roof | Paint |
+|---|---|---|---|---|
+| `new_painted` | 40 % | fresh | new | bright, whole |
+| `new_plain` | 20 % | fresh | new | none |
+| `old_plain` | 20 % | weathered (the Baltic one of today) | old, mossy or grey | none, never had any |
+| `old_faded` | 20 % | weathered | old | painted long ago: pale, cracked, flaked off to the grey wood |
 
-The user's word: half fresh and half old for the Balts and the Slavs; at least 20 % new (new roof and fresh wood), about 20 % old
-unpainted, about 20 % old with faded, cracked paint; fresh paint on new houses only, on about half of them. The four equal quarters are
-the agent's way to meet all of it.
+Fresh paint is on new houses only. So 60 % are of fresh wood, 40 % of old: it replaces the "half and half" said before. The new roof on
+the painted ones too is the agent's reading.
 
 * **Baltic paint** (the user): earthy iron-oxide reds, ochres, coastal blues. The Slavs keep their blue, green and red: the models
   tell the peoples apart. On the shutters, and on some of the crossed horse heads (some stay bare, fresh wood above all).
