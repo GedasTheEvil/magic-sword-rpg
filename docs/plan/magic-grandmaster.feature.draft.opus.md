@@ -1,6 +1,6 @@
 # Magic: the grandmaster-rank spells
 
-Status: draft 2026-12-15, size M, prio low, needs [magic-master-teachers](magic-master-teachers.feature.draft.opus.md) first. On hold: grandmaster is a third tier class's and hangs on the path, the user's choice event; the spells below are a proposal.
+Status: draft 2026-12-15, size M, prio low, needs [magic-master-teachers](magic-master-teachers.feature.draft.opus.md), [monsters-fight-monsters](monsters-fight-monsters.feature.draft.opus.md) first. On hold: grandmaster is a third tier class's and hangs on the path, the user's choice event; the spells below are a proposal.
 
 ## Idea
 

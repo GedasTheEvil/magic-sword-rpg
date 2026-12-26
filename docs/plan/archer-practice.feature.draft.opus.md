@@ -10,8 +10,8 @@ sometimes stops". The user's thought was a target that is a monster immune to ev
 
 ## Approach
 
-No monster: monsters know one enemy, the party, and Vykintas is a walker, no monster until the party attacks him. A target
-that is one would also need keeping out of Q, clicks, the monster info, area spells and kill counts. Instead the walker gets
+No monster: Vykintas is a walker, no monster until the party attacks him, so plan
+[monsters-fight-monsters](monsters-fight-monsters.feature.draft.opus.md) does not help him either. A target that is one would also need keeping out of Q, clicks, the monster info, area spells and kill counts. Instead the walker gets
 something to do at his place, for the eye alone. Most of it is there:
 
 * The clip: `VILLAGER_CLIPS` (`src/model/model_info.h`) has the optional `_att_ranged`; the guards' models carry it.

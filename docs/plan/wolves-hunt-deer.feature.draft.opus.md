@@ -1,6 +1,6 @@
 # Wolves hunt deer, where the party can see it
 
-Status: draft 2026-12-26, size M, prio low, needs [forest-wildlife](forest-wildlife.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size M, prio low, needs [forest-wildlife](forest-wildlife.feature.draft.opus.md), [monsters-fight-monsters](monsters-fight-monsters.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -23,13 +23,10 @@ only, not the stag, not farm animals (a village would lose its cows).
 
 ## Plan
 
-* `src/world/monsters.*`: today a monster knows one enemy, the party: `think` chases, flees and bites it. Add a hunt
-  beside that, not a general monster-against-monster fight: a wolf's quarry (an index) and a deer's hunter to flee from.
-  Two new states or a flag on `Chase` / `Flee`: the implementer's choice; turn mode, fear, calm and hold must work with it.
-* A bite on the quarry: the wolf's attack clip, dice as in `rules/`, health down through a path that skips `died`'s
-  experience and its reputation (`prey_`). The corpse stays as any other.
-* Who hunts whom: a column in monsters.tsv (`hunts`, a family: `deer` on the wolf rows).
-* Cost: look for quarry only for wolves near the party, a few times a second, not every tick.
+* The fight itself (a monster as target, blows, flight, no experience, turn mode, cost) comes from
+  [monsters-fight-monsters](monsters-fight-monsters.feature.draft.opus.md): `enemies` on the wolf rows is `deer`.
+* New here, in `src/world/monsters.*`: a hunt is an enmity with conditions: it starts and lasts only in the party's
+  sight, ends after its time, and the pack rests. A flag or a column (`hunts` beside `enemies`): the implementer's choice.
 * Saves: a hunt is not saved; loaded, both are calm. A killed deer is a dead monster like any other.
 * Map: one herd near a wolf pack in Pagirys and one in Kernavė, just outside the wolves' `sight` at rest, so that wandering
   brings them together. [forest-wildlife](forest-wildlife.feature.draft.opus.md) keeps its herds away from wolves.
