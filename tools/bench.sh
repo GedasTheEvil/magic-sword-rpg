@@ -3,7 +3,8 @@
 # the named ones), one after the other in a window with VSync off, at most about two minutes in all. Writes one
 # summary, tests/out/bench/summary.txt: a line a spot, then each spot's table of passes. Leave the window in front and
 # the machine idle meanwhile; numbers compare only at the same window size.
-# Usage: tools/bench.sh [--size WxH] [SPOT...]     (default 1920x1080; spots: village, forest, hills, dungeon; by name only: walls, mill)
+# Usage: tools/bench.sh [--size WxH] [SPOT...]     (default 1920x1080; spots: village, forest, hills, dungeon;
+#   by name only: walls, mill, and the towns medvegalis, belozersk, ritterburg)
 #   HEADLESS=1   under xvfb-run, in software: relative numbers only (agents).
 # `make bench` builds first.
 cd "$(dirname "$0")/.." || exit 2

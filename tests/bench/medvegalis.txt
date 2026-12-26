@@ -1,0 +1,14 @@
+# Benchmark spot (plan shadow-distance): Medvegalis' ramp before the bailey's gate; round once, then a walk.
+map medvegalis
+at 268 242.2
+face 90
+time 12:00
+weather clear
+size 1920x1080
+wait 60
+hold Left 376
+hold W 200
+hold Left 188
+hold W 100
+hold Right 376
+wait 200

@@ -265,7 +265,7 @@ numbers, texts and layout without GL: `src/core/perf_stats.*`):
   (`village`, `forest`, `hills`, `dungeon`) in a window, VSync off, and writes `tests/out/bench/summary.txt`: a line a
   spot, then each spot's passes with min, average, 95th percentile (p95) and max; `<spot>.csv` has the same. At most
   about two minutes: 1500 frames a spot, the first 60 (5 s at most) not counted, a spot cut after 25 s (marked CUT SHORT: only a part
-  of the path, no fair comparison). One spot: `tools/bench.sh forest`, or `bin/game --bench tests/bench/forest.txt`.
+  of the path, no fair comparison). The new towns by name: `tools/bench.sh medvegalis belozersk ritterburg`. One spot: `tools/bench.sh forest`, or `bin/game --bench tests/bench/forest.txt`.
   The settings are the defaults, not the player's. Every run draws the same frames (the scenario's virtual clock).
 
 Reading them: each moment of a frame belongs to one pass, so the rows add up. CPU and GPU work side by side: the larger
