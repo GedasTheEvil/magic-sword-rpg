@@ -22,8 +22,19 @@ struct Daylight {
 	// darkest night).
 	Float3 sunAt{}, moonAt{};
 	float stars = 0.f;
+	float mist = 0.f; // the morning mist's density at its foot, per metre (dimDay); 0: none
+	Float3 mistColour{};
 	double minute = 0.; // of the day (dayAt), for what goes by the clock (plan night-lights)
 };
+
+// Morning mist (plan morning-mist): a layer over the low ground and the water, its density falling by e every MIST_FALL
+// metres of height; none within MIST_START metres of the eye, so that what comes near the party always shows.
+constexpr float MIST_FALL = 5.f, MIST_START = 12.f;
+// The mist's share (0 clear, towards 1) between the eye and a point `distance` away, both heights over the layer's foot
+// (the water); density: Daylight::mist. As the lit shader has it.
+float mistAt(float distance, float eyeHeight, float pointHeight, float density);
+// The same towards the sky, `up` the direction's y: a deep white at the horizon, clear above.
+float mistToSky(float up, float eyeHeight, float density);
 
 // The unit vector towards a sun at this compass bearing (0 north, 90 east) and height over the horizon.
 Float3 sunDirection(float azimuthDeg, float elevationDeg);

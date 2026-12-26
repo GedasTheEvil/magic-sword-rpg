@@ -9,8 +9,8 @@ struct Clouds;
 // time-of-day); the weather's clouds over them, the overcast hiding the sun and the moon (plan weather-sunlight).
 namespace Sky {
 // Before the world, under gProj and gMv (the camera's), the eye at (x, y, z) in world space: draws behind everything
-// (no depth test or write). `day` as the weather left it (dimDay).
-void draw(const Daylight& day, const Clouds& clouds, float x, float y, float z);
+// (no depth test or write). `day` as the weather left it (dimDay); eyeHeight: over the morning mist's foot (the water).
+void draw(const Daylight& day, const Clouds& clouds, float x, float y, float z, float eyeHeight);
 } // namespace Sky
 
 #endif

@@ -187,7 +187,7 @@ bool ParseOptions(int argc, char* argv[], Options& o) {
 		} else if (option == "--weather") {
 			o.weather = skyKindNamed(value);
 			if (!o.weather) {
-				std::println(stderr, "Invalid --weather: {} (clear, few, cloudy, overcast, rain or snow)", value);
+				std::println(stderr, "Invalid --weather: {} (clear, few, cloudy, overcast, rain, snow or mist)", value);
 				return false;
 			}
 		} else if (option == "--frames")

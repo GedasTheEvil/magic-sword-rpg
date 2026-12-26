@@ -21,13 +21,14 @@ constexpr float SUNLIGHT_UNDER_CLOUD = 0.3f, SUNLIGHT_OVERCAST = 0.3f;
 struct Look {
 	float clouds, overcast, falling;
 };
-constexpr std::array<Look, 6> LOOKS = {
+constexpr std::array<Look, 7> LOOKS = {
 	{{0.f, 0.f, 0.f},
 	 {FEW_CLOUDS, 0.f, 0.f},
 	 {MAX_CLOUDS, 0.f, 0.f},
 	 {MAX_CLOUDS, 1.f, 0.f},
 	 {MAX_CLOUDS, 1.f, 1.f},
-	 {MAX_CLOUDS, 1.f, 1.f}}
+	 {MAX_CLOUDS, 1.f, 1.f},
+	 {0.f, 0.f, 0.f}}
 };
 
 std::uint32_t mix(std::uint32_t x) {
@@ -60,7 +61,7 @@ float wrapped(float v) { return v - FIELD * std::floor(v / FIELD) - FIELD / 2.f;
 } // namespace
 
 std::optional<SkyKind> skyKindNamed(std::string_view name) {
-	constexpr std::array<std::string_view, 6> NAMES = {"clear", "few", "cloudy", "overcast", "rain", "snow"};
+	constexpr std::array<std::string_view, 7> NAMES = {"clear", "few", "cloudy", "overcast", "rain", "snow", "mist"};
 	for (size_t i = 0; i < NAMES.size(); i++)
 		if (name == NAMES[i])
 			return static_cast<SkyKind>(i);
@@ -81,6 +82,27 @@ SkyKind skyKindAt(int day, int block) {
 	if (unit(mix(h)) >= RAIN_SHARE)
 		return SkyKind::Overcast;
 	return seasonOf(dateOf(day).month) == Season::Winter ? SkyKind::Snow : SkyKind::Rain;
+}
+
+bool mistyMorning(int day) {
+	const float u = unit(mix(static_cast<std::uint32_t>(day) * 0x9e3779b9u ^ 0x6d157aceu));
+	switch (seasonOf(dateOf(day).month)) {
+	case Season::Spring:
+		return u < 0.4f;
+	case Season::Summer:
+		return u < 0.2f;
+	case Season::Autumn:
+		return u < 0.5f;
+	case Season::Winter:
+		break;
+	}
+	return u < 0.15f;
+}
+
+float mistByHour(int dayOfYear, double minuteOfDay) {
+	const double after = minuteOfDay - sunrise(dayOfYear); // minutes since the sun came up
+	const double in = std::clamp((after + 75.) / 60., 0., 1.), out = std::clamp((120. - after) / 60., 0., 1.);
+	return static_cast<float>(std::min(in, out));
 }
 
 Weather weatherAt(const GameTime& time, std::optional<SkyKind> forced) {
@@ -109,6 +131,8 @@ Weather weatherAt(const GameTime& time, std::optional<SkyKind> forced) {
 		};
 		w.snow = nowKind == SkyKind::Snow || (now.falling == 0.f && beforeKind == SkyKind::Snow);
 	}
+	if (forced ? *forced == SkyKind::Mist : mistyMorning(day))
+		w.mist = mistByHour(dayOfYear(day), time.minuteOfDay()) * (1.f - look.falling);
 	w.clouds = look.clouds;
 	w.overcast = look.overcast;
 	w.falling = look.falling;
@@ -171,6 +195,7 @@ Clouds cloudsOver(const Weather& weather, const Daylight& day) {
 	c.overcast = weather.overcast;
 	c.falling = weather.falling;
 	c.snow = weather.snow;
+	c.mist = weather.mist;
 	c.windDeg = weather.windDeg;
 	c.cover = day.sunAt[1] > 0.f ? sunCover(c.puffs, day.sunAt) : 0.f;
 	c.sunlight = sunlightOf(c.cover, c.overcast);
@@ -192,6 +217,11 @@ void dimDay(Daylight& day, const Clouds& clouds) {
 		day.stars *= 1.f - o;
 	}
 	day.sun = scaled(day.sun, clouds.sunlight);
+	if (clouds.mist > 0.f) { // lit by the sky at the horizon, most of its red drained
+		const float lum = (day.horizon[0] + day.horizon[1] + day.horizon[2]) / 3.f;
+		day.mist = MIST_DENSITY * clouds.mist;
+		day.mistColour = blend(day.horizon, {lum, lum * 1.01f, lum * 1.04f}, 0.65f);
+	}
 }
 
 float glareOf(float offAxisDeg, float sunUp) {

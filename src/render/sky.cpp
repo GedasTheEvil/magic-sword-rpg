@@ -148,7 +148,7 @@ void drawClouds(Batch& b, const Clouds& clouds) {
 
 } // namespace
 
-void Sky::draw(const Daylight& day, const Clouds& clouds, float x, float y, float z) {
+void Sky::draw(const Daylight& day, const Clouds& clouds, float x, float y, float z, float eyeHeight) {
 	static Batch dome;
 	dome.style.kind = DefaultShader::Kind::Colour;
 	const GlState saved = GlState::read();
@@ -166,7 +166,7 @@ void Sky::draw(const Daylight& day, const Clouds& clouds, float x, float y, floa
 			const float a = 2.f * std::numbers::pi_v<float> * static_cast<float>(s) / SEGMENTS;
 			for (const float el : {BANDS[b], BANDS[b + 1]}) {
 				const float up = std::sin(el * DEG), round = std::cos(el * DEG);
-				const Float3 c = skyColour(day, up);
+				const Float3 c = mixed(skyColour(day, up), day.mistColour, mistToSky(up, eyeHeight, day.mist));
 				dome.colour(c[0], c[1], c[2]);
 				dome.vertex(RADIUS * round * std::sin(a), RADIUS * up, -RADIUS * round * std::cos(a));
 			}

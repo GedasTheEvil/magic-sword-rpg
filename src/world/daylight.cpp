@@ -51,6 +51,21 @@ float hazeDensity(float start, float distance, float share) {
 	return -std::log(1.f - std::clamp(share, 0.f, 0.9999f)) / (distance - start);
 }
 
+float mistAt(float distance, float eyeHeight, float pointHeight, float density) {
+	float rise = (pointHeight - eyeHeight) / MIST_FALL;
+	if (std::abs(rise) < 0.01f)
+		rise = 0.01f;
+	const float mean = std::exp(-eyeHeight / MIST_FALL) * (1.f - std::exp(-rise)) / rise; // the density along the way
+	return 1.f - std::exp(-density * mean * std::max(distance - MIST_START, 0.f));
+}
+
+float mistToSky(float up, float eyeHeight, float density) {
+	// Up, all of the layer over the eye; down, what lies between the eye and its foot.
+	const float over = std::exp(-eyeHeight / MIST_FALL);
+	const float depth = up >= 0.f ? over : std::max(1.f - over, over);
+	return 1.f - std::exp(-density * MIST_FALL * depth / std::max(std::abs(up), 0.01f));
+}
+
 Float3 skyColour(const Daylight& day, float up) {
 	// The horizon's pale band stays narrow: the blue deepens fast over the first degrees.
 	const float t = std::sqrt(std::clamp(up, 0.f, 1.f));

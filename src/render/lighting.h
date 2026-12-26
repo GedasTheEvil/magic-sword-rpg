@@ -45,6 +45,10 @@ struct Atmosphere {
 	float fog[3] = {0.f, 0.f, 0.f};
 	float fogDensity = 0.f; // per world unit past fogStart; 0: none
 	float fogStart = 0.f; // eye distance
+	// The morning mist (plan morning-mist): its density at its foot (world height mistFoot), per world unit; 0: none.
+	float mist = 0.f;
+	float mistFoot = 0.f;
+	float mistColour[3] = {0.f, 0.f, 0.f};
 	// The sun (plan outdoor-lighting): a directional light from sunDir (world space, towards the sun, turned into the
 	// eye's at begin), sun its colour; black: none (indoors).
 	float sunDir[3] = {0.f, 1.f, 0.f};

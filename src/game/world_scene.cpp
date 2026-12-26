@@ -207,16 +207,25 @@ void addOwnLights(const std::vector<SceneLight>& lights) {
 		Lighting::add(l.x, l.y, l.z, l.def, l.seed);
 }
 
-void lightOutdoors(const Daylight& day, const std::vector<Flame>& flames, const std::vector<SceneLight>& own) {
+// water: the region's water height, the foot of the morning mist.
+void lightOutdoors(
+	const Daylight& day,
+	float water,
+	const std::vector<Flame>& flames,
+	const std::vector<SceneLight>& own
+) {
 	Lighting::Atmosphere air;
 	for (size_t i = 0; i < 3; i++) {
 		air.ambient[i] = day.ambient[i];
 		air.fog[i] = day.horizon[i];
+		air.mistColour[i] = day.mistColour[i];
 		air.sunDir[i] = day.sunDir[i];
 		air.sun[i] = day.sun[i];
 	}
 	air.fogDensity = day.fogDensity;
 	air.fogStart = day.fogStart;
+	air.mist = day.mist;
+	air.mistFoot = water;
 	Lighting::setAtmosphere(air);
 	Lighting::begin();
 	addOwnLights(own);
@@ -502,11 +511,12 @@ void DrawScene(
 		const FrameTimer::Scope timed(Perf::Pass::Ground);
 		indoors->view->draw();
 	} else if (outdoors != nullptr) {
+		const float water = outdoors->region.text.water.value_or(0.f);
 		{
 			const FrameTimer::Scope timed(Perf::Pass::Sky);
-			Sky::draw(day, clouds, cam.body.x, eye, cam.body.z);
+			Sky::draw(day, clouds, cam.body.x, eye, cam.body.z, eye - water);
 		}
-		lightOutdoors(day, flames, lights);
+		lightOutdoors(day, water, flames, lights);
 		CaptureCasters(standing, fight, villagers, outdoors->view.get(), cam.body);
 		Lighting::commit();
 		const FrameTimer::Scope timed(Perf::Pass::Ground);

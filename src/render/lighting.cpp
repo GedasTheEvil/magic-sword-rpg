@@ -12,6 +12,7 @@
 #include <string>
 #include "../core/logger.h"
 #include "../core/timer.h"
+#include "../world/daylight.h"
 #include "gl/matrix_stack.h"
 #include "shadow_maps.h"
 #include "sun_shadow.h"
@@ -93,6 +94,11 @@ uniform sampler2D uTex;
 uniform vec3 uAmbient;
 uniform vec4 uFog; // colour, density per unit past uFogStart
 uniform float uFogStart;
+// The morning mist (plan morning-mist; mistAt in world/daylight.h): its density at the eye's height (0: none), one over
+// the metres it thins by e in, the distance it starts at; its colour; the way up in eye space.
+uniform vec3 uMist;
+uniform vec3 uMistColour;
+uniform vec3 uUp;
 // The sun (plan outdoor-lighting): eye space, towards it; its colour, black indoors (no sun).
 uniform vec3 uSunDir;
 uniform vec3 uSunColour;
@@ -313,6 +319,13 @@ vec3 detailNormal(vec3 n, vec2 slope, vec3 dp1, vec3 dp2, vec2 d1, vec2 d2) {
 	return normalize(n + normalize(t) * slope.x + normalize(b) * slope.y);
 }
 #endif
+float mistShare(float away) {
+	if (uMist.x <= 0.0)
+		return 0.0;
+	float rise = dot(uUp, vPos) * uMist.y;
+	rise = abs(rise) < 0.01 ? 0.01 : rise;
+	return 1.0 - exp(-uMist.x * (1.0 - exp(-rise)) / rise * max(away - uMist.z, 0.0));
+}
 float edgeLight() {
 	if (uEdgeDim <= 0.0)
 		return 1.0;
@@ -333,13 +346,15 @@ void main() {
 		metal = 1.0 - tex.a;
 		base.a = vColour.a;
 	}
-	float haze = 1.0 - exp(-uFog.w * max(length(vPos) - uFogStart, 0.0));
+	float away = length(vPos);
+	float haze = 1.0 - exp(-uFog.w * max(away - uFogStart, 0.0));
 #ifdef CUTOUT // a shader that may drop a fragment shades every hidden one too: the depth test comes after it
 	if (base.a <= uAlphaRef)
 		discard;
 #endif
 	if (uEmissive > 0.5) { // the fog by alpha: a premultiplied sprite's clear corners stay clear (sandstorm-halls)
-		fragColour = vec4(mix(base.rgb * edgeLight(), uFog.rgb * base.a, haze), base.a * lineCoverage());
+		vec3 seen = mix(base.rgb * edgeLight(), uFog.rgb * base.a, haze);
+		fragColour = vec4(mix(seen, uMistColour * base.a, mistShare(away)), base.a * lineCoverage());
 		return;
 	}
 	vec3 n = normalize(vNormal);
@@ -406,7 +421,7 @@ void main() {
 #ifdef PANES
 	lit += uWindowGlow * (vPane * edgeLight());
 #endif
-	fragColour = vec4(mix(lit, uFog.rgb, haze), base.a * lineCoverage());
+	fragColour = vec4(mix(mix(lit, uFog.rgb, haze), uMistColour, mistShare(away)), base.a * lineCoverage());
 }
 )";
 
@@ -455,7 +470,7 @@ struct Uploaded {
 // A build of the lighting program (one per WideLines::Stage) and its uniforms' locations.
 struct Program {
 	GLuint id = 0;
-	GLint ambient = -1, fog = -1, fogStart = -1, sunDir = -1, sunColour = -1, emissive = -1, count = -1, pos = -1,
+	GLint ambient = -1, fog = -1, fogStart = -1, mist = -1, mistColour = -1, up = -1, sunDir = -1, sunColour = -1, emissive = -1, count = -1, pos = -1,
 		  colour = -1;
 	GLint blend = -1, skinned = -1, metalMask = -1, furNormals = -1, normalMap = -1, normalUv = -1, normalReach = -1,
 		  ownNormal = -1, ortho = -1, alphaRef = -1;
@@ -488,6 +503,7 @@ struct State {
 	Lighting::NormalPlane normalPlane;
 	float blend = 0.f;
 	bool edgeExempt = false; // setEdgeExempt
+	std::array<float, 3> up{}; // the world's up in eye space, at begin
 	std::array<float, 3> sunDir{}; // the atmosphere's, in eye space at begin
 	int lightCount = 0;
 	float pos[MAX_LIGHTS * 4] = {};
@@ -533,6 +549,9 @@ Program build(WideLines::Stage stage, const char* defines) {
 	p.ambient = at("uAmbient");
 	p.fog = at("uFog");
 	p.fogStart = at("uFogStart");
+	p.mist = at("uMist");
+	p.mistColour = at("uMistColour");
+	p.up = at("uUp");
 	p.sunDir = at("uSunDir");
 	p.sunColour = at("uSunColour");
 	p.emissive = at("uEmissive");
@@ -614,6 +633,10 @@ void uploadFrame(const Program& p) {
 	glUniform3fv(p.ambient, 1, gAir.ambient);
 	glUniform4f(p.fog, gAir.fog[0], gAir.fog[1], gAir.fog[2], gAir.fogDensity);
 	glUniform1f(p.fogStart, gAir.fogStart);
+	const float eye = gState.eyeToWorld.m[13] - gAir.mistFoot;
+	glUniform3f(p.mist, gAir.mist * std::exp(-eye / MIST_FALL), 1.f / MIST_FALL, MIST_START);
+	glUniform3fv(p.mistColour, 1, gAir.mistColour);
+	glUniform3fv(p.up, 1, gState.up.data());
 	glUniform3fv(p.sunDir, 1, gState.sunDir.data());
 	glUniform3fv(p.sunColour, 1, gAir.sun);
 	glUniform1f(p.ortho, gState.ortho);
@@ -681,6 +704,8 @@ void Lighting::begin() {
 	gState = {};
 	gState.ortho = gProj.top().m[11] == 0.f ? 1.f : 0.f; // a perspective divides by -z: -1 there
 	gState.eyeToWorld = SunShadow::rigidInverse(gMv.top());
+	const Vec4 up = gMv.top() * Vec4{0.f, 1.f, 0.f, 0.f};
+	gState.up = {up.x, up.y, up.z};
 	const Vec4 sun = gMv.top() * Vec4{gAir.sunDir[0], gAir.sunDir[1], gAir.sunDir[2], 0.f};
 	const float length = std::sqrt(sun.x * sun.x + sun.y * sun.y + sun.z * sun.z);
 	if (length > 0.f)
