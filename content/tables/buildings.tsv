@@ -33,11 +33,11 @@ germanic_merchant	Wendel's trading house	home_baltic
 drill_hall	The drill hall	home_baltic
 fur_trader	Radko's fur store	home_baltic
 interpreter_house	Milena's house	home_baltic
-laumkiemis_stable	The stable	home_baltic		kernave kernave_stable 1 30 1357
-kernave_stable	The stable	home_baltic		pagirys laumkiemis_stable 1 20 15; medvegalis medvegalis_stable 2 40 24; ritterburg ritterburg_stable 2 40 36; belozersk belozersk_stable 2 40 7
-medvegalis_stable	The stable	home_baltic		kernave kernave_stable 2 40 2467
-ritterburg_stable	The stable	home_baltic		kernave kernave_stable 2 40 246
-belozersk_stable	The stable	home_baltic		kernave kernave_stable 2 40 246
+laumkiemis_stable	The stable	stable_baltic		kernave kernave_stable 1 30 1357
+kernave_stable	The stable	stable_baltic		pagirys laumkiemis_stable 1 20 15; medvegalis medvegalis_stable 2 40 24; ritterburg ritterburg_stable 2 40 36; belozersk belozersk_stable 2 40 7
+medvegalis_stable	The stable	stable_baltic		kernave kernave_stable 2 40 2467
+ritterburg_stable	The stable	stable_germanic		kernave kernave_stable 2 40 246
+belozersk_stable	The stable	stable_slavic		kernave kernave_stable 2 40 246
 kernave_fire_guild	The Guild of Fire	home_baltic
 kernave_air_guild	The Guild of Air	home_baltic
 magic_shop	The charm house	home_baltic

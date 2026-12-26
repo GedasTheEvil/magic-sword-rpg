@@ -1609,6 +1609,21 @@ picture of the building's inside (`buildings.tsv` `picture`), from the window's 
 party bar; nobody is in it, the portraits say who is there. Right the action bar behind an iron band: the building's name, its people's
 portraits side by side, their names under them, the buttons one below the other, Leave always at the bottom.
 
+**The insides** (plan [building-pictures](plan/building-pictures.feature.draft.opus.md); the list and the grouping are the
+agent's choice): 37 pictures, a trade's told from another's at a glance, and the people by how they build. The user,
+2026-12-26: Balts and Slavs are equally well off, both above poverty, the Germans may be a bit richer. The higher the status, the
+better the room and its floor: clay in the common people's homes, of every people, and in every stable (tiles or boards there never: the horses would not like them); tiles or boards may lie in shops;
+boards, tiles or brick in the halls of the duke, the prince and the chief; tiles or brick in churches. It is a fantasy game, not a history lesson: colour and mood come first.
+
+| Kind | Pictures (`buildings.tsv` `picture`) |
+|---|---|
+| Homes, and every house with no picture of its own | `home_baltic` (brown logs, open hearth), `home_germanic` (dark timbers and lime, brick fireplace), `home_slavic` (yellow logs, whitewashed stove) |
+| Trades, one a people | `stable_`, `tavern_`, `smithy_`, `store_` with `baltic`, `germanic`, `slavic` |
+| Churches, temple, baths | `church_planks` (Kernavė), `church_brick` (Ritterburg), `church_domes` (Belozersk); `temple_baltic`; `pirtis`, `banya` |
+| Guilds, both of a school share one | `guild_fire`, `guild_air`, `guild_water`, `guild_earth`, `guild_body`, `guild_spirit`, `guild_mind` |
+| Halls | `hall_duke`, `hall_chief`, `terem`, `hall_commander` |
+| Of their own | `granary`, `herb_house`, `charm_house`, `scriptorium`, `drill_hall` |
+
 The first person inside is picked, and nobody speaks by themselves, but for a refusal ("You don't understand Baltic.",
 "Members only.") and those with more than one greeting in their talk file (the rulers and the duke's steward: it tells
 what follows from what the party did). A click on a portrait picks that person and shows their greeting. What is said stands in a box
