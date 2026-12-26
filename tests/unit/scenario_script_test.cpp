@@ -175,6 +175,10 @@ TEST_CASE("Scenario script: the talk_scroll field (plan house-text-overflow)") {
 	CHECK(s.commands[1].field == Field::TalkScroll);
 }
 
+TEST_CASE("Scenario script: visited MAP, a setup line (plan magic-master)") {
+	CHECK(good("visited kernave\nwait 1\n").setupEnd == 1);
+}
+
 TEST_CASE("Scenario script: day N, a setup line, and the weekday field (plan weekdays)") {
 	const script::Script s = good("day 3\nwait 1\nexpect weekday == 5\n");
 	REQUIRE(s.commands.size() == 3);

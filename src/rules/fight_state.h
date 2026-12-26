@@ -413,6 +413,8 @@ class FightState {
 	// Plan magic-master: the balls over the target; every monster in sight ahead; one struck at once.
 	void castRain(const FightParty& p, int member, const SpellRow& spell, SkillLevel known, int monster);
 	void castSight(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
+	// Plan magic-master-self: its condition on every enemy in sight ahead.
+	void castAfflictAll(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void castStrike(const FightParty& p, int member, const SpellRow& spell, SkillLevel known, int monster);
 	// Why a Strike cannot reach the monster: too far, out of sight; empty: it can.
 	[[nodiscard]] std::string

@@ -288,3 +288,21 @@ TEST_CASE("monster-spells: paralysis wears off after 120 minutes, or with a rest
 	CHECK_FALSE(has(p.members[1], Condition::Paralysed));
 	CHECK(has(p.members[0], Condition::Cursed));
 }
+
+TEST_CASE("magic-master-self: Ward of the Flesh keeps off five ills, one less each time, then it is gone") {
+	Party p = party();
+	Character& c = p.members[0];
+	Rng rng(1);
+	const auto bitten = [&](Condition k) {
+		return inflict(world().tables, world().party, c, {k, 100}, 1000.0, rng);
+	};
+	addBuff(c.buffs, {"ward_of_flesh", SpellEffect::Ward, Skill::Body, Rank::Master, 2, 2000.0});
+	CHECK(bitten(Condition::Afraid).contains("afraid")); // no ill of the flesh
+	CHECK(bitten(Condition::Poisoned) == "; Darius is warded from being poisoned");
+	CHECK_FALSE(has(c, Condition::Poisoned));
+	CHECK(bitten(Condition::Stoned) == "; Darius is warded from being stoned, the ward is used up");
+	CHECK_FALSE(has(c, Condition::Stoned));
+	CHECK(c.buffs.empty());
+	CHECK(bitten(Condition::Diseased) == "; Darius is diseased");
+	CHECK(has(c, Condition::Diseased));
+}

@@ -42,7 +42,27 @@ Cells: master, grandmaster.
 `tests/unit/magic_test.cpp`: each number and refusal; raise's age limit; the pot's remainder; the ward's count; an insane,
 a stoned one; the undead not frightened.
 
+## As built (the implementer's choices, open to change)
+
+* The effect of Great Dread is `afflict_all` with the `condition` cell frightened, not frighten_all; only enemies, not a
+  beast or guard that means no harm; ahead, as Sea of Flames. Each further one on a monster lasts half as long.
+* Call Back: refused, nothing used up, on one not dead, of stone or dead too long. The dead now keep the minute they died;
+  one dead in an older save counts from the time that save noted (often the game's first day): then the temple.
+* Shared Bread: whoever is unconscious counts with their health below 0, and wakes. Refused with less than 1 each.
+* The ward counts for each character alone; it does not stop the weakness after haste.
+* Prices 13 x mana. Clear Mind is neither sold nor found (`treasure` 0). The signs are the implementer's.
+
+| Cast | Damage | Every | A second | Gold a cast |
+|---|---|---|---|---|
+| Thunderbolt, expert 10 (for comparison) | 45 | 2.5 s | 18 | - |
+| Mind Storm, scroll at 7 | 57 | 3 s | 19 | 325, found only |
+| Heavy Hand, scroll at 7 | 51 | 3 s | 17 | 260, found only |
+| Soul Lash, scroll at 7 | 45, within 4 m | 3 s | 15 | 195, found only |
+
+Bought: Call Back 260 (a temple heals the whole party for 40 to 50, but in town), Cure Disease 130, Shared Bread 325 (21 health more), Great Dread
+195 (26 seconds; no damage, the next one 13). None of the bought ones hurts a monster.
+
 ## Play-test
 
-* `tests/play/magic-master-self.txt`: the nine scrolls, Darius dead, Rūta diseased, wolves near.
+* `tests/play/magic-master-self.txt`: the nine scrolls (gilt), Darius dead, Rūta diseased, wolves near.
 * Call Back on Darius, Shared Bread, Cure Disease; Great Dread sends the pack running.

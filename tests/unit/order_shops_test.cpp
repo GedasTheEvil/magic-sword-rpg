@@ -100,9 +100,10 @@ TEST_CASE("order-shops: every normal and expert spell of the elemental and self 
 		CHECK(sells(books, "book_" + spell.id));
 		n++;
 	}
-	CHECK(books.stock.size() == n);
+	// Plan magic-master-self: and the scrolls of Call Back, Cure Disease and Shared Bread.
+	CHECK(books.stock.size() == n + 3);
 	const auto cells = [](const ItemRow&) { return ItemCells{2, 2}; };
-	CHECK(shelf(shipped().tables, books, defaultParty(shipped().party), cells).size() == n);
+	CHECK(shelf(shipped().tables, books, defaultParty(shipped().party), cells).size() == n + 3);
 }
 
 TEST_CASE("order-shops: the best armour on any shelf, and crossbows sold and taught here alone") {

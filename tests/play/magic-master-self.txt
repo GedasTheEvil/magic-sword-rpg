@@ -1,0 +1,24 @@
+# Plan magic-master-self: by the wolves in Pagirys' south-east, the pack 30 m ahead. Darius (1) is dead, Rūta (2) diseased.
+# The others read Letters and Latin; the scrolls lie in their packs (I): drop one on the reader's own figure.
+map pagirys
+at 432 434
+face 260
+time 11:00
+weather clear
+class 1 fighter 9
+class 2 hunter 9
+class 3 missionary 9
+class 4 sorcerer 9
+condition 1 dead
+condition 2 diseased
+know letters
+know latin
+give 3 scroll_call_back
+give 3 scroll_shared_bread
+give 3 scroll_ward_of_flesh
+give 3 scroll_soul_lash
+give 4 scroll_cure_disease
+give 4 scroll_clear_mind
+give 4 scroll_great_dread
+give 4 scroll_mind_storm
+give 4 scroll_heavy_hand

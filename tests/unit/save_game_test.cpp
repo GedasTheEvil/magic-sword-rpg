@@ -687,6 +687,25 @@ TEST_CASE("magic-master: Unseen and Burning Cloak on the party save and load") {
 	CHECK(back->party.buffs[1].until == 1026.0);
 }
 
+TEST_CASE("magic-master-self: a ward half used and the minute of a death save and load") {
+	GameState g = playedGame();
+	g.time.minutes = 1005.0;
+	Character& c = g.party.members[1];
+	c.buffs = {{"ward_of_flesh", SpellEffect::Ward, Skill::Body, Rank::Master, 3, 1405.0}};
+	loseHealth(g.party.members[0], 1000);
+	stampDeaths(g.party, 1003.0);
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const std::unique_ptr<GameState> back = readSave(writeSave(g, headOf(g)), saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	REQUIRE(back->party.members[1].buffs.size() == 1);
+	CHECK(back->party.members[1].buffs[0].effect == SpellEffect::Ward);
+	CHECK(back->party.members[1].buffs[0].amount == 3);
+	CHECK(back->party.members[0].conditionSince[static_cast<size_t>(Condition::Dead)] == 1003.0);
+}
+
 TEST_CASE("water-walk: the shore kept saves and loads; an older save has none") {
 	GameState g = playedGame();
 	g.shore = GameState::Shore{"belozersk", 100.25f, 210.5f};

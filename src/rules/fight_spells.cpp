@@ -45,6 +45,7 @@ bool atMonsters(SpellEffect effect) {
 	case SpellEffect::Rain:
 	case SpellEffect::Sight:
 	case SpellEffect::Strike:
+	case SpellEffect::AfflictAll:
 		return true;
 	default:
 		return false;
@@ -128,8 +129,8 @@ bool FightState::cast(
 		say(std::format("{}: on whom?", spell.name));
 		return false;
 	}
-	if (std::string why = targetRefusal(*p.tables, *p.party, spell, wholeParty(spell, known.rank) ? -1 : character);
-		!why.empty()) { // plan magic-expert-effects
+	const int on = wholeParty(spell, known.rank) ? -1 : character;
+	if (std::string why = targetRefusal(*p.tables, *p.party, spell, on, known, p.minutes); !why.empty()) { // plan magic-expert-effects
 		say(std::move(why));
 		return false;
 	}
@@ -186,6 +187,9 @@ bool FightState::cast(
 		break;
 	case SpellEffect::Strike:
 		castStrike(p, member, spell, known, monster);
+		break;
+	case SpellEffect::AfflictAll:
+		castAfflictAll(p, member, spell, known);
 		break;
 	case SpellEffect::WayHome: // the game asked where to, and makes the trip (takeHomeward)
 		homeward_ = true;
@@ -587,6 +591,35 @@ void FightState::castStrike(const FightParty& p, int member, const SpellRow& spe
 	const Monster& m = monsters_.all[static_cast<size_t>(monster)];
 	flare(m.x, m.y + m.row->size * 0.6f, m.z, 0.f, 360.f, m.radius + 1.f, 0.3f, 12, spell.school);
 	strikeEach(p, member, spell, known, blastVerb(spell.school), [&](int i) { return i == monster; });
+}
+
+void FightState::castAfflictAll(const FightParty& p, int member, const SpellRow& spell, SkillLevel known) {
+	const float reach = spell.size[static_cast<size_t>(known.rank)].value_or(CombatTuning::SHOT_RANGE);
+	const std::string who = p.party->members[static_cast<size_t>(member)].name + "'s " + spell.name;
+	const std::optional<Affliction> brings = afflictionOf(spell, known);
+	int seen = 0, took = 0;
+	for (size_t at = 0; brings && at < monsters_.all.size(); at++) { // no beast or guard that means no harm
+		const auto i = static_cast<int>(at);
+		Monster& m = monsters_.all[at];
+		if (!m.hostile || !inSight(p, i, reach))
+			continue;
+		seen++;
+		monsters_.hit(world_, i, 0);
+		if (!afflict(m, *brings).empty()) {
+			took++;
+			flare(m.x, m.y + m.row->size * 0.6f, m.z, 0.f, 360.f, m.radius + 0.7f, 0.4f, 6, spell.school);
+		}
+	}
+	if (seen == 0)
+		say(std::format("{}: no enemy in sight within {:.0f} m", who, reach));
+	else
+		say(std::format(
+			"{}: {} of {} {}",
+			who,
+			took,
+			seen,
+			brings ? MONSTER_CONDITION_IDS[static_cast<size_t>(brings->condition)] : ""
+		));
 }
 
 void FightState::burnNear(const FightParty& p) {

@@ -360,6 +360,66 @@ def sign(d, effect, x0, y0, size, colour, width, hole=INK, shine=WHITE):
         disc(0.63, 0.42, 0.06, fill=hole)
         d.line([p(0.54, 0.7), p(0.7, 0.66)], fill=hole, width=int(width * 0.6))
         d.line([p(0.24, 0.42), p(0.4, 0.5), p(0.3, 0.66)], fill=hole, width=int(width * 0.5))
+    elif effect == "raise":  # one standing up again, arms raised, in a light from above
+        for u, v in ((0.1, 0.34), (0.26, 0.1), (0.5, 0.01), (0.74, 0.1), (0.9, 0.34)):
+            line([(u, v), (0.5 + (u - 0.5) * 0.72, 0.42 + (v - 0.42) * 0.72)], width * 0.8)
+        disc(0.5, 0.36, 0.11)
+        poly([(0.41, 0.5), (0.24, 0.3), (0.18, 0.36), (0.38, 0.64), (0.36, 0.86), (0.64, 0.86), (0.62, 0.64), (0.82, 0.36), (0.76, 0.3), (0.59, 0.5)])
+        d.rectangle([*p(0.1, 0.88), *p(0.9, 0.96)], fill=colour)
+    elif effect == "share":  # a round loaf cut in four, one quarter handed out
+        d.pieslice([*p(0.04, 0.18), *p(0.8, 0.94)], 0, 270, fill=colour)
+        d.line([p(0.42, 0.56), p(0.04, 0.56)], fill=hole, width=int(width * 0.8))
+        d.line([p(0.42, 0.56), p(0.42, 0.94)], fill=hole, width=int(width * 0.8))
+        d.pieslice([*p(0.16, 0.06), *p(0.92, 0.82)], 270, 360, fill=colour)
+        for u, v in ((0.24, 0.38), (0.24, 0.74), (0.6, 0.74), (0.68, 0.3)):  # flour on the crust
+            disc(u, v, 0.045, fill=hole)
+    elif effect == "soul_lash":  # a whip, its end cracking
+        line([(0.06, 0.94), (0.26, 0.74)], width * 2.2)
+        line([(0.26 + 0.5 * k / 30, 0.74 - 0.52 * k / 30 + 0.17 * math.sin(k * 2 * math.pi / 30)) for k in range(31)], width * 0.9)
+        poly([(0.78 + (0.2 if k % 2 == 0 else 0.07) * math.cos(k * math.pi / 5), 0.21 + (0.2 if k % 2 == 0 else 0.07) * math.sin(k * math.pi / 5)) for k in range(10)])
+    elif effect == "cure_insane":  # a head, a clear star in it
+        disc(0.46, 0.4, 0.34)
+        poly([(0.72, 0.3), (0.92, 0.56), (0.8, 0.6), (0.78, 0.78), (0.6, 0.78), (0.6, 0.96), (0.24, 0.96), (0.26, 0.64)])
+        d.polygon([p(0.46 + (0.23 if k % 2 == 0 else 0.08) * math.cos(k * math.pi / 4 - math.pi / 2),
+                     0.4 + (0.23 if k % 2 == 0 else 0.08) * math.sin(k * math.pi / 4 - math.pi / 2)) for k in range(8)], fill=hole)
+    elif effect == "afflict_all":  # a screaming face, the scream going out all round
+        disc(0.5, 0.5, 0.27)
+        disc(0.4, 0.43, 0.06, fill=hole)
+        disc(0.6, 0.43, 0.06, fill=hole)
+        d.ellipse([*p(0.42, 0.54), *p(0.58, 0.73)], fill=hole)
+        for k in range(10):
+            a = k * math.pi / 5 + math.pi / 10
+            line([(0.5 + 0.34 * math.cos(a), 0.5 + 0.34 * math.sin(a)), (0.5 + 0.48 * math.cos(a), 0.5 + 0.48 * math.sin(a))], width * 0.9)
+    elif effect == "mind_storm":  # a cloud, three strokes out of it
+        for u, v, r in ((0.26, 0.34, 0.18), (0.5, 0.24, 0.22), (0.76, 0.34, 0.18)):
+            disc(u, v, r)
+        d.rectangle([*p(0.24, 0.32), *p(0.78, 0.52)], fill=colour)
+        for u, v in ((0.26, 0.86), (0.54, 0.99), (0.82, 0.86)):
+            poly([(u - 0.02, 0.54), (u - 0.16, (v + 0.54) / 2 + 0.03), (u - 0.05, (v + 0.54) / 2 + 0.03), (u - 0.13, v), (u + 0.1, (v + 0.54) / 2 - 0.05), (u, (v + 0.54) / 2 - 0.05), (u + 0.1, 0.54)])
+    elif effect == "cure_diseased":  # a blotched, spiked blob struck through
+        for k in range(8):
+            a = k * math.pi / 4 + 0.3
+            line([(0.5 + 0.2 * math.cos(a), 0.5 + 0.2 * math.sin(a)), (0.5 + 0.41 * math.cos(a), 0.5 + 0.41 * math.sin(a))], width * 0.7)
+            disc(0.5 + 0.41 * math.cos(a), 0.5 + 0.41 * math.sin(a), 0.06)
+        disc(0.5, 0.5, 0.28)
+        disc(0.4, 0.38, 0.06, fill=hole)
+        disc(0.62, 0.62, 0.06, fill=hole)
+        d.line([p(0.1, 0.9), p(0.9, 0.1)], fill=hole, width=int(width * 2.4))
+        line([(0.12, 0.88), (0.88, 0.12)], width)
+    elif effect == "heavy_hand":  # a fist coming down, the ground giving way
+        d.rounded_rectangle([*p(0.36, 0.0), *p(0.64, 0.24)], radius=size * 0.03, fill=colour)
+        d.rounded_rectangle([*p(0.22, 0.2), *p(0.78, 0.7)], radius=size * 0.1, fill=colour)
+        for u in (0.36, 0.5, 0.64):
+            d.line([p(u, 0.46), p(u, 0.68)], fill=hole, width=int(width * 0.6))
+        d.line([p(0.22, 0.44), p(0.6, 0.44)], fill=hole, width=int(width * 0.6))
+        for s in (-1, 1):
+            line([(0.5 + s * 0.12, 0.8), (0.5 + s * 0.2, 0.95)], width * 0.8)
+            line([(0.5 + s * 0.3, 0.76), (0.5 + s * 0.46, 0.88)], width * 0.8)
+    elif effect == "ward":  # a shield with a heart in it
+        poly([(0.12, 0.08), (0.88, 0.08), (0.88, 0.5), (0.72, 0.78), (0.5, 0.96), (0.28, 0.78), (0.12, 0.5)])
+        disc(0.4, 0.37, 0.13, fill=hole)
+        disc(0.6, 0.37, 0.13, fill=hole)
+        d.polygon([p(0.28, 0.43), p(0.72, 0.43), p(0.5, 0.74)], fill=hole)
     else:  # a burst (mind_blast and anything new)
         pts = []
         for k in range(14):
@@ -417,7 +477,7 @@ def school_sign(d, school, x0, y0, size, colour, width, hole=INK):
                0.5 + (0.45 if k % 2 == 0 else 0.15) * math.sin(k * math.pi / 4 - math.pi / 2)) for k in range(8)])
 
 
-OWN_SIGN = {"thunderbolt", "ice_spear", "flying_stone", "blight", "ice_burst", "stone_rain"}  # not their effect's: a school has two bolts
+OWN_SIGN = {"thunderbolt", "ice_spear", "flying_stone", "blight", "ice_burst", "stone_rain", "soul_lash", "mind_storm", "heavy_hand"}  # not their effect's: a school has two bolts
 
 
 def effect_of(spell):

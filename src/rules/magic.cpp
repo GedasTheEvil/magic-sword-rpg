@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <ranges>
 #include <utility>
 
 namespace {
@@ -293,6 +294,8 @@ std::string buffPhrase(SpellEffect effect, int amount) {
 		return std::format("missiles do {} % less", amount);
 	case SpellEffect::HoldSoul:
 		return "no blow kills";
+	case SpellEffect::Ward:
+		return std::format("{} ills kept off each", amount);
 	case SpellEffect::Regen:
 		return std::format("+{} health every {} minutes", amount, REGEN_MINUTES);
 	case SpellEffect::RegenMana:
@@ -415,9 +418,81 @@ PartyCast castCure(const PartySpell& s) {
 	return {false, std::format("{} casts {}: {} is not {}", s.caster.name, s.spell.name, s.on, name)};
 }
 
+// Call Back (plan magic-master-self): who may be raised, targetRefusal said.
+PartyCast castRaise(const PartySpell& s) {
+	for (const int i : s.whom) {
+		Character& t = s.member(i);
+		t.conditions.reset(static_cast<size_t>(Condition::Dead));
+		t.health = 1;
+		updateHealthConditions(t);
+		setCondition(t, Condition::Weak, s.now);
+	}
+	return {!s.whom.empty(), std::format("{} casts {}: {} lives again, barely", s.caster.name, s.spell.name, s.on)};
+}
+
+// Those whose health Shared Bread pools: not the dead, not the stoned.
+std::vector<size_t> sharers(const Party& party) {
+	std::vector<size_t> out;
+	for (size_t i = 0; i < party.members.size(); i++)
+		if (const auto& on = party.members[i].conditions;
+			!on.test(static_cast<size_t>(Condition::Dead)) && !on.test(static_cast<size_t>(Condition::Stoned)))
+			out.push_back(i);
+	return out;
+}
+
+int pooled(const Party& party) {
+	int pot = 0;
+	for (const size_t i : sharers(party))
+		pot += party.members[i].health;
+	return pot;
+}
+
+PartyCast castShare(const PartySpell& s) {
+	const int more = rollAmount(s.spell, s.known, 0, s.rng);
+	const std::vector<size_t> who = sharers(s.party);
+	std::vector<int> room;
+	room.reserve(who.size());
+	for (const size_t i : who)
+		room.push_back(std::max(1, s.party.members[i].healthMax));
+	const std::vector<int> shares = evenShares(pooled(s.party) + more, room);
+	for (size_t k = 0; k < who.size(); k++) {
+		Character& t = s.party.members[who[k]];
+		t.health = shares[k];
+		updateHealthConditions(t); // an unconscious one wakes
+	}
+	return {true, std::format("{} casts {}: the party's health and {} more, dealt out evenly", s.caster.name, s.spell.name, more)};
+}
+
 } // namespace
 
-std::string targetRefusal(const Tables& tables, const Party& party, const SpellRow& spell, int target) {
+std::vector<int> evenShares(int pot, const std::vector<int>& room) {
+	std::vector<int> out(room.size(), 0);
+	for (bool dealt = true; dealt && pot > 0;) {
+		const auto open = std::ranges::count_if(std::views::iota(size_t{0}, room.size()), [&](size_t i) {
+			return out[i] < room[i];
+		});
+		dealt = open > 0;
+		const int each = dealt ? std::max(1, pot / static_cast<int>(open)) : 0;
+		for (size_t i = 0; i < room.size() && pot > 0; i++) {
+			const int part = std::min({each, room[i] - out[i], pot});
+			out[i] += part;
+			pot -= part;
+		}
+	}
+	return out;
+}
+
+std::string targetRefusal(
+	const Tables& tables,
+	const Party& party,
+	const SpellRow& spell,
+	int target,
+	SkillLevel known,
+	double now
+) {
+	if (spell.effect == SpellEffect::Share && pooled(party) + spell.amount[rankIndex(known.rank)].base.min() +
+			known.level * spell.amount[rankIndex(known.rank)].perLevel.min() < static_cast<int>(sharers(party).size()))
+		return spell.name + ": there is too little health left to share";
 	if (spell.target != SpellTarget::Character || target < 0 || target >= PARTY_SIZE)
 		return {};
 	Character c = party.members[static_cast<size_t>(target)];
@@ -425,6 +500,17 @@ std::string targetRefusal(const Tables& tables, const Party& party, const SpellR
 		return std::format("{}: {} holds no weapon", spell.name, c.name);
 	if (spell.effect == SpellEffect::HoldSoul && c.conditions.test(static_cast<size_t>(Condition::Dead)))
 		return std::format("{}: {} is dead already", spell.name, c.name);
+	if (spell.effect == SpellEffect::Raise) { // plan magic-master-self
+		constexpr auto DEAD = static_cast<size_t>(Condition::Dead);
+		const std::optional<float> limit = spell.size[rankIndex(known.rank)]; // minutes a level; none: any time
+		if (!c.conditions.test(DEAD))
+			return std::format("{}: {} is not dead", spell.name, c.name);
+		if (c.conditions.test(static_cast<size_t>(Condition::Stoned)))
+			return std::format("{}: {} is stone", spell.name, c.name);
+		if (const double oldest = static_cast<double>(limit.value_or(0.f)) * known.level;
+			limit && now - c.conditionSince[DEAD] > oldest)
+			return std::format("{}: {} died too long ago (at most {})", spell.name, c.name, lengthText(oldest));
+	}
 	return {};
 }
 
@@ -470,7 +556,12 @@ PartyCast castOnParty(
 	case SpellEffect::HoldSoul:
 	case SpellEffect::Regen:
 	case SpellEffect::RegenMana:
+	case SpellEffect::Ward:
 		return castCharacterBuff(s);
+	case SpellEffect::Raise:
+		return castRaise(s);
+	case SpellEffect::Share:
+		return castShare(s);
 	case SpellEffect::Coat:
 		return castCoat(tables, s);
 	case SpellEffect::Heal:
@@ -489,6 +580,7 @@ PartyCast castOnParty(
 	case SpellEffect::Sight:
 	case SpellEffect::Strike:
 	case SpellEffect::WayHome:
+	case SpellEffect::AfflictAll:
 		break; // the fight's (fight_spells.cpp)
 	}
 	return {false, {}};
@@ -539,6 +631,12 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 			break;
 		case SpellEffect::Cloak:
 			parts.push_back(what + " damage every 3 seconds");
+			break;
+		case SpellEffect::Share:
+			parts.push_back(what + " health more to share");
+			break;
+		case SpellEffect::Ward:
+			parts.push_back(what + " ills kept off each one");
 			break;
 		case SpellEffect::Coat:
 			parts.push_back(
@@ -594,9 +692,13 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 		case SpellEffect::Rain:
 			parts.push_back(std::format("{} balls", n));
 			break;
+		case SpellEffect::Raise:
+			parts.push_back(std::format("dead for at most {} a level", lengthText(*size)));
+			break;
 		case SpellEffect::Cone:
 		case SpellEffect::Sight:
 		case SpellEffect::Strike:
+		case SpellEffect::AfflictAll:
 			parts.push_back(std::format("reach {} m", n));
 			break;
 		case SpellEffect::Cure:
@@ -614,6 +716,8 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 	} else if (s.effect == SpellEffect::Cure &&
 			   std::ranges::any_of(s.size, [](const auto& z) { return z.has_value(); }))
 		parts.push_back(std::format("{} for any time", CONDITION_NAMES[static_cast<size_t>(s.condition)]));
+	else if (s.effect == SpellEffect::Raise)
+		parts.emplace_back("dead for any time");
 	if (const SpellLength& l = s.length[k]; l.set && s.afflicts) // plan monster-conditions
 		parts.push_back(
 			std::format(

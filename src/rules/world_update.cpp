@@ -104,6 +104,7 @@ void drainParty(const PartyTables& partyTables, GameState& g) {
 		drainConditions(partyTables, g.party, g.drainedTo, g.time.minutes);
 		regenerate(g.party, g.drainedTo, g.time.minutes); // plan magic-expert-effects
 	}
+	stampDeaths(g.party, g.time.minutes); // plan magic-master-self
 	g.drainedTo = g.time.minutes;
 }
 

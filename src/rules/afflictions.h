@@ -49,6 +49,8 @@ std::string tireHasted(Party& party, double now);
 
 // The herb woman's cure (buildings.tsv `cure`): weak, poisoned and diseased off every member not dead or stoned; the
 // health stays. The temple's healing: temple.h.
+// Plan magic-master-self: whoever died since the last call (no time noted yet, an older save's too) died `now`.
+void stampDeaths(Party& party, double now);
 [[nodiscard]] bool needsCure(const Party& party);
 bool cureParty(Party& party, int price); // false, and nothing done: nobody needs it or the gold is short
 

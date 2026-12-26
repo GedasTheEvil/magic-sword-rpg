@@ -865,6 +865,9 @@ change): learned and cast by an expert of the school and above.
 | Air | Crushing Air (one in sight, at once, past any tree), Unseen (no monster notices the party) |
 | Water | Ice Burst (a burst that slows), Way Home (to a town's coach stop) |
 | Earth | Stone Rain (a burst), Soften Stone (one turned to stone; nothing does that yet, nobody sells it) |
+| Spirit | Call Back (one dead at most a day a level: 1 health, weak), Shared Bread (the party's health in one pot, some more on top, dealt out evenly), Soul Lash (one within 4 m, at once) |
+| Mind | Clear Mind (one insane; nothing drives anyone so yet, nobody sells it), Great Dread (every enemy in sight runs), Mind Storm (a bolt) |
+| Body | Cure Disease, Heavy Hand (a bolt), Ward of the Flesh (keeps ills off each one, one a level) |
 
 * Falling Fire's balls fall within 8 m of the target, denser in the middle, one after another for 4 seconds; each burns all
   within 2 m of where it lands. A roof takes a ball: whoever is under it is spared. Never the party.
@@ -875,12 +878,20 @@ change): learned and cast by an expert of the school and above.
 * Way Home asks which town: those of the regions the party has been to that have a coach stop, the one it is in too. No
   day, no food, no gold; out of a cave as well; helpers and followers come along. Refused with an enemy within 30 m (the
   rest's rule). No quest shuts the party in a place today; one that does must refuse this spell too.
+* Spirit, mind and body (plan [magic-master-self](plan/magic-master-self.feature.md)) have master scrolls only, no sticks.
+* Call Back raises no one of stone and no one dead longer than its limit: they are the temple's. The dead keep the minute
+  they died. With the whole party down nobody is left to cast it: it fades and wakes as after any fight.
+* Shared Bread counts whoever lies unconscious (below 0) and wakes them; not the dead, not the stoned. With less than 1
+  health for each it is refused.
+* Ward of the Flesh keeps off weak, poisoned, diseased, paralysed and stoned, from monsters and traps; each ill kept off is
+  one less, counted for each character alone. The haste's weakness still comes.
+* Great Dread leaves out beasts, guards and villagers that mean no harm.
 * Left out of MM's list on purpose: the great leap (a dungeon's way must stay the checker's) and recharging wands (none).
 * Rune stones: fire, air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A book costs 40
   gold a mana, at least 160; a stone 15 % less; a scroll or a stick a third of the book or the stone. A master's scroll
   costs 13 gold a mana (Crushing Air and Stone Rain, bought as they can be, 20: a week's one must not fell the old bear
-  cheaply), its stick 15 % less, and has a look of its own (gilt). The charm house in Kernavė has one each of Way Home, Sea of Flames, Crushing Air and the Stone Rain stick; the
-  rest are found.
+  cheaply), its stick 15 % less, and has a look of its own (gilt). The charm house in Kernavė has one each of Way Home, Sea of Flames, Crushing Air, Great Dread and the Stone Rain stick,
+  the scriptorium in Ritterburg Call Back, Cure Disease and Shared Bread; the rest are found.
 
 **Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](plan/solved/self-runes.feature.md))
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item

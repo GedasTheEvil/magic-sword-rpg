@@ -86,7 +86,19 @@ struct PartyCast {
 };
 // Why `spell` does nothing for the character it is cast on, known before the mana is spent (plan magic-expert-effects):
 // no weapon for a coat, a soul already gone; empty: cast it.
-[[nodiscard]] std::string targetRefusal(const Tables& tables, const Party& party, const SpellRow& spell, int target);
+// Plan magic-master-self: one who is not dead, or dead too long, for a Raise at `known`, `now` minutes; too little health
+// for a Share.
+[[nodiscard]] std::string targetRefusal(
+	const Tables& tables,
+	const Party& party,
+	const SpellRow& spell,
+	int target,
+	SkillLevel known,
+	double now
+);
+// Plan magic-master-self: `pot` health dealt out evenly, no share past its `room`; what does not go round falls to the
+// first, a point each.
+[[nodiscard]] std::vector<int> evenShares(int pot, const std::vector<int>& room);
 [[nodiscard]] PartyCast castOnParty(
 	const Tables& tables,
 	const PartyTables& partyTables,

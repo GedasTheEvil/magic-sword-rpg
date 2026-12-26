@@ -675,14 +675,19 @@ enum class SpellEffect : std::uint8_t {
 	Cloak, // every hostile monster near is hurt again and again: amount the damage, size the radius
 	Strike, // lands at once on a target in sight, nothing flies: amount the damage, size the reach (none: a shot's)
 	Unseen, // no monster notices the party, until it harms one or opens a chest
-	WayHome // to a town the party has been to (homeTowns, travel.h)
+	WayHome, // to a town the party has been to (homeTowns, travel.h)
+	// Plan magic-master-self:
+	Raise, // one dead at most size minutes per level (no size: any time) stands up, 1 health, weak
+	Share, // the living ones' health in one pot, the amount added, dealt out evenly
+	AfflictAll, // its `condition` on every enemy in sight ahead for its length: size the reach, metres
+	Ward // keeps off the conditions monsters and traps give: amount how many
 };
-constexpr std::array<const char*, 34> SPELL_EFFECT_NAMES = {
+constexpr std::array<const char*, 38> SPELL_EFFECT_NAMES = {
 	"light",		 "resist", "bolt",		"far_sight", "feather_fall", "sparks",	"max_health",
 	"stone_skin",	 "tremor", "see_life",	"bless",	 "turn_undead",	 "cure",	"max_mana",
 	"heal",			 "might",  "damage",	"ring",		 "burst",		 "coat",	"haste",
 	"missile_guard", "cone",   "hold_soul", "regen",	 "water_walk",	 "afflict", "regen_mana",
-	"rain",			 "sight",  "cloak",		"strike",	 "unseen",		 "way_home"
+	"rain",			 "sight",  "cloak",		"strike",	 "unseen",		 "way_home", "raise", "share", "afflict_all", "ward"
 };
 // A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
 // target's maximum health. `set` false: the spell has none at that rank.

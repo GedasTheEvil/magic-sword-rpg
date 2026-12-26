@@ -2332,3 +2332,51 @@ TEST_CASE("magic-master: Way Home: the fight tells the game once; refused with a
 	CHECK_FALSE(f.fight.takeHomeward());
 	CHECK(egle.mana == 180);
 }
+
+TEST_CASE("magic-master-self: Soul Lash within 4 m alone, at once; too far: no mana spent") {
+	Field f;
+	const Character& egle = teach(f, "soul_lash", MASTER);
+	rats(f, {{0.f, -3.f}, {0.f, -15.f}});
+	f.enter("field");
+	const int mana = egle.mana;
+	CHECK_FALSE(f.fight.cast(f.who(), 3, shippedSpell("soul_lash"), 1, -1, 0));
+	CHECK(egle.mana == mana);
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("soul_lash"), 0, -1, 0));
+	CHECK(f.fight.missiles().empty());
+	CHECK(egle.mana == mana - 15);
+	CHECK(lost(f, 0) >= 10 + 7 * 2);
+	CHECK(lost(f, 0) <= 10 + 7 * 8);
+	CHECK(lost(f, 1) == 0);
+}
+
+TEST_CASE("magic-master-self: Great Dread: every enemy in sight runs; not one that means no harm, not the undead") {
+	const auto scared = [](Temper temper, int mindResist) {
+		Field f;
+		teach(f, "great_dread", MASTER);
+		rats(f, {{0.f, -6.f}, {4.f, -10.f}, {0.f, 12.f}});
+		f.tables.monsters[0].temper = temper;
+		f.tables.monsters[0].resist[static_cast<size_t>(DamageType::Mind)] = mindResist;
+		f.enter("field");
+		REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("great_dread"), -1, -1, 0));
+		int n = 0;
+		for (const Monster& m : f.fight.monsters())
+			n += hasCondition(m, MonsterCondition::Frightened) ? 1 : 0;
+		return n;
+	};
+	CHECK(scared(Temper::Hostile, 0) == 2); // the third is behind the party
+	CHECK(scared(Temper::Hostile, 100) == 0);
+	CHECK(scared(Temper::Peaceful, 0) == 0);
+}
+
+TEST_CASE("magic-master-self: Call Back in a fight: the dead one stands up, a living one costs nothing") {
+	Field f;
+	const Character& egle = teach(f, "call_back", MASTER);
+	f.enter("field");
+	const int mana = egle.mana;
+	CHECK_FALSE(f.fight.cast(f.who(), 3, shippedSpell("call_back"), -1, 0, 0));
+	CHECK(egle.mana == mana);
+	loseHealth(f.party.members[0], 1000);
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("call_back"), -1, 0, 0));
+	CHECK(f.party.members[0].health == 1);
+	CHECK(egle.mana == mana - 20);
+}

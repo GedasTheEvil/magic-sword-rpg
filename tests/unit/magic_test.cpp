@@ -588,7 +588,7 @@ TEST_CASE("magic-expert-effects: Burning Blade coats every weapon worn, takes an
 	CHECK_FALSE(sword.coat.on());
 	darius.doll = {};
 	CHECK_FALSE(castOnParty(t, pt, p, 3, 0, spell("burning_blade"), NOW, rng).worked);
-	CHECK(targetRefusal(t, p, spell("burning_blade"), 0) == "Burning Blade: Darius holds no weapon");
+	CHECK(targetRefusal(t, p, spell("burning_blade"), 0, {4, Rank::Expert}, 1000.0) == "Burning Blade: Darius holds no weapon");
 }
 
 TEST_CASE("magic-expert-effects: Quickening: blows, shots and spells sooner; at its end weak, but not after a night") {
@@ -635,7 +635,7 @@ TEST_CASE("magic-expert-effects: Held Soul: a blow that kills leaves the charact
 	CHECK_FALSE(darius.conditions.test(static_cast<size_t>(Condition::Dead))); // its end kills no one
 	loseHealth(darius, 1);
 	CHECK(darius.conditions.test(static_cast<size_t>(Condition::Dead)));
-	CHECK(targetRefusal(t, p, spell("held_soul"), 0) == "Held Soul: Darius is dead already");
+	CHECK(targetRefusal(t, p, spell("held_soul"), 0, {4, Rank::Expert}, 1000.0) == "Held Soul: Darius is dead already");
 }
 
 TEST_CASE("magic-expert-effects: Slow Mending: 2 health every 10 minutes, no more than the maximum, wakes one") {
@@ -713,7 +713,8 @@ TEST_CASE("monster-conditions: the info box's words; which spells may bring a co
 }
 
 TEST_CASE(
-	"magic-master: each spell has a scroll and a stick at level 7, no book yet; Soften Stone sold and found nowhere"
+	"magic-master: each spell has a scroll at level 7, the four elements a stick too, no book yet; the two without use sold "
+	"and found nowhere"
 ) {
 	const Tables& t = shipped().tables;
 	int master = 0;
@@ -727,23 +728,27 @@ TEST_CASE(
 		const ItemRow* scroll = t.item("scroll_" + s.id);
 		const ItemRow* stick = t.item("rune_stick_" + s.id);
 		REQUIRE(scroll != nullptr);
-		REQUIRE(stick != nullptr);
+		// Plan magic-master-self: from expert on spirit, mind and body are the books'.
+		CHECK((stick == nullptr) == (s.school == Skill::Spirit || s.school == Skill::Mind || s.school == Skill::Body));
+		const bool useless = s.id == "soften_stone" || s.id == "clear_mind";
 		for (const ItemRow* item : {scroll, stick}) {
+			if (item == nullptr)
+				continue;
 			CHECK(item->castLevel == 7);
 			CHECK(item->castRank == Rank::Master);
 			CHECK(item->picture.ends_with(school + "_master"));
-			CHECK((treasureLevel(*item) == 0) == (s.id == "soften_stone"));
+			CHECK((treasureLevel(*item) == 0) == useless);
 		}
 		CHECK(scroll->value >= 13 * s.mana - 5);
-		CHECK(stick->value < scroll->value);
+		CHECK((stick == nullptr || stick->value < scroll->value));
 		for (const ShopRow& shop : shipped().party.shops)
 			for (const auto& [ware, count] : shop.stock)
-				if (ware == scroll->id || ware == stick->id) {
+				if (ware == scroll->id || (stick != nullptr && ware == stick->id)) {
 					CHECK(count == 1);
-					CHECK(s.id != "soften_stone");
+					CHECK_FALSE(useless);
 				}
 	}
-	CHECK(master == 9);
+	CHECK(master == 18);
 }
 
 TEST_CASE("magic-master: the info box's words; Soften Stone: a day a level at master, any age at grandmaster") {
@@ -771,6 +776,95 @@ TEST_CASE("magic-master: the info box's words; Soften Stone: a day a level at ma
 	CHECK(soften(20000.0 - 7 * 1440 + 1, {7, Rank::Master}).worked);
 	CHECK_FALSE(p.members[0].conditions.test(stoned));
 	CHECK(soften(0.0, {10, Rank::Grandmaster}).worked);
+}
+
+TEST_CASE("magic-master-self: Call Back: one dead at most a day a level; 1 health, weak; not a stone one") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	const SpellRow& s = spell("call_back");
+	constexpr auto DEAD = static_cast<size_t>(Condition::Dead);
+	constexpr SkillLevel SCROLL = {7, Rank::Master};
+	Party p = party();
+	Character& darius = p.members[0];
+	Rng rng(1);
+	CHECK(targetRefusal(t, p, s, 0, SCROLL, 5000.0) == "Call Back: Darius is not dead");
+	loseHealth(darius, 500);
+	REQUIRE(darius.conditions.test(DEAD));
+	stampDeaths(p, 5000.0);
+	CHECK(darius.conditionSince[DEAD] == 5000.0);
+	stampDeaths(p, 9000.0); // the first counts
+	CHECK(darius.conditionSince[DEAD] == 5000.0);
+	CHECK(targetRefusal(t, p, s, 0, SCROLL, 5000.0 + 7 * 1440).empty());
+	CHECK(targetRefusal(t, p, s, 0, SCROLL, 5001.0 + 7 * 1440).contains("too long ago"));
+	CHECK(targetRefusal(t, p, s, 0, {10, Rank::Grandmaster}, 1e6).empty());
+	darius.conditions.set(static_cast<size_t>(Condition::Stoned));
+	CHECK(targetRefusal(t, p, s, 0, SCROLL, 5000.0) == "Call Back: Darius is stone");
+	darius.conditions.reset(static_cast<size_t>(Condition::Stoned));
+
+	CHECK(castOnParty(t, pt, p, 3, 0, s, 6000.0, rng, SCROLL).worked);
+	CHECK_FALSE(darius.conditions.test(DEAD));
+	CHECK_FALSE(darius.conditions.test(static_cast<size_t>(Condition::Unconscious)));
+	CHECK(darius.conditions.test(static_cast<size_t>(Condition::Weak)));
+	CHECK(darius.health == 1);
+	loseHealth(darius, 500); // dies again: its own time
+	stampDeaths(p, 7000.0);
+	CHECK(darius.conditionSince[DEAD] == 7000.0);
+}
+
+TEST_CASE("magic-master-self: Shared Bread: the pot dealt out evenly, none past the maximum, not to the dead") {
+	CHECK(evenShares(10, {100, 100, 100}) == std::vector<int>{4, 3, 3});
+	CHECK(evenShares(100, {10, 100, 20}) == std::vector<int>{10, 70, 20});
+	CHECK(evenShares(500, {10, 20}) == std::vector<int>{10, 20});
+	CHECK(evenShares(2, {}).empty());
+
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	const SpellRow& s = spell("shared_bread");
+	constexpr SkillLevel SCROLL = {7, Rank::Master};
+	Party p = party();
+	Rng rng(1);
+	for (Character& c : p.members)
+		c.healthMax = c.health = 60;
+	p.members[0].health = 3;
+	loseHealth(p.members[1], 65); // unconscious
+	loseHealth(p.members[2], 500);
+	REQUIRE(p.members[1].health == -5);
+	CHECK(castOnParty(t, pt, p, 3, -1, s, 6000.0, rng, SCROLL).worked); // 3 - 5 + 60 + 21 = 79
+	CHECK(p.members[0].health == 27);
+	CHECK(p.members[1].health == 26);
+	CHECK(p.members[3].health == 26);
+	CHECK_FALSE(p.members[1].conditions.test(static_cast<size_t>(Condition::Unconscious)));
+	CHECK(p.members[2].conditions.test(static_cast<size_t>(Condition::Dead)));
+
+	p.members[0].health = -20; // too little: nobody is killed by the sharing
+	p.members[1].health = -20;
+	p.members[3].health = 5;
+	CHECK(targetRefusal(t, p, s, -1, SCROLL, 6000.0).contains("too little health"));
+}
+
+TEST_CASE("magic-master-self: Cure Disease and Clear Mind: an hour a level; the info box's words") {
+	const Tables& t = shipped().tables;
+	const PartyTables& pt = shipped().party;
+	Party p = party();
+	Rng rng(1);
+	const auto cure = [&](const char* id, Condition k, double ago) {
+		p.members[0].conditions.set(static_cast<size_t>(k));
+		p.members[0].conditionSince[static_cast<size_t>(k)] = 5000.0 - ago;
+		castOnParty(t, pt, p, 3, 0, spell(id), 5000.0, rng, SkillLevel{7, Rank::Master});
+		return !p.members[0].conditions.test(static_cast<size_t>(k));
+	};
+	CHECK(cure("cure_disease", Condition::Diseased, 419));
+	CHECK_FALSE(cure("cure_disease", Condition::Diseased, 421));
+	CHECK(cure("clear_mind", Condition::Insane, 419));
+	CHECK_FALSE(cure("clear_mind", Condition::Insane, 421));
+	const auto line = [&](const char* id, size_t rank) { return spellInfoBox(pt, spell(id)).ranks[rank]; };
+	CHECK(line("call_back", 1) == "Expert: -");
+	CHECK(line("call_back", 2) == "Master: dead for at most 1 day a level, one character");
+	CHECK(line("call_back", 3) == "Grandmaster: dead for any time, one character");
+	CHECK(line("shared_bread", 2) == "Master: 3 a level health more to share");
+	CHECK(line("soul_lash", 2) == "Master: 10 + 2d4 a level damage, reach 4 m");
+	CHECK(line("great_dread", 2).contains("reach 30 m"));
+	CHECK(line("ward_of_flesh", 2) == "Master: 1 a level ills kept off each one, lasts 1 hour a level");
 }
 
 TEST_CASE("the spellbook's schools and slots; the quick spell on the Stats page") {

@@ -129,8 +129,10 @@ void updateHealthConditions(Character& c) {
 	const auto dead = static_cast<size_t>(Condition::Dead);
 	if (!c.conditions.test(dead) && strongestBuff(c, SpellEffect::HoldSoul, Skill::None) != nullptr)
 		c.health = std::max(c.health, 1 - c.attribute(Attribute::Endurance)); // plan magic-expert-effects
-	if (c.health <= -c.attribute(Attribute::Endurance))
+	if (c.health <= -c.attribute(Attribute::Endurance) && !c.conditions.test(dead)) {
 		c.conditions.set(dead);
+		c.conditionSince[dead] = 0.0; // now: stampDeaths (plan magic-master-self)
+	}
 	c.conditions.set(unconscious, c.health <= 0 && !c.conditions.test(dead));
 }
 

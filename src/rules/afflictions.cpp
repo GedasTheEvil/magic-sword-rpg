@@ -15,6 +15,25 @@ bool has(const Character& c, Condition condition) { return c.conditions.test(sta
 
 bool beyondCure(const Character& c) { return has(c, Condition::Dead) || has(c, Condition::Stoned); }
 
+constexpr std::array WARDED =
+	{Condition::Weak, Condition::Poisoned, Condition::Diseased, Condition::Paralysed, Condition::Stoned};
+
+// Ward of the Flesh (plan magic-master-self) keeps `condition` off, one less to come; the message's end, empty: no ward.
+std::string wardOff(Character& c, Condition condition) {
+	const auto ward = std::ranges::find(c.buffs, SpellEffect::Ward, &Buff::effect);
+	if (ward == c.buffs.end() || !std::ranges::contains(WARDED, condition))
+		return {};
+	const bool last = --ward->amount <= 0;
+	if (last)
+		c.buffs.erase(ward);
+	return std::format(
+		"; {} is warded from being {}{}",
+		c.name,
+		CONDITION_NAMES[static_cast<size_t>(condition)],
+		last ? ", the ward is used up" : ""
+	);
+}
+
 } // namespace
 
 int inflictChance(const Tables& tables, const PartyTables& partyTables, const Character& c, const Inflicts& gives) {
@@ -33,7 +52,11 @@ std::string inflict(
 	Rng& rng
 ) {
 	const int chance = inflictChance(tables, partyTables, c, gives);
-	if (chance <= 0 || rng.below(100) >= chance || !setCondition(c, gives.condition, now))
+	if (chance <= 0 || rng.below(100) >= chance)
+		return {};
+	if (std::string kept = wardOff(c, gives.condition); !kept.empty())
+		return kept;
+	if (!setCondition(c, gives.condition, now))
 		return {};
 	return std::format("; {} is {}", c.name, CONDITION_NAMES[static_cast<size_t>(gives.condition)]);
 }
@@ -118,6 +141,13 @@ void regenerate(Party& party, double from, double to) {
 		if (const int mana = regenerated(c, SpellEffect::RegenMana, from, to); mana > 0 && c.mana < c.manaMax)
 			c.mana = std::min(c.mana + mana, c.manaMax);
 	}
+}
+
+void stampDeaths(Party& party, double now) {
+	constexpr auto DEAD = static_cast<size_t>(Condition::Dead);
+	for (Character& c : party.members)
+		if (c.conditions.test(DEAD) && c.conditionSince[DEAD] <= 0.0)
+			c.conditionSince[DEAD] = now;
 }
 
 bool needsCure(const Party& party) {

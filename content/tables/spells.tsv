@@ -54,12 +54,18 @@ turn_undead	Turn Undead	spirit	normal	4	2.5	none		turn_undead		- - 5:1 10:2	-	60
 lift_curse	Lift Curse	spirit	expert	6	2	character		cure	cursed	-	- 60 1440 -	-	Lifts a curse laid not too long ago; at grandmaster any.
 battle_song	Battle Song	spirit	expert	8	2	party		damage		- 2:1 2:1 2:1	-	- 60:5 60:15 1440:60	A song that gives the party's arms strength: every blow and shot does more damage for a while.
 held_soul	Held Soul	spirit	expert	8	2	character	master	hold_soul		-	-	- 60:5 60:5 60:15	While it lasts no blow kills: whoever would die lies unconscious instead. The whole party from master.
+call_back	Call Back	spirit	master	20	4	character		raise		-	- - 1440 -	-	One who died not too long ago stands up again: a breath of health, weak. At grandmaster however long ago. Not one of stone: that is the temple's.
+shared_bread	Shared Bread	spirit	master	25	3	party		share		- - 0:3 0:4	-	-	The health of all who live goes into one pot, some more on top, and is dealt out evenly, nobody past the maximum.
+soul_lash	Soul Lash	spirit	master	15	3 3 3 1.5	monster		strike		- - 10:2d4 10:2d4	- - 4 4	-	A lash at the soul of one monster close by: it lands at once and always.
 steady_mind	Steady Mind	mind	normal	1	2	character	expert	cure	afraid	-	-	- - 60:30 1440:60	Cures fear; the whole party from expert; from master it guards against fear.
 mind_blast	Mind Blast	mind	normal	4	2.5 2.5 2.5 0.625	monster		bolt		4:1 6:1d3 8:1d3+1 8:1d3+1	-	-	A blow to a monster's mind that never misses.
 strong_mind	Strong Mind	mind	normal	5	2	character	expert	max_mana		0:1 0:1 0:4 0:8	-	0:60	Maximum mana up for a while; the whole party from expert.
 free_limbs	Free Limbs	mind	expert	8	2	character		cure	paralysed	-	- 60 1440 -	-	Frees one paralysed not too long ago; at grandmaster any.
 dread	Dread	mind	expert	5	2.5	monster		afflict	frightened	-	-	- 5:1 5:2 5:3	A monster sees what it fears most and runs, until the fright passes or a hit ends it. Each further one on the same monster lasts half as long, until it has been free of it for an hour.
 calm	Calm	mind	expert	6	2.5	monster		afflict	calmed	-	-	- 30:5 60:10 60:30	A monster forgets its anger and goes home, until a hit on it ends the calm. Each further one on the same monster lasts half as long, until it has been free of it for an hour.
+clear_mind	Clear Mind	mind	master	15	2	character		cure	insane	-	- - 60 -	-	Brings back one who lost their mind not too long ago; at grandmaster any.
+great_dread	Great Dread	mind	master	15	3	none		afflict_all	frightened	-	- - 30 30	- - 5:3 5:5	Every enemy in sight runs, until the fright passes or a hit ends it. Each further one on the same monster lasts half as long, until it has been free of it for an hour.
+mind_storm	Mind Storm	mind	master	25	3 3 3 2	monster		bolt		- - 12:1d12 12:1d12	-	-	A storm in a monster's head that never misses.
 first_aid	First Aid	body	normal	1	2	character		heal		1d9+3 1d20+5 1d31+9 1d36+14	-	-	Heals a little, more by rank.
 cure_weakness	Cure Weakness	body	normal	2	2	character		cure	weak	-	15 60 1440 -	-	Cures weakness set in not too long ago; at grandmaster any.
 heal	Heal	body	normal	4	2	character		heal		5:2 10:3 15:4 15:4:20	-	-	Heals by level and rank; at grandmaster a fifth of the maximum more.
@@ -67,3 +73,6 @@ body_resistance	Body Resistance	body	expert	2	2	party		resist		- 0:2 0:3 0:5	-	0
 cure_poison	Cure Poison	body	expert	6	2	character		cure	poisoned	-	- 60 1440 -	-	Drives out a poison taken not too long ago; at grandmaster any.
 blight	Blight	body	expert	7	3 3 2.5 0.75	monster		bolt		- 6:1d5 6:1d5+1 6:1d5+1	-	-	A sickness thrown at a monster's flesh that never misses; only a wall or a tree in the way stops it.
 slow_mending	Slow Mending	body	expert	5	2	character	grandmaster	regen		- 2 3 4	-	- 0:60 0:60 0:60	Health comes back little by little, for hours, also on the road and to one lying unconscious. The whole party at grandmaster.
+cure_disease	Cure Disease	body	master	10	2	character		cure	diseased	-	- - 60 -	-	Drives out a disease caught not too long ago; at grandmaster any.
+heavy_hand	Heavy Hand	body	master	20	3 3 3 2	monster		bolt		- - 30:1d5 30:1d5	-	-	An unseen fist comes down on one monster and never misses.
+ward_of_flesh	Ward of the Flesh	body	master	20	3	party		ward		- - 0:1 0:1	-	0:60	Keeps weakness, poison, disease, paralysis and stone off everyone, one for each level, for an hour a level.

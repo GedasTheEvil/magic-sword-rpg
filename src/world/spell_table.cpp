@@ -73,7 +73,7 @@ std::optional<float> real(std::string_view text) {
 // Whether a spell of this effect may bring a monster condition beside its damage (plan monster-conditions): those that
 // roll their damage monster by monster, or fly at one.
 bool mayAfflict(SpellEffect effect) {
-	return effect == SpellEffect::Afflict || effect == SpellEffect::Bolt || effect == SpellEffect::Burst ||
+	return effect == SpellEffect::Afflict || effect == SpellEffect::AfflictAll || effect == SpellEffect::Bolt || effect == SpellEffect::Burst ||
 		   effect == SpellEffect::Ring || effect == SpellEffect::Cone || effect == SpellEffect::Tremor;
 }
 
@@ -86,7 +86,7 @@ void readCondition(TsvReader& r, SpellRow& s) {
 			s.afflicts = static_cast<MonsterCondition>(brings);
 		else if (brings >= 0)
 			r.error("condition", "no spell brings this one");
-		else if (s.effect == SpellEffect::Afflict)
+		else if (s.effect == SpellEffect::Afflict || s.effect == SpellEffect::AfflictAll)
 			r.error("condition", "an affliction needs the monster condition it brings");
 		return;
 	}
