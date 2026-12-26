@@ -638,7 +638,8 @@ void Exploration::quickSpell() {
 		ui::message(c.name + " has no quick spell: set one in the spellbook (C)");
 		return;
 	}
-	if (spell->effect == SpellEffect::WayHome) { // plan magic-master
+	// It asks first: where to (plan magic-master), whom (magic-master-self: never the caster).
+	if (spell->effect == SpellEffect::WayHome || spell->effect == SpellEffect::Raise) {
 		g.selected = actor;
 		pickSpell(*spell);
 		return;

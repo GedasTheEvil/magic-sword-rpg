@@ -48,6 +48,8 @@ a stoned one; the undead not frightened.
   beast or guard that means no harm; ahead, as Sea of Flames. Each further one on a monster lasts half as long.
 * Call Back: refused, nothing used up, on one not dead, of stone or dead too long. The dead now keep the minute they died;
   one dead in an older save counts from the time that save noted (often the game's first day): then the temple.
+* Call Back as the quick spell (Z) asks whom, as nobody can cast it on themselves.
+* The whole party down wakes at the map's start as before, its dead too: there the spell changes nothing.
 * Shared Bread: whoever is unconscious counts with their health below 0, and wakes. Refused with less than 1 each.
 * The ward counts for each character alone; it does not stop the weakness after haste.
 * Prices 13 x mana. Clear Mind is neither sold nor found (`treasure` 0). The signs are the implementer's.

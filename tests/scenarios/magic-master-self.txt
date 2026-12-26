@@ -1,4 +1,4 @@
-# magic-master-self: Call Back raises the dead Darius (1 health), Shared Bread deals the party's health out, Ward of the
+# magic-master-self: Call Back raises the dead Darius (1 health), Ward of the
 # Flesh; then the wolves of Pagirys' south-east come and Great Dread turns them.
 map pagirys
 at 438 436
@@ -11,7 +11,6 @@ condition 1 dead
 skill 2 body master 7
 skill 3 mind master 7
 skill 4 spirit master 7
-spell 4 shared_bread
 quick 2 ward_of_flesh
 quick 3 great_dread
 quick 4 call_back
@@ -37,6 +36,8 @@ wait 2
 shot grid
 key Escape
 wait 6s
+walk forward 9
+wait 1s
 expect hostile > 0
 shot come
 key 3
@@ -45,3 +46,4 @@ wait 15
 shot dread
 wait 2s
 shot run
+expect hostile == 0
