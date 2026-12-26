@@ -112,3 +112,10 @@ decor izba_red 230 288
 decor izba_long 243 288
 decor stable_slavic 264 288
 decor ambar 281 288
+# Medvėgalis' (plan medvegalis-fort-life).
+decor spear_rack 176 272
+decor horn_post 182 272
+decor bench 188 272
+decor amber_table 194 272
+decor iron_heap 200 272
+decor charcoal_pile 206 272

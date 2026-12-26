@@ -19,6 +19,9 @@ so export the whole sheet.
 * town_boats: boat, a log boat 5.2 m long with its oars; river_boat, a broad planked Slavic river boat, 9 m, its mast
   down, the cargo under hides. Along Y, the bow -Y, the origin at the WATER's height (decor.tsv `floats`), the floors inside above it.
 * town_yard: trade_scales (a beam on a post, two pans, stone weights), net_rack (a net over a rail), woodpile.
+* hill_fort (plan medvegalis-fort-life): spear_rack (seven spears and two shields), horn_post (the war horn under a small
+  roof), bench (a split log), amber_table (pieces, bowls and strings of amber on a dark cloth), iron_heap (bog iron, a
+  basket, the smelted blooms), charcoal_pile (a heap between logs, a basket).
 """
 
 import importlib
@@ -58,10 +61,14 @@ village.COL.update({
     "clay_dark": (0.10, 0.085, 0.075), "clay_glaze": (0.17, 0.25, 0.10), "fish": (0.36, 0.40, 0.41), "fish_smoked": (0.42, 0.25, 0.09),
     "cabbage": (0.30, 0.42, 0.17), "turnip": (0.66, 0.50, 0.52), "onion": (0.62, 0.32, 0.10), "hide": (0.25, 0.155, 0.09), "hide_pale": (0.44, 0.33, 0.22),
     "rope": (0.46, 0.37, 0.23), "net": (0.33, 0.27, 0.18), "bark": (0.17, 0.125, 0.09),
+    "amber": (0.80, 0.33, 0.02), "amber_pale": (0.90, 0.58, 0.12), "amber_dark": (0.42, 0.11, 0.01), "ore": (0.33, 0.13, 0.045), "ore_pale": (0.50, 0.25, 0.09),
+    "ore_dark": (0.13, 0.065, 0.04), "bloom": (0.16, 0.14, 0.135), "charcoal": (0.022, 0.021, 0.022), "charcoal_pale": (0.065, 0.062, 0.062), "horn": (0.52, 0.42, 0.27),
+    "horn_dark": (0.14, 0.095, 0.06),
 })
 OWN = ["sign_cream", "sign_steel", "sign_black", "sign_blue", "sign_red", "sign_gold", "sign_green", "sign_flame", "sign_boot", "sign_beer", "crust", "crust_pale", "fox",
        "cloth_red", "cloth_ochre", "cloth_green", "wicker", "egg", "cap_brown", "cap_yellow", "clay_red", "clay_dark", "clay_glaze", "fish", "fish_smoked",
-       "cabbage", "turnip", "onion", "hide", "hide_pale", "rope", "net", "bark"]
+       "cabbage", "turnip", "onion", "hide", "hide_pale", "rope", "net", "bark",
+       "amber", "amber_pale", "amber_dark", "ore", "ore_pale", "ore_dark", "bloom", "charcoal", "charcoal_pale", "horn", "horn_dark"]
 
 
 def materials():
@@ -536,7 +543,134 @@ def build_yard(s, M):
     s.close()
 
 
-SHEETS = {"town_signs": build_signs, "town_market": build_market, "town_boats": build_boats, "town_yard": build_yard}
+# ---------------------------------------------------------------- the hill fort and what its village lives of
+
+
+def shield(b, M, c, lean, face, band):
+    """A round shield 0.8 m across leaning back by `lean` degrees, its face -Y: a painted board, a rim, an iron boss."""
+    a = math.radians(lean)
+    n, up, c = V((0, -math.cos(a), math.sin(a))), V((0, math.sin(a), math.cos(a))), V(c)
+    b.add(extrude(disc(0.4, 16), c, (1, 0, 0), up, 0.03), M[face], "root", "shield")
+    b.add(extrude([(-0.385, -0.07), (0.385, -0.07), (0.385, 0.07), (-0.385, 0.07)], c + n * 0.017, (1, 0, 0), up, 0.006), M[band], "root", "shield")
+    b.add(tube([(c + V((1, 0, 0)) * 0.4 * math.cos(t) + up * 0.4 * math.sin(t), 0.02, 0.028) for t in (2 * math.pi * k / 16 for k in range(16))], sub=1, n=5, ref=n, closed=True,
+               caps=(False, False)), M["leather"], "root", "rim")
+    b.add(ellipsoid(c + n * 0.03, (0.085, 0.085, 0.06), n=8, rings=5, axis=n, ref=V((1, 0, 0))), M["iron"], "root", "boss")
+
+
+def lumps(b, M, rnd, c, r, h, n, size, cols, tag):
+    """A heap r wide and h high round c: n lumps lying close over a dark cone of the last colour."""
+    cone = revolve([(0.0, h * 0.86), (r * 0.35, h * 0.68), (r * 0.72, h * 0.28), (r * 0.92, 0.0), (r * 0.9, -0.1), (0.0, -0.1)], 11)
+    b.add(transform(cone, lambda p: p + V(c)), M[cols[-1]], "root", "foot")
+    for i in range(n):
+        t, k = 2.4 * i, math.sqrt((i + 0.4) / n)
+        q = size * rnd.uniform(0.75, 1.3)
+        p = V(c) + V((r * k * math.cos(t), r * k * math.sin(t), h * (1 - k ** 1.25) + q * 0.1))
+        lean = V((rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6), 1))
+        turn = V((math.cos(i * 1.7), math.sin(i * 1.7), 0))
+        geo = ellipsoid(p, (q, q * rnd.uniform(0.65, 0.95), q * rnd.uniform(0.5, 0.8)), n=5, rings=4, axis=lean, ref=turn)
+        b.add(lumpy(geo, p, 0.35, 0.7 / size, i, flat=1.0), M[cols[rnd.randrange(len(cols))]], "root", tag)
+
+
+def build_hill_fort(s, M):
+    b, rnd = s.b, random.Random(7)
+    s.part("spear_rack")
+    for x in (-1.3, 1.3):
+        b.add(log((x, 0.1, -SINK), (x, 0.1, 1.45), 0.06, n=7), M["wood_z"], "root", "post")
+        b.add(log((x, 0.62, -0.05), (x, 0.13, 0.95), 0.04, n=6), M["wood_z"], "root", "brace")
+        b.add(log((x, -0.42, 0.06), (x, 0.55, 0.06), 0.045, n=6), M["wood_y"], "root", "foot")
+    b.add(log((-1.42, 0.02, 1.28), (1.42, 0.02, 1.28), 0.045, n=6), M["wood_x"], "root", "rail")
+    b.add(box((0, -0.36, 0.09), (2.7, 0.14, 0.1)), M["planks_x"], "root", "rail")
+    for i in range(7):
+        x = -1.08 + 0.36 * i + rnd.uniform(-0.03, 0.03)
+        foot, top = V((x + rnd.uniform(-0.05, 0.05), -0.36, 0.13)), V((x, 0.13, 2.05 + rnd.uniform(-0.08, 0.1)))
+        d = (top - foot).normalized()
+        b.add(log(foot, top, 0.017, n=6), M["honey_z"], "root", "shaft")
+        side = V((1, 0, 0))
+        b.add(tube([(top - d * 0.1, 0.022, 0.022), (top + d * 0.03, 0.018, 0.018)], sub=1, n=6, ref=side), M["iron"], "root", "head")
+        b.add(extrude([(0, 0.0), (0.038, 0.09), (0.0, 0.31), (-0.038, 0.09)], top, side, d, 0.014), M["sign_steel"], "root", "head")
+    shield(b, M, (-0.72, -0.62, 0.42), 16, "paint_red", "linen")
+    shield(b, M, (0.66, -0.62, 0.42), 14, "linen", "paint_red")
+
+    s.part("horn_post")
+    b.add(tube([((0, 0, -SINK), 0.11, 0.11), ((0, 0, 1.2), 0.1, 0.1), ((0, 0, 2.42), 0.09, 0.09)], sub=1, n=8, ref=V((1, 0, 0))), M["wood_z"], "root", "post")
+    for z in (0.95, 1.02, 2.0):  # carved rings
+        b.add(tube([((0, 0, z - 0.02), 0.118, 0.118), ((0, 0, z + 0.02), 0.118, 0.118)], sub=1, n=8, ref=V((1, 0, 0))), M["carved_old"], "root", "ring")
+    for side in (-1, 1):
+        b.add(slab((side * 0.27, -0.1, 2.42), (0.31, 0, -side * 0.17), (0, 0.42, 0), (side * 0.008, 0, 0.015)), M["planks_y"], "root", "roof")
+    b.add(log((0, -0.46, 2.27), (0, 0.24, 2.27), 0.04, n=6), M["wood_y"], "root", "arm")
+    # The horn, an aurochs', in two straps from the arm: its mouthpiece up left, its bell to the right.
+    way = [((-0.52, -0.3, 1.92), 0.018), ((-0.44, -0.3, 1.74), 0.032), ((-0.24, -0.3, 1.56), 0.05), ((0.02, -0.3, 1.5), 0.068), ((0.28, -0.3, 1.58), 0.088), ((0.46, -0.3, 1.75), 0.108)]
+    b.add(tube([(p, r, r) for p, r in way], sub=2, n=9, ref=V((0, 1, 0))), M["horn"], "root", "horn")
+    b.add(tube([(way[0][0], 0.024, 0.024), ((V(way[0][0]) + V(way[1][0])) / 2, 0.031, 0.031)], sub=1, n=8, ref=V((0, 1, 0))), M["horn_dark"], "root", "horn")
+    d = (V(way[5][0]) - V(way[4][0])).normalized()
+    e = V(way[5][0])
+    b.add(tube([(e - d * 0.05, 0.112, 0.112), (e + d * 0.012, 0.117, 0.117)], sub=1, n=9, ref=V((0, 1, 0))), M["sign_steel"], "root", "bell")
+    b.add(tube([(e + d * 0.008, 0.095, 0.095), (e + d * 0.016, 0.095, 0.095)], sub=1, n=9, ref=V((0, 1, 0))), M["horn_dark"], "root", "bell")
+    for x, z, r in ((-0.2, 1.545, 0.062), (0.26, 1.575, 0.094)):
+        b.add(tube([((x - 0.02, -0.3, z), r, r), ((x + 0.025, -0.3, z + 0.005), r, r)], sub=1, n=9, ref=V((0, 1, 0))), M["leather"], "root", "strap")
+        b.add(log((x, -0.3, z + r * 0.8), (0, -0.3, 2.25), 0.012, n=4), M["leather"], "root", "strap")
+
+    s.part("bench")
+    half = [(0.19 * math.cos(math.pi * k / 6), -0.15 * math.sin(math.pi * k / 6)) for k in range(7)]  # flat side up
+    b.add(extrude(half, (0, 0, 0.47), (0, 1, 0), (0, 0, 1), 2.1), M["wood_x"], "root", "seat")
+    b.add(box((0, 0, 0.476), (2.08, 0.35, 0.012)), M["honey_x"], "root", "top")
+    for x in (-0.78, 0.78):
+        for m in (-1, 1):
+            b.add(log((x + 0.1 * (1 if x > 0 else -1), m * 0.24, -0.06), (x, m * 0.07, 0.4), 0.035, n=6), M["wood_z"], "root", "leg")
+
+    s.part("amber_table")
+    top = 0.8
+    tabletop(b, M, 1.9, 0, 0.8, top, rnd)
+    for x in (-0.7, 0.7):
+        for m in (-1, 1):
+            b.add(log((x, m * 0.36, -0.05), (x, -m * 0.12, top - 0.045), 0.032, n=6), M["wood_z"], "root", "leg")
+    b.add(log((-0.7, 0, 0.42), (0.7, 0, 0.42), 0.028, n=5), M["wood_x"], "root", "leg")
+    b.add(box((0, -0.03, top + 0.008), (1.5, 0.72, 0.012)), M["cloth_deep"], "root", "cloth")
+    b.add(slab((0, -0.415, top - 0.15), (0.75, 0, 0), (0, 0, 0.155), (0, -0.006, 0)), M["cloth_deep"], "root", "cloth")
+    z = top + 0.014
+    ambers = ("amber", "amber_pale", "amber", "amber_dark")
+    for i, x in enumerate((-0.52, -0.12)):  # two bowls heaped with it
+        prof = [(0.0, 0.03), (0.11, 0.045), (0.155, 0.10), (0.17, 0.10), (0.125, 0.02), (0.06, 0.0), (0.0, 0.0)]
+        b.add(transform(revolve(prof, 10), lambda p, x=x: p + V((x, 0.1, z))), M["honey_x"], "root", "bowl")
+        for k, (hx, hy, dz) in enumerate(heap(rnd, x, 0.1, 0.15, 12)):
+            r = rnd.uniform(0.026, 0.042)
+            b.add(ellipsoid((hx, hy, z + 0.075 + dz), (r, r * 0.8, r * 0.75), n=6, rings=4, axis=V((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 1))), M[ambers[(k + i) % 4]], "root", "amber")
+    for k in range(11):  # the big pieces in front, one by one
+        x, y = -0.62 + 0.125 * k + rnd.uniform(-0.02, 0.02), -0.26 + 0.09 * (k % 2)
+        r = rnd.uniform(0.03, 0.058)
+        c = (x, y, z + r * 0.45)
+        b.add(lumpy(ellipsoid(c, (r, r * 0.75, r * 0.6), n=7, rings=5), c, 0.2, 9.0, k), M[ambers[k % 4]], "root", "amber")
+    for k, r in enumerate((0.15, 0.11)):  # strings of beads laid in rings
+        for i in range(16 - 4 * k):
+            t = 2 * math.pi * i / (16 - 4 * k)
+            b.add(ellipsoid((0.42 + r * math.cos(t), 0.08 + r * 0.8 * math.sin(t), z + 0.018), (0.024, 0.024, 0.022), n=6, rings=4), M["amber" if k else "amber_pale"], "root", "bead")
+    b.add(box((0.80, 0.12, top + 0.09), (0.2, 0.34, 0.18)), M["planks_y"], "root", "chest")
+
+    s.part("iron_heap")
+    lumps(b, M, rnd, (-0.25, 0, 0), 0.95, 0.62, 68, 0.17, ("ore", "ore_pale", "ore", "ore_dark"), "ore")
+    t = basket(b, M, 1.05, -0.35, 0, 0.27, 0.3)
+    for k, (x, y, dz) in enumerate(heap(rnd, 1.05, -0.35, 0.27, 10)):
+        b.add(lumpy(ellipsoid((x, y, t + 0.02 + dz), (0.075, 0.07, 0.06), n=6, rings=4), (x, y, t + dz), 0.25, 6.0, k), M["ore" if k % 3 else "ore_pale"], "root", "ore")
+    for i, (x, y, z) in enumerate(((0.92, 0.32, 0.09), (1.18, 0.28, 0.09), (1.04, 0.42, 0.24))):  # blooms from the smelting
+        b.add(lumpy(ellipsoid((x, y, z), (0.15, 0.13, 0.1), n=8, rings=5), (x, y, z), 0.2, 5.0, 40 + i), M["bloom"], "root", "bloom")
+
+    s.part("charcoal_pile")
+    for y in (-0.78, 0.78):
+        b.add(log((-1.1, y, 0.1), (1.1, y, 0.1), 0.11, n=7), M["bark"], "root", "log")
+    b.add(log((-1.0, -0.85, 0.29), (-1.0, 0.85, 0.29), 0.1, n=7), M["bark"], "root", "log")
+    lumps(b, M, rnd, (0.0, 0, 0), 0.82, 0.66, 56, 0.155, ("charcoal", "charcoal_pale", "charcoal"), "coal")
+    for i in range(14):  # sticks still in their shape
+        t, k = 2.4 * i, 0.25 + 0.6 * (i % 5) / 5
+        c = V((0.8 * k * math.cos(t), 0.8 * k * math.sin(t), 0.66 * (1 - k) + 0.05))
+        d = V((-math.sin(t + 0.5), math.cos(t + 0.5), rnd.uniform(-0.2, 0.2))).normalized() * rnd.uniform(0.12, 0.2)
+        b.add(log(c - d, c + d, 0.032, n=5), M["charcoal_pale"], "root", "coal")
+    t = basket(b, M, 1.32, -0.2, 0, 0.27, 0.3)
+    for x, y, dz in heap(rnd, 1.32, -0.2, 0.27, 12):
+        b.add(ellipsoid((x, y, t + 0.02 + dz), (0.07, 0.05, 0.05), n=5, rings=4, axis=V((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0.6))), M["charcoal"], "root", "coal")
+    s.close()
+
+
+SHEETS = {"town_signs": build_signs, "town_market": build_market, "town_boats": build_boats, "town_yard": build_yard, "hill_fort": build_hill_fort}
 SIGNS = ["mug", "boot", "loaf", "horseshoe", "pelt", "star", "flame", "cross", "anvil", "keys", "helm", "sword", "book", "scales"]
 MODELS = {  # model: (its sheet, its parts)
     **{"sign_" + n: ("town_signs", ["post", n]) for n in SIGNS},
@@ -544,10 +678,12 @@ MODELS = {  # model: (its sheet, its parts)
     "market_table": ("town_market", ["table"]),
     "boat": ("town_boats", ["boat"]), "river_boat": ("town_boats", ["river_boat"]),
     "trade_scales": ("town_yard", ["trade_scales"]), "net_rack": ("town_yard", ["net_rack"]), "woodpile": ("town_yard", ["woodpile"]),
+    **{n: ("hill_fort", [n]) for n in ("spear_rack", "horn_post", "bench", "amber_table", "iron_heap", "charcoal_pile")},
 }
 # Parts that would get too few texels, or need none: their scale in the unwrap.
 BOOST = {"town_signs": {"sign": 1.5, "post": 0.7, "rock": 0.6}, "town_market": {"fish": 1.5, "pot": 1.3, "egg": 1.3, "mushroom": 1.3, "awning": 0.7},
-         "town_boats": {"hull": 0.8}, "town_yard": {"net": 1.6, "log": 0.7}}
+         "town_boats": {"hull": 0.8}, "town_yard": {"net": 1.6, "log": 0.7},
+         "hill_fort": {"amber": 2.0, "bead": 1.6, "horn": 1.6, "bell": 1.5, "head": 1.4, "shield": 1.2, "log": 0.7, "foot": 0.6}}
 
 
 def pick(whole, s, name, parts, coll):

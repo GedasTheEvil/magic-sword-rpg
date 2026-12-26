@@ -27,7 +27,7 @@ The first village is the fullest one: every house has its people. What looks unf
 * Two log boats and a net rack by the pier.
 * Two small horses at the stable's rail and the covered wagon beside the door, clear of the start's view up the road; a
   horseshoe sign; signs at the tavern and the smithy.
-* A girl beside Linas once plan [medvegalis-fort-life](medvegalis-fort-life.feature.draft.opus.md) has made `girl_1`; not needed for this plan.
+* A girl beside Linas once plan [medvegalis-fort-life](medvegalis-fort-life.feature.md) has made `girl_1`; not needed for this plan.
 * The hill fort Ąžuolkalnis: turf on its sides, rock only at the outcrop with the bat cave.
 * Butrimas says the fort is empty and its palisade rotting; guards stand there since plan fort-guards. One line changed.
 

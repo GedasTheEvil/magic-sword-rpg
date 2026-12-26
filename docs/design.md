@@ -86,7 +86,10 @@ church facing the oak across the square, the Slavic one south-east, on both side
 A palisade closes round the whole town, from the duke's hill to the duke's hill, with four gates, each with its guard (plan
 [kernave-north-wall](plan/solved/kernave-north-wall.feature.md)): west, south, east, and north on the road to Ritterburg. Inside the
 north gate lie the duke's paddock, two Baltic yards (a potter, the duke's horsemen) and two Germanic ones; the hill forts' sides are
-turf. Every house has a door: some tell whose it is, the others share a text per people.
+turf. Every house has a door: some tell whose it is, the others share a text per people. Medvėgalis (plan
+[medvegalis-fort-life](plan/medvegalis-fort-life.feature.md)) is done the same way: its bailey is shut but for two gates, one to the
+village's ramp, one to the ledge road up to the fort; the war horn hangs by the fort's gate, bog iron and charcoal lie by the
+smithy and amber on a table before the trader's, of which the town lives; three of the warriors' small horses stand in the bailey.
 A shop is found by its **sign** (plan [town-props](plan/solved/town-props.feature.md)): a post by the door with the trade's
 picture hanging from its arm, never letters, for few can read; Balts and Slavs hang the thing itself, the Germanic towns a painted
 board. Every open trade, inn and house of worship has one; a house that sells nothing has none. The magic guilds wear their school's sign
@@ -1471,6 +1474,9 @@ Gintaras walks the street. Walkers like the others, one talk file for the three.
 with the axe: stronger than the party at the start. They do not help against monsters yet.
 Two more keep the hill fort Ąžuolkalnis (plan [fort-guards](plan/solved/fort-guards.feature.md)): Skomantas walks from the fort to
 the village well and back, the archer Vykintas stands in the fort by his target; a tent there is theirs.
+Medvėgalis has seven, the chief's warriors (plan [medvegalis-fort-life](plan/medvegalis-fort-life.feature.md)): two at the
+fort's gate, one walking along its wall, two before the hall, one at each gate of the bailey. They speak Baltic, let everybody pass as the
+chief told them, and fight as Laumkiemis' guards do.
 
 ## Quests
 

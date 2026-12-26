@@ -1,0 +1,24 @@
+# The warriors of Medvėgalis' fort and bailey (plan medvegalis-fort-life). One of these lines, at random, when talked to.
+line
+You may go up. The chief said so. If he had said something else, you would be walking the other way.
+
+line
+Three sieges, and this gate has not been opened from outside. We oil the hinges ourselves.
+
+line
+See the horn on its post? One long note, and every child in the village is up here before the note ends.
+
+line
+The wall is oak, and the hill is steeper than it looks. The Order found out about both.
+
+line
+The hall is in the middle of the fort. Wipe your feet, and do not touch the bear.
+
+line
+Keep your blades down up here. There are more of us than you can see.
+
+line
+A spear for the wall, a bow for the road, an axe for when both went wrong.
+
+line
+Dull day. I like dull days. You will too, once you have had the other kind.

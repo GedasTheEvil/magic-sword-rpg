@@ -684,6 +684,62 @@ ROSTER = {
         face=dict(skin="#e0b088", eye="#5a6a4a", hair="#c4a468", hair_style="short", hair_asset="short04", beard=None, brow=0.75,
                   cloth="#e9e4d6", trim="#9a2a20", bg="#8a8a62", female=False),
         height=1.38, walker=False),
+    # ---- Medvėgalis' warriors (plan medvegalis-fort-life): they walk as Laumkiemis' guards do (baltic_guard_1 to _3)
+    "sirvydas": dict(  # at the fort's gate, about 55: grey hair and beard, heavy
+        macros=dict(gender=1.0, age=0.73, muscle=0.75, weight=0.62,
+                    targets={"head/head-square": 0.5, "chin/chin-width-incr": 0.4}),
+        face=dict(skin="#c08c68", eye="#5a6a72", hair="#8c8478", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="full", brow=1.35,
+                  cloth=LINEN, trim=RED_TRIM, bg="#54584e", female=False),
+        height=1.86, walker=False, guard="fur"),
+    "bugaila": dict(  # at the fort's gate, about 20: fair, no beard yet
+        macros=dict(gender=1.0, age=0.5, muscle=0.62, weight=0.45,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#dcae8a", eye="#4a7a9a", hair="#c0a060", hair_style="short", beard="stubble", brow=1.0,
+                  cloth=UNDYED, trim=MOSS, bg="#6a6a58", female=False),
+        height=1.8, walker=False, guard="fur"),
+    "norvilas": dict(  # on the wall, about 40: dark red hair and beard, lean
+        macros=dict(gender=1.0, age=0.62, muscle=0.7, weight=0.42,
+                    targets={"head/head-rectangular": 0.5, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#d09a78", eye="#5a7a5a", hair="#7a3e22", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.25,
+                  cloth=LINEN, trim=WOAD, bg="#4e5a60", female=False),
+        height=1.82, walker=False, guard="fur"),
+    "eidmantas": dict(  # before the hall, about 45: black-brown hair, a trimmed beard, broad
+        macros=dict(gender=1.0, age=0.66, muscle=0.85, weight=0.55,
+                    targets={"head/head-square": 0.6, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#b98260", eye="#3e3428", hair="#2c2018", hair_style="short", hair_asset="short04", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.4,
+                  cloth=LINEN, trim=RED_TRIM, bg="#5c4a3a", female=False),
+        height=1.88, walker=False, guard="fur"),
+    "tolvydas": dict(  # before the hall, about 30: light brown hair and beard, a round face
+        macros=dict(gender=1.0, age=0.55, muscle=0.72, weight=0.58,
+                    targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#d8a47e", eye="#5a6a7a", hair="#8a6a40", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.15,
+                  cloth=UNDYED, trim=MOSS, bg="#665c46", female=False),
+        height=1.81, walker=False, guard="fur"),
+    "ginvilas": dict(  # at the bailey's gate to the village, about 35: dark blond, stubble, a long face
+        macros=dict(gender=1.0, age=0.58, muscle=0.72, weight=0.48,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#c89470", eye="#4e6e7e", hair="#8e7444", hair_style="short", beard="stubble", brow=1.3,
+                  cloth=UNDYED, trim=MOSS, bg="#58644e", female=False),
+        height=1.8, walker=False, guard="fur"),
+    "vainoras": dict(  # at the bailey's gate to the ledge road, about 60: a white moustache and beard, lean
+        macros=dict(gender=1.0, age=0.77, muscle=0.6, weight=0.42,
+                    targets={"head/head-oval": 0.3, "chin/chin-prominent-incr": 0.4}),
+        face=dict(skin="#cc9672", eye="#5a6a6a", hair="#c8c2b6", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
+                  cloth=LINEN, trim=WOAD, bg="#5e5a52", female=False),
+        height=1.79, walker=False, guard="fur"),
+    # ---- the children of its green
+    "mazvydas": dict(  # a boy, about 9: brown hair, freckled and round (Linas' model)
+        macros=dict(gender=1.0, age=0.15, muscle=0.5, weight=0.52,
+                    targets={"head/head-round": 0.5}),
+        face=dict(skin="#dea880", eye="#5a4a2a", hair="#7a5430", hair_style="short", hair_asset="short04", beard=None, brow=0.75,
+                  cloth=LINEN, trim=RED_TRIM, bg="#7a8a62", female=False),
+        height=1.3, walker=False),
+    "egle": dict(  # a girl, about 10: flaxen hair in braids, a madder dress
+        macros=dict(gender=0.0, age=0.17, muscle=0.45, weight=0.45, cupsize=0.0, firmness=0.5,
+                    targets={"head/head-round": 0.3}),
+        face=dict(skin="#ecc0a0", eye="#4a7a9a", hair="#d8bc80", hair_style="braids", hair_asset="elvs_braided_rows", beard=None, brow=0.65,
+                  cloth=MADDER, trim=UNDYED, bg="#8a9a7a", female=True),
+        height=1.32, walker=True, model="girl_1"),
     # ---- the givers of the second promotions (plan promotion-quests)
     "tarvydas": dict(  # the sorcerer apart from Medvėgalis, about 65: long face, wild grey hair, a dark violet coat
         macros=dict(gender=1.0, age=0.82, muscle=0.35, weight=0.38,

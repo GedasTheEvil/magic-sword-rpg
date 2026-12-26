@@ -1,0 +1,12 @@
+# Mažvydas, a boy on Medvėgalis' green (plan medvegalis-fort-life).
+greeting
+Halt! Who goes there? ... You have to say who goes there. Bugaila always makes people say it.
+
+topic fort The fort
+I can run from the well to the top without stopping. Well, I stopped once. There was a frog.
+
+topic horses The horses
+The little ones in the bailey are the warriors' horses. They bite. Not me, though. Only once.
+
+topic iron The red stones
+That is iron! It does not look like it. They dig it out of the bog, and Gailius cooks it, and then it is a spear.

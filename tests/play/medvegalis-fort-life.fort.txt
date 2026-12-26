@@ -1,0 +1,8 @@
+# medvegalis-fort-life: before the fort's gate, a bow in hand: talk to the warriors, or shoot at one.
+map medvegalis
+at 141 205.5
+face 298
+time 10:00
+weather clear
+skill 1 bow normal
+wear 1 bow

@@ -1,6 +1,6 @@
 # Medvėgalis: the bailey's wall closed with a gate, warriors on the fort, a lived-in green
 
-Status: draft 2026-12-24, size M, needs [town-props](solved/town-props.feature.md), [town-horses](solved/town-horses.feature.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [town-props](solved/town-props.feature.md), [town-horses](solved/town-horses.feature.md) first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: the chief's own words ask for it.
@@ -34,6 +34,31 @@ The second wall that ends in nothing, and a fort without a soul:
 * **Horses**: three small shaggy ones in the bailey by its stable, the coach and two at the road's stable, clear of the fence.
 * **Doors** as plan [kernave-north-wall](solved/kernave-north-wall.feature.md) does it. The kitchen gardens' fences (13 of
   them, two sides only) closed to the house's wall.
+
+## As built
+
+Choices of the implementer (Opus), nearly all in the tables and at the end of `region.map`, so easy to undo. No terrain edit was needed.
+
+* The bailey had three holes, not one. The second gate stands at 213.7,235 on flat ground, one piece from it to the old south end, one
+  up into the slope. The old north arm could be walked round: one piece more into the slope. By the lower gate the wall ended 2.6 m short
+  of the tower: that piece is turned to it. `medvegalis_fort_test.cpp` walks the body over the bailey: with both gates shut there is no
+  way out. (The fort's own wall has no hole.)
+* Warriors, with own portraits: Sirvydas, Bugaila (fort's gate), Norvilas (the wall), Eidmantas, Tolvydas (the hall), Ginvilas, Vainoras
+  (the bailey's gates). They use what is there for every village guard: calm until one of the town is attacked or the Balts hate the party.
+* Children: Mažvydas and Eglė (new model `girl_1`, about 10, braids, a madder dress).
+* Models: a sheet `hill_fort` in `town_props.py`, one 1024 texture: `spear_rack`, `horn_post`, `bench`, `amber_table`, `iron_heap`,
+  `charcoal_pile`, 130 to 2900 triangles. The spears stand by the west wall: by the south one they are always in the shade.
+* A horseshoe sign by the road's stable too, as in Kernavė.
+* 19 doors: five with a text of their own (the warriors, Kantautas, the belt weaver, the bog iron digger, the charcoal burner), the others
+  share `hill_house`, `fort_house`, `gate_house`.
+* The 13 gardens: one fence piece left out as the way in; where the house's own wall is the side, no fence.
+
+Measured on the AMD Radeon (renoir), 1920 x 1080, offscreen, old map against new, alternating, turning round and walking; 2026-12-26, the
+three runs with the machine idle at the start (load 0.3, growing), GPU ms a frame, median: the green 13.5 / 12.0, the fort's yard
+10.4 / 11.7; the whole frame 13.3 / 14.1 and 11.2 / 14.8 ms (75 / 71 and 89 / 67 frames a second). The two later runs, load up to 17,
+were too noisy to compare.
+
+An old save with Medvėgalis visited loads: the 14 walkers there, nobody hostile.
 
 ## Play-test
 

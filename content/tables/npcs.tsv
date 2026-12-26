@@ -132,3 +132,12 @@ anno	Brother Anno	a monk	Brother Anno, a monk of the Order. He held one end of t
 kuno	Kuno	a novice	Kuno, a novice of the Order in his first year. He sweeps before the church and looks up at every bird.				monk_2		1.72		0.6	germanic olden	
 iona	Father Iona	the Orthodox priest	Father Iona goes from house to house in Belozersk, to those who do not come to church. His boots are the oldest thing about him.				slav_priest_1		1.78		0.58	slavic olden	
 mintautas	Mintautas	a vaidila	Mintautas, a vaidila of Medvėgalis' grove. He carries the offering to the fire, and most of it arrives.				vaidila_1		1.77		0.85	baltic olden	
+sirvydas	Sirvydas	a warrior	Sirvydas, a warrior of Medvėgalis at the fort's gate. He stood here in all three sieges, and he still leans on the same post.			fort_guards	baltic_guard_1		1.86		0.8		baltic_guard
+bugaila	Bugaila	a warrior	Bugaila, the youngest of the chief's warriors. He watches the ledge road as if somebody were on it.			fort_guards	baltic_guard_2		1.8		1		baltic_guard
+norvilas	Norvilas	a warrior	Norvilas walks along the wall of the fort. From up there he knows who is on the road before the dogs do.			fort_guards	baltic_guard_3		1.82		0.9		baltic_guard
+eidmantas	Eidmantas	a warrior	Eidmantas stands before the chief's hall, broad as its door. People tend to remember their manners when they see him.			fort_guards	baltic_guard_1		1.88		0.8		baltic_guard
+tolvydas	Tolvydas	a warrior	Tolvydas, a warrior before the chief's hall. He yawns when the chief is not looking.			fort_guards	baltic_guard_2		1.81		0.9		baltic_guard
+ginvilas	Ginvilas	a warrior	Ginvilas watches the lower gate, where the ramp from the village ends.			fort_guards	baltic_guard_2		1.8		0.9		baltic_guard
+vainoras	Vainoras	a warrior	Vainoras, an old warrior at the gate to the ledge road. Nobody goes up to the fort but past him.			fort_guards	baltic_guard_3		1.79		0.8		baltic_guard
+mazvydas	Mažvydas	a boy	Mažvydas, a boy of Medvėgalis. He is going to be a warrior, or else a horse.				boy_1		1.3		1.1		
+egle	Eglė	a girl	Eglė, a girl of Medvėgalis. There is sand in her shoes and a piece of amber in her fist.				girl_1		1.32		1.0		

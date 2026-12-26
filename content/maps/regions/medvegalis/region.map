@@ -14,6 +14,8 @@
 # 6.5 m wide at 16 and 19 degrees; the grove's knoll at 20.8 m; the bog's hollow; surfaces again by height and slope
 # (the fort's sides turf), then the forest floor, the moss, the field strips (10 m ploughed, 2 m balks), the lanes and
 # the kitchen gardens.
+# Plan medvegalis-fort-life: the bailey closed by a second gate, the warriors, the yard, the green, the doors, the gardens' other two
+# sides (at the end of the file). Kept free: the roads, the way through each gate, the front of every door.
 region medvegalis
 title Medvėgalis
 faction baltic
@@ -95,10 +97,10 @@ decor haystack 185.91 199.64 yaw 179.7
 decor well_sweep 159.09 183.87 yaw 20
 decor barrel_stack 165.77 179.68 yaw 200
 decor cart 191.69 195.03 yaw 250
-# The bailey half-way up: its own palisade, the gate to the village's ramp; open towards the hill, where the road goes on
-# up along the south flank under the wall.
+# The bailey half-way up: its own palisade, the gate to the village's ramp; towards the hill, where the road goes on
+# up along the south flank under the wall, its second gate (plan medvegalis-fort-life, at the end of the file).
 decor palisade_gate 257.99 241.35 yaw 82.1
-decor palisade 252.94 246.47 yaw 49.1
+decor palisade 253.67 247.40 yaw 26.4
 decor palisade 249.29 250.82 yaw 51.1
 decor palisade 245.34 254.87 yaw 40.3
 decor palisade 240.5 257.57 yaw 18.1
@@ -1455,3 +1457,131 @@ monster goat 393 211 wander 2
 # plan promotion-quests: Milda the žiniuonė in the hamlet, Tarvydas the sorcerer in the lone house at his field's end.
 door 265.1 323.15 screen wise_woman_house yaw 12
 door 330 418.25 screen sorcerer_house yaw 0
+
+# ---- plan medvegalis-fort-life: the bailey closed. Its second gate stands across the way up, between the slope and the
+# wall's south end, turned to the ledge road; a piece from its north tower into the slope.
+decor palisade_gate 213.70 235.00 yaw 248.8
+decor palisade 210.97 242.05 yaw 248.8
+decor palisade 215.65 229.97 yaw 248.8
+# And one piece more at the north arm's end, up into the slope: the way round it was walkable.
+decor palisade 231.00 216.75 yaw 194.1
+# The warriors (npcs.tsv `fights baltic_guard`, talk fort_guards): two at the fort's gate, one along the wall, two before the
+# hall, one at each gate of the bailey, all inside and beside the way through. They look out of their gate.
+walker sirvydas 151.75 203.36 yaw 117.8
+walker bugaila 148.95 198.05 yaw 117.8
+walker norvilas 168.00 206.30 path 182,206.6;195,206.6
+walker eidmantas 188.43 190.06 yaw 155
+walker tolvydas 179.91 186.09 yaw 155
+walker ginvilas 255.53 237.98 yaw 262.1
+walker vainoras 215.41 238.88 yaw 68.8
+# The yard: the war horn by the gate, spears by the west wall, a butt under the north one, firewood by a house.
+decor horn_post 148.97 195.10 yaw 60
+decor spear_rack 145.40 188.80 yaw 65
+decor archery_target 163.90 162.60 yaw 0
+decor woodpile 177.59 169.02 yaw 106.3
+# The green: benches round its linden; amber before the trader's, bog iron and charcoal by the smithy, the signs.
+decor bench 303.60 318.22 yaw 15
+decor bench 304.63 314.37 yaw 135
+decor bench 300.78 315.40 yaw 255
+decor amber_table 347.10 291.85 yaw 243.4
+decor sign_scales 349.78 286.48 yaw 143
+decor iron_heap 293.04 295.96 yaw 15.9
+decor charcoal_pile 292.77 293.47 yaw 93.9
+decor sign_anvil 291.75 300.46 yaw 270
+decor sign_mug 350.66 318.60 yaw 90
+decor sign_horseshoe 430.20 327.30 yaw 90
+walker mazvydas 314.00 305.00 radius 5
+walker egle 326.00 306.00 radius 4
+# Horses (plan town-horses): the bailey's three, two at the stable's rail; by the east road the coach west of the stable, its
+# horse 3.15 m out of the wagon's front, and two at the rail. The way to the door stays free.
+monster horse 239.54 230.38 yaw 352.4
+monster horse_bay 241.01 230.68 yaw 352.4
+monster horse 227.50 232.00 wander 2
+decor coach 410.90 329.00 yaw 98
+monster horse_harnessed_dun 414.02 328.56 yaw 278
+monster horse_bay 421.50 324.70 yaw 180
+monster horse 420.00 324.60 yaw 180
+# Every house its door: five with a text of their own, the rest share `hill_house`, on the fort `fort_house`.
+door 159.39 173.51 screen fort_house yaw 250.4
+door 182.23 170.11 screen warriors_house yaw 196.3
+door 200.88 168.32 screen fort_house yaw 134.6
+door 206.21 174.25 screen fort_house yaw 113.4
+door 174.19 199.58 screen fort_house yaw 324.5
+door 204.70 192.07 screen fort_house yaw 64.1
+door 237.45 249.47 screen gate_house yaw 7.2
+door 243.89 244.57 screen gate_house yaw 50.3
+door 374.68 309.00 screen hill_house yaw 169
+door 399.73 314.54 screen hill_house yaw 169
+door 374.70 325.15 screen hill_house yaw 348
+door 396.72 329.50 screen kantautas_house yaw 349
+door 261.87 307.69 screen digger_house yaw 192
+door 237.87 312.99 screen hill_house yaw 192
+door 360.51 268.72 screen weaver_hill_house yaw 52
+door 352.07 253.69 screen hill_house yaw 232
+door 322.80 344.20 screen burner_house yaw 287
+door 329.82 366.67 screen hill_house yaw 279
+door 345.04 361.86 screen hill_house yaw 101
+# The kitchen gardens closed (their first two sides: above): the other two, a piece left out as the way in, none where the
+# house's or the granary's own wall is the side.
+decor fence 370.98 301.91 yaw 168.8
+decor fence 369.01 301.53 yaw 168.8
+decor fence 367.05 301.14 yaw 168.8
+decor fence 371.01 307.00 yaw 258.8
+decor fence 371.39 305.04 yaw 258.8
+decor fence 394.10 306.86 yaw 168.8
+decor fence 392.14 306.47 yaw 168.8
+decor fence 378.40 331.96 yaw 348.3
+decor fence 380.37 332.37 yaw 348.3
+decor fence 382.33 332.77 yaw 348.3
+decor fence 378.03 328.84 yaw 78.3
+decor fence 377.62 330.79 yaw 78.3
+decor fence 400.41 336.66 yaw 348.8
+decor fence 402.37 337.05 yaw 348.8
+decor fence 404.33 337.44 yaw 348.8
+decor fence 400.41 331.55 yaw 78.8
+decor fence 400.02 333.52 yaw 78.8
+decor fence 255.71 302.57 yaw 191.8
+decor fence 253.75 302.98 yaw 191.8
+decor fence 251.79 303.38 yaw 191.8
+decor fence 257.72 307.27 yaw 281.8
+decor fence 257.31 305.31 yaw 281.8
+decor fence 293.52 323.73 yaw 13
+decor fence 295.47 323.28 yaw 13
+decor fence 297.42 322.83 yaw 13
+decor fence 291.42 319.10 yaw 103
+decor fence 292.32 322.99 yaw 103
+decor fence 271.21 327.94 yaw 11.8
+decor fence 273.17 327.53 yaw 11.8
+decor fence 275.13 327.12 yaw 11.8
+decor fence 269.20 323.27 yaw 101.8
+decor fence 270.02 327.18 yaw 101.8
+decor fence 231.69 307.94 yaw 191.8
+decor fence 229.75 308.36 yaw 191.8
+decor fence 227.78 308.76 yaw 191.8
+decor fence 233.68 312.62 yaw 281.8
+decor fence 233.27 310.66 yaw 281.8
+decor fence 368.19 268.39 yaw 52.4
+decor fence 369.40 266.80 yaw 52.4
+decor fence 370.62 265.22 yaw 52.4
+decor fence 365.20 267.35 yaw 142.4
+decor fence 366.78 268.57 yaw 142.4
+decor fence 344.08 253.81 yaw 232.4
+decor fence 342.87 255.39 yaw 232.4
+decor fence 341.64 256.98 yaw 232.4
+decor fence 347.07 254.85 yaw 322.4
+decor fence 345.49 253.63 yaw 322.4
+decor fence 318.64 350.69 yaw 287.2
+decor fence 319.23 352.60 yaw 287.2
+decor fence 319.83 354.51 yaw 287.2
+decor fence 321.21 348.85 yaw 17.2
+decor fence 319.29 349.44 yaw 17.2
+decor fence 324.39 372.53 yaw 278.5
+decor fence 324.70 374.50 yaw 278.5
+decor fence 324.99 376.49 yaw 278.5
+decor fence 329.18 370.81 yaw 8.5
+decor fence 327.21 371.11 yaw 8.5
+decor fence 349.92 355.86 yaw 100.8
+decor fence 349.55 353.88 yaw 100.8
+decor fence 349.17 351.93 yaw 100.8
+decor fence 345.21 357.77 yaw 190.8
+decor fence 349.13 357.02 yaw 190.8
