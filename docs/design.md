@@ -1477,8 +1477,13 @@ still attacks the closest monster, animals too, and an aimed spell still aims at
 [animal-click-no-attack](plan/solved/animal-click-no-attack.feature.md)). Within a row's `shy` metres the hens scatter from the
 party and the birds take wing, then land where they lost it, on open ground. Like all that walks outside they can be
 killed: a little experience, no gold, no reaction of the villagers, but in a sacred
-forest ([Reputation](#reputation)). Dogs neither bark nor follow;
-no animal sounds yet.
+forest ([Reputation](#reputation)). Dogs neither bark at the party nor follow it.
+**Voices** (plan animal-sounds): while calm each kind calls now and then, one of all of it on the map at a time: hens and
+sparrows every few seconds, crows, goats and dogs a few times a minute, cows and horses (a snort, a whinny) less, a donkey
+about once a minute; the birds by day only. Heard by distance and side (25 m a hen, 40 m a cow, 60 m a crow or a donkey);
+in a house and in turn mode's pauses silent. One that takes to flight cries once (a squawk, a whimper, a neigh, the birds'
+wings), of a flock only one. Wolves howl far off at night, minutes apart, heard for 400 m. Gaps, hours and distances: the
+column `voice` of monsters.tsv. Cows and donkeys have no cry of flight.
 Two kinds of dog (plan animal-models, the user 2026-12-23), alike but for looks: the red-brown **village spitz** (`dog`)
 and the bigger wolf-grey **laika** (`dog_laika`), a northern hunting dog; mixed in every town, more laikas in the Slavic
 north. No husky masks, no Shiba white: dogs of this land. **Donkeys** are rare here: one by a carter's cart in Kernavė,
@@ -1838,7 +1843,7 @@ not worn, no room) says a dull no; a cast refused (mana, not ready, no target) f
 (`tools/audio/actions.py`), at the fight's level or below it, a strong explosion above it.
 Soundscape (plan [soundscape](plan/solved/soundscape.tooling.md), `game/soundscape.*`): the map's `music` track and
 looped ambience layers, each on a channel of its own so they add up, not replace each other. A sound at a place (an
-animal, a monster's spell; none yet) is heard by distance (full within 3 m, silent past 40 m) and panned by its side; at
+animal: [Monsters](#monsters)) is heard by distance (full within 3 m, silent past 40 m or its own reach) and panned by its side; at
 most 4 play at once.
 Nature (plan nature-ambience): a region with `ambience nature` sounds by where the party stands, the hour and the
 season. By day the birds of the open land, in the wood (by the share of forest floor round the party) a denser song and

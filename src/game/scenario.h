@@ -93,6 +93,7 @@ struct View {
 	int talkPage = 0, talkPages = 0; // the talk's tile page, 1 to talkPages; 0 none (plan talk-tiles-fit)
 	int talkScroll = 0; // the talk text's lines scrolled by (plan house-text-overflow)
 	std::string music = "none"; // the track wanted (trackName; plan map-music)
+	std::string animalSound = "none"; // the last one's file name, played or not (AnimalSounds; plan animal-sounds)
 	std::string ambience = "none"; // the loudest ambience layer (loudestLayer; plan nature-ambience)
 	std::vector<script::Tile> tiles; // the top screen's, to click by name (plan scenario-click-tile)
 };

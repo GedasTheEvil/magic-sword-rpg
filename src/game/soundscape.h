@@ -30,9 +30,9 @@ class Soundscape {
 	// Steps the mixer's fades (once per frame, Audio::Update), then plays the music and the layers as `frame` says.
 	void update(const Frame& frame, float seconds);
 	[[nodiscard]] const LayerGains& gains() const { return gains_; } // the layers' now, on their way
-	// `sound` as heard at (x, z) from the last frame's listener, at `gain` of its distance's (heardFrom). The channel
-	// it plays on, -1: too far to hear, MAX_ONE_SHOTS already playing, or none free.
-	int playAt(const Sound& sound, float x, float z, float gain = 1.f);
+	// `sound` as heard at (x, z) from the last frame's listener, at `gain` of its distance's, silent past `maxM`
+	// (heardFrom). The channel it plays on, -1: too far to hear, MAX_ONE_SHOTS already playing, or none free.
+	int playAt(const Sound& sound, float x, float z, float gain = 1.f, float maxM = HEARD_MAX_M);
 
   private:
 	Music& music_;

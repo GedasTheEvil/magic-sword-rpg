@@ -235,6 +235,7 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 	case Field::Topic:
 	case Field::Music:
 	case Field::Ambience:
+	case Field::AnimalSound:
 		break;
 	}
 	why = "a text field";
@@ -243,13 +244,14 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 
 void expect(const Command& c, const Scenario::View& v) {
 	if (c.field == Field::Screen || c.field == Field::Map || c.field == Field::Npc || c.field == Field::Topic ||
-		c.field == Field::Music || c.field == Field::Ambience) {
-		const std::string& actual = c.field == Field::Screen	 ? v.screen
-									: c.field == Field::Map		 ? v.map
-									: c.field == Field::Npc		 ? v.npc
-									: c.field == Field::Music	 ? v.music
-									: c.field == Field::Ambience ? v.ambience
-																 : v.topic;
+		c.field == Field::Music || c.field == Field::Ambience || c.field == Field::AnimalSound) {
+		const std::string& actual = c.field == Field::Screen		? v.screen
+									: c.field == Field::Map			? v.map
+									: c.field == Field::Npc			? v.npc
+									: c.field == Field::Music		? v.music
+									: c.field == Field::Ambience	? v.ambience
+									: c.field == Field::AnimalSound ? v.animalSound
+																	: v.topic;
 		report(c, (actual == c.value) == (c.op == script::Op::Eq), "actual " + actual);
 		return;
 	}

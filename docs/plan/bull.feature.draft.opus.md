@@ -35,7 +35,7 @@ the donkey, already in `content/credits.txt` (add "bull" to its row). Seen in th
   the cow. The herds have the new cow by then ([cows-from-set](cows-from-set.feature.draft.sonet.md)).
 * Tests: `bull` in the list of `animal-click-no-attack` (`tests/unit/fight_state_test.cpp`); `bin/mapcheck` clean.
 * Docs: the animal lists in design.md (Monsters, Animals), glossary.md, modeling.md, where-is-x.md.
-* Sound: none here. If [animal-sounds](animal-sounds.feature.draft.opus.md) is done by then, the bull lows as the cows.
+* Sound: none here. If [animal-sounds](animal-sounds.feature.md) is done by then, the bull lows as the cows.
 
 ## Play-test
 

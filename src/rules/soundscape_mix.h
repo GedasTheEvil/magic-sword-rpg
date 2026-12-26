@@ -27,12 +27,12 @@ struct Heard {
 };
 
 inline constexpr float HEARD_FULL_M = 3.f; // nearer than this: full gain
-inline constexpr float HEARD_MAX_M = 40.f; // farther: silent (plan animal-sounds: ~40 m)
+inline constexpr float HEARD_MAX_M = 40.f; // farther: silent, unless the sound carries farther (a howl)
 inline constexpr float PAN_WIDTH = 0.8f; // a sound right beside the party: never all in one ear
 
-// A sound at (x, z): its gain falls from 1 at HEARD_FULL_M to 0 at HEARD_MAX_M (squared, so it fades out softly), its
+// A sound at (x, z): its gain falls from 1 at HEARD_FULL_M to 0 at `maxM` (squared, so it fades out softly), its
 // pan the sine of its bearing from the way the listener looks, times PAN_WIDTH (behind sounds as in front).
-[[nodiscard]] Heard heardFrom(const Listener& listener, float x, float z);
+[[nodiscard]] Heard heardFrom(const Listener& listener, float x, float z, float maxM = HEARD_MAX_M);
 
 // The looped ambience layers, each on a channel of its own (Mixer::RESERVED), so that they add up: outdoors the birds
 // of the open land and of the forest, the night's crickets and owl, the wind on the heights, a river, a lake, a bog

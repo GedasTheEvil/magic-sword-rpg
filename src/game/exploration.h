@@ -7,6 +7,7 @@
 // and its drawing: the 3D view, the party bar, the screens. main sets it up and runs the loop.
 
 #include "action_sounds.h"
+#include "animal_sounds.h"
 #include "fight.h"
 #include "key_actions.h"
 #include "link_screens.h"
@@ -231,6 +232,7 @@ class Exploration {
 	int now_ = 0;
 	float glare_ = 0.f; // the glare shown, eased towards the frame's (plan weather-sunlight)
 	int glareAt_ = 0; // the GameClock time it was last eased at
+	AnimalSounds animals_; // plan animal-sounds
 	Soundscape soundscape_; // the music, the ambience layers (the rain's loop: plan rain), placed one-shots
 	std::unique_ptr<GameState> loaded_; // load's
 	// Plan save-load: the play time at the last save or load (unsaved progress after it), the view's picture for the

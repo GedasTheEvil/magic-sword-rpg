@@ -59,6 +59,17 @@ struct Inflicts {
 	int percent = 0;
 };
 
+// An animal's voice (plan animal-sounds, animal_voices.h): rows of one name share their sounds and their timer.
+enum class VoiceHours : std::uint8_t { Always, Day, Night };
+constexpr std::array<const char*, 3> VOICE_HOUR_NAMES = {"always", "day", "night"};
+struct AnimalVoice {
+	std::string name; // media/sounds/monsters/<name>_idle_N.wav, <name>_flee.wav; empty: silent
+	float gap = 0.f; // seconds between two idle calls of all of them on the map, on average
+	VoiceHours hours = VoiceHours::Always; // when it calls idle
+	float heard = 0.f; // metres
+	bool operator==(const AnimalVoice&) const = default;
+};
+
 struct MonsterRow {
 	std::string id, name;
 	std::string family; // the base tier's id; the others start with it and `_`
@@ -87,6 +98,7 @@ struct MonsterRow {
 	float wander = 0.f; // metres round its place it wanders; 0 stays
 	bool undead = false; // the walking dead (plan magic-normal-spells: Turn Undead)
 	bool animal = false; // a beast: not hunted in a sacred forest (plan reputation)
+	AnimalVoice voice;
 	bool pack = false; // noticing the party, it brings its kin near it along (plan wolves)
 	// Plan bog-dead: lies hidden (clips `rising`: in the mud, under water) until the party is this near, in sight, or
 	// hits it: then it stands up and fights; 0: it stands from the start.

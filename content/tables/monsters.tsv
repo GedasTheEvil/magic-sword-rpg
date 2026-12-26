@@ -34,58 +34,61 @@
 # pack (plan wolves): yes: one that notices the party brings those of its family within PACK_CALL metres along.
 # Horses (plan town-horses): horse the small dun, horse_bay, horse_dark the Order's, taller (its speed with its size: the feet do
 # not slide); horse_harnessed* wear a collar and a bridle, to stand before a `coach` (a `yaw` on the map line; design.md, Animals).
-id	name	family	tier	model	texture	size	facing	clips	hp	armour	attack	damage	speed	xp	resist_physical	resist_fire	resist_air	resist_water	resist_earth	resist_poison	resist_body	resist_mind	resist_spirit	resist_light	resist_dark	temper	nerve	sight	reach	gold	flies	wander	undead	shy	break	rise	hover	opacity	inflicts	shot	shot_range	shot_type	shot_name	shot_inflicts	shot_break	treasure	animal	pack
-rat	Rat	rat	1	rat		1.2			6	2	3	1d3	3	10												peaceful	wary	12	2.4	1d3		4															yes	
-rat_giant	Giant rat	rat	2	rat	rat_giant	1.8			16	4	6	1d6	3.5	30												hostile	wary	15	2.6	1d6		5															yes	
-rat_plague	Plague rat	rat	3	rat	rat_plague	2.2			32	6	10	2d4	4	80					10							hostile	reckless	18	2.8	2d6		5							diseased 20%								yes	
-bat	Bat	bat	1	bat		1.2			8	2	5	1d4	5	12			5									hostile	wary	20	1.3	1d4	yes	6															yes	
-bat_giant	Giant bat	bat	2	bat	bat_giant	1.8			20	4	9	1d8	5.5	40			7									hostile	wary	22	1.6	2d4	yes	6															yes	
-bat_vampire	Vampire bat	bat	3	bat	bat_vampire	2.4			40	8	14	2d6	6	120			10		5							hostile	reckless	25	1.8	3d6	yes	6							weak 20%	2d6	10	air	Shriek				yes	
-scorpion	Scorpion	scorpion	1	scorpion		1.5			25	8	10	2d4	3	60		5										territorial	reckless	10	1.5	2d6		3							poisoned 25%									
-scorpion_giant	Giant scorpion	scorpion	2	scorpion	scorpion_giant	2.2			48	12	14	3d4	3	130		10										territorial	reckless	10	1.5	4d6		3							poisoned 30%									
-scorpion_queen	Scorpion queen	scorpion	3	scorpion	scorpion_queen	2.8			90	18	19	3d6	3	300		15										hostile	reckless	15	2	8d6		3							poisoned 40%									
-camel_spider	Small camel spider	camel_spider	1	camel_spider	camel_spider_tiny	0.8			10	3	5	1d4	4.5	20												hostile	coward	15	1.2	1d4		5							poisoned 10%									
-camel_spider_grown	Camel spider	camel_spider	2	camel_spider		1.5			20	5	9	1d8	4.5	45												hostile	coward	15	1.4	1d8		5							poisoned 15%									
-camel_spider_mother	Mother of camel spiders	camel_spider	3	camel_spider	camel_spider_mother	2.4			60	10	15	3d4	4.5	190												hostile	reckless	18	1.9	4d8		5							poisoned 25%									
-cobra	Cobra	cobra	1	cobra		2		coiled	18	4	10	1d8	2.5	50												territorial	reckless	8	2	1d10									poisoned 30%								yes	
-cobra_giant	Giant cobra	cobra	2	cobra	cobra_giant	3		coiled	40	7	14	2d6	2.5	120												territorial	reckless	10	2.5	2d10									poisoned 40%								yes	
-cobra_red	Red cobra	cobra	3	cobra	cobra_red	3.6		coiled	75	11	19	3d6	2.5	280												hostile	reckless	14	2.8	4d10									poisoned 50%								yes	
-worm	Sand worm	worm	1	worm		4		sand_burrower	70	5	14	2d8	2	180					15							territorial	reckless	15	3	3d10																		
-worm_ringed	Ringed sand worm	worm	3	worm	worm_ringed	6		sand_burrower	160	12	22	4d8	2	600					25							hostile	reckless	20	4	8d10																		
-baboon	Baboon	baboon	1	baboon		1.4		thrower	30	6	12	1d10	4	90		5										territorial	coward	15	1.4	1d10		6															yes	
-baboon_king	Baboon king	baboon	3	baboon_king		2.2		thrower	150	18	25	4d6	4.5	700		15										hostile	reckless	20	2	10d10		4															yes	
-egg_cluster	Egg cluster	egg_cluster	1	egg_cluster		0.8			10	0	0	0	0	5												peaceful	reckless	5	0.8																			
-ooze	Ooze	ooze	1	egg_cluster	ooze	1.2			30	0	8	1d6	0	70	100					100						hostile	reckless	9	1.8	1d10					10					1d8	6	body	Spittle		10			
-plant	Thorn bush	plant	1	plant		1.5	180		25	6	10	1d8	0	50				5								hostile	reckless	9	1.8											1d8	8	poison	Volley of thorns	poisoned 25%				
-lotus	Water lily	lotus	1	lotus		1.2		floating	20	4	10	1d6	0	45		5		15								territorial	reckless	4	1.6																			
-mimic	Mimic chest	mimic	1	mimic		1		ambush	35	10	14	2d6	2	120												territorial	reckless	2	1.4	4d10																		
-mimic_cursed	Cursed mimic chest	mimic	2	mimic_cursed		1.2		ambush_hop	60	14	20	3d6	2.5	250												territorial	reckless	3	1.6	8d10																		
-villager	Villager	villager	1	young_woman_1		1.75		villager	12	1	3	1d4	2.5	15												hostile	wary	15	1.5	1d10		0														10% 1		
-baltic_guard	Guard	baltic_guard	1	baltic_guard_1		1.84		villager	60	10	12	2d6	3	150												hostile	reckless	35	1.6	3d6		0								2d4	25					40% 2		
-leitis_guard	Leitis	leitis_guard	1	leitis_1		2.3		villager	160	28	24	4d6	3.2	600												hostile	reckless	35	2.2	8d10		0			5											60% 3		
-order_guard	Man-at-arms	order_guard	1	order_guard_1		2.29		villager	140	30	22	3d8	3	500												hostile	reckless	35	2.2	8d10		0			5											60% 3		
-slav_guard	Guard of the prince	slav_guard	1	slav_guard_1		2.28		villager	140	30	22	3d8	3	500												hostile	reckless	35	2.2	8d10		0			5											60% 3		
-cow	Cow	cow	1	cow		2.8		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1			6															yes	
-cow_set	Cow	cow	2	cow_set		2.69		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1			6															yes	
-donkey	Donkey	donkey	1	donkey		1.84		animal	30	3	0	1d2	2.2	4												timid	reckless	12	1			6															yes	
-horse	Horse	horse	1	horse		2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6															yes	
-horse_bay	Horse	horse	2	horse	horse_bay	2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6															yes	
-horse_dark	Horse	horse	3	horse	horse_dark	2.92		animal	60	3	0	1d2	4.0	4												timid	reckless	12	1			6															yes	
-horse_harnessed	Harnessed horse	horse_harnessed	1	horse_harnessed	horse_bay	2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6															yes	
-horse_harnessed_dun	Harnessed horse	horse_harnessed	2	horse_harnessed	horse	2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6															yes	
-horse_harnessed_dark	Harnessed horse	horse_harnessed	3	horse_harnessed	horse_dark	2.92		animal	60	3	0	1d2	4.0	4												timid	reckless	12	1			6															yes	
-wolf	Wolf	wolf	1	wolf		1.68			26	4	8	2d4	4.5	55												hostile	wary	18	2			8															yes	yes
-wolf_grey	Grey wolf	wolf	2	wolf	wolf_grey	1.9			40	6	10	2d6	4.5	100												hostile	wary	18	2			8															yes	yes
-wolf_leader	Pack leader	wolf	3	wolf	wolf_leader	2.15			64	10	13	2d8	4.8	200												hostile	reckless	22	2			8															yes	yes
-goat	Goat	goat	1	goat		1.2		animal	16	2	0	1d2	2.8	3												timid	reckless	12	1			6															yes	
-dog	Village spitz	dog	1	dog_spitz		0.92		animal	18	2	0	1d2	4.5	4												timid	reckless	15	1			8															yes	
-dog_laika	Laika	dog	2	dog_laika		1.1		animal	18	2	0	1d2	4.5	4												timid	reckless	15	1			8															yes	
-hen	Hen	hen	1	hen		0.55		animal	3	0	0	1d2	2.5	1												timid	reckless	8	1			4		2.5													yes	
-crow	Hooded crow	crow	1	crow		0.45		animal	4	1	0	1d2	6	1												timid	reckless	14	1		yes	5		7													yes	
-sparrow	Sparrow	sparrow	1	sparrow		0.18		animal	1	0	0	1d2	6	0												timid	reckless	10	1		yes	3		4													yes	
-drowned	Drowned man	drowned	1	drowned		1.65		rising	32	4	9	2d4	0.95	90		-50				75		75				hostile	reckless	15	1.5	1d8			yes			9										30% 1		
-drowned_walker	Bog walker	drowned	2	bog_walker		1.9		rising	58	8	13	3d4	1.1	180		-50				90		90				hostile	reckless	15	1.7	2d8			yes		4	10			diseased 15%	2d4	9	earth	Lump of peat			40% 2		
-drowned_ghost	Bog ghost	drowned	3	bog_ghost		1.7		monster	70	12	17	3d6	2.2	320	50	-50				100		100				hostile	reckless	16	1.5	3d10	yes	5	yes				0.35	0.68	afraid 25%	3d4	12	water	Cold breath	paralysed 10%		60% 3		
-withered	Withered man	withered	1	drowned	withered	1.65		rising	36	5	10	2d4	0.95	100	35		75	75	75	75		75				hostile	reckless	15	1.5	1d8			yes			9										30% 1		
-withered_keeper	Withered keeper	withered	2	bog_walker	withered_keeper	1.9		rising	64	9	14	3d4	1.1	200	35		75	75	75	90		90				hostile	reckless	15	1.7	2d8			yes		6	10			weak 15%	3d4	12	fire	Handful of embers	cursed 15%		40% 2		
-bear_old	Old giant bear	bear_old	1	bear		3			260	14	22	4d8	4.2	1500												hostile	reckless	20	2.4			7			8												yes	
+# voice (plan animal-sounds): NAME SECONDS always|day|night METRES: an animal's sounds (NAME_idle_N.wav, NAME_flee.wav,
+# tools/audio/animals.py), the average gap between two idle calls of all its kind on the map, when it calls, how far it
+# is heard. Rows of one NAME share sounds and gap: the same cell. Empty: silent (its bite's sounds go by its model).
+id	name	family	tier	model	texture	size	facing	clips	hp	armour	attack	damage	speed	xp	resist_physical	resist_fire	resist_air	resist_water	resist_earth	resist_poison	resist_body	resist_mind	resist_spirit	resist_light	resist_dark	temper	nerve	sight	reach	gold	flies	wander	undead	shy	break	rise	hover	opacity	inflicts	shot	shot_range	shot_type	shot_name	shot_inflicts	shot_break	treasure	animal	pack	voice
+rat	Rat	rat	1	rat		1.2			6	2	3	1d3	3	10												peaceful	wary	12	2.4	1d3		4															yes		
+rat_giant	Giant rat	rat	2	rat	rat_giant	1.8			16	4	6	1d6	3.5	30												hostile	wary	15	2.6	1d6		5															yes		
+rat_plague	Plague rat	rat	3	rat	rat_plague	2.2			32	6	10	2d4	4	80					10							hostile	reckless	18	2.8	2d6		5							diseased 20%								yes		
+bat	Bat	bat	1	bat		1.2			8	2	5	1d4	5	12			5									hostile	wary	20	1.3	1d4	yes	6															yes		
+bat_giant	Giant bat	bat	2	bat	bat_giant	1.8			20	4	9	1d8	5.5	40			7									hostile	wary	22	1.6	2d4	yes	6															yes		
+bat_vampire	Vampire bat	bat	3	bat	bat_vampire	2.4			40	8	14	2d6	6	120			10		5							hostile	reckless	25	1.8	3d6	yes	6							weak 20%	2d6	10	air	Shriek				yes		
+scorpion	Scorpion	scorpion	1	scorpion		1.5			25	8	10	2d4	3	60		5										territorial	reckless	10	1.5	2d6		3							poisoned 25%										
+scorpion_giant	Giant scorpion	scorpion	2	scorpion	scorpion_giant	2.2			48	12	14	3d4	3	130		10										territorial	reckless	10	1.5	4d6		3							poisoned 30%										
+scorpion_queen	Scorpion queen	scorpion	3	scorpion	scorpion_queen	2.8			90	18	19	3d6	3	300		15										hostile	reckless	15	2	8d6		3							poisoned 40%										
+camel_spider	Small camel spider	camel_spider	1	camel_spider	camel_spider_tiny	0.8			10	3	5	1d4	4.5	20												hostile	coward	15	1.2	1d4		5							poisoned 10%										
+camel_spider_grown	Camel spider	camel_spider	2	camel_spider		1.5			20	5	9	1d8	4.5	45												hostile	coward	15	1.4	1d8		5							poisoned 15%										
+camel_spider_mother	Mother of camel spiders	camel_spider	3	camel_spider	camel_spider_mother	2.4			60	10	15	3d4	4.5	190												hostile	reckless	18	1.9	4d8		5							poisoned 25%										
+cobra	Cobra	cobra	1	cobra		2		coiled	18	4	10	1d8	2.5	50												territorial	reckless	8	2	1d10									poisoned 30%								yes		
+cobra_giant	Giant cobra	cobra	2	cobra	cobra_giant	3		coiled	40	7	14	2d6	2.5	120												territorial	reckless	10	2.5	2d10									poisoned 40%								yes		
+cobra_red	Red cobra	cobra	3	cobra	cobra_red	3.6		coiled	75	11	19	3d6	2.5	280												hostile	reckless	14	2.8	4d10									poisoned 50%								yes		
+worm	Sand worm	worm	1	worm		4		sand_burrower	70	5	14	2d8	2	180					15							territorial	reckless	15	3	3d10																			
+worm_ringed	Ringed sand worm	worm	3	worm	worm_ringed	6		sand_burrower	160	12	22	4d8	2	600					25							hostile	reckless	20	4	8d10																			
+baboon	Baboon	baboon	1	baboon		1.4		thrower	30	6	12	1d10	4	90		5										territorial	coward	15	1.4	1d10		6															yes		
+baboon_king	Baboon king	baboon	3	baboon_king		2.2		thrower	150	18	25	4d6	4.5	700		15										hostile	reckless	20	2	10d10		4															yes		
+egg_cluster	Egg cluster	egg_cluster	1	egg_cluster		0.8			10	0	0	0	0	5												peaceful	reckless	5	0.8																				
+ooze	Ooze	ooze	1	egg_cluster	ooze	1.2			30	0	8	1d6	0	70	100					100						hostile	reckless	9	1.8	1d10					10					1d8	6	body	Spittle		10				
+plant	Thorn bush	plant	1	plant		1.5	180		25	6	10	1d8	0	50				5								hostile	reckless	9	1.8											1d8	8	poison	Volley of thorns	poisoned 25%					
+lotus	Water lily	lotus	1	lotus		1.2		floating	20	4	10	1d6	0	45		5		15								territorial	reckless	4	1.6																				
+mimic	Mimic chest	mimic	1	mimic		1		ambush	35	10	14	2d6	2	120												territorial	reckless	2	1.4	4d10																			
+mimic_cursed	Cursed mimic chest	mimic	2	mimic_cursed		1.2		ambush_hop	60	14	20	3d6	2.5	250												territorial	reckless	3	1.6	8d10																			
+villager	Villager	villager	1	young_woman_1		1.75		villager	12	1	3	1d4	2.5	15												hostile	wary	15	1.5	1d10		0														10% 1			
+baltic_guard	Guard	baltic_guard	1	baltic_guard_1		1.84		villager	60	10	12	2d6	3	150												hostile	reckless	35	1.6	3d6		0								2d4	25					40% 2			
+leitis_guard	Leitis	leitis_guard	1	leitis_1		2.3		villager	160	28	24	4d6	3.2	600												hostile	reckless	35	2.2	8d10		0			5											60% 3			
+order_guard	Man-at-arms	order_guard	1	order_guard_1		2.29		villager	140	30	22	3d8	3	500												hostile	reckless	35	2.2	8d10		0			5											60% 3			
+slav_guard	Guard of the prince	slav_guard	1	slav_guard_1		2.28		villager	140	30	22	3d8	3	500												hostile	reckless	35	2.2	8d10		0			5											60% 3			
+cow	Cow	cow	1	cow		2.8		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1			6															yes		cow 40 always 40
+cow_set	Cow	cow	2	cow_set		2.69		animal	40	3	0	1d2	2.2	5												timid	reckless	12	1			6															yes		cow 40 always 40
+donkey	Donkey	donkey	1	donkey		1.84		animal	30	3	0	1d2	2.2	4												timid	reckless	12	1			6															yes		donkey 60 always 60
+horse	Horse	horse	1	horse		2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6															yes		horse 45 always 40
+horse_bay	Horse	horse	2	horse	horse_bay	2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6															yes		horse 45 always 40
+horse_dark	Horse	horse	3	horse	horse_dark	2.92		animal	60	3	0	1d2	4.0	4												timid	reckless	12	1			6															yes		horse 45 always 40
+horse_harnessed	Harnessed horse	horse_harnessed	1	horse_harnessed	horse_bay	2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6															yes		horse 45 always 40
+horse_harnessed_dun	Harnessed horse	horse_harnessed	2	horse_harnessed	horse	2.54		animal	45	3	0	1d2	3.5	4												timid	reckless	12	1			6															yes		horse 45 always 40
+horse_harnessed_dark	Harnessed horse	horse_harnessed	3	horse_harnessed	horse_dark	2.92		animal	60	3	0	1d2	4.0	4												timid	reckless	12	1			6															yes		horse 45 always 40
+wolf	Wolf	wolf	1	wolf		1.68			26	4	8	2d4	4.5	55												hostile	wary	18	2			8															yes	yes	wolf 240 night 400
+wolf_grey	Grey wolf	wolf	2	wolf	wolf_grey	1.9			40	6	10	2d6	4.5	100												hostile	wary	18	2			8															yes	yes	wolf 240 night 400
+wolf_leader	Pack leader	wolf	3	wolf	wolf_leader	2.15			64	10	13	2d8	4.8	200												hostile	reckless	22	2			8															yes	yes	wolf 240 night 400
+goat	Goat	goat	1	goat		1.2		animal	16	2	0	1d2	2.8	3												timid	reckless	12	1			6															yes		goat 20 always 40
+dog	Village spitz	dog	1	dog_spitz		0.92		animal	18	2	0	1d2	4.5	4												timid	reckless	15	1			8															yes		dog 25 always 50
+dog_laika	Laika	dog	2	dog_laika		1.1		animal	18	2	0	1d2	4.5	4												timid	reckless	15	1			8															yes		laika 30 always 50
+hen	Hen	hen	1	hen		0.55		animal	3	0	0	1d2	2.5	1												timid	reckless	8	1			4		2.5													yes		hen 8 day 25
+crow	Hooded crow	crow	1	crow		0.45		animal	4	1	0	1d2	6	1												timid	reckless	14	1		yes	5		7													yes		crow 15 day 60
+sparrow	Sparrow	sparrow	1	sparrow		0.18		animal	1	0	0	1d2	6	0												timid	reckless	10	1		yes	3		4													yes		sparrow 5 day 25
+drowned	Drowned man	drowned	1	drowned		1.65		rising	32	4	9	2d4	0.95	90		-50				75		75				hostile	reckless	15	1.5	1d8			yes			9										30% 1			
+drowned_walker	Bog walker	drowned	2	bog_walker		1.9		rising	58	8	13	3d4	1.1	180		-50				90		90				hostile	reckless	15	1.7	2d8			yes		4	10			diseased 15%	2d4	9	earth	Lump of peat			40% 2			
+drowned_ghost	Bog ghost	drowned	3	bog_ghost		1.7		monster	70	12	17	3d6	2.2	320	50	-50				100		100				hostile	reckless	16	1.5	3d10	yes	5	yes				0.35	0.68	afraid 25%	3d4	12	water	Cold breath	paralysed 10%		60% 3			
+withered	Withered man	withered	1	drowned	withered	1.65		rising	36	5	10	2d4	0.95	100	35		75	75	75	75		75				hostile	reckless	15	1.5	1d8			yes			9										30% 1			
+withered_keeper	Withered keeper	withered	2	bog_walker	withered_keeper	1.9		rising	64	9	14	3d4	1.1	200	35		75	75	75	90		90				hostile	reckless	15	1.7	2d8			yes		6	10			weak 15%	3d4	12	fire	Handful of embers	cursed 15%		40% 2			
+bear_old	Old giant bear	bear_old	1	bear		3			260	14	22	4d8	4.2	1500												hostile	reckless	20	2.4			7			8												yes		

@@ -137,6 +137,7 @@ enum class Field : std::uint8_t {
 	MouseHeld,
 	Music,
 	Ambience,
+	AnimalSound,
 };
 
 struct CommandDef {

@@ -4,10 +4,10 @@
 #include <filesystem>
 #include <numbers>
 
-Heard heardFrom(const Listener& listener, float x, float z) {
+Heard heardFrom(const Listener& listener, float x, float z, float maxM) {
 	const float dx = x - listener.x, dz = z - listener.z;
 	const float distance = std::hypot(dx, dz);
-	const float near = std::clamp((HEARD_MAX_M - distance) / (HEARD_MAX_M - HEARD_FULL_M), 0.f, 1.f);
+	const float near = std::clamp((maxM - distance) / (maxM - HEARD_FULL_M), 0.f, 1.f);
 	Heard heard{.gain = near * near};
 	if (distance <= 0.f)
 		return heard;

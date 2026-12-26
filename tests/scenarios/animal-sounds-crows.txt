@@ -1,0 +1,9 @@
+# Plan animal-sounds: walked at, the crows on the fields west of the barns take wing: their wings.
+map pagirys
+at 133 304
+face 270
+time 12:00
+weather clear
+walk forward 7
+expect animal_sound == crow_flee
+expect hostile == 0

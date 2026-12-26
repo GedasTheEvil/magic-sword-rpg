@@ -35,6 +35,7 @@
 #include "../world/rule_names.h"
 #include "../world/spell_row.h"
 #include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_mouse.h>
 #include <algorithm>
 #include <cmath>
@@ -124,7 +125,9 @@ Exploration::Exploration(const Parts& parts)
 		  [this](int wanted) { select(wanted); },
 		  [this](const SpellRow& spell) { pickSpell(spell); }
 	  ),
-	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings), soundscape_(parts.music),
+	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings),
+	  animals_(parts.options.sound, parts.tables, Scenario::running() ? 1U : SDL_GetTicksNS()),
+	  soundscape_(parts.music),
 	  savedPlay_(parts.game.played) { // a new game: nothing saved; a loaded one: nothing since
 	// The screens over the game, the topmost first: the main menu (plan main-menu); a building's screen, a talk or the
 	// travel prompt; the rest screen; the map screen (plan map-screen); the character's screen (plan inventory-screen);
@@ -195,6 +198,7 @@ Scenario::View Exploration::scenarioView() const {
 		view.monsterZ = m->z;
 	}
 	view.music = trackName(p_.music.Wanted());
+	view.animalSound = animals_.last();
 	view.ambience = loudestLayer(soundscape_.gains());
 	view.walkers = p_.villagers.count();
 	view.arrows = static_cast<int>(std::ranges::count_if(fight.missiles(), [](const FightState::Missile& m) {
@@ -992,6 +996,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 		EnterMap(g, p_.fight, p_.villagers, *p_.world, p_.tables, p_.errors);
 		for (const std::string& e : p_.errors)
 			LOG_ERROR("fight", e);
+		animals_.enter();
 		edgeWatch_ = EdgeWatch{};
 		doorNear_ = -1;
 		switchNear_ = -1;
@@ -1188,6 +1193,7 @@ void Exploration::updateWorld(float seconds, int now) {
 	if (!still)
 		turnHated();
 	updateSoundscape(seconds);
+	animals_.update(p_.fight.state().monsters(), partySpot(), g.time, world, soundscape_);
 	fallAndWake(seconds);
 	say(questGoalsMet(p_.tables, p_.partyTables, g, [&](const auto& ids) { return p_.fight.state().cleared(ids); }));
 	last_ = now;

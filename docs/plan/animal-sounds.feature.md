@@ -1,6 +1,6 @@
 # Animal sounds: the farm, the birds, the forest
 
-Status: draft 2026-12-19, size M, prio low, needs [soundscape](solved/soundscape.tooling.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-19, size M, prio low, needs [soundscape](solved/soundscape.tooling.md) first.
 
 ## Idea
 
@@ -37,9 +37,27 @@ Wolves have attack, death and notice sounds; idle they howl far off, rarely, at 
   runner has one, else the unit test covers the rule.
 * design.md Monsters: drop "no animal sounds yet", say what they sound and when.
 
+## Decisions (2026-12-26)
+
+* A column `voice` in monsters.tsv: `NAME SECONDS always|day|night METRES`; one timer per NAME on the map. Hen 8 s, sparrow 5,
+  crow 15 (by day only), goat 20, dog 25, laika 30, cow 40, horse 45, donkey 60; wolf 240, at night, heard 400 m (the packs
+  live 200 m and more from the towns). The gaps vary from half to one and a half. The first call on a map comes earlier.
+* Of a flock that scatters one cries, at most one cry in 2 s per kind.
+* The rule has its own random stream: the fights' rolls stay as they were.
+* No cry of flight for cows and donkeys. No attack and death sounds for farm animals: plan animals-fight-back is not in.
+* Sounds: CC0 recordings from archive.org, each licence read on its own page (`media/sounds/monsters/animals/CREDITS.md`),
+  their noise taken out. Synthesized: the cows' lows (the CC0 herds found have men shouting or engines in them), the
+  sparrows, the wolves' far howl. The laika's whimper is the spitz's, deeper. Not from OpenGameArt or Freesound: their
+  robots.txt shuts AI agents out.
+* Bull, deer, stag and fox: not in the game yet, their own plans add them.
+* Nobody has heard it: chosen by spectrograms and levels.
+
 ## Play-test
 
-* `bin/game --play tests/play/animal-sounds.txt` (the yard): hens cluck, sparrows chirp, a dog barks now and then;
-  walk to the meadow north of the barns: the cows low, louder as you come near, fainter as you leave.
-* Walk at the hens: a squawk as they scatter; walk at the crows on the fields: wings as they take off.
+* `python3 tools/audio/animals.py play`: every sound in turn with its name (`q`: the next): keep or change each. The cows'
+  lows first: synthesized, the likeliest to sound wrong.
+* `bin/game --play tests/play/animal-sounds.txt` (the yard): hens cluck, sparrows chirp, a dog barks now and then; walk
+  to the meadow north-west: the cows low and the goats bleat, louder as you come near, fainter as you leave.
+* Walk at the hens: a squawk as they scatter; walk at the crows on the fields west: wings as they take off.
 * Enter a house: the animals fall silent; leave: they are back.
+* `bin/game --play tests/play/animal-sounds.night.txt`: wolves howl far off, some minutes apart; no birds.

@@ -263,6 +263,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `screen` | text: what shows: `title` (the main menu before the game, plan main-menu), `create`, `game`, `menu` (the main menu over the game), `character`, `spellbook`, `building`, `talk` (a walker's talk box), `travel`, `rest` (plan calendar), `map` (the map screen, plans map-screen, cartography), `world_map` (its world map, plan world-map), `monster` (the monster info box, held: plan monster-info), `look` (the name of a door, plant or decor, held: plan classic-mouse-mode) |
 | `map` | text: the map the party is on (its folder's name) |
 | `music` | text: the music track wanted (plan map-music; its file's name, `none` for silence), on the title and the creation screen too; a run plays it on the silent device |
+| `animal_sound` | text: the file name (no `.wav`) of the last animal sound, called or cried (plan animal-sounds): `hen_idle_2`, `crow_flee`; `none` before the first; also named under `--no-sound` |
 | `ambience` | text: the loudest ambience layer now (plan nature-ambience): `meadow`, `forest`, `night`, `wind`, `river`, `lake`, `bog`, `indoor`, `rain`, `none`; allow 3 s for its fade |
 | `hp` | character N's health |
 | `mana` | character N's mana |

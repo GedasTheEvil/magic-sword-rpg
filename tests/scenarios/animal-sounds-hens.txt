@@ -1,0 +1,10 @@
+# Plan animal-sounds: walked at, the yard's hens squawk as they scatter.
+map pagirys
+at 224 270
+face 15
+time 12:00
+weather clear
+walk forward 5
+shot scatter
+expect animal_sound == hen_flee
+expect hostile == 0

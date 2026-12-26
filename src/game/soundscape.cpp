@@ -18,9 +18,9 @@ void Soundscape::update(const Frame& frame, float seconds) {
 	}
 }
 
-int Soundscape::playAt(const Sound& sound, float x, float z, float gain) {
+int Soundscape::playAt(const Sound& sound, float x, float z, float gain, float maxM) {
 	std::erase_if(oneShots_, [](int channel) { return !Sound::Playing(channel); });
-	const Heard heard = heardFrom(listener_, x, z);
+	const Heard heard = heardFrom(listener_, x, z, maxM);
 	if (heard.gain <= 0.f || std::ssize(oneShots_) >= MAX_ONE_SHOTS)
 		return -1;
 	const int channel = sound.Play(gain * heard.gain, heard.pan);

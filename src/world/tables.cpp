@@ -100,6 +100,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"animal"},			 {"pack"},		  {"shy"},			 {"break"},			{"rise"},
 	{"hover"},			 {"opacity"},	  {"inflicts"},		 {"shot"},			{"shot_range"},
 	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},	{"treasure"},
+	{"voice"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -607,6 +608,32 @@ void readTreasure(TsvReader& r, MonsterRow& m) {
 		r.error("treasure", "'" + std::string(r.cell("treasure")) + "' is not PERCENT% LEVEL (50% 2, a level 1 to 6)");
 }
 
+// A `voice` cell (plan animal-sounds): `NAME SECONDS always|day|night METRES`.
+void readVoice(TsvReader& r, AnimalVoice& voice) {
+	if (!r.has("voice"))
+		return;
+	std::istringstream words{std::string(r.cell("voice"))};
+	std::string hours, rest;
+	words >> voice.name >> voice.gap >> hours >> voice.heard;
+	const auto name = std::ranges::find(VOICE_HOUR_NAMES, hours);
+	if (!words || words >> rest || name == VOICE_HOUR_NAMES.end() || voice.gap < 1.f || voice.heard < 1.f)
+		r.error("voice", "'" + std::string(r.cell("voice")) + "' is not NAME SECONDS always|day|night METRES");
+	else
+		voice.hours = static_cast<VoiceHours>(name - VOICE_HOUR_NAMES.begin());
+}
+
+// Rows of one voice share its timer: they say the same of it.
+void checkVoices(const std::vector<MonsterRow>& rows, MapErrors& errors) {
+	std::map<std::string_view, const MonsterRow*> first;
+	for (const MonsterRow& m : rows) {
+		if (m.voice.name.empty())
+			continue;
+		const MonsterRow& other = *first.try_emplace(m.voice.name, &m).first->second;
+		if (m.voice != other.voice)
+			errors.add(m.line, "voice '" + m.voice.name + "' differs from " + other.id + "'s");
+	}
+}
+
 } // namespace
 
 std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) {
@@ -666,10 +693,12 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.inflicts = readInflicts(r, "inflicts");
 		readShot(r, m);
 		readTreasure(r, m);
+		readVoice(r, m.voice);
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));
 	}
 	checkFamilies(rows, errors);
+	checkVoices(rows, errors);
 	return rows;
 }
 
