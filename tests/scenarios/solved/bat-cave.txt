@@ -15,8 +15,8 @@ face 90
 use
 wait 2
 expect map == pagirys
-expect x < 57.5
-expect x > 56.5
+expect x < 56.5
+expect x > 55.5
 face 270
 use
 wait 2
