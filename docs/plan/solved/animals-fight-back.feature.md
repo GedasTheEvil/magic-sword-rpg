@@ -1,11 +1,11 @@
 # Animals fight back while at half health or more, then flee
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, needs [cows-from-set](solved/cows-from-set.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, needs [cows-from-set](cows-from-set.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-26: animals fight back when attacked if 50 % or more of their health remains, and flee afterwards. This
-replaces "they never fight" of plan [village-animals](solved/village-animals.feature.md).
+replaces "they never fight" of plan [village-animals](village-animals.feature.md).
 
 ## Rule
 

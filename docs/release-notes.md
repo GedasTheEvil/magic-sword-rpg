@@ -517,3 +517,14 @@ Bugs:
 * `quest-goods-sold-out`: Shops never restock: the errand's gifts can sell out
 * `talk-tiles-order`: Talk tiles: quests first, then services, then topics
 * `women-headdress`: Headscarves look like helmets, the Germanic veil has holes, the Slavic collar is a blob
+
+## 0.55.0 (2026-12-26)
+
+Features:
+
+* `animals-fight-back`: Animals fight back while at half health or more, then flee
+* `archer-practice`: The fort archer shoots at his target
+* `building-screen`: The building screen: a picture of the inside, an action bar on the right
+* `cows-from-set`: The cows of the maps take the new cow model
+* `house-looks`: Houses new and old: fresh wood, fresh paint, weathered wood, flaked paint for every people
+* `monsters-fight-monsters`: Monsters can attack other monsters
