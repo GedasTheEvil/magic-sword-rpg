@@ -1,7 +1,0 @@
-# Plan morning-mist: the white lake of Belozersk from its south shore, half an hour before sunrise, the mist gathering.
-map belozersk
-at 112 238
-face 0
-date 14 9 1250
-time 06:10
-weather mist

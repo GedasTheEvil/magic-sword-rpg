@@ -900,7 +900,8 @@ def scenarios_about(slug):
         if "/solved/" in f:
             continue
         first = next((line for line in (ROOT / f).read_text().splitlines() if line.startswith("#")), "")
-        (about if re.search(rf"\bplans?\b[^.]*\b{re.escape(slug)}\b", first, re.I) else mention).append(f)
+        named = rf"(\bplans?\b[^.]*\b|^#\s*){re.escape(slug)}(?![\w-])"  # "# Plan SLUG: ..." or "# SLUG: ..."
+        (about if re.search(named, first, re.I) else mention).append(f)
     return about, mention
 
 

@@ -1,12 +1,12 @@
 # Monster conditions: slowed, stunned, held, frightened, calmed
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs [magic-expert](magic-expert.feature.md), [weapon-armour-ranks](solved/weapon-armour-ranks.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs [magic-expert](../magic-expert.feature.md), [weapon-armour-ranks](weapon-armour-ranks.feature.md) first.
 
 ## Idea
 
 Spells and blows that change a monster's state (MM's slow, stun, charm, fear), on the timers of plan
-[monster-condition-timers](solved/monster-condition-timers.tooling.md). Refined 2026-12-24 by the skill audit
-([skills-audit.md](../skills-audit.md)). See Life from expert shows the states. May be implemented without the user
+[monster-condition-timers](monster-condition-timers.tooling.md). Refined 2026-12-24 by the skill audit
+([skills-audit.md](../../skills-audit.md)). See Life from expert shows the states. May be implemented without the user
 (2026-12-23: "drafts AND the implementation"); names and numbers open to change.
 
 ## Plan
@@ -41,11 +41,11 @@ Spells and blows that change a monster's state (MM's slow, stun, charm, fear), o
 
 * They fly as a bolt without damage and set the condition where it lands; angering as a hit does, Calm aside.
 * Ice Spear slows its target for 5 seconds by half; Icy Breath too, once plan
-  [magic-expert-effects](magic-expert-effects.feature.md) is in (the later of the two plans adds it).
+  [magic-expert-effects](../magic-expert-effects.feature.md) is in (the later of the two plans adds it).
 * Books, stones (earth), scrolls and sticks as plan magic-expert's rules. Sold: earth Visvaldas (M, stones); all four
   books Ambrosius (R); scrolls of Knock Down and Calm, 2 each, Skaistė (K).
 
-### The weapons (plan [weapon-armour-ranks](solved/weapon-armour-ranks.feature.md) left them for here)
+### The weapons (plan [weapon-armour-ranks](weapon-armour-ranks.feature.md) left them for here)
 
 * Mace at master, staff at master (on top of what their ranks do since weapon-armour-ranks; say it in `skills.tsv`'s
   text too): a hit that lands stuns for 2 seconds by a chance of the skill's level in percent, at

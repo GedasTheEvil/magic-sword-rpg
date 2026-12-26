@@ -1,6 +1,6 @@
 # Morning mist: low mist in valleys and over water at dawn
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-17, size M, prio low, needs first [weather-sunlight](solved/weather-sunlight.feature.md).
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-17, size M, prio low, needs first [weather-sunlight](weather-sunlight.feature.md).
 
 ## Idea
 

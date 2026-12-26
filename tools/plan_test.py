@@ -122,6 +122,9 @@ class Repo(unittest.TestCase):
         self.assertIn("Play-test", out)  # no checklist: refused
         with open(self.root / "docs/plan/fix-x.bug.draft.opus.md", "a") as f:
             f.write("\n## Play-test\n\n* Look at x.\n")
+        write(self.root, "tests/scenarios/bare.txt", "# fix-x: x moves.\nmap m\n")  # its header without "plan"
+        write(self.root, "tests/scenarios/other.txt", "# fix-x-more: y, as fix-x does.\nmap m\n")  # another plan's
+        subprocess.run(["git", "add", "tests/scenarios"], cwd=self.root, check=True)
         self.run_tool("move", "fix-x", "implemented")
         self.assertIn("Status: implemented ", self.read("docs/plan/fix-x.bug.md"))
         self.assertNotIn("needs fix-x", self.run_tool("status"))  # implemented: no longer blocks feat-y
@@ -139,6 +142,8 @@ class Repo(unittest.TestCase):
         self.assertIn("Status: solved ", solved)
         self.assertIn("(play-tested by the user)", solved)
         self.assertTrue((self.root / "tests/scenarios/solved/fix_x.txt").exists())
+        self.assertTrue((self.root / "tests/scenarios/solved/bare.txt").exists())
+        self.assertTrue((self.root / "tests/scenarios/other.txt").exists())
         self.assertFalse((self.root / "tests/play/fix-x.txt").exists())
         self.assertFalse((self.root / "tests/play/fix-x.guard.txt").exists())
         self.assertIn("plan/solved/fix-x.bug.md", self.read("docs/notes.md"))
