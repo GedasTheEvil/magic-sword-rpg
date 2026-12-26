@@ -385,7 +385,7 @@ def open_roof(M, X, Y, Z, beams_at, rise=2.9, wood="log", roof="beam", beams="be
             p = V((s * (X + 0.25) * (1 - t), 0, Z + 0.22 + rise * t))
             beam(p + V((0, -1.5, 0)), p + V((0, Y + 0.4, 0)), 0.36, 0.03, M[roof], up=V((s * slope.x, 0, slope.z)).normalized())
     if wood:
-        z = Z + 0.35
+        z = Z + 0.1 + r * 0.9  # close on the wall's top log
         while z < Z + rise - 0.2:
             half = (X + 0.2) * (1 - (z - Z) / (rise + 0.05))
             log((-half, Y, z), (half, Y, z), r, M[wood])
@@ -1187,7 +1187,7 @@ def forge(M, x, y, w=1.3, d=0.95, top=0.82, wall="stone", hood="clay", ceiling=2
     solid(M[wall], (x - w / 2 - 0.03, y - d / 2 - 0.03, top), (x + w / 2 + 0.03, y - d / 2 + 0.1, top + 0.07))
     coals(M, x, y + 0.03, top + 0.01, min(w, d) * 0.36)
     if wall != "brick":  # the logs behind it daubed with clay
-        solid(M[wall], (x - w / 2 - 0.05, y + d / 2 - 0.02, top - 0.05), (x + w / 2 + 0.05, y + d / 2 + 0.05, top + 1.0))
+        solid(M["clay" if wall == "white" else wall], (x - w / 2 - 0.05, y + d / 2 - 0.02, top - 0.05), (x + w / 2 + 0.05, y + d / 2 + 0.05, top + 1.0))
     # the hood: a pyramid cut off, on two posts, its flue to the roof
     z0, z1 = top + 0.95, top + 1.55
     a, b = w / 2 + 0.05, 0.2

@@ -477,6 +477,7 @@ def guild_air():
         def blown(u, v, s=s):
             return V((s * (3.05 - 0.55 * v * v + 0.03 * math.sin(9 * v)) + (u - 0.5) * 0.62, 4.75 - 0.75 * v * v + 0.05 * math.sin(u * 14 + 5 * v), 2.95 - 1.75 * v + 0.55 * v ** 3))
         surface(blown, 40, 30, M["cloth_sky"], 0.004)
+        log((s * 2.68, 4.77, 2.955), (s * X, 4.77, 2.955), 0.022, M["scrubbed"])  # its rod
     school_sign(M, "air", (0, Y - 0.17, 3.18), 0.5, "light_air", 0.03)
     for w in wins:
         day(w, Y, 8000, 95)

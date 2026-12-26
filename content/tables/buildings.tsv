@@ -12,7 +12,7 @@
 id	name	picture	text	coach	heal	donate	cure	steam
 elder	The elder's house	home_baltic
 tavern	The tavern	tavern_baltic
-smith	The smithy	home_baltic
+smith	The smithy	smithy_baltic
 house_1	Butvilė's house	home_baltic
 house_2	Gaudrimas's house	home_baltic
 house_3	Vaiva's house	home_baltic
@@ -43,10 +43,10 @@ kernave_air_guild	The Guild of Air	home_baltic
 magic_shop	The charm house	home_baltic
 town_inn	The inn by the square	tavern_baltic
 town_market	The market house	home_baltic
-town_smithy	The town smithy	home_baltic
+town_smithy	The town smithy	smithy_baltic
 hill_tavern	The tavern	tavern_baltic
 trader_house	Rimtautas's house	home_baltic
-hill_smithy	The smithy	home_baltic
+hill_smithy	The smithy	smithy_baltic
 hill_guild	The Guild of Earth	home_baltic
 old_mother	Gedvydė's house	home_baltic
 chief_hall	The chief's hall	home_baltic
@@ -63,10 +63,10 @@ brick_church	The church	church_brick			50	50
 scriptorium	Ambrosius' writing room	home_baltic
 crossed_keys	The Crossed Keys	tavern_germanic
 merchant_store	Dieter's store	home_baltic
-armoury	Reinhold's armoury	home_baltic
+armoury	Reinhold's armoury	smithy_germanic
 belozersk_market	Zavid's stores	home_baltic
 belozersk_tavern	The tavern by the square	tavern_slavic
-belozersk_smithy	Kuzma's forge	home_baltic
+belozersk_smithy	Kuzma's forge	smithy_slavic
 belozersk_church	The church of five domes	church_domes			50	50
 grove_temple	The grove's temple	home_baltic			40	20
 baltic_house	A log house	home_baltic
