@@ -1,0 +1,6 @@
+# Plan windmill-sails: on the hill fort road, facing the smock mill north of Laumkiemis's barns.
+map pagirys
+at 197.5 219
+face 25
+time 11:00
+weather clear

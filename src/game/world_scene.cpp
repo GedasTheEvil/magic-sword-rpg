@@ -165,6 +165,8 @@ std::vector<Standing> placeDecor(
 		const DecorRow& row = *tables.decorRow(d.id); // the loader checked the id
 		const float y = heightOf(d);
 		if (Shared* s = loadShared(cache, "decor", row.model, row.texture, errors)) {
+			if (row.speed > 0.f)
+				s->model->setSpeed(SpeedOf(row.speed));
 			all.push_back({s, d.x, y, d.z, d.yawDeg});
 			addObstacle(common.obstacles, common.looks, row, all.back());
 		}

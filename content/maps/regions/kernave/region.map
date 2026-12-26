@@ -171,6 +171,7 @@ decor flower_bed 289 309.5
 decor flower_bed 295 298.5
 # The smock mill on a rise west of the town, outside the palisade by the west road, open to the wind.
 decor windmill 205 345 yaw 30
+decor windmill_sails 205 345 yaw 30
 decor cart_hay 213 337 yaw 300
 decor haystack 198 333 yaw 10
 
@@ -1062,6 +1063,7 @@ decor barrel 354.85 358.62 yaw 138
 
 # The Slavic post mill at the end of the lane, on open ground by the palisade.
 decor windmill_post 367 344 yaw 318
+decor windmill_post_sails 367 344 yaw 318
 
 # The districts' doors (plan kernave-districts): the church (Father Dietmar: plan church-temple); on the east road the
 # Germanic merchant Wendel and Hartwig's drill hall (trains to level 20); on the Slavic lane the fur trader Radko and

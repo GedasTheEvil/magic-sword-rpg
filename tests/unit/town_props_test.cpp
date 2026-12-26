@@ -48,6 +48,28 @@ TEST_CASE("town-props: decor.tsv's floats is yes or empty") {
 	CHECK_FALSE(bad.empty());
 }
 
+TEST_CASE("windmill-sails: decor.tsv's speed is frames a second or empty") {
+	MapErrors errors("decor.tsv");
+	const std::string head = "id\tname\tmodel\tspeed\n";
+	const std::vector<DecorRow> rows = parseDecor(head + "sails\tMill\tsails\t6.7\nfence\tFence\tfence\t\n", errors);
+	REQUIRE(errors.empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].speed == doctest::Approx(6.7f));
+	CHECK(rows[1].speed == 0.f);
+	for (const char* wrong : {"fast", "0", "-3", "1000"}) {
+		CAPTURE(wrong);
+		MapErrors bad("decor.tsv");
+		parseDecor(head + "sails\tMill\tsails\t" + wrong + "\n", bad);
+		CHECK_FALSE(bad.empty());
+	}
+}
+
+TEST_CASE("windmill-sails: a speed in frames a second plays that many") {
+	AnimPlayback p;
+	AdvancePlayback(p, 12, true, SpeedOf(6.7f)); // sets the step alone when no step is due
+	CHECK(p.step * 1000.f / static_cast<float>(FRAME_STEP_PERIOD_MS) == doctest::Approx(6.7f));
+}
+
 TEST_CASE("town-props: a boat lies on the water, on dry land on the ground; a post stands on the bed") {
 	Region region;
 	region.width = region.depth = 2;

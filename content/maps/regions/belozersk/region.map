@@ -46,6 +46,7 @@ decor barrel 298.2 283.6
 decor barrel 313.4 280
 # The post mill on a rise at the east lane's end, open to the wind.
 decor windmill_post 428 296 yaw 160
+decor windmill_post_sails 428 296 yaw 160
 decor cart_hay 420 290 yaw 300
 # The stable on the west road where it comes into the town, its door on the road: the coach to Kernavė.
 decor stable_slavic 197 264 yaw 0

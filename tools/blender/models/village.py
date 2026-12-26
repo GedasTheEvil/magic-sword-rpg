@@ -49,6 +49,7 @@ What each is, its box in decor.tsv (game frame: X across, Z out of the front, me
 
 The village props (plan village-props):
 
+(The two windmills are placed as two models each, the mill and its turning sails: run ../turn_sails.py after an export.)
 * windmill: the Baltic mill, a smock mill as in Lithuania (design.md, Buildings of the peoples): an octagonal
   fieldstone base 7.4 m across and 1.9 m high, its door at the back; on it a tapered octagonal tower clad in shingles
   (3.3 m to the corners at the foot, 1.9 m at the top, 9.6 m up), small windows; a curb and a boat-shaped shingled

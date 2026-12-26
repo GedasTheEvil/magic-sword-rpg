@@ -52,6 +52,10 @@ using ClipPlayback = std::array<AnimPlayback, MODEL_STATE_COUNT>;
 
 // Steps p through a clip of frameCount frames on the clock: speed / 25 frames every FRAME_STEP_MS. A looping clip
 // starts over, a one-shot one holds its last frame.
+// AdvancePlayback's speed for this many frames a second: it steps 0.04 * speed frames every FRAME_STEP_PERIOD_MS.
+[[nodiscard]] constexpr float SpeedOf(float framesPerSecond) {
+	return framesPerSecond * static_cast<float>(FRAME_STEP_PERIOD_MS) / 40.f;
+}
 void AdvancePlayback(AnimPlayback& p, int frameCount, bool loop, float speed);
 // The frame one step of AdvancePlayback moves frame to.
 [[nodiscard]] float NextFrame(float frame, int frameCount, bool loop, float step);

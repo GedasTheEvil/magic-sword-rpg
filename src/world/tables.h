@@ -210,6 +210,7 @@ struct DecorRow {
 	FlameKind fire = FlameKind::None; // the flame it carries, drawn and lit wherever it stands
 	float fireX = 0.f, fireY = 0.f, fireZ = 0.f; // where, metres in the model's frame (y up, before its yaw)
 	BoxColumn box; // what blocks the party (plan object-collision)
+	float speed = 0.f; // frames a second of a model that moves by itself (plan windmill-sails); 0: the model's default
 	bool floats = false; // a boat (plan town-props): outdoors its origin lies on the water, not on the bed
 	int line = 0;
 };

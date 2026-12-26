@@ -1,0 +1,8 @@
+# Benchmark spot (plan windmill-sails; by name only): the smock mill of Pagirys, its sails and their shadow turning.
+map pagirys
+at 197.5 219
+face 25
+time 11:00
+weather clear
+size 1920x1080
+wait 200

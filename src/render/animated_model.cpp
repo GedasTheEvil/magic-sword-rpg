@@ -27,7 +27,7 @@ int gAnimationRate = AnimatedModel::DEFAULT_ANIMATION_RATE;
 } // namespace
 
 AnimatedModel::AnimatedModel() {
-	speed = 1;
+	speed = 1.f;
 	compiled = false;
 	texture = 0;
 	loop = true;
@@ -164,12 +164,7 @@ void AnimatedModel::draw(
 void AnimatedModel::SetAnimationRate(int perSecond) { gAnimationRate = perSecond; }
 void AnimatedModel::Advance() { Advance(playback); }
 void AnimatedModel::Advance(AnimPlayback& p) const { AdvancePlayback(p, FrameCount(), loop, speed); }
-void AnimatedModel::setSpeed(int nSpeed) {
-	if (nSpeed < 1)
-		speed = 1;
-	else
-		speed = nSpeed;
-}
+void AnimatedModel::setSpeed(float nSpeed) { speed = std::max(nSpeed, 1.f); }
 void AnimatedModel::Compile(bool keepFrames) {
 	if (skinLoaded && !skinned)
 		skinned = std::make_shared<SkinnedModel>(skinLoaded, skinClip);

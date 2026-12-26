@@ -63,7 +63,9 @@ decor stone_church 74 212
 decor tavern 108 212
 decor timber_frame_house 142 212
 decor windmill 176 212
+decor windmill_sails 176 212
 decor windmill_post 210 212
+decor windmill_post_sails 210 212
 decor wooden_church 244 212
 decor palisade 278 212
 decor palisade_gate 40 250

@@ -78,8 +78,8 @@ and stay for variety; the default party does not use them.
 
 Villages build as their people do (the user, 2026-12-18, play-test of plan village-props). Mills: a Baltic village's
 is a smock mill as in Lithuania (a tapered octagonal tower clad in shingles on a fieldstone base, a cap that turns the
-four lattice sails to the wind; decor `windmill`); the post mill (a plank body turning on one post over a trestle;
-decor `windmill_post`) belongs to Slavic or Germanic villages; the first stands in Kernavė's Slavic district. Kernavė, the duke's city, has a district per people (Baltic, Germanic, Slavic; the user,
+four lattice sails to the wind; decor `windmill`, its sails turn: `windmill_sails` on a line of its own at the same place); the post mill (a plank body turning on one post over a trestle;
+decor `windmill_post` with `windmill_post_sails`) belongs to Slavic or Germanic villages; the first stands in Kernavė's Slavic district. Kernavė, the duke's city, has a district per people (Baltic, Germanic, Slavic; the user,
 2026-12-20, plan [kernave-districts](plan/solved/kernave-districts.feature.md)), each built in its people's way:
 the Baltic one north and west of the market square with the sacred oak, the Germanic one north of the east road, its
 church facing the oak across the square, the Slavic one south-east, on both sides of a lane to its post mill.

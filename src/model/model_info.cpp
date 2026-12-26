@@ -95,9 +95,7 @@ void ModelInfo::Advance(ModelState state, ClipPlayback& playback, int riseMs, fl
 }
 
 float ModelInfo::WalkSpeed(float cyclesPerSecond) const {
-	// AdvancePlayback steps 0.04 * speed frames every FRAME_STEP_PERIOD_MS.
-	const auto frames = static_cast<float>(Clip(Shown(ModelState::Move)).frames);
-	return cyclesPerSecond * frames * static_cast<float>(FRAME_STEP_PERIOD_MS) / 40.f;
+	return SpeedOf(cyclesPerSecond * static_cast<float>(Clip(Shown(ModelState::Move)).frames));
 }
 
 bool ModelInfo::Finished(ModelState state, const ClipPlayback& playback) const {

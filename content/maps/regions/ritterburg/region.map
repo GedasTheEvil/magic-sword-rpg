@@ -170,6 +170,7 @@ decor haystack 231.5 208.6 yaw 0
 decor barrel_stack 350 236 yaw 90
 # The post mill on its rise south-west of the town, open to the wind.
 decor windmill_post 226 372 yaw 30
+decor windmill_post_sails 226 372 yaw 30
 decor cart_hay 237 379 yaw 280
 decor haystack 216 366 yaw 0
 # The Baltic village outside the east gate: conquered Balts, who till the Order's fields. On its green the well and the

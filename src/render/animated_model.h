@@ -18,7 +18,7 @@ struct Style;
 class AnimatedModel {
   protected:
 	AnimPlayback playback; // of Show() / Advance() without an argument
-	int speed;
+	float speed; // AdvancePlayback's
 	int texture;
 	bool compiled;
 	Md3Mesh mesh;
@@ -61,7 +61,7 @@ class AnimatedModel {
 	static void SetAnimationRate(int perSecond);
 	void Advance();
 	void Advance(AnimPlayback& p) const;
-	void setSpeed(int nSpeed);
+	void setSpeed(float nSpeed);
 	void BindTexture(int t);
 	// Draws from a vertex buffer from now on and frees frames 1.. of the vertex data, unless keepFrames (Vertex of
 	// any frame).

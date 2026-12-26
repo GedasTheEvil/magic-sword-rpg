@@ -114,6 +114,7 @@ decor haystack 197 252 yaw 70
 # beds by the house fronts and the elder's porch; beer barrels by the tavern's door, clear of it and its benches;
 # carts by the barn and the granary, a hay cart where the west road leaves the fields.
 decor windmill 186 194 yaw 25
+decor windmill_sails 186 194 yaw 25
 decor stable 246.5 320 yaw 270
 # Its horses (plan laumkiemis-yard): two at the rail, the coach to Kernavė beside it, its horse in the shafts (3.15 m out of the wagon's
 # front, the wagon's yaw + 180), all behind the start's back; the horseshoe, the tavern's mug, the smithy's anvil.

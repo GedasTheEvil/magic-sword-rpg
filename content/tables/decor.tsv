@@ -19,9 +19,13 @@
 # open leaves block, the way between them is free.
 # The village props (plan village-props, same script): the windmill (the Baltic smock mill) blocks with its stone
 # base, too high to jump onto (its sails stay above the party); the post mill of Slavic or Germanic villages
-# (windmill_post, placed nowhere yet) with its trestle up to the body and its ladder and tail pole behind; the stable with the house, the hay rack and the
+# (windmill_post) with its trestle up to the body and its ladder and tail pole behind; the stable with the house, the hay rack and the
 # hitching rail; the flower beds with a box low enough to jump over; the carts with their bed and wheels, the shafts
 # low in front (+Z); the barrels with the box round their model.
+# The sails (plan windmill-sails, tools/blender/turn_sails.py): models of their own that turn, each on a line of its own
+# in the map beside its mill's, with the same X Z yaw: windmill + windmill_sails, windmill_post + windmill_post_sails.
+# speed: frames a second of a model that moves by itself; empty: its default (0.36). The sails' 12 frames are a quarter
+# turn: 6.7 is 8 turns a minute.
 # The coaches (plan town-horses): the covered wagon alone blocks, not its shafts (the horse must get out of them); the horse
 # stands 3.15 m out of its front, at the wagon's yaw + 180. coach_bow: the Slavic one, a shaft bow with bells.
 # The magic guilds (plan magic-guilds, same script): the Guild of Fire blocks with its house on the plinth and its two
@@ -72,7 +76,7 @@
 # its post (the picture hangs over the party's head, 0.86 m to the post's +X, seen from both sides); a market stall with its
 # counter (customers at +Z, too high to jump onto), its poles, the crate and the sack behind it.
 # floats (plan town-props): `yes` for a boat: outdoors its origin lies on the water where the bed is below it. Its bow is +Z.
-id	name	model	texture	fire	fire_at	box	floats
+id	name	model	texture	fire	fire_at	box	floats	speed
 tree_oak	Oak	tree_oak				1.2 1.2 4
 tree_pine	Pine	tree_pine				0.7 0.7 5
 tree_oak_old	Old oak	tree_oak_old				2.4 2.4 4
@@ -100,8 +104,10 @@ archery_target	Archery target	archery_target				1.2 0.9 1.7 0 0.2
 palisade	Palisade	palisade				6 0.45 3 0 -0.07
 palisade_gate	Gate	palisade_gate				2.8 2.8 4 -3 0; 2.8 2.8 4 3 0; 0.12 1.75 3 -1.7 -0.93; 0.12 1.75 3 1.7 -0.93
 haystack	Haystack	haystack				
-windmill	Windmill	windmill				6.9 6.9 4
-windmill_post	Windmill	windmill_post				4.8 4.8 3.7; 1.0 4.2 3.7 0 -4.3
+windmill	Windmill	windmill_still	windmill			6.9 6.9 4
+windmill_sails	Windmill	windmill_sails	windmill			none		6.7
+windmill_post	Windmill	windmill_post_still	windmill_post			4.8 4.8 3.7; 1.0 4.2 3.7 0 -4.3
+windmill_post_sails	Windmill	windmill_post_sails	windmill_post			none		6.7
 stable	Stable	stable				10.5 5.0 2.6; 1.9 0.75 1.6 -2.6 2.71; 3.2 0.3 1.1 3.2 4.38
 flower_bed	Flower bed	flower_bed				1.7 1.7 0.6
 flower_bed_long	Flower bed	flower_bed_long				2.5 0.9 0.6

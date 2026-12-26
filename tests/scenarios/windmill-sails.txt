@@ -1,0 +1,13 @@
+# Plan windmill-sails: the smock mill of Pagirys from the hill fort road, its sails turned between the shots (a quarter
+# turn, 12 frames at 6.7 a second, takes 1.8 s), their shadow too.
+map pagirys
+at 197.5 219
+face 25
+time 11:00
+weather clear
+wait 1
+shot smock_a
+wait 0.45
+shot smock_b
+wait 0.45
+shot smock_c

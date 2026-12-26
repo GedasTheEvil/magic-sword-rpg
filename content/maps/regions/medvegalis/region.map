@@ -139,6 +139,7 @@ decor flower_bed 351 296.6
 decor stable 424 330.6 yaw 180
 # The smock mill on the rise south of the road where it comes in from Kernavė, open to the wind.
 decor windmill 486 350 yaw 330
+decor windmill_sails 486 350 yaw 330
 decor cart_hay 478 342.5 yaw 280
 # The pasture west of the village: a pen of split rails, its gap to the road.
 decor fence 223 337.92 yaw 4.8
