@@ -1,10 +1,10 @@
 # Windmill sails turn
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-18, size S, prio low, needs nothing first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-18, size S, prio low, needs nothing first.
 
 ## Idea
 
-The smock mill north of Laumkiemis's barns ([village-props](solved/village-props.feature.md)) stands with its four lattice
+The smock mill north of Laumkiemis's barns ([village-props](village-props.feature.md)) stands with its four lattice
 sails still in an X. A mill whose sails turn slowly reads as alive from the village and from the hill fort road.
 
 ## Plan
