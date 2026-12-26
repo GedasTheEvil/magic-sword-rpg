@@ -537,9 +537,15 @@ def guild_earth():
     def rough(x, y, z, k=0.16):
         return k * noise.noise(V((x * 0.9, y * 0.9, z * 1.1))) + 0.06 * noise.noise(V((x * 3, y * 3, z * 3)))
 
-    back = surface(lambda u, v: V((-X - 0.2 + (2 * X + 0.4) * u, Y + rough(7 * u, 0, 3 * v) - 0.35 * max(0, v - 0.75), Z * 1.12 * v)), 90, 40, M["earth"], 0.0)
-    m = back.modifiers.new("thick", "SOLIDIFY")
-    m.thickness, m.offset = 0.7, -1.0
+    # hollows with a rune stone each, in its own soil
+    cut_at = [(-2.35, 1.3), (-1.6, 1.62), (-0.85, 1.3), (-0.1, 1.62), (0.6, 1.3), (-1.6, 0.92), (-0.1, 0.92)]
+
+    def back(x, z):
+        q = min(math.hypot((x - a) / 0.25, (z - b) / 0.24) for a, b in cut_at)
+        return V((x, Y + rough(x, 0, z) * min(1, max(0.2, q - 0.8)) + 0.42 * math.sqrt(max(0, 1 - q * q)) - 0.35 * max(0, z / Z - 0.8), z))
+
+    for x0, x1, z0, z1, n, k in ((-X - 0.2, 1.08, 0, 2.8, 320, 200), (2.32, X + 0.2, 0, 2.8, 50, 80), (1.08, 2.32, 2.06, 2.8, 50, 30)):  # round the way in
+        surface(lambda u, v, x0=x0, x1=x1, z0=z0, z1=z1: back(x0 + (x1 - x0) * u, z0 + (z1 - z0) * v), n, k, M["earth"])
     for s in (-1, 1):
         surface(lambda u, v, s=s: V((s * (X + rough(3 * s, 7 * u, 3 * v) - 0.4 * max(0, v - 0.7)), -1.6 + (Y + 1.9) * u, Z * 1.12 * v)), 80, 36, M["earth"])
     surface(lambda u, v: V((-X - 0.2 + (2 * X + 0.4) * u, -1.6 + (Y + 1.9) * v, Z + 0.05 + rough(6 * u, 7 * v, 9, 0.22))), 60, 60, M["earth"])
@@ -553,11 +559,7 @@ def guild_earth():
             continue
         s = random.uniform(0.2, 0.36)
         stone((x, Y + random.uniform(-0.08, 0.05), random.choice((0.15, 0.2, 0.52))), (s, s * 0.8, s * 0.8), M[random.choice(("stone", "stone", "stone_red"))])
-    # hollows with a rune stone each, in its own soil
-    cut_at = [(-2.35, 1.3), (-1.6, 1.62), (-0.85, 1.3), (-0.1, 1.62), (0.6, 1.3), (-1.6, 0.92), (-0.1, 0.92)]
     for x, z in cut_at:
-        c = ball((x, Y - 0.02, z), (0.24, 0.42, 0.23), M["earth"], 20)
-        cut(back, c)
         lathe([(0.17, 0), (0.1, 0.03), (0.001, 0.045)], (x, Y - 0.0, z - 0.20), M["earth"], wobble=0.2)
         rune_stone(M, (x, Y + 0.02, z - 0.17), "earth", 0.135, random.uniform(-5, 5), -8)
         light("POINT", (x, Y - 0.12, z + 0.06), 1.6, (1.0, 0.62, 0.25), 0.03)
@@ -565,7 +567,6 @@ def guild_earth():
     for i in range(7):
         solid(M["stone"], (1.05, Y - 0.35 + 0.0 * i + 0.0, 0), (2.35, Y - 0.35, 0.0001))
         stone((1.7, Y - 0.35 + 0.3 * i, 0.1 + 0.24 * i), (0.74, 0.27, 0.15), M["stone"], 0.06)
-    cut(back, solid(M["earth"], (1.08, Y - 1.0, -0.2), (2.32, Y + 1.8, 2.06)))
     for s, x in ((-1, 1.05), (1, 2.35)):
         surface(lambda u, v, x=x: V((x, Y - 0.1 + 2.6 * u, 2.6 * v)), 4, 4, M["earth"])
         log((x, Y - 0.16, 0), (x, Y - 0.16, 2.12), 0.11, M["beam"])

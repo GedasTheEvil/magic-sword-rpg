@@ -11,7 +11,7 @@
 # steam (plan pirtis): a bathhouse's price for the whole party's steam bath (health, weakness; two hours).
 id	name	picture	text	coach	heal	donate	cure	steam
 elder	The elder's house	home_baltic
-tavern	The tavern	home_baltic
+tavern	The tavern	tavern_baltic
 smith	The smithy	home_baltic
 house_1	Butvilė's house	home_baltic
 house_2	Gaudrimas's house	home_baltic
@@ -41,10 +41,10 @@ belozersk_stable	The stable	stable_slavic		kernave kernave_stable 2 40 246
 kernave_fire_guild	The Guild of Fire	home_baltic
 kernave_air_guild	The Guild of Air	home_baltic
 magic_shop	The charm house	home_baltic
-town_inn	The inn by the square	home_baltic
+town_inn	The inn by the square	tavern_baltic
 town_market	The market house	home_baltic
 town_smithy	The town smithy	home_baltic
-hill_tavern	The tavern	home_baltic
+hill_tavern	The tavern	tavern_baltic
 trader_house	Rimtautas's house	home_baltic
 hill_smithy	The smithy	home_baltic
 hill_guild	The Guild of Earth	home_baltic
@@ -61,11 +61,11 @@ wise_woman_house	Milda's house	home_baltic
 hunter_house	Tikhon's izba	home_baltic
 brick_church	The church	home_baltic			50	50
 scriptorium	Ambrosius' writing room	home_baltic
-crossed_keys	The Crossed Keys	home_baltic
+crossed_keys	The Crossed Keys	tavern_germanic
 merchant_store	Dieter's store	home_baltic
 armoury	Reinhold's armoury	home_baltic
 belozersk_market	Zavid's stores	home_baltic
-belozersk_tavern	The tavern by the square	home_baltic
+belozersk_tavern	The tavern by the square	tavern_slavic
 belozersk_smithy	Kuzma's forge	home_baltic
 belozersk_church	The church of five domes	home_baltic			50	50
 grove_temple	The grove's temple	home_baltic			40	20

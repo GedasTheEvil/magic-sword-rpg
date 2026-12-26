@@ -530,10 +530,15 @@ def barrel(M, at, r, h, lid=True):
         rr = r * (0.86 + 0.14 * math.sin(math.pi * u)) + 0.004
         lathe([(rr, h * u - 0.018), (rr + 0.006, h * u - 0.018), (rr + 0.006, h * u + 0.018), (rr, h * u + 0.018)], (x, y, z0), M["iron"])
     if lid:
-        for i in range(5):
-            q = (i - 2) * r * 0.35
-            ln = math.sqrt(max(0.01, (r * 0.86) ** 2 - q * q))
-            beam((x - ln, y + q, z0 + h - 0.03), (x + ln, y + q, z0 + h - 0.03), r * 0.34, 0.03, M["pale"])
+        rr, w = r * 0.86, r * 0.344
+        for i in range(5):  # boards sawn to the round
+            q0 = -rr + w * i + 0.003
+            qs = [q0 + (w - 0.006) * k / 8 for k in range(9)]
+            rim = [(math.sqrt(max(0.0, rr * rr - q * q)), q) for q in qs]
+            rim += [(-c, q) for c, q in reversed(rim)]
+            k = len(rim)
+            faces = [list(range(k))[::-1], list(range(k, 2 * k))] + [[j, (j + 1) % k, k + (j + 1) % k, k + j] for j in range(k)]
+            mesh("lid", [(c, q, z) for z in (-0.015, 0.015) for c, q in rim], faces, M["pale"], matrix=Matrix.Translation((x, y, z0 + h - 0.03)), smooth=False)
 
 
 def window(M, c, w, h, wall_y, wood="beam", bars=(1, 1), deep=0.34):

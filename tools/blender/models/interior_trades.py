@@ -207,7 +207,6 @@ def tavern_baltic():
     win = (-2.35, 1.5, 0.62, 0.5)
     log_room(M, X, Y, Z, [win], beams_at=(1.75, 3.1, 4.45, 5.6), rise=2.6)
     cask_rack(M, (0.62, 1.44, 2.26), Y - 0.15, 0.38, 0.85, upper=(1.03, 1.85))
-    mug(M, (3.0, Y - 0.6, 0.9), 0.06, 0.14)
     # the long table into the room, its benches rubbed pale
     long_table(M, -1.75, -0.85, 2.55, 5.3, 0.77)
     form(M, -2.25, -1.93, 2.5, 5.3, 0.45, "pale")
