@@ -199,12 +199,14 @@ struct Monster {
 	[[nodiscard]] bool corpse() const { return state == MonsterState::Dead && timer <= 0.f; }
 };
 
-// Where the party is, as the monsters see it.
-struct PartySpot {
+// Where one that is fought is, the party or a monster (plan monsters-fight-monsters), as the monsters see it.
+struct Spot {
 	float x = 0.f, feet = 0.f, z = 0.f;
 	float eye = 0.f;
 	bool unseen = false; // plan magic-master: no monster notices it, one after it forgets it
+	float radius = BodyTuning::RADIUS; // metres: its footprint
 };
+using PartySpot = Spot; // the party's
 
 // What a monster did in one update, for the game: a bite to roll, a sound to play.
 struct MonsterEvent {
@@ -238,16 +240,16 @@ class Monsters {
 	int join(Monster m);
 	// Kills monster i at once (the death clip, then its corpse).
 	void kill(int i);
-	// Whether hostile monster i, after the party, has it in its shot's range: past its reach, in sight.
-	[[nodiscard]] bool mayShoot(const MonsterGround& world, int i, const PartySpot& party) const;
+	// Whether monster i has the one it is after (`target`) in its shot's range: past its reach, in sight.
+	[[nodiscard]] bool mayShoot(const MonsterGround& world, int i, const Spot& target) const;
 	// Whether monster i sees the point (fromY: its eye) over the ground, within its sight.
 	[[nodiscard]] bool sees(const MonsterGround& world, int i, float x, float eye, float z) const;
 	// The living monster nearest the party in front of it (within `range` metres of the party, its middle in a cone of
 	// halfDeg round yawDeg, in sight over the ground); -1: none.
 	[[nodiscard]] int
 	nearestInView(const MonsterGround& world, const PartySpot& party, float yawDeg, float halfDeg, float range) const;
-	// Metres from the party's body to monster i's edge, in plan.
-	[[nodiscard]] float distanceTo(const PartySpot& party, int i) const;
+	// Metres from the edge of the one there to monster i's, in plan.
+	[[nodiscard]] float distanceTo(const Spot& from, int i) const;
 
   private:
 	WalkGrid grid;
@@ -256,6 +258,7 @@ class Monsters {
 		const MonsterGround& world,
 		Monster& m,
 		const PartySpot& party,
+		const Spot& target,
 		float seconds,
 		Rng& rng,
 		int i,
@@ -284,9 +287,9 @@ class Monsters {
 		float seconds
 	);
 	void
-	flee(const MonsterGround& world, const Ground& ground, Monster& m, const PartySpot& party, float seconds) const;
+	flee(const MonsterGround& world, const Ground& ground, Monster& m, const Spot& from, float seconds) const;
 	// Where it flees to when straight away is shut: the way that brings it farthest; none: cornered.
-	[[nodiscard]] std::optional<PlanPoint> wayOut(const Monster& m, const PartySpot& party) const;
+	[[nodiscard]] std::optional<PlanPoint> wayOut(const Monster& m, const Spot& from) const;
 	static void turnOn(Monster& m);
 	// The one struck: turnOn, but an animal with half its health or more left goes for the party.
 	static void fightBack(Monster& m);

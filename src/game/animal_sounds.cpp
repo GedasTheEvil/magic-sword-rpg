@@ -35,7 +35,7 @@ AnimalSounds::AnimalSounds(bool sound, const Tables& tables, std::uint64_t seed)
 
 void AnimalSounds::update(
 	const std::vector<Monster>& monsters,
-	const PartySpot& party,
+	const Spot& party,
 	const GameTime& time,
 	float world,
 	Soundscape& soundscape

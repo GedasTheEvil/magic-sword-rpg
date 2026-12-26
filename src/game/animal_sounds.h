@@ -12,7 +12,7 @@
 
 class Soundscape;
 struct GameTime;
-struct PartySpot;
+struct Spot;
 struct Tables;
 
 // The animals' voices (plan animal-sounds; tools/audio/animals.py makes the files): the rule (AnimalVoices) says who
@@ -26,7 +26,7 @@ class AnimalSounds {
 	// it.
 	void update(
 		const std::vector<Monster>& monsters,
-		const PartySpot& party,
+		const Spot& party,
 		const GameTime& time,
 		float world,
 		Soundscape& soundscape
