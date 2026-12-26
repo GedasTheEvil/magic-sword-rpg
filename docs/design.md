@@ -472,7 +472,7 @@ ones before:
 | heavy armour | x 1.5 | x 1.5, a quarter off physical damage | half off physical damage |
 | shield | x 1.5 | x 2 | half off a missile's damage |
 
-A mace's and a staff's stun (plan [monster-conditions](plan/monster-conditions.feature.draft.opus.md)): L % of the hits,
+A mace's and a staff's stun (plan [monster-conditions](plan/monster-conditions.feature.md)): L % of the hits,
 at most 30, for 2 seconds; a grandmaster's mace holds for 5 instead. The Stats page's damage box says the chance.
 
 A speed point is 2% (as Armsmaster's), all of them never below 30% of the recovery. Piercing: 2% of the target's armour
@@ -820,7 +820,7 @@ change): learned and cast by an expert of the school and above.
   or Cure Weakness helps; one that ended a night ago on the road is slept off.
 * Held Soul: health stops a point above the death; its end kills no one. Slow Mending works on the unconscious (they can
   wake), over a rest and a journey.
-* **Conditions on a monster** (plan [monster-conditions](plan/monster-conditions.feature.draft.opus.md); real seconds, not
+* **Conditions on a monster** (plan [monster-conditions](plan/monster-conditions.feature.md); real seconds, not
   saved): slowed (a half, a quarter, an eighth of its speed by rank, twice as long between two blows; in turns it strikes
   every second round), stunned and held (it stands, no blow, no shot, no spell), frightened (it flees, then comes back or
   goes home; a hit ends it), calmed (it goes home and does not notice the party; a hit on it ends it, one on its kin does

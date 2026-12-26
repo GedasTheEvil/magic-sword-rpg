@@ -1,9 +1,9 @@
-# Plan monster-conditions: by the wolves in Pagirys' south-east, the pack 45 m ahead (walk on). Eglė (4) is an expert of
+# Plan monster-conditions: by the wolves in Pagirys' south-east, the pack 25 m ahead (walk on). Eglė (4) is an expert of
 # earth and water at level 6: Z throws Heavy Feet; Bruno (3) of mind: Z Dread, Calm in his book (C); Darius (1) a master
 # with a mace, his hits stun at times (12 %).
 map pagirys
-at 420 425
-face 250
+at 462 414
+face 180
 time 11:00
 weather clear
 class 1 fighter_champion 12

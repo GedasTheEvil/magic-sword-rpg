@@ -606,25 +606,11 @@ struct TrapRow {
 // goes home, a hit on it ends it.
 enum class MonsterCondition : std::uint8_t { Turned, Wasting, Slowed, Stunned, Held, Frightened, Calmed, Count };
 constexpr size_t MONSTER_CONDITIONS = static_cast<size_t>(MonsterCondition::Count);
-constexpr std::array<const char*, MONSTER_CONDITIONS> MONSTER_CONDITION_NAMES{
-	"Turned",
-	"Wasting",
-	"Slowed",
-	"Stunned",
-	"Held",
-	"Frightened",
-	"Calmed"
-};
+constexpr std::array<const char*, MONSTER_CONDITIONS>
+	MONSTER_CONDITION_NAMES{"Turned", "Wasting", "Slowed", "Stunned", "Held", "Frightened", "Calmed"};
 // The names spells.tsv's `condition` gives those a spell can bring; the others none.
-constexpr std::array<const char*, MONSTER_CONDITIONS> MONSTER_CONDITION_IDS{
-	"turned",
-	"wasting",
-	"slowed",
-	"stunned",
-	"held",
-	"frightened",
-	"calmed"
-};
+constexpr std::array<const char*, MONSTER_CONDITIONS>
+	MONSTER_CONDITION_IDS{"turned", "wasting", "slowed", "stunned", "held", "frightened", "calmed"};
 
 // --- Spells (plan magic-normal-spells, design.md Magic) ---
 

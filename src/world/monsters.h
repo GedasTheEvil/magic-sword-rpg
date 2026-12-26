@@ -163,9 +163,9 @@ struct Monster {
 
 	void setCondition(MonsterCondition c, float seconds) { timers[static_cast<size_t>(c)] = seconds; }
 
-	// Plan monster-conditions: the condition for `seconds`, `divisor` a slow's; one already on it is renewed, never added
-	// to (the longer time, the larger divisor stay). Halved each time (HARDENED_SECONDS), a slow aside. A calm ends a
-	// fright and the other way round. False: too short (CONDITION_LEAST), it does not take.
+	// Plan monster-conditions: the condition for `seconds`, `divisor` a slow's; one already on it is renewed, never
+	// added to (the longer time, the larger divisor stay). Halved each time (HARDENED_SECONDS), a slow aside. A calm
+	// ends a fright and the other way round. False: too short (CONDITION_LEAST), it does not take.
 	bool suffer(MonsterCondition c, float seconds, float divisor = 1.f);
 
 	// A drain of `amount` health a tick for WASTE_SECONDS: one already on it is renewed, not added to (the stronger

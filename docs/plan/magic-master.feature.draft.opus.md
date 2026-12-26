@@ -1,6 +1,6 @@
 # Magic: the master-rank spells of fire, air, water and earth
 
-Status: draft 2026-12-15, size M, prio low, needs [magic-expert-effects](magic-expert-effects.feature.md), [monster-conditions](monster-conditions.feature.draft.opus.md) first.
+Status: draft 2026-12-15, size M, prio low, needs [magic-expert-effects](magic-expert-effects.feature.md), [monster-conditions](monster-conditions.feature.md) first.
 
 ## Idea
 

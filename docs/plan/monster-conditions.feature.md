@@ -1,6 +1,6 @@
 # Monster conditions: slowed, stunned, held, frightened, calmed
 
-Status: draft 2026-12-15, size M, needs [magic-expert](magic-expert.feature.md), [weapon-armour-ranks](solved/weapon-armour-ranks.feature.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, needs [magic-expert](magic-expert.feature.md), [weapon-armour-ranks](solved/weapon-armour-ranks.feature.md) first.
 
 ## Idea
 
@@ -80,7 +80,7 @@ fixed seed; the info's names.
 ## Play-test
 
 * `bin/game --play tests/play/monster-conditions.txt`: Eglė an expert of earth and water, Bruno of mind, Darius a master
-  with a mace; the wolves 45 m ahead, walk on.
+  with a mace; the wolves 25 m ahead, walk on.
 * 4 and Z, Heavy Feet: the wolf limps. 3 and Z, Dread: a wolf runs, and comes back.
 * Calm from Bruno's book (C): it goes home until hit. Knock Down from Eglė's: it stands. A second one lasts half as long.
 * Darius' mace stuns at times ("; it is stunned"); his Stats page's melee Damage says 12 %.

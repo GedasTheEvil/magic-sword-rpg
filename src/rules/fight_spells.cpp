@@ -310,7 +310,10 @@ void FightState::landAffliction(int target, const std::string& who, const Afflic
 		say(std::format("{}: {} shakes it off", who, m.row->name));
 	else
 		say(std::format("{}: {} is not {}", who, m.row->name, what));
-	LOG_INFO("fight", std::format("{}: {} {} for {:.1f} s", who, m.row->name, what, m.timers[static_cast<size_t>(a.condition)]));
+	LOG_INFO(
+		"fight",
+		std::format("{}: {} {} for {:.1f} s", who, m.row->name, what, m.timers[static_cast<size_t>(a.condition)])
+	);
 }
 
 void FightState::castTremor(const FightParty& p, int member, const SpellRow& spell, SkillLevel known) {

@@ -674,7 +674,9 @@ TEST_CASE("magic-expert-effects: the info box's words for the new effects") {
 	const auto expert = [&](const char* id) { return spellInfoBox(pt, spell(id)).ranks[1]; };
 	CHECK(expert("circle_of_flames") == "Expert: 4 + 1d4 a level damage, radius 6 m");
 	CHECK(expert("bursting_flame") == "Expert: 1d6 a level damage, radius 3 m");
-	CHECK(expert("icy_breath") == "Expert: 2 + 1d3 a level damage, reach 8 m, slowed to 1/2 of its speed for 5 minutes");
+	CHECK(
+		expert("icy_breath") == "Expert: 2 + 1d3 a level damage, reach 8 m, slowed to 1/2 of its speed for 5 minutes"
+	);
 	CHECK(expert("burning_blade") == "Expert: fire damage +3, lasts 1 hour a level, one character");
 	CHECK(expert("quickening") == "Expert: 10 speed points off every recovery, lasts 1 hour + 1 minute a level");
 	CHECK(expert("wind_wall") == "Expert: 50 % off a missile's damage, lasts 1 hour + 5 minutes a level");
@@ -694,8 +696,8 @@ TEST_CASE("monster-conditions: the info box's words; which spells may bring a co
 	const auto errors = [](const std::string& cells) {
 		MapErrors out("s.tsv");
 		parseSpells(
-			"id\tname\tschool\tmana\trecovery\ttarget\teffect\tcondition\tlength\ttext\nx\tX\tmind\t1\t1\tmonster\t" + cells +
-				"\tWhat it does.\n",
+			"id\tname\tschool\tmana\trecovery\ttarget\teffect\tcondition\tlength\ttext\nx\tX\tmind\t1\t1\tmonster\t" +
+				cells + "\tWhat it does.\n",
 			out
 		);
 		return out.all().size();

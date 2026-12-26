@@ -799,9 +799,11 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 							: std::max(bed, m.y - CLIMB_SPEED * 2.f * seconds);
 			continue;
 		}
-		for (Monster::Hardened& h : m.hardened)
-			if (h.left > 0.f && (h.left -= seconds) <= 0.f)
-				h = {};
+		for (Monster::Hardened& h : m.hardened) {
+			h.left = std::max(0.f, h.left - seconds);
+			if (h.left <= 0.f)
+				h.times = 0;
+		}
 		m.ready = std::max(0.f, m.ready - seconds);
 		if (helpless(m)) { // plan monster-conditions: it stands (a flyer hangs), a shot under way is spoilt
 			if (m.state == MonsterState::Shoot)
