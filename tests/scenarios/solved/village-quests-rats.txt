@@ -9,7 +9,8 @@ face 0
 wait 5
 key F
 wait 2
-expect npc == none
+# The first person inside is picked (plan building-screen).
+expect npc == vaidotas
 tile vaidotas
 wait 2
 expect npc == vaidotas

@@ -528,3 +528,15 @@ Features:
 * `cows-from-set`: The cows of the maps take the new cow model
 * `house-looks`: Houses new and old: fresh wood, fresh paint, weathered wood, flaked paint for every people
 * `monsters-fight-monsters`: Monsters can attack other monsters
+
+## 0.56.0 (2026-12-26)
+
+Features:
+
+* `bull`: A bull beside the cows
+* `forest-wildlife`: Forest wildlife: deer, stags and foxes
+* `wolves-hunt-deer`: Wolves hunt deer, where the party can see it
+
+Bugs:
+
+* `kill-experience-minimum`: A kill gives everyone its full experience, never divided, at least 1

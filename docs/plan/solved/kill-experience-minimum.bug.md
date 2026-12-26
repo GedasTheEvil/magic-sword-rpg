@@ -1,9 +1,9 @@
 # A kill gives everyone its full experience, never divided, at least 1
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size S, needs nothing first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size S, needs nothing first.
 
 The user, 2026-12-26: all living things give experience when killed, the minimum is 1. "XP is NEVER divided. This was not
-my decision." The split came with plan [monster-combat](solved/monster-combat.feature.md), an agent's choice.
+my decision." The split came with plan [monster-combat](monster-combat.feature.md), an agent's choice.
 
 ## Repro
 
