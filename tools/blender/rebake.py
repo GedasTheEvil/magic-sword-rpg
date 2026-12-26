@@ -6,6 +6,7 @@ on since the last export).
     python3 tools/blender/rebake.py <model.py> [--only a,b]                    # build(bake, tex_dir) + export(models_dir)
     python3 tools/blender/rebake.py <model.py> --palette COL_RINGED --stem worm_ringed [--ao 0.12]  # a boss texture
     python3 tools/blender/rebake.py <model.py> --tex-path camel_spider         # build(bake, tex_path): a monster's own
+    python3 tools/blender/rebake.py --look log_house_new_red,izba_old | all   # houses' looks (models/looks.py), new files too
     ... [--apply] [--rgb] [--with-models]
 
 Per texture: the committed file of the same name (media/textures/*/), the RGB drift (largest channel step, share of
@@ -54,6 +55,57 @@ def inner(opts):
         g["export"](objs, models_dir=models)
 
 
+def inner_looks(opts):
+    """Inside Blender: the pictures of the looks into opts' temp dir, and their models' .md3 files for the check."""
+    import bpy
+
+    sys.path.insert(0, os.path.join(HERE, "models"))
+    import looks
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    done = set()
+    for name in opts["looks"]:
+        model = looks.LOOKS[name].model
+        objs, export = looks.build(name, opts["tex"])
+        if model not in done:
+            export(objs, models_dir=opts["models"])
+            done.add(model)
+
+
+def bake_looks(names, apply):
+    """The looks' pictures, only while the script's mesh is still the committed .md3's: they share its model."""
+    sys.path.insert(0, os.path.join(HERE, "models"))
+    with open(os.path.join(HERE, "models", "looks.py")) as f:
+        known = [line.split('"')[1] for line in f if line.startswith('    "') and "Look(" in line]
+    names = known if names == "all" else names.split(",")
+    if unknown := [n for n in names if n not in known]:
+        sys.exit("rebake: no look {} (known: {})".format(", ".join(unknown), ", ".join(known)))
+    with tempfile.TemporaryDirectory(prefix="rebake_") as tmp:
+        opts = {"looks": names, "tex": os.path.join(tmp, "textures"), "models": os.path.join(tmp, "models")}
+        os.makedirs(opts["tex"])
+        os.makedirs(opts["models"])
+        blender(opts)
+        for f in sorted(os.listdir(opts["models"])):
+            c = compare_md3(os.path.join(opts["models"], f), committed("models", f))
+            if c["moved"] or c["uv"]:
+                sys.exit("rebake: {} no longer matches its .md3 ({}): the look would not fit".format(f, c["why"]))
+        out = os.path.join(REPO, "media", "textures", "decor", "buildings") if apply else os.path.join(REPO, "tmp", "looks")
+        os.makedirs(out, exist_ok=True)
+        for f in sorted(os.listdir(opts["tex"])):
+            shutil.copy(os.path.join(opts["tex"], f), out)
+            print("wrote", os.path.relpath(os.path.join(out, f), REPO))
+        if not apply:
+            print("(dry run, in tmp/looks: --apply writes them to media/)")
+
+
+def blender(opts):
+    run = subprocess.run(
+        [RENDER, "-b", "--python", os.path.abspath(__file__), "--", "--inner", json.dumps(opts)], capture_output=True, text=True
+    )
+    if run.returncode != 0 or "Traceback" in run.stderr + run.stdout:
+        sys.exit(run.stdout[-3000:] + run.stderr[-3000:] + "\nrebake: the Blender run failed")
+
+
 def committed(kind, name):
     """The committed file of that name under media/<kind>/<category>/ (in its group, plan media-groups), or None."""
     sys.path.insert(0, os.path.join(REPO, "tools"))
@@ -98,6 +150,8 @@ def compare_md3(new, old):
 
 
 def main(args):
+    if args[:1] == ["--look"] and len(args) > 1:
+        return bake_looks(args[1], "--apply" in args)
     if not args or args[0].startswith("--"):
         sys.exit(__doc__)
     flag = lambda name: args[args.index(name) + 1] if name in args else None  # noqa: E731
@@ -116,13 +170,7 @@ def main(args):
             sys.exit("--palette needs --stem (the texture's file name)")
         os.makedirs(opts["tex"])
         os.makedirs(opts["models"])
-        run = subprocess.run(
-            [RENDER, "-b", "--python", os.path.abspath(__file__), "--", "--inner", json.dumps(opts)],
-            capture_output=True,
-            text=True,
-        )
-        if run.returncode != 0 or "Traceback" in run.stderr + run.stdout:
-            sys.exit(run.stdout[-3000:] + run.stderr[-3000:] + "\nrebake: the Blender run failed")
+        blender(opts)
 
         models, uv_changed = [], False
         for f in sorted(os.listdir(opts["models"])):
@@ -164,6 +212,7 @@ def main(args):
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     if argv[:1] == ["--inner"]:
-        inner(json.loads(argv[1]))
+        opts = json.loads(argv[1])
+        inner_looks(opts) if "looks" in opts else inner(opts)
     else:
         main(argv)

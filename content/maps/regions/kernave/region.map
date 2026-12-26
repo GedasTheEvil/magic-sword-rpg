@@ -186,13 +186,13 @@ decor haystack 198 333 yaw 10
 # whose they are (plan kernave-north-wall).
 
 # decor.py place --set baltic_yard --at 306.7,278.2 --turn 6 --block yard_1
-decor tavern 309 278.2 yaw 6
-decor granary 312 266.5 yaw 6
+decor tavern_new_ochre 309 278.2 yaw 6
+decor granary_new 312 266.5 yaw 6
 # end decor.py
 
 # decor.py place --set baltic_yard_shingle --at 297.0,280.8 --turn 24 --block yard_2
-decor log_house_shingle 297 280.8 yaw 24
-decor granary 299.94 270.19 yaw 24
+decor log_house_shingle_new 297 280.8 yaw 24
+decor granary_new 299.94 270.19 yaw 24
 decor barrel 302.77 281.95 yaw 24
 # end decor.py
 
@@ -203,7 +203,7 @@ decor cart 281.33 315.48 yaw 130
 # end decor.py
 
 # decor.py place --set baltic_yard --at 284.8,329.7 --turn 128 --block yard_4
-decor smithy 284.8 329.7 yaw 128
+decor smithy_old_red 284.8 329.7 yaw 128
 decor granary 282.5 339.75 yaw 128
 # end decor.py
 
@@ -214,32 +214,32 @@ decor cart 300.4 259.91 yaw 36
 # end decor.py
 
 # decor.py place --set baltic_yard --at 279.8,265.2 --turn 34 --block yard_6
-decor log_house 279.8 265.2 yaw 34
-decor granary 269.94 262.2 yaw 34
+decor log_house_new_blue 279.8 265.2 yaw 34
+decor granary_new 269.94 262.2 yaw 34
 decor flower_bed 285.46 265.72 yaw 34
 # end decor.py
 
 # decor.py place --set baltic_yard_shingle --at 261.5,286.3 --turn 64 --block yard_7
-decor log_house_shingle 261.5 286.3 yaw 64
+decor log_house_shingle_old_red 261.5 286.3 yaw 64
 decor granary 256.93 276.28 yaw 64
 decor barrel 266.66 283.48 yaw 64
 # end decor.py
 
 # decor.py place --set baltic_yard --at 258.1,324.9 --turn 106 --block yard_8
-decor log_house 258.1 324.9 yaw 106
-decor granary 252.2 333.35 yaw 106
+decor log_house_new_red 258.1 324.9 yaw 106
+decor granary_new 252.2 333.35 yaw 106
 decor flower_bed 260.35 319.68 yaw 106
 # end decor.py
 
 # decor.py place --set baltic_yard_small --at 265.2,340.2 --turn 124 --block yard_9
-decor log_house_small 265.2 340.2 yaw 124
+decor log_house_small_new 265.2 340.2 yaw 124
 decor haystack 257.15 339 yaw 124
 decor cart 265.28 334.6 yaw 144
 # end decor.py
 
 # decor.py place --set baltic_yard_shingle --at 276.8,352.6 --turn 142 --block yard_10
-decor log_house_shingle 276.8 352.6 yaw 142
-decor granary 266.05 354.99 yaw 142
+decor log_house_shingle_new_ochre 276.8 352.6 yaw 142
+decor granary_new 266.05 354.99 yaw 142
 decor barrel 275.11 346.97 yaw 142
 # end decor.py
 
@@ -959,7 +959,7 @@ decor palisade 215.29 233.74 yaw 348.9
 decor palisade 219.52 233.92 yaw 6.2
 decor palisade 223.61 232.83 yaw 23.6
 decor duke_hall 215.88 217.88 yaw 45
-decor log_house_small 216.94 228.84 yaw 135
+decor log_house_small_old_blue 216.94 228.84 yaw 135
 decor granary 226.84 218.94 yaw 315
 decor barrel_stack 221.82 228.91 yaw 45
 decor cart 227.9 224.24 yaw 345
@@ -987,14 +987,14 @@ decor wooden_church 336.5 299 yaw 270
 # The Germanic district: along the east road's north side and a lane north from it.
 
 # decor.py place --set germanic_yard --at 360,299 --turn 0 --block german_yard_1
-decor timber_frame_house 360 299
+decor timber_frame_house_ochre 360 299
 decor barrel_stack 355.4 300.5 yaw 90
 decor cart 365 298 yaw 10
 decor flower_bed_long 362.2 303.9
 # end decor.py
 
 # decor.py place --set germanic_yard --at 375,299 --turn 0 --block german_yard_2
-decor timber_frame_house 375 299
+decor timber_frame_house_old 375 299
 decor barrel_stack 370.4 300.5 yaw 90
 decor cart 380 298 yaw 10
 decor flower_bed_long 377.2 303.9
@@ -1008,21 +1008,21 @@ decor flower_bed_long 353.1 283.2 yaw 270
 # end decor.py
 
 # decor.py place --set germanic_yard --at 358,265 --turn 270 --block german_yard_4
-decor timber_frame_house 358 265 yaw 270
+decor timber_frame_house_ochre 358 265 yaw 270
 decor barrel_stack 356.5 260.4
 decor cart 359 270 yaw 280
 decor flower_bed_long 353.1 267.2 yaw 270
 # end decor.py
 
 # decor.py place --set germanic_yard --at 339.5,281 --turn 90 --block german_yard_5
-decor timber_frame_house 339.5 281 yaw 90
+decor timber_frame_house_ochre 339.5 281 yaw 90
 decor barrel_stack 341 285.6 yaw 180
 decor cart 338.5 276 yaw 100
 decor flower_bed_long 344.4 278.8 yaw 90
 # end decor.py
 
 # decor.py place --set germanic_yard --at 339.5,265 --turn 90 --block german_yard_6
-decor timber_frame_house 339.5 265 yaw 90
+decor timber_frame_house_old_ochre 339.5 265 yaw 90
 decor barrel_stack 341 269.6 yaw 180
 decor cart 338.5 260 yaw 100
 decor flower_bed_long 344.4 262.8 yaw 90
@@ -1031,14 +1031,14 @@ decor flower_bed_long 344.4 262.8 yaw 90
 # The Slavic district: both sides of a lane from the square south-east to the post mill, and one yard by the river road.
 
 # decor.py place --set slavic_yard --at 336.3,322.4 --turn 318 --block slav_yard_1
-decor izba 336.3 322.4 yaw 318
+decor izba_red 336.3 322.4 yaw 318
 decor haystack 339.8 314.78 yaw 318
 decor cart_hay 341.43 325.67 yaw 308
 decor barrel 331.65 321.58 yaw 318
 # end decor.py
 
 # decor.py place --set slavic_yard --at 349,333.8 --turn 318 --block slav_yard_2
-decor izba 349 333.8 yaw 318
+decor izba_old_red 349 333.8 yaw 318
 decor haystack 352.5 326.18 yaw 318
 decor cart_hay 354.13 337.07 yaw 308
 decor barrel 344.35 332.98 yaw 318
@@ -1052,14 +1052,14 @@ decor barrel 329.55 335.82 yaw 138
 # end decor.py
 
 # decor.py place --set slavic_yard --at 337.6,346.4 --turn 138 --block slav_yard_4
-decor izba 337.6 346.4 yaw 138
+decor izba_new 337.6 346.4 yaw 138
 decor haystack 334.1 354.02 yaw 138
 decor cart_hay 332.47 343.13 yaw 128
 decor barrel 342.25 347.22 yaw 138
 # end decor.py
 
 # decor.py place --set slavic_yard --at 350.2,357.8 --turn 138 --block slav_yard_5
-decor izba 350.2 357.8 yaw 138
+decor izba_old 350.2 357.8 yaw 138
 decor haystack 346.7 365.42 yaw 138
 decor cart_hay 345.07 354.53 yaw 128
 decor barrel 354.85 358.62 yaw 138
@@ -1135,14 +1135,14 @@ door 335.08 178.86 screen kernave_pirtis yaw 210
 decor pier 325 162.5 yaw 180
 
 # decor.py place --set slavic_yard --at 310.5,351 --turn 270 --block slav_yard_6
-decor izba 310.5 351 yaw 270
+decor izba_old_blue 310.5 351 yaw 270
 decor haystack 318.5 348.5 yaw 270
 decor cart_hay 311.5 357 yaw 260
 decor barrel 308 347 yaw 270
 # end decor.py
 
 # The stable inside the south gate, west of the river road, its door to it (plan coach): the coach to Laumkiemis.
-decor stable 285.5 363 yaw 81.3
+decor stable_new 285.5 363 yaw 81.3
 door 287.97 363.38 screen kernave_stable yaw 261.3
 
 # plan promotion-quests: the merchant's broken cart and the church bell among the rocks, twelve metres east of the north
@@ -1160,26 +1160,26 @@ monster wolf 428 46 count 3 radius 4 wander 10
 monster wolf_grey 432 42 wander 10
 
 # decor.py place --set baltic_yard_small --at 274,246 --turn 0 --block yard_11
-decor log_house_small 274 246
+decor log_house_small_new 274 246
 decor haystack 279.5 240
 decor cart 278.6 249.2 yaw 20
 # end decor.py
 
 # decor.py place --set baltic_yard_shingle --at 290,245.5 --turn 0 --block yard_12
-decor log_house_shingle 290 245.5
-decor granary 298.3 243.6 yaw 0
+decor log_house_shingle_new_ochre 290 245.5
+decor granary_new 298.3 243.6 yaw 0
 decor barrel 294.8 248.9
 # end decor.py
 
 # decor.py place --set germanic_yard --at 340,249.5 --turn 90 --block german_yard_7
-decor timber_frame_house 340 249.5 yaw 90
+decor timber_frame_house_red 340 249.5 yaw 90
 decor barrel_stack 341.5 254.1 yaw 180
 decor cart 339 244.5 yaw 100
 decor flower_bed_long 344.9 247.3 yaw 90
 # end decor.py
 
 # decor.py place --set germanic_yard --at 360,250 --turn 270 --block german_yard_8
-decor timber_frame_house_ochre 360 250 yaw 270
+decor timber_frame_house 360 250 yaw 270
 decor barrel_stack 358.5 245.4
 decor cart 361 255 yaw 280
 decor flower_bed_long 355.1 252.2 yaw 270

@@ -94,15 +94,23 @@ A shop is found by its **sign** (plan [town-props](plan/solved/town-props.featur
 picture hanging from its arm, never letters, for few can read; Balts and Slavs hang the thing itself, the Germanic towns a painted
 board. Every open trade, inn and house of worship has one; a house that sells nothing has none. The magic guilds wear their school's sign
 on the front instead. On the market squares stand stalls with striped awnings; nobody trades behind them, the trade stays behind the doors.
-Houses (plan peoples-houses; the looks are the agent's default): a Baltic one lies low and long, its eaves to the lane, grey logs under thatch or
+Houses (plan peoples-houses; the looks are the agent's default): a Baltic one lies low and long, its eaves to the lane, logs under thatch or
 shingles, crossed horse heads at both gable ends. The others turn their gable to the lane: a Germanic one
 (`timber_frame_house`) is a tall two-storey timber frame, dark beams with lime-white infill, the upper storey jutting
-out, a steep red tile roof, a stone chimney; a Slavic one (`izba`) is of honey-coloured logs, a board roof, white carved
+out, a steep red tile roof, a stone chimney; a Slavic one (`izba`) is of logs under a board roof, white carved
 gable boards and window surrounds, blue shutters, a carved porch, one horse's head on the ridge. The Christian church
 of a town outside the Order's lands (`wooden_church`) is of tarred planks: a bell tower with a spire and a cross over
 its door, the nave, a chancel. In the Order's lands it is of dark red brick (`stone_church`, plan stone-church; the look is
 the agent's default): a massive tower and high stepped gables with whitewashed blind niches, buttresses, tall pointed
 windows, red tiles, the Order's shield (its mark, dark on white) over the door. Yards for `decor.py place`: `germanic_yard`, `slavic_yard`.
+**New and old** (the user, 2026-12-26; plan [house-looks](plan/house-looks.feature.md)): not every townsman keeps his house well. Every
+people has houses of fresh honey-coloured wood under a new roof and of grey weathered wood under a mossy one, painted and bare, in every
+town: 40 % new and painted, 20 % new and bare, 20 % old and never painted, 20 % old with the paint of long ago, pale, cracked
+and flaked. Fresh paint is on new houses only. So the wood no longer tells the people, the shape and the paint do: the Balts paint shutters and
+some of the horse heads in earthy red, ochre and a coastal blue; the Slavs in brighter blue, green or red beside white carving; the Germans' paint is the
+limewash, white (bare), ochre or red, in the old ones stained and fallen off near the ground. Next neighbours differ; a granary,
+barn or stable is as old as its house; a known owner's house fits them: the elder's, the taverns, merchants and traders new, the old widow's and
+Gedvydė's old. Guilds, halls, churches, castles, mills and bathhouses keep their one look. `tools/map/house_looks.py` gives out the looks.
 Each has a second shape and outbuildings of its own (plan peoples-outbuildings; the looks are the agent's default): Germanic a low
 `timber_frame_cottage`, its eaves to the street (craftsmen), a `merchant_house` of three storeys with a hoist in its gable (the
 square), a stable, a tithe barn on a brick foot (`barn_germanic`), a brick `storehouse_germanic` with stepped gables; Slavic a longer izba with a yard gate (`izba_long`),

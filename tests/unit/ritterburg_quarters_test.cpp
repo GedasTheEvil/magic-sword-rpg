@@ -101,9 +101,9 @@ TEST_CASE("ritterburg-quarters: no Balt's building inside the wall, a door at ev
 		CAPTURE(d.x);
 		CAPTURE(d.z);
 		if (inTheWall(d.x, d.z))
-			for (const char* baltic :
+			for (const char* baltic : // whatever its look (plan house-looks)
 				 {"log_house", "log_house_small", "log_house_shingle", "stable", "barn", "granary", "fence"})
-				CHECK(d.id != baltic);
+				CHECK(town().tables.decorRow(d.id)->model != baltic);
 		if (!isHouse(d.id))
 			continue;
 		houses++;

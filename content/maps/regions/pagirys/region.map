@@ -56,15 +56,15 @@ edge north kernave 5
 # track past the grove to the ford and the bog) and north-west (the road to the hill fort). Since plan laumkiemis-yard the south
 # lane goes on to the pier, the fort's road comes down into the yard's lane, a path leads to the stable's door; the hill fort's sides
 # are turf, rock only by the bat cave and in small patches (painted with a script not kept).
-decor log_house_elder 230 252.3
-decor tavern 246.29 258.74 yaw 325
+decor log_house_elder_new_red 230 252.3
+decor tavern_new_ochre 246.29 258.74 yaw 325
 decor smithy 255.92 290.42 yaw 252
-decor log_house_small 247.13 302.42 yaw 220
-decor log_house 214.9 304.38 yaw 146
-decor log_house_shingle 206.4 295.62 yaw 120
-decor log_house_small 206.25 269.9 yaw 63
+decor log_house_small_new 247.13 302.42 yaw 220
+decor log_house_new_red 214.9 304.38 yaw 146
+decor log_house_shingle_new 206.4 295.62 yaw 120
+decor log_house_small_old_blue 206.25 269.9 yaw 63
 # Brother Anselm's lone house on the river road north (plan languages), its door to the road.
-decor log_house_small 274 112 yaw 90
+decor log_house_small_old_blue 274 112 yaw 90
 decor well_sweep 230 282 yaw 30
 # Five kitchen gardens behind the houses (plan laumkiemis-yard; until then five stubs of fence): 8 x 6 m of split rails round a dug
 # bed (surface `field`), one piece left out as the way in from the house.
@@ -112,7 +112,7 @@ decor fence 262.13 287.98 yaw 162
 # interiors); a haystack.
 decor granary 192 268
 decor barn 176 264
-decor barn 182 302 yaw 180
+decor barn_new 182 302 yaw 180
 decor haystack 168 312 yaw 20
 decor haystack 197 252 yaw 70
 # The village props (plan village-props): the smock mill on the rise north of the barns, open to the wind, its sails
@@ -121,7 +121,7 @@ decor haystack 197 252 yaw 70
 # carts by the barn and the granary, a hay cart where the west road leaves the fields.
 decor windmill 186 194 yaw 25
 decor windmill_sails 186 194 yaw 25
-decor stable 246.5 320 yaw 270
+decor stable_new 246.5 320 yaw 270
 # Its horses (plan laumkiemis-yard): two at the rail, the coach to Kernavė beside it, its horse in the shafts (3.15 m out of the wagon's
 # front, the wagon's yaw + 180), all behind the start's back; the horseshoe, the tavern's mug, the smithy's anvil.
 decor coach 242.6 329.6 yaw 270

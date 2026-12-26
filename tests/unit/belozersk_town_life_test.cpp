@@ -97,7 +97,7 @@ TEST_CASE("belozersk-town-life: every izba has a door, the houses are of several
 		CAPTURE(d.x);
 		CAPTURE(d.z);
 		houses++;
-		plain += d.id == "izba" ? 1 : 0;
+		plain += d.id == "izba" ? 1 : 0; // the blue one, new (plan house-looks)
 		const PlanPoint front = onMap(d, 0.f, 4.15f);
 		CHECK(std::ranges::any_of(town.region.text.doors, [&](const RegionDoor& door) {
 			return std::hypot(door.x - front.x, door.z - front.z) < 0.2f;
@@ -106,7 +106,7 @@ TEST_CASE("belozersk-town-life: every izba has a door, the houses are of several
 	CHECK(houses == 28);
 	CHECK(plain * 2 <= houses + 2);
 	CHECK(std::ranges::none_of(town.region.text.decor, [](const PlacedDecor& d) {
-		return d.id == "granary" || d.id == "stable"; // the Balts' kinds
+		return d.id.starts_with("granary") || d.id == "stable" || d.id == "stable_new"; // the Balts' kinds
 	}));
 }
 

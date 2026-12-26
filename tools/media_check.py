@@ -10,6 +10,7 @@ media/textures/items/weapons/dagger.png); a building's texture has its normal ma
 (and, with fieldstones, their edges <name>_e.png), its model its detail map <name>.detail. A new file lands loose in its folder (the tools write there); move it to
 its group with git mv."""
 import os
+import re
 import sys
 
 GROUPS = {
@@ -56,9 +57,11 @@ def stems(folder):
 
 
 def recoloured(name, names):
-    """A model's texture in another colour, `<model>_<colour>` (tools/textures/house_colours.py): it shares the model's."""
-    model = name.rpartition("_")[0]
-    return model in names and model + "_n" in names
+    """A model's texture in another colour, `<model>_<colour>` (tools/textures/house_colours.py), or its look,
+    `<model>_<new|old>[_<paint>]` (plan house-looks; tools/blender/models/looks.py): it shares the model's."""
+    colour = name.rpartition("_")[0]
+    look = re.sub(r"_(new|old)(_[a-z]+)?$", "", name)
+    return any(model != name and model in names and model + "_n" in names for model in (colour, look))
 
 
 def check(root):

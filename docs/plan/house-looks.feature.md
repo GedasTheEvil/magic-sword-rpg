@@ -1,6 +1,6 @@
 # Houses new and old: fresh wood, fresh paint, weathered wood, flaked paint for every people
 
-Status: draft 2026-12-26, size L, needs nothing first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size L, needs nothing first.
 
 ## Idea
 

@@ -115,35 +115,35 @@ decor barrel_stack 274.5 259 yaw 90
 decor barrel 275.2 256.4
 # The townspeople's houses, their gables to the streets, in three colours: the main street from gate to gate, the square, the
 # street to the east gate, the lane under the west wall.
-decor timber_frame_house 282 274 yaw 90
-decor timber_frame_house_ochre 282 283 yaw 90
-decor timber_frame_house 282 292.4 yaw 90
-decor timber_frame_house_red 298 274 yaw 270
-decor timber_frame_house_ochre 298 283 yaw 270
+decor timber_frame_house_ochre 282 274 yaw 90
+decor timber_frame_house_old_red 282 283 yaw 90
+decor timber_frame_house_red 282 292.4 yaw 90
+decor timber_frame_house_old 298 274 yaw 270
+decor timber_frame_house 298 283 yaw 270
 decor merchant_house 266 237 yaw 90
-decor merchant_house 266 246 yaw 90
+decor merchant_house_old 266 246 yaw 90
 decor merchant_house 266 255 yaw 90
 decor timber_frame_house_ochre 277 226 yaw 0
-decor timber_frame_house_red 303 226 yaw 0
+decor timber_frame_house_old 303 226 yaw 0
 decor timber_frame_house 312 226 yaw 0
-decor timber_frame_house_ochre 282 207.4 yaw 90
-decor timber_frame_house 298 207.4 yaw 270
-decor timber_frame_house_red 282 216.4 yaw 90
+decor timber_frame_house_red 282 207.4 yaw 90
+decor timber_frame_house_old_ochre 298 207.4 yaw 270
+decor timber_frame_house_old 282 216.4 yaw 90
 decor timber_frame_house_ochre 298 216.4 yaw 270
-decor timber_frame_house 314 266.2 yaw 180
+decor timber_frame_house_old_red 314 266.2 yaw 180
 decor timber_frame_house_red 323 266.2 yaw 180
-decor timber_frame_house 332 266.2 yaw 180
-decor timber_frame_house_ochre 341 266.2 yaw 180
-decor timber_frame_house_red 236 214 yaw 90
+decor timber_frame_house_old_red 332 266.2 yaw 180
+decor timber_frame_house_old 341 266.2 yaw 180
+decor timber_frame_house_ochre 236 214 yaw 90
 decor timber_frame_cottage 236 223 yaw 90
-decor timber_frame_house_ochre 236 241 yaw 90
-decor timber_frame_cottage_ochre 236 250 yaw 90
-decor timber_frame_house_red 236 259 yaw 90
-decor timber_frame_house_ochre 236 277 yaw 90
+decor timber_frame_house_red 236 241 yaw 90
+decor timber_frame_cottage_old 236 250 yaw 90
+decor timber_frame_house_old_ochre 236 259 yaw 90
+decor timber_frame_house_red 236 277 yaw 90
 decor timber_frame_cottage 236 286 yaw 90
 decor timber_frame_cottage_ochre 252 221 yaw 270
-decor timber_frame_cottage 252 238 yaw 270
-decor timber_frame_house_ochre 252 278 yaw 270
+decor timber_frame_cottage_old_ochre 252 238 yaw 270
+decor timber_frame_house_old_ochre 252 278 yaw 270
 decor timber_frame_cottage_ochre 252 287 yaw 270
 # The stable inside the south gate, its door to the street: the coach to Kernavė.
 decor stable_germanic 298.6 294.4 yaw 270
@@ -362,7 +362,7 @@ decor rail_fence 339 246 yaw 90
 decor rail_fence_long 331 248
 decor rail_fence 337 248
 # Under the east wall a smith's cottage and his yard: wood, barrels, a cart to mend.
-decor timber_frame_cottage 347.4 227 yaw 270
+decor timber_frame_cottage_ochre 347.4 227 yaw 270
 decor board_fence_short 344 222 yaw 270
 decor board_fence_long 348 219 yaw 180
 decor board_fence 344 232.5 yaw 270
@@ -397,8 +397,8 @@ decor board_fence_long 337 284
 decor board_fence_short 342 284
 decor board_fence 347 284
 decor board_fence_short 350 284
-decor timber_frame_cottage 314 292.5 yaw 180
-decor timber_frame_cottage_ochre 327 292.5 yaw 180
+decor timber_frame_cottage_ochre 314 292.5 yaw 180
+decor timber_frame_cottage_old 327 292.5 yaw 180
 decor board_fence_long 304 293 yaw 270
 decor board_fence_long 304 301 yaw 270
 decor board_fence 306 289 yaw 180
@@ -534,13 +534,13 @@ door 327 288.6 screen order_weaver_house yaw 0
 walker veit 336 286.4 path 306,286.4;306,272
 
 # decor.py place --set baltic_yard --at 404,257 --turn 346 --block village_1
-decor log_house 404 257 yaw 346
-decor granary 399.63 247.67 yaw 346
+decor log_house_new_blue 404 257 yaw 346
+decor granary_new 399.63 247.67 yaw 346
 decor flower_bed 407.4 261.56 yaw 346
 # end decor.py
 
 # decor.py place --set baltic_yard_small --at 424,262.5 --turn 342 --block village_2
-decor log_house_small 424 262.5 yaw 342
+decor log_house_small_new_red 424 262.5 yaw 342
 decor haystack 431.08 258.49 yaw 342
 decor cart 427.39 266.96 yaw 2
 # end decor.py
@@ -552,19 +552,19 @@ decor barrel 464.18 282.45 yaw 338
 # end decor.py
 
 # decor.py place --set baltic_yard_small --at 410,284.5 --turn 166 --block village_4
-decor log_house_small 410 284.5 yaw 166
+decor log_house_small_new_ochre 410 284.5 yaw 166
 decor haystack 403.21 288.99 yaw 166
 decor cart 406.31 280.28 yaw 186
 # end decor.py
 
 # decor.py place --set baltic_yard --at 428,293.5 --turn 157 --block village_5
-decor log_house 428 293.5 yaw 157
-decor granary 430.86 303.4 yaw 157
+decor log_house_new 428 293.5 yaw 157
+decor granary_new 430.86 303.4 yaw 157
 decor flower_bed 425.36 288.47 yaw 157
 # end decor.py
 
 # decor.py place --set baltic_yard_small --at 447,301 --turn 157 --block village_6
-decor log_house_small 447 301 yaw 157
+decor log_house_small_old_blue 447 301 yaw 157
 decor haystack 439.59 304.37 yaw 157
 decor cart 444.02 296.26 yaw 177
 # end decor.py

@@ -370,9 +370,9 @@ def planks_material(axis, col="plank", name=None):
     return mat
 
 
-def shingle_material(axis):
-    """Silver-grey aspen shingles in rows along `axis` (the ridge's), each row offset by half a shingle."""
-    mat, nt = fresh("village_shingle_" + axis)
+def shingle_material(axis, col="shingle"):
+    """Silver-grey aspen shingles in rows along `axis` (the ridge's), each row offset by half a shingle; `col`: others' colours."""
+    mat, nt = fresh("village_%s_%s" % (col, axis))
     new, link = nt.nodes.new, nt.links.new
     coord = new("ShaderNodeTexCoord")
     mp = new("ShaderNodeMapping")
@@ -386,16 +386,16 @@ def shingle_material(axis):
     brick.inputs["Brick Width"].default_value = 0.16
     brick.inputs["Row Height"].default_value = 0.2
     brick.inputs["Bias"].default_value = 0.0
-    brick.inputs["Color1"].default_value = (*COL["shingle"], 1)
-    brick.inputs["Color2"].default_value = (*COL["shingle_pale"], 1)
-    brick.inputs["Mortar"].default_value = (*COL["shingle_dark"], 1)
+    brick.inputs["Color1"].default_value = (*COL[col], 1)
+    brick.inputs["Color2"].default_value = (*COL[col + "_pale"], 1)
+    brick.inputs["Mortar"].default_value = (*COL[col + "_dark"], 1)
     link(mp.outputs["Vector"], brick.inputs["Vector"])
     grain = noise_ramp(nt, coord, 3.0, 5.0, (0.35, 0.75), (0.65, 1.1), stretch=(6, 6, 6), rough=0.6)
     moss = noise_ramp(nt, coord, 0.7, 3.0, (0.5, 1.0), (0.7, 0.75))
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], moss.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (common.joints(nt, brick, 0.02), 0.012), (grain.outputs["Color"], 0.006))
-    common.detail(mat, "shingle", cell=(0.16, 0.2), joint=COL["shingle_dark"], body=[(a + b) / 2 for a, b in zip(COL["shingle"], COL["shingle_pale"])], rows=axis)
+    common.detail(mat, "shingle", cell=(0.16, 0.2), joint=COL[col + "_dark"], body=[(a + b) / 2 for a, b in zip(COL[col], COL[col + "_pale"])], rows=axis)
     return mat
 
 
@@ -481,9 +481,9 @@ def shingle_wall_material():
     return mat
 
 
-def roof_tile_material():
-    """Red clay tiles on a roof slab, in rows along its "pattern" uv (u along the ridge, v down the slope, metres)."""
-    mat, nt = fresh("village_roof_tile")
+def roof_tile_material(col="tile", name="roof_tile"):
+    """Red clay tiles on a roof slab, in rows along its "pattern" uv (u along the ridge, v down the slope, metres); `col`: others' colours."""
+    mat, nt = fresh("village_" + name)
     new, link = nt.nodes.new, nt.links.new
     uv = new("ShaderNodeUVMap")
     uv.uv_map = "pattern"
@@ -494,9 +494,9 @@ def roof_tile_material():
     brick.inputs["Brick Width"].default_value = 0.22
     brick.inputs["Row Height"].default_value = 0.24
     brick.inputs["Bias"].default_value = 0.0
-    brick.inputs["Color1"].default_value = (*COL["tile"], 1)
-    brick.inputs["Color2"].default_value = (*COL["tile_pale"], 1)
-    brick.inputs["Mortar"].default_value = (*COL["tile_dark"], 1)
+    brick.inputs["Color1"].default_value = (*COL[col], 1)
+    brick.inputs["Color2"].default_value = (*COL[col + "_pale"], 1)
+    brick.inputs["Mortar"].default_value = (*COL[col + "_dark"], 1)
     link(uv.outputs["UV"], brick.inputs["Vector"])
     coord = new("ShaderNodeTexCoord")
     grain = noise_ramp(nt, coord, 4.0, 5.0, (0.35, 0.75), (0.65, 1.12), rough=0.6)
@@ -504,13 +504,13 @@ def roof_tile_material():
     out = multiply(nt, brick.outputs["Color"], [grain.outputs["Color"], stain.outputs["Color"]])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (common.row_steps(nt, uv.outputs["UV"], 0.24), 0.03), (common.joints(nt, brick, 0.03), 0.012))
-    common.detail(mat, "tile", cell=(0.22, 0.24), joint=COL["tile_dark"], body=[(a + b) / 2 for a, b in zip(COL["tile"], COL["tile_pale"])])
+    common.detail(mat, "tile", cell=(0.22, 0.24), joint=COL[col + "_dark"], body=[(a + b) / 2 for a, b in zip(COL[col], COL[col + "_pale"])])
     return mat
 
 
-def roof_board_material():
-    """Boards running down a roof slab, their seams along its "pattern" uv (u along the ridge, metres)."""
-    mat, nt = fresh("village_roof_board")
+def roof_board_material(col="board", name="roof_board"):
+    """Boards running down a roof slab, their seams along its "pattern" uv (u along the ridge, metres); `col`: others' colours."""
+    mat, nt = fresh("village_" + name)
     new, link = nt.nodes.new, nt.links.new
     uv = new("ShaderNodeUVMap")
     uv.uv_map = "pattern"
@@ -534,7 +534,7 @@ def roof_board_material():
         return colour_ramp(nt, tex.outputs["Fac"], [lo, hi])
 
     grain = streaks(2.5, 10.0, 0.35, (0.25, (0.15,) * 3), (0.75, (0.85,) * 3))
-    out = colour_ramp(nt, grain, [(0.0, COL["board_dark"]), (0.45, COL["board"]), (1.0, COL["board_pale"])])
+    out = colour_ramp(nt, grain, [(0.0, COL[col + "_dark"]), (0.45, COL[col]), (1.0, COL[col + "_pale"])])
     board = streaks(1.0, 5.0, 0.05, (0.35, (0.65,) * 3), (0.65, (1.3,) * 3))
     out = multiply(nt, out, [seam, board])
     link(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
@@ -3570,8 +3570,9 @@ BUILDERS = {
 # ---------------------------------------------------------------- build and export
 
 
-def build(bake=True, tex_dir=None, only=None):
-    """Returns {name: obj}; each obj gets obj["texture"] = image name when baked."""
+def build(bake=True, tex_dir=None, only=None, builder=Builder, picture=None):
+    """Returns {name: obj}; each obj gets obj["texture"] = image name when baked. builder, picture: a house look's (looks.py):
+    what puts the parts together, and the name of the baked file (one model in `only`)."""
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
     coll = common.clear_collection(COLL)
@@ -3580,7 +3581,7 @@ def build(bake=True, tex_dir=None, only=None):
     for k, name in enumerate(MODELS):
         if only and name not in only:
             continue
-        b = Builder()
+        b = builder()
         BUILDERS[name](b, M)
         obj = common.finish_mesh(b, coll, name)
         obj.data.set_sharp_from_angle(angle=math.radians(SHARP.get(name, 60)))
@@ -3591,7 +3592,7 @@ def build(bake=True, tex_dir=None, only=None):
             v.co = co
         if bake:
             out = tex_dir or bpy.app.tempdir or "/tmp"
-            tex = common.bake_texture(obj, os.path.join(out, "%s.png" % name), TEX_SIZE.get(name, 1024), name, ao_distance=0.6)
+            tex = common.bake_texture(obj, os.path.join(out, "%s.png" % (picture or name)), TEX_SIZE.get(name, 1024), name, ao_distance=0.6)
             common.use_baked_material(obj, tex)
             obj["texture"] = tex.name
         objs[name] = obj

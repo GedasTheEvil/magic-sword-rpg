@@ -1,0 +1,6 @@
+# Plan house-looks: Medvėgalis' village, on the lane between the houses, new and old side by side.
+map medvegalis
+at 385 318
+face 60
+time 11:00
+weather clear

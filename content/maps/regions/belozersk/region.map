@@ -137,7 +137,7 @@ decor kremlin_tower 280.6 190 yaw 270
 decor kremlin_tower 280.6 209.2 yaw 315
 decor kremlin_terem 303 182
 decor kremlin_church 315.8 192.5
-decor izba_red 290.5 188
+decor izba_new 290.5 188
 decor ambar 289.5 199.5 yaw 90
 decor well_sweep 298 196
 decor barrel_stack 293.2 195.4
@@ -875,7 +875,7 @@ decor pier 207.5 173.5 yaw 197
 
 # plan promotion-quests: the old hunter Tikhon's izba in the glade over the ford, and west of it, on the rise in the
 # thick of the spruces, the old bear among his rocks.
-decor izba 449 82 yaw 0
+decor izba_new 449 82 yaw 0
 door 449 86.15 screen hunter_house yaw 180
 decor barrel 452.9 85.2 yaw 20
 decor rock_tall 380.2 40.6 yaw 40
@@ -897,7 +897,7 @@ door 290.49 286.02 screen belozersk_smithy yaw 314
 # (surface `field`). Fences: board_fence 4 m, board_fence_short 2 m, end to end; written once by a script, now edited by hand.
 # The west street, north side
 # yard_7: red shutters
-decor izba_red 211.4 264.2 yaw 3
+decor izba_new 211.4 264.2 yaw 3
 decor board_fence 206 266.3
 decor board_fence_short 209 266.3
 decor board_fence_short 220 266.3
@@ -910,7 +910,7 @@ decor board_fence_short 238.45 266.3
 decor haystack 227.82 255.39 yaw 2
 decor barrel 226.4 261.7 yaw 2
 # yard_5: 
-decor izba 250 262.9
+decor izba_old_blue 250 262.9
 decor board_fence_short 240.45 266.3
 decor board_fence_short 246 266.3
 decor board_fence 256 266.3
@@ -919,11 +919,11 @@ decor haystack 247.5 254.9
 decor barrel 254.1 261.3
 decor woodpile 251.2 258.5 yaw 180
 # yard_4: green shutters
-decor izba_green 269.2 263 yaw 359
+decor izba_old 269.2 263 yaw 359
 decor board_fence_short 259 266.3
 decor board_fence_short 265.2 266.3
 decor board_fence_short 273 266.3
-decor ambar 270.9 254.05 yaw 359
+decor ambar_old 270.9 254.05 yaw 359
 decor barrel 264.9 261.4 yaw 89
 # the fences between the yards and behind them
 decor board_fence_long 204 262.3 yaw 90
@@ -948,21 +948,21 @@ decor board_fence 270 250.3 yaw 180
 decor board_fence_short 273 250.3 yaw 180
 # The west street, south side
 # yard_8: Putyata's
-decor izba_red 256 283.9 yaw 180
+decor izba 256 283.9 yaw 180
 decor board_fence 262 281.2 yaw 180
 decor board_fence_short 259 281.2 yaw 180
 decor board_fence_short 247.5 281.2 yaw 180
 decor haystack 258.5 291.9 yaw 180
 decor barrel 260.2 285.5 yaw 180
 # yard_9: 
-decor izba 237.3 284.1 yaw 181
+decor izba_old 237.3 284.1 yaw 181
 decor board_fence_long 242.5 281.2 yaw 180
 decor board_fence_short 229 281.2 yaw 180
 decor haystack 239.94 292.06 yaw 181
 decor barrel 241.5 285.7 yaw 181
 decor woodpile 236.18 288.52 yaw 1
 # yard_10: the candle maker's
-decor izba_green 218.5 284.8 yaw 183
+decor izba 218.5 284.8 yaw 183
 decor board_fence_short 227 281.2 yaw 180
 decor board_fence_long 212 281.2 yaw 180
 decor ambar 215.98 293.94 yaw 183
@@ -985,20 +985,20 @@ decor board_fence_long 220 297.2
 decor board_fence_long 212 297.2
 # The east street, south side
 # yard_13: 
-decor izba 381.9 293.2 yaw 177
+decor izba_green 381.9 293.2 yaw 177
 decor board_fence_long 387.84 290.78 yaw 174.6
 decor board_fence_short 373.35 289.41 yaw 174.6
 decor ambar 378.43 302.03 yaw 177
 decor barrel 386.03 295.2 yaw 267
 # yard_12: the longer izba
-decor izba_long 362.5 291.6 yaw 174
+decor izba_long_old_blue 362.5 291.6 yaw 174
 decor board_fence_short 371.36 289.22 yaw 174.6
 decor board_fence_short 354.99 287.68 yaw 174.6
 decor haystack 364.15 299.82 yaw 174
 decor barrel 366.53 293.59 yaw 174
 decor woodpile 360.64 297.84 yaw 354
 # yard_11: red shutters
-decor izba_red 343.5 289.6 yaw 174
+decor izba_old_red 343.5 289.6 yaw 174
 decor board_fence_short 352.99 287.49 yaw 174.6
 decor board_fence_short 347.76 286.99 yaw 174.6
 decor board_fence 338.06 286.08 yaw 174.6
@@ -1023,14 +1023,14 @@ decor board_fence_long 346.51 302.95 yaw 354.6
 decor board_fence_long 338.55 302.19 yaw 354.6
 # The east street, north side
 # yard_14: Milava's
-decor izba_green 350.8 269.3 yaw 354
+decor izba_old 350.8 269.3 yaw 354
 decor board_fence 345.5 271.98 yaw 354.2
 decor board_fence_short 358.83 273.33 yaw 354.2
 decor haystack 349.15 261.08 yaw 354
 decor barrel 346.78 267.28 yaw 354
 decor woodpile 352.45 265.05 yaw 174
 # yard_15: 
-decor izba 369.5 271.2 yaw 355
+decor izba_red 369.5 271.2 yaw 355
 decor board_fence_long 363.81 273.84 yaw 354.2
 decor board_fence_short 378.33 275.31 yaw 354.2
 decor board_fence_short 373.16 274.79 yaw 354.2
@@ -1058,21 +1058,21 @@ decor board_fence 374.77 260.88 yaw 174.2
 decor board_fence 378.75 261.28 yaw 174.2
 # The south street, west side; the fields behind share the fence
 # yard_20: 
-decor izba_green 296 357.5 yaw 89
+decor izba_new 296 357.5 yaw 89
 decor board_fence_long 295 363 yaw 90
 decor haystack 287.96 359.86 yaw 89
 decor barrel 292.6 361.7 yaw 89
 # yard_18: Nekras'
-decor izba_red 295.2 340.3 yaw 99
+decor izba_old_blue 295.2 340.3 yaw 99
 decor board_fence_long 295 345.5 yaw 90
 decor board_fence_short 295 332.5 yaw 90
 decor haystack 287.69 344.02 yaw 99
 decor barrel 292.6 344.5 yaw 99
 # yard_16: 
-decor izba 292.2 321 yaw 96
+decor izba_old 292.2 321 yaw 96
 decor board_fence_long 295 327.5 yaw 90
 decor board_fence_short 295 312 yaw 90
-decor ambar 283.4 318.96 yaw 96
+decor ambar_old 283.4 318.96 yaw 96
 decor barrel 290.6 325.3 yaw 186
 # the fences between the yards and behind them
 decor board_fence_long 291 367 yaw 180
@@ -1103,14 +1103,14 @@ decor haystack 321.04 318.14 yaw 277
 decor barrel 317.4 325.7 yaw 277
 decor woodpile 317.91 322.25 yaw 97
 # yard_19: the boat builder's
-decor izba 316.3 340.5 yaw 276
+decor izba_new 316.3 340.5 yaw 276
 decor board_fence_short 315 332 yaw 270
 decor board_fence_long 315 348.5 yaw 270
 decor board_fence_short 315 343.5 yaw 270
 decor ambar 325.56 342.54 yaw 276
 decor barrel 318 344.8 yaw 6
 # yard_21: red shutters
-decor izba_red 316.8 361.2 yaw 267
+decor izba_old 316.8 361.2 yaw 267
 decor board_fence_short 315 353.5 yaw 270
 decor board_fence_long 315 367 yaw 270
 decor haystack 324.92 359.12 yaw 267
@@ -1143,35 +1143,35 @@ decor ambar 324.1 251.85 yaw 322
 decor barrel_stack 311.96 255.06 yaw 52
 decor sign_mug 315.43 263.61 yaw 322
 # yard_2: Zavid's stores
-decor izba 320.2 286.9 yaw 233
+decor izba_red 320.2 286.9 yaw 233
 decor ambar 325.58 294.71 yaw 233
 decor barrel_stack 322.17 282.62 yaw 323
 decor cart 316.15 290.61 yaw 248
 decor sign_pelt 317.53 281.13 yaw 233
 # yard_3: Kuzma's forge
-decor izba 287.5 288.9 yaw 134
+decor izba_red 287.5 288.9 yaw 134
 decor ambar 278.94 292.99 yaw 134
 decor barrel_stack 291.41 291.51 yaw 224
 decor sign_anvil 290.43 283.29 yaw 134
 # The landing's lane
 # yard_22: 
-decor izba 251.3 235.9 yaw 127
+decor izba_green 251.3 235.9 yaw 127
 decor ambar 242.31 238.92 yaw 127
 decor barrel_stack 254.87 238.97 yaw 217
 decor cart 248.85 230.99 yaw 142
 # yard_23: Gostomysl's, his nets behind the yard gate
-decor izba_long 240.7 217.7 yaw 115
+decor izba_long_old 240.7 217.7 yaw 115
 decor haystack 234.51 223.35 yaw 115
 decor barrel 244.66 220.27 yaw 115
 decor net_rack 235.2 214.19 yaw 115
 # yard_24: 
-decor izba 282 237.9 yaw 317
+decor izba_new 282 237.9 yaw 317
 decor haystack 285.63 230.34 yaw 317
 decor barrel 277.37 237 yaw 317
 decor cart_hay 287.07 241.26 yaw 307
 # yard_25: red shutters
-decor izba_red 270.4 226.1 yaw 309
-decor ambar 279.28 222.77 yaw 309
+decor izba_old_red 270.4 226.1 yaw 309
+decor ambar_old 279.28 222.77 yaw 309
 decor barrel_stack 266.73 223.15 yaw 39
 # yard_26: green shutters
 decor izba_green 260.1 212 yaw 295

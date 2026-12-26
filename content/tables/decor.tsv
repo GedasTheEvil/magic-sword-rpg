@@ -39,6 +39,8 @@
 # (0.3 m each, the step in front) and the porch posts; the wooden church with its bell tower (first: the door is in it),
 # the nave and the chancel.
 # timber_frame_house_ochre, _red (plan order-town): the same house in other limewash (tools/textures/house_colours.py).
+# The looks of the houses (plan house-looks, tools/blender/models/looks.py): <model>_new fresh wood, _new_<paint> painted, _old
+# weathered, _old_<paint> flaked; the model's box and windows. Which stands where: tools/map/house_looks.py.
 # The outbuildings and second house shapes (plan peoples-outbuildings, tools/blender/models/outbuildings.py): each blocks with
 # its walls, the front face where the building has it that it takes the place of (stable, barn, granary's hut,
 # timber_frame_house, izba), so a map swaps the id; the stables' open bays are shut by bars, their hitching rail the Baltic one's; the merchant's
@@ -91,13 +93,32 @@ bush_hazel	Hazel	bush_hazel				1.0 1.0 0.9
 fern	Fern	fern				none
 roots_hanging	Roots	roots_hanging				none
 log_house	Log house	log_house				6.5 5.0 2.4			home
+log_house_new	Log house	log_house	log_house_new			6.5 5.0 2.4			home
+log_house_new_red	Log house	log_house	log_house_new_red			6.5 5.0 2.4			home
+log_house_new_blue	Log house	log_house	log_house_new_blue			6.5 5.0 2.4			home
+log_house_old_ochre	Log house	log_house	log_house_old_ochre			6.5 5.0 2.4			home
 log_house_small	Log house	log_house_small				5.1 4.3 2.2			home
+log_house_small_new	Log house	log_house_small	log_house_small_new			5.1 4.3 2.2			home
+log_house_small_new_ochre	Log house	log_house_small	log_house_small_new_ochre			5.1 4.3 2.2			home
+log_house_small_new_red	Log house	log_house_small	log_house_small_new_red			5.1 4.3 2.2			home
+log_house_small_old_blue	Log house	log_house_small	log_house_small_old_blue			5.1 4.3 2.2			home
 log_house_shingle	Log house	log_house_shingle				7.5 5.5 2.5			home
+log_house_shingle_new	Log house	log_house_shingle	log_house_shingle_new			7.5 5.5 2.5			home
+log_house_shingle_new_blue	Log house	log_house_shingle	log_house_shingle_new_blue			7.5 5.5 2.5			home
+log_house_shingle_new_ochre	Log house	log_house_shingle	log_house_shingle_new_ochre			7.5 5.5 2.5			home
+log_house_shingle_old_red	Log house	log_house_shingle	log_house_shingle_old_red			7.5 5.5 2.5			home
 log_house_elder	Elder's house	log_house_elder				9.5 6.5 2.7; 2.8 2.0 0.3 0 4.13; 0.25 0.25 2.3 -1.3 5.0; 0.25 0.25 2.3 1.3 5.0			home
+log_house_elder_new_red	Elder's house	log_house_elder	log_house_elder_new_red			9.5 6.5 2.7; 2.8 2.0 0.3 0 4.13; 0.25 0.25 2.3 -1.3 5.0; 0.25 0.25 2.3 1.3 5.0			home
 smithy	Smithy	smithy		brazier	-1.2 0.88 -1.65	6.5 0.4 2.5 0 -2.5; 0.4 5.5 2.5 -3 0; 0.4 5.5 2.5 3 0; 1.4 1.1 0.95 -1.2 -1.65; 0.6 0.9 0.9 -2.35 -1.65; 0.8 0.4 0.8 0.94 -0.2; 0.8 0.8 0.55 2.0 -0.9
+smithy_new	Smithy	smithy	smithy_new	brazier	-1.2 0.88 -1.65	6.5 0.4 2.5 0 -2.5; 0.4 5.5 2.5 -3 0; 0.4 5.5 2.5 3 0; 1.4 1.1 0.95 -1.2 -1.65; 0.6 0.9 0.9 -2.35 -1.65; 0.8 0.4 0.8 0.94 -0.2; 0.8 0.8 0.55 2.0 -0.9
+smithy_old_red	Smithy	smithy	smithy_old_red	brazier	-1.2 0.88 -1.65	6.5 0.4 2.5 0 -2.5; 0.4 5.5 2.5 -3 0; 0.4 5.5 2.5 3 0; 1.4 1.1 0.95 -1.2 -1.65; 0.6 0.9 0.9 -2.35 -1.65; 0.8 0.4 0.8 0.94 -0.2; 0.8 0.8 0.55 2.0 -0.9
 tavern	Tavern	tavern				12.5 7.0 2.7; 1.1 0.3 0.47 -1.5 3.68; 1.1 0.3 0.47 1.5 3.68			late
+tavern_new_ochre	Tavern	tavern	tavern_new_ochre			12.5 7.0 2.7; 1.1 0.3 0.47 -1.5 3.68; 1.1 0.3 0.47 1.5 3.68			late
+tavern_old_blue	Tavern	tavern	tavern_old_blue			12.5 7.0 2.7; 1.1 0.3 0.47 -1.5 3.68; 1.1 0.3 0.47 1.5 3.68			late
 granary	Granary	granary				5.5 5.45 2.8 0 0.67
+granary_new	Granary	granary	granary_new			5.5 5.45 2.8 0 0.67
 barn	Barn	barn				10.4 7.4 3.2
+barn_new	Barn	barn	barn_new			10.4 7.4 3.2
 well_sweep	Sweep well	well_sweep				1.4 1.4 0.75; 0.4 0.4 3 -2.2 0
 altar	Fire altar	altar		brazier	0 1.12 0	1.9 1.9 1.6
 pier	Pier	pier				1.7 8.1 0.35 0 3.95
@@ -111,6 +132,7 @@ windmill_sails	Windmill	windmill_sails	windmill			none		6.7
 windmill_post	Windmill	windmill_post_still	windmill_post			4.8 4.8 3.7; 1.0 4.2 3.7 0 -4.3
 windmill_post_sails	Windmill	windmill_post_sails	windmill_post			none		6.7
 stable	Stable	stable				10.5 5.0 2.6; 1.9 0.75 1.6 -2.6 2.71; 3.2 0.3 1.1 3.2 4.38
+stable_new	Stable	stable	stable_new			10.5 5.0 2.6; 1.9 0.75 1.6 -2.6 2.71; 3.2 0.3 1.1 3.2 4.38
 flower_bed	Flower bed	flower_bed				1.7 1.7 0.6
 flower_bed_long	Flower bed	flower_bed_long				2.5 0.9 0.6
 cart	Cart	cart				1.9 2.3 1.6 0 -0.12; 0.9 2.1 0.6 0 2.05
@@ -152,18 +174,32 @@ cellar_door	Door	cellar_door				1.8 0.25 2.4 0 0.12
 timber_frame_house	Timber-framed house	timber_frame_house				6.4 7.8 5			home
 timber_frame_house_ochre	Timber-framed house	timber_frame_house	timber_frame_house_ochre			6.4 7.8 5			home
 timber_frame_house_red	Timber-framed house	timber_frame_house	timber_frame_house_red			6.4 7.8 5			home
+timber_frame_house_old	Timber-framed house	timber_frame_house	timber_frame_house_old			6.4 7.8 5			home
+timber_frame_house_old_ochre	Timber-framed house	timber_frame_house	timber_frame_house_old_ochre			6.4 7.8 5			home
+timber_frame_house_old_red	Timber-framed house	timber_frame_house	timber_frame_house_old_red			6.4 7.8 5			home
 timber_frame_cottage	Timber-framed cottage	timber_frame_cottage				7.8 5.8 3 0 1			home
 timber_frame_cottage_ochre	Timber-framed cottage	timber_frame_cottage	timber_frame_cottage_ochre			7.8 5.8 3 0 1			home
+timber_frame_cottage_old	Timber-framed cottage	timber_frame_cottage	timber_frame_cottage_old			7.8 5.8 3 0 1			home
+timber_frame_cottage_old_ochre	Timber-framed cottage	timber_frame_cottage	timber_frame_cottage_old_ochre			7.8 5.8 3 0 1			home
 merchant_house	Merchant's house	merchant_house				5.8 7.8 5; 1.3 0.6 1.3 -1.8 4.2; 1.3 0.6 1.3 1.8 4.2			home
+merchant_house_old	Merchant's house	merchant_house	merchant_house_old			5.8 7.8 5; 1.3 0.6 1.3 -1.8 4.2; 1.3 0.6 1.3 1.8 4.2			home
 stable_germanic	Stable	stable_germanic				10.4 5.0 2.8; 3.2 0.3 1.1 3.2 4.38
 barn_germanic	Tithe barn	barn_germanic				10.6 7.4 3.7
 storehouse_germanic	Storehouse	storehouse_germanic				5.4 4.1 3.5
 izba	Izba	izba				6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19			home
 izba_green	Izba	izba	izba_green			6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19			home
 izba_red	Izba	izba	izba_red			6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19			home
+izba_new	Izba	izba	izba_new			6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19			home
+izba_old	Izba	izba	izba_old			6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19			home
+izba_old_blue	Izba	izba	izba_old_blue			6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19			home
+izba_old_red	Izba	izba	izba_old_red			6.5 7.7 3.3; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19			home
 izba_long	Izba	izba_long				6.5 9.7 3.3 0 -1; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19; 3.4 0.5 2.6 5.16 3.2			home
+izba_long_old	Izba	izba_long	izba_long_old			6.5 9.7 3.3 0 -1; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19; 3.4 0.5 2.6 5.16 3.2			home
+izba_long_old_blue	Izba	izba_long	izba_long_old_blue			6.5 9.7 3.3 0 -1; 2.3 1.5 0.6 0 4.58; 1.5 0.4 0.3 0 5.53; 0.25 0.25 2.6 -1.03 5.19; 0.25 0.25 2.6 1.03 5.19; 3.4 0.5 2.6 5.16 3.2			home
 stable_slavic	Stable	stable_slavic				10.5 5.0 2.9; 3.2 0.3 1.1 3.2 4.38
+stable_slavic_old	Stable	stable_slavic	stable_slavic_old			10.5 5.0 2.9; 3.2 0.3 1.1 3.2 4.38
 ambar	Storehouse	ambar				5.5 5.45 3 0 0.67
+ambar_old	Storehouse	ambar	ambar_old			5.5 5.45 3 0 0.67
 wooden_church	Wooden church	wooden_church				3.8 3.5 9 0 5.75; 7.1 8.7 4 0 -0.35; 4.7 2.8 3.3 0 -6.1			dim
 stone_church	Stone church	stone_church				5.7 5.8 14 0 8.52; 7.2 1.1 5 0 10.6; 10.4 12.1 7 0 -0.3; 6.1 5.8 5.4 0 -9.05; 7.6 1.1 4.4 0 -10.6			dim
 guild_water	Guild of Water	guild_water				7.5 5.5 3; 2.1 2.1 2.2 -3.1 4.9; 0.75 0.25 2.4 -1.45 4.0; 0.75 0.25 2.4 1.45 4.0; 4.4 0.3 2.2 4.35 4.9			late

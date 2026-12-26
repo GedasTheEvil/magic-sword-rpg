@@ -123,7 +123,7 @@ TEST_CASE("kernave-north-wall: every gate has its guard, every house its door") 
 			CHECK(std::ranges::any_of(t.region.text.walkers, [&](const PlacedWalker& w) {
 				return t.tables.npc(w.id)->role == "a gate guard" && near(w.x, w.z, d.x, d.z, 9.f);
 			}));
-		if (d.id.starts_with("log_house") || d.id.starts_with("timber_frame_house") || d.id == "izba") {
+		if (d.id.starts_with("log_house") || d.id.starts_with("timber_frame_house") || d.id.starts_with("izba")) {
 			houses++;
 			CHECK(std::ranges::any_of(t.region.text.doors, [&](const auto& door) {
 				return near(door.x, door.z, d.x, d.z, 4.5f);

@@ -75,6 +75,13 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(media_paths.model_stem(folder, "rat"), os.path.join(folder, "animals", "rat"))
         self.assertEqual(media_paths.model_stem(folder, "worm"), os.path.join(folder, "vermin", "worm"))
 
+    def test_a_look_shares_its_models_normal_map(self):
+        names = {"izba_long", "izba_long_n", "izba_long_old", "izba_long_old_blue", "hut", "hut_old_red"}
+        self.assertTrue(media_check.recoloured("izba_long_old_blue", names))
+        self.assertTrue(media_check.recoloured("izba_long_old", names))
+        self.assertFalse(media_check.recoloured("hut_old_red", names))  # its model has none
+        self.assertFalse(media_check.recoloured("izba_long", names))
+
     def test_the_shipped_tree_passes(self):
         self.assertEqual(media_check.check(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")), [])
 
