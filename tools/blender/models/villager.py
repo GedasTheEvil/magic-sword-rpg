@@ -157,15 +157,18 @@ def init_parts(body):
     J["neck_top"] = body.joint("head")
 
 
-def skin_part(face, vid, src, people):
-    """The skin the clothes leave bare: the head and neck, the hands and the forearms below the sleeves."""
+def skin_part(face, vid, src, people, lines=0.0):
+    """The skin the clothes leave bare: the head and neck, the hands and the forearms below the sleeves; `lines`: an old
+    skin's (doll_body.lines_of)."""
     W, J = pd.W, pd.J
     hands = [a + b for a, b in zip(W["handR"], W["handL"])]
 
     def keep(i, co):
         if W["body"][i] < 0.5:
             return False
-        if co.z > J["neck"].z - 0.09 or hands[i] > 0.2:
+        if hands[i] > 0.2:
+            return True
+        if co.z > (pd.collar_line(co) - 0.02 if face.get("collar") and co.z < J["neck_top"].z else J["neck"].z - 0.09):
             return True
         if face.get("barefoot") and co.z < face["hem"] + 0.05:
             return True
@@ -175,8 +178,8 @@ def skin_part(face, vid, src, people):
         return False
     head = pd.Head(src)
     skin = doll_body.region(src, keep, 0, "skin", fill=False)
-    pd.paint_skin(skin, head, face, people)
-    skin.data.materials.append(pd.skin_material("skin_%s" % vid, face))
+    pd.paint_skin(skin, head, face, people, lines)
+    skin.data.materials.append(pd.skin_material("skin_%s" % vid, face, lines))
     return head, skin
 
 
@@ -806,6 +809,17 @@ def trim(objs, name, drop):
     bm.free()
 
 
+def bare_under(skin, covered):
+    """Deletes the skin's faces whose vertices all lie under the headdress (doll_cloth.tuck's `covered`)."""
+    bm = bmesh.new()
+    bm.from_mesh(skin.data)
+    bm.verts.ensure_lookup_table()
+    under = [f for f in bm.faces if all(v.index in covered for v in f.verts)]
+    bmesh.ops.delete(bm, geom=under, context="FACES")
+    bm.to_mesh(skin.data)
+    bm.free()
+
+
 def measure_shoes(objs, ankle):
     """SHOE from the left shoe (x > 0): its lowest point, and how far its heel and toe reach from the ankle."""
     shoes = next((o for o in objs if o.name.startswith("shoes")), None) or next(o for o in objs if o.name.startswith("skin"))
@@ -912,7 +926,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     init_parts(body)
     rig = body.rig
     src = body.posed(body.ref_coords, "src")
-    head, skin = skin_part(face, vid, src, doll_body.people_of(v["macros"]))
+    head, skin = skin_part(face, vid, src, doll_body.people_of(v["macros"]), doll_body.lines_of(v["macros"]))
     objs = [skin]
     pd.eye_objects(head, face, objs)
     body.last_rest = body.ref_coords  # the assets' size: the body at rest (doll_hair.fitted)
@@ -920,13 +934,17 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     pd.brow_objects(head, face, marks)
     cards = []  # the asset hair: cards with their own tiles of the texture
     pd.hair_parts(face, head, objs, cards)
+    cloths = []
+    if face.get("headgear") in pd.HEAD_CLOTHS:  # plan women-headdress: no skin under it, a coarse sheet of its own
+        bare_under(skin, head.covered)
+        cloths = pd.head_cloth(face, head, coarse=True)
     pd.clothes(face, vid, src, objs)
     if face.get("female") or face.get("habit") or face.get("robe"):  # what the dress hides: no faces to bake through, no vertices to spend
         trim(objs, "trousers", lambda co: co.z > (0.28 if "hem" in face else 0.36))
         trim(objs, "tunic", lambda co: co.z < 0.9)
     # thin things: the fine ones only baked, coarse ones in the model (collapsing them tears them)
-    fine = [o for o in objs if o.name.startswith(("cross", "straw_wreath"))]
-    coarse = pd.neck_cross(face, objs, coarse=True) if face.get("cross") else []
+    fine = [o for o in objs if o.name.startswith(("cross", "straw_wreath", "placket")) or (cloths and o.name.startswith(("scarf", "veil", "wimple")))]
+    coarse = cloths + (pd.neck_cross(face, objs, coarse=True) if face.get("cross") else [])
     if face.get("headgear") == "straw_wreath":
         coarse.append(pd.straw_wreath(face, head, coarse=True))
     if face.get("rope"):
@@ -990,7 +1008,8 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
             parts.append(c)
     high = join_all(objs, "high")
     low = join_all(parts, "villager")
-    decimate(low, v.get("verts", TARGET_VERTS), os.environ.get("FACE_GROUP", "face_detail"))
+    spent = sum(len(o.data.vertices) for o in cloths)  # the coarse headdress's come out of the walker's share
+    decimate(low, v.get("verts", TARGET_VERTS) - spent, os.environ.get("FACE_GROUP", "face_detail"))
     if ready:
         low = join_all([low] + ready, "villager")
     if marks:

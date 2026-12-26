@@ -55,7 +55,7 @@ def c(hexcode):
 # ---------------------------------------------------------------- the faces
 
 # Each: skin, eye (iris) and hair colours, its hair style, beard, the brows' thickness (brow), clothes (cloth, trim),
-# the backdrop (bg), headgear (a scarf has a band of the trim's colour round it unless scarf_band=False; a veil, over a
+# the backdrop (bg), headgear (a scarf has a band of the trim's colour round it unless scarf_band=False, its `tie` "chin": under the chin, else at the nape; a veil, over a
 # `wimple` when it names one) and earrings; `habit` (a long robe for a man too), the Order's `mark` on the chest (its
 # colour), an embroidered `collar` in the trim's colour, a `belt` (its colour). The walkers' robes (villagers.py;
 # plans monk-walker, orthodox-priest-walker, vaidila-walker): `hem` its height, `hem_band` its band's, `sleeve` where the
@@ -169,7 +169,7 @@ FACES = [
     ),
     dict(  # 23: a grown woman, dark brown hair under a red headscarf, a linen dress, red embroidery
         skin="#dcac8a", eye="#6a7078", hair="#4e3624", hair_style="hidden", beard=None, brow=0.8,
-        cloth="#e6dfcc", trim="#b0281e", bg="#5e6a78", headgear="scarf", scarf="#a8281e", scarf_band=False,
+        cloth="#e6dfcc", trim="#b0281e", bg="#5e6a78", headgear="scarf", scarf="#a8281e", tie="chin", scarf_band=False,
         collar=True, belt="#8a2a1e",
     ),
 ]

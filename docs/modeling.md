@@ -116,7 +116,14 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   over its mean, times the face's hair colour; rough 0.5, low specular, alpha from the texture, its normal map;
   Cycles `transparent_max_bounces` 32 (`setup_scene`). A tonsure cuts the crown out of a short asset (`drop`). Never
   grow a new hair or beard as a solid shell (`scalp` and `shell` for hair, `beard_objects`: the old way, left only for
-  what no asset gives (a bald man's fringe), matte; `scalp` stays for cloth on the head: a scarf, a hood, a veil).
+  what no asset gives (a bald man's fringe), matte; `scalp` stays for a hood's cloth).
+  **Cloth on a woman's head** (`doll_cloth.py`, plan women-headdress): headgear `scarf` (tied at the nape; `tie="chin"`:
+  under the chin, a Slavic woman's; `scarf_band=False`: no woven border) and `veil` (over a `wimple` when it names one)
+  are thin sheets laid as taut linen lies (hoops through the knot, each the convex hull of the head's section), with
+  folds, never grown from the skin; the ears are tucked under (`tuck`). A walker gets a coarse sheet of its own after the
+  decimation, the fine one baked onto it, no skin beneath; `tools/headdress_test.py` looks for holes in every shipped one.
+  **Age** (`doll_body.lines_of`): from about 52 years on MPFB's age alone looks smooth, so the face takes the `AGED`
+  targets and the lines of MakeHuman's old skins (CC0; `paper_doll.skin_lines`); a body's own `lines=` 0 to 1 overrides.
   Hidden hair (under a scarf, veil or hood) names no asset. Brows and lashes (plan mpfb-brows-walkers): Mindfront's
   eyebrows01 and eyelashes01 (CC0), every hair a strand of the mesh, no texture (`doll_hair.material` gives them the
   colour alone): `paper_doll.brow_objects` fits them as the hair, on the posed body, so an expression's `eyebrows-*`

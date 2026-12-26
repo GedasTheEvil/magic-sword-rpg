@@ -1,0 +1,6 @@
+# Play-test of plan women-headdress: Belozersk's square, beside Dobrava (a scarf tied under the chin, the collar).
+map belozersk
+at 308.3 270.8
+face 255
+time 11:00
+weather clear

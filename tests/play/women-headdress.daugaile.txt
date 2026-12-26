@@ -1,0 +1,6 @@
+# Play-test of plan women-headdress: at the door of Medvėgalis' pirtis; Daugailė within looks her sixty years.
+map medvegalis
+at 206.2 347.8
+face 315
+time 11:00
+weather clear

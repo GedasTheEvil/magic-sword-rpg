@@ -171,6 +171,7 @@ def macro_dict(**kw):
     race = kw.pop("race", None)
     people = kw.pop("people", None) or DEFAULT_PEOPLE
     kw.pop("targets", None)
+    kw.pop("lines", None)
     m.update(kw)
     m["race"] = dict(race or PEOPLES[people]["race"])
     return m
@@ -191,10 +192,32 @@ def people_of(macros):
     return macros.get("people") or (None if "race" in macros else DEFAULT_PEOPLE)
 
 
+# An old face (plan women-headdress): MPFB's age slider alone leaves it smooth. From AGED_FROM (about 52 years) to
+# AGED_FULL (about 78) the skin gets its lines (paper_doll.paint_skin) and the head these targets.
+AGED_FROM, AGED_FULL = 0.71, 0.91
+AGED = {"head/head-age-incr": 0.7, "eyes/l-eye-bag-incr": 0.7, "eyes/r-eye-bag-incr": 0.7,
+        "eyes/l-eye-eyefold-down": 0.35, "eyes/r-eye-eyefold-down": 0.35,
+        "cheek/l-cheek-trans-down": 0.35, "cheek/r-cheek-trans-down": 0.35,
+        "cheek/l-cheek-volume-decr": 0.4, "cheek/r-cheek-volume-decr": 0.4,
+        "mouth/mouth-angles-down": 0.35, "neck/neck-double-incr": 0.25}
+
+
+def lines_of(macros):
+    """How lined a body's face is, 0 to 1: by its age, or its own `lines`."""
+    if "lines" in macros:
+        return macros["lines"]
+    t = max(0.0, min(1.0, (macros.get("age", 0.5) - AGED_FROM) / (AGED_FULL - AGED_FROM)))
+    return 0.3 * min(1.0, t * 12) + 0.7 * t if t > 0 else 0.0
+
+
 def face_targets(macros, extra=None):
-    """A body's head targets: its people's (people_of), then its own, then `extra` (an expression)."""
+    """A body's head targets: its people's (people_of), its age's (AGED), then its own, then `extra` (an expression)."""
     people = people_of(macros)
     out = dict(PEOPLES[people]["targets"]) if people else {}
+    lines = lines_of(macros)
+    for name, w in AGED.items():
+        if lines:
+            out[name] = out.get(name, 0.0) + w * lines
     for name, w in list(macros.get("targets", {}).items()) + list((extra or {}).items()):
         out[name] = out.get(name, 0.0) + w
     return out

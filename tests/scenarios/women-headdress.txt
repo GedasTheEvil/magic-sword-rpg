@@ -1,0 +1,17 @@
+# Plan women-headdress: Ottilie in Ritterburg's street, near by, while she walks; then the talk with her portrait.
+map ritterburg
+at 258 268
+face 80
+size 960x540
+time 11:00
+weather clear
+wait 1
+shot street_1
+wait 3
+shot street_2
+wait 4
+shot street_3
+use
+wait 1
+expect npc == ottilie
+shot talk

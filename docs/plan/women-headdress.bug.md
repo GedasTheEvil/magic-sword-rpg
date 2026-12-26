@@ -1,6 +1,6 @@
 # Headscarves look like helmets, the Germanic veil has holes, the Slavic collar is a blob
 
-Status: draft 2026-12-24, size M, needs nothing first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6). No decision of the user is needed.
 
@@ -43,7 +43,28 @@ Found by the town audit of 2026-12-24 (docs/queue.md, step 6). No decision of th
 * A check that names the plan fails before and passes after: no hair part under a covering headgear in the exported
   `german_woman_1.glb` (a unit test over the parts, or the exporter's own check with a test).
 
+## Done
+
+* `tools/blender/models/doll_cloth.py`: scarf at the nape, scarf under the chin (`tie="chin"`: Milena, Dobrava, Nezhdana,
+  portrait 23), veil, wimple; thin sheets with folds, a coarse one for the walkers (their triangles 2 to 7 % fewer). No
+  hair and no skin under it in the walker. `tools/headdress_test.py` (in `make check`) looks at every shipped walker with a
+  scarf or a veil from behind, the sides and above in three poses: 26 % of the looks met bare skin on the old
+  `german_woman_1`, 0 now.
+* Collar: the shirt closes at the throat, an embroidered band round the neck, the slit's strip left of it (all with
+  `collar`, men too).
+* Age: lines and sagging from about 52 years by the body's age (`doll_body.lines_of`), so men and women alike; Dobrava,
+  Sieghard and Father Iona by a `lines` of their own.
+* Walburga wears a veil in her dun (she had a scarf only because the old veil had holes): a Germanic widow. She, Ottilie and
+  Mechtild have a wimple under it: in the street's shade a bare white veil looked like white hair.
+* Sieghard: a broad face, cropped head, a dark moustache alone. Konrad unchanged. Eivilė: her walker's plaits.
+* The Leitis: size 2.27 to 2.33 m with the spear, so the men are 1.85 to 1.9 m; the fights' row 2.3.
+* Left: Konrad's mark still lies below his picture; from behind Dobrava's walker shows slivers of the dress at the scarf's
+  hem; the high bun of Zlata, Milava, Lyubava and portrait 22 (the hair asset) still looks a little knitted.
+
 ## Play-test
 
-* `tests/play/women-headdress.txt`, beside Ottilie: walk round her, no holes from any side, also while she walks.
-* Talk to Dobrava, Milena, Daugailė and Butvilė: a scarf is cloth, the older women look their age.
+* `bin/game --play tests/play/women-headdress.txt`, beside Ottilie: walk round her, no holes from any side, also while she
+  walks; talk to her.
+* `tests/play/women-headdress.dobrava.txt`: Dobrava, a scarf tied under the chin; Nekras, an old man, further on.
+* `tests/play/women-headdress.daugaile.txt`: go in; Daugailė looks sixty, her scarf is cloth.
+* Kernavė's castle gate: the Leitis are as tall as other men.

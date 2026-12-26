@@ -39,6 +39,7 @@ sys.path.insert(0, HERE)
 
 sys.path.insert(0, os.path.join(REPO, "tools", "textures"))
 import doll_body  # noqa: E402
+import doll_cloth  # noqa: E402
 import doll_hair  # noqa: E402
 import duke_sign  # noqa: E402
 
@@ -583,8 +584,81 @@ def old_parts(head, build, name, mat, solid_voxel=None, smooth=3):
     return ob
 
 
-def skin_material(name, face):
-    """The skin: its colour from the vertex colour "paint" (the lips painted on it), a little subsurface."""
+# The lines of an old skin (plan women-headdress), from MakeHuman's own old skins (CC0): their fine light and dark over
+# their mean, on the base mesh's UVs.
+OLD_SKINS = {True: "old_caucasian_female/old_lightskinned_female_diffuse.png",
+             False: "old_caucasian_male/old_lightskinned_male_diffuse.png"}
+LINES_BLUR = 26  # pixels of the 2048 texture: what is broader than this is no line
+LINES_GAIN, LINES_DEEP = 2.6, 0.0018  # how dark the lines are (a power of the detail); metres of their relief
+
+
+def skin_lines(female):
+    """The image of an old skin's lines: 0.5 the mean, below it a line."""
+    import numpy as np
+
+    name = "skin_lines_%s" % ("f" if female else "m")
+    if name in bpy.data.images:
+        return bpy.data.images[name]
+    old = bpy.data.images.load(os.path.join(doll_hair.DATA, "skins", OLD_SKINS[female]), check_existing=True)
+    w, h = old.size
+    px = np.empty(w * h * 4, np.float32)
+    old.pixels.foreach_get(px)
+    lum = px.reshape(h, w, 4)[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+    mean, r = lum, LINES_BLUR
+    for _ in range(3):  # box blurs: near a Gaussian
+        for axis in (0, 1):
+            c = np.cumsum(np.concatenate([np.take(mean, range(-r - 1, 0), axis), mean, np.take(mean, range(r), axis)], axis), axis)
+            n = mean.shape[axis]
+            mean = (np.take(c, range(2 * r + 1, n + 2 * r + 1), axis) - np.take(c, range(n), axis)) / (2 * r + 1)
+    detail = np.clip(0.5 * lum / np.maximum(mean, 1e-3), 0.0, 1.0)
+    out = np.ones((h, w, 4), np.float32)
+    out[..., :3] = detail[..., None]
+    img = bpy.data.images.new(name, w, h, float_buffer=True, is_data=True)
+    img.pixels.foreach_set(out.ravel())
+    img.update()
+    return img
+
+
+def lined(nt, bsdf, colour, face):
+    """The colour socket darkened along the lines and the skin creased by them, by the vertex value "lines"."""
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    uv.uv_map = SKIN_UV
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = skin_lines(bool(face.get("female")))
+    nt.links.new(uv.outputs["UV"], tex.inputs["Vector"])
+    amount = nt.nodes.new("ShaderNodeAttribute")
+    amount.attribute_name = "lines"
+
+    def maths(op, a, b):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        for k, x in enumerate((a, b)):
+            if isinstance(x, float):
+                n.inputs[k].default_value = x
+            else:
+                nt.links.new(x, n.inputs[k])
+        return n.outputs["Value"]
+    dark = maths("POWER", maths("MULTIPLY", tex.outputs["Color"], 2.0), maths("MULTIPLY", amount.outputs["Fac"], LINES_GAIN))
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    nt.links.new(colour, mix.inputs["A"])
+    nt.links.new(dark, mix.inputs["B"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Distance"].default_value = LINES_DEEP * 8
+    nt.links.new(maths("MULTIPLY", amount.outputs["Fac"], 0.9), bump.inputs["Strength"])
+    nt.links.new(tex.outputs["Color"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mix.outputs["Result"]
+
+
+SKIN_UV = "UVMap"
+
+
+def skin_material(name, face, lines=0.0):
+    """The skin: its colour from the vertex colour "paint" (the lips painted on it), a little subsurface; `lines` above
+    0: an old skin's lines (`lined`)."""
     m = bpy.data.materials.new(name)
     nt = m.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
@@ -607,7 +681,10 @@ def skin_material(name, face):
     mix.inputs["Factor"].default_value = 1.0
     nt.links.new(attr.outputs["Color"], mix.inputs["A"])
     nt.links.new(ramp.outputs["Result"], mix.inputs["B"])
-    nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+    out = mix.outputs["Result"]
+    if lines:
+        out = lined(nt, bsdf, out, face)
+    nt.links.new(out, bsdf.inputs["Base Color"])
     return m
 
 
@@ -620,10 +697,11 @@ def smoothstep(e0, e1, x):
 SKIN_GAMMA, SKIN_GAIN = 1.3, 0.85
 
 
-def paint_skin(ob, head, face, people=None):
+def paint_skin(ob, head, face, people=None, lines=0.0):
     """The vertex colour "paint" on the skin object (a region of head.src): the skin, the lips (as the body's
     `people` paints them, doll_body.PEOPLES; none: the old soft paint), stubble, the hair's roots. The brows are an
-    asset now (brow_objects, plan mpfb-brows-walkers)."""
+    asset now (brow_objects, plan mpfb-brows-walkers). `lines` above 0 (doll_body.lines_of): the vertex value "lines",
+    an old skin's, none on the scalp, where the texture has its stubble."""
     skin = V(tuple(c ** SKIN_GAMMA * SKIN_GAIN for c in hexc(face["skin"])[:3]))
     look = doll_body.PEOPLES[people].get("lips") if people else None
     lip = V(tuple(c * f for c, f in zip(skin, look["tint"] if look else (0.8, 0.52, 0.5))))
@@ -633,8 +711,8 @@ def paint_skin(ob, head, face, people=None):
     hair = V(hexc(face["hair"], 0.8)[:3])
     stubble = beard_area(head) if face.get("beard") == "stubble" else None
     style = face["hair_style"]
-    edge = hairline(head, "short" if style in ("short", "tonsure") else "long") \
-        if style in ("short", "tonsure", "braids", "bun", "long") else None
+    edge = hairline(head, "short" if style in ("short", "tonsure", "cropped") else "long") \
+        if style in ("short", "tonsure", "cropped", "braids", "bun", "long") else None  # cropped: these roots alone
     crown = tonsure(head) if style == "tonsure" else None
     for v in ob.data.vertices:
         i = orig[v.index].value
@@ -644,6 +722,15 @@ def paint_skin(ob, head, face, people=None):
         if edge:  # the hair's roots under its edge (not on a tonsure's shaven crown)
             c = c.lerp(hair, 0.7 * smoothstep(-0.008, 0.0, edge(v.co)) * (1.0 - crown(v.co) if crown else 1.0))
         attr.data[v.index].color = tuple(c) + (1.0,)
+    if lines:
+        inv = head.frame.inverted()
+        scalp_from = hairline(head, "short")
+        deep = ob.data.attributes.new("lines", "FLOAT", "POINT")
+        for v in ob.data.vertices:
+            q = inv @ v.co
+            bare = q.z < -0.1 or q.y < 0.03
+            deep.data[v.index].value = lines * (smoothstep(0.012, -0.012, scalp_from(v.co)) if bare else
+                                                smoothstep(0.075, 0.045, q.y) * smoothstep(0.012, -0.012, scalp_from(v.co)))
 
 
 def brow_objects(head, face, objs, rest=None):
@@ -783,17 +870,15 @@ def hair_parts(face, head, objs, cards=None):
     beard = None if face.get("beard_asset") else face.get("beard")
     if beard in ("long", "full"):
         objs += beard_objects(head, hair, beard)
-    if gear == "scarf":  # a cloth wrapped over the hair, knotted at the nape
-        scarf = material("scarf_" + face["scarf"], hexc(face["scarf"]), rough=0.8, noise=0.3, scale=40, bump=0.5)
-        trim = material("trim_" + face["trim"], hexc(face["trim"]), rough=0.6)
-        objs.append(scalp(head, "scarf", scarf, "long", grow=0.016, thick=0.01))
-        objs.append(old_parts(head, lambda p: (p.ellipsoid((0.0, 0.1, 1.64), (0.045, 0.04, 0.04)),
-                                               p.ellipsoid((0.02, 0.1, 1.58), (0.03, 0.02, 0.06))),
-                              "scarf_knot", scarf, 0.003, smooth=3))
-        if face.get("scarf_band", True):
-            objs.append(old_parts(head, lambda p: p.torus((0, 0.012, 1.722), 0.112, 0.006,
-                                                          rot=Matrix.Rotation(-0.42, 4, "X"), flat=1.12),
-                                  "scarf_band", trim))
+    if gear in HEAD_CLOTHS:  # plan women-headdress; under it the skin tucked in, no hair
+        cloths = head_cloth(face, head)
+        skin = next(o for o in objs if o.name.startswith("skin"))
+        head.covered = doll_cloth.tuck(skin, cloths, head.frame @ V((0, 0.075, 0.02)))
+        objs += [thicken(o, doll_cloth.THIN) for o in cloths]
+        if gear == "veil" and face.get("wimple"):
+            cape = cloth_region(head.src, "wimple_cape", linen("wimple", face["wimple"]), lambda i, co: W["tights"][i] > 0.5
+                                and co.z > 1.4 and W["arms"][i] < 0.5, 0.012)
+            objs.append(thicken(cape, 0.003))
     if gear == "wreath":
         wreath_parts(face, head, objs)
     if gear == "straw_wreath":
@@ -810,8 +895,6 @@ def hair_parts(face, head, objs, cards=None):
             low = min(pts, key=lambda q: q.z)
             p.sphere(low + V((0, 0, -0.008)), 0.007, seg=12)
         objs.append(p.obj("earrings", gold()))
-    if gear == "veil":
-        veil_parts(face, head, objs)
     if gear == "hood":  # a cloth hood framing the face, its cape on the shoulders
         cloth = material("hood_" + face["hood"], hexc(face["hood"]), rough=0.85, noise=0.25, scale=90, bump=0.2)
         hood = scalp(head, "hood", cloth, "hood", grow=0.03, thick=0.008)
@@ -931,31 +1014,46 @@ def wreath_parts(face, head, objs):
     objs.append(old_parts(head, blooms, "wreath_blooms", bloom))
 
 
-def veil_parts(face, head, objs):
-    """A veil over the head (plan germanic-faces): from the brow down over the ears and the nape, falling on the
-    shoulders and the back; under it a `wimple` (when the face names one) framing the face and wrapping the throat
-    and chin, on the shoulders."""
-    cut = CUT_BY or head
-    inv = cut.frame.inverted()
-    mc, _, _ = mouth(cut)
-    neck = J["neck"]
-    grow = 0.016
-    if face.get("wimple"):
-        white = material("wimple_" + face["wimple"], hexc(face["wimple"]), rough=0.85, noise=0.2, scale=90, bump=0.15)
-        hood = hairline(cut, "hood")
-        objs.append(thicken(cut_region(
-            head.src, lambda i, co: W["body"][i] > 0.5 and co.z > neck.z - 0.05
-            and (hood(co) > 0 or (inv @ co).z < mc.z - 0.05), "wimple", 0.012), 0.006))
-        objs[-1].data.materials.append(white)
-        cape = cloth_region(head.src, "wimple_cape", white, lambda i, co: W["tights"][i] > 0.5 and co.z > 1.4
-                            and W["arms"][i] < 0.5, 0.022)
-        objs.append(thicken(cape, 0.005))
-        grow = 0.026
-    cloth = material("veil_" + face["veil"], hexc(face["veil"]), rough=0.8, noise=0.25, scale=90, bump=0.2, sheen=0.3)
-    objs.append(scalp(head, "veil", cloth, "veil", grow=grow, thick=0.006, low=neck.z - 0.06))
-    back = cloth_region(head.src, "veil_back", cloth, lambda i, co: W["tights"][i] > 0.5 and co.z > 1.3
-                        and W["arms"][i] < 0.5 and co.y > neck.y - 0.01, grow + 0.01)
-    objs.append(thicken(back, 0.005))
+HEAD_CLOTHS = ("scarf", "veil")
+
+
+FOLD_DARK = 0.55  # how much light a fold's hollow loses (the vertex value "fold", doll_cloth.hollows)
+
+
+def linen(kind, colour):
+    """Thin cloth in folds."""
+    name = "%s_%s" % (kind, colour)
+    if name in _MATS:
+        return _MATS[name]
+    m = material(name, hexc(colour), rough=0.9, noise=0.12, scale=70, bump=0.08, sheen=0.25)
+    nt = m.node_tree
+    base = nt.nodes["Principled BSDF"].inputs["Base Color"]
+    deep, dark, mix = (nt.nodes.new("ShaderNode" + k) for k in ("Attribute", "MapRange", "Mix"))
+    deep.attribute_name = "fold"
+    dark.inputs["To Min"].default_value, dark.inputs["To Max"].default_value = 1.0, 1.0 - FOLD_DARK
+    mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    nt.links.new(deep.outputs["Fac"], dark.inputs["Value"])
+    nt.links.new(base.links[0].from_socket, mix.inputs["A"])
+    nt.links.new(dark.outputs["Result"], mix.inputs["B"])
+    nt.links.new(mix.outputs["Result"], base)
+    return m
+
+
+def head_cloth(face, head, coarse=False):
+    """The face's headscarf (its `tie` "chin": a Slavic woman's, else at the nape; a woven border in the trim's colour,
+    unless `scarf_band` is False) or veil (over a `wimple` when it names one): doll_cloth.py. `coarse`: a walker's. Single sheets."""
+    seed = face["cloth"] + face["hair"] + face["eye"]
+    if face["headgear"] == "scarf":
+        mats = [linen("scarf", face["scarf"]), linen("scarf_band", face["trim"])]
+        build = doll_cloth.chin_scarf if face.get("tie") == "chin" else doll_cloth.nape_scarf
+        out = [build(head, W, mats, seed, face.get("scarf_band", True), coarse)]
+    else:
+        out = []
+        if face.get("wimple"):
+            out.append(doll_cloth.chin_scarf(head, W, [linen("wimple", face["wimple"])], seed, False, coarse, wimple=True))
+        out.append(doll_cloth.veil(head, W, [linen("veil", face["veil"])], seed, coarse, over=0.006 if out else 0.0))
+    return out
 
 
 def asset_hair(face, head, objs):
@@ -1114,6 +1212,68 @@ def yoke(src, mat):
     return cloth_region(src, "yoke", mat, bare, 0.006)
 
 
+def embroidery(kind, thread, cloth):
+    """An embroidered border on the mesh's UVs: diamonds of the `cloth`'s linen in a ground of the `thread`'s colour,
+    a line along both edges; "slit": the shirt's opening down its middle."""
+    import numpy as np
+
+    name = "embroidery_%s_%s_%s" % (kind, thread, cloth)
+    if name in _MATS:
+        return _MATS[name]
+    h, w = 48, 48
+    v, u = (np.mgrid[0:h, 0:w] + 0.5) / 48.0
+    x, y = np.abs(u - 0.5) * 2, np.abs(v - 0.5) * 2
+    if kind == "slit":  # across: u; a diamond in each half
+        x, y = np.abs(np.abs(u - 0.5) - 0.27) * 3.6, np.abs(v - 0.5) * 2
+        edge = np.abs(u - 0.5) * 2
+    else:
+        edge = y
+    d = x + y
+    light = ((d < 0.78) & (d > 0.36)) | ((edge > 0.84) & (edge < 0.93)) | (d < 0.12)
+    img = np.ones((h, w, 4), np.float32)
+    img[..., :3] = np.where(light[..., None], np.array(hexc(cloth)[:3]), np.array(hexc(thread)[:3]))
+    if kind == "slit":
+        img[np.abs(u - 0.5) < 0.05, :3] = (0.02, 0.016, 0.014)
+    m = material(name, hexc(thread), rough=0.85, sheen=0.2)
+    im = bpy.data.images.new(name, w, h, float_buffer=True, is_data=True)
+    im.pixels.foreach_set(img.ravel())
+    im.update()
+    nt = m.node_tree
+    uv, tex = nt.nodes.new("ShaderNodeUVMap"), nt.nodes.new("ShaderNodeTexImage")
+    uv.uv_map = SKIN_UV
+    tex.image = im
+    nt.links.new(uv.outputs["UV"], tex.inputs["Vector"])
+    nt.links.new(tex.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return m
+
+
+def placket(dress, mat):
+    """The strip down the left of the throat, on the shirt, where it opens (a kosovorotka's slit)."""
+    front = front_surface(dress)
+    a = J["neck"]
+    x0, half, top, low = a.x + 0.034, 0.0135, NECK_Z - 0.012, NECK_Z - 0.165
+    n = 24
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new(SKIN_UV)
+    rows = []
+    for i in range(n + 1):
+        z = top + (low - top) * i / n
+        rows.append([bm.verts.new(V((x0 + half * q, front(x0 + half * q, z) - 0.0028, z))) for q in (-1, -0.5, 0, 0.5, 1)])
+    for i in range(n):
+        for j in range(4):
+            f = bm.faces.new((rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]))
+            f.smooth = True
+            for loop, (a_, b_) in zip(f.loops, ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))):
+                loop[uv].uv = (b_ / 4, a_ * (top - low) / n / (2 * half))
+    me = bpy.data.meshes.new("placket")
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new("placket", me)
+    bpy.context.scene.collection.objects.link(ob)
+    me.materials.append(mat)
+    return ob
+
+
 def neck_band(src, woven):
     """A standing collar close round the throat in `woven` (plans orthodox-priest-walker, vaidila-walker)."""
     a = J["neck"]
@@ -1121,7 +1281,7 @@ def neck_band(src, woven):
     body = [v.co for i, v in enumerate(src.data.vertices) if W["body"][i] > 0.5 and NECK_Z - 0.06 < v.co.z < NECK_Z + 0.11
             and math.hypot(v.co.x - a.x, v.co.y - a.y) < 0.1]
     bm = bmesh.new()
-    rows = []
+    rows, radii, levels = [], [], []
     for lift, grow in ((-0.02, 0.016), (0.0, 0.013), (0.022, 0.011), (0.022, 0.006), (0.0, 0.006)):
         row = []
         for k in range(n):
@@ -1134,10 +1294,20 @@ def neck_band(src, woven):
         rs = [q[2] for q in row]
         rs = [q if q is not None else sum(x for x in rs if x) / max(1, sum(1 for x in rs if x)) for q in rs]
         rs = [(rs[k - 1] + 2 * rs[k] + rs[(k + 1) % n]) / 4 for k in range(n)]
-        rows.append([bm.verts.new(V((a.x, a.y, z)) + d * (q + grow)) for (d, z, _), q in zip(row, rs)])
-    for r0, r1 in zip(rows, rows[1:]):
+        radii.append(rs)
+        levels.append([(d, z, grow) for d, z, _ in row])
+    slim = [min(a, b) + 0.006 for a, b in zip(radii[2], radii[3])]  # round the neck, not out over the shoulders
+    for _ in range(3):
+        slim = [(slim[k - 1] + 2 * slim[k] + slim[(k + 1) % n]) / 4 for k in range(n)]
+    for level, rs in zip(levels, radii):
+        rows.append([bm.verts.new(V((a.x, a.y, z)) + d * (min(q, m) + grow)) for (d, z, grow), q, m in zip(level, rs, slim)])
+    uv = bm.loops.layers.uv.new(SKIN_UV)
+    ups = (0.0, 0.48, 1.0, 1.0, 0.48)
+    for i, (r0, r1) in enumerate(zip(rows, rows[1:])):
         for k in range(n):
-            bm.faces.new((r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k]))
+            f = bm.faces.new((r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k]))
+            for loop, (kk, up) in zip(f.loops, ((k, ups[i]), (k + 1, ups[i]), (k + 1, ups[i + 1]), (k, ups[i + 1]))):
+                loop[uv].uv = (kk / 3, up)  # 12 repeats of a border round the neck
     me = bpy.data.meshes.new("neck_band")
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(me)
@@ -1379,6 +1549,9 @@ def clothes(face, n, src, objs):
         r = math.hypot(dx, dy)
         if r > 0.14 or co.z < 1.4:
             return None
+        if face.get("collar") and not (face.get("tie") == "chin" and dy > 0.0):  # the shirt closed up to its standing
+            # collar (not behind, where a scarf tied under the chin lies over it)
+            return collar_line(co) + 0.006
         return NECK_Z + NECK_DROP * min(0.0, dy / max(r, 1e-6))
 
     def neck_ok(co):
@@ -1425,22 +1598,10 @@ def clothes(face, n, src, objs):
             front_band(objs[-1], trim, face["front_band"] / 2)
         objs.append(neck_band(src, material("collar_" + face["neck_band"], hexc(face["neck_band"]), rough=0.6, noise=0.35,
                                             scale=260, bump=0.2)))
-    if face.get("collar"):  # embroidered: a standing collar, a band round the neckline, the slit beside the throat
-        # (plan slavic-faces)
-        a = J["neck"]
-        objs.append(cloth_region(src, "standing_collar", trim, lambda i, co: W["body"][i] > 0.5 and arms[i] < 0.3
-                                 and NECK_Z - NECK_DROP - 0.012 < co.z < NECK_Z + COLLAR_H
-                                 and math.hypot(co.x - a.x, co.y - a.y) < 0.1, 0.01))
-
-        def collar(i, co):
-            if not top(i, co):
-                return False
-            nl = neckline(co)
-            if nl is not None and co.z > nl - 0.026:
-                return True
-            dx = co.x - J["neck"].x
-            return co.y < J["neck"].y - 0.04 and 0.022 < dx < 0.042 and NECK_Z - NECK_DROP - 0.13 < co.z
-        objs.append(cloth_region(src, "collar", trim, collar, 0.013))
+    if face.get("collar"):  # a Slavic shirt's (plans slavic-faces, women-headdress): a standing band, the slit's below it
+        red = face["trim"]
+        objs.append(neck_band(src, embroidery("band", red, face.get("collar_cloth", LINEN_YOKE))))
+        objs.append(placket([o for o in objs if o.name.startswith("tunic")], embroidery("slit", red, face.get("collar_cloth", LINEN_YOKE))))
     if face.get("cowl"):  # the hood down on the shoulders, in folds (plan monk-walker)
         objs += [yoke(src, cloth), cowl_down(cloth)]
     elif face.get("habit"):  # the habit's cowl on the shoulders (plan germanic-faces)
@@ -1476,13 +1637,13 @@ def clothes(face, n, src, objs):
     objs.append(remesh(sh, 0.004, 3))
 
 
-def skin_objects(face, n, src, people=None):
-    """The body's skin (MPFB's "body" group, its lips and brows painted; `people`: doll_body.people_of) and its
-    head."""
+def skin_objects(face, n, src, people=None, lines=0.0):
+    """The body's skin (MPFB's "body" group, its lips and brows painted; `people`: doll_body.people_of; `lines`:
+    doll_body.lines_of) and its head."""
     head = Head(src)
     skin = doll_body.region(src, W["body"], 0.5, "skin", fill=False)
-    paint_skin(skin, head, face, people)
-    skin.data.materials.append(skin_material("skin_%s" % n, face))
+    paint_skin(skin, head, face, people, lines)
+    skin.data.materials.append(skin_material("skin_%s" % n, face, lines))
     return head, skin
 
 
@@ -1662,7 +1823,8 @@ def figure(face, n, extra=None, macros=None, guard=None):
     `macros`: a body of its own instead of portrait n's (a villager, villagers.py; n its id); `guard`: a
     guard's dress (GUARD_DRESS)."""
     src = BODY.body(n if macros is None else macros, "body_%s" % n, extra)
-    head, skin = skin_objects(face, n, src, doll_body.people_of(doll_body.MACROS[n] if macros is None else macros))
+    shape = doll_body.MACROS[n] if macros is None else macros
+    head, skin = skin_objects(face, n, src, doll_body.people_of(shape), doll_body.lines_of(shape))
     objs = [skin]
     eye_objects(head, face, objs)
     brow_objects(head, face, objs)
