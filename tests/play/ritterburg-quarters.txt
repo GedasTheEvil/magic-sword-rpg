@@ -1,7 +1,0 @@
-# Plan ritterburg-quarters: inside Ritterburg's south gate at noon, the stable on the right, the market ahead.
-map ritterburg
-at 290 301
-face 0
-time 11:00
-weather clear
-gold 500

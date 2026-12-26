@@ -1,6 +1,6 @@
 # Ritterburg: a market, a craftsmen's lane, gardens and a tithe yard
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [peoples-outbuildings](solved/peoples-outbuildings.feature.md), [town-props](solved/town-props.feature.md), [town-horses](solved/town-horses.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [peoples-outbuildings](peoples-outbuildings.feature.md), [town-props](town-props.feature.md), [town-horses](town-horses.feature.md) first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: the layout by the cord stays, the new things fit the people's own talk.
@@ -33,7 +33,7 @@ The wall, the gates and the castle are complete; it is the best looking of the f
 * **East gate**, outside at 362,263: two market tables with eggs and mushrooms, Mantė's path ends there.
 * **Signs** at the armoury (277,229.9), writing room (303,229.9), Dieter (323,262.3), the Crossed Keys (285.9,274), the stable.
 * **Horses**: a coach and two horses by the stable; a tall dark one in the castle's yard by the cart (279,154).
-* **Doors** at the doorless houses, as plan [kernave-north-wall](solved/kernave-north-wall.feature.md) does it, one text for
+* **Doors** at the doorless houses, as plan [kernave-north-wall](kernave-north-wall.feature.md) does it, one text for
   the town's people and one for the Balts outside.
 * **People**: the main street is already 20 % slower with people: at most two more (a child, a tanner), no more than one of
   them on the main street. Measure before and after.

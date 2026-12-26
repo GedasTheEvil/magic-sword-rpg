@@ -1,6 +1,6 @@
 # Medvėgalis: the bailey's wall closed with a gate, warriors on the fort, a lived-in green
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [town-props](solved/town-props.feature.md), [town-horses](solved/town-horses.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [town-props](town-props.feature.md), [town-horses](town-horses.feature.md) first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: the chief's own words ask for it.
@@ -32,7 +32,7 @@ The second wall that ends in nothing, and a fort without a soul:
 * **Green**: benches round the tree, a table of amber by Rimtautas' door (350,290), a heap of bog iron and a charcoal pile
   by the smithy (288,298), signs at the smithy, tavern and trader, two children (`boy_1`, one new girl model `girl_1`).
 * **Horses**: three small shaggy ones in the bailey by its stable, the coach and two at the road's stable, clear of the fence.
-* **Doors** as plan [kernave-north-wall](solved/kernave-north-wall.feature.md) does it. The kitchen gardens' fences (13 of
+* **Doors** as plan [kernave-north-wall](kernave-north-wall.feature.md) does it. The kitchen gardens' fences (13 of
   them, two sides only) closed to the house's wall.
 
 ## As built

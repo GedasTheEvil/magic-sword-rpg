@@ -1,5 +1,0 @@
-# Play-test of plan belozersk-town-life: before the kremlin's gate, its two guards; the prince's horses in the yard.
-map belozersk
-at 303 226
-face 0
-time 11:00

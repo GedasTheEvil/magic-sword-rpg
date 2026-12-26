@@ -87,7 +87,7 @@ A palisade closes round the whole town, from the duke's hill to the duke's hill,
 [kernave-north-wall](plan/solved/kernave-north-wall.feature.md)): west, south, east, and north on the road to Ritterburg. Inside the
 north gate lie the duke's paddock, two Baltic yards (a potter, the duke's horsemen) and two Germanic ones; the hill forts' sides are
 turf. Every house has a door: some tell whose it is, the others share a text per people. Medvėgalis (plan
-[medvegalis-fort-life](plan/medvegalis-fort-life.feature.md)) is done the same way: its bailey is shut but for two gates, one to the
+[medvegalis-fort-life](plan/solved/medvegalis-fort-life.feature.md)) is done the same way: its bailey is shut but for two gates, one to the
 village's ramp, one to the ledge road up to the fort; the war horn hangs by the fort's gate, bog iron and charcoal lie by the
 smithy and amber on a table before the trader's, of which the town lives; three of the warriors' small horses stand in the bailey.
 A shop is found by its **sign** (plan [town-props](plan/solved/town-props.feature.md)): a post by the door with the trade's
@@ -120,7 +120,7 @@ The Order's town Ritterburg (plan order-town; the layout is the agent's choice) 
 brick wall with corner towers and three gates, one street from the south gate over the market square to the north gate and the
 castle's rise, the church on the square with its chancel to the east; timber-framed houses in three limewashes (white, ochre,
 red: `timber_frame_house`, `_ochre`, `_red`). Its Baltic village lies outside the wall, the oak on its green felled.
-Its quarters (plan [ritterburg-quarters](plan/ritterburg-quarters.feature.md); the agent's choices): inside the wall every
+Its quarters (plan [ritterburg-quarters](plan/solved/ritterburg-quarters.feature.md); the agent's choices): inside the wall every
 building is Germanic; on the square a market of five stalls and the market cross, the Order's mark in stone; three merchants'
 houses on its west side; the craftsmen in low cottages under the west wall, the tanners' yard among them; a smith's yard under the
 east wall; the tithe barn and store in a yard of their own; the brothers' herb garden north of the church; in the south-east a lane
@@ -584,7 +584,7 @@ only Slavic, the boyar the Olden tongue too: he tells a party without Slavic whe
 In the kremlin's yard walks Father Iona (plan [orthodox-priest-walker](plan/solved/orthodox-priest-walker.feature.md)),
 an Orthodox priest who goes to those who do not come to Father Savva's church: long dark hair and beard under a soft
 cap, a dark blue-grey robe over a red-collared linen shirt, a wooden cross. He speaks Slavic and the Olden tongue.
-Plan [belozersk-town-life](plan/belozersk-town-life.feature.md) (the agent's choices, open to change) adds the
+Plan [belozersk-town-life](plan/solved/belozersk-town-life.feature.md) (the agent's choices, open to change) adds the
 prince's **druzhina**: Vyshata and Radim at the kremlin's gate, Stanil before the terem (a pointed helm, mail over a red
 kaftan, a long red shield with a pale sun, a spear; once attacked a `slav_guard`, as strong as a man-at-arms of the Order;
 they stop nobody); Gostomysl's wife Nezhdana, the salt trader Gleb (the Olden tongue too), the carter Khoten, the boy Tretyak.
@@ -1589,7 +1589,7 @@ Gintaras walks the street. Walkers like the others, one talk file for the three.
 with the axe: stronger than the party at the start. They do not help against monsters yet.
 Two more keep the hill fort Ąžuolkalnis (plan [fort-guards](plan/solved/fort-guards.feature.md)): Skomantas walks from the fort to
 the village well and back, the archer Vykintas stands in the fort by his target; a tent there is theirs.
-Medvėgalis has seven, the chief's warriors (plan [medvegalis-fort-life](plan/medvegalis-fort-life.feature.md)): two at the
+Medvėgalis has seven, the chief's warriors (plan [medvegalis-fort-life](plan/solved/medvegalis-fort-life.feature.md)): two at the
 fort's gate, one walking along its wall, two before the hall, one at each gate of the bailey. They speak Baltic, let everybody pass as the
 chief told them, and fight as Laumkiemis' guards do.
 

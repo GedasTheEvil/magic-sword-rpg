@@ -1,6 +1,6 @@
 # Belozersk: boats, the scales, guards at the kremlin, yards with fences
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [peoples-outbuildings](solved/peoples-outbuildings.feature.md), [town-props](solved/town-props.feature.md), [town-horses](solved/town-horses.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [peoples-outbuildings](peoples-outbuildings.feature.md), [town-props](town-props.feature.md), [town-horses](town-horses.feature.md) first.
 
 Found by the town audit of 2026-12-24 (docs/queue.md, step 6).
 No decision of the user is needed: the trading quarter stays open, without a wall (plan slavic-town says so).
@@ -31,7 +31,7 @@ The kremlin is complete, the town round it is 28 equal izbas on a lawn:
 * **Swap by id**: the Slavic stable, ambars for the granaries, a third of the izbas in the other colours and the longer shape.
 * **Yards**: board or rail fences from house to house along the west (z 262 and 284), east (z 270 and 291) and south streets,
   a gap for the carts; kitchen gardens behind. The field fences closed round the fields.
-* **Doors** as plan [kernave-north-wall](solved/kernave-north-wall.feature.md) does it; signs at the stores, tavern, forge, stable.
+* **Doors** as plan [kernave-north-wall](kernave-north-wall.feature.md) does it; signs at the stores, tavern, forge, stable.
 * **People**: up to four more (a boy, a fisherman's wife, a trader, a carter) on the west and south streets.
 * The kremlin's yard and the south street are the slowest places of the town already: measure before and after, and take
   things out before the frame rate falls by more than a tenth.

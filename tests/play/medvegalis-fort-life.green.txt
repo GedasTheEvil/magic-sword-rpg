@@ -1,6 +1,0 @@
-# medvegalis-fort-life: on the green's south side: the benches, the smithy's iron and charcoal, the trader's amber, the children.
-map medvegalis
-at 318 318
-face 20
-time 10:00
-weather clear

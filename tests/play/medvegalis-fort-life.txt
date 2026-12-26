@@ -1,6 +1,0 @@
-# medvegalis-fort-life: at the top of the ramp, late morning, before the bailey's lower gate; the second one shows through it.
-map medvegalis
-at 268 242.2
-face 90
-time 10:00
-weather clear
