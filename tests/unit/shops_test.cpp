@@ -5,9 +5,12 @@
 #include "../../src/core/paths.h"
 #include "../../src/rules/knowledge.h"
 #include "../../src/rules/shops.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/rule_names.h"
 #include <optional>
 #include <string>
 #include <vector>
+#include <array>
 
 namespace {
 

@@ -2,6 +2,8 @@
 #include "afflictions.h"
 
 #include "../world/monsters.h"
+#include "../world/item_row.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 #include <cmath>
 #include <format>

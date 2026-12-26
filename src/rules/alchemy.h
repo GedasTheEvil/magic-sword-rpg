@@ -3,6 +3,8 @@
 
 #include "../core/rng.h"
 #include "../world/tables.h"
+#include "../world/tsv.h"
+#include "../world/rule_names.h"
 #include "character.h"
 #include "item.h"
 #include <array>

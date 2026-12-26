@@ -7,6 +7,8 @@
 #include "../../src/rules/talk_options.h"
 #include "../../src/rules/training.h"
 #include "../../src/world/talk.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <format>
 #include <map>

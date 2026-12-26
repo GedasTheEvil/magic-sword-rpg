@@ -12,6 +12,10 @@
 #include "../../src/rules/game_state.h"
 #include "../../src/rules/weapon_oils.h"
 #include "../../src/rules/world_update.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/spell_row.h"
 #include <algorithm>
 #include <optional>
 #include <string>

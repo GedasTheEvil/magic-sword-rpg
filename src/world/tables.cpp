@@ -1,4 +1,11 @@
 #include "tables.h"
+#include "calendar_row.h"
+#include "decor_row.h"
+#include "item_row.h"
+#include "monster_row.h"
+#include "people_row.h"
+#include "spell_row.h"
+#include "trap_row.h"
 #include "../core/paths.h"
 
 #include "png_grid.h"
@@ -13,6 +20,13 @@
 #include <sstream>
 #include <type_traits>
 #include <utility>
+
+Tables::Tables() = default;
+Tables::~Tables() = default;
+Tables::Tables(const Tables& other) = default;
+Tables::Tables(Tables&& other) noexcept = default;
+Tables& Tables::operator=(const Tables& other) = default;
+Tables& Tables::operator=(Tables&& other) noexcept = default;
 
 const ClipFiles& clipFiles(ClipSet set) {
 	switch (set) {

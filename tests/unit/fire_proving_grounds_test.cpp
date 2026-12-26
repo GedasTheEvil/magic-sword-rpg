@@ -12,6 +12,9 @@
 #include "../../src/world/movers.h"
 #include "../../src/world/region.h"
 #include "../../src/world/spell_marks.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <map>
 #include <optional>

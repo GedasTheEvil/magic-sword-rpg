@@ -8,6 +8,7 @@
 
 #include "character.h"
 #include "../world/tables.h"
+#include "../world/rule_names.h"
 #include <optional>
 #include <string>
 #include <vector>

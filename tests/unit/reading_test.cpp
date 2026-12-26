@@ -10,6 +10,8 @@
 #include "../../src/rules/party_tables.h"
 #include "../../src/rules/reading.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/item_row.h"
 #include <algorithm>
 #include <string>
 #include <vector>

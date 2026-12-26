@@ -1,5 +1,6 @@
 #include "links.h"
 #include "../core/paths.h"
+#include "people_row.h"
 
 #include <algorithm>
 #include <cctype>

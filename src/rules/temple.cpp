@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <format>
+#include <array>
 
 bool needsHealing(const Party& party) {
 	return std::ranges::any_of(party.members, [](const Character& c) {

@@ -5,11 +5,13 @@
 #include "../../src/rules/awards.h"
 #include "../../src/rules/map_screen.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/world/rule_names.h"
 #include "../../src/world/explored.h"
 #include "../../src/world/map_state.h"
 #include <optional>
 #include <string>
 #include <vector>
+#include <array>
 
 namespace {
 

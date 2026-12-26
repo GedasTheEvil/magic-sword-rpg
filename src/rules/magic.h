@@ -6,6 +6,7 @@
 #include "../core/rgb.h"
 #include "../core/rng.h"
 #include "../world/tables.h"
+#include "../world/rule_names.h"
 #include <array>
 #include <optional>
 #include <string>

@@ -4,6 +4,7 @@
 #include "character.h"
 #include "party_tables.h"
 #include "../world/tables.h"
+#include "../world/rule_names.h"
 #include <array>
 #include <cstddef>
 #include <optional>

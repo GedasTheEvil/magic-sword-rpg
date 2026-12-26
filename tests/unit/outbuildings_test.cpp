@@ -3,6 +3,8 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/decor_row.h"
+#include "../../src/world/collision_box.h"
 #include <cmath>
 #include <optional>
 #include <string>

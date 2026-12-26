@@ -2,6 +2,7 @@
 
 #include "item_info_view.h"
 #include "../render/ui_draw.h"
+#include "../world/people_row.h"
 #include <algorithm>
 #include <array>
 #include <format>

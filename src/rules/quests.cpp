@@ -3,6 +3,9 @@
 #include "awards.h"
 #include "reputation.h"
 #include "../world/tsv.h"
+#include "../world/item_row.h"
+#include "../world/people_row.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 #include <charconv>
 #include <filesystem>

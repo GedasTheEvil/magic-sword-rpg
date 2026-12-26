@@ -1,6 +1,8 @@
 #include "travel.h"
 
 #include "rest.h"
+#include "../world/people_row.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 #include <format>
 

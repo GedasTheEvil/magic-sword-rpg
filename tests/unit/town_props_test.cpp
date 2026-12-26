@@ -3,6 +3,8 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/world/region.h"
+#include "../../src/model/model_info.h"
+#include "../../src/world/decor_row.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

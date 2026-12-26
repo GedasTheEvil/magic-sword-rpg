@@ -1,6 +1,7 @@
 #include "reputation.h"
 
 #include "../world/game_time.h"
+#include "../world/calendar_row.h"
 #include <algorithm>
 #include <array>
 #include <format>

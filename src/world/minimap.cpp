@@ -1,4 +1,5 @@
 #include "minimap.h"
+#include "decor_row.h"
 #include <algorithm>
 #include <optional>
 

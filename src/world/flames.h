@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include "tables.h"
+#include "decor_row.h"
 
 // A flame a decor model carries (decor.tsv's fire, plan map-indoor), where it burns in the world. GL-free: the game
 // draws and lights it (render/flame_light.h), the map checker counts its light (plan map-check).

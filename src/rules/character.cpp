@@ -2,6 +2,9 @@
 #include "damage.h"
 #include "magic.h"
 #include "weapon_ranks.h"
+#include "../world/item_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 
 #include <algorithm>
 #include <array>

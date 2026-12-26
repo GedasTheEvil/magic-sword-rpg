@@ -2,6 +2,9 @@
 #include "../rules/reputation.h"
 #include "../rules/magic.h"
 #include "../rules/spellbook_page.h"
+#include "../world/monster_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 #include <format>
 #include <algorithm>
 #include <string>

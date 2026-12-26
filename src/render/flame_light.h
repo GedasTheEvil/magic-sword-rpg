@@ -4,6 +4,7 @@
 #include "fire.h"
 #include "lighting.h"
 #include "../world/flames.h"
+#include "../world/decor_row.h"
 
 // The light of each flame kind (dungeon-crawl's, in metres: Fire::METRES_PER_UNIT; its models' shadows, plan
 // realistic-shadows), for the game and the map checker

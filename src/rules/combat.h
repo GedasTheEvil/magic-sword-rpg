@@ -5,6 +5,8 @@
 #include "party_tables.h"
 #include "../core/rng.h"
 #include "../world/tables.h"
+#include "../world/tsv.h"
+#include "../world/rule_names.h"
 #include <array>
 #include <vector>
 

@@ -6,6 +6,8 @@
 #include "../rules/awards.h"
 #include "../rules/hirelings.h"
 #include "../rules/quests.h"
+#include "../world/item_row.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 #include <format>
 #include <optional>

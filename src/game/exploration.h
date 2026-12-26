@@ -29,6 +29,7 @@
 #include "../world/daylight.h"
 #include "../world/links.h"
 #include "../world/tables.h"
+#include "../world/rule_names.h"
 #include "../world/weather.h"
 #include <SDL3/SDL_events.h>
 #include <map>

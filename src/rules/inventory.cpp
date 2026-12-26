@@ -1,6 +1,7 @@
 #include "inventory.h"
 
 #include "../world/png_grid.h"
+#include "../world/item_row.h"
 #include <algorithm>
 #include <utility>
 

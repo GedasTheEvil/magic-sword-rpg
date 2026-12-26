@@ -19,6 +19,7 @@
 #include "movers.h"
 #include "spell_marks.h"
 #include "walk_grid.h"
+#include "people_row.h"
 
 namespace {
 

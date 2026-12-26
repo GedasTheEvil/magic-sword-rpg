@@ -1,6 +1,9 @@
 // The spells table (plan magic-normal-spells, design.md Magic): content/tables/spells.tsv into SpellRow (tables.h).
 
 #include "tables.h"
+#include "tsv.h"
+#include "spell_row.h"
+#include "rule_names.h"
 #include <algorithm>
 #include <charconv>
 #include <format>

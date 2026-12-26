@@ -10,6 +10,8 @@
 #include "../../src/rules/save_slots.h"
 #include "../../src/world/links.h"
 #include "../../src/world/map_check.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/monster_row.h"
 #include <algorithm>
 #include <map>
 #include <optional>

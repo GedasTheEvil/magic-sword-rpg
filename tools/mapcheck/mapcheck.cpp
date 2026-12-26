@@ -16,6 +16,7 @@
 #include "../../src/world/links.h"
 #include "../../src/world/map_check.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/decor_row.h"
 #include <filesystem>
 #include <map>
 #include <memory>

@@ -2,6 +2,11 @@
 #include "character_stats.h"
 #include "item.h"
 #include "weapon_ranks.h"
+#include "../world/item_row.h"
+#include "../world/monster_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
+#include "../world/tsv.h"
 #include <algorithm>
 #include <optional>
 #include <vector>

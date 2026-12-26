@@ -1,4 +1,5 @@
 #include "party_tables.h"
+#include "../world/rule_names.h"
 
 #include "character.h"
 #include "hirelings.h"

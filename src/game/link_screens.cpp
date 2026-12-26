@@ -8,6 +8,7 @@
 #include "../rules/inventory.h"
 #include "../rules/travel.h"
 #include "../world/calendar.h"
+#include "../world/people_row.h"
 #include <algorithm>
 #include <format>
 #include <string_view>

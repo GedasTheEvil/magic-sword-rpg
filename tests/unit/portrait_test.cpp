@@ -2,6 +2,7 @@
 // the pictures' paths, the default party's portraits; the idle faces (plan living-portraits).
 #include "../../external/doctest/doctest.h"
 #include "../../src/rules/portrait.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <array>
 #include <set>

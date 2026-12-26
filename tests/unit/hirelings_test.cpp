@@ -14,12 +14,16 @@
 #include "../../src/rules/travel.h"
 #include "../../src/world/region.h"
 #include "../../src/world/walkers.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <map>
 #include <memory>
 #include <optional>
 #include <string>
 #include <vector>
+#include <array>
 
 namespace {
 

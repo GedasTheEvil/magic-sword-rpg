@@ -12,11 +12,16 @@
 #include "../../src/world/map_check.h"
 #include "../../src/world/minimap.h"
 #include "../../src/world/movers.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/spell_row.h"
+#include "../../src/world/trap_row.h"
 #include <algorithm>
 #include <cmath>
 #include <optional>
 #include <string>
 #include <vector>
+#include <array>
 
 namespace {
 

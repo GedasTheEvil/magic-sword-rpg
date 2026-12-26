@@ -5,6 +5,7 @@
 #include "../../src/world/body.h"
 #include "../../src/world/collision.h"
 #include "../../src/world/region.h"
+#include "../../src/world/decor_row.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

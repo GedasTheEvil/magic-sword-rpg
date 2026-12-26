@@ -6,6 +6,8 @@
 #include "../../src/world/indoor_mesh.h"
 #include "../../src/world/movers.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/decor_row.h"
 #include <string>
 #include <string_view>
 #include <vector>

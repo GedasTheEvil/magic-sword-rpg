@@ -7,6 +7,8 @@
 #include "../../src/world/map_check.h"
 #include "../../src/world/monsters.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/decor_row.h"
 #include <algorithm>
 #include <cmath>
 #include <optional>

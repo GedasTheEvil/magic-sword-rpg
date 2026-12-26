@@ -4,6 +4,7 @@
 #include "../../src/core/paths.h"
 #include "../../src/rules/credits_text.h"
 #include "../../src/rules/main_menu.h"
+#include "../../src/world/monster_row.h"
 #include <algorithm>
 #include <sstream>
 #include <string>

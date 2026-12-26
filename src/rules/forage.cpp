@@ -1,6 +1,8 @@
 #include "forage.h"
 #include "knowledge.h"
 #include "../world/map_lines.h"
+#include "../world/decor_row.h"
+#include "../world/item_row.h"
 #include <cmath>
 #include <format>
 #include <map>

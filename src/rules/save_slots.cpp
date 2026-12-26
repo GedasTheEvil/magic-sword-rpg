@@ -1,4 +1,5 @@
 #include "save_slots.h"
+#include "../world/monster_row.h"
 #include <algorithm>
 #include <cmath>
 #include <filesystem>

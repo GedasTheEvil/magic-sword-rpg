@@ -7,11 +7,15 @@
 #include "../../src/rules/talk_options.h"
 #include "../../src/rules/temple.h"
 #include "../../src/world/region.h"
+#include "../../src/world/decor_row.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <map>
 #include <optional>
 #include <string>
 #include <vector>
+#include <array>
 
 namespace {
 

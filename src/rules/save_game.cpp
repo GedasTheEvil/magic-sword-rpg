@@ -1,5 +1,9 @@
 #include "save_game.h"
 #include "inventory.h"
+#include "../world/item_row.h"
+#include "../world/monster_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 #include <algorithm>
 #include <charconv>
 #include <format>

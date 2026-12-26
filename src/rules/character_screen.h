@@ -8,6 +8,8 @@
 #include "character_stats.h"
 #include "inventory.h"
 #include "party_tables.h"
+#include "../world/item_row.h"
+#include "../world/rule_names.h"
 #include <array>
 #include <cstdint>
 #include <functional>

@@ -6,6 +6,9 @@
 #include "../../src/rules/shops.h"
 #include "../../src/rules/skill_teachers.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/item_row.h"
 #include "../../src/world/talk.h"
 #include <algorithm>
 #include <map>

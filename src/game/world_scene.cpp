@@ -13,6 +13,9 @@
 #include "../render/shadow_maps.h"
 #include "../render/sky.h"
 #include "../render/textures.h"
+#include "../world/decor_row.h"
+#include "../world/item_row.h"
+#include "../world/monster_row.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

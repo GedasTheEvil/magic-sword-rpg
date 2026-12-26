@@ -3,6 +3,7 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/game/key_actions.h"
 #include "../../src/game/party_move.h"
+#include "../../src/world/monster_row.h"
 #include <algorithm>
 #include <cstddef>
 

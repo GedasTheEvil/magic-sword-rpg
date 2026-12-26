@@ -1,6 +1,8 @@
 #include "weapon_ranks.h"
 
 #include "item.h"
+#include "../world/item_row.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 
 namespace {

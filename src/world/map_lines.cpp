@@ -1,5 +1,6 @@
 #include "map_lines.h"
 #include "tables.h"
+#include "item_row.h"
 #include "tsv.h"
 
 #include <algorithm>

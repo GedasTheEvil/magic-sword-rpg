@@ -12,6 +12,7 @@
 #include "../../src/world/movement.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/monster_row.h"
 #include <algorithm>
 #include <map>
 #include <optional>

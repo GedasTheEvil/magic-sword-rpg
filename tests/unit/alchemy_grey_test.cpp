@@ -11,6 +11,9 @@
 #include "../../src/rules/loot.h"
 #include "../../src/rules/weapon_oils.h"
 #include "../../src/rules/world_update.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/spell_row.h"
 #include <string>
 #include <vector>
 

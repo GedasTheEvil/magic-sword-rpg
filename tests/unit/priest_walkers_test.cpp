@@ -5,6 +5,7 @@
 #include "../../src/rules/knowledge.h"
 #include "../../src/rules/talk_options.h"
 #include "../../src/world/region.h"
+#include "../../src/world/people_row.h"
 #include <algorithm>
 #include <cmath>
 #include <map>

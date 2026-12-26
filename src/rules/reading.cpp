@@ -1,5 +1,6 @@
 #include "reading.h"
 #include "knowledge.h"
+#include "../world/item_row.h"
 #include <format>
 
 namespace {

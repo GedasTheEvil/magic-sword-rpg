@@ -8,6 +8,9 @@
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/magic.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/world/spell_row.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/item_row.h"
 #include <optional>
 #include <string>
 #include <vector>

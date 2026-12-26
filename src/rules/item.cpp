@@ -1,4 +1,7 @@
 #include "item.h"
+#include "../world/item_row.h"
+#include "../world/rule_names.h"
+#include "../world/tsv.h"
 
 #include <algorithm>
 #include <array>

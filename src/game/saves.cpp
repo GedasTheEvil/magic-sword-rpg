@@ -6,6 +6,7 @@
 #include "../rules/save_slots.h"
 #include "../world/links.h"
 #include "../../external/stb/stb_image_write.h"
+#include "../world/monster_row.h"
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
 #include <cstdlib>

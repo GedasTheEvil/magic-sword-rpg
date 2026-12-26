@@ -9,6 +9,10 @@
 #include "weapon_ranks.h"
 #include "../core/logger.h"
 #include "../world/map_lines.h"
+#include "../world/monster_row.h"
+#include "../world/people_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 #include <algorithm>
 #include <cmath>
 #include <format>

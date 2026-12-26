@@ -5,11 +5,16 @@
 #include "damage.h"
 #include "reading.h"
 #include "../world/game_time.h"
+#include "../world/item_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
+#include "../world/tsv.h"
 #include <algorithm>
 #include <cmath>
 #include <format>
 #include <ranges>
 #include <utility>
+#include <array>
 
 namespace {
 

@@ -3,6 +3,7 @@
 
 #include "../core/rng.h"
 #include "character.h"
+#include "../world/rule_names.h"
 #include <array>
 #include <cstdint>
 #include <string>

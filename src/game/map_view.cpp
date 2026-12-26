@@ -4,6 +4,7 @@
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
 #include "../world/links.h"
+#include "../world/monster_row.h"
 #include <SDL3/SDL_keyboard.h>
 #include <array>
 #include <string>

@@ -4,6 +4,7 @@
 #include "../../src/core/paths.h"
 #include "../../src/rules/party_create.h"
 #include "../../src/world/map_lines.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <optional>
 #include <string>

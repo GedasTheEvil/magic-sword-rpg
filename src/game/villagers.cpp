@@ -5,6 +5,8 @@
 #include "../core/paths.h"
 #include "../rules/combat.h"
 #include "../rules/hirelings.h"
+#include "../world/monster_row.h"
+#include "../world/people_row.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>

@@ -9,6 +9,7 @@
 
 #include "../core/ui_layout.h"
 #include "../world/tables.h"
+#include "../world/spell_row.h"
 #include <array>
 #include <cstdint>
 #include <vector>

@@ -1,4 +1,5 @@
 #include "flames.h"
+#include "decor_row.h"
 
 #include <cmath>
 #include <numbers>

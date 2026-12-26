@@ -6,6 +6,8 @@
 #include "../../src/rules/awards.h"
 #include "../../src/rules/party_create.h"
 #include "../../src/rules/quests.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/item_row.h"
 #include <algorithm>
 #include <optional>
 #include <string>

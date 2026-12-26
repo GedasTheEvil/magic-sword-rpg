@@ -2,6 +2,7 @@
 
 #include "character_stats.h"
 #include "knowledge.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 #include <format>
 #include <iterator>

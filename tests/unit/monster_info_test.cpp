@@ -4,11 +4,14 @@
 #include "../../src/core/dialog_layout.h"
 #include "../../src/core/paths.h"
 #include "../../src/rules/monster_info.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <optional>
 #include <string>
 #include <tuple>
 #include <vector>
+#include <array>
 
 namespace {
 

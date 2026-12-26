@@ -6,6 +6,10 @@
 #include "../render/lighting.h"
 #include "../rules/magic.h"
 #include "../render/ui_draw.h"
+#include "../model/model_info.h"
+#include "../world/monster_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 #include <algorithm>
 #include <cmath>
 #include <filesystem>

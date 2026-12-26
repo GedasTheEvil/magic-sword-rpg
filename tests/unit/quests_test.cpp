@@ -7,11 +7,15 @@
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/party_create.h"
 #include "../../src/rules/quests.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
+#include <array>
 
 namespace {
 

@@ -5,6 +5,7 @@
 #include "../../src/core/paths.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/people_row.h"
 #include "../../src/world/talk.h"
 #include <algorithm>
 #include <map>

@@ -12,6 +12,10 @@
 #include "../../src/rules/talk_options.h"
 #include "../../src/rules/world_update.h"
 #include "../../src/world/game_time.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <map>
 #include <memory>

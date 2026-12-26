@@ -1,5 +1,8 @@
 #include "talk.h"
 #include "../core/paths.h"
+#include "people_row.h"
+#include "rule_names.h"
+#include "tsv.h"
 
 #include <algorithm>
 #include <charconv>

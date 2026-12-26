@@ -14,6 +14,8 @@
 #include "training.h"
 #include "travel.h"
 #include "../core/paths.h"
+#include "../world/people_row.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 #include <format>
 #include <string_view>

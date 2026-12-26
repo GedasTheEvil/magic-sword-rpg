@@ -4,6 +4,9 @@
 #include "../../src/world/collision.h"
 #include "../../src/world/region.h"
 #include "../../src/world/walkers.h"
+#include "../../src/world/decor_row.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/people_row.h"
 #include <algorithm>
 #include <cmath>
 #include <optional>

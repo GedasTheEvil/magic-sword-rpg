@@ -4,6 +4,10 @@
 #include "../core/rng.h"
 #include "../world/calendar.h"
 #include "../world/tsv.h"
+#include "../world/item_row.h"
+#include "../world/people_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 #include <algorithm>
 #include <charconv>
 #include <format>

@@ -1,6 +1,7 @@
 #include "walkers.h"
 
 #include "body.h"
+#include "people_row.h"
 #include <algorithm>
 #include <cmath>
 #include <map>

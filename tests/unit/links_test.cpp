@@ -10,6 +10,8 @@
 #include "../../src/world/collision.h"
 #include "../../src/world/links.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/decor_row.h"
 #include <cmath>
 #include <filesystem>
 #include <optional>

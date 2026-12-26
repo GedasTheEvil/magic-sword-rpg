@@ -1,6 +1,7 @@
 #include "new_game.h"
 #include "fight_state.h"
 #include "../world/game_time.h"
+#include "../world/monster_row.h"
 #include <utility>
 
 GameState newGameState(const PartyTables& tables, Party party, const NewGameStart& start) {

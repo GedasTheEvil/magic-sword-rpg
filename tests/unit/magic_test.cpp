@@ -14,10 +14,16 @@
 #include "../../src/rules/party_tables.h"
 #include "../../src/rules/weapon_oils.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/tsv.h"
+#include "../../src/world/spell_row.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/item_row.h"
+#include "../../src/core/rng.h"
 #include <algorithm>
 #include <format>
 #include <string>
 #include <vector>
+#include <array>
 
 namespace {
 

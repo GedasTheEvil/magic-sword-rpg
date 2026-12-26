@@ -3,6 +3,7 @@
 
 #include "map_lines.h"
 #include "tables.h"
+#include "rule_names.h"
 #include <cstdint>
 #include <map>
 #include <optional>

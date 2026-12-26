@@ -1,6 +1,8 @@
 #include "monsters.h"
 #include "collision.h"
 #include "map_lines.h"
+#include "monster_row.h"
+#include "rule_names.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>

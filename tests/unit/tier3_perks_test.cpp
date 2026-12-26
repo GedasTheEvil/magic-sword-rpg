@@ -7,6 +7,7 @@
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/character_stats.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/world/rule_names.h"
 #include "../../src/rules/rank_trainers.h"
 #include <string>
 #include <vector>

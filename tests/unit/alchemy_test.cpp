@@ -9,6 +9,9 @@
 #include "../../src/rules/character.h"
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/world/tsv.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/item_row.h"
 #include <algorithm>
 #include <format>
 #include <optional>

@@ -5,6 +5,7 @@
 #include "../../src/world/collision.h"
 #include "../../src/world/links.h"
 #include "../../src/world/region.h"
+#include "../../src/world/decor_row.h"
 #include <cmath>
 #include <numbers>
 #include <optional>

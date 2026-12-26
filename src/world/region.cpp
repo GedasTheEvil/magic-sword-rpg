@@ -1,6 +1,9 @@
 #include "region.h"
 
 #include "png_grid.h"
+#include "decor_row.h"
+#include "item_row.h"
+#include "people_row.h"
 #include <algorithm>
 #include <charconv>
 #include <cmath>

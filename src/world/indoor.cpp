@@ -1,6 +1,10 @@
 #include "indoor.h"
 #include "body.h"
 #include "links.h"
+#include "decor_row.h"
+#include "item_row.h"
+#include "spell_row.h"
+#include "trap_row.h"
 
 #include <algorithm>
 #include <charconv>

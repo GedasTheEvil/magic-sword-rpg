@@ -2,6 +2,8 @@
 #include "party_hud.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
+#include "../world/monster_row.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 #include <format>
 #include <string>

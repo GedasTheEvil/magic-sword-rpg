@@ -6,6 +6,7 @@
 #include "../../src/rules/knowledge.h"
 #include "../../src/rules/quests.h"
 #include "../../src/rules/talk_options.h"
+#include "../../src/world/people_row.h"
 #include <algorithm>
 #include <map>
 #include <optional>

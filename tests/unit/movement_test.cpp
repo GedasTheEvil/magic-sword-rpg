@@ -3,6 +3,7 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/world/movement.h"
+#include "../../src/world/decor_row.h"
 #include <algorithm>
 #include <functional>
 #include <optional>

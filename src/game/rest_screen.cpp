@@ -5,6 +5,7 @@
 #include "../render/ui_draw.h"
 #include "../rules/knowledge.h"
 #include "../world/calendar.h"
+#include "../world/monster_row.h"
 #include <algorithm>
 #include <format>
 #include <string>

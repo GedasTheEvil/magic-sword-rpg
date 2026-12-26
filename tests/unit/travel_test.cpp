@@ -7,10 +7,13 @@
 #include "../../src/rules/travel.h"
 #include "../../src/world/calendar.h"
 #include "../../src/world/map_check.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <optional>
 #include <string>
 #include <vector>
+#include <array>
 
 namespace {
 

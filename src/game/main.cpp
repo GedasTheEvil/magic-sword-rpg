@@ -130,6 +130,7 @@
 #include "../world/movement.h"
 #include "../world/region.h"
 #include "../world/tables.h"
+#include "../world/monster_row.h"
 #include "../world/game_time.h"
 #include "../world/talk.h"
 #include "../rules/new_game.h"

@@ -1,4 +1,5 @@
 #include "calendar.h"
+#include "calendar_row.h"
 
 #include <algorithm>
 #include <cmath>

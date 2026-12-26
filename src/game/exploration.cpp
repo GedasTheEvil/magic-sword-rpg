@@ -27,6 +27,12 @@
 #include "../world/calendar.h"
 #include "../world/daylight.h"
 #include "../world/weather.h"
+#include "../world/decor_row.h"
+#include "../world/item_row.h"
+#include "../world/monster_row.h"
+#include "../world/people_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_mouse.h>
 #include <algorithm>

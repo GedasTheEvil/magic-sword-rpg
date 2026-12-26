@@ -9,6 +9,7 @@
 #include "../rules/character.h"
 #include "../world/calendar.h"
 #include "../world/weather.h"
+#include "../world/rule_names.h"
 #include <optional>
 #include <string>
 #include <vector>

@@ -7,6 +7,8 @@
 #include "../../src/rules/character_stats.h"
 #include "../../src/rules/damage.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/world/spell_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <string>
 #include <vector>

@@ -1,4 +1,5 @@
 #include "portrait.h"
+#include "../world/rule_names.h"
 
 Expression conditionExpression(Condition c) {
 	switch (c) {

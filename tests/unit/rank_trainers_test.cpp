@@ -7,6 +7,8 @@
 #include "../../src/rules/rank_trainers.h"
 #include "../../src/rules/shops.h"
 #include "../../src/rules/talk_options.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <map>
 #include <optional>

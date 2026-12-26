@@ -9,9 +9,14 @@
 #include "../../src/rules/item.h"
 #include "../../src/rules/magic.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/world/tsv.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/item_row.h"
 #include "../../src/rules/rest.h"
 #include <string>
 #include <vector>
+#include <array>
 
 namespace {
 

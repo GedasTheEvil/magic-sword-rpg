@@ -2,6 +2,7 @@
 // and the water, indoors the floor the party could stand on.
 #include "../../external/doctest/doctest.h"
 #include "../../src/world/minimap.h"
+#include "../../src/world/decor_row.h"
 #include <string>
 #include <vector>
 

@@ -3,6 +3,7 @@
 #include "../core/paths.h"
 #include "../core/settings_ini.h"
 #include "../render/ui_draw.h"
+#include "../world/monster_row.h"
 #include <SDL3/SDL_scancode.h>
 #include <algorithm>
 #include <format>

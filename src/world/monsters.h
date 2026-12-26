@@ -7,6 +7,7 @@
 #include "region.h"
 #include "spell_marks.h"
 #include "tables.h"
+#include "rule_names.h"
 #include "walk_grid.h"
 #include "../core/rng.h"
 #include <array>
@@ -106,6 +107,8 @@ class MonsterGround {
 	const IndoorMap* indoor_ = nullptr;
 	SpellMarks* marks_ = nullptr;
 };
+
+enum class Nerve : std::uint8_t; // monster_row.h
 
 // Whether a monster of this nerve flees at this health (design.md Combat, Nerve).
 [[nodiscard]] bool flees(Nerve nerve, int health, int healthMax);

@@ -1,6 +1,9 @@
 #include "alchemy.h"
 #include "combat.h"
 #include "damage.h"
+#include "../world/item_row.h"
+#include "../world/rule_names.h"
+#include "../world/tsv.h"
 #include <algorithm>
 #include <format>
 

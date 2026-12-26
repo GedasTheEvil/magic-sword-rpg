@@ -6,6 +6,7 @@
 #include "../../src/rules/main_menu.h"
 #include "../../src/rules/save_game.h"
 #include "../../src/rules/save_slots.h"
+#include "../../src/world/monster_row.h"
 #include <algorithm>
 #include <filesystem>
 #include <string>

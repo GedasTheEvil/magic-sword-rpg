@@ -4,6 +4,8 @@
 #include "../../src/rules/character.h"
 #include "../../src/rules/item.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/item_row.h"
 #include <climits>
 #include <optional>
 #include <string>

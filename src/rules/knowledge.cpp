@@ -2,6 +2,8 @@
 #include "../core/paths.h"
 
 #include "awards.h"
+#include "../world/item_row.h"
+#include "../world/people_row.h"
 #include <algorithm>
 #include <format>
 

@@ -5,6 +5,7 @@
 #include "../core/ui_layout.h"
 #include "character.h"
 #include "party_tables.h"
+#include "../world/rule_names.h"
 #include <array>
 #include <cstdint>
 #include <optional>

@@ -8,6 +8,9 @@
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/combat.h"
 #include "../../src/rules/weapon_oils.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <optional>
 #include <string>

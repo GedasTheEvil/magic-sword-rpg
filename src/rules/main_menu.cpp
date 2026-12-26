@@ -1,5 +1,6 @@
 #include "main_menu.h"
 #include "party_tables.h"
+#include "../world/monster_row.h"
 #include "../core/utf8.h"
 #include <algorithm>
 #include <array>

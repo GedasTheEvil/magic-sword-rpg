@@ -4,6 +4,7 @@
 #include "../core/rgb.h"
 #include "../world/map_lines.h"
 #include "../world/tables.h"
+#include "../world/rule_names.h"
 #include <array>
 #include <cstdint>
 #include <optional>

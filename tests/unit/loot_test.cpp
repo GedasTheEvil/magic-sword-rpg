@@ -4,6 +4,9 @@
 #include "../../src/rules/loot.h"
 #include "../../src/core/paths.h"
 #include "../../src/rules/item.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/people_row.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>

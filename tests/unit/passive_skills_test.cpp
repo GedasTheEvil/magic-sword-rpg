@@ -8,6 +8,8 @@
 #include "../../src/rules/combat.h"
 #include "../../src/rules/item.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/item_row.h"
 #include <string>
 #include <vector>
 

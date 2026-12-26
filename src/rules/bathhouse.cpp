@@ -1,8 +1,10 @@
 #include "bathhouse.h"
 
 #include "rest.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 #include <format>
+#include <array>
 
 namespace {
 

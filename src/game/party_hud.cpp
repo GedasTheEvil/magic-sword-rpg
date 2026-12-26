@@ -2,6 +2,11 @@
 #include "../rules/turn_mode.h"
 #include "../render/gl/gl_includes.h"
 #include "../world/daylight.h"
+#include "../world/item_row.h"
+#include "../world/monster_row.h"
+#include "../world/people_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

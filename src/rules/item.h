@@ -3,6 +3,7 @@
 
 #include "../core/rng.h"
 #include "../world/tables.h"
+#include "../world/rule_names.h"
 #include <string>
 #include <string_view>
 

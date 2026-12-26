@@ -19,6 +19,7 @@
 #include "../../src/world/movers.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/monster_row.h"
 #include <string>
 #include <vector>
 

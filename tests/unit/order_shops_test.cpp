@@ -7,6 +7,9 @@
 #include "../../src/rules/skill_teachers.h"
 #include "../../src/rules/talk_options.h"
 #include "../../src/world/region.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/spell_row.h"
 #include <algorithm>
 #include <map>
 #include <optional>

@@ -4,6 +4,7 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/dialog_layout.h"
 #include "../../src/rules/rest.h"
+#include "../../src/world/rule_names.h"
 #include <algorithm>
 #include <cmath>
 

@@ -9,6 +9,10 @@
 #include "../core/paths.h"
 #include "weapon_oils.h"
 #include "weapon_ranks.h"
+#include "../world/item_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
+#include "../world/tsv.h"
 
 #include <algorithm>
 #include <cmath>

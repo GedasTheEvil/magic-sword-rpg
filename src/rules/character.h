@@ -3,6 +3,7 @@
 
 #include "inventory.h"
 #include "party_tables.h"
+#include "../world/rule_names.h"
 #include <array>
 #include <bitset>
 #include <cstdint>

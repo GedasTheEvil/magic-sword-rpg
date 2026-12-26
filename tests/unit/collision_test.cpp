@@ -4,6 +4,7 @@
 #include "../../src/core/paths.h"
 #include "../../src/world/collision.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/decor_row.h"
 #include <cmath>
 #include <optional>
 #include <string>

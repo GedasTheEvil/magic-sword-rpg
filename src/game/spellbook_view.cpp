@@ -4,6 +4,8 @@
 #include "../render/ui_draw.h"
 #include "../rules/magic.h"
 #include "../rules/spellbook_page.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 #include <algorithm>
 #include <cmath>
 #include <format>

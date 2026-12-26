@@ -2,6 +2,9 @@
 
 #include "damage.h"
 #include "rest.h"
+#include "../world/monster_row.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

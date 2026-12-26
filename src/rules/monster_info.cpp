@@ -1,4 +1,7 @@
 #include "monster_info.h"
+#include "../world/monster_row.h"
+#include "../world/rule_names.h"
+#include "../world/tsv.h"
 #include <algorithm>
 #include <array>
 #include <format>

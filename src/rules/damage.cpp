@@ -2,6 +2,8 @@
 #include "character_stats.h"
 #include "combat.h"
 #include "weapon_ranks.h"
+#include "../world/rule_names.h"
+#include "../world/spell_row.h"
 #include <algorithm>
 
 namespace {

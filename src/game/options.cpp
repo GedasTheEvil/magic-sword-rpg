@@ -3,6 +3,8 @@
 #include "../core/paths.h"
 #include "../core/timer.h"
 #include "../render/ui_draw.h"
+#include "../world/monster_row.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 #include <charconv>
 #include <cmath>

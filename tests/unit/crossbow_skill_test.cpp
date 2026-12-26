@@ -7,6 +7,10 @@
 #include "../../src/rules/game_state.h"
 #include "../../src/rules/new_game.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/world/tsv.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/item_row.h"
 #include "../../src/rules/save_game.h"
 #include <algorithm>
 #include <array>

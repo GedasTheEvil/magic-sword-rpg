@@ -4,6 +4,9 @@
 #include "item.h"
 #include "loot.h"
 #include "../world/tsv.h"
+#include "../world/decor_row.h"
+#include "../world/item_row.h"
+#include "../world/monster_row.h"
 #include <cmath>
 #include <format>
 #include <numbers>

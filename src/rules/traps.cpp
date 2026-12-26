@@ -4,6 +4,9 @@
 #include "damage.h"
 #include "../world/links.h"
 #include "../world/movers.h"
+#include "../world/rule_names.h"
+#include "../world/trap_row.h"
+#include "../world/monster_row.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>

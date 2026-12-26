@@ -12,6 +12,7 @@
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
 #include "../rules/fight_state.h"
+#include "../world/rule_names.h"
 #include <map>
 #include <memory>
 #include <string>

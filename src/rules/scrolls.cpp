@@ -1,6 +1,8 @@
 #include "scrolls.h"
 #include "combat.h"
 #include "reading.h"
+#include "../world/item_row.h"
+#include "../world/rule_names.h"
 #include <algorithm>
 #include <format>
 

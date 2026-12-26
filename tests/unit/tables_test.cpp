@@ -5,6 +5,13 @@
 #include "../../src/world/body.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/tsv.h"
+#include "../../src/world/rule_names.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/decor_row.h"
+#include "../../src/world/collision_box.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>

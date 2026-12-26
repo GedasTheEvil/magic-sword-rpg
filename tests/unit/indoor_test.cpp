@@ -4,6 +4,8 @@
 #include "../../src/world/indoor.h"
 #include "../../src/world/indoor_mesh.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/surface.h"
+#include "../../src/world/decor_row.h"
 #include <string>
 #include <vector>
 
