@@ -181,6 +181,10 @@ quests also monster-combat). At the grove's north edge stands the village's temp
 plan [grove-temple](plan/solved/grove-temple.feature.md)), a round room of oak trunks in a ring of columns: Girdvainis the
 vaidila heals the party for 40 gold, takes donations of 20 and teaches what a temple teaches
 (Links, Church and temple); no membership.
+The village's yard (plan [laumkiemis-yard](plan/laumkiemis-yard.feature.md); the agent's choices): the road of the start runs on to the
+pier, where Gaudrimas has two log boats and a net rack; five kitchen gardens of split rails behind the houses, one way into each; the
+stable with horses at its rail and the coach beside it, behind the start's back; signs at the stable, the tavern and the smithy; Linas has a
+little sister, Eivilė. The hill fort's sides are turf, rock shows at the bat cave and in small patches.
 
 ## Alchemy
 

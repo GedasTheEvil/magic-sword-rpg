@@ -1,0 +1,9 @@
+# Eivilė, Linas' little sister (plan laumkiemis-yard).
+greeting
+Linas says you are warriors. You look like people who need a bath.
+
+topic brother Her brother
+He is not brave at all. He ran away from a goose. I was on the fence and saw it.
+
+topic horses The horses
+The dun one by the stable takes grass from my hand. The bay one takes the hand too.

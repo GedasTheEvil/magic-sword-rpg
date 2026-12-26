@@ -1,0 +1,7 @@
+# Plan laumkiemis-yard: the start of a new game, turned round: the road leads down to the lake and the pier with its boats.
+map pagirys
+at 230 316
+face 180
+time 11:00
+weather clear
+gold 500

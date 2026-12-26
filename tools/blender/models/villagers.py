@@ -95,6 +95,12 @@ ROSTER = {
         face=dict(skin="#e6b892", eye="#4a7a9a", hair="#d0b070", hair_style="short", hair_asset="short04", beard=None, brow=0.7,
                   cloth=LINEN, trim=RED_TRIM, bg="#8a9a6a", female=False),
         height=1.35, walker=True, model="boy_1"),
+    "eivile": dict(  # Linas' sister, about 8: fair braids as his hair, a round face (Eglė's model; plan laumkiemis-yard)
+        macros=dict(gender=0.0, age=0.15, muscle=0.45, weight=0.52, cupsize=0.0, firmness=0.5,
+                    targets={"head/head-round": 0.55}),
+        face=dict(skin="#e8bc98", eye="#4a7a9a", hair="#cdac6c", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.65,
+                  cloth=MADDER, trim=UNDYED, bg="#8a9a6a", female=True),
+        height=1.22, walker=False),
     "rimvydas": dict(  # a farmer, about 35: brown hair, a brown beard
         macros=dict(gender=1.0, age=0.58, muscle=0.68, weight=0.55,
                     targets={"head/head-square": 0.4, "chin/chin-prominent-incr": 0.2}),

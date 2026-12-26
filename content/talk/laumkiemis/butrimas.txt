@@ -3,8 +3,8 @@ greeting
 Eh? Speak up. My ears are older than the oak in the grove.
 
 topic old_days The old days
-When I was a boy the hill fort was full of warriors. Fifty of them, with horses! Now look at it. Empty, and the
-palisade rotting.
+When I was a boy the hill fort was full of warriors. Fifty of them, with horses! Now look at it. One archer on
+the wall, one more who walks down to our well and back, and they call it a garrison.
 
 topic bats The bats
 The bats are back in the cave under the hill. They were there in my father's time too. The old ones say the cave goes

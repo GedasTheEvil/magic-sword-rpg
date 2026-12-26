@@ -1,0 +1,26 @@
+# Plan laumkiemis-yard: a new game's first way: up the road from the start, the look back to the lake, in at the elder's,
+# the granary quest taken.
+map pagirys
+size 960x540
+at 230 316
+face 0
+wait 3
+shot start
+walk forward 24
+expect z < 293
+turn right 180
+wait 2
+shot lake
+turn right 180
+walk forward 34
+expect z < 259
+key F
+wait 2
+expect screen == building
+tile vaidotas
+wait 2
+expect npc == vaidotas
+tile granary_rats
+wait 2
+expect topic == granary_rats
+expect quests == 2

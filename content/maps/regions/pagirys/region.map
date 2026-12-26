@@ -46,7 +46,9 @@ edge north kernave 5
 # ---- placed (plan village-map)
 # The village Laumkiemis: the houses round the yard facing it, their doors on its ring lane; the sweep well in
 # the middle. Lanes leave west (the road to the west edge), south (to the lake and the pier), east-north-east (the
-# track past the grove to the ford and the bog) and north-west (the road to the hill fort).
+# track past the grove to the ford and the bog) and north-west (the road to the hill fort). Since plan laumkiemis-yard the south
+# lane goes on to the pier, the fort's road comes down into the yard's lane, a path leads to the stable's door; the hill fort's sides
+# are turf, rock only by the bat cave and in small patches (painted with a script not kept).
 decor log_house_elder 230 252.3
 decor tavern 246.29 258.74 yaw 325
 decor smithy 255.92 290.42 yaw 252
@@ -57,21 +59,48 @@ decor log_house_small 206.25 269.9 yaw 63
 # Brother Anselm's lone house on the river road north (plan languages), its door to the road.
 decor log_house_small 274 112 yaw 90
 decor well_sweep 230 282 yaw 30
-decor fence 239.52 246.24 yaw 345.1
-decor fence 241.43 246.81 yaw 342
-decor fence 243.32 247.48 yaw 338.9
-decor fence 261.06 302.1 yaw 237.1
-decor fence 259.93 303.75 yaw 234
-decor fence 258.71 305.33 yaw 230.9
-decor fence 204.34 308.66 yaw 136.1
-decor fence 202.94 307.23 yaw 133
-decor fence 201.62 305.74 yaw 129.9
-decor fence 200.41 259.78 yaw 53.1
-decor fence 201.66 258.22 yaw 50
-decor fence 202.98 256.72 yaw 46.9
-decor fence 266.98 283.23 yaw 268.1
-decor fence 266.86 285.22 yaw 265
-decor fence 266.63 287.21 yaw 261.9
+# Five kitchen gardens behind the houses (plan laumkiemis-yard; until then five stubs of fence): 8 x 6 m of split rails round a dug
+# bed (surface `field`), one piece left out as the way in from the house.
+# behind the elder's, by the tavern
+decor rail_fence_long 241.53 243.75 yaw 162
+decor rail_fence 237.77 248.84 yaw 342
+decor fence 242.53 250.38 yaw 342
+decor rail_fence 244.71 246.89 yaw 72
+decor fence 243.79 249.74 yaw 72
+decor rail_fence 237.1 244.41 yaw 252
+decor fence 236.18 247.27 yaw 252
+# the herb woman's
+decor rail_fence_long 197.63 265.44 yaw 243
+decor rail_fence 203.88 266.38 yaw 63
+decor fence 201.61 270.83 yaw 63
+decor rail_fence 201.22 262.78 yaw 153
+decor fence 203.9 264.14 yaw 153
+decor rail_fence 197.59 269.91 yaw 333
+decor fence 200.27 271.27 yaw 333
+# Gaudrimas'
+decor rail_fence_long 208.92 313.39 yaw 326
+decor rail_fence 213.94 309.53 yaw 146
+decor fence 209.79 306.74 yaw 146
+decor rail_fence 206.72 309.49 yaw 236
+decor fence 208.4 307.01 yaw 236
+decor rail_fence 213.36 313.97 yaw 56
+decor fence 215.03 311.48 yaw 56
+# Butvilė's
+decor rail_fence_long 253.23 309.8 yaw 40
+decor rail_fence 250.9 303.92 yaw 220
+decor fence 247.07 307.13 yaw 220
+decor rail_fence 248.88 310.84 yaw 310
+decor fence 246.95 308.54 yaw 310
+decor rail_fence 255.01 305.69 yaw 130
+decor fence 253.08 303.4 yaw 130
+# the smith's
+decor rail_fence_long 265.65 293.33 yaw 72
+decor rail_fence 259.33 293.38 yaw 252
+decor fence 260.87 288.62 yaw 252
+decor rail_fence 262.51 296.51 yaw 342
+decor fence 259.66 295.59 yaw 342
+decor rail_fence 264.99 288.9 yaw 162
+decor fence 262.13 287.98 yaw 162
 # At the fields' edge west of the village: the granary (klėtis) and two barns, the rats outside them (no
 # interiors); a haystack.
 decor granary 192 268
@@ -85,6 +114,15 @@ decor haystack 197 252 yaw 70
 # carts by the barn and the granary, a hay cart where the west road leaves the fields.
 decor windmill 186 194 yaw 25
 decor stable 246.5 320 yaw 270
+# Its horses (plan laumkiemis-yard): two at the rail, the coach to Kernavė beside it, its horse in the shafts (3.15 m out of the wagon's
+# front, the wagon's yaw + 180), all behind the start's back; the horseshoe, the tavern's mug, the smithy's anvil.
+decor coach 242.6 329.6 yaw 270
+monster horse_harnessed_dun 239.45 329.6 yaw 90
+monster horse 240.5 322.4 yaw 270
+monster horse_bay 240.4 324.1 yaw 270
+decor sign_horseshoe 240.8 316 yaw 180
+decor sign_mug 247.9 265.6 yaw 332
+decor sign_anvil 251.3 293.1 yaw 288
 decor flower_bed_long 227.0 256.1
 decor flower_bed_long 233.0 256.1
 decor flower_bed 218.27 302.61 yaw 146
@@ -175,6 +213,10 @@ decor fence 163 279.47 yaw 5.4
 decor fence 163 288.47 yaw 5.4
 # The pier on the lake Laumežeris's north-east shore, out towards the middle.
 decor pier 205.9 360.89 yaw 310.9
+# Gaudrimas' two log boats beside it, his net drying on the sand (plan laumkiemis-yard).
+decor boat 202.2 367.3 yaw 313
+decor boat 198.7 364.5 yaw 127
+decor net_rack 213.2 361.4 yaw 20
 # The sacred grove on the river meadow east of the village: the old oak, the fire altar (aukuras) before it, a
 # ring of birches; a linden and hazels at its edge.
 decor tree_oak_old 296 295 yaw 15
@@ -1504,6 +1546,7 @@ door 104 151.5 map fire-proving-grounds entrance mouth yaw 180
 # along the west road to his fields and back, old Butrimas slowly past the well, Mingailė on the track east towards
 # the grove, two villagers by the tavern and on the south lane.
 walker linas 228 272 radius 9
+walker eivile 224 276 radius 5
 walker rimvydas 212 283 path 192,284;166,284
 walker butrimas 222 291 path 238,291
 walker mingaile 241 278 path 256,275;270,268
