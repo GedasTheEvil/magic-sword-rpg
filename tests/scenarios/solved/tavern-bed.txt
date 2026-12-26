@@ -14,9 +14,6 @@ expect screen == building
 tile rimgaile
 wait 2
 expect npc == rimgaile
-tile more
-wait 2
-expect talk_page == 2
 shot talk
 tile bed
 wait 5

@@ -10,7 +10,7 @@ use
 wait 2
 expect screen == building
 shot inside
-click 15.5 30
+tile almantas
 wait 2
 expect npc == almantas
 shot krivis

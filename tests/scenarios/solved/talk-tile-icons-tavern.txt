@@ -13,8 +13,9 @@ tile eitvilas
 wait 2
 expect npc == eitvilas
 shot quest
-# The lessons and Join tiles come first since plan talk-tiles-order: on the first page.
-expect talk_page == 1
+# The lessons are behind Learn skills since plan building-screen.
+tile learn
+wait 2
 shot learn-can
 key 2
 wait 2

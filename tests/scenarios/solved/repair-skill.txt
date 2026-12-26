@@ -33,7 +33,7 @@ tile repair
 wait 2
 expect topic == repair
 shot repair-page
-click 77 36.8
+click 54.2 23.7
 wait 2
 expect gold == 140
 expect broken 1 == 0

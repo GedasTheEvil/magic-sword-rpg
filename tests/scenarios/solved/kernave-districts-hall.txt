@@ -11,6 +11,6 @@ wait 2
 expect screen == building
 expect npc == hartwig
 shot hartwig
-click 72.8 68.4
+tile learn
 wait 2
 shot more

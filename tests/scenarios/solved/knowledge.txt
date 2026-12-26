@@ -1,5 +1,5 @@
-# Plan knowledge: at the tavern's door, 600 gold. Eitvilas teaches cartography: his Learn tile learns it once (the
-# gold drops by its price), a second take is refused.
+# Plan knowledge: at the tavern's door, 600 gold. Eitvilas teaches cartography, among his Learn skills: the gold drops by
+# its price, then the tile is gone.
 map pagirys
 at 242.96 263.49
 face 325
@@ -10,16 +10,14 @@ wait 2
 expect screen == building
 expect gold == 600
 shot tavern
-click 15.6 31
+tile eitvilas
 wait 2
 expect npc == eitvilas
 shot eitvilas
-click 85.7 59.4
+tile learn
+wait 2
+tile cartography
 wait 2
 expect gold == 100
 expect screen == building
 shot learned
-click 85.7 59.4
-wait 2
-expect gold == 100
-shot again

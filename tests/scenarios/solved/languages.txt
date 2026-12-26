@@ -13,11 +13,11 @@ expect screen == building
 expect npc == tautvydas
 shot smith
 expect topic == none
-click 46.9 68.4
+tile trade
 wait 2
 expect topic == buy
 shot shelf
-click 46.1 29.8
+click 10.7 15.9
 wait 2
 expect gold == 268
 shot bought

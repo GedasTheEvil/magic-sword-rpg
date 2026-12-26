@@ -13,6 +13,8 @@ expect screen == building
 expect npc == milena
 shot milena
 shot more
+tile learn
+wait 2
 tile slavic
 wait 2
 expect gold == 150

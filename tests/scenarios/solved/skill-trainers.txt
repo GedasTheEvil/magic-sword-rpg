@@ -12,8 +12,6 @@ wait 2
 use
 wait 2
 expect npc == kestas
-click 72.8 68.5
-wait 2
 press 53 59.4 right
 wait 2
 shot info

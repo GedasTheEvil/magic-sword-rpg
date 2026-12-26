@@ -12,15 +12,10 @@ wait 2
 expect npc == zieda
 key 2
 wait 2
-click 72.7 68.5
-wait 2
-expect talk_page == 2
 shot ruta
 key 4
 wait 2
 shot egle
-click 53.4 59.4
-wait 2
-click 85.7 59.4
+tile alchemy:expert
 wait 2
 expect gold == 1200

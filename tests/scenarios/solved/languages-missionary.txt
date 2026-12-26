@@ -14,10 +14,15 @@ expect screen == building
 expect npc == anselm
 shot anselm
 expect gold == 200
+tile learn
+wait 2
 tile baltic
 wait 2
 expect gold == 100
 shot learned
+# Out of the lessons, then out of the house.
+key Escape
+wait 2
 key Escape
 wait 2
 expect screen == game

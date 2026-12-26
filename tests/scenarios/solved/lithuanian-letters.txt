@@ -7,7 +7,7 @@ key F
 wait 2
 expect screen == building
 shot tavern
-click 31.4 31
+tile rimgaile
 wait 2
 expect npc == rimgaile
 shot rimgaile

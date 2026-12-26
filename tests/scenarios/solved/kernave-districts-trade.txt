@@ -14,11 +14,11 @@ expect screen == building
 expect npc == radko
 expect topic == none
 shot radko
-click 46.9 68.4
+tile trade
 wait 2
 expect topic == buy
 shot shelf
-click 46.1 31
+click 12.8 20.6
 wait 2
 expect gold == 196
 shot bought

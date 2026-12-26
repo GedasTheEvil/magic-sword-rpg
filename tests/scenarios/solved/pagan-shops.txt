@@ -11,7 +11,7 @@ wait 2
 expect screen == building
 expect npc == ringaile
 shot inside
-click 53.4 68.4
+tile food
 wait 2
 expect gold < 500
 shot fed

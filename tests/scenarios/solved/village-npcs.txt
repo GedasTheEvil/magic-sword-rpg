@@ -1,5 +1,5 @@
 # Plan village-npcs: F at the elder's door opens his house's screen, Vaidotas greets the party; Escape leaves. The
-# tavern's two people: none picked until a click. The granary: nobody inside.
+# tavern's two people. The granary: nobody inside.
 map pagirys
 at 230 257.8
 face 0
@@ -7,8 +7,8 @@ wait 5
 key F
 wait 2
 expect screen == building
-# Two live there since plan training-hall: none picked until a click.
-expect npc == none
+# Two live there since plan training-hall: the first is picked (plan building-screen).
+expect npc == vaidotas
 tile vaidotas
 wait 2
 expect npc == vaidotas

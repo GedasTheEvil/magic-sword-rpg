@@ -15,7 +15,7 @@ tile trade
 wait 2
 expect topic == buy
 shot shelf
-click 56.9 31.9
+click 25.7 16.7
 wait 2
 expect gold < 500
 shot bought

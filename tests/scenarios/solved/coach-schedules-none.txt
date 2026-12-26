@@ -12,8 +12,7 @@ wait 3
 expect screen == building
 expect weekday == 2
 shot none
-# The first tile is Leave: no coach tile before it.
-click 46.8 68.4
+tile leave
 wait 3
 expect screen == game
 expect map == pagirys

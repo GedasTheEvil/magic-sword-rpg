@@ -28,7 +28,7 @@ key Space
 wait 3
 expect screen == building
 shot fourth-day
-click 53 68.4
+tile coach
 wait 3
 expect map == medvegalis
 expect gold == 260

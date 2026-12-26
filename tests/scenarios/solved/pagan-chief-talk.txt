@@ -11,7 +11,7 @@ wait 2
 expect screen == building
 expect npc == skirmantas
 shot inside
-click 47.2 59.4
+tile duke
 wait 2
 expect topic != none
 shot topic

@@ -13,16 +13,12 @@ expect screen == building
 expect npc == ugne
 key 4
 wait 2
-# More: the second page.
-click 72.7 68.5
-wait 2
-expect talk_page == 2
 shot payable
-click 53.4 59.4
+tile fire:expert
 wait 2
 expect gold == 200
 shot expert
 # An expert already: the tile does nothing.
-click 53.4 59.4
+tile fire:expert
 wait 2
 expect gold == 200

@@ -11,7 +11,7 @@ key Space
 wait 3
 expect screen == building
 shot screen
-click 53 68.4
+tile coach
 wait 3
 expect map == medvegalis
 expect day == 4
@@ -24,7 +24,7 @@ shot stable
 key Space
 wait 3
 expect screen == building
-click 53 68.4
+tile coach
 wait 3
 expect map == kernave
 expect day == 6

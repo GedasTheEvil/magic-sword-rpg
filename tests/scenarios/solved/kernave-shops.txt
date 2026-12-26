@@ -14,7 +14,7 @@ wait 2
 expect screen == building
 expect npc == aldona
 shot inside
-click 53 68.5
+tile food
 wait 2
 expect gold < 1500
 shot fed

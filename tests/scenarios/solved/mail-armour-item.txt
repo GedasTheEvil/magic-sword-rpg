@@ -30,10 +30,14 @@ wait 2
 use
 wait 2
 expect npc == kuzma
+tile learn
+wait 2
 tile medium_armour
 wait 2
 expect gold < 3000
 shot lesson
+tile back
+wait 2
 tile trade
 wait 2
 expect topic == buy

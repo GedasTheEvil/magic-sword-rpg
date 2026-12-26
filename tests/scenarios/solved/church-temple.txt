@@ -12,10 +12,10 @@ wait 5
 expect screen == building
 expect npc == skirgaudas
 shot screen
-click 53 59.4
+tile heal
 wait 2
 expect gold == 110
 shot healed
-click 72.7 59.4
+tile donate
 wait 2
 expect gold == 60

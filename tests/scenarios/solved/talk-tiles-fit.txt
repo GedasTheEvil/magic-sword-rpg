@@ -1,4 +1,4 @@
-# Plan talk-tiles-fit: the elder's nine tiles do not fit two rows: More (1/2) before Leave; More and the wheel turn the
+# Plan talk-tiles-fit: the elder's tiles do not fit the action bar: More (1/2) before Leave; More and the wheel turn the
 # page, wrapping; a tile taken on page 2 keeps page 2; another person starts at page 1.
 map pagirys
 at 230 257.8
@@ -7,36 +7,36 @@ wait 5
 key F
 wait 2
 expect screen == building
-click 15.6 31
+tile vaidotas
 wait 2
 expect npc == vaidotas
 expect talk_pages == 2
 expect talk_page == 1
 shot page1
-click 72.7 68.5
+tile more
 wait 2
 expect talk_page == 2
 shot page2
-click 47 59.5
+tile grove
 wait 2
 expect talk_page == 2
 shot page2-taken
-click 72.7 68.5
+tile more
 wait 2
 expect talk_page == 1
-wheel 70 62 -1
+wheel 90 50 -1
 wait 2
 expect talk_page == 2
-wheel 70 62 -1
+wheel 90 50 -1
 wait 2
 expect talk_page == 1
-wheel 70 62 1
+wheel 90 50 1
 wait 2
 expect talk_page == 2
-wheel 70 30 1
+wheel 30 30 1
 wait 2
 expect talk_page == 2
-click 31.4 31
+tile gedgaudas
 wait 2
 expect npc == gedgaudas
 expect talk_page == 1

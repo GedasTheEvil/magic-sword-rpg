@@ -16,7 +16,7 @@ tile trade
 wait 2
 expect topic == buy
 shot shelf
-click 52.8 33.3
+click 20.1 20
 wait 2
 expect gold == 470
 shot bought
@@ -24,7 +24,7 @@ tile sell
 wait 2
 expect topic == sell
 shot pack
-click 71.6 34.4
+click 46.5 19
 wait 2
 expect gold == 479
 shot sold

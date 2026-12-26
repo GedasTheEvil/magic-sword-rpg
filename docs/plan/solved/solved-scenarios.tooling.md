@@ -1,6 +1,6 @@
 # Solved scenarios run again and now and then
 
-Status: draft 2026-12-26, size S, needs nothing first.
+Status: solved 2026-12-26. Was: draft 2026-12-26, size S, needs nothing first.
 
 ## Problem
 
@@ -24,3 +24,9 @@ were repaired then (bat-cave by plan alchemy-grey). Full run: 232 scripts in 43 
 ## Fixed when
 
 The command exists, the release steps name it, and a run of it passes.
+
+## The first run
+
+2026-12-26, for 0.56.0: 285 scripts in 29 minutes, 15 failed, all out of date since plan
+[building-screen](building-screen.feature.md) (buttons in other places, the lessons behind Learn skills). Repaired, each run again
+alone until it passed; 14 more that passed by luck of a click in the wrong place now click by name. No fault in the game.
