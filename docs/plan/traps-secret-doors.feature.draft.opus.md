@@ -52,6 +52,22 @@ the implementation"); numbers open to change.
 
 * `skills.tsv` texts of both skills; design.md Party and Maps; docs of the map format.
 
+## As built (the agent's choices, open to change)
+
+* A chest's trap disarmed with too little power goes off and the chest stays shut until the next Space. A trap that goes
+  off on opening: two lines on the message line, what it did and what was found.
+* Flame and frost do 3d6 (not 4d6), stones 2d8+2 (not 3d8): the worst roll of the plan's dice took 40 % of a level 10
+  party's health (242), over the plan's own third.
+* A trap never takes a character past unconscious (as a fall).
+* A floor trap's sector is at most 1.6 m wide and dry; both placed plates can be walked round. The bog cave's narrow way
+  lies under water: a dry sill was built across it for the plate.
+* Secret doors all have one size, 1.6 x 2.1 m: the crack round them is one model. They stay open always (no `stay` word).
+* The needle is for chests only. In a chest the foul air is a "jar of foul air".
+* The checker also asks, indoors, that lying items are in reach, and that no monster, item, mark or exit is behind a
+  secret door only.
+* Far Sight at grandmaster shows them perceived or not.
+* Scenario fields `traps` (armed) and `found`.
+
 ## Unit tests
 
 `tests/unit/traps_test.cpp`: power against difficulty at each rank; perceived or not; disarmed, failed, sprung once; half for

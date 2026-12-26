@@ -1132,7 +1132,7 @@ difficulty, 1 to 20; a skill's power is its level x 1, 2, 3 by rank, a grandmast
 item). Enough or not: no roll. **Perception** is the party's best conscious member's and works by itself, in sight, from
 4 m (a chest) or 5 m; **disarm traps** is the selected character's.
 * The traps ([traps.tsv](../content/tables/traps.tsv)): poisoned needle (2d6 poison and poisoned, who opens only), flame
-  and frost (4d6), falling stones (3d8), foul air (2d6 body and weak), these the whole party. Resistances count; who
+  and frost (3d6), falling stones (2d8+2), foul air (2d6 body and weak), these the whole party. Resistances count; who
   could perceive it alone takes half; it never does worse than unconscious. The worst roll is at most a third of a
   party's health at the dungeon's level.
 * A chest's `trap KIND DIFFICULTY`: perceived, the hint names it and Space disarms it (the next Space opens), or sets it

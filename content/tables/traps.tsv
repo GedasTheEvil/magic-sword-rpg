@@ -4,7 +4,7 @@
 # what a hit leaves, less the resistance to it. No row may take more than a third of a party's health (traps_test.cpp).
 id	name	in_chest	type	damage	hits	condition
 needle	Poisoned needle	a poisoned needle in the lock	poison	2d6	opener	poisoned
-flame	Flame trap	a flame trap under the lid	fire	4d6	party	
-frost	Frost trap	a frost trap under the lid	water	4d6	party	
-stones	Falling stones	stones hung over it	earth	3d8	party	
+flame	Flame trap	a flame trap under the lid	fire	3d6	party	
+frost	Frost trap	a frost trap under the lid	water	3d6	party	
+stones	Falling stones	stones hung over it	earth	2d8+2	party	
 foul_air	Jar of foul air	a jar of foul air under the lid	body	2d6	party	weak

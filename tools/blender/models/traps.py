@@ -4,8 +4,8 @@
 
 * trap_plate: a floor trap's stone, 1 m square, lying loose in its dark gap, an iron pin glinting at each corner. Origin
   on the floor at the middle.
-* secret_line: the crack round a hollow wall, 1.6 m wide and 2.1 m high (secretDoorSize in src/world/indoor.h): dark, with a
-  pale chipped edge. Origin on the floor at the wall's face, its front to -Y (the game's south at yaw 0).
+* secret_line: the crack round a hollow wall, 1.6 m wide and 2.1 m high (SECRET_WIDTH, SECRET_HEIGHT in src/world/indoor.h): dark, with a
+  chipped edge a little lighter, never bright by torch light. Origin on the floor at the wall's face, its front to -Y (the game's south at yaw 0).
 """
 
 import importlib
@@ -35,7 +35,7 @@ def materials():
         "slab": pg.material("tr_slab", (0.16, 0.15, 0.135), (0.30, 0.285, 0.26), (0.43, 0.41, 0.37), 13.0),
         "gap": common.make_material("tr_gap", ("solid", "gap"), {"gap": (0.010, 0.009, 0.008)}),
         "pin": common.make_material("tr_pin", ("solid", "pin"), {"pin": common.metal((0.62, 0.58, 0.50), 0.8)}),
-        "chip": pg.material("tr_chip", (0.30, 0.28, 0.24), (0.46, 0.43, 0.38), (0.60, 0.57, 0.51), 40.0),
+        "chip": pg.material("tr_chip", (0.055, 0.050, 0.042), (0.085, 0.078, 0.066), (0.13, 0.12, 0.10), 40.0),
     }
 
 
@@ -93,7 +93,7 @@ def build_secret_line(b, M):
         b.add(sheet(verts, faces), mat, "root", tag)
 
     ribbon(0.021, -0.008, 0.012, M["chip"], "chip")
-    ribbon(0.013, -0.012, 0.0, M["gap"], "gap")
+    ribbon(0.015, -0.012, 0.0, M["gap"], "gap")
 
 
 pg.COLL = "traps_new"
