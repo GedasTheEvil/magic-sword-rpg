@@ -148,6 +148,21 @@ git commit -q --allow-empty -m same-tree
 PUSH_SCENARIOS="echo run >>$runs" "$(dirname "$tool")/push_check.sh" >/dev/null 2>&1 || fail "push_check failed"
 [ "$(wc -l <"$runs")" = 1 ] || fail "scenarios ran twice on one tree"
 
+# A new plan over a tree that passed: none again. Other new files: again.
+check=$(dirname "$tool")/push_check.sh
+echo late >docs/plan/late.bug.draft.opus.md
+git add docs/plan && git commit -q -m 'late plan'
+PUSH_SCENARIOS="echo run >>$runs" "$check" >/dev/null 2>&1 || fail "push_check failed over a new plan"
+[ "$(wc -l <"$runs")" = 1 ] || fail "scenarios ran again for a new plan"
+
+# main moves during the check: a plan goes along, code refuses the push, and so does a main that lost the checked commit.
+PUSH_TIDY='echo x >docs/plan/during.bug.draft.opus.md; git add docs/plan; git commit -q -m during' "$check" >/dev/null 2>&1 ||
+	fail "refused for a plan that came meanwhile"
+PUSH_TIDY='echo code3 >src/a.cpp; git commit -q -m during src' "$check" >/dev/null 2>&1 &&
+	fail "passed though code came meanwhile"
+"$check" >/dev/null 2>&1 || fail "push_check failed on code3"
+PUSH_TIDY='git reset -q --hard HEAD~1' "$check" >/dev/null 2>&1 && fail "passed though main went back"
+
 # Plans only ahead: no scenario.
 git push -q origin main
 echo plan3 >docs/plan/idea.feature.draft.opus.md

@@ -8,7 +8,9 @@
 # * Every commit not yet on origin/main only touches docs/plan/ .md files: nothing runs.
 # * None of them touches src/, content/, media/ or tests/scenarios/: make tidy-push only, no scenario.
 # * A scenario pass is remembered by the pushed tree (push-scenarios.pass in the git common folder), so it does not run
-#   twice; not when those folders held uncommitted or untracked files, as that is not the tree that ran.
+#   twice; not when those folders held uncommitted or untracked files, as that is not the tree that ran. A tree that
+#   differs from a remembered one in docs/plan/ .md files only counts as passed too.
+# * main moved during the check: fine when the new commits only touch docs/plan/ .md files, else push again.
 # Exits 0 when the push may go, 1 when not. PUSH_BUILD, PUSH_TIDY and PUSH_SCENARIOS override make, make tidy-push and
 # tools/run_scenarios.sh (tests).
 set -u
@@ -18,6 +20,23 @@ fail() {
 	exit 1
 }
 say() { echo "push_check.sh: $*"; }
+# plans_only A B: every path that differs between the two commits or trees is a docs/plan/ .md file.
+plans_only() {
+	local changed p
+	changed=$(git diff --name-only --no-renames "$1" "$2") || return 1
+	while IFS= read -r p; do
+		[[ -z $p || $p == docs/plan/*.md ]] || return 1
+	done <<<"$changed"
+}
+# The scenarios passed on this tree, or on one that only had other plans.
+passed_before() {
+	local t
+	[ -f "$passed_file" ] || return 1
+	while IFS= read -r t; do
+		git cat-file -e "$t^{tree}" 2>/dev/null && plans_only "$t" "$tree" && return 0
+	done < <(tail -n 20 "$passed_file")
+	return 1
+}
 
 top=$(git rev-parse --show-toplevel 2>/dev/null) || fail "not in a git folder"
 cd "$top" || fail "cannot enter $top"
@@ -26,20 +45,16 @@ head=$(git rev-parse HEAD) || fail "no commit"
 tree=$(git rev-parse 'HEAD^{tree}')
 GAME_PATHS=(src content media tests/scenarios)
 
-plans_only=0 scenarios=1
+only_plans=0 scenarios=1
 if git rev-parse -q --verify origin/main >/dev/null; then
-	changed=$(git diff --name-only --no-renames origin/main HEAD) || fail "git diff failed"
-	plans_only=1
-	while IFS= read -r p; do
-		[[ -z $p || $p == docs/plan/*.md ]] || plans_only=0
-	done <<<"$changed"
+	plans_only origin/main HEAD && only_plans=1
 	git diff --quiet --no-renames origin/main HEAD -- "${GAME_PATHS[@]}" && scenarios=0
 fi
-if [ "$plans_only" = 1 ]; then
+if [ "$only_plans" = 1 ]; then
 	say "plans only: no tidy-push, no scenarios"
 	exit 0
 fi
-if [ "$scenarios" = 1 ] && grep -qx "$tree" "$passed_file" 2>/dev/null; then
+if [ "$scenarios" = 1 ] && passed_before; then
 	say "the scenarios passed on this tree before: not run again"
 	scenarios=0
 fi
@@ -70,4 +85,11 @@ if [ "$scenarios" = 1 ]; then
 	fi
 fi
 [ -z "$bad" ] || fail "failed:$bad"
-[ "$(git rev-parse HEAD)" = "$head" ] || fail "HEAD moved meanwhile: push again"
+now=$(git rev-parse HEAD)
+if [ "$now" != "$head" ]; then
+	if git merge-base --is-ancestor "$head" "$now" && plans_only "$head" "$now"; then
+		say "main got new plans meanwhile: they go along"
+	else
+		fail "HEAD moved meanwhile: push again"
+	fi
+fi
