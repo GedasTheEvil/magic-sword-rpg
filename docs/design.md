@@ -880,7 +880,7 @@ change): learned and cast by an expert of the school and above.
 * Way Home asks which town: those of the regions the party has been to that have a coach stop, the one it is in too. No
   day, no food, no gold; out of a cave as well; helpers and followers come along. Refused with an enemy within 30 m (the
   rest's rule). No quest shuts the party in a place today; one that does must refuse this spell too.
-* Spirit, mind and body (plan [magic-master-self](plan/magic-master-self.feature.md)) have master scrolls only, no sticks.
+* Spirit, mind and body (plan [magic-master-self](plan/solved/magic-master-self.feature.md)) have master scrolls only, no sticks.
 * Call Back raises no one of stone and no one dead longer than its limit: they are the temple's. The dead keep the minute
   they died. With the whole party down nobody is left to cast it: it fades and wakes as after any fight.
 * Shared Bread counts whoever lies unconscious (below 0) and wakes them; not the dead, not the stoned. With less than 1

@@ -450,3 +450,70 @@ Bugs:
 Features:
 
 * `reputation`: Reputation with the faction a region belongs to
+
+## 0.54.0 (2026-12-26)
+
+Features:
+
+* `alchemy-grey`: Alchemy: the grey potion and regeneration over time
+* `alchemy-master`: Alchemy: master potions (attack, damage, armour) and hardening an item
+* `animal-models`: Animal models from a ready-made set: a trial with the wolf and the cow
+* `animal-sounds`: Animal sounds: the farm, the birds, the forest
+* `banya`: The bathhouse: rest and healing for gold
+* `belozersk-town-life`: Belozersk: boats, the scales, guards at the kremlin, yards with fences
+* `building-detail-textures`: Tiling detail textures on buildings: crisp walls from close by
+* `building-normal-maps`: Normal maps for buildings, near the party only
+* `dukes-errand`: The duke's errand: letters to three lords, the land grant as the reward
+* `dungeon-chests`: Chests in the dungeons
+* `errand-gifts`: The errand's gifts: the chief's favour, amber, the sable fur
+* `fall-damage`: A long fall hurts
+* `fire-proving-grounds`: The fire proving grounds: a dungeon in Pagirys, the Proof of fire
+* `grove-temple`: Pagirys: the oak temple in the sacred grove, healing, donations, skills
+* `hirelings`: Hired help: two hirelings with profession bonuses, quest followers
+* `hud-icons-rendered`: HUD icons for food and gold, rendered in 3D
+* `kernave-north-wall`: Kernavė: the palisade closed round the north, a north gate, what it encloses
+* `laumkiemis-yard`: Laumkiemis: roads that arrive, whole fences, boats and horses
+* `light-path-resistances`: Flat resistances of the Light path
+* `magic-expert`: Magic: the expert-rank spells, those on effects the game has
+* `magic-expert-effects`: Magic: the expert spells that bring a new effect
+* `magic-master`: Magic: the master-rank spells of fire, air, water and earth
+* `magic-master-self`: Magic: the master-rank spells of spirit, mind and body
+* `mail-armour-item`: A mail hauberk: one armour item per armour skill
+* `map-music`: Music: one soundtrack per map, free medieval, Baltic, Slavic and dungeon tracks
+* `medvegalis-fort-life`: Medvėgalis: the bailey's wall closed with a gate, warriors on the fort, a lived-in green
+* `monk-walker`: Monks of the Order walk Ritterburg, by the church
+* `monster-conditions`: Monster conditions: slowed, stunned, held, frightened, calmed
+* `monster-spells`: Monster spells, against the party's resistances
+* `morning-mist`: Morning mist: low mist in valleys and over water at dawn
+* `nature-ambience`: Ambient nature sounds: wind, birdsong, water, night, by place and hour
+* `night-lights`: Lights of the night: the party's light, lit windows, the fire altar
+* `order-commander`: Ritterburg's commander and people: Konrad von Wolfsee, a crusader; a monk
+* `order-shops`: Ritterburg's shops: church, bookseller, inn, merchant, armourer
+* `order-town`: Ritterburg, an Order town: the Christian stop of the duke's errand
+* `orthodox-priest-walker`: An Orthodox priest walks Belozersk, by the cerkvė
+* `peoples-outbuildings`: Stables, barns and storehouses of the Germanic and Slavic towns, a second house shape
+* `pirtis`: The pirtis: the Baltic bathhouse in Kernavė and Medvėgalis
+* `promotion-quests`: Second-tier promotion: a quest per class
+* `repair-identify-in-use`: Work for Repair and Identify item
+* `ritterburg-quarters`: Ritterburg: a market, a craftsmen's lane, gardens and a tithe yard
+* `skill-trainers`: Teachers for every rank a class can reach
+* `slavic-prince`: Belozersk's prince and people: Mstislav, the boyar
+* `slavic-shops`: Belozersk's market, tavern, smith and church
+* `slavic-town`: Belozersk, a Slavic prince's town: the Slavic stop of the duke's errand
+* `town-horses`: Horses and a covered wagon at the stables
+* `town-props`: Market stalls, hanging signs, boats and the prince's scales
+* `traps-secret-doors`: Traps and secret doors: perception and disarm traps get their use
+* `vaidila-walker`: A vaidila, the Baltic priest, walks the sacred grove
+* `water-walk`: Water Walk: the party walks over deep water
+* `weapon-armour-ranks`: What the ranks of the weapon and armour skills do
+* `windmill-sails`: Windmill sails turn
+* `wolves`: Wolves: the first monster of this world's forests
+
+Bugs:
+
+* `building-black-faces`: Black faces on the terem, one wood for two on the church
+* `creatures-fences`: Animals, walkers and monsters pass fences or push at them
+* `door-prompt-names`: The prompt at a door names the building, not its id
+* `quest-goods-sold-out`: Shops never restock: the errand's gifts can sell out
+* `talk-tiles-order`: Talk tiles: quests first, then services, then topics
+* `women-headdress`: Headscarves look like helmets, the Germanic veil has holes, the Slavic collar is a blob

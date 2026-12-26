@@ -1,10 +1,10 @@
 # Magic: the master-rank spells of spirit, mind and body
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, prio low, needs [magic-expert-effects](solved/magic-expert-effects.feature.md), [monster-conditions](solved/monster-conditions.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-24, size M, prio low, needs [magic-expert-effects](magic-expert-effects.feature.md), [monster-conditions](monster-conditions.feature.md) first.
 
 ## Idea
 
-The self schools' half of the master rank; everything said in [magic-master](solved/magic-master.feature.md) about
+The self schools' half of the master rank; everything said in [magic-master](magic-master.feature.md) about
 the path, scrolls and teachers holds here. May be implemented without the user (2026-12-23: "drafts AND the
 implementation"); names and numbers open to change.
 
