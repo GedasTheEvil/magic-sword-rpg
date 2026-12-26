@@ -423,18 +423,46 @@ void Monsters::walk(
 		m.y = body.feet;
 }
 
+void Monsters::shove(const Ground& ground, Monster& m, float dx, float dz, bool byParty) const {
+	const float d = length(dx, dz);
+	if (d < 1e-4f)
+		return;
+	Body body;
+	body.x = m.x;
+	body.z = m.z;
+	body.feet = m.y;
+	MoveInput in;
+	in.forward = 1.f;
+	in.yawDeg = yawToward(0.f, 0.f, dx, dz);
+	in.speed = d / SHOVE_SECONDS;
+	moveBody(ground, body, in, SHOVE_SECONDS);
+	// One already off the walked ground (the bog's dead in deep water) is only kept apart from its kind.
+	if (!grid.onGround(body.x, body.z) && (byParty || grid.onGround(m.x, m.z)))
+		return;
+	m.x = body.x;
+	m.z = body.z;
+	m.y = body.feet;
+}
+
 void Monsters::walkRound(
 	const MonsterGround& world,
 	const Ground& ground,
 	Monster& m,
 	PlanPoint to,
+	bool anew,
 	float speed,
 	float seconds
-) const {
-	if (m.path.empty() && m.pathAge <= 0.f) {
-		m.path = grid.path(m.x, m.z, to.x, to.z);
-		m.pathAge = WalkGrid::reaches(m.path, to) ? PATH_AGE : NO_WAY_AGE;
-		m.toNext = std::numeric_limits<float>::max();
+) {
+	if (m.pathAge <= 0.f && (m.path.empty() || anew)) {
+		if (searches == 0) { // on along the old way until its turn comes
+			if (m.path.empty())
+				return;
+		} else {
+			searches--;
+			m.path = grid.path(m.x, m.z, to.x, to.z);
+			m.pathAge = WalkGrid::reaches(m.path, to) ? PATH_AGE : NO_WAY_AGE;
+			m.toNext = std::numeric_limits<float>::max();
+		}
 	}
 	if (!m.path.empty()) {
 		const float left = planDistance(m.x, m.z, m.path.back().x, m.path.back().z);
@@ -663,25 +691,6 @@ namespace {
 // One with a `yaw` in its place, not on its way (plan town-horses): it is not pushed about.
 bool standsFast(const Monster& m) { return m.standYaw && m.state == MonsterState::Idle; }
 
-// Pushed by (dx, dz), as far as the walls let it (plan creatures-fences): the party presses none through a fence.
-void shove(const Ground& ground, Monster& m, float dx, float dz) {
-	const float d = length(dx, dz);
-	if (d < 1e-4f)
-		return;
-	Body body;
-	body.x = m.x;
-	body.z = m.z;
-	body.feet = m.y;
-	MoveInput in;
-	in.forward = 1.f;
-	in.yawDeg = yawToward(0.f, 0.f, dx, dz);
-	in.speed = d / SHOVE_SECONDS;
-	moveBody(ground, body, in, SHOVE_SECONDS);
-	m.x = body.x;
-	m.z = body.z;
-	m.y = body.feet;
-}
-
 // The last steps back to its exact place, and the turn to look its way.
 void settle(Monster& m, float standYaw, float seconds) {
 	const float dx = m.homeX - m.x, dz = m.homeZ - m.z;
@@ -698,6 +707,7 @@ std::vector<MonsterEvent>
 Monsters::update(const MonsterGround& world, const Ground& ground, const PartySpot& party, float seconds, Rng& rng) {
 	seconds = std::clamp(seconds, 0.f, MAX_SECONDS);
 	std::vector<MonsterEvent> events;
+	searches = PATH_SEARCHES;
 	for (size_t at = 0; at < all.size(); at++) {
 		Monster& m = all[at];
 		const int i = static_cast<int>(at);
@@ -764,9 +774,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 				else
 					m.yawDeg = yawToward(m.x, m.z, party.x, party.z);
 			} else {
-				if (m.pathAge <= 0.f)
-					m.path.clear(); // the party has moved on
-				walkRound(world, ground, m, {party.x, party.z}, row.speed, seconds);
+				walkRound(world, ground, m, {party.x, party.z}, true, row.speed, seconds);
 				if (m.halted)
 					m.yawDeg = yawToward(m.x, m.z, party.x, party.z);
 			}
@@ -811,7 +819,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			if (free || (m.path.empty() && grid.straight(m.x, m.z, m.homeX, m.homeZ)))
 				walk(world, ground, m, m.homeX, m.homeZ, homePace, seconds);
 			else
-				walkRound(world, ground, m, {m.homeX, m.homeZ}, homePace, seconds);
+				walkRound(world, ground, m, {m.homeX, m.homeZ}, false, homePace, seconds);
 			break;
 		}
 		case MonsterState::Lie:
@@ -848,7 +856,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 		const float apart = m.radius + BodyTuning::RADIUS;
 		const bool stands = standsFast(m);
 		if (d < apart && d > 0.001f && !stands) { // one that stands blocks with its box alone
-			shove(ground, m, dx / d * (apart - d), dz / d * (apart - d));
+			shove(ground, m, dx / d * (apart - d), dz / d * (apart - d), true);
 		}
 		for (size_t b = a + 1; b < all.size(); b++) {
 			Monster& o = all[b];
@@ -859,8 +867,8 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 				// One that stands stays, the other goes all the way; two that stand were placed so.
 				const float mine = stands ? 0.f : (want - e) * (standsFast(o) ? 1.f : 0.5f);
 				const float theirs = standsFast(o) ? 0.f : (want - e) * (stands ? 1.f : 0.5f);
-				shove(ground, m, -ex / e * mine, -ez / e * mine);
-				shove(ground, o, ex / e * theirs, ez / e * theirs);
+				shove(ground, m, -ex / e * mine, -ez / e * mine, false);
+				shove(ground, o, ex / e * theirs, ez / e * theirs, false);
 			}
 		}
 	}

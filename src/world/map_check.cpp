@@ -476,8 +476,8 @@ void checkCreatures(const Region& region, const std::vector<Obstacle>& obstacles
 				const PlanPoint shut = grid.shutAt(from.x, from.z, to.x, to.z).value_or(to);
 				errors.add(
 					w.line,
-					"walker " + w.id + "'s way from " + at(from.x, from.z) + " to " + at(to.x, to.z) +
-						" is shut at " + at(shut.x, shut.z) + ", with no gap to go round by"
+					"walker " + w.id + "'s way from " + at(from.x, from.z) + " to " + at(to.x, to.z) + " is shut at " +
+						at(shut.x, shut.z) + ", with no gap to go round by"
 				);
 			}
 			from = to;

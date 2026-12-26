@@ -216,7 +216,10 @@ TEST_CASE("creatures-fences: a hunter goes round by the gap; with none it stands
 	CHECK(bites == 0);
 	CHECK(shut.one().state == MonsterState::Chase); // it has not given up: it sees the party, which can shoot it
 	CHECK(shut.one().halted);
-	CHECK(std::abs(std::remainder(shut.one().yawDeg - yawToward(shut.one().x, shut.one().z, party.x, party.z), 360.f)) < 1.f);
+	CHECK(
+		std::abs(std::remainder(shut.one().yawDeg - yawToward(shut.one().x, shut.one().z, party.x, party.z), 360.f)) <
+		1.f
+	);
 }
 
 TEST_CASE("creatures-fences: one held off its way by another that stands there goes on past it") {
@@ -266,4 +269,18 @@ TEST_CASE("creatures-fences: a walker's round closes through a gap, a wanderer b
 	CHECK(there);
 	CHECK(back);
 	CHECK(longest < 1.5f);
+}
+
+TEST_CASE("creatures-fences: the party presses none over a cliff's edge") {
+	World w(row("ox", Temper::Peaceful), 58.f, 60.f, {});
+	for (int j = 0; j < w.region.depth; j++)
+		for (int i = 32; i < w.region.width; i++) // 10 m down from x 62 to 64
+			w.region.heights[static_cast<size_t>(j * w.region.width + i)] = -10.f;
+	w.monsters = Monsters(MonsterGround(w.region), w.tables, w.decor, 1);
+	w.one().radius = 0.8f;
+	for (float x = 56.5f; x < 61.5f; x += TICK) // it walks into its flank
+		w.update(partyAt(x, 60.01f));
+	CHECK(w.one().x > 60.f);
+	CHECK(w.one().x < 62.01f);
+	CHECK(w.one().y == doctest::Approx(0.f));
 }

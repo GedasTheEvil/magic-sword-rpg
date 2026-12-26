@@ -277,12 +277,17 @@ bool WalkGrid::walkable(float x, float z) const {
 		   });
 }
 
+bool WalkGrid::onGround(float x, float z) const {
+	const int c = cellAt(x, z);
+	return c >= 0 && open[static_cast<size_t>(c)] != Cell::Shut;
+}
+
 bool WalkGrid::inWall(float x, float z) const {
 	const std::vector<int>* near = wallsNear(x, z);
 	return near != nullptr && std::ranges::any_of(*near, [&](int id) {
-		const Wall& w = walls[static_cast<size_t>(id)];
-		return w.distance(w.local(x, z)) <= 0.f;
-	});
+			   const Wall& w = walls[static_cast<size_t>(id)];
+			   return w.distance(w.local(x, z)) <= 0.f;
+		   });
 }
 
 bool WalkGrid::slopeOpen(size_t a, size_t b) const {
@@ -359,13 +364,15 @@ std::optional<PlanPoint> WalkGrid::shutAt(float ax, float az, float bx, float bz
 }
 
 int WalkGrid::nearestIn(int area, float x, float z, float within) const {
-	const int ci = static_cast<int>(std::floor((x - originX) / cell)), cj = static_cast<int>(std::floor((z - originZ) / cell));
+	const int ci = static_cast<int>(std::floor((x - originX) / cell)),
+			  cj = static_cast<int>(std::floor((z - originZ) / cell));
 	const int most = static_cast<int>(std::ceil(within / cell));
 	const int own = cellAt(x, z);
 	const auto fits = [&](size_t c) {
 		if (area != ANY_AREA)
 			return areas[c] == area;
-		return areas[c] >= 0 && areaSizes[static_cast<size_t>(areas[c])] >= LEDGE && (own < 0 || heights[c] <= heights[static_cast<size_t>(own)] + stepUp);
+		return areas[c] >= 0 && areaSizes[static_cast<size_t>(areas[c])] >= LEDGE &&
+			   (own < 0 || heights[c] <= heights[static_cast<size_t>(own)] + stepUp);
 	};
 	int best = -1;
 	float nearest = within;

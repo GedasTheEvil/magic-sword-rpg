@@ -34,6 +34,8 @@ class WalkGrid {
 	WalkGrid(const IndoorMap& map, const std::vector<Obstacle>& decor);
 	// Whether a body can stand there: on an open cell, clear of the walls.
 	[[nodiscard]] bool walkable(float x, float z) const;
+	// Whether the ground there is walked, the walls aside: neither too steep nor too deep.
+	[[nodiscard]] bool onGround(float x, float z) const;
 	// Whether the point lies in a wall itself (a place on the map that is wrong).
 	[[nodiscard]] bool inWall(float x, float z) const;
 	// The cells' middles from (fromX, fromZ) to (toX, toZ), the goal itself first, the next one last. No way there: to

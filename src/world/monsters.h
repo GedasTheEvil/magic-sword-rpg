@@ -33,6 +33,7 @@ constexpr float SETTLE_TURN = 90.f; // ...degrees a second it turns to look its 
 constexpr float WANDER_PAUSE = 3.f; // seconds it stands between two wanders (a random part of it more)
 constexpr float WANDER_PACE = 0.4f; // a wander walks at this share of its speed
 constexpr float PATH_AGE = 0.5f; // seconds between two path searches while it chases
+constexpr int PATH_SEARCHES = 2; // path searches in one update: a pack shares them out over some frames
 constexpr float HELD_LIMIT = 1.f; // seconds it is held off a point of its way (another stands there), then the next one
 constexpr float NO_WAY_AGE = 1.5f; // ...where there was no way to the goal (plan creatures-fences)
 constexpr float FLY_HEIGHT = 2.5f; // metres a flyer cruises over the ground...
@@ -240,6 +241,7 @@ class Monsters {
 
   private:
 	WalkGrid grid;
+	int searches = 0; // path searches left in this update
 	void think(
 		const MonsterGround& world,
 		Monster& m,
@@ -258,9 +260,19 @@ class Monsters {
 		float speed,
 		float seconds
 	) const;
-	// A step of its way to (x, z), round what stands between; no way there: to the nearest place, where it halts.
-	void
-	walkRound(const MonsterGround& world, const Ground& ground, Monster& m, PlanPoint to, float speed, float seconds) const;
+	// Pushed by (dx, dz) as far as the walls let it, and not over a cliff's edge (plan creatures-fences).
+	void shove(const Ground& ground, Monster& m, float dx, float dz, bool byParty) const;
+	// A step of its way to `to`, round what stands between; no way there: to the nearest place, where it halts. `anew`:
+	// the goal moves, the way is searched again every PATH_AGE.
+	void walkRound(
+		const MonsterGround& world,
+		const Ground& ground,
+		Monster& m,
+		PlanPoint to,
+		bool anew,
+		float speed,
+		float seconds
+	);
 	void
 	flee(const MonsterGround& world, const Ground& ground, Monster& m, const PartySpot& party, float seconds) const;
 	// Where it flees to when straight away is shut: the way that brings it farthest; none: cornered.

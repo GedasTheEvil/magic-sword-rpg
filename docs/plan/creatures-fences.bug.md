@@ -1,6 +1,6 @@
 # Animals, walkers and monsters pass fences or push at them
 
-Status: draft 2026-12-26, size M, needs nothing first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, needs nothing first.
 
 Reported by several lanes, 2026-12: horses leave their paddock, hens walk through fences.
 
@@ -38,6 +38,25 @@ palisade or a house wall. Left alone, none did.
 4. The flight: straight away where that is free (as before), else the way that gets it farthest, kept for a while;
    cornered it stands.
 5. `mapcheck`: a walker's way between two of its points that no gap opens is an error with the place it is shut.
+
+## Done, and the choices (open to change)
+
+* The grid is its own file now (`world/walk_grid.*`), one for monsters, animals and walkers, outdoors and indoors.
+  `path` ends at the nearest place in reach when there is no way; `reaches` tells the two apart.
+* Ground too steep to walk up is shut for ways in both directions; the party cannot press one over a cliff's edge.
+* One held a second off its way by another that stands there goes for the next point; a walker held a second stands and
+  goes for its next one. Two path searches at most in one update, a pack shares them out.
+* No creature of a group is placed in a wall or behind it. `mapcheck` also reports one whose line stands in a wall.
+* Maps: Medvėgalis, the crows out of an altar post's box and the hens out of a house's wall; Belozersk, the boy
+  Tretyak's path 2 m south of Putyata's (they met on one line, each turned back, neither round ever closed).
+  Ritterburg and Laumkiemis: nothing found.
+* Scenario fields `monster_x`, `monster_z`: the living monster nearest the party.
+* Not changed: a bite in reach goes through a fence (reach 1.5 to 2 m), as before.
+
+Cost, before and after (own bench, the machine half busy): the grid 1 to 2 ms, now 19 to 25 ms, built twice at a
+region's load. An update of all creatures: Kernavė (42 monsters, 15 walkers) 1.65, now 1.38 ms; Belozersk 1.51, now
+1.34 ms. Every monster of the map hunting at once: Kernavė 2.6, now 1.9 ms, the worst frame 29, now 19 ms; Belozersk 1.9, now
+1.2 ms, the worst 17, now 11 ms. Most of an update is `ObstacleGround`, which looks at every box of the map for each step.
 
 ## Fixed when
 
