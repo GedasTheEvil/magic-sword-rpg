@@ -51,7 +51,7 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   `python3 tools/blender/rebake.py tools/blender/models/items.py --only sword --apply`, a boss texture
   `--palette COL_RINGED --stem worm_ringed`, a monster's own `--tex-path camel_spider`.
 * `tools/blender/turn_sails.py` - split a whole windmill (`windmill`, `windmill_post`: `village.py`'s export, placed
-  nowhere) into `<name>_still` and `<name>_sails`, the sails a quarter turn in 12 frames, on the mill's texture (plan
+  nowhere) into `<name>_still` and `<name>_sails`, the sails a whole turn in 48 frames, on the mill's texture (plan
   windmill-sails). Run it after a new `.md3` or `.detail` of the whole mill: `python3 tools/blender/turn_sails.py`
 * `tools/blender/normal_maps.py` - bake a building's normal map `<name>_n.png` beside its texture, from its materials'
   `relief()` (`common.py`; plan building-normal-maps); texture and `.md3` untouched:

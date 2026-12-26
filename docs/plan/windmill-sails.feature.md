@@ -37,7 +37,11 @@ Decided (2026-12-18): the sails are their own model, baked as MD3 frames; no ski
   `<name>_still` and `<name>_sails`: no new bake, so texture, normal map and detail stay the approved ones. The decor
   ids `windmill` and `windmill_post` draw the still part; `windmill_sails` and `windmill_post_sails` are lines of their
   own at the same place on all five regions with a mill and on test-buildings.
-* The four sails are one sail four times (same texels), else each quarter turn would jump. The hub stays with the mill:
+* First play-test (the user, 2026-12-26): the sails turned a quarter, then jerked back. The loop was a quarter turn, and
+  the game blends the last frame into the first corner by corner, so each sail swung back 82 degrees in one frame's
+  time; still shots did not show it. Now 48 frames of a whole turn, the same speed; a unit test compares the step from
+  each frame to the next, the last to the first too.
+* The four sails are one sail four times (same texels). The hub stays with the mill:
   its ten sides do not repeat every quarter turn.
 * Smock mill: the sails' axis rises 5 degrees to the front. Upright, a sail pointing down cut into the tower, wider at
   its foot. Lowest point 2.6 m.
@@ -53,7 +57,7 @@ Decided (2026-12-18): the sails are their own model, baked as MD3 frames; no ski
 | draw calls a mill, a pass | 1 | 2 |
 | `tests/bench/mill.txt`, draw calls a frame | 1208 | 1212 |
 | texture | 1024, one | the same picture, loaded once per part |
-| frames in memory (positions, normals) | 1 | 12: about 0.6 MB (smock), 0.4 MB (post) |
+| frames in memory (positions, normals) | 1 | 48: about 2.3 MB (smock), 1.8 MB (post) |
 
 ## Play-test
 

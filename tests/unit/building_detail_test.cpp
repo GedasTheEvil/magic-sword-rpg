@@ -7,6 +7,7 @@
 #include "../../src/model/md3_mesh.h"
 #include "../../src/render/bc5.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -125,6 +126,29 @@ TEST_CASE("building-detail-textures: the shipped maps fit their models") {
 		}
 	}
 	CHECK(maps >= 3);
+}
+
+TEST_CASE("windmill-sails: the sails go round evenly, the last frame on into the first") {
+	Paths::enterRootDir();
+	for (const char* name : {"windmill_sails", "windmill_post_sails"}) {
+		CAPTURE(name);
+		Md3Mesh mesh;
+		REQUIRE(mesh.Load((std::string(MEDIA_DIR "models/decor/buildings/") + name + ".md3").c_str()));
+		// The farthest any corner goes from each frame to the next one the game blends to.
+		std::vector<float> steps;
+		for (std::size_t f = 0; f < mesh.frames.size(); f++) {
+			const std::vector<float>& a = mesh.frames[f].v;
+			const std::vector<float>& b = mesh.frames[(f + 1) % mesh.frames.size()].v;
+			float farthest = 0.f;
+			for (std::size_t i = 0; i + 2 < a.size(); i += 3)
+				farthest = std::max(farthest, std::hypot(b[i] - a[i], b[i + 1] - a[i + 1], b[i + 2] - a[i + 2]));
+			steps.push_back(farthest);
+		}
+		REQUIRE(steps.size() > 1);
+		CHECK(steps.front() > 0.1f);
+		for (const float step : steps)
+			CHECK(step == doctest::Approx(steps.front()).epsilon(0.05));
+	}
 }
 
 TEST_CASE("building-detail-textures: one channel alone takes half of BC5's bytes, the same blocks") {

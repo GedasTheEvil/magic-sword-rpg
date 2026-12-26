@@ -24,7 +24,7 @@
 # low in front (+Z); the barrels with the box round their model.
 # The sails (plan windmill-sails, tools/blender/turn_sails.py): models of their own that turn, each on a line of its own
 # in the map beside its mill's, with the same X Z yaw: windmill + windmill_sails, windmill_post + windmill_post_sails.
-# speed: frames a second of a model that moves by itself; empty: its default (0.36). The sails' 12 frames are a quarter
+# speed: frames a second of a model that moves by itself; empty: its default (0.36). The sails' 48 frames are a whole
 # turn: 6.7 is 8 turns a minute.
 # The coaches (plan town-horses): the covered wagon alone blocks, not its shafts (the horse must get out of them); the horse
 # stands 3.15 m out of its front, at the wagon's yaw + 180. coach_bow: the Slavic one, a shaft bow with bells.

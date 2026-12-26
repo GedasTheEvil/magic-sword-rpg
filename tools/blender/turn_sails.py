@@ -1,11 +1,12 @@
 """Splits a windmill for its turning sails (plan windmill-sails): from the whole mill's .md3 and .detail (village.py's
 export, detail_maps.py; placed nowhere, the source) it writes <name>_still (all but the sails, one frame) and
-<name>_sails (the four sails, FRAMES frames of a quarter turn), both with the mill's own origin, texture and UVs.
+<name>_sails (the four sails, FRAMES frames of a whole turn), both with the mill's own origin, texture and UVs.
 
     python3 tools/blender/turn_sails.py [NAME...]     # default: all of MILLS
 
 Run it again after the whole mill's .md3 or .detail changed. The four sails are the first one turned (its UVs and detail
-too), so the quarter turn's loop shows no seam; the hub, a round of ten sides, stays with the mill.
+too). A whole turn, not the quarter after which the picture repeats: the game blends the last frame into the first,
+corner by corner, which would swing each sail back over that quarter. The hub, a round of ten sides, stays with the mill.
 """
 
 import math
@@ -20,7 +21,7 @@ import media_paths  # noqa: E402
 from md3 import read_md3, write_md3  # noqa: E402
 
 DECOR = os.path.join(HERE, "..", "..", "media", "models", "decor")
-FRAMES = 12
+FRAMES = 48
 # hub: the middle the sails turn round (the game's axes, y up, the front +z); first: the first sail's triangle, the four
 # lie in a row; sail: triangles of one; tilt: degrees the axis rises to the front, so that a sail pointing down clears the smock
 # mill's tower, wider at its foot; size: the sails' length and width, so that one pointing down clears the party's
@@ -69,7 +70,7 @@ def split(name):
     corners = list(range(first, first + sail)) * 4
     frames, frame_normals = [], []
     for f in range(FRAMES):
-        turns = [math.radians(90 * k + 90 * f / FRAMES) for k in range(4) for _ in range(sail)]
+        turns = [math.radians(90 * k + 360 * f / FRAMES) for k in range(4) for _ in range(sail)]
         at = [turned((local[c][0] * size, local[c][1] * size, local[c][2]), t, tilt) for c, t in zip(corners, turns)]
         frames.append([tuple(p[k] + hub[k] for k in range(3)) for p in at])
         frame_normals.append([turned(normals[c], t, tilt) for c, t in zip(corners, turns)])
