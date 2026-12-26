@@ -187,12 +187,12 @@ TEST_CASE("creatures-fences: with no gap one going home stops at the fence and s
 	w.one().x = 60.f;
 	w.one().z = 72.f;
 	w.one().state = MonsterState::Home;
-	for (float t = 0.f; t < 20.f; t += TICK)
+	for (float t = 0.f; t < 60.f; t += TICK) // round to the north side, the nearest to its place
 		w.update(partyAt(120.f, 120.f));
 	CHECK(w.one().halted);
 	const float x = w.one().x, z = w.one().z, yaw = w.one().yawDeg;
 	CHECK_FALSE(inPen(x, z));
-	CHECK(z < SOUTH + 2.f);
+	CHECK(std::abs(z - NORTH) < 2.f);
 	for (float t = 0.f; t < 5.f; t += TICK)
 		w.update(partyAt(120.f, 120.f));
 	CHECK(std::hypot(w.one().x - x, w.one().z - z) < 0.01f);

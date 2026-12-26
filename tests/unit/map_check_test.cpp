@@ -250,7 +250,8 @@ TEST_CASE("map check: a walker's place and path points on the plateau are out of
 	const MapReport r = checkMap(map, [](const std::string&) { return nullptr; });
 	show(r);
 	CHECK(has(r.errors, "maps/isle/region.map:7: walker linas's point 48,48 is out of reach"));
-	CHECK(r.errors.size() == 1);
+	CHECK(has(r.errors, "walker linas's way from 20,12 to 48,48 is shut at 41.9,40.2")); // plan creatures-fences
+	CHECK(r.errors.size() == 2);
 }
 
 TEST_CASE(

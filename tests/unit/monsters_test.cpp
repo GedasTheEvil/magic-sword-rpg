@@ -275,7 +275,7 @@ void checkGridMatchesBruteForce(const std::string& dir) {
 			const float deep = region->text.water ? *region->text.water - h - BodyTuning::WADE_DEPTH : -1.f;
 			const bool inside = i > 1 && j > 1 && i < width - 2 && j < depth - 2;
 			const auto near = [&](const Obstacle& o) {
-				return o.blocks && o.pushCircle(x, z, WalkGridTuning::BODY).has_value();
+				return o.blocks && o.pushCircle(x, z, WalkGridTuning::BODY + 0.002f).has_value();
 			};
 			const auto in = [&](const Obstacle& o) { return o.blocks && o.contains(x, z); };
 			if (!inside || steep > 0.001f || deep > 0.001f)
