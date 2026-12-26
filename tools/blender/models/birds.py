@@ -50,21 +50,21 @@ SPECS = {
         body=(0.27, 0.11, 0.16, 0.12, 6), neck0=(0, 0.1, 0.07), head0=(0, 0.14, 0.2), head=0.045, beak=(0.03, 0.012),
         tail=(0.14, 0.07, 55), wing=(0.2, 0.09), leg=(0.05, 0.2, 0.011), stride=0.12, hop=False, tex=512, comb=True,
         view={"target": (0, 0.02, 0.3), "ortho": 1.0},
-        col=dict(back=(0.36, 0.14, 0.05), side=(0.5, 0.24, 0.09), belly=(0.58, 0.32, 0.14), patch=None, head=(0.52, 0.24, 0.08),
+        col=dict(back=(0.36, 0.14, 0.05), side=(0.5, 0.24, 0.09), belly=(0.58, 0.32, 0.14), head=(0.52, 0.24, 0.08),
                  wing=(0.3, 0.12, 0.05), tail=(0.12, 0.08, 0.05), beak=(0.78, 0.62, 0.25), legs=(0.8, 0.64, 0.24),
                  comb=(0.75, 0.06, 0.05), eye=(0.5, 0.3, 0.05))),
     "crow": dict(
         body=(0.15, 0.06, 0.11, 0.065, -12), neck0=(0, 0.08, 0.04), head0=(0, 0.12, 0.08), head=0.036, beak=(0.05, 0.012),
         tail=(0.15, 0.04, -12), wing=(0.24, 0.07), leg=(0.03, 0.11, 0.006), stride=0.1, hop=False, tex=512, comb=False,
         view={"target": (0, 0, 0.13), "ortho": 0.6},
-        col=dict(back=(0.36, 0.36, 0.36), side=(0.44, 0.44, 0.44), belly=(0.5, 0.5, 0.5), patch=None, head=(0.03, 0.03, 0.035),
+        col=dict(back=(0.36, 0.36, 0.36), side=(0.44, 0.44, 0.44), belly=(0.5, 0.5, 0.5), head=(0.03, 0.03, 0.035),
                  wing=(0.035, 0.035, 0.04), tail=(0.03, 0.03, 0.035), beak=(0.03, 0.03, 0.03), legs=(0.04, 0.04, 0.04),
                  eye=(0.02, 0.02, 0.02))),
     "sparrow": dict(
         body=(0.075, 0.03, 0.05, 0.033, -8), neck0=(0, 0.035, 0.018), head0=(0, 0.05, 0.035), head=0.019, beak=(0.012, 0.006),
         tail=(0.06, 0.017, 5), wing=(0.08, 0.03), leg=(0.015, 0.05, 0.003), stride=0.05, hop=True, tex=512, comb=False,
         view={"target": (0, 0, 0.06), "ortho": 0.28},
-        col=dict(back=(0.3, 0.19, 0.1), side=(0.42, 0.3, 0.18), belly=(0.62, 0.58, 0.52), patch=None, head=(0.4, 0.38, 0.36),
+        col=dict(back=(0.3, 0.19, 0.1), side=(0.42, 0.3, 0.18), belly=(0.62, 0.58, 0.52), head=(0.4, 0.38, 0.36),
                  wing=(0.32, 0.2, 0.1), tail=(0.2, 0.13, 0.08), beak=(0.12, 0.1, 0.08), legs=(0.5, 0.38, 0.3),
                  eye=(0.02, 0.02, 0.02))),
 }
@@ -72,7 +72,7 @@ WALK_FRAMES, IDLE_FRAMES, FLY_FRAMES, DIE_FRAMES = 16, 40, 8, 16
 
 
 def materials(name, col):
-    M = {k: common.make_material(name + "_" + k, ("solid", k), col) for k in col if col[k] is not None and k not in ("back", "side", "belly", "patch")}
+    M = {k: common.make_material(name + "_" + k, ("solid", k), col) for k in col if col[k] is not None and k not in ("back", "side", "belly")}
     M["coat"] = fa.coat_material(name + "_coat", col)
     return M
 

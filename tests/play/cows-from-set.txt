@@ -1,0 +1,6 @@
+# Plan cows-from-set: at Pagirys's pen, the new red cows inside; hit one and it gallops off.
+map pagirys
+at 181 244
+face 180
+time 11:00
+weather clear

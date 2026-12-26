@@ -1469,7 +1469,7 @@ furniture and expedition people) went (the user, 2026-12-20; plan
 
 **Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, goats, dogs and
 hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; models `farm_animals.py`, `birds.py`,
-`animal_set.py`, clip set `animal`: walk, idle, die, a bird's fly, `run` when it flees). They never fight and never turn hostile: a hit sends the animal and its
+`animal_set.py` (the cow from the ready-made set since plan cows-from-set), clip set `animal`: walk, idle, die, a bird's fly, `run` when it flees). They never fight and never turn hostile: a hit sends the animal and its
 kind that sees it fleeing (a farm animal then goes home, its `monster` line's `wander R` its home area: a yard, a
 meadow, a pen). A click on one (free look's crosshair too) does not attack it: the message line says "Cow can't talk"; Q
 still attacks the closest monster, animals too, and an aimed spell still aims at one, and a free shot ([Combat](#combat)) hits one on its path (the user, 2026-12-18, plan

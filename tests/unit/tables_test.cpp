@@ -379,6 +379,17 @@ TEST_CASE("the shipped tables load, and every file they name exists") {
 	CHECK(anyHas(missing, "t/monsters.tsv:4: texture: no file media/textures/monsters/no_such_texture.png"));
 }
 
+TEST_CASE("cows-from-set: the herds' cow (id kept for maps and saves) is the ready-made set's, the trial row gone") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	const MonsterRow* cow = tables->monster("cow");
+	REQUIRE(cow != nullptr);
+	CHECK(cow->model == "cow");
+	CHECK(cow->size == doctest::Approx(2.69f)); // the set's model; the old procedural one was 2.8
+	CHECK(tables->monster("cow_set") == nullptr);
+}
+
 TEST_CASE("region.map names decor and monster rows") {
 	Tables tables;
 	tables.decor.push_back({.id = "tree_oak"});

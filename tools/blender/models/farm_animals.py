@@ -1,8 +1,8 @@
-"""Farm animals (plan village-animals): the cow and the goat on one quadruped build, and the old giant bear
+"""Farm animals (plan village-animals): the goat on a quadruped build, and the old giant bear on the same
 (plan promotion-quests), each its own skinned
 media/models/monsters/animals/<name>.glb (plan skeletal-models) and texture media/textures/monsters/animals/<name>.png.
 
-    CLI:  blender -b --python tools/blender/models/farm_animals.py -- [--export | --export-glb] [--only cow,goat]
+    CLI:  blender -b --python tools/blender/models/farm_animals.py -- [--export | --export-glb] [--only goat,bear]
           --export bakes the textures and writes the .glb files; --export-glb writes the .glb files alone.
     Review: ANIMAL=goat blender -b --python tools/blender/render_sheet.py -- tools/blender/models/farm_animals.py \\
           /tmp/goat "goat_walk@90:0,4,8" "goat_idle@60:0,20,40" "goat_die@90:0,12,23"
@@ -18,12 +18,13 @@ Clips (the engine plays about 14 frames a second; a loop's key N is key 0, frame
   walk  two cycles of a lateral-sequence walk (hind left, fore left, hind right, fore right), in place: a foot slides
         back STRIDE on the floor in its stance and swings forward lifted; the body bobs and rolls a little, the head
         nods with the steps. A cycle carries the body STRIDE metres in CYCLE frames.
-  idle  the cow and the goat graze: look about, lower the head to the grass, crop and chew, raise it again; the bear breathes,
+  idle  the goat grazes: look about, lower the head to the grass, crop and chew, raise it again; the bear breathes,
         swings its head and sniffs the wind. Starts and ends in the walk's frame 0 head.
   att   the bear alone (the clip set of a fighting monster): it rears on its hind legs, strikes down with its right
         forepaw, then its left, and comes down.
   die   once, the last frame held (the corpse): the legs buckle, it drops and rolls onto its side, the legs stiff.
-The dogs, the donkey and the wolf are made from a ready-made set (animal_set.py, plan animal-models).
+The cow, the dogs, the donkey and the wolf are made from a ready-made set (animal_set.py, plans animal-models and
+cows-from-set).
 """
 
 import math
@@ -59,31 +60,23 @@ BEAR_PROFILE = [(0.0, 0.42, -0.35, 0.4), (0.05, 0.78, -0.7, 0.76), (0.15, 0.98, 
 # Per animal: the body (rump y, chest y, middle height, half width, half height), the legs (hind and fore x, y and
 # joint height; upper, lower and foot radii), the neck base and the head joint, the head's rest pitch, the tail (base,
 # segments, length, root and tip radius, elevation at root and tip in degrees), the walk (stride metres, frames a
-# cycle) and the texture size. Colours: coat back, side and belly, a patch colour (none: no patches), hoof,
+# cycle) and the texture size. Colours: coat back, side and belly, hoof,
 # nose, horn, inner ear.
 SPECS = {
-    "cow": dict(
-        body=(-0.95, 0.85, 1.0, 0.32, 0.36), hind=(0.2, -0.62, 0.95), fore=(0.2, 0.55, 0.92),
-        legr=(0.13, 0.058, 0.066), neck0=(0, 0.66, 1.1), head0=(0, 1.12, 1.22), hpitch=-40, hscale=1.1, neckr=(0.17, 0.2, 0.13, 0.15),
-        tail=((0, -0.97, 1.26), 10, 0.85, 0.035, 0.018, -55, -88), tuft=0.06, stride=0.7, cycle=16, tex=1024, verts=2600,
-        walk_frames=32, idle_frames=64, die_frames=24, view={"target": (0, 0, 0.75), "ortho": 3.2},
-        col=dict(back=(0.36, 0.13, 0.06), side=(0.46, 0.18, 0.08), belly=(0.62, 0.34, 0.2), patch=(0.86, 0.83, 0.78),
-                 hoof=(0.08, 0.06, 0.05), nose=(0.62, 0.38, 0.36), horn=(0.82, 0.76, 0.62), ear=(0.6, 0.36, 0.3),
-                 eye=(0.02, 0.015, 0.012), udder=(0.78, 0.52, 0.48), tuft=(0.12, 0.06, 0.03))),
     "goat": dict(
         body=(-0.42, 0.38, 0.56, 0.15, 0.17), hind=(0.085, -0.28, 0.53), fore=(0.085, 0.25, 0.51),
         legr=(0.07, 0.026, 0.03), neck0=(0, 0.28, 0.63), head0=(0, 0.5, 0.8), hpitch=-30, neckr=(0.075, 0.09, 0.055, 0.06),
-        tail=((0, -0.43, 0.66), 4, 0.12, 0.028, 0.012, 50, 70), tuft=0.0, stride=0.42, cycle=12, tex=512, verts=2000,
+        tail=((0, -0.43, 0.66), 4, 0.12, 0.028, 0.012, 50, 70), stride=0.42, cycle=12, tex=512, verts=2000,
         walk_frames=24, idle_frames=56, die_frames=24, view={"target": (0, 0, 0.45), "ortho": 1.7},
-        col=dict(back=(0.72, 0.7, 0.66), side=(0.8, 0.78, 0.74), belly=(0.86, 0.84, 0.8), patch=None,
+        col=dict(back=(0.72, 0.7, 0.66), side=(0.8, 0.78, 0.74), belly=(0.86, 0.84, 0.8),
                  hoof=(0.14, 0.12, 0.1), nose=(0.36, 0.3, 0.28), horn=(0.42, 0.38, 0.32), ear=(0.7, 0.55, 0.5),
                  eye=(0.4, 0.28, 0.05), beard=(0.62, 0.6, 0.56))),
     "bear": dict(
         body=(-0.95, 0.72, 0.84, 0.4, 0.4), hind=(0.24, -0.66, 0.76), fore=(0.25, 0.46, 0.8),
         legr=(0.23, 0.115, 0.125), hoof=False, claws=True, neck0=(0, 0.58, 0.98), head0=(0, 0.98, 0.98), hpitch=-14, hscale=1.5,
-        neckr=(0.29, 0.33, 0.2, 0.21), tail=((0, -0.96, 1.0), 3, 0.12, 0.05, 0.03, -40, -70), tuft=0.0, stride=0.9, cycle=20, tex=1024,
+        neckr=(0.29, 0.33, 0.2, 0.21), tail=((0, -0.96, 1.0), 3, 0.12, 0.05, 0.03, -40, -70), stride=0.9, cycle=20, tex=1024,
         verts=3000, walk_frames=40, idle_frames=64, att_frames=28, die_frames=28, graze=False, prof=BEAR_PROFILE, view={"target": (0, 0, 1.0), "ortho": 3.8},
-        col=dict(back=(0.1, 0.056, 0.03), side=(0.125, 0.068, 0.036), belly=(0.06, 0.034, 0.02), patch=None, hoof=(0.07, 0.045, 0.03),
+        col=dict(back=(0.1, 0.056, 0.03), side=(0.125, 0.068, 0.036), belly=(0.06, 0.034, 0.02), hoof=(0.07, 0.045, 0.03),
                  nose=(0.02, 0.016, 0.014), muzzle=(0.21, 0.135, 0.08), ear=(0.1, 0.06, 0.035), eye=(0.02, 0.012, 0.008),
                  claw=(0.3, 0.25, 0.18), shag=None)),
 }
@@ -347,8 +340,7 @@ def bake_from(soft, rigid, path, size, reach):
 
 
 def coat_material(name, col):
-    """Dark back fading to a pale belly (rest-pose normal z), hair streaks along Y, mottling; patches of the patch
-    colour where a coarse noise is high (the cow)."""
+    """Dark back fading to a pale belly (rest-pose normal z), hair streaks along Y, mottling."""
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     nt = mat.node_tree
     for node in list(nt.nodes):
@@ -390,14 +382,6 @@ def coat_material(name, col):
         return ramp
 
     out = tone.outputs["Color"]
-    if col.get("patch"):
-        mask = noise(1.4, 2.0, (0.52, 0.0), (0.56, 1.0))
-        mix = new("ShaderNodeMix")
-        mix.data_type = "RGBA"
-        link(mask.outputs["Color"], next(s for s in mix.inputs if s.identifier == "Factor_Float"))
-        link(out, next(s for s in mix.inputs if s.identifier == "A_Color"))
-        next(s for s in mix.inputs if s.identifier == "B_Color").default_value = (*col["patch"], 1)
-        out = next(s for s in mix.outputs if s.identifier == "Result_Color")
     if "shag" in col:  # a bear's long fur: coarse streaks and a grizzled tip here and there
         furs = (noise(5.0, 8.0, (0.32, 0.35), (0.68, 1.75), stretch=(14, 3.0, 9), rough=0.8), noise(2.5, 4.0, (0.35, 0.7), (0.7, 1.35)))
     else:
@@ -413,7 +397,7 @@ def coat_material(name, col):
 
 
 def materials(name, col):
-    M = {k: common.make_material(name + "_" + k, ("solid", k), col) for k in col if col[k] is not None and k not in ("back", "side", "belly", "patch")}
+    M = {k: common.make_material(name + "_" + k, ("solid", k), col) for k in col if col[k] is not None and k not in ("back", "side", "belly")}
     M["coat"] = coat_material(name + "_coat", col)
     return M
 
@@ -492,18 +476,6 @@ class Animal:
         for sd in (1, -1):
             mark_hard(b, lambda sd=sd: b.add(common.transform(ellipsoid((c[0] * sd, c[1], c[2]), (r, r, r), n=8, rings=5), lambda v: self.head_rest @ v), M["eye"], "head", tag="head"))
 
-    def head_cow(self, b, M):
-        hp = self.head_part
-        hp(b, ellipsoid((0, 0.12, 0.02), (0.12, 0.13, 0.17), n=16, rings=8, axis=FWD, ref=UP), M["coat"])
-        hp(b, tube([((0, 0.18, 0.0), 0.11, 0.12), ((0, 0.34, -0.03), 0.1, 0.1), ((0, 0.46, -0.06), 0.095, 0.085)], sub=2, n=14, ref=UP), M["coat"])
-        hp(b, ellipsoid((0, 0.48, -0.065), (0.09, 0.075, 0.035), n=12, rings=5, axis=FWD, ref=UP), M["nose"])
-        self.eyes(b, M, (0.11, 0.14, 0.07), 0.025)
-        for sd in (1, -1):
-            hp(b, ellipsoid((0.17 * sd, 0.04, 0.08), (0.06, 0.02, 0.11), n=10, rings=5, axis=V((sd, -0.2, 0.1)), ref=UP), M["coat"], hard=True)
-            hp(b, ellipsoid((0.175 * sd, 0.05, 0.08), (0.045, 0.012, 0.085), n=10, rings=4, axis=V((sd, -0.2, 0.1)), ref=UP), M["ear"], hard=True)
-            hp(b, tube([((0.06 * sd, 0.02, 0.12), 0.03, 0.03), ((0.13 * sd, 0.0, 0.16), 0.022, 0.022), ((0.17 * sd, 0.02, 0.24), 0.012, 0.012)],
-                       sub=3, n=8, ref=FWD), M["horn"], hard=True)
-
     def head_goat(self, b, M):
         hp = self.head_part
         hp(b, ellipsoid((0, 0.07, 0.01), (0.065, 0.075, 0.1), n=14, rings=7, axis=FWD, ref=UP), M["coat"])
@@ -563,12 +535,6 @@ class Animal:
                 front, h = leg["front"], leg["hip"]
                 b.add(ellipsoid(h + V((-0.03 * leg["s"], 0.02 if front else -0.03, 0.02 if front else 0.0)), (0.2, 0.27, 0.33) if front else (0.2, 0.3, 0.31), n=18, rings=10),
                       M["coat"], "chest" if front else "hips")
-        if self.name == "cow":
-            b.add(ellipsoid((0, -0.42, self.zm - self.rz * 0.92), (0.12, 0.12, 0.13), n=12, rings=6), M["udder"], "hips")
-            for sx in (1, -1):
-                for sy in (1, -1):
-                    c = V((0.045 * sx, -0.42 + 0.05 * sy, self.zm - self.rz * 0.92 - 0.11))
-                    mark_hard(b, lambda c=c: b.add(tube([(c, 0.014, 0.014), (c + V((0, 0, -0.05)), 0.01, 0.01)], sub=1, n=6, ref=FWD), M["udder"], "hips"))
 
     def tail_radius(self, u):
         _, _, _, r0, r1, _, _ = self.s["tail"]
@@ -578,11 +544,6 @@ class Animal:
         keys = [(j, self.tail_radius(k / self.nt), self.tail_radius(k / self.nt)) for k, j in enumerate(joints)]
         bones = ["tail%02d" % k for k in range(self.nt)]
         mark_hard(b, lambda: b.add(tube(keys, sub=3, n=10, ref=UP), M["coat"], chain_weights(joints, bones, blend=0.02), tag="tail"))
-        if self.s["tuft"]:
-            t = self.s["tuft"]
-            d = (joints[-1] - joints[-2]).normalized()
-            mark_hard(b, lambda: b.add(ellipsoid(joints[-1] + d * t * 0.6, (t * 0.7, t * 0.7, t * 1.5), n=10, rings=6, axis=d, ref=FWD), M["tuft"], bones[-1],
-                                       tag="tail"))
 
     def tail_points(self, T, p):
         _, _, _, _, _, el0, el1 = self.s["tail"]
@@ -672,7 +633,7 @@ class Animal:
             down = smoothstep(0.16, 0.32, f / frames) * (1 - smoothstep(0.8, 0.96, f / frames))
             look = math.sin(2 * math.pi * f / frames) * (1 - down)
             crop = math.sin(2 * math.pi * f * 5 / frames) * down
-            reach = 68 if self.name == "cow" else 58
+            reach = 58
             p = dict(self.REST, np=-reach * down + 2 * crop, hp=-25 * down + 3 * crop, ny=12 * look + 4 * crop * down, hy=6 * look,
                      hr=3 * crop, fdrop=0.02 * down, tsway=8, tphase=2 * f / frames)
         else:  # the bear breathes, swings its low head from side to side and lifts the nose to the wind.
@@ -813,7 +774,7 @@ def build(bake=True, name=None, tex_path=None):
     """The animal: its parts built (the high mesh, with their materials), the organic low mesh the game draws, the
     texture baked from the one onto the other, the rig and the clips."""
     global REVIEW_VIEW
-    name = name or os.environ.get("ANIMAL", "cow")
+    name = name or os.environ.get("ANIMAL", "goat")
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
     a = Animal(name)

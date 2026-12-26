@@ -1,6 +1,6 @@
 # Animals fight back while at half health or more, then flee
 
-Status: draft 2026-12-26, size M, needs [cows-from-set](cows-from-set.feature.draft.sonet.md) first.
+Status: draft 2026-12-26, size M, needs [cows-from-set](cows-from-set.feature.md) first.
 
 ## Idea
 
@@ -30,7 +30,7 @@ reputation loss stays, for the party struck first.
   dogs 1d3, cow and donkey 1d4, horse 1d6 as a start; `reach` 1 checked against each body. Rewrite the comments on `timid` there
   and in `tables.h`, `monsters.h`.
 * Clips: `ANIMAL_CLIPS` (`src/model/model_info.h`) has no `_att`; add it, optional, with a lunge or the idle when missing.
-  * From the set (`animal_set.py`): dogs a bite, donkey and horses a kick or a headbutt. The new cow's file has
+  * From the set (`animal_set.py`): dogs a bite, donkey and horses a kick or a headbutt. The cow's file has
     `Attack_Headbutt` and `Attack_Kick`; look the others up in their `.blend`. A kick needs the animal's back to the party:
     prefer the headbutt or bite.
   * Ours: the goat (`farm_animals.py` has `att_params`, used by the bear) a head butt; hen, crow, sparrow (`birds.py`) a peck.

@@ -4,7 +4,7 @@ makes the game's animal of them: a skinned media/models/monsters/animals/<name>.
 files stay out of git (docs/plan/references/animals/ in the main folder) and are only read.
 
     CLI:  tools/render.sh -b --factory-startup --disable-autoexec --python tools/blender/models/animal_set.py -- \\
-              --source DIR [--only wolf,cow_set] [--export | --export-glb]
+              --source DIR [--only wolf,cow] [--export | --export-glb]
           --export paints the textures and writes the .glb files; --export-glb: the .glb alone (its UVs come out the same).
     Review: ANIMAL=wolf ANIMAL_SOURCE=DIR tools/render.sh -b --python tools/blender/render_sheet.py -- \\
           tools/blender/models/animal_set.py /tmp/wolf --bake "wolf_walk@90:0,4" "wolf_att@60:0,8,12"
@@ -65,8 +65,8 @@ SPECS = {
         mouth=dict(corner=(-2.16, 1.935), front=(-2.62, 1.965), fangs=0.016),
         clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack", 1.2), "_die": ("Death", 1.5), "_idle": (("Idle", "Idle_2_HeadLow"), 7.0)},
         jaw={"_att": [(0, 0), (0.16, 4), (0.32, 32), (0.42, 34), (0.5, 3), (0.62, 10), (0.8, 0), (1, 0)], "_die": [(0, 0), (0.3, 14), (1, 9)], "_run": [(0, 9), (1, 9)]}),
-    "cow_set": dict(
-        coat="cow", blend="Cow", height=(1.28, 4.0), size=1024, speed=2.2, eye=0.027,
+    "cow": dict(
+        blend="Cow", height=(1.28, 4.0), size=1024, speed=2.2, eye=0.027,
         mats={"Muzzle": "nose", "Hooves": "hoof", "Horns": "horn", "Eye_Black": "eye", "Eye_White": "eye", "Main_Light": "light"},
         puff=[("Torso", -1, 0.03), ("FrontLowerLeg", 0, 0.004)], udder=(-0.36, 0.63),
         cards=[("Tail6", 16, 0.2, 0.06, 0.12, 0), ("Tail7", 26, 0.22, 0.07, 0.15, 0), ("poll", 18, 0.08, 0.06, 0.3, 0)],

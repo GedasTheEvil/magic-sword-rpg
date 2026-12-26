@@ -1,6 +1,6 @@
 # The cows of the maps take the new cow model
 
-Status: draft 2026-12-26, size S, needs nothing first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size S, needs nothing first.
 
 ## Idea
 

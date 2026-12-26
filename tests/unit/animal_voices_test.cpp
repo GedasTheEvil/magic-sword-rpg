@@ -151,7 +151,7 @@ TEST_CASE("the voice column: every animal of the maps has its sounds") {
 		if (row.shy > 0.f)
 			CHECK_MESSAGE(has("_flee"), row.id);
 	}
-	CHECK(voiced >= 18);
+	CHECK(voiced >= 17); // plan cows-from-set: the trial cow's second row is gone
 }
 
 TEST_CASE("the voice column: its form, and rows of one voice alike") {

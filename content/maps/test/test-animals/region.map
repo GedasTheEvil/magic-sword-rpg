@@ -24,17 +24,16 @@ start 64 78 yaw 0
 # monster ID X Z [count N] [radius METRES]
 # door X Z screen ID  |  door X Z map NAME entrance ID
 
-# The animals made from the ready-made set (plan animal-models, tools/blender/models/animal_set.py) beside today's cow: a
-# row to walk along, the people for the size; the wolf waits in the north, it attacks who comes near.
-monster cow 52 70 wander 0
-monster cow_set 57 70 wander 0
+# The animals made from the ready-made set (plan animal-models, tools/blender/models/animal_set.py) the cow among them (plan
+# cows-from-set): a row to walk along, the people for the size; the wolf waits in the north, it attacks who comes near.
+monster cow 57 70 wander 0
 walker villager 60.5 70 radius 0
 monster donkey 64 70 wander 0
 monster dog 67.5 70.5 wander 0
 walker linas 70 70 radius 0
 monster dog_laika 72.5 70.5 wander 0
 # The same ones walking about.
-monster cow_set 48 88 count 2 radius 3 wander 5
+monster cow 48 88 count 2 radius 3 wander 5
 monster donkey 64 92 wander 5
 monster dog 76 88 wander 5
 monster dog_laika 82 86 wander 5
