@@ -1,6 +1,6 @@
 # Chests in the dungeons
 
-Status: draft 2026-12-24, size M, needs nothing first.
+Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs nothing first.
 
 ## Idea
 
@@ -37,6 +37,18 @@ AND the implementation"). After MM: a chest holds rolled treasure of a level, on
 | fire-proving-grounds | the hall of the bowls, 5.5 -3 16 | 2 | 1 |
 
 * The files' comments, design.md Maps and Monsters ("chests: later").
+
+## As built (the agent's choices, open to change)
+
+* The line: `chest ID X Y Z level N [yaw DEG] [gold DICE] [items N] [key ITEM] [holds ITEM...]`: the level a fixed word,
+  `holds` last.
+* The old model has painted ankhs: a new one (`tools/blender/models/chests.py`), dark oak and iron, 0.96 m wide, shut and open.
+* Rolled on the fight's stream, as a corpse's. The hint of one that still holds something: "Chest: Space to take what is
+  left in it"; an empty one is passed over by Space, a click says "The chest is empty".
+* The use key's order: a corpse, a person, a door, a chest, a plant, a mover.
+* Saved as `chest ID` and a `chest-item ID ITEM` for each thing left. The sound: a corpse's coins (no creak of a lid yet).
+* A few places moved by half a metre so that the lid laid back stays clear of the wall.
+* Scenario field `chests`: the ones on the map never opened.
 
 ## Unit tests
 

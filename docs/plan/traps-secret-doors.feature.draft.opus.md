@@ -1,6 +1,6 @@
 # Traps and secret doors: perception and disarm traps get their use
 
-Status: draft 2026-12-15, size M, needs [dungeon-chests](dungeon-chests.feature.draft.opus.md) first.
+Status: draft 2026-12-15, size M, needs [dungeon-chests](dungeon-chests.feature.md) first.
 
 ## Idea
 
