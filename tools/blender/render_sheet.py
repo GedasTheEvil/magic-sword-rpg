@@ -1,7 +1,7 @@
 """Render animation frames of a built model to PNGs for review (headless), plus motion checks as numbers and images.
 
     blender -b --python tools/blender/render_sheet.py -- <model_script> <out_dir> [options] [action:frames ...]
-e.g. ... -- tools/blender/models/anubis.py /tmp/frames anubis_walk:0,6,12 anubis_die:0,25
+e.g. ... -- tools/blender/models/baboon.py /tmp/frames baboon_walk:0,6,12 baboon_die:0,25
 Then tile them with ImageMagick `montage`.
 
 Spec: action[@yaw][^elevation][#ortho_scale][~x,y,z target]:frames (frames: 0,6,12 or "all").

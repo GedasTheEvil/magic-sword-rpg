@@ -1,12 +1,12 @@
 """Walk stride of a walk clip: how far a planted foot goes back in one round (plain Python, no Blender).
 
-    python3 tools/blender/md3_stride.py media/models/monsters/constructs/anubis.md3 ...
+    python3 tools/blender/md3_stride.py media/models/monsters/animals/baboon.md3 ...
 Prints the stride in model units (the largest extent of frame 0 is 1, as the game's Centrify), the number
 MonsterKind::walkStride takes (plan walk-clip-stride). Per step between two frames: the median move along the walk (z)
 of the vertices within 1% of the height above that frame's floor in both frames, the planted feet. The stride is the
 75th percentile of those steps times the frames: the feet in the air (no vertex planted) or two feet at once do not
 shorten it. "flat": the share of steps at the stride's pace, 1 for an even walk (the scorpion), about 0.4 for a walk
-that slows between steps (Anubis, the mummy). A clip that is not a stride (a gallop, a slither, a waddle) measures as
+that slows between steps (the baboon). A clip that is not a stride (a gallop, a slither, a waddle) measures as
 nonsense, its flat low (rat 0.2, worm 0.1): give it the stride that looks right instead.
 """
 

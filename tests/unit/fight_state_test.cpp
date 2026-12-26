@@ -240,6 +240,16 @@ TEST_CASE("architecture-game-state: the kills are remembered per map: back on it
 	CHECK(f.fight.alive() == 1);
 }
 
+TEST_CASE("dungeon-crawl-cleanup: a kill of a monster the map no longer has leaves the others standing") {
+	Field f;
+	f.maps["field"].kills["mummy:1#0"] = {.x = 60.f, .z = 40.f};
+	f.maps["field"].wasting["ushabti:1#0"] = {2, 9.f};
+	f.enter("field");
+	CHECK_FALSE(f.fight.monsters().empty());
+	for (const Monster& m : f.fight.monsters())
+		CHECK(m.alive());
+}
+
 TEST_CASE("architecture-game-state: a blow in reach acts, the actor recovers, the sounds come as events") {
 	Field f;
 	f.enter("field");

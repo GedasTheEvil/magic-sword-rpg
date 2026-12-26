@@ -4,10 +4,10 @@
           exec(open(p).read(), g); g["build"]()          # then g["export"]()
     CLI:  blender -b --python tools/blender/models/worm.py -- [--export] [--export-rise] [--export-clip SUFFIX] [--boss-texture]
 
-worm_rerek.png (Rerek, the boss, plan worm-boss: sand-coloured rings, a dark head with serpent scales, dark jaws)
-shares the UVs: bake it alone with --boss-texture; WORM_TEX=rerek shows it (in a build that bakes).
+worm_ringed.png (the ringed worm, the third tier, plan worm-boss: sand-coloured rings, a dark head with serpent scales, dark jaws)
+shares the UVs: bake it alone with --boss-texture; WORM_TEX=ringed shows it (in a build that bakes).
 The rise clip (_rise, plan worm-boss) bursts up out of the sand, the whole worm under the floor at frame 0 (lift
-below zero), and ends in walk frame 0; the game plays it as the worm and Rerek come up and backwards as they dive
+below zero), and ends in walk frame 0; the game plays it as the worms come up and backwards as they dive
 (Monster::showBurrow). --export-rise writes only that file (--export-clip SUFFIX: any clip's file only).
 The idle clip (_idle, 40, loops) waits on the floor: a slow coil from side to side, the jaws tasting.
 
@@ -57,10 +57,10 @@ COL = {
     "chitin_light": (0.22, 0.14, 0.11),
     "ivory": (0.78, 0.72, 0.55),
 }
-# Rerek (worm_rerek.png, same UVs, the boss): a sand serpent. Sand-coloured body, every other segment a darker ring
+# The ringed worm (worm_ringed.png, same UVs, the third tier): a sand serpent. Sand-coloured body, every other segment a darker ring
 # ("ring"), a dark head with serpent scales ("head", "scale_line"), dark scaled jaws.
-COL_REREK = dict(COL)
-COL_REREK.update({
+COL_RINGED = dict(COL)
+COL_RINGED.update({
     "belly": (0.66, 0.53, 0.33),
     "flank": (0.52, 0.38, 0.19),
     "back": (0.40, 0.27, 0.12),
@@ -155,7 +155,7 @@ def socket(sockets, ident):
 
 
 def body_material(pal):
-    """Dark mottled back fading to a pale belly (pattern u), darker grooves between segments (pattern v = s). Rerek's
+    """Dark mottled back fading to a pale belly (pattern u), darker grooves between segments (pattern v = s). The ringed worm's
     (pal has "head"): every other segment a darker ring, the head dark with serpent scales."""
     mat = bpy.data.materials.get("worm_body") or bpy.data.materials.new("worm_body")
     nt = mat.node_tree
@@ -227,13 +227,13 @@ def body_material(pal):
     nt.links.new(mott.outputs["Color"], m2.inputs[1])
     out = m2.outputs[0]
     if "head" in pal:
-        out = rerek_rings_and_head(nt, sep, coord, out, pal)
+        out = ringed_rings_and_head(nt, sep, coord, out, pal)
     nt.links.new(out, bsdf.inputs["Base Color"])
     return mat
 
 
-def rerek_rings_and_head(nt, sep, coord, out, pal):
-    """Rerek: every other segment darkened to a ring, then the head (the last 0.8 of s) dark with a net of scales."""
+def ringed_rings_and_head(nt, sep, coord, out, pal):
+    """The ringed worm: every other segment darkened to a ring, then the head (the last 0.8 of s) dark with a net of scales."""
     new, link = nt.nodes.new, nt.links.new
     half = new("ShaderNodeMath")
     half.operation = "MULTIPLY"
@@ -656,9 +656,9 @@ def build(bake=True, tex_path=None):
     if bake:
         tmp = bpy.app.tempdir or "/tmp"
         tex = common.bake_texture(obj, tex_path or os.path.join(tmp, "worm_preview.png"), TEX_SIZE, "worm", ao_distance=0.25)
-        if os.environ.get("WORM_TEX") == "rerek":
-            materials(COL_REREK)
-            tex = common.bake_texture(obj, os.path.join(tmp, "worm_rerek_preview.png"), TEX_SIZE, "worm_rerek", ao_distance=0.25)
+        if os.environ.get("WORM_TEX") == "ringed":
+            materials(COL_RINGED)
+            tex = common.bake_texture(obj, os.path.join(tmp, "worm_ringed_preview.png"), TEX_SIZE, "worm_ringed", ao_distance=0.25)
         common.use_baked_material(obj, tex)
     common.rig_object(obj, rig)
     acts = make_actions(rig)
@@ -678,8 +678,8 @@ if __name__ == "__main__" and "--" in sys.argv:
     args = sys.argv[sys.argv.index("--") + 1 :]
     if "--boss-texture" in args:
         obj, _ = build(bake=False)
-        materials(COL_REREK)
-        common.bake_texture(obj, os.path.join(REPO, "media", "textures", "monsters", "worm_rerek.png"), TEX_SIZE, "worm_rerek", ao_distance=0.25)
+        materials(COL_RINGED)
+        common.bake_texture(obj, os.path.join(REPO, "media", "textures", "monsters", "worm_ringed.png"), TEX_SIZE, "worm_ringed", ao_distance=0.25)
     elif "--export-rise" in args or "--export-clip" in args:
         suffix = "_rise" if "--export-rise" in args else args[args.index("--export-clip") + 1]
         build(bake=False)

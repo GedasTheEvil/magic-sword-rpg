@@ -20,20 +20,12 @@ const ClipFiles& clipFiles(ClipSet set) {
 		return MONSTER_CLIPS;
 	case ClipSet::SandBurrower:
 		return SAND_BURROWER_CLIPS;
-	case ClipSet::Ranged:
-		return RANGED_CLIPS;
 	case ClipSet::Thrower:
 		return THROWER_CLIPS;
-	case ClipSet::Roller:
-		return ROLLER_CLIPS;
 	case ClipSet::Ambush:
 		return AMBUSH_CLIPS;
 	case ClipSet::AmbushHop:
 		return AMBUSH_HOP_CLIPS;
-	case ClipSet::Entombed:
-		return ENTOMBED_CLIPS;
-	case ClipSet::EntombedRanged:
-		return ENTOMBED_RANGED_CLIPS;
 	case ClipSet::Coiled:
 		return COILED_CLIPS;
 	case ClipSet::Floating:

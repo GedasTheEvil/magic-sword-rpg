@@ -5,9 +5,9 @@ The file layout and game conventions are in md3.py (game space is Y-up).
 Usage:
     MCP / Blender console:
         p = ".../tools/blender/md3_import.py"; g = {"__file__": p, "__name__": "md3_import"}
-        exec(open(p).read(), g); g["import_md3"]("media/models/monsters/constructs/anubis.md3")
+        exec(open(p).read(), g); g["import_md3"]("media/models/monsters/animals/baboon.md3")
     CLI:
-        blender -b --python tools/blender/md3_import.py -- media/models/monsters/constructs/anubis.md3 [out.blend]
+        blender -b --python tools/blender/md3_import.py -- media/models/monsters/animals/baboon.md3 [out.blend]
 """
 
 import os

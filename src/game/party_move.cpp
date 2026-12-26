@@ -57,9 +57,9 @@ void LoadMoveSounds(MoveSounds& sounds) {
 			sounds.steps[k][foot].Load(
 				(MEDIA_DIR "sounds/steps/" + std::string(stepFile(k)) + "_" + std::to_string(foot + 1) + ".wav").c_str()
 			);
-	sounds.jump.Load(Paths::find(MEDIA_DIR "sounds/characters", "archeologist_jump.wav").c_str());
-	sounds.landSoft.Load(Paths::find(MEDIA_DIR "sounds/characters", "archeologist_land_soft.wav").c_str());
-	sounds.landHard.Load(Paths::find(MEDIA_DIR "sounds/characters", "archeologist_land_hard.wav").c_str());
+	sounds.jump.Load(Paths::find(MEDIA_DIR "sounds/characters", "party_jump.wav").c_str());
+	sounds.landSoft.Load(Paths::find(MEDIA_DIR "sounds/characters", "party_land_soft.wav").c_str());
+	sounds.landHard.Load(Paths::find(MEDIA_DIR "sounds/characters", "party_land_hard.wav").c_str());
 }
 
 // One update of the party: the keys, the body's move, the eye after a step, the sounds.

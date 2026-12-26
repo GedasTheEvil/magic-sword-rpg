@@ -1,4 +1,4 @@
-"""Shared helpers for procedural game models (see anubis.py for a complete example).
+"""Shared helpers for procedural game models (see baboon.py for a complete example).
 
 Model scripts do: sys.path.insert(0, HERE); import common; importlib.reload(common)
 """

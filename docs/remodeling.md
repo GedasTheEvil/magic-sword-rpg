@@ -1,42 +1,20 @@
 # Model remodelling (history)
 
 The original Blender sources were lost, so every model of the game was rebuilt procedurally in Python. That work is
-done; this file is its record, with notes per model. Making a new model: [modeling.md](modeling.md) (tools, format
+done; this file is its record, with notes per model (the Egyptian ones went with plan dungeon-crawl-cleanup; git has them). Making a new model: [modeling.md](modeling.md) (tools, format
 conventions, steps). New model notes go in the script's docstring, not here.
 
 ## Model notes
 * Idle clips (`missing-idle-clips`): `_idle`, loops, shown while a monster stands (blocked,
   out of range, waiting); without one the walk clip stood in and the monster walked on the spot. Feet planted at the leg's
-  rest foot, the lowest point at walk frame 0's. Rat 32 (sniffs: head up and turning, quick nods, the tail sweeping), scarab
-  32 (the antennae twitching apart, the elytra lifting a crack), worm 40 (a slow coil, the reared front turning, the jaws
-  tasting), plant 40 (dormant: the bloom half closed and nodding; its walk file stays the awake loop), Anubis 36 (weight
-  shifting from leg to leg, the thighs turned back by the pelvis tilt so the feet stay put; the head looking around),
-  scorpion 40 (the tail swaying, the claws opening and closing), egg cluster 40 (dormant: one slow pulse up the mound). The
+  rest foot, the lowest point at walk frame 0's. Rat 32 (sniffs: head up and turning, quick nods, the tail sweeping), worm 40 (a slow coil, the reared front turning, the jaws
+  tasting), plant 40 (dormant: the bloom half closed and nodding; its walk file stays the awake loop), scorpion 40 (the tail swaying, the claws opening and closing), egg cluster 40 (dormant: one slow pulse up the mound). The
   rooted two stand dormant on it until they have bitten or been hit (`Monster::Seek`), then show the walk file. The
-  giant kin and the bosses on these models (Anubis boss, Khepri, the scorpion queen, Rerek) share them. Each script writes
+  giant kin and the bosses on these models (the scorpion queen, the ringed worm) share them. Each script writes
   its idle file alone with `-- --export-clip _idle`.
 * `tools/blender/mdl2md3.py` - one-off converter used to move from the old text `.mdl` files (still in git history).
-* `tools/blender/models/anubis.py` - humanoid example: primitive parts, Euler key poses, rigid props, dropped prop bone.
-  `--boss-texture` bakes only `anubis_boss.png` (the Anubis boss: obsidian, carnelian and gold) on the same UV layout.
-  The attack clip is the ranged clip too (`RANGED_CLIPS`): `-- --measure` prints the sceptre head per attack frame (height
-  of the reference, half widths ahead of its centre, angle) for `RangedRules` (release frame 12: 0.44 high, 2.6 ahead).
-  Sounds: `tools/audio/anubis_sounds.py` (`media/sounds/monsters/anubis_att_ranged.wav`: the grunt `anubis_att.wav` at 70%, a
-  rising hum, a crack at the release, a falling hiss).
-  Climb (`anubis_climb.md3`, 24 frames, loops, back to the camera): hands and feet on IK targets, root at a fixed height, diagonal gait;
-  a gripping fist or sole slides down `CLIMB_RISE` (2 holds) per cycle, fists on holds in the plane `CLIMB_GRIP_Y`, the jackal head
-  looking up, the was-sceptre slung across the back. Prints `climbRise` / `climbGrip` for `KINDS`; `-- --export-climb` writes only
-  it; `ANUBIS_LADDER=1` adds a ladder stand-in to review renders.
 * `tools/blender/models/worm.py` - creature example: surface of revolution body, spine posed from a parametric curve
   (every frame keyed), hinged jaws, floor lift from jaw tips.
-* `tools/blender/models/scarab.py` - six-legged example: rigid parts per bone, analytic two-bone leg IK
-  (tripod gait with planted feet, body-space targets when airborne), per-frame floor fix while rolling over in the die clip.
-  The jump clip (`scarab_jump.md3`, 10 frames, plays once: crouch, spring off with the elytra lifted, legs tucked, landing
-  crouch; per-frame floor fix for the hanging tarsi) is the giant scarab's leap. The roll clip (`scarab_att_ranged.md3`,
-  15 frames, plays once: a headstand, the hind legs up on the ball and paddling, the kick at frame 11) is the giant
-  scarab's and Khepri's dung ball (`scarab-dung-ball`); `--export-clip SUFFIX` writes one clip
-  without baking. The ball is `items.py`'s `dung_ball`. Bakes `scarab.png` and `scarab_giant.png`
-  (obsidian and carnelian, red eyes) on the same UVs; `SCARAB_TEX=giant` shows the giant one in review renders.
-  `--boss-texture` bakes only `scarab_boss.png` (Khepri: deep lapis and gold, gold eyes).
 * `tools/blender/models/rat.py` - quadruped example: one loft from rump to nose blended over hips/chest/head bones, trot gait
   with two-bone leg IK (two strides per walk clip), FK tail chain laid onto the floor where it would sink (limp in the die clip),
   per-frame floor fix from a numpy copy of the skinning. The jump clip (`rat_jump.md3`, 10 frames, plays once: crouch, push-off,
@@ -69,62 +47,7 @@ conventions, steps). New model notes go in the script's docstring, not here.
   Sounds: `tools/audio/mimic_sounds.py` (`media/sounds/monsters/mimic_{wake,att,die}.wav`).
   `-- --cursed` builds the cursed mimic (plan cursed-mimic, `mimic_cursed*.md3`, `mimic_cursed.png`): the same mesh, rig, attack, die
   and idle, a hop in place as its move clip (10), a leap (`_jump`, 10, once), the chest recoloured (near-black wood, purple for the lapis). Its left half is also `items/treasure_chest_cursed.png` (plan cursed-mimic-chest-look): the chest a dead cursed mimic leaves.
-  Mummy sounds: `tools/audio/mummy_sounds.py` (`media/sounds/monsters/mummy_{wake,att,die}.wav`).
-* `tools/blender/models/archeologist.py` - player example: anubis-style humanoid built facing +Y and turned 180 by the rig object,
-  per-frame root height from the lowest point (feet, knees, body) instead of hand-keyed root z, hat dropped on death.
-  The crouch (plan crouch, `crouch_pose`, angles in `CROUCH`): down on bent knees, the trunk bent over them, the head up,
-  the fists raised in front (the held weapon follows them); its top 0.56 of the idle's (the game's crouched hitbox 0.55).
-  Clips `_crouch` (32, the idle's breath), `_crouch_walk` (16, a duck walk: each leg in turn forward and up) and
-  `_crouch_down` (6, idle frame 0 to crouch frame 0; the game sets its frame from `Player::crouchPhase`, backwards to
-  stand up). Exported without a re-bake: the new files' UVs are the committed texture's.
-* `tools/blender/models/mummy.py` - entombed monster: anubis-style humanoid in spiral bandages (pattern-uv material), loose strips as
-  two-bone chains run by a verlet pass (gravity, lag, floor, coffin). Clips: walk (stiff shamble, arms reaching; frame 0 centred on
-  x = y = 0, the reference), attack (two-handed overhead smash), die (folds forward, root squashed into a heap), idle (`_idle`: on its
-  back in the coffin, head at +X = game left, arms crossed, centred, back 0.6 world units up), rise (`_rise`: sits up, legs over the
-  front rim, onto its feet, two steps, reaches; last frame = walk frame 0). Rise is authored in the coffin's frame: the engine draws
-  idle/rise 14.4 world units towards the wall and smoothsteps that to 0 over rise t 0.3..0.75, the script adds the inverse slide to the
-  root. `-- --coffin-check out_dir` builds `decor.py`'s coffin, places the dormant/rising mummy at the engine's offsets (tile units)
-  and counts mummy vertices inside the coffin's walls per frame and halfway between frames, plus game/side/close renders.
-  Climb (`mummy_climb.md3`, 24 frames, loops, back to the camera): stiff diagonal gait, one cycle per 4 rungs (1/3 tile); a hand and
-  the opposite foot grip and slide down linearly while the other pair reaches; analytic two-bone IK keyed as FK (`two_bone`,
-  `climb_targets`), claws hooked over rungs 0.40 in front of the root. Prints `climbRise` / `climbGrip`; `-- --export-climb` writes only it.
-  The build is the class `Mummy`; `mummy_priest.py` subclasses it.
-* `tools/blender/models/mummy_priest.py` - the mummy boss (plan mummy-boss, "High Priest of Anubis"): `mummy.py`'s `Mummy`
-  subclassed (the same body, rig, strips, walk legs, die, idle, rise and climb) with a shaved priest's skull, a leopard-skin
-  sash, a gold scarab, gilded finger stalls, dark resin-stained linen (`mummy_priest.png`) and an ebony staff crowned with a
-  gold ankh round an amethyst. The staff has its own bone under `hand.R`, keyed on every frame by `after_clip`: in the fist,
-  slid forward through it in the swing, clutched along the body in the coffin, planted while he climbs out, dropped when
-  dying, slung on the back for the climb; slid along its shaft to stay above the floor. Attack 26 frames (melee and ranged):
-  `-- --measure` prints the ankh per frame and the release (frame 12: 0.52 high, 3.0 half widths ahead). KINDS scale 20.5
-  (a head taller than the mummy), climbRise 0.650, climbGrip 0.118. Lies in `decor.py`'s `coffin_large` at the mummy's
-  depth (`MUMMY_COFFIN_DEPTH`); `-- --coffin-check out_dir` as the mummy's. Sounds: `tools/audio/mummy_priest_sounds.py`
-  (`media/sounds/monsters/mummy_priest_{wake,att,att_ranged,die}.wav`: formant voice, a spoken curse over a hum).
-* `tools/blender/models/crocodile.py` - Nile crocodile, built like `rat.py` (faces +Y, rotA 180): one flat loft for the body
-  blended over hips / chest / head bones plus a leaf `breath` bone (uniform scale about the belly, swells the flanks in the idle),
-  flat-topped head with the eyes and the nostril bump raised on it, lower jaw on a hinge, interlocking teeth along the jaw line,
-  sprawling two-bone IK legs, FK tail chain (laterally flattened, about as long as the body) laid onto the floor with a clearance that
-  follows the body roll, keeled scute rows on the back and a double tail crest merging into one. Clips: walk 24 (one lateral-sequence
-  stride, tail swaying; the reference, about 3.0 long x 0.38 high x 0.89 wide), attack 22 (loops from walk frame 0: gape with the head
-  thrown up, lunge, snap, head shake), die 30 (convulsion, rolls onto its back, legs limp, tail still), idle 32 (`crocodile_idle.md3`:
-  flat on the belly, legs tucked along the body, head low, breath swell and slight tail sway; 0.26 high, the back scutes are the top,
-  eyes at 0.95 and nostrils at 0.96 of the idle height, the smooth hide at most 0.91, so the engine floats it at the water surface with only
-  eyes, nostrils and ridge showing). `-- --measure` prints these fractions per clip. Sounds: `tools/audio/crocodile_sounds.py`
-  (`media/sounds/monsters/crocodile_{wake,att,die}.wav`: water surge + splash + hiss, jaw snap + hiss, bellow + splash).
-  `--boss-texture` bakes only `crocodile_sobek.png` (Sobek: green-black hide, gold scutes, red eyes, a gold-and-lapis collar band
-  painted round the neck at y 0.325-0.435, palette keys `collar`, `lapis`), `CROCODILE_TEX=sobek` (with `--bake`).
-* `tools/blender/models/hippo.py` - hippopotamus (plan hippo), built like `crocodile.py` (faces +Y, rotA 180): one barrel loft
-  for the body over hips / chest / head bones plus the `breath` bone, a massive head (skull and broad muzzle from profile tables)
-  with a lower jaw on a hinge that gapes to about 125 degrees, lower tusks curving up, forward lower incisors, small upper canines,
-  pink mouth, palate, tongue and cheek pouches; four short thick two-bone IK legs with round four-toed feet, two ear bones, a short
-  flat FK tail with a tuft. Eye turrets, ears and nostril bumps raised on top of the head. Clips: walk 24 (the reference: a heavy
-  plodding lateral-sequence stride in place, also shown during the charge; 1.63 long x 0.69 high x 0.62 wide, `KINDS` scale 52 for
-  1.3 tiles), attack 24 (loops from walk frame 0, also the charge wind-up: the threat yawn by frame 7-10, lunge, crushing snap,
-  head shake), die 30 (sags, rolls onto its side, legs limp), idle 32 (`hippo_idle.md3`: on the belly, legs tucked, head lifted
-  and tilted up, breath, ear flicks; 0.60 high, ears 1.00, eyes 0.99, nostrils 0.99 of it, skull 0.92, body 0.90, so of the
-  idle's ~19 units at scale 52 the shown `SUBMERGED_SHOW` 0.5 are only ears, eyes and nostrils). `-- --measure` prints these.
-  Sounds: `tools/audio/hippo_sounds.py` (`media/sounds/monsters/hippo_{wake,att,die}.wav`: surge, splash and a call of honking
-  grunts; gaping roar, crushing jaw slam, thrash; a long sagging groan, wheeze, splash).
-* `tools/blender/models/scorpion.py` - Egyptian deathstalker (Leiurus quinquestriatus), built like `scarab.py` / `rat.py` (faces +Y, rotA 180):
+* `tools/blender/models/scorpion.py` - deathstalker (Leiurus quinquestriatus), built like `rat.py` (faces +Y, rotA 180):
   rigid parts per bone; carapace with median and lateral eyes and chelicerae, seven overlapping tergites on a `meso` flex bone, eight
   two-bone IK legs (alternating tetrapod gait L1 R2 L3 R4 / R1 L2 R3 L4 with planted feet, two strides per walk clip), pedipalps by
   two-bone IK towards a wrist target with a hinged movable finger, and the metasoma (five segments + telson) as an FK chain whose segment
@@ -135,7 +58,7 @@ conventions, steps). New model notes go in the script's docstring, not here.
   carapace, recoil; the build prints the sting tip per frame), die 30 (convulses, rolls onto its side belly up, legs curl in, tail limp on
   the floor). Bakes `scorpion.png` and `scorpion_giant.png` (black-brown, a carnelian sheen on the claws and the tail, the telson
   darker red) on the same UVs; `SCORPION_TEX=giant` shows the giant one in review renders. `--boss-texture` bakes only
-  `scorpion_queen.png` (Serket: pale gold, lapis-blue joints, rims and claw tips, a gold sting), `SCORPION_TEX=queen`. Sounds: `tools/audio/scorpion_sounds.py` (`media/sounds/monsters/scorpion_{att,die}.wav`: claw clacks + tail hiss and whip,
+  `scorpion_queen.png` (pale gold, lapis-blue joints, rims and claw tips, a gold sting), `SCORPION_TEX=queen`. Sounds: `tools/audio/scorpion_sounds.py` (`media/sounds/monsters/scorpion_{att,die}.wav`: claw clacks + tail hiss and whip,
   dry chitin rattle and scraping legs).
   Climb (`scorpion_climb.md3`, 24 frames, loops, back to the camera): body pitched 78 deg head up, belly at the ladder plane, tail
   curled up on the camera side; the tetrapods alternate as in the walk, one grips and pulls down a rung (linear in the frame) while
@@ -185,22 +108,11 @@ conventions, steps). New model notes go in the script's docstring, not here.
   over the head and screeches, hurls it overarm: release frame 8 = 0.615, releaseY 1.371, releaseAhead 0.589 from
   `-- --measure`), die 28 (collapses onto its side), idle 32 (`_idle`: sits on its haunches, both hands raised to the sun),
   climb 16 (hand over hand, two rungs a cycle; climbRise / climbGrip printed for `KIND_SCALE`, 24: change it with the
-  `KINDS` scale and `-- --export-climb`). One texture, `baboon.png`; `--boss` builds Babi reshaped, with its own files
-  (`babi*.md3`, `babi.png`).
+  `KINDS` scale and `-- --export-climb`). One texture, `baboon.png`; `--boss` builds the baboon king reshaped, with its own files
+  (`baboon_king*.md3`, `baboon_king.png`).
   Sounds: `tools/audio/baboon_sounds.py` (`media/sounds/monsters/baboon_{wake,att,att_ranged,die}.wav`: two wa-hoo barks;
   snarl, yelp, snap; a rising shriek, the throw's whoosh at the release; a scream breaking into grunts).
-* `tools/blender/models/ushabti.py` - the living ushabti (plan living-ushabti), faces -Y, rotA 0: the overseer of the decor
-  ushabti (`decor.py`'s mummiform figure, its colours and ink text bands, 6.4 times taller), with a tripartite wig, a beard, a
-  hoe in the right fist and a seed bag on the back. No rig, as `lotus.py`: rigid parts (base, hips, torso, head, two folded
-  arms, the hoe, eight hidden shards) posed from numbers, every frame rebuilt and written with `md3.py`, lifted so the lowest
-  vertex touches the floor. Clips: move 20 (the reference: a waddle, rocking from one base edge onto the other, the hips
-  twisting; 0.24 wide x 0.26 deep x 0.52 high, drawn at about half: `KINDS` scale 11), attack 16 (the hoe over the head, chopped
-  down), die 30 (cracks, the shards burst out, head, arms, hoe, torso and hips fall apart; the base stands), idle 120 (`_idle`:
-  the disguise, arms crossed, the hoe over the shoulder; once a loop the head turns a little, the only tell), rise 14 (`_rise`:
-  a shiver, the arms come free, a hop off its place). `-- --review DIR` renders workbench stills.
-  Sounds: `tools/audio/ushabti_sounds.py` (`media/sounds/monsters/ushabti_{wake,att,die}.wav`: glaze crackling, a scrape, a clay
-  knock; a swish and a hollow knock; a crack, pottery shards ringing down).
-* `tools/blender/models/cobra.py` - Egyptian cobra (Naja haje), faces +Y, rotA 180: one tube along 57 spine joints (a bone each,
+* `tools/blender/models/cobra.py` - desert cobra (Naja haje), faces +Y, rotA 180: one tube along 57 spine joints (a bone each,
   the vertices blend between the two joints round them; rest frames are plain translations), posed by heading, elevation and roll
   along the body integrated from the tail (the length never changes, as in `worm.py`), plus a hood amount that spreads the neck
   joints sideways and flattens them (bone scale). Rigid head with eyes and fangs, hinged lower jaw, forked tongue sliding out
@@ -215,34 +127,15 @@ conventions, steps). New model notes go in the script's docstring, not here.
   leaves at frame 7 (`SPIT_RELEASE`), the mouth then 0.84 high (0.87 of the move clip's height) and 1.20 forward of the reference
   centre; last frame = move frame 0). `-- --measure` prints every clip's frame 0 extents and the mouth per spit frame.
   Bakes `cobra.png` and `cobra_giant.png` (black-necked: near black, pale cream throat band, amber eyes) on the same UVs;
-  `COBRA_TEX=giant` shows the giant one in review renders. `--boss-texture` bakes only `cobra_apep.png` (Apep: red-black, gold-green
-  scale edges, yellow eyes, a dark red hood with two pale eye-spot rings; palette keys `edge`, `hood`, `spot`), `COBRA_TEX=apep`.
+  `COBRA_TEX=giant` shows the giant one in review renders. `--boss-texture` bakes only `cobra_red.png` (red-black, gold-green
+  scale edges, yellow eyes, a dark red hood with two pale eye-spot rings; palette keys `edge`, `hood`, `spot`), `COBRA_TEX=red`.
   Sounds: `tools/audio/cobra_sounds.py` (`media/sounds/monsters/cobra_{wake,att,att_ranged,die}.wav`: swelling hiss; hiss, swish and jaw
   snap; hiss and a wet 'pff'; gasping hiss, thud of the body, last slither).
 * `tools/blender/models/plant.py` - static monster example: lathed jar, FK bone chains (stalk, vines) with per-bone Euler
   angles from pose parameters, hinged petals, poses eased off by bisection so nothing sinks through the floor.
-* `tools/blender/models/decor.py` - fifteen static corridor props (web, pottery, canopic jars, rubble, sand drift, skeleton,
-  brazier, lamp (offerings: clay oil lamp), scrolls, ushabti; broken statues: `cat` (Bastet on a chipped plinth, an ear and a
-  toppled figurine on the floor), `jackal` (Anubis couchant on a black and gold shrine), `osiris` (toppled, the shins still on the
-  base, atef crown rolled off), four of Thoth, one pick with a variant at even odds: `thoth_ibis_standing` (striding, palette and pen, beak snapped, moon crown on the floor), `thoth_ibis_seated` (enthroned, palette on the knees), `thoth_baboon_seated` (squatting, dark sandstone, crown fallen), `thoth_baboon_standing` (forepaws raised, one broken off); `sarcophagus` (a commoner's box
-  coffin, lid cracked in two, its mummy lying in front)) plus the wall torch (`decor_torch`, placed by `scatterTorches` in `src/level/decor_scatter.cpp`, up to one per
-  5 cells of a row) in tile units, lighting baked into the texture (sun from the camera side + AO),
-  drawn textured only (no Centrify). `-- --export` writes `media/models/decorations/decor_<name>.md3` + `media/textures/decorations/decor_<name>.png`;
-  `--review out.png` renders a line-up, `--only web,sand` limits the build; extents are printed (engine jitter table `DECOR_JITTER` in
-  `src/level/decor_scatter.cpp`). Placement: `scatterDecor` in `src/level/decor_scatter.cpp` (30% of walkable empty floor cells, seeded by the level file name), from the
-  decoration tiers the level's depth unlocks (`DECOR_TIERS` in `src/level/decor.h`: cave, worked tunnel, tomb, temple).
-  Water props (plan `water-decorations`): `water_reeds` (papyrus clump), `water_weed` (under the
-  surface), `water_pads` (lotus leaves), `water_lotus` (leaves, a blue lotus in bloom and a bud), modelled at their real
-  height in the basin (`BASIN_Z`, `SURFACE_Z` from `render_config.h`), not enlarged; their bake floor is the basin's.
-  Scattered in 50% of free half water cells (reeds at the bank, leaves out on the water); swayed or bobbed at draw time
-  (`waterMotion` in `src/graphics/dungeon/dungeon_render_decor.cpp`). In-game check: dungeon-crawl's `tests/scenarios/solved/water_decorations.txt` (not ported).
-  In-game check of the statues and the sarcophagus: dungeon-crawl's `tests/scenarios/solved/statues.txt` (not ported) (puts them with the
-  scenario's `prop` command); of the tiers: `tests/unit/sim_test.cpp` and the golden dumps (`tests/unit/golden/`).
-  `coffin` (the mummy's, not scattered: the engine puts it on mummy spawn tiles; no `PROP_SCALE`, exact tile units): empty open box,
-  interior x +-0.30, y -0.22..-0.06, inner floor z 0.012, walls 0.016 thick, rim z 0.08, headrest and wedjat eyes at the head end (-X),
-  lid leaning against the wall behind, torn wrappings over the front rim. `mummy.py` `COFFIN` uses the same numbers.
-  `coffin_large` (the mummy priest's, `build_coffin` with `COFFIN_STYLE`): interior x +-0.33, y -0.23..-0.05 (the same body
-  centre y -0.14), walls 0.018, rim z 0.09; black resin with gold rim caps, gold bands, gold-lined eyes and a gold ankh.
+* `tools/blender/models/decor.py` - static corridor props (web, pottery, rubble, sand drift, skeleton, brazier, lamp, scrolls), the
+  wall torch, water plants and landing heaps, in tile units, lighting baked into the texture. None is in this game; its
+  helpers (`box`, `prism`, `rod`, `rock`, `revolve`, `bake_lit`) are what the other scripts build with.
 * `tools/blender/models/ladder.py` - ladder pieces for `Ladder` cells, same tile units and baked lighting as `decor.py`: two styles
   (`wood`: acacia poles with rope-lashed rungs; `vine`: two twisted lianas with thin vines as holds), each with three
   interchangeable middle pieces `a`/`b`/`c` plus `top` (wood: roped to a beam between the side walls; vine: roots creeping along
@@ -251,23 +144,22 @@ conventions, steps). New model notes go in the script's docstring, not here.
   `media/textures/ladders/ladder_<style>_<piece>.png`; `--review out.png [--view z,scale]` renders both styles as stacked shafts.
   Placement: `scatterLadders` in `src/level/decor_scatter.cpp` (one style per shaft, no middle piece twice in a row, wooden pieces mirrored at random;
   lianas are never mirrored, their twist would kink at the seams). Tables: `LADDER_*` in `src/level/decor.h`.
-* `tools/blender/models/mechanism.py` - level mechanics, same tile units and baked lighting as `decor.py`: `key` (upright ankh key,
-  oval gem in the loop), `gate` (bronze portcullis across the corridor: plane y-z at x = 0, 0.21 thick, full tile depth and height,
+* `tools/blender/models/mechanism.py` - level mechanics, same tile units and baked lighting as `decor.py`: `gate` (bronze portcullis across the corridor: plane y-z at x = 0, 0.21 thick, full tile depth and height,
   stone lintel and back stile, lock cartouche on the front face, gem medallion on both long sides, spiked feet; slides up into the
   ceiling as a whole), `lever_base` (wall plate at z 0.23..0.57 with slot, bearing boss and gem) + `lever_handle` (origin = pivot, points
   +Z; pivot at `LEVER_PIVOT` = (0, -0.05, 0.42) in the base frame, swung +-35 deg around the depth axis), `rock` (faceted sandstone
   boulder ~0.38 across) and `ceiling_crack` (loose stones sagging out of the ceiling at z = 1, dark gaps, sand trickle), `pressure_plate`
   (a dart trap's sandstone slab in the floor, a dark gap round it, a cobra carved on top; the engine sinks it while
   pressed), `dart_holes` (a panel of three bronze-rimmed holes in the back wall above the plate, at the darts' height).
-  Gate, lever, crack, plate and holes use the decor frame (origin on the back wall, `drawDecorTile`'s transform); key and rock are centred on their own
-  vertical axis with the lowest point at z = 0 (draw from the tile centre, like the old ankh item; the key spins around its shaft).
-  Key, gate and lever_base have one texture per lock colour on the same UVs (`red` carnelian, `blue` lapis, `green` turquoise,
+  Gate, lever, crack, plate and holes use the decor frame (origin on the back wall, `drawDecorTile`'s transform); the rock is centred on its own
+  vertical axis with the lowest point at z = 0 (draw from the tile centre).
+  Gate and lever_base have one texture per lock colour on the same UVs (`red` carnelian, `blue` lapis, `green` turquoise,
   `gold` yellow amber; only gems and painted accents differ). `-- --export` writes `media/models/mechanisms/<model>.md3` +
   `media/textures/mechanisms/<model>[_<colour>].png`; `--review out.png` (textured with `--bake` or `--export`) renders colour line-ups
-  (`out.png`, `out_small.png`) and two corridor shots from the game camera (`out_corridor{1,2}.png`); `--only key,gate`.
-* `tools/blender/models/items.py` - the weapons (club, dagger, short sword (`sword`), khopesh, epsilon and duckbill axes, mace, spear, self-bow (`bow`), composite bow, crossbows, throwing stick, javelin), the missiles in flight (arrow), the six potion vessels, the treasure chest and the sixteen amulets
+  (`out.png`, `out_small.png`) and two corridor shots from the game camera (`out_corridor{1,2}.png`); `--only gate`.
+* `tools/blender/models/items.py` - the weapons (club, dagger, short sword (`sword`), mace, spear, self-bow (`bow`), composite bow, crossbows, javelin), the arrow in flight, the potion flask and bottle, the treasure chest and the sixteen amulets
   (`amulet_<type>`, one per `AmuletType`, all its tiers share it: a short cord loop with a gold bail and a pendant in
-  the x-z plane facing -Y; strength a jackal's fang, armor a bronze scarab, health a carnelian ib heart, poison a gold
+  the x-z plane facing -Y; strength a fang, armor a bronze scarab, health a carnelian ib heart, poison a gold
   scorpion, traps the eye of Horus, blunt the djed pillar, slash the tyet knot, pierce the shen ring, regeneration a
   faience lotus, venom Wadjet's uraeus (a rearing cobra, hood to the front), fire Ra's sun disc between cow horns; plus crushing, cleaving, piercing, shots and quick shots; their HUD icons in `tools/textures/hud_icons.py` match), real sizes in
   metres (the engine centres each and scales its largest dimension to 1, `Item::loadModel`). Weapons stand on +Z, grip at the
@@ -278,35 +170,13 @@ conventions, steps). New model notes go in the script's docstring, not here.
   with an arrow on it (collapsed onto the nock in frame 0, so every frame has the same vertices); the engine picks the frame
   from the draw time (`Item::Draw(pose)`). Texture and UVs come from the fully drawn bow, the frames from shape keys
   (`bow_frames`). The missiles in flight are drawn in metres, not centred (`Dungeon::drawMissiles`): `arrow.md3` (tip at +Z),
-  and the throwing stick and javelin models a second time (loaded uncentred for the flight).
+  and the javelin model a second time (loaded uncentred for the flight).
   The chest faces -Y (drawn at rotA 0), lid open to +Y, a heap of gold inside for the tile's item to stand in.
-  The potion vessels (`potion_<model>`, `PotionModel` in `src/level/rules/items.h`; each about the flask's 0.18 m height):
-  `flask` (round glass flask, cork and cord: small health, small stamina), `lotus` (glass jar on a gold foot, a lotus
-  flower of faience petals at the mouth, two handles: large health, large stamina), `pilgrim` (flat faience "New Year
-  flask" with gold rings: might, water blessing), `canopic` (alabaster jar, falcon head lid: armor), `cobra` (slim vial, a gold cobra
-  coiled round it, the hood is the stopper: antidote, lesser and greater resistance), `ankh` (ankh-shaped vessel, the loop is the neck: life). A vessel
-  has no texture of its own: each potion bakes one on its UVs (`POTIONS`: `media/textures/items/potion_<kind>.png`, the
-  palette keys `liquid` / `liquid_dark` it overrides), so look-alikes differ by the liquid only. The liquid reaches the
-  shoulder: a chest's gold heap hides the bottom. The engine loads each vessel once and gives every potion its own
-  texture (`loadPotions` in `src/graphics/assets.cpp`, `Item::shareModel`); no tint on the model, `PotionDef::colour`
-  tints the icons only. Albedo x AO textures (no baked light), 512 px.
-  The glass vessels (`GLASS_VESSELS`: flask, lotus, cobra; `potion-glass-vessels`) are
-  two models on one origin: the opaque bits with the liquid (a closed lathe up to the shoulder, a little inside the
-  glass, `glass_vessel`) as the item's model, and the glass shell `potion_<model>_glass` (one surface, thick only at the
-  flask's rolled lip; `glass_shell`: pale blue-green, metal 0.8 for a faint shine; a 128 px texture per vessel) as its
-  second part (`PotionModelDef::glass`, `Item::loadPart` with `PartStyle::Glass`: lit, see-through at
-  `POTION_GLASS_ALPHA`, no glint), shared by the vessel's potions (`Item::sharePart`). Faience (pilgrim, ankh) and
-  alabaster (canopic) stay opaque.
+  A potion vessel (`potion_flask`, `potion_bottle`) has no texture of its own: each potion bakes one on its UVs (`POTIONS`),
+  so look-alikes differ by the liquid only. The flask is a model with its liquid and a glass shell
+  (`potion_flask_glass`) on one origin.
   `-- --export` writes `media/models/items/<item>.md3` for every item in `ITEMS` (`{club,...,arrow,potion_flask,...,treasure_chest}`) + `media/textures/items/<same>.png` (a potion vessel: its potions' textures; a glass vessel also `<vessel>_glass.md3` / `.png`); `--review out.png`
   renders front and three-quarter line-ups (`out.png`, `out_34.png`); `--only club,bow`.
-* `tools/blender/models/props.py` - gateway (`sphinx.md3`: doorway at the tile's left edge around the plasma portal quad of
-  `Dungeon::Draw`, two Anubis jackals on shrine plinths; exits drawn turned 180 deg), the ankh shrine (gold ankh on a dais between
-  four obelisks), the question mark over riddle gates, the spike trap (also the death trap at scale 40) and the teleporter gate
-  (`columns.md3`: two papyrus columns on a threshold under an architrave with winged sun discs; the plasma quad of
-  `Dungeon::drawTeleporterTile` fills the gap in the columns' centre plane, the model symmetric in depth so Centrify keeps that plane).
-  Gateway, ankh and teleporter are exactly 1 tile in their largest dimension, so Centrify keeps tile units. Albedo x AO textures.
-  `-- --export` writes `media/models/props/{sphinx,ankh,questionmark,columns}.md3`, `media/models/traps/spikes.md3` + `media/textures/props/<name>.png`, `media/textures/traps/spikes.png`;
-  `--review out.png` as in `items.py`. In-game check: dungeon-crawl's `tests/scenarios/solved/props.txt` (not ported) (every item, prop and trap).
 * `tools/textures/decals.py` - wall decal atlas `media/textures/decorations/decals.png` (RGBA, 4x4 cells of 256 px, loaded with mipmaps): cracks,
   vines, roots, seepage, hieroglyph panels, cartouche, eye of Horus, winged sun, papyrus, dry grass, creeper, moss. Cell order =
   `DECAL_DEFS` in `src/level/decor.h` (anchor: free / ceiling / floor, quad size). `python3 tools/textures/decals.py`.
@@ -324,12 +194,12 @@ conventions, steps). New model notes go in the script's docstring, not here.
   release, a throw, the arrow in a body and in stone (`arrow_hit`, `arrow_wall`), a stone or stick on a body or off a wall
   (`stone_hit`, `stone_wall`). Wired in `ITEMS` (`src/level/rules/items.cpp`) and `MISSILE_RULES`
   (`src/sim/dungeon/dungeon_rules.h`); a melee hit sound plays only when the swing hits a monster.
-* `tools/audio/jump_sound.py` - synthesizes `media/sounds/characters/archeologist_jump.wav` (boot scuff, effort "hup", cloth whoosh; 16-bit PCM).
+* `tools/audio/jump_sound.py` - synthesizes `media/sounds/characters/party/party_jump.wav` (boot scuff, effort "hup", cloth whoosh; 16-bit PCM).
 * `tools/audio/amulet_sound.py` - synthesizes `media/sounds/items/amulet.wav` (an amulet put on or taken off: cord rustle, beads and the pendant clinking).
 
 ## Frame counts and sizes
-* Frame counts per file (Anubis 26 + climb 24 + idle 36, worm 32/32/40 + rise 20 + idle 40, scarab 24/26/32 + jump 10 + roll 15 + idle 32, plant 32/26/36 + idle 40, rat 24/24/30 + jump 10 + climb 16 + idle 32, bat 12/12/24 + idle 24, mimic 32/22/30 + idle 42, cursed mimic 10/22/30 + idle 42 + jump 10, archeologist 32/20/30 + jump 10 + climb 24 + crouch 32 + crouch walk 16 + crouch down 6, mummy 24/22/30 + idle 32 + rise 26 + climb 24, mummy priest 24/26/30 + idle 32 + rise 26 + climb 24, crocodile 24/22/30 + idle 32, hippo 24/24/30 + idle 32, scorpion 24/24/30 + climb 24 + idle 40, egg cluster 24/16/20 + idle 40).
-* Sizes: Anubis 8.2k tris ~1.5 MB/file, worm 6.4k tris ~1.7-2.1 MB/file, scarab 12.5k tris ~2.3-3.0 MB/file (jump 1.1 MB), plant 10.9k tris ~2.5-3.3 MB/file, rat 5.8k tris ~1.1-1.4 MB/file (jump 0.5 MB), bat 6.2k tris ~0.64-1.17 MB/file, mimic 12.2k tris ~2.3-4.2 MB/file, archeologist 7.3k tris ~1.1-1.7 MB/file (jump 0.6 MB), mummy 5.7k tris ~1.0-1.5 MB/file, mummy priest 8.5k tris ~1.7-2.2 MB/file, crocodile 7.8k tris ~1.8-2.6 MB/file, hippo 9.6k tris ~2.0-2.6 MB/file, scorpion 10.5k tris ~2.1-2.5 MB/file; items 1.2-4.5k tris 32-143 KB (arrow 0.6k tris 16 KB, bow 2.3k tris 8 frames 170 KB), ladder pieces 5-9.4k tris 156-294 KB, gateway 23k tris 615 KB, teleporter 11.7k tris 307 KB, other props 1.5-2.5k tris 37-89 KB; 226 model files in total (all models, also the newer ones).
+* Frame counts per file (worm 32/32/40 + rise 20 + idle 40, plant 32/26/36 + idle 40, rat 24/24/30 + jump 10 + climb 16 + idle 32, bat 12/12/24 + idle 24, mimic 32/22/30 + idle 42, cursed mimic 10/22/30 + idle 42 + jump 10, scorpion 24/24/30 + climb 24 + idle 40, egg cluster 24/16/20 + idle 40).
+* Sizes: worm 6.4k tris ~1.7-2.1 MB/file, plant 10.9k tris ~2.5-3.3 MB/file, rat 5.8k tris ~1.1-1.4 MB/file (jump 0.5 MB), bat 6.2k tris ~0.64-1.17 MB/file, mimic 12.2k tris ~2.3-4.2 MB/file, scorpion 10.5k tris ~2.1-2.5 MB/file; items 1.2-4.5k tris 32-143 KB (arrow 0.6k tris 16 KB, bow 2.3k tris 8 frames 170 KB), ladder pieces 5-9.4k tris 156-294 KB; props 1.5-2.5k tris 37-89 KB; 226 model files in total (all models, also the newer ones).
 
 ## Status
 Paths relative to `media/models/` and `media/textures/`. UI screens are in `media/textures/ui/`, dungeon wall textures in `media/textures/dungeon/`, `plasma.png` in `media/textures/effects/`.
@@ -337,33 +207,20 @@ The table covers the original remodel only; newer models are in the [modeling.md
 
 | Model | Files | Texture | Status |
 |---|---|---|---|
-| Anubis, Anubis boss (monsters) | `monsters/anubis{,_att,_die,_climb,_idle}.md3` | `monsters/anubis.png`, `monsters/anubis_boss.png` | remodelled (the boss uses the same files with its own texture) |
-| Worm (monster) | `monsters/worm{,_att,_die,_rise,_idle}.md3` | `monsters/worm.png`, `monsters/worm_rerek.png` | remodelled (man-eating worm; Rerek, the boss, uses the same files with its own texture) |
-| Scarab, giant scarab (monsters) | `monsters/scarab{,_att,_die,_jump,_att_ranged,_idle}.md3` | `monsters/scarab.png`, `monsters/scarab_giant.png`, `monsters/scarab_boss.png` | remodelled (golden Scarabaeus sacer; the giant scarab and Khepri use the same files with their own textures) |
+| Worm (monster) | `monsters/worm{,_att,_die,_rise,_idle}.md3` | `monsters/worm.png`, `monsters/worm_ringed.png` | remodelled (man-eating worm; the ringed worm uses the same files with its own texture) |
 | Rat, giant rat (monsters) | `monsters/rat.glb` (plan skeletal-models; was `monsters/rat{,_att,_die,_jump,_climb,_idle}.md3`) | `monsters/rat.png`, `monsters/rat_giant.png` | new (tomb rat; the giant rat uses the same files with its own texture) |
 | Bat, giant bat, vampire bat (monsters) | `monsters/bat{,_att,_die,_idle}.md3` | `monsters/bat.png`, `monsters/bat_giant.png`, `monsters/bat_vampire.png` | new (tomb bat; the giant bat and the vampire bat boss use the same files with their own textures) |
 | Mimic, cursed mimic (monsters) | `monsters/mimic{,_att,_die,_idle}.md3`, `monsters/mimic_cursed{,_att,_die,_idle,_jump}.md3` | `monsters/mimic.png`, `monsters/mimic_cursed.png` | new (treasure chest with fangs and tongue; idle = the chest item; the cursed one dark, hops) |
-| Mummy (monster) | `monsters/mummy{,_att,_die,_idle,_rise,_climb}.md3` | `monsters/mummy.png` | new (linen-wrapped corpse; dormant in its coffin, climbs out with `_rise`) |
-| Mummy priest (mummy boss) | `monsters/mummy_priest{,_att,_die,_idle,_rise,_climb}.md3` | `monsters/mummy_priest.png` | new (`mummy.py` subclassed: priest with an ankh staff, in a large coffin) |
-| Crocodile (monster) | `monsters/crocodile{,_att,_die,_idle}.md3` | `monsters/crocodile.png`, `monsters/crocodile_sobek.png` | new (Nile crocodile; Sobek, the boss, has its own texture; idle = lying flat, lurks floating at the water surface) |
-| Hippo (monster) | `monsters/hippo{,_att,_die,_idle}.md3` | `monsters/hippo.png`, `monsters/hippo_seth.png` | new (hippopotamus; Seth, the boss, has its own texture; idle = lying low, lurks with only eyes, ears and nostrils above the water) |
 | Baboon (monster) | `monsters/baboon{,_att,_att_ranged,_die,_idle,_climb}.md3` | `monsters/baboon.png` | new (hamadryas baboon; throws a burning coal; idle = sitting, greeting the sun) |
-| Scorpion (monster) | `monsters/scorpion{,_att,_die,_climb,_idle}.md3` | `monsters/scorpion.png` | new (Egyptian deathstalker; the sting is the hit) |
+| Scorpion (monster) | `monsters/scorpion{,_att,_die,_climb,_idle}.md3` | `monsters/scorpion.png` | new (deathstalker; the sting is the hit) |
 | Plant (monster) | `monsters/plant{,_att,_die,_idle}.md3` | `monsters/plant.png` | remodelled (a tomb lotus in a painted jar; since plan monster-spells a red bloom among brambles on a peat hummock; walk file = the awake loop, idle = dormant) |
-| Player | `characters/archeologist{,_walk,_die,_jump,_climb,_crouch,_crouch_walk,_crouch_down}.md3` | `characters/archeologist.png` | remodelled (archaeologist with fedora) |
-| Gateway ("sphinx"), ankh, question mark | `props/{sphinx,ankh,questionmark}.md3` | `props/{sphinx,ankh,questionmark}.png` | remodelled (static, `props.py`) |
-| Teleporter gate ("columns") | `props/columns.md3` | `props/columns.png` | remodelled (static, `props.py`; Door, gate type 5, plasma quad between the columns) |
 | Ladders (2 styles x 5 pieces) | `ladders/ladder_<style>_<piece>.md3` | `ladders/ladder_<style>_<piece>.png` | new (static, `ladder.py`) |
 | Items: the 13 weapons, arrow, chest | `items/club.md3`, ..., `items/treasure_chest.md3` | `items/club.png`, ..., `items/treasure_chest.png` | remodelled (static, `items.py`; the bow has 8 draw frames) |
 | Potions (6 vessels, 11 potions) | `items/potion_<model>.md3` | `items/potion_<kind>.png` | new (static, `items.py`; a texture per potion, potion textures) |
 | Amulets (16 types) | `items/amulet_<type>.md3` | `items/amulet_<type>.png` | new (static, `items.py`) |
-| Spikes trap, death trap | `traps/spikes.md3` | `traps/spikes.png` | remodelled (static, `props.py`) |
 | Corridor decorations (15 props) | `decorations/decor_<name>.md3` | `decorations/decor_<name>.png` | new (static, `decor.py`) |
 | Water props (4) | `decorations/decor_water_<name>.md3` | `decorations/decor_water_<name>.png` | new (static, `decor.py`; half water only, swayed / bobbed by the engine) |
-| Mummy's coffin | `decorations/decor_coffin.md3` | `decorations/decor_coffin.png` | new (static, `decor.py`; only at mummy spawn tiles) |
-| Mummy priest's coffin | `decorations/decor_coffin_large.md3` | `decorations/decor_coffin_large.png` | new (static, `decor.py`; the mummy boss's) |
 | Wall torch | `decorations/decor_torch.md3` | `decorations/decor_torch.png` | new (static, `decor.py`); flame = `Fire::TORCH` particles |
-| Keys (4 lock colours) | `mechanisms/key.md3` | `mechanisms/key_<colour>.png` | new (static, `mechanism.py`) |
 | Key gate (4 lock colours) | `mechanisms/gate.md3` | `mechanisms/gate_<colour>.png` | new (static, `mechanism.py`) |
 | Wall lever (4 lock colours) | `mechanisms/lever_base.md3`, `mechanisms/lever_handle.md3` | `mechanisms/lever_base_<colour>.png`, `mechanisms/lever_handle.png` | new (static, `mechanism.py`) |
 | Falling rock, ceiling crack | `mechanisms/rock.md3`, `mechanisms/ceiling_crack.md3` | `mechanisms/rock.png`, `mechanisms/ceiling_crack.png` | new (static, `mechanism.py`) |

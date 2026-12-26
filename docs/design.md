@@ -610,7 +610,7 @@ insane, paralysed, unconscious (health at 0 or below), dead (health at minus end
 give them (plan [party-conditions](plan/solved/party-conditions.feature.md)): a hit that lands, by the row's percent
 (monsters.tsv `inflicts`) less the character's resistance to the condition's type (`conditions.tsv` `resist`: poison;
 body for weak and diseased; mind, spirit: a character has none). The plague rat and the bog walker disease, the vampire
-bat weakens, the bog ghost frightens, scorpion, cobra and spider poison, the mummy priest curses. A monster's spell
+bat weakens, the bog ghost frightens, scorpion, cobra and spider poison. A monster's spell
 has its own (`shot_inflicts`, [Combat](#combat)): the bog ghost's breath paralyses, the withered keeper's embers curse, the
 thorn bush's thorns poison; no bite paralyses, nothing stones (too harsh; the agent's default). What they do (numbers in `conditions.tsv`; the agent's defaults):
 poisoned loses 1 health every 10 game minutes, diseased 1 every 30, never the last point, so no rest or journey kills;
@@ -1451,17 +1451,14 @@ Tables (plan data-tables): one row per tier, MM's families of three (`rat`, `rat
 fixed, names may change; maps name monsters and decor by id. A row: model, texture, size (largest dimension, metres),
 facing, clip list, and MM's combat numbers (hp, armour, attack, damage dice, speed, xp, a resistance in percent per
 damage type, [Combat](#combat)). Rat and bat have their three tiers (the plague rat's texture a tint of the giant rat's);
-every other reused model a tier 1 row with a working name.
+the desert animals below have theirs too.
 
-Reused from dungeon-crawl (`media/models/monsters/`, textures and sounds alongside): rat (giant rat), bat (giant,
-vampire), scorpion (giant, queen), camel spider (mother, tiny), cobra (giant, Apep), crocodile (Sobek), hippo (Seth),
-scarab (giant, Khepri), worm (Rerek), mummy, mummy priest, Anubis (boss), baboon, Babi, egg cluster, plant, lotus,
-mimic (cursed), mimic jar, ushabti. Their Egyptian names belong to that game: each gets a name of this world when it
-enters the monster table, and the boss textures become the stronger tiers (MM's three tiers per monster family fit
-the base, giant and boss textures). Kept (the user, 2026-12-20): the desert animals (cobra, scorpion, camel spider and
-egg cluster, baboon, sand worm) as wildlife of the devil worshippers' south-east land
-([game-lore.md](game-lore.md#the-south-east-land)), the lotus, the chest mimics; the gods, the tomb dead and the
-rest (Anubis, ushabti, mummies, crocodile, hippo, scarab, mimic jar) go (plan
+Reused from dungeon-crawl (`media/models/monsters/`, textures and sounds alongside): rat, bat, the thorn bush (`plant`), the ooze
+(the egg cluster's model), the chest mimics (mimic, cursed), and the desert animals: the wildlife of the devil
+worshippers' south-east land ([game-lore.md](game-lore.md#the-south-east-land)), on no map yet but the test region:
+scorpion (giant, queen), camel spider (small, grown, mother) and its egg cluster, cobra (giant, red), sand worm (ringed),
+baboon (its king), the water lily. A family's boss texture is its third tier. The rest of that game (its gods, tomb dead, tomb
+furniture and expedition people) went (the user, 2026-12-20; plan
 [dungeon-crawl-cleanup](plan/dungeon-crawl-cleanup.tooling.draft.opus.md)).
 
 **Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, goats, dogs and
@@ -1523,8 +1520,7 @@ blocking nothing, until the party is that near or hits it; it stands up in 2.4 s
 down again where it lay once it lost the party. Killed in the water, its body floats up, to be searched. `hover`: a flyer that floats that high over ground and water, no swoop; `opacity`:
 see-through, with a pale light (the "lights over the bog" at night) and no shadow.
 
-Characters (`media/models/characters/`): archeologist, guard, hunter, guide, lector: they do not fit the world, not
-used for NPCs (the user, 2026-12-14). NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).
+NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).
 Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulets.
 
 ## People

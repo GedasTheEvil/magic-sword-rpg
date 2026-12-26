@@ -1,4 +1,4 @@
-# Turn Undead (plan magic-normal-spells): Gintaras casts it from the book, the mummy ahead turns and flees.
+# Turn Undead (plan magic-normal-spells): Gintaras casts it from the book, the withered man ahead (once a mummy: plan dungeon-crawl-cleanup) turns and flees.
 map test-region
 at 120 166
 face 0

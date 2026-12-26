@@ -156,7 +156,7 @@ TEST_CASE("a fast walk clip plays on smoothly on the game's ticks, no hold befor
 	ClipPlayback playback{};
 	AnimPlayback& p = playback[static_cast<int>(ModelState::Move)];
 	p.stepStart = GameClock::now();
-	const float speed = info.WalkSpeed(3.3f); // the Anubis guard's legs: 8.6 frames a step
+	const float speed = info.WalkSpeed(3.3f); // long legs: 8.6 frames a step
 	float last = -1.f, least = 1e9f, most = 0.f;
 	for (int t = 0; t < 3000; t += UPDATE_TICK_MS) {
 		GameClock::advance(UPDATE_TICK_MS);

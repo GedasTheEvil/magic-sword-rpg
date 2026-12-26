@@ -1,4 +1,4 @@
-"""Procedural Egyptian cobra (Naja haje): mesh, rig, baked texture and the .md3 animations (move, attack, die, idle,
+"""Procedural desert cobra (Naja haje): mesh, rig, baked texture and the .md3 animations (move, attack, die, idle,
 rise, spit).
 
     MCP:  p = ".../tools/blender/models/cobra.py"; g = {"__file__": p, "__name__": "cobra"}
@@ -7,8 +7,8 @@ rise, spit).
 
 Two textures share one UV layout: cobra.png (sand brown, Naja haje) and cobra_giant.png (black-necked: near black,
 pale cream throat band, amber eyes). Set COBRA_TEX=giant to show the giant texture on the built object.
-cobra_apep.png (Apep, the boss: red-black, gold-green scale edges, yellow eyes, a dark red hood with pale eye-spots):
-bake it alone with --boss-texture; COBRA_TEX=apep shows it.
+cobra_red.png (the red cobra, the third tier: red-black, gold-green scale edges, yellow eyes, a dark red hood with pale eye-spots):
+bake it alone with --boss-texture; COBRA_TEX=red shows it.
 
 Blender space: Z up, the cobra faces +Y (game uses rotA = 180, as the scorpion), its right side is +X.
 The body is one tube along a chain of spine joints (tail tip to the back of the head), each joint a bone with its
@@ -76,9 +76,9 @@ COL_GIANT = {
     "fang": (0.85, 0.82, 0.70),
     "tongue": (0.05, 0.02, 0.025),
 }
-# Apep (cobra_apep.png, same UVs, a boss): deep red-black, gold-green scale edges ("edge"), glowing yellow eyes, a dark
+# The red cobra (cobra_red.png, same UVs, the third tier): deep red-black, gold-green scale edges ("edge"), glowing yellow eyes, a dark
 # red hood ("hood") with a pale eye-spot on its back ("spot").
-COL_APEP = {
+COL_RED = {
     "back": (0.07, 0.008, 0.007),
     "flank": (0.11, 0.015, 0.012),
     "band": (0.025, 0.004, 0.004),
@@ -692,9 +692,9 @@ def build(bake=True, tex_path=None, giant_path=None):
         tex = common.bake_texture(obj, tex_path or os.path.join(tmp, "cobra_preview.png"), TEX_SIZE, "cobra", ao_distance=0.1)
         materials(COL_GIANT)
         giant = common.bake_texture(obj, giant_path or os.path.join(tmp, "cobra_giant_preview.png"), TEX_SIZE, "cobra_giant", ao_distance=0.1)
-        if os.environ.get("COBRA_TEX") == "apep":
-            materials(COL_APEP)
-            tex = common.bake_texture(obj, os.path.join(tmp, "cobra_apep_preview.png"), TEX_SIZE, "cobra_apep", ao_distance=0.1)
+        if os.environ.get("COBRA_TEX") == "red":
+            materials(COL_RED)
+            tex = common.bake_texture(obj, os.path.join(tmp, "cobra_red_preview.png"), TEX_SIZE, "cobra_red", ao_distance=0.1)
         common.use_baked_material(obj, giant if os.environ.get("COBRA_TEX") == "giant" else tex)
     common.rig_object(obj, rig)
     SKIN = Skin(b)
@@ -715,8 +715,8 @@ if __name__ == "__main__" and "--" in sys.argv:
     args = sys.argv[sys.argv.index("--") + 1 :]
     if "--boss-texture" in args:
         obj, _ = build(bake=False)
-        materials(COL_APEP)
-        common.bake_texture(obj, os.path.join(REPO, "media", "textures", "monsters", "cobra_apep.png"), TEX_SIZE, "cobra_apep", ao_distance=0.1)
+        materials(COL_RED)
+        common.bake_texture(obj, os.path.join(REPO, "media", "textures", "monsters", "cobra_red.png"), TEX_SIZE, "cobra_red", ao_distance=0.1)
     elif "--export" in args:
         tex_dir = os.path.join(REPO, "media", "textures", "monsters")
         build(tex_path=os.path.join(tex_dir, "cobra.png"), giant_path=os.path.join(tex_dir, "cobra_giant.png"))

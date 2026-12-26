@@ -48,8 +48,8 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
 * `tools/blender/rebake.py` - re-bake a model's textures into a temp dir and check them and its `.md3` files against the
   committed ones (RGB drift, metal share, corner positions, UVs); `--apply` copies only what changed for a reason
   (the metal mask, `--rgb` the colours; changed UVs need `--with-models`), never an `.md3` whose geometry moved.
-  `python3 tools/blender/rebake.py tools/blender/models/items.py --only khopesh --apply`, a boss texture
-  `--palette COL_SOBEK --stem crocodile_sobek`, a monster's own `--tex-path mummy_priest`.
+  `python3 tools/blender/rebake.py tools/blender/models/items.py --only sword --apply`, a boss texture
+  `--palette COL_RINGED --stem worm_ringed`, a monster's own `--tex-path camel_spider`.
 * `tools/blender/turn_sails.py` - split a whole windmill (`windmill`, `windmill_post`: `village.py`'s export, placed
   nowhere) into `<name>_still` and `<name>_sails`, the sails a quarter turn in 12 frames, on the mill's texture (plan
   windmill-sails). Run it after a new `.md3` or `.detail` of the whole mill: `python3 tools/blender/turn_sails.py`
@@ -84,7 +84,7 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   triangles, joints, its clips' frames and the base clip's frame 0 extents (no `--diff`).
 * `tools/blender/md3_stride.py` - a walk clip's stride (plain Python, no Blender): how far a planted foot goes back in
   one round, the number `MonsterKind::walkStride` takes (plan walk-clip-stride).
-  `python3 tools/blender/md3_stride.py media/models/monsters/constructs/anubis.md3`
+  `python3 tools/blender/md3_stride.py media/models/monsters/animals/baboon.md3`
 * `docs/plan/references/<model>/` - reference images (photos, concept art) to compare renders against for shape and
   proportions; kept out of git (its `.gitignore`), like `docs/plan/screenshots/`.
 * `tools/paper_doll.py` - the paper doll's pictures: runs `paper_doll.py` headless (Cycles, CPU), files the room, the
@@ -140,7 +140,7 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   finish_mesh, uv_unwrap, bake_texture, metal, export_files. Model scripts import it (with `importlib.reload` for live iteration).
 * Rebuild all game files of a model: `blender -b --python tools/blender/models/<name>.py -- --export`
   (writes `media/models/<category>/<name>{,_att,_die,...}.md3`, `media/textures/<category>/<name>.png`, saves `tools/blender/models/<name>.blend`;
-  the rig-less `lotus.py`, `ushabti.py`, `mimic_jar.py`, `rings.py` and `trees.py` save none).
+  the rig-less `lotus.py`, `rings.py` and `trees.py` save none).
   In live Blender (MCP): `exec(open(p).read(), g); g["build"](bake=False)` for quick iteration.
 * `bin/model-viewer <file.md3|file.glb> [seconds] [options]` (`make model-viewer`, or `make run-model-viewer ARGS="..."`) - check exported files in the real engine.
   Space cycles the model's clips (a `.glb`'s animations; `--clip att` starts on one), T its textures (always lit as in the game, a light in front), + / - change the loop speed, left-drag turns the model, Escape quits. Screenshots in the game's renderer (texture
@@ -156,7 +156,7 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
 * Models are Quake 3 MD3 (binary, int16 positions, 16-bit normals in every frame, <= 4096 verts per surface,
   exporter splits surfaces). Game space Y-up, counter-clockwise triangles, each file scaled to fill the int16 range
   (header name holds `;unit=`, which the loader applies so all files of a model share real units). Loader: `Md3Mesh::Load` in `src/model/md3_mesh.cpp`.
-* Blender space: Z-up. The models face the way their dungeon-crawl `rotA` turned them: Anubis (180) faces +Y, worm (0)
+* Blender space: Z-up. The models face the way their dungeon-crawl `rotA` turned them: the baboon (180) faces +Y, worm (0)
   faces -Y (the scripts' docstrings say which). The monster table (plan data-tables) gets a facing column for it.
 * The engine normalizes a monster by its reference clip's frame 0 (the walk-slot file `<name>.md3`; `_idle` for the mimics, `AMBUSH_CLIPS`, `AMBUSH_HOP_CLIPS`): largest dimension -> 1, centred in x/z,
   min Y on the floor (`Centrify`); the attack and die files get the same transform (`Normalize`, `LoadClips` in `src/model/model_info.cpp`),
@@ -164,32 +164,26 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   Single-file models (items, props) are centred on their own frame 0.
 * Animation states (`ModelState`): Idle, Move, Attack, Die, Jump, Climb, Rise, AttackRanged, Crouch, CrouchWalk, CrouchDown, one file per clip. The file list (`ClipFiles` in
   `src/model/model_info.h`) names each file's suffix and whether it loops; its first file is the reference: required, normalizes all
-  clips and stands in for a missing optional clip. The lists (`MONSTER_CLIPS`, `RANGED_CLIPS`, ...) are dungeon-crawl's; a monster's list comes from its table row.
+  clips and stands in for a missing optional clip. The lists (`MONSTER_CLIPS`, `COILED_CLIPS`, ...) are dungeon-crawl's; a monster's list comes from its table row.
   `MONSTER_CLIPS`: `<name>.md3` Move, `_att` Attack, `_die` Die, optional `_idle` Idle, optional `_jump` Jump (plays once), optional `_climb` Climb.
   `PLAYER_CLIPS`: `<name>.md3` Idle, `_walk` Move, `_die`, optional `_jump`, `_climb`, `_crouch`, `_crouch_walk`, `_crouch_down`, `_drag`, `_drag_pull`, `_drag_push`, `_drag_down`.
-* The dungeon-crawl player characters (`archeologist`, `guard`, `hunter`, `guide`, `lector` in `media/models/characters/`)
-  are third-person side-view models with crouch, drag, climb and jump clips; here they are NPC and party portrait
-  candidates.
-  `model-viewer` looks in `media/textures/<category>/` (the model's sub-directory under `media/models/`) for `<stem>.png`, then the
-  base model's `<base>.png` (`anubis_att` -> `anubis`; the base is the shortest `_` cut with its own `.md3`), then the
-  variants `<base>_*.png` (`anubis_boss`), which T cycles through.
+* `model-viewer` looks in `media/textures/<category>/` (the model's sub-directory under `media/models/`) for `<stem>.png`, then the
+  base model's `<base>.png` (`baboon_att` -> `baboon`; the base is the shortest `_` cut with its own `.md3`), then the
+  variants `<base>_*.png` (`cobra_giant`), which T cycles through.
 * Monsters need three files: `<name>.md3` move (loops), `<name>_att.md3` attack (loops), `<name>_die.md3` die (plays once, holds last frame),
   plus an optional `<name>_idle.md3` (loops; the bat hanging on the ceiling, a standing rat sniffing). Without it the move
   clip stands in and the monster walks on the spot, so every monster has one (`tests/unit/model_info_test.cpp`).
   The mimic (`AMBUSH_CLIPS`) requires `_idle` (the closed chest) and uses it as the reference clip; the cursed mimic
   (`AMBUSH_HOP_CLIPS`, files `mimic_cursed*`) the same, its move clip a hop, plus an optional `_jump`.
-  Optional `<name>_jump.md3` (plays once, holds the last frame; the giant rat's, giant scarab's, cursed mimic's and Babi's leap) and `media/sounds/<category>/<name>_jump.wav`.
-  Optional `<name>_climb.md3` (loops, back to the camera; rat, scorpion, mummy, mummy priest, Anubis, baboon, Babi, camel spider).
-  The mummy (`ENTOMBED_CLIPS`) adds a required `_idle` (dormant in its coffin) and `_rise` (`ModelState::Rise`, suffix `_rise`, plays once:
-  its wake clip, climbing out; the last frame is walk frame 0). The cobra (`COILED_CLIPS`), the blue lotus and the ushabti
-  (`FLOATING_CLIPS`) require `_idle` and `_rise` too.
-  The sand burrowers (`SAND_BURROWER_CLIPS`, `MonsterKind::sandBurrow`: worm, Rerek) have an optional `_rise` (bursting
+  Optional `<name>_jump.md3` (plays once, holds the last frame; the giant rat's, cursed mimic's and baboon king's leap) and `media/sounds/<category>/<name>_jump.wav`.
+  Optional `<name>_climb.md3` (loops, back to the camera; rat, scorpion, baboon, baboon king, camel spider).
+  The cobra (`COILED_CLIPS`) and the blue lotus (`FLOATING_CLIPS`) require `_idle` and `_rise` (`ModelState::Rise`, plays once:
+  the wake clip; its last frame is walk frame 0).
+  The sand burrowers (`SAND_BURROWER_CLIPS`, `MonsterKind::sandBurrow`: the sand worms) have an optional `_rise` (bursting
   out of the sand, played backwards to dive).
-  A ranged attack: walkers and the mummy priest (`RANGED_CLIPS`, `ENTOMBED_RANGED_CLIPS`) play `_att` once as the ranged clip;
-  the cobra (`COILED_CLIPS`) and the baboon (`THROWER_CLIPS`, `RangedRules::ownClip`) have their own `_att_ranged` (plays once),
-  and so do the rollers (`ROLLER_CLIPS`, `MonsterKind::roll`: the giant scarab's and Khepri's dung ball, `scarab.py`). Sound `media/sounds/<category>/<name>_att_ranged.wav`.
+  A ranged attack: the cobra (`COILED_CLIPS`) and the baboon (`THROWER_CLIPS`, `RangedRules::ownClip`) have their own `_att_ranged` (plays once). Sound `media/sounds/<category>/<name>_att_ranged.wav`.
 * Any frame count per file; the engine plays ~14 fps. Loops: key frame N = frame 0, export 0..N-1.
-* Textures: PNG (`bake_texture` in `common.py` saves with Blender `file_format="PNG"`, RGB), 1024x1024 for monsters and the player (the chest mimics 1024x512; the mimic jar, the lotus and the ushabti 512x512).
+* Textures: PNG (`bake_texture` in `common.py` saves with Blender `file_format="PNG"`, RGB), 1024x1024 for monsters and the player (the chest mimics 1024x512; the lotus 512x512).
   Loaded by `Texture::LoadPNG` (`src/render/textures.cpp`, stb_image); an alpha channel is kept if present, rows are flipped so UV v=0 is the image bottom.
 * Metal (plan metallic-shading): a palette colour wrapped in `common.metal((r, g, b)[, strength])` is metal. `make_material`
   keeps the strengths on the material, `bake_texture` bakes them in a second pass and writes them to the alpha
@@ -197,11 +191,11 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   (`uMetalMask`, set by `AnimatedModel::Show`): less diffuse, a Blinn-Phong highlight per light tinted by the colour.
   So a model's alpha is never see-through: a model draw's alpha is its colour's.
   A script's own node material (not `make_material`): build it again on `common.metal_palette(palette)` (each colour
-  its strength in grey) and name that material in the first one's `"metal_mask_material"` (`crocodile.py`'s collar).
+  its strength in grey) and name that material in the first one's `"metal_mask_material"`.
   A lit bake (`mechanism.py`'s `bake_lit`) saves through `save_texture` with `bake_metal_mask` too.
   Metal so far: gold, bronze and the blades of `items.py`, the ring bands (`rings.py`), gold, bronze and the polished
-  mirror of `mechanism.py`, the potions' glass shells (`items.py` `glass_shell`, 0.8: the faint shine), the gold of Sobek (`crocodile.py`, scutes and collar), Serket (`scorpion.py` `COL_QUEEN`,
-  the carapace at 0.6) and the mummy priest (`mummy_priest.py`: ankh, finger stalls, scarab).
+  mirror of `mechanism.py`, the potions' glass shells (`items.py` `glass_shell`, 0.8: the faint shine), the scorpion queen (`scorpion.py` `COL_QUEEN`,
+  the carapace at 0.6).
   Re-bake with `tools/blender/rebake.py` (Tools), not a plain `--export`: Cycles adds a little noise, and `uv_unwrap`
   may lay the UVs out anew since the last export (then the `.md3` must go with its new texture).
 * Engine side: `src/model/md3_mesh.cpp` (MD3 loader), `src/model/model_info.cpp` (clip files, normalization), `src/render/animated_model.cpp` (drawing), `src/render/textures.cpp` (PNG textures).
@@ -213,30 +207,19 @@ Start from the one closest to the new model. Details per model: its docstring an
 
 | Script | Builds | Technique to copy |
 |---|---|---|
-| `anubis.py` | Anubis, its boss | humanoid: primitive parts, Euler key poses, rigid props, dropped prop bone; ranged clip, climb |
-| `archeologist.py` | the player | humanoid turned 180 by the rig, root height from the lowest point, climb on IK targets |
-| `humanoid_player.py` | the player characters' shared rig, poses and clips | a `Look` (materials, body, gear, head, headwear) on one skeleton: every clip for free (plan character-select) |
-| `guard.py`, `hunter.py`, `guide.py`, `lector.py` | the other player characters | a look of `player_parts.py` parts on the shared joints; headwear that stays on in the death |
-| `mummy.py` | mummy | humanoid with cloth strips (verlet), idle in a coffin and a rise clip |
-| `mummy_priest.py` | mummy priest (mummy boss) | a subclass of `mummy.py`'s `Mummy`: own head, props and poses; staff bone keyed per clip; ranged clip `--measure` |
-| `worm.py` | worm, Rerek | surface of revolution, spine posed from a curve, hinged jaws |
-| `cobra.py` | cobra, giant cobra, Apep | tube along a spine chain posed by heading / elevation / roll, ranged clip |
+| `worm.py` | worm, ringed worm | surface of revolution, spine posed from a curve, hinged jaws |
+| `cobra.py` | cobra, giant cobra, red cobra | tube along a spine chain posed by heading / elevation / roll, ranged clip |
 | `animal_set.py`, `animal_coat.py` | wolf, trial cow, laika, village spitz, donkey (plan animal-models), horse and horse_harnessed (plan town-horses) | from a ready-made set, [Animals from the set](#animals-from-the-set): cage fattened and subdivided, fur cards, the coat painted hair by hair |
 | `farm_animals.py` | cow, goat (plan village-animals); the old bear (plan promotion-quests: shaggy, claws, rears up to strike) | one quadruped build per `SPECS` row: three-segment legs (the cannon upright, two-bone IK above it), the body's back and belly lines, the parts' soft ones voxel-remeshed into one smoothed, decimated skin (`organic`: weights from the parts, materials by nearest face), thin parts (ears, horns, hooves, tail) kept as built, one bake (`finish`, `bake_from`) |
 | `birds.py` | hen, hooded crow, sparrow (plan village-animals) | `farm_animals.py`'s organic skin and helpers on a bird: folded wing plates that turn level and flap (fly clip), a teardrop body, a hop for the sparrow |
 | `rat.py` | rat, giant rat | quadruped: one loft over bones, trot with two-bone IK, FK tail on the floor, jump, climb |
-| `crocodile.py` | crocodile, Sobek | `rat.py` style, idle floated at the water surface |
-| `hippo.py` | hippo, Seth | `crocodile.py` style: barrel body, huge hinged jaw (the yawn), ear bones, idle with only eyes, ears and nostrils on top |
-| `scarab.py` | scarab, giant scarab, Khepri | six legs, rigid parts per bone, analytic IK, tripod gait, jump |
 | `scorpion.py` | scorpion, giant, queen | eight legs, FK tail blended between poses, climb |
 | `camel_spider.py` | camel spider, Mother of Webs, tiny spider | `scorpion.py`'s legs and palps (IK), sawing chelicerae on hinged jaws, cone bristles, idle clip, climb |
-| `baboon.py` | baboon, Babi (`--boss`: reshaped, own files) | `rat.py` style quadruped (loft over bones, two-bone IK legs, FK tail, climb) with world-point hand targets (rearing, raised hands), a mane loft with flat locks, a prop bone scaled to zero (the coal); ranged clip `--measure` |
+| `baboon.py` | baboon, baboon king (`--boss`: reshaped, own files) | `rat.py` style quadruped (loft over bones, two-bone IK legs, FK tail, climb) with world-point hand targets (rearing, raised hands), a mane loft with flat locks, a prop bone scaled to zero (the coal); ranged clip `--measure` |
 | `bat.py` | bat, giant, vampire | flying: FK deformation matrices, membrane grids, hanging idle |
 | `mimic.py` | mimic, cursed mimic | ambush monster built on an item's mesh (`items.build_chest`); `--cursed`: own move (hop) and jump clips, the texture recoloured by colour class |
-| `mimic_jar.py` | mimic jar | ambush monster on a container's mesh (`containers.build_jar`): no rig, every frame built whole and written as vertex frames (as the containers' clips); its die clip ends in the container's smashed jar |
 | `egg_cluster.py` | egg cluster | rooted monster, a rigid bone per part |
 | `lotus.py` | blue lotus | no rig: every frame rebuilt from pose numbers, written with `md3.py` |
-| `ushabti.py` | living ushabti | `lotus.py` style: rigid parts posed from numbers, a waddle on the base edges, the die clip breaks the parts apart |
 | `plant.py` | plant | static monster, FK chains, poses eased off the floor by bisection |
 | `paper_doll.py` | the character screen's paper doll (plan inventory-screen): a figure per portrait on its MPFB body (`doll_body.py`), the worn items fitted on the envelope, the room; rendered, not exported (`tools/paper_doll.py` runs it and files the layers) | clothes from MPFB's tights and skirt helpers (`cloth_region`), hair and beards grown from the head above a hairline (`scalp`, `beard_objects`; the old way: hair becomes MPFB asset cards, plan mpfb-hair), armour lofted on the envelope's measured trunk (`TRUNK`, `ring`), one camera, layers with holdouts |
 | `doll_body.py` | the paper doll's human bodies (MPFB2): a reference rig in the doll's pose, each portrait's MPFB human (`MACROS`) posed by it, the envelope | MPFB from script (below), shared limbs lerped to the reference, `region` (a body part by its vertex groups, grown, its edges smoothed) |
@@ -249,9 +232,8 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `traps.py` | a floor trap's stone plate, the crack round a secret door (plan traps-secret-doors) | 1.04 m; 1.6 x 2.1 m, hung on the wall; headless with `-- --export` |
 | `items.py` | weapons, missiles, potions, chest, amulets | static items in metres; bow draw and chest opening frames from shape keys |
 | `rings.py` | ring band and gem (all 18 rings) | two models from one origin, the second drawn see-through over the first (`Item::loadPart`); a texture per metal, the gem baked pale and tinted by the engine |
-| `containers.py` | treasure containers: coffer, basket, canopic jars, sealed jar, offering table, coffin (and its cursed texture) | items in metres, the opening clip as shape keys: rigid parts moved per frame (lids, heads, shards), a cloth surface |
-| `props.py` | gateway, ankh, question mark, spikes, teleporter | static props in tile units |
-| `decor.py` | corridor and water decorations, broken statues, torch, coffins, the shrines of the gods (`naos` and a statue per god: Isis, Montu, Ptah, Amun, Serket), the Stargate (ring, track, lit chevron) and its dial device | static, tile units, lighting baked in (the lit chevron unlit) |
+| `containers.py` | treasure containers: coffer, basket, sealed jar, offering table, linen bundle | items in metres, the opening clip as shape keys: rigid parts moved per frame (lids, shards), a cloth surface |
+| `decor.py` | corridor props and the helpers the other scripts use (`box`, `prism`, `rod`, `rock`, `bake_lit`) | static, tile units, lighting baked in |
 | `trees.py` | outdoor trees: oak (`tree_oak`), pine (`tree_pine`) in `decor/` | static decor in metres at file scale (not normalized), origin at the trunk base; noise-displaced crown blobs, a revolved jagged tier per bough layer; noise node materials in object space |
 | `flora.py` | forest and bog flora (plan forest-flora): old oak, birch, spruce, linden, dead tree (`tree_*`), `reeds`, `bush_hazel`, `fern`, `roots_hanging` (plan bog-cave: from a cave's ceiling, its origin there) in `decor/` | `trees.py`'s technique and helpers; noise pushed through the trunk (`gnarl`), flat ribbon tubes for blades and fronds, a height factor in the materials (birch foot, moss, dry reed tips) |
 | `forage.py` | forage plants and their reagents (plan foraging): `plant_chanterelle`, `plant_fly_agaric`, `plant_bilberry`, `plant_lingonberry`, `plant_st_johns_wort`, `plant_wormwood`, `plant_linden_blossom` in `decor/`; the items `chanterelle`, `fly_agaric`, `bilberry`, `lingonberry`, `st_johns_wort`, `wormwood`, `linden_blossom` in `items/` | `flora.py`'s structure at a mushroom's scale: revolved caps (wavy rims, raised spots), cheap leaf whorls (a flat star per whorl) for foliage, berry heaps, tied bunches; flat items laid diagonally for the inventory's view from above |
@@ -296,7 +278,7 @@ bones between frames. The rat measured (2026-12-14): 6.45 MB of MD3 on disk -> 0
 * Attachments: `SkinnedMesh::JointMatrices` gives every joint's matrix of a pose, `JointIndex("hand.R")` picks one: a
   held item follows it. Nothing uses it yet.
 * Stay MD3: the existing models whose shape the bones do not drive (meshes rebuilt per frame such as the worm's,
-  `md3.py`-written ones, verlet cloth such as the mummy's strips, shape keys) and props and items without animation.
+  `md3.py`-written ones, verlet cloth, shape keys) and props and items without animation.
   A new animated model whose motion bones cannot carry is rigged so they can (cloth and strips on bone chains), not
   shipped as MD3. The other monsters move over to `.glb` only when someone remodels them; no mass conversion.
 * Sharing clips between bodies on one rig (the villagers) is the next step: today each `.glb` carries its own clips

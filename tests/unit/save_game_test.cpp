@@ -277,6 +277,30 @@ TEST_CASE("save-load: what the tables no longer have is dropped, not a failure")
 		CHECK(back->party.members[i].awards == g.party.members[i].awards);
 }
 
+// Plan dungeon-crawl-cleanup: a save of the test region with the monsters that went from it, one of them carrying a
+// weapon that is no more, and the same weapon in a pack.
+TEST_CASE("dungeon-crawl-cleanup: the first save format loads with the kills of removed monsters and a removed item") {
+	std::string text;
+	REQUIRE(readWholeFile("tests/saves/v1-dungeons.sav", text));
+	const auto put = [&text](const std::string& before, const std::string& lines) {
+		const size_t at = text.find(before);
+		REQUIRE(at != std::string::npos);
+		text.insert(at + 1, lines);
+	};
+	put("\nitem\t0\t0\tdagger\t", "item\t8\t6\tkhopesh\t\t0\t1\n");
+	put("\nmap-state\tpagirys\n",
+		"map-state\ttest-region\nprovoked\t0\nkill\tmummy:1#0\t120\t1\t160\t0\t0\nkill-item\tmummy:1#0\t0\tkhopesh\n"
+		"kill\tcrocodile:1#0\t311\t1\t263\t0\t1\nkill\trat:1#0\t150\t1\t245\t0\t0\nwasting\tushabti:1#0\t2\t9\n");
+	std::vector<std::string> warnings;
+	std::string error;
+	const std::unique_ptr<GameState> back = load(text, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.size() == 2); // the weapon in the pack, the one on the corpse
+	CHECK(back->maps.at("test-region").kills.size() == 3);
+	CHECK(back->maps.at("test-region").kills.at("mummy:1#0").item.empty());
+	CHECK(back->maps.contains("bog-cave"));
+}
+
 TEST_CASE("save-load: a broken file is refused with its reason, nothing half loaded") {
 	const GameState g = playedGame();
 	const std::string text = writeSave(g, headOf(g));

@@ -39,29 +39,21 @@ constexpr const char* TEXTS_DIR = CONTENT_DIR "texts";
 enum class ClipSet : std::uint8_t {
 	Monster,
 	SandBurrower,
-	Ranged,
 	Thrower,
-	Roller,
 	Ambush,
 	AmbushHop,
-	Entombed,
-	EntombedRanged,
 	Coiled,
 	Floating,
 	Villager,
 	Animal,
 	Rising
 };
-constexpr std::array<const char*, 14> CLIP_SET_NAMES = {
+constexpr std::array<const char*, 10> CLIP_SET_NAMES = {
 	"monster",
 	"sand_burrower",
-	"ranged",
 	"thrower",
-	"roller",
 	"ambush",
 	"ambush_hop",
-	"entombed",
-	"entombed_ranged",
 	"coiled",
 	"floating",
 	"villager",

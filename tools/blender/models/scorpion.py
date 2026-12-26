@@ -1,4 +1,4 @@
-"""Procedural Egyptian deathstalker scorpion (Leiurus quinquestriatus): mesh, rig, baked texture and the .md3
+"""Procedural deathstalker scorpion (Leiurus quinquestriatus): mesh, rig, baked texture and the .md3
 animations (walk, attack, die, climb, idle: waits on its eight legs, the tail swaying, the claws opening, loops).
 
     MCP:  p = ".../tools/blender/models/scorpion.py"; g = {"__file__": p, "__name__": "scorpion"}
@@ -7,7 +7,7 @@ animations (walk, attack, die, climb, idle: waits on its eight legs, the tail sw
 
 Two textures share one UV layout: scorpion.png (straw, the deathstalker) and scorpion_giant.png (black-brown, a
 carnelian sheen on the claws and the tail). Set SCORPION_TEX=giant to show the giant texture on the built object.
-scorpion_queen.png (Serket, the boss: pale gold, lapis joints and claw tips, a gold sting): bake it alone with
+scorpion_queen.png (the third tier: pale gold, lapis joints and claw tips, a gold sting): bake it alone with
 --boss-texture; SCORPION_TEX=queen shows it.
 
 Blender space: Z up, the scorpion faces +Y (game uses rotA = 180), its right side is +X.
@@ -74,7 +74,7 @@ COL_GIANT = {
     "tail_end": (0.20, 0.035, 0.02),
     "telson": (0.16, 0.025, 0.015),
 }
-# The scorpion queen (scorpion_queen.png, same UVs, a boss; Serket): pale gold carapace, lapis-blue joints, rims and claw
+# The scorpion queen (scorpion_queen.png, same UVs, the third tier): pale gold carapace, lapis-blue joints, rims and claw
 # tips, a gold sting.
 COL_QUEEN = {
     "straw": metal((0.78, 0.58, 0.20), 0.6),

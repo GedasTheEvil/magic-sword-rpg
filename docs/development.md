@@ -30,7 +30,7 @@ viewer move there themselves (the parent of `bin/`), so `bin/game` also starts f
   links.
 * `make shot`: the game's first frames, headless, to `tests/out/shot.png` ([testing.md](testing.md#headless-shots)).
 * `make test [SCENARIO=...]`: the unit tests, then the scenario scripts ([testing.md](testing.md#scenario-tests)).
-* Model viewer: `make model-viewer`, `make run-model-viewer ARGS="media/models/monsters/constructs/anubis.md3"`
+* Model viewer: `make model-viewer`, `make run-model-viewer ARGS="media/models/monsters/animals/baboon.md3"`
   ([modeling.md](modeling.md#tools)).
 * Version: `.version` in the repo root, [pride versioning](https://pridever.org/) `PROUD.DEFAULT.SHAME`: PROUD for a
   release we are proud of, DEFAULT for a normal one, SHAME for fixing something embarrassing; a lower part resets to
@@ -305,7 +305,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 
 * A grouped folder holds no loose file, only its groups. A name lies once below a folder (two `dagger.png` in two
   groups: an error).
-* One thing, one group: a model, its clips, its textures (variants too: `crocodile_sobek.png` with `crocodile`) and
+* One thing, one group: a model, its clips, its textures (variants too: `rat_giant.png` with `rat`) and
   its sounds lie in the same group name in `models/`, `textures/` and `sounds/`.
 * A new file lands loose (a tool writes `media/models/items/dagger.md3` when there is none): `git mv` it to its group;
   the tools write the next export over the grouped file (`media_paths.placed`).
@@ -317,7 +317,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 | `textures/monsters`, `models/monsters`, `sounds/monsters` | the monster's kind | `animals`, `vermin` (insects, spiders, worms, ooze), `undead`, `constructs` (statues, figures), `mimics`, `plants` |
 | `textures/decor`, `models/decor` | what it is | `buildings`, `village` (fences, pier, well, altar, lights), `trees` (trees, bushes, stumps), `plants` (forage plants, ferns, reeds), `rocks`, `dungeons` (what stands only indoors: the proving grounds' roots, bowls, posts) |
 | `textures/villagers`, `models/villagers` | the people's culture | `baltic`, `germanic`, `slavic` |
-| `textures/characters`, `models/characters`, `sounds/characters` | the party they came with | `expedition` (dungeon-crawl's) |
+| `sounds/characters` | whose | `party` (its jump and landings) |
 | `textures/npcs`, `content/talk` | the person's village | `laumkiemis`, `kernave`, `medvegalis`, `belozersk` |
 | `textures/spells` | the spell's school | `fire`, `air`, `water`, `earth`, `spirit`, `mind`, `body`; `book` (the page, the school pictures) |
 | `content/maps` | the map's kind | `regions`, `dungeons`, `test` (the maps the tests play) |

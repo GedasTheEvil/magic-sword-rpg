@@ -4,8 +4,8 @@ change, and uv_unwrap may lay out UVs that no longer fit the committed .md3 (or 
 on since the last export).
 
     python3 tools/blender/rebake.py <model.py> [--only a,b]                    # build(bake, tex_dir) + export(models_dir)
-    python3 tools/blender/rebake.py <model.py> --palette COL_SOBEK --stem crocodile_sobek [--ao 0.12]  # a boss texture
-    python3 tools/blender/rebake.py <model.py> --tex-path mummy_priest         # build(bake, tex_path): a monster's own
+    python3 tools/blender/rebake.py <model.py> --palette COL_RINGED --stem worm_ringed [--ao 0.12]  # a boss texture
+    python3 tools/blender/rebake.py <model.py> --tex-path camel_spider         # build(bake, tex_path): a monster's own
     ... [--apply] [--rgb] [--with-models]
 
 Per texture: the committed file of the same name (media/textures/*/), the RGB drift (largest channel step, share of

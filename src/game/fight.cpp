@@ -72,7 +72,7 @@ Fight::Fight(FightState& state, bool sound) : state_(state), sound_(sound) {
 	release_.Load(Paths::find(MEDIA_DIR "sounds/items", "bow_release.wav").c_str());
 	arrowHit_.Load(Paths::find(MEDIA_DIR "sounds/items", "arrow_hit.wav").c_str());
 	coins_.Load(Paths::find(MEDIA_DIR "sounds/items", "amulet.wav").c_str());
-	cast_.Load(Paths::find(MEDIA_DIR "sounds/items", "sceptre_raise.wav").c_str()); // plan magic-normal-spells
+	cast_.Load(Paths::find(MEDIA_DIR "sounds/items", "spell_cast.wav").c_str()); // plan magic-normal-spells
 	spellHit_.Load(Paths::find(MEDIA_DIR "sounds/items", "power_hit.wav").c_str());
 }
 

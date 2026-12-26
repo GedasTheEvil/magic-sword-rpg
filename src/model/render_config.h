@@ -14,7 +14,7 @@ constexpr float WATER_DEPTH = WATER_BASIN_DEPTH + WATER_SURFACE; // from the bas
 // (DungeonView::deepWaterBox).
 constexpr float WATER_SLAB = 4.f;
 constexpr float WATER_SINK_RAMP = 0.3f; // tiles from a dry edge: wading in, the sink grows over this
-// A sand burrower (the worm, Rerek) in sand is drawn this far up, so its low body shows over the drift's crest
+// A sand burrower (the sand worm) in sand is drawn this far up, so its low body shows over the drift's crest
 // (dungeon_render_sand.cpp DRIFT_HEIGHT) instead of lying buried in it (Monster::SetInWater's sink, < 0).
 constexpr float SAND_BURROWER_LIFT = 3.2f;
 constexpr float TILE_RENDER_Y = -120.f;

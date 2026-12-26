@@ -1,10 +1,10 @@
-"""Procedural level mechanics: coloured keys, key gates, wall levers, falling rocks, the ceiling crack over a rock trap,
+"""Procedural level mechanics: key gates, wall levers, falling rocks, the ceiling crack over a rock trap,
 the pressure plate of a dart trap with the dart holes in the back wall above it, the wall spikes of a rhythm trap
 with their slotted panel, and the fire vent low in the back wall (the engine draws its jet).
 
     MCP:  p = ".../tools/blender/models/mechanism.py"; g = {"__file__": p, "__name__": "mechanism"}
           exec(open(p).read(), g); g["build"](bake=False)      # then g["export"](objs)
-    CLI:  blender -b --python tools/blender/models/mechanism.py -- [--export] [--bake] [--review out.png] [--only key,gate]
+    CLI:  blender -b --python tools/blender/models/mechanism.py -- [--export] [--bake] [--review out.png] [--only gate]
 
 Same space as decor.py: Z up, 1 unit = 1 tile, no Centrify (the engine draws them at glScale 40). Tile frame
 (gate, lever_base, ceiling_crack, pressure_plate, dart_holes, spike_slots, wall_spikes, fire_vent): origin = floor level, horizontal centre of the tile, on the back wall plane;
@@ -13,17 +13,16 @@ Game space of the MD3 = (x, z, -y), so Dungeon::drawDecorTile's transform (trans
 scale TILE_SIZE) puts these where they belong.
 
 Free models, origin on their own axis (x = y = 0, lowest point z = 0), to be drawn from the tile centre
-(translate TILE_HALF, lift, -TILE_HALF like the old ankh item) instead of the back wall:
-  key   - upright ankh key; spin axis = the shaft (Z through the origin). Engine lift ~0.35 tile.
+(translate TILE_HALF, lift, -TILE_HALF) instead of the back wall:
   rock  - boulder; centre of its bulk at z ~ ROCK_CENTRE_Z.
 lever_handle origin = its pivot; draw it in the lever_base frame translated by LEVER_PIVOT, then rotated around
 the depth axis (game Z; +35 deg in glRotatef tips the grip to -x as seen by the camera). At 0 deg it points up (+Z).
 
-Textures: one PNG per model and lock colour (key, gate, lever_base: media/textures/mechanisms/<model>_<colour>.png;
+Textures: one PNG per model and lock colour (gate, lever_base: media/textures/mechanisms/<model>_<colour>.png;
 the gate also has gate_boss.png for the boss gate,
 same UV layout, only the gems / painted accents differ) or one per model (lever_handle, rock, ceiling_crack).
 Lighting is baked like decor.py (suns from the camera side and above + sky); the gate gets two suns from the
-left and right front so both its long sides read, the key a front and a back sun because it spins.
+left and right front so both its long sides read.
 """
 
 import importlib
@@ -46,21 +45,21 @@ from common import REPO, Builder, ellipsoid, metal, transform, tube  # noqa: E40
 from decor import blob, box, ground, place, prism, revolve, rod, rot  # noqa: E402
 
 COLL = "mechanism_new"
-MODELS = ["key", "gate", "lever_base", "lever_handle", "rock", "ceiling_crack", "pressure_plate", "dart_holes", "spike_slots",
+MODELS = ["gate", "lever_base", "lever_handle", "rock", "ceiling_crack", "pressure_plate", "dart_holes", "spike_slots",
           "wall_spikes", "sun_disc", "mirror_stand", "mirror", "mirror_pointer", "fire_vent", "ring_platform", "ring_housing", "ring",
           "weight_plate"]
-COLOURED = {"key", "gate", "lever_base", "sun_disc", "weight_plate"}  # one texture per lock colour
+COLOURED = {"gate", "lever_base", "sun_disc", "weight_plate"}  # one texture per lock colour
 LOCK_COLOURS = ["red", "blue", "green", "gold"]  # lock colour 1..4
 BOSS_COLOURED = {"gate"}  # plus a "boss" variant: lock colour 5, opened by the level's boss dying
 # Plus "plate_<colour>" variants (plan pressure-plate): the plate gate, silver where the key gate is gold, the gems of
 # its pressure plates' colour (lock colour 6..9 in the game).
 PLATE_COLOURED = {"gate"}
-TEX_SIZE = {"key": 256, "gate": 512, "lever_base": 256, "lever_handle": 256, "rock": 256, "ceiling_crack": 256,
+TEX_SIZE = {"gate": 512, "lever_base": 256, "lever_handle": 256, "rock": 256, "ceiling_crack": 256,
             "pressure_plate": 256, "dart_holes": 256, "spike_slots": 256, "wall_spikes": 256, "sun_disc": 256,
             "mirror_stand": 256, "mirror": 256, "mirror_pointer": 128, "fire_vent": 256, "ring_platform": 256,
             "ring_housing": 256, "ring": 256, "weight_plate": 256}
 SPACING = 1.4  # models are spread along X in the scene (bake/review only; export is at the origin)
-BAKE_LIFT = {"key": 0.35, "rock": 0.3, "ring": 0.4}  # free models hang in the air while baking, as in game
+BAKE_LIFT = {"rock": 0.3, "ring": 0.4}  # free models hang in the air while baking, as in game
 
 LEVER_PIVOT = V((0.0, -0.05, 0.42))  # handle pivot in the lever_base frame (tile units, Blender axes)
 LEVER_ANGLE = 35.0  # the engine swings the handle between -LEVER_ANGLE (off) and +LEVER_ANGLE (pulled)
@@ -197,31 +196,6 @@ def yz_box(y0, y1, z0, z1, half_x, x=0.0):
 
 
 # ---------------------------------------------------------------- models
-
-
-def build_key(b, M):
-    """Upright ankh key: the loop of the ankh is the bow with an oval gem, the arms are the grip, the stem is the shaft
-    with a two-tooth bit. Face of the ankh in the x-z plane (towards -Y)."""
-    gold = M["gold"]
-    shaft = [((0, 0, 0.0), 0.010, 0.010), ((0, 0, 0.012), 0.011, 0.011), ((0, 0, 0.075), 0.011, 0.011), ((0, 0, 0.08), 0.016, 0.016),
-             ((0, 0, 0.092), 0.016, 0.016), ((0, 0, 0.097), 0.011, 0.011), ((0, 0, 0.15), 0.013, 0.013), ((0, 0, 0.185), 0.017, 0.012)]
-    b.add(tube([(V(p), rx, ry) for p, rx, ry in shaft], sub=1, n=12, ref=V((0, 1, 0)), bulge=(0.003, 0.0)), gold, "root")
-    # Bit: two teeth and a ward notch on the +x side.
-    b.add(place(box(0.034, 0.012, 0.014), loc=(0.024, 0, 0.012)), gold, "root")
-    b.add(place(box(0.026, 0.012, 0.012), loc=(0.02, 0, 0.042)), gold, "root")
-    b.add(place(box(0.012, 0.013, 0.05), loc=(0.036, 0, 0.027)), gold, "root")
-    # Ankh arms, flared at the ends.
-    arms = [((-0.066, 0, 0.19), 0.022, 0.009), ((-0.05, 0, 0.19), 0.017, 0.009), ((-0.02, 0, 0.19), 0.011, 0.01), ((0.0, 0, 0.19), 0.012, 0.011),
-            ((0.02, 0, 0.19), 0.011, 0.01), ((0.05, 0, 0.19), 0.017, 0.009), ((0.066, 0, 0.19), 0.022, 0.009)]
-    b.add(tube([(V(p), rx, ry) for p, rx, ry in arms], sub=2, n=10, ref=V((0, 1, 0)), bulge=(0.002, 0.002)), gold, "root")
-    # Loop (bow) with the gem filling it on both faces.
-    lc, lrx, lrz, lw = V((0, 0, 0.252)), 0.037, 0.052, 0.011
-    b.add(ring(lc, lrx, lrz, lw, 0.009, (0, -1, 0), n=10, steps=28), gold, "root")
-    b.add(ellipsoid(lc, (lrx - lw * 0.6, lrz - lw * 0.6, 0.006), n=16, rings=4, axis=V((0, 1, 0)), ref=V((0, 0, 1))), M["enamel"], "root", "gem")
-    for s in (-1, 1):
-        gem(b, M, lc, (0, s, 0), lrx - lw - 0.001, lrz - lw - 0.001, 0.011, bezel=0.0015)
-    # Collar where the loop meets the arms.
-    b.add(ellipsoid((0, 0, 0.2), (0.016, 0.012, 0.01), n=10, rings=4), M["gold_plain"], "root")
 
 
 GATE_HALF = 0.085  # half thickness in x of the frame
@@ -607,7 +581,6 @@ def build_ring(b, M):
 
 
 BUILDERS = {
-    "key": build_key,
     "gate": build_gate,
     "lever_base": build_lever_base,
     "lever_handle": build_lever_handle,
@@ -630,7 +603,6 @@ BUILDERS = {
 
 # Suns per model (x tilt deg, z turn deg, energy) and sky strength; default = decor.py's light.
 LIGHT = {
-    "key": ([(50, 0, 0.55), (50, 180, 0.4)], 0.55),
     "gate": ([(50, 35, 0.5), (50, -35, 0.5)], 0.45),
     "rock": ([(50, 0, 0.7), (60, 150, 0.25)], 0.5),
     "ceiling_crack": ([(-30, 0, 0.5), (60, 0, 0.3)], 0.6),
@@ -895,7 +867,7 @@ def _setup(scene):
 
 def review(path, objs):
     """Close-up line-ups (every colour variant, unlit baked textures) and two corridor views from the game camera.
-    Writes <path> (gates + levers), <stem>_small.png (keys, rock, crack) and <stem>_corridor{1,2}.png."""
+    Writes <path> (gates + levers), <stem>_small.png (rock, crack) and <stem>_corridor{1,2}.png."""
     scene = bpy.context.scene
     stem = os.path.splitext(path)[0]
     env = bpy.data.objects.get("mech_env")
@@ -924,11 +896,8 @@ def review(path, objs):
     _render(scene, path, (1600, 1000))
     _clear_review(scene)
 
-    # 2. Small models: keys, rock, crack.
+    # 2. Small models: rock, crack.
     x = -1.1
-    for colour in variants("key") if "key" in objs else []:
-        _instance(scene, objs["key"], colour, (x, -0.5, 0.0), rz=20)
-        x += 0.25
     if "rock" in objs:
         _instance(scene, objs["rock"], None, (x + 0.2, -0.5, 0.0))
     if "ceiling_crack" in objs:
@@ -947,7 +916,6 @@ def review(path, objs):
     for shot, cam_x, place_fn in (
         (1, 0.0, lambda: [
             "gate" in objs and _instance(scene, objs["gate"], variants("gate")[1 if len(variants("gate")) > 1 else 0], (1.1, 0, 0)),
-            "key" in objs and _instance(scene, objs["key"], variants("key")[1 if len(variants("key")) > 1 else 0], (0.45, -0.5, 0.35), rz=30),
             "lever_base" in objs and _instance(scene, objs["lever_base"], variants("lever_base")[1 if len(variants("lever_base")) > 1 else 0], (-1.1, 0, 0)),
             "lever_handle" in objs and _instance(scene, objs["lever_handle"], None, V((-1.1, 0, 0)) + LEVER_PIVOT, ry=-LEVER_ANGLE),
         ]),

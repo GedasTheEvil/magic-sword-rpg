@@ -621,7 +621,7 @@ def rock():
 
 # ---------------------------------------------------------------- zone stones (plan zone-looks)
 
-# The Cisterns of Sobek: cool grey-green blocks, damp streaks down them, darker where the water stood.
+# The cisterns: cool grey-green blocks, damp streaks down them, darker where the water stood.
 WET = np.array([0.40, 0.45, 0.42])
 WET_LIGHT = np.array([0.53, 0.58, 0.53])
 WET_MORTAR = np.array([0.20, 0.24, 0.22])
@@ -635,7 +635,7 @@ BASALT_MORTAR = np.array([0.07, 0.06, 0.06])
 ASH = np.array([0.36, 0.34, 0.32])
 EMBER = np.array([1.0, 0.42, 0.10])
 EMBER_HALO = np.array([0.55, 0.13, 0.02])
-# The Necropolis and the Hall of Judgment: dark grey granite, pink feldspar and black mica, cut fine and polished.
+# The deep halls: dark grey granite, pink feldspar and black mica, cut fine and polished.
 GRANITE = np.array([0.30, 0.29, 0.30])
 GRANITE_LIGHT = np.array([0.41, 0.39, 0.40])
 GRANITE_JOINT = np.array([0.10, 0.10, 0.11])

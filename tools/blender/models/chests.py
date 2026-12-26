@@ -30,7 +30,7 @@ import proving_grounds as pg  # noqa: E402
 importlib.reload(common)
 importlib.reload(pg)
 from common import REPO, ellipsoid, transform, tube  # noqa: E402
-from props import xbox  # noqa: E402
+from decor import xbox  # noqa: E402
 
 W, D, WALL = 0.46, 0.26, 0.035  # half the width and the depth; the planks' thickness
 FOOT, RIM, ARCH = 0.07, 0.46, 0.15  # the box's floor and rim; the lid's rise over the rim

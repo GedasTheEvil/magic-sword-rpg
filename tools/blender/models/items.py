@@ -1,8 +1,7 @@
-"""Procedural items: the weapons (club, dagger, short sword, khopesh, epsilon and duckbill axes, mace, spear, the
-bows, the crossbows, throwing stick, javelin, the lector priest's was-sceptre: plan lector-priest), the missiles in
-flight (arrow, and the giant scarab's dung ball, plan scarab-dung-ball), the potion vessels (POTION_MODELS;
-the game's potions all use potion_bottle, the empty bottle filled: plan alchemy-base), the hunter's joint of meat (meat, plan hunter-onuris: raw and cooked textures) and a scorpion's stinger (stinger, plan hunter-stingers: plain and great textures), the treasure chest and the amulets (one per AmuletType, its tiers
-share it: amulet_strength, ..., amulet_regeneration, amulet_venom, amulet_fire, amulet_crushing, amulet_cleaving, amulet_piercing, amulet_shots, amulet_quick_shots).
+"""Procedural items: the weapons (club, dagger, short sword, mace, spear, the bows, the crossbows, javelin), the arrow in
+flight, the potion vessels (the game's potions all use potion_bottle, the empty bottle filled: plan alchemy-base; the flask
+is spare), a joint of meat (raw and cooked textures), the treasure chest and the amulets (one per kind, its tiers share it:
+amulet_strength, ..., amulet_regeneration, amulet_venom, amulet_fire, amulet_crushing, amulet_cleaving, amulet_piercing, amulet_shots, amulet_quick_shots).
 
     MCP:  p = ".../tools/blender/models/items.py"; g = {"__file__": p, "__name__": "items"}
           exec(open(p).read(), g); g["build"](bake=False)      # then g["export"](objs)
@@ -22,7 +21,7 @@ The bows (bow, composite_bow) have BOW_FRAMES frames, the draw: frame 0 at rest 
 pulled further back each frame with an arrow on it (collapsed to the nock point in frame 0); the engine picks the frame
 from the draw time (Item::Draw pose). Texture and UVs come from the fully drawn bow. The arrow alone (arrow.md3,
 tip at +Z) is the one in flight; the engine draws it in metres, not centred (Dungeon::drawMissiles). The
-throwing stick and the javelin fly as models in metres too, as their held models (the engine loads those twice, once centred for the hand).
+javelin flies as a model in metres too, as its held model (the engine loads it twice, once centred for the hand).
 
 Textures: one 512 PNG per item (media/textures/items/<name>.png), albedo x ambient occlusion like the monsters (no baked
 light, the engine lights them). A potion vessel has no texture of its own: each potion bakes one on it (POTIONS,
@@ -50,8 +49,8 @@ from common import REPO, Builder, cone, ellipsoid, metal, transform, tube  # noq
 from decor import box, place, prism, revolve, rod, rot, stripes  # noqa: E402
 
 COLL = "items_new"
-ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "leitis_spear", "bow", "composite_bow", "crossbow", "steel_crossbow", "throwing_stick", "javelin", "was_sceptre", "arrow", "dung_ball",
-         "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "empty_bottle", "potion_bottle", "meat", "stinger", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
+ITEMS = ["club", "dagger", "sword", "mace", "spear", "leitis_spear", "bow", "composite_bow", "crossbow", "steel_crossbow", "javelin", "arrow", 
+         "potion_flask", "empty_bottle", "potion_bottle", "meat", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
                                                           "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")]
 # Exported with frames, one shape key each on the baked object: the bows' draw, the chest's opening. Item: (keyword of
 # its builder, frames); the builder's default is the last frame.
@@ -59,7 +58,7 @@ BOW_FRAMES = 8  # the draw, frame 0 at rest
 CHEST_FRAMES = 12  # the opening, frame 0 closed (CONTAINER_DEFS in src/level/containers.h: 700 ms)
 FRAMED = {"bow": ("draw", BOW_FRAMES), "composite_bow": ("draw", BOW_FRAMES), "chest": ("opening", CHEST_FRAMES)}
 FILES = {"chest": "treasure_chest"}
-GLASS_VESSELS = ("potion_flask", "potion_lotus", "potion_cobra")  # each with a glass shell <vessel>_glass (glass_vessel)  # model / texture stem when it differs from the item name
+GLASS_VESSELS = ("potion_flask",)  # each with a glass shell <vessel>_glass (glass_vessel)  # model / texture stem when it differs from the item name
 TEX_SIZE = 512
 GLASS_TEX_SIZE = 128  # the glass shells' textures: one tint
 # The bottles' necks, a hint what is in them beside the liquid's colour (plan alchemy-grey): milky glass on what the white
@@ -72,19 +71,7 @@ ASHEN = {"bottle_glass": (0.27, 0.40, 0.60), "bottle_glass_dark": (0.20, 0.30, 0
 # vessel model (POTION_MODELS there) and the palette keys its texture overrides.
 POTIONS = [
     ("potion_small_health", "potion_flask", {"liquid": (0.70, 0.04, 0.03), "liquid_dark": (0.38, 0.02, 0.02)}),
-    ("potion_large_health", "potion_lotus", {"liquid": (0.55, 0.02, 0.20), "liquid_dark": (0.30, 0.01, 0.10)}),
-    ("potion_might", "potion_pilgrim", {"liquid": (0.32, 0.06, 0.50), "liquid_dark": (0.16, 0.03, 0.28)}),
-    ("potion_armor", "potion_canopic", {"liquid": (0.85, 0.36, 0.04), "liquid_dark": (0.48, 0.18, 0.02)}),
-    ("potion_life", "potion_ankh", {"liquid": (0.85, 0.30, 0.06), "liquid_dark": (0.48, 0.15, 0.03)}),
     ("potion_small_stamina", "potion_flask", {"liquid": (0.36, 0.68, 0.18), "liquid_dark": (0.18, 0.36, 0.08)}),
-    ("potion_large_stamina", "potion_lotus", {"liquid": (0.10, 0.60, 0.55), "liquid_dark": (0.05, 0.32, 0.30)}),
-    ("potion_antidote", "potion_cobra", {"liquid": (0.04, 0.36, 0.15), "liquid_dark": (0.02, 0.20, 0.08)}),
-    ("potion_lesser_resistance", "potion_cobra", {"liquid": (0.20, 0.45, 0.80), "liquid_dark": (0.10, 0.24, 0.48)}),
-    ("potion_greater_resistance", "potion_cobra", {"liquid": (0.05, 0.12, 0.62), "liquid_dark": (0.02, 0.05, 0.34)}),
-    ("potion_water_blessing", "potion_pilgrim", {"liquid": (0.06, 0.50, 0.66), "liquid_dark": (0.03, 0.27, 0.38)}),
-    # The Dew of Tefnut (plan fire-ward-potion): pale dew silver-blue, deep turquoise-white with a gold band on the lid.
-    ("potion_lesser_fire_ward", "potion_hes", {"liquid": (0.60, 0.72, 0.84), "liquid_dark": (0.30, 0.40, 0.52), "hes_band": (0.30, 0.40, 0.52)}),
-    ("potion_greater_fire_ward", "potion_hes", {"liquid": (0.40, 0.84, 0.80), "liquid_dark": (0.10, 0.42, 0.42), "hes_band": metal((0.85, 0.60, 0.16))}),
     # The potions of plan alchemy-base, all in the bottle (potion_bottle, the empty bottle's shape): the basic colours
     # (sky-blue, rose, yellow, white, dark) and the mixes (healing red, mana deep blue, might purple, antidote green).
     ("bottle_essence_magic", "potion_bottle", {"liquid": (0.16, 0.58, 1.0), "liquid_dark": (0.07, 0.30, 0.64)}),
@@ -132,10 +119,6 @@ POTIONS = [
     # Meat (plan hunter-onuris): the joint raw, red with white fat, and cooked, browned with golden fat.
     ("meat_raw", "meat", {"meat": (0.60, 0.09, 0.08), "meat_dark": (0.38, 0.04, 0.05), "fat": (0.86, 0.78, 0.70)}),
     ("meat_cooked", "meat", {"meat": (0.42, 0.20, 0.07), "meat_dark": (0.24, 0.10, 0.03), "fat": (0.72, 0.48, 0.18)}),
-    # Stingers (plan hunter-stingers): a scorpion's, amber chitin with a green bead of venom; the queen's, black and purple
-    # with a bright green one.
-    ("stinger", "stinger", {"sting": (0.55, 0.34, 0.12), "sting_dark": (0.28, 0.15, 0.05), "venom": (0.45, 0.78, 0.35)}),
-    ("stinger_great", "stinger", {"sting": (0.20, 0.11, 0.22), "sting_dark": (0.08, 0.04, 0.10), "venom": (0.62, 0.95, 0.30)}),
 ]
 SPACING = 1.0  # items are spread along X in the scene (bake/review only; export is at the origin)
 
@@ -166,14 +149,13 @@ COL = {
     "cedar": (0.45, 0.22, 0.09),
     "cedar_dark": (0.26, 0.12, 0.05),
     "glass": (0.78, 0.84, 0.82),
-    # Old Egyptian glass (core-formed, from about 1500 BC): pale blue-green, cloudy; the engine draws it see-through
+    # Old glass (core-formed, from about 1500 BC): pale blue-green, cloudy; the engine draws it see-through
     # (Item::loadPart, PartStyle::Glass) with a faint shine.
     "glass_shell": metal((0.56, 0.76, 0.70), 0.8),
     "bottle_glass": metal((0.56, 0.74, 0.64), 0.7),  # the empty bottle (plan alchemy-base): green glass, opaque
     "bottle_glass_dark": metal((0.50, 0.68, 0.58), 0.7),
     "liquid": (0.72, 0.72, 0.72),  # each potion its own (POTIONS)
     "liquid_dark": (0.40, 0.40, 0.40),
-    "hes_band": (0.40, 0.40, 0.40),  # the hes vase's lid band: the liquid's dark, gold on the greater Dew (POTIONS)
     "cork": (0.50, 0.36, 0.22),
     "cork_dark": (0.34, 0.23, 0.13),
     "cord": (0.70, 0.68, 0.64),
@@ -198,21 +180,12 @@ COL = {
     "turquoise": (0.10, 0.50, 0.42),
     "faience": (0.16, 0.48, 0.26),
     "faience_dark": (0.07, 0.26, 0.13),
-    "ink": (0.04, 0.03, 0.025),
-    "lapis": (0.06, 0.12, 0.45),
     "alabaster": (0.84, 0.78, 0.64),
     "alabaster_dark": (0.68, 0.61, 0.47),
-    "falcon": (0.42, 0.28, 0.14),
-    "falcon_dark": (0.22, 0.14, 0.07),
-    "dung": (0.30, 0.20, 0.09),
-    "dung_dark": (0.16, 0.10, 0.05),
     "meat": (0.60, 0.09, 0.08),  # each meat texture its own (POTIONS)
     "meat_dark": (0.38, 0.04, 0.05),
     "fat": (0.86, 0.78, 0.70),
     "bone": (0.86, 0.82, 0.70),
-    "sting": (0.55, 0.34, 0.12),  # each stinger texture its own (POTIONS)
-    "sting_dark": (0.28, 0.15, 0.05),
-    "venom": (0.45, 0.78, 0.35),
 }
 
 
@@ -267,21 +240,10 @@ def materials(palette=None):
         "faience": stripes("v", 0.01, [(3, "faience"), (1, "faience_dark")], "LINEAR"),
         # The potion vessels.
         "liquid_dark": ("solid", "liquid_dark"),
-        "hes_band": ("solid", "hes_band"),
-        "glyphs": stripes("u", 1 / 40, [(3, "gold"), (1, "ink"), (2, "gold"), (1, "lapis"), (1, "gold"), (2, "ink")]),
         "alabaster": stripes("v", 0.011, [(4, "alabaster"), (1, "alabaster_dark")], "LINEAR"),
-        "wig": stripes("u", 1 / 18, [(1, "lapis"), (1, "gold")]),
-        "feathers": stripes("v", 0.006, [(3, "falcon"), (1, "falcon_dark")], "LINEAR"),
-        "beak": ("solid", "gold_dark"),
-        "scales": stripes("v", 0.004, [(2, "gold"), (1, "gold_dark")]),
-        "hood": stripes("v", 0.005, [(2, "gold"), (1, "lapis"), (2, "gold"), (1, "carnelian")]),
         "meat": stripes("v", 0.005, [(3, "meat"), (1, "meat_dark")], "LINEAR"),
         "fat": ("solid", "fat"),
         "bone": ("solid", "bone"),
-        "sting": ("solid", "sting"),  # smooth chitin, no bands
-        "sting_dark": ("solid", "sting_dark"),  # the barb
-        "venom": ("solid", "venom"),
-        "dung": stripes("u", 1 / 5, [(3, "dung"), (1, "dung_dark"), (5, "dung"), (2, "dung_dark"), (2, "dung"), (1, "dung_dark")], "LINEAR"),
     }
     return {name: common.make_material("item_" + name, spec, pal) for name, spec in specs.items()}
 
@@ -391,82 +353,6 @@ def build_dagger(b, M):
     b.add(spindle([(0.03, 0.01), (0.065, 0.012), (0.1, 0.01)], n=10), M["ebony"], "root")
     wrap(b, M["cord"], 0.035, 0.095, 0.0115, 6)
     b.add(ellipsoid((0, 0, 0.018), (0.02, 0.02, 0.018), n=12, rings=5), M["bronze_plain"], "root")
-
-
-def build_khopesh(b, M):
-    """The khopesh: an ebony grip with gold bands, a straight dark bronze shank and the hooked sickle blade curving
-    forward (+x) and down, the edge on the outer curve."""
-    b.add(spindle([(0.0, 0.012, 0.009), (0.06, 0.014, 0.011), (0.13, 0.012, 0.01)], n=12), M["ebony"], "root")
-    for z in (0.01, 0.05, 0.09, 0.125):
-        band(b, M["gold_band"], z, 0.0135, 0.008)
-    path = [(0.0, 0.13), (0.005, 0.22), (0.015, 0.3), (0.04, 0.38), (0.09, 0.45), (0.15, 0.49), (0.21, 0.5), (0.26, 0.47), (0.285, 0.42)]
-    widths = [0.012, 0.014, 0.02, 0.028, 0.034, 0.036, 0.034, 0.024, 0.003]
-    keys = [(V((x, 0, z)), w, 0.0055 if k < 2 else 0.004) for k, ((x, z), w) in enumerate(zip(path, widths))]
-    b.add(tube(keys, sub=3, n=8, ref=V((0, 1, 0)), shape=diamond), M["bronze_dark"], "root")
-    # The sharpened outer curve: a lighter strip along the blade's back edge.
-    edge = []
-    for k in range(3, len(path)):
-        x, z = path[k]
-        px, pz = path[k - 1]
-        tx, tz = x - px, z - pz
-        n = math.hypot(tx, tz)
-        nx, nz = -tz / n, tx / n  # left normal: out of the hook
-        edge.append((V((x + nx * widths[k] * 0.8, 0, z + nz * widths[k] * 0.8)), 0.004, 0.0045))
-    b.add(tube(edge, sub=3, n=6, ref=V((0, 1, 0))), M["blade"], "root")
-
-
-def axe_haft(b, M, length, lashings):
-    """Wooden haft along Z with a leather-wrapped grip and cord lashings at the given heights."""
-    b.add(spindle([(0.0, 0.016), (length * 0.5, 0.017), (length, 0.015)], n=10), M["wood"], "root")
-    wrap(b, M["leather"], 0.02, 0.16, 0.0175, 8)
-    for z in lashings:
-        wrap(b, M["cord"], z - 0.018, z + 0.018, 0.0175, 4)
-
-
-def build_epsilon_axe(b, M):
-    """Epsilon axe: a long haft, the bronze crescent blade on three tangs lashed to it near the top (the openings
-    between the tangs give it the shape of the letter)."""
-    axe_haft(b, M, 0.7, (0.5, 0.58, 0.66))
-    cx, cz, r = 0.035, 0.58, 0.12
-    arc = []
-    for k in range(13):
-        a = math.radians(-62 + 124 * k / 12)
-        w = 0.016 * (1 - 0.6 * abs(k - 6) / 6) + 0.004
-        arc.append((V((cx + r * math.cos(a), 0, cz + r * math.sin(a))), w, 0.005))
-    b.add(tube(arc, sub=2, n=8, ref=V((0, 1, 0)), shape=diamond), M["bronze_plain"], "root")
-    for z in (0.5, 0.58, 0.66):  # the tangs, from the haft to the blade
-        a = math.asin(max(-1, min(1, (z - cz) / r)))
-        x = cx + r * math.cos(a) - 0.012
-        b.add(place(box(x - 0.01, 0.007, 0.022), loc=((x + 0.01) / 2, 0, z)), M["bronze_plain"], "root")
-
-
-def build_duckbill_axe(b, M):
-    """Duckbill axe: a haft with a bronze blade at its top, reaching forward (+x) and narrowing like a bill, two long
-    openings through it."""
-    axe_haft(b, M, 0.62, (0.5, 0.6))
-    z0, z1 = 0.47, 0.63  # the blade's height at the haft
-    x0, x1 = 0.012, 0.14
-    t = 0.008
-
-    def zz(x, top):  # the blade narrows towards its edge
-        k = (x - x0) / (x1 - x0)
-        mid = (z0 + z1) / 2
-        half = (z1 - z0) / 2 * (1 - 0.35 * k)
-        return mid + half if top else mid - half
-
-    def bar(xa, xb, za, zb):
-        b.add(place(box(xb - xa, t, zb - za), loc=((xa + xb) / 2, 0, (za + zb) / 2)), M["bronze_plain"], "root")
-
-    # A frame round two openings: the back, the middle and the edge upright, the top and bottom rails.
-    bar(x0, x0 + 0.022, zz(x0, False), zz(x0, True))
-    xm = (x0 + x1) / 2
-    bar(xm - 0.008, xm + 0.008, zz(xm, False), zz(xm, True))
-    bar(x1 - 0.03, x1, zz(x1, False), zz(x1, True))
-    for top in (False, True):
-        pts = [(x, zz(x, top)) for x in (x0, xm, x1)]
-        for (xa, za), (xb, zb) in zip(pts, pts[1:]):
-            b.add(rod(V((xa, 0, za + (-0.012 if top else 0.012))), V((xb, 0, zb + (-0.012 if top else 0.012))), 0.012, n=4), M["bronze_plain"], "root")
-    b.add(place(box(0.008, t * 1.4, zz(x1, True) - zz(x1, False)), loc=(x1, 0, (z0 + z1) / 2)), M["blade"], "root")  # the edge
 
 
 def build_mace(b, M):
@@ -616,27 +502,6 @@ def build_composite_bow(b, M, draw=1.0):
     build_bow(b, M, draw, composite=True)
 
 
-DUNG_R = 0.04
-
-
-def build_dung_ball(b, M):
-    """The giant scarab's dung ball: a lumpy ball of dung with bits of straw sticking out. The engine draws it at the
-    roller's RollRules::radius (its height is the diameter) and spins it as it rolls."""
-    c = V((0, 0, DUNG_R * 1.25))  # no lump flattened on the floor: it rolls
-    b.add(decor.rock(c, (DUNG_R, DUNG_R, DUNG_R), seed=11, amp=0.12, n=16, rings=10), M["dung"], "root")
-    for k in range(14):  # clumps pressed on, so it reads as packed dung, not a stone
-        a, e = 2.4 * k + 0.7, math.asin(-0.9 + 1.8 * ((k * 0.381 + 0.2) % 1.0))
-        d = V((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
-        r = DUNG_R * (0.24 + 0.10 * ((k * 0.73) % 1.0))
-        b.add(decor.rock(c + d * DUNG_R * 0.84, (r, r, r), seed=20 + k, amp=0.2, n=8, rings=5), M["dung"], "root")
-    for k in range(9):  # straws: in through the surface, out at a slant
-        a, e = 2.4 * k, math.asin(-0.8 + 1.6 * ((k * 0.618) % 1.0))
-        d = V((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
-        side = d.cross(V((0, 0, 1)) if abs(d.z) < 0.9 else V((1, 0, 0))).normalized()
-        out = (d + side * 0.6).normalized()
-        b.add(decor.rod(c + d * DUNG_R * 0.8, c + d * DUNG_R * 0.95 + out * DUNG_R * 0.45, 0.0022, 0.0015, n=5), M["reed"], "root")
-
-
 def build_crossbow(b, M, steel=False):
     """A crossbow (plan crossbow-skill), upright: the butt at the bottom, the bow and the stirrup at the top, its deck
     (groove, nut, string) to the camera (-y), the trigger lever behind. A yew stock and a red wooden bow, lashed
@@ -675,29 +540,6 @@ def build_steel_crossbow(b, M):
     build_crossbow(b, M, steel=True)
 
 
-def build_throwing_stick(b, M):
-    """Hunting throwing stick of acacia, flat and gently bent, painted with red and blue bands and a gold tip band;
-    the grip at the bottom, the bend towards +x."""
-    keys = []
-    for k in range(13):
-        t = k / 12
-        a = t * 1.15  # radians of bend
-        r = 0.42
-        p = V((r * (1 - math.cos(a)) * 0.8, 0, r * math.sin(a) * 1.25))
-        w = 0.021 if 0.15 < t < 0.95 else 0.017
-        keys.append((p, 0.022 if t > 0.1 else 0.018, w * 0.45))
-    b.add(tube(keys, sub=2, n=10, ref=V((0, 1, 0))), M["wood"], "root")
-    for t0, mat in ((0.0, "leather"), (0.48, "red"), (0.55, "blue"), (0.62, "red"), (0.93, "gold")):
-        ks = []
-        for k in range(3):
-            t = t0 + 0.035 * k
-            a = t * 1.15
-            ks.append((V((0.42 * (1 - math.cos(a)) * 0.8, 0, 0.42 * math.sin(a) * 1.25)), 0.0245, 0.0115))
-        if mat == "leather":
-            ks = [(V((0, 0, z)), 0.021, 0.012) for z in (0.0, 0.05, 0.1)]
-        b.add(tube(ks, sub=1, n=10, ref=V((0, 1, 0))), M[mat], "root")
-
-
 JAVELIN_LEN = 1.3
 
 
@@ -717,36 +559,12 @@ def build_javelin(b, M):
                    sub=2, n=6, ref=V((0, 1, 0))), M["bronze_dark"], "root")
 
 
-SCEPTRE_LEN = 1.45
-
-
-def build_was_sceptre(b, M):
-    """The lector priest's was-sceptre (plan lector-priest), as the Anubis's (anubis.py): a straight ebony staff, a
-    forked gold foot, gold and lapis bands under the head, and at the top the slanted head of the Seth animal, its long
-    snout forward (+x, towards the enemy), two square ears up. The bolt leaves the snout."""
-    L = SCEPTRE_LEN
-    for s in (-1, 1):  # the fork, its tips the lowest point
-        b.add(tube([(V((0, 0, 0.11)), 0.012, 0.012), (V((0.012 * s, 0, 0.05)), 0.009, 0.009), (V((0.032 * s, 0, 0.0)), 0.0055, 0.0055)],
-                   sub=2, n=8, bulge=(0, 0.002)), M["gold"], "root")
-    band(b, M["gold_band"], 0.115, 0.0135, 0.02, n=12)
-    b.add(spindle([(0.105, 0.0115), (0.75, 0.0135), (L - 0.06, 0.012)], n=10), M["ebony"], "root")
-    band(b, M["gold"], L - 0.075, 0.0145, 0.02, n=12)
-    band(b, M["blue"], L - 0.055, 0.0145, 0.02, n=12)
-    band(b, M["gold"], L - 0.035, 0.0145, 0.02, n=12)
-    head = [(V((0, 0, L - 0.03)), 0.014, 0.014), (V((0.012, 0, L + 0.012)), 0.017, 0.02), (V((0.05, 0, L + 0.028)), 0.012, 0.016),
-            (V((0.1, 0, L + 0.018)), 0.007, 0.009), (V((0.125, 0, L + 0.008)), 0.004, 0.005)]
-    b.add(tube(head, sub=3, n=10, ref=V((0, 1, 0)), bulge=(0.004, 0.003)), M["gold"], "root")
-    for s in (-1, 1):  # the ears, flat, up from the back of the head
-        ear = [(V((-0.002, 0.007 * s, L + 0.025)), 0.008, 0.003), (V((-0.006, 0.008 * s, L + 0.06)), 0.009, 0.0025), (V((-0.008, 0.008 * s, L + 0.075)), 0.006, 0.002)]
-        b.add(tube(ear, sub=1, n=6, ref=V((0, 1, 0))), M["gold_band"], "root")
-
-
 # ---------------------------------------------------------------- potion and chest
 
 
 # The potion vessels (POTION_MODELS), about the flask's size: up to 0.19 high, standing on z = 0. Several potions share
 # a vessel; each potion bakes its own texture on it (POTIONS): the liquid colour ("liquid", "liquid_dark") and any
-# palette key it overrides. The glass vessels (GLASS_VESSELS: flask, lotus jar, cobra vial; plan potion-glass-vessels)
+# palette key it overrides. The glass vessels (GLASS_VESSELS: the flask; plan potion-glass-vessels)
 # build their see-through glass shell into b.glass, its own mesh and texture (<vessel>_glass), which the engine draws as
 # the item's second part over the opaque bits and the liquid, a closed mesh of its own up to the shoulder.
 GLASS_THICK = 0.0016  # the shell's wall, so the rim reads
@@ -805,167 +623,6 @@ def build_potion_flask(b, M):
         b.add(tube([(p, 0.0022, 0.0022) for p in pts], sub=2, n=6, ref=V((0, 0, 1))), M["flax"], "root")
 
 
-def build_potion_lotus(b, M):
-    """Tall glass jar on a gold foot: an ovoid belly full to the shoulder, a slim neck that opens into a lotus flower of faience
-    petals round a dark mouth, two small gold handles, a band of glyphs on the shoulder. The larger potions."""
-    revolve(b, M, [(0.0, 0.0), (0.03, 0.0), (0.031, 0.004), (0.026, 0.009), (0.02, 0.014), (0.0, 0.014)], ["gold"] * 5, n=24)  # foot
-    outer = [(0.02, 0.0125), (0.034, 0.026), (0.044, 0.045), (0.047, 0.062), (0.044, 0.08), (0.038, 0.092), (0.031, 0.1),  # belly
-             (0.022, 0.108), (0.013, 0.118), (0.011, 0.13), (0.011, 0.147)]  # shoulder, neck
-    glass_vessel(b, M, outer, 0.1, n=24)
-    flare = [(0.0105, 0.144), (0.016, 0.156), (0.025, 0.167), (0.032, 0.176), (0.028, 0.177), (0.0, 0.171)]  # the mouth
-    revolve(b, M, flare, ["faience"] * 3 + ["gold", "enamel"], n=24)
-    revolve(b, M, [(0.0318, 0.1), (0.0228, 0.108)], ["glyphs"], n=24)  # painted on the shoulder, over the glass
-    band(b, M["gold"], 0.0145, 0.0205, 0.004, n=24)
-    band(b, M["gold"], 0.1, 0.0315, 0.003, n=24)  # the liquid line
-    band(b, M["gold"], 0.146, 0.0122, 0.004, n=16)
-    # Lotus petals: pointed leaves round the flare, leaning out, a second row between them.
-    for row, (n, z0, lean, length) in enumerate(((8, 0.146, 0.55, 0.036), (8, 0.15, 0.85, 0.03))):
-        for k in range(n):
-            a = 2 * math.pi * (k + 0.5 * row) / n
-            out = V((math.cos(a), math.sin(a), 0))
-            d = (out * math.sin(lean) + V((0, 0, math.cos(lean)))).normalized()
-            base = V((0, 0, z0)) + out * 0.012
-            keys = [(base, 0.004, 0.0012), (base + d * length * 0.45, 0.0075, 0.0016), (base + d * length, 0.001, 0.0008)]
-            nrm = out - out.dot(d) * d
-            b.add(tube(keys, sub=3, n=8, ref=nrm.normalized()), M["faience"], "root")
-    # Two small loop handles from the shoulder to the neck.
-    for s in (-1, 1):
-        pts = [V((s * 0.033, 0, 0.098)), V((s * 0.043, 0, 0.115)), V((s * 0.032, 0, 0.133)), V((s * 0.0115, 0, 0.136))]
-        b.add(tube([(p, 0.0032, 0.0032) for p in pts], sub=3, n=8, ref=V((0, 1, 0))), M["gold"], "root")
-
-
-def build_potion_pilgrim(b, M):
-    """Flat round faience "New Year flask", glazed in the potion's colour: gold rings and a gold boss on both faces,
-    a short neck with a lotus-bud stopper, two loop handles, a small oval foot."""
-    t, r = 0.026, 0.062
-    face = [(0.0, -t), (0.007, -t), (0.014, -0.0248), (0.02, -0.0236), (0.03, -0.0215), (0.036, -0.0196), (0.046, -0.0156),
-            (0.05, -0.0132), (0.057, -0.0082), (r, 0.0)]
-    face_mats = ["gold", "gold", "liquid", "liquid", "gold", "liquid", "liquid", "gold", "liquid"]
-    profile = face + [(pr, -pz) for pr, pz in reversed(face[:-1])]  # the back face, mirrored
-    mats = face_mats + list(reversed(face_mats))
-    cz = 0.074
-    revolve(b, M, profile, mats, n=32, r=rot(x=-90), loc=(0, 0, cz))
-    b.add(spindle([(0.0, 0.019, 0.013), (0.016, 0.021, 0.014)], n=16, sub=1), M["liquid_dark"], "root")  # the foot
-    b.add(spindle([(cz + r - 0.006, 0.0125), (cz + r + 0.02, 0.01), (cz + r + 0.024, 0.0135), (cz + r + 0.027, 0.0135)], n=14, sub=2), M["liquid"], "root")
-    top = cz + r + 0.027
-    b.add(ellipsoid((0, 0, top + 0.009), (0.0105, 0.0105, 0.013), n=12, rings=6), M["gold"], "root")
-    band(b, M["gold"], top + 0.001, 0.0128, 0.003, n=14)
-    for s in (-1, 1):
-        pts = [V((s * 0.012, 0, cz + r + 0.012)), V((s * 0.03, 0, cz + r + 0.014)), V((s * 0.038, 0, cz + r - 0.006)), V((s * 0.034, 0, cz + r - 0.02))]
-        b.add(tube([(p, 0.0042, 0.0042) for p in pts], sub=3, n=8, ref=V((0, 1, 0))), M["liquid_dark"], "root")
-
-
-def build_potion_canopic(b, M):
-    """Squat alabaster canopic jar, a band of glyphs between two glazed bands in the potion's colour round the belly,
-    the lid the falcon head of Qebehsenuef with a striped wig."""
-    profile = [(0.0, 0.0), (0.036, 0.0), (0.039, 0.004), (0.046, 0.02), (0.052, 0.04), (0.053, 0.05), (0.052, 0.06),
-               (0.05, 0.068), (0.047, 0.077), (0.042, 0.086), (0.038, 0.09), (0.04, 0.093), (0.0, 0.094)]
-    mats = ["alabaster"] * 4 + ["liquid", "glyphs", "liquid"] + ["alabaster"] * 3 + ["gold", "alabaster"]
-    revolve(b, M, profile, mats, n=28)
-    revolve(b, M, [(0.0, 0.093), (0.041, 0.093), (0.04, 0.099), (0.033, 0.106), (0.0, 0.108)], ["alabaster"] * 4, n=28)  # lid
-    head = V((0, 0, 0.134))
-    b.add(ellipsoid(head + V((0, 0.004, 0)), (0.028, 0.029, 0.03), n=16, rings=8), M["wig"], "root")
-    for s in (-1, 1):  # lappets down to the shoulders
-        keys = [(head + V((s * 0.02, -0.006, -0.002)), 0.008, 0.006), (head + V((s * 0.022, -0.012, -0.022)), 0.009, 0.005),
-                (head + V((s * 0.022, -0.014, -0.032)), 0.009, 0.004)]
-        b.add(tube(keys, sub=2, n=8, ref=V((0, 1, 0))), M["wig"], "root")
-    b.add(ellipsoid(head + V((0, -0.012, 0.002)), (0.019, 0.02, 0.022), n=14, rings=7), M["feathers"], "root")  # the face
-    beak = [(head + V((0, -0.03, 0.004)), 0.007, 0.006), (head + V((0, -0.041, -0.002)), 0.0045, 0.004),
-            (head + V((0, -0.043, -0.01)), 0.0012, 0.0012)]
-    b.add(tube(beak, sub=3, n=8, ref=V((0, 0, 1))), M["beak"], "root")
-    for s in (-1, 1):
-        eye = head + V((s * 0.012, -0.028, 0.008))
-        b.add(ellipsoid(eye, (0.0045, 0.0035, 0.0028), n=8, rings=4, axis=V((s * 0.35, -1, 0)), ref=V((0, 0, 1))), M["enamel"], "root")
-
-
-def build_potion_cobra(b, M):
-    """Slim glass vial on a gold foot, a gold rearing cobra coiled round it: its hood, spread over the mouth, is the
-    stopper. The snake potions (antidote, lesser and greater resistance)."""
-    revolve(b, M, [(0.0, 0.0), (0.024, 0.0), (0.026, 0.004), (0.022, 0.009), (0.019, 0.012), (0.0, 0.012)], ["gold"] * 5, n=20)  # foot
-    outer = [(0.019, 0.011), (0.02, 0.03), (0.02, 0.1), (0.017, 0.112), (0.011, 0.12), (0.011, 0.1345)]
-    glass_vessel(b, M, outer, 0.112, n=20)
-    revolve(b, M, [(0.0105, 0.133), (0.0145, 0.137), (0.012, 0.139), (0.0, 0.138)], ["gold"] * 3, n=20)  # the lip
-    band(b, M["gold"], 0.112, 0.0172, 0.0025, n=20)  # the liquid line
-    # The coil: two turns up the vial, the tail thin at the foot, then up the back of the neck.
-    keys = []
-    turns, z0, z1, steps = 2.0, 0.016, 0.104, 28
-    for k in range(steps + 1):
-        u = k / steps
-        a = math.radians(90) + 2 * math.pi * turns * u
-        rr = 0.0245 - 0.0035 * u * u
-        th = 0.0012 + 0.0038 * min(1, u * 1.6)
-        keys.append((V((rr * math.cos(a), rr * math.sin(a), z0 + (z1 - z0) * u)), th, th * 0.85))
-    keys += [(V((0, 0.019, 0.115)), 0.0052, 0.0044), (V((0, 0.017, 0.13)), 0.0055, 0.0045), (V((0, 0.012, 0.143)), 0.0055, 0.0045)]
-    b.add(tube(keys, sub=2, n=8, ref=V((0.5, 0.5, 0.7))), M["scales"], "root")  # ref never along the coil
-    # The hood over the mouth (the stopper), the head in front of its top, eyes and a ruby on the hood.
-    b.add(ellipsoid((0, 0.004, 0.152), (0.021, 0.0055, 0.027), n=16, rings=8), M["hood"], "root")
-    b.add(ellipsoid((0, -0.004, 0.17), (0.008, 0.011, 0.0065), n=12, rings=6, axis=V((0, -1, 0.35)), ref=V((0, 0, 1))), M["gold"], "root")
-    for s in (-1, 1):
-        b.add(ellipsoid((s * 0.0055, -0.009, 0.173), (0.0018, 0.0018, 0.0018), n=6, rings=3), M["enamel"], "root")
-    gem(b, M, (0, -0.0035, 0.1555), (0, -1, 0), 0.0045, 0.006, 0.0025, bezel=0.0015)
-
-
-def build_potion_ankh(b, M):
-    """Ankh-shaped vessel full of liquid, opaque (it reads as glazed faience; not in GLASS_VESSELS): the stem flares to a
-    flat foot, the arms flare at the ends, the loop on top is the neck with a gold mouth and stopper; gold caps, a band
-    of glyphs, a gold knot where the arms cross."""
-    stem = [(V((0, 0, 0.0)), 0.026, 0.014), (V((0, 0, 0.012)), 0.021, 0.012), (V((0, 0, 0.05)), 0.0145, 0.0105),
-            (V((0, 0, 0.098)), 0.011, 0.0095)]
-    b.add(tube(stem, sub=4, n=16, ref=V((0, 1, 0))), M["liquid"], "root")
-    b.add(tube([(V((0, 0, -0.0001)), 0.0275, 0.0152), (V((0, 0, 0.005)), 0.0272, 0.015)], sub=1, n=16, ref=V((0, 1, 0))), M["gold"], "root")
-    b.add(tube([(V((0, 0, 0.03)), 0.0178, 0.012), (V((0, 0, 0.07)), 0.0133, 0.0103)], sub=1, n=16, ref=V((0, 1, 0))), M["glyphs"], "root")
-    za = 0.105
-    for s in (-1, 1):
-        arm = [(V((0, 0, za)), 0.0095, 0.011), (V((s * 0.03, 0, za)), 0.0095, 0.0115), (V((s * 0.05, 0, za)), 0.011, 0.018)]  # depth, height
-        b.add(tube(arm, sub=3, n=14, ref=V((0, 0, 1))), M["liquid"], "root")
-        b.add(tube([(V((s * 0.0495, 0, za)), 0.0115, 0.0185), (V((s * 0.0535, 0, za)), 0.0115, 0.0185)], sub=1, n=14, ref=V((0, 0, 1))), M["gold"], "root")
-    b.add(ellipsoid((0, 0, za), (0.016, 0.0125, 0.017), n=14, rings=7), M["gold"], "root")  # the knot
-    # The loop: an upright oval of glass, the liquid in its lower half.
-    lc, lw, lh = V((0, 0, 0.142)), 0.024, 0.03
-
-    def arc(a0, a1, steps=12):
-        return [(lc + V((lw * math.cos(a), 0, lh * math.sin(a))), 0.0085, 0.0085)
-                for a in (a0 + (a1 - a0) * k / steps for k in range(steps + 1))]
-
-    b.add(tube(arc(0, math.pi), sub=2, n=10, ref=V((0, 1, 0)), caps=(False, False)), M["glass"], "root")
-    b.add(tube(arc(math.pi, 2 * math.pi), sub=2, n=10, ref=V((0, 1, 0)), caps=(False, False)), M["liquid"], "root")
-    top = lc.z + lh  # the mouth on the loop's top and a gold stopper
-    b.add(spindle([(top - 0.004, 0.0095), (top + 0.007, 0.0085), (top + 0.009, 0.011), (top + 0.012, 0.011)], n=14, sub=1), M["gold"], "root")
-    b.add(ellipsoid((0, 0, top + 0.016), (0.008, 0.008, 0.008), n=12, rings=6), M["gold"], "root")
-
-
-def build_potion_hes(b, M):
-    """Hes vase (plan fire-ward-potion): the tall libation jar water was poured from for the gods, opaque glazed faience
-    in the potion's colour (not in GLASS_VESSELS). A slim body swelling to a high shoulder on a small foot, a curved
-    spout rising from the shoulder (+x), a short neck with a rolled lip, a domed lid with a knob; gold bands at the
-    foot, the shoulder and the lip, a dark collar of petals under the shoulder, the lid's band in hes_band (gold on
-    the greater Dew)."""
-    profile = [(0.0, 0.0), (0.021, 0.0), (0.022, 0.004), (0.017, 0.009), (0.016, 0.014),  # the foot
-               (0.019, 0.03), (0.024, 0.055), (0.029, 0.08), (0.032, 0.095), (0.0335, 0.104),  # the body
-               (0.034, 0.112), (0.032, 0.122), (0.026, 0.131), (0.0175, 0.137),  # the shoulder
-               (0.0135, 0.141), (0.0135, 0.151), (0.0175, 0.153), (0.018, 0.157), (0.0, 0.157)]  # neck and lip
-    mats = (["gold"] * 3 + ["liquid"] * 4 + ["liquid_dark", "liquid", "gold"] + ["liquid"] * 3
-            + ["liquid", "liquid", "gold", "gold", "enamel"])
-    revolve(b, M, profile, mats, n=24)
-    # The petal collar: pointed leaves hanging from the shoulder band, dark on the glaze.
-    for k in range(12):
-        a = 2 * math.pi * (k + 0.5) / 12
-        out = V((math.cos(a), math.sin(a), 0))
-        top, tip = 0.111, 0.088
-        keys = [(out * 0.0342 + V((0, 0, top)), 0.0045, 0.0009), (out * 0.0333 + V((0, 0, (top + tip) / 2 + 0.003)), 0.004, 0.0009),
-                (out * 0.031 + V((0, 0, tip)), 0.0006, 0.0006)]
-        b.add(tube(keys, sub=2, n=6, ref=out), M["liquid_dark"], "root")
-    # The lid: a dome on the lip, its band, a knob.
-    revolve(b, M, [(0.0, 0.156), (0.019, 0.156), (0.0195, 0.159), (0.017, 0.166), (0.011, 0.172), (0.0, 0.174)],
-            ["hes_band", "hes_band", "liquid", "liquid", "liquid"], n=24)
-    b.add(ellipsoid((0, 0, 0.178), (0.0055, 0.0055, 0.0055), n=12, rings=6), M["gold"], "root")
-    # The spout: from the shoulder out and up, narrowing, a gold rim at its mouth.
-    keys = [(V((0.024, 0, 0.115)), 0.0075, 0.0075), (V((0.04, 0, 0.122)), 0.0062, 0.0062), (V((0.052, 0, 0.134)), 0.0052, 0.0052),
-            (V((0.058, 0, 0.148)), 0.0046, 0.0046)]
-    b.add(tube(keys, sub=3, n=10, ref=V((0, 1, 0))), M["liquid"], "root")
-    b.add(tube([(V((0.0578, 0, 0.1465)), 0.0056, 0.0056), (V((0.0592, 0, 0.1512)), 0.0056, 0.0056)], sub=1, n=10, ref=V((0, 1, 0))), M["gold"], "root")
-
-
 # The bottle (plan alchemy-base), MM7's: a round belly on a flat foot, broad shoulders, a long neck and a rolled lip, no
 # cork; opaque green glass (the engine draws no see-through part for it), dark down the open mouth. The empty bottle is
 # the plain one; every potion is the same bottle with its liquid filling the belly to the shoulder (potion_bottle, a
@@ -1013,23 +670,6 @@ def build_meat(b, M):
     knuckle = at(0.158)
     for s in (-1, 1):
         b.add(ellipsoid(knuckle + side * (0.0055 * s), (0.0085, 0.0085, 0.0085), n=10, rings=6), M["bone"], "root")
-
-
-def build_stinger(b, M):
-    """A scorpion's stinger (plan hunter-stingers): a plump segment with a barb curving up and over to the left, a bead
-    of venom at the tip. In the x-z plane (faces -Y) so it reads in an inventory slot and on a kill's bundle. Plain or
-    great by its texture (POTIONS: stinger, stinger_great)."""
-    up = V((0, 1, 0))
-    b.add(ellipsoid(V((0.0, 0, 0.026)), (0.028, 0.024, 0.034), n=16, rings=8), M["sting"], "root")
-    # The barb: a quadratic curve from the segment's top, bending out to the right and back over to the left.
-    p0, p1, p2 = V((0.0, 0, 0.05)), V((0.075, 0, 0.12)), V((-0.03, 0, 0.15))
-    keys = []
-    for k in range(9):
-        t = k / 8
-        at = p0 * (1 - t) ** 2 + p1 * (2 * (1 - t) * t) + p2 * (t * t)
-        keys.append((at, 0.016 * (1 - t) ** 0.8 + 0.0012, 0.013 * (1 - t) ** 0.8 + 0.001))
-    b.add(tube(keys, sub=2, n=12, ref=up), M["sting_dark"], "root")
-    b.add(ellipsoid(p2 + V((0.002, 0, -0.0055)), (0.0052, 0.0052, 0.0075), n=10, rings=6), M["venom"], "root")
 
 
 # ---------------------------------------------------------------- amulets
@@ -1408,9 +1048,6 @@ BUILDERS = {
     "club": build_club,
     "dagger": build_dagger,
     "sword": build_sword,
-    "khopesh": build_khopesh,
-    "epsilon_axe": build_epsilon_axe,
-    "duckbill_axe": build_duckbill_axe,
     "mace": build_mace,
     "spear": build_spear,
     "leitis_spear": build_leitis_spear,
@@ -1418,22 +1055,12 @@ BUILDERS = {
     "composite_bow": build_composite_bow,
     "crossbow": build_crossbow,
     "steel_crossbow": build_steel_crossbow,
-    "throwing_stick": build_throwing_stick,
     "javelin": build_javelin,
-    "was_sceptre": build_was_sceptre,
     "arrow": build_arrow,
-    "dung_ball": build_dung_ball,
     "potion_flask": build_potion_flask,
-    "potion_lotus": build_potion_lotus,
-    "potion_pilgrim": build_potion_pilgrim,
-    "potion_canopic": build_potion_canopic,
-    "potion_cobra": build_potion_cobra,
-    "potion_ankh": build_potion_ankh,
-    "potion_hes": build_potion_hes,
     "empty_bottle": build_empty_bottle,
     "potion_bottle": build_potion_bottle,
     "meat": build_meat,
-    "stinger": build_stinger,
     "chest": build_chest,
     "amulet_strength": build_amulet_strength,
     "amulet_armor": build_amulet_armor,

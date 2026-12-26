@@ -17,7 +17,7 @@ GROUPS = {
     "monsters": ["animals", "vermin", "undead", "constructs", "mimics", "plants"],
     "decor": ["buildings", "village", "trees", "plants", "rocks", "dungeons"],
     "cultures": ["baltic", "germanic", "slavic"],
-    "parties": ["expedition"],
+    "parties": ["party"],
     "villages": ["laumkiemis", "kernave", "medvegalis", "belozersk", "ritterburg"],
     "spells": ["fire", "air", "water", "earth", "spirit", "mind", "body", "book"],
     "maps": ["regions", "dungeons", "test"],
@@ -28,7 +28,6 @@ FOLDERS = {
     "media/textures/monsters": "monsters", "media/models/monsters": "monsters", "media/sounds/monsters": "monsters",
     "media/textures/decor": "decor", "media/models/decor": "decor",
     "media/textures/villagers": "cultures", "media/models/villagers": "cultures",
-    "media/textures/characters": "parties", "media/models/characters": "parties",
     "media/sounds/characters": "parties",
     "media/textures/npcs": "villages", "content/talk": "villages", "content/texts": "items",
     "media/textures/spells": "spells",
@@ -36,8 +35,7 @@ FOLDERS = {
 }
 # A model folder and its textures' folder: the same name in both lies in the same group.
 TWINS = [("media/models/items", "media/textures/items"), ("media/models/monsters", "media/textures/monsters"),
-         ("media/models/decor", "media/textures/decor"), ("media/models/villagers", "media/textures/villagers"),
-         ("media/models/characters", "media/textures/characters")]
+         ("media/models/decor", "media/textures/decor"), ("media/models/villagers", "media/textures/villagers")]
 
 # The groups whose every texture has a normal map <name>_n.png beside it (plan building-normal-maps; docs/modeling.md);
 # <name>_e.png: the fieldstones' edges (plan building-detail-textures).

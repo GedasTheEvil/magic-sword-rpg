@@ -1,5 +1,5 @@
 """Procedural treasure containers (plan treasure-containers), besides the wooden chest (items.py, the mimic copies it):
-a painted coffer with a gabled lid, a reed basket, a set of four canopic jars, a large sealed pottery jar and an offering
+a painted coffer with a gabled lid, a reed basket, a large sealed pottery jar and an offering
 table with the item under a linen cover; and a kill's linen bundle (plan kill-drop-bundle), only ever dropped.
 
     MCP:  p = ".../tools/blender/models/containers.py"; g = {"__file__": p, "__name__": "containers"}
@@ -13,8 +13,8 @@ so all containers share the chest's metres). Each faces -Y (the camera at rotA 0
 Frames: the opening clip, FRAMES[name] frames, one shape key each on the baked object: frame 0 closed (the item hidden),
 the last frame open (the item shows, the engine draws it standing at the cell's centre, on the table's top for the
 table: ITEM_LIFT). The coffer's lid swings back on its hinge like the chest's, the basket's lifts off and leans against
-its side, the canopic jars' heads lift off one after the other and stand on the floor in front, the jar smashes (shards fly and
-lie on the floor round its foot, the mud stopper drops; the engine adds the dust), the table's linen cover slides off
+its side, the jar smashes (shards fly and lie
+on the floor round its foot, the mud stopper drops; the engine adds the dust), the table's linen cover slides off
 backwards to the floor. The bundle has no clip (the engine places it open): two equal frames.
 
 Textures: one 512 PNG per container (media/textures/items/container_<name>.png), albedo x ambient occlusion like the
@@ -44,10 +44,10 @@ from common import REPO, Builder, ellipsoid, lathe, smoothstep, transform, tube 
 from decor import arc_len, box, place, prism, rot  # noqa: E402
 
 COLL = "containers_new"
-CONTAINERS = ["coffer", "basket", "canopic", "jar", "table", "coffin", "bundle"]
+CONTAINERS = ["coffer", "basket", "jar", "table", "bundle"]
 # Frames of the opening clip, over CONTAINER_DEFS' openMs (~17 a second).
-FRAMES = {"coffer": 12, "basket": 11, "canopic": 16, "jar": 10, "table": 14, "coffin": 16, "bundle": 2}
-BAKE_POSE = {"coffer": 1.0, "basket": 1.0, "canopic": 1.0, "jar": 0.0, "table": 0.0, "coffin": 1.0, "bundle": 1.0}
+FRAMES = {"coffer": 12, "basket": 11, "jar": 10, "table": 14, "bundle": 2}
+BAKE_POSE = {"coffer": 1.0, "basket": 1.0, "jar": 0.0, "table": 0.0, "bundle": 1.0}
 UNITS_PER_M = 8.0 / 0.834  # the chest: 8 world units over its 0.834 m width (items.py)
 TEX_SIZE = 512
 SPACING = 1.6  # containers are spread along X in the scene (bake only; export is at the origin)
@@ -71,7 +71,6 @@ COL = {
     "mud_dark": (0.22, 0.18, 0.12),
     "alabaster": (0.84, 0.78, 0.64),
     "alabaster_dark": (0.66, 0.59, 0.45),
-    "lapis": (0.06, 0.12, 0.45),
     "gold": (0.85, 0.60, 0.16),
     "wood": (0.40, 0.22, 0.10),
     "wood_dark": (0.22, 0.11, 0.05),
@@ -113,9 +112,6 @@ def materials():
         "mud": st("u", 1 / 9, [(3, "mud"), (1, "mud_dark")], "LINEAR"),
         "seal": ("solid", "mud_dark"),
         "alabaster": st("v", 0.02, [(4, "alabaster"), (1, "alabaster_dark")], "LINEAR"),
-        "glyphs": st("u", 1 / 30, [(3, "alabaster"), (1, "black"), (2, "alabaster"), (1, "lapis")]),
-        "wig": st("u", 1 / 18, [(1, "lapis"), (1, "gold")]),
-        "face": ("solid", "alabaster"),
         "black": ("solid", "black"),
         "gold": ("solid", "gold"),
         "wood": st("u", 1 / 10, [(3, "wood"), (1, "wood_dark")], "LINEAR"),
@@ -130,17 +126,6 @@ def materials():
         "bread": ("solid", "bread"),
         "fig": ("solid", "fig"),
         "varnish": ("solid", "varnish"),
-        "coffin_side": st("u", 0.14, [(6, "varnish"), (1, "blue"), (1, "varnish"), (1, "red")]),
-        "coffin_wig": st("v", 0.026, [(1, "lapis"), (1, "gold")]),
-        "coffin_collar": st("u", 0.024, [(1, "red"), (1, "yellow"), (1, "blue"), (1, "yellow"), (1, "green"), (1, "yellow")]),
-        # The column of text down the lid: an offering formula in blue and black on the varnish; on a cursed coffin
-        # (plan tomb-curse-containers, container_coffin_cursed.png) an execration text, black on red.
-        "coffin_text": st("u", 0.024, [(3, "varnish"), (1, "black"), (2, "varnish"), (1, "blue"), (1, "varnish"), (2, "black")]),
-        # Round the case under the lid: a band of prayers, on a cursed coffin the execration text again, the side the
-        # player sees.
-        "coffin_frieze": st("u", 0.03, [(3, "varnish"), (1, "blue"), (2, "varnish"), (1, "black")]),
-        "coffin_frieze_cursed": st("u", 0.03, [(3, "curse_red"), (1, "black"), (2, "curse_red"), (1, "black")]),
-        "coffin_text_cursed": st("u", 0.024, [(3, "curse_red"), (1, "black"), (2, "curse_red"), (1, "black"), (1, "curse_red"), (2, "black")]),
         "skin": ("solid", "skin"),
     }
     return {name: common.make_material("cont_" + name, spec, COL) for name, spec in specs.items()}
@@ -291,51 +276,6 @@ def build_basket(b, M, opening=1.0):
     tilt = rot(y=72 * lean) @ rot(x=-10 * lean)
     m = Matrix.Translation(pos) @ tilt.to_4x4()
     merge_moved(b, lid, m)
-
-
-# ---------------------------------------------------------------- canopic jars
-
-JAR_K = 2.6  # decor.py's canopic jar and heads, tile units, to metres
-JAR_TOP = 0.108 * JAR_K
-CANOPIC_X = (-0.46, -0.23, 0.23, 0.46)
-CANOPIC_HEADS = ("human", "baboon", "jackal", "falcon")  # Imsety, Hapy, Duamutef, Qebehsenuef
-HEAD_MATS = {"lid": "face", "wig": "wig", "black": "black"}
-SLEDGE_H = 0.05
-
-
-def canopic_jar(b, M, x):
-    prof = [(0.0, 0.0), (0.03, 0.0), (0.034, 0.006), (0.04, 0.04), (0.042, 0.075), (0.036, 0.1), (0.03, 0.108), (0.0, 0.108)]
-    prof = [(rr * JAR_K, z * JAR_K) for rr, z in prof]
-    mats = ["alabaster", "alabaster", "alabaster", "glyphs", "alabaster", "alabaster", "alabaster"]
-    revolve(b, M, prof, mats, n=20, m=Matrix.Translation(V((x, 0, SLEDGE_H))))
-
-
-def canopic_head(kind):
-    """A head lid in metres, base at z = 0, facing -Y."""
-    p = part()
-    M = materials_cache()
-    for geo, mat in decor.canopic_head(kind):
-        p.add(transform(geo, lambda v: V(v) * JAR_K), M[HEAD_MATS.get(mat, "face")], "root")
-    return p
-
-
-def build_canopic(b, M, opening=1.0):
-    """Four alabaster canopic jars with a band of glyphs on a low wooden sledge, a gap in the middle for the item; the
-    heads of the four sons of Horus as lids (human, baboon, jackal, falcon). Opening, the heads lift off one after the
-    other and are set down on the floor in front of their jars."""
-    b.add(place(box(1.18, 0.3, SLEDGE_H), loc=(0, 0, SLEDGE_H / 2)), M["wood"], "root")
-    for sx in (-1, 1):  # the sledge's runners curl up at the ends
-        b.add(place(box(0.05, 0.3, 0.03), loc=(sx * 0.6, 0, SLEDGE_H + 0.005)), M["wood"], "root")
-    for k, (x, kind) in enumerate(zip(CANOPIC_X, CANOPIC_HEADS)):
-        canopic_jar(b, M, x)
-        head = canopic_head(kind)
-        t = smoothstep(0.0, 1.0, (opening - 0.12 * k) / 0.64)
-        lift = math.sin(math.pi * min(t / 0.7, 1.0)) * 0.12 if t < 0.7 else 0.0
-        seated = V((x, 0, SLEDGE_H + JAR_TOP))
-        down = V((x * 1.08, -0.3, 0.0))  # set down on the floor in front of its jar, facing the camera
-        pos = seated.lerp(down, smoothstep(0.15, 1.0, t)) + V((0, 0, lift))
-        r = rot(x=-25 * math.sin(math.pi * t)) @ rot(z=(k - 1.5) * 10 * t)
-        merge_moved(b, head, Matrix.Translation(pos) @ r.to_4x4())
 
 
 # ---------------------------------------------------------------- sealed jar
@@ -517,175 +457,6 @@ def build_table(b, M, opening=1.0):
     b.add(cover(opening), M["linen"], "root")
 
 
-# ---------------------------------------------------------------- coffin (plan tomb-curse-containers)
-
-# The outline from above (x, half width) and the lid's rise over its rim (x, height), head at -X: the wig, the
-# shoulders, the narrowing legs, the feet a little raised.
-COFFIN_W = [(-0.9, 0.07), (-0.88, 0.12), (-0.84, 0.155), (-0.78, 0.178), (-0.7, 0.182), (-0.63, 0.17), (-0.56, 0.2),
-            (-0.48, 0.238), (-0.4, 0.245), (-0.2, 0.232), (0.0, 0.218), (0.3, 0.19), (0.55, 0.16), (0.7, 0.146),
-            (0.78, 0.15), (0.85, 0.154), (0.9, 0.138)]
-COFFIN_RISE = [(-0.9, 0.035), (-0.88, 0.07), (-0.84, 0.1), (-0.78, 0.125), (-0.7, 0.13), (-0.63, 0.11), (-0.56, 0.1),
-               (-0.48, 0.11), (-0.4, 0.115), (-0.2, 0.11), (0.0, 0.1), (0.3, 0.085), (0.55, 0.075), (0.7, 0.075),
-               (0.78, 0.09), (0.85, 0.095), (0.9, 0.06)]
-COFFIN_RIM, COFFIN_FLOOR, COFFIN_WALL, COFFIN_LIP = 0.24, 0.05, 0.03, 0.022
-COFFIN_ACROSS = 10  # lid rows across
-
-
-def interp(keys, x):
-    for (x0, a), (x1, b) in zip(keys, keys[1:]):
-        if x <= x1:
-            return a + (b - a) * (x - x0) / (x1 - x0)
-    return keys[-1][1]
-
-
-def coffin_w(x):
-    return interp(COFFIN_W, x)
-
-
-def coffin_top(x, v):
-    """The lid's top over the rim at x, across v -1 (front) .. 1 (back)."""
-    return COFFIN_RIM + COFFIN_LIP + interp(COFFIN_RISE, x) * (1 - v * v) ** 0.6
-
-
-def faces_geo():
-    return [], [], []
-
-
-def quad(geo, pts, uvs, expected):
-    verts, faces, fuv = geo
-    base = len(verts)
-    verts.extend(V(p) for p in pts)
-    face = list(range(base, base + len(pts)))
-    f = common.orient(verts, face, V(expected))
-    faces.append(f)
-    fuv.append(uvs if f is face else uvs[::-1])
-
-
-def coffin_case(b, M):
-    """The open case: its walls round the outline, the varnished sides with painted panels and a band of text under the
-    rim, the inside black with resin."""
-    xs = [x for x, _ in COFFIN_W]
-    inner_x = [x * (0.9 - COFFIN_WALL) / 0.9 for x in xs]
-    outline = [(x, -coffin_w(x)) for x in xs] + [(x, coffin_w(x)) for x in reversed(xs)]
-    inline = [(xi, -max(coffin_w(x) - COFFIN_WALL, 0.02)) for x, xi in zip(xs, inner_x)]
-    inline += [(xi, -y) for xi, y in reversed(inline)]
-    band = COFFIN_RIM - 0.07
-    side, frieze, rim, inside, floor = (faces_geo() for _ in range(5))
-    n = len(outline)
-    arc = 0.0
-    for k in range(n):
-        (x0, y0), (x1, y1) = outline[k], outline[(k + 1) % n]
-        seg = math.hypot(x1 - x0, y1 - y0)
-        out = (y1 - y0, -(x1 - x0), 0)  # counter-clockwise outline: its right is outside
-        for geo, z0, z1 in ((side, 0.0, band), (frieze, band, COFFIN_RIM)):
-            quad(geo, [(x0, y0, z0), (x1, y1, z0), (x1, y1, z1), (x0, y0, z1)],
-                 [(arc, z0), (arc + seg, z0), (arc + seg, z1), (arc, z1)], out)
-        (a0, c0), (a1, c1) = inline[k], inline[(k + 1) % n]
-        quad(rim, [(x0, y0, COFFIN_RIM), (x1, y1, COFFIN_RIM), (a1, c1, COFFIN_RIM), (a0, c0, COFFIN_RIM)],
-             [(x0, y0), (x1, y1), (a1, c1), (a0, c0)], (0, 0, 1))
-        quad(inside, [(a0, c0, COFFIN_FLOOR), (a1, c1, COFFIN_FLOOR), (a1, c1, COFFIN_RIM), (a0, c0, COFFIN_RIM)],
-             [(a0, COFFIN_FLOOR), (a1, COFFIN_FLOOR), (a1, COFFIN_RIM), (a0, COFFIN_RIM)], (-out[0], -out[1], 0))
-        arc += seg
-    m = len(xs)
-    for i in range(m - 1):  # the inner floor and the bottom, strips across
-        (a0, c0), (a1, c1) = inline[i], inline[i + 1]
-        quad(floor, [(a0, c0, COFFIN_FLOOR), (a1, c1, COFFIN_FLOOR), (a1, -c1, COFFIN_FLOOR), (a0, -c0, COFFIN_FLOOR)],
-             [(a0, c0), (a1, c1), (a1, -c1), (a0, -c0)], (0, 0, 1))
-        (x0, y0), (x1, y1) = outline[i], outline[i + 1]
-        quad(floor, [(x0, y0, 0.0), (x1, y1, 0.0), (x1, -y1, 0.0), (x0, -y0, 0.0)], [(x0, y0), (x1, y1), (x1, -y1), (x0, -y0)],
-             (0, 0, -1))
-    b.add(side, M["coffin_side"], "root")
-    b.add(frieze, M["coffin_frieze"], "root")
-    b.add(rim, M["varnish"], "root")
-    b.add(inside, M["black"], "root")
-    b.add(floor, M["black"], "root")
-
-
-def coffin_lid(M, cursed=False):
-    """The lid, closed: an anthropoid figure lying on its back, a blue and gold striped wig, a gilt face, a broad
-    collar, the arms crossed on the chest, a column of text down the legs (an execration text in red when cursed)."""
-    p = part()
-    xs = [x for x, _ in COFFIN_W]
-    m, n = len(xs), COFFIN_ACROSS
-    vs = [-1 + 2 * j / n for j in range(n + 1)]
-    grid = [[V((x, v * coffin_w(x), coffin_top(x, v))) for v in vs] for x in xs]
-    regions = {}
-
-    def region(x, v):
-        if x < -0.63:
-            return "coffin_wig"
-        if x < -0.44:
-            return "coffin_collar"
-        if abs(v) < 0.45 and -0.3 < x < 0.74:
-            return "coffin_text_cursed" if cursed else "coffin_text"
-        return "varnish"
-
-    for i in range(m - 1):
-        for j in range(n):
-            pts = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
-            c = sum(pts, V()) / 4
-            geo = regions.setdefault(region(c.x, (vs[j] + vs[j + 1]) / 2), faces_geo())
-            quad(geo, pts, [(q.x, q.y) for q in pts], (0, 0, 1))
-    under = regions.setdefault("varnish", faces_geo())
-    for i in range(m - 1):  # the underside, flat on the rim, and the lip round it
-        x0, x1 = xs[i], xs[i + 1]
-        w0, w1 = coffin_w(x0), coffin_w(x1)
-        quad(under, [(x0, -w0, COFFIN_RIM), (x1, -w1, COFFIN_RIM), (x1, w1, COFFIN_RIM), (x0, w0, COFFIN_RIM)],
-             [(x0, -w0), (x1, -w1), (x1, w1), (x0, w0)], (0, 0, -1))
-        for s, j in ((-1, 0), (1, n)):
-            quad(under, [(x0, s * w0, COFFIN_RIM), (x1, s * w1, COFFIN_RIM), grid[i + 1][j], grid[i][j]],
-                 [(x0, COFFIN_RIM), (x1, COFFIN_RIM), (x1, grid[i + 1][j].z), (x0, grid[i][j].z)], (0, s, 0))
-    for i, s in ((0, -1), (m - 1, 1)):  # the head and foot ends
-        x, w = xs[i], coffin_w(xs[i])
-        for j in range(n):
-            a, c = grid[i][j], grid[i][j + 1]
-            quad(under, [(x, a.y, COFFIN_RIM), (x, c.y, COFFIN_RIM), c, a], [(a.y, COFFIN_RIM), (c.y, COFFIN_RIM), (c.y, c.z), (a.y, a.z)],
-                 (s, 0, 0))
-    for mat, geo in regions.items():
-        p.add(geo, M[mat], "root")
-    # The face, gilt, looking up; its nose and the false beard.
-    fx = -0.765
-    fz = coffin_top(fx, 0.0)
-    p.add(ellipsoid((fx, 0, fz - 0.005), (0.07, 0.085, 0.04), n=14, rings=6, axis=V((0, 0, 1)), ref=V((1, 0, 0))), M["gold"], "root")
-    p.add(ellipsoid((fx + 0.005, 0, fz + 0.035), (0.012, 0.02, 0.014), n=8, rings=4), M["gold"], "root")
-    p.add(tube([((fx + 0.07, 0, fz + 0.005), 0.014, 0.012), ((fx + 0.12, 0, fz + 0.012), 0.012, 0.011)], sub=1, n=8,
-               ref=V((0, 0, 1))), M["blue"], "root")
-    for sy in (-1, 1):  # the eyes, black outlined
-        p.add(ellipsoid((fx - 0.02, sy * 0.032, fz + 0.03), (0.01, 0.017, 0.006), n=8, rings=3), M["black"], "root")
-    # The arms crossed on the chest, the fists at the shoulders.
-    for sy in (-1, 1):
-        sh = V((-0.44, sy * 0.19, coffin_top(-0.44, sy * 0.78)))
-        el = V((-0.22, sy * 0.15, coffin_top(-0.22, sy * 0.65) + 0.004))
-        fist = V((-0.38, -sy * 0.1, coffin_top(-0.38, -sy * 0.41) + 0.016))
-        p.add(tube([(sh, 0.03, 0.016), (el, 0.03, 0.016), (fist + V((0.03, sy * 0.02, -0.004)), 0.027, 0.015)], sub=3, n=8,
-                   ref=V((0, 0, 1))), M["skin"], "root")
-        p.add(ellipsoid(fist, (0.034, 0.03, 0.02), n=8, rings=4), M["skin"], "root")
-    return p
-
-
-def coffin_lid_motion(t):
-    """4x4 for the lid at t 0..1: a rattle at the seal, lifted and pushed back off the case, down on the floor behind
-    it, tilted against the case's back."""
-    if t < 0.15:
-        return Matrix.Translation(V((0, 0, 0.006 * math.sin(math.pi * t / 0.15))))
-    u = ease_out((t - 0.15) / 0.85)
-    slide, drop = smoothstep(0.0, 0.6, u), smoothstep(0.6, 1.0, u)  # it clears the case's back before it drops
-    lift = 0.1 * math.sin(math.pi * slide)
-    back = V((0.04 * u, 0.52 * slide, -(COFFIN_RIM - 0.061) * drop + lift))
-    tilt = rot(x=-14 * drop, z=6 * u).to_4x4()
-    pivot = V((0, 0, COFFIN_RIM))
-    return Matrix.Translation(back) @ about(pivot, tilt.to_3x3())
-
-
-def build_coffin(b, M, opening=1.0, cursed=False):
-    """An anthropoid coffin of varnished wood lying on the floor, head to the left: its lid a figure with a wig, a gilt
-    face, a collar, crossed arms and a column of text. Opening it, the lid rattles, lifts, is pushed back off and lies
-    against the back of the case, the inside black with resin. A cursed one (the tomb curse) has its texts in red: the
-    column on the lid, the band round the case."""
-    coffin_case(b, M)
-    merge_moved(b, coffin_lid(M, cursed), coffin_lid_motion(opening))
-
-
 # ---------------------------------------------------------------- linen bundle (plan kill-drop-bundle)
 
 BUNDLE_HALF = 0.24  # half the side of the square of cloth, unfolded, before BUNDLE_SCALE
@@ -741,8 +512,8 @@ def build_bundle(b, M, opening=1.0):
     merge_moved(b, p, Matrix.Diagonal(V((BUNDLE_SCALE, BUNDLE_SCALE, 1.0, 1.0))))  # about a third of the chest's footprint
 
 
-BUILDERS = {"coffer": build_coffer, "basket": build_basket, "canopic": build_canopic, "jar": build_jar, "table": build_table,
-            "coffin": build_coffin, "bundle": build_bundle}
+BUILDERS = {"coffer": build_coffer, "basket": build_basket, "jar": build_jar, "table": build_table,
+            "bundle": build_bundle}
 _MATS = {}
 
 
@@ -773,8 +544,6 @@ def build(bake=True, tex_dir=None, only=None):
         if bake:
             out = tex_dir or bpy.app.tempdir or "/tmp"
             stem = "container_" + name
-            if name == "coffin":
-                bake_cursed(obj, out)
             tex = common.bake_texture(obj, os.path.join(out, stem + ".png"), TEX_SIZE, "item_" + stem, ao_distance=0.12)
             common.use_baked_material(obj, tex)
             obj["texture"] = tex.name
@@ -789,24 +558,6 @@ def build(bake=True, tex_dir=None, only=None):
             print("container_table: item lift {:.2f}".format(TABLE_TOP * UNITS_PER_M))
         objs[name] = obj
     return objs
-
-
-def bake_cursed(obj, out):
-    """container_coffin_cursed.png: the coffin's texture on the same UVs with the execration text on the lid (the
-    engine fades it in close by, plan tomb-curse-containers)."""
-    M = materials_cache()
-    copy = obj.copy()
-    copy.data = obj.data.copy()
-    obj.users_collection[0].objects.link(copy)
-    for name in ("coffin_text", "coffin_frieze"):
-        slot = list(copy.data.materials).index(M[name])
-        copy.data.materials[slot] = M[name + "_cursed"]
-    common.bake_texture(copy, os.path.join(out, "container_coffin_cursed.png"), TEX_SIZE, "item_container_coffin_cursed",
-                        ao_distance=0.12)
-    data = copy.data
-    bpy.data.objects.remove(copy)
-    bpy.data.meshes.remove(data)
-    bpy.context.view_layer.update()
 
 
 def write_frames(obj, path, g, name):

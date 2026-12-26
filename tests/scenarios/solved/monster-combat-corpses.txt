@@ -1,6 +1,6 @@
 # Monster combat (plan monster-combat): a corpse stays until looted, also after the party leaves the map and comes
 # back (MM6's way); the debug respawn brings the map's monsters back.
-# 15 monsters: the ooze and the ushabti are in the test region since plan monster-resistances.
+# 15 monsters: the ooze and the withered keeper are in the test region since plan monster-resistances.
 map test-region
 size 320x180
 at 118 222

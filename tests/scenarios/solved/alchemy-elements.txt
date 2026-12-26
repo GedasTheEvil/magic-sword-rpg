@@ -1,5 +1,5 @@
 # Plan alchemy-elements: an expert brews the element essences, a resistance potion and the oils in the grid, drinks (the
-# bottles on the portrait, the Stats page), and a sword with the Wasting oil drains a mummy.
+# bottles on the portrait, the Stats page), and a sword with the Wasting oil drains a withered man (the mummy went with plan dungeon-crawl-cleanup).
 map test-region
 at 120 164
 face 0

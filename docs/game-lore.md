@@ -74,8 +74,8 @@ force whose traces lie under the myths. To decide with the story.
 | knights, monks | Christian orders | people, not monsters: foes, allies, traders |
 
 The dungeon-crawl desert animals (cobras, scorpions, camel spiders, baboons, the sand worm) live in
-[the south-east land](#the-south-east-land), under new names of our own; its gods, tomb dead and tomb furniture
-(Anubis, mummies, ushabti, canopic jars) are not in this world (the user, 2026-12-20; plan
+[the south-east land](#the-south-east-land), under names of our own; its gods, tomb dead and tomb furniture
+are not in this world (the user, 2026-12-20; plan
 [dungeon-crawl-cleanup](plan/dungeon-crawl-cleanup.tooling.draft.opus.md)).
 
 ## The invitation

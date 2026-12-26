@@ -112,7 +112,7 @@ a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state
 | afraid | bog ghost 25 % | rest, Steady Mind, temple |
 | poisoned | two drinks (Essence of poison, Poison oil); its monsters stand on no shipped map | Antidote, herb woman, temple |
 | diseased | bog walker 15 % | herb woman, temple |
-| cursed | **nothing** (the mummy priest is on no map) | temple |
+| cursed | **nothing** (no monster on a map then) | temple |
 | insane, paralysed, stoned | **nothing** | temple |
 | unconscious, dead | health | healing, rest; temple |
 

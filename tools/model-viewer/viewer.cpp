@@ -130,14 +130,14 @@ std::string gShotDir;
 std::vector<int> gShotFrames; // empty: all
 
 // Returns the filename with its directory stripped but extension kept,
-// e.g. "media/models/monsters/constructs/anubis.md3" -> "anubis.md3". Distinct from FileStem()
+// e.g. "media/models/monsters/animals/baboon.md3" -> "baboon.md3". Distinct from FileStem()
 // (which also strips the extension, for the window title's own use).
 std::string Basename(const std::string& path) {
 	std::size_t slash = path.find_last_of("/\\");
 	return (slash == std::string::npos) ? path : path.substr(slash + 1);
 }
 
-// "media/models/monsters/constructs/anubis.md3" -> "anubis".
+// "media/models/monsters/animals/baboon.md3" -> "baboon".
 std::string FileStem(const std::string& path) {
 	std::size_t slash = path.find_last_of("/\\");
 	std::string base = (slash == std::string::npos) ? path : path.substr(slash + 1);
@@ -148,8 +148,8 @@ std::string FileStem(const std::string& path) {
 }
 
 // The stem of the model whose clip this file is: the shortest cut of the stem at a '_' that names a .md3 in the same
-// directory, or the whole stem. "anubis_att" -> "anubis", "egg_cluster_die" -> "egg_cluster",
-// "decor_osiris" -> "decor_osiris" (there is no decor.md3), "ankh" -> "ankh".
+// directory, or the whole stem. "baboon_att" -> "baboon", "egg_cluster_die" -> "egg_cluster",
+// "tree_oak" -> "tree_oak" (there is no tree.md3), "altar" -> "altar".
 std::string BaseStem(const std::string& modelPath) {
 	const std::filesystem::path dir = std::filesystem::path(modelPath).parent_path();
 	std::string stem = FileStem(modelPath);
@@ -209,8 +209,8 @@ std::string ModelFolder(const std::string& modelPath) {
 
 // The textures that fit a model, in media/textures/<folder>/ (<folder>: ModelFolder, the same group):
 //   1. <stem>.png, the file's own (decorations, items, a clip with a texture of its own)
-//   2. <base>.png, the texture its clips share (media/models/monsters/constructs/anubis_att.md3 -> anubis.png)
-//   3. <base>_*.png, the variants that reuse the model (anubis_boss, rat_giant, key_blue), sorted
+//   2. <base>.png, the texture its clips share (media/models/monsters/animals/baboon_att.md3 -> baboon.png)
+//   3. <base>_*.png, the variants that reuse the model (cobra_giant, rat_giant, key_blue), sorted
 // Empty when none exists.
 std::vector<std::string> TextureCandidates(const std::string& modelPath) {
 	const std::filesystem::path dir = std::filesystem::path(MEDIA_DIR "textures") / ModelFolder(modelPath);
@@ -267,7 +267,7 @@ int LoadCurrentTexture() {
 // called once from main() for the initial model, and again from
 // KeyPressed() on every [space] cycle. Resets the loop timer and stats;
 // deliberately leaves gDurationSeconds/gYawDeg/gPitchDeg untouched.
-// Keeps the picked texture when the new clip has it too (anubis_boss stays on through the clips).
+// Keeps the picked texture when the new clip has it too (cobra_giant stays on through the clips).
 void ApplyLoadedModel(const std::string& path) {
 	const std::string previousTexture = gTextureIndex < gTexturePaths.size() ? gTexturePaths[gTextureIndex] : "";
 	gStatModelName = Basename(path);
@@ -494,7 +494,7 @@ void NextClip() {
 	}
 	// size() <= 1, not empty(): ScanSiblingModels never returns an empty
 	// vector (it degrades to {modelPath} on failure/no-match), so a lone-model
-	// group (e.g. ankh.md3, sphinx.md3) would otherwise reload the same file on
+	// group (e.g. altar.md3, bench.md3) would otherwise reload the same file on
 	// every press -- redundant I/O, a pointless Compile() (leaking a display-list
 	// set per press) and a visible progress-bar reset.
 	if (gSiblingModelPaths.size() <= 1)
@@ -692,8 +692,8 @@ int main(int argc, char* argv[]) {
 	// Sibling-group discovery: scanned exactly once, from the path
 	// the user actually typed, and never rescanned. gCurrentSiblingIndex is found by Basename comparison so it
 	// doesn't matter whether modelPath and the scanned entries are spelled
-	// identically (e.g. "./media/models/monsters/constructs/anubis.md3" vs
-	// "media/models/monsters/constructs/anubis.md3").
+	// identically (e.g. "./media/models/monsters/animals/baboon.md3" vs
+	// "media/models/monsters/animals/baboon.md3").
 	gSiblingModelPaths = ScanSiblingModels(modelPath);
 	gCurrentSiblingIndex = 0;
 	for (std::size_t i = 0; i < gSiblingModelPaths.size(); ++i) {

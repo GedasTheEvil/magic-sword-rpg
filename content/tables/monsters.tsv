@@ -5,7 +5,8 @@
 # model's; size: the largest dimension in metres; facing: degrees that turn the model to look forward; speed: metres a
 # second; resist_*: percent of that damage type ignored, 0 to 100 (100 immune; plan monster-resistances); box: what blocks the party while it lives, as decor.tsv's (metres at its
 # size; empty: the box round the model). Combat numbers: first MM-like guesses, tuned with the combat plan.
-# Working names (Scorpion, Mummy...) until game-lore.md gives the reused models names of this world.
+# The scorpions, camel spiders, cobras, sand worms, baboons, the egg cluster and the water lily are of the south-east land
+# (game-lore.md; plan dungeon-crawl-cleanup), on no shipped map yet; their numbers are guesses, to tune there.
 # Behaviour (plan monster-combat, design.md Combat): temper peaceful, territorial or hostile (default); nerve reckless
 # (default), wary (flees below 25 % health) or coward (below 50 %); sight: metres it notices the party within (default
 # 15); reach: metres its bite reaches, from its edge to the party's (default 1.5); gold: dice its corpse gives; flies:
@@ -41,25 +42,24 @@ bat	Bat	bat	1	bat		1.2			8	2	5	1d4	5	12			5									hostile	wary	20	1.3	1d4	yes	
 bat_giant	Giant bat	bat	2	bat	bat_giant	1.8			20	4	9	1d8	5.5	40			7									hostile	wary	22	1.6	2d4	yes	6															yes	
 bat_vampire	Vampire bat	bat	3	bat	bat_vampire	2.4			40	8	14	2d6	6	120			10		5							hostile	reckless	25	1.8	3d6	yes	6							weak 20%	2d6	10	air	Shriek				yes	
 scorpion	Scorpion	scorpion	1	scorpion		1.5			25	8	10	2d4	3	60		5										territorial	reckless	10	1.5	2d6		3							poisoned 25%									
-camel_spider	Camel spider	camel_spider	1	camel_spider		1.5			20	5	9	1d8	4.5	45												hostile	coward	15	1.4	1d8		5							poisoned 15%									
+scorpion_giant	Giant scorpion	scorpion	2	scorpion	scorpion_giant	2.2			48	12	14	3d4	3	130		10										territorial	reckless	10	1.5	4d6		3							poisoned 30%									
+scorpion_queen	Scorpion queen	scorpion	3	scorpion	scorpion_queen	2.8			90	18	19	3d6	3	300		15										hostile	reckless	15	2	8d6		3							poisoned 40%									
+camel_spider	Small camel spider	camel_spider	1	camel_spider	camel_spider_tiny	0.8			10	3	5	1d4	4.5	20												hostile	coward	15	1.2	1d4		5							poisoned 10%									
+camel_spider_grown	Camel spider	camel_spider	2	camel_spider		1.5			20	5	9	1d8	4.5	45												hostile	coward	15	1.4	1d8		5							poisoned 15%									
+camel_spider_mother	Mother of camel spiders	camel_spider	3	camel_spider	camel_spider_mother	2.4			60	10	15	3d4	4.5	190												hostile	reckless	18	1.9	4d8		5							poisoned 25%									
 cobra	Cobra	cobra	1	cobra		2		coiled	18	4	10	1d8	2.5	50												territorial	reckless	8	2	1d10									poisoned 30%								yes	
-crocodile	Crocodile	crocodile	1	crocodile		3.5			60	15	14	3d4	3	150				10								territorial	reckless	10	2.5	2d10		3															yes	
-hippo	Hippo	hippo	1	hippo		3.5			90	12	16	3d6	3	220				10								territorial	reckless	12	2.8	3d10		5															yes	
-scarab	Scarab	scarab	1	scarab		1		roller	15	12	6	1d6	2	35					5							hostile	reckless	12	1	1d6		3																
+cobra_giant	Giant cobra	cobra	2	cobra	cobra_giant	3		coiled	40	7	14	2d6	2.5	120												territorial	reckless	10	2.5	2d10									poisoned 40%								yes	
+cobra_red	Red cobra	cobra	3	cobra	cobra_red	3.6		coiled	75	11	19	3d6	2.5	280												hostile	reckless	14	2.8	4d10									poisoned 50%								yes	
 worm	Sand worm	worm	1	worm		4		sand_burrower	70	5	14	2d8	2	180					15							territorial	reckless	15	3	3d10																		
-mummy	Mummy	mummy	1	mummy		1.8		entombed	40	10	12	2d6	1.5	120					10							hostile	reckless	15	1.6	4d10			yes													40% 2		
-mummy_priest	Mummy priest	mummy	2	mummy_priest		1.9		entombed_ranged	70	12	18	2d8	1.5	300					12							hostile	reckless	18	1.8	6d10			yes						cursed 15%							60% 3		
-anubis	Jackal statue	anubis	1	anubis		2.4		ranged	120	30	22	3d8	2	500	50	10			20							territorial	reckless	15	2.2	10d10																100% 4		
+worm_ringed	Ringed sand worm	worm	3	worm	worm_ringed	6		sand_burrower	160	12	22	4d8	2	600					25							hostile	reckless	20	4	8d10																		
 baboon	Baboon	baboon	1	baboon		1.4		thrower	30	6	12	1d10	4	90		5										territorial	coward	15	1.4	1d10		6															yes	
-babi	Baboon king	babi	1	babi		2.2		thrower	150	18	25	4d6	4.5	700		15										hostile	reckless	20	2	10d10		4															yes	
+baboon_king	Baboon king	baboon	3	baboon_king		2.2		thrower	150	18	25	4d6	4.5	700		15										hostile	reckless	20	2	10d10		4															yes	
 egg_cluster	Egg cluster	egg_cluster	1	egg_cluster		0.8			10	0	0	0	0	5												peaceful	reckless	5	0.8																			
 ooze	Ooze	ooze	1	egg_cluster	ooze	1.2			30	0	8	1d6	0	70	100					100						hostile	reckless	9	1.8	1d10					10					1d8	6	body	Spittle		10			
 plant	Thorn bush	plant	1	plant		1.5	180		25	6	10	1d8	0	50				5								hostile	reckless	9	1.8											1d8	8	poison	Volley of thorns	poisoned 25%				
 lotus	Water lily	lotus	1	lotus		1.2		floating	20	4	10	1d6	0	45		5		15								territorial	reckless	4	1.6																			
 mimic	Mimic chest	mimic	1	mimic		1		ambush	35	10	14	2d6	2	120												territorial	reckless	2	1.4	4d10																		
 mimic_cursed	Cursed mimic chest	mimic	2	mimic_cursed		1.2		ambush_hop	60	14	20	3d6	2.5	250												territorial	reckless	3	1.6	8d10																		
-mimic_jar	Mimic jar	mimic_jar	1	mimic_jar		0.8		ambush	20	8	10	1d8	2	70					5							territorial	reckless	2	1.2	3d10																		
-ushabti	Clay figure	ushabti	1	ushabti		0.9		floating	25	12	10	1d8	2	60	50	15			10							hostile	reckless	12	1.2	2d10		3																
 villager	Villager	villager	1	young_woman_1		1.75		villager	12	1	3	1d4	2.5	15												hostile	wary	15	1.5	1d10		0														10% 1		
 baltic_guard	Guard	baltic_guard	1	baltic_guard_1		1.84		villager	60	10	12	2d6	3	150												hostile	reckless	35	1.6	3d6		0								2d4	25					40% 2		
 leitis_guard	Leitis	leitis_guard	1	leitis_1		1.88		villager	160	28	24	4d6	3.2	600												hostile	reckless	35	2.2	8d10		0			5											60% 3		

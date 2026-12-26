@@ -5,7 +5,7 @@
           exec(open(p).read(), g); g["build"]()          # then g["export"]()
     CLI:  blender -b --python tools/blender/models/baboon.py -- [--boss] [--export | --export-climb | --measure]
           (--measure prints the coal per ranged frame: the release, RangedRules; BABOON_LADDER=1 adds a ladder
-          stand-in for review renders of the climb; --boss or BABOON_BOSS=1: Babi, see below)
+          stand-in for review renders of the climb; --boss or BABOON_BOSS=1: the baboon king, see below)
 
 Blender space: Z up, units metres, the baboon faces +Y (game uses rotA = 180), its right side is +X.
 Built like rat.py: one loft from the rump to the head over a hips, a chest and a head bone, the four legs by
@@ -13,8 +13,7 @@ two-bone IK towards foot targets (planted on the floor, in body space or at worl
 an FK chain (up from the rump, a kink, then hanging in an arc). The silver mane is a second, wider loft over the
 shoulders, the neck and the crown, its belly side buried in the body, with cheek tufts framing the pink-red face; a long
 dog-like muzzle, small close-set eyes under a heavy brow, long upper fangs (the lower jaw on a hinge), a red rump pad.
-The coal is a rigid prop on its own bone in the right hand, scaled to zero where it is not held (as anubis.py drops its
-sceptre bone). Every frame is lifted so the lowest vertex (tail and coal excluded) touches the floor (numpy skinning).
+The coal is a rigid prop on its own bone in the right hand, scaled to zero where it is not held (a dropped prop bone). Every frame is lifted so the lowest vertex (tail and coal excluded) touches the floor (numpy skinning).
 Clips (the engine plays ~14 fps):
   walk 16 (the reference, loops: two cycles of a quick trot on the palms, long strides, the shoulders rolling; it covers
   about 0.8 reference sizes a second at 14 fps),
@@ -27,7 +26,7 @@ Clips (the engine plays ~14 fps):
 Numbers the engine reads: --measure prints the ranged release (RangedRules release, releaseY, releaseAhead); the
 build prints climbRise and climbGrip (shares of the reference clip's frame 0 height, computed for KIND_SCALE).
 One texture, baboon.png (1024x1024).
-Babi, the baboons' boss (plan babi-boss), --boss: the same build reshaped and its own files, babi*.md3 and babi.png: a
+The baboon king, the third tier, --boss: the same build reshaped and its own files, baboon_king*.md3 and baboon_king.png: a
 heavier mane (wider, down to the loins, longer and more locks), bigger cheek tufts, a blood-red face and darker fur;
 authored for KIND_SCALE 48 (twice the baboon's). His attack (_att, 20) rears with both hands over the head, slams them
 down on the floor in front and lunges into a bite (the two-handed blow and the heavy bite of the plan); he has a leap
@@ -85,7 +84,7 @@ COL = {
     "ember_hi": (1.0, 0.80, 0.30),
 }
 
-# Babi (--boss): a blood-red face, darker fur, a paler, heavier silver mane.
+# The baboon king (--boss): a blood-red face, darker fur, a paler, heavier silver mane.
 BOSS_COL = {
     "fur_belly": (0.22, 0.19, 0.15),
     "fur_flank": (0.14, 0.12, 0.095),
@@ -100,7 +99,7 @@ BOSS_COL = {
     "brow": (0.36, 0.03, 0.03),
     "eye": (0.65, 0.30, 0.02),
 }
-MANE_GROW, LOCK_GROW, HEM_LOCKS, TUFT_GROW = 1.0, 1.0, 26, 1.0  # Babi's: use_boss
+MANE_GROW, LOCK_GROW, HEM_LOCKS, TUFT_GROW = 1.0, 1.0, 26, 1.0  # the baboon king's: use_boss
 
 UP, FWD, X = V((0, 0, 1)), V((0, 1, 0)), V((1, 0, 0))
 DZ = 0.04  # the body, head and mane sit this much higher than their literal coordinates (the legs' length)
@@ -878,7 +877,7 @@ DIE = [
     (27, dict(tflop=1.0, roll=-100, x=-0.22, z=-0.12, flex_p=-8, hp=-14, hr=-15, jaw=14, plant=0, fplant=0, flail=0.0, fphase=3.8, tcurl=40, curl=0.4)),
 ]
 
-# Babi's attack (--boss, loops): rears with both hands high over the head and a roar (4..7), slams them down on the floor
+# The baboon king's attack (--boss, loops): rears with both hands high over the head and a roar (4..7), slams them down on the floor
 # in front of him (10, held to 11: the two-handed blow), then lunges with the jaw wide open (14) and snaps (16).
 ATTACK_BOSS = [
     (0, {}),
@@ -897,7 +896,7 @@ ATTACK_BOSS = [
     (20, {}),
 ]
 
-# Babi's leap (--boss, plays once and holds the landing): a crouch, the spring off the hind legs, tucked in the air with
+# The baboon king's leap (--boss, plays once and holds the landing): a crouch, the spring off the hind legs, tucked in the air with
 # the hands reaching forward, the landing on the hands first; the engine lifts and moves the body.
 JUMP = [
     (0, {}),
@@ -1168,17 +1167,17 @@ def measure():
 
 
 def export(models_dir=None, clips=None):
-    """Write media/models/monsters/<NAME>{,_att,_att_ranged,_die,_idle,_climb}.md3 (Babi's also _jump) from the built
+    """Write media/models/monsters/<NAME>{,_att,_att_ranged,_die,_idle,_climb}.md3 (the king's also _jump) from the built
     objects."""
     common.export_files(bpy.data.objects["baboon_new"], bpy.data.objects["baboon_rig"], NAME, clips or CLIPS, "monsters", models_dir)
 
 
 def use_boss():
-    """Babi (plan babi-boss): his palette, a heavier mane, his attack and leap, his files and scale."""
+    """The baboon king: his palette, a heavier mane, his attack and leap, his files and scale."""
     global NAME, BOSS, KIND_SCALE, MANE_GROW, LOCK_GROW, HEM_LOCKS, TUFT_GROW, MANE_KEYS
     if BOSS:
         return
-    NAME, BOSS, KIND_SCALE = "babi", True, 48
+    NAME, BOSS, KIND_SCALE = "baboon_king", True, 48
     COL.update(BOSS_COL)
     MANE_GROW, LOCK_GROW, HEM_LOCKS, TUFT_GROW = 1.18, 1.7, 38, 1.3
     # Wider and fuller, its hem farther back over the loins.
