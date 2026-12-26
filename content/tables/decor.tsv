@@ -226,3 +226,8 @@ board_fence_long	Board fence	board_fence_long	town_fences			8 0.2 1.3
 rail_fence	Rail fence	rail_fence	town_fences			4 0.2 1.0
 rail_fence_long	Rail fence	rail_fence_long	town_fences			8 0.2 1.0
 horse_rail	Horse rail	horse_rail	town_fences			3.4 0.3 1.2; 2.5 0.6 0.65 0 -0.37
+# The Order's market cross and a tanner's rack of hides (plan ritterburg-quarters, town_props.py too): the cross blocks with its
+# steps, two steps up, and its shaft.
+market_cross	Market cross	market_cross	town_order			1.7 1.7 0.2; 1.15 1.15 0.42; 0.62 0.62 3.9
+hide_rack	Hides	hide_rack	town_order			3.7 0.3 1.9
+market_table_eggs	Eggs and mushrooms	market_table_eggs	town_order			2.2 0.85 1.1

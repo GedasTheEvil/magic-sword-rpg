@@ -636,6 +636,12 @@ ROSTER = {
         face=dict(skin="#d8a482", eye="#5a8292", hair="#844a28", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.05,
                   cloth="#46583e", trim="#2c2c26", bg="#6e7a70", female=False),
         height=1.76, walker=False),
+    "veit": dict(  # the mason's boy, about 9: red-brown hair as Eckart's, round (Linas' model; plan ritterburg-quarters)
+        macros=dict(people="germanic", gender=1.0, age=0.16, muscle=0.5, weight=0.52,
+                    targets={"head/head-round": 0.5}),
+        face=dict(skin="#eabfa0", eye="#6a7a86", hair="#8a5432", hair_style="short", hair_asset="short04", beard=None, brow=0.7,
+                  cloth=LINEN, trim=RED_TRIM, bg="#8a8464", female=False),
+        height=1.3, walker=False),
     "gisela": dict(  # a merchant's daughter, about 20: golden blonde braids, a wine red dress
         macros=dict(people="germanic", gender=0.0, age=0.41, muscle=0.44, weight=0.45, cupsize=0.52, firmness=0.55,
                     targets={"head/head-oval": 0.6, "chin/chin-prominent-incr": 0.15}),

@@ -66,6 +66,8 @@ class AnimatedModel {
 	// Draws from a vertex buffer from now on and frees frames 1.. of the vertex data, unless keepFrames (Vertex of
 	// any frame).
 	void Compile(bool keepFrames = false);
+	// After Compile: the bounding sphere, its middle x, y, z and its radius, in the model's frame.
+	[[nodiscard]] const std::array<float, 4>& Bound() const { return bound; }
 	// A mesh already loaded (loadClips): its frames are taken over.
 	void Adopt(Md3Mesh&& loaded) { mesh = std::move(loaded); }
 	// A building's detail (plan building-detail-textures), before Compile: its vertices split and their attributes for

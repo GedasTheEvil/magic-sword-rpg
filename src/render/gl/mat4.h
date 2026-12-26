@@ -52,4 +52,8 @@ struct WindowPoint {
 [[nodiscard]] std::optional<WindowPoint>
 project(Vec3 obj, const Mat4& modelView, const Mat4& projection, const std::array<int, 4>& viewport);
 
+// Whether a sphere (its centre in eye space) lies wholly past one of the four sides of a perspective projection's view:
+// nothing of it is seen (plan ritterburg-quarters).
+[[nodiscard]] bool besideView(const Mat4& perspective, const Vec4& centre, float radius);
+
 #endif

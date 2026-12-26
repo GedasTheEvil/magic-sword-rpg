@@ -156,3 +156,11 @@ project(Vec3 obj, const Mat4& modelView, const Mat4& projection, const std::arra
 		ndc[i] = clip[i] / clip[3] * 0.5 + 0.5;
 	return WindowPoint{ndc[0] * viewport[2] + viewport[0], ndc[1] * viewport[3] + viewport[1], ndc[2]};
 }
+
+bool besideView(const Mat4& perspective, const Vec4& centre, float radius) {
+	// A side plane goes through the eye: across * scale = depth, `scale` the projection's (1 / tan of half the angle).
+	const auto past = [&centre, radius](float across, float scale) {
+		return std::fabs(across) * scale + centre.z > radius * std::hypot(scale, 1.f);
+	};
+	return past(centre.x, perspective.at(0, 0)) || past(centre.y, perspective.at(1, 1));
+}

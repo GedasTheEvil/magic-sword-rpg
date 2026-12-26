@@ -54,6 +54,7 @@ struct Shared {
 		detail; // its tiling detail from close by, null without one (plan building-detail-textures)
 	std::unique_ptr<Texture> edge; // its fieldstones' distance to their joints
 	float reach = 0.f; // metres from its middle to its farthest corner along the ground, at scale 1
+	float height = 0.f; // metres from its origin to its top, at scale 1
 };
 
 constexpr size_t NO_PLANT = SIZE_MAX;

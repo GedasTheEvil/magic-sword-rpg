@@ -1,0 +1,10 @@
+# Veit, the mason Eckart's boy, in Ritterburg's south-east lane (plan ritterburg-quarters). He speaks only Germanic.
+greeting
+I am not hiding. I am standing here, and nobody has found me.
+
+topic lane The lane
+Four gardens, and I know the way into every one. The old widow's has the best pears. The brothers' has only trees and a
+haystack, but it is a good haystack.
+
+topic father His father
+He built that gable. And that one. When I am big I shall build a wall with a hole in it, so that one can get out.

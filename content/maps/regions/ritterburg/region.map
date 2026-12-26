@@ -103,11 +103,9 @@ decor stone_church 323.5 243 yaw 270
 decor well_sweep 302 252 yaw 200
 decor tree_linden 277.5 238.5 yaw 40
 decor tree_linden 316 232.6 yaw 110
-decor tree_linden 341 231 yaw 200
-decor cart 303 238 yaw 250
+decor tree_linden 336.5 230 yaw 200
 decor barrel_stack 274.5 259 yaw 90
 decor barrel 275.2 256.4
-decor cart_hay 283 261.5 yaw 80
 # The townspeople's houses, their gables to the streets, in three colours: the main street from gate to gate, the square, the
 # street to the east gate, the lane under the west wall.
 decor timber_frame_house 282 274 yaw 90
@@ -115,9 +113,9 @@ decor timber_frame_house_ochre 282 283 yaw 90
 decor timber_frame_house 282 292.4 yaw 90
 decor timber_frame_house_red 298 274 yaw 270
 decor timber_frame_house_ochre 298 283 yaw 270
-decor timber_frame_house 266 237 yaw 90
-decor timber_frame_house_red 266 246 yaw 90
-decor timber_frame_house 266 255 yaw 90
+decor merchant_house 266 237 yaw 90
+decor merchant_house 266 246 yaw 90
+decor merchant_house 266 255 yaw 90
 decor timber_frame_house_ochre 277 226 yaw 0
 decor timber_frame_house_red 303 226 yaw 0
 decor timber_frame_house 312 226 yaw 0
@@ -130,48 +128,45 @@ decor timber_frame_house_red 323 266.2 yaw 180
 decor timber_frame_house 332 266.2 yaw 180
 decor timber_frame_house_ochre 341 266.2 yaw 180
 decor timber_frame_house_red 236 214 yaw 90
-decor timber_frame_house 236 223 yaw 90
+decor timber_frame_cottage 236 223 yaw 90
 decor timber_frame_house_ochre 236 241 yaw 90
-decor timber_frame_house 236 250 yaw 90
+decor timber_frame_cottage_ochre 236 250 yaw 90
 decor timber_frame_house_red 236 259 yaw 90
 decor timber_frame_house_ochre 236 277 yaw 90
-decor timber_frame_house 236 286 yaw 90
-decor timber_frame_house_red 252 221 yaw 270
-decor timber_frame_house 252 238 yaw 270
+decor timber_frame_cottage 236 286 yaw 90
+decor timber_frame_cottage_ochre 252 221 yaw 270
+decor timber_frame_cottage 252 238 yaw 270
 decor timber_frame_house_ochre 252 278 yaw 270
-decor timber_frame_house_red 252 287 yaw 270
+decor timber_frame_cottage_ochre 252 287 yaw 270
 # The stable inside the south gate, its door to the street: the coach to Kernavė.
-decor stable 298.6 294.4 yaw 270
+decor stable_germanic 298.6 294.4 yaw 270
 # The Order's tithe barn and granary in the north-east corner; yards, gardens and trees behind the houses.
-decor barn 324 206.5 yaw 0
-decor granary 342 207 yaw 300
-decor haystack 311 206 yaw 0
-decor cart_hay 334 212 yaw 120
-decor barrel_stack 315 212.5 yaw 20
-decor barrel_stack 304 279 yaw 0
-decor cart 327 285.5 yaw 100
-decor tree_linden 324 292 yaw 20
+decor barn_germanic 324 206.5 yaw 0
+decor storehouse_germanic 342 207 yaw 300
+decor haystack 315.5 203 yaw 0
+decor cart_hay 332.5 208.5 yaw 170
+decor barrel_stack 314 210.5 yaw 90
+decor barrel_stack 303 282 yaw 90
+decor cart 347.6 286.3 yaw 270
 decor haystack 348 278 yaw 0
 decor tree_linden 272 287 yaw 75
 decor cart 270 280 yaw 200
 decor barrel_stack 275 296 yaw 0
 decor tree_linden 259 250 yaw 130
 decor barrel 258.5 243
-decor haystack 257 262 yaw 0
-decor tree_linden 269 220 yaw 10
-decor barrel_stack 259 235 yaw 0
+decor haystack 252 260 yaw 0
+decor tree_linden 273.5 219.7 yaw 10
+decor barrel_stack 260.8 241.5 yaw 90
 decor flower_bed_long 286.8 278.5 yaw 90
 decor flower_bed_long 293.2 278.5 yaw 90
 decor flower_bed_long 286.8 212 yaw 90
 decor flower_bed_long 293.2 212 yaw 90
 decor flower_bed 279 234.5
-decor flower_bed 306.5 246.5
-decor cart 240.5 232 yaw 350
-decor barrel_stack 233 232 yaw 90
-decor tree_linden 235 268 yaw 30
-decor haystack 233.5 205 yaw 0
-decor barrel_stack 346 248 yaw 90
-decor tree_linden 346 222 yaw 300
+decor cart 235.2 235.8 yaw 270
+decor barrel_stack 236.2 228.3 yaw 0
+decor tree_linden 236 271.3 yaw 30
+decor haystack 231.5 208.6 yaw 0
+decor barrel_stack 350 236 yaw 90
 # The post mill on its rise south-west of the town, open to the wind.
 decor windmill_post 226 372 yaw 30
 decor cart_hay 237 379 yaw 280
@@ -214,8 +209,8 @@ walker eckart 284 256 path 283,232
 walker gisela 297.5 244.5 radius 4
 walker trude 299.5 254.5 path 309,258;338,258
 walker walburga 308.5 236.5 radius 2.5
-walker frowin 326 215 path 340,218;341,246
-walker tilman 244 206 path 244,284
+walker frowin 326 212.5 path 326,217;341,217;341.6,246
+walker tilman 235.5 232.2 path 244,232.3;244,284
 walker ottilie 256.5 267 radius 3
 # By the church (plan monk-walker): Brother Anno along its south side, the novice Kuno sweeping before it.
 walker anno 313 253.5 path 338,253.5
@@ -224,7 +219,7 @@ walker kuno 308.5 247.5 radius 2
 # The conquered Balts of the village outside the east gate, who speak Baltic.
 walker vaisnoras 398 274 path 414,279
 walker girdene 437 280 radius 3
-walker mante 452 289 path 426,279;392,266
+walker mante 452 289 path 426,279;392,266;364.5,263.4
 walker jogaudas 431 276 radius 6
 
 # Life: hens and dogs in the yards, sparrows on the square, crows over the castle and the fields, cows and goats on the
@@ -239,6 +234,296 @@ monster crow 262 176 count 3 radius 5 wander 8
 monster crow 352 358 count 3 radius 6 wander 8
 monster cow 478 262 count 3 radius 4 wander 5
 monster goat 398 300 count 3 radius 3 wander 4
+
+# ---- the quarters (plan ritterburg-quarters): the market, the craftsmen's lane, the gardens, the tithe yard, the south-east
+# quarter. Boards: 4 m and 2 m pieces end to end, often running into a wall; every yard has one way in.
+# The market (Gisela: "you can hardly cross it"): five stalls west and south of the well, the merchants' doors, the armoury's and
+# the main street free; the market cross with the Order's mark by the street.
+decor market_stall_cloth 276.6 241.5 yaw 90
+decor market_stall_food 276.6 250.5 yaw 90
+decor market_stall_wares 280.5 259.6 yaw 180
+decor market_stall_food 299 261.4 yaw 180
+decor market_stall_cloth 306 261.6 yaw 180
+decor market_cross 297 237.6
+# A sign by every open trade's door, turned to the side people come from: the armoury, the writing room, the merchant Dieter,
+# the Crossed Keys, the church, the stable.
+decor sign_helm 280.6 231 yaw 270
+decor sign_book 299.4 231 yaw 270
+decor sign_scales 318.8 261.8 yaw 90
+decor sign_keys 286.4 271.2
+decor sign_cross 311.2 239.4 yaw 180
+decor sign_horseshoe 295.6 290.2 yaw 180
+# Outside the east gate the market tables of the Baltic women: eggs and mushrooms.
+decor market_table_eggs 362.8 265.6 yaw 188
+decor market_table 366.2 266.4 yaw 195
+
+# The craftsmen's lane under the west wall, west side: the yards closed by boards between the houses, each with its way in. From
+# the north a kitchen garden, the tanners' yard (hides, barrels, oak bark), a garden with a linden, a garden in the corner.
+decor board_fence_long 238 200.7 yaw 90
+decor board_fence 238 206.7 yaw 90
+decor board_fence_short 238 218.1 yaw 90
+decor board_fence 238 228.9 yaw 90
+decor board_fence 238 235.8 yaw 90
+decor board_fence_short 238 245.15 yaw 90
+decor board_fence_short 238 254.85 yaw 90
+decor board_fence 238 264.2 yaw 90
+decor board_fence 238 271.8 yaw 90
+decor board_fence_short 238 281.15 yaw 90
+decor board_fence_long 238 296.1 yaw 90
+decor board_fence 238 302.1 yaw 90
+decor hide_rack 230.2 231.6 yaw 90
+decor hide_rack 233 231.6 yaw 90
+decor woodpile 232 227.8
+# Its east side: gardens behind the cottages, the merchants' back yard.
+decor board_fence_long 253 205 yaw 180
+decor board_fence_long 263 205 yaw 180
+decor board_fence 269 205 yaw 180
+decor board_fence_short 272 205 yaw 180
+decor board_fence 277.2 205 yaw 180
+decor board_fence_long 249 209 yaw 270
+decor board_fence 249 215 yaw 270
+decor rail_fence_long 263 209 yaw 90
+decor rail_fence 263 215 yaw 90
+decor rail_fence_long 255 217.4
+decor rail_fence 261 217.4
+decor rail_fence_long 267 217.4
+decor rail_fence_long 275 217.4
+decor board_fence 249 226.9 yaw 270
+decor board_fence_short 249 233.1 yaw 270
+decor rail_fence_long 255 234.5
+decor rail_fence 261 234.5
+decor board_fence_long 270 221.4 yaw 90
+decor board_fence_long 270 229.4 yaw 90
+decor board_fence_short 269.2 233.4 yaw 90
+decor board_fence 249 243.9 yaw 270
+decor board_fence_long 249 253 yaw 270
+decor board_fence 249 259 yaw 270
+decor board_fence_short 249 262 yaw 270
+decor board_fence_long 253 263
+decor board_fence_long 261 263
+decor board_fence 267 263
+decor board_fence 269 259 yaw 90
+decor board_fence_short 269 262 yaw 90
+decor board_fence 268 241.5 yaw 90
+decor board_fence 268 250.5 yaw 90
+decor board_fence_long 253 271 yaw 180
+decor board_fence_long 263 271 yaw 180
+decor board_fence_long 271 271 yaw 180
+decor board_fence 277 271 yaw 180
+decor board_fence 249 273 yaw 270
+decor board_fence_short 249 282.15 yaw 270
+decor board_fence_long 249 294 yaw 270
+decor board_fence 249 300 yaw 270
+decor board_fence_short 249 303 yaw 270
+decor rail_fence_long 256 286
+decor rail_fence_long 264 286
+decor rail_fence_long 272 286
+decor rail_fence 278 286
+decor board_fence 280 278.5 yaw 90
+decor board_fence_long 280 299.5 yaw 90
+decor woodpile 276.4 220.9
+decor barrel 271.2 224
+decor woodpile 255.8 243.2
+
+# The tithe yard: the Order's barn and store behind boards, its gate before the barn; a garden between it and the main street.
+decor board_fence_long 316 214
+decor board_fence 322 214
+decor board_fence_long 332 214
+decor board_fence_long 340 214
+decor board_fence_long 348 214
+decor board_fence_long 312 198 yaw 270
+decor board_fence_long 312 206 yaw 270
+decor board_fence 312 212 yaw 270
+decor board_fence_long 304 215
+decor board_fence_short 311 215
+decor board_fence 300 212 yaw 270
+decor board_fence_long 300 200.6 yaw 270
+decor barrel_stack 338.6 203.2 yaw 30
+decor cart 346.5 210.5 yaw 300
+# The churchyard and the brothers' herb garden north of the church, inside rails.
+decor rail_fence_long 319 220 yaw 180
+decor rail_fence 325 220 yaw 180
+decor rail_fence_long 335 220 yaw 180
+decor board_fence_short 315 221.4 yaw 270
+decor rail_fence_long 315 233.5 yaw 270
+decor rail_fence 317 237.5
+decor rail_fence_long 339 224 yaw 90
+decor rail_fence_long 339 232 yaw 90
+decor rail_fence_long 339 240 yaw 90
+decor rail_fence 339 246 yaw 90
+decor rail_fence_long 331 248
+decor rail_fence 337 248
+# Under the east wall a smith's cottage and his yard: wood, barrels, a cart to mend.
+decor timber_frame_cottage 347.4 227 yaw 270
+decor board_fence_short 344 222 yaw 270
+decor board_fence_long 348 219 yaw 180
+decor board_fence 344 232.5 yaw 270
+decor board_fence_long 344 241.3 yaw 270
+decor board_fence 344 247.3 yaw 270
+decor board_fence_long 348 249.3
+decor woodpile 348 248
+decor woodpile 350.4 240.5 yaw 90
+decor cart_broken 347.6 243.6 yaw 200
+decor barrel 345.2 232
+
+# The south-east quarter: a lane from the main street round behind the houses to the wall. North of it the gardens of the street to
+# the east gate, south of it two cottages with theirs and the brothers' orchard.
+decor board_fence 318.5 268 yaw 180
+decor board_fence 327.5 268 yaw 180
+decor board_fence 336.5 268 yaw 180
+decor board_fence_long 347.4 268 yaw 180
+decor board_fence_long 311 272 yaw 270
+decor board_fence_long 311 280 yaw 270
+decor rail_fence_long 319 272 yaw 90
+decor rail_fence_long 319 280 yaw 90
+decor rail_fence_long 327 272 yaw 90
+decor rail_fence_long 327 280 yaw 90
+decor rail_fence_long 335 272 yaw 90
+decor rail_fence_long 335 280 yaw 90
+decor board_fence 313 284
+decor board_fence 319 284
+decor board_fence_short 322 284
+decor board_fence 327 284
+decor board_fence_short 330 284
+decor board_fence_long 337 284
+decor board_fence_short 342 284
+decor board_fence 347 284
+decor board_fence_short 350 284
+decor timber_frame_cottage 314 292.5 yaw 180
+decor timber_frame_cottage_ochre 327 292.5 yaw 180
+decor board_fence_long 304 293 yaw 270
+decor board_fence_long 304 301 yaw 270
+decor board_fence 306 289 yaw 180
+decor board_fence 319 289 yaw 180
+decor board_fence 332.5 289 yaw 180
+decor board_fence 336.5 289 yaw 180
+decor board_fence_long 345 289 yaw 180
+decor board_fence 351 289 yaw 180
+decor rail_fence_long 321 293 yaw 90
+decor rail_fence_long 321 301 yaw 90
+decor rail_fence_long 334.5 293 yaw 90
+decor rail_fence_long 334.5 301 yaw 90
+decor tree_linden 339 294 yaw 40
+decor tree_linden 347 293.5 yaw 150
+decor tree_linden 338.8 300.3 yaw 260
+decor tree_linden 346.6 300 yaw 80
+decor woodpile 319 295.2 yaw 90
+decor barrel 332.4 291
+decor haystack 342.8 297
+
+# Horses: the coach to Kernavė south of the stable, its horse in the shafts (3.15 m out of its front, the wagon's yaw + 180), one
+# at the rail between it and the stable's front; in the castle's yard the tall one Lutz met. The main street stays free.
+decor coach 300.2 301.5 yaw 270
+monster horse_harnessed_dark 297.05 301.5 yaw 90
+monster horse_bay 295.15 297.6 yaw 0
+monster horse_dark 281.6 150.6 yaw 60
+
+# The Baltic village: a closed kitchen garden each, wattle, nothing more.
+decor fence 402.79 253.61 yaw 346
+decor fence 406.67 254.57 yaw 346
+decor fence 403.75 249.73 yaw 166
+decor fence 405.69 250.21 yaw 166
+decor fence 407.63 250.69 yaw 166
+decor fence 407.88 253.85 yaw 76
+decor fence 408.36 251.91 yaw 76
+decor fence 402.06 252.39 yaw 256
+decor fence 402.54 250.45 yaw 256
+decor fence 423.03 259.02 yaw 342
+decor fence 426.83 260.26 yaw 342
+decor fence 424.27 255.22 yaw 162
+decor fence 426.17 255.84 yaw 162
+decor fence 428.07 256.46 yaw 162
+decor fence 428.09 259.62 yaw 72
+decor fence 428.71 257.72 yaw 72
+decor fence 422.39 257.76 yaw 252
+decor fence 423.01 255.86 yaw 252
+decor fence 460.46 273.51 yaw 338
+decor fence 464.17 275 yaw 338
+decor fence 461.95 269.8 yaw 158
+decor fence 463.81 270.55 yaw 158
+decor fence 465.66 271.29 yaw 158
+decor fence 465.47 274.45 yaw 68
+decor fence 466.22 272.6 yaw 68
+decor fence 459.9 272.2 yaw 248
+decor fence 460.65 270.35 yaw 248
+decor fence 411.21 287.89 yaw 166
+decor fence 407.33 286.93 yaw 166
+decor fence 410.25 291.77 yaw 346
+decor fence 408.31 291.29 yaw 346
+decor fence 406.37 290.81 yaw 346
+decor fence 406.12 287.65 yaw 256
+decor fence 405.64 289.59 yaw 256
+decor fence 411.94 289.11 yaw 76
+decor fence 411.46 291.05 yaw 76
+decor fence 428.67 297.04 yaw 157
+decor fence 424.99 295.48 yaw 157
+decor fence 427.11 300.72 yaw 337
+decor fence 425.27 299.94 yaw 337
+decor fence 423.43 299.16 yaw 337
+decor fence 423.68 296.01 yaw 247
+decor fence 422.9 297.85 yaw 247
+decor fence 429.2 298.35 yaw 67
+decor fence 428.42 300.19 yaw 67
+decor fence 447.67 304.54 yaw 157
+decor fence 443.99 302.98 yaw 157
+decor fence 446.11 308.22 yaw 337
+decor fence 444.27 307.44 yaw 337
+decor fence 442.43 306.66 yaw 337
+decor fence 442.68 303.51 yaw 247
+decor fence 441.9 305.35 yaw 247
+decor fence 448.2 305.85 yaw 67
+decor fence 447.42 307.69 yaw 67
+decor fence 467.85 312.5 yaw 160
+decor fence 464.09 311.14 yaw 160
+decor fence 466.49 316.26 yaw 340
+decor fence 464.61 315.58 yaw 340
+decor fence 462.73 314.9 yaw 340
+decor fence 462.81 311.73 yaw 250
+decor fence 462.13 313.61 yaw 250
+decor fence 468.45 313.79 yaw 70
+decor fence 467.77 315.67 yaw 70
+
+# The doors of the houses that sell nothing (as plan kernave-north-wall): ten tell whose they are, the others share a text, the Balts
+# outside another.
+door 285.9 283 screen order_town_house yaw 270
+door 285.9 292.4 screen order_town_house yaw 270
+door 294.1 274 screen order_town_house yaw 90
+door 294.1 283 screen order_town_house yaw 90
+door 269.9 237 screen volkmar_house yaw 270
+door 269.9 246 screen salt_merchant_house yaw 270
+door 269.9 255 screen wine_merchant_house yaw 270
+door 312 229.9 screen order_town_house yaw 180
+door 285.9 207.4 screen order_town_house yaw 270
+door 294.1 207.4 screen order_town_house yaw 90
+door 285.9 216.4 screen order_town_house yaw 270
+door 294.1 216.4 screen order_town_house yaw 90
+door 314 262.3 screen order_town_house yaw 0
+door 332 262.3 screen order_town_house yaw 0
+door 341 262.3 screen widow_house yaw 0
+door 239.9 214 screen order_town_house yaw 270
+door 239.9 223 screen tanner_house yaw 270
+door 239.9 241 screen shoemaker_house yaw 270
+door 239.9 250 screen order_town_house yaw 270
+door 239.9 259 screen order_town_house yaw 270
+door 239.9 277 screen order_town_house yaw 270
+door 239.9 286 screen order_town_house yaw 270
+door 248.1 221 screen order_town_house yaw 90
+door 248.1 238 screen order_cooper_house yaw 90
+door 248.1 278 screen order_town_house yaw 90
+door 248.1 287 screen order_town_house yaw 90
+door 403.4 259.43 screen order_village_house yaw 166
+door 423.34 264.54 screen order_village_house yaw 162
+door 459.97 280.05 screen order_village_house yaw 158
+door 410.52 282.41 screen order_village_house yaw 346
+door 428.98 291.2 screen order_village_house yaw 337
+door 447.84 299.02 screen order_village_house yaw 337
+door 467.74 306.98 screen order_village_house yaw 340
+door 343.5 227 screen nailsmith_house yaw 90
+door 314 288.6 screen mason_house yaw 0
+door 327 288.6 screen order_weaver_house yaw 0
+
+# The mason's boy, in the lane of the south-east quarter.
+walker veit 336 286.4 path 306,286.4;306,272
 
 # decor.py place --set baltic_yard --at 404,257 --turn 346 --block village_1
 decor log_house 404 257 yaw 346

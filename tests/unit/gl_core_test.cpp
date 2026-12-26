@@ -198,3 +198,17 @@ TEST_CASE("WideLines: a geometry shader per stage, passing the vertex shader's o
 	CHECK(WideLines::vertexDefines(WideLines::Stage::Lines, varyings) == "#define vColour gs_vColour\n");
 	CHECK(WideLines::vertexDefines(WideLines::Stage::None, varyings).empty());
 }
+
+TEST_CASE("ritterburg-quarters: besideView drops only what no pixel shows") {
+	const Mat4 view = Mat4::perspective(60.0, 16.0 / 9.0, 0.1, 500.0);
+	CHECK_FALSE(besideView(view, {0.f, 0.f, -20.f, 1.f}, 1.f)); // ahead
+	CHECK_FALSE(besideView(view, {0.f, 0.f, 0.f, 1.f}, 1.f)); // the eye inside it
+	CHECK(besideView(view, {40.f, 0.f, -20.f, 1.f}, 1.f));
+	CHECK(besideView(view, {-40.f, 0.f, -20.f, 1.f}, 1.f));
+	CHECK(besideView(view, {0.f, 30.f, -20.f, 1.f}, 1.f));
+	CHECK_FALSE(besideView(view, {40.f, 0.f, -20.f, 1.f}, 30.f)); // big enough to reach in
+	// At the right side's plane: x = depth * tan(half the width's angle). Just past it by the radius: gone, else seen.
+	const float tanHalf = 1.f / view.at(0, 0), out = std::hypot(1.f, tanHalf);
+	CHECK_FALSE(besideView(view, {20.f * tanHalf + 1.99f * out, 0.f, -20.f, 1.f}, 2.f));
+	CHECK(besideView(view, {20.f * tanHalf + 2.01f * out, 0.f, -20.f, 1.f}, 2.f));
+}

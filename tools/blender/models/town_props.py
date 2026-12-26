@@ -27,6 +27,8 @@ so export the whole sheet.
   triangles; board_fence_long and rail_fence_long (8 m) are the same pieces in a row (ROWS), one draw call for all: a town has
   hundreds of metres of them. The posts stand 1 m inside the ends, so that pieces
   join end to end.
+* town_order (plan ritterburg-quarters): market_cross, the Order's mark in stone on a shaft over two steps, 3.9 m, seen from
+  front and back; hide_rack, a tanner's rail with three hides laced into frames; market_table_eggs, a trestle table with two baskets of eggs and two of mushrooms.
 """
 
 import importlib
@@ -64,7 +66,7 @@ village.COL.update({
     "cloth_red": (0.48, 0.06, 0.04), "cloth_ochre": (0.62, 0.40, 0.12), "cloth_green": (0.10, 0.22, 0.09), "wicker": (0.42, 0.29, 0.14),
     "egg": (0.82, 0.71, 0.55), "cap_brown": (0.38, 0.19, 0.08), "cap_yellow": (0.80, 0.47, 0.08), "clay_red": (0.44, 0.18, 0.09),
     "clay_dark": (0.10, 0.085, 0.075), "clay_glaze": (0.17, 0.25, 0.10), "fish": (0.36, 0.40, 0.41), "fish_smoked": (0.42, 0.25, 0.09),
-    "cabbage": (0.30, 0.42, 0.17), "turnip": (0.66, 0.50, 0.52), "onion": (0.62, 0.32, 0.10), "hide": (0.25, 0.155, 0.09), "hide_pale": (0.44, 0.33, 0.22),
+    "cabbage": (0.30, 0.42, 0.17), "turnip": (0.66, 0.50, 0.52), "onion": (0.62, 0.32, 0.10), "hide": (0.25, 0.155, 0.09), "hide_pale": (0.44, 0.33, 0.22), "hide_mid": (0.33, 0.20, 0.10),
     "rope": (0.46, 0.37, 0.23), "net": (0.33, 0.27, 0.18), "bark": (0.17, 0.125, 0.09),
     "amber": (0.80, 0.33, 0.02), "amber_pale": (0.90, 0.58, 0.12), "amber_dark": (0.42, 0.11, 0.01), "ore": (0.33, 0.13, 0.045), "ore_pale": (0.50, 0.25, 0.09),
     "ore_dark": (0.13, 0.065, 0.04), "bloom": (0.16, 0.14, 0.135), "charcoal": (0.022, 0.021, 0.022), "charcoal_pale": (0.065, 0.062, 0.062), "horn": (0.52, 0.42, 0.27),
@@ -73,7 +75,7 @@ village.COL.update({
 OWN = ["sign_cream", "sign_steel", "sign_black", "sign_blue", "sign_red", "sign_gold", "sign_green", "sign_flame", "sign_boot", "sign_beer", "crust", "crust_pale", "fox",
        "cloth_red", "cloth_ochre", "cloth_green", "wicker", "egg", "cap_brown", "cap_yellow", "clay_red", "clay_dark", "clay_glaze", "fish", "fish_smoked",
        "cabbage", "turnip", "onion", "hide", "hide_pale", "rope", "net", "bark",
-       "amber", "amber_pale", "amber_dark", "ore", "ore_pale", "ore_dark", "bloom", "charcoal", "charcoal_pale", "horn", "horn_dark"]
+       "amber", "amber_pale", "amber_dark", "ore", "ore_pale", "ore_dark", "bloom", "charcoal", "charcoal_pale", "horn", "horn_dark", "hide_mid"]
 
 
 def materials():
@@ -708,8 +710,62 @@ def build_fences(s, M):
     s.close()
 
 
+def build_order(s, M):
+    b = s.b
+    s.part("market_cross")
+    M = {**M, "stone": M["cobble_pale"]}
+    for size, z0, z1 in ((1.7, -SINK, 0.2), (1.15, 0.2, 0.42), (0.62, 0.42, 0.86)):
+        b.add(box((0, 0, (z0 + z1) / 2), (size, size, z1 - z0)), M["stone"], "root", "step")
+    b.add(revolve([(0.0, 2.86), (0.27, 2.86), (0.27, 2.72), (0.145, 2.6), (0.21, 0.98), (0.27, 0.84), (0.0, 0.84)], 8), M["stone"], "root", "shaft")
+    o, ex, ez = V((0, 0, 3.42)), V((1, 0, 0)), V((0, 0, 1))
+    w, arm, foot, ring = 0.075, 0.46, 0.60, 0.335  # paper_doll.order_mark's shape, a little sturdier
+    b.add(extrude([(-w, -foot), (w, -foot), (w, -w), (arm, -w), (arm, w), (w, w), (w, arm), (-w, arm), (-w, w), (-arm, w), (-arm, -w), (-w, -w)], o, ex, ez, 0.17), M["stone"], "root", "mark")
+    n = 20  # the ring: a band round the cross, thinner than it
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        pts = [(r * math.cos(a), r * math.sin(a)) for r, a in ((ring - 0.05, a0), (ring + 0.05, a0), (ring + 0.05, a1), (ring - 0.05, a1))]
+        b.add(extrude(pts, o, ex, ez, 0.12), M["stone"], "root", "mark")
+
+    s.part("hide_rack")
+    for x in (-1.72, -0.57, 0.57, 1.72):
+        b.add(log((x, 0, -SINK), (x, 0, 1.86), 0.05, n=6), M["wood_z"], "root", "post")
+    for z in (0.32, 1.76):
+        b.add(log((-1.85, 0, z), (1.85, 0, z), 0.04, n=6), M["wood_x"], "root", "rail")
+    for x in (-1.72, 1.72):
+        b.add(log((x, 0.62, -SINK), (x, 0.02, 1.4), 0.035, n=6), M["wood_z"], "root", "brace")
+    # A hide: neck up, four legs, the belly drawn in between them; each a little other.
+    hide = [(-0.09, 0.62), (0.10, 0.63), (0.14, 0.50), (0.38, 0.56), (0.44, 0.46), (0.30, 0.30), (0.27, 0.02), (0.31, -0.24), (0.46, -0.44), (0.38, -0.55), (0.17, -0.46),
+            (0.02, -0.60), (-0.16, -0.47), (-0.39, -0.56), (-0.45, -0.43), (-0.30, -0.24), (-0.28, 0.03), (-0.31, 0.31), (-0.45, 0.45), (-0.37, 0.57), (-0.13, 0.49)]
+    for i, (x, col, k) in enumerate(((-1.145, "hide_pale", 1.0), (0.0, "hide", 0.96), (1.145, "hide_mid", 1.02))):
+        mid = V((x, 0, 1.04))
+        flip = -1 if i == 1 else 1
+        pts = [(flip * u * k, v * k) for u, v in hide]
+        b.add(extrude(pts, mid, ex, ez, 0.018), M[col], "root", "hide")
+        for u, v, to in ((-0.44, 0.45, (-0.56, 0.60)), (0.44, 0.46, (0.56, 0.60)), (-0.45, -0.43, (-0.56, -0.58)), (0.46, -0.44, (0.56, -0.58)), (0.0, 0.62, (0.0, 0.72)), (0.02, -0.60, (0.02, -0.72)),
+                         (-0.28, 0.03, (-0.56, 0.05)), (0.27, 0.02, (0.56, 0.05))):
+            b.add(log(mid + V((flip * u * k, 0, v * k)), mid + V((flip * to[0], 0, to[1])), 0.009, n=4), M["rope"], "root", "rope")
+
+    s.part("market_table_eggs")
+    rnd = random.Random(17)
+    tabletop(b, M, 2.1, 0, 0.8, 0.805, rnd)
+    for x in (-0.8, 0.8):
+        for m in (-1, 1):
+            b.add(log((x, m * 0.36, -0.05), (x, -m * 0.12, 0.76), 0.032, n=6), M["wood_z"], "root", "leg")
+    b.add(log((-0.8, 0, 0.42), (0.8, 0, 0.42), 0.028, n=5), M["wood_x"], "root", "leg")
+    for x0, r in ((-0.74, 0.25), (-0.2, 0.22)):
+        top = basket(b, M, x0, -0.06, 0.805, r, 0.17)
+        for x, y, dz in heap(rnd, x0, -0.06, r, 13):
+            b.add(ellipsoid((x, y, top + 0.03 + dz), (0.04, 0.04, 0.052), n=6, rings=4, axis=V((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0.6))), M["egg"], "root", "egg")
+    for x0, r, yellow in ((0.32, 0.25, 9), (0.8, 0.22, 2)):  # chanterelles, boletes
+        top = basket(b, M, x0, -0.04, 0.805, r, 0.15)
+        for k, (x, y, dz) in enumerate(heap(rnd, x0, -0.04, r, 12)):
+            b.add(transform(revolve([(0.0, 0.055), (0.05, 0.04), (0.07, 0.0), (0.022, -0.005), (0.018, -0.06), (0.0, -0.06)], 7), lambda p, x=x, y=y, dz=dz, top=top: p + V((x, y, top + 0.06 + dz))),
+                  M["cap_yellow" if k % yellow else "cap_brown"] if yellow > 5 else M["cap_brown"], "root", "mushroom")
+    s.close()
+
+
 SHEETS = {"town_signs": build_signs, "town_market": build_market, "town_boats": build_boats, "town_yard": build_yard, "hill_fort": build_hill_fort,
-          "town_fences": build_fences}
+          "town_fences": build_fences, "town_order": build_order}
 SIGNS = ["mug", "boot", "loaf", "horseshoe", "pelt", "star", "flame", "cross", "anvil", "keys", "helm", "sword", "book", "scales"]
 MODELS = {  # model: (its sheet, its parts)
     **{"sign_" + n: ("town_signs", ["post", n]) for n in SIGNS},
@@ -719,13 +775,16 @@ MODELS = {  # model: (its sheet, its parts)
     "trade_scales": ("town_yard", ["trade_scales"]), "net_rack": ("town_yard", ["net_rack"]), "woodpile": ("town_yard", ["woodpile"]),
     **{n: ("town_fences", [n]) for n in ("board_fence", "board_fence_short", "rail_fence", "horse_rail")},
     **{n: ("hill_fort", [n]) for n in ("spear_rack", "horn_post", "bench", "amber_table", "iron_heap", "charcoal_pile")},
+    "market_cross": ("town_order", ["market_cross"]), "hide_rack": ("town_order", ["hide_rack"]),
+    "market_table_eggs": ("town_order", ["market_table_eggs"]),
 }
 # A part set down several times, at these x: one draw call for a long run of fence, the texels shared.
 ROWS = {"board_fence_long": ("board_fence", (-2.0, 2.0)), "rail_fence_long": ("rail_fence", (-2.0, 2.0))}
 # Parts that would get too few texels, or need none: their scale in the unwrap.
 BOOST = {"town_signs": {"sign": 1.5, "post": 0.7, "rock": 0.6}, "town_market": {"fish": 1.5, "pot": 1.3, "egg": 1.3, "mushroom": 1.3, "awning": 0.7},
          "town_boats": {"hull": 0.8}, "town_yard": {"net": 1.6, "log": 0.7},
-         "hill_fort": {"amber": 2.0, "bead": 1.6, "horn": 1.6, "bell": 1.5, "head": 1.4, "shield": 1.2, "log": 0.7, "foot": 0.6}, "town_fences": {"post": 0.7}}
+         "hill_fort": {"amber": 2.0, "bead": 1.6, "horn": 1.6, "bell": 1.5, "head": 1.4, "shield": 1.2, "log": 0.7, "foot": 0.6}, "town_fences": {"post": 0.7},
+         "town_order": {"mark": 1.5, "step": 0.8, "egg": 1.3, "mushroom": 1.3}}
 
 
 def pick(whole, s, name, parts, coll):

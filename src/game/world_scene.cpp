@@ -14,6 +14,7 @@
 #include "../render/sky.h"
 #include "../render/textures.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
@@ -28,9 +29,14 @@ namespace {
 
 constexpr double Z_NEAR = 0.1;
 constexpr float BEHIND_MARGIN = 12.f; // metres: a model this far behind the eye's plane still reaches into the view
+constexpr float BESIDE_MARGIN = 0.5f; // metres added to a model's bounding sphere beside the view
 // Metres from the party a model or the ground casts the shadows from (plan realistic-shadows): past the sun's last
 // cascade (SunShadow::SPLITS) and its reach.
 constexpr float CAST_RANGE = 160.f;
+// A low model (a fence, a barrel, a flower bed) casts only up to here (plan ritterburg-quarters): farther off its
+// shadow is a few pixels, a town's hundreds of fences a third of the shadows' draw calls.
+constexpr float LOW_CAST_HEIGHT = 1.5f;
+constexpr float LOW_CAST_RANGE = 60.f;
 // Metres from the eye a decor's normal map fades out over (plan building-normal-maps): past it a wall's relief is
 // smaller than a pixel.
 constexpr Lighting::NormalReach DECOR_RELIEF = {25.f, 40.f};
@@ -106,6 +112,7 @@ Shared* loadShared(
 	}
 	const XZBox foot = shared->model->Footprint(0);
 	shared->reach = std::hypot(std::max(-foot.minX, foot.maxX), std::max(-foot.minZ, foot.maxZ));
+	shared->height = shared->model->YRange(0).second;
 	if (dir == "monsters")
 		shared->model->Centrify();
 	shared->model->Compile();
@@ -248,7 +255,8 @@ void CaptureCasters(
 	const FrameTimer::Scope timed(ground != nullptr ? Perf::Pass::SunShadows : Perf::Pass::LightShadows);
 	ShadowMaps::beginCapture();
 	for (const Standing& s : standing) {
-		if (s.hidden || std::hypot(s.x - body.x, s.z - body.z) > CAST_RANGE)
+		const bool low = s.shared->height * s.scale < LOW_CAST_HEIGHT;
+		if (s.hidden || std::hypot(s.x - body.x, s.z - body.z) > (low ? LOW_CAST_RANGE : CAST_RANGE))
 			continue;
 		gMv.push();
 		gMv.translate(s.x, s.y, s.z);
@@ -267,7 +275,7 @@ void CaptureCasters(
 // The placed models, the way the party looks (aheadX, aheadZ), the nearest first: what they hide is not shaded (plan
 // building-normal-maps).
 // Behind the eye's plane by more than the largest model's reach: not drawn (plan village-map: the forest's many
-// trees).
+// trees); nor beside the view (plan ritterburg-quarters: a town's many fences), by the model's bounding sphere.
 void drawStanding(const std::vector<Standing>& standing, const Camera& cam, float aheadX, float aheadZ) {
 	const FrameTimer::Scope timed(Perf::Pass::Decor);
 	std::vector<std::pair<float, const Standing*>> order;
@@ -286,6 +294,16 @@ void drawStanding(const std::vector<Standing>& standing, const Camera& cam, floa
 		gMv.translate(s.x, s.y, s.z);
 		gMv.rotate(s.yawDeg, 0.f, 1.f, 0.f);
 		gMv.scale(s.scale, s.scale, s.scale);
+		const std::array<float, 4>& ball = s.shared->model->Bound();
+		if (ball[3] > 0.f && // a skinned model has none
+			besideView(
+				gProj.top(),
+				gMv.top() * Vec4{ball[0], ball[1], ball[2], 1.f},
+				ball[3] * s.scale + BESIDE_MARGIN
+			)) {
+			gMv.pop();
+			continue;
+		}
 		const bool relief = s.shared->relief != nullptr && DECOR_RELIEF.covers(nearest);
 		if (relief)
 			Lighting::setNormalMap(static_cast<unsigned>(s.shared->relief->ID()), DECOR_RELIEF);

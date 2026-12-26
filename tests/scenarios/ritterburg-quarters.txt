@@ -1,0 +1,15 @@
+# ritterburg-quarters: a merchant's house on Ritterburg's square answers the knock. Small and looking away from the
+# town, which software draws at about a second a frame.
+map ritterburg
+at 270.9 237
+face 90
+time 11:00
+size 640x360
+wait 2
+use
+wait 2
+expect screen == building
+shot door
+key Escape
+wait 2
+expect screen == game

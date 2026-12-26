@@ -120,6 +120,12 @@ The Order's town Ritterburg (plan order-town; the layout is the agent's choice) 
 brick wall with corner towers and three gates, one street from the south gate over the market square to the north gate and the
 castle's rise, the church on the square with its chancel to the east; timber-framed houses in three limewashes (white, ochre,
 red: `timber_frame_house`, `_ochre`, `_red`). Its Baltic village lies outside the wall, the oak on its green felled.
+Its quarters (plan [ritterburg-quarters](plan/ritterburg-quarters.feature.md); the agent's choices): inside the wall every
+building is Germanic; on the square a market of five stalls and the market cross, the Order's mark in stone; three merchants'
+houses on its west side; the craftsmen in low cottages under the west wall, the tanners' yard among them; a smith's yard under the
+east wall; the tithe barn and store in a yard of their own; the brothers' herb garden north of the church; in the south-east a lane
+of gardens, two cottages and the brothers' lindens. Every garden is closed by boards or rails and has one way in; every house has a door that answers. The
+Balts sell eggs and mushrooms at tables outside the east gate.
 Guild houses (the user saw the looks 2026-12-22, no objection; plan guild-houses): Baltic, one model per school in every
 town; the five new ones wear the spellbook's school sign on the front, in the school's colour, and tell the school by their shape. Water: a well and
 blue cloth drying, blue wave boards along the eaves (it stands by water where there is some). Earth: half sunk in the ground, a turf

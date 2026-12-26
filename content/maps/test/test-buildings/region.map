@@ -78,6 +78,9 @@ decor market_table 212 250
 decor trade_scales 224 250
 decor net_rack 236 250
 decor woodpile 248 250
+decor market_cross 230 246
+decor hide_rack 236 246
+decor market_table_eggs 242 246
 decor boat 260 250
 decor river_boat 272 250
 decor sign_mug 176 262

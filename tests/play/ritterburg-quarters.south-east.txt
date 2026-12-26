@@ -1,0 +1,6 @@
+# Plan ritterburg-quarters: at the lane of the south-east quarter, the gardens on the left, two cottages on the right.
+map ritterburg
+at 304 268
+face 220
+time 11:00
+weather clear
