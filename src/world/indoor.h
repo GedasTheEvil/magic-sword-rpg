@@ -92,7 +92,7 @@ struct IndoorDoor {
 };
 
 // A moving part (plan map-movers, design.md Maps): `mover SECTOR floor|ceil FROM TO speed S trigger use|step|switch
-// [key ITEM] [stay|return SECONDS]`. The sector's floor or ceiling (its height at the first point; a slope keeps)
+// [key ITEM] [secret DIFFICULTY] [stay|return SECONDS]`. The sector's floor or ceiling (its height at the first point; a slope keeps)
 // starts at FROM and moves to TO at S metres a second when triggered, back to FROM on the next trigger; `return`
 // brings it back by itself after SECONDS at TO (`stay`, the default: it stays). A door lifts its ceiling (FROM its
 // floor: shut), a lift its floor, a secret wall is a door whose faces keep the wall's texture. The sector line gives
@@ -110,6 +110,20 @@ struct IndoorMover {
 	MoverTrigger trigger = MoverTrigger::Use;
 	std::string key; // an item id (items/*.tsv) some member must carry; empty: none
 	std::optional<float> returnSeconds; // none: it stays
+	// `secret DIFFICULTY` (plan traps-secret-doors): a door in a wall that looks like the wall until the party perceives
+	// it (src/rules/traps.h); it opens to the use key all the same, once and for good.
+	std::optional<int> secret;
+	int line = 0;
+};
+// A secret door's face, metres: the crack drawn round it is one model (tools/blender/models/traps.py).
+constexpr float SECRET_WIDTH = 1.6f, SECRET_HEIGHT = 2.1f;
+
+// `trap ID SECTOR KIND DIFFICULTY` (plan traps-secret-doors, src/rules/traps.h): a traps.tsv row under the sector's
+// floor, set off once by a step onto it. The perceptive see its plate at the sector's middle: a sector a stride wide.
+struct IndoorTrap {
+	std::string id; // what a save names it by
+	std::string sector, trap;
+	int difficulty = 1;
 	int line = 0;
 };
 
@@ -157,6 +171,7 @@ struct IndoorMap {
 	std::vector<IndoorMover> movers;
 	std::vector<IndoorSwitch> switches;
 	std::vector<IndoorMark> marks;
+	std::vector<IndoorTrap> traps;
 
 	[[nodiscard]] const Sector* sector(std::string_view id) const;
 	[[nodiscard]] const Entrance* entrance(std::string_view id) const;

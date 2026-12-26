@@ -59,6 +59,10 @@ int ChestState::left() const {
 	return n;
 }
 
+bool ChestState::unlocked(size_t i, const Party& party) const {
+	return opened(i) || chests_[i].key.empty() || carries(party, chests_[i].key);
+}
+
 bool ChestState::empty(size_t i) const {
 	const auto it = opened_.find(chests_[i].id);
 	return it != opened_.end() && it->second.empty();
@@ -104,7 +108,7 @@ ChestState::Opened ChestState::open(size_t i, const ChestOpener& by) {
 	Opened out;
 	std::string gold;
 	if (!opened(i)) {
-		if (!chest.key.empty() && !carries(by.party, chest.key)) {
+		if (!unlocked(i, by.party)) {
 			const ItemRow* key = by.tables.item(chest.key);
 			out.text = std::format("Locked: it takes the {}", key != nullptr ? key->name : chest.key);
 			return out;

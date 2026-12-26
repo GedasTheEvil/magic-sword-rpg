@@ -181,6 +181,10 @@ std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::
 		return static_cast<float>(v.game->forage.left());
 	case Field::Chests:
 		return static_cast<float>(v.game->chests.left());
+	case Field::Traps:
+		return static_cast<float>(v.game->traps.armed());
+	case Field::Found:
+		return static_cast<float>(v.game->traps.found());
 	case Field::Quests:
 		return static_cast<float>(std::ranges::count_if(v.game->party.quests, [](const auto& q) {
 			return q.second.given && !q.second.done;

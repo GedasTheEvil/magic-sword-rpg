@@ -177,6 +177,8 @@ fire_bowl_lit	Fire bowl	fire_bowl		brazier	0 0.93 0	0.95 0.95 1.4
 keeper_post	Fire keeper's post	keeper_post				0.4 0.35 1.9
 chest_shut	Chest	chest_shut				0.98 0.6 0.66
 chest_open	Chest	chest_open				0.98 0.6 0.66
+trap_plate	Loose stone plate	trap_plate				none
+secret_line	Hollow wall	secret_line				none
 proof_stone	Stone	proof_stone				0.65 0.65 0.8
 proof_of_fire	Proof of fire	proof_of_fire				none
 pirtis	Pirtis	pirtis		smoke	-2.6 3.7 0	7.2 4.3 2.3 -1.8 0; 3.3 0.75 0.4 -3.4 2.4; 1.1 0.5 0.7 1.2 2.2; 0.6 0.6 0.45 -0.87 2.45

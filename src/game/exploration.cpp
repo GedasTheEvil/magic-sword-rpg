@@ -59,6 +59,7 @@ void EnterMap(
 	MapState& state = game.maps[common(world).name];
 	game.forage.enter(state, ForageSpotsOf(world, tables));
 	game.chests.enter(state, ChestsOf(world), tables);
+	game.traps = TrapsOf(world, tables, state);
 	std::visit(
 		[&](const auto& w) { // plan map-screen: its explored grid, kept from an earlier visit
 			if constexpr (std::is_same_v<std::decay_t<decltype(w)>, Outdoors>)
@@ -91,6 +92,7 @@ void StoreMap(GameState& game, const World& world) {
 	game.fight.store(state);
 	game.forage.store(state);
 	game.chests.store(state);
+	game.traps.store(state);
 	if (const auto* indoors = std::get_if<Indoors>(&world)) {
 		state.movers = indoors->movers->store();
 		state.marks = indoors->marks->store();
@@ -229,6 +231,8 @@ bool Exploration::use() {
 		trip_ = UseDoor(*p_.world, p_.scene, cam, p_.game.mapDir, p_.links);
 	else if (const int chest = p_.game.chests.inReach(cam.body, cam.yawDeg, sight()); chest >= 0)
 		openChest(chest);
+	else if (const int trap = p_.game.traps.inReach(cam.body, cam.yawDeg); trap >= 0)
+		disarm(trap);
 	else if (const int plant = p_.game.forage.inReach(cam.body.x, cam.body.z, cam.yawDeg); plant >= 0)
 		pickPlant(plant);
 	else if (Indoors* in = indoors(); in != nullptr)
@@ -254,6 +258,18 @@ ChestState::Sees Exploration::sight() const {
 // plan dungeon-chests
 void Exploration::openChest(int chest) {
 	GameState& g = p_.game;
+	std::string sprung; // plan traps-secret-doors
+	if (const int trap = g.traps.ofChest(chest); trap >= 0 && g.chests.unlocked(static_cast<size_t>(chest), g.party)) {
+		const bool* keys = Scenario::keyboard(SDL_GetKeyboardState(nullptr));
+		const bool force = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
+		if (g.traps.seen(static_cast<size_t>(trap)) && !force) {
+			disarm(trap);
+			return;
+		}
+		sprung = spring(trap) + "\n";
+		if (p_.fight.state().partyDown())
+			return;
+	}
 	const ChestState::Opened done = g.chests.open(
 		static_cast<size_t>(chest),
 		{p_.tables, p_.partyTables, g.party, g.selected, g.fight.rng(), [](const ItemRow& item) {
@@ -262,7 +278,72 @@ void Exploration::openChest(int chest) {
 	);
 	if (done.took)
 		p_.fight.playCoins();
-	ui::message(done.text);
+	ui::message(sprung + done.text);
+}
+
+// plan traps-secret-doors: the selected one tries: disarmed for good, or it goes off.
+void Exploration::disarm(int trap) {
+	GameState& g = p_.game;
+	const auto i = static_cast<size_t>(trap);
+	const Character& who = g.party.members[static_cast<size_t>(std::max(g.selected, 0))];
+	if (canDisarm(who, g.traps.all()[i].difficulty)) {
+		g.traps.spend(i);
+		ui::message(g.traps.disarmText(i, who));
+	} else
+		spring(trap);
+}
+
+std::string Exploration::spring(int trap) {
+	GameState& g = p_.game;
+	const TrapState::Thing& t = g.traps.all()[static_cast<size_t>(trap)];
+	g.traps.spend(static_cast<size_t>(trap));
+	const std::string text = springTrap(
+		p_.tables,
+		p_.partyTables,
+		g.party,
+		*t.trap,
+		t.difficulty,
+		std::max(g.selected, 0),
+		g.time.minutes,
+		g.fight.rng()
+	);
+	p_.fight.playHit();
+	ui::message(text);
+	LOG_INFO("trap", text);
+	if (::partyDown(p_.partyTables, g.party))
+		p_.fight.state().markDown();
+	return text;
+}
+
+// plan traps-secret-doors: a step onto a floor trap, what the party perceives, a secret door opened.
+void Exploration::updateTraps() {
+	GameState& g = p_.game;
+	TrapState& traps = g.traps;
+	const Body& body = g.cam.body;
+	if (const int trap = traps.underfoot(body); trap >= 0)
+		spring(trap);
+	const Indoors* in = indoors();
+	for (size_t i = 0; i < traps.all().size() && in != nullptr; i++) {
+		const TrapState::Thing& t = traps.all()[i];
+		if (t.kind != TrapState::Kind::Door || traps.spent(i) ||
+			in->movers->states()[static_cast<size_t>(t.index)].phase == MoverPhase::AtFrom)
+			continue;
+		if (!traps.seen(i))
+			ui::message("The wall gives way: a hidden door");
+		traps.openedDoor(t.index);
+	}
+	for (const size_t i : traps.perceive(g.party, body, sight()))
+		ui::message(traps.hint(i));
+	const int near = traps.inReach(body, g.cam.yawDeg);
+	if (near >= 0 && near != trapNear_)
+		ui::message(traps.hint(static_cast<size_t>(near)));
+	trapNear_ = near;
+	const int door = in != nullptr ? in->movers->secretInReach(body, g.cam.yawDeg) : -1;
+	if (door >= 0 && door != secretNear_)
+		if (const int i = traps.seenDoor(door); i >= 0)
+			ui::message(traps.hint(static_cast<size_t>(i)));
+	secretNear_ = door;
+	ShowTraps(traps, p_.scene);
 }
 
 int Exploration::plantAt(const ViewRay& ray) const {
@@ -1233,9 +1314,15 @@ void Exploration::updateHints() {
 	const ChestState& chests = p_.game.chests;
 	ShowChests(chests, p_.scene);
 	const int chest = chests.inReach(cam.body, cam.yawDeg, sight());
-	if (chest >= 0 && chestNear_ < 0)
-		ui::message(chests.hint(static_cast<size_t>(chest)));
+	if (chest >= 0 && chestNear_ < 0) {
+		const int trap = p_.game.traps.ofChest(chest);
+		ui::message(
+			trap >= 0 && p_.game.traps.seen(static_cast<size_t>(trap)) ? p_.game.traps.hint(static_cast<size_t>(trap))
+																	   : chests.hint(static_cast<size_t>(chest))
+		);
+	}
 	chestNear_ = chest;
+	updateTraps();
 }
 
 // The party's own lights (plan magic-normal-spells): Torchlight's a little above and ahead of the eye, brighter by
@@ -1371,6 +1458,12 @@ void Exploration::followMinimap() {
 	minimap.peaceful.clear();
 	if (const Buff* sight = partyBuff(g.party, SpellEffect::FarSight))
 		p_.fight.minimapDots(sight->rank, minimap.monsters, minimap.peaceful, minimap.corpses);
+	minimap.traps.clear();
+	minimap.secrets.clear();
+	if (const Buff* sight = partyBuff(g.party, SpellEffect::FarSight); sight && sight->rank == Rank::Grandmaster)
+		for (size_t i = 0; i < g.traps.all().size(); i++) // plan traps-secret-doors
+			if (const TrapState::Thing& t = g.traps.all()[i]; !g.traps.spent(i))
+				(t.kind == TrapState::Kind::Door ? minimap.secrets : minimap.traps).push_back({t.x, t.z});
 }
 
 // What the party bar shows this frame (`sunColour`: the day's, for the glare; `shown`: the window and the pointer).

@@ -408,6 +408,8 @@ constexpr const char* MONTH_IDS[] = {
 };
 constexpr TsvColumn WEEKDAY_COLUMNS[] = {{"id", true}, {"lithuanian", true}, {"name", true}}; // plan weekdays
 constexpr TsvColumn FACTION_COLUMNS[] = {{"id", true}, {"name", true}}; // plan reputation
+constexpr TsvColumn TRAP_COLUMNS[] = // plan traps-secret-doors
+	{{"id", true}, {"name", true}, {"in_chest", true}, {"type", true}, {"damage", true}, {"hits", true}, {"condition"}};
 constexpr const char* WEEKDAY_IDS[] = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
 constexpr TsvColumn BUILDING_COLUMNS[] =
 	{{"id", true}, {"name", true}, {"text", true}, {"coach"}, {"heal"}, {"donate"}, {"cure"}, {"steam"}};
@@ -447,6 +449,8 @@ const FactionRow* Tables::faction(std::string_view id) const {
 	const auto it = std::ranges::find(factions, id, &FactionRow::id);
 	return it == factions.end() ? nullptr : &*it;
 }
+
+const TrapRow* Tables::trap(std::string_view id) const { return findRow(traps, id); }
 
 const SpellRow* Tables::spell(std::string_view id) const { return findRow(spells, id); }
 
@@ -1043,6 +1047,29 @@ std::vector<FactionRow> parseFactions(std::string_view text, MapErrors& errors) 
 	return rows;
 }
 
+std::vector<TrapRow> parseTraps(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, TRAP_COLUMNS, errors);
+	std::vector<TrapRow> rows;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		TrapRow t{.id = r.id("id"), .name = r.text("name"), .inChest = r.text("in_chest"), .line = row.line};
+		t.type = static_cast<DamageType>(std::max(r.choice("type", DAMAGE_TYPE_NAMES, 0), 0));
+		t.damage = r.dice("damage");
+		constexpr std::array<const char*, 2> HITS = {"opener", "party"};
+		t.party = r.choice("hits", HITS, 0) == 1;
+		if (const int condition = r.choice("condition", CONDITION_NAMES, -1); condition > 0)
+			t.condition = static_cast<Condition>(condition);
+		if (r.rowOk() && std::ranges::contains(rows, t.id, &TrapRow::id))
+			r.error("id", "'" + t.id + "' again");
+		if (r.rowOk())
+			rows.push_back(std::move(t));
+	}
+	return rows;
+}
+
 std::vector<WeekdayRow> parseWeekdays(std::string_view text, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, WEEKDAY_COLUMNS, errors);
@@ -1207,6 +1234,7 @@ loadTables(const std::string& dir, std::vector<std::string>& errors, const std::
 	tables.months = loadFile(dir + "/months.tsv", parseMonths, errors); // plan calendar
 	tables.weekdays = loadFile(dir + "/weekdays.tsv", parseWeekdays, errors); // plan weekdays
 	tables.factions = loadFile(dir + "/factions.tsv", parseFactions, errors); // plan reputation
+	tables.traps = loadFile(dir + "/traps.tsv", parseTraps, errors); // plan traps-secret-doors
 	tables.spells = loadFile(dir + "/spells.tsv", parseSpells, errors); // plan magic-normal-spells, before the items
 	tables.runeSigns = loadFile(dir + "/rune_signs.tsv", parseRuneSigns, errors); // plan letters-runes, too
 	for (int k = 0; k < ITEM_KINDS; k++) {

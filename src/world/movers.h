@@ -55,6 +55,8 @@ class MapMovers {
 	Triggered use(const Body& body, float yawDeg, const Carries& carries);
 	// The switch in reach (an index into map.switches); -1 for none (its hint on the message line).
 	[[nodiscard]] int switchInReach(const Body& body, float yawDeg) const;
+	// The shut secret door whose face the use key would open (plan traps-secret-doors); -1 for none.
+	[[nodiscard]] int secretInReach(const Body& body, float yawDeg) const;
 	// The doors of these sectors opened for good (plan fire-proving-grounds, a map's spell marks): sent to TO, whatever
 	// they do; nothing for one there.
 	void open(const std::vector<std::string>& sectors);

@@ -1,0 +1,10 @@
+# Traps (plan traps-secret-doors, design.md Maps, Traps and secret doors), named by a chest's `trap KIND DIFFICULTY` and a
+# map's `trap ID SECTOR KIND DIFFICULTY`. name: what the message line calls it as it goes off; in_chest: what the hint says of
+# it seen on a chest. type: a damage type, cut by its resistance. hits: opener (who opens the chest) or party. condition:
+# what a hit leaves, less the resistance to it. No row may take more than a third of a party's health (traps_test.cpp).
+id	name	in_chest	type	damage	hits	condition
+needle	Poisoned needle	a poisoned needle in the lock	poison	2d6	opener	poisoned
+flame	Flame trap	a flame trap under the lid	fire	4d6	party	
+frost	Frost trap	a frost trap under the lid	water	4d6	party	
+stones	Falling stones	stones hung over it	earth	3d8	party	
+foul_air	Jar of foul air	a jar of foul air under the lid	body	2d6	party	weak

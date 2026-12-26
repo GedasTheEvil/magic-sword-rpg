@@ -7,6 +7,7 @@
 #include <cmath>
 #include <format>
 #include <numbers>
+#include <ranges>
 #include <string>
 #include <string_view>
 
@@ -348,6 +349,8 @@ void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
 	ui::diamonds(inside(view.corpses), dot, CORPSE_DOT, 1.f);
 	ui::diamonds(inside(view.peaceful), dot * 1.2f, PEACEFUL_DOT, 1.f);
 	ui::diamonds(inside(view.monsters), dot * 1.2f, MONSTER_DOT, 1.f);
+	ui::diamonds(inside(view.traps), dot * 0.9f, MONSTER_DOT, 1.f); // plan traps-secret-doors
+	ui::diamonds(inside(view.secrets), dot * 1.2f, ui::ORNAMENT_WHITE, 1.f);
 	// The party: an arrow turned to its heading, north up.
 	drawPartyArrow(
 		r.x + area.u(frame.game->cam.body.x) * r.w,
@@ -510,13 +513,20 @@ void PartyHud::messageLine(const Rect& r, int now) {
 	const float alpha = m.Alpha(now);
 	if (alpha <= 0.f)
 		return;
-	const float w = std::min(r.w, body_.TextWidth(m.text.c_str()) + 6.f);
-	const Rect label = {r.cx() - w / 2, r.y, w, r.h};
-	ui::beginShapes();
-	ui::field(label, 0.9f * alpha);
-	ui::line(label.x, label.y, label.x + label.w, label.y, ui::ORNAMENT_RED, alpha, 1.5f);
-	ui::beginText();
-	ui::textCenteredIn(body_, label, m.text.c_str(), ui::palette().ink, alpha);
+	// Its lines (plan traps-secret-doors: a trap's, then the chest's), the last one lowest.
+	std::vector<std::string> lines;
+	for (const auto part : m.text | std::views::split('\n'))
+		lines.emplace_back(part.begin(), part.end());
+	for (size_t i = 0; i < lines.size(); i++) {
+		const std::string& text = lines[i];
+		const float w = std::min(r.w, body_.TextWidth(text.c_str()) + 6.f);
+		const Rect label = {r.cx() - w / 2, r.y + r.h * static_cast<float>(lines.size() - 1 - i), w, r.h};
+		ui::beginShapes();
+		ui::field(label, 0.9f * alpha);
+		ui::line(label.x, label.y, label.x + label.w, label.y, ui::ORNAMENT_RED, alpha, 1.5f);
+		ui::beginText();
+		ui::textCenteredIn(body_, label, text.c_str(), ui::palette().ink, alpha);
+	}
 	ui::beginShapes();
 }
 

@@ -18,6 +18,7 @@
 #include "../rules/character.h"
 #include "../rules/chests.h"
 #include "../rules/forage.h"
+#include "../rules/traps.h"
 #include "../rules/game_state.h"
 #include "../world/collision.h"
 #include "../world/daylight.h"
@@ -128,6 +129,9 @@ struct Scene {
 		size_t shut = NO_PLANT, open = NO_PLANT;
 	};
 	std::vector<ShownChest> chests;
+	// What shows of a trap or a secret door once it is seen (plan traps-secret-doors), by its number in TrapState::all():
+	// its model in `standing`; NO_PLANT: a chest's, or it did not load.
+	std::vector<size_t> traps;
 	size_t stillFlames = 0, stillObstacles = 0, stillLooks = 0; // the map's own, before the marks'
 };
 
@@ -184,6 +188,10 @@ std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables);
 std::vector<PlacedChest> ChestsOf(const World& world);
 // Each chest shown shut or open, as `chests` has it.
 void ShowChests(const ChestState& chests, Scene& scene);
+// The traps and secret doors on it, as the party's `state` of the map has them (plan traps-secret-doors).
+TrapState TrapsOf(const World& world, const Tables& tables, const MapState& state);
+// The plates seen shown, the cracks round the secret doors seen and still shut.
+void ShowTraps(const TrapState& traps, Scene& scene);
 // The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
 int ShowWorldSteps(const World& world);
 // `loading` (plan loading-screen, may be null) steps once per ShowWorldSteps.

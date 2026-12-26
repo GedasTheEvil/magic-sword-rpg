@@ -25,7 +25,7 @@ decor keeper_post 45.4 0 52.8
 sector ramp floor -2 ceil 1 floor-slope 0,0.25 ceil-slope 0,0.24 poly 42,44 46,44 46,52 42,52
 
 # The hall of the first fire.
-sector first floor -2 ceil 2.2 poly 38,28 42.5,28 45.5,28 50,28 54,32 54,34.5 54,37.5 54,40 50,44 46,44 42,44 38,44 34,40 34,32
+sector first floor -2 ceil 2.2 poly 38,28 42.5,28 45.5,28 50,28 54,32 54,34.5 54,37.5 54,40 50,44 46,44 42,44 38,44 34,40 34,36.8 34,35.2 34,32
 decor fire_bowl_lit 44 -2 36
 light 44 0.4 36 radius 12 colour 0.8 0.42 0.18 flicker 0.2
 decor keeper_post 40.5 -2 32.5 yaw 45
@@ -34,17 +34,28 @@ decor keeper_post 40.5 -2 39.5 yaw 315
 decor keeper_post 47.5 -2 39.5 yaw 45
 monster withered 37 -2 34 count 2 radius 1.5
 
+# A hollow wall in its west side (plan traps-secret-doors): a keeper's cell, his bowl long cold.
+sector cell_door floor -2 ceil 0.1 poly 33.4,35.2 34,35.2 34,36.8 33.4,36.8
+mover cell_door ceil -2 0.1 speed 0.9 trigger use secret 8
+sector cell floor -2 ceil 0.5 poly 28.8,33.6 33.4,33.6 33.4,35.2 33.4,36.8 33.4,38.4 28.8,38.4
+chest cell 29.7 -2 36 level 3 yaw 90
+decor fire_bowl 32.4 -2 37.6
+decor keeper_post 29.3 -2 34.1 yaw 45
+
 # The way north, shut by dry roots.
 sector north_way floor -2 ceil 0.7 poly 42.5,20 45.5,20 45.5,28 42.5,28
 mark roots_north dry_roots 44 -2 24.5 spell fire_bolt becomes dry_roots_burnt hint Dry roots shut the way, brittle as tinder: a Fire Bolt would burn them says The dry roots flare up and fall to ash
 
 # The nook east, behind more of them.
-sector east_way floor -2 ceil 0.7 poly 54,34.5 60,34.5 60,37.5 54,37.5
+sector east_way floor -2 ceil 0.7 poly 54,34.5 59.3,34.5 59.3,35.45 58.2,35.45 58.2,36.55 59.3,36.55 59.3,37.5 54,37.5
+sector plate floor -2 ceil 0.7 poly 58.2,35.45 59.3,35.45 59.3,36.55 58.2,36.55 # a loose plate (plan traps-secret-doors)
+trap flame plate flame 5
+sector east_end floor -2 ceil 0.7 poly 59.3,34.5 60,34.5 60,37.5 59.3,37.5 59.3,36.55 59.3,35.45
 mark roots_east dry_roots 57 -2 36 spell fire_bolt becomes dry_roots_burnt yaw 90 hint Dry roots shut the way, brittle as tinder: a Fire Bolt would burn them says The dry roots flare up and fall to ash
 sector nook floor -2 ceil 1.2 poly 60,33 66,32 68,36 66,40 60,39 60,37.5 60,34.5
 monster withered_keeper 65 -2 36
 decor fire_bowl_lit 65.6 -2 33.8
-chest nook 65.5 -2 38 level 3 yaw 270 items 2 holds potion_resist_fire # plan dungeon-chests
+chest nook 65.5 -2 38 level 3 yaw 270 items 2 trap flame 8 holds potion_resist_fire # plan dungeon-chests
 
 # The root chamber: the oaks of the hill have come through its ceiling.
 sector roots floor -2 ceil 2.4 poly 36,4 52,4 58,9 58,15 52,20 45.5,20 42.5,20 36,20 32,16 32,13.5 32,10.5 32,8

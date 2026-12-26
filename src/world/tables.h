@@ -583,6 +583,18 @@ struct FactionRow {
 	int line = 0;
 };
 
+// --- Traps (plan traps-secret-doors, design.md Maps) ---
+
+struct TrapRow {
+	std::string id, name;
+	std::string inChest; // the hint's words of it on a chest: "a poisoned needle in the lock"
+	DamageType type = DamageType::Physical;
+	Dice damage; // rolled for each it hits
+	bool party = false; // it hits everybody, not only who opens the chest
+	std::optional<Condition> condition; // what a hit leaves
+	int line = 0;
+};
+
 // --- Spells (plan magic-normal-spells, design.md Magic) ---
 
 // Whom a spell is cast on: one monster (aimed as an attack), the whole party, one character (a portrait's click), or
@@ -700,6 +712,7 @@ struct Tables {
 	std::vector<MonthRow> months; // the year's twelve, in order (plan calendar)
 	std::vector<WeekdayRow> weekdays; // the week's seven, Monday first (plan weekdays)
 	std::vector<FactionRow> factions; // plan reputation
+	std::vector<TrapRow> traps; // plan traps-secret-doors
 	std::vector<SpellRow> spells; // plan magic-normal-spells
 	std::vector<AlchemyRow> alchemy; // plan alchemy-base
 	std::vector<RuneSignRow> runeSigns; // plan letters-runes
@@ -715,6 +728,7 @@ struct Tables {
 	[[nodiscard]] const NpcRow* npc(std::string_view id) const;
 	[[nodiscard]] const SpellRow* spell(std::string_view id) const;
 	[[nodiscard]] const FactionRow* faction(std::string_view id) const;
+	[[nodiscard]] const TrapRow* trap(std::string_view id) const;
 	// A rune sign's row index, its atlas cell; -1: none.
 	[[nodiscard]] int runeSign(std::string_view id) const;
 	// The mix of the two (either order); null: none (it explodes, alchemy.h).
@@ -748,6 +762,7 @@ std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors);
 // The weekdays (plan weekdays): seven rows, Monday first (their ids `monday` to `sunday`, in order).
 std::vector<WeekdayRow> parseWeekdays(std::string_view text, MapErrors& errors);
 std::vector<FactionRow> parseFactions(std::string_view text, MapErrors& errors);
+std::vector<TrapRow> parseTraps(std::string_view text, MapErrors& errors); // plan traps-secret-doors
 // The `faction` line of a map's header (plan reputation) names a row of factions.tsv; one inherited is checked where it
 // is written.
 void checkFaction(const MapHeader& header, const Tables& tables, MapErrors& errors);

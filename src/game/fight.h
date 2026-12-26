@@ -55,6 +55,7 @@ class Fight {
 		int mark = -1 // plan fire-proving-grounds
 	);
 	void loot(const FightParty& p, int i, int selected);
+	void playHit(); // a trap's (plan traps-secret-doors)
 	void playCoins(); // a chest's gold (plan dungeon-chests)
 	void killNearest(const FightParty& p);
 

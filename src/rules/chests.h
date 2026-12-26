@@ -51,6 +51,8 @@ class ChestState {
 	[[nodiscard]] const std::vector<PlacedChest>& chests() const { return chests_; }
 	[[nodiscard]] bool opened(size_t i) const { return opened_.contains(chests_[i].id); }
 	[[nodiscard]] int left() const; // the ones never opened
+	// Open, or without a key, or the party has it.
+	[[nodiscard]] bool unlocked(size_t i, const Party& party) const;
 	[[nodiscard]] bool empty(size_t i) const; // opened, nothing left in it
 	// The nearest chest with something in it within CHEST_REACH, in front and in sight; -1: none.
 	[[nodiscard]] int inReach(const Body& body, float yawDeg, const Sees& sees) const;

@@ -171,7 +171,7 @@ void readMover(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 	const bool stay = rest.words.back() == "stay";
 	if (stay)
 		rest.words.pop_back();
-	LineReader r(rest, errors, "mover SECTOR PART FROM TO speed SPEED trigger TRIGGER [key ITEM] [return SECONDS]");
+	LineReader r(rest, errors, "mover SECTOR PART FROM TO speed SPEED trigger TRIGGER [key ITEM] [secret DIFFICULTY] [return SECONDS]");
 	IndoorMover m;
 	m.line = line.number;
 	m.sector = r.word(1);
@@ -179,6 +179,8 @@ void readMover(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 	m.to = r.number(4, "to");
 	m.speed = r.number(6, "speed");
 	m.key = r.optionWord("key", "");
+	if (r.has("secret")) // plan traps-secret-doors
+		m.secret = r.optionInteger("secret", 1);
 	if (r.has("return"))
 		m.returnSeconds = r.optionNumber("return", 0.f);
 	if (!r.ok())
@@ -200,6 +202,14 @@ void readMover(const MapLine& line, IndoorMap& map, MapErrors& errors) {
 										: MoverTrigger::Switch;
 		map.movers.push_back(m);
 	}
+}
+
+// `trap ID SECTOR KIND DIFFICULTY` (plan traps-secret-doors).
+void readTrap(const MapLine& line, IndoorMap& map, MapErrors& errors) {
+	LineReader r(line, errors, "trap ID SECTOR KIND DIFFICULTY");
+	const IndoorTrap t{r.word(1), r.word(2), r.word(3), r.integer(4, "difficulty"), line.number};
+	if (r.ok())
+		map.traps.push_back(t);
 }
 
 // `switch SECTOR wall EDGE moves SECTOR...` (plan map-movers).
@@ -306,6 +316,8 @@ void readLine(const MapLine& line, IndoorMap& map, Seen& seen, MapErrors& errors
 		readSwitch(line, map, errors);
 	else if (keyword == "mark")
 		readMark(line, map, errors);
+	else if (keyword == "trap")
+		readTrap(line, map, errors);
 	else
 		errors.add(line.number, "unknown keyword '" + keyword + "'");
 }
@@ -556,6 +568,46 @@ void checkSwitch(const IndoorMap& map, const IndoorSwitch& s, MapErrors& errors)
 	for (const std::string& id : s.moves)
 		if (std::ranges::find(map.movers, id, &IndoorMover::sector) == map.movers.end())
 			errors.add(s.line, "sector '" + id + "' has no mover");
+}
+
+// plan traps-secret-doors: a floor trap on a sector that is no door or lift, dry, small enough for its plate to tell.
+void checkFloorTrap(const IndoorMap& map, const Tables& tables, const IndoorTrap& t, MapErrors& errors) {
+	constexpr float WIDEST = 1.6f;
+	checkTrap(t.trap, t.difficulty, t.line, tables, errors);
+	if (const TrapRow* row = tables.trap(t.trap); row != nullptr && !row->party)
+		errors.add(t.line, "trap '" + t.trap + "' hits who opens a chest: not one for a floor");
+	const Sector* s = map.sector(t.sector);
+	if (s == nullptr) {
+		errors.add(t.line, "unknown sector '" + t.sector + "'");
+		return;
+	}
+	if (std::ranges::contains(map.movers, t.sector, &IndoorMover::sector))
+		errors.add(t.line, "sector '" + t.sector + "' moves: no trap on it");
+	const Box box = boxOf(s->points);
+	if (box.x1 - box.x0 > WIDEST || box.z1 - box.z0 > WIDEST)
+		errors.add(t.line, "sector '" + t.sector + "' is wider than the trap's plate: 1.6 m at most");
+	for (const PlanPoint& p : s->points)
+		if (map.water && s->floorAt(p.x, p.z) < *map.water) {
+			errors.add(t.line, "trap " + t.id + " lies under the water");
+			break;
+		}
+}
+
+// plan traps-secret-doors: a plain door that only opens, its faces the size of the crack drawn round them.
+void checkSecretDoor(const IndoorMap& map, const IndoorMover& m, MapErrors& errors) {
+	constexpr float SLACK = 0.02f;
+	if (*m.secret < 1 || *m.secret > MAX_DIFFICULTY)
+		errors.add(m.line, "a difficulty is 1 to " + std::to_string(MAX_DIFFICULTY));
+	if (m.part != MoverPart::Ceiling || m.trigger != MoverTrigger::Use || !m.key.empty() || m.returnSeconds)
+		errors.add(m.line, "a secret door is a ceiling with trigger use, without a key and return");
+	if (std::abs(m.to - m.from - SECRET_HEIGHT) > SLACK)
+		errors.add(m.line, "a secret door opens 2.1 m high");
+	const Sector* own = map.sector(m.sector);
+	for (const Sector& s : map.sectors)
+		for (size_t e = 0; own != nullptr && &s != own && e < s.points.size(); e++)
+			if (const PlanPoint a = s.points[e], b = s.edgeEnd(e);
+				s.joinsAt(e, *own) && std::abs(std::hypot(b.x - a.x, b.z - a.z) - SECRET_WIDTH) > SLACK)
+				errors.add(m.line, "a secret door is 1.6 m wide (sector " + s.id + "'s edge " + std::to_string(e) + ")");
 }
 
 // plan dungeon-chests: a chest stands on a dry floor.
@@ -824,6 +876,12 @@ void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors) 
 	checkUnique(map.marks, "mark", errors);
 	for (const IndoorMark& m : map.marks)
 		checkMark(map, tables, m, errors);
+	checkUnique(map.traps, "trap", errors);
+	for (const IndoorTrap& t : map.traps)
+		checkFloorTrap(map, tables, t, errors);
+	for (const IndoorMover& m : map.movers)
+		if (m.secret)
+			checkSecretDoor(map, m, errors);
 }
 
 void inheritFromExit(IndoorMap& map, const std::string& dir) {

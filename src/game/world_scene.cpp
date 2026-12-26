@@ -351,6 +351,27 @@ void placeChests(
 	}
 }
 
+// The plate of each floor trap and the crack round each secret door's face, hidden till ShowTraps (plan
+// traps-secret-doors).
+void placeTraps(
+	const World& world,
+	const Tables& tables,
+	Scene& scene,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors
+) {
+	const TrapState traps = TrapsOf(world, tables, {});
+	for (const TrapState::Thing& t : traps.all()) {
+		const DecorRow* row = t.kind == TrapState::Kind::Chest
+								  ? nullptr
+								  : tables.decorRow(t.kind == TrapState::Kind::Floor ? "trap_plate" : "secret_line");
+		Shared* s = row != nullptr ? loadShared(models, "decor", row->model, row->texture, errors) : nullptr;
+		scene.traps.push_back(s != nullptr ? scene.standing.size() : NO_PLANT);
+		if (s != nullptr)
+			scene.standing.push_back({.shared = s, .x = t.x, .y = t.y, .z = t.z, .yawDeg = t.yawDeg, .hidden = true});
+	}
+}
+
 // Both decors of each spell mark (plan fire-proving-grounds), after the map's own things.
 void placeMarks(
 	const Indoors& indoors,
@@ -654,6 +675,21 @@ void ShowChests(const ChestState& chests, Scene& scene) {
 	}
 }
 
+TrapState TrapsOf(const World& world, const Tables& tables, const MapState& state) {
+	const auto* indoors = std::get_if<Indoors>(&world);
+	TrapState traps;
+	traps.enter(state, ChestsOf(world), indoors != nullptr ? &indoors->map : nullptr, tables);
+	return traps;
+}
+
+void ShowTraps(const TrapState& traps, Scene& scene) {
+	for (size_t i = 0; i < scene.traps.size() && i < traps.all().size(); i++)
+		if (scene.traps[i] != NO_PLANT) {
+			const bool door = traps.all()[i].kind == TrapState::Kind::Door;
+			scene.standing[scene.traps[i]].hidden = !traps.seen(i) || (door && traps.spent(i));
+		}
+}
+
 // The steps ShowWorld reports to the loading screen (plan loading-screen): its view, then each placed decor.
 int ShowWorldSteps(const World& world) { return 1 + static_cast<int>(decorOf(world).size()); }
 
@@ -691,6 +727,7 @@ Scene ShowWorld(
 	}
 	for (const PlacedDecor& d : decorOf(world))
 		scene.minimap.decor.push_back({d.x, d.z});
+	placeTraps(world, tables, scene, models, errors);
 	placeChests(world, tables, scene, models, errors); // before the marks: theirs come and go after the map's own
 	if (const auto* indoors = std::get_if<Indoors>(&world)) {
 		scene.doors = doorSpots(indoors->map);

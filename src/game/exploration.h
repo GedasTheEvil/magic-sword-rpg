@@ -114,6 +114,9 @@ class Exploration {
 	bool use();
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
 	void openChest(int chest); // plan dungeon-chests: its gold and items taken, what finds no room stays
+	void disarm(int trap); // plan traps-secret-doors
+	std::string spring(int trap); // it goes off, said on the message line
+	void updateTraps();
 	[[nodiscard]] ChestState::Sees sight() const; // what the party's eye sees past the walls
 	[[nodiscard]] int plantAt(const ViewRay& ray) const; // the unpicked plant under a ray; -1 none
 	[[nodiscard]] std::string lookAt(const ViewRay& ray) const;
@@ -210,6 +213,7 @@ class Exploration {
 	float washFade_ = 0.f; // 1 to 0: the view black, then clear, after the water washed the party ashore
 	int markNear_ = -1; // the spell mark whose hint was shown, until the party walks away (plan fire-proving-grounds)
 	int chestNear_ = -1; // the chest in reach last frame (plan dungeon-chests)
+	int trapNear_ = -1, secretNear_ = -1; // the floor trap and the secret door in reach last frame
 	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach
 	int turnActor_ = -1; // the character whose turn waits, this frame
 	bool roundSeen_ = false; // this round's attack phase began (every character made ready)

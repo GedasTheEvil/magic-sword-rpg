@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 namespace {
 
@@ -68,14 +69,24 @@ void addFlat(SurfaceMesh& m, const Sector& s, const PlanHeight& plane, bool up) 
 }
 
 // `hang`: the texture's v from the piece's own bottom (a door's face moving with it), else from the world's 0.
-void addWall(SurfaceMesh& m, PlanPoint a, PlanPoint b, const WallPiece& piece, const WallLook* look, bool hang) {
+// `along`: metres of wall before a, `raised`: how far a secret door's face has gone up (hiddenIn).
+void addWall(
+	SurfaceMesh& m,
+	PlanPoint a,
+	PlanPoint b,
+	const WallPiece& piece,
+	const WallLook* look,
+	bool hang,
+	float along,
+	std::optional<float> raised
+) {
 	const float dx = b.x - a.x, dz = b.z - a.z;
 	const float length = std::hypot(dx, dz);
 	const float n[3] = {-dz / length, 0.f, dx / length}; // inwards: the polygon runs clockwise
 	const float tile = TEXTURE_METRES * (look != nullptr ? look->scale : 1.f);
-	const float shiftU = look != nullptr ? look->offsetU : 0.f, shiftV = look != nullptr ? look->offsetV : 0.f;
+	const float shiftU = along + (look != nullptr ? look->offsetU : 0.f), shiftV = look != nullptr ? look->offsetV : 0.f;
 	const float u0 = shiftU / tile, u1 = (length + shiftU) / tile;
-	const float base = hang ? std::min(piece.lo0, piece.lo1) : 0.f;
+	const float base = raised ? *raised : hang ? std::min(piece.lo0, piece.lo1) : 0.f;
 	auto v = [&](float y) { return (y - base + shiftV) / tile; };
 	const std::uint32_t i0 = pushVertex(m, a.x, piece.lo0, a.z, n, u0, v(piece.lo0));
 	const std::uint32_t i1 = pushVertex(m, b.x, piece.lo1, b.z, n, u1, v(piece.lo1));
@@ -89,6 +100,49 @@ const WallLook* lookOf(const IndoorMap& map, const Sector& s, size_t e) {
 		if (w.sector == s.id && static_cast<size_t>(w.edge) == e)
 			return &w;
 	return nullptr;
+}
+
+// How the wall on sector s's edge e hides a secret door (plan traps-secret-doors): the edges in one line with it, a
+// secret door's face among them, are one wall to the eye.
+struct HiddenIn {
+	float along = 0.f; // metres of that wall before the edge: its texture runs on
+	std::optional<float> raised; // the edge is the door's face: how far it has gone up, 0 shut
+};
+HiddenIn hiddenIn(const IndoorMap& map, const Sector& s, size_t e) {
+	const auto doorOf = [&](size_t edge) -> const IndoorMover* {
+		for (const IndoorMover& m : map.movers)
+			if (const Sector* door = m.secret ? map.sector(m.sector) : nullptr;
+				door != nullptr && door != &s && s.joinsAt(edge, *door))
+				return &m;
+		return nullptr;
+	};
+	const size_t n = s.points.size();
+	const auto length = [&](size_t edge) {
+		return std::hypot(s.edgeEnd(edge).x - s.points[edge].x, s.edgeEnd(edge).z - s.points[edge].z);
+	};
+	const auto straight = [&](size_t edge, size_t next) { // the two in one line
+		constexpr float BEND = 0.002f; // a sine
+		const PlanPoint a = s.points[edge], b = s.edgeEnd(edge), c = s.edgeEnd(next);
+		const float bend = (b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x);
+		return std::abs(bend) <= BEND * length(edge) * length(next);
+	};
+	HiddenIn out;
+	size_t first = e;
+	for (size_t k = 1; k < n && straight((first + n - 1) % n, first); k++) {
+		first = (first + n - 1) % n;
+		out.along += length(first);
+	}
+	bool hides = false;
+	for (size_t k = 0, edge = first; k < n; k++, edge = (edge + 1) % n) {
+		hides = hides || doorOf(edge) != nullptr;
+		if (!straight(edge, (edge + 1) % n))
+			break;
+	}
+	if (!hides)
+		return {};
+	if (const IndoorMover* door = doorOf(e))
+		out.raised = map.sector(door->sector)->ceiling.height - door->from;
+	return out;
 }
 
 } // namespace
@@ -151,8 +205,18 @@ std::vector<SurfaceMesh> buildIndoorMesh(const IndoorMap& map, MeshPart part) {
 			const std::string& texture = look != nullptr
 											 ? look->texture
 											 : (sector.wallTexture.empty() ? map.wallTexture : sector.wallTexture);
+			const HiddenIn hidden = hiddenIn(map, sector, e);
 			for (const WallPiece& piece : wallPieces(map, s, e))
-				addWall(meshOf(out, texture), sector.points[e], sector.edgeEnd(e), piece, look, (joined & 2) != 0);
+				addWall(
+					meshOf(out, texture),
+					sector.points[e],
+					sector.edgeEnd(e),
+					piece,
+					look,
+					(joined & 2) != 0,
+					hidden.along,
+					hidden.raised
+				);
 		}
 	}
 	return out;

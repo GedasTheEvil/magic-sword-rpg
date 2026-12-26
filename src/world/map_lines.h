@@ -12,6 +12,9 @@
 // apart by spaces or tabs, `#` to the end of the line a comment, numbers in metres. Read here into words; the map
 // kinds (region.h) turn them into typed structs, with errors that name the file and line.
 
+class MapErrors;
+struct Tables;
+
 // One line with words: its number (1 is the first) and its words, the keyword first.
 struct MapLine {
 	int number = 0;
@@ -55,7 +58,7 @@ struct LyingItem {
 };
 
 // A treasure chest (plan dungeon-chests, src/rules/chests.h): `chest ID X Z level N [yaw DEG] [gold DICE] [items N]
-// [key ITEM] [holds ITEM...]` outdoors (on the ground), `chest ID X Y Z level N ...` indoors. Opened once: gold, N
+// [key ITEM] [trap KIND DIFFICULTY] [holds ITEM...]` outdoors (on the ground), `chest ID X Y Z level N ...` indoors. Opened once: gold, N
 // rolled items of the treasure level (1 to 6) and those it `holds`.
 constexpr float CHEST_REACH = 2.f; // metres from the party's middle to a chest's: it opens it
 struct PlacedChest {
@@ -68,10 +71,14 @@ struct PlacedChest {
 	int items = 1;
 	std::string key; // an item some member must carry; empty: none
 	std::vector<std::string> holds; // items/ rows
+	// `trap KIND DIFFICULTY` (plan traps-secret-doors, src/rules/traps.h): a traps.tsv row; empty: none.
+	std::string trap;
+	int trapDifficulty = 0;
 };
 
-class MapErrors;
-struct Tables;
+constexpr int MAX_DIFFICULTY = 20; // a trap's or a secret door's: 1 to this
+// A trap's kind and difficulty: the row there, the number in its range; else an error on `line`.
+void checkTrap(const std::string& kind, int difficulty, int line, const Tables& tables, MapErrors& errors);
 
 // One map line of the header (plan map-common): its value and its line; line 0: not in the file (none, or inherited).
 struct HeaderValue {

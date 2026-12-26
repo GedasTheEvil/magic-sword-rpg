@@ -5,7 +5,6 @@
 // party has been to, by the map's name; a save game will write them. The parts that play on a map read its state on
 // entering it and write it back on leaving (FightState, ForageState, MapMovers: store); they keep no memory of other
 // maps. Everything in it is named by stable keys (lineKey, map_lines.h; development.md, Saved data), never by index.
-// Room for found traps and secret doors later.
 
 #include "explored.h"
 #include "indoor.h"
@@ -33,6 +32,13 @@ struct Wasting {
 	float seconds = 0.f;
 };
 
+// What the party knows of a trap or a secret door, by its key (plan traps-secret-doors, src/rules/traps.h).
+struct TrapMark {
+	bool seen = false; // perceived
+	bool spent = false; // sprung, disarmed or opened
+	[[nodiscard]] bool operator==(const TrapMark&) const = default;
+};
+
 struct MapState {
 	std::map<std::string, DeadMonster> kills; // by Monster::key
 	std::map<std::string, Wasting> wasting; // by Monster::key: the ones a drain is on
@@ -43,6 +49,7 @@ struct MapState {
 	// Its chests opened, by their ids, with what was left in them for want of room, as parseItem reads it (plan
 	// dungeon-chests).
 	std::map<std::string, std::vector<std::string>> chests;
+	std::map<std::string, TrapMark> traps; // its traps and secret doors, by TrapState::Thing::key: none, all unknown
 	std::set<std::string> marks; // its spell marks struck, by their ids (plan fire-proving-grounds)
 };
 

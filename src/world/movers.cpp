@@ -104,6 +104,8 @@ Triggered MapMovers::trigger(size_t i, const Carries& carries) {
 	if (!m.key.empty() && !carries(m.key))
 		return {Triggered::Result::Locked, m.key};
 	MoverState& st = states_[i];
+	if (m.secret && (st.phase == MoverPhase::AtTo || st.phase == MoverPhase::ToTo))
+		return {}; // plan traps-secret-doors: opened once, for good
 	st.phase = st.phase == MoverPhase::AtFrom || st.phase == MoverPhase::ToFrom ? MoverPhase::ToTo : MoverPhase::ToFrom;
 	return {Triggered::Result::Moved, m.key, st.phase == MoverPhase::ToTo};
 }
@@ -117,6 +119,14 @@ void MapMovers::open(const std::vector<std::string>& sectors) {
 int MapMovers::switchInReach(const Body& body, float yawDeg) const {
 	const int at = doorInReach(spots, body, yawDeg);
 	return at < 0 ? -1 : actions[static_cast<size_t>(at)].switchIndex;
+}
+
+int MapMovers::secretInReach(const Body& body, float yawDeg) const {
+	const int at = doorInReach(spots, body, yawDeg);
+	if (at < 0 || actions[static_cast<size_t>(at)].switchIndex >= 0)
+		return -1;
+	const size_t mover = actions[static_cast<size_t>(at)].mover;
+	return map.movers[mover].secret && states_[mover].phase == MoverPhase::AtFrom ? static_cast<int>(mover) : -1;
 }
 
 Triggered MapMovers::use(const Body& body, float yawDeg, const Carries& carries) {

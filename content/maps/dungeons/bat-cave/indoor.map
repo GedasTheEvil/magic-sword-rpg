@@ -38,4 +38,4 @@ sector step floor -2.1 ceil 0.6 poly 32,24 34,23.5 34,27.5 32,27
 sector nook floor -1.7 ceil 0.8 ceil-slope -0.05,0 poly 34,23.5 37,22.5 40,24 40,27 37,28.5 34,27.5
 light 39 -1 25.5 radius 6 colour 0.35 0.75 0.4 flicker 0.1
 monster bat 37 -1.7 25.5
-chest nook 39.2 -1.7 25.5 level 1 yaw 270 gold 6d10
+chest nook 39.2 -1.7 25.5 level 1 yaw 270 gold 6d10 trap needle 2

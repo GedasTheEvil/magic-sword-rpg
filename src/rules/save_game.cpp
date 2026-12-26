@@ -178,6 +178,8 @@ void putMap(Out& out, const std::string& name, const MapState& s) {
 		out.put("mover", key, m.height, static_cast<int>(m.phase), m.waited);
 	for (const std::string& id : s.marks)
 		out.put("mark", id);
+	for (const auto& [key, t] : s.traps)
+		out.put("trap", key, t.seen, t.spent);
 	for (const auto& [id, items] : s.chests) {
 		out.put("chest", id);
 		for (const std::string& item : items)
@@ -727,6 +729,13 @@ class Reader {
 			return has(1) ? (s.picked.emplace(at(1)), true) : bad();
 		if (tag == "mark") // plan fire-proving-grounds; an older save has none: nothing struck
 			return has(1) ? (s.marks.emplace(at(1)), true) : bad();
+		if (tag == "trap") { // plan traps-secret-doors; an older save has none: all armed, nothing seen
+			int seen = 0, spent = 0;
+			if (!has(3) || !num(2, seen) || !num(3, spent))
+				return bad();
+			s.traps[std::string(at(1))] = {seen != 0, spent != 0};
+			return true;
+		}
 		if (tag == "chest") // plan dungeon-chests; an older save has none: all shut
 			return has(1) ? (s.chests.try_emplace(std::string(at(1))), true) : bad();
 		if (tag == "chest-item") {

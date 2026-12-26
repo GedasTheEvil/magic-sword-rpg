@@ -251,6 +251,23 @@ std::optional<PlacedChest> readPlacedChest(const MapLine& line, bool withY, MapE
 		if (c.holds.empty())
 			errors.add(line.number, "option 'holds' without its value (last on the line: holds ITEM...)");
 	}
+	// `trap` takes two words.
+	if (const auto trap = std::ranges::find(head.words, "trap"); trap != head.words.end()) {
+		const auto left = head.words.end() - trap;
+		int difficulty = 0;
+		if (left > 2) {
+			const std::string& number = trap[2];
+			const auto [stop, ec] = std::from_chars(number.data(), number.data() + number.size(), difficulty);
+			if (ec != std::errc{} || stop != number.data() + number.size())
+				difficulty = 0;
+		}
+		if (difficulty >= 1 && difficulty <= MAX_DIFFICULTY) {
+			c.trap = trap[1];
+			c.trapDifficulty = difficulty;
+		} else
+			errors.add(line.number, "option 'trap' needs KIND DIFFICULTY (1 to " + std::to_string(MAX_DIFFICULTY) + ")");
+		head.words.erase(trap, trap + std::min<std::ptrdiff_t>(left, 3));
+	}
 	LineReader r(
 		head,
 		errors,
@@ -281,11 +298,20 @@ std::optional<PlacedChest> readPlacedChest(const MapLine& line, bool withY, MapE
 	return c;
 }
 
+void checkTrap(const std::string& kind, int difficulty, int line, const Tables& tables, MapErrors& errors) {
+	if (tables.trap(kind) == nullptr)
+		errors.add(line, "unknown trap '" + kind + "' (not in traps.tsv)");
+	if (difficulty < 1 || difficulty > MAX_DIFFICULTY)
+		errors.add(line, "a difficulty is 1 to " + std::to_string(MAX_DIFFICULTY));
+}
+
 void checkChests(const std::vector<PlacedChest>& chests, const Tables& tables, MapErrors& errors) {
 	std::map<std::string, int> first;
 	for (const PlacedChest& c : chests) {
 		if (!first.try_emplace(c.id, c.line).second)
 			errors.add(c.line, "chest '" + c.id + "' again (first on line " + std::to_string(first[c.id]) + ")");
+		if (!c.trap.empty())
+			checkTrap(c.trap, c.trapDifficulty, c.line, tables, errors);
 		std::vector<std::string> named = c.holds;
 		if (!c.key.empty())
 			named.push_back(c.key);

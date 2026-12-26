@@ -11,6 +11,7 @@
 #include "fight_state.h"
 #include "forage.h"
 #include "portrait.h"
+#include "traps.h"
 #include "turn_mode.h"
 #include "../core/rng.h"
 #include "../world/game_time.h"
@@ -45,6 +46,7 @@ struct GameState {
 	FightState fight; // the monsters of the map the party is on, the missiles, the recoveries
 	ForageState forage; // the map's forage spots, the ones picked there (plan foraging)
 	ChestState chests; // the map's treasure chests, the ones opened there (plan dungeon-chests)
+	TrapState traps; // the map's traps and secret doors (plan traps-secret-doors)
 	// Per map, by name, what stays of it (map_state.h): its kills, picks, explored grid, movers. The map the party is
 	// on writes its part on leaving (StoreMap, exploration.h): until then fight, forage and the movers hold it.
 	MapStates maps;

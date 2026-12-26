@@ -848,6 +848,11 @@ MapReport checkIndoorMap(const CheckedMap& map, const IndoorMap& indoor, const F
 			errors.add(m.line, "monster " + m.id + " at " + at(m.x, m.z) + " is out of reach");
 	for (const PlacedChest& c : indoor.chests)
 		checkChestReach(reach, c, c.y, errors);
+	for (const LyingItem& i : indoor.items)
+		if (std::ranges::none_of(reach.nodes, [&](const Body& b) {
+				return std::hypot(b.x - i.x, b.z - i.z) <= FORAGE_REACH && std::abs(b.feet - i.y) <= SPAWN_REACH;
+			}))
+			errors.add(i.line, "item " + i.item + " at " + at(i.x, i.z) + " is out of reach");
 	if (ways.empty())
 		ways = seeds; // a map with no way out at all (a test's): its entrances are where it is left
 	reportTraps(reach, seeds, seedNames, ways, errors);
@@ -860,6 +865,22 @@ MapReport checkIndoorMap(const CheckedMap& map, const IndoorMap& indoor, const F
 	if (!unreached.empty())
 		report.notes.push_back(map.dir + "/indoor.map: sectors never stood in:" + unreached);
 	return report;
+}
+
+// plan traps-secret-doors: nothing a party must get to lies behind a secret door (a chest may): the map checked once
+// more with those shut for good; what is wrong only then lies behind one.
+void checkBehindSecrets(const CheckedMap& map, const IndoorMap& indoor, const FindMap& find, MapReport& report) {
+	if (std::ranges::none_of(indoor.movers, [](const IndoorMover& m) { return m.secret.has_value(); }))
+		return;
+	IndoorMap shut = indoor;
+	for (const IndoorMover& m : indoor.movers)
+		if (m.secret)
+			shut.sectors[static_cast<size_t>(indoor.sectorIndex(m.sector))].ceiling.height = m.from;
+	std::erase_if(shut.movers, [](const IndoorMover& m) { return m.secret.has_value(); });
+	shut.chests.clear();
+	for (const std::string& error : checkIndoorMap(map, shut, find).errors)
+		if (!std::ranges::contains(report.errors, error))
+			report.errors.push_back(error + " but through a secret door: nothing a quest needs may lie there");
 }
 
 // The header (plan map-common), the same for both kinds: the map its `wake` names (its own or inherited) is there and
@@ -904,8 +925,10 @@ MapReport checkMap(const CheckedMap& map, const FindMap& find) {
 	if (const Region* region = regionIn(&map))
 		report = checkRegionMap(map, *region, find);
 	else if (const IndoorMap* indoor = indoorIn(&map))
+	{
 		report = checkIndoorMap(map, *indoor, find);
-	else
+		checkBehindSecrets(map, *indoor, find, report);
+	} else
 		return report;
 	checkHeader(map, find, report);
 	return report;

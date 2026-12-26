@@ -111,6 +111,8 @@ enum class Field : std::uint8_t {
 	Walkers,
 	Plants,
 	Chests,
+	Traps,
+	Found,
 	Quests,
 	QuestsDone,
 	Npc,
