@@ -4,7 +4,7 @@ Status: draft 2026-12-24, size M, prio low, needs [magic-expert-effects](magic-e
 
 ## Idea
 
-The self schools' half of the master rank; everything said in [magic-master](magic-master.feature.draft.opus.md) about
+The self schools' half of the master rank; everything said in [magic-master](magic-master.feature.md) about
 the path, scrolls and teachers holds here. May be implemented without the user (2026-12-23: "drafts AND the
 implementation"); names and numbers open to change.
 
