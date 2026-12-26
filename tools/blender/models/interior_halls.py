@@ -44,6 +44,9 @@ def church_planks():
             block(M["tarred"], (x, Y, z0), (x + 0.335, Y + 0.05, z1), 0.004)
             block(M["tarred"], (x - 0.035, Y - 0.03, z0), (x + 0.035, Y + 0.02, z1), 0.006)
         x += 0.34
+    for x, z, w, h in wins:  # the planks sawn beside the window
+        for s in (-1, 1):
+            block(M["tarred"], (x + s * (w / 2 + 0.02), Y - 0.004, z - h / 2 - 0.02), (x + s * (w / 2 + 0.36), Y + 0.045, z + h / 2 + 0.02), 0.004)
     for s in (-1, 1):
         y = -1.5
         while y < Y:

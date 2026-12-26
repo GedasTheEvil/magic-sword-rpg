@@ -32,7 +32,7 @@ town_temple	The temple	home_baltic			50	50
 germanic_merchant	Wendel's trading house	home_baltic
 drill_hall	The drill hall	home_baltic
 fur_trader	Radko's fur store	home_baltic
-interpreter_house	Milena's house	home_baltic
+interpreter_house	Milena's house	home_slavic
 laumkiemis_stable	The stable	stable_baltic		kernave kernave_stable 1 30 1357
 kernave_stable	The stable	stable_baltic		pagirys laumkiemis_stable 1 20 15; medvegalis medvegalis_stable 2 40 24; ritterburg ritterburg_stable 2 40 36; belozersk belozersk_stable 2 40 7
 medvegalis_stable	The stable	stable_baltic		kernave kernave_stable 2 40 2467
@@ -58,7 +58,7 @@ medvegalis_pirtis	The pirtis	home_baltic						10
 belozersk_banya	The banya	home_baltic						15
 sorcerer_house	Tarvydas's house	home_baltic
 wise_woman_house	Milda's house	home_baltic
-hunter_house	Tikhon's izba	home_baltic
+hunter_house	Tikhon's izba	home_slavic
 brick_church	The church	home_baltic			50	50
 scriptorium	Ambrosius' writing room	home_baltic
 crossed_keys	The Crossed Keys	tavern_germanic
@@ -70,17 +70,17 @@ belozersk_smithy	Kuzma's forge	home_baltic
 belozersk_church	The church of five domes	home_baltic			50	50
 grove_temple	The grove's temple	home_baltic			40	20
 baltic_house	A log house	home_baltic
-germanic_house	A timber-framed house	home_baltic
-slavic_house	An izba	home_baltic
+germanic_house	A timber-framed house	home_germanic
+slavic_house	An izba	home_slavic
 carter_house	The carter's house	home_baltic
 weaver_house	The weaver's house	home_baltic
 potter_house	The potter's house	home_baltic
 horsemen_house	The horsemen's house	home_baltic
-cooper_house	The cooper's house	home_baltic
-town_bakery	Mechtild's bakery	home_baltic
-wheelwright_house	The wheelwright's house	home_baltic
-zlata_house	Zlata's house	home_baltic
-miller_house	The miller's house	home_baltic
+cooper_house	The cooper's house	home_germanic
+town_bakery	Mechtild's bakery	home_germanic
+wheelwright_house	The wheelwright's house	home_germanic
+zlata_house	Zlata's house	home_slavic
+miller_house	The miller's house	home_slavic
 guards_house	The guards' house	home_baltic
 hill_house	A log house	home_baltic
 fort_house	A log house	home_baltic
@@ -90,22 +90,22 @@ kantautas_house	Kantautas' house	home_baltic
 weaver_hill_house	The belt weaver's house	home_baltic
 digger_house	The bog iron digger's house	home_baltic
 burner_house	The charcoal burner's house	home_baltic
-druzhina_house	The guards' izba	home_baltic
-putyata_house	Putyata's izba	home_baltic
-gostomysl_house	Gostomysl's izba	home_baltic
-nekras_house	Nekras' izba	home_baltic
-milava_house	Milava's izba	home_baltic
-candle_house	The candle maker's izba	home_baltic
-boatbuilder_house	The boat builder's izba	home_baltic
-order_town_house	A timber-framed house	home_baltic
+druzhina_house	The guards' izba	home_slavic
+putyata_house	Putyata's izba	home_slavic
+gostomysl_house	Gostomysl's izba	home_slavic
+nekras_house	Nekras' izba	home_slavic
+milava_house	Milava's izba	home_slavic
+candle_house	The candle maker's izba	home_slavic
+boatbuilder_house	The boat builder's izba	home_slavic
+order_town_house	A timber-framed house	home_germanic
 order_village_house	A log house	home_baltic
-volkmar_house	Volkmar's house	home_baltic
-salt_merchant_house	A salt merchant's house	home_baltic
-wine_merchant_house	A wine merchant's house	home_baltic
-tanner_house	Tilman's house	home_baltic
-shoemaker_house	A shoemaker's house	home_baltic
-order_cooper_house	A cooper's house	home_baltic
-nailsmith_house	A nailsmith's cottage	home_baltic
-mason_house	Eckart's cottage	home_baltic
-order_weaver_house	A weaver's cottage	home_baltic
-widow_house	An old widow's house	home_baltic
+volkmar_house	Volkmar's house	home_germanic
+salt_merchant_house	A salt merchant's house	home_germanic
+wine_merchant_house	A wine merchant's house	home_germanic
+tanner_house	Tilman's house	home_germanic
+shoemaker_house	A shoemaker's house	home_germanic
+order_cooper_house	A cooper's house	home_germanic
+nailsmith_house	A nailsmith's cottage	home_germanic
+mason_house	Eckart's cottage	home_germanic
+order_weaver_house	A weaver's cottage	home_germanic
+widow_house	An old widow's house	home_germanic
