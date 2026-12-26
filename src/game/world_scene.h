@@ -14,6 +14,7 @@
 #include "../render/animated_model.h"
 #include "../render/fire.h"
 #include "../render/lighting.h"
+#include "../render/sun_open.h"
 #include "../render/textures.h"
 #include "../rules/character.h"
 #include "../rules/chests.h"
@@ -162,10 +163,8 @@ void DrawScene(
 	int width,
 	int height
 );
-// The sun's share in the open (plan weather-sunlight), 0 to 1, right after DrawScene (its matrices and depth): the
-// depth buffer sampled round the sun's point on the screen, a hill, a house or a tree in front hiding it; 1 off the
-// screen.
-float SunOpen(const Camera& cam, const Float3& sunAt, int width, int height);
+// The window's pixels round the sun, for SunOpen::share, right after DrawScene (its matrices); none off the screen.
+std::optional<SunOpen::Rect> SunRect(const Camera& cam, const Float3& sunAt, int width, int height);
 // The ray from the eye through the view's point (ndcX, ndcY), each -1 to 1 (plan monster-combat: a click on a monster).
 ViewRay RayThrough(const Camera& cam, float ndcX, float ndcY, float aspect);
 

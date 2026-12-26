@@ -27,7 +27,7 @@ enum class Pass : std::uint8_t {
 	Creatures, // the monsters and the villagers
 	Water,
 	Effects, // flames, spells, rain and snow
-	Glare, // the depth read back round the sun: the CPU waits for the GPU
+	Glare, // the depth read back round the sun, a few frames late
 	Ui, // the party bar, the screens, the minimap
 	Rest, // events, the lights' setup, brightness, what no other row holds
 	Overlay, // the FPS overlay itself

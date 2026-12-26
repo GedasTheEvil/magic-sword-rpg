@@ -126,6 +126,7 @@ Exploration::Exploration(const Parts& parts)
 		  [this](const SpellRow& spell) { pickSpell(spell); }
 	  ),
 	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings),
+	  sunOpen_(!Bench::running() && (Scenario::running() || !parts.options.shotPath.empty())),
 	  animals_(parts.options.sound, parts.tables, Scenario::running() ? 1U : SDL_GetTicksNS()),
 	  soundscape_(parts.music),
 	  savedPlay_(parts.game.played) { // a new game: nothing saved; a loaded one: nothing since
@@ -1471,6 +1472,7 @@ float Exploration::drawView(int w, int h, const Daylight& day, const Clouds& clo
 		glViewport(0, 0, w, h);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		screens_.drawGround(screenContext());
+		sunOpen_.drop();
 		return 0.f;
 	}
 	// The glare: the view turned to a sun in the open, what the clouds leave of it; none at night, none indoors.
@@ -1478,6 +1480,8 @@ float Exploration::drawView(int w, int h, const Daylight& day, const Clouds& clo
 	const float cosine = ahead.dx * day.sunAt[0] + ahead.dy * day.sunAt[1] + ahead.dz * day.sunAt[2];
 	const float off = std::acos(std::clamp(cosine, -1.f, 1.f)) * 180.f / std::numbers::pi_v<float>;
 	const float glare = indoors() != nullptr ? 0.f : glareOf(off, day.sunAt[1]) * glareLeft(clouds);
+	if (glare <= 0.f)
+		sunOpen_.drop();
 	if (viewMap_ != g.mapDir) {
 		viewMap_ = g.mapDir;
 		viewsHere_ = 0;
@@ -1509,7 +1513,10 @@ float Exploration::drawView(int w, int h, const Daylight& day, const Clouds& clo
 		const FrameTimer::Scope timed(Perf::Pass::Effects);
 		Precipitation::draw(clouds, g.cam.body.x, g.cam.eye(), g.cam.body.z, static_cast<float>(now_) / 1000.f);
 	}
-	return glare > 0.f ? glare * SunOpen(g.cam, day.sunAt, w, h) : glare;
+	if (glare <= 0.f)
+		return glare;
+	const LateReads::View from{g.mapDir, g.cam.body.x, g.cam.eye(), g.cam.body.z, g.cam.yawDeg, g.cam.pitchDeg};
+	return glare * sunOpen_.share(SunRect(g.cam, day.sunAt, w, h), from);
 }
 
 // The glare shown eased in and out over ~0.3 s, the eye adapting.

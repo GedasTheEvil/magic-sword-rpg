@@ -26,6 +26,7 @@
 #include "villagers.h"
 #include "world_scene.h"
 #include "../audio/sound.h"
+#include "../render/sun_open.h"
 #include "../rules/game_state.h"
 #include "../world/daylight.h"
 #include "../world/links.h"
@@ -233,6 +234,7 @@ class Exploration {
 	int last_ = 0; // the last update's GameClock time
 	int now_ = 0;
 	float glare_ = 0.f; // the glare shown, eased towards the frame's (plan weather-sunlight)
+	SunOpen sunOpen_; // the share of the sun in the open; late but in a scenario run and --shot (plan sun-glare-stall)
 	int glareAt_ = 0; // the GameClock time it was last eased at
 	AnimalSounds animals_; // plan animal-sounds
 	Soundscape soundscape_; // the music, the ambience layers (the rain's loop: plan rain), placed one-shots

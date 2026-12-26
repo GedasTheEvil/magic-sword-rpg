@@ -1,0 +1,7 @@
+# Play-test of plan sun-glare-stall: Belozersk at sunrise, looking at the low sun, a house on the left to step behind; F3
+# twice shows the row "Sun glare".
+map belozersk
+at 207 273.5
+face 283
+time 07:30
+weather clear

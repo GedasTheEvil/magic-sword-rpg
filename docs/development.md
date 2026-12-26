@@ -269,8 +269,10 @@ numbers, texts and layout without GL: `src/core/perf_stats.*`):
   The settings are the defaults, not the player's. Every run draws the same frames (the scenario's virtual clock).
 
 Reading them: each moment of a frame belongs to one pass, so the rows add up. CPU and GPU work side by side: the larger
-of the two sums ("All but the wait") is what limits the FPS. "Sun glare" reads the depth back, so its CPU time is the
-wait for the GPU. GPU times are `GL_TIME_ELAPSED` queries read a few frames late.
+of the two sums ("All but the wait") is what limits the FPS. "Sun glare" reads the depth back into a
+ring of pixel buffers, one to three frames late (`src/render/sun_open.*`), so it waits for nothing; a scenario run and
+`--shot` read it at once, so the GPU's pace never changes their picture. Where the swap never
+waits (SDL's `offscreen` driver) this row takes the wait for the frames piled up instead. GPU times are `GL_TIME_ELAPSED` queries read a few frames late.
 
 Before and after a change: `make bench` on both (the old one: `tools/baseline.sh 'make bench'`), the same `SIZE`, an idle
 machine. Agents: `HEADLESS=1 make bench` runs in software (llvmpipe) and says so in the file: good for checking that it
