@@ -606,7 +606,7 @@ void FightState::castAfflictAll(const FightParty& p, int member, const SpellRow&
 	for (size_t at = 0; brings && at < monsters_.all.size(); at++) { // no beast or guard that means no harm
 		const auto i = static_cast<int>(at);
 		Monster& m = monsters_.all[at];
-		if (!m.hostile || !inSight(p, i, reach))
+		if (!threatens(m) || !inSight(p, i, reach))
 			continue;
 		seen++;
 		monsters_.hit(world_, i, 0);
@@ -638,7 +638,7 @@ void FightState::burnNear(const FightParty& p) {
 	bool burnt = false;
 	for (size_t at = 0; at < monsters_.all.size(); at++) { // no beast or villager that means no harm, no calmed one
 		const Monster& m = monsters_.all[at];
-		if (!m.alive() || !m.hostile || calmed(m) || m.state == MonsterState::Lie ||
+		if (!threatens(m) || calmed(m) || m.state == MonsterState::Lie ||
 			monsters_.distanceTo(party, static_cast<int>(at)) > radius)
 			continue;
 		strike(p, static_cast<int>(at), spell->name, blastVerb(spell->school), damage, schoolDamage(spell->school));

@@ -1,0 +1,32 @@
+# animals-fight-back: a cow in Pagirys' pen struck lightly comes at the party and butts, the others run; below half its
+# health it runs too. (Few frames, a small window.)
+map pagirys
+size 960x540
+at 181 246.5
+face 180
+time 11:00
+weather clear
+wait 2
+key Q
+wait 500ms
+expect hostile == 1
+shot butts
+wait 1200ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+key Q
+wait 700ms
+expect hostile == 0
+shot flees

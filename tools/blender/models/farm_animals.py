@@ -20,7 +20,7 @@ Clips (the engine plays about 14 frames a second; a loop's key N is key 0, frame
         nods with the steps. A cycle carries the body STRIDE metres in CYCLE frames.
   idle  the goat grazes: look about, lower the head to the grass, crop and chew, raise it again; the bear breathes,
         swings its head and sniffs the wind. Starts and ends in the walk's frame 0 head.
-  att   the bear alone (the clip set of a fighting monster): it rears on its hind legs, strikes down with its right
+  att   the goat butts (plan animals-fight-back): draws back, the forehead down, and throws itself on. The bear rears on its hind legs, strikes down with its right
         forepaw, then its left, and comes down.
   die   once, the last frame held (the corpse): the legs buckle, it drops and rolls onto its side, the legs stiff.
 The cow, the dogs, the donkey and the wolf are made from a ready-made set (animal_set.py, plans animal-models and
@@ -67,7 +67,7 @@ SPECS = {
         body=(-0.42, 0.38, 0.56, 0.15, 0.17), hind=(0.085, -0.28, 0.53), fore=(0.085, 0.25, 0.51),
         legr=(0.07, 0.026, 0.03), neck0=(0, 0.28, 0.63), head0=(0, 0.5, 0.8), hpitch=-30, neckr=(0.075, 0.09, 0.055, 0.06),
         tail=((0, -0.43, 0.66), 4, 0.12, 0.028, 0.012, 50, 70), stride=0.42, cycle=12, tex=512, verts=2000,
-        walk_frames=24, idle_frames=56, die_frames=24, view={"target": (0, 0, 0.45), "ortho": 1.7},
+        walk_frames=24, idle_frames=56, att_frames=16, die_frames=24, view={"target": (0, 0, 0.45), "ortho": 1.7},
         col=dict(back=(0.72, 0.7, 0.66), side=(0.8, 0.78, 0.74), belly=(0.86, 0.84, 0.8),
                  hoof=(0.14, 0.12, 0.1), nose=(0.36, 0.3, 0.28), horn=(0.42, 0.38, 0.32), ear=(0.7, 0.55, 0.5),
                  eye=(0.4, 0.28, 0.05), beard=(0.62, 0.6, 0.56))),
@@ -75,7 +75,7 @@ SPECS = {
         body=(-0.95, 0.72, 0.84, 0.4, 0.4), hind=(0.24, -0.66, 0.76), fore=(0.25, 0.46, 0.8),
         legr=(0.23, 0.115, 0.125), hoof=False, claws=True, neck0=(0, 0.58, 0.98), head0=(0, 0.98, 0.98), hpitch=-14, hscale=1.5,
         neckr=(0.29, 0.33, 0.2, 0.21), tail=((0, -0.96, 1.0), 3, 0.12, 0.05, 0.03, -40, -70), stride=0.9, cycle=20, tex=1024,
-        verts=3000, walk_frames=40, idle_frames=64, att_frames=28, die_frames=28, graze=False, prof=BEAR_PROFILE, view={"target": (0, 0, 1.0), "ortho": 3.8},
+        verts=3000, walk_frames=40, idle_frames=64, att_frames=28, die_frames=28, graze=False, rears=True, prof=BEAR_PROFILE, view={"target": (0, 0, 1.0), "ortho": 3.8},
         col=dict(back=(0.1, 0.056, 0.03), side=(0.125, 0.068, 0.036), belly=(0.06, 0.034, 0.02), hoof=(0.07, 0.045, 0.03),
                  nose=(0.02, 0.016, 0.014), muzzle=(0.21, 0.135, 0.08), ear=(0.1, 0.06, 0.035), eye=(0.02, 0.012, 0.008),
                  claw=(0.3, 0.25, 0.18), shag=None)),
@@ -644,8 +644,15 @@ class Animal:
         return p
 
     def att_params(self, f, frames):
-        """The bear's blows: up on the hind legs, the right forepaw down and across, the left one, down on all fours."""
+        """The bear's blows: up on the hind legs, the right forepaw down and across, the left one, down on all fours.
+        The goat's butt (plan animals-fight-back): it draws back, the forehead down, throws itself on and steps back."""
         u = f / frames
+        if not self.s.get("rears"):
+            draw = smoothstep(0.0, 0.3, u) * (1 - smoothstep(0.34, 0.46, u))
+            butt = smoothstep(0.34, 0.46, u) * (1 - smoothstep(0.55, 0.95, u))
+            low = smoothstep(0.05, 0.3, u) * (1 - smoothstep(0.6, 0.95, u))
+            return dict(self.REST, y=(0.17 * butt - 0.09 * draw) * self.zm / 0.56, pitch=5 * draw - 5 * butt, z=-0.015 * low,
+                        np=-20 * low + 8 * butt, hp=-42 * low, tlift=15 * low)
         up = smoothstep(0.0, 0.28, u) * (1 - smoothstep(0.72, 0.98, u))
         p = dict(self.REST, pitch=44 * up, y=0.12 * up, z=0.06 * up, np=-20 * up, hp=-14 * up, tlift=20 * up)
         blows = {"F.R": 0.36, "F.L": 0.58}

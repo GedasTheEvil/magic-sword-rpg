@@ -100,7 +100,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"animal"},			 {"pack"},		  {"shy"},			 {"break"},			{"rise"},
 	{"hover"},			 {"opacity"},	  {"inflicts"},		 {"shot"},			{"shot_range"},
 	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},	{"treasure"},
-	{"voice"},
+	{"voice"},			 {"verb"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -694,6 +694,10 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		readShot(r, m);
 		readTreasure(r, m);
 		readVoice(r, m.voice);
+		if (r.has("verb"))
+			m.verb = r.cell("verb");
+		if (m.verb.empty())
+			m.verb = m.clips == ClipSet::Villager ? "hits" : "bites"; // a person strikes
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));
 	}

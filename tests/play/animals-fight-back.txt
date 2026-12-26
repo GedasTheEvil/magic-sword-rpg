@@ -1,0 +1,7 @@
+# Plan animals-fight-back: in Pagirys' pen, among the cows and the goats. Q attacks the closest: struck, it comes at you;
+# below half its health it runs.
+map pagirys
+at 181 246.5
+face 180
+time 11:00
+weather clear

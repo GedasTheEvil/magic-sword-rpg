@@ -3,6 +3,7 @@
 #include "monsters.h"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace {
 
@@ -10,6 +11,13 @@ bool calm(const Monster& m) {
 	const bool rests = m.state == MonsterState::Idle || m.state == MonsterState::Wander ||
 					   m.state == MonsterState::Home;
 	return rests && !m.aloft && !helpless(m);
+}
+
+// 0 calm, 1 fighting back, 2 fleeing: each start of one is a cry.
+int alarm(const Monster& m) {
+	if (m.state == MonsterState::Flee)
+		return 2;
+	return m.state == MonsterState::Chase || m.state == MonsterState::Attack ? 1 : 0;
 }
 
 bool heard(const Monster& m, const AnimalHearing& party) {
@@ -26,7 +34,7 @@ float AnimalVoices::share() { return static_cast<float>(rng_.below(1001)) / 1000
 
 void AnimalVoices::enter() {
 	timers_.clear();
-	fled_.clear();
+	alarm_.clear();
 	fresh_ = true;
 }
 
@@ -39,7 +47,7 @@ AnimalVoices::update(const std::vector<Monster>& monsters, const AnimalHearing& 
 		timer.idle -= seconds;
 		timer.cry -= seconds;
 	}
-	fled_.resize(monsters.size(), false);
+	alarm_.resize(monsters.size(), 0);
 	std::map<std::string_view, std::vector<int>> ready; // the calm ones within hearing of each voice whose time is up
 	for (int i = 0; i < std::ssize(monsters); i++) {
 		const Monster& m = monsters[static_cast<size_t>(i)];
@@ -51,9 +59,9 @@ AnimalVoices::update(const std::vector<Monster>& monsters, const AnimalHearing& 
 		Timer& timer = at->second;
 		if (added)
 			timer.idle = voice.gap * share();
-		const bool flees = m.state == MonsterState::Flee;
-		const bool starts = flees && !fled_[static_cast<size_t>(i)] && !fresh_;
-		fled_[static_cast<size_t>(i)] = flees;
+		// From the bite back to the chase it does not cry again.
+		const int now = alarm(m);
+		const bool starts = now > std::exchange(alarm_[static_cast<size_t>(i)], now) && !fresh_;
 		if (starts && timer.cry <= 0.f && heard(m, party)) {
 			timer.cry = FLEE_CRY_GAP;
 			calls.push_back({.voice = &voice, .monster = i, .flees = true, .pick = rng_.next()});

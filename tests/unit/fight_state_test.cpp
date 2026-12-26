@@ -838,6 +838,20 @@ TEST_CASE(
 	CHECK(f.fight.monsters()[0].alive());
 }
 
+TEST_CASE("animals-fight-back: every shipped animal bites, weakly, and is timid") {
+	int animals = 0;
+	for (const MonsterRow& row : shipped().tables.monsters) {
+		if (row.temper != Temper::Timid)
+			continue;
+		CAPTURE(row.id);
+		animals++;
+		CHECK(row.animal);
+		CHECK(row.damage.max() >= 1);
+		CHECK(row.damage.max() <= 6);
+	}
+	CHECK(animals >= 9);
+}
+
 TEST_CASE("animal-click-no-attack: a click refuses a timid monster alone, naming it") {
 	const Tables& tables = shipped().tables;
 	for (const char* id : {"cow", "goat", "dog", "dog_laika", "donkey", "horse", "hen", "crow", "sparrow"}) {
@@ -1072,13 +1086,13 @@ TEST_CASE("free-shot: the arrow hits the first monster on its path, one that com
 	CHECK(misses > 0);
 }
 
-TEST_CASE("free-shot: an animal on the arrow's path flees, it does not turn hostile") {
+TEST_CASE("free-shot: an animal on the arrow's path fights back (plan animals-fight-back), it does not turn hostile") {
 	Range f(54.f);
 	f.tables.monsters[0].temper = Temper::Timid;
 	f.enter("field");
 	REQUIRE(f.fight.shootFree(f.who(), 0, f.ahead(-0.12f), 0));
 	run(f, 0.4f);
-	CHECK(f.fight.monsters()[0].state == MonsterState::Flee);
+	CHECK(f.fight.monsters()[0].state == MonsterState::Chase);
 	CHECK_FALSE(f.fight.monsters()[0].hostile);
 }
 

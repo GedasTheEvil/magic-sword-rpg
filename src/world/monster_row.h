@@ -45,8 +45,9 @@ constexpr int TIERS = 3; // MM's families of three: base, stronger, strongest
 
 // How a monster takes the party (plan monster-combat, design.md Combat): `peaceful` never starts a fight (attacking one
 // turns its kind that sees it), `territorial` attacks once the party comes within its reach, `hostile` rushes the party
-// once it notices it. `timid` (plan village-animals: the farm animals and the birds) never fights: a hit, or the party
-// within its `shy` metres, makes it flee; it never turns hostile.
+// once it notices it. `timid` (plan village-animals: the farm animals and the birds) never starts one: the party
+// within its `shy` metres, or one of its kind struck, makes it flee. Struck itself it fights back with half its health
+// or more left and flees below (plan animals-fight-back); it never turns hostile.
 enum class Temper : std::uint8_t { Peaceful, Territorial, Hostile, Timid };
 constexpr std::array<const char*, 4> TEMPER_NAMES = {"peaceful", "territorial", "hostile", "timid"};
 // When it flees: `reckless` never, `wary` below 25 % health, `coward` below 50 %.
@@ -99,6 +100,7 @@ struct MonsterRow {
 	bool undead = false; // the walking dead (plan magic-normal-spells: Turn Undead)
 	bool animal = false; // a beast: not hunted in a sacred forest (plan reputation)
 	AnimalVoice voice;
+	std::string verb = "bites"; // what its blow does in the message line: "Cow butts Darius for 2"
 	bool pack = false; // noticing the party, it brings its kin near it along (plan wolves)
 	// Plan bog-dead: lies hidden (clips `rising`: in the mud, under water) until the party is this near, in sight, or
 	// hits it: then it stands up and fights; 0: it stands from the start.

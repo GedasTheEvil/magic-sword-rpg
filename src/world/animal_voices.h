@@ -19,7 +19,7 @@ inline constexpr float FLEE_CRY_GAP = 2.f; // seconds: of a flock that scatters 
 struct AnimalCall {
 	const AnimalVoice* voice = nullptr;
 	int monster = 0; // its index
-	bool flees = false; // the cry (the wings) of one that takes to flight, else an idle call
+	bool flees = false; // the cry (the wings) of one that takes to flight or fights back, else an idle call
 	std::uint32_t pick = 0; // random: which of the voice's variants
 };
 
@@ -46,7 +46,7 @@ class AnimalVoices {
 	};
 	Rng rng_;
 	std::map<std::string_view, Timer> timers_; // by the voice's name (the tables')
-	std::vector<bool> fled_; // by monster: it fled at the last update
+	std::vector<int> alarm_; // by monster: whether it fought or fled at the last update
 	bool fresh_ = true; // the first update of a map: one already in flight does not cry
 	float share(); // 0..1
 };

@@ -17,7 +17,7 @@ What is done to the source:
           the cow gets an udder. The half is unwrapped, then mirrored: both sides share the texture.
   fur     cards (tufts, alpha-tested as the walkers' hair) where fur is long: `cards`; their normals are the skin's.
   coat    animal_coat.py (run with the system's python3) paints it hair by hair; the occlusion is cast here.
-  clips   the source's, its IK baked, sampled so that the feet do not slide at the row's speed: `walk` at the wander's
+  clips   the source's (`att`: the dogs' bite, the others' headbutt, plan animals-fight-back), its IK baked, sampled so that the feet do not slide at the row's speed: `walk` at the wander's
           pace, `run` (the gallop) at full speed; the feet kept on the floor; the die clip lies on it.
 """
 
@@ -70,27 +70,27 @@ SPECS = {
         mats={"Muzzle": "nose", "Hooves": "hoof", "Horns": "horn", "Eye_Black": "eye", "Eye_White": "eye", "Main_Light": "light"},
         puff=[("Torso", -1, 0.03), ("FrontLowerLeg", 0, 0.004)], udder=(-0.36, 0.63),
         cards=[("Tail6", 16, 0.2, 0.06, 0.12, 0), ("Tail7", 26, 0.22, 0.07, 0.15, 0), ("poll", 18, 0.08, 0.06, 0.3, 0)],
-        clips={"": ("Walk", None), "_run": ("Gallop", None), "_die": ("Death", 1.9), "_idle": (("Idle", "Eating"), 10.0)}),
+        clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack_Headbutt", 1.3), "_die": ("Death", 1.9), "_idle": (("Idle", "Eating"), 10.0)}),
     "dog_laika": dict(
         blend="Husky", height=(0.56, 2.1), size=1024, speed=4.5, eye=0.0115,
         mats={"Material.006": "nose", "Material.001": "light", "Material.002": "eye", "Material.003": "eye", "Material.004": "eye"},
         puff=[("Neck", 0, 0.012), ("Torso", 0, 0.004), ("Tail", 0, 0.01), ("BackLeg", 0, 0.004)],
         cards=[("Neck", 150, 0.075, 0.055, 0.32, 0), ("Torso3", 50, 0.065, 0.05, 0.26, 0), ("Torso", 60, 0.055, 0.05, 0.2, 0), ("Tail", 130, 0.085, 0.045, 0.4, 0),
                ("BackLeg", 50, 0.055, 0.042, 0.28, 0), ("cheek", 24, 0.045, 0.035, 0.32, 0)],
-        clips={"": ("Walk", None), "_run": ("Gallop", None), "_die": ("Death", 1.5), "_idle": (("Idle", "Idle_2"), 6.7)}),
+        clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack", 1.1), "_die": ("Death", 1.5), "_idle": (("Idle", "Idle_2"), 6.7)}),
     "dog_spitz": dict(
         blend="ShibaInu", height=(0.42, 2.1), size=1024, speed=4.5, eye=0.0095,
         mats={"Black": "nose", "Main_Light": "light", "Eyes_Black": "eye", "Eyes_White": "eye", "Eyes_Pupil": "eye"},
         puff=[("Neck", 0, 0.018), ("Torso", 0, 0.014), ("Tail", 0, 0.012), ("BackLeg", 0, 0.008), ("FrontUpperLeg", 0, 0.004)],
         cards=[("Neck", 170, 0.07, 0.05, 0.4, 0), ("Torso3", 60, 0.065, 0.048, 0.34, 0), ("Torso", 90, 0.055, 0.045, 0.28, 0), ("Tail", 150, 0.08, 0.04, 0.45, 0),
                ("BackLeg", 60, 0.055, 0.04, 0.34, 0), ("cheek", 28, 0.045, 0.032, 0.4, 0)],
-        clips={"": ("Walk", None), "_run": ("Gallop", None), "_die": ("Death", 1.5), "_idle": (("Idle_2", "Idle"), 6.7)}),
+        clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack", 1.1), "_die": ("Death", 1.5), "_idle": (("Idle_2", "Idle"), 6.7)}),
     "donkey": dict(
         blend="Donkey", height=(1.12, 3.0), size=1024, speed=2.2, eye=0.021,
         mats={"Main_Light": "light", "Main_Dark": "dark", "Hair": "dark", "Hooves": "hoof", "Muzzle": "nose", "Eye_Dark": "eye", "Eye_White": "eye"},
         puff=[("Torso", -1, 0.02)], forelock=True,
         cards=[("mane", 90, 0.09, 0.06, 0.9, 0), ("Tail5", 20, 0.16, 0.05, 0.12, 0), ("Tail6", 24, 0.17, 0.055, 0.15, 0), ("Tail7", 24, 0.17, 0.055, 0.15, 0)],
-        clips={"": ("Walk", None), "_run": ("Gallop", None), "_die": ("Death", 1.8), "_idle": (("Idle", "Eating"), 10.0)}),
+        clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack_Headbutt", 1.3), "_die": ("Death", 1.8), "_idle": (("Idle", "Eating"), 10.0)}),
     # The small sturdy horse of the medieval Baltic (plan town-horses); a taller one is its row's `size`. coats: more
     # textures on the same UVs, <name><suffix>.png. Its harness is built and unwrapped with it, so horse_harnessed
     # shares every coat; the plain one leaves its faces out.
@@ -102,7 +102,7 @@ SPECS = {
         tail=1.12, forelock=True, mane=dict(length=0.24, out=0.016), harness=True, wears=False,
         cards=[("manes", 210, 0.13, 0.075, 0.05, 0), ("forelock", 40, 0.09, 0.045, 0.02, 0), ("Tail4", 30, 0.2, 0.07, 0.08, 0), ("Tail5", 50, 0.22, 0.075, 0.08, 0),
                ("Tail6", 60, 0.24, 0.075, 0.08, 0), ("Tail7", 60, 0.24, 0.07, 0.1, 0), ("IKFront", 26, 0.05, 0.035, 0.12, 0), ("IKBack", 26, 0.05, 0.035, 0.12, 0)],
-        clips={"": ("Walk", None), "_run": ("Gallop", None), "_die": ("Death", 1.9), "_idle": (("Idle", "Eating"), 11.0)}),
+        clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack_Headbutt", 1.3), "_die": ("Death", 1.9), "_idle": (("Idle", "Eating"), 11.0)}),
 }
 SPECS["horse_harnessed"] = dict(SPECS["horse"], wears=True, clips=dict(SPECS["horse"]["clips"], _idle=(("Idle", "Idle_2"), 8.0)))
 

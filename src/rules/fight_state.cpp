@@ -369,11 +369,10 @@ void FightState::bite(const FightParty& p, int i) {
 		return;
 	}
 	const int damage = damageCharacter(*p.tables, c, DamageType::Physical, std::max(0, rollDice(m.row->damage, rng_)));
-	const char* verb = m.row->clips == ClipSet::Villager ? "hits" : "bites"; // a person strikes
 	const std::string ill =
 		inflict(*p.tables, *p.partyTables, c, m.row->inflicts, p.minutes, rng_); // plan party-conditions
-	say(std::format("{} {} {} for {}{}{}", m.row->name, verb, c.name, damage, ill, breaks(p, c, m.row->breaks)));
-	LOG_INFO("fight", std::format("{} {} {} for {}: health {}", m.row->name, verb, c.name, damage, c.health));
+	say(std::format("{} {} {} for {}{}{}", m.row->name, m.row->verb, c.name, damage, ill, breaks(p, c, m.row->breaks)));
+	LOG_INFO("fight", std::format("{} {} {} for {}: health {}", m.row->name, m.row->verb, c.name, damage, c.health));
 	if (::partyDown(*p.partyTables, party))
 		down_ = true;
 }

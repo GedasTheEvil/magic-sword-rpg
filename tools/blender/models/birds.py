@@ -16,6 +16,8 @@ Clips (about 14 frames a second; a loop's key N is key 0; the clip set `animal`,
   idle  looks about, bends to peck the ground three times, straightens; starts and ends upright.
   fly   FLY frames, one wing beat: the wings level, down and up, the legs tucked back, the tail spread (the game shows
         it while the bird is aloft: it takes wing to flee and lands where it lost the party, monsters.h).
+  att   the hen alone (plan animals-fight-back; the others fight on the wing): it stretches up, the wings half open, and
+        darts its beak at the enemy twice.
   die   once, the last frame held: it topples onto its side, a wing half open.
 """
 
@@ -48,7 +50,7 @@ REVIEW_VIEW = {"target": (0, 0, 0.15), "ortho": 0.8, "res": (560, 340)}
 SPECS = {
     "hen": dict(
         body=(0.27, 0.11, 0.16, 0.12, 6), neck0=(0, 0.1, 0.07), head0=(0, 0.14, 0.2), head=0.045, beak=(0.03, 0.012),
-        tail=(0.14, 0.07, 55), wing=(0.2, 0.09), leg=(0.05, 0.2, 0.011), stride=0.12, hop=False, tex=512, comb=True,
+        tail=(0.14, 0.07, 55), wing=(0.2, 0.09), leg=(0.05, 0.2, 0.011), stride=0.12, hop=False, tex=512, comb=True, wild=False,
         view={"target": (0, 0.02, 0.3), "ortho": 1.0},
         col=dict(back=(0.36, 0.14, 0.05), side=(0.5, 0.24, 0.09), belly=(0.58, 0.32, 0.14), head=(0.52, 0.24, 0.08),
                  wing=(0.3, 0.12, 0.05), tail=(0.12, 0.08, 0.05), beak=(0.78, 0.62, 0.25), legs=(0.8, 0.64, 0.24),
@@ -68,7 +70,7 @@ SPECS = {
                  wing=(0.32, 0.2, 0.1), tail=(0.2, 0.13, 0.08), beak=(0.12, 0.1, 0.08), legs=(0.5, 0.38, 0.3),
                  eye=(0.02, 0.02, 0.02))),
 }
-WALK_FRAMES, IDLE_FRAMES, FLY_FRAMES, DIE_FRAMES = 16, 40, 8, 16
+WALK_FRAMES, IDLE_FRAMES, FLY_FRAMES, DIE_FRAMES, ATT_FRAMES = 16, 40, 8, 16, 14
 
 
 def materials(name, col):
@@ -281,6 +283,13 @@ class Bird:
         return dict(self.REST, z=0.4 * self.cz, pitch=10, spread=1.0, flap=flap, lag=math.cos(2 * math.pi * u - 0.9), plant=0.0, tuck=1.0,
                     np=-6, hp=8, tp=-8)
 
+    def att_params(self, f, frames):
+        u = f / frames
+        up = smoothstep(0.0, 0.15, u) * (1 - smoothstep(0.85, 1.0, u))
+        dart = sum(math.exp(-(((u - at) / 0.075) ** 2)) for at in (0.36, 0.7))
+        return dict(self.REST, y=0.35 * self.ry * dart, pitch=14 * up - 24 * dart, nf=0.5 * self.s["head"] * dart, np=12 * up - 30 * dart, hp=-8 * up + 6 * dart,
+                    tp=12 * up, spread=0.55 * up, flap=0.25 + 0.35 * math.sin(6 * math.pi * u) * up, lag=0.1)
+
     def die_keys(self, frames):
         e = frames - 1
         return [(0, {}), (int(e * 0.3), dict(pitch=15, np=10, roll=-20, spread=0.4, flap=0.6, lag=0.6, plant=0.5)),
@@ -331,7 +340,8 @@ class Bird:
 
     def clips(self):
         n = self.name
-        return [(n + "_walk", "", WALK_FRAMES), (n + "_idle", "_idle", IDLE_FRAMES), (n + "_die", "_die", DIE_FRAMES), (n + "_fly", "_fly", FLY_FRAMES)]
+        att = [] if self.s.get("wild", True) else [(n + "_att", "_att", ATT_FRAMES)]
+        return [(n + "_walk", "", WALK_FRAMES), (n + "_idle", "_idle", IDLE_FRAMES)] + att + [(n + "_die", "_die", DIE_FRAMES), (n + "_fly", "_fly", FLY_FRAMES)]
 
     def make_actions(self, rig, b):
         rest = {bn.name: bn.matrix_local.copy() for bn in rig.data.bones}
@@ -351,6 +361,8 @@ class Bird:
                     p = self.walk_params(f / frames)
                 elif suffix == "_idle":
                     p = self.idle_params(f, frames)
+                elif suffix == "_att":
+                    p = self.att_params(f, frames)
                 elif suffix == "_fly":
                     p = self.fly_params(f, frames)
                 else:

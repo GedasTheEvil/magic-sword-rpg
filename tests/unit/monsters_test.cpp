@@ -340,7 +340,9 @@ MonsterRow animalRow(const char* id, bool flies, float shy) {
 
 } // namespace
 
-TEST_CASE("village-animals: a farm animal wanders its home area, a hit sends it off, it never bites and goes home") {
+TEST_CASE(
+	"village-animals: a farm animal wanders its home area, a hard hit sends it off, it never bites and goes home"
+) {
 	World w({animalRow("cow", false, 0.f)}, {{"cow", 60.f, 60.f}});
 	w.region.text.monsters[0].wander = 3.f;
 	w.monsters = Monsters(MonsterGround(w.region), w.tables, w.decor, 1);
@@ -355,7 +357,7 @@ TEST_CASE("village-animals: a farm animal wanders its home area, a hit sends it 
 	}
 	CHECK(farthest > 0.5f);
 	CHECK(farthest < 3.f + 0.5f);
-	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	w.monsters.hit(MonsterGround(w.region), 0, 11); // 9 of its 20 left
 	CHECK(m.state == MonsterState::Flee);
 	CHECK_FALSE(m.hostile);
 	CHECK(bites(w.run(party, 2.f)) == 0);
@@ -377,7 +379,7 @@ TEST_CASE("town-horses: one with a yaw stands in its place, not pushed off it, a
 	CHECK(m.x == doctest::Approx(60.f));
 	CHECK(m.z == doctest::Approx(60.f));
 	CHECK(m.yawDeg == doctest::Approx(90.f));
-	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	w.monsters.hit(MonsterGround(w.region), 0, 11); // 9 of its 20 left
 	w.run(partyAt(60.f, 63.f), 2.f);
 	CHECK(std::hypot(m.x - 60.f, m.z - 60.f) > 3.f); // it bolts
 	w.run(partyAt(120.f, 120.f), 40.f);
@@ -407,11 +409,117 @@ TEST_CASE("village-animals: a bird pecks on the ground, takes wing when the part
 
 TEST_CASE("village-animals: a hit on a timid one scares its kind that sees it, none turns hostile") {
 	World w({animalRow("goat", false, 0.f)}, {{"goat", 60.f, 60.f, 3, 3.f}});
-	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	w.monsters.hit(MonsterGround(w.region), 0, 11); // 9 of its 20 left
 	for (const Monster& m : w.monsters.all) {
 		CHECK(m.state == MonsterState::Flee);
 		CHECK_FALSE(m.hostile);
 	}
+}
+
+// Plan animals-fight-back. A cow of 20 health, two more of its kind near.
+namespace {
+struct Herd : World {
+	Herd() : World({animalRow("cow", false, 0.f)}, {{"cow", 60.f, 60.f, 3, 3.f}}) {
+		for (Monster& m : monsters.all)
+			m.wander = 0.f;
+	}
+};
+} // namespace
+
+TEST_CASE("animals-fight-back: hit and left with half its health it goes for the party and bites, its kind flees") {
+	Herd w;
+	const Monster& m = w.monsters.all[0];
+	const PartySpot party = partyAt(m.x, m.z + 6.f);
+	w.monsters.hit(MonsterGround(w.region), 0, 10); // exactly half
+	CHECK(m.state == MonsterState::Chase);
+	CHECK_FALSE(m.hostile);
+	CHECK(threatens(m));
+	CHECK(w.monsters.all[1].state == MonsterState::Flee);
+	CHECK(w.monsters.all[2].state == MonsterState::Flee);
+	CHECK(bites(w.run(party, 6.f)) > 0);
+}
+
+TEST_CASE("animals-fight-back: left below half it flees; so does one that sinks below it in the fight") {
+	Herd w;
+	const Monster& m = w.monsters.all[0];
+	const PartySpot party = partyAt(m.x, m.z + 4.f);
+	SUBCASE("at once") { w.monsters.hit(MonsterGround(w.region), 0, 11); }
+	SUBCASE("by a second hit") {
+		w.monsters.hit(MonsterGround(w.region), 0, 5);
+		w.run(party, 3.f);
+		REQUIRE(threatens(m));
+		w.monsters.hit(MonsterGround(w.region), 0, 6);
+	}
+	SUBCASE("by a drain") {
+		w.monsters.hit(MonsterGround(w.region), 0, 10);
+		w.monsters.all[0].startWasting(1);
+		w.run(party, MonsterTuning::WASTE_TICK + 0.2f);
+	}
+	CHECK(m.state == MonsterState::Flee);
+	CHECK(bites(w.run(party, 3.f)) == 0);
+	CHECK(w.monsters.distanceTo(party, 0) > 5.f);
+}
+
+TEST_CASE("animals-fight-back: one that fled does not turn to fight, healed or not, until it is calm at its place") {
+	Herd w;
+	Monster& m = w.monsters.all[0];
+	w.monsters.hit(MonsterGround(w.region), 0, 11);
+	w.run(partyAt(m.x, m.z + 3.f), 1.f);
+	m.health = 20;
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	CHECK(m.state == MonsterState::Flee);
+	const PartySpot gone = partyAt(120.f, 120.f);
+	for (int k = 0; k < 100 && m.state != MonsterState::Home; k++)
+		w.run(gone, 0.1f);
+	REQUIRE(m.state == MonsterState::Home);
+	w.monsters.hit(MonsterGround(w.region), 0, 1); // on its way home
+	CHECK(m.state == MonsterState::Flee);
+	w.run(gone, 40.f);
+	REQUIRE(m.state == MonsterState::Idle);
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	CHECK(m.state == MonsterState::Chase);
+}
+
+TEST_CASE("animals-fight-back: it gives up once the party is lost, goes home and is a calm animal again") {
+	Herd w;
+	const Monster& m = w.monsters.all[0];
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	w.run(partyAt(m.x, m.z + 8.f), 2.f);
+	REQUIRE(threatens(m));
+	w.run(partyAt(120.f, 120.f), 40.f);
+	CHECK(m.state == MonsterState::Idle);
+	CHECK_FALSE(threatens(m));
+	CHECK(bites(w.run(partyAt(m.x, m.z + 2.f), 10.f)) == 0);
+}
+
+TEST_CASE("animals-fight-back: two struck both fight, neither is scared off by the other's hit") {
+	Herd w;
+	w.monsters.all[1].state = MonsterState::Idle;
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	w.monsters.all[1].state = MonsterState::Chase;
+	w.monsters.hit(MonsterGround(w.region), 1, 1);
+	CHECK(threatens(w.monsters.all[0]));
+	CHECK(threatens(w.monsters.all[1]));
+	CHECK(w.monsters.all[2].state == MonsterState::Flee);
+}
+
+TEST_CASE("animals-fight-back: a bird fights on the wing, swooping, and lands once it is over") {
+	World w({animalRow("crow", true, 0.f)}, {{"crow", 60.f, 60.f}});
+	const Monster& m = w.monsters.all[0];
+	const PartySpot party = partyAt(60.f, 64.f);
+	w.monsters.hit(MonsterGround(w.region), 0, 1);
+	CHECK(bites(w.run(party, 8.f)) > 0);
+	CHECK(m.aloft);
+	w.run(partyAt(120.f, 120.f), 60.f);
+	CHECK_FALSE(m.aloft);
+	CHECK(m.state != MonsterState::Chase);
+}
+
+TEST_CASE("animals-fight-back: the party's coming within its shy distance never starts a fight") {
+	World w({animalRow("hen", false, 3.f)}, {{"hen", 60.f, 60.f}});
+	w.run(partyAt(60.f, 62.f), 0.5f);
+	CHECK(w.monsters.all[0].state == MonsterState::Flee);
+	CHECK(bites(w.run(partyAt(60.f, 62.f), 5.f)) == 0);
 }
 
 TEST_CASE("animal-pen: a cow at the pen's fence wanders and never leaves the pen, the gate gap on the far side") {

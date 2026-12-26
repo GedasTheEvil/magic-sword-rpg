@@ -21,10 +21,12 @@
 // near their place, notice the party by sight (line of sight over the ground) or a hit, chase it over the walkable
 // grid (water and steep slopes block, the decor's boxes too), bite in reach on their recovery, flee by their nerve,
 // go home after losing the party; bats fly at a height and swoop. Timid ones (plan village-animals: farm animals,
-// birds) never fight: hit, or the party within their shy distance, they flee (a bird takes wing and lands where it lost
-// the party, a farm animal goes home). Indoors (plan bat-cave) the same over the sectors' floors: walls block sight,
-// and the flyers too, which find their way as the walkers do. The rules of a bite or a blow (rolls, health, experience)
-// are src/rules/combat.h's: the game joins them (main.cpp). tests/unit/monsters_test.cpp checks them.
+// birds) never start a fight: the party within their shy distance, or a hit on one of their kind, they flee (a bird
+// takes wing and lands where it lost the party, a farm animal goes home). The one hit fights back while it has half its
+// health or more, below that it flees too (plan animals-fight-back). Indoors (plan bat-cave) the same over the sectors'
+// floors: walls block sight, and the flyers too, which find their way as the walkers do. The rules of a bite or a blow
+// (rolls, health, experience) are src/rules/combat.h's: the game joins them (main.cpp). tests/unit/monsters_test.cpp
+// checks them.
 
 namespace MonsterTuning {
 constexpr float GIVE_UP = 10.f; // seconds a chaser keeps on after losing sight of the party, then goes home
@@ -120,6 +122,7 @@ enum class MonsterState : std::uint8_t { Idle, Wander, Chase, Attack, Flee, Home
 struct Monster;
 // The queries the AI, the fight and the info screen use, never the timers themselves.
 [[nodiscard]] bool hasCondition(const Monster& m, MonsterCondition c);
+[[nodiscard]] bool threatens(const Monster& m); // hostile, or after the party just now (an animal that fights back)
 [[nodiscard]] bool canAct(const Monster& m); // it may bite or shoot (turned, stunned, calmed ...: it does not)
 [[nodiscard]] bool helpless(const Monster& m); // stunned or held: it stands where it is
 [[nodiscard]] float speedFactor(const Monster& m); // the share of its speed it walks at
@@ -144,6 +147,9 @@ struct Monster {
 	int health = 1;
 	MonsterState state = MonsterState::Idle;
 	bool hostile = false; // its temper hostile, or a peaceful one attacked
+	// Plan animals-fight-back: it fled and is not calm at its place yet: an animal struck now does not fight, healed or
+	// not.
+	bool scared = false;
 	// Plan reputation (a sacred forest's animals): whether the party struck it or its kind (`struck`), and did so
 	// before it went for the party (`prey`).
 	bool struck = false, prey = false;
@@ -225,7 +231,7 @@ class Monsters {
 	std::vector<MonsterEvent>
 	update(const MonsterGround& world, const Ground& ground, const PartySpot& party, float seconds, Rng& rng);
 	// A blow of `damage` on monster i: its health down, the hurt flash; it and those near that see it turn on the party
-	// (a peaceful one's kind turns hostile). True when it died.
+	// (a peaceful one's kind turns hostile; an animal fights back or flees, its kind flees). True when it died.
 	bool hit(const MonsterGround& world, int i, int damage);
 	// Monster m joins the fight hostile, on the party at once (a villager attacked, plan village-walkers); its key as
 	// given. Returns its index.
@@ -282,6 +288,8 @@ class Monsters {
 	// Where it flees to when straight away is shut: the way that brings it farthest; none: cornered.
 	[[nodiscard]] std::optional<PlanPoint> wayOut(const Monster& m, const PartySpot& party) const;
 	static void turnOn(Monster& m);
+	// The one struck: turnOn, but an animal with half its health or more left goes for the party.
+	static void fightBack(Monster& m);
 	// The calm ones of its family near the pack monster that just noticed the party come along (plan wolves).
 	void callPack(const Monster& caller);
 };

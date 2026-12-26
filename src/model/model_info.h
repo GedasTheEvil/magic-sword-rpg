@@ -169,11 +169,12 @@ inline const ClipFiles VILLAGER_CLIPS = {
 };
 // Animals (plan village-animals; tools/blender/models/farm_animals.py, birds.py): the skinned <name>.glb, its clip
 // "base" the walk, the reference, "idle" (grazing, pecking), "die" once, a bird's "fly" (flapping, aloft), and "run",
-// the gallop it flees at (plan animal-models, tools/blender/models/animal_set.py). They never fight: no attack clip
-// (the reference stands in).
+// the gallop it flees at (plan animal-models, tools/blender/models/animal_set.py). "att", the butt or
+// bite of one that fights back (plan animals-fight-back); a crow or a sparrow fights on the wing and has none.
 inline const ClipFiles ANIMAL_CLIPS = {
 	{ModelState::Move, "", true, true},
 	{ModelState::Idle, "_idle", true, true},
+	{ModelState::Attack, "_att", false, true},
 	{ModelState::Die, "_die", true, false},
 	{ModelState::Fly, "_fly", false, true},
 	{ModelState::Run, "_run", false, true}

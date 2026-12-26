@@ -744,7 +744,8 @@ that sees it (within its sight) hostile (common rats). `territorial` attacks onc
 leaves a party that keeps away alone). `hostile` rushes the party once it notices it. **Nerve** (`nerve` column):
 `reckless` fights to the death, `wary` flees below 25 % health, `coward` below 50 %; a fleeing monster runs until it
 loses the party, then wanders. **Whatever walks outside can be killed, no exceptions** (user 2026-12-14): the
-villagers too. Attacking one (Q with a villager the nearest in view) turns all the region's walkers into monsters
+villagers too. `timid` (the animals) starts no fight, strikes back while at half its health or more, flees below, whatever its nerve
+(Animals). Attacking one of the villagers (Q with a villager the nearest in view) turns all the region's walkers into monsters
 (the monsters.tsv row their npcs.tsv `fights` names, default `villager`, with each one's name, model and size; a guard
 is a `baltic_guard`, a Leitis at the duke's castle a `leitis_guard`, far above the first levels: plan
 [leitis-guards](plan/solved/leitis-guards.feature.md); a man-at-arms of the Order an `order_guard`, a little below a Leitis), all hostile; the map remembers it, saved
@@ -1477,8 +1478,11 @@ furniture and expedition people) went (the user, 2026-12-20; plan
 
 **Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, goats, dogs and
 hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; models `farm_animals.py`, `birds.py`,
-`animal_set.py` (the cow from the ready-made set since plan cows-from-set), clip set `animal`: walk, idle, die, a bird's fly, `run` when it flees). They never fight and never turn hostile: a hit sends the animal and its
-kind that sees it fleeing (a farm animal then goes home, its `monster` line's `wander R` its home area: a yard, a
+`animal_set.py` (the cow from the ready-made set since plan cows-from-set), clip set `animal`: walk, idle, die, a bird's fly, `run` when it flees, `att`). They never start a fight and never turn
+hostile. **Struck, an animal fights back while it has half its health or more left** (the user, 2026-12-26, plan
+animals-fight-back): it comes at the party and butts, bites or pecks, weakly (1 to 6 damage); below half it flees and does not turn
+to fight again until it is calm at its place. Only the one struck fights: its kind that sees it flees. It gives up and goes home when it
+loses the party. A crow or a sparrow fights on the wing. (A farm animal that fled goes home, its `monster` line's `wander R` its home area: a yard, a
 meadow, a pen). A click on one (free look's crosshair too) does not attack it: the message line says "Cow can't talk"; Q
 still attacks the closest monster, animals too, and an aimed spell still aims at one, and a free shot ([Combat](#combat)) hits one on its path (the user, 2026-12-18, plan
 [animal-click-no-attack](plan/solved/animal-click-no-attack.feature.md)). Within a row's `shy` metres the hens scatter from the
@@ -1500,7 +1504,7 @@ one by the traders' carts in Belozersk.
 these lands, small (1.35 m at the withers), sturdy, full of mane, a dun (`horse`) or a bay (`horse_bay`); the Order's is
 dark and taller (`horse_dark`, 1.55 m). `horse_harnessed` (a bay; `_dun`, `_dark`) wears a collar, traces and a bridle and
 stands before a covered wagon, decor `coach` or the Slavic `coach_bow` with its shaft bow and bells: 3.15 m out of the
-wagon's front, its yaw the wagon's + 180. All are timid animals: nobody rides or buys one. A hit horse bolts, the wagon
+wagon's front, its yaw the wagon's + 180. All are timid animals: nobody rides or buys one. A horse hurt below half its health bolts (above, it fights: Animals), the wagon
 stays with its shafts on their props, and once the party is gone the horse walks back between them. A stable has one
 coach ready and a horse or two at its rail, clear of its door and of the road. The coach does not drive on the roads.
 
