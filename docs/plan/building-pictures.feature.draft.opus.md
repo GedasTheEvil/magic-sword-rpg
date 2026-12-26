@@ -1,12 +1,12 @@
 # Pictures of the insides: every trade, church, guild and hall its own
 
-Status: draft 2026-12-26, size L, needs [building-screen](solved/building-screen.feature.md) first.
+Status: draft 2026-12-26, size L. Plan [building-screen](solved/building-screen.feature.md), which it needs, is solved.
 
 ## Idea
 
 The user, 2026-12-26: the building screen's pictures are rendered by us in Blender, one per type of building, separate for
 Baltic, Slavic and Germanic. Plan building-screen makes the layout, the tool and one picture, `home_baltic`, the
-placeholder of every building and the style the user approves; this one makes the other 36. The list and the grouping are the agent's, open to change.
+placeholder of every building; this one makes the other 36. The user, 2026-12-26: the style of `home_baltic` is OK for all 36, for now. The list and the grouping are the agent's, open to change.
 
 ## Rule
 
