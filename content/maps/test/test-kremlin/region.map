@@ -4,6 +4,7 @@
 #   python3 tools/map/region_gen.py test-kremlin --out content/maps/test/test-kremlin --size 128 --seed 5 --hills 8 --flat 128,120,44 --road '128,255;128,142;128,125'
 # From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
 region test-kremlin
+music none # plan map-music
 wake pagirys # the party down wakes in the first village (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png

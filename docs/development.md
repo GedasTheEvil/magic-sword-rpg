@@ -289,7 +289,8 @@ call: `FrameTimer::drew(vertices)` after it. Off, each is one test of a bool.
 * `media/textures/<category>/<group>/`, `media/textures/fonts/` - PNG textures, the same categories and groups as
   `media/models/`.
 * `media/sounds/<category>/<group>/` - WAV effects in the same `<name>_<clip>.wav` layout (`_att`, `_die`, `_wake`, ...);
-  `music/menu.ogg` (CC0, `music/CREDITS.md`), also the mixer test's fixture.
+  `music/<type>_<n>.ogg` and `music/menu.ogg`: the maps' music (plan map-music), all CC0 (`music/CREDITS.md`), written by
+  `tools/audio/map_music.py` (`list`, `play`, `fetch`, `check`): never edit them by hand.
 * `media/fonts/` - DejaVu Sans Condensed Bold (its licence beside it).
 
 Models are built procedurally with Blender Python scripts in `tools/blender/`; see [modeling.md](modeling.md).

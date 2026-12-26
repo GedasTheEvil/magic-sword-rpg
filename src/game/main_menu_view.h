@@ -17,6 +17,7 @@
 #include "../render/textures.h"
 #include "../rules/game_state.h"
 #include "../rules/main_menu.h"
+#include "../audio/sound.h"
 #include <SDL3/SDL_events.h>
 #include <cstdint>
 #include <functional>
@@ -118,7 +119,8 @@ MenuAction RunTitleMenu(
 	const Options& o,
 	int& status,
 	const SaveLoader& load,
-	std::unique_ptr<GameState>& loaded
+	std::unique_ptr<GameState>& loaded,
+	Music& music // plan map-music: the menu's track
 );
 
 #endif

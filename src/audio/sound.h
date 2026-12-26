@@ -2,6 +2,7 @@
 #define SOUND_H
 
 #include <string>
+#include <utility>
 #include <vector>
 
 // Opens the audio device (the Mixer, mixer.h) while at least one instance lives. Base of every sound and music object.
@@ -30,19 +31,24 @@ class Sound : AudioUser {
 	[[nodiscard]] static bool Playing(int channel); // -1: false
 };
 
-// Looped background music (OGG), one file at a time (plan zone-music), at the music volume.
+// Looped background music (OGG), one file at a time (plan zone-music), at the music volume. The game has one, from the
+// title to its end, so a track fades into the next one across the menus and the games (plan map-music).
 class Music : AudioUser {
   private:
 	std::string wanted; // the file asked for last
-	std::string loaded; // the file in the mixer's music decoder
-	bool loadedOk = false; // false: loaded failed to open
+	std::string loaded; // the file last tried in the mixer's music decoder
+	std::string fallback; // played for a file that can't be opened; empty: silence
+	std::string playing; // the file in the decoder: loaded or fallback; empty: neither opened
 
   public:
 	Music() = default;
+	explicit Music(std::string fallback) : fallback(std::move(fallback)) {}
 	~Music();
 	// Each frame: the file playing goes on; another fades the one playing out, then fades in, looped; empty: silence
 	// after the fade-out. The fades move by Audio::Update.
 	void Play(const std::string& filename);
+	[[nodiscard]] const std::string& Wanted() const { return wanted; } // the file asked for last, playing or not
+	[[nodiscard]] const std::string& Playing() const { return playing; }
 };
 
 // A looped background sound on a reserved channel of its own (Mixer::RESERVED; plan soundscape: one per ambience

@@ -72,7 +72,7 @@ void grantAwards(
 // of that classes.tsv row, whole. An unknown row is an error.
 void changeClasses(const PartyTables& tables, Party& party, std::vector<std::string>& errors);
 
-// The game as the runner reads and drives it this frame. On the creation screen only window and screen are set.
+// The game as the runner reads and drives it this frame. On the creation screen only window, screen and music are set.
 struct View {
 	SDL_Window* window = nullptr;
 	GameState* game =
@@ -89,6 +89,7 @@ struct View {
 	std::string npc = "none", topic = "none"; // who is talked to and the topic shown (plan village-npcs)
 	int talkPage = 0, talkPages = 0; // the talk's tile page, 1 to talkPages; 0 none (plan talk-tiles-fit)
 	int talkScroll = 0; // the talk text's lines scrolled by (plan house-text-overflow)
+	std::string music = "none"; // the track wanted (trackName; plan map-music)
 	std::vector<script::Tile> tiles; // the top screen's, to click by name (plan scenario-click-tile)
 };
 

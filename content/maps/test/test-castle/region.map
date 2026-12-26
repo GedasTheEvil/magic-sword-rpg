@@ -2,6 +2,7 @@
 #   python3 tools/map/region_gen.py test-castle --out content/maps/test/test-castle --seed 7 --size 128 --hills 5 --flat 128,118,45 --road '128,250;128,190;128,140'
 # From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
 region test-castle
+music none # plan map-music
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png
 surface 0 grass

@@ -1,6 +1,6 @@
 # Music: one soundtrack per map, free medieval, Baltic, Slavic and dungeon tracks
 
-Status: draft 2026-12-19, size M, prio high, needs [soundscape](solved/soundscape.tooling.md), [map-common](solved/map-common.tooling.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-19, size M, prio high, needs [soundscape](solved/soundscape.tooling.md), [map-common](solved/map-common.tooling.md) first.
 
 ## Idea
 
@@ -31,6 +31,19 @@ Wanted: semi-ambient, calm, looping well, not tavern jigs. Two tracks of each ty
   `media/sounds/music/CREDITS.md` (the dungeon-crawl pattern). Drop the dungeon-crawl tracks not used.
 * Credits: CC-BY tracks need their line in the credits page (plan [credits](solved/credits.feature.md)).
 * docs/development.md (media/sounds line), design.md: a Music line (one track per map, the types).
+
+## Decisions (2026-12-26)
+
+* CC0 only (the user, 2026-12-23): no CC-BY or OGA-BY track was taken.
+* Kernavė (mixed peoples) and Medvėgalis share `baltic_2`; Ritterburg `medieval_1`, Belozersk `slavic_1`, the bog cave
+  `dungeon_2`, the fire proving grounds `dungeon_3`. `medieval_2` and `slavic_2` have no map yet.
+* The Baltic tracks are Finnish kantele and drone (Aanimaisema-tiimi): the same family as the kanklės, no Lithuanian
+  recording. Slavic: nothing CC0 found; both are stand-ins, marked so in CREDITS.md.
+* An indoor map without a line takes its exit region's track first (map-common), only then `dungeon_1`; `music none` is
+  silence and not the default.
+* The main menu over a game keeps the map's track; `menu` is the title's and the creation's.
+* The tracks were chosen by the authors' words and by measures (length, loudness, seams), not heard.
+* To hear them: `python3 tools/audio/map_music.py play` (`--all`: the runners-up too).
 
 ## Licences
 
@@ -73,7 +86,8 @@ and paid packs exist (GamingLoops "Land of Wolves", BLACKMID "Viking Pagan Nordi
 
 ## Play-test
 
+* `python3 tools/audio/map_music.py play --all`: every slot's track and its runner-up, `q` for the next: keep or swap each.
 * `bin/game --play tests/play/map-music.txt`: the main menu plays its track; a new game in Pagirys fades to the
-  Baltic track; enter a house: it goes on; enter the bat cave: it fades to the dungeon track; out: back.
+  Baltic track; enter a house: it goes on.
+* `bin/game --play tests/play/map-music.cave.txt`: F into the bat cave: it fades to the dungeon track; out: back.
 * Options > Sound > Music volume 0: silent; up again: back.
-* Listen to every track once (`media/sounds/music/`, the list in CREDITS.md): keep or drop each.

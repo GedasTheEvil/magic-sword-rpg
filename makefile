@@ -81,7 +81,7 @@ MAPCHECK=$(BIN)/mapcheck
 
 # Unit tests (doctest) of the library code, no GL context needed. The audio mixer runs on SDL's dummy driver.
 UNIT_SOURCES=$(wildcard tests/unit/*.cpp)
-UNIT_OBJECTS=$(UNIT_SOURCES:%.cpp=$(BUILD)/%.o) $(BUILD)/src/audio/mixer.o
+UNIT_OBJECTS=$(UNIT_SOURCES:%.cpp=$(BUILD)/%.o) $(BUILD)/src/audio/mixer.o $(BUILD)/src/audio/sound.o
 UNIT=$(BIN)/unit
 
 TIDY_SOURCES=$(SOURCES) $(VIEWER_SOURCES) $(TABLECHECK_SOURCES) $(MAPCHECK_SOURCES)

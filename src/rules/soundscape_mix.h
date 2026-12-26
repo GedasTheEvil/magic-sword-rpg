@@ -5,6 +5,7 @@
 // heard, how loud each ambience layer plays, which music track and ambience bed a map has. The game's Soundscape
 // (src/game/soundscape.h) plays what they choose on the mixer.
 
+#include "../core/paths.h"
 #include "../world/map_lines.h"
 #include "../world/movement.h"
 #include <array>
@@ -54,8 +55,15 @@ inline constexpr float BED_RAIN_HUSH = 0.5f; // heavy rain hushes the bed by thi
 // outdoors 1 by day, BED_NIGHT at night, a straight line over the hour of dawn and dusk (05-06, 20-21), hushed by rain.
 [[nodiscard]] LayerGains layerGains(const AmbienceScene& scene);
 
-// The map's music track (its `music` line; plan map-music): its file under the media folder, empty for none.
-[[nodiscard]] std::string musicTrack(const MapHeader& header);
+// The music (plan map-music): one track per map, its file under the media folder.
+inline constexpr const char* MENU_TRACK = MEDIA_DIR "sounds/music/menu.ogg"; // the title and the party's creation
+inline constexpr const char* REGION_TRACK = MEDIA_DIR "sounds/music/medieval_1.ogg"; // a region with no `music` line
+inline constexpr const char* INDOOR_TRACK = MEDIA_DIR "sounds/music/dungeon_1.ogg"; // an indoor map with none
+inline constexpr const char* FALLBACK_TRACK = REGION_TRACK; // for a track whose file is missing (Music)
+// The map's track: its `music` line (own or from its exit's region), `none`: empty, no line: the default by kind.
+[[nodiscard]] std::string musicTrack(const MapHeader& header, bool indoors);
+// A track's name, its file without folder and `.ogg` (as a map's `music` line has it); `none` for an empty one.
+[[nodiscard]] std::string trackName(const std::string& file);
 // The map's ambience bed (its `ambience` line; plan nature-ambience): its file under the media folder, empty for none.
 [[nodiscard]] std::string ambienceBed(const MapHeader& header);
 

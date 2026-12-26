@@ -25,7 +25,7 @@ class Soundscape {
 		Listener listener;
 	};
 
-	Soundscape() = default;
+	explicit Soundscape(Music& music) : music_(music) {} // the game's one, which outlives it (plan map-music)
 	// Steps the mixer's fades (once per frame, Audio::Update), then plays the music and the layers as `frame` says.
 	void update(const Frame& frame);
 	// `sound` as heard at (x, z) from the last frame's listener, at `gain` of its distance's (heardFrom). The channel
@@ -33,7 +33,7 @@ class Soundscape {
 	int playAt(const Sound& sound, float x, float z, float gain = 1.f);
 
   private:
-	Music music_;
+	Music& music_;
 	std::array<Ambience, AMBIENCE_LAYERS> layers_{Ambience(0), Ambience(1), Ambience(2)}; // by AmbienceLayer
 	Listener listener_;
 	std::vector<int> oneShots_; // the channels of the positional one-shots, while they play

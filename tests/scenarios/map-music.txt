@@ -1,0 +1,14 @@
+# Plan map-music: the title and the creation play the menu's track, the game the region's (the main menu over it too),
+# the bat cave its own, out of it the region's again; `music` is the track wanted (silent here).
+party menu
+wait 2
+expect screen == title
+expect music == menu
+key Return
+wait 2
+expect screen == create
+expect music == menu
+key Escape
+wait 2
+expect screen == title
+expect music == menu

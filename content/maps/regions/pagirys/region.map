@@ -14,6 +14,7 @@
 region pagirys
 title Pagirys
 faction baltic # the hill fort too, until it is the party's (plan reputation)
+music baltic_1 # plan map-music
 wake pagirys # where the party wakes after it went down: at its start (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png

@@ -18,6 +18,7 @@
 region belozersk
 title Belozersk
 faction slavic
+music slavic_1 # plan map-music
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png

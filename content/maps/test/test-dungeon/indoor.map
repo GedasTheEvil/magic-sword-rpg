@@ -6,6 +6,7 @@
 # secret wall in the entry room's east wall, a closet behind it. Metres, x east, z south; polygons clockwise seen from above with
 # north up. The top-down map: python3 tools/map/render.py content/maps/test-dungeon [--from H --to H].
 indoor test-dungeon
+music none # plan map-music
 textures floor_slabs ceiling_rough wall_stone
 ambient 0.1
 entrance south 4 0 26 yaw 0

@@ -76,6 +76,7 @@ class Exploration {
 		PartyHud& hud;
 		MoveSounds& sounds;
 		Settings& settings; // the Options' (plan main-menu): the mouse's turn; the main menu changes them
+		Music& music; // plan map-music: plays on from the title and into the next game
 	};
 	explicit Exploration(const Parts& parts);
 

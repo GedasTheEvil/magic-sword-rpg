@@ -3,10 +3,10 @@
 #include "saves.h"
 #include "scenario.h"
 #include "shot.h"
-#include "../audio/sound.h"
 #include "../render/brightness.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
+#include "../rules/soundscape_mix.h"
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_video.h>
 #include <filesystem>
@@ -477,14 +477,17 @@ MenuAction RunTitleMenu(
 	const Options& o,
 	int& status,
 	const SaveLoader& load,
-	std::unique_ptr<GameState>& loaded
+	std::unique_ptr<GameState>& loaded,
+	Music& music
 ) {
 	MainMenu menu = openMenu(false, settings, WindowSizesFor(window));
 	menu.savesDir = SavesDir();
 	MainMenuView view; // its textures go before the GL context: at the return
 	int frame = 0;
 	for (;;) {
-		Scenario::beforeEvents({.window = window.window, .screen = "title"});
+		Audio::Update();
+		music.Play(MENU_TRACK);
+		Scenario::beforeEvents({.window = window.window, .screen = "title", .music = trackName(music.Wanted())});
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) {
 			if (Scenario::ignored(event))

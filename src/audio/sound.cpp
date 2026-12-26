@@ -65,9 +65,13 @@ void Music::Play(const std::string& filename) {
 		return;
 	if (wanted != loaded) {
 		loaded = wanted;
-		loadedOk = !loaded.empty() && gMixer->LoadMusic(loaded);
+		playing.clear();
+		if (!loaded.empty() && gMixer->LoadMusic(loaded)) // logs why not, once per file
+			playing = loaded;
+		else if (!loaded.empty() && !fallback.empty() && gMixer->LoadMusic(fallback))
+			playing = fallback;
 	}
-	if (loadedOk)
+	if (!playing.empty())
 		gMixer->FadeInMusic(MUSIC_FADE_MS, now);
 }
 

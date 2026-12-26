@@ -1,0 +1,4 @@
+# Plan map-music: in Pagirys, a step before the bat cave's door (F): in, the dungeon track; out, the region's.
+map pagirys
+at 57.5 119
+face 270

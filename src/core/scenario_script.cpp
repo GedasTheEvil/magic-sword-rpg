@@ -176,6 +176,7 @@ constexpr std::array FIELDS = {
 		"the width of the GL viewport last set (plan create-screen-resize)"
 	},
 	FieldDef{Field::ViewportH, "viewport_h", false, false, "the height of the GL viewport last set"},
+	FieldDef{Field::Music, "music", false, true, "the music track wanted now (its file's name; plan map-music)"},
 	FieldDef{Field::MouseHeld, "mouse_held", false, false, "1 while the window holds the mouse for free look"},
 };
 

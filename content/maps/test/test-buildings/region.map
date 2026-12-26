@@ -4,6 +4,7 @@
 #   python3 tools/map/region_gen.py test-buildings --out content/maps/test/test-buildings --size 160 --seed 9 --hills 4 --flat 160,160,150
 # From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
 region test-buildings
+music none # plan map-music
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png
 surface 0 grass

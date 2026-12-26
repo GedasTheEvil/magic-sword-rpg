@@ -1,6 +1,7 @@
 # A high edge (plan fall-damage): from the entrance on the ledge (8 m up) walk east off it into the pit; back by the
 # foot of the hall and up the ramp. Metres, x east, z south; polygons clockwise seen from above with north up.
 indoor test-fall
+music none # plan map-music
 textures floor_slabs ceiling_rough wall_stone
 ambient 0.6
 entrance south 1.5 8 2 yaw 270

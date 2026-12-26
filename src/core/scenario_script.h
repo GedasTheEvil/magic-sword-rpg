@@ -134,6 +134,7 @@ enum class Field : std::uint8_t {
 	ViewportW,
 	ViewportH,
 	MouseHeld,
+	Music,
 };
 
 struct CommandDef {

@@ -199,8 +199,11 @@ bool readHeaderLine(const MapLine& line, std::string_view nameKeyword, MapHeader
 		return true;
 	}
 	const LineReader r(line, errors, field->usage);
-	if (r.ok())
-		setOnce(at, line, r.word(1) == "none" ? "" : r.word(1), errors);
+	if (r.ok()) {
+		const bool none = r.word(1) == "none";
+		at.none = at.line == 0 ? none : at.none; // the first line counts, as setOnce has it
+		setOnce(at, line, none ? "" : r.word(1), errors);
+	}
 	return true;
 }
 
@@ -214,8 +217,10 @@ MapHeader readMapHeader(std::string_view text, std::string_view nameKeyword) {
 
 void inheritHeader(MapHeader& own, const MapHeader& from) {
 	for (const HeaderField& f : HEADER_FIELDS)
-		if (f.inherits && (own.*f.value).line == 0)
+		if (f.inherits && (own.*f.value).line == 0) {
 			(own.*f.value).value = (from.*f.value).value;
+			(own.*f.value).none = (from.*f.value).none;
+		}
 }
 
 std::optional<PlacedDecor> readPlacedDecor(const MapLine& line, bool withY, MapErrors& errors) {

@@ -6,6 +6,7 @@
 # Metres, x east, z south; polygons clockwise seen from above with north up. The top-down map:
 # python3 tools/map/render.py content/maps/bat-cave
 indoor bat-cave
+music dungeon_1 # plan map-music
 textures cave_floor cave_ceiling cave_wall
 ambient 0.25
 entrance mouth 2 0 5 yaw 270

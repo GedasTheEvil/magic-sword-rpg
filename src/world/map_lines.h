@@ -84,6 +84,7 @@ void checkTrap(const std::string& kind, int difficulty, int line, const Tables& 
 struct HeaderValue {
 	std::string value;
 	int line = 0;
+	bool none = false; // its line, own or inherited, says `none` (plan map-music: no track, not the default one)
 };
 
 // What both map kinds say about the map as a whole (plan map-common, design.md Maps): `region NAME` / `indoor NAME`,

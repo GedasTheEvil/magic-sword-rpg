@@ -3,6 +3,7 @@
 # PNGs are the source (edit them with tools/map/terrain.py). The monster and decor ids
 # are rows of content/tables/monsters.tsv and decor.tsv (plan data-tables).
 region test-region
+music none # plan map-music
 wake pagirys # the party down wakes in the first village (plan map-common)
 heights heights.png scale 0.01 base -10
 surfaces surfaces.png

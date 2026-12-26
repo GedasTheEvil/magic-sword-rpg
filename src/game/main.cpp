@@ -76,6 +76,7 @@
 #include "fight.h"
 #include "villagers.h"
 #include "gl_window.h"
+#include "../rules/soundscape_mix.h"
 #include "indoor_view.h"
 #include "link_screens.h"
 #include "loading_view.h"
@@ -164,7 +165,7 @@ namespace {
 // (`back`: the main menu comes again, plan main-menu) or a shot was taken (--create --shot): the game ends with
 // `status`.
 std::optional<Party>
-CreateParty(GlWindow& window, const PartyTables& tables, const Options& o, int& status, bool& back) {
+CreateParty(GlWindow& window, const PartyTables& tables, const Options& o, Music& music, int& status, bool& back) {
 	PartyCreation creation = startCreation(tables);
 	Rng rng(Scenario::running() || !o.shotPath.empty() ? 1U : SDL_GetTicksNS()); // the names a portrait step draws
 	PartyCreateView view; // its textures go before the GL context: at the return
@@ -181,7 +182,9 @@ CreateParty(GlWindow& window, const PartyTables& tables, const Options& o, int& 
 		return partyCreation(row != nullptr ? static_cast<int>(row->pickSkills.size()) : 0);
 	};
 	while (!party) {
-		Scenario::beforeEvents({.window = window.window, .screen = "create"});
+		Audio::Update();
+		music.Play(MENU_TRACK); // plan map-music: the title's goes on
+		Scenario::beforeEvents({.window = window.window, .screen = "create", .music = trackName(music.Wanted())});
 		SDL_Event event;
 		while (SDL_PollEvent(&event) && !party) {
 			const bool keyDown = event.type == SDL_EVENT_KEY_DOWN;
@@ -260,6 +263,7 @@ struct Session {
 	Options& o;
 	Settings& settings;
 	std::vector<std::string>& errors;
+	std::unique_ptr<Music>& music; // plan map-music: the game's one, once the window is open
 };
 
 // A party's starting items (each row's stay with its place), the --skill gifts, the --without items taken and the
@@ -424,7 +428,8 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 		*restScreen,
 		*hud,
 		*sounds,
-		s.settings
+		s.settings,
+		*s.music
 	});
 	loading->step();
 	bool running = !loading->quit(); // the window closed during the load: the game ends at once
@@ -511,7 +516,8 @@ int main(int argc, char* argv[]) {
 	settings.graphics.showFps = settings.graphics.showFps || o.fps;
 	settings.graphics.vsync = settings.graphics.vsync && !o.bench;
 	GlWindow window;
-	const Session session{window, tables, *partyTables, talk, o, settings, errors};
+	std::unique_ptr<Music> music;
+	const Session session{window, tables, *partyTables, talk, o, settings, errors, music};
 	FitOut(session, game->party);
 	if (!errors.empty())
 		return printErrors(errors);
@@ -546,6 +552,7 @@ int main(int argc, char* argv[]) {
 		std::println(stderr, "No OpenGL 3.3 window: {}", SDL_GetError());
 		return 1;
 	}
+	music = std::make_unique<Music>(FALLBACK_TRACK); // after the audio driver's hint
 	ApplySettings(window, settings, &settings); // the brightness, the volumes, the quality
 	if (o.bench)
 		Bench::start(o.script);
@@ -567,7 +574,7 @@ int main(int argc, char* argv[]) {
 			const SaveLoader load = [&](const std::string& path, std::string& error) {
 				return ReadSaveGame({tables, *partyTables, MEDIA_DIR}, path, error);
 			};
-			const MenuAction action = RunTitleMenu(window, settings, o, status, load, loaded);
+			const MenuAction action = RunTitleMenu(window, settings, o, status, load, loaded, *music);
 			running = action == MenuAction::NewGame || action == MenuAction::Load;
 			step = Step::Create;
 			if (action == MenuAction::Load) { // plan save-load: the saved game played, its map loaded from its state
@@ -580,7 +587,7 @@ int main(int argc, char* argv[]) {
 		}
 		case Step::Create: {
 			bool back = false;
-			std::optional<Party> made = CreateParty(window, *partyTables, o, status, back);
+			std::optional<Party> made = CreateParty(window, *partyTables, o, *music, status, back);
 			if (!made) {
 				running = back && menus;
 				step = Step::Title;
@@ -626,6 +633,7 @@ int main(int argc, char* argv[]) {
 	Detail::release();
 	FrameTimer::release();
 	ui::releaseTextures();
+	music.reset(); // the mixer goes before SDL does
 	window.close();
 	SDL_Quit();
 	return Scenario::finish(status);

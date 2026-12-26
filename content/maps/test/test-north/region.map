@@ -2,6 +2,7 @@
 #   python3 tools/map/region_gen.py test-north --seed 11 --flat 200,300,30 --road '60,511;80,420;200,300;330,220;511,200' --lake 380,380,40
 # From here on its PNGs are the source: edit them with tools/map/terrain.py, never generate it again.
 region test-north
+music none # plan map-music
 wake pagirys # the party down wakes in the first village (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png

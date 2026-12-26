@@ -9,6 +9,7 @@
 # python3 tools/map/render.py content/maps/dungeons/fire-proving-grounds
 indoor fire-proving-grounds
 title Fire proving grounds
+music dungeon_3 # plan map-music
 textures hearth_floor hearth_ceiling hearth_wall
 ambient 0.42
 entrance mouth 44 0 57.5 yaw 0

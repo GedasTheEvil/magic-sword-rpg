@@ -1,0 +1,22 @@
+# Plan map-music: Pagirys plays its track, the main menu over the game too; the bat cave its own; out: the region's.
+map pagirys
+at 57.5 119
+face 270
+wait 5
+expect music == baltic_1
+key Escape
+wait 2
+expect screen == menu
+expect music == baltic_1
+key Escape
+wait 2
+key F
+wait 5
+expect map == bat-cave
+expect music == dungeon_1
+turn left 180
+wait 3
+key F
+wait 5
+expect map == pagirys
+expect music == baltic_1

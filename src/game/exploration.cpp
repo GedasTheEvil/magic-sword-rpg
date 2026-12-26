@@ -117,7 +117,7 @@ Exploration::Exploration(const Parts& parts)
 		  [this](int wanted) { select(wanted); },
 		  [this](const SpellRow& spell) { pickSpell(spell); }
 	  ),
-	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings),
+	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings), soundscape_(parts.music),
 	  savedPlay_(parts.game.played) { // a new game: nothing saved; a loaded one: nothing since
 	// The screens over the game, the topmost first: the main menu (plan main-menu); a building's screen, a talk or the
 	// travel prompt; the rest screen; the map screen (plan map-screen); the character's screen (plan inventory-screen);
@@ -187,6 +187,7 @@ Scenario::View Exploration::scenarioView() const {
 		view.monsterX = m->x;
 		view.monsterZ = m->z;
 	}
+	view.music = trackName(p_.music.Wanted());
 	view.walkers = p_.villagers.count();
 	view.arrows = static_cast<int>(std::ranges::count_if(fight.missiles(), [](const FightState::Missile& m) {
 		return !m.glows();
@@ -1212,7 +1213,7 @@ void Exploration::updateSoundscape() {
 	};
 	const MapHeader& header = common(*p_.world).header;
 	soundscape_.update({
-		.music = musicTrack(header),
+		.music = musicTrack(header, in != nullptr),
 		.bed = ambienceBed(header),
 		.gains = layerGains(scene),
 		.listener = {.x = g.cam.body.x, .z = g.cam.body.z, .yawDeg = g.cam.yawDeg},

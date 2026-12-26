@@ -269,6 +269,21 @@ TEST_CASE(
 	CHECK(r.errors.size() == 1);
 }
 
+TEST_CASE("map check: a music track without a file is an error, none and no line are not (plan map-music)") {
+	const auto errorsOf = [](const std::string& text) {
+		std::vector<std::string> errors;
+		checkMusic(regionOf("a", "start 10 10\n" + text, FLAT), MEDIA_DIR "sounds/music/", errors);
+		return errors;
+	};
+	CHECK(errorsOf("").empty());
+	CHECK(errorsOf("music none\n").empty());
+	CHECK(errorsOf("music dungeon_1\n").empty());
+	const std::vector<std::string> errors = errorsOf("music no_such_track\n");
+	REQUIRE(errors.size() == 1);
+	CHECK(has(errors, "no such music track: media/sounds/music/no_such_track.ogg"));
+	CHECK(has(errors, "maps/a/region.map:"));
+}
+
 TEST_CASE("map check: region edges and doors lead back, or are errors") {
 	std::map<std::string, CheckedMap> maps;
 	maps.emplace("a", regionOf("a", "start 10 10\nedge north b 1\nedge south c 1\n", FLAT));

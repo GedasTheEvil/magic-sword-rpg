@@ -1082,8 +1082,8 @@ screen, arrival, map screen; plan kernave-city); `faction ID` (plan reputation);
 where the whole party wakes after it went down, at that map's start (a region's `start`, an indoor map's first
 entrance); without one, at this map's own start. An indoor map without a `faction`, `music`, `ambience` or `wake` line
 takes the one of the region its first `exit` leads to; `none` as the value says none and stops that (a house with no
-birdsong). The checker wants a `wake` map that is there; the faction must be a factions.tsv id; music and
-ambience are checked by the plans that use them. In the game every map has a `MapCommon` (`src/game/world_scene.h`: its name, header, decor boxes and looks),
+birdsong). The checker wants a `wake` map that is there; the faction must be a factions.tsv id; the `music`
+track a file in `media/sounds/music/`; the ambience is checked by the plan that uses it. In the game every map has a `MapCommon` (`src/game/world_scene.h`: its name, header, decor boxes and looks),
 `common(world)`.
 
 **Outdoor regions.** A heightmap (16-bit grey PNG) and a surface map (indexed PNG, one surface kind per cell, its
@@ -1790,8 +1790,15 @@ Soundscape (plan [soundscape](plan/solved/soundscape.tooling.md), `game/soundsca
 three looped ambience layers, each on a channel of its own so they add up, not replace each other: the bed (the map's
 `ambience`; outdoors 1 by day, 0.6 at night, hushed by rain), water (while the party wades; no loop yet) and rain. A
 sound at a place (an animal, a monster's spell; none yet) is heard by distance (full within 3 m, silent past 40 m) and
-panned by its side; at most 4 play at once. No map has a `music` or `ambience` line yet: plans map-music,
-nature-ambience and animal-sounds bring the tracks, loops and callers.
+panned by its side; at most 4 play at once. No map has an `ambience` line yet: plans
+nature-ambience and animal-sounds bring the loops and callers.
+Music (plan map-music): one looped track per map, calm and half ambient, no tavern jigs, by the people of the land:
+`baltic_1` Pagirys, `baltic_2` Kernavė and Medvėgalis, `medieval_1` Ritterburg, `slavic_1` Belozersk (a medieval
+stand-in until a Slavic one is found), `dungeon_1` the bat cave, `dungeon_2` the bog cave, `dungeon_3` the fire proving
+grounds; `medieval_2` and `slavic_2` wait for new maps. `menu` plays on the title and in the party's creation; the main
+menu over a game keeps the map's track, a house its region's. Tracks fade into each other (1.5 s). A map without a line:
+`medieval_1` outdoors, its exit region's or `dungeon_1` indoors; `music none`: silence (the test maps). A missing file:
+`medieval_1`, one line in the log. Only CC0 tracks.
 
 ## Open questions
 

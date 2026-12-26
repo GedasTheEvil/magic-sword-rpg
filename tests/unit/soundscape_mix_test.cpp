@@ -2,6 +2,10 @@
 // bearing, the ambience layers' gains, the map's track and bed.
 #include "../../external/doctest/doctest.h"
 #include "../../src/rules/soundscape_mix.h"
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
 
 namespace {
 float layer(const LayerGains& gains, AmbienceLayer which) { return gains[static_cast<size_t>(which)]; }
@@ -71,18 +75,52 @@ TEST_CASE("soundscape: the bed by the hour outdoors, hushed by rain; indoors ful
 	CHECK(layer(layerGains(scene), AmbienceLayer::Water) == doctest::Approx(1.f));
 }
 
-TEST_CASE("soundscape: the map's track and bed from its header, none without a line") {
+TEST_CASE("map-music: the map's track from its line, the default by kind without one, silence for none") {
 	MapHeader header;
-	CHECK(musicTrack(header).empty());
+	CHECK(musicTrack(header, false) == REGION_TRACK);
+	CHECK(musicTrack(header, true) == INDOOR_TRACK);
+	const MapHeader read = readMapHeader("region test\nmusic baltic_1\n", "region");
+	CHECK(musicTrack(read, false) == "media/sounds/music/baltic_1.ogg");
+	const MapHeader none = readMapHeader("region test\nmusic none\n", "region");
+	CHECK(musicTrack(none, false).empty());
+	// An indoor map with no line of its own: its exit region's track (a house), or its `none`.
+	MapHeader house;
+	inheritHeader(house, read);
+	CHECK(musicTrack(house, true) == "media/sounds/music/baltic_1.ogg");
+	MapHeader quiet;
+	inheritHeader(quiet, none);
+	CHECK(musicTrack(quiet, true).empty());
+	CHECK(trackName(musicTrack(read, false)) == "baltic_1");
+	CHECK(trackName("") == "none");
+}
+
+TEST_CASE("map-music: the shipped maps' tracks, the menu's and the defaults are there") {
+	for (const char* track : {MENU_TRACK, REGION_TRACK, INDOOR_TRACK, FALLBACK_TRACK})
+		CHECK_MESSAGE(std::filesystem::is_regular_file(track), track);
+	int maps = 0;
+	for (const auto& entry : std::filesystem::recursive_directory_iterator(CONTENT_DIR "maps")) {
+		const std::string file = entry.path().filename().string();
+		const bool indoors = file == "indoor.map";
+		if (!indoors && file != "region.map")
+			continue;
+		std::ifstream in(entry.path());
+		const std::string text{std::istreambuf_iterator<char>(in), {}};
+		const MapHeader header = readMapHeader(text, indoors ? "indoor" : "region");
+		const std::string where = entry.path().string();
+		CHECK_MESSAGE(header.music.line > 0, where, ": no music line");
+		const std::string track = musicTrack(header, indoors);
+		CHECK_MESSAGE((track.empty() || std::filesystem::is_regular_file(track)), where, ": ", track);
+		CHECK_MESSAGE(track.empty() == where.contains("/test/"), where, ": a test map is silent, a real one not");
+		maps++;
+	}
+	CHECK(maps >= 8);
+}
+
+TEST_CASE("soundscape: the map's ambience bed from its header, none without a line") {
+	MapHeader header;
 	CHECK(ambienceBed(header).empty());
-	header.music.value = "medieval_1";
 	header.ambience.value = "cave";
-	CHECK(musicTrack(header) == "media/sounds/music/medieval_1.ogg");
 	CHECK(ambienceBed(header) == "media/sounds/nature/cave.wav");
 	// `none` reads as empty (map-common): none.
-	const MapHeader none = readMapHeader("region test\nmusic none\nambience none\n", "region");
-	CHECK(musicTrack(none).empty());
-	CHECK(ambienceBed(none).empty());
-	const MapHeader read = readMapHeader("region test\nmusic baltic_1\n", "region");
-	CHECK(musicTrack(read) == "media/sounds/music/baltic_1.ogg");
+	CHECK(ambienceBed(readMapHeader("region test\nambience none\n", "region")).empty());
 }

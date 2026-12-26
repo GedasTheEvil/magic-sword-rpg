@@ -46,7 +46,7 @@ TEST_CASE("credits: the shipped file names the CC-BY author and ends with the no
 	};
 	CHECK(has("Inspired by Might and Magic"));
 	CHECK(has("Elvaerwyn"));
-	CHECK(has("PolygonDan"));
+	CHECK(has("Aanimaisema-tiimi"));
 	REQUIRE(rows.size() > 3);
 	CHECK(rows.back().cells == std::vector<std::string>{"is a coincidence."});
 }

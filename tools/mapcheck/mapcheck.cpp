@@ -139,6 +139,7 @@ int main(int argc, char** argv) {
 		const FindMap find = [&](const std::string& name) { return load(siblingMap(dir, name), linkedErrors); };
 		const MapReport report = checkMap(*map, find);
 		checkCoaches(*map, *tables, find, errors);
+		checkMusic(*map, MEDIA_DIR "sounds/music/", errors); // plan map-music
 		if (map->region)
 			checkEdgeQuests(*partyTables, *map->region, map->dir, errors); // plan travel-locks
 		errors.insert(errors.end(), report.errors.begin(), report.errors.end());

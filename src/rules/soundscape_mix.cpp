@@ -1,7 +1,7 @@
 #include "soundscape_mix.h"
-#include "../core/paths.h"
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <numbers>
 
 Heard heardFrom(const Listener& listener, float x, float z) {
@@ -43,8 +43,16 @@ LayerGains layerGains(const AmbienceScene& scene) {
 	return gains;
 }
 
-std::string musicTrack(const MapHeader& header) {
-	return header.music.value.empty() ? "" : MEDIA_DIR "sounds/music/" + header.music.value + ".ogg";
+std::string musicTrack(const MapHeader& header, bool indoors) {
+	if (header.music.none)
+		return "";
+	if (header.music.value.empty())
+		return indoors ? INDOOR_TRACK : REGION_TRACK;
+	return MEDIA_DIR "sounds/music/" + header.music.value + ".ogg";
+}
+
+std::string trackName(const std::string& file) {
+	return file.empty() ? "none" : std::filesystem::path(file).stem().string();
 }
 
 std::string ambienceBed(const MapHeader& header) {

@@ -7,6 +7,7 @@
 # python3 tools/map/render.py content/maps/dungeons/bog-cave
 indoor bog-cave
 title Bog cave
+music dungeon_2 # plan map-music
 textures bog_floor bog_ceiling bog_wall
 ambient 0.34
 water -2.4 # black standing water over every floor below it, wading deep

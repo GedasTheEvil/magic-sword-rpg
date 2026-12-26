@@ -4,6 +4,7 @@
 #include <SDL3/SDL_timer.h>
 #include "../../external/doctest/doctest.h"
 #include "../../src/audio/mixer.h"
+#include "../../src/audio/sound.h"
 #include "../../src/core/paths.h"
 #include <cstring>
 #include <vector>
@@ -206,4 +207,31 @@ TEST_CASE("Mixer: one Update steps every fade, the layers' and the music's, to i
 	mixer.Update(11500);
 	CHECK_FALSE(mixer.MusicPlaying());
 	haltAll(mixer);
+}
+
+TEST_CASE("map-music: a missing track plays the fallback, an empty name silence, the wanted one is kept") {
+	silentMixer(); // the dummy driver's hint
+	const std::string menu = MEDIA_DIR "sounds/music/menu.ogg", other = MEDIA_DIR "sounds/music/dungeon_1.ogg";
+	const std::string missing = MEDIA_DIR "sounds/music/no_such_track.ogg";
+	{
+		Music music(menu);
+		music.Play(other);
+		CHECK(music.Playing() == other);
+		music.Play(other); // each frame: it goes on
+		CHECK(music.Playing() == other);
+	}
+	{
+		Music music(menu);
+		music.Play(missing);
+		CHECK(music.Playing() == menu);
+		CHECK(music.Wanted() == missing);
+	}
+	{
+		Music music;
+		music.Play(missing);
+		CHECK(music.Playing().empty());
+	}
+	Music music(menu);
+	music.Play("");
+	CHECK(music.Playing().empty());
 }

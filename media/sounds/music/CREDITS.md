@@ -1,21 +1,19 @@
 # Music credits
 
-The zone and menu music (plan zone-music). Every track is CC0 (public domain): no credit is needed,
-these are given anyway. Written by tools/audio/zone_music.py from its table; edit the table, not this.
-`soundtrack.ogg` is not listed: it is not free and not in git.
+One track per map (its `music` line; plan map-music) and the main menu's. Every track is CC0 (public
+domain): no credit is needed, these are given anyway. Written by tools/audio/map_music.py from its
+table; edit the table, not this. Changed here: the silence at the ends cut, some crossfaded into a loop,
+the loudness evened. STAND-IN: no CC0 track of the wanted kind was found; a later one replaces the file.
 
-| File | Track | Author | Licence | Source |
-|---|---|---|---|---|
-| `menu.ogg` | Desert_mystic 2 (dynastic Egyptian theme) | PolygonDan | CC0 | <https://opengameart.org/content/desertmystic-dynastic-egyptian-theme-cc0> |
-| `tomb_entrance.ogg` | Forgoten tomb ambience | kindland | CC0 | <https://opengameart.org/content/forgoten-tomb-ambience> |
-| `bat_galleries.ogg` | Cave 2 | HoliznaCC0 | CC0 | <https://opengameart.org/content/caves-collection> |
-| `web_halls.ogg` | Dark Cavern Ambient (loop) | Paul Wortmann | CC0 | <https://opengameart.org/content/dark-cavern-ambient> |
-| `priests_quarter.ogg` | Egyptian meditation music | brandon75689 | CC0 (or OGA-BY 3.0) | <https://opengameart.org/content/egyptian-meditation-music> |
-| `scorpion_nest.ogg` | Desert theme | yd | CC0 | <https://opengameart.org/content/desert-theme> |
-| `serpent_temple.ogg` | Ancient Power Of Serpents | Kevin MacLeod (FreePD), uploaded by josepharaoh99 | CC0 | <https://opengameart.org/content/ancient-power-of-serpents> |
-| `cisterns_of_sobek.ogg` | The Seeing Pool (no sfx) | Umplix | CC0 | <https://opengameart.org/content/the-seeing-pool> |
-| `seths_desert.ogg` | Un désert | Komiku (Loyalty Freak Music) | CC0 | <https://opengameart.org/content/un-d%C3%A9sert> |
-| `land_of_sokar.ogg` | Osiris Monolith (2024) | Bobjt | CC0 | <https://opengameart.org/content/osiris-monolith> |
-| `lake_of_fire.ogg` | Evil temple Ambiance loop | HaelDB | CC0 (or OGA-BY 3.0) | <https://opengameart.org/content/evil-temple-ambiance-loop> |
-| `necropolis.ogg` | Dungeon Ambience | yd | CC0 | <https://opengameart.org/content/dungeon-ambience> |
-| `hall_of_judgment.ogg` | Great Labyrinth (orchestral dungeon music) | MintoDog | CC0 | <https://opengameart.org/content/great-labyrinthorchestral-dungeon-music> |
+| File | Track | Author | Licence | Read on | Source | Note |
+|---|---|---|---|---|---|---|
+| `menu.ogg` | 5-string kantele soundscape | Aanimaisema-tiimi | CC0 | 2026-12-26 | <https://archive.org/details/724388-aanimaisema-tiimi-5-string-kantele-soundscape-fx> | several 5-string kanteles (Finnish) |
+| `baltic_1.ogg` | Soi vienosti murheeni soitto | Aanimaisema-tiimi | CC0 | 2026-12-26 | <https://archive.org/details/soi-vienosti-murheeni-soitto> | 5-string kantele and drone (Finnish); the tune: Oskar Merikanto, 1899, public domain |
+| `baltic_2.ogg` | soi vienosti murheeni soitto pt2 | Aanimaisema-tiimi | CC0 | 2026-12-26 | <https://archive.org/details/soi-vienosti-murheeni-soitto-pt-2> | ambient drone, the second part of `baltic_1`'s piece |
+| `medieval_1.ogg` | Medieval: The Bard's Tale | RandomMind | CC0 | 2026-12-26 | <https://opengameart.org/content/medieval-the-bards-tale> |  |
+| `medieval_2.ogg` | Medieval: Exploration | RandomMind | CC0 | 2026-12-26 | <https://opengameart.org/content/medieval-exploration> |  |
+| `slavic_1.ogg` | Fantasy: Lament for a Warrior's Soul | RandomMind | CC0 | 2026-12-26 | <https://opengameart.org/content/fantasy-lament-for-a-warriors-soul> | STAND-IN: a sad medieval piece, not Slavic |
+| `slavic_2.ogg` | Cathedral | Umplix | CC0 | 2026-12-26 | <https://opengameart.org/content/cathedral-0> | STAND-IN: choir and organ, not Slavic |
+| `dungeon_1.ogg` | Cave 2 | HoliznaCC0 | CC0 | 2026-12-26 | <https://opengameart.org/content/caves-collection> | dungeon-crawl's bat galleries |
+| `dungeon_2.ogg` | Dark Cavern Ambient (loop) | Paul Wortmann | CC0 | 2026-12-26 | <https://opengameart.org/content/dark-cavern-ambient> | dungeon-crawl's web halls |
+| `dungeon_3.ogg` | Ancient Caverns (horror ambient loop) | congusbongus | CC0 | 2026-12-26 | <https://opengameart.org/content/ancient-caverns-horror-ambient-loop> |  |

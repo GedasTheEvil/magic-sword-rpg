@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdint>
 #include <deque>
+#include <filesystem>
 #include <format>
 #include <map>
 #include <numbers>
@@ -915,8 +916,8 @@ void checkBehindSecrets(const CheckedMap& map, const IndoorMap& indoor, const Fi
 }
 
 // The header (plan map-common), the same for both kinds: the map its `wake` names (its own or inherited) is there and
-// has a start. Its faction: checked as it loads (checkFaction, tables.h); music and ambience: by the plans that use
-// them (map-music, nature-ambience).
+// has a start. Its faction: checked as it loads (checkFaction, tables.h); its music: checkMusic; its ambience: by the
+// plan that uses it (nature-ambience).
 void checkHeader(const CheckedMap& map, const FindMap& find, MapReport& report) {
 	const IndoorMap* indoor = indoorIn(&map);
 	const Region* region = regionIn(&map);
@@ -997,5 +998,22 @@ void checkCoaches(const CheckedMap& map, const Tables& tables, const FindMap& fi
 				found.add(d.line, way + ", whose " + c.stable + " has no coach back here");
 		}
 	}
+	errors.insert(errors.end(), found.all().begin(), found.all().end());
+}
+
+void checkMusic(const CheckedMap& map, const std::string& musicDir, std::vector<std::string>& errors) {
+	const IndoorMap* indoor = indoorIn(&map);
+	const Region* region = regionIn(&map);
+	if (indoor == nullptr && region == nullptr)
+		return;
+	const HeaderValue& music = indoor != nullptr ? indoor->header.music : region->text.header.music;
+	if (music.value.empty() || std::filesystem::is_regular_file(musicDir + music.value + ".ogg"))
+		return;
+	MapErrors found(map.dir + (indoor != nullptr ? "/indoor.map" : "/region.map"));
+	const std::string message = "no such music track: " + musicDir + music.value + ".ogg";
+	if (music.line == 0)
+		found.addFile(message + " (from the region its exit leads to)");
+	else
+		found.add(music.line, message);
 	errors.insert(errors.end(), found.all().begin(), found.all().end());
 }
