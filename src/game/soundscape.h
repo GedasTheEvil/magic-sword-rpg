@@ -2,8 +2,9 @@
 #define SOUNDSCAPE_H
 
 // What the party hears around it (plan soundscape): the map's music, the looped ambience layers (the birds, a river, a
-// cave's drips, rain...: AmbienceLayer), each on a reserved mixer channel, and one-shots at a place in the world, heard by distance and side. The choices
-// are the rules' (src/rules/soundscape_mix.h); this plays them. Exploration::updateWorld drives it once per frame.
+// cave's drips, rain...: AmbienceLayer), each on a reserved mixer channel, and one-shots at a place in the world, heard
+// by distance and side. The choices are the rules' (src/rules/soundscape_mix.h); this plays them.
+// Exploration::updateWorld drives it once per frame.
 
 #include "../audio/sound.h"
 #include "../rules/soundscape_mix.h"

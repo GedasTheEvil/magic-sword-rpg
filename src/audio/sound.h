@@ -62,8 +62,9 @@ class Ambience : AudioUser {
   public:
 	explicit Ambience(int channel) : channel(channel) {}
 	~Ambience();
-	// Fades the file in, looped (.wav loaded whole, .ogg decoded as it plays, from where it was silenced last); the one already playing goes on, at `gain` of the effects volume (plan rain: the
-	// rain's level by how much falls). Empty: silence. The fades move by Audio::Update.
+	// Fades the file in, looped (.wav loaded whole, .ogg decoded as it plays, from where it was silenced last); the one
+	// already playing goes on, at `gain` of the effects volume (plan rain: the rain's level by how much falls). Empty:
+	// silence. The fades move by Audio::Update.
 	void Play(const std::string& filename, float gain = 1.f);
 };
 

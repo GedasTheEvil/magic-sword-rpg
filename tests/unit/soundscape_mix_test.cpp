@@ -83,7 +83,9 @@ TEST_CASE("nature-ambience: birds by day, crickets at night, one into the other 
 	}
 }
 
-TEST_CASE("nature-ambience: the forest's birds for the open land's, the wind on a height, the waters as near as they are") {
+TEST_CASE(
+	"nature-ambience: the forest's birds for the open land's, the wind on a height, the waters as near as they are"
+) {
 	AmbienceScene scene = mayNoon();
 	scene.place.forest = 1.f;
 	CHECK(loudestLayer(layerGains(scene)) == "forest");

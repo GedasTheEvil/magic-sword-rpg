@@ -34,8 +34,8 @@ inline constexpr float PAN_WIDTH = 0.8f; // a sound right beside the party: neve
 // pan the sine of its bearing from the way the listener looks, times PAN_WIDTH (behind sounds as in front).
 [[nodiscard]] Heard heardFrom(const Listener& listener, float x, float z);
 
-// The looped ambience layers, each on a channel of its own (Mixer::RESERVED), so that they add up: outdoors the birds of
-// the open land and of the forest, the night's crickets and owl, the wind on the heights, a river, a lake, a bog
+// The looped ambience layers, each on a channel of its own (Mixer::RESERVED), so that they add up: outdoors the birds
+// of the open land and of the forest, the night's crickets and owl, the wind on the heights, a river, a lake, a bog
 // (plan nature-ambience); indoors the map's own bed (a cave's drips); rain (plan rain).
 enum class AmbienceLayer : std::uint8_t { Meadow, Forest, Night, Wind, River, Lake, Bog, Indoor, Rain };
 inline constexpr int AMBIENCE_LAYERS = 9;
@@ -88,8 +88,8 @@ inline constexpr const char* FALLBACK_TRACK = REGION_TRACK; // for a track whose
 [[nodiscard]] std::string musicTrack(const MapHeader& header, bool indoors);
 // A track's name, its file without folder and `.ogg` (as a map's `music` line has it); `none` for an empty one.
 [[nodiscard]] std::string trackName(const std::string& file);
-// The `ambience` line (plan nature-ambience): a region's is NATURE_AMBIENCE (its place, hour and season choose the loops)
-// or none; an indoor map's names its bed, a file in NATURE_SOUNDS (`cave`).
+// The `ambience` line (plan nature-ambience): a region's is NATURE_AMBIENCE (its place, hour and season choose the
+// loops) or none; an indoor map's names its bed, a file in NATURE_SOUNDS (`cave`).
 inline constexpr const char* NATURE_AMBIENCE = "nature";
 inline constexpr const char* NATURE_SOUNDS = MEDIA_DIR "sounds/nature/";
 // An indoor map's bed: its file; empty for none, and for `nature`, which a house takes over from its region.

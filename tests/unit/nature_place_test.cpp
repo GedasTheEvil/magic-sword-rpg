@@ -13,7 +13,8 @@ Region land(const std::string& sounds = "") {
 	region.width = region.depth = 128;
 	for (int j = 0; j < region.depth; j++)
 		for (int i = 0; i < region.width; i++) {
-			const float dx = static_cast<float>(i) * CELL_METRES - 60.f, dz = static_cast<float>(j) * CELL_METRES - 200.f;
+			const float dx = static_cast<float>(i) * CELL_METRES - 60.f,
+						dz = static_cast<float>(j) * CELL_METRES - 200.f;
 			region.heights.push_back(dx * dx + dz * dz < 30.f * 30.f ? 25.f : 5.f);
 			region.surfaces.push_back(i >= 64 ? SurfaceKind::Forest : SurfaceKind::Grass);
 		}
@@ -42,8 +43,10 @@ TEST_CASE("nature-ambience: a hill's top stands in the wind, its foot and the pl
 }
 
 TEST_CASE("nature-ambience: a water is full within its radius, silent WATER_HEARD_M past it, the nearest counts") {
-	const Region region = land("sound river 20 0 radius 6 path 20,100;80,100\nsound lake 200 200 radius 20\n"
-							   "sound bog 20 220 radius 10\nsound bog 200 40 radius 10\n");
+	const Region region = land(
+		"sound river 20 0 radius 6 path 20,100;80,100\nsound lake 200 200 radius 20\n"
+		"sound bog 20 220 radius 10\nsound bog 200 40 radius 10\n"
+	);
 	CHECK(naturePlace(region, 24.f, 50.f).river == doctest::Approx(1.f));
 	CHECK(naturePlace(region, 50.f, 104.f).river == doctest::Approx(1.f));
 	CHECK(naturePlace(region, 20.f + 6.f + WATER_HEARD_M / 2.f, 0.f).river == doctest::Approx(0.25f));
@@ -55,7 +58,8 @@ TEST_CASE("nature-ambience: a water is full within its radius, silent WATER_HEAR
 }
 
 TEST_CASE("nature-ambience: a wrong sound line is an error on it") {
-	for (const char* line : {"sound sea 1 1", "sound river 1", "sound lake 1 1 radius -2", "sound river 1 1 path 3;4"}) {
+	for (const char* line :
+		 {"sound sea 1 1", "sound river 1", "sound lake 1 1 radius -2", "sound river 1 1 path 3;4"}) {
 		MapErrors errors("test");
 		const RegionText text = parseRegionText(
 			"region test\nheights h.png scale 1 base 0\nsurfaces s.png\n" + std::string(line) + "\n",

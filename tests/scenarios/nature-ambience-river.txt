@@ -1,4 +1,4 @@
-# Plan nature-ambience: the river's murmur over the crickets at night at the ford, fainter than they on the way off.
+# Plan nature-ambience: the river's murmur over the crickets at night at the ford, fainter than they a few steps off.
 map pagirys
 at 312 222
 face 90
@@ -6,6 +6,6 @@ time 01:00
 weather clear
 wait 1500ms
 expect ambience == river
-walk back 45
+walk forward 8
 wait 2s
 expect ambience == night

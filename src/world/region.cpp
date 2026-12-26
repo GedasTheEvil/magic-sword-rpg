@@ -165,7 +165,8 @@ void readSacred(const MapLine& line, RegionText& text, MapErrors& errors) {
 
 void readSound(const MapLine& line, RegionText& text, MapErrors& errors) {
 	LineReader r(line, errors, "sound KIND X Z [radius METRES] [path X,Z;X,Z...]");
-	RegionSound s{NatureSound::River, r.number(2, "x"), r.number(3, "z"), r.optionNumber("radius", 0.f), {}, line.number};
+	RegionSound
+		s{NatureSound::River, r.number(2, "x"), r.number(3, "z"), r.optionNumber("radius", 0.f), {}, line.number};
 	const std::string path = r.optionWord("path", "");
 	if (!r.ok())
 		return;

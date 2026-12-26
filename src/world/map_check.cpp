@@ -1023,12 +1023,14 @@ namespace {
 // Whether the ground within `radius` of the point (at least a cell's width) has what the sound comes from.
 bool soundsThere(const Region& region, const RegionSound& sound, float x, float z) {
 	const float radius = std::max(sound.radius, CELL_METRES);
-	for (float dz = -radius; dz <= radius; dz += CELL_METRES)
-		for (float dx = -radius; dx <= radius; dx += CELL_METRES) {
+	const int cells = static_cast<int>(radius / CELL_METRES);
+	for (int j = -cells; j <= cells; j++)
+		for (int i = -cells; i <= cells; i++) {
+			const float dx = static_cast<float>(i) * CELL_METRES, dz = static_cast<float>(j) * CELL_METRES;
 			if (std::hypot(dx, dz) > radius)
 				continue;
-			if (sound.kind == NatureSound::Bog ? region.surfaceAt(x + dx, z + dz) == SurfaceKind::Moss
-											   : region.text.water && region.heightAt(x + dx, z + dz) < *region.text.water)
+			const bool wet = region.text.water && region.heightAt(x + dx, z + dz) < *region.text.water;
+			if (sound.kind == NatureSound::Bog ? region.surfaceAt(x + dx, z + dz) == SurfaceKind::Moss : wet)
 				return true;
 		}
 	return false;

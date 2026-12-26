@@ -3,9 +3,9 @@
 
 #include "region.h"
 
-// Where in nature a point of a region lies, for what is heard there (plan nature-ambience): how much of the ground round
-// it is forest, how far it stands out over the land, how near the waters and the bog are. GL-free and pure; the gains
-// it makes: src/rules/soundscape_mix.h.
+// Where in nature a point of a region lies, for what is heard there (plan nature-ambience): how much of the ground
+// round it is forest, how far it stands out over the land, how near the waters and the bog are. GL-free and pure; the
+// gains it makes: src/rules/soundscape_mix.h.
 
 struct NaturePlace {
 	float forest = 0.f; // 0 open ground to 1 deep in the wood

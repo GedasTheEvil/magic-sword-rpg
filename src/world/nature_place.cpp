@@ -19,8 +19,7 @@ template <typename Of> float ringMean(float x, float z, float radius, Of of) {
 float segmentDistance(float x, float z, std::pair<float, float> a, std::pair<float, float> b) {
 	const float dx = b.first - a.first, dz = b.second - a.second;
 	const float length2 = dx * dx + dz * dz;
-	const float t =
-		length2 > 0.f ? std::clamp(((x - a.first) * dx + (z - a.second) * dz) / length2, 0.f, 1.f) : 0.f;
+	const float t = length2 > 0.f ? std::clamp(((x - a.first) * dx + (z - a.second) * dz) / length2, 0.f, 1.f) : 0.f;
 	return std::hypot(x - a.first - t * dx, z - a.second - t * dz);
 }
 } // namespace
@@ -46,7 +45,7 @@ NaturePlace naturePlace(const Region& region, float x, float z) {
 	for (const RegionSound& sound : region.text.sounds) {
 		const float past = std::max(soundDistance(sound, x, z) - sound.radius, 0.f);
 		const float near = std::clamp(1.f - past / WATER_HEARD_M, 0.f, 1.f);
-		float& heard = sound.kind == NatureSound::River ? place.river
+		float& heard = sound.kind == NatureSound::River	 ? place.river
 					   : sound.kind == NatureSound::Lake ? place.lake
 														 : place.bog;
 		heard = std::max(heard, near * near);

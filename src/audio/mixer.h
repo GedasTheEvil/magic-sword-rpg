@@ -65,7 +65,8 @@ class Mixer {
 	// then (unless panned: the channel keeps its panned copy). Returns the channel or -1.
 	int Play(const Clip& clip, int channel, float volume, bool loop, int fadeMs, uint64_t nowMs, float pan = 0.f);
 	// The .ogg file (stb_vorbis) looped on the channel, decoded as it plays; false if it did not open (logged). The one
-	// the channel played last goes on from where Halt left it, so a layer that comes and goes does not repeat its start.
+	// the channel played last goes on from where Halt left it, so a layer that comes and goes does not repeat its
+	// start.
 	bool PlayLoop(const std::string& path, int channel, float volume, int fadeMs, uint64_t nowMs);
 	void Halt(int channel); // -1: nothing
 	[[nodiscard]] bool Playing(int channel) const;

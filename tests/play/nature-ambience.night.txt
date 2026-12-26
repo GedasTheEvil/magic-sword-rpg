@@ -1,6 +1,6 @@
 # Plan nature-ambience: before sunset by the river's ford: the murmur; the birds give way to crickets and the owl.
 map pagirys
 at 312 222
-face 90
+face 270
 time 20:30
 weather clear
